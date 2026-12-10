@@ -110,20 +110,40 @@ private theorem disagreement_success [Nonempty ι] (r₁ r₂ : ι → ℝ) :
 
 private theorem randomized_le_disagreement (r₁ r₂ : ι → ℝ) (decoder : Bool × Bool → ℝ)
     (valid : ∀ b, decoder b ∈ Set.Icc 0 1)
-    (agrees : ∀ b : Bool × Bool, b.1 = b.2 → jointLaw r₂ b ≤ jointLaw r₁ b)
-    (differs : ∀ b : Bool × Bool, b.1 ≠ b.2 → jointLaw r₁ b ≤ jointLaw r₂ b) :
-    success r₁ r₂ decoder ≤ success r₁ r₂ disagreement := by
-  unfold success
-  apply div_le_div_of_nonneg_right _ (by norm_num)
-  apply Finset.sum_le_sum
-  intro b _
+    (agrees : ∀ b : Bool × Bool, b.1 = b.2 → jointLaw r₂ b < jointLaw r₁ b)
+    (differs : ∀ b : Bool × Bool, b.1 ≠ b.2 → jointLaw r₁ b < jointLaw r₂ b) :
+    success r₁ r₂ decoder ≤ success r₁ r₂ disagreement ∧
+    (success r₁ r₂ decoder = success r₁ r₂ disagreement → decoder = disagreement) := by
+  let weight (d : Bool × Bool → ℝ) (b : Bool × Bool) :=
+    (1-d b) * jointLaw r₁ b + d b * jointLaw r₂ b
+  have better (b : Bool × Bool) : weight decoder b ≤ weight disagreement b := by
+    by_cases agreement : b.1 = b.2
+    · simp only [weight, disagreement, ite_eq_left agreement, sub_zero, one_mul, zero_mul,
+        add_zero]
+      have h := mul_nonneg (valid b).1 (sub_nonneg.mpr (agrees b agreement).le)
+      linarith
+    · simp only [weight, disagreement, ite_eq_right agreement, sub_self, zero_mul, one_mul,
+        zero_add]
+      have h := mul_nonneg (sub_nonneg.mpr (valid b).2) (sub_nonneg.mpr (differs b agreement).le)
+      nlinarith
+  change (∑ b, weight decoder b)/2 ≤ (∑ b, weight disagreement b)/2 ∧
+    ((∑ b, weight decoder b)/2 = (∑ b, weight disagreement b)/2 → decoder = disagreement)
+  refine ⟨div_le_div_of_nonneg_right (Finset.sum_le_sum fun b _ => better b) (by norm_num), ?_⟩
+  intro equal
+  have sums : (∑ b, weight decoder b) = (∑ b, weight disagreement b) := by linarith
+  have point := (Finset.sum_eq_sum_iff_of_le (fun b _ => better b)).1 sums
+  funext b
+  have weightsEqual := point b (Finset.mem_univ b)
   by_cases agreement : b.1 = b.2
-  · simp only [disagreement, ite_eq_left agreement, sub_zero, one_mul, zero_mul, add_zero]
-    have h := mul_nonneg (valid b).1 (sub_nonneg.mpr (agrees b agreement))
+  · simp only [weight, disagreement, ite_eq_left agreement, sub_zero, one_mul, zero_mul,
+      add_zero] at weightsEqual ⊢
+    have factor : decoder b * (jointLaw r₁ b - jointLaw r₂ b) = 0 := by linarith
+    exact (mul_eq_zero.mp factor).resolve_right (sub_pos.mpr (agrees b agreement)).ne'
+  · simp only [weight, disagreement, ite_eq_right agreement, sub_self, zero_mul, one_mul,
+      zero_add] at weightsEqual ⊢
+    have factor : (1-decoder b) * (jointLaw r₂ b - jointLaw r₁ b) = 0 := by linarith
+    have h := (mul_eq_zero.mp factor).resolve_right (sub_pos.mpr (differs b agreement)).ne'
     linarith
-  · simp only [disagreement, ite_eq_right agreement, sub_self, zero_mul, one_mul, zero_add]
-    have h := mul_nonneg (sub_nonneg.mpr (valid b).2) (sub_nonneg.mpr (differs b agreement))
-    nlinarith
 
 /-- The four likelihood differences follow from the agreement and single-return changes. -/
 private theorem jointLaw_change (r₁ r₂ : ι → ℝ) :
@@ -188,19 +208,20 @@ variable {ι : Type} [Fintype ι] [Nonempty ι]
 chosen parameter and the individual likelihood comparisons agree with it there. -/
 private theorem minimax_at_endpoint (r₁ : ι → ℝ) (r₂ : ℝ → ι → ℝ) (c₀ : ℝ)
     (gmax : ∀ c ∈ Set.Icc (-1 : ℝ) 1, agreement (r₂ c) ≤ agreement (r₂ c₀))
-    (c₀_in : c₀ ∈ Set.Icc (-1 : ℝ) 1)
     (sign : (agreement (r₂ c₀) - agreement r₁) / 2 +
-      |mean (r₂ c₀) - mean r₁| ≤ 0) :
+      |mean (r₂ c₀) - mean r₁| < 0) :
     (∀ c ∈ Set.Icc (-1 : ℝ) 1, success r₁ (r₂ c₀) disagreement ≤
       success r₁ (r₂ c) disagreement) ∧
     ∀ decoder : Bool × Bool → ℝ, (∀ b, decoder b ∈ Set.Icc 0 1) →
-      ∃ c ∈ Set.Icc (-1 : ℝ) 1, success r₁ (r₂ c) decoder ≤
-        success r₁ (r₂ c₀) disagreement := by
-  refine ⟨?_, fun decoder hd => ⟨c₀, c₀_in, ?_⟩⟩
+      success r₁ (r₂ c₀) decoder ≤ success r₁ (r₂ c₀) disagreement ∧
+      (success r₁ (r₂ c₀) decoder = success r₁ (r₂ c₀) disagreement →
+        decoder = disagreement) := by
+  refine ⟨?_, ?_⟩
   · intro c hc
     rw [disagreement_success, disagreement_success]
     linarith [gmax c hc]
-  · have change := jointLaw_change r₁ (r₂ c₀)
+  · intro decoder hd
+    have change := jointLaw_change r₁ (r₂ c₀)
     dsimp only at change
     have u := le_abs_self (mean (r₂ c₀) - mean r₁)
     have v := neg_le_abs (mean (r₂ c₀) - mean r₁)
@@ -300,8 +321,9 @@ theorem minimax_experiment :
     (∀ c ∈ Set.Icc (-1 : ℝ) 1, 1/2 + 5354042867/5000000000000000 ≤
       success rayReturnOne (rayReturnTwo c) disagreement) ∧
     ∀ decoder : Bool × Bool → ℝ, (∀ b, decoder b ∈ Set.Icc 0 1) →
-      ∃ c ∈ Set.Icc (-1 : ℝ) 1, success rayReturnOne (rayReturnTwo c) decoder ≤
-        1/2 + 5354042867/5000000000000000 := by
+      success rayReturnOne (rayReturnTwo 1) decoder ≤ 1/2 + 5354042867/5000000000000000 ∧
+      (success rayReturnOne (rayReturnTwo 1) decoder = 1/2 + 5354042867/5000000000000000 →
+        decoder = disagreement) := by
   have attained : success rayReturnOne (rayReturnTwo 1) disagreement =
       1/2 + 5354042867/5000000000000000 := by
     rw [disagreement_success, agreement_gap]
@@ -312,7 +334,6 @@ theorem minimax_experiment :
       apply sub_le_sub_iff_right (agreement rayReturnOne) |>.mp
       rw [agreement_gap, agreement_gap]
       exact agreement_polynomial_increasing.monotoneOn hc (by norm_num) hc.2)
-    (by norm_num)
     (by rw [agreement_gap, mean_change]; norm_num)
   rw [attained] at h
   exact ⟨attained, h⟩
@@ -381,25 +402,33 @@ private theorem separated_at_cancellation (i j : Fin 12) :
 noncomputable def frequency {Ω : Type} {n : ℕ} (X : Fin n → Ω → ℝ) (ω : Ω) : ℝ :=
   (n : ℝ)⁻¹ * ∑ k, X k ω
 
-noncomputable def chooseTwo {ι : Type} (r₂ : ι → ℝ) (δ y : ℝ) : Bool := by
+/-- Choose depth two when some depth-two rate lies strictly closer than every
+depth-one rate. For a finite rate set this compares the two minimum distances. -/
+noncomputable def chooseTwo {ι : Type} (r₁ r₂ : ι → ℝ) (y : ℝ) : Bool := by
   classical
-  exact if ∃ i, |y - r₂ i| < δ / 2 then true else false
+  exact if ∃ j, ∀ i, |y - r₂ j| < |y - r₁ i| then true else false
 
 private theorem correctOne {ι : Type} (r₁ r₂ : ι → ℝ) {δ y : ℝ}
     (gap : ∀ i j, δ ≤ |r₁ i - r₂ j|) (i : ι)
-    (close : |y - r₁ i| < δ / 2) : chooseTwo r₂ δ y = false := by
+    (close : |y - r₁ i| < δ / 2) : chooseTwo r₁ r₂ y = false := by
   classical
-  have noClose : ¬ ∃ j, |y - r₂ j| < δ / 2 := by
-    rintro ⟨j, close₂⟩
+  have notCloser : ¬ ∃ j, ∀ k, |y - r₂ j| < |y - r₁ k| := by
+    rintro ⟨j, nearer⟩
+    have triangle : |r₁ i - r₂ j| ≤ |y - r₁ i| + |y - r₂ j| := by
+      simpa only [abs_sub_comm (r₁ i) y] using abs_sub_le (r₁ i) y (r₂ j)
+    linarith [gap i j, nearer i]
+  simp [chooseTwo, notCloser]
+
+private theorem correctTwo {ι : Type} (r₁ r₂ : ι → ℝ) {δ y : ℝ}
+    (gap : ∀ i j, δ ≤ |r₁ i - r₂ j|) (j : ι)
+    (close : |y - r₂ j| < δ / 2) : chooseTwo r₁ r₂ y = true := by
+  classical
+  have nearer : ∀ i, |y - r₂ j| < |y - r₁ i| := by
+    intro i
     have triangle : |r₁ i - r₂ j| ≤ |y - r₁ i| + |y - r₂ j| := by
       simpa only [abs_sub_comm (r₁ i) y] using abs_sub_le (r₁ i) y (r₂ j)
     linarith [gap i j]
-  simp [chooseTwo, noClose]
-
-private theorem correctTwo {ι : Type} (r₂ : ι → ℝ) {δ y : ℝ} (i : ι)
-    (close : |y - r₂ i| < δ / 2) : chooseTwo r₂ δ y = true := by
-  classical
-  simp [chooseTwo, show ∃ j, |y - r₂ j| < δ / 2 from ⟨i, close⟩]
+  simp [chooseTwo, show ∃ k, ∀ i, |y - r₂ k| < |y - r₁ i| from ⟨j, nearer⟩]
 
 private theorem frequency_deviation {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n)
@@ -467,10 +496,10 @@ private theorem error_le {ι Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [
     (bounded : ∀ k, ∀ᵐ ω ∂μ, X k ω ∈ Set.Icc (0 : ℝ) 1)
     (independent : Pairwise fun i j => X i ⟂ᵢ[μ] X j) (i : ι) :
     ((∀ k, μ[X k] = r₁ i) →
-      μ {ω | chooseTwo r₂ δ (frequency X ω) ≠ false} ≤
+      μ {ω | chooseTwo r₁ r₂ (frequency X ω) ≠ false} ≤
         ENNReal.ofReal (1 / ((n : ℝ) * δ^2))) ∧
     ((∀ k, μ[X k] = r₂ i) →
-      μ {ω | chooseTwo r₂ δ (frequency X ω) ≠ true} ≤
+      μ {ω | chooseTwo r₁ r₂ (frequency X ω) ≠ true} ≤
         ENNReal.ofReal (1 / ((n : ℝ) * δ^2))) := by
   constructor <;> intro means
   · refine (measure_mono ?_).trans
@@ -480,7 +509,7 @@ private theorem error_le {ι Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [
   · refine (measure_mono ?_).trans
       (frequency_deviation μ hn X (r₂ i) δ hδ meas bounded means independent)
     intro ω hω
-    exact le_of_not_gt (fun close => hω (correctTwo r₂ i close))
+    exact le_of_not_gt (fun close => hω (correctTwo r₁ r₂ gap i close))
 
 /-- The agreement gap is strictly increasing and strictly negative on the physical interval. -/
 theorem agreement_gap_increases :
@@ -569,7 +598,7 @@ theorem physical_rates (c : ℝ) (hc : c ∈ Set.Icc (-1 : ℝ) 1) (i : Fin 12) 
     linarith
 
 open Filter in
-theorem repeated_error_bound_tends_to_zero :
+private theorem inverse_sample_bound_tends_to_zero :
     Tendsto (fun n : ℕ => 1 / ((n : ℝ) * (separation : ℝ)^2)) atTop (𝓝 0) := by
   have h := tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)
   simpa only [one_div, _root_.mul_inv_rev, mul_comm, zero_mul] using
@@ -583,13 +612,36 @@ theorem repeated_error_le {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
     (bounded : ∀ k, ∀ᵐ ω ∂μ, X k ω ∈ Set.Icc (0 : ℝ) 1)
     (independent : Pairwise fun i j => X i ⟂ᵢ[μ] X j) (i : Fin 12) :
     ((∀ k, μ[X k] = rayReturnOne i) →
-      μ {ω | chooseTwo (rayReturnTwo (cancellation : ℝ)) separation (frequency X ω) ≠ false} ≤
+      μ {ω | chooseTwo rayReturnOne (rayReturnTwo (cancellation : ℝ)) (frequency X ω) ≠ false} ≤
         ENNReal.ofReal (1 / ((n : ℝ) * (separation : ℝ)^2))) ∧
     ((∀ k, μ[X k] = rayReturnTwo (cancellation : ℝ) i) →
-      μ {ω | chooseTwo (rayReturnTwo (cancellation : ℝ)) separation (frequency X ω) ≠ true} ≤
+      μ {ω | chooseTwo rayReturnOne (rayReturnTwo (cancellation : ℝ)) (frequency X ω) ≠ true} ≤
         ENNReal.ofReal (1 / ((n : ℝ) * (separation : ℝ)^2))) :=
   error_le μ hn X rayReturnOne (rayReturnTwo (cancellation : ℝ)) separation
     (separated_at_cancellation 0 0).1 (fun a b => (separated_at_cancellation a b).2)
     meas bounded independent i
+
+/-- With the preparation held at a fixed hidden ray, the actual error probability
+of nearest-rate testing tends to zero at either depth. -/
+theorem repeated_error_tends_to_zero {Ω : Type} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (i : Fin 12) (depth : Bool)
+    (X : (n : ℕ) → Fin n → Ω → ℝ)
+    (meas : ∀ n k, AEMeasurable (X n k) μ)
+    (bounded : ∀ n k, ∀ᵐ ω ∂μ, X n k ω ∈ Set.Icc (0 : ℝ) 1)
+    (independent : ∀ n, Pairwise fun i j => X n i ⟂ᵢ[μ] X n j)
+    (rates : ∀ n k, μ[X n k] =
+      if depth then rayReturnTwo (cancellation : ℝ) i else rayReturnOne i) :
+    Filter.Tendsto (fun n => μ {ω | chooseTwo rayReturnOne
+      (rayReturnTwo (cancellation : ℝ)) (frequency (X n) ω) ≠ depth})
+      Filter.atTop (𝓝 0) := by
+  have h := (ENNReal.continuous_ofReal.tendsto 0).comp inverse_sample_bound_tends_to_zero
+  rw [ENNReal.ofReal_zero] at h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
+    (Filter.Eventually.of_forall (fun _ => zero_le)) ?_
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n hn
+  have errors := repeated_error_le μ hn (X n) (meas n) (bounded n) (independent n) i
+  cases depth
+  · exact errors.1 (fun k => by simpa using rates n k)
+  · exact errors.2 (fun k => by simpa using rates n k)
 
 end D5.S3.Quantum.AURICOmega.NativeClock.SharedPreparationReturns

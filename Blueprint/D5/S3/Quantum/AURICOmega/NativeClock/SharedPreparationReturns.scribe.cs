@@ -35,7 +35,7 @@ internal sealed class SharedPreparationReturnsDocument : IScribeDocumentDefiniti
                 H("Finite minimax decision with two return bits"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Guess depth two when the bits differ. Its worst-case success occurs at correlation one, where the same rule maximizes success among all randomized decisions."))),
+                Blocks(Paragraph(Text("Guess depth two when the bits differ. Its worst-case success occurs at correlation one, where the same rule is the unique maximizer among all randomized decisions."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mean-at-cancellation"),
@@ -91,14 +91,14 @@ internal sealed class SharedPreparationReturnsDocument : IScribeDocumentDefiniti
                 H("Uniform conditional error with repeated preparations"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The empirical return fraction identifies the depth with conditional error at most one over the sample count times the squared separation, for every ray."))),
+                Blocks(Paragraph(Text("Comparing the empirical return fraction with both finite rate sets identifies the depth with conditional error at most one over the sample count times the squared separation, for every ray."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("repeated-error-bound-tends-to-zero"),
-                DeclarationHandle.Create(Owner + ".repeated_error_bound_tends_to_zero"),
-                H("The repeated-test error bound vanishes"),
+                DescribeId.Create("repeated-error-tends-to-zero"),
+                DeclarationHandle.Create(Owner + ".repeated_error_tends_to_zero"),
+                H("The repeated-test error tends to zero"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The uniform conditional bound tends to zero as the number of independent preparations grows."))),
+                Blocks(Paragraph(Text("At either depth and any fixed shared ray, the error probability of nearest-rate classification tends to zero as the number of conditionally independent preparations grows."))),
                 DescribeRole.Theorem))));
 }

@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.m
 
 *Commentary.*
 
-Guess depth two when the bits differ. Its worst-case success occurs at correlation one, where the same rule maximizes success among all randomized decisions.
+Guess depth two when the bits differ. Its worst-case success occurs at correlation one, where the same rule is the unique maximizer among all randomized decisions.
 
 **Theorem 1.4 (Equal single-return means).**
 
@@ -122,19 +122,19 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.r
 
 *Commentary.*
 
-The empirical return fraction identifies the depth with conditional error at most one over the sample count times the squared separation, for every ray.
+Comparing the empirical return fraction with both finite rate sets identifies the depth with conditional error at most one over the sample count times the squared separation, for every ray.
 
-**Theorem 1.11 (The repeated-test error bound vanishes).**
+**Theorem 1.11 (The repeated-test error tends to zero).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.repeated_error_bound_tends_to_zero`
+Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.repeated_error_tends_to_zero`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.repeated_error_bound_tends_to_zero` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.repeated_error_tends_to_zero` (`✓ std3`). ∎
 
 *Citation.* The Omega Institute (2026). *Omega Unification, repeated returns on a shared hidden ray*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/3d448f49132fed0c62eae847b96f65c4cca660e2/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/shared-preparation.md?plain=1#L3-L24>.
 
 *Commentary.*
 
-The uniform conditional bound tends to zero as the number of independent preparations grows.
+At either depth and any fixed shared ray, the error probability of nearest-rate classification tends to zero as the number of conditionally independent preparations grows.
 
 ## References
 
@@ -144,8 +144,8 @@ The uniform conditional bound tends to zero as the number of independent prepara
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.minimax_experiment`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.physical_rates`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.redraw_equal_at_cancellation`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.repeated_error_bound_tends_to_zero`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.repeated_error_le`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.repeated_error_tends_to_zero`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.separation_is_minimum`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.shared_pair_second_moment`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.single_return_minimax`
