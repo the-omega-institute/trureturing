@@ -259,7 +259,9 @@ private theorem walk_other_sheet (x : Labels) (v : Vertex) (b : Bool) (n : ℕ) 
   | succ n ih =>
     simp only [walk, ih, nextCorner, Bool.not_xor]
 
-private theorem walk_after_link (x : Labels) (v : Vertex) (b : Bool) :
+/-- One circuit of the six base corners returns to the starting corner and
+changes the sheet by the parity of the six traversed labels. -/
+theorem walk_after_link (x : Labels) (v : Vertex) (b : Bool) :
     walk x v b 6 = (0, b ^^ linkParity x v) := by
   apply Prod.ext
   · simp [walk, nextCorner]

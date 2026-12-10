@@ -93,19 +93,10 @@ private theorem walk_first (x : Labels) (v : Vertex) (n : ℕ) :
       simp only [walk, nextCorner, Fin.val_add, ih]
       omega
 
-private theorem after_six_parity (x : Labels) (v : Vertex) :
-    walk x v false 6 = (0,linkParity x v) := by
-  apply Prod.ext
-  · exact Fin.ext (walk_first x v 6)
-  · simp [walk, nextCorner, linkParity]
-
-private theorem after_six (x : Labels) (v : Vertex) (odd : linkParity x v = true) :
-    walk x v false 6 = (0,true) := by rw [after_six_parity, odd]
-
 private theorem six_more (x : Labels) (v : Vertex) (odd : linkParity x v = true) (n : ℕ) :
     walk x v false (n+6) = ((walk x v false n).1, !(walk x v false n).2) := by
   induction n with
-  | zero => exact after_six x v odd
+  | zero => simpa [odd] using walk_after_link x v false
   | succ n ih =>
       rw [Nat.succ_add, walk, ih]
       simp [walk, nextCorner]
@@ -113,7 +104,7 @@ private theorem six_more (x : Labels) (v : Vertex) (odd : linkParity x v = true)
 private theorem after_twelve (x : Labels) (v : Vertex) (odd : linkParity x v = true) :
     walk x v false 12 = (0,false) := by
   have h := six_more x v odd 6
-  rw [after_six x v odd] at h
+  rw [walk_after_link, Bool.false_xor, odd] at h
   exact h
 
 private theorem walk_injective (x : Labels) (v : Vertex) (odd : linkParity x v = true) :
@@ -170,7 +161,7 @@ theorem full_lift_link_cycle (x : Labels) (v : Vertex) :
           rw [← next, step, ih before, walk]
     cases parity : linkParity x v
     · have same : e 6 = e 0 := by
-        rw [show e 6 = walk x v false 6 from follows 6 (by decide), after_six_parity, parity, root]
+        rw [show e 6 = walk x v false 6 from follows 6 (by decide), walk_after_link, Bool.false_xor, parity, root]
       exact False.elim ((by decide : (6 : Fin 12) ≠ 0) (e.injective same))
     · rfl
 
