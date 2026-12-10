@@ -18,7 +18,7 @@ private abbrev Edges (k : ℕ) := Fin k → ℕ → ℕ
 private abbrev System := Σ k : ℕ, Edges k
 private abbrev Run := Σ k : ℕ, Σ _ : Ranks k, Σ _ : Edges k, Σ _ : ℕ, ℕ
 
-private theorem tick_identity : tick (fun _ : Fin 1 => id) = id := by
+theorem tick_identity : tick (fun _ : Fin 1 => id) = id := by
   funext x i
   change x (i - 1) = x i
   exact congrArg x (Subsingleton.elim _ _)
@@ -29,10 +29,10 @@ private theorem tick_zero (x : Ranks 1) : tick (fun _ : Fin 1 => fun _ => 0) x =
 private theorem identity_bounds : ∀ (_i : Fin 1) (a : ℕ), a < 2 → id a < (2 : ℕ) :=
   fun _ _ h => h
 
-private theorem zero_bounds : ∀ (_i : Fin 1) (a : ℕ), a < 1 → (0 : ℕ) < 1 :=
+theorem zero_bounds : ∀ (_i : Fin 1) (a : ℕ), a < 1 → (0 : ℕ) < 1 :=
   fun _ _ _ => Nat.one_pos
 
-private theorem zero_valid : Valid (fun _ : Fin 1 => 1) (fun _ => 0) :=
+theorem zero_valid : Valid (fun _ : Fin 1 => 1) (fun _ => 0) :=
   fun _ => Nat.one_pos
 
 private def zeroEquilibrium : Equilibria (fun _ : Fin 1 => 1) (fun _ _ => 0) :=
@@ -42,10 +42,10 @@ private theorem zero_unique (e : Equilibria (fun _ : Fin 1 => 1) (fun _ _ => 0))
     e = zeroEquilibrium :=
   Subtype.ext (e.property.2.symm)
 
-private theorem one_ne_zero_ranks : (fun _ : Fin 1 => (1 : ℕ)) ≠ fun _ => 0 :=
+theorem one_ne_zero_ranks : (fun _ : Fin 1 => (1 : ℕ)) ≠ fun _ => 0 :=
   fun h => Nat.one_ne_zero (congrFun h 0)
 
-private theorem zero_not_periodic_one :
+theorem zero_not_periodic_one :
     (fun _ : Fin 1 => (1 : ℕ)) ∉ periodicPts (tick (fun _ _ => 0)) := by
   intro h
   have he := (periodic_iff_round_fixed (fun _ _ => 0) (fun _ => monotone_const) _).mp h
