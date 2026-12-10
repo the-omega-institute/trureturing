@@ -27,7 +27,7 @@ def rowTicks : CNF → ℕ
   | [] => 2
   | c::f => 7*c.length+17+litTicks c+rowTicks f+1
 
-private theorem row_loop (f : CNF) (w out : Word) : Exec rowLoop rowLoop.start
+theorem row_loop (f : CNF) (w out : Word) : Exec rowLoop rowLoop.start
     (bank (writeValues encodeClause f++w) out 0 0 f.length) (rowTicks f)
     (true,bank w ((writeValues encodeClause (f.map guardClause)).reverse++out) 0 0 0) := by
   induction f generalizing out with
@@ -50,7 +50,7 @@ private theorem lit_balance (c : Clause) : litTicks c+2*c.length+6=8*(encodeClau
   | nil => rfl
   | cons l c ih => simp only [litTicks,encodeClause_cons_length,List.length_cons]; omega
 
-private theorem row_balance (f : CNF) : rowTicks f+6=8*(encode f).length+5*f.flatten.length+4*f.length := by
+theorem row_balance (f : CNF) : rowTicks f+6=8*(encode f).length+5*f.flatten.length+4*f.length := by
   induction f with
   | nil => rfl
   | cons c f ih =>
