@@ -1,4 +1,4 @@
-name: Verify linked on the installed dotnet test program retirement candidate
+name: Verify linked on the worktree cache script retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
