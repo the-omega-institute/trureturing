@@ -1,4 +1,4 @@
-name: Check the issued ReportSupervisor suite across its FILEMAP withdrawal
+name: Replay the released RepositoryFileMap suite after ReportSupervisor withdrawal
 on: workflow_dispatch
 permissions:
   contents: read

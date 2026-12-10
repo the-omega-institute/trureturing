@@ -125,63 +125,70 @@ assert git("rev-parse", "HEAD^{tree}") == spec["predecessor_tree"]
 git("add","--","Meta/admission-test-project/mise.toml")
 assert git("write-tree") == spec["previous_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the ReportSupervisor release")
-previous = git("rev-parse", "HEAD")
-assert git("rev-parse", "HEAD^{tree}") == spec["previous_tree"]
-
-
-def project_trial(state, mode, test_filter):
-    results = out / (state+"-"+mode)
-    assembly = "StrataLint.ReportSupervisor.Tests"
-    args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
-    if test_filter:
-        args.append("TEST_FILTER=FullyQualifiedName="+test_filter)
-    trial = subprocess.run(args, cwd=host, env=env | {"TEST_RESULTS_DIRECTORY": str(results)},
-                           text=True, capture_output=True, timeout=300)
-    (out / (state+"-"+mode+".stdout")).write_text(trial.stdout)
-    (out / (state+"-"+mode+".stderr")).write_text(trial.stderr)
-    trx, = results.glob("invocation.*/*.trx")
-    doc = ElementTree.parse(trx)
-    definitions = {row.attrib["id"]: Path(row.find("{*}TestMethod").attrib["codeBase"])
-                   for row in doc.findall(".//{*}UnitTest")}
-    cases = {}
-    for row in doc.findall(".//{*}UnitTestResult"):
-        key = row.attrib["testId"]
-        assert key not in cases
-        binary = definitions[key]
-        assert binary.name == assembly+".dll" and binary.parent.parts[-2:] == ("project-tests", "assemblies")
-        cases[key] = [row.attrib["testName"], row.attrib["outcome"]]
-    transcript = trial.stdout+"\n"+trial.stderr
-    expected = spec["cases"][mode]
-    assert trial.returncode == expected["exit"] and len(cases) == expected["rows"], (mode, trial.returncode, len(cases))
-    assert all(v[1] == "Passed" for v in cases.values()) and expected["message"] in transcript
-    if mode == "filtered":
-        assert next(iter(cases.values()))[0] == test_filter
-    assert cases == spec["case_results"][mode]
-    return cases
-
-
-def check(state, patterns):
-    count = measure(state, patterns)
-    cases = {mode: project_trial(state, mode, expr) for mode, expr in (
-        ("full", None),
-        ("filtered", "StrataLint.ReportSupervisor.Tests.ReportSupervisorScriptTests.MissingScopeFailsClosed"),
-        ("empty", "Documented.Missing.Scenario"),
-    )}
-    assert not git("status", "--porcelain")
-    assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
-    return count, cases
-
-
-baseline, original = check("previous", spec["baseline"])
-git("apply", "--index", "--", str(fixture/"reportsupervisor.patch"))
-assert git("write-tree") == spec["selected_tree"]
-git("-c","user.name=Qualification","-c","user.email=qualification@localhost",
-    "commit","-qm","Verify the released test evidence command with withdrawn source registrations")
-selected, installed = check("selected", spec["selected"])
-git("checkout","-q","--detach",previous)
+batch = json.loads((fixture / "combined-projects.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}") == spec["previous_tree"]
-restored, rollback = check("rollback", spec["baseline"])
-assert original == installed == rollback
-(out/"accepted.json").write_text(json.dumps({"arch":platform.machine(), "previous":baseline, "selected":selected,
-    "rollback":restored, "cases":{mode:len(v) for mode,v in installed.items()},
-    "trees":[spec["previous_tree"],spec["selected_tree"],spec["previous_tree"]]},indent=2)+"\n")
+(host/"Meta/admission-test-project/mise.toml").write_bytes((fixture/"combined-pin.toml").read_bytes())
+git("add","--","Meta/admission-test-project/mise.toml")
+assert git("write-tree")==batch["start"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the combined published test package")
+base = git("rev-parse","HEAD")
+
+def check_projects(label):
+    counts = {}
+    for project, phases in batch["projects"].items():
+        assembly = "StrataLint." + project + ".Tests"
+        for mode, expected in phases.items():
+            folder = out / (label + "-" + project + "-" + mode)
+            args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
+            if mode == "filtered":
+                name, = [row[0] for row in expected["tests"].values()]
+                args.append("TEST_FILTER=FullyQualifiedName=" + name)
+            elif mode == "empty":
+                args.append("TEST_FILTER=FullyQualifiedName=Documented.Missing.Scenario")
+            result = subprocess.run(args, cwd=host, env=env | {"TEST_RESULTS_DIRECTORY": str(folder)},
+                                    capture_output=True, text=True, timeout=900)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "stdout").write_text(result.stdout)
+            (folder / "stderr").write_text(result.stderr)
+            trx, = folder.glob("invocation.*/*.trx")
+            doc = ElementTree.parse(trx)
+            owners = {r.attrib["id"]: Path(r.find("{*}TestMethod").attrib["codeBase"])
+                      for r in doc.findall(".//{*}UnitTest")}
+            tests = {}
+            failures = {}
+            for r in doc.findall(".//{*}UnitTestResult"):
+                key = r.attrib["testId"]
+                assert key not in tests and owners[key].name == assembly + ".dll"
+                assert owners[key].parent.parts[-2:] == ("project-tests", "assemblies")
+                tests[key] = [r.attrib["testName"], r.attrib["outcome"]]
+                if r.attrib["outcome"] == "Failed":
+                    failures[r.attrib["testName"]] = r.findtext(".//{*}Message")
+            markers = sorted(line for line in (result.stdout + "\n" + result.stderr).splitlines()
+                             if line.startswith(("TEST_ASSEMBLY_EVIDENCE_ACCEPTED ", "TEST_EVIDENCE_FAILED ")))
+            measured = dict(tests=tests, exit=result.returncode, failures=failures, markers=markers)
+            (folder / "observed.json").write_text(json.dumps(measured, indent=2))
+            assert measured == expected, (label, project, mode, result.returncode,
+                {k:v for k,v in tests.items() if v != expected["tests"].get(k)}, failures, markers)
+            counts[project + "/" + mode] = len(tests)
+    return counts
+
+states = {}
+for state in tuple(batch["states"]):
+    git("checkout", "--quiet", "--detach", base)
+    change = batch["states"][state]
+    if change["patch"]:
+        git("apply", "--index", "--", str(fixture / change["patch"]))
+        assert git("write-tree") == change["tree"]
+        git("-c", "user.name=Qualification", "-c", "user.email=qualification@localhost",
+            "commit", "--quiet", "-m", "Measure the selected registrations")
+    assert git("rev-parse", "HEAD^{tree}") == change["tree"]
+    count = measure(state, change["diagnostics"])
+    counts = check_projects(state)
+    assert not git("status", "--porcelain")
+    states[state] = {"tree": change["tree"], "count": count, "cases": counts}
+    (out / (state + "-accepted.json")).write_text(json.dumps(states[state], indent=2))
+assert all(item["cases"] == counts for item in states.values())
+(out / "accepted.json").write_text(json.dumps({
+    "arch": platform.machine(), "cases": counts, "states": states,
+    "trees": [states[state]["tree"] for state in ("previous", "selected", "rollback")],
+    **{state: states[state]["count"] for state in ("previous", "selected", "rollback")}}, indent=2))
