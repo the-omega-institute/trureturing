@@ -26,5 +26,24 @@ internal sealed class RealFiveByFiveTailSpectrumDocument : IScribeDocumentDefini
                     "Their first factors can be chosen orthonormally by successive restriction to " +
                     "orthogonal complements. Bessel's inequality puts one unit of trace in the " +
                     "covariance tail for each of these product inputs."))),
+            DescribeRole.Theorem),
+        Describe.Lean(
+            DescribeId.Create("real-flat-five-by-five-improved-six-prefix"),
+            DeclarationHandle.Create(
+                "D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveTailSpectrum.raw_flat_five_by_five_prefix_six_improved"),
+            H("An improved bound for the sixth eigenvalue prefix"),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            Blocks(
+                Paragraph(Text(
+                    "Let a real positive semidefinite Gram on two five-dimensional factors " +
+                    "give identity quadratic values on every real product. The sum of the six " +
+                    "largest raw eigenvalues is at most 12 plus four times the square root " +
+                    "of six, strictly below 22.")),
+                Paragraph(Text(
+                    "Three orthonormal product inputs have no leading-six component. " +
+                    "A signed combination of dual vectors finds a three-dimensional local " +
+                    "subspace where the bilinear zero theorem supplies a fourth product input. " +
+                    "Its squared projection onto the first three is at most one third. " +
+                    "Bounding the tail on the orthogonal residual yields the sharper estimate."))),
             DescribeRole.Theorem))));
 }
