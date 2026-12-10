@@ -67,7 +67,7 @@ internal sealed class SupportDocument : IScribeDocumentDefinition
             Quantify(F.Exists, Typed(Id("w"), F.Seq(reals, F.To, reals)),
                 Conjoin(Call("Nonempty", support),
                     new Formula.Relation(Call("card", support), FormulaRelationOperator.LessThanOrEqual, Num(16)),
-                    positive,
+                    F.Seq(F.Open, positive, F.Close),
                     normalized,
                     Quantify(F.Forall, Typed(row, vertices),
                         Quantify(F.Forall, Typed(column, vertices), uniform)))));
