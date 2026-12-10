@@ -1,4 +1,4 @@
-name: Verify benchmark on the Lean judge producer retirement candidate
+name: Verify benchmark on the xi quantization retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
