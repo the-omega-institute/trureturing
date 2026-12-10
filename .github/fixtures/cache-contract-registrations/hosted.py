@@ -160,8 +160,10 @@ with TemporaryDirectory() as staging:
     assert math["rev"]=="56a005855ea17e0b0958f73ec801ae140b0a1679"
     for project,remote,ref,paths in [(mathlib,math["url"],math["rev"],["Mathlib"]),(old,"https://github.com/the-omega-institute/trureturing-tools.git",batch["old"],["tools/scripts/agent/openproblem/prereg-readings.sh","tools/scripts/agent/openproblem/oeis-conjecture-scan.py"])]:
         git("init","-q",str(project))
-        git("-C",str(project),"fetch","--quiet","--no-tags","--filter=blob:none","--depth=1",remote,ref)
+        git("-C",str(project),"fetch","--quiet","--no-tags","--depth=1",remote,ref)
         assert git("-C",str(project),"rev-parse","FETCH_HEAD")==ref
+        if project==mathlib:
+            assert git("-C",str(project),"rev-parse",ref+":Mathlib")=='366d92b0947502d1a9a0532eb2584eee7419c323'
         git("-C",str(project),"checkout",ref,"--",*paths)
     states={}
     for label,change in batch["states"].items():
