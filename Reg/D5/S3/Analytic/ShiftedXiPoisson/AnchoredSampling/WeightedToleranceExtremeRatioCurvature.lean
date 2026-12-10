@@ -8,14 +8,18 @@ set_option relaxedAutoImplicit false
 
 noncomputable section
 
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceExtremeRatioCurvature (weighted_anchor_share_extreme_ratio_saturation_curvature)
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceCrossover (criticalParameter critical_parameter)
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.AnchoredSamplingUniqueness (legalRatios)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
+open WeightedToleranceExtremeRatioCurvature
+  (weighted_anchor_share_extreme_ratio_saturation_curvature)
+open WeightedToleranceCrossover (criticalParameter critical_parameter)
+open WeightedToleranceJointSaturationCurvature (critical_parameter_tendsto)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Filter Set
 open scoped Topology
 
-namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceExtremeRatioCurvature
+namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
+namespace WeightedToleranceExtremeRatioCurvature
 
 open WeightedToleranceJointSaturationCurvature
   (actual attained_selection dependence finite_ratio_audit_sample signature zeroReadout)
@@ -49,11 +53,7 @@ private theorem extreme_ratio_zero_rejected : ¬ extremeRatioArena.Law zeroReado
   have hvpos n : 0 < v n := (critical_parameter (ht n)).1
   have hη n : η n ∈ Ioc (0 : ℝ) 1 :=
     ⟨pow_pos (hvpos n) 2, ((critical_parameter (ht n)).2.1).trans (by norm_num)⟩
-  have hroot : Tendsto (fun n => Real.sqrt (1 - t n)) atTop (𝓝 1) := by
-    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub htlim).sqrt
-  have hv : Tendsto v atTop (𝓝 0) := by
-    simpa [v, criticalParameter] using
-      (((tendsto_const_nhds (x := (1 : ℝ))).sub hroot).div_const 2).sqrt
+  have hv : Tendsto v atTop (𝓝 0) := critical_parameter_tendsto htlim
   have hηlim : Tendsto η atTop (𝓝 0) := by simpa [η] using hv.pow 2
   have hratio : Tendsto (fun n => η n / v n) atTop (𝓝 0) := by
     apply hv.congr
@@ -119,4 +119,5 @@ def extremeRatioSaturationCurvatureAudit : Contract.Registration.{_, _, _, 0, 0,
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceExtremeRatioCurvature
+end WeightedToleranceExtremeRatioCurvature
+end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
