@@ -29,9 +29,9 @@ internal sealed class MoralesTipDeletionDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("A full leg has dimension two, distinct leg pairs have dimension three, and triples containing "
-                            + "both anchor legs have dimension four. A full leg together with a foreign endpoint has dimension "
-                            + "three. The span of all endpoints has dimension six."))),
+                    Paragraph(Text("A full leg has dimension two, a pair of distinct legs meeting either anchor has dimension "
+                            + "three, and a triple containing both anchors has dimension four. Joining an endpoint to the first "
+                            + "anchor span gives dimension three, with the second anchor used for endpoints of the first."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("second-endpoints-base"),
@@ -71,8 +71,8 @@ internal sealed class MoralesTipDeletionDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The concrete span ranks transfer to matroid ranks. The all-second basis and the four dependent "
-                            + "transversals supply the remaining hypotheses of "),
+                    Paragraph(Text("The concrete span ranks transfer to matroid ranks. Independence of the all-second "
+                            + "transversal and the four dependent transversals supply the remaining hypotheses of "),
                         Ref("D5/S3/Combinatorics/Matroids/Spikes/MoralesMatroidBridge.ringChar_eq_two_of_endpointRanks"),
                         Text(". The conclusion holds for any field and ambient vector space carrying a representation of this "
                             + "matroid."))),

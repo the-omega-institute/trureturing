@@ -29,9 +29,10 @@ internal sealed class MoralesCommonTipDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Assume also that adjoining an endpoint from a different leg to a full leg raises the dimension "
-                            + "to three. Each endpoint line avoids the common tip. Rescale the endpoints by nonzero factors so "
-                            + "that the first endpoint is the second plus a multiple of the common direction."))),
+                    Paragraph(Text("Adjoining either endpoint of the first anchor to the second anchor span gives dimension three. "
+                            + "For endpoints of every other leg, use the first anchor span. These ranks exclude each endpoint "
+                            + "from the common tip line. Rescale each first endpoint by a nonzero factor to express it as the "
+                            + "second endpoint plus a nonzero multiple of the common direction."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("leg-rank-characteristic"),
@@ -40,9 +41,10 @@ internal sealed class MoralesCommonTipDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The all-second family is independent and spans the first endpoint of the first anchor leg. "
-                            + "With the leg ranks and the four dependent transversals, normalization makes the rank-one "
-                            + "equations applicable over any field. Their characteristic consequence is "),
+                    Paragraph(Text("The all-second family is independent. A nontrivial relation on the normalized all-first "
+                            + "family expresses a scalar multiple of the common tip as a combination of second endpoints. "
+                            + "The scalar is nonzero by independence, so the common tip lies in their span. The four dependent "
+                            + "transversals give the characteristic consequence in "),
                         Ref("D5/S3/Combinatorics/Matroids/Spikes/MoralesCharacteristic.ringChar_eq_two_of_allB_switches"),
                         Text("."))),
                 DescribeRole.Theorem))));

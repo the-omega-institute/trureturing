@@ -95,14 +95,14 @@ def allB : Leg ↪ Endpoint := ⟨fun i => (i, true), fun _ _ h => congrArg Prod
 def switch (j : Fin 3) : Leg ↪ Endpoint :=
   ⟨fun i => (i, if i.1 = j then false else true), fun _ _ h => congrArg Prod.fst h⟩
 
-/-- Exactly the subset ranks consumed by the common-tip argument, including total rank. -/
+/-- The subset ranks used for the common tip and endpoint rescaling. -/
 structure EndpointRanks (rank : Set Endpoint → ℕ) : Prop where
   one : ∀ i, rank (fullLeg i) = 2
-  pair : ∀ i j, i ≠ j → rank (fullLeg i ∪ fullLeg j) = 3
+  pair : ∀ i j, (i = (0, false) ∨ i = (0, true)) → i ≠ j → rank (fullLeg i ∪ fullLeg j) = 3
   triple : ∀ i, i ≠ (0, false) → i ≠ (0, true) →
     rank ((fullLeg (0, false) ∪ fullLeg (0, true)) ∪ fullLeg i) = 4
-  endpoint : ∀ i j, i ≠ j → ∀ e : Bool, rank (fullLeg j ∪ {(i, e)}) = 3
-  total : rank univ = 6
+  endpoint : ∀ i j, (i = (0, false) ∧ j = (0, true) ∨ i ≠ (0, false) ∧ j = (0, false)) →
+    ∀ e : Bool, rank (fullLeg j ∪ {(i, e)}) = 3
 
 section Characteristic
 
@@ -125,42 +125,29 @@ theorem ringChar_eq_two_of_endpointRanks {M : Matroid Endpoint} (hGround : M.E =
     · intro i
       rw [← hLeg i]
       exact (hDim _).trans (hRanks.one i)
-    · intro i j hij
+    · intro i j hi hij
       rw [← hLeg i, ← hLeg j, ← Submodule.span_union, ← Set.image_union]
-      exact (hDim _).trans (hRanks.pair i j hij)
+      exact (hDim _).trans (hRanks.pair i j hi hij)
     · intro i hp hq
       rw [← hLeg (0, false), ← hLeg (0, true), ← hLeg i,
         ← Submodule.span_union, ← Set.image_union, ← Submodule.span_union, ← Set.image_union]
       exact (hDim _).trans (hRanks.triple i hp hq)
-    · intro i j hij
+    · intro i j hj
       constructor
       · change finrank K (MoralesCommonTip.leg K (a j) (b j) ⊔ span K {v (i, false)} :
             Submodule K V) = 3
         rw [← hLeg j, ← Set.image_singleton (f := v) (a := (i, false)), ← Submodule.span_union, ← Set.image_union]
-        exact (hDim _).trans (hRanks.endpoint i j hij false)
+        exact (hDim _).trans (hRanks.endpoint i j hj false)
       · change finrank K (MoralesCommonTip.leg K (a j) (b j) ⊔ span K {v (i, true)} :
             Submodule K V) = 3
         rw [← hLeg j, ← Set.image_singleton (f := v) (a := (i, true)), ← Submodule.span_union, ← Set.image_union]
-        exact (hDim _).trans (hRanks.endpoint i j hij true)
+        exact (hDim _).trans (hRanks.endpoint i j hj true)
   have hIndep (f : Leg ↪ Endpoint) :
       M.Indep (range f) ↔ LinearIndependent K (v ∘ f) :=
     (hv _ (hSub _)).trans (linearIndepOn_range_iff f.injective v)
   have hb : LinearIndependent K b := (hIndep allB).mp hB
-  have hAllDim : finrank K (span K (range v)) = 6 := by
-    rw [← Set.image_univ]
-    exact (hDim univ).trans hRanks.total
-  have hBDim : finrank K (span K (range b)) = 6 := by
-    simpa using finrank_span_eq_card hb
-  have hBSpan : span K (range b) = span K (range v) := by
-    let : Module.Finite K (span K (range v)) :=
-      Module.Finite.span_of_finite K (Set.finite_range v)
-    apply Submodule.eq_of_le_of_finrank_le
-    · exact span_mono (range_comp_subset_range _ _)
-    · rw [hAllDim, hBDim]
-  refine MoralesCommonTip.ringChar_eq_two_of_leg_ranks hLegRanks hb ?_ ?_
+  refine MoralesCommonTip.ringChar_eq_two_of_leg_ranks hLegRanks hb ?_
     ((hIndep allA).not.mp hA)
-  · rw [hBSpan]
-    exact subset_span (mem_range_self (allA (0, false)))
   · intro j
     have hEq : v ∘ switch j = (fun i => if i.1 = j then a i else b i) := by
       funext i

@@ -48,8 +48,9 @@ internal sealed class MoralesMatroidBridgeDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Prescribed ranks for full legs, leg pairs, anchored triples, a leg with a foreign endpoint, and "
-                            + "the entire ground recover the leg-span data in "),
+                    Paragraph(Text("Use the ranks of individual legs, pairs meeting either anchor, and triples containing "
+                            + "both anchors. For each endpoint, use the rank of its join with the first anchor leg, or with "
+                            + "the second when the endpoint belongs to the first. These ranks supply the leg-span data in "),
                         Ref("D5/S3/Combinatorics/Matroids/Spikes/MoralesCommonTip.ringChar_eq_two_of_leg_ranks"),
                         Text(". Independence of the all-second transversal and dependence of the other four specified "
                             + "transversals then force characteristic two for every representing field."))),

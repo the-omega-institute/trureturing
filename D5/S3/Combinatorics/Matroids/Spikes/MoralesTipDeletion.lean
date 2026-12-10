@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion
    mirror-E: none(waiver:algebraic-inference)
    anchors: []
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.ringChar_eq_two; premises=D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.matroid_endpointRanks,D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.allB_isBase,D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.allA_dep,D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.switch_dep
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.ringChar_eq_two; premises=D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.matroid_endpointRanks,D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.allB_indep,D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.allA_dep,D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.switch_dep
    digest: The concrete spike endpoints realize the ranks and dependent transversals. -/
 
 import D5.S3.Combinatorics.Matroids.Spikes.MoralesMatroidBridge
@@ -224,14 +224,11 @@ theorem allB_indep : LinearIndepOn F16 columns (range allB) := by
   exact (linearIndependent_equiv (f := second) legEquiv).mpr second_indep
 
 theorem endpointRanks : EndpointRanks (fun X => finrank F16 (span F16 (columns '' X))) := by
-  have hB : finrank F16 (span F16 (columns '' range allB)) = 6 := by
-    rw [finrank_span_image_eq_ncard (finite_range _) allB_indep]
-    simp [Set.ncard_range_of_injective allB.injective]
   constructor
   · intro i
     rw [fullLeg_span]
     exact rank_single _
-  · intro i j hij
+  · intro i j _ hij
     rw [Set.image_union, Submodule.span_union, fullLeg_span, fullLeg_span]
     rw [sup_sup_sup_comm, sup_idem]
     exact rank_pair (legIndex_injective.ne hij)
@@ -244,15 +241,16 @@ theorem endpointRanks : EndpointRanks (fun X => finrank F16 (span F16 (columns '
       (by decide) (legIndex_injective.ne hp.symm) (legIndex_injective.ne hq.symm)
     rw [Submodule.span_insert, Submodule.span_insert, ← sup_assoc] at hRank
     exact hRank
-  · intro i j hij e
+  · intro i j hj e
+    have hij : i ≠ j := by
+      rcases hj with ⟨rfl, rfl⟩ | ⟨hi, rfl⟩
+      · decide
+      · exact hi
     rw [Set.image_union, Submodule.span_union, Set.image_singleton, fullLeg_span]
     rw [show (span F16 {first (legIndex j)} ⊔ span F16 {tip}) ⊔ span F16 {columns (i, e)} =
         span F16 {first (legIndex j)} ⊔ (span F16 {columns (i, e)} ⊔ span F16 {tip}) by ac_rfl,
       endpoint_span, ← sup_assoc]
     exact rank_pair (legIndex_injective.ne hij.symm)
-  · apply le_antisymm
-    · exact (Submodule.finrank_le _).trans_eq (by simp [Space])
-    · exact hB.ge.trans (Submodule.finrank_mono (span_mono (image_mono (subset_univ _))))
 
 theorem allA_dep : ¬ LinearIndepOn F16 columns (range allA) := by
   rw [linearIndepOn_range_iff allA.injective columns]
@@ -308,21 +306,27 @@ theorem matroid_endpointRanks : EndpointRanks (fun X => (matroid.eRk X).toNat) :
 
 theorem allB_isBase : matroid.IsBase (range allB) := by
   apply Matroid.isBasis_ground_iff.mp
-  have hRank : matroid.eRk matroid.E = 6 := by
-    rw [ground]
-    exact (ENat.toNat_eq_iff (by decide : (6 : ℕ) ≠ 0)).mp matroid_endpointRanks.total
+  have hB : finrank F16 (span F16 (columns '' range allB)) = 6 := by
+    rw [finrank_span_image_eq_ncard (finite_range _) allB_indep]
+    simp [Set.ncard_range_of_injective allB.injective]
+  have hDim : finrank F16 (span F16 (columns '' matroid.E)) = 6 := by
+    apply le_antisymm
+    · exact (Submodule.finrank_le _).trans_eq (by simp [Space])
+    · exact hB.ge.trans (Submodule.finrank_mono (span_mono (image_mono (subset_ground _))))
+  have hRank : matroid.eRk matroid.E = 6 :=
+    (ENat.toNat_eq_iff (by decide : (6 : ℕ) ≠ 0)).mp
+      ((represents.finrank_span_image (subset_refl _) matroid.E.toFinite).symm.trans hDim)
   have hIndep := (represents _ (subset_ground _)).mpr allB_indep
   apply hIndep.isBasis_of_eRk_ge (finite_range _) (subset_ground _)
   rw [hRank]
   exact (ENat.toNat_eq_iff (by decide : (6 : ℕ) ≠ 0)).mp
-    ((represents.finrank_span_image (subset_ground _) (finite_range allB)).symm.trans
-      (by rw [finrank_span_image_eq_ncard (finite_range _) allB_indep]
-          simp [Set.ncard_range_of_injective allB.injective])) |>.ge
+    ((represents.finrank_span_image (subset_ground _) (finite_range allB)).symm.trans hB) |>.ge
 
 /-- Every representation of the concrete tip deletion over a field has characteristic two. -/
 theorem ringChar_eq_two {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {v : Endpoint → V} (hv : Represents (K := K) matroid v) : ringChar K = 2 :=
-  ringChar_eq_two_of_endpointRanks ground hv matroid_endpointRanks allB_isBase.indep
+  ringChar_eq_two_of_endpointRanks ground hv matroid_endpointRanks
+    ((represents _ (subset_ground _)).mpr allB_indep)
     ((represents _ (subset_ground _)).not.mpr allA_dep)
     (fun j => (represents _ (subset_ground _)).not.mpr (switch_dep j))
 

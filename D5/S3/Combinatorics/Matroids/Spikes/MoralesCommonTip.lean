@@ -22,16 +22,16 @@ def leg (K : Type*) {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (a b : V) : Submodule K V :=
   span K ({a, b} : Set V)
 
-/-- The leg and endpoint ranks, with the triple ranks based at the fixed anchors `p, q`. -/
+/-- The leg ranks and the joins with the fixed anchor legs `p, q`. -/
 structure LegRanks (K : Type*) {V I : Type*} [Field K] [AddCommGroup V] [Module K V]
     (a b : I → V) (p q : I) : Prop where
   one : ∀ i, finrank K (leg K (a i) (b i)) = 2
-  pair : ∀ i j, i ≠ j →
+  pair : ∀ i j, (i = p ∨ i = q) → i ≠ j →
     finrank K (leg K (a i) (b i) ⊔ leg K (a j) (b j) : Submodule K V) = 3
   triple : ∀ i, i ≠ p → i ≠ q →
     finrank K ((leg K (a p) (b p) ⊔ leg K (a q) (b q)) ⊔ leg K (a i) (b i) :
       Submodule K V) = 4
-  endpoint : ∀ i j, i ≠ j →
+  endpoint : ∀ i j, (i = p ∧ j = q ∨ i ≠ p ∧ j = p) →
     finrank K (leg K (a j) (b j) ⊔ span K ({a i} : Set V) : Submodule K V) = 3 ∧
     finrank K (leg K (a j) (b j) ⊔ span K ({b i} : Set V) : Submodule K V) = 3
 
@@ -128,24 +128,23 @@ private theorem rescale_leg {a b t : V} (hRank : finrank K (leg K a b) = 2)
 theorem exists_common_tip_rescaling {a b : I → V} {p q : I} (hpq : p ≠ q)
     (hRanks : LegRanks K a b p q) :
     ∃ (t : V) (u : I → Kˣ) (x : I → K),
-      t ≠ 0 ∧ (∀ i, t ∈ leg K (a i) (b i)) ∧
-      ∀ i, (u i : K) • a i = b i + x i • t ∧ x i ≠ 0 := by
+      t ≠ 0 ∧ ∀ i, (u i : K) • a i = b i + x i • t ∧ x i ≠ 0 := by
   obtain ⟨t, ht, htLeg⟩ :=
-    exists_common_tip hpq hRanks.one (fun i j _ hij => hRanks.pair i j hij) hRanks.triple
+    exists_common_tip hpq hRanks.one hRanks.pair hRanks.triple
   have hRescale (i : I) :
       ∃ (u : Kˣ) (x : K), (u : K) • a i = b i + x • t ∧ x ≠ 0 := by
-    obtain ⟨j, hij⟩ : ∃ j, i ≠ j := by
+    obtain ⟨j, hj⟩ : ∃ j, i = p ∧ j = q ∨ i ≠ p ∧ j = p := by
       by_cases hip : i = p
-      · exact ⟨q, hip ▸ hpq⟩
-      · exact ⟨p, hip⟩
+      · exact ⟨q, Or.inl ⟨hip, rfl⟩⟩
+      · exact ⟨p, Or.inr ⟨hip, rfl⟩⟩
     have htipLe := (span_singleton_le_iff_mem t _).mpr (htLeg j)
-    have hEnd := hRanks.endpoint i j hij
+    have hEnd := hRanks.endpoint i j hj
     have ha := not_mem_of_finrank_sup_span_eq_three (hRanks.one j) hEnd.1
     have hb := not_mem_of_finrank_sup_span_eq_three (hRanks.one j) hEnd.2
     exact rescale_leg (hRanks.one i) ht (htLeg i)
       (fun h => ha (htipLe h)) (fun h => hb (htipLe h))
   choose u x h using hRescale
-  exact ⟨t, u, x, ht, htLeg, h⟩
+  exact ⟨t, u, x, ht, h⟩
 
 /-- Rescaling the selected first endpoints preserves linear independence of a transversal. -/
 private theorem linearIndependent_switch_iff
@@ -169,38 +168,40 @@ theorem exists_normalized_switches {a b : (Fin 3 × Bool) → V}
     (hPair : ∀ j : Fin 3, ¬ LinearIndependent K
       (fun i : Fin 3 × Bool => if i.1 = j then a i else b i))
     (hAll : ¬ LinearIndependent K a) :
-    ∃ (t : V) (u : (Fin 3 × Bool) → Kˣ) (x : (Fin 3 × Bool) → K),
-      t ≠ 0 ∧ (∀ i, t ∈ leg K (a i) (b i)) ∧
-      (∀ i, (u i : K) • a i = b i + x i • t ∧ x i ≠ 0) ∧
+    ∃ (t : V) (x : (Fin 3 × Bool) → K),
       (∀ j : Fin 3, ¬ LinearIndependent K
         (fun i : Fin 3 × Bool => if i.1 = j then b i + x i • t else b i)) ∧
       ¬ LinearIndependent K (fun i => b i + x i • t) := by
-  obtain ⟨t, u, x, ht, htLeg, hScale⟩ :=
+  obtain ⟨t, u, x, _, hScale⟩ :=
     exists_common_tip_rescaling (by decide) hRanks
   have h (i : Fin 3 × Bool) := (hScale i).1
-  refine ⟨t, u, x, ht, htLeg, hScale, ?_, ?_⟩
+  refine ⟨t, x, ?_, ?_⟩
   · exact fun j hIndependent => hPair j ((linearIndependent_switch_iff h (·.1 = j)).mp hIndependent)
   · simpa only [ite_true] using (linearIndependent_switch_iff h (fun _ => True)).not.mpr
       (by simpa only [ite_true] using hAll)
 
-/-- The leg ranks, all-second-endpoint basis, and four dependent transversals
+/-- The leg ranks, independent all-second transversal, and four dependent transversals
 force characteristic two over an arbitrary field. -/
 theorem ringChar_eq_two_of_leg_ranks {a b : (Fin 3 × Bool) → V}
     (hRanks : LegRanks K a b (0, false) (0, true))
     (hb : LinearIndependent K b)
-    (hSpan : a (0, false) ∈ span K (Set.range b))
     (hPair : ∀ j : Fin 3, ¬ LinearIndependent K
       (fun i : Fin 3 × Bool => if i.1 = j then a i else b i))
     (hAll : ¬ LinearIndependent K a) :
     ringChar K = 2 := by
-  obtain ⟨t, _, x, _, htLeg, _, hNormalizedPair, hNormalizedAll⟩ :=
+  obtain ⟨t, x, hNormalizedPair, hNormalizedAll⟩ :=
     exists_normalized_switches hRanks hPair hAll
   have htSpan : t ∈ span K (Set.range b) := by
-    have hLegLe : leg K (a (0, false)) (b (0, false)) ≤ span K (Set.range b) := by
-      apply span_le.mpr
-      exact Set.insert_subset_iff.mpr
-        ⟨hSpan, Set.singleton_subset_iff.mpr (subset_span (Set.mem_range_self _))⟩
-    exact hLegLe (htLeg (0, false))
+    obtain ⟨g, hg, i, hi⟩ := Fintype.not_linearIndependent_iff.mp hNormalizedAll
+    have hRelation : (∑ j, g j • b j) + (∑ j, g j * x j) • t = 0 := by
+      simpa only [smul_add, smul_smul, Finset.sum_add_distrib, Finset.sum_smul] using hg
+    have hCoeff : (∑ j, g j * x j) ≠ 0 := by
+      intro hZero
+      rw [hZero, zero_smul, add_zero] at hRelation
+      exact hi (Fintype.linearIndependent_iff.mp hb g hRelation i)
+    apply (Submodule.smul_mem_iff _ hCoeff).mp
+    rw [eq_neg_of_add_eq_zero_right hRelation]
+    exact neg_mem (sum_mem fun j _ => smul_mem _ _ (subset_span (Set.mem_range_self j)))
   obtain ⟨r, hr⟩ := (mem_span_range_iff_exists_fun K).mp htSpan
   exact MoralesCharacteristic.ringChar_eq_two_of_allB_switches hb hr x
     hNormalizedPair hNormalizedAll
