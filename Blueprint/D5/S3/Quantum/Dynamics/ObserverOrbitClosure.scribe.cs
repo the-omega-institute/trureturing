@@ -60,7 +60,21 @@ internal sealed class ObserverOrbitClosureDocument : IScribeDocumentDefinition
                     + "the exchange across that boundary. Accounting for the metric "
                     + "condition number gives linear trace-mixing upper bounds at fixed "
                     + "local rate and quadratic upper bounds at fixed total rate, at "
-                    + "fixed accuracy.")))));
+                    + "fixed accuracy.")),
+            Paragraph(Text(
+                "At fixed total depolarization rate, excitation conservation bounds "
+                    + "global mixing from below through the number of Pauli flips. "
+                    + "Equal rates at all sites give a sharp logarithmic cutoff in "
+                    + "local-rate units, witnessed by the polarized product trajectory. "
+                    + "Without exchange, the same cutoff center is optimal over all "
+                    + "rate allocations to leading order.")),
+            Paragraph(Text(
+                "For the interacting chain, uniform allocation uniquely maximizes "
+                    + "the spectral gap among rates whose two smallest entries sum "
+                    + "to at least the mean rate. The Hamiltonian changes Pauli "
+                    + "weight parity, so eliminating the even part gives a Hermitian "
+                    + "eigenvalue test. Every nonuniform allocation in this region "
+                    + "has a real decay rate strictly below the uniform gap.")))));
 
     private static Formula Call(string name, params Formula[] arguments)
     {

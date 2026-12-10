@@ -108,3 +108,62 @@ $a=3(2n+2)\gamma/J$. The corresponding powers at fixed accuracy
 are one and two. Proposition 5.1 and the fixed-total conclusion
 give powers three and four for this layout. The optimal powers
 remain open. [Proof, explicit constants and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1899)
+
+## A lower front at fixed total rate
+
+The Hamiltonian conserves the number of down spins. Put
+$\Gamma=3\sum_j\gamma_j$. Starting polarized, each realization
+of the Pauli dynamics stays within the excitation sectors
+reachable by the number of $X$ or $Y$ jumps it has experienced.
+For the projection onto at most $k$ excitations, the resulting
+measurement probability is at least the Poisson lower tail
+with mean $2\Gamma t/3$. The equilibrium probability is the
+binomial lower tail with parameters $N$ and $1/2$. The
+difference bounds worst-case half trace distance from below.
+For fixed accuracy this gives a placement-independent lower
+time of $3N/(4\Gamma)-O(\sqrt{N}/\Gamma)$.
+
+For equal rates on all sites, write $r=4\Gamma/(3N)$. The
+tensorized qubit depolarizing log-Sobolev inequality gives
+entropy decay with exponent $2r$. The Hamiltonian commutator
+contributes zero to entropy production. The polarized product
+trajectory has bias $e^{-rt}$ on each spin and commutes with
+the exchange Hamiltonian. Together these give the cutoff
+center $\log N/(2r)$ with window $O(1/r)$. Along this product
+trajectory the trace distance at $(\log N+2c)/(2r)$ tends to
+$2\Phi(e^{-c}/2)-1$, where $\Phi$ is the standard normal
+cumulative distribution function. [Kastoryano and Temme, Theorem 22 and Lemma 25](https://arxiv.org/abs/1207.3261v2)
+
+With the Hamiltonian set to zero, the output spins for a
+polarized input are independent at arbitrary rates. Testing
+with their bias-weighted polarization and applying Jensen's
+inequality makes the uniform cutoff center optimal to leading
+order over all rate allocations. Pairwise averaging the rates
+also minimizes the polarized-input distance exactly at each
+time by convex order. For the interacting chain, the universal
+lower time and the achievable uniform-rate time differ by a
+logarithmic factor. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1901)
+
+## Where equal rates maximize the spectral gap
+
+Let $r_j=4\gamma_j$ and let $r$ be their mean. If the two smallest
+$r_j$ sum to at least $r$, every nonuniform allocation has a
+real relaxation eigenvalue strictly between zero and $r$.
+Uniform damping has gap exactly $r$. This gives the unique
+spectral-gap maximum within the stated region, including every
+two-site allocation.
+
+An exchange commutator changes Pauli weight by one. Eliminating
+the positive even-weight block at a real decay parameter gives a
+Hermitian Schur complement on odd weights. At the mean rate,
+the total polarization has zero quadratic form and a nonzero
+image whenever rates differ. A separate trial vector avoids the
+singular part when the even block touches the mean rate.
+
+For a small imbalance $\gamma_j=\Gamma/(3N)+\varepsilon a_j$
+with $\sum_j a_j=0$, the gap drops by $c(a)\varepsilon^2$ to
+leading order. The coefficient satisfies
+$c(a)\ge (2r/(NJ^2))\sum_{k=1}^{N-1}(\sum_{j=1}^k a_j)^2$.
+The cumulative sums are the path edge flows sourced by the rate
+imbalance. The global fixed-tolerance trace-mixing optimum
+remains open. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1903)
