@@ -340,4 +340,91 @@ public theorem sum_frequencies_eq_zero_iff {p e : ℕ} (hp : p.Prime) (hpodd : O
   · rintro ⟨w, hw⟩
     exact ⟨fun r => if r = 0 then 0 else w r, by simp, fun i => (hw i).trans (hsum w i)⟩
 
+/-- Every nonzero folded residue class has exactly `p` path indices. -/
+public theorem card_folded_block {p e r : ℕ} (hp : p.Prime) (hpodd : Odd p)
+    (hr : 1 ≤ r) (hrhalf : r ≤ p ^ e / 2) :
+    (Finset.univ.filter (fun i : PathIndex (p ^ (e + 1)) =>
+      foldedResidue (p ^ e) i.val = r)).card = p := by
+  let h := p ^ e
+  let q := p ^ (e + 1)
+  change (Finset.univ.filter (fun i : PathIndex q => foldedResidue h i.val = r)).card = p
+  have hh : 0 < h := pow_pos hp.pos _
+  have hq : q = p * h := by dsimp [q, h]; rw [pow_succ']
+  have hrlt : 2 * r < h := by
+    obtain ⟨u, hu⟩ : Odd h := hpodd.pow
+    change r ≤ h / 2 at hrhalf
+    omega
+  have hqpos : 0 < q := pow_pos hp.pos _
+  let x (k : Fin p) := r + h * k.val
+  have hx (k : Fin p) : 0 < x k ∧ x k < q := by
+    have hmul : h * k.val + h ≤ q := by
+      rw [← Nat.mul_succ, hq, Nat.mul_comm p h]
+      exact Nat.mul_le_mul_left h k.isLt
+    dsimp [x]
+    omega
+  have hxmod (k : Fin p) : x k % h = r := by
+    simp only [x, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (show r < h by omega)]
+  let f (k : Fin p) : PathIndex q :=
+    ⟨min (x k) (q - x k), Finset.mem_Icc.mpr (by
+      have hk := hx k
+      omega)⟩
+  have hfmod (k : Fin p) : foldedResidue h (f k).val = r := by
+    change foldedResidue h (min (x k) (q - x k)) = r
+    have hbase : foldedResidue h (x k) = r := by
+      unfold foldedResidue
+      rw [hxmod, min_eq_left (by omega)]
+    by_cases hk : x k ≤ q - x k
+    · rwa [min_eq_left hk]
+    · rw [min_eq_right (by omega)]
+      have href : foldedResidue h (q - x k) = foldedResidue h (x k) :=
+        hq.symm ▸ foldedResidue_reflect hh (by have := (hx k).2; omega)
+      exact href.trans hbase
+  have hcard :
+      (Finset.univ : Finset (Fin p)).card =
+        (Finset.univ.filter (fun i : PathIndex q => foldedResidue h i.val = r)).card := by
+    apply Finset.card_bij (fun k _ => f k)
+    · intro k _
+      simp [hfmod k]
+    · intro k _ l _ heq
+      have heqval := congrArg Subtype.val heq
+      change min (x k) (q - x k) = min (x l) (q - x l) at heqval
+      have hk := hx k
+      have hl := hx l
+      have hkl : x k = x l ∨ x k = q - x l := by omega
+      rcases hkl with he | he
+      · apply Fin.ext
+        have hm : h * k.val = h * l.val := by simpa only [x, Nat.add_left_cancel_iff] using he
+        exact Nat.eq_of_mul_eq_mul_left hh hm
+      · have hr' : x k % h = h - r := by
+          rw [he, hq, mod_reflect hh (by omega), hxmod, ite_eq_right (by omega)]
+        rw [hxmod] at hr'
+        omega
+    · intro i hi
+      have hclass : foldedResidue h i.val = r := (Finset.mem_filter.mp hi).2
+      have hib := index_bounds i
+      have himod := Nat.mod_lt i.val hh
+      unfold foldedResidue at hclass
+      have hres : i.val % h = r ∨ i.val % h = h - r := by omega
+      have hpre (j : ℕ) (hj : j < q) (hmod : j % h = r) : ∃ k : Fin p, x k = j := by
+        have hdiv : j / h < p := (Nat.div_lt_iff_lt_mul hh).2 (hq ▸ hj)
+        refine ⟨⟨j / h, hdiv⟩, ?_⟩
+        change r + h * (j / h) = j
+        rw [← hmod, Nat.mod_add_div]
+      rcases hres with hi₁ | hi₂
+      · obtain ⟨k, hk⟩ := hpre i.val (by omega) hi₁
+        refine ⟨k, Finset.mem_univ _, Subtype.ext ?_⟩
+        change min (x k) (q - x k) = i.val
+        rw [hk, min_eq_left (by omega)]
+      · have hmod : (q - i.val) % h = r := by
+          calc
+            (q - i.val) % h = (p * h - i.val) % h := congrArg (fun n => (n - i.val) % h) hq
+            _ = r := by
+              rw [mod_reflect hh (by omega), hi₂, ite_eq_right (by omega),
+                Nat.sub_sub_self (by omega)]
+        obtain ⟨k, hk⟩ := hpre (q - i.val) (by omega) hmod
+        refine ⟨k, Finset.mem_univ _, Subtype.ext ?_⟩
+        change min (x k) (q - x k) = i.val
+        rw [hk, Nat.sub_sub_self (by omega), min_eq_right (by omega)]
+  simpa using hcard.symm
+
 end D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerRelations
