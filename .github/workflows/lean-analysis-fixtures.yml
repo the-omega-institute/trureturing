@@ -1,4 +1,4 @@
-name: Measure the full Lean project's original and selected inputs
+name: Replay the installed Lean project with its native CLI
 on: workflow_dispatch
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Measure Lean project inputs and replay the original assembly
+      - name: Exercise all Lean tests with their native CLI and withdraw it
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
