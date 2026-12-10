@@ -105,6 +105,79 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
+abbrev boundarySignature := _root_.Reg.Support.SingleDependentReadout.signature
+  (ℕ × ℝ × ℝ) (fun _ => ℝ) (fun _ => ℝ → Prop → Prop)
+
+private theorem terminalStrictValue {p q : ℝ} {attained : Prop}
+    (h : Boundary 1 1 1 p q attained) : p = 0 := by
+  cases h <;> norm_num at *
+
+private theorem boundaryDependence : ObservationalDependence boundarySignature
+    (realize boundarySignature (fun _ p x => Boundary p.1 p.2.1 p.2.2 x) (fun e => nomatch e)) := by
+  intro role
+  refine ⟨⟨1, 1, 1⟩, 0, 1, ?_⟩
+  intro he
+  have ht : Boundary 1 1 1 0 (if (1 : ℝ) < 1 then 0 else 1 / (1 : ℝ)) True :=
+    Boundary.terminal rfl
+  have hx : Boundary 1 1 1 1 (if (1 : ℝ) < 1 then 0 else 1 / (1 : ℝ)) True :=
+    (congrFun (congrFun he _) _).mp ht
+  exact one_ne_zero (terminalStrictValue hx)
+
+namespace boundary_exists
+
+abbrev arena : Arena where
+  signature := boundarySignature
+  Law R := ∀ {d : ℕ} (i : Fin d) {t c : ℝ} (ht₁ : t ≤ 1)
+    (hc : c ∈ Icc (1 / (d : ℝ)) 1),
+    ∃ (p q : ℝ) (attained : Prop), R.readout () ⟨d, t, c⟩ p q attained
+
+private def rejected : Realization boundarySignature :=
+  realize boundarySignature (fun _ _ _ _ _ => False) (fun e => nomatch e)
+
+private theorem rejected_fails : ¬ arena.Law rejected := by
+  intro h
+  obtain ⟨_, _, _, hf⟩ := h (0 : Fin 1) (t := 1) (c := 1) le_rfl (by norm_num)
+  exact hf
+
+def family : Registration arena (type_of% @boundary_exists) where
+  actual := realize boundarySignature (fun _ p x => Boundary p.1 p.2.1 p.2.2 x) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@boundary_exists, rejected, rejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law _ rejected rejected_fails
+  dependence := boundaryDependence
+
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@boundary_exists) (Realization boundarySignature) Unit Unit where
+  unitName := `D5.S3.Topology.Measures.SphericalFourthLowerTailExtrema.boundary_exists.__information_unit
+  realizationName := `Reg.D5.S3.Topology.Measures.SphericalFourthLowerTailExtrema.boundary_exists.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize boundarySignature (fun _ p x => Boundary p.1 p.2.1 p.2.2 x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Topology.Measures.SphericalFourthLowerTailExtrema
+    coordinates := #[0, 2, 3]
+    readouts := #[
+      { path := #["body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
+        "fn", "fn", "fn"]
+        stateBinder := 0
+        functionOperand := true }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end boundary_exists
+
 end
 
 end Reg.D5.S3.Topology.Measures.SphericalFourthLowerTailExtrema

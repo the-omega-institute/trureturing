@@ -311,7 +311,7 @@ theorem packed_cap_profile {d : ℕ} {t : ℝ} (ht : 0 < t) (hdt : 1 < (d : ℝ)
       · exact hrt.le
       · exact ht.le
 
-theorem simplex_le_one {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (i : Fin d) :
+private theorem simplex_le_one {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (i : Fin d) :
     y i ≤ 1 :=
   hy.2 ▸ Finset.single_le_sum (fun j _ => hy.1 j) (Finset.mem_univ i)
 
@@ -483,10 +483,10 @@ theorem axis_closed_count {d : ℕ} (i : Fin d) {t : ℝ} (ht : 0 < t) (ht₁ : 
     by_cases hj : j = i <;> simp [counted, hj, ht₁, not_le.mpr ht]]
   simp
 
-theorem closed_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : ∀ i, y i < t) :
+private theorem closed_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : ∀ i, y i < t) :
     (counted t y).card = 0 := by simp [counted, fun i => not_le.mpr (h i)]
 
-theorem strict_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : ∀ i, y i ≤ t) :
+private theorem strict_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : ∀ i, y i ≤ t) :
     (strictCount t y).card = 0 := by simp [strictCount, fun i => not_lt.mpr (h i)]
 
 theorem knot_spacing {d j : ℕ} {t : ℝ} (hj : j + 1 < d) (hdt : (d : ℝ) * t < 1) :
