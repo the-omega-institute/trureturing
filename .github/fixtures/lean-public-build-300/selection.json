@@ -1,0 +1,177 @@
+{
+  "base": "ad9383be75fc32c6edd21b68acab6739f4080e09",
+  "retired": "ffe3cebc97fd5bc3c6ea16df002974394f8c649c",
+  "selected": "ffe3cebc97fd5bc3c6ea16df002974394f8c649c",
+  "delivery_base": "8c3270db76653c810802613b1b8d799912331e44",
+  "checker_profile": "Meta/filemap-producer/mise.toml",
+  "selected_profile": "# CI adapter source 36b1338dc59be98fe5df210a472777093c649aa2\n[tools.\"http:trureturing-ci-check\"]\nversion = \"0.1.0-alpha.96.pr.278\"\nbin = \"trureturing-ci-check\"\n\n[tools.\"http:trureturing-ci-check\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.96.pr.278/trureturing-ci-check-macos-aarch64.tar.gz\"\nchecksum = \"sha256:dfe93db4aaffc3abf69c43024230ea1cbb7610b931d24cd54ced4e14229a508b\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.96.pr.278/trureturing-ci-check-linux-aarch64.tar.gz\"\nchecksum = \"sha256:6ac2635927af60f036060bb6e22fe13b33887c2c4a6a2a4c849c524574076c5b\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.96.pr.278/trureturing-ci-check-linux-x86_64.tar.gz\"\nchecksum = \"sha256:50135576aad2a174397222de75a2329cce642fafa45b09e264c5e420c2331bf8\"\n\n# Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11\n[tools.\"http:chrono-ci\"]\nversion = \"0.1.17-alpha.3\"\nbin = \"chrono-ci\"\n\n[tools.\"http:chrono-ci\".platforms.macos-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-macos-aarch64\"\nchecksum = \"sha256:bbc12f4f211c0e17f6f88252e185d223e21628620f6f7e06d941e24939b41412\"\n\n[tools.\"http:chrono-ci\".platforms.linux-x64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-x86_64\"\nchecksum = \"sha256:a713fd4f011212e3ff7580594b097a51531c49c3c548f3254af62985c75fd63f\"\n\n[tools.\"http:chrono-ci\".platforms.linux-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-aarch64\"\nchecksum = \"sha256:00daf0a95c8ab10c8a41ef4d81a895e38a76badba67f2b5c999d4eaa771c2f0c\"\n\n# Source f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\n[tools.\"http:trureturing-scribe-filemap\"]\nversion = \"source-f38d85d2696d\"\nurl = \"https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\"\nchecksum = \"sha256:8062b52bed09ca36225e38778b4581969ee3b965e700a89ed4914296a0b34461\"\nformat = \"tar.gz\"\nstrip_components = 1\nbin_path = \"bin\"\n\n# Lean dependency cache source c759683dc302b9e8b14966aed04996dda4cc3f14\n[tools.\"http:trureturing-dependency-cache\"]\nversion = \"0.1.0-alpha.6.pr.104\"\nbin = \"trureturing-dependency-cache\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-aarch64\"\nchecksum = \"sha256:1e935ccd94a5f81244db3730f32af640c02fccb7cb9f6a3261098ec778679702\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-x86_64\"\nchecksum = \"sha256:a298f6c53ef8a686690b50a96d9d263ab2df00b9117defcb829baf1c6f04ba7e\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-macos-aarch64\"\nchecksum = \"sha256:913a1d8e001015e5c940db4f452703b98c4b12133da708c7c16d599d2bee2ae6\"\n\n[env]\nTRURETURING_FILEMAP_REPORT_NATIVE_SHA256 = \"774db2076e87d06d4de0e2136b20d039824f43a09b510bb9f950d39f601866a0\"\nTRURETURING_FILEMAP_REPORT_PREPARE_SOURCE_SHA256 = \"474bd1d1709f12181174a9311d05f17446e7caf9686757c434226e62cf686eb8\"\nTRURETURING_FILEMAP_INSPECTOR_BUILD_WORK_SHA256 = \"3673878247ecb27766041221eb67ca1e97050660e009c4a41dc69de0e1a650ed\"\nTRURETURING_FILEMAP_CACHE_PROJECT_SHARD_SOURCES_SHA256 = \"adfeb2ff14678e31fa5a7c4a40b39813d1fe63af63d31e6201b2986254b24630\"\nTRURETURING_FILEMAP_CACHE_ARTIFACT_INVENTORY_SHA256 = \"1c52013a1e4cd2d67b38107c7648d8b31e6db78ee5bccdbd4b754f1942d0d82b\"\nTRURETURING_FILEMAP_CACHE_ARCHIVE_READER_SHA256 = \"204b92f142d8f02513c1ce510cb3e3ec08868bc997ada6e3f2b7c02d3d01db44\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LAKE_SHA256 = \"c276cdb6d9a7f751e1baa37192c9971aaabbf227f864bc616e785f39e53adf8c\"\nTRURETURING_FILEMAP_CACHE_ENSURE_INPUTS_SHA256 = \"a2273f3c22685db92eb75e59f86779e9afbecc14d8d386d90d4634d3a68d8ea9\"\nTRURETURING_FILEMAP_REPORT_SUPERVISOR_SHA256 = \"48502b774d699c990fb68a37a993b8814663732659eead14554c7c5c5db69eaa\"\nTRURETURING_FILEMAP_REG_INSPECTOR_INPUTS_SHA256 = \"d7fdb6f58d5ac66b143dffa3eafc0218bc6a6256fbb8eca9946b51e440925df0\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LEAN_SHA256 = \"282d6a7d3696bc60017c0ecb03d936c4abca39706dd22fcbbeac79c568bdddf7\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_INSPECTOR_SHA256 = \"d2b63cb5c48241b40c2629d271c334544863db699c68560c3f2473bebc51daeb\"\nTRURETURING_FILEMAP_INSPECTOR_MATERIALS_SHA256 = \"da512cdc3521441b28180b1e626d55e4b857544c34cf9ef00e26854a91cc1a73\"\nTRURETURING_FILEMAP_COMPILE_PROOF_INPUTS_SHA256 = \"ca570d85b0fd5024e38f73200d9395472ac41d124467bb022d4f7fbb840df0c9\"\nTRURETURING_FILEMAP_ADMISSION_TOWER_SHA256 = \"f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d\"\nTRURETURING_FILEMAP_ADMISSION_CLI_LOCK_SHA256 = \"777744198ac9d44b76203aa49e3a6b996e347abf2c542e6624d970651c38a40c\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_COMPILED_RULES_SHA256 = \"dd44f8c455b3416d958f003bc34518e39e96a96998dc870fc42e73eb9fa91b6a\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_DAG_SHA256 = \"5e6d0b3fc32c511f02fc65a676117174fd9d5a56b5be7cee3636af7c4b362f67\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_SNAPSHOT_SHA256 = \"5e5b9ca211dd2609e8973dfe61966753601dd8de1bc28d7b24d19c196297da07\"\nTRURETURING_FILEMAP_SCRIBE_ENGINEERING_PROJECT_SHA256 = \"913b43c136063d16777ca2c9791c04400ee919a056003927e40828474da63664\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_PROJECT_SHA256 = \"e40053e0cab6be250ba64794ff1e0ab67a01daec3be5672c17ffe135215ddc8b\"\nTRURETURING_FILEMAP_SCRIBE_GENERATED_INVENTORY_SHA256 = \"bad0b265d3eb56edd82e8862765f7f435d33aba358f3c3e4d37e1df86efbb907\"\nTRURETURING_FILEMAP_SCRIBE_SNAPSHOT_RUNTIME_SHA256 = \"8ef28ef2ed31f3f3db3432d456a5471babcef0215dfb1a08b1c8b72793311cff\"\nTRURETURING_FILEMAP_TRUTH_RUNTIME_INPUTS = \"1\"\nTRURETURING_FILEMAP_KATEX_NOTICES_SHA256 = \"526a5916a1174e63cc801b4cdfd33f3a8a4dcc663f0f4b77266a47a4c4bf8c1e\"\nTRURETURING_FILEMAP_SCRIBE_COMPILER_INPUTS_SHA256 = \"d2f84e9f127bafba790a80b9dfa2ebb6629dcce9532f4b3782c54d40f15093c0\"\nTRURETURING_FILEMAP_SCRIBE_PLANNER_PROJECT = \"1\"\nTRURETURING_FILEMAP_SCRIBE_EMBEDDED_INPUTS_SHA256 = \"18f8706de2160c90a73ad45549ec480d0c592f5b0e92d01a46b96774556a06a4\"\nTRURETURING_FILEMAP_REPORT_PRODUCER_SHA256 = \"cc899541eb94050466f51ce1bd9b3ad38e8884fba8c4e78a64a82371d50549b3\"\nTRURETURING_FILEMAP_RENDERER_SOURCES_SHA256 = \"904b34eb9797903b34246061088b426f3761437f0102edf0850986ffcb193d07\"\nTRURETURING_FILEMAP_FROZEN_SOURCES_SHA256 = \"4db69ba3486a96e81e3df6bb4f4ddb5dfc6ec1fafa3ec05f3a2d57a661f38fe3\"\nTRURETURING_FILEMAP_SNAPSHOT_DECODER_SHA256 = \"dce10f154e6fb124403774f0a3a0c4790674467e1ebdae68dc0665c9b80ab11f\"\nTRURETURING_FILEMAP_INSPECTOR_INTERFACE_SHA256 = \"cf62c30743d0ff9817ecbd13a91bff192b3c34a40e8a8c91d9fafb7ef2a75248\"\nTRURETURING_FILEMAP_SCRIBE_BINDINGS = \"1\"\nTRURETURING_FILEMAP_SCRIBE_RELEASE_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_FETCH_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_SDK_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_REPORT_BINDING = \"1\"\n",
+  "previous_profile": "# CI adapter source a7e473e7d0f0a00fef8dc1bccaf5cf7cc4a20ff6\n[tools.\"http:trureturing-ci-check\"]\nversion = \"0.1.0-alpha.95.pr.277\"\nbin = \"trureturing-ci-check\"\n\n[tools.\"http:trureturing-ci-check\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-macos-aarch64.tar.gz\"\nchecksum = \"sha256:667454079d0040a7c55c266e80a4e8fa16ce374ec94a6ffba17ca5e59125db82\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-aarch64.tar.gz\"\nchecksum = \"sha256:298d32cf3c4d06685a569b98f19638cdcd5edfcb6f686fd2e96096a6e895f52d\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-x86_64.tar.gz\"\nchecksum = \"sha256:ccc4968d42d763727e5f4c7cf13ba19ce23d049d37d1a65c7c1fe8eab9c53ec5\"\n\n# Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11\n[tools.\"http:chrono-ci\"]\nversion = \"0.1.17-alpha.3\"\nbin = \"chrono-ci\"\n\n[tools.\"http:chrono-ci\".platforms.macos-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-macos-aarch64\"\nchecksum = \"sha256:bbc12f4f211c0e17f6f88252e185d223e21628620f6f7e06d941e24939b41412\"\n\n[tools.\"http:chrono-ci\".platforms.linux-x64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-x86_64\"\nchecksum = \"sha256:a713fd4f011212e3ff7580594b097a51531c49c3c548f3254af62985c75fd63f\"\n\n[tools.\"http:chrono-ci\".platforms.linux-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-aarch64\"\nchecksum = \"sha256:00daf0a95c8ab10c8a41ef4d81a895e38a76badba67f2b5c999d4eaa771c2f0c\"\n\n# Source f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\n[tools.\"http:trureturing-scribe-filemap\"]\nversion = \"source-f38d85d2696d\"\nurl = \"https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\"\nchecksum = \"sha256:8062b52bed09ca36225e38778b4581969ee3b965e700a89ed4914296a0b34461\"\nformat = \"tar.gz\"\nstrip_components = 1\nbin_path = \"bin\"\n\n# Lean dependency cache source c759683dc302b9e8b14966aed04996dda4cc3f14\n[tools.\"http:trureturing-dependency-cache\"]\nversion = \"0.1.0-alpha.6.pr.104\"\nbin = \"trureturing-dependency-cache\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-aarch64\"\nchecksum = \"sha256:1e935ccd94a5f81244db3730f32af640c02fccb7cb9f6a3261098ec778679702\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-x86_64\"\nchecksum = \"sha256:a298f6c53ef8a686690b50a96d9d263ab2df00b9117defcb829baf1c6f04ba7e\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-macos-aarch64\"\nchecksum = \"sha256:913a1d8e001015e5c940db4f452703b98c4b12133da708c7c16d599d2bee2ae6\"\n\n[env]\nTRURETURING_FILEMAP_REPORT_NATIVE_SHA256 = \"774db2076e87d06d4de0e2136b20d039824f43a09b510bb9f950d39f601866a0\"\nTRURETURING_FILEMAP_REPORT_PREPARE_SOURCE_SHA256 = \"474bd1d1709f12181174a9311d05f17446e7caf9686757c434226e62cf686eb8\"\nTRURETURING_FILEMAP_INSPECTOR_BUILD_WORK_SHA256 = \"3673878247ecb27766041221eb67ca1e97050660e009c4a41dc69de0e1a650ed\"\nTRURETURING_FILEMAP_CACHE_PROJECT_SHARD_SOURCES_SHA256 = \"adfeb2ff14678e31fa5a7c4a40b39813d1fe63af63d31e6201b2986254b24630\"\nTRURETURING_FILEMAP_CACHE_ARTIFACT_INVENTORY_SHA256 = \"1c52013a1e4cd2d67b38107c7648d8b31e6db78ee5bccdbd4b754f1942d0d82b\"\nTRURETURING_FILEMAP_CACHE_ARCHIVE_READER_SHA256 = \"204b92f142d8f02513c1ce510cb3e3ec08868bc997ada6e3f2b7c02d3d01db44\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LAKE_SHA256 = \"c276cdb6d9a7f751e1baa37192c9971aaabbf227f864bc616e785f39e53adf8c\"\nTRURETURING_FILEMAP_CACHE_ENSURE_INPUTS_SHA256 = \"a2273f3c22685db92eb75e59f86779e9afbecc14d8d386d90d4634d3a68d8ea9\"\nTRURETURING_FILEMAP_REPORT_SUPERVISOR_SHA256 = \"48502b774d699c990fb68a37a993b8814663732659eead14554c7c5c5db69eaa\"\nTRURETURING_FILEMAP_REG_INSPECTOR_INPUTS_SHA256 = \"d7fdb6f58d5ac66b143dffa3eafc0218bc6a6256fbb8eca9946b51e440925df0\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LEAN_SHA256 = \"282d6a7d3696bc60017c0ecb03d936c4abca39706dd22fcbbeac79c568bdddf7\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_INSPECTOR_SHA256 = \"d2b63cb5c48241b40c2629d271c334544863db699c68560c3f2473bebc51daeb\"\nTRURETURING_FILEMAP_INSPECTOR_MATERIALS_SHA256 = \"da512cdc3521441b28180b1e626d55e4b857544c34cf9ef00e26854a91cc1a73\"\nTRURETURING_FILEMAP_COMPILE_PROOF_INPUTS_SHA256 = \"ca570d85b0fd5024e38f73200d9395472ac41d124467bb022d4f7fbb840df0c9\"\nTRURETURING_FILEMAP_ADMISSION_TOWER_SHA256 = \"f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d\"\nTRURETURING_FILEMAP_ADMISSION_CLI_LOCK_SHA256 = \"777744198ac9d44b76203aa49e3a6b996e347abf2c542e6624d970651c38a40c\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_COMPILED_RULES_SHA256 = \"dd44f8c455b3416d958f003bc34518e39e96a96998dc870fc42e73eb9fa91b6a\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_DAG_SHA256 = \"5e6d0b3fc32c511f02fc65a676117174fd9d5a56b5be7cee3636af7c4b362f67\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_SNAPSHOT_SHA256 = \"5e5b9ca211dd2609e8973dfe61966753601dd8de1bc28d7b24d19c196297da07\"\nTRURETURING_FILEMAP_SCRIBE_ENGINEERING_PROJECT_SHA256 = \"913b43c136063d16777ca2c9791c04400ee919a056003927e40828474da63664\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_PROJECT_SHA256 = \"e40053e0cab6be250ba64794ff1e0ab67a01daec3be5672c17ffe135215ddc8b\"\nTRURETURING_FILEMAP_SCRIBE_GENERATED_INVENTORY_SHA256 = \"bad0b265d3eb56edd82e8862765f7f435d33aba358f3c3e4d37e1df86efbb907\"\nTRURETURING_FILEMAP_SCRIBE_SNAPSHOT_RUNTIME_SHA256 = \"8ef28ef2ed31f3f3db3432d456a5471babcef0215dfb1a08b1c8b72793311cff\"\nTRURETURING_FILEMAP_TRUTH_RUNTIME_INPUTS = \"1\"\nTRURETURING_FILEMAP_KATEX_NOTICES_SHA256 = \"526a5916a1174e63cc801b4cdfd33f3a8a4dcc663f0f4b77266a47a4c4bf8c1e\"\nTRURETURING_FILEMAP_SCRIBE_COMPILER_INPUTS_SHA256 = \"d2f84e9f127bafba790a80b9dfa2ebb6629dcce9532f4b3782c54d40f15093c0\"\nTRURETURING_FILEMAP_SCRIBE_PLANNER_PROJECT = \"1\"\nTRURETURING_FILEMAP_SCRIBE_EMBEDDED_INPUTS_SHA256 = \"18f8706de2160c90a73ad45549ec480d0c592f5b0e92d01a46b96774556a06a4\"\nTRURETURING_FILEMAP_REPORT_PRODUCER_SHA256 = \"cc899541eb94050466f51ce1bd9b3ad38e8884fba8c4e78a64a82371d50549b3\"\nTRURETURING_FILEMAP_RENDERER_SOURCES_SHA256 = \"904b34eb9797903b34246061088b426f3761437f0102edf0850986ffcb193d07\"\nTRURETURING_FILEMAP_FROZEN_SOURCES_SHA256 = \"4db69ba3486a96e81e3df6bb4f4ddb5dfc6ec1fafa3ec05f3a2d57a661f38fe3\"\nTRURETURING_FILEMAP_SNAPSHOT_DECODER_SHA256 = \"dce10f154e6fb124403774f0a3a0c4790674467e1ebdae68dc0665c9b80ab11f\"\nTRURETURING_FILEMAP_INSPECTOR_INTERFACE_SHA256 = \"cf62c30743d0ff9817ecbd13a91bff192b3c34a40e8a8c91d9fafb7ef2a75248\"\nTRURETURING_FILEMAP_SCRIBE_BINDINGS = \"1\"\nTRURETURING_FILEMAP_SCRIBE_RELEASE_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_FETCH_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_SDK_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_REPORT_BINDING = \"1\"\n",
+  "checker": {
+    "tag": "ci-check-v0.1.0-alpha.96.pr.278",
+    "source": "36b1338dc59be98fe5df210a472777093c649aa2",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.96.pr.278",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "50135576aad2a174397222de75a2329cce642fafa45b09e264c5e420c2331bf8",
+        "binary_sha256": "5be43101a62d819ff7ea16c16cf7b4169f6cb2e0fde298dd2998d1497239e803",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48433303338/job/148765379164",
+        "artifact": 16348421419,
+        "archive": "sha256:450e6730600e58d231ab4a25e9d82e30ded7a60a46c9cb83ef9c2e308e70a03f",
+        "log_sha256": "514443f725d3e28e398014d3fb615120212e1a82ada2c389ba8be931a0a40b0b",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.96.pr.278/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "6ac2635927af60f036060bb6e22fe13b33887c2c4a6a2a4c849c524574076c5b",
+        "binary_sha256": "34a11cf2cbc699042a8af84bb854ef4f4356a4498bc69953f68739d074aec277",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48433303338/job/148765379545",
+        "artifact": 16348221563,
+        "archive": "sha256:c1d5297354458ea90547dd1a489aec46a38d8cbd5e57b10fa74f77f668d26e71",
+        "log_sha256": "7a2de1a035b44d6254229dd11e76d0d0c696f31de8724062ad02d49021149beb",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.96.pr.278/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "dfe93db4aaffc3abf69c43024230ea1cbb7610b931d24cd54ced4e14229a508b",
+        "binary_sha256": "cd8b720bc3584d627105c72f0e66546f646a10a4c31c17a417b53b6258a525b7",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48433303338/job/148765379423",
+        "artifact": 16348022132,
+        "archive": "sha256:0e6a6eb677f0f225565c78dfa23f0b6205975e0d20f2362b067fe947904c2105",
+        "log_sha256": "485739c97e694dcfc40036af6f4ae6fc520f2617af2b0ab42b24c639c0c2af4c",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.96.pr.278/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48433303338",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48433303232"
+  },
+  "prior_checker": {
+    "tag": "ci-check-v0.1.0-alpha.95.pr.277",
+    "source": "a7e473e7d0f0a00fef8dc1bccaf5cf7cc4a20ff6",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.95.pr.277",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "ccc4968d42d763727e5f4c7cf13ba19ce23d049d37d1a65c7c1fe8eab9c53ec5",
+        "binary_sha256": "8e0569a5f8aa6524db610db665195fe92d211ca26a3479943e236458391046c9",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527/job/148761664078",
+        "artifact": 16347078359,
+        "archive": "sha256:ca2d9761d48f8ae7cb8dbed0a5ea0ab59bee2a32d4480770790c1c45a8760bf5",
+        "log_sha256": "9f161a261510ed58fd2cc25291d2626ecfd0ce635cecc2d42e6f4ca5f306b1ed",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "298d32cf3c4d06685a569b98f19638cdcd5edfcb6f686fd2e96096a6e895f52d",
+        "binary_sha256": "2d604a2f2caec78d6941fd35c0edbfb1a21b346f359b0e170cd1be18163fa8bb",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527/job/148761664132",
+        "artifact": 16345559778,
+        "archive": "sha256:b35ee3e0963adad50564099a869f8b16c330a4eda748fa7e407acfca1e78fc8d",
+        "log_sha256": "31694f7aec1237ae9a3a2552818835f318fb78f8e106d988c4c1afc67a18ad82",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "667454079d0040a7c55c266e80a4e8fa16ce374ec94a6ffba17ca5e59125db82",
+        "binary_sha256": "105fff2ff12f0204773ef8d43086eef1c57fa6779b02b41b7cb828c012553127",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527/job/148761663691",
+        "artifact": 16348960790,
+        "archive": "sha256:36b66692f6f91db5c07f3b0358aa90f0b7e8d2451bfd5e6a57660006ba998530",
+        "log_sha256": "f856e1516ebc322ac3d0bc3549b6168ede16822dd1566022401bf92f8f450241",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246436"
+  },
+  "lane": "fixed",
+  "workspace300": "# Source f6b1d8d5f87e7edf1193fc3fd82b1f7a60d1ffc2\n[tools.\"http:trureturing-compiled-judge-runtime\"]\nversion = \"0.1.0-alpha.11.pr.300\"\nstrip_components = 0\nbin_path = \".\"\n\n[tools.\"http:trureturing-compiled-judge-runtime\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.11.pr.300/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz\"\nchecksum = \"sha256:5c1b6f229b45ffdfd17e1f85f94521b7ffa6a72d71bb2672e3d677ddc98e3a1f\"\n\n[tools.\"http:trureturing-compiled-judge-runtime\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.11.pr.300/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz\"\nchecksum = \"sha256:f519859baf7c6c5d2667cee2732eab5cbb8d8e062c981bac8cb24eee49f79731\"\n\n[tools.\"http:trureturing-compiled-judge-runtime\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.11.pr.300/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz\"\nchecksum = \"sha256:2224fd9b926611cd483228abb2b4c7537b79d68086b702a2b94c7cf21a62c22d\"\n\n# Source c03e2f63e8bafd2ca886a37946da85648ed5960a\n[tools.\"http:trureturing-lake-build-plan\"]\nversion = \"0.1.0-alpha.1.pr.114\"\nbin = \"trureturing-lake-build-plan\"\n\n[tools.\"http:trureturing-lake-build-plan\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-plan-v0.1.0-alpha.1.pr.114/trureturing-lake-build-plan-linux-aarch64\"\nchecksum = \"sha256:5c87afd0e7fddbd398b6fb51f1a1d0e425a8c258608c9deebc1dff95f0ec4e9e\"\n\n[tools.\"http:trureturing-lake-build-plan\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-plan-v0.1.0-alpha.1.pr.114/trureturing-lake-build-plan-linux-x86_64\"\nchecksum = \"sha256:af60bb0e45ddb53849ab8bd2e9ae38137aecfdbcb3d48a7924177340835d10b3\"\n\n[tools.\"http:trureturing-lake-build-plan\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-plan-v0.1.0-alpha.1.pr.114/trureturing-lake-build-plan-macos-aarch64\"\nchecksum = \"sha256:82bd4ba4b8fc698f951c81e8b920f05387eb42ff3e02d48e4fb905b5b48e30c7\"\n",
+  "workspace_digests": {
+    "linux-arm64": {
+      "archive": "5c1b6f229b45ffdfd17e1f85f94521b7ffa6a72d71bb2672e3d677ddc98e3a1f",
+      "binary": "ba0d100c5d89cc0ebb20c36a6c673812dfe14d2342e9806f16471176b443ebcc",
+      "sources": {
+        "tools/scripts/worktree/lean-git/git": "64a1fc2931dd51a3f57be5ca6704d2d56c007eb033e5e1ff793e6fe9736843e5",
+        "tools/lean-inspector/DependencyReadoutMain.lean": "6a6050a24d9a0140d53352c3341f268b5ebf85e4f1c021334ba77ef1ac57db09",
+        "tools/lean-inspector/LeanInformationAudit/DependencyReadout.lean": "aafa60086a881bbfea8c07626b3da6ea0b435918ade967934ff1e3b1f59ceea8",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Carriers.lean": "6e904148a06d0479093e44458e9725cf80814ef6da60d1e86efe320fc8f743bf",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Family.lean": "b0976076cca2f1faa1e1371af40e534862346c511378a202fcfb1cc871126479",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/State.lean": "58f96b8855555e2d0cb60975b6dcc89eeba0864b169ba714be57c347148ba35d",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Types.lean": "57cbf830c9e8ccdb418702139007a0f3f27b9e910b1bcda76c99847fec4d771d",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/View.lean": "464c52608b36e7c374389ca2257f32a66ca0cb2c3ed0309f89062eaa1093e6e2",
+        "tools/lean-inspector/LeanInformationAudit/Registry/ArenaProvenance.lean": "eee1b8824a0c306ca389da7ff186b06d39981c451ea18b128101364d1962c4b0",
+        "tools/lean-inspector/LeanInformationAudit/Registry/Repository.lean": "4180fc924086b063ce5d3e2e7cd69a6314d9783d507803c6feb5446260467a82",
+        "tools/lean-inspector/LeanInformationAudit/Registry/SourceBinder.lean": "4f6e240b3807fe8d6fb663881803a25081e782e5df4417a6f616d85e633bd455",
+        "tools/lean-inspector/LeanInformationAudit/Contract/CompiledExpressions.lean": "5fdc978b5a48260451dbbcc4b6b7e165058edc0856b4f54da79ad812d843850f",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Decoder.lean": "4f6d8cd58cf9d4cabe6e36686db41cf8ed3c88d5ed7106d81bd860122d472b93",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Discovery.lean": "82703f638cc33f2aaf43df21b41f95e71cbb47236a104cba72dc045e041be131",
+        "tools/lean-inspector/LeanInformationAudit/Contract/InputDiscovery.lean": "71e6e877e59fd4a4ebcbfc60ad7e03905fb641b7f0fa32c06b5deb2484ee10c3",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Literal.lean": "e27d273b47ffe234ada34a12d44694bef4db7b063705015b962630ac89507e56",
+        "tools/lean-inspector/LeanInformationAudit/Contract/RootStructure.lean": "eeeb0e4c39c14bda55faed662b2fb6e52b686b1c6b7bec49b6a7e57a6df07c6e",
+        "tools/lean-inspector/LeanInformationAudit/Contract/SourceAudit.lean": "61428c25f42d0712b586318601989dbe0ae95f225bb3de56057e00dec84ad68f"
+      }
+    },
+    "linux-x64": {
+      "archive": "f519859baf7c6c5d2667cee2732eab5cbb8d8e062c981bac8cb24eee49f79731",
+      "binary": "6b4f1aea3ecda2827ee358e3dc52735d92473979d1a7ffab1315f1fd9b55c36f",
+      "sources": {
+        "tools/scripts/worktree/lean-git/git": "64a1fc2931dd51a3f57be5ca6704d2d56c007eb033e5e1ff793e6fe9736843e5",
+        "tools/lean-inspector/DependencyReadoutMain.lean": "6a6050a24d9a0140d53352c3341f268b5ebf85e4f1c021334ba77ef1ac57db09",
+        "tools/lean-inspector/LeanInformationAudit/DependencyReadout.lean": "aafa60086a881bbfea8c07626b3da6ea0b435918ade967934ff1e3b1f59ceea8",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Carriers.lean": "6e904148a06d0479093e44458e9725cf80814ef6da60d1e86efe320fc8f743bf",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Family.lean": "b0976076cca2f1faa1e1371af40e534862346c511378a202fcfb1cc871126479",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/State.lean": "58f96b8855555e2d0cb60975b6dcc89eeba0864b169ba714be57c347148ba35d",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Types.lean": "57cbf830c9e8ccdb418702139007a0f3f27b9e910b1bcda76c99847fec4d771d",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/View.lean": "464c52608b36e7c374389ca2257f32a66ca0cb2c3ed0309f89062eaa1093e6e2",
+        "tools/lean-inspector/LeanInformationAudit/Registry/ArenaProvenance.lean": "eee1b8824a0c306ca389da7ff186b06d39981c451ea18b128101364d1962c4b0",
+        "tools/lean-inspector/LeanInformationAudit/Registry/Repository.lean": "4180fc924086b063ce5d3e2e7cd69a6314d9783d507803c6feb5446260467a82",
+        "tools/lean-inspector/LeanInformationAudit/Registry/SourceBinder.lean": "4f6e240b3807fe8d6fb663881803a25081e782e5df4417a6f616d85e633bd455",
+        "tools/lean-inspector/LeanInformationAudit/Contract/CompiledExpressions.lean": "5fdc978b5a48260451dbbcc4b6b7e165058edc0856b4f54da79ad812d843850f",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Decoder.lean": "4f6d8cd58cf9d4cabe6e36686db41cf8ed3c88d5ed7106d81bd860122d472b93",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Discovery.lean": "82703f638cc33f2aaf43df21b41f95e71cbb47236a104cba72dc045e041be131",
+        "tools/lean-inspector/LeanInformationAudit/Contract/InputDiscovery.lean": "71e6e877e59fd4a4ebcbfc60ad7e03905fb641b7f0fa32c06b5deb2484ee10c3",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Literal.lean": "e27d273b47ffe234ada34a12d44694bef4db7b063705015b962630ac89507e56",
+        "tools/lean-inspector/LeanInformationAudit/Contract/RootStructure.lean": "eeeb0e4c39c14bda55faed662b2fb6e52b686b1c6b7bec49b6a7e57a6df07c6e",
+        "tools/lean-inspector/LeanInformationAudit/Contract/SourceAudit.lean": "61428c25f42d0712b586318601989dbe0ae95f225bb3de56057e00dec84ad68f"
+      }
+    },
+    "macos-arm64": {
+      "archive": "2224fd9b926611cd483228abb2b4c7537b79d68086b702a2b94c7cf21a62c22d",
+      "binary": "cfefeb28ac67630ac385bcd0450236dc40f32ecc0c66aeeeefb9665d55ce0906",
+      "sources": {
+        "tools/scripts/worktree/lean-git/git": "64a1fc2931dd51a3f57be5ca6704d2d56c007eb033e5e1ff793e6fe9736843e5",
+        "tools/lean-inspector/DependencyReadoutMain.lean": "6a6050a24d9a0140d53352c3341f268b5ebf85e4f1c021334ba77ef1ac57db09",
+        "tools/lean-inspector/LeanInformationAudit/DependencyReadout.lean": "aafa60086a881bbfea8c07626b3da6ea0b435918ade967934ff1e3b1f59ceea8",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Carriers.lean": "6e904148a06d0479093e44458e9725cf80814ef6da60d1e86efe320fc8f743bf",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Family.lean": "b0976076cca2f1faa1e1371af40e534862346c511378a202fcfb1cc871126479",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/State.lean": "58f96b8855555e2d0cb60975b6dcc89eeba0864b169ba714be57c347148ba35d",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Types.lean": "57cbf830c9e8ccdb418702139007a0f3f27b9e910b1bcda76c99847fec4d771d",
+        "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/View.lean": "464c52608b36e7c374389ca2257f32a66ca0cb2c3ed0309f89062eaa1093e6e2",
+        "tools/lean-inspector/LeanInformationAudit/Registry/ArenaProvenance.lean": "eee1b8824a0c306ca389da7ff186b06d39981c451ea18b128101364d1962c4b0",
+        "tools/lean-inspector/LeanInformationAudit/Registry/Repository.lean": "4180fc924086b063ce5d3e2e7cd69a6314d9783d507803c6feb5446260467a82",
+        "tools/lean-inspector/LeanInformationAudit/Registry/SourceBinder.lean": "4f6e240b3807fe8d6fb663881803a25081e782e5df4417a6f616d85e633bd455",
+        "tools/lean-inspector/LeanInformationAudit/Contract/CompiledExpressions.lean": "5fdc978b5a48260451dbbcc4b6b7e165058edc0856b4f54da79ad812d843850f",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Decoder.lean": "4f6d8cd58cf9d4cabe6e36686db41cf8ed3c88d5ed7106d81bd860122d472b93",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Discovery.lean": "82703f638cc33f2aaf43df21b41f95e71cbb47236a104cba72dc045e041be131",
+        "tools/lean-inspector/LeanInformationAudit/Contract/InputDiscovery.lean": "71e6e877e59fd4a4ebcbfc60ad7e03905fb641b7f0fa32c06b5deb2484ee10c3",
+        "tools/lean-inspector/LeanInformationAudit/Contract/Literal.lean": "e27d273b47ffe234ada34a12d44694bef4db7b063705015b962630ac89507e56",
+        "tools/lean-inspector/LeanInformationAudit/Contract/RootStructure.lean": "eeeb0e4c39c14bda55faed662b2fb6e52b686b1c6b7bec49b6a7e57a6df07c6e",
+        "tools/lean-inspector/LeanInformationAudit/Contract/SourceAudit.lean": "61428c25f42d0712b586318601989dbe0ae95f225bb3de56057e00dec84ad68f"
+      }
+    }
+  }
+}
