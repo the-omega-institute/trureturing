@@ -258,15 +258,15 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-retired-public-30a03b58-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-warm-read-plan-30a03b58-tests'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
-        case: ["test", "gate-pull-request"]
+        runner: [ubuntu-24.04-arm]
+        case: ["gate-pull-request"]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     env:

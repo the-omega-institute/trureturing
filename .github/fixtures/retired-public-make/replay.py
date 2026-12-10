@@ -229,6 +229,19 @@ try:
         purpose=case.removeprefix('gate-')
         args=[] if purpose=='pull-request' else ['PURPOSE=push']
         run('plan',['make','gate-plan',*args])
+
+        preparation = run('production-dependencies', [
+            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', 'timeout', '-k', '30s', '30m', 'bash',
+            '.github/actions/lean-compile-layer/prepare-dependencies.sh'])
+        if preparation['exit'] != 0:
+            raise RuntimeError('production compiler dependency preparation failed')
+        inventory = run('restored-inventory', [
+            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', 'make', 'lean-cache-ensure', 'FULL_BUILD=1'])
+        inventories = [json.loads(line.removeprefix('LEAN_CACHE ')) for line in
+            (out/'restored-inventory.log').read_text(errors='replace').splitlines() if line.startswith('LEAN_CACHE ')]
+        assert inventory['exit'] == 0 and any(
+            item.get('mathlib_olean_state') == 'warm' and item.get('mathlib_missing_olean_files') == 0
+            for item in inventories), 'compiler dependency inventory is still cold'
         run('gate',['make','gate',*args])
     elif case=='test':
         run('test',['make','test'])
