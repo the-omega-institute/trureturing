@@ -1,0 +1,17 @@
+# Source 8655cfcdea3c73654774a6ad1d1a537e9d17e103
+[tools."http:trureturing-scribe-search-sections"]
+version = "0.1.0-alpha.1.pr.156"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-search-sections".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-seat-brief-v0.1.0-alpha.1.pr.156/trureturing-scribe-seat-brief-macos-aarch64.tar.gz"
+checksum = "sha256:94652ef71782095043fce638edaa119ba5096868896c75fe9c20a996fcb7dc5f"
+
+[tools."http:trureturing-scribe-search-sections".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-seat-brief-v0.1.0-alpha.1.pr.156/trureturing-scribe-seat-brief-linux-aarch64.tar.gz"
+checksum = "sha256:a5f19d26f2b695b80cdaa2475d527c9f9d63cf1aad5ea1655286c0eb470c0fe6"
+
+[tools."http:trureturing-scribe-search-sections".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-seat-brief-v0.1.0-alpha.1.pr.156/trureturing-scribe-seat-brief-linux-x86_64.tar.gz"
+checksum = "sha256:f7c2ef761609fa1c7d9c6bdf1ba008574396eff44cbd7c9d5c2e47bd4945dfd6"
