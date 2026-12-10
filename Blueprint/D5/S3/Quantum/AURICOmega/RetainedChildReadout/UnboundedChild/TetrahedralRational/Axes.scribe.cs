@@ -14,6 +14,6 @@ internal sealed class AxesDocument : IScribeDocumentDefinition
                 H("Rational support and the three axes"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a rational symmetric matrix with positive semidefinite complexification and the exact tetrahedral reading, the rational support projector has the same rank as the matrix. That rank is at most twice the child dimension. Four compressed parent projections give three pairwise anticommuting rational axes. The associated weighted traces retain the equal and unequal parent readings."))),
+                Blocks(Paragraph(Text("For a rational symmetric matrix with positive semidefinite complexification and the exact tetrahedral reading, the rational support projector has the same rank as the matrix. That rank is at most twice the child dimension. Four compressed parent projections give three pairwise anticommuting rational axes. The three axes are symmetric and commute with the density. Their squared sum is the support projection. Weighted by the square of the density, each first trace moment is zero and each second trace moment is one third of the trace of the density squared."))),
                 DescribeRole.Theorem))));
 }
