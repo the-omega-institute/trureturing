@@ -4,7 +4,7 @@
 
 Weighted running-intersection gluing
 
-K is an arbitrary additive commutative monoid. Var is an arbitrary attribute type and Value assigns an arbitrary type to each attribute. An assignment on X gives a value only at attributes in X. Table(X) is the finitely supported function from these original dependent assignments to K. For an inclusion h:X into Y, mu(h,R) is Finsupp.mapDomain of the original restriction map. All equalities are equalities of complete tables. No attribute-domain inhabitant or finite domain is assumed.
+K is an arbitrary additive commutative monoid. Var is an arbitrary attribute type and Value assigns an arbitrary type to each attribute. An assignment on X gives a value only at attributes in X. Table(X) is the finitely supported function from these original dependent assignments to K. For an inclusion h:X into Y, mu(h,R) is Finsupp.mapDomain of the original restriction map. All equalities are equalities of complete tables. No attribute-domain inhabitant or finite domain is assumed. These standalone constructions are universe-polymorphic. The paper assumes finite scopes and nontrivial positive commutative monoids; these constructions prove extensions to arbitrary scopes and the trivial monoid. The full four-way characterization uses Type-0 attributes and dependent domains and includes transportation in all natural matrix dimensions, including zero, whereas the paper states transportation for positive dimensions.
 
 **Theorem 1.1 (A singleton marginal).**
 
