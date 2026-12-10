@@ -476,6 +476,23 @@ jobs:
         run: |
           exec "$RUNNER_TEMP/compiler-publisher/chrono-ci" verify-active-publisher \
             "$COMPILER_PARENT_RUN" "$COMPILER_PARENT_ATTEMPT" "$COMPILER_SOURCE" "$COMPILER_BATCH"
+      - name: Resolve the compiler source's pinned Reg tools
+        if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        shell: bash
+        working-directory: .config/mise/conf.d
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/.config/mise/conf.d
+        run: |
+          mise install http:trureturing-interface-inventory
+          inventory=$(mise which trureturing-interface-inventory --tool http:trureturing-interface-inventory)
+          manifest=$(mise which trureturing-reg-manifest --tool http:trureturing-interface-inventory)
+          [[ "$inventory" == /* && -x "$inventory" && "$manifest" == /* && -x "$manifest" ]]
+          {
+            printf 'TRURETURING_INTERFACE_INVENTORY=%s\n' "$inventory"
+            printf 'TRURETURING_REG_MANIFEST=%s\n' "$manifest"
+          } >> "$GITHUB_ENV"
       - name: Complete the parent compiler assignment
         if: inputs.kind != 'report'
         uses: ./.github/actions/lean-cache-shards
