@@ -246,10 +246,10 @@ for label, state in full["states"].items():
     states[label]=dict(tree=state["tree"],count=total,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
 
-saved=out/"first-comparison"
-saved.mkdir()
+comparison_backup=out/"first-comparison"
+comparison_backup.mkdir()
 for original in list(out.iterdir()):
-    if original!=saved: original.rename(saved/original.name)
+    if original!=comparison_backup: original.rename(comparison_backup/original.name)
 try:
     git("checkout","--quiet","--detach",base)
     git("apply","--index","--",str(fixture/full["states"]["selected"]["patch"]))
@@ -351,6 +351,6 @@ finally:
     destination=out/"with-support"
     destination.mkdir()
     for path in list(out.iterdir()):
-        if path not in (saved,destination):path.rename(destination/path.name)
-    for path in saved.iterdir():path.rename(out/path.name)
-    saved.rmdir()
+        if path not in (comparison_backup,destination):path.rename(destination/path.name)
+    for path in comparison_backup.iterdir():path.rename(out/path.name)
+    comparison_backup.rmdir()

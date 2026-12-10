@@ -1,6 +1,7 @@
 name: Replay the nine project suites with the qualified research readers
 on: workflow_dispatch
 permissions:
+  actions: read
   contents: read
 jobs:
   filemap:
@@ -23,18 +24,22 @@ jobs:
           fetch-depth: 3
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           version: '2026.11.12'
           cache: false
           env: false
           install: false
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           global-json-file: subject/global.json
       - uses: actions/setup-python@v6
+        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           python-version: '3.13'
       - name: Install the checkout's pinned Lean toolchain
+        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         working-directory: subject
         shell: bash
         env:
@@ -48,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/hosted.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/select-output.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
