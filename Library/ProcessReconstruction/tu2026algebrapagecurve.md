@@ -159,3 +159,32 @@ the cost. Mixed ties exist precisely when one tail direction is
 accessible, the retained joint spectrum is $(1/2,1/2)$, and the
 retained memory is maximally mixed.
 [Exact qubit formula, equality case and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1892)
+
+## Two discarded modes with pure qutrit memory
+
+Suppose the joint retained state has spectrum $(1-\lambda,\lambda)$,
+its qutrit memory marginal is pure, and the discarded system has
+dimension two. Set $\delta=\min\{1/2,(Y-a_1)/(a_2-a_1)\}$ for
+distinct tail energies and $\delta=1/2$ for equal energies.
+When $q\le 2/3$, put $s=\max\{0,\lambda-\delta/p\}$ and
+$u=\min\{1/2,s+\delta\}$. The exact maximum is
+
+$$
+h(\lambda)+h(q)+q h(u)-h(p\lambda+qs).
+$$
+
+A pure tail attains this value exactly when $\delta\ge p\lambda$.
+Below that value, the displayed optimizer has a rank-two tail
+and every optimal tail is mixed.
+
+For arbitrary $q$, write the sorted tail memory spectrum as
+$(1-u,u-w,w)$. On the complementary pair of qubits, the least
+possible smaller factor eigenvalue is $\max\{w,u-\delta\}$.
+A two-by-two positive block with eigenvalues $u-w,w$ realizes
+it. At each feasible $u$, a clipped affine choice of $w$ maximizes
+the entropy difference. Evaluating the resulting piecewise
+function at the endpoints and roots of polynomials of degree
+at most three gives the exact answer. At $q=9/10$, $\lambda=1/2$
+and $\delta=p\lambda$, an explicit mixed completion strictly
+improves on the best pure tail.
+[Proof, cubic calculation and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1893)
