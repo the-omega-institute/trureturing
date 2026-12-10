@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCell
 
 *Commentary.*
 
-Six rational positive definite states exhibit independent changes in the address masses. Their affine combinations give every normalized vector. The normalization identity confines all readouts and their affine combinations to that hyperplane.
+Six specified rational positive definite trace-one states give six fixed readout vectors. Every normalized vector has unique affine weights on them. The six readouts and the full set of rational positive definite trace-one readouts have the same affine hull.
 
 ## References
 
