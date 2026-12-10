@@ -261,30 +261,6 @@ private theorem localDependent (G : Generator) (hG : SelectionRule G) (i : Group
   apply Subtype.ext
   exact Prod.ext ((mem_block.mp c.property).trans (mem_block.mp d.property).symm) e
 
-theorem localRank (G : Generator) (hG : SelectionRule G) (i : Group) :
-    (localMatrix G i).rank = 14 := by
-  let v := (localMatrix G i).col
-  rw [Matrix.rank_eq_finrank_span_cols]
-  change finrank K (Submodule.span K (Set.range v)) = 14
-  have hu : finrank K (Submodule.span K (Set.range v)) ≤ 15 := by
-    change (Set.range v).finrank K ≤ 15
-    simpa only [Fintype.card_fin] using (finrank_range_le_card (R := K) v)
-  have hne : finrank K (Submodule.span K (Set.range v)) ≠ 15 := by
-    intro h
-    apply localDependent G hG i
-    apply linearIndependent_iff_card_eq_finrank_span.mpr
-    change Fintype.card Leaf = finrank K (Submodule.span K (Set.range v))
-    rw [Fintype.card_fin, h]
-  have hl := finrank_span_eq_card (localIndependentExcept G hG i 0)
-  have hmono := Submodule.finrank_mono (R := K)
-    (Submodule.span_mono (fun _ ⟨b, hb⟩ => ⟨b.val, hb⟩ :
-      Set.range (fun b : (↑(univ.erase (0 : Leaf)) : Set Leaf) => v b.val) ⊆ Set.range v))
-  have he : Fintype.card (↑(univ.erase (0 : Leaf)) : Set Leaf) = 14 := by simp
-  change finrank K (Submodule.span K (Set.range (fun b : (↑(univ.erase (0 : Leaf)) : Set Leaf) =>
-    v b.val))) = _ at hl
-  rw [he] at hl
-  omega
-
 theorem localRelation (G : Generator) (hG : SelectionRule G) (i : Group) :
     ∃ a : Leaf → K, (∀ j, a j ≠ 0) ∧ ∀ r : Fin 39, ∑ j, a j * G r (i,j) = 0 := by
   classical

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/LinearFieldSizeRefutation.claim; result=D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/LinearFieldSizeRefutation.result; claim=D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/LinearFieldSizeRefutation.claim
-   digest: A concave score on 45 leaves has no prefix-minor representation over the field of order 47. -/
+   digest: A concave score on 45 leaves has no prefix-minor representation over F₄₇. -/
 
 import D5.S3.Combinatorics.Matroids.PhylogeneticGreedoid.ThreeBlockRank39Obstruction
 import D5.S3.Combinatorics.Matroids.PhylogeneticGreedoid.OrderedSubsets
@@ -12,6 +12,13 @@ import D5.S3.Combinatorics.Matroids.PhylogeneticGreedoid.Specialization
 import Lean.Elab.Tactic.Omega
 import Mathlib.Data.ZMod.Basic
 import Mathlib.SetTheory.Cardinal.Finite
+
+/-!
+A concave score on a 45-leaf tree refutes the linear field-size bound for
+prefix-minor representations over the field of order 47.
+-/
+
+section
 
 set_option autoImplicit false
 set_option warningAsError true
@@ -107,7 +114,8 @@ private theorem score_nonpos (s : Finset (Fin tree.size)) : tree.score s ≤ 0 :
   rw [score_eq_sum_full_groups]
   exact Finset.sum_nonpos fun i _ => by split <;> omega
 
-private theorem score_eq_zero_iff (s : Finset (Fin tree.size)) : tree.score s = 0 ↔ respectsCap s := by
+private theorem score_eq_zero_iff (s : Finset (Fin tree.size)) :
+    tree.score s = 0 ↔ respectsCap s := by
   rw [score_eq_sum_full_groups]
   have hterm (i : Fin 3) (hi : i ∈ (Finset.univ : Finset (Fin 3))) :
       (if groupCount s i = 15 then (-1 : ℤ) else 0) ≤ 0 := by
@@ -180,10 +188,13 @@ def blockEquiv : ThreeBlockRank39Obstruction.Coord ≃ Fin tree.size :=
     (finSigmaFinEquiv (n := groupSize))
 
 set_option maxHeartbeats 600000 in
+-- Elaborating the fiber comparison through blockEquiv reduces the dependent
+-- depth-first indexing of the 45 leaves.
 private theorem respectsCap_map_blockEquiv (S : Finset ThreeBlockRank39Obstruction.Coord) :
     respectsCap (S.map blockEquiv.toEmbedding) ↔ ThreeBlockRank39Obstruction.Capped S := by
   have hf (i : ThreeBlockRank39Obstruction.Group) :
-      (indexFiber groupSize (S.map blockEquiv.toEmbedding) i).map (ThreeBlockRank39Obstruction.groupEmbedding i) =
+      (indexFiber groupSize (S.map blockEquiv.toEmbedding) i).map
+          (ThreeBlockRank39Obstruction.groupEmbedding i) =
         ThreeBlockRank39Obstruction.block i ∩ S := by
     ext c
     rcases c with ⟨a, j⟩
@@ -205,14 +216,17 @@ private theorem respectsCap_map_blockEquiv (S : Finset ThreeBlockRank39Obstructi
         (i := i) (j := j)).mpr
       exact (Finset.mem_map' blockEquiv.toEmbedding).mpr hj
   have hc (i : ThreeBlockRank39Obstruction.Group) :
-      groupCount (S.map blockEquiv.toEmbedding) i = (ThreeBlockRank39Obstruction.block i ∩ S).card :=
-    (Finset.card_map (f := ThreeBlockRank39Obstruction.groupEmbedding i)).symm.trans (congrArg Finset.card (hf i))
+      groupCount (S.map blockEquiv.toEmbedding) i =
+        (ThreeBlockRank39Obstruction.block i ∩ S).card :=
+    (Finset.card_map (f := ThreeBlockRank39Obstruction.groupEmbedding i)).symm.trans
+      (congrArg Finset.card (hf i))
   change (∀ i, groupCount (S.map blockEquiv.toEmbedding) i ≤ 14) ↔
     ∀ i, (ThreeBlockRank39Obstruction.block i ∩ S).card ≤ 14
   simp only [hc]
 
 /-- Take the first 39 rows and label the columns by group and leaf. -/
-def restrictRows (A : Matrix (Fin tree.size) (Fin tree.size) (ZMod 47)) : ThreeBlockRank39Obstruction.Generator :=
+def restrictRows (A : Matrix (Fin tree.size) (Fin tree.size) (ZMod 47)) :
+    ThreeBlockRank39Obstruction.Generator :=
   A.submatrix (Fin.castLE (by decide : 39 ≤ tree.size)) blockEquiv
 
 theorem rootMinor_ne_zero_iff_linearIndepOn
@@ -289,3 +303,5 @@ theorem result : ¬ claim := by
   exact no_rank39_score_representation ⟨A, fun s _ => hA s⟩
 
 end D5.S3.Combinatorics.Matroids.PhylogeneticGreedoid.LinearFieldSizeRefutation
+
+end
