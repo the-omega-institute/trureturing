@@ -1,0 +1,147 @@
+{
+  "host": "ccb6ca58afa79c2a80fd01437a450d3d643e900d",
+  "old": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "public_source": {
+    "version": "v0.1.1-pr.219.335.g3c02717ff164",
+    "sha256": "c70485beb5b32ccf10e4b601ef308e9e74fdb93f692282a972d602b5830cf094",
+    "source_sha": "3c02717ff164bcf89613afee2037984bbfbbd322",
+    "previous_pin": "f6b5f304bcb9a78d02173af7e24bdfb9b2d5d60f"
+  },
+  "caller": {
+    "old": "e5aa224d222b78c57c56fc2a77381d9099732b49383732b32d6bf45c348c0051",
+    "new": "50bda37f3f935bf6f91b353d94f08d99605fc27f8d516ed090843d64ad0f1a25",
+    "selected_binary": "8e2e8ced71eb27c83ccfbfba72da441feccbe4f1574d83020a0a001b62b28634"
+  },
+  "release": {
+    "tag": "cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+    "sha": "c0966f30424a3625c463157050a7a2b3d8133f53",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+    "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.1.pr.219/trureturing-cache-publish-contracts.tar.gz",
+    "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32",
+    "pr": 219,
+    "run": 47519423882,
+    "native": {
+      "macos-15": {
+        "job": 145672196861,
+        "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+      },
+      "ubuntu-24.04-arm": {
+        "job": 145672196939,
+        "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+      }
+    }
+  },
+  "selection": {
+    "moved": [
+      "tools/tests/StrataLint.ScriptTests/Fixtures/cache_fixture.py",
+      "tools/tests/StrataLint.ScriptTests/Fixtures/cache_publication_contract.py",
+      "tools/tests/StrataLint.ScriptTests/Fixtures/cache_snapshot_contract.py",
+      "tools/tests/StrataLint.ScriptTests/Fixtures/lean_input_contract.py",
+      "tools/tests/StrataLint.ScriptTests/Fixtures/pr_cache_contract.py"
+    ],
+    "native": "Meta/cache-publish-contracts/mise.toml",
+    "pin": "# Source c0966f30424a3625c463157050a7a2b3d8133f53\n[tools.\"http:trureturing-cache-publish-contracts\"]\nversion = \"0.1.0-alpha.1.pr.219\"\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.1.pr.219/trureturing-cache-publish-contracts.tar.gz\"\nchecksum = \"sha256:02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32\"\nstrip_components = 0\nbin_path = \"bin\"\n"
+  },
+  "expected": {
+    "bundled": {
+      "healthy": {
+        "code": 0,
+        "facts": {
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed",
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed",
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed"
+        }
+      },
+      "pr": {
+        "code": 2,
+        "facts": {
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed",
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed",
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Failed"
+        }
+      },
+      "snapshot": {
+        "code": 2,
+        "facts": {
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed",
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed",
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Failed"
+        }
+      },
+      "partition": {
+        "code": 2,
+        "facts": {
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed",
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed",
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Failed"
+        }
+      },
+      "restored": {
+        "code": 0,
+        "facts": {
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed",
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed",
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed"
+        }
+      }
+    },
+    "released": {
+      "healthy": {
+        "code": 0,
+        "facts": {
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed",
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed",
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed"
+        }
+      },
+      "pr": {
+        "code": 2,
+        "facts": {
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Failed",
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed",
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed"
+        }
+      },
+      "snapshot": {
+        "code": 2,
+        "facts": {
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Failed",
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed",
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed"
+        }
+      },
+      "partition": {
+        "code": 2,
+        "facts": {
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Failed",
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed",
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed"
+        }
+      },
+      "restored": {
+        "code": 0,
+        "facts": {
+          "ActionsInputPartitionUsesPinnedGenerationAndElanKey": "Passed",
+          "ActionsSeedsValidateRestoreAndSnapshotMaterial": "Passed",
+          "PrPreparationActivatesOnlyForSourceHeadOrActualMerge": "Passed"
+        }
+      }
+    }
+  },
+  "original_failures": {
+    "pr": [
+      "test_api_preserves_structured_dispatch_and_read_only_gets"
+    ],
+    "snapshot": [
+      "test_project_lookup_supplies_github_api_version_header"
+    ],
+    "partition": [
+      "test_binary_platform_isolates_all_seed_layers"
+    ]
+  }
+}
