@@ -203,13 +203,14 @@ private theorem mass_shift (a b r s δ : ℝ) (ha : |a-r| ≤ δ) (hb : |b-s| �
 /-- Every density with all six readings within `δ` of the listed reference
 admits a nearest pure state at trace distance at most `600 * sqrt δ`. -/
 theorem local_trace_distance_bound (ρ : StateMatrix) (pos : ρ.PosSemidef)
-    (traceOne : ρ.trace = 1) (δ : ℝ) (δ0 : 0 ≤ δ) (small : δ ≤ 1/1000000)
+    (traceOne : ρ.trace = 1) (δ : ℝ) (small : δ ≤ 1/1000000)
     (nearby : ∀ k : Slot,
       |addressMass ρ k - ![(7/48 : ℝ),5/48,1/12,1/6,5/24,7/24] k| ≤ δ) :
     ∃ P : StateMatrix, P.PosSemidef ∧ P.trace = 1 ∧ P*P=P ∧
       traceNorm (ρ-P)/2 ≤ 600*Real.sqrt δ ∧
       ∀ Q : StateMatrix, Q.PosSemidef → Q.trace = 1 → Q*Q=Q →
         traceNorm (ρ-P)/2 ≤ traceNorm (ρ-Q)/2 := by
+  have δ0 : 0 ≤ δ := (abs_nonneg _).trans (nearby 0)
   let x := coarseMass ρ 0
   let y := coarseMass ρ 1
   let z := coarseMass ρ 2
