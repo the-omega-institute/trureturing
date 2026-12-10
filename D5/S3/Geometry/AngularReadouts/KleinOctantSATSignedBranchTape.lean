@@ -22,7 +22,7 @@ private def encoding := StackPair.unpackEncoding.sum KleinOctantSATSignedBranchS
 def stack (tie : Bool) := compile (paired tie) encoding
 def machine (tie : Bool) := StackCompile.compile (stack tie)
 
-private theorem read_exact (n : ℕ) (w tail : Word) (ks : List ℕ)
+theorem read_exact (n : ℕ) (w tail : Word) (ks : List ℕ)
     (h : SAT.readMany SAT.readNat n w=some (ks,tail)) :
     ks.length=n ∧ w=SAT.writeValues SAT.writeNat ks++tail := by
   induction n generalizing ks w with
@@ -47,7 +47,7 @@ def signedVote (t : Table 3) (a : Candidate t) (w : Word) (tie : Bool) :=
   | some (ks,[]) => vote (KleinOctantSATSignedBranchScan.result 1 (rows t ks a)) tie
   | _ => tie
 
-private theorem scan (t : Table 3) (a : Candidate t) (w : Word) (tie : Bool) :
+theorem scan (t : Table 3) (a : Candidate t) (w : Word) (tie : Bool) :
     ∃ u R,u≤2*t.vertices+w.length+3 ∧
       Exec (KleinOctantSATSignedBranchScan.program tie) (KleinOctantSATSignedBranchScan.first 1)
         (state (certificate t a) w) u (signedVote t a w tie,R) := by
