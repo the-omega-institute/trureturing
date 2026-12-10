@@ -91,7 +91,7 @@ private theorem det_band {R : Type*} [CommRing R] {n : ℕ} (d w v : Fin (n + 1)
     ring
 
 /-- Return weights occupy row zero. Shift weights occupy the first subdiagonal. -/
-def anchorMatrix {R : Type*} [Zero R] {n : ℕ} (w v : Fin (n + 1) → R) :
+@[expose] def anchorMatrix {R : Type*} [Zero R] {n : ℕ} (w v : Fin (n + 1) → R) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) R := fun i j =>
   if i = 0 then v j else if j.val + 1 = i.val then w j else 0
 
@@ -330,7 +330,7 @@ private theorem scalar_zero_sines {ι : Type*} [Fintype ι] (s c : ι → ℝ) (
 
 /-- Allowed arcs of the spanning cycle and the additional returns indexed by `T`.
 The additional return from vertex zero is a self-loop. -/
-def AllowedArc {n : ℕ} (T : Finset (Fin (n + 1))) (src dst : Fin (n + 1)) : Prop :=
+@[expose] def AllowedArc {n : ℕ} (T : Finset (Fin (n + 1))) (src dst : Fin (n + 1)) : Prop :=
   src.val + 1 = dst.val ∨ (dst = 0 ∧ (src = Fin.last n ∨ src ∈ T))
 
 /-- The arc from source to destination carries the native entry `A dst src`. -/

@@ -139,7 +139,7 @@ theorem signed_spectrum_iff_cycle_products {n : ℕ} (T : Finset (Fin (n + 1)))
           omega
         have hshift : k.val + 1 = dst.val := rfl
         have h := hA.2.1 dst k hshift
-        rw [anchorMatrix, if_neg hd, if_pos hshift] at h
+        simp only [anchorMatrix, hd, hshift, ite_false, ite_true] at h
         exact h
       · simpa [anchorMatrix] using hA.2.2 j (by simpa [AllowedArc] using hj)
     have hprod (j : Fin (n + 1)) : cycleSign shift ret j * m j = cycleWeight w v j :=
@@ -148,7 +148,8 @@ theorem signed_spectrum_iff_cycle_products {n : ℕ} (T : Finset (Fin (n + 1)))
       hm _ (mem_insert_self _ _), ?_⟩
     simpa only [hprod, Fin.val_last, Nat.sub_self, pow_zero, mul_one, add_comm] using hz
   · rintro ⟨x, y, hx, hy, hpoly⟩
-    let m (j : Fin (n + 1)) : ℝ := if h : j ∈ T then x ⟨j, h⟩ else if j = Fin.last n then y else 0
+    let m (j : Fin (n + 1)) : ℝ :=
+      if h : j ∈ T then x ⟨j, h⟩ else if j = Fin.last n then y else 0
     have hm (j : T) : m j = x j := by simp [m, j.2]
     have hlast : m (Fin.last n) = y := by simp [m, hT]
     have hp (j : Fin (n + 1)) (hj : j ∈ insert (Fin.last n) T) : 0 < m j := by
@@ -298,5 +299,45 @@ theorem signed_spectral_angle_iff_on_grid_cell {n : ℕ} (T : Finset (Fin (n + 1
     (fun j => (Nat.sub_le n j.val.val).trans (Nat.le_succ n))
     (cycleSign shift ret (Fin.last n)) (fun j : T => cycleSign shift ret j)
     hU hinside hgrid hθ hφ
+
+-- At z = 3 + 4i the products must be 11 and -150, so fixed signs matter.
+example :
+    let T : Finset (Fin 3) := {1}
+    let z : ℂ := 3 + 4 * Complex.I
+    (∃ A : Matrix (Fin 3) (Fin 3) ℝ,
+      SignedSupport T (fun _ => 1) ![1, 1, -1] A ∧
+      z ∈ spectrum ℂ (A.map (fun t => (t : ℂ)))) ∧
+    ¬ (∃ A : Matrix (Fin 3) (Fin 3) ℝ,
+      SignedSupport T (fun _ => 1) (fun _ => 1) A ∧
+      z ∈ spectrum ℂ (A.map (fun t => (t : ℂ)))) := by
+  classical
+  intro T z
+  have hT : Fin.last 2 ∉ T := by decide
+  have hshift : ∀ k : Fin 3, IsEdgeSign (1 : ℝ) := fun _ => Or.inl rfl
+  have hret : ∀ k : Fin 3, IsEdgeSign (![1, 1, -1] k : ℝ) := by
+    intro k
+    fin_cases k <;> simp [IsEdgeSign]
+  have hsingle (f : T → ℂ) : (∑ j, f j) = f ⟨1, by simp [T]⟩ := by
+    apply Finset.sum_eq_single (⟨1, by simp [T]⟩ : T)
+    · intro j _ hj
+      exfalso
+      exact hj (Subtype.ext (Finset.mem_singleton.mp j.2))
+    · intro h
+      exact (h (mem_univ _)).elim
+  rw [signed_spectrum_iff_cycle_products T hT _ _ hshift hret z,
+    signed_spectrum_iff_cycle_products T hT _ _ hshift hshift z]
+  constructor
+  · refine ⟨fun _ => 11, 150, fun _ => by norm_num, by norm_num, ?_⟩
+    rw [hsingle]
+    norm_num [T, z, cycleSign, Fin.prod_univ_succ]
+    apply Complex.ext <;> norm_num [pow_succ, Complex.mul_re,
+      Complex.mul_im, Complex.add_re, Complex.add_im]
+  · rintro ⟨x, y, _, hy, hpoly⟩
+    rw [hsingle] at hpoly
+    norm_num [T, z, cycleSign, Fin.prod_univ_succ] at hpoly
+    have hre := congrArg Complex.re hpoly
+    have him := congrArg Complex.im hpoly
+    norm_num [pow_succ, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im] at hre him
+    linarith
 
 end D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles
