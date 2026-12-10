@@ -1,4 +1,4 @@
-name: Measure the six compiled fixtures with the original clean OmegaMath checkout
+name: Prepare the native report workspace and measure five archived frozen requests
 on: workflow_dispatch
 permissions:
   actions: read

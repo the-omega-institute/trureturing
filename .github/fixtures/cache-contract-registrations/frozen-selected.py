@@ -47,11 +47,13 @@ for name,code,record in (("refresh",0,correct),("repeat",0,correct),("wrong-pin"
 with TemporaryDirectory(dir=host.parent) as tmp:
     saved=Path(tmp)/"state";state.rename(saved)
     try:
-        state.mkdir()
-        result=command("activate-clean-workspace",["make","frozen-refresh"])
-        assert b"FROZEN_REFRESH_OK selectors=0" in result
+        record=state/path
+        record.parent.mkdir(parents=True)
+        record.write_bytes(encode(seed))
+        result=command("activate-compiled-workspace",["make","frozen-refresh"])
+        assert b"FROZEN_REFRESH_OK selectors=1" in result and record.read_bytes()==correct
     finally:
-        state.rmdir();saved.rename(state)
+        shutil.rmtree(state,ignore_errors=True);saved.rename(state)
 # The production shard calls make frozen-refresh before its duplicate theorem checks.
 # That entry stages the released compiled-judge support through its checked-in profile.
 profile=host/"Meta/frozen-refresh-workspace"
@@ -96,6 +98,14 @@ try:
     owner.unlink();added.remove(owner)
     assert subprocess.check_output(["git","-C",package,"status","--porcelain","--untracked-files=all"],text=True)==""
     (out/"compiled-owner.json").write_text(json.dumps(evidence,indent=2))
+    # `--prebuilt` deliberately forbids Lake to create config traces. The writer
+    # resolves these inside this exact report workspace before the read-only call.
+    report_root=host/"tools/lean-inspector-reg"
+    command("configure-report-workspace",["lake","-d",str(report_root),"env","true"])
+    config=report_root/".lake/config"
+    traces={str(p.relative_to(config)):digest(p.read_bytes()) for p in config.rglob("*.olean.trace") if p.is_file()}
+    assert traces,config
+    (out/"report-config.json").write_text(json.dumps(traces,indent=2))
     tool="http:trureturing-frozen-refresh"
     for i,record in enumerate(fixture["measurements"],1):
         request=out/f"{i}-request.json"
