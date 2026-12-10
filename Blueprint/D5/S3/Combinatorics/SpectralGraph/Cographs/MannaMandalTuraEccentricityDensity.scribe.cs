@@ -39,10 +39,7 @@ internal sealed class MannaMandalTuraEccentricityDensityDocument : IScribeDocume
                     Paragraph(Text("Inside each copy the two eccentricity matrices have the same block 2(J−I−A(X)), and across the copies both have block 2J. The outer row has equal entries on both copies, zero in the maximum rule and one in the minimum rule. Thus on a vector with opposite copy coordinates and zero outer coordinate, both matrices act by −2(I+A(X)) on the first copy and its negative on the second.")),
                     Paragraph(Text("For a root x in (0,1) of f(x)=x²(x−1)+s(1−x)−2rx, the adjacency eigenvector on X has cell values x(x−1), x−1 and x at the inner singleton, isolates and edge endpoints. Its inner singleton value is nonzero. Given 0<c<d<1, put α=2c/(1−c) and β=2d/(1−d). Choose a positive integer r with r(β−α)>2 and s=floor(rα+1)+1. Then f(c)>0>f(d), giving a root strictly inside (c,d). With c=(−2−b)/2 and d=(−2−a)/2, the shared eigenvalue −2−2x is strictly inside (a,b).")),
                     Paragraph(Text("Since −4<−1−√2<−2, every nonempty open subinterval of the published band contains such an eigenvalue for the survey's maximum rule. The same graph and vector also settle the minimum-matrix version for general connected cographs."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("manna-mandal-tura-2026-cograph-eccentricity-density"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static Formula R() => Seq(Mathbb, Grp(F.Id("R")));
     private static Formula Symbol(string name) => Seq(Operatorname, Grp(F.Id(name)));

@@ -104,7 +104,7 @@ private def cone (H : SimpleGraph V) : SimpleGraph (Unit ⊕ V) where
   symm := ⟨by rintro (u | u) (v | v) <;> simp [coneAdj, H.adj_comm]⟩
   loopless := ⟨by rintro (u | u) <;> simp [coneAdj]⟩
 
-@[simp] theorem coneAdjBase (H : SimpleGraph V) (u v : V) :
+@[simp] private theorem coneAdjBase (H : SimpleGraph V) (u v : V) :
     (cone H).Adj (.inr u) (.inr v) ↔ H.Adj u v := Iff.rfl
 
 private def apex : Unit ⊕ V := .inl ()
