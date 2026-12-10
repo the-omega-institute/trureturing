@@ -1,4 +1,4 @@
-name: Exercise the frozen shard from the selected public refresh and its rollback
+name: Exercise the ordinary frozen shard and both independent rollbacks
 on: workflow_dispatch
 permissions:
   contents: read
@@ -9,7 +9,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 150
+    timeout-minutes: 285
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -26,7 +26,19 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: f5080156dfbfa336023d116c27257571fd1b8b71
+          ref: 377d903866dcb6e9646e5412a2c36d97a3a217ae
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: ordinary-host
+          ref: 491afa6dd77716882fd942dc6cc9cc60a38179ec
+          sparse-checkout: |
+            /Meta/frozen-membership/mise.toml
+            /Meta/frozen-refresh/mise.toml
+            /.config/mise/conf.d/lean-inspector.toml
+            /Meta/tools-release.json
+            /Makefile
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:

@@ -1,60 +1,97 @@
-from pathlib import Path
+"""Exercise both independently selected routes from the ordinary producer on its pinned real fixture."""
 from hashlib import sha256
-import json,os,subprocess,sys,tomllib
+from pathlib import Path
+import json
+import os
+import platform
+import subprocess
+import sys
+import tomllib
 
 host=Path.cwd()
-producer=host.parent/'tools-source'
-fixtures=host.parent/'controls/.github/fixtures/cache-contract-registrations'
-out=Path(os.environ['RUNNER_TEMP'])/'cache-contract-registrations'
+producer=host.parent/"tools-source"
+ordinary=host.parent/"ordinary-host"
+fx=host.parent/"controls/.github/fixtures/cache-contract-registrations"
+out=Path(os.environ["RUNNER_TEMP"])/"cache-contract-registrations"
 out.mkdir(exist_ok=True)
-spec=json.loads((fixtures/'frozen-inputs.json').read_bytes())
-def head(repo):
-    return subprocess.check_output(['git','-C',repo,'rev-parse','HEAD'],text=True).strip()
-assert (head(host),head(producer))==(spec['consumer'],spec['source'])
-profile=host/'Meta/frozen-refresh/mise.toml'
-assert not profile.exists()
-profile.parent.mkdir(parents=True,exist_ok=True)
-contents=(fixtures/'frozen-reference-profile.toml').read_bytes()
-profile.write_bytes(contents)
-make=host/'Makefile'
-previous=b'\nfrozen-refresh:\n\t@/bin/bash tools/scripts/agent/frozen-refresh.sh\n'
-data=make.read_bytes()
-assert data.count(previous)==1
-recipe=(fixtures/'frozen-reference-recipe.mk').read_bytes()
-make.write_bytes(data.replace(previous,b'\nfrozen-refresh:\n'+recipe+b'\n'))
-inspector=host/'.config/mise/conf.d/lean-inspector.toml'
-assert not inspector.exists()
-inspector.parent.mkdir(parents=True,exist_ok=True)
-inspector.write_bytes((fixtures/'inspector-profile.toml').read_bytes())
-assert sha256(inspector.read_bytes()).hexdigest()==spec['inspector']
-subprocess.run(['git','add','--','Makefile','Meta/frozen-refresh/mise.toml','.config/mise/conf.d/lean-inspector.toml'],cwd=host,check=True)
-subprocess.run(['git','-c','user.name=Qualification','-c','user.email=qualification@localhost','commit','-qm','Bind the published frozen refresh to its historical mathematical consumer'],cwd=host,check=True)
-assert sha256(contents).hexdigest()==spec['profile']
-tool=tomllib.loads(contents.decode())['tools']['http:trureturing-frozen-refresh']
-assert tool['version']=='0.1.0-alpha.3.pr.88'
-subprocess.run([sys.executable,producer/'.github/scripts/install-fixture.py',host],check=True)
-driver='tools/tests/StrataLint.Lean.Tests/FrozenDependencies/run.py'
-assert sha256((producer/driver).read_bytes()).hexdigest()==spec['driver']
-env=os.environ|{'MISE_TRUSTED_CONFIG_PATHS':str(host),'MISE_ACTIVATE_AGGRESSIVE':'1'}
-subprocess.run(['mise','install','http:trureturing-lean-report'],env=env,cwd=host,check=True)
-mise=['mise','-C',profile.parent]
-subprocess.run(mise+['install','http:trureturing-frozen-refresh'],env=env,check=True)
-exe=Path(subprocess.check_output(mise+['which','trureturing-frozen-refresh','--tool','http:trureturing-frozen-refresh'],env=env,text=True).strip())
-digest=sha256(exe.read_bytes()).hexdigest()
-assert any(p['checksum']=='sha256:'+digest for p in tool['platforms'].values())
-markers=['FROZEN_REFRESH_OK selectors=1','pin or declaration inventory does not match the current report','MergedForward.json','MergedReverse.json','LEDGER_ALIGN selectors_considered=1 changed=0 added=1']
+spec=json.loads((fx/"frozen-inputs.json").read_bytes())
+
+
+def git(folder,*args):
+    return subprocess.check_output(["git","-C",folder,*args],text=True).strip()
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+assert [git(d,"rev-parse","HEAD") for d in (host,producer,ordinary)] == [spec[k] for k in ("consumer","source","reference")]
+driver=producer/spec["path"]
+assert digest(driver)==spec["driver"]
+# The production contract shard explicitly selects this math checkout in Tools CI.
+assert ("ref: "+spec["consumer"]) in (producer/".github/workflows/ci.yml").read_text()
+profiles={"77":"Meta/frozen-membership/mise.toml","78":"Meta/frozen-refresh/mise.toml"}
+inspector=".config/mise/conf.d/lean-inspector.toml"
+for path in (*profiles.values(),inspector):
+    assert not (host/path).exists() and digest(ordinary/path)==spec["files"][path]
+    (host/path).parent.mkdir(exist_ok=True,parents=True)
+    (host/path).write_bytes((ordinary/path).read_bytes())
+assert digest(ordinary/"Makefile")==spec["files"]["Makefile"]
+# The installed aggregate is present in the producer fixture. Verify the command
+# selected on ordinary dev and transplant the exact aggregate-present Make recipe.
+assert (ordinary/"Meta/tools-release.json").is_file()
+make=(ordinary/"Makefile").read_text()
+section=make.split("\nfrozen-refresh:\n",1)[1].split("\n\n",1)[0]
+assert section.startswith("ifneq ($(frozen_workspace),)") and section.endswith("\nendif")
+aggregate_recipe=section.split("\nelse\n",1)[1].removesuffix("\nendif")
+old="\nfrozen-refresh:\n\t@/bin/bash tools/scripts/agent/frozen-refresh.sh\n"
+target=host/"Makefile"
+current=target.read_text()
+assert current.count(old)==1
+target.write_text(current.replace(old,"\nfrozen-refresh:\n"+aggregate_recipe+"\n"))
+git(host,"add","Makefile",*profiles.values(),inspector)
+git(host,"-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Use the ordinary dev pins on the contract's production math checkout")
+subprocess.run([sys.executable,producer/".github/scripts/install-fixture.py",host],cwd=host,check=True)
+env=os.environ|dict(MISE_TRUSTED_CONFIG_PATHS=str(host),MISE_ACTIVATE_AGGRESSIVE="1",
+                    FROZEN_SHARD_DRIVER=str(driver),PYTHONPATH=str(fx))
+subprocess.run(["mise","install","http:trureturing-lean-report"],cwd=host,env=env,check=True)
+readings={}
+for number,path in profiles.items():
+    tool="http:trureturing-frozen-refresh"
+    mise=["mise","-C",(host/path).parent]
+    subprocess.run([*mise,"install",tool],cwd=host,env=env,check=True)
+    exe=Path(subprocess.check_output([*mise,"which","--tool",tool,"trureturing-frozen-refresh"],cwd=host,env=env,text=True).strip())
+    readings[number]=digest(exe)
+    assert readings[number]==spec["binaries"][number]["macos-26" if platform.system()=="Darwin" else "ubuntu-24.04-arm"]
+    data=tomllib.loads((host/path).read_text())
+    assert data["tools"][tool]["version"]==spec["versions"][number]
+historical=["+ tools/scripts/agent/frozen-dependencies.sh ","+ tools/scripts/agent/frozen-refresh.sh"]
+selected=["+ mise --quiet -C Meta/frozen-membership exec http:trureturing-frozen-refresh ","+ make frozen-refresh"]
 states={}
-for phase in ('selected','rollback','restored'):
-    if phase=='rollback':profile.unlink()
-    if phase=='restored':profile.write_bytes(contents)
-    log=out/(phase+'.log')
-    with log.open('wb') as stream:
-        rc=subprocess.run([sys.executable,producer/'.github/scripts/test-suites.py','contract','frozen'],cwd=host,env=env,stdout=stream,stderr=subprocess.STDOUT).returncode
-    data=log.read_bytes()
-    if rc:raise RuntimeError(phase+': '+data[-5000:].decode(errors='replace'))
-    assert str(producer/driver).encode() in data
-    calls={s:data.splitlines().count(s.encode()) for s in ['+ make frozen-refresh','+ tools/scripts/agent/frozen-refresh.sh']}
-    assert list(calls.values())==([0,2] if phase=='rollback' else [2,0]),calls
-    counts={s:data.count(s.encode()) for s in markers};assert all(counts.values())
-    states[phase]=dict(exit=rc,log=sha256(data).hexdigest(),calls=calls,markers=counts)
-(out/'measured.json').write_text(json.dumps(dict(source=spec['source'],host=spec['consumer'],profile=spec['profile'],binary=digest,states=states),indent=2)+'\n')
+for label,change,restore in (("selected",None,False),("withdraw-measure","77",False),("restore-measure","77",True),
+                             ("withdraw-refresh","78",False),("restored","78",True)):
+    if change:
+        where=host/profiles[change]
+        if restore: where.write_bytes((ordinary/profiles[change]).read_bytes())
+        else: where.unlink()
+    stage=out/label
+    stage.mkdir()
+    with (stage/"shard.log").open("wb") as stream:
+        proc=subprocess.run([sys.executable,producer/".github/scripts/test-suites.py","contract","frozen"],cwd=host,
+                            env=env|{"FROZEN_SHARD_OUTPUT":str(stage)},stdout=stream,stderr=subprocess.STDOUT)
+    data=(stage/"shard.log").read_bytes()
+    assert proc.returncode==0,(label,data[-6500:])
+    lines=data.splitlines()
+    calls={p:sum(line.startswith(p.encode()) for line in lines) for p in selected+historical}
+    assert calls[selected[0]]==(0 if label=="withdraw-measure" else 5)
+    assert calls[historical[0]]==5-calls[selected[0]]
+    assert calls[selected[1]]==(0 if label=="withdraw-refresh" else 2)
+    assert calls[historical[1]]==2-calls[selected[1]]
+    markers=["FROZEN_REFRESH_OK selectors=1","pin or declaration inventory does not match the current report","MergedForward.json","MergedReverse.json","LEDGER_ALIGN selectors_considered=1 changed=0 added=1"]
+    assert all(m.encode() in data for m in markers)
+    outputs=[digest(stage/(str(i)+"-response.json")) for i in range(1,6)]
+    requests=[json.loads((stage/(str(i)+"-request.json")).read_bytes()) for i in range(1,6)]
+    assert requests==spec["requests"] and outputs==spec["responses"]
+    states[label]=dict(calls=calls,requests=requests,responses=outputs,log=sha256(data).hexdigest())
+(out/"measured.json").write_text(json.dumps(dict(source=spec["source"],host=spec["consumer"],ordinary=spec["reference"],
+                              profiles=spec["files"],binaries=readings,states=states),indent=2)+"\n")
