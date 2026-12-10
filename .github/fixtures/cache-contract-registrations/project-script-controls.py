@@ -100,6 +100,10 @@ def project_scripts(host, fx, out, spec, env):
 assert git("rev-parse","HEAD")==spec["original"]
 git("update-ref","refs/remotes/origin/dev",spec["base"])
 apply("scripts-parent.b64",spec["previous_tree"])
+apply(spec["states"]["selected"]["patch"],spec["selected_tree"])
+spec=json.loads((fx/"germ-113-binding.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==spec["predecessor_tree"]
+apply("germ-113-install.b64",spec["previous_tree"])
 base=git("rev-parse","HEAD")
 observed={}
 for label,state in spec["states"].items():
@@ -115,6 +119,21 @@ for label,state in spec["states"].items():
         assert run.returncode==2 and diagnostics==state["diagnostics"]
     if label=="selected":
         project_scripts(host,fx,out,spec,env)
+        import shutil, tempfile
+        with tempfile.TemporaryDirectory() as temporary:
+            temp=Path(temporary)
+            controls=temp/'controls';controls.mkdir()
+            shutil.copyfile(fx/'germ-113-qualify.py',controls/'qualify.py')
+            historical=temp/'historical'
+            subprocess.run(['git','init','-q',historical],check=True)
+            old=spec['probe']['historical']
+            subprocess.run(['git','-C',historical,'fetch','--depth=1','--quiet','--no-tags','https://github.com/the-omega-institute/trureturing.git',old],check=True)
+            subprocess.run(['git','-C',historical,'checkout','--quiet','--detach','FETCH_HEAD'],check=True)
+            binding=spec['probe']|{'head':git('rev-parse','HEAD'),'base':git('rev-parse','HEAD'),'retired_host':True}
+            (controls/'binding.json').write_text(json.dumps(binding))
+            assert not (host/'Meta/tools-release.json').exists()
+            subprocess.run(['python3','-B',controls/'qualify.py',host,historical,controls,out/'selected-germ-jet'],env=env,check=True)
+
     assert not git("status","--porcelain") and not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
     observed[label]=dict(tree=state["tree"],count=len(state["diagnostics"]),cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=observed)))
