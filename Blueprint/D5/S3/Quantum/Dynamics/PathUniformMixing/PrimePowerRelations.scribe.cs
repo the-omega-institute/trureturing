@@ -26,7 +26,7 @@ internal sealed class PrimePowerRelationsDocument : IScribeDocumentDefinition
                     Seq(OpenBrace, V("i"), Sp, InMacro, Sp, Mathbb, Grp(V("N")), Sp, Mid, Sp,
                         D(1), Sp, Leq, Sp, V("i"), Sp, Leq, Sp, FloorHalf(V("q")), CloseBrace)))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For the path on q − 1 vertices, the index i labels the eigenvalue with spectral index 2i."))),
+                Blocks(Paragraph(Text("The odd-modulus path has q − 1 vertices. The index i labels its eigenvalue with spectral index 2i."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("prime-power-folded-residue"), DeclarationHandle.Create(Prefix + "foldedResidue"),
