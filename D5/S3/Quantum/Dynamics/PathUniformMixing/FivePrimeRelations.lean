@@ -19,9 +19,6 @@ namespace D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimeRelations
 open PrimePowerRelations Polynomial
 open scoped BigOperators
 
-private theorem index_bounds {q : ℕ} (i : PathIndex q) : 1 ≤ i.val ∧ i.val ≤ q / 2 :=
-  Finset.mem_Icc.mp i.property
-
 private theorem oddPrime {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) : Odd p :=
   hp.eq_two_or_odd'.resolve_left (by omega)
 
@@ -72,13 +69,13 @@ private theorem fold_eq_zero_iff {n : ℕ} [NeZero n] (x : ZMod n) :
   rw [← fold_zero (n := n), fold_eq_iff, neg_zero, or_self]
 
 private theorem fold_index {n : ℕ} (i : PathIndex n) : fold (i.val : ZMod n) = i.val := by
-  have hi := index_bounds i
+  have hi := Finset.mem_Icc.mp i.property
   unfold fold
   rw [ZMod.val_natCast_of_lt (by omega), min_eq_left (by omega)]
 
 private theorem index_cast_ne_zero {n : ℕ} (i : PathIndex n) : (i.val : ZMod n) ≠ 0 := by
   intro h
-  have hi := index_bounds i
+  have hi := Finset.mem_Icc.mp i.property
   have hfold := fold_index i
   rw [h, fold_zero] at hfold
   omega
@@ -345,23 +342,20 @@ private theorem mixed_coeff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (P : ℚ[X]) 
     change R.coeff x = 0
     simpa only [Prod.mk.eta, RingEquiv.symm_apply_apply] using hx
 
-private noncomputable def relationPoly {q : ℕ} (c : PathIndex q → ℤ) : ℚ[X] :=
-  ∑ i, (monomial i.val (c i : ℚ) + monomial (q - i.val) (c i : ℚ))
-
-private theorem cyclicEval_relationPoly {q : ℕ} [NeZero q] (hq : Odd q)
+private theorem cyclicEval_symmetricPoly {q : ℕ} [NeZero q] (hq : Odd q)
     (c : PathIndex q → ℤ) (x : ZMod q) :
-    ((cyclicEval q (relationPoly c)).coeff x) =
+    ((cyclicEval q (symmetricPoly c)).coeff x) =
       if hx : x = 0 then 0 else (c (indexOf x hx) : ℚ) := by
   classical
   have hcast (i : PathIndex q) : ((q - i.val : ℕ) : ZMod q) = -(i.val : ZMod q) := by
-    have hi := index_bounds i
+    have hi := Finset.mem_Icc.mp i.property
     rw [Nat.cast_sub (by omega), ZMod.natCast_self, zero_sub]
   have hn (i : PathIndex q) : -(i.val : ZMod q) ≠ (i.val : ZMod q) := by
-    rw [ne_eq, ZMod.neg_eq_self_iff, ZMod.val_natCast_of_lt (by have := index_bounds i; omega)]
-    have hi := index_bounds i
+    have hi := Finset.mem_Icc.mp i.property
+    rw [ne_eq, ZMod.neg_eq_self_iff, ZMod.val_natCast_of_lt (by omega)]
     obtain ⟨k, hk⟩ := hq
     exact fun h => h.elim (index_cast_ne_zero i) (by omega)
-  simp only [relationPoly, map_sum, map_add, cyclicEval_monomial, hcast,
+  simp only [symmetricPoly, map_sum, map_add, cyclicEval_monomial, hcast,
     AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, AddMonoidAlgebra.coeff_add,
     Finsupp.add_apply, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
   by_cases hx : x = 0
@@ -383,43 +377,12 @@ private theorem cyclicEval_relationPoly {q : ℕ} [NeZero q] (hq : Odd q)
       simp [hleft, hright]
     · simp
 
-private theorem aeval_relationPoly {q : ℕ} (hq : q ≠ 0) (c : PathIndex q → ℤ) :
-    aeval (Complex.exp (2 * Real.pi * Complex.I / q)) (relationPoly c) =
-      ((∑ i, (c i : ℝ) * frequency q i : ℝ) : ℂ) := by
-  let ζ := Complex.exp (2 * Real.pi * Complex.I / q)
-  simp only [relationPoly, map_sum, map_add, aeval_monomial,
-    Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_intCast, ← mul_add]
-  apply Finset.sum_congr rfl
-  intro i _
-  congr 1
-  have hi := index_bounds i
-  have hqi : i.val ≤ q := by omega
-  have hqC : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hq
-  let θ := 2 * Real.pi * (i.val : ℝ) / q
-  have hpos : ζ ^ i.val = Complex.exp ((θ : ℂ) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]
-    push_cast [θ]
-    congr 1
-    ring
-  have hneg : ζ ^ (q - i.val) = Complex.exp (-(θ : ℂ) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]
-    have he : ((q - i.val : ℕ) : ℂ) * (2 * Real.pi * Complex.I / q) =
-        2 * Real.pi * Complex.I + (-(θ : ℂ) * Complex.I) := by
-      push_cast [Nat.cast_sub hqi, θ]
-      field_simp
-      ring
-    change Complex.exp _ = _
-    rw [he, Complex.exp_add, Complex.exp_two_pi_mul_I, one_mul]
-  change ζ ^ i.val + ζ ^ (q - i.val) = _
-  rw [hpos, hneg, ← Complex.two_cos]
-  simp [frequency, θ, Complex.ofReal_cos]
-
 private theorem sum_fold {n : ℕ} [NeZero n] (w : PathIndex n → ℤ) (x : ZMod n) :
     (∑ r : PathIndex n, if r.val = fold x then w r else 0) =
       if hx : x = 0 then 0 else w (indexOf x hx) := by
   by_cases hx : x = 0
   · rw [dite_eq_left hx, hx, fold_zero]
-    exact Finset.sum_eq_zero fun r _ => ite_eq_right (by have := index_bounds r; omega)
+    exact Finset.sum_eq_zero fun r _ => ite_eq_right (by have := Finset.mem_Icc.mp r.property; omega)
   · rw [dite_eq_right hx, Finset.sum_eq_single (indexOf x hx)]
     · simp [indexOf]
     · intro r _ hr
@@ -449,7 +412,7 @@ public theorem sum_frequencies_eq_zero_iff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p
   let : NeZero p := ⟨hp.ne_zero⟩
   let : NeZero (5 * p) := ⟨by omega⟩
   let e := crt hp hp5
-  let P := relationPoly c
+  let P := symmetricPoly c
   let f := fun a b => (cyclicEval (5 * p) P).coeff (e.symm (a, b))
   let ζ := Complex.exp (2 * Real.pi * Complex.I / (5 * p : ℕ))
   have hζ : IsPrimitiveRoot ζ (5 * p) := Complex.isPrimitiveRoot_exp _ (by omega)
@@ -457,17 +420,22 @@ public theorem sum_frequencies_eq_zero_iff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p
   have heval := eval_zero_iff_cyclic_zero hp hp5 hζ P
   have hmixed := mixed_coeff hp hp5 P
   change _ ↔ ∀ a b, f a b = f a 0 + f 0 b - f 0 0 at hmixed
-  rw [show aeval ζ P = ((∑ i, (c i : ℝ) * frequency (5 * p) i : ℝ) : ℂ) from
-    aeval_relationPoly (by omega) c, Complex.ofReal_eq_zero, hmixed] at heval
+  have hcast : aeval ζ P = ((∑ i, (c i : ℝ) * frequency (5 * p) i : ℝ) : ℂ) := by
+    have hq : 5 * p ≠ 0 := by omega
+    change aeval ζ (symmetricPoly c) = _
+    rw [aeval_symmetricPoly]
+    simp only [ζ, root_pair_eq_frequency hq, Complex.ofReal_sum, Complex.ofReal_mul,
+      Complex.ofReal_intCast]
+  rw [hcast, Complex.ofReal_eq_zero, hmixed] at heval
   change _ ↔ ∀ a b, f a b = f a 0 + f 0 b - f 0 0 at heval
   rw [heval]
   have horigin : f 0 0 = 0 := by
-    simp only [f, P, ← Prod.zero_eq_mk, map_zero, cyclicEval_relationPoly hodd, dite_true]
+    simp only [f, P, ← Prod.zero_eq_mk, map_zero, cyclicEval_symmetricPoly hodd, dite_true]
   have hindex (i : PathIndex (5 * p)) :
       f (e (i.val : ZMod (5 * p))).1 (e (i.val : ZMod (5 * p))).2 = (c i : ℚ) := by
     rw [show f _ _ = (cyclicEval (5 * p) P).coeff (i.val : ZMod (5 * p)) by
       simp only [f, Prod.mk.eta, RingEquiv.symm_apply_apply],
-      cyclicEval_relationPoly hodd, dite_eq_right (index_cast_ne_zero i)]
+      cyclicEval_symmetricPoly hodd, dite_eq_right (index_cast_ne_zero i)]
     exact congrArg (fun j => (c j : ℚ)) (Subtype.ext (fold_index i))
   have haxes (a : ZMod 5) (b : ZMod p) :
       f a 0 = ↑(∑ s : PathIndex 5, if s.val = fold a then c (columnPivot hp hp5 s) else 0) ∧
@@ -479,7 +447,7 @@ public theorem sum_frequencies_eq_zero_iff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p
       · have hx : e.symm (a, 0) ≠ 0 := fun h => ha (by
           have hh := congrArg e h
           simpa using congrArg Prod.fst hh)
-        simp only [f, P, cyclicEval_relationPoly hodd, dite_eq_right hx, dite_eq_right ha]
+        simp only [f, P, cyclicEval_symmetricPoly hodd, dite_eq_right hx, dite_eq_right ha]
         congr 2
         apply ((private_pivots hp hp5).2 _ _).mpr
         have h := indexOf_crt hp hp5 hx
@@ -490,7 +458,7 @@ public theorem sum_frequencies_eq_zero_iff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p
       · have hx : e.symm (0, b) ≠ 0 := fun h => hb (by
           have hh := congrArg e h
           simpa using congrArg Prod.snd hh)
-        simp only [f, P, cyclicEval_relationPoly hodd, dite_eq_right hx, dite_eq_right hb]
+        simp only [f, P, cyclicEval_symmetricPoly hodd, dite_eq_right hx, dite_eq_right hb]
         congr 2
         apply ((private_pivots hp hp5).1 _ _).mpr
         have h := indexOf_crt hp hp5 hx
@@ -527,7 +495,7 @@ public theorem sum_frequencies_eq_zero_iff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p
         simp only [ha, hb, horigin, fold_zero, sum_fold_zero, Int.cast_zero, zero_add]
       · have h := indexOf_crt hp hp5 hx
         rw [show crt hp hp5 (e.symm (a, b)) = (a, b) from e.apply_symm_apply _] at h
-        simp only [f, P, cyclicEval_relationPoly hodd, dite_eq_right hx, hw, h.1, h.2, Int.cast_add]
+        simp only [f, P, cyclicEval_symmetricPoly hodd, dite_eq_right hx, hw, h.1, h.2, Int.cast_add]
     rw [hread a b, hread a 0, hread 0 b, horigin, sub_zero]
     simp only [fold_zero, sum_fold_zero, Int.cast_zero, zero_add, add_zero]
     exact add_comm _ _
@@ -542,8 +510,8 @@ public theorem block_cardinalities {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
       (fun i => foldedResidue 5 i.val = s.val)).card = p ∧
     ((Finset.univ : Finset (PathIndex (5 * p))).filter
       (fun i => foldedResidue p i.val = r.val ∧ foldedResidue 5 i.val = s.val)).card = 2 := by
-  have hr := index_bounds r
-  have hs := index_bounds s
+  have hr := Finset.mem_Icc.mp r.property
+  have hs := Finset.mem_Icc.mp s.property
   obtain ⟨k, hk⟩ := oddPrime hp hp5
   refine ⟨card_folded_block hr.1 (by omega), ?_, ?_⟩
   · let columnCount (q : ℕ) :=
