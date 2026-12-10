@@ -21,6 +21,8 @@ for key, commit in chain["commits"].items():
     git("apply", "--index", "-", data=changes)
     if key == "interface":
         assert git("diff","--cached","--name-only").splitlines() == ['Makefile', 'Meta/clean-lanes/mise.toml', 'docs/develop/spec/golden-ledger-repo-spec.md']
+    elif key == "oom_interface":
+        assert git("diff","--cached","--name-only").splitlines() == ['CLAUDE.md', 'Meta/FILEMAP.toml', 'Meta/lean-oom-guard/mise.toml']
     elif key != "anchor":
         assert git("diff", "--cached", "--name-only") == "Meta/FILEMAP.toml"
         added, removed, filename = git("diff", "--numstat", "--cached").split()
