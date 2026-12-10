@@ -117,43 +117,6 @@ private theorem projectionWordGroup_eq_bot_of_no_triples
 
 end Native
 
-section Incidence
-
-variable {E : Type*} [AddCommGroup E] [Module ℂ E]
-
-/-- The central projection is characterized by the intersection with the projective
-span of the source point and the center. -/
-theorem centralProjection_span_iff {p q r : Submodule ℂ E}
-    (hpr : IsCompl p r) (hqr : IsCompl q r)
-    (v : p) (hv : v ≠ 0) (w : q) (hw : w ≠ 0) :
-    projectivize (centralProjection p q r hpr hqr) (Projectivization.mk ℂ v hv) =
-        Projectivization.mk ℂ w hw ↔
-      (w : E) ∈ r ⊔ Submodule.span ℂ {(v : E)} := by
-  let f := centralProjection p q r hpr hqr
-  change projectivize f (Projectivization.mk ℂ v hv) =
-    Projectivization.mk ℂ w hw ↔ _
-  rw [projectivize_mk]
-  have hfv := f.map_ne_zero_iff.mpr hv
-  constructor
-  · intro h
-    obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' ℂ w (f v) hw hfv).mp h.symm
-    have hm : (f v : E) - (v : E) ∈ r :=
-      (projectionAlong_eq_iff hqr v (f v) (f v).2).mp rfl
-    have hs : (f v : E) ∈ r ⊔ Submodule.span ℂ {(v : E)} :=
-      Submodule.mem_sup.mpr
-        ⟨(f v : E) - (v : E), hm, v, Submodule.mem_span_singleton_self _, sub_add_cancel _ _⟩
-    rw [← ha]
-    exact Submodule.smul_mem _ a hs
-  · intro hs
-    obtain ⟨u, hu, t, ht, he⟩ := Submodule.mem_sup.mp hs
-    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp ht
-    have hproj := congrArg (q.projectionOnto r hqr) he
-    rw [map_add, map_smul, Submodule.projectionOnto_apply_of_mem_right hqr hu,
-      Submodule.projectionOnto_apply_of_mem_left hqr w.2, zero_add] at hproj
-    exact ((Projectivization.mk_eq_mk_iff' ℂ w (f v) hw hfv).mpr ⟨a, hproj⟩).symm
-
-end Incidence
-
 section Reindex
 
 variable {E : Type*} [AddCommGroup E] [Module ℂ E]

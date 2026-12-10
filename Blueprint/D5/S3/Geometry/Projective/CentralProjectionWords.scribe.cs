@@ -17,15 +17,6 @@ internal sealed class CentralProjectionWordsDocument : IScribeDocumentDefinition
         H("Favacchio Conjecture 5.16"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("central-projection-incidence"),
-                DeclarationHandle.Create(Prefix + "centralProjection_span_iff"),
-                H("Incidence characterizes central projection"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Coordinates),
-                Blocks(
-                    Paragraph(DefinitionDsl.Text("Take three complex vector subspaces with the source and the target both complementary to the center. For nonzero representatives of points in the source and the target, the projectivized projection sends the source point to the target point exactly when the target representative belongs to the sum of the center with the line of the source representative."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("native-projection-group-cyclicity"),
                 DeclarationHandle.Create(Prefix + "finite_projectionWordGroup_isCyclic"),
                 H("Cyclicity of the finite central-projection group"),
@@ -34,6 +25,7 @@ internal sealed class CentralProjectionWordsDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(DefinitionDsl.Text("Let n be even and at least two. In complex projective dimension 2n+1 take a finite family of pairwise skew n-planes and choose any member as the base. Each edge projects a point from its source to its target with the third plane as center. The identity is the empty word, and word composition requires matching planes at consecutive endpoints. If the subgroup of permutations on the base given by all closed words is finite, it is cyclic.")),
                     Paragraph(DefinitionDsl.Text("In vector coordinates the ambient complex space has dimension 2n+2 and every subspace has dimension n+1. Skewness gives zero pairwise vector intersection. Together with the dimensions, this gives pairwise complementarity and defines the projections.")),
+                    Paragraph(DefinitionDsl.Text("For an edge, the linear projection sends a nonzero source vector to the unique target vector whose difference from it lies in the center. This image is nonzero because the source is complementary to the center. The target intersects the sum of the center and the source line in exactly the line of that image, giving the incidence description of the projected point.")),
                     Paragraph(DefinitionDsl.Text("With fewer than three planes every closed word is the identity. Otherwise normalize three planes to the vertical plane and the graphs of zero and identity. Conjugation by the plane charts transports the words in both directions, carrying the chosen base to its coordinate base. The finite coordinate group is cyclic because n+1 is odd."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
