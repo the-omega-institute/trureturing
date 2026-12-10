@@ -66,7 +66,8 @@ def exercise():
 observed={}
 for label,state in states["states"].items():
     git("checkout","--quiet","--detach",parent)
-    if label in ("selected","restored"):apply("pin-selected",state["tree"])
+    if state["tree"]!=states["previous_tree"]:
+        apply("selected" if label=="restored" else label,state["tree"])
     assert git("rev-parse","HEAD^{tree}")==state["tree"]
     for mode,args in (("direct",["make","filemap-conform"]),("registered",["make","ci-unit","UNIT=filemap"])):
         r=subprocess.run(args,env=env,capture_output=True)
@@ -74,7 +75,10 @@ for label,state in states["states"].items():
         (out/(label+"-"+mode+".stderr")).write_bytes(r.stderr)
         result=r.stdout+b"\n"+r.stderr
         assert r.returncode==2 and sorted(v.decode() for v in result.splitlines() if v.startswith(b"FILEMAP-"))==state["diagnostics"]
-    if label=="selected":exercise()
+    if label=="selected":
+        exercise()
+        readers=fx/"research"
+        subprocess.run([sys.executable,"-B",readers/"five-readers.py",host,readers,out/"research"],cwd=host,env=env,check=True)
     assert not git("status","--porcelain") and not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
     observed[label]=dict(tree=state["tree"],count=len(state["diagnostics"]),cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=observed)))
