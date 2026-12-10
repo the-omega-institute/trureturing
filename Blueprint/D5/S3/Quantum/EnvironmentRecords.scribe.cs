@@ -2015,7 +2015,20 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "exponential rate above the threshold is (κα−log d)/2 for CMI decay "
                     + "exponent κ and local input dimension d. Below threshold a fixed positive "
                     + "distance persists. Request #1933 records the proof, the empty-buffer "
-                    + "case and the open logarithmic window.")))),
+                    + "case and the logarithmic gap for binary outputs.")),
+                Paragraph(Text(
+                    "With local output dimension at least four the sharp order is "
+                    + "min{1, sqrt((n−k)dⁿ exp(−κk))}. The two input flags at each site "
+                    + "record a match from the left and a match from the right. On the "
+                    + "active branch the remaining output bit participates in a matching "
+                    + "of distance-k pairs. A buffer of size |B| can have at most "
+                    + "max(k−|B|,0) pairs connecting its two sides. The marked input "
+                    + "reveals order n−k independent parity samples. The logarithmic "
+                    + "transition in window length is centered at (n log d+log n)/κ "
+                    + "when (log d)/κ is strictly between zero and one. A rare-bit encoding "
+                    + "uses four output symbols, and a code based on the order of the flags "
+                    + "uses three when κ < 3 log d. Request #1934 gives the proof and the "
+                    + "output-dimension boundary.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
