@@ -18,13 +18,15 @@ Which finite sets $\Lambda\subseteq\mathbb R/\mathbb Z$ containing zero and sati
 
 An isometric column inclusion can preserve selected transition amplitudes under a graph enlargement. The regularization needs this control at every real time and must exclude new modulus-one destinations.
 
-## Gap
+## Published implications
 
-Theorem 1.1 (iv) → (ii) gives a connected unweighted oriented realization at a nonstationary periodic source with return phase $+1$ at its least positive period. The Lean sufficiency declaration takes precisely this implication as an argument, `∀ Λ, SongAdmissible Λ → Nonempty (OrientedTimeRealization Λ)`. Theorem 1.1 (i) → (iv) gives the separate necessity direction for connected mixed graphs, which applies to their regular subclass. [Song’s Theorem 1.1](https://arxiv.org/html/2610.08333v1#S1.Thmtheorem1)
+Theorem 1.1 (iv) → (ii) gives a connected unweighted oriented realization at a nonstationary periodic source with return phase $+1$ at its least positive period. Theorem 1.1 (i) → (iv) gives necessity for connected mixed graphs, including their regular subclass. [Song’s Theorem 1.1](https://arxiv.org/html/2610.08333v1#S1.Thmtheorem1)
 
 ## Route
 
-Start with any `OrientedTimeRealization Λ`. The signed Cartesian square on marked diagonal vertices squares the original amplitudes. At every real time $t$, the regular lift gives the squared marked amplitudes from the original walk at time $rt$, for an even integer $r\ge 2$. The modulus of every off-mark amplitude is at most $1/r$. The least positive return to the source line becomes $T/r$ with phase $+1$. The identity $t/(T/r)=rt/T$ preserves the entire subset $\Lambda$ of the circle, including irrational residues.
+Construct the phase-one oriented witness by Song’s route. A nonnegative cosine polynomial with positive weights at zero and one gives a rational orthonormal frame on one skew orbit. Embed that frame into coordinates, keep the source component and clear denominators. Signed cyclic selection on the Cartesian square realizes the exact marked transfers and excludes other destinations. [Song’s construction](https://arxiv.org/html/2610.08333v1#S5.SS3)
+
+Apply the frozen regularization to the resulting `OrientedTimeRealization Λ`. The signed Cartesian square on marked diagonal vertices squares the original amplitudes. At every real time $t$, the regular lift gives the squared marked amplitudes from the original walk at time $rt$, for an even integer $r\ge 2$. The modulus of every off-mark amplitude is at most $1/r$. The least positive return to the source line becomes $T/r$ with phase $+1$. The identity $t/(T/r)=rt/T$ preserves the entire subset $\Lambda$ of the circle, including irrational residues.
 
 ## Falsifier
 
@@ -32,12 +34,8 @@ A new modulus-one destination outside the marked image, a lost real transfer tim
 
 ## Evidence
 
-`regularize_oriented_time_realization` proves the regularization for every supplied oriented realization, independently of Song’s existence implication. Its output has connected signed support of positive regular degree and the same normalized set. `song_regular_oriented_realization` applies this to each admissible set given the universal existence premise. [Lean source](../D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularTransfer.lean) · [Implementation issue](https://github.com/the-omega-institute/trureturing/issues/42748)
+`orientedRealization` formalizes the phase-one sufficiency implication of Song’s Theorem 1.1. `songRegularOrientedTimeRealization` applies the frozen regularizer with that proof. For every `SongAdmissible Λ`, the output has connected signed support of positive regular degree, least positive line return with phase $+1$, and the full normalized set $\Lambda$. The signed adjacency $A$ gives Song’s Hermitian adjacency $iA$, so the oriented output is a mixed graph witness. [Lean source](../D5/S3/Quantum/Dynamics/SongRealization/RegularMixedTransfer.lean) · [Frozen regularizer](../D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularTransfer.lean) · [Implementation issue](https://github.com/the-omega-institute/trureturing/issues/42748)
 
 ## Triage
 
-All sets satisfying the rational-cosine condition are realizable in the first branch. Sufficiency combines Song’s published oriented realization with the Lean regularization, whose output is already oriented. Necessity is Song’s published mixed-graph implication.
-
-## ASSUMED-UNVERIFIED
-
-The Lean classification route uses the published existence implication through the explicit premise above. The mixed-graph necessity direction is taken from the paper. [Source note](../Library/QuantumRouting/song2026mixedtransfer.md)
+All admissible sets are realizable in the connected regular mixed branch. Song’s published mixed-graph implication supplies necessity. [Source note](../Library/QuantumRouting/song2026mixedtransfer.md)

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The rational skew orbit has connected integral coordinates with exact marked transfer times. -/
+   digest: Integral skew coordinates preserve the exact marked times. -/
 
 import D5.S3.Quantum.Dynamics.SongRealization.RationalOrbit
 import D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
@@ -349,8 +349,7 @@ private theorem integralCoordinateComponent (w : ι → n → ℚ)
       (∀ i j : C, (B i j : ℚ) = (D : ℚ) * A i.val j.val) ∧
       skewSupport B hB = C.toSimpleGraph ∧ (skewSupport B hB).Connected ∧
       (∀ i j t, exp (t • B.map (Int.castRingHom ℝ)) (p i) (p j) =
-        realVector (w i) ⬝ᵥ (exp (((D : ℝ) * t) • realMatrix A₀) *ᵥ realVector (w j))) ∧
-      (∀ i, exp ((τ i / (D : ℝ)) • B.map (Int.castRingHom ℝ)) (p i) (p source) = 1) := by
+        realVector (w i) ⬝ᵥ (exp (((D : ℝ) * t) • realMatrix A₀) *ᵥ realVector (w j))) := by
   dsimp only
   let U : Matrix n ι ℚ := Matrix.of fun k i => w i k
   let J := coordinateEmbedding U
@@ -385,10 +384,7 @@ private theorem integralCoordinateComponent (w : ι → n → ℚ)
         rw [integral_exp_scale Ac D B hscale]
       _ = _ := component_exp_entry A hA _ (p i) (p j) _
   refine ⟨p, D, B, hB, hD, fun _ => rfl, hscale, hG, hG.symm ▸ C.connected_toSimpleGraph,
-    fun i j t => (he i j t).trans (coordinate_marked_amplitude w hw A₀ i j _), ?_⟩
-  intro i
-  have hD₀ : (D : ℝ) ≠ 0 := by exact_mod_cast hD.ne'
-  rw [he, mul_div_cancel₀ _ hD₀, hunit]
+    fun i j t => (he i j t).trans (coordinate_marked_amplitude w hw A₀ i j _)⟩
 
 /-- The rational orbit of an admissible set gives a finite connected integral skew
 matrix whose marked source column has precisely the specified phase-one times. -/
@@ -406,8 +402,8 @@ theorem songIntegralCoordinateRealization {Λ : Set (AddCircle (1 : ℝ))}
   let : Fintype Λ := hfinite.fintype
   let : DecidableEq Λ := Classical.decEq Λ
   let source : Λ := ⟨0, hzero⟩
-  obtain ⟨x, d, b, _, _, hd, _, _, _, _, A₀, u, w, hA₀, _, hanchor, horbit,
-    hdiag, hoffdiag, _, _, hphase⟩ := songRationalOrbit hfinite hzero hcos
+  obtain ⟨x, d, b, hd, A₀, u, w, hA₀, hanchor, horbit, hdiag, hoffdiag, hphase⟩ :=
+    songRationalOrbit hfinite hzero hcos
   have hgram (i j : Λ) : w i ⬝ᵥ w j = if i = j then 1 else 0 := by
     by_cases h : i = j
     · subst j
@@ -425,7 +421,7 @@ theorem songIntegralCoordinateRealization {Λ : Set (AddCircle (1 : ℝ))}
   let C := SourceComponent A hA (Sum.inl source)
   let : Fintype C := Fintype.ofFinite C
   let : DecidableEq C := Classical.decEq C
-  obtain ⟨p, D, B, hB, hD, _, _, _, hconn, htransport, _⟩ :=
+  obtain ⟨p, D, B, hB, hD, _, _, _, hconn, htransport⟩ :=
     integralCoordinateComponent w hgram A₀ hA₀ source τ hw
   have hDReal : (0 : ℝ) < D := by exact_mod_cast hD
   have hdReal : (0 : ℝ) < d := by exact_mod_cast hd
@@ -433,8 +429,7 @@ theorem songIntegralCoordinateRealization {Λ : Set (AddCircle (1 : ℝ))}
   refine ⟨C, inferInstance, inferInstance, B, skewSupport B hB, p, P, hB, hconn,
     skewSupport_adj B hB, div_pos (by positivity) (mul_pos (sqrt_pos.2 hdReal) hDReal), ?_⟩
   intro i t
-  have htime :
-      ((D : ℝ) * t) / (2 * π / √(d : ℝ)) = t / P := by
+  have htime : ((D : ℝ) * t) / (2 * π / √(d : ℝ)) = t / P := by
     dsimp only [P]
     rw [div_div_eq_mul_div, div_div_eq_mul_div]
     ring

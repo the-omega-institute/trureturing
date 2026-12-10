@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Rational cosines and finitely supported cosine weights
 
-The construction follows Song's Lemma 5.1 and the convolution in (5.4)–(5.6).
+The construction follows Song's Lemma 5.1 and the cosine product in (5.2).
 Frequencies zero and one have positive weight, so modulus one forces the
 argument to be a multiple of 2π and the amplitude is then +1.
 -/
@@ -245,7 +245,7 @@ theorem weightsForZeros (S : Finset ℝ)
         simp
       · rw [hzero y hy, zero_mul]
 
-public theorem cosEval_unit_iff (b : CosWeights) (hb : ∀ n, 0 ≤ b n)
+theorem cosEval_unit_iff (b : CosWeights) (hb : ∀ n, 0 ≤ b n)
     (h0 : 0 < b 0) (h1 : 0 < b 1) (hn : (∑ n ∈ b.support, b n) = 1) (t : ℝ) :
     (|cosEval t b| = 1 ↔ ∃ k : ℤ, (k : ℝ) * (2 * π) = t) ∧
       ((∃ k : ℤ, (k : ℝ) * (2 * π) = t) → cosEval t b = 1) := by
@@ -300,9 +300,7 @@ theorem weightsForDistinctAngles {ι : Type*} [Fintype ι] (x : ι → ℝ)
     (hcos : ∀ i j, ∃ q : ℚ, (q : ℝ) = cos (2 * π * (x i - x j))) :
     ∃ b : CosWeights, (∀ n, 0 ≤ b n) ∧ 0 < b 0 ∧ 0 < b 1 ∧
       (∑ n ∈ b.support, b n) = 1 ∧
-      (∀ i j, i ≠ j → cosEval (2 * π * (x i - x j)) b = 0) ∧
-      ∀ t, (|cosEval t b| = 1 ↔ ∃ k : ℤ, (k : ℝ) * (2 * π) = t) ∧
-        ((∃ k : ℤ, (k : ℝ) * (2 * π) = t) → cosEval t b = 1) := by
+      (∀ i j, i ≠ j → cosEval (2 * π * (x i - x j)) b = 0) := by
   classical
   let pairs : Finset (ι × ι) := Finset.univ.filter fun p => p.1 ≠ p.2
   let S := pairs.image fun p => x p.1 - x p.2
@@ -315,7 +313,7 @@ theorem weightsForDistinctAngles {ι : Type*} [Fintype ι] (x : ι → ℝ)
     rw [AddCircle.coe_sub, sub_ne_zero]
     exact fun h => hi (hinj h)
   obtain ⟨b, hb, h0, h1, hn, hzero⟩ := weightsForZeros S admissible
-  refine ⟨b, hb, h0, h1, hn, ?_, cosEval_unit_iff b hb h0 h1 hn⟩
+  refine ⟨b, hb, h0, h1, hn, ?_⟩
   intro i j hij
   exact hzero _ (Finset.mem_image.mpr ⟨(i, j), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩, rfl⟩)
 
@@ -330,9 +328,7 @@ public theorem songArithmeticAndWeights {Λ : Set (AddCircle (1 : ℝ))}
           (s : ℝ) = sin ((n : ℝ) * (2 * π * x i)) / √(d : ℝ)) ∧
         ∃ b : CosWeights, (∀ n, 0 ≤ b n) ∧ 0 < b 0 ∧ 0 < b 1 ∧
           (∑ n ∈ b.support, b n) = 1 ∧
-          (∀ i j, i ≠ j → cosEval (2 * π * (x i - x j)) b = 0) ∧
-          ∀ t, (|cosEval t b| = 1 ↔ ∃ k : ℤ, (k : ℝ) * (2 * π) = t) ∧
-            ((∃ k : ℤ, (k : ℝ) * (2 * π) = t) → cosEval t b = 1) := by
+          (∀ i j, i ≠ j → cosEval (2 * π * (x i - x j)) b = 0) := by
   classical
   let := hfinite.fintype
   have hrep (i : Λ) : ∃ y : ℝ, (y : AddCircle (1 : ℝ)) = i.val :=

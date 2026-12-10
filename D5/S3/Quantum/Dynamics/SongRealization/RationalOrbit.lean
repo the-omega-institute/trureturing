@@ -17,8 +17,7 @@ import Mathlib.LinearAlgebra.Matrix.DotProduct
 /-!
 # Rational orthonormal points on one skew orbit
 
-This realizes Song's rotation blocks and rational initial vector in Theorem 5.5
-and its proof. The rational four-square representation gives the squared
+This realizes Song's rotation blocks and rational initial vector in Lemmas 5.3 and 5.4. The rational four-square representation gives the squared
 norm required for each block.
 -/
 
@@ -29,7 +28,7 @@ open Matrix Real NormedSpace
 open scoped Matrix
 noncomputable section
 
-public abbrev OrbitBlock := Fin 4 ⊕ Fin 4
+private abbrev OrbitBlock := Fin 4 ⊕ Fin 4
 
 private def quaternionMatrix (a b c d : ℚ) : Matrix (Fin 4) (Fin 4) ℚ :=
   !![a,-b,-c,-d; b,a,-d,c; c,d,a,-b; d,-c,b,a]
@@ -108,8 +107,8 @@ private theorem exp_rationalSkewSquare {n : Type*} [Fintype n] [DecidableEq n]
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-public abbrev realMatrix (A : Matrix n n ℚ) : Matrix n n ℝ := A.map (Rat.castHom ℝ)
-public abbrev realVector (v : n → ℚ) : n → ℝ := fun i => (v i : ℝ)
+abbrev realMatrix (A : Matrix n n ℚ) : Matrix n n ℝ := A.map (Rat.castHom ℝ)
+abbrev realVector (v : n → ℚ) : n → ℝ := fun i => (v i : ℝ)
 
 omit [DecidableEq n] in
 theorem realVector_dot (v w : n → ℚ) :
@@ -168,7 +167,7 @@ private theorem blockExp (A : Matrix n n ℝ) (d : ℝ) (hd : 0 < d)
   rw [smul_smul, exp_rationalSkewSquare A d hd hA]
   rw [show √d * (t * (m : ℝ)) = (m : ℝ) * (√d * t) by ring]
 
-public abbrev OrbitIndex (b : CosWeights) := OrbitBlock × ↥b.support
+abbrev OrbitIndex (b : CosWeights) := OrbitBlock × ↥b.support
 
 private def orbitGenerator (b : CosWeights) (A : Matrix OrbitBlock OrbitBlock ℚ) :
     Matrix (OrbitIndex b) (OrbitIndex b) ℚ :=
@@ -321,27 +320,21 @@ theorem songRationalOrbit {Λ : Set (AddCircle (1 : ℝ))}
       (y : AddCircle (1 : ℝ)) ∈ Λ →
       ∃ q : ℚ, cos (2 * π * (x - y)) = (q : ℝ)) :
     ∃ (x : Λ → ℝ) (d : ℚ) (b : CosWeights),
-      (∀ i, (x i : AddCircle (1 : ℝ)) = i.val) ∧ x ⟨0,hzero⟩ = 0 ∧
-      0 < d ∧ (∀ m, 0 ≤ b m) ∧ 0 < b 0 ∧ 0 < b 1 ∧
-      (∑ m ∈ b.support, b m) = 1 ∧
+      0 < d ∧
       ∃ (A₀ : Matrix (OrbitIndex b) (OrbitIndex b) ℚ) (u : OrbitIndex b → ℚ)
         (w : Λ → OrbitIndex b → ℚ),
-        A₀ᵀ = -A₀ ∧ u ⬝ᵥ u = 1 ∧ w ⟨0,hzero⟩ = u ∧
+        A₀ᵀ = -A₀ ∧ w ⟨0, hzero⟩ = u ∧
         (∀ i, realVector (w i) =
           exp ((2 * π * x i / √(d : ℝ)) • realMatrix A₀) *ᵥ realVector u) ∧
         (∀ i, w i ⬝ᵥ w i = 1) ∧ (∀ i j, i ≠ j → w i ⬝ᵥ w j = 0) ∧
-        (∀ s t, (exp (s • realMatrix A₀) *ᵥ realVector u) ⬝ᵥ
-          (exp (t • realMatrix A₀) *ᵥ realVector u) = cosEval (√(d : ℝ) * (t - s)) b) ∧
-        (∀ i t, realVector (w i) ⬝ᵥ (exp (t • realMatrix A₀) *ᵥ realVector u) =
-          cosEval (√(d : ℝ) * t - 2 * π * x i) b) ∧
         (∀ i t, let a := realVector (w i) ⬝ᵥ (exp (t • realMatrix A₀) *ᵥ realVector u)
                 let P := 2 * π / √(d : ℝ)
                 (|a| = 1 ↔ ((t / P : ℝ) : AddCircle (1 : ℝ)) = i.val) ∧
                   (((t / P : ℝ) : AddCircle (1 : ℝ)) = i.val → a = 1)) := by
   classical
-  obtain ⟨x,hx,hx0,d,hd,htrig,b,hb,hb0,hb1,hmass,hzeros,_⟩ :=
+  obtain ⟨x,hx,hx0,d,hd,htrig,b,hb,hb0,hb1,hmass,hzeros⟩ :=
     songArithmeticAndWeights hfinite hzero hcos
-  obtain ⟨A₀,u,w,hskew,hunit,hw,hgram,hpair,hamp⟩ :=
+  obtain ⟨A₀, u, w, hskew, _, hw, hgram, _, hamp⟩ :=
     rationalOrbit (fun i => 2 * π * x i) b hb hmass
       (fun i j hij => by simpa only [mul_sub] using hzeros i j hij) d hd htrig
   have hanchor : w ⟨0,hzero⟩ = u := by
@@ -350,9 +343,8 @@ theorem songRationalOrbit {Λ : Set (AddCircle (1 : ℝ))}
     funext k
     have hk := congrFun hh k
     exact_mod_cast hk
-  refine ⟨x,d,b,hx,hx0,hd,hb,hb0,hb1,hmass,A₀,u,w,hskew,hunit,hanchor,hw,
-    fun i => by simpa using hgram i i, fun i j hij => by simpa [hij] using hgram i j,
-    hpair,hamp,?_⟩
+  refine ⟨x, d, b, hd, A₀, u, w, hskew, hanchor, hw,
+    fun i => by simpa using hgram i i, fun i j hij => by simpa [hij] using hgram i j, ?_⟩
   intro i t
   dsimp only
   rw [hamp]

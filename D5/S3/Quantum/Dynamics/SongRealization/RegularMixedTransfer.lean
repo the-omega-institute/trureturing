@@ -10,6 +10,12 @@ import D5.S3.Quantum.Dynamics.SongRealization.IntegralCoordinates
 import D5.S3.Quantum.Dynamics.SongRealization.WeightedSelection
 import D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
 
+/-!
+Song's phase-one oriented sufficiency theorem supplies the input to the frozen
+regularizer. The resulting oriented graph is a regular mixed graph with the
+same complete normalized set in Question 4.
+-/
+
 namespace D5.S3.Quantum.Dynamics.SongRealization
 
 open D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularRealization
@@ -21,7 +27,7 @@ noncomputable section
 
 /-- Song's Theorem 1.1 (iv) → (ii). Every transfer is to the marked vertex of its
 normalized class and has phase one. -/
-private theorem orientedRealization {Λ : Set (AddCircle (1 : ℝ))} (hΛ : SongAdmissible Λ) :
+theorem orientedRealization {Λ : Set (AddCircle (1 : ℝ))} (hΛ : SongAdmissible Λ) :
     Nonempty (OrientedTimeRealization Λ) := by
   classical
   let origin : Λ := ⟨0, hΛ.2.1⟩
@@ -118,7 +124,8 @@ private theorem orientedRealization {Λ : Set (AddCircle (1 : ℝ))} (hΛ : Song
   exact ⟨X⟩
 
 /-- Every admissible set in Song's Question 4 is the complete normalized transfer-time
-set of a connected regular oriented graph of positive degree. -/
+set of a connected regular oriented graph of positive degree. Song's Theorem 1.1
+(i) → (iv) gives the mixed-graph necessity direction. -/
 theorem songRegularOrientedTimeRealization {Λ : Set (AddCircle (1 : ℝ))}
     (hΛ : SongAdmissible Λ) :
     ∃ Y : OrientedTimeRealization Λ, ∃ degree : ℕ,

@@ -197,10 +197,6 @@ theorem adjacency_ne_zero {C : Matrix W W ℤ} {x y : Vertex M r c} :
   · simp [adjacency, h, h.1]
   · simp [adjacency, h]
 
-theorem adjacency_same_cell {C : Matrix W W ℤ} (hC : Skew C)
-    (x y : Vertex M r c) (h : x.1 = y.1) : adjacency C x y = 0 := by
-  simp [adjacency, selected, h, diagonal_zero hC]
-
 end Cells
 
 section RowCount
@@ -359,28 +355,6 @@ def inclusion (M : Set W) (r : ℕ) (c : W → ℕ) : Matrix (Vertex M r c) W �
 
 variable [Fintype W]
 
-theorem inclusion_orthonormal [NeZero r] [DecidableEq W] (p : Parameters C M r c) :
-    (inclusion M r c)ᴴ * inclusion M r c = 1 := by
-  ext u v
-  rw [Matrix.mul_apply, Fintype.sum_sigma, Matrix.one_apply]
-  by_cases h : u = v
-  · subst v
-    have hn : (root M r c u : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (root_pos p u).ne'
-    simp [Matrix.conjTranspose_apply, inclusion, card_cell, pow_two]
-    field_simp
-  · calc
-      _ = ∑ w : W, ∑ z : Cell M r c w, (0 : ℂ) := by
-        congr 1
-        funext w
-        apply Finset.sum_congr rfl
-        intro z _
-        by_cases hw : w = u
-        · subst w
-          simp [Matrix.conjTranspose_apply, inclusion, h]
-        · simp [Matrix.conjTranspose_apply, inclusion, hw]
-      _ = _ := by simp [h]
-
-omit [Fintype W] in
 theorem arbitrary_row [NeZero r] (hC : Skew C) (p : Parameters C M r c)
     (x : Vertex M r c) (v : W) :
     (∑ y : Cell M r c v, asComplex (adjacency C) x ⟨v,y⟩ *
@@ -541,15 +515,6 @@ theorem liftAdjacency_connected (hB : Skew B) (hconn : (support B hB).Connected)
     exact hconn.boxProd hconn
   · obtain ⟨a,ha⟩ := hM
     exact ⟨(a,a), rfl, ha⟩
-
-theorem liftInclusion_orthonormal (hB : Skew B) :
-    (liftInclusion B M)ᴴ * liftInclusion B M = 1 :=
-  inclusion_orthonormal (square_parameters hB M)
-
-theorem lift_intertwines (hB : Skew B) :
-    asComplex (liftAdjacency B M) * liftInclusion B M =
-      liftInclusion B M * ((scale (square B) (markedDiagonal M) : ℂ) • asComplex (square B)) :=
-  intertwines (square_skew hB) (square_parameters hB M)
 
 end WeightedSquare
 
