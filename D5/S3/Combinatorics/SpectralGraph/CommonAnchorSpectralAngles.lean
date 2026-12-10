@@ -91,11 +91,11 @@ private theorem det_band {R : Type*} [CommRing R] {n : ℕ} (d w v : Fin (n + 1)
     ring
 
 /-- Return weights occupy row zero. Shift weights occupy the first subdiagonal. -/
-def anchorMatrix {R : Type*} [Zero R] {n : ℕ} (w v : Fin (n + 1) → R) :
+@[expose] def anchorMatrix {R : Type*} [Zero R] {n : ℕ} (w v : Fin (n + 1) → R) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) R := fun i j =>
   if i = 0 then v j else if j.val + 1 = i.val then w j else 0
 
-private def cycleWeight {R : Type*} [CommMonoid R] {n : ℕ} (w v : Fin (n + 1) → R)
+@[expose] def cycleWeight {R : Type*} [CommMonoid R] {n : ℕ} (w v : Fin (n + 1) → R)
     (j : Fin (n + 1)) : R :=
   v j * ∏ k, (if k < j then w k else 1)
 
@@ -145,7 +145,7 @@ theorem det_anchor {R : Type*} [CommRing R] {n : ℕ}
     · simp [h, not_lt_of_ge h.le]
     · simp [h]
 
-private noncomputable def dot {ι : Type*} [Fintype ι] (u x : ι → ℝ) : ℝ := ∑ i, u i * x i
+@[expose] noncomputable def dot {ι : Type*} [Fintype ι] (u x : ι → ℝ) : ℝ := ∑ i, u i * x i
 
 private theorem dot_line {ι : Type*} [Fintype ι] (u x y : ι → ℝ) (t : ℝ) :
     dot u (fun i => x i + t * (y i - x i)) = dot u x + t * (dot u y - dot u x) := by
@@ -330,7 +330,7 @@ private theorem scalar_zero_sines {ι : Type*} [Fintype ι] (s c : ι → ℝ) (
 
 /-- Allowed arcs of the spanning cycle and the additional returns indexed by `T`.
 The additional return from vertex zero is a self-loop. -/
-def AllowedArc {n : ℕ} (T : Finset (Fin (n + 1))) (src dst : Fin (n + 1)) : Prop :=
+@[expose] def AllowedArc {n : ℕ} (T : Finset (Fin (n + 1))) (src dst : Fin (n + 1)) : Prop :=
   src.val + 1 = dst.val ∨ (dst = 0 ∧ (src = Fin.last n ∨ src ∈ T))
 
 /-- The arc from source to destination carries the native entry `A dst src`. -/
@@ -338,7 +338,7 @@ def ExactSupport {n : ℕ} (T : Finset (Fin (n + 1)))
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) : Prop :=
   ∀ dst src, A dst src ≠ 0 ↔ AllowedArc T src dst
 
-private theorem support_data {n : ℕ} (T : Finset (Fin (n + 1))) (w v : Fin (n + 1) → ℝ)
+theorem support_data {n : ℕ} (T : Finset (Fin (n + 1))) (w v : Fin (n + 1) → ℝ)
     (hw : ∀ j, w j ≠ 0) (hv : ∀ j, v j ≠ 0 ↔ j ∈ insert (Fin.last n) T) :
     ExactSupport T (anchorMatrix w v) := by
   intro dst src
@@ -347,7 +347,7 @@ private theorem support_data {n : ℕ} (T : Finset (Fin (n + 1))) (w v : Fin (n 
     simp [AllowedArc, anchorMatrix, hv]
   · simp [AllowedArc, anchorMatrix, hd, hw]
 
-private theorem represent_exact {n : ℕ} {T : Finset (Fin (n + 1))}
+theorem represent_exact {n : ℕ} {T : Finset (Fin (n + 1))}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ} (h : ExactSupport T A) :
     ∃ w v : Fin (n + 1) → ℝ, (∀ j, w j ≠ 0) ∧
         (∀ j, v j ≠ 0 ↔ j ∈ insert (Fin.last n) T) ∧ A = anchorMatrix w v := by
@@ -379,7 +379,7 @@ private theorem cycleWeight_support {n : ℕ} (w v : Fin (n + 1) → ℝ) (j : F
     Finset.prod_ne_zero_iff.mpr (by intro k _; split <;> simp [hw])
   simp [cycleWeight, hp]
 
-private theorem anchor_spectrum {n : ℕ} (w v : Fin (n + 1) → ℝ) (z : ℂ) :
+theorem anchor_spectrum {n : ℕ} (w v : Fin (n + 1) → ℝ) (z : ℂ) :
     z ∈ spectrum ℂ ((anchorMatrix w v).map (fun x => (x : ℂ))) ↔
       z ^ (n + 1) - ∑ j, ((cycleWeight w v j : ℝ) : ℂ) * z ^ (n - j.val) = 0 := by
   have hm : (anchorMatrix w v).map (fun x => (x : ℂ)) =
@@ -401,7 +401,7 @@ private theorem anchor_spectrum {n : ℕ} (w v : Fin (n + 1) → ℝ) (z : ℂ) 
     split <;> simp
   simp only [hcoef]
 
-private theorem sum_branches {n : ℕ} (T : Finset (Fin (n + 1))) (hT : Fin.last n ∉ T)
+theorem sum_branches {n : ℕ} (T : Finset (Fin (n + 1))) (hT : Fin.last n ∉ T)
     (f : Fin (n + 1) → ℂ) (hz : ∀ j, j ∉ insert (Fin.last n) T → f j = 0) :
     (∑ j, f j) = f (Fin.last n) + ∑ j : T, f j := by
   classical
@@ -457,7 +457,7 @@ private theorem exact_matrix_iff_coefficients {n : ℕ} (T : Finset (Fin (n + 1)
     rw [← hz]
     ring
 
-private noncomputable def unitRay (θ : ℝ) : ℂ := Complex.exp ((θ : ℂ) * Complex.I)
+@[expose] noncomputable def unitRay (θ : ℝ) : ℂ := Complex.exp ((θ : ℂ) * Complex.I)
 
 private theorem unitRay_pow (θ : ℝ) (q : ℕ) :
     unitRay θ ^ q = unitRay ((q : ℝ) * θ) := by
@@ -466,7 +466,7 @@ private theorem unitRay_pow (θ : ℝ) (q : ℕ) :
   push_cast
   rw [mul_assoc]
 
-private theorem ray_equations {ι : Type*} [Fintype ι] (N : ℕ) (q : ι → ℕ)
+theorem ray_equations {ι : Type*} [Fintype ι] (N : ℕ) (q : ι → ℕ)
     (θ : ℝ) (a : ι → ℝ) (b : ℝ) :
     unitRay θ ^ N + (∑ j, (a j : ℂ) * unitRay θ ^ (q j)) + (b : ℂ) = 0 ↔
       dot (fun j => Real.sin ((q j : ℝ) * θ)) a = -Real.sin ((N : ℝ) * θ) ∧
@@ -505,12 +505,12 @@ private theorem ray_equations {ι : Type*} [Fintype ι] (N : ℕ) (q : ι → �
   · rintro ⟨him, hre⟩
     exact ⟨by linarith, by linarith⟩
 
-private theorem support_smul_iff {n : ℕ} (T : Finset (Fin (n + 1)))
+theorem support_smul_iff {n : ℕ} (T : Finset (Fin (n + 1)))
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (r : ℝ) (hr : r ≠ 0) :
     ExactSupport T (r • A) ↔ ExactSupport T A := by
   simp [ExactSupport, Matrix.smul_apply, smul_eq_mul, mul_eq_zero, hr]
 
-private theorem scaled_spectrum {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+theorem scaled_spectrum {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (r : ℝ) (hr : r ≠ 0) (z : ℂ) :
     (r : ℂ) * z ∈ spectrum ℂ ((r • A).map (fun t => (t : ℂ))) ↔
       z ∈ spectrum ℂ (A.map (fun t => (t : ℂ))) := by
