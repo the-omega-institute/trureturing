@@ -39,12 +39,12 @@ private theorem read_header (v n : ℕ) (payload : Word) :
   rw [show 2*v+4+(2*n+4)=2*v+2*n+8 by omega] at run
   exact run
 
-theorem valid_run (G : Table 2) :
-    ∃ t≤1800*((file G).length+1)^2, ∃ r, Exec writer writer.start (initial (file G)) t (true,r)
-      ∧ r 0=file (table G) := by
+theorem writer_bound (G : Table 2) :
+    let v := G.vertices; let n := G.rows; let buf := KleinOctantSATBipyramidBlockWriter.segment G.atIndex v
+    ∃ t≤2*v+2*n+8+(n*(46*v+140*(v+6*n)+452)+2+(2*buf.length+5*(12*n)+5*(v+6*n)+14)),
+      ∃ r, Exec writer writer.start (initial (file G)) t (true,r) ∧ r 0=file (table G) := by
   let v := G.vertices
   let n := G.rows
-  let L := (file G).length
   let payload := inputRows G.atIndex
   let buf := KleinOctantSATBipyramidBlockWriter.segment G.atIndex v
   have ha := read_header v n payload
@@ -56,19 +56,31 @@ theorem valid_run (G : Table 2) :
   have all := exec_seq _ _ ha (exec_seq _ _ loop finish)
   have written : file (table G)=SAT.writeNat (v+6*n)++SAT.writeNat (12*n)++buf := by
     simpa only [v,n,buf,Nat.mul_comm 6 G.rows,Nat.mul_comm 12 G.rows] using KleinOctantSATBipyramidBlockWriter.file_layout G
-  refine ⟨_,?_,_,all,?_⟩
-  · have small := (file_bounds G).1
-    change v+n+2≤L at small
-    change s≤n*(46*v+140*(v+6*n)+452)+2 at hs
-    have rowCost := Nat.mul_le_mul (show n≤L by omega) (show 46*v+140*(v+6*n)+452≤886*L+452 by omega)
-    have wordCost := Nat.mul_le_mul (show 36*n≤36*L by omega) (show v+6*n≤6*L by omega)
-    have size := file_length G
-    rw [written] at size
-    simp only [List.length_append] at size
-    change _≤v+18*n+2+36*n*(v+6*n) at size
-    change 2*v+2*n+8+(s+(2*buf.length+5*(12*n)+5*(v+6*n)+14))≤1800*(L+1)^2
-    nlinarith only [small,hs,rowCost,wordCost,size,Nat.zero_le v,Nat.zero_le n,
-      Nat.zero_le (SAT.writeNat (v+6*n)).length,Nat.zero_le (SAT.writeNat (12*n)).length]
-  · exact written.symm
+  refine ⟨_,?_,_,all,written.symm⟩
+  change s≤n*(46*v+140*(v+6*n)+452)+2 at hs
+  change 2*v+2*n+8+(s+_)≤2*v+2*n+8+(n*(46*v+140*(v+6*n)+452)+2+(2*buf.length+5*(12*n)+5*(v+6*n)+14))
+  omega
+
+theorem valid_run (G : Table 2) :
+    ∃ t≤1800*((file G).length+1)^2, ∃ r, Exec writer writer.start (initial (file G)) t (true,r)
+      ∧ r 0=file (table G) := by
+  let v := G.vertices
+  let n := G.rows
+  let L := (file G).length
+  let buf := KleinOctantSATBipyramidBlockWriter.segment G.atIndex v
+  obtain ⟨t,ht,r,ex,out⟩ := writer_bound G
+  refine ⟨t,ht.trans ?_,r,ex,out⟩
+  have small := (file_bounds G).1
+  change v+n+2≤L at small
+  have rowCost := Nat.mul_le_mul (show n≤L by omega) (show 46*v+140*(v+6*n)+452≤886*L+452 by omega)
+  have wordCost := Nat.mul_le_mul (show 36*n≤36*L by omega) (show v+6*n≤6*L by omega)
+  have size := file_length G
+  rw [KleinOctantSATBipyramidBlockWriter.file_layout] at size
+  simp only [List.length_append] at size
+  change _≤v+18*n+2+36*n*(v+6*n) at size
+  change 2*v+2*n+8+(n*(46*v+140*(v+6*n)+452)+2+(2*buf.length+5*(12*n)+5*(v+6*n)+14))≤1800*(L+1)^2
+  nlinarith only [small,rowCost,wordCost,size,Nat.zero_le v,Nat.zero_le n,
+    Nat.zero_le (SAT.writeNat (v+6*n)).length,Nat.zero_le (SAT.writeNat (12*n)).length]
+
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantSATBipyramidFileWriter

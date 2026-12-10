@@ -58,7 +58,7 @@ private theorem reps (k j e t : ℕ) :
     change 2*(scan (List.replicate k x) [x] (j+1) (e+j+2) (t+1)).1+(k+1)=_
     nlinarith only [h]
 
-private theorem row_size (k : ℕ) : 2*(countRow (List.replicate (k+1) x)).1=k*k+5*k+2 := by
+theorem row_size (k : ℕ) : 2*(countRow (List.replicate (k+1) x)).1=k*k+5*k+2 := by
   have h := reps k 1 1 0
   simp only [countRow,List.replicate_succ,scan]
   change 2*(scan (List.replicate k x) [x] 1 1 0).1=_

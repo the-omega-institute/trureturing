@@ -29,7 +29,7 @@ private theorem properties (xs : List Literal) :
     simp only [units,List.map_cons,List.flatten_cons,List.singleton_append,List.length_cons,List.sum_cons,one] at ih ⊢
     exact ⟨congrArg (l::·) ih.1,congrArg (·+1) ih.2.1,by omega⟩
 
-private theorem occurring_names (xs : List Literal) : names (units xs)=(xs.map Literal.var).toFinset := by
+theorem occurring_names (xs : List Literal) : names (units xs)=(xs.map Literal.var).toFinset := by
   ext v
   rw [←occurs_iff]
   simp [KleinOctantSATFirstTrueVertexNumbers.occursName,units,List.any_eq_true]
@@ -45,7 +45,7 @@ theorem same_directory (xs ys : List Literal) (len : xs.length=ys.length)
     KleinOctantSATFirstTrueProjectionBlocks.assembleBlocks,KleinOctantSATFirstTrueSourceProjection.sizes,
     x.1,x.2.1,x.2.2,y.1,y.2.1,y.2.2,len,n]
 
-private theorem eval_units (a : Assignment) (xs : List Literal) :
+theorem eval_units (a : Assignment) (xs : List Literal) :
     evalCNF a (units xs)=true ↔ ∀ l∈xs, a l.var=l.positive := by
   simp [units,evalCNF,List.all_eq_true,evalClause,KleinOctantSATClauseTransversals.truth]
 
