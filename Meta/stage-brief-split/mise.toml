@@ -1,0 +1,17 @@
+# Scribe source e610b6930f5662dfae218dcada6c26a81af8739a
+[tools."http:trureturing-scribe-stage-split"]
+version = "0.1.0-alpha.1.pr.116"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-stage-split".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-split-v0.1.0-alpha.1.pr.116/trureturing-scribe-stage-split-linux-aarch64.tar.gz"
+checksum = "sha256:edfc6b5721b60a06915f79206b7a0e46075ed547856cd19d7751d4372c6e3a2b"
+
+[tools."http:trureturing-scribe-stage-split".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-split-v0.1.0-alpha.1.pr.116/trureturing-scribe-stage-split-linux-x86_64.tar.gz"
+checksum = "sha256:be42a36448d82f2ad96bc5de2b67ae2aae3ab60558ce89ef0fc74998cce2c98a"
+
+[tools."http:trureturing-scribe-stage-split".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-split-v0.1.0-alpha.1.pr.116/trureturing-scribe-stage-split-macos-aarch64.tar.gz"
+checksum = "sha256:b2f92a7587dd4ed179d4a2e3a8d5f1f23ffb53402f0d53156ea945607e55e888"
