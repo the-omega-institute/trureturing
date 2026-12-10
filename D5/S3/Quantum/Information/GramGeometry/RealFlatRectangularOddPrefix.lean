@@ -36,7 +36,7 @@ section
 
 variable {n : ℕ} {κ : Type*} [Fintype κ]
 
-private theorem slice_trace (G : Matrix κ (Fin n × Fin n) ℝ) (w : EuclideanSpace ℝ κ) :
+theorem Internal.slice_trace (G : Matrix κ (Fin n × Fin n) ℝ) (w : EuclideanSpace ℝ κ) :
     ((rectangularGramSlice G w)ᵀ * rectangularGramSlice G w).trace =
       w.ofLp ⬝ᵥ ((G * Gᵀ) *ᵥ w.ofLp) := by
   let M := rectangularGramSlice G w
@@ -76,16 +76,16 @@ section
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
-private theorem second_eigenvalue_le_of_contracting_slices {n : ℕ} (hodd : Odd n)
+omit [DecidableEq κ] in
+/-- Contracting slices on an odd square input bound a lower eigenvalue on an orthonormal plane. -/
+theorem Internal.le_of_contracting_slice_plane {n : ℕ} (hodd : Odd n)
     (G : Matrix κ (Fin n × Fin n) ℝ)
     (hcontract : ∀ (x : EuclideanSpace ℝ κ), ‖x‖ = 1 →
       ((1 : Matrix (Fin n) (Fin n) ℝ) -
         (rectangularGramSlice G x)ᵀ * rectangularGramSlice G x).PosSemidef)
-    (hS : (G * Gᵀ).IsHermitian) (hk : 2 ≤ Fintype.card κ) :
-    hS.eigenvalues₀ ⟨1, by omega⟩ ≤ (n : ℝ) - 1 := by
-  let w (i : Fin 2) := orderedEigenvector hS (Fin.castLE hk i)
-  have hw : Orthonormal ℝ w :=
-    (ordered_eigenvector_orthonormal hS).comp _ (Fin.castLE_injective hk)
+    (w : Fin 2 → EuclideanSpace ℝ κ) (hw : Orthonormal ℝ w)
+    (l : Fin 2 → ℝ) (heig : ∀ i, (G * Gᵀ) *ᵥ (w i).ofLp = l i • (w i).ofLp)
+    (q : ℝ) (hl : ∀ i, q ≤ l i) : q ≤ (n : ℝ) - 1 := by
   let u := w 0
   let v := w 1
   obtain ⟨a, b, hab, hsing⟩ := singular_unit_in_orthonormal_plane
@@ -96,17 +96,27 @@ private theorem second_eigenvalue_le_of_contracting_slices {n : ℕ} (hodd : Odd
   have henergy : ((rectangularGramSlice G (a • u + b • v))ᵀ *
       rectangularGramSlice G (a • u + b • v)).trace ≤ (n : ℝ) - 1 :=
     (trace_gram_le_rank _ (hcontract _ hab)).trans (by linarith only [hr])
-  rw [slice_trace] at henergy
+  rw [Internal.slice_trace] at henergy
   let r : Fin 2 → ℝ := ![a,b]
   have hlin : a • u + b • v = ∑ i, r i • w i := by
     simp [Fin.sum_univ_two, r, u, v]
-  have hRayleigh := rayleigh_of_eigenfamily (G * Gᵀ) w hw
-    (hS.eigenvalues₀ ∘ Fin.castLE hk) r
-    (fun i => ordered_eigenvector_mulVec hS (Fin.castLE hk i))
-    _ hlin hab (hS.eigenvalues₀ (Fin.castLE hk 1)) (fun i => hS.eigenvalues₀_antitone (by
+  exact (rayleigh_of_eigenfamily (G * Gᵀ) w hw l r heig _ hlin hab q hl).trans henergy
+
+private theorem second_eigenvalue_le_of_contracting_slices {n : ℕ} (hodd : Odd n)
+    (G : Matrix κ (Fin n × Fin n) ℝ)
+    (hcontract : ∀ (x : EuclideanSpace ℝ κ), ‖x‖ = 1 →
+      ((1 : Matrix (Fin n) (Fin n) ℝ) -
+        (rectangularGramSlice G x)ᵀ * rectangularGramSlice G x).PosSemidef)
+    (hS : (G * Gᵀ).IsHermitian) (hk : 2 ≤ Fintype.card κ) :
+    hS.eigenvalues₀ ⟨1, by omega⟩ ≤ (n : ℝ) - 1 := by
+  let w (i : Fin 2) := orderedEigenvector hS (Fin.castLE hk i)
+  have hw : Orthonormal ℝ w :=
+    (ordered_eigenvector_orthonormal hS).comp _ (Fin.castLE_injective hk)
+  exact Internal.le_of_contracting_slice_plane hodd G hcontract w hw
+    (hS.eigenvalues₀ ∘ Fin.castLE hk) (fun i => ordered_eigenvector_mulVec hS (Fin.castLE hk i))
+    (hS.eigenvalues₀ (Fin.castLE hk 1)) (fun i => hS.eigenvalues₀_antitone (by
       change i.val ≤ (1 : ℕ)
       omega))
-  exact hRayleigh.trans henergy
 
 end
 
@@ -132,7 +142,7 @@ theorem odd_contraction_slice_covariance_trace_le {n : ℕ} (hodd : Odd n)
     have he := trace_gram_le_rank (rectangularGramSlice T w) (hcontract w hw)
     have hr : ((rectangularGramSlice T w).rank : ℝ) ≤ (n : ℝ) := by
       exact_mod_cast Matrix.rank_le_width (rectangularGramSlice T w)
-    rw [slice_trace T w, show (T * Tᵀ) *ᵥ w.ofLp =
+    rw [Internal.slice_trace T w, show (T * Tᵀ) *ᵥ w.ofLp =
       hS.eigenvalues₀ top • w.ofLp from ordered_eigenvector_mulVec hS top,
       dotProduct_smul, dot_self_of_norm_one w hw, smul_eq_mul, mul_one] at he
     exact he.trans hr
@@ -249,7 +259,7 @@ private theorem exists_unit_trace_gram_le_two_of_affine_contraction
   exact he.trans (by exact_mod_cast hKrank)
 
 
-private theorem norm_sq_of_orthonormal_sum
+theorem Internal.norm_sq_of_orthonormal_sum
     {ι : Type*} [Fintype ι] (w : ι → EuclideanSpace ℝ (Fin 5))
     (hw : Orthonormal ℝ w) (r : ι → ℝ) :
     ‖∑ i, r i • w i‖ ^ 2 = r ⬝ᵥ r := by
@@ -282,7 +292,7 @@ private theorem odd_contraction_slice_covariance_trace_five_lt
   let Q := A (w 0)
   have hQtrace : (Qᵀ * Q).trace = l 0 := by
     change ((A (w 0))ᵀ * A (w 0)).trace = _
-    rw [slice_trace T (w 0), heig 0, dotProduct_smul,
+    rw [Internal.slice_trace T (w 0), heig 0, dotProduct_smul,
       dot_self_of_norm_one _ (hw.norm_eq_one 0), smul_eq_mul, mul_one]
   have hQpsd : ((1 : M5) - Qᵀ * Q).PosSemidef := hcontract _ (hw.norm_eq_one 0)
   have htop : l 0 ≤ 5 := by
@@ -336,7 +346,7 @@ private theorem odd_contraction_slice_covariance_trace_five_lt
   have hV (x : Fin 4 → ℝ) : V x = A (W x) := rfl
   have hn (x : Fin 4 → ℝ) (t : ℝ) : ‖t • w 0 + W x‖ ^ 2 = t * t + (x ⬝ᵥ x) := by
     let r : Fin 5 → ℝ := Fin.cons (α := fun _ => ℝ) t x
-    have hr := norm_sq_of_orthonormal_sum w hw r
+    have hr := Internal.norm_sq_of_orthonormal_sum w hw r
     rw [Fin.sum_univ_succ] at hr
     change ‖t • w 0 + W x‖ ^ 2 = _ at hr
     unfold dotProduct at hr
@@ -367,31 +377,29 @@ private theorem odd_contraction_slice_covariance_trace_five_lt
   have hv : Orthonormal ℝ v := hw.comp _ (Fin.succ_injective 4)
   have hunit : ‖W x‖ = 1 := by
     apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)).mp
-    rw [hW, norm_sq_of_orthonormal_sum v hv x, hx]
+    rw [hW, Internal.norm_sq_of_orthonormal_sum v hv x, hx]
     norm_num
   have hlower := rayleigh_of_eigenfamily (T * Tᵀ) v hv (fun i => l i.succ) x
     (fun i => heig i.succ) (W x) (hW x) hunit 4 (fun i => (hSat.2 i).ge)
-  rw [hV, slice_trace T (W x)] at hsmall
+  rw [hV, Internal.slice_trace T (W x)] at hsmall
   linarith only [hlower, hsmall]
 
-private theorem exists_rectangular_prefix_compression
-    {m n : ℕ} (hm : 2 ≤ m)
+theorem Internal.exists_rectangular_prefix_factors
+    {m n : ℕ} (hn : n ≤ Fintype.card (Fin m × Fin n))
     (B : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ) (hB : B.PosSemidef)
     (hbound : ∀ (x : Fin m → ℝ) (y : Fin n → ℝ),
       productVector x y ⬝ᵥ (B *ᵥ productVector x y) ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
-    ∃ T : Matrix (Fin m) (Fin n × Fin n) ℝ,
+    ∃ (T : Matrix (Fin m) (Fin n × Fin n) ℝ) (G : Matrix (Fin n) (Fin m × Fin n) ℝ),
       (∀ (w : EuclideanSpace ℝ (Fin m)), ‖w‖ = 1 →
         ((1 : Matrix (Fin n) (Fin n) ℝ) -
           (rectangularGramSlice T w)ᵀ * rectangularGramSlice T w).PosSemidef) ∧
-      (T * Tᵀ).trace = ∑ a : Fin n, hB.isHermitian.eigenvalues₀
-      (Fin.castLE (show n ≤ Fintype.card (Fin m × Fin n) by
-        simpa only [Fintype.card_prod, Fintype.card_fin, one_mul] using
-          (Nat.mul_le_mul_right n (show 1 ≤ m by omega))) a) := by
+      (T * Tᵀ).trace = (G * Gᵀ).trace ∧
+      G * Gᵀ = Matrix.diagonal (fun a => hB.isHermitian.eigenvalues₀
+        (Fin.castLE hn a)) ∧
+      (∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) ≤
+        (x ⬝ᵥ x) * (y ⬝ᵥ y)) := by
   classical
   let J := Fin m × Fin n
-  have hn : n ≤ Fintype.card J := by
-    simpa only [J, Fintype.card_prod, Fintype.card_fin, one_mul] using
-      (Nat.mul_le_mul_right n (show 1 ≤ m by omega))
   let e : Fin (Fintype.card J) ≃ J := Fintype.equivOfCardEq (Fintype.card_fin _)
   let index (a : Fin n) : J := e (Fin.castLE hn a)
   let w (a : Fin n) := hB.isHermitian.eigenvectorBasis (index a)
@@ -454,26 +462,68 @@ private theorem exists_rectangular_prefix_compression
       simp only [Real.norm_eq_abs, sq_abs] at hb
       exact (by simpa only [dotProduct, ← pow_two, hcoords] using hb :
         (rectangularGramSlice T x *ᵥ y) ⬝ᵥ (rectangularGramSlice T x *ᵥ y) ≤ _).trans (hnorm x hx y)
-  have htrace : (T * Tᵀ).trace =
-      ∑ a : Fin n, (Fᵀ *ᵥ (w a).ofLp) ⬝ᵥ (Fᵀ *ᵥ (w a).ofLp) := by
-    change (∑ i : Fin m, ∑ aj : Fin n × Fin n, T i aj * T i aj) = _
-    simp only [Matrix.transpose_apply, dotProduct, Matrix.mulVec,
-      J, Fintype.sum_prod_type, T]
+
+  let G : Matrix (Fin n) J ℝ := fun a => Fᵀ *ᵥ (w a).ofLp
+  have hT (i : Fin m) (a j : Fin n) : T i (a, j) = G a (i, j) := by
+    simp only [T, G, Matrix.mulVec, Matrix.transpose_apply, dotProduct, mul_comm]
+  have htrace : (T * Tᵀ).trace = (G * Gᵀ).trace := by
+    change (∑ i : Fin m, ∑ aj : Fin n × Fin n, T i aj * T i aj) =
+      ∑ a : Fin n, ∑ ij : J, G a ij * G a ij
+    simp only [J, Fintype.sum_prod_type, hT]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun i _ => ?_
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [mul_comm]
-  have hpref : (T * Tᵀ).trace = ∑ a : Fin n,
-      hB.isHermitian.eigenvalues₀ (Fin.castLE hn a) := by
-    rw [htrace]
-    refine Finset.sum_congr rfl fun a _ => ?_
+  have hcov : G * Gᵀ = Matrix.diagonal (fun a =>
+      hB.isHermitian.eigenvalues₀ (Fin.castLE hn a)) := by
+    ext a b
+    change (Fᵀ *ᵥ (w a).ofLp) ⬝ᵥ (Fᵀ *ᵥ (w b).ofLp) = _
+    have hdot : (w a).ofLp ⬝ᵥ (w b).ofLp = if a = b then 1 else 0 := by
+      have hi := (orthonormal_iff_ite.mp hw) b a
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at hi
+      simpa only [eq_comm] using hi
     have he := hB.isHermitian.mulVec_eigenvectorBasis (index a)
-    change B *ᵥ (w a).ofLp = _ at he
-    have hunit : (w a).ofLp ⬝ᵥ (w a).ofLp = 1 := dot_self_of_norm_one _ (hw.norm_eq_one a)
-    rw [← Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec,
-      Matrix.transpose_transpose, hrow, he, dotProduct_smul, hunit, smul_eq_mul, mul_one]
-    exact congrArg hB.isHermitian.eigenvalues₀ (e.symm_apply_apply _)
-  exact ⟨T, hcontract, hpref⟩
+    change B *ᵥ (w a).ofLp = hB.isHermitian.eigenvalues (index a) • (w a).ofLp at he
+    rw [← Matrix.dotProduct_transpose_mulVec, Matrix.transpose_transpose,
+      Matrix.mulVec_mulVec, hrow, he, dotProduct_smul, dotProduct_comm (w b).ofLp, hdot, Matrix.diagonal_apply]
+    have heig := congrArg hB.isHermitian.eigenvalues₀ (e.symm_apply_apply (Fin.castLE hn a))
+    by_cases hab : a = b
+    · subst b
+      simpa [index, heig]
+    · simp [hab]
+  refine ⟨T, G, hcontract, htrace, hcov, ?_⟩
+  intro x y
+  let v := productVector x y
+  have hcoord (a : Fin n) : (G *ᵥ v) a =
+      ⟪w a, (WithLp.toLp 2 (F *ᵥ v) : EuclideanSpace ℝ J)⟫ := by
+    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    change (Fᵀ *ᵥ (w a).ofLp) ⬝ᵥ v = (F *ᵥ v) ⬝ᵥ (w a).ofLp
+    rw [dotProduct_comm _ v, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+  have hb := hw.sum_inner_products_le (s := Finset.univ)
+    (WithLp.toLp 2 (F *ᵥ v) : EuclideanSpace ℝ J)
+  simp only [Real.norm_eq_abs, sq_abs, ← hcoord] at hb
+  rw [EuclideanSpace.real_norm_sq_eq] at hb
+  simp only [pow_two] at hb
+  change (G *ᵥ v) ⬝ᵥ (G *ᵥ v) ≤ (F *ᵥ v) ⬝ᵥ (F *ᵥ v) at hb
+  apply hb.trans
+  rw [← Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec, hcol]
+  exact hbound x y
+
+private theorem exists_rectangular_prefix_compression
+    {m n : ℕ} (hm : 2 ≤ m)
+    (B : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ) (hB : B.PosSemidef)
+    (hbound : ∀ (x : Fin m → ℝ) (y : Fin n → ℝ),
+      productVector x y ⬝ᵥ (B *ᵥ productVector x y) ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    ∃ T : Matrix (Fin m) (Fin n × Fin n) ℝ,
+      (∀ (w : EuclideanSpace ℝ (Fin m)), ‖w‖ = 1 →
+        ((1 : Matrix (Fin n) (Fin n) ℝ) -
+          (rectangularGramSlice T w)ᵀ * rectangularGramSlice T w).PosSemidef) ∧
+      (T * Tᵀ).trace = ∑ a : Fin n, hB.isHermitian.eigenvalues₀
+      (Fin.castLE (show n ≤ Fintype.card (Fin m × Fin n) by
+        simpa only [Fintype.card_prod, Fintype.card_fin, one_mul] using
+          (Nat.mul_le_mul_right n (show 1 ≤ m by omega))) a) := by
+  have hn : n ≤ Fintype.card (Fin m × Fin n) := by
+    simpa only [Fintype.card_prod, Fintype.card_fin, one_mul] using
+      (Nat.mul_le_mul_right n (show 1 ≤ m by omega))
+  obtain ⟨T, G, hc, ht, hG, _⟩ := Internal.exists_rectangular_prefix_factors hn B hB hbound
+  exact ⟨T, hc, by rw [ht, hG, Matrix.trace_diagonal]⟩
 
 /-- Odd column dimension bounds the leading spectral sum of a real PSD product-bounded Gram. -/
 theorem raw_product_bounded_rectangular_prefix_odd_le
@@ -507,9 +557,7 @@ theorem raw_product_bounded_five_by_five_prefix_lt
 section
 
 open D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal
-open private Coeff exists_real_orthogonal_diagonalization alternatingPart
-  alternatingPart_transpose energy_le_rank skew_contraction_from_bilinear
-  energy_split energy_eq_trace from D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+open private Coeff from D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
 
 private theorem orthogonal_left_crossGram
     (O : Matrix.orthogonalGroup (Fin 5) ℝ) (X Y : Coeff) :
@@ -523,7 +571,7 @@ private theorem exists_orthogonal_polar_alignment (Q : Coeff) :
       O.valᵀ * Q = P ∧ P.PosSemidef ∧ P * P = Qᵀ * Q ∧
         (((1 : Coeff) - Qᵀ * Q).PosSemidef →
           ((1 : Coeff) - P).PosSemidef ∧ (P - P * P).PosSemidef) := by
-  obtain ⟨L, R, d, hd, hdiag⟩ := exists_real_orthogonal_diagonalization Q
+  obtain ⟨L, R, d, hd, hdiag⟩ := D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.exists_real_orthogonal_diagonalization Q
   have hLL := (Matrix.mem_orthogonalGroup_iff _ _).mp L.property
   have hRR := (Matrix.mem_orthogonalGroup_iff _ _).mp R.property
   have hRtR := (Matrix.mem_orthogonalGroup_iff' _ _).mp R.property
@@ -751,22 +799,7 @@ private theorem exists_unit_trace_gram_le_polar
     { toFun := fun x => O.valᵀ * V x
       map_add' := fun x y => by rw [map_add, Matrix.mul_add]
       map_smul' := fun c x => by simp only [RingHom.id_apply, map_smul, Matrix.mul_smul] }
-  let K := alternatingPart.comp W
-  obtain ⟨x, hx, hr⟩ := D5.S3.LinearAlgebra.Matrix.SkewFiveRankTwo.exists_nonzero_rank_le_two
-    K (fun x => alternatingPart_transpose (W x))
-  have hxnonneg : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
-  have hpos : 0 < x ⬝ᵥ x :=
-    lt_of_le_of_ne hxnonneg (fun he => hx (dotProduct_self_eq_zero.mp he.symm))
-  let y : Fin 4 → ℝ := (Real.sqrt (x ⬝ᵥ x))⁻¹ • x
-  have hy : y ⬝ᵥ y = 1 := by
-    dsimp [y]
-    rw [smul_dotProduct, dotProduct_smul]
-    simp only [smul_eq_mul]
-    rw [← mul_assoc, ← pow_two, inv_pow, Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
-  have hKrank : (K y).rank ≤ 2 := by
-    change (K ((Real.sqrt (x ⬝ᵥ x))⁻¹ • x)).rank ≤ 2
-    rw [map_smul, smul_eq_diagonal_mul]
-    exact (Matrix.rank_mul_le_right _ _).trans hr
+  obtain ⟨y, hy, henergy⟩ := exists_unit_skew_energy_le_two W
   have hlineW (t : ℝ) :
       (((t ^ 2 + 1) • (1 : Coeff)) -
       (t • P + W y)ᵀ * (t • P + W y)).PosSemidef := by
@@ -779,20 +812,16 @@ private theorem exists_unit_trace_gram_le_polar
   have hpair (u v : Fin 5 → ℝ) :
       (u ⬝ᵥ (W y *ᵥ v)) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
     simpa using hp 0 u v
-  have hK : energy (K y) ≤ 2 :=
-    (energy_le_rank _ (skew_contraction_from_bilinear _ hpair)).trans
-      (by exact_mod_cast hKrank)
   have hS := polarEnergyFromPairing P (W y) hPpsd (hPB hQ).2
     (by rwa [hSq]) hp
   have hSt : (symmetricPart (W y))ᵀ = symmetricPart (W y) := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       (symmetricPart_hermitian (W y)).eq
-  have hsum := energy_split (W y)
-  change energy (W y) = energy (symmetricPart (W y)) + energy (K y) at hsum
+  have hsum := henergy hpair
   rw [energy_eq_trace (W y), energy_eq_trace (symmetricPart (W y)), hSt, ← pow_two] at hsum
   rw [show (W y)ᵀ * W y = (V y)ᵀ * V y from orthogonal_left_crossGram O (V y) (V y)] at hsum
   rw [hSq] at hS
-  exact ⟨y, hy, by linarith only [hsum, hK, hS]⟩
+  exact ⟨y, hy, by linarith only [hsum, hS]⟩
 
 
 
@@ -823,7 +852,7 @@ private theorem odd_contraction_slice_covariance_trace_five_le_583
   let Q := A (w 0)
   have hQtrace : (Qᵀ * Q).trace = l 0 := by
     change ((A (w 0))ᵀ * A (w 0)).trace = _
-    rw [slice_trace T (w 0), heig 0, dotProduct_smul,
+    rw [Internal.slice_trace T (w 0), heig 0, dotProduct_smul,
       dot_self_of_norm_one _ (hw.norm_eq_one 0), smul_eq_mul, mul_one]
   have hQpsd : ((1 : M5) - Qᵀ * Q).PosSemidef := hcontract _ (hw.norm_eq_one 0)
   have htop : l 0 ≤ 5 := by
@@ -856,7 +885,7 @@ private theorem odd_contraction_slice_covariance_trace_five_le_583
   have hV (x : Fin 4 → ℝ) : V x = A (W x) := rfl
   have hn (x : Fin 4 → ℝ) (t : ℝ) : ‖t • w 0 + W x‖ ^ 2 = t * t + (x ⬝ᵥ x) := by
     let r : Fin 5 → ℝ := Fin.cons (α := fun _ => ℝ) t x
-    have hr := norm_sq_of_orthonormal_sum w hw r
+    have hr := Internal.norm_sq_of_orthonormal_sum w hw r
     rw [Fin.sum_univ_succ] at hr
     change ‖t • w 0 + W x‖ ^ 2 = _ at hr
     unfold dotProduct at hr
@@ -888,14 +917,14 @@ private theorem odd_contraction_slice_covariance_trace_five_le_583
   have hv : Orthonormal ℝ v := hw.comp _ (Fin.succ_injective 4)
   have hunit : ‖W x‖ = 1 := by
     apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)).mp
-    rw [hW, norm_sq_of_orthonormal_sum v hv x, hx]
+    rw [hW, Internal.norm_sq_of_orthonormal_sum v hv x, hx]
     norm_num
   have horder (i j : Fin 5) (h : i ≤ j) : l j ≤ l i := by
     apply hS.eigenvalues₀_antitone
     exact h
   have hlower := rayleigh_of_eigenfamily (T * Tᵀ) v hv (fun i => l i.succ) x
     (fun i => heig i.succ) (W x) (hW x) hunit (l 4) (fun i => horder i.succ 4 (by omega))
-  rw [hV, slice_trace T (W x), hQtrace] at hsmall
+  rw [hV, Internal.slice_trace T (W x), hQtrace] at hsmall
   have hfifth : l 4 ≤ 2 + (4 / 3 : ℝ) * (5 - l 0) := hlower.trans hsmall
   rw [← hlSum, Fin.sum_univ_five]
   exact prefixCeiling (l 0) (l 1) (l 2) (l 3) (l 4) (5-l 0)
