@@ -2,9 +2,9 @@
 
 ## Abstract
 
-The commutator eigenspaces determine the finite-dimensional CHSH multiplicities.
+The commutator eigenspace dimensions and the real part of the CHSH trace determine the finite-dimensional CHSH spectral multiset.
 
-The index types m and n are finite and have decidable equality. The matrices A0 and A1 act on complex columns indexed by m, and B0 and B1 act on columns indexed by n. In the spectral statements the four matrices are Hermitian and square to the identity, except that the commutator sign equivalence assumes these conditions just for A0. The definitions and the local trace formula use no Hermitian or involution hypotheses. Write d(c) and m(s) for the complex dimensions of the C and S eigenspaces. The real spectrum consists of real numbers whose complex scalar shift of the matrix is singular. Empty index types are allowed.
+The index types m and n are finite and have decidable equality. The matrices A0 and A1 act on complex columns indexed by m, and B0 and B1 act on columns indexed by n. The core definitions of S, C and the eigenspace E use arbitrary complex matrices. The CHSH sign equivalence and the spectral theorems assume all four matrices are Hermitian involutions. The commutator sign equivalence requires only that A0 squares to the identity. Write d(c) and m(s) for the complex dimensions of the C and S eigenspaces. The real spectrum consists of real numbers whose complex scalar shift of the matrix is singular. Empty index types are allowed.
 
 **Definition 1.1 (The four-term CHSH matrix).**
 
@@ -28,7 +28,7 @@ $$C=-\operatorname{kron}(A_{0}A_{1}-A_{1}A_{0},B_{0}B_{1}-B_{1}B_{0})$$
 
 *Commentary.*
 
-Landau's identity gives the CHSH square as four times the identity plus C.
+For Hermitian involutions, Landau's identity gives the CHSH square as four times the identity plus C.
 
 **Definition 1.3 (The complex matrix eigenspace).**
 
@@ -56,7 +56,7 @@ For complex s with s squared different from four, multiplication by the lifted l
 
 **Definition 1.5 (Opposite commutator eigenspaces).**
 
-$$E_{C}(c)\sim E_{C}(-c)$$
+$$A_{0}^{2}=I\Rightarrow E_{C}(c)\sim E_{C}(-c)$$
 
 *Formalization.* `D5/S3/QuantumBounds/CHSHSectorMultiplicity.areaSignEquiv` (`✓ std3`).
 
@@ -64,7 +64,7 @@ $$E_{C}(c)\sim E_{C}(-c)$$
 
 *Commentary.*
 
-For every complex c, the first left observable tensored with the identity is an involution that interchanges the two eigenspaces.
+Under this square hypothesis, for every complex c the first left matrix tensored with the identity is an involution that interchanges the two eigenspaces.
 
 **Theorem 1.6 (The lower endpoint is the CHSH kernel).**
 
@@ -138,19 +138,7 @@ $$\Re \operatorname{tr}(S)=2(\operatorname{m}(2)-\operatorname{m}(-2))$$
 
 Count the Hermitian eigenvalues with their eigenspace dimensions. Opposite eigenvalues distinct from plus and minus two cancel, and zero contributes zero. The complementary sum of the two multiplicities is d(0).
 
-**Theorem 1.12 (The trace uses only the four local traces).**
-
-$$\operatorname{tr}(S)=\operatorname{tr}(A_{0})(\operatorname{tr}(B_{0})+\operatorname{tr}(B_{1}))+\operatorname{tr}(A_{1})(\operatorname{tr}(B_{0})-\operatorname{tr}(B_{1}))$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/CHSHSectorMultiplicity.traceLocal` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The trace is linear and the trace of a Kronecker product is the product of the traces.
-
-**Theorem 1.13 (The two-point area hypothesis fixes every multiplicity).**
+**Theorem 1.12 (The two-point area hypothesis fixes every multiplicity).**
 
 $$\operatorname{spec}_{\mathbb{R}}(C)\subseteq\{N,-N\}\quad s=0\Rightarrow 2\operatorname{m}(s)=D\quad s\neq0\Rightarrow 4\operatorname{m}(s)=D$$
 
@@ -174,7 +162,6 @@ Assume N is real and positive and the real root s satisfies s squared equal to f
 - Truth anchor: `D5/S3/QuantumBounds/CHSHSectorMultiplicity.rootsOfArea`
 - Truth anchor: `D5/S3/QuantumBounds/CHSHSectorMultiplicity.sector`
 - Truth anchor: `D5/S3/QuantumBounds/CHSHSectorMultiplicity.sectorDimension`
-- Truth anchor: `D5/S3/QuantumBounds/CHSHSectorMultiplicity.traceLocal`
 - Truth anchor: `D5/S3/QuantumBounds/CHSHSectorMultiplicity.twoPointMultiplicity`
 - Truth anchor: `D5/S3/QuantumBounds/CHSHSectorMultiplicity.zeroSectorTrace`
 - Dependency: [D5/S3/QuantumBounds/LandauIdentity](LandauIdentity.md)

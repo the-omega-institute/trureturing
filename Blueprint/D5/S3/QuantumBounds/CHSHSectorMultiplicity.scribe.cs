@@ -29,16 +29,17 @@ internal sealed class CHSHSectorMultiplicityDocument : IScribeDocumentDefinition
             Blocks(Paragraph(Text(text))), role);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The commutator eigenspaces determine the finite-dimensional CHSH multiplicities.",
+        "The commutator eigenspace dimensions and the real part of the CHSH trace determine "
+        + "the finite-dimensional CHSH spectral multiset.",
         H("CHSH Sector Multiplicities"),
         Blocks(
             Paragraph(Text(
                 "The index types m and n are finite and have decidable equality. "
                 + "The matrices A0 and A1 act on complex columns indexed by m, and B0 and B1 "
-                + "act on columns indexed by n. In the spectral statements the four matrices "
-                + "are Hermitian and square to the identity, except that the commutator sign "
-                + "equivalence assumes these conditions just for A0. The definitions and "
-                + "the local trace formula use no Hermitian or involution hypotheses. "
+                + "act on columns indexed by n. The core definitions of S, C and the eigenspace "
+                + "E use arbitrary complex matrices. The CHSH sign equivalence and the spectral "
+                + "theorems assume all four matrices are Hermitian involutions. The commutator "
+                + "sign equivalence requires only that A0 squares to the identity. "
                 + "Write d(c) and m(s) for the complex dimensions of the C and S eigenspaces. "
                 + "The real spectrum consists of real numbers whose complex scalar shift "
                 + "of the matrix is singular. Empty index types are allowed.")),
@@ -51,7 +52,8 @@ internal sealed class CHSHSectorMultiplicityDocument : IScribeDocumentDefinition
                 Seq(F.Id("C"), Eq, Minus, Call("kron",
                     Seq(A(0), A(1), Minus, A(1), A(0)), Comma,
                     Seq(B(0), B(1), Minus, B(1), B(0)))),
-                "Landau's identity gives the CHSH square as four times the identity plus C.",
+                "For Hermitian involutions, Landau's identity gives the CHSH square as four "
+                + "times the identity plus C.",
                 DescribeRole.Definition),
             Statement("sector", "the-complex-matrix-eigenspace", "The complex matrix eigenspace",
                 Seq(E("M", F.Id("x")), Eq, Ker, Sp, Open, F.Id("M"), Minus, F.Id("x"), F.Id("I"), Close),
@@ -66,8 +68,10 @@ internal sealed class CHSHSectorMultiplicityDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Statement("areaSignEquiv", "opposite-commutator-eigenspaces",
                 "Opposite commutator eigenspaces",
-                Seq(E("C", F.Id("c")), Sim, Sp, E("C", Minus, F.Id("c"))),
-                "For every complex c, the first left observable tensored with the identity is "
+                Seq(A(0), Caret, Grp(D(2)), Eq, F.Id("I"), Rightarrow, Sp,
+                    E("C", F.Id("c")), Sim, Sp, E("C", Minus, F.Id("c"))),
+                "Under this square hypothesis, for every complex c the first left matrix "
+                + "tensored with the identity is "
                 + "an involution that interchanges the two eigenspaces.", DescribeRole.Definition),
             Statement("lowerEndpoint", "the-lower-endpoint-is-the-chsh-kernel",
                 "The lower endpoint is the CHSH kernel",
@@ -107,13 +111,6 @@ internal sealed class CHSHSectorMultiplicityDocument : IScribeDocumentDefinition
                 "Count the Hermitian eigenvalues with their eigenspace dimensions. Opposite "
                 + "eigenvalues distinct from plus and minus two cancel, and zero contributes "
                 + "zero. The complementary sum of the two multiplicities is d(0)."),
-            Statement("traceLocal", "the-trace-in-local-observables",
-                "The trace uses only the four local traces",
-                Seq(Call("tr", F.Id("S")), Eq,
-                    Call("tr", A(0)), Open, Call("tr", B(0)), Plus, Call("tr", B(1)), Close,
-                    Plus, Call("tr", A(1)), Open, Call("tr", B(0)), Minus, Call("tr", B(1)), Close),
-                "The trace is linear and the trace of a Kronecker product is the product "
-                + "of the traces."),
             Statement("twoPointMultiplicity", "two-point-area-multiplicities",
                 "The two-point area hypothesis fixes every multiplicity",
                 Seq(Spec("C"), Subseteq, OpenBrace, F.Id("N"), Comma, Minus, F.Id("N"), CloseBrace,

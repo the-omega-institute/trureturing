@@ -85,12 +85,12 @@ private theorem right_anticommute : S * Q = -(Q * S) := by
 private theorem lifted_products : P * Q = -C ∧ Q * P = -C := by
   simp [area, ← Matrix.mul_kronecker_mul]
 
-include hA₀ in
-private theorem area_flip_algebra : C * T = -(T * C) ∧ T * T = 1 := by
+private theorem area_flip_algebra (hA₀sq : A₀ ^ 2 = 1) :
+    C * T = -(T * C) ∧ T * T = 1 := by
   constructor
-  · simp [area, ← Matrix.mul_kronecker_mul, (local_anticommute A₀ A₁ hA₀.2).1,
+  · simp [area, ← Matrix.mul_kronecker_mul, (local_anticommute A₀ A₁ hA₀sq).1,
       kron_neg_left]
-  · rw [← Matrix.mul_kronecker_mul, ← pow_two, hA₀.2, one_mul, Matrix.one_kronecker_one]
+  · rw [← Matrix.mul_kronecker_mul, ← pow_two, hA₀sq, one_mul, Matrix.one_kronecker_one]
 
 include hA₀ hA₁ hB₀ hB₁ in
 private theorem square_end : endOf S * endOf S = (4 : ℂ) • 1 + endOf C := by
@@ -179,9 +179,9 @@ def chshSignEquiv (s : ℂ) (hs : s ^ 2 ≠ 4) : sector S s ≃ₗ[ℂ] sector S
     simpa [c] using area_of_chsh (square_end A₀ A₁ B₀ B₁ hA₀ hA₁ hB₀ hB₁) hv
 
 /-- Multiplication by the lifted first observable exchanges opposite commutator sectors. -/
-def areaSignEquiv (c : ℂ) : sector C c ≃ₗ[ℂ] sector C (-c) := by
+def areaSignEquiv (hA₀sq : A₀ ^ 2 = 1) (c : ℂ) : sector C c ≃ₗ[ℂ] sector C (-c) := by
   let T := A₀ ⊗ₖ (1 : Matrix n n ℂ)
-  obtain ⟨h, hT⟩ := area_flip_algebra A₀ A₁ B₀ B₁ hA₀
+  obtain ⟨h, hT⟩ := area_flip_algebra A₀ A₁ B₀ B₁ hA₀sq
   have hf : endOf C * endOf T = -(endOf T * endOf C) := by
     simpa using congrArg (fun M : Matrix (m × n) (m × n) ℂ => endOf M) h
   have hinv (v : (m × n) → ℂ) : endOf T (endOf T v) = v := by
@@ -294,7 +294,7 @@ include hA₀ in
 private theorem area_spectrum_neg {c : ℝ} (hc : c ∈ spectrum ℝ C) : -c ∈ spectrum ℝ C := by
   rw [mem_realSpectrum_iff, Complex.ofReal_neg]
   rw [mem_realSpectrum_iff] at hc
-  rw [← (areaSignEquiv A₀ A₁ B₀ B₁ hA₀ (c : ℂ)).finrank_eq]
+  rw [← (areaSignEquiv A₀ A₁ B₀ B₁ hA₀.2 (c : ℂ)).finrank_eq]
   exact hc
 
 include hA₀ hA₁ hB₀ hB₁ in
@@ -447,13 +447,6 @@ theorem zeroSectorTrace :
   rw [hpos, hneg]
   ring
 
-omit [DecidableEq m] [DecidableEq n] in
-/-- The CHSH trace is the same four-term expression in the local traces. -/
-theorem traceLocal :
-    (S).trace = A₀.trace * (B₀.trace + B₁.trace) + A₁.trace * (B₀.trace - B₁.trace) := by
-  simp only [chsh, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_kronecker]
-  ring
-
 include hA₀ hA₁ hB₀ hB₁ in
 private theorem twoPointAreaDimension (N : ℝ) (hN : 0 < N)
     (hC : spectrum ℝ C ⊆ {N, -N}) :
@@ -486,7 +479,7 @@ private theorem twoPointAreaDimension (N : ℝ) (hN : 0 < N)
   have hdim := Submodule.finrank_sup_add_finrank_inf_eq E E'
   rw [htop, hd.eq_bot, finrank_bot, add_zero, finrank_top,
     Module.finrank_fintype_fun_eq_card] at hdim
-  have he := (areaSignEquiv A₀ A₁ B₀ B₁ hA₀ (N : ℂ)).finrank_eq
+  have he := (areaSignEquiv A₀ A₁ B₀ B₁ hA₀.2 (N : ℂ)).finrank_eq
   change Module.finrank ℂ E = Module.finrank ℂ E' at he
   rw [← he, ← two_mul] at hdim
   exact hdim.symm
@@ -500,7 +493,7 @@ theorem twoPointMultiplicity (N : ℝ) (hN : 0 < N)
     (if s = 0 then 2 else 4) * Module.finrank ℂ (sector S (s : ℂ)) =
       Fintype.card (m × n) := by
   have hd := twoPointAreaDimension A₀ A₁ B₀ B₁ hA₀ hA₁ hB₀ hB₁ N hN hC
-  have hsign := (areaSignEquiv A₀ A₁ B₀ B₁ hA₀ (N : ℂ)).finrank_eq
+  have hsign := (areaSignEquiv A₀ A₁ B₀ B₁ hA₀.2 (N : ℂ)).finrank_eq
   by_cases hz : s = 0
   · subst s
     have hN' : N = 4 := by rcases hs with hs | hs <;> nlinarith
