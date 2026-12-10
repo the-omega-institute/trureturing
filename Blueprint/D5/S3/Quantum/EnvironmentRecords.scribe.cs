@@ -2064,7 +2064,15 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "reciprocal intermediate spectral weights, so the bound uses the "
                     + "larger weight even for different Markov decompositions. Local "
                     + "dephasing of the weak-link pair gives a mixed witness. "
-                    + "Request #1939 records the proof.")))),
+                    + "Request #1939 records the proof.")),
+                Paragraph(Text(
+                    "When the middle marginal varies, let δ be its operator norm error. "
+                    + "The two observed half trace errors still give a global bound of "
+                    + "order ε^(2/3) + √δ at fixed dimensions. A smooth reciprocal "
+                    + "spectral formula controls the change in the middle spectrum. "
+                    + "The two-thirds bound also holds for a common Markov product "
+                    + "eigenbasis even if the middle weights and tensor layouts differ. "
+                    + "Request #1942 records both proofs.")))),
             new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
                 Paragraph(Text(
                     "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "
