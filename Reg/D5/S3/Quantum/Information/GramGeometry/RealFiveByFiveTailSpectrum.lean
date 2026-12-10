@@ -20,18 +20,18 @@ universe u
 private abbrev Input := Fin 5
 private abbrev Factor (ρ : Type u) := Matrix ρ (Input × Input) ℝ
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ → Prop)
 
 /-- The order relation is applied to the actual covariance prefix sums
 and the two bounds written in the source proposition. -/
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ _ => False) (fun e => nomatch e)
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro i
   refine ⟨(), (0 : ℝ), (1 : ℝ), ?_⟩
   intro he
