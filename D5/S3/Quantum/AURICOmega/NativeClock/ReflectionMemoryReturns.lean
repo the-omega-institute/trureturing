@@ -133,14 +133,18 @@ private theorem partitionGain_eq_iff_sign {ι : Type*} [Fintype ι] [DecidableEq
       exact Finset.sum_add_sum_compl _ _
 
 private def intercept : Fin 12 → ℚ :=
-  ![185647/100000000, -84623/100000000, 15307/100000000, -114563/100000000, -72101/50000000, 251181/200000000, 130953/200000000, -27191/50000000, -188951/200000000, 18593/10000000, 1559/10000000, -188951/200000000]
+  ![185647/100000000, -84623/100000000, 15307/100000000, -114563/100000000,
+    -72101/50000000, 251181/200000000, 130953/200000000, -27191/50000000,
+    -188951/200000000, 18593/10000000, 1559/10000000, -188951/200000000]
 
 private def slope : Fin 12 → ℚ :=
-  ![1457/100000000, 151/20000000, 1457/100000000, 151/20000000, 521/100000000, 643/200000000, 67/40000000, 377/100000000, 587/200000000, 351/100000000, 527/100000000, 587/200000000]
+  ![1457/100000000, 151/20000000, 1457/100000000, 151/20000000,
+    521/100000000, 643/200000000, 67/40000000, 377/100000000,
+    587/200000000, 351/100000000, 527/100000000, 587/200000000]
 
 def positiveLabels : Finset (Fin 12) := {0, 2, 5, 6, 9, 10}
 
-noncomputable def difference (c : ℝ) (i : Fin 12) : ℝ :=
+private noncomputable def difference (c : ℝ) (i : Fin 12) : ℝ :=
   (intercept i : ℝ) - c * (slope i : ℝ)
 
 private theorem positive_margin (i : Fin 12) (h : i ∈ positiveLabels) :
@@ -177,7 +181,10 @@ private theorem label_gain (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1) :
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
     Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
     Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_one]
-  change |difference c 0| + (|difference c 1| + (|difference c 2| + (|difference c 3| + (|difference c 4| + (|difference c 5| + (|difference c 6| + (|difference c 7| + (|difference c 8| + (|difference c 9| + (|difference c 10| + (|difference c 11|))))))))))) = _
+  change |difference c 0| + (|difference c 1| + (|difference c 2| +
+    (|difference c 3| + (|difference c 4| + (|difference c 5| + (|difference c 6| +
+    (|difference c 7| + (|difference c 8| + (|difference c 9| +
+    (|difference c 10| + |difference c 11|)))))))))) = _
   rw [abs_of_pos ((difference_sign c lo hi 0).1.mpr (by decide)),
     abs_of_neg ((difference_sign c lo hi 1).2.mpr (by decide)),
     abs_of_pos ((difference_sign c lo hi 2).1.mpr (by decide)),
@@ -191,7 +198,7 @@ private theorem label_gain (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1) :
     abs_of_pos ((difference_sign c lo hi 10).1.mpr (by decide)),
     abs_of_neg ((difference_sign c lo hi 11).2.mpr (by decide))]
   norm_num [difference, intercept, slope, Fin.succ, Fin.castSucc]
-  <;> ring
+  ring
 
 private theorem one_bit_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
     (labels : Finset (Fin 12)) :
@@ -226,9 +233,6 @@ private theorem one_bit_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
   refine ⟨by linarith, exactScore.symm.trans ?_⟩
   simpa only [posSet, negSet] using
     partitionGain_eq_iff_sign (difference c) labels nz pos neg
-
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 
 private def counts : Matrix (Fin 8) (Fin 8) ℤ :=
   !![82, 131, 131, 127, 143, 143, 133, 74;
@@ -336,9 +340,6 @@ private theorem slope_from_blocks : ∀ i : Fin 12,
   intro i
   fin_cases i <;> decide +kernel
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
-
 private def axis (k : Fin 3) : ℍ[ℤ] :=
   ![⟨0,1,0,0⟩, ⟨0,0,1,0⟩, ⟨0,0,0,1⟩] k
 
@@ -376,21 +377,198 @@ private theorem bell_memory :
     memoryCoeff leftNumerator + memoryCoeff rightNumerator + memoryCoeff jointNumerator =
       -34480 := by decide +kernel
 
-private theorem ray_start : startCoeff jointNumerator = 27280 := by decide +kernel
-private theorem ray_memory : memoryCoeff jointNumerator = -29104 := by decide +kernel
+private def mass : ℤ := ∑ a : Fin 8, ∑ b : Fin 8, counts a b
 
-noncomputable def bellDifference (c : ℝ) : ℝ :=
-  ((↑(startCoeff leftNumerator + startCoeff rightNumerator + startCoeff jointNumerator) : ℝ) +
-    c * ↑(memoryCoeff leftNumerator + memoryCoeff rightNumerator + memoryCoeff jointNumerator)) /
-      (16 * 400000000)
+private noncomputable def realMatrix {n : Type} (M : Matrix n n ℤ) : Matrix n n ℝ :=
+  M.map (Int.castRingHom ℝ)
 
-noncomputable def rayMeanDifference (c : ℝ) : ℝ := (∑ i, difference c i) / 12
+private noncomputable def positiveMean {n : Type}
+    (block : Fin 8 → Fin 8 → Matrix n n ℤ) : Matrix n n ℝ :=
+  (↑mass : ℝ)⁻¹ • realMatrix
+    (fun i j => ∑ a : Fin 8, ∑ b : Fin 8, counts a b * block a b i j)
+
+private def leftRotation (a _b : Fin 8) : Matrix (Fin 3) (Fin 3) ℤ :=
+  rotations a
+
+private def rightRotation (_a b : Fin 8) : Matrix (Fin 3) (Fin 3) ℤ :=
+  rotations b
+
+private def jointRotation (a b : Fin 8) : Matrix (Fin 9) (Fin 9) ℤ :=
+  fun i j => rotations a (major i) (major j) * rotations b (minor i) (minor j)
+
+private theorem positiveMean_eq {n : Type} (block : Fin 8 → Fin 8 → Matrix n n ℤ)
+    (M : Matrix n n ℤ) (h : ∀ i j, M i j =
+      ∑ a : Fin 8, ∑ b : Fin 8, counts a b * block a b i j) :
+    positiveMean block = (10000 : ℝ)⁻¹ • realMatrix M := by
+  have hm : mass = 10000 := counts_sum
+  have hM : (fun i j => ∑ a : Fin 8, ∑ b : Fin 8, counts a b * block a b i j) = M :=
+    funext fun i => funext fun j => (h i j).symm
+  simp only [positiveMean, hm, Int.cast_ofNat, hM]
+
+private noncomputable def skew {n : Type} (A : Matrix n n ℝ) : Matrix n n ℝ :=
+  (1 / 2 : ℝ) • (A - Aᵀ)
+
+private noncomputable def signedOne {n : Type} (A : Matrix n n ℝ) : Matrix n n ℝ :=
+  (1 / 2 : ℝ) • (A + Aᵀ)
+
+/-- Conditional products factor because the positive draws are independent. The two equal-sign
+branches each have weight `(1+c)/4`, and the two unequal-sign branches each have weight
+`(1-c)/4`. Transposing a block implements the simultaneous reflection. -/
+private noncomputable def signedTwo {n : Type} [Fintype n] [DecidableEq n]
+    (c : ℝ) (A : Matrix n n ℝ) : Matrix n n ℝ :=
+  ((1+c)/4) • (A*A + Aᵀ*Aᵀ) + ((1-c)/4) • (A*Aᵀ + Aᵀ*A)
+
+private theorem signedTwo_eq {n : Type} [Fintype n] [DecidableEq n]
+    (c : ℝ) (A : Matrix n n ℝ) :
+    signedTwo c A = signedOne A * signedOne A + c • (skew A * skew A) := by
+  have plus : signedOne A + skew A = A := by
+    unfold signedOne skew
+    module
+  have minus : signedOne A - skew A = Aᵀ := by
+    unfold signedOne skew
+    module
+  simpa only [signedTwo, plus, minus] using (reflected_means (signedOne A) (skew A) c).2
+
+private theorem realMatrix_add {n : Type} (M N : Matrix n n ℤ) :
+    realMatrix (M + N) = realMatrix M + realMatrix N := by
+  ext i j
+  simp [realMatrix]
+
+private theorem realMatrix_sub {n : Type} (M N : Matrix n n ℤ) :
+    realMatrix (M - N) = realMatrix M - realMatrix N := by
+  ext i j
+  simp [realMatrix]
+
+private theorem realMatrix_mul {n : Type} [Fintype n] (M N : Matrix n n ℤ) :
+    realMatrix (M * N) = realMatrix M * realMatrix N := Matrix.map_mul
+
+private theorem realMatrix_smul {n : Type} (a : ℤ) (M : Matrix n n ℤ) :
+    realMatrix (a • M) = (a : ℝ) • realMatrix M := by
+  ext i j
+  simp [realMatrix]
+
+private def startNumerator {n : Type} [Fintype n] (M : Matrix n n ℤ) : Matrix n n ℤ :=
+  symNumerator M * symNumerator M - (20000 : ℤ) • symNumerator M
+
+private def memoryNumerator {n : Type} [Fintype n] (M : Matrix n n ℤ) : Matrix n n ℤ :=
+  skewNumerator M * skewNumerator M
+
+private theorem signedGap_eq {n : Type} [Fintype n] [DecidableEq n]
+    (c : ℝ) (M : Matrix n n ℤ) :
+    signedTwo c ((10000 : ℝ)⁻¹ • realMatrix M) -
+        signedOne ((10000 : ℝ)⁻¹ • realMatrix M) =
+      (400000000 : ℝ)⁻¹ •
+        (realMatrix (startNumerator M) + c • realMatrix (memoryNumerator M)) := by
+  rw [signedTwo_eq]
+  have symmetric_eq : signedOne ((10000 : ℝ)⁻¹ • realMatrix M) =
+      (20000 : ℝ)⁻¹ • realMatrix (symNumerator M) := by
+    rw [signedOne, transpose_smul, ← smul_add, smul_smul, symNumerator, realMatrix_add]
+    norm_num
+    rfl
+  have skew_eq : skew ((10000 : ℝ)⁻¹ • realMatrix M) =
+      (20000 : ℝ)⁻¹ • realMatrix (skewNumerator M) := by
+    rw [skew, transpose_smul, ← smul_sub, smul_smul, skewNumerator, realMatrix_sub]
+    norm_num
+    rfl
+  rw [symmetric_eq, skew_eq]
+  simp only [startNumerator, memoryNumerator, realMatrix_sub, realMatrix_mul, realMatrix_smul,
+    Int.cast_ofNat, smul_mul_assoc, mul_smul_comm, smul_smul]
+  module
+
+private noncomputable def rayCoordinates (i : Fin 12) (j : Fin 9) : ℝ :=
+  ↑(dot (ray i) (axis (major j) * ray i * star (axis (minor j)))) /
+    ↑(dot (ray i) (ray i))
+
+private theorem rayCoordinates_eq (i : Fin 12) (j : Fin 9) :
+    rayCoordinates i j = (coordinates i j : ℝ) := by
+  have hn : ∀ i : Fin 12, dot (ray i) (ray i) ≠ 0 := by decide +kernel
+  unfold rayCoordinates
+  rw [eq_comm, eq_div_iff (by exact_mod_cast hn i)]
+  exact_mod_cast coordinates_from_rays i j
+
+private noncomputable def rayReadout (i : Fin 12) (M : Matrix (Fin 9) (Fin 9) ℝ) : ℝ :=
+  dotProduct (rayCoordinates i) (M *ᵥ rayCoordinates i)
+
+private noncomputable def rayReadoutLinear (i : Fin 12) : Matrix (Fin 9) (Fin 9) ℝ →ₗ[ℝ] ℝ where
+  toFun := rayReadout i
+  map_add' M N := by simp [rayReadout, add_mulVec, dotProduct_add]
+  map_smul' a M := by simp [rayReadout, smul_mulVec, dotProduct_smul]
+
+private theorem rayReadout_cast (i : Fin 12) (M : Matrix (Fin 9) (Fin 9) ℤ) :
+    rayReadoutLinear i (realMatrix M) = (quadratic M i : ℝ) := by
+  change rayReadout i (realMatrix M) = _
+  simp only [rayReadout, quadratic, dotProduct, mulVec, realMatrix, map_apply,
+    rayCoordinates_eq, Int.cast_sum, Int.cast_mul]
+  rfl
+
+/-- Same-ray return in the signed one-step mean. The constant block contributes one. -/
+noncomputable def rayReturnOne (i : Fin 12) : ℝ :=
+  (1 + rayReadoutLinear i (signedOne (positiveMean jointRotation))) / 4
+
+/-- Same-ray return for the paired sign law and independent positive draws. -/
+noncomputable def rayReturnTwo (c : ℝ) (i : Fin 12) : ℝ :=
+  (1 + rayReadoutLinear i (signedTwo c (positiveMean jointRotation))) / 4
+
+private theorem rayReturn_gap (c : ℝ) (i : Fin 12) :
+    rayReturnTwo c i - rayReturnOne i = difference c i := by
+  have h : positiveMean jointRotation = (10000 : ℝ)⁻¹ • realMatrix jointNumerator :=
+    positiveMean_eq jointRotation jointNumerator (fun i j => by
+      simpa only [jointRotation, mul_assoc] using joint_from_counts i j)
+  unfold rayReturnTwo rayReturnOne
+  rw [← sub_div, add_sub_add_left_eq_sub, ← map_sub, h, signedGap_eq, map_smul, map_add,
+    map_smul, rayReadout_cast, rayReadout_cast, difference, intercept_from_blocks i,
+    slope_from_blocks i]
+  simp only [smul_eq_mul, startNumerator, memoryNumerator]
+  push_cast
+  ring
+
+private noncomputable def bellReadout (left right : Matrix (Fin 3) (Fin 3) ℝ)
+    (joint : Matrix (Fin 9) (Fin 9) ℝ) : ℝ :=
+  (1 + left.trace + right.trace + joint.trace) / 16
+
+noncomputable def bellReturnOne : ℝ :=
+  bellReadout (signedOne (positiveMean leftRotation))
+    (signedOne (positiveMean rightRotation)) (signedOne (positiveMean jointRotation))
+
+noncomputable def bellReturnTwo (c : ℝ) : ℝ :=
+  bellReadout (signedTwo c (positiveMean leftRotation))
+    (signedTwo c (positiveMean rightRotation)) (signedTwo c (positiveMean jointRotation))
+
+private theorem signed_trace_gap {n : Type} [Fintype n] [DecidableEq n]
+    (c : ℝ) (M : Matrix n n ℤ) :
+    (signedTwo c ((10000 : ℝ)⁻¹ • realMatrix M)).trace -
+        (signedOne ((10000 : ℝ)⁻¹ • realMatrix M)).trace =
+      ((startCoeff M : ℝ) + c * (memoryCoeff M : ℝ)) / 400000000 := by
+  rw [← trace_sub, signedGap_eq, trace_smul, trace_add, trace_smul]
+  change (400000000 : ℝ)⁻¹ •
+    ((∑ i, (startNumerator M i i : ℝ)) + c • (∑ i, (memoryNumerator M i i : ℝ))) = _
+  rw [← Int.cast_sum, ← Int.cast_sum]
+  change (400000000 : ℝ)⁻¹ • ((startCoeff M : ℝ) + c • (memoryCoeff M : ℝ)) = _
+  simp [div_eq_inv_mul]
+
+
+noncomputable def bellDifference (c : ℝ) : ℝ := bellReturnTwo c - bellReturnOne
+
+noncomputable def rayMeanDifference (c : ℝ) : ℝ :=
+  (∑ i, (rayReturnTwo c i - rayReturnOne i)) / 12
 
 theorem bell_difference (c : ℝ) :
     bellDifference c = (522973 - 2155*c)/400000000 := by
-  rw [bellDifference, bell_start, bell_memory]
-  push_cast
-  ring
+  have left := positiveMean_eq leftRotation leftNumerator left_from_counts
+  have right := positiveMean_eq rightRotation rightNumerator right_from_counts
+  have joint := positiveMean_eq jointRotation jointNumerator (fun i j => by
+    simpa only [jointRotation, mul_assoc] using joint_from_counts i j)
+  unfold bellDifference bellReturnTwo bellReturnOne bellReadout
+  rw [left, right, joint]
+  have hl := signed_trace_gap c leftNumerator
+  have hr := signed_trace_gap c rightNumerator
+  have hj := signed_trace_gap c jointNumerator
+  have hstart : (startCoeff leftNumerator : ℝ) + (startCoeff rightNumerator : ℝ) +
+      (startCoeff jointNumerator : ℝ) = 8367568 := by exact_mod_cast bell_start
+  have hmemory : (memoryCoeff leftNumerator : ℝ) + (memoryCoeff rightNumerator : ℝ) +
+      (memoryCoeff jointNumerator : ℝ) = -34480 := by exact_mod_cast bell_memory
+  linear_combination (hl + hr + hj) / 16 + hstart / 6400000000 +
+    hmemory * c / 6400000000
 
 private theorem mean_start : (∑ i, intercept i) = (341 : ℚ) / 5000000 := by
   decide +kernel
@@ -400,21 +578,14 @@ private theorem mean_memory : (∑ i, slope i) = (1819 : ℚ) / 25000000 := by
 
 theorem ray_mean_difference (c : ℝ) :
     rayMeanDifference c = (1705 - 1819*c)/300000000 := by
-  simp only [rayMeanDifference, difference, Finset.sum_sub_distrib, ← Finset.mul_sum,
+  simp only [rayMeanDifference, rayReturn_gap, difference, Finset.sum_sub_distrib, ← Finset.mul_sum,
     ← Rat.cast_sum, mean_start, mean_memory]
-  push_cast
-  ring
-
-private theorem mean_matches_joint_trace (c : ℝ) :
-    rayMeanDifference c = ((↑(startCoeff jointNumerator) : ℝ) +
-      c * ↑(memoryCoeff jointNumerator)) / (12 * 400000000) := by
-  rw [ray_mean_difference, ray_start, ray_memory]
   push_cast
   ring
 
 theorem only_average_cancellation (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1) :
     0 < bellDifference c ∧ (rayMeanDifference c = 0 ↔ c = 1705/1819) ∧
-      ∀ i, difference c i ≠ 0 := by
+      ∀ i, rayReturnTwo c i - rayReturnOne i ≠ 0 := by
   refine ⟨?_, ?_, ?_⟩
   · rw [bell_difference]
     apply div_pos
@@ -423,15 +594,16 @@ theorem only_average_cancellation (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1) :
   · rw [ray_mean_difference]
     constructor <;> intro h <;> linarith
   · intro i
+    rw [rayReturn_gap]
     by_cases member : i ∈ positiveLabels
     · exact ((difference_sign c lo hi i).1.mpr member).ne'
     · exact ((difference_sign c lo hi i).2.mpr member).ne
 
 theorem advantages_at_cancellation :
     bellDifference (1705/1819) = 236903403/181900000000 ∧
-    difference (1705/1819) 0 = 83801927/45475000000 ∧
+    rayReturnTwo (1705/1819) 0 - rayReturnOne 0 = 83801927/45475000000 ∧
     (590131 - 643*(1705/1819 : ℝ))/1200000000 = 178725329/363800000000 := by
-  rw [bell_difference]
+  rw [bell_difference, rayReturn_gap]
   norm_num [difference, intercept, slope]
 
 private def outcomePayoff (mass first second : ℝ) (returned absent : Bool) : ℝ :=
@@ -441,7 +613,8 @@ private def outcomePayoff (mass first second : ℝ) (returned absent : Bool) : �
 private theorem payoff_le (mass first second : ℝ) (returned absent : Bool) :
     outcomePayoff mass first second returned absent ≤ mass + |second - first| := by
   cases returned <;> cases absent <;> simp only [outcomePayoff, Bool.false_eq_true,
-    ↓reduceIte] <;> linarith [le_abs_self (second - first), neg_le_abs (second - first), abs_nonneg (second - first)]
+    ↓reduceIte] <;>
+    linarith [le_abs_self (second - first), neg_le_abs (second - first), abs_nonneg (second - first)]
 
 private theorem payoff_attained (mass first second : ℝ) :
     ∃ returned absent, outcomePayoff mass first second returned absent =
@@ -469,7 +642,7 @@ private theorem twoClassSuccess_optimum (p1 p2 : Fin 12 → ℝ) (labels : Finse
       ∃ decoder, twoClassSuccess p1 p2 labels decoder = optimum := by
   have total : (labels.card : ℝ) + labelsᶜ.card = 12 := by
     exact_mod_cast (show labels.card + labelsᶜ.card = 12 by
-      simpa using Finset.card_add_card_compl labels)
+      simp [Finset.card_add_card_compl])
   have formula :
       ((labels.card : ℝ) + |(∑ i ∈ labels, p2 i) - ∑ i ∈ labels, p1 i| +
         (labelsᶜ.card + |(∑ i ∈ labelsᶜ, p2 i) - ∑ i ∈ labelsᶜ, p1 i|)) / 24 =
@@ -483,12 +656,13 @@ private theorem twoClassSuccess_optimum (p1 p2 : Fin 12 → ℝ) (labels : Finse
     rw [← formula]
     exact div_le_div_of_nonneg_right (add_le_add (payoff_le ..) (payoff_le ..)) (by norm_num)
   · obtain ⟨a,b,ab⟩ := payoff_attained labels.card (∑ i ∈ labels, p1 i) (∑ i ∈ labels, p2 i)
-    obtain ⟨c,d,cd⟩ := payoff_attained labelsᶜ.card (∑ i ∈ labelsᶜ, p1 i) (∑ i ∈ labelsᶜ, p2 i)
+    obtain ⟨c, d, cd⟩ :=
+      payoff_attained labelsᶜ.card (∑ i ∈ labelsᶜ, p1 i) (∑ i ∈ labelsᶜ, p2 i)
     refine ⟨fun label outcome =>
       if label then (if outcome then a else b) else (if outcome then c else d), ?_⟩
-    simpa only [twoClassSuccess, Bool.true_eq, Bool.false_eq_true, ↓reduceIte, ab, cd] using formula
+    simp only [twoClassSuccess, Bool.false_eq_true, ↓reduceIte, ab, cd, formula]
 
-theorem experiment_two_class_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
+private theorem two_class_optimum_of_gap (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
     (p1 p2 : Fin 12 → ℝ) (observed : ∀ i, p2 i - p1 i = difference c i)
     (labels : Finset (Fin 12)) :
     (∀ decoder, twoClassSuccess p1 p2 labels decoder ≤ 1/2 + (590131 - 643 * c)/1200000000) ∧
@@ -511,7 +685,7 @@ noncomputable def fullLabelSuccess (p1 p2 : Fin 12 → ℝ)
     (acceptDepthTwo : Fin 12 → Bool → Bool) : ℝ :=
   (∑ i, outcomePayoff 1 (p1 i) (p2 i) (acceptDepthTwo i true) (acceptDepthTwo i false)) / 24
 
-theorem experiment_full_label_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
+private theorem full_label_optimum_of_gap (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
     (p1 p2 : Fin 12 → ℝ) (observed : ∀ i, p2 i - p1 i = difference c i) :
     let optimum := 1/2 + (590131 - 643*c)/1200000000
     (∀ decoder, fullLabelSuccess p1 p2 decoder ≤ optimum) ∧
@@ -533,7 +707,21 @@ theorem experiment_full_label_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
     choose r a h using fun i : Fin 12 => payoff_attained 1 (p1 i) (p2 i)
     refine ⟨fun label outcome => if outcome then r label else a label, ?_⟩
     unfold fullLabelSuccess
-    simp only [Bool.true_eq, Bool.false_eq_true, ↓reduceIte, h]
+    simp only [Bool.false_eq_true, ↓reduceIte, h]
     exact formula
+
+theorem experiment_two_class_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
+    (labels : Finset (Fin 12)) :
+    let optimum := 1/2 + (590131 - 643 * c)/1200000000
+    (∀ decoder, twoClassSuccess rayReturnOne (rayReturnTwo c) labels decoder ≤ optimum) ∧
+    ((∃ decoder, twoClassSuccess rayReturnOne (rayReturnTwo c) labels decoder = optimum) ↔
+      labels = positiveLabels ∨ labels = positiveLabelsᶜ) :=
+  two_class_optimum_of_gap c lo hi rayReturnOne (rayReturnTwo c) (rayReturn_gap c) labels
+
+theorem experiment_full_label_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1) :
+    let optimum := 1/2 + (590131 - 643*c)/1200000000
+    (∀ decoder, fullLabelSuccess rayReturnOne (rayReturnTwo c) decoder ≤ optimum) ∧
+      ∃ decoder, fullLabelSuccess rayReturnOne (rayReturnTwo c) decoder = optimum :=
+  full_label_optimum_of_gap c lo hi rayReturnOne (rayReturnTwo c) (rayReturn_gap c)
 
 end D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns

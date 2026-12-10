@@ -4,7 +4,7 @@ authors: The Omega Institute
 year: 2026
 title: "Omega Unification, reflection memory and return readouts"
 doi: null
-url: https://github.com/the-omega-institute/trureturing-experiments/blob/aef15d6e7ded2cc9fced2d5ce8bdffdb3c63950a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/reflected-sign-memory.md?plain=1#L15-L40
+url: https://github.com/the-omega-institute/trureturing-experiments/blob/aef15d6e7ded2cc9fced2d5ce8bdffdb3c63950a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/reflected-sign-memory.md?plain=1#L3-L40
 claim: The Bell and averaged real-ray return gaps are affine in the sign correlation. A unique preparation bit up to relabeling preserves the full-label success on the fixed twelve-ray experiment.
 strata_touched:
   - D5/S3/Quantum/AURICOmega/NativeClock/ReflectionMemoryReturns

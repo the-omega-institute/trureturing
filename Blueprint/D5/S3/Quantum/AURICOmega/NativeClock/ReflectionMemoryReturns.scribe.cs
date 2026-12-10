@@ -7,7 +7,7 @@ internal sealed class ReflectionMemoryReturnsDocument : IScribeDocumentDefinitio
 {
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/ReflectionMemoryReturns";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Readouts/omegainstitute2026reflectionmemory");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/omegainstitute2026reflectionmemory");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Reflection memory and return observations",
@@ -19,7 +19,7 @@ internal sealed class ReflectionMemoryReturnsDocument : IScribeDocumentDefinitio
                 H("Matrix means under reflected signs"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The fair one-step mean is the symmetric part S. When the two signs have correlation c, the two-step mean is S squared plus c times D squared. The calculation holds without assuming S and D commute."))),
+                Blocks(Paragraph(Text("The fair one-step mean is the symmetric part S. When the two signs are fair, independent of the positive draws and have correlation c, the two-step mean is S squared plus c times D squared. The calculation holds without assuming S and D commute."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("bell-return-difference"),
@@ -27,7 +27,7 @@ internal sealed class ReflectionMemoryReturnsDocument : IScribeDocumentDefinitio
                 H("Bell return difference"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("For the fixed positive histogram and the three signed rotation blocks, the one-to-two-step difference is (522973 − 2155 c)/400000000."))),
+                Blocks(Paragraph(Text("For the fixed positive histogram and the three signed rotation blocks using the Bell projector, the one-to-two-step difference is (522973 − 2155 c)/400000000."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mean-real-ray-return-difference"),
