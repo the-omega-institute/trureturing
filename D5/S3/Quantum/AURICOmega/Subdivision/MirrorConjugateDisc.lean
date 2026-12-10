@@ -97,21 +97,6 @@ private theorem coe_ratCast_adjoin (lam : ℝ) (q : ℚ) : (((q : ℚ⟮lam⟯))
   change algebraMap ℚ⟮lam⟯ ℝ (q : ℚ⟮lam⟯) = q
   rw [map_ratCast]
 
-/-- From a point `u ≤ 0` the mirror-line reading never becomes positive. -/
-private theorem iter_nonpos (lam : ℝ) :
-    ∀ (n : ℕ) (u : ℝ), u ≤ 0 → (mirrorStep lam)^[n] u ≤ 0 := by
-  intro n
-  induction n with
-  | zero => intro u hu; exact hu
-  | succ n ih =>
-    intro u hu
-    rw [Function.iterate_succ_apply]
-    apply ih
-    have hn : ¬ (2 : ℝ) < u := by linarith
-    simp only [mirrorStep, hn, ite_false]
-    have : 2 / u ≤ 0 := div_nonpos_of_nonneg_of_nonpos (by norm_num) hu
-    linarith
-
 /-- If the orbit of `t ∈ ℚ⟮lam⟯` reaches `w` and `σ w ∈ U`, then `σ t ∈ U`; when `lam = 0` the
 target must be positive. -/
 private theorem mem_of_iterate_eq {lam : ℝ} {L : Type*} [Field L] (h2 : (2 : L) ≠ 0)
@@ -143,7 +128,7 @@ private theorem mem_of_iterate_eq {lam : ℝ} {L : Type*} [Field L] (h2 : (2 : L
         · exact hlw hl
         · have h0 : (((g * (t - 2) : ℚ⟮lam⟯)) : ℝ) = 0 := by
             push_cast [hgc, hl]; ring
-          have := iter_nonpos lam n _ h0.le
+          have := iterate_nonpos lam h0.le n
           rw [ht] at this; linarith
       · have hg0 : σ g ≠ 0 := by
           refine (map_ne_zero σ).2 ?_
@@ -161,8 +146,8 @@ private theorem mem_of_iterate_eq {lam : ℝ} {L : Type*} [Field L] (h2 : (2 : L
 
 /-- **Mechanism on the mirror line.** Let `lam` be real, `σ : ℚ⟮lam⟯ →+* L` a ring
 homomorphism into a field (necessarily of characteristic zero), and `U ⊆ L` a set containing
-`1` and `2` and mapped into itself by `s ↦ (σ lam)⁻¹ * s + 2` and by `s ↦ 2 / (s + 1)`. A start `t₀ ∈ ℚ⟮lam⟯`
-with `σ t₀ ∉ U` never reaches `1` or `2` under `mirrorStep lam`. -/
+`1` and `2` and mapped into itself by `s ↦ (σ lam)⁻¹ * s + 2` and by `s ↦ 2 / (s + 1)`. A start
+`t₀ ∈ ℚ⟮lam⟯` with `σ t₀ ∉ U` never reaches `1` or `2` under `mirrorStep lam`. -/
 theorem mirrorStep_iterate_ne_of_not_mem {lam : ℝ} {L : Type*} [Field L]
     (σ : ℚ⟮lam⟯ →+* L) {U : Set L} (h1U : (1 : L) ∈ U) (h2U : (2 : L) ∈ U)
     (hh : ∀ s ∈ U, (σ (AdjoinSimple.gen ℚ lam))⁻¹ * s + 2 ∈ U)
@@ -457,13 +442,36 @@ private theorem re_iter (ρ φ c0 : ℝ) (k : ℕ) :
   rw [this, Complex.re_ofReal_mul, Complex.re_sum]
   simp only [re_tau_pow]
 
-/-- **Sufficient condition near `1`.** Let `0 < ρ < 1`, `0 < φ` and `K = ⌊π / (3 * φ)⌋₊`. If
+/-- The first numerical condition near `1` forces `0 < φ`: for `φ ≤ 0` the floor is `0` and the
+left side is `1`. -/
+private theorem phi_pos_of_N1 {ρ φ : ℝ}
+    (N1 : ((⌊π / (3 * φ)⌋₊ : ℝ) + 1) * ρ ^ ⌊π / (3 * φ)⌋₊ ≥ 7) : 0 < φ := by
+  by_contra h
+  push Not at h
+  have : π / (3 * φ) ≤ 0 := div_nonpos_of_nonneg_of_nonpos Real.pi_pos.le (by linarith)
+  rw [Nat.floor_eq_zero.2 (by linarith)] at N1
+  norm_num at N1
+
+/-- The second numerical condition near `1` forces `ρ < 1` when `0 < φ`: for `ρ ≥ 1` the factor
+`1 - ρ ^ (π / (2 * φ))` is at most `0`. -/
+private theorem rho_lt_one_of_N2 {ρ φ : ℝ} (hφ0 : 0 < φ)
+    (N2 : ‖2 / (1 - (ρ : ℂ) * exp (-(φ : ℂ) * I))‖ * (1 - ρ ^ (π / (2 * φ))) ≥ 9) : ρ < 1 := by
+  by_contra h
+  push Not at h
+  have h1 : 1 ≤ ρ ^ (π / (2 * φ)) := Real.one_le_rpow h (by positivity)
+  have := norm_nonneg (2 / (1 - (ρ : ℂ) * exp (-(φ : ℂ) * I)))
+  nlinarith
+
+/-- **Sufficient condition near `1`.** Let `0 < ρ` and `K = ⌊π / (3 * φ)⌋₊`. If
 `(K + 1) * ρ ^ K ≥ 7` and `‖2 / (1 - ρ * exp (-φ * I))‖ * (1 - ρ ^ (π / (2 * φ))) ≥ 9`, then
-`TwoDisc (ρ * exp (-φ * I)) (1 / 2) (1 / 2)`. -/
-theorem twoDisc_of_near_one (ρ φ : ℝ) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hφ0 : 0 < φ)
+`TwoDisc (ρ * exp (-φ * I)) (1 / 2) (1 / 2)`. The first condition forces `0 < φ`, and then the
+second forces `ρ < 1`. -/
+theorem twoDisc_of_near_one (ρ φ : ℝ) (hρ0 : 0 < ρ)
     (N1 : ((⌊π / (3 * φ)⌋₊ : ℝ) + 1) * ρ ^ ⌊π / (3 * φ)⌋₊ ≥ 7)
     (N2 : ‖2 / (1 - (ρ : ℂ) * exp (-(φ : ℂ) * I))‖ * (1 - ρ ^ (π / (2 * φ))) ≥ 9) :
     TwoDisc ((ρ : ℂ) * exp (-(φ : ℂ) * I)) (1 / 2) (1 / 2) := by
+  have hφ0 : 0 < φ := phi_pos_of_N1 N1
+  have hρ1 : ρ < 1 := rho_lt_one_of_N2 hφ0 N2
   set τ : ℂ := (ρ : ℂ) * exp (-(φ : ℂ) * I) with hτdef
   set K : ℕ := ⌊π / (3 * φ)⌋₊ with hKdef
   set p : ℂ := 2 / (1 - τ) with hpdef
@@ -597,11 +605,12 @@ theorem twoDisc_of_near_one (ρ φ : ℝ) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hφ0 
 theorem mirrorStep_iterate_ne_of_near_one {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ) (ρ φ : ℝ)
     (hτ : (σ (AdjoinSimple.gen ℚ lam))⁻¹ = (ρ : ℂ) * exp (-(φ : ℂ) * I) ∨
       (σ (AdjoinSimple.gen ℚ lam))⁻¹ = (ρ : ℂ) * exp ((φ : ℂ) * I))
-    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hφ0 : 0 < φ)
+    (hρ0 : 0 < ρ)
     (N1 : ((⌊π / (3 * φ)⌋₊ : ℝ) + 1) * ρ ^ ⌊π / (3 * φ)⌋₊ ≥ 7)
     (N2 : ‖2 / (1 - (ρ : ℂ) * exp (-(φ : ℂ) * I))‖ * (1 - ρ ^ (π / (2 * φ))) ≥ 9)
     {q : ℚ} (hq : 4 / ‖1 - (ρ : ℂ) * exp (-(φ : ℂ) * I)‖ + 4 ≤ q) (n : ℕ) :
     (mirrorStep lam)^[n] (q : ℝ) ≠ 1 ∧ (mirrorStep lam)^[n] (q : ℝ) ≠ 2 := by
+  have hρ1 : ρ < 1 := rho_lt_one_of_N2 (phi_pos_of_N1 N1) N2
   have hn : ‖(ρ : ℂ) * exp (-(φ : ℂ) * I)‖ = ρ := norm_tau ρ φ hρ0
   have hmax : max (2 * (1 / (1 - 1 / 2 : ℝ))) (1 / 2) = 4 := by norm_num
   -- the case `(σ lam)⁻¹ = ρ * exp (-φ * I)`
@@ -610,7 +619,7 @@ theorem mirrorStep_iterate_ne_of_near_one {lam : ℝ} (σ : ℚ⟮lam⟯ →+* �
       (mirrorStep lam)^[n] (q : ℝ) ≠ 1 ∧ (mirrorStep lam)^[n] (q : ℝ) ≠ 2 := by
     intro σ' hτ'
     refine mirrorStep_iterate_ne_of_twoDisc σ' (d := 1 / 2) (r := 1 / 2) (by norm_num)
-      (by norm_num) (by rw [hτ']; exact twoDisc_of_near_one ρ φ hρ0 hρ1 hφ0 N1 N2)
+      (by norm_num) (by rw [hτ']; exact twoDisc_of_near_one ρ φ hρ0 N1 N2)
       (by rw [hτ', hn]; exact hρ1.le)
       (by rw [hτ']; intro h; rw [h, norm_one] at hn; linarith) ?_ n
     rw [hτ', hmax]; exact hq
@@ -639,7 +648,7 @@ private theorem iterate_eq_of_hits_zero (lam : ℝ) :
     · exfalso
       have h0 : mirrorStep 0 x = 0 := by simp [mirrorStep, h2x]
       rw [h0] at hx
-      have := iter_nonpos 0 m 0 le_rfl
+      have := iterate_nonpos 0 (le_refl (0 : ℝ)) m
       rcases hx with hx | hx <;> rw [hx] at this <;> norm_num at this
     · have hs : mirrorStep lam x = mirrorStep 0 x := by simp [mirrorStep, h2x]
       rw [hs]
@@ -675,7 +684,7 @@ theorem mirrorStep_hits_iff_forall_iff (lam : ℝ) :
         have h0 : mirrorStep 0 ((x + 2 : ℚ) : ℝ) = 0 := by
           simp only [mirrorStep, h2, ite_true, zero_mul]
         rw [h0] at hm
-        have := iter_nonpos 0 m 0 le_rfl
+        have := iterate_nonpos 0 (le_refl (0 : ℝ)) m
         rcases hm with hm | hm <;> rw [hm] at this <;> norm_num at this
     have hnl : ¬ ∃ m : ℕ, (mirrorStep lam)^[m] ((x + 2 : ℚ) : ℝ) = 1 ∨
         (mirrorStep lam)^[m] ((x + 2 : ℚ) : ℝ) = 2 := fun h =>
@@ -846,9 +855,9 @@ theorem mirrorStep_hits_iff_of_oneDisc {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
     · have : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
       exact this h
 
-/-- **Real conjugates.** For `0 ≤ a < 1`, `OneDisc (-a)`. Hence a real conjugate `σ lam < -1`
-satisfies both hypotheses of `mirrorStep_hits_iff_of_oneDisc`. -/
-theorem oneDisc_neg_real {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) : OneDisc ((-a : ℝ) : ℂ) := by
+/-- **Real conjugates.** For real `a`, `OneDisc (-a)` holds exactly when `a < 1`. Hence a real
+conjugate `σ lam < -1` satisfies both hypotheses of `mirrorStep_hits_iff_of_oneDisc`. -/
+theorem oneDisc_neg_real_iff (a : ℝ) : OneDisc ((-a : ℝ) : ℂ) ↔ a < 1 := by
   set f : ℝ → ℝ := fun x => -a * x + 2 with hf
   have hiter : ∀ k : ℕ,
       (fun s : ℂ => ((-a : ℝ) : ℂ) * s + 2)^[k] 1 = ((f^[k] 1 : ℝ) : ℂ) := by
@@ -858,20 +867,44 @@ theorem oneDisc_neg_real {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) : OneDisc ((-a 
     | succ k ih =>
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, hf]
       push_cast; ring
-  have key : ∀ k : ℕ, 1 ≤ k → a ^ k < f^[k] 1 ∧ f^[k] 1 + a ^ k ≤ 2 := by
-    intro k hk
-    induction k, hk using Nat.le_induction with
-    | base =>
-      simp only [Function.iterate_one, hf, pow_one]
-      constructor <;> linarith
-    | succ k _ ih =>
-      rw [Function.iterate_succ_apply', pow_succ]
-      obtain ⟨h1, h2⟩ := ih
-      simp only [hf]
-      constructor <;> nlinarith [pow_nonneg ha0 k]
-  intro k hk
-  rw [hiter, Complex.ofReal_re, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg ha0]
-  exact (key k hk).1
+  have hre : ∀ k : ℕ,
+      ((fun s : ℂ => ((-a : ℝ) : ℂ) * s + 2)^[k] 1).re = f^[k] 1 := by
+    intro k; rw [hiter, Complex.ofReal_re]
+  have hnorm : ‖((-a : ℝ) : ℂ)‖ = |a| := by rw [Complex.norm_real, Real.norm_eq_abs, abs_neg]
+  constructor
+  · intro H
+    have h1 := H 1 le_rfl
+    rw [hre, hnorm, pow_one, Function.iterate_one] at h1
+    simp only [hf] at h1
+    have := le_abs_self a
+    linarith
+  intro ha1 k hk
+  rw [hre, hnorm]
+  rcases le_or_gt 0 a with ha0 | ha0
+  · have key : ∀ k : ℕ, 1 ≤ k → a ^ k < f^[k] 1 ∧ f^[k] 1 + a ^ k ≤ 2 := by
+      intro k hk
+      induction k, hk using Nat.le_induction with
+      | base =>
+        simp only [Function.iterate_one, hf, pow_one]
+        constructor <;> linarith
+      | succ k _ ih =>
+        rw [Function.iterate_succ_apply', pow_succ]
+        obtain ⟨h1, h2⟩ := ih
+        simp only [hf]
+        constructor <;> nlinarith [pow_nonneg ha0 k]
+    rw [abs_of_nonneg ha0]
+    exact (key k hk).1
+  · have hb0 : 0 < -a := by linarith
+    have key : ∀ k : ℕ, (-a) ^ k ≤ f^[k] 1 := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [Function.iterate_succ_apply', pow_succ]; simp only [hf]; nlinarith
+    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    rw [abs_of_neg ha0, Function.iterate_succ_apply', pow_succ]
+    simp only [hf]
+    nlinarith [key j, pow_pos hb0 j]
 
 /-- **Face form.** Let `0 < lam` and `σ : ℚ⟮lam⟯ →+* ℂ` with `Re (σ lam) ≤ 0` and
 `OneDisc (σ lam)⁻¹`. For reals `a, b > 0` with rational ratio and `P` one of `(a, b, b)`,
@@ -884,23 +917,8 @@ theorem face_hits_iff_of_oneDisc {lam : ℝ} (hlam : 0 < lam) (σ : ℚ⟮lam⟯
     (∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
       a = b ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b := by
   obtain ⟨q, hq⟩ := hq
-  have hb0 : b ≠ 0 := hb.ne'
-  have ha' : a = q * b := by rw [← hq]; field_simp
-  rw [face_hits_iff_mirror hlam ha hb hP, hq, mirrorStep_hits_iff_of_oneDisc σ H hre, ha']
-  refine or_congr ?_ (exists_congr fun k => ?_)
-  · constructor
-    · rintro rfl; simp
-    · intro h
-      have : (q : ℝ) = 1 := mul_right_cancel₀ hb0 (by rw [one_mul]; exact h)
-      exact_mod_cast this
-  · constructor
-    · intro h
-      have h' : 4 * (-2 : ℝ) ^ k * ((q : ℝ) - 1) = q + 2 := by exact_mod_cast h
-      linear_combination b * h'
-    · intro h
-      have h' : (4 * (-2 : ℝ) ^ k * ((q : ℝ) - 1) - (q + 2)) * b = 0 := by
-        linear_combination h
-      exact_mod_cast sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hb0)
+  exact face_hits_iff_of_mirror_hits_iff hlam ha hb hq
+    (mirrorStep_hits_iff_of_oneDisc σ H hre q) hP
 
 /-- **Explicit sufficient condition.** Every `τ` with `‖τ‖ ≤ 1 / 2` satisfies `OneDisc τ`. -/
 theorem oneDisc_of_norm_le_half (τ : ℂ) (hτ : ‖τ‖ ≤ 1 / 2) : OneDisc τ := by

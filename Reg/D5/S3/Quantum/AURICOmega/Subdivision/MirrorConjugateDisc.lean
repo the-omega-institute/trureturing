@@ -512,7 +512,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end OneDiscHits
 
-/-! ### `oneDisc_neg_real`: the real conjugate `-a` -/
+/-! ### `oneDisc_neg_real_iff`: the real conjugate `-a` -/
 
 namespace NegReal
 
@@ -528,11 +528,11 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {a : ℝ}, 0 ≤ a → a < 1 → OneDisc (R.readout () () a)
+  Law R := ∀ (a : ℝ), OneDisc (R.readout () () a) ↔ a < 1
 
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have := h (a := 0) le_rfl one_pos 1 le_rfl
+  have := (h 0).2 one_pos 1 le_rfl
   simp [rejected, realize] at this
   norm_num at this
 
@@ -542,19 +542,19 @@ private theorem dependence : ObservationalDependence family actual := by
   change ((-(0 : ℝ) : ℝ) : ℂ) ≠ ((-(1 : ℝ) : ℝ) : ℂ)
   norm_num
 
-def source : Registration arena (type_of% @oneDisc_neg_real) where
+def source : Registration arena (type_of% @oneDisc_neg_real_iff) where
   actual := actual
   bridge := by simp only [actual, realize]
-  variation := ⟨by simpa only [arena, actual, realize] using @oneDisc_neg_real,
+  variation := ⟨by simpa only [arena, actual, realize] using @oneDisc_neg_real_iff,
     rejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
     rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@oneDisc_neg_real) (Realization family) Unit Unit where
+    (@oneDisc_neg_real_iff) (Realization family) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.oneDisc_neg_real.__information_unit
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.oneDisc_neg_real_iff.__information_unit
   realizationName :=
     `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.NegReal.source
   realizationSource := none
@@ -576,7 +576,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "arg"]
+      path := #["body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
@@ -747,14 +747,13 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ (ρ φ : ℝ), 0 < ρ → ρ < 1 → 0 < φ →
+  Law R := ∀ (ρ φ : ℝ), 0 < ρ →
     ((⌊π / (3 * φ)⌋₊ : ℝ) + 1) * ρ ^ ⌊π / (3 * φ)⌋₊ ≥ 7 →
     ‖2 / (1 - (ρ : ℂ) * exp (-(φ : ℂ) * I))‖ * (1 - ρ ^ (π / (2 * φ))) ≥ 9 →
     TwoDisc (R.readout () ρ φ) (1 / 2) (1 / 2)
 
 theorem rejected_law : ¬ arena.Law rejected :=
-  fun h => not_twoDisc_neg_two (h (19 / 20) (π / 60) (by norm_num) (by norm_num)
-    (by positivity) near_N1 near_N2)
+  fun h => not_twoDisc_neg_two (h (19 / 20) (π / 60) (by norm_num) near_N1 near_N2)
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
@@ -797,7 +796,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -830,7 +829,7 @@ abbrev arena : Arena where
   Law R := ∀ {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ) (ρ φ : ℝ),
     ((σ (AdjoinSimple.gen ℚ lam))⁻¹ = R.readout () ⟨lam, σ, ρ⟩ φ ∨
       (σ (AdjoinSimple.gen ℚ lam))⁻¹ = (ρ : ℂ) * exp ((φ : ℂ) * I)) →
-    0 < ρ → ρ < 1 → 0 < φ →
+    0 < ρ →
     ((⌊π / (3 * φ)⌋₊ : ℝ) + 1) * ρ ^ ⌊π / (3 * φ)⌋₊ ≥ 7 →
     ‖2 / (1 - (ρ : ℂ) * exp (-(φ : ℂ) * I))‖ * (1 - ρ ^ (π / (2 * φ))) ≥ 9 →
     ∀ {q : ℚ}, 4 / ‖1 - (ρ : ℂ) * exp (-(φ : ℂ) * I)‖ + 4 ≤ q → ∀ (n : ℕ),
@@ -846,8 +845,8 @@ theorem rejected_law : ¬ arena.Law rejected := by
       rw [div_le_iff₀ hpos]; linarith
     rw [show (((100 : ℚ)) : ℝ) = 100 by norm_num]
     linarith
-  have := h (inclC 1) (19 / 20) (π / 60) (Or.inl rfl) (by norm_num) (by norm_num)
-    (by positivity) near_N1 near_N2 hq 49
+  have := h (inclC 1) (19 / 20) (π / 60) (Or.inl rfl) (by norm_num) near_N1 near_N2
+    hq 49
   refine this.2 ?_
   have h100 : (((100 : ℚ)) : ℝ) = 2 + 2 * ((49 : ℕ) : ℝ) := by norm_num
   rw [h100, iterate_one_even]

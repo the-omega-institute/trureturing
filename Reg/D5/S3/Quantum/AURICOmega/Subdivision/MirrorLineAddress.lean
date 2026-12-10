@@ -9,8 +9,9 @@ import Mathlib.FieldTheory.Minpoly.Field
 
 /-! Source-realized audits of the mirror-line module. Each registration reads one clause of the
 public statement: the upper endpoint comparison of the conjugate region, the clause `q = 1` of the
-mirror-line classification, the mirror-line side of the face reduction, and the clause `a = b` of
-the face classification. -/
+mirror-line classification, the mirror-line side of the face reduction, the clause `a = b` of the
+face classification and of its form with the mirror-line classification as a hypothesis, and the
+point reached from a start `u ≤ 0`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -403,5 +404,163 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Face
+
+namespace Nonpos
+
+/-- Parameters: the constant `lam` and the start `u`. State: the number of steps `n`. -/
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℝ, ℝ) (fun _ => ℕ) (fun _ => ℝ)
+
+/-- The point reached from `u` after `n` steps of `mirrorStep lam`. -/
+def actual : Realization family :=
+  realize family (fun _ p n => (mirrorStep p.1)^[n] p.2) (fun e => nomatch e)
+
+private def rejected : Realization family :=
+  realize family (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family
+  Law R := ∀ (lam : ℝ) {u : ℝ}, u ≤ 0 → ∀ (n : ℕ), R.readout () ⟨lam, u⟩ n ≤ 0
+
+theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have := h 0 (u := 0) le_rfl 0
+  norm_num [rejected, realize] at this
+
+private theorem dependence : ObservationalDependence family actual := by
+  intro _
+  refine ⟨⟨0, -1⟩, 0, 1, ?_⟩
+  change (mirrorStep 0)^[0] (-1 : ℝ) ≠ (mirrorStep 0)^[1] (-1 : ℝ)
+  simp only [Function.iterate_zero, id_eq, Function.iterate_one, mirrorStep]
+  norm_num
+
+def source : Registration arena (type_of% @iterate_nonpos) where
+  actual := actual
+  bridge := by simp only [actual, realize]
+  variation := ⟨by simpa only [arena, actual, realize] using @iterate_nonpos,
+    rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@iterate_nonpos) (Realization family) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.iterate_nonpos.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.Nonpos.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Nonpos
+
+namespace FaceOfMirror
+
+/-- Parameter: the coordinate `b`. State: the coordinate `a`. Observation: `a = b`. -/
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature ℝ (fun _ => ℝ) (fun _ => Bool)
+
+def actual : Realization family :=
+  realize family (fun _ b a => decide (a = b)) (fun e => nomatch e)
+
+def rejected : Realization family :=
+  realize family (fun _ _ _ => false) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family
+  Law r := ∀ {lam : ℝ}, 0 < lam → ∀ {a b : ℝ}, 0 < a → 0 < b → ∀ {q : ℚ}, a / b = q →
+    ((∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+      q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) →
+    ∀ {P : ℝ × ℝ × ℝ}, (P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) →
+    ((∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
+      r.readout () b a = true ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b)
+
+theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hcl : (∃ n : ℕ, (mirrorStep 1)^[n] ((1 : ℚ) : ℝ) = 1 ∨
+      (mirrorStep 1)^[n] ((1 : ℚ) : ℝ) = 2) ↔
+      (1 : ℚ) = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * ((1 : ℚ) - 1) = 1 + 2 :=
+    ⟨fun _ => Or.inl rfl, fun _ => ⟨0, Or.inl (by simp)⟩⟩
+  have := (h one_pos (a := 1) (b := 1) one_pos one_pos (q := 1) (by norm_num) hcl
+    (P := (1, 1, 1)) (Or.inl rfl)).1 ⟨0, Or.inr ⟨rfl, rfl⟩⟩
+  simp only [rejected, realize, Bool.false_eq_true, false_or] at this
+  obtain ⟨k, hk⟩ := this
+  norm_num at hk
+
+theorem dependence : ObservationalDependence family actual := by
+  intro _
+  refine ⟨1, 1, 2, ?_⟩
+  change decide ((1 : ℝ) = 1) ≠ decide ((2 : ℝ) = 1)
+  simp
+
+def source : Registration arena (type_of% @face_hits_iff_of_mirror_hits_iff) where
+  actual := actual
+  bridge := by simp only [actual, realize, decide_eq_true_eq]
+  variation := ⟨by simpa only [arena, actual, realize, decide_eq_true_eq] using
+    @face_hits_iff_of_mirror_hits_iff, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@face_hits_iff_of_mirror_hits_iff) (Realization family) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.face_hits_iff_of_mirror_hits_iff.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.FaceOfMirror.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+    definition := none
+    coordinates := #[3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := true }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end FaceOfMirror
 
 end Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
