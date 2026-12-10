@@ -1,4 +1,4 @@
-name: Verify the detached ScriptTests reader on both ARM hosts
+name: Verify the installed Lean report selection inputs on both ARM hosts
 on: workflow_dispatch
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Replay ScriptTests from its observed source files
+      - name: Replay the five Lean report selection cases
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi

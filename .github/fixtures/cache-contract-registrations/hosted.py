@@ -1,78 +1,82 @@
-from pathlib import Path
-from xml.etree import ElementTree as ET
+"""Run the historical xUnit selector with eight declared inputs and withdraw its loader."""
 import hashlib
 import json
 import os
-import platform
+from pathlib import Path
 import shutil
 import subprocess
+from xml.etree import ElementTree
 
-host=Path.cwd()
-producer=host.parent/"tools-source"
-fixture=host.parent/"controls/.github/fixtures/cache-contract-registrations"
-data=json.loads((fixture/"script-project-inputs.json").read_bytes())
-system={"Darwin":"macos-26","Linux":"ubuntu-24.04-arm"}[platform.system()]
-runner=Path(os.environ["RUNNER_TEMP"])
-results=runner/"cache-contract-registrations"
-results.mkdir()
-owner="StrataLint.ScriptTests"
-binary=runner/"managed-script-tests"
-assert subprocess.check_output(["git","-C",producer,"rev-parse","HEAD"],text=True).strip()==data["source"]
-assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()==data["host"]
-subprocess.run(["dotnet","build",f"tools/tests/{owner}/{owner}.csproj","-c","Release","-p:RestoreLockedMode=true",
+host = Path.cwd()
+producer = host.parent/"tools-source"
+settings = host.parent/"controls/.github/fixtures/cache-contract-registrations/lean-selection.json"
+spec = json.loads(settings.read_bytes())
+scratch = Path(os.environ["RUNNER_TEMP"])
+out = scratch/"cache-contract-registrations"
+out.mkdir()
+
+
+def git(path, *args):
+    return subprocess.check_output(["git", "-C", path, *args], text=True).strip()
+
+
+assert git(host, "rev-parse", "HEAD") == spec["host"]
+assert git(producer, "rev-parse", "HEAD") == spec["source"]
+owner = "StrataLint.Lean.Tests"
+project = f"tools/tests/{owner}/{owner}.csproj"
+binary = scratch/"lean-project-assemblies"
+subprocess.run(["dotnet","build",project,"-c","Release","-p:RestoreLockedMode=true",
                 "-p:SatelliteResourceLanguages=en",f"-p:OutDir={binary}/","-nr:false"],cwd=producer,check=True)
-(host/"Meta/tools-release.json").unlink()
+dll = binary/(owner+".dll")
+assert dll.is_file()
 assert not (host/"tools").exists()
-view=runner/"ScriptTests consumer"
+(host/"Meta/tools-release.json").unlink()
+view = scratch/"Lean selection inputs"
 view.mkdir()
-for path in host.iterdir():
-    if path.name not in ("tools","build"):
-        (view/path.name).symlink_to(path,target_is_directory=path.is_dir())
-for logical,item in data["files"].items():
-    source=producer/logical
-    assert hashlib.sha256(source.read_bytes()).hexdigest()==item["sha256"]
-    dest=view/logical
+for name, props in spec["files"].items():
+    source = producer/name
+    assert source.is_file() and not source.is_symlink()
+    dest = view/name
     dest.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2(source,dest)
-    assert os.access(dest,os.X_OK) == item["executable"]
-dll=binary/(owner+".dll")
-expected=data["cases"][system]
-assets=json.loads((producer / ("tools/tests/" + owner) / "obj/project.assets.json").read_bytes())
-packages = assets["project"]["restore"]["packagesPath"]
-assert Path(packages).is_dir() and os.access(binary/"StrataLint",os.X_OK)
-def measure(label, expression=None):
-    out=results/label
-    out.mkdir()
-    args=["dotnet","vstest",dll,"--logger:trx;LogFileName=result.trx",f"--ResultsDirectory:{out}"]
-    if expression: args.append("--TestCaseFilter:"+expression)
-    with (out/"console").open("wb") as output:
-        run=subprocess.run(args,cwd=host,env=os.environ|{"TRURETURING_TEST_CHECKOUT":str(view),"NUGET_PACKAGES":packages,"PYTHONDONTWRITEBYTECODE":"1"},
-                           stdout=output,stderr=subprocess.STDOUT)
-    doc=ET.parse(out/"result.trx")
-    methods={v.attrib["id"]:v.find("{*}TestMethod").attrib["codeBase"] for v in doc.findall(".//{*}UnitTest")}
-    rows={}
-    for v in doc.findall(".//{*}UnitTestResult"):
-        key=v.attrib["testId"]
-        assert key not in rows and Path(methods[key])==dll
-        rows[key]=[v.attrib["testName"],v.attrib["outcome"]]
-    (out/"measured.json").write_text(json.dumps(dict(exit=run.returncode,tests=rows),indent=2))
-    return run.returncode,rows
+    assert hashlib.sha256(dest.read_bytes()).hexdigest()==props["sha256"]
+    assert os.access(dest,os.X_OK)==props["executable"]
 
-status,cases=measure("full")
-assert cases.keys()==expected.keys() and all(v[0]==expected[k][0] for k,v in cases.items())
-differences = {k:[expected[k],v] for k,v in cases.items() if expected[k]!=v}
-key="0c2c7710-c605-7c9b-dc0d-6ea26f5212df"
-condition="FullyQualifiedName="+expected[key][0]
-assert measure("filtered",condition)==(0,{key:expected[key]})
-assert measure("empty","FullyQualifiedName=Documented.Missing.Scenario")== (0,{})
-path=view/"tools/tests/StrataLint.ScriptTests/Fixtures/contribution_queue_contract.py"
-source=producer/path.relative_to(view)
-path.unlink()
-assert measure("missing",condition)==(1,{key:[expected[key][0],"Failed"]})
-shutil.copy2(source,path)
-assert measure("restored",condition)==(0,{key:expected[key]})
+
+def run(label, checkout):
+    folder = out/label
+    folder.mkdir()
+    command = ["dotnet","vstest",dll,"--TestCaseFilter:FullyQualifiedName~LeanReportSelectionTests.RegisteredSelectionContract",
+               "--Logger:trx;LogFileName=result.trx",f"--ResultsDirectory:{folder}"]
+    with (folder/"console").open("wb") as log:
+        proc = subprocess.run(command,cwd=host,env=os.environ|{"TRURETURING_TEST_CHECKOUT":str(checkout),
+            "PYTHONDONTWRITEBYTECODE":"1"},stdout=log,stderr=subprocess.STDOUT)
+    doc = ElementTree.parse(folder/"result.trx")
+    methods = {t.get("id"):Path(t.find("{*}TestMethod").attrib["codeBase"]) for t in doc.findall(".//{*}UnitTest")}
+    rows = {}
+    for t in doc.findall(".//{*}UnitTestResult"):
+        key = t.attrib["testId"]
+        assert methods[key]==dll and key not in rows
+        rows[key] = [t.attrib["testName"],t.attrib["outcome"]]
+    assert set(rows)==set(spec["cases"])
+    (folder/"measured.json").write_text(json.dumps({"exit":proc.returncode,"tests":rows},indent=2))
+    return proc.returncode,rows
+
+
+expected = 0,spec["cases"]
+assert run("producer",producer)==expected
+assert run("registered",view)==expected
+loader = view/spec["withdrawn"]
+loader.unlink()
+try:
+    rc, failed = run("withdrawn",view)
+    assert rc==1 and failed=={k:[v[0],"Failed"] for k,v in spec["cases"].items()}
+    trx = (out/"withdrawn/result.trx").read_bytes()
+    assert b"lean-report-selection.py" in trx and b"FileNotFoundError" in trx
+finally:
+    shutil.copy2(producer/spec["withdrawn"],loader)
+assert run("restored",view)==expected
 assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
-(results/"measured.json").write_text(json.dumps(dict(source=data["source"],host=data["host"],files=len(data["files"]),
-            tests=len(cases),differences=differences,exit=status,passed=sum(x[1]=="Passed" for x in cases.values()),filtered=key,restored=True),indent=2))
-
-assert not differences and status==1, "Detached ScriptTests outcomes differ from the original project"
+(out/"measured.json").write_text(json.dumps({"host":spec["host"],"source":spec["source"],"files":spec["files"],
+    "cases":spec["cases"],"withdrawn":spec["withdrawn"],"assembly_sha256":hashlib.sha256(dll.read_bytes()).hexdigest(),
+    "restored":True},indent=2))
