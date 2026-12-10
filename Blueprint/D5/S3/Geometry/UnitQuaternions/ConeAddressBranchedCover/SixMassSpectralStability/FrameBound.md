@@ -30,10 +30,24 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 At each index of a finite Hermitian complex matrix, the corresponding ordered eigenvalue of its nonnegative real scalar multiple equals the original ordered eigenvalue times the scalar.
 
+**Theorem 1.3 (Equal normalized side frames at coarse saturation).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability/FrameBound.exact_coarse_boundary_frame_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability/FrameBound.exact_coarse_boundary_frame_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Two normalized four-row frames with cross trace one have the same sum. Their oriented matching share residual, when at most 1/15625, controls the trace-normalized spectral deficit by 1536 times that residual.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability/FrameBound.exact_coarse_boundary_frame_bound`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability/FrameBound.normalized_frame_bound`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability/FrameBound.sortedEigen_smul_at`
+- Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability/FrameBound/ExactCoarse](FrameBound/ExactCoarse.md)
 - Dependency: [D5/S3/Quantum/Matrix/CartesianVariance](../../../../Quantum/Matrix/CartesianVariance.md)
 - Dependency: [D5/S3/Quantum/Measurement/OverlapLowRankDistance](../../../../Quantum/Measurement/OverlapLowRankDistance.md)
 - Dependency: [D5/S3/Quantum/Schatten/SingularValueOrder](../../../../Quantum/Schatten/SingularValueOrder.md)
