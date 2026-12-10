@@ -1,23 +1,18 @@
 /- GID: D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/AlgebraicCommutants
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/AlgebraicCommutants
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A single meridian gives two rational matrix summands and global fixed operators have an orbit-sum basis. -/
+   digest: The rational single-meridian commutant is a product of two four-by-four matrix algebras. -/
 
 import D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants
-import Mathlib.LinearAlgebra.StdBasis
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.AlgebraicCommutants
 
 open D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants
-open scoped Kronecker
-
 noncomputable section
 set_option autoImplicit false
-
-private abbrev Full := fixedAlgebra (id : Equiv.Perm Corner → Equiv.Perm Corner)
 
 private theorem fixed_of_invariant {H : Type} (moves : H → Equiv.Perm Corner) (A : Operator)
     (invariant : ∀ h (i j : Fin 2) (x y : Corner),
@@ -120,47 +115,6 @@ theorem cone_commutant_alg_equiv :
           fin_cases y <;> fin_cases v <;>
           norm_num [meridianLift,meridianBlock,Algebra.algebraMap_eq_smul_one,
             Matrix.one_apply,Matrix.add_apply,Matrix.sub_apply,Matrix.smul_apply] <;> ring }).symm⟩
-
-/-- Adjacency of two distinct corners in the four-corner address model. -/
-def cornerSwitch : Matrix Corner Corner ℚ :=
-  fun x y => if x = y then 0 else 1
-
-/-- The eight global orbit sums are the side matrix units tensored with
-the identity or the complete-graph adjacency on the four corners.
-Two corner changes have three returns and two paths to any other corner. -/
-theorem global_orbit_sum_basis :
-    (∃ b : Module.Basis (Fin 2 × Fin 2 × Bool) ℚ Full,
-      ∀ s t d, (b (s,t,d)).val =
-        Matrix.single s t (1 : ℚ) ⊗ₖ (if d then 1 else cornerSwitch)) ∧
-      cornerSwitch * cornerSwitch = (3 : ℚ) • (1 : Matrix Corner Corner ℚ) + (2 : ℚ) • cornerSwitch := by
-  obtain ⟨coordinates, entry⟩ := flat_coordinates.2.2
-  refine ⟨⟨(Pi.basisFun ℚ (Fin 2 × Fin 2 × Bool)).map coordinates.symm, ?_⟩, ?_⟩
-  · intro s t d
-    let block : Operator := Matrix.single s t (1 : ℚ) ⊗ₖ (if d then 1 else cornerSwitch)
-    have invariant : block ∈ Full := by
-      apply fixed_of_invariant
-      intro g i j x y
-      change block (i,g x) (j,g y) = block (i,x) (j,y)
-      cases d <;> simp [block, Matrix.one_apply, cornerSwitch]
-    change ((Pi.basisFun ℚ (Fin 2 × Fin 2 × Bool)).map coordinates.symm (s,t,d)).val = block
-    rw [Module.Basis.map_apply, Pi.basisFun_apply]
-    have matched : coordinates.symm (Pi.single (s,t,d) (1 : ℚ)) =
-        (⟨block, invariant⟩ : Full) := by
-      apply coordinates.injective
-      rw [LinearEquiv.apply_symm_apply]
-      funext ⟨i,j,b⟩
-      rw [entry]
-      change (Pi.single (s,t,d) (1 : ℚ) : (Fin 2 × Fin 2 × Bool) → ℚ) (i,j,b) =
-        block (i,(0,0)) (j,if b then (0,0) else (0,1))
-      cases b <;> cases d <;> by_cases hi : i = s <;> by_cases hj : j = t <;>
-        simp [block, Matrix.single_apply, cornerSwitch,
-          Pi.single_apply, hi, hj, eq_comm]
-    exact congrArg (fun A : Full => A.val) matched
-  · ext ⟨a,b⟩ ⟨c,d⟩
-    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      norm_num [cornerSwitch, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply,
-        Matrix.one_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two]
 
 end
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.AlgebraicCommutants
