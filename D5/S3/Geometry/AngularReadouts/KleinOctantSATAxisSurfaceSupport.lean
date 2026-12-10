@@ -25,7 +25,7 @@ def LinkStep (f : Faces V F) (v : V) (s t : F) :=
 def ConnectedLinks (f : Faces V F) := ∀ v s t, AtVertex f v s → AtVertex f v t →
   Relation.ReflTransGen (LinkStep f v) s t
 
-private theorem link_touch {f : Faces V F} {v s t} (h : LinkStep f v s t) : Touch f s t := by
+theorem link_touch {f : Faces V F} {v s t} (h : LinkStep f v s t) : Touch f s t := by
   obtain ⟨i,j,k,l,hi,hk,hl,ne⟩ := h
   exact ⟨i,j,k,l,fun eq => ne (eq ▸ hk),hi.trans hk.symm,hl⟩
 
@@ -45,34 +45,35 @@ noncomputable def weightSum [Fintype V] [Fintype F] (f : Faces V F)
     (e : V → Axis → T →₀ ℕ) (q : V → Axis → ℚ) : MvPolynomial T ℚ :=
   ∑ a : Solution f, ∏ v, monomial (e v (a.val v)) (q v (a.val v))
 
+open scoped Classical in
+theorem support_le_solutions [Fintype V] [Fintype F] (f : Faces V F)
+    (e : V → Axis → T →₀ ℕ) (q : V → Axis → ℚ) :
+    (weightSum f e q).support.card ≤ Fintype.card (Solution f) := by
+  classical
+  let ex (a : Solution f) := ∑ v, e v (a.val v)
+  have sub : (weightSum f e q).support ⊆ univ.image ex := by
+    intro m hm
+    have h := mem_support_iff.mp hm
+    rw [weightSum,coeff_sum] at h
+    obtain ⟨a,ha,hterm⟩ := exists_ne_zero_of_sum_ne_zero h
+    rw [SharedSlotPermanentBarrier.prod_terms,coeff_monomial] at hterm
+    by_cases hx : ex a = m
+    · exact mem_image.mpr ⟨a,ha,hx⟩
+    · simp [ex] at hx
+      simp [hx] at hterm
+  exact (card_le_card sub).trans (card_image_le.trans_eq (card_univ : univ.card = Fintype.card (Solution f)))
+
 theorem support_le_six [Fintype V] [Fintype F] (f : Faces V F) (seed : F)
     (connected : ∀ t, Relation.ReflTransGen (Meet f) seed t) (links : ConnectedLinks f)
     (cover : ∀ v, ∃ t i, f t i = v) (e : V → Axis → T →₀ ℕ) (q : V → Axis → ℚ) :
     (weightSum f e q).support.card ≤ 6 := by
   classical
-  by_cases inhabited : Nonempty (Solution f)
-  · let a := inhabited.some
-    let ex (σ : Perm Axis) := ∑ v, e v (σ (a.val v))
-    let co (σ : Perm Axis) := ∏ v, q v (σ (a.val v))
-    have expand : weightSum f e q = ∑ σ : Perm Axis, monomial (ex σ) (co σ) := by
-      apply (six_terms f seed (edge_connected f seed connected links) cover a (fun v c => monomial (e v c) (q v c))).trans
-      apply sum_congr rfl
-      intro σ _
-      exact SharedSlotPermanentBarrier.prod_terms univ _ _
-    have sub : (weightSum f e q).support ⊆ univ.image ex := by
-      intro m hm
-      have h := mem_support_iff.mp hm
-      rw [expand,coeff_sum] at h
-      obtain ⟨σ,hσ,hterm⟩ := exists_ne_zero_of_sum_ne_zero h
-      by_cases hx : ex σ = m
-      · exact mem_image.mpr ⟨σ,hσ,hx⟩
-      · simp [coeff_monomial,hx] at hterm
-    calc
-      _ ≤ (univ.image ex).card := card_le_card sub
-      _ ≤ univ.card := card_image_le
-      _ = 6 := by simp [Axis,Fintype.card_perm,Nat.factorial]
-  · have : IsEmpty (Solution f) := not_nonempty_iff.mp inhabited
-    simp [weightSum]
+  apply (support_le_solutions f e q).trans
+  by_cases h : Nonempty (Solution f)
+  · rw [←Fintype.card_congr (orbit f seed (edge_connected f seed connected links) cover h.some)]
+    simp [Axis,Fintype.card_perm,Nat.factorial]
+  · have : IsEmpty (Solution f) := not_nonempty_iff.mp h
+    simp
 
 theorem permanent_obstruction [Fintype V] [Fintype F] (f : Faces V F) (seed : F)
     (connected : ∀ t, Relation.ReflTransGen (Meet f) seed t) (links : ConnectedLinks f)

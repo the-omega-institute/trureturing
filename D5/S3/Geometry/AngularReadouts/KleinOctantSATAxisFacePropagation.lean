@@ -23,7 +23,7 @@ private theorem two : ∀ p q : Fin 3 → Axis,Function.Injective p → Function
   unfold Function.Injective
   decide
 
-private theorem propagate (f : Faces V F) (a b : Solution f) {s t : F} (h : Touch f s t)
+theorem propagate (f : Faces V F) (a b : Solution f) {s t : F} (h : Touch f s t)
     (agrees : ∀ i,a.val (f s i)=b.val (f s i)) : ∀ i,a.val (f t i)=b.val (f t i) := by
   obtain ⟨i,j,k,l,ne,hk,hl⟩ := h
   have e := two (a.val ∘ f t) (b.val ∘ f t) (a.property t) (b.property t) k l ne
