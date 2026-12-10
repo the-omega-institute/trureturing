@@ -21,8 +21,10 @@ internal sealed class CommonAnchorSpectralAnglesDocument : IScribeDocumentDefini
                 + "n is absent from T so that the spanning return occurs only once."),
             Node("exact-support", "Exact real matrix support", "ExactSupport", DescribeRole.Definition,
                 "The directed arc from source j to destination i carries entry A[i,j]. "
-                + "This entry is nonzero exactly when the arc is allowed. Consequently all "
-                + "diagonal entries vanish except at the anchor when T includes the loop."),
+                + "This entry is nonzero exactly when the arc is allowed. Every off-anchor "
+                + "diagonal entry vanishes, and A[0,0] is nonzero if and only if n = 0 or 0 ∈ T. "
+                + "When n = 0, the spanning return is itself a loop, so the one-by-one matrix "
+                + "A = [1] has exact support with T empty."),
             Node("weighted-matrix", "The native weighted matrix", "anchorMatrix", DescribeRole.Definition,
                 "Over a type with zero, entry (0,j) is v_j, entry (j + 1,j) is w_j for j < n, "
                 + "and every other entry is zero. The index n of the shift weights is unused."),

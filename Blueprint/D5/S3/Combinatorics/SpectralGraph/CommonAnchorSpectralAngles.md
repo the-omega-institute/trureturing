@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/SpectralGraph/CommonAnchorSpectralAngles.Ex
 
 *Commentary.*
 
-The directed arc from source j to destination i carries entry A[i,j]. This entry is nonzero exactly when the arc is allowed. Consequently all diagonal entries vanish except at the anchor when T includes the loop.
+The directed arc from source j to destination i carries entry A[i,j]. This entry is nonzero exactly when the arc is allowed. Every off-anchor diagonal entry vanishes, and A[0,0] is nonzero if and only if n = 0 or 0 ∈ T. When n = 0, the spanning return is itself a loop, so the one-by-one matrix A = [1] has exact support with T empty.
 
 **Definition 1.3 (The native weighted matrix).**
 
