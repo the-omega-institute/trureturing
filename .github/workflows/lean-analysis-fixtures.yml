@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-rolling-full-plan-30a03b58-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-final-report-batch-30a03b58-tests'
     permissions:
       contents: read
       actions: read
@@ -377,23 +377,21 @@ jobs:
         env:
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/native_seed.py"
-      - name: Preserve the compiler and report selection before entering the gate
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request-preparation
-          path: ${{ runner.temp }}/retirement-results
-          retention-days: 14
-      - name: Execute the source checkout's public Make gate
+      - name: Exercise the last original report batch through its registered Make and Scribe commands
         env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
           LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_RESTORE_ARTIFACTS: 'true'
-        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --restored-public-gate
-      - name: Retain the complete command receipt
+        run: |
+          cat > "$RUNNER_TEMP/final-batch.mk" <<'MAKE'
+          gate: ; @$(admission_runner) python3 -I -B "$$RUNNER_TEMP/retirement-observer/final_batch.py"
+          MAKE
+          make -f Makefile -f "$RUNNER_TEMP/final-batch.mk" gate
+      - name: Retain the exact target selection and report
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request
+          name: last-original-batch-ubuntu-arm64
           path: ${{ runner.temp }}/retirement-results
           retention-days: 14
