@@ -1,4 +1,4 @@
-name: Compare the detached LeanCacheScript suite on both ARM runners
+name: Run the published core tests with the pinned Lean and CLI runtime
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: f0fdbd28f8c3d76a26d1b5c3b2cd98f49208acdc
+          ref: bcad2430e45ee910c1f12fa256b2cf8a728e00a6
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -40,7 +40,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Exercise the released build-lock provider and restore the consumer input
+      - name: Install the checkout's pinned Lean toolchain
+        working-directory: subject
+        shell: bash
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Run the published core tests before and after restoring the producer inputs
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
