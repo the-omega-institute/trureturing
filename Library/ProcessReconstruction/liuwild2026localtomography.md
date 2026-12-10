@@ -235,9 +235,50 @@ $\kappa\alpha<\log d$ the distance stays bounded below, and reaches two
 under the nonempty-buffer promise. If the promise includes the empty
 buffer and the constant $C_0$ is small, a fixed biased initialization
 controls that case at a constant factor in distance. The logarithmic
-window around $k=(\log d)n/\kappa$ remains open. The exact-data minimax
-reconstruction error lies between $W(n,k)/2$ and $W(n,k)$.
+window around $k=(\log d)n/\kappa$ for binary outputs remains open.
+The exact-data minimax reconstruction error lies between $W(n,k)/2$
+and $W(n,k)$.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1933)
+
+## Sharp logarithmic width for short windows
+
+With local output dimension at least four, the sharp order for
+fixed $d\ge2$, $C_0>0$ and $\kappa>0$, uniformly for $1\le k<n$, is
+
+$$
+W(n,k)\asymp\min\{1,\sqrt{(n-k)d^n e^{-\kappa k}}\}.
+$$
+
+The upper bound from the Choi Holevo estimate holds in every output
+dimension. For the lower bound, each site records two flags for the
+prefix and suffix input matches. The three inactive flag pairs each
+have one symbol. The active pair has two symbols carrying a binary
+output. Conditioned on activity, the bits form independent weakly
+correlated pairs on a matching of sites at distance $k$. A $k$-site
+window sees at most one end of each pair. For a nonempty buffer,
+the two flags at any observed site determine activity. They screen
+the two sides in the inactive branch. In the active branch at most
+$(k-|B|)_+$ matched pairs cross the buffer. A fixed initial bias
+keeps the empty-buffer mutual information within the promise.
+
+A marked product input sets the active probability to a fixed
+constant and reveals order $n-k$ independent parity samples. Their
+joint testing distance accounts for the square-root factor. At an
+interior critical fraction the transition is centered at
+$(n\log d+\log n)/\kappa$. The ambiguity tends to zero exactly when
+$\kappa k-n\log d-\log(n-k)$ tends to positive infinity. The matching
+lower bound for binary outputs remains open.
+
+Four symbols suffice by merging the rare active bit value with one
+inactive symbol. The conditional entropy of activity after observing
+the buffer bounds the extra CMI. The probability that an active
+buffer contains only merged symbols is exponentially small in its
+length. Three symbols suffice for $\kappa<3\log d$. The three inactive
+symbols appear in increasing order along the chain. The usual active
+symbols appear in decreasing order over three blocks of balanced
+length. An active buffer with an increasing record must have rare
+symbols outside one of those blocks, which controls its error.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1934)
 
 ## Verified locator
 
