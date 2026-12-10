@@ -80,7 +80,7 @@ def run(label, command):
     save()
     return row
 
-if sys.argv[1:] == ['--restored-public-gate']:
+if sys.argv[1:] == ['--restored-default-test']:
     result = json.loads((out/'results.json').read_bytes())
     assert result['refs'] == config and result['revision'] == config['retired'] == git('rev-parse','HEAD')
     assert result['tree'] == config['tree'] == git('rev-parse','HEAD^{tree}') and result['initial_clean']
@@ -90,8 +90,8 @@ if sys.argv[1:] == ['--restored-public-gate']:
     assert products['action'] == 'success' and products['outputs']['.lake/build/lib/lean']['files'] > 0
     inventory = [json.loads(line.removeprefix('LEAN_CACHE ')) for line in (out/'restored-inventory.log').read_text().splitlines() if line.startswith('LEAN_CACHE ')]
     assert any(r['mathlib_olean_state'] == 'warm' and r['mathlib_missing_olean_files'] == 0 for r in inventory)
-    observed = run('gate',['make','gate'])
-    print('RESTORED_GATE_EXIT', observed['exit'], flush=True)
+    observed = run('test',['make','test'])
+    print('RESTORED_TEST_EXIT', observed['exit'], flush=True)
     sys.exit(0 if observed['exit'] == 0 else 1)
 
 revision=git('rev-parse','HEAD')
@@ -245,7 +245,7 @@ try:
         run('plan',['make','gate-plan',*args])
 
         preparation = run('production-dependencies', [
-            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', 'timeout', '-k', '30s', '30m', 'bash',
+            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', ('gtimeout' if platform.system()=='Darwin' else 'timeout'), '-k', '30s', '30m', 'bash',
             '.github/actions/lean-compile-layer/prepare-dependencies.sh'])
         if preparation['exit'] != 0:
             raise RuntimeError('production compiler dependency preparation failed')

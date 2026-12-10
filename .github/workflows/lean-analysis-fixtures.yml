@@ -258,14 +258,15 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-seeded-public-gate-30a03b58-tests'
+    name: Retired macOS default test with protected compiler inputs
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-seeded-default-macos-30a03b58-tests'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm]
+        runner: [macos-26]
         case: ["gate-pull-request"]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
@@ -373,6 +374,15 @@ jobs:
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Run the public host command
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
+      - name: Check the ordinary production reader against the original consumer
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin 8505b25343551eb6f71cabb0ec98cb5fc10ef455
+          test "$(git hash-object .github/scripts/restore_report_progress.py)" = b4d993cd69ca2678f5ebc7549eaa7bb0b5f035b2
+          git show 8505b25343551eb6f71cabb0ec98cb5fc10ef455:.github/scripts/restore_report_progress.py > .github/scripts/restore_report_progress.py
+          test "$(git hash-object .github/scripts/restore_report_progress.py)" = 7cb53686eb27a7c422c55a1a42268fc7a07496e8
+          test "$(git diff --name-only)" = .github/scripts/restore_report_progress.py
+          echo '8505b25343551eb6f71cabb0ec98cb5fc10ef455 b4d993cd69ca2678f5ebc7549eaa7bb0b5f035b2 7cb53686eb27a7c422c55a1a42268fc7a07496e8' > "$RUNNER_TEMP/retirement-results/production-reader.txt"
       - name: Restore verified compiler shards and eligible Lake objects for the exact failed plan
         id: compiler_seed
         uses: ./.github/actions/lean-report-cache
@@ -398,24 +408,31 @@ jobs:
               values[name]={'files':len(sizes),'bytes':sum(sizes)}
           (result/'compiler-restored.json').write_text(json.dumps({'action':os.environ['RESTORE_OUTCOME'],'outputs':values})+'\n')
           PY
-      - name: Preserve original warm cache and compiler receipts before the gate
+      - name: Restore the original source before invoking its default Make entry
+        run: |
+          set -eu
+          git restore -- .github/scripts/restore_report_progress.py
+          test "$(git hash-object .github/scripts/restore_report_progress.py)" = b4d993cd69ca2678f5ebc7549eaa7bb0b5f035b2
+          test -z "$(git status --porcelain)"
+          df -h . > "$RUNNER_TEMP/retirement-results/disk-after-restore.txt"
+      - name: Preserve original warm cache and compiler receipts before the default test
         uses: actions/upload-artifact@v6
         with:
-          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request-preparation
+          name: retired-default-macos-26-test-preparation
           path: ${{ runner.temp }}/retirement-results
           if-no-files-found: error
           retention-days: 14
-      - name: Run the original public gate using the recovered inputs
+      - name: Run the original public make test using the recovered inputs
         env:
           LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_RESTORE_ARTIFACTS: 'true'
-        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --restored-public-gate
+        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --restored-default-test
       - name: Preserve receipts and raw outputs
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-public-make-${{ matrix.runner }}-${{ matrix.case }}
+          name: retired-default-macos-26-test
           path: ${{ runner.temp }}/retirement-results
           if-no-files-found: error
           retention-days: 14
