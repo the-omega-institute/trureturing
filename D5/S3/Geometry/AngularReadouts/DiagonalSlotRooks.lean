@@ -107,7 +107,7 @@ theorem board_edge_bound (k : ℕ) : (boardEdges k).card ≤ 2*k^3+k^2 := by
     _ ≤ _ := bound
     _ = _ := by ring
 
-private theorem board_ok (k : ℕ) (a : Fin (Area k+k) → Bool) :
+theorem board_ok (k : ℕ) (a : Fin (Area k+k) → Bool) :
     independent (boardEdges k) a ↔ (ThreeLiteralWireContraction.toCNF (markedBoard k)).eval a=true := by
   classical
   rw [marked_iff]

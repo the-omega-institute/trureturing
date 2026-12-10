@@ -25,9 +25,11 @@ private def reset := seq (StackWords.clear (k:=17) 0) (StackControl.write 0 fall
 private def yes := StackControl.widenLeft (B:=Sum Bool (StackControl.WriteLabel fallback)) (stop 17 true)
 private def no := StackControl.widenRight (A:=Unit) reset
 private def normalize := StackControl.choose test yes no
-def writer := seq normalize (StackFrame.lift workSlot KleinOctantSATBipyramidFileWriter.writer)
-def encoding := (StackControl.chooseEncoding testEncoding
-  (Encoding.unit.sum (Encoding.bool.sum (StackControl.writeEncoding fallback)))).sum KleinOctantSATBipyramidFileWriter.encoding
+def withSelected {A : Type} (p : Program 8 A) := seq normalize (StackFrame.lift workSlot p)
+def selectedEncoding {A : Type} (enc : Encoding A) := (StackControl.chooseEncoding testEncoding
+  (Encoding.unit.sum (Encoding.bool.sum (StackControl.writeEncoding fallback)))).sum enc
+def writer := withSelected KleinOctantSATBipyramidFileWriter.writer
+def encoding := selectedEncoding KleinOctantSATBipyramidFileWriter.encoding
 
 private def orig (w : Word) : Registers 17 := fun j => if j=0 then w else []
 
@@ -101,16 +103,29 @@ private theorem compiled_input {A : Type} (p : Program 17 A) (enc : Encoding A) 
     {t : ℕ} {rs : Registers 17} (h : Exec p p.start (orig w) t (true,rs)) :
     StackMachine.runInput (compile p enc) t w=some (true,rs) := compile_exec enc h
 
+/-- The same graph selection and malformed-input fallback feed both graph writers. -/
+theorem selected_run {A : Type} (p : Program 8 A) (enc : Encoding A) (w : Word)
+    {c : ℕ} {out : Word} (valid : ∃ s≤c*((file (selectGraph w)).length+1)^2, ∃ r,
+      Exec p p.start (KleinOctantSATBipyramidFileWriter.initial (file (selectGraph w))) s (true,r) ∧ r 0=out) :
+    ∃ t s r, t≤2000*(w.length+1)^2+6*w.length+100 ∧
+      (s≤c*(w.length+1)^2 ∨ s≤c*43^2) ∧
+      StackMachine.runInput (compile (withSelected p) (selectedEncoding enc)) (t+s) w=some (true,r) ∧ r 0=out := by
+  obtain ⟨t,ht,mid,norm,ready,size⟩ := normalize_run w
+  obtain ⟨s,hs,r,h,value⟩ := valid
+  obtain ⟨last,body,pull,_⟩ := StackFrame.exec_lift workSlot (by decide +revert) _ h mid ready
+  have run := exec_seq normalize (StackFrame.lift workSlot p) norm body
+  refine ⟨t,s,last,ht,?_,compiled_input (withSelected p) (selectedEncoding enc) w run,(congrFun pull 0).trans value⟩
+  rcases size with same|fallback
+  · exact Or.inl (same ▸ hs)
+  · rw [fallback] at hs
+    exact Or.inr hs
+
 theorem transducer_run (w : Word) : ∃ t r, t≤4000*(w.length+1)^2+3330000 ∧
     StackMachine.runInput (compile writer encoding) t w=some (true,r) ∧ r 0=reduce w := by
-  obtain ⟨t,ht,mid,norm,ready,size⟩ := normalize_run w
-  obtain ⟨s,hs,r,h,out⟩ := KleinOctantSATBipyramidFileWriter.valid_run (selectGraph w)
-  obtain ⟨last,body,pull,_⟩ := StackFrame.exec_lift workSlot (by decide +revert) _ h mid ready
-  have run := exec_seq normalize (StackFrame.lift workSlot KleinOctantSATBipyramidFileWriter.writer) norm body
-  have ok : Exec writer writer.start (orig w) (t+s) (true,last) := run
-  refine ⟨t+s,last,?_,compiled_input writer encoding w ok,?_⟩
-  · rcases size with size|size <;> rw [size] at hs <;> nlinarith only [ht,hs,Nat.zero_le w.length,Nat.zero_le (w.length^2)]
-  · exact (congrFun pull 0).trans out
+  obtain ⟨t,s,r,ht,hs,run,out⟩ := selected_run _ KleinOctantSATBipyramidFileWriter.encoding w
+    (KleinOctantSATBipyramidFileWriter.valid_run (selectGraph w))
+  refine ⟨t+s,r,?_,run,out⟩
+  rcases hs with hs|hs <;> nlinarith only [ht,hs,Nat.zero_le w.length,Nat.zero_le (w.length^2)]
 
 theorem reduce_polytime : PolyTime reduce := by
   apply StackCompile.polyTime_of_stack (compile writer encoding) (fun L => 4000*(L+1)^2+3330000)
