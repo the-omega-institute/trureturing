@@ -6,6 +6,17 @@
    utility: none
    digest: Constancy of the common-anchor signed angle criterion between grid points. -/
 
+/-
+admission_basis: escape-witness
+proof_shape: content (signed_angle_criterion_iff_on_grid_cell)
+escape_witness: sin_ne_zero_of_not_mem_grid. A zero of sin(d * x) in (0, π),
+for 0 < d ≤ N, gives a grid witness with denominator d and a natural numerator
+obtained by bounding the integer zero index between 0 and d. This exclusion
+feeds the intermediate-value argument for sign constancy and the tests that
+compare cosines when a sine vanishes.
+Direct frozen dependencies: none.
+-/
+
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -118,7 +129,7 @@ private theorem zero_sin_and_sign_cos_on_grid_cell {N d : ℕ} (hdN : d ≤ N)
 /-- Every sign and conditional cosine test used by the signed angle criterion
 has the same value at any two angles in a connected part of the grid complement.
 The coefficients may be any fixed reals, including the prescribed signs `±1`. -/
-theorem sign_tests_on_grid_cell {ι : Type*} {N : ℕ} (q : ι → ℕ)
+private theorem sign_tests_on_grid_cell {ι : Type*} {N : ℕ} (q : ι → ℕ)
     (hq : ∀ j, q j ≤ N) (signFull : ℝ) (signReturn : ι → ℝ)
     {U : Set ℝ} (hU : IsPreconnected U) (hinside : U ⊆ Ioo (0 : ℝ) Real.pi)
     (hgrid : Disjoint U (angleGrid N)) {x y : ℝ} (hx : x ∈ U) (hy : y ∈ U) :
@@ -130,7 +141,6 @@ theorem sign_tests_on_grid_cell {ι : Type*} {N : ℕ} (q : ι → ℕ)
     (∀ j, sign (b x j) = sign (b y j)) ∧
     (∀ j, sign (b x j * s x) = sign (b y j * s y)) ∧
     ((s x = 0 ∧ 0 < c x) ↔ (s y = 0 ∧ 0 < c y)) ∧
-    (∀ j, sign (c x * b x j - a x j * s x) = sign (c y * b y j - a y j * s y)) ∧
     (∀ j, sign (b x j * (c x * b x j - a x j * s x)) =
       sign (b y j * (c y * b y j - a y j * s y))) ∧
     (∀ j, (b x j = 0 ∧ a x j < 0) ↔ (b y j = 0 ∧ a y j < 0)) ∧
@@ -157,7 +167,7 @@ theorem sign_tests_on_grid_cell {ι : Type*} {N : ℕ} (q : ι → ℕ)
     dsimp [b, a]
     rw [Real.sin_sub]
     ring
-  refine ⟨hs, hb, ?_, ?_, hmixSign, ?_, ?_, ?_⟩
+  refine ⟨hs, hb, ?_, ?_, ?_, ?_, ?_⟩
   · intro j
     rw [sign_mul (b x j) (s x), sign_mul (b y j) (s y), hb j, hs]
   · simpa only [s, c, one_mul, sign_eq_one_iff] using
@@ -193,7 +203,7 @@ theorem signed_angle_criterion_iff_on_grid_cell {ι : Type*} {N : ℕ} (q : ι �
     signedAngleCriterion (s x) (c x) (b x) (a x) ↔
       signedAngleCriterion (s y) (c y) (b y) (a y) := by
   intro s c b a
-  obtain ⟨hs, hb, hbs, hR0, _, hR1, hD0, hD2⟩ :=
+  obtain ⟨hs, hb, hbs, hR0, hR1, hD0, hD2⟩ :=
     sign_tests_on_grid_cell q hq signFull signReturn hU hinside hgrid hx hy
   change sign (s x) = sign (s y) at hs
   change ∀ j, sign (b x j) = sign (b y j) at hb
