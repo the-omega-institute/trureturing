@@ -1,4 +1,4 @@
-name: Reproduce both original Lean research and cache readers after withdrawing their aggregate rule
+name: Verify proof edges and Lake cache readers on the cleaned 82-rule tree
 on: workflow_dispatch
 permissions:
   actions: read
@@ -72,8 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize-chain.py 66
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-readers.py
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/lean-reader-replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
