@@ -334,8 +334,7 @@ $1,t$. Apply a controlled phase to the two middle qubits to obtain
 the second state. Both states have zero CMI. The overlapping
 two-site marginals differ by order $t^3$, and the full states
 differ by order $t^2$. Replacer channels transfer these distances to
-the paired Choi experiment. For arbitrary mixed Markov pairs, the
-sharp exponent remains open between $1/2$ and $2/3$.
+the paired Choi experiment.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1936)
 
 ## Sharp stability for pure quantum Markov states
@@ -457,6 +456,61 @@ marginal estimates gives the two-thirds rate. A comparison to a state
 whose sectors all have a one-dimensional factor obeys a linear bound
 throughout dimension four.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1946)
+
+## Linear stability with a commuting link per sector
+
+For each positive-weight Markov sector write its two normalized
+link states as $\alpha_{AL}$ and $\beta_{RC}$, with factor marginals
+$P=\alpha_L$ and $Q=\beta_R$. Suppose every such sector of both states
+satisfies $[\alpha_{AL},I_A\otimes P]=0$ or
+$[\beta_{RC},Q\otimes I_C]=0$. Then
+$T(\rho,\sigma)\le\min\{1,(d_B^4+2d_B^3)\epsilon\}$.
+The sector decompositions and the commuting sides may differ. The
+bound covers singular and noncommuting middle marginals and its
+constant is independent of both endpoint dimensions.
+
+The conditional operator for a commuting link has matrix blocks
+of trace norm at most one in any eigenbasis of its sector's middle
+marginal. For two sectors with the same orientation, two ordered
+product identities let the larger outer weight control each
+rectangular output block. For opposite orientations the two
+conditionals give a direct product difference identity. This covers
+sectors with two nontrivial factors, for example an entangled link
+with a maximally mixed factor marginal. The exponent is optimal
+when either endpoint is nontrivial.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1948)
+
+## The sharp exponent at fixed middle dimension
+
+Let $d_B=\dim B$ and $n=\lfloor\sqrt{d_B}\rfloor$. For arbitrary
+exact quantum Markov pairs, including different HJPW decompositions
+and noncommuting or singular middle marginals,
+\[
+T(\rho,\sigma)\le\min\{1,27d_B^4\epsilon^{n/(2n-1)}\},
+\qquad
+\epsilon=\max\{T(\rho_{AB},\sigma_{AB}),T(\rho_{BC},\sigma_{BC})\}.
+\]
+The constant is independent of both endpoint dimensions. The upper
+bound also holds when $n$ is any common bound on the smaller factor
+dimension in each supported Markov sector.
+
+The proof compares two filtered products of the observed marginals
+in the separate middle eigenbases. The two intermediate weights
+multiply to the product of the outer weights. An interval without
+an intermediate weight controls the first approximation error.
+Collecting the second error by intermediate weight makes it
+estimable from an observed marginal even when the middle
+eigenbases differ.
+
+For $n\ge2$, a reflection on two adjacent anti-diagonals of an
+$n\times n$ middle tensor sector gives local error of order
+$z^{2n-1}$ and global error of order $z^n$. The exponent is sharp
+when both endpoint dimensions are at least two. It is $2/3$ for
+middle dimensions four through eight and $3/5$ for nine through
+fifteen. In dimensions at most three the exponent is one. Over
+unbounded middle dimensions, Gao–Yu's $1/2$ is the optimal power,
+and the precise dimension-uniform modulus remains open.
+[Proof, attribution and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1951)
 
 ## Verified locator
 
