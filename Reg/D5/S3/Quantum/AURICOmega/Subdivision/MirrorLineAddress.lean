@@ -1,0 +1,407 @@
+import D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.UniverseSingleReadout
+import Mathlib.Algebra.Field.ULift
+import Mathlib.Algebra.Order.Ring.InjSurj
+import Mathlib.Algebra.Polynomial.SpecificDegree
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.FieldTheory.Minpoly.Field
+
+/-! Source-realized audits of the mirror-line module. Each registration reads one clause of the
+public statement: the upper endpoint comparison of the conjugate region, the clause `q = 1` of the
+mirror-line classification, the mirror-line side of the face reduction, and the clause `a = b` of
+the face classification. -/
+
+set_option autoImplicit false
+noncomputable section
+
+namespace Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open LeanInformationAudit IntermediateField Polynomial
+
+universe u v
+
+/-- `ULift ℚ` as a linearly ordered field in every universe. -/
+private instance (priority := low) uliftRatStrictOrderedRing :
+    IsStrictOrderedRing (ULift.{v} ℚ) :=
+  Function.Injective.isStrictOrderedRing ULift.down rfl rfl (fun _ _ => rfl) (fun _ _ => rfl)
+    .rfl .rfl
+
+private abbrev Q := ULift.{u} ℚ
+
+private def castQ : Q.{u} →+* ℝ := (Rat.castHom ℝ).comp ULift.ringEquiv.toRingHom
+
+private theorem castQ_up (q : ℚ) : castQ.{u} (ULift.up q) = (q : ℝ) := rfl
+
+private def liftQ : Q.{u} →+* Q.{v} :=
+  ULift.ringEquiv.symm.toRingHom.comp ULift.ringEquiv.toRingHom
+
+private theorem liftQ_up (q : ℚ) : liftQ.{u, v} (ULift.up q) = ULift.up q := rfl
+
+namespace Region
+
+set_option linter.checkUnivs false in
+/-- Parameters: the source field, the ordered target field, the homomorphism and the region
+constant `d`. State: the source element `t`. Observation: `d ≤ σ t`. -/
+abbrev Params := Σ K : Type u, Σ _ : Field K, Σ L : Type v, Σ fL : Field L,
+  Σ _ : LinearOrder L, Σ _ : (letI := fL; K →+* L), L
+
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature Params.{u, v} (fun p => p.1) (fun _ => Bool)
+
+def actual : Realization family.{u, v} :=
+  realize family (fun _ p s => letI := p.2.1; letI := p.2.2.2.1; letI := p.2.2.2.2.1;
+    decide (p.2.2.2.2.2.2 ≤ p.2.2.2.2.2.1 s)) (fun e => nomatch e)
+
+def rejected : Realization family.{u, v} :=
+  realize family (fun _ _ _ => false) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family.{u, v}
+  Law r := ∀ {K : Type u} {L : Type v} [fK : Field K] [fL : Field L] [lo : LinearOrder L]
+    [IsStrictOrderedRing L] (σ : K →+* L) (lam : K) {d : L}, 2 ≤ d →
+    d ^ 2 ≤ -σ lam * (3 * d - 2) → ∀ {t₀ t : K}, (σ t₀ ≤ 2 / d - 1 ∨ d ≤ σ t₀) →
+    Relation.ReflTransGen (fun x y : K => y = lam * (x - 2) ∨ y = 2 / x - 1) t₀ t →
+    σ t ≤ 2 / d - 1 ∨ r.readout () ⟨K, fK, L, fL, lo, σ, d⟩ t = true
+
+theorem rejected_law : ¬ arena.{u, v}.Law rejected := by
+  intro h
+  have := h (K := Q.{u}) (L := Q.{v}) liftQ (ULift.up (-10)) (d := ULift.up 3)
+    (by change (2 : ℚ) ≤ 3; norm_num)
+    (by change (3 : ℚ) ^ 2 ≤ -(-10) * (3 * 3 - 2); norm_num)
+    (t₀ := ULift.up 3) (t := ULift.up 3)
+    (Or.inr (by change (3 : ℚ) ≤ 3; norm_num)) Relation.ReflTransGen.refl
+  simp only [rejected, realize, Bool.false_eq_true, or_false] at this
+  change (3 : ℚ) ≤ 2 / 3 - 1 at this
+  norm_num at this
+
+theorem dependence : ObservationalDependence family.{u, v} actual := by
+  intro _
+  refine ⟨⟨Q.{u}, inferInstance, Q.{v}, inferInstance, inferInstance, liftQ, ULift.up 3⟩,
+    ULift.up 3, ULift.up 0, ?_⟩
+  change decide ((3 : ℚ) ≤ 3) ≠ decide ((3 : ℚ) ≤ 0)
+  decide
+
+def source : Registration arena.{u, v} (type_of% @conj_region_of_reachable.{u, v}) where
+  actual := actual
+  bridge := by simp only [actual, realize, decide_eq_true_eq]
+  variation := ⟨by simpa only [arena, actual, realize, decide_eq_true_eq] using
+    @conj_region_of_reachable.{u, v}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@conj_region_of_reachable.{u, v}) (Realization family.{u, v}) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.conj_region_of_reachable.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.Region.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u, v}⟩
+  objectArena := .source ⟨arena.{u, v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u, v} ⟨source.{u, v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family.{u, v} actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+    definition := none
+    coordinates := #[0, 1, 6, 8]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg", "arg"]
+      booleanPredicate := true }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Region
+
+namespace Hits
+
+/-- No parameters. State: the rational starting point `q`. Observation: `q = 1`. -/
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℚ) (fun _ => Bool)
+
+def actual : Realization family :=
+  realize family (fun _ _ q => decide (q = 1)) (fun e => nomatch e)
+
+def rejected : Realization family :=
+  realize family (fun _ _ _ => false) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family
+  Law r := ∀ {lam : ℝ}, (lam ≤ 0 ∨ ∃ σ : ℚ⟮lam⟯ →+* ℝ, σ (AdjoinSimple.gen ℚ lam) < -1) →
+    ∀ (q : ℚ),
+    (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+      r.readout () () q = true ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2
+
+theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have := (h (lam := -2) (Or.inl (by norm_num)) 1).1 ⟨0, Or.inl (by simp)⟩
+  simp only [rejected, realize, Bool.false_eq_true, false_or] at this
+  obtain ⟨k, hk⟩ := this
+  norm_num at hk
+
+theorem dependence : ObservationalDependence family actual := by
+  intro _
+  refine ⟨(), 1, 0, ?_⟩
+  change decide ((1 : ℚ) = 1) ≠ decide ((0 : ℚ) = 1)
+  decide
+
+def source : Registration arena (type_of% @mirrorStep_hits_iff) where
+  actual := actual
+  bridge := by simp only [actual, realize, decide_eq_true_eq]
+  variation := ⟨by simpa only [arena, actual, realize, decide_eq_true_eq] using
+    @mirrorStep_hits_iff, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@mirrorStep_hits_iff) (Realization family) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.mirrorStep_hits_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.Hits.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := true }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Hits
+
+namespace Reduction
+
+/-- Parameters: the constant `lam` and the coordinate `b`. State: the coordinate `a`.
+Observation: whether the mirror-line reading of `a / b` reaches `1` or `2`. -/
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (ℝ × ℝ) (fun _ => ℝ) (fun _ => Prop)
+
+def actual : Realization family :=
+  realize family (fun _ p a => ∃ n : ℕ, (mirrorStep p.1)^[n] (a / p.2) = 1 ∨
+    (mirrorStep p.1)^[n] (a / p.2) = 2) (fun e => nomatch e)
+
+def rejected : Realization family :=
+  realize family (fun _ _ _ => False) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family
+  Law r := ∀ {lam : ℝ}, 0 < lam → ∀ {a b : ℝ}, 0 < a → 0 < b →
+    ∀ {P : ℝ × ℝ × ℝ}, (P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) →
+    ((∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
+      r.readout () (lam, b) a)
+
+theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have := (h (lam := 1) one_pos (a := 1) (b := 1) one_pos one_pos (P := (1, 1, 1))
+    (Or.inl rfl)).1 ⟨0, Or.inr ⟨rfl, rfl⟩⟩
+  exact this
+
+theorem dependence : ObservationalDependence family actual := by
+  intro _
+  refine ⟨(0, 1), 1, -1, fun he => ?_⟩
+  have h1 : ∃ n : ℕ, (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 1 ∨ (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 2 :=
+    ⟨0, Or.inl (by norm_num)⟩
+  change (∃ n : ℕ, (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 1 ∨ (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 2) =
+    (∃ n : ℕ, (mirrorStep 0)^[n] ((-1 : ℝ) / 1) = 1 ∨ (mirrorStep 0)^[n] ((-1 : ℝ) / 1) = 2) at he
+  rw [he, show ((-1 : ℝ) / 1) = ((-1 : ℚ) : ℝ) by norm_num,
+    mirrorStep_hits_iff (Or.inl le_rfl)] at h1
+  rcases h1 with h | ⟨k, hk⟩
+  · norm_num at h
+  · have habs := congrArg abs hk
+    rw [abs_mul, abs_mul, abs_pow] at habs
+    norm_num at habs
+    have : (1 : ℚ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
+    linarith
+
+def source : Registration arena (type_of% @face_hits_iff_mirror) where
+  actual := actual
+  bridge := by simp only [actual, realize]
+  variation := ⟨by simpa only [arena, actual, realize] using
+    @face_hits_iff_mirror, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@face_hits_iff_mirror) (Realization family) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.face_hits_iff_mirror.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.Reduction.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+    definition := none
+    coordinates := #[0, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reduction
+
+/-- `√2` is a root of the minimal polynomial `X ^ 2 - 2` of `√2` over `ℚ`. -/
+private theorem minpoly_sqrt_two : minpoly ℚ (√2 : ℝ) = X ^ 2 - C 2 := by
+  have hmon : (X ^ 2 - C 2 : ℚ[X]).Monic := by
+    exact monic_X_pow_sub_C 2 (by norm_num)
+  have hdeg : (X ^ 2 - C 2 : ℚ[X]).natDegree = 2 := by
+    rw [natDegree_X_pow_sub_C]
+  refine (minpoly.eq_of_irreducible_of_monic ?_ ?_ hmon).symm
+  · apply irreducible_of_degree_le_three_of_not_isRoot
+    · rw [hdeg]; decide
+    · intro x hx
+      simp only [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hx
+      apply irrational_sqrt_two
+      refine ⟨|x|, ?_⟩
+      rw [Rat.cast_abs, ← Real.sqrt_sq_eq_abs]
+      congr 1
+      exact_mod_cast hx
+  · simp [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+
+/-- An embedding of `ℚ⟮√2⟯` into the reals sending `√2` to `-√2`. -/
+private theorem exists_conj_sqrt_two :
+    ∃ σ : ℚ⟮(√2 : ℝ)⟯ →+* ℝ, σ (AdjoinSimple.gen ℚ (√2 : ℝ)) < -1 := by
+  have hint : IsIntegral ℚ (√2 : ℝ) := by
+    refine ⟨X ^ 2 - C 2, monic_X_pow_sub_C 2 (by norm_num), ?_⟩
+    simp [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+  have hmem : (-√2 : ℝ) ∈ (minpoly ℚ (√2 : ℝ)).aroots ℝ := by
+    rw [mem_aroots, minpoly_sqrt_two]
+    refine ⟨X_pow_sub_C_ne_zero (by norm_num) 2, ?_⟩
+    simp [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+  refine ⟨((algHomAdjoinIntegralEquiv ℚ hint).symm ⟨-√2, hmem⟩ : ℚ⟮(√2 : ℝ)⟯ →ₐ[ℚ] ℝ), ?_⟩
+  rw [RingHom.coe_coe, algHomAdjoinIntegralEquiv_symm_apply_gen]
+  have : (1 : ℝ) < √2 := by
+    rw [show (1 : ℝ) = √1 by simp]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  linarith
+
+namespace Face
+
+/-- Parameter: the coordinate `b`. State: the coordinate `a`. Observation: `a = b`. -/
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature ℝ (fun _ => ℝ) (fun _ => Bool)
+
+def actual : Realization family :=
+  realize family (fun _ b a => decide (a = b)) (fun e => nomatch e)
+
+def rejected : Realization family :=
+  realize family (fun _ _ _ => false) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family
+  Law r := ∀ {lam : ℝ}, 0 < lam → ∀ (σ : ℚ⟮lam⟯ →+* ℝ), σ (AdjoinSimple.gen ℚ lam) < -1 →
+    ∀ {a b : ℝ}, 0 < a → 0 < b → (∃ q : ℚ, a / b = q) → ∀ {P : ℝ × ℝ × ℝ},
+    (P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) →
+    ((∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
+      r.readout () b a = true ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b)
+
+theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  obtain ⟨σ, hσ⟩ := exists_conj_sqrt_two
+  have hpos : (0 : ℝ) < √2 := by positivity
+  have := (h hpos σ hσ (a := 1) (b := 1) one_pos one_pos ⟨1, by norm_num⟩ (P := (1, 1, 1))
+    (Or.inl rfl)).1 ⟨0, Or.inr ⟨rfl, rfl⟩⟩
+  simp only [rejected, realize, Bool.false_eq_true, false_or] at this
+  obtain ⟨k, hk⟩ := this
+  norm_num at hk
+
+theorem dependence : ObservationalDependence family actual := by
+  intro _
+  refine ⟨1, 1, 2, ?_⟩
+  change decide ((1 : ℝ) = 1) ≠ decide ((2 : ℝ) = 1)
+  simp
+
+def source : Registration arena (type_of% @face_hits_iff) where
+  actual := actual
+  bridge := by simp only [actual, realize, decide_eq_true_eq]
+  variation := ⟨by simpa only [arena, actual, realize, decide_eq_true_eq] using
+    @face_hits_iff, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@face_hits_iff) (Realization family) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.face_hits_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.Face.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+    definition := none
+    coordinates := #[5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := true }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Face
+
+end Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
