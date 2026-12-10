@@ -5,7 +5,9 @@
    anchors: []
    digest: A fiber-constant map factors uniquely through a split surjection. -/
 
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
 
 /- Library-search audit trail (2026-08-23):
    * Repository search found `DynamicsDescent.dynamics_descends_iff`, which is
@@ -15,6 +17,10 @@ import Mathlib.Logic.Function.Basic
    * Pinned Mathlib has no exact existence-and-uniqueness theorem of this shape.
      The exact supporting hits `Function.RightInverse.surjective` and
      `Function.Surjective.injective_comp_right` are applied below. -/
+
+@[expose] public section
+
+set_option backward.privateInPublic true
 
 namespace D5.S0.Rewriting.Quotients.SplitSurjectionFactorization
 
