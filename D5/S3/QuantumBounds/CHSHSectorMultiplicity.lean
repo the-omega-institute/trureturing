@@ -509,7 +509,7 @@ theorem twoPointMultiplicity (N : ℝ) (hN : 0 < N)
     rw [hsign] at hd
     change 2 * Module.finrank ℂ (sector C (-((4 : ℝ) : ℂ))) = _ at hd
     rw [hcast, lowerEndpoint A₀ A₁ B₀ B₁ hA₀ hA₁ hB₀ hB₁] at hd
-    rw [if_pos (rfl : (0 : ℝ) = 0)]
+    rw [ite_eq_left (rfl : (0 : ℝ) = 0)]
     change 2 * Module.finrank ℂ (eigenspace (S).toLin' 0) = _
     rwa [eigenspace_zero]
   · have hz' : (s : ℂ) ≠ 0 := by exact_mod_cast hz
