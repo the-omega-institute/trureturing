@@ -42,7 +42,7 @@ larger size.”
 
 > A natural question that arises is whether oriented Cayley graphs over non-abelian groups can admit MST on a transfer set of size greater than 4.
 
-[Published question](https://arxiv.org/html/2612.14991v1#S7.I1.ix2.p1.1)
+[Published question](https://arxiv.org/html/2612.14991v1#S7.I1.ix2.p1.1) · [ArXiv v1](https://arxiv.org/abs/2612.14991v1) · [DOI 10.48550/arXiv.2612.14991](https://doi.org/10.48550/arXiv.2612.14991)
 
 ## Bounded literature check
 
