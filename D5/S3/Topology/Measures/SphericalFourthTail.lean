@@ -57,7 +57,7 @@ theorem maxCount_le (d : ℕ) (t : ℝ) : maxCount d t ≤ d := by
   classical
   exact Nat.findGreatest_le _
 
-private theorem maxCount_mul (d : ℕ) (t : ℝ) : (maxCount d t : ℝ) * t ≤ 1 := by
+theorem maxCount_mul (d : ℕ) (t : ℝ) : (maxCount d t : ℝ) * t ≤ 1 := by
   classical
   exact Nat.findGreatest_spec (P := fun j : ℕ => (j : ℝ)*t ≤ 1)
     (Nat.zero_le d) (by simp)
@@ -149,7 +149,7 @@ theorem lowerEnergy_sub {d j k : ℕ} {t : ℝ} (hj : j < d) (hk : k < d) :
   field_simp [ne_of_gt (sub_pos.mpr hj'), ne_of_gt (sub_pos.mpr hk')]
   ring
 
-private theorem lowerEnergy_step_pos {d j : ℕ} {t : ℝ} (hj : j+1 < d)
+theorem lowerEnergy_step_pos {d j : ℕ} {t : ℝ} (hj : j+1 < d)
     (ht : 1 / (d : ℝ) < t) : 0 < lowerEnergy d t (j+1) - lowerEnergy d t j := by
   have hj' : (j : ℝ)+1 < d := by exact_mod_cast hj
   have hd : 0 < (d : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) j]
@@ -257,7 +257,7 @@ private theorem counted_two_values {d : ℕ} (s : Finset (Fin d)) {a b t : ℝ}
   ext i
   by_cases hi : i ∈ s <;> simp [counted, hi, ha, not_le.mpr hb]
 
-private theorem lower_profile {d j : ℕ} {t : ℝ} (hj : j < d) (hjt : (j : ℝ)*t ≤ 1)
+theorem lower_profile {d j : ℕ} {t : ℝ} (hj : j < d) (hjt : (j : ℝ)*t ≤ 1)
     (ht : 1/(d : ℝ) < t) :
     ∃ y : Fin d → ℝ, simplex y ∧ energy y = lowerEnergy d t j ∧ (counted t y).card = j := by
   have hj' : (j : ℝ) < d := by exact_mod_cast hj
@@ -279,7 +279,7 @@ private theorem lower_profile {d j : ℕ} {t : ℝ} (hj : j < d) (hjt : (j : ℝ
     field_simp [ne_of_gt (sub_pos.mpr hj')]
   · rw [counted_two_values _ le_rfl hbt, card_prefix hj.le]
 
-private theorem uniform_profile {d : ℕ} {t : ℝ} (hd : 0 < d) (ht : t ≤ 1/(d : ℝ)) :
+theorem uniform_profile {d : ℕ} {t : ℝ} (hd : 0 < d) (ht : t ≤ 1/(d : ℝ)) :
     ∃ y : Fin d → ℝ, simplex y ∧ energy y = 1/(d : ℝ) ∧ (counted t y).card = d := by
   have hd' : 0 < (d : ℝ) := by exact_mod_cast hd
   refine ⟨fun _ => 1/(d : ℝ), ⟨fun _ => by positivity, ?_⟩, ?_, ?_⟩
@@ -289,7 +289,7 @@ private theorem uniform_profile {d : ℕ} {t : ℝ} (hd : 0 < d) (ht : t ≤ 1/(
   · rw [show counted t (fun _ : Fin d => 1/(d : ℝ)) = Finset.univ by ext i; simp only [counted, Finset.mem_filter, ht, and_true]]
     simp
 
-private theorem upper_profile {d k : ℕ} {t : ℝ} (hk : 1 ≤ k) (hkd : k ≤ d)
+theorem upper_profile {d k : ℕ} {t : ℝ} (hk : 1 ≤ k) (hkd : k ≤ d)
     (hkt : (k : ℝ)*t ≤ 1) (ht : 0 < t) :
     ∃ y : Fin d → ℝ, simplex y ∧ energy y = upperEnergy t k ∧ (counted t y).card = k := by
   classical
@@ -333,7 +333,7 @@ private theorem upper_profile {d k : ℕ} {t : ℝ} (hk : 1 ≤ k) (hkd : k ≤ 
       simp [counted, hy₀, hr, hi₀]
     · by_cases his : i ∈ s <;> simp [counted, y, v, hi, his, not_le.mpr ht]
 
-private theorem plate_profile {d : ℕ} {t : ℝ} (hd : 0 < d) (hK : maxCount d t < d ↔ 1/(d : ℝ) < t) :
+theorem plate_profile {d : ℕ} {t : ℝ} (hd : 0 < d) (hK : maxCount d t < d ↔ 1/(d : ℝ) < t) :
     ∃ y : Fin d → ℝ, simplex y ∧ energy y = plateauStart d t ∧
       (counted t y).card = maxCount d t := by
   by_cases ht : 1/(d : ℝ) < t
@@ -406,7 +406,7 @@ private theorem boundary_exists {d : ℕ} {t c : ℝ} (hd : 0 < d)
       (by have := (maxCount_lt_iff hd).2 ht; omega) ht
     exact ⟨_, Or.inl ⟨0, hK, ht, ⟨heq.ge, by linarith⟩, rfl⟩⟩
 
-private theorem mix_parameters {a b c : ℝ} (hc : c ∈ Icc a b) :
+theorem mix_parameters {a b c : ℝ} (hc : c ∈ Icc a b) :
     ∃ w ∈ Icc (0 : ℝ) 1, (1-w)*a+w*b = c := by
   rcases eq_or_lt_of_le (hc.1.trans hc.2) with hab | hab
   · exact ⟨0, ⟨le_rfl, zero_le_one⟩, by linarith [hc.1, hc.2]⟩
@@ -511,7 +511,7 @@ private theorem measurable_flip {d : ℕ} (j : Fin d) :
   intro i
   by_cases h : i = j <;> simp only [h, ite_true, ite_false] <;> fun_prop
 
-private theorem measurable_event {d : ℕ} (i : Fin d) (t : ℝ) :
+theorem measurable_event {d : ℕ} (i : Fin d) (t : ℝ) :
     MeasurableSet {x : Fin d → ℝ | t ≤ (x i)^2} :=
   measurableSet_le measurable_const (by fun_prop)
 
@@ -519,7 +519,7 @@ private theorem measurable_fourthSum {d : ℕ} : Measurable (fourthSum : (Fin d 
   unfold fourthSum
   fun_prop
 
-private theorem integral_perm {d : ℕ} {μ : Measure (Fin d → ℝ)} (h : SphereLaw μ)
+theorem integral_perm {d : ℕ} {μ : Measure (Fin d → ℝ)} (h : SphereLaw μ)
     (σ : Equiv.Perm (Fin d)) {f : (Fin d → ℝ) → ℝ} (hf : Measurable f) :
     (∫ x, f (fun i => x (σ i)) ∂μ) = ∫ x, f x ∂μ := by
   rw [← integral_map (measurable_perm σ).aemeasurable hf.aestronglyMeasurable, h.perm σ]
@@ -675,7 +675,7 @@ private theorem orbit_flip {d : ℕ} (a : Fin d → ℝ) : SignInvariant (orbit 
   rw [orbit, Measure.map_map (measurable_flip j) hm, heq, ← Measure.map_map hm Measurable.of_discrete,
     uniform_map e]
 
-private def rootProfile {d : ℕ} (y : Fin d → ℝ) (i : Fin d) : ℝ := Real.sqrt (y i)
+def rootProfile {d : ℕ} (y : Fin d → ℝ) (i : Fin d) : ℝ := Real.sqrt (y i)
 
 private theorem orbit_square {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (p : OrbitIndex d) :
     squared (orbitPoint (rootProfile y) p) = fun i => y (p.perm i) := by
@@ -756,6 +756,37 @@ private theorem mix_stats {d : ℕ} {a b : Fin d → ℝ} {w : ℝ} (ha : simple
       Measure.map_smul _ (measurable_flip j).aemeasurable, orbit_flip _ j, orbit_flip _ j]
   · rw [mixIntegral (integrable_fourthSum hA) (integrable_fourthSum hB), hAe, hBe]
   · rw [mixIntegral (integrable_countFun hA t) (integrable_countFun hB t), hAc, hBc]
+
+/-- A signed-permutation orbit of a simplex profile is spherical and preserves
+the closed threshold count almost surely. -/
+theorem orbit_root_count {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (t : ℝ) :
+    SphereLaw (orbit (rootProfile y)) ∧
+      ∀ᵐ x ∂orbit (rootProfile y), (counted t (squared x)).card = (counted t y).card := by
+  have h := (orbit_stats hy t).1
+  refine ⟨h, ?_⟩
+  have hm : Measurable (countFun t : (Fin d → ℝ) → ℝ) := by
+    rw [show countFun t = _ from funext (countFun_eq t)]
+    exact Finset.measurable_sum _ (fun i _ => measurable_const.indicator (measurable_event i t))
+  have hset : MeasurableSet {x : Fin d → ℝ | (counted t (squared x)).card = (counted t y).card} := by
+    convert measurableSet_eq_fun hm (measurable_const :
+      Measurable (fun _ : Fin d → ℝ => ((counted t y).card : ℝ))) using 1
+    ext x
+    simp [countFun]
+  change ∀ᵐ x ∂(orbitUniform d).map (orbitPoint (rootProfile y)),
+    (counted t (squared x)).card = (counted t y).card
+  have hpoint : Measurable (orbitPoint (rootProfile y)) := Measurable.of_discrete
+  rw [ae_map_iff hpoint.aemeasurable hset]
+  exact ae_of_all _ (fun p => by rw [orbit_square hy, perm_count])
+
+/-- Mixing the root profiles preserves spherical and sign symmetry and interpolates
+their fourth moments. -/
+theorem orbitMix_root_moment {d : ℕ} {a b : Fin d → ℝ} {w : ℝ} (ha : simplex a) (hb : simplex b)
+    (hw : w ∈ Icc (0 : ℝ) 1) :
+    let μ := orbitMix (rootProfile a) (rootProfile b) w
+    SphereLaw μ ∧ SignInvariant μ ∧
+      (∫ x, fourthSum x ∂μ) = (1-w)*energy a+w*energy b := by
+  obtain ⟨h, hs, he, _⟩ := mix_stats ha hb hw 0
+  exact ⟨h, hs, he⟩
 
 /-- The possible scaled coordinate fourth moments are exactly the unit-simplex energy
 interval. Each of the three boundary formulas gives the greatest actual closed tail,
