@@ -1,4 +1,4 @@
-name: Exercise the installed PlaybookScript project on both ARM hosts
+name: Measure the standalone WorktreeContract suite with its original registered inputs
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,13 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: 92a07f69236957f0be625955c103ea83f1855893
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: admission-source
-          repository: the-omega-institute/trureturing-harness-ci
-          ref: 0ba82eb5088566bf1a20d7ef4b8581eee47e2136
+          ref: aea1520ced1949579786b235abc2c198e70d3e0c
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -46,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Verify Playbook project installation, rollback and restored commands
+      - name: Measure the Lean report script selection and its input files
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
