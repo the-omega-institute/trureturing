@@ -33,18 +33,19 @@ def measure(label, expected):
 
 assert git("rev-parse", "HEAD") == plan["original"]
 git("update-ref", "refs/remotes/origin/dev", plan["base"])
-findings = set(plan["findings"])
-counts = {"original": measure("original", findings)}
-for item in plan["steps"]:
-    label = str(item["pr"])
-    git("apply", "--index", "--", str(fixture / (label + ".patch")))
-    assert git("write-tree") == item["tree"]
-    git("-c", "user.name=Qualification", "-c", "user.email=qualification@localhost",
-        "commit", "-qm", "Apply reviewed registration and released profile " + label)
-    assert set(item["remove"]) <= findings
-    findings.difference_update(item["remove"])
-    counts[label] = measure(label, findings)
-git("checkout", "-q", "--detach", plan["original"])
-counts["restored"] = measure("restored", set(plan["findings"]))
-(out / "accepted.json").write_text(json.dumps({"platform":platform.system(), "arch":platform.machine(),
-    "original":plan["original"], "final_tree":plan["steps"][-1]["tree"], "counts":counts},indent=2)+"\n")
+queue=json.loads((fixture/'queue.json').read_bytes())
+for item in plan['steps']:
+    git('apply','--index','--',str(fixture/(str(item['pr'])+'.patch')))
+    assert git('write-tree')==item['tree']
+    git('-c','user.name=Qualification','-c','user.email=qualification@localhost','commit','-qm','Apply the previously verified cache component '+str(item['pr']))
+previous=git('rev-parse','HEAD')
+assert git('rev-parse','HEAD^{tree}')==queue['previous_tree']
+counts={'previous':measure('previous',queue['baseline'])}
+git('apply','--index','--',str(fixture/'queue.patch'))
+assert git('write-tree')==queue['selected_tree']
+git('-c','user.name=Qualification','-c','user.email=qualification@localhost','commit','-qm','Install the separately released xUnit queue fixture')
+counts['selected']=measure('selected',queue['selected'])
+git('checkout','-q','--detach',previous)
+assert git('rev-parse','HEAD^{tree}')==queue['previous_tree']
+counts['rollback']=measure('rollback',queue['baseline'])
+(out/'accepted.json').write_text(json.dumps(dict(platform=platform.system(),arch=platform.machine(),counts=counts,trees=[queue['previous_tree'],queue['selected_tree'],queue['previous_tree']]),indent=2)+'\n')

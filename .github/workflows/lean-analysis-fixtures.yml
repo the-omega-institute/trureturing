@@ -1,4 +1,4 @@
-name: Qualify both public FILEMAP calls after each migrated cache contract
+name: Qualify both public FILEMAP calls after migrating the contribution queue xUnit fixture
 on: workflow_dispatch
 permissions:
   contents: read
