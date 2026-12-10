@@ -52,7 +52,7 @@ internal sealed class PhylogeneticBlockMinorsDocument : IScribeDocumentDefinitio
                 DescribeId.Create("phylogenetic-blockminors-prod-at-or-below"),
                 DeclarationHandle.Create(Module + ".prod_at_or_below"), H("Finite product lower bound"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The least possible exponent bound of a product is the sum of the individual bounds, and the coefficient at that bound factors."))),
+                Blocks(Paragraph(Text("The sum of the individual bounds is a lower bound on the exponents of the product. The coefficient at that bound factors and can be zero."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("phylogenetic-blockminors-minor-mul-cauchy-binet"),

@@ -13,6 +13,7 @@ import Mathlib.Order.Hom.PowersetCard
 import Mathlib.Algebra.MonoidAlgebra.MapDomain
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Group.Basic
+import D5.S3.Quantum.Schatten.CompoundMatrices
 
 section
 
@@ -159,44 +160,6 @@ namespace D5.S3.Combinatorics.Matroids.PhylogeneticGreedoid
 
 variable {R κ : Type*} [CommRing R] [Fintype κ] {k : ℕ}
 
-private theorem det_mul_eq_sum_injective
-    [DecidablePred (Function.Injective : (Fin k → κ) → Prop)]
-    (U : Matrix (Fin k) κ R) (B : Matrix κ (Fin k) R) :
-    (U * B).det =
-      ∑ f : Fin k → κ with Function.Injective f,
-        (∏ i, U i (f i)) * (B.submatrix f id).det := by
-  classical
-  have h :
-      (U * B).det =
-        ∑ f : Fin k → κ, (∏ i, U i (f i)) * (B.submatrix f id).det := by
-    calc
-      (U * B).det = (B.transpose * U.transpose).det := by
-        rw [← Matrix.transpose_mul, Matrix.det_transpose]
-      _ = ∑ f : Fin k → κ, ∑ π : Equiv.Perm (Fin k),
-          ((Equiv.Perm.sign π : ℤ) : R) * ∏ i, B (f i) (π i) * U i (f i) := by
-        simp only [Matrix.det_apply', Matrix.mul_apply, Matrix.transpose_apply,
-          Finset.prod_univ_sum, Finset.mul_sum, Fintype.piFinset_univ]
-        rw [Finset.sum_comm]
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro f _
-        rw [← Matrix.det_transpose (B.submatrix f id), Matrix.det_apply', Finset.mul_sum]
-        simp only [Matrix.transpose_apply, Matrix.submatrix_apply, id_eq, Finset.prod_mul_distrib]
-        apply Finset.sum_congr rfl
-        intro π _
-        ac_rfl
-  rw [h]
-  apply (Finset.sum_subset (Finset.filter_subset _ _) _).symm
-  intro f _ hf
-  have hn : ¬ Function.Injective f := by simpa using hf
-  simp only [Function.Injective, not_forall] at hn
-  obtain ⟨i, j, hij, hne⟩ := hn
-  have hz : (B.submatrix f id).det = 0 := by
-    apply Matrix.det_zero_of_row_eq hne
-    ext a
-    exact congrArg (fun x => B x a) hij
-  rw [hz, mul_zero]
-
 variable [LinearOrder κ]
 
 /-- Cauchy–Binet for a rectangular product, with one term per ordered
@@ -205,64 +168,19 @@ theorem cauchy_binet (U : Matrix (Fin k) κ R) (B : Matrix κ (Fin k) R) :
     (U * B).det =
       ∑ e : Fin k ↪o κ, (U.submatrix id e).det * (B.submatrix e id).det := by
   classical
-  let s : Finset (Fin k → κ) := univ.filter Function.Injective
-  let choose (e : (Fin k ↪o κ) × Equiv.Perm (Fin k)) : Fin k → κ := e.1 ∘ e.2
-  have hmem (e : (Fin k ↪o κ) × Equiv.Perm (Fin k)) : choose e ∈ s :=
-    mem_filter.mpr ⟨mem_univ _, e.1.injective.comp e.2.injective⟩
-  have hchoose : Function.Injective choose := by
-    rintro ⟨e, π⟩ ⟨f, τ⟩ h
-    have hset : Set.range e = Set.range f := by
-      simpa only [choose, Set.range_comp, Equiv.range_eq_univ, Set.image_univ] using
-        congrArg Set.range h
-    have he : e = f := by
-      apply Set.powersetCard.ofFinEmbEquiv.injective
-      apply Subtype.ext
-      ext x
-      change x ∈ Set.powersetCard.ofFinEmbEquiv e ↔ x ∈ Set.powersetCard.ofFinEmbEquiv f
-      rw [Set.powersetCard.mem_ofFinEmbEquiv_iff_mem_range,
-        Set.powersetCard.mem_ofFinEmbEquiv_iff_mem_range, hset]
-    subst f
-    have hperm : π = τ := Equiv.ext fun i => e.injective (congrFun h i)
-    subst τ
-    rfl
-  have hsurj (f : Fin k → κ) (hf : f ∈ s) : ∃ e, choose e = f := by
-    let a : Fin k ↪ κ := ⟨f, (mem_filter.mp hf).2⟩
-    let b := Set.powersetCard.ofFinEmb k κ a
-    let e := Set.powersetCard.ofFinEmbEquiv.symm b
-    let eb := (Set.powersetCard.orderIsoOfFin b).toEquiv
-    let fb : Fin k ≃ b.val := Equiv.ofBijective
-      (fun j => ⟨f j, by
-        change f j ∈ univ.map a
-        exact mem_map.mpr ⟨j, mem_univ _, rfl⟩⟩)
-      ⟨fun i j h => a.injective (congrArg Subtype.val h), by
-        intro x
-        obtain ⟨j, _, hj⟩ := mem_map.mp x.property
-        exact ⟨j, Subtype.ext hj⟩⟩
-    refine ⟨(e, fb.trans eb.symm), ?_⟩
-    funext j
-    change (eb (eb.symm (fb j))).val = f j
-    rw [Equiv.apply_symm_apply]
-    rfl
-  rw [det_mul_eq_sum_injective]
-  change (∑ f ∈ s, _) = _
+  let indexEquiv : (Fin k ↪o κ) ≃ {s : Finset κ // s.card = k} :=
+    { toFun := fun e => ⟨univ.map e.toEmbedding, by
+        rw [Finset.card_map, Finset.card_univ, Fintype.card_fin]⟩
+      invFun := fun s => s.val.orderEmbOfFin s.property
+      left_inv := fun e =>
+        (Finset.orderEmbOfFin_unique' _ fun i => Finset.mem_map.mpr ⟨i, mem_univ i, rfl⟩).symm
+      right_inv := fun s => Subtype.ext (Finset.map_orderEmbOfFin_univ s.val s.property) }
   calc
-    _ = ∑ x : (Fin k ↪o κ) × Equiv.Perm (Fin k),
-        (∏ i, U i (choose x i)) * (B.submatrix (choose x) id).det := by
-      symm
-      exact Finset.sum_bij (fun x _ => choose x) (fun x _ => hmem x)
-        (fun _ _ _ _ hx => hchoose hx) (fun f hf => let ⟨x, hx⟩ := hsurj f hf; ⟨x, mem_univ _, hx⟩)
-        (fun _ _ => rfl)
-    _ = _ := by
-      rw [← Finset.univ_product_univ, Finset.sum_product]
-      apply Finset.sum_congr rfl
-      intro e _
-      rw [← Matrix.det_transpose (U.submatrix id e), Matrix.det_apply', Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro π _
-      have h : B.submatrix (choose (e, π)) id = (B.submatrix e id).submatrix π id := rfl
-      rw [h, Matrix.det_permute]
-      simp only [Matrix.transpose_apply, Matrix.submatrix_apply, id_eq, choose, Function.comp_apply]
-      ac_rfl
+    (U * B).det = ∑ s : {s : Finset κ // s.card = k},
+        (U.submatrix id (s.val.orderEmbOfFin s.property)).det *
+          (B.submatrix (s.val.orderEmbOfFin s.property) id).det :=
+      _root_.cauchyBinet U B
+    _ = _ := Fintype.sum_equiv indexEquiv.symm _ _ fun _ => rfl
 
 end D5.S3.Combinatorics.Matroids.PhylogeneticGreedoid
 

@@ -41,7 +41,7 @@ private theorem coeff_mul_of_disjoint_vars [DecidableEq τ] {p q : MvPolynomial 
   by_cases hv : q.coeff v = 0
   · rw [hv, mul_zero]
   exfalso
-  have he := Finset.mem_antidiagonal.mp huv
+  have he := Finset.HasAntidiagonal.mem_antidiagonal.mp huv
   have he' (x : τ) : u x + v x = m x + n x := DFunLike.congr_fun he x
   have hpoint (x : τ) : u x = m x ∧ v x = n x := by
     by_cases hx : x ∈ p.vars
