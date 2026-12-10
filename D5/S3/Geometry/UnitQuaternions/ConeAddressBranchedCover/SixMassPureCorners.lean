@@ -7,6 +7,7 @@
    digest: Read off the exact pure-state corner interval from the six transported address masses. -/
 
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.CoarseMassRegion
+import D5.S3.Quantum.PureState.PureStateHandshake
 
 /-! Pure-state corner populations for the six transported address readings. -/
 
@@ -15,6 +16,7 @@ namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassPureCor
 open D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants (Address Corner)
 open D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixCellReadout
 open D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.CoarseMassRegion
+open D5.S3.Quantum.PureState.PureStateHandshake (rankOneDensity)
 open Matrix
 open scoped BigOperators ComplexConjugate
 
@@ -131,32 +133,21 @@ private theorem pure_concentrated_population_region (β γ : ℝ) :
       ring
     · simp [p,q,Fin.sum_univ_four]
 
-noncomputable def projector (u : Address → ℂ) : StateMatrix := fun i j => u i * conj (u j)
-
 private def weight (u : Address → ℂ) (a : Address) : ℝ := Complex.normSq (u a)
 
 private theorem rawWeight_projector (u : Address → ℂ) (i j : Address) :
-    rawWeight (projector u) (i,j) = weight u i * weight u j := by
-  simp [rawWeight, projector, weight, Complex.normSq_mul]
-
-private theorem interleave_sides (f : Cell → ℝ) :
-    (∑ c, f c) =
-      (∑ i : Corner, ∑ j : Corner, f ((0,i),(0,j))) +
-      (∑ i : Corner, ∑ j : Corner, f ((0,i),(1,j))) +
-      (∑ i : Corner, ∑ j : Corner, f ((1,i),(0,j))) +
-      ∑ i : Corner, ∑ j : Corner, f ((1,i),(1,j)) := by
-  simp only [Fintype.sum_prod_type, Fin.sum_univ_two, Finset.sum_add_distrib, add_assoc]
-  abel
+    rawWeight (rankOneDensity u) (i,j) = weight u i * weight u j := by
+  simp [rawWeight, rankOneDensity, Matrix.vecMulVec_apply, weight, Complex.normSq_mul]
 
 private theorem denominator_projector (u : Address → ℂ) :
-    denominator (projector u) = (∑ i, weight u i)^2 := by
+    denominator (rankOneDensity u) = (∑ i, weight u i)^2 := by
   rw [denominator, Fintype.sum_prod_type, pow_two, Finset.sum_mul]
   simp_rw [rawWeight_projector, Finset.mul_sum]
 
 private theorem equal_positive_slot (u : Address → ℂ) :
-    combine (rawWeight (projector u)) 0 = ∑ i : Corner, weight u (0,i)^2 := by
+    combine (rawWeight (rankOneDensity u)) 0 = ∑ i : Corner, weight u (0,i)^2 := by
   unfold combine
-  rw [interleave_sides]
+  rw [Fintype.sum_prod_type, sum_sides]
   simp only [slot, rawWeight_projector]
   simp only [Fin.isValue, ↓reduceIte]
   simp only [Fin.reduceEq, ↓reduceIte]
@@ -167,9 +158,9 @@ private theorem equal_positive_slot (u : Address → ℂ) :
   simp [pow_two, apply_ite (fun k : Slot => k = 0)]
 
 private theorem equal_negative_slot (u : Address → ℂ) :
-    combine (rawWeight (projector u)) 2 = ∑ i : Corner, weight u (1,i)^2 := by
+    combine (rawWeight (rankOneDensity u)) 2 = ∑ i : Corner, weight u (1,i)^2 := by
   unfold combine
-  rw [interleave_sides]
+  rw [Fintype.sum_prod_type, sum_sides]
   simp only [slot, rawWeight_projector, Fin.reduceEq, ↓reduceIte]
   simp_rw [show ∀ i j : Corner,
       (if (if i = j then (2:Slot) else 3) = 2 then weight u (1,i) * weight u (1,j) else 0) =
@@ -178,10 +169,10 @@ private theorem equal_negative_slot (u : Address → ℂ) :
   simp [pow_two, apply_ite (fun k : Slot => k = 2)]
 
 private theorem equal_cross_slot (u : Address → ℂ) :
-    combine (rawWeight (projector u)) 4 =
+    combine (rawWeight (rankOneDensity u)) 4 =
       2 * ∑ i : Corner, weight u (0,i) * weight u (1,i) := by
   unfold combine
-  rw [interleave_sides]
+  rw [Fintype.sum_prod_type, sum_sides]
   simp only [slot, rawWeight_projector, Fin.reduceEq, ↓reduceIte]
   simp_rw [show ∀ (i j : Corner) (a : ℝ),
       (if (if i = j then (4:Slot) else 5) = 4 then a else 0) =
@@ -190,16 +181,16 @@ private theorem equal_cross_slot (u : Address → ℂ) :
   simp [apply_ite (fun k : Slot => k = 4), mul_comm, two_mul]
 
 private theorem blockRaw_projector (u : Address → ℂ) (s t : Side) :
-    blockRaw (projector u) s t =
+    blockRaw (rankOneDensity u) s t =
       (∑ i : Corner, weight u (s,i)) * (∑ i : Corner, weight u (t,i)) := by
-  change (∑ i : Corner, ∑ j : Corner, rawWeight (projector u) ((s,i),(t,j))) = _
+  change (∑ i : Corner, ∑ j : Corner, rawWeight (rankOneDensity u) ((s,i),(t,j))) = _
   rw [Finset.sum_mul]
   simp_rw [rawWeight_projector, Finset.mul_sum]
 
 /-- The actual grouped and equal-corner readings of a pure state depend
 only on its two side populations. -/
 private theorem pure_group_and_matching_readings (u : Address → ℂ) :
-    let ρ := projector u
+    let ρ := rankOneDensity u
     let a := ∑ i : Corner, weight u (0,i)
     let b := ∑ i : Corner, weight u (1,i)
     let d := (a+b)^2
@@ -210,17 +201,17 @@ private theorem pure_group_and_matching_readings (u : Address → ℂ) :
   dsimp only
   let a : ℝ := ∑ i : Corner, weight u (0,i)
   let b : ℝ := ∑ i : Corner, weight u (1,i)
-  have denom : denominator (projector u) = (a+b)^2 := by
+  have denom : denominator (rankOneDensity u) = (a+b)^2 := by
     rw [denominator_projector, Fintype.sum_prod_type, Fin.sum_univ_two]
-  have h0 : coarseMass (projector u) 0 = a^2/(a+b)^2 := by
-    change blockRaw (projector u) 0 0 / denominator (projector u) = _
+  have h0 : coarseMass (rankOneDensity u) 0 = a^2/(a+b)^2 := by
+    change blockRaw (rankOneDensity u) 0 0 / denominator (rankOneDensity u) = _
     rw [blockRaw_projector, denom, pow_two a]
-  have h1 : coarseMass (projector u) 1 = b^2/(a+b)^2 := by
-    change blockRaw (projector u) 1 1 / denominator (projector u) = _
+  have h1 : coarseMass (rankOneDensity u) 1 = b^2/(a+b)^2 := by
+    change blockRaw (rankOneDensity u) 1 1 / denominator (rankOneDensity u) = _
     rw [blockRaw_projector, denom, pow_two b]
-  have h2 : coarseMass (projector u) 2 = 2*a*b/(a+b)^2 := by
-    change (blockRaw (projector u) 0 1 + blockRaw (projector u) 1 0) /
-      denominator (projector u) = _
+  have h2 : coarseMass (rankOneDensity u) 2 = 2*a*b/(a+b)^2 := by
+    change (blockRaw (rankOneDensity u) 0 1 + blockRaw (rankOneDensity u) 1 0) /
+      denominator (rankOneDensity u) = _
     rw [blockRaw_projector, blockRaw_projector, denom]
     change (a*b+b*a)/(a+b)^2 = _
     ring
@@ -236,12 +227,12 @@ private noncomputable def amplitude (a b : ℝ) (p q : Fin 4 → ℝ) (i : Addre
 /-- A pure state with a unit equal-corner share on the positive side
 exists precisely on the coarse boundary with the indicated overlap interval. -/
 theorem pure_concentrated_readings_iff
-    (x y z β γ : ℝ) (x0 : 0 < x) (y0 : 0 < y) (z0 : 0 < z) (total : x+y+z=1) :
+    (x y z β γ : ℝ) (x0 : 0 < x) (y0 : 0 < y) (total : x+y+z=1) :
     (∃ u : Address → ℂ, (∑ i, Complex.normSq (u i)) = 1 ∧
-      coarseMass (projector u) 0 = x ∧ coarseMass (projector u) 1 = y ∧
-      coarseMass (projector u) 2 = z ∧
-      addressMass (projector u) 0 = x ∧ addressMass (projector u) 2 = y*β ∧
-      addressMass (projector u) 4 = z*γ) ↔
+      coarseMass (rankOneDensity u) 0 = x ∧ coarseMass (rankOneDensity u) 1 = y ∧
+      coarseMass (rankOneDensity u) 2 = z ∧
+      addressMass (rankOneDensity u) 0 = x ∧ addressMass (rankOneDensity u) 2 = y*β ∧
+      addressMass (rankOneDensity u) 4 = z*γ) ↔
     z = 2 * Real.sqrt (x*y) ∧
       γ ∈ Set.Icc 0 1 ∧ γ^2+(1-γ)^2/3 ≤ β ∧ β ≤ γ^2+(1-γ)^2 := by
   constructor
@@ -255,12 +246,12 @@ theorem pure_concentrated_readings_iff
     have a_nn : 0 ≤ a := Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
     have b_nn : 0 ≤ b := Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
     have ⟨gx,gy,gz,px,py,pz⟩ := pure_group_and_matching_readings u
-    change coarseMass (projector u) 0 = a^2/(a+b)^2 at gx
-    change coarseMass (projector u) 1 = b^2/(a+b)^2 at gy
-    change coarseMass (projector u) 2 = 2*a*b/(a+b)^2 at gz
-    change addressMass (projector u) 0 = (∑ i : Corner, W (0,i)^2)/(a+b)^2 at px
-    change addressMass (projector u) 2 = (∑ i : Corner, W (1,i)^2)/(a+b)^2 at py
-    change addressMass (projector u) 4 = (2 * ∑ i : Corner, W (0,i)*W (1,i))/(a+b)^2 at pz
+    change coarseMass (rankOneDensity u) 0 = a^2/(a+b)^2 at gx
+    change coarseMass (rankOneDensity u) 1 = b^2/(a+b)^2 at gy
+    change coarseMass (rankOneDensity u) 2 = 2*a*b/(a+b)^2 at gz
+    change addressMass (rankOneDensity u) 0 = (∑ i : Corner, W (0,i)^2)/(a+b)^2 at px
+    change addressMass (rankOneDensity u) 2 = (∑ i : Corner, W (1,i)^2)/(a+b)^2 at py
+    change addressMass (rankOneDensity u) 4 = (2 * ∑ i : Corner, W (0,i)*W (1,i))/(a+b)^2 at pz
     rw [m0] at gx
     rw [m1] at gy
     rw [m2] at gz
@@ -344,11 +335,11 @@ theorem pure_concentrated_readings_iff
       let B := ∑ i : Corner, Complex.normSq (u (1,i))
       let D := (A+B)^2
       have hv := pure_group_and_matching_readings u
-      change coarseMass (projector u) 0 = A^2/D ∧
-        coarseMass (projector u) 1 = B^2/D ∧ coarseMass (projector u) 2 = 2*A*B/D ∧
-        addressMass (projector u) 0 = (∑ i : Corner, Complex.normSq (u (0,i))^2)/D ∧
-        addressMass (projector u) 2 = (∑ i : Corner, Complex.normSq (u (1,i))^2)/D ∧
-        addressMass (projector u) 4 =
+      change coarseMass (rankOneDensity u) 0 = A^2/D ∧
+        coarseMass (rankOneDensity u) 1 = B^2/D ∧ coarseMass (rankOneDensity u) 2 = 2*A*B/D ∧
+        addressMass (rankOneDensity u) 0 = (∑ i : Corner, Complex.normSq (u (0,i))^2)/D ∧
+        addressMass (rankOneDensity u) 2 = (∑ i : Corner, Complex.normSq (u (1,i))^2)/D ∧
+        addressMass (rankOneDensity u) 4 =
           (2* ∑ i : Corner, Complex.normSq (u (0,i))*Complex.normSq (u (1,i)))/D at hv
       have d : D=1 := by dsimp [D,A,B]; rw [sumA,sumB,sum,one_pow]
       have comp : 2*(a*b*γ)=z*γ := by rw [abz]; ring
