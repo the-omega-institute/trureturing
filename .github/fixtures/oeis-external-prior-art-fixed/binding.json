@@ -1,0 +1,145 @@
+{
+  "head": "73d9f1a86e8df698057a4f451ce2d37907eabd50",
+  "base": "85bf790e1c9033f44f4cf0b6dacaf9c5d5a31425",
+  "command": "mise -C Meta/oeis-prior-art exec http:trureturing-external-prior-art -- /usr/bin/env -C \"$PWD\" trureturing-prereg-readings prior-art",
+  "release": {
+    "tag": "oeis-readings-v0.1.0-alpha.3.pr.358",
+    "source": "203682afc90ccd07bb17d172e054488c2c1a7197",
+    "pr": 358,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/oeis-readings-v0.1.0-alpha.3.pr.358",
+    "files": {
+      "trureturing-prereg-readings-linux-aarch64.tar.gz": "71a613025768766fec9d8e2436269f023ebf7150e138d888498aedf72292bf22",
+      "trureturing-prereg-readings-macos-aarch64.tar.gz": "5adb1a2806509870e2cdbbca2ec64fdb616882e8462e5b8ce27b2d660f00c355",
+      "trureturing-prereg-readings-linux-x86_64.tar.gz": "240b2d58a6ee37306a85d7813e981d2a78375bf1dc2ce2dea4059a869d77ad03"
+    },
+    "binaries": {
+      "trureturing-prereg-readings-linux-aarch64": "341fed6a047ed44715e8cd68cc9acce5f387e65b9be3a34a628ae730758416e3",
+      "trureturing-prereg-readings-macos-aarch64": "27f84862ef3347434b6385a7717d17f79624602950b3aed321ebf402c3bb5c24",
+      "trureturing-prereg-readings-linux-x86_64": "e38353c745809a7834912f8e9f3eab54e208db64494b90393d297c71c456011d"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48662394039",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48662394061",
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48662394039/job/149566462411",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48662394039/job/149566463167"
+    ],
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48662394039/job/149566462411",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48662394039/job/149566462862",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48662394039/job/149566463167"
+    ]
+  },
+  "historical": "3292a9e20020f1ae089859a071e903a92a081733",
+  "aggregate_source": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+  "profile": "b232df7f60a3fe98eac41917fb3ca74bc208500639c5cccf7cdb47fc4d286563",
+  "previous_profile": "9a68397266584aedc12d318d179af18c380b3e1da65af84436e401827f9c6cef",
+  "cases": {
+    "operator": {
+      "args": [
+        "A397349",
+        "A000045",
+        "A100434",
+        "A227721",
+        "A248183"
+      ],
+      "exit": 3,
+      "stdout": "d4d3a55d90098b606199f9cb5d865bc6aada92b5aaac7d21f98fc99e9dea2153",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fibonacci": {
+      "args": [
+        " a000045 "
+      ],
+      "exit": 3,
+      "stdout": "3c098611022d4264d8c3b8865e819c8246bf1b1a23d8e94e5a5e6b21dd65039b",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "conjecture": {
+      "args": [
+        "A100434"
+      ],
+      "exit": 3,
+      "stdout": "457726de703f4336fbd287dc897a9f659c54a38be7478e81b341cdfdbb3d090e",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "outside": {
+      "args": [
+        "A397349"
+      ],
+      "exit": 0,
+      "stdout": "6099c7c4269a084cd78513dc07eb4c9ae2c9565d845abf508193362da8925ac3",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prereg": {
+      "args": [
+        "A248183"
+      ],
+      "exit": 0,
+      "stdout": "4f5170c2a53bedf6930c88ffe4f054c7cd0ccc2bf5c9f616367f068e51c6bb2d",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "dispatch": {
+      "args": [
+        "A227721"
+      ],
+      "exit": 3,
+      "stdout": "04879f2897eb2a127be74b38db9c161ae65a4dca0f7ab5e801b9e6d0d729da93",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bad": {
+      "args": [
+        "A000045",
+        "not-an-anum"
+      ],
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "08f30415e0182e78e2a6b76cdaa9637c0b9957eac94ea9a56a31c036d03332af"
+    },
+    "usage": {
+      "args": [],
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "bb2c099b159cddf8f17465fcd85fc71eec91c70ffc63bbe68e2d81df6a1d6b69"
+    },
+    "empty-branch": {
+      "args": [
+        "A397349"
+      ],
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "794fa982d6b79a25f14f562573b023d6b87ad11e88d8af01b1c567a44703c661"
+    },
+    "truncated": {
+      "args": [
+        "A397349"
+      ],
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "9d2600ec44b9e45fd31f6b227a6fdc9145bf37a019dc15c145f2f8cb2ec04530"
+    },
+    "transport": {
+      "args": [
+        "A397349"
+      ],
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "9543180f404c313a822437d58cd4e8184b4586d43a8092d0ba285532d81d2636"
+    },
+    "shape": {
+      "args": [
+        "A397349"
+      ],
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e37d157d2b7c1416b1d4a87947955c2dfdeb640003532a14b7c6743311062034"
+    },
+    "layout": {
+      "args": [
+        "A397349"
+      ],
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "7236e67548582ab479c8b0ea26a23ca74907c192d5f37e481b2eabf041e50dc4"
+    }
+  }
+}
