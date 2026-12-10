@@ -24,7 +24,7 @@ open AnchoredSamplingUniqueness (legalRatios)
 open WeightedToleranceSaturation (critical_mem transformed_order_from_gradient)
 open WeightedToleranceJointSaturationCurvature
   (critical_endpoint_gradient endpoint_second endpoint_stationary endpointSecond)
-open WeightedToleranceCrossover (allocationCost anchor critical criticalParameter critical_parameter
+open WeightedToleranceCrossover (allocationCost anchor critical criticalParameter critical_parameter discountDeriv
   endpointDeriv outer profile profileDeriv profile_deriv
   profile_deriv_deriv reciprocal reciprocalDeriv threshold)
 
@@ -545,5 +545,365 @@ private theorem stationaryTolerance_secant_multiplier {t p c x r : ℝ}
       _ ≤ 2 * criticalParameter t ^ 2 + (25 / 3) * r := by linarith
   · rw [he]
     ring
+
+private theorem discountDeriv_factor {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : x ∈ Ioo (0 : ℝ) 1) :
+    let v := criticalParameter t
+    discountDeriv t x = (8 - 2 * t) * outer t * (1 + v) * (x + v * (1 - x)) *
+      (x - critical t) / (x ^ 2 * (1 - x) ^ 2) := by
+  dsimp only
+  let v := criticalParameter t
+  obtain ⟨hv, _, hscale, _⟩ := critical_parameter ht
+  have hv1 : 0 < 1 + v := by positivity
+  have hc : critical t = v / (1 + v) := rfl
+  have htO : t = 4 * v ^ 2 * outer t := by
+    rw [outer_eq_critical_parameter (Ioc_subset_Icc_self ht)]
+    exact hscale
+  unfold discountDeriv
+  rw [hc]
+  field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne', hv1.ne']
+  linear_combination -(8 - 2 * t) * (1 - x) ^ 2 * (1 + v) * htO
+
+private theorem stationary_displacement {η t p x E : ℝ}
+    (ht : t ∈ Ioc (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1)
+    (hcsmall : critical t ∈ Icc (0 : ℝ) (1 / 4))
+    (hx : 0 < x) (hE : 0 < E) (hstat : η ^ 3 = stationaryTolerance t p x)
+    (hsecant : stationaryTolerance t p x - stationaryTolerance t p (critical t) =
+      (x - critical t) * (x ^ 2 + x * critical t + critical t ^ 2) * E / 2) :
+    let c := critical t
+    let δ := 1 - η ^ 3 * threshold (criticalParameter t)
+    x - c = -(2 * δ * c ^ 3 * stationaryCoefficient t p c) /
+      ((x ^ 2 + x * c + c ^ 2) * E) := by
+  dsimp only
+  let c := critical t
+  let f := stationaryTolerance t p c
+  have hc : 0 < c := (critical_mem ht).1
+  have hthreshold : threshold (criticalParameter t) * f = 1 :=
+    critical_tolerance_mul_threshold ht hp hcsmall
+  have hS : 0 < x ^ 2 + x * c + c ^ 2 := by positivity
+  apply (eq_div_iff (mul_pos hS hE).ne').mpr
+  rw [show -(2 * (1 - η ^ 3 * threshold (criticalParameter t)) * c ^ 3 *
+      stationaryCoefficient t p c) = -(2 * (1 - η ^ 3 * threshold (criticalParameter t)) * f) by
+        dsimp only [f, stationaryTolerance]
+        ring]
+  rw [← hstat] at hsecant
+  calc
+    _ = 2 * (η ^ 3 - f) := by linarith only [hsecant]
+    _ = _ := by linear_combination -2 * η ^ 3 * hthreshold
+
+private noncomputable def curvatureMultiplier (t p x a E : ℝ) : ℝ :=
+  let v := criticalParameter t
+  let c := critical t
+  let U := (x + v * (1 - x)) / (a + v)
+  let W := (x ^ 2 + x * c + c ^ 2) / (a ^ 2 + a * v + v ^ 2)
+  (8 - 2 * t) / 8 * outer t * (2 * stationaryCoefficient t p x) * U ^ 2 *
+    (2 * stationaryCoefficient t p c) ^ 2 /
+    ((1 + v) ^ 4 * (1 - x) ^ 2 * W ^ 2 * E ^ 2 * hessianMultiplier t p x)
+
+private theorem curvature_factor {γ η t p x a E : ℝ}
+    (hγ : 0 < γ) (ht : t ∈ Ioc (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1)
+    (hx : x ∈ Ioo (0 : ℝ) (1 / 4)) (hcsmall : critical t ∈ Icc (0 : ℝ) (1 / 4))
+    (ha : 0 < a) (hacube : a ^ 3 = 2 * η ^ 3) (hE : 0 < E)
+    (hJ : 0 < hessianMultiplier t p x) (hstat : η ^ 3 = stationaryTolerance t p x)
+    (hsecant : stationaryTolerance t p x - stationaryTolerance t p (critical t) =
+      (x - critical t) * (x ^ 2 + x * critical t + critical t ^ 2) * E / 2) :
+    let v := criticalParameter t
+    let δ := 1 - η ^ 3 * threshold v
+    let s := a / v
+    (γ * η ^ 3) ^ 2 * discountDeriv t x ^ 2 / endpointSecond γ (γ * η ^ 3) t p x =
+      γ * v ^ 7 * δ ^ 2 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) *
+        curvatureMultiplier t p x a E := by
+  dsimp only
+  let v := criticalParameter t
+  let c := critical t
+  let L := 8 - 2 * t
+  let O := outer t
+  let A := stationaryCoefficient t p x
+  let B := stationaryCoefficient t p c
+  let J := hessianMultiplier t p x
+  have hJne : J ≠ 0 := hJ.ne'
+  let δ := 1 - η ^ 3 * threshold v
+  let N := x + v * (1 - x)
+  let S := x ^ 2 + x * c + c ^ 2
+  let Q := a ^ 2 + a * v + v ^ 2
+  let s := a / v
+  have hv : 0 < v := (critical_parameter ht).1
+  have hc : 0 < c := (critical_mem ht).1
+  have hv1 : 0 < 1 + v := by positivity
+  have hx1 : 0 < 1 - x := by linarith [hx.2]
+  have hL : 0 < L := by dsimp [L]; linarith [ht.2]
+  have hO : 0 < O := (by norm_num : (0 : ℝ) < 1 / 2).trans_le
+    (outer_anchor_bounds (Ioc_subset_Icc_self ht)).1.1
+  have hS : 0 < S := by have := hx.1; dsimp [S]; positivity
+  have hQ : 0 < Q := by dsimp [Q]; positivity
+  have hav : 0 < a + v := by positivity
+  have hxopen : x ∈ Ioo (0 : ℝ) 1 := ⟨hx.1, hx.2.trans (by norm_num)⟩
+  have hd : discountDeriv t x = L * O * (1 + v) * N * (x - c) / (x ^ 2 * (1 - x) ^ 2) :=
+    discountDeriv_factor ht hxopen
+  have hH : endpointSecond γ (γ * η ^ 3) t p x = 3 * γ * L * O * J / (x * (1 - x) ^ 2) :=
+    endpointSecond_eq ht hp hx hstat
+  have hD : x - c = -(2 * δ * c ^ 3 * B) / (S * E) :=
+    stationary_displacement ht hp hcsmall hx.1 hE hstat hsecant
+  have hq : η ^ 3 / x ^ 3 = A := by
+    apply (div_eq_iff (pow_ne_zero 3 hx.1.ne')).mpr
+    rw [mul_comm]
+    exact hstat
+  have hc6 : c ^ 6 * (1 + v) ^ 2 = v ^ 6 / (1 + v) ^ 4 := by
+    change (v / (1 + v)) ^ 6 * (1 + v) ^ 2 = _
+    field_simp [hv1.ne']
+  have hprofile : v ^ 7 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) =
+      2 * a ^ 3 * v ^ 6 * (a + v) ^ 2 / (3 * Q ^ 2) := by
+    have hsum : s + 1 = (a + v) / v := by
+      dsimp [s]
+      field_simp [hv.ne']
+    have hquad : 1 + s + s ^ 2 = Q / v ^ 2 := by
+      dsimp [s, Q]
+      field_simp [hv.ne']
+      ring
+    rw [hsum, hquad]
+    dsimp only [s]
+    field_simp [hv.ne', hQ.ne']
+  change _ = γ * v ^ 7 * δ ^ 2 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) * _
+  rw [hd, hH, hD, show γ * v ^ 7 * δ ^ 2 *
+    (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) =
+    γ * δ ^ 2 * (v ^ 7 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2))) by ring, hprofile]
+  have hηsplit : η ^ 3 * (η ^ 3 / x ^ 3) = a ^ 3 / 2 * A := by rw [hq, hacube]; ring
+  calc
+    _ = γ * L * O * (η ^ 3 * (η ^ 3 / x ^ 3)) * (c ^ 6 * (1 + v) ^ 2) *
+          N ^ 2 * 4 * δ ^ 2 * B ^ 2 / (3 * (1 - x) ^ 2 * S ^ 2 * E ^ 2 * J) := by
+      field_simp [hγ.ne', hL.ne', hO.ne', hx.1.ne', hx1.ne', hS.ne', hE.ne', hJne]
+      ring
+    _ = _ := by
+      rw [hηsplit, hc6]
+      change _ = γ * δ ^ 2 * (2 * a ^ 3 * v ^ 6 * (a + v) ^ 2 / (3 * Q ^ 2)) *
+        (L / 8 * O * (2 * A) * (N / (a + v)) ^ 2 * (2 * B) ^ 2 /
+          ((1 + v) ^ 4 * (1 - x) ^ 2 * (S / Q) ^ 2 * E ^ 2 * J))
+      field_simp [hv1.ne', hx1.ne', hav.ne', hQ.ne', hS.ne', hE.ne', hJne]
+      ring
+
+private theorem numerator_ratio_close {h v x a : ℝ}
+    (hh : 0 ≤ h) (hv : 0 < v) (ha : 0 < a) (hx : 0 ≤ x) (hxsmall : x ≤ 2 * h)
+    (hxrate : |x / a - 1| ≤ 10 * h) :
+    |(x + v * (1 - x)) / (a + v) - 1| ≤ 12 * h := by
+  have hav : 0 < a + v := add_pos ha hv
+  have hdiff : |x - a| ≤ 10 * h * a := by
+    rwa [div_sub_one ha.ne', abs_div, abs_of_pos ha, div_le_iff₀ ha] at hxrate
+  rw [div_sub_one hav.ne', abs_div, abs_of_pos hav, div_le_iff₀ hav]
+  rw [show x + v * (1 - x) - (a + v) = (x - a) - v * x by ring]
+  calc
+    _ ≤ |x - a| + |v * x| := by
+      simpa [abs_sub_comm (0 : ℝ)] using abs_sub_le (x - a) 0 (v * x)
+    _ ≤ 10 * h * a + v * (2 * h) := by
+      rw [abs_of_nonneg (mul_nonneg hv.le hx)]
+      exact add_le_add hdiff (mul_le_mul_of_nonneg_left hxsmall hv.le)
+    _ ≤ _ := by nlinarith [mul_nonneg hh ha.le, mul_nonneg hh hv.le]
+
+private theorem quadratic_ratio_close {h v x a c : ℝ}
+    (hh : 0 ≤ h) (hsmall : h ≤ 1 / 1024)
+    (hv : 0 < v) (ha : 0 < a) (hx : 0 ≤ x) (hc : 0 ≤ c)
+    (hxrate : |x / a - 1| ≤ 10 * h) (hcrate : |c / v - 1| ≤ h) :
+    |(x ^ 2 + x * c + c ^ 2) / (a ^ 2 + a * v + v ^ 2) - 1| ≤ 21 * h := by
+  let Q := a ^ 2 + a * v + v ^ 2
+  have hQ : 0 < Q := by dsimp [Q]; positivity
+  have hl : 0 ≤ 1 - 10 * h := by linarith
+  have hu : 0 ≤ 1 + 10 * h := by linarith
+  have hx' := abs_le.mp hxrate
+  have hc' := abs_le.mp hcrate
+  have hxl : (1 - 10 * h) * a ≤ x := by
+    apply (le_div_iff₀ ha).mp
+    linarith [hx'.1]
+  have hxu : x ≤ (1 + 10 * h) * a := by
+    apply (div_le_iff₀ ha).mp
+    linarith [hx'.2]
+  have hcl : (1 - 10 * h) * v ≤ c := by
+    apply (le_div_iff₀ hv).mp
+    linarith [hc'.1]
+  have hcu : c ≤ (1 + 10 * h) * v := by
+    apply (div_le_iff₀ hv).mp
+    linarith [hc'.2]
+  have hQl : (1 - 10 * h) ^ 2 * Q ≤ x ^ 2 + x * c + c ^ 2 := by
+    calc
+      _ = ((1 - 10 * h) * a) ^ 2 + ((1 - 10 * h) * a) * ((1 - 10 * h) * v) +
+          ((1 - 10 * h) * v) ^ 2 := by dsimp [Q]; ring
+      _ ≤ _ := by
+        gcongr
+  have hQu : x ^ 2 + x * c + c ^ 2 ≤ (1 + 10 * h) ^ 2 * Q := by
+    calc
+      _ ≤ ((1 + 10 * h) * a) ^ 2 + ((1 + 10 * h) * a) * ((1 + 10 * h) * v) +
+          ((1 + 10 * h) * v) ^ 2 := by
+        gcongr
+      _ = _ := by dsimp [Q]; ring
+  change |(x ^ 2 + x * c + c ^ 2) / Q - 1| ≤ 21 * h
+  have hsq : 100 * h ^ 2 ≤ h := by
+    nlinarith [mul_nonneg hh (show 0 ≤ 1 - 100 * h by linarith)]
+  apply abs_le.mpr
+  constructor
+  · linarith [(le_div_iff₀ hQ).mpr hQl, sq_nonneg h]
+  · linarith [(div_le_iff₀ hQ).mpr hQu]
+
+private theorem curvatureMultiplier_bound {h t p x a E : ℝ}
+    (hh : 0 ≤ h) (hsmall : h ≤ 1 / 1024)
+    (hL : |(8 - 2 * t) / 8 - 1| ≤ h) (hO : |outer t - 1| ≤ h)
+    (hA : |2 * stationaryCoefficient t p x - 1| ≤ 12 * h)
+    (hv : criticalParameter t ≤ h) (hx : 0 ≤ x) (hxsmall : x ≤ 2 * h)
+    (hU : |(x + criticalParameter t * (1 - x)) / (a + criticalParameter t) - 1| ≤ 12 * h)
+    (hB : |2 * stationaryCoefficient t p (critical t) - 1| ≤ 7 * h)
+    (hW : |(x ^ 2 + x * critical t + critical t ^ 2) /
+      (a ^ 2 + a * criticalParameter t + criticalParameter t ^ 2) - 1| ≤ 21 * h)
+    (hE : |E - 1| ≤ 19 * h) (hJ : |hessianMultiplier t p x - 1| ≤ 20 * h)
+    (hv0 : 0 ≤ criticalParameter t) :
+    |curvatureMultiplier t p x a E - 1| ≤ 640 * h := by
+  let L := (8 - 2 * t) / 8
+  let O := outer t
+  let A := 2 * stationaryCoefficient t p x
+  let V := 1 + criticalParameter t
+  let G := 1 - x
+  let U := (x + criticalParameter t * (1 - x)) / (a + criticalParameter t)
+  let B := 2 * stationaryCoefficient t p (critical t)
+  let W := (x ^ 2 + x * critical t + critical t ^ 2) /
+    (a ^ 2 + a * criticalParameter t + criticalParameter t ^ 2)
+  let J := hessianMultiplier t p x
+  have bound {z k : ℝ} (hk : k ≤ 21) (hz : |z - 1| ≤ k * h) :
+      0 < z ∧ |Real.log z| ≤ 2 * (k * h) := by
+    have hz' : 1 / 2 ≤ z := by
+      linarith [(abs_le.mp hz).1, mul_le_mul_of_nonneg_right hk hh]
+    exact ⟨(by norm_num : (0 : ℝ) < 1 / 2).trans_le hz',
+      (abs_log_le_two_mul_abs_sub_one hz').trans
+        (mul_le_mul_of_nonneg_left hz (by norm_num))⟩
+  have hV : |V - 1| ≤ h := by
+    dsimp [V]
+    simpa [abs_of_nonneg hv0] using hv
+  have hG : |G - 1| ≤ 2 * h := by
+    dsimp [G]
+    simpa [abs_of_nonneg hx] using hxsmall
+  obtain ⟨hLpos, hLlog⟩ := bound (z := L) (k := 1) (by norm_num) (by simpa using hL)
+  obtain ⟨hOpos, hOlog⟩ := bound (z := O) (k := 1) (by norm_num) (by simpa using hO)
+  obtain ⟨hApos, hAlog⟩ := bound (z := A) (by norm_num : (12 : ℝ) ≤ 21) hA
+  obtain ⟨hVpos, hVlog⟩ := bound (by norm_num : (1 : ℝ) ≤ 21) (by simpa using hV)
+  obtain ⟨hGpos, hGlog⟩ := bound (by norm_num : (2 : ℝ) ≤ 21) hG
+  obtain ⟨hUpos, hUlog⟩ := bound (z := U) (by norm_num : (12 : ℝ) ≤ 21) hU
+  obtain ⟨hBpos, hBlog⟩ := bound (z := B) (by norm_num : (7 : ℝ) ≤ 21) hB
+  obtain ⟨hWpos, hWlog⟩ := bound (z := W) (by norm_num : (21 : ℝ) ≤ 21) hW
+  obtain ⟨hEpos, hElog⟩ := bound (by norm_num : (19 : ℝ) ≤ 21) hE
+  obtain ⟨hJpos, hJlog⟩ := bound (z := J) (by norm_num : (20 : ℝ) ≤ 21) hJ
+  let T := curvatureMultiplier t p x a E
+  change |T - 1| ≤ 640 * h
+  have hT : T = L * O * A * U ^ 2 * B ^ 2 / (V ^ 4 * G ^ 2 * W ^ 2 * E ^ 2 * J) := rfl
+  have hTpos : 0 < T := by rw [hT]; positivity
+  have hTlog : Real.log T = Real.log L + Real.log O + Real.log A + 2 * Real.log U +
+      2 * Real.log B - (4 * Real.log V + 2 * Real.log G + 2 * Real.log W +
+        2 * Real.log E + Real.log J) := by
+    rw [hT]
+    simp (disch := positivity) only [Real.log_div, Real.log_mul, Real.log_pow, Nat.cast_ofNat]
+  have bounds {z a : ℝ} (hz : |Real.log z| ≤ a) := abs_le.mp hz
+  have hlog : |Real.log T| ≤ 320 * h := by
+    rw [hTlog, abs_le]
+    constructor <;> linarith only
+      [(bounds hLlog).1, (bounds hLlog).2, (bounds hOlog).1, (bounds hOlog).2,
+        (bounds hAlog).1, (bounds hAlog).2, (bounds hUlog).1, (bounds hUlog).2,
+        (bounds hBlog).1, (bounds hBlog).2, (bounds hVlog).1, (bounds hVlog).2,
+        (bounds hGlog).1, (bounds hGlog).2, (bounds hWlog).1, (bounds hWlog).2,
+        (bounds hElog).1, (bounds hElog).2, (bounds hJlog).1, (bounds hJlog).2]
+  have hlogSmall : |Real.log T| ≤ 1 / 2 := hlog.trans (by linarith)
+  linarith only [abs_sub_one_le_two_mul_abs_log hTpos hlogSmall, hlog]
+
+/-- A relative error uniform over all positive tolerance-to-critical scale ratios.
+The exact defect factor allows zero curvature at the saturation tie. -/
+theorem weighted_anchor_share_uniform_ratio_saturation_curvature
+    {γ η t p : ℝ} {opt : ℝ → ℝ × ℝ}
+    (hγ : 0 < γ) (hη : η ∈ Ioc 0 1) (ht : t ∈ Ioc 0 1) (hp : p ∈ Ioo 0 1)
+    (hopt : ∀ r ∈ Ioo 0 1, opt r ∈ legalRatios ∧
+      IsMinOn (allocationCost γ η t r) legalRatios (opt r))
+    (hsmall : criticalParameter t + η ≤ 1 / 1024) :
+    let v := criticalParameter t
+    let δ := 1 - η ^ 3 * threshold v
+    let s := (2 : ℝ) ^ ((1 : ℝ) / 3) * η / v
+    let m := fun r => allocationCost γ η t r (opt r)
+    ∃ R : ℝ, |R| ≤ 640 * (v + η) ∧
+      -deriv (deriv m) p =
+        γ * v ^ 7 * δ ^ 2 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) *
+          (1 + R) := by
+  dsimp only
+  let v := criticalParameter t
+  let c := critical t
+  let x := (opt p).1
+  let h := v + η
+  let a := (2 : ℝ) ^ ((1 : ℝ) / 3) * η
+  obtain ⟨hv, _, hscale, _⟩ := critical_parameter ht
+  change 0 < v at hv
+  change h ≤ 1 / 1024 at hsmall
+  have hvh : v ≤ h := le_add_of_nonneg_right hη.1.le
+  have hηh : η ≤ h := le_add_of_nonneg_left hv.le
+  have hh : 0 ≤ h := hv.le.trans hvh
+  have ht' : t ∈ Icc (0 : ℝ) 1 := Ioc_subset_Icc_self ht
+  have hp' : p ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self hp
+  have ha : 0 < a := mul_pos (by positivity) hη.1
+  have hacube : a ^ 3 = 2 * η ^ 3 := by
+    dsimp [a]
+    rw [mul_pow, ← Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2)]
+    norm_num
+  have hc0 : 0 < c := (critical_mem ht).1
+  have hv1 : 0 < 1 + v := by positivity
+  have hcle : c ≤ v := by
+    change v / (1 + v) ≤ v
+    exact div_le_self hv.le (by linarith)
+  have hc : c ∈ Ioo (0 : ℝ) (1 / 4) :=
+    ⟨hc0, (hcle.trans (hvh.trans hsmall)).trans_lt (by norm_num)⟩
+  obtain ⟨hz, hm⟩ := hopt p hp
+  have hx : x ∈ Ioo (0 : ℝ) (1 / 4) :=
+    minimizing_ratio_small hγ ⟨hη.1, hηh.trans hsmall⟩ ht hp' hz hm
+  have hstationary := endpoint_stationary hγ hη ht hp' hz hm
+  have hstat : η ^ 3 = stationaryTolerance t p x :=
+    minimizing_tolerance_eq hγ ht hp' hx hstationary
+  obtain ⟨hxη, hxrate⟩ := minimizing_ratio_rate hη.1 ht' hp' hx hstat
+  have hxsmall : x ≤ 2 * h := hxη.le.trans (by linarith only [hηh])
+  have hvsq : v ^ 2 ≤ v := by
+    nlinarith [mul_nonneg hv.le (show 0 ≤ 1 - v by linarith)]
+  have hxrate' : |x / a - 1| ≤ 10 * h := by
+    change |x / a - 1| ≤ 5 * x + 2 * v ^ 2 at hxrate
+    exact hxrate.trans (by dsimp [h]; linarith)
+  have hcrate : |c / v - 1| ≤ h := by
+    have he : c / v - 1 = -(v / (1 + v)) := by
+      change (v / (1 + v)) / v - 1 = _
+      field_simp [hv.ne', hv1.ne']
+      ring
+    rw [he, abs_neg, abs_of_nonneg (div_nonneg hv.le hv1.le)]
+    exact hcle.trans hvh
+  obtain ⟨E, hE, hsecant⟩ :=
+    stationaryTolerance_secant_multiplier ht' hp' hc hx (hcle.trans (by linarith)) hxsmall
+  have hE' : |E - 1| ≤ 19 * h := by
+    change |E - 1| ≤ 2 * v ^ 2 + (25 / 3) * (2 * h) at hE
+    exact hE.trans (by linarith)
+  have hEpos : 0 < E := by linarith [(abs_le.mp hE').1]
+  have hJ : |hessianMultiplier t p x - 1| ≤ 20 * h :=
+    (hessianMultiplier_close ht' hp' (Ioo_subset_Icc_self hx)).trans (by linarith)
+  have hJpos : 0 < hessianMultiplier t p x := by linarith [(abs_le.mp hJ).1]
+  have hL : |(8 - 2 * t) / 8 - 1| ≤ h := by
+    have ht4 : t / 4 ≤ v ^ 2 := by
+      change t = 4 * v ^ 2 * (1 - v ^ 2) at hscale
+      rw [hscale]
+      nlinarith [sq_nonneg (v ^ 2)]
+    rw [show (8 - 2 * t) / 8 - 1 = -(t / 4) by ring, abs_neg,
+      abs_of_nonneg (div_nonneg ht.1.le (by norm_num))]
+    exact ht4.trans (hvsq.trans hvh)
+  have hO : |outer t - 1| ≤ h := by
+    rw [outer_eq_critical_parameter ht', show
+      1 - criticalParameter t ^ 2 - 1 = -(v ^ 2) by dsimp only [v]; ring]
+    simpa [abs_of_nonneg (sq_nonneg v)] using hvsq.trans hvh
+  have hA : |2 * stationaryCoefficient t p x - 1| ≤ 12 * h :=
+    (stationaryCoefficient_bounds ht' hp' (Ioo_subset_Icc_self hx)).2.2.trans (by
+      change 2 * v ^ 2 + 5 * x ≤ 12 * h
+      linarith)
+  have hB : |2 * stationaryCoefficient t p c - 1| ≤ 7 * h :=
+    (stationaryCoefficient_bounds ht' hp' (Ioo_subset_Icc_self hc)).2.2.trans (by
+      change 2 * v ^ 2 + 5 * c ≤ 7 * h
+      linarith)
+  have hT := curvatureMultiplier_bound hh hsmall hL hO hA hvh hx.1.le hxsmall
+    (numerator_ratio_close hh hv ha hx.1.le hxsmall hxrate') hB
+    (quadratic_ratio_close hh hsmall hv ha hx.1.le hc0.le hxrate' hcrate) hE' hJ hv.le
+  refine ⟨curvatureMultiplier t p x a E - 1, hT, ?_⟩
+  rw [add_sub_cancel,
+    (WeightedToleranceJointSaturationCurvature.curvature_in_ratio hγ hη ht hp hopt hstationary).2]
+  exact curvature_factor hγ ht hp' hx (Ioo_subset_Icc_self hc) ha hacube hEpos hJpos hstat hsecant
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceUniformRatioCurvature
