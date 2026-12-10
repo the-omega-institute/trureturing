@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For a real multiplier lam and a field embedding of Q(lam), a set containing 1 and 2 and mapped into itself by s -> s / sigma(lam) + 2 and by s -> 2 / (s + 1) blocks every start outside it from reaching 1 or 2 on the mirror line; a two-disc condition on tau = 1 / sigma(lam) produces such a set and excludes all large rational starts, and a one-disc condition with sigma(lam) in the closed left half-plane gives the complete classification of the rational starts that reach 1 or 2.
--/
+   digest: For a real multiplier lam and a field embedding of Q(lam), a set containing 1 and 2 and mapped into itself by s -> s / sigma(lam) + 2 and by s -> 2 / (s + 1) blocks every start outside it from reaching 1 or 2 on the mirror line; a two-disc condition on tau = 1 / sigma(lam) produces such a set and excludes all large rational starts, and a one-disc condition with sigma(lam) in the closed left half-plane gives the complete classification of the rational starts that reach 1 or 2. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Mathlib.Algebra.Field.GeomSum
