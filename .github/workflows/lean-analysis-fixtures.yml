@@ -1,4 +1,4 @@
-name: Verify historical benchmark registrations and installed consumers
+name: Exercise fork contribution registration withdrawal
 on: workflow_dispatch
 permissions:
   actions: read
@@ -26,8 +26,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: a7985b1df1fda32edec2877343d7bd0494961163
-          path: benchmark-protocol
+          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
+          path: fork-protocol
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
@@ -53,13 +53,13 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Run the benchmark controls with the three historical registrations withdrawn
+      - name: Run the installed fork command and its archived scope reader with both registrations withdrawn
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/benchmark-exercise.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/fork-exercise.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
