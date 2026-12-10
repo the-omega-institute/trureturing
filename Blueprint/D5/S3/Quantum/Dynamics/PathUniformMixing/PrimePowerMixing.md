@@ -10,6 +10,10 @@ $$\sum_{1 \leq j \leq k} w_{j} \cdot M\left(t_{j}, u, v\right) = \frac{1}{N}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerMixing.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/viren-2026-odd-prime-power-path-mixing` (proved) by `D5/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerMixing.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"viren-2026-odd-prime-power-path-mixing","declaration_gid":"D5/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerMixing.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shourya Viren (2026). *Uniform Average Mixing on Paths: Computer-Assisted Certificates and Classification up to 63 Vertices*. DOI: [10.48550/arXiv.2612.12347](https://doi.org/10.48550/arXiv.2612.12347). URL: <https://arxiv.org/html/2612.12347v1#S7.p3.1>.
