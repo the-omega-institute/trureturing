@@ -11,10 +11,11 @@ noncomputable section
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
 open WeightedToleranceJointSaturationCurvature
-  (weighted_anchor_share_finite_ratio_saturation_curvature weighted_anchor_share_joint_saturation_curvature)
+  (weighted_anchor_share_finite_ratio_saturation_curvature
+    weighted_anchor_share_joint_saturation_curvature)
 open WeightedToleranceCrossover
-  (allocationCost bracket critical criticalParameter discount_pos endpoint endpoint_sub s scaledThreshold
-    scaledThreshold_continuousAt threshold)
+  (allocationCost bracket critical criticalParameter critical_parameter discount_pos endpoint
+    endpoint_sub s scaledThreshold scaledThreshold_continuousAt threshold)
 open WeightedToleranceSaturation (allocation_attains_at_outer_endpoint critical_mem)
 open WeightedToleranceSaturationCurvatureRate (weighted_anchor_share_saturation_curvature_rate)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
@@ -291,10 +292,12 @@ private theorem finite_ratio_zero_rejected : ¬ finiteRatioArena.Law zeroReadout
   exact hpos.ne' (tendsto_nhds_unique hz tendsto_const_nhds)
 
 def finiteRatioSaturationCurvatureFamily :
-    Registration finiteRatioArena (type_of% @weighted_anchor_share_finite_ratio_saturation_curvature) where
+    Registration finiteRatioArena
+      (type_of% @weighted_anchor_share_finite_ratio_saturation_curvature) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@weighted_anchor_share_finite_ratio_saturation_curvature, zeroReadout, finite_ratio_zero_rejected⟩
+  variation :=
+    ⟨@weighted_anchor_share_finite_ratio_saturation_curvature, zeroReadout, finite_ratio_zero_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity finiteRatioArena.Law actual
     zeroReadout finite_ratio_zero_rejected
   dependence := dependence
