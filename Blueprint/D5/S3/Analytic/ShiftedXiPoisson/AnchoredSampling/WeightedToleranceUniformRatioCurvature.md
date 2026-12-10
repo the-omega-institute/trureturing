@@ -25,5 +25,4 @@ Normalizing X by 2^(1/3) eta and c by v bounds the relative errors in the linear
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedToleranceUniformRatioCurvature.weighted_anchor_share_uniform_ratio_saturation_curvature`
-- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedToleranceExtremeRatioCurvature](WeightedToleranceExtremeRatioCurvature.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedToleranceJointSaturationCurvature](WeightedToleranceJointSaturationCurvature.md)

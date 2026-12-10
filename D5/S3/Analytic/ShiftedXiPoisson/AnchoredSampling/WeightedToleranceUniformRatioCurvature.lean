@@ -6,7 +6,7 @@
    utility: none
    digest: Uniform relative error of attained share curvature across tolerance ratios. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceExtremeRatioCurvature
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJointSaturationCurvature
 
 /-! The endpoint stationary equation has a smooth coefficient after clearing its
 reciprocal factors. Its cubic secants compare the saturation defect and the
