@@ -17,7 +17,7 @@ open scoped BigOperators InnerProductSpace RealInnerProductSpace
 open D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
   (five_by_five_tail_prefix_bounds productInput productInput_inner dot_self_eq_norm_sq
     exists_orthonormal_product_zeros product_input_unit productBilinear
-    norm_sq_le_of_diagonal_covariance residual_energy_le)
+    norm_sq_le_of_diagonal_covariance residual_energy_le five_by_five_sixth_tail_compression_data)
 
 namespace P7PrefixRoute
 
@@ -531,5 +531,211 @@ theorem raw_flat_five_by_five_prefix_seven_conditional
   subst A
   exact id
 
+
+end D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveSeventhPrefix
+
+namespace PrefixSixJoint
+
+/-- Use the joint squared-energy budget with the residual cap. -/
+private theorem deficit_of_dual_energy (ε x y A B : ℝ)
+    (hxy : x ^ 2 + y ^ 2 = 1)
+    (hx : x ^ 2 ≤ 1 / 3)
+    (hAB : A ^ 2 + B ^ 2 ≤ 24 / 25 + ε)
+    (hB : B ^ 2 ≤ ε)
+    (hunit : 1 ≤ x * A + y * B) :
+    (99 - 60 * Real.sqrt 2) / 50 ≤ ε := by
+  let t := Real.sqrt 2
+  have ht : t ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have ht0 : 0 ≤ t := Real.sqrt_nonneg _
+  have ht1 : 1 ≤ t := (sq_le_sq₀ zero_le_one ht0).mp (by rw [ht]; norm_num)
+  have ht2 : t ≤ 3 / 2 := (sq_le_sq₀ ht0 (by norm_num)).mp (by rw [ht]; norm_num)
+  let c := 5 * t / 12
+  let d := 6 * t / 5
+  let s := 3 / 2 - 3 * t / 5
+  have hc : 0 ≤ c := by dsimp [c]; linarith
+  have hs : 0 ≤ s := by dsimp [s]; linarith
+  have hcd : c * d = 1 := by dsimp [c, d]; nlinarith only [ht]
+  have hsc : s * c ≤ 1 := by dsimp [s, c]; nlinarith only [ht, ht2]
+  have hds : 0 ≤ d - s := by dsimp [d, s]; linarith
+  have hyoung : 2 * x * A ≤ c * A ^ 2 + d * x ^ 2 := by
+    have h := mul_nonneg hc (sq_nonneg (A - d * x))
+    have heq : c * (A - d * x) ^ 2 = c * A ^ 2 - 2 * x * A + d * x ^ 2 := by
+      calc
+        _ = c * A ^ 2 - 2 * (c * d) * x * A + (c * d) * d * x ^ 2 := by ring
+        _ = _ := by rw [hcd]; ring
+    rw [heq] at h
+    linarith
+  have hyoung' := mul_le_mul_of_nonneg_left hyoung hs
+  have hsecond : 2 * s * y * B ≤ B ^ 2 + s ^ 2 * y ^ 2 := by
+    nlinarith only [sq_nonneg (B - s * y)]
+  have hbudget : s * c * A ^ 2 + B ^ 2 ≤ s * c * (24 / 25) + ε := by
+    have h₁ := mul_le_mul_of_nonneg_left hAB (mul_nonneg hs hc)
+    have h₂ := mul_le_mul_of_nonneg_left hB (sub_nonneg.mpr hsc)
+    nlinarith only [h₁, h₂]
+  have hcoords : d * x ^ 2 + s * y ^ 2 ≤ 1 := by
+    have h₁ := mul_le_mul_of_nonneg_left hx hds
+    have h₂ : d / 3 + 2 * s / 3 = 1 := by dsimp [d, s]; ring
+    have h₃ := congrArg (fun v : ℝ => s * v) hxy
+    nlinarith only [h₁, h₂, h₃]
+  have hcoords' := mul_le_mul_of_nonneg_left hcoords hs
+  have hunit' := mul_le_mul_of_nonneg_left hunit hs
+  have hfinal : s - s * c * (24 / 25) ≤ ε := by
+    nlinarith only [hyoung', hsecond, hbudget, hcoords', hunit']
+  have heq : s - s * c * (24 / 25) = (99 - 60 * t) / 50 := by
+    dsimp [s, c]
+    nlinarith only [ht]
+  rw [heq] at hfinal
+  exact hfinal
+
+#print axioms deficit_of_dual_energy
+
+end PrefixSixJoint
+
+open scoped Matrix.Norms.L2Operator
+
+namespace PrefixSixJoint
+
+/-- Orthogonal decomposition of the adjoint tail output. The residual estimate
+is the existing residual_energy_le lemma applied to an arbitrary orthogonal vector. -/
+private theorem dual_energy {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
+    [DecidableEq κ] (M : Matrix κ ι ℝ) (e : Fin 3 → EuclideanSpace ℝ ι)
+    (he : Orthonormal ℝ e) (z : EuclideanSpace ℝ ι)
+    (hz : ‖z‖ = 1) (hzM : ‖M.toEuclideanLin z‖ = 1)
+    (ε : ℝ) (hε : 0 ≤ ε) (hres : ∀ f : EuclideanSpace ℝ ι, (∀ i, ⟪e i, f⟫_ℝ = 0) →
+      ‖M.toEuclideanLin f‖ ^ 2 ≤ ε * ‖f‖ ^ 2)
+    (hop : ‖M‖ ^ 2 ≤ 24 / 25 + ε)
+    (hq : (∑ i, ⟪e i, z⟫_ℝ ^ 2) ≤ 1 / 3) :
+    ∃ x y A B : ℝ, x ^ 2 + y ^ 2 = 1 ∧ x ^ 2 ≤ 1 / 3 ∧
+      A ^ 2 + B ^ 2 ≤ 24 / 25 + ε ∧ B ^ 2 ≤ ε ∧
+      1 ≤ x * A + y * B := by
+  let P (v : EuclideanSpace ℝ ι) := ∑ i, ⟪e i, v⟫_ℝ • e i
+  have hP (v : EuclideanSpace ℝ ι) (i : Fin 3) :
+      ⟪e i, P v⟫_ℝ = ⟪e i, v⟫_ℝ := he.inner_right_fintype _ i
+  have hperp (v : EuclideanSpace ℝ ι) (i : Fin 3) :
+      ⟪e i, v - P v⟫_ℝ = 0 := by rw [inner_sub_right, hP, sub_self]
+  have horth (u v : EuclideanSpace ℝ ι) : ⟪P u, v - P v⟫_ℝ = 0 := by
+    simp only [P, sum_inner, real_inner_smul_left, hperp, mul_zero, Finset.sum_const_zero]
+  have hnorm (v : EuclideanSpace ℝ ι) :
+      ‖P v‖ ^ 2 + ‖v - P v‖ ^ 2 = ‖v‖ ^ 2 := by
+    have h := norm_add_sq_real (P v) (v - P v)
+    rw [horth, show P v + (v - P v) = v by abel] at h
+    linarith only [h]
+  have hproj : ‖P z‖ ^ 2 = ∑ i, ⟪e i, z⟫_ℝ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq]
+    simpa only [P, starRingEnd_apply, star_trivial, pow_two] using
+      he.inner_sum (fun i => ⟪e i, z⟫_ℝ) (fun i => ⟪e i, z⟫_ℝ) Finset.univ
+  let w := Mᵀ.toEuclideanLin (M.toEuclideanLin z)
+  have hadj (v : EuclideanSpace ℝ ι) : ⟪v, w⟫_ℝ = ⟪M.toEuclideanLin v, M.toEuclideanLin z⟫_ℝ := by
+    rw [EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_eq_star_dotProduct,
+      star_trivial, star_trivial]
+    change (Mᵀ *ᵥ (M *ᵥ z.ofLp)) ⬝ᵥ v.ofLp = (M *ᵥ z.ofLp) ⬝ᵥ (M *ᵥ v.ofLp)
+    rw [dotProduct_comm (Mᵀ *ᵥ (M *ᵥ z.ofLp)), Matrix.dotProduct_transpose_mulVec]
+  have hw : ‖w‖ ^ 2 ≤ 24 / 25 + ε := by
+    have h := Mᵀ.l2_opNorm_mulVec (M.toEuclideanLin z)
+    have htranspose : ‖Mᵀ‖ = ‖M‖ := by
+      simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using M.l2_opNorm_conjTranspose
+    rw [hzM, mul_one, htranspose] at h
+    exact ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr h).trans hop
+  let f := w - P w
+  have hfw : ⟪f, w⟫_ℝ = ‖f‖ ^ 2 := by
+    have h := horth w w
+    rw [real_inner_comm] at h
+    calc
+      _ = ⟪f, P w + f⟫_ℝ := by rw [show P w + f = w by simp [f]]
+      _ = ‖f‖ ^ 2 := by rw [inner_add_right, h, zero_add, real_inner_self_eq_norm_sq]
+  have hB : ‖f‖ ^ 2 ≤ ε := by
+    have hn := hres f (hperp w)
+    have hi := abs_real_inner_le_norm (M.toEuclideanLin f) (M.toEuclideanLin z)
+    rw [← hadj, hfw, abs_of_nonneg (sq_nonneg _), hzM, mul_one] at hi
+    have hsq := (sq_le_sq₀ (sq_nonneg ‖f‖) (norm_nonneg _)).mpr hi
+    by_cases hf : f = 0
+    · simpa [hf] using hε
+    · have hpos : 0 < ‖f‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hf)
+      by_contra! hbad
+      have hmul := mul_pos hpos (sub_pos.mpr hbad)
+      nlinarith only [hmul, hn, hsq]
+  refine ⟨‖P z‖, ‖z - P z‖, ‖P w‖, ‖f‖, ?_, hproj.symm ▸ hq, ?_, hB, ?_⟩
+  · rw [hnorm, hz, one_pow]
+  · exact (hnorm w).trans_le hw
+  · have hzinner : ⟪z, w⟫_ℝ = 1 := by rw [hadj, real_inner_self_eq_norm_sq, hzM, one_pow]
+    have hsplit : ⟪z, w⟫_ℝ = ⟪P z, P w⟫_ℝ + ⟪z - P z, f⟫_ℝ := by
+      nth_rw 1 [show z = P z + (z - P z) by abel, show w = P w + f by simp [f]]
+      rw [inner_add_left, inner_add_right, inner_add_right, horth]
+      have h := horth w z
+      rw [real_inner_comm] at h
+      rw [h]
+      ring
+    have h₁ := real_inner_le_norm (P z) (P w)
+    have h₂ := real_inner_le_norm (z - P z) f
+    linarith only [hzinner, hsplit, h₁, h₂]
+
+#print axioms dual_energy
+
+end PrefixSixJoint
+namespace D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveSeventhPrefix
+
+open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
+open scoped Matrix.Norms.L2Operator
+
+private theorem five_by_five_prefix_six_joint {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (G : Matrix κ (Fin 5 × Fin 5) ℝ) (hC : (G * Gᵀ).IsHermitian)
+    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ) :
+    let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
+    p₆ ≤ (1001 + 60 * Real.sqrt 2) / 50 := by
+  classical
+  dsimp only
+  let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
+  let ε := 22 - p₆
+  change p₆ ≤ _
+  obtain ⟨h6, _⟩ := five_by_five_tail_prefix_bounds G hC hflat hk
+  have hε : 0 ≤ ε := sub_nonneg.mpr h6
+  by_cases hlarge : 1 / 3 < ε
+  · have ht : (7 / 5 : ℝ) ≤ Real.sqrt 2 := Real.le_sqrt_of_sq_le (by norm_num)
+    dsimp [ε] at hlarge
+    linarith only [hlarge, ht]
+  have hs : ε ≤ 1 / 3 := le_of_not_gt hlarge
+  have hp₆ : 65 / 3 ≤ p₆ := by dsimp [ε] at hs; linarith only [hs]
+  have h7gap := five_by_five_covariance_prefix_seven_conditional G hC hflat hk hp₆
+  have hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ 24 / 25 + ε := by
+    rw [Fin.sum_univ_castSucc] at h7gap
+    change p₆ + hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) < _ at h7gap
+    dsimp only [ε]
+    linarith only [h7gap]
+  obtain ⟨M, w, z, hw, hz, hwM, hzM, htrace, hop, hq⟩ :=
+    five_by_five_sixth_tail_compression_data G hC hflat hk (24 / 25 + ε) (by linarith) hfrom7
+  have hres (f : EuclideanSpace ℝ (Fin 5 × Fin 5)) (hf : ∀ i, ⟪w i, f⟫_ℝ = 0) :
+      ‖M.toEuclideanLin f‖ ^ 2 ≤ ε * ‖f‖ ^ 2 :=
+    residual_energy_le M w hw hwM f hf ε (by simpa using htrace)
+  obtain ⟨a, b, X, Y, hab, ha, hXY, hY, hunit⟩ :=
+    PrefixSixJoint.dual_energy M w hw z hz hzM ε hε hres hop hq
+  have hdef := PrefixSixJoint.deficit_of_dual_energy ε a b X Y hab ha hXY hY hunit
+  dsimp [ε] at hdef
+  linarith only [hdef]
+
+open scoped MatrixOrder in
+/-- The improved sixth descending eigenvalue prefix for the raw real Gram. -/
+theorem raw_flat_five_by_five_prefix_six_joint
+    (C : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hC : C.PosSemidef)
+    (hflat : ∀ x y, productVector x y ⬝ᵥ (C *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    (∑ i : Fin 6, hC.isHermitian.eigenvalues₀ (Fin.castLE (by decide) i)) ≤
+      (1001 + 60 * Real.sqrt 2) / 50 := by
+  let G := CFC.sqrt C
+  have hG : G.PosSemidef := (CFC.sqrt_nonneg C).posSemidef
+  have ht : Gᵀ = G := by
+    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using hG.isHermitian.eq
+  have hs : G * G = C := by simpa only [G, pow_two] using CFC.sq_sqrt C hC.nonneg
+  have hrow : G * Gᵀ = C := by rw [ht, hs]
+  have hcol : Gᵀ * G = C := by rw [ht, hs]
+  have hGflat (x y : Fin 5 → ℝ) :
+      (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) = (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
+    rw [← Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec, hcol, hflat]
+  have hHerm : (G * Gᵀ).IsHermitian := hrow.symm ▸ hC.isHermitian
+  have h := five_by_five_prefix_six_joint G hHerm hGflat (by decide)
+  revert h
+  generalize (G * Gᵀ) = A at hHerm hrow
+  subst A
+  exact id
 
 end D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveSeventhPrefix
