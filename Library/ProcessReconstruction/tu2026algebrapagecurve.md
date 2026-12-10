@@ -107,3 +107,31 @@ directions. This reduces the original optimization to a finite head
 matrix and a rectangular tail factor, preserving the off-diagonal
 coherence between them.
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1889)
+
+## Energy threshold for a fixed retained block
+
+Fix the normalized retained block $\sigma$ and the discarded weight
+$0<q<1$. Put $p=1-q$, let $\lambda$ be the decreasing spectrum of
+$\sigma$, and let $b$ be the decreasing spectrum of its memory marginal. The
+least input entropy compatible with the block is the entropy of
+$(p\lambda_1+q,p\lambda_2,\ldots)$. The largest compatible memory
+entropy comes from $w_i=\max(p b_i,c)$ with $\sum_i w_i=1$. These two
+values are achieved together precisely when the memory law
+$(w-pb)/q$ fits in the discarded system and its passive energy is
+within budget. The passive energy pairs the largest probabilities
+with the lowest discarded energies. This yields the exact negative
+signed error whenever the threshold holds.
+
+With only one accessible discarded direction, the two entropy terms
+share the squared singular values of the tail factor. Aligning its
+Gram matrix with $\sigma$ and orienting its memory spectrum in the
+opposite order to $b$ attain both spectral extrema for those singular
+values. Write $d=\min(\operatorname{rank}\sigma,r)$ for memory
+dimension $r$ and $\beta_i=b_{r+1-i}$. When some $\lambda_i>\beta_i$
+for $i\le d$, the normalized squared singular values are
+$s_i=p(\lambda_i-R\beta_i)_+/[q(R-1)]$, where the unique $R>1$
+gives $\sum_{i=1}^d s_i=1$. Otherwise a rank-one tail suffices.
+A pure tail always suffices for a qubit memory in this setting.
+A three-dimensional memory admits a fixed-block example in which
+every optimal tail has rank two.
+[Sharp threshold, optimizer and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1891)
