@@ -1,0 +1,35 @@
+{
+  "host": "989a44b3c6eb82c4ac6ee130f919d4ef9a4cfc92",
+  "archive": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "release": {
+    "version": "v0.1.1-pr.294.356.ga4b786b87b06",
+    "sha256": "ed5cbc6f3247c802400553531005c6c447d6da152a8b4972b00f23c601172f92",
+    "source_sha": "a4b786b87b060cb343994d1c74aa6561a4416ef9",
+    "previous_pin": "48130b051caa3db43d1c26ba510f90b5e599b212"
+  },
+  "fixture_sha256": "6700e0a707d146acb0ef985071c0b88c888207d26f9586244247adae54ea59ee",
+  "method": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract",
+  "cases": {
+    "902f1d60-a33e-8d64-0a62-7291634fd5b5": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_aged_warm_scope_reuses_cache_without_a\"\u00b7\u00b7\u00b7)",
+    "0a5c62d5-3423-f53e-e5c3-c7824fc0ffae": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_prepare_from_empty_cache_uses_one_lock\"\u00b7\u00b7\u00b7)",
+    "7f299708-2da3-c44a-e9e7-a25c1f84bf2b": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_scoped_retry_after_contention_and_inte\"\u00b7\u00b7\u00b7)",
+    "19129437-4fc6-a7f5-4b35-22a0b8e07e2a": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_explicit_module_preparation\")",
+    "855880cd-01fe-6736-2b57-8956c07bce4a": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_prepare_same_named_library_keeps_modul\"\u00b7\u00b7\u00b7)",
+    "7c8142fd-1b6b-6b9d-c1a4-19d917e2464b": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_scope_includes_external_consumer_and_c\"\u00b7\u00b7\u00b7)",
+    "f65ab100-1a15-2021-567f-39754b731ea5": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_scope_requires_current_prebuilt_reader\")",
+    "246387ff-7703-105c-4c25-e8649015477c": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_default_make_reuses_and_repairs_only_m\"\u00b7\u00b7\u00b7)",
+    "3dd89d07-9596-54df-491e-c9607cae3d5f": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_scope_tracks_changed_imports_and_exter\"\u00b7\u00b7\u00b7)",
+    "7acec49e-efc5-b936-b235-4d8ef13c7994": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_selected_utility_reader_ignores_unrela\"\u00b7\u00b7\u00b7)",
+    "789761d4-2d79-2b3f-59e5-ecfb6f1f5131": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_real_batch_classifies_private_registra\"\u00b7\u00b7\u00b7)",
+    "c2ba3311-6a19-6ec8-d27c-bc8f027466a8": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_scope_uses_only_explicit_module_facets\")",
+    "f17a787b-7e81-5afa-a459-126e0e05524b": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_scope_reuses_unchanged_staged_readers\")"
+  },
+  "pr": 314,
+  "source": "7e063ce7bd1e117f80a5fa5874d6a11d347715f2",
+  "candidate_digest": "b52df26afe14bc3280354f9b7268f5e682fe133bb291f2ef6832c5421352a190"
+}
