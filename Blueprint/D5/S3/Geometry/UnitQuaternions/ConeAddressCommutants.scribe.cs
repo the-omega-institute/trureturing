@@ -22,6 +22,14 @@ internal sealed class ConeAddressCommutantsDocument : IScribeDocumentDefinition
                 + "commutes with the corresponding permutation matrices. Equivalently, changing "
                 + "both corners in a matrix entry leaves its value unchanged.")),
             Describe.Lean(
+                DescribeId.Create("cone-address-fixed-entry-criterion"),
+                DeclarationHandle.Create(Module + "fixed_iff"),
+                H("Fixed operators and entry invariance"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For any family of corner permutations, simultaneous invariance of each entry is equivalent to commuting with the whole family of corresponding transport matrices. Reading the matrix equality at a permuted column gives the forward direction, and using the inverse permutation recovers the matrix equality."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("cone-address-normal-constraints"),
                 DeclarationHandle.Create(Module + "all_cones_iff"),
                 H("Transporting a cone constraint to every marking"),

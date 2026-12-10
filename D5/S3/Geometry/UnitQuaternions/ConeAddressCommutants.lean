@@ -31,7 +31,9 @@ def transport (p : Equiv.Perm Corner) : Equiv.Perm Address :=
 def fixedAlgebra {H : Type} (moves : H → Equiv.Perm Corner) : Subalgebra ℚ Operator :=
   Subalgebra.centralizer ℚ (Set.range fun h => (transport (moves h)).permMatrix ℚ)
 
-private theorem fixed_iff {H : Type} (moves : H → Equiv.Perm Corner) (A : Operator) :
+/-- An address operator commutes with the permuted markings exactly when
+the two corner indices of each matrix entry can be permuted together. -/
+theorem fixed_iff {H : Type} (moves : H → Equiv.Perm Corner) (A : Operator) :
     A ∈ fixedAlgebra moves ↔
       ∀ h (i j : Fin 2) (x y : Corner), A (i, moves h x) (j, moves h y) = A (i,x) (j,y) := by
   rw [fixedAlgebra, Subalgebra.mem_centralizer_iff]

@@ -6,7 +6,19 @@ Fixed operators on two antipodally matched copies of the tetrahedral corners.
 
 A marked fiber has eight addresses. Each address consists of a copy index i and a corner x in the four-element group of bit pairs. A change of marking permutes the four corners in both copies in the same way. In the rational matrix algebra on these addresses, an operator is fixed precisely when it commutes with the corresponding permutation matrices. Equivalently, changing both corners in a matrix entry leaves its value unchanged.
 
-**Theorem 1.1 (Transporting a cone constraint to every marking).**
+**Theorem 1.1 (Fixed operators and entry invariance).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.fixed_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.fixed_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any family of corner permutations, simultaneous invariance of each entry is equivalent to commuting with the whole family of corresponding transport matrices. Reading the matrix equality at a permuted column gives the forward direction, and using the inverse permutation recovers the matrix equality.
+
+**Theorem 1.2 (Transporting a cone constraint to every marking).**
 
 $$\operatorname{FixedAtEveryMarking}\left(A\right) \Leftrightarrow \operatorname{FixedByTranslations}\left(A\right)$$
 
@@ -18,7 +30,7 @@ $$\operatorname{FixedAtEveryMarking}\left(A\right) \Leftrightarrow \operatorname
 
 A single cone acts by adding a bit to the first corner coordinate. Its nonidentity permutation exchanges two disjoint pairs. Conjugating by all corner permutations gives exactly the three nonidentity translations. Together with the identity they are the Klein four group. The proof checks both inclusions on the permutations and applies them to each matrix entry. The geometric assumption that a cone meridian acts by this double transposition comes from the spherical developing calculation.
 
-**Theorem 1.2 (Independent entries of three fixed algebras).**
+**Theorem 1.3 (Independent entries of three fixed algebras).**
 
 $$\operatorname{Coordinates}\left(C, 32\right) \land \left(\operatorname{Coordinates}\left(N, 16\right) \land \operatorname{Coordinates}\left(G, 8\right)\right)$$
 
@@ -32,7 +44,7 @@ Coordinates here means a rational linear equivalence given by reading representa
 
 In each case the orbit label survives every allowed change of marking, and every pair is reached from its representative. Consequently every assignment of rational values to those entries reconstructs a unique invariant matrix. There are four ordered choices of copy indices and respectively eight, four or two choices of orbit label. This gives 32, 16 or 8 free entries among the original 64. Multiplication is the inherited matrix product in each commutant.
 
-**Theorem 1.3 (The global fixed algebra is a product of two matrix algebras).**
+**Theorem 1.4 (The global fixed algebra is a product of two matrix algebras).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv`
 
@@ -47,5 +59,6 @@ The average on the four corner coordinates and its complementary projection are 
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.all_cones_iff`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.fixed_iff`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.flat_coordinates`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv`
