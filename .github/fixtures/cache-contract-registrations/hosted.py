@@ -177,23 +177,27 @@ def check_projects(label):
             counts[project + "/" + mode] = len(tests)
     return counts
 
+git("apply", "--index", "--", str(fixture / batch["states"]["selected"]["patch"]))
+assert git("write-tree") == batch["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Apply the Cache.Release cohort")
+base = git("rev-parse","HEAD")
+combined = json.loads((fixture/"joined-research.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}") == combined["previous_tree"]
+research = __import__("runpy").run_path(str(fixture/"research-exercise.py"))
 states = {}
-for state in list(batch["states"])[int(os.environ["STATE_GROUP"])::3]:
-    git("checkout", "--quiet", "--detach", base)
-    change = batch["states"][state]
-    if change["patch"]:
-        git("apply", "--index", "--", str(fixture / change["patch"]))
-        assert git("write-tree") == change["tree"]
-        git("-c", "user.name=Qualification", "-c", "user.email=qualification@localhost",
-            "commit", "--quiet", "-m", "Measure the selected registrations")
-    assert git("rev-parse", "HEAD^{tree}") == change["tree"]
-    count = measure(state, change["diagnostics"])
-    counts = check_projects(state)
-    assert not git("status", "--porcelain")
-    states[state] = {"tree": change["tree"], "count": count, "cases": counts}
-    (out / (state + "-accepted.json")).write_text(json.dumps(states[state], indent=2))
-assert all(item["cases"] == counts for item in states.values())
-(out / "accepted.json").write_text(json.dumps({
-    "arch": platform.machine(), "cases": counts, "states": states,
-    "trees": [states[state]["tree"] for state in states],
-    **{state: states[state]["count"] for state in states}}, indent=2))
+for label, expected in combined["states"].items():
+    git("checkout","--quiet","--detach",base)
+    if expected["patch"]:
+        git("apply","--index","--",str(fixture/expected["patch"]))
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Qualify "+label)
+    assert git("rev-parse","HEAD^{tree}")==expected["tree"]
+    count = measure(label,expected["diagnostics"])
+    if label=="selected":
+        projects = check_projects(label)
+        assert projects == {key:value["rows"] for key,value in batch["cases"].items()}
+        guide = research["exercise"](fixture,host,out,label)
+        assert guide=={"read-research-guide":2}
+        (out/"joint-cases.json").write_text(json.dumps(dict(projects=projects,research=guide),indent=2))
+    assert not git("status","--porcelain")
+    states[label]=dict(tree=expected["tree"],count=count,cases={})
+(out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

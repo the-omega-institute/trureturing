@@ -1,0 +1,15 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index 105c94100925cea118602f656c289ab047c8c7bd..1325e6db94e47bc99183ebb57fcb1d344107073e 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -837,10 +837,7 @@ files = [
+   { pattern = "tools/scripts/agent/openproblem/SCREENED-OUT.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/TARGET-GATES.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/common.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/openproblem/briefgen/postb3.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/openproblem/briefgen/review.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/stageb_prep.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/openproblem/briefgen/stages.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/testdata/golden.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/testdata/input.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/testdata/text.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },

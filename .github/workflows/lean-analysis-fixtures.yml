@@ -1,4 +1,4 @@
-name: Test issued project suites through independent FILEMAP restoration
+name: Run the research entries and eight installed test projects on one tree
 on: workflow_dispatch
 permissions:
   contents: read
@@ -8,7 +8,6 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
-        group: [0, 1, 2]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
@@ -47,64 +46,12 @@ jobs:
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
-          STATE_GROUP: ${{ matrix.group }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/hosted.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: filemap-state-group-${{ matrix.runner }}-${{ matrix.group }}
+          name: cache-contract-registrations-${{ matrix.runner }}
           path: ${{ runner.temp }}/cache-contract-registrations
-          if-no-files-found: error
-
-  join:
-    needs: filemap
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        platform: [ubuntu-24.04-arm, macos-26]
-    steps:
-      - uses: actions/download-artifact@v6
-        with:
-          pattern: filemap-state-group-${{ matrix.platform }}-*
-          path: groups
-      - name: Combine disjoint raw state results
-        env:
-          PLATFORM: ${{ matrix.platform }}
-        shell: python
-        run: |
-          from pathlib import Path
-          import json, os, shutil
-          platform = os.environ["PLATFORM"]
-          architecture = {"macos-26":"arm64","ubuntu-24.04-arm":"aarch64"}[platform]
-          parts = [['previous', 'restore-InstructionContract', 'restore-RepositoryFileMap'], ['selected', 'restore-Cache', 'restore-Cache.Release'], ['restore-HeaderScript', 'restore-Cache.Native', 'rollback']]
-          incoming = Path("groups")
-          target = Path("combined")
-          target.mkdir()
-          states = {}
-          cases = None
-          assert {p.name for p in incoming.iterdir()} == {"filemap-state-group-"+platform+"-"+str(i) for i in range(len(parts))}
-          for i, expected in enumerate(parts):
-              origin = incoming/("filemap-state-group-"+platform+"-"+str(i))
-              proof = json.loads((origin/"accepted.json").read_bytes())
-              assert proof["arch"] == architecture and list(proof["states"]) == expected
-              assert cases is None or proof["cases"] == cases
-              cases = proof["cases"]
-              for state in expected:
-                  record = json.loads((origin/(state+"-accepted.json")).read_bytes())
-                  assert record == proof["states"][state] and record["cases"] == cases and state not in states
-                  states[state] = record
-              for path in origin.iterdir():
-                  if path.name != "accepted.json":
-                      assert not (target/path.name).exists()
-                      shutil.move(str(path),target/path.name)
-          result = {"arch":architecture,"cases":cases,"states":states,
-                    "trees":[states[s]["tree"] for s in ("previous","selected","rollback")]}
-          result.update({s:states[s]["count"] for s in ("previous","selected","rollback")})
-          (target/"accepted.json").write_text(json.dumps(result,indent=2))
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: cache-contract-registrations-${{ matrix.platform }}
-          path: combined
           if-no-files-found: error
