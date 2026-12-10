@@ -2029,6 +2029,26 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "uses four output symbols, and a code based on the order of the flags "
                     + "uses three when κ < 3 log d. Request #1934 gives the proof and the "
                     + "output-dimension boundary.")))),
+            new DocumentBlock.Section(H("Trace-distance errors in local Choi windows"), Blocks(
+                Paragraph(Text(
+                    "Local trace-distance error enters the Holevo chain through the label "
+                    + "information of each window. The telescopic relative-entropy bound "
+                    + "keeps that term linear in the measured error, and the Choi filter "
+                    + "keeps the input dimension inside the square root in the resulting "
+                    + "quantum diamond estimate.")),
+                Paragraph(Text(
+                    "For classical channels with exact Markov Choi laws, the largest diamond "
+                    + "distance hidden by half trace error ε on k-site windows has order "
+                    + "min{1, dⁿ(n/k)ε} with five output symbols. Conditional stitching gives "
+                    + "the upper bound. The recorded prefix and suffix flags allow independent "
+                    + "rare output bits to distinguish the channels on the marked input. "
+                    + "Positive CMI adds a separate Hellinger term to the classical estimate.")),
+                Paragraph(Text(
+                    "For quantum outputs, two weak entangled links and a controlled phase "
+                    + "on the middle site give a three-site exact Markov pair. The two-site "
+                    + "windows differ at order t³ and the replacer channels at order t². "
+                    + "The exact quantum noise exponent remains open. Request #1936 gives "
+                    + "the proofs and Lean targets.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "

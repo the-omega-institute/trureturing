@@ -33,5 +33,17 @@ internal sealed class RealFlatRectangularOddPrefixDocument : IScribeDocumentDefi
                     "and a four-parameter family of real skew matrices of order five. The " +
                     "other unit slices would all have Gram trace four. The rank-two " +
                     "obstruction gives a unit slice with Gram trace at most two."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("real-five-by-five-polar-prefix"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Information/GramGeometry/RealFlatRectangularOddPrefix.raw_product_bounded_five_by_five_prefix_le_583"),
+                H("The five leading eigenvalues sum to at most 58/3"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Polar alignment of a leading slice gives a positive contraction. " +
+                    "The transverse skew rank bound selects a slice whose symmetric energy " +
+                    "is dominated by four thirds of the leading trace deficit. The odd " +
+                    "determinant estimate controls the second eigenvalue."))),
                 DescribeRole.Theorem))));
 }

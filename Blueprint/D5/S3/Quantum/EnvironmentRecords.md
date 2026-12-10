@@ -438,6 +438,14 @@ A matching exponential obstruction uses a prefix flag recording whether all prec
 
 With local output dimension at least four the sharp order is min{1, sqrt((n−k)dⁿ exp(−κk))}. The two input flags at each site record a match from the left and a match from the right. On the active branch the remaining output bit participates in a matching of distance-k pairs. A buffer of size |B| can have at most max(k−|B|,0) pairs connecting its two sides. The marked input reveals order n−k independent parity samples. The logarithmic transition in window length is centered at (n log d+log n)/κ when (log d)/κ is strictly between zero and one. A rare-bit encoding uses four output symbols, and a code based on the order of the flags uses three when κ < 3 log d. Request #1934 gives the proof and the output-dimension boundary.
 
+## Trace-distance errors in local Choi windows
+
+Local trace-distance error enters the Holevo chain through the label information of each window. The telescopic relative-entropy bound keeps that term linear in the measured error, and the Choi filter keeps the input dimension inside the square root in the resulting quantum diamond estimate.
+
+For classical channels with exact Markov Choi laws, the largest diamond distance hidden by half trace error ε on k-site windows has order min{1, dⁿ(n/k)ε} with five output symbols. Conditional stitching gives the upper bound. The recorded prefix and suffix flags allow independent rare output bits to distinguish the channels on the marked input. Positive CMI adds a separate Hellinger term to the classical estimate.
+
+For quantum outputs, two weak entangled links and a controlled phase on the middle site give a three-site exact Markov pair. The two-site windows differ at order t³ and the replacer channels at order t². The exact quantum noise exponent remains open. Request #1936 gives the proofs and Lean targets.
+
 ## Bound-energy work on a block-mass observation fibre
 
 Prepare the system independently of the environment. Use the fixed controlled-phase interaction with uniform control populations, a diagonal system Hamiltonian, and environment blocks resolving the identity. The environment output is its block pinching. The interaction commutes with the bare system Hamiltonian. Between uses the protocol allows system-side operations. Products of the environment action along the system record histories lie in the span of the block projections, so the record depends on the initial environment through the block masses p. Uniform superposition on a full set of control labels gives orthogonal Fourier output states and reads out p. The bound-energy work is B(S(Pρ))−B(S(ρ)), where B is the minimum energy at the given entropy over all states of the specified environment Hamiltonian. Zero-mass blocks are omitted from the spectral arrays while the bound-energy curve retains the full Hamiltonian.
