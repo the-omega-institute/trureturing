@@ -182,5 +182,62 @@ theorem membership_tape (f : SAT.CNF) (v : ℕ) : let Q := (packet f v).length
     _ ≤ 2*Q+2*5+9+10*(Q+1)*(4*(6*(Q+10*(Q+1)+1)+1)+13) := by gcongr
     _ ≤ _ := by ring_nf; omega
 
-end D5.S3.Geometry.AngularReadouts.KleinOctantSATFirstTrueNameRankMachine
+/-- Count the used names directly from the source. Its bit length bounds all possible names. -/
+private def measure := seq (StackControl.moveWord (k:=8) 0 6 2) (StackWords.copyMap 6 7 2 true true)
+def cardinality := seq measure (seq sweep writeRank)
+private def cardEncoding := (StackControl.moveEncoding.sum StackWords.copyMapEncoding).sum
+  (KleinOctantSATFirstTrueNameRankSweep.encoding.sum (Encoding.bool.sum (Encoding.fin 3)))
+noncomputable def cardMachine := compile cardinality cardEncoding
 
+theorem card_run (f : SAT.CNF) : let w := SAT.encode f; let d := (KleinOctantSATClauseFreeVariables.names f).card
+    ∃ t ≤ 24*(w.length+1)^2, Exec cardinality cardinality.start (state w [] 0 0 0 0) t
+      (true,state (SAT.writeNat d) w w.length 0 0 0) := by
+  let w := SAT.encode f
+  let L := w.length
+  let d := (KleinOctantSATClauseFreeVariables.names f).card
+  let s := state w [] 0 0 0 0
+  let mid := state [] w 0 0 0 0
+  have mv := StackControl.exec_moveWord (k:=8) 0 6 2 (by decide) (by decide) (by decide) s rfl
+  have p : set (set s 0 []) 6 w=mid := by funext i; fin_cases i <;> rfl
+  change Exec _ _ _ (0+4*L+6) (true,set (set s 0 []) 6 w) at mv
+  rw [Nat.zero_add,p] at mv
+  have cp := StackWords.exec_copyMap (k:=8) 6 7 2 (by decide) (by decide) (by decide) true true mid rfl
+  have ones (xs : Word) : xs.map (StackWords.mapBit true true)=unary xs.length := by
+    induction xs with
+    | nil => rfl
+    | cons b xs ih => cases b <;> simp [StackWords.mapBit,unary,List.replicate_succ] at ih ⊢ <;> exact ih
+  change Exec _ _ _ (0+5*L+6) (true,set mid 7 (w.map (StackWords.mapBit true true))) at cp
+  have ready : set mid 7 (unary L)=state [] w 0 0 L 0 := by funext i; fin_cases i <;> rfl
+  rw [Nat.zero_add,ones,ready] at cp
+  obtain ⟨u,hu,sw⟩ := sweep_run f 0 L 0
+  have heq : countRange f 0 L=d := full_rank f
+  simp only [Nat.zero_add,heq] at sw
+  refine ⟨_,?_,exec_seq _ _ (exec_seq _ _ mv cp) (exec_seq _ _ sw (write_run w L 0 d))⟩
+  have sz := rank_le f L
+  rw [heq] at sz
+  change u ≤ L*(16*L+17)+2 at hu
+  change 4*L+6+(5*L+6)+(u+(2+(2*d+2))) ≤ 24*(L+1)^2
+  nlinarith only [hu,sz,Nat.zero_le L,Nat.zero_le (L^2)]
+
+theorem card_tape (f : SAT.CNF) : let w := SAT.encode f; let L := w.length
+    ∃ t tape, t ≤ 23000*(L+1)^4 ∧ Complexity.runInput (StackCompile.compile cardMachine) t w =
+      some (true,tape) ∧ tape.output=SAT.writeNat (KleinOctantSATClauseFreeVariables.names f).card := by
+  let w := SAT.encode f
+  let L := w.length
+  obtain ⟨u,hu,ex⟩ := card_run f
+  have init : (StackMachine.initial cardMachine w).registers=state w [] 0 0 0 0 := by
+    funext i; fin_cases i <;> rfl
+  have run : StackMachine.runInput cardMachine u w=some
+      (true,state (SAT.writeNat (KleinOctantSATClauseFreeVariables.names f).card) w L 0 0 0) := by
+    change StackMachine.run cardMachine u ⟨cardMachine.start,(StackMachine.initial cardMachine w).registers⟩=_
+    rw [init]
+    exact compile_exec _ ex
+  obtain ⟨t,tape,ht,h,ho⟩ := StackCompile.simulate cardMachine u _ _ run
+  refine ⟨t,tape,ht.trans ?_,h,ho⟩
+  change u ≤ 24*(L+1)^2 at hu
+  change 2*L+2*8+9+u*(4*((8+1)*(L+u+1)+1)+13) ≤ 23000*(L+1)^4
+  calc
+    _ ≤ 2*L+2*8+9+24*(L+1)^2*(4*(9*(L+24*(L+1)^2+1)+1)+13) := by gcongr
+    _ ≤ _ := by ring_nf; omega
+
+end D5.S3.Geometry.AngularReadouts.KleinOctantSATFirstTrueNameRankMachine
