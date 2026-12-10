@@ -1,4 +1,4 @@
-name: Generate and fetch Scribe resources after withdrawing the historical release shell
+name: Verify the renderer maintenance entry after withdrawing its Tools registration
 on: workflow_dispatch
 permissions:
   actions: read
@@ -47,6 +47,18 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 03880c6d5901a91ae42291eb9ec85aa5cf80a0be
+          path: tools-history
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-harness-scribe
+          ref: f8671e446419b1a2bffec9fc31f5760b5f92216a
+          path: scribe-source
+          persist-credentials: false
       - name: Reproduce the frozen checkout and exercise its installed readers
         working-directory: subject
         env:
@@ -57,7 +69,7 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/renderer-host.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
