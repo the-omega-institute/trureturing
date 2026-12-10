@@ -34,7 +34,7 @@ open Set
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceCrossover
   (discount anchor outer criticalParameter critical_parameter scaleFromCritical)
 
-private theorem sharpGainEndpointBound {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem sharpGainEndpointBound {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : x ∈ Ioo (0 : ℝ) 1) : 8 < discount t x := by
   let v := criticalParameter t
   have hv0 : 0 < v := (critical_parameter ht).1
@@ -80,7 +80,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceCrossover (endpoint endpoint_sub)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
 
-private theorem geometry_resize {α β γ t x y : ℝ}
+theorem geometry_resize {α β γ t x y : ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ)
     (ht : t ∈ Ioc (0 : ℝ) 1) (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
     y ^ 3 * weightedCost α β γ t x y = weightedCost α β γ (t * y) (x / y) 1 := by
