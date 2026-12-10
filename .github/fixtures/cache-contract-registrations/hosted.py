@@ -297,6 +297,14 @@ branch=json.loads((fixture/"journal-generality.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}")==branch["predecessor_tree"]
 apply_state(dict(patch="journal-generality-install.patch",tree=branch["previous_tree"]))
 base=git("rev-parse","HEAD")
+apply_state(branch["states"]["selected"])
+base = git("rev-parse","HEAD")
+import base64, hashlib
+patch_bytes=base64.b64decode((fixture/"all-ten-projects.patch.b64").read_bytes(),validate=True)
+assert hashlib.sha256(patch_bytes).hexdigest()=='5c54c9d6104d81f94ada7f659e1d924df0942a26eea6ddfa73fcfffd4060612c'
+(fixture/"all-ten-projects.patch").write_bytes(patch_bytes)
+branch = json.loads((fixture/"all-ten-projects.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}") == branch["previous_tree"]
 states = {}
 for label, state in branch["states"].items():
     git("checkout", "--quiet", "--detach", base)
