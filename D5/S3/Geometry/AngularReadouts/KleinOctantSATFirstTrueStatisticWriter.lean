@@ -36,7 +36,8 @@ private def readEnc := StackParse.readUnaryEncoding
 private def prepEnc := (readEnc.sum (readEnc.sum (readEnc.sum readEnc))).sum ((Encoding.fin 3).sum
   (KleinOctantSATFirstTrueCountFields.encoding.sum ((Encoding.fin 3).sum prependNatEncoding)))
 private def writerEnc := KleinOctantSATFirstTrueChoiceWriter.encoding.sum (KleinOctantSATFirstTrueConstantWriter.encoding.sum (Encoding.fin 3))
-def machine := compile program (prepEnc.sum writerEnc)
+def programEncoding := prepEnc.sum writerEnc
+def machine := compile program programEncoding
 def initial (w : Word) : Registers 8 := fun j => if j=0 then w else []
 
 private theorem header_run (ns : List ℕ) (m c b : ℕ) : Exec header header.start (initial (input ns m c b))
@@ -165,7 +166,7 @@ theorem single_tape (ns : List ℕ) (m c b : ℕ) : let d := ns.length
   let Q := (input ns m c b).length
   let u := ticks ns m c b
   obtain ⟨r,h,hr⟩ := render ns m c b
-  have compiled := compile_exec (prepEnc.sum writerEnc) h
+  have compiled := compile_exec programEncoding h
   have stack : StackMachine.runInput machine u (input ns m c b)=some (true,r) := compiled
   obtain ⟨t,tape,ht,run,ho⟩ := StackCompile.simulate machine u _ _ stack
   have hu : u≤11*D+8 := (bounds ns m c b).1
