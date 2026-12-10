@@ -123,7 +123,7 @@ theorem transformed_derivative_strictMono {γ q t p : ℝ} (ht : t ∈ Ioc (0 : 
   (transformed_slice_convex ht hp hq hγ).strictMonoOn_deriv fun _ ha =>
     (transformed_slice_deriv ht hp hq hγ.le ha).differentiableAt
 
-theorem transformed_order_from_gradient {γ q t p x y : ℝ}
+private theorem transformed_order_from_gradient {γ q t p x y : ℝ}
     (ht : t ∈ Ioc (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q)
     (hγ : 0 < γ) (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1)
     (hzero : endpointDeriv γ q t p y = 0) :

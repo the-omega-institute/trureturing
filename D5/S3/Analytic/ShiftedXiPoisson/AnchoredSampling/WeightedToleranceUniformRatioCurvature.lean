@@ -21,7 +21,7 @@ open scoped Topology
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceUniformRatioCurvature
 
 open AnchoredSamplingUniqueness (legalRatios)
-open WeightedToleranceSaturation (critical_mem transformed_order_from_gradient)
+open WeightedToleranceSaturation (critical_mem)
 open WeightedToleranceJointSaturationCurvature
   (critical_endpoint_gradient endpoint_second endpoint_stationary endpointSecond)
 open WeightedToleranceCrossover (allocationCost anchor critical criticalParameter critical_parameter discountDeriv
@@ -240,27 +240,27 @@ private theorem minimizing_ratio_small {γ η t p : ℝ} {z : ℝ × ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (hz : z ∈ legalRatios)
     (hm : IsMinOn (allocationCost γ η t p) legalRatios z) :
     z.1 ∈ Ioo (0 : ℝ) (1 / 4) := by
-  have ht' : t ∈ Icc (0 : ℝ) 1 := Ioc_subset_Icc_self ht
-  have hη' : η ∈ Ioc (0 : ℝ) 1 := ⟨hη.1, hη.2.trans (by norm_num)⟩
-  have hx : z.1 ∈ Ioo (0 : ℝ) 1 := ⟨hz.1, hz.2.1.trans_le hz.2.2⟩
-  have hq : 0 ≤ γ * η ^ 3 := mul_nonneg hγ.le (pow_nonneg hη.1.le _)
-  have hstat := endpoint_stationary hγ hη' ht hp hz hm
-  have hquarter : (1 / 4 : ℝ) ∈ Ioo 0 1 := by norm_num
-  have hquarter' : (1 / 4 : ℝ) ∈ Icc 0 (1 / 4) := by norm_num
-  have hηcube : η ^ 3 ≤ (1 / 1024 : ℝ) ^ 3 := pow_le_pow_left₀ hη.1.le hη.2 3
-  have hnumerator := (stationaryNumerator_bounds ht' hp hquarter').1
-  have hO := (outer_anchor_bounds ht').1
-  have hprod := mul_le_mul hηcube hnumerator.2
-    ((by norm_num : (0 : ℝ) ≤ 65 / 64).trans hnumerator.1) (by norm_num : (0 : ℝ) ≤ (1 / 1024) ^ 3)
-  have hbracket : 0 < outer t - η ^ 3 * stationaryNumerator t p (1 / 4) / (1 / 4) ^ 3 := by
-    norm_num at hprod ⊢
-    linarith [hO.1]
-  have hpositive : 0 < endpointDeriv γ (γ * η ^ 3) t p (1 / 4) := by
-    rw [endpointDeriv_eq hquarter, show
-      γ * outer t - γ * η ^ 3 * stationaryNumerator t p (1 / 4) / (1 / 4) ^ 3 =
-        γ * (outer t - η ^ 3 * stationaryNumerator t p (1 / 4) / (1 / 4) ^ 3) by ring]
-    exact mul_pos (div_pos (by linarith [ht.2]) (by norm_num)) (mul_pos hγ hbracket)
-  exact ⟨hx.1, (transformed_order_from_gradient ht hp hq hγ hquarter hx hstat).1.mp hpositive⟩
+  let r := (4 / (1 + Real.sqrt (1 - t))) ^ ((1 : ℝ) / 3)
+  let k := r ^ 2 * ((1 - (1 + p) * t / 4) - 4) / 6
+  have hden : 0 < 1 + Real.sqrt (1 - t) := by positivity
+  have hrbase : 4 / (1 + Real.sqrt (1 - t)) ≤ (2 : ℝ) ^ (3 : ℝ) := by
+    norm_num
+    exact (div_le_iff₀ hden).mpr (by nlinarith [Real.sqrt_nonneg (1 - t)])
+  have hr : r ≤ 2 := by
+    have h := Real.rpow_le_rpow (by positivity) hrbase (show 0 ≤ (1 : ℝ) / 3 by norm_num)
+    rw [← Real.rpow_mul (by norm_num), show 3 * ((1 : ℝ) / 3) = 1 by norm_num,
+      Real.rpow_one] at h
+    exact h
+  have hpt := mul_nonneg (show 0 ≤ 1 + p by linarith [hp.1]) ht.1.le
+  have hk : k ≤ 0 := div_nonpos_of_nonpos_of_nonneg
+    (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg r) (by linarith)) (by norm_num)
+  have hexp := WeightedToleranceExpansion.weighted_tolerance_expansion hγ hη.1
+    (hη.2.trans (by norm_num)) ht hp z hz hm
+  have hx : |z.1 - r * η - k * η ^ 2| ≤ 182 * η ^ 3 := hexp.2.1
+  exact ⟨hz.1, by
+    linarith only [(abs_le.mp hx).2, mul_le_mul_of_nonneg_right hr hη.1.le,
+      mul_nonpos_of_nonpos_of_nonneg hk (sq_nonneg η), hη.2,
+      pow_le_pow_left₀ hη.1.le hη.2 3]⟩
 
 private noncomputable def stationaryTolerance (t p x : ℝ) : ℝ :=
   x ^ 3 * stationaryCoefficient t p x
