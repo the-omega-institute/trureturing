@@ -157,18 +157,24 @@ git("-c","user.name=Qualification","-c","user.email=qualification@localhost","co
 batch=json.loads((fixture/"journals.json").read_bytes())
 base=git("rev-parse","HEAD")
 assert git("rev-parse","HEAD^{tree}")==batch["predecessor_tree"]
+git("apply", "--index", "--", str(fixture/batch["states"]["selected"]["patch"]))
+assert git("write-tree") == batch["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Replay the 231-entry screening withdrawal")
+batch = json.loads((fixture/"research-fixtures.json").read_bytes())
+base = git("rev-parse","HEAD")
+assert git("rev-parse","HEAD^{tree}") == batch["predecessor_tree"]
 import runpy
-exercise=runpy.run_path(str(fixture/"screening-read.py"))["exercise"]
-states={}
-for label,change in batch["states"].items():
+exercise = runpy.run_path(str(fixture/"research-fixture-read.py"))["exercise"]
+states = {}
+for label, change in batch["states"].items():
     git("checkout","--quiet","--detach",base)
     if change["patch"]:
         git("apply","--index","--",str(fixture/change["patch"]))
-        assert git("write-tree")==change["tree"]
-        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Replay screening registrations")
-    assert git("rev-parse","HEAD^{tree}")==change["tree"]
-    count=measure(label,change["diagnostics"])
-    exercise(host,out/(label+"-journals"),batch["research"])
+        assert git("write-tree") == change["tree"]
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Exercise "+label+" research fixture registrations")
+    assert git("rev-parse","HEAD^{tree}") == change["tree"]
+    count = measure(label, change["diagnostics"])
+    exercise(host, out/(label+"-fixtures"), batch["research"])
     assert not git("status","--porcelain")
-    states[label]=dict(tree=change["tree"],count=count,cases={"recorded journal readings":4})
+    states[label] = dict(tree=change["tree"], count=count, cases={"fixture omissions":4})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

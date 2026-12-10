@@ -1,4 +1,4 @@
-name: Compare four historic screening lookups without the aggregate scripts
+name: Replay the documented research fixture readers and their reversals
 on: workflow_dispatch
 permissions:
   contents: read
