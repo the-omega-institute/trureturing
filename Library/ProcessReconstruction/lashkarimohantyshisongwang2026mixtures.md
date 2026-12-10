@@ -131,3 +131,54 @@ Dirac family. An exact asymptotic coefficient and the general-primary
 crossover of Section 8 remain open.
 
 [Uniform crossover proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7402703234)
+
+## Exact crossover as the interval approaches the full circle
+
+For fixed positive integer charge $q$, let $x$ be the interval
+fraction, $t$ the primary weight, and $L=\log(1/t)$. If
+$(1-x)L\to a\in[0,\infty]$, then
+$$
+\frac{D_A(R_x\Vert(1-t)R_x+tS_{q,x})}{t}
+\;\longrightarrow\;
+e^{-a}\sum_{k=0}^{q^2-1}\frac{a^k}{k!}.
+$$
+The right-hand side is the survival function of a unit-rate Gamma
+law of shape $q^2$. It has endpoint values one and zero. The result
+holds on the interval CAR algebra and on its even and gauge-invariant
+subalgebras. The same survival function gives the limit of
+$\sup_{0\le Q\le I}(S_{q,x}(Q)-\lambda R_x(Q))$ when
+$(1-x)\log\lambda\to a$ and $\lambda\to\infty$.
+
+The consecutive added modes contribute a full exterior product in
+the finite-mode Fock density. Its trace tends to one, and its modular
+energy density contains the square of a Vandermonde determinant.
+Multiplying the individual energies by $1-x$ gives a limit with
+density proportional to the squared Vandermonde times the product
+of unit-rate exponential densities on positive energies. The sum
+has Gamma shape $q^2$ by homogeneity.
+
+A finite binary test keeps exactly $q$ particles in positive energy
+bands and tests whether their total band index is above $L+O(\log L)$.
+Its vacuum probability is $o(t)$, and the primary probability tends
+to the Gamma survival function. For the upper bound, creation
+coefficients below $L-O(\log L)$ have a vacuum-conjugated operator
+norm controlled by the cutoff. This makes the low contribution
+negligible in the optimized binary test at likelihood threshold of
+order $1/t$. The high contribution has the same Gamma tail. Integration
+of the finite-mode testing divergence and convergence along the local
+CAR exhaustion give the entropy upper bound. On compact subsets of
+$0<(1-x)L<\infty$, the error in the normalized entropy is
+$O_q((\log L)/L)$, with a constant depending also on the compact set.
+
+For a fixed finite mixture of distinct positive integer charges,
+the limit is the corresponding mixture of Gamma survival functions.
+One binary effect takes the union of the threshold tests in the
+orthogonal charge sectors. Convexity of the testing divergence
+gives the matching upper bound.
+
+The source gives an exact integral for charge one and separate
+asymptotics at fixed interval fraction or fixed mixture weight.
+Its charge-one integral recovers the shape-one limit.
+[Lashkari et al., Sections 5.3–5.5](https://arxiv.org/html/2612.02581v1#S5.SS4)
+
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7580032107)
