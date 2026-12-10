@@ -67,7 +67,7 @@ internal sealed class MoralesRankThreeDocument : IScribeDocumentDefinition
                         Ref(Coordinate + ".ringChar_eq_103_of_same_independence"), Text(".")),
                     Paragraph(Text("This answers the second sentence of Santiago Morales, Orientable matroids representable "
                         + "only in characteristic p, Question 5.1 (https://arxiv.org/html/2612.14131v1#S5.Thmtheorem1). "
-                        + "The chirotope uses Definition 2.2 (https://arxiv.org/html/2612.14131v1#S2.Thmtheorem2.2). "
+                        + "The chirotope uses Definition 2.2 (https://arxiv.org/html/2612.14131v1#S2.Thmtheorem2). "
                         + "This nineteen-element construction gives an affirmative answer and an upper bound on rank-three ground size. "
                         + "The unrestricted minimum in the first sentence and rank-three optimality remain open."))),
                 DescribeRole.Theorem,
