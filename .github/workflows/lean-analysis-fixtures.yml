@@ -1,4 +1,4 @@
-name: Replay the nine project suites with the qualified research readers
+name: Replay the generality preflight on the retirement checkout
 on: workflow_dispatch
 permissions:
   actions: read
@@ -23,6 +23,50 @@ jobs:
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
           persist-credentials: false
+      - name: Read the archived reported sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing
+          ref: dd304956fe09fb24afcc2362f6aa06d9736c852c
+          path: reported
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /D5/S0/Carrier/Conj.lean
+            /D5/S0/Carrier/Norm.lean
+            /D5/S0/Carrier/Ring.lean
+            /D5/S0/Carrier/Units.lean
+            /D5/S0/Conventions/WDigits.lean
+            /D5/S1/Depth/FiniteMetric.lean
+            /D5/S1/Depth/JointCoordinates.lean
+            /D5/S1/Digit/Addition.lean
+            /D5/S1/Digit/Carry.lean
+            /D5/S1/Digit/Normalize.lean
+            /D5/S1/Digit/Raw.lean
+            /D5/S1/Phase/Basic.lean
+            /D5/S1/Scale/Embedding.lean
+            /D5/S1/Scale/Log.lean
+            /D5/S3/ContinuousObservables/FreePermutationObserverDistance.lean
+            /D5/S3/ContinuousObservables/ObserverDistanceClassification.lean
+            /D5/S3/ContinuousObservables/PermutationOrbitHorizon.lean
+            /D5/S3/Observer/MetricGeometry/OrbitConnesDistance.lean
+            /D5/S3/Observer/MetricGeometry/WindowObserverDistance.lean
+            /D5/S3/Observer/ObserverMetric.lean
+            /D5/S3/Quantum/ObserverAlgebra.lean
+            /D5/S3/Quantum/ObserverCommutator.lean
+      - name: Read the archived corrected sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 9b44ad6e03fa79b2cf073dca3a4aa05a5e3056c1
+          path: corrected
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /D5/S0/Conventions/WDigits.lean
+            /D5/S0/Rewriting/GuardedBoxPaths.lean
+            /D5/S1/Digit/Raw.lean
+            /tools/scripts/agent/sl010_check.sh
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
