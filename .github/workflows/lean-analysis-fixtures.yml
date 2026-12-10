@@ -1,15 +1,15 @@
-name: Verify the frozen shard reads its producer's fixtures
+name: Run the two prime slab Make test suites and their scientific mutation controls
 on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  filemap:
+  replay:
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -18,41 +18,30 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: subject
-          ref: 2f227f59cd917eb82b963196bd7fe4e76e8c1015
-          fetch-depth: 3
+          path: historical
+          ref: 'b093aa9f17b5223cd9c6c420ab7deb2791ca658a'
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/Makefile
+            /tools/scripts/agent/gpu5040/state_store.py
+            /tools/scripts/agent/prime_slab*.py
+            /tools/scripts/agent/test_prime_slab_search.py
+            /tools/scripts/agent/prime_slabs/
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          path: tools-source
-          repository: the-omega-institute/trureturing-tools
-          ref: 641b7f841c71967d08ae03c12e217020a8b911eb
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-harness-lean
-          ref: 6d62d51d68b590b4d7aece5cfe095c9bd086d0fc
-          path: subject/.lake/packages/leanInspectorInterface
-          persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: '2026.11.12'
-          cache: false
-          env: false
-          install: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: subject/global.json
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - name: Exercise the separate frozen inputs with the pinned consumer
+          python-version: '3.12'
+      - name: Install the Makefile's pinned-environment launcher
+        run: python3 -m pip install uv==0.10.12
+      - name: Run the author and published archive commands
         env:
           GH_TOKEN: ${{ github.token }}
-        working-directory: subject
-        run: |
-          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/hosted.py
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+          VECLIB_MAXIMUM_THREADS: '1'
+          PYTORCH_ENABLE_MPS_FALLBACK: '0'
+        run: python3 -B controls/.github/fixtures/cache-contract-registrations/slab_host.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
