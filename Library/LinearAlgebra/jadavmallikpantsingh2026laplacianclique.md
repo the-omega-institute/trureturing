@@ -12,6 +12,11 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+- [DOI](https://doi.org/10.48550/arXiv.2612.08737)
+- [Versioned preprint](https://arxiv.org/abs/2612.08737v1)
+
 The versioned preprint defines the Wilf and Elphick–Wocjan bounds in
 equations (1) and (2). Equation (3) gives the Laplacian estimate and the
 following paragraph writes it as a quotient when the denominator is
