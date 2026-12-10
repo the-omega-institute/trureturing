@@ -258,8 +258,8 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    name: Native Lake readout for the original two retired targets
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-native-seed-30a03b58-report-tests'
+    name: Registered report consumers for the two original targets
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-registered-report-origin-30a03b58-tests'
     permissions:
       contents: read
       actions: read
@@ -372,16 +372,27 @@ jobs:
           mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$RUNNER_TEMP/judge-cache-input" trureturing-dependency-cache restore --repository "$RUNNER_TEMP/judge-cache-input" \
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-      - name: Run the public host command
-        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
-      - name: Compare original Lake reuse before and after the registered seed
+      - name: Receive both original scoped reports and their unchanged sidecars
+        uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48595973268
+          artifact-ids: 16429649026
+          merge-multiple: true
+          path: ${{ runner.temp }}/incoming
+      - name: Run the original registered consumer commands on each retained report
         env:
           MISE_ACTIVATE_AGGRESSIVE: '1'
-        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/native_seed.py"
-      - name: Save the exact Lake diagnostic and restored file hashes
+        run: |
+          # Inherit the ordinary gate's exact target-specific registrations.
+          cat > "$RUNNER_TEMP/consumer.mk" <<'MAKE'
+          gate: ; @$(admission_runner) python3 -I -B "$$RUNNER_TEMP/retirement-observer/report_consumers.py"
+          MAKE
+          make -f Makefile -f "$RUNNER_TEMP/consumer.mk" gate
+      - name: Keep native consumer output and exit codes
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-native-lake-seed
-          path: ${{ runner.temp }}/retirement-results
+          name: registered-seeded-report-consumers
+          path: ${{ runner.temp }}/consumer-results
           retention-days: 14
