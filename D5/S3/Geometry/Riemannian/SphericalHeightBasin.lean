@@ -7,6 +7,7 @@
    digest: Meridian dynamics and forward basins of normalized spherical height descent. -/
 
 import D5.S3.Geometry.Riemannian.SphericalHeightRetraction
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Topology.Order.MonotoneConvergence
 
