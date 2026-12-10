@@ -124,6 +124,10 @@ private theorem density_purity_pos (Y : Matrix ι ι ℂ) (density : Density Y) 
   rw [norm_diagonal_sum Y density.1.isHermitian]
   exact sq_pos_of_pos (norm_pos_iff.mpr nonzero)
 
+/-- The square trace of a density is strictly positive. -/
+theorem density_purity_positive (Y : Matrix ι ι ℂ) (density : Density Y) :
+    0 < (Y*Y).trace.re := density_purity_pos Y density
+
 private theorem mass_ne_zero (Y : Matrix ι ι ℂ) (density : Density Y) (i j : ι) :
     physicalReadout Y i j ≠ 0 ↔ Y i j ≠ 0 := by
   unfold physicalReadout
@@ -150,6 +154,10 @@ private theorem symmetric_mass (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i j 
   change star (Y j i) = Y i j at h
   rw [← h]
   simp
+
+/-- Hermitian symmetry makes the normalized readout invariant under reversing a cell. -/
+theorem readout_eq_reversed (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i j : ι) :
+    physicalReadout Y i j = physicalReadout Y j i := symmetric_mass Y pos i j
 
 private theorem nonzero_mass_endpoints (Y : Matrix ι ι ℂ) (density : Density Y) (i j : ι)
     (positive : physicalReadout Y i j ≠ 0) :

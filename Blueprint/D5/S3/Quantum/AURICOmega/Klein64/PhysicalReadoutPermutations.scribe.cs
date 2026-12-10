@@ -43,5 +43,21 @@ internal sealed class PhysicalReadoutPermutationsDocument : IScribeDocumentDefin
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For each nonempty finite set of labels, there is a positive semidefinite, trace-one probe with entries equal to the reciprocal set size on its Cartesian square. All other entries are zero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("physical-positive-purity"),
+                DeclarationHandle.Create(Owner + ".density_purity_positive"),
+                H("A density has strictly positive purity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A trace-one positive semidefinite matrix is nonzero, so its squared Frobenius norm and the real trace of its square are positive."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("physical-symmetric-readout"),
+                DeclarationHandle.Create(Owner + ".readout_eq_reversed"),
+                H("Reversing a cell preserves its readout"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The two orientations of a cell have equal normalized squared-entry weights for a positive semidefinite matrix."))),
                 DescribeRole.Theorem))));
 }

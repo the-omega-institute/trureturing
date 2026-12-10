@@ -12,7 +12,7 @@ namespace D5.S3.Quantum.AURICOmega.Klein64.PhysicalReadoutPermutations.ProbeSepa
 
 open _root_.Matrix
 open scoped ComplexOrder ComplexConjugate Matrix.Norms.Frobenius
-open D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum (Density physicalReadout)
+open D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum (Density physicalReadout psdSphere psd_to_density norm_diagonal_sum)
 open D5.S3.TotalVariation.Pinsker (totalVariation)
 
 noncomputable section
@@ -144,34 +144,6 @@ end EmbeddedReadout
 
 variable {I : Type} [Fintype I] [DecidableEq I]
 
-private theorem normalize (X : Matrix I I ℂ) (psd : X.PosSemidef)
-    (success : 0 < X.trace.re) :
-    let Z := (1/X.trace.re : ℝ) • X
-    Density Z ∧ physicalReadout Z = physicalReadout X := by
-  let factor : ℝ := 1/X.trace.re
-  let Z := factor • X
-  have pos : 0 < factor := one_div_pos.mpr success
-  have hz : Z.PosSemidef := psd.smul pos.le
-  have imag := (Complex.nonneg_iff.mp psd.trace_nonneg).2
-  have cast : X.trace = (X.trace.re : ℂ) := by
-    apply Complex.ext
-    · simp
-    · simpa using imag.symm
-  have trace : Z.trace = 1 := by
-    dsimp [Z]
-    rw [Matrix.trace_smul,cast,Complex.real_smul,← Complex.ofReal_mul]
-    simp [factor,success.ne']
-  refine ⟨⟨hz,trace⟩,?_⟩
-  have den : (Z*Z).trace.re = factor^2 * (X*X).trace.re := by
-    simp [Z, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Complex.real_smul,
-      Complex.mul_re, pow_two, mul_assoc]
-  ext i j
-  change ‖Z i j‖^2/(Z*Z).trace.re = ‖X i j‖^2/(X*X).trace.re
-  rw [den]
-  change ‖factor • X i j‖^2/(factor^2 * (X*X).trace.re) = _
-  rw [norm_smul,Real.norm_of_nonneg pos.le,mul_pow]
-  exact mul_div_mul_left _ _ (pow_ne_zero _ pos.ne')
-
 private def a : ℝ := Real.sqrt (1/2)
 
 private def b : ℝ := Real.sqrt (Real.sqrt threshold)
@@ -215,11 +187,6 @@ private theorem raw_entries :
   fin_cases i <;> fin_cases j <;>
     simp [x10,x12,Complex.star_def, ← Complex.ofReal_mul, ← pow_two,ac,bc,mul_comm a b]
 
-private theorem raw_trace : 0 < raw.trace.re := by
-  rw [raw_entries]
-  norm_num [Matrix.trace, Matrix.diag, Fin.sum_univ_succ]
-  linarith [Real.sqrt_nonneg threshold]
-
 private theorem raw_energy : (raw*raw).trace.re = 1 := by
   rw [raw_entries]
   simp [Matrix.trace,Matrix.diag,Matrix.mul_apply,Fin.sum_univ_succ,Complex.mul_re]
@@ -232,10 +199,13 @@ private theorem witness_exists : ∃ X : Matrix (Fin 3) (Fin 3) ℂ, Density X �
       !![(1/4:ℝ),0,Real.sqrt threshold/2;
          0,1/4,0;
          Real.sqrt threshold/2,0,threshold] := by
-  let X := (1/raw.trace.re : ℝ) • raw
-  have h := normalize raw raw_pos raw_trace
-  refine ⟨X,h.1,?_⟩
-  rw [h.2]
+  have unit : ‖raw‖ = 1 := by
+    have energy : ‖raw‖^2 = 1 :=
+      (norm_diagonal_sum raw raw_pos.isHermitian).symm.trans raw_energy
+    nlinarith [norm_nonneg raw]
+  obtain ⟨X,density,readout⟩ := psd_to_density raw (show raw ∈ psdSphere from ⟨raw_pos,unit⟩)
+  refine ⟨X,density,?_⟩
+  rw [readout]
   ext i j
   unfold physicalReadout
   rw [raw_energy,div_one]
@@ -282,7 +252,8 @@ private theorem embedded_witness (e : Fin 3 ↪ I)
     inside readY outside zeroY,readX]
   exact triangle_tv
 
-private noncomputable def edgeSwap (x y z : I) : Equiv.Perm (I × I) :=
+/-- Swap two entire incident edges, preserving both orientations. -/
+noncomputable def edgeSwap (x y z : I) : Equiv.Perm (I × I) :=
   (Equiv.swap (x,y) (x,z)).trans (Equiv.swap (y,x) (z,x))
 
 private theorem swap_form {x y z : I} (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z)
@@ -396,52 +367,49 @@ private theorem changed_probe {x y z : I} (xy : x ≠ y) (xz : x ≠ z) (yz : y 
       change k ≠ z at hz
       simp [Prod.ext_iff,hx,hy,hz]
 
-/-- An invalid whole-edge exchange attains the sharp worst-probe distance
-when the output is optimized separately for each basis or balanced-pair probe. -/
-private theorem attains_all_probes_of_labels {x y z : I} (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z) :
-    ∃ π : Equiv.Perm (I × I), ¬Realizable π ∧
+/-- Swapping the incident edges xy and xz realizes the sharp threshold
+on each exchanged probe and has a perfect output on all other probes. -/
+theorem attains_all_probes_of_labels {x y z : I} (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z) :
+    ¬Realizable (edgeSwap x y z) ∧
       ∀ S : Finset I, S.card = 1 ∨ S.card = 2 →
         ∃ Y : Matrix I I ℂ, Density Y ∧
-          totalVariation (target π S) (fun c => physicalReadout Y c.1 c.2) ≤ threshold := by
-  refine ⟨edgeSwap x y z,swapped_invalid xy xz yz,fun S card => ?_⟩
+          totalVariation (target (edgeSwap x y z) S) (fun c => physicalReadout Y c.1 c.2) =
+            if S = {x,y} ∨ S = {x,z} then threshold else 0 := by
+  refine ⟨swapped_invalid xy xz yz, fun S card => ?_⟩
   by_cases hxy : S = {x,y}
   · subst S
     obtain ⟨Y,hY,eq⟩ := changed_probe xy xz yz
-    exact ⟨Y,hY,eq.le⟩
+    exact ⟨Y,hY,by simpa using eq⟩
   by_cases hxz : S = {x,z}
   · subst S
-    rw [swap_labels x y z]
     obtain ⟨Y,hY,eq⟩ := changed_probe xz xy yz.symm
-    exact ⟨Y,hY,eq.le⟩
+    refine ⟨Y,hY,?_⟩
+    rw [if_pos (Or.inr rfl), swap_labels x y z]
+    exact eq
   have positive : 0 < S.card := by rcases card with h | h <;> omega
   have small : S.card ≤ 2 := by rcases card with h | h <;> omega
-  rw [target_unchanged xy xz yz S small hxy hxz]
+  rw [target_unchanged xy xz yz S small hxy hxz, if_neg (not_or.mpr ⟨hxy,hxz⟩)]
   obtain ⟨Y,hY,eq⟩ := probe_density S (Finset.card_pos.mp positive)
   have congruence : (fun c : I × I => physicalReadout Y c.1 c.2) = probeLaw S := funext eq
-  refine ⟨Y,hY,?_⟩
-  rw [congruence]
-  simpa [totalVariation] using threshold_pos.le
+  exact ⟨Y,hY,by rw [congruence]; simp [totalVariation]⟩
 
-/-- In every finite dimension at least three, the invalid swap of
-two incident unordered edges meets the sharp bound on all basis and
-balanced-pair probes with separate output densities. -/
+/-- In every finite dimension at least three, there is a concrete
+incident-edge swap with the stated exact errors for all supported probes. -/
 theorem attains_all_probes (dimension : 3 ≤ Fintype.card I) :
-    ∃ π : Equiv.Perm (I × I), ¬Realizable π ∧
+    ∃ x y z : I, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ¬Realizable (edgeSwap x y z) ∧
       ∀ S : Finset I, S.card = 1 ∨ S.card = 2 →
         ∃ Y : Matrix I I ℂ, Density Y ∧
-          totalVariation (target π S) (fun c => physicalReadout Y c.1 c.2) ≤ threshold := by
+          totalVariation (target (edgeSwap x y z) S) (fun c => physicalReadout Y c.1 c.2) =
+            if S = {x,y} ∨ S = {x,z} then threshold else 0 := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le
     (by simpa using dimension : Fintype.card (Fin 3) ≤ Fintype.card I)
-  have xy : e 0 ≠ e 1 := fun eq => by
-    have h := congrArg Fin.val (e.injective eq)
-    norm_num at h
-  have xz : e 0 ≠ e 2 := fun eq => by
-    have h := congrArg Fin.val (e.injective eq)
-    norm_num at h
-  have yz : e 1 ≠ e 2 := fun eq => by
-    have h := congrArg Fin.val (e.injective eq)
-    norm_num at h
-  exact attains_all_probes_of_labels xy xz yz
+  have distinct (i j : Fin 3) (ne : i ≠ j) : e i ≠ e j :=
+    fun eq => ne (e.injective eq)
+  have xy := distinct 0 1 (by omega)
+  have xz := distinct 0 2 (by omega)
+  have yz := distinct 1 2 (by omega)
+  obtain ⟨invalid,distances⟩ := attains_all_probes_of_labels xy xz yz
+  exact ⟨e 0,e 1,e 2,xy,xz,yz,invalid,distances⟩
 
 end
 end D5.S3.Quantum.AURICOmega.Klein64.PhysicalReadoutPermutations.ProbeSeparation.Attainment

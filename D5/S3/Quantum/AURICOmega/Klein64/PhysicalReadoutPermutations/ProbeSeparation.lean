@@ -50,13 +50,6 @@ private theorem threshold_of_incident_edge (e t x r : ℝ)
 
 variable {I : Type} [Fintype I] [DecidableEq I]
 
-private theorem purity_pos (X : Matrix I I ℂ) (h : Density X) :
-    0 < (X*X).trace.re := by
-  have nonzero : X ≠ 0 := by intro eq; simpa [eq] using h.2
-  change 0 < tracePair X X
-  rw [norm_diagonal_sum X h.1.isHermitian]
-  exact sq_pos_of_pos (norm_pos_iff.mpr nonzero)
-
 private theorem reading_sum (X : Matrix I I ℂ) (h : Density X) :
     ∑ x : I × I, physicalReadout X x.1 x.2 = 1 := by
   simp only [physicalReadout, Fintype.sum_prod_type, ← Finset.sum_div]
@@ -68,16 +61,7 @@ private theorem reading_sum (X : Matrix I I ℂ) (h : Density X) :
 
 private theorem reading_nonneg (X : Matrix I I ℂ) (h : Density X) (i j : I) :
     0 ≤ physicalReadout X i j :=
-  div_nonneg (sq_nonneg _) (purity_pos X h).le
-
-omit [DecidableEq I] in
-private theorem reading_symm (X : Matrix I I ℂ) (h : Density X) (i j : I) :
-    physicalReadout X i j = physicalReadout X j i := by
-  unfold physicalReadout
-  have sym := h.1.isHermitian.apply i j
-  change star (X j i) = X i j at sym
-  rw [← sym]
-  simp
+  div_nonneg (sq_nonneg _) (density_purity_positive X h).le
 
 omit [Fintype I] [DecidableEq I] in
 private theorem raw_bound (X : Matrix I I ℂ) (h : X.PosSemidef) (i j : I) :
@@ -152,7 +136,7 @@ private theorem off_diagonal_basis_lower (X : Matrix I I ℂ) (hX : Density X)
   let S : Finset (I × I) := {(a,a),(b,b),(a,b),(b,a)}
   have actual : ∑ c ∈ S, q c = q (a,a)+q (b,b)+2*q (a,b) := by
     have ba := ab.symm
-    simp [S,ab,ba,q,reading_symm X hX b a]
+    simp [S,ab,ba,q,readout_eq_reversed X hX.1 b a]
     ring
   have bound : ∑ c ∈ S, q c ≤ 1 := by
     rw [← reading_sum X hX]
@@ -183,7 +167,7 @@ private theorem split_edge_lower (X : Matrix I I ℂ) (hX : Density X)
   simp only [Finset.sum_pair reverseNe] at upper
   rw [target] at lower
   rw [reverseTarget] at upper
-  have sym (k : I × I) : q k.swap = q k := reading_symm X hX k.2 k.1
+  have sym (k : I × I) : q k.swap = q k := readout_eq_reversed X hX.1 k.2 k.1
   rw [sym c,sym d] at upper
   change threshold ≤ e
   linarith [threshold_le_quarter]
@@ -206,7 +190,7 @@ private theorem disjoint_edge_lower (X : Matrix I I ℂ) (hX : Density X)
   simp only [Finset.sum_pair edgeNe] at lower
   rw [diagTarget] at upper
   rw [edgeTarget] at lower
-  have sym : q (z,x) = q (x,z) := reading_symm X hX z x
+  have sym : q (z,x) = q (x,z) := readout_eq_reversed X hX.1 z x
   rw [sym] at lower
   have endpts : 2*q (x,z) ≤ q (x,x) + q (z,z) := edge_diagonals X hX x z
   change threshold ≤ e
@@ -232,7 +216,7 @@ private theorem incident_edge_lower (X : Matrix I I ℂ) (hX : Density X)
   simp only [Finset.sum_singleton,outside] at singleton
   simp only [Finset.sum_pair diagNe,inside,outside,add_zero] at diagonal
   simp only [Finset.sum_pair edgeNe,edgeTarget] at edge
-  have sym : q (z,x) = q (x,z) := reading_symm X hX z x
+  have sym : q (z,x) = q (x,z) := readout_eq_reversed X hX.1 z x
   rw [sym] at edge
   exact threshold_of_incident_edge e (q (z,z)) (q (x,x)) (q (x,z))
     (reading_nonneg X hX z z) (by linarith) (by linarith) (by linarith)
@@ -383,30 +367,12 @@ theorem invalid_has_failing_probe (π : Equiv.Perm (I × I)) (invalid : ¬Realiz
     rw [eq,target_at]
     norm_num [probeLaw]
 
-private theorem equal_probe (S : Finset I) (nonempty : S.Nonempty) :
-    ∃ Y : Matrix I I ℂ, Density Y ∧
-      ∀ i j, Y i j = if i ∈ S ∧ j ∈ S then ((1/(S.card:ℝ):ℝ):ℂ) else 0 := by
-  let v (i : I) : ℂ := if i ∈ S then 1 else 0
-  let Y := (1/(S.card:ℝ)) • vecMulVec v (star v)
-  have hY : Y.PosSemidef := (posSemidef_vecMulVec_self_star v).smul (by positivity)
-  have params (i j : I) :
-      Y i j = if i ∈ S ∧ j ∈ S then ((1/(S.card:ℝ):ℝ):ℂ) else 0 := by
-    by_cases hi : i ∈ S <;> by_cases hj : j ∈ S <;>
-      simp [Y,v,vecMulVec_apply,hi,hj]
-  have trace : Y.trace = 1 := by
-    unfold Matrix.trace
-    simp only [diag_apply,params,and_self]
-    rw [← Finset.sum_filter]
-    have nonzeroCard : (S.card : ℂ) ≠ 0 := by exact_mod_cast nonempty.card_pos.ne'
-    simp [mul_inv_cancel₀ nonzeroCard]
-  exact ⟨Y,⟨hY,trace⟩,params⟩
-
 /-- Each uniform square-support law is realized by the normalized rank-one
 matrix of the superposition on its labels. -/
 theorem probe_density (S : Finset I) (hn : S.Nonempty) :
     ∃ X : Matrix I I ℂ, Density X ∧
       ∀ c : I × I, physicalReadout X c.1 c.2 = probeLaw S c := by
-  obtain ⟨X,hX,entries⟩ := equal_probe S hn
+  obtain ⟨X,hX,entries⟩ := uniform_probe_entries S hn
   refine ⟨X,hX,?_⟩
   let w : ℝ := ‖(((1/(S.card:ℝ):ℝ):ℂ))‖^2 / (X*X).trace.re
   have outcome (c : I × I) : physicalReadout X c.1 c.2 =
