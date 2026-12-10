@@ -271,8 +271,10 @@ private theorem integral_reflectedSecantDensity_lower {t : ℝ} (ht : 0 ≤ t) (
   dsimp [F, a, b] at h
   linarith only [h]
 
-private theorem scaled_reflectedSecantDensity_lower {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
-    (2 / 25 : ℝ) ≤ ∫ v in (0 : ℝ)..1,
+private theorem scaled_reflectedSecantDensity_lower_of_polynomial {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) {B : ℝ}
+    (hpoly : B * (1 + t) ^ 2 ≤
+      (1 + 2 * t / 3 + 2 * t ^ 2 / 9) * ((1 + t + (2 / 5) * t ^ 2) / 12)) :
+    B ≤ ∫ v in (0 : ℝ)..1,
       ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v := by
   have hlog : 2 / 3 ≤ Real.log 2 := by
     simpa only [show (2 * (2 - 1) / (2 + 1) : ℝ) = 2 / 3 by norm_num] using
@@ -283,14 +285,23 @@ private theorem scaled_reflectedSecantDensity_lower {t : ℝ} (ht : 0 ≤ t) (ht
       (Real.exp_le_exp.mpr (by linarith only [mul_le_mul_of_nonneg_right hlog ht])))
     ring_nf
     exact le_rfl
-  have hpoly : (2 / 25 : ℝ) * (1 + t) ^ 2 ≤
-      (1 + 2 * t / 3 + 2 * t ^ 2 / 9) * ((1 + t + (2 / 5) * t ^ 2) / 12) := by
-    nlinarith only [sq_nonneg (t - 291 / 1184), pow_nonneg ht 4,
-      mul_nonneg (sq_nonneg (t - 1 / 4)) (show 0 ≤ t + 1 / 2 by positivity)]
   rw [intervalIntegral.integral_const_mul, div_mul_eq_mul_div]
   apply (le_div_iff₀ (by positivity)).mpr
   exact hpoly.trans (mul_le_mul hpow (integral_reflectedSecantDensity_lower ht ht₁)
     (by positivity) (by positivity))
+
+private theorem scaled_reflectedSecantDensity_lower {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
+    (2 / 25 : ℝ) ≤ ∫ v in (0 : ℝ)..1,
+      ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v := by
+  apply scaled_reflectedSecantDensity_lower_of_polynomial ht ht₁
+  nlinarith only [sq_nonneg (t - 291 / 1184), pow_nonneg ht 4,
+      mul_nonneg (sq_nonneg (t - 1 / 4)) (show 0 ≤ t + 1 / 2 by positivity)]
+private theorem scaled_reflectedSecantDensity_lower_of_large_parameter {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) (hbig : 17/20 ≤ t) :
+    (179 / 2000 : ℝ) ≤ ∫ v in (0 : ℝ)..1,
+      ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v := by
+  apply scaled_reflectedSecantDensity_lower_of_polynomial ht ht₁
+  have hz : 0 ≤ t - 17/20 := by linarith
+  nlinarith only [hz, pow_nonneg hz 2, pow_nonneg hz 3, pow_nonneg hz 4]
 
 private theorem secant_power_lower {t q m : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1)
     (hq : 1 ≤ q) (hm : m ≤ 1) (hm' : 2 * m ≤ 1 + 2 * (q - 1) / (q + 1)) :
@@ -646,17 +657,17 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
     simpa using mul_le_mul_of_nonneg_right (secantDensity_lower hs ht.le ht₁.le)
       (show 0 ≤ 1 + (3 * (x + 1) / 4) * (1 - v ^ 2) by positivity)
 
-private theorem limiting_secant_reflection_with_quadratic_strong {t x q₂ : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) (hq₂ : 0 ≤ q₂) (hq₂₁ : q₂ ≤ 1) :
-    (2 / 25 + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)
+private theorem limiting_secant_reflection_with_mass {t x q₂ : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) (hq₂ : 0 ≤ q₂) (hq₂₁ : q₂ ≤ 1)
+    {B : ℝ} (hB : 0 ≤ B)
+    (hmass : B ≤ ∫ v in (0 : ℝ)..1, ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v) :
+    (B + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)
       + (q₂ / 2) * (x + 1) ^ 2 * (16420123591 / 861131250000)) *
         (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
   let L (v : ℝ) := ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v
   let C (v : ℝ) := (3 * (x + 1) / 4) * (1 - v ^ 2) +
     (q₂ / 2) * ((x + 1) * (1 - v ^ 2)) ^ 2
-  have hmass : (2 / 25 : ℝ) ≤ ∫ v in (0 : ℝ)..1, L v :=
-    scaled_reflectedSecantDensity_lower ht.le ht₁.le
   have hL : Continuous L := (continuous_reflectedSecantDensity ht.le ht₁.le).const_mul _
   have hC : Continuous (fun v => C v * secantDensity v) :=
     (show Continuous C by unfold C; fun_prop).mul continuous_secantDensity
@@ -680,7 +691,7 @@ private theorem limiting_secant_reflection_with_quadratic_strong {t x q₂ : ℝ
       ((continuous_id.pow 2).mul continuous_secantDensity).intervalIntegrable 0 1
     rw [intervalIntegral.integral_sub (continuous_secantDensity.intervalIntegrable _ _) h₂,
       integral_secantDensity, integral_sq_mul_secantDensity]
-  have hmass' : (2 / 25 + (3 * (x + 1) / 4) *
+  have hmass' : (B + (3 * (x + 1) / 4) *
         (118129 / 2025000 - 8761331 / 318937500) + (q₂ / 2) * (x + 1) ^ 2 * (16420123591 / 861131250000)) ≤
       ∫ v in (0 : ℝ)..1, L v + C v * secantDensity v := by
     rw [intervalIntegral.integral_add (hL.intervalIntegrable _ _) (hC.intervalIntegrable _ _),
@@ -724,6 +735,24 @@ private theorem limiting_secant_reflection_with_quadratic_strong {t x q₂ : ℝ
       (1 + (3 * (x + 1) / 4) * (1 - v ^ 2) + (q₂ / 2) * ((x + 1) * (1 - v ^ 2)) ^ 2)
   dsimp only [C] at hP ⊢
   linarith only [hmain, hP]
+
+private theorem limiting_secant_reflection_with_quadratic_strong {t x q₂ : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) (hq₂ : 0 ≤ q₂) (hq₂₁ : q₂ ≤ 1) :
+    (2 / 25 + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)
+      + (q₂ / 2) * (x + 1) ^ 2 * (16420123591 / 861131250000)) *
+        (1 - t) ≤
+      (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) :=
+  limiting_secant_reflection_with_mass ht ht₁ hx hx₁ hq₂ hq₂₁ (by norm_num)
+    (scaled_reflectedSecantDensity_lower ht.le ht₁.le)
+
+private theorem limiting_secant_reflection_with_quadratic_large_parameter {t x q₂ : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hbig : 17/20 ≤ t) (hx : -1 < x) (hx₁ : x < 1) (hq₂ : 0 ≤ q₂) (hq₂₁ : q₂ ≤ 1) :
+    (179 / 2000 + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)
+      + (q₂ / 2) * (x + 1) ^ 2 * (16420123591 / 861131250000)) *
+        (1 - t) ≤
+      (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) :=
+  limiting_secant_reflection_with_mass ht ht₁ hx hx₁ hq₂ hq₂₁ (by norm_num)
+    (scaled_reflectedSecantDensity_lower_of_large_parameter ht.le ht₁.le hbig)
 
 private theorem limiting_secant_reflection_with_quadratic {t x q₂ : ℝ}
     (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) (hq₂ : 0 ≤ q₂) (hq₂₁ : q₂ ≤ 1) :

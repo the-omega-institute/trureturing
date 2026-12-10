@@ -23,6 +23,34 @@ set_option relaxedAutoImplicit false
 open Matrix NormedSpace
 open scoped BigOperators InnerProductSpace RealInnerProductSpace
 
+namespace P6PrefixRoute
+
+/-- Bessel’s inequality bounds the output energy of an orthonormal family by the Gram trace. -/
+private theorem row_energy_ge {ι κ α : Type*} [Fintype ι] [Fintype κ] [Fintype α]
+    [DecidableEq ι] (M : Matrix κ ι ℝ) (e : α → EuclideanSpace ℝ ι)
+    (he : Orthonormal ℝ e) :
+    (∑ i, ‖M.toEuclideanLin (e i)‖ ^ 2) ≤ (M * Mᵀ).trace := by
+  have hrow (i : α) (j : κ) :
+      (M.toEuclideanLin (e i)) j = ⟪e i, WithLp.toLp 2 (M j)⟫_ℝ := by
+    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    rfl
+  simp only [EuclideanSpace.real_norm_sq_eq, hrow]
+  rw [Finset.sum_comm]
+  calc
+    _ ≤ ∑ j : κ, ‖WithLp.toLp 2 (M j)‖ ^ 2 := by
+      refine Finset.sum_le_sum fun j _ => ?_
+      simpa only [Real.norm_eq_abs, sq_abs] using he.sum_inner_products_le
+        (s := Finset.univ) (WithLp.toLp 2 (M j))
+    _ = _ := by
+      rw [Matrix.trace]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [EuclideanSpace.real_norm_sq_eq]
+      simp only [Matrix.diag_apply, Matrix.mul_apply,
+        Matrix.transpose_apply, sq]
+
+end P6PrefixRoute
+
 namespace D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
 
 open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector normalized_gram_density_iff)
@@ -41,20 +69,8 @@ private theorem card_le_trace_mul_transpose_of_unit_outputs
     (M : Matrix κ ι ℝ) (v : α → EuclideanSpace ℝ ι)
     (hv : Orthonormal ℝ v) (hnorm : ∀ i, ‖M.toEuclideanLin (v i)‖ = 1) :
     (Fintype.card α : ℝ) ≤ (M * Mᵀ).trace := by
-  have hrow (i : α) (j : κ) :
-      (M.toEuclideanLin (v i)) j = ⟪v i, WithLp.toLp 2 (M j)⟫_ℝ := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-    rfl
-  calc
-    (Fintype.card α : ℝ) = ∑ i, ‖M.toEuclideanLin (v i)‖ ^ 2 := by simp [hnorm]
-    _ = ∑ j : κ, ∑ i, ‖⟪v i, WithLp.toLp 2 (M j)⟫_ℝ‖ ^ 2 := by
-      simp only [EuclideanSpace.real_norm_sq_eq, hrow, Real.norm_eq_abs, sq_abs]
-      exact Finset.sum_comm
-    _ ≤ ∑ j : κ, ‖WithLp.toLp 2 (M j)‖ ^ 2 :=
-      Finset.sum_le_sum fun j _ => hv.sum_inner_products_le _
-    _ = (M * Mᵀ).trace := by
-      simp only [EuclideanSpace.real_norm_sq_eq]
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, sq]
+  simpa only [hnorm, one_pow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    mul_one] using P6PrefixRoute.row_energy_ge M v hv
 
 variable [DecidableEq κ]
 
@@ -92,11 +108,11 @@ section
 variable {m n κ α : Type*} [Fintype m] [Fintype n] [Fintype κ] [Fintype α]
   [DecidableEq m] [DecidableEq n] [DecidableEq κ]
 
-private def productInput (u : EuclideanSpace ℝ m) (v : EuclideanSpace ℝ n) :
+def productInput (u : EuclideanSpace ℝ m) (v : EuclideanSpace ℝ n) :
     EuclideanSpace ℝ (m × n) := WithLp.toLp 2 (productVector u.ofLp v.ofLp)
 
 omit [DecidableEq m] [DecidableEq n] in
-private theorem productInput_inner (u u' : EuclideanSpace ℝ m)
+theorem productInput_inner (u u' : EuclideanSpace ℝ m)
     (v v' : EuclideanSpace ℝ n) :
     ⟪productInput u v, productInput u' v'⟫_ℝ = ⟪u,u'⟫_ℝ * ⟪v,v'⟫_ℝ := by
   simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, productInput]
@@ -108,7 +124,7 @@ private theorem productInput_inner (u u' : EuclideanSpace ℝ m)
   intro b _
   ring
 
-private theorem dot_self_eq_norm_sq {s : Type*} [Fintype s] (x : EuclideanSpace ℝ s) :
+theorem dot_self_eq_norm_sq {s : Type*} [Fintype s] (x : EuclideanSpace ℝ s) :
     x.ofLp ⬝ᵥ x.ofLp = ‖x‖ ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
   simp only [dotProduct, sq]
@@ -154,7 +170,7 @@ end
 
 /-- Iterating the product-zero obstruction inside the successive orthogonal
 first-factor complements produces a family of killed unit products. -/
-private theorem exists_orthonormal_product_zeros {a b k m r : ℕ}
+theorem exists_orthonormal_product_zeros {a b k m r : ℕ}
     (hobs : ProductZeroObstruction a b k) (hlen : a + r ≤ m + 1)
     (B : RealCoordinates m →ₗ[ℝ] RealCoordinates b →ₗ[ℝ] RealCoordinates k) :
     ∃ u : Fin r → RealCoordinates m, ∃ v : Fin r → RealCoordinates b,
@@ -216,7 +232,7 @@ private theorem exists_orthonormal_product_zeros {a b k m r : ℕ}
 
 section
 
-private noncomputable def productBilinear {k : ℕ} (A : Matrix (Fin k) (Fin 5 × Fin 5) ℝ) :
+noncomputable def productBilinear {k : ℕ} (A : Matrix (Fin k) (Fin 5 × Fin 5) ℝ) :
     RealCoordinates 5 →ₗ[ℝ] RealCoordinates 5 →ₗ[ℝ] RealCoordinates k :=
   LinearMap.mk₂' ℝ ℝ (fun x y => A.toEuclideanLin (WithLp.toLp 2 (productVector x.ofLp y.ofLp)))
     (by
@@ -489,29 +505,47 @@ private theorem right_subspace (v : Fin 3 → Coord 5) (hv : ∀ i, ‖v i‖ = 
 #print axioms right_subspace
 
 
-private theorem row_energy_ge {ι κ α : Type*} [Fintype ι] [Fintype κ] [Fintype α]
+/-- An orthogonal residual uses at most the trace left after the unit outputs. -/
+theorem _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum.residual_energy_le {ι κ α : Type*} [Fintype ι] [Fintype κ] [Fintype α]
     [DecidableEq ι] (M : Matrix κ ι ℝ) (e : α → EuclideanSpace ℝ ι)
-    (he : Orthonormal ℝ e) :
-    (∑ i, ‖M.toEuclideanLin (e i)‖ ^ 2) ≤ (M * Mᵀ).trace := by
-  have hrow (i : α) (j : κ) :
-      (M.toEuclideanLin (e i)) j = ⟪e i, WithLp.toLp 2 (M j)⟫_ℝ := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-    rfl
-  simp only [EuclideanSpace.real_norm_sq_eq, hrow]
-  rw [Finset.sum_comm]
+    (he : Orthonormal ℝ e) (heM : ∀ i, ‖M.toEuclideanLin (e i)‖ = 1)
+    (f : EuclideanSpace ℝ ι) (hef : ∀ i, ⟪e i, f⟫_ℝ = 0)
+    (ε : ℝ) (htr : (M * Mᵀ).trace ≤ (Fintype.card α : ℝ) + ε) :
+    ‖M.toEuclideanLin f‖ ^ 2 ≤ ε * ‖f‖ ^ 2 := by
+  by_cases hf₀ : f = 0
+  · simp [hf₀]
+  let g := NormedSpace.normalize f
+  have hg : ‖g‖ = 1 := norm_normalize hf₀
+  have heg (i : α) : ⟪e i, g⟫_ℝ = 0 := by
+    simp [g, NormedSpace.normalize, inner_smul_right, hef]
+  let b : α ⊕ Unit → EuclideanSpace ℝ ι := Sum.elim e (fun _ => g)
+  have hb : Orthonormal ℝ b := by
+    refine ⟨fun i => ?_, fun i j hij => ?_⟩
+    · cases i with
+      | inl i => exact he.norm_eq_one i
+      | inr _ => exact hg
+    · cases i with
+      | inl i =>
+        cases j with
+        | inl j => exact he.inner_eq_zero (fun h => hij (congrArg Sum.inl h))
+        | inr _ => exact heg i
+      | inr i =>
+        cases j with
+        | inl j => rw [real_inner_comm]; exact heg j
+        | inr j => exact (hij (congrArg Sum.inr (Subsingleton.elim i j))).elim
+  have hB := row_energy_ge M b hb
+  rw [Fintype.sum_sum_type] at hB
+  simp [b, heM] at hB
+  have hG : ‖M.toEuclideanLin g‖ ^ 2 ≤ ε := by linarith only [hB, htr]
+  have hfg : ‖f‖ • g = f := norm_smul_normalize f
   calc
-    _ ≤ ∑ j : κ, ‖WithLp.toLp 2 (M j)‖ ^ 2 := by
-      refine Finset.sum_le_sum fun j _ => ?_
-      simpa only [Real.norm_eq_abs, sq_abs] using he.sum_inner_products_le
-        (s := Finset.univ) (WithLp.toLp 2 (M j))
-    _ = _ := by
-      rw [Matrix.trace]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [EuclideanSpace.real_norm_sq_eq]
-      simp only [Matrix.diag_apply, Matrix.mul_apply,
-        Matrix.transpose_apply, sq]
+    ‖M.toEuclideanLin f‖ ^ 2 = ‖f‖ ^ 2 * ‖M.toEuclideanLin g‖ ^ 2 := by
+      nth_rw 1 [← hfg]
+      rw [map_smul, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), mul_pow]
+    _ ≤ ‖f‖ ^ 2 * ε := mul_le_mul_of_nonneg_left hG (sq_nonneg _)
+    _ = _ := mul_comm _ _
 
+open D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum (residual_energy_le) in
 open scoped Matrix.Norms.L2Operator in
 /-- The residual direction can use only the trace left after the three unit outputs. -/
 private theorem trace_compression {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
@@ -548,41 +582,9 @@ private theorem trace_compression {ι κ : Type*} [Fintype ι] [Fintype κ] [Dec
       _ = ‖M‖ ^ 2 * q := by rw [mul_pow, hp]
       _ ≤ _ := mul_le_mul_of_nonneg_right hop (hp ▸ sq_nonneg _)
   have hfM : ‖M.toEuclideanLin f‖ ≤ Real.sqrt (ε * (1 - q)) := by
-    by_cases hf₀ : f = 0
-    · simp [hf₀]
-    let g := NormedSpace.normalize f
-    have hg : ‖g‖ = 1 := norm_normalize hf₀
-    have heg (i : Fin 3) : ⟪e i, g⟫_ℝ = 0 := by
-      simp [g, NormedSpace.normalize, inner_smul_right, hef]
-    let b : Fin 3 ⊕ Unit → EuclideanSpace ℝ ι := Sum.elim e (fun _ => g)
-    have hb : Orthonormal ℝ b := by
-      refine ⟨fun i => ?_, fun i j hij => ?_⟩
-      · cases i with
-        | inl i => exact he.norm_eq_one i
-        | inr _ => exact hg
-      · cases i with
-        | inl i =>
-          cases j with
-          | inl j => exact he.inner_eq_zero (fun h => hij (congrArg Sum.inl h))
-          | inr _ => exact heg i
-        | inr i =>
-          cases j with
-          | inl j => rw [real_inner_comm]; exact heg j
-          | inr j => exact (hij (congrArg Sum.inr (Subsingleton.elim i j))).elim
-    have hB := (row_energy_ge M b hb).trans htr
-    rw [Fintype.sum_sum_type] at hB
-    simp [b, heM] at hB
-    have hG : ‖M.toEuclideanLin g‖ ^ 2 ≤ ε := by linarith only [hB]
-    have hfg : ‖f‖ • g = f := by
-      rw [show g = ‖f‖⁻¹ • f by rfl, smul_smul,
-        mul_inv_cancel₀ (norm_ne_zero_iff.mpr hf₀), one_smul]
     apply Real.le_sqrt_of_sq_le
-    calc
-      ‖M.toEuclideanLin f‖ ^ 2 = ‖f‖ ^ 2 * ‖M.toEuclideanLin g‖ ^ 2 := by
-        nth_rw 1 [← hfg]
-        rw [map_smul, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), mul_pow]
-      _ ≤ ‖f‖ ^ 2 * ε := mul_le_mul_of_nonneg_left hG (sq_nonneg _)
-      _ = _ := by rw [hf, mul_comm]
+    rw [← hf]
+    exact residual_energy_le M e he heM f hef ε (by simpa using htr)
   calc
     1 = ‖M.toEuclideanLin z‖ := hzM.symm
     _ = ‖M.toEuclideanLin p + M.toEuclideanLin f‖ := by nth_rw 1 [← hzpf]; rw [map_add]
@@ -632,7 +634,7 @@ private theorem fourth_product_zero (B : RealCoordinates 5 →ₗ[ℝ] RealCoord
           hu.sum_inner_products_le (s := Finset.univ) a
       nlinarith only [h]
 
-private theorem product_input_unit (x y : RealCoordinates 5)
+theorem product_input_unit (x y : RealCoordinates 5)
     (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) : ‖productInput x y‖ = 1 := by
   have h : ‖productInput x y‖ ^ 2 = (1 : ℝ) ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, productInput_inner, real_inner_self_eq_norm_sq,
@@ -640,7 +642,7 @@ private theorem product_input_unit (x y : RealCoordinates 5)
     norm_num
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp h
 
-private theorem norm_sq_le_of_diagonal_covariance {ι κ : Type*} [Fintype ι] [Fintype κ]
+theorem norm_sq_le_of_diagonal_covariance {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (M : Matrix κ ι ℝ) (d : κ → ℝ) (t : ℝ)
     (hM : M * Mᵀ = diagonal d) (ht : 0 ≤ t) (hd : ∀ i, |d i| ≤ t) :
     ‖M‖ ^ 2 ≤ t := by
@@ -651,17 +653,21 @@ private theorem norm_sq_le_of_diagonal_covariance {ι κ : Type*} [Fintype ι] [
   exact (pi_norm_le_iff_of_nonneg ht).mpr (by simpa only [Real.norm_eq_abs] using hd)
 
 
-private theorem compressed_covariance_estimate {κ : Type*} [Fintype κ] [DecidableEq κ]
+private theorem compressed_covariance_six_data {κ : Type*} [Fintype κ] [DecidableEq κ]
     (A : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hflat : ∀ x y, (A *ᵥ productVector x y) ⬝ᵥ (A *ᵥ productVector x y) =
       (x ⬝ᵥ x) * (y ⬝ᵥ y))
     (e : Fin (Fintype.card κ) ≃ κ) (hk : 7 ≤ Fintype.card κ)
     (d : κ → ℝ) (hCov : A * Aᵀ = diagonal d)
-    (ε : ℝ) (hε : 0 ≤ ε)
+    (ε t : ℝ) (ht : 0 ≤ t)
     (htr : (∑ i : κ, if (e.symm i).val < 6 then 0 else d i) ≤ 3 + ε)
-    (hd : ∀ i, 6 ≤ (e.symm i).val → |d i| ≤ 1 + ε) :
-    ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 / 3 ∧
-      1 ≤ Real.sqrt ((1 + ε) * q) + Real.sqrt (ε * (1 - q)) := by
+    (hd : ∀ i, 6 ≤ (e.symm i).val → |d i| ≤ t) :
+    ∃ (M : Matrix κ (Fin 5 × Fin 5) ℝ)
+      (w : Fin 3 → EuclideanSpace ℝ (Fin 5 × Fin 5))
+      (z : EuclideanSpace ℝ (Fin 5 × Fin 5)),
+      Orthonormal ℝ w ∧ ‖z‖ = 1 ∧ (∀ i, ‖M.toEuclideanLin (w i)‖ = 1) ∧
+      ‖M.toEuclideanLin z‖ = 1 ∧ (M * Mᵀ).trace ≤ 3 + ε ∧ ‖M‖ ^ 2 ≤ t ∧
+      (∑ i, ⟪w i, z⟫_ℝ ^ 2) ≤ 1 / 3 := by
   let j (i : Fin 6) : κ := e (Fin.castLE (by omega) i)
   let B := productBilinear (A.submatrix j id)
   let mask (i : κ) : ℝ := if (e.symm i).val < 6 then 0 else 1
@@ -676,11 +682,11 @@ private theorem compressed_covariance_estimate {κ : Type*} [Fintype κ] [Decida
     by_cases h : (e.symm i).val < 6 <;> simp [mask, h]
   have htrace : (M * Mᵀ).trace ≤ 3 + ε := by
     rwa [hdiag, Matrix.trace_diagonal]
-  have hop : ‖M‖ ^ 2 ≤ 1 + ε := by
-    apply norm_sq_le_of_diagonal_covariance M _ _ hdiag (by linarith)
+  have hop : ‖M‖ ^ 2 ≤ t := by
+    apply norm_sq_le_of_diagonal_covariance M _ _ hdiag ht
     intro i
     split
-    · simp; linarith
+    · simpa using ht
     · exact hd i (by omega)
   have hunit (x y : RealCoordinates 5) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
       (hB : B x y = 0) : ‖M.toEuclideanLin (productInput x y)‖ = 1 := by
@@ -718,29 +724,28 @@ private theorem compressed_covariance_estimate {κ : Type*} [Fintype κ] [Decida
     intro i j hij
     change ⟪productInput (u i) (v i), productInput (u j) (v j)⟫_ℝ = 0
     rw [productInput_inner, hu.inner_eq_zero hij, zero_mul]
-  exact ⟨_, Finset.sum_nonneg (fun _ _ => sq_nonneg _), hq,
-    P6PrefixRoute.trace_compression M w hw
-      (fun i => hunit _ _ (hu.norm_eq_one i) (hv i) (hB i)) z
-      (product_input_unit x y hx hy) (hunit x y hx hy hBxy) ε htrace hop⟩
+  exact ⟨M, w, z, hw, product_input_unit x y hx hy,
+    fun i => hunit _ _ (hu.norm_eq_one i) (hv i) (hB i), hunit x y hx hy hBxy,
+    htrace, hop, hq⟩
 
-/-- The two existing prefix caps bound the Frobenius and operator norms of the tail. -/
-private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [DecidableEq κ]
+/-- Compress to the spectral tail after six modes using a bound on the seventh eigenvalue. -/
+theorem five_by_five_sixth_tail_compression_data {κ : Type*} [Fintype κ] [DecidableEq κ]
     (G : Matrix κ (Fin 5 × Fin 5) ℝ) (hC : (G * Gᵀ).IsHermitian)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
-      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ) :
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ)
+    (t : ℝ) (ht : 0 ≤ t) (hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ t) :
     let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
-    let ε := 22 - p₆
-    0 ≤ ε ∧ ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 / 3 ∧
-      1 ≤ Real.sqrt ((1 + ε) * q) + Real.sqrt (ε * (1 - q)) := by
+    ∃ (M : Matrix κ (Fin 5 × Fin 5) ℝ)
+      (w : Fin 3 → EuclideanSpace ℝ (Fin 5 × Fin 5))
+      (z : EuclideanSpace ℝ (Fin 5 × Fin 5)),
+      Orthonormal ℝ w ∧ ‖z‖ = 1 ∧ (∀ i, ‖M.toEuclideanLin (w i)‖ = 1) ∧
+      ‖M.toEuclideanLin z‖ = 1 ∧ (M * Mᵀ).trace ≤ 3 + (22 - p₆) ∧ ‖M‖ ^ 2 ≤ t ∧
+      (∑ i, ⟪w i, z⟫_ℝ ^ 2) ≤ 1 / 3 := by
   classical
   dsimp only
   let e : Fin (Fintype.card κ) ≃ κ := Fintype.equivOfCardEq (Fintype.card_fin _)
   let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
   let ε := 22 - p₆
-  change 0 ≤ ε ∧ _
-  obtain ⟨h6, h7⟩ := five_by_five_tail_prefix_bounds G hC hflat hk
-  have hε : 0 ≤ ε := sub_nonneg.mpr h6
-  refine ⟨hε, ?_⟩
   let U : Matrix.orthogonalGroup κ ℝ := hC.eigenvectorUnitary
   let A := U.valᵀ * G
   have hU : U.val * U.valᵀ = 1 := (Matrix.mem_orthogonalGroup_iff _ _).mp U.property
@@ -763,15 +768,10 @@ private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [D
     norm_num at h
     rw [Matrix.trace_mul_comm]
     linarith
-  have hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ 1 + ε := by
-    rw [Fin.sum_univ_castSucc] at h7
-    change p₆ + hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ _ at h7
-    dsimp only [ε]
-    linarith only [h7]
   have hPSD : (G * Gᵀ).PosSemidef := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_self_mul_conjTranspose G
-  apply compressed_covariance_estimate A hflatA e hk _ hCov ε hε
+  apply compressed_covariance_six_data A hflatA e hk _ hCov ε t ht
   · let s := Finset.univ.filter (fun i : κ => (e.symm i).val < 6)
     have hhead : (∑ i ∈ s, hC.eigenvalues i) = p₆ := by
       refine Finset.sum_bij (fun i hi => (⟨(e.symm i).val, (Finset.mem_filter.mp hi).2⟩ : Fin 6))
@@ -798,6 +798,34 @@ private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [D
     change hC.eigenvalues₀ (e.symm i) ≤ _
     exact (hC.eigenvalues₀_antitone (show Fin.castLE hk (Fin.last 6) ≤ e.symm i from hi)).trans hfrom7
 
+
+
+/-- The two existing prefix caps bound the Frobenius and operator norms of the tail. -/
+private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (G : Matrix κ (Fin 5 × Fin 5) ℝ) (hC : (G * Gᵀ).IsHermitian)
+    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ) :
+    let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
+    let ε := 22 - p₆
+    0 ≤ ε ∧ ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 / 3 ∧
+      1 ≤ Real.sqrt ((1 + ε) * q) + Real.sqrt (ε * (1 - q)) := by
+  classical
+  dsimp only
+  let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
+  let ε := 22 - p₆
+  change 0 ≤ ε ∧ _
+  obtain ⟨h6, h7⟩ := five_by_five_tail_prefix_bounds G hC hflat hk
+  have hε : 0 ≤ ε := sub_nonneg.mpr h6
+  refine ⟨hε, ?_⟩
+  have hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ 1 + ε := by
+    rw [Fin.sum_univ_castSucc] at h7
+    change p₆ + hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ _ at h7
+    dsimp only [ε]
+    linarith only [h7]
+  obtain ⟨M, w, z, hw, hz, hwM, hzM, htrace, hop, hq⟩ :=
+    five_by_five_sixth_tail_compression_data G hC hflat hk (1 + ε) (by linarith) hfrom7
+  exact ⟨_, Finset.sum_nonneg (fun _ _ => sq_nonneg _), hq,
+    P6PrefixRoute.trace_compression M w hw hwM z hz hzM ε (by simpa using htrace) hop⟩
 
 
 /-- Compare the squared inequality at q and at its upper endpoint. -/
@@ -882,3 +910,5 @@ theorem raw_flat_five_by_five_prefix_six_improved
 
 
 end D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
+
+set_option autoImplicit false
