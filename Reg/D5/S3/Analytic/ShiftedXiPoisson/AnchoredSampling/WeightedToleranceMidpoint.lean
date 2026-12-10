@@ -57,8 +57,10 @@ private theorem zero_rejected : ¬ midpointArena.Law zeroReadout := by
     dsimp [q]
     rw [div_one, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 1 / 32)]
     norm_num
-  have hmin (p : ℝ) : IsMinOn (zeroReadout.readout () ⟨q, 1, 1⟩ p) legalRatios sample :=
-    fun _ _ => le_rfl
+  have hmin (p : ℝ) : IsMinOn (zeroReadout.readout () ⟨q, 1, 1⟩ p) legalRatios sample := by
+    intro _ _
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
   have hbad := h (q := q) (γ := 1) (t := 1) (p₁ := 0) (p₂ := 1)
     (by dsimp [q]; positivity) zero_lt_one (by norm_num) (by norm_num) (by norm_num) zero_lt_one
     sample_mem sample_mem (hmin 0) (hmin 1) hη.le
@@ -94,7 +96,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   cases i
   exact ⟨⟨1, 1, 1⟩, 1, 0, fun he => hlt.ne (congrFun he sample)⟩
 
-def midpointFamily : Registration midpointArena (type_of% @weighted_anchor_share_gain_midpoint) where
+def midpointFamily :
+    Registration midpointArena (type_of% @weighted_anchor_share_gain_midpoint) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@weighted_anchor_share_gain_midpoint, zeroReadout, zero_rejected⟩
@@ -124,10 +127,10 @@ def midpointAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceMidpoint
     definition := none
-    coordinates := #[0, 1, 2, 11]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "value", "body", "body"]
+        "body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
