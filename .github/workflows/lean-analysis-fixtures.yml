@@ -1,4 +1,4 @@
-name: Exercise LeanReportScript on its qualified predecessor
+name: Exercise WorktreeContract on its qualified predecessor
 on: workflow_dispatch
 permissions:
   actions: read
