@@ -355,5 +355,545 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
 
 end SquaredTraceFifth
 
+open scoped BigOperators RealInnerProductSpace
+open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal
+
+private abbrev EqR : ℝ → ℝ → Prop := Eq
+private abbrev LeR : ℝ → ℝ → Prop := LE.le
+private abbrev Coeff := Matrix (Fin 5) (Fin 5) ℝ
+private abbrev hermSig := _root_.Reg.Support.SingleDependentReadout.signature Unit
+  (fun _ => Coeff) (fun _ => Coeff)
+
+private theorem eq_dep :
+    ObservationalDependence signature (realize signature (fun _ _ => EqR) (fun e => nomatch e)) := by
+  intro i
+  refine ⟨(), 0, 1, ?_⟩
+  intro h
+  exact zero_ne_one (Eq.mp (congrFun h 0) rfl).symm
+
+private def asymmetric : Coeff := fun i j => if i = 0 ∧ j = 1 then 1 else 0
+
+private theorem asymmetric_notHermitian : ¬ asymmetric.IsHermitian := by
+  intro hB
+  have h := congrFun (congrFun hB.eq 0) 1
+  change star (asymmetric 1 0) = asymmetric 0 1 at h
+  norm_num [asymmetric] at h
+
+private theorem herm_dep :
+    ObservationalDependence hermSig
+      (realize hermSig (fun _ _ => symmetricPart) (fun e => nomatch e)) := by
+  intro i
+  refine ⟨(), 0, asymmetric, ?_⟩
+  intro he
+  have h := congrFun (congrFun he 0) 1
+  change symmetricPart (0 : Coeff) 0 1 = symmetricPart asymmetric 0 1 at h
+  norm_num [symmetricPart, asymmetric, Matrix.add_apply, Matrix.smul_apply, Matrix.transpose_apply] at h
+
+private theorem one_basis_norm :
+    ‖EuclideanSpace.basisFun Witness.{u} ℝ (ULift.up (.inl ()))‖ = 1 :=
+  (EuclideanSpace.basisFun Witness.{u} ℝ).orthonormal.norm_eq_one _
+
+private def twoIndices : Fin 2 → Witness.{u} :=
+  ![ULift.up (.inl ()), ULift.up (.inr 0)]
+
+private theorem twoIndices_injective : Function.Injective twoIndices.{u} := by
+  intro a b h
+  fin_cases a <;> fin_cases b <;> simp_all [twoIndices]
+
+private def e0 : Fin 5 → ℝ := Pi.single 0 1
+private theorem e0_norm : e0 ⬝ᵥ e0 = 1 := by
+  simp [e0, dotProduct, Fin.sum_univ_succ]
+
+private def changedScalar (op : ℝ → ℝ → Prop) : Realization signature :=
+  realize signature (fun _ _ => op) (fun e => nomatch e)
+
+private theorem oneRole {S Y : Unit → Type}
+    (law : Realization (_root_.Reg.Support.SingleDependentReadout.signature Unit S Y) → Prop)
+    (actual bad : Realization (_root_.Reg.Support.SingleDependentReadout.signature Unit S Y))
+    (hbad : ¬ law bad) :
+    Sensitivity ⟨_root_.Reg.Support.SingleDependentReadout.signature Unit S Y, law⟩ actual :=
+  _root_.Reg.Support.SingleDependentReadout.sensitivity law actual bad hbad
+
+namespace DiagonalHelper
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ} (d : Fin n → ℝ)
+    (P : OrthonormalBasis (Fin n) ℝ (EuclideanSpace ℝ (Fin n))),
+    R.readout () () (∑ j, (P j).ofLp ⬝ᵥ (diagonal d *ᵥ (P j).ofLp)) (∑ i, d i)
+
+private theorem rejects : ¬ arena.Law (changedScalar (· < ·)) := by
+  intro h
+  let P := EuclideanSpace.basisFun (Fin 2) ℝ
+  let d : Fin 2 → ℝ := ![2, -3]
+  have bad := h d P
+  change (∑ j, (P j).ofLp ⬝ᵥ (diagonal d *ᵥ (P j).ofLp)) < ∑ i, d i at bad
+  rw [diag_on_basis d P] at bad
+  exact (lt_irrefl _) bad
+
+def helperSource : Registration arena (type_of% @diag_on_basis) where
+  actual := realize signature (fun _ _ => EqR) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@diag_on_basis, changedScalar (· < ·), rejects⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ => EqR) (fun e => nomatch e)) (changedScalar (· < ·)) rejects
+  dependence := eq_dep
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@diag_on_basis) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.diag_on_basis.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.DiagonalHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ => EqR) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end DiagonalHelper
+
+namespace QuadraticHelper
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (B : Coeff) (v : Fin 5 → ℝ),
+    R.readout () () (v ⬝ᵥ (symmetricPart B *ᵥ v)) (v ⬝ᵥ (B *ᵥ v))
+
+private theorem rejects : ¬ arena.Law (changedScalar (· ≠ ·)) := by
+  intro h
+  let B : Coeff := fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  exact h B e0 (quadratic_symmetricPart B e0)
+
+def helperSource : Registration arena (type_of% @quadratic_symmetricPart) where
+  actual := realize signature (fun _ _ => EqR) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@quadratic_symmetricPart, changedScalar (· ≠ ·), rejects⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ => EqR) (fun e => nomatch e)) (changedScalar (· ≠ ·)) rejects
+  dependence := eq_dep
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@quadratic_symmetricPart) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.quadratic_symmetricPart.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.QuadraticHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ => EqR) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end QuadraticHelper
+
+namespace HermitianHelper
+private abbrev arena : Arena where
+  signature := hermSig
+  Law R := ∀ B : Coeff, (R.readout () () B).IsHermitian
+
+private def rejected : Realization hermSig :=
+  realize hermSig (fun _ _ B => B) (fun e => nomatch e)
+
+private theorem rejects : ¬ arena.Law rejected := by
+  intro h
+  exact asymmetric_notHermitian (h asymmetric)
+
+def helperSource : Registration arena (type_of% @symmetricPart_hermitian) where
+  actual := realize hermSig (fun _ _ => symmetricPart) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@symmetricPart_hermitian, rejected, rejects⟩
+  sensitivity := oneRole arena.Law (realize hermSig (fun _ _ => symmetricPart) (fun e => nomatch e)) (rejected) rejects
+  dependence := herm_dep
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@symmetricPart_hermitian) (Realization hermSig) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.symmetricPart_hermitian.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.HermitianHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize hermSig (fun _ _ => symmetricPart) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end HermitianHelper
+
+namespace PairingHelper
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {κ : Type u} [Fintype κ] (G : Factor κ)
+    (w : EuclideanSpace ℝ κ) (x y : Fin 5 → ℝ),
+    R.readout () () (x ⬝ᵥ (gramSlice G w *ᵥ y))
+      ⟪w, WithLp.toLp 2 (G *ᵥ productVector x y)⟫
+
+private theorem rejects : ¬ arena.{u}.Law (changedScalar (· > ·)) := by
+  intro h
+  let w := EuclideanSpace.basisFun Witness.{u} ℝ (ULift.up (.inl ()))
+  have bad := h factor.{u} w e0 e0
+  change ⟪w, WithLp.toLp 2 (factor.{u} *ᵥ productVector e0 e0)⟫ <
+    e0 ⬝ᵥ (gramSlice factor.{u} w *ᵥ e0) at bad
+  rw [slice_pairing] at bad
+  exact (lt_irrefl _) bad
+
+def helperSource : Registration arena (type_of% @slice_pairing.{u}) where
+  actual := realize signature (fun _ _ => EqR) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@slice_pairing.{u}, changedScalar (· > ·), rejects.{u}⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ => EqR) (fun e => nomatch e)) (changedScalar (· > ·)) rejects.{u}
+  dependence := eq_dep
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@slice_pairing.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.slice_pairing.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.PairingHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ => EqR) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end PairingHelper
+
+namespace FlatHelper
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {κ : Type u} [Fintype κ] (G : Factor κ)
+    (_hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x)*(y ⬝ᵥ y)) (x y : Fin 5 → ℝ),
+    R.readout () () (‖WithLp.toLp 2 (G *ᵥ productVector x y)‖^2) ((x ⬝ᵥ x)*(y ⬝ᵥ y))
+
+private theorem rejects : ¬ arena.{u}.Law (changedScalar (fun x y => x = y + 1)) := by
+  intro h
+  have bad := h factor.{u} preserves_product.{u} e0 e0
+  change ‖WithLp.toLp 2 (factor.{u} *ᵥ productVector e0 e0)‖^2 =
+    (e0 ⬝ᵥ e0)*(e0 ⬝ᵥ e0) + 1 at bad
+  rw [flat_norm_lp factor.{u} preserves_product.{u}, e0_norm] at bad
+  norm_num at bad
+
+def helperSource : Registration arena (type_of% @flat_norm_lp.{u}) where
+  actual := realize signature (fun _ _ => EqR) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@flat_norm_lp.{u}, changedScalar (fun x y => x = y + 1), rejects.{u}⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ => EqR) (fun e => nomatch e)) (changedScalar (fun x y => x = y + 1)) rejects.{u}
+  dependence := eq_dep
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@flat_norm_lp.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.flat_norm_lp.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.FlatHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ => EqR) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end FlatHelper
+
+namespace SquaredHelper
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {κ : Type u} [Fintype κ] (G : Factor κ)
+    (_hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (w : EuclideanSpace ℝ κ) (_hw : ‖w‖ = 1)
+    (x y : Fin 5 → ℝ),
+    R.readout () () ((x ⬝ᵥ (gramSlice G w *ᵥ y)) ^ 2) ((x ⬝ᵥ x) * (y ⬝ᵥ y))
+
+private theorem rejects : ¬ arena.{u}.Law (changedScalar (· < ·)) := by
+  intro h
+  let w := EuclideanSpace.basisFun Witness.{u} ℝ (ULift.up (.inl ()))
+  have bad := h factor.{u} preserves_product.{u} w one_basis_norm.{u} 0 e0
+  change ((0 : Fin 5 → ℝ) ⬝ᵥ (gramSlice factor.{u} w *ᵥ e0))^2 <
+    ((0 : Fin 5 → ℝ) ⬝ᵥ 0) * (e0 ⬝ᵥ e0) at bad
+  norm_num at bad
+
+def helperSource : Registration arena (type_of% @squared_slice_pairing.{u}) where
+  actual := realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@squared_slice_pairing.{u}, changedScalar (· < ·), rejects.{u}⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)) (changedScalar (· < ·)) rejects.{u}
+  dependence := dependence
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@squared_slice_pairing.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.squared_slice_pairing.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.SquaredHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end SquaredHelper
+
+namespace BesselHelper
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {κ : Type u} [Fintype κ] (G : Factor κ)
+    (w : Fin 2 → EuclideanSpace ℝ κ) (_hw : Orthonormal ℝ w)
+    (_hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x)*(y ⬝ᵥ y)) (v : Fin 5 → ℝ) (_hv : v ⬝ᵥ v = 1),
+    R.readout () () ((v ⬝ᵥ (gramSlice G (w 0) *ᵥ v))^2 +
+      (v ⬝ᵥ (gramSlice G (w 1) *ᵥ v))^2) 1
+
+private theorem rejects : ¬ arena.{u}.Law (changedScalar (· > ·)) := by
+  intro h
+  let w := EuclideanSpace.basisFun Witness.{u} ℝ ∘ twoIndices.{u}
+  have hw : Orthonormal ℝ w :=
+    (EuclideanSpace.basisFun Witness.{u} ℝ).orthonormal.comp _ twoIndices_injective.{u}
+  exact (not_lt_of_ge (bessel_slice factor.{u} w hw preserves_product.{u} e0 e0_norm))
+    (h factor.{u} w hw preserves_product.{u} e0 e0_norm)
+
+def helperSource : Registration arena (type_of% @bessel_slice.{u}) where
+  actual := realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@bessel_slice.{u}, changedScalar (· > ·), rejects.{u}⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)) (changedScalar (· > ·)) rejects.{u}
+  dependence := dependence
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@bessel_slice.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.bessel_slice.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.BesselHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end BesselHelper
+
+namespace AlignedHelper
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {κ : Type u} [Fintype κ] [DecidableEq κ] (G : Factor κ)
+    (hC : (G * Gᵀ).IsHermitian) (hk : 5 ≤ Fintype.card κ)
+    (_hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)),
+    ∃ (H : Factor κ) (u v y : EuclideanSpace ℝ κ) (α β : ℝ) (d : Fin 5 → ℝ),
+      let w := α • u + β • v
+      (∀ x z, (H *ᵥ productVector x z) ⬝ᵥ (H *ᵥ productVector x z) =
+        (x ⬝ᵥ x) * (z ⬝ᵥ z)) ∧
+      ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ ⟪u, v⟫ = 0 ∧
+      (H * Hᵀ).toEuclideanLin u = hC.eigenvalues₀ ⟨0, by omega⟩ • u ∧
+      (H * Hᵀ).toEuclideanLin v = hC.eigenvalues₀ ⟨1, by omega⟩ • v ∧
+      ‖w‖ = 1 ∧ ‖y‖ = 1 ∧ ⟪w, y⟫ = 0 ∧
+      gramSlice H w = diagonal d ∧ (∀ j, 0 ≤ d j) ∧ d (Fin.last 4) = 0 ∧
+      R.readout () () (hC.eigenvalues₀ ⟨4, by omega⟩)
+        (2 + energy (symmetricPart (gramSlice H y)))
+
+private theorem rejects : ¬ arena.{u}.Law (changedScalar (fun _ y => y < 2)) := by
+  intro h
+  obtain ⟨H, _, _, y, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, bad⟩ :=
+    h factor.{u} factor_covariance_hermitian.{u} (by rw [witness_card]; decide)
+      preserves_product.{u}
+  change 2 + energy (symmetricPart (gramSlice H y)) < 2 at bad
+  have hnonneg : 0 ≤ energy (symmetricPart (gramSlice H y)) := by
+    unfold energy
+    positivity
+  linarith
+
+def helperSource : Registration arena (type_of% @exists_aligned_fifth_border_data.{u}) where
+  actual := realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@exists_aligned_fifth_border_data.{u}, changedScalar (fun _ y => y < 2), rejects.{u}⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)) (changedScalar (fun _ y => y < 2)) rejects.{u}
+  dependence := dependence
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@exists_aligned_fifth_border_data.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.Internal.exists_aligned_fifth_border_data.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.AlignedHelper.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "arg", "body", "body", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms helperAudit
+
+end AlignedHelper
+
 end
 end Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
