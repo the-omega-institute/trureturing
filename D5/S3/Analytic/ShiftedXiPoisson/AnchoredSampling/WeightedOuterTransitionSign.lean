@@ -63,7 +63,7 @@ private theorem inner_cost_lower {α β γ a b : ℝ} (hα : 0 ≤ α) (hβ : 0 
     change _ ≤ _ + _ + γ * (((1 - a) ^ 2 + 3) / (b ^ 2 * (2 - b) * (b - a) * (2 - a - b)))
     linarith only [hleft, hright])
 
-private theorem cost_differentiable {α β γ a b : ℝ} (ha : a ∈ Ioo 0 b) (hb : b ≤ 1) :
+theorem cost_differentiable {α β γ a b : ℝ} (ha : a ∈ Ioo 0 b) (hb : b ≤ 1) :
     DifferentiableAt ℝ (transformedCost α β γ) (a, b) := by
   have ha0 := ha.1
   have hb0 := ha.1.trans ha.2
@@ -148,7 +148,7 @@ private theorem inner_slice_unique {α β γ b : ℝ} (hα : 0 ≤ α) (hβ : 0 
   obtain ⟨a, ha, hm⟩ := inner_slice_attains hα hβ hγ hb
   exact ⟨a, ⟨ha, hm⟩, fun x hx => hconv.eq_of_isMinOn hx.2 hm hx.1 ha⟩
 
-private theorem partial_first_zero {α β γ a b : ℝ} (ha : a ∈ Ioo 0 b) (hb : b ≤ 1)
+theorem partial_first_zero {α β γ a b : ℝ} (ha : a ∈ Ioo 0 b) (hb : b ≤ 1)
     (hm : IsMinOn (fun x => transformedCost α β γ (x, b)) (Ioo 0 b) a) :
     fderiv ℝ (transformedCost α β γ) (a, b) ((1, 0) : ℝ × ℝ) = 0 := by
   have hslice : HasDerivAt (fun x => (x, b)) ((1, 0) : ℝ × ℝ) a :=
