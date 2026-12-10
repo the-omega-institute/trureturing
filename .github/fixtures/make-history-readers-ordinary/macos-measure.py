@@ -119,9 +119,9 @@ def prepare_mac_reports(out,row,plan,save,producer):
     inherited, removed = set(), set()
     if phase:
         previous_identity=identity
-        if phase==1:
-            assert identity['case']=='admission' and identity['plan']=='1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77'
-            previous_identity=identity | dict(run='48630913602',attempt='1',controller='ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66',plan_artifact=16448425872)
+        if phase==2:
+            assert identity['plan']=='1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77' and identity['case']=='admission'
+            previous_identity=identity | dict(run='48658243893',attempt='1',controller='e0ce1135174b1d31787da211de164d9e7fde1b42',plan_artifact=16461821515)
         inherited,removed = restore_checkpoint(tmp/'previous-preparation',previous_identity,phase-1,out,row)
         save()
     if phase == 38:
@@ -508,26 +508,34 @@ def prepare(out, row, save):
     save()
     command = [binary, 'restore-lake-seed', '--repository', Path.cwd(), '--targets-file', targets,
                '--utility-reader', reader, '--version', selection['tag']]
-    child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    stats = None
-    with (out / 'project-cache.log').open('w') as log:
-        for line in child.stdout:
-            log.write(line)
-            if line.startswith('LEAN_CACHE_OBSERVATION '):
-                continue
-            if line.startswith('LEAN_CACHE_TRANSFER '):
-                transfer = json.loads(line.split(' ', 1)[1])
-                if transfer['status'] == 'completed':
-                    provenance['transfers'] += 1
-                    provenance['bytes'] += transfer['archive_bytes']
-                save()
-            if line.startswith('{'):
-                result = json.loads(line)
-                if 'requested' in result and 'source' in result:
-                    stats = result
-            print(line.rstrip()[:1600], flush=True)
-    status = child.wait()
+    for transport_attempt in range(2):
+        provenance.update(transfers=0,bytes=0)
+        child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        stats = None
+        with (out / 'project-cache.log').open('w') as log:
+            for line in child.stdout:
+                log.write(line)
+                if line.startswith('LEAN_CACHE_OBSERVATION '):
+                    continue
+                if line.startswith('LEAN_CACHE_TRANSFER '):
+                    transfer = json.loads(line.split(' ', 1)[1])
+                    if transfer['status'] == 'completed':
+                        provenance['transfers'] += 1
+                        provenance['bytes'] += transfer['archive_bytes']
+                    save()
+                if line.startswith('{'):
+                    result = json.loads(line)
+                    if 'requested' in result and 'source' in result:
+                        stats = result
+                print(line.rstrip()[:1600], flush=True)
+        status = child.wait()
+        if status==0 or transport_attempt:
+            break
+        latest=out/'project-cache.log'
+        if "non-zero exit status 1. stderr: HTTP 504:" not in latest.read_text(errors='replace'):
+            break
+        latest.rename(out/'project-cache-http-504.log')
     provenance.update(exit=status, stats=stats, free_after=shutil.disk_usage('.').free,
                       project_oleans=sum(1 for _ in Path('.lake/build').rglob('*.olean')),
                       registry_oleans=sum(1 for _ in Path('Reg/.lake/build').rglob('*.olean')))
