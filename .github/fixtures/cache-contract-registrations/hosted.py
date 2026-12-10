@@ -25,7 +25,9 @@ for filename, digest in spec["files"].items():
     stash.parent.mkdir(parents=True, exist_ok=True)
     source.rename(stash)
 results = {}
-for shard in spec["shards"]:
+selected=os.environ["INSPECTOR_TEST_SHARD"]
+assert selected in spec["shards"]
+for shard in [selected]:
     folder = out/shard
     folder.mkdir()
     env = os.environ | {"TEST_RESULTS_DIRECTORY": str(folder)}

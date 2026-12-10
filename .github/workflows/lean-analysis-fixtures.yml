@@ -8,6 +8,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
+        shard: [remaining, recovery, scoped, modules, judge]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
@@ -26,7 +27,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: 36b5d0e548f76ebf528a3cb6cf7dca67cfa0f3f6
+          ref: 7b55f016796ac7b187a91e83cdbcaead49664b4e
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -41,6 +42,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Run the native contract and typed-capacity cases against their producer checkout
+        env:
+          INSPECTOR_TEST_SHARD: ${{ matrix.shard }}
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
@@ -48,6 +51,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: cache-contract-registrations-${{ matrix.runner }}
+          name: inspector-withdrawal-${{ matrix.runner }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/cache-contract-registrations
           if-no-files-found: error
