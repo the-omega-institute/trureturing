@@ -36,6 +36,12 @@ if sys.platform == "darwin":
     physical = original.resolve(strict=True)
     assert original.samefile(physical)
     os.environ["TMPDIR"] = str(physical)
+    sdk = Path(subprocess.check_output(["xcrun","--sdk","macosx","--show-sdk-path"],text=True).strip())
+    system_math = sdk / "usr/lib/libm.tbd"
+    assert system_math.is_file()
+    os.environ["LIBRARY_PATH"] = str(system_math.parent)
+    (out/"link-sdk.json").write_text(json.dumps({"sdk":str(sdk),"math_stub":sha256(system_math.read_bytes()).hexdigest()}))
+
     (out / "temp-directory.json").write_text(json.dumps({"original": str(original), "physical": str(physical)}))
 
 for shard in [selected]:
