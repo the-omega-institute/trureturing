@@ -14,6 +14,7 @@ public import Mathlib.Data.Matrix.Mul
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic
+import all D5.S3.Combinatorics.SpectralGraph.CommonAnchorSignAngleGrid
 
 /-!
 # Positive magnitudes with a strict linear cap
@@ -37,13 +38,6 @@ variable {ι : Type*} [Fintype ι]
 private def AttainableSum (b : ι → ℝ) (s : ℝ) : Prop :=
   (s ≠ 0 → ∃ j, 0 < b j * s) ∧
     (s = 0 → (∀ j, b j = 0) ∨ ((∃ j, 0 < b j) ∧ (∃ k, b k < 0)))
-
-/-- The four alternatives for satisfying a strict cap on the affine equation. -/
-private def BelowCap (a b : ι → ℝ) (s c : ℝ) : Prop :=
-  (s = 0 ∧ 0 < c) ∨
-    (∃ j, 0 < b j * s ∧ 0 < b j * (c * b j - a j * s)) ∨
-    (∃ j, b j = 0 ∧ a j < 0) ∨
-    (∃ j k, 0 < b j ∧ b k < 0 ∧ -a j * b k + a k * b j < 0)
 
 private theorem exists_pos_sum_iff (b : ι → ℝ) (s : ℝ) :
     (∃ x : ι → ℝ, (∀ i, 0 < x i) ∧ b ⬝ᵥ x = s) ↔ AttainableSum b s := by
@@ -190,10 +184,11 @@ private theorem add_decreasing_direction {a b y d : ι → ℝ} {s c : ℝ}
     simp only [smul_eq_mul]
     nlinarith only [htc]
 
-private theorem belowCap_of_nonneg_target {a b x : ι → ℝ} {s c : ℝ}
+private theorem criterion_of_nonneg_target {a b x : ι → ℝ} {s c : ℝ}
     (hs : 0 ≤ s) (hx : ∀ i, 0 < x i) (hb : b ⬝ᵥ x = s) (ha : a ⬝ᵥ x < c) :
-    BelowCap a b s c := by
+    signedAngleCriterion s c b a := by
   classical
+  refine ⟨(exists_pos_sum_iff b s).mp ⟨x, hx, hb⟩, ?_⟩
   by_contra h
   have hzero (i : ι) (hi : b i = 0) : 0 ≤ a i :=
     le_of_not_gt (fun hi' => h (Or.inr (Or.inr (Or.inl ⟨i, hi, hi'⟩))))
@@ -238,14 +233,15 @@ private theorem belowCap_of_nonneg_target {a b x : ι → ℝ} {s c : ℝ}
       · exact (hi.not_ge (hp i)).elim
     exact ha.not_ge (hc.trans (sum_nonneg (fun i _ => mul_nonneg (hzero i (hall i)) (hx i).le)))
 
-private theorem belowCap_of_pos_point {a b x : ι → ℝ} {s c : ℝ}
+private theorem criterion_of_pos_point {a b x : ι → ℝ} {s c : ℝ}
     (hx : ∀ i, 0 < x i) (hb : b ⬝ᵥ x = s) (ha : a ⬝ᵥ x < c) :
-    BelowCap a b s c := by
+    signedAngleCriterion s c b a := by
   by_cases hs : 0 ≤ s
-  · exact belowCap_of_nonneg_target hs hx hb ha
-  · have h := belowCap_of_nonneg_target (b := -b) (s := -s)
+  · exact criterion_of_nonneg_target hs hx hb ha
+  · have h := criterion_of_nonneg_target (b := -b) (s := -s)
       (neg_nonneg.mpr (le_of_not_ge hs)) hx (by rw [neg_dotProduct, hb]) ha
-    rcases h with ⟨h₁, h₂⟩ | ⟨j, h₁, h₂⟩ | ⟨j, h₁, h₂⟩ | ⟨j, k, h₁, h₂, h₃⟩
+    refine ⟨(exists_pos_sum_iff b s).mp ⟨x, hx, hb⟩, ?_⟩
+    rcases h.2 with ⟨h₁, h₂⟩ | ⟨j, h₁, h₂⟩ | ⟨j, h₁, h₂⟩ | ⟨j, k, h₁, h₂, h₃⟩
     · exact Or.inl ⟨neg_eq_zero.mp h₁, h₂⟩
     · refine Or.inr (Or.inl ⟨j, ?_, ?_⟩)
       · simpa using h₁
@@ -265,11 +261,10 @@ the equation is attainable and one of the four cap alternatives holds. -/
 theorem exists_positive_iff (a b : ι → ℝ) (s c : ℝ) :
     (∃ x : ι → ℝ, (∀ i, 0 < x i) ∧ b ⬝ᵥ x = s ∧ a ⬝ᵥ x < c) ↔
       signedAngleCriterion s c b a := by
-  change _ ↔ AttainableSum b s ∧ BelowCap a b s c
   classical
   constructor
   · rintro ⟨x, hx, hb, ha⟩
-    exact ⟨(exists_pos_sum_iff b s).mp ⟨x, hx, hb⟩, belowCap_of_pos_point hx hb ha⟩
+    exact criterion_of_pos_point hx hb ha
   · rintro ⟨hs, hcap⟩
     obtain ⟨y, hy, hby⟩ := (exists_pos_sum_iff b s).mpr hs
     have single_nonneg (j : ι) {r : ℝ} (hr : 0 ≤ r) (i : ι) : 0 ≤ (Pi.single (M := fun _ => ℝ) j r) i := by

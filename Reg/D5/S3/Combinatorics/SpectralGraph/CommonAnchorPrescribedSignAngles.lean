@@ -144,7 +144,7 @@ def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@signed_spectrum_iff_cycle_products) (Realization signature) Unit Unit where
   unitName := `D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles.signed_spectrum_iff_cycle_products.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles.ExactAngle.family
+  realizationName := `Reg.D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles.CycleProducts.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -247,7 +247,7 @@ def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@signed_spectral_angle_iff_on_grid_cell) (Realization signature) Unit Unit where
   unitName := `D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles.signed_spectral_angle_iff_on_grid_cell.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles.ExactAngle.family
+  realizationName := `Reg.D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles.GridCell.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩

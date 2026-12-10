@@ -300,6 +300,30 @@ theorem signed_spectral_angle_iff_on_grid_cell {n : ℕ} (T : Finset (Fin (n + 1
     (cycleSign shift ret (Fin.last n)) (fun j : T => cycleSign shift ret j)
     hU hinside hgrid hθ hφ
 
+-- An optional anchor loop on a two-cycle can realize z = 1 + i.
+example :
+    ∃ A : Matrix (Fin 2) (Fin 2) ℝ,
+      SignedSupport {0} (fun _ => 1) ![1, -1] A ∧
+      (1 + Complex.I : ℂ) ∈ spectrum ℂ (A.map (fun t => (t : ℂ))) := by
+  classical
+  have hshift : ∀ k : Fin 2, IsEdgeSign (1 : ℝ) := fun _ => Or.inl rfl
+  have hret : ∀ k : Fin 2, IsEdgeSign (![1, -1] k : ℝ) := by
+    intro k
+    fin_cases k <;> simp [IsEdgeSign]
+  apply (signed_spectrum_iff_cycle_products {0} (by decide) _ _ hshift hret _).2
+  refine ⟨fun _ => 2, 2, fun _ => by norm_num, by norm_num, ?_⟩
+  have hsingle (f : ({0} : Finset (Fin 2)) → ℂ) :
+      (∑ j, f j) = f ⟨0, by simp⟩ := by
+    apply Finset.sum_eq_single (⟨0, by simp⟩ : ({0} : Finset (Fin 2)))
+    · intro j _ hj
+      exact (hj (Subtype.ext (Finset.mem_singleton.mp j.2))).elim
+    · intro h
+      exact (h (mem_univ _)).elim
+  rw [hsingle]
+  norm_num [cycleSign, Fin.prod_univ_succ]
+  apply Complex.ext <;> norm_num [pow_succ, Complex.mul_re, Complex.mul_im,
+    Complex.add_re, Complex.add_im]
+
 -- At z = 3 + 4i the products must be 11 and -150, so fixed signs matter.
 example :
     let T : Finset (Fin 3) := {1}

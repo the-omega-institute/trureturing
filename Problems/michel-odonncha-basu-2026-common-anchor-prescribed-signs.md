@@ -101,5 +101,13 @@ the complete finite angle grid, including possible coincident zeros.
 
 The question of separately fixed or bounded magnitudes and arbitrary
 topologies remains outside this scope. Exhaustive literature coverage
-and priority have not been established. Independent review, freeze and
-escape audit validation remain pending.
+and priority have not been established. Independent review and freeze remain pending. The scalar equivalence and
+the newly public helpers have compiled source-family registrations with
+unresolved native binding certificates. The scalar and ray equation
+registrations read `source.dictionary_or_proof_coordinate`; the
+anchor-spectrum, branch sum, scaled-spectrum, support-data and support-scaling
+registrations read `source.operand_mode`; the exact-support representation
+reads `source.absent_occurrence`. These are IE-C050 readings.
+The native cycle-product, spectral-angle and grid-cell registrations have
+validated source binding certificates in the scoped report.
+[Issue #42866](https://github.com/the-omega-institute/trureturing/issues/42866)
