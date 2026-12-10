@@ -74,10 +74,11 @@ public theorem coeff_eq_coeff_mod_of_aeval_eq_zero {K : Type*} [Field K] [CharZe
 /-- A polynomial with coefficients periodic modulo `h` below `p * h` vanishes
 when the `h`-th power of the evaluation point is a nontrivial `p`-th root of unity. -/
 public theorem aeval_eq_zero_of_coeff_eq_coeff_mod {K : Type*} [Field K] [CharZero K]
-    {p h : ℕ} (hh : 0 < h) {ζ : K} (hζ : ζ ^ (h * p) = 1) (hne : ζ ^ h ≠ 1)
+    {p h : ℕ} {ζ : K} (hζ : ζ ^ (h * p) = 1) (hne : ζ ^ h ≠ 1)
     {P : ℚ[X]} (hP : P.degree < (p * h : ℕ))
     (hcoeff : ∀ j < p * h, P.coeff j = P.coeff (j % h)) :
     aeval ζ P = 0 := by
+  have hh : 0 < h := Nat.pos_of_ne_zero (fun hz => hne (by simp [hz]))
   let Q : ℚ[X] := ∑ r ∈ Finset.range h, monomial r (P.coeff r)
   have hQcoeff (r : ℕ) : Q.coeff r = if r < h then P.coeff r else 0 := by
     simp [Q, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq', Finset.mem_range]
@@ -269,7 +270,7 @@ public theorem sum_root_pairs_eq_zero_iff {K : Type*} [Field K] [CharZero K]
         have := Nat.mul_le_mul_right h hp.two_le
         omega
       exact (not_lt_of_ge hle) hlt
-    apply aeval_eq_zero_of_coeff_eq_coeff_mod hh hroot hnontrivial (hq ▸ hdegree)
+    apply aeval_eq_zero_of_coeff_eq_coeff_mod hroot hnontrivial (hq ▸ hdegree)
     intro j hj
     rw [← hq] at hj
     change (symmetricPoly c).coeff j = (symmetricPoly c).coeff (j % h)
@@ -352,13 +353,20 @@ public theorem sum_frequencies_eq_zero_iff {p e : ℕ} (hp : p.Prime) (hpodd : O
     exact ⟨fun r => if r = 0 then 0 else w r, by simp, fun i => (hw i).trans (hsum w i)⟩
 
 /-- Each folded residue strictly between zero and the midpoint has `p` path indices. -/
-public theorem card_folded_block {p h r : ℕ} (hp : 0 < p) (hr : 1 ≤ r) (hrlt : 2 * r < h) :
+public theorem card_folded_block {p h r : ℕ} (hr : 1 ≤ r) (hrlt : 2 * r < h) :
     (Finset.univ.filter (fun i : PathIndex (p * h) => foldedResidue h i.val = r)).card = p := by
+  by_cases hp : p = 0
+  · subst p
+    have : IsEmpty (PathIndex (0 * h)) := ⟨fun i => by
+      have hi := index_bounds i
+      have hq : 0 * h / 2 = 0 := by simp
+      omega⟩
+    simp only [Finset.univ_eq_empty, Finset.filter_empty, Finset.card_empty]
   let q := p * h
   change (Finset.univ.filter (fun i : PathIndex q => foldedResidue h i.val = r)).card = p
   have hh : 0 < h := by omega
   have hq : q = p * h := rfl
-  have hqpos : 0 < q := Nat.mul_pos hp hh
+  have hqpos : 0 < q := Nat.mul_pos (Nat.pos_of_ne_zero hp) hh
   let x (k : Fin p) := r + h * k.val
   have hx (k : Fin p) : 0 < x k ∧ x k < q := by
     have hmul : h * k.val + h ≤ q := by

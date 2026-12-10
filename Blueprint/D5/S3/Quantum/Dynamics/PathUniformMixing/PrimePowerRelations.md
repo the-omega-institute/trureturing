@@ -18,7 +18,7 @@ $$\operatorname{aeval}\left(\zeta, P\right) = 0 \Rightarrow \left(\forall j \in 
 
 The q-th cyclotomic polynomial is the minimal polynomial of ζ. Its degree is (p − 1)h, so the quotient of a nonzero P by it has degree below h. The geometric expansion of the divisor shifts the quotient to the p disjoint intervals of length h. The coefficient at j comes from the shift numbered floor(j/h) and equals the quotient coefficient at j mod h.
 
-For the converse, take independent natural numbers p and h with h > 0, and set q = ph. Assume P has degree below q, ζ^(hp) = 1, and ζ^h ≠ 1.
+For the converse, take independent natural numbers p and h and set q = ph. Assume P has degree below q, ζ^(hp) = 1, and ζ^h ≠ 1.
 
 **Theorem 1.2 (Periodic coefficients force vanishing).**
 
@@ -30,7 +30,7 @@ $$\left(\forall j \in \operatorname{range}\left(q\right),\; \operatorname{coeff}
 
 *Commentary.*
 
-Form Q from the first h coefficients of P. The product of Q with the sum of X^(hk) over 0 ≤ k < p reproduces every coefficient below q, and both sides have zero coefficients at q and above. At ζ this geometric sum is zero because its ratio ζ^h has p-th power one and differs from one.
+The condition ζ^h ≠ 1 forces h > 0 since ζ^0 = 1. Form Q from the first h coefficients of P. The product of Q with the sum of X^(hk) over 0 ≤ k < p reproduces every coefficient below q, and both sides have zero coefficients at q and above. At ζ this geometric sum is zero because its ratio ζ^h has p-th power one and differs from one.
 
 **Definition 1.3 (Path indices).**
 
@@ -104,7 +104,7 @@ $$\operatorname{card}\left(\{i \in \operatorname{PathIndex}\left(p \cdot h\right
 
 *Commentary.*
 
-Take independent natural numbers p, h, and r with 0 < p, 1 ≤ r, and 2r < h. Reflect each r + hk for 0 ≤ k < p to the lower half of the interval of length ph. Distinct such indices cannot be reflections of each other because r differs from h − r. Every path index with folded residue r is reached by choosing the member of its reflection pair with residue r. When h is the odd prime power p^e, every r with 1 ≤ r ≤ floor(h/2) satisfies 2r < h.
+Take independent natural numbers p, h, and r with 1 ≤ r and 2r < h. For p = 0, PathIndex(0) is empty. For p > 0, reflect each r + hk for 0 ≤ k < p to the lower half of the interval of length ph. Distinct such indices cannot be reflections of each other because r differs from h − r. Every path index with folded residue r is reached by choosing the member of its reflection pair with residue r. When h is the odd prime power p^e, every r with 1 ≤ r ≤ floor(h/2) satisfies 2r < h.
 
 ## References
 

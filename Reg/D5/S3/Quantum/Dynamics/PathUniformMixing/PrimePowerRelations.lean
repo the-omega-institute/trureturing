@@ -117,7 +117,7 @@ private def periodicIndex : Realization coefficientSignature :=
 private abbrev converseArena : Arena where
   signature := coefficientSignature
   Law R := ∀ {K : Type u} [Field K] [CharZero K]
-    {p h : ℕ} (_ : 0 < h) {ζ : K} (_ : ζ ^ (h * p) = 1) (_ : ζ ^ h ≠ 1)
+    {p h : ℕ} {ζ : K} (_ : ζ ^ (h * p) = 1) (_ : ζ ^ h ≠ 1)
     {P : ℚ[X]} (_ : P.degree < (p * h : ℕ))
     (_ : ∀ j < p * h, P.coeff j = P.coeff (R.readout () ⟨p, h⟩ j)),
     aeval ζ P = 0
@@ -130,7 +130,7 @@ private theorem converseRejected_fails : ¬ converseArena.{u}.Law identityIndex 
     intro heq
     have hrat : (-1 : ℚ) = 1 := by simpa using congrArg ULift.down heq
     norm_num at hrat
-  have h := bad (K := ULift.{u} ℚ) (p := 2) (h := 1) (by decide)
+  have h := bad (K := ULift.{u} ℚ) (p := 2) (h := 1)
     (ζ := -1) (by norm_num) hne (P := 1)
     (by norm_num) (fun _ _ => rfl)
   simp at h
@@ -237,12 +237,12 @@ private def cardFold : Realization coefficientSignature :=
 
 private abbrev cardArena : Arena where
   signature := coefficientSignature
-  Law R := ∀ {p h r : ℕ} (_ : 0 < p) (_ : 1 ≤ r) (_ : 2 * r < h),
+  Law R := ∀ {p h r : ℕ} (_ : 1 ≤ r) (_ : 2 * r < h),
     (Finset.univ.filter (fun i : PathIndex (p * h) => R.readout () ⟨p, h⟩ i.val = r)).card = p
 
 private theorem cardRejected_fails : ¬ cardArena.Law foldToZero := by
   intro bad
-  have h := bad (p := 2) (h := 4) (r := 1) (by decide) (by decide) (by decide)
+  have h := bad (p := 2) (h := 4) (r := 1) (by decide) (by decide)
   simp [foldToZero, realize] at h
 
 def cardFamily : Registration cardArena (type_of% @card_folded_block) where
@@ -283,8 +283,8 @@ def converseAudit :
     coordinates := #[3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "domain", "body", "body", "arg", "arg"]
-      stateBinder := 11
+        "body", "body", "domain", "body", "body", "arg", "arg"]
+      stateBinder := 10
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -389,7 +389,7 @@ def cardAudit :
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "fn",
+      path := #["body", "body", "body", "body", "body", "fn",
         "arg", "arg", "fn", "fn", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
