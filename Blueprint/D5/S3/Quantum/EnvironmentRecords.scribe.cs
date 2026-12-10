@@ -2056,7 +2056,15 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "control the marginal root fidelities of the component discarded by both "
                     + "link projections. Product domination and the relative entropy chain rule "
                     + "bound its amplitude. The result includes different reduced supports. "
-                    + "Request #1937 records the proof.")))),
+                    + "Request #1937 records the proof.")),
+                Paragraph(Text(
+                    "Mixed exact Markov states with the same B marginal also have the sharp "
+                    + "two-thirds exponent at fixed dimensions, uniformly over the shared "
+                    + "marginal. The two orders of conditional multiplication pair "
+                    + "reciprocal intermediate spectral weights, so the bound uses the "
+                    + "larger weight even for different Markov decompositions. Local "
+                    + "dephasing of the weak-link pair gives a mixed witness. "
+                    + "Request #1939 records the proof.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
