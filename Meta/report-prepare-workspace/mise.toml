@@ -1,17 +1,17 @@
 # Source 39d522e1b7782d5ca3bf259515d46c575b153c9a
 [tools."http:trureturing-compiled-judge-runtime"]
-version = "0.1.0-alpha.6.pr.298"
+version = "0.1.0-alpha.7.pr.301"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.6.pr.298/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
-checksum = "sha256:3832c6eca081aeec35ce6e3b1080e80f3db2a01ae2ccb07f630c79f6e053aff9"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.7.pr.301/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+checksum = "sha256:b0632ed4717bd2c380ce4f0ffa3fa1dac77a272675420cf492daa15fe2434f40"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.6.pr.298/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
-checksum = "sha256:49daa3f1b8090c3b5b47a0303c5588c3543e1e5af3f21bdba195834aecade3be"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.7.pr.301/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+checksum = "sha256:5437e4b4369c7e9b86603081af8d0ec90313d0094aca83b6dcbf9e75adef307d"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.6.pr.298/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
-checksum = "sha256:351701fce6f429237f8c8cf3eec8f9df00422cc4198c25066b72af4c21209beb"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.7.pr.301/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+checksum = "sha256:be449a6de6a527b63b940370ff4364c88602add190ad01c8b5139be8fa197172"
