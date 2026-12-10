@@ -117,7 +117,8 @@ open D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-private theorem density_purity_pos (Y : Matrix ι ι ℂ) (density : Density Y) :
+/-- The square trace of a density is strictly positive. -/
+theorem density_purity_pos (Y : Matrix ι ι ℂ) (density : Density Y) :
     0 < (Y*Y).trace.re := by
   have nonzero : Y ≠ 0 := by intro h; simpa [h] using density.2
   change 0 < tracePair Y Y
@@ -143,7 +144,8 @@ private theorem column_zero (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i : ι)
   simpa only [v,mulVec_single_one,col_apply,Pi.zero_apply] using h
 
 omit [DecidableEq ι] in
-private theorem symmetric_mass (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i j : ι) :
+/-- Reversing a cell preserves the normalized readout. -/
+theorem symmetric_mass (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i j : ι) :
     physicalReadout Y i j = physicalReadout Y j i := by
   unfold physicalReadout
   have h := pos.isHermitian.apply i j
