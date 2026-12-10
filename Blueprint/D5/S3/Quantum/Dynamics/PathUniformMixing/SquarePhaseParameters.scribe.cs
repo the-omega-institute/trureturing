@@ -21,7 +21,7 @@ internal sealed class SquarePhaseParametersDocument : IScribeDocumentDefinition
                         Difference(D(1), new Formula.Fraction(LambdaLower, Seq(V("p"), Sp, Plus, Sp, D(1)))),
                         V("p")),
                     Comma, Sp, Alpha, Sp, Eq, Sp,
-                    new Formula.Fraction(Seq(LambdaLower, V("p"), Open, Difference(V("p"), D(2)), Close),
+                    new Formula.Fraction(Seq(LambdaLower, Sp, V("p"), Open, Difference(V("p"), D(2)), Close),
                         Seq(Open, Difference(V("p"), D(1)), Close, Open,
                             Difference(Seq(V("p"), Sp, Plus, Sp, D(1)), LambdaLower), Close))),
                 "For real p ≥ 3 put λ = 1 + 1/(2p). Then λ > 1, both x and α lie strictly between zero and one, and x − (1 − x)/(p − 1) and −xα/(p − 2) both equal −λ/(p² − 1)."),
