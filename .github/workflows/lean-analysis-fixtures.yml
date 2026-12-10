@@ -1,4 +1,4 @@
-name: Verify linked on the managed build script retirement candidate
+name: Verify linked on the frozen and deposit caller retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
