@@ -16,10 +16,10 @@ open KleinOctantSATAxisEdgeSweep (state)
 open StackMachine (Registers)
 set_option autoImplicit false
 
-private def main := seq (seq KleinOctantSATAxisHeaderWriter.writer KleinOctantSATAxisEdgeSweep.writer)
+def main := seq (seq KleinOctantSATAxisHeaderWriter.writer KleinOctantSATAxisEdgeSweep.writer)
   KleinOctantSATAxisWriterFinish.writer
 private def baseEncoding := KleinOctantSATAxisHeaderWriter.encoding.sum KleinOctantSATAxisEdgeSweep.encoding
-private def mainEncoding := baseEncoding.sum KleinOctantSATAxisWriterFinish.encoding
+def mainEncoding := baseEncoding.sum KleinOctantSATAxisWriterFinish.encoding
 
 private theorem init_eq (w : Word) : initial w=(fun j => if j=0 then w else []) := by
   funext j; fin_cases j <;> rfl
@@ -35,7 +35,7 @@ private theorem register_bound {L : Type} {p : Program 8 L} (enc : Encoding L) (
 
 private def cap (L : ℕ) := 2000*(L+1)^2
 
-private theorem main_run (w : Word) :
+theorem main_run (w : Word) :
     ∃ t result, t≤cap w.length ∧ Exec main main.start (initial w) t result ∧
       match attempt w with
       | none => result.1=false

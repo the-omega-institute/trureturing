@@ -14,17 +14,17 @@ open KleinOctantSATAxisCycleWriter (Nums bank reg unary field fieldEncoding fiel
 open StackMachine (Registers set)
 set_option autoImplicit false
 
-private inductive Piece where
+inductive Piece where
   | number (j : Fin 3)
   | extra (j : Fin 3)
   | ticks (n : ℕ)
 
-private def word (c : Nums) : Piece → Word
+def word (c : Nums) : Piece → Word
   | .number j => SAT.writeNat (c j)
   | .extra j => unary (c j)
   | .ticks n => unary n
 
-private def time (c : Nums) : Piece → ℕ
+def time (c : Nums) : Piece → ℕ
   | .number j => 5*c j+6
   | .extra j => 5*c j+4
   | .ticks n => 2*n+1
@@ -67,16 +67,16 @@ private theorem inst_run (a : Piece) (c : Nums) (n : ℕ) (out : Word) (r : Regi
 private def Labels : List Piece → Type
   | [] => Unit
   | a::xs => Label a ⊕ Labels xs
-private def program : (xs : List Piece) → Program 8 (Labels xs)
+def program : (xs : List Piece) → Program 8 (Labels xs)
   | [] => stop 8 true
   | a::xs => seq (inst a) (program xs)
-private def labelsEncoding : (xs : List Piece) → Encoding (Labels xs)
+def labelsEncoding : (xs : List Piece) → Encoding (Labels xs)
   | [] => Encoding.unit
   | .number _::xs => fieldEncoding.sum (labelsEncoding xs)
   | .extra _::xs => StackTableauArithmetic.addEncoding.sum (labelsEncoding xs)
   | .ticks n::xs => (StackControl.writeEncoding (unary n)).sum (labelsEncoding xs)
 
-private theorem program_run (xs : List Piece) (c : Nums) (n : ℕ) (out : Word) (r : Registers 8) :
+theorem program_run (xs : List Piece) (c : Nums) (n : ℕ) (out : Word) (r : Registers 8) :
     Exec (program xs) (program xs).start (bank c n out r) ((xs.map (time c)).sum+1)
       (true,bank c n ((xs.flatMap (word c)).reverse++out) r) := by
   induction xs generalizing out with
@@ -97,7 +97,7 @@ def writer (sign : Bool) := program (pieces sign)
 def encoding (sign : Bool) := labelsEncoding (pieces sign)
 def nums (p i k : ℕ) : Nums := ![p,i,k]
 
-private theorem add_word (a b : ℕ) : unary a++SAT.writeNat b=SAT.writeNat (a+b) := by
+theorem add_word (a b : ℕ) : unary a++SAT.writeNat b=SAT.writeNat (a+b) := by
   simp only [unary,StackParse.writeNat_eq,List.replicate_add,List.append_assoc]
 
 theorem fields_run (p i k n : ℕ) (sign : Bool) (out : Word) (r : Registers 8) :

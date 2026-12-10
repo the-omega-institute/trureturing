@@ -19,9 +19,9 @@ private def prepare := seq (StackWords.length (k:=8) 0 8 2)
   (seq (StackTableauArithmetic.addLength 3 8 2) (seq (StackControl.moveWord 3 5 2) (StackWords.clear 4)))
 private def prepareEncoding := StackWords.copyMapEncoding.sum
   (StackTableauArithmetic.addEncoding.sum (StackControl.moveEncoding.sum Encoding.bool))
-private def finish := seq (StackWords.transfer (k:=8) 1 0)
+def finish := seq (StackWords.transfer (k:=8) 1 0)
   (seq (StackTableauArithmetic.prependNat 8 0 2) (StackTableauArithmetic.prependNat 5 0 2))
-private def finishEncoding := (Encoding.fin 3).sum
+def finishEncoding := (Encoding.fin 3).sum
   (StackTableauArithmetic.prependNatEncoding.sum StackTableauArithmetic.prependNatEncoding)
 def writer := seq prepare (seq KleinOctantSATFormulaClauseSweep.writer finish)
 def encoding := prepareEncoding.sum (KleinOctantSATFormulaClauseSweep.encoding.sum finishEncoding)
@@ -54,7 +54,7 @@ private theorem prepare_run (w out : Word) :
   rw [show 0+5*L+6+(5*pos L+4+(2+4*pos L+6+(neg L+2)))=25*L+51 by unfold neg pos; omega] at run
   exact run
 
-private theorem finish_run (buf : Word) (v z : ℕ) :
+theorem finish_run (buf : Word) (v z : ℕ) :
     Exec finish finish.start (state [] buf.reverse 0 0 v 0 0 z) (2*buf.length+5*z+5*v+14)
       (true,state (SAT.writeNat v++SAT.writeNat z++buf) [] 0 0 v 0 0 z) := by
   let a := state [] buf.reverse 0 0 v 0 0 z

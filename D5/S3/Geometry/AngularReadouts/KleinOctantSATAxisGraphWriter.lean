@@ -31,9 +31,9 @@ def edges (v : ℕ) : ℕ → ℕ → Word → Option Word
       return triple a b k ++ rest
     else none
 
-private def blocks {n : ℕ} (f : Fin n → Word) := (List.ofFn f).flatten
+def blocks {n : ℕ} (f : Fin n → Word) := (List.ofFn f).flatten
 
-private theorem grouped {m n : ℕ} (f : Fin (m*n) → Word) :
+theorem grouped {m n : ℕ} (f : Fin (m*n) → Word) :
     blocks f=blocks (fun i : Fin m => blocks (fun j : Fin n => f (finProdFinEquiv (i,j)))) := by
   unfold blocks
   rw [List.ofFn_mul f,List.flatten_flatten,List.map_ofFn]
@@ -92,10 +92,10 @@ theorem file_layout (G : Table 2) : file (compile G)=
   simp only [old,cyclic]
   rfl
 
-private abbrev inputRows {v m : ℕ} (rs : Fin m → Fin 2 → Fin v) :=
+abbrev inputRows {v m : ℕ} (rs : Fin m → Fin 2 → Fin v) :=
   emit (emit (fun i => writeNat i.val)) rs
 
-private theorem input_succ {v m : ℕ} (rs : Fin (m+1) → Fin 2 → Fin v) :
+theorem input_succ {v m : ℕ} (rs : Fin (m+1) → Fin 2 → Fin v) :
     inputRows rs=writeNat (rs 0 0)++(writeNat (rs 0 1)++inputRows (Fin.tail rs)) := by
   simp [inputRows,emit,List.ofFn_succ,Fin.tail_def]
 
