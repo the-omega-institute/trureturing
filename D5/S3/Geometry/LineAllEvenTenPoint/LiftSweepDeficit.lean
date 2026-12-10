@@ -2,7 +2,7 @@
    generality: I
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
-   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   anchors: []
    utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Lift Sweep Deficit). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.RealSweep

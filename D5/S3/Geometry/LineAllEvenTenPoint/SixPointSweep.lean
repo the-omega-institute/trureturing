@@ -2,7 +2,7 @@
    generality: I
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
-   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Group.List.Basic]
    utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Six Point Sweep). -/
 import Mathlib.Algebra.BigOperators.Group.List.Basic

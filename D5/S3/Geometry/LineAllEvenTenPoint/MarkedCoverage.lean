@@ -2,7 +2,7 @@
    generality: I
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
-   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark3/Binding.member_checked; instance=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark3/Paths.paths_eq
    digest: Exact search and correctness of the filtered marked sweep enumeration. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.ExactDeficitSweep

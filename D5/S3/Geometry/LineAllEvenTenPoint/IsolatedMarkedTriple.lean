@@ -2,7 +2,7 @@
    generality: I
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
-   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.Midpoint]
    utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Isolated Marked Triple). -/
 import Mathlib.Basic.Real.Basic
