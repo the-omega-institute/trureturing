@@ -44,7 +44,10 @@ internal sealed class VasilyevQuestion73Document : IScribeDocumentDefinition
                         + " successively higher cycles and put their up sources together with the all-up orbit of 1"
                         + " into S. The resulting map realizes all those cycles, and its orbit from 1 tends to"
                         + " positive infinity."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("vasilyev-2026-cycles-and-divergence-question-7-3"),
+                    ResolutionKind.Proved)))));
 
     private static Formula ResultStatement()
     {
