@@ -15,7 +15,7 @@ internal sealed class SixMassSharpnessWitnessDocument : IScribeDocumentDefinitio
             H("Six readings can vary quadratically while the state varies linearly"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("For a parameter ε between zero and one, the two-column Gram family has a positive trace-one density on the original eight addresses. Every normalized address reading is within ε² of its displayed reference value. Every pure state is at trace distance at least 9ε/(16 + 9ε). This separates the quadratic change of the six readings from the linear distance to pure states. [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1536)"))),
+            Blocks(Paragraph(Text("For a parameter ε between zero and one, the two-column Gram family has a positive semidefinite, trace-one density on the original eight addresses. Every normalized address reading is within ε² of its displayed reference value. The distance to a nearest pure state is exactly 9ε/(16 + 9ε). A trace-one orthogonal projector attains it, and every pure state is at least that far away. This separates the quadratic change of the six readings from the linear distance to pure states. [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1536)"))),
             DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("six-reading-optimal-holder-exponent"),

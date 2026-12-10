@@ -690,21 +690,92 @@ private theorem normalized_cap (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
   rw [s, smul_sub, smul_smul, raw] at transport
   exact transport
 
-/-- The physical eight-address densities of the sharpness family have
-quadratically close readings but distance at least 9ε/(16+9ε) to each pure state. -/
+open D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants (Address)
+
+private theorem witness_top_eigenvalue (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (pos : (witness ε).PosSemidef) :
+    ∃ k : Address, pos.isHermitian.eigenvalues k = 16/(16+9*ε) ∧
+      ∀ j, pos.isHermitian.eigenvalues j ≤ pos.isHermitian.eigenvalues k := by
+  let F := complexRows ε
+  let scale : ℝ := (2+9*ε/8)⁻¹
+  let cap : ℝ := 16/(16+9*ε)
+  let coordinate : Fin 2 → ℂ := Pi.single 0 1
+  let v := F *ᵥ coordinate
+  have gram : Fᴴ * F = diagonal ![(2 : ℂ), ((9*ε/8 : ℝ) : ℂ)] :=
+    support_gram ε h0 h1
+  have gramColumn : (Fᴴ * F) *ᵥ coordinate = (2 : ℂ) • coordinate := by
+    rw [gram]
+    ext i
+    fin_cases i <;> simp [coordinate]
+  have coordinate_ne : coordinate ≠ 0 := by
+    intro hz
+    have h := congrFun hz 0
+    simpa [coordinate] using h
+  have hv : v ≠ 0 := by
+    intro zero
+    have hit : (Fᴴ * F) *ᵥ coordinate = 0 := by
+      rw [← mulVec_mulVec]
+      change Fᴴ *ᵥ v = 0
+      rw [zero, mulVec_zero]
+    exact coordinate_ne (by simpa using (gramColumn.symm.trans hit))
+  have multiply : (F * Fᴴ) *ᵥ v = (2 : ℂ) • v := by
+    dsimp only [v]
+    rw [mulVec_mulVec, Matrix.mul_assoc, ← mulVec_mulVec, gramColumn, mulVec_smul]
+  have cap_eq : scale * 2 = cap := by
+    dsimp [scale, cap]
+    have a : 2+9*ε/8 ≠ 0 := by positivity
+    have b : 16+9*ε ≠ 0 := by positivity
+    field_simp
+    ring
+  have move : witness ε *ᵥ v = (cap : ℂ) • v := by
+    change (scale • (F * Fᴴ)) *ᵥ v = _
+    rw [smul_mulVec, multiply, ← smul_assoc]
+    change (((scale : ℂ) * 2) • v) = _
+    rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, cap_eq]
+  have ev : Module.End.HasEigenvector (witness ε).toLin' (cap : ℂ) v :=
+    ⟨Module.End.mem_eigenspace_iff.mpr (by simpa using move), hv⟩
+  have spec : (cap : ℂ) ∈ spectrum ℂ (witness ε) := by
+    have h := Module.End.HasEigenvalue.mem_spectrum (Module.End.hasEigenvalue_of_hasEigenvector ev)
+    let e := Matrix.toLinAlgEquiv' (R := ℂ) (n := Address)
+    change (cap : ℂ) ∈ spectrum ℂ (e (witness ε)) at h
+    rwa [AlgEquiv.spectrum_eq e (witness ε)] at h
+  rw [pos.isHermitian.spectrum_eq_image_range] at spec
+  obtain ⟨_, ⟨k, rfl⟩, hk⟩ := spec
+  have eqk : pos.isHermitian.eigenvalues k = cap :=
+    Complex.ofReal_injective hk
+  refine ⟨k, eqk, fun j => ?_⟩
+  rw [eqk]
+  let u : Address → ℂ := ⇑(pos.isHermitian.eigenvectorBasis j)
+  have eig : witness ε *ᵥ u = (pos.isHermitian.eigenvalues j : ℂ) • u := by
+    simpa [u] using pos.isHermitian.mulVec_eigenvectorBasis j
+  have bounded := (normalized_cap ε h0 h1).dotProduct_mulVec_nonneg u
+  change 0 ≤ star u ⬝ᵥ (cap • (1 : StateMatrix) - witness ε) *ᵥ u at bounded
+  rw [sub_mulVec, smul_mulVec, one_mulVec, eig] at bounded
+  have unit : star u ⬝ᵥ u = (1 : ℂ) := by
+    dsimp [u]
+    rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct]
+    exact inner_self_eq_one_of_norm_eq_one (pos.isHermitian.eigenvectorBasis.orthonormal.1 j)
+  simpa [dotProduct_sub, dotProduct_smul, unit, sub_nonneg] using bounded
+
+/-- The two-column eight-address densities have quadratically close readings.
+The exact distance to the set of pure states is `9 * ε / (16 + 9 * ε)`. -/
 theorem six_readings_sharpness_witness (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
     ∃ ρ : StateMatrix, ρ.PosSemidef ∧ ρ.trace = 1 ∧
       (∀ k : Slot, |addressMass ρ k - ![(7/48 : ℝ),5/48,1/12,1/6,5/24,7/24] k| ≤ ε^2) ∧
-      ∀ P : StateMatrix, P.PosSemidef → P.trace = 1 → P*P=P →
-        9*ε/(16+9*ε) ≤ traceNorm (ρ-P)/2 := by
-  obtain ⟨pos, tr⟩ := witness_density ε h0 h1
-  refine ⟨witness ε,pos,tr,witness_readout_quadratic ε h0 h1,?_⟩
-  intro P hP traceP idem
-  have bound := D5.S3.Quantum.PureState.TraceDistance.scalar_upper_bound_forces_distance
-    (witness ε) P (16/(16+9*ε)) tr traceP hP idem (normalized_cap ε h0 h1)
-  have D : 16+9*ε ≠ 0 := by positivity
-  have g : 1-16/(16+9*ε) = 9*ε/(16+9*ε) := by field_simp; ring
-  simpa only [g] using bound
+      (∃ P : StateMatrix, P.PosSemidef ∧ P.trace = 1 ∧ P * P = P ∧
+        traceNorm (ρ - P) / 2 = 9 * ε / (16 + 9 * ε)) ∧
+      ∀ P : StateMatrix, P.PosSemidef → P.trace = 1 → P * P = P →
+        9 * ε / (16 + 9 * ε) ≤ traceNorm (ρ - P) / 2 := by
+  obtain ⟨pos, traceOne⟩ := witness_density ε h0 h1
+  obtain ⟨k, value, top⟩ := witness_top_eigenvalue ε h0 h1 pos
+  have nearest := D5.S3.Quantum.PureState.TraceDistance.top_projection_minimizes_trace_distance
+    (witness ε) pos traceOne k top
+  have denom : 16 + 9 * ε ≠ 0 := by positivity
+  have distance : 1 - 16 / (16 + 9 * ε) = 9 * ε / (16 + 9 * ε) := by
+    field_simp
+    ring
+  exact ⟨witness ε, pos, traceOne, witness_readout_quadratic ε h0 h1,
+    by simpa only [value, distance] using nearest⟩
 
 end
 /-- No exponent strictly above one half bounds the pure-state distance
@@ -734,7 +805,7 @@ theorem six_readings_no_higher_holder_exponent
     dsimp [factor]
     rw [← mul_div_assoc]
     exact (div_lt_iff₀ (by positivity)).2 (by linarith)
-  obtain ⟨ρ,pos,tr,reading,dist⟩ := six_readings_sharpness_witness ε ε0.le ε1
+  obtain ⟨ρ, pos, tr, reading, _, dist⟩ := six_readings_sharpness_witness ε ε0.le ε1
   refine ⟨ε^2, pow_pos ε0 _, ?_, ρ,pos,tr,reading,?_⟩
   · exact (by nlinarith [mul_nonneg ε0.le (sub_nonneg.mpr ε1)] : ε^2 ≤ ε).trans near
   intro P positive traceOne idem
