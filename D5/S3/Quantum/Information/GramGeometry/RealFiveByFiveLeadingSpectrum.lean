@@ -48,7 +48,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- A two-dimensional real plane of output directions contains a unit direction
 whose image under any linear map to odd square matrices is singular. -/
-private theorem singular_unit_in_orthonormal_plane
+theorem singular_unit_in_orthonormal_plane
     (hodd : Odd (Fintype.card ι)) (A : E →ₗ[ℝ] Matrix ι ι ℝ)
     (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : ⟪u,v⟫ = 0) :
     ∃ a b : ℝ, ‖a • u + b • v‖ = 1 ∧ (A (a • u + b • v)).det = 0 := by
@@ -164,8 +164,8 @@ section
 
 variable {κ : Type*} [Fintype κ]
 
-noncomputable def Internal.gramSlice (G : Matrix κ (Fin 5 × Fin 5) ℝ) :
-    EuclideanSpace ℝ κ →ₗ[ℝ] Matrix (Fin 5) (Fin 5) ℝ where
+noncomputable def Internal.rectangularGramSlice {n : ℕ} (G : Matrix κ (Fin n × Fin n) ℝ) :
+    EuclideanSpace ℝ κ →ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ where
   toFun w i j := ∑ l, w l * G l (i,j)
   map_add' x y := by
     ext i j
@@ -175,6 +175,10 @@ noncomputable def Internal.gramSlice (G : Matrix κ (Fin 5 × Fin 5) ℝ) :
     ext i j
     change (∑ l, (c * x l) * G l (i,j)) = c * ∑ l, x l * G l (i,j)
     simp only [mul_assoc, Finset.mul_sum]
+
+noncomputable def Internal.gramSlice (G : Matrix κ (Fin 5 × Fin 5) ℝ) :
+    EuclideanSpace ℝ κ →ₗ[ℝ] Matrix (Fin 5) (Fin 5) ℝ :=
+  rectangularGramSlice G
 
 theorem Internal.slice_pairing (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (w : EuclideanSpace ℝ κ) (x y : Fin 5 → ℝ) :
@@ -287,7 +291,7 @@ private theorem deficit_bound (d : Fin 5 → ℝ) (hd : ∀ i, 0 ≤ d i) (hd1 :
 
 variable {κ : Type*} [Fintype κ]
 
-private theorem dot_self_of_norm_one {ι : Type*} [Fintype ι]
+theorem dot_self_of_norm_one {ι : Type*} [Fintype ι]
     (v : EuclideanSpace ℝ ι) (hv : ‖v‖ = 1) : v.ofLp ⬝ᵥ v.ofLp = 1 := by
   have hn : ‖v‖^2 = (1 : ℝ)^2 := congrArg (fun t : ℝ => t^2) hv
   rw [EuclideanSpace.real_norm_sq_eq, one_pow] at hn
@@ -413,7 +417,7 @@ section
 
 variable {κ ι : Type*} [Fintype κ] [Fintype ι]
 
-private theorem rayleigh_of_eigenfamily (C : Matrix κ κ ℝ)
+theorem rayleigh_of_eigenfamily (C : Matrix κ κ ℝ)
     (v : ι → EuclideanSpace ℝ κ) (hv : Orthonormal ℝ v) (l r : ι → ℝ)
     (heig : ∀ i, C *ᵥ (v i).ofLp = l i • (v i).ofLp)
     (y : EuclideanSpace ℝ κ) (hy : y = ∑ i, r i • v i)
@@ -448,15 +452,15 @@ private theorem rayleigh_of_eigenfamily (C : Matrix κ κ ℝ)
 variable [DecidableEq κ]
 
 /-- The covariance eigenbasis indexed in decreasing eigenvalue order. -/
-private noncomputable def orderedEigenvector {C : Matrix κ κ ℝ} (hC : C.IsHermitian)
+noncomputable def orderedEigenvector {C : Matrix κ κ ℝ} (hC : C.IsHermitian)
     (i : Fin (Fintype.card κ)) : EuclideanSpace ℝ κ :=
   hC.eigenvectorBasis (Fintype.equivOfCardEq (Fintype.card_fin _) i)
 
-private theorem ordered_eigenvector_orthonormal {C : Matrix κ κ ℝ} (hC : C.IsHermitian) :
+theorem ordered_eigenvector_orthonormal {C : Matrix κ κ ℝ} (hC : C.IsHermitian) :
     Orthonormal ℝ (orderedEigenvector hC) :=
   hC.eigenvectorBasis.orthonormal.comp _ (Fintype.equivOfCardEq (Fintype.card_fin _)).injective
 
-private theorem ordered_eigenvector_mulVec {C : Matrix κ κ ℝ} (hC : C.IsHermitian)
+theorem ordered_eigenvector_mulVec {C : Matrix κ κ ℝ} (hC : C.IsHermitian)
     (i : Fin (Fintype.card κ)) :
     C *ᵥ (orderedEigenvector hC i).ofLp = hC.eigenvalues₀ i • (orderedEigenvector hC i).ofLp := by
   simpa only [orderedEigenvector, Matrix.IsHermitian.eigenvalues, Equiv.symm_apply_apply]
