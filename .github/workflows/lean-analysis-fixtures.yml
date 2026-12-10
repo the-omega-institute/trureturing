@@ -1,4 +1,4 @@
-name: Replay the journal and Lean author entries after the Inspector retirement
+name: Verify ten independent project migrations on the same Admission alpha.69 checkout
 on: workflow_dispatch
 permissions:
   actions: read
@@ -9,6 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
+        project: [LeanReportScript, WorktreeContract, Truth, LeanCacheScript, ArchitectureTests, WorkflowScript, Scribe, ScriptTests, CoreTests, Lean, FILEMAP]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
@@ -23,91 +24,6 @@ jobs:
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: gap-historical
-          ref: '9f31ed5ee255537b7b1850baddd8e5b680127939'
-          sparse-checkout: |
-            Golden/Frozen/state
-            Blueprint
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-source-theories
-          path: gap-theories
-          ref: '09c8d757e653656ade1402a163469f97f895b2de'
-          sparse-checkout: |
-            scripts
-            src
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: frozen-subject
-          ref: 2f227f59cd917eb82b963196bd7fe4e76e8c1015
-          fetch-depth: 3
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: tools-source
-          repository: the-omega-institute/trureturing-tools
-          ref: 641b7f841c71967d08ae03c12e217020a8b911eb
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-harness-lean
-          ref: 6d62d51d68b590b4d7aece5cfe095c9bd086d0fc
-          path: frozen-subject/.lake/packages/leanInspectorInterface
-          persist-credentials: false
-      - name: Install original Poppler on Linux
-        if: runner.os == 'Linux'
-        run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
-      - name: Install original Poppler on macOS
-        if: runner.os == 'macOS'
-        run: command -v pdftotext || brew install poppler
-      - name: Read the archived reported sources
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing
-          ref: dd304956fe09fb24afcc2362f6aa06d9736c852c
-          path: reported
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /D5/S0/Carrier/Conj.lean
-            /D5/S0/Carrier/Norm.lean
-            /D5/S0/Carrier/Ring.lean
-            /D5/S0/Carrier/Units.lean
-            /D5/S0/Conventions/WDigits.lean
-            /D5/S1/Depth/FiniteMetric.lean
-            /D5/S1/Depth/JointCoordinates.lean
-            /D5/S1/Digit/Addition.lean
-            /D5/S1/Digit/Carry.lean
-            /D5/S1/Digit/Normalize.lean
-            /D5/S1/Digit/Raw.lean
-            /D5/S1/Phase/Basic.lean
-            /D5/S1/Scale/Embedding.lean
-            /D5/S1/Scale/Log.lean
-            /D5/S3/ContinuousObservables/FreePermutationObserverDistance.lean
-            /D5/S3/ContinuousObservables/ObserverDistanceClassification.lean
-            /D5/S3/ContinuousObservables/PermutationOrbitHorizon.lean
-            /D5/S3/Observer/MetricGeometry/OrbitConnesDistance.lean
-            /D5/S3/Observer/MetricGeometry/WindowObserverDistance.lean
-            /D5/S3/Observer/ObserverMetric.lean
-            /D5/S3/Quantum/ObserverAlgebra.lean
-            /D5/S3/Quantum/ObserverCommutator.lean
-      - name: Read the archived corrected sources
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing
-          ref: 9b44ad6e03fa79b2cf073dca3a4aa05a5e3056c1
-          path: corrected
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /D5/S0/Conventions/WDigits.lean
-            /D5/S0/Rewriting/GuardedBoxPaths.lean
-            /D5/S1/Digit/Raw.lean
-            /tools/scripts/agent/sl010_check.sh
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
@@ -132,32 +48,20 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: inspector-source
-          repository: the-omega-institute/trureturing-tools
-          ref: 7b55f016796ac7b187a91e83cdbcaead49664b4e
-          persist-credentials: false
-      - name: Reuse checked immutable inputs and honor the GitHub installation rate window
-        shell: bash
-        run: |
-          mkdir "$RUNNER_TEMP/immutable-gh" "$RUNNER_TEMP/qualified-input-cache"
-          cp controls/.github/fixtures/cache-contract-registrations/{fixed-input-gh.py,known-inputs.json,host-input-macos-26.zip.b64,host-input-ubuntu-24.04-arm.zip.b64} "$RUNNER_TEMP/immutable-gh/"
-          mv "$RUNNER_TEMP/immutable-gh/fixed-input-gh.py" "$RUNNER_TEMP/immutable-gh/gh"
-          chmod +x "$RUNNER_TEMP/immutable-gh/gh"
-          echo "SOURCE_GITHUB_CLI=$(command -v gh)" >> "$GITHUB_ENV"
-          echo "QUALIFIED_INPUT_CACHE=$RUNNER_TEMP/qualified-input-cache" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/immutable-gh" >> "$GITHUB_PATH"
-      - name: Check both original Make entries through rollback and restoration
+      - name: Install Scribe's declared Rust toolchain
+        if: matrix.project == 'Scribe'
+        run: rustup toolchain install 1.95.0 --profile minimal
+      - name: Exercise the selected project on the common tree
         working-directory: subject
         env:
+          ADMISSION_REPLAY_PROJECT: ${{ matrix.project }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/select-output.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/matrix-project.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: cache-contract-registrations-${{ matrix.runner }}
-          path: ${{ runner.temp }}/cache-contract-registrations
+          name: admission-69-${{ matrix.runner }}-${{ matrix.project }}
+          path: ${{ runner.temp }}/admission-matrix
           if-no-files-found: error
