@@ -1,4 +1,4 @@
-name: Verify the playbook and Scribe workflow registrations
+name: Compare contributor worktree allocation with duplicate registrations
 on: workflow_dispatch
 permissions:
   actions: read
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: subject
-          ref: 495ffc218393d05af784b2f64b007449fa79b0a9
+          ref: 1c070600a52e4d172545b477d8f1113333c1c3c6
           fetch-depth: 3
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -38,22 +38,13 @@ jobs:
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           python-version: '3.13'
-      - name: Install the checkout's pinned Lean toolchain
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
-        working-directory: subject
-        shell: bash
-        env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-        run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Run the historical playbook and content-check cases through the installed projects
+      - name: Compare the ordinary and archive-withdrawn Make fallback on a duplicate registration
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-script-controls.py
+          RUSTUP_TOOLCHAIN: '1.100.0'
+          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+        run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/allocator-observe.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
