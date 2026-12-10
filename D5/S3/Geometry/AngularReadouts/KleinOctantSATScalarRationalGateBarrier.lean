@@ -52,6 +52,22 @@ theorem unconditional {n b : ℕ} (hb : 2≤b) (A : Circuit n) (i j : Fin (n+2))
   exact ⟨_,_,(KleinOctantSATRationalDecoderCircuit.degree A i).trans (Nat.pow_le_pow_right (by decide) (le_max_left _ _)),
     (KleinOctantSATRationalDecoderCircuit.degree A j).trans (Nat.pow_le_pow_right (by decide) (le_max_right _ _)),reads⟩
 
+/-- At one bit, (Y-3)/(13-3Y) uses only additions and subtractions before division. -/
+theorem one_bit : ∃ (A : Circuit 6) (i j : Fin 8), depth A i=0 ∧ depth A j=0 ∧
+    Reads 1 2 (value A i) (value A j) := by
+  let three := Circuit.start.literal 3
+  let numerator := three.gate .sub 2 0
+  let thirteen := numerator.literal 13
+  let twice := thirteen.gate .add 4 4
+  let triple := twice.gate .add 0 5
+  let decoder := triple.gate .sub 2 0
+  refine ⟨decoder,4,0,rfl,rfl,?_⟩
+  intro z hz
+  have cases : z= -1 ∨ z=0 ∨ z=1 := by omega
+  rcases cases with rfl | rfl | rfl <;>
+    norm_num [decoder,triple,twice,thirteen,numerator,three,value,KleinOctantSATScalarSignedInterval.query,
+      Op.apply,Polynomial.eval_sub,Polynomial.eval_add]
+
 theorem conditional {n b c : ℕ} (hyp : RootBound c) (hb : 0<b) {A : Circuit n} (ok : Decoder b A) :
     2^b≤(4*ops A+2*payload A+b+7)^c := by
   obtain ⟨u,T,cost,valid⟩ := clear ok
