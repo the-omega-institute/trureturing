@@ -1,4 +1,4 @@
-name: Verify historical benchmark registrations and installed consumers
+name: Exercise three benchmark registrations on the issued ten-project checkout
 on: workflow_dispatch
 permissions:
   actions: read
