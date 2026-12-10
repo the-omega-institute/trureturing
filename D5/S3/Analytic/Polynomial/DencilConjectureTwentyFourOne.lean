@@ -6,7 +6,6 @@
    utility: kind=checker; basis=terminal=gid:D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree25.degree_25_checked
    digest: Resolve Dencil Conjecture 24.1 for all odd degrees and the full source intervals. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointFinite23
-import D5.S3.Analytic.Polynomial.DencilEndpointFinite67To75
 import D5.S3.Analytic.Polynomial.DencilThreshold77
 import D5.S3.Analytic.Polynomial.DencilEndpointFinite25
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree27
@@ -76,18 +75,13 @@ theorem dencil_conjecture_24_1 :
   by_cases h25 : n = 25
   · subst n
     exact endpoint_minimum_degree_25 hα hα₂ hx₀ hx₁
-  by_cases hhigh : 77 ≤ n
+  by_cases hhigh : 67 ≤ n
   · exact sub_nonneg.mp
-      (endpoint_minimum_of_odd_degree_ge_77 hodd hhigh hα hα₂ hx₀ hx₁).1
-  by_cases hmid : 67 ≤ n
-  · have hn₇₅ : n ≤ 75 := by
-      obtain ⟨k, hk⟩ := hodd
-      omega
-    exact odd_endpoint_minimum_67_to_75 n α x hodd hmid hn₇₅ hα hα₂ hx₀ hx₁
+      (endpoint_minimum_of_odd_degree_ge_67 hodd hhigh hα hα₂ hx₀ hx₁).1
   have hn_gt_25 : 25 < n := by
     obtain ⟨k, hk⟩ := hodd
     omega
   exact endpoint_minimum_of_check hn
-    (residual_checked hodd hn_gt_25 (lt_of_not_ge hmid)) hα hα₂ hx₀ hx₁
+    (residual_checked hodd hn_gt_25 (lt_of_not_ge hhigh)) hα hα₂ hx₀ hx₁
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum

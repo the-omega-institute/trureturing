@@ -6,7 +6,7 @@ url: https://arxiv.org/abs/2612.04540v1
 triage: theorem
 motivation_gids:
   - D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23
-  - D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_77
+  - D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_67
 ---
 
 # Dencil's odd-degree endpoint minimum
@@ -49,19 +49,16 @@ The theorem is
 with the quantifiers and inequality of `conjecture` written out in its type.
 
 The existing theorem `odd_endpoint_minimum_le_23` covers odd degrees through
-23. For odd degrees at least 77 the first conjunct of
-`endpoint_minimum_of_odd_degree_ge_77` gives the weak inequality by
+23. For odd degrees at least 67 the first conjunct of
+`endpoint_minimum_of_odd_degree_ge_67` gives the weak inequality by
 nonnegativity of the endpoint difference.
 
-The remaining degrees are the 26 odd numbers 25 through 75. For each such
+The remaining degrees are the 21 odd numbers 25 through 65. For each such
 degree, `checkEndpointMinimum n 8` certifies all $2n-1$ parameter rows.
-The 2,574 rows use integer Bernstein coefficients and dyadic subdivision.
+The 1,869 rows use integer Bernstein coefficients and dyadic subdivision.
 The packed signed coefficient identities preserve the original dense
 convolutions, and the shared Bernstein transform preserves the original row
 test. All row batches are contiguous and cover the complete index range.
-For the largest degrees, four batches share the verified tables. Their
-subdivision rule computes the same midpoint rows by reading the two edges
-of a shrinking triangle of adjacent sums.
 The theorem `endpoint_minimum_of_check` converts each successful degree
 check into the real interval comparison. Oddness gives exhaustiveness.
 
@@ -76,7 +73,7 @@ the theorem.
 The Lean kernel checked `dencil_conjecture_24_1` on its full domain. The
 exact-statement check matched `conjecture`, and the theorem's axiom closure
 is `propext`, `Classical.choice`, and `Quot.sound`. The residual proof checks
-all 2,574 rows across the 26 degrees.
+all 1,869 rows across the 21 degrees.
 [Preregistration #40422](https://github.com/the-omega-institute/trureturing/issues/40422)
 
 ## Triage
