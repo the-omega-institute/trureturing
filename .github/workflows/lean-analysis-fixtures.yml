@@ -1,4 +1,4 @@
-name: Verify the installed Lean report selection inputs on both ARM hosts
+name: Measure the full Lean project's original and selected inputs
 on: workflow_dispatch
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Replay the five Lean report selection cases
+      - name: Measure Lean project inputs and replay the original assembly
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
