@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import json
 import os
 import platform
-import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -33,12 +33,13 @@ tests=owner/".github/scripts/consumer-tests"
 args=[sys.executable,"-B","-m","unittest","discover","-v","-s",str(tests)]
 env=os.environ|{"CONSUMER_ROOT":str(host),"PYTHONDONTWRITEBYTECODE":"1"}
 assert not (host/"tools/consumer").exists()
+passed = runpy.run_path(str(controls/"parse-results.py"))["passed"]
 def execute(label,cwd,args,expected=None,missing=None):
     log=dest/(label+".log")
     with log.open("wb") as out:
         r=subprocess.run(args,cwd=cwd,env=env,stdout=out,stderr=out)
     body=log.read_bytes()
-    result=sorted(re.findall(r"^test_\S+ \(([^)]+)\) \.\.\. ok$",body.decode(),re.M))
+    result=passed(body)
     if expected is not None:
         assert r.returncode==0 and result==expected and f"Ran {len(expected)} tests".encode() in body,(label,body[-2500:])
     if missing:
