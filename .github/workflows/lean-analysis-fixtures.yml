@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-lane-brief-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-lane-brief-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,56 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-lane-brief-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-lane-brief-ordinary' && github.ref == 'refs/heads/integration-ci-documented-lane-brief-ordinary-bd0bffdcd7-40d3d07-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'bd0bffdcd70fa751afdba93404b528dcaa8c0d4f'
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '98e769e886f43a2e572fd8c571ef716b7d4ca132'
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/lane-brief-dotnet
+        with:
+          global-json-file: normal/global.json
+      - name: Generate the documented lane brief, replay the staged dispatcher and roll back Scribe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "controller/.github/fixtures/documented-lane-brief-ordinary/qualify_brief.py" normal joint "controller/.github/fixtures/documented-lane-brief-ordinary/binding.json" "$RUNNER_TEMP/lane-brief-evidence"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-lane-brief-ordinary-${{ matrix.runner }}
+          path: ${{ runner.temp }}/lane-brief-evidence
+          include-hidden-files: true
           if-no-files-found: error
