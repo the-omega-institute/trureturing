@@ -54,6 +54,30 @@ theorem width_needed {n : ℕ} (p : ClauseProgram n) (x : Word) (env : Env n)
   simp only [suffix,List.length_cons,List.length_map,List.length_range] at bound
   omega
 
+private theorem snoc_bits (c : SAT.Clause) (l : SAT.Literal) :
+    (SAT.encodeClause (c++[l])).length=(SAT.encodeClause c).length+l.var+3 := by
+  induction c with
+  | nil => simp [SATBounds.encodeClause_cons_length]; omega
+  | cons a c ih =>
+    simp only [List.cons_append,SATBounds.encodeClause_cons_length,ih]
+    omega
+
+/-- Exact bit cost of the extra suffix in the unary-index CNF format, relative to the two-bit selector. -/
+theorem calibration_bits (f : SAT.CNF) (k h : ℕ) :
+    2*(SAT.encode (formula f k h)).length+h =
+      2*(SAT.encode (KleinOctantSATMajoritySelector.formula f)).length+h*(2*k+10+h) := by
+  induction h with
+  | zero => simp [formula,suffix,KleinOctantSATMajoritySelector.formula]
+  | succ h ih =>
+    let z : SAT.Literal := ⟨k+h+2,true⟩
+    have ext : suffix k (h+1)=suffix k h++[z] := by simp [suffix,List.range_succ,z]
+    have size := snoc_bits (⟨0,false⟩::⟨1,false⟩::suffix k h) z
+    rw [show (⟨0,false⟩::⟨1,false⟩::suffix k h)++[z]=⟨0,false⟩::⟨1,false⟩::suffix k (h+1) by rw [ext]; rfl] at size
+    simp only [formula,SATBounds.encode_cons_length] at ih ⊢
+    change _ = _+(k+h+2)+3 at size
+    rw [size]
+    nlinarith
+
 /-- Even with input-dependent coin length, no fixed clause program emits this exact word for all inputs. -/
 theorem no_exact_program (M : Machine) (c e : ℕ) (coins : Word → ℕ) (p : ClauseProgram 1) :
     ∃ x : Word, SAT.encode (p.emit x (fun _ => x.length)) ≠ word M c e x (coins x) := by
@@ -72,4 +96,3 @@ theorem no_exact_program (M : Machine) (c e : ℕ) (coins : Word → ℕ) (p : C
   omega
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantSATCalibrationEmitterWidth
-
