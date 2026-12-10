@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5.S3.Quantum.AURICOmega.NativeClock.SharedPreparationReturns.minimax_experiment; instance=D5.S3.Quantum.AURICOmega.NativeClock.SharedPreparationReturns.observedRayReturnOne; result=D5.S3.Quantum.AURICOmega.NativeClock.SharedPreparationReturns.minimax_experiment
+   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.minimax_experiment; instance=D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.observedRayReturnOne; result=D5/S3/Quantum/AURICOmega/NativeClock/SharedPreparationReturns.minimax_experiment
    digest: Two return bits from a shared hidden ray have an exact minimax depth test. -/
 
 import D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns
