@@ -38,10 +38,22 @@ internal sealed class RealFiveByFiveSeventhPrefixDocument : IScribeDocumentDefin
                     "with identity quadratic values on every real product, the sum of the " +
                     "six largest raw eigenvalues is at most (1001 + 60 square root of 2) / 50.")),
                 Paragraph(Text(
-                    "The conditional seventh prefix estimate bounds the operator norm of the " +
-                    "tail after the first six modes. Three orthogonal product inputs account " +
-                    "for three units of tail trace. The dual estimate for a fourth product " +
-                    "input turns the operator bound and the remaining trace into a bound on " +
-                    "the sixth prefix."))),
+                    "The strict rational sixth-prefix bound below implies this estimate."))),
+            DescribeRole.Theorem),
+        Describe.Lean(
+            DescribeId.Create("real-flat-five-by-five-rational-six-prefix"),
+            DeclarationHandle.Create(
+                "D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPrefix.raw_flat_five_by_five_prefix_six_rational"),
+            H("A strict rational bound on the sixth eigenvalue prefix"),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            Blocks(
+                Paragraph(Text(
+                    "For the same real positive semidefinite product-flat Gram, the six " +
+                    "largest raw eigenvalues sum to strictly less than 271437/12500.")),
+                Paragraph(Text(
+                    "Use the seventh eigenvalue as the squared operator norm bound on both " +
+                    "tails. The sixth-tail dual estimate and the seventh-tail product " +
+                    "compression then share this parameter. Rational square inequalities " +
+                    "exclude the proposed lower endpoint for the sixth prefix."))),
             DescribeRole.Theorem))));
 }

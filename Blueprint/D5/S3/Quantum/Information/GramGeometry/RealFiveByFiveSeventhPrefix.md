@@ -30,10 +30,25 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPre
 
 For a real positive semidefinite Gram on two five-dimensional factors with identity quadratic values on every real product, the sum of the six largest raw eigenvalues is at most (1001 + 60 square root of 2) / 50.
 
-The conditional seventh prefix estimate bounds the operator norm of the tail after the first six modes. Three orthogonal product inputs account for three units of tail trace. The dual estimate for a fourth product input turns the operator bound and the remaining trace into a bound on the sixth prefix.
+The strict rational sixth-prefix bound below implies this estimate.
+
+**Theorem 1.3 (A strict rational bound on the sixth eigenvalue prefix).**
+
+Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPrefix.raw_flat_five_by_five_prefix_six_rational`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPrefix.raw_flat_five_by_five_prefix_six_rational` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For the same real positive semidefinite product-flat Gram, the six largest raw eigenvalues sum to strictly less than 271437/12500.
+
+Use the seventh eigenvalue as the squared operator norm bound on both tails. The sixth-tail dual estimate and the seventh-tail product compression then share this parameter. Rational square inequalities exclude the proposed lower endpoint for the sixth prefix.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPrefix.raw_flat_five_by_five_prefix_seven_conditional`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPrefix.raw_flat_five_by_five_prefix_six_joint`
+- Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPrefix.raw_flat_five_by_five_prefix_six_rational`
 - Dependency: [D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveTailSpectrum](RealFiveByFiveTailSpectrum.md)
