@@ -23,7 +23,7 @@ internal sealed class SixMassSharpnessWitnessDocument : IScribeDocumentDefinitio
                 H("Every larger Hölder exponent fails in every neighbourhood"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
-                    LibraryNoteRef.Create("D5/L/Readouts/omegainstitute2026sixreadingsharpness")),
+                    LibraryNoteRef.Create("D5/L/LinearAlgebra/omegainstitute2026sixreadingsharpness")),
                 Blocks(Paragraph(Text("For every exponent β greater than one half, every proposed constant K ≥ 0, and every positive radius, the witness family gives six readings with errors at most some δ inside that radius. The trace distance to each pure state exceeds K δ^β."))),
                 DescribeRole.Theorem))));
 }
