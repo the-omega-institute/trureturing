@@ -178,7 +178,7 @@ def check_projects(label):
             measured = dict(tests=tests, exit=result.returncode, failures=failures, markers=markers)
             (folder / "observed.json").write_text(json.dumps(measured, indent=2))
             # Historical WorktreeContract failures include disposable checkout paths.
-            if project in ("WorktreeContract", "WorkflowScript", "ScriptTests", "CoreTests") and mode == "full":
+            if project in ("WorktreeContract", "WorkflowScript", "ScriptTests", "CoreTests", "Lean") and mode == "full":
                 assert set(measured["failures"])==set(expected["failures"]) and all(measured["failures"].values())
                 measured_compare=measured | {"failures":sorted(measured["failures"])}
                 expected_compare=expected | {"failures":sorted(expected["failures"])}

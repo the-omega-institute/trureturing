@@ -1,5 +1,5 @@
-release_files={'trureturing-admission-linux-x86_64.tar.gz': '1f996c0773dfc12dcf8d91f3857967cace02d3f0ea0841a9a454b23c138d02b0', 'trureturing-admission-linux-aarch64.tar.gz': '381cc22153bfd1908edd023ebef7fbb2bf7451f03aa60848685622b6369bf0c8', 'trureturing-admission-macos-aarch64.tar.gz': '0b96bbc1b0ab787fc8f9d812a8c7c08586209057bfb5d9c6e4f428532f589652'}
-release_asset_ids={'trureturing-admission-linux-aarch64.tar.gz': 861997152, 'trureturing-admission-linux-x86_64.tar.gz': 861997146, 'trureturing-admission-macos-aarch64.tar.gz': 861997154}
+release_files={'trureturing-admission-linux-x86_64.tar.gz': '2139ea899703e6a484afadaf9ed9ff31e1bb083b4844a99ca3f6e505e8cdfc90', 'trureturing-admission-linux-aarch64.tar.gz': '7f4f102b2eca6917e73d3193767aa8ea0101ca7e9bcb4d8ca8c1e8685633b99b', 'trureturing-admission-macos-aarch64.tar.gz': '9a9c1c59f72d4b7933c76adbc11551566c24cfe2bba66473f8c1db856b735ee6'}
+release_asset_ids={'trureturing-admission-linux-aarch64.tar.gz': 862190875, 'trureturing-admission-linux-x86_64.tar.gz': 862190878, 'trureturing-admission-macos-aarch64.tar.gz': 862190874}
 from hashlib import sha256
 import io,tarfile
 system={"Darwin":"macos-26","Linux":"ubuntu-24.04-arm"}[platform.system()]
