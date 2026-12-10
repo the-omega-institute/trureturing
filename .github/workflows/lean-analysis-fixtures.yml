@@ -1,4 +1,4 @@
-name: Read two pinned research guides and replay three independent research commands
+name: Replay the OEIS research command on the previously qualified checkout
 on: workflow_dispatch
 permissions:
   contents: read

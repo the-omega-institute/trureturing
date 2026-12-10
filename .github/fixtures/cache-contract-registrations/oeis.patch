@@ -1,0 +1,12 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index d8c099a8b7161d95232c50de04486fa115c3ac38..48b57eb8892048d5267edb26a7ea7618aaddc574 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -871,7 +871,6 @@ files = [
+   { pattern = "tools/scripts/agent/openproblem/pipeline/supervisor.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/pipeline/sweep-ghost-flights.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/pipeline/watch-jobs.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/openproblem/prereg-readings.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/templates/*.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/templates/blocks/*.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/prime_slab_cpu.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
