@@ -328,9 +328,6 @@ private def attachment (x : V) (y : Extra copies n) : ℂ :=
       (if x = ends (y.1.1, true) then 1 else 0)
   else 0
 
-private theorem distinct_ends (p : P) : ends (p, false) ≠ ends (p, true) :=
-  fun h => Bool.false_ne_true (congrArg Prod.snd (ends.injective h))
-
 private def completed (A : Matrix V V ℂ) :
     Matrix (V ⊕ Extra copies n) (V ⊕ Extra copies n) ℂ :=
   fun x y => match x, y with

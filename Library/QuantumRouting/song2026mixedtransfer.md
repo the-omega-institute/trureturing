@@ -11,6 +11,7 @@ strata_touched:
   - D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSmall
   - D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSix
   - D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongClassification
+  - D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularRealization
   - D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularTransfer
 license: citation-only
 triage: anchor
@@ -35,6 +36,30 @@ normalizes to Λ and whose return phase at its least positive vertex
 period is +1. The implication (i) → (iv) gives necessity for connected
 unweighted mixed graphs, including their regular subclass.
 [Theorem 1.1](https://arxiv.org/html/2610.08333v1#S1.Thmtheorem1)
+
+Lemma 4.1 starts with a connected integer-weighted mixed graph B
+and positive integer cell scales sᵥ, at least one equal to one, subject
+to the edge integrality and capacity conditions (4.1). It constructs
+independent cells of sizes sᵥ² with normalized inclusion Q, Q†Q = I
+and HᵧQ = Q(rB), preserving the oriented case.
+At a singleton source, the lifted entry at a vertex in cell v is the
+quotient entry at time rt divided by sᵥ. Theorem 4.2 applies this lift
+to a Cartesian power of order ℓ ≥ 2 of a connected integer-weighted
+mixed graph with at least two vertices and a nonempty marked set. The
+marked diagonal vertices are independent. Their amplitudes are the ℓth powers of the original amplitudes
+at time rt, and every off-target entry has modulus at most 1/r.
+[Lemma 4.1](https://arxiv.org/html/2610.08333v1#S4.Thmtheorem1) ·
+[Theorem 4.2](https://arxiv.org/html/2610.08333v1#S4.Thmtheorem2)
+
+The regular realization uses Song's construction for unweighted oriented
+graphs with ℓ = 2, singleton marked cells and sᵥ = r elsewhere.
+The additional regularity argument establishes a common positive degree
+on the complete transfer class via the diagonal of H². It completes the
+lift to a common degree with paired equal inclusion rows and opposite
+signed attachments whose contributions cancel, extending Q by zero rows
+to preserve the intertwiner. The resulting regular transfer theorem
+preserves the entire normalized transfer-time set of a source with a
+least positive line return of phase +1, retaining that phase.
 
 After Question 4, Song applies Lemma 6.5 and Corollary 6.7 to restrict
 the connected oriented Cayley branch to the cyclic grids with orders
