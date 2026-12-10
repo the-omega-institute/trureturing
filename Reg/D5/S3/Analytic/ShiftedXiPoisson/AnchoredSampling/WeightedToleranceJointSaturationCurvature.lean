@@ -24,11 +24,11 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
 namespace WeightedToleranceJointSaturationCurvature
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Unit)
+  _root_.Reg.Support.SingleDependentReadout.signature ℝ
     (fun _ => ℝ × (ℝ × (ℝ × (ℝ × ℝ)))) (fun _ => ℝ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ w a => allocationCost w.1 a.2.1 a.1 a.2.2.1 a.2.2.2)
+  realize signature (fun _ γ a => allocationCost γ a.2.1 a.1 a.2.2.1 a.2.2.2)
     (fun e => nomatch e)
 
 private def zeroReadout : Realization signature :=
@@ -38,7 +38,7 @@ private def arena : Arena where
   signature := signature
   Law R :=
     ∀ {γ : ℝ}, 0 < γ →
-    let readCost := R.readout () ⟨γ, ()⟩
+    let readCost := R.readout () γ
     let cost := fun t η r z => readCost (t, η, r, z)
     ∀ (t η p : ℕ → ℝ),
       (∀ n, t n ∈ Ioc 0 1) → (∀ n, η n ∈ Ioc 0 1) → (∀ n, p n ∈ Ioo 0 1) →
@@ -52,8 +52,8 @@ private def arena : Arena where
         let m := fun n r => cost (t n) (η n) r (opt n r)
         Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * v n ^ 7 * δ n ^ 2)) atTop
           (𝓝 (8 / 27)) ∧
-        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2)) atTop
-          (𝓝 (1 / 432))
+        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2))
+          atTop (𝓝 (1 / 432))
 
 private theorem attained_selection (t : ℝ) (ht : t ∈ Ioc 0 1) :
     ∃ opt : ℝ → ℝ → ℝ × ℝ, ∀ η ∈ Ioc 0 1, ∀ r ∈ Ioo 0 1,
@@ -119,13 +119,16 @@ private theorem sample_legal : sample.1 ∈ Ioo 0 1 := by
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro h
   obtain ⟨t, η, ht, hη, htlim, hδ, hδlim⟩ := sample_sequences
-  let opt : ℕ → ℝ → ℝ × ℝ := fun _ _ => sample
-  have hmin n (r : ℝ) (_ : r ∈ Ioo 0 1) :
-      opt n r ∈ legalRatios ∧
-        IsMinOn (fun z => zeroReadout.readout () ⟨1, ()⟩ (t n, η n, r, z)) legalRatios (opt n r) :=
-    ⟨⟨sample_legal.1, sample_legal.2, le_rfl⟩, fun _ _ => le_rfl⟩
+  choose opt hopt using fun n => attained_selection (t n) (ht n)
+  let select := fun n r => opt n (η n) r
+  have hmin n (r : ℝ) (hr : r ∈ Ioo 0 1) :
+      select n r ∈ legalRatios ∧
+        IsMinOn (fun z => zeroReadout.readout () 1 (t n, η n, r, z)) legalRatios (select n r) := by
+    refine ⟨(hopt n (η n) (hη n) r hr).1, fun _ _ => ?_⟩
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
   have he := (h zero_lt_one t η (fun _ => 1 / 2) ht hη (fun _ => by norm_num)
-    htlim hδ hδlim opt hmin).1
+    htlim hδ hδlim select hmin).1
   have hz : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 (8 / 27)) := by
     simpa [zeroReadout, realize] using he
   have := tendsto_nhds_unique hz tendsto_const_nhds
@@ -140,7 +143,7 @@ private theorem dependence : ObservationalDependence signature actual := by
     rw [hs]
     simpa using discount_pos unit_scale sample_legal
   cases i
-  refine ⟨⟨1, ()⟩, (1, 1, 1, sample), (1, 1, 0, sample), ?_⟩
+  refine ⟨1, (1, 1, 1, sample), (1, 1, 0, sample), ?_⟩
   change allocationCost 1 1 1 1 sample ≠ allocationCost 1 1 1 0 sample
   simpa only [allocationCost, endpoint, sample, one_pow, mul_one, one_mul] using hlt.ne
 

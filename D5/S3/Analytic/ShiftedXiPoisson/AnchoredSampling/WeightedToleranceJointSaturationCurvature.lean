@@ -4,7 +4,7 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.Calculus.Deriv.MeanValue]
    utility: none
-   digest: The attained share curvature has an exact joint limit at the small-scale saturation tie. -/
+   digest: Exact joint limit of the attained share curvature near saturation. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceNearSharp
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceSaturationCurvatureRate
@@ -385,17 +385,18 @@ private theorem curvature_in_ratio {γ η t p : ℝ} {opt : ℝ → ℝ × ℝ}
     stationary_ratio_derivatives hγ.le hq.le ht (Ioo_subset_Icc_self hp) hx hstat
   have hcurv := weighted_anchor_share_curvature hγ hη ht opt hopt p hp
   have hpos : 0 < deriv (deriv (transformedSlice γ (γ * η ^ 3) t p)) (depth t (opt p).1) := by
-    simpa only [transformedSlice, depth, mul_one] using hcurv.2.2.2.1
+    unfold transformedSlice depth
+    simpa only [mul_one] using hcurv.2.2.2.1
   rw [hH] at hpos
   have hE := pos_of_mul_pos_left hpos (sq_nonneg _)
   have hm : deriv (deriv (fun r => allocationCost γ η t r (opt r))) p =
       -((γ * η ^ 3) ^ 2 * deriv (depthDiscount t) (depth t (opt p).1) ^ 2) /
         deriv (deriv (transformedSlice γ (γ * η ^ 3) t p)) (depth t (opt p).1) := by
-    simpa only [transformedSlice, depthDiscount, depth, mul_one] using hcurv.2.2.2.2.2.1.deriv
+    unfold transformedSlice depthDiscount depth
+    simpa only [mul_one] using hcurv.2.2.2.2.2.1.deriv
   refine ⟨hE, ?_⟩
-  rw [hm, hD, hH]
-  field_simp [hJ.ne', hE.ne']
-  ring
+  rw [hm, hD, hH, neg_div, neg_neg, mul_pow (discountDeriv t (opt p).1), ← mul_assoc,
+    mul_div_mul_right _ _ (pow_ne_zero 2 hJ.ne')]
 
 private theorem scale_ratio {t : ℕ → ℝ} (ht : ∀ n, t n ∈ Ioc 0 1)
     (hv : Tendsto (fun n => criticalParameter (t n)) atTop (𝓝 0)) :
@@ -404,7 +405,6 @@ private theorem scale_ratio {t : ℕ → ℝ} (ht : ∀ n, t n ∈ Ioc 0 1)
   simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), sub_zero, mul_one] at h
   refine h.congr fun n => ?_
   obtain ⟨hv₀, _, ht', _⟩ := critical_parameter (ht n)
-  change 4 * (1 - criticalParameter (t n) ^ 2) = t n / criticalParameter (t n) ^ 2
   apply (eq_div_iff (pow_ne_zero 2 hv₀.ne')).2
   rw [mul_right_comm]
   exact ht'.symm
@@ -441,8 +441,8 @@ theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < �
         let m := fun n r => cost (t n) (η n) r (opt n r)
         Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * v n ^ 7 * δ n ^ 2)) atTop
           (𝓝 (8 / 27)) ∧
-        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2)) atTop
-          (𝓝 (1 / 432)) := by
+        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2))
+          atTop (𝓝 (1 / 432)) := by
   intro readCost cost t η p ht hη hp htlim v δ hδ hδlim opt hopt m
   let x := fun n => (opt n (p n)).1
   let c := fun n => critical (t n)
@@ -477,7 +477,6 @@ theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < �
     rw [← Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) (by norm_num : (0 : ℝ) ≤ 1 / 2),
       show (2 : ℝ) * (1 / 2) = 1 by norm_num, Real.one_rpow] at h
     refine h.congr fun n => ?_
-    change x n / η n * (η n / v n) = x n / v n
     field_simp [(hη n).1.ne']
   have hcv : Tendsto (fun n => c n / v n) atTop (𝓝 1) := by
     have h := (tendsto_const_nhds (x := (1 : ℝ))).div
@@ -543,7 +542,7 @@ theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < �
       change v n * H n (y n) / γ = 0
       rw [hz, mul_zero, zero_div]
     change -(C n / γ) / (v n * H n (y n) / γ) = (x n - c n) / (v n * δ n)
-    rw [neg_div, div_div_div_cancel_right₀ hγ.ne']
+    rw [neg_div, div_div_div_cancel_right₀ hγ.ne', ← neg_div]
     apply (div_eq_div_iff (mul_ne_zero (hvpos n).ne' hH) (mul_ne_zero (hvpos n).ne' (hδ n))).2
     linear_combination v n * he
   have hslope : Tendsto (fun n => discountDeriv (t n) (x n) / δ n) atTop (𝓝 (-16 / 3)) := by
@@ -568,8 +567,6 @@ theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < �
   have h := huv.mul (scale_normalization hvpos htpos htv)
   rw [show (8 / 27 : ℝ) * (1 / 128) = 1 / 432 by norm_num] at h
   refine h.congr fun n => ?_
-  change -deriv (deriv (m n)) (p n) / (γ * v n ^ 7 * δ n ^ 2) *
-      (v n ^ 7 / t n ^ ((7 : ℝ) / 2)) = _
   field_simp [hγ.ne', (hvpos n).ne', hδ n, (Real.rpow_pos_of_pos (htpos n) _).ne']
 
 end
