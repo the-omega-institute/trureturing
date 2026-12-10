@@ -195,17 +195,17 @@ theorem six_vertex_transfer :
 convention of (1.2) and (1.3). -/
 def claim : Prop :=
   ∃ (V : Type) (_ : Group V) (_ : Fintype V) (_ : DecidableEq V),
-    ∃ (C : Set V) (hC : Product.Oriented C) (W : Finset V),
-      (∃ a b : V, a * b ≠ b * a) ∧ (Product.underlyingGraph C hC).Connected ∧
+    ∃ (C : Set V) (W : Finset V),
+      (∃ a b : V, a * b ≠ b * a) ∧ Product.Oriented C ∧
       4 < W.card ∧ ∀ u ∈ W, ∀ v ∈ W, u ≠ v →
         ∃ t : ℝ, 0 < t ∧
           (exp (t • Product.skewAdj C) *ᵥ Pi.single u 1 = Pi.single v 1 ∨
            exp (t • Product.skewAdj C) *ᵥ Pi.single u 1 = -Pi.single v 1)
 
 theorem result : claim := by
-  obtain ⟨_, _, hnc, ⟨ho, hc, _⟩, _, _, _, hcard, _, ht⟩ := six_vertex_transfer
-  refine ⟨G, inferInstance, inferInstance, inferInstance, connections, ho,
-    Product.orbit shift, hnc, hc, by rw [hcard]; decide, ?_⟩
+  obtain ⟨_, _, hnc, ⟨ho, _, _⟩, _, _, _, hcard, _, ht⟩ := six_vertex_transfer
+  refine ⟨G, inferInstance, inferInstance, inferInstance, connections,
+    Product.orbit shift, hnc, ho, by rw [hcard]; decide, ?_⟩
   intro u hu v hv hne
   obtain ⟨n, _, _, hpos, _, hpst⟩ := ht u v (Finset.mem_offDiag.mpr ⟨hu, hv, hne⟩)
   exact ⟨(n : ℝ) * τ, hpos, Or.inl hpst⟩

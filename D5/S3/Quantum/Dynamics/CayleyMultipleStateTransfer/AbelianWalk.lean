@@ -152,18 +152,82 @@ private def walsh (h w : H) : ℤ := if dot h w = 0 then 1 else -1
 
 private abbrev sign (h w : H) : ℝ := walsh h w
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 300000 in
--- Kernel reduction checks all pairs of indices of the connection map.
-theorem connection_injective : Function.Injective connection := by decide +kernel
+-- These tests distinguish the four projective directions and are invariant under sign.
+private def directionIndex (p : ZMod 3 × ZMod 3) : H :=
+  if p.1 = 0 then (0, 1)
+  else if p.2 = 0 then (0, 0)
+  else if p.2 = p.1 then (1, 0) else (1, 1)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 300000 in
--- Kernel reduction checks the inverse of each connection against all indices.
+private theorem directionIndex_neg (p : ZMod 3 × ZMod 3) :
+    directionIndex (-p) = directionIndex p := by
+  change (if -p.1 = 0 then _ else if -p.2 = 0 then _ else if -p.2 = -p.1 then _ else _) = _
+  simp [directionIndex]
+
+private theorem directionIndex_a (w : H) : directionIndex (a w).2 = w := by
+  have one_of_ne_zero (x : ZMod 2) (hx : x ≠ 0) : x = 1 := by
+    apply (ZMod.val_eq_one (by decide) x).mp
+    have hlt := x.val_lt
+    have hne := (ZMod.val_ne_zero x).mpr hx
+    omega
+  by_cases h₁ : w.1 = 0 <;> by_cases h₂ : w.2 = 0 <;>
+    apply Prod.ext <;>
+    simp [a, directionIndex, h₁, h₂, one_of_ne_zero,
+      show (2 : ZMod 3) ≠ 0 by decide, show (2 : ZMod 3) ≠ 1 by decide]
+
+private theorem a_first (w : H) : (a w).1 = 0 := by
+  unfold a
+  split <;> split <;> rfl
+
+private theorem a_tail_ne_neg (w : H) : (a w).2 ≠ -(a w).2 := by
+  unfold a
+  split <;> split <;> decide
+
+-- The binary component gives h, the projective direction gives w, and zero
+-- versus nonzero in the first ternary coordinate distinguishes the two choices.
+private def connectionIndex (d : D) : H × H × Bool :=
+  (d.1, directionIndex d.2.2, decide (d.2.1 ≠ 0))
+
+private theorem connectionIndex_neg (d : D) : connectionIndex (-d) = connectionIndex d := by
+  rcases d with ⟨⟨h₁, h₂⟩, x, p⟩
+  change ((-h₁, -h₂), directionIndex (-p), decide (-x ≠ 0)) = _
+  simp [connectionIndex, directionIndex_neg]
+
+private theorem connectionIndex_connection (i : H × H × Bool) :
+    connectionIndex (connection i) = i := by
+  rcases i with ⟨h, w, j⟩
+  have ht : (b - a w).2 = -(a w).2 := zero_sub _
+  have hf : (b - a w).1 = 1 := by
+    change 1 - (a w).1 = 1
+    rw [a_first, sub_zero]
+  have haneg : (-(a w)).1 = 0 := by
+    change -(a w).1 = _
+    rw [a_first, neg_zero]
+  cases j <;> by_cases hs : dot h w = 0 <;>
+    simp [connection, connectionIndex, ternary, hs, a_first, ht, hf, haneg,
+      directionIndex_neg, directionIndex_a]
+  simp [show b.2 = 0 by rfl, show b.1 = 1 by rfl, directionIndex_a]
+
+theorem connection_injective : Function.Injective connection :=
+  (show Function.LeftInverse connectionIndex connection from connectionIndex_connection).injective
+
 private theorem connection_no_reverse (i j : H × H × Bool) :
     -connection i ≠ connection j := by
-  revert i j
-  decide +kernel
+  intro he
+  have hij := congrArg connectionIndex he
+  rw [connectionIndex_neg, connectionIndex_connection, connectionIndex_connection] at hij
+  subst j
+  rcases i with ⟨h, w, j⟩
+  have ht : (b - a w).2 = -(a w).2 := zero_sub _
+  have hs : (connection (h, w, j)).2.2 = (a w).2 ∨
+      (connection (h, w, j)).2.2 = -(a w).2 := by
+    cases j <;> by_cases hh : dot h w = 0 <;> simp [connection, ternary, hh, ht]
+    simp [show b.2 = 0 by rfl]
+  have he' : -(connection (h, w, j)).2.2 = (connection (h, w, j)).2.2 :=
+    congrArg (fun d : D => d.2.2) he
+  rcases hs with hs | hs <;> rw [hs] at he'
+  · exact a_tail_ne_neg w he'.symm
+  · rw [neg_neg] at he'
+    exact a_tail_ne_neg w he'
 
 theorem connections_card : connections.card = 32 := by
   rw [connections, Finset.card_image_of_injective _ connection_injective]

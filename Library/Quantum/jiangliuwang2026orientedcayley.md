@@ -43,3 +43,15 @@ larger size.”
 > A natural question that arises is whether oriented Cayley graphs over non-abelian groups can admit MST on a transfer set of size greater than 4.
 
 [Published question](https://arxiv.org/html/2612.14991v1#S7.I1.ix2.p1.1)
+
+## Bounded literature check
+
+The preregistration records an arXiv and all-state GitHub search by the
+source identifier, title and related multiple-state-transfer terms. It
+found no prior resolution of §7(ii) in that scope. Chan, Pantangi,
+Razafimahatratra and Sin, arXiv:2510.09873v2, Theorem 4.1, bound transfer
+sets by four for normal oriented Cayley graphs on finite solvable groups
+admitting perfect state transfer. Their normality hypothesis requires a
+conjugacy-closed connection set.
+[Preregistration](https://github.com/the-omega-institute/trureturing/issues/42644) ·
+[Related theorem](https://arxiv.org/html/2510.09873v2#S4.Thmtheorem1)

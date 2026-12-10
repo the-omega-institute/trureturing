@@ -17,18 +17,24 @@ internal sealed class CayleyProductDocument : IScribeDocumentDefinition
                 DescribeId.Create("product-assembly"),
                 DeclarationHandle.Create(Prefix + "six_vertex_mst"),
                 H("Product transfer with two factor shifts"),
-                StatementSource.FromAuthor(Disp(Seq(F.Id("U"), Open, F.Id("t"), Close, Eq, F.Id("M"), Underscore, Grp(Open, F.Id("q"), Comma, F.Id("d"), Close)))),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("U"), Open, Tau, Close, Eq, F.Id("M"), Underscore, Grp(F.Id("g"))))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Take a generating oriented connection set in each finite group and assume the first group is " +
-                        "nonabelian. The union of the two axes in the product is oriented and generates the whole " +
-                        "product. The actual signed adjacency consists of the two lifted factor adjacencies. They " +
-                        "commute, so the product exponential at a common positive time t is the Kronecker product of " +
-                        "their exponentials.")),
-                    Paragraph(Text("If those factor exponentials are the row shifts for q of order two and d of order three, " +
-                        "their product shift has order six. The column at x moves to x(q,d)⁻¹. For distinct powers " +
-                        "indexed by i and j choose n = (i−j) mod 6 in {1,2,3,4,5}. At time nt the source column is " +
-                        "sent to the target column with phase +1, for each of the 30 ordered pairs."))),
+                    Paragraph(Text("Let Q and D be finite groups with decidable equality, with Q nonabelian. Let S ⊆ Q " +
+                        "and T ⊆ D each be disjoint from its inverse and generate its group. Write A_S and A_T for " +
+                        "their skew adjacencies in the paper’s convention. For any positive real τ, suppose " +
+                        "exp(τA_S) = M_q and exp(τA_T) = M_d with q of order two and d of order three. " +
+                        "The row shift M_h has its unit at (x,xh).")),
+                    Paragraph(Text("Put C = (S × {1}) ∪ ({1} × T), g = (q,d), and U(t) = exp(tA), where A is the " +
+                        "skew adjacency for arcs x → xh with h ∈ C. The product group is nonabelian, C is " +
+                        "inverse-disjoint, and the undirected support is connected. The element g has order six " +
+                        "and U(τ) is the displayed row shift. The orbit W = {g⁰,…,g⁵} equals the subgroup of " +
+                        "integer powers of g. It has six vertices and 30 ordered distinct pairs.")),
+                    Paragraph(Text("For every ordered distinct pair u,v ∈ W, some natural n with 0 < n < 6 has " +
+                        "nτ > 0, |U(nτ)_(v,u)| = 1 and U(nτ)e_u = e_v, so the column transfer has phase +1.")),
+                    Paragraph(Text("The two lifted adjacency matrices commute, so their exponential at τ is the Kronecker " +
+                        "product of the factor exponentials. The column at x moves to xg⁻¹. For u = gⁱ and " +
+                        "v = gʲ take n to be the residue of i−j modulo six."))),
                 DescribeRole.Theorem)),
         []));
 }

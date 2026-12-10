@@ -20,6 +20,8 @@ internal sealed class QuaternionGroupRingDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Disp(Seq(F.Id("s"), Caret, Grp(D(2)), Eq, D(5), D(4), Open, OpenBracket, F.Id("z"), CloseBracket, Minus, D(1), Close))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
+                    Paragraph(Text("In ℤ[Q], s is the sum of [c] − [c⁻¹] over the 27 images c of the positive axis triples, " +
+                        "[z] is the basis element for the common central negative unit, and 1 is the group-ring unit.")),
                     Paragraph(Text("The four even central sign triples form the quotient kernel. Write p for the sum of the " +
                         "three positive axes in one quaternion group and n for its negative unit. Then (1−n)p² = " +
                         "−3(1−n). The three coordinate images commute and identify their negative units with z. The " +

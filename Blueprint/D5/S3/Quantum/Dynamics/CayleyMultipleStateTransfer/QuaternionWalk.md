@@ -6,7 +6,7 @@ At time π/(6√3), the skew walk on the quaternion quotient is the permutation 
 
 **Theorem 1.1 (The quaternion exponential).**
 
-$$U(t)=M_{z}$$
+$$U(\tau)=M_{z}, \tau=\frac{\pi}{6\sqrt{3}}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/QuaternionWalk.quaternion_exp_at_tau` (`✓ std3`). ∎
 
@@ -16,9 +16,9 @@ $$U(t)=M_{z}$$
 
 *Commentary.*
 
-Here t = π/(6√3), and U(t) is the exponential of t times the signed row-regular matrix for the 27 axis triples. The regular representation sends the group-ring identity to A² = 54(M_z−I) and sends the annihilation identity to A(I+M_z) = 0.
+Here U(t) = exp(tA), with A the signed row-regular adjacency for the 27 axis triples. M_z has its unit at row x and column xz. The regular representation sends the group-ring identity to A² = 54(M_z−I) and sends the annihilation identity to A(I+M_z) = 0.
 
-The commuting involution splits the real algebra into its +1 and −1 sectors. The generator vanishes on the first sector. Its square is −108 times the identity on the second sector, so at time t the cosine is −1 and the sine is zero. The resulting exponential is M_z.
+The complementary projectors (I+M_z)/2 and (I−M_z)/2 split the vertex state space into the +1 and −1 eigenspaces of M_z. The generator vanishes on the first eigenspace. Its square is −108 times the identity on the second, so at time τ the cosine is −1 and the sine is zero. The resulting exponential is M_z.
 
 ## References
 

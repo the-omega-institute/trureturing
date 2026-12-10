@@ -92,10 +92,27 @@ Quot.sound.
 
 ## Triage
 
-Tier 1 external question. Witness.result gives the affirmative
-existential statement of §7(ii). Witness.six_vertex_transfer gives the
-explicit positive-phase witness.
-[Preregistration](https://github.com/the-omega-institute/trureturing/issues/42644)
+- **Proved.** Witness.result answers the Tier 1 question in §7(ii).
+  Witness.six_vertex_transfer gives a connected witness and phase +1.
+  The quaternion central quotient gives an involution shift through
+  its signed square law. The binary Walsh sums assemble the ternary
+  shifts into an order-three translation at the same time.
+  [Preregistration](https://github.com/the-omega-institute/trureturing/issues/42644)
+- **Proved.** Product.six_vertex_mst works for any two finite groups with
+  inverse-disjoint generating connections when the first group is
+  nonabelian and their walks give row shifts of orders two and three at
+  a common positive time. The lifted skew matrices commute and the
+  product shift has order six. The positive residues of the power
+  differences specify transfers on its entire orbit.
+- **Literature bound.** Chan et al., Theorem 4.1, limit transfer sets to
+  four on normal oriented Cayley graphs on finite solvable groups. Here
+  the connections fail conjugacy closure. In the quaternion factor,
+  conjugating an axis triple by a different axis in exactly one coordinate
+  produces its inverse, which is excluded.
+  [Related theorem](https://arxiv.org/html/2510.09873v2#S4.Thmtheorem1)
+- **Open here.** This gives a lower bound of six for the unrestricted
+  nonabelian case. Sharpness, a general upper bound, and the other
+  questions in §7 remain unresolved by the construction.
 
 ## ASSUMED-UNVERIFIED
 

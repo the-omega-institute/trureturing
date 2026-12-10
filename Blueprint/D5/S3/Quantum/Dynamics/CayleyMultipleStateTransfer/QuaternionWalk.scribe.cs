@@ -17,15 +17,18 @@ internal sealed class QuaternionWalkDocument : IScribeDocumentDefinition
                 DescribeId.Create("quaternion-exponential"),
                 DeclarationHandle.Create(Prefix + "quaternion_exp_at_tau"),
                 H("The quaternion exponential"),
-                StatementSource.FromAuthor(Disp(Seq(F.Id("U"), Open, F.Id("t"), Close, Eq, F.Id("M"), Underscore, Grp(F.Id("z"))))),
+                StatementSource.FromAuthor(Disp(Seq(
+                    F.Id("U"), Open, Tau, Close, Eq, F.Id("M"), Underscore, Grp(F.Id("z")), Comma, Sp,
+                    Tau, Eq, Frac, Grp(Pi), Grp(D(6), Sqrt, Grp(D(3)))))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Here t = π/(6√3), and U(t) is the exponential of t times the signed row-regular matrix for " +
-                        "the 27 axis triples. The regular representation sends the group-ring identity to A² = " +
+                    Paragraph(Text("Here U(t) = exp(tA), with A the signed row-regular adjacency for the 27 axis triples. " +
+                        "M_z has its unit at row x and column xz. The regular representation sends the group-ring identity to A² = " +
                         "54(M_z−I) and sends the annihilation identity to A(I+M_z) = 0.")),
-                    Paragraph(Text("The commuting involution splits the real algebra into its +1 and −1 sectors. The generator " +
-                        "vanishes on the first sector. Its square is −108 times the identity on the second sector, so " +
-                        "at time t the cosine is −1 and the sine is zero. The resulting exponential is M_z."))),
+                    Paragraph(Text("The complementary projectors (I+M_z)/2 and (I−M_z)/2 split the vertex state space " +
+                        "into the +1 and −1 eigenspaces of M_z. The generator vanishes on the first eigenspace. " +
+                        "Its square is −108 times the identity on the second, so at time τ the cosine is −1 and " +
+                        "the sine is zero. The resulting exponential is M_z."))),
                 DescribeRole.Theorem)),
         []));
 }
