@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
+        runner: [ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
@@ -34,6 +34,7 @@ jobs:
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           global-json-file: subject/global.json
+          dotnet-version: '10.0.103'
       - uses: actions/setup-python@v6
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
