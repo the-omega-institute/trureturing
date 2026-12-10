@@ -1,4 +1,4 @@
-name: Verify readers on the report consumer and input helper retirement candidate
+name: Verify readers on the report pair and compiled judge retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
