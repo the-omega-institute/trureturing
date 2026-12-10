@@ -18,13 +18,19 @@ def git(*args, data=None):
 
 if sys.argv[1] == "materialize":
     assert git("rev-parse", "HEAD") == spec["original"]
+    parent = spec["original"]
+    for ancestor in spec["ancestors"]:
+        oid = git("hash-object", "-w", "-t", "commit", "--stdin", data=ancestor["raw"].encode())
+        assert oid == ancestor["oid"] and git("rev-parse", oid + "^") == parent
+        parent = oid
     for label in ("previous", "selected"):
         revision = spec["commits"][label]
         changes = base64.b64decode((here / (label + ".b64")).read_bytes(), validate=True)
         git("apply", "--index", "-", data=changes)
         assert git("write-tree") == spec["states"][label]["tree"]
         oid = git("hash-object", "-w", "-t", "commit", "--stdin", data=revision["raw"].encode())
-        assert oid == revision["oid"] and git("rev-parse", oid + "^") == git("rev-parse", "HEAD")
+        assert oid == revision["oid"] and git("rev-parse", oid + "^") == parent
+        parent = oid
         git("checkout", "-q", "--detach", oid)
         assert not git("status", "--porcelain")
     git("update-ref", "refs/remotes/origin/dev", spec["base"])
