@@ -28,7 +28,9 @@ subprocess.run(["gh","release","download",public["version"],"--repo",repo,"-p","
 assert sha(file.read_bytes()) == public["sha256"]
 caller = work / "tools/tests/StrataLint.Cache.Tests/LeanCachePublishTests.cs"
 assert sha(caller.read_bytes()) == binding["caller"]["old"]
+from payload import installed_payload
 rows = {}
+payloads = {}
 for mode in ("bundled", "released"):
     if mode == "released":
         with tarfile.open(file) as archive:
@@ -42,6 +44,10 @@ for mode in ("bundled", "released"):
         profile.parent.mkdir(exist_ok=True)
         profile.write_text(binding["selection"]["pin"])
         assert binding["release"]["asset"] in profile.read_text()
+    removed = binding['selection']['moved'] if mode == 'released' else []
+    payloads[mode] = installed_payload(old_archive, work, removed)
+    assert payloads[mode] == binding['archives'][mode]['payload']
+    (out/'measured-packages.json').write_text(json.dumps(payloads))
     results = {"healthy": test(work, out, env, mode+"-healthy", None)}
     for case, (program, anchor, corruption, fact) in cases.items():
         installed = work / "tools/scripts/worktree" / program

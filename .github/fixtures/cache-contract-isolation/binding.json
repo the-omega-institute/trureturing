@@ -1,10 +1,10 @@
 {
-  "host": "ccb6ca58afa79c2a80fd01437a450d3d643e900d",
+  "host": "2f945e7926e9d7c2263f3690c56fe4a70d03b8a2",
   "old": {
-    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
-    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
-    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
-    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+    "version": "v0.1.1-pr.164.391.g96d80f5096c1",
+    "sha256": "c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191",
+    "source_sha": "96d80f5096c1b6a360b6e944fea832152b8a0a3f",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
   },
   "public_source": {
     "version": "v0.1.1-pr.219.335.g3c02717ff164",
@@ -143,5 +143,23 @@
     "partition": [
       "test_binary_platform_isolates_all_seed_layers"
     ]
+  },
+  "archives": {
+    "bundled": {
+      "archive_sha256": "c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191",
+      "payload": {
+        "files": 1430,
+        "projects": 53,
+        "sha256": "09b8929410fd2e77188b9da067a454345382776bcbc8682bb48ebee65cf8038c"
+      }
+    },
+    "released": {
+      "archive_sha256": "f042b99e88d4ed423cd18c9e55248ff31401d72b03043ceb9ae66b05b0a3acf9",
+      "payload": {
+        "files": 1425,
+        "projects": 53,
+        "sha256": "464249171f27e89ef9497db873f1fa3831df39fc086c8462f23a0d001fadf54e"
+      }
+    }
   }
 }

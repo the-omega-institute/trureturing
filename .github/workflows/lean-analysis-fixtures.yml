@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: subject
-          ref: ccb6ca58afa79c2a80fd01437a450d3d643e900d
+          ref: 2f945e7926e9d7c2263f3690c56fe4a70d03b8a2
           fetch-depth: 3
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
