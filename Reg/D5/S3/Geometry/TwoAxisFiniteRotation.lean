@@ -255,4 +255,183 @@ def registration : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_
 
 end Transport
 
+private theorem audit_one_determinant : determinant (1 : Orthogonal) = 1 := by
+  change LinearMap.det (1 : Space →ₗ[ℝ] Space) = 1
+  simp
+
+namespace Determinant
+
+abbrev signature : Signature where
+  Params := Unit
+  State _ := Orthogonal
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ P => determinant P) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law O := ∀ R P : Orthogonal, determinant (R * P) = determinant R * O.readout () () P
+
+private def planeReflection : Orthogonal := (ℝ ∙ firstAxis)ᗮ.reflection
+
+private theorem planeReflection_determinant : determinant planeReflection = -1 := by
+  have haxis : firstAxis ≠ 0 := by
+    intro h
+    simpa [h] using firstAxis_norm
+  rw [planeReflection, determinant, Submodule.det_reflection, (ℝ ∙ firstAxis).orthogonal_orthogonal,
+    finrank_span_singleton haxis (K := ℝ)]
+  norm_num
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hreflection := h 1 planeReflection
+  change determinant (1 * planeReflection) = determinant 1 * 1 at hreflection
+  rw [one_mul, planeReflection_determinant, audit_one_determinant, one_mul] at hreflection
+  norm_num at hreflection
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  refine ⟨(), 1, planeReflection, ?_⟩
+  change determinant 1 ≠ determinant planeReflection
+  rw [audit_one_determinant, planeReflection_determinant]
+  norm_num
+
+def family : Registration arena (type_of% (@determinant_mul)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨determinant_mul, rejected, rejected_law⟩
+  sensitivity := ⟨fun i => ⟨rejected,
+    fun j h => (h (Subsingleton.elim j i)).elim, rfl, rejected_law⟩,
+    fun e => nomatch e⟩
+  dependence := dependence
+
+def registration : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@determinant_mul) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.TwoAxisFiniteRotation.Determinant.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.TwoAxisFiniteRotation.Determinant.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ P => determinant P) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.TwoAxisFiniteRotation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Determinant
+
+namespace Residual
+
+abbrev signature : Signature where
+  Params := Space
+  State _ := Orthogonal
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := Space
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ a P => P a) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => -firstAxis) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law O := ∀ {a : Space} {P R : Orthogonal}, determinant P = 1 → determinant R = 1 →
+    O.readout () a P = R a → P⁻¹ * R ∈ axisCircle a
+
+private theorem halfturn_moves_firstAxis : halfturn firstAxis ≠ firstAxis := by
+  intro heq
+  rw [halfturn_firstAxis] at heq
+  have h := congrArg (fun v : Space => v 0) heq
+  change (-1 : ℝ) = 1 at h
+  norm_num at h
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hfix := @h firstAxis 1 halfturn audit_one_determinant halfturn_determinant
+    halfturn_firstAxis.symm
+  have hmem : halfturn ∈ axisCircle firstAxis := by
+    simpa only [inv_one, one_mul] using hfix
+  exact halfturn_moves_firstAxis hmem.2
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  refine ⟨firstAxis, halfturn, 1, ?_⟩
+  exact halfturn_moves_firstAxis
+
+def family : Registration arena (type_of% (@residual_mem)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@residual_mem, rejected, rejected_law⟩
+  sensitivity := ⟨fun i => ⟨rejected,
+    fun j h => (h (Subsingleton.elim j i)).elim, rfl, rejected_law⟩,
+    fun e => nomatch e⟩
+  dependence := dependence
+
+def registration : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@residual_mem) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.TwoAxisFiniteRotation.Residual.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.TwoAxisFiniteRotation.Residual.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ a P => P a) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.TwoAxisFiniteRotation
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Residual
+
 end Reg.D5.S3.Geometry.TwoAxisFiniteRotation

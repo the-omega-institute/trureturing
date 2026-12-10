@@ -94,12 +94,6 @@ private theorem alternating_unit {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ 
     · exact hb
     · exact ih c hc
 
-private theorem repeated_max (d : ℝ) (n : ℕ) :
-    (List.replicate n d).foldl max d = d := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simpa [List.replicate_succ] using ih
-
 private theorem alternating_folded {d : ℝ} (hd : 0 ≤ d) (hπ : d ≤ Real.pi / 2)
     (n : ℕ) :
     foldedBand (0 :: List.replicate (2 * n) d) = (0, min Real.pi (2 * n * d)) := by
@@ -114,8 +108,12 @@ private theorem alternating_folded {d : ℝ} (hd : 0 ≤ d) (hπ : d ≤ Real.pi
   cases n with
   | zero => simp [Real.pi_pos.le]
   | succ n =>
+    have hmax : (List.replicate (2 * n + 1) d).foldl max d = d := by
+      refine List.foldlRecOn (motive := fun x => x = d) _ max rfl ?_
+      intro acc hacc x hx
+      rw [hacc, (List.mem_replicate.mp hx).2, max_self]
     rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, List.replicate_succ,
-      List.foldl_cons, max_eq_right hd, repeated_max]
+      List.foldl_cons, max_eq_right hd, hmax]
     congr 1
     rw [max_eq_left]
     push_cast
@@ -148,22 +146,6 @@ private theorem alternating_reachable {a b y : Space} (ha : ‖a‖ = 1) (hb : �
     linarith
   · intro ht
     exact ⟨angle_nonneg a y, angle_le_pi a y, by linarith⟩
-
-private theorem determinant_mul (R S : Orthogonal) :
-    determinant (R * S) = determinant R * determinant S := by
-  change LinearMap.det (R.toLinearMap * S.toLinearMap) = _
-  exact map_mul _ _ _
-
-private theorem residual_mem {a : Space} {P R : Orthogonal}
-    (hP : determinant P = 1) (hR : determinant R = 1) (he : P a = R a) :
-    P⁻¹ * R ∈ axisCircle a := by
-  refine ⟨?_, ?_⟩
-  · have h := determinant_mul P (P⁻¹ * R)
-    rw [mul_inv_cancel_left, hR, hP, one_mul] at h
-    exact h.symm
-  · change P⁻¹ (R a) = a
-    rw [← he]
-    exact P.symm_apply_apply a
 
 /-- A proper rotation belongs to the product of the first, second and first
 axis circles exactly when its first-axis displacement is inside the sharp cap. -/
