@@ -1,118 +1,72 @@
-"""Run the issued WorkflowScript assembly against the historical consumer before and after restoring its producer sources."""
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree as ET
 import hashlib
 import json
 import os
 import platform
 import shutil
 import subprocess
-import tarfile
 
-host = Path.cwd()
-producer = host.parent/"tools-source"
-fixture = host.parent/"controls/.github/fixtures/cache-contract-registrations"
-spec = json.loads((fixture/"workflow-script-inputs.json").read_bytes())
-scratch = Path(os.environ["RUNNER_TEMP"])
-output = scratch/"cache-contract-registrations"
-output.mkdir()
-system = {"Darwin": "macos-26", "Linux": "ubuntu-24.04-arm"}[platform.system()]
-
-def git(repo, *args):
-    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
-
-assert git(host, "rev-parse", "HEAD") == spec["host"]
-assert git(producer, "rev-parse", "HEAD") == spec["managed"]
-asset = spec["assets"][system]
-subprocess.run(["gh", "release", "download", spec["tag"], "-R", spec["owner"], "-p", asset["name"],
-                "--dir", scratch], check=True)
-archive = scratch/asset["name"]
-with archive.open("rb") as stream:
-    assert hashlib.file_digest(stream, "sha256").hexdigest() == asset["sha256"]
-owner = "StrataLint.WorkflowScript.Tests"
-binaries = host/"build"/"issued-workflow-script-tests"
-binaries.mkdir(parents=True)
-with tarfile.open(archive) as package:
-    for folder in ("check-fast/assemblies", "managed"):
-        for item in package:
-            path = Path(item.name)
-            if item.isfile() and path.parent.as_posix()==folder and (folder != "managed" or path.suffix==".dll"):
-                dest = binaries/path.name
-                if not dest.exists():
-                    with dest.open("wb") as out:
-                        shutil.copyfileobj(package.extractfile(item), out)
-dll = binaries/(owner+".dll")
-assert dll.is_file()
-history = spec["history"][system]
-selected = spec["selected"]
-def measure(label, expression=None):
-    area = output/label
-    area.mkdir()
-    command = ["dotnet","vstest", dll, "--Logger:trx;LogFileName=result.trx", f"--ResultsDirectory:{area}"]
-    if expression:
-        command.append("--TestCaseFilter:"+expression)
-    with (area/"console").open("wb") as log:
-        result=subprocess.run(command,cwd=host,stdout=log,stderr=subprocess.STDOUT)
-    doc=ElementTree.parse(area/"result.trx")
-    routes={t.attrib["id"]:Path(t.find("{*}TestMethod").attrib["codeBase"]) for t in doc.findall(".//{*}UnitTest")}
-    tests={}
-    for t in doc.findall(".//{*}UnitTestResult"):
-        key=t.attrib["testId"]
-        assert key not in tests and routes[key]==dll
-        tests[key]=[t.attrib["testName"],t.attrib["outcome"]]
-    row={"exit":result.returncode,"tests":tests}
-    (area/"measured.json").write_text(json.dumps(row,indent=2))
-    return row
-
-# Measure the released suite from the same host against the exact fixed producer files.
-lock=host/"Meta/tools-release.json"
-lock.unlink()
+host=Path.cwd()
+producer=host.parent/"tools-source"
+fixture=host.parent/"controls/.github/fixtures/cache-contract-registrations"
+data=json.loads((fixture/"workflow-materials.json").read_bytes())
+system={"Darwin":"macos-26","Linux":"ubuntu-24.04-arm"}[platform.system()]
+runner=Path(os.environ["RUNNER_TEMP"])
+results=runner/"cache-contract-registrations"
+results.mkdir()
+owner="StrataLint.WorkflowScript.Tests"
+binary=runner/"managed-workflow-tests"
+assert subprocess.check_output(["git","-C",producer,"rev-parse","HEAD"],text=True).strip()==data["source"]
+assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()==data["host"]
+subprocess.run(["dotnet","build",f"tools/tests/{owner}/{owner}.csproj","-c","Release","-p:RestoreLockedMode=true",
+                "-p:SatelliteResourceLanguages=en","-p:UseAppHost=false",f"-p:OutDir={binary}/","-nr:false"],cwd=producer,check=True)
+(host/"Meta/tools-release.json").unlink()
 assert not (host/"tools").exists()
-git(host,"fetch","--no-tags","--depth=1",str(producer),spec["managed"])
-git(host,"restore","--source="+spec["managed"],"--staged","--worktree","--","tools")
-paths=git(host,"ls-files","-z","--","tools").strip("\0").split("\0")
-tracked=[host/p for p in paths if (host/p).is_file() and not (host/p).is_symlink()]
-old_time=946684800_000000000
-def mark(p):
-    os.utime(p,ns=(old_time,p.stat().st_mtime_ns))
-probe=output/"atime-read"
-probe.write_bytes(b"probe")
-mark(probe)
-probe.read_bytes()
-atime_usable=probe.stat().st_atime_ns!=old_time
-for path in tracked: mark(path)
-original=measure("with-producer-sources")
-assert original["tests"]==history and original["exit"]==1
-used={p.relative_to(host).as_posix() for p in tracked if p.stat().st_atime_ns!=old_time}
-# Existence checks do not open files. Include concrete repository paths from the suite.
-import re
-project=producer/"tools/tests/StrataLint.WorkflowScript.Tests"
-literal=set()
-for path in project.glob("*.cs"):
-    for value in re.findall(r'"(tools/[A-Za-z0-9./_-]+)"',path.read_text()):
-        if (producer/value).is_file(): literal.add(value)
-materials=sorted(used|literal)
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-files={p:dict(sha256=digest(producer/p),executable=os.access(producer/p,os.X_OK)) for p in materials}
-(output/"input-files.json").write_text(json.dumps(dict(managed=spec["managed"],host=spec["host"],
-    usable_atime=atime_usable,read=sorted(used),literal=sorted(literal),files=files),indent=2))
-assert 0<len(files)<len(tracked), (len(files),len(tracked))
-# Exercise the selected files at their original relative paths without an aggregate installation.
-(host/"tools").rename(scratch/"all-workflow-source-files")
-for name,expected in files.items():
-    destination=host/name
-    destination.parent.mkdir(parents=True,exist_ok=True)
-    shutil.copy2(producer/name,destination)
-    assert digest(destination)==expected["sha256"]
-reduced=measure("selected-inputs")
-filtered=measure("filtered","FullyQualifiedName="+history[selected][0])
-empty=measure("no-match","FullyQualifiedName=Documented.Missing.Scenario")
-assert set(filtered["tests"])=={selected} and not empty["tests"]
-summary=dict(managed=spec["managed"],host=spec["host"],archive=asset["sha256"],assembly=digest(dll),platform=system,
-             selected_files=len(files),tracked_files=len(tracked),measured_access=atime_usable,
-             historical=len(history),counts={s:sum(v[1]==s for v in reduced["tests"].values()) for s in ("Passed","Failed","NotExecuted")},
-             missing=sorted(history.keys()-reduced["tests"].keys()),added=sorted(reduced["tests"].keys()-history.keys()),
-             changed={k:[history[k],reduced["tests"][k]] for k in history.keys()&reduced["tests"].keys() if history[k]!=reduced["tests"][k]},
-             filtered=filtered,empty=empty)
-(output/"measured.json").write_text(json.dumps(summary,indent=2))
+view=runner/"workflow consumer"
+view.mkdir()
+for path in host.iterdir():
+    if path.name not in ("tools","build"):
+        (view/path.name).symlink_to(path,target_is_directory=path.is_dir())
+for logical,item in data["files"].items():
+    source=producer/logical
+    assert hashlib.sha256(source.read_bytes()).hexdigest()==item["sha256"]
+    dest=view/logical
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(source,dest)
+    assert os.access(dest,os.X_OK) == item["executable"]
+dll=binary/(owner+".dll")
+expected=data["cases"][system]
+def measure(label, expression=None):
+    out=results/label
+    out.mkdir()
+    args=["dotnet","vstest",dll,"--logger:trx;LogFileName=result.trx",f"--ResultsDirectory:{out}"]
+    if expression: args.append("--TestCaseFilter:"+expression)
+    with (out/"console").open("wb") as output:
+        run=subprocess.run(args,cwd=host,env=os.environ|{"TRURETURING_WORKFLOW_SCRIPT_TEST_CHECKOUT":str(view)},
+                           stdout=output,stderr=subprocess.STDOUT)
+    doc=ET.parse(out/"result.trx")
+    methods={v.attrib["id"]:v.find("{*}TestMethod").attrib["codeBase"] for v in doc.findall(".//{*}UnitTest")}
+    rows={}
+    for v in doc.findall(".//{*}UnitTestResult"):
+        key=v.attrib["testId"]
+        assert key not in rows and Path(methods[key])==dll
+        rows[key]=[v.attrib["testName"],v.attrib["outcome"]]
+    (out/"measured.json").write_text(json.dumps(dict(exit=run.returncode,tests=rows),indent=2))
+    return run.returncode,rows
+
+status,cases=measure("full")
+assert status==1 and cases==expected,(len(cases),{k:v for k,v in cases.items() if expected.get(k)!=v},sorted(expected.keys()-cases.keys()))
+key="87ce106b-45fb-e1ff-c8ab-de82b53a6129"
+condition="FullyQualifiedName="+expected[key][0]
+assert measure("filtered",condition)==(0,{key:expected[key]})
+assert measure("empty","FullyQualifiedName=Documented.Missing.Scenario")== (0,{})
+path=view/"tools/scripts/agent/test_xi_quantization.py"
+source=producer/path.relative_to(view)
+path.unlink()
+assert measure("missing",condition)==(1,{key:[expected[key][0],"Failed"]})
+shutil.copy2(source,path)
+assert measure("restored",condition)==(0,{key:expected[key]})
+assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
+(results/"measured.json").write_text(json.dumps(dict(source=data["source"],host=data["host"],files=len(data["files"]),
+            tests=len(cases),passed=sum(x[1]=="Passed" for x in cases.values()),filtered=key,restored=True),indent=2))

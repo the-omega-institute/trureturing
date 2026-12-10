@@ -1,4 +1,4 @@
-name: Measure the inputs consumed by the released workflow tests
+name: Run the detached workflow suite against its complete source selection
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: f0fdbd28f8c3d76a26d1b5c3b2cd98f49208acdc
+          ref: 5aa5339f40005dcb165b7ced42bec8c8dd91b7de
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
