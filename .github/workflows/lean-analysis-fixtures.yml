@@ -1,4 +1,4 @@
-name: Verify frozen refresh and its subsequent five maintainer measurements on one checkout
+name: Measure the six compiled fixtures with the original clean OmegaMath checkout
 on: workflow_dispatch
 permissions:
   actions: read

@@ -34,5 +34,18 @@ with ZipFile(BytesIO(raw)) as archive:
             assert sorted(s.decode() for s in (stdout+b"\n"+stderr).splitlines() if s.startswith(b"FILEMAP-"))==state["diagnostics"]
             (out/(prefix+".stdout")).write_bytes(stdout);(out/(prefix+".stderr")).write_bytes(stderr)
     (out/"accepted.json").write_bytes(archive.read("accepted.json"))
+    frozen=out/"frozen";frozen.mkdir()
+    fixture=json.loads((fx/"frozen-callers.json").read_bytes())
+    refreshed=archive.read("frozen/refreshed.json")
+    assert sha256(refreshed).hexdigest()==fixture["refreshed"]
+    (frozen/"refreshed.json").write_bytes(refreshed)
+    for name,marker in (("refresh","FROZEN_REFRESH_OK selectors=1"),("repeat","FROZEN_REFRESH_OK selectors=1"),("wrong-pin","pin or declaration inventory does not match"),("invalid-member","FROZEN_REFRESH_INVALID state path"),("empty","FROZEN_REFRESH_OK selectors=0")):
+        output=[]
+        for stream in ("stdout","stderr"):
+            filename=f"refresh-{name}.{stream}"
+            data=archive.read("frozen/"+filename);(frozen/filename).write_bytes(data);output.append(data)
+        assert marker.encode() in b"\n".join(output)
+    # The completed earlier driver passed the timestamp/unchanged-state assertions before measuring probe 1.
+    assert archive.read("frozen/1-request.json").decode()==fixture["measurements"][0]["request"]
 (out/"previous-evidence.json").write_text(json.dumps(dict(source=source["run"],artifact=asset,platform=system)))
 assert git("rev-parse","HEAD^{tree}")==binding["selected_tree"] and not git("status","--porcelain")
