@@ -36,6 +36,10 @@ $$\forall a \in \mathbb{R},\; \forall b \in \mathbb{R},\; (-4 < a) \Rightarrow (
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraEccentricityDensity.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/manna-mandal-tura-2026-cograph-eccentricity-density` (proved) by `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraEccentricityDensity.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"manna-mandal-tura-2026-cograph-eccentricity-density","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraEccentricityDensity.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Cographs: A Survey, Organized by Graph Matrix*. DOI: [10.48550/arXiv.2611.06981](https://doi.org/10.48550/arXiv.2611.06981). URL: <https://arxiv.org/html/2611.06981v1#S14.Thmtheorem3>.
