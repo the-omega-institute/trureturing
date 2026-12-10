@@ -161,7 +161,7 @@ private theorem transformed_order_from_gradient {γ q t p x y : ℝ}
   rw [zero_mul] at hz
   exact ⟨hpos, heq, hz.symm.trans hneg⟩
 
-private theorem allocation_attains_at_outer_endpoint {γ η t p : ℝ}
+theorem allocation_attains_at_outer_endpoint {γ η t p : ℝ}
     (hγ : 0 < γ) (hη : η ∈ Ioc (0 : ℝ) 1) (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp : p ∈ Icc (0 : ℝ) 1) :
     (∃ z ∈ legalRatios, IsMinOn (allocationCost γ η t p) legalRatios z) ∧
