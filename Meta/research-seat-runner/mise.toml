@@ -1,0 +1,7 @@
+# Source 451eee00c3212a0f419dc4dc33d642735ec1b10c
+[tools."http:consensus-rnd-seat-runner"]
+version = "1.0.0-beta.58"
+strip_components = 1
+bin_path = "skills/sshx/scripts"
+url = "https://github.com/ChronoAIProject/consensus-rnd/archive/451eee00c3212a0f419dc4dc33d642735ec1b10c.tar.gz"
+checksum = "sha256:792905c70e125df1bc16d3cf2c4801641aa913dc93e7fa8d80a567d10bebe98d"
