@@ -26,5 +26,25 @@ internal sealed class FiveByFiveFlatProductPurityDocument : IScribeDocumentDefin
                     "eigenvalues by 89. Restricting octonion multiplication to the first five " +
                     "basis vectors in each input realizes equality. Its nonzero raw spectrum " +
                     "is 5, 4, 4, 4, 2, 2, 2, 2."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("raw-spectrum-at-maximal-purity"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Information/GramGeometry/FiveByFiveFlatProductPurity.raw_spectrum_of_maximal_flat_purity"),
+                H("Equality fixes the ordered spectrum"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A real positive semidefinite matrix in the same flat-product fiber with " +
+                        "purity 89/625 has raw eigenvalues 5, 4, 4, 4, 2, 2, 2, 2 followed by " +
+                        "seventeen zeros. The raw matrix is 25 times the state. The statement " +
+                        "selects each entry in the nonincreasing order.")),
+                    Paragraph(Text(
+                        "Equality in the squared-sum comparison forces equality in the " +
+                        "spectral majorization bound. The leading and fifth-eigenvalue " +
+                        "constraints then identify the entire maximizing sequence. Conversely, " +
+                        "the frozen spectral trace identity gives purity 89/625 for a " +
+                        "real positive semidefinite matrix with this raw spectrum. " +
+                        "The eight specified entries have squared sum 89."))),
+                DescribeRole.Theorem))));
 }

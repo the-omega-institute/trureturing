@@ -90,4 +90,89 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   options := #[]
 
 end
+
+open _root_.D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity
+  (raw_spectrum_of_maximal_flat_purity)
+
+private def prescribedSpectrum (i : Fin 25) : ℝ :=
+  (([5, 4, 4, 4, 2, 2, 2, 2] : List ℝ)[(i : ℕ)]?).getD 0
+
+namespace RawSpectrumOfMaximalFlatPurity
+
+private abbrev indexSignature : Signature :=
+  UniverseSingleReadout.signature Unit (fun _ => Fin 25) (fun _ => ℝ)
+
+private def indexActual : Realization indexSignature :=
+  realize indexSignature (fun _ _ i => prescribedSpectrum i) (fun e => nomatch e)
+
+private def indexRejected : Realization indexSignature :=
+  realize indexSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev indexArena : Arena where
+  signature := indexSignature
+  Law model := ∀ (B : State) (hB : B.PosSemidef)
+    (_hflat : ∀ x y, productVector x y ⬝ᵥ (B *ᵥ productVector x y) =
+      (25 : ℝ)⁻¹ * ((x ⬝ᵥ x) * (y ⬝ᵥ y)))
+    (_he : (B ^ 2).trace = (89 : ℝ) / 625) (i : Fin 25),
+    (hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian.eigenvalues₀
+      (Fin.cast (by decide : 25 = Fintype.card (Fin 5 × Fin 5)) i) =
+      model.readout () () i
+
+private theorem rejects_zero : ¬ indexArena.Law indexRejected := by
+  intro law
+  obtain ⟨B, hB, _, hflat, he⟩ := sharp_normalized_flat_five_by_five_purity.1
+  have h := (raw_spectrum_of_maximal_flat_purity B hB hflat he 0).symm.trans
+    (law B hB hflat he 0)
+  change (5 : ℝ) = 0 at h
+  norm_num at h
+
+private theorem indexDependence : ObservationalDependence indexSignature indexActual := by
+  intro _
+  refine ⟨(), 0, 1, ?_⟩
+  change (5 : ℝ) ≠ 4
+  norm_num
+
+def source : Registration indexArena (type_of% @raw_spectrum_of_maximal_flat_purity) where
+  actual := indexActual
+  bridge := Iff.rfl
+  variation := ⟨@raw_spectrum_of_maximal_flat_purity, indexRejected, rejects_zero⟩
+  sensitivity := UniverseSingleReadout.sensitivity indexArena.Law indexActual indexRejected rejects_zero
+  dependence := indexDependence
+
+def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@raw_spectrum_of_maximal_flat_purity) (Realization indexSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity.raw_spectrum_of_maximal_flat_purity.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity.RawSpectrumOfMaximalFlatPurity.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨indexArena⟩
+  objectArena := .source ⟨indexArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source indexArena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize indexSignature
+    (fun _ _ i => (([5, 4, 4, 4, 2, 2, 2, 2] : List ℝ)[(i : ℕ)]?).getD 0)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end RawSpectrumOfMaximalFlatPurity
+
 end Reg.D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity
