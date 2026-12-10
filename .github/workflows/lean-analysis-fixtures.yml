@@ -1,4 +1,4 @@
-name: Run the published core tests with the pinned Lean and CLI runtime
+name: Run the source project with Make on the same historical host and Tools revision
 on: workflow_dispatch
 permissions:
   contents: read

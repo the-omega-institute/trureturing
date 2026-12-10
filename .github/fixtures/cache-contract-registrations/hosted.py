@@ -1,112 +1,53 @@
-"""Run the issued check-fast StrataLint.Tests assembly against the historical consumer before and after restoring its producer sources."""
-from pathlib import Path
-from xml.etree import ElementTree
-import hashlib
+"""Record the source Make result for the same Tools and consumer revisions as the issued core assembly."""
 import json
 import os
+from pathlib import Path
 import platform
-import shutil
 import subprocess
-import tarfile
+from xml.etree import ElementTree
 
 host = Path.cwd()
-producer = host.parent/"tools-source"
-fixture = host.parent/"controls/.github/fixtures/cache-contract-registrations"
-spec = json.loads((fixture/"core-test-inputs.json").read_bytes())
-scratch = Path(os.environ["RUNNER_TEMP"])
-output = scratch/"cache-contract-registrations"
-output.mkdir()
-system = {"Darwin": "macos-26", "Linux": "ubuntu-24.04-arm"}[platform.system()]
+producer = host.parent / 'tools-source'
+settings = host.parent / 'controls/.github/fixtures/cache-contract-registrations/core-test-inputs.json'
+spec = json.loads(settings.read_bytes())
+out = Path(os.environ['RUNNER_TEMP']) / 'cache-contract-registrations'
+out.mkdir()
 
-def git(repo, *args):
-    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
 
-assert git(host, "rev-parse", "HEAD") == spec["host"]
-assert git(producer, "rev-parse", "HEAD") == spec["managed"]
-asset = spec["assets"][system]
-subprocess.run(["gh", "release", "download", spec["tag"], "-R", spec["owner"], "-p", asset["name"],
-                "--dir", scratch], check=True)
-archive = scratch/asset["name"]
-with archive.open("rb") as stream:
-    assert hashlib.file_digest(stream, "sha256").hexdigest() == asset["sha256"]
-owner = "StrataLint.Tests"
-binaries = host/"build"/"issued-core-tests"
-binaries.mkdir(parents=True)
-with tarfile.open(archive) as package:
-    for folder in ("check-fast/assemblies", "managed"):
-        for item in package:
-            path = Path(item.name)
-            if item.isfile() and path.parent.as_posix()==folder and (folder != "managed" or path.suffix==".dll"):
-                dest = binaries/path.name
-                if not dest.exists():
-                    with dest.open("wb") as out:
-                        shutil.copyfileobj(package.extractfile(item), out)
-    direct = {"StrataLint", "StrataLint.runtimeconfig.json", "StrataLint.deps.json"}
-    supplied = {}
-    for item in package:
-        name = item.name.removeprefix("project-tests/assemblies/")
-        if name == item.name or not item.isfile():
-            continue
-        if name not in direct and not name.startswith("Scripting/Analyzers/"):
-            continue
-        assert not Path(name).is_absolute() and ".." not in Path(name).parts
-        dest = binaries/name
-        dest.parent.mkdir(exist_ok=True, parents=True)
-        content = package.extractfile(item).read()
-        dest.write_bytes(content)
-        dest.chmod(item.mode & 0o777)
-        supplied[name] = hashlib.sha256(content).hexdigest()
-    assert direct <= supplied.keys() and "Scripting/Analyzers/Dunet/Dunet.Generator.dll" in supplied
-(output/"runtime-files.json").write_text(json.dumps(supplied,indent=2))
-assert shutil.which("lake") and shutil.which("elan")
-print(subprocess.check_output(["lake","--version"],cwd=host,text=True).strip(),flush=True)
-dll = binaries/(owner+".dll")
-assert dll.is_file()
-history = spec["history"][system]
-selected = spec["selected"]
-def measure(label, expression=None):
-    area = output/label
-    area.mkdir()
-    command = ["dotnet","vstest", dll, "--Logger:trx;LogFileName=result.trx", f"--ResultsDirectory:{area}"]
-    if expression:
-        command.append("--TestCaseFilter:"+expression)
-    print("Running", label, flush=True)
-    with (area/"console").open("wb") as log:
-        result=subprocess.run(command,cwd=host,stdout=log,stderr=subprocess.STDOUT)
-    print(label, result.returncode, flush=True)
-    if not (area/"result.trx").is_file():
-        raise RuntimeError(f"{label} produced no TRX, exit {result.returncode}: " + (area/"console").read_text(errors="replace")[-6000:])
-    doc=ElementTree.parse(area/"result.trx")
-    routes={t.attrib["id"]:Path(t.find("{*}TestMethod").attrib["codeBase"]) for t in doc.findall(".//{*}UnitTest")}
-    tests={}
-    for t in doc.findall(".//{*}UnitTestResult"):
-        key=t.attrib["testId"]
-        assert key not in tests and routes[key]==dll
-        tests[key]=[t.attrib["testName"],t.attrib["outcome"]]
-    row={"exit":result.returncode,"tests":tests}
-    (area/"measured.json").write_text(json.dumps(row,indent=2))
-    return row
+def git(repo, *argv):
+    return subprocess.check_output(['git', '-C', repo, *argv], text=True).strip()
 
-# The archive supplies compiled tests only. Keep the original Git index and the host's source bytes visible.
-aggregate_pin = host/"Meta/tools-release.json"
-aggregate_pin.unlink()
-assert not (host/"tools").exists()
-clean=measure("withdrawn")
-git(host, "fetch", "--no-tags", "--depth=1", str(producer), spec["managed"])
-git(host,"restore","--source="+spec["managed"],"--staged","--worktree","--","tools")
-registered=measure("with-producer-sources")
-exact=measure("filtered","FullyQualifiedName="+history[selected][0])
-empty=measure("no-match","FullyQualifiedName=Documented.Missing.Scenario")
-assert exact["tests"] == {selected: registered["tests"][selected]} and empty["tests"]=={}
-assert selected in registered["tests"] and selected in clean["tests"]
-summary={"source":spec["managed"],"host":spec["host"],"archive_sha256":asset["sha256"],
-         "assembly_sha256":hashlib.sha256(dll.read_bytes()).hexdigest(),"historical":len(history)}
-for label,row in (("withdrawn",clean),("with_producer",registered)):
-    summary[label]={"exit":row["exit"],"counts":{v:sum(y[1]==v for y in row["tests"].values())
-                                                 for v in {x[1] for x in row["tests"].values()}},
-                    "added":sorted(row["tests"].keys()-history.keys()),
-                    "removed":sorted(history.keys()-row["tests"].keys()),
-                    "changes":{k:[history[k],row["tests"][k]] for k in row["tests"].keys() & history.keys()
-                               if history[k]!=row["tests"][k]}}
-assert len(history) == 1717
-(output/"measured.json").write_text(json.dumps(summary,indent=2))
+
+assert git(host, 'rev-parse', 'HEAD') == spec['host']
+assert git(producer, 'rev-parse', 'HEAD') == spec['managed']
+assert not (host / 'tools').exists()
+(host / 'Meta/tools-release.json').unlink()
+git(host, 'fetch', '--no-tags', '--depth=1', str(producer), spec['managed'])
+git(host, 'restore', '--source=' + spec['managed'], '--staged', '--worktree', '--', 'tools')
+assert git(host, 'diff', '--cached', spec['managed'], '--', 'tools') == ''
+assert git(host, 'diff', '--', 'tools') == ''
+project = 'tools/tests/StrataLint.Tests/StrataLint.Tests.csproj'
+args = ['make', '--no-print-directory', '-C', 'tools', 'test', 'TEST_PROJECT=' + project]
+env = os.environ | {'TEST_RESULTS_DIRECTORY': str(out/'trx')}
+for name in ('CI_DOTNET_PREPARED', 'CI_DOTNET_EVIDENCE_PREPARED', 'TEST_FILTER', 'MAKEFLAGS', 'MFLAGS', 'MAKEOVERRIDES'):
+    env.pop(name, None)
+with (out/'make.log').open('wb') as console:
+    result = subprocess.run(args, env=env, stdout=console, stderr=subprocess.STDOUT)
+trx, = (out/'trx').glob('invocation.*/*.trx')
+doc = ElementTree.parse(trx)
+methods = {row.attrib['id']: Path(row.find('{*}TestMethod').attrib['codeBase']) for row in doc.findall('.//{*}UnitTest')}
+results = {}
+for row in doc.findall('.//{*}UnitTestResult'):
+    key = row.attrib['testId']
+    assert key not in results and methods[key].name == 'StrataLint.Tests.dll'
+    assert methods[key].is_relative_to(host/'tools/tests/StrataLint.Tests/bin')
+    results[key] = [row.attrib['testName'], row.attrib['outcome']]
+assert len(results) == 1737, (result.returncode, len(results))
+assert result.returncode == (2 if any(row[1]=='Failed' for row in results.values()) else 0)
+system = {'Darwin':'macos-26', 'Linux':'ubuntu-24.04-arm'}[platform.system()]
+history = spec['history'][system]
+report = {'source':spec['managed'], 'host':spec['host'], 'command':args, 'exit':result.returncode, 'tests':results,
+          'counts':{outcome:sum(r[1]==outcome for r in results.values()) for outcome in {r[1] for r in results.values()}},
+          'added':sorted(results.keys()-history.keys()), 'removed':sorted(history.keys()-results.keys())}
+(out/'measured.json').write_text(json.dumps(report, indent=2)+'\n')
+print(system, report['counts'], result.returncode)
