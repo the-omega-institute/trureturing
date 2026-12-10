@@ -250,4 +250,24 @@ theorem quadratic_family (v : ℕ) : (file (isolated v)).length=v+2 ∧
     simp only [file,List.length_append,Complexity.SATBounds.writeNat_length]
     nlinarith
 
+/-- Any single-tape machine producing this particular serialization must spend quadratic fuel. -/
+theorem writer_lower (M : Complexity.Machine) (v t : ℕ) (result : Bool × Complexity.Tape)
+    (run : Complexity.runInput M t (file (isolated v))=some result)
+    (writes : result.2.output=reduce (file (isolated v))) : 9*v^2 ≤ v+2+2*t := by
+  obtain ⟨input,output⟩ := quadratic_family v
+  have h := Complexity.runInput_output_length_le _ _ _ _ run
+  rw [writes,input] at h
+  exact output.trans h
+
+theorem no_linear_writer (M : Complexity.Machine) (c : ℕ) :
+    ¬ ∀ w : Word, ∃ t tape, t ≤ c*(w.length+1) ∧
+      Complexity.runInput M t w=some (true,tape) ∧ tape.output=reduce w := by
+  intro computes
+  let v := c+2
+  obtain ⟨t,tape,bound,run,writes⟩ := computes (file (isolated v))
+  rw [(quadratic_family v).1] at bound
+  have lower := writer_lower M v t (true,tape) run writes
+  dsimp only [v] at bound lower
+  nlinarith
+
 end D5.S3.Geometry.AngularReadouts.KleinOctantSATAxisColorReduction
