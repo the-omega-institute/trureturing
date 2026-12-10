@@ -14,17 +14,6 @@ open D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants
 noncomputable section
 set_option autoImplicit false
 
-private theorem fixed_of_invariant {H : Type} (moves : H → Equiv.Perm Corner) (A : Operator)
-    (invariant : ∀ h (i j : Fin 2) (x y : Corner),
-      A (i, moves h x) (j, moves h y) = A (i,x) (j,y)) :
-    A ∈ fixedAlgebra moves := by
-  rw [fixedAlgebra, Subalgebra.mem_centralizer_iff]
-  rintro _ ⟨h, rfl⟩
-  change (transport (moves h)).toPEquiv.toMatrix * A = A * (transport (moves h)).toPEquiv.toMatrix
-  rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
-  ext ⟨i,x⟩ ⟨j,y⟩
-  simpa [Matrix.submatrix, transport] using invariant h i j x ((moves h).symm y)
-
 private abbrev MeridianIndex := Fin 2 × Fin 2
 private abbrev MeridianMatrix := Matrix MeridianIndex MeridianIndex ℚ
 private abbrev MeridianFixed := fixedAlgebra coneMove
@@ -34,7 +23,7 @@ private def meridianBlock (D O : MeridianMatrix) : Operator :=
 
 private theorem meridianBlock_fixed (D O : MeridianMatrix) :
     meridianBlock D O ∈ MeridianFixed := by
-  apply fixed_of_invariant
+  apply (fixed_iff _ _).2
   rintro h i j ⟨x,u⟩ ⟨y,v⟩
   simp [meridianBlock, coneMove]
 
