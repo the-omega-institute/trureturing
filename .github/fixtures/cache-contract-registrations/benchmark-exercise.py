@@ -119,7 +119,9 @@ def exercise(host, owner, out, spec, env):
         run(prefix+"-help",[*cmd,"--help"],host,0,b"--base")
         run(prefix+"-missing-base",cmd,host,2,b"--base")
         run(prefix+"-main-checkout",[*cmd,"--repository",str(host),"--base",commit,"--module",module],host,1,b"use a linked worktree")
-    old=runpy.run_path(str(archived))["select"]
+    historical_reader=Path(__file__).with_name("fork-scope-before-native.py")
+    assert sha256(historical_reader.read_bytes()).hexdigest()=="0aed39d1d2a0fa5cae858ab1f0fca2613362291d99837a81e55ac783090d1be7"
+    old=runpy.run_path(str(historical_reader))["select"]
     # The archived selector invokes Git in its repository argument. The native CLI reads the same worktree.
     modes={"explicit":[module],"mirror":["Reg."+module],"both":[module,module]}
     if not (host/("Reg/"+module_path)).is_file():
@@ -140,7 +142,7 @@ def exercise(host, owner, out, spec, env):
         raise ValueError("the archived reader accepted an empty input")
     run("scope-empty",[scope_binary,commit],host,1,failure.encode())
     (out/"fork-measured.json").write_text(json.dumps(dict(tree=spec["selected_tree"],cli=result,
-            scopes=list(modes),sources=data["files"],pins=data["proof"]["pins"]),indent=2)+"\n")
+            scopes=list(modes),reference_sha256=sha256(historical_reader.read_bytes()).hexdigest(),sources=data["files"],pins=data["proof"]["pins"]),indent=2)+"\n")
 
 
 assert git("rev-parse","HEAD")==spec["original"] and git("rev-parse","HEAD",cwd=owner)==spec["owner"]
