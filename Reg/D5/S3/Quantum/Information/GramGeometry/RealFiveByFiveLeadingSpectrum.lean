@@ -11,7 +11,8 @@ open Matrix
 namespace Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
 
 open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
-  (top_eigenvalue_le_five second_eigenvalue_le_four fifth_eigenvalue_bound)
+  (top_eigenvalue_le_five second_eigenvalue_le_four fifth_eigenvalue_bound
+    fifth_eigenvalue_squared_trace_bound)
 open _root_.D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
@@ -293,6 +294,66 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
 #print axioms audit
 
 end Fifth
+
+namespace SquaredTraceFifth
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {ρ : Type u} [Fintype ρ] [DecidableEq ρ] (G : Factor ρ)
+    (hC : (G * Gᵀ).IsHermitian) (hk : 5 ≤ Fintype.card ρ)
+    (_hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (_ha : 4 ≤ hC.eigenvalues₀ ⟨0, by omega⟩),
+    R.readout () () (hC.eigenvalues₀ ⟨4, by omega⟩)
+      (7 - (4 + Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4)) ^ 2 / 5)
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  exact h factor.{u} factor_covariance_hermitian.{u} (by rw [witness_card]; decide)
+    preserves_product.{u} factor_leading_at_least_four.{u}
+
+def source : Registration arena (type_of% @fifth_eigenvalue_squared_trace_bound.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@fifth_eigenvalue_squared_trace_bound.{u}, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@fifth_eigenvalue_squared_trace_bound.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.fifth_eigenvalue_squared_trace_bound.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.SquaredTraceFifth.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms audit
+
+end SquaredTraceFifth
 
 end
 end Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum

@@ -44,5 +44,16 @@ internal sealed class RealFiveByFiveLeadingSpectrumDocument : IScribeDocumentDef
                     "diagonalize the leading slice. The second through fifth eigendirections " +
                     "supply a unit slice with alternating rank at most two, and Bessel's " +
                     "inequality bounds its symmetric part."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("fifth-covariance-squared-trace"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.fifth_eigenvalue_squared_trace_bound"),
+                H("The squared trace sharpens the fifth eigenvalue bound"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For λ₁ ≥ 4, the fifth covariance eigenvalue is at most 7 − (4 + √(λ₁ − 4))²/5. " +
+                    "Summing the squared Bessel inequalities in the symmetric slice eigenbasis " +
+                    "retains the square of the leading slice trace by Cauchy–Schwarz."))),
                 DescribeRole.Theorem))));
 }
