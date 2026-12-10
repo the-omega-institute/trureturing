@@ -1,0 +1,38 @@
+{
+  "linux-aarch64": {
+    "sha256": "029d6c61be971bf49ca78c30a41c63a04a0592a991c7dc05189e19955d8d2d85",
+    "source": "f3edc13114a5e71b2300735610092b14cecc886a",
+    "current": "3965a19507e1736dfd1a6239cd9b0d0b4c12df32",
+    "members": {
+      "trureturing-compiler-cache/bin/ModuleArtifactHashes.lean": "cc27340e06fe130395a71da940c676e748b41a08ee809212d33ff48944dafccf",
+      "trureturing-compiler-cache/lib/lake-seed/2357651bf339ec2e691a62f4a8dc8445a09276d4/tools/scripts/worktree/ModuleArtifactHashes.lean": "84af6c12c337b6be7158126c27f0beb59ab9544143e7c94c8ba634b62d708ae0",
+      "trureturing-compiler-cache/lib/lake-seed/2357651bf339ec2e691a62f4a8dc8445a09276d4/tools/scripts/worktree/lean_module_shards.py": "8ee846ff8e15ad64c8d92f655bb01765bf1d70aecfdde52272bd250b68396250",
+      "trureturing-compiler-cache/lib/lake-seed/3965a19507e1736dfd1a6239cd9b0d0b4c12df32/tools/scripts/worktree/ModuleArtifactHashes.lean": "cc27340e06fe130395a71da940c676e748b41a08ee809212d33ff48944dafccf",
+      "trureturing-compiler-cache/lib/lake-seed/3965a19507e1736dfd1a6239cd9b0d0b4c12df32/tools/scripts/worktree/lean_module_shards.py": "9355bf26a58cd40a7c4aa275e34adb0512f1de0c0df5bf07ef7120c10cfd19db"
+    }
+  },
+  "linux-x86_64": {
+    "sha256": "ee1bd100ead65c6490ff4649bd393840501c3ed04003d96c2886a67361c27997",
+    "source": "f3edc13114a5e71b2300735610092b14cecc886a",
+    "current": "3965a19507e1736dfd1a6239cd9b0d0b4c12df32",
+    "members": {
+      "trureturing-compiler-cache/bin/ModuleArtifactHashes.lean": "cc27340e06fe130395a71da940c676e748b41a08ee809212d33ff48944dafccf",
+      "trureturing-compiler-cache/lib/lake-seed/3965a19507e1736dfd1a6239cd9b0d0b4c12df32/tools/scripts/worktree/lean_module_shards.py": "9355bf26a58cd40a7c4aa275e34adb0512f1de0c0df5bf07ef7120c10cfd19db",
+      "trureturing-compiler-cache/lib/lake-seed/3965a19507e1736dfd1a6239cd9b0d0b4c12df32/tools/scripts/worktree/ModuleArtifactHashes.lean": "cc27340e06fe130395a71da940c676e748b41a08ee809212d33ff48944dafccf",
+      "trureturing-compiler-cache/lib/lake-seed/2357651bf339ec2e691a62f4a8dc8445a09276d4/tools/scripts/worktree/lean_module_shards.py": "8ee846ff8e15ad64c8d92f655bb01765bf1d70aecfdde52272bd250b68396250",
+      "trureturing-compiler-cache/lib/lake-seed/2357651bf339ec2e691a62f4a8dc8445a09276d4/tools/scripts/worktree/ModuleArtifactHashes.lean": "84af6c12c337b6be7158126c27f0beb59ab9544143e7c94c8ba634b62d708ae0"
+    }
+  },
+  "macos-aarch64": {
+    "sha256": "ffdd86ac11748fc378be57303c17d21b28155a34d7f660f707a0adbad728fa07",
+    "source": "f3edc13114a5e71b2300735610092b14cecc886a",
+    "current": "3965a19507e1736dfd1a6239cd9b0d0b4c12df32",
+    "members": {
+      "trureturing-compiler-cache/lib/lake-seed/3965a19507e1736dfd1a6239cd9b0d0b4c12df32/tools/scripts/worktree/ModuleArtifactHashes.lean": "cc27340e06fe130395a71da940c676e748b41a08ee809212d33ff48944dafccf",
+      "trureturing-compiler-cache/lib/lake-seed/3965a19507e1736dfd1a6239cd9b0d0b4c12df32/tools/scripts/worktree/lean_module_shards.py": "9355bf26a58cd40a7c4aa275e34adb0512f1de0c0df5bf07ef7120c10cfd19db",
+      "trureturing-compiler-cache/lib/lake-seed/2357651bf339ec2e691a62f4a8dc8445a09276d4/tools/scripts/worktree/ModuleArtifactHashes.lean": "84af6c12c337b6be7158126c27f0beb59ab9544143e7c94c8ba634b62d708ae0",
+      "trureturing-compiler-cache/lib/lake-seed/2357651bf339ec2e691a62f4a8dc8445a09276d4/tools/scripts/worktree/lean_module_shards.py": "8ee846ff8e15ad64c8d92f655bb01765bf1d70aecfdde52272bd250b68396250",
+      "trureturing-compiler-cache/bin/ModuleArtifactHashes.lean": "cc27340e06fe130395a71da940c676e748b41a08ee809212d33ff48944dafccf"
+    }
+  }
+}

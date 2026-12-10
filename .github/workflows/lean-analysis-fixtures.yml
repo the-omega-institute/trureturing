@@ -1,4 +1,4 @@
-name: Compare the historical parent producer and the independently selected managed reader
+name: Check both former Lean script members from their independent production packages
 on: workflow_dispatch
 permissions:
   actions: read
@@ -47,6 +47,23 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: math19348
+          ref: '2685dc3afdab72d8ea84d626e5f660a1ab0cb52b'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: math19625
+          ref: '244794a7b6755f7ac8567f15f76176ee0a7c1fb1'
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Install the pinned author toolchain
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        working-directory: math19348
+        run: mise -C ../subject/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Reproduce the frozen checkout and exercise its installed readers
         working-directory: subject
         env:
@@ -57,7 +74,8 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/read-census.py
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/judge-producer-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/lean-reader-replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
