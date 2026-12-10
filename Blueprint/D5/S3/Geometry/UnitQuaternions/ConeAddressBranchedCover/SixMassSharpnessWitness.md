@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSharpnessWitness.six_readings_no_higher_holder_exponent` (`✓ std3`). ∎
 
-*Citation.* The Omega Institute (2026). *Quantum Geometry, sharpness of the six-address spectral bound*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/f28cf1d1e0cbc0a08c5a1f4d63ce86aaa2a1b1c0/books/quantum-geometry/en/appendix-j.md#pf-klein64-six-mass-stability>.
+*Citation.* The Omega Institute (2026). *Quantum Geometry, sharpness of the six-address spectral bound*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/f28cf1d1e0cbc0a08c5a1f4d63ce86aaa2a1b1c0/books/quantum-geometry/en/appendix-j.md?plain=1#L217-L221>.
 
 *Commentary.*
 

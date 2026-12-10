@@ -4,7 +4,7 @@ authors: The Omega Institute
 year: 2026
 title: "Quantum Geometry, sharpness of the six-address spectral bound"
 doi: null
-url: https://github.com/the-omega-institute/trureturing-books/blob/f28cf1d1e0cbc0a08c5a1f4d63ce86aaa2a1b1c0/books/quantum-geometry/en/appendix-j.md#pf-klein64-six-mass-stability
+url: https://github.com/the-omega-institute/trureturing-books/blob/f28cf1d1e0cbc0a08c5a1f4d63ce86aaa2a1b1c0/books/quantum-geometry/en/appendix-j.md?plain=1#L217-L221
 claim: The two-column Gram family has six reading errors of quadratic order and pure-state distance of linear order, making the local exponent one half optimal.
 strata_touched:
   - D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSharpnessWitness
