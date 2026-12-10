@@ -410,6 +410,32 @@ matrix block. The larger of the two intermediate weights yields
 the bound and the weak-link example gives the matching exponent.
 [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1942)
 
+## The dimension threshold for linear quantum Markov stability
+
+Put $T_{AB}=T(\rho_{AB},\sigma_{AB})$ and define $T_{BC}$ and $T_B$
+in the same way. Here $T$ is half trace distance. Suppose each state
+has a Markov decomposition of $B$ with a one-dimensional tensor
+factor in each sector. The sectors, orientations and middle states
+can differ. The global half trace distance satisfies
+\[
+T(\rho,\sigma)\le \min\{1,d_B(T_{AB}+T_{BC}+T_B)\}
+                 \le \min\{1,3d_B\epsilon\},
+\qquad \epsilon=\max(T_{AB},T_{BC}).
+\]
+A singular value decomposition of the overlap between each pair of
+sectors puts their compressed marginal differences in compatible
+row and column bases. The larger singular value determines which
+positive link block controls the error. Summing the rectangular
+trace-norm estimates gives the dimension factor $d_B$.
+
+Every sector has a one-dimensional factor when $d_B\le3$, so the
+linear bound then holds for all exact quantum Markov states. A
+one-dimensional endpoint makes one measured marginal the whole
+state. For $d_B\ge4$ with both endpoints nontrivial, the mixed
+weak-link example in #1939 rules out a uniform linear bound.
+Thus these dimensions give the exact threshold for Lipschitz
+stability. [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1945)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,
