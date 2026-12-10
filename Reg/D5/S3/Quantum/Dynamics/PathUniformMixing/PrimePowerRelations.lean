@@ -111,33 +111,44 @@ def coefficientAudit :
 private def identityIndex : Realization coefficientSignature :=
   realize coefficientSignature (fun _ _ j => j) (fun e => nomatch e)
 
+private def periodicIndex : Realization coefficientSignature :=
+  realize coefficientSignature (fun _ ph j => j % ph.2) (fun e => nomatch e)
+
 private abbrev converseArena : Arena where
   signature := coefficientSignature
   Law R := ∀ {K : Type u} [Field K] [CharZero K]
-    {p e : ℕ} (_ : p.Prime) {ζ : K} (_ : IsPrimitiveRoot ζ (p ^ (e + 1)))
-    {P : ℚ[X]} (_ : P.degree < (p ^ (e + 1) : ℕ))
-    (_ : ∀ j < p ^ (e + 1), P.coeff j = P.coeff (R.readout () ⟨p, e⟩ j)),
+    {p h : ℕ} (_ : 0 < h) {ζ : K} (_ : ζ ^ (h * p) = 1) (_ : ζ ^ h ≠ 1)
+    {P : ℚ[X]} (_ : P.degree < (p * h : ℕ))
+    (_ : ∀ j < p * h, P.coeff j = P.coeff (R.readout () ⟨p, h⟩ j)),
     aeval ζ P = 0
 
 private theorem converseRejected_fails : ¬ converseArena.{u}.Law identityIndex := by
   intro bad
   let _ : CharZero (ULift.{u} ℚ) :=
     ⟨fun _ _ h => Nat.cast_injective (R := ℚ) (congrArg ULift.down h)⟩
-  have hζ : IsPrimitiveRoot (-1 : ULift.{u} ℚ) 2 := IsPrimitiveRoot.neg_one 0 (by decide)
-  have h := bad (K := ULift.{u} ℚ) (p := 2) (e := 0) (by decide) hζ (P := 1)
+  have hne : (-1 : ULift.{u} ℚ) ^ (1 : ℕ) ≠ 1 := by
+    intro heq
+    have hrat : (-1 : ℚ) = 1 := by simpa using congrArg ULift.down heq
+    norm_num at hrat
+  have h := bad (K := ULift.{u} ℚ) (p := 2) (h := 1) (by decide)
+    (ζ := -1) (by norm_num) hne (P := 1)
     (by norm_num) (fun _ _ => rfl)
   simp at h
 
 def converseFamily :
     Registration converseArena.{u} (type_of% @aeval_eq_zero_of_coeff_eq_coeff_mod.{u}) where
-  actual := coefficientActual
+  actual := periodicIndex
   bridge := Iff.rfl
   variation :=
     ⟨@aeval_eq_zero_of_coeff_eq_coeff_mod.{u}, identityIndex, converseRejected_fails⟩
   sensitivity :=
-    Reg.Support.SingleDependentReadout.sensitivity _ coefficientActual identityIndex
+    Reg.Support.SingleDependentReadout.sensitivity _ periodicIndex identityIndex
       converseRejected_fails
-  dependence := coefficientFamily.{u}.dependence
+  dependence := by
+    intro i
+    refine ⟨⟨2, 2⟩, 0, 1, ?_⟩
+    change (0 : ℕ) ≠ 1
+    decide
 
 private def foldActual : Realization coefficientSignature :=
   realize coefficientSignature (fun _ pe j => foldedResidue (pe.1 ^ pe.2) j)
@@ -221,24 +232,30 @@ def frequencyFamily : Registration frequencyArena (type_of% @sum_frequencies_eq_
     Reg.Support.SingleDependentReadout.sensitivity _ foldActual foldToOne frequencyRejected_fails
   dependence := foldDependence
 
+private def cardFold : Realization coefficientSignature :=
+  realize coefficientSignature (fun _ ph j => foldedResidue ph.2 j) (fun e => nomatch e)
+
 private abbrev cardArena : Arena where
   signature := coefficientSignature
-  Law R := ∀ {p e r : ℕ} (_ : p.Prime) (_ : Odd p) (_ : 1 ≤ r) (_ : r ≤ p ^ e / 2),
-    (Finset.univ.filter (fun i : PathIndex (p ^ (e + 1)) =>
-      R.readout () ⟨p, e⟩ i.val = r)).card = p
+  Law R := ∀ {p h r : ℕ} (_ : 0 < p) (_ : 1 ≤ r) (_ : 2 * r < h),
+    (Finset.univ.filter (fun i : PathIndex (p * h) => R.readout () ⟨p, h⟩ i.val = r)).card = p
 
 private theorem cardRejected_fails : ¬ cardArena.Law foldToZero := by
   intro bad
-  have h := bad (p := 3) (e := 1) (r := 1) primeThree oddThree (by decide) (by decide)
+  have h := bad (p := 2) (h := 4) (r := 1) (by decide) (by decide) (by decide)
   simp [foldToZero, realize] at h
 
 def cardFamily : Registration cardArena (type_of% @card_folded_block) where
-  actual := foldActual
+  actual := cardFold
   bridge := Iff.rfl
   variation := ⟨@card_folded_block, foldToZero, cardRejected_fails⟩
   sensitivity :=
-    Reg.Support.SingleDependentReadout.sensitivity _ foldActual foldToZero cardRejected_fails
-  dependence := foldDependence
+    Reg.Support.SingleDependentReadout.sensitivity _ cardFold foldToZero cardRejected_fails
+  dependence := by
+    intro i
+    refine ⟨⟨2, 4⟩, 1, 2, ?_⟩
+    change (1 : ℕ) ≠ 2
+    decide
 
 def converseAudit :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -255,7 +272,7 @@ def converseAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some
-    (realize coefficientSignature (fun _ pe j => j % pe.1 ^ pe.2) (fun e => nomatch e))
+    (realize coefficientSignature (fun _ ph j => j % ph.2) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -266,8 +283,8 @@ def converseAudit :
     coordinates := #[3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "domain", "body", "body", "arg", "arg"]
-      stateBinder := 10
+        "body", "body", "body", "domain", "body", "body", "arg", "arg"]
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -362,7 +379,7 @@ def cardAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some
-    (realize coefficientSignature (fun _ pe j => foldedResidue (pe.1 ^ pe.2) j) (fun e => nomatch e))
+    (realize coefficientSignature (fun _ ph j => foldedResidue ph.2 j) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -372,7 +389,7 @@ def cardAudit :
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn",
+      path := #["body", "body", "body", "body", "body", "body", "fn",
         "arg", "arg", "fn", "fn", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
