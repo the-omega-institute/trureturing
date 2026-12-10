@@ -97,7 +97,7 @@ def project_scripts(host, fx, out, spec, env):
                                  "input_sha256": sha256(data.read_bytes()).hexdigest()}
         (out/"project-script-cases.json").write_text(json.dumps({"tree": spec["selected_tree"], "rows": observations}))
 
-"""Check the historical observer consumed by ReportSupervisor and the current CI command wrapper."""
+"""Exercise both installed owners of the same historical report-consumer script."""
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -105,56 +105,33 @@ import json
 import subprocess
 
 
-def exercise_observer(host, out, spec, env):
-    evidence = spec['observer']
-    archives = evidence['archives']
-    assembly = 'StrataLint.ReportSupervisor.Tests'
-    selection = 'FullyQualifiedName~RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers'
-    with TemporaryDirectory(dir=out.parent) as temporary:
-        private = Path(temporary).resolve()
-        local = env | {'MISE_'+k+'_DIR':str(private/k.lower()) for k in ('DATA','CACHE','CONFIG','STATE')}
-        mise = ['mise','--quiet','-C',str(host/'Meta/admission-test-project')]
-        subprocess.run([*mise,'install','http:trureturing-admission'],cwd=host,env=local,check=True)
-        driver = Path(subprocess.check_output([*mise,'which','trureturing-admission','--tool','http:trureturing-admission'],cwd=host,env=local,text=True).strip()).resolve(strict=True)
-        member = driver.parent/'project-tests/report-supervisor/inputs'/evidence['path']
-        assert member.is_relative_to(private/'data') and not (host/evidence['path']).exists()
-        digest = sha256(member.read_bytes()).hexdigest()
-        assert all(digest==value for value in archives.values())
-        present = check_project(host,out,local,assembly,selection,'observer-present',13)
-        assert present['tests']==evidence['tests']
-        saved = private/'original-observer'
-        member.rename(saved)
-        try:
-            missing = check_project(host,out,local,assembly,selection,'observer-withdrawn',0)
-            errors = (out/'observer-withdrawn/stdout').read_bytes()+(out/'observer-withdrawn/stderr').read_bytes()
-            assert missing['exit'] != 0
-            assert b'runner-diagnostics.py' in errors or any(row[1]=='Failed' for row in missing['tests'].values()), errors[-1600:]
-        finally:
-            saved.rename(member)
-        recovered = check_project(host,out,local,assembly,selection,'observer-restored',13)
-        assert recovered == present
-    sf = '.github/actions/lean-compile-layer/measure.sh'
-    source = (host/'.github/workflows/ci-current.yml').read_text()
-    guard = 'if [[ "$STRATALINT_RUNNER_DIAGNOSTICS" == true ]]; then'
-    choice = source.split(guard,1)[1].split('fi',1)[0]
-    assert choice.strip().splitlines()[0].strip()=='bash '+sf+' --report "${check[@]}"'
-    assert choice.strip().splitlines()[-1].strip()=='"${check[@]}"'
-    assert sha256((host/sf).read_bytes()).hexdigest()==evidence['measurement_sha256']
-    # Use an observed child long enough to take the first resource sample.
-    business = 'sleep 2; echo observer-business; exit "$1"'
-    command = ['bash','-c',business,'actual-child']
-    current = {}
-    for code in (0,19):
-        for mode, args in [('direct',command),('observed',['bash',sf,'--report',*command])]:
-            result = subprocess.run([*args,str(code)],cwd=host,env=env,capture_output=True,timeout=45)
-            lines = result.stdout.splitlines()
-            assert result.returncode == code and lines.count(b'observer-business')==1
-            readings = [json.loads(line.split(b' ',1)[1]) for line in lines if line.startswith(b'LEAN_RUNNER_RESOURCES ')]
-            assert bool(readings)==(mode=='observed') and all(x['disk_total_bytes']>0 for x in readings)
-            current[mode+'-'+str(code)]=dict(exit=result.returncode,readings=len(readings),stdout_sha256=sha256(result.stdout).hexdigest())
-            (out/f'observer-ci-{mode}-{code}.stdout').write_bytes(result.stdout)
-            (out/f'observer-ci-{mode}-{code}.stderr').write_bytes(result.stderr)
-    (out/'observer-165.json').write_text(json.dumps(dict(tree=spec['selected_tree'],digest=digest,present=present,withdrawn=missing,restored=recovered,ci=current),indent=2)+'\n')
+def exercise_consumer(host,out,spec,env):
+    expected=spec['consumer'];path=expected['path']
+    assert not (host/path).exists() and not (host/'Meta/tools-release.json').exists()
+    with TemporaryDirectory(dir=out.parent) as tmp:
+        private=Path(tmp).resolve()
+        local=env|{'MISE_'+k+'_DIR':str(private/k.lower()) for k in ('CONFIG','DATA','CACHE','STATE')}
+        binaries={}
+        for name,tool in [('scoped-report-workspace','trureturing-compiled-judge-runtime'),('admission-test-project','trureturing-admission')]:
+            mise=['mise','--quiet','-C',str(host/'Meta'/name)]
+            subprocess.run([*mise,'install','http:'+tool],cwd=host,env=local,check=True)
+            executable=Path(subprocess.check_output([*mise,'which',tool,'--tool','http:'+tool],cwd=host,env=local,text=True).strip()).resolve(strict=True)
+            assert executable.is_relative_to(private/'data')
+            binaries[name]=executable.parent
+        members={'ReportSupervisor':binaries['scoped-report-workspace']/path,'WorkflowScript':binaries['admission-test-project']/'project-tests/workflow'/path}
+        observations={}
+        for name,member in members.items():
+            bound=expected['cases'][name];selection=bound['filter'];tests=bound['tests'];assembly='StrataLint.'+name+'.Tests'
+            assert sha256(member.read_bytes()).hexdigest()==expected['digest'] and member.is_file()
+            present=check_project(host,out,local,assembly,selection,name+'-present',len(tests));assert present['tests']==tests
+            temp=private/('withheld-'+name);member.rename(temp)
+            try:
+                missing=check_project(host,out,local,assembly,selection,name+'-withheld',0)
+                assert missing['exit']!=0
+            finally:temp.rename(member)
+            restored=check_project(host,out,local,assembly,selection,name+'-restored',len(tests));assert restored==present
+            observations[name]=dict(present=present,withheld=missing,restored=restored,digest=sha256(member.read_bytes()).hexdigest())
+    (out/'consumer-164.json').write_text(json.dumps(dict(tree=spec['selected_tree'],cases=observations),indent=2)+'\n')
 
 assert git("rev-parse","HEAD")==spec["original"]
 git("update-ref","refs/remotes/origin/dev",spec["base"])
@@ -165,6 +142,9 @@ assert git("rev-parse","HEAD^{tree}")==spec["predecessor_tree"]
 apply("germ-113-install.b64",spec["previous_tree"])
 apply(spec["states"]["selected"]["patch"],spec["selected_tree"])
 spec=json.loads((fx/"observer-binding.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==spec["previous_tree"]
+apply(spec["states"]["selected"]["patch"],spec["selected_tree"])
+spec=json.loads((fx/"consumer-binding.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}")==spec["previous_tree"]
 base=git("rev-parse","HEAD")
 observed={}
@@ -180,7 +160,7 @@ for label,state in spec["states"].items():
         diagnostics=sorted(v.decode() for v in (run.stdout+b"\n"+run.stderr).splitlines() if v.startswith(b"FILEMAP-"))
         assert run.returncode==2 and diagnostics==state["diagnostics"]
     if label=="selected":
-        exercise_observer(host,out,spec,env)
+        exercise_consumer(host,out,spec,env)
     assert not git("status","--porcelain") and not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
     observed[label]=dict(tree=state["tree"],count=len(state["diagnostics"]),cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=observed)))

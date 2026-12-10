@@ -1,4 +1,4 @@
-name: Verify the original observer on the cumulative retirement tree
+name: Verify the released scoped report consumer and its historical callers
 on: workflow_dispatch
 permissions:
   actions: read
