@@ -1,0 +1,555 @@
+diff --git a/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.md b/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.md
+index f91249405118a73107c7cd95d06975d6f8717c6b..2b3d8ed54d19ab2ae5fbe71b9b989a15d9628b99 100644
+--- a/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.md
++++ b/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.md
+@@ -4,7 +4,7 @@
+
+ The generated L2c certificate encloses all sixty-one modes at the frozen candidate, assembles the center norm and derivative margins, and closes the prime-two golden local-factor zero obligation.
+
+-The in-repo generator tools/scripts/agent/germ_jet_certificate.py emits this module deterministically; --check regenerates and byte-compares it. Its 61-row rational table has columns termReLo/Hi, termImLo/Hi, derivReLo/Hi, and derivImLo/Hi for v = 0,...,60. Exact assembly gives center real interval [-6.898169e-12,-6.8981e-12], center imaginary interval [2.75425869e-10,2.75425943e-10], additive norm bound 17645257/62500000000000000 = 2.82324112e-10, and derivative-real lower bound 1877338029556539187/10^18 = 1.877338029556539187.
++From the checkout root, regenerate and byte-compare this module with `mise -C Meta/germ-jet-certificate exec http:trureturing-germ-jet-certificate -- /usr/bin/env -C ../.. trureturing-germ-jet-certificate --modes 0-60 --output D5/S3/Analytic/GermWindow/GermZeroCertificate.lean --metadata METADATA_JSON --check`. Replace METADATA_JSON with an output path and omit --check to write the Lean module and rational metadata. Its 61-row rational table has columns termReLo/Hi, termImLo/Hi, derivReLo/Hi, and derivImLo/Hi for v = 0,...,60. Exact assembly gives center real interval [-6.898169e-12,-6.8981e-12], center imaginary interval [2.75425869e-10,2.75425943e-10], additive norm bound 17645257/62500000000000000 = 2.82324112e-10, and derivative-real lower bound 1877338029556539187/10^18 = 1.877338029556539187.
+
+ **Theorem 1.1 (The 61-mode truncation is smaller than four times 10^{-10}).**
+
+@@ -40,7 +40,7 @@ $$\exists z \in \mathbb{C},\; z \in \operatorname{ball}\left(c, \frac{1}{10^{8}}
+
+ *Commentary.*
+
+-This bind-only closure combines the generated center norm and derivative bounds with the frozen L2a curvature theorem and the L1 center-jet reduction. It closes G-c: the p = 2 golden local factor has a zero within 10^{-8} of c approximately 0.23815 + 5.25671 i. This is the kernel refutation of addendum ten's claim of no cancellation in the window. It says nothing about RH itself.
++The proof combines the generated center norm and derivative bounds with the frozen L2a curvature theorem and the L1 center-jet reduction. It closes G-c: the p = 2 golden local factor has a zero within 10^{-8} of c approximately 0.23815 + 5.25671 i. This is the kernel refutation of addendum ten's claim of no cancellation in the window. It says nothing about RH itself.
+
+ ## References
+
+diff --git a/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.scribe.cs b/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.scribe.cs
+index 54c3b403b6a8f356bd37735796c0dc6e5f1b8c88..11092aa504a92980546dacb63f21bf7b46b49f66 100644
+--- a/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.scribe.cs
++++ b/Blueprint/D5/S3/Analytic/GermWindow/GermZeroCertificate.scribe.cs
+@@ -17,9 +17,12 @@ internal sealed class GermZeroCertificateDocument
+         H("Generated Golden Germ Zero Certificate"),
+         Blocks(
+             Paragraph(Text(
+-                "The in-repo generator tools/scripts/agent/germ_jet_certificate.py emits "
+-                    + "this module deterministically; --check regenerates and byte-compares "
+-                    + "it. Its 61-row rational table has columns termReLo/Hi, termImLo/Hi, "
++                "From the checkout root, regenerate and byte-compare this module with `"
++                    + "mise -C Meta/germ-jet-certificate exec http:trureturing-germ-jet-certificate -- "
++                    + "/usr/bin/env -C ../.. trureturing-germ-jet-certificate --modes 0-60 "
++                    + "--output D5/S3/Analytic/GermWindow/GermZeroCertificate.lean --metadata METADATA_JSON --check`. "
++                    + "Replace METADATA_JSON with an output path and omit --check to write "
++                    + "the Lean module and rational metadata. Its 61-row rational table has columns termReLo/Hi, termImLo/Hi, "
+                     + "derivReLo/Hi, and derivImLo/Hi for v = 0,...,60. Exact assembly gives "
+                     + "center real interval [-6.898169e-12,-6.8981e-12], center imaginary "
+                     + "interval [2.75425869e-10,2.75425943e-10], additive norm bound "
+@@ -47,7 +50,7 @@ internal sealed class GermZeroCertificateDocument
+                 "germLocalFactor_two_has_zero_near_candidate",
+                 NearbyZeroFormula(),
+                 "The prime-two golden local factor has a nearby zero",
+-                "This bind-only closure combines the generated center norm and derivative "
++                "The proof combines the generated center norm and derivative "
+                     + "bounds with the frozen L2a curvature theorem and the L1 center-jet "
+                     + "reduction. It closes G-c: the p = 2 golden local factor has a zero "
+                     + "within 10^{-8} of c approximately 0.23815 + 5.25671 i. This is the "
+diff --git a/Makefile b/Makefile
+index a80f35c256ad4c9d886db1759ef421b419bf5b51..256c9eacf0dc71e9b8922e365e174731e15ef88f 100644
+--- a/Makefile
++++ b/Makefile
+@@ -109,7 +109,7 @@ $(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean
+ # These local commands invoke the Reg manifest judge or the Lean module inventory.
+ # Release transport and playbook tests run Make in repositories with their own Reg configuration.
+ ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
+-ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj,$(value TEST_PROJECT)),)
++ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.Tests/StrataLint.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj,$(value TEST_PROJECT)),)
+ test-project: project_test_env := -u TRURETURING_REG_CONFIG_DIR
+ endif
+ endif
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index 4793763839f567a28fc8504a0a427b54b4a9b799..fefa2551071e5931111483eb7b54ddddf31c6173 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -459,6 +459,7 @@ files = [
+   { pattern = "Meta/frozen-refresh/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/frozen-workspace/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/generality/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/germ-jet-certificate/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/headroom-input.json", kind = "data", admission_plane = "judge", produced_by = "none", consumed_by = ["trureturing-tool-headroom"], verified_by = ["trureturing-tool-headroom"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/headroom-input.rows.json", kind = "data", admission_plane = "judge", produced_by = "none", consumed_by = ["trureturing-tool-headroom"], verified_by = ["trureturing-tool-headroom"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/host-clean-all/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -469,7 +470,9 @@ files = [
+   { pattern = "Meta/inspector-manifests/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/journal-fetch/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/judge-cache-index/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/judge-surface/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/lane-brief/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/lane-occupancy/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/lean-build-workspace/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/lean-cache-ensure/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/lean-cache-prepare/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -484,6 +487,8 @@ files = [
+   { pattern = "Meta/local-test-history/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/manifest-route/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/mirror-findings/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/oeis-mining/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/oeis-prior-art/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/omega-audit-collection/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/omega-audit-profile/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/omega-audit-restore/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -520,6 +525,7 @@ files = [
+   { pattern = "Meta/report-prepare-workspace/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/report-prepare/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/report-worker-managed-lean/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/repository-prior-art/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/required-job-checkout/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/review-briefs/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/review-preparation/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -532,6 +538,7 @@ files = [
+   { pattern = "Meta/scribe-emit/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/scribe-fetch/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/scribe-publish/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/scribe-test-project/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/selected-job-checkout/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/serial-lean/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/source-tool-route/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -545,6 +552,7 @@ files = [
+   { pattern = "Meta/tool-source-headroom/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/tools-help/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/tools-retirement/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/truth-test-project/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/verification-indexed-runtime/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/verification-indexed-writer/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/verification-previous-base/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -623,10 +631,12 @@ files = [
+   { pattern = "docs/GOVERNANCE.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source", digestion_source = true },
+   { pattern = "docs/VISION.md", kind = "data", admission_plane = "content", produced_by = "none", consumed_by = ["reader"], verified_by = ["SnapshotDecoder"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "docs/assets/inquiry-cycle.svg", kind = "data", admission_plane = "content", produced_by = "none", consumed_by = ["reader"], verified_by = ["SnapshotDecoder"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "docs/deposit-brief.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["agent"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "docs/develop/spec/golden-ledger-repo-spec.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["agent"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "docs/develop/spec/lean_single_compile_intrinsic_information_escape_theory_and_spec.md", kind = "data", admission_plane = "content", produced_by = "none", consumed_by = ["agent"], verified_by = ["SnapshotDecoder"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "docs/develop/spec/trureturing_engineering_optimization_v1.md", kind = "data", admission_plane = "content", produced_by = "none", consumed_by = ["agent"], verified_by = ["SnapshotDecoder"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "docs/implementation-brief.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["agent"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "docs/probe-brief.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["agent"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "global.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "lake-manifest.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "lakefile.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["Lean"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -706,10 +716,6 @@ files = [
+   { pattern = "tools/StrataLint.sln", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/TOWER.yaml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["StrataLint"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/Trureturing.Truth/**", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/benchmarks/cgroup_launch.c", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "make-gate"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/benchmarks/request_cgroup.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "make-gate"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/benchmarks/scoped_report.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "make-gate"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/consumer/*.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/lean-inspector-interface/**/*.lean", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["Lean"], verified_by = ["lean-inspector"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/lean-inspector-interface/lake-manifest.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["Lean"], verified_by = ["lean-inspector"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/lean-inspector-interface/lakefile.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["Lean"], verified_by = ["lean-inspector"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -772,7 +778,6 @@ files = [
+   { pattern = "tools/scripts/**/*.c", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/**/*.lean", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/**/*.metal", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/**/*.txt", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/*/**/*.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/await.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/batch_pr.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -784,18 +789,14 @@ files = [
+   { pattern = "tools/scripts/agent/frozen-dependencies.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/frozen-refresh.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/gen-judge-surface-git-options.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/germ_jet_certificate.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/gpu5040/README.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/header-check.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/inflight_mods.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/integration-mirror.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/land.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/lane_free.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/lean-exclusive.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/merge-gate.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/oeis-prior-art.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/oom-guard.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/openproblem/SCREENED-OUT.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/common.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/stageb_prep.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/chains/from-mirror.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -834,32 +835,23 @@ files = [
+   { pattern = "tools/scripts/agent/prime_slab_cpu.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/prime_slab_search.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/prime_slabs/CPU.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["reader"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/prior-art.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/scan-template-check.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/seat/dispatch.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/seat/sshx-runner-lib.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/sl030-real-surface.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/test_prime_slab_search.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/test_xi_quantization.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/xi_quantization.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/clean-lanes.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/compiled-judge-test.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/dotnet-build.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/dotnet-test.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/host-cleanup.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/lean-fork-contribute/assets/*", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/lean-fork-contribute/scripts/*.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/lean-report-pair.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/lib/maintenance-log-lib.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/lib/resource-observation-lib.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/local-harness-gate.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/maintenance_log.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/report/lean-report-input.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/report/lean-report-selection.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/report/packages.lock.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/report/report-consumer.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/report/report-supervisor.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/report/runner-diagnostics.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/scribe-release.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/scribe.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/stratalint-selftest.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -869,12 +861,7 @@ files = [
+   { pattern = "tools/scripts/workflow/ci_contract.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "make-gate"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/workflow/ci_detect.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions"], verified_by = ["GitHub-Actions"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/workflow/ci_pr_lean.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "make-gate"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/workflow/elan-cache-inventory.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/workflow/install-lean-toolchain.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/workflow/judge-lean-producer.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/workflow/playbook-workflows.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/workflow/scribe-content-checks.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/workflow/scribe-scope-paths.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/worktree-init.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/worktree/cache_material.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/worktree/lean-cache-ensure.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -913,55 +900,12 @@ files = [
+   { pattern = "tools/scripts/worktree/worktree_pool.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/worktree/worktree_preservation.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/worktree/worktree_protocol.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/worktree/worktree_publication.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/BannedApiCompileFailProof/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/BannedApiCompileFailProof/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/BannedApiCompileFailProof/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/CompileFailProof/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/CompileFailProof/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/Directory.Build.props", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/lean_report_selection_fixture.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/Native/cache_interrupt_contract.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/Native/lean_report_scoped_fixture.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/Native/shared_artifact_cache.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanCacheScript.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanCacheScript.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanCacheScript.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanReportScript.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanReportScript.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanReportScript.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_support.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Tests/packages.lock.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_cleanup_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_reclaim_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_remnant_isolation_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_remnant_recovery_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_remnant_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/maintenance_log_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/Fixtures/*.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/Trureturing.Truth.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/Trureturing.Truth.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/Trureturing.Truth.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+ ]
+ [residence_policy]
+ case_id = "RESIDENCE-EPOCH"
+diff --git a/Meta/admission-test-project/mise.toml b/Meta/admission-test-project/mise.toml
+index 71311f9254eebc647edc1ba756c9dd7c02ff6c28..fcf542696d7155065116647d5080d0087351259a 100644
+--- a/Meta/admission-test-project/mise.toml
++++ b/Meta/admission-test-project/mise.toml
+@@ -1,15 +1,15 @@
+-# Source d22928f5346c5b58f51644fff5e6a961ec8243a1
++# Source f3929142478cc394c5dddb44489bea23e36f3d2f
+ [tools."http:trureturing-admission"]
+-version = "0.1.0-alpha.64.pr.354"
++version = "0.1.0-alpha.70.pr.376"
+
+ [tools."http:trureturing-admission".platforms.linux-x64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.64.pr.354/trureturing-admission-linux-x86_64.tar.gz"
+-checksum = "sha256:9b884c729781ceaae8c7dc159b25e22c4d3f54942289002cdc409c724154f7e6"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.70.pr.376/trureturing-admission-linux-x86_64.tar.gz"
++checksum = "sha256:a294c428feba4ec73b810817b24b14584bf196d4ee1bed73f17d56e5b908e2fa"
+
+ [tools."http:trureturing-admission".platforms.linux-arm64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.64.pr.354/trureturing-admission-linux-aarch64.tar.gz"
+-checksum = "sha256:8c7ccdf1bddf032d792de1b3542ab2161a64ff0ad3aa918513741a1025eebbef"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.70.pr.376/trureturing-admission-linux-aarch64.tar.gz"
++checksum = "sha256:9c5db3320e8de63a476f2b2371e5699c43e43113ffbc140f98ee1d8d6bd1b759"
+
+ [tools."http:trureturing-admission".platforms.macos-arm64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.64.pr.354/trureturing-admission-macos-aarch64.tar.gz"
+-checksum = "sha256:2084d66354b4560c3e0a450470c58231cac343c06f3646088bb6a43ac05e64d0"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.70.pr.376/trureturing-admission-macos-aarch64.tar.gz"
++checksum = "sha256:d0e08cc54023be7d4390e006fe1abc79a1abf0131f16aaeaf141f3fb9056cb96"
+diff --git a/Meta/germ-jet-certificate/mise.toml b/Meta/germ-jet-certificate/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..159ee600cbd8854c318ffda9db0c4b5a8b7642be
+--- /dev/null
++++ b/Meta/germ-jet-certificate/mise.toml
+@@ -0,0 +1,17 @@
++# Source 1b76798f3a100d0a9ec8c2fdf1a281db1f1f49ec
++[tools."http:trureturing-germ-jet-certificate"]
++version = "0.1.0-alpha.2.pr.2876"
++bin = "trureturing-germ-jet-certificate"
++headers = { "Cache-Control" = "no-cache" }
++
++[tools."http:trureturing-germ-jet-certificate".platforms.linux-arm64]
++url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/germ-jet-certificate-v0.1.0-alpha.2.pr.2876/trureturing-germ-jet-certificate-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:e260276ae75c79df97260c5ba9ef1064d1555cc03ec46efc0e1ba5b5d9378c75"
++
++[tools."http:trureturing-germ-jet-certificate".platforms.linux-x64]
++url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/germ-jet-certificate-v0.1.0-alpha.2.pr.2876/trureturing-germ-jet-certificate-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:f75116f803004056bdbfe21e4121f3c018b3f9b58c4df1cc3fd7885d622722be"
++
++[tools."http:trureturing-germ-jet-certificate".platforms.macos-arm64]
++url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/germ-jet-certificate-v0.1.0-alpha.2.pr.2876/trureturing-germ-jet-certificate-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:c755f53cb3d1f2f6f4aba7ffbf2acfb05a79556eafb621a91a437276d8b37ad2"
+diff --git a/Meta/judge-surface/mise.toml b/Meta/judge-surface/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5bfb344aa30e2c210b19b30810ab814e6894c55
+--- /dev/null
++++ b/Meta/judge-surface/mise.toml
+@@ -0,0 +1,17 @@
++# Source 1d2ffb799775e832956a4ef19e187f5204967e7e
++[tools."http:trureturing-judge-surface"]
++version = "0.1.0-alpha.1.pr.373"
++bin = "trureturing-judge-surface"
++headers = { "Cache-Control" = "no-cache" }
++
++[tools."http:trureturing-judge-surface".platforms.linux-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/judge-surface-v0.1.0-alpha.1.pr.373/trureturing-judge-surface-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:d3f343779cb389e86459c68f12f62aa8b7eed76758a1f69c5fb3fbd0375cc5f8"
++
++[tools."http:trureturing-judge-surface".platforms.linux-x64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/judge-surface-v0.1.0-alpha.1.pr.373/trureturing-judge-surface-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:e2efa0e88f93cafd49fb285ef95df66a98c778746b10df2c7ef9cfd2a6a0b377"
++
++[tools."http:trureturing-judge-surface".platforms.macos-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/judge-surface-v0.1.0-alpha.1.pr.373/trureturing-judge-surface-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:b24c5f72d5e95dd9766ea66d15a0d41c9dc01939c6c29af1a22e6300da39d31d"
+diff --git a/Meta/lane-occupancy/mise.toml b/Meta/lane-occupancy/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..7004cd5c5e0312a6ee71ed01277b53568e7f6753
+--- /dev/null
++++ b/Meta/lane-occupancy/mise.toml
+@@ -0,0 +1,17 @@
++# Source 949f4573b085106c9b104bc75c5fcbfc06b5e459
++[tools."http:trureturing-lane-occupancy"]
++version = "0.1.0-alpha.1.pr.375"
++bin = "trureturing-lane-occupancy"
++headers = { "Cache-Control" = "no-cache" }
++
++[tools."http:trureturing-lane-occupancy".platforms.linux-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/lane-occupancy-v0.1.0-alpha.1.pr.375/trureturing-lane-occupancy-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:6afd4fa92409b0198ee738d80b60c32c45dc3a8410a1a11fcc3814022b758687"
++
++[tools."http:trureturing-lane-occupancy".platforms.linux-x64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/lane-occupancy-v0.1.0-alpha.1.pr.375/trureturing-lane-occupancy-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:7a501f04acb14a00b7f2ac8e1d958734000bb7e125a9b55fb361d3ccb102b0f0"
++
++[tools."http:trureturing-lane-occupancy".platforms.macos-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/lane-occupancy-v0.1.0-alpha.1.pr.375/trureturing-lane-occupancy-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:b4715e54784afacf0e0e7624b18b8f9409ccbcf6489862d9640405ebabf9f02a"
+diff --git a/Meta/oeis-mining/mise.toml b/Meta/oeis-mining/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..89d3776c8c6fc10c5f90e782c0681f10908f627b
+--- /dev/null
++++ b/Meta/oeis-mining/mise.toml
+@@ -0,0 +1,17 @@
++# Source f0a8223c49c50549e8203044ed9f565846c70e9c
++[tools."http:trureturing-candidate-mine"]
++version = "0.1.0-alpha.2.pr.355"
++bin = "trureturing-prereg-readings"
++headers = { "Cache-Control" = "no-cache" }
++
++[tools."http:trureturing-candidate-mine".platforms.linux-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.2.pr.355/trureturing-prereg-readings-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:9029d82fb1113e109bf81b2d6b78662d0498b8939d78fb57dc8277fd0dc892c9"
++
++[tools."http:trureturing-candidate-mine".platforms.linux-x64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.2.pr.355/trureturing-prereg-readings-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:c1d84a0d87d9b55837b41e103b95e731a53e898caa25d8947180d7c026b0eca0"
++
++[tools."http:trureturing-candidate-mine".platforms.macos-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.2.pr.355/trureturing-prereg-readings-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:4e1524047fc47835b725af7ea54a214d6133ca657b21de0e5d59e2551a44137d"
+diff --git a/Meta/oeis-prior-art/mise.toml b/Meta/oeis-prior-art/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a8b2836d20f0a00512efaf8817bcfcce0696fc9
+--- /dev/null
++++ b/Meta/oeis-prior-art/mise.toml
+@@ -0,0 +1,17 @@
++# Source 203682afc90ccd07bb17d172e054488c2c1a7197
++[tools."http:trureturing-external-prior-art"]
++version = "0.1.0-alpha.3.pr.358"
++bin = "trureturing-prereg-readings"
++headers = { "Cache-Control" = "no-cache" }
++
++[tools."http:trureturing-external-prior-art".platforms.linux-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.3.pr.358/trureturing-prereg-readings-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:71a613025768766fec9d8e2436269f023ebf7150e138d888498aedf72292bf22"
++
++[tools."http:trureturing-external-prior-art".platforms.linux-x64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.3.pr.358/trureturing-prereg-readings-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:240b2d58a6ee37306a85d7813e981d2a78375bf1dc2ce2dea4059a869d77ad03"
++
++[tools."http:trureturing-external-prior-art".platforms.macos-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.3.pr.358/trureturing-prereg-readings-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:5adb1a2806509870e2cdbbca2ec64fdb616882e8462e5b8ce27b2d660f00c355"
+diff --git a/Meta/repository-prior-art/mise.toml b/Meta/repository-prior-art/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..39dd1ffbd54b1712f11db524f22c3a8c566efce5
+--- /dev/null
++++ b/Meta/repository-prior-art/mise.toml
+@@ -0,0 +1,17 @@
++# Source fed11b1248e8ab983a764502e9b1d8024cbb9b54
++[tools."http:trureturing-repository-prior-art"]
++version = "0.1.0-alpha.4.pr.361"
++bin = "trureturing-prereg-readings"
++headers = { "Cache-Control" = "no-cache" }
++
++[tools."http:trureturing-repository-prior-art".platforms.linux-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.4.pr.361/trureturing-prereg-readings-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:47e0ba29f7040f794fa873ac34e16a8df0c6e65e6598095483365948a89aaaa2"
++
++[tools."http:trureturing-repository-prior-art".platforms.linux-x64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.4.pr.361/trureturing-prereg-readings-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:8e8a78ce7e18416ed73e61c51f72a4dcab7494813ba138075a13b32e2a27b0fb"
++
++[tools."http:trureturing-repository-prior-art".platforms.macos-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.4.pr.361/trureturing-prereg-readings-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
++checksum = "sha256:5bddfd2023e3ce4e21c6c6186e1f22944fdc4882870eab7244f00e2e8b3ded61"
+diff --git a/Meta/scribe-test-project/mise.toml b/Meta/scribe-test-project/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..6733bd7901df54b7d7b9bb38d49249797db8437d
+--- /dev/null
++++ b/Meta/scribe-test-project/mise.toml
+@@ -0,0 +1,4 @@
++[tools."http:trureturing-scribe-tests"]
++version = "scribe-project-tests-v0.1.0-alpha.1.pr.173"
++url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-project-tests-v0.1.0-alpha.1.pr.173/trureturing-scribe-tests.tar.gz"
++checksum = "sha256:8f68afa329e749fc80e08719b61ea17d1cd96997b47aa406c347c4d5f47c046f"
+diff --git a/Meta/truth-test-project/mise.toml b/Meta/truth-test-project/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dc6423462d3fb0dffeb57ef4b05798930b62a7a
+--- /dev/null
++++ b/Meta/truth-test-project/mise.toml
+@@ -0,0 +1,4 @@
++[tools."http:trureturing-truth-tests"]
++version = "truth-project-tests-v0.1.0-alpha.1.pr.170"
++url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/truth-project-tests-v0.1.0-alpha.1.pr.170/trureturing-truth-tests.tar.gz"
++checksum = "sha256:845097f79fd69ffb97d5e26341806aa1e1a6e0272ca9d569ab1b72f71d68dfe3"
+diff --git a/docs/CONTRIBUTING.md b/docs/CONTRIBUTING.md
+index 1492edcd6e354a472e8cbaca8195e7a64085acc8..17205f974a73d1966888e21e4fd14aedf4bbe1c3 100644
+--- a/docs/CONTRIBUTING.md
++++ b/docs/CONTRIBUTING.md
+@@ -120,6 +120,8 @@ existing `Preregister: <exact target>` and `Research unit: <exact target>` title
+ and the relevant research workflow's body fields.
+ [Research workflow](../skills/autonomous-research/SKILL.md#3-preregister-probes-and-choose-one-unit)
+
++When preparing a research assignment, use the brief for the work being assigned. [Probe brief](probe-brief.md) · [Implementation brief](implementation-brief.md) · [Deposit brief](deposit-brief.md)
++
+ Start with provenance and identify the affected path, declaration or workflow.
+ For a bug, include the commit, environment, smallest reproducing command or input,
+ expected behavior and observed output or exit code. For a mathematical mismatch,
+@@ -554,6 +556,8 @@ offline. Package analyzers come from the API's locked build. Release resource
+ generation uses its separate full-corpus path.
+
+ Keep each PR focused. [Current policy](../CLAUDE.md#75-base-判官永久禁令与-sl-030-边界)
++
++After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
+ permits a coherent PR to include both content and its checking rules. FILEMAP
+ still selects each path's required checks; mixed scope waives none. Different
+ classifications for `README.md` and this guide do not themselves require
+diff --git a/docs/deposit-brief.md b/docs/deposit-brief.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d18159c11659c5062de975f9ae400fd28b8906d0
+--- /dev/null
++++ b/docs/deposit-brief.md
+@@ -0,0 +1 @@
++For an assigned theory atom, read the source text and current coverage in the trureturing-source-theories checkout. Search the main repository and upstream Lean libraries for existing declarations and verify their hypotheses. Complete new formal work with the main repository’s codex-formalize skill and freeze it with make deposit GID=<declaration>. Record a coverage edge in trureturing-source-theories against the published frozen declaration.
+diff --git a/docs/probe-brief.md b/docs/probe-brief.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b367416b4b1affe2cb495e6c170009e71138964
+--- /dev/null
++++ b/docs/probe-brief.md
+@@ -0,0 +1,40 @@
++- **落盘纪律(放在 brief 最前,不放最后)**:
++  **每答完一问、每拿到一批检索读数、每验过一个 Lean 片段,就 `git commit` + `git push`。
++  报告边做边写,不要攒到最后。**
++
++  案由(2026-09-09 实测,两席同时死于同一次载体网络断流
++  `stream disconnected before completion: Transport error … error decoding response body`,
++  `carrier_exit: 1` / `CARRIER_EXIT_NONZERO`):
++  · brief 里写了每步推送的那席(implementation)**保住 3 个已推送提交**;
++  · 没写的那席(`alpha-mean-probe-0909`,thinking 阶段)跑了 **1,971 s**,
++    远端分支数 **0**,一无所有 —— 它的判形结论只剩最后几条 agent message 里的片段。
++  **探针的中间产物同样是几十分钟的工作**,而且「报告最后写」使**最脆的一段恰好排在最后**。
++  故本条不分阶段:实施 / 探针 / 筛选 / 地图席**一律适用**。
++
++  **辨析(与 openproblem Stage A 的「STOP HERE, 不 commit」不冲突)**:
++  那条禁的是**过 deposit/cover 门之前不要冻结与开 PR**,针对的是同一 worktree 里
++  待镜像核对的三个新文件;本条要求的是**把已完成的中间产物推到远端分支留痕**。
++  凡 brief 明写某阶段不得提交(Stage A 一类),以该 brief 为准,但报告仍须边做边写。
++
++- **判形报告的最低字段(探针席交付物,不是可选项)**:
++  逐条公开定理的 `proof_shape`(bind-only / content)、直接冻结依赖(GID + `statement_id`)、
++  `escape_witness`(或 `null`)、`admission_basis`;
++  判 content 者**必须点名**是哪一条见证,并对照第 3.2 条四项(依赖闭包内 / 非投影可得 /
++  非定义等价 / 活推导路径)逐项作答。**点不出满足四项的见证即 bind-only。**
++
++- **第 1 条硬要求恒为**:先尝试**只用**钉版 Mathlib 直接实例化 + 冻结件投影 + 规范化改写
++  (含 `sq_nonneg` + `linarith only`)重证目标,**成功即如实记 `bind-only`;仓内 atom 靶则停手报告、不建模块;预登记的外部具名开放问题靶(CLAUDE.md 第 3.2 条「开放问题结算依据」)不停手——如实报 `proof_shape: bind-only`、`escape_witness: null`、`admission_basis: open-problem-resolution`,继续建模块、提交并推送**。
++  **探针席的价值在尽早判掉,不在做出东西** —— 自报 `likely-bind-only` / `escape_witness: null`
++  就是一次有效交付。
++
++- **检索纪律**:仓内一律 `git grep -P` 或 `rg`;
++  **`git grep -E` 不支持 `\b`,会静默零命中**(2026-09-02 实测:据此公开写下「无撞题」,
++  真数是 Nyman=3 / Gram=76)。阳性对照必须带**同样的正则特性**,命令与命中数一并入报告。
++
++- **接口须实查冻结树**:「dev 上有」≠「已冻结」。
++  称某接口可接,须给 `Golden/Frozen/state/**` 下的 GID + `statement_id` + **作用域限制**;
++  接不上就写 `none`。
++
++- **未主张栏(必填)**:明确写出本席**未**主张什么 ——
++  未证该目标、未主张可证、未主张检索穷尽、未主张与更大命题(如 RH)有任何蕴含关系。
++  凡未真正打开的页面标 `ASSUMED-UNVERIFIED`(第 2.9 条:不把未测之事包装成判断送出去)。
+diff --git a/skills/autonomous-research/SKILL.md b/skills/autonomous-research/SKILL.md
+index 099ad60377bf8f00c095d2a7978487ae75df98d0..dba7b422e86980cf66556991465367fdeed776ce 100644
+--- a/skills/autonomous-research/SKILL.md
++++ b/skills/autonomous-research/SKILL.md
+@@ -17,7 +17,7 @@ Read `CLAUDE.md`, `agents/CONTEXT.md` and the applicable owner below before exec
+
+ Fix the round's time/resource budget, deadline and stopping conditions before searching. For a continuing research line, bound this round's contribution without replacing the line's preregistered success and stopping criteria with an hourly deadline.
+
+-Observe the current branch, immutable base, working changes, in-flight PRs and CI, open preregistration issues, `Problems/` dossiers, `Library/`, existing `D5/` results and relevant research-line obstacles. Use `git status --short`, `git rev-parse HEAD`, `gh pr list --state open`, `gh issue list --state open --search 'Preregister in:title'`, and the selected PR's target branch, head and check rollup from one `gh pr view <number> --json baseRefName,headRefOid,statusCheckRollup` response as applicable. Check query limits/pagination before claiming an exhaustive screen. Unavailable queries are named missing readings, not empty work queues. Respect other worktrees and live workers under `CLAUDE.md` §§5.11, 6.1.
++Observe the current branch, immutable base, working changes, in-flight PRs and CI, open preregistration issues, `Problems/` dossiers, `Library/`, existing `D5/` results and relevant research-line obstacles. Use `git status --short`, `git rev-parse HEAD`, `gh pr list --state open`, `gh issue list --state open --search 'Preregister in:title'`, and the selected PR's target branch, head and check rollup from one `gh pr view <number> --json baseRefName,headRefOid,statusCheckRollup` response as applicable. Check query limits/pagination before claiming an exhaustive screen. Unavailable queries are named missing readings, not empty work queues. Respect other worktrees and live workers under `CLAUDE.md` §§5.11, 6.1. Before assigning another Codex seat, check its worktree from the checkout root with `mise -C Meta/lane-occupancy exec http:trureturing-lane-occupancy -- /usr/bin/env -C "$PWD" trureturing-lane-occupancy LANE_DIRECTORY`. An occupied lane reports its current branch and exits 1. An idle lane exits 0.
+
+ On Linux x86_64 or macOS arm64 with mise, use the pinned chrono-pr for trureturing PRs targeting `dev`. On first use, run `mise trust .config/mise/conf.d/chrono-pr.toml` and `mise install http:chrono-pr` from the repository root. Query once with `mise exec -- chrono-pr pr-status --pr <number> --head-sha <observed-head>`. For an integration branch whose required checks match the host configuration, append `--base <observed-base>` using the target branch from the same GitHub response. Record the JSON `outcome` and available `checks`. Exit 0 reports success, 1 failure, closure or conflict, 2 an unavailable result, 3 pending, and 4 a changed head. For branches with different or unconfirmed requirements and hosts without the pinned tool, use the head and check rollup from the same GitHub response. Record missing or incomplete checks as unavailable.
+
+@@ -78,7 +78,7 @@ When consuming a registered successor, cite its source unit/result and exact can
+ | --- | --- |
+ | Repository-first reasoning, exact applications, premise bridges and ordinary explanation | `skills/formal-thinking-and-answer/SKILL.md`; use its evidence and retention rules. |
+ | New admissible Lean/Scribe content, atom lookup, freezing and coverage | `skills/codex-formalize/SKILL.md`; it owns the canonical make doors and does not require a theory volume first. |
+-| External named open problem | `CLAUDE.md` §3.6 and [the open-problem guide](https://github.com/the-omega-institute/trureturing-tools/blob/393ccc174cf7bb1d0586f7f2e18c302da3b47127/tools/scripts/agent/openproblem/README.md): first-tier problems use probe, Stage A, pre-freeze form/mirror checks, Stage B and independent three-seat review. From the checkout root, with the session's existing `OP_SCRATCH` directory set, run `mise -C Meta/stage-a-brief exec http:trureturing-scribe-stage-a -- /usr/bin/env -C "$PWD" trureturing-scribe add-base-blocks [--base SOURCE] FILE…` to add missing public-surface, import and provenance sections to existing Stage A briefs. From the checkout root, generate the implementation-seat brief with `mise -C Meta/lane-brief exec http:trureturing-scribe-lane-brief -- /usr/bin/env -C "$PWD" trureturing-scribe lane-brief SCRATCH SPEC.json`. It reads the lane specification and `SCRATCH/briefs/goal-artifact.yaml` and writes `SCRATCH/briefs/impl-op-w1-LANE.md`. Split the resulting implementation brief into Stage A, Stage B and mirror review with `mise -C Meta/stage-brief-split exec http:trureturing-scribe-stage-split -- /usr/bin/env -C "$PWD" trureturing-scribe split-stage-brief SCRATCH LANE WORKTREE BRANCH MODULE [NYXID_SEAT]` from the checkout root. The optional seat is `architecture` or `quality`. The lane preparation and mirror-result preparation in the linked guide apply the checkout merge base to their generated briefs via the separately pinned `Meta/brief-door-base/mise.toml`. From the checkout root, generate all four lane briefs with `mise -C Meta/staged-preparation exec http:trureturing-scribe-staged-preparation -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-stage-briefs LANE NYXID_SEAT` after setting `OP_SCRATCH` to the session directory. Fill the resulting Stage B brief from the mirror result with `mise -C Meta/mirror-findings exec http:trureturing-scribe-mirror-findings -- /usr/bin/env -C "$PWD" trureturing-scribe fill-mirror-fixes SCRATCH LANE RESULT.json`. To prepare the complete Stage B after mirror review, run `mise -C Meta/stage-b-preparation exec http:trureturing-scribe-stage-b-preparation -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-stage-b LANE NYXID_SEAT MIRROR_FLIGHT` with the session environment. Set `REGEN=0` to use the existing Stage B. To render the three positional review briefs, run `mise -C Meta/review-briefs exec http:trureturing-scribe-review-briefs -- /usr/bin/env -C "$PWD" trureturing-scribe review-briefs LANE PR BRANCH WORKTREE IMPL_ENVELOPE TARGET_FILE NYXID_SEAT` from the host checkout with `OP_SCRATCH` set. To apply the current session revisions and carrier contract to existing review briefs, run `mise -C Meta/review-revisions exec http:trureturing-scribe-review-revisions -- /usr/bin/env -C "$PWD" trureturing-scribe apply-review-revisions BRIEF [BRIEF ...]` from the host checkout with `OP_SCRATCH` set. To prepare the complete review round, including PR alignment and session-specific role blocks, run `mise -C Meta/review-preparation exec http:trureturing-scribe-review-preparation -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-review-round LANE PR BRANCH WORKTREE ENVELOPE TARGET NYXID_SEAT` from the host checkout with `OP_SCRATCH` set. To prepare the numbered three-seat all-codex review round, run `mise -C Meta/codex-review-round exec http:trureturing-scribe-codex-review-round -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-codex-reviews LANE PR BRANCH WORKTREE ENVELOPE TARGET ROUND` from the host checkout with `OP_SCRATCH` set. For a deep or quick search brief, run `mise exec http:trureturing-search-brief -- trureturing-search-brief SEAT_ID OUT [deep|quick] [WINDOW]` from the checkout root. For OEIS preregistration readings, run `mise exec http:trureturing-prereg-readings -- trureturing-prereg-readings A123456 [extra-grep-pattern ...]` from the checkout and read the command output. After post-B readiness, record the delivered-head CI readings with `mise -C Meta/final-ci-reading exec http:trureturing-final-ci -- /usr/bin/env -C "$PWD" trureturing-final-ci PR HEAD` from the checkout with `OP_SCRATCH` set. [Post-B operator](https://github.com/the-omega-institute/trureturing-tools/blob/7018ac8412d3d7c1f07a758227ae051923251528/tools/scripts/agent/openproblem/README.md). File validated preregistration drafts with `mise -C Meta/prereg-filing exec http:trureturing-file-prereg -- /usr/bin/env -C "$PWD" trureturing-file-prereg KEY:DRAFT [KEY:DRAFT ...]` from the checkout with `OP_PENDING` and `OP_SCRATCH` set. [Preregistration filing](https://github.com/the-omega-institute/trureturing-tools/blob/09ada203fa8ab89a09e9e92d1eadeca4a9b15621/tools/scripts/agent/openproblem/README.md). To record a completed research review round, run `mise -C Meta/standing-body exec http:trureturing-scribe-standing-body -- /usr/bin/env -C "$PWD" trureturing-scribe append-standing PR SPEC.json` from the host checkout with `OP_SCRATCH` set. [Research standing](https://github.com/the-omega-institute/trureturing-tools/blob/2dcbcdc9d2e40e89eb77d5541a0aaf0662f2e539/tools/scripts/agent/openproblem/README.md). Prepare the three first-round review briefs after delivery with `mise -C Meta/postb-readiness exec http:trureturing-postb-ready http:trureturing-scribe-codex-review-round -- /usr/bin/env -C "$PWD" trureturing-postb-ready LANE PR` from the checkout with `OP_SCRATCH` set. [Post-B review readiness](https://github.com/the-omega-institute/trureturing-tools/blob/45bd46ea766c59a5cb6b02d9d7f54be473847a62/tools/scripts/agent/openproblem/README.md). For volume-wide journal screening, run `mise -C Meta/journal-fetch exec http:trureturing-journal-fetch -- /usr/bin/env -C "$PWD" trureturing-journal-fetch JOURNAL VOLUME OUTPUT` with `jis` or `integers`, the volume number and a directory for the index and extracted text. |
++| External named open problem | `CLAUDE.md` §3.6 and [the open-problem guide](https://github.com/the-omega-institute/trureturing-tools/blob/393ccc174cf7bb1d0586f7f2e18c302da3b47127/tools/scripts/agent/openproblem/README.md): first-tier problems use probe, Stage A, pre-freeze form/mirror checks, Stage B and independent three-seat review. From the checkout root, with the session's existing `OP_SCRATCH` directory set, run `mise -C Meta/stage-a-brief exec http:trureturing-scribe-stage-a -- /usr/bin/env -C "$PWD" trureturing-scribe add-base-blocks [--base SOURCE] FILE…` to add missing public-surface, import and provenance sections to existing Stage A briefs. From the checkout root, generate the implementation-seat brief with `mise -C Meta/lane-brief exec http:trureturing-scribe-lane-brief -- /usr/bin/env -C "$PWD" trureturing-scribe lane-brief SCRATCH SPEC.json`. It reads the lane specification and `SCRATCH/briefs/goal-artifact.yaml` and writes `SCRATCH/briefs/impl-op-w1-LANE.md`. Split the resulting implementation brief into Stage A, Stage B and mirror review with `mise -C Meta/stage-brief-split exec http:trureturing-scribe-stage-split -- /usr/bin/env -C "$PWD" trureturing-scribe split-stage-brief SCRATCH LANE WORKTREE BRANCH MODULE [NYXID_SEAT]` from the checkout root. The optional seat is `architecture` or `quality`. The lane preparation and mirror-result preparation in the linked guide apply the checkout merge base to their generated briefs via the separately pinned `Meta/brief-door-base/mise.toml`. From the checkout root, generate all four lane briefs with `mise -C Meta/staged-preparation exec http:trureturing-scribe-staged-preparation -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-stage-briefs LANE NYXID_SEAT` after setting `OP_SCRATCH` to the session directory. Fill the resulting Stage B brief from the mirror result with `mise -C Meta/mirror-findings exec http:trureturing-scribe-mirror-findings -- /usr/bin/env -C "$PWD" trureturing-scribe fill-mirror-fixes SCRATCH LANE RESULT.json`. To prepare the complete Stage B after mirror review, run `mise -C Meta/stage-b-preparation exec http:trureturing-scribe-stage-b-preparation -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-stage-b LANE NYXID_SEAT MIRROR_FLIGHT` with the session environment. Set `REGEN=0` to use the existing Stage B. To render the three positional review briefs, run `mise -C Meta/review-briefs exec http:trureturing-scribe-review-briefs -- /usr/bin/env -C "$PWD" trureturing-scribe review-briefs LANE PR BRANCH WORKTREE IMPL_ENVELOPE TARGET_FILE NYXID_SEAT` from the host checkout with `OP_SCRATCH` set. To apply the current session revisions and carrier contract to existing review briefs, run `mise -C Meta/review-revisions exec http:trureturing-scribe-review-revisions -- /usr/bin/env -C "$PWD" trureturing-scribe apply-review-revisions BRIEF [BRIEF ...]` from the host checkout with `OP_SCRATCH` set. To prepare the complete review round, including PR alignment and session-specific role blocks, run `mise -C Meta/review-preparation exec http:trureturing-scribe-review-preparation -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-review-round LANE PR BRANCH WORKTREE ENVELOPE TARGET NYXID_SEAT` from the host checkout with `OP_SCRATCH` set. To prepare the numbered three-seat all-codex review round, run `mise -C Meta/codex-review-round exec http:trureturing-scribe-codex-review-round -- /usr/bin/env -C "$PWD" trureturing-scribe prepare-codex-reviews LANE PR BRANCH WORKTREE ENVELOPE TARGET ROUND` from the host checkout with `OP_SCRATCH` set. For a deep or quick search brief, run `mise exec http:trureturing-search-brief -- trureturing-search-brief SEAT_ID OUT [deep|quick] [WINDOW]` from the checkout root. Before assigning a research seat, search the tracked repository, open pull requests and remote branches with `mise -C Meta/repository-prior-art exec http:trureturing-repository-prior-art -- /usr/bin/env -C "$PWD" trureturing-prereg-readings repository-prior-art TERM [TERM ...]` from the checkout root. Before dispatching an OEIS research target, check external prior art from the checkout root with `mise -C Meta/oeis-prior-art exec http:trureturing-external-prior-art -- /usr/bin/env -C "$PWD" trureturing-prereg-readings prior-art A123456 [A234567 ...]`. For a local OEIS candidate search, run `mise -C Meta/oeis-mining exec http:trureturing-candidate-mine -- /usr/bin/env -C "$PWD" trureturing-prereg-readings mine [--pages N] [--json] [--exclude A123456,A234567] QUERY ...` from the checkout root. For OEIS preregistration readings, run `mise exec http:trureturing-prereg-readings -- trureturing-prereg-readings A123456 [extra-grep-pattern ...]` from the checkout and read the command output. After post-B readiness, record the delivered-head CI readings with `mise -C Meta/final-ci-reading exec http:trureturing-final-ci -- /usr/bin/env -C "$PWD" trureturing-final-ci PR HEAD` from the checkout with `OP_SCRATCH` set. [Post-B operator](https://github.com/the-omega-institute/trureturing-tools/blob/7018ac8412d3d7c1f07a758227ae051923251528/tools/scripts/agent/openproblem/README.md). File validated preregistration drafts with `mise -C Meta/prereg-filing exec http:trureturing-file-prereg -- /usr/bin/env -C "$PWD" trureturing-file-prereg KEY:DRAFT [KEY:DRAFT ...]` from the checkout with `OP_PENDING` and `OP_SCRATCH` set. [Preregistration filing](https://github.com/the-omega-institute/trureturing-tools/blob/09ada203fa8ab89a09e9e92d1eadeca4a9b15621/tools/scripts/agent/openproblem/README.md). To record a completed research review round, run `mise -C Meta/standing-body exec http:trureturing-scribe-standing-body -- /usr/bin/env -C "$PWD" trureturing-scribe append-standing PR SPEC.json` from the host checkout with `OP_SCRATCH` set. [Research standing](https://github.com/the-omega-institute/trureturing-tools/blob/2dcbcdc9d2e40e89eb77d5541a0aaf0662f2e539/tools/scripts/agent/openproblem/README.md). Prepare the three first-round review briefs after delivery with `mise -C Meta/postb-readiness exec http:trureturing-postb-ready http:trureturing-scribe-codex-review-round -- /usr/bin/env -C "$PWD" trureturing-postb-ready LANE PR` from the checkout with `OP_SCRATCH` set. [Post-B review readiness](https://github.com/the-omega-institute/trureturing-tools/blob/45bd46ea766c59a5cb6b02d9d7f54be473847a62/tools/scripts/agent/openproblem/README.md). For volume-wide journal screening, run `mise -C Meta/journal-fetch exec http:trureturing-journal-fetch -- /usr/bin/env -C "$PWD" trureturing-journal-fetch JOURNAL VOLUME OUTPUT` with `jis` or `integers`, the volume number and a directory for the index and extracted text. |
+ | Computational frontier, core problem, incomplete family/proof route, or an internal candidate requiring sustained research | The §3.6 research line: obstacle record, sublemma DAG, preregistered success/refutation/stop conditions, reasoning/literature support and codex sublemma execution. Each formal delivery uses the existing formalization route. Internal candidates need their own §3.2 admission basis and §3.3 use justification. |
+ | Already solved or wholly bind-only internal target | Reuse the existing result without a new Lean wrapper. `codex-formalize` owns the canonical coverage or settlement for every atom encountered during digestion; do not keep researching after its route outcome is recorded, and do not leave it pending for cost or dispatcher handoff. |
+ | A genuinely needed theory exposition or externally authored theory ingestion | [theory-volume-template](https://github.com/the-omega-institute/trureturing-source-theories/blob/dev/skills/theory-volume-template/SKILL.md) or [codex-theory-ingest](https://github.com/the-omega-institute/trureturing-source-theories/blob/dev/skills/codex-theory-ingest/SKILL.md), respectively, only when their scope applies. Neither is a prerequisite for formalization. |
