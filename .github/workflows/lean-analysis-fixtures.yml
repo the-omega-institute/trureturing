@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-mirror-continuation-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-mirror-continuation-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,56 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-mirror-continuation-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-mirror-continuation-fixed' && github.ref == 'refs/heads/integration-ci-documented-mirror-continuation-fixed-f109f7fcdf-f6b1434-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'f109f7fcdfd849c1724c8fb838209a1fb691bb6e'
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '1740d1eb8fe8d68b4cb6db3ae29b67a2919ff141'
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/mirror-fix-continuation-dotnet
+        with:
+          global-json-file: normal/global.json
+      - name: Replay the recorded mirror findings through both outputs and exercise individual rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "controller/.github/fixtures/documented-mirror-continuation-fixed/qualify_brief.py" normal joint "controller/.github/fixtures/documented-mirror-continuation-fixed/binding.json" "$RUNNER_TEMP/mirror-fix-continuation-evidence"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-mirror-continuation-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/mirror-fix-continuation-evidence
+          include-hidden-files: true
           if-no-files-found: error
