@@ -19,7 +19,7 @@ internal sealed class WeightedToleranceExtremeRatioCurvatureDocument : IScribeDo
                 Blocks(
                     Paragraph(Text(
                         "Fix gamma > 0 and legal sequences of scales t_n and tolerance ratios "
-                        + "eta_n with t_n and eta_n tending to zero. Take arbitrary interior "
+                        + "eta_n, with t_n tending to zero. Take arbitrary interior "
                         + "shares p_n. For every index and interior share, let m_n be the value "
                         + "at any minimizer of the original weighted inverse cost over 0 < x < y <= 1 "
                         + "with weights (gamma eta_n^3 r, gamma eta_n^3 (1-r), gamma). "
@@ -27,9 +27,8 @@ internal sealed class WeightedToleranceExtremeRatioCurvatureDocument : IScribeDo
                         + "for the critical parameter.")),
                     Paragraph(Text(
                         "If eta_n/v_n tends to zero, -m_n''(p_n)/(gamma eta_n^3 v_n^4) "
-                        + "tends to 4/3. If v_n/eta_n tends to zero, "
-                        + "-m_n''(p_n)/(gamma eta_n^7) tends to (8/3) 2^(1/3). "
-                        + "The second limit uses the separate condition eta_n tending to zero.")),
+                        + "tends to 4/3. If both v_n/eta_n and eta_n tend to zero, "
+                        + "-m_n''(p_n)/(gamma eta_n^7) tends to (8/3) 2^(1/3).")),
                     Paragraph(Text(
                         "The true minimizing ratio X_n divided by eta_n tends to 2^(1/3), "
                         + "and B_n = X_n E_n''(X_n)/gamma tends to 24. Put D_n = d_n'(X_n) "

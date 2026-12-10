@@ -21,7 +21,7 @@ open scoped Topology
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
 namespace WeightedToleranceExtremeRatioCurvature
 
-open WeightedToleranceJointSaturationCurvature
+open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJointSaturationCurvature
   (actual attained_selection dependence finite_ratio_audit_sample signature zeroReadout)
 
 private def extremeRatioArena : Arena where
@@ -32,7 +32,7 @@ private def extremeRatioArena : Arena where
     let cost := fun t η r z => readCost (t, η, r, z)
     ∀ (t η p : ℕ → ℝ),
       (∀ n, t n ∈ Ioc 0 1) → (∀ n, η n ∈ Ioc 0 1) → (∀ n, p n ∈ Ioo 0 1) →
-      Tendsto t atTop (𝓝 0) → Tendsto η atTop (𝓝 0) →
+      Tendsto t atTop (𝓝 0) →
       let v := fun n => criticalParameter (t n)
       ∀ (opt : ℕ → ℝ → ℝ × ℝ),
         (∀ n, ∀ r ∈ Ioo 0 1,
@@ -41,7 +41,7 @@ private def extremeRatioArena : Arena where
         (Tendsto (fun n => η n / v n) atTop (𝓝 0) →
           Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * η n ^ 3 * v n ^ 4))
             atTop (𝓝 (4 / 3))) ∧
-        (Tendsto (fun n => v n / η n) atTop (𝓝 0) →
+        (Tendsto η atTop (𝓝 0) → Tendsto (fun n => v n / η n) atTop (𝓝 0) →
           Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * η n ^ 7))
             atTop (𝓝 ((8 / 3 : ℝ) * (2 : ℝ) ^ ((1 : ℝ) / 3))))
 
@@ -54,7 +54,6 @@ private theorem extreme_ratio_zero_rejected : ¬ extremeRatioArena.Law zeroReado
   have hη n : η n ∈ Ioc (0 : ℝ) 1 :=
     ⟨pow_pos (hvpos n) 2, ((critical_parameter (ht n)).2.1).trans (by norm_num)⟩
   have hv : Tendsto v atTop (𝓝 0) := critical_parameter_tendsto htlim
-  have hηlim : Tendsto η atTop (𝓝 0) := by simpa [η] using hv.pow 2
   have hratio : Tendsto (fun n => η n / v n) atTop (𝓝 0) := by
     apply hv.congr
     intro n
@@ -69,7 +68,7 @@ private theorem extreme_ratio_zero_rejected : ¬ extremeRatioArena.Law zeroReado
     change (0 : ℝ) ≤ 0
     exact le_rfl
   have hsmall := (h zero_lt_one t η (fun _ => 1 / 2) ht hη
-    (fun _ => by norm_num) htlim hηlim select hmin).1
+    (fun _ => by norm_num) htlim select hmin).1
   have hz : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 (4 / 3)) := by
     simpa [zeroReadout, realize] using hsmall hratio
   have hzero := tendsto_nhds_unique hz tendsto_const_nhds

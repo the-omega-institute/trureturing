@@ -35,7 +35,7 @@ theorem weighted_anchor_share_extreme_ratio_saturation_curvature {γ : ℝ} (hγ
     let cost := fun t η r z => readCost (t, η, r, z)
     ∀ (t η p : ℕ → ℝ),
       (∀ n, t n ∈ Ioc 0 1) → (∀ n, η n ∈ Ioc 0 1) → (∀ n, p n ∈ Ioo 0 1) →
-      Tendsto t atTop (𝓝 0) → Tendsto η atTop (𝓝 0) →
+      Tendsto t atTop (𝓝 0) →
       let v := fun n => criticalParameter (t n)
       ∀ (opt : ℕ → ℝ → ℝ × ℝ),
         (∀ n, ∀ r ∈ Ioo 0 1,
@@ -44,10 +44,22 @@ theorem weighted_anchor_share_extreme_ratio_saturation_curvature {γ : ℝ} (hγ
         (Tendsto (fun n => η n / v n) atTop (𝓝 0) →
           Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * η n ^ 3 * v n ^ 4))
             atTop (𝓝 (4 / 3))) ∧
-        (Tendsto (fun n => v n / η n) atTop (𝓝 0) →
+        (Tendsto η atTop (𝓝 0) → Tendsto (fun n => v n / η n) atTop (𝓝 0) →
           Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * η n ^ 7))
             atTop (𝓝 ((8 / 3) * (2 : ℝ) ^ ((1 : ℝ) / 3)))) := by
-  intro readCost cost t η p ht hη hp htlim hηlim v opt hopt m
+  intro readCost cost t η p ht hη hp htlim v opt hopt m
+  have hv := critical_parameter_tendsto htlim
+  have hvpos n : 0 < v n := (critical_parameter (ht n)).1
+  by_cases hηlim : Tendsto η atTop (𝓝 0)
+  swap
+  · constructor
+    · intro hηv
+      exfalso
+      apply hηlim
+      have h : Tendsto (fun n => η n / v n * v n) atTop (𝓝 0) := by simpa using hηv.mul hv
+      exact h.congr fun n => div_mul_cancel₀ _ (hvpos n).ne'
+    · intro hηzero _
+      exact (hηlim hηzero).elim
   let x := fun n => (opt n (p n)).1
   let q := fun n => γ * η n ^ 3
   let H := fun n => endpointSecond γ (q n) (t n) (p n) (x n)
@@ -57,9 +69,8 @@ theorem weighted_anchor_share_extreme_ratio_saturation_curvature {γ : ℝ} (hγ
   have hx n : x n ∈ Ioo 0 1 := by
     have hz := (hopt n (p n) (hp n)).1
     exact ⟨hz.1, hz.2.1.trans_le hz.2.2⟩
-  have hvpos n : 0 < v n := (critical_parameter (ht n)).1
   have htv : Tendsto (fun n => t n / v n ^ 2) atTop (𝓝 4) :=
-    scale_ratio ht (critical_parameter_tendsto htlim)
+    scale_ratio ht hv
   have hcbrt : 0 < (2 : ℝ) ^ ((1 : ℝ) / 3) := by positivity
   have hcbrt_cube : ((2 : ℝ) ^ ((1 : ℝ) / 3)) ^ 3 = 2 := by
     rw [← Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2)]
@@ -114,7 +125,7 @@ theorem weighted_anchor_share_extreme_ratio_saturation_curvature {γ : ℝ} (hγ
     rw [(hcurv n).2]
     dsimp [S, B, q]
     field_simp [hγ.ne', (hη n).1.ne', (hx n).1.ne', (hvpos n).ne', (hcurv n).1.ne']
-  · intro hvη
+  · intro _ hvη
     have hvx : Tendsto (fun n => v n / x n) atTop (𝓝 0) := by
       have h : Tendsto (fun n => v n / η n * (η n / x n)) atTop (𝓝 0) := by
         simpa using hvη.mul hηx
