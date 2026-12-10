@@ -2072,7 +2072,15 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "spectral formula controls the change in the middle spectrum. "
                     + "The two-thirds bound also holds for a common Markov product "
                     + "eigenbasis even if the middle weights and tensor layouts differ. "
-                    + "Request #1942 records both proofs.")))),
+                    + "Request #1942 records both proofs.")),
+                Paragraph(Text(
+                    "If every Markov sector of both states has a one-dimensional tensor factor, "
+                    + "the global half trace distance is at most 3 dim(B) times the maximum "
+                    + "observed error. The sector decompositions and their left or right "
+                    + "orientations may differ. This gives linear stability for all exact "
+                    + "Markov states when dim(B) is at most three. With both endpoints "
+                    + "nontrivial the mixed weak-link example rules out a linear bound "
+                    + "starting at dim(B) equal to four. Request #1945 records the proof.")))),
             new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
                 Paragraph(Text(
                     "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "
