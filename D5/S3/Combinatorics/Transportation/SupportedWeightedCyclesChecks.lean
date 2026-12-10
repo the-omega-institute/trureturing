@@ -108,3 +108,11 @@ example : QM ≠ QN := by
   intro h
   have h00 := congrFun (congrFun h 0) 0
   norm_num [QM,QN] at h00
+
+private def LM : Fin 2 → Fin 2 → (ℤ ×ₗ ℤ) :=
+  ![![toLex (1,1),toLex (1,0)],![toLex (1,0),toLex (1,1)]]
+private def LN : Fin 2 → Fin 2 → (ℤ ×ₗ ℤ) :=
+  ![![toLex (1,0),toLex (1,1)],![toLex (1,1),toLex (1,0)]]
+example : Result (fun _ _ => True) LM LN := by
+  apply bounded_conformal_chain <;> decide
+example : LM ≠ LN := by decide
