@@ -190,6 +190,62 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end DimensionBound
 
+namespace CountedBound
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {d : ℕ} {t : ℝ} {y : Fin d → ℝ}, simplex y →
+    (counted t y).card ≤ R.readout () d t
+
+private theorem rejected : ¬ arena.Law constantZero := by
+  intro h
+  have hy : simplex (fun _ : Fin 1 => (1 : ℝ)) := by simp [simplex]
+  have hbad := h (t := 1) hy
+  change (counted 1 (fun _ : Fin 1 => (1 : ℝ))).card ≤ 0 at hbad
+  simp [counted] at hbad
+
+def family : Registration arena (type_of% @counted_card_le) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@counted_card_le, constantZero, rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual constantZero rejected
+  dependence := dependence
+
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@counted_card_le) (Realization signature) Unit Unit where
+  unitName := .str `D5.S3.Topology.Measures.SphericalFourthTail.counted_card_le "__information_unit"
+  realizationName := `Reg.D5.S3.Topology.Measures.SphericalFourthTail.Count.CountedBound.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ d t => maxCount d t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Topology.Measures.SphericalFourthTail
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CountedBound
+
 namespace FeasibleCount
 
 abbrev arena : Arena where

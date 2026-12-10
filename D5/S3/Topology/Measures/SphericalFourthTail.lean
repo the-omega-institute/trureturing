@@ -75,7 +75,7 @@ def energy {d : ℕ} (y : Fin d → ℝ) : ℝ := ∑ i, (y i)^2
 def counted {d : ℕ} (t : ℝ) (y : Fin d → ℝ) : Finset (Fin d) :=
   Finset.univ.filter (fun i => t ≤ y i)
 
-private theorem counted_card_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y) :
+theorem counted_card_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y) :
     (counted t y).card ≤ maxCount d t := by
   apply le_maxCount
   · simpa using Finset.card_le_univ (counted t y)

@@ -449,18 +449,9 @@ private theorem counted_eventually_eq {d : ℕ} (t : ℝ) (y : Fin d → ℝ) :
 
 private theorem strictCount_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y) :
     (strictCount t y).card ≤ strictMaxCount d t := by
-  classical
-  let s := strictCount t y
-  apply le_strictMaxCount ((Finset.card_le_card (Finset.subset_univ s)).trans_eq (by simp))
-  by_cases hs : s.Nonempty
-  · have hstrict : (∑ _i ∈ s, t) < ∑ i ∈ s, y i :=
-      Finset.sum_lt_sum_of_nonempty hs fun i hi => (Finset.mem_filter.mp hi).2
-    have hsum : (∑ i ∈ s, y i) ≤ 1 := by
-      rw [← hy.2]
-      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ s) fun i _ _ => hy.1 i
-    simpa using hstrict.trans_le hsum
-  · rw [Finset.not_nonempty_iff_eq_empty.mp hs]
-    simp
+  obtain ⟨u, hcount, hcap⟩ :=
+    ((counted_eventually_eq t y).and (maxCount_eventually_eq_strictMaxCount d t)).exists
+  simpa only [hcount, hcap] using counted_card_le (t := u) hy
 
 private theorem lowerEnergy_strict {d k : ℕ} (hk : 0 < k) (hkd : k < d) {t u : ℝ}
     (ht : 1 / (d : ℝ) < t) (hu : t < u) : lowerEnergy d t k < lowerEnergy d u k := by
