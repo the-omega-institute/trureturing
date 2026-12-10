@@ -527,11 +527,11 @@ section
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
-/-- An odd determinant forces the second largest output Gram eigenvalue below
-or at four for every real five-by-five norm composition. -/
-theorem second_eigenvalue_le_four (G : Matrix κ (Fin 5 × Fin 5) ℝ)
-    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
-      (x ⬝ᵥ x) * (y ⬝ᵥ y))
+/-- An odd determinant bounds the second largest covariance eigenvalue
+when each unit direction gives a contracting five-by-five slice. -/
+private theorem second_eigenvalue_le_four_of_contracting_slices (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (hcontract : ∀ (x : EuclideanSpace ℝ κ), ‖x‖ = 1 →
+      ((1 : Matrix (Fin 5) (Fin 5) ℝ) - (gramSlice G x)ᵀ * gramSlice G x).PosSemidef)
     (hS : (G * Gᵀ).IsHermitian) (hk : 2 ≤ Fintype.card κ) :
     hS.eigenvalues₀ ⟨1, by omega⟩ ≤ 4 := by
   let w (i : Fin 2) := orderedEigenvector hS (Fin.castLE hk i)
@@ -542,7 +542,7 @@ theorem second_eigenvalue_le_four (G : Matrix κ (Fin 5 × Fin 5) ℝ)
   obtain ⟨a, b, hab, hsing⟩ := singular_unit_in_orthonormal_plane
     (by decide : Odd (Fintype.card (Fin 5))) (gramSlice G) u v
     (hw.norm_eq_one 0) (hw.norm_eq_one 1) (hw.inner_eq_zero (by decide : (0 : Fin 2) ≠ 1))
-  have henergy := energy_le_four_of_singular _ (slice_contraction G hflat _ hab) hsing
+  have henergy := energy_le_four_of_singular _ (hcontract _ hab) hsing
   rw [slice_energy] at henergy
   let r : Fin 2 → ℝ := ![a,b]
   have hlin : a • u + b • v = ∑ i, r i • w i := by
@@ -554,6 +554,58 @@ theorem second_eigenvalue_le_four (G : Matrix κ (Fin 5 × Fin 5) ℝ)
       change i.val ≤ (1 : ℕ)
       omega))
   exact hRayleigh.trans henergy
+
+/-- An odd determinant forces the second largest output Gram eigenvalue below
+or at four for every real five-by-five norm composition. -/
+theorem second_eigenvalue_le_four (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (hS : (G * Gᵀ).IsHermitian) (hk : 2 ≤ Fintype.card κ) :
+    hS.eigenvalues₀ ⟨1, by omega⟩ ≤ 4 := by
+  exact second_eigenvalue_le_four_of_contracting_slices G (slice_contraction G hflat) hS hk
+
+/-- For unit-direction contractions into five-by-five matrices, all covariance
+eigenvalues except the largest are at most four, and the largest is at most five. -/
+theorem contraction_slice_covariance_trace_le (T : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (hpair : ∀ (w : EuclideanSpace ℝ κ), ‖w‖ = 1 → ∀ x y : Fin 5 → ℝ,
+      (x ⬝ᵥ (gramSlice T w *ᵥ y))^2 ≤ (x ⬝ᵥ x)*(y ⬝ᵥ y))
+    (hk : 2 ≤ Fintype.card κ) :
+    (T * Tᵀ).trace ≤ 4 * (Fintype.card κ : ℝ) + 1 := by
+  classical
+  have hS : (T * Tᵀ).IsHermitian := by
+    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
+      Matrix.isHermitian_mul_conjTranspose_self T
+  have hc w hw := contraction_of_squared_pairing (gramSlice T w) (hpair w hw)
+  have hsecond := second_eigenvalue_le_four_of_contracting_slices T hc hS hk
+  let top : Fin (Fintype.card κ) := ⟨0, by omega⟩
+  let w := orderedEigenvector hS top
+  have hw : ‖w‖ = 1 := (ordered_eigenvector_orthonormal hS).norm_eq_one top
+  have htop : hS.eigenvalues₀ top ≤ 5 := by
+    have he := energy_le_rank (gramSlice T w) (hc w hw)
+    have hr : ((gramSlice T w).rank : ℝ) ≤ 5 := by
+      exact_mod_cast Matrix.rank_le_width (gramSlice T w)
+    rw [slice_energy T w, show (T * Tᵀ) *ᵥ w.ofLp =
+      hS.eigenvalues₀ top • w.ofLp from ordered_eigenvector_mulVec hS top,
+      dotProduct_smul, dot_self_of_norm_one w hw, smul_eq_mul, mul_one] at he
+    exact he.trans hr
+  have hterm (i : Fin (Fintype.card κ)) :
+      hS.eigenvalues₀ i ≤ 4 + if i = top then 1 else 0 := by
+    by_cases hi : i = top
+    · simpa only [hi, if_pos rfl] using htop
+    · have hpos : (⟨1, by omega⟩ : Fin (Fintype.card κ)) ≤ i := by
+        have hz : i.val ≠ 0 := fun h => hi (Fin.ext h)
+        change 1 ≤ i.val
+        omega
+      simpa only [if_neg hi, add_zero] using (hS.eigenvalues₀_antitone hpos).trans hsecond
+  let e : Fin (Fintype.card κ) ≃ κ := Fintype.equivOfCardEq (Fintype.card_fin _)
+  calc
+    (T * Tᵀ).trace = ∑ i : Fin (Fintype.card κ), hS.eigenvalues₀ i := by
+      rw [hS.trace_eq_sum_eigenvalues]
+      simpa only [Matrix.IsHermitian.eigenvalues, e, Equiv.symm_apply_apply]
+        using (e.sum_comp hS.eigenvalues).symm
+    _ ≤ ∑ i : Fin (Fintype.card κ), (4 + if i = top then 1 else 0) :=
+      Finset.sum_le_sum fun i _ => hterm i
+    _ = _ := by simp [Finset.sum_add_distrib, nsmul_eq_mul]
 
 end
 
