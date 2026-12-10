@@ -26,5 +26,6 @@ seventeen times suffice for $q=9$, the modulus corresponding to $P_8$.
 
 - arXiv lists Shourya Viren and the preprint DOI [10.48550/arXiv.2612.12347](https://doi.org/10.48550/arXiv.2612.12347). The DOI resolves to the arXiv record. [Versioned abstract record](https://arxiv.org/abs/2612.12347v1)
 - The v1 HTML header reads *Uniform average mixing on paths: the first unresolved cases and a computer-assisted classification*. The abstract record supplies the bibliographic title in the metadata above. [Versioned full text](https://arxiv.org/html/2612.12347v1)
+- The proof of part (a) uses the ordinary projector resolution and gives the signed resolution of path reversal. Part (c) gives the sum of the Hadamard squares. [Lemma 2.4(a,c)](https://arxiv.org/html/2612.12347v1#S2.Thmtheorem4)
 - Theorem 1.1 gives the positive seventeen-time law. Table 6 gives the sample times used for the starting system. [Theorem 1.1](https://arxiv.org/html/2612.12347v1#S1.Thmtheorem1) · [Appendix A, Table 6](https://arxiv.org/html/2612.12347v1#A1.T6)
 - The third paragraph of Section 7 asks whether fewer than seventeen times suffice and also asks for the minimum support size. [Section 7](https://arxiv.org/html/2612.12347v1#S7.p3.1)
