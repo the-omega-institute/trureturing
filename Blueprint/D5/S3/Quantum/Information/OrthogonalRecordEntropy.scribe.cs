@@ -73,6 +73,14 @@ internal sealed class OrthogonalRecordEntropyDocument : IScribeDocumentDefinitio
                     + "spectrum as a pure tail. With one accessible tail direction the two "
                     + "spectra are coupled by the same singular values, which give an exact "
                     + "optimization via a scalar equation.")),
+            Paragraph(Text(
+                "With a qubit memory and a fixed retained block, a pure discarded block "
+                    + "attains the exact optimum at every feasible energy. The first "
+                    + "discarded energy gap limits the smaller Schmidt weight. The "
+                    + "optimizer raises that weight until the memory marginal is balanced "
+                    + "or the energy budget is exhausted. Mixed discarded blocks can "
+                    + "tie only when one discarded system direction is accessible and "
+                    + "the retained joint and memory spectra are both uniform on two levels.")),
             Result("pointer-information", "orthogonal_record_trace_gives_sbs_consensus",
                 "The fragment carries all pointer information",
                 "The joint state is sum_i p_i |i><i| tensor rho_i. Its system marginal is "
