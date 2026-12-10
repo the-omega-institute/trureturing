@@ -1,0 +1,120 @@
+{
+  "head": "c2c4fc21e2c0e7b9c2ae5ec5ef725f35903a40e0",
+  "base": "c73d7212c4f56f4bcaa1e2f736be91bf6b2a91e1",
+  "current_dev": "d5f55db26f41603826705217e1f52c5ace2be850",
+  "command": "mise -C REPOSITORY_ROOT/Meta/gpu5040-replay exec http:trureturing-gpu5040-replay -- trureturing-gpu5040-replay RESULT_JSON",
+  "release": {
+    "tag": "gpu5040-replay-v0.1.0-alpha.2.pr.2868",
+    "source": "ea2135f5e278fd3230fe9798e9f903b1afb2289f",
+    "pr": 2868,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/gpu5040-replay-v0.1.0-alpha.2.pr.2868",
+    "files": {
+      "trureturing-gpu5040-replay-linux-x86_64.tar.gz": "cb7e79f2dca469025e4556599742431b7985a39117817fa675e14615f9e88117",
+      "trureturing-gpu5040-replay-linux-aarch64.tar.gz": "9eda5a73d829f4673daf1f5fd87879c3555a558ed6aeb223a1878e147d0efd9a",
+      "trureturing-gpu5040-replay-macos-aarch64.tar.gz": "c62b79e5485f13ab594f25d9e7321a7628b101a3b439d18bdb34e4e2bad77efc"
+    },
+    "binaries": {
+      "trureturing-gpu5040-replay-linux-x86_64": "02a2954356ef4db00a79bfa010bed361b58c388e5a0d0648dc9218be2c8ee5e4",
+      "trureturing-gpu5040-replay-linux-aarch64": "9b8434493072cec6d1d61482849d9a0a64f49a6951929dea3b609887fa9e836b",
+      "trureturing-gpu5040-replay-macos-aarch64": "995b340cf72fb3f8d2815c053d7e539c5c27f164f912a1529919cc30f35edde7"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48669584643/job/149591757600",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48669584643/job/149591757674",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48669584643/job/149591757082"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48669584643"
+  },
+  "previous": {
+    "tag": "gpu5040-replay-v0.1.0-alpha.1.pr.2868",
+    "source": "f01b456c0f6a17b06f466be16153c77d4d06f981",
+    "pr": 2868,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/gpu5040-replay-v0.1.0-alpha.1.pr.2868",
+    "files": {
+      "trureturing-gpu5040-replay-linux-x86_64.tar.gz": "60aa22da0afec2ef6fdabf0c56b281e0d99135f700a9407d6b851acf579480de",
+      "trureturing-gpu5040-replay-linux-aarch64.tar.gz": "78a70491289fa12ade9a06ffbf095e2aabef90acc7908efe03a5f1bfca0c887b",
+      "trureturing-gpu5040-replay-macos-aarch64.tar.gz": "88a84434ec5329562bbe44655b5887eda11842c06cd058be4e6335f53f4abab9"
+    },
+    "binaries": {
+      "trureturing-gpu5040-replay-linux-x86_64": "41f6fa89a93fcbebe56dac99ade8f7f4a1f979340989d2030cc45aa507845384",
+      "trureturing-gpu5040-replay-linux-aarch64": "eb3407caf5c28bad84ca3c4b69cac304fc3c2b4d5f27d81a4ecf8704f132f9f1",
+      "trureturing-gpu5040-replay-macos-aarch64": "d07fb41320bbff9f2b06a5f84724c4390cdf55307c37a2976dd2f7f594177829"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48668550983/job/149588114509",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48668550983/job/149588113940",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48668550983/job/149588114401"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48668550983"
+  },
+  "historical": "5b8e56cafe83f464f64a4aaf98e7c3d6320a7129",
+  "asset": 854141236,
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "profile": "8987abe88f84f380f1df3370cf8ed699716bf46a6722698022a1aa53284a8e82",
+  "report_keys": [
+    "best_product_memory_residual_l2",
+    "candidate_modified",
+    "chunk_size",
+    "dimension",
+    "forbidden_leakage_squared",
+    "full_words",
+    "gram_max_abs_error",
+    "initial_norm",
+    "interpretation",
+    "largest_memory_density_eigenvalue",
+    "legal_words",
+    "method",
+    "norm",
+    "norm_squared",
+    "occupation",
+    "seconds",
+    "target_fidelity",
+    "target_overlap_vector",
+    "target_separated_memory_residual_l2",
+    "target_separated_memory_residual_squared"
+  ],
+  "files": {
+    "Gpu5040AnalyticD55.result.json": {
+      "current_sha256": "3e1f92b809ae4044a6ff48ec9e23e04663a18770c59d239f12798485b380535b",
+      "historic_sha256": "3e1f92b809ae4044a6ff48ec9e23e04663a18770c59d239f12798485b380535b",
+      "changed_fields": [],
+      "candidate": "adf259d85b2efa6fcaf885b4693777e3a95b8a9026b08c93ae4d89962ad99a78"
+    },
+    "Gpu5040RandomD24.result.json": {
+      "current_sha256": "c58a257924b8f4e3344454dfe5d4deb80663bc585cc7ad1f6902b88d8b136911",
+      "historic_sha256": "c58a257924b8f4e3344454dfe5d4deb80663bc585cc7ad1f6902b88d8b136911",
+      "changed_fields": [],
+      "candidate": "fe57d5fb4c8dc2938cdab5a51b0bddebe03b77454293900d75fa969f30287197"
+    },
+    "Gpu5040RandomD32.result.json": {
+      "current_sha256": "753c218f49b5df0a1b57c41964769e6c4633f008f2edb33f5ab5fcf0ddf6123a",
+      "historic_sha256": "753c218f49b5df0a1b57c41964769e6c4633f008f2edb33f5ab5fcf0ddf6123a",
+      "changed_fields": [],
+      "candidate": "c4045da201ee40873566cfc493e2cbab1372f2f7350da4b01b97fc87cfa1a9d0"
+    },
+    "Gpu5040RandomD40.result.json": {
+      "current_sha256": "faea75e7424ced46dbf806d35122e74b38228a3b2dd56a2d31c41aff8f7a4eb6",
+      "historic_sha256": "faea75e7424ced46dbf806d35122e74b38228a3b2dd56a2d31c41aff8f7a4eb6",
+      "changed_fields": [],
+      "candidate": "a552de81c7f2a95054fb84a417c79291cb343988b75b6e1ec2c35c1f8b163c75"
+    },
+    "Gpu5040RandomD48.result.json": {
+      "current_sha256": "067003a4f84370b9a9c557e17ae394cc797b8daf44961769ecb4f23441039e0a",
+      "historic_sha256": "067003a4f84370b9a9c557e17ae394cc797b8daf44961769ecb4f23441039e0a",
+      "changed_fields": [],
+      "candidate": "676e9f0f08d71a1a98f63501480bcd5e8967d630038ec0f61f209beb72e73567"
+    },
+    "Gpu5040RandomD55.result.json": {
+      "current_sha256": "6007eb5b084ac7eb62a90102dd7c0b87a28b629e232b4c02c68eb24881990b83",
+      "historic_sha256": "6007eb5b084ac7eb62a90102dd7c0b87a28b629e232b4c02c68eb24881990b83",
+      "changed_fields": [],
+      "candidate": "e60213a8f0bc8920a26799929211e27f79c9f56fd749008816179feb3ce4b139"
+    }
+  },
+  "rollback_profile": "# Source f01b456c0f6a17b06f466be16153c77d4d06f981\n[tools.\"http:trureturing-gpu5040-replay\"]\nversion = \"0.1.0-alpha.1.pr.2868\"\nbin = \"trureturing-gpu5040-replay\"\nheaders = { \"Cache-Control\" = \"no-cache\" }\n\n[tools.\"http:trureturing-gpu5040-replay\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-replay-v0.1.0-alpha.1.pr.2868/trureturing-gpu5040-replay-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:78a70491289fa12ade9a06ffbf095e2aabef90acc7908efe03a5f1bfca0c887b\"\n\n[tools.\"http:trureturing-gpu5040-replay\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-replay-v0.1.0-alpha.1.pr.2868/trureturing-gpu5040-replay-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:60aa22da0afec2ef6fdabf0c56b281e0d99135f700a9407d6b851acf579480de\"\n\n[tools.\"http:trureturing-gpu5040-replay\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-replay-v0.1.0-alpha.1.pr.2868/trureturing-gpu5040-replay-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:88a84434ec5329562bbe44655b5887eda11842c06cd058be4e6335f53f4abab9\"\n"
+}
