@@ -59,6 +59,6 @@ internal sealed class PairedOrdinateFiniteReturnsDocument : IScribeDocumentDefin
                 H("Exact finite return differences"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The physical histogram instantiates the same frozen return functions as the positive-record protocol with common reflection. The Bell return increases by 522973/400000000. The averaged real-ray return increases by 341/60000000."))),
+                Blocks(Paragraph(Text("Take the first 10,000 positive ordinates within the certified enclosures, and apply a fair common reflection to the two clock labels of each draw. For two independent draws with replacement, the Bell return increases by 522973/400000000 over the one-draw return. The averaged real-ray return increases by 341/60000000."))),
                 DescribeRole.Theorem))));
 }

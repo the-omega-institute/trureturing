@@ -606,13 +606,15 @@ noncomputable def rayReturnOneFor (histogram : Fin 8 → Fin 8 → ℕ) (i : Fin
 noncomputable def rayReturnTwoFor (histogram : Fin 8 → Fin 8 → ℕ) (c : ℝ) (i : Fin 12) : ℝ :=
   rayReturn 4 (rays i) (twoStep c (positiveMean histogram jointRotation))
 
-noncomputable def rayReturnOne (i : Fin 12) : ℝ := rayReturnOneFor counts i
+noncomputable def rayReturnOne (i : Fin 12) : ℝ :=
+  rayReturn 4 (rays i) (oneStep (positiveMean counts jointRotation))
 
-noncomputable def rayReturnTwo (c : ℝ) (i : Fin 12) : ℝ := rayReturnTwoFor counts c i
+noncomputable def rayReturnTwo (c : ℝ) (i : Fin 12) : ℝ :=
+  rayReturn 4 (rays i) (twoStep c (positiveMean counts jointRotation))
 
 theorem rayGap_of_table (c : ℝ) (i : Fin 12) :
     rayReturnTwo c i - rayReturnOne i = difference c i := by
-  unfold rayReturnTwo rayReturnOne rayReturnTwoFor rayReturnOneFor
+  unfold rayReturnTwo rayReturnOne
   rw [← weightedBlock_cast, rayReturn_gap, fixedCertificate_gaps.2]
   simp [observedCertificate, AffineGap.atReal, difference]
   ring
@@ -627,9 +629,15 @@ noncomputable def bellReturnTwoFor (histogram : Fin 8 → Fin 8 → ℕ) (c : �
     (twoStep c (positiveMean histogram rightRotation))
     (twoStep c (positiveMean histogram jointRotation))
 
-noncomputable def bellReturnOne : ℝ := bellReturnOneFor counts
+noncomputable def bellReturnOne : ℝ :=
+  bellReturn 16 (oneStep (positiveMean counts leftRotation))
+    (oneStep (positiveMean counts rightRotation))
+    (oneStep (positiveMean counts jointRotation))
 
-noncomputable def bellReturnTwo (c : ℝ) : ℝ := bellReturnTwoFor counts c
+noncomputable def bellReturnTwo (c : ℝ) : ℝ :=
+  bellReturn 16 (twoStep c (positiveMean counts leftRotation))
+    (twoStep c (positiveMean counts rightRotation))
+    (twoStep c (positiveMean counts jointRotation))
 
 noncomputable def bellDifference (c : ℝ) : ℝ := bellReturnTwo c - bellReturnOne
 
@@ -638,7 +646,7 @@ noncomputable def rayMeanDifference (c : ℝ) : ℝ :=
 
 theorem bell_difference (c : ℝ) :
     bellDifference c = (522973 - 2155*c)/400000000 := by
-  unfold bellDifference bellReturnTwo bellReturnOne bellReturnTwoFor bellReturnOneFor
+  unfold bellDifference bellReturnTwo bellReturnOne
   simp only [← weightedBlock_cast]
   rw [bellReturn_gap, fixedCertificate_gaps.1]
   norm_num [observedCertificate, AffineGap.atReal]
