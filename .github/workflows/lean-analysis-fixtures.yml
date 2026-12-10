@@ -1,4 +1,4 @@
-name: Check the ten projects with fixture-local Reg selection and source comparisons
+name: Compare the native and installed projects with fixture-local Reg selection
 on: workflow_dispatch
 permissions:
   actions: read
@@ -28,7 +28,7 @@ jobs:
         if: contains(fromJSON('["WorkflowScript","ScriptTests","CoreTests"]'), matrix.project)
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: a8ae9c45d2c5b4ee5c0ed081120bd2531fe16d78
+          ref: 2dc061db9ef077631d62f3e78be6edc870b14483
           path: managed-source
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -76,6 +76,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: admission-69-${{ matrix.runner }}-${{ matrix.project }}
+          name: admission-70-${{ matrix.runner }}-${{ matrix.project }}
           path: ${{ runner.temp }}/admission-matrix
           if-no-files-found: error
