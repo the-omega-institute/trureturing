@@ -25,7 +25,7 @@ def positive (F : Std.Sat.CNF (Fin n)) : Fin (n+F.clauses.size) → Finset (Fin 
 def states (a : Fin n → Bool) : Finset (Fin (n+n)) :=
   univ.filter (fun j => Sum.elim a (fun i => !a i) (finSumFinEquiv.symm j)=true)
 
-private theorem truth (a : Fin n → Bool) (i : Fin n) (b : Bool) :
+theorem truth (a : Fin n → Bool) (i : Fin n) (b : Bool) :
     label i b∈states a ↔ a i=b := by cases b <;> simp only [label,states,mem_filter,mem_univ,true_and,ite_true,Bool.false_eq_true,ite_false,Equiv.symm_apply_apply,Sum.elim_inl,Sum.elim_inr,Bool.not_eq_true']
 
 private theorem allowed {v p q : ℕ} (P : Fin p → Finset (Fin v)) (N : Fin q → Finset (Fin v)) (s : Finset (Fin v)) :
@@ -48,7 +48,7 @@ private theorem clause (c : Std.Sat.CNF.Clause (Fin n)) (a : Fin n → Bool) :
   · rintro ⟨_,⟨l,hl,rfl⟩,ok⟩; exact ⟨l,hl,(truth ..).mp ok⟩
   · rintro ⟨l,hl,ok⟩; exact ⟨_,⟨l,hl,rfl⟩,(truth ..).mpr ok⟩
 
-private theorem accepts_iff (F : Std.Sat.CNF (Fin n)) (a : Fin n → Bool) :
+theorem accepts_iff (F : Std.Sat.CNF (Fin n)) (a : Fin n → Bool) :
     Good (positive F) pair (states a) ↔ F.eval a=true := by
   rw [allowed,Std.Sat.CNF.eval,Array.all_eq_true_iff_forall_mem]
   constructor
@@ -72,7 +72,7 @@ private theorem accepts_iff (F : Std.Sat.CNF (Fin n)) (a : Fin n → Bool) :
         have eq := (truth ..).mp h
         cases e : a i <;> simp [e] at eq⟩
 
-private theorem unique_states (F : Std.Sat.CNF (Fin n)) (s : Finset (Fin (n+n))) (ok : Good (positive F) pair s) :
+theorem unique_states (F : Std.Sat.CNF (Fin n)) (s : Finset (Fin (n+n))) (ok : Good (positive F) pair s) :
     states (fun i => decide (label i true∈s))=s := by
   obtain ⟨p,q⟩ := (allowed ..).mp ok
   have spans (i : Fin n) : label i true∈s ∨ label i false∈s := by

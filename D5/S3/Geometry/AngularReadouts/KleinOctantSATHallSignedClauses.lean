@@ -21,7 +21,7 @@ private theorem alternate {α : Type*} [Fintype α] [DecidableEq α] (a : Finset
   rw [←sum_filter,show univ.filter (fun u : Finset α => u⊆a)=a.powerset by ext; simp]
   exact_mod_cast sum_powerset_neg_one_pow_card (x:=a)
 
-private theorem cancellations (a : Finset (Fin p)) (b : Finset (Fin q)) :
+theorem cancellations (a : Finset (Fin p)) (b : Finset (Fin q)) :
     (∑ u : Finset (Fin p),∑ z : Finset (Fin q),
       if u⊆a ∧ z⊆b then (-1:ℚ)^u.card*(-1:ℚ)^z.card else 0) =
       if a=∅ ∧ b=∅ then 1 else 0 := by
