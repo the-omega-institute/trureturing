@@ -12,7 +12,6 @@ import D5.S3.Weil.Pick.InvertibleHermitianInertiaPullback
 import Mathlib.Data.Rat.Defs
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic
-import Mathlib.Topology.Instances.Real.Lemmas
 
 /-! Quadratic return identities and rational inertia under invertible Hermitian congruence. -/
 
@@ -36,46 +35,19 @@ end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.NativeRotat
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm
 
-open Matrix Filter
-open scoped BigOperators Topology
+open Matrix
+open scoped BigOperators
 
 noncomputable def frobeniusSquared {n : Type} [Fintype n] (A : Matrix n n ℝ) : ℝ :=
   ∑ i, ∑ j, A i j ^ 2
-
-theorem frobeniusSquared_nonneg {n : Type} [Fintype n] (A : Matrix n n ℝ) :
-    0 ≤ frobeniusSquared A :=
-  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-
-theorem frobeniusSquared_eq_zero {n : Type} [Fintype n] (A : Matrix n n ℝ) :
-    frobeniusSquared A = 0 ↔ A = 0 := by
-  constructor
-  · intro h
-    ext i j
-    have zi := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg (A i j))).1 h i (Finset.mem_univ i)
-    have zij := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun j _ => sq_nonneg (A i j))).1 zi j (Finset.mem_univ j)
-    have hmul : A i j * A i j = 0 := by simpa [pow_two] using zij
-    exact (mul_eq_zero.mp hmul).elim id id
-  · rintro rfl
-    simp [frobeniusSquared]
-
-/-- The finite sum of squared coordinates takes limits to the squared norm of the limit. -/
-theorem frobeniusSquared_tendsto {α n : Type} [Fintype n] {f : Filter α}
-    {A : α → Matrix n n ℝ} {B : Matrix n n ℝ}
-    (entry : ∀ i j, Tendsto (fun x => A x i j) f (𝓝 (B i j))) :
-    Tendsto (fun x => frobeniusSquared (A x)) f (𝓝 (frobeniusSquared B)) := by
-  unfold frobeniusSquared
-  exact tendsto_finsetSum _ fun i _ =>
-    tendsto_finsetSum _ fun j _ => (entry i j).pow 2
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm
 
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnBlocks
 
-open Matrix Filter D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm
-open scoped BigOperators Topology
+open Matrix D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm
+open scoped BigOperators
 open D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns
 
 theorem trace_square_eq {n : Type} [Fintype n] {A : Matrix n n ℝ}
@@ -97,21 +69,6 @@ theorem return_identities {l r k : Type} [Fintype l] [Fintype r] [Fintype k]
   simp [bellReturn, lTrace, rTrace, kTrace, trace_square_eq lSymm, trace_square_eq rSymm,
     trace_square_eq kSymm]
   ring
-
-/-- Equality of Bell returns forces all three traceless blocks to vanish. -/
-theorem bell_gap_zero {l r k : Type} [Fintype l] [Fintype r] [Fintype k]
-    (L : Matrix l l ℝ) (R : Matrix r r ℝ) (K : Matrix k k ℝ) :
-    (frobeniusSquared L + frobeniusSquared R + frobeniusSquared K)/16 = 0 ↔
-      L = 0 ∧ R = 0 ∧ K = 0 := by
-  constructor
-  · intro h
-    have hL := frobeniusSquared_nonneg L
-    have hR := frobeniusSquared_nonneg R
-    have hK := frobeniusSquared_nonneg K
-    exact ⟨(frobeniusSquared_eq_zero L).1 (by linarith),
-      (frobeniusSquared_eq_zero R).1 (by linarith), (frobeniusSquared_eq_zero K).1 (by linarith)⟩
-  · rintro ⟨rfl, rfl, rfl⟩
-    simp [frobeniusSquared]
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnBlocks
 
