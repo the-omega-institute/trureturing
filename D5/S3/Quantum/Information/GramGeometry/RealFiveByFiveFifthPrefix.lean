@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveFifthPrefix
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Information/GramGeometry/RealFiveByFiveFifthPrefix
    mirror-E: none(waiver:kernel-checked-matrix-proof)
    anchors: []
