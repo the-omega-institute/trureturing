@@ -1,0 +1,313 @@
+{
+  "aggregate": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "release": {
+    "source": "2b51e7273dc3c685f7a46e3588f4da6ee2e9545f",
+    "pr": 287,
+    "tag": "prereg-filing-v0.1.0-alpha.1.pr.287",
+    "assets": {
+      "trureturing-file-prereg-linux-x86_64.tar.gz": "cdf598300f2b1b55e3106bc409c5cb278672661070170d44a29b020faaa5d181",
+      "trureturing-file-prereg-linux-aarch64.tar.gz": "46bed0bfd8b855e5d5c2508403856a87a747b823a9c8bd5286558849ef7c952a",
+      "trureturing-file-prereg-macos-aarch64.tar.gz": "15daf22b3533fdfab04737880a30d5a95f411f405bf56a6e05767af24e4223d0"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/prereg-filing-v0.1.0-alpha.1.pr.287",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48509952131",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48509952373",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "f6098bb3bce7c8a50637093874b1905a921db2d97f6e373dd66c9acccbb0ea84",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48509952131/job/149025386021",
+        "artifact": 16385279362,
+        "zip_sha256": "sha256:49aeb2e3519738f0d6396c873dd4a92ee663224893f0d6755e40cd0ad70a14e7"
+      },
+      "linux-aarch64": {
+        "binary": "2091769e57495bd20389a44d5f6698c6c6ab9aac8d34134d54260f09574fa1ff",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48509952131/job/149025385952",
+        "artifact": 16384904272,
+        "zip_sha256": "sha256:adb1a09135de91c395eaf12dc8fd15f7f3f6a3ca53ca40192f42a526eaa2a101"
+      },
+      "macos-aarch64": {
+        "binary": "edc624a4b5c9a597c4bb005df8a6eb8235d69d317172a7b25672c0fbd30cc227",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48509952131/job/149025385628",
+        "artifact": 16385915219,
+        "zip_sha256": "sha256:c792bbeb709a16c61e476d9b40970bf550ae9175cd32627edcd9eda83aec2849"
+      }
+    }
+  },
+  "previous_release": {
+    "source": "32be8f9bf5fc285619000af065d6542f78bc6211",
+    "pr": 285,
+    "tag": "final-ci-v0.1.0-alpha.1.pr.285",
+    "assets": {
+      "trureturing-final-ci-linux-x86_64.tar.gz": "df59d6cb6aeb033b5cf70e562c9d87f0fd54239790e8aa60e92d08e38db823b8",
+      "trureturing-final-ci-linux-aarch64.tar.gz": "5cdca6bf5b9d05e0ad7867d4560822c00c73b5b29f1abd6187e7fdbc90a0ef18",
+      "trureturing-final-ci-macos-aarch64.tar.gz": "a70153f353b7455bdc14346a6f2aa37286e32adb15d9ebc1bad6ce9c2d056066"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/final-ci-v0.1.0-alpha.1.pr.285",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48506611029",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48506611028",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "2cb1169f87fa71a696c6d827c7fa9c8340a425fd1a44efb265a6d2b9b7330fc1",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48506611029/job/149014013752",
+        "artifact": 16384211407,
+        "zip_sha256": "sha256:fd315b5bc11dff413a7a2e1fc49a553350dfced3618dd39eb6010ad9e15460a7"
+      },
+      "linux-aarch64": {
+        "binary": "990db07a048dbd48f276e86ccdb524e4e1f926dd6d5d80b40b8f92a57697f2fa",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48506611029/job/149014014170",
+        "artifact": 16383447191,
+        "zip_sha256": "sha256:3e001ff05bfb9a7a9e1e5f228cef4df267d0afea0556725782921e6a0e45ba50"
+      },
+      "macos-aarch64": {
+        "binary": "67a10a54c522cdbeca18a25100c421f790da321bf1898ba9d4a954bc7b9eeb8e",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48506611029/job/149014014234",
+        "artifact": 16383482207,
+        "zip_sha256": "sha256:a854b090c488a2c1228b5681f91e04a0136a3de430f1ca735e58f016d88b635b"
+      }
+    }
+  },
+  "previous_profile": "# Source 32be8f9bf5fc285619000af065d6542f78bc6211\n[tools.\"http:trureturing-file-prereg\"]\nversion = \"0.1.0-alpha.1.pr.285\"\nstrip_components = 0\nbin_path = \".\"\n\n[tools.\"http:trureturing-file-prereg\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-linux-aarch64.tar.gz\"\nchecksum = \"sha256:5cdca6bf5b9d05e0ad7867d4560822c00c73b5b29f1abd6187e7fdbc90a0ef18\"\n\n[tools.\"http:trureturing-file-prereg\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-linux-x86_64.tar.gz\"\nchecksum = \"sha256:df59d6cb6aeb033b5cf70e562c9d87f0fd54239790e8aa60e92d08e38db823b8\"\n\n[tools.\"http:trureturing-file-prereg\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-macos-aarch64.tar.gz\"\nchecksum = \"sha256:a70153f353b7455bdc14346a6f2aa37286e32adb15d9ebc1bad6ce9c2d056066\"\n",
+  "manual": {
+    "base": "7018ac8412d3d7c1f07a758227ae051923251528",
+    "base_branch": "feature/delivered-ci-reading-42658",
+    "head": "09ada203fa8ab89a09e9e92d1eadeca4a9b15621",
+    "branch": "feature/prereg-filing-42668",
+    "pr": "https://github.com/the-omega-institute/trureturing-tools/pull/343",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/blob/09ada203fa8ab89a09e9e92d1eadeca4a9b15621/tools/scripts/agent/openproblem/README.md",
+    "entry": "tools/scripts/agent/openproblem/briefgen/file_prereg.py",
+    "command": "mise -C Meta/prereg-filing exec http:trureturing-file-prereg -- /usr/bin/env -C \"$PWD\" trureturing-file-prereg KEY:DRAFT [KEY:DRAFT ...]"
+  },
+  "original": {
+    "new": {
+      "exit": 0,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        },
+        {
+          "op": "search",
+          "number": 19798
+        },
+        {
+          "op": "create",
+          "number": 19026,
+          "body": "36f9ca60cd3f7e59bc5518834a69aa646dfef43b194012caaff88c3a051409bf"
+        },
+        {
+          "op": "create",
+          "number": 19798,
+          "body": "6b56c3eb766db26050399c2c70f3a806b6bdd7df1d7fe857d6672f3ea0806670"
+        }
+      ],
+      "stdout": "PREREG_FILED fu 19026\nPREREG_FILED mo 19798\n",
+      "diagnostic": "",
+      "mapping": "fu\t19026\nmo\t19798\n"
+    },
+    "existing": {
+      "exit": 0,
+      "calls": [],
+      "stdout": "PREREG_EXISTING fu 19026\nPREREG_EXISTING mo 19798\n",
+      "diagnostic": "",
+      "mapping": "fu\t19026\nmo\t19798\n"
+    },
+    "duplicate-closed": {
+      "exit": 14,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        }
+      ],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR duplicate title search hit: fu",
+      "mapping": null
+    },
+    "duplicate-open": {
+      "exit": 14,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        },
+        {
+          "op": "search",
+          "number": 19798
+        }
+      ],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR duplicate title search hit: mo",
+      "mapping": null
+    },
+    "partial": {
+      "exit": 16,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        },
+        {
+          "op": "search",
+          "number": 19798
+        },
+        {
+          "op": "create",
+          "number": 19026,
+          "body": "36f9ca60cd3f7e59bc5518834a69aa646dfef43b194012caaff88c3a051409bf"
+        },
+        {
+          "op": "create",
+          "number": 19798,
+          "body": "6b56c3eb766db26050399c2c70f3a806b6bdd7df1d7fe857d6672f3ea0806670"
+        }
+      ],
+      "stdout": "PREREG_FILED fu 19026\n",
+      "diagnostic": "BRIEF_ERROR preregistration create failed: mo",
+      "mapping": "fu\t19026\n"
+    },
+    "retry-after-partial": {
+      "exit": 0,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19798
+        },
+        {
+          "op": "create",
+          "number": 19798,
+          "body": "6b56c3eb766db26050399c2c70f3a806b6bdd7df1d7fe857d6672f3ea0806670"
+        }
+      ],
+      "stdout": "PREREG_EXISTING fu 19026\nPREREG_FILED mo 19798\n",
+      "diagnostic": "",
+      "mapping": "fu\t19026\nmo\t19798\n"
+    },
+    "changed": {
+      "exit": 14,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        },
+        {
+          "op": "search",
+          "number": 19798
+        }
+      ],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR draft changed while filing: fu",
+      "mapping": null
+    },
+    "locked": {
+      "exit": 14,
+      "calls": [],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR preregistration filing already locked: $PENDING/post/issues.lock",
+      "mapping": null
+    },
+    "missing": {
+      "exit": 11,
+      "calls": [],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR missing input: $PENDING/prereg-mo.md",
+      "mapping": null
+    },
+    "placeholder": {
+      "exit": 13,
+      "calls": [],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR unexpanded preregistration placeholder: LEAN_BLOCK",
+      "mapping": null
+    },
+    "backticks": {
+      "exit": 13,
+      "calls": [],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR empty backtick pair in preregistration body",
+      "mapping": null
+    },
+    "bad-key": {
+      "exit": 13,
+      "calls": [],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR invalid name: ../bad",
+      "mapping": null
+    },
+    "twice": {
+      "exit": 14,
+      "calls": [],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR repeated key: fu",
+      "mapping": null
+    },
+    "bad-map": {
+      "exit": 13,
+      "calls": [],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR invalid issue number: $PENDING/post/issues.tsv",
+      "mapping": "historic\tnot-an-issue\n"
+    },
+    "search-error": {
+      "exit": 16,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        }
+      ],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR preregistration duplicate search failed: fu",
+      "mapping": null
+    },
+    "malformed-list": {
+      "exit": 13,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        }
+      ],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR invalid issue search response",
+      "mapping": null
+    },
+    "ambiguous": {
+      "exit": 16,
+      "calls": [
+        {
+          "op": "search",
+          "number": 19026
+        },
+        {
+          "op": "search",
+          "number": 19798
+        },
+        {
+          "op": "create",
+          "number": 19026,
+          "body": "36f9ca60cd3f7e59bc5518834a69aa646dfef43b194012caaff88c3a051409bf"
+        }
+      ],
+      "stdout": "",
+      "diagnostic": "BRIEF_ERROR unexpected created issue URL; reconcile before retry: fu",
+      "mapping": null
+    }
+  },
+  "samples": {
+    "fu": 19026,
+    "mo": 19798
+  },
+  "normal": "6f7d244b7a6d5de29e4abecd90dc190af72bf08c",
+  "joint": "a0bcccd062dc4aa552dcd54053f10b4db1363383",
+  "parent": {
+    "base": "924377c5c25d1d29f12f4fb33fb7b5b4d428c112",
+    "retired": "f544e08bcff61cb48ca1fbd28f92ecf6c6af53df",
+    "tree": "c86c8654357d7378173cb69f806239a70a75c81b"
+  },
+  "profile_sha256": "0ad68c3d93af4cda15453b4fe8dd4bc339b52cefe203fc9297f4d43196185133"
+}
