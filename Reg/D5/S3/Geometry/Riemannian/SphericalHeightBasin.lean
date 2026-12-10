@@ -636,4 +636,189 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Supercritical
 
+
+namespace OrbitUnit
+private abbrev signature := SouthLimit.signature.{u}
+private def actual : Realization signature := SouthLimit.actual
+private def erased : Realization signature :=
+  realize signature (fun _ q _ => letI := q.2.1; (0 : q.1)) (fun e => nomatch e)
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {E : Type u} [g : NormedAddCommGroup E] [i : InnerProductSpace ℝ E] {p x : E},
+    ‖x‖ = 1 → ∀ η : ℝ, ∀ n : ℕ, ‖(R.readout () ⟨E, g, i, p, η⟩)^[n] x‖ = 1
+private theorem erased_fails : ¬ arena.{u}.Law erased := by
+  intro h
+  have hh := h (p := north.{u}) north_unit 1 1
+  change ‖(0 : TestSpace.{u})‖ = 1 at hh
+  simp at hh
+
+def source : Registration arena.{u} (type_of% @orbit_unit.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@orbit_unit.{u}, erased, erased_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := SouthLimit.dependence
+
+set_option linter.style.longLine false in
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@orbit_unit.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `D5.S3.Geometry.Riemannian.SphericalHeightBasin.orbit_unit.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin.OrbitUnit.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ q x => @step q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Riemannian.SphericalHeightBasin
+    definition := none
+    coordinates := #[0, 3, 6]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "fn", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end OrbitUnit
+
+namespace MeridianUnit
+private abbrev Parameters :=
+  Σ E : Type u, Σ g : NormedAddCommGroup E, Σ _ : @InnerProductSpace ℝ E _ g.toSeminormedAddCommGroup, Σ _ : E, E
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Parameters.{u} (fun _ => ℝ) (fun q => q.1)
+private def actual : Realization signature.{u} :=
+  realize signature (fun _ q r => @meridian q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 r) (fun e => nomatch e)
+private def erased : Realization signature.{u} :=
+  realize signature (fun _ q _ => @meridian q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 0) (fun e => nomatch e)
+private def east : TestSpace.{u} := EuclideanSpace.single ⟨1⟩ 1
+private theorem east_unit : ‖east.{u}‖ = 1 := by
+  rw [east, EuclideanSpace.single, PiLp.norm_single, norm_one]
+private theorem north_east : ⟪north.{u}, east⟫_ℝ = 0 := by
+  simp [north, east, EuclideanSpace.inner_single_left]
+private theorem dependence : ObservationalDependence signature.{u} actual := by
+  intro _
+  refine ⟨⟨TestSpace.{u}, inferInstance, inferInstance, north, east⟩, 0, π, ?_⟩
+  change meridian north east 0 ≠ meridian north east π
+  simpa [meridian] using south_ne_north.{u}
+private def zeroReadout : Realization signature.{u} :=
+  realize signature (fun _ q _ => letI := q.2.1; (0 : q.1)) (fun e => nomatch e)
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law R := ∀ {E : Type u} [g : NormedAddCommGroup E] [i : InnerProductSpace ℝ E] {p v : E},
+    ‖p‖ = 1 → ‖v‖ = 1 → ⟪p, v⟫_ℝ = 0 → ∀ r : ℝ, ‖R.readout () ⟨E, g, i, p, v⟩ r‖ = 1
+private theorem erased_fails : ¬ arena.{u}.Law zeroReadout := by
+  intro h
+  have hh := h north_unit east_unit north_east 0
+  change ‖(0 : TestSpace.{u})‖ = 1 at hh
+  simp at hh
+
+def source : Registration arena.{u} (type_of% @meridian_unit.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@meridian_unit.{u}, zeroReadout, erased_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual zeroReadout erased_fails
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@meridian_unit.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `D5.S3.Geometry.Riemannian.SphericalHeightBasin.meridian_unit.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin.MeridianUnit.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ q r => @meridian q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Riemannian.SphericalHeightBasin
+    definition := none
+    coordinates := #[0, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 8
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end MeridianUnit
+
+namespace MeridianRadius
+private abbrev signature := MeridianUnit.signature.{u}
+private def actual : Realization signature := MeridianUnit.actual
+private def erased : Realization signature := MeridianUnit.erased
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law R := ∀ {E : Type u} [g : NormedAddCommGroup E] [i : InnerProductSpace ℝ E] {p v : E},
+    ‖p‖ = 1 → ⟪p, v⟫_ℝ = 0 → ∀ {r : ℝ}, r ∈ Icc 0 π → radius p (R.readout () ⟨E, g, i, p, v⟩ r) = r
+private theorem erased_fails : ¬ arena.{u}.Law erased := by
+  intro h
+  have hh := h north_unit MeridianUnit.north_east (r := π) ⟨pi_pos.le, le_rfl⟩
+  change radius north (meridian north MeridianUnit.east 0) = π at hh
+  rw [radius_meridian north_unit MeridianUnit.north_east ⟨le_rfl, pi_pos.le⟩] at hh
+  exact pi_pos.ne' hh.symm
+
+def source : Registration arena.{u} (type_of% @radius_meridian.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@radius_meridian.{u}, erased, erased_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := MeridianUnit.dependence
+
+set_option linter.style.longLine false in
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@radius_meridian.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `D5.S3.Geometry.Riemannian.SphericalHeightBasin.radius_meridian.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin.MeridianRadius.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ q r => @meridian q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Riemannian.SphericalHeightBasin
+    definition := none
+    coordinates := #[0, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end MeridianRadius
+
 end Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin
