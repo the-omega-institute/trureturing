@@ -1,4 +1,4 @@
-name: Exercise the retired selftest and its installed WorkflowScript callers
+name: Verify two individual frozen caller withdrawals on the released workspace
 on: workflow_dispatch
 permissions:
   actions: read
@@ -10,7 +10,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 240
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -56,8 +56,8 @@ jobs:
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-filemap.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/frozen-selected.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
