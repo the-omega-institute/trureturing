@@ -37,5 +37,53 @@ internal sealed class SphericalFourthStrictTailDocument : IScribeDocumentDefinit
                         "the moment lies on the closed constant-count segment, and the orbit mixture " +
                         "realizes probability 1/3 there. Its strict probability at t = 1/2 reaches the " +
                         "same upper bound. The closed event at t = 1/2 has maximum probability 3/5."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("spherical-fourth-strict-tail-explicit"),
+                DeclarationHandle.Create(Owner + "sharp_strict_tail"),
+                H("The piecewise strict count envelope"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Estimation/bertsimaspopescu2005optimal")),
+                Blocks(
+                    Paragraph(Text(
+                        "Let K be the largest integer j ≤ d with jt < 1. At t = 1/n with " +
+                        "1 ≤ n ≤ d, K = n − 1. Write Lⱼ = jt² + (1 − jt)²/(d − j), " +
+                        "U = (1 − (K − 1)t)² + (K − 1)t², and let m be Lₖ for t > 1/d " +
+                        "(using j = K), or 1/d for t ≤ 1/d. Divide the resulting count by d " +
+                        "to obtain the strict probability supremum.")),
+                    Paragraph(Text(
+                        "At t = 1 the count is zero. For t < 1 and c = 1/d it is d if " +
+                        "t < 1/d and zero otherwise. Above c = 1/d, the initial pieces at " +
+                        "t > 1/d interpolate the counts j and j + 1 over Lⱼ < c ≤ Lⱼ₊₁ " +
+                        "for j < K. The count is K on m < c < U, and " +
+                        "1 + (1 − c)/(2t − Kt²) on U ≤ c ≤ 1.")),
+                    Paragraph(Text(
+                        "In a sufficiently small right neighborhood of t the closed count cap " +
+                        "equals K. The lower knots increase with the threshold above 1/d, and " +
+                        "the upper knot decreases. This selects a continuous closed formula on " +
+                        "the right even when c is a knot. At t = 1/d and c > 1/d the lower knots " +
+                        "converge below c, leaving the plateau and final piece."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("spherical-fourth-strict-tail-attainment"),
+                DeclarationHandle.Create(Owner + "isGreatest_strict_tail_iff"),
+                H("Exactly when the strict supremum is attained"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Estimation/bertsimaspopescu2005optimal")),
+                Blocks(
+                    Paragraph(Text(
+                        "The strict supremum is attained at t = 1, at either moment endpoint " +
+                        "c = 1/d or c = 1, and on the open plateau m < c < U. In these cases " +
+                        "the closed theorem supplies an admissible signed-permutation orbit mixture. " +
+                        "For the plateau one can use a slightly higher closed threshold at which " +
+                        "the same moment still belongs to the plateau. At t = 1 every admissible law " +
+                        "has strict probability zero.")),
+                    Paragraph(Text(
+                        "For any fixed profile the closed count at a sufficiently close higher " +
+                        "threshold equals the strict count. On the initial piece this makes the " +
+                        "lower energy inequality strict whenever the count is positive. On the " +
+                        "final piece the affine bound is strict wherever the energy is below one. " +
+                        "Integrating excludes equality on the initial pieces above the uniform " +
+                        "moment and on the final piece below the vertex moment."))),
                 DescribeRole.Theorem))));
 }
