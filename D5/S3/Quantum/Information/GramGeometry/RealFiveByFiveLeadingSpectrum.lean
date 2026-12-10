@@ -42,7 +42,6 @@ open D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
 private abbrev Coeff := Matrix (Fin 5) (Fin 5) ℝ
 
 section
-
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -108,7 +107,7 @@ noncomputable def Internal.energy (M : Matrix (Fin 5) (Fin 5) ℝ) : ℝ :=
 
 open Internal
 
-private theorem energy_eq_trace (M : Matrix (Fin 5) (Fin 5) ℝ) :
+theorem Internal.energy_eq_trace (M : Matrix (Fin 5) (Fin 5) ℝ) :
     energy M = (Mᵀ * M).trace := by
   rw [energy, Matrix.trace]
   simpa only [Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, sq] using
@@ -139,7 +138,7 @@ private theorem energy_le_four_of_singular (M : Matrix (Fin 5) (Fin 5) ℝ)
   apply (energy_le_rank M hc).trans
   exact_mod_cast rank_le_four_of_det_zero M hd
 
-private theorem contraction_of_squared_pairing (M : Matrix (Fin 5) (Fin 5) ℝ)
+theorem Internal.contraction_of_squared_pairing (M : Matrix (Fin 5) (Fin 5) ℝ)
     (h : ∀ x y : Fin 5 → ℝ, (x ⬝ᵥ (M *ᵥ y))^2 ≤ (x ⬝ᵥ x)*(y ⬝ᵥ y)) :
     ((1 : Matrix (Fin 5) (Fin 5) ℝ) - Mᵀ * M).PosSemidef := by
   rw [Matrix.posSemidef_iff_dotProduct_mulVec]
@@ -161,7 +160,6 @@ private theorem contraction_of_squared_pairing (M : Matrix (Fin 5) (Fin 5) ℝ)
     exact (not_lt_of_ge hs) (by simpa only [pow_two] using hlt)
 
 section
-
 variable {κ : Type*} [Fintype κ]
 
 noncomputable def Internal.rectangularGramSlice {n : ℕ} (G : Matrix κ (Fin n × Fin n) ℝ) :
@@ -210,7 +208,6 @@ private theorem slice_energy (G : Matrix κ (Fin 5 × Fin 5) ℝ) (w : Euclidean
 end
 
 section
-
 noncomputable def Internal.symmetricPart (B : Coeff) : Coeff := (1/2 : ℝ) • (B + Bᵀ)
 private noncomputable def alternatingPart : Coeff →ₗ[ℝ] Coeff :=
   (1 / 2 : ℝ) • (LinearMap.id -
@@ -251,7 +248,7 @@ theorem Internal.quadratic_symmetricPart (B : Coeff) (u : Fin 5 → ℝ) :
 private theorem skew_contraction_from_bilinear (B : Coeff)
     (h : ∀ x y : Fin 5 → ℝ, (x ⬝ᵥ (B *ᵥ y))^2 ≤ (x ⬝ᵥ x)*(y ⬝ᵥ y)) :
     ((1 : Coeff) - (alternatingPart B)ᵀ * alternatingPart B).PosSemidef := by
-  apply contraction_of_squared_pairing
+  apply Internal.contraction_of_squared_pairing
   intro x y
   rw [alternatingPart_apply, Matrix.smul_mulVec, Matrix.sub_mulVec, dotProduct_smul,
     dotProduct_sub, Matrix.dotProduct_transpose_mulVec, smul_eq_mul]
@@ -319,7 +316,7 @@ private theorem slice_contraction (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
       (x ⬝ᵥ x) * (y ⬝ᵥ y)) (w : EuclideanSpace ℝ κ) (hw : ‖w‖ = 1) :
     ((1 : Coeff) - (gramSlice G w)ᵀ * gramSlice G w).PosSemidef :=
-  contraction_of_squared_pairing _ (squared_slice_pairing G hflat w hw)
+  Internal.contraction_of_squared_pairing _ (squared_slice_pairing G hflat w hw)
 
 theorem Internal.bessel_slice (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (w : Fin 2 → EuclideanSpace ℝ κ) (hw : Orthonormal ℝ w)
@@ -414,7 +411,6 @@ private theorem fifth_bound_of_aligned_skew_direction (G : Matrix κ (Fin 5 × F
 end
 
 section
-
 variable {κ ι : Type*} [Fintype κ] [Fintype ι]
 
 theorem rayleigh_of_eigenfamily (C : Matrix κ κ ℝ)
@@ -528,7 +524,6 @@ private theorem fifth_eigenvalue_bound_of_aligned_skew_direction (G : Matrix κ 
 end
 
 section
-
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 /-- An odd determinant bounds the second largest covariance eigenvalue
@@ -580,7 +575,7 @@ theorem contraction_slice_covariance_trace_le (T : Matrix κ (Fin 5 × Fin 5) �
   have hS : (T * Tᵀ).IsHermitian := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.isHermitian_mul_conjTranspose_self T
-  have hc w hw := contraction_of_squared_pairing (gramSlice T w) (hpair w hw)
+  have hc w hw := Internal.contraction_of_squared_pairing (gramSlice T w) (hpair w hw)
   have hsecond := second_eigenvalue_le_four_of_contracting_slices T hc hS hk
   let top : Fin (Fintype.card κ) := ⟨0, by omega⟩
   let w := orderedEigenvector hS top
@@ -617,7 +612,6 @@ theorem contraction_slice_covariance_trace_le (T : Matrix κ (Fin 5 × Fin 5) �
 end
 
 section
-
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 /-- The leading covariance eigenvalue of a real five-by-five norm composition
@@ -640,7 +634,6 @@ theorem top_eigenvalue_le_five (G : Matrix κ (Fin 5 × Fin 5) ℝ)
 end
 
 section
-
 variable {κ : Type*} [Fintype κ]
 
 /-- Re-express the two inputs in the columns of U and V. -/
@@ -705,7 +698,7 @@ private theorem real_inner_mulVec_mulVec {n : Type*} [Fintype n] (A : Matrix n n
 
 /-- A square real matrix admits independent orthogonal bases of the inputs in
 which its matrix is diagonal with nonnegative entries. -/
-private theorem exists_real_orthogonal_diagonalization {n : Type*} [Fintype n] [DecidableEq n]
+theorem Internal.exists_real_orthogonal_diagonalization {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) :
     ∃ L R : Matrix.orthogonalGroup n ℝ,
       ∃ d : n → ℝ, (∀ i, 0 ≤ d i) ∧ L.valᵀ * A * R.val = Matrix.diagonal d := by
@@ -771,6 +764,35 @@ private theorem alternatingPart_transpose (B : Coeff) :
   simp [alternatingPart_apply]
   ring
 
+/-- A unit transverse direction with skew energy at most two whenever its slice is contractive. -/
+theorem Internal.exists_unit_skew_energy_le_two (V : (Fin 4 → ℝ) →ₗ[ℝ] Coeff) :
+    ∃ y : Fin 4 → ℝ, y ⬝ᵥ y = 1 ∧
+      ((∀ u v : Fin 5 → ℝ, (u ⬝ᵥ (V y *ᵥ v))^2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v)) →
+        energy (V y) ≤ 2 + energy (symmetricPart (V y))) := by
+  let K := alternatingPart.comp V
+  obtain ⟨x, hx, hr⟩ := D5.S3.LinearAlgebra.Matrix.SkewFiveRankTwo.exists_nonzero_rank_le_two
+    K (fun x => alternatingPart_transpose (V x))
+  have hxnonneg : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
+  have hpos : 0 < x ⬝ᵥ x :=
+    lt_of_le_of_ne hxnonneg (fun he => hx (dotProduct_self_eq_zero.mp he.symm))
+  let y : Fin 4 → ℝ := (Real.sqrt (x ⬝ᵥ x))⁻¹ • x
+  have hy : y ⬝ᵥ y = 1 := by
+    dsimp [y]
+    rw [smul_dotProduct, dotProduct_smul]
+    simp only [smul_eq_mul]
+    rw [← mul_assoc, ← pow_two, inv_pow, Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
+  have hKrank : (K y).rank ≤ 2 := by
+    change (K ((Real.sqrt (x ⬝ᵥ x))⁻¹ • x)).rank ≤ 2
+    rw [map_smul, smul_eq_diagonal_mul]
+    exact (Matrix.rank_mul_le_right _ _).trans hr
+  refine ⟨y, hy, fun hpair => ?_⟩
+  have hK : energy (K y) ≤ 2 :=
+    (energy_le_rank _ (skew_contraction_from_bilinear _ hpair)).trans
+      (by exact_mod_cast hKrank)
+  have hsum := energy_split (V y)
+  change energy (V y) = energy (symmetricPart (V y)) + energy (K y) at hsum
+  linarith only [hsum, hK]
+
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 omit [DecidableEq κ] in
@@ -784,7 +806,7 @@ private theorem exists_singular_slice_alignment (G : Matrix κ (Fin 5 × Fin 5) 
       (∀ x y, (H *ᵥ productVector x y) ⬝ᵥ (H *ᵥ productVector x y) =
         (x ⬝ᵥ x) * (y ⬝ᵥ y)) ∧
       gramSlice H w = diagonal d ∧ (∀ i, 0 ≤ d i) ∧ d (Fin.last 4) = 0 := by
-  obtain ⟨U, V, d, hd, hdiag⟩ := exists_real_orthogonal_diagonalization (gramSlice G w)
+  obtain ⟨U, V, d, hd, hdiag⟩ := Internal.exists_real_orthogonal_diagonalization (gramSlice G w)
   have hprod : ∏ i, d i = 0 := by
     rw [← Matrix.det_diagonal, ← hdiag, Matrix.det_mul, Matrix.det_mul, hsing, mul_zero, zero_mul]
   obtain ⟨i, _, hi⟩ := Finset.prod_eq_zero_iff.mp hprod
@@ -953,7 +975,7 @@ theorem fifth_eigenvalue_squared_trace_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ
     hC.eigenvalues₀ ⟨4, by omega⟩ ≤
       7 - (4 + Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4)) ^ 2 / 5 := by
   obtain ⟨U, V, d, hd, hdiag⟩ :=
-    exists_real_orthogonal_diagonalization (gramSlice G (orderedEigenvector hC ⟨0, by omega⟩))
+    Internal.exists_real_orthogonal_diagonalization (gramSlice G (orderedEigenvector hC ⟨0, by omega⟩))
   let H := changeInputCoordinates G U V
   have hsame : H * Hᵀ = G * Gᵀ := changeInputCoordinates_covariance G U V
   have haligned : gramSlice H (orderedEigenvector hC ⟨0, by omega⟩) = diagonal d :=
@@ -973,6 +995,5 @@ theorem fifth_eigenvalue_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     hC.eigenvalues₀ ⟨4, by omega⟩ ≤ 4 - 2 * Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4) := by
   have h := fifth_eigenvalue_squared_trace_bound G hC hk hflat ha
   nlinarith only [h, sq_nonneg (1 - Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4))]
-
 
 end D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum

@@ -1,3 +1,4 @@
+import Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.OperatorRank
 import D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
