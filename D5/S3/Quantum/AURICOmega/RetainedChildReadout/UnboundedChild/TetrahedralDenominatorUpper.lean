@@ -241,16 +241,13 @@ private theorem tetraParent_block_energy (t : ℝ) (a b : CellLabel) :
 
 private theorem tetraParent_purity_root (t : ℝ) (root : t^2 = 3) :
     (trace (tetraParentDensity t * tetraParentDensity t)).re = 1/2 := by
-  have total : ∑ a : CellLabel, ∑ b : CellLabel, parameterTable 0 a b = 1 := by
-    simp only [Fintype.sum_prod_type, Fin.sum_univ_four]
-    norm_num [parameterTable]
   have herm := (tetraParentDensity_positive t root.le).isHermitian.eq
   have byFrobenius := frobenius_trace (tetraParentDensity t)
   rw [herm] at byFrobenius
   rw [byFrobenius, ← squared_blocks_total]
   simp_rw [tetraParent_block_energy, tetraGram_at_root_norm t root]
   simp_rw [← Finset.sum_div]
-  rw [total]
+  rw [parameter_total 0]
 
 private theorem tetraParent_endpoint (t : ℝ) (root : t^2 = 3) (a b : CellLabel) :
     densityReading (tetraParentDensity t) a b = parameterTable 0 a b := by

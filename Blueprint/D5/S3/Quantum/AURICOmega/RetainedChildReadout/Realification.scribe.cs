@@ -21,7 +21,7 @@ internal sealed class RealificationDocument : IScribeDocumentDefinition
                 H("The explicit trace-one realification preserves the table"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Realify each complex entry as a two-by-two real block and divide the full matrix by two. The chosen index equivalence keeps the parent labels fixed. The resulting matrix is positive semidefinite, has trace one and has the same normalized reading."))),
+                Blocks(Paragraph(Text("Start with a positive semidefinite trace-one matrix. Realify each complex entry as a two-by-two real block and divide the full matrix by two. The chosen index equivalence keeps the parent labels fixed. The resulting matrix is positive semidefinite, has trace one and has the same normalized reading."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("retained-gram-realification-budget"),
