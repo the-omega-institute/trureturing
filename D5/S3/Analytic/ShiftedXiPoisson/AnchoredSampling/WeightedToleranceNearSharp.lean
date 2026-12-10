@@ -7,6 +7,7 @@
    digest: The normalized weighted share gain approaches eight in a joint small-scale limit. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceSharpGain
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-! The near-equality regime for the sharp weighted share gain. -/
 
