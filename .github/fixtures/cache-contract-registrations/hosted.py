@@ -210,33 +210,32 @@ probe=json.loads((fixture/"prior-art-census.json").read_bytes())
 git("apply","--index","--",str(fixture/"prior-art-adoption.patch"))
 assert git("write-tree")==probe["previous_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the regular downstream external probe")
+git("apply","--index","--",str(fixture/probe["states"]["selected"]["patch"]))
+assert git("write-tree")==probe["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Use the admitted external probe retirement")
+search=json.loads((fixture/"repository-prior-art-census.json").read_bytes())
+git("apply","--index","--",str(fixture/"repository-prior-art-adoption.patch"))
+assert git("write-tree")==search["previous_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the adopted repository prior-art component")
 base=git("rev-parse","HEAD")
 states={}
-for label,ref in probe["states"].items():
+for label,ref in search["states"].items():
     git("checkout","--quiet","--detach",base)
     if ref["patch"]:
         git("apply","--index","--",str(fixture/ref["patch"]))
         assert git("write-tree")==ref["tree"]
-        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw the original external prior-art rule")
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw the repository prior-art registration")
     assert git("rev-parse","HEAD^{tree}")==ref["tree"]
     count=measure(label,ref["diagnostics"])
     if label=="selected":
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            hist=Path(tmp)/"historical"
-            git("init","-q",str(hist))
-            git("-C",str(hist),"remote","add","origin","https://github.com/the-omega-institute/trureturing.git")
-            git("-C",str(hist),"config","remote.origin.promisor","true")
-            git("-C",str(hist),"config","remote.origin.partialclonefilter","blob:none")
-            git("-C",str(hist),"fetch","--quiet","--depth=1","--filter=blob:none","--no-tags","origin",probe["probe"]["historical"])
-            git("-C",str(hist),"update-ref","HEAD",probe["probe"]["historical"])
-            git("-C",str(hist),"checkout","HEAD","--","tools/scripts/agent/oeis-prior-art.py")
             controls=Path(tmp)/"controls"
-            shutil.copytree(fixture/"probe",controls)
-            binding=probe["probe"]|{"head":git("rev-parse","HEAD")}
+            shutil.copytree(fixture/"repository-probe",controls)
+            binding=search["probe"]|{"head":git("rev-parse","HEAD")}
             (controls/"binding.json").write_text(json.dumps(binding))
             assert not (host/"Meta/tools-release.json").exists()
-            subprocess.run(["python3","-B",str(controls/"qualify.py"),str(host),str(hist),str(controls),str(out/"selected-prior-art")],env=env,check=True)
+            subprocess.run(["python3","-B",str(controls/"qualify.py"),str(host),str(controls),str(out/"selected-repository-prior-art")],env=env,check=True)
     assert not git("status","--porcelain")
     states[label]=dict(tree=ref["tree"],count=count,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

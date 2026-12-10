@@ -1,4 +1,4 @@
-name: Verify the active external OEIS research probe on the retired checkout
+name: Verify the active repository research probe on the retired checkout
 on: workflow_dispatch
 permissions:
   contents: read
