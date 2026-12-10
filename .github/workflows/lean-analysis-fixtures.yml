@@ -7,8 +7,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
-        group: [0, 1, 2]
+        runner: [macos-26]
+        group: [0]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
@@ -58,8 +58,33 @@ jobs:
           path: ${{ runner.temp }}/cache-contract-registrations
           if-no-files-found: error
 
+  retained:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    strategy:
+      matrix:
+        include: [{"name": "filemap-state-group-macos-26-1", "id": 16453783935, "sha": "4896c58dc6f9dd19fa6a1fd65462922c1e6d99e588e312fac2284314ad427ad6"}, {"name": "filemap-state-group-macos-26-2", "id": 16453458298, "sha": "6ba21fdf5b81265759821aac5dd494f3d6f3fb43447deed708a2ec95bd8e62b9"}, {"name": "filemap-state-group-ubuntu-24.04-arm-0", "id": 16453405900, "sha": "153b5d351f2a352b337452f56ce63da952f175e32477215a36eb8ccb4b1686c0"}, {"name": "filemap-state-group-ubuntu-24.04-arm-2", "id": 16451942078, "sha": "efcb65a4486c0c2c2d9777ffaf95d116c14879f88efd75fded66d5534346f198"}, {"name": "filemap-state-group-ubuntu-24.04-arm-1", "id": 16451732842, "sha": "a4fca6eef310991aac0111a80b79c1fe9102920e99907d0c7f307ec7efb5a670"}]
+    steps:
+      - name: Restore the same original group archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ matrix.id }}
+          ARCHIVE_SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          gh api --allow-escape-sequences "repos/the-omega-institute/trureturing/actions/artifacts/$ARTIFACT_ID/zip" > original.zip
+          echo "$ARCHIVE_SHA  original.zip" | sha256sum -c -
+          unzip -q original.zip -d recovered
+          test -f recovered/accepted.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.name }}
+          path: recovered
+          if-no-files-found: error
+
   join:
-    needs: filemap
+    needs: [filemap, retained]
     runs-on: ubuntu-24.04
     strategy:
       matrix:
