@@ -29,10 +29,8 @@ internal sealed class PointwiseDerivativeLimitDocument : IScribeDocumentDefiniti
                     "This is a local real-variable form of the secant argument behind R. Tyrrell Rockafellar, "
                     + "Convex Analysis, Princeton University Press, 1970, Theorem 25.7. That theorem concerns "
                     + "sequences of convex functions differentiable on an open convex set and gives uniform "
-                    + "gradient convergence on compact subsets. The precise source for the fixed-point form with "
-                    + "arbitrary filters and eventual hypotheses is issue 42602. "
-                    + "https://press.princeton.edu/books/ebook/9781400873173/convex-analysis-pdf "
-                    + "https://github.com/the-omega-institute/trureturing/issues/42602")),
+                    + "gradient convergence on compact subsets. "
+                    + "https://press.princeton.edu/books/ebook/9781400873173/convex-analysis-pdf")),
                 Paragraph(Text(
                     "In Appendix H, take the indexed function of t to be "
                     + "log Tr(X_A^(t alpha)) minus log Tr(X_A^alpha), with the moving order alpha. "
