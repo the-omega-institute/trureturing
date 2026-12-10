@@ -246,3 +246,13 @@ Two signed exchanges at distinct old defect edges give domains of sizes 742 and 
 ### G659 at complementary double rank six
 
 A single signed exchange leaves 17 states, each with four actual source triangles. In the common torus gauge, the residual-edge peeling rule forces both classes in the detecting plane to be exact on some seven-label restriction in every state. This contradicts the unconditional restriction rank of at least three. [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573661248)
+
+## Further signed-exchange exclusions
+
+At complementary double rank six, two distinct signed exchanges exclude G633, G635, G637, G638, G642, G643, G646, G648, G649, G650, G651, G652, G653, and G657. The independent replay rejects 944,847 representative comparisons and recomputes the rational torus-period witnesses. [Proofs and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573855543)
+
+At complementary double rank five, two distinct exchanges exclude G635, G648, G649, G650, G652, G653, and G657. For G633, G637, G638, G642, G643, and G651, every surviving pair fails to extend to the third exchange under a common ordinary relabeling. [Proofs and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574033125)
+
+### G714 at complementary double rank six
+
+Two unpaired cap orders suffice for G714. The original star disks let the four cocycles extend over the replacement faces while retaining all six double evaluations. The torus and source triangle equations propagate zero values for the detecting plane in the gauges given by the common edges. The complementary-seven tests and the rational period conditions reject every ordered source assignment, with one replacement allowed in each chart. The exact replay retains 220, 70, six, and then zero of the initial 283,416 graph pairs. The final six pairs also have a standalone verification. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574158450)
