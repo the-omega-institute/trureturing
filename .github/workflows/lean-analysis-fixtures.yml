@@ -1,4 +1,4 @@
-name: Verify linked on the CI registration withdrawals retirement candidate
+name: Verify linked on the maintenance and GPU guide registration withdrawals retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
