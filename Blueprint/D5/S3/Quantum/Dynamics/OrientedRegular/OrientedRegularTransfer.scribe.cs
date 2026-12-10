@@ -6,7 +6,7 @@ internal sealed class OrientedRegularTransferDocument : IScribeDocumentDefinitio
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularTransfer.";
     private static readonly LibraryNoteRef Song =
-        LibraryNoteRef.Create("D5/L/Quantum/song2026transferclasses");
+        LibraryNoteRef.Create("D5/L/QuantumRouting/song2026mixedtransfer");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Connected oriented realizations with return phase +1 admit connected regular realizations with the same complete normalized transfer times.",

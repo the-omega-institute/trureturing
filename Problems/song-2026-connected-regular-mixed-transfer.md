@@ -1,6 +1,6 @@
 ---
 slug: song-2026-connected-regular-mixed-transfer
-bibkey: song2026transferclasses
+bibkey: song2026mixedtransfer
 doi: 10.48550/arXiv.2610.08333
 url: https://arxiv.org/abs/2610.08333v1
 triage: theorem
@@ -24,7 +24,7 @@ Theorem 1.1 (iv) → (ii) gives a connected unweighted oriented realization at a
 
 ## Route
 
-Start with any `OrientedTimeRealization Λ`. The signed Cartesian square on marked diagonal vertices squares the original amplitudes. The regular lift preserves these squared amplitudes with time rescaled by an even integer $r\ge 2$, and the modulus of every off-mark amplitude is at most $1/r$. The least return period becomes $T/r$, so dividing the new transfer times by that period preserves the entire subset $\Lambda$ of the circle.
+Start with any `OrientedTimeRealization Λ`. The signed Cartesian square on marked diagonal vertices squares the original amplitudes. At every real time $t$, the regular lift gives the squared marked amplitudes from the original walk at time $rt$, for an even integer $r\ge 2$. The modulus of every off-mark amplitude is at most $1/r$. The least positive return to the source line becomes $T/r$ with phase $+1$. The identity $t/(T/r)=rt/T$ preserves the entire subset $\Lambda$ of the circle, including irrational residues.
 
 ## Falsifier
 
@@ -40,4 +40,4 @@ All sets satisfying the rational-cosine condition are realizable in the first br
 
 ## ASSUMED-UNVERIFIED
 
-The Lean classification route uses the published existence implication through the explicit premise above. The mixed-graph necessity direction is taken from the paper.
+The Lean classification route uses the published existence implication through the explicit premise above. The mixed-graph necessity direction is taken from the paper. [Source note](../Library/QuantumRouting/song2026mixedtransfer.md)
