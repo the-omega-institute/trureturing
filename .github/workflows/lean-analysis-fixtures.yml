@@ -1,4 +1,4 @@
-name: Validate installed projects after managed build script retirement
+name: Check the published emitter and historical JudgeSeed withdrawal on the common 97-entry tree
 on: workflow_dispatch
 permissions:
   actions: read
@@ -73,9 +73,20 @@ jobs:
           ADMISSION_REPLAY_PROJECT: ${{ matrix.project }}
           GH_TOKEN: ${{ github.token }}
         run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/measure-original-command.py
+      - name: Exercise the two installed readers and the nonempty Scribe emitter
+        if: matrix.project == 'FILEMAP'
+        working-directory: subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          test "$(git rev-parse 'HEAD^{tree}')" = "54a1256f72dd560a1b4293962d1aac1a698ce5f4"
+          export RUNNER_TEMP="$RUNNER_TEMP/admission-matrix/retained-emitter"
+          mkdir -p "$RUNNER_TEMP/cache-contract-registrations"
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/retained-emitter/project-readers.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: released-managed-matrix-${{ matrix.runner }}-${{ matrix.project }}
+          name: emitter-lock-matrix-${{ matrix.runner }}-${{ matrix.project }}
           path: ${{ runner.temp }}/admission-matrix
           if-no-files-found: error
