@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-repair-compiler-restore-30a03b58-hydrated-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-compiler-only-fixed-30a03b58-tests'
     permissions:
       contents: read
       actions: read
@@ -373,6 +373,15 @@ jobs:
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Run the public host command
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
+      - name: Check the ordinary production reader against the original consumer
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin 8505b25343551eb6f71cabb0ec98cb5fc10ef455
+          test "$(git hash-object .github/scripts/restore_report_progress.py)" = b4d993cd69ca2678f5ebc7549eaa7bb0b5f035b2
+          git show 8505b25343551eb6f71cabb0ec98cb5fc10ef455:.github/scripts/restore_report_progress.py > .github/scripts/restore_report_progress.py
+          test "$(git hash-object .github/scripts/restore_report_progress.py)" = 7cb53686eb27a7c422c55a1a42268fc7a07496e8
+          test "$(git diff --name-only)" = .github/scripts/restore_report_progress.py
+          echo '8505b25343551eb6f71cabb0ec98cb5fc10ef455 b4d993cd69ca2678f5ebc7549eaa7bb0b5f035b2 7cb53686eb27a7c422c55a1a42268fc7a07496e8' > "$RUNNER_TEMP/retirement-results/production-reader.txt"
       - name: Restore verified compiler shards and eligible Lake objects for the exact failed plan
         id: compiler_seed
         uses: ./.github/actions/lean-report-cache
