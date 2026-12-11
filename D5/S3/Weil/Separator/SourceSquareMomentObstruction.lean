@@ -109,6 +109,18 @@ load_positive_polynomials 3009839181726039755
 private theorem peval_zero {n : ℕ} (h : Fin n → ℤ) :
     peval (.c 0) h = 0 := rfl
 
+private theorem peval_const {n : ℕ} (a : ℕ) (h : Fin n → ℤ) :
+    peval (.c a) h = (a : ℤ) := rfl
+
+private theorem peval_var {n : ℕ} (i : Fin n) (h : Fin n → ℤ) :
+    peval (.x i) h = h i := rfl
+
+private theorem peval_add {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
+    peval (.add a b) h = peval a h + peval b h := rfl
+
+private theorem peval_mul {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
+    peval (.mul a b) h = peval a h * peval b h := rfl
+
 attribute [local irreducible] peval
 
 
@@ -165,7 +177,7 @@ private theorem v_column_0 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -174,7 +186,7 @@ private theorem v_column_1 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -183,7 +195,7 @@ private theorem v_column_2 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -192,7 +204,7 @@ private theorem v_column_3 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -201,7 +213,7 @@ private theorem v_column_4 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -210,7 +222,7 @@ private theorem v_column_5 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -219,7 +231,7 @@ private theorem v_column_6 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -228,7 +240,7 @@ private theorem v_column_7 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval]
+  dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 private theorem v_readout (h b : Fin 8 → ℤ) :
@@ -300,7 +312,7 @@ private theorem d_column_0 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -309,7 +321,7 @@ private theorem d_column_1 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -318,7 +330,7 @@ private theorem d_column_2 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -327,7 +339,7 @@ private theorem d_column_3 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -336,7 +348,7 @@ private theorem d_column_4 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -345,7 +357,7 @@ private theorem d_column_5 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -354,7 +366,7 @@ private theorem d_column_6 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -363,7 +375,7 @@ private theorem d_column_7 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval]
+  dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 private theorem d_readout (h b : Fin 8 → ℤ) :
@@ -435,7 +447,7 @@ private theorem z_column_0 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -444,7 +456,7 @@ private theorem z_column_1 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -453,7 +465,7 @@ private theorem z_column_2 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -462,7 +474,7 @@ private theorem z_column_3 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -471,7 +483,7 @@ private theorem z_column_4 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -480,7 +492,7 @@ private theorem z_column_5 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -489,7 +501,7 @@ private theorem z_column_6 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 set_option profiler true in
@@ -498,7 +510,7 @@ private theorem z_column_7 (h : Fin 8 → ℤ) :
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
   norm_num [q]
-  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval]
+  dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
   ring
 
 private theorem z_readout (h b : Fin 8 → ℤ) :
@@ -553,7 +565,7 @@ private theorem second_jet_ratio (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) :
   have hid : 143 * z2 h - 36736 * zD h = peval ratioData h := by
     simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
     simp only [z2, zD, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-    dsimp only [z2P, z2N, zDrem, ratioData, peval]
+    dsimp only [z2P, z2N, zDrem, ratioData, peval_const, peval_var, peval_add, peval_mul]
     ring
   linarith
 
@@ -566,7 +578,7 @@ private theorem v_allocation (h u : Fin 8 → ℤ) :
       peval vSlack (vEnv h u) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [vD, v0, v1, v2, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [vDrem, vSlack, vEnv, v0P, v0N, v1P, v1N, v2P, v2N, peval, Matrix.cons_val_zero, Matrix.cons_val_succ]
+  dsimp only [vDrem, vSlack, vEnv, v0P, v0N, v1P, v1N, v2P, v2N, peval_const, peval_var, peval_add, peval_mul, Matrix.cons_val_zero, Matrix.cons_val_succ]
   ring
 
 private theorem v_bound (h u : Fin 8 → ℤ)
@@ -594,7 +606,7 @@ private theorem d_allocation (h u : Fin 8 → ℤ) :
       peval dSlack (dEnv h u) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
   simp only [dD, d1, d2, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [dDrem, dSlack, dEnv, d1P, d1N, d2P, d2N, peval, Matrix.cons_val_zero, Matrix.cons_val_succ]
+  dsimp only [dDrem, dSlack, dEnv, d1P, d1N, d2P, d2N, peval_const, peval_var, peval_add, peval_mul, Matrix.cons_val_zero, Matrix.cons_val_succ]
   ring
 
 private theorem d_bound (h u : Fin 8 → ℤ)
