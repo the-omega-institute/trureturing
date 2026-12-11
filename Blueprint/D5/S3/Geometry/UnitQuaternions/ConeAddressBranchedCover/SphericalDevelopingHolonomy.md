@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/Spheric
 
 The four tetrahedral vertices yield exactly twenty-four permutations and thus twenty-four return frames.
 
-**Theorem 1.4 (Each of the four meridians has order two).**
+**Theorem 1.4 (The developing action of each meridian has order two).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SphericalDevelopingHolonomy.base_link_order_two`
 
