@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Weil/Separator/SourceSquareMomentObstruction
    mirror-E: D5/E/S3/Weil/Separator/SourceSquareMomentObstruction.result--json
    anchors: []
-   utility: kind=checker; basis=refutes=D5/S3/Weil/Separator/SourceSquareMomentObstruction.triple_claim; result=D5/S3/Weil/Separator/SourceSquareMomentObstruction.result; claim=D5/S3/Weil/Separator/SourceSquareMomentObstruction.triple_claim
+   utility: kind=checker; basis=refutes=gid:D5/S3/Weil/Separator/SourceSquareMomentObstruction.triple_claim; result=D5/S3/Weil/Separator/SourceSquareMomentObstruction.result; claim=D5/S3/Weil/Separator/SourceSquareMomentObstruction.triple_claim
    digest: Five original arcsine square moments exclude three bounded eight-digit sources. -/
 
 import Mathlib.Data.Nat.Choose.Basic
