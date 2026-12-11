@@ -1,0 +1,17 @@
+# Source 10dd1f6adab8e94df841f398b42fa9344646bb9a
+[tools."http:trureturing-prime-slab-row-audit"]
+version = "0.1.0-alpha.1.pr.2937"
+bin = "trureturing-prime-slab-row-audit"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-prime-slab-row-audit".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-row-audit-v0.1.0-alpha.1.pr.2937/trureturing-prime-slab-row-audit-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:a2ceef3160e3fbf15ca7dae4e21ab70cb0dddce3a583147f8d412ac128be56cf"
+
+[tools."http:trureturing-prime-slab-row-audit".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-row-audit-v0.1.0-alpha.1.pr.2937/trureturing-prime-slab-row-audit-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:dfee45662454f4ad0af57bdfd6002e318a00b9ac161727d14cb40de0ab0a5968"
+
+[tools."http:trureturing-prime-slab-row-audit".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-row-audit-v0.1.0-alpha.1.pr.2937/trureturing-prime-slab-row-audit-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:d8499c7a2a1a55688e7791b57736e402ad7237a12e89eb4b49db30c746f14b05"
