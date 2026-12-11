@@ -271,6 +271,81 @@ theorem exact_hull_tv (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
   linarith
 
 
+theorem weight_strict (w z : ℚ) (hw : 0<w) (hw' : w<1) (hz : z≠0) :
+    w*z<(|z|+z)/2 := by
+  rcases lt_or_gt_of_ne hz with h|h
+  · rw [abs_of_neg h]
+    nlinarith only [mul_neg_of_pos_of_neg hw h]
+  · rw [abs_of_pos h]
+    nlinarith only [mul_lt_mul_of_pos_right hw' h]
+
+/-- The interior coordinates of a TV dual witness must match at equality. -/
+theorem tight_tv_first (S B : ℚ) (x y : Count3)
+    (hs : 1<S) (hb : 0<B) (hb' : B<1) (hx : mass x=1) (hy : mass y=1)
+    (he : eval S B x-eval S B y = tv x y) :
+    x.p₀=y.p₀ ∧ x.p₁=y.p₁ := by
+  have hs0 : 0<S := by linarith
+  have w0 : 0<1/S := by positivity
+  have w0' : 1/S<1 := (div_lt_one hs0).mpr hs
+  have w1 : 0<B/S := by positivity
+  have w1' : B/S<1 := (div_lt_one hs0).mpr (by linarith)
+  have h0 := weight_bound (1/S) (x.p₀-y.p₀) w0.le w0'.le
+  have h1 := weight_bound (B/S) (x.p₁-y.p₁) w1.le w1'.le
+  have h2 := weight_bound 1 (x.p₂-y.p₂) (by norm_num) (by norm_num)
+  have h3 := weight_bound 0 (x.p₃-y.p₃) (by norm_num) (by norm_num)
+  have hm : (x.p₀-y.p₀)+(x.p₁-y.p₁)+(x.p₂-y.p₂)+(x.p₃-y.p₃)=0 := by unfold mass at *; linarith
+  have ea : eval S B x-eval S B y =
+      (1/S)*(x.p₀-y.p₀)+(B/S)*(x.p₁-y.p₁)+1*(x.p₂-y.p₂)+0*(x.p₃-y.p₃) := by
+    have hh := congrArg (fun z : ℚ => z/S) hm
+    unfold eval
+    field_simp [hs0.ne'] at *
+    nlinarith only [hh]
+  rw [ea] at he
+  unfold tv at he
+  constructor
+  · by_contra hn
+    have hh := weight_strict _ _ w0 w0' (sub_ne_zero.mpr hn)
+    linarith only [hh,h1,h2,h3,he,hm]
+  · by_contra hn
+    have hh := weight_strict _ _ w1 w1' (sub_ne_zero.mpr hn)
+    linarith only [h0,hh,h2,h3,he,hm]
+
+/-- The optimal observed law is unique: mass and the dual equality
+determine the two tail entries once the interior coordinates match. -/
+theorem exact_hull_tv_unique (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
+    (hsl : (k:ℚ)-2≤(n:ℚ)-k) (x : Count3) (hx : UrnHull n x)
+    (ha : x.p₀=target.p₀) (hb : x.p₁=target.p₁) (hc : 0≤x.p₃)
+    (he : eval (slope n k) (offset n k) x=0)
+    (y : Count3) (hy : UrnHull n y) (htv : tv target y≤tv target x) :
+    y=x := by
+  let S := slope n k
+  let B := offset n k
+  have h := slope_pos_bounds (n:ℚ) (k:ℚ)
+    (by exact_mod_cast hk) (sub_pos.mpr (by exact_mod_cast hs)) hsl
+  have hm : mass target=1 := by norm_num [mass,target]
+  have mx := hull_mass n hn x hx
+  have my := hull_mass n hn y hy
+  have hxE := tv_match_first S B x mx ha hb hc h.1
+  have dy := tv_dual S B target y h.1 h.2.1 h.2.2 hm my
+  have hyE : eval S B y ≤ 0 := hull_supporting n k hn hk hs hsl y hy
+  have he' : eval S B x=0 := he
+  have hY : eval S B y=0 := by linarith
+  have hD : eval S B target-eval S B y=tv target y := by linarith
+  obtain ⟨a,b⟩ := tight_tv_first S B target y h.1 h.2.1 h.2.2 hm my hD
+  have q0 : y.p₀=x.p₀ := a.symm.trans ha.symm
+  have q1 : y.p₁=x.p₁ := b.symm.trans hb.symm
+  have Hmass : y.p₂+y.p₃=x.p₂+x.p₃ := by unfold mass at mx my; linarith
+  have hSlope : S≠0 := by have hh : 1<S := h.1; linarith
+  have Hcost : (S-1)*y.p₂-y.p₃=(S-1)*x.p₂-x.p₃ := by
+    have zz : eval S B y=eval S B x := hY.trans he'.symm
+    unfold eval at zz
+    rw [q1] at zz
+    field_simp [hSlope] at zz
+    linarith
+  have hmul : S*(y.p₂-x.p₂)=0 := by nlinarith only [Hmass,Hcost]
+  have q2 := sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hSlope)
+  exact Count3.ext' q0 q1 q2 (by linarith)
+
 def knotPoly (d s : ℚ) := 14*s^2+(42*d+28)*s-27*d*(d+1)
 
 theorem knot_mass_identity (d s : ℚ) (h : knotPoly d s=0) :
@@ -295,12 +370,14 @@ theorem raw_ratio0 (n k : ℚ) (hk : 0<k) (ha : 1<n-k) :
   field_simp [hk.ne',h1,h2]
   ring
 
-theorem plateau_at_knot (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
+theorem plateau_at_knot_strong (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
     (hle : s≤d) (hle' : d≤2*s) (h : knotPoly d s=0) :
     let n := d+s+2
     ∃ x, UrnHull n x ∧ UrnHull (n-1) x ∧
       (∀ y, UrnHull n y → tv target x≤tv target y) ∧
-      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) := by
+      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) ∧
+      (∀ y, UrnHull n y → tv target y≤tv target x → y=x) ∧
+      (∀ y, UrnHull (n-1) y → tv target y≤tv target x → y=x) := by
   let n : ℕ := d+s+2
   let k : ℕ := s+1
   let c := scaled n k
@@ -416,7 +493,18 @@ theorem plateau_at_knot (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
       (urn_supporting (n-1) k k hnn hk hnk' hkn).2 (Or.inr (Or.inr rfl))]
     simp [eval]
   exact ⟨x,hxn,hxn',fun y hy => exact_hull_tv n k hn hk hnk hkN x hxn hx0 hx1 hx3 eN y hy,
-    fun y hy => exact_hull_tv (n-1) k (by omega) hk hnk' hkn x hxn' hx0 hx1 hx3 en y hy⟩
+    fun y hy => exact_hull_tv (n-1) k (by omega) hk hnk' hkn x hxn' hx0 hx1 hx3 en y hy,
+    fun y hy ht => exact_hull_tv_unique n k hn hk hnk hkN x hxn hx0 hx1 hx3 eN y hy ht,
+    fun y hy ht => exact_hull_tv_unique (n-1) k (by omega) hk hnk' hkn x hxn' hx0 hx1 hx3 en y hy ht⟩
+
+theorem plateau_at_knot (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
+    (hle : s≤d) (hle' : d≤2*s) (h : knotPoly d s=0) :
+    let n := d+s+2
+    ∃ x, UrnHull n x ∧ UrnHull (n-1) x ∧
+      (∀ y, UrnHull n y → tv target x≤tv target y) ∧
+      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) := by
+  obtain ⟨x,ha,hb,hc,hd',_,_⟩ := plateau_at_knot_strong d s hd hs hle hle' h
+  exact ⟨x,ha,hb,hc,hd'⟩
 
 end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
 
@@ -443,6 +531,20 @@ theorem unbounded_exact_tv_plateaus (bound : ℕ) :
   obtain ⟨x,hx⟩ := plateau_at_knot ds.1 ds.2 hd hs hp hq e
   exact ⟨ds.1+ds.2+2,x,knotAmbient_ge bound,hx⟩
 
+/-- The very same law is the unique optimizer in both ambient hulls. -/
+theorem unbounded_unique_tv_plateaus (bound : ℕ) :
+    ∃ n x, bound≤n ∧ UrnHull n x ∧ UrnHull (n-1) x ∧
+      (∀ y, UrnHull n y → tv target x≤tv target y) ∧
+      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) ∧
+      (∀ y, UrnHull n y → tv target y≤tv target x → y=x) ∧
+      (∀ y, UrnHull (n-1) y → tv target y≤tv target x → y=x) := by
+  let ds := pellKnot bound
+  obtain ⟨hd,hs,hp,hq⟩ := orbit_bounds bound
+  have e : knotPoly ds.1 ds.2=0 := pell_zero bound
+  obtain ⟨x,hx⟩ := plateau_at_knot_strong ds.1 ds.2 hd hs hp hq e
+  exact ⟨ds.1+ds.2+2,x,knotAmbient_ge bound,hx⟩
+
+#print axioms unbounded_unique_tv_plateaus
 #print axioms literal_scaled
 #print axioms delete_uniform
 #print axioms plateau_at_knot
