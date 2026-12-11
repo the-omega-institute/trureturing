@@ -1,0 +1,17 @@
+# Source 6dcaaf0ca6e5fe2550c3af47be2c184505c2a000
+[tools."http:trureturing-erdos-woods"]
+version = "0.1.0-alpha.1.pr.3236"
+bin = "trureturing-erdos-woods"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-erdos-woods".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/erdos-woods-v0.1.0-alpha.1.pr.3236/trureturing-erdos-woods-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:8743302b6db5bed00d3b2c745c6cb2c51b3964e10ecbaafbabfc1993312844b9"
+
+[tools."http:trureturing-erdos-woods".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/erdos-woods-v0.1.0-alpha.1.pr.3236/trureturing-erdos-woods-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:dea38ff03fdaaf896bb83dfade6ab6cde629a91b8d048065e7a5aefc1f49fbd4"
+
+[tools."http:trureturing-erdos-woods".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/erdos-woods-v0.1.0-alpha.1.pr.3236/trureturing-erdos-woods-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:71613277f03052f20bc4788ff5e35b61f84c342ccfb3edbcad9f2eb7469efd51"
