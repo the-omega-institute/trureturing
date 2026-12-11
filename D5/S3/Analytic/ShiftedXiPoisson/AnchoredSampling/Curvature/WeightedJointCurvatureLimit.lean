@@ -2,10 +2,11 @@
    generality: I
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/WeightedJointCurvatureLimit
    mirror-E: none(waiver:noncomputational-analytic-limit)
-   anchors: [mathlib/module/Mathlib.Analysis.SpecialFunctions.Pow.Real]
+   anchors: [mathlib/module/Mathlib.Analysis.Calculus.Deriv.ZPow]
    utility: none
    digest: The joint cap and weak-gap limit has an additive cap correction. -/
 
+import Mathlib.Analysis.Calculus.Deriv.ZPow
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedHessianCapExpansion
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeakOuterCurvatureLimit
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
@@ -25,25 +26,28 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureOuterCurvatu
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedJointCurvatureLimit
 
-private theorem affine_inv_hasDerivAt (a x t : ℝ) (h : a + t * x ≠ 0) :
-    HasDerivAt (fun r : ℝ => (a + r*x)⁻¹) (-x * ((a + t*x)⁻¹)^2) t := by
-  have hA : HasDerivAt (fun r : ℝ => a + r*x) x t :=
-    by simpa only [id, one_mul] using ((hasDerivAt_id t).mul_const x).const_add a
-  convert hA.inv h using 1
-  rw [div_eq_mul_inv, inv_pow]
-
-private theorem affine_inv_second {a : ℝ} (ha : 0 < a) (x : ℝ) :
+private theorem affine_inv_second (a x : ℝ) :
     iteratedDeriv 2 (fun t : ℝ => (a + t*x)⁻¹) 0 = 2 * x^2 / a^3 := by
-  have hNear : ∀ᶠ t : ℝ in 𝓝 0, a + t*x ≠ 0 :=
-    (show ContinuousAt (fun t : ℝ => a + t*x) 0 by fun_prop).eventually_ne (by simpa using ha.ne')
-  have hFirst : deriv (fun t : ℝ => (a + t*x)⁻¹) =ᶠ[𝓝 0]
-      (fun t => -x * ((a + t*x)⁻¹)^2) :=
-    hNear.mono fun t ht => (affine_inv_hasDerivAt a x t ht).deriv
-  have hSecond := (((affine_inv_hasDerivAt a x 0 (by simpa using ha.ne')).pow 2).const_mul (-x)).deriv
-  simp only [Pi.pow_apply] at hSecond
-  rw [iteratedDeriv_succ (n := 1), iteratedDeriv_one, hFirst.deriv_eq, hSecond]
-  norm_num
-  field_simp [ha.ne']
+  have h := congrFun (iter_deriv_inv_linear (𝕜 := ℝ) 2 x a) 0
+  rw [← iteratedDeriv_eq_iterate] at h
+  simp only [mul_zero, zero_add] at h
+  convert h using 1
+  · congr 1
+    funext t
+    ring_nf
+  · norm_num
+    ring
+
+private theorem affine_inv_first (a x : ℝ) :
+    deriv (fun t : ℝ => (a + t*x)⁻¹) 0 = -x * (a⁻¹)^2 := by
+  have h := congrFun (iter_deriv_inv_linear (𝕜 := ℝ) 1 x a) 0
+  rw [Function.iterate_one] at h
+  simp only [mul_zero, zero_add] at h
+  convert h using 1
+  · congr 1
+    funext t
+    ring_nf
+  · norm_num [zpow_neg, zpow_natCast, inv_pow]
 
 private theorem first_hessian_formula {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (d : ℝ × ℝ) :
     lineHessian (fun z => 1 / (2*z.1*z.2)) (u,v) d =
@@ -68,10 +72,10 @@ private theorem first_hessian_formula {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (d :
   rw [hEq, iteratedDeriv_const_mul_field, iteratedDeriv_mul hf hg]
   norm_num [Finset.sum_range_succ, iteratedDeriv_one, iteratedDeriv_zero]
   have hdF : deriv f 0 = -d.1 * (u⁻¹)^2 := by
-    simpa [f] using (affine_inv_hasDerivAt u d.1 0 (by simpa using hu.ne')).deriv
+    simpa [f] using affine_inv_first u d.1
   have hdG : deriv g 0 = -d.2 * (v⁻¹)^2 := by
-    simpa [g] using (affine_inv_hasDerivAt v d.2 0 (by simpa using hv.ne')).deriv
-  rw [hdF, hdG, affine_inv_second hu d.1, affine_inv_second hv d.2]
+    simpa [g] using affine_inv_first v d.2
+  rw [hdF, hdG, affine_inv_second u d.1, affine_inv_second v d.2]
   simp only [f, g, zero_mul, add_zero]
   field_simp [hu.ne', hv.ne']
   ring
@@ -420,32 +424,14 @@ private theorem approximate_minimum_perturbation {X P : Type*} {l : Filter X}
   · filter_upwards [hMin] with x hx
     exact div_le_div_of_nonneg_right (sub_le_sub_right hx.2.2.1 _) hx.1.le
 
-private theorem limitingCost_gap_split {α β γ : ℝ} {z : ℝ × ℝ}
-    (hu : 0 < z.1) (huv : z.1 < z.2) :
-    limitingCost α β γ z = limitingCost (α + β) 0 (β + γ) z := by
-  rcases z with ⟨u, v⟩
-  have hv := hu.trans huv
-  have hg := (sub_pos.mpr huv).ne'
-  unfold limitingCost
-  dsimp only
-  field_simp [hu.ne', hv.ne', hg]
-  ring
-
 private theorem limitingHessian_gap_split {α β γ : ℝ} {z : ℝ × ℝ}
     (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
     lineHessian (limitingCost α β γ) z d =
       lineHessian (limitingCost (α + β) 0 (β + γ)) z d := by
-  unfold lineHessian
-  have hAt : Continuous (fun t : ℝ => t • d + z) := by fun_prop
-  have hFirst : ∀ᶠ t : ℝ in 𝓝 0, 0 < (t • d + z).1 := by
-    exact (continuousAt_const (y := (0 : ℝ))).eventually_lt hAt.fst.continuousAt (by simpa using hz.1)
-  have hGap : ∀ᶠ t : ℝ in 𝓝 0, (t • d + z).1 < (t • d + z).2 := by
-    exact hAt.fst.continuousAt.eventually_lt hAt.snd.continuousAt (by simpa using hz.2.1)
-  have hEq : (fun t : ℝ => limitingCost α β γ (t • d + z)) =ᶠ[𝓝 0]
-      (fun t : ℝ => limitingCost (α + β) 0 (β + γ) (t • d + z)) := by
-    filter_upwards [hFirst, hGap] with t ht hg
-    exact limitingCost_gap_split ht hg
-  exact hEq.iteratedDeriv_eq 2
+  have h := normalized_weight_reduction_hessian (α := α) (β := β) (γ := γ)
+    (c := 0) (by norm_num) hz d
+  simpa only [mul_zero, zero_pow (by decide : (3 : ℕ) ≠ 0), zero_mul, add_zero,
+    ← limitingHessian_eq hz] using h
 
 private theorem limitingHessian_mul_weights (a b c : ℝ) (z d : ℝ × ℝ) :
     lineHessian (limitingCost (a*b) 0 (a*c)) z d =
@@ -486,10 +472,6 @@ private noncomputable abbrev fourthRoot (x : ℝ) := Real.sqrt (Real.sqrt x)
 
 private theorem fourthRoot_cont : Continuous fourthRoot :=
   Real.continuous_sqrt.comp Real.continuous_sqrt
-
-private theorem fourthRoot_pow {x : ℝ} (hx : 0 ≤ x) : fourthRoot x ^ 4 = x := by
-  change (Real.sqrt (Real.sqrt x)) ^ (2*2) = x
-  rw [pow_mul, Real.sq_sqrt (Real.sqrt_nonneg x), Real.sq_sqrt hx]
 
 private theorem fourthRoot_pos {x : ℝ} (hx : 0 < x) : 0 < fourthRoot x :=
   Real.sqrt_pos.2 (Real.sqrt_pos.2 hx)
@@ -535,7 +517,7 @@ private theorem effective_weight_scale {t : ℝ → ℝ}
       exact div_nonneg (mul_nonneg hε.le ht.1) (fourthRoot_pos hε).le
     · filter_upwards [hE, ht] with ε hε ht
       apply (div_le_iff₀ (fourthRoot_pos hε)).mpr
-      simpa only [← pow_succ, fourthRoot_pow hε.le, mul_one] using
+      simpa only [← pow_succ, show fourthRoot ε ^ 4 = ε from fourthRoot_pow_four hε.le, mul_one] using
         mul_le_mul_of_nonneg_left ht.2 hε.le
 
 private abbrev Sample := (ℝ × ℝ) × (ℝ × ℝ)
@@ -626,30 +608,8 @@ private theorem zero_hessian_components {a b g : ℝ} {z : ℝ × ℝ}
       (a+b) * lineHessian (limitingCost 1 0 0) z d +
       (b+g) * lineHessian (limitingCost 0 0 1) z d := by
   rw [limitingHessian_gap_split hz]
-  let A := limitingCost 1 0 0
-  let O := limitingCost 0 0 1
-  have hF : limitingCost (a+b) 0 (b+g) = fun w => (a+b)*A w + (b+g)*O w := by
-    funext w
-    simp only [A, O, limitingCost, zero_div, zero_mul, zero_add, add_zero, one_mul]
-    ring
-  have hu := hz.1
-  have hv := hu.trans hz.2.1
-  have hgap := sub_pos.mpr hz.2.1
-  have hA : ContDiffAt ℝ 2 A z := by
-    have h : A = fun w => 1/(w.1^2*w.2) + 1/(w.1*w.2^2) := by
-      funext w
-      simp [A, limitingCost]
-    rw [h]
-    fun_prop (disch := positivity)
-  have hO : ContDiffAt ℝ 2 O z := by
-    have h : O = fun w => 1/(w.2^2*(w.2-w.1)) := by
-      funext w
-      simp [O, limitingCost]
-    rw [h]
-    fun_prop (disch := positivity)
-  rw [hF, lineHessian_add (contDiffAt_const.mul hA) (contDiffAt_const.mul hO)]
-  unfold lineHessian
-  rw [iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field]
+  simpa only [← limitingHessian_eq hz] using
+    weighted_anchor_outer_hessian (a := a+b) (g := b+g) (c := 0) (by norm_num) hz d
 
 private theorem zero_outer_hessian_nonneg {z : ℝ × ℝ}
     (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
