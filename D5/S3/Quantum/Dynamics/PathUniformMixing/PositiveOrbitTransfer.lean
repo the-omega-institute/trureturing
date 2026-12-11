@@ -8,7 +8,7 @@
 
 import D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerRelations
 import D5.S3.Fourier.WeightedPhaseRelationLattice
-import Mathlib.Analysis.Convex.Caratheodory
+import D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveTimeConvexity
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Intrinsic
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
@@ -138,7 +138,7 @@ theorem phaseMoments_phaseOrbit {q : ℕ} (t : ℝ) :
   simp only [phaseMoments_eq_character_re, timeMoments, phaseCharacter_orbit, Circle.coe_exp,
     Complex.exp_ofReal_mul_I_re]
 
-private theorem continuous_phaseMoments (q : ℕ) :
+theorem continuous_phaseMoments (q : ℕ) :
     Continuous (phaseMoments (q := q)) := by
   apply continuous_pi
   intro ij
@@ -214,51 +214,6 @@ private theorem phaseOrbit_mem_group (q : ℕ) (t : ℝ) : phaseOrbit q t ∈ ph
   change phaseOrbit q t ∈ (phaseOrbitGroup q : Set (PathIndex q → Circle))
   rw [coe_phaseOrbitGroup]
   exact subset_closure (mem_range_self t)
-
-private theorem intrinsicInterior_closure_convex_eq {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    {C : Set E} (hC : Convex ℝ C) :
-    intrinsicInterior ℝ (closure C) = intrinsicInterior ℝ C := by
-  have hA : affineSpan ℝ (closure C) = affineSpan ℝ C :=
-    le_antisymm
-      (affineSpan_le.mpr (closure_minimal (subset_affineSpan ℝ C)
-        (affineSpan ℝ C).closed_of_finiteDimensional))
-      (affineSpan_mono ℝ subset_closure)
-  have hcl : ((↑) : affineSpan ℝ C → E) ⁻¹' closure C =
-      closure (((↑) : affineSpan ℝ C → E) ⁻¹' C) := by
-    have hc : intrinsicClosure ℝ C = closure C := intrinsicClosure_eq_closure ℝ C
-    rw [← hc, intrinsicClosure, preimage_image_eq _ Subtype.val_injective]
-  by_cases hn : C.Nonempty
-  · have hi : (interior (((↑) : affineSpan ℝ C → E) ⁻¹' C)).Nonempty :=
-      image_nonempty.mp (hn.intrinsicInterior hC)
-    rw [intrinsicInterior, intrinsicInterior, hA, hcl]
-    obtain ⟨x, hx⟩ := hi
-    let : Nonempty (affineSpan ℝ C) := ⟨x⟩
-    let e := (AffineIsometryEquiv.constVSub ℝ x).symm
-    let he := e.toHomeomorph
-    let f := (affineSpan ℝ C).subtype.comp e.toAffineEquiv.toAffineMap
-    have hf : ⇑f = Subtype.val ∘ he := rfl
-    have hfconv := hC.affine_preimage f
-    rw [hf, preimage_comp] at hfconv
-    have hnon : (interior (he ⁻¹' (((↑) : affineSpan ℝ C → E) ⁻¹' C))).Nonempty :=
-      ⟨he.symm x, by rw [← he.preimage_interior]; simpa using hx⟩
-    have heq := hfconv.interior_closure_eq_interior_of_nonempty_interior hnon
-    rw [← he.preimage_closure, ← he.preimage_interior, ← he.preimage_interior] at heq
-    rw [he.surjective.preimage_injective heq]
-  · rw [Set.not_nonempty_iff_eq_empty.mp hn, closure_empty]
-
-private theorem mem_convex_of_stretch {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    {C : Set E} (hC : Convex ℝ C) {u : E} {l : ℝ} (hl : 1 < l)
-    (h0 : (0 : E) ∈ intrinsicInterior ℝ (closure C)) (hu : l • u ∈ closure C) : u ∈ C := by
-  rw [intrinsicInterior_closure_convex_eq hC] at h0
-  apply intrinsicInterior_subset (𝕜 := ℝ)
-  apply hC.openSegment_intrinsicInterior_intrinsicClosure_subset_intrinsicInterior h0
-    (intrinsicClosure_eq_closure ℝ C ▸ hu)
-  have hlpos : 0 < l := by linarith
-  refine ⟨1 - l⁻¹, l⁻¹, sub_pos.mpr (inv_lt_one_of_one_lt₀ hl), inv_pos.mpr hlpos,
-    sub_add_cancel _ _, ?_⟩
-  simp [smul_smul, inv_mul_cancel₀ hlpos.ne']
 
 private theorem zero_mem_intrinsicInterior_of_integral_eq_zero
     {G E : Type*} [TopologicalSpace G] [MeasurableSpace G]
@@ -357,7 +312,7 @@ private theorem integral_phaseMoments_eq_zero {q : ℕ} (hq : Odd q)
   simp only [phaseMoments_eq_character_re, phaseCharacter_mul, phaseCharacter_orbit, ht, Circle.coe_mul,
     Circle.coe_exp, Complex.exp_pi_mul_I, neg_one_mul, Complex.neg_re]
 
-private theorem zero_mem_intrinsicInterior_timeMoments {q : ℕ} (hq : Odd q) :
+theorem zero_mem_intrinsicInterior_timeMoments {q : ℕ} (hq : Odd q) :
     (0 : PathIndex q × PathIndex q → ℝ) ∈
       intrinsicInterior ℝ (closure (convexHull ℝ (timeMoments q '' Ioi 0))) := by
   let G := phaseOrbitGroup q
@@ -407,43 +362,17 @@ theorem exists_positive_time_law {p e : ℕ} (hp : p.Prime) (hpodd : Odd p)
           (∀ j, 0 < v j) ∧ (∑ j, v j) = 1 ∧ (∑ j, v j • timeMoments q (t j)) = u := by
   classical
   intro q h z w u l hz hw hws hl hmean
-  let S := timeMoments q '' Ioi 0
-  let C := convexHull ℝ S
-  have hC : Convex ℝ C := convex_convexHull ℝ S
-  have hzC (a : A) : phaseMoments (z a) ∈ closure C := by
-    have hza : z a ∈ closure (phaseOrbit q '' Ioi 0) := by
-      rw [closure_positive_phaseOrbit (e := e) hp hpodd]
-      exact hz a
-    have himg := mem_closure_image (continuous_phaseMoments q).continuousAt hza
-    rw [image_image] at himg
-    exact closure_mono (subset_convexHull ℝ S) (by simpa only [phaseMoments_phaseOrbit] using himg)
-  have hstretch : l • u ∈ closure C := by
-    rw [← hmean]
-    exact hC.closure.sum_mem (fun a _ => hw a) hws (fun a _ => hzC a)
-  have hu : u ∈ C :=
-    mem_convex_of_stretch hC hl (zero_mem_intrinsicInterior_timeMoments hpodd.pow) hstretch
-  obtain ⟨I, hI, y, v, hy, hyind, hv, hvs, hvy⟩ := eq_pos_convex_span_of_mem_convexHull hu
-  let : Fintype I := hI
-  have hcard : 1 ≤ Fintype.card I := by
-    by_contra! h
-    have : IsEmpty I := Fintype.card_eq_zero_iff.mp (by omega)
-    simp at hvs
-  have hbound : Fintype.card I ≤ (q / 2)^2 + 1 := by
-    have hdim := hyind.card_le_finrank_succ.trans (Nat.add_le_add_right
-      (Submodule.finrank_le (vectorSpan ℝ (range y))) 1)
-    simpa [Module.finrank_pi, Fintype.card_prod, PathIndex, Fintype.card_coe, Nat.card_Icc, pow_two]
-      using hdim
-  have hypos (i : I) : ∃ t : ℝ, 0 < t ∧ timeMoments q t = y i :=
-    hy (mem_range_self i)
-  choose t ht hty using hypos
-  have htinj : Function.Injective t := fun i j hij =>
-    hyind.injective ((hty i).symm.trans ((congrArg (timeMoments q) hij).trans (hty j)))
-  let eI := (Fintype.equivFin I).symm
-  refine ⟨Fintype.card I, hcard, hbound, t ∘ eI, v ∘ eI, htinj.comp eI.injective,
-    fun i => ht (eI i), fun i => hv (eI i), ?_, ?_⟩
-  · exact (eI.sum_comp v).trans hvs
-  · simpa [Function.comp_def, hty] using
-      (eI.sum_comp (fun i => v i • y i)).trans hvy
+  have htime : phaseMoments ∘ phaseOrbit q = timeMoments q :=
+    funext phaseMoments_phaseOrbit
+  have hz' (a : A) : z a ∈ closure (phaseOrbit q '' Ioi 0) := by
+    rw [closure_positive_phaseOrbit (e := e) hp hpodd]
+    exact hz a
+  have hzero := zero_mem_intrinsicInterior_timeMoments (q := q) hpodd.pow
+  rw [← htime] at hzero
+  have h := PositiveTimeConvexity.exists_positive_time_law_of_stretch
+    (continuous_phaseMoments q) hzero z w u l hz' hw hws hl hmean
+  rw [htime] at h
+  simpa [Fintype.card_prod, PathIndex, Fintype.card_coe, Nat.card_Icc, pow_two] using h
 
 end
 end D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveOrbitTransfer

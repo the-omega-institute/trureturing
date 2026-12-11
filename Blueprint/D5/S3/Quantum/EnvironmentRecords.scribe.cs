@@ -2058,12 +2058,12 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "bound its amplitude. The result includes different reduced supports. "
                     + "Request #1937 records the proof.")),
                 Paragraph(Text(
-                    "Mixed exact Markov states with the same B marginal also have the sharp "
-                    + "two-thirds exponent at fixed dimensions, uniformly over the shared "
-                    + "marginal. The two orders of conditional multiplication pair "
-                    + "reciprocal intermediate spectral weights, so the bound uses the "
-                    + "larger weight even for different Markov decompositions. Local "
-                    + "dephasing of the weak-link pair gives a mixed witness. "
+                    "Exact Markov states with the same B marginal have the sharp two-thirds inverse exponent. "
+                    + "For fixed endpoint dimensions at least two, the constant is uniform in the middle dimension "
+                    + "and shared spectrum. The two conditional links commute across modular frequencies inside "
+                    + "each state's own decomposition. A cutoff on the total frequency bounds the global tail, "
+                    + "and choosing the multiplication order in each band controls the retained difference. "
+                    + "Local dephasing of the weak-link pair gives a mixed witness. "
                     + "Request #1939 records the proof.")),
                 Paragraph(Text(
                     "When the middle marginal varies, let δ be its operator norm error. "

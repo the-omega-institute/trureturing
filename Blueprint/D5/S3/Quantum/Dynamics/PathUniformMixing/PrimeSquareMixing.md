@@ -20,13 +20,12 @@ On the path with N = p² − 1 vertices and adjacency matrix A, M(t,u,v) is the 
 
 The square phase law uses the negatives of a permuted copy of the block phases for the singleton coordinates. The resulting phase law has block product one, zero nonconjugate moments, and conjugate moments −λ/N off the diagonal for λ = 1 + 1/(2p).
 
-Positive orbit transfer with exponent parameter one gives a positive time law. Real parts of the phase moments supply the upper-triangular difference target and the lower-triangular and diagonal sum target. Cosine evenness and symmetry recover the complementary entries, while mass one supplies the diagonal difference moments. The native path-projector identity gives the displayed average.
+The block products put the unit-circle phase samples in the folded phase torus for q = p² and block modulus p. The closure theorem at exponent parameter e = 1 identifies this torus with the closure of the strictly positive time orbit. The shared positive-time transfer then uses that closure membership and the stretched phase moments to obtain the law. Real parts of the phase moments supply the upper-triangular difference target and the lower-triangular and diagonal sum target. Cosine evenness and symmetry recover the complementary entries, while mass one supplies the diagonal difference moments. The native path-projector identity gives the displayed average.
 
 This establishes the existence assertion in Viren’s Conjecture 1.5 for moduli q = p² with p an odd prime.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/PrimeSquareMixing.prime_square`
-- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/PositiveOrbitTransfer](PositiveOrbitTransfer.md)
-- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing](ProjectorMixing.md)
+- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/StretchedOrbitMixing](StretchedOrbitMixing.md)
 - Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/StretchedPhaseLaw](StretchedPhaseLaw.md)
