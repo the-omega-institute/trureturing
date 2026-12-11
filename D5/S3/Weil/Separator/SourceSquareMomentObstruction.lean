@@ -7,7 +7,7 @@
    digest: Five original arcsine square moments exclude three bounded eight-digit sources. -/
 
 import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Lean.Elab.BuiltinTerm
 import Lean.Elab.Tactic.Omega
 import Lean.Data.Json.Parser

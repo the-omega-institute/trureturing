@@ -57,9 +57,7 @@ internal sealed class SourceSquareMomentObstructionDocument : IScribeDocumentDef
                     Paragraph(Text("This is a bounded eight-digit obstruction. It does not "
                         + "assert injectivity, existence of a two-element fiber, a growing-degree "
                         + "avoiding supplier, an improved native asymptotic exponent, or positivity "
-                        + "of the complete Weil quadratic form. The original native map, coset, "
-                        + "twists, nonwrapping, radix LM, cap 324s and both signed second-scale "
-                        + "remainder terms retain their separate obligations. The moment and "
+                        + "of the complete Weil quadratic form. The moment and "
                         + "determinant methods are classical; no literature originality is claimed."))),
                 DescribeRole.Theorem)), []));
 
@@ -76,7 +74,7 @@ internal sealed class SourceSquareMomentObstructionDocument : IScribeDocumentDef
         return Disp(Implies(collision,F.Id("False")));
     }
     private static Formula Box(Formula x,Formula i,Formula fin8)=>ForAll([Bound("i",fin8)],
-        All(Le(D(0),new Formula.Apply(x,[i])),Le(new Formula.Apply(x,[i]),D(255))));
+        All(Le(D(0),new Formula.Apply(x,[i])),Le(new Formula.Apply(x,[i]),D(2,5,5))));
     private static Formula.BoundVariable Bound(string n,Formula t)=>new(FormulaIdentifier.Create(n),t);
     private static Formula Call(string n,params Formula[] a)=>new Formula.FunctionCall(FormulaIdentifier.Create(n),[..a]);
     private static Formula ForAll(Formula.BoundVariable[] v,Formula b)=>new Formula.BindMany(FormulaQuantifier.ForAll,[..v],b);
