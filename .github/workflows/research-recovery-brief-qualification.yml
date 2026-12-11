@@ -1,0 +1,54 @@
+name: "Research recovery brief qualification"
+on:
+  push:
+    branches: ["integration-ci-recovery-brief-fixed-d38c59bd48-abb2d0b"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "d38c59bd4865b27eaeb06339c38142a1d858fe46"
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "3f0083be1b88246abb48efe1887f91edffd70039"
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/recovery-brief-dotnet
+        with:
+          global-json-file: normal/global.json
+      - name: Run the installed recovery operator and independent renderer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/recovery-brief/cold.py normal controller/.github/fixtures/recovery-brief normal "$RUNNER_TEMP/recovery-brief/normal"
+          python3 controller/.github/fixtures/recovery-brief/cold.py joint controller/.github/fixtures/recovery-brief joint "$RUNNER_TEMP/recovery-brief/joint"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: recovery-brief-${{ matrix.runner }}
+          path: ${{ runner.temp }}/recovery-brief
+          if-no-files-found: error
