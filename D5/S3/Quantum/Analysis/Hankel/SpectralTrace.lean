@@ -23,7 +23,7 @@ open Real
 
 namespace D5.S3.Quantum.Analysis.Hankel
 
-private theorem half_rate_inverse_square_sum :
+theorem half_rate_inverse_square_sum :
     (∑' q : ℕ, 1 / (rate q) ^ 2) = π ^ 2 / 2 := by
   let f (n : ℕ) := 1 / (n : ℝ) ^ 2
   have h : HasSum f (π ^ 2 / 6) := hasSum_zeta_two

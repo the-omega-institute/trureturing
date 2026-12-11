@@ -86,7 +86,7 @@ private theorem rankOne_isTraceClass (x y : E) : IsTraceClass (rankOne ℂ x y) 
 def rankOneTrace (x y : E) : TraceClass E :=
   TraceClass.ofOperator (rankOne ℂ x y) (rankOne_isTraceClass x y)
 
-private theorem rankOneTrace_norm (x y : E) : ‖rankOneTrace x y‖ = ‖x‖ * ‖y‖ := by
+theorem rankOneTrace_norm (x y : E) : ‖rankOneTrace x y‖ = ‖x‖ * ‖y‖ := by
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ E
   rw [TraceClass.norm_eq_traceNorm, traceNorm_eq_of_hilbertBasis _ b]
   exact (abs_rankOne_sums x y b).tsum_eq
@@ -104,10 +104,11 @@ open scoped InnerProductSpace
 namespace D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
-def traceClassForget : TraceClass H →L[ℂ] (H →L[ℂ] H) :=
+def traceClassForget {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] : TraceClass E →L[ℂ] (E →L[ℂ] E) :=
   ({ toFun := fun T => T.1
      map_add' := fun _ _ => rfl
-     map_smul' := fun _ _ => rfl } : TraceClass H →ₗ[ℂ] (H →L[ℂ] H)).mkContinuous 1
+     map_smul' := fun _ _ => rfl } : TraceClass E →ₗ[ℂ] (E →L[ℂ] E)).mkContinuous 1
        fun T => by
          change ‖T.1‖ ≤ 1 * ‖T‖
          simpa only [one_mul, TraceClass.norm_eq_traceNorm] using
