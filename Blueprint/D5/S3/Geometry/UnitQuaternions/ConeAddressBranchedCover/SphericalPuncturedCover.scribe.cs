@@ -13,7 +13,7 @@ internal sealed class SphericalPuncturedCoverDocument : IScribeDocumentDefinitio
         H("The connected covering of the punctured bottle"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("regularProjection-cover"),
+                DescribeId.Create("regular-projection-cover"),
                 DeclarationHandle.Create(Owner + ".regularProjection_cover"),
                 H("Covering projection after removing the vertices"),
                 StatementSource.WithoutFormula(),
