@@ -5,7 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Information.GramGeometry;
 internal sealed class RealFiveByFiveRankAtPrefixEqualityDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The greatest attained rank of a real product-capped Gram at leading-five sum 19 is eight.",
+        "Among real positive semidefinite Grams on ℝ⁵ ⊗ ℝ⁵ with the unit product cap and leading-five sum 19, " +
+        "the greatest attained rank is eight.",
         H("Maximum Gram rank at leading-five equality"),
         Blocks(
             Describe.Lean(

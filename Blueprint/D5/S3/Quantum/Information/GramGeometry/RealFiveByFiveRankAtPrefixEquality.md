@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The greatest attained rank of a real product-capped Gram at leading-five sum 19 is eight.
+Among real positive semidefinite Grams on ℝ⁵ ⊗ ℝ⁵ with the unit product cap and leading-five sum 19, the greatest attained rank is eight.
 
 **Theorem 1.1 (The maximum rank is eight).**
 
