@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/TripleFloors
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/TripleFloors
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Strict floors for the tabulated triple spectra and the mixed pair. -/
+
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch1
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch2
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch3

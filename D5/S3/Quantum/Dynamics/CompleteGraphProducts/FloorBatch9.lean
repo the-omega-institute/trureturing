@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorBatch9
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Checked strict return floors for a batch of shifted-order triples. -/
+
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorRows
 
 /-! Exact rational interval certificates for the replayed return floors. -/

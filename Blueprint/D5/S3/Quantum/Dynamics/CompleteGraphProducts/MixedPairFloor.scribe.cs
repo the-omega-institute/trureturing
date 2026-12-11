@@ -9,10 +9,10 @@ internal sealed class MixedPairFloorDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/Dynamics/CompleteGraphProducts/MixedPairFloor";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A degree-nine positivity certificate gives the mixed pair a uniform one-ninth floor.",
+        "The strict mixed-pair replay supplies the one-ninth cutoff floor.",
         H("The mixed pair floor"),
         Blocks(
-            Paragraph(Text("For shifted orders two and three, the shifted numerator is 2 + 3z + 6z^4 + z^9. For a unit complex number z with real part x, the polynomial H(x) equals 81 times the squared norm of this numerator minus 144. Its degree is nine. On each of the intervals [-1,0], [0,1/2], [1/2,3/4], [3/4,1], H is a sum of nonnegative Bernstein terms. This establishes the uniform one-ninth floor for the normalized mixed pair.")),
+            Paragraph(Text("For shifted orders two and three, the degree-nine replay polynomial from TripleFloors certifies a strict floor of one ninth for the return amplitude modulus. The weak inequality supplies the mixed-pair bound in the four-factor reduction.")),
             Paragraph(Text("Here V(2,3) is the vertex set of the direct product of complete graphs of orders three and four, and A(2,3,u,t) is its return amplitude at vertex u and real time t. The norm is the complex modulus.")),
             Describe.Lean(
                 DescribeId.Create("mixed-pair-floor"),

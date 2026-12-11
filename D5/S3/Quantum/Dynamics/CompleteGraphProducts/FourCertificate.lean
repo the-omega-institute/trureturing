@@ -46,10 +46,32 @@ private theorem tableCovered (a : Fin 6) (b : Fin 10) :
   · exact (show ∀ b : Fin 10, rowCovered 4 b.val (table 4 b.val) = true from by decide +kernel) b
   · exact (show ∀ b : Fin 10, rowCovered 5 b.val (table 5 b.val) = true from by decide +kernel) b
 
+/-- The index domain and the two typed witnesses are exactly the modular
+certificate obligation of the spectral reduction. -/
+theorem fourCertificateEvidence_iff_indexed :
+    FourCertificateEvidence ↔
+      ∀ a b c d : ℕ, (c, d) ∈ rowIndices a b → EvidenceAt a b c d := by
+  simp only [FourCertificateEvidence, mem_rowIndices_iff, and_imp,
+    EvidenceAt, TripleWitness, QuarticWitness]
+  constructor
+  · intro h a b c d hadm hg
+    rcases h a b c d hadm hg with ⟨p, hp, hd, hc⟩ | hq
+    · exact Or.inl ⟨p, hd, hp, hc⟩
+    · exact Or.inr hq
+  · intro h a b c d hadm hg
+    rcases h a b c d hadm hg with ⟨p, hd, hp, hc⟩ | hq
+    · exact Or.inl ⟨p, hp, hd, hc⟩
+    · exact Or.inr hq
+
 /-- Every admissible gcd-one quadruple has one of the exact modular
 certificates used by the symbolic arity-four classifier. -/
-theorem fourCertificateEvidence : FourCertificateEvidence :=
-  evidenceOfTable table tableCovered
+theorem fourCertificateEvidence : FourCertificateEvidence := by
+  apply fourCertificateEvidence_iff_indexed.mpr
+  intro a b c d hindex
+  obtain ⟨hadm, hg⟩ := mem_rowIndices_iff.mp hindex
+  have ha : a < 6 := Nat.lt_succ_of_le hadm.2.2.2.2.1
+  have hb : b < 10 := Nat.lt_succ_of_le hadm.2.2.2.2.2.1
+  exact rowCovered_sound (tableCovered ⟨a, ha⟩ ⟨b, hb⟩) hadm hg
 
 
 end D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificate

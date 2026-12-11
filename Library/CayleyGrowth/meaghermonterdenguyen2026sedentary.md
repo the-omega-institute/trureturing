@@ -15,6 +15,7 @@ strata_touched:
   - D5/S3/Quantum/Dynamics/CompleteGraphProducts/FiniteCertificate
   - D5/S3/Quantum/Dynamics/CompleteGraphProducts/TripleNonvanishing
   - D5/S3/Quantum/Dynamics/CompleteGraphProducts/PointwiseClassification
+  - D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification
 license: citation-only
 triage: anchor
 ---
@@ -45,4 +46,4 @@ Corollary 5.13 gives direct-product sedentariness when the orders minus one have
 
 > Is it the case that the Cartesian product of complete graphs is sedentary if and only if their direct product is?
 
-The formal classification covers zero through three factors of order at least two. Direct products with four or more factors of order at least three and no common divisor of the shifted orders remain outside its scope.
+The formal classification covers zero through four factors of order at least two. For exactly four factors, both products are sedentary precisely when each factor has order at least three. Direct products with five or more factors of order at least three and no common divisor of the shifted orders remain outside its scope.

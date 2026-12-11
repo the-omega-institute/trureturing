@@ -2,15 +2,15 @@
 
 ## Abstract
 
-The finite four-factor certificate obligations imply both graph classifications.
+Four complete factors give sedentary Cartesian and direct products exactly when every order is at least three.
 
-The normalized direct spectrum is invariant under permutation of shifted orders. A factor of order two makes the direct spectrum real with zero integral over one period and value one at time zero. It therefore has a zero at a positive time. The Cartesian amplitude factors into the single- and triple-product amplitudes. For all shifted orders at least two, the finite certificate hypotheses rule out direct zeros, and continuity and periodicity produce a positive return floor.
+The normalized direct spectrum is invariant under permutation of shifted orders. A factor of order two makes the direct spectrum real with zero integral over one period and value one at time zero. It therefore has a zero at a positive time. The Cartesian amplitude factors into the single- and triple-product amplitudes, with a zero at π/2 if a factor has order two. When all four orders are at least three, the strict triple floors reduce the direct nonvanishing proof to a bounded domain. Common prime divisors and exact modular reciprocal certificates rule out zeros there. Continuity and periodicity then give a positive return floor.
 
-T is TripleFloorEvidence and C is FourCertificateEvidence. P(a,b,c,d) means all four shifted orders are at least one, and H(a,b,c,d) means all four are at least two. B and D are the Cartesian and direct products of the complete graphs with the indicated shifted orders, V is their common vertex set, and S is sedentariness at a vertex.
+The shifted orders a, b, c and d are the actual graph orders minus one. P(a,b,c,d) means all four shifted orders are at least one, and H(a,b,c,d) means all four are at least two. B and D are the Cartesian and direct products of the complete graphs with the indicated shifted orders, V is their common vertex set, and S is sedentariness at a vertex.
 
 **Theorem 1.1 (Four-factor classification).**
 
-$$\forall a,b,c,d \in \mathbb{N}, (T \land C \land \operatorname{P}\left(a, b, c, d\right)) \Rightarrow ((\forall u \in \operatorname{V}\left(a, b, c, d\right), \operatorname{S}\left(\operatorname{B}\left(a, b, c, d\right), u\right)) \Leftrightarrow \operatorname{H}\left(a, b, c, d\right)) \land ((\forall u \in \operatorname{V}\left(a, b, c, d\right), \operatorname{S}\left(\operatorname{D}\left(a, b, c, d\right), u\right)) \Leftrightarrow \operatorname{H}\left(a, b, c, d\right))$$
+$$\forall a,b,c,d \in \mathbb{N}, \operatorname{P}\left(a, b, c, d\right) \Rightarrow ((\forall u \in \operatorname{V}\left(a, b, c, d\right), \operatorname{S}\left(\operatorname{B}\left(a, b, c, d\right), u\right)) \Leftrightarrow \operatorname{H}\left(a, b, c, d\right)) \land ((\forall u \in \operatorname{V}\left(a, b, c, d\right), \operatorname{S}\left(\operatorname{D}\left(a, b, c, d\right), u\right)) \Leftrightarrow \operatorname{H}\left(a, b, c, d\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification.four_family_sedentariness` (`✓ std3`). ∎
 
@@ -20,10 +20,10 @@ $$\forall a,b,c,d \in \mathbb{N}, (T \land C \land \operatorname{P}\left(a, b, c
 
 *Commentary.*
 
-The statement uses the hypotheses and conventions above.
+This gives the equivalence asked in Section 9 of Sedentariness in Cayley graphs for exactly four complete factors of order at least two.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification.four_family_sedentariness`
-- Dependency: [D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorPolynomial](FourFactorPolynomial.md)
+- Dependency: [D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificate](FourCertificate.md)
 - Dependency: [D5/S3/Quantum/Dynamics/CompleteGraphProducts/MixedPairFloor](MixedPairFloor.md)

@@ -9,18 +9,18 @@ internal sealed class FourFactorClassificationDocument : IScribeDocumentDefiniti
     private const string Module = "D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The finite four-factor certificate obligations imply both graph classifications.",
+        "Four complete factors give sedentary Cartesian and direct products exactly when every order is at least three.",
         H("Four complete graph products"),
         Blocks(
-            Paragraph(Text("The normalized direct spectrum is invariant under permutation of shifted orders. A factor of order two makes the direct spectrum real with zero integral over one period and value one at time zero. It therefore has a zero at a positive time. The Cartesian amplitude factors into the single- and triple-product amplitudes. For all shifted orders at least two, the finite certificate hypotheses rule out direct zeros, and continuity and periodicity produce a positive return floor.")),
-            Paragraph(Text("T is TripleFloorEvidence and C is FourCertificateEvidence. P(a,b,c,d) means all four shifted orders are at least one, and H(a,b,c,d) means all four are at least two. B and D are the Cartesian and direct products of the complete graphs with the indicated shifted orders, V is their common vertex set, and S is sedentariness at a vertex.")),
+            Paragraph(Text("The normalized direct spectrum is invariant under permutation of shifted orders. A factor of order two makes the direct spectrum real with zero integral over one period and value one at time zero. It therefore has a zero at a positive time. The Cartesian amplitude factors into the single- and triple-product amplitudes, with a zero at π/2 if a factor has order two. When all four orders are at least three, the strict triple floors reduce the direct nonvanishing proof to a bounded domain. Common prime divisors and exact modular reciprocal certificates rule out zeros there. Continuity and periodicity then give a positive return floor.")),
+            Paragraph(Text("The shifted orders a, b, c and d are the actual graph orders minus one. P(a,b,c,d) means all four shifted orders are at least one, and H(a,b,c,d) means all four are at least two. B and D are the Cartesian and direct products of the complete graphs with the indicated shifted orders, V is their common vertex set, and S is sedentariness at a vertex.")),
             Describe.Lean(
                 DescribeId.Create("four-family-sedentariness"),
                 DeclarationHandle.Create(Module + ".four_family_sedentariness"),
                 H("Four-factor classification"),
-                StatementSource.FromAuthor(F.Disp(F.Seq(QOrders(), F.Sp, Par(F.Seq(F.Id("T"), F.Sp, F.Land, F.Sp, F.Id("C"), F.Sp, F.Land, F.Sp, Orders("P"))), F.Sp, F.Rightarrow, F.Sp, Par(F.Seq(Par(F.Seq(AtVertices(), F.Sp, Call("S", Orders("B"), F.Id("u")))), F.Sp, F.Leftrightarrow, F.Sp, Orders("H"))), F.Sp, F.Land, F.Sp, Par(F.Seq(Par(F.Seq(AtVertices(), F.Sp, Call("S", Orders("D"), F.Id("u")))), F.Sp, F.Leftrightarrow, F.Sp, Orders("H")))))),
+                StatementSource.FromAuthor(F.Disp(F.Seq(QOrders(), F.Sp, Orders("P"), F.Sp, F.Rightarrow, F.Sp, Par(F.Seq(Par(F.Seq(AtVertices(), F.Sp, Call("S", Orders("B"), F.Id("u")))), F.Sp, F.Leftrightarrow, F.Sp, Orders("H"))), F.Sp, F.Land, F.Sp, Par(F.Seq(Par(F.Seq(AtVertices(), F.Sp, Call("S", Orders("D"), F.Id("u")))), F.Sp, F.Leftrightarrow, F.Sp, Orders("H")))))),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/CayleyGrowth/meaghermonterdenguyen2026sedentary")),
-                Blocks(Paragraph(Text("The statement uses the hypotheses and conventions above."))),
+                Blocks(Paragraph(Text("This gives the equivalence asked in Section 9 of Sedentariness in Cayley graphs for exactly four complete factors of order at least two."))),
                 DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] args) =>

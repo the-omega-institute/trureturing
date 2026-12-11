@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorPositivity
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: A checked integer interval partition certifies strict polynomial positivity. -/
+
 import Mathlib.Algebra.Polynomial.CoeffList
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic

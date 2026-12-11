@@ -4,12 +4,13 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: The finite four-factor certificate obligations imply both graph classifications. -/
+   digest: Four complete factors give sedentary Cartesian and direct products exactly when every order is at least three. -/
 
-import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourFactorPolynomial
+import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificate
+import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourFloorEvidence
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.MixedPairFloor
 
-/-! Conditional four-factor classification and the order-two obstruction. -/
+/-! Four-factor classification and the order-two obstruction. -/
 
 set_option autoImplicit false
 open scoped ComplexConjugate
@@ -163,8 +164,7 @@ private theorem sorted_four (a b c d : ℕ) :
     (by simp)
   exact ⟨a', b', c', d', h₁, h₂, h₃, hp⟩
 
-theorem four_nonzero (h23 : MixedPairFloor) (hf : TripleFloorEvidence)
-    (hcert : FourCertificateEvidence) (a b c d : ℕ)
+private theorem four_nonzero (a b c d : ℕ)
     (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 ≤ c) (hd : 2 ≤ d) (t : ℝ) :
     fourSpectrum a b c d t ≠ 0 := by
   obtain ⟨a', b', c', d', hab', hbc', hcd', hperm⟩ := sorted_four a b c d
@@ -175,7 +175,8 @@ theorem four_nonzero (h23 : MixedPairFloor) (hf : TripleFloorEvidence)
   have h : ([d', c', b', a'] : List ℕ).Perm [d, c, b, a] := by
     exact (List.reverse_perm [a', b', c', d']).trans hperm
   rw [fourSpectrum_eq_listSpectrum, ← listSpectrum_perm h, ← fourSpectrum_eq_listSpectrum]
-  exact four_nonzero_sorted h23 hf hcert a' b' c' d' ha' hab' hbc' hcd' t
+  exact four_nonzero_sorted mixedPairFloor tripleFloorEvidence
+    FourCertificate.fourCertificateEvidence a' b' c' d' ha' hab' hbc' hcd' t
 
 private theorem positive_floor_of_periodic_nonzero (f : ℝ → ℂ) {p : ℝ}
     (hp : 0 < p) (hc : Continuous f) (hperiod : Function.Periodic f p)
@@ -187,8 +188,7 @@ private theorem positive_floor_of_periodic_nonzero (f : ℝ → ℂ) {p : ℝ}
   rw [he]
   exact hs ⟨hy.1, hy.2.le⟩
 
-theorem four_direct_sedentary_iff (h23 : MixedPairFloor) (hf : TripleFloorEvidence)
-    (hcert : FourCertificateEvidence) (a b c d : ℕ)
+theorem four_direct_sedentary_iff (a b c d : ℕ)
     (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) (hd : 1 ≤ d)
     (u : ((Fin (a + 1) × Fin (b + 1)) × Fin (c + 1)) × Fin (d + 1)) :
     SedentaryAt (fourGraph a b c d) u ↔ 2 ≤ a ∧ 2 ≤ b ∧ 2 ≤ c ∧ 2 ≤ d := by
@@ -204,15 +204,14 @@ theorem four_direct_sedentary_iff (h23 : MixedPairFloor) (hf : TripleFloorEviden
     rw [four_amplitude_eq_spectrum, fourSpectrum_eq_listSpectrum, hz, norm_zero] at h
     linarith
   · rintro ⟨h₁, h₂, h₃, h₄⟩
-    have hn := four_nonzero h23 hf hcert a b c d h₁ h₂ h₃ h₄
+    have hn := four_nonzero a b c d h₁ h₂ h₃ h₄
     obtain ⟨C, hC, hfloor⟩ := positive_floor_of_periodic_nonzero (fourSpectrum a b c d)
       (show 0 < 2 * Real.pi by positivity)
       (by rw [fourSpectrum_eq_listSpectrum]; exact listSpectrum_continuous _)
       (by rw [fourSpectrum_eq_listSpectrum]; exact listSpectrum_periodic _) hn
     exact ⟨C, hC, fun t _ => by rw [four_amplitude_eq_spectrum]; exact hfloor t⟩
 
-/-- For Cartesian products the classification uses the one- and three-factor
-classification without any of the four-factor certificate assumptions. -/
+/-- The single- and triple-factor return floors give the Cartesian classification. -/
 theorem four_box_sedentary_iff (a b c d : ℕ)
     (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) (hd : 1 ≤ d)
     (u : ((Fin (a + 1) × Fin (b + 1)) × Fin (c + 1)) × Fin (d + 1)) :
@@ -238,14 +237,13 @@ theorem four_box_sedentary_iff (a b c d : ℕ)
     rw [fourBox_amplitude, norm_mul]
     exact mul_le_mul (hCbound t ht) (hDbound t ht) hD.le (norm_nonneg _)
 
-theorem four_family_sedentariness (hf : TripleFloorEvidence)
-    (hcert : FourCertificateEvidence) (a b c d : ℕ)
+theorem four_family_sedentariness (a b c d : ℕ)
     (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) (hd : 1 ≤ d) :
     ((∀ u, SedentaryAt (fourBox a b c d) u) ↔ 2 ≤ a ∧ 2 ≤ b ∧ 2 ≤ c ∧ 2 ≤ d) ∧
     ((∀ u, SedentaryAt (fourGraph a b c d) u) ↔ 2 ≤ a ∧ 2 ≤ b ∧ 2 ≤ c ∧ 2 ≤ d) := by
   exact ⟨⟨fun h => (four_box_sedentary_iff a b c d ha hb hc hd default).1 (h default),
     fun h u => (four_box_sedentary_iff a b c d ha hb hc hd u).2 h⟩,
-    ⟨fun h => (four_direct_sedentary_iff mixedPairFloor hf hcert a b c d ha hb hc hd default).1 (h default),
-      fun h u => (four_direct_sedentary_iff mixedPairFloor hf hcert a b c d ha hb hc hd u).2 h⟩⟩
+    ⟨fun h => (four_direct_sedentary_iff a b c d ha hb hc hd default).1 (h default),
+      fun h u => (four_direct_sedentary_iff a b c d ha hb hc hd u).2 h⟩⟩
 
 end D5.S3.Quantum.Dynamics.CompleteGraphProducts

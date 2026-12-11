@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorSpectrum
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Integer Chebyshev polynomials evaluate the squared direct return spectrum. -/
+
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorPositivity
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.TripleNonvanishing
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
