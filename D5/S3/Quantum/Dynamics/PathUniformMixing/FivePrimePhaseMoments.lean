@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimePhaseRelations
+import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Tactic
 
 /-! Moments of independent eleventh roots, with the recurrence obtained by adding one root. -/
@@ -17,7 +18,7 @@ open scoped BigOperators ComplexConjugate
 
 namespace D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimePhaseMoments
 
-open FivePrimePhaseRelations
+open StretchedPhaseLaw (average)
 
 @[expose] public noncomputable def root (a : ZMod 11) : ℂ := ZMod.stdAddChar a
 
@@ -34,35 +35,8 @@ private theorem conj_root (a : ZMod 11) : conj (root a) = root (-a) := by
     simp [hz] at hc
   exact mul_left_cancel₀ hn (hc.trans h.symm)
 
-private theorem average_equiv {A B : Type*} [Fintype A] [Fintype B] (e : A ≃ B)
-    (f : B → ℂ) : average (fun a => f (e a)) = average f := by
-  simp only [average, e.sum_comp, Fintype.card_congr e]
-
-private theorem average_const {A : Type*} [Fintype A] [Nonempty A] (c : ℂ) :
-    average (fun _ : A => c) = c := by
-  simp only [average, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  exact mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
-
-private theorem average_prod {A B : Type*} [Fintype A] [Fintype B] (f : A × B → ℂ) :
-    average f = average (fun b => average (fun a => f (a, b))) := by
-  simp only [average, Fintype.card_prod, Nat.cast_mul, Fintype.sum_prod_type_right,
-    ← Finset.sum_div, div_div]
-
-private theorem average_mul_const {A : Type*} [Fintype A] (f : A → ℂ) (c : ℂ) :
-    average (fun a => f a * c) = average f * c := by
-  rw [average, ← Finset.sum_mul, average, mul_div_right_comm]
-
-private theorem average_const_mul {A : Type*} [Fintype A] (c : ℂ) (f : A → ℂ) :
-    average (fun a => c * f a) = c * average f := by
-  simpa only [mul_comm] using average_mul_const f c
-
-private theorem average_sum {A B : Type*} [Fintype A] (s : Finset B) (f : B → A → ℂ) :
-    average (fun a => ∑ j ∈ s, f j a) = ∑ j ∈ s, average (f j) := by
-  simp only [average, Finset.sum_div]
-  rw [Finset.sum_comm]
-
 private theorem root_power_mean (u v : ℕ) (hu : u ≤ 5) (hv : v ≤ 5) :
-    average (fun a => root a ^ u * conj (root a) ^ v) = if u = v then 1 else 0 := by
+    (𝔼 a, root a ^ u * conj (root a) ^ v) = if u = v then 1 else 0 := by
   have h (a : ZMod 11) : root a ^ u * conj (root a) ^ v =
       root (((u : ZMod 11) - (v : ZMod 11)) * a) := by
     rw [conj_root]
@@ -71,8 +45,8 @@ private theorem root_power_mean (u v : ℕ) (hu : u ≤ 5) (hv : v ≤ 5) :
   simp_rw [h]
   by_cases he : u = v
   · simp only [he, sub_self, zero_mul, root, AddChar.map_zero_eq_one]
-    exact average_const 1
-  · rw [ite_eq_right he, average]
+    exact Fintype.expect_const 1
+  · rw [ite_eq_right he, Fintype.expect_eq_sum_div_card]
     have hn : (u : ZMod 11) - (v : ZMod 11) ≠ 0 := by
       intro hz
       have hz' : (((u : ℤ) - (v : ℤ) : ℤ) : ZMod 11) = 0 := by exact_mod_cast hz
@@ -89,33 +63,34 @@ private theorem root_power_mean (u v : ℕ) (hu : u ≤ 5) (hv : v ≤ 5) :
 
 /-- The moment on the full torus of independent eleventh roots. -/
 private noncomputable def moment (n k : ℕ) : ℂ :=
-  average (fun a : Fin n → ZMod 11 => energy (root ∘ a) ^ k)
+  𝔼 a : Fin n → ZMod 11, energy (root ∘ a) ^ k
 
 private theorem moment_step (n k : ℕ) (hk : k ≤ 5) :
     moment (n + 1) k =
       ∑ j ∈ Finset.range (k + 1), (k.choose j : ℂ) ^ 2 * moment n j := by
   let e := Fin.consEquiv (fun _ : Fin (n + 1) => ZMod 11)
-  rw [moment, ← average_equiv e, average_prod]
+  rw [moment, ← Fintype.expect_equiv e _ (fun x => energy (root ∘ x) ^ k) (fun _ => rfl),
+    ← Finset.univ_product_univ, Finset.expect_product, Finset.expect_comm]
   have he (a : ZMod 11) (x : Fin n → ZMod 11) :
       (∑ i, root (e (a, x) i)) = (∑ i, root (x i)) + root a := by
     rw [Fin.sum_univ_succ]
     exact add_comm _ _
   have hmoment (x : Fin n → ZMod 11) :
-      average (fun a : ZMod 11 => energy (root ∘ e (a, x)) ^ k) =
+      (𝔼 a : ZMod 11, energy (root ∘ e (a, x)) ^ k) =
         ∑ j ∈ Finset.range (k + 1), (k.choose j : ℂ) ^ 2 * energy (root ∘ x) ^ j := by
     let s := ∑ i, root (x i)
     simp only [energy, Function.comp_apply, he, map_add, mul_pow]
-    change average (fun a => (s + root a)^k * (conj s + conj (root a))^k) = _
-    simp_rw [add_pow, Finset.sum_mul_sum, average_sum]
+    change (𝔼 a, (s + root a)^k * (conj s + conj (root a))^k) = _
+    simp_rw [add_pow, Finset.sum_mul_sum, Finset.expect_sum_comm]
     apply Finset.sum_congr rfl
     intro j hj
     have hterm (l : ℕ) :
-        average (fun a : ZMod 11 =>
+        (𝔼 a : ZMod 11,
           s ^ j * root a ^ (k - j) * ↑(k.choose j) *
             (conj s ^ l * conj (root a) ^ (k - l) * ↑(k.choose l))) =
           (s ^ j * conj s ^ l * ↑(k.choose j) * ↑(k.choose l)) *
             (if k - j = k - l then 1 else 0) := by
-      rw [← root_power_mean _ _ (by omega) (by omega), ← average_const_mul]
+      rw [← root_power_mean _ _ (by omega) (by omega), Finset.mul_expect]
       congr 1
       funext a
       ring
@@ -128,17 +103,17 @@ private theorem moment_step (n k : ℕ) (hk : k ≤ 5) :
       have hl' := Finset.mem_range.mp hl
       have hne : k - j ≠ k - l := by omega
       simp only [ite_eq_right hne, mul_zero]
-  simp_rw [hmoment, average_sum, average_const_mul, moment]
+  simp_rw [hmoment, Finset.expect_sum_comm, ← Finset.mul_expect, moment]
 
 private theorem moment_zero (k : ℕ) : moment 0 k = if k = 0 then 1 else 0 := by
   simp only [moment, energy, Finset.univ_eq_empty, Finset.sum_empty, map_zero, mul_zero]
-  rw [average_const]
+  rw [Fintype.expect_const]
   split_ifs with h
   · simp [h]
   · simp [zero_pow h]
 
 private theorem moment_0 (n : ℕ) : moment n 0 = 1 := by
-  simpa only [moment, pow_zero] using (average_const (A := Fin n → ZMod 11) 1)
+  simpa only [moment, pow_zero] using (Fintype.expect_const (ι := Fin n → ZMod 11) (1 : ℂ))
 
 private theorem moment_1 (n : ℕ) : moment n 1 = n := by
   induction n with
@@ -192,14 +167,6 @@ private theorem moment_5 (n : ℕ) : moment n 5 =
 
 @[expose] public noncomputable def densityPolynomial (m x : ℂ) : ℂ := (x^2 - 9*m*x + 15*m^2)^2
 
-private theorem average_add {A : Type*} [Fintype A] (f g : A → ℂ) :
-    average (fun a => f a + g a) = average f + average g := by
-  simp only [average, Finset.sum_add_distrib, add_div]
-
-private theorem average_sub {A : Type*} [Fintype A] (f g : A → ℂ) :
-    average (fun a => f a - g a) = average f - average g := by
-  simp only [average, Finset.sum_sub_distrib, sub_div]
-
 private theorem density_expand (m x : ℂ) :
     densityPolynomial m x = x^4 - (18*m)*x^3 + (111*m^2)*x^2 -
       (270*m^3)*x + 225*m^4 := by unfold densityPolynomial; ring
@@ -213,10 +180,12 @@ public theorem ambient_density_moments (n : ℕ) :
   let X (a : Fin n → ZMod 11) := energy (root ∘ a)
   change average (fun a => densityPolynomial n (X a)) = _ ∧
     average (fun a => X a * densityPolynomial n (X a)) = _
-  have h1 : average X = moment n 1 := by simp only [moment, pow_one, X]
+  simp only [average, ← Fintype.expect_eq_sum_div_card]
+  have h1 : (𝔼 a, X a) = moment n 1 := by simp only [moment, pow_one, X]
   constructor
-  · simp only [density_expand, average_add, average_sub, average_const_mul, average_const]
-    change moment n 4 - _ * moment n 3 + _ * moment n 2 - _ * average X + _ = _
+  · simp only [density_expand, Finset.expect_add_distrib, Finset.expect_sub_distrib,
+      ← Finset.mul_expect, Fintype.expect_const]
+    change moment n 4 - _ * moment n 3 + _ * moment n 2 - _ * (𝔼 a, X a) + _ = _
     rw [h1, moment_4, moment_3, moment_2, moment_1]
     simp only [F0]
     push_cast
@@ -224,9 +193,9 @@ public theorem ambient_density_moments (n : ℕ) :
   · have h (x : ℂ) : x * densityPolynomial n x =
         x^5 - (18*(n : ℂ))*x^4 + (111*(n : ℂ)^2)*x^3 -
           (270*(n : ℂ)^3)*x^2 + (225*(n : ℂ)^4)*x := by rw [density_expand]; ring
-    simp only [h, average_add, average_sub, average_const_mul]
+    simp only [h, Finset.expect_add_distrib, Finset.expect_sub_distrib, ← Finset.mul_expect]
     change moment n 5 - _ * moment n 4 + _ * moment n 3 - _ * moment n 2 +
-      _ * average X = _
+      _ * (𝔼 a, X a) = _
     rw [h1, moment_5, moment_4, moment_3, moment_2, moment_1]
     simp only [F1]
     push_cast

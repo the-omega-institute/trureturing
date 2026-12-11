@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 namespace Reg.D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimePhaseMoments
 
-open _root_.D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimePhaseRelations
+open _root_.D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw (average)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open scoped BigOperators ComplexConjugate

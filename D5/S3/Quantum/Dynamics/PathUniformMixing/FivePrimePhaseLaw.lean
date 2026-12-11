@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimePhaseMoments
+import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Tactic
 
 /-! Polynomial reweighting of the finite intersection phase space. -/
@@ -18,6 +19,11 @@ open scoped BigOperators ComplexConjugate
 namespace D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimePhaseLaw
 
 open FivePrimePhaseRelations FivePrimePhaseMoments
+open StretchedPhaseLaw (average average_perm_conj)
+
+private theorem average_eq_expect {A : Type*} [Fintype A] (f : A → ℂ) :
+    average f = 𝔼 a, f a :=
+  (Fintype.expect_eq_sum_div_card f).symm
 
 private theorem root_sum {I : Type*} (s : Finset I) (x : I → ZMod 11) :
     root (∑ i ∈ s, x i) = ∏ i ∈ s, root (x i) := by
@@ -154,11 +160,6 @@ private theorem energy_expand {I : Type*} [DecidableEq I] [Fintype I] {k : ℕ} 
   rw [Fintype.sum_pow, Fintype.sum_pow, Fintype.sum_mul_sum]
   simp only [map_prod]
 
-private theorem sum_average {A B : Type*} [Fintype A] (s : Finset B) (f : B → A → ℂ) :
-    average (fun a => ∑ j ∈ s, f j a) = ∑ j ∈ s, average (f j) := by
-  simp only [average, Finset.sum_div]
-  rw [Finset.sum_comm]
-
 private theorem weighted_energy_expand {I : Type*} [DecidableEq I] [Fintype I] {k : ℕ}
     (x : I → ZMod 11) (w : I → ℤ) :
     (energy (root ∘ x))^k * character w x =
@@ -207,7 +208,9 @@ private theorem compare_weighted_energy {b k : ℕ} (w : Slot b → ℤ) (hk : 2
     (weight_bound u v w).trans hk
   change average (fun x : Cell b → ZMod 11 =>
       (energy (root ∘ fill x))^k * character w (fill x)) - _ = _
-  simp only [weighted_energy_expand, sum_average, ← Finset.sum_sub_distrib]
+  simp only [weighted_energy_expand, average_eq_expect,
+    Finset.expect_sum_comm, ← Finset.sum_sub_distrib]
+  simp only [← average_eq_expect]
   apply Finset.sum_congr rfl
   intro u _
   apply Finset.sum_congr rfl
@@ -227,7 +230,9 @@ private theorem sum_character_zero {b k : ℕ} (hb : 6 ≤ b) (hk : k ≤ 4) (i 
     simp [w, character_add, character_delta, phase, root]
   change average (fun x : Cell b → ZMod 11 =>
       (energy (root ∘ fill x))^k * (phase x i * phase x j)) = _
-  simp only [hphase, weighted_energy_expand, sum_average]
+  simp only [hphase, weighted_energy_expand, average_eq_expect,
+    Finset.expect_sum_comm]
+  simp only [← average_eq_expect]
   apply Finset.sum_eq_zero
   intro u _
   apply Finset.sum_eq_zero
@@ -496,32 +501,19 @@ private theorem phase_unit_mul {b : ℕ} (x : Cell b → ZMod 11) (i : Slot b) :
     phase x i * conj (phase x i) = 1 := by
   simp [Complex.mul_conj', norm_phase]
 
-private noncomputable def meanLinear (A : Type*) [Fintype A] : (A → ℂ) →ₗ[ℂ] ℂ :=
-  (Fintype.card A : ℂ)⁻¹ • ∑ a, LinearMap.proj a
-
-private theorem meanLinear_apply {A : Type*} [Fintype A] (f : A → ℂ) :
-    meanLinear A f = average f := by
-  simp [meanLinear, average, div_eq_inv_mul]
-
 private theorem polynomial_linear {A : Type*} [Fintype A] (m : ℂ) (X P : A → ℂ) :
     average (fun a => densityPolynomial m (X a) * P a) =
       average (fun a => X a ^ 4 * P a) - (18 * m) * average (fun a => X a ^ 3 * P a) +
       (111 * m ^ 2) * average (fun a => X a ^ 2 * P a) -
       (270 * m ^ 3) * average (fun a => X a ^ 1 * P a) + (225 * m ^ 4) * average P := by
-  simp only [← meanLinear_apply]
-  have h : (fun a => densityPolynomial m (X a) * P a) =
-      (fun a => X a ^ 4 * P a) - (18 * m) • (fun a => X a ^ 3 * P a) +
-      (111 * m ^ 2) • (fun a => X a ^ 2 * P a) -
-      (270 * m ^ 3) • (fun a => X a ^ 1 * P a) + (225 * m ^ 4) • P := by
-    funext a
-    change densityPolynomial m (X a) * P a =
+  have h (a : A) : densityPolynomial m (X a) * P a =
       X a ^ 4 * P a - (18 * m) * (X a ^ 3 * P a) +
       (111 * m ^ 2) * (X a ^ 2 * P a) - (270 * m ^ 3) * (X a ^ 1 * P a) +
-      (225 * m ^ 4) * P a
+      (225 * m ^ 4) * P a := by
     unfold densityPolynomial
     ring
-  rw [h]
-  simp only [map_add, map_sub, map_smul, smul_eq_mul]
+  simp only [h, average_eq_expect,
+    Finset.expect_add_distrib, Finset.expect_sub_distrib, ← Finset.mul_expect]
 
 private theorem density_sum_zero {b : ℕ} (hb : 6 ≤ b) (m : ℂ) (i j : Slot b) :
     average (fun x : Cell b → ZMod 11 => densityPolynomial m (energy (phase x)) *
@@ -563,99 +555,69 @@ private theorem filled_density {b : ℕ} (hb : 6 ≤ b) (m : ℂ) :
     simp [Complex.mul_conj', root, ZMod.stdAddChar_apply]
   simpa only [phase_unit_mul, hu, mul_one, hn, ite_false, sub_eq_zero] using h
 
-private theorem mean_equiv {A B : Type*} [Fintype A] [Fintype B] (e : A ≃ B)
-    (f : B → ℂ) : average (fun a => f (e a)) = average f := by
-  simp only [average, e.sum_comp, Fintype.card_congr e]
-
 private theorem ambient_on_slots {b : ℕ} (f : ℂ → ℂ) :
     average (fun x : Slot b → ZMod 11 => f (energy (root ∘ x))) =
       average (fun x : Fin (5 * b + 2) → ZMod 11 => f (energy (root ∘ x))) := by
   let e : Slot b ≃ Fin (5 * b + 2) :=
     (Fintype.equivFin _).trans (finCongr (card_slots b))
   let E := Equiv.arrowCongr e.symm (Equiv.refl (ZMod 11))
-  rw [← mean_equiv E]
-  congr 1
-  funext x
+  simp only [average_eq_expect]
+  symm
+  refine Fintype.expect_equiv E (fun x => f (energy (root ∘ x)))
+    (fun x => f (energy (root ∘ x))) (fun x => ?_)
   unfold energy
   have h : (∑ i : Slot b, root (x (e i))) = ∑ i, root (x i) :=
     e.sum_comp (fun i => root (x i))
-  exact congrArg (fun s => f (s * conj s)) h
+  exact congrArg (fun s => f (s * conj s)) h.symm
 
-set_option maxHeartbeats 500000 in
--- The permutation proof elaborates several nested finite sums of complex values.
-private theorem ambient_difference {b : ℕ} (hb : 6 ≤ b) (i j : Slot b) (hij : i ≠ j) :
+private theorem ambient_difference {b : ℕ} (i j : Slot b) (hij : i ≠ j) :
     let m := (5 * b + 2 : ℕ)
     average (fun x : Slot b → ZMod 11 => densityPolynomial m (energy (root ∘ x)) *
       (root (x i) * conj (root (x j)))) =
       ((F1 m - m * F0 m) / (m * (m - 1)) : ℝ) := by
   intro m
   classical
-  let M (i j : Slot b) := average (fun x : Slot b → ZMod 11 =>
-    densityPolynomial m (energy (root ∘ x)) * (root (x i) * conj (root (x j))))
-  have hF0 : average (fun x : Slot b → ZMod 11 => densityPolynomial m (energy (root ∘ x))) =
-      (F0 m : ℝ) := by
-    rw [ambient_on_slots]
+  let X (x : Slot b → ZMod 11) := energy (root ∘ x)
+  let P (x : Slot b → ZMod 11) := densityPolynomial m (X x)
+  have hF0 : (𝔼 x, P x) = (F0 m : ℝ) := by
+    simp only [← average_eq_expect, P, X, ambient_on_slots]
     exact (ambient_density_moments m).1
-  have hF1 : average (fun x : Slot b → ZMod 11 => energy (root ∘ x) *
-      densityPolynomial m (energy (root ∘ x))) = (F1 m : ℝ) := by
-    exact (ambient_on_slots (b := b) (fun t => t * densityPolynomial m t)).trans
-      (ambient_density_moments m).2
-  have hdiag (a : Slot b) : M a a = (F0 m : ℝ) := by
-    have h (x : Slot b → ZMod 11) : root (x a) * conj (root (x a)) = 1 := by
-      simp only [Complex.mul_conj', root, ZMod.stdAddChar_apply, Circle.norm_coe,
-        one_pow, Complex.ofReal_one]
-    simpa only [M, h, mul_one] using hF0
-  have hperm (σ : Equiv.Perm (Slot b)) :
-      M (σ i) (σ j) = M i j := by
+  have hF1 : (𝔼 x, X x * P x) = (F1 m : ℝ) := by
+    simpa only [← average_eq_expect, P, X] using
+      (ambient_on_slots (b := b) (fun t => t * densityPolynomial m t)).trans
+        (ambient_density_moments m).2
+  let read (x : Slot b → ZMod 11) (σ : Equiv.Perm (Slot b)) :=
+    P x * (root (x (σ i)) * conj (root (x (σ j))))
+  have hperm (σ : Equiv.Perm (Slot b)) : (𝔼 x, read x σ) = (𝔼 x, read x 1) := by
     let E := Equiv.arrowCongr σ.symm (Equiv.refl (ZMod 11))
-    have he (x : Slot b → ZMod 11) : energy (root ∘ E x) = energy (root ∘ x) := by
-      exact congrArg (fun s : ℂ => s * conj s)
-        (Equiv.sum_comp σ (fun l => root (x l)))
-    let read (x : Slot b → ZMod 11) :=
-      densityPolynomial m (energy (root ∘ x)) * (root (x i) * conj (root (x j)))
-    calc
-      M (σ i) (σ j) = average (fun x => read (E x)) := by
-        unfold M
-        apply congrArg average
-        funext x
-        change _ = densityPolynomial m (energy (root ∘ E x)) *
-          (root (x (σ i)) * conj (root (x (σ j))))
-        rw [he]
-      _ = M i j := mean_equiv E read
-  have hoff {s t : Slot b} (hst : s ≠ t) : M s t = M i j := by
-    let τ := Equiv.swap i s
-    have hi : τ i = s := Equiv.swap_apply_left _ _
-    have hj : s ≠ τ j := hi ▸ fun h => hij (τ.injective h)
-    let σ := τ.trans (Equiv.swap (τ j) t)
-    have hσi : σ i = s := by
-      simp only [σ, Equiv.trans_apply, hi, Equiv.swap_apply_of_ne_of_ne hj hst]
-    have hσj : σ j = t := Equiv.swap_apply_left _ _
-    simpa only [hσi, hσj] using hperm σ
-  have hrow (a : Slot b) : (∑ l, M a l) = (F0 m : ℝ) + ((m : ℂ) - 1) * M i j := by
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a), hdiag]
-    rw [Finset.sum_congr rfl (g := fun _ => M i j) (fun l hl =>
-      hoff (Finset.mem_erase.mp hl).1.symm)]
-    have hm : 1 ≤ m := by dsimp [m]; omega
-    rw [Finset.sum_const, nsmul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ _),
-      Finset.card_univ, card_slots, show 5 * b + 2 = m from rfl, Nat.cast_sub hm, Nat.cast_one]
-  have htotal : (∑ a, ∑ l, M a l) = (F1 m : ℝ) := by
-    simp only [M, ← sum_average]
-    convert hF1 using 1
-    apply congrArg average
-    funext x
-    simp only [energy, Function.comp_apply, map_sum, ← Finset.mul_sum, ← Finset.sum_mul]
+    refine Fintype.expect_equiv E _ _ (fun x => ?_)
+    have he : X (E x) = X x :=
+      congrArg (fun t : ℂ => t * conj t) (Equiv.sum_comp σ (fun l => root (x l)))
+    change P x * (root (x (σ i)) * conj (root (x (σ j)))) =
+      densityPolynomial m (X (E x)) * (root (x (σ i)) * conj (root (x (σ j))))
+    rw [he]
+  have hread (x : Slot b → ZMod 11) : (𝔼 σ, read x σ) =
+      (X x * P x - (m : ℂ) * P x) * ((m : ℂ) * ((m : ℂ) - 1))⁻¹ := by
+    have hu (a : Slot b) : root (x a) * conj (root (x a)) = 1 := by
+      simp [Complex.mul_conj', root, ZMod.stdAddChar_apply]
+    have h := average_perm_conj (root ∘ x) hu hij
+    simp only [average_eq_expect, Function.comp_apply, card_slots] at h
+    simp only [read, ← Finset.mul_expect, h]
+    change P x * ((X x - (m : ℂ)) / ((m : ℂ) * ((m : ℂ) - 1))) = _
+    rw [div_eq_mul_inv]
     ring
-  rw [show (∑ a, ∑ l, M a l) = (m : ℂ) * ((F0 m : ℝ) + ((m : ℂ) - 1) * M i j) by
-    simp only [hrow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, card_slots, m]] at htotal
-  have h1 : 1 < (m : ℝ) := by
-    exact_mod_cast (show 1 < m by dsimp [m]; omega)
-  have h0 : (m : ℝ) ≠ 0 := by linarith
-  have hsub : (m : ℝ) - 1 ≠ 0 := by linarith
-  change M i j = _
-  push_cast
-  apply (eq_div_iff (mul_ne_zero (by exact_mod_cast h0)
-    (by exact_mod_cast hsub))).2
-  linear_combination htotal
+  simp only [average_eq_expect]
+  change (𝔼 x, read x 1) = _
+  calc
+    _ = 𝔼 σ : Equiv.Perm (Slot b), 𝔼 x, read x σ := by
+      rw [← Fintype.expect_const (ι := Equiv.Perm (Slot b)) (𝔼 x, read x 1)]
+      exact Finset.expect_congr rfl (fun σ _ => (hperm σ).symm)
+    _ = 𝔼 x, 𝔼 σ, read x σ := (Finset.expect_comm Finset.univ Finset.univ read).symm
+    _ = _ := by
+      simp only [hread, ← Finset.expect_mul, Finset.expect_sub_distrib, ← Finset.mul_expect,
+        hF1, hF0]
+      push_cast
+      rw [div_eq_mul_inv]
 
 private abbrev RowLocal := Unit ⊕ (Fin 2 × Fin 2)
 
@@ -727,23 +689,6 @@ private theorem correction_count {b : ℕ} (hb : 6 ≤ b) :
     (Nat.mul_one b).symm.trans_le (Nat.mul_le_mul_left _ (by omega))
   push_cast [Nat.cast_sub hle]
   ring
-
-private theorem average_add_readout {A : Type*} [Fintype A] (f g : A → ℂ) :
-    average (fun a => f a + g a) = average f + average g := by
-  simp only [average, Finset.sum_add_distrib, add_div]
-
-private theorem average_sub_readout {A : Type*} [Fintype A] (f g : A → ℂ) :
-    average (fun a => f a - g a) = average f - average g := by
-  simp only [average, Finset.sum_sub_distrib, sub_div]
-
-private theorem average_scale {A : Type*} [Fintype A] (c : ℂ) (f : A → ℂ) :
-    average (fun a => c * f a) = c * average f := by
-  rw [average, ← Finset.mul_sum, average, mul_div_assoc]
-
-private theorem average_constant {A : Type*} [Fintype A] [Nonempty A] (c : ℂ) :
-    average (fun _ : A => c) = c := by
-  simp only [average, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  exact mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
 
 open Classical in
 private theorem short_character {b : ℕ} (hb : 6 ≤ b) (v : Slot b → ℤ) (h : weight v ≤ 4) :
@@ -878,8 +823,10 @@ private theorem corrected_cast {b : ℕ} (x : Cell b → ZMod 11) :
 private theorem corrected_mean {b : ℕ} (hb : 6 ≤ b) :
     average (correctedDensity (b := b)) = (normalizer (5 * b + 2 : ℕ) : ℝ) := by
   unfold correctedDensity
-  simp only [average_add_readout, average_scale, sum_average, average_sub_readout,
-    average_constant]
+  simp only [average_eq_expect,
+    Finset.expect_add_distrib, ← Finset.mul_expect, Finset.expect_sum_comm,
+    Finset.expect_sub_distrib, Fintype.expect_const]
+  simp only [← average_eq_expect]
   have hz (p : Slot b × Slot b) (hp : p ∈ orderedPairs b) :
       average (fun x : Cell b → ZMod 11 => phase x p.1 * conj (phase x p.2)) = 0 :=
     mean_difference hb (ordered_ne hp)
@@ -896,9 +843,10 @@ private theorem correction_readout {b : ℕ} (hb : 6 ≤ b) (P : (Cell b → ZMo
       (correction (5 * b + 2 : ℕ) : ℝ) * average P -
       576 * ∑ p ∈ orderedPairs b, average (fun x => (phase x p.1 * conj (phase x p.2)) * P x) := by
   unfold correctedDensity
-  simp only [add_mul, mul_assoc, average_add_readout, average_scale, Finset.sum_mul, sub_mul,
-    one_mul, sum_average, average_sub_readout, Finset.sum_sub_distrib, Finset.sum_const,
-    nsmul_eq_mul]
+  simp only [add_mul, mul_assoc, Finset.sum_mul, sub_mul, one_mul,
+    average_eq_expect, Finset.expect_add_distrib, ← Finset.mul_expect,
+    Finset.expect_sum_comm, Finset.expect_sub_distrib, Finset.sum_sub_distrib,
+    Finset.sum_const, nsmul_eq_mul]
   have hc := correction_count hb
   push_cast at ⊢
   rw [← hc]
@@ -927,7 +875,7 @@ private theorem corrected_difference {b : ℕ} (hb : 6 ≤ b) (i j : Slot b) (hi
     simp only [Finset.sum_ite_eq', mem_orderedPairs, distinctRows_symm]
   rw [hsum]
   have h := density_difference_gap hb (5 * b + 2 : ℕ) i j
-  rw [ambient_difference hb i j hij] at h
+  rw [ambient_difference i j hij] at h
   dsimp only [m]
   push_cast
   by_cases hd : distinctRows i j <;> simp [hd] at h ⊢ <;> linear_combination h
