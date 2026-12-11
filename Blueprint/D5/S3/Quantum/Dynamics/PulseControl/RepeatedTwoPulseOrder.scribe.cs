@@ -165,13 +165,13 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
         var j = F.Id("j");
         var t = At(F.Id("T"), j);
         return grid
-            ? Braces(Seq(D(16), t, Parens(Seq(D(1), Minus, t)), Sp, Mid, Sp, D(0), Leq, j, Lt, F.Id("q")))
+            ? Braces(Seq(D(1, 6), t, Parens(Seq(D(1), Minus, t)), Sp, Mid, Sp, D(0), Leq, j, Lt, F.Id("q")))
             : Braces(Seq(At(F.Id("F"), n), Sp, Mid, Sp, n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("N"))));
     }
 
     private static Formula RationalRangeFormula() => Disp(Equals(HorizonValues(false), HorizonValues(true)));
 
-    private static Formula Upper() => Seq(D(16), F.Id("m"), Parens(Seq(D(1), Minus, F.Id("m"))));
+    private static Formula Upper() => Seq(D(1, 6), F.Id("m"), Parens(Seq(D(1), Minus, F.Id("m"))));
 
     private static Formula Interval() => Seq(OpenBracket, D(0), Comma, Sp, Upper(),
         CloseBracket);
