@@ -440,6 +440,12 @@ For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD �
 
 For five pure parties with all one-party purities tending to zero, the possible limits of the ten pair purities p_ij satisfy exactly Σ_{i<j} √p_ij ≤ 1. Spectral projections of different pair marginals become orthogonal on the state. Locally labelled superpositions of GHZ partition states realize every allowed limit. The corresponding face of the closed convex hull is the simplex Σ_{i<j} p_ij ≤ 1.
 
+The five-party partition polytope has 52 vertices and 1,463 facets in 43 permutation orbits. Two independent exact enumerations agree on the facet rows. The symmetric facet Σ_i p_i − Σ_{i<j} p_ij ≤ 1 holds in every finite dimension by measuring local eigenbases and bounding the single and double collision probabilities.
+
+On a five-cycle, Σ_i p_i plus the sum of off-cycle pair purities minus three times the sum of on-cycle pair purities is at most three for pure states with each local support rank at most five, or with at least two local support ranks at most two. The proof uses partial transpose and the even sectors of the local two-copy swaps.
+
+Five-party pure states with at most five nonzero amplitudes in an orthonormal product basis have purity vectors in the partition polytope. For six parties a four-amplitude state violates a partition facet by 1/4. Request #1977 gives the constructions, proof scopes and exact certificates.
+
 On a face where one cut has purity one, the hull is the convex hull of products of the smaller purity vectors on its two blocks. A purity defect at most δ implies distance at most 2√δ in the supremum norm to that face. The binary purity vectors in every party count are exactly the partition signatures obtained by products of generalized GHZ states in the large local dimension limit. Request #1977 gives the proofs and the exact arithmetic certificate.
 
 ## Conditional information cost of hidden channel separation

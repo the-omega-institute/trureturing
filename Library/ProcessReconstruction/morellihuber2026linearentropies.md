@@ -114,6 +114,51 @@ the square roots of the target coordinates. The all-party GHZ
 branch absorbs the remaining weight.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7619663853)
 
+## Facets and constructions for partition purity vectors
+
+In five pure parties, the convex hull of the 52 partition signatures
+has dimension 15 and 1,463 facets in 43 permutation orbits. Two exact
+double-description enumerations agree on the primitive integer rows.
+The symmetric facet is valid for all finite-dimensional states:
+\[
+\sum_i p_i - \sum_{i<j}p_{ij}\le 1.
+\]
+Choose local eigenbases of the one-party marginals and take two
+independent draws from the joint measurement distribution. The site
+collision probabilities are $p_i$. The joint collision probabilities
+at two sites are the purities of the dephased pair marginals and are
+bounded by $p_{ij}$. If $N$ sites collide, $N-\binom N2\le 1$.
+The deficit includes the squared Hilbert–Schmidt norms of the
+discarded pair coherences and the nonnegative expectation of
+$(N-1)(N-2)/2$. The facet is saturated by limiting purity profiles.
+
+For any five-cycle $C$ on the pure parties, the inequality
+\[
+\sum_i p_i + \sum_{ij\notin C}p_{ij} - 3\sum_{ij\in C}p_{ij}\le 3
+\]
+holds when all local support ranks are at most five, and also when
+any two local support ranks are at most two. On the even sign sectors
+of the local swaps, exact identities express the slack as a positive
+combination of sector projections and operators with positive
+partial transpose across the two copies. The certificate covers both
+relative positions of the small-rank sites. The general cycle facet
+remains open.
+[Exact enumeration](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7620199135)
+· [Facet proofs](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7620906060)
+
+A five-party state supported on at most five strings in an
+orthonormal product basis has an exact partition mixture. The local
+swap calculation groups unordered pairs of basis strings by their
+local pairs of labels. With this support size, at most one four-string
+rectangle contributes interference between distinct pairs. A
+partition identity for its smaller block, of size at most two,
+gives nonnegative weights for arbitrary complex amplitudes.
+For six pure parties the state with amplitudes $(1,1,1,-1)/2$
+on $000000,111000,000111,111111$ lies outside the partition polytope.
+Its value on a separating partition facet is $17/4$ with upper
+bound $4$, verified on all 203 signatures.
+[Constructive proof and six-party certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7620510815)
+
 ## Pure-cut faces
 
 For pure states, the face at purity one on a specified cut is the
