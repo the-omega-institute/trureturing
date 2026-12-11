@@ -124,6 +124,7 @@ elab "load_positive_polynomials " fingerprint:num certificate:term : command => 
             (← `(show ($(quote i) : Nat) < $(quote arity) from by decide)) none
           indices := indices.push (mkApp3 (mkConst ``Fin.mk) n index proof)
         let value ← expressionExpr arity n indices data
+        Term.synthesizeSyntheticMVarsNoPostponing
         let value ← instantiateMVars value
         let userName := currentNamespace ++ Name.mkSimple nameText
         let privateName := mkPrivateName (← getEnv) userName
