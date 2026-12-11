@@ -14,7 +14,7 @@ set_option relaxedAutoImplicit false
 noncomputable section
 
 abbrev signature : Signature where
-  Params := ℕ × ℝ
+  Params := Σ _ : ℕ, ℝ
   State p := Fin (4*p.1) → ℝ
   Role := Unit
   finiteRole := inferInstance
@@ -34,7 +34,7 @@ def arena : Arena where
   Law R := ∀ {m : ℕ} (θ w : Fin m → ℝ) (_normalized : ∑ l, w l = 1)
     (u ε : ℝ) (_hu : u ∈ Set.Icc (-1) 1) (obs : Fin (4*m) → ℝ)
     (_hobs : ∀ i, |obs i - cosineReading θ w u (i.val+1)| ≤ ε),
-      |R.readout () (m, ε) obs - u| ≤ min (4 * (m : ℝ) * ε) 1
+      |R.readout () ⟨m, ε⟩ obs - u| ≤ min (4 * (m : ℝ) * ε) 1
 
 private theorem unit_observation_fits (u : ℝ) (i : Fin (4*1)) :
     |u - cosineReading (fun _ : Fin 1 => 0) (fun _ : Fin 1 => 1) u (i.val+1)| ≤ 0 := by
@@ -67,7 +67,7 @@ def family : Registration arena (type_of% (@visibilityEstimate_error)) where
       exact nomatch e
   dependence := by
     intro i
-    refine ⟨(1,0), (fun _ => -1), (fun _ => 1), ?_⟩
+    refine ⟨⟨1, 0⟩, (fun _ => -1), (fun _ => 1), ?_⟩
     change visibilityEstimate (m := 1) 0 (fun _ => -1) ≠ visibilityEstimate (m := 1) 0 (fun _ => 1)
     rw [estimate_exact_on_unit_phase (-1) ⟨by norm_num, by norm_num⟩,
       estimate_exact_on_unit_phase 1 ⟨by norm_num, by norm_num⟩]

@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Observer/Tomography/HermitianMedianPerturbation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Bound the Hermitian median when a scalar shift has small rank and off-diagonal noise is bounded. -/
 
 import D5.S3.Weil.ZetaLinear.Weyl

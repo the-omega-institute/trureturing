@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Observer/Tomography/CosineVisibility
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Recover a signed cosine visibility by its median and prove the sharp deterministic noise and gain limits. -/
 
 import D5.S3.Observer.Tomography.HermitianMedianPerturbation
