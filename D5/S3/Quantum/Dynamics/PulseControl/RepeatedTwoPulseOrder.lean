@@ -726,7 +726,6 @@ theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv 
     · rw [hone]
       norm_num
       rw [← Real.cos_eq_zero_iff]
-      constructor <;> intro h <;> linarith
     · have hlt : γ < 1 := lt_of_le_of_ne hγ₁ hone
       simp only [hzero, hlow, hone, hhigh, hlt, true_and, and_false, false_and, false_or]
       have hi : γ * γ⁻¹ = 1 := mul_inv_cancel₀ hzero
