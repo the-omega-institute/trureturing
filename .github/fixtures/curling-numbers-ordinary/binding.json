@@ -1,0 +1,53 @@
+{
+  "head": "b9da98142db38df6a23fa5a0c0344d8114b2e271",
+  "base": "913707406e6169f3ef80844101fe2b0729f8bc36",
+  "release": {
+    "tag": "curling-numbers-v0.1.0-alpha.1.pr.3226",
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/curling-numbers-v0.1.0-alpha.1.pr.3226",
+    "source": "8620de213d3a95c9cf12f798ec43064c6ac1734c",
+    "files": {
+      "trureturing-curling-numbers-linux-x86_64.tar.gz": "2210fe5c9a4936622cb0d34a38e15508dc1a814fd6dbc57c1196e5743a1922bd",
+      "trureturing-curling-numbers-linux-aarch64.tar.gz": "af4589cda2916e8a6d2ec9dff9bf95a1b5bd0e304af4cb7309871db8a0fa1753",
+      "trureturing-curling-numbers-macos-aarch64.tar.gz": "d9e2df82fab829c9b7576d27278383a5e1c92c723cb435e7c21a08204052e1bd"
+    },
+    "binaries": {
+      "trureturing-curling-numbers-linux-x86_64.tar.gz": "82629d655dadcc7883cbd380f432ccf34e2cfd3176c5149278f3dbae56ec991d",
+      "trureturing-curling-numbers-linux-aarch64.tar.gz": "828a8d6a9c8a920228f792e774d92c77c79d850be98f1112e3c4e9275261bd14",
+      "trureturing-curling-numbers-macos-aarch64.tar.gz": "3719f067482077866147feac5ccb0116dd44c3823b3a39ad2e28fa1c01e46c28"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48808394772/job/150064945985",
+        "artifact": 16535406398,
+        "digest": "sha256:fcd92868c509e6e5ee493a04ec698899339edd20f03a39fef23722cdb38008b6",
+        "proof": true
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48808394772/job/150064945843",
+        "artifact": 16534254125,
+        "digest": "sha256:249c01181fb55b2f8a6d9fc8bf5bd855dd2b46a8f003a178a90de31b775f7d92",
+        "proof": false
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48808394772/job/150064946299",
+        "artifact": 16535360546,
+        "digest": "sha256:8552b1ce5805fd34346f62c3f5aed6f57065c6cfe8ea7ecea453a443c9009bf7",
+        "proof": true
+      }
+    },
+    "run": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48808394772"
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/openproblem/curling-doubly-rotten.c",
+  "old_source": "04a7b33478418124af40789f70c1a23cf7f82715aa318e8dc4a4cad2e0fbe7dd",
+  "guide": "6667a72ecb34d4c46b9e329c7a0887c3569b70cb58eb7fe6c058c772505a6fa7",
+  "guide_before": "bb31cac84a580cba42a3e38b83bff1221efc1e20fd17193557597c17ad393aed",
+  "profile": "0da7b26565c6605118f328f4f00c8711f3951cbfcbb7a5f186492344541c2447",
+  "command": "mise -C Meta/curling-numbers exec http:trureturing-curling-numbers -- trureturing-curling-numbers"
+}
