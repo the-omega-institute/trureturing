@@ -91,10 +91,11 @@ The type of `D5.S3.Arith.FiniteFields.ProjectiveSidon17.result` is
   ∀ s : Finset (ZMod 17), IsProjectiveTwoSidon s → s.card ≤ 6
 ```
 
-The finite checks use `decide +kernel`. Lean 4.35.0 checked the prototype
-in 35.96 seconds wall time and reported `propext`, `Classical.choice`, and
-`Quot.sound` for both certificates and the result. The publication source
-retains those proof bodies. [Lean source](../D5/S3/Arith/FiniteFields/ProjectiveSidon17.lean)
+The finite checks use `decide +kernel`. The upper bound applies the generic
+certificate soundness theorem `ProjectiveSidon.card_le_of_certificate` to
+`certificate_valid`. The attaining set uses the generic witness soundness
+theorem `ProjectiveSidon.checkGood_sound` with `witness_valid`.
+[Lean source](../D5/S3/Arith/FiniteFields/ProjectiveSidon17.lean)
 
 ## Triage
 
