@@ -22,6 +22,7 @@ class Cleanup(unittest.TestCase):
         self.other = [dict(name=str(n), state="uploaded") for n in range(100)]
         self.pages = [self.other, [self.asset]]
         self.deletes = []
+        self.settle = self.enterContext(patch.object(cleanup.time, "sleep"))
         self.enterContext(patch.object(cleanup, "gh", side_effect=self.api))
 
     def api(self, path, *args, **kwargs):
@@ -39,7 +40,7 @@ class Cleanup(unittest.TestCase):
         self.fail(path)
 
     def scan(self, apply=True, active=False):
-        return cleanup.scan_release(REPO, 123, NOW - cleanup.GRACE, lambda _: active, apply)
+        return cleanup.reconcile(REPO, [123], NOW - cleanup.GRACE, lambda _: active, apply)
 
     def test_hidden_reservation_is_cleared_once_by_id(self):
         self.assertEqual(self.scan(apply=False), 1)
@@ -70,6 +71,12 @@ class Cleanup(unittest.TestCase):
             with self.subTest(field=field):
                 self.current = dict(self.asset, **field)
                 self.assertEqual(self.scan(), 0)
+        self.assertEqual(self.deletes, [])
+
+    def test_disconnected_worker_finishes_during_grace(self):
+        self.settle.side_effect = lambda _: self.current.update(state="uploaded", digest="sha256:" + "a"*64)
+        self.assertEqual(self.scan(), 0)
+        self.settle.assert_called_once_with(cleanup.FINALIZATION_SECONDS)
         self.assertEqual(self.deletes, [])
 
     def test_active_uploaders_and_immutable_releases_are_preserved(self):

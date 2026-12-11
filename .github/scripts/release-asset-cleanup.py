@@ -8,9 +8,11 @@ import json
 import os
 import re
 import subprocess
+import time
 
 
 GRACE = timedelta(hours=1)
+FINALIZATION_SECONDS = 120
 RELEASES = """
 query($owner:String!, $repo:String!, $endCursor:String) {
   repository(owner:$owner, name:$repo) {
@@ -96,21 +98,28 @@ def same_reservation(first, current, cutoff):
             and first["uploader"]["id"] == current["uploader"]["id"])
 
 
-def scan_release(repo, release_id, cutoff, is_active, apply):
-    root = f"repos/{repo}/releases"
-    path = f"{root}/{release_id}"
-    pages = gh(path + "/assets?per_page=100", "--paginate", "--slurp", missing_ok=True)
+def reservations(repo, release_id, cutoff, is_active):
+    path = f"repos/{repo}/releases/{release_id}/assets?per_page=100"
+    pages = gh(path, "--paginate", "--slurp", missing_ok=True)
     if pages is None:
-        return 0
+        return
     rows = [asset for page in pages for asset in page]
     names = Counter(asset["name"] for asset in rows)
-    count = 0
     for row in rows:
-        if not stale(row, cutoff) or names[row["name"]] != 1:
-            continue
-        if is_active(datetime.fromisoformat(row["created_at"])):
-            continue
-        release = gh(path, missing_ok=True)
+        if stale(row, cutoff) and names[row["name"]] == 1 and not is_active(datetime.fromisoformat(row["created_at"])):
+            yield release_id, row
+
+
+def reconcile(repo, ids, cutoff, is_active, apply):
+    pending = [pair for release_id in ids for pair in reservations(repo, release_id, cutoff, is_active)]
+    if pending and apply:
+        # A worker may have just disconnected. Allow its outstanding request to
+        # finish before rereading the asset, even if its metadata already looks old.
+        time.sleep(FINALIZATION_SECONDS)
+    root = f"repos/{repo}/releases"
+    count = 0
+    for release_id, row in pending:
+        release = gh(f"{root}/{release_id}", missing_ok=True)
         if release is None or release["id"] != release_id or release.get("immutable") is not False:
             continue
         asset_path = f"{root}/assets/{row['id']}"
@@ -138,13 +147,9 @@ def main():
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo) or (args.release_id is not None and args.release_id <= 0):
         parser.error("Expected owner/repository and a positive release ID")
     now = datetime.now(UTC)
-    ids = [args.release_id] if args.release_id else release_ids(args.repo, now)
-    is_active = possible_uploader(args.repo)
-    inspected = eligible = 0
-    for release_id in dict.fromkeys(ids):
-        eligible += scan_release(args.repo, release_id, now - GRACE, is_active, args.apply)
-        inspected += 1
-    print(json.dumps(dict(releases=inspected, reservations=eligible, apply=args.apply)))
+    ids = [args.release_id] if args.release_id else list(dict.fromkeys(release_ids(args.repo, now)))
+    eligible = reconcile(args.repo, ids, now - GRACE, possible_uploader(args.repo), args.apply)
+    print(json.dumps(dict(releases=len(ids), reservations=eligible, apply=args.apply)))
 
 
 if __name__ == "__main__":
