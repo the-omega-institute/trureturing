@@ -219,14 +219,6 @@ private theorem second_point_im {μ : ℂ} {x : ℝ} (hx : x ≠ 0) (hμ : μ �
 
 /-! ### Orbits in `ℚ⟮lam⟯` -/
 
-/-- A rational number of `ℚ⟮lam⟯`, read in `ℝ`. -/
-private theorem coe_ratCast_adjoin (lam : ℝ) (q : ℚ) : (((q : ℚ⟮lam⟯)) : ℝ) = q := by
-  change algebraMap ℚ⟮lam⟯ ℝ (q : ℚ⟮lam⟯) = q
-  rw [map_ratCast]
-
-private theorem coe_two_adjoin (lam : ℝ) : ((2 : ℚ⟮lam⟯) : ℝ) = 2 := by
-  change algebraMap ℚ⟮lam⟯ ℝ 2 = 2; rw [map_ofNat]
-
 /-- A start of `ℚ⟮lam⟯` with non-real image is neither `1` nor `2`. -/
 private theorem not_hit_zero {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ) {t : ℚ⟮lam⟯}
     (him : (σ t).im ≠ 0) : ¬ ((t : ℝ) = 1 ∨ (t : ℝ) = 2) := by
@@ -234,7 +226,7 @@ private theorem not_hit_zero {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ) {t : ℚ�
   · have : t = 1 := Subtype.ext h
     rw [this, map_one, Complex.one_im] at him
     exact him rfl
-  · have : t = 2 := Subtype.ext (by rw [h, coe_two_adjoin])
+  · have : t = 2 := Subtype.ext (by rw [h]; norm_cast)
     rw [this, map_ofNat] at him
     exact him (by simp)
 
@@ -311,7 +303,6 @@ theorem iterate_ne_of_im_le {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
         rw [hσ]; nlinarith [abs_nonneg (σ t).im]
       exact ih _ (ne_zero_of_abs_le him0 hle) (him.trans hle) hit
 
-
 /-! ### Positive rational multiples of the multiplier -/
 
 /-- **L3, no positive rational multiple of `lam` reaches `1` or `2`.** Let
@@ -336,7 +327,7 @@ theorem iterate_lam_mul_ne {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hxr]
   set t₀ : ℚ⟮lam⟯ := g * (x : ℚ⟮lam⟯) with ht₀
   have ht₀r : ((t₀ : ℚ⟮lam⟯) : ℝ) = lam * x := by
-    rw [ht₀, MulMemClass.coe_mul, hgc, coe_ratCast_adjoin]
+    rw [ht₀, MulMemClass.coe_mul, hgc, SubfieldClass.coe_ratCast]
   have hσt₀ : σ t₀ = μ * ((x : ℝ) : ℂ) := by
     rw [ht₀, map_mul, map_ratCast, Complex.ofReal_ratCast]
   have hμ0 : μ ≠ 0 := by
@@ -390,11 +381,11 @@ theorem iterate_lam_mul_ne {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
   norm_num at hb2
   have hre := re_large_of_norm h3 (by linarith)
   have := iterate_ne_of_im_le σ h3 hre (t := g * (t₁ - 2))
-    (by rw [hi2]; exact mul_ne_zero (by norm_num) him) (by rw [hi2, abs_mul]; norm_num; rfl) k
+    (by rw [hi2]; exact mul_ne_zero (by norm_num) him)
+    (by rw [hi2, abs_mul]; norm_num; exact le_rfl) k
   rcases hit with h | h
   · exact this.1 h
   · exact this.2 h
-
 
 /-- The hypothesis that `μ` is not real cannot be dropped: for `lam = 2 - √2`, whose conjugate
 `2 + √2` is real, at least `3` and at least `2 * lam`, the rational start `28/13` reaches `2` in

@@ -9,34 +9,9 @@ noncomputable section
 namespace Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
-open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc (inclC inclC_gen)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit IntermediateField
 open scoped Real
-
-/-- Parameter: the multiplier. State: the embedding. Observation: the conjugate `σ lam`. -/
-abbrev conjFamily : Signature :=
-  Reg.Support.UniverseSingleReadout.signature ℝ (fun lam => ℚ⟮lam⟯ →+* ℂ) (fun _ => ℂ)
-
-/-- The image of the multiplier under the embedding. -/
-def conjActual : Realization conjFamily :=
-  realize conjFamily (fun _ lam σ => σ (AdjoinSimple.gen ℚ lam)) (fun e => nomatch e)
-
-private def conjRejected : Realization conjFamily :=
-  realize conjFamily (fun _ _ _ => Complex.I) (fun e => nomatch e)
-
-/-- The inclusion and the conjugate embedding of `ℚ⟮2 - √2⟯` send `2 - √2` to different
-values. -/
-private theorem conjDependence : ObservationalDependence conjFamily conjActual := by
-  intro _
-  refine ⟨2 - √2, inclC (2 - √2), conjS, ?_⟩
-  change inclC (2 - √2) (AdjoinSimple.gen ℚ (2 - √2 : ℝ)) ≠
-    conjS (AdjoinSimple.gen ℚ (2 - √2 : ℝ))
-  rw [inclC_gen, conjS_gen]
-  intro he
-  have := Complex.ofReal_injective he
-  have hpos : (0 : ℝ) < √2 := Real.sqrt_pos.2 two_pos
-  linarith
 
 /-! ### `mirrorStep_hits_iff_of_large`: the conjugate -/
 

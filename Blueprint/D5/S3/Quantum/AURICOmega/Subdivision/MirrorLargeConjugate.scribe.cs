@@ -15,7 +15,7 @@ internal sealed class MirrorLargeConjugateDocument : IScribeDocumentDefinition
                 "A rational start q has a finite address when its orbit reaches 1 or 2; the trivial list consists of q = 1 and the solutions of 4 (-2)^k (q - 1) = q + 2. " +
                 "The frozen classification mirrorStep_hits_iff covers a real conjugate below -1, and the one-disc classification of the conjugate-disc module covers a conjugate in the closed left half-plane. " +
                 "Both exclude the ray sigma(lam) x, x > 0, from an invariant set. When the conjugate lies in the open right half-plane the ray meets the invariant set, and a positive real conjugate can indeed fail: see the example under the third theorem. " +
-                "This module gives a criterion with no condition on the argument of the conjugate: a non-real conjugate mu = sigma(lam) with |mu| >= 3 (and |mu| >= 2 lam, automatic for 0 < lam < 1) gives the complete classification.")),
+                "This module gives a criterion with no condition on the argument of the conjugate: a non-real conjugate mu = sigma(lam) with |mu| >= 3 and |mu| >= 2 lam gives the complete classification. For 0 < lam < 1 the second condition follows from the first, since |mu| >= 3 > 2 > 2 lam.")),
             Paragraph(Text(
                 "Mechanism. By the mechanism of the conjugate-disc module, a set U in C containing 1 and 2 and mapped into itself by h(s) = tau s + 2 with tau = 1 / mu and by c(s) = 2 / (s + 1) contains the image of every start of Q(lam) whose orbit reaches 1 or 2. " +
                 "Here U = V, the union of the closed disc of radius 5/12 about 11/12 and the closed disc of radius 1 about 2. " +
@@ -78,14 +78,18 @@ internal sealed class MirrorLargeConjugateDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The preregistered statement asks 2 lam < |mu|; the non-strict form proved here is stronger. " +
                         "Im mu != 0 is needed: for lam = 2 - sqrt 2 the conjugate 2 + sqrt 2 is real, at least 3 and at least 2 lam, and the rational start 28/13 reaches 2 in five steps, 28/13 -> (2/13) lam -> 12 + (13/2) sqrt 2 -> 7 + 3 sqrt 2 -> 4 + sqrt 2 -> 2. " +
-                        "The orbit, so the failure of the classification, is compile-checked as an example in the module; the conjugate is named here in prose. " +
+                        "The orbit of 28/13 is compile-checked as an example in the module. The embedding of Q(2 - sqrt 2) into C that sends 2 - sqrt 2 to 2 + sqrt 2, and the fact that 28/13 is not on the trivial list, are compile-checked in the shared file of the registrations of this module. " +
                         "The point 28/13 is a rational start; the positive rational multiple of lam on its orbit is (2/13) lam, which reaches 2 in four steps.")),
                     Paragraph(Text(
-                        "|mu| >= 3 cannot be replaced by |mu| > 1: the root lam, about 0.5797, in (0, 1) of the irreducible polynomial 27 x^5 + 18 x^4 + 30 x^3 + 2 x^2 - 4 x - 8 has a pair of non-real conjugates mu, about -0.1573 +- 1.0160 i, of modulus about 1.0282, while 5/2 reaches 2 in eleven steps. " +
-                        "This example was checked in exact arithmetic in Q[x] / (f), with the root located by interval arithmetic, and is not compile-checked. " +
-                        "The constant 3 is not optimal for the method: the same argument with two other discs reaches about 2.262, (5 - sqrt 2) / (3 - sqrt 2), where the central factor drops to 1; the optimal constant for the statement is not known.")),
+                        "|mu| >= 3 cannot be replaced by |mu| > 1 while the other hypotheses are kept. The polynomial 54 x^5 + 63 x^4 + 96 x^3 + 52 x^2 + 22 x - 4 is irreducible over Q and has a real root lam, about 0.130737, in (0, 1). " +
+                        "Its other roots are two pairs of non-real conjugates, about -0.17704 +- 1.03221 i of modulus about 1.04729 and about -0.47166 +- 0.54232 i of modulus about 0.71873. " +
+                        "With mu the first pair, Im mu != 0 and 2 lam, about 0.26147, is at most |mu|, so every hypothesis except |mu| >= 3 holds. " +
+                        "The rational start 14/5 is not on the trivial list, since 4 (-2)^k (14/5 - 1) = 14/5 + 2 would give (-2)^k = 2/3, and it reaches 2 at step eleven, through the steps corner, central, corner, corner, central, corner, corner, corner, central, corner, corner " +
+                        "(points about 2.8, 0.10459, 18.1223, 2.10779, 0.014092, 140.925, 18.1626, 2.11306, 0.014781, 134.310, 17.2979, 2). " +
+                        "This example was checked in exact arithmetic in Q[x] / (f) and is not compile-checked. " +
+                        "The constant 3 is not optimal for the method: the same argument with two other discs reaches about 2.261, (5 - sqrt 2) / (3 - sqrt 2), where the central factor drops to 1; the optimal constant for the statement is not known.")),
                     Paragraph(Text(
-                        "2 lam <= |mu| is used to force the first two steps to be central and then corner. Whether the statement holds without it, which concerns lam >= |mu| / 2 >= 3/2 and lies outside the subdivision range 0 < lam < 1, is not known."))),
+                        "2 lam <= |mu| is used to force the first two steps to be central and then corner. Whether the statement holds without it, which concerns lam >= |mu| / 2 >= 3/2 and lies outside the subdivision range 0 < lam < 1, is not known. A small search, which is not a proof, found no example with a non-real conjugate of modulus at least 3 and 2 lam > |mu|."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-large-conjugate-classification"),
@@ -109,8 +113,8 @@ internal sealed class MirrorLargeConjugateDocument : IScribeDocumentDefinition
                     "the face reading faceStep (1 / lam) started at P reaches a vertex or the centre if and only if a = b or 4 (-2)^k (a - b) = a + 2 b for some natural number k. " +
                     "The shape is that of the frozen face_hits_iff, with the real conjugate below -1 replaced by a non-real conjugate of modulus at least 3 and at least 2 lam. " +
                     "It is face_hits_iff_of_mirror_hits_iff of the mirror-line module applied with the classification above at q = a / b. " +
-                    "For 0 < lam < 1, the range of the subdivision problem, 2 lam <= |mu| holds automatically, so the only hypothesis is a non-real conjugate of modulus at least 3. " +
-                    "lam > 0 is needed for the face reduction; the conjugate-disc module records an example with lam = -3."))),
+                    "For 0 < lam < 1, the range of the subdivision problem, 2 lam <= |mu| follows from |mu| >= 3 (indeed |mu| >= 2 suffices), so there the hypotheses reduce to a non-real conjugate of modulus at least 3. " +
+                    "lam > 0 is the hypothesis of the face reduction face_hits_iff_of_mirror_hits_iff that is used. The example lam = -3 of the conjugate-disc module shows that this reduction fails for negative lam in general, but its conjugate -3 is real and does not meet the hypotheses of this theorem; whether lam > 0 can be dropped in this statement is not known."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "Classification of the statements: the content is in the invariant set, the monotonicity of the imaginary part and the exclusion of the ray; " +

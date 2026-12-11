@@ -11,29 +11,20 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-! Instances shared by the audits of the large conjugate module: the multiplier `2 - √2` with
-its real conjugate `2 + √2`, of norm at least `3` and at least twice the multiplier, and the
-orbit of `28/13`, which reaches `2` in five steps. -/
+its real conjugate `2 + √2`, of norm at least `3` and at least twice the multiplier, the orbit
+of `28/13`, which reaches `2` in five steps, and the readout of the conjugate `σ lam`. -/
 
 set_option autoImplicit false
 noncomputable section
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc (inclC inclC_gen)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit IntermediateField Polynomial
 open scoped Real
 
 /-! ### The multiplier `2 - √2` and its conjugate -/
-
-/-- No rational number squares to `2`. -/
-theorem sq_ne_two (b : ℚ) : b ^ 2 ≠ 2 := by
-  intro hb
-  have h1 : ((|b| : ℚ) : ℝ) = √2 := by
-    rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ ((|b| : ℚ) : ℝ))]
-    congr 1
-    push_cast
-    rw [sq_abs]
-    exact_mod_cast hb
-  exact irrational_sqrt_two.ne_rat |b| h1.symm
 
 /-- The minimal polynomial `X ^ 2 - 4 X + 2` of `2 - √2` and `2 + √2`. -/
 def polyS : ℚ[X] := X ^ 2 - C 4 * X + C 2
@@ -48,7 +39,8 @@ theorem polyS_irreducible : Irreducible polyS := by
   refine irreducible_of_degree_le_three_of_not_isRoot (by rw [polyS_natDegree]; decide) ?_
   intro x hx
   have hx' : x ^ 2 - 4 * x + 2 = 0 := by simpa [polyS] using hx
-  exact sq_ne_two (x - 2) (by linear_combination hx')
+  exact ((irrational_sqrt_ratCast_iff (q := 2)).mp (by exact_mod_cast irrational_sqrt_two)).1
+    ⟨x - 2, by linear_combination -hx'⟩
 
 theorem aeval_polyS : aeval (2 - √2 : ℝ) polyS = 0 := by
   have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
@@ -137,5 +129,32 @@ theorem rhs_start :
   · have h1 : ((10 * (-2 : ℤ) ^ k : ℤ) : ℚ) = 9 := by push_cast; linarith
     have h2 : 10 * (-2 : ℤ) ^ k = 9 := by exact_mod_cast h1
     omega
+
+/-! ### The readout of the conjugate -/
+
+/-- Parameter: the multiplier. State: the embedding. Observation: the conjugate `σ lam`. -/
+abbrev conjFamily : Signature :=
+  Reg.Support.UniverseSingleReadout.signature ℝ (fun lam => ℚ⟮lam⟯ →+* ℂ) (fun _ => ℂ)
+
+/-- The image of the multiplier under the embedding. -/
+def conjActual : Realization conjFamily :=
+  realize conjFamily (fun _ lam σ => σ (AdjoinSimple.gen ℚ lam)) (fun e => nomatch e)
+
+/-- The constant non-real value `I`. -/
+def conjRejected : Realization conjFamily :=
+  realize conjFamily (fun _ _ _ => Complex.I) (fun e => nomatch e)
+
+/-- The inclusion and the conjugate embedding of `ℚ⟮2 - √2⟯` send `2 - √2` to different
+values. -/
+theorem conjDependence : ObservationalDependence conjFamily conjActual := by
+  intro _
+  refine ⟨2 - √2, inclC (2 - √2), conjS, ?_⟩
+  change inclC (2 - √2) (AdjoinSimple.gen ℚ (2 - √2 : ℝ)) ≠
+    conjS (AdjoinSimple.gen ℚ (2 - √2 : ℝ))
+  rw [inclC_gen, conjS_gen]
+  intro he
+  have := Complex.ofReal_injective he
+  have hpos : (0 : ℝ) < √2 := Real.sqrt_pos.2 two_pos
+  linarith
 
 end Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate
