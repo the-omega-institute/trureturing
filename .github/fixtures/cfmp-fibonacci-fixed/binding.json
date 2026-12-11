@@ -1,0 +1,39 @@
+{
+  "head": "6ab3b3002ca6be5fec00ba5787e410f7fe8a731f",
+  "base": "6c9d4662c173907dde7bc956d9dfed504d3cd2ae",
+  "release": {
+    "tag": "cfmp-fibonacci-v0.1.0-alpha.1.pr.3074",
+    "source": "6f3f848d5bb1456c37998404be97e3940905cfb6",
+    "pr": 3074,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/cfmp-fibonacci-v0.1.0-alpha.1.pr.3074",
+    "files": {
+      "trureturing-cfmp-fibonacci-linux-x86_64": "60d6e98e55f710ae9b52b7683789a5003796fc43545f0c285e9da564d13ac897",
+      "trureturing-cfmp-fibonacci-linux-aarch64": "e204d73f67c69b10611bded6642a350c530a30e3eb5ccf0124be1e51ec844011",
+      "trureturing-cfmp-fibonacci-macos-aarch64": "b007396d31434c1d8d1b951e27877d91b905ce09557e31134b4b9ace85c9eb4b"
+    },
+    "binaries": {
+      "trureturing-cfmp-fibonacci-linux-x86_64": "60d6e98e55f710ae9b52b7683789a5003796fc43545f0c285e9da564d13ac897",
+      "trureturing-cfmp-fibonacci-linux-aarch64": "e204d73f67c69b10611bded6642a350c530a30e3eb5ccf0124be1e51ec844011",
+      "trureturing-cfmp-fibonacci-macos-aarch64": "b007396d31434c1d8d1b951e27877d91b905ce09557e31134b4b9ace85c9eb4b"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48747526903/job/149854817054",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48747526903/job/149854817218",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48747526903/job/149854817314"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48747526903"
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/cfmp/cfmp_fibonacci_ramification_check.py",
+  "old_source": "67c12a82ce167717acd8749f152f90c688df4f45dae37d88ce662cc1808c7743",
+  "guide": "88b3a466f8b5a94de0f0bb4cff9a52d4c2e540e6cbaf8b64a8dcb155ed192de0",
+  "guide_before": "c8d8e7c43a196e74c2138573d95f6d0d8a02a0505cc789af74468ff11de2aded",
+  "profile": "1e11ac61b2085bdcc9b8450debb4a10a0bc63138393c85a241aec683e0992a84",
+  "command": "mise -C Meta/cfmp-fibonacci exec http:trureturing-cfmp-fibonacci -- trureturing-cfmp-fibonacci"
+}
