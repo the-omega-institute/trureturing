@@ -1,0 +1,83 @@
+{
+  "head": "3bfbcc6c55e1a34abedb5f2f119dd2eb6011346e",
+  "base": "695634e93192749a1d8fa9a528338034a50f3931",
+  "release": {
+    "tag": "direct-lean-slot-v0.1.0-alpha.1.pr.313",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/direct-lean-slot-v0.1.0-alpha.1.pr.313",
+    "source": "ad7dab27af32924fa9f6a1ca65b3a24d52916583",
+    "files": {
+      "trureturing-lean-direct-macos-aarch64": "8468b83ed24c2f487640d822c0f415deebb263a29606a896459d67b15d3c59d0",
+      "trureturing-lean-direct-linux-aarch64": "41c80b9c1d6ced981c877620de5507f9ab961db1d0c6dd59b1733e21bc040708",
+      "trureturing-lean-direct-linux-x86_64": "7a139961601d3c5a8dec2034edacbbbc75b58b690b0bac9bff245ced27524ef2"
+    },
+    "pr": 313,
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844387/job/149789648551",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844387/job/149789648800"
+    ],
+    "build": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844387",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844621",
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844387/job/149789648551",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844387/job/149789648800",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844387/job/149789648828"
+    ],
+    "runs": {
+      "Harness check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844621",
+      "Compiler cache": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844408",
+      "Direct Lean command admission": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844387",
+      "Omega release checks": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48727844395"
+    }
+  },
+  "preview": {
+    "version": "v0.1.1-pr.422.400.ge1fef482e6dd",
+    "sha256": "930024c67ae17d7ae9982bc8e06d952ef4b4020315343f697db4a198b639e9bb",
+    "source_sha": "e1fef482e6ddb720f8b9a14e2ad6e2abcc32443d",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.422.400.ge1fef482e6dd"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.422.400.ge1fef482e6dd",
+    "sha256": "930024c67ae17d7ae9982bc8e06d952ef4b4020315343f697db4a198b639e9bb",
+    "source_sha": "e1fef482e6ddb720f8b9a14e2ad6e2abcc32443d",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 864091647,
+  "profile": "1f3012c54190384d1d39510f64317d214de30d2cb73d78d6af0f7dc32316a799",
+  "old_sources": {
+    "tools/scripts/agent/openproblem/templates/mirror-check-template.md": "f1e22558ea1a06b863db9b8b3d0b8d534554f907d142c73eb31b26b16d4cd159"
+  },
+  "new_sources": {
+    "tools/scripts/agent/openproblem/templates/mirror-check-template.md": "0b481c8027d9401acf0cf784ac8eaa960704765c6d6620fef27dfa402f202af7"
+  },
+  "subject": {
+    "module": "D5.S3.StatisticalMechanics.PolettiniPinnedTreeSpanRefutation",
+    "source": "833caf57e2a92af040e09b188fde694dc25098c6c514f2e1249a5671f4934d01",
+    "original": "681d0719e42d3dd8ddd2fd7da325228769da6837620b90092146646de5b33b96",
+    "authored": [
+      "Contains",
+      "HasStatus",
+      "Irreducible",
+      "IsRootedTree",
+      "claim",
+      "deletePins",
+      "result",
+      "tau"
+    ],
+    "imports": [
+      "Mathlib.LinearAlgebra.Dimension.OrzechProperty",
+      "Mathlib.Basic.Real.Basic",
+      "Mathlib.Data.Sym.Sym2"
+    ]
+  },
+  "old": "bash tools/scripts/agent/lean-exclusive.sh",
+  "new": "mise -C Meta/direct-lean-slot exec http:trureturing-lean-direct -- /usr/bin/env -C \"$PWD\" trureturing-lean-direct",
+  "template": "tools/scripts/agent/openproblem/templates/mirror-check-template.md"
+}
