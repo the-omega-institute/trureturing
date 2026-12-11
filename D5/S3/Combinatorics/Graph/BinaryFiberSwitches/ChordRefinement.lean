@@ -254,15 +254,18 @@ private def lowerIndex {n : ℕ} (d : Fin n) (i : Fin d.val) : Fin n :=
   ⟨i.val, lt_trans i.isLt d.isLt⟩
 
 private def upperIndex {n : ℕ} (d : Fin n) (i : Fin (n - d.val + 1)) : Fin n :=
-  if i.val = 0 then ⟨0, by omega⟩ else ⟨d.val + i.val - 1, by omega⟩
+  if hi : i.val = 0 then ⟨0, by have := d.isLt; omega⟩
+  else ⟨d.val + i.val - 1, by have := d.isLt; have := i.isLt; omega⟩
 
 private theorem upperIndex_injective {n : ℕ} (d : Fin n) (hd : 2 ≤ d.val) :
     Function.Injective (upperIndex d) := by
   intro i j h
   apply Fin.ext
   have hh := congrArg Fin.val h
+  have hi := i.isLt
+  have hj := j.isLt
   dsimp [upperIndex] at hh
-  split_ifs at hh <;> omega
+  split_ifs at hh <;> dsimp at hh <;> omega
 
 private def initialLeft (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) : Cycle U V where
   k := d.val
@@ -271,13 +274,16 @@ private def initialLeft (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) : Cycle
   col i := w.col (if i.val = 0 then d else lowerIndex d i)
   row_injective := by
     intro i j h
-    exact Fin.ext (congrArg Fin.val (w.row_injective h))
+    have hh := w.row_injective h
+    have hv := congrArg (fun x : Fin w.k => x.val) hh
+    exact Fin.ext hv
   col_injective := by
     intro i j h
     have hh := congrArg Fin.val (w.col_injective h)
-    dsimp at hh
     apply Fin.ext
-    split_ifs at hh <;> dsimp [lowerIndex] at hh <;> omega
+    have hi := i.isLt
+    have hj := j.isLt
+    split_ifs at hh <;> simp only [lowerIndex, Fin.val_mk] at hh <;> omega
 
 private def initialRight (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) : Cycle U V where
   k := w.k - d.val + 1
@@ -297,8 +303,10 @@ private theorem left_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
   have hrk := rotate_val (by have := w.minimum; omega : 0 < w.k) (lowerIndex d i)
   change (if (finRotate d.val i).val = 0 then d else
     lowerIndex d (finRotate d.val i)).val = _
-  dsimp [lowerIndex] at hrk ⊢
-  split_ifs <;> simp_all only [Fin.val_mk] <;> have := i.isLt <;> have := d.isLt <;> omega
+  have hi := i.isLt
+  have hdk := d.isLt
+  dsimp [lowerIndex] at hrk
+  split_ifs <;> dsimp [lowerIndex] <;> split_ifs at hri hrk <;> omega
 
 private theorem right_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
     (i : Fin (w.k - d.val + 1)) :
@@ -308,16 +316,22 @@ private theorem right_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
   have hri := rotate_val (by have := d.isLt; omega : 0 < w.k - d.val + 1) i
   have hrk := rotate_val (by have := w.minimum; omega : 0 < w.k) (upperIndex d i)
   by_cases hi : i.val = 0
-  · rw [if_pos hi]
+  · simp only [hi, ↓reduceIte]
     congr 1
     apply Fin.ext
+    have hir : (finRotate (w.k - d.val + 1) i).val = 1 := by
+      have := d.isLt
+      split_ifs at hri <;> omega
+    simp only [upperIndex, hir, Nat.one_ne_zero, ↓reduceDIte, ↓reduceIte, Fin.val_mk]
+    omega
+  · simp only [hi, ↓reduceIte]
+    congr 1
+    apply Fin.ext
+    simp only [upperIndex, hi, ↓reduceDIte, ↓reduceIte, Fin.val_mk] at hrk
+    have hib := i.isLt
+    have hdk := d.isLt
     dsimp [upperIndex]
-    split_ifs <;> have := i.isLt <;> have := d.isLt <;> omega
-  · rw [if_neg hi]
-    congr 1
-    apply Fin.ext
-    dsimp [upperIndex] at hrk ⊢
-    split_ifs at * <;> have := i.isLt <;> have := d.isLt <;> omega
+    split_ifs <;> dsimp <;> split_ifs at hri hrk <;> omega
 
 private theorem initial_chord_off (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
     (w.row ⟨0, by have := w.minimum; omega⟩, w.col d) ∉ cells w := by
@@ -357,7 +371,7 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
     simpa only [L, initialLeft, lz, lowerIndex, e, z, ↓reduceIte] using red_mem L lz
   have hrc : e ∈ blue R := by
     have hh := blue_mem R rz
-    rw [right_blue_eq] at hh
+    rw [right_blue_eq w d hd rz] at hh
     simpa [R, initialRight, rz, upperIndex, e, z] using hh
   have hlr : ∀ x ∈ red L, x = e ∨ x ∈ red w := by
     intro x hx
@@ -375,7 +389,7 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
     intro x hx
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
     change (w.row (lowerIndex d i), (initialLeft w d hd).col (finRotate d.val i)) ∈ _
-    rw [left_blue_eq]
+    rw [left_blue_eq w d hd i]
     exact blue_mem w (lowerIndex d i)
   have hrr : red R ⊆ red w := by
     intro x hx
@@ -386,7 +400,7 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
     change (w.row (upperIndex d i),
       (initialRight w d hd).col (finRotate (w.k - d.val + 1) i)) = e ∨ _
-    rw [right_blue_eq]
+    rw [right_blue_eq w d hd i]
     by_cases hi : i.val = 0
     · left
       simp [hi, upperIndex, e, z]
@@ -399,14 +413,18 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
     · rintro ⟨hl,hr⟩
       obtain ⟨i,hi⟩ := cell_row L hl
       obtain ⟨j,hj⟩ := cell_row R hr
+      change a = L.row i at hi
+      change a = R.row j at hj
+      have hib : i.val < d.val := i.isLt
+      have hjb : j.val < w.k - d.val + 1 := j.isLt
       have hij := congrArg Fin.val (w.row_injective (hi.symm.trans hj))
       change (lowerIndex d i).val = (upperIndex d j).val at hij
       have hiz : i.val = 0 := by
         dsimp [lowerIndex, upperIndex] at hij
-        split_ifs at hij <;> have := i.isLt <;> omega
+        split_ifs at hij <;> dsimp at hij <;> omega
       have hjz : j.val = 0 := by
         dsimp [lowerIndex, upperIndex] at hij
-        split_ifs at hij <;> have := i.isLt <;> omega
+        split_ifs at hij <;> dsimp at hij <;> omega
       have ha : a = w.row z := by
         rw [hi]
         apply congrArg w.row
@@ -414,13 +432,16 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
       have hl' : (L.row lz,b) ∈ cells L := by simpa [ha, L, initialLeft, lowerIndex, lz, z] using hl
       have hr' : (R.row rz,b) ∈ cells R := by
         simpa [ha, R, initialRight, upperIndex, rz, z] using hr
-      simp only [cells, Finset.mem_union, mem_red_row, mem_blue_row] at hl' hr'
-      rw [left_blue_eq] at hl'
-      rw [right_blue_eq] at hr'
+      have hl'' : b = L.col lz ∨ b = L.col (finRotate L.k lz) :=
+        (Finset.mem_union.mp hl').imp (mem_red_row L lz b).mp (mem_blue_row L lz b).mp
+      have hr'' : b = R.col rz ∨ b = R.col (finRotate R.k rz) :=
+        (Finset.mem_union.mp hr').imp (mem_red_row R rz b).mp (mem_blue_row R rz b).mp
+      rw [left_blue_eq w d hd lz] at hl''
+      rw [right_blue_eq w d hd rz] at hr''
       have hleft : b = w.col d ∨ b = w.col (finRotate w.k z) := by
-        simpa [L, initialLeft, lz, lowerIndex, z] using hl'
+        simpa [L, initialLeft, lz, lowerIndex, z] using hl''
       have hright : b = w.col z ∨ b = w.col d := by
-        simpa [R, initialRight, rz, upperIndex, z] using hr'
+        simpa [R, initialRight, rz, upperIndex, z] using hr''
       have hb : b = w.col d := by
         rcases hleft with hb | hb
         · exact hb
@@ -431,7 +452,8 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
             split_ifs at hn <;> have := w.minimum <;> omega
           · exact hc
       exact Prod.ext ha hb
-    · rintro rfl
+    · intro he
+      rw [he]
       exact ⟨Finset.mem_union_left _ hlc, Finset.mem_union_right _ hrc⟩
   refine ⟨hlc, hrc, hlr, hlb, hrr, hrb, hshared, ?_⟩
   intro x
@@ -462,7 +484,7 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
             dsimp [j]
             omega
           refine ⟨?_,hxe⟩
-          simpa only [R, initialRight, hji] using
+          simpa only [cells, R, initialRight, hji] using
             Finset.mem_union_left (blue R) (red_mem R j)
     · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
       by_cases hid : i.val < d.val
@@ -471,8 +493,8 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
         have hji : lowerIndex d j = i := Fin.ext rfl
         refine ⟨?_,hxe⟩
         have hh := Finset.mem_union_right (red L) (blue_mem L j)
-        rw [left_blue_eq] at hh
-        simpa only [L, initialLeft, hji] using hh
+        rw [left_blue_eq w d hd j] at hh
+        simpa only [cells, L, initialLeft, hji] using hh
       · right
         let j : Fin (w.k - d.val + 1) := ⟨i.val - d.val + 1, by have := i.isLt; omega⟩
         have hj : j.val ≠ 0 := by dsimp [j]; omega
@@ -483,8 +505,8 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
           omega
         refine ⟨?_,hxe⟩
         have hh := Finset.mem_union_right (red R) (blue_mem R j)
-        rw [right_blue_eq] at hh
-        simpa only [R, initialRight, hj, ↓reduceIte, hji] using hh
+        rw [right_blue_eq w d hd j] at hh
+        simpa only [cells, R, initialRight, hj, ↓reduceIte, hji] using hh
   · rintro (⟨hx,hne⟩ | ⟨hx,hne⟩)
     · rcases Finset.mem_union.mp hx with hx | hx
       · exact Finset.mem_union_left _ ((hlr x hx).resolve_left hne)
