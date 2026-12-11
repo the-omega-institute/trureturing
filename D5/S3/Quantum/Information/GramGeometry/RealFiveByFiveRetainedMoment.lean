@@ -6,7 +6,9 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.retained_energy_estimate_of_skewProjection; premises=D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.second_moment,D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.fourth_moment
    digest: Fourth moments of twelve directions and bilinear compression of real retained blocks with both trace squares. -/
 
+import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -332,5 +334,238 @@ theorem retained_energy_estimate_of_skewProjection (D U J T : M4) (ε q t : ℝ)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
   simp only [readout_eq_quadratic J T, sum_quadratic_sq, sum_apply_energy] at hsum
   nlinarith only [hgeom, hsum, hbase']
+
+private abbrev Coeff := Fin 5 → ℝ
+private abbrev BlockIndex := Fin 4 ⊕ Unit
+private abbrev Pencil := Coeff →ₗ[ℝ] Matrix BlockIndex BlockIndex ℝ
+
+local notation "block[" A "," z "]" => Matrix.toBlocks₁₁ (A z)
+local notation "δ[" D "," U "," d "]" => (2 - Q[D,d] - Q[U,d])
+
+private theorem direction_dot_self (d : Direction) : direction d ⬝ᵥ direction d = 1 := by
+  classical
+  rcases d with ⟨⟨⟨i, j⟩, hij⟩, sign⟩
+  change i < j at hij
+  have hne := ne_of_lt hij
+  have hsqrt : Real.sqrt (2 : ℝ) ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
+  have hsq : Real.sqrt (2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hpoint (k : Fin 4) :
+      direction (⟨(i, j), hij⟩, sign) k * direction (⟨(i, j), hij⟩, sign) k =
+        (if k = i then (1 / 2 : ℝ) else 0) + (if k = j then (1 / 2 : ℝ) else 0) := by
+    change
+      ((((if k = i then (1 : ℤ) else 0) +
+        (if k = j then if sign then 1 else -1 else 0) : ℤ) : ℝ) / Real.sqrt 2) *
+      ((((if k = i then (1 : ℤ) else 0) +
+        (if k = j then if sign then 1 else -1 else 0) : ℤ) : ℝ) / Real.sqrt 2) = _
+    by_cases hi : k = i
+    · subst k
+      simp [hne]
+      field_simp
+      nlinarith only [hsq]
+    · by_cases hj : k = j
+      · subst k
+        cases sign <;> simp [hi] <;> field_simp <;> nlinarith only [hsq]
+      · simp [hi, hj]
+  norm_num [dotProduct, hpoint, Finset.sum_add_distrib]
+
+/-- The contraction bound of the common alignment descends to its retained evaluation. -/
+private theorem retained_eval_cap (A : Pencil)
+    (hcap : ∀ (z : Coeff) (y : BlockIndex → ℝ),
+      (A z *ᵥ y) ⬝ᵥ (A z *ᵥ y) ≤ (z ⬝ᵥ z) * (y ⬝ᵥ y))
+    (x : Fin 4 → ℝ) (z : Coeff) :
+    ((A z).toBlocks₁₁ *ᵥ x) ⬝ᵥ ((A z).toBlocks₁₁ *ᵥ x) ≤ (z ⬝ᵥ z) * (x ⬝ᵥ x) := by
+  let padded : BlockIndex → ℝ := Sum.elim x 0
+  let out := A z *ᵥ padded
+  have hpad : padded ⬝ᵥ padded = x ⬝ᵥ x := by
+    simp [padded, dotProduct, Fintype.sum_sum_type]
+  have hret : out ∘ Sum.inl = (A z).toBlocks₁₁ *ᵥ x := by
+    funext i
+    simp [out, padded, mulVec, dotProduct, Fintype.sum_sum_type, toBlocks₁₁]
+  have hout : out ⬝ᵥ out = (out ∘ Sum.inl) ⬝ᵥ (out ∘ Sum.inl) +
+      (∑ u : Unit, out (.inr u) * out (.inr u)) := by
+    simp [dotProduct, Fintype.sum_sum_type]
+  have hborder : 0 ≤ ∑ u : Unit, out (.inr u) * out (.inr u) :=
+    Finset.sum_nonneg fun _ _ => mul_self_nonneg _
+  have h := hcap z padded
+  change out ⬝ᵥ out ≤ _ at h
+  rw [hout, hret, hpad] at h
+  linarith only [h, hborder]
+
+/-- On the span of two orthogonal unit coefficients, the determinant of
+the contraction's defect form is nonnegative. -/
+private theorem cross_sq_le_defect_minor (F : Coeff →ₗ[ℝ] (Fin 4 → ℝ))
+    (hF : ∀ z, F z ⬝ᵥ F z ≤ z ⬝ᵥ z)
+    (a c : Coeff) (ha : a ⬝ᵥ a = 1) (hc : c ⬝ᵥ c = 1) (hac : a ⬝ᵥ c = 0) :
+    (F a ⬝ᵥ F c) ^ 2 ≤ (1 - F a ⬝ᵥ F a) * (1 - F c ⬝ᵥ F c) := by
+  have hquadratic (s : ℝ) :
+      0 ≤ (1 - F c ⬝ᵥ F c) * (s * s) + (-2 * (F a ⬝ᵥ F c)) * s +
+        (1 - F a ⬝ᵥ F a) := by
+    have h := hF (a + s • c)
+    simp only [map_add, map_smul, add_dotProduct, dotProduct_add, smul_dotProduct,
+      dotProduct_smul, smul_eq_mul, dotProduct_comm (F c) (F a), dotProduct_comm c a,
+      ha, hc, hac, mul_zero, add_zero, zero_add, mul_one] at h
+    linarith only [h]
+  have h := discrim_le_zero hquadratic
+  unfold discrim at h
+  linarith only [h]
+
+/-- The two principal minors for the source and test coefficient pairs share
+the test defect `1 - Q[T,d]`. -/
+theorem pointwise_gram_with_test_defect_of_aligned_pencil
+    (d : Direction) (c : Coeff) (A : Pencil)
+    (hcap : ∀ z y, (A z *ᵥ y) ⬝ᵥ (A z *ᵥ y) ≤ (z ⬝ᵥ z) * (y ⬝ᵥ y))
+    (a b : Coeff) (ha : a ⬝ᵥ a = 1) (hb : b ⬝ᵥ b = 1) (hc : c ⬝ᵥ c = 1)
+    (hac : a ⬝ᵥ c = 0) (hbc : b ⬝ᵥ c = 0) :
+    R[block[A,a],block[A,c],d] ^ 2 + R[block[A,b],block[A,c],d] ^ 2 ≤
+      δ[block[A,a],block[A,b],d] * (1 - Q[block[A,c],d]) := by
+  let x := direction d
+  let F : Coeff →ₗ[ℝ] (Fin 4 → ℝ) := {
+    toFun := fun z => Matrix.toBlocks₁₁ (A z) *ᵥ x
+    map_add' := fun z w => by
+      rw [map_add]
+      exact add_mulVec _ _ _
+    map_smul' := fun r z => by
+      rw [map_smul]
+      change (r • (A z).toBlocks₁₁) *ᵥ x = r • ((A z).toBlocks₁₁ *ᵥ x)
+      exact smul_mulVec r _ _ }
+  have hF : ∀ z, F z ⬝ᵥ F z ≤ z ⬝ᵥ z :=
+    fun z => by
+      have h := retained_eval_cap A hcap x z
+      rw [show x ⬝ᵥ x = 1 from direction_dot_self d, mul_one] at h
+      exact h
+  change (F a ⬝ᵥ F c) ^ 2 + (F b ⬝ᵥ F c) ^ 2 ≤
+    (2 - F a ⬝ᵥ F a - F b ⬝ᵥ F b) * (1 - F c ⬝ᵥ F c)
+  linarith only [cross_sq_le_defect_minor F hF a c ha hc hac,
+    cross_sq_le_defect_minor F hF b c hb hc hbc]
+
+/-- The strengthened Gram premise retains the mixed direction moment in the
+weighted Young estimate, together with both trace squares. -/
+theorem retained_energy_estimate_with_test_defect (D U J T : M4) (ε q t : ℝ)
+    (ht : 0 < t) (hJ : Jᵀ = -J) (hiso : Jᵀ * J = 1)
+    (hproj : (1 / 2 : ℝ) • (K[T] + J * K[T] * J) = 0)
+    (hdeficit : 8 - F[D] - F[U] ≤ ε)
+    (hgram : ∀ d, R[D,T,d] ^ 2 + R[U,T,d] ^ 2 ≤ δ[D,U,d] * (1 - Q[T,d]))
+    (herror : ∀ d,
+      ((v₀ d - D *ᵥ v₀ d) ⬝ᵥ (v₀ d - D *ᵥ v₀ d)) +
+        ((J *ᵥ v₀ d - U *ᵥ v₀ d) ⬝ᵥ (J *ᵥ v₀ d - U *ᵥ v₀ d)) ≤ q) :
+    (1 - 3 * (1 + 1 / t) * q) * F[T] +
+      (T.trace ^ 2 + (Jᵀ * T).trace ^ 2) / 2 +
+      (1 + t) * (∑ d : Direction, δ[D,U,d] * Q[T,d]) ≤ 3 * (1 + t) * ε := by
+  have hcomm := (skewProjection_eq_zero_iff J T hJ hiso).mp hproj
+  have hgeom := skew_commuting_energy J T hJ hiso hcomm
+  have hpt (d : Direction) : q₀[T,d] ^ 2 + R[J,T,d] ^ 2 +
+      (1 + t) * (δ[D,U,d] * Q[T,d]) ≤
+        (1 + t) * δ[D,U,d] + ((1 + 1 / t) * q) * Q[T,d] := by
+    have h1 := dot_sq_le (v₀ d - D *ᵥ v₀ d) (T *ᵥ v₀ d)
+    have h2 := dot_sq_le (J *ᵥ v₀ d - U *ᵥ v₀ d) (T *ᵥ v₀ d)
+    rw [sub_dotProduct] at h1 h2
+    have hQ : 0 ≤ Q[T,d] :=
+      Finset.sum_nonneg fun i _ => mul_self_nonneg ((T *ᵥ v₀ d) i)
+    have he : (q₀[T,d] - R[D,T,d]) ^ 2 + (R[J,T,d] - R[U,T,d]) ^ 2 ≤ q * Q[T,d] := by
+      refine (add_le_add h1 h2).trans ?_
+      rw [← add_mul]
+      exact mul_le_mul_of_nonneg_right (herror d) hQ
+    have hy₁ := young_sq R[D,T,d] (q₀[T,d] - R[D,T,d]) t ht
+    have hy₂ := young_sq R[U,T,d] (R[J,T,d] - R[U,T,d]) t ht
+    rw [add_comm R[D,T,d], sub_add_cancel] at hy₁
+    rw [add_comm R[U,T,d], sub_add_cancel] at hy₂
+    have hg := mul_le_mul_of_nonneg_left (hgram d) (by positivity) (a := 1 + t)
+    have hp := mul_le_mul_of_nonneg_left he (by positivity) (a := 1 + 1 / t)
+    linarith only [hy₁, hy₂, hg, hp]
+  have hsum := Finset.sum_le_sum (s := Finset.univ) (fun d _ => hpt d)
+  have hbase : (∑ d : Direction, δ[D,U,d]) ≤ 3 * ε := by
+    simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      card_direction, nsmul_eq_mul, Nat.cast_ofNat, sum_apply_energy]
+    linarith only [hdeficit]
+  have hbase' := mul_le_mul_of_nonneg_left hbase (by positivity) (a := 1 + t)
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
+  simp only [readout_eq_quadratic J T, sum_quadratic_sq,
+    sum_apply_energy] at hsum
+  nlinarith only [hgeom, hsum, hbase']
+
+
+local notation "L[" D "," U "]" => ((2 : ℝ) • (1 : M4) - Dᵀ * D - Uᵀ * U)
+
+/-- The mixed correction is a contraction of the inherited fourth moment. -/
+private theorem sum_deficit_mul_test_energy_eq_trace (D U T : M4) :
+    let L := L[D,U]
+    let H := Tᵀ * T
+    (∑ d : Direction, δ[D,U,d] * Q[T,d]) =
+      (L.trace * H.trace + 2 * (L * H).trace) / 2 := by
+  let L := L[D,U]
+  let H := Tᵀ * T
+  have hleft (d : Direction) : q₀[L,d] = δ[D,U,d] := by
+    simp only [L, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul,
+      smul_eq_mul, direction_dot_self, mul_one, ← readout_eq_quadratic]
+  have hright (d : Direction) : q₀[H,d] = Q[T,d] :=
+    (readout_eq_quadratic T T (v₀ d)).symm
+  have hH : Hᵀ = H := by simp [H, transpose_mul]
+  have hentry (i j : Fin 4) : H i j = H j i := by
+    exact (congrFun (congrFun hH j) i)
+  have hentries : (∑ i, ∑ j, L i j * H i j) = (L * H).trace := by
+    simp only [trace, diag, mul_apply]
+    exact Finset.sum_congr rfl fun i _ =>
+      Finset.sum_congr rfl fun j _ => by rw [hentry i j]
+  have hcross : (∑ i, ∑ j, L i j * H j i) = (L * H).trace := by
+    simp only [trace, diag, mul_apply]
+  have h := average_quadratic_mul L H
+  rw [hentries, hcross] at h
+  simp only [hleft, hright] at h
+  linarith only [h]
+
+/-- The actual trace deficit supplies a scalar lower bound for the mixed correction. -/
+private theorem trace_deficit_mul_energy_le_mixed_of_aligned_pencil
+    (A : Pencil)
+    (hcap : ∀ z y, (A z *ᵥ y) ⬝ᵥ (A z *ᵥ y) ≤ (z ⬝ᵥ z) * (y ⬝ᵥ y))
+    (a b : Coeff) (ha : a ⬝ᵥ a = 1) (hb : b ⬝ᵥ b = 1) (T : M4) :
+    let D := (A a).toBlocks₁₁
+    let U := (A b).toBlocks₁₁
+    (8 - F[D] - F[U]) * F[T] / 2 ≤ ∑ d : Direction, δ[D,U,d] * Q[T,d] := by
+  let D := (A a).toBlocks₁₁
+  let U := (A b).toBlocks₁₁
+  let L := L[D,U]
+  have hform (x : Fin 4 → ℝ) : 0 ≤ x ⬝ᵥ (L *ᵥ x) := by
+    simp only [L, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul,
+      smul_eq_mul, ← readout_eq_quadratic]
+    have hA := retained_eval_cap A hcap x a
+    have hB := retained_eval_cap A hcap x b
+    rw [ha, one_mul] at hA
+    rw [hb, one_mul] at hB
+    linarith only [hA, hB]
+  have hprod : 0 ≤ (L * (Tᵀ * T)).trace := by
+    rw [trace_mul_cycle']
+    exact Finset.sum_nonneg fun i _ => hform (T i)
+  have htrace : L.trace = 8 - F[D] - F[U] := by
+    norm_num [L, trace_sub, trace_smul]
+  change (8 - F[D] - F[U]) * F[T] / 2 ≤ _
+  rw [sum_deficit_mul_test_energy_eq_trace]
+  change _ ≤ (L.trace * F[T] + 2 * (L * (Tᵀ * T)).trace) / 2
+  rw [htrace]
+  linarith only [hprod]
+
+/-- The aligned-pencil estimate with the additional scalar energy coefficient
+from the actual trace deficit. -/
+theorem retained_energy_estimate_with_trace_deficit_of_aligned_pencil
+    (c : Coeff) (A : Pencil)
+    (hcap : ∀ z y, (A z *ᵥ y) ⬝ᵥ (A z *ᵥ y) ≤ (z ⬝ᵥ z) * (y ⬝ᵥ y))
+    (a b : Coeff) (ha : a ⬝ᵥ a = 1) (hb : b ⬝ᵥ b = 1) (hc : c ⬝ᵥ c = 1)
+    (hac : a ⬝ᵥ c = 0) (hbc : b ⬝ᵥ c = 0)
+    (J : M4) (ε q t : ℝ) (ht : 0 < t) (hJ : Jᵀ = -J) (hiso : Jᵀ * J = 1)
+    (hproj : let T := (A c).toBlocks₁₁
+      (1 / 2 : ℝ) • (K[T] + J * K[T] * J) = 0)
+    (hdeficit : 8 - F[(A a).toBlocks₁₁] - F[(A b).toBlocks₁₁] ≤ ε)
+    (herror : ∀ d,
+      ((v₀ d - (A a).toBlocks₁₁ *ᵥ v₀ d) ⬝ᵥ (v₀ d - (A a).toBlocks₁₁ *ᵥ v₀ d)) +
+      ((J *ᵥ v₀ d - (A b).toBlocks₁₁ *ᵥ v₀ d) ⬝ᵥ (J *ᵥ v₀ d - (A b).toBlocks₁₁ *ᵥ v₀ d)) ≤ q) :
+    (1 - 3 * (1 + 1 / t) * q + (1 + t) * (8 - F[block[A,a]] - F[block[A,b]]) / 2) *
+      F[block[A,c]] +
+      ((block[A,c]).trace ^ 2 + (Jᵀ * block[A,c]).trace ^ 2) / 2 ≤ 3 * (1 + t) * ε := by
+  have hexact := retained_energy_estimate_with_test_defect
+    (A a).toBlocks₁₁ (A b).toBlocks₁₁ J (A c).toBlocks₁₁ ε q t ht hJ hiso hproj hdeficit
+    (fun d => pointwise_gram_with_test_defect_of_aligned_pencil d c A hcap a b ha hb hc hac hbc) herror
+  have hlower := trace_deficit_mul_energy_le_mixed_of_aligned_pencil A hcap a b ha hb (A c).toBlocks₁₁
+  dsimp only at hlower
+  have h := mul_le_mul_of_nonneg_left hlower (by positivity) (a := 1 + t)
+  linarith only [hexact, h]
 
 end D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
