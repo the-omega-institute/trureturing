@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Information/GramGeometry/AnchoredFiveByFiveFrobenius
+   generality: G
+   mirror-B: D5/B/S3/Quantum/Information/GramGeometry/AnchoredFiveByFiveFrobenius
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The anchored real flat Gram has an attained Frobenius minimum over the proper-product maximizer orbit. -/
+
 import D5.S3.Quantum.Information.GramGeometry.AnchoredFiveByFiveCharpoly
 import D5.S3.Quantum.Information.GramGeometry.FiveByFiveMaximizerOrbit
 import D5.S3.Weil.ZetaLinear.VonNeumann
