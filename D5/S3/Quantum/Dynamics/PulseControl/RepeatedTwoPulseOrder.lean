@@ -439,7 +439,7 @@ theorem rational_agreement_horizons {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : I
   let period := if γ = 0 then 1 else if γ = 1 then q / q.gcd 2 else q
   have hz : addOrderOf z = q := phase_order hr
   have hz₂ : addOrderOf ((2 : ℕ) • z) = q / q.gcd 2 := by
-    rw [addOrderOf_nsmul' (by decide : (2 : ℕ) ≠ 0), hz]
+    rw [addOrderOf_nsmul' z (by decide : (2 : ℕ) ≠ 0), hz]
   have hagree (n : ℕ) : agreesAt P Q n ↔ period ∣ n := by
     rw [((pulse_horizon_phase hu hv α β ha₀ ha₁).2.2 n).2]
     change (γ = 0 ∨ (if γ = 1 then (2 : ℕ) • (n • z) = 0 else n • z = 0)) ↔ _
@@ -464,8 +464,9 @@ private theorem phase_grid {z : Real.Angle} {q : ℕ} (hq : 0 < q) (hz : addOrde
       range (fun k : Fin q => (↑((k : ℕ) / (q : ℝ) * (2 * Real.pi)) : Real.Angle)) := by
   have htorsion (w : Real.Angle) : q • w = 0 ↔
       w ∈ range (fun k : Fin q => (↑((k : ℕ) / (q : ℝ) * (2 * Real.pi)) : Real.Angle)) := by
-    rw [AddCircle.nsmul_eq_zero_iff hq (u := w)]
-    exact ⟨fun ⟨k, hk, heq⟩ => ⟨⟨k, hk⟩, heq⟩, fun ⟨k, heq⟩ => ⟨k, k.isLt, heq⟩⟩
+    have h := AddCircle.nsmul_eq_zero_iff hq (u := w)
+    exact ⟨fun hw => let ⟨k, hk, heq⟩ := h.mp hw; ⟨⟨k, hk⟩, heq⟩,
+      fun ⟨k, heq⟩ => h.mpr ⟨k, k.isLt, heq⟩⟩
   ext w
   constructor
   · rintro ⟨n, rfl⟩
@@ -481,8 +482,7 @@ private theorem phase_grid {z : Real.Angle} {q : ℕ} (hq : 0 < q) (hz : addOrde
     obtain ⟨n, _, hn⟩ := Nat.exists_mul_mod_eq_of_coprime (k : ℕ) hp hq.ne'
     refine ⟨n, ?_⟩
     change n • z = (↑((k : ℕ) / (q : ℝ) * (2 * Real.pi)) : Real.Angle)
-    rw [← hp', smul_smul, mul_comm n p, ← mod_addOrderOf_nsmul, hg, hn,
-      ← hg, mod_addOrderOf_nsmul]
+    rw [← hp', smul_smul, mul_comm n p, ← mod_addOrderOf_nsmul, hg, hn, Nat.mod_eq_of_lt k.isLt]
     exact (AddCircle.natCast_div_mul_eq_nsmul (p := 2 * Real.pi) (q := (q : ℝ)) _ _).symm
 
 /-- The rational set of squared-chord maxima comprises exactly the values at the
@@ -535,7 +535,10 @@ theorem irrational_agreement_iff {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUn
   dsimp only
   intro ha₀ ha₁ hθ
   rw [((pulse_horizon_phase hu hv α β ha₀ ha₁).2.2 n).2]
-  split_ifs <;> simp [← mul_smul, irrational_phase_zero hθ]
+  split_ifs
+  · rw [← mul_smul, irrational_phase_zero hθ]
+    simp only [mul_eq_zero, OfNat.ofNat_ne_zero, false_or]
+  · rw [irrational_phase_zero hθ]
 
 private theorem phaseChord_bounds {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (z : Real.Angle) :
     let m := min γ (1 / 2)
@@ -545,7 +548,8 @@ private theorem phaseChord_bounds {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ �
   have hτ₀ : 0 ≤ τ := mul_nonneg hγ₀ (phaseWeight_bounds z).1
   have hτ : τ ≤ γ := by
     simpa only [mul_one] using mul_le_mul_of_nonneg_left (phaseWeight_bounds z).2 hγ₀
-  have hn : 0 ≤ 16 * τ * (1 - τ) := by positivity
+  have hn : 0 ≤ 16 * τ * (1 - τ) :=
+    mul_nonneg (mul_nonneg (by norm_num) hτ₀) (sub_nonneg.mpr (hτ.trans hγ₁))
   change 0 ≤ 16 * τ * (1 - τ) ∧ _ ∧ _
   refine ⟨hn, ?_⟩
   change 16 * τ * (1 - τ) ≤ _ ∧ (16 * τ * (1 - τ) = _ ↔ τ = _)
@@ -553,20 +557,22 @@ private theorem phaseChord_bounds {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ �
   · rw [min_eq_left hγ]
     have hfactor : 16 * γ * (1 - γ) - 16 * τ * (1 - τ) =
         16 * (γ - τ) * (1 - (γ + τ)) := by ring
-    refine ⟨sub_nonneg.mp (hfactor ▸ ?_), ?_⟩
-    · positivity
+    refine ⟨?_, ?_⟩
+    · apply sub_nonneg.mp
+      rw [hfactor]
+      exact mul_nonneg (mul_nonneg (by norm_num) (sub_nonneg.mpr hτ)) (by linarith)
     · constructor
       · intro he
         have hz : (γ - τ) * (1 - (γ + τ)) = 0 := by nlinarith
         rcases mul_eq_zero.mp hz with h | h <;> linarith
-      · rintro rfl
-        rfl
+      · intro he
+        rw [he]
   · rw [min_eq_right (le_of_not_ge hγ)]
     refine ⟨by nlinarith [sq_nonneg (2 * τ - 1)], ?_⟩
     constructor
     · intro he
       have hz : (2 * τ - 1) ^ 2 = 0 := by nlinarith
-      linarith [pow_eq_zero hz]
+      linarith [sq_eq_zero_iff.mp hz]
     · intro he
       rw [he]
 
@@ -601,7 +607,7 @@ private theorem phaseChord_range {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤
     rw [phaseWeight, Real.Angle.cos_coe, Real.cos_arccos hc₀ hc₁]
     dsimp [c]
     field_simp
-    <;> ring
+    ring
   have hf₁ : f (Real.arccos c) = 16 * m * (1 - m) :=
     (phaseChord_bounds hγ₀ hγ₁ _).2.2.mpr hτ
   have hivt := intermediate_value_Icc (Real.arccos_nonneg c) hf.continuousOn
@@ -619,7 +625,9 @@ private theorem phaseChord_range_zsmul (γ : ℝ) (z : Real.Angle) :
     cases k with
     | ofNat n => exact ⟨n, by simp [Int.ofNat_eq_natCast]⟩
     | negSucc n =>
-      exact ⟨n + 1, by simp [Int.negSucc_eq, phaseChordSq, phaseWeight]⟩
+      refine ⟨n + 1, ?_⟩
+      have h : Int.negSucc n = -((n + 1 : ℕ) : ℤ) := by omega
+      simp [h, phaseChordSq, phaseWeight]
   · rintro ⟨n, rfl⟩
     exact ⟨(n : ℤ), by simp⟩
 
@@ -655,12 +663,14 @@ private theorem irrational_phase_cos_injective {θ : ℝ} (hθ : Irrational (θ 
   intro n k h
   change (n • z).cos = (k • z).cos at h
   rcases Real.Angle.cos_eq_iff_eq_or_eq_neg.mp h with h | h
-  · wlog hle : n ≤ k generalizing n k
-    · exact (this h.symm (le_of_not_ge hle)).symm
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
-    rw [add_nsmul] at h
-    have hd : d • z = 0 := add_left_cancel (h.symm.trans (add_zero _).symm)
-    simp [(irrational_phase_zero hθ d).mp hd]
+  · have cancel {i j : ℕ} (hle : i ≤ j) (heq : i • z = j • z) : i = j := by
+      obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
+      rw [add_nsmul] at heq
+      have hd : d • z = 0 := add_left_cancel (heq.symm.trans (add_zero _).symm)
+      simp [(irrational_phase_zero hθ d).mp hd]
+    rcases le_total n k with hle | hle
+    · exact cancel hle h
+    · exact (cancel hle h.symm).symm
   · have hzero : (n + k) • z = 0 := by rw [add_nsmul, h, neg_add_cancel]
     have hnk := (irrational_phase_zero hθ (n + k)).mp hzero
     omega
@@ -687,7 +697,11 @@ theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv 
   let θ := Real.arccos (pulse v β * pulse u α).re
   obtain ⟨hγ₀, hγ₁, hphase⟩ := pulse_horizon_phase hu hv α β ha₀ ha₁
   rw [(hphase n).1, (phaseChord_bounds hγ₀ hγ₁ _).2.2, horizon_phase]
-  change γ * phaseWeight (↑(2 * (n * θ)) : Real.Angle) = min γ (1 / 2) ↔ _
+  change γ * phaseWeight (↑(2 * (n * θ)) : Real.Angle) = min γ (1 / 2) ↔
+    γ = 0 ∨
+    (0 < γ ∧ γ ≤ 1 / 2 ∧ ∃ k : ℤ, (n : ℝ) * θ = (2 * k + 1) * Real.pi / 2) ∨
+    (γ = 1 ∧ ∃ k : ℤ, 2 * (n * θ) = (2 * k + 1) * Real.pi / 2) ∨
+    (1 / 2 < γ ∧ γ < 1 ∧ Real.cos (2 * (n * θ)) = 1 - γ⁻¹)
   by_cases hzero : γ = 0
   · simp [hzero]
   have hpos : 0 < γ := lt_of_le_of_ne hγ₀ (Ne.symm hzero)
@@ -695,18 +709,34 @@ theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv 
   · have hne : γ ≠ 1 := by linarith
     simp only [hzero, hpos, hlow, hne, not_lt_of_ge hlow, min_eq_left hlow,
       true_and, false_and, or_false, false_or]
-    rw [phaseWeight_coe, ← mul_one γ, mul_right_inj' hzero, ← Real.cos_eq_zero_iff]
-    constructor <;> intro h <;> nlinarith [Real.sin_sq_add_cos_sq (n * θ)]
+    have hcancel (s : ℝ) : γ * s = γ ↔ s = 1 := by
+      conv_lhs => rw [← mul_one γ]
+      exact mul_right_inj' hzero
+    rw [phaseWeight_coe, hcancel, ← Real.cos_eq_zero_iff]
+    constructor
+    · intro h
+      apply sq_eq_zero_iff.mp
+      linarith [Real.sin_sq_add_cos_sq (n * θ)]
+    · intro h
+      simpa [h] using Real.sin_sq_add_cos_sq (n * θ)
   · have hhigh := lt_of_not_ge hlow
     rw [min_eq_right hhigh.le, phaseWeight, Real.Angle.cos_coe]
     by_cases hone : γ = 1
-    · simp [hone, ← Real.cos_eq_zero_iff]
+    · have hl : ¬γ < 1 := by linarith
+      simp only [hzero, hlow, hone, hl, one_mul, true_and, false_and, and_false, false_or, or_false]
+      rw [← Real.cos_eq_zero_iff]
       constructor <;> intro h <;> linarith
     · have hlt : γ < 1 := lt_of_le_of_ne hγ₁ hone
       simp only [hzero, hlow, hone, hhigh, hlt, true_and, and_false, false_and, false_or]
-      rw [← div_eq_iff hzero]
-      field_simp
-      constructor <;> intro h <;> linarith
+      have hi : γ * γ⁻¹ = 1 := mul_inv_cancel₀ hzero
+      constructor
+      · intro h
+        have heq : γ * (1 - Real.cos (2 * (n * θ))) = γ * γ⁻¹ := by linarith
+        have hc := mul_left_cancel₀ hzero heq
+        linarith
+      · intro h
+        rw [h]
+        linarith
 
 /-- At positive amplitude an irrational phase can attain its upper endpoint at
 most once. Any such attainment requires amplitude strictly between one half and one. -/
@@ -723,7 +753,11 @@ theorem irrational_maximal_chord_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u)
       Set.Subsingleton {n | maximalChordSq P Q n = 16 * m * (1 - m)} := by
   dsimp only
   intro ha₀ ha₁ hγ hθ
-  let θ := Real.arccos (pulse v β * pulse u α).re
+  let P := pulse v β * pulse u α
+  let Q := pulse u α * pulse v β
+  let γ := orderParameter u v α β / (1 - P.re ^ 2)
+  let θ := Real.arccos P.re
+  let m := min γ (1 / 2)
   have no_odd (k : ℤ) {t : ℕ} (he : (t : ℝ) * θ = (2 * k + 1) * Real.pi / 2) : False := by
     have hodd : 2 * k + 1 ≠ 0 := by omega
     have ht : t ≠ 0 := by
@@ -738,7 +772,8 @@ theorem irrational_maximal_chord_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u)
     field_simp [Real.pi_ne_zero, hden] at he ⊢
     linarith
   have hclass n hn := (maximal_chord_upper_attainment hu hv α β n ha₀ ha₁).mp hn
-  have hmid n hn := by
+  have hmid (n : ℕ) (hn : maximalChordSq P Q n = 16 * m * (1 - m)) :
+      1 / 2 < γ ∧ γ < 1 ∧ Real.cos (2 * (n * θ)) = 1 - γ⁻¹ := by
     rcases hclass n hn with h | ⟨_, _, k, hk⟩ | ⟨_, k, hk⟩ | h
     · exact (hγ.ne' h).elim
     · exact (no_odd k hk).elim
