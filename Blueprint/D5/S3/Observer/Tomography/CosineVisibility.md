@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Observer/Tomography/CosineVisibility.visibility_minimax_l
 
 *Commentary.*
 
-For each m greater than zero and ε nonnegative, any deterministic function of the 4m observed gains has error at least h=min(4mε,1) on some m-phase probability law, visibility in the physical interval, and observations within ε of all its readings.
+For each m greater than zero and ε nonnegative, any deterministic function of the 4m observed gains has error at least h=min(4mε,1) on some uniformly weighted m-phase probability law, visibility in the physical interval, and observations within ε of all its readings.
 
 Split the nontrivial (4m+1)-st roots into two sets of m conjugate pairs. With uniform weights and visibilities +h and −h, the two reading vectors differ by −h/(2m) in every coordinate. Their midpoint is admissible for either law. The triangle inequality gives the lower bound.
 

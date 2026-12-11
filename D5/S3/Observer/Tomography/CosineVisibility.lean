@@ -377,12 +377,13 @@ by admissible m-atom inputs and componentwise bounded observations. -/
 theorem visibility_minimax_lower (m : ℕ) (hm : 0 < m) (ε : ℝ) (hε : 0 ≤ ε)
     (estimate : (Fin (4*m) → ℝ) → ℝ) :
     ∃ (θ w : Fin m → ℝ) (u : ℝ) (obs : Fin (4*m) → ℝ),
-      (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧ u ∈ Set.Icc (-1) 1 ∧
+      (∀ i, w i = (m : ℝ)⁻¹) ∧ (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧ u ∈ Set.Icc (-1) 1 ∧
       (∀ i, |obs i - cosineReading θ w u (i.val+1)| ≤ ε) ∧
       min (4 * (m : ℝ) * ε) 1 ≤ |estimate obs - u| := by
   obtain ⟨phase, u, obs, hu, fits, error⟩ := uniform_visibility_minimax_lower m hm ε hε estimate
   have pos : (0 : ℝ) < m := by exact_mod_cast hm
-  refine ⟨fun i => phase i.val, fun _ => (m : ℝ)⁻¹, u, obs, fun _ => by positivity, ?_, hu, ?_, error⟩
+  refine ⟨fun i => phase i.val, fun _ => (m : ℝ)⁻¹, u, obs, fun _ => rfl,
+    fun _ => by positivity, ?_, hu, ?_, error⟩
   · simp [Finset.sum_const, nsmul_eq_mul, pos.ne']
   · intro i
     rw [← uniformMoment_eq_cosineReading m u phase]
@@ -391,12 +392,13 @@ theorem visibility_minimax_lower (m : ℕ) (hm : 0 < m) (ε : ℝ) (hε : 0 ≤ 
 /-- Opposite unit visibilities admit identical exact observations at every
 positive gain strictly below 4m with uniformly weighted m-atom laws. -/
 theorem visibility_first_gains_collision (m : ℕ) (hm : 0 < m) :
-    ∃ (θ ψ w : Fin m → ℝ), (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧
+    ∃ (θ ψ w : Fin m → ℝ), (∀ i, w i = (m : ℝ)⁻¹) ∧ (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧
       ∀ k, 0 < k → k < 4*m → cosineReading θ w 1 k = cosineReading ψ w (-1) k := by
   let θ := equallySpaced (4*m) (1/2)
   let ψ := fun j => θ (m+j)
   have pos : (0 : ℝ) < m := by exact_mod_cast hm
-  refine ⟨fun i => θ i.val, fun i => ψ i.val, fun _ => (m : ℝ)⁻¹, fun _ => by positivity, ?_, ?_⟩
+  refine ⟨fun i => θ i.val, fun i => ψ i.val, fun _ => (m : ℝ)⁻¹, fun _ => rfl,
+    fun _ => by positivity, ?_, ?_⟩
   · simp [Finset.sum_const, nsmul_eq_mul, pos.ne']
   · intro k hk upper
     rw [← uniformMoment_eq_cosineReading m 1 θ, ← uniformMoment_eq_cosineReading m (-1) ψ, one_mul]

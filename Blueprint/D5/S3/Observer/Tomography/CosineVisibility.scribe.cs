@@ -36,7 +36,7 @@ internal sealed class CosineVisibilityDocument : IScribeDocumentDefinition
                 "Every deterministic estimate incurs the same worst-case lower bound",
                 "For each m greater than zero and ε nonnegative, any deterministic function "
                 + "of the 4m observed gains has error at least h=min(4mε,1) on some "
-                + "m-phase probability law, visibility in the physical interval, and "
+                + "uniformly weighted m-phase probability law, visibility in the physical interval, and "
                 + "observations within ε of all its readings.",
                 "Split the nontrivial (4m+1)-st roots into two sets of m conjugate pairs. "
                 + "With uniform weights and visibilities +h and −h, the two reading "
