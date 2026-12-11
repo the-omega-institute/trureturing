@@ -17,7 +17,7 @@ internal sealed class KernelContractionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("psl2-jordan-projective-contractpair-injective"),
                 DeclarationHandle.Create(Prefix + "projective_contractPair_injective"), H("Independence of the contracted copies"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a finite field F of odd characteristic and a coefficient field K of characteristic zero, contraction against the equality and signed kernels is injective on pairs of mean-zero functions on the projective line. Diagonal evaluation isolates the equality contraction. At infinity, the signed translates have Gram entries q−1 on the diagonal and −1 otherwise, where q = |F|."))),
+                Blocks(Paragraph(Text("For a finite field F of odd characteristic and a coefficient field K of characteristic zero, contraction against the equality and signed kernels is injective on pairs of mean-zero functions on the projective line. Diagonal evaluation isolates the equality contraction. At infinity, the full quadratic-character correlation gives the Gram entries of the signed translates, q−1 on the diagonal and −1 otherwise, where q = |F|."))),
                 DescribeRole.Theorem)),
         []));
 }

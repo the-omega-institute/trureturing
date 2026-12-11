@@ -6,6 +6,7 @@
    utility: none
    digest: The two-copy nilpotent block for the projective source-row operator. -/
 
+import D5.S3.LinearAlgebra.Matrix.ZeroJordanChains
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.ConnectionKernels
 
 /-! The two-copy nilpotent block for the projective source-row operator. -/
@@ -237,7 +238,7 @@ theorem projective_sourceRow_jordan_tops (hq : Fintype.card F % 4 = 3)
   have hm : (h, h⁻¹) ∈ C := (hC _).mpr ⟨h, IsConj.refl h, Or.inl rfl⟩
   have hd : d ≠ 0 := div_ne_zero
     (Nat.cast_ne_zero.mpr (Finset.card_ne_zero_of_mem hm)) hd₁
-  exact jordan_tops_of_two_copy_block _ _
+  exact D5.S3.LinearAlgebra.Matrix.ZeroJordanChains.jordan_tops_of_two_copy_block _ _
     (projective_contractPair_injective hF) d ε hd hε
     (projective_sourceRow_two_copy_block hq h ha C hC hTi horbit)
 

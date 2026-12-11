@@ -6,6 +6,7 @@
    utility: none
    digest: Injectivity of the centered equality and signed projective contractions. -/
 
+import D5.S3.Arith.CharacterSums.QuadraticCharacterGram
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.TripleKernels
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.CharacterSums
 
@@ -63,23 +64,8 @@ variable [CharZero K]
 private theorem char_gram_int (hF : ringChar F ≠ 2) (a b : F) :
     (∑ c : F, quadraticChar F (c - a) * quadraticChar F (c - b)) =
       (if a = b then (Fintype.card F : ℤ) else 0) - 1 := by
-  by_cases hab : a = b
-  · subst b
-    have hterm (c : F) : quadraticChar F (c - a) * quadraticChar F (c - a) =
-        if c = a then 0 else 1 := by
-      by_cases h : c = a
-      · simp [h]
-      · rw [ite_eq_right h, ← pow_two, quadraticChar_sq_one (sub_ne_zero.mpr h)]
-    have hterm' (c : F) : (if c = a then (0 : ℤ) else 1) = 1 - (if c = a then 1 else 0) := by
-      split <;> simp
-    simp_rw [hterm, hterm', sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one]
-    simp
-  · rw [ite_eq_right hab, zero_sub, ← Equiv.sum_comp (Equiv.addRight a),
-      ← quadraticChar_shifted_pair_sum hF (sub_ne_zero.mpr hab)]
-    apply sum_congr rfl
-    intro c _
-    change quadraticChar F (c + a - a) * quadraticChar F (c + a - b) = _
-    rw [add_sub_cancel_right, show c + a - b = c + (a - b) by ring, ← map_mul]
+  by_cases h : a = b <;>
+    simpa [h] using D5.S3.Arith.CharacterSums.QuadraticCharacterGram.correlation hF a b
 
 omit [CharZero K] in
 private theorem char_gram (hF : ringChar F ≠ 2) (a b : F) :

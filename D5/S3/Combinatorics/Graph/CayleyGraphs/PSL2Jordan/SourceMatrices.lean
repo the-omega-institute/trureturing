@@ -9,7 +9,7 @@
 import D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Permutation
-import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.LinearAlgebra
+import D5.S3.LinearAlgebra.Matrix.ZeroJordanChains
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 /-! The literal Kronecker sum and its relation to the directed Cayley adjacency. -/
@@ -268,7 +268,8 @@ theorem cayley_chain_family_of_tops [Finite F] [Fintype (GroupPairs F)] (base : 
       A.comp (A.comp J) = 0 ∧ Function.Injective (A.comp J) := by
   let := Fintype.ofFinite (ProjectiveLine F)
   intro tops hzero hinj
-  exact D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels.zero_chain_family_through_injective_intertwiner (forward F)
+  exact D5.S3.LinearAlgebra.Matrix.ZeroJordanChains.zero_chain_family_through_injective_intertwiner
+    (forward F)
     (adjacencyMatrix (generators F)).mulVecLin (orbitPullback F base) tops
     (orbitPullback_intertwines F base) (orbitPullback_injective F base) hzero hinj
 

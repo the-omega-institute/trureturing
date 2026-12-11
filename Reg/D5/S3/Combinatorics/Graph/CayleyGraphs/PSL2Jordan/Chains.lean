@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Chains
+import D5.S3.LinearAlgebra.Matrix.ZeroJordanChains
 import Mathlib.Algebra.Field.ULift
 import Mathlib.Algebra.Field.ZMod
 import Reg.Support.DependentFamily
@@ -11,8 +12,8 @@ namespace Reg.D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Chains
 
 open _root_.D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 open _root_.D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan
-open _root_.D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
-  (MeanZero finrank_add_matrix_rank_sq_le)
+open _root_.D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels (MeanZero)
+open _root_.D5.S3.LinearAlgebra.Matrix.ZeroJordanChains (finrank_add_matrix_rank_sq_le)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open scoped MatrixGroups
 

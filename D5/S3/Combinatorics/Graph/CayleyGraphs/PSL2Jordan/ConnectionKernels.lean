@@ -17,6 +17,22 @@ open D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42 (connecti
 
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
 
+section SourceRows
+
+open scoped BigOperators
+
+variable {G X K : Type*} [Group G] [MulAction G X] [Field K]
+
+/-- The operator whose source row at `x` sums the values at `g • x` for `g ∈ C`. -/
+def sourceRowActionSum (K : Type*) [Field K] (C : Finset G) : Module.End K (X → K) :=
+  ∑ g ∈ C, LinearMap.funLeft K K (g • ·)
+
+theorem sourceRowActionSum_apply (C : Finset G) (f : X → K) (x : X) :
+    sourceRowActionSum K C f x = ∑ g ∈ C, f (g • x) := by
+  simp [sourceRowActionSum, LinearMap.sum_apply, Finset.sum_apply]
+
+end SourceRows
+
 variable {G X K : Type*} [Group G] [MulAction G X] [Field K]
 
 def DiagonalInvariant (G : Type*) [Group G] [MulAction G X] (f : TripleKernel K X) : Prop :=

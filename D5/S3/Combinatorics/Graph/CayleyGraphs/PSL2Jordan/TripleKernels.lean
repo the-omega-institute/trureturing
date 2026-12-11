@@ -9,7 +9,6 @@
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Ring
-import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.LinearAlgebra
 import Mathlib.Data.Rat.Cast.Defs
 
 /-! Centered triple kernels, their pairings, and their two-copy contraction. -/

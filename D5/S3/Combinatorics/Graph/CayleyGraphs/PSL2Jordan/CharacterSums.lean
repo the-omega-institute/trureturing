@@ -6,8 +6,8 @@
    utility: none
    digest: Finite-field character sums for the translation coefficients on the projective line. -/
 
+import D5.S3.Arith.CharacterSums.QuadraticCharacterGram
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
-import Mathlib.NumberTheory.JacobiSum.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -131,27 +131,15 @@ private theorem diagonal (hF : ringChar F ≠ 2) (u : F) :
 
 private theorem diagonal_sum (hF : ringChar F ≠ 2) :
     ∑ u : F, quadraticChar F (u * (u - 1)) = -1 := by
-  have hj := jacobiSum_nontrivial_inv (quadraticChar_ne_one (F := F) hF)
-  rw [(quadraticChar_isQuadratic F).inv] at hj
-  calc
-    ∑ u : F, quadraticChar F (u * (u - 1)) =
-        quadraticChar F (-1) * jacobiSum (quadraticChar F) (quadraticChar F) := by
-      rw [jacobiSum, mul_sum]
-      apply sum_congr rfl
-      intro u _
-      rw [show u * (u - 1) = (-1 : F) * (u * (1 - u)) by ring, map_mul, map_mul]
-    _ = -1 := by
-      rw [hj, mul_neg, ← pow_two, quadraticChar_sq_one (neg_ne_zero.mpr one_ne_zero)]
+  simpa only [sub_zero, ← map_mul, if_neg (zero_ne_one (α := F)), mul_zero, zero_sub] using
+    D5.S3.Arith.CharacterSums.QuadraticCharacterGram.correlation hF (0 : F) 1
 
 /-- A quadratic with two distinct roots has character sum `-1` in this normal form. -/
 theorem quadraticChar_shifted_pair_sum (hF : ringChar F ≠ 2) {d : F} (hd : d ≠ 0) :
     (∑ x : F, quadraticChar F (x * (x + d))) = -1 := by
-  rw [← Equiv.sum_comp (Equiv.mulLeft₀ (-d) (neg_ne_zero.mpr hd)), ← diagonal_sum hF]
-  apply sum_congr rfl
-  intro u _
-  rw [Equiv.mulLeft₀_apply]
-  rw [show (-d * u) * (-d * u + d) = d ^ 2 * (u * (u - 1)) by ring,
-    map_mul, quadraticChar_sq_one' hd, one_mul]
+  have hne : (0 : F) ≠ -d := (neg_ne_zero.mpr hd).symm
+  simpa only [sub_zero, sub_neg_eq_add, ← map_mul, if_neg hne, mul_zero, zero_sub] using
+    D5.S3.Arith.CharacterSums.QuadraticCharacterGram.correlation hF (0 : F) (-d)
 
 theorem quadraticChar_neg_one_eq_neg_one_iff :
     quadraticChar F (-1) = -1 ↔ Fintype.card F % 4 = 3 := by

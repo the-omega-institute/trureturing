@@ -78,6 +78,7 @@ The Scribe marks the endpoint as `Proved`.
   residue classes of $q$ modulo four, regardless of diagonalizability.
 - Proved. In characteristic three the three families coincide as sets, since
   $x^3=1$ implies $x^2=x^{-1}$ and $x^{-2}=x$.
+
 ### Follow-up on the remaining clauses and Conjecture 4.1
 
 Let $F$ be a finite field of cardinality $q$. Use complex coefficients
@@ -100,17 +101,25 @@ The follow-up declarations `B_q_chain_family` and `cayley_chain_family`
 give these length-two zero chains. The bounds `B_q_rank_gap` and
 `cayley_rank_gap` give a rank drop of at least $q$ at the second power.
 The nonzero chain bottoms in the zero eigenspace give
-`cayley_nondiagonalizable`, which proves Conjecture 4.1 in this residue class.
+`cayley_nondiagonalizable`, which proves Conjecture 4.1 for every odd prime
+power in this residue class.
 [Chain and rank results](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.md) · [Registered target](https://github.com/the-omega-institute/trureturing/issues/43332#issuecomment-7625387965) · [Analytic proof](https://github.com/the-omega-institute/trureturing/issues/43332#issuecomment-7625615942)
 
-For $q\equiv1\pmod4$, a square root of $-1$ conjugates the defining
-transvection to its inverse. The connection set is inverse-closed and
-`adjacency_isHermitian` and `adjacency_diagonalizable` give a unitary
-diagonalization of $A$ over $\mathbb C$ with real eigenvalues. Together
-the two odd residue classes give detection at zero and the $B_q$ rank
-bound under the non-diagonalizability premise of Question 4.2.
-Equality in the rank bound remains open.
-[Hermitian branch](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.md)
+The paper's Proposition 2.2 gives inverse closure for $q\equiv1\pmod4$,
+and the paper deduces diagonalizability in this residue class. The supporting
+formalization uses a square root of $-1$ to conjugate the defining
+transvection to its inverse. The declarations `adjacency_isHermitian` and
+`adjacency_diagonalizable` apply Mathlib's Hermitian spectral theorem to
+give a unitary diagonalization of $A$ over $\mathbb C$ with real eigenvalues.
+[Literature note](../Library/CayleyGrowth/razafimahatratra2026nondiagonalizable.md) · [Hermitian branch](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.md)
+
+Together the two odd residue classes give detection at zero and the $B_q$
+rank bound under the non-diagonalizability premise of Question 4.2.
+Whether $\operatorname{rank}(B_q)-\operatorname{rank}(B_q^2)=q$ for every
+$q\equiv3\pmod4$ remains open. The rank gap of $A$ can be strictly larger
+than $q$. At $q=3$, exact rational elimination gives ranks $36$ and $9$ for
+$A$ and $A^2$, respectively, and extension of scalars to $\mathbb C$
+preserves both ranks.
 
 ## ASSUMED-UNVERIFIED
 

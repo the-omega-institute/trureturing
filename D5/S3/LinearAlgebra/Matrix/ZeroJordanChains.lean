@@ -1,18 +1,17 @@
-/- GID: D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/LinearAlgebra
+/- GID: D5/S3/LinearAlgebra/Matrix/ZeroJordanChains
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/LinearAlgebra
+   mirror-B: D5/B/S3/LinearAlgebra/Matrix/ZeroJordanChains
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Rank drop and transport for independent zero Jordan chains. -/
 
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-! Rank drop and transport for independent zero Jordan chains. -/
 
-namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
+namespace D5.S3.LinearAlgebra.Matrix.ZeroJordanChains
 
 variable {K V W Z : Type*} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W] [AddCommGroup Z] [Module K Z]
@@ -72,26 +71,6 @@ theorem jordan_tops_of_two_copy_block (B : Module.End K V) (j : W × W →ₗ[K]
     rw [hfirst, hsecond, smul_zero, neg_zero]
     exact j.map_zero
 
-section Cayley
-
-open scoped BigOperators
-
-variable {G X : Type*} [Group G] [MulAction G X]
-
-/-- The operator whose source row at `x` sums the values at `g • x` for `g ∈ C`. -/
-def sourceRowActionSum (K : Type*) [Field K] (C : Finset G) : Module.End K (X → K) :=
-  ∑ g ∈ C, LinearMap.funLeft K K (g • ·)
-
-theorem sourceRowActionSum_apply (C : Finset G) (f : X → K) (x : X) :
-    sourceRowActionSum K C f x = ∑ g ∈ C, f (g • x) := by
-  simp [sourceRowActionSum, LinearMap.sum_apply, Finset.sum_apply]
-
-end Cayley
-
-end D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
-
-namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
-
 theorem finrank_add_matrix_rank_sq_le
     {K n W : Type*} [Field K] [Fintype n] [AddCommGroup W] [Module K W]
     (A : Matrix n n K) (J : W →ₗ[K] (n → K))
@@ -125,4 +104,4 @@ theorem zero_chain_family_through_injective_intertwiner
     rw [h, h] at hxy
     exact hbottom (hinj hxy)
 
-end D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
+end D5.S3.LinearAlgebra.Matrix.ZeroJordanChains

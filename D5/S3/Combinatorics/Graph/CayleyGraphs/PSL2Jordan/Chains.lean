@@ -6,6 +6,7 @@
    utility: none
    digest: Independent zero Jordan chains and rank bounds for the exact source matrices. -/
 
+import D5.S3.LinearAlgebra.Matrix.ZeroJordanChains
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.SourceMatrices
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.NilpotentBlock
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.ProjectiveAction
@@ -20,6 +21,8 @@ open scoped BigOperators MatrixGroups LinearAlgebra.Projectivization
 open scoped D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
 open D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 open D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Projective
+open D5.S3.LinearAlgebra.Matrix.ZeroJordanChains
+  (finrank_add_matrix_rank_sq_le zero_chain_family_through_injective_intertwiner)
 
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan
 
@@ -136,7 +139,7 @@ theorem projective_chain_family (hq : Fintype.card F % 4 = 3) :
   obtain ⟨tops, hi, hz⟩ := projective_sourceRow_jordan_tops (K := ℂ) hq (upper F 1)
     (upper_chart F 1) C hC (signedKernel_invariant F) (signedKernel_orbits F)
   exact ⟨(chartPullback F).comp tops,
-    D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels.zero_chain_family_through_injective_intertwiner
+    zero_chain_family_through_injective_intertwiner
       (sourceRowActionSum ℂ C) (forward F) (chartPullback F) tops
       (chartPullback_intertwines F C hC) (chartPullback_injective F) hz hi⟩
 
@@ -153,7 +156,7 @@ theorem B_q_chain_family (hq : Fintype.card F % 4 = 3) :
   let := Fintype.ofFinite (ProjectiveLine F)
   obtain ⟨J, hz, hi⟩ := projective_chain_family F hq
   exact ⟨(swapPullback F).comp J,
-    Kernels.zero_chain_family_through_injective_intertwiner (forward F) (B_q F).mulVecLin
+    zero_chain_family_through_injective_intertwiner (forward F) (B_q F).mulVecLin
       (swapPullback F) J (column_intertwines_swap F)
       (LinearMap.funLeft_injective_of_surjective ℂ ℂ _ Prod.swap_surjective) hz hi⟩
 
@@ -164,7 +167,7 @@ theorem B_q_rank_gap (hq : Fintype.card F % 4 = 3) :
   let := Fintype.ofFinite (ProjectiveLine F)
   obtain ⟨J, hz, hi⟩ := B_q_chain_family F hq
   rw [← chain_parameter_finrank F]
-  exact Nat.le_sub_of_add_le (Kernels.finrank_add_matrix_rank_sq_le (B_q F) J
+  exact Nat.le_sub_of_add_le (finrank_add_matrix_rank_sq_le (B_q F) J
     (LinearMap.congr_fun hz) hi)
 
 /-- The exact Cayley adjacency has a q-dimensional family of zero chains. -/
@@ -184,7 +187,7 @@ theorem cayley_rank_gap [Fintype (GroupPairs F)] (hq : Fintype.card F % 4 = 3) :
   let base : ProjectivePairs F := ((chart F) none, (chart F) none)
   obtain ⟨J, hz, hi⟩ := cayley_chain_family F hq base
   rw [← chain_parameter_finrank F]
-  exact Nat.le_sub_of_add_le (Kernels.finrank_add_matrix_rank_sq_le _ J
+  exact Nat.le_sub_of_add_le (finrank_add_matrix_rank_sq_le _ J
     (LinearMap.congr_fun hz) hi)
 
 private theorem cayley_single_chain [Fintype (GroupPairs F)] (hq : Fintype.card F % 4 = 3) :

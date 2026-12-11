@@ -12,7 +12,7 @@ internal sealed class CharacterSumsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("psl2-jordan-quadraticchar-six-factor-sum"),
                 DeclarationHandle.Create(Prefix + "quadraticChar_six_factor_sum"), H("The six-factor character sum"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a finite field F of odd characteristic with χ(−1) = −1 and q = |F|, the sum of χ(u(u−1)v(v−1)(u+v)(u+v−2)) over u and v in F is 2−q. The diagonal part is −1. Away from it, after excluding the zero terms with v = 0 or 1, the substitution s = u/v and t = (u−1)/(v−1) separates the factors."))),
+                Blocks(Paragraph(Text("For a finite field F of odd characteristic with χ(−1) = −1 and q = |F|, the sum of χ(u(u−1)v(v−1)(u+v)(u+v−2)) over u and v in F is 2−q. The full quadratic-character correlation gives the diagonal contribution −1 by taking the two shifts to be 0 and 1. Away from the diagonal, after excluding the zero terms with v = 0 or 1, the substitution s = u/v and t = (u−1)/(v−1) separates the factors."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("psl2-jordan-projectivetriple"),
                 DeclarationHandle.Create(Prefix + "projectiveTriple"), H("Projective determinant product"),

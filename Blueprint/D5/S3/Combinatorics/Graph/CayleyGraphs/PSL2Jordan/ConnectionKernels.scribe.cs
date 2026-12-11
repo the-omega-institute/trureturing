@@ -9,6 +9,11 @@ internal sealed class ConnectionKernelsDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Symmetries of the connection set", H("Symmetries of the connection set"),
         Blocks(
+            Describe.Lean(DescribeId.Create("psl2-jordan-source-row-action-sum"),
+                DeclarationHandle.Create(Prefix + "sourceRowActionSum"), H("Source-row action sum"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a group acting on a set, a finite set C of group elements, and a coefficient field K, the source-row operator maps f to the function whose value at x is the sum of f(g · x) over g in C."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("psl2-jordan-connection-rotate"),
                 DeclarationHandle.Create(Prefix + "connection_rotate"), H("Rotation of the three families"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
