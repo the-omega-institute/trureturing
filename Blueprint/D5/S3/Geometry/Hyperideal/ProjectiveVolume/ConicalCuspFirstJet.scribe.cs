@@ -13,5 +13,11 @@ internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The two-reflection exact remainder supplies the value and first coefficient in the unnormalized cusp screen. Multiplication of those coefficients gives the stated power law for every number of sectors."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("physical-regular-cap-distance"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.regular_axis_length_angle"),
                 H("The true polar endpoints fix length from angle"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The Lorentz distance between the opposite polar endpoints is expressed by the measured face angle cosine. The carrier assembly and small-angle limits are written, not additional Lean claims."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The Lorentz distance between the opposite polar endpoints is expressed by the measured face angle cosine. The carrier assembly and small-angle limits are written, not additional Lean claims."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("physical-carrier-opposite-owners"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.MultivariateVolume.literal_opposite_owner_counts"),
+                H("Two actual owner edges share 74 tetrahedra, always as opposites"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The literal owner lookup on the doubled 160-cell identifies the exact incidence split, not just a local simplex pattern."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("physical-cusp-quartic-sign-reversal"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.MultivariateVolume.opposite_owner_direction"),
+                H("The quartic volume polynomial is positive in a strictly positive nonregular direction"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The formal incidence and polynomial calculation gives a positive fourth-order coefficient. The multivariate inverse angle map and its Schläfli volume attachment are written, not kernel-checked."))), DescribeRole.Theorem))));
 }

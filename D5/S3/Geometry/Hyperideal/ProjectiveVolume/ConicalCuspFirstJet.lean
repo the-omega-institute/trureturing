@@ -10,6 +10,9 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
+import Mathlib.LinearAlgebra.Matrix.Adjugate
+import D5.S3.Geometry.Hyperideal.CFMPConnectedMixedCapObstruction
+
 noncomputable section
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet
 
@@ -170,3 +173,147 @@ theorem rotation_conjugate (e r w u : ℝ) (he : 0<e) (hr : 0<r)
 #print axioms star_return_first_jet
 #print axioms axis_cap_intersections
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet
+
+noncomputable section
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.MultivariateVolume
+
+def principal (a b c : ℝ) := 1-a^2-b^2-c^2-2*a*b*c
+
+def crossCofactor (a b c d e f : ℝ) :=
+  a*(1-f^2)+b*d+c*e+b*e*f+c*d*f
+
+def polarDet (a b c d e f : ℝ) :=
+  1-(a^2+b^2+c^2+d^2+e^2+f^2)-2*(a*b*d+a*c*e+b*c*f+d*e*f)
+    +(a^2*f^2+b^2*e^2+c^2*d^2)-2*(a*b*e*f+a*c*d*f+b*c*d*e)
+
+def polarGram (a b c d e f : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![1, -a, -b, -c; -a, 1, -d, -e; -b, -d, 1, -f; -c, -e, -f, 1]
+
+theorem polarGram_det (a b c d e f : ℝ) :
+    (polarGram a b c d e f).det = polarDet a b c d e f := by
+  rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
+  simp only [Matrix.det_fin_three, Matrix.submatrix_apply]
+  norm_num [polarGram, polarDet, Fin.succAbove, Fin.lt_def]
+  ring
+
+theorem polarGram_cofactors (a b c d e f : ℝ) :
+    let G := polarGram a b c d e f
+    G.adjugate 0 0 = principal d e f ∧
+    G.adjugate 1 1 = principal b c f ∧
+    G.adjugate 0 1 = crossCofactor a b c d e f := by
+  dsimp
+  refine ⟨?_,?_,?_⟩ <;>
+    rw [Matrix.adjugate_fin_succ_eq_det_submatrix, Matrix.det_fin_three] <;>
+    norm_num [Matrix.submatrix_apply, polarGram, principal, crossCofactor, Fin.succAbove, Fin.lt_def] <;>
+    ring
+
+/-- Complement principal minor, before division by the Gram determinant. -/
+theorem complement_minor (a b c d e f : ℝ) :
+    principal d e f * principal b c f - (crossCofactor a b c d e f)^2 =
+      (1-f^2)*polarDet a b c d e f := by
+  unfold principal crossCofactor polarDet
+  ring
+
+/-- The deficit in the squared angular cosine factors by the one complementary edge,
+    even when the other five edge lengths approach the cusp at unrelated rates. -/
+theorem sine_sq_factors (a b c d e f : ℝ)
+    (hA : principal d e f ≠ 0) (hB : principal b c f ≠ 0) :
+    1 - (crossCofactor a b c d e f)^2/(principal d e f*principal b c f)
+      = (1-f^2)*polarDet a b c d e f/(principal d e f*principal b c f) := by
+  have h := complement_minor a b c d e f
+  field_simp [hA,hB]
+  linarith only [h]
+
+/-- First variation of the analytic denominator in squared-length variables.
+    A, B and D are the derivatives of its two principal cofactors and determinant.
+    The last coordinate is the measured edge, the first its opposite. -/
+theorem squared_scale_first_jet (a b c d e f : ℝ) :
+    let A := -2*(d+e+f)
+    let B := -2*(b+c+f)
+    let D := -4*(a+b+c+d+e+f)
+    let p0 : ℝ := -4
+    let d0 : ℝ := -16
+    ((-(A*p0+p0*B))*d0-(-(p0*p0))*D)/d0^2 =
+      (3*f - a + b + c + d + e)/4 := by
+  dsimp
+  ring
+
+theorem angular_cubic (own opp adj : ℝ) :
+    own / 3 - (3*own - opp + adj) / 8 = -own/24 + opp/8 - adj/8 := by ring
+
+def quartic (a b c d e f : ℝ) :=
+    (a^2+b^2+c^2+d^2+e^2+f^2)/192
+      + ((a+b+c+d+e+f)^2 - (a^2+b^2+c^2+d^2+e^2+f^2))/64
+      -(a*f+b*e+c*d)/16
+
+/-- Exactly the fourth-degree radial Schläfli contribution of one tetrahedron.
+    Inputs are the squared normalized cone angles in the six local edge slots.
+    All unordered incidences are present once. -/
+theorem radial_quartic (a b c d e f : ℝ) :
+    quartic a b c d e f =
+      ( a*(a/24 - f/8 + (b+c+d+e)/8) +
+        b*(b/24 - e/8 + (a+c+d+f)/8) +
+        c*(c/24 - d/8 + (a+b+e+f)/8) +
+        d*(d/24 - c/8 + (a+b+e+f)/8) +
+        e*(e/24 - b/8 + (a+c+d+f)/8) +
+        f*(f/24 - a/8 + (b+c+d+e)/8) ) /8 := by
+  unfold quartic
+  ring
+
+theorem regular_quartic (q : ℝ) : quartic q q q q q q = 5*q^2/16 := by
+  unfold quartic
+  ring
+
+/-- The quartic correction does not have a fixed sign at the tetrahedron
+    level: two unequal-angle opposite slots can reverse the regular sign. -/
+theorem opposite_only_quartic (q : ℝ) : quartic q 0 0 0 0 q = -q^2/48 := by
+  unfold quartic
+  ring
+
+#print axioms polarGram_det
+#print axioms polarGram_cofactors
+#print axioms sine_sq_factors
+#print axioms squared_scale_first_jet
+#print axioms angular_cubic
+#print axioms radial_quartic
+#print axioms regular_quartic
+#print axioms opposite_only_quartic
+
+open CFMPMixedSplice
+
+/-- These are the two actual global edges, labelled by omitted face pair and
+    owner-side orbit representative in the connected doubled carrier. -/
+def longOwnerA (t : Nat) : Bool := key 0 1 t == (0,1,3)
+def longOwnerB (t : Nat) : Bool := key 2 3 t == (2,3,41)
+
+def ownerPairCounts : Nat × Nat × Nat × Nat :=
+  let cells := List.range 160
+  ((cells.filter (fun t => longOwnerA t && longOwnerB t)).length,
+   (cells.filter (fun t => longOwnerA t && !longOwnerB t)).length,
+   (cells.filter (fun t => !longOwnerA t && longOwnerB t)).length,
+   (cells.filter (fun t => !longOwnerA t && !longOwnerB t)).length)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 12000 in
+theorem literal_opposite_owner_counts : ownerPairCounts = (74,80,0,6) := by decide
+
+/-- Aggregate the physical quartic contribution for the positive cone ray
+    with the two distinguished normalized angles s and all others s/5.
+    The volume is minus this contribution. -/
+theorem opposite_owner_direction (s : ℝ) :
+    74*quartic (s^2) ((s/5)^2) ((s/5)^2) ((s/5)^2) ((s/5)^2) (s^2) +
+      80*quartic (s^2) ((s/5)^2) ((s/5)^2) ((s/5)^2) ((s/5)^2) ((s/5)^2) +
+      6*quartic ((s/5)^2) ((s/5)^2) ((s/5)^2) ((s/5)^2) ((s/5)^2) ((s/5)^2)
+      = -28*s^4/625 := by
+  unfold quartic
+  ring
+
+theorem opposite_owner_quadratic (s : ℝ) :
+    ((154+74 : ℝ)*s^2+(960-154-74 : ℝ)*(s/5)^2)/4 = (1608/25)*s^2 := by
+  ring
+
+#print axioms literal_opposite_owner_counts
+#print axioms opposite_owner_direction
+#print axioms opposite_owner_quadratic
+
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.MultivariateVolume
