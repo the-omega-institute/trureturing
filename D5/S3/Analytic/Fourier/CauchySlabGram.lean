@@ -4,8 +4,9 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Native Gram stability of weighted Cauchy factors on a bounded input slab. -/
+   digest: Cauchy slab Gram stability under nonincreasing factor energy. -/
 
+import D5.S3.Quantum.Analysis.NullConeGravity.IntegralKernelLinearity
 import D5.S3.Quantum.Analysis.Wigner.IntegralKernelGram
 import D5.S3.Quantum.Analysis.TraceClass.IdealNorm
 import D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
@@ -136,23 +137,6 @@ private theorem slabKernel_memLp {a : ℝ} (ha : 0 < a) (lo hi : ℝ) :
     rw [integrable_indicator_iff measurableSet_Icc]
     exact integrableOn_const (by simp [Real.volume_Icc])
 
-private theorem kernelOp_sub (K L : ℝ × ℝ → ℂ)
-    (hK : MemLp K 2 ((volume : Measure ℝ).prod volume))
-    (hL : MemLp L 2 ((volume : Measure ℝ).prod volume)) :
-    integralKernelOp volume (K - L) (hK.sub hL) =
-      integralKernelOp volume K hK - integralKernelOp volume L hL := by
-  ext1 f
-  apply Lp.ext
-  filter_upwards [integralKernelOp_ae volume _ (hK.sub hL) f,
-    integralKernelOp_ae volume K hK f, integralKernelOp_ae volume L hL f,
-    Lp.coeFn_sub (integralKernelOp volume K hK f) (integralKernelOp volume L hL f),
-    KernelSections.kernel_section_memLp volume hK,
-    KernelSections.kernel_section_memLp volume hL] with x hab ha hb hs hk hl
-  rw [hab, _root_.sub_apply]
-  rw [hs, Pi.sub_apply, ha, hb]
-  simp only [Pi.sub_apply, sub_mul]
-  exact integral_sub (hk.integrable_mul (Lp.memLp f)) (hl.integrable_mul (Lp.memLp f))
-
 private theorem gram_bound {A B : Line →L[ℂ] Line}
     (hA : IsHilbertSchmidt A) (hB : IsHilbertSchmidt B) :
     ∃ hG : IsTraceClass (star B * B - star A * A),
@@ -190,10 +174,10 @@ private theorem gram_bound {A B : Line →L[ℂ] Line}
     _ = _ := by ring
 
 /-- The native rational Cauchy factors have a relative squared Hilbert–Schmidt residual
-on the full line. For equal factor energies their Gram difference has the stated
-trace-norm bound. -/
+on the full line. Their Gram difference has the stated trace-norm bound when the
+deformed factor energy is at most the original factor energy. -/
 theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε ≤ 1 / 2)
-    (lo hi : ℝ) (φ j : ℝ → ℝ) (hφ : Measurable φ) (hj : Measurable j)
+    (lo hi : ℝ) (φ j : ℝ → ℝ) (hj : Measurable j)
     (hweight : ∀ x, |j x - 1| ≤ ε)
     (hshift : ∀ x y, |φ x - φ y - (x - y)| ≤ ε * |x - y|) :
     ∃ (hK : MemLp (slabKernel a lo hi) 2 ((volume : Measure ℝ).prod volume))
@@ -205,7 +189,7 @@ theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε �
       hsSq (B - A) (isHilbertSchmidt_sub hB hA) ≤
         (2 * ε / (1 - ε)) ^ 2 * hsSq A hA ∧
       ∃ hG : IsTraceClass (star B * B - star A * A),
-        hsSq B hB = hsSq A hA →
+        hsSq B hB ≤ hsSq A hA →
           traceNorm (star B * B - star A * A) hG ≤
             (4 * ε / (1 - ε)) * hsSq A hA := by
   let K := slabKernel a lo hi
@@ -218,6 +202,16 @@ theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε �
         resolvent_error ha hε hε' (hshift p.1 p.2) (weight_error hε' (hweight p.1) (hweight p.2))
     · simp [L, K, slabKernel, deformedKernel, hp]
   have hK : MemLp K 2 ((volume : Measure ℝ).prod volume) := slabKernel_memLp ha lo hi
+  have hLip : LipschitzWith ⟨1 + ε, by positivity⟩ φ := by
+    apply LipschitzWith.of_dist_le_mul
+    intro x y
+    rw [Real.dist_eq, Real.dist_eq]
+    change |φ x - φ y| ≤ (1 + ε) * |x - y|
+    calc
+      |φ x - φ y| ≤ |φ x - φ y - (x - y)| + |x - y| := by
+        simpa only [sub_add_cancel] using abs_add_le (φ x - φ y - (x - y)) (x - y)
+      _ ≤ (1 + ε) * |x - y| := by linarith [hshift x y]
+  have hφ : Measurable φ := hLip.continuous.measurable
   have hLm : Measurable L := by
     unfold L deformedKernel denom
     exact (by fun_prop : Measurable _).indicator (measurable_snd measurableSet_Icc)
@@ -244,9 +238,28 @@ theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε �
   let : Countable (exists_hilbertBasis ℂ Line).choose :=
     (D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem.CountableBasisPort.countable_of_orthonormal
       (hb ▸ b.orthonormal)).to_subtype
+  have hsub : integralKernelOp volume (L - K) (hL.sub hK) = B - A := by
+    let kernels : Fin 2 → ℝ × ℝ → ℂ := ![L, K]
+    let weights : Fin 2 → ℂ := ![1, -1]
+    have hkernels (i : Fin 2) : MemLp (kernels i) 2 ((volume : Measure ℝ).prod volume) := by
+      fin_cases i
+      · exact hL
+      · exact hK
+    have heq (p : ℝ × ℝ) : (∑ i, weights i * kernels i p) = (L - K) p := by
+      simp [Fin.sum_univ_two, kernels, weights, sub_eq_add_neg]
+    have hsum : MemLp (fun p => ∑ i, weights i * kernels i p) 2
+        ((volume : Measure ℝ).prod volume) := (hL.sub hK).ae_eq (.of_forall fun p => (heq p).symm)
+    calc
+      _ = integralKernelOp volume _ hsum :=
+        integralKernelOp_congr_ae volume (hL.sub hK) hsum (.of_forall fun p => (heq p).symm)
+      _ = ∑ i, weights i • integralKernelOp volume (kernels i) (hkernels i) :=
+        kernelOp_weighted_sum kernels hkernels weights hsum
+      _ = B - A := by
+        ext1 f
+        simp [Fin.sum_univ_two, kernels, weights, A, B, sub_eq_add_neg]
   have hres : hsSq (B - A) (isHilbertSchmidt_sub hB hA) ≤ c ^ 2 * hsSq A hA := by
     change (∑' i, ‖(B - A) (b i)‖ ^ 2) ≤ c ^ 2 * (∑' i, ‖A (b i)‖ ^ 2)
-    rw [← kernelOp_sub L K hL hK, integralKernelOp_basis_sq volume b,
+    rw [← hsub, integralKernelOp_basis_sq volume b,
       integralKernelOp_basis_sq volume b, ← integral_const_mul]
     apply integral_mono (KernelSections.kernel_sq_integrable volume (hL.sub hK))
       ((KernelSections.kernel_sq_integrable volume hK).const_mul _)
@@ -255,8 +268,7 @@ theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε �
   refine ⟨hres, ?_⟩
   obtain ⟨hG, hbound⟩ := gram_bound hA hB
   refine ⟨hG, fun henergy => ?_⟩
-  change hsSq B hB = hsSq A hA at henergy
-  rw [henergy] at hbound
+  change hsSq B hB ≤ hsSq A hA at henergy
   have he : 0 ≤ hsSq A hA := tsum_nonneg fun _ => sq_nonneg _
   have hr := (Real.sqrt_le_sqrt hres).trans_eq
     (by rw [Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc])
@@ -264,7 +276,9 @@ theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε �
   calc
     _ ≤ _ := hbound
     _ ≤ (Real.sqrt (hsSq A hA) + Real.sqrt (hsSq A hA)) *
-        (c * Real.sqrt (hsSq A hA)) := mul_le_mul_of_nonneg_left hr (by positivity)
+        (c * Real.sqrt (hsSq A hA)) :=
+      mul_le_mul (add_le_add_left (Real.sqrt_le_sqrt henergy) _) hr
+        (Real.sqrt_nonneg _) (by positivity)
     _ = 2 * c * (Real.sqrt (hsSq A hA)) ^ 2 := by ring
     _ = _ := by rw [Real.sq_sqrt he, hcoef]
 

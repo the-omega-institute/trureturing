@@ -34,7 +34,7 @@ private def rejected : Realization signature :=
 
 def residualLaw (V : Realization signature) : Prop :=
   ∀ {a ε : ℝ}, 0 < a → 0 ≤ ε → ε ≤ 1 / 2 →
-    ∀ (lo hi : ℝ) (φ j : ℝ → ℝ), Measurable φ → Measurable j →
+    ∀ (lo hi : ℝ) (φ j : ℝ → ℝ), Measurable j →
       (∀ x, |j x - 1| ≤ ε) →
       (∀ x y, |φ x - φ y - (x - y)| ≤ ε * |x - y|) →
     ∃ (hK : MemLp (slabKernel a lo hi) 2 ((volume : Measure ℝ).prod volume))
@@ -45,7 +45,7 @@ def residualLaw (V : Realization signature) : Prop :=
       let hB := integralKernelOp_hilbertSchmidt volume _ hL
       hsSq (B - A) (isHilbertSchmidt_sub hB hA) ≤ V.readout () ε (hsSq A hA) ∧
       ∃ hG : IsTraceClass (star B * B - star A * A),
-        hsSq B hB = hsSq A hA →
+        hsSq B hB ≤ hsSq A hA →
           traceNorm (star B * B - star A * A) hG ≤
             (4 * ε / (1 - ε)) * hsSq A hA
 
@@ -57,7 +57,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨hK, hL, hres, _⟩ :=
     h (a := 1) (ε := 0) zero_lt_one le_rfl (by norm_num) 0 1 id (fun _ => 1)
-      measurable_id measurable_const (by simp) (by simp)
+      measurable_const (by simp) (by simp)
   have hnonneg : 0 ≤ hsSq
       (integralKernelOp volume _ hL - integralKernelOp volume _ hK)
       (isHilbertSchmidt_sub (integralKernelOp_hilbertSchmidt volume _ hL)
@@ -109,7 +109,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "body", "body", "body", "body",
         "fn", "arg", "arg", "fn"]
