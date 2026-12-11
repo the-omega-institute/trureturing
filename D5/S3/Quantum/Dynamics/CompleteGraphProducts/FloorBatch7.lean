@@ -15,7 +15,7 @@ private def row51 : CertifiedFloorRow :=
 
 private def row52 : CertifiedFloorRow :=
   certifyFloorRow ⟨[3, 3, 4], 14, 48, 445184, 1248000⟩
-    4 [-3, -2, 0, 2, 3, 4] (by decide +kernel)
+    4 [-3, -2, 0, 3, 4] (by decide +kernel)
 
 private def row53 : CertifiedFloorRow :=
   certifyFloorRow ⟨[3, 3, 5], 9, 30, 322560, 737280⟩
@@ -35,7 +35,7 @@ private def row56 : CertifiedFloorRow :=
 
 private def row57 : CertifiedFloorRow :=
   certifyFloorRow ⟨[3, 3, 9], 8, 54, 1022976, 1612800⟩
-    4 [-3, -2, 0, 2, 3, 4] (by decide +kernel)
+    4 [-3, 0, 3, 4] (by decide +kernel)
 
 private def row58 : CertifiedFloorRow :=
   certifyFloorRow ⟨[3, 3, 10], 8, 120, 1296128, 1951488⟩
@@ -43,7 +43,7 @@ private def row58 : CertifiedFloorRow :=
 
 private def row59 : CertifiedFloorRow :=
   certifyFloorRow ⟨[3, 4, 4], 11, 64, 84864, 1200000⟩
-    4 [-3, -2, 0, 2, 3, 4] (by decide +kernel)
+    4 [-3, -2, 0, 3, 4] (by decide +kernel)
 
 private def row60 : CertifiedFloorRow :=
   certifyFloorRow ⟨[3, 4, 5], 8, 80, 317376, 907200⟩

@@ -5,6 +5,8 @@ import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch4
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch5
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch6
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch7
+import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch8
+import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorBatch9
 
 /-! Strict direct-product return floors for the finite arity-four cutoff. -/
 
@@ -13,7 +15,8 @@ set_option autoImplicit false
 namespace D5.S3.Quantum.Dynamics.CompleteGraphProducts
 
 private def certifiedTriples : List CertifiedFloorRow :=
-  floorBatch1 ++ floorBatch2 ++ floorBatch3 ++ floorBatch4 ++ floorBatch5 ++ floorBatch6 ++ floorBatch7
+  floorBatch1 ++ floorBatch2 ++ floorBatch3 ++ floorBatch4 ++ floorBatch5 ++
+    floorBatch8 ++ floorBatch9 ++ floorBatch6 ++ floorBatch7
 
 /-- The strict triple floors in increasing lexicographic order of the shifted orders. -/
 def tripleFloorRows : List FloorRow := certifiedTriples.map Subtype.val

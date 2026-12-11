@@ -126,72 +126,10 @@ private theorem positiveCoeffs_sound {p : List ℤ} (h : positiveCoeffs p = true
     exact add_pos_of_pos_of_nonneg hc
       (mul_nonneg hx (value_nonneg p hx fun v hv => h.2 v (by simp [hv])))
 
-/-- Try sign certification, bisecting the underlying interval at most
-`fuel` times along any path. In the ray coordinate the two maps are
-`x ↦ x/(2+x)` and `x ↦ 1+2x`. -/
-private def checkRay : ℕ → List ℤ → Bool
-  | 0, p => positiveCoeffs p
-  | fuel + 1, p => positiveCoeffs p ||
-      (checkRay fuel (transform 0 1 2 1 p).1 && checkRay fuel (transform 1 2 1 0 p).1)
-
-private theorem checkRay_sound {fuel : ℕ} {p : List ℤ} (h : checkRay fuel p = true)
-    {x : ℝ} (hx : 0 ≤ x) : 0 < value p x := by
-  induction fuel generalizing p x with
-  | zero => exact positiveCoeffs_sound h hx
-  | succ fuel ih =>
-    simp only [checkRay, Bool.or_eq_true, Bool.and_eq_true] at h
-    rcases h with h | ⟨hl, hr⟩
-    · exact positiveCoeffs_sound h hx
-    by_cases hx' : x < 1
-    · let y := 2*x/(1-x)
-      have hy : 0 ≤ y := div_nonneg (by positivity) (by linarith)
-      have hd : 0 < 2 + y := by linarith
-      have hh := ih hl hy
-      rw [(value_transform 0 1 2 1 p y (by push_cast; linarith)).1] at hh
-      simp only [Int.cast_ofNat, Int.cast_one, Int.cast_zero, one_mul, zero_add] at hh
-      have he : y / (2 + y) = x := by
-        dsimp [y]
-        field_simp [ne_of_gt (sub_pos.mpr hx')]
-        ring
-      rw [he] at hh
-      exact (mul_pos_iff_of_pos_left (pow_pos hd _)).mp hh
-    · let y := (x-1)/2
-      have hy : 0 ≤ y := by dsimp [y]; linarith
-      have hh := ih hr hy
-      rw [(value_transform 1 2 1 0 p y (by simp)).1] at hh
-      simp only [Int.cast_ofNat, Int.cast_one, Int.cast_zero, zero_mul, add_zero,
-        one_pow, one_mul, div_one] at hh
-      rwa [show 1 + 2*y = x by dsimp [y]; ring] at hh
-
-/-- Cover `[-1,1)` by the ray transform and check the remaining endpoint
-by evaluating the original polynomial at one. -/
-def check (fuel : ℕ) (p : List ℤ) : Bool :=
-  decide (0 < p.sum) && checkRay fuel (transform (-1) 1 1 1 p).1
-
 private theorem value_one (p : List ℤ) : value p 1 = (p.sum : ℝ) := by
   induction p with
   | nil => simp
   | cons c p ih => simp [ih]
-
-/-- An accepted certificate proves strict positivity including both endpoints. -/
-theorem check_sound {fuel : ℕ} {p : List ℤ} (h : check fuel p = true)
-    {x : ℝ} (hx : x ∈ Set.Icc (-1) 1) : 0 < value p x := by
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  rcases hx.2.eq_or_lt with rfl | hx'
-  · rw [value_one]
-    exact_mod_cast h.1
-  let y := (1+x)/(1-x)
-  have hy : 0 ≤ y := div_nonneg (by linarith [hx.1]) (by linarith)
-  have hd : 0 < 1 + y := by linarith
-  have hh := checkRay_sound h.2 hy
-  rw [(value_transform (-1) 1 1 1 p y (by push_cast; linarith)).1] at hh
-  simp only [Int.cast_neg, Int.cast_one, one_mul] at hh
-  have he : (-1 + y) / (1 + y) = x := by
-    dsimp [y]
-    field_simp [ne_of_gt (sub_pos.mpr hx')]
-    ring
-  rw [he] at hh
-  exact (mul_pos_iff_of_pos_left (pow_pos hd _)).mp hh
 
 private def mass (p : List ℤ) : ℤ := (p.map abs).sum
 
