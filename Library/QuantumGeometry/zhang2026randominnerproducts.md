@@ -24,3 +24,9 @@ the interior of the support.
 The linked Lean module uses this cubic in the ordered real Bloch model. It proves
 explicit signed witnesses for the three labeled edge weights and includes zero
 trace, degenerate edges and the equality boundary.
+
+## Verified locator
+
+DOI: <https://doi.org/10.48550/arXiv.2610.25196>
+
+Source: <https://arxiv.org/html/2610.25196v1#S6.SS2>
