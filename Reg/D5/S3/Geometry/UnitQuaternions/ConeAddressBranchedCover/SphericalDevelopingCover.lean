@@ -64,7 +64,7 @@ abbrev regularArena : Arena where
   signature := signature
   Law R :=
     let f := R.readout () ()
-    IsCoveringMapOn f regularSphere ∧
+    IsCoveringMapOn completedDevelopment regularSphere ∧
       ∀ p ∈ regularSphere, Nonempty ({x : CompletedFrameSpace // f x = p} ≃ Fin 24)
 
 private theorem blank_regular_rejected : ¬ regularArena.Law blank := by
@@ -88,12 +88,12 @@ abbrev axisArena : Arena where
     Nonempty (AxisValues ≃ Fin 6) ∧
       ∀ (axis : Corner) (sign : Bool),
         Nonempty ({p : CompletedFrameSpace // f p = signedUnit axis sign} ≃ Fin 8) ∧
-        ∀ (p : CompletedFrameSpace), f p = signedUnit axis sign →
+        ∀ (p : CompletedFrameSpace), completedDevelopment p = signedUnit axis sign →
           IsOpen (capComponent axis sign p) ∧ IsOpen (sphereAxisCap axis sign) ∧
             ∃ (source : capComponent axis sign p ≃ₜ SignedHalfDiamond)
               (target : sphereAxisCap axis sign ≃ₜ SignedHalfDiamond),
-              ∀ x, ∃ inTarget : f x.val ∈ sphereAxisCap axis sign,
-                target ⟨f x.val,inTarget⟩ = radialConeThree (source x)
+              ∀ x, ∃ inTarget : completedDevelopment x.val ∈ sphereAxisCap axis sign,
+                target ⟨completedDevelopment x.val,inTarget⟩ = radialConeThree (source x)
 
 private theorem blank_axis_rejected : ¬ axisArena.Law blank := by
   intro holds
@@ -132,7 +132,6 @@ def regularAudit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[
-      { path := #["fn", "arg", "fn", "arg"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
       { path := #["arg", "body", "body", "arg", "fn", "arg", "arg", "body", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -162,11 +161,7 @@ def axisAudit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[
-      { path := #["arg", "body", "body", "fn", "arg", "arg", "fn", "arg", "arg", "body", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "body", "arg", "body", "domain", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "body", "arg", "body", "body", "arg", "arg", "arg", "body", "arg", "body", "body", "fn", "arg", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "body", "arg", "body", "body", "arg", "arg", "arg", "body", "arg", "body", "body", "arg", "domain", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "body", "arg", "body", "body", "arg", "arg", "arg", "body", "arg", "body", "body", "arg", "body", "fn", "arg", "arg", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+      { path := #["arg", "body", "body", "fn", "arg", "arg", "fn", "arg", "arg", "body", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
