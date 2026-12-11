@@ -9,6 +9,8 @@
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.DevelopingTransport
 import Mathlib.Data.Fintype.Perm
 
+/-! Closed chart walks give a lower bound on the size of a single-valued lift. -/
+
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.MinimumDevelopingSheetCount
 
 open CellGluing DevelopingTransport
