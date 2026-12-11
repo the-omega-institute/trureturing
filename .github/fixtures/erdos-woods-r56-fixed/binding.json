@@ -1,0 +1,65 @@
+{
+  "head": "a7590c3d31a2a71725945a4b916026ad83600b1e",
+  "base": "7447abd4ba80f308e5e2a094f46a3fb312da21ce",
+  "release": {
+    "tag": "erdos-woods-v0.1.0-alpha.1.pr.3236",
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/erdos-woods-v0.1.0-alpha.1.pr.3236",
+    "source": "6dcaaf0ca6e5fe2550c3af47be2c184505c2a000",
+    "files": {
+      "trureturing-erdos-woods-linux-x86_64.tar.gz": "dea38ff03fdaaf896bb83dfade6ab6cde629a91b8d048065e7a5aefc1f49fbd4",
+      "trureturing-erdos-woods-linux-aarch64.tar.gz": "8743302b6db5bed00d3b2c745c6cb2c51b3964e10ecbaafbabfc1993312844b9",
+      "trureturing-erdos-woods-macos-aarch64.tar.gz": "71613277f03052f20bc4788ff5e35b61f84c342ccfb3edbcad9f2eb7469efd51"
+    },
+    "binaries": {
+      "trureturing-erdos-woods-linux-x86_64.tar.gz": "89a952ca0996e6c5b0c06dfb53ab7379261ab3432a9fdd8749b97f9eb5454295",
+      "trureturing-erdos-woods-linux-aarch64.tar.gz": "857013fe729c92f6aa2bd6dd929a8e2fae4566c6bd3c886b8079b43a16c6dd4b",
+      "trureturing-erdos-woods-macos-aarch64.tar.gz": "bb61c40a5b22d27b8504ed6b213806fc47ac87e7923deedc5af9a3d364ee7d92"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48812062939/job/150077783169",
+        "artifact": 16538662180,
+        "digest": "sha256:f362dcb3fb8441e51dcdef8a7438c6b361cd307ff10dd641c298fde70ef958a0",
+        "proof": true
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48812062939/job/150077783879",
+        "artifact": 16537815786,
+        "digest": "sha256:7967aadf6b7c4497ee5a5f062d0fc5ae1bba579d22c69d434543fbad8a620553",
+        "proof": false
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48812062939/job/150077783920",
+        "artifact": 16537905691,
+        "digest": "sha256:dd0214296f3a077c3c5e2bd9d5c5b2cb57ff429114bc146f0b0a56b718376ea5",
+        "proof": true
+      }
+    },
+    "run": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48812062939"
+  },
+  "preview": {
+    "version": "v0.1.1-pr.434.407.ga50a76303fd1",
+    "sha256": "a08ffebebb51bdd96373b3704a99c6acdf7d04cbf1cb52d9962e52715c427656",
+    "source_sha": "a50a76303fd1d870f885f4145d5b9b90c3590350",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.434.407.ga50a76303fd1"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.434.407.ga50a76303fd1",
+    "sha256": "a08ffebebb51bdd96373b3704a99c6acdf7d04cbf1cb52d9962e52715c427656",
+    "source_sha": "a50a76303fd1d870f885f4145d5b9b90c3590350",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 866073341,
+  "profile": "21765a02e0979d3bf99f2a6516cd8916b673e59b6e09fbe647deeec418684316",
+  "old_guide": "8de2aa398e4258a413ef774b2f07a1d515958c1e14edc8489e5862dabebfccdc",
+  "new_guide": "61f0b8f6e773996d91ea68bd87823c0d4405d145f99b38cc5f9b96db49f4f4a9",
+  "c_sha": "cacb14e7d389939ccabf07b5aaea433d377206552ce9ac228fd1bf539dfdba05"
+}
