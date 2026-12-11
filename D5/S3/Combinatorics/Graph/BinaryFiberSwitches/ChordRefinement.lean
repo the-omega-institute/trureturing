@@ -17,7 +17,6 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.BinaryFiberSwitches
 
 open Transportation.SupportedBooleanCycles
-local notation "flip" => Transportation.SupportedBooleanCycles.flip
 universe u v
 variable {U : Type u} {V : Type v}
 noncomputable section
@@ -67,7 +66,7 @@ private theorem flip_twice (w : Cycle U V) (M : Table U V) :
     flip w (flip w M) = M := by
   classical
   funext a b
-  by_cases h : (a,b) ∈ cells w <;> simp [flip, h]
+  by_cases h : (a,b) ∈ cells w <;> simp [Transportation.SupportedBooleanCycles.flip, h]
 
 private theorem flip_alternating {w : Cycle U V} {M : Table U V} {p : Bool}
     (h : Alternating w M p) : Alternating w (flip w M) (!p) := by
@@ -75,7 +74,8 @@ private theorem flip_alternating {w : Cycle U V} {M : Table U V} {p : Bool}
   intro i
   have hr := red_mem w i
   have hb := blue_mem w i
-  simp [flip, cells, hr, hb, (h i).1, (h i).2]
+  simp only [Transportation.SupportedBooleanCycles.flip, cells, Finset.mem_union,
+    hr, hb, true_or, or_true, ↓reduceIte, (h i).1, (h i).2, Bool.not_not]
 
 private theorem flip_supported {E : U → V → Prop} {w : Cycle U V} {M : Table U V}
     (ha : CycleAllowed E w) (hs : Supported E M) : Supported E (flip w M) := by
@@ -89,7 +89,8 @@ private theorem flip_supported {E : U → V → Prop} {w : Cycle U V} {M : Table
     · obtain ⟨i, _, he⟩ := Finset.mem_image.mp h
       cases he
       exact (ha i).2
-  · exact hs a b (by simpa [flip, hc] using ht)
+  · exact hs a b (by simpa only [Transportation.SupportedBooleanCycles.flip,
+      if_neg hc] using ht)
 
 private theorem alternating_margins [Fintype U] [Fintype V]
     {w : Cycle U V} {M : Table U V} {p : Bool}
@@ -141,7 +142,7 @@ private theorem cut_flip_commute {w L R : Cycle U V} {e : U × V}
     have hx := h.shared (a,b) <;> have hc := h.cover (a,b) <;>
     by_cases hl : (a,b) ∈ cells L <;> by_cases hr : (a,b) ∈ cells R <;>
     by_cases he : (a,b) = e <;>
-    simp_all [flip]
+    simp_all [Transportation.SupportedBooleanCycles.flip]
 
 private theorem cut_left_ready {w L R : Cycle U V} {e : U × V}
     {M : Table U V} {p : Bool} (h : ChordCut w L R e) (hp : Alternating w M p)
@@ -179,19 +180,21 @@ private theorem cut_right_after_left {w L R : Cycle U V} {e : U × V}
     have hnl : (R.row i, R.col i) ∉ cells L := by
       intro hl
       exact hn ((h.shared _).mp ⟨hl, Finset.mem_union_left _ hx⟩)
-    simpa [flip, hnl] using alternating_red hp hxw
+    simpa only [Transportation.SupportedBooleanCycles.flip, if_neg hnl] using
+      alternating_red hp hxw
   · have hx := blue_mem R i
     by_cases hh : (R.row i, R.col (finRotate R.k i)) = e
     · have hl : (R.row i, R.col (finRotate R.k i)) ∈ cells L :=
         hh.symm ▸ Finset.mem_union_left _ h.left_chord
       have hb : M (R.row i) (R.col (finRotate R.k i)) = p := by
         simpa only [← hh] using he
-      simp [flip, hl, hb]
+      simp only [Transportation.SupportedBooleanCycles.flip, if_pos hl, hb]
     · have hnl : (R.row i, R.col (finRotate R.k i)) ∉ cells L := by
         intro hl
         exact hh ((h.shared _).mp ⟨hl, Finset.mem_union_right _ hx⟩)
       have hxw := (h.right_blue _ hx).resolve_left hh
-      simpa [flip, hnl] using alternating_blue hp hxw
+      simpa only [Transportation.SupportedBooleanCycles.flip, if_neg hnl] using
+        alternating_blue hp hxw
 
 private theorem cut_left_after_right {w L R : Cycle U V} {e : U × V}
     {M : Table U V} {p : Bool} (h : ChordCut w L R e) (hp : Alternating w M p)
@@ -204,11 +207,12 @@ private theorem cut_left_after_right {w L R : Cycle U V} {e : U × V}
     · have hr : (L.row i, L.col i) ∈ cells R :=
         hh.symm ▸ Finset.mem_union_right _ h.right_chord
       have hb : M (L.row i) (L.col i) = !p := by simpa only [← hh] using he
-      simp [flip, hr, hb]
+      simp only [Transportation.SupportedBooleanCycles.flip, if_pos hr, hb, Bool.not_not]
     · have hnr : (L.row i, L.col i) ∉ cells R := by
         intro hr
         exact hh ((h.shared _).mp ⟨Finset.mem_union_left _ hx, hr⟩)
-      simpa [flip, hnr] using alternating_red hp ((h.left_red _ hx).resolve_left hh)
+      simpa only [Transportation.SupportedBooleanCycles.flip, if_neg hnr] using
+        alternating_red hp ((h.left_red _ hx).resolve_left hh)
   · have hx := blue_mem L i
     have hxw := h.left_blue hx
     have hn : (L.row i, L.col (finRotate L.k i)) ≠ e := by
@@ -219,7 +223,8 @@ private theorem cut_left_after_right {w L R : Cycle U V} {e : U × V}
     have hnr : (L.row i, L.col (finRotate L.k i)) ∉ cells R := by
       intro hr
       exact hn ((h.shared _).mp ⟨Finset.mem_union_right _ hx, hr⟩)
-    simpa [flip, hnr] using alternating_blue hp hxw
+    simpa only [Transportation.SupportedBooleanCycles.flip, if_neg hnr] using
+      alternating_blue hp hxw
 
 /-- A chord cut is binary safe in one of the two orders. The shared chord is
 restored, and the composed endpoint is exactly the original native cycle flip. -/
