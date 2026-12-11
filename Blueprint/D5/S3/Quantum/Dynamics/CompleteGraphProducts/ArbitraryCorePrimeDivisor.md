@@ -8,7 +8,7 @@ A shifted order is the order of a complete graph minus one. Let E be the finite 
 
 **Theorem 1.1 (A common positive return floor from coprimality of the core).**
 
-$$\forall p \in \mathbb{N}, \forall E,B \in \operatorname{List}\left(\mathbb{N}\right), (\operatorname{Prime}\left(p\right) \land (\forall b \in E, 2 \le b) \land (\forall b \in B, 2 \le b) \land \operatorname{Append}\left(E, B\right) \neq [] \land (\forall b \in B, p \mid b) \land \operatorname{IsCoprime}\left(\operatorname{Red}\left(p, \operatorname{P}\left(E\right)\right), \operatorname{Red}\left(p, \operatorname{Rev}\left(\operatorname{P}\left(E\right)\right)\right)\right)) \Rightarrow \exists C \in \mathbb{R}, 0 < C \land (\forall a \in \mathbb{N}, \forall L \in \operatorname{List}\left(\mathbb{N}\right), \operatorname{Perm}\left(\operatorname{Append}\left(L, [a]\right), \operatorname{Append}\left(E, B\right)\right) \Rightarrow \forall u \in \operatorname{V}\left(a, L\right), \forall t \in \mathbb{R}, C \le \left\lVert \operatorname{A}\left(\operatorname{G}\left(a, L\right), u, t\right) \right\rVert)$$
+$$\forall p \in \mathbb{N}, \forall E,B \in \operatorname{List}\left(\mathbb{N}\right), (\operatorname{Prime}\left(p\right) \land (\forall b \in E, 2 \le b) \land (\forall b \in B, 2 \le b) \land (\forall b \in B, p \mid b) \land \operatorname{IsCoprime}\left(\operatorname{Red}\left(p, \operatorname{P}\left(E\right)\right), \operatorname{Red}\left(p, \operatorname{Rev}\left(\operatorname{P}\left(E\right)\right)\right)\right)) \Rightarrow \exists C \in \mathbb{R}, 0 < C \land (\forall a \in \mathbb{N}, \forall L \in \operatorname{List}\left(\mathbb{N}\right), \operatorname{Perm}\left(\operatorname{Append}\left(L, [a]\right), \operatorname{Append}\left(E, B\right)\right) \Rightarrow \forall u \in \operatorname{V}\left(a, L\right), \forall t \in \mathbb{R}, C \le \left\lVert \operatorname{A}\left(\operatorname{G}\left(a, L\right), u, t\right) \right\rVert)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteGraphProducts/ArbitraryCorePrimeDivisor.productGraph_floor_of_coprime_core` (`✓ std3`). ∎
 
@@ -17,6 +17,8 @@ $$\forall p \in \mathbb{N}, \forall E,B \in \operatorname{List}\left(\mathbb{N}\
 *Acknowledgement.* Karen Meagher, Hermie Monterde, Tung T. Nguyen (2026). *Sedentariness in Cayley graphs*. DOI: [10.48550/arXiv.2611.00567](https://doi.org/10.48550/arXiv.2611.00567). URL: <https://arxiv.org/abs/2611.00567v1>.
 
 *Commentary.*
+
+When E and B are both empty, no list ending in [a] permutes their concatenation. Any positive bound then satisfies the same implication.
 
 At a shifted order b divisible by p, the numerator recurrence reduces to substitution of X^b for X. Monicity and the degree bound for the other term give the same substitution for the reciprocal. Applying each substitution to a Bézout identity transports coprimality from the core to the entire list with B in front.
 
