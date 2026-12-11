@@ -190,13 +190,13 @@ end EvenRead
 
 namespace EvenRational
 
-/-- Parameters: the multiplier `lam` and the rational start `ρ`. State: the word `l`. -/
+/-- Parameters: the multiplier `lam` and the word `l`. State: the rational start `ρ`. -/
 abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℝ, ℚ) (fun _ => List Bool) (fun _ => ℝ)
+  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℝ, List Bool) (fun _ => ℚ) (fun _ => ℝ)
 
 /-- The backward reading `back (1 / lam) ρ l`. -/
 def actual : Realization family :=
-  realize family (fun _ p l => back (1 / p.1) (p.2 : ℝ) l) (fun e => nomatch e)
+  realize family (fun _ p ρ => back (1 / p.1) (ρ : ℝ) p.2) (fun e => nomatch e)
 
 private def rejected : Realization family :=
   realize family (fun _ _ _ => 3) (fun e => nomatch e)
@@ -204,7 +204,7 @@ private def rejected : Realization family :=
 abbrev arena : Arena where
   signature := family
   Law R := ∀ {lam : ℝ}, IsIntegral ℤ lam → 0 < lam → lam < 1 → ∀ {l : List Bool}, EvenWord l →
-    ∀ {r ρ : ℚ}, 0 ≤ ρ → ρ ≤ 2 → 2 < r → R.readout () ⟨lam, ρ⟩ l ≠ (r : ℝ)
+    ∀ {r ρ : ℚ}, 0 ≤ ρ → ρ ≤ 2 → 2 < r → R.readout () ⟨lam, l⟩ ρ ≠ (r : ℝ)
 
 /-- With the constant reading `3`, the empty word with `ρ = 0` and `r = 3` would give `3 ≠ 3`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
@@ -215,8 +215,8 @@ theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
-  refine ⟨⟨1, 0⟩, [], [true], ?_⟩
-  change back (1 / (1 : ℝ)) ((0 : ℚ) : ℝ) [] ≠ back (1 / (1 : ℝ)) ((0 : ℚ) : ℝ) [true]
+  refine ⟨⟨1, []⟩, 0, 1, ?_⟩
+  change back (1 / (1 : ℝ)) ((0 : ℚ) : ℝ) [] ≠ back (1 / (1 : ℝ)) ((1 : ℚ) : ℝ) []
   norm_num [back]
 
 def source : Registration arena (type_of% @evenWord_not_rational) where
@@ -251,11 +251,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
     definition := none
-    coordinates := #[0, 7]
+    coordinates := #[0, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "fn", "arg"]
-      stateBinder := 4
+      stateBinder := 7
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
