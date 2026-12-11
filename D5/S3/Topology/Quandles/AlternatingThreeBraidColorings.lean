@@ -291,11 +291,10 @@ private theorem geometricSum_kernel_finrank (t : Kˣ) (n : ℕ) :
 /-- Exact closed-coloring count for every natural power of the alternating three-strand word. -/
 theorem coloring_count_eq [Finite K] (t : Kˣ) (n : ℕ) :
     letI := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
-    coloringCount K ⟨⟨3, by decide⟩, alternatingWord ^ n⟩ =
+    Nat.card (ClosedColorings K (alternatingWord ^ n)) =
       Nat.card K ^ (1 + (IsBezout.gcd (differencePolynomial t)
         (∑ j ∈ Finset.range n, X ^ j)).natDegree) := by
   let := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
-  unfold coloringCount
   rw [Nat.card_congr (closedColoringEquiv t n), Nat.card_prod,
     Module.natCard_eq_pow_finrank (K := K) (V := LinearMap.ker (geometricSum t n)),
     geometricSum_kernel_finrank, pow_add, pow_one]
@@ -326,8 +325,8 @@ private theorem closedColorings_card_eq_full_iff [Finite K] (t : Kˣ) (n : ℕ) 
 /-- The positive count sequence has precisely the multiples of the Artin action's order as periods. -/
 theorem coloring_count_period_iff [Finite K] (t : Kˣ) (k : ℕ) :
     letI := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
-    (∀ n > 0, coloringCount K ⟨⟨3, by decide⟩, alternatingWord ^ (n + k)⟩ =
-      coloringCount K ⟨⟨3, by decide⟩, alternatingWord ^ n⟩) ↔
+    (∀ n > 0, Nat.card (ClosedColorings K (alternatingWord ^ (n + k))) =
+      Nat.card (ClosedColorings K (alternatingWord ^ n))) ↔
       orderOf (braidAction K 3 alternatingWord) ∣ k := by
   let := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
   let M := braidAction K 3 alternatingWord
@@ -343,7 +342,6 @@ theorem coloring_count_period_iff [Finite K] (t : Kˣ) (k : ℕ) :
     change M ^ (m + k) = 1 at hp
     simpa only [pow_add, hm, one_mul] using hp
   · intro hk n _
-    unfold coloringCount
     apply Nat.card_congr ((Equiv.refl (Fin 3 → K)).subtypeEquiv ?_)
     intro c
     change braidAction K 3 (alternatingWord ^ (n + k)) c = c ↔
@@ -440,7 +438,7 @@ private theorem sub_one_sq_dvd_geom_two [CharP K 2] (n : ℕ) :
 theorem coloring_count_trace_two [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (t : Kˣ) (ht : 1 - (t : K) - (↑t⁻¹ : K) = 2) (n : ℕ) :
     letI := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
-    coloringCount K ⟨⟨3, by decide⟩, alternatingWord ^ n⟩ =
+    Nat.card (ClosedColorings K (alternatingWord ^ n)) =
       if p = 2 then
         if 4 ∣ n then Nat.card K ^ 3 else if 2 ∣ n then Nat.card K ^ 2 else Nat.card K
       else if p ∣ n then Nat.card K ^ 3 else Nat.card K := by
@@ -514,7 +512,7 @@ private theorem neg_one_sq_dvd_geom_iff {p : ℕ} [Fact p.Prime] [CharP K p]
 theorem coloring_count_trace_neg_two [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (hp : p ≠ 2) (t : Kˣ) (ht : 1 - (t : K) - (↑t⁻¹ : K) = -2) (n : ℕ) :
     letI := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
-    coloringCount K ⟨⟨3, by decide⟩, alternatingWord ^ n⟩ =
+    Nat.card (ClosedColorings K (alternatingWord ^ n)) =
       if 2 ∣ n then if p ∣ n then Nat.card K ^ 3 else Nat.card K ^ 2 else Nat.card K := by
   let := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
   classical
@@ -553,7 +551,7 @@ theorem coloring_count_separable [Finite K] (t : Kˣ) (n : ℕ)
     (a : L) (hsep : (differencePolynomial t).Separable)
     (ha : ((differencePolynomial t).map (algebraMap K L)).IsRoot a) :
     letI := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
-    coloringCount K ⟨⟨3, by decide⟩, alternatingWord ^ n⟩ =
+    Nat.card (ClosedColorings K (alternatingWord ^ n)) =
       if orderOf a ∣ n then Nat.card K ^ 3 else Nat.card K := by
   let := affineQuandle (LinearEquiv.smulOfUnit (M := K) t)
   let f := differencePolynomial t
