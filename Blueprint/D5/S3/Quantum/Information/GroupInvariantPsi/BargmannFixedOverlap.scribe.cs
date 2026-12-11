@@ -8,6 +8,9 @@ internal sealed class BargmannFixedOverlapDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.";
 
+    private static readonly LibraryNoteRef Zhang =
+        LibraryNoteRef.Create("D5/L/Quantum/zhang2026randominnerproducts");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Fixed oriented Bargmann traces have exact labeled edge fibers and overlap intervals.",
         H("Squared overlaps at fixed oriented Bargmann trace"), Blocks(
@@ -38,25 +41,30 @@ internal sealed class BargmannFixedOverlapDocument : IScribeDocumentDefinition
                 "For u>0 the cubic inequality is the quadratic discriminant condition. The sum is "
                 + "nonnegative and at most two, and (1−v)(1−t)=((x−u)²+y²)/u. These inequalities keep "
                 + "both roots in the edge interval. The zero-edge realization follows from the labeled fiber.",
-                "Lin Zhang, arXiv:2610.25196v1, Propositions 6.1 and 6.2, gives the conditional elliptical "
-                + "support and its union. The labeled inverse here uses the chapter's ordered real Bloch vectors."),
-            Entry("bargmann-fixed-overlap-roots", "Unique interval endpoints", "nonzero_overlap_interval",
+                "Zhang, Section 6.2, Equation (6.7), gives the cubic governing the conditional ellipse. "
+                + "The present criterion includes the orthogonal and coincident cases and the real-part guard."),
+            Entry("bargmann-fixed-overlap-roots", "Unique interval endpoints", "overlap_interval",
                 DescribeRole.Theorem,
-                "Assume z is nonzero and realized. With g(u)=u(S−u)², the lower endpoint is the unique "
+                "Assume z is realized. With g(u)=u(S−u)², the lower endpoint is the unique "
                 + "root of g(u)=4w in [0,S/3], and the upper endpoint is the unique root in "
                 + "[S/3,min(1,S)]. All and only the weights in the closed interval between them are realized. "
                 + "The cubic increases strictly on the first branch and decreases strictly on the second "
-                + "when that branch has positive length."),
+                + "when that branch has positive length. At z=0 the endpoints are 0 and 1. "
+                + "Zhang uses the interior root interval in the proof of Theorem 6.3."),
             Entry("bargmann-fixed-overlap-equal", "Equal edges at the threshold", "equal_edges_at_threshold",
                 DescribeRole.Theorem,
-                "For a realized trace with 27w=S³ the only labeled edge triple is (S/3,S/3,S/3). "
-                + "The factorization 4S³−27g(u)=(S−3u)²(4S−3u) forces the equality. "
+                "If x≤1 and 27w=S³, the only labeled edge triple is (S/3,S/3,S/3). "
+                + "The factorization 4S³−27g(u)=(S−3u)²(4S−3u) forces equality. "
+                + "The signed Bloch reconstruction realizes the equal weights. "
                 + "For the octant value (1+i)/4, the existing coordinate witness attains the trace and "
                 + "the equality forces all three squared overlaps to be 1/2."))));
 
     private static DocumentBlock Entry(string id, string title, string declaration, DescribeRole role,
         params string[] paragraphs) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + declaration),
-            H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            H(title), StatementSource.WithoutFormula(),
+            declaration is "first_overlap_iff" or "overlap_interval"
+                ? AssessedProvenance.FromRepo(Zhang)
+                : AssessedProvenance.FromRepo(),
             Blocks(paragraphs.Select(p => Paragraph(Text(p))).ToArray()), role);
 }

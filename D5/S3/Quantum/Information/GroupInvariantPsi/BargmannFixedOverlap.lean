@@ -209,9 +209,9 @@ private theorem cubic_strictAnti (S : ℝ) (hS : 0 < S) :
     linarith
   nlinarith only [mul_pos (sub_pos.mpr hab) hp]
 
-/-- For a nonzero realized trace the two unique branch roots bound exactly
+/-- For a realized trace the two unique branch roots bound exactly
 the possible first overlaps. Each branch includes the peak. -/
-theorem nonzero_overlap_interval (z : ℂ) (hz : z ≠ 0)
+theorem overlap_interval (z : ℂ)
     (hsupport : ∃ u v t, Realizes z u v t) :
     let S := 1 + 2 * z.re
     let w := z.re ^ 2 + z.im ^ 2
@@ -225,18 +225,17 @@ theorem nonzero_overlap_interval (z : ℂ) (hz : z ≠ 0)
   obtain ⟨hu01, huS, hx, hgu⟩ := (first_overlap_iff z u).mp ⟨v, t, hu⟩
   change u ≤ S at huS
   change 4 * w ≤ g u at hgu
-  have hw : 0 < w := by
-    have he : Complex.normSq z ≠ 0 := fun h => hz (Complex.normSq_eq_zero.mp h)
-    simpa [w, Complex.normSq_apply, pow_two] using
-      lt_of_le_of_ne (Complex.normSq_nonneg z) (Ne.symm he)
+  have hw : 0 ≤ w := by positivity
   have hS : 0 < S := by
-    have hu0 : 0 < u := by
-      rcases eq_or_lt_of_le hu01.1 with h | h
-      · rw [← h] at hgu
-        dsimp [g] at hgu
-        linarith
-      · exact h
-    exact hu0.trans_le huS
+    by_contra! h
+    have hz : S = 0 := le_antisymm h (hu01.1.trans huS)
+    have hu0 : u = 0 := le_antisymm (huS.trans hz.le) hu01.1
+    have hw0 : w = 0 := by
+      simp [g, hu0] at hgu
+      linarith
+    have hx0 : z.re = 0 := by dsimp [w] at hw0; nlinarith [sq_nonneg z.im]
+    dsimp [S] at hz
+    linarith
   have hSm : S/3 ≤ min 1 S := le_min (by dsimp [S]; linarith) (by linarith)
   have hpeak : 4 * w ≤ g (S/3) := by
     have h := cubic_le_peak hS.le huS
@@ -290,9 +289,9 @@ theorem nonzero_overlap_interval (z : ℂ) (hz : z ≠ 0)
       · rw [← hhe]
         exact ha.antitoneOn ⟨hq', hbound⟩ hh hq.2
 
-/-- At the cubic maximum the entire labeled fiber consists of the equal - edge triple.
-The support hypothesis also includes the coincident value. -/
-theorem equal_edges_at_threshold (z : ℂ) (hsupport : ∃ u v t, Realizes z u v t)
+/-- At the cubic maximum the entire labeled fiber consists of the equal-edge triple.
+The real-part cap includes the coincident value. -/
+theorem equal_edges_at_threshold (z : ℂ) (hx : z.re ≤ 1)
     (hmax : 27 * (z.re ^ 2 + z.im ^ 2) = (1 + 2 * z.re) ^ 3) (u v t : ℝ) :
     Realizes z u v t ↔
       u = (1 + 2 * z.re)/3 ∧ v = (1 + 2 * z.re)/3 ∧ t = (1 + 2 * z.re)/3 := by
@@ -325,8 +324,14 @@ theorem equal_edges_at_threshold (z : ℂ) (hsupport : ∃ u v t, Realizes z u v
       first ((labeled_edges_iff z c a b).mpr ⟨hc, ha, hb, by linarith, by linear_combination hp⟩)⟩
   refine ⟨all, ?_⟩
   rintro ⟨rfl, rfl, rfl⟩
-  obtain ⟨a, b, c, h⟩ := hsupport
-  obtain ⟨rfl, rfl, rfl⟩ := all h
-  exact h
+  let S := 1 + 2 * z.re
+  change 27 * (z.re ^ 2 + z.im ^ 2) = S ^ 3 at hmax
+  have hS : 0 ≤ S := (Odd.pow_nonneg_iff (a := S) (by decide : Odd 3)).mp (by
+    rw [← hmax]
+    positivity)
+  have hmem : S/3 ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨by positivity, by dsimp [S]; linarith⟩
+  exact (labeled_edges_iff z _ _ _).mpr
+    ⟨hmem, hmem, hmem, by ring, by linear_combination -hmax / 27⟩
 
 end D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap

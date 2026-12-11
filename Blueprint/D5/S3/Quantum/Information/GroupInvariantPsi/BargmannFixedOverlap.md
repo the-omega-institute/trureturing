@@ -50,25 +50,29 @@ Lean statement: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverla
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Lin Zhang (2026). *Exact probability laws of random inner products: Dirichlet splines, overlaps, uncertainty, and Bargmann invariants*. DOI: [10.48550/arXiv.2610.25196](https://doi.org/10.48550/arXiv.2610.25196). URL: <https://arxiv.org/html/2610.25196v1#S6.SS2>.
+
 *Commentary.*
 
 A first edge u is possible exactly when 0≤u≤1, u≤S, x≤1 and 4w≤u(S−u)². When 0≤u<1 the other inequalities imply x≤1. For u=1 the trace must be real and belong to [0,1]. For example, z=2 and u=1 satisfy the other inequalities and violate x≤1.
 
 For u>0 the cubic inequality is the quadratic discriminant condition. The sum is nonnegative and at most two, and (1−v)(1−t)=((x−u)²+y²)/u. These inequalities keep both roots in the edge interval. The zero-edge realization follows from the labeled fiber.
 
-Lin Zhang, arXiv:2610.25196v1, Propositions 6.1 and 6.2, gives the conditional elliptical support and its union. The labeled inverse here uses the chapter's ordered real Bloch vectors.
+Zhang, Section 6.2, Equation (6.7), gives the cubic governing the conditional ellipse. The present criterion includes the orthogonal and coincident cases and the real-part guard.
 
 **Theorem 1.5 (Unique interval endpoints).**
 
-Lean statement: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.nonzero_overlap_interval`
+Lean statement: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.overlap_interval`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.nonzero_overlap_interval` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.overlap_interval` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Lin Zhang (2026). *Exact probability laws of random inner products: Dirichlet splines, overlaps, uncertainty, and Bargmann invariants*. DOI: [10.48550/arXiv.2610.25196](https://doi.org/10.48550/arXiv.2610.25196). URL: <https://arxiv.org/html/2610.25196v1#S6.SS2>.
+
 *Commentary.*
 
-Assume z is nonzero and realized. With g(u)=u(S−u)², the lower endpoint is the unique root of g(u)=4w in [0,S/3], and the upper endpoint is the unique root in [S/3,min(1,S)]. All and only the weights in the closed interval between them are realized. The cubic increases strictly on the first branch and decreases strictly on the second when that branch has positive length.
+Assume z is realized. With g(u)=u(S−u)², the lower endpoint is the unique root of g(u)=4w in [0,S/3], and the upper endpoint is the unique root in [S/3,min(1,S)]. All and only the weights in the closed interval between them are realized. The cubic increases strictly on the first branch and decreases strictly on the second when that branch has positive length. At z=0 the endpoints are 0 and 1. Zhang uses the interior root interval in the proof of Theorem 6.3.
 
 **Theorem 1.6 (Equal edges at the threshold).**
 
@@ -80,7 +84,7 @@ Lean statement: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverla
 
 *Commentary.*
 
-For a realized trace with 27w=S³ the only labeled edge triple is (S/3,S/3,S/3). The factorization 4S³−27g(u)=(S−3u)²(4S−3u) forces the equality. For the octant value (1+i)/4, the existing coordinate witness attains the trace and the equality forces all three squared overlaps to be 1/2.
+If x≤1 and 27w=S³, the only labeled edge triple is (S/3,S/3,S/3). The factorization 4S³−27g(u)=(S−3u)²(4S−3u) forces equality. The signed Bloch reconstruction realizes the equal weights. For the octant value (1+i)/4, the existing coordinate witness attains the trace and the equality forces all three squared overlaps to be 1/2.
 
 ## References
 
@@ -88,6 +92,6 @@ For a realized trace with 27w=S³ the only labeled edge triple is (S/3,S/3,S/3).
 - Truth anchor: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.equal_edges_at_threshold`
 - Truth anchor: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.first_overlap_iff`
 - Truth anchor: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.labeled_edges_iff`
-- Truth anchor: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.nonzero_overlap_interval`
+- Truth anchor: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.overlap_interval`
 - Truth anchor: `D5/S3/Quantum/Information/GroupInvariantPsi/BargmannFixedOverlap.squaredOverlap`
 - Dependency: [D5/S3/Quantum/Information/GroupInvariantPsi/C129QubitBargmann](C129QubitBargmann.md)

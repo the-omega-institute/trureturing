@@ -8,7 +8,7 @@ namespace Reg.D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap
 
 open _root_.D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open LeanInformationAudit Matrix
+open LeanInformationAudit
 
 abbrev signature : Signature where
   Params := Unit
@@ -28,11 +28,7 @@ private def allEdges : Realization signature :=
 
 private theorem octant_edges (u v t : ℝ) :
     Realizes ((1 + Complex.I) / 4) u v t ↔ u = 1 / 2 ∧ v = 1 / 2 ∧ t = 1 / 2 := by
-  have ho : Realizes ((1 + Complex.I) / 4) (1 / 2) (1 / 2) (1 / 2) := by
-    refine ⟨![0, 0, 1], ![1, 0, 0], ![0, 1, 0], ?_⟩
-    norm_num [dotProduct, Fin.sum_univ_three, squaredOverlap,
-      _root_.D5.S3.Quantum.Information.GroupInvariantPsi.C129QubitBargmann.explicit_qubit_orientation.1]
-  have he := equal_edges_at_threshold ((1 + Complex.I) / 4) ⟨_, _, _, ho⟩
+  have he := equal_edges_at_threshold ((1 + Complex.I) / 4) (by norm_num)
     (by norm_num : 27 * (((1 + Complex.I) / 4).re ^ 2 +
       ((1 + Complex.I) / 4).im ^ 2) = (1 + 2 * ((1 + Complex.I) / 4).re) ^ 3) u v t
   norm_num at he
@@ -166,7 +162,7 @@ def firstRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
 
 abbrev intervalArena : Arena where
   signature := signature
-  Law R := ∀ z, z ≠ 0 → (∃ u v t, Realizes z u v t) →
+  Law R := ∀ z, (∃ u v t, Realizes z u v t) →
     let S := 1 + 2 * z.re
     let w := z.re ^ 2 + z.im ^ 2
     let g := fun u : ℝ => u * (S - u) ^ 2
@@ -177,22 +173,22 @@ abbrev intervalArena : Arena where
 
 private theorem interval_fails : ¬ intervalArena.Law allEdges := by
   intro h
-  obtain ⟨l, r, _, _, hr⟩ := h 1 one_ne_zero ⟨1, 1, 1, (labeled_edges_iff 1 1 1 1).mpr (by norm_num)⟩
+  obtain ⟨l, r, _, _, hr⟩ := h 1 ⟨1, 1, 1, (labeled_edges_iff 1 1 1 1).mpr (by norm_num)⟩
   have he := ((hr (r + 1)).mp ⟨0, 0, trivial⟩).2
   linarith
 
-def intervalEvidence : Registration intervalArena (type_of% (@nonzero_overlap_interval)) :=
+def intervalEvidence : Registration intervalArena (type_of% (@overlap_interval)) :=
   {
     actual := actual
     bridge := Iff.rfl
-    variation := ⟨@nonzero_overlap_interval, allEdges, interval_fails⟩
+    variation := ⟨@overlap_interval, allEdges, interval_fails⟩
     sensitivity := sensitivity intervalArena.Law interval_fails
     dependence := dependence
   }
 
 def intervalRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
-    (@nonzero_overlap_interval) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap.nonzero_overlap_interval.__information_unit
+    (@overlap_interval) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap.overlap_interval.__information_unit
   realizationName := `Reg.D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap.intervalEvidence
   realizationSource := none
   generated := false
@@ -213,7 +209,7 @@ def intervalRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg", "body", "arg",
+      path := #["body", "body", "body", "body", "body", "arg", "body", "arg",
         "body", "arg", "arg", "body", "fn", "arg", "arg", "body", "arg",
         "body", "fn", "fn", "fn"]
       stateBinder := 0
@@ -226,14 +222,14 @@ def intervalRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
 
 abbrev equalityArena : Arena where
   signature := signature
-  Law R := ∀ z, (∃ u v t, Realizes z u v t) →
+  Law R := ∀ z, z.re ≤ 1 →
     27 * (z.re ^ 2 + z.im ^ 2) = (1 + 2 * z.re) ^ 3 → ∀ u v t,
     R.readout () () z u v t ↔
       u = (1 + 2 * z.re) / 3 ∧ v = (1 + 2 * z.re) / 3 ∧ t = (1 + 2 * z.re) / 3
 
 private theorem equality_fails : ¬ equalityArena.Law allEdges := by
   intro h
-  have he := (h 1 ⟨1, 1, 1, (labeled_edges_iff 1 1 1 1).mpr (by norm_num)⟩ (by norm_num) 0 0 0).mp trivial
+  have he := (h 1 (by norm_num) (by norm_num) 0 0 0).mp trivial
   norm_num at he
 
 def equalityEvidence : Registration equalityArena (type_of% (@equal_edges_at_threshold)) :=
