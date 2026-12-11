@@ -19,4 +19,4 @@ Each permutation of the four tetrahedral directions occurs along a closed walk i
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/MinimumDevelopingSheetCount.necessary_single_valued_cover_degree`
-- Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/DevelopingTransport](DevelopingTransport.md)
+- Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SphericalDevelopingHolonomy](SphericalDevelopingHolonomy.md)

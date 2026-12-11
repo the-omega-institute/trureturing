@@ -6,7 +6,8 @@
    utility: none
    digest: A single-valued spherical lift needs at least twenty-four sheets. -/
 
-import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.DevelopingTransport
+import Batteries.Tactic.OpenPrivate
+import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SphericalDevelopingHolonomy
 import Mathlib.Data.Fintype.Perm
 
 /-! Closed chart walks give a lower bound on the size of a single-valued lift. -/
@@ -14,6 +15,7 @@ import Mathlib.Data.Fintype.Perm
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.MinimumDevelopingSheetCount
 
 open CellGluing DevelopingTransport
+open private tetrahedron_injective from D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SphericalDevelopingHolonomy
 
 private def referenceWalk (path : List Edge) (v : Vertex) : Option Reading :=
   follow (normalLabels false false) ⟨0,false,tetrahedron v⟩ path
@@ -21,10 +23,6 @@ private def referenceWalk (path : List Edge) (v : Vertex) : Option Reading :=
 /-- The comparison uses base loops that close in the reference cover. -/
 def ClosedReferenceWalk :=
   {path : List Edge // ∃ s : Signs, referenceWalk path 0 = some ⟨0,false,s⟩}
-
-private theorem tetrahedron_injective : Function.Injective tetrahedron := by
-  unfold Function.Injective
-  decide +kernel
 
 private theorem realizesEveryFrame (σ : Equiv.Perm Vertex) :
     ∃ p : ClosedReferenceWalk, ∀ v, referenceWalk p.val v = some ⟨0,false,tetrahedron (σ v)⟩ := by
