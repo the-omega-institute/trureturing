@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - generality-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'generality-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,95 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  generality-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'generality-ordinary' && github.ref == 'refs/heads/integration-ci-generality-ordinary-6020ccb0e-3ecf7c98'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 65
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controls
+          sparse-checkout: .github/fixtures/generality-ordinary
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: normal
+          ref: '6020ccb0e49f9c1074a799271872ed1495c72439'
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: historical
+          ref: '66369c9078186076412420a1569df6af2e0431c7'
+          persist-credentials: false
+      - name: Read the archived reported sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing
+          ref: dd304956fe09fb24afcc2362f6aa06d9736c852c
+          path: reported
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /D5/S0/Carrier/Conj.lean
+            /D5/S0/Carrier/Norm.lean
+            /D5/S0/Carrier/Ring.lean
+            /D5/S0/Carrier/Units.lean
+            /D5/S0/Conventions/WDigits.lean
+            /D5/S1/Depth/FiniteMetric.lean
+            /D5/S1/Depth/JointCoordinates.lean
+            /D5/S1/Digit/Addition.lean
+            /D5/S1/Digit/Carry.lean
+            /D5/S1/Digit/Normalize.lean
+            /D5/S1/Digit/Raw.lean
+            /D5/S1/Phase/Basic.lean
+            /D5/S1/Scale/Embedding.lean
+            /D5/S1/Scale/Log.lean
+            /D5/S3/ContinuousObservables/FreePermutationObserverDistance.lean
+            /D5/S3/ContinuousObservables/ObserverDistanceClassification.lean
+            /D5/S3/ContinuousObservables/PermutationOrbitHorizon.lean
+            /D5/S3/Observer/MetricGeometry/OrbitConnesDistance.lean
+            /D5/S3/Observer/MetricGeometry/WindowObserverDistance.lean
+            /D5/S3/Observer/ObserverMetric.lean
+            /D5/S3/Quantum/ObserverAlgebra.lean
+            /D5/S3/Quantum/ObserverCommutator.lean
+      - name: Read the archived corrected sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 9b44ad6e03fa79b2cf073dca3a4aa05a5e3056c1
+          path: corrected
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /D5/S0/Conventions/WDigits.lean
+            /D5/S0/Rewriting/GuardedBoxPaths.lean
+            /D5/S1/Digit/Raw.lean
+            /tools/scripts/agent/sl010_check.sh
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Execute the original preflight and the formalization author guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B "controls/.github/fixtures/generality-ordinary/qualify.py" normal historical "controls/.github/fixtures/generality-ordinary" "$RUNNER_TEMP/generality-evidence"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: generality-ordinary-${{ matrix.runner }}
+          path: ${{ runner.temp }}/generality-evidence
+          include-hidden-files: true
           if-no-files-found: error

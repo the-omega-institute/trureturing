@@ -1,0 +1,44 @@
+{
+  "head": "6020ccb0e49f9c1074a799271872ed1495c72439",
+  "base": "66369c9078186076412420a1569df6af2e0431c7",
+  "release": {
+    "tag": "generality-v0.1.0-alpha.1.pr.310",
+    "source": "99981c5f84b880ca5dff2890a003493bacdaaf50",
+    "pr": 310,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/generality-v0.1.0-alpha.1.pr.310",
+    "files": {
+      "trureturing-generality-linux-x86_64.tar.gz": "79130e6b2239c9e96685956629ff03784c1ed007dd1b69ff68dd26085f76efb6",
+      "trureturing-generality-linux-aarch64.tar.gz": "4b660389a64bc6077dba56e3b058f5b37b60577ecd5816d859410e08f13e26cb",
+      "trureturing-generality-macos-aarch64.tar.gz": "018e6c2e7f98042746a23aa6ac7fd7f15dfb0c3047115d66ef79ff937bb26bfd"
+    },
+    "binaries": {
+      "trureturing-generality-linux-x86_64": "a95dcb92c477208ca4b19f9e9025ee2874bd8813bc77795f4144d64fa4d9160b",
+      "trureturing-generality-linux-aarch64": "ab6dcf06ba84979237ce61be7a3dbc1a99bfa3c72a1a9488d5dbeaa6f690823e",
+      "trureturing-generality-macos-aarch64": "faae14bdccbadb791cccce065652e684752cf1c6242f481b97b63a0133bdc1b0"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48699695205",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48699696129",
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48699695205/job/149695872699",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48699695205/job/149695873160"
+    ],
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48699695205/job/149695872699",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48699695205/job/149695873113",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48699695205/job/149695873160"
+    ]
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/sl010_check.sh",
+  "old_source": "ac66b58ff3e722ff58e5e054a8a2e253aa1125253bc0487443f60866ac58448a",
+  "guide": "20fd6be94bcbb7ab821cda8a28cd586aa378b71330ef3f72a9575ae6c0ef8753",
+  "guide_before": "c7fa218e5ed47af7db0ac512d387c22b785536fd5d55b5b23183a0b119db2b68",
+  "profile": "6f8de1dcdd1cb1b4c15297582699868284ae3931b06a0c75ff0bfba6e4f6bc8e",
+  "command": "mise -C Meta/generality exec http:trureturing-generality -- /usr/bin/env -C \"$PWD\" trureturing-generality"
+}
