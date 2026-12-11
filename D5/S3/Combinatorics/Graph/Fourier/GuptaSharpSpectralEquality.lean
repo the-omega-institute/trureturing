@@ -394,7 +394,7 @@ private lemma addEnergy_eq_raw_fourth (S : Finset (Labels N)) :
   simpa [Finset.addEnergy_eq_sum_sq, pairCount] using h
 
 /-- The set of both orientations of every edge in the given cyclic labeling. -/
-def directedEdges (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] : Finset (Labels N) :=
+def directedEdges (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] : Finset (ZMod N × ZMod N) :=
   Finset.univ.filter fun p => G.Adj p.1 p.2
 
 /-- Gupta et al.'s ordered additive edge energy in a fixed labeling. -/
@@ -458,31 +458,136 @@ theorem edgeEnergy_eq_fourier_fourth (G : SimpleGraph (ZMod N)) [DecidableRel G.
   rw [edgeEnergy, ← h]
   ring
 
-private lemma trace_fourierAdjacency_fourth (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
-    ((fourierAdjacency G) ^ 4).trace = ((G.adjMatrix ℂ) ^ 4).trace := by
-  let F := transform N
-  let A := G.adjMatrix ℂ
-  have hFF : F * Fᴴ = 1 := transform_unitary N
-  have hF : Fᴴ * F = 1 := mul_eq_one_comm.mp hFF
-  have hpow (k : ℕ) : (F * A * Fᴴ) ^ k = F * A ^ k * Fᴴ := by
-    induction k with
-    | zero => simpa using hFF.symm
-    | succ k ih =>
-      rw [pow_succ, ih, pow_succ]
-      simp only [mul_assoc]
-      rw [← mul_assoc Fᴴ F, hF, one_mul]
-  change ((F * A * Fᴴ) ^ 4).trace = (A ^ 4).trace
-  rw [hpow, Matrix.trace_mul_comm, ← mul_assoc, hF, one_mul]
+private def cyclicFourierUnitary (N : ℕ) [NeZero N] : Matrix.unitaryGroup (ZMod N) ℂ :=
+  ⟨transform N, by
+    have h := transform_unitary N
+    exact Unitary.mem_iff.mpr ⟨mul_eq_one_comm.mp h, h⟩⟩
 
-/-- The equality in the fixed-label spectral bound of Gupta et al.,
-Theorem 3.15, expressed in the Hermitian character basis. -/
+private lemma trace_fourierAdjacency_pow (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj]
+    (k : ℕ) : ((fourierAdjacency G) ^ k).trace = ((G.adjMatrix ℂ) ^ k).trace := by
+  let C := Unitary.conjStarAlgAut ℂ (Matrix (ZMod N) (ZMod N) ℂ) (cyclicFourierUnitary N)
+  change ((C (G.adjMatrix ℂ)) ^ k).trace = _
+  rw [← map_pow]
+  exact trace_unitary_conj _ _
+
+private lemma trace_adjMatrix_complex (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] (k : ℕ) :
+    ((G.adjMatrix ℂ) ^ k).trace.re = ((G.adjMatrix ℕ) ^ k).trace := by
+  let f := Nat.castRingHom ℂ
+  have ha : f.mapMatrix (G.adjMatrix ℕ) = G.adjMatrix ℂ := by
+    ext i j
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, SimpleGraph.adjMatrix_apply]
+    split_ifs <;> simp [f]
+  have ht : f (((G.adjMatrix ℕ) ^ k).trace) = ((G.adjMatrix ℂ) ^ k).trace := by
+    rw [AddMonoidHom.map_trace f]
+    change (f.mapMatrix (G.adjMatrix ℕ ^ k)).trace = _
+    rw [map_pow, ha]
+  rw [← ht]
+  simp [f]
+
+/-- The equality case of the fixed-label spectral bound in Theorem 3.15.
+The trace is taken over the natural-number adjacency matrix. -/
 theorem edgeEnergy_eq_trace_fourth_iff_columnSparse
     (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
-    (edgeEnergy G : ℝ) = (N : ℝ) ^ 2 * ((G.adjMatrix ℂ) ^ 4).trace.re ↔
+    edgeEnergy G = N ^ 2 * ((G.adjMatrix ℕ) ^ 4).trace ↔
       ColumnSparse (fourierAdjacency G) := by
   have hN : (N : ℝ) ^ 2 ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (NeZero.ne N))
-  rw [edgeEnergy_eq_fourier_fourth, mul_right_inj' hN, ← trace_fourierAdjacency_fourth,
+  rw [← Nat.cast_inj (R := ℝ), Nat.cast_mul, Nat.cast_pow, ← trace_adjMatrix_complex G,
+    edgeEnergy_eq_fourier_fourth, mul_right_inj' hN, ← trace_fourierAdjacency_pow G,
     trace_fourth_eq_iff_columnSparse (fourierAdjacency_hermitian G)]
+
+/-- The paper's symmetric two-dimensional Fourier matrix (F A F). -/
+def edgeFourierMatrix (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
+    Matrix (ZMod N) (ZMod N) ℂ :=
+  transform N * G.adjMatrix ℂ * transform N
+
+private lemma edgeFourierMatrix_apply (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj]
+    (i j : ZMod N) : edgeFourierMatrix G i j = fourierAdjacency G i (-j) := by
+  rw [edgeFourierMatrix, fourierAdjacency, Matrix.mul_apply, Matrix.mul_apply]
+  simp_rw [transform_star_apply, neg_neg]
+
+private lemma sum_fourier_norm_sq (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
+    (∑ i, ∑ j, ‖fourierAdjacency G i j‖ ^ 2) = 2 * (G.edgeFinset.card : ℝ) := by
+  let B := fourierAdjacency G
+  have hB : B.IsHermitian := fourierAdjacency_hermitian G
+  have hb : (B ^ 2).trace.re = ∑ i, ∑ j, ‖B i j‖ ^ 2 := by
+    rw [show B ^ 2 = B * Bᴴ by rw [hB.eq, pow_two]]
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Complex.star_def, Complex.re_sum, Complex.mul_conj, Complex.ofReal_re,
+      Complex.normSq_eq_norm_sq]
+  have ha : ((G.adjMatrix ℂ) ^ 2).trace.re = (directedEdges G).card := by
+    rw [pow_two, Matrix.trace, Complex.re_sum]
+    simp only [Matrix.diag_apply, Matrix.mul_apply, Complex.re_sum, SimpleGraph.adjMatrix_apply]
+    rw [directedEdges, Finset.card_filter, Nat.cast_sum, Fintype.sum_prod_type]
+    simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    by_cases hij : G.Adj i j
+    · simp [hij, (G.adj_comm i j).mp hij]
+    · have hji : ¬ G.Adj j i := fun h => hij ((G.adj_comm i j).mpr h)
+      simp [hij, hji]
+  change (∑ i, ∑ j, ‖B i j‖ ^ 2) = _
+  rw [← hb, trace_fourierAdjacency_pow G, ha]
+  have hcard : (directedEdges G).card = 2 * G.edgeFinset.card :=
+    G.two_mul_card_edgeFinset.symm
+  rw [hcard, Nat.cast_mul]
+  norm_num
+
+open scoped MatrixOrder in
+private lemma eigenvalue_energy_fourier (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
+    ∑ i, |(fourierAdjacency_hermitian G).eigenvalues i| =
+      ∑ i, |(G.isHermitian_adjMatrix ℂ).eigenvalues i| := by
+  rw [← trace_abs_eq_sum_abs_eigenvalues (fourierAdjacency_hermitian G),
+    ← trace_abs_eq_sum_abs_eigenvalues (G.isHermitian_adjMatrix ℂ)]
+  let U := cyclicFourierUnitary N
+  let C := Unitary.conjStarAlgAut ℂ (Matrix (ZMod N) (ZMod N) ℂ) U
+  have hB : (C (G.adjMatrix ℂ)).IsHermitian := fourierAdjacency_hermitian G
+  change (CFC.abs (C (G.adjMatrix ℂ))).trace.re = _
+  rw [CFC.abs_eq_cfc_norm _ hB.isSelfAdjoint,
+    CFC.abs_eq_cfc_norm _ (G.isHermitian_adjMatrix ℂ).isSelfAdjoint]
+  have hmap : C (cfc (fun x : ℝ => ‖x‖) (G.adjMatrix ℂ)) =
+      cfc (fun x : ℝ => ‖x‖) (C (G.adjMatrix ℂ)) :=
+    C.toStarAlgHom.map_cfc (fun x : ℝ => ‖x‖) (G.adjMatrix ℂ)
+      (hφ := by
+        change Continuous (fun M : Matrix (ZMod N) (ZMod N) ℂ =>
+          (U : Matrix (ZMod N) (ZMod N) ℂ) * M * star (U : Matrix (ZMod N) (ZMod N) ℂ))
+        exact (continuous_const.mul continuous_id).mul continuous_const)
+      (ha := (G.isHermitian_adjMatrix ℂ).isSelfAdjoint) (hφa := hB.isSelfAdjoint)
+  rw [← hmap]
+  exact congrArg Complex.re (trace_unitary_conj U _)
+
+/-- Definition 3.12 of Gupta et al. for a graph whose vertices already carry the
+fixed cyclic labels. For a graph with at least one edge, the Fourier ratio is
+the entrywise (ell^1/ell^2) ratio of (F A F). -/
+def Sharp (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] : Prop :=
+  0 < G.edgeFinset.card ∧
+    (∑ i, ∑ j, ‖edgeFourierMatrix G i j‖) /
+        Real.sqrt (∑ i, ∑ j, ‖edgeFourierMatrix G i j‖ ^ 2) =
+      (∑ i, |(G.isHermitian_adjMatrix ℂ).eigenvalues i|) /
+        Real.sqrt (2 * G.edgeFinset.card)
+
+/-- Definition 3.12 is equivalent to column sparsity of (F A F^*) for a
+fixed cyclic labeling with at least one edge. -/
+theorem sharp_iff_columnSparse (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj]
+    (hG : 0 < G.edgeFinset.card) : Sharp G ↔ ColumnSparse (fourierAdjacency G) := by
+  have hreindex (f : ℂ → ℝ) (i : ZMod N) :
+      (∑ j, f (edgeFourierMatrix G i j)) = ∑ j, f (fourierAdjacency G i j) := by
+    simp_rw [edgeFourierMatrix_apply]
+    exact Equiv.sum_comp (Equiv.neg (ZMod N)) (fun j => f (fourierAdjacency G i j))
+  have hs : Real.sqrt (2 * (G.edgeFinset.card : ℝ)) ≠ 0 := by positivity
+  simp only [Sharp, hG, true_and, hreindex (fun z => ‖z‖),
+    hreindex (fun z => ‖z‖ ^ 2), sum_fourier_norm_sq, div_left_inj' hs,
+    ← eigenvalue_energy_fourier G]
+  exact ⟨columnSparse_of_sum_norm_eq (fourierAdjacency_hermitian G),
+    sum_norm_eq_of_columnSparse (fourierAdjacency_hermitian G)⟩
+
+/-- The fixed-label equality equivalence in Theorem 3.15, with sharpness
+expressed by the Fourier ratio and graph energy in Definition 3.12. -/
+theorem sharp_iff_spectralEquality (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj]
+    (hG : 0 < G.edgeFinset.card) :
+    Sharp G ↔ edgeEnergy G = N ^ 2 * ((G.adjMatrix ℕ) ^ 4).trace :=
+  (sharp_iff_columnSparse G hG).trans (edgeEnergy_eq_trace_fourth_iff_columnSparse G).symm
 
 end Cyclic
 
