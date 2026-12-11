@@ -118,7 +118,11 @@ def prepare_mac_reports(out,row,plan,save,producer):
     before = inventory() if phase < 38 else {}
     inherited, removed = set(), set()
     if phase:
-        inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
+        previous_identity=identity
+        if phase==4:
+            assert identity['case']=='candidate' and identity['plan']=='1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77'
+            previous_identity=identity | dict(run='48630913602',attempt='1',controller='ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66',plan_artifact=16448425872)
+        inherited,removed = restore_checkpoint(tmp/'previous-preparation',previous_identity,phase-1,out,row)
         save()
     if phase == 38:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
@@ -173,7 +177,25 @@ def stage_report_candidates(binary, plan, provenance, sample=None):
     report_sha = 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291'
     tag = provenance['tag'] + '-report'
     repository = 'repos/the-omega-institute/trureturing/'
-    release = json.loads(subprocess.check_output(['gh', 'api', repository + 'releases/tags/' + tag]))
+    endpoint=repository+'releases/tags/'+tag
+    first=subprocess.run(['gh','api','--include',endpoint],capture_output=True)
+    if first.returncode:
+        message=first.stderr.decode(errors='replace')
+        print(message,file=sys.stderr,flush=True)
+        assert 'API rate limit exceeded for installation' in message and b'403' in first.stdout.splitlines()[0]
+        header=first.stdout.split(b'\r\n\r\n',1)[0]
+        reset=re.search(rb'^x-ratelimit-reset:\s*(\d+)',header,re.M|re.I)
+        if reset is None:raise RuntimeError('GitHub rate limit without a reset timestamp')
+        remaining=max(1,int(reset[1])-int(time.time())+2)
+        if remaining>3700:raise RuntimeError('Unexpected GitHub rate limit reset')
+        print('Waiting until release API quota resets',remaining,flush=True)
+        time.sleep(remaining)
+        release=json.loads(subprocess.check_output(['gh','api',endpoint]))
+    else:
+        raw=first.stdout.partition(b'\r\n\r\n')
+        if not raw[1]:raw=first.stdout.partition(b'\n\n')
+        assert raw[1]
+        release=json.loads(raw[2])
     asset, = [a for a in release['assets'] if a['name'] == 'index.json']
     assert release['id'] == 471532189 and release['tag_name'] == tag
     assert asset['id'] == 842618216 and asset['label'] == 'verified-report-index' and asset['digest'] == 'sha256:' + report_sha
