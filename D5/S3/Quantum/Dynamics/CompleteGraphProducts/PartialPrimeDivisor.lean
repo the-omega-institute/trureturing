@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/PartialPrimeDivisor
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/PartialPrimeDivisor
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:all-orders-and-all-times-proof)
    anchors: []
    utility: none
    digest: A partial prime divisor gives a uniform return floor for complete graph products. -/
