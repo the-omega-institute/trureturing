@@ -84,11 +84,43 @@ private theorem sparse_complete_two (A : Matrix (ZMod 2) (ZMod 2) ℚ)
     · rfl
   exact (hz i hi).trans (hz j hj).symm
 
+/-- For a prescribed sum, count the ordered pairs of directed edges in the
+cyclic labeling. The second ordered edge is determined by the first. -/
+noncomputable def directedEdgePairCount {V : Type*} {N : ℕ} [NeZero N]
+    (G : SimpleGraph V) (π : ZMod N ≃ V) (z : ZMod N × ZMod N) : ℕ := by
+  classical
+  exact (univ.filter (fun w : ZMod N × ZMod N ↦
+    G.Adj (π w.1) (π w.2) ∧ G.Adj (π (z.1 - w.1)) (π (z.2 - w.2)))).card
+
+/-- The directed-edge additive energy in Theorem 3.15. -/
+noncomputable def labeledEdgeEnergy {V : Type*} {N : ℕ} [NeZero N]
+    (G : SimpleGraph V) (π : ZMod N ≃ V) : ℝ :=
+  ∑ z : ZMod N × ZMod N, (directedEdgePairCount G π z : ℝ) ^ 2
+
+private theorem labeledEdgeEnergy_eq_edgeAdditiveEnergy {V : Type*} {N : ℕ} [NeZero N]
+    (G : SimpleGraph V) (π : ZMod N ≃ V) :
+    labeledEdgeEnergy G π = edgeAdditiveEnergy (cyclicAdjacency G π) := by
+  classical
+  have hcount (u v : ZMod N) :
+      (directedEdgePairCount G π (u, v) : ℚ) = edgeConvolution (cyclicAdjacency G π) u v := by
+    unfold directedEdgePairCount
+    rw [← sum_boole]
+    rw [Fintype.sum_prod_type, edgeConvolution]
+    refine sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ ?_
+    rw [cyclicAdjacency_apply, cyclicAdjacency_apply]
+    by_cases hx : G.Adj (π x) (π y) <;>
+      by_cases hy : G.Adj (π (u - x)) (π (v - y)) <;> simp [hx, hy]
+  rw [labeledEdgeEnergy, edgeAdditiveEnergy, Fintype.sum_prod_type]
+  exact sum_congr rfl fun u _ ↦ sum_congr rfl fun v _ ↦ by
+    rw [← hcount, Rat.cast_natCast]
+
 /-- The exact classification of a fixed power-of-two labeling under the
 spectral equality for directed-edge additive energy. -/
 theorem result {V : Type*} (r : ℕ) (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)) ≃ V)
     (hEdge : ∃ x y, G.Adj x y) :
-    SpectralSharp (cyclicAdjacency G π) ↔ PowerOfTwoClassification r (cyclicAdjacency G π) := by
+    labeledEdgeEnergy G π = (2 ^ (r + 1) : ℕ) ^ 2 *
+      (complexMatrix (cyclicAdjacency G π) ^ 4).trace.re ↔
+        PowerOfTwoClassification r (cyclicAdjacency G π) := by
   classical
   let A := cyclicAdjacency G π
   have hsym : A.IsSymm := by
@@ -103,6 +135,8 @@ theorem result {V : Type*} (r : ℕ) (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)
   let i := π.symm x
   let j := π.symm y
   have hij : A i j = 1 := by simp [A, cyclicAdjacency_apply, i, j, hxy]
+  rw [labeledEdgeEnergy_eq_edgeAdditiveEnergy]
+  change SpectralSharp A ↔ _
   rw [spectralSharp_iff_sparseColumns _ hsym]
   cases r with
   | zero =>
