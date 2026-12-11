@@ -1,6 +1,6 @@
 /- GID: D5/S3/Quantum/Dynamics/PathUniformMixing/HigherPowerStretchedPhaseLaw
    generality: G
-   mirror-B: D5/B/S3/Quantum/Dynamics/PathUniformMixing/StretchedPhaseLaw
+   mirror-B: D5/B/S3/Quantum/Dynamics/PathUniformMixing/HigherPowerStretchedPhaseLaw
    mirror-E: none(waiver:symbolic-arithmetic-no-numerical-evidence)
    anchors: [mathlib/module/Mathlib.RingTheory.RootsOfUnity.Complex]
    utility: none
