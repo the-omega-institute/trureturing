@@ -258,20 +258,23 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-rolling-full-plan-30a03b58-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-reg-rolling-reports-single-pin-102-tests'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm]
-        case: ["gate-pull-request"]
+        include:
+          - runner: macos-26
+            case: gate-pull-request
+            command: test
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     env:
-      RETIREMENT_REFS: '{"base":"0a1cee80c68b1d236ebc006f7948a1a93e6bd8a1","retired":"30a03b58f296201c2a993e28cf24c32f0cbd9c45","tree":"61044dc6b23412f6fe109d1f9aa779f2def5cb72"}'
+      RETIREMENT_REFS: '{"base":"0a1cee80c68b1d236ebc006f7948a1a93e6bd8a1","retired":"5ba9aab6236ca4641eb2d285f0a5e822f23e8fd4","tree":"b97a8f9aa92a3f4cf3af07f0aee6749b67027f83"}'
       RETIREMENT_CASE: ${{ matrix.case }}
+      PUBLIC_COMMAND: ${{ matrix.command }}
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
     steps:
@@ -371,29 +374,39 @@ jobs:
           mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$RUNNER_TEMP/judge-cache-input" trureturing-dependency-cache restore --repository "$RUNNER_TEMP/judge-cache-input" \
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-      - name: Run the public host command
+      - name: Verify the sole changed consumer registration
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 5ba9aab6236ca4641eb2d285f0a5e822f23e8fd4
+          test "$(git rev-parse HEAD^)" = 30a03b58f296201c2a993e28cf24c32f0cbd9c45
+          test "$(git diff --name-only HEAD^ HEAD)" = Meta/local-gate/mise.toml
+          test "$(git hash-object Meta/local-gate/mise.toml)" = 9b0c872d547596c3a4914ad965fbbb7fa6e0968f
+          test -z "$(git status --porcelain)"
+      - name: Prepare the exact public Make input plan
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
-      - name: Restore the complete original scope through its registered rolling publication
+      - name: Restore the original protected report publication for the full scope
         env:
+          STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '7200'
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/native_seed.py"
       - name: Preserve the compiler and report selection before entering the gate
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request-preparation
+          name: retired-public-make-${{ matrix.runner }}-${{ matrix.command }}-preparation
           path: ${{ runner.temp }}/retirement-results
           retention-days: 14
-      - name: Execute the source checkout's public Make gate
+      - name: Execute the source checkout's public Make command
         env:
           LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_RESTORE_ARTIFACTS: 'true'
-        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --restored-public-gate
+        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --warm-public-make
       - name: Retain the complete command receipt
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request
+          name: retired-public-make-${{ matrix.runner }}-${{ matrix.command }}
           path: ${{ runner.temp }}/retirement-results
           retention-days: 14
