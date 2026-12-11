@@ -19,6 +19,11 @@ internal sealed class WeightedShrinkingCapLocalizationDocument : IScribeDocument
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
+                        "There is a universal C ≥ 0. For all nonnegative weights (α, β, γ), "
+                        + "caps 0 ≤ c ≤ 1/2 and legal samples with 1/3 ≤ u < v ≤ 1, the centered "
+                        + "Hessian satisfies |H_c−H_0−J_c| ≤ C c [H_0−4(α+β)]. The same C "
+                        + "applies to every choice of shrinking cap and weak-gap weights below.")),
+                    Paragraph(Text(
                         "Fix α > 0 and put s = ε^(1/4) as ε approaches zero from above. "
                         + "Take t eventually in [0,1] and weights (α, αεt, αε(1−t)). "
                         + "Let c be eventually positive with c tending to zero. Let H_c and H_0 be the "
@@ -27,7 +32,7 @@ internal sealed class WeightedShrinkingCapLocalizationDocument : IScribeDocument
                         + "corner correction J_c, there is a constant K ≥ 0 such that "
                         + "|M−L−J_c| ≤ K c s for all sufficiently small ε > 0.")),
                     Paragraph(Text(
-                        "Write B = 4(α+β). There is C ≥ 0 such that eventually "
+                        "Write B = 4(α+β). With the universal C, eventually "
                         + "|M−L−J_c| ≤ C c (L−B). At the same ε, every legal sample with "
                         + "1/3 ≤ u < v ≤ 1 satisfies the bounds "
                         + "(1−C c)(H_0−L)−2 C c (L−B) ≤ H_c−M "

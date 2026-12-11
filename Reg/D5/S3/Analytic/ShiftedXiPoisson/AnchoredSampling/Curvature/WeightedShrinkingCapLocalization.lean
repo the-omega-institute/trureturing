@@ -33,6 +33,12 @@ private noncomputable def gapArena : Arena where
   signature := signature
   Law model :=
     let readGap := model.readout () ()
+    ∃ C ≥ 0,
+      (∀ {α β γ c : ℝ}, 0 ≤ α → 0 ≤ β → 0 ≤ γ → c ∈ Icc 0 (1/2) →
+      ∀ {z d : ℝ × ℝ}, z ∈ depthTriangle 1 → (1:ℝ)/3 ≤ z.1 → d.1^2+d.2^2 = 1 →
+        |lineHessian (normalizeCost α β γ c) z d - lineHessian (limitingCost α β γ) z d -
+          capSmoothCornerCorrection α β c| ≤
+          C*c*(lineHessian (limitingCost α β γ) z d-4*(α+β))) ∧
     ∀ {a : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
     (∀ᶠ e : ℝ in 𝓝[>] 0, t e ∈ Icc 0 1) →
     (∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e) →
@@ -46,12 +52,11 @@ private noncomputable def gapArena : Arena where
     let B := fun e => 4 * (a + b e)
     let D := {p : Sample | p ∈ cappedUnitDirections ∧ (1:ℝ) / 3 ≤ p.1.1}
     let J := fun e => capSmoothCornerCorrection a (b e) (cap e)
-    (∃ C ≥ 0,
-      (∀ᶠ e : ℝ in 𝓝[>] 0,
+    (∀ᶠ e : ℝ in 𝓝[>] 0,
         |M e - L e - J e| ≤ C * cap e * (L e - B e) ∧
         ∀ p ∈ D,
           (1 - C * cap e) * (G e p - L e) - 2 * (C * cap e) * (L e - B e) ≤ F e p - M e ∧
-          F e p - M e ≤ (1 + C * cap e) * (G e p - L e) + 2 * (C * cap e) * (L e - B e))) ∧
+          F e p - M e ≤ (1 + C * cap e) * (G e p - L e) + 2 * (C * cap e) * (L e - B e)) ∧
     (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0, |M e - L e - J e| ≤ K * cap e * fourthRoot e) ∧
       ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
         (Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
@@ -60,7 +65,7 @@ private noncomputable def gapArena : Arena where
           Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0))
 
 private theorem zero_rejected : ¬ gapArena.Law zeroReadout := by
-  intro h
+  rintro ⟨_, _, _, h⟩
   have hE : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < e := self_mem_nhdsWithin
   have hPos : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < fourthRoot e :=
     hE.mono fun _ he => fourthRoot_pos he
