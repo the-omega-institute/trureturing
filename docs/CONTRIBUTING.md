@@ -387,6 +387,30 @@ Run the installed Cache tests from the repository root. Append `TEST_FILTER=…`
 make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Tests/StrataLint.Cache.Tests.csproj
 ```
 
+### Test the Cache.Native project
+
+Run the installed Cache.Native tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Native.Tests/StrataLint.Cache.Native.Tests.csproj
+```
+
+### Test the Cache.Release project
+
+Run the installed Cache.Release tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj
+```
+
+### Test the PlaybookScript project
+
+Run the installed PlaybookScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj
+```
+
 ### Test the full managed solution
 
 Run these commands from the root of the host checkout whose fixture inputs
@@ -683,7 +707,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.HeaderScript.Tests`, `StrataLint.InstructionContract.Tests` or `StrataLint.Cache.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.HeaderScript.Tests`, `StrataLint.InstructionContract.Tests`, `StrataLint.Cache.Tests`, `StrataLint.Cache.Native.Tests`, `StrataLint.Cache.Release.Tests` or `StrataLint.PlaybookScript.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
