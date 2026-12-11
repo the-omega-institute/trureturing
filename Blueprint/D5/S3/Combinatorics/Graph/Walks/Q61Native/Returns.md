@@ -1,10 +1,10 @@
-# Two below-angle native returns on closed intervals
+# Actual zero-entry native rows for every iterate
 
 ## Abstract
 
-Literal native return identities and a common suffix on closed intervals.
+Actual zero-entry reachable rows for every native return iterate.
 
-The game and Questions 6.1–6.2 are due to Meyerovitch and Young. The construction is Lemma 213.1 at Theory revision f7793740bb84fe42c7b0242c5f57b55d00445f38. This module proves its exact positive-embedding square-root-of-two fixture. Alice has eleven duration-one physical edges; Bob retains every ordered transition on three states. Y permutes both matrix indices, and all forty-five preparation costs remain present. The recurrence minimizes over Bob's whole responding walk for each fixed Alice word. https://arxiv.org/html/2603.21449v1#S6
+The game and Questions 6.1–6.2 are due to Meyerovitch and Young. The construction is Lemma 213.1 at Theory revision f7793740bb84fe42c7b0242c5f57b55d00445f38. This module proves actual all-natural reachability for its exact positive-embedding square-root-of-two fixture. Alice has eleven duration-one physical edges; Bob retains every ordered transition on three states. Y permutes both matrix indices, and all forty-five preparation costs remain present. The recurrence minimizes over Bob's whole responding walk for each fixed Alice word. https://arxiv.org/html/2603.21449v1#S6
 
 **Theorem 1.1 (The two-edge I return fixes the chart phase).**
 
@@ -42,19 +42,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.M_return`
 
 The legal ten-edge word M = [Y+][Y−][X+][X+][X+] sends L(z) to gM + L(z−h) for every z in [cut,top], where gM = (1−2b−3t)/3. The left endpoint belongs to this interval.
 
-**Theorem 1.4 (The two contact outputs are distinct physical rows).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.contact_returns`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.contact_returns` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-At cut, both native words satisfy their closed-interval identities. Their normalized outputs are L(top) and L(ell), respectively, and these rows are unequal. The proof makes no identification of the physical interval endpoints.
-
-**Theorem 1.5 (A twelve-edge word reaches the chart from the actual zero row).**
+**Theorem 1.4 (A twelve-edge word reaches the chart from the actual zero row).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_output`
 
@@ -66,31 +54,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_output`
 
 The legal word E = IP has twelve physical edges and maps the free-start zero row to gE + L(z0), with z0 = 2b−1 and gE = −t−1/3. The chamber puts z0 strictly between ell and top.
 
-**Theorem 1.6 (The actual free-start and free-end Bob payoff of entry).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_value`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_value` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The minimum over whole responding Bob walks to E is exactly −t−1/3. The least raw chart coordinate is zero, so the common scalar gE is the actual payoff.
-
-**Theorem 1.7 (Subtracting the actual entry payoff recovers its chart row).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_normalized`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_normalized` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Subtract matrixMinimum(matrix,E) from every coordinate of the actual zero-start endpoint row. The resulting row is exactly L(z0), with z0 = 2b−1.
-
-**Theorem 1.8 (One legal suffix reads every phase on the closed chart interval).**
+**Theorem 1.5 (One legal suffix reads every phase on the closed chart interval).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.suffix_return`
 
@@ -102,7 +66,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.suffix_return
 
 For S = X− R and every z in [ell,top], the full raw output is (f(z),f(z),z+(1−t)/3), where f(z) = z+d−1+(1−t)/3. This includes the third raw coordinate as well as both minimal coordinates.
 
-**Theorem 1.9 (The same physical suffix has residual payoff with slope one).**
+**Theorem 1.6 (The same physical suffix has residual payoff with slope one).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.physical_suffix_residual`
 
@@ -112,17 +76,27 @@ Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.physical_suff
 
 *Commentary.*
 
-For any legal prefix pre from A to A whose actual zero-start endpoint row is gain + L(z), with z in [ell,top], the difference between the whole-Bob minimum of pre followed by S and that of pre is exactly f(z). This is conditional on the stated actual reached row; it does not assert that every phase is reachable. The general five-parameter chamber, infinite orbit and density, fixed-clock state bounds, itinerary rates and the unrestricted original Questions 6.1–6.2 remain outside this module.
+For any legal prefix pre from A to A whose actual zero-start endpoint row is gain + L(z), with z in [ell,top], the difference between the whole-Bob minimum of pre followed by S and that of pre is exactly f(z). This is conditional on the stated actual reached row; it does not assert that every phase is reachable. The general five-parameter chamber, density, scorer cardinality, itinerary rates and the unrestricted original Questions 6.1–6.2 remain outside this module.
+
+**Theorem 1.7 (Every legal recursive prefix has its proved actual raw row).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.clockPrefix_row`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.clockPrefix_row` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every natural n, the actual zero-start whole-word endpoint row of clockPrefix(n) equals raw(clockGain(n), clockPhase(n)). The induction starts at the literal E entry, appends P below cut and M otherwise, and retains every coordinate and true common scalar. No row-reachability premise is assumed. The entry, return and finite guard facts are consumed helpers for this induction and the same-clock theorem.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.I_return`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.M_return`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.P_return`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.contact_returns`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_normalized`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.clockPrefix_row`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_output`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.entry_value`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.physical_suffix_residual`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns.suffix_return`
 - Dependency: [D5/S3/Combinatorics/Graph/Walks/Q61Native/Guards](Guards.md)

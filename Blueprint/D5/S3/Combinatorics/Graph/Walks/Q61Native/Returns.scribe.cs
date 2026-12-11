@@ -85,7 +85,7 @@ internal sealed class Q61NativeReturnsDocument : IScribeDocumentDefinition
                     + "endpoint row is gain + L(z), with z in [ell,top], the difference between "
                     + "the whole-Bob minimum of pre followed by S and that of pre is exactly f(z). "
                     + "This is conditional on the stated actual reached row; it does not assert "
-                    + "that every phase is reachable. The general five-parameter chamber, infinite "
+                    + "that every phase is reachable. The general five-parameter chamber, "
                     + "density, scorer cardinality, itinerary rates and the "
                     + "unrestricted original Questions 6.1–6.2 remain outside this module."))),
                 DescribeRole.Theorem),
