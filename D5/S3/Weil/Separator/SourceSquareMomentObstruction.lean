@@ -141,6 +141,7 @@ private theorem ringEight_eval (ctx : Lean.Grind.CommRing.Context ℤ)
   norm_num only [ringEight, ring_add_eval, ring_int_eval, Fin.sum_univ_succ,
     Fin.sum_univ_zero, Fin.succ, Fin.ofNat, Fin.instOfNat,
     Fin.val_zero, Fin.val_succ, add_zero]
+  congr 32 <;> decide +kernel
 private def qValue (n : ℕ) : ℤ :=
   [68719476736, 34359738368, 25769803776, 21474836480, 18790481920, 16911433728, 15502147584, 14394851328, 13495173120, 12745441280, 12108169216, 11557797888, 11076222976, 10650214400, 10269849600, 9927521280, 9617286240, 9334424880, 9075135300].getD n 0
 private theorem qValue_eq (n : ℕ) (hn : n ≤ 18) : qValue n = q n := by
