@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturn
 
 *Commentary.*
 
-Take the first 10,000 positive ordinates within the certified enclosures, and apply a fair common reflection to the two clock labels of each draw. For two independent draws with replacement, the Bell return increases by 522973/400000000 over the one-draw return. The averaged real-ray return increases by 341/60000000.
+Draw uniformly from the first 10,000 positive ordinate records within their certified enclosures. Apply a fair common reflection to the two clock labels of each draw, so all 20,000 signed records have equal probability. For two independent draws with replacement, the Bell return increases by 522973/400000000 over the one-draw return. The averaged real-ray return increases by 341/60000000.
 
 ## References
 
