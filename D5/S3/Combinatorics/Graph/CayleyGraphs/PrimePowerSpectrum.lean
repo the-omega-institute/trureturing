@@ -501,7 +501,7 @@ private theorem tuple_eq_endpoint (m : ℕ) (g : G) :
 include h1 hi hn in
 /-- With `v = v_p(|G|)`, prime-power spectral divisibility is detected by the
 ordered generator tuples of length `v + 1` at each endpoint. -/
-theorem complex_cayley_iff (p r : ℕ) [Fact p.Prime] (_hr : 1 ≤ r)
+theorem complex_cayley_iff (p r : ℕ) [Fact p.Prime]
     (hspec : IntegralSpectrum (adj S ℂ)) :
     SpectrumDivisible (adj S ℂ) p r ↔
       ∀ g : G, p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
@@ -513,13 +513,13 @@ theorem complex_cayley_iff (p r : ℕ) [Fact p.Prime] (_hr : 1 ≤ r)
 include h1 hi hn in
 /-- Exact common finite valuation additionally requires a nonzero integer
 adjacency determinant of valuation `r * |G|`. -/
-theorem complex_cayley_equal_valuation_iff (p r : ℕ) [Fact p.Prime] (hr : 1 ≤ r)
+theorem complex_cayley_equal_valuation_iff (p r : ℕ) [Fact p.Prime]
     (hspec : IntegralSpectrum (adj S ℂ)) :
     FiniteEqualValuation (adj S ℂ) p r ↔
       (∀ g : G, p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
           tupleCount S (padicValNat p (Fintype.card G) + 1) g) ∧
       (adj S ℤ).det ≠ 0 ∧ padicValInt p (adj S ℤ).det = r * Fintype.card G := by
-  rw [determinant_valuation_iff S p r hspec, complex_cayley_iff S h1 hi hn p r hr hspec]
+  rw [determinant_valuation_iff S p r hspec, complex_cayley_iff S h1 hi hn p r hspec]
 
 end OrderedTuples
 

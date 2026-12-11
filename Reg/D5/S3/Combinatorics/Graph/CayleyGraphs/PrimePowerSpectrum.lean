@@ -38,7 +38,7 @@ abbrev divisibilityArena : Arena where
   Law R := ∀ {G : Type u} [group : Group G] [finite : Fintype G] [equality : DecidableEq G]
     (S : Set G) [membership : DecidablePred (· ∈ S)] (_ : (1 : G) ∉ S)
     (_ : ∀ s ∈ S, s⁻¹ ∈ S) (_ : ∀ g s : G, s ∈ S → g * s * g⁻¹ ∈ S)
-    (p r : ℕ) [Fact p.Prime] (_ : 1 ≤ r) (_ : IntegralSpectrum (adj S ℂ)),
+    (p r : ℕ) [Fact p.Prime] (_ : IntegralSpectrum (adj S ℂ)),
     SpectrumDivisible (adj S ℂ) p r ↔
       ∀ g : G, p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
         R.readout () ⟨G, group, finite, equality, S, membership, p⟩ g
@@ -67,7 +67,7 @@ private theorem constantOneFails : ¬ divisibilityArena.{u}.Law constantOne.{u} 
     rw [spectrum.zero_eq, Set.mem_singleton_iff] at ha
     exact ⟨0, dvd_zero _, by simpa using ha⟩
   have impossible := (law S (by simp [S]) (by simp [S]) (by simp [S])
-    2 1 (by decide) integral).mp divisible PUnit.unit
+    2 1 integral).mp divisible PUnit.unit
   change 2 ^ (1 * (padicValNat 2 (Fintype.card PUnit.{u + 1}) + 1) -
     padicValNat 2 (Fintype.card PUnit.{u + 1})) ∣ 1 at impossible
   simp at impossible
@@ -146,8 +146,8 @@ def divisibilityRegistration :
     coordinates := #[0, 4, 9]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg"]
-      stateBinder := 14
+        "body", "body", "body", "body", "body", "body", "arg", "body", "arg"]
+      stateBinder := 13
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
