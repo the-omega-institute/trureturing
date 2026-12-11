@@ -19,7 +19,7 @@ internal sealed class PairedOrdinateSmoothedReturnsDocument : IScribeDocumentDef
                 H("The two ordered return limits"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Sample one positive zero with its multiplicity and choose its common reflection with probability one half. Given that signed ordinate, the base-two and base-three clocks draw their Fejér octant bins independently. The second gate uses a fresh sample. Normalize the return differences by the square of the count divided by the height. At a fixed Fejér degree, the height limit of the uniform twelve-ray difference is zero. The fixed-degree Bell limit is the sum of the six squared real marginal Landau polynomials divided by thirty-two. As the degree increases, the polynomial values converge to the marginal biases."))),
+                Blocks(Paragraph(Text("Sample one positive zero with its multiplicity and choose its common reflection with probability one half. Given that signed ordinate, the base-two and base-three clocks draw their Fejér octant bins independently. The second gate uses a fresh sample. Multiply each return difference by the square of the count divided by the height. At a fixed Fejér degree, the height limit of the uniform twelve-ray difference is zero. The fixed-degree Bell limit is the sum of the six squared real marginal Landau polynomials divided by thirty-two. As the degree increases, the polynomial values converge to the marginal biases."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("signed-clock-bell-limit-interval"),
@@ -35,7 +35,7 @@ internal sealed class PairedOrdinateSmoothedReturnsDocument : IScribeDocumentDef
                 H("Returns of one and two independently sampled gates"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("A nonempty cutoff gives nonnegative weights of total mass one. Give both common reflections of each gate label half its weight, then draw independently for the second gate. The direct Bell and uniform twelve-ray expectations start at one sixteenth and one quarter. Their two-use differences are the measured return gaps. Applying the common reflection of the same gate instead returns the identity."))),
+                Blocks(Paragraph(Text("A nonempty cutoff gives nonnegative weights of total mass one. With an empty cutoff the weights sum to zero. Give the unchanged label and its simultaneous reversal half the weight each, then draw independently for the second gate. The direct Bell and uniform twelve-ray expectations start at one sixteenth and one quarter. Their two-use differences are the measured return gaps. Applying the common reflection of the same gate instead returns the identity."))),
                 DescribeRole.Theorem),
             Paragraph(Text("The critical-line phase calculation uses "),
                 Ref("D5/S3/Zeros/GRH.riemannHypothesis"), Text(".")))));

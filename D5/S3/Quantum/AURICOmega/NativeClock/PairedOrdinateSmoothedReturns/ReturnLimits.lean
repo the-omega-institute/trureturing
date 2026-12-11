@@ -116,8 +116,26 @@ private theorem trace_at_coordinates (A : Matrix (Fin 9) (Fin 9) ℝ) :
   simpa [Matrix.trace] using Equiv.sum_comp (finProdFinEquiv (m := 3) (n := 3))
     (fun i => A i i)
 
-theorem measured_gaps_eq (M : ℕ) (H : ℝ) (hc : count H ≠ 0) :
+theorem measured_gaps_eq (M : ℕ) (H : ℝ) :
     measuredGaps M H = (bellGap M H, realGap M H) := by
+  by_cases empty : count H = 0
+  · have weights : jointWeight 2 3 M H = fun _ => 0 := by
+      funext k
+      simp [jointWeight, empty]
+    have moments (a b : Fin 8) : probabilityMoment 2 3 M a b H = 0 := by
+      simp [probabilityMoment, empty]
+    have channel : physicalPairedChannel (jointWeight 2 3 M H) = 0 := by
+      simp [physicalPairedChannel, weights]
+    have marginalZero : marginalMatrix (fun _ => 0) = 0 := by
+      ext i j
+      simp [marginalMatrix]
+    have correlationZero : correlationMatrix (fun _ _ => 0) = 0 := by
+      ext i j
+      simp [correlationMatrix]
+    simp [measuredGaps, channel, physicalRayReturn, bellGap, realGap, leftBlock, rightBlock,
+      jointBlock, moments, marginalZero, correlationZero,
+      D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns.bellReturn]
+  have hc : count H ≠ 0 := empty
   let w := jointWeight 2 3 M H
   let T := pairedAction w
   let C := physicalPairedChannel w
@@ -182,15 +200,6 @@ theorem measured_gaps_eq (M : ℕ) (H : ℝ) (hc : count H ≠ 0) :
     change _ = (1/4 + (K*K).trace/12) - (1/4 + K.trace/12)
     linarith
 
-private theorem eventually_positive_sample : ∀ᶠ H in atTop, count H ≠ 0 := by
-  have asymptotic := zetaSpectrum_countAsymptotic riemannHypothesis
-  change Tendsto (fun H : ℝ => (count H : ℝ) / (H * Real.log H)) atTop
-    (𝓝 (1 / (2 * Real.pi))) at asymptotic
-  have pos := (tendsto_order.1 asymptotic).1 0 (by positivity)
-  filter_upwards [pos] with H h
-  intro zero
-  simpa [zero] using h
-
 /-- The ordered limits apply to the Bell and twelve-ray gaps of the physical channel
 in standard matrix-unit coordinates. -/
 theorem physical_measured_gap_ordered_limits :
@@ -200,10 +209,10 @@ theorem physical_measured_gap_ordered_limits :
     (∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * (measuredGaps M H).2) atTop (𝓝 0)) := by
   obtain ⟨⟨height, smooth⟩, real⟩ := actual_scaled_return_limits
   refine ⟨⟨fun M => (height M).congr' ?_, smooth⟩, fun M => (real M).congr' ?_⟩
-  · filter_upwards [eventually_positive_sample] with H h
-    rw [measured_gaps_eq M H h]
-  · filter_upwards [eventually_positive_sample] with H h
-    rw [measured_gaps_eq M H h]
+  · filter_upwards with H
+    rw [measured_gaps_eq M H]
+  · filter_upwards with H
+    rw [measured_gaps_eq M H]
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.MeasuredLimits
 

@@ -39,7 +39,7 @@ theorem quadratic_coefficient_eq_marginals :
     have values := congrArg Fin.val equal
     change (6 : ℕ) = 5 at values
     omega
-  simp only [marginalBias, ite_eq_left rfl, ite_true, ite_eq_right h53, ite_eq_right h63, ite_eq_right h65,
+  simp only [marginalBias, ite_true, ite_eq_right h53, ite_eq_right h63, ite_eq_right h65,
     quadraticLandauCoefficient, coefficientAtPrime]
   ring
 
@@ -54,12 +54,11 @@ theorem scaled_return_limits
     (left right : ℕ → ℝ → Fin 8 → ℝ)
     (mixed : ℕ → ℝ → Fin 8 → Fin 8 → ℝ)
     (l r : ℕ → Fin 8 → ℝ)
-    (leftH : ∀ M a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun H => left M H a) atTop (𝓝 (l M a)))
-    (rightH : ∀ M a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun H => right M H a) atTop (𝓝 (r M a)))
-    (mixedH : ∀ M a b, a ≠ 0 → b ≠ 0 → PrimeClockLandauBias.Walsh.oddMask a =
-      PrimeClockLandauBias.Walsh.oddMask b → Tendsto (fun H => mixed M H a b) atTop (𝓝 0))
-    (leftM : ∀ a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun M => l M a) atTop (𝓝 (marginalBias 2 a)))
-    (rightM : ∀ a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun M => r M a) atTop (𝓝 (marginalBias 3 a))) :
+    (leftH : ∀ M a, marginalMask a → Tendsto (fun H => left M H a) atTop (𝓝 (l M a)))
+    (rightH : ∀ M a, marginalMask a → Tendsto (fun H => right M H a) atTop (𝓝 (r M a)))
+    (mixedH : ∀ M a b, correlationMaskPair a b → Tendsto (fun H => mixed M H a b) atTop (𝓝 0))
+    (leftM : ∀ a, marginalMask a → Tendsto (fun M => l M a) atTop (𝓝 (marginalBias 2 a)))
+    (rightM : ∀ a, marginalMask a → Tendsto (fun M => r M a) atTop (𝓝 (marginalBias 3 a))) :
     let L M H := marginalMatrix (left M H)
     let R M H := marginalMatrix (right M H)
     let K M H := correlationMatrix (mixed M H)
@@ -181,7 +180,14 @@ theorem actual_return_coefficients :
   refine scaled_return_limits leftMoment rightMoment mixedMoment (finiteMarginal 2) (finiteMarginal 3)
     (fun M a ha => finiteLeft a (observed a ha) M) (fun M a ha => finiteRight a (observed a ha) M)
     ?_ (fun a ha => left a (observed a ha)) (fun a ha => right a (observed a ha))
-  intro M a b ha hb _
+  intro M a b use
+  have linearObserved (k : Fin 8) : linearMask k → k ≠ 0 := by
+    unfold linearMask
+    rintro (rfl | rfl | rfl) equal <;> have values := congrArg Fin.val equal <;> norm_num at values
+  obtain ⟨ha, hb⟩ : a ≠ 0 ∧ b ≠ 0 := by
+    rcases use with even | odd
+    · exact ⟨observed a even.1, observed b even.2⟩
+    · exact ⟨linearObserved a odd.1, linearObserved b odd.2⟩
   have mixed := joint_height_limit_mixed Nat.prime_two Nat.prime_three (by decide) ha hb M
   simpa [mixedMoment, Function.comp_def] using Complex.continuous_re.continuousAt.tendsto.comp mixed
 
