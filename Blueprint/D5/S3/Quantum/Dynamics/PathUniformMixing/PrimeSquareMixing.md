@@ -27,6 +27,5 @@ This establishes the existence assertion in Viren’s Conjecture 1.5 for moduli 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/PrimeSquareMixing.prime_square`
-- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/PositiveOrbitTransfer](PositiveOrbitTransfer.md)
-- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing](ProjectorMixing.md)
+- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/StretchedOrbitMixing](StretchedOrbitMixing.md)
 - Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/StretchedPhaseLaw](StretchedPhaseLaw.md)
