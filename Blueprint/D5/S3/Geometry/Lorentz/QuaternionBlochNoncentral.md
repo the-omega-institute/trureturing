@@ -46,7 +46,21 @@ Lean statement: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_axi
 
 With the same strict ordered pair, the outgoing axis xyz(m) vanishes exactly when s = 0. In that case every input in the closed ball attains the minimum. If s ≠ 0, the unique minimizing input is the inverse rotation of (−‖m‖)⁻¹ xyz(m), which has unit norm.
 
-**Theorem 1.4 (Normalized ordered action with a positive trace).**
+**Theorem 1.4 (Sharp Euclidean secant constant at a common radius).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.aligned_equal_radius_secant`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.aligned_equal_radius_secant` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix a unit Bloch axis e and strict aligned filter coefficients a and b in [0,1). Apply the factor with coefficient b first, then a, and divide by the real output trace. Set t = (a+b)/(1+ab), κ = 2t/(1+t²), and h = (1−t²)/(1+t²). On the sphere of radius A with 0 < A ≤ 1 the least nonnegative Euclidean secant constant is h/(1−κA). At A = 0 the least constant is zero.
+
+For κ > 0 every distinct chord has a ratio strictly below the least constant. Equal-latitude meridian chords approach the point opposite e and their ratios tend to the stated constant.
+
+**Theorem 1.5 (Normalized ordered action with a positive trace).**
 
 Lean statement: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.outgoing_on_input`
 
@@ -62,6 +76,7 @@ With u = xyz(m), the normalized output is the vector (1 − ‖u‖²)z + 2(1 + 
 
 ## References
 
+- Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.aligned_equal_radius_secant`
 - Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_axis_cases`
 - Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_trace_isLeast_and_eq`
 - Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.outgoing_on_input`
