@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Unique fixed points in a doubly transitive action give a nonzero Cayley adjacency kernel.
+For a doubly transitive action of G on a finite set of at least two points, a finite connection set in G × G gives a nonzero outgoing Cayley adjacency kernel if it is invariant under diagonal conjugation and the first coordinate of each connection fixes exactly one point.
 
 **Definition 1.1 (Outgoing adjacency).**
 
