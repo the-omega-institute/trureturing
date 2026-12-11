@@ -13,7 +13,8 @@ set_option relaxedAutoImplicit false
 
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureOuterCurvatureLimit
-  (reciprocal_product_line_hessian)
+  (extendedOuterTriangle le_on_extended_outer_triangle outerCompactDirections
+    outerCompactDirections_compact reciprocal_product_line_hessian)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual (neg_log_sub_square_convex)
@@ -373,28 +374,31 @@ private theorem anchorHessian_continuousAt {α c : ℝ} {z d : ℝ × ℝ}
   exact (by simpa [lineHessian, shuffle, f, Prod.smul_mk] using
     (line_second_eq_second_frechet anchorDomain_open hSmooth hp ((0 : ℝ), p.2.2)).symm)
 
+private def reflectDepth (z : ℝ × ℝ) : ℝ × ℝ :=
+  (z.2 - z.1, z.2)
+
+private theorem continuous_reflectDepth : Continuous reflectDepth :=
+  (continuous_snd.sub continuous_fst).prodMk continuous_snd
+
+private theorem reflectDepth_involutive : Function.Involutive reflectDepth := by
+  intro z
+  exact Prod.ext (sub_sub_cancel _ _) rfl
+
 private theorem le_on_extended_anchor_triangle {f g : (ℝ × ℝ) → ℝ} {z : ℝ × ℝ}
     (hz : z ∈ extendedAnchorTriangle) (hf : ContinuousAt f z) (hg : ContinuousAt g z)
     (h : ∀ y ∈ openUnitTriangle, f y ≤ g y) : f z ≤ g z := by
-  let q : ℝ × ℝ := (1 / 3, 2 / 3)
-  let line := fun t : ℝ => (1 - t) • z + t • q
-  have hCont : Continuous line := by dsimp [line]; fun_prop
-  have hLim : Tendsto line (𝓝[>] 0) (𝓝 z) := by
-    simpa [line] using (hCont.continuousAt (x := (0 : ℝ))).mono_left nhdsWithin_le_nhds
-  apply le_of_tendsto_of_tendsto (hf.tendsto.comp hLim) (hg.tendsto.comp hLim)
-  have hlt : ∀ᶠ t : ℝ in 𝓝[>] 0, t < 1 :=
-    nhdsWithin_le_nhds (Iio_mem_nhds zero_lt_one)
-  filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ)), hlt] with t ht ht₁
-  apply h
-  change 0 < (1 - t) * z.1 + t * (1 / 3) ∧
-    (1 - t) * z.1 + t * (1 / 3) < (1 - t) * z.2 + t * (2 / 3) ∧
-    (1 - t) * z.2 + t * (2 / 3) < 1
-  have htPos : 0 < t := ht
-  have hT := sub_pos.mpr ht₁
-  refine ⟨add_pos_of_nonneg_of_pos (mul_nonneg hT.le hz.1.le) (by positivity), ?_, ?_⟩
-  · exact add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_left hz.2.1 hT.le)
-      (mul_lt_mul_of_pos_left (by norm_num) ht)
-  · linarith only [mul_le_mul_of_nonneg_left hz.2.2 hT.le, htPos]
+  have hAnchor : reflectDepth z ∈ extendedOuterTriangle :=
+    ⟨sub_nonneg.mpr hz.2.1, sub_lt_self _ hz.1, hz.2.2⟩
+  have hf' : ContinuousAt f (reflectDepth (reflectDepth z)) :=
+    (reflectDepth_involutive z).symm ▸ hf
+  have hg' : ContinuousAt g (reflectDepth (reflectDepth z)) :=
+    (reflectDepth_involutive z).symm ▸ hg
+  have hComp := le_on_extended_outer_triangle hAnchor
+    (hf'.comp continuous_reflectDepth.continuousAt)
+    (hg'.comp continuous_reflectDepth.continuousAt)
+    (fun y hy => h (reflectDepth y)
+      ⟨sub_pos.mpr hy.2.1, sub_lt_self _ hy.1, hy.2.2⟩)
+  simpa only [Function.comp_apply, reflectDepth_involutive z] using hComp
 
 private theorem anchorCost_hessian_floor_extended {α c : ℝ} (hα : 0 < α) (hc : c ∈ Icc 0 (1 / 2))
     {z : ℝ × ℝ} (hz : z ∈ extendedAnchorTriangle) (d : ℝ × ℝ) :
@@ -427,24 +431,20 @@ private theorem anchorCompactDirections_subset {δ : ℝ} (hδ : 0 < δ) :
 
 private theorem anchorCompactDirections_compact {δ : ℝ} (hδ : 0 < δ) :
     IsCompact (anchorCompactDirections δ) := by
-  let X := (ℝ × ℝ) × (ℝ × ℝ)
-  have hClosed : IsClosed (anchorCompactDirections δ) :=
-    (isClosed_le continuous_const (by fun_prop : Continuous (fun p : X => p.1.1))).inter
-      ((isClosed_le (by fun_prop : Continuous (fun p : X => p.1.1))
-        (by fun_prop : Continuous (fun p : X => p.1.2))).inter
-        ((isClosed_le (by fun_prop : Continuous (fun p : X => p.1.2)) continuous_const).inter
-          (isClosed_eq (by fun_prop : Continuous (fun p : X => p.2.1 ^ 2 + p.2.2 ^ 2))
-            continuous_const)))
-  let box : Set X := (Icc 0 1 ×ˢ Icc 0 1) ×ˢ (Icc (-1) 1 ×ˢ Icc (-1) 1)
-  have hBox : IsCompact box := (isCompact_Icc.prod isCompact_Icc).prod
-    (isCompact_Icc.prod isCompact_Icc)
-  apply hBox.of_isClosed_subset hClosed
-  intro p hp
-  obtain ⟨⟨hu, huv, hv⟩, hd⟩ := anchorCompactDirections_subset hδ hp
-  change p.2.1 ^ 2 + p.2.2 ^ 2 = 1 at hd
-  exact ⟨⟨⟨hu.le, huv.trans hv⟩, ⟨hu.le.trans huv, hv⟩⟩,
-    ⟨abs_le_of_sq_le_sq' (by nlinarith [sq_nonneg p.2.2]) zero_le_one,
-      abs_le_of_sq_le_sq' (by nlinarith [sq_nonneg p.2.1]) zero_le_one⟩⟩
+  let reflect := fun p : (ℝ × ℝ) × (ℝ × ℝ) => (reflectDepth p.1, p.2)
+  have hReflect : Continuous reflect :=
+    (continuous_reflectDepth.comp continuous_fst).prodMk continuous_snd
+  have hImage : reflect '' outerCompactDirections δ = anchorCompactDirections δ := by
+    ext p
+    constructor
+    · rintro ⟨q, ⟨hu, hg, hv, hd⟩, rfl⟩
+      exact ⟨hg, sub_le_self _ hu, hv, hd⟩
+    · rintro ⟨hu, huv, hv, hd⟩
+      have hg : δ ≤ p.1.2 - (p.1.2 - p.1.1) := by rwa [sub_sub_cancel]
+      exact ⟨reflect p, ⟨sub_nonneg.mpr huv, hg, hv, hd⟩,
+        Prod.ext (reflectDepth_involutive p.1) rfl⟩
+  rw [← hImage]
+  exact (outerCompactDirections_compact hδ).image hReflect
 
 private def anchorHessian (α c : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   lineHessian (normalizeCost α 0 0 c) p.1 p.2

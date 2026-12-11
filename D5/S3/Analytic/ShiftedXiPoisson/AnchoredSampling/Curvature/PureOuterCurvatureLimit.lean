@@ -105,7 +105,7 @@ private theorem normalizedOuter_log_convex {γ c : ℝ} (hγ : 0 < γ) (hc : c �
     Real.log_mul (by positivity) h2.ne', Real.log_pow]
   ring
 
-private def extendedOuterTriangle : Set (ℝ × ℝ) :=
+def extendedOuterTriangle : Set (ℝ × ℝ) :=
   {z | 0 ≤ z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
 
 private def outerDomain : Set (ℝ × (ℝ × ℝ)) :=
@@ -153,7 +153,7 @@ private theorem outerHessian_continuousAt {γ c : ℝ} {z d : ℝ × ℝ}
   exact (by simpa [lineHessian, shuffle, f, Prod.smul_mk] using
     (line_second_eq_second_frechet outerDomain_open hSmooth hp ((0 : ℝ), p.2.2)).symm)
 
-private theorem le_on_extended_outer_triangle {f g : (ℝ × ℝ) → ℝ} {z : ℝ × ℝ}
+theorem le_on_extended_outer_triangle {f g : (ℝ × ℝ) → ℝ} {z : ℝ × ℝ}
     (hz : z ∈ extendedOuterTriangle) (hf : ContinuousAt f z) (hg : ContinuousAt g z)
     (h : ∀ y ∈ openUnitTriangle, f y ≤ g y) : f z ≤ g z := by
   let q : ℝ × ℝ := (1 / 3, 2 / 3)
@@ -418,7 +418,7 @@ private theorem strict_of_gap_or_depth {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) 
 private def extendedDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | p.1 ∈ extendedOuterTriangle ∧ p.2 ∈ unitDirections}
 
-private def outerCompactDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
+def outerCompactDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | 0 ≤ p.1.1 ∧ δ ≤ p.1.2 - p.1.1 ∧ p.1.2 ≤ 1 ∧ p.2 ∈ unitDirections}
 
 private theorem outerCompactDirections_subset {δ : ℝ} (hδ : 0 < δ) :
@@ -426,7 +426,7 @@ private theorem outerCompactDirections_subset {δ : ℝ} (hδ : 0 < δ) :
   rintro p ⟨hu, hg, hv, hd⟩
   exact ⟨⟨hu, sub_pos.mp (hδ.trans_le hg), hv⟩, hd⟩
 
-private theorem outerCompactDirections_compact {δ : ℝ} (hδ : 0 < δ) :
+theorem outerCompactDirections_compact {δ : ℝ} (hδ : 0 < δ) :
     IsCompact (outerCompactDirections δ) := by
   let X := (ℝ × ℝ) × (ℝ × ℝ)
   have hClosed : IsClosed (outerCompactDirections δ) :=
