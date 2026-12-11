@@ -512,23 +512,28 @@ private theorem z_readout (h b : Fin 8 → ℤ) :
 
 private theorem v0_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ v0 h := by
   have hp := peval_nonneg v0P h hh
-  simpa [v0, v0N, peval] using hp
+  change 0 ≤ peval v0P h - 0
+  simpa only [sub_zero] using hp
 
 private theorem v1_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : v1 h ≤ 0 := by
   have hp := peval_nonneg v1N h hh
-  simpa [v1, v1P, peval] using hp
+  change 0 - peval v1N h ≤ 0
+  linarith
 
 private theorem v2_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ v2 h := by
   have hp := peval_nonneg v2P h hh
-  simpa [v2, v2N, peval] using hp
+  change 0 ≤ peval v2P h - 0
+  simpa only [sub_zero] using hp
 
 private theorem d1_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ d1 h := by
   have hp := peval_nonneg d1P h hh
-  simpa [d1, d1N, peval] using hp
+  change 0 ≤ peval d1P h - 0
+  simpa only [sub_zero] using hp
 
 private theorem d2_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : d2 h ≤ 0 := by
   have hp := peval_nonneg d2N h hh
-  simpa [d2, d2P, peval] using hp
+  change 0 - peval d2N h ≤ 0
+  linarith
 
 
 private theorem second_jet_ratio (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) :
@@ -560,7 +565,11 @@ private theorem v_bound (h u : Fin 8 → ℤ)
   have he : ∀ i, 0 ≤ vEnv h u i := by
     intro i
     fin_cases i <;> simp only [vEnv, Matrix.cons_val_zero, Matrix.cons_val_succ]
-    all_goals first | exact hh _ | linarith [hu _, hc _, ht _]
+    all_goals first
+    | exact hh _
+    | exact sub_nonneg.mpr (hu _)
+    | exact sub_nonneg.mpr (hc _)
+    | exact sub_nonneg.mpr (ht _)
   have hp := peval_nonneg vSlack (vEnv h u) he
   have hid := v_allocation h u
   linarith
@@ -584,7 +593,11 @@ private theorem d_bound (h u : Fin 8 → ℤ)
   have he : ∀ i, 0 ≤ dEnv h u i := by
     intro i
     fin_cases i <;> simp only [dEnv, Matrix.cons_val_zero, Matrix.cons_val_succ]
-    all_goals first | exact hh _ | linarith [hu _, hc _, ht _]
+    all_goals first
+    | exact hh _
+    | exact sub_nonneg.mpr (hu _)
+    | exact sub_nonneg.mpr (hc _)
+    | exact sub_nonneg.mpr (ht _)
   have hp := peval_nonneg dSlack (dEnv h u) he
   have hid := d_allocation h u
   linarith
