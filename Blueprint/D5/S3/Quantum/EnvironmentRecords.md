@@ -424,6 +424,14 @@ Each normalized Choi vector differs from the product shift vector by four comput
 
 Conversely, two pure Choi states with the same proper marginals can differ by phases on branches that are orthogonal at each paired site, by the generalized Schmidt decomposition of Feng, Duan and Ying. On any full nonempty tripartition the conditional mutual information is at least the Shannon entropy of the branch masses. For unitary channels at diamond distance Δ, the numerical range bounds the largest branch mass by 1−(1−√(1−Δ²/4))/D. Thus the conditional mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy in nats. At maximal distance this makes the order (log D)/D necessary. The proof and formalization target are in request #1340.
 
+## Hidden process differences under two local observations
+
+A channel family with common output dimension d can hide at most d²−d independent Hermitian output differences under a bipartite isometric encoding. The differences are evaluated at the same input and spanned over all input operators. A maximal matrix-rank code vector gives an injective map into the joint range of the two local observations.
+
+At equality the code admits an orthonormal basis with pairwise orthogonal supports on each share. The channel family can attain this capacity exactly when its output populations agree in some common orthonormal basis. The criterion applies to families of nonunital channels. A qutrit example at the dimension bound fails the criterion even though it contains no fully hidden logical qubit.
+
+For qutrit outputs encoded into two qubits, the two local observations can hide the channel family exactly when the whole difference space is real symmetric in one orthonormal qutrit basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every other excluded line gives a two-dimensional hidden space. Request #1975 records the proofs for these two encoding regimes.
+
 ## Conditional information cost of hidden channel separation
 
 For arbitrary channels of input dimension D sharing the normalized paired Choi marginals AB and BC, the maximum of the two conditional mutual informations is at least (log 2 − h(1/2 + Δ/4))/D. Here h is binary entropy in nats and Δ is the unhalved diamond distance. The CMI of the mean Choi state and the Holevo information of the channel label sum to the average conditional mutual information. A filter on the Choi input reference runs the optimal channel test with probability 1/D under either hypothesis.
