@@ -1,0 +1,106 @@
+{
+  "head": "6d811b2e2b2fd3e452dabad99d2072b3deafcc33",
+  "base": "6b23c37ca0ae6b912a2a6adf168a33aec2c66a92",
+  "release": {
+    "tag": "prime-slab-flight-v0.1.0-alpha.1.pr.3264",
+    "source": "452c11a954c8610261ba50853df6b32e2095accb",
+    "pr": 3264,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/prime-slab-flight-v0.1.0-alpha.1.pr.3264",
+    "files": {
+      "trureturing-prime-slab-flight-linux-x86_64.tar.gz": "3962cbb897c680354e6e119a05909530fe970a5a7c4359db989e9cf5fe7222ff",
+      "trureturing-prime-slab-flight-linux-aarch64.tar.gz": "3e9b4844d5b468783dbe57fd41c38f9e5ca3a0fb3dae91cbb4e7672b0cbaf276",
+      "trureturing-prime-slab-flight-macos-aarch64.tar.gz": "9744137530dbe92505ce128587435f6f043c963deac5b9cf0887f3cdb90b387b"
+    },
+    "binaries": {
+      "trureturing-prime-slab-flight-linux-x86_64": "bd200f5f64005b1c6d9af88e0f1bd53191cbdaca6e5e6afde0ea7daad7262933",
+      "trureturing-prime-slab-flight-linux-aarch64": "31396ea61d33be5cebf8254aad6c7a98899ecdf890a781d76a51e621c203e894",
+      "trureturing-prime-slab-flight-macos-aarch64": "11a69bd069a9bb82def6a4d8bcf6e3f6510f502f0e0cfb117989e3abb7fbba9f"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823875681/job/150119721632",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823875681/job/150119720910",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823875681/job/150119721776"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823875681"
+  },
+  "preview": {
+    "version": "v0.1.1-pr.439.412.g4fa9d222567d",
+    "sha256": "373bb448eb6617d560d0acd9d0a33d0be8c9675d9bf663b8a525bf5d8e9f59fd",
+    "source_sha": "4fa9d222567d2837640aca201fb6e635eca406a8",
+    "previous_pin": "7e2fda924ddb61065ecfbdc6cae8e9b75cea1f7b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.439.412.g4fa9d222567d"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.412.397.g5fbae39d7de7",
+    "sha256": "2b89c1c4f3765a42a1c024e261f9c010add02cf36efca28cd3f9c5d167c9b63d",
+    "source_sha": "5fbae39d7de709918a744b34bc5331e9adc3278d",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.439.412.g4fa9d222567d",
+    "sha256": "373bb448eb6617d560d0acd9d0a33d0be8c9675d9bf663b8a525bf5d8e9f59fd",
+    "source_sha": "4fa9d222567d2837640aca201fb6e635eca406a8",
+    "previous_pin": "7e2fda924ddb61065ecfbdc6cae8e9b75cea1f7b"
+  },
+  "old_asset": 863123598,
+  "new_asset": 866256146,
+  "historical": {
+    "tag": "prime-slab-flight-v0.0.0-alpha.1.pr.3272",
+    "source": "c9633babea1195ad4bf641e4392780ef78338b4d",
+    "pr": 3272,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/prime-slab-flight-v0.0.0-alpha.1.pr.3272",
+    "files": {
+      "trureturing-prime-slab-flight-linux-x86_64.tar.gz": "fa16ab1d60c758ae95c63c64e0f17418ccffee218dcc60e749ddac5a83c35fa7",
+      "trureturing-prime-slab-flight-linux-aarch64.tar.gz": "8aeb9f85da31f6cf95ff5c8521303d423cb28e88d2928211f510a48f9241f748",
+      "trureturing-prime-slab-flight-macos-aarch64.tar.gz": "51103a6f6764c3a3ac509bec36a225485c454ea7fc0543450c606eb0aed1d5c0"
+    },
+    "binaries": {
+      "trureturing-prime-slab-flight-linux-x86_64": "bd1f76fd17412f0ee21930dc8a9d68aea7a6508f44e6aa0347a84e6f0b13302d",
+      "trureturing-prime-slab-flight-linux-aarch64": "7d6c63e118b601d43477369cc2c81039d591ce5a3cd64c5119e4d8fb4711648b",
+      "trureturing-prime-slab-flight-macos-aarch64": "c2d6b1f7a48d11ac84a7c07df71aa939f53483aafea5aa662a51e9ffa0e62f97"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48826494720/job/150129015005",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48826494720/job/150129014625",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48826494720/job/150129013873"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48826494720"
+  },
+  "historical_profile": "# Source c9633babea1195ad4bf641e4392780ef78338b4d\n[tools.\"http:trureturing-prime-slab-flight\"]\nversion = \"0.0.0-alpha.1.pr.3272\"\nbin = \"_trureturing_prime_slab_flight.abi3.so\"\nheaders = { \"Cache-Control\" = \"no-cache\" }\n\n[tools.\"http:trureturing-prime-slab-flight\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-flight-v0.0.0-alpha.1.pr.3272/trureturing-prime-slab-flight-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:8aeb9f85da31f6cf95ff5c8521303d423cb28e88d2928211f510a48f9241f748\"\n\n[tools.\"http:trureturing-prime-slab-flight\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-flight-v0.0.0-alpha.1.pr.3272/trureturing-prime-slab-flight-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:fa16ab1d60c758ae95c63c64e0f17418ccffee218dcc60e749ddac5a83c35fa7\"\n\n[tools.\"http:trureturing-prime-slab-flight\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-flight-v0.0.0-alpha.1.pr.3272/trureturing-prime-slab-flight-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:51103a6f6764c3a3ac509bec36a225485c454ea7fc0543450c606eb0aed1d5c0\"\n",
+  "profile": "9eaa047335cbf2b700ca55f5c40af5fc946d21bcad7276f7da516e6ba7c72ab5",
+  "boxes": {
+    "tag": "prime-slab-box-v0.1.0-alpha.3.pr.2912",
+    "source": "f28138a29d0d91df4820d141d1279e4f9f0ba21c",
+    "pr": 2912,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/prime-slab-box-v0.1.0-alpha.3.pr.2912",
+    "files": {
+      "trureturing-prime-slab-box-linux-x86_64.tar.gz": "f6cfd56b49d99e0149eb27a289b65ab09f89efc6c62c50b10b49cb0b176fbff6",
+      "trureturing-prime-slab-box-linux-aarch64.tar.gz": "8147b39f498832b98c33cacbeae0323c2379cb3a2b487c7b99ff47b4c84d5890",
+      "trureturing-prime-slab-box-macos-aarch64.tar.gz": "5f63473e01fb57c2b15f3f61f4b8bee43907b7da1c49858f0b622941bda9c0d9"
+    },
+    "binaries": {
+      "trureturing-prime-slab-box-linux-x86_64": "227dae6dc84fbdbcff4ee20723fc39b23a8156cb980360b35669949690140dcc",
+      "trureturing-prime-slab-box-linux-aarch64": "1f30af967fb5a61887a998889aeb62113095969f88a7f8cd894fff85822200a2",
+      "trureturing-prime-slab-box-macos-aarch64": "fe29171cbcbc4275afb5bbfc198d3ebb8acf770ea2ea86694b36d57219d6b862"
+    },
+    "modules": {
+      "trureturing-prime-slab-box-linux-x86_64": "02a21e7873fb2a8a9dd8f1a1e7d602e06647aacab29ce2afaf972730a27b691e",
+      "trureturing-prime-slab-box-linux-aarch64": "b5fa9639d8668675c2b632c957e8ba3ee3c0fbbad51c1f1bf20ff644ddea48ac",
+      "trureturing-prime-slab-box-macos-aarch64": "0167f1248a357555f80dbd0540e052e2e53091a43a07247ff45570d63efa7a34"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48684827771/job/149644737232",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48684827771/job/149644737442",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48684827771/job/149644737886"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48684827771"
+  },
+  "old_sources": {
+    "tools/scripts/agent/prime_slab_cpu.py": "deb949107bbead333237178d326d1ca5250ccfe9b43350af9ea3d5b3b31e0375"
+  },
+  "new_sources": {
+    "tools/scripts/agent/prime_slab_cpu.py": "fa3a07aa05d913277f4cdcb255c0381b0fb31b07a3fcb95fca161058cf4231ff"
+  },
+  "manifest_sha256": "9d2ca1d1bea363ebae2c06a443ce8815035695aec832be901816a0534f63cff4",
+  "archive_revision": "548946cde1534c491e52e016f9eda9adadea7ae9"
+}
