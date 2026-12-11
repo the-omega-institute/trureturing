@@ -1,4 +1,5 @@
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureInnerCurvatureLimit
+import Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
@@ -10,6 +11,7 @@ set_option relaxedAutoImplicit false
 noncomputable section
 
 open Set Filter Topology LeanInformationAudit
+open Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit (zero_modulus_max)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
   (depthTriangle depthTriangle_convex transformedCost)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureInnerCurvatureLimit
@@ -42,26 +44,6 @@ private def limitArena : Arena where
         p.1 = (r / (1 + r), 1)) ∧
       Tendsto (fun c : ℝ => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
         (fun z => readCost (β, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) (𝓝[>] 0) (𝓝 L)
-
-private theorem zero_modulus_max {c : ℝ} (hc : 0 < c) :
-    IsGreatest {m | ConvexOn ℝ (depthTriangle c)
-      (fun z => 0 - m / 2 * (z.1 ^ 2 + z.2 ^ 2))} 0 := by
-  constructor
-  · change ConvexOn ℝ (depthTriangle c) (fun z => 0 - 0 / 2 * (z.1 ^ 2 + z.2 ^ 2))
-    simpa using convexOn_const (0 : ℝ) (depthTriangle_convex c)
-  · intro m hm
-    let x : ℝ × ℝ := (c / 4, c)
-    let y : ℝ × ℝ := (c / 2, c)
-    have hx : x ∈ depthTriangle c := ⟨by dsimp [x]; positivity, by dsimp [x]; linarith, le_rfl⟩
-    have hy : y ∈ depthTriangle c := ⟨by dsimp [y]; positivity, by dsimp [y]; linarith, le_rfl⟩
-    have hMid : (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y = (3 * c / 8, c) := by
-      apply Prod.ext <;> simp [x, y, Prod.smul_mk, smul_eq_mul] <;> ring
-    have hJ := hm.2 hx hy (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
-      (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
-    rw [hMid] at hJ
-    simp only [x, y, smul_eq_mul] at hJ
-    have hprod : m * c ^ 2 ≤ 0 := by nlinarith only [hJ]
-    exact nonpos_of_mul_nonpos_left hprod (sq_pos_of_pos hc)
 
 private theorem limit_zero_rejected : ¬ limitArena.Law zeroReadout := by
   intro h
