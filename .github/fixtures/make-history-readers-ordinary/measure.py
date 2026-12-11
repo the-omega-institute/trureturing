@@ -1,42 +1,62 @@
-def prepare_real_scoped_verifier(out, row, plan):
-    import signal
-    tmp=Path(os.environ['RUNNER_TEMP'])/'historical-verifier-check'
-    tmp.mkdir()
-    batch=[]
-    length=0
+def issued_probe(out,row,plan):
+    import time
+    tmp=Path(os.environ['RUNNER_TEMP'])
+    host=Path.cwd()
+    probe=tmp/'issued-report-probe'
+    probe.mkdir()
+    expected='319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003'
+    report=tmp/'original-default-bundle/0/scoped-lean-report.json'
+    assert report.stat().st_size==248571045 and disk_digest(report)==row['direct_prewarm'][0]['sha256']==expected
+    roots=[];length=0
     for name in plan['targets']:
         if length+len(name)+1>60000:break
-        batch.append(name)
-        length+=len(name)+1
-    assert len(batch)==row['direct_prewarm'][0]['roots']==1060
-    roots=' '.join(sorted(batch))
-    env=dict(os.environ,FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
-    report=tmp/'scoped-lean-report.json'
-    for label,command in (('prepare',['make','lean-report-prepare','LEAN_TARGETS='+roots]),
-                         ('produce',['make','lean-report-scoped','LEAN_TARGETS='+roots])):
-        with (out/('verifier-'+label+'.log')).open('wb') as log:
-            result=subprocess.run(command,env=env|dict(LEAN_REPORT=str(report)),stdout=log,stderr=subprocess.STDOUT)
-        if result.returncode:
-            print((out/('verifier-'+label+'.log')).read_text(errors='replace')[-1500:],flush=True)
-            result.check_returncode()
-    assert disk_digest(report)==row['direct_prewarm'][0]['sha256']
-    exe=subprocess.check_output(['mise','-C','Meta/scoped-report-workspace','exec','http:trureturing-compiled-judge-runtime','--','/usr/bin/which','trureturing-compiled-judge-runtime'],text=True,env=os.environ|{'MISE_ACTIVATE_AGGRESSIVE':'1'}).strip()
-    assert '/0.1.0-alpha.8.pr.236/' in exe
-    argv=['/usr/bin/time','-v','-o',str(out/'verifier-resource.log'),exe,'--host-root',str(Path.cwd()),'verify-scoped',str(report),roots]
-    if shutil.which('strace'):
-        argv=['strace','-f','-ttt','-T','-e','trace=flock,wait4,waitid','-o',str(out/'verifier-system.log'),*argv]
-    with (out/'verifier-native.log').open('wb') as log:
-        start=time.monotonic()
-        proc=subprocess.Popen(argv,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-        try:status=proc.wait(timeout=600)
-        except subprocess.TimeoutExpired:
-            os.killpg(proc.pid,signal.SIGKILL);proc.wait();status=124
-    observation=dict(exit=status,seconds=time.monotonic()-start,report=disk_digest(report),executable=disk_digest(Path(exe)))
-    row['original_scoped_verifier']=observation
-    print('HISTORICAL_SCOPED_VERIFIER',json.dumps(observation,sort_keys=True),flush=True)
-    row['verifier_parked']=park_report_workspace(out,'verifier-probe')
-    assert not os.path.lexists('Meta/tools-release.json') and not os.path.lexists('tools')
+        roots.append(name);length+=len(name)+1
+    assert len(roots)==row['direct_prewarm'][0]['roots']==1060
+    for suffix in ('','.sha256','.input.attestation','.provenance.json','.materials.zip'):
+        assert Path(str(report)+suffix).is_file()
+    with Path(str(report)+'.provenance.json').open() as stream:
+        provenance=json.load(stream)
+    assert sorted(roots)==sorted(provenance['inputs']['scope']['roots']) and len(provenance['module_origins'])==4315
+    targets_file=probe/'roots.txt'
+    targets_file.write_text('\n'.join(roots)+'\n')
+    manifest=probe/'manifest'
+    manifest.write_bytes(os.fsencode(report)+b'\0')
+    paths=probe/'paths'
+    mise=os.environ|{'MISE_ACTIVATE_AGGRESSIVE':'1'}
+    def locate(profile,tool,which):
+        absolute=Path(subprocess.check_output(['mise','-q','-C',profile,'exec','http:'+tool,'--','/usr/bin/which',which],env=mise,text=True).strip())
+        assert absolute.is_absolute() and os.access(absolute,os.X_OK)
+        return absolute
+    admission=locate('Meta/current-admission','trureturing-admission','trureturing-admission')
+    assert '/0.1.0-alpha.37.pr.381/' in str(admission)
+    verifier=locate('Meta/scoped-report-workspace','trureturing-compiled-judge-runtime','trureturing-compiled-judge-runtime')
+    assert disk_digest(verifier)=='93291ec196da106113dcd3b69a8fa037b2ad7092ebab43bf59688ff9adc745bb'
+    scribe=locate('Meta/scribe-content','trureturing-scribe-content','trureturing-scribe')
+    project=tmp/'issued-probe-source/Probe.csproj'
+    true_managed=admission.parent/'managed'
+    subprocess.run(['dotnet','build',str(project),'-c','Release','--nologo','-p:IssuedManaged='+str(true_managed)],check=True)
+    original=tmp/'issued-probe-source/bin/Release/net10.0/StrataLint.Tests.dll'
+    package=probe/'installation'
+    package.mkdir()
+    (package/'trureturing-admission').symlink_to(admission)
+    shutil.copytree(true_managed,package/'managed')
+    assert disk_digest(package/'managed/StrataLint.dll')==disk_digest(true_managed/'StrataLint.dll')
+    shutil.copyfile(original,package/'managed'/original.name)
+    chrono=locate('Meta/local-ci-paths','chrono-ci','chrono-ci')
+    subprocess.run([chrono,'worktree-paths',row['base'],paths],check=True)
+    env=os.environ | {'TRURETURING_ADMISSION_REPORT_WORKSPACE':str(verifier),'TRURETURING_SCRIBE_CONTENT':str(scribe)}
+    argv=['dotnet','exec','--runtimeconfig',str(package/'managed/StrataLint.runtimeconfig.json'),'--depsfile',str(package/'managed/StrataLint.deps.json'),str(package/'managed'/original.name),str(host),row['base'],str(paths),str(targets_file),str(manifest)]
+    start=time.monotonic()
+    with (out/'issued-report.log').open('w') as log:
+        proc=subprocess.run(argv,env=env,stdout=log,stderr=subprocess.STDOUT)
+    log=(out/'issued-report.log').read_text()
+    row['issued_probe']=dict(exit=proc.returncode,seconds=time.monotonic()-start,source='4ab342d9b91fda1afa9c4bb2b94af54da56f012e',report=disk_digest(report),verifier=disk_digest(verifier),managed=disk_digest(true_managed/'StrataLint.dll'),native=disk_digest(admission),report_bytes=report.stat().st_size,roots=len(roots),modules=len(provenance['module_origins']),log_sha256=disk_digest(out/'issued-report.log'))
+    print(log[-3200:],flush=True)
     save()
+    proc.check_returncode()
+    output=json.loads(log.splitlines()[-1]);assert output['modules']==4315 and output['roots']==1060 and output['seconds']>0
+    row['issued_probe']['observed']=output;save()
+
 
 def retain_emitted_bundle(value,row):
     import re
@@ -180,13 +200,13 @@ def prepare_mac_reports(out,row,plan,save,producer):
     if phase:
         assert phase==8 and identity['run']==os.environ['GITHUB_RUN_ID']
         previous=dict(identity,run='48630913602',controller='ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66',plan_artifact=16448425872)
-        assert identity['case']=='admission' and identity['revision']=='b1214d0cc744a43aa1c485768cb336e68d9c344c'
+        assert identity['case']=='fixed_admission' and identity['revision']=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50'
         previous.update(case='restored_scribe',revision='746629bfd2222e7ce11e7a6e8a1cb0816b352354')
         inherited,removed = restore_checkpoint(tmp/'previous-preparation',previous,7,out,row)
         assert not (tmp/'previous-preparation/delta.tar.zst').exists()
         assert [b['sha256'] for b in row['direct_prewarm']]==['319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671', '4e2a6829f00c508a95784e7dd05b631feea702eeb8e19e1a8fd26b03d0f6562e', 'c384f9ff39326fd7cd66e72f4a0a263d5ade4873e8c5fb7e983e87a31101ec64', 'd9876d90128fb3fcf31fb3fdd1795409a31127d93270745917c936dcfb5a2497', '22afe116f420ddac421d0e6dfbf47cf870b93bbc09ea6d94373e2a4ebdd1debb', 'caf2f7988e5a61164cd68fef9a5ccadb392a6f6b007fe7888defac1d13a44a08', '303387c518f3c9bf93655c5998abfd9637657f85f4fb312274d37d6bdfa056bf']
         row['source_eight_reports']=16488723302
-        prepare_real_scoped_verifier(out,row,plan)
+        issued_probe(out,row,plan)
         save()
     if phase == 8:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
@@ -593,29 +613,4 @@ def prepare(out, row, save):
     assert not subprocess.check_output(['git','diff','--name-only','HEAD'])
 
 prepare(out,row,save)
-started=time.monotonic()
-with (out/'make.log').open('wb') as log:
-    child=subprocess.Popen(row['argv'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
-    def stop(*_):
-        row['timed_out']=True
-        save()
-        os.killpg(child.pid,signal.SIGTERM)
-        signal.signal(signal.SIGALRM,lambda *_:os.killpg(child.pid,signal.SIGKILL))
-        signal.alarm(45)
-    signal.signal(signal.SIGALRM,stop)
-    signal.alarm(315*60)
-    for line in child.stdout:
-        log.write(line);log.flush()
-        value=line.decode(errors='replace').rstrip()
-        retain_emitted_bundle(value,row)
-        if value.startswith('CI_TEST_HISTORY '):row['markers'].append(value.removeprefix('CI_TEST_HISTORY '))
-        elif value.startswith(('CI_PR_LEAN ','CI_LEAN ','CI_PLAN ','CI_CURRENT ','CI_READ_LEAN_PLAN ')):row['downstream'].append(value)
-        if value.startswith(('CI_','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','LEAN_CACHE ','make: ***','error:')):
-            print(value[:1150],flush=True);save()
-    row['exit']=child.wait();signal.alarm(0)
-archive=Path('build/tools-releases')/(pin['sha256']+'.tar.gz')
-row.update(seconds=round(time.monotonic()-started,2),after=sha(archive) if archive.is_file() else None,log_sha256=sha(out/'make.log'),tools=Path('tools').exists(),stamp=Path('tools/.release-sha256').read_text().strip() if Path('tools/.release-sha256').exists() else None)
-save()
-assert not row['timed_out'] and not git('diff','--name-only','HEAD')
-
-assert row['exit']==0, row['exit']
+assert row['issued_probe']['exit']==0

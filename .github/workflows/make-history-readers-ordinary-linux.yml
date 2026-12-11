@@ -35,7 +35,7 @@ jobs:
     env:
       HISTORY_PREVIOUS_PREPARATION: history-arm-preparation-7
       HISTORY_CURRENT_PREPARATION: history-arm-preparation-8
-      HISTORY_STRICT_REFS: '{"origin":"2f945e7926e9d7c2263f3690c56fe4a70d03b8a2","candidate":"734d5b9ea78d7490833dbd1e4c0dcb83f463c415","scribe":"7a59ffa16d802c235e7ed058693cfe1705261518","restored_scribe":"746629bfd2222e7ce11e7a6e8a1cb0816b352354","admission":"b1214d0cc744a43aa1c485768cb336e68d9c344c","restored_admission":"d84253df11c347a685e2225156e37dfe0f3695cf"}'
+      HISTORY_STRICT_REFS: '{"origin":"2f945e7926e9d7c2263f3690c56fe4a70d03b8a2","candidate":"734d5b9ea78d7490833dbd1e4c0dcb83f463c415","scribe":"7a59ffa16d802c235e7ed058693cfe1705261518","restored_scribe":"746629bfd2222e7ce11e7a6e8a1cb0816b352354","admission":"b1214d0cc744a43aa1c485768cb336e68d9c344c","restored_admission":"d84253df11c347a685e2225156e37dfe0f3695cf","fixed_admission":"c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50"}'
       PLAN_ARTIFACT_ID: "${{ inputs.artifact_id }}"
       PLAN_ARTIFACT_SHA256: "${{ inputs.digest }}"
       PLAN_CONTENT_SHA256: "${{ inputs.plan_sha256 }}"
@@ -60,6 +60,10 @@ jobs:
         digest-mismatch: error
     - run: cp observer/.github/fixtures/make-history-readers-ordinary/measure.py "$RUNNER_TEMP/fixed-measure.py"
     - run: cp observer/.github/fixtures/make-history-readers-ordinary/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+    - name: Keep the consumer diagnostic outside the business checkout
+      run: |
+        mkdir -p "$RUNNER_TEMP/issued-probe-source"
+        cp observer/.github/fixtures/make-history-readers-ordinary/{Probe.csproj,Program.cs} "$RUNNER_TEMP/issued-probe-source/"
     - uses: actions/checkout@v5
       with:
         ref: "${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}"
@@ -94,7 +98,7 @@ jobs:
     - name: Verify the exact source change from the native report checkout
       run: |
         git fetch --no-tags --depth=1 origin 746629bfd2222e7ce11e7a6e8a1cb0816b352354
-        test "$(git diff --no-renames --name-only 746629bfd2222e7ce11e7a6e8a1cb0816b352354 b1214d0cc744a43aa1c485768cb336e68d9c344c)" = Meta/current-admission/mise.toml
+        test "$(git diff --no-renames --name-only 746629bfd2222e7ce11e7a6e8a1cb0816b352354 c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50)" = Meta/current-admission/mise.toml
     - name: Download all eight existing reports from the original checkout
       uses: actions/download-artifact@v8
       with:
@@ -105,7 +109,27 @@ jobs:
         merge-multiple: true
         digest-mismatch: error
     - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
-    - name: Run the public default with the ordinary environment
+    - name: Authenticate the eight bundles retained by the original default Make
+      run: gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16518911488 | jq -e '.digest == "sha256:236b6171c226b053a91e76f7879d4033da5964636538d801fafa8184d3d8015b" and .workflow_run.id == 48756955523 and .workflow_run.head_sha == "dd87bfd28a5fd9f706038f6382ccce4787fab32f" and .expired == false'
+    - name: Read the reports emitted by the original default Make
+      uses: actions/download-artifact@v8
+      with:
+        run-id: '48756955523'
+        artifact-ids: '16518911488'
+        github-token: "${{ github.token }}"
+        path: "${{ runner.temp }}/original-default-bundle"
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Keep the first authenticated native report on the runner
+      run: |
+        python3 - <<'PY'
+        import os,shutil
+        from pathlib import Path
+        folder=Path(os.environ['RUNNER_TEMP'])/'original-default-bundle'
+        assert sorted(p.name for p in folder.iterdir())==list('01234567')
+        for n in range(1,8):shutil.rmtree(folder/str(n))
+        PY
+    - name: Read the original report through the released managed Admission consumer
       run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
     - uses: actions/upload-artifact@v6
       if: always()
