@@ -109,7 +109,7 @@ $(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 # Release transport and playbook tests run Make in repositories with their own Reg configuration.
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
-ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj,$(value TEST_PROJECT)),)
+ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj tools/tests/StrataLint.Tests/StrataLint.Tests.csproj,$(value TEST_PROJECT)),)
 test-project: project_test_env := -u TRURETURING_REG_CONFIG_DIR
 endif
 endif
