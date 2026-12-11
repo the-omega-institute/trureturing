@@ -6,10 +6,10 @@
    utility: none
    digest: Ordered generator tuples detect prime-power divisibility of a normal Cayley spectrum. -/
 
+import D5.S3.LinearAlgebra.Matrix.SpectralIntegrality
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Combinatorics.SimpleGraph.Cayley
 import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
@@ -27,7 +27,7 @@ arXiv:2611.00567v1, §9. -/
 
 set_option autoImplicit false
 
-open Matrix Polynomial
+open Matrix Polynomial D5.S3.LinearAlgebra.Matrix.SpectralIntegrality
 open scoped Matrix
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PrimePowerSpectrum
 
@@ -53,20 +53,6 @@ private theorem twisted_trace_integral (A T : Matrix n n K) (m t : ℕ)
   apply IsIntegral.of_pow ht
   rw [← heq, hz]
   exact (isIntegral_intCast z).pow (m * t)
-
-omit [CharZero K] [IsAlgClosed K] in
-private theorem integral_spectrum_integer_matrix (C : Matrix n n ℤ)
-    {a : K} (ha : a ∈ spectrum K (C.map (Int.castRingHom K))) :
-    IsIntegral ℤ a := by
-  have h := Matrix.mem_spectrum_iff_isRoot_charpoly.mp ha
-  rw [Matrix.charpoly_map] at h
-  exact ⟨C.charpoly, C.charpoly_monic, by
-    simpa [Polynomial.IsRoot, Polynomial.eval_map, Polynomial.aeval_def] using h⟩
-
-omit [IsAlgClosed K] in
-private theorem integer_of_rational_integral {q : ℚ} (hq : IsIntegral ℤ (q : K)) :
-    ∃ z : ℤ, (z : ℚ) = q := by
-  exact IsIntegrallyClosedIn.isIntegral_iff.mp (isIntegral_ratCast_iff.mp hq)
 
 section Cayley
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
@@ -158,10 +144,11 @@ private theorem trace_twist (R : Type*) [Semiring R] (m : ℕ) (g : G) :
   simp [h, nsmul_eq_mul]
 
 /-- Cardinality of length-m walks from the identity to g in the actual Cayley graph. -/
-private def endpointCount (m : ℕ) (g : G) : ℕ :=
+def endpointCount (m : ℕ) (g : G) : ℕ :=
   Fintype.card ↑{w : (SimpleGraph.mulCayley S).Walk 1 g | w.length = m}
 
-private theorem pow_eq_count (R : Type*) [Semiring R] (m : ℕ) (x y : G) :
+/-- Adjacency powers count walks at the left difference of the two vertices. -/
+theorem pow_eq_count (R : Type*) [Semiring R] (m : ℕ) (x y : G) :
     (adj S R ^ m) x y = (endpointCount S m (x⁻¹ * y) : R) := by
   rw [← pow_left_invariant S R m x y x⁻¹]
   simpa only [endpointCount, inv_mul_cancel] using
@@ -191,16 +178,6 @@ private theorem smul_member_spectrum [Nonempty n] (A : Matrix n n K) (q : K) {a 
   rw [spectrum.smul_eq_smul q A
     (spectrum.nonempty_of_isAlgClosed_of_finiteDimensional K A)]
   exact ⟨a, ha, rfl⟩
-
-omit [IsAlgClosed K] in
-private theorem rational_divisibility {x y : ℤ} (hy : y ≠ 0)
-    (h : IsIntegral ℤ ((x : K) / (y : K))) : y ∣ x := by
-  have h' : IsIntegral ℤ (((x : ℚ) / (y : ℚ) : ℚ) : K) := by
-    simpa using h
-  obtain ⟨z, hz⟩ := integer_of_rational_integral h'
-  refine ⟨z, ?_⟩
-  have hz' := (eq_div_iff (by exact_mod_cast hy : (y : ℚ) ≠ 0)).mp hz
-  exact_mod_cast (show (x : ℚ) = (y : ℚ) * (z : ℚ) by rw [mul_comm, hz'])
 
 private theorem cancel_card_padic {p N c k : ℕ} [Fact p.Prime] (hN : N ≠ 0)
     (h : p ^ k ∣ N * c) : p ^ (k - padicValNat p N) ∣ c := by
@@ -328,7 +305,8 @@ private theorem val_prod_eq_iff (p r : ℕ) [Fact p.Prime] (s : Multiset ℤ)
       omega
 
 omit [CharZero K] [IsAlgClosed K] [Fintype G] in
-private theorem adj_cast :
+/-- Casting the integer adjacency matrix gives the adjacency matrix over the field. -/
+theorem adj_cast :
     (adj S ℤ).map (Int.castRingHom K) = adj S K := by
   ext x y
   simp only [adj, Matrix.map_apply, SimpleGraph.adjMatrix_apply]
@@ -479,7 +457,8 @@ private theorem tupleCount_zero (g : G) :
     simp [tupleCount, hg]
 
 include h1 hi in
-private theorem tuple_eq_endpoint (m : ℕ) (g : G) :
+/-- Ordered generator tuples count the walks from the identity to the given endpoint. -/
+theorem tuple_eq_endpoint (m : ℕ) (g : G) :
     tupleCount S m g = endpointCount S m g := by
   induction m generalizing g with
   | zero =>

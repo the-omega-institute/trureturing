@@ -27,11 +27,10 @@ internal sealed class PrimePowerWalkCriterionDocument : IScribeDocumentDefinitio
                     + "SpectrumDivisible requires that integer to be a multiple of the given prime power.")),
                 Paragraph(Text("For group order n, prime p and positive exponent r, set "
                     + "m = r(n − 1) + 1 and k = r(m − n + 1). Every entry of the m-th adjacency "
-                    + "power is the tuple count at the left difference of its two vertices. "
-                    + "For the induction step write the first intermediate vertex as x times "
-                    + "the first generator. Summing over its allowed values gives the same "
-                    + "recurrence as splitting the first generator off a tuple. At length zero "
-                    + "the empty tuple has product the identity.")),
+                    + "power counts walks from the identity to the left difference of its "
+                    + "two vertices. The walk-count lemmas in PrimePowerSpectrum identify "
+                    + "that count with the ordered tuple count. They apply to every "
+                    + "inverse-closed set omitting the identity.")),
                 Paragraph(Text("The integer-matrix criterion identifies divisibility by p to the r "
                     + "across the integral spectrum with entrywise divisibility by p to the k. "
                     + "Every tuple count occurs in the identity row, which determines the "

@@ -6,10 +6,10 @@
    utility: none
    digest: Matrix powers detect prime-power divisibility of the integral spectrum. -/
 
+import D5.S3.LinearAlgebra.Matrix.SpectralIntegrality
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Tactic.Ring
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 
-open Matrix Polynomial
+open Matrix Polynomial D5.S3.LinearAlgebra.Matrix.SpectralIntegrality
 open scoped Matrix
 
 namespace D5.S3.LinearAlgebra.Matrix.PrimePowerDivisibility
@@ -154,23 +154,9 @@ private theorem matrix_converse (A : Matrix ι ι ℤ) (p r m k : ℕ) [Fact p.P
     rw [hQ, spectrum.smul_eq_smul _ _
       (spectrum.nonempty_of_isAlgClosed_of_finiteDimensional ℂ (complexMatrix A ^ m))]
     exact ⟨a ^ m, hpow, rfl⟩
-  have hroot := Matrix.mem_spectrum_iff_isRoot_charpoly.mp hq
-  rw [Matrix.charpoly_map] at hroot
-  have hint : IsIntegral ℤ ((z ^ m : ℤ) / (d : ℂ)) := by
-    refine ⟨Q.charpoly, Q.charpoly_monic, ?_⟩
-    rw [hz, ← Int.cast_pow, ← div_eq_inv_mul] at hroot
-    simpa [Polynomial.IsRoot, Polynomial.eval_map, Polynomial.aeval_def] using hroot
-  have hrat : IsIntegral ℤ (((z ^ m : ℤ) : ℚ) / (d : ℚ)) := by
-    apply (isIntegral_ratCast_iff (K := ℂ)).mp
-    simpa using hint
-  obtain ⟨w, hw⟩ := IsIntegrallyClosedIn.isIntegral_iff.mp hrat
-  change (w : ℚ) = _ at hw
-  have hw' := (eq_div_iff (by exact_mod_cast hd : (d : ℚ) ≠ 0)).mp hw
-  have hzpow : d ∣ z ^ m := by
-    refine ⟨w, ?_⟩
-    exact_mod_cast (show ((z ^ m : ℤ) : ℚ) = (d : ℚ) * (w : ℚ) by
-      rw [mul_comm (d : ℚ)]
-      exact hw'.symm)
+  have hint := integral_spectrum_integer_matrix Q hq
+  rw [hz, ← Int.cast_pow, ← div_eq_inv_mul] at hint
+  have hzpow : d ∣ z ^ m := rational_divisibility hd hint
   by_cases hzero : z = 0
   · simp [hzero]
   · have hv := ((padicValInt_dvd_iff k (z ^ m)).mp hzpow).resolve_left
