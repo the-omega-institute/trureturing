@@ -44,7 +44,7 @@ private theorem endpoint_depends : ObservationalDependence EndpointSignature end
   refine ⟨(), i, k, ?_⟩
   change i ≠ k
   intro h
-  have h' := congrArg Quaternion.imI h
+  have h' := congrArg (fun q : ℍ[ℝ] => q.imI) h
   norm_num [i, k] at h'
 
 abbrev signedArena : Arena where
@@ -65,7 +65,8 @@ def signedEvidence : Registration signedArena (type_of% @raw_axialDot) where
   bridge := Iff.rfl
   variation := ⟨@raw_axialDot, erasedEndpoint, signed_rejects_erasure⟩
   sensitivity :=
-    SingleDependentReadout.sensitivity signedArena.Law endpoint erasedEndpoint signed_rejects_erasure
+    SingleDependentReadout.sensitivity signedArena.Law endpoint erasedEndpoint
+      signed_rejects_erasure
   dependence := endpoint_depends
 
 def signedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -183,7 +184,8 @@ def squareEvidence : Registration squareArena (type_of% @axialComponent_sq_mul) 
   bridge := Iff.rfl
   variation := ⟨@axialComponent_sq_mul, erasedEndpoint, square_rejects_erasure⟩
   sensitivity :=
-    SingleDependentReadout.sensitivity squareArena.Law endpoint erasedEndpoint square_rejects_erasure
+    SingleDependentReadout.sensitivity squareArena.Law endpoint erasedEndpoint
+      square_rejects_erasure
   dependence := endpoint_depends
 
 def squareAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
