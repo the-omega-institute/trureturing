@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-released-scoped-budget-c9b7ec3c10f6'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-381-distinct-reader-controls-c9b7ec3c10'
     permissions:
       contents: read
     outputs:
@@ -340,7 +340,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   history-linux:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-released-scoped-budget-c9b7ec3c10f6'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-381-distinct-reader-controls-c9b7ec3c10'
     needs: history-project-plan
     permissions:
       contents: read
@@ -349,7 +349,9 @@ jobs:
       fail-fast: false
       matrix:
         case:
-        - fixed_admission
+        - scribe
+        - restored_scribe
+        - restored_admission
     uses: "./.github/workflows/make-history-readers-ordinary-linux.yml"
     with:
       case: "${{ matrix.case }}"
