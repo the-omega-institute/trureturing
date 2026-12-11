@@ -308,7 +308,7 @@ private theorem affine_inv_deriv (a x t : ℝ) (h : a + t * x ≠ 0) :
   convert hA.inv h using 1
   simp [div_eq_mul_inv, inv_pow]
 
-private theorem reciprocal_product_line_hessian {u g : ℝ} (hu : 0 < u) (hg : 0 < g) (x η : ℝ) :
+theorem reciprocal_product_line_hessian {u g : ℝ} (hu : 0 < u) (hg : 0 < g) (x η : ℝ) :
     iteratedDeriv 2 (fun t : ℝ => ((u + t * x)⁻¹) ^ 2 * (g + t * η)⁻¹) 0 =
       6 * x ^ 2 / (u ^ 4 * g) + 4 * x * η / (u ^ 3 * g ^ 2) +
         2 * η ^ 2 / (u ^ 2 * g ^ 3) := by

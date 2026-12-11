@@ -54,7 +54,7 @@ private theorem log_add_sq_convex {c : ℝ} (hc : 0 < c) :
     have hsq : x ^ 2 ≤ c := (Real.le_sqrt hx'.1 hc.le).mp hx'.2
     exact div_nonneg (by linarith) (sq_nonneg _)
 
-private theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} {f : E → ℝ} {c : ℝ} (hc : 0 < c) (hf : ConvexOn ℝ s f)
     (hbound : ∀ x ∈ s, f x ∈ Icc 0 (Real.sqrt c)) :
     ConvexOn ℝ s (fun x => Real.log (c + f x ^ 2)) := by
@@ -245,7 +245,7 @@ private theorem log_div_affine {E : Type*} [AddCommGroup E] [Module ℝ E]
   refine (hc.add (neglog_affine_convex hc.1 l hl)).congr fun x hx => ?_
   simp [Real.log_div (hf x hx).ne' (hl x hx).ne', sub_eq_add_neg]
 
-private theorem convex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem convex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} {f : E → ℝ} (hf : ∀ x ∈ s, 0 < f x)
     (hc : ConvexOn ℝ s (fun x => Real.log (f x))) : ConvexOn ℝ s f := by
   refine ⟨hc.1, fun x hx y hy θ η hθ hη hsum => ?_⟩

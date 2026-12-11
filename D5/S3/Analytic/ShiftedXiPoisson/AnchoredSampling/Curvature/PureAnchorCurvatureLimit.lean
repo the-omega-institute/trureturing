@@ -6,12 +6,14 @@
    utility: none
    digest: The pure anchor small-cap curvature has its sharp minimum at the extended depth corner. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureOuterCurvatureLimit
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Set Filter Topology
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureOuterCurvatureLimit
+  (reciprocal_product_line_hessian)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual (neg_log_sub_square_convex)
@@ -108,44 +110,6 @@ private theorem anchorLeading_hessian_floor {α c : ℝ} (hα : 0 < α) (hc : c 
   exact (mul_le_mul_of_nonneg_right (anchorLeading_floor hα.le hc hz) hd).trans
     (by simpa [mul_comm (euclideanSquare d)] using h)
 
-private theorem log_add_sq_convex {c : ℝ} (hc : 0 < c) :
-    ConvexOn ℝ (Icc 0 (Real.sqrt c)) (fun x => Real.log (c + x ^ 2)) := by
-  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Icc ..)
-    (f' := fun x => 2 * x / (c + x ^ 2))
-    (f'' := fun x => (2 * (c + x ^ 2) - (2 * x) * (2 * x)) / (c + x ^ 2) ^ 2)
-    ?_ ?_ ?_ ?_
-  · exact (continuousOn_const.add (continuous_pow 2).continuousOn).log
-      (fun x _ => (add_pos_of_pos_of_nonneg hc (sq_nonneg x)).ne')
-  · intro x _
-    have hp : 0 < c + x ^ 2 := add_pos_of_pos_of_nonneg hc (sq_nonneg x)
-    have hd : HasDerivAt (fun y : ℝ => c + y ^ 2) (2 * x) x := by
-      simpa using ((hasDerivAt_id x).pow 2).const_add c
-    exact (by simpa [div_eq_mul_inv, mul_comm] using hd.log hp.ne' :
-      HasDerivAt (fun y : ℝ => Real.log (c + y ^ 2)) (2 * x / (c + x ^ 2)) x).hasDerivWithinAt
-  · intro x _
-    have hp : 0 < c + x ^ 2 := add_pos_of_pos_of_nonneg hc (sq_nonneg x)
-    have hd : HasDerivAt (fun y : ℝ => c + y ^ 2) (2 * x) x := by
-      simpa using ((hasDerivAt_id x).pow 2).const_add c
-    change HasDerivWithinAt ((fun y : ℝ => 2 * y) / (fun y : ℝ => c + y ^ 2)) _ _ x
-    simpa using (((hasDerivAt_id x).const_mul 2).div hd hp.ne').hasDerivWithinAt
-  · intro x hx
-    have hx' := interior_subset hx
-    have hsq : x ^ 2 ≤ c := (Real.le_sqrt hx'.1 hc.le).mp hx'.2
-    exact div_nonneg (by linarith) (sq_nonneg _)
-
-private theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {s : Set E} {f : E → ℝ} {c : ℝ} (hc : 0 < c) (hf : ConvexOn ℝ s f)
-    (hbound : ∀ x ∈ s, f x ∈ Icc 0 (Real.sqrt c)) :
-    ConvexOn ℝ s (fun x => Real.log (c + f x ^ 2)) := by
-  refine ⟨hf.1, fun x hx y hy θ η hθ hη hsum => ?_⟩
-  have hmean := (convex_Icc (0 : ℝ) (Real.sqrt c)) (hbound x hx) (hbound y hy) hθ hη hsum
-  have hpt := hbound _ (hf.1 hx hy hθ hη hsum)
-  have hmonotone : MonotoneOn (fun a : ℝ => Real.log (c + a ^ 2)) (Icc 0 (Real.sqrt c)) := by
-    intro a ha b _ hab
-    exact Real.log_le_log (by positivity) (add_le_add_right (pow_le_pow_left₀ ha.1 hab 2) c)
-  exact (hmonotone hpt hmean (hf.2 hx hy hθ hη hsum)).trans
-    ((log_add_sq_convex hc).2 (hbound x hx) (hbound y hy) hθ hη hsum)
-
 private def anchorDeviation (z : ℝ × ℝ) : WithLp 2 (ℝ × ℝ) :=
   WithLp.toLp 2 (Real.sqrt 3 / 2 * (4 / 3 - (z.1 + z.2)), (z.2 - z.1) / 2)
 
@@ -193,15 +157,6 @@ private theorem log_anchor_numerator_convex :
   rw [anchorDeviation_norm_sq]
   congr 1
   ring
-
-private theorem convex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {s : Set E} {f : E → ℝ} (hf : ∀ x ∈ s, 0 < f x)
-    (hc : ConvexOn ℝ s (fun x => Real.log (f x))) : ConvexOn ℝ s f := by
-  refine ⟨hc.1, fun x hx y hy a b ha hb hab => ?_⟩
-  rw [← Real.exp_log (hf _ (hc.1 hx hy ha hb hab)), ← Real.exp_log (hf x hx),
-    ← Real.exp_log (hf y hy)]
-  exact (Real.exp_monotone (hc.2 hx hy ha hb hab)).trans
-    (convexOn_exp.2 (mem_univ _) (mem_univ _) ha hb hab)
 
 private def anchorNumeratorAt (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   let p := 1 - c * z.1
@@ -379,50 +334,6 @@ private theorem anchor_edge_attained :
     dsimp only
     norm_num
     nlinarith only [hr]
-
-private theorem affine_inv_deriv (a x t : ℝ) (h : a + t * x ≠ 0) :
-    HasDerivAt (fun t => (a + t * x)⁻¹) (-x * ((a + t * x)⁻¹) ^ 2) t := by
-  have hA : HasDerivAt (fun t => a + t * x) x t := by
-    simpa using ((hasDerivAt_id t).mul_const x).const_add a
-  convert hA.inv h using 1
-  simp [div_eq_mul_inv, inv_pow]
-
-private theorem reciprocal_product_line_hessian {u g : ℝ} (hu : 0 < u) (hg : 0 < g) (x η : ℝ) :
-    iteratedDeriv 2 (fun t : ℝ => ((u + t * x)⁻¹) ^ 2 * (g + t * η)⁻¹) 0 =
-      6 * x ^ 2 / (u ^ 4 * g) + 4 * x * η / (u ^ 3 * g ^ 2) +
-        2 * η ^ 2 / (u ^ 2 * g ^ 3) := by
-  let f := fun t : ℝ => (u + t * x)⁻¹
-  let h := fun t : ℝ => (g + t * η)⁻¹
-  have hFirst : deriv (fun t => (f t) ^ 2 * h t) =ᶠ[𝓝 0]
-      (fun t => - (2 * x) * (f t) ^ 3 * h t - η * (f t) ^ 2 * (h t) ^ 2) := by
-    have hA : ∀ᶠ t : ℝ in 𝓝 0, u + t * x ≠ 0 :=
-      (show ContinuousAt (fun t : ℝ => u + t * x) 0 by fun_prop).eventually_ne
-        (by simpa using hu.ne')
-    have hB : ∀ᶠ t : ℝ in 𝓝 0, g + t * η ≠ 0 :=
-      (show ContinuousAt (fun t : ℝ => g + t * η) 0 by fun_prop).eventually_ne
-        (by simpa using hg.ne')
-    filter_upwards [hA,hB] with t hAt hBt
-    have hf := affine_inv_deriv u x t hAt
-    have hh := affine_inv_deriv g η t hBt
-    have hEq := (hf.pow 2 |>.mul hh).deriv
-    change deriv (fun t => (f t) ^ 2 * h t) t = _ at hEq
-    rw [hEq]
-    change 2 * (f t) ^ (2 - 1 : ℕ) * (-x * (f t) ^ 2) * h t +
-      (f t) ^ 2 * (-η * (h t) ^ 2) =
-        -(2 * x) * (f t) ^ 3 * h t - η * (f t) ^ 2 * (h t) ^ 2
-    norm_num
-    ring
-  have hf := affine_inv_deriv u x 0 (by simpa using hu.ne')
-  have hh := affine_inv_deriv g η 0 (by simpa using hg.ne')
-  have hEq := (((hf.pow 3).const_mul (-(2 * x))).mul hh |>.sub
-    ((((hf.pow 2).const_mul η)).mul (hh.pow 2))).deriv
-  change deriv (fun t => -(2 * x) * (f t) ^ 3 * h t - η * (f t) ^ 2 * (h t) ^ 2) 0 = _ at hEq
-  change iteratedDeriv 2 (fun t => (f t) ^ 2 * h t) 0 = _
-  rw [iteratedDeriv_succ (n := 1), iteratedDeriv_one, hFirst.deriv_eq, hEq]
-  simp only [zero_mul, add_zero]
-  norm_num
-  field_simp [hu.ne', hg.ne']
-  ring
 
 private theorem anchorHessian_formula {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (d : ℝ × ℝ) :
     lineHessian (limitingCost 1 0 0) (u, v) d = (v ^ 5)⁻¹ * anchorRayleigh d (v / u) := by

@@ -44,6 +44,10 @@ internal sealed class PureAnchorCurvatureLimitDocument : IScribeDocumentDefiniti
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
+                "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWeightedTransition")),
+            DocumentEdge.Dependency.Create(GidRef.Create(
+                "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/PureOuterCurvatureLimit")),
+            DocumentEdge.Dependency.Create(GidRef.Create(
                 "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/WeightedCappedLimit")),
             DocumentEdge.Dependency.Create(GidRef.Create(
                 "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedOuterResidual")),
