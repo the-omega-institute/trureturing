@@ -1,13 +1,13 @@
 using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks.Q61Native;
 
-internal sealed class Q61TwoBelowNativeReturnsDocument : IScribeDocumentDefinition
+internal sealed class Q61NativeReturnsDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61TwoBelowNativeReturns";
+    private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns";
     private const string Digest =
-        "Literal three-state native return identities at an exact quadratic fixture.";
+        "Literal native return identities and a common suffix on closed intervals.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module, Digest, "evidence-not-specified-by-formal-manifest"),
@@ -21,18 +21,6 @@ internal sealed class Q61TwoBelowNativeReturnsDocument : IScribeDocumentDefiniti
                 + "Y permutes both matrix indices, and all forty-five preparation costs remain present. "
                 + "The recurrence minimizes over Bob's whole responding walk for each fixed Alice word. "
                 + "https://arxiv.org/html/2603.21449v1#S6")),
-            Describe.Lean(
-                DescribeId.Create("exact-chamber-fixture"),
-                DeclarationHandle.Create(Module + ".fixture_chamber"),
-                H("The exact fixture lies inside the strict chamber"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Put s = sqrt(2), t = 1/4 + 2s/15, r = 1/5, "
-                    + "b = 1/2 + s/5, v = 1/25 and ell = 1/3. Write d = t−r, e = b−v, "
-                    + "c = 3b−2, h = 1−d−e, W = c+h, cut = ell+h and top = ell+W. "
-                    + "All twenty-three strict inequalities in the expanded chamber hold. "
-                    + "The proof bounds the positive root between 7/5 and 10/7."))),
-                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("identity-return"),
                 DeclarationHandle.Create(Module + ".I_return"),
@@ -86,9 +74,27 @@ internal sealed class Q61TwoBelowNativeReturnsDocument : IScribeDocumentDefiniti
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The legal word E = IP has twelve physical edges and maps "
                     + "the free-start zero row to gE + L(z0), with z0 = 2b−1 and gE = −t−1/3. "
-                    + "The chamber puts z0 strictly between ell and top. The declarations "
-                    + "entry_value and entry_normalized identify gE with the actual free-end "
-                    + "Bob minimum and recover L(z0) by subtracting that minimum."))),
+                    + "The chamber puts z0 strictly between ell and top."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("actual-entry-payoff"),
+                DeclarationHandle.Create(Module + ".entry_value"),
+                H("The actual free-start and free-end Bob payoff of entry"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The minimum over whole responding Bob walks to E is "
+                    + "exactly −t−1/3. The least raw chart coordinate is zero, so the common "
+                    + "scalar gE is the actual payoff."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("actual-entry-normalization"),
+                DeclarationHandle.Create(Module + ".entry_normalized"),
+                H("Subtracting the actual entry payoff recovers its chart row"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Subtract matrixMinimum(matrix,E) from every coordinate "
+                    + "of the actual zero-start endpoint row. The resulting row is exactly "
+                    + "L(z0), with z0 = 2b−1."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("full-raw-suffix"),
