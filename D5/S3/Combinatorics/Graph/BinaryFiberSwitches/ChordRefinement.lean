@@ -17,8 +17,9 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.BinaryFiberSwitches
 
 open Transportation.SupportedBooleanCycles
+local notation "flip" => Transportation.SupportedBooleanCycles.flip
 universe u v
-variable {U : Type u} {V : Type v} [Fintype U] [Fintype V]
+variable {U : Type u} {V : Type v}
 noncomputable section
 
 /-- Every red and blue cycle cell is allowed. -/
@@ -36,7 +37,7 @@ def RectangleStep (E : U → V → Prop) (M N : Table U V) : Prop :=
 
 /-- Finite rectangle reachability, recording support and every individual margin
 at each step. Reflexivity permits equal endpoints and empty carriers. -/
-def RectangleReach (E : U → V → Prop) : Table U V → Table U V → Prop :=
+def RectangleReach [Fintype U] [Fintype V] (E : U → V → Prop) : Table U V → Table U V → Prop :=
   Relation.ReflTransGen (fun M N => RectangleStep E M N ∧
     Supported E M ∧ Supported E N ∧ SameMargins N M)
 
@@ -52,11 +53,13 @@ private theorem blue_mem (w : Cycle U V) (i : Fin w.k) :
 
 private theorem alternating_red {w : Cycle U V} {M : Table U V} {p : Bool}
     (h : Alternating w M p) {x : U × V} (hx : x ∈ red w) : M x.1 x.2 = p := by
+  classical
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
   exact (h i).1
 
 private theorem alternating_blue {w : Cycle U V} {M : Table U V} {p : Bool}
     (h : Alternating w M p) {x : U × V} (hx : x ∈ blue w) : M x.1 x.2 = !p := by
+  classical
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
   exact (h i).2
 
@@ -88,14 +91,14 @@ private theorem flip_supported {E : U → V → Prop} {w : Cycle U V} {M : Table
       exact (ha i).2
   · exact hs a b (by simpa [flip, hc] using ht)
 
-private theorem alternating_margins {w : Cycle U V} {M : Table U V} {p : Bool}
+private theorem alternating_margins [Fintype U] [Fintype V]
+    {w : Cycle U V} {M : Table U V} {p : Bool}
     (hp : Alternating w M p) : SameMargins (flip w M) M := by
   cases p with
   | true =>
     apply flip_margins w M (fun a b => !(M a b))
     intro i
-    simp only [Alternating] at hp
-    simp [(hp i).1, (hp i).2]
+    exact ⟨(hp i).1, by simp [(hp i).1], (hp i).2, by simp only [(hp i).2, Bool.not_true, Bool.not_false]⟩
   | false =>
     have hn := flip_alternating hp
     have hm := flip_margins w (flip w M) M (by
@@ -108,7 +111,7 @@ private theorem alternating_margins {w : Cycle U V} {M : Table U V} {p : Bool}
     rw [flip_twice] at hm
     exact ⟨fun a => (hm.1 a).symm, fun b => (hm.2 b).symm⟩
 
-private theorem rectangle_flip {E : U → V → Prop} {w : Cycle U V}
+private theorem rectangle_flip [Fintype U] [Fintype V] {E : U → V → Prop} {w : Cycle U V}
     {M : Table U V} {p : Bool} (hk : w.k = 2) (ha : CycleAllowed E w)
     (hp : Alternating w M p) (hs : Supported E M) : RectangleReach E M (flip w M) := by
   have hn := flip_alternating hp
@@ -134,9 +137,8 @@ private theorem cut_flip_commute {w L R : Cycle U V} {e : U × V}
     (h : ChordCut w L R e) (M : Table U V) :
     flip R (flip L M) = flip w M ∧ flip L (flip R M) = flip w M := by
   classical
-  have hx (a : U) (b : V) := h.shared (a,b)
-  have hc (a : U) (b : V) := h.cover (a,b)
   constructor <;> funext a b <;>
+    have hx := h.shared (a,b) <;> have hc := h.cover (a,b) <;>
     by_cases hl : (a,b) ∈ cells L <;> by_cases hr : (a,b) ∈ cells R <;>
     by_cases he : (a,b) = e <;>
     simp_all [flip]
