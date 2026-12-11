@@ -44,3 +44,4 @@ At r = 0 the criterion reduces to a nonzero integer adjacency determinant prime 
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PrimePowerSpectrum.complex_cayley_equal_valuation_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PrimePowerSpectrum.complex_cayley_iff`
+- Dependency: [D5/S3/LinearAlgebra/Matrix/SpectralIntegrality](../../../LinearAlgebra/Matrix/SpectralIntegrality.md)
