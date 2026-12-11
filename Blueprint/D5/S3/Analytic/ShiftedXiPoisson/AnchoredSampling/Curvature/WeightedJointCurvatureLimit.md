@@ -14,11 +14,11 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Weig
 
 *Commentary.*
 
-Fix α > 0 and let ε approach zero through positive values. Choose a share t(ε) in [0,1] and a positive cap c(ε), both constraints holding eventually. Put β = αεt(ε), γ = αε(1 − t(ε)) and s = ε^(1/4). If c(ε)/s tends to λ, let m be the optimal physical strong-convexity modulus for these weights on the triangle capped at c(ε). Then (c(ε)^5 m/α − 4)/s tends to (40/3)(6/5)^(1/4) + λ/2. The share can vary with ε and can take either endpoint.
+Fix α > 0 and let ε approach zero through positive values. Choose a share t(ε) in [0,1] and a cap c(ε) > 0, both constraints holding eventually, with c(ε) tending to zero. Put β = αεt(ε), γ = αε(1 − t(ε)) and s = ε^(1/4). For the same weights let L(ε) be the infimum of the zero-cap Hessian over legal depths and unit directions. Let m(ε) be the optimal physical strong-convexity modulus at cap c(ε). Then (L/α − 4)/s tends to (40/3)(6/5)^(1/4), and (c(ε)^5 m − L)/(αc(ε)) tends to 1/2.
 
-The physical modulus becomes the infimum of the normalized Hessian over legal depths and Euclidean unit directions. Compare a design within s² of the finite-cap infimum with a zero-cap minimizing design. The anchor floor keeps both families away from zero inner depth. The relative outer bound then makes their weighted outer Hessian tend to zero, while the anchor Hessian forces both depths to one and the sum of the direction coordinates to zero. The Hessian of 1/(2uv) tends to 1/2 in those directions. The comparison in both directions transfers that coefficient to the infima.
+The physical modulus becomes the infimum of the normalized Hessian over legal depths and Euclidean unit directions. Compare a design within c(ε)² of the finite-cap infimum with a zero-cap minimizing design. The anchor floor keeps both families away from zero inner depth. The relative outer bound then makes their weighted outer Hessian tend to zero, while the anchor Hessian forces both depths to one and the sum of the direction coordinates to zero. The Hessian of 1/(2uv) tends to 1/2 in those directions. The comparison in both directions transfers that coefficient to the infima.
 
-Positive α provides the nonzero anchor scale and the reference value 4α. The share interval gives nonnegative gap weights, including the pure inner and pure outer cases. A positive cap gives a nonempty physical depth triangle. A finite ratio limit supplies the scale of the cap correction.
+Positive α provides the nonzero anchor scale and the reference value 4α. The share interval gives nonnegative gap weights, including the pure inner and pure outer cases. A positive cap gives a nonempty physical depth triangle. If c(ε)/s tends to a finite λ, adding the two corrections gives the limit (40/3)(6/5)^(1/4) + λ/2 for (c(ε)^5 m/α − 4)/s.
 
 ## References
 

@@ -37,69 +37,78 @@ private noncomputable def jointArena : Arena where
   signature := signature
   Law model :=
     let readModulus := model.readout () ()
-    ∀ {a capRatio : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
+    ∀ {a : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
       (∀ᶠ ε : ℝ in 𝓝[>] 0, t ε ∈ Icc 0 1) → (∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < cap ε) →
-      Tendsto (fun ε => cap ε / fourthRoot ε) (𝓝[>] 0) (𝓝 capRatio) →
-      Tendsto (fun ε => (readModulus (a,a*ε*t ε,a*ε*(1-t ε),cap ε) / a - 4) / fourthRoot ε)
-        (𝓝[>] 0) (𝓝 ((40/3)*r₀+capRatio/2))
+      Tendsto cap (𝓝[>] 0) (𝓝 0) →
+      let zeroBest := fun ε => sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+        lineHessian (limitingCost a (a*ε*t ε) (a*ε*(1-t ε))) p.1 p.2) '' cappedUnitDirections)
+      Tendsto (fun ε => (zeroBest ε / a - 4) / fourthRoot ε) (𝓝[>] 0) (𝓝 ((40/3)*r₀)) ∧
+      Tendsto (fun ε => (readModulus (a,a*ε*t ε,a*ε*(1-t ε),cap ε) - zeroBest ε) / (a * cap ε))
+        (𝓝[>] 0) (𝓝 (1/2))
 
-private theorem vanishing_scale :
-    Tendsto fourthRoot (𝓝[>] (0:ℝ)) (𝓝 0) ∧
-      Tendsto (fun ε : ℝ => ε / fourthRoot ε) (𝓝[>] 0) (𝓝 0) := by
-  have hs : Tendsto fourthRoot (𝓝[>] (0:ℝ)) (𝓝 0) := by
-    have hCont : Continuous fourthRoot := Real.continuous_sqrt.comp Real.continuous_sqrt
-    simpa [fourthRoot] using hCont.continuousAt.tendsto.comp
-        (tendsto_id.mono_left nhdsWithin_le_nhds :
-          Tendsto (id : ℝ → ℝ) (𝓝[>] 0) (𝓝 0))
-  refine ⟨hs, ?_⟩
-  have hRoot (x : ℝ) (hx : 0 ≤ x) : fourthRoot x ^ 4 = x := by
-    change (Real.sqrt (Real.sqrt x)) ^ (2*2) = x
-    rw [pow_mul, Real.sq_sqrt (Real.sqrt_nonneg x), Real.sq_sqrt hx]
-  have h := hs.pow 3
-  rw [zero_pow (by decide : (3:ℕ) ≠ 0)] at h
-  apply h.congr'
-  filter_upwards [self_mem_nhdsWithin (s := Ioi (0:ℝ))] with ε hε
-  have he : 0 < ε := hε
-  calc
-    fourthRoot ε ^ 3 = fourthRoot ε ^ 4 / fourthRoot ε := by
-      field_simp [(fourthRoot_pos he).ne']
-    _ = ε / fourthRoot ε := by rw [hRoot ε he.le]
+private theorem test_domain :
+    (∀ᶠ _ε : ℝ in 𝓝[>] 0, (0:ℝ) ∈ Icc 0 1) ∧
+      (∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε) ∧ Tendsto (id : ℝ → ℝ) (𝓝[>] 0) (𝓝 0) :=
+  ⟨Eventually.of_forall (fun _ => by norm_num), self_mem_nhdsWithin,
+    tendsto_id.mono_left nhdsWithin_le_nhds⟩
 
 private theorem zero_rejected : ¬ jointArena.Law zeroReadout := by
   intro h
-  have hp : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
-  have ht : ∀ᶠ ε : ℝ in 𝓝[>] 0, (0:ℝ) ∈ Icc 0 1 := Eventually.of_forall fun _ => by norm_num
-  have he := h (a := 1) (capRatio := 0) (by norm_num) (fun _ => 0) id ht hp vanishing_scale.2
-  have h0 : Tendsto (fun ε : ℝ => (-4:ℝ) / fourthRoot ε) (𝓝[>] 0) (𝓝 ((40/3)*r₀)) := by
-    simpa only [zeroReadout, realize, zero_div, zero_sub, add_zero] using he
-  have hContr := h0.mul vanishing_scale.1
+  obtain ⟨ht,hp,hc⟩ := test_domain
+  have he := h (a := 1) (by norm_num) (fun _ => 0) id ht hp hc
+  have hS : Tendsto fourthRoot (𝓝[>] (0:ℝ)) (𝓝 0) := by
+    have hCont : Continuous fourthRoot := Real.continuous_sqrt.comp Real.continuous_sqrt
+    simpa [fourthRoot] using hCont.continuousAt.tendsto.comp hc
+  let z := fun ε => sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+    lineHessian (limitingCost 1 0 ε) p.1 p.2) '' cappedUnitDirections)
+  have hz : Tendsto (fun ε => (z ε - 4)/fourthRoot ε) (𝓝[>] 0) (𝓝 ((40/3)*r₀)) := by
+    simpa only [z, id_eq, one_mul, mul_zero, sub_zero, mul_one, div_one] using he.1
+  have h4 := (hz.mul hS).add_const 4
+  rw [mul_zero, zero_add] at h4
+  have hz4 : Tendsto z (𝓝[>] 0) (𝓝 4) := by
+    refine h4.congr' ?_
+    filter_upwards [hp] with ε hε
+    rw [div_mul_cancel₀ _ (fourthRoot_pos hε).ne', sub_add_cancel]
+  have h0 : Tendsto (fun ε => -(z ε)/ε) (𝓝[>] 0) (𝓝 (1/2)) := by
+    simpa only [z, id_eq, one_mul, mul_zero, sub_zero, mul_one, zeroReadout,
+      realize, zero_sub] using he.2
+  have hContr := h0.mul hc
   rw [mul_zero] at hContr
-  have hNeg : Tendsto (fun _ : ℝ => (-4:ℝ)) (𝓝[>] 0) (𝓝 0) := by
+  have hNeg : Tendsto (fun ε => -(z ε)) (𝓝[>] 0) (𝓝 0) := by
     refine hContr.congr' ?_
     filter_upwards [hp] with ε hε
-    exact div_mul_cancel₀ _ (fourthRoot_pos hε).ne'
-  have heq := tendsto_nhds_unique hNeg
-    (tendsto_const_nhds : Tendsto (fun _ : ℝ => (-4:ℝ)) (𝓝[>] 0) (𝓝 (-4)))
+    exact div_mul_cancel₀ _ hε.ne'
+  have heq := tendsto_nhds_unique hNeg hz4.neg
   norm_num at heq
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
-  have hp : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
-  have ht : ∀ᶠ ε : ℝ in 𝓝[>] 0, (0:ℝ) ∈ Icc 0 1 := Eventually.of_forall fun _ => by norm_num
-  have hL := joint_curvature_limit (a := 1) (capRatio := 0) (by norm_num) (fun _ => 0) id ht hp
-    vanishing_scale.2
+  obtain ⟨ht,hp,hc⟩ := test_domain
+  have h := joint_curvature_limit (a := 1) (by norm_num) (fun _ => 0) id ht hp hc
+  have hS : Tendsto fourthRoot (𝓝[>] (0:ℝ)) (𝓝 0) := by
+    have hCont : Continuous fourthRoot := Real.continuous_sqrt.comp Real.continuous_sqrt
+    simpa [fourthRoot] using hCont.continuousAt.tendsto.comp hc
+  let z := fun ε => sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+    lineHessian (limitingCost 1 0 ε) p.1 p.2) '' cappedUnitDirections)
   let f := fun ε : ℝ => ε^5 * optimalPhysicalModulus 1 0 ε ε
-  have hLim : Tendsto (fun ε => (f ε - 4)/fourthRoot ε) (𝓝[>] 0) (𝓝 ((40/3)*r₀)) := by
-    simpa only [f, id_eq, one_mul, mul_zero, sub_zero, mul_one, div_one, zero_div, add_zero] using hL
-  have h4 := (hLim.mul vanishing_scale.1).add_const 4
+  have hz : Tendsto (fun ε => (z ε - 4)/fourthRoot ε) (𝓝[>] 0) (𝓝 ((40/3)*r₀)) := by
+    simpa only [z, id_eq, one_mul, mul_zero, sub_zero, mul_one, div_one] using h.1
+  have h4 := (hz.mul hS).add_const 4
   rw [mul_zero, zero_add] at h4
-  have hf : Tendsto f (𝓝[>] 0) (𝓝 4) := by
+  have hz4 : Tendsto z (𝓝[>] 0) (𝓝 4) := by
     refine h4.congr' ?_
     filter_upwards [hp] with ε hε
     rw [div_mul_cancel₀ _ (fourthRoot_pos hε).ne', sub_add_cancel]
-  have hPositive := hf.eventually (Ioi_mem_nhds (show (0:ℝ) < 4 by norm_num))
-  obtain ⟨ε, hε⟩ := hPositive.exists
+  have hDiff : Tendsto (fun ε => (f ε-z ε)/ε) (𝓝[>] 0) (𝓝 (1/2)) := by
+    simpa only [z, f, id_eq, one_mul, mul_zero, sub_zero, mul_one] using h.2
+  have hF := (hDiff.mul hc).add hz4
+  rw [mul_zero, zero_add] at hF
+  have hf : Tendsto f (𝓝[>] 0) (𝓝 4) := by
+    refine hF.congr' ?_
+    filter_upwards [hp] with ε hε
+    rw [id_eq, div_mul_cancel₀ _ hε.ne', sub_add_cancel]
+  obtain ⟨ε, hε⟩ := (hf.eventually (Ioi_mem_nhds (show (0:ℝ) < 4 by norm_num))).exists
   refine ⟨(), (1,0,ε,ε), (1,0,ε,0), ?_⟩
   change f ε ≠ 0^5 * optimalPhysicalModulus 1 0 ε 0
   simpa only [zero_pow (by decide : (5:ℕ) ≠ 0), zero_mul] using (show 0 < f ε from hε).ne'

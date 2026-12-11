@@ -843,12 +843,15 @@ private theorem finite_cap_trial_tendsto {I : Type*} {l : Filter I}
 theorem joint_curvature_limit :
     let readModulus := fun x : ℝ × ℝ × ℝ × ℝ =>
       x.2.2.2 ^ 5 * optimalPhysicalModulus x.1 x.2.1 x.2.2.1 x.2.2.2
-    ∀ {a capRatio : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
+    ∀ {a : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
       (∀ᶠ ε : ℝ in 𝓝[>] 0, t ε ∈ Icc 0 1) → (∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < cap ε) →
-      Tendsto (fun ε => cap ε / fourthRoot ε) (𝓝[>] 0) (𝓝 capRatio) →
-      Tendsto (fun ε => (readModulus (a,a*ε*t ε,a*ε*(1-t ε),cap ε) / a - 4) / fourthRoot ε)
-        (𝓝[>] 0) (𝓝 ((40/3)*r₀+capRatio/2)) := by
-  intro readModulus a capRatio ha t cap ht hc hRatio
+      Tendsto cap (𝓝[>] 0) (𝓝 0) →
+      let zeroBest := fun ε => sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+        lineHessian (limitingCost a (a*ε*t ε) (a*ε*(1-t ε))) p.1 p.2) '' cappedUnitDirections)
+      Tendsto (fun ε => (zeroBest ε / a - 4) / fourthRoot ε) (𝓝[>] 0) (𝓝 ((40/3)*r₀)) ∧
+      Tendsto (fun ε => (readModulus (a,a*ε*t ε,a*ε*(1-t ε),cap ε) - zeroBest ε) / (a * cap ε))
+        (𝓝[>] 0) (𝓝 (1/2)) := by
+  intro readModulus a ha t cap ht hc hCap zeroBest
   let l := 𝓝[>] (0:ℝ)
   let b := fun ε => a*ε*t ε
   let g := fun ε => a*ε*(1-t ε)
@@ -859,12 +862,6 @@ theorem joint_curvature_limit :
   have hs : Tendsto fourthRoot l (𝓝 0) := by
     simpa [fourthRoot] using fourthRoot_cont.continuousAt.tendsto.comp
       (tendsto_id.mono_left nhdsWithin_le_nhds : Tendsto (id : ℝ → ℝ) l (𝓝 0))
-  have hCap : Tendsto cap l (𝓝 0) := by
-    have h := hRatio.mul hs
-    rw [mul_zero] at h
-    refine h.congr' ?_
-    filter_upwards [hPos] with ε hε
-    exact div_mul_cancel₀ _ (fourthRoot_pos hε).ne'
   have hβ : Tendsto b l (𝓝 0) := by
     have h := (effective_weight_ratio ht).1.const_mul a
     rw [mul_zero] at h
@@ -901,7 +898,7 @@ theorem joint_curvature_limit :
   have hZeroQ : Tendsto (fun ε => G ε (q ε)) l (𝓝 (4*a)) :=
     hL4.congr' (hQE.mono fun _ h => h.2.symm)
   have hQDom : ∀ᶠ ε in l, 0 ≤ b ε ∧ 0 ≤ g ε ∧ cap ε ∈ Icc 0 (1/2) ∧
-      0 < fourthRoot ε ∧ q ε ∈ cappedUnitDirections ∧ (1:ℝ)/3 ≤ (q ε).1.1 := by
+      0 < cap ε ∧ q ε ∈ cappedUnitDirections ∧ (1:ℝ)/3 ≤ (q ε).1.1 := by
     have hCut := hZeroQ.eventually (Iic_mem_nhds (show 4*a < 5*a by linarith))
     filter_upwards [hDom,hQE,hCut] with ε hε hq hCut
     obtain ⟨hb,hg,_⟩ := hWeights hε.1 hε.2.1
@@ -920,7 +917,7 @@ theorem joint_curvature_limit :
       have he : a*(3/(4*(q ε).1.1^2*(q ε).1.2)) = 3*a/(4*(q ε).1.1^2*(q ε).1.2) := by ring
       rw [he] at hMul
       linarith only [hMul,hA,hCut,hG]
-    exact ⟨hb,hg,⟨hε.2.2.1.le,hε.2.2.2⟩,fourthRoot_pos hε.1,hq.1.1,
+    exact ⟨hb,hg,⟨hε.2.2.1.le,hε.2.2.2⟩,hε.2.2.1,hq.1.1,
       depth_one_third_of_floor ha hz hFloor⟩
   have hFQ : Tendsto (fun ε => F ε (q ε)) l (𝓝 (4*a)) :=
     finite_cap_trial_tendsto ha hβ hCap
@@ -938,55 +935,61 @@ theorem joint_curvature_limit :
   have hCapLe {ε : ℝ} (h : 0 < ε ∧ t ε ∈ Icc 0 1 ∧ cap ε ∈ Ioc 0 (1/2)) :
       cap ε ∈ Ioc (0:ℝ) 1 := ⟨h.2.2.1,h.2.2.2.trans (by norm_num)⟩
   have hNear (ε : ℝ) (h : 0 < ε ∧ t ε ∈ Icc 0 1 ∧ cap ε ∈ Ioc 0 (1/2)) :
-      ∃ p ∈ cappedUnitDirections, F ε p < m ε + (fourthRoot ε)^2 :=
-    physicalModulus_has_approximate_hessian_minimum (hCapLe h) (sq_pos_of_pos (fourthRoot_pos h.1)) (hBdd h)
+      ∃ p ∈ cappedUnitDirections, F ε p < m ε + (cap ε)^2 :=
+    physicalModulus_has_approximate_hessian_minimum (hCapLe h) (sq_pos_of_pos h.2.2.1) (hBdd h)
   let p : ℝ → Sample := fun ε =>
     if h : 0 < ε ∧ t ε ∈ Icc 0 1 ∧ cap ε ∈ Ioc 0 (1/2) then Classical.choose (hNear ε h)
       else ((1/2,1),(1,0))
   have hP (ε : ℝ) (h : 0 < ε ∧ t ε ∈ Icc 0 1 ∧ cap ε ∈ Ioc 0 (1/2)) :
-      p ε ∈ cappedUnitDirections ∧ F ε (p ε) < m ε+(fourthRoot ε)^2 := by
+      p ε ∈ cappedUnitDirections ∧ F ε (p ε) < m ε+(cap ε)^2 := by
     simpa only [p,dite_eq_left h] using Classical.choose_spec (hNear ε h)
   have hLower {ε : ℝ} (h : 0 < ε ∧ t ε ∈ Icc 0 1 ∧ cap ε ∈ Ioc 0 (1/2))
       (r : Sample) (hr : r ∈ cappedUnitDirections) : m ε ≤ F ε r := by
     change (cap ε)^5 * optimalPhysicalModulus a (b ε) (g ε) (cap ε) ≤ F ε r
     rw [physicalModulus_eq_hessian_inf (hCapLe h) (hBdd h)]
     exact csInf_le (hBdd h) ⟨r,hr,rfl⟩
-  let U := fun ε => F ε (q ε)+(fourthRoot ε)^2
-  have hU : Tendsto U l (𝓝 (4*a)) := by simpa only [zero_pow (by decide : (2:ℕ) ≠ 0), add_zero] using hFQ.add (hs.pow 2)
+  let U := fun ε => F ε (q ε)+(cap ε)^2
+  have hU : Tendsto U l (𝓝 (4*a)) := by simpa only [zero_pow (by decide : (2:ℕ) ≠ 0), add_zero] using hFQ.add (hCap.pow 2)
   have hUpperP : ∀ᶠ ε in l, F ε (p ε) ≤ U ε := by
     filter_upwards [hDom,hQE] with ε hε hq
     exact (hP ε hε).2.le.trans (add_le_add_left (hLower hε (q ε) hq.1.1) _)
   have hPDom : ∀ᶠ ε in l, 0 ≤ b ε ∧ 0 ≤ g ε ∧ cap ε ∈ Icc 0 (1/2) ∧
-      0 < fourthRoot ε ∧ p ε ∈ cappedUnitDirections ∧ (1:ℝ)/3 ≤ (p ε).1.1 := by
+      0 < cap ε ∧ p ε ∈ cappedUnitDirections ∧ (1:ℝ)/3 ≤ (p ε).1.1 := by
     have hCut := hU.eventually (Iic_mem_nhds (show 4*a < 5*a by linarith))
     filter_upwards [hDom,hUpperP,hCut] with ε hε hPcut hCut
     obtain ⟨hb,hg,hGap⟩ := hWeights hε.1 hε.2.1
     obtain ⟨hp,_⟩ := hP ε hε
     have hFloor := depth_one_third_of_floor ha hp.1
       ((finite_cap_anchor_floor ha hb hg hGap hε.2.2 hp.1 hp.2).trans (hPcut.trans hCut))
-    exact ⟨hb,hg,⟨hε.2.2.1.le,hε.2.2.2⟩,fourthRoot_pos hε.1,hp,hFloor⟩
+    exact ⟨hb,hg,⟨hε.2.2.1.le,hε.2.2.2⟩,hε.2.2.1,hp,hFloor⟩
+  have hRatio : Tendsto (fun ε => cap ε / cap ε) l (𝓝 1) :=
+    tendsto_const_nhds.congr' (hc.mono fun _ h => (div_self h.ne').symm)
   have hPShift := cap_perturbation_on_localized_family ha hβ hCap hU hRatio hPDom hUpperP
   have hQShift := cap_perturbation_on_localized_family ha hβ hCap hFQ hRatio hQDom
     (Eventually.of_forall fun _ => le_rfl)
-  have hMin : ∀ᶠ ε in l, 0 < fourthRoot ε ∧
-      F ε (p ε) ≤ m ε+(fourthRoot ε)^2 ∧ m ε ≤ F ε (q ε) ∧ G ε (q ε) ≤ G ε (p ε) := by
+  have hLeast : ∀ᶠ ε in l, IsLeast (G ε '' cappedUnitDirections) (L ε) := by
     filter_upwards [hDom,hQE] with ε hε hq
-    obtain ⟨hp,hUpper⟩ := hP ε hε
-    refine ⟨fourthRoot_pos hε.1,hUpper.le,hLower hε (q ε) hq.1.1,?_⟩
-    obtain ⟨hLeast, hStrict⟩ := hFixed ε hε.1 hε.2.1
-    rw [hq.2]
+    refine ⟨⟨q ε,hq.1.1,hq.2⟩,?_⟩
+    rintro _ ⟨p,hp,rfl⟩
+    obtain ⟨hEdge, hStrict⟩ := hFixed ε hε.1 hε.2.1
     rcases lt_or_eq_of_le hp.1.2.2 with he | he
-    · exact (hStrict (p ε) hp he).le
-    · exact hLeast.2 ⟨p ε,⟨hp,he⟩,rfl⟩
-  have hDiff := approximate_minimum_perturbation hMin hs hPShift hQShift
-  have hRes := (hDiff.div_const a).add hValue
-  rw [show (capRatio*a/2)/a = capRatio/2 by field_simp [ha.ne'],
-    add_comm (capRatio/2)] at hRes
-  refine hRes.congr' ?_
-  filter_upwards [hQE] with ε hq
-  change (m ε - G ε (q ε))/fourthRoot ε/a + (L ε/a-4)/fourthRoot ε =
-    (m ε/a-4)/fourthRoot ε
-  rw [hq.2]
+    · exact (hStrict p hp he).le
+    · exact hEdge.2 ⟨p,⟨hp,he⟩,rfl⟩
+  have hMatch : ∀ᶠ ε in l, L ε = zeroBest ε :=
+    hLeast.mono fun _ h => h.csInf_eq.symm
+  have hMin : ∀ᶠ ε in l, 0 < cap ε ∧
+      F ε (p ε) ≤ m ε+(cap ε)^2 ∧ m ε ≤ F ε (q ε) ∧ G ε (q ε) ≤ G ε (p ε) := by
+    filter_upwards [hDom,hQE,hLeast] with ε hε hq hLeast
+    obtain ⟨hp,hUpper⟩ := hP ε hε
+    refine ⟨hε.2.2.1,hUpper.le,hLower hε (q ε) hq.1.1,?_⟩
+    rw [hq.2]
+    exact hLeast.2 ⟨p ε,hp,rfl⟩
+  have hDiff := (approximate_minimum_perturbation hMin hCap hPShift hQShift).div_const a
+  rw [show (1*a/2)/a = 1/2 by field_simp [ha.ne']] at hDiff
+  refine ⟨hValue.congr' (hMatch.mono fun _ h => by rw [h]), hDiff.congr' ?_⟩
+  filter_upwards [hMatch,hQE] with ε hMatch hq
+  change (m ε - G ε (q ε))/cap ε/a = (m ε - zeroBest ε)/(a*cap ε)
+  rw [hq.2, hMatch]
   ring
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedJointCurvatureLimit
