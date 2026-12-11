@@ -1,11 +1,13 @@
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 /-! Source-realized audits of the even-blocks module. Each registration reads one quantity of the
 statement: the point reached after two inverse central steps, the backward reading of a word at a
-point of the closed unit disc, the backward reading of a word at the multiplier `1 / lam`, and the
-reading `mirrorStep lam` in the clause `= 1` of the hypothesis on the address. -/
+point of the closed unit disc, the backward reading of a word at the multiplier `1 / lam` as a
+function of the start, and the point of the orbit at the step `n` where it returns to a
+rational. -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -15,15 +17,36 @@ namespace Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open LeanInformationAudit
+open LeanInformationAudit IntermediateField
 
-/-- An algebraic integer in `(0, 1)`, from the integer family. -/
-private theorem exists_integral_unit_interval :
-    ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ IsIntegral ℤ lam := by
+/-- A multiplier in `(0, 1)` with a conjugate of modulus at least `1`: an algebraic integer from
+the integer family, with the embedding given by Kronecker's theorem. -/
+private theorem exists_unit_interval_conj :
+    ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ ∃ σ : ℚ⟮lam⟯ →+* ℂ, 1 ≤ ‖σ (AdjoinSimple.gen ℚ lam)‖ := by
   obtain ⟨lam, h0, h1, hint, -⟩ :=
     _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions.integer_family_main
       1 1 1 le_rfl le_rfl le_rfl 4 (by decide) (by norm_num) (by omega)
-  exact ⟨lam, h0, h1, hint⟩
+  refine ⟨lam, h0, h1, ?_⟩
+  set g := AdjoinSimple.gen ℚ lam
+  have hQ : IsIntegral ℚ lam := hint.tower_top
+  have : FiniteDimensional ℚ ℚ⟮lam⟯ := adjoin.finiteDimensional hQ
+  have : NumberField ℚ⟮lam⟯ := ⟨⟩
+  have hgi : IsIntegral ℤ g := by
+    rw [← isIntegral_algebraMap_iff (A := ℚ⟮lam⟯) (B := ℝ)]
+    rw [AdjoinSimple.algebraMap_gen]; exact hint
+  have hg0 : g ≠ 0 := by
+    intro hg
+    have := AdjoinSimple.algebraMap_gen ℚ lam
+    rw [show AdjoinSimple.gen ℚ lam = g from rfl, hg, map_zero] at this
+    exact h0.ne' this.symm
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨k, hk, hgk⟩ := NumberField.Embeddings.pow_eq_one_of_norm_le_one
+    (K := ℚ⟮lam⟯) (A := ℂ) hg0 hgi (fun φ => (hcon φ).le)
+  have := congrArg (algebraMap ℚ⟮lam⟯ ℝ) hgk
+  rw [map_pow, AdjoinSimple.algebraMap_gen, map_one] at this
+  have h1' : lam ^ k < 1 := pow_lt_one₀ h0.le h1 hk.ne'
+  linarith
 
 /-! ### `disc_central_two`: the point after two inverse central steps -/
 
@@ -103,7 +126,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end DiscCentral
 
-/-! ### `back_ne_of_evenWord`: the backward reading at a point of the disc -/
+/-! ### `back_le_of_evenWord`: the backward reading at a point of the disc -/
 
 namespace EvenRead
 
@@ -120,19 +143,16 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {l : List Bool}, EvenWord l → ∀ {ρ θ : ℝ}, 0 ≤ ρ → ρ ≤ 2 → 1 < θ →
-    2 < back θ ρ l → ∀ {w : ℂ}, ‖w‖ ≤ 1 → R.readout () ⟨l, ρ⟩ w ≠ ((back θ ρ l : ℝ) : ℂ)
+  Law R := ∀ {l : List Bool}, EvenWord l → ∀ {ρ : ℝ}, 0 ≤ ρ → ρ ≤ 2 → ∀ {w : ℂ}, ‖w‖ ≤ 1 →
+    ∀ {t : ℝ}, R.readout () ⟨l, ρ⟩ w = (t : ℂ) → t ≤ back 1 ρ l
 
-/-- With the constant reading `4`, the word `[true]` with `ρ = 1`, `θ = 2` reads `4` at `θ`, and
-the law would give `4 ≠ 4`. -/
+/-- With the constant reading `4`, the word `[true]` with `ρ = 1` at `w = 0` would give
+`4 ≤ back 1 1 [true] = 3`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hb : back (2 : ℝ) 1 [true] = 4 := by norm_num [back]
-  have := h (l := [true]) (EvenWord.corner EvenWord.nil) (ρ := 1) (θ := 2) (by norm_num)
-    (by norm_num) (by norm_num) (by rw [hb]; norm_num) (w := 0) (by simp)
-  apply this
-  rw [hb]
-  simp [rejected, realize]
+  have := h (l := [true]) (EvenWord.corner EvenWord.nil) (ρ := 1) (by norm_num) (by norm_num)
+    (w := 0) (by simp) (t := 4) (by simp [rejected, realize])
+  norm_num [back] at this
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
@@ -140,19 +160,19 @@ private theorem dependence : ObservationalDependence family actual := by
   change back (0 : ℂ) ((1 : ℝ) : ℂ) [true] ≠ back (1 : ℂ) ((1 : ℝ) : ℂ) [true]
   norm_num [back]
 
-def source : Registration arena (type_of% @back_ne_of_evenWord) where
+def source : Registration arena (type_of% @back_le_of_evenWord) where
   actual := actual
   bridge := by simp only [actual, realize]
-  variation := ⟨by simpa only [arena, actual, realize] using @back_ne_of_evenWord,
+  variation := ⟨by simpa only [arena, actual, realize] using @back_le_of_evenWord,
     rejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
     rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@back_ne_of_evenWord) (Realization family) Unit Unit where
+    (@back_le_of_evenWord) (Realization family) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks.back_ne_of_evenWord.__information_unit
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks.back_le_of_evenWord.__information_unit
   realizationName :=
     `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks.EvenRead.source
   realizationSource := none
@@ -174,9 +194,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "domain",
         "fn", "arg"]
-      stateBinder := 8
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -203,20 +223,22 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {lam : ℝ}, IsIntegral ℤ lam → 0 < lam → lam < 1 → ∀ {l : List Bool}, EvenWord l →
-    ∀ {r ρ : ℚ}, 0 ≤ ρ → ρ ≤ 2 → 2 < r → R.readout () ⟨lam, l⟩ ρ ≠ (r : ℝ)
+  Law R := ∀ {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ), 1 ≤ ‖σ (AdjoinSimple.gen ℚ lam)‖ →
+    ∀ {l : List Bool}, EvenWord l → ∀ {r ρ : ℚ}, 0 ≤ ρ → ρ ≤ 2 → back 1 (ρ : ℝ) l < r →
+    R.readout () ⟨lam, l⟩ ρ ≠ (r : ℝ)
 
-/-- With the constant reading `3`, the empty word with `ρ = 0` and `r = 3` would give `3 ≠ 3`. -/
+/-- With the constant reading `3`, the word `[true]` with `ρ = 0`, whose reading at `1` is `2`,
+and `r = 3` would give `3 ≠ 3`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨lam, h0, h1, hint⟩ := exists_integral_unit_interval
-  exact h hint h0 h1 (l := []) EvenWord.nil (r := 3) (ρ := 0) le_rfl (by norm_num)
-    (by norm_num) (by simp [rejected, realize])
+  obtain ⟨lam, -, -, σ, hσ⟩ := exists_unit_interval_conj
+  exact h σ hσ (l := [true]) (EvenWord.corner EvenWord.nil) (r := 3) (ρ := 0) le_rfl (by norm_num)
+    (by norm_num [back]) (by simp [rejected, realize])
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
-  refine ⟨⟨1, []⟩, 0, 1, ?_⟩
-  change back (1 / (1 : ℝ)) ((0 : ℚ) : ℝ) [] ≠ back (1 / (1 : ℝ)) ((1 : ℚ) : ℝ) []
+  refine ⟨⟨1 / 2, [true]⟩, 0, 1, ?_⟩
+  change back (1 / (1 / 2 : ℝ)) ((0 : ℚ) : ℝ) [true] ≠ back (1 / (1 / 2 : ℝ)) ((1 : ℚ) : ℝ) [true]
   norm_num [back]
 
 def source : Registration arena (type_of% @evenWord_not_rational) where
@@ -251,11 +273,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
     definition := none
-    coordinates := #[0, 4]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "fn", "arg"]
-      stateBinder := 7
+        "fn", "arg"]
+      stateBinder := 6
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -265,52 +287,43 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end EvenRational
 
-/-! ### `odd_central_block`: the reading `mirrorStep lam` in the address hypothesis -/
+/-! ### `odd_central_block`: the point of the orbit at the return step -/
 
 namespace OddBlock
 
-/-- No parameters. State: the multiplier `lam`. Observation: the reading `mirrorStep lam` in the
-clause `= 1` of the hypothesis on the address. -/
+/-- Parameters: the multiplier `lam` and the rational start `q`. State: the number of steps `n`. -/
 abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ → ℝ)
+  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℝ, ℚ) (fun _ => ℕ) (fun _ => ℝ)
 
-/-- The reading `mirrorStep lam` as a function of the multiplier. -/
+/-- The point `(mirrorStep lam)^[n] q` of the orbit. -/
 def actual : Realization family :=
-  realize family (fun _ _ lam => mirrorStep lam) (fun e => nomatch e)
+  realize family (fun _ p n => (mirrorStep p.1)^[n] (p.2 : ℝ)) (fun e => nomatch e)
 
 private def rejected : Realization family :=
-  realize family (fun _ _ _ => fun _ : ℝ => (1 : ℝ)) (fun e => nomatch e)
+  realize family (fun _ _ _ => 0) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {lam : ℝ}, IsIntegral ℤ lam → lam < 1 → ∀ (q : ℚ) (n : ℕ),
-    ((R.readout () () lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) →
-    ¬ (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) →
+  Law R := ∀ {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ), 1 ≤ ‖σ (AdjoinSimple.gen ℚ lam)‖ → 0 < lam → lam < 1 →
+    ∀ (q : ℚ) (n : ℕ) {ρn : ℚ}, R.readout () ⟨lam, q⟩ n = (ρn : ℝ) → ρn ≤ 2 →
+    (∃ a, a < n ∧ 2 < (mirrorStep lam)^[a] (q : ℝ)) →
     ∃ a c : ℕ, a < c ∧ c < n ∧ Even (c - a) ∧ 2 < (mirrorStep lam)^[a] (q : ℝ) ∧
       2 < (mirrorStep lam)^[c] (q : ℝ) ∧ ∀ i, a < i → i < c → (mirrorStep lam)^[i] (q : ℝ) ≤ 2
 
-/-- With the constant reading `1`, the start `10` at `lam = 0` reaches `1` after one step, the
-start avoids the exceptions, and no pair `a < c < 1` exists. -/
+/-- With the constant point `0`, the start `3` with `n = 1` and `ρn = 0` takes a corner step at
+step `0`, and no pair `a < c < 1` exists. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hq : ¬ ((10 : ℚ) = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * ((10 : ℚ) - 1) = 10 + 2) := by
-    rintro (h10 | ⟨k, hk⟩)
-    · norm_num at h10
-    · have hk' : (-2 : ℚ) ^ k = 1 / 3 := by linarith
-      have habs : (1 : ℚ) ≤ |(-2 : ℚ) ^ k| := by
-        rw [abs_pow]; exact one_le_pow₀ (by norm_num)
-      rw [hk'] at habs
-      norm_num at habs
-  obtain ⟨a, c, hac, hc, -⟩ := h (lam := 0) isIntegral_zero zero_lt_one 10 1
-    (Or.inl (by simp [rejected, realize])) hq
+  obtain ⟨lam, h0, h1, σ, hσ⟩ := exists_unit_interval_conj
+  obtain ⟨a, c, hac, hc, -⟩ := h σ hσ h0 h1 3 1 (ρn := 0) (by simp [rejected, realize])
+    (by norm_num) ⟨0, zero_lt_one, by norm_num⟩
   omega
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
-  refine ⟨(), 0, 1, fun h => ?_⟩
-  change mirrorStep 0 = mirrorStep 1 at h
-  have := congrFun h 3
-  norm_num [mirrorStep] at this
+  refine ⟨⟨0, 3⟩, 0, 1, ?_⟩
+  change (mirrorStep 0)^[0] ((3 : ℚ) : ℝ) ≠ (mirrorStep 0)^[1] ((3 : ℚ) : ℝ)
+  norm_num [mirrorStep]
 
 def source : Registration arena (type_of% @odd_central_block) where
   actual := actual
@@ -344,11 +357,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 5]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "domain", "fn", "arg", "fn", "arg", "fn",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "domain",
         "fn", "arg"]
-      stateBinder := 0
+      stateBinder := 6
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

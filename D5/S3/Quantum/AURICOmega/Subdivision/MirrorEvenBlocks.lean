@@ -4,12 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For words in corner and central steps read backwards, u -> 2 + w u and u -> 2 / (1 + u), two inverse central steps send the closed disc |u (1 - w) - 2| <= 2 into its interior when |w| <= 1 and w != 1. Hence for an even word (blocks of central steps of even length), 0 <= rho <= 2 and theta > 1 with back(theta) > 2, no w in the closed unit disc reads back(theta); for an algebraic integer lam in (0, 1) an even word never joins two rationals rho in [0, 2] and r > 2, and every non-trivial rational address of lam has two consecutive corner steps separated by an odd number of central steps. -/
+   digest: For words in corner and central steps read backwards, u -> 2 + w u and u -> 2 / (1 + u), two inverse central steps send the closed disc |u (1 - w) - 2| <= 2 into its interior when |w| <= 1 and w != 1. Hence for an even word (blocks of central steps of even length) and 0 <= rho <= 2, every real value read at a point w of the closed unit disc is at most the reading at w = 1; if lam has a conjugate of modulus at least 1, an even word never takes a rational rho in [0, 2] to a rational above that reading at 1 / lam, and if moreover 0 < lam < 1, every orbit from a rational start that takes a corner step and returns to a rational at most 2 has two consecutive corner steps separated by an odd number of central steps. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Mathlib.Analysis.Complex.OpenMapping
 import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 /-!
 The mirror-line reading `mirrorStep lam` of `MirrorLineAddress` sends `t > 2` to `lam * (t - 2)`
@@ -24,13 +23,13 @@ single inverse central step maps it into the conjugate disc only.
 **Even words.** An even word is built from corner steps and pairs of central steps. Along an even
 word starting in `[0, 2]` the read stays in the disc. On the unit circle the disc meets the real
 axis in `[0, 2]`; inside, the open mapping theorem pushes the largest real value read above `2` to
-the circle, and at `w = 1` the read is smaller than at any `θ > 1`. So `back w ρ l` never equals
-`back θ ρ l > 2` for `‖w‖ ≤ 1`.
+the circle. Together with an induction on the word, the largest real value read on the closed unit
+disc is the read at `w = 1`.
 
-**Integral multipliers.** For an algebraic integer `lam` in `(0, 1)`, a rational read `r > 2` along
-an even word would hold at every conjugate, forcing every conjugate of `lam` into the open unit
-disc, which Kronecker's theorem excludes. In a non-trivial rational address the word from the first
-to the last corner step therefore cannot be even.
+**Conjugates.** If an embedding `σ` of `ℚ⟮lam⟯` sends `lam` to a number of modulus at least `1`, a
+rational read `r` along an even word holds at `w = 1 / σ lam` in the closed unit disc, so
+`r ≤ back 1 ρ l`. For `0 < lam < 1` the read at `1 / lam` is larger than at `1`, so the word from
+the first to the last corner step of an orbit between rationals cannot be even.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
@@ -222,22 +221,18 @@ private theorem back_reg {l : List Bool} (hl : EvenWord l) {ρ : ℝ} (hρ0 : 0 
         ((differentiableOn_const _).div ((differentiableOn_const _).add ih.2)
           fun w hw => (hne' w hw).1)) fun w hw => (hne' w hw).2⟩
 
-/-- Let `l` be an even word, `0 ≤ ρ ≤ 2`, `θ > 1` and `back θ ρ l > 2`. Then no `w` in the closed
-unit disc reads `back θ ρ l` back along `l` from `ρ`. -/
-theorem back_ne_of_evenWord {l : List Bool} (hl : EvenWord l) {ρ θ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ ≤ 2)
-    (hθ : 1 < θ) (hr : 2 < back θ ρ l) {w : ℂ} (hw : ‖w‖ ≤ 1) :
-    back w (ρ : ℂ) l ≠ ((back θ ρ l : ℝ) : ℂ) := by
+/-- Let `l` be an even word, `0 ≤ ρ ≤ 2`, and `t > 2` a real number above `back 1 ρ l`. Then no
+`w` in the closed unit disc reads `t`. -/
+private theorem back_ne_real {l : List Bool} (hl : EvenWord l) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ ≤ 2)
+    {t : ℝ} (ht2 : 2 < t) (ht1 : back 1 ρ l < t) {w : ℂ} (hw : ‖w‖ ≤ 1) :
+    back w (ρ : ℂ) l ≠ (t : ℂ) := by
   intro hEq
-  set r := back θ ρ l with hr_def
+  set r := t with hr_def
   set G : ℂ → ℂ := fun w => back w (ρ : ℂ) l with hG
   obtain ⟨hcont, hdiff⟩ := back_reg hl hρ0 hρ2
   have hG1 : G 1 = ((back 1 ρ l : ℝ) : ℂ) := by
     simp only [G]; rw [back_ofReal]; push_cast; rfl
-  have hlt1 : back 1 ρ l < r := by
-    obtain ⟨hle, heq⟩ := back_mono hl hρ0 hρ2 hθ
-    rcases hle.lt_or_eq with h | h
-    · exact h
-    · exact absurd (heq h) (by linarith)
+  have hlt1 : back 1 ρ l < r := ht1
   set K := G '' closedBall 0 1 with hK_def
   have hK : IsCompact K := (isCompact_closedBall 0 1).image_of_continuousOn hcont
   set S := {t : ℝ | r ≤ t ∧ (t : ℂ) ∈ K} with hS_def
@@ -300,50 +295,83 @@ theorem back_ne_of_evenWord {l : List Bool} (hl : EvenWord l) {ρ θ : ℝ} (hρ
       have h3 : t₀ ^ 2 * (w₁.re * w₁.re + w₁.im * w₁.im) = t₀ ^ 2 := by rw [hn]; ring
       nlinarith
 
-/-- Let `lam` be an algebraic integer in `(0, 1)`, `l` an even word and `r`, `ρ` rationals with
-`0 ≤ ρ ≤ 2 < r`. Then the backward read of `ρ` along `l` with `w = 1 / lam` is not `r`. -/
-theorem evenWord_not_rational {lam : ℝ} (hint : IsIntegral ℤ lam) (h0 : 0 < lam) (h1 : lam < 1)
-    {l : List Bool} (hl : EvenWord l) {r ρ : ℚ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ ≤ 2) (hr : 2 < r) :
+/-- Let `l` be an even word and `0 ≤ ρ ≤ 2`. Every real value `t` read by `back w ρ l` at a point
+`w` of the closed unit disc satisfies `t ≤ back 1 ρ l`. -/
+theorem back_le_of_evenWord {l : List Bool} (hl : EvenWord l) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ ≤ 2)
+    {w : ℂ} (hw : ‖w‖ ≤ 1) {t : ℝ} (h : back w (ρ : ℂ) l = (t : ℂ)) : t ≤ back 1 ρ l := by
+  revert t
+  induction hl with
+  | nil =>
+    intro t h
+    simp only [back] at h ⊢
+    exact le_of_eq (Complex.ofReal_injective h).symm
+  | @corner l hl' _ =>
+    intro t h
+    by_contra hlt
+    push Not at hlt
+    have hb := back_nonneg zero_le_one hρ0 l
+    have h2 : 2 < t := by simp only [back] at hlt; linarith
+    exact back_ne_real (EvenWord.corner hl') hρ0 hρ2 h2 hlt hw h
+  | @central l hl' ih =>
+    intro t h
+    by_contra hlt
+    push Not at hlt
+    by_cases h2 : 2 < t
+    · exact back_ne_real (EvenWord.central hl') hρ0 hρ2 h2 hlt hw h
+    push Not at h2
+    obtain ⟨hu1, hu2⟩ := den_ne hl' hρ0 hρ2 hw
+    simp only [back] at h
+    set u := back w (ρ : ℂ) l with hu
+    have hu3 : u + 3 ≠ 0 := by
+      intro h3
+      apply hu2
+      rw [show (1 : ℂ) + 2 / (1 + u) = (u + 3) / (1 + u) by field_simp; ring, h3, zero_div]
+    have e : (2 : ℂ) / (1 + 2 / (1 + u)) = 2 * (1 + u) / (u + 3) := by
+      rw [show (1 : ℂ) + 2 / (1 + u) = (u + 3) / (1 + u) by field_simp; ring, div_div_eq_mul_div]
+    rw [e, div_eq_iff hu3] at h
+    have ht2 : t ≠ 2 := by
+      rintro rfl
+      have : (2 : ℂ) = 6 := by push_cast at h; linear_combination h
+      norm_num at this
+    have hut : u = (((3 * t - 2) / (2 - t) : ℝ) : ℂ) := by
+      have h2t : (2 : ℂ) - t ≠ 0 := by
+        intro h0; apply ht2
+        have := congrArg Complex.re h0; simp at this; linarith
+      push_cast
+      rw [eq_div_iff h2t]
+      linear_combination h
+    have hle := ih hut
+    have hb := back_nonneg zero_le_one hρ0 l
+    have ht' : t < 2 := lt_of_le_of_ne h2 ht2
+    simp only [back] at hlt
+    rw [central2_eq hb] at hlt
+    rw [div_le_iff₀ (by linarith)] at hle
+    rw [div_lt_iff₀ (by linarith)] at hlt
+    nlinarith
+
+/-- Let `σ` be an embedding of `ℚ⟮lam⟯` into `ℂ` sending `lam` to a number of modulus at least
+`1`, `l` an even word and `r`, `ρ` rationals with `0 ≤ ρ ≤ 2` and `back 1 ρ l < r`. Then the
+backward read of `l` at `1 / lam` from `ρ` is not `r`. -/
+theorem evenWord_not_rational {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
+    (hσ : 1 ≤ ‖σ (AdjoinSimple.gen ℚ lam)‖) {l : List Bool} (hl : EvenWord l)
+    {r ρ : ℚ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ ≤ 2) (hr : back 1 (ρ : ℝ) l < r) :
     back (1 / lam) (ρ : ℝ) l ≠ (r : ℝ) := by
   intro h
+  have hρ0' : (0 : ℝ) ≤ ρ := by exact_mod_cast hρ0
+  have hρ2' : (ρ : ℝ) ≤ 2 := by exact_mod_cast hρ2
   set g := AdjoinSimple.gen ℚ lam
-  have hQ : IsIntegral ℚ lam := hint.tower_top
-  have : FiniteDimensional ℚ ℚ⟮lam⟯ := adjoin.finiteDimensional hQ
-  have : NumberField ℚ⟮lam⟯ := ⟨⟩
-  have hgi : IsIntegral ℤ g := by
-    rw [← isIntegral_algebraMap_iff (A := ℚ⟮lam⟯) (B := ℝ)]
-    rw [AdjoinSimple.algebraMap_gen]; exact hint
-  have hg0 : g ≠ 0 := by
-    intro hg
-    have := AdjoinSimple.algebraMap_gen ℚ lam
-    rw [show AdjoinSimple.gen ℚ lam = g from rfl, hg, map_zero] at this
-    linarith
   have hK : back (1 / g) (ρ : ℚ⟮lam⟯) l = (r : ℚ⟮lam⟯) := by
     apply (algebraMap ℚ⟮lam⟯ ℝ).injective
     rw [map_back, map_div₀, map_one, AdjoinSimple.algebraMap_gen, map_ratCast, map_ratCast]
     exact h
-  have hρ0' : (0 : ℝ) ≤ ρ := by exact_mod_cast hρ0
-  have hρ2' : (ρ : ℝ) ≤ 2 := by exact_mod_cast hρ2
-  have hθ : 1 < 1 / lam := by rw [lt_div_iff₀ h0]; linarith
-  have hr' : 2 < back (1 / lam) (ρ : ℝ) l := by rw [h]; exact_mod_cast hr
-  have hnorm : ∀ φ : ℚ⟮lam⟯ →+* ℂ, ‖φ g‖ ≤ 1 := by
-    intro φ
-    by_contra hc'
-    have hc := not_le.1 hc'
-    have hC := congrArg φ hK
-    rw [map_back, map_div₀, map_one, map_ratCast, map_ratCast] at hC
-    have hw : ‖1 / φ g‖ ≤ 1 := by
-      rw [norm_div, norm_one, div_le_one (by linarith)]; exact hc.le
-    apply back_ne_of_evenWord hl hρ0' hρ2' hθ hr' hw
-    rw [h]
-    push_cast
-    exact hC
-  obtain ⟨k, hk, hgk⟩ := NumberField.Embeddings.pow_eq_one_of_norm_le_one
-    (K := ℚ⟮lam⟯) (A := ℂ) hg0 hgi hnorm
-  have := congrArg (algebraMap ℚ⟮lam⟯ ℝ) hgk
-  rw [map_pow, AdjoinSimple.algebraMap_gen, map_one] at this
-  have := pow_lt_one₀ h0.le h1 hk.ne'
+  have hC := congrArg σ hK
+  rw [map_back, map_div₀, map_one, map_ratCast, map_ratCast] at hC
+  have hw : ‖1 / σ g‖ ≤ 1 := by
+    rw [norm_div, norm_one, div_le_one (by linarith)]; exact hσ
+  have hC' : back (1 / σ g) (((ρ : ℝ)) : ℂ) l = (((r : ℚ) : ℝ) : ℂ) := by push_cast; exact hC
+  have := back_le_of_evenWord hl hρ0' hρ2' hw hC'
   linarith
+
 
 /-! ### Words read off an orbit -/
 
@@ -423,17 +451,6 @@ private theorem evenWord_word {lam u : ℝ} {e : ℕ} (he : 2 < (mirrorStep lam)
 
 /-! ### Central runs -/
 
-/-- A run of central steps does not depend on the multiplier. -/
-private theorem iterate_central_eq (lam u : ℝ) : ∀ m : ℕ,
-    (∀ i < m, (mirrorStep lam)^[i] u ≤ 2) → (mirrorStep lam)^[m] u = (mirrorStep 0)^[m] u
-  | 0, _ => rfl
-  | m + 1, h => by
-    have ih := iterate_central_eq lam u m (fun i hi => h i (by omega))
-    have h2 := h m (by omega)
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
-    have hn : ¬ 2 < (mirrorStep lam)^[m] u := not_lt.2 h2
-    simp only [mirrorStep, hn, ite_false]
-
 /-- Central steps send rationals to rationals. -/
 private theorem iterate_central_rat (lam : ℝ) (u : ℚ) : ∀ m : ℕ,
     (∀ i < m, (mirrorStep lam)^[i] (u : ℝ) ≤ 2) → ∃ ρ : ℚ, (mirrorStep lam)^[m] (u : ℝ) = ρ
@@ -477,39 +494,21 @@ private theorem central_run_rat (lam : ℝ) : ∀ (m : ℕ) (u : ℝ),
       rw [← h2u]
       field_simp
 
-/-! ### E2 modulo E1 -/
-
-/-- The last step of `odd_central_block`, with the statement of `evenWord_not_rational` as a
-hypothesis. -/
-private theorem odd_central_block_of {lam : ℝ}
-    (hE1 : 0 < lam → ∀ {l : List Bool}, EvenWord l → ∀ {r ρ : ℚ}, 0 ≤ ρ → ρ ≤ 2 → 2 < r →
-      back (1 / lam) (ρ : ℝ) l ≠ (r : ℝ))
-    (q : ℚ) (n : ℕ)
-    (hn : (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2)
-    (hq : ¬ (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2)) :
+/-- Let `0 < lam < 1` have a conjugate of modulus at least `1`, and let the orbit of a rational `q`
+take a corner step before step `n` and be at a rational `ρn ≤ 2` after `n` steps. Then two
+consecutive corner steps `a < c < n` are separated by an odd number `c - a - 1` of central steps. -/
+theorem odd_central_block {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
+    (hσ : 1 ≤ ‖σ (AdjoinSimple.gen ℚ lam)‖) (h0 : 0 < lam) (h1 : lam < 1)
+    (q : ℚ) (n : ℕ) {ρn : ℚ} (hn : (mirrorStep lam)^[n] (q : ℝ) = ρn)
+    (hρn2 : ρn ≤ 2) (hcorner : ∃ a, a < n ∧ 2 < (mirrorStep lam)^[a] (q : ℝ)) :
     ∃ a c : ℕ, a < c ∧ c < n ∧ Even (c - a) ∧ 2 < (mirrorStep lam)^[a] (q : ℝ) ∧
       2 < (mirrorStep lam)^[c] (q : ℝ) ∧ ∀ i, a < i → i < c → (mirrorStep lam)^[i] (q : ℝ) ≤ 2 := by
   set T : ℕ → ℝ := fun i => (mirrorStep lam)^[i] (q : ℝ) with hT
-  have h0 : 0 < lam := by
-    by_contra hle
-    push Not at hle
-    exact hq ((mirrorStep_hits_iff (Or.inl hle) q).1 ⟨n, hn⟩)
-  have hTn : ∃ ρ : ℚ, T n = ρ := by
-    rcases hn with h | h
-    · exact ⟨1, by simp [T, h]⟩
-    · exact ⟨2, by simp [T, h]⟩
-  have hTn2 : T n ≤ 2 := by rcases hn with h | h <;> simp only [T, h] <;> norm_num
-  have hTn0 : 0 < T n := by rcases hn with h | h <;> simp only [T, h] <;> norm_num
+  have hTn : ∃ ρ : ℚ, T n = ρ := ⟨ρn, hn⟩
+  have hTn2 : T n ≤ 2 := by simp only [T, hn]; exact_mod_cast hρn2
   have hshift : ∀ i k, (mirrorStep lam)^[i] (T k) = T (i + k) := fun i k => by
     simp only [T, Function.iterate_add_apply]
-  -- a first corner step
-  have hexA : ∃ a, a < n ∧ 2 < T a := by
-    by_contra hno
-    push Not at hno
-    have hc := iterate_central_eq lam q n hno
-    apply hq
-    refine (mirrorStep_hits_iff (lam := 0) (Or.inl le_rfl) q).1 ⟨n, ?_⟩
-    rw [← hc]; exact hn
+  have hexA : ∃ a, a < n ∧ 2 < T a := hcorner
   classical
   set a := Nat.find hexA with ha_def
   obtain ⟨han, haT⟩ := Nat.find_spec hexA
@@ -518,7 +517,6 @@ private theorem odd_central_block_of {lam : ℝ}
     push Not at this
     exact this (hi.trans han)
   obtain ⟨r, hr⟩ := iterate_central_rat lam q a hamin
-  -- the last corner step
   set P : ℕ → Prop := fun i => 2 < T i with hP
   set e := Nat.findGreatest P (n - 1) with he_def
   have heT : 2 < T e := Nat.findGreatest_spec (P := P) (m := a) (by omega) haT
@@ -526,13 +524,12 @@ private theorem odd_central_block_of {lam : ℝ}
   have hen : e < n := by have := Nat.findGreatest_le (P := P) (n - 1); omega
   have hafter : ∀ j, e < j → j < n → T j ≤ 2 := fun j hej hjn =>
     not_lt.1 (Nat.findGreatest_is_greatest (P := P) hej (by omega))
-  -- the end point `ρ`
   have hcent : ∀ i < n - (e + 1), (mirrorStep lam)^[i] (T (e + 1)) ≤ 2 := fun i hi => by
     rw [hshift]; exact hafter _ (by omega) (by omega)
   have hTend : (mirrorStep lam)^[n - (e + 1)] (T (e + 1)) = T n := by
     rw [hshift, Nat.sub_add_cancel (by omega)]
-  obtain ⟨ρn, hρn⟩ := hTn
-  obtain ⟨ρ, hρ⟩ := central_run_rat lam (n - (e + 1)) (T (e + 1)) hcent ⟨ρn, hTend.trans hρn⟩
+  obtain ⟨ρn', hρn'⟩ := hTn
+  obtain ⟨ρ, hρ⟩ := central_run_rat lam (n - (e + 1)) (T (e + 1)) hcent ⟨ρn', hTend.trans hρn'⟩
   have hρ2 : ρ ≤ 2 := by
     have : T (e + 1) ≤ 2 := by
       rcases (show e + 1 < n ∨ e + 1 = n by omega) with h | h
@@ -540,16 +537,15 @@ private theorem odd_central_block_of {lam : ℝ}
       · rw [h]; exact hTn2
     rw [hρ] at this; exact_mod_cast this
   have hρ0 : 0 ≤ ρ := by
-    by_contra hneg
-    push Not at hneg
-    have hle : T (e + 1) ≤ 0 := by rw [hρ]; exact_mod_cast hneg.le
-    have := iterate_nonpos lam hle (n - (e + 1))
-    rw [hTend] at this
-    linarith
+    have hstep : T (e + 1) = lam * (T e - 2) := by
+      simp only [T, Function.iterate_succ_apply'] at heT ⊢
+      simp only [mirrorStep, heT, ite_true]
+    have hpos : 0 < T (e + 1) := by rw [hstep]; exact mul_pos h0 (by linarith)
+    rw [hρ] at hpos
+    exact_mod_cast hpos.le
   have hr2 : 2 < r := by
     have : 2 < T a := haT
     rw [show T a = (r : ℝ) from hr] at this; exact_mod_cast this
-  -- suppose the conclusion fails
   by_contra hcon
   have hodd : ∀ a' c', a' < c' → c' ≤ e - a → 2 < (mirrorStep lam)^[a'] (T a) →
       2 < (mirrorStep lam)^[c'] (T a) →
@@ -566,16 +562,14 @@ private theorem odd_central_block_of {lam : ℝ}
   simp only [Function.iterate_zero, id] at hEW
   have hread := back_word h0.ne' (e - a + 1) (T a)
   rw [hshift, show e - a + 1 + a = e + 1 by omega, hρ] at hread
-  exact hE1 h0 hEW hρ0 hρ2 hr2 (hread.symm.trans hr)
-
-/-- Let `lam < 1` be an algebraic integer and `q` a rational outside the trivial list whose orbit
-under `mirrorStep lam` reaches `1` or `2` after `n` steps. Then the orbit has two consecutive corner
-steps, at indices `a < c < n`, separated by an odd number `c - a - 1` of central steps. -/
-theorem odd_central_block {lam : ℝ} (hint : IsIntegral ℤ lam) (h1 : lam < 1) (q : ℚ) (n : ℕ)
-    (hn : (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2)
-    (hq : ¬ (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2)) :
-    ∃ a c : ℕ, a < c ∧ c < n ∧ Even (c - a) ∧ 2 < (mirrorStep lam)^[a] (q : ℝ) ∧
-      2 < (mirrorStep lam)^[c] (q : ℝ) ∧ ∀ i, a < i → i < c → (mirrorStep lam)^[i] (q : ℝ) ≤ 2 :=
-  odd_central_block_of (fun h0 => evenWord_not_rational hint h0 h1) q n hn hq
+  have hθ : 1 < 1 / lam := by rw [lt_div_iff₀ h0]; linarith
+  have hρ0' : (0 : ℝ) ≤ ρ := by exact_mod_cast hρ0
+  have hρ2' : (ρ : ℝ) ≤ 2 := by exact_mod_cast hρ2
+  obtain ⟨hle, heq⟩ := back_mono hEW hρ0' hρ2' hθ
+  have hr2' : (2 : ℝ) < r := by exact_mod_cast hr2
+  have hrd : back (1 / lam) (ρ : ℝ) (word lam (T a) (e - a + 1)) = (r : ℝ) := hread.symm.trans hr
+  refine evenWord_not_rational σ hσ hEW hρ0 hρ2 ?_ hrd
+  rw [← hrd]
+  exact hle.lt_of_ne fun h' => by have := heq h'; linarith
 
 end D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
