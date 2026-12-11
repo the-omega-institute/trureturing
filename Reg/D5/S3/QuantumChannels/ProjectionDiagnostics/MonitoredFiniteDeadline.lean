@@ -3,6 +3,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
+/-! Source-bound deadline-survival readout for the monitored history. -/
+
 open _root_.D5.S3.QuantumChannels.ProjectionDiagnostics
 open MonitoredFiniteDeadline MonitoredReturnConservation CyclicMonitoredContraction
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -44,7 +46,8 @@ abbrev arena : Arena where
         d ≤ N ∧ Orthonormal ℂ (fun i : Fin d => (U.toLinearMap ^ (i : ℕ)) v) ∧
         ∃ z : ℂ, ‖z‖ = 1 ∧ (U.toLinearMap ^ d) v = z • v) ∧
       (survivalProbability U v N = 0 →
-        ∀ n : ℕ, survivalProbability U v n = if n < d then 1 else 0)
+        ∀ n : ℕ, (n < d → survivalProbability U v n = 1) ∧
+          (d ≤ n → survivalProbability U v n = 0))
 
 private theorem clockWitness :
     ∃ (p : Scope.{u}) (_hf : FiniteDimensional ℂ p.E),

@@ -36,7 +36,8 @@ theorem survival_zero_iff_phased_cycle [FiniteDimensional ℂ E]
         d ≤ N ∧ Orthonormal ℂ (fun i : Fin d => (U.toLinearMap ^ (i : ℕ)) v) ∧
         ∃ z : ℂ, ‖z‖ = 1 ∧ (U.toLinearMap ^ d) v = z • v) ∧
       (survivalProbability U v N = 0 →
-        ∀ n : ℕ, survivalProbability U v n = if n < d then 1 else 0) := by
+        ∀ n : ℕ, (n < d → survivalProbability U v n = 1) ∧
+          (d ≤ n → survivalProbability U v n = 0)) := by
   classical
   let d := Module.finrank ℂ (cyclicSpace U v)
   let w := monitoredHistory U v
@@ -87,15 +88,17 @@ theorem survival_zero_iff_phased_cycle [FiniteDimensional ℂ E]
     | succ i ih =>
       rw [es, ← ih (by omega), decomp, hz i (by omega), zero_smul, add_zero]
   have law (j : ℕ) (head : ∀ i < j, w i = e i) (stop : w j = 0) (n : ℕ) :
-      survivalProbability U v n = if n < j then 1 else 0 := by
-    split_ifs with hn
+      (n < j → survivalProbability U v n = 1) ∧
+        (j ≤ n → survivalProbability U v n = 0) := by
+    constructor <;> intro hn
     · change ‖w n‖ ^ 2 = 1
       rw [head n hn, enorm, one_pow]
-    · exact (survival_zero n).mpr (zero_tail stop n (by omega))
+    · exact (survival_zero n).mpr (zero_tail stop n hn)
   have forward (hN : survivalProbability U v N = 0) :
       (d ≤ N ∧ Orthonormal ℂ (fun i : Fin d => e i) ∧
         ∃ z : ℂ, ‖z‖ = 1 ∧ e d = z • v) ∧
-        (∀ n : ℕ, survivalProbability U v n = if n < d then 1 else 0) := by
+        (∀ n : ℕ, (n < d → survivalProbability U v n = 1) ∧
+          (d ≤ n → survivalProbability U v n = 0)) := by
     have wN : w N = 0 := (survival_zero N).mp hN
     have beyond {i : ℕ} (hi : N ≤ i) : a i = 0 := by
       rw [a_apply, zero_tail wN i hi, map_zero, inner_zero_right]

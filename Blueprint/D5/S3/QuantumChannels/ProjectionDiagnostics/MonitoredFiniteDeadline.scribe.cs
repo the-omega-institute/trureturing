@@ -68,10 +68,10 @@ internal sealed class MonitoredFiniteDeadlineDocument : IScribeDocumentDefinitio
             And(Equal(new Formula.Norm(Phase), D(1)),
                 Equal(Seq(F.Id("U"), Caret, Grp(Dim), V), Seq(Phase, V))));
         Formula criterion = new Formula.Logic(extinction, FormulaLogicOperator.Iff,
-            And(Seq(Dim, Le, Deadline), And(Call("O", Dim), closure)));
+            And(Seq(Dim, Le, Sp, Deadline), And(Call("O", Dim), closure)));
         Formula survival = AtAllProbes(And(
             If(Seq(Probe, Lt, Dim), Equal(Survival(Probe), D(1))),
-            If(Seq(Dim, Le, Probe), Equal(Survival(Probe), D(0)))));
+            If(Seq(Dim, Le, Sp, Probe), Equal(Survival(Probe), D(0)))));
         return Disp(And(Seq(D(0), Lt, Dim), And(criterion, If(extinction, survival))));
     }
 }
