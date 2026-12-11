@@ -30,8 +30,13 @@ def stage_portable_scribe(tmp, row, native_paths, settings):
     assert identity['report_index'] == row['project_cache']['report_candidates']['index']
     assert identity['base'] == row['base'] and identity['pin'] == row['pin']
     payload = folder/'delta.tar.zst'
-    assert disk_digest(payload) == source['sha256']
+    trimmed=json.loads((folder/'portable.json').read_bytes())
+    assert trimmed['source']==source['sha256'] and trimmed['asset']==settings['asset']
+    assert trimmed['identity']==dict(head=os.environ['GITHUB_SHA'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'])
+    assert trimmed['filtered']==disk_digest(payload) and trimmed['bytes']==payload.stat().st_size
     members, bundles, interfaces = portable_outputs(source)
+    assert (len(members),bundles,interfaces)==(trimmed['files'],trimmed['reports'],trimmed['interfaces'])
+    assert trimmed['paths']==hashlib.sha256(('\n'.join(sorted(members))+'\n').encode()).hexdigest()
     saved = members & native_paths
     needed = members - saved
     pending = set(needed)
@@ -55,6 +60,7 @@ def stage_portable_scribe(tmp, row, native_paths, settings):
                    checkout=row['revision'], bundles=bundles, interfaces=interfaces, imported=len(needed),
                    native_kept=len(saved), paths=hashlib.sha256(('\n'.join(sorted(needed))+'\n').encode()).hexdigest())
     print('DARWIN_PORTABLE_SCRIBE',json.dumps(receipt),flush=True)
+    receipt.update(portable_asset=int(os.environ['PORTABLE_ASSET']),portable_digest=os.environ['PORTABLE_ZIP'],portable_bytes=trimmed['bytes'])
     return receipt
 
 import re
