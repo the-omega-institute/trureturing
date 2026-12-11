@@ -2,7 +2,7 @@ def prepare_native_portion(out, row, plan):
     from time import monotonic
     tmp = Path(os.environ['RUNNER_TEMP'])
     source = tmp/'native-input'
-    expected = {'identity': {'case': 'candidate', 'revision': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'f85ffdbf28c0249d6c124b841e3974236971fc9e98f3a69daab354cbdac89637', 'os': 'Darwin', 'arch': 'arm64'}, 'sha256': '0c46f95888c2cc44ccfd271e1c830434a5c2feb453717260326694b884221980', 'cursor': 768, 'portions': [[{'batch': 0, 'start': 0, 'end': 192, 'roots': '50b250815a309a28cc3539562e68292854104c2ee48304f0c4decd791d308598'}], [{'batch': 0, 'start': 192, 'end': 384, 'roots': 'c8996a6eb8a44fa83779f867b9889b0de7dce3883a758b04a3ddd533c73e3445'}], [{'batch': 0, 'start': 384, 'end': 576, 'roots': '0948796930470692bf2f9a17fb50b0d4ba7597fc0faedf90d1622e87c978d0f1'}], [{'batch': 0, 'start': 576, 'end': 768, 'roots': '07af9aced8f62dad80b7c5450f1f6711ca8a6e4b5f1fc55bc11bbd344cac0660'}]], 'source': 16478818926}
+    expected = {'identity': {'case': 'candidate', 'revision': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'f85ffdbf28c0249d6c124b841e3974236971fc9e98f3a69daab354cbdac89637', 'os': 'Darwin', 'arch': 'arm64'}, 'sha256': '8b14b09639b2bbb8462f5354b5244186d29b1a0ececef5512f69de5909a99da3', 'cursor': 836, 'source': 16478818926}
     old = json.loads((source/'checkpoint.json').read_bytes())
     assert row['platform']=='Darwin' and row['arch']=='arm64' and row['case']=='candidate'
     assert row['revision']=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50' and git('rev-parse','HEAD')=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50'
@@ -102,7 +102,11 @@ def stage_portable_scribe(tmp, row, native_paths, settings):
     assert identity['report_index'] == row['project_cache']['report_candidates']['index']
     assert identity['base'] == row['base'] and identity['pin'] == row['pin']
     payload = folder/'delta.tar.zst'
-    assert disk_digest(payload) == source['sha256']
+    trimmed=json.loads((folder/'portable.json').read_bytes())
+    assert trimmed == {'identity': {'head': '7c0c68dd30445fb39b9d6c9651741acc73f9ed8c', 'run': '48747171474', 'attempt': '1'}, 'source': 'a206fe29a45af3dcbd26284465d951a1eb039bcc898e5232130531949fcf85d1', 'asset': 16488723302, 'filtered': '3bcace725f4eecb836752a7d091b06f7edb5f2d00d45180b92a4912d32ae5ba9', 'paths': '5d2a909cd422bbb0ede8dc54319ab3f8cf84d13098aabd1346dcacbb35bd934b', 'reports': 20901, 'interfaces': 4882, 'files': 74608, 'bytes': 5075357269} and trimmed['source']==source['sha256']
+    assert disk_digest(payload)==trimmed['filtered']
+    assert payload.stat().st_size==trimmed['bytes']
+
     members, bundles, interfaces = portable_outputs(source)
     saved = members & native_paths
     needed = members - saved
@@ -143,14 +147,15 @@ def stage_darwin_inputs(out, row, plan):
     for i, batch in enumerate(reference_rows):
         assert batch['index'] == i
         logname = f'prewarm-{i}-direct.log'
-        assert disk_digest(source/logname) == batch['log_sha256']
-        shutil.copyfile(source/logname, out/logname)
+        assert disk_digest((tmp/'portable-logs')/logname) == batch['log_sha256']
+        shutil.copyfile((tmp/'portable-logs')/logname, out/logname)
     listing = 'generated-report-tools-after-prewarm.json'
     parked, = checkpoint['parked']
-    assert disk_digest(source/listing) == parked['sha256']
-    shutil.copyfile(source/listing, out/listing)
+    assert disk_digest((tmp/'portable-logs')/listing) == parked['sha256']
+    shutil.copyfile((tmp/'portable-logs')/listing, out/listing)
     row['direct_prewarm'] = reference_rows
     row['parked_report_workspaces'] = [parked]
+    row['portable_projection'] = {'id': 16500664843, 'digest': 'sha256:89457b2d27eb999fcf6e97de064c3d8a49e07bbbe6323139cfae4e79fd796893', 'source': 16488723302}
     row['reference_platform'] = checkpoint['identity']['os']
     row['reference_artifact'] = reference['asset']
     assert row['reference_platform'] == 'Linux'
