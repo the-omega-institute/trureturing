@@ -34,7 +34,6 @@ private noncomputable def gapArena : Arena where
     ∀ {a : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
     (∀ᶠ e : ℝ in 𝓝[>] 0, t e ∈ Icc 0 1) →
     (∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e) →
-    Tendsto cap (𝓝[>] 0) (𝓝 0) →
     (∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B) →
     let b := fun e => a*e*t e
     let g := fun e => a*e*(1-t e)
@@ -54,13 +53,10 @@ private theorem zero_rejected : ¬ gapArena.Law zeroReadout := by
   have hE : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < e := self_mem_nhdsWithin
   have hPos : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < fourthRoot e :=
     hE.mono fun _ he => fourthRoot_pos he
-  have hCap : Tendsto fourthRoot (𝓝[>] (0:ℝ)) (𝓝 0) := by
-    simpa [fourthRoot] using fourthRoot_cont.continuousAt.tendsto.comp
-      (tendsto_id.mono_left nhdsWithin_le_nhds : Tendsto (id : ℝ → ℝ) (𝓝[>] 0) (𝓝 0))
   have hRatio : ∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, fourthRoot e/fourthRoot e ≤ B :=
     ⟨1, hPos.mono fun _ he => (div_self he.ne').le⟩
   have hLaw := h (a := 1) (by norm_num) (fun _ => 0) fourthRoot
-    (Eventually.of_forall fun _ => by norm_num) hPos hCap hRatio
+    (Eventually.of_forall fun _ => by norm_num) hPos hRatio
   obtain ⟨p,hp⟩ := hLaw.1
   have hGap : Tendsto (fun e : ℝ => (0:ℝ)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) := (hLaw.2 p hp).2.1
   have hZero : Tendsto (fun e : ℝ => (0:ℝ)/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by

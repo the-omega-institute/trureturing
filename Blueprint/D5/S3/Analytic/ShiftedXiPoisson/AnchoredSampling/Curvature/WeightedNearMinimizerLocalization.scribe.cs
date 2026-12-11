@@ -20,8 +20,8 @@ internal sealed class WeightedNearMinimizerLocalizationDocument : IScribeDocumen
                 Blocks(
                     Paragraph(Text(
                         "Fix α > 0 and let ε approach zero through positive values. Put s = ε^(1/4). "
-                        + "Choose a share t eventually in [0,1] and a cap c eventually positive with c tending "
-                        + "to zero and c/s bounded above. Use weights (α, αεt, αε(1−t)). "
+                        + "Choose a share t eventually in [0,1] and a cap c eventually positive with "
+                        + "c/s bounded above. Use weights (α, αεt, αε(1−t)). "
                         + "There exist legal normalized samples (u,v,d) with 0 < u < v ≤ 1, Euclidean "
                         + "unit direction d, and finite-cap directional Hessian error o(s) above c^5 m, "
                         + "where m is the optimal physical modulus. Every such family satisfies "

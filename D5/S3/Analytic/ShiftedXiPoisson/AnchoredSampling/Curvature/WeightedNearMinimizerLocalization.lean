@@ -591,7 +591,6 @@ theorem weighted_near_minimizer_localization :
     ∀ {a : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
     (∀ᶠ e : ℝ in 𝓝[>] 0, t e ∈ Icc 0 1) →
     (∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e) →
-    Tendsto cap (𝓝[>] 0) (𝓝 0) →
     (∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B) →
     let b := fun e => a*e*t e
     let g := fun e => a*e*(1-t e)
@@ -605,7 +604,19 @@ theorem weighted_near_minimizer_localization :
       Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
       Tendsto (fun e => readGap (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) ∧
       Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by
-  intro readGap a ha t cap hT hC hCap hB b g M near
+  intro readGap a ha t cap hT hC hB b g M near
+  have hE : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < e := self_mem_nhdsWithin
+  have hS : Tendsto fourthRoot (𝓝[>] (0:ℝ)) (𝓝 0) :=
+    fourthRoot_tendsto.mono_right nhdsWithin_le_nhds
+  obtain ⟨B,hB'⟩ := hB
+  have hCap : Tendsto cap (𝓝[>] 0) (𝓝 0) := by
+    have hUpper := hS.const_mul B
+    rw [mul_zero] at hUpper
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hUpper
+      (hC.mono fun _ h => h.le) ?_
+    filter_upwards [hE,hB'] with e he h
+    exact (div_le_iff₀ (fourthRoot_pos he)).mp h
+  have hB : ∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B := ⟨B,hB'⟩
   exact ⟨has_near_minimizing_family ha t cap hT hC hCap,
     fun p hp => joint_near_minimizer_localization ha t cap p hT hC hCap hp.1 hB hp.2⟩
 
