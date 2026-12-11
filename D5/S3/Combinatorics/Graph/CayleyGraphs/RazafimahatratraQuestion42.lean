@@ -18,7 +18,6 @@ import D5.S3.Combinatorics.Graph.CayleyGraphs.FixedPointKernel
 import Mathlib.LinearAlgebra.Projectivization.Action
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
 import Mathlib.Tactic.Group
-import Mathlib.Algebra.Field.ZMod
 
 /-! Zero is an eigenvalue of the Cayley digraph defined in Section 2 of
 Razafimahatratra, arXiv:2612.10138v1, answering the first clause of Question 4.2. -/
@@ -235,44 +234,6 @@ theorem result [Finite F] (hodd : Odd (ringChar F)) :
   obtain ⟨f, hf, hk⟩ := source_neighbor_kernel F h2
   refine ⟨f, hf, funext fun u => ?_⟩
   exact (adjacencyMatrix_mulVec (generators F) f u).trans (hk u)
-
-
-private theorem upper_zero : upper F 0 = 1 := by
-  simp [upper, upperSL]
-
-private theorem upper_natCast (n : ℕ) : upper F (n : F) = upper F 1 ^ n := by
-  induction n with
-  | zero => simp [upper_zero]
-  | succ n ih => rw [Nat.cast_succ, upper_add, ih, pow_succ]
-
-private example [CharP F 3] :
-    generators F = {c | ∃ x, IsConj (upper F 1) x ∧ c = (x, x⁻¹)} := by
-  have hh : upper F 1 ^ 3 = 1 := by
-    rw [← upper_natCast F, CharP.cast_eq_zero F 3, upper_zero]
-  have square_eq_inverse {x : PSL(2, F)} (hx : IsConj (upper F 1) x) :
-      x ^ 2 = x⁻¹ := by
-    have hx3 : x ^ 3 = 1 := by
-      obtain ⟨g, rfl⟩ := isConj_iff.mp hx
-      change MulAut.conj g (upper F 1) ^ 3 = 1
-      rw [← map_pow, hh, map_one]
-    exact (inv_eq_of_mul_eq_one_right
-      (show x * x ^ 2 = 1 by rw [← pow_succ']; exact hx3)).symm
-  ext c
-  constructor
-  · rintro ⟨x, hx, h | h | h⟩
-    · exact ⟨x, hx, h⟩
-    · exact ⟨x, hx, by simpa only [square_eq_inverse hx] using h⟩
-    · exact ⟨x, hx, by simpa only [square_eq_inverse hx, inv_inv] using h⟩
-  · rintro ⟨x, hx, h⟩
-    exact ⟨x, hx, Or.inl h⟩
-
-private example :
-    letI := Fintype.ofFinite (PSL(2, ZMod 3) × PSL(2, ZMod 3))
-    ∃ f : PSL(2, ZMod 3) × PSL(2, ZMod 3) → ℂ,
-      f ≠ 0 ∧ (adjacencyMatrix (generators (ZMod 3))).mulVec f = 0 :=
-  result (ZMod 3) (by
-    rw [ringChar.eq (ZMod 3) 3]
-    exact ⟨1, rfl⟩)
 
 
 end Field
