@@ -119,8 +119,7 @@ truncation bound, and decimal are supplementary calculations.
 
 ## Triage
 
-Theorem. The scoped Lean result covers the stated recurrence and limit.
-The canonical module awaits repository freeze.
+Theorem. The frozen Lean result covers the stated recurrence and limit.
 
 ## ASSUMED-UNVERIFIED
 

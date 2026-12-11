@@ -69,7 +69,11 @@ internal sealed class JedinaJelinekAdmissibleOverlapsDocument : IScribeDocumentD
                         "a(X,j)/(j!)² and is bounded by the summable sequence (max X)!/j!. The sum of " +
                         "the additional m = j terms for max X < j < n is at most 3/n for n ≥ 1. " +
                         "The real limit takes n through the naturals and sums over j > max X, " +
-                        "with zero terms at all other natural indices."))), DescribeRole.Theorem))));
+                        "with zero terms at all other natural indices."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("jedina-jelinek-2026-admissible-overlap-probabilities"),
+                    ResolutionKind.Proved)))));
 
     private static Formula OverlapFormula()
     {

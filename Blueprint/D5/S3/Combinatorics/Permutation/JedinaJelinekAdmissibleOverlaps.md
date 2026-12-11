@@ -50,6 +50,10 @@ $$\forall X \in \operatorname{Finset}\left(\mathbb{N}\right),\; (0 \in X \land 1
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/jedina-jelinek-2026-admissible-overlap-probabilities` (proved) by `D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"jedina-jelinek-2026-admissible-overlap-probabilities","declaration_gid":"D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Karolína Jediná and Vít Jelínek (2026). *Avoiding All Patterns Except One*. DOI: [10.48550/arXiv.2612.14788](https://doi.org/10.48550/arXiv.2612.14788). URL: <https://arxiv.org/html/2612.14788v1#S5.p2.1>.
