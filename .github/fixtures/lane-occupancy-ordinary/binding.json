@@ -1,0 +1,44 @@
+{
+  "head": "efafae4b3524fec25ee61bf1a47001e712c7204c",
+  "base": "0c8098cf1723798152f462a6ebaacee24c2bdad6",
+  "release": {
+    "tag": "lane-occupancy-v0.1.0-alpha.1.pr.375",
+    "source": "949f4573b085106c9b104bc75c5fcbfc06b5e459",
+    "pr": 375,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/lane-occupancy-v0.1.0-alpha.1.pr.375",
+    "files": {
+      "trureturing-lane-occupancy-macos-aarch64.tar.gz": "b4715e54784afacf0e0e7624b18b8f9409ccbcf6489862d9640405ebabf9f02a",
+      "trureturing-lane-occupancy-linux-aarch64.tar.gz": "6afd4fa92409b0198ee738d80b60c32c45dc3a8410a1a11fcc3814022b758687",
+      "trureturing-lane-occupancy-linux-x86_64.tar.gz": "7a501f04acb14a00b7f2ac8e1d958734000bb7e125a9b55fb361d3ccb102b0f0"
+    },
+    "binaries": {
+      "trureturing-lane-occupancy-macos-aarch64": "666eaeac6005a28a9714884e88a594a774b3a3da3ea5b945f9e1548cc58836ac",
+      "trureturing-lane-occupancy-linux-aarch64": "a4ab6864d08f725848a3f20797cf721aea0d8dc00b999ab0c1a952ce7745c89f",
+      "trureturing-lane-occupancy-linux-x86_64": "d86fd69a38f41d479045253c6d789b224b5c3ee2ab4624a2bde09906f036f6b7"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48709800553",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48709800267",
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48709800553/job/149729944944",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48709800553/job/149729945242"
+    ],
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48709800553/job/149729944944",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48709800553/job/149729945242",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48709800553/job/149729945280"
+    ]
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/lane_free.sh",
+  "old_source": "5f4cc42c5adbcec829591a54e5649354407c105e133382473474e3d98690c40b",
+  "guide": "75a874d401110dd6de0e145eca3a2e5214b34bcb42352af42e3f9610cc45ab55",
+  "guide_before": "8a4cb70312d234708fe10c228b789461e3ef26f4be66a720dc830c36aa7dc5f6",
+  "profile": "e28792e0194454b4d773204dcfaf6da6fd1e0384f79b04394802fc52c25bda4d",
+  "command": "mise -C Meta/lane-occupancy exec http:trureturing-lane-occupancy -- /usr/bin/env -C \"$PWD\" trureturing-lane-occupancy"
+}
