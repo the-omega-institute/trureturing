@@ -1,0 +1,11 @@
+{
+  "12761": {
+    "head": "6619fa81a500f98f5cdd7d8049f6aba578cf545a",
+    "base": "9605186a15dea5f4896575cc5ba1fa84954117f0",
+    "modules": [
+      "D5.S3.Quantum.Information.DickeClifford.DickeCertificate",
+      "D5.S3.Quantum.Information.DickeCliffordProductObstruction"
+    ],
+    "missing": "Golden/Frozen/accepted/77bbff97a385bba3448f6716e34267d9410bcd2a9c7074c2a257d6fad8694717.json"
+  }
+}
