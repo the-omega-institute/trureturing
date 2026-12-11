@@ -118,7 +118,11 @@ def prepare_mac_reports(out,row,plan,save,producer):
     before = inventory() if phase < 38 else {}
     inherited, removed = set(), set()
     if phase:
-        inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
+        previous_identity=identity
+        if phase==3:
+            assert identity['case']=='restored_admission' and identity['plan']=='1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77'
+            previous_identity=identity | dict(run='48630913602',attempt='1',controller='ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66',plan_artifact=16448425872)
+        inherited,removed = restore_checkpoint(tmp/'previous-preparation',previous_identity,phase-1,out,row)
         save()
     if phase == 38:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
