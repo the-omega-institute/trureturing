@@ -151,33 +151,25 @@ private theorem anchorTrailing_convex {α c : ℝ} (hα : 0 < α) (hc : c ∈ Se
     have hcu := (mul_le_of_le_one_left hz.1.le hc.2).trans_lt (hz.2.1.trans_le hz.2.2)
     have hcv : c * z.2 ≤ 1 := (mul_le_of_le_one_left (hz.1.trans hz.2.1).le hc.2).trans hz.2.2
     linarith
-  have hS := depthTriangle_convex 1
-  apply convex_of_log
-  · intro z hz
-    have hU : 0 < z.1 := hu z hz
-    have hV : 0 < z.2 := hv z hz
-    have hEdge : 0 < 2 - c * z.1 - c * z.2 := hs z hz
-    unfold anchorTrailing
-    exact mul_pos hα (div_pos (anchorNumeratorAt_pos c z) (by positivity))
-  have hLog := log_anchorNumeratorAt_convex hc
-  have hU := neglog_affine_convex hS u hu
-  have hV := ConvexOn.smul (show (0 : ℝ) ≤ 2 by norm_num) (neglog_affine_convex hS v hv)
-  have hEdge := neglog_affine_convex hS edge hs
-  refine (((hLog.add hU).add hV).add hEdge).add_const (Real.log α - Real.log 2) |>.congr ?_
-  intro z hz
-  have hA : 0 < z.1 := hu z hz
-  have hB : 0 < z.2 := hv z hz
-  have hE : 0 < 2 - c * z.1 - c * z.2 := hs z hz
-  have hN := anchorNumeratorAt_pos c z
-  change Real.log (anchorNumeratorAt c z) + (-Real.log z.1) +
-      2 * (-Real.log z.2) + (-Real.log (2 - c * z.1 - c * z.2)) + (Real.log α - Real.log 2) =
-    Real.log (anchorTrailing α c z)
-  unfold anchorTrailing
-  rw [Real.log_mul hα.ne' (div_pos hN (by positivity)).ne',
-    Real.log_div hN.ne' (by positivity),
-    Real.log_mul (by positivity) hE.ne',
-    Real.log_mul (by positivity) (by positivity),
-    Real.log_mul (by norm_num) hA.ne', Real.log_pow]
+  let factors : List ((ℝ × ℝ) →ᵃ[ℝ] ℝ) :=
+    [AffineMap.const ℝ (ℝ × ℝ) 2, u, v, v, edge]
+  have hFactors : ∀ l ∈ factors, ∀ z ∈ depthTriangle 1, 0 < l z := by
+    simp only [factors, List.mem_cons, List.mem_nil_iff, or_false]
+    rintro l (rfl | rfl | rfl | rfl | rfl)
+    exacts [fun _ _ => by norm_num, hu, hv, hv, hs]
+  have hPos (z : ℝ × ℝ) (hz : z ∈ depthTriangle 1) :
+      0 < divideByAffines (anchorNumeratorAt c) factors z :=
+    divideByAffines_pos (anchorNumeratorAt_pos c z) (fun l hl => hFactors l hl z hz)
+  have hConvex := convex_of_log hPos
+    (log_divideByAffines_convex (fun z _ => anchorNumeratorAt_pos c z)
+      (log_anchorNumeratorAt_convex hc) factors hFactors)
+  refine (hConvex.smul hα.le).congr fun z _ => ?_
+  unfold anchorTrailing divideByAffines
+  simp only [smul_eq_mul, Pi.smul_apply, factors, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, u, v, edge, AffineMap.coe_fst, AffineMap.coe_snd,
+    AffineMap.coe_const, AffineMap.coe_sub, AffineMap.coe_smul, Function.const_apply,
+    Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_one]
+  congr 2
   ring
 
 private theorem pureAnchor_normalize (α c : ℝ) :
@@ -537,7 +529,7 @@ private theorem optimalAnchorHessian_isLeast {α c : ℝ} (hα : 0 < α) (hc : c
 
 private theorem optimalAnchorHessian_tendsto {α : ℝ} (hα : 0 < α) :
     Tendsto (optimalAnchorHessian α) (𝓝[>] 0) (𝓝 (optimalAnchorHessian α 0)) := by
-  obtain ⟨δ, hδ, _, hLoc⟩ := anchorHessian_localization hα
+  obtain ⟨δ, hδ, hNonempty, hLoc⟩ := anchorHessian_localization hα
   have hCont : ContinuousOn
       (fun p : ℝ × ((ℝ × ℝ) × (ℝ × ℝ)) => anchorHessian α p.1 p.2)
       (Icc 0 (1 / 2) ×ˢ anchorCompactDirections δ) :=
@@ -550,35 +542,13 @@ private theorem optimalAnchorHessian_tendsto {α : ℝ} (hα : 0 < α) :
       nhdsWithin_le_nhds (Iic_mem_nhds (show (0 : ℝ) < 1 / 2 by norm_num))
     filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ)), hUpper] with c hc hc₁
     exact ⟨hc.le, hc₁⟩
-  let clip := Set.projIcc (0 : ℝ) (1 / 2) (by norm_num)
-  let hessian (c : ℝ) (p : anchorCompactDirections δ) := anchorHessian α (clip c) p
-  have hFamily : Continuous (Function.uncurry hessian) := by
-    let lift : (ℝ × anchorCompactDirections δ) → ℝ × ((ℝ × ℝ) × (ℝ × ℝ)) :=
-      fun p => (clip p.1, p.2)
-    have hLift : Continuous lift := by
-      dsimp [lift, clip]
-      fun_prop
-    have hRange : ∀ p, lift p ∈ Icc 0 (1 / 2) ×ˢ anchorCompactDirections δ :=
-      fun p => ⟨(clip p.1).property, p.2.property⟩
-    change Continuous ((fun p : ℝ × ((ℝ × ℝ) × (ℝ × ℝ)) => anchorHessian α p.1 p.2) ∘ lift)
-    exact hCont.comp_continuous hLift hRange
-  let _ : CompactSpace (anchorCompactDirections δ) :=
-    isCompact_iff_compactSpace.mp (anchorCompactDirections_compact hδ)
-  have hMinimum := isCompact_univ.continuous_sInf (f := hessian) hFamily
-  have hImage {c : ℝ} (hc : c ∈ Icc 0 (1 / 2)) :
-      hessian c '' univ = anchorHessian α c '' anchorCompactDirections δ := by
-    ext m
-    constructor
-    · rintro ⟨p, -, rfl⟩
-      exact ⟨p, p.property, by simp [hessian, clip, projIcc_of_mem _ hc]⟩
-    · rintro ⟨p, hp, rfl⟩
-      exact ⟨⟨p, hp⟩, mem_univ _, by simp [hessian, clip, projIcc_of_mem _ hc]⟩
-  have hAgree {c : ℝ} (hc : c ∈ Icc 0 (1 / 2)) :
-      sInf (hessian c '' univ) = optimalAnchorHessian α c := by
-    rw [hImage hc, hLocEq c hc]
-  rw [← hAgree ⟨le_rfl, by norm_num⟩]
-  exact ((hMinimum.tendsto 0).mono_left nhdsWithin_le_nhds).congr'
-    (hNear.mono fun _ hc => hAgree hc)
+  have hId : Tendsto (id : ℝ → ℝ) (𝓝[>] 0) (𝓝[Icc 0 (1 / 2)] 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within id
+      (tendsto_id.mono_left nhdsWithin_le_nhds) hNear
+  have hHalf : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  rw [hLocEq 0 ⟨le_rfl, hHalf⟩]
+  exact ((compactInf_continuousWithin_zero (anchorCompactDirections_compact hδ)
+    hNonempty hHalf hCont).comp hId).congr' (hNear.mono fun c hc => (hLocEq c hc).symm)
 
 private theorem limitingAnchor_scale (α : ℝ) (z d : ℝ × ℝ) :
     lineHessian (limitingCost α 0 0) z d = α * lineHessian (limitingCost 1 0 0) z d := by

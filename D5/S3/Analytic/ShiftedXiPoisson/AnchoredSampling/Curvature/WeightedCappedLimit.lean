@@ -87,7 +87,7 @@ private theorem normalizedInner_pointwise_floor {β c u v : ℝ}
   exact mul_le_mul_of_nonneg_left
     (div_le_div₀ (by positivity) (by linarith [sq_nonneg (1 - c * v)]) (by positivity) hDen) hβ
 
-private theorem compactInf_continuousWithin_zero {X : Type*} [PseudoMetricSpace X]
+theorem compactInf_continuousWithin_zero {X : Type*} [PseudoMetricSpace X]
     {s : Set X} (hs : IsCompact s) (hne : s.Nonempty) {δ : ℝ} (hδ : 0 ≤ δ)
     {f : ℝ × X → ℝ} (hf : ContinuousOn f (Icc 0 δ ×ˢ s)) :
     Tendsto (fun c => sInf ((fun x => f (c, x)) '' s)) (𝓝[Icc 0 δ] 0)
