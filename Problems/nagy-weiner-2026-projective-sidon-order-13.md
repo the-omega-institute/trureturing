@@ -52,16 +52,22 @@ The proof pulls solution pairs of the image back to pairs for these
 coefficients. Given distinct $x,y$ in a six-element set, choose
 $d=(y-x)^{-1}$ and $r=-dx$ to send $x,y$ to $0,1$.
 
-The normalized check ranges over the $\binom{11}{4}=330$ choices from
-the other residues. For each choice it tries up to fifteen partitions into
-three pairs, using the cross product of the first two rows $(uv,u+v,1)$
-as a candidate coefficient triple. A successful check verifies the
-discriminant, the equation and endpoint conditions for each pair, and
-the presence of three distinct unordered pairs. Kernel evaluation
-verifies success for every normalized set in `certificate_valid`.
-The proof of `normalized_obstruction` applies `reflect_sound` to that
-success. The upper bound applies this obstruction to the affine image
-of a six-element subset.
+The order-thirteen `certificate_valid` uses kernel evaluation to check
+that `rejects (0 :: 1 :: l)` is true for each of the $\binom{11}{4}=330$
+four-element sublists `l` of the residues $2,\ldots,12$. Each resulting
+list is its own sole six-element sublist. For that sublist, `rejects`
+tries up to fifteen partitions into three pairs, using the cross product
+of the first two rows $(uv,u+v,1)$ as a candidate coefficient triple.
+A successful check verifies that the discriminant is nonzero, that each
+pair has distinct endpoints in the list and satisfies the equation, and
+that the three unordered pairs are distinct. The result applies the generic
+`ProjectiveSidon.card_le_of_certificate` with `n = 4`, the proof that the
+residue list contains exactly the field elements other than $0,1$, and
+`certificate_valid`. If a qualifying set had size at least six, a
+six-element subset would still qualify after normalizing two of its
+elements to $0,1$. The checked `rejects` witness for that image gives
+three solution pairs for one admissible triple, contradicting the pair
+bound.
 
 ## Falsifier
 
