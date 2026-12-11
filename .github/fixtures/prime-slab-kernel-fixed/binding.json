@@ -1,0 +1,83 @@
+{
+  "head": "948c4373ca254c1303d0f32e3471f656e5f4e80d",
+  "base": "8b1b968f8fa8ee19c756bb3b1ac3acf982f07423",
+  "release": {
+    "tag": "prime-slab-kernel-v0.1.0-alpha.2.pr.3258",
+    "source": "8d5ea28bd7fcb8b593c4d6e73e1245b2ab334abd",
+    "pr": 3258,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/prime-slab-kernel-v0.1.0-alpha.2.pr.3258",
+    "files": {
+      "trureturing-prime-slab-kernel-linux-x86_64.tar.gz": "158d3ed053bd0f6d5a9372050a63ca077e2720a9c72ce5fd852ec698364a36e3",
+      "trureturing-prime-slab-kernel-linux-aarch64.tar.gz": "a28f89499f9bbe6872591b97268c0047654fe097c864ecebbea35cb8229569bf",
+      "trureturing-prime-slab-kernel-macos-aarch64.tar.gz": "831146aaaa45a328c3231a93d55458d09b03c2b7362bebedf1b203fa8f1acdeb"
+    },
+    "modules": {
+      "trureturing-prime-slab-kernel-linux-x86_64.tar.gz": "e721c5709f74358cd0a5db913774a4ce251b57ffcaffbd683359d2a3da6871e9",
+      "trureturing-prime-slab-kernel-linux-aarch64.tar.gz": "36937339dbef6f6e18f162914076de3d0dc381ec59e24b45eaad83ecebb57528",
+      "trureturing-prime-slab-kernel-macos-aarch64.tar.gz": "ec85e3496833c83d36c323006f891059f8e4b46289d73b5760a1c8dc5421f292"
+    },
+    "driver": "53271530931ff068057296c7cb5349e5414756fb464c24b7e77b51ce86401dd3",
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823067997/job/150116872762",
+        "artifact": 16541853047,
+        "digest": "sha256:a81452ef8b1d269460565a6b557f1dac295e3da565ab35bd409fd071f51d28f7"
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823067997/job/150116872859",
+        "artifact": 16542458863,
+        "digest": "sha256:eaf5d81cb25064cb6ea1f37ff1d18c59ceb42a1426208db6b8dc61f533cf1bb1"
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823067997/job/150116872927",
+        "artifact": 16542682869,
+        "digest": "sha256:64a6e63a38ec0e6ffd7652b58fd8050a5cee6bd70517800ccfb830d88ef46afe"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48823067997",
+    "metal": {
+      "probes": [
+        "limb_probe",
+        "guard_probe",
+        "decode_probe",
+        "numerical_probe"
+      ],
+      "raw_sha256": "1cea755d7428cb45f0a8a5aab2ea2c5fa450eec48a53c85d023ca32362edd3c6",
+      "classified_sha256": "48221af8551c0c20a9414b34c7d8b508b06945f6e848660a8417713ec10791f8",
+      "rows": 1600,
+      "historical_prefix": 400,
+      "issued_suffix": 1200,
+      "archive_matches": 8
+    }
+  },
+  "preview": {
+    "version": "v0.1.1-pr.438.411.g23c7aedfe80e",
+    "sha256": "e393f1df808f671240cb36c4b529d08ece526cff2e400bfc5898562497cf7188",
+    "source_sha": "23c7aedfe80eac580fd6fbbd2581c8ffa55ce003",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.438.411.g23c7aedfe80e"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.438.411.g23c7aedfe80e",
+    "sha256": "e393f1df808f671240cb36c4b529d08ece526cff2e400bfc5898562497cf7188",
+    "source_sha": "23c7aedfe80eac580fd6fbbd2581c8ffa55ce003",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 866213856,
+  "profile": "df58ddf076f5159443f31ac4667852a521f5ccbc40709a98cfb311e53c73ee15",
+  "old_sources": {
+    "tools/Makefile": "0d54153a413c90113958505a4a24d146a3e8d73c02d5347418924b1f2a13396b"
+  },
+  "new_sources": {
+    "tools/Makefile": "d245c2cd6418010834394b1ad009b06d8ea8edfd3b491ec906c5d934ea1b9e99"
+  },
+  "operator": "c4c8a6d3784d0fa442974eaec91d300f3f35a16affa89cee65d1210eb4501119",
+  "auditor": "c125786e2485797c6a9aa3fbcba131e3d5655108d87ed61afd69a367bd70be8c"
+}
