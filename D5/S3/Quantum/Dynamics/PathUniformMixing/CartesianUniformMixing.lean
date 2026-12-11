@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Dynamics/PathUniformMixing/CartesianUniformMixing
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/PathUniformMixing/CartesianUniformMixing
    mirror-E: none(waiver:symbolic-path-mixing)
    anchors: []
