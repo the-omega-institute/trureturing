@@ -12,12 +12,12 @@ internal sealed class KernelContractionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("psl2-jordan-signedprojectivekernel"),
                 DeclarationHandle.Create(Prefix + "signedProjectiveKernel"), H("Signed kernel in the affine chart"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Cast the projective determinant character to the coefficient field. The signed kernel is cyclic, has zero sums in its third coordinate, and is alternating when χ(−1) = −1."))),
-                DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For a finite field F and a coefficient field K, cast the integer-valued projective determinant character to K. The resulting kernel is cyclic, its third-coordinate sums vanish in odd characteristic of F, and swapping the first two coordinates negates it when χ(−1) = −1."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("psl2-jordan-projective-contractpair-injective"),
                 DeclarationHandle.Create(Prefix + "projective_contractPair_injective"), H("Independence of the contracted copies"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Diagonal evaluation isolates the equality contraction. For the signed contraction at infinity, the translated character vectors have Gram entries q−1 on the diagonal and −1 otherwise. The mean-zero condition then recovers the remaining parameter."))),
+                Blocks(Paragraph(Text("For a finite field F of odd characteristic and a coefficient field K of characteristic zero, contraction against the equality and signed kernels is injective on pairs of mean-zero functions on the projective line. Diagonal evaluation isolates the equality contraction. At infinity, the signed translates have Gram entries q−1 on the diagonal and −1 otherwise, where q = |F|."))),
                 DescribeRole.Theorem)),
         []));
 }

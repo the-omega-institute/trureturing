@@ -11,7 +11,6 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.LinearAlgebra
 import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Batteries.Tactic.OpenPrivate
 
 /-! The literal Kronecker sum and its relation to the directed Cayley adjacency. -/
 
@@ -146,7 +145,6 @@ noncomputable section
 open scoped BigOperators MatrixGroups LinearAlgebra.Projectivization
 open D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 open D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Connection
-open private adjacencyMatrix_mulVec from D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan
 
@@ -225,27 +223,38 @@ private theorem orbitPullback_injective (base : ProjectivePairs F) :
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq PSL(2, F) base.2 p.2
   exact ⟨(g, k), Prod.ext hg hk⟩
 
-private theorem adjacency_apply [Finite F] [Fintype (GroupPairs F)]
-    (f : GroupPairs F → ℂ) (u : GroupPairs F) :
-    letI := Fintype.ofFinite (generators F)
-    (adjacencyMatrix (generators F)).mulVec f u = ∑ c : generators F, f (c.val * u) := by
-  exact adjacencyMatrix_mulVec (generators F) f u
-
 theorem orbitPullback_intertwines [Finite F] [Fintype (GroupPairs F)] (base : ProjectivePairs F) :
     letI := Fintype.ofFinite (ProjectiveLine F)
     (adjacencyMatrix (generators F)).mulVecLin.comp (orbitPullback F base) =
       (orbitPullback F base).comp (forward F) := by
+  classical
   let := Fintype.ofFinite (ProjectiveLine F)
+  let := Fintype.ofFinite (generators F)
   apply LinearMap.ext
   intro f
   funext u
   change (adjacencyMatrix (generators F)).mulVec (orbitPullback F base f) u =
     forward F f (u.1 • base.1, u.2 • base.2)
-  rw [adjacency_apply, forward_apply]
-  apply Finset.sum_congr rfl
-  intro c _
-  change f ((c.val.1 * u.1) • base.1, (c.val.2 * u.2) • base.2) = _
-  rw [mul_smul, mul_smul]
+  rw [forward_apply, Finset.sum_set_coe (f := fun c : GroupPairs F =>
+    f (c.1 • (u.1 • base.1), c.2 • (u.2 • base.2)))]
+  calc
+    _ = ∑ v, if arc (generators F) u v then orbitPullback F base f v else 0 := by
+      simp [Matrix.mulVec, dotProduct, adjacencyMatrix, ite_mul]
+    _ = ∑ c, if c ∈ generators F then orbitPullback F base f (c * u) else 0 := by
+      refine (Fintype.sum_equiv (Equiv.mulRight u) _ _ ?_).symm
+      intro c
+      change (if c ∈ generators F then orbitPullback F base f (c * u) else 0) =
+        (if (c * u) * u⁻¹ ∈ generators F then orbitPullback F base f (c * u) else 0)
+      rw [mul_inv_cancel_right]
+    _ = _ := by
+      have hC : (generators F).toFinset = Finset.univ.filter (· ∈ generators F) := by
+        ext c
+        simp
+      rw [← Finset.sum_filter, ← hC]
+      apply Finset.sum_congr rfl
+      intro c _
+      change f ((c.1 * u.1) • base.1, (c.2 * u.2) • base.2) = _
+      rw [mul_smul, mul_smul]
 
 variable {W : Type*} [AddCommGroup W] [Module ℂ W]
 

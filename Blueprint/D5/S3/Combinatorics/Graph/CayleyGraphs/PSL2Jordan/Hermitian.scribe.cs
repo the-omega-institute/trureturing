@@ -12,12 +12,12 @@ internal sealed class HermitianDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("psl2-jordan-adjacency-ishermitian"),
                 DeclarationHandle.Create(Prefix + "adjacency_isHermitian"), H("Inverse-closed connections"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For q congruent to 1 modulo 4, a square root of −1 gives a determinant-one diagonal matrix conjugating the defining transvection to its inverse. Inverse-closure exchanges the source and target indices of the real adjacency."))),
+                Blocks(Paragraph(Text("For a finite field F of cardinality q ≡ 1 mod 4, the complex Section 2 adjacency matrix is Hermitian. A square root of −1 gives a determinant-one diagonal matrix conjugating the defining transvection to its inverse, so inverse-closure exchanges source and target."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("psl2-jordan-adjacency-diagonalizable"),
                 DeclarationHandle.Create(Prefix + "adjacency_diagonalizable"), H("Unitary diagonalization"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For q congruent to 1 modulo 4 the exact Cayley adjacency is unitarily diagonalizable over the complex numbers with real eigenvalues. The conditional premise in Question 4.2 applies to the other odd residue class."))),
+                Blocks(Paragraph(Text("For a finite field F of cardinality q ≡ 1 mod 4, the complex Section 2 adjacency matrix has a unitary diagonalization with real diagonal entries."))),
                 DescribeRole.Theorem)),
         []));
 }

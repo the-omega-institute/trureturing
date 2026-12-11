@@ -8,14 +8,12 @@
 
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.KernelContraction
 import D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
-import Batteries.Tactic.OpenPrivate
 
 /-! Cyclic and diagonal symmetries of the connection-set kernel sum. -/
 
 open Finset
 open scoped BigOperators
 open D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42 (connection)
-open private connection_stable from D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
 
@@ -202,10 +200,6 @@ theorem connection_rotate (h : G) (p : G × G) :
   have hrot : rotatePair (rotatePair (rotatePair p)) = p := by
     ext <;> simp [rotatePair, mul_assoc]
   exact hrot ▸ move _ (move _ hp)
-
-theorem connection_conj (h u : G) (p : G × G) :
-    p ∈ connection h ↔ conjugatePair u p ∈ connection h := by
-  exact connection_stable h u p
 
 theorem triplePairing_actKernel_connection (C : Finset (G × G)) (h₀ : G)
     (hC : ∀ p, p ∈ C ↔ p ∈ connection h₀)

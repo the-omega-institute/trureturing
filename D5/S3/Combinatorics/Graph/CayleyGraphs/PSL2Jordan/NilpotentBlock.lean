@@ -159,7 +159,23 @@ theorem projective_sourceRow_two_copy_block (hq : Fintype.card F % 4 = 3)
   have hrot (p : G × G) : p ∈ C ↔ rotatePair p ∈ C := by
     rw [hC, hC, connection_rotate]
   have hconj (u : G) (axis : G × G) : axis ∈ C ↔ conjugatePair u axis ∈ C := by
-    rw [hC, hC, connection_conj]
+    rw [hC, hC]
+    have move (g : G) (p : G × G) (hp : p ∈ connection h) :
+        conjugatePair g p ∈ connection h := by
+      let e := MulAut.conj g
+      obtain ⟨x, hx, rfl | rfl | rfl⟩ := hp
+      all_goals
+        refine ⟨e x, hx.trans (isConj_iff.mpr ⟨g, rfl⟩), ?_⟩
+      · exact Or.inl (Prod.ext rfl (map_inv e x))
+      · exact Or.inr (Or.inl (Prod.ext rfl (map_pow e x 2)))
+      · exact Or.inr (Or.inr (Prod.ext
+          ((map_inv e (x ^ 2)).trans (congrArg Inv.inv (map_pow e x 2))) (map_inv e x)))
+    refine ⟨move u axis, fun hp => ?_⟩
+    have hcancel : conjugatePair u⁻¹ (conjugatePair u axis) = axis := by
+      change MulAut.conj ((u, u) : G × G)⁻¹ (MulAut.conj (u, u) axis) = axis
+      simp only [MulAut.conj_apply]
+      group
+    exact hcancel ▸ move u⁻¹ _ hp
   obtain ⟨hUU, hUT, hTU, hTT⟩ := projective_translation_pairings (K := K) hF hneg h ha
   have hnq : n = q + 1 := by simp [n, q, Fintype.card_option]
   let N := n * (n - 1) * (n - 2)

@@ -68,7 +68,7 @@ private theorem point_surjective : Function.Surjective (point (F := F)) := by
 noncomputable def coordinateEquiv : Option F ≃ X F :=
   Equiv.ofBijective point ⟨point_injective, point_surjective⟩
 
-@[simp] theorem coordinateEquiv_apply (a : Option F) :
+private theorem coordinateEquiv_apply (a : Option F) :
     coordinateEquiv a = point a := rfl
 
 private theorem coordinateEquiv_some (a : F) :
@@ -319,5 +319,3 @@ theorem tripleSign_eq_iff_exists_psl {p q r p' q' r' : X F}
     rw [← hp, ← hq, ← hr, tripleSign_psl]
 
 end D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Projective
-
-set_option pp.funBinderTypes true
