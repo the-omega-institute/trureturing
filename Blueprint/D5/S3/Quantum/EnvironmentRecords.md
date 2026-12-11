@@ -436,7 +436,7 @@ For qutrit outputs encoded into two qubits, the two local observations can hide 
 
 Two-copy swap measurements give marginal purities. After including a purifier, the four-party purity hull is strictly contained in the polytope given by every three-party coarsening and the full five-party shadow inequalities. An explicit rational point passes all ten coarsenings and the shadow inequalities. Audenaert's two-norm inequality excludes a neighborhood of the point, and fifteen active constraints give a linear inequality with a certified gap of at least 1/25.
 
-For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD ≤ 32τ_AB. A two-copy projection and the largest Schmidt component across AB and its complement give a linear bound in the purity defect. Another rational point passes the grouped and shadow tests with τ_AB=0 and a left-hand side of 2/5.
+For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD ≤ τ_AB. The coefficient 1 is optimal. For finite states the optimal coefficient at fixed ranks b of the B marginal and r of the global state is 1−1/(br). The proof bounds overlaps between pairs of pure states using partial traces and exterior squares. A rational point passes the grouped and shadow tests with τ_AB=0 and a left-hand side of 2/5.
 
 On a face where one cut has purity one, the hull is the convex hull of products of the smaller purity vectors on its two blocks. A purity defect at most δ implies distance at most 2√δ in the supremum norm to that face. The binary purity vectors in every party count are exactly the partition signatures obtained by products of generalized GHZ states in the large local dimension limit. Request #1977 gives the proofs and the exact arithmetic certificate.
 
