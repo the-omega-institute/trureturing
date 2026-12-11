@@ -1,3 +1,63 @@
+def stage_ordinary_candidates(out,row,provenance,config):
+    import hashlib
+    import json
+    import os
+    import re
+    import shutil
+    import subprocess
+    import tarfile
+    from pathlib import Path
+    import tempfile
+
+    assert row['case']=='admission' and row['revision']==config['ordinary'] and row['platform']=='Linux' and row['arch']=='aarch64'
+    folder=Path(os.environ['RUNNER_TEMP'])/'verified-ordinary-reports'
+    checkpoint=json.loads((folder/'checkpoint.json').read_bytes())
+    identity=checkpoint['identity']
+    assert identity==config['identity'] and checkpoint['stage']==1 and identity['os']=='Linux' and identity['arch']=='aarch64'
+    assert identity['issuer']==provenance['component_sha256'] and identity['report_index']==provenance['report_candidates']['index']
+    assert provenance['producer']==config['producer'] and provenance['index_digest']==config['index']
+    assert [p['sha256'] for p in checkpoint['batches']]==config['batches']
+    packed=folder/'delta.tar.zst'
+    with packed.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==checkpoint['sha256']
+    files=set(checkpoint['files'])
+    pattern=re.compile(r'(?:Reg/)?\.lake/build/lean-inspector/modules/([A-Za-z_][A-Za-z0-9_.]*)\.zip\Z')
+    selected={}
+    destination_names=set()
+    changes=set(config['changed'])
+    for name in files:
+        match=pattern.fullmatch(name)
+        if match is None or match[1] in changes:continue
+        suffixes=('', '.hash', '.trace')
+        if all(name+suffix in files for suffix in suffixes):
+            for suffix in suffixes:
+                target='.lake/build/lean-inspector/report-candidates/'+match[1]+'.zip'+suffix
+                assert target not in destination_names
+                destination_names.add(target)
+                selected[name+suffix]=target
+    wanted=dict(selected)
+    assert len(wanted)>3*6000 and len(wanted)%3==0
+    with subprocess.Popen(['zstd','-q','-dc',packed],stdout=subprocess.PIPE) as process:
+        with tarfile.open(fileobj=process.stdout,mode='r|') as archive:
+            for member in archive:
+                if member.name not in wanted:continue
+                assert member.isreg()
+                dest=safe_output(wanted.pop(member.name))
+                dest.parent.mkdir(exist_ok=True,parents=True)
+                with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as target:
+                    shutil.copyfileobj(archive.extractfile(member),target)
+                Path(target.name).replace(dest)
+        while process.stdout.read(1024*1024):pass
+        assert process.wait()==0 and not wanted
+    packed.unlink()
+    row['ordinary_report_candidates']=dict(id=config['asset'],digest=config['digest'],fixed=identity['revision'],
+         modules=len(selected)//3,excluded=len(config['changed']),ordinary=row['revision'],producer=provenance['producer'],
+         fixed_plan=identity['plan'],ordinary_plan=provenance['plan_sha256'],index=provenance['report_candidates']['index'],
+         paths_sha256=hashlib.sha256(('\n'.join(sorted(selected))+'\n').encode()).hexdigest())
+    print('Rechecking same-plan ordinary reports with the ordinary native classifier',row['ordinary_report_candidates'],flush=True)
+    result=row['ordinary_report_candidates']
+    assert result['modules']==config['triplets'] and result['paths_sha256']==config['paths_sha256'] and not result['excluded']
+
+
 """Transfer only generated Lake outputs between preparation jobs on the same macOS checkout."""
 import hashlib
 import json
@@ -183,6 +243,8 @@ def prepare_mac_reports(out,row,plan,save,producer):
             assert identity['plan']=='1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77' and identity['case']=='admission'
             previous_identity=identity | dict(run='48665207173',attempt='1',controller='172880f7f8db4d5dbc28eb210aea09ded34a588e',plan_artifact=16464213222)
         inherited,removed = restore_checkpoint(tmp/'previous-preparation',previous_identity,phase-1,out,row)
+        if phase==4:
+            stage_ordinary_candidates(out,row,project,{'asset': 16468074734, 'digest': 'sha256:0d8fbdb4e5a7d6b6f4af14a91cbeac6c8667b07d486346e33233a1e1885dcfe2', 'identity': {'case': 'restored_admission', 'revision': 'd84253df11c347a685e2225156e37dfe0f3695cf', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5', 'os': 'Linux', 'arch': 'aarch64'}, 'batches': ['319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671'], 'ordinary': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'changed': [], 'triplets': 7519, 'paths_sha256': '89a474cd31f0d930b8436693fca591ef77ae1c33215592e4faf574c7ca965972', 'producer': '09fc31286a7ac791a9777f02bca7f1c99af95abd', 'index': 'sha256:1fd274bfa63c175763e010834296f0bb38481a6cb843bc75fde3c2fc16bbb657'})
         save()
     if phase == 38:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
