@@ -165,7 +165,7 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
         var j = F.Id("j");
         var t = At(F.Id("T"), j);
         return grid
-            ? Braces(Seq(D(1, 6), t, Parens(Seq(D(1), Minus, t)), Sp, Mid, Sp, D(0), Leq, j, Lt, F.Id("q")))
+            ? Braces(Seq(D(1, 6), t, Parens(Seq(D(1), Minus, t)), Sp, Mid, Sp, D(0), Sp, Leq, Sp, j, Sp, Lt, Sp, F.Id("q")))
             : Braces(Seq(At(F.Id("F"), n), Sp, Mid, Sp, n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("N"))));
     }
 
