@@ -613,3 +613,179 @@ theorem actual_phase_conjugate_quadratic_nonneg (s : ℝ) (hs : 0<s) (hr : s≤1
 #print axioms actual_phase_conjugate_quadratic_nonneg
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticMargins
+
+open scoped BigOperators ComplexConjugate
+open D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic
+open D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticMargins
+
+noncomputable section
+namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticBridge
+local notation "cc" => starRingEnd ℂ
+
+/-- The conjugating phases (1, ω, i, iω) multiplied by the four Fourier characters. -/
+def basis (u : ℝ) : F → F → ℂ :=
+  ![![1,1,1,1], ![⟨u,-u⟩,⟨-u,-u⟩,⟨-u,u⟩,⟨u,u⟩],
+    ![Complex.I,-Complex.I,Complex.I,-Complex.I],
+    ![⟨u,u⟩,⟨-u,u⟩,⟨-u,-u⟩,⟨u,-u⟩]]
+
+/-- Exact inverse-Fourier coordinates of the first spinor component. -/
+def rawA (u s : ℝ) : F → ℂ :=
+  let a0 := a s+f s/2
+  let a2 := a s-f s/2
+  let e0 := E*s*u
+  ![⟨a0+e0,a2-e0⟩,⟨a0-e0,-a2-e0⟩,⟨a0-e0,a2+e0⟩,⟨a0+e0,-a2+e0⟩]
+
+/-- Exact inverse-Fourier coordinates of the second spinor component. -/
+def rawD (u s : ℝ) : F → ℂ :=
+  ![⟨u*h s,E*s-u*f s⟩,⟨-E*s-u*f s,u*h s⟩,
+    ⟨-u*h s,E*s+u*f s⟩,⟨-E*s+u*f s,-u*h s⟩]
+
+def realBlock (s : ℝ) : F → F → ℝ :=
+  ![![d₀ s, y₀ s, p s, y₃ s],
+    ![y₀ s, d₁ s, -y₁ s, r s],
+    ![p s, -y₁ s, d₂ s, y₂ s],
+    ![y₃ s, r s, y₂ s, d₃ s]]
+
+def transported (u s : ℝ) (i j : F) : ℂ :=
+  ∑ k : F, ∑ l : F, ((realBlock s k l : ℝ):ℂ)*kernel (basis u k) (basis u l) i j
+
+set_option maxHeartbeats 0 in
+theorem raw_unit_diagonal (u s : ℝ) (hu : u^2=1/2) (i : F) :
+    comp (rawA u s) (rawD u s) i i = (Q s:ℂ) := by
+  fin_cases i <;> apply Complex.ext <;>
+    norm_num [rawA,rawD,Q,e₀,e₁,e₂,e₃,e,comp,w0,w1,w2,w3,phase,
+      Complex.add_re,Complex.sub_re,Complex.neg_re,Complex.mul_re,
+      Complex.add_im,Complex.sub_im,Complex.neg_im,Complex.mul_im,
+      Complex.conj_re,Complex.conj_im,Complex.I_re,Complex.I_im,Complex.I_sq,
+      Complex.ofReal_re,Complex.ofReal_im,pow_two] <;>
+    ring_nf <;> try rw [hu] <;> ring_nf
+
+set_option maxHeartbeats 0 in
+theorem matrix_transport (u s : ℝ) (hu : u^2=1/2) (i j : F) :
+    2*source ((1-s)/2) i j^2 * comp (rawA u s) (rawD u s) i j -
+      (Q s:ℂ)*((if i=j then 1 else 0) + ((1-t s:ℝ):ℂ)) =
+      transported u s i j := by
+  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    norm_num [rawA,rawD,transported,realBlock,basis,kernel,source,
+      d₀,d₁,d₂,d₃,y₀,y₁,y₂,y₃,p,r,x₀,x₂,z,w,A,B,q,Q,e₀,e₁,e₂,e₃,e,
+      comp,w0,w1,w2,w3,phase, Fin.sum_univ_four,
+      Complex.add_re,Complex.sub_re,Complex.neg_re,Complex.mul_re,
+      Complex.add_im,Complex.sub_im,Complex.neg_im,Complex.mul_im,
+      Complex.conj_re,Complex.conj_im,Complex.I_re,Complex.I_im,Complex.I_sq,
+      Complex.ofReal_re,Complex.ofReal_im,pow_two] <;>
+    ring_nf <;> try rw [hu] <;> ring_nf
+
+theorem scaled_comp (x y : F → ℂ) (v : ℝ) (hv : v ≠ 0) (i j : F) :
+    ((v^2:ℝ):ℂ)*comp (fun i => x i/(v:ℂ)) (fun i => y i/(v:ℂ)) i j =
+      comp x y i j := by
+  have hn : (v:ℂ) ≠ 0 := by exact_mod_cast hv
+  simp only [comp,map_div₀,Complex.conj_ofReal,Complex.ofReal_pow]
+  field_simp
+
+theorem form_nonneg (s : ℝ) (hs : 0≤s) (hr : s≤1/256) (x y u v : ℝ) :
+    0 ≤ actualForm s x y u v := by
+  rcases eq_or_lt_of_le hs with eq|pos
+  · subst s
+    unfold actualForm quad d₀ d₁ d₂ d₃ y₀ y₁ y₂ y₃ p r x₀ x₂ z w A B q Q e₀ e₁ e₂ e₃
+      a f h e E C t
+    norm_num
+    nlinarith only [sq_nonneg (u+v)]
+  · exact actual_phase_conjugate_quadratic_nonneg s pos hr x y u v
+
+private theorem sum4_comm (f : F → F → F → F → ℂ) :
+    (∑ i : F, ∑ j : F, ∑ k : F, ∑ l : F, f i j k l) =
+    (∑ k : F, ∑ l : F, ∑ i : F, ∑ j : F, f i j k l) := by
+  calc
+    _ = ∑ i : F, ∑ k : F, ∑ j : F, ∑ l : F, f i j k l :=
+      Finset.sum_congr rfl (fun _ _ => Finset.sum_comm)
+    _ = ∑ k : F, ∑ i : F, ∑ j : F, ∑ l : F, f i j k l := Finset.sum_comm
+    _ = ∑ k : F, ∑ i : F, ∑ l : F, ∑ j : F, f i j k l :=
+      Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => Finset.sum_comm))
+    _ = _ := Finset.sum_congr rfl (fun _ _ => Finset.sum_comm)
+
+private theorem kernel_form (x y z : F → ℂ) :
+    test (kernel x y) z = cc (form z x)*form z y := by
+  simp only [test, form, kernel, map_sum, map_mul, Finset.sum_mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+private theorem expand_form (u s : ℝ) (z : F → ℂ) :
+    test (transported u s) z =
+      ∑ k : F, ∑ l : F, ((realBlock s k l : ℝ):ℂ)*
+         cc (form z (basis u k)) * form z (basis u l) := by
+  simp only [mul_assoc, ← kernel_form, test, transported, Finset.mul_sum, Finset.sum_mul]
+  rw [sum4_comm]
+  apply Finset.sum_congr rfl
+  intro k _
+  apply Finset.sum_congr rfl
+  intro l _
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+private theorem transported_positive (u s : ℝ) (hs : 0≤s) (hr : s≤1/256) :
+    Positive (transported u s) := by
+  intro z
+  rw [expand_form]
+  let w (j : F) := form z (basis u j)
+  change 0 ≤ (∑ k : F, ∑ l : F, ((realBlock s k l : ℝ):ℂ)*cc (w k)*w l).re
+  have eq : (∑ k : F, ∑ l : F, ((realBlock s k l : ℝ):ℂ)*cc (w k)*w l).re =
+        actualForm s (w 0).re (w 2).re (w 1).re (w 3).re +
+          actualForm s (w 0).im (w 2).im (w 1).im (w 3).im := by
+    norm_num [Fin.sum_univ_four, realBlock, actualForm, quad, Complex.add_re,
+      Complex.mul_re, Complex.mul_im, Complex.conj_re,Complex.conj_im,
+      Complex.ofReal_re,Complex.ofReal_im]
+    ring
+  rw [eq]
+  exact add_nonneg (form_nonneg s hs hr _ _ _ _) (form_nonneg s hs hr _ _ _ _)
+
+theorem physical_quartic_feasible (s : ℝ) (hs : 0≤s) (hr : s≤1/256) :
+    physical ((1-s)/2) (t s) := by
+  let u := Real.sqrt (1/2)
+  have hu : u^2=1/2 := Real.sq_sqrt (by norm_num)
+  have hQ : 0<Q s := by
+    rcases eq_or_lt_of_le hs with eq|pos
+    · subst s
+      norm_num [Q,e₀,e₁,e₂,e₃,a,f,h,e,E,C]
+    · have hh := (actual_schur_margins s pos hr).1
+      exact hh
+  let v := Real.sqrt (Q s)
+  have hv : v≠0 := (Real.sqrt_pos.2 hQ).ne'
+  let x := fun i => rawA u s i/(v:ℂ)
+  let y := fun i => rawD u s i/(v:ℂ)
+  have hsc (i j : F) : (Q s:ℂ)* comp x y i j = comp (rawA u s) (rawD u s) i j := by
+    have h := scaled_comp (rawA u s) (rawD u s) v hv i j
+    rw [Real.sq_sqrt hQ.le] at h
+    exact h
+  refine ⟨x,y,?_,?_⟩
+  · intro i
+    have h := hsc i i
+    rw [raw_unit_diagonal u s hu] at h
+    have hn : (Q s:ℂ) ≠ 0 := by exact_mod_cast hQ.ne'
+    exact mul_left_cancel₀ hn (h.trans (mul_one _).symm)
+  · intro z
+    have hm (i j : F) : (Q s:ℂ)*calibrated ((1-s)/2) (t s) (comp x y) i j =
+        transported u s i j := by
+      rw [← matrix_transport u s hu i j, ← hsc]
+      unfold calibrated
+      ring
+    have eq : (Q s:ℂ)* test (calibrated ((1-s)/2) (t s) (comp x y)) z =
+        test (transported u s) z := by
+      simp only [test, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [← hm]
+      ring
+    have he := congrArg Complex.re eq
+    simp [Complex.mul_re] at he
+    exact nonneg_of_mul_nonneg_right (he.symm ▸ transported_positive u s hs hr z) hQ
+
+#print axioms physical_quartic_feasible
+end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticBridge
