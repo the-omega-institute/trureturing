@@ -19,19 +19,21 @@ private def j : ℍ[ℝ] := ⟨0, 0, 1, 0⟩
 private theorem hi : IsUnitPure i := ⟨rfl, by norm_num [i, normSq_def']⟩
 private theorem hj : IsUnitPure j := ⟨rfl, by norm_num [j, normSq_def']⟩
 
-abbrev PulsePair := (ℍ[ℝ] × ℍ[ℝ]) × (ℝ × ℝ)
+abbrev PulsePair := Σ _ : ℍ[ℝ], Σ _ : ℍ[ℝ], Σ _ : ℝ, ℝ
+
+abbrev AxisArea := Σ _ : ℍ[ℝ], Σ _ : ℍ[ℝ], ℝ
 
 abbrev horizonSignature : Signature :=
   Reg.Support.SingleDependentReadout.signature PulsePair (fun _ => ℕ) (fun _ => ℝ)
 
 def horizonReadout : Realization horizonSignature :=
   realize horizonSignature
-    (fun _ p n => repeatedParameter (pulse p.1.2 p.2.2 * pulse p.1.1 p.2.1)
-      (pulse p.1.1 p.2.1 * pulse p.1.2 p.2.2) n) (fun e => nomatch e)
+    (fun _ p n => repeatedParameter (pulse p.2.1 p.2.2.2 * pulse p.1 p.2.2.1)
+      (pulse p.1 p.2.2.1 * pulse p.2.1 p.2.2.2) n) (fun e => nomatch e)
 
 private theorem horizon_dependence : ObservationalDependence horizonSignature horizonReadout := by
   intro _
-  refine ⟨((i, j), (Real.pi, Real.pi)), 0, 1, ?_⟩
+  refine ⟨⟨i, j, Real.pi, Real.pi⟩, 0, 1, ?_⟩
   have h0 : repeatedParameter (pulse j Real.pi * pulse i Real.pi)
       (pulse i Real.pi * pulse j Real.pi) 0 = 0 := by simp [repeatedParameter]
   have h1 : repeatedParameter (pulse j Real.pi * pulse i Real.pi)
@@ -43,26 +45,26 @@ private theorem horizon_dependence : ObservationalDependence horizonSignature ho
   exact zero_ne_one
 
 abbrev areaSignature : Signature :=
-  Reg.Support.SingleDependentReadout.signature ((ℍ[ℝ] × ℍ[ℝ]) × ℝ)
+  Reg.Support.SingleDependentReadout.signature AxisArea
     (fun _ => ℝ) (fun _ => ℝ)
 
 def orderReadout : Realization areaSignature :=
-  realize areaSignature (fun _ p β => orderParameter p.1.1 p.1.2 p.2 β)
+  realize areaSignature (fun _ p β => orderParameter p.1 p.2.1 p.2.2 β)
     (fun e => nomatch e)
 
 private theorem order_dependence : ObservationalDependence areaSignature orderReadout := by
   intro _
-  refine ⟨((i, j), Real.pi), 0, Real.pi, ?_⟩
+  refine ⟨⟨i, j, Real.pi⟩, 0, Real.pi, ?_⟩
   change orderParameter i j Real.pi 0 ≠ orderParameter i j Real.pi Real.pi
   norm_num [orderParameter, areaFactor, axisDot, i, j, Real.sin_pi_div_two]
 
 def areaReadout : Realization areaSignature :=
-  realize areaSignature (fun _ p β => (pulse p.1.2 β * pulse p.1.1 p.2).re)
+  realize areaSignature (fun _ p β => (pulse p.2.1 β * pulse p.1 p.2.2).re)
     (fun e => nomatch e)
 
 private theorem area_dependence : ObservationalDependence areaSignature areaReadout := by
   intro _
-  refine ⟨((i, j), 0), 0, Real.pi, ?_⟩
+  refine ⟨⟨i, j, 0⟩, 0, Real.pi, ?_⟩
   change (pulse j 0 * pulse i 0).re ≠ (pulse j Real.pi * pulse i 0).re
   norm_num [pulse, Real.sin_pi_div_two, Real.cos_pi_div_two]
 
@@ -77,7 +79,7 @@ abbrev arena : Arena where
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let C := star (P ^ n) * Q ^ n
-    let τ := r.readout () ((u, v), (α, β)) n
+    let τ := r.readout () ⟨u, v, α, β⟩ n
     0 ≤ τ ∧ τ ≤ 1 ∧ C.re = 1 - 2 * τ ∧ normSq C.im = 4 * τ * (1 - τ) ∧
     (C = 1 ↔ τ = 0) ∧ (C = -1 ↔ τ = 1) ∧
     (∃ x, IsUnitPure x ∧ outputChordSq (P ^ n) (Q ^ n) x = 16 * τ * (1 - τ)) ∧
@@ -123,8 +125,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize horizonSignature
-    (fun _ p n => repeatedParameter (pulse p.1.2 p.2.2 * pulse p.1.1 p.2.1)
-      (pulse p.1.1 p.2.1 * pulse p.1.2 p.2.2) n) (fun e => nomatch e))
+    (fun _ p n => repeatedParameter (pulse p.2.1 p.2.2.2 * pulse p.1 p.2.2.1)
+      (pulse p.1 p.2.2.1 * pulse p.2.1 p.2.2.2) n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -157,7 +159,7 @@ abbrev arena : Arena where
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
-    let t := r.readout () ((u, v), α) β
+    let t := r.readout () ⟨u, v, α⟩ β
     Q.re = a ∧
     a = Real.cos (α / 2) * Real.cos (β / 2) -
       Real.sin (α / 2) * Real.sin (β / 2) * axisDot u v ∧
@@ -198,7 +200,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize areaSignature (fun _ p β => orderParameter p.1.1 p.1.2 p.2 β)
+  readout := some (realize areaSignature (fun _ p β => orderParameter p.1 p.2.1 p.2.2 β)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -229,7 +231,7 @@ def rejected : Realization areaSignature :=
 abbrev arena : Arena where
   signature := areaSignature
   Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ),
-    let a := r.readout () ((u, v), α) β
+    let a := r.readout () ⟨u, v, α⟩ β
     (-1 < a → a < 1 →
       (orderParameter u v α β / (1 - a ^ 2) = 1 ↔
         Real.cos (α / 2) = 0 ∧ Real.cos (β / 2) = 0 ∧ axisDot u v ^ 2 < 1))
@@ -269,7 +271,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize areaSignature (fun _ p β => (pulse p.1.2 β * pulse p.1.1 p.2).re)
+  readout := some (realize areaSignature (fun _ p β => (pulse p.2.1 β * pulse p.1 p.2.2).re)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -333,12 +335,12 @@ private theorem fixture_maximum :
   norm_num [Real.sin_pi_div_two]
 
 def phaseReadout : Realization areaSignature :=
-  realize areaSignature (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re)
+  realize areaSignature (fun _ p β => Real.arccos (pulse p.2.1 β * pulse p.1 p.2.2).re)
     (fun e => nomatch e)
 
 private theorem phase_dependence : ObservationalDependence areaSignature phaseReadout := by
   intro _
-  refine ⟨((i, j), 0), 0, Real.pi, ?_⟩
+  refine ⟨⟨i, j, 0⟩, 0, Real.pi, ?_⟩
   change Real.arccos (pulse j 0 * pulse i 0).re ≠ Real.arccos (pulse j Real.pi * pulse i 0).re
   norm_num [pulse, Real.sin_pi_div_two, Real.cos_pi_div_two, Real.arccos_zero,
     Real.arccos_one]
@@ -363,7 +365,7 @@ abbrev arena : Arena where
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
-    let θ := r.readout () ((u, v), α) β
+    let θ := r.readout () ⟨u, v, α⟩ β
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let q := rat.den
     let period := if γ = 0 then 1 else if γ = 1 then q / q.gcd 2 else q;
@@ -406,7 +408,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize areaSignature
-    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
+    (fun _ p β => Real.arccos (pulse p.2.1 β * pulse p.1 p.2.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -436,7 +438,7 @@ abbrev arena : Arena where
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
-    let θ := r.readout () ((u, v), α) β
+    let θ := r.readout () ⟨u, v, α⟩ β
     let γ := orderParameter u v α β / (1 - a ^ 2);
     -1 < a → a < 1 → θ / Real.pi = (rat : ℝ) →
       range (maximalChordSq P Q) = range (fun k : Fin rat.den =>
@@ -483,7 +485,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize areaSignature
-    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
+    (fun _ p β => Real.arccos (pulse p.2.1 β * pulse p.1 p.2.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -513,7 +515,7 @@ abbrev arena : Arena where
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
-    let θ := r.readout () ((u, v), α) β
+    let θ := r.readout () ⟨u, v, α⟩ β
     let γ := orderParameter u v α β / (1 - a ^ 2);
     -1 < a → a < 1 → Irrational (θ / Real.pi) →
       (agreesAt P Q n ↔ γ = 0 ∨ n = 0)
@@ -557,7 +559,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize areaSignature
-    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
+    (fun _ p β => Real.arccos (pulse p.2.1 β * pulse p.1 p.2.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -587,7 +589,7 @@ abbrev arena : Arena where
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
-    let θ := r.readout () ((u, v), α) β
+    let θ := r.readout () ⟨u, v, α⟩ β
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let m := min γ (1 / 2);
     -1 < a → a < 1 → Irrational (θ / Real.pi) →
@@ -641,7 +643,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize areaSignature
-    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
+    (fun _ p β => Real.arccos (pulse p.2.1 β * pulse p.1 p.2.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -672,7 +674,7 @@ abbrev arena : Arena where
     let Q := pulse u α * pulse v β
     let a := P.re
     let γ := orderParameter u v α β / (1 - a ^ 2)
-    let θ := r.readout () ((u, v), α) β
+    let θ := r.readout () ⟨u, v, α⟩ β
     let m := min γ (1 / 2);
     -1 < a → a < 1 → 0 < γ → Irrational (θ / Real.pi) →
       (∀ n, maximalChordSq P Q n = 16 * m * (1 - m) → 1 / 2 < γ ∧ γ < 1) ∧
@@ -714,7 +716,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize areaSignature
-    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
+    (fun _ p β => Real.arccos (pulse p.2.1 β * pulse p.1 p.2.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
