@@ -331,9 +331,12 @@ theorem marginal_ordered_poisson {p : ℕ} (hp : p.Prime) (mask : Fin 8) (hm : m
 
 /-- Odd masks have height limit zero even before the smoothing limit. -/
 theorem marginal_height_limit_odd {p : ℕ} (hp : p.Prime) {mask : Fin 8}
-    (hm : mask ≠ 0) (odd : oddMask mask = true) (M : ℕ) :
+    (odd : oddMask mask = true) (M : ℕ) :
     Tendsto (cutoffAverage (octantShutter p M mask)) atTop (𝓝 0) := by
-  simpa only [landauPolynomial_odd (landauScale p) (radius p) mask hm odd M] using
+  have hm : mask ≠ 0 := by
+    rintro rfl
+    exact (by decide : oddMask (0 : Fin 8) ≠ true) odd
+  simpa only [landauPolynomial_odd (landauScale p) (radius p) mask odd M] using
     marginal_height_limit hp hm M
 
 /-- An ordered first correction carries its finite-resolution height limits. -/

@@ -540,8 +540,11 @@ theorem landauPolynomial_tendsto {r : ℝ} (r0 : 0 ≤ r) (r1 : r < 1)
   intro M
   exact (landauPolynomial_eq scale r mask hm M).symm
 
-theorem landauPolynomial_odd (scale r : ℝ) (mask : Fin 8) (hm : mask ≠ 0)
+theorem landauPolynomial_odd (scale r : ℝ) (mask : Fin 8)
     (odd : oddMask mask = true) (M : ℕ) : landauPolynomial scale r mask M = 0 := by
+  have hm : mask ≠ 0 := by
+    rintro rfl
+    exact (by decide : oddMask (0 : Fin 8) ≠ true) odd
   rw [landauPolynomial_eq scale r mask hm]
   simp [odd_mask_cosine_zero mask odd]
 
