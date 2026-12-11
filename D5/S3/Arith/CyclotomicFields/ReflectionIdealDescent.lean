@@ -17,6 +17,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.Algebra.Hom
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Nat.Fib.Basic
+import Mathlib.Tactic.NormNum.Prime
 
 namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent
 
@@ -250,3 +252,160 @@ end SplitCocycle
 #print axioms residue_norm_reads_exponent
 
 end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.AuxiliaryResidueNorm
+
+namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.SplitRayFrobenius
+
+section Ray
+
+variable {F : Type*} [Field F]
+
+def sameRay (u : F) (x y : F × F) : Prop :=
+  ∃ t : F, x.1 - y.1 = t * u ∧ x.2 - y.2 = -(t * u)
+
+theorem zeroUnit_ray_eq (x y : F × F) : sameRay 0 x y ↔ x = y := by
+  simp [sameRay, Prod.ext_iff, sub_eq_zero]
+
+theorem nonzeroUnit_ray_sum {u : F} (hu : u ≠ 0) (x y : F × F) :
+    sameRay u x y ↔ x.1 + x.2 = y.1 + y.2 := by
+  constructor
+  · rintro ⟨t, hx, hy⟩
+    linear_combination hx + hy
+  · intro h
+    have e : ((x.1 - y.1) / u) * u = x.1 - y.1 := div_mul_cancel₀ _ hu
+    exact ⟨_, e.symm, by rw [e]; linear_combination h⟩
+
+def anti (x : F × F) : F := x.1 - x.2
+
+theorem anti_zeroUnit_invariant (x : F × F) (n : F) :
+    anti (x.1 + n * 0, x.2 - n * 0) = anti x := by simp [anti]
+
+theorem anti_killed_of_unit {u : F} (h2 : (2 : F) ≠ 0) (hu : u ≠ 0) (x : F) :
+    sameRay u (x,-x) (0,0) ∧
+    ¬ (∀ a b : F × F, sameRay u a b → anti a = anti b) := by
+  refine ⟨(nonzeroUnit_ray_sum hu _ _).2 (by simp), ?_⟩
+  intro h
+  have hr : sameRay u (1,-1) (0,0) := (nonzeroUnit_ray_sum hu _ _).2 (by simp)
+  have e := h (1,-1) (0,0) hr
+  apply h2
+  norm_num [anti] at e
+  linear_combination e
+
+end Ray
+
+section Fibonacci
+
+variable {R : Type*} [CommRing R]
+
+theorem binet_mul (x y : R) (hx : x^2=x+1) (hy : y^2=y+1) (n : ℕ) :
+    (x-y) * (Nat.fib n : R) = x^n-y^n := by
+  have step (n : ℕ) :
+      x^(n+2)-y^(n+2) = (x^n-y^n)+(x^(n+1)-y^(n+1)) := by
+    rw [pow_add x n 2,pow_add y n 2,hx,hy,pow_succ x n,pow_succ y n]
+    ring
+  induction n using Nat.twoStepInduction with
+  | zero => simp
+  | one => simp
+  | more n ha hb =>
+    rw [step,Nat.fib_add_two,Nat.cast_add,mul_add,ha,hb]
+
+theorem fib_even_unit_gate (x y : R) (hx : x^2=x+1) (hy : y^2=y+1)
+    (hxy : x*y = -1) (hn : Even n) (hsep : IsUnit (x-y))
+    (hplus : IsUnit (x^n+1)) :
+    (Nat.fib n : R) = 0 ↔ x^n = 1 := by
+  have he : x^n*y^n=1 := by
+    rw [← mul_pow,hxy,hn.neg_pow,one_pow]
+  have hb := binet_mul x y hx hy n
+  constructor
+  · intro hz
+    have h' : x^n=y^n := by rw [hz,mul_zero,eq_comm,sub_eq_zero] at hb; exact hb
+    have hf : (x^n+1)*(x^n-1)=0 := by rw [← h'] at he; linear_combination he
+    exact sub_eq_zero.mp (hplus.mul_left_cancel (hf.trans (mul_zero _).symm))
+  · intro h
+    have h' : y^n=1 := by simpa [h] using he
+    rw [h,h',sub_self] at hb
+    exact hsep.mul_left_cancel (hb.trans (mul_zero _).symm)
+
+/-- Pair arithmetic in the quotient by X²-X-1. This neither chooses a split
+root nor performs a lift of that root. -/
+def goldenCoords (a b : R) : ℕ → R × R
+  | 0 => (1,0)
+  | k+1 =>
+    let x := goldenCoords a b k
+    (x.1*a+x.2*b,x.1*b+x.2*a+x.2*b)
+
+theorem goldenCoords_evaluate (a b x : R) (hx : x^2=x+1) (n : ℕ) :
+    (a+b*x)^n = (goldenCoords a b n).1+(goldenCoords a b n).2*x := by
+  induction n with
+  | zero => simp [goldenCoords]
+  | succ n ih =>
+    rw [pow_succ,ih]
+    dsimp [goldenCoords]
+    linear_combination (goldenCoords a b n).2*b * hx
+
+theorem root_free_artin_gate (a b x y : R) (hx : x^2=x+1) (hy : y^2=y+1)
+    (hsep : IsUnit (x-y)) (n : ℕ) :
+    (a+b*x)^n=(a+b*y)^n ↔ (goldenCoords a b n).2=0 := by
+  rw [goldenCoords_evaluate a b x hx,goldenCoords_evaluate a b y hy]
+  constructor
+  · intro h
+    have h' : (goldenCoords a b n).2 * (x-y) = 0 * (x-y) := by
+      linear_combination h
+    exact hsep.mul_right_cancel h'
+  · intro h
+    simp [h]
+
+theorem golden_unit_pair (n : ℕ) :
+    goldenCoords (0:R) 1 (n+1) = ((Nat.fib n:R),(Nat.fib (n+1):R)) := by
+  induction n with
+  | zero => simp [goldenCoords]
+  | succ n ih =>
+    rw [show n+1+1=(n+1)+1 by rfl, goldenCoords,ih]
+    simp only [mul_zero, mul_one, zero_add, add_zero, Prod.mk.injEq, true_and]
+    rw [show n+1+1=n+2 by omega, Nat.fib_add_two, Nat.cast_add]
+
+theorem golden_unit_skew_is_fibonacci (n : ℕ) :
+    (goldenCoords (0:R) 1 n).2 = (Nat.fib n:R) := by
+  cases n with
+  | zero => simp [goldenCoords]
+  | succ n => rw [golden_unit_pair]
+
+end Fibonacci
+
+theorem realSqrtTwo31_control :
+    ((845 : ZMod 961)^2 = 2) ∧
+    ((1+845 : ZMod 961)^30 = 1) ∧ ((1-845 : ZMod 961)^30 = 1) := by decide
+
+theorem realSqrtTwo31_exact_depth :
+    ((2767 : ZMod 29791)^2 = 2) ∧ 2767 % 961 = 845 ∧
+    ((1+2767 : ZMod 29791)^30 = 15377) ∧
+    ((1-2767 : ZMod 29791)^30 = 14416) ∧
+    ((15377 : ZMod 29791) ≠ 1) ∧ ((14416 : ZMod 29791) ≠ 1) := by decide
+
+theorem actual_splitter_5209 :
+    Nat.Prime 31 ∧ Nat.Prime 5209 ∧ 5209 % 31 = 1 ∧
+    (81 : ℤ)^2-2*26^2=5209 ∧
+    ((81+26*845 : ZMod 961)^30 = 280) ∧
+    ((81-26*845 : ZMod 961)^30 = 280) ∧
+    ((1800 : ZMod 5209)^2 = 2) ∧ ((1801 : ZMod 5209)^168 = 786) ∧
+    ((786 : ZMod 5209) ≠ 1) := by
+  refine ⟨by norm_num, by norm_num, ?_⟩
+  decide
+
+theorem actual_nonsplitters :
+    Nat.Prime 311 ∧ Nat.Prime 1303 ∧ Nat.Prime 1489 ∧
+    (19 : ℤ)^2-2*5^2=311 ∧ (45 : ℤ)^2-2*19^2=1303 ∧ (39 : ℤ)^2-2*4^2=1489 ∧
+    ((19+5*845 : ZMod 961)^30 = 342) ∧ ((19-5*845 : ZMod 961)^30 = 311) ∧
+    ((45+19*845 : ZMod 961)^30 = 497) ∧ ((45-19*845 : ZMod 961)^30 = 125) ∧
+    ((39+4*845 : ZMod 961)^30 = 249) ∧ ((39-4*845 : ZMod 961)^30 = 187) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, ?_⟩
+  decide
+
+#print axioms nonzeroUnit_ray_sum
+#print axioms anti_killed_of_unit
+#print axioms fib_even_unit_gate
+#print axioms root_free_artin_gate
+#print axioms golden_unit_skew_is_fibonacci
+#print axioms realSqrtTwo31_exact_depth
+#print axioms actual_splitter_5209
+#print axioms actual_nonsplitters
+end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.SplitRayFrobenius

@@ -16,5 +16,8 @@ internal sealed class ReflectionIdealDescentDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Successive cyclic coboundary equations telescope, so the unknown lifting unit only contributes a p-th power to the product."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("reflection-auxiliary-eliminant"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.AuxiliaryResidueNorm.residue_wild_elimination"),
                 H("An auxiliary character reads the zero-wild-jet combination without a lift"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Two actual reflection units and their first jets suffice under the written split-field and norm-image hypotheses. The theorem verifies the finite multiplicative eliminant; Chebotarev and the actual-field attachment are written."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Two actual reflection units and their first jets suffice under the written split-field and norm-image hypotheses. The theorem verifies the finite multiplicative eliminant; Chebotarev and the actual-field attachment are written."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("wss-ray-class-skew-coefficient"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.SplitRayFrobenius.root_free_artin_gate"),
+                H("The exact quadratic coefficient is a root-free splitter test"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The arithmetic residue comparison and explicit auxiliary controls are checked. Identifying the anti ray quotient with a global extension uses written class field theory; no golden exceptional prime is claimed."))), DescribeRole.Theorem))));
 }
