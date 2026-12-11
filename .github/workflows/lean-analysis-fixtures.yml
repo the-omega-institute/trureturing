@@ -259,7 +259,7 @@ jobs:
 
   retired-public-make:
     name: Registered report consumers for the two original targets
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-registered-report-origin-30a03b58-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-protected-delta-archive-path-reg102-tests'
     permissions:
       contents: read
       actions: read
@@ -271,7 +271,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     env:
-      RETIREMENT_REFS: '{"base":"0a1cee80c68b1d236ebc006f7948a1a93e6bd8a1","retired":"30a03b58f296201c2a993e28cf24c32f0cbd9c45","tree":"61044dc6b23412f6fe109d1f9aa779f2def5cb72"}'
+      RETIREMENT_REFS: '{"base":"0a1cee80c68b1d236ebc006f7948a1a93e6bd8a1","retired":"5ba9aab6236ca4641eb2d285f0a5e822f23e8fd4","tree":"b97a8f9aa92a3f4cf3af07f0aee6749b67027f83"}'
       RETIREMENT_CASE: ${{ matrix.case }}
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
