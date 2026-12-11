@@ -4,7 +4,8 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Both normalized reciprocal sums for Mane's upper bound are zero-free on their stated disks. -/
+   digest: The reciprocal sum and the zero-remainder factor for Mane's upper bound are zero-free
+     on their stated disks. -/
 
 /- Source: S. R. Mane, Identically vanishing k-generalized Fibonacci polynomials,
      arXiv:2507.11596v5, §6, Conjecture 6.6 (upper-bound clause).
@@ -13,18 +14,11 @@
    Definitions (proof_shape: not-applicable):
    positiveRemainderMajorant: consumers: positive_remainder_factorial_majorant,
      positive_remainder_step, positive_remainder_antitone, positive_remainder_at_three,
-     positive_remainder_sum_le, positive_remainder_derivative_le, norm_deriv_normalized_sub_id_le.
+     positive_remainder_sum_le, positive_remainder_derivative_le,
+     norm_deriv_reciprocalSum_sub_id_le.
    zeroRemainderMajorant: consumers: zero_remainder_expand, zero_remainder_step,
      zero_remainder_at_three, zero_remainder_antitoneOn, zero_remainder_sum_le,
      zero_remainder_term_le, norm_zero_remainder_sum_le.
-   activeTail: consumers: normalized, activeTail_conditions, norm_deriv_normalized_sub_id_le,
-     normalized_endpoint_re_nonpos, NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
-   scaledTerm: consumers: normalized, differentiableAt_scaledTerm,
-     norm_deriv_normalized_sub_id_le, normalized_conj, normalized_endpoint_re_nonpos,
-     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
-   normalized: consumers: differentiableAt_normalized, norm_deriv_normalized_sub_id_le,
-     normalized_conj, normalized_endpoint_re_nonpos, normalized_ne_zero_of_norm_lt,
-     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
 
    Private proofs and their consumers:
    factorial_ratio_le: positive_remainder_factorial_majorant.
@@ -38,21 +32,23 @@
    positive_remainder_antitone: positive_remainder_sum_le.
    zero_remainder_antitoneOn: zero_remainder_sum_le.
    sum_active_le_of_geometric_step: positive_remainder_sum_le, zero_remainder_sum_le.
-   positive_remainder_sum_le: norm_deriv_normalized_sub_id_le.
+   positive_remainder_sum_le: norm_deriv_reciprocalSum_sub_id_le.
    zero_remainder_sum_le: norm_zero_remainder_sum_le.
    positive_remainder_choose_ratio_le: positive_remainder_rescaled_choose_ratio_le.
    positive_remainder_rescaled_choose_ratio_le, factor_derivative_bound,
      derivative_bracket_le: positive_remainder_derivative_le.
    hasDerivAt_pow_mul_sub_div_one_sub_pow: norm_deriv_pow_mul_sub_div_one_sub_pow_le,
-     differentiableAt_scaledTerm.
+     differentiableAt_reciprocalTerm.
    norm_deriv_pow_mul_sub_div_one_sub_pow_le: positive_remainder_derivative_le.
-   positive_remainder_derivative_le: norm_deriv_normalized_sub_id_le.
-   activeTail_conditions: norm_deriv_normalized_sub_id_le, normalized_endpoint_re_nonpos.
-   radius_lt_one: ne_one_of_norm_le_radius, normalized_endpoint_re_nonpos.
-   ne_one_of_norm_le_radius: norm_deriv_normalized_sub_id_le, normalized_ne_zero_of_norm_lt.
-   differentiableAt_scaledTerm: differentiableAt_normalized, norm_deriv_normalized_sub_id_le.
-   differentiableAt_normalized, norm_deriv_normalized_sub_id_le, normalized_conj,
-     normalized_endpoint_re_nonpos, ne_zero_of_norm_lt_of_deriv_sub_id_le:
+   positive_remainder_derivative_le: norm_deriv_reciprocalSum_sub_id_le.
+   active_indices_erase_zero_conditions: norm_deriv_reciprocalSum_sub_id_le,
+     reciprocalSum_endpoint_re_nonpos.
+   radius_lt_one: ne_one_of_norm_le_radius, reciprocalSum_endpoint_re_nonpos.
+   ne_one_of_norm_le_radius: norm_deriv_reciprocalSum_sub_id_le, normalized_ne_zero_of_norm_lt.
+   differentiableAt_reciprocalTerm: differentiableAt_reciprocalSum,
+     norm_deriv_reciprocalSum_sub_id_le.
+   differentiableAt_reciprocalSum, norm_deriv_reciprocalSum_sub_id_le, reciprocalSum_conj,
+     reciprocalSum_endpoint_re_nonpos, ne_zero_of_norm_lt_of_deriv_sub_id_le:
      normalized_ne_zero_of_norm_lt.
    one_sub_reciprocal_pos: zero_remainder_choose_le, norm_normalized_numerator_le,
      zero_remainder_term_le.
@@ -64,8 +60,8 @@
 
    normalized_ne_zero_of_norm_lt:
    proof_shape: content
-   escape_witness: norm_deriv_normalized_sub_id_le bounds the derivative of the
-     normalized correction by 105 / 118 on the closed reciprocal disk.
+   escape_witness: norm_deriv_reciprocalSum_sub_id_le bounds the derivative of the
+     reciprocal sum minus the identity by 105 / 118 on the closed reciprocal disk.
    Consumer: NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    one_add_zero_remainder_sum_ne_zero:
    proof_shape: content
@@ -102,7 +98,8 @@ set_option autoImplicit false
 namespace D5.S3.Zeros.NegativeIndexFibonacciReciprocalDisks
 
 open scoped BigOperators ComplexConjugate
-open D5.S3.Zeros.NegativeIndexFibonacciReciprocal (zeroRemainderTerm)
+open D5.S3.Zeros.NegativeIndexFibonacciReciprocal
+  (activeIndices reciprocalTerm reciprocalSum reciprocalSum_eq_affine_add_tail zeroRemainderTerm)
 
 /-! ## Factorial majorants -/
 
@@ -635,25 +632,11 @@ private theorem ne_zero_of_norm_lt_of_deriv_sub_id_le {f : ℂ → ℂ} {R c : �
 
 /-! ## Positive-remainder disk exclusion -/
 
-/-- Positive indices with a nonzero binomial coefficient. -/
-def activeTail (k h r : ℕ) : Finset ℕ :=
-  (Finset.range h).filter (fun i => 1 ≤ i ∧ r + k * i ≤ h - i)
-
-/-- The normalized rational summand at index `i`. -/
-noncomputable def scaledTerm (k h r i : ℕ) (z : ℂ) : ℂ :=
-  let N := h - i
-  let p := k * i
-  let j := r + p
-  let c := (N.choose j : ℝ) / (h.choose r : ℝ)
-  (c : ℂ) * (z ^ p * (z - Complex.ofReal ((j : ℝ) / (N : ℝ))) / (1 - z) ^ (p + i))
-
-/-- The normalized reciprocal function with the index-zero term separated. -/
-noncomputable def normalized (k h r : ℕ) (z : ℂ) : ℂ :=
-  z - Complex.ofReal ((r : ℝ) / (h : ℝ)) + ∑ i ∈ activeTail k h r, scaledTerm k h r i z
-
-private theorem activeTail_conditions {k h r i : ℕ} (hi : i ∈ activeTail k h r) :
-    1 ≤ i ∧ r + k * i ≤ h - i :=
-  (Finset.mem_filter.mp hi).2
+private theorem active_indices_erase_zero_conditions {k h r i : ℕ}
+    (hi : i ∈ (activeIndices k h r).erase 0) : 1 ≤ i ∧ r + k * i ≤ h - i := by
+  obtain ⟨hi₀, hi'⟩ := Finset.mem_erase.mp hi
+  change i ∈ (Finset.range h).filter (fun j => r + k * j ≤ h - j) at hi'
+  exact ⟨Nat.pos_of_ne_zero hi₀, (Finset.mem_filter.mp hi').2⟩
 
 private theorem radius_lt_one {h : ℕ} (hh : 1 < h) : 1 / (h : ℝ) < 1 :=
   (div_lt_one (show (0 : ℝ) < h by exact_mod_cast (zero_lt_one.trans hh))).2
@@ -664,54 +647,69 @@ private theorem ne_one_of_norm_le_radius {h : ℕ} {z : ℂ} (hh : 1 < h)
   rintro rfl
   exact (radius_lt_one hh).not_ge (by simpa only [norm_one] using hz)
 
-private theorem differentiableAt_scaledTerm {k h r i : ℕ} {z : ℂ} (hz : z ≠ 1) :
-    DifferentiableAt ℂ (scaledTerm k h r i) z :=
-  ((hasDerivAt_pow_mul_sub_div_one_sub_pow (k * i) (k * i + i)
-    ((↑(r + k * i) : ℝ) / (↑(h - i) : ℝ)) hz).const_mul
-    (Complex.ofReal ((↑((h - i).choose (r + k * i)) : ℝ) / (h.choose r : ℝ)))).differentiableAt
+private theorem reciprocalTerm_eq_realCast (k h r i : ℕ) :
+    reciprocalTerm k h r i = fun w : ℂ =>
+      Complex.ofReal (((h - i).choose (r + k * i) : ℝ) / (h.choose r : ℝ)) *
+        (w ^ (k * i) * (w - Complex.ofReal ((↑(r + k * i) : ℝ) / (↑(h - i) : ℝ))) /
+          (1 - w) ^ (k * i + i)) := by
+  funext w
+  simp only [reciprocalTerm, Complex.ofReal_div, Complex.ofReal_natCast]
 
-private theorem differentiableAt_normalized {k h r : ℕ} {z : ℂ} (hz : z ≠ 1) :
-    DifferentiableAt ℂ (normalized k h r) z := by
-  unfold normalized
-  exact (differentiableAt_id.sub_const _).add
-    (DifferentiableAt.fun_sum fun _ _ => differentiableAt_scaledTerm hz)
+private theorem differentiableAt_reciprocalTerm {k h r i : ℕ} {z : ℂ} (hz : z ≠ 1) :
+    DifferentiableAt ℂ (reciprocalTerm k h r i) z := by
+  rw [reciprocalTerm_eq_realCast k h r i]
+  exact
+    ((hasDerivAt_pow_mul_sub_div_one_sub_pow (k * i) (k * i + i)
+      ((↑(r + k * i) : ℝ) / (↑(h - i) : ℝ)) hz).const_mul
+      (Complex.ofReal ((↑((h - i).choose (r + k * i)) : ℝ) /
+        (h.choose r : ℝ)))).differentiableAt
+
+private theorem differentiableAt_reciprocalSum {k h r : ℕ} {z : ℂ} (hz : z ≠ 1) :
+    DifferentiableAt ℂ (reciprocalSum k h r) z := by
+  unfold reciprocalSum
+  exact DifferentiableAt.fun_sum fun _ _ => differentiableAt_reciprocalTerm hz
 
 /-- The derivative of the perturbation of the identity on the closed reciprocal disk. -/
-private theorem norm_deriv_normalized_sub_id_le {k h r : ℕ} (hk : 3 ≤ k) (hr : 1 ≤ r)
+private theorem norm_deriv_reciprocalSum_sub_id_le {k h r : ℕ} (hk : 3 ≤ k) (hr : 1 ≤ r)
     (hrh : r < h) {z : ℂ} (hz : ‖z‖ ≤ 1 / (h : ℝ)) :
-    ‖deriv (fun w => normalized k h r w - w) z‖ ≤ 105 / 118 := by
+    ‖deriv (fun w => reciprocalSum k h r w - w) z‖ ≤ 105 / 118 := by
   have hz₁ : z ≠ 1 := ne_one_of_norm_le_radius (by omega) hz
-  have heq : (fun w => normalized k h r w - w) =
-      fun w => -(Complex.ofReal ((r : ℝ) / (h : ℝ))) +
-        ∑ i ∈ activeTail k h r, scaledTerm k h r i w := by
+  have heq : (fun w => reciprocalSum k h r w - w) =
+      fun w => -((r : ℂ) / (h : ℂ)) +
+        ∑ i ∈ (activeIndices k h r).erase 0, reciprocalTerm k h r i w := by
     funext w
-    unfold normalized
+    rw [reciprocalSum_eq_affine_add_tail (Nat.zero_lt_of_lt hrh) hrh.le]
     abel
-  rw [heq, deriv_const_add, deriv_fun_sum (fun _ _ => differentiableAt_scaledTerm hz₁)]
+  rw [heq, deriv_const_add, deriv_fun_sum (fun _ _ => differentiableAt_reciprocalTerm hz₁)]
   calc
-    _ ≤ ∑ i ∈ activeTail k h r, ‖deriv (scaledTerm k h r i) z‖ := norm_sum_le _ _
-    _ ≤ ∑ i ∈ activeTail k h r, positiveRemainderMajorant (k * i) := by
+    _ ≤ ∑ i ∈ (activeIndices k h r).erase 0, ‖deriv (reciprocalTerm k h r i) z‖ := norm_sum_le _ _
+    _ ≤ ∑ i ∈ (activeIndices k h r).erase 0, positiveRemainderMajorant (k * i) := by
       apply Finset.sum_le_sum
       intro i hi
-      obtain ⟨hi₁, hij⟩ := activeTail_conditions hi
-      exact positive_remainder_derivative_le hi₁ hr (by omega) hij hz
-    _ ≤ _ := positive_remainder_sum_le hk _ fun _ hi => (activeTail_conditions hi).1
+      obtain ⟨hi₁, hij⟩ := active_indices_erase_zero_conditions hi
+      rw [reciprocalTerm_eq_realCast k h r i]
+      exact positive_remainder_derivative_le (k := k) (h := h) (r := r) (i := i)
+        hi₁ hr (by omega) hij hz
+    _ ≤ _ := positive_remainder_sum_le hk _ fun _ hi => (active_indices_erase_zero_conditions hi).1
 
-private theorem normalized_conj (k h r : ℕ) (z : ℂ) :
-    normalized k h r (conj z) = conj (normalized k h r z) := by
-  simp only [normalized, scaledTerm, map_add, map_sub, map_sum, map_mul, map_div₀, map_pow,
-    map_one, Complex.conj_ofReal]
+private theorem reciprocalSum_conj (k h r : ℕ) (z : ℂ) :
+    reciprocalSum k h r (conj z) = conj (reciprocalSum k h r z) := by
+  simp only [reciprocalSum, reciprocalTerm, map_sum, map_mul, map_div₀, map_pow, map_sub,
+    map_one, map_natCast]
 
-private theorem normalized_endpoint_re_nonpos {k h r : ℕ} (hr : 1 ≤ r) (hrh : r < h) :
-    (normalized k h r (Complex.ofReal (1 / (h : ℝ)))).re ≤ 0 := by
+private theorem reciprocalSum_endpoint_re_nonpos {k h r : ℕ} (hr : 1 ≤ r) (hrh : r < h) :
+    (reciprocalSum k h r (Complex.ofReal (1 / (h : ℝ)))).re ≤ 0 := by
   let R : ℝ := 1 / (h : ℝ)
   have hh : 1 < h := lt_of_le_of_lt hr hrh
   have hh_pos : (0 : ℝ) < h := by exact_mod_cast (zero_lt_one.trans hh)
   have hR : 0 < R := one_div_pos.mpr hh_pos
   have hgap : 0 < 1 - R := sub_pos.mpr (radius_lt_one hh)
-  change (normalized k h r (R : ℂ)).re ≤ 0
-  rw [normalized, Complex.add_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_re,
-    Complex.re_sum]
+  have hshift_re : ((r : ℂ) / (h : ℂ)).re = (r : ℝ) / (h : ℝ) := by
+    simpa only [Complex.ofReal_div, Complex.ofReal_natCast] using
+      (Complex.ofReal_re ((r : ℝ) / (h : ℝ)))
+  change (reciprocalSum k h r (R : ℂ)).re ≤ 0
+  rw [reciprocalSum_eq_affine_add_tail (Nat.zero_lt_of_lt hrh) hrh.le,
+    Complex.add_re, Complex.sub_re, Complex.ofReal_re, hshift_re, Complex.re_sum]
   apply add_nonpos
   · exact sub_nonpos.mpr (div_le_div_of_nonneg_right (by exact_mod_cast hr) hh_pos.le)
   · apply Finset.sum_nonpos
@@ -719,27 +717,27 @@ private theorem normalized_endpoint_re_nonpos {k h r : ℕ} (hr : 1 ≤ r) (hrh 
     let N := h - i
     let j := r + k * i
     let c : ℝ := (N.choose j : ℝ) / (h.choose r : ℝ)
-    have hjN : j ≤ N := (activeTail_conditions hi).2
+    have hjN : j ≤ N := (active_indices_erase_zero_conditions hi).2
     have hj : 1 ≤ j := hr.trans (Nat.le_add_right r (k * i))
     have hN_pos : (0 : ℝ) < N := by exact_mod_cast (zero_lt_one.trans_le (hj.trans hjN))
     have hshift : R ≤ (j : ℝ) / (N : ℝ) := calc
       _ ≤ 1 / (N : ℝ) :=
         one_div_le_one_div_of_le hN_pos (by exact_mod_cast Nat.sub_le h i)
       _ ≤ _ := div_le_div_of_nonneg_right (by exact_mod_cast hj) hN_pos.le
-    have hreal : scaledTerm k h r i (R : ℂ) =
+    have hreal : reciprocalTerm k h r i (R : ℂ) =
         Complex.ofReal (c * (R ^ (k * i) * (R - (j : ℝ) / (N : ℝ)) /
           (1 - R) ^ (k * i + i))) := by
-      simp only [scaledTerm, c, N, j, Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_sub,
-        Complex.ofReal_pow, Complex.ofReal_one]
+      simp only [reciprocalTerm, c, N, j, Complex.ofReal_mul, Complex.ofReal_div,
+        Complex.ofReal_sub, Complex.ofReal_pow, Complex.ofReal_one, Complex.ofReal_natCast]
     rw [hreal, Complex.ofReal_re]
     exact mul_nonpos_of_nonneg_of_nonpos (by dsimp [c]; positivity)
       (div_nonpos_of_nonpos_of_nonneg
         (mul_nonpos_of_nonneg_of_nonpos (pow_nonneg hR.le _) (sub_nonpos.mpr hshift))
         (pow_nonneg hgap.le _))
 
-/-- The normalized reciprocal function has no zero in the open disk of radius `1 / h`. -/
+/-- For positive remainder, the reciprocal sum has no zero in the open disk of radius `1 / h`. -/
 theorem normalized_ne_zero_of_norm_lt {k h r : ℕ} (hk : 3 ≤ k) (hr : 1 ≤ r) (hrh : r < h)
-    {z : ℂ} (hz : ‖z‖ < 1 / (h : ℝ)) : normalized k h r z ≠ 0 := by
+    {z : ℂ} (hz : ‖z‖ < 1 / (h : ℝ)) : reciprocalSum k h r z ≠ 0 := by
   have hh : 1 < h := lt_of_le_of_lt hr hrh
   have hh_pos : (0 : ℝ) < h := by exact_mod_cast (zero_lt_one.trans hh)
   have norm_le (w : ℂ) (hw : w ∈ Metric.closedBall (0 : ℂ) (1 / (h : ℝ))) :
@@ -747,10 +745,10 @@ theorem normalized_ne_zero_of_norm_lt {k h r : ℕ} (hk : 3 ≤ k) (hr : 1 ≤ r
     simpa only [Metric.mem_closedBall, dist_zero_right] using hw
   exact ne_zero_of_norm_lt_of_deriv_sub_id_le
     (one_div_pos.mpr hh_pos) (show (105 : ℝ) / 118 < 1 by norm_num)
-    (fun w _ => normalized_conj k h r w)
-    (fun w hw => differentiableAt_normalized (ne_one_of_norm_le_radius hh (norm_le w hw)))
-    (fun w hw => norm_deriv_normalized_sub_id_le hk hr hrh (norm_le w hw))
-    (normalized_endpoint_re_nonpos hr hrh) hz
+    (fun w _ => reciprocalSum_conj k h r w)
+    (fun w hw => differentiableAt_reciprocalSum (ne_one_of_norm_le_radius hh (norm_le w hw)))
+    (fun w hw => norm_deriv_reciprocalSum_sub_id_le hk hr hrh (norm_le w hw))
+    (reciprocalSum_endpoint_re_nonpos hr hrh) hz
 
 /-! ## Zero-remainder summand estimates -/
 

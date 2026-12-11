@@ -42,7 +42,7 @@ namespace D5.S3.Zeros.NegativeIndexFibonacciAmplitudeBound
 open Polynomial
 open D5.S3.Zeros.NegativeIndexFibonacciReciprocal
 open D5.S3.Zeros.NegativeIndexFibonacciReciprocalDisks
-  (activeTail scaledTerm normalized normalized_ne_zero_of_norm_lt one_add_zero_remainder_sum_ne_zero)
+  (normalized_ne_zero_of_norm_lt one_add_zero_remainder_sum_ne_zero)
 open D5.S3.Zeros.NegativeIndexTribonacciAttainmentRefutation (a F zeta)
 
 /-- Mane v5, §6. The zero polynomial has amplitude zero. For a nonzero polynomial,
@@ -141,17 +141,8 @@ private theorem root_norm_pow_le {k : ℕ} {n : ℤ} (hk : 3 ≤ k) (hn : n < 0)
       ((eval_map_eq_zero_iff_zeroRemainder_eq_zero hk₂ hh hx ht).mp hroot)
   · have hzPositive : ‖(-1 : ℂ) / x ^ k‖ < 1 / (h : ℝ) := by
       simpa only [limit, ite_eq_right hr] using hz
-    have htail : activeTail k h r = (activeIndices k h r).erase 0 := by
-      ext i
-      simp only [activeTail, activeIndices, Finset.mem_filter, Finset.mem_erase, Finset.mem_range]
-      omega
-    have hnormalized :
-        reciprocalSum k h r ((-1 : ℂ) / x ^ k) = normalized k h r ((-1 : ℂ) / x ^ k) := by
-      rw [reciprocalSum_eq_affine_add_tail hh hrh.le, normalized, htail]
-      simp only [reciprocalTerm, scaledTerm, Complex.ofReal_div, Complex.ofReal_natCast]
-    have hzero := (eval_map_eq_zero_iff_reciprocalSum_eq_zero hk₂ hrk hrh hx ht).mp hroot
-    rw [hnormalized] at hzero
-    exact normalized_ne_zero_of_norm_lt hk (Nat.pos_of_ne_zero hr) hrh hzPositive hzero
+    exact normalized_ne_zero_of_norm_lt hk (Nat.pos_of_ne_zero hr) hrh hzPositive
+      ((eval_map_eq_zero_iff_reciprocalSum_eq_zero hk₂ hrk hrh hx ht).mp hroot)
 
 /-- The upper-bound clause of Mane v5, Conjecture 6.6. -/
 theorem conjecture_6_6_upper_bound {k : ℕ} {n : ℤ} (hk : 3 ≤ k) (hn : n < 0) :
