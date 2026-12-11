@@ -1,3 +1,89 @@
+"""Import the portable Lean results associated with the same ordinary business sources."""
+
+def portable_outputs(checkpoint):
+    available = set(checkpoint['files'])
+    report = re.compile(r'(?:Reg/)?\.lake/build/lean-inspector/modules/[A-Za-z0-9_.]+\.zip')
+    bundles = {name for name in available if report.fullmatch(name)
+               and name + '.hash' in available and name + '.trace' in available}
+    triplets = {name + ext for name in bundles for ext in ('', '.hash', '.trace')}
+    assert bundles and triplets <= available
+    roots = ('.lake/build/lib/lean/D5/', '.lake/build/reg/lib/lean/Reg/')
+    facets = ('.olean', '.olean.private', '.olean.server', '.ilean', '.ir', '.ir.sig')
+    interfaces = {p for p in available if p.startswith(roots) and p.endswith(facets)}
+    traces = {p[:-6] + '.trace' for p in interfaces if p.endswith('.olean')}
+    companions = {p + '.hash' for p in interfaces}
+    assert interfaces
+    return triplets | interfaces | ((traces | companions) & available), len(bundles), len(interfaces)
+
+
+def stage_portable_scribe(tmp, row, native_paths, settings):
+    folder = tmp / 'portable-scribe'
+    source = json.loads((folder/'checkpoint.json').read_bytes())
+    assert source['stage'] == 7 and source['identity'] == settings['identity']
+    assert source['sha256'] == settings['payload'] and not source['removed']
+    assert [b['sha256'] for b in source['batches']] == settings['reports']
+    assert all(b['driver']=='direct' and b['exit']==0 for b in source['batches'])
+    assert row['revision'] == settings['checkout'] and row['case'] in ('candidate', 'scribe', 'admission', 'restored_scribe', 'restored_admission')
+    assert row['platform'] == 'Darwin' and row['arch'] == 'arm64'
+    identity = source['identity']
+    assert identity['plan'] == row['project_cache']['plan_sha256']
+    assert identity['report_index'] == row['project_cache']['report_candidates']['index']
+    assert identity['base'] == row['base'] and identity['pin'] == row['pin']
+    payload = folder/'delta.tar.zst'
+    assert disk_digest(payload) == source['sha256']
+    members, bundles, interfaces = portable_outputs(source)
+    saved = members & native_paths
+    needed = members - saved
+    pending = set(needed)
+    with subprocess.Popen(['zstd','-q','-d','-c',payload], stdout=subprocess.PIPE) as child:
+        with tarfile.open(fileobj=child.stdout,mode='r|') as archive:
+            for member in archive:
+                if member.name not in needed:
+                    continue
+                assert member.isreg() and member.name in pending
+                pending.remove(member.name)
+                target = safe_output(member.name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open('wb') as sink:
+                    shutil.copyfileobj(archive.extractfile(member), sink)
+                os.utime(target,(member.mtime,member.mtime))
+        while child.stdout.read(1024*1024):
+            pass
+        assert child.wait() == 0 and not pending
+    payload.unlink()
+    receipt = dict(asset=settings['asset'], payload=settings['payload'], source=identity['revision'],
+                   checkout=row['revision'], bundles=bundles, interfaces=interfaces, imported=len(needed),
+                   native_kept=len(saved), paths=hashlib.sha256(('\n'.join(sorted(needed))+'\n').encode()).hexdigest())
+    print('DARWIN_PORTABLE_SCRIBE',json.dumps(receipt),flush=True)
+    return receipt
+
+
+def stage_darwin_inputs(out, row, plan):
+    reference = {'identity': {'case': 'restored_scribe', 'revision': '746629bfd2222e7ce11e7a6e8a1cb0816b352354', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5', 'os': 'Linux', 'arch': 'aarch64'}, 'checkout': '7a59ffa16d802c235e7ed058693cfe1705261518', 'asset': 16488723302, 'digest': 'sha256:987ebc3423013b29f3aac743f702f2bce03203fc6dbd66f8f47f7027b356b43e', 'payload': 'a206fe29a45af3dcbd26284465d951a1eb039bcc898e5232130531949fcf85d1', 'reports': ['319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671', '4e2a6829f00c508a95784e7dd05b631feea702eeb8e19e1a8fd26b03d0f6562e', 'c384f9ff39326fd7cd66e72f4a0a263d5ade4873e8c5fb7e983e87a31101ec64', 'd9876d90128fb3fcf31fb3fdd1795409a31127d93270745917c936dcfb5a2497', '22afe116f420ddac421d0e6dfbf47cf870b93bbc09ea6d94373e2a4ebdd1debb', 'caf2f7988e5a61164cd68fef9a5ccadb392a6f6b007fe7888defac1d13a44a08', '303387c518f3c9bf93655c5998abfd9637657f85f4fb312274d37d6bdfa056bf']}
+    reference['checkout'] = row['revision']
+    tmp = Path(os.environ['RUNNER_TEMP'])
+    row['portable_checkpoint'] = stage_portable_scribe(tmp, row, set(), reference)
+    source = tmp/'portable-scribe'
+    checkpoint = json.loads((source/'checkpoint.json').read_bytes())
+    reference_rows = checkpoint['batches']
+    assert len(reference_rows) == 8 and sum(x['roots'] for x in reference_rows) == len(plan['targets']) == 7301
+    assert len(plan['programs']) == 142
+    for i, batch in enumerate(reference_rows):
+        assert batch['index'] == i
+        logname = f'prewarm-{i}-direct.log'
+        assert disk_digest(source/logname) == batch['log_sha256']
+        shutil.copyfile(source/logname, out/logname)
+    listing = 'generated-report-tools-after-prewarm.json'
+    parked, = checkpoint['parked']
+    assert disk_digest(source/listing) == parked['sha256']
+    shutil.copyfile(source/listing, out/listing)
+    row['direct_prewarm'] = reference_rows
+    row['parked_report_workspaces'] = [parked]
+    row['reference_platform'] = checkpoint['identity']['os']
+    row['reference_artifact'] = reference['asset']
+    assert row['reference_platform'] == 'Linux'
+    save()
+
 def retain_emitted_bundle(value,row):
     import re
     matched=re.fullmatch(r'SCOPED_LEAN_REPORT path=(\S+) sha256=([a-f0-9]{64})',value)
@@ -462,7 +548,7 @@ def prepare(out, row, save):
     selection = json.loads(encoded_selection)
     selected_plan = sha(raw)
     assert selection['plan_digest'] == selected_plan
-    assert selection['candidate'] == refs['candidate'] and selection['origin'] == row['base']
+    assert selection['candidate'] == '734d5b9ea78d7490833dbd1e4c0dcb83f463c415' and selection['origin'] == row['base']
     assert selection['tag'] == 'lean-modules-09fc31286a7ac791a9777f02bca7f1c99af95abd' and selection['producer'] == 'lean-modules-09fc31286a7ac791a9777f02bca7f1c99af95abd'.removeprefix('lean-modules-')
     assert selection['index_digest'] == 'sha256:1fd274bfa63c175763e010834296f0bb38481a6cb843bc75fde3c2fc16bbb657'
     plan = json.loads(raw)
@@ -545,7 +631,7 @@ def prepare(out, row, save):
     provenance['report_candidates'] = stage_report_candidates(binary,plan,provenance)
     save()
     if 'HISTORY_PREPARE_PHASE' in os.environ:
-        prepare_mac_reports(out,row,plan,save,produce_current_reports)
+        stage_darwin_inputs(out,row,plan)
     else:
         produce_current_reports(out,row,plan,save)
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
@@ -554,7 +640,8 @@ def prepare(out, row, save):
 prepare(out,row,save)
 subprocess.run(['mise','-C','Meta/current-admission','install','http:trureturing-admission'],check=True)
 installed = subprocess.check_output(['mise','-C','Meta/current-admission','which','trureturing-admission','--tool','http:trureturing-admission'],text=True).strip()
-assert '/0.1.0-alpha.37.pr.381/' in installed and os.access(installed,os.X_OK)
+version = '0.1.0-alpha.34.pr.392' if case == 'admission' else '0.1.0-alpha.37.pr.381'
+assert '/'+version+'/' in installed and os.access(installed,os.X_OK)
 row['selected_admission'] = dict(path=installed,native=disk_digest(Path(installed)),managed=disk_digest(Path(installed).parent/'managed/StrataLint.dll'))
 save()
 started=time.monotonic()
