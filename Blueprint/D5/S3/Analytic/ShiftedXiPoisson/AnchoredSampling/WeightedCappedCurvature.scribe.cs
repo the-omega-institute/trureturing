@@ -46,20 +46,23 @@ internal sealed class WeightedCappedCurvatureDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For a scale t in (0, 1], take c = 1 - sqrt(1 - t) and use "
-                        + "m = 81 beta / (32 c to the fifth power) in the capped trial certificate. "
-                        + "A verified upper bound R on the adjusted Euclidean gradient and the "
-                        + "multiplier times the cap slack control the transformed distance to the "
-                        + "attained minimum. The same numerator divided by m bounds each physical "
-                        + "depth error.")),
+                        "Take a scale t in (0, 1], nonnegative anchor and outer weights and a "
+                        + "positive inner weight beta. Set c = 1 - sqrt(1 - t) and "
+                        + "m = 81 beta / (32 c to the fifth power). At a feasible transformed "
+                        + "trial (a, b) with 0 < a < b <= c, choose a nonnegative multiplier lambda. "
+                        + "Let R bound the Euclidean norm of the two partial derivatives after "
+                        + "adding lambda to the outer partial. Write N = R + "
+                        + "sqrt(R squared + 4 m lambda (c - b)). The transformed Euclidean "
+                        + "distance to the attained minimum at the same scale is at most N / (2 m). "
+                        + "Each physical depth error is at most N / m.")),
                     Paragraph(Text(
                         "At unit scale the modulus is 81 beta / 32. At the cap the physical "
                         + "error bound is 2 R / m. At scale 3/4 the cap is 1/2 and that bound "
                         + "is 32 times smaller than the bound using the unit-scale modulus "
                         + "with the same R.")),
                     Paragraph(Text(
-                        "With weights (1, 1, 0), take t = 3/4 and the trial "
-                        + "(3383422951/10000000000, 1/2). The multiplier 5968430041207/10000000000 "
+                        "With weights (1, 1, 0), take t = 3/4 and the transformed trial "
+                        + "(3383422951/10000000000, 1/2). Its original outer ratio is one. The multiplier 5968430041207/10000000000 "
                         + "makes each adjusted partial at most one millionth in absolute value. "
                         + "Exact rational evaluation gives a bound of 1/27000000 for each "
                         + "physical depth error."))),

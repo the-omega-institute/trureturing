@@ -108,4 +108,79 @@ def transitionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+private abbrev triangleSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ)
+    (fun _ => Set (ℝ × ℝ))
+
+private def triangleActual : Realization triangleSignature :=
+  realize triangleSignature (fun _ _ cap => depthTriangle cap) (fun e => nomatch e)
+
+private def triangleRejected : Realization triangleSignature :=
+  realize triangleSignature (fun _ _ _ => ({(0, 0), (2, 0)} : Set (ℝ × ℝ))) (fun e => nomatch e)
+
+private def triangleArena : Arena where
+  signature := triangleSignature
+  Law obs := ∀ cap : ℝ, Convex ℝ (obs.readout () () cap)
+
+private theorem triangle_rejected_fails : ¬ triangleArena.Law triangleRejected := by
+  intro h
+  have hc : Convex ℝ ({(0, 0), (2, 0)} : Set (ℝ × ℝ)) := h 1
+  have hx : ((0, 0) : ℝ × ℝ) ∈ ({(0, 0), (2, 0)} : Set (ℝ × ℝ)) := by simp
+  have hy : ((2, 0) : ℝ × ℝ) ∈ ({(0, 0), (2, 0)} : Set (ℝ × ℝ)) := by simp
+  have hMid := hc hx hy
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
+  norm_num [Prod.smul_mk, smul_eq_mul] at hMid
+
+private theorem triangle_dependence : ObservationalDependence triangleSignature triangleActual := by
+  intro role
+  cases role
+  refine ⟨(), 0, 1, ?_⟩
+  change depthTriangle 0 ≠ depthTriangle 1
+  intro h
+  have hmem : ((1 / 2, 1) : ℝ × ℝ) ∈ depthTriangle 1 := by norm_num [depthTriangle]
+  rw [← h] at hmem
+  norm_num [depthTriangle] at hmem
+
+def triangleFamily : Registration triangleArena (type_of% @depthTriangle_convex) where
+  actual := triangleActual
+  bridge := Iff.rfl
+  variation := ⟨depthTriangle_convex, triangleRejected, triangle_rejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity triangleArena.Law triangleActual
+    triangleRejected triangle_rejected_fails
+  dependence := triangle_dependence
+
+set_option linter.style.longLine false in
+def triangleAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@depthTriangle_convex) (Realization triangleSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition.depthTriangle_convex.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition.triangleFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨triangleArena⟩
+  objectArena := .source ⟨triangleArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source triangleArena ⟨triangleFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize triangleSignature triangleActual.readout triangleActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
