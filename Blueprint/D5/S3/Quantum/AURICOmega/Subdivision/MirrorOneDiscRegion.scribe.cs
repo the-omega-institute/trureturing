@@ -111,7 +111,9 @@ internal sealed class MirrorOneDiscRegionDocument : IScribeDocumentDefinition
                         "The following are hand computations, not compiled. " +
                         "The sum condition cannot be relaxed to a sum at least 1: m = 1, mu_0 = 3 and tau = -1 give |1 - 3| + 1 <= 3, the checks are vacuous, and OneDisc (-1) fails. " +
                         "Relaxing it to a sum at most 1 gives nothing new: replacing mu_0 by mu_0 + (1 - sum mu_j) keeps the hypothesis by the triangle inequality. " +
-                        "The check C_m when mu_0 = 1 cannot be dropped: m = 1, mu_0 = 1 and tau = -1 satisfy the hypothesis, while OneDisc (-1) fails. " +
+                        "The check C_m when mu_0 = 1 cannot be dropped: for m = 1 and mu = (1) the nesting hypothesis holds at tau = -1, so without the clause k = m and mu_0 = 1 the right side would be vacuous, while OneDisc (-1) fails. " +
+                        "For m = 2 the clause follows from the other conditions: with mu = (1, 0) the nesting hypothesis is |tau|^2 <= -Re tau; on that disc (Im tau)^2 <= -Re tau (1 + Re tau), the second check |tau|^2 < Re e_2 is the inequality (Im tau)^2 < Re tau + 1, and it holds except at tau = -1, where the first check already fails (hand derivation). " +
+                        "For m >= 3 it is not known whether the clause can be dropped. " +
                         "The nesting hypothesis cannot be dropped: tau = (21/25) i, m = 2 and mu = (1, 0) give C_1 and C_2, while C_3 fails.")),
                     Paragraph(Text(
                         "Exact relations, hand derivation with floating-point checks, not theorems of this module. Write a = Re tau, b = Im tau and n = |tau|^2. " +
@@ -162,9 +164,11 @@ internal sealed class MirrorOneDiscRegionDocument : IScribeDocumentDefinition
                         "The instance P = 2, with the bound -7/10, is compiled in the registration of this theorem; the family is not."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
+                "Symmetry. OneDisc (conj tau) holds if and only if OneDisc tau holds, since s -> tau s + 2 commutes with conjugating tau and s because 1 and 2 are real, and conjugation keeps norms and real parts (hand derivation, not compiled). " +
+                "So the region where OneDisc holds is symmetric about the real axis.")),
+            Paragraph(Text(
                 "The exact region, a floating-point reading and not a statement of this module. " +
-                "On the grid [-1.2, 0] x [0, 1.2] of 1,442,401 points, the set where C_2 and C_3 both hold (644,943 points) coincides with the set where C_k holds for every k <= 400; the smallest margin for k >= 4 inside that set is 1.6 * 10^-4, at tau about -0.999 + 0.031 i with k = 4. " +
-                "The region is symmetric under complex conjugation of tau.")),
+                "On the grid [-1.2, 0] x [0, 1.2] of 1,442,401 points, the set where C_2 and C_3 both hold (644,943 points) coincides with the set where C_k holds for every k <= 400; the smallest margin for k >= 4 inside that set is 1.6 * 10^-4, at tau about -0.999 + 0.031 i with k = 4.")),
             Paragraph(Text(
                 "Relation to the frozen sufficient conditions of MirrorConjugateDisc. oneDisc_neg_real_iff decides the real axis: OneDisc (-a) holds exactly when a < 1. " +
                 "On the segment -1 <= tau <= 0 this is also the disc statement, which extends it to the whole disc |tau + 1/2| <= 1/2. " +
