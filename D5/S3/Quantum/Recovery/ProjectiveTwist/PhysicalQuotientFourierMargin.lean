@@ -1,0 +1,276 @@
+/- GID: D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalQuotientFourierMargin
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Recovery/ProjectiveTwist/PhysicalQuotientFourierMargin
+   mirror-E: none(waiver:literal-rank-two-source-quotient-sdp)
+   anchors: []
+   utility: none
+   digest: Exact four-mode duals separate the loose phase relaxation from the positive companion-quotient optimum and give a robust noncirculant source margin. -/
+import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.Fin
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
+
+namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin
+
+structure Quad where
+  a : ℝ
+  b : ℝ
+  c : ℝ
+  d : ℝ
+
+def cyc (h x : Quad) : Quad :=
+  ⟨h.a*x.a+h.b*x.d+h.c*x.c+h.d*x.b,
+   h.a*x.b+h.b*x.a+h.c*x.d+h.d*x.c,
+   h.a*x.c+h.b*x.b+h.c*x.a+h.d*x.d,
+   h.a*x.d+h.b*x.c+h.c*x.b+h.d*x.a⟩
+
+noncomputable def h : Quad := ⟨3/4,1/4,0,0⟩
+noncomputable def k : Quad := ⟨9/16,3/8,1/16,0⟩
+noncomputable def looseWitness : Quad := ⟨13/18,0,1/6,1/9⟩
+noncomputable def quotientWitness : Quad := ⟨19/26,0,11/78,5/39⟩
+
+def simplex (x : Quad) : Prop :=
+  0≤x.a ∧ 0≤x.b ∧ 0≤x.c ∧ 0≤x.d ∧ x.a+x.b+x.c+x.d=1
+
+def phaseFeasible (v : Quad) (t : ℝ) : Prop :=
+  5/4-2*v.a≤t ∧ 1/8≤v.b ∧ 1/8≤v.c ∧ 1/8≤v.d
+
+/-- Scalar phase PSD in the four Fourier eigencoordinates. The full-matrix
+diagonalization allowing this test is used in the written SDP argument. -/
+theorem phase_spectrum_iff (v : Quad) (t : ℝ) :
+    phaseFeasible v t ↔ 0≤8*v.a-1-4*(1-t) ∧ 0≤8*v.b-1 ∧ 0≤8*v.c-1 ∧ 0≤8*v.d-1 := by
+  unfold phaseFeasible
+  constructor <;> rintro ⟨a,b,c,d⟩ <;> exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+
+theorem square_source : cyc h h=k := by
+  norm_num [cyc,h,k]
+
+theorem loose_dual (x : Quad) (hx : x.a+x.b+x.c+x.d=1) :
+    (cyc h x).a+(7/9)*(cyc h x).c+(2/3)*(cyc h x).d+(5/9)*x.b=3/4 := by
+  unfold cyc h
+  dsimp
+  linear_combination (3/4:ℝ)*hx
+
+theorem quotient_dual (x : Quad) (hx : x.a+x.b+x.c+x.d=1) :
+    (cyc k x).a+(9/13)*(cyc k x).c+(16/39)*(cyc k x).d+(25/78)*x.b=63/104 := by
+  unfold cyc k
+  dsimp
+  linear_combination (63/104:ℝ)*hx
+
+theorem loose_optimum (x : Quad) (t : ℝ) (hx : simplex x) (ht : phaseFeasible (cyc h x) t) :
+    1/9≤t := by
+  have hd := loose_dual x hx.2.2.2.2
+  linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+
+theorem quotient_optimum (x : Quad) (t : ℝ) (hx : simplex x) (ht : phaseFeasible (cyc k x) t) :
+    49/156≤t := by
+  have hd := quotient_dual x hx.2.2.2.2
+  linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+
+theorem loose_attains : simplex looseWitness ∧ phaseFeasible (cyc h looseWitness) (1/9) := by
+  norm_num [phaseFeasible,simplex,cyc,h,looseWitness]
+
+theorem quotient_attains : simplex quotientWitness ∧ phaseFeasible (cyc k quotientWitness) (49/156) := by
+  norm_num [phaseFeasible,simplex,cyc,k,quotientWitness]
+
+private theorem quad_ext {u v : Quad}
+    (ha : u.a=v.a) (hb : u.b=v.b) (hc : u.c=v.c) (hd : u.d=v.d) : u=v := by
+  cases u
+  cases v
+  simp_all
+
+theorem loose_unique (x : Quad) (hx : simplex x) (ht : phaseFeasible (cyc h x) (1/9)) :
+    x=looseWitness := by
+  have hd := loose_dual x hx.2.2.2.2
+  have lb : x.b=0 := by linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+  have lc : (cyc h x).c=1/8 := by linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+  have ld : (cyc h x).d=1/8 := by linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+  have hs := hx.2.2.2.2
+  unfold cyc h at lc ld
+  dsimp at lc ld
+  apply quad_ext <;> dsimp [looseWitness] <;> linarith only [lb,lc,ld,hs]
+
+theorem quotient_unique (x : Quad) (hx : simplex x) (ht : phaseFeasible (cyc k x) (49/156)) :
+    x=quotientWitness := by
+  have hd := quotient_dual x hx.2.2.2.2
+  have lb : x.b=0 := by linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+  have lc : (cyc k x).c=1/8 := by linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+  have ld : (cyc k x).d=1/8 := by linarith only [hd,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2]
+  have hs := hx.2.2.2.2
+  unfold cyc k at lc ld
+  dsimp at lc ld
+  apply quad_ext <;> dsimp [quotientWitness] <;> linarith only [lb,lc,ld,hs]
+
+def fourier (x : Quad) (z : ℂ) : ℂ := x.a+x.b*z+x.c*z^2+x.d*z^3
+
+theorem fourier_product (h x : Quad) (z : ℂ) (hz : z^4=1) :
+    fourier (cyc h x) z=fourier h z*fourier x z := by
+  unfold fourier cyc
+  push_cast
+  linear_combination -((h.b:ℂ)*x.d+(h.c:ℂ)*x.c+(h.d:ℂ)*x.b+
+    ((h.c:ℂ)*x.d+(h.d:ℂ)*x.c)*z+(h.d:ℂ)*x.d*z^2)*hz
+
+noncomputable def sourceSpinor (z : ℂ) : ℂ × ℂ :=
+  ((Real.sqrt (3/4) : ℝ), (Real.sqrt (1/4):ℝ)*z)
+
+local notation "Cconj" => starRingEnd ℂ
+
+/-- The source coefficients are the literal Gram of two-component
+spinors, and no ancillary scaling is hidden in the Fourier weights. -/
+theorem actual_source_gram (u v : ℂ) :
+    (sourceSpinor u).1*Cconj (sourceSpinor v).1+(sourceSpinor u).2*Cconj (sourceSpinor v).2 =
+      fourier h (u*Cconj v) := by
+  have ea : (Real.sqrt (3/4:ℝ):ℂ)^2 = (3/4:ℂ) := by
+    rw [←Complex.ofReal_pow,Real.sq_sqrt (show (0:ℝ)≤3/4 by norm_num)]
+    norm_num
+  have eb : (Real.sqrt (1/4:ℝ):ℂ)^2 = (1/4:ℂ) := by
+    rw [←Complex.ofReal_pow,Real.sq_sqrt (show (0:ℝ)≤1/4 by norm_num)]
+    norm_num
+  unfold sourceSpinor fourier h
+  simp only [Complex.conj_ofReal,map_mul,Complex.ofReal_div,Complex.ofReal_ofNat,
+    Complex.ofReal_one, Complex.ofReal_zero, zero_mul, add_zero]
+  linear_combination ea+(u*Cconj v)*eb
+
+theorem normalized_source (z : ℂ) (hz : z*Cconj z=1) :
+    (sourceSpinor z).1*Cconj (sourceSpinor z).1+
+      (sourceSpinor z).2*Cconj (sourceSpinor z).2=1 := by
+  rw [actual_source_gram,hz]
+  norm_num [fourier,h]
+
+theorem distinct_source_wedge (u v : ℂ) (hh : u≠v) :
+    (sourceSpinor u).1*(sourceSpinor v).2-(sourceSpinor u).2*(sourceSpinor v).1 ≠ 0 := by
+  have ea : (Real.sqrt (3/4:ℝ):ℂ)≠0 := by
+    exact_mod_cast ne_of_gt (Real.sqrt_pos.2 (show (0:ℝ)<3/4 by norm_num))
+  have eb : (Real.sqrt (1/4:ℝ):ℂ)≠0 := by
+    exact_mod_cast ne_of_gt (Real.sqrt_pos.2 (show (0:ℝ)<1/4 by norm_num))
+  have he : (sourceSpinor u).1*(sourceSpinor v).2-(sourceSpinor u).2*(sourceSpinor v).1 =
+      (Real.sqrt (3/4:ℝ):ℂ)*(Real.sqrt (1/4:ℝ):ℂ)*(v-u) := by
+    unfold sourceSpinor
+    dsimp
+    ring
+  rw [he]
+  exact mul_ne_zero (mul_ne_zero ea eb) (sub_ne_zero.mpr (Ne.symm hh))
+
+private theorem roots_sum (z : ℂ) (hz : z^4=1) (hn : z≠1) :
+    1+z+z^2+z^3=0 := by
+  have hh : (z-1)*(1+z+z^2+z^3)=0 := by linear_combination hz
+  exact (mul_eq_zero.mp hh).resolve_left (sub_ne_zero.mpr hn)
+
+theorem loose_literal_coherent (z : ℂ) (hz : z^4=1) (hn : z≠1) :
+    2*fourier h z*fourier looseWitness z=(1-(1/9:ℂ))+(1/9:ℂ)*z := by
+  rw [mul_assoc,←fourier_product h looseWitness z hz]
+  unfold fourier cyc h looseWitness
+  push_cast
+  linear_combination (1/4:ℂ)*roots_sum z hz hn
+
+theorem quotient_literal_coherent (z : ℂ) (hz : z^4=1) (hn : z≠1) :
+    2*fourier h z*fourier h z*fourier quotientWitness z=
+      (1-(49/156:ℂ))+(49/156:ℂ)*z := by
+  rw [mul_assoc (2:ℂ),←fourier_product h h z hz,square_source]
+  rw [mul_assoc,←fourier_product k quotientWitness z hz]
+  unfold fourier cyc k quotientWitness
+  push_cast
+  linear_combination (1/4:ℂ)*roots_sum z hz hn
+
+theorem antipodal_loose_invalid :
+    fourier h (-1)=1/2 ∧ fourier looseWitness (-1)=7/9 ∧
+      ¬ ∃ c : ℂ, ‖c‖≤1 ∧ fourier h (-1)*c=fourier looseWitness (-1) := by
+  have h0 : fourier h (-1)=1/2 := by norm_num [fourier,h]
+  have h1 : fourier looseWitness (-1)=7/9 := by norm_num [fourier,looseWitness]
+  refine ⟨h0,h1,?_⟩
+  rintro ⟨c,hc,he⟩
+  rw [h0,h1] at he
+  have ce : c=(14/9:ℂ) := by linear_combination 2*he
+  rw [ce] at hc
+  have hn : ‖(14/9:ℂ)‖=(14/9:ℝ) := by
+    have he : (14/9:ℂ)=((14/9:ℝ):ℂ) := by norm_num
+    rw [he,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by norm_num)]
+  rw [hn] at hc
+  linarith
+
+open scoped BigOperators
+
+/-- Full-coordinate supplier of the readout error: unit-phase coordinates
+weigh all sixteen entries by 1/16 and diagonal perturbations vanish. -/
+theorem entrywise_fourier_error (M N C : Fin 4 → Fin 4 → ℂ) (z : Fin 4 → ℂ)
+    (eta : ℝ)
+    (hz : ∀ i, ‖z i‖=1)
+    (hC : ∀ i j, ‖C i j‖≤1)
+    (hdiag : ∀ i, M i i=N i i)
+    (hoff : ∀ i j, i≠j → ‖M i j-N i j‖≤eta) :
+    (∑ i : Fin 4, ∑ j : Fin 4, (Cconj (z i)*(M i j-N i j)*C i j*z j).re)/16
+      ≤ 3*eta/4 := by
+  classical
+  have hpoint (i j : Fin 4) : (Cconj (z i)*(M i j-N i j)*C i j*z j).re ≤
+      (if i=j then 0 else eta) := by
+    by_cases h : i=j
+    · subst j
+      simp [hdiag]
+    · rw [ite_eq_right h]
+      have ho : ‖Cconj (z i)*(M i j-N i j)*C i j*z j‖≤eta := by
+        simp only [Complex.norm_mul,Complex.norm_conj,hz,one_mul,mul_one]
+        calc
+          ‖M i j-N i j‖*‖C i j‖ ≤ ‖M i j-N i j‖*1 :=
+            mul_le_mul_of_nonneg_left (hC i j) (norm_nonneg _)
+          _ ≤ eta := by simpa using hoff i j h
+      exact le_trans (Complex.re_le_norm _) ho
+  have hs (i : Fin 4) : (∑ j : Fin 4, (if i=j then 0 else eta))=3*eta := by
+    have he (j : Fin 4) : (if i=j then 0 else eta)=eta-(if i=j then eta else 0) := by
+      split <;> simp_all
+    simp_rw [he]
+    simp [Finset.sum_sub_distrib]
+    ring
+  have ht (i : Fin 4) : (∑ j : Fin 4, (Cconj (z i)*(M i j-N i j)*C i j*z j).re) ≤ 3*eta := by
+    rw [←hs i]
+    exact Finset.sum_le_sum (fun j _ => hpoint i j)
+  have hi := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin 4))) => ht i)
+  have he : (∑ _i : Fin 4, 3*eta)=12*eta := by
+    simp
+    ring
+  rw [he] at hi
+  linarith only [hi]
+
+/-- At arbitrary target-gauge readouts keep just the exact error bound on
+each mode. The written supplier is the entrywise squared-Hadamard estimate. -/
+theorem perturbed_quotient_margin (x v : Quad) (eta t : ℝ) (hx : simplex x)
+    (ht : phaseFeasible v t)
+    (ha : v.a-(cyc k x).a≤3*eta/4)
+    (hc : v.c-(cyc k x).c≤3*eta/4)
+    (hd : v.d-(cyc k x).d≤3*eta/4) :
+    49/156-(41/13)*eta≤t := by
+  have he := quotient_dual x hx.2.2.2.2
+  linarith only [he,hx.2.1,ht.1,ht.2.2.1,ht.2.2.2,ha,hc,hd]
+
+theorem perturbed_subquarter_excluded (x v : Quad) (eta t : ℝ)
+    (hx : simplex x) (ht : phaseFeasible v t)
+    (ha : v.a-(cyc k x).a≤3*eta/4)
+    (hc : v.c-(cyc k x).c≤3*eta/4)
+    (hd : v.d-(cyc k x).d≤3*eta/4) (hr : eta<5/246) : 1/4<t := by
+  have hh := perturbed_quotient_margin x v eta t hx ht ha hc hd
+  linarith only [hh,hr]
+
+end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin
+
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.loose_optimum
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.quotient_optimum
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.loose_attains
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.quotient_attains
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.loose_unique
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.quotient_unique
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.fourier_product
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.loose_literal_coherent
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.quotient_literal_coherent
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.antipodal_loose_invalid
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.perturbed_subquarter_excluded
+
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.actual_source_gram
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.distinct_source_wedge
+
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.entrywise_fourier_error
+
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.phase_spectrum_iff
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.normalized_source
