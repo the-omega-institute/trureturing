@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retired-hosted-filemap
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-hosted-filemap' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -255,3 +256,72 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  retired-hosted-filemap:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-hosted-filemap' && github.ref == 'refs/heads/integration-ci-filemap-full-f8b8e7b39a-2a7c7356-tests'
+    runs-on: macos-26
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'f8b8e7b39ad541d802c4fc62b76097d350e4db45'
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Provide the command budget timer
+        run: command -v gtimeout || brew install coreutils
+      - name: Measure the plan and both registered FILEMAP entry points on the exact checkout
+        env:
+          EXPECTED_TREE: '44936ae392e72f4d65ef184e9f026896373eb431'
+          EXPECTED_BASE: 'ee5f297f938ff0bbea8d098ee2612fd533a32a8a'
+          EXPECTED_HEAD: 'f8b8e7b39ad541d802c4fc62b76097d350e4db45'
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          set -eu
+          git update-ref refs/remotes/origin/dev "$EXPECTED_BASE"
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+          export MISE_CEILING_PATHS="$(dirname "$GITHUB_WORKSPACE")"
+          export SCRIBE_DOTNET="$(command -v dotnet)"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json,os,platform,subprocess
+          dest=Path(os.environ["RUNNER_TEMP"])/"filemap-original"
+          dest.mkdir()
+          def git(*args):return subprocess.check_output(["git",*args],text=True).strip()
+          binding=dict(base=os.environ["EXPECTED_BASE"],tree=os.environ["EXPECTED_TREE"],retired=os.environ["EXPECTED_HEAD"])
+          assert git("rev-parse","HEAD","HEAD^","HEAD^{tree}").splitlines()==[binding[k] for k in ("retired","base","tree")]
+          assert git("diff","--name-status","HEAD^","HEAD").splitlines()==["M\tMeta/FILEMAP.toml", "M\tMeta/headroom-input.json", "M\tMeta/headroom-input.rows.json", "D\tMeta/tools-release.json"]
+          assert git("status","--porcelain")=="" and not Path("tools").exists()
+          assert platform.system()=="Darwin" and platform.machine()=="arm64"
+          rows={}
+          for key,args in [("gate-plan",["make","gate-plan"]),("direct",["make","filemap-conform"]),("registered",["make","ci-unit","UNIT=filemap"])]:
+              proc=subprocess.run(args,capture_output=True,timeout=3600)
+              item=dict(argv=args,exit=proc.returncode)
+              for stream,data in [("stdout",proc.stdout),("stderr",proc.stderr)]:
+                  (dest/(key+"."+stream)).write_bytes(data)
+                  item[stream]=hashlib.sha256(data).hexdigest()
+              rows[key]=item
+              (dest/"original.json").write_text(json.dumps(dict(binding=binding,rows=rows),indent=2)+"\n")
+          assert git("status","--porcelain")=="" and not any(Path(p).exists() for p in ("tools","Meta/tools-release.json"))
+          (dest/"finished.json").write_text(json.dumps(dict(binding=binding,revision=git("rev-parse","HEAD"),system=platform.system(),arch=platform.machine(),git_status=[],aggregate=False),indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: retired-hosted-filemap-macos-26
+          path: ${{ runner.temp }}/filemap-original
+          if-no-files-found: error
+
