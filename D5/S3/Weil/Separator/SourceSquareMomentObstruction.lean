@@ -475,9 +475,6 @@ private def ringContext16 (h u : Fin 8 → ℤ) :
 private theorem ringContext16_h (h u : Fin 8 → ℤ) (i : Fin 8) :
     (ringContext16 h u).get i.val = h i := by
   fin_cases i <;> rfl
-private theorem ringContext16_u (h u : Fin 8 → ℤ) (i : Fin 8) :
-    (ringContext16 h u).get (8 + i.val) = u i := by
-  fin_cases i <;> rfl
 private theorem ring_pexpr_eval16 (h u : Fin 8 → ℤ) (p : PExpr 8) :
     (pexprToRing p).denote (ringContext16 h u) = peval p h :=
   pexprToRing_denote _ h (ringContext16_h h u) p
