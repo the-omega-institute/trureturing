@@ -53,7 +53,10 @@ internal sealed class NegativeIndexFibonacciStrictAmplitudeDocument : IScribeDoc
                         + "supremum is one of its values, so the strict bound survives "
                         + "taking the supremum. The amplitude is zero for the zero "
                         + "polynomial or an empty nonzero-root set, and q/r is positive."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mane-2026-negative-index-fibonacci-strict-amplitude"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);

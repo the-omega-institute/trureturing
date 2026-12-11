@@ -10,6 +10,10 @@ $$\forall k \in \mathbb{N},\; \forall q \in \mathbb{N},\; \forall r \in \mathbb{
 
 *Proof.* Machine-checked in Lean as `D5/S3/Zeros/NegativeIndexFibonacciStrictAmplitude.conjecture_8_8` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mane-2026-negative-index-fibonacci-strict-amplitude` (proved) by `D5/S3/Zeros/NegativeIndexFibonacciStrictAmplitude.conjecture_8_8`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mane-2026-negative-index-fibonacci-strict-amplitude","declaration_gid":"D5/S3/Zeros/NegativeIndexFibonacciStrictAmplitude.conjecture_8_8","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* S. R. Mane (2026). *Identically vanishing k-generalized Fibonacci polynomials*. URL: <https://arxiv.org/abs/2507.11596v4>.
