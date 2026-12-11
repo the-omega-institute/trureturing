@@ -9,7 +9,9 @@ open Matrix LeanInformationAudit
 open scoped BigOperators Matrix
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
-  (Direction direction average_quadratic_mul retained_energy_estimate_of_skewProjection)
+  (Direction direction average_quadratic_mul retained_energy_estimate_of_skewProjection
+    pointwise_gram_with_test_defect_of_aligned_pencil retained_energy_estimate_with_test_defect
+    retained_energy_estimate_with_trace_deficit_of_aligned_pencil)
 
 namespace Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
 
@@ -207,6 +209,308 @@ def estimateAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
         "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev Coeff := Fin 5 → ℝ
+private abbrev BlockIndex := Fin 4 ⊕ Unit
+private abbrev Pencil := Coeff →ₗ[ℝ] Matrix BlockIndex BlockIndex ℝ
+
+local notation "block[" A "," z "]" => Matrix.toBlocks₁₁ (A z)
+local notation "δ[" D "," U "," d "]" => (2 - Q[D,d] - Q[U,d])
+
+private abbrev gramSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : Direction, Coeff)
+    (fun _ => Pencil) (fun _ => ℝ)
+
+private def gramActual : Realization gramSignature :=
+  realize gramSignature (fun _ p A => Q[block[A,p.2],p.1]) (fun e => nomatch e)
+
+private def gramRejected : Realization gramSignature :=
+  realize gramSignature (fun _ _ _ => 2) (fun e => nomatch e)
+
+private abbrev gramArena : Arena where
+  signature := gramSignature
+  Law r := ∀ (d : Direction) (c : Coeff) (A : Pencil),
+    (∀ z y, (A z *ᵥ y) ⬝ᵥ (A z *ᵥ y) ≤ (z ⬝ᵥ z) * (y ⬝ᵥ y)) →
+    ∀ (a b : Coeff), a ⬝ᵥ a = 1 → b ⬝ᵥ b = 1 → c ⬝ᵥ c = 1 →
+    a ⬝ᵥ c = 0 → b ⬝ᵥ c = 0 →
+    R[block[A,a],block[A,c],d] ^ 2 + R[block[A,b],block[A,c],d] ^ 2 ≤
+      δ[block[A,a],block[A,b],d] * (1 - r.readout () ⟨d, c⟩ A)
+
+private def testDirection : Direction := (⟨(0, 1), by decide⟩, true)
+private def testCoeff : Coeff := ![1, 0, 0, 0, 0]
+private def sourceCoeff : Coeff := ![0, 1, 0, 0, 0]
+
+private theorem test_unit : testCoeff ⬝ᵥ testCoeff = 1 := by
+  norm_num [dotProduct, testCoeff, Fin.sum_univ_succ]
+
+private theorem source_unit : sourceCoeff ⬝ᵥ sourceCoeff = 1 := by
+  norm_num [dotProduct, sourceCoeff, Fin.sum_univ_succ]
+
+private theorem source_test_orthogonal : sourceCoeff ⬝ᵥ testCoeff = 0 := by
+  norm_num [dotProduct, sourceCoeff, testCoeff, Fin.sum_univ_succ]
+
+private theorem zero_cap (z : Coeff) (y : BlockIndex → ℝ) :
+    ((0 : Pencil) z *ᵥ y) ⬝ᵥ ((0 : Pencil) z *ᵥ y) ≤ (z ⬝ᵥ z) * (y ⬝ᵥ y) := by
+  simp only [LinearMap.zero_apply, Matrix.zero_mulVec, zero_dotProduct]
+  exact mul_nonneg (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
+    (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
+
+private theorem zero_block : Matrix.toBlocks₁₁ (0 : Matrix BlockIndex BlockIndex ℝ) = (0 : M4) := by
+  ext i j
+  rfl
+
+private def testPencil : Pencil where
+  toFun z := z 0 • 1
+  map_add' z w := by simp [add_smul]
+  map_smul' r z := by simp [mul_smul]
+
+private theorem test_block : block[testPencil,testCoeff] = (1 : M4) := by
+  have h : testPencil testCoeff = 1 := by
+    change (1 : ℝ) • (1 : Matrix BlockIndex BlockIndex ℝ) = 1
+    exact one_smul _ _
+  rw [h]
+  ext i j
+  simp [Matrix.toBlocks₁₁, Matrix.one_apply]
+
+private theorem gram_rejected_law : ¬ gramArena.Law gramRejected := by
+  intro h
+  have bad := h testDirection testCoeff 0 zero_cap sourceCoeff sourceCoeff
+    source_unit source_unit test_unit source_test_orthogonal source_test_orthogonal
+  norm_num [zero_block, gramRejected, realize] at bad
+
+private theorem gram_dependence : ObservationalDependence gramSignature gramActual := by
+  intro role
+  cases role
+  refine ⟨⟨testDirection, testCoeff⟩, 0, testPencil, ?_⟩
+  change Q[block[(0 : Pencil),testCoeff],testDirection] ≠
+    Q[block[testPencil,testCoeff],testDirection]
+  rw [LinearMap.zero_apply, zero_block, test_block, zero_mulVec, one_mulVec, zero_dotProduct]
+  have h : direction testDirection (0 : Fin 4) = 1 / Real.sqrt 2 := by
+    change (((1 : ℤ) : ℝ) / Real.sqrt 2) = _
+    norm_num
+  have hn : direction testDirection 0 ≠ 0 := by rw [h]; positivity
+  apply ne_of_lt
+  exact (mul_self_pos.mpr hn).trans_le
+    (Finset.single_le_sum (fun i _ => mul_self_nonneg (direction testDirection i))
+      (Finset.mem_univ (0 : Fin 4)))
+
+private abbrev mixedArena : Arena where
+  signature := estimateSignature
+  Law r := ∀ (D U J T : M4) (ε q t : ℝ),
+    0 < t → Jᵀ = -J → Jᵀ * J = 1 →
+    (1 / 2 : ℝ) • (K[T] + J * K[T] * J) = 0 →
+    8 - F[D] - F[U] ≤ ε →
+    (∀ d, R[D,T,d] ^ 2 + R[U,T,d] ^ 2 ≤ δ[D,U,d] * (1 - Q[T,d])) →
+    (∀ d,
+      ((direction d - D *ᵥ direction d) ⬝ᵥ (direction d - D *ᵥ direction d)) +
+        ((J *ᵥ direction d - U *ᵥ direction d) ⬝ᵥ
+          (J *ᵥ direction d - U *ᵥ direction d)) ≤ q) →
+    (1 - 3 * (1 + 1 / t) * q) * r.readout () () T +
+      (T.trace ^ 2 + (Jᵀ * T).trace ^ 2) / 2 +
+      (1 + t) * (∑ d : Direction, δ[D,U,d] * Q[T,d]) ≤ 3 * (1 + t) * ε
+
+private theorem witness_skew : witnessJᵀ = -witnessJ := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [witnessJ]
+
+private theorem witness_iso : witnessJᵀ * witnessJ = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [witnessJ, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_four]
+
+private def witnessError (d : Direction) : ℝ :=
+  (direction d ⬝ᵥ direction d) + Q[witnessJ,d]
+
+private def witnessQ : ℝ := 3 + ∑ d, witnessError d
+
+private theorem witness_error_nonneg (d : Direction) : 0 ≤ witnessError d :=
+  add_nonneg (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
+    (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
+
+private theorem witness_q_ge : 3 ≤ witnessQ :=
+  le_add_of_nonneg_right (Finset.sum_nonneg fun d _ => witness_error_nonneg d)
+
+private theorem witness_error_le (d : Direction) : witnessError d ≤ witnessQ := by
+  have h := Finset.single_le_sum (fun e _ => witness_error_nonneg e) (Finset.mem_univ d)
+  unfold witnessQ
+  linarith only [h]
+
+private theorem mixed_rejected_law : ¬ mixedArena.Law estimateRejected := by
+  intro h
+  have bad := h 0 0 witnessJ 0 8 witnessQ 1 (by norm_num) witness_skew witness_iso
+    (by simp) (by norm_num) (by intro d; norm_num)
+    (by intro d; simpa only [Matrix.zero_mulVec, sub_zero, witnessError] using witness_error_le d)
+  norm_num [estimateRejected, realize] at bad
+  linarith only [bad, witness_q_ge]
+
+private abbrev scalarSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Coeff (fun _ => Pencil) (fun _ => ℝ)
+
+private def scalarActual : Realization scalarSignature :=
+  realize scalarSignature (fun _ c A => F[block[A,c]]) (fun e => nomatch e)
+
+private def scalarRejected : Realization scalarSignature :=
+  realize scalarSignature (fun _ _ _ => -10) (fun e => nomatch e)
+
+private abbrev scalarArena : Arena where
+  signature := scalarSignature
+  Law r := ∀ (c : Coeff) (A : Pencil),
+    (∀ z y, (A z *ᵥ y) ⬝ᵥ (A z *ᵥ y) ≤ (z ⬝ᵥ z) * (y ⬝ᵥ y)) →
+    ∀ (a b : Coeff), a ⬝ᵥ a = 1 → b ⬝ᵥ b = 1 → c ⬝ᵥ c = 1 →
+    a ⬝ᵥ c = 0 → b ⬝ᵥ c = 0 →
+    ∀ (J : M4) (ε q t : ℝ), 0 < t → Jᵀ = -J → Jᵀ * J = 1 →
+    (let T := block[A,c]; (1 / 2 : ℝ) • (K[T] + J * K[T] * J) = 0) →
+    8 - F[block[A,a]] - F[block[A,b]] ≤ ε →
+    (∀ d,
+      ((direction d - block[A,a] *ᵥ direction d) ⬝ᵥ
+        (direction d - block[A,a] *ᵥ direction d)) +
+      ((J *ᵥ direction d - block[A,b] *ᵥ direction d) ⬝ᵥ
+        (J *ᵥ direction d - block[A,b] *ᵥ direction d)) ≤ q) →
+    (1 - 3 * (1 + 1 / t) * q + (1 + t) * (8 - F[block[A,a]] - F[block[A,b]]) / 2) *
+      r.readout () c A +
+      ((block[A,c]).trace ^ 2 + (Jᵀ * block[A,c]).trace ^ 2) / 2 ≤ 3 * (1 + t) * ε
+
+private theorem scalar_rejected_law : ¬ scalarArena.Law scalarRejected := by
+  intro h
+  have bad := h testCoeff 0 zero_cap sourceCoeff sourceCoeff source_unit source_unit test_unit
+    source_test_orthogonal source_test_orthogonal witnessJ 8 witnessQ 1 (by norm_num)
+    witness_skew witness_iso (by simp [zero_block]) (by norm_num [zero_block])
+    (by intro d; simpa only [LinearMap.zero_apply, zero_block, Matrix.zero_mulVec, sub_zero, witnessError]
+          using witness_error_le d)
+  norm_num [scalarRejected, realize, zero_block] at bad
+  linarith only [bad, witness_q_ge]
+
+private theorem scalar_dependence : ObservationalDependence scalarSignature scalarActual := by
+  intro role
+  cases role
+  refine ⟨testCoeff, 0, testPencil, ?_⟩
+  change F[block[(0 : Pencil),testCoeff]] ≠ F[block[testPencil,testCoeff]]
+  norm_num [zero_block, test_block, Matrix.trace_one]
+
+private def gramSource : Registration gramArena (type_of% @pointwise_gram_with_test_defect_of_aligned_pencil) where
+  actual := gramActual
+  bridge := Iff.rfl
+  variation := ⟨@pointwise_gram_with_test_defect_of_aligned_pencil, gramRejected, gram_rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    gramArena.Law gramActual gramRejected gram_rejected_law
+  dependence := gram_dependence
+
+def gramAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@pointwise_gram_with_test_defect_of_aligned_pencil) (Realization gramSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment.pointwise_gram_with_test_defect_of_aligned_pencil.audit
+  realizationName := ``gramSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨gramArena⟩
+  objectArena := .source ⟨gramArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source gramArena ⟨gramSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize gramSignature (fun _ p A => Q[block[A,p.2],p.1]) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "arg", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def mixedSource : Registration mixedArena (type_of% @retained_energy_estimate_with_test_defect) where
+  actual := estimateActual
+  bridge := Iff.rfl
+  variation := ⟨@retained_energy_estimate_with_test_defect, estimateRejected, mixed_rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    mixedArena.Law estimateActual estimateRejected mixed_rejected_law
+  dependence := estimate_dependence
+
+def mixedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@retained_energy_estimate_with_test_defect) (Realization estimateSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment.retained_energy_estimate_with_test_defect.audit
+  realizationName := ``mixedSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨mixedArena⟩
+  objectArena := .source ⟨mixedArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source mixedArena ⟨mixedSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize estimateSignature (fun _ _ T => F[T]) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn",
+        "arg", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def scalarSource : Registration scalarArena (type_of% @retained_energy_estimate_with_trace_deficit_of_aligned_pencil) where
+  actual := scalarActual
+  bridge := Iff.rfl
+  variation := ⟨@retained_energy_estimate_with_trace_deficit_of_aligned_pencil, scalarRejected, scalar_rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    scalarArena.Law scalarActual scalarRejected scalar_rejected_law
+  dependence := scalar_dependence
+
+def scalarAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@retained_energy_estimate_with_trace_deficit_of_aligned_pencil) (Realization scalarSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment.retained_energy_estimate_with_trace_deficit_of_aligned_pencil.audit
+  realizationName := ``scalarSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨scalarArena⟩
+  objectArena := .source ⟨scalarArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source scalarArena ⟨scalarSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize scalarSignature (fun _ c A => F[block[A,c]]) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "fn", "arg", "fn", "arg", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
