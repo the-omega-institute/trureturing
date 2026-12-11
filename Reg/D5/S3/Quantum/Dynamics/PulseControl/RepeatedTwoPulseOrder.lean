@@ -73,7 +73,7 @@ def rejected : Realization horizonSignature :=
 
 abbrev arena : Arena where
   signature := horizonSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (n : ℕ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (n : ℕ),
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let C := star (P ^ n) * Q ^ n
@@ -93,7 +93,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  have h := (law i j hi hj 0 0 0).2.1
+  have h := (@law i j hi hj 0 0 0).2.1
   norm_num [rejected, realize] at h
 
 def source_registration : Registration arena (type_of% @repeated_order_geometry) where
@@ -153,7 +153,7 @@ def rejected : Realization areaSignature :=
 
 abbrev arena : Arena where
   signature := areaSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (n : ℕ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (n : ℕ),
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
@@ -168,7 +168,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  have h := (law i j hi hj 0 0 0).2.2.2.2.2.1
+  have h := (@law i j hi hj 0 0 0).2.2.2.2.2.1
   change (2 : ℝ) ≤ 1 - (pulse j 0 * pulse i 0).re ^ 2 at h
   nlinarith [sq_nonneg (pulse j 0 * pulse i 0).re]
 
@@ -228,7 +228,7 @@ def rejected : Realization areaSignature :=
 
 abbrev arena : Arena where
   signature := areaSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ),
     let a := r.readout () ((u, v), α) β
     (-1 < a → a < 1 →
       (orderParameter u v α β / (1 - a ^ 2) = 1 ↔
@@ -236,7 +236,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  have h := law i j hi hj Real.pi Real.pi
+  have h := @law i j hi hj Real.pi Real.pi
   change -1 < (1 / 2 : ℝ) → (1 / 2 : ℝ) < 1 → _ at h
   have ht := (h (by norm_num) (by norm_num)).2
     ⟨Real.cos_pi_div_two, Real.cos_pi_div_two, by norm_num [axisDot, i, j]⟩
@@ -359,7 +359,7 @@ namespace RationalAgreement
 
 abbrev arena : Arena where
   signature := areaSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (rat : ℚ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (rat : ℚ),
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
@@ -373,7 +373,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law zeroPhase := by
   intro law
-  have h := law i j hi hj Real.pi β₀ 0 (by rw [fixture_scalar]; norm_num)
+  have h := @law i j hi hj Real.pi β₀ 0 (by rw [fixture_scalar]; norm_num)
     (by rw [fixture_scalar]; norm_num) (by norm_num [zeroPhase, realize])
   have h₁ := (h.1 1).mpr (by rw [fixture_amplitude]; norm_num)
   have hτ := (fixture_agreement 1).mp h₁
@@ -432,7 +432,7 @@ namespace RationalRange
 
 abbrev arena : Arena where
   signature := areaSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (rat : ℚ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (rat : ℚ),
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
@@ -445,7 +445,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law zeroPhase := by
   intro law
-  have h := law i j hi hj Real.pi β₀ 0 (by rw [fixture_scalar]; norm_num)
+  have h := @law i j hi hj Real.pi β₀ 0 (by rw [fixture_scalar]; norm_num)
     (by rw [fixture_scalar]; norm_num) (by norm_num [zeroPhase, realize])
   have h₄ : (4 : ℝ) ∈ range (maximalChordSq P₀ Q₀) := ⟨1, fixture_maximum⟩
   change range (maximalChordSq P₀ Q₀) = _ at h
@@ -509,7 +509,7 @@ namespace IrrationalAgreement
 
 abbrev arena : Arena where
   signature := areaSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (n : ℕ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ) (n : ℕ),
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
@@ -520,7 +520,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law irrationalPhase := by
   intro law
-  have h := law i j hi hj Real.pi β₀ 2 (by rw [fixture_scalar]; norm_num)
+  have h := @law i j hi hj Real.pi β₀ 2 (by rw [fixture_scalar]; norm_num)
     (by rw [fixture_scalar]; norm_num) irrational_angle
   have h₂ : agreesAt P₀ Q₀ 2 := (fixture_agreement 2).mpr (Or.inl (by
     rw [fixture_parameter, show ((2 : ℕ) : ℝ) * (Real.pi / 2) = Real.pi by ring, Real.sin_pi]
@@ -583,7 +583,7 @@ namespace IrrationalClosure
 
 abbrev arena : Arena where
   signature := areaSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ),
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
@@ -604,7 +604,7 @@ private theorem rejected_law : ¬ arena.Law irrationalPhase := by
     field_simp [Real.pi_ne_zero]
   have hrange := rational_maximal_chord_range hi hj Real.pi β₀ half hlo hhi hr
   change range (maximalChordSq P₀ Q₀) = _ at hrange
-  have h := law i j hi hj Real.pi β₀ hlo hhi irrational_angle
+  have h := @law i j hi hj Real.pi β₀ hlo hhi irrational_angle
   change closure (range (maximalChordSq P₀ Q₀)) = Icc _ _ at h
   rw [hrange, (finite_range _).isClosed.closure_eq, fixture_amplitude] at h
   have h₂ : (2 : ℝ) ∈ Icc (0 : ℝ) (16 * min (1 / 2) (1 / 2) * (1 - min (1 / 2) (1 / 2))) := by
@@ -667,7 +667,7 @@ namespace IrrationalAttainment
 
 abbrev arena : Arena where
   signature := areaSignature
-  Law r := ∀ (u v : ℍ[ℝ]), IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ),
+  Law r := ∀ {u v : ℍ[ℝ]}, IsUnitPure u → IsUnitPure v → ∀ (α β : ℝ),
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
@@ -680,7 +680,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law irrationalPhase := by
   intro law
-  have h := law i j hi hj Real.pi β₀ (by rw [fixture_scalar]; norm_num)
+  have h := @law i j hi hj Real.pi β₀ (by rw [fixture_scalar]; norm_num)
     (by rw [fixture_scalar]; norm_num) (by rw [fixture_amplitude]; norm_num) irrational_angle
   have h₁ := h.1 1 (by rw [fixture_maximum, fixture_amplitude]; norm_num)
   have hγ : (1 / 2 : ℝ) < orderParameter i j Real.pi β₀ / (1 - P₀.re ^ 2) := h₁.1
