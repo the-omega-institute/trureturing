@@ -9,7 +9,7 @@ internal sealed class SchulteTypeBStirlingLogisticDocument : IScribeDocumentDefi
     private const string Owner = "D5/S3/Combinatorics/BinomialBases/SchulteTypeBStirlingLogistic.";
     private const string ProblemSlug = "oeis-a198631-schulte-type-b-stirling-logistic";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/schulte2024a198631");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/schulte2024a198631");
     private const string Quotation = "Conjecture: r(n) = Sum_{k=0..n} A001147(k) * A039755(n, k) * (-1)^k / (k+1) where r(n) = a(n) / A006519(n+1) = (n!) * ([x^n] (2 / (1 + exp(-x)))), for n >= 0. - _Werner Schulte_, Feb 16 2024";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
