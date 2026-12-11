@@ -226,9 +226,7 @@ private theorem forward_counts (p r m : ℕ) [Fact p.Prime] (hm : 0 < m)
     rw [← hab, hz, hw]
     simp [q, hq]
   obtain ⟨t, ht, hT⟩ := translation_finite_order K g
-  have hc : Commute (q • adj S K) (translation K g) := by
-    change (q • adj S K) * translation K g = translation K g * (q • adj S K)
-    rw [Matrix.smul_mul, Matrix.mul_smul, (commute_translation S h1 hi hn K g).eq]
+  have hc := (commute_translation S h1 hi hn K g).smul_left q
   have h := twisted_trace_integral (q • adj S K) (translation K g) m t hm ht hc hT hNorm
   rw [smul_pow, Matrix.smul_mul, Matrix.trace_smul, trace_twist, pow_eq_count] at h
   have h' : IsIntegral ℤ
