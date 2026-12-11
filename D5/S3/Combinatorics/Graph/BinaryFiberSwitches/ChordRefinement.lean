@@ -307,7 +307,9 @@ private theorem left_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
       have := i.isLt
       have := d.isLt
       omega
-    simpa only [hn, ↓reduceIte] using hh
+    have hh' : (finRotate w.k (lowerIndex d i)).val = (lowerIndex d i).val + 1 := by
+      simpa only [hn, ↓reduceIte] using hh
+    exact hh'.trans rfl
   change (if (finRotate d.val i).val = 0 then d else
     lowerIndex d (finRotate d.val i)).val = _
   have hi := i.isLt
@@ -541,6 +543,197 @@ private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
     · rcases Finset.mem_union.mp hx with hx | hx
       · exact Finset.mem_union_left _ (hrr hx)
       · exact Finset.mem_union_right _ ((hrb x hx).resolve_left hne)
+
+/-- The support induced by the selected tagged row and column vertices is
+exactly the simple cycle: there are no additional cross edges. -/
+def InducedCycle (E : U → V → Prop) (w : Cycle U V) : Prop :=
+  ∀ i j, E (w.row i) (w.col j) ↔ j = i ∨ j = finRotate w.k i
+
+/-- Absence of long induced cycles in separately injective bipartite coordinates. -/
+def ChordalSupport (E : U → V → Prop) : Prop :=
+  ∀ w : Cycle U V, 3 ≤ w.k → ¬ InducedCycle E w
+
+private theorem exists_chord {E : U → V → Prop} (hc : ChordalSupport E)
+    (w : Cycle U V) (hk : 3 ≤ w.k) (ha : CycleAllowed E w) :
+    ∃ i j, E (w.row i) (w.col j) ∧ j ≠ i ∧ j ≠ finRotate w.k i := by
+  classical
+  by_contra hn
+  apply hc w hk
+  intro i j
+  constructor
+  · intro he
+    by_cases hji : j = i
+    · exact Or.inl hji
+    · by_cases hjr : j = finRotate w.k i
+      · exact Or.inr hjr
+      · exact (hn ⟨i,j,he,hji,hjr⟩).elim
+  · rintro (rfl | rfl)
+    · exact (ha i).1
+    · exact (ha i).2
+
+private def translateCycle (w : Cycle U V) (a : Fin w.k) : Cycle U V where
+  k := w.k
+  minimum := w.minimum
+  row i := w.row (finCycle a i)
+  col i := w.col (finCycle a i)
+  row_injective := w.row_injective.comp (finCycle a).injective
+  col_injective := w.col_injective.comp (finCycle a).injective
+
+private theorem translated_blue (w : Cycle U V) (a i : Fin w.k) :
+    (translateCycle w a).col (finRotate w.k i) =
+      w.col (finRotate w.k (finCycle a i)) := by
+  haveI := a.neZero
+  apply congrArg w.col
+  change finCycle a (finRotate w.k i) = finRotate w.k (finCycle a i)
+  simp only [finCycle_apply, finRotate_apply]
+  exact add_right_comm i 1 a
+
+private theorem translated_cells (w : Cycle U V) (a : Fin w.k) :
+    cells (translateCycle w a) = cells w := by
+  classical
+  have hr : red (translateCycle w a) = red w := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hx
+      exact Finset.mem_image.mpr ⟨finCycle a i,Finset.mem_univ _,hi⟩
+    · intro hx
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hx
+      refine Finset.mem_image.mpr ⟨(finCycle a).symm i,Finset.mem_univ _,?_⟩
+      simpa only [translateCycle, Equiv.apply_symm_apply] using hi
+  have hb : blue (translateCycle w a) = blue w := by
+    have hp (i : Fin w.k) :
+        ((translateCycle w a).row i,(translateCycle w a).col (finRotate w.k i)) =
+          (w.row (finCycle a i),w.col (finRotate w.k (finCycle a i))) :=
+      Prod.ext rfl (translated_blue w a i)
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hx
+      exact Finset.mem_image.mpr ⟨finCycle a i,Finset.mem_univ _,(hp i).symm.trans hi⟩
+    · intro hx
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hx
+      refine Finset.mem_image.mpr ⟨(finCycle a).symm i,Finset.mem_univ _,?_⟩
+      have hh := hp ((finCycle a).symm i)
+      simp only [Equiv.apply_symm_apply] at hh
+      exact hh.trans hi
+  exact congrArg₂ Finset.union hr hb
+
+private theorem allowed_cell {E : U → V → Prop} {w : Cycle U V}
+    (ha : CycleAllowed E w) {x : U × V} (hx : x ∈ cells w) : E x.1 x.2 := by
+  classical
+  rcases Finset.mem_union.mp hx with hx | hx <;>
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+  · exact (ha i).1
+  · exact (ha i).2
+
+private theorem cut_allowed {E : U → V → Prop} {w L R : Cycle U V} {e : U × V}
+    (h : ChordCut w L R e) (ha : CycleAllowed E w) (he : E e.1 e.2) :
+    CycleAllowed E L ∧ CycleAllowed E R := by
+  have hl (x : U × V) (hx : x ∈ red L) : E x.1 x.2 := by
+    rcases h.left_red x hx with rfl | hw
+    · exact he
+    · exact allowed_cell ha (Finset.mem_union_left _ hw)
+  have hr (x : U × V) (hx : x ∈ blue R) : E x.1 x.2 := by
+    rcases h.right_blue x hx with rfl | hw
+    · exact he
+    · exact allowed_cell ha (Finset.mem_union_right _ hw)
+  exact ⟨fun i => ⟨hl _ (red_mem L i),
+      allowed_cell ha (Finset.mem_union_right _ (h.left_blue (blue_mem L i)))⟩,
+    fun i => ⟨allowed_cell ha (Finset.mem_union_left _ (h.right_red (red_mem R i))),
+      hr _ (blue_mem R i)⟩⟩
+
+/-- Every allowed alternating native cycle factors into strict rectangle moves
+when the support has no induced cycle of length at least six. -/
+theorem cycle_refines [Fintype U] [Fintype V] (E : U → V → Prop)
+    (hc : ChordalSupport E) (w : Cycle U V) (M : Table U V) (p : Bool)
+    (ha : CycleAllowed E w) (hp : Alternating w M p) (hs : Supported E M) :
+    RectangleReach E M (flip w M) := by
+  classical
+  have all : ∀ n, ∀ (w : Cycle U V), w.k = n → ∀ (M : Table U V) (p : Bool),
+      CycleAllowed E w → Alternating w M p → Supported E M →
+      RectangleReach E M (flip w M) := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro w hw M p ha hp hs
+      by_cases hk : w.k = 2
+      · exact rectangle_flip hk ha hp hs
+      have hk3 : 3 ≤ w.k := by have := w.minimum; omega
+      obtain ⟨a,b,he,hba,hbr⟩ := exists_chord hc w hk3 ha
+      let t := translateCycle w a
+      let z : Fin w.k := ⟨0, by omega⟩
+      let d : Fin w.k := (finCycle a).symm b
+      have hzero : finCycle a z = a := by
+        haveI := a.neZero
+        simp [finCycle_apply, z]
+      have hdz : d ≠ z := by
+        intro h
+        have hh := congrArg (finCycle a) h
+        simp only [d, Equiv.apply_symm_apply, hzero] at hh
+        exact hba hh
+      have hdr : d ≠ finRotate w.k z := by
+        intro h
+        have hh := congrArg (finCycle a) h
+        have ht := congrArg (fun j => w.col j) hh
+        have hcomm : finCycle a (finRotate w.k z) = finRotate w.k a := by
+          haveI := a.neZero
+          rw [finRotate_apply, finCycle_apply, finRotate_apply]
+          change z + 1 + a = a + 1
+          simp [z, add_comm]
+        have hbad : b = finRotate w.k a := by
+          simpa only [d, Equiv.apply_symm_apply, hcomm] using hh
+        exact hbr hbad
+      have hd : 2 ≤ d.val := by
+        have hrz := rotate_val (by omega : 0 < w.k) z
+        have hzval : z.val = 0 := rfl
+        have hrot : (finRotate w.k z).val = 1 := by
+          simp only [hzval] at hrz
+          split_ifs at hrz <;> omega
+        by_contra hn
+        have hcases : d.val = 0 ∨ d.val = 1 := by omega
+        rcases hcases with hh | hh
+        · exact hdz (Fin.ext (hh.trans hzval.symm))
+        · exact hdr (Fin.ext (hh.trans hrot.symm))
+      have hat : CycleAllowed E t := by
+        intro i
+        refine ⟨(ha (finCycle a i)).1,?_⟩
+        change E (w.row (finCycle a i)) ((translateCycle w a).col (finRotate w.k i))
+        rw [translated_blue w a i]
+        exact (ha (finCycle a i)).2
+      have hpt : Alternating t M p := by
+        intro i
+        refine ⟨(hp (finCycle a i)).1,?_⟩
+        change M (w.row (finCycle a i)) ((translateCycle w a).col (finRotate w.k i)) = !p
+        rw [translated_blue w a i]
+        exact (hp (finCycle a i)).2
+      let L := initialLeft t d hd
+      let R := initialRight t d hd
+      have hcut := initial_cut t d hd
+      have hechord : E (t.row z) (t.col d) := by
+        simpa only [t, translateCycle, d, Equiv.apply_symm_apply, hzero] using he
+      obtain ⟨hal,har⟩ := cut_allowed hcut hat hechord
+      have hL : L.k < n := by change d.val < n; have := d.isLt; omega
+      have hR : R.k < n := by
+        change w.k - d.val + 1 < n
+        have := d.isLt
+        omega
+      have hf : flip t M = flip w M := by
+        funext a b
+        simp only [Transportation.SupportedBooleanCycles.flip, t, translated_cells]
+      rcases binary_safe_chord_split hcut hpt with horder | horder
+      · have hl := ih L.k hL L rfl M p hal horder.1 hs
+        have hr := ih R.k hR R rfl (flip L M) p har horder.2.1 (flip_supported hal hs)
+        rw [← hf, ← horder.2.2]
+        exact hl.trans hr
+      · have hr := ih R.k hR R rfl M p har horder.1 hs
+        have hl := ih L.k hL L rfl (flip R M) p hal horder.2.1 (flip_supported har hs)
+        rw [← hf, ← horder.2.2]
+        exact hr.trans hl
+  exact all w.k w rfl M p ha hp hs
+
+#print axioms binary_safe_chord_split
+#print axioms cycle_refines
 
 end
 end D5.S3.Combinatorics.Graph.BinaryFiberSwitches
