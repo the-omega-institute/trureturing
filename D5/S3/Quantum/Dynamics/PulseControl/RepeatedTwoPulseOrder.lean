@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Dynamics/RepeatedTwoPulseOrder
+/- GID: D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseOrder
    generality: I
-   mirror-B: D5/B/S3/Quantum/Dynamics/RepeatedTwoPulseOrder
+   mirror-B: D5/B/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseOrder
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
@@ -13,7 +13,7 @@ import Mathlib.Tactic.LinearCombination
 
 /-! # Quaternion geometry of repeated pulse orders -/
 
-namespace D5.S3.Quantum.Dynamics.RepeatedTwoPulseOrder
+namespace D5.S3.Quantum.Dynamics.PulseControl.RepeatedTwoPulseOrder
 
 open Quaternion TwoPulseOrder D5.S3.Quantum.AURICOmega.UnitQuaternionPolar
 
@@ -311,4 +311,4 @@ theorem phase_amplitude_eq_one_iff {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : Is
 
 end
 
-end D5.S3.Quantum.Dynamics.RepeatedTwoPulseOrder
+end D5.S3.Quantum.Dynamics.PulseControl.RepeatedTwoPulseOrder
