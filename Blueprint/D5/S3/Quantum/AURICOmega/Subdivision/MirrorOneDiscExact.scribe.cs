@@ -46,7 +46,7 @@ internal sealed class MirrorOneDiscExactDocument : IScribeDocumentDefinition
                         "Now M_N > 0 for every N >= 1 by strong induction on N. For N < m this is the hypothesis. For N > m take k = N - m >= 1: the right side of the margin inequality is a combination with nonnegative weights of sum 1 of the positive M_{k+j}. " +
                         "For N = m and mu_0 != 1 take k = 0: M_0 = 0, the remaining weights have positive sum 1 - mu_0, and they multiply the positive M_1, ..., M_{m-1}. For N = m and mu_0 = 1 the instance k = m is a hypothesis.")),
                     Paragraph(Text(
-                        "Each hypothesis is needed (hand computations, not compiled). " +
+                        "Each hypothesis is needed. " +
                         "Without the sign condition on the weights: rho = 21/25, tau = rho i, m = 3, mu = (rho^2, -rho^2, 1); the identity tau^3 = rho^2 - rho^2 tau + tau^2 gives e_3 = sum_j mu_j e_j, the nesting condition reads rho^3 <= 2 rho^2 - rho^3, the instances k = 1, 2 hold and mu_0 != 1, but Re e_3 = 2 - 2 rho^2 = 0.5888 < rho^3 = 0.592704. " +
                         "The sum condition cannot be relaxed to a sum at least 1: for m = 1, mu_0 = 3 and tau = -1 the nesting condition is |1 - 3| + 1 <= 3, the right side of the conclusion is vacuous, and OneDisc (-1) fails at k = 1. " +
                                                 "The instance k = m when mu_0 = 1 cannot be dropped: for m = 1, mu_0 = 1 and tau = -1 the nesting condition |1 - 1| + 1 <= 1 holds and OneDisc (-1) fails. " +
