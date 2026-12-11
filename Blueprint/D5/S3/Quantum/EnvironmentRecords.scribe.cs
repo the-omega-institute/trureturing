@@ -1980,6 +1980,67 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy "
                     + "in nats. At maximal distance this makes the order (log D)/D necessary. "
                     + "The proof and formalization target are in request #1340.")))),
+            new DocumentBlock.Section(H("Hidden process differences under two local observations"), Blocks(
+                Paragraph(Text(
+                    "A channel family with common output dimension d can hide at most d²−d independent Hermitian "
+                    + "output differences under a bipartite isometric encoding. The differences are evaluated at the "
+                    + "same input and spanned over all input operators. A maximal matrix-rank code vector gives "
+                    + "an injective map into the joint range of the two local observations.")),
+                Paragraph(Text(
+                    "At equality the code admits an orthonormal basis with pairwise orthogonal supports on each "
+                    + "share. The channel family can attain this capacity exactly when its output populations "
+                    + "agree in some common orthonormal basis. The criterion applies to families of nonunital "
+                    + "channels. A qutrit example at the dimension bound fails the criterion even though it "
+                    + "contains no fully hidden logical qubit.")),
+                Paragraph(Text(
+                    "For qutrit outputs encoded into two qubits, the two local observations can hide the channel "
+                    + "family exactly when the whole difference space is real symmetric in one orthonormal qutrit "
+                    + "basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every "
+                    + "other excluded line gives a two-dimensional hidden space. Request #1975 records the "
+                    + "proofs for these two encoding regimes.")))),
+            new DocumentBlock.Section(H("Limits of three-party purity tests for four-party records"), Blocks(
+                Paragraph(Text(
+                    "Two-copy swap measurements give marginal purities. After including a purifier, the "
+                    + "four-party purity hull is strictly contained in the polytope given by every three-party "
+                    + "coarsening and the full five-party shadow inequalities. An explicit rational point "
+                    + "passes all ten coarsenings and the shadow inequalities. Audenaert's two-norm inequality "
+                    + "excludes a neighborhood of the point, and fifteen active constraints give a linear "
+                    + "inequality with a certified gap of at least 1/25.")),
+                Paragraph(Text(
+                    "For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD ≤ τ_AB. "
+                    + "The coefficient 1 is optimal. For finite states the optimal coefficient at fixed ranks "
+                    + "b of the B marginal and r of the global state is 1−1/(br). "
+                    + "The proof bounds overlaps between pairs of pure states using partial traces and exterior squares. "
+                    + "A rational point passes the grouped and shadow tests with τ_AB=0 and a left-hand side of 2/5.")),
+                Paragraph(Text(
+                    "For five pure parties with all one-party purities tending to zero, the possible "
+                    + "limits of the ten pair purities p_ij satisfy exactly Σ_{i<j} √p_ij ≤ 1. "
+                    + "Spectral projections of different pair marginals become orthogonal on the state. "
+                    + "Locally labelled superpositions of GHZ partition states realize every allowed limit. "
+                    + "The corresponding face of the closed convex hull is the simplex Σ_{i<j} p_ij ≤ 1.")),
+                Paragraph(Text(
+                    "The five-party partition polytope has 52 vertices and 1,463 facets in 43 permutation orbits. "
+                    + "Two independent exact enumerations agree on the facet rows. The symmetric facet "
+                    + "Σ_i p_i − Σ_{i<j} p_ij ≤ 1 holds in every finite dimension by measuring local eigenbases "
+                    + "and bounding the single and double collision probabilities.")),
+                Paragraph(Text(
+                    "For every five-party pure state in finite local dimensions, Σ_i p_i plus the sum of off-cycle "
+                    + "pair purities minus three times the sum of on-cycle pair purities is at most three. "
+                    + "Refining each local two-copy swap by equality in its marginal eigenbasis gives three outcomes. "
+                    + "Squared matrix entries and an integer inequality on the 122 even outcomes give the proof. "
+                    + "The symmetric and cycle inequalities define 13 facets of the closed quantum purity hull.")),
+                Paragraph(Text(
+                    "Five-party pure states with at most five nonzero amplitudes in an orthonormal product basis "
+                    + "have purity vectors in the partition polytope. For six parties a four-amplitude state "
+                    + "violates a partition facet by 1/4. Request #1977 gives the constructions, proof scopes "
+                    + "and exact certificates.")),
+                Paragraph(Text(
+                    "On a face where one cut has purity one, the hull is the convex hull of products of "
+                    + "the smaller purity vectors on its two blocks. A purity defect at most δ implies "
+                    + "distance at most 2√δ in the supremum norm to that face. The binary purity vectors "
+                    + "in every party count are exactly the partition signatures obtained by products of "
+                    + "generalized GHZ states in the large local dimension limit. Request #1977 gives "
+                    + "the proofs and the exact arithmetic certificate.")))),
             new DocumentBlock.Section(H("Conditional information cost of hidden channel separation"), Blocks(
                 Paragraph(Text(
                     "For arbitrary channels of input dimension D sharing the normalized paired Choi "
@@ -2075,7 +2136,11 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "middle marginals with different supports. For the root-distance bound, "
                     + "consecutive bands are grouped before comparing the two spectral bases. "
                     + "A Hilbert–Schmidt square estimate controls the sum of spectral switches. "
-                    + "A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
+                    + "Grouping frequency triangles before taking the trace norm gives another root term "
+                    + "h(1+log(2+log₊(1/h)))² in the upper bound. A nine-dimensional middle system shows "
+                    + "that a term of smaller order than h cannot suffice alongside ε^(2/3). For rank-one "
+                    + "middle reflections of a product sector, including independent direct sums, a term "
+                    + "of order h suffices. A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
                     + "even with different middle weights and tensor layouts. Request #1942 records the proofs.")),
                 Paragraph(Text(
                     "If every Markov sector of both states has a one-dimensional tensor factor, "

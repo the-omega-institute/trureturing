@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
+    inputs:
+      mirror_tag:
+        description: Verify and promote an already published Truth mirror
+        type: string
+        required: false
   workflow_run:
     workflows: [Report Release Publish]
     types: [completed]
@@ -49,13 +54,20 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/truth-mirror.py
             /.github/scripts/release-deployment.cjs
           persist-credentials: false
-      - name: Pin the published report source
+      - name: Pin the source for Truth publication
         id: pin
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/actions/lean-cache-shards/pin-source.py --published report
+          MIRROR_TAG: ${{ inputs.mirror_tag }}
+        run: |
+          if [[ -n "$MIRROR_TAG" ]]; then
+            python3 -I .github/scripts/truth-mirror.py pin
+          else
+            python3 .github/actions/lean-cache-shards/pin-source.py --published report
+          fi
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
@@ -94,6 +106,7 @@ jobs:
           path: truth-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /Meta/scoped-report-workspace/mise.toml
           persist-credentials: false
@@ -102,7 +115,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
+          MIRROR_TAG: ${{ inputs.mirror_tag }}
         run: |
+          if [[ -n "$MIRROR_TAG" ]]; then
+            printf 'existing=%s\n' "$MIRROR_TAG" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Check out the pinned Truth publisher
         if: steps.reports.outputs.existing == ''
@@ -208,7 +226,8 @@ jobs:
     environment:
       name: truth-release
       deployment: false
-    timeout-minutes: 60
+    # Leave time for the installation quota to reset before publication resumes.
+    timeout-minutes: 125
     permissions:
       actions: read
       contents: write
@@ -222,6 +241,7 @@ jobs:
           path: truth-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
             /.github/scripts/install-tools.py

@@ -105,7 +105,7 @@ private theorem normalizedOuter_log_convex {γ c : ℝ} (hγ : 0 < γ) (hc : c �
     Real.log_mul (by positivity) h2.ne', Real.log_pow]
   ring
 
-private def extendedOuterTriangle : Set (ℝ × ℝ) :=
+def extendedOuterTriangle : Set (ℝ × ℝ) :=
   {z | 0 ≤ z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
 
 private def outerDomain : Set (ℝ × (ℝ × ℝ)) :=
@@ -153,7 +153,7 @@ private theorem outerHessian_continuousAt {γ c : ℝ} {z d : ℝ × ℝ}
   exact (by simpa [lineHessian, shuffle, f, Prod.smul_mk] using
     (line_second_eq_second_frechet outerDomain_open hSmooth hp ((0 : ℝ), p.2.2)).symm)
 
-private theorem le_on_extended_outer_triangle {f g : (ℝ × ℝ) → ℝ} {z : ℝ × ℝ}
+theorem le_on_extended_outer_triangle {f g : (ℝ × ℝ) → ℝ} {z : ℝ × ℝ}
     (hz : z ∈ extendedOuterTriangle) (hf : ContinuousAt f z) (hg : ContinuousAt g z)
     (h : ∀ y ∈ openUnitTriangle, f y ≤ g y) : f z ≤ g z := by
   let q : ℝ × ℝ := (1 / 3, 2 / 3)
@@ -205,7 +205,7 @@ private theorem normalizedOuter_hessian_floor {γ c : ℝ} (hγ : 0 < γ) (hc : 
     _ ≤ _ := mul_le_mul_of_nonneg_left hFloor (by positivity)
 
 
-private theorem normalizedOuter_hessian_floor_extended {γ c : ℝ}
+theorem normalizedOuter_hessian_floor_extended {γ c : ℝ}
     (hγ : 0 < γ) (hc : c ∈ Icc 0 1) {z : ℝ × ℝ} (hz : z ∈ extendedOuterTriangle)
     (d : ℝ × ℝ) :
     3 * γ * euclideanSquare d / (8 * z.2 ^ 2 * (z.2 - z.1)) ≤
@@ -222,12 +222,12 @@ private theorem normalizedOuter_hessian_floor_extended {γ c : ℝ}
   exact le_on_extended_outer_triangle hz hFloor hHessian
     (fun _ hy => normalizedOuter_hessian_floor hγ hc hy d)
 
-private def outerQuadratic (g : ℝ) (h : ℝ × ℝ) : ℝ :=
+def outerQuadratic (g : ℝ) (h : ℝ × ℝ) : ℝ :=
   6 * h.2 ^ 2 / g + 4 * h.2 * (h.2 - h.1) / g ^ 2 + 2 * (h.2 - h.1) ^ 2 / g ^ 3
 
 private def unitDirections : Set (ℝ × ℝ) := {h | h.1 ^ 2 + h.2 ^ 2 = 1}
 
-private theorem outerQuadratic_gap_difference {g : ℝ} (hg : 0 < g) (h : ℝ × ℝ) :
+theorem outerQuadratic_gap_difference {g : ℝ} (hg : 0 < g) (h : ℝ × ℝ) :
     outerQuadratic g h - outerQuadratic 1 h =
       ((1 - g) / g ^ 3) *
         (6 * (g * h.2 + (1 + g) * (h.2 - h.1) / 3) ^ 2 +
@@ -308,7 +308,7 @@ private theorem affine_inv_deriv (a x t : ℝ) (h : a + t * x ≠ 0) :
   convert hA.inv h using 1
   simp [div_eq_mul_inv, inv_pow]
 
-private theorem reciprocal_product_line_hessian {u g : ℝ} (hu : 0 < u) (hg : 0 < g) (x η : ℝ) :
+theorem reciprocal_product_line_hessian {u g : ℝ} (hu : 0 < u) (hg : 0 < g) (x η : ℝ) :
     iteratedDeriv 2 (fun t : ℝ => ((u + t * x)⁻¹) ^ 2 * (g + t * η)⁻¹) 0 =
       6 * x ^ 2 / (u ^ 4 * g) + 4 * x * η / (u ^ 3 * g ^ 2) +
         2 * η ^ 2 / (u ^ 2 * g ^ 3) := by
@@ -346,7 +346,7 @@ private theorem reciprocal_product_line_hessian {u g : ℝ} (hu : 0 < u) (hg : 0
   ring
 
 
-private theorem outerHessian_at_gap {u v : ℝ} (hv : 0 < v) (huv : u < v) (h : ℝ × ℝ) :
+theorem outerHessian_at_gap {u v : ℝ} (hv : 0 < v) (huv : u < v) (h : ℝ × ℝ) :
     lineHessian (limitingCost 0 0 1) (u, v) h =
       (v ^ 5)⁻¹ * outerQuadratic ((v - u) / v) h := by
   let g := v - u
@@ -418,7 +418,7 @@ private theorem strict_of_gap_or_depth {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) 
 private def extendedDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | p.1 ∈ extendedOuterTriangle ∧ p.2 ∈ unitDirections}
 
-private def outerCompactDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
+def outerCompactDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | 0 ≤ p.1.1 ∧ δ ≤ p.1.2 - p.1.1 ∧ p.1.2 ≤ 1 ∧ p.2 ∈ unitDirections}
 
 private theorem outerCompactDirections_subset {δ : ℝ} (hδ : 0 < δ) :
@@ -426,7 +426,7 @@ private theorem outerCompactDirections_subset {δ : ℝ} (hδ : 0 < δ) :
   rintro p ⟨hu, hg, hv, hd⟩
   exact ⟨⟨hu, sub_pos.mp (hδ.trans_le hg), hv⟩, hd⟩
 
-private theorem outerCompactDirections_compact {δ : ℝ} (hδ : 0 < δ) :
+theorem outerCompactDirections_compact {δ : ℝ} (hδ : 0 < δ) :
     IsCompact (outerCompactDirections δ) := by
   let X := (ℝ × ℝ) × (ℝ × ℝ)
   have hClosed : IsClosed (outerCompactDirections δ) :=
@@ -564,7 +564,7 @@ private theorem optimalOuterHessian_tendsto {γ : ℝ} (hγ : 0 < γ) :
   exact ((hMinimum.tendsto 0).mono_left nhdsWithin_le_nhds).congr'
     (hNear.mono fun _ hc => hAgree hc)
 
-private theorem normalizeCost_pureOuter (γ c : ℝ) :
+theorem normalizeCost_pureOuter (γ c : ℝ) :
     normalizeCost 0 0 γ c = normalizedOuter γ c := by
   funext z
   simp [normalizeCost, normalizedOuter]

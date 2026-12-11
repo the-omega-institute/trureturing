@@ -61,12 +61,14 @@ def residual (a b θ : ℝ) : M₂ := product a b θ * rotation (-halfAngle a b 
 def spinProduct (a b θ : ℝ) : SL2CLorentzCover4D.SL2C :=
   rotY θ * boostZ b * rotY (-θ) * boostZ a
 
-private theorem center_sub_amplitude (a b : ℝ) :
+/-- Subtracting the signed amplitude from the center gives the cosh of the half-difference. -/
+theorem center_sub_amplitude (a b : ℝ) :
     center a b - amplitude a b = cosh ((a - b) / 2) := by
   rw [show (a - b) / 2 = a / 2 - b / 2 by ring, cosh_sub]
   rfl
 
-private theorem center_add_amplitude (a b : ℝ) :
+/-- Adding the signed amplitude to the center gives the cosh of the half-sum. -/
+theorem center_add_amplitude (a b : ℝ) :
     center a b + amplitude a b = cosh ((a + b) / 2) := by
   rw [show (a + b) / 2 = a / 2 + b / 2 by ring, cosh_add]
   rfl

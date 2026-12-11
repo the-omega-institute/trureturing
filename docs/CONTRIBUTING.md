@@ -120,6 +120,8 @@ existing `Preregister: <exact target>` and `Research unit: <exact target>` title
 and the relevant research workflow's body fields.
 [Research workflow](../skills/autonomous-research/SKILL.md#3-preregister-probes-and-choose-one-unit)
 
+When preparing a research assignment, use the brief for the work being assigned. [Probe brief](probe-brief.md) · [Implementation brief](implementation-brief.md) · [Deposit brief](deposit-brief.md)
+
 Start with provenance and identify the affected path, declaration or workflow.
 For a bug, include the commit, environment, smallest reproducing command or input,
 expected behavior and observed output or exit code. For a mathematical mismatch,
@@ -443,6 +445,70 @@ Run the installed WorktreeContract tests from the repository root. Append `TEST_
 make test-project TEST_PROJECT=tools/tests/StrataLint.WorktreeContract.Tests/StrataLint.WorktreeContract.Tests.csproj
 ```
 
+### Test the Truth project
+
+Run Scribe’s released Truth tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/Trureturing.Truth.Tests/Trureturing.Truth.Tests.csproj
+```
+
+### Test the LeanCacheScript project
+
+Run the installed LeanCacheScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj
+```
+
+### Test the ArchitectureTests project
+
+Run the installed ArchitectureTests tests from the repository root. The project uses the independent Admission pin in `Meta/architecture-test-project/mise.toml`. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj
+```
+
+### Test the WorkflowScript project
+
+Run the installed WorkflowScript tests from the repository root. The historical suite returns nonzero with 23 failing cases. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj
+```
+
+### Test the Scribe project
+
+The release-verification tests compile Scribe's embedded manifest verifier. Install the pinned compiler with `rustup toolchain install 1.95.0 --profile minimal`. Run the released Scribe renderer tests against the calling checkout. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Scribe.Tests/StrataLint.Scribe.Tests.csproj
+```
+
+### Test the ScriptTests project
+
+Run the installed ScriptTests tests from the repository root. The historical suite returns nonzero with eight failing cases. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj
+```
+
+### Test the CoreTests project
+
+Run the full installed StrataLint.Tests project from the repository root. The full suite runs 1,737 cases and preserves the source test exit status. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Tests/StrataLint.Tests.csproj
+```
+
+### Test the Lean project
+
+Run the full installed StrataLint.Lean.Tests project from the repository root. The full suite runs 111 cases and preserves the source test exit status. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Lean.Tests/StrataLint.Lean.Tests.csproj
+```
+
 ### Test the full managed solution
 
 Run these commands from the root of the host checkout whose fixture inputs
@@ -700,6 +766,8 @@ generation uses its separate full-corpus path.
 Keep each PR focused. [Current policy](../CLAUDE.md#75-base-判官永久禁令与-sl-030-边界)
 
 After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
+
+To refresh the Git option tables used by SL-030, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE` with `TREE` set to the rule's source checkout. To compare the checked-in C# table with this machine's Git, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE --check`. A difference prints a unified diff and exits with status 1.
 permits a coherent PR to include both content and its checking rules. FILEMAP
 still selects each path's required checks; mixed scope waives none. Different
 classifications for `README.md` and this guide do not themselves require
@@ -741,7 +809,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.HeaderScript.Tests`, `StrataLint.InstructionContract.Tests`, `StrataLint.Cache.Tests`, `StrataLint.Cache.Native.Tests`, `StrataLint.Cache.Release.Tests`, `StrataLint.PlaybookScript.Tests`, `StrataLint.DeclaredTemplate.Tests`, `StrataLint.CliIntegration.Tests`, `StrataLint.LeanReportScript.Tests` or `StrataLint.WorktreeContract.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.HeaderScript.Tests`, `StrataLint.InstructionContract.Tests`, `StrataLint.Cache.Tests`, `StrataLint.Cache.Native.Tests`, `StrataLint.Cache.Release.Tests`, `StrataLint.PlaybookScript.Tests`, `StrataLint.DeclaredTemplate.Tests`, `StrataLint.CliIntegration.Tests`, `StrataLint.LeanReportScript.Tests`, `StrataLint.WorktreeContract.Tests`, `Trureturing.Truth.Tests`, `StrataLint.LeanCacheScript.Tests`, `StrataLint.ArchitectureTests`, `StrataLint.WorkflowScript.Tests`, `StrataLint.Scribe.Tests`, `StrataLint.ScriptTests`, `StrataLint.Tests` or `StrataLint.Lean.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj

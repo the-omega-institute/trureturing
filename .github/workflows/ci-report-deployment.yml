@@ -2,7 +2,8 @@ name: Track report publisher deployment
 
 on:
   schedule:
-    - cron: '2-59/5 * * * *'
+    - cron: '2 * * * *'
+    - cron: '7-59/5 * * * *'
   workflow_run:
     workflows: ['Report Release Publish']
     types: [in_progress, completed]
@@ -68,3 +69,29 @@ jobs:
         with:
           path: ${{ runner.temp }}/report-observer
           key: report-deployment-members-v1-${{ github.run_id }}
+
+  release-assets:
+    name: Clear stalled Release asset uploads
+    if: >-
+      github.event_name == 'schedule' && github.event.schedule == '2 * * * *' &&
+      github.repository == 'the-omega-institute/trureturing' &&
+      github.ref == 'refs/heads/dev' && github.ref_protected
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: release-asset-cleanup
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/release-asset-cleanup.py
+          persist-credentials: false
+      - name: Check asset lists and clear confirmed reservations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .github/scripts/release-asset-cleanup.py --apply

@@ -220,20 +220,66 @@ class ReportReaderTest(unittest.TestCase):
                     "isDraft": False, "isPrerelease": False, "publishedAt": day, **values}
         unrelated = release("b", "2")
         expected = release("a", "1")
-        pages = [{"data": {"repository": {"releases": {"nodes": nodes}}}} for nodes in (
-            [release("e", "5", isDraft=True), release("f", "6", isPrerelease=True)],
-            [release("c", "4", tagName="other"), unrelated, expected],
-        )]
-        with patch.object(reader.subprocess, "check_output", side_effect=[json.dumps(pages), "diverged", "ahead"]):
-            self.assertEqual(reader.select_release("owner/repo", "d" * 40), (expected, None))
-        # A retry can follow a failed publish job even after a newer source was released.
-        # Releases are ordered by publication time, which can differ from commit order.
-        with patch.object(reader.subprocess, "check_output", side_effect=[json.dumps(pages), "ahead", "behind"]):
-            self.assertEqual(reader.select_release("owner/repo", "d" * 40, retry=True), (None, expected))
-        with patch.object(reader.subprocess, "check_output", return_value=json.dumps(pages)):
-            self.assertEqual(reader.select_release("owner/repo", "b" * 40, retry=True), (None, unrelated))
-        with patch.object(reader.subprocess, "check_output", side_effect=[json.dumps(pages), "diverged", "ahead"]):
-            self.assertEqual(reader.select_release("owner/repo", "d" * 40, retry=True), (expected, None))
+        pages = [
+            {"releases": {"nodes": [release("e", "5", isDraft=True), release("f", "6", isPrerelease=True)],
+                          "pageInfo": {"hasNextPage": True, "endCursor": "p2"}}},
+            {"releases": {"nodes": [release("c", "4", tagName="other"), unrelated, expected],
+                          "pageInfo": {"hasNextPage": False, "endCursor": None}}},
+        ]
+
+        def compare(left, right):
+            return {f"r{i}": {"tagCommit": row["tagCommit"], "tag": {"compare": {"status": status}}}
+                    for i, (row, status) in enumerate(zip((unrelated, expected), (left, right)))}
+
+        with patch.object(reader, "history_query", side_effect=pages + [compare("DIVERGED", "AHEAD")]) as query:
+            self.assertEqual(reader.select_release("owner/repo", "d"*40), (expected, None))
+            self.assertEqual(query.call_args_list[1].kwargs, {"endCursor": "p2"})
+        with patch.object(reader, "history_query", side_effect=pages + [compare("AHEAD", "BEHIND")]):
+            self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (None, expected))
+        with patch.object(reader, "history_query", side_effect=pages):
+            self.assertEqual(reader.select_release("owner/repo", "b"*40, retry=True), (None, unrelated))
+        with patch.object(reader, "history_query", side_effect=pages + [compare("DIVERGED", "AHEAD")]):
+            self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (expected, None))
+
+    def test_recheck_fetches_later_batches_only_when_needed(self):
+        source = "f"*40
+        releases = [dict(tagName=f"truth-release-{n:064x}", tagCommit={"oid": f"{n:040x}"}) for n in range(21)]
+        first = {f"r{i}": {"tagCommit": r["tagCommit"], "tag": {"compare": {"status": "AHEAD"}}}
+                 for i, r in enumerate(releases[:20])}
+        second = {"r0": {"tagCommit": releases[-1]["tagCommit"], "tag": {"compare": {"status": "BEHIND"}}}}
+        with patch.object(reader, "published_truth_releases", return_value=releases):
+            with patch.object(reader, "history_query", side_effect=[first]):
+                self.assertEqual(reader.select_release("owner/repo", source), (releases[0], None))
+            with patch.object(reader, "history_query", side_effect=[first, second]):
+                self.assertEqual(reader.select_release("owner/repo", source, retry=True), (None, releases[-1]))
+            with patch.object(reader, "history_query", side_effect=[first, {"r0": None}]):
+                with self.assertRaisesRegex(ValueError, "tag changed"):
+                    reader.select_release("owner/repo", source, retry=True)
+
+    def test_comparison_retries_throttling_and_propagates_permission_failure(self):
+        ok = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"data":{"repository":{"r0":1}}}', b'')
+        throttled = subprocess.CompletedProcess([], 1, b'HTTP/2.0 403 Forbidden\r\nRetry-After: 2\r\n\r\n{}',
+                                               b'gh: API rate limit exceeded for installation (HTTP 403)')
+        denied = subprocess.CompletedProcess([], 1, b'HTTP/2.0 403 Forbidden\r\n\r\n{}',
+                                            b'gh: Resource not accessible by integration (HTTP 403)')
+        graphql_limited = subprocess.CompletedProcess(
+            [], 1, b'HTTP/2.0 200 OK\r\nRetry-After: 2\r\n\r\n{"errors":[{"type":"RATE_LIMITED"}]}',
+            b'gh: GraphQL API rate limit exceeded')
+        for error in (throttled, graphql_limited, subprocess.CompletedProcess([], 0, graphql_limited.stdout, b"")):
+            with self.subTest(error=error), patch("time.sleep") as sleep, patch.object(
+                subprocess, "run", side_effect=[error, ok]
+            ):
+                self.assertEqual(reader.history_query("owner/repo", "query{}"), {"r0": 1})
+                sleep.assert_called_once_with(2)
+        with patch("time.sleep") as sleep, patch.object(subprocess, "run", side_effect=[denied]):
+            with self.assertRaisesRegex(RuntimeError, "not accessible"):
+                reader.history_query("owner/repo", "query{}")
+            sleep.assert_not_called()
+        partial = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"data":{"repository":{}},"errors":[{"type":"FORBIDDEN"}]}', b"")
+        with patch("time.sleep") as sleep, patch.object(subprocess, "run", return_value=partial):
+            with self.assertRaisesRegex(ValueError, "FORBIDDEN"):
+                reader.history_query("owner/repo", "query{}")
+            sleep.assert_not_called()
 
 
 if __name__ == "__main__":

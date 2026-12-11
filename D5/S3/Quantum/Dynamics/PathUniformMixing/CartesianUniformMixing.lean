@@ -162,7 +162,7 @@ private theorem reflected_pair_representation {N : ℕ} (r s : Fin N) (h : r ≠
 
 /-- For the signed even-mode representation, the upper triangle records gaps
 and the lower triangle (with diagonal) records sums. -/
-private theorem even_path_gap_representation {N : ℕ} (hN : Even N) (r s : Fin N) (hne : r ≠ s) :
+theorem even_path_gap_representation {N : ℕ} (hN : Even N) (r s : Fin N) (hne : r ≠ s) :
     ∃ i : PathIndex (N + 1) × PathIndex (N + 1),
       (∀ t : ℝ, Real.cos ((eigenvalue r - eigenvalue s) * t) = timeMoments (N + 1) t i) ∧
       targetMoment r s = if i.1 < i.2 then -(1 / (N : ℝ)) else 0 := by
