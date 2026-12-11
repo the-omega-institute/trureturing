@@ -1,0 +1,64 @@
+{
+  "head": "fbe3b37d7c0a5d6cfe2ff416a66dbf07af6c95a2",
+  "base": "98dec637d630cd1fc80ba961371855b8754fc44d",
+  "current_dev": "2fc294605d032af9ca29333078084f7f042ada06",
+  "command": "mise -C Meta/germ-jet-certificate exec http:trureturing-germ-jet-certificate -- /usr/bin/env -C ../.. trureturing-germ-jet-certificate --modes 0-60 --output D5/S3/Analytic/GermWindow/GermZeroCertificate.lean --metadata METADATA_JSON --check",
+  "release": {
+    "tag": "germ-jet-certificate-v0.1.0-alpha.2.pr.2876",
+    "source": "1b76798f3a100d0a9ec8c2fdf1a281db1f1f49ec",
+    "pr": 2876,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/germ-jet-certificate-v0.1.0-alpha.2.pr.2876",
+    "files": {
+      "trureturing-germ-jet-certificate-linux-x86_64.tar.gz": "f75116f803004056bdbfe21e4121f3c018b3f9b58c4df1cc3fd7885d622722be",
+      "trureturing-germ-jet-certificate-linux-aarch64.tar.gz": "e260276ae75c79df97260c5ba9ef1064d1555cc03ec46efc0e1ba5b5d9378c75",
+      "trureturing-germ-jet-certificate-macos-aarch64.tar.gz": "c755f53cb3d1f2f6f4aba7ffbf2acfb05a79556eafb621a91a437276d8b37ad2"
+    },
+    "binaries": {
+      "trureturing-germ-jet-certificate-linux-x86_64": "d92a1d5a13d20136741b17c9716d58fc226932a6383e7d4a220685508e5f21e7",
+      "trureturing-germ-jet-certificate-linux-aarch64": "9b4c26d47c9840618aaee1463b61b8814f25fbcaf45e4291181d78b73b8ec272",
+      "trureturing-germ-jet-certificate-macos-aarch64": "64ddbb12a661cafc8e1b4d0ae18f07d02aea0b788e6de85268d726221ad8492a"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671888584/job/149599809892",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671888584/job/149599809491",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671888584/job/149599809977"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671888584"
+  },
+  "previous": {
+    "tag": "germ-jet-certificate-v0.1.0-alpha.1.pr.2876",
+    "source": "24d483c556305aeb2f2acef92264d99223ca7b24",
+    "pr": 2876,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/germ-jet-certificate-v0.1.0-alpha.1.pr.2876",
+    "files": {
+      "trureturing-germ-jet-certificate-linux-x86_64.tar.gz": "cd8fa325414466e4449ed444c50c115b2789476d78df3d7191115525dc20af94",
+      "trureturing-germ-jet-certificate-linux-aarch64.tar.gz": "3c8977cecd460768de32a55306651e878063bf9ca916dd412b32bb628d923974",
+      "trureturing-germ-jet-certificate-macos-aarch64.tar.gz": "b52c2a7b583f3fc6c5ade148f47abc006c13935b84508873e15ae8bef45fb122"
+    },
+    "binaries": {
+      "trureturing-germ-jet-certificate-linux-x86_64": "440e9f0b16eb240b99ebf37e184e6ff6d0b3a69799ede92cb3ccf83ebf5e8440",
+      "trureturing-germ-jet-certificate-linux-aarch64": "5313fc2f5ea90edb2a511a6e54ba38826ec31b854c5bf8bcd558038565ac509b",
+      "trureturing-germ-jet-certificate-macos-aarch64": "3147bcabb56460e5462a9646f474615d933df6cfe2a0e907e766b9901d8143a8"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671314242/job/149597808773",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671314242/job/149597809133",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671314242/job/149597809095"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48671314242"
+  },
+  "historical": "5b8e56cafe83f464f64a4aaf98e7c3d6320a7129",
+  "asset": 854141236,
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "profile": "cdd475c6836379decbe5e552fcf138d9ab523f8f80d8cd764b6b6c18bc5d60d4",
+  "module": "1bde6f071e133d9c7c666c4948bcc59c92fe3dd8fd5a11191351b82543dd8ad2",
+  "metadata": "bd17daead7847900b83a90ea51a7c18f9f09c4508d070ce20989a973fab77723",
+  "script": "f5b6c1a86c7930b0aedf423c767e33e287223ce4497633250b2186f3142c16e1",
+  "mirror": "4511bc2f6fa8ac6791d8f31886bf2e1241432b819cfe7e19fa40bf7f0bf945fa",
+  "rollback_profile": "# Source 24d483c556305aeb2f2acef92264d99223ca7b24\n[tools.\"http:trureturing-germ-jet-certificate\"]\nversion = \"0.1.0-alpha.1.pr.2876\"\nbin = \"trureturing-germ-jet-certificate\"\nheaders = { \"Cache-Control\" = \"no-cache\" }\n\n[tools.\"http:trureturing-germ-jet-certificate\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/germ-jet-certificate-v0.1.0-alpha.1.pr.2876/trureturing-germ-jet-certificate-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:3c8977cecd460768de32a55306651e878063bf9ca916dd412b32bb628d923974\"\n\n[tools.\"http:trureturing-germ-jet-certificate\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/germ-jet-certificate-v0.1.0-alpha.1.pr.2876/trureturing-germ-jet-certificate-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:cd8fa325414466e4449ed444c50c115b2789476d78df3d7191115525dc20af94\"\n\n[tools.\"http:trureturing-germ-jet-certificate\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-experiments/releases/download/germ-jet-certificate-v0.1.0-alpha.1.pr.2876/trureturing-germ-jet-certificate-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}\"\nchecksum = \"sha256:b52c2a7b583f3fc6c5ade148f47abc006c13935b84508873e15ae8bef45fb122\"\n"
+}
