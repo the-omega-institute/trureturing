@@ -52,7 +52,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \operatorname{Odd}\lef
 
 *Commentary.*
 
-The family is indexed by the positive mode labels and one extra index for the constant 1. For ζ of order 2q, adjoining ζ to L gives degree q. The field contains roots of both coprime orders, so its rational degree is at least the totient of their product. The minimal polynomial over L divides the cyclotomic polynomial of order 2q, giving the matching upper bound after the tower identity.
+The family is indexed by the positive mode labels and one extra index for the constant 1. Set ζ = ζ₂q = exp(πi/q), which has order 2q. Adjoining ζ to L gives degree q. The field contains roots of both coprime orders, so its rational degree is at least the totient of their product. The minimal polynomial over L divides the cyclotomic polynomial of order 2q, giving the matching upper bound after the tower identity.
 
 `D5/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerRelations.root_pair_eq_frequency` and ζ^q = −1 express the frequency at r as ζ^r − ζ^(q−r). Both exponents are nonzero. The lower exponents r and the upper exponents q−r are separately injective and their ranges are disjoint. In a vanishing linear combination, the coordinate at exponent zero is the coefficient of 1 and the coordinate at exponent r is the coefficient of the frequency at r. Independence of the first q root powers forces all these coefficients to vanish.
 
