@@ -51,3 +51,4 @@ Before filling any pivots, a weight-at-most-ten character has mean one for the z
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/FivePrimePhaseRelations.average_filled_character`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/FivePrimePhaseRelations.average_independent_character`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/FivePrimePhaseRelations.short_relations`
+- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/StretchedPhaseLaw](StretchedPhaseLaw.md)

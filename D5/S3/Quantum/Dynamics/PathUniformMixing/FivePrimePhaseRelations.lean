@@ -8,6 +8,7 @@
 
 module
 
+public import D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
 public import Mathlib.Analysis.Fourier.ZMod
 public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic
@@ -17,6 +18,8 @@ import Mathlib.Tactic
 open scoped BigOperators ComplexConjugate
 
 namespace D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimePhaseRelations
+
+open StretchedPhaseLaw (average average_const)
 
 /-- The free coordinates, two for each intersection. -/
 public abbrev Cell (b : ℕ) := Fin b × Fin 2 × Fin 2
@@ -62,10 +65,6 @@ public abbrev cell {b : ℕ} (a : Fin b) (j k : Fin 2) : Slot b := .inr (.inr (a
 
 /-- The sum of the exponents. -/
 @[expose] public def augmentation {b : ℕ} (v : Slot b → ℤ) : ℤ := ∑ i, v i
-
-/-- The uniform mean of a finite complex readout. -/
-@[expose] public noncomputable def average {A : Type*} [Fintype A] (f : A → ℂ) : ℂ :=
-  (∑ a, f a) / Fintype.card A
 
 /-- The character readout on a vector of residues. -/
 @[expose] public noncomputable def character {I : Type*} [Fintype I] (v : I → ℤ)
@@ -164,9 +163,7 @@ private theorem average_pairing {I : Type*} [Fintype I] [DecidableEq I] (v : I �
   by_cases h : v = 0
   · subst v
     simp only [pairing, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Pi.zero_apply,
-      zero_mul, Finset.sum_const_zero, AddChar.map_zero_eq_one, average, Finset.sum_const,
-      Finset.card_univ, nsmul_eq_mul, mul_one]
-    exact div_self (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+      zero_mul, Finset.sum_const_zero, AddChar.map_zero_eq_one, average_const, ite_true]
   · rw [ite_eq_right h, average]
     let ψ := (ZMod.stdAddChar : AddChar (ZMod 11) ℂ).compAddMonoidHom (pairing v)
     change (∑ x, ψ x) / _ = 0
