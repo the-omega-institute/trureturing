@@ -38,7 +38,9 @@ internal sealed class GaoHurwitzLowerBoundRefutationDocument : IScribeDocumentDe
                     Paragraph(Text("Choose N > max(0, F₁(1/2) − 1/2). Then q is positive and "
                         + "Fq(1/2) ≤ F₁(1/2) − N < 1/2, contradicting the strict lower "
                         + "inequality in the conjecture."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("gao-2026-hurwitz-zeta-digamma-lower-bound"), ResolutionKind.Refuted)))));
 
     private static Formula Claim()
     {

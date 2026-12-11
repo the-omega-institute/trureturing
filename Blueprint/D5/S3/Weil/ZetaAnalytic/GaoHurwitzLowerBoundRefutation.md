@@ -24,6 +24,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Weil/ZetaAnalytic/GaoHurwitzLowerBoundRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/gao-2026-hurwitz-zeta-digamma-lower-bound` (refuted) by `D5/S3/Weil/ZetaAnalytic/GaoHurwitzLowerBoundRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gao-2026-hurwitz-zeta-digamma-lower-bound","declaration_gid":"D5/S3/Weil/ZetaAnalytic/GaoHurwitzLowerBoundRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Liwen Gao (2026). *Inequalities for ζ(s) − ψ(1 − s) Related to a Conjecture of Henry*. DOI: [10.3390/axioms15080577](https://doi.org/10.3390/axioms15080577). URL: <https://doi.org/10.3390/axioms15080577>.
