@@ -1,0 +1,11 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.ProjectiveTwist;
+internal sealed class PhysicalLatitudeRankTwoCubicDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "An actual rank-two companion achieves a cubic upper bound near balance",
+        H("An actual rank-two companion achieves a cubic upper bound near balance"), Blocks(
+            Describe.Lean(DescribeId.Create("physical-rank-two-cubic-feasibility"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeRankTwoCubic.rank_two_cubic_feasible"),
+                H("A parity-paired two-spinor Gram realizes the cubic upper envelope"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The two spinors carry even and odd Fourier modes respectively. Their same-parity off-diagonal products cancel in each physical vector norm, and only two cubic-sized cross terms survive in the calibrated matrix. Exact diagonal margins prove positivity without averaging. On the lower-latitude side the threshold is at most one half plus twelve times the cubed imbalance."))), DescribeRole.Theorem))));
+}
