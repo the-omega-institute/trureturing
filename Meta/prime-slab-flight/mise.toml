@@ -1,0 +1,17 @@
+# Source 452c11a954c8610261ba50853df6b32e2095accb
+[tools."http:trureturing-prime-slab-flight"]
+version = "0.1.0-alpha.1.pr.3264"
+bin = "_trureturing_prime_slab_flight.abi3.so"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-prime-slab-flight".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-flight-v0.1.0-alpha.1.pr.3264/trureturing-prime-slab-flight-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:3e9b4844d5b468783dbe57fd41c38f9e5ca3a0fb3dae91cbb4e7672b0cbaf276"
+
+[tools."http:trureturing-prime-slab-flight".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-flight-v0.1.0-alpha.1.pr.3264/trureturing-prime-slab-flight-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:3962cbb897c680354e6e119a05909530fe970a5a7c4359db989e9cf5fe7222ff"
+
+[tools."http:trureturing-prime-slab-flight".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-flight-v0.1.0-alpha.1.pr.3264/trureturing-prime-slab-flight-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:9744137530dbe92505ce128587435f6f043c963deac5b9cf0887f3cdb90b387b"
