@@ -32,3 +32,4 @@ Multiply every phase in an atom by a shared independent uniform p-th root. This 
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/HigherPowerStretchedPhaseLaw.finite_stretched_phase_law`
 - Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerRelations](PrimePowerRelations.md)
+- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/StretchedPhaseLaw](StretchedPhaseLaw.md)
