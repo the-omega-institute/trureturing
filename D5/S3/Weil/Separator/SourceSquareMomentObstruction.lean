@@ -118,44 +118,26 @@ elab "load_positive_polynomials " fingerprint:num certificate:term : command => 
 load_positive_polynomials 3009839181726039755
   (include_str "../../../../Evidence/D5/S3/Weil/Separator/SourceSquareMomentObstruction.result.json")
 
-
 private theorem peval_zero {n : ℕ} (h : Fin n → ℤ) :
     peval (.c 0) h = 0 := rfl
 
 attribute [local irreducible] peval
 
-
 private def vD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval vDrem h
-
-
 
 private def v0 (h : Fin 8 → ℤ) : ℤ := peval v0P h - peval v0N h
 
-
-
 private def v1 (h : Fin 8 → ℤ) : ℤ := peval v1P h - peval v1N h
-
-
 
 private def v2 (h : Fin 8 → ℤ) : ℤ := peval v2P h - peval v2N h
 
-
-
 private def v3 (h : Fin 8 → ℤ) : ℤ := peval v3P h - peval v3N h
-
-
 
 private def v4 (h : Fin 8 → ℤ) : ℤ := peval v4P h - peval v4N h
 
-
-
 private def v5 (h : Fin 8 → ℤ) : ℤ := peval v5P h - peval v5N h
 
-
-
 private def v6 (h : Fin 8 → ℤ) : ℤ := peval v6P h - peval v6N h
-
-
 
 private def v7 (h : Fin 8 → ℤ) : ℤ := peval v7P h - peval v7N h
 
@@ -176,73 +158,89 @@ set_option profiler true in
 private theorem v_column_0 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (0 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (0 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (0 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (0 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (0 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem v_column_1 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (1 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (1 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (1 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (1 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (1 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem v_column_2 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (2 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (2 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (2 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (2 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (2 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem v_column_3 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 1 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (3 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (3 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (3 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (3 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (3 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev0 : v0 h = av0, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av0 av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem v_column_4 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (4 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (4 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (4 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (4 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (4 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem v_column_5 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 0 + v1 h * 1 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (5 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (5 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (5 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (5 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (5 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev1 : v1 h = av1, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av1 av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem v_column_6 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (6 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (6 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (6 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (6 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (6 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem v_column_7 (h : Fin 8 → ℤ) :
     vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 1 + v3 h * (∑ l : Fin 8, h l * q (7 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (7 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (7 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (7 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (7 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hevD : vD h = avD, hev2 : v2 h = av2, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst avD av2 av3 av4 av5 av6 av7
   simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 private theorem v_readout (h b : Fin 8 → ℤ) :
     vD h * (jet0 b) = v0 h * (b 3) + v1 h * (b 5) + v2 h * (b 7) + v3 h * moment h b 0 + v4 h * moment h b 1 + v5 h * moment h b 2 + v6 h * moment h b 3 + v7 h * moment h b 4 := by
@@ -259,38 +257,21 @@ private theorem v_readout (h b : Fin 8 → ℤ) :
   norm_num only [Nat.choose_zero_right, Nat.choose_self, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial] at *
   linear_combination b 0 * h0 + b 1 * h1 + b 2 * h2 + b 3 * h3 + b 4 * h4 + b 5 * h5 + b 6 * h6 + b 7 * h7
 
-
 private def dD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval dDrem h
-
-
 
 private def d0 (h : Fin 8 → ℤ) : ℤ := peval d0P h - peval d0N h
 
-
-
 private def d1 (h : Fin 8 → ℤ) : ℤ := peval d1P h - peval d1N h
-
-
 
 private def d2 (h : Fin 8 → ℤ) : ℤ := peval d2P h - peval d2N h
 
-
-
 private def d3 (h : Fin 8 → ℤ) : ℤ := peval d3P h - peval d3N h
-
-
 
 private def d4 (h : Fin 8 → ℤ) : ℤ := peval d4P h - peval d4N h
 
-
-
 private def d5 (h : Fin 8 → ℤ) : ℤ := peval d5P h - peval d5N h
 
-
-
 private def d6 (h : Fin 8 → ℤ) : ℤ := peval d6P h - peval d6N h
-
-
 
 private def d7 (h : Fin 8 → ℤ) : ℤ := peval d7P h - peval d7N h
 
@@ -311,73 +292,89 @@ set_option profiler true in
 private theorem d_column_0 (h : Fin 8 → ℤ) :
     dD h * 0 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (0 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (0 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (0 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (0 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (0 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst ad0 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem d_column_1 (h : Fin 8 → ℤ) :
     dD h * 1 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (1 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (1 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (1 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (1 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (1 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst adD ad0 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem d_column_2 (h : Fin 8 → ℤ) :
     dD h * 2 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (2 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (2 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (2 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (2 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (2 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst adD ad0 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem d_column_3 (h : Fin 8 → ℤ) :
     dD h * 3 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (3 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (3 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (3 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (3 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (3 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst adD ad0 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem d_column_4 (h : Fin 8 → ℤ) :
     dD h * 4 = d0 h * 1 + d1 h * 1 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (4 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (4 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (4 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (4 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (4 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed1 : d1 h = ad1, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst adD ad0 ad1 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem d_column_5 (h : Fin 8 → ℤ) :
     dD h * 5 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (5 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (5 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (5 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (5 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (5 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst adD ad0 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem d_column_6 (h : Fin 8 → ℤ) :
     dD h * 6 = d0 h * 1 + d1 h * 0 + d2 h * 1 + d3 h * (∑ l : Fin 8, h l * q (6 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (6 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (6 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (6 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (6 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed2 : d2 h = ad2, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst adD ad0 ad2 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem d_column_7 (h : Fin 8 → ℤ) :
     dD h * 7 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (7 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (7 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (7 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (7 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (7 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst adD ad0 ad3 ad4 ad5 ad6 ad7
   simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 private theorem d_readout (h b : Fin 8 → ℤ) :
     dD h * (jet1 b) = d0 h * (jet0 b) + d1 h * (b 4) + d2 h * (b 6) + d3 h * moment h b 0 + d4 h * moment h b 1 + d5 h * moment h b 2 + d6 h * moment h b 3 + d7 h * moment h b 4 := by
@@ -394,38 +391,21 @@ private theorem d_readout (h b : Fin 8 → ℤ) :
   norm_num only [Nat.choose_zero_right, Nat.choose_self, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial] at *
   linear_combination b 0 * h0 + b 1 * h1 + b 2 * h2 + b 3 * h3 + b 4 * h4 + b 5 * h5 + b 6 * h6 + b 7 * h7
 
-
 private def zD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval zDrem h
-
-
 
 private def z0 (h : Fin 8 → ℤ) : ℤ := peval z0P h - peval z0N h
 
-
-
 private def z1 (h : Fin 8 → ℤ) : ℤ := peval z1P h - peval z1N h
-
-
 
 private def z2 (h : Fin 8 → ℤ) : ℤ := peval z2P h - peval z2N h
 
-
-
 private def z3 (h : Fin 8 → ℤ) : ℤ := peval z3P h - peval z3N h
-
-
 
 private def z4 (h : Fin 8 → ℤ) : ℤ := peval z4P h - peval z4N h
 
-
-
 private def z5 (h : Fin 8 → ℤ) : ℤ := peval z5P h - peval z5N h
 
-
-
 private def z6 (h : Fin 8 → ℤ) : ℤ := peval z6P h - peval z6N h
-
-
 
 private def z7 (h : Fin 8 → ℤ) : ℤ := peval z7P h - peval z7N h
 
@@ -446,73 +426,89 @@ set_option profiler true in
 private theorem z_column_0 (h : Fin 8 → ℤ) :
     zD h * 0 = z0 h * 0 + z1 h * 1 + z2 h * 0 + z3 h * (∑ l : Fin 8, h l * q (0 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (0 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (0 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (0 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (0 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hez1 : z1 h = az1, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst az1 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem z_column_1 (h : Fin 8 → ℤ) :
     zD h * 0 = z0 h * 1 + z1 h * 1 + z2 h * 0 + z3 h * (∑ l : Fin 8, h l * q (1 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (1 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (1 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (1 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (1 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst az0 az1 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem z_column_2 (h : Fin 8 → ℤ) :
     zD h * 0 = z0 h * 2 + z1 h * 1 + z2 h * 1 + z3 h * (∑ l : Fin 8, h l * q (2 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (2 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (2 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (2 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (2 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst az0 az1 az2 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem z_column_3 (h : Fin 8 → ℤ) :
     zD h * 0 = z0 h * 3 + z1 h * 1 + z2 h * 3 + z3 h * (∑ l : Fin 8, h l * q (3 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (3 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (3 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (3 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (3 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst az0 az1 az2 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem z_column_4 (h : Fin 8 → ℤ) :
     zD h * 0 = z0 h * 4 + z1 h * 1 + z2 h * 6 + z3 h * (∑ l : Fin 8, h l * q (4 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (4 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (4 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (4 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (4 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst az0 az1 az2 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem z_column_5 (h : Fin 8 → ℤ) :
     zD h * 1 = z0 h * 5 + z1 h * 1 + z2 h * 10 + z3 h * (∑ l : Fin 8, h l * q (5 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (5 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (5 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (5 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (5 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hezD : zD h = azD, hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst azD az0 az1 az2 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem z_column_6 (h : Fin 8 → ℤ) :
     zD h * 0 = z0 h * 6 + z1 h * 1 + z2 h * 15 + z3 h * (∑ l : Fin 8, h l * q (6 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (6 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (6 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (6 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (6 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst az0 az1 az2 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 set_option profiler true in
 private theorem z_column_7 (h : Fin 8 → ℤ) :
     zD h * 0 = z0 h * 7 + z1 h * 1 + z2 h * 21 + z3 h * (∑ l : Fin 8, h l * q (7 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (7 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (7 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (7 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (7 + l.val + 4)) := by
   simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
+  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
+  subst az0 az1 az2 az3 az4 az5 az6 az7
   simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  norm_num [q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
   dsimp only [zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  ring
+  ring1
 
 private theorem z_readout (h b : Fin 8 → ℤ) :
     zD h * (b 5) = z0 h * (jet1 b) + z1 h * (jet0 b) + z2 h * (jet2 b) + z3 h * moment h b 0 + z4 h * moment h b 1 + z5 h * moment h b 2 + z6 h * moment h b 3 + z7 h * moment h b 4 := by
@@ -559,7 +555,6 @@ private theorem d2_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : d2 h ≤ 0
   rw [peval_zero]
   linarith
 
-
 private theorem second_jet_ratio (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) :
     36736 * zD h ≤ 143 * z2 h := by
   have hp := peval_nonneg ratioData h hh
@@ -569,7 +564,6 @@ private theorem second_jet_ratio (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) :
     dsimp only [z2P, z2N, zDrem, ratioData, peval_const, peval_var, peval_add, peval_mul]
     ring
   linarith
-
 
 private def vEnv (h u : Fin 8 → ℤ) : Fin 22 → ℤ :=
   ![h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7, 255 - u 3, 255 - u 5, 255 - u 7, h 3 - u 3, h 5 - u 5, h 7 - u 7, 510 - h 0, 510 - h 1, 510 - h 2, 510 - h 3, 510 - h 4, 510 - h 5, 510 - h 6, 510 - h 7]
@@ -597,7 +591,6 @@ private theorem v_bound (h u : Fin 8 → ℤ)
   have hp := peval_nonneg vSlack (vEnv h u) he
   have hid := v_allocation h u
   linarith
-
 
 private def dEnv (h u : Fin 8 → ℤ) : Fin 20 → ℤ :=
   ![h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7, 255 - u 4, 255 - u 6, h 4 - u 4, h 6 - u 6, 510 - h 0, 510 - h 1, 510 - h 2, 510 - h 3, 510 - h 4, 510 - h 5, 510 - h 6, 510 - h 7]
