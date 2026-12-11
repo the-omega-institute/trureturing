@@ -32,11 +32,11 @@ checksum = "sha256:bed0a823d03f089ad00ccafd030b000f09be33c8999e220f9d0cbca90cc6f
 url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.103.pr.319/trureturing-ci-check-linux-x86_64.tar.gz"
 checksum = "sha256:fd2ac1ee3669bb225720d5d1e2c1c658332cf274f207f3ccb53453e869fb29c0"
 
-# Source 2a9eb6316291916afdebe7a3b3844d9850f34647
+# Source a8d48c64b0e3f5d84a465250fdf710fcb23bbd7e
 [tools."http:trureturing-scribe-lean-inputs"]
-version = "0.1.0-alpha.34.pr.102"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lean-inputs-v0.1.0-alpha.34.pr.102/trureturing-scribe.tar.gz"
-checksum = "sha256:e2fbc180e4d2fc6530addedf74fe9bb6a187bb45b81c605304634661792b7f6c"
+version = "0.1.0-alpha.38.pr.166"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lean-inputs-v0.1.0-alpha.38.pr.166/trureturing-scribe.tar.gz"
+checksum = "sha256:9dd65d51f9b8d9d75835fc718667254f1ddd3f048f405a4ebb9662f1d0010399"
 strip_components = 1
 bin_path = "bin"
 
