@@ -1,0 +1,39 @@
+{
+  "head": "ff4771f1cefd4019e1abb2110a3df83484f52261",
+  "base": "353522457fc36e43ecc562d0c6b93c99110e5844",
+  "release": {
+    "tag": "grid-parity-transport-v0.1.0-alpha.1.pr.3098",
+    "source": "b0f4f120ba0963a531a14698a2f0d67903637eb8",
+    "pr": 3098,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/grid-parity-transport-v0.1.0-alpha.1.pr.3098",
+    "files": {
+      "trureturing-grid-parity-transport-linux-x86_64": "8c79892c1e2d62ef01617cf54eb521c9109ae0564dddf028e096c55e5b64665c",
+      "trureturing-grid-parity-transport-linux-aarch64": "195dd3dfc05a4c940b2d91e8ac6ac22afa39ab98725843437b818a3d08438baa",
+      "trureturing-grid-parity-transport-macos-aarch64": "47612cdfea1f7f728f8a229b48f50caef6af196d19853fc2f147669b6c88ab62"
+    },
+    "binaries": {
+      "trureturing-grid-parity-transport-linux-x86_64": "8c79892c1e2d62ef01617cf54eb521c9109ae0564dddf028e096c55e5b64665c",
+      "trureturing-grid-parity-transport-linux-aarch64": "195dd3dfc05a4c940b2d91e8ac6ac22afa39ab98725843437b818a3d08438baa",
+      "trureturing-grid-parity-transport-macos-aarch64": "47612cdfea1f7f728f8a229b48f50caef6af196d19853fc2f147669b6c88ab62"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48759318252/job/149894863662",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48759318252/job/149894864044",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48759318252/job/149894864111"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48759318252"
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/grid-parity-transport/verify_parity_transport.py",
+  "old_source": "9356bd14bba1f256015b4c1d023915dc30c4ffe71ad4e3eab01d0292cce898eb",
+  "guide": "9edb7fd9813f984b647834ff6f64cd39a04df23dcaa032297106e62bff8cca80",
+  "guide_before": "5b5ca000089a5df068eb79f6f3a5e8f28c8221b1feb6f9f39602088eadc53fc4",
+  "profile": "46cfe9671ccc032b59d93c479561938169630d49d4f3ee1fda43c7ab8dbea1bc",
+  "command": "mise -C Meta/grid-parity-transport exec http:trureturing-grid-parity-transport -- trureturing-grid-parity-transport --output \"$PWD/parity-transport-verification.json\""
+}
