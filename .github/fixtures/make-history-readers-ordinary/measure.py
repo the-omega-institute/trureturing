@@ -102,6 +102,160 @@ def restore_checkpoint(folder, identity, stage, out, row):
     return set(record['files']), set(record['removed'])
 
 
+"""Offer cross-revision reports to the released native classifier on the ordinary checkout."""
+def stage_previous_reports(out,row,provenance,config):
+    import hashlib
+    import json
+    import os
+    import re
+    import shutil
+    import subprocess
+    import tarfile
+    from pathlib import Path
+    import tempfile
+
+    assert row['case']=='candidate' and row['revision']==config['ordinary'] and row['platform']=='Linux' and row['arch']=='aarch64'
+    folder=Path(os.environ['RUNNER_TEMP'])/'verified-ordinary-reports'
+    checkpoint=json.loads((folder/'checkpoint.json').read_bytes())
+    identity=checkpoint['identity']
+    assert identity==config['identity'] and checkpoint['stage']==2 and identity['os']=='Linux' and identity['arch']=='aarch64'
+    assert identity['issuer']==provenance['component_sha256'] and identity['report_index']==provenance['report_candidates']['index']
+    assert provenance['producer']==config['producer'] and provenance['index_digest']==config['index']
+    assert [p['sha256'] for p in checkpoint['batches']]==config['batches']
+    packed=folder/'delta.tar.zst'
+    with packed.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==checkpoint['sha256']
+    files=set(checkpoint['files'])
+    pattern=re.compile(r'(?:Reg/)?\.lake/build/lean-inspector/modules/([A-Za-z_][A-Za-z0-9_.]*)\.zip\Z')
+    selected={}
+    destination_names=set()
+    changes=set(config['changed'])
+    for name in files:
+        match=pattern.fullmatch(name)
+        if match is None or match[1] in changes:continue
+        suffixes=('', '.hash', '.trace')
+        if all(name+suffix in files for suffix in suffixes):
+            for suffix in suffixes:
+                target='.lake/build/lean-inspector/report-candidates/'+match[1]+'.zip'+suffix
+                assert target not in destination_names
+                destination_names.add(target)
+                selected[name+suffix]=target
+    compiler={name:name for name in files if name.startswith(('.lake/build/lib/lean/', '.lake/build/ir/', '.lake/build/reg/lib/lean/', '.lake/build/reg/ir/'))}
+    assert len(compiler)==7792
+    assert hashlib.sha256(('\n'.join(sorted(compiler))+'\n').encode()).hexdigest()=='145da2aff2d7fd1b87284f7760d1b57633476f38291a1bef666b40e2a3aab005'
+    assert not (set(compiler) & set(selected))
+    wanted=dict(selected)
+    assert len(wanted)>3*6000 and len(wanted)%3==0
+    wanted.update(compiler)
+    with subprocess.Popen(['zstd','-q','-dc',packed],stdout=subprocess.PIPE) as process:
+        with tarfile.open(fileobj=process.stdout,mode='r|') as archive:
+            for member in archive:
+                if member.name not in wanted:continue
+                assert member.isreg()
+                dest=safe_output(wanted.pop(member.name))
+                dest.parent.mkdir(exist_ok=True,parents=True)
+                with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as target:
+                    shutil.copyfileobj(archive.extractfile(member),target)
+                Path(target.name).replace(dest)
+                if member.name in compiler:
+                    dest.chmod(member.mode & 0o777)
+                    os.utime(dest,(member.mtime,member.mtime))
+        while process.stdout.read(1024*1024):pass
+        assert process.wait()==0 and not wanted
+    packed.unlink()
+    row['same_source_compiler']={'source': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'asset': 16481501686, 'delta': '73d12e0f26a70da40ed4c5426299eb80704540985059d3f8aed67dd8ce376ac6', 'path_digest': '145da2aff2d7fd1b87284f7760d1b57633476f38291a1bef666b40e2a3aab005', 'roots': {'.lake/build/lib/lean/': 3753, '.lake/build/ir/': 1911, '.lake/build/reg/lib/lean/': 1330, '.lake/build/reg/ir/': 798}, 'oleans': 903}
+    row['ordinary_report_inputs']=dict(id=config['asset'],digest=config['digest'],fixed=identity['revision'],
+         modules=len(selected)//3,excluded=len(config['changed']),ordinary=row['revision'],producer=provenance['producer'],
+         fixed_plan=identity['plan'],ordinary_plan=provenance['plan_sha256'],index=provenance['report_candidates']['index'],
+         paths_sha256=hashlib.sha256(('\n'.join(sorted(selected))+'\n').encode()).hexdigest())
+    print('Rechecking earlier ordinary reports with the ordinary native classifier',row['ordinary_report_inputs'],flush=True)
+
+    assert row['ordinary_report_inputs']['modules']==10534 and row['ordinary_report_inputs']['paths_sha256']=='154595b2ac6b8fe695c83972806176678936f98919a8901f8e213b1a820a9115'
+
+
+def stage_fetched_batch(row, project, phase, config):
+    """Offer only the report triplets for this batch to the installed classifier."""
+    import re
+    root = Path(os.environ['RUNNER_TEMP']) / ('independent-batch-'+str(phase))
+    record = json.loads((root / 'checkpoint.json').read_bytes())
+    expected = config[phase]
+    assert row['arch'] == 'aarch64' and row['platform'] == 'Linux'
+    assert record['batch'] == phase and record['exit'] == 0
+    assert record['pin'] == row['pin'] and record['plan'] == project['plan_sha256']
+    assert record['index'] == project['report_candidates']['index']
+    assert record['case'] == 'admission' and record['revision'] == expected['revision']
+    assert (record['run'], record['controller'], record['attempt']) == (expected['run'], expected['head'], '1')
+    assert record['selection']['roots_sha256'] == expected['roots_sha256']
+    assert record['sha256'] == disk_digest(root/'delta.tar.zst') == expected['delta']
+    assert record['report_sha256'] == disk_digest(root/'scoped-report.json') == expected['report']
+    assert record['log_sha256'] == disk_digest(root/'scoped-direct.log') == expected['log']
+    names=set(record['files'])
+    assert len(names) == len(record['files']) == 3 * expected['modules']
+    sources={}
+    modules=set()
+    for name in names:
+        if not name.endswith('.zip'):
+            continue
+        match = re.fullmatch(r'(?:Reg/)?\.lake/build/lean-inspector/modules/([A-Za-z_][A-Za-z0-9_.]*)\.zip', name)
+        assert match and match[1] not in modules
+        modules.add(match[1])
+        candidate = '.lake/build/lean-inspector/report-candidates/' + match[1] + '.zip'
+        for suffix in ('', '.hash', '.trace'):
+            sources[name + suffix] = safe_output(candidate + suffix)
+    assert set(sources) == names and len(modules) == expected['modules']
+    assert hashlib.sha256(('\n'.join(sorted(modules))+'\n').encode()).hexdigest() == expected['module_digest']
+    with subprocess.Popen(['zstd','-q','-dc',root/'delta.tar.zst'], stdout=subprocess.PIPE) as decoder:
+        with tarfile.open(fileobj=decoder.stdout, mode='r|') as archive:
+            for member in archive:
+                assert member.isreg()
+                dest = sources.pop(member.name)
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                with dest.open('wb') as stream:
+                    shutil.copyfileobj(archive.extractfile(member),stream)
+        while decoder.stdout.read(1024 * 1024):
+            pass
+        assert decoder.wait() == 0 and not sources
+    (root/'delta.tar.zst').unlink()
+    print('ORDINARY_INDEPENDENT_INPUT '+json.dumps(dict(phase=phase, artifact=expected['asset'],
+          modules=len(modules), report=expected['report'], roots=expected['roots_sha256']),sort_keys=True), flush=True)
+
+
+def use_reference_reports(out,row,plan,save,earlier,batches,checkpoint):
+    project=row['project_cache']
+    assert row['case']=='candidate' and row['platform']=='Linux' and row['arch']=='aarch64'
+    assert row['revision']==earlier['ordinary'] and plan['targets']
+    inputs=Path(os.environ['RUNNER_TEMP'])
+    record=json.loads((inputs/'verified-ordinary-reports/checkpoint.json').read_bytes())
+    assert record['stage']==2 and record['identity']==earlier['identity'] and record['batches']==earlier['records']
+    assert disk_digest(inputs/'verified-ordinary-reports/delta.tar.zst')==checkpoint['delta']
+    stage_previous_reports(out,row,project,earlier)
+    references=[]
+    for number,entry in enumerate(record['batches']):
+        assert entry['index']==number and entry['exit']==0
+        name='prewarm-'+str(number)+'-direct.log'
+        src=inputs/'verified-ordinary-reports'/name
+        assert disk_digest(src)==entry['log_sha256']
+        shutil.copyfile(src,out/name)
+        references.append(entry)
+    for number,config in sorted(batches.items()):
+        folder=inputs/('independent-batch-'+str(number))
+        stage_fetched_batch(row,project,number,batches)
+        data=json.loads((folder/'checkpoint.json').read_bytes())
+        report=json.loads((folder/'scoped-report.json').read_bytes())
+        observed={m['module'] for m in report['modules']}
+        assert len(report['modules'])==len(observed)>0
+        src=folder/'scoped-direct.log'
+        assert disk_digest(src)==config['log']
+        shutil.copyfile(src,out/('prewarm-'+str(number)+'-direct.log'))
+        references.append(dict(index=number,driver='direct',roots=data['selection']['roots'],exit=data['exit'],modules=len(observed),
+                               sha256=data['report_sha256'],log_sha256=data['log_sha256']))
+    assert [r['index'] for r in references]==list(range(8))
+    assert sum(r['roots'] for r in references)==len(plan['targets'])==7301
+    row['direct_prewarm']=references
+    row['portable_report_inputs']={'earlier':checkpoint,'batches':{str(n):cfg['asset'] for n,cfg in batches.items()}}
+    row['parked_report_workspaces']=[park_report_workspace(out,'after-prewarm')]
+    save()
+
+
 def prepare_mac_reports(out,row,plan,save,producer):
     phase = int(os.environ['HISTORY_PREPARE_PHASE'])
     assert os.uname().sysname in ('Darwin','Linux') and phase in range(9)
@@ -516,7 +670,7 @@ def prepare(out, row, save):
     provenance['report_candidates'] = stage_report_candidates(binary,plan,provenance)
     save()
     if 'HISTORY_PREPARE_PHASE' in os.environ:
-        prepare_mac_reports(out,row,plan,save,produce_current_reports)
+        use_reference_reports(out,row,plan,save,{'ordinary': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'asset': 16481501686, 'digest': 'sha256:ce2d9ee6d327a8fb546fa1e3acc40bd1680b2ccecc5e361663a8628743e9f3a7', 'identity': {'case': 'candidate', 'revision': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16458114514, 'run': '48654418578', 'attempt': '1', 'controller': '2805e8f8b59b46193d7384f75d3355e7557cb631', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5', 'os': 'Linux', 'arch': 'aarch64'}, 'records': [{'index': 0, 'driver': 'direct', 'roots': 1060, 'exit': 0, 'seconds': 2024.8773339020008, 'modules': 4315, 'sha256': '319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', 'work': {'discover/': 4182, 'reuse/staged': 4158, 'cache-miss/': 157, 'extraction-window/': 2, 'extract/': 157, 'assess/': 61}, 'log_sha256': '9a0f4ab475b234dc8a5ca21f7949290dbb563fa845e9727417dfbc3aaf80726b', 'extracted': 157}, {'index': 1, 'driver': 'direct', 'roots': 1014, 'exit': 0, 'seconds': 471.93279349299996, 'modules': 4596, 'sha256': '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671', 'work': {'discover/': 2773, 'reuse/live': 1392, 'reuse/staged': 3188, 'cache-miss/': 16, 'extraction-window/': 1, 'extract/': 16, 'assess/': 8}, 'log_sha256': '80d98b67a02c789572fd9ae953a7dbb89aa82abf47478d125d35a763af32a1bf', 'extracted': 16}, {'index': 2, 'driver': 'direct', 'roots': 937, 'exit': 0, 'seconds': 105.75930299399988, 'modules': 3325, 'sha256': '4e2a6829f00c508a95784e7dd05b631feea702eeb8e19e1a8fd26b03d0f6562e', 'work': {'discover/': 2759, 'reuse/live': 310, 'reuse/staged': 2769, 'cache-miss/': 246, 'extraction-window/': 3, 'extract/': 246, 'assess/': 33}, 'log_sha256': '558bc6fcc0996649554a13746c54ede7094b2dda5152355fb551d4c9f0b01a71', 'extracted': 246}], 'batches': ['319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671', '4e2a6829f00c508a95784e7dd05b631feea702eeb8e19e1a8fd26b03d0f6562e'], 'changed': [], 'producer': '09fc31286a7ac791a9777f02bca7f1c99af95abd', 'index': 'sha256:1fd274bfa63c175763e010834296f0bb38481a6cb843bc75fde3c2fc16bbb657'},{3: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16481325678, 'digest': 'sha256:34d55c1725c7f7b7696bc143838a79d61268ff24062edebfefc7990b713314db', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': '32d48b1e7066889e3f85d6437a99ae6ee25f756aedb7c95ef956f0658b0af809', 'report': 'c384f9ff39326fd7cd66e72f4a0a263d5ade4873e8c5fb7e983e87a31101ec64', 'log': '03ae1d1bdb47fcc62273ca918ca8b4da3f24a0c23e232b856774afce5731244f', 'roots_sha256': '77c54af9fb23d1993eb4fe8590986823ef9ff642103309e5e27de1b50df54701', 'modules': 4464, 'module_digest': 'b977bbeab3b49398836f61a356aa5b486756c708d4e47691cf26cd6a0aa4de86'}, 4: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16479116980, 'digest': 'sha256:bd19a26faf608247522fbf1224266705bacfaeb4b90dc0be73abbab7835be5d4', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': '0a4864bf7441e8b2bd72287780470179eac02619e3953d2b240b7e3c84f27207', 'report': 'd9876d90128fb3fcf31fb3fdd1795409a31127d93270745917c936dcfb5a2497', 'log': '56a14c097bdb777fb5fd4642c23be2171c2500cdf81b5918b44747ab571d076c', 'roots_sha256': '302a602ec06430d944da4a63e60e3bf621ecf9837205c8548c753728a5972524', 'modules': 3562, 'module_digest': 'a16f3ed8e17cbb084c48d31a68138089c8bf03671abcab6e5ba0883f970bc299'}, 5: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16480205562, 'digest': 'sha256:7ab9376e7d2a76ab3b2c0e2778446278861e72c31baeab1f322b98a53be96070', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': 'bada25e10b619a29b356668a760338473bc22c0efe774656566e2ed24cbcf49b', 'report': '22afe116f420ddac421d0e6dfbf47cf870b93bbc09ea6d94373e2a4ebdd1debb', 'log': '73b2d50f27b4334eba28efd611f98331e520f8d19f64bd754c256fb782534124', 'roots_sha256': 'dd4b188e29427cd21b72eb1e4c7acceb265e2cb541c2d69b32e2a8bf2470cc09', 'modules': 3525, 'module_digest': '1f52bd174668099c8695171a4419313e1ac8606b5e813ae77cc5848e73ca48f5'}, 6: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16476614617, 'digest': 'sha256:152f841d9a3840f04247bcfb83cb722ad86a2e57f36f3f4a1f10d21c72ffd504', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': '7f7236eeaa8026f3586983175b9f15f1a61ae1ac8505584858469d8b83424665', 'report': 'caf2f7988e5a61164cd68fef9a5ccadb392a6f6b007fe7888defac1d13a44a08', 'log': '217d0ccc9b62c11b60e37042d2781c010a19f045fb3a5f3f7752ec04892945ed', 'roots_sha256': 'f7529619b08dcdb280ce1e21919db6da4a6f5013bd98104347e3d42b5ca54166', 'modules': 2592, 'module_digest': '658b4800c79ed399596ff13e07a9f52ff91d2474316deacc7f03640dde6116d3'}, 7: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16478840701, 'digest': 'sha256:3ef2737820d40b7cb790b9e24ba6061c60b5d98d2b7d60522837bd8677417bca', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': 'bc222132cdde7eb1386f064e8cb44612bafa6a110f21f9ccb0d2b1524b25fd69', 'report': '303387c518f3c9bf93655c5998abfd9637657f85f4fb312274d37d6bdfa056bf', 'log': '72902dda60eab03141c38500cd3ebf2e0deb3adcd4ad14e7a0d3855af1839eca', 'roots_sha256': '4d89291f5aa56e9ed21a2b80e2b671a54e34a85eaf02bd9d486f4ce8d84716af', 'modules': 2897, 'module_digest': '56debb7a7f1be7ac5d91482d21621f6f66d8c5af27fa685b18b558a3b6c70562'}},{'asset': 16481501686, 'digest': 'sha256:ce2d9ee6d327a8fb546fa1e3acc40bd1680b2ccecc5e361663a8628743e9f3a7', 'delta': '73d12e0f26a70da40ed4c5426299eb80704540985059d3f8aed67dd8ce376ac6'})
     else:
         produce_current_reports(out,row,plan,save)
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
@@ -539,7 +693,7 @@ with (out/'make.log').open('wb') as log:
         value=line.decode(errors='replace').rstrip()
         if value.startswith('CI_TEST_HISTORY '):row['markers'].append(value.removeprefix('CI_TEST_HISTORY '))
         elif value.startswith(('CI_PR_LEAN ','CI_LEAN ','CI_PLAN ','CI_CURRENT ','CI_READ_LEAN_PLAN ')):row['downstream'].append(value)
-        if value.startswith(('CI_','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','LEAN_CACHE ','make: ***','error:')):
+        if value.startswith(('CI_','LEAN_INSPECTOR_AGGREGATE ','SCOPED_LEAN_REPORT ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','LEAN_CACHE ','make: ***','error:')):
             print(value[:1150],flush=True);save()
     row['exit']=child.wait();signal.alarm(0)
 archive=Path('build/tools-releases')/(pin['sha256']+'.tar.gz')
