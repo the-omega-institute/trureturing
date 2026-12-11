@@ -17,7 +17,7 @@ triage: anchor
 
 ## Verified locator
 
-DOI: https://doi.org/10.48550/arXiv.0908.4461
+DOI: https://doi.org/10.1090/conm/516/10176
 
 Source version: https://arxiv.org/abs/0908.4461v2
 
