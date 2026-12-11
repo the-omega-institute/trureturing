@@ -100,7 +100,7 @@ noncomputable def fixedCapRadialAudit : Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["value"]
+      path := #["body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
