@@ -205,7 +205,7 @@ private theorem normalizedOuter_hessian_floor {γ c : ℝ} (hγ : 0 < γ) (hc : 
     _ ≤ _ := mul_le_mul_of_nonneg_left hFloor (by positivity)
 
 
-private theorem normalizedOuter_hessian_floor_extended {γ c : ℝ}
+theorem normalizedOuter_hessian_floor_extended {γ c : ℝ}
     (hγ : 0 < γ) (hc : c ∈ Icc 0 1) {z : ℝ × ℝ} (hz : z ∈ extendedOuterTriangle)
     (d : ℝ × ℝ) :
     3 * γ * euclideanSquare d / (8 * z.2 ^ 2 * (z.2 - z.1)) ≤
@@ -222,7 +222,7 @@ private theorem normalizedOuter_hessian_floor_extended {γ c : ℝ}
   exact le_on_extended_outer_triangle hz hFloor hHessian
     (fun _ hy => normalizedOuter_hessian_floor hγ hc hy d)
 
-private def outerQuadratic (g : ℝ) (h : ℝ × ℝ) : ℝ :=
+def outerQuadratic (g : ℝ) (h : ℝ × ℝ) : ℝ :=
   6 * h.2 ^ 2 / g + 4 * h.2 * (h.2 - h.1) / g ^ 2 + 2 * (h.2 - h.1) ^ 2 / g ^ 3
 
 private def unitDirections : Set (ℝ × ℝ) := {h | h.1 ^ 2 + h.2 ^ 2 = 1}
@@ -346,7 +346,7 @@ theorem reciprocal_product_line_hessian {u g : ℝ} (hu : 0 < u) (hg : 0 < g) (x
   ring
 
 
-private theorem outerHessian_at_gap {u v : ℝ} (hv : 0 < v) (huv : u < v) (h : ℝ × ℝ) :
+theorem outerHessian_at_gap {u v : ℝ} (hv : 0 < v) (huv : u < v) (h : ℝ × ℝ) :
     lineHessian (limitingCost 0 0 1) (u, v) h =
       (v ^ 5)⁻¹ * outerQuadratic ((v - u) / v) h := by
   let g := v - u
@@ -564,7 +564,7 @@ private theorem optimalOuterHessian_tendsto {γ : ℝ} (hγ : 0 < γ) :
   exact ((hMinimum.tendsto 0).mono_left nhdsWithin_le_nhds).congr'
     (hNear.mono fun _ hc => hAgree hc)
 
-private theorem normalizeCost_pureOuter (γ c : ℝ) :
+theorem normalizeCost_pureOuter (γ c : ℝ) :
     normalizeCost 0 0 γ c = normalizedOuter γ c := by
   funext z
   simp [normalizeCost, normalizedOuter]

@@ -398,7 +398,7 @@ private theorem isOpen_rationalDomain : IsOpen rationalDomain := by
     2 - p.1 * p.2.2))).inter (isOpen_lt continuous_const (by fun_prop : Continuous (fun p : ℝ × (ℝ × ℝ) =>
       2 - p.1 * p.2.1 - p.1 * p.2.2)))
 
-private theorem mem_rationalDomain {c : ℝ} (hc : c ∈ Icc 0 1)
+theorem mem_rationalDomain {c : ℝ} (hc : c ∈ Icc 0 1)
     {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1) : (c, z) ∈ rationalDomain := by
   have hcu := (mul_le_of_le_one_left hz.1.le hc.2).trans_lt (hz.2.1.trans_le hz.2.2)
   have hcv := (mul_le_of_le_one_left (hz.1.trans hz.2.1).le hc.2).trans hz.2.2
@@ -425,7 +425,7 @@ private theorem normalizeCost_slice_smoothOn (α β γ c : ℝ) :
   have hComp := (normalizeCost_smoothOn α β γ).comp hMap.contDiffOn hMapsTo
   exact hComp
 
-private theorem normalizedHessian_continuousAt {α β γ c : ℝ} {z d : ℝ × ℝ}
+theorem normalizedHessian_continuousAt {α β γ c : ℝ} {z d : ℝ × ℝ}
     (h : (c, z) ∈ rationalDomain) :
     ContinuousAt (fun p : ℝ × ((ℝ × ℝ) × (ℝ × ℝ)) =>
       lineHessian (normalizeCost α β γ p.1) p.2.1 p.2.2) (c, z, d) := by
@@ -479,7 +479,7 @@ private theorem normalizeCost_split (α β γ c : ℝ) :
   simp only [normalizeCost, normalizedInner, zero_mul, add_zero]
   ring
 
-private theorem normalizeCost_slice_smoothAt {α β γ c : ℝ} {z : ℝ × ℝ}
+theorem normalizeCost_slice_smoothAt {α β γ c : ℝ} {z : ℝ × ℝ}
     (hz : (c, z) ∈ rationalDomain) : ContDiffAt ℝ 2 (normalizeCost α β γ c) z := by
   have hOpen : IsOpen ((fun r : ℝ × ℝ => (c, r)) ⁻¹' rationalDomain) :=
     isOpen_rationalDomain.preimage (by fun_prop)
@@ -598,15 +598,15 @@ private theorem normalizedHessian_pos {α β γ c : ℝ}
   have hg := sub_pos.mpr huv
   exact (by positivity : 0 < 3 * β / (8 * p.1.1 ^ 2 * (p.1.2 - p.1.1))).trans_le hFloor
 
-private def separatedDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
+def separatedDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | δ ≤ p.1.1 ∧ δ ≤ p.1.2 - p.1.1 ∧ p.1.2 ≤ 1 ∧ euclideanSquare p.2 = 1}
 
-private theorem separatedDirections_subset {δ : ℝ} (hδ : 0 < δ) :
+theorem separatedDirections_subset {δ : ℝ} (hδ : 0 < δ) :
     separatedDirections δ ⊆ cappedUnitDirections := by
   rintro ⟨z, d⟩ ⟨hu, hg, hv, hd⟩
   exact ⟨⟨hδ.trans_le hu, sub_pos.mp (hδ.trans_le hg), hv⟩, hd⟩
 
-private theorem separatedDirections_isCompact {δ : ℝ} (hδ : 0 < δ) :
+theorem separatedDirections_isCompact {δ : ℝ} (hδ : 0 < δ) :
     IsCompact (separatedDirections δ) := by
   let X := (ℝ × ℝ) × (ℝ × ℝ)
   have hClosed : IsClosed (separatedDirections δ) :=
@@ -906,7 +906,7 @@ private theorem eventually_positive_along_line {z d : ℝ × ℝ} (hz : z ∈ de
     (isOpen_lt continuous_const continuous_fst).inter (isOpen_lt continuous_fst continuous_snd)
   exact hLine (hs.mem_nhds (by simpa using And.intro hz.1 hz.2.1))
 
-private theorem normalizeCost_zero_hessian_scale (α β γ : ℝ)
+theorem normalizeCost_zero_hessian_scale (α β γ : ℝ)
     {k : ℝ} (hk : 0 < k) {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
     lineHessian (normalizeCost α β γ 0) (k • z) d =
       (k ^ 5)⁻¹ * lineHessian (normalizeCost α β γ 0) z d := by
@@ -963,7 +963,7 @@ private theorem limitHessian_lt_below_edge {α β γ : ℝ}
   rw [hEq]
   simpa only [one_mul] using mul_lt_mul_of_pos_right hCoeff hPos
 
-private theorem limitingHessian_eq {α β γ : ℝ} {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
+theorem limitingHessian_eq {α β γ : ℝ} {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
     lineHessian (limitingCost α β γ) z d = lineHessian (normalizeCost α β γ 0) z d := by
   let line := fun r : ℝ => r • d + z
   have hEq : (fun r => limitingCost α β γ (line r)) =ᶠ[𝓝 0]
