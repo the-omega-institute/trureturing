@@ -14,6 +14,8 @@ import Mathlib.Tactic.Positivity
 
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Tactic.LinearCombination
+import D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
+import Mathlib.Algebra.Field.Subfield.Basic
 
 namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Rotation
 
@@ -503,3 +505,328 @@ theorem real_loops_exclude_strict_residual
 #print axioms real_loops_exclude_strict_residual
 
 end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+def entry (h k : ℝ) : ℂ := ⟨h,k⟩
+
+def definedOver (K : Subfield ℝ) (z : ℂ) : Prop := z.re ∈ K ∧ z.im ∈ K
+
+theorem product_im_mem_of_transport (K : Subfield ℝ) {d p t : ℂ}
+    (hd : definedOver K d) (ht : definedOver K t) (hn : d ≠ 0)
+    (hp : d*p=t) : p.im∈K := by
+  have den_pos : 0 < d.re^2+d.im^2 := by
+    apply lt_of_le_of_ne (add_nonneg (sq_nonneg _) (sq_nonneg _))
+    intro he
+    apply hn
+    apply Complex.ext <;> simp
+    · nlinarith [sq_nonneg d.im]
+    · nlinarith [sq_nonneg d.re]
+  have R := congrArg Complex.re hp
+  have I := congrArg Complex.im hp
+  simp only [Complex.mul_re,Complex.mul_im] at R I
+  have he : (d.re^2+d.im^2)*p.im=d.re*t.im-d.im*t.re := by
+    linear_combination d.re * I - d.im * R
+  have E : p.im=(d.re*t.im-d.im*t.re)/(d.re^2+d.im^2) := by
+    apply (eq_div_iff den_pos.ne').2
+    simpa only [mul_comm] using he
+  rw [E]
+  exact K.div_mem (K.sub_mem (K.mul_mem hd.1 ht.2) (K.mul_mem hd.2 ht.1))
+    (K.add_mem (K.pow_mem hd.1 _) (K.pow_mem hd.2 _))
+
+theorem real_when_quadratic_odd_part (K : Subfield ℝ) {r q x : ℝ}
+    (hr : r ∉ K) (hq : q∈K) (hx : x∈K) (h : x=r*q) : x=0 := by
+  by_cases hq0 : q=0
+  · simp [h,hq0]
+  · exfalso
+    apply hr
+    have e : r=x/q := (eq_div_iff hq0).2 h.symm
+    rw [e]
+    exact K.div_mem hx hq
+
+/-- This version only uses the original observed transport equation;
+    its simultaneous crossing flip is a conclusion, not an assumed
+    action on the whole ambient field. -/
+theorem second_transport_of_first (K : Subfield ℝ)
+    {r h u v : ℝ} {d t : ℂ} (hr : r ∉ K) (hh : h∈K)
+    (hu : u∈K) (hv : v∈K)
+    (hd : definedOver K d) (ht : definedOver K t) (hn : d ≠ 0)
+    (hf : d*(entry h (r*v)*star (entry h (r*u)))=t) :
+    d*(star (entry h (r*v))*entry h (r*u))=t := by
+  let p := entry h (r*v)*star (entry h (r*u))
+  have hm : p.im∈K := product_im_mem_of_transport K hd ht hn hf
+  have e : p.im=r*(h*(v-u)) := by
+    simp [p,entry,Complex.mul_im,Complex.star_def]; ring
+  have z : p.im=0 := real_when_quadratic_odd_part K hr (K.mul_mem hh (K.sub_mem hv hu)) hm e
+  have cz : star p=p := by
+    apply Complex.ext <;> simp [Complex.star_def,z]
+  have rev : star p=star (entry h (r*v))*entry h (r*u) := by
+    simp [p,mul_comm]
+  rw [←rev,cz]
+  exact hf
+
+/-- On equal ordered Born profiles the squares of the two crossing imaginary
+    coordinates agree. Thus one outside-base-field coordinate supplies both;
+    no second radical-class or nonzero denominator hypothesis is needed. -/
+theorem equal_born_supplier (K : Subfield ℝ) {h k l : ℝ} {d t : ℂ}
+    (hh : h∈K) (hk : k ∉ K) (he : k^2=l^2)
+    (hd : definedOver K d) (ht : definedOver K t) (hn : d ≠ 0)
+    (hf : d*(entry h l*star (entry h k))=t) :
+    d*(entry h l*star (entry h k))=t ∧
+    d*(star (entry h l)*entry h k)=t := by
+  refine ⟨hf,?_⟩
+  have z : (l-k)*(l+k)=0 := by nlinarith
+  rcases mul_eq_zero.mp z with a | a
+  · have e : l=k := sub_eq_zero.mp a
+    subst l
+    simpa using second_transport_of_first K hk hh (K.one_mem) (K.one_mem) hd ht hn
+      (by simpa using hf : d*(entry h (k*1)*star (entry h (k*1)))=t)
+  · have e : l=-k := eq_neg_of_add_eq_zero_left a
+    subst l
+    simpa using second_transport_of_first K hk hh (K.one_mem) (K.neg_mem K.one_mem) hd ht hn
+      (by simpa using hf : d*(entry h (k*(-1))*star (entry h (k*1)))=t)
+
+#print axioms product_im_mem_of_transport
+#print axioms equal_born_supplier
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+theorem star_defined {K : Subfield ℝ} {z : ℂ} (h : definedOver K z) :
+    definedOver K (star z) := by
+  rcases h with ⟨hR,hI⟩
+  exact ⟨by simpa [Complex.star_def] using hR,
+    by simpa [Complex.star_def] using K.neg_mem hI⟩
+
+theorem h_mem (K : Subfield ℝ) {x y z : ℝ} (hx : x∈K) (hy : y∈K) (hz : z∈K) :
+    H x y z∈K := K.div_mem
+      (K.sub_mem (K.sub_mem (K.mul_mem hx hz) (K.mul_mem hx hy)) (K.mul_mem hy hz))
+      (show (2 : ℝ) ∈ K from by
+        simpa only [one_add_one_eq_two] using K.add_mem K.one_mem K.one_mem)
+
+theorem same_born_squares {x y z : ℝ} (A B : BornCross x y z) :
+    A.f₀.im^2=B.f₀.im^2 := by
+  linarith only [A.f₀_norm,B.f₀_norm]
+
+theorem outside_of_same_square (K : Subfield ℝ) {a b : ℝ} (ha : a ∉ K)
+    (he : a^2=b^2) : b ∉ K := by
+  intro h
+  apply ha
+  have z : (a-b)*(a+b)=0 := by nlinarith
+  rcases mul_eq_zero.mp z with l | r
+  · rw [sub_eq_zero.mp l]; exact h
+  · rw [eq_neg_of_add_eq_zero_left r]; exact K.neg_mem h
+
+theorem born_f₀_paired (K : Subfield ℝ) {x y z : ℝ}
+    (P R : BornCross x y z) {d t : ℂ} (hx : x∈K) (hy : y∈K) (hz : z∈K)
+    (hp : P.f₀.im ∉ K) (hd : definedOver K d) (ht : definedOver K t) (hn : d≠0)
+    (hf : d*(R.f₀*star P.f₀)=t) : phaseFlip P.f₀ R.f₀ d t := by
+  have he := same_born_squares P R
+  rw [P.f₀_eq,R.f₀_eq] at hf ⊢
+  exact equal_born_supplier K (h_mem K hx hy hz) hp he hd ht hn hf
+
+theorem born_f₁_paired (K : Subfield ℝ) {x y z : ℝ}
+    (P R : BornCross x y z) {d t : ℂ} (hx : x∈K) (hy : y∈K) (hz : z∈K)
+    (hp : P.f₀.im ∉ K) (hd : definedOver K d) (ht : definedOver K t) (hn : d≠0)
+    (hf : d*(R.f₁*star P.f₁)=t) : phaseFlip P.f₁ R.f₁ d t := by
+  have he := same_born_squares P R
+  rw [P.f₁_eq,R.f₁_eq] at hf ⊢
+  exact equal_born_supplier K (h_mem K hy hz hx) hp he hd ht hn hf
+
+/-- Four actual observed equations suffice for the internal Hermitian
+degeneracy. Their four conjugate counterparts are now produced, not inputs. -/
+theorem internal_degeneracy_of_observed_loops
+    (K : Subfield ℝ) {x y z : ℝ} (P R Q S : BornCross x y z)
+    {d₀ d₁ t₀ t₁ s₁ : ℂ}
+    (hx : x∈K) (hy : y∈K) (hz : z∈K) (hpy : 0<y) (hpz : 0<z)
+    (hout : P.f₀.im ∉ K)
+    (d0 : definedOver K d₀) (d1 : definedOver K d₁)
+    (t0 : definedOver K t₀) (t1 : definedOver K t₁) (s1 : definedOver K s₁)
+    (n0 : d₀≠0) (n1 : d₁≠0)
+    (f₀ : d₀*(R.f₀*star P.f₀)=t₀) (f₁ : d₁*(R.f₁*star P.f₁)=t₁)
+    (g₀ : d₀*(S.f₀*star Q.f₀)=star t₀) (g₁ : d₁*(S.f₁*star Q.f₁)=s₁) :
+    d₀.im=0 := by
+  have houtQ := outside_of_same_square K hout (same_born_squares P Q)
+  have hk : P.f₀.im≠0 := by
+    intro h; apply hout; rw [h]; exact K.zero_mem
+  exact literal_cross_overlaps_force_internal_degeneracy P R Q S hpy hpz hk n0 n1
+    (born_f₀_paired K P R hx hy hz hout d0 t0 n0 f₀)
+    (born_f₁_paired K P R hx hy hz hout d1 t1 n1 f₁)
+    (born_f₀_paired K Q S hx hy hz houtQ d0 (star_defined t0) n0 g₀)
+    (born_f₁_paired K Q S hx hy hz houtQ d1 s1 n1 g₁)
+
+#print axioms internal_degeneracy_of_observed_loops
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+theorem mul_defined {K : Subfield ℝ} {a b : ℂ} (ha : definedOver K a)
+    (hb : definedOver K b) : definedOver K (a*b) := by
+  exact ⟨K.sub_mem (K.mul_mem ha.1 hb.1) (K.mul_mem ha.2 hb.2),
+    K.add_mem (K.mul_mem ha.1 hb.2) (K.mul_mem ha.2 hb.1)⟩
+
+theorem cyclic_defined {K : Subfield ℝ} {a b c : ℂ}
+    (ha : definedOver K a) (hb : definedOver K b) (hc : definedOver K c) :
+    definedOver K (a*c*(star b)^2) := by
+  rw [pow_two]
+  exact mul_defined (mul_defined ha hc) (mul_defined (star_defined hb) (star_defined hb))
+
+noncomputable def normalize (x : ℂ) (r : ℝ) : ℂ := ⟨x.re/r,x.im/r⟩
+
+/-- Positive amplitude normalization preserves cyclic reality; no assumption
+    that the sector phases themselves are real is used. -/
+theorem cyclic_normalize_real {a b c : ℂ} {x y z : ℝ}
+    (hx : 0<x) (hy : 0<y) (hz : 0<z) :
+    (normalize a x * normalize c z * (star (normalize b y))^2).im=0 ↔
+    (a*c*(star b)^2).im=0 := by
+  have E : (normalize a x * normalize c z * (star (normalize b y))^2).im =
+      (a*c*(star b)^2).im/(x*z*y^2) := by
+    simp only [normalize,pow_two,Complex.star_def,Complex.mul_im,Complex.mul_re,
+      Complex.conj_re,Complex.conj_im]
+    field_simp [hx.ne',hy.ne',hz.ne']
+  rw [E]
+  have den : x*z*y^2 ≠ 0 := by positivity
+  rw [div_eq_zero_iff]
+  simp only [den, or_false]
+
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
+
+theorem literal_pauli_defined (K : Subfield ℝ)
+    {a c : ℝ} {A A' B : V}
+    (ha : a∈K) (hc : c∈K) (ht : tr A A' B∈K) :
+    definedOver K (trip a c A A' B) := by
+  have h2 : (2 : ℝ)∈K := by
+    simpa only [one_add_one_eq_two] using K.add_mem K.one_mem K.one_mem
+  have h4 : (4 : ℝ)∈K := by
+    simpa only [show (2:ℝ)*2=4 by norm_num] using K.mul_mem h2 h2
+  exact ⟨K.div_mem (K.add_mem ha hc) h2,K.div_mem ht h4⟩
+
+#print axioms literal_pauli_defined
+
+#print axioms cyclic_defined
+#print axioms cyclic_normalize_real
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+theorem real_rhs_of_real_internal_phaseFlip {a b d t : ℂ}
+    (hd : d≠0) (hr : d.im=0) (h : phaseFlip a b d t) : t.im=0 := by
+  have he := mul_left_cancel₀ hd (h.1.trans h.2.symm)
+  have hstar : star (b*star a)=b*star a := by
+    calc
+      star (b*star a) = star b*a := by simp
+      _ = b*star a := he.symm
+  have hi := congrArg Complex.im hstar
+  simp only [Complex.star_def,Complex.conj_im] at hi
+  have h0 : (b*star a).im=0 := by
+    simp only [Complex.star_def]
+    linarith
+  rw [←h.1,Complex.mul_im,hr,h0]
+  ring
+
+theorem born_f₂_paired (K : Subfield ℝ) {x y z : ℝ}
+    (P R : BornCross x y z) {d t : ℂ} (hx : x∈K) (hy : y∈K) (hz : z∈K)
+    (hp : P.f₀.im ∉ K) (hd : definedOver K d) (ht : definedOver K t) (hn : d≠0)
+    (hf : d*(crossD R.w R.u R.v*star (crossD P.w P.u P.v))=t) :
+    phaseFlip (crossD P.w P.u P.v) (crossD R.w R.u R.v) d t := by
+  let A : BornCross z x y := ⟨P.w,P.u,P.v,P.nz,P.nx,P.ny,by
+    unfold Closed at *; linear_combination P.closure⟩
+  let B : BornCross z x y := ⟨R.w,R.u,R.v,R.nz,R.nx,R.ny,by
+    unfold Closed at *; linear_combination R.closure⟩
+  have hI : A.f₀.im = P.f₀.im := by
+    change (crossD P.w P.u P.v).im=(crossD P.u P.v P.w).im
+    have hrot : Closed P.v P.w P.u := by
+      unfold Closed; linear_combination P.closure
+    exact (crossD_im_cyclic hrot).trans (crossD_im_cyclic P.closure)
+  apply born_f₀_paired K A B hz hx hy (by simpa only [hI] using hp) hd ht hn hf
+
+theorem all_actual_loop_slots_real (K : Subfield ℝ) {x y z : ℝ}
+    (P R : BornCross x y z) {a b c t₀ t₁ t₂ : ℂ}
+    (hx : x∈K) (hy : y∈K) (hz : z∈K) (hout : P.f₀.im ∉ K)
+    (hA : Closed a b c)
+    (d0 : definedOver K (crossD a b c)) (d1 : definedOver K (crossD b c a))
+    (d2 : definedOver K (crossD c a b))
+    (t0 : definedOver K t₀) (t1 : definedOver K t₁) (t2 : definedOver K t₂)
+    (n0 : crossD a b c≠0) (n1 : crossD b c a≠0) (n2 : crossD c a b≠0)
+    (h0 : (crossD a b c).im=0)
+    (f₀ : crossD a b c*(R.f₀*star P.f₀)=t₀)
+    (f₁ : crossD b c a*(R.f₁*star P.f₁)=t₁)
+    (f₂ : crossD c a b*(crossD R.w R.u R.v*star (crossD P.w P.u P.v))=t₂) :
+    t₀.im=0 ∧ t₁.im=0 ∧ t₂.im=0 := by
+  have h := crossD_im_cyclic hA
+  have hrot : Closed b c a := by unfold Closed; linear_combination hA
+  have h' := (crossD_im_cyclic hrot).trans h
+  refine ⟨real_rhs_of_real_internal_phaseFlip n0 h0
+    (born_f₀_paired K P R hx hy hz hout d0 t0 n0 f₀),
+    real_rhs_of_real_internal_phaseFlip n1 (h.trans h0)
+      (born_f₁_paired K P R hx hy hz hout d1 t1 n1 f₁),
+    real_rhs_of_real_internal_phaseFlip n2 (h'.trans h0)
+      (born_f₂_paired K P R hx hy hz hout d2 t2 n2 f₂)⟩
+
+#print axioms all_actual_loop_slots_real
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+def overlap (u v : Fin 2 → ℂ) := star (u 0)*v 0+star (u 1)*v 1
+
+def projector (u : Fin 2 → ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  fun i j => u i*star (u j)
+
+theorem overlap_flip (u v : Fin 2 → ℂ) : overlap v u=star (overlap u v) := by
+  simp [overlap,mul_comm]
+
+/-- Right-hand sectors of the transport equality are the genuine trace of
+    the three rank-one projectors built from the same raw spinors. -/
+theorem literal_projector_bargmann (a b c : Fin 2 → ℂ) :
+    Matrix.trace (projector a * projector b * projector c) =
+    overlap a b*overlap b c*overlap c a := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_two,
+    projector,overlap]
+  ring
+
+/-- For the same observed raw spinors, the cyclic transport is not a
+    further physical constraint. It is an oriented multiplication identity. -/
+theorem literal_transport_from_spinors (a b c : Fin 3 → Fin 2 → ℂ) :
+    let t := fun i => Matrix.trace (projector (a i) * projector (b i) * projector (c i))
+    let u := fun i => overlap (a i) (b i)
+    let v := fun i => overlap (b i) (c i)
+    let w := fun i => overlap (a i) (c i)
+    crossD (u 0) (u 1) (u 2) * crossD (v 0) (v 1) (v 2) * star (crossD (w 0) (w 1) (w 2)) =
+      (t 0)*(t 2)*(star (t 1))^2 := by
+  simp only [literal_projector_bargmann, overlap_flip (a _) (c _)]
+  simp only [crossD,crossC,star_mul,star_star]
+  ring
+
+#print axioms literal_projector_bargmann
+#print axioms literal_transport_from_spinors
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+theorem normalized_unit (a : ℂ) {r : ℝ} (hr : 0<r)
+    (h : Complex.normSq a = r^2) : Complex.normSq (normalize a r)=1 := by
+  rw [Complex.normSq_apply] at h ⊢
+  simp only [normalize]
+  field_simp [hr.ne']
+  nlinarith only [h]
+
+theorem normalized_unit_loops {a b c : ℂ} {x y z : ℝ}
+    (hx : 0<x) (hy : 0<y) (hz : 0<z)
+    (ax : Complex.normSq a=x^2) (by' : Complex.normSq b=y^2) (cz : Complex.normSq c=z^2)
+    (h1 : (a*c*(star b)^2).im=0) (h2 : (b*a*(star c)^2).im=0)
+    (h3 : (c*b*(star a)^2).im=0) :
+    (Complex.normSq (normalize a x)=1 ∧ Complex.normSq (normalize b y)=1 ∧
+    Complex.normSq (normalize c z)=1) ∧
+    (normalize a x*normalize c z*(star (normalize b y))^2).im=0 ∧
+    (normalize b y*normalize a x*(star (normalize c z))^2).im=0 ∧
+    (normalize c z*normalize b y*(star (normalize a x))^2).im=0 :=
+  ⟨⟨normalized_unit a hx ax,normalized_unit b hy by',normalized_unit c hz cz⟩,
+    (cyclic_normalize_real hx hy hz).2 h1,
+    (cyclic_normalize_real hy hz hx).2 h2, (cyclic_normalize_real hz hx hy).2 h3⟩
+
+#print axioms normalized_unit_loops
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
