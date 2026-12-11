@@ -2715,6 +2715,36 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector "
                     + "completing three maximally entangled vectors is itself maximally entangled. "
                     + "The exact score in the strict regimes remains open. The proof is in request #1354.")))),
+            new DocumentBlock.Section(H("Global optimality of recursive geometric erasure in nonrotating BTZ"), Blocks(
+                Paragraph(Text(
+                    "Chakraborty, Kibe, Mukhopadhyay and Pinochet conjectured that the "
+                    + "recursive retained-length infimum gives the unrestricted geometric "
+                    + "erasure supremum. At leading order in nonrotating continuum BTZ, "
+                    + "the supremum with at most m gaps is C−Pₘ(C−L₁) for every positive "
+                    + "circumference and temperature and every integer m at least one. "
+                    + "Here L₁ is the one-gap threshold and Pₘ is the disk-rule infimum "
+                    + "for m final intervals.")),
+                Paragraph(Text(
+                    "The compression theorem reduces the upper bound to a fully connected "
+                    + "recovery wedge. Comparing its entropy to an enclosing arc for each "
+                    + "consecutive block and individual geodesics for that block's internal "
+                    + "gaps gives a comparison for each partition. Moving length from a "
+                    + "smaller gap to a larger one preserves the comparison cutting all "
+                    + "gaps by concavity. At the first tight intermediate partition its "
+                    + "coarsenings give a smaller outer problem and its refinements give "
+                    + "disk problems within individual blocks. A vanishing gap merges "
+                    + "two retained intervals. A gap reaching L₁ reduces the circle to "
+                    + "a disk. The induction preserves the relocated retained lengths, "
+                    + "and uniform shrinking permits starting at L₁ without increasing "
+                    + "the total retained length.")),
+                Paragraph(Text(
+                    "The Chakraborty et al. Library entry gives the proof of Conjecture "
+                    + "4.8 and the analytic assumptions for the interval entropy. "
+                    + "The optimal retained length at fixed geometry has order m^(1−1/d), "
+                    + "where d=log(2)/log(1+√2). The small-length disk rule gives an additive "
+                    + "lower bound on the sum of the d-th powers of the leaf lengths, and "
+                    + "the symmetric construction attains the resulting exponent. "
+                    + "Request #1984 records the formalization target.")))),
             new DocumentBlock.Section(H("Sharp local entropy order for products of free fermion primaries"), Blocks(
                 Paragraph(Text(
                     "Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy "
