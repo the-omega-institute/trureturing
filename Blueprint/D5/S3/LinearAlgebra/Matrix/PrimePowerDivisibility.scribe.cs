@@ -31,13 +31,9 @@ internal sealed class PrimePowerDivisibilityDocument : IScribeDocumentDefinition
                     + "linear combination of the scaled powers of degree below n. Multiplying "
                     + "by d to the n − 1 clears all denominators. This gives the stated "
                     + "divisibility of every entry.")),
-                Paragraph(Text("For the reverse implication divide the matrix power by p to the k. "
-                    + "The result is an integer matrix. For each original integer eigenvalue z, "
-                    + "its m-th power divided by p to the k is an eigenvalue of the quotient. "
-                    + "It is both rational and an algebraic integer, so it is an integer. "
-                    + "For nonzero z, this bounds the valuation of its m-th power below by k. "
-                    + "The inequality k > (r − 1)m forces the valuation of z to be at least r. "
-                    + "The eigenvalue zero is divisible by every prime power."))),
+                Paragraph(Text("For the reverse implication the exponent bound k > (r − 1)m "
+                    + "allows the shared spectral integrality converse to recover divisibility "
+                    + "of the eigenvalues from the entries of the matrix power."))),
             DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] args) =>

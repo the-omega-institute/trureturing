@@ -7,7 +7,7 @@ internal sealed class SpectralIntegralityDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/LinearAlgebra/Matrix/SpectralIntegrality.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Integer matrices give algebraically integral eigenvalues, and integral ratios of integers give divisibility.",
+        "Spectral integrality and prime-power divisibility for integer matrix powers.",
         H("Integrality of matrix eigenvalues and rational ratios"),
         Blocks(
             Describe.Lean(
@@ -36,5 +36,22 @@ internal sealed class SpectralIntegralityDocument : IScribeDocumentDefinition
                     Paragraph(Text("The quotient is the cast of the rational number x divided by y. "
                         + "Integrality descends along this cast, and the integers are integrally closed in the rationals. "
                         + "Writing the quotient as an integer and clearing the nonzero denominator gives the divisibility witness."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("matrix-power-spectrum-divisibility"),
+                DeclarationHandle.Create(Owner + "spectrum_divisible_of_pow_entries"),
+                H("Divisibility of matrix powers forces spectral divisibility"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Let A be a square integer matrix on a nonempty finite index type. "
+                        + "Suppose its spectrum over an algebraically closed field of characteristic zero "
+                        + "consists of integer casts. For a prime p and natural numbers r, m and k "
+                        + "with m(r − 1) < k, assume every entry of A to the m is divisible by p to the k. "
+                        + "Then each integer eigenvalue is divisible by p to the r.")),
+                    Paragraph(Text("The entrywise quotients form an integer matrix. The m-th power of an "
+                        + "original eigenvalue divided by p to the k is an eigenvalue of that matrix. "
+                        + "Its integrality gives integer divisibility, and the strict exponent bound "
+                        + "forces the valuation of each nonzero eigenvalue to be at least r."))),
                 DescribeRole.Theorem))));
 }

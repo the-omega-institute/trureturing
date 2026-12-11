@@ -268,7 +268,9 @@ private theorem converse_counts (p r : ℕ) [Fact p.Prime]
   let k := r * m - v
   have hk : m * (r - 1) < k := by
     have hmul : r * m = m * (r - 1) + m := by
-      rw [Nat.mul_comm r m, ← Nat.mul_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hr)]
+      rw [Nat.mul_comm r m, ← Nat.mul_succ]
+      congr 1
+      omega
     omega
   rw [← adj_cast (S := S) (K := K)] at hspec ⊢
   apply spectrum_divisible_of_pow_entries (adj S ℤ) p r m k hk hspec
