@@ -107,10 +107,6 @@ private theorem chi_ne_zero (p : ZMod N) : χ p ≠ 0 := Circle.coe_ne_zero _
 private theorem chi_mul_conj (p : ZMod N) : χ p * conj (χ p) = 1 := by
   rw [← full_char_neg, ← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one]
 
-private theorem shift_doubles : m + m = (0 : ZMod N) := by
-  have hN : N = M + M := by rw [pow_succ (2 : ℕ) (r + 1)]; omega
-  rw [← Nat.cast_add, ← hN, ZMod.natCast_self]
-
 private theorem halfPeriod_ne_zero : (m : ZMod N) ≠ 0 := by
   intro h
   have hv : χ m = (1 : ℂ) := by rw [h, AddChar.map_zero_eq_one]

@@ -79,7 +79,7 @@ private lemma trace_fourth_decomposition {ι : Type*} [Fintype ι] [DecidableEq 
 
 /-- The entrywise fourth moment equals the trace fourth moment exactly when the
 Hermitian matrix has at most one nonzero entry per column. -/
-theorem trace_fourth_eq_iff_columnSparse {ι : Type*} [Fintype ι] [DecidableEq ι]
+private theorem trace_fourth_eq_iff_columnSparse {ι : Type*} [Fintype ι] [DecidableEq ι]
     {B : Matrix ι ι ℂ} (hB : B.IsHermitian) :
     (∑ i, ∑ j, ‖B i j‖ ^ 4) = (B ^ 4).trace.re ↔ ColumnSparse B := by
   have hn (i j : ι) :
@@ -444,7 +444,7 @@ private lemma raw_fourierAdjacency (G : SimpleGraph (ZMod N)) [DecidableRel G.Ad
 
 /-- Parseval with the normalization of the paper. For (B=F A F^*), the
 paper's edge Fourier coefficient at ((i,j)) is (B_{i,-j}). -/
-theorem edgeEnergy_eq_fourier_fourth (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
+private theorem edgeEnergy_eq_fourier_fourth (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
     (edgeEnergy G : ℝ) = (N : ℝ) ^ 2 * ∑ i, ∑ j, ‖fourierAdjacency G i j‖ ^ 4 := by
   have h := addEnergy_eq_raw_fourth (directedEdges G)
   rw [Fintype.sum_prod_type] at h
@@ -569,7 +569,7 @@ def Sharp (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] : Prop :=
 
 /-- Definition 3.12 is equivalent to column sparsity of (F A F^*) for a
 fixed cyclic labeling with at least one edge. -/
-theorem sharp_iff_columnSparse (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj]
+private theorem sharp_iff_columnSparse (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj]
     (hG : 0 < G.edgeFinset.card) : Sharp G ↔ ColumnSparse (fourierAdjacency G) := by
   have hreindex (f : ℂ → ℝ) (i : ZMod N) :
       (∑ j, f (edgeFourierMatrix G i j)) = ∑ j, f (fourierAdjacency G i j) := by
