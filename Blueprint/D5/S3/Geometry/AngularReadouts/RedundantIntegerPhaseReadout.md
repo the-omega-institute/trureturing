@@ -8,7 +8,7 @@ Work on the unit additive circle ℝ/ℤ. Write [r] for the phase represented by
 
 **Theorem 1.1 (Two positive coprime multipliers).**
 
-$$\begin{aligned}&\exists u,v,\quad s=u-v,\quad pu+qv=1,\quad 2\lvert s \rvert \leq N,\quad \lvert u \rvert +\lvert v \rvert =\lvert s \rvert ,\\&\lvert s \rvert =\min \{\lvert a \rvert +\lvert b \rvert \mid pa+qb=1\},\\&\lvert s \rvert =\min \{C \mid 0\leq C \land \forall x, \Vert\Vert x \Vert\Vert \leq C\max(\Vert\Vert px \Vert\Vert ,\Vert\Vert qx \Vert\Vert )\},\\&w=[\frac{\lvert s \rvert }{N}]\neq 0,\quad \Vert\Vert w \Vert\Vert =\frac{\lvert s \rvert }{N},\quad \Vert\Vert pw \Vert\Vert =\Vert\Vert qw \Vert\Vert =\frac{1}{N}\end{aligned}$$
+$$\begin{aligned}&\exists u,v,\quad s=u-v,\quad pu+qv=1,\quad 2\lvert s \rvert \leq N,\quad \lvert u \rvert +\lvert v \rvert =\lvert s \rvert ,\\&\lvert s \rvert =\min \{\lvert a \rvert +\lvert b \rvert \mid pa+qb=1\},\\&\lvert s \rvert =\min \{C \mid 0\leq C \land \forall x, \Vert x \Vert \leq C\max(\Vert px \Vert ,\Vert qx \Vert )\},\\&w=[\frac{\lvert s \rvert }{N}]\neq 0,\quad \Vert w \Vert =\frac{\lvert s \rvert }{N},\quad \Vert pw \Vert =\Vert qw \Vert =\frac{1}{N}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/AngularReadouts/RedundantIntegerPhaseReadout.coprime_pair_sharp_inverse_factor` (`✓ std3`). ∎
 
@@ -24,7 +24,7 @@ The identities ps = 1 − Nv and qs = Nu − 1 give readings [1/N] and [−1/N] 
 
 **Theorem 1.2 (Metric and integer recovery for multipliers 3, 5 and 7).**
 
-$$\begin{aligned}&2=\min \{C \mid 0\leq C \land \forall x, \Vert\Vert x \Vert\Vert \leq C\max(\Vert\Vert 3x \Vert\Vert ,\max(\Vert\Vert 5x \Vert\Vert ,\Vert\Vert 7x \Vert\Vert ))\},\\&3=\min \{\lvert a \rvert +\lvert b \rvert +\lvert c \rvert \mid 3a+5b+7c=1\},\\&w=[\frac{2}{5}]\neq 0,\quad \Vert\Vert w \Vert\Vert =\frac{2}{5},\quad \Vert\Vert 3w \Vert\Vert =\frac{1}{5},\quad \Vert\Vert 5w \Vert\Vert =0,\quad \Vert\Vert 7w \Vert\Vert =\frac{1}{5}\end{aligned}$$
+$$\begin{aligned}&2=\min \{C \mid 0\leq C \land \forall x, \Vert x \Vert \leq C\max(\Vert 3x \Vert ,\max(\Vert 5x \Vert ,\Vert 7x \Vert ))\},\\&3=\min \{\lvert a \rvert +\lvert b \rvert +\lvert c \rvert \mid 3a+5b+7c=1\},\\&w=[\frac{2}{5}]\neq 0,\quad \Vert w \Vert =\frac{2}{5},\quad \Vert 3w \Vert =\frac{1}{5},\quad \Vert 5w \Vert =0,\quad \Vert 7w \Vert =\frac{1}{5}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/AngularReadouts/RedundantIntegerPhaseReadout.three_five_seven_sharp_inverse_factor` (`✓ std3`). ∎
 

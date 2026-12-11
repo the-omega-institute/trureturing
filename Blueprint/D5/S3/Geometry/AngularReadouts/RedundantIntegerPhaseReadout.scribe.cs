@@ -70,7 +70,7 @@ internal sealed class RedundantIntegerPhaseReadoutDocument : IScribeDocumentDefi
                         + "multiplier, which cannot equal one. The row (2, −1, 0) attains cost three."))),
                 DescribeRole.Theorem))));
 
-    private static Formula Norm(Formula value) => Seq(Vert, Vert, Sp, value, Sp, Vert, Vert, Sp);
+    private static Formula Norm(Formula value) => Seq(Vert, Sp, value, Sp, Vert, Sp);
     private static Formula Abs(Formula value) => Seq(Lvert, Sp, value, Sp, Rvert, Sp);
     private static Formula Ratio(Formula num, Formula den) => Seq(Frac, Grp(num), Grp(den));
     private static Formula Phase(Formula lift) => Seq(OpenBracket, lift, CloseBracket);
