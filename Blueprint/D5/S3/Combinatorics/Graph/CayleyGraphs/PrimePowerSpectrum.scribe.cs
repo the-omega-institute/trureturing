@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.CayleyGraphs;
 
@@ -7,7 +8,7 @@ internal sealed class PrimePowerSpectrumDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CayleyGraphs/PrimePowerSpectrum.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/meaghermonterdenguyen2026sedentariness");
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/meaghermonterdenguyen2026sedentary");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ordered tuples in a finite integral normal Cayley graph determine prime-power spectral divisibility and, with the determinant, exact common finite valuation.",
@@ -54,13 +55,13 @@ internal sealed class PrimePowerSpectrumDocument : IScribeDocumentDefinition
 
     private static Formula Criterion(bool exactValuation)
     {
-        var group = Id("G");
-        var generators = Id("S");
-        var endpoint = Id("g");
-        var generator = Id("s");
-        var prime = Id("p");
-        var exponent = Id("r");
-        var naturals = Seq(Mathbb, Grp(Id("N")));
+        var group = F.Id("G");
+        var generators = F.Id("S");
+        var endpoint = F.Id("g");
+        var generator = F.Id("s");
+        var prime = F.Id("p");
+        var exponent = F.Id("r");
+        var naturals = Seq(Mathbb, Grp(F.Id("N")));
         var order = Call("FintypeCard", group);
         var valuation = Call("padicValNat", prime, order);
         var length = Seq(valuation, Sp, Plus, Sp, D(1));
@@ -69,8 +70,8 @@ internal sealed class PrimePowerSpectrumDocument : IScribeDocumentDefinition
         var tuples = All("g", group, new Formula.Relation(power, FormulaRelationOperator.Divides,
             Call("tupleCount", generators, length, endpoint)));
         var graph = Call("mulCayley", generators);
-        var complexMatrix = Call("adjMatrix", graph, Seq(Mathbb, Grp(Id("C"))));
-        var integerDet = Call("det", Call("adjMatrix", graph, Seq(Mathbb, Grp(Id("Z")))));
+        var complexMatrix = Call("adjMatrix", graph, Seq(Mathbb, Grp(F.Id("C"))));
+        var integerDet = Call("det", Call("adjMatrix", graph, Seq(Mathbb, Grp(F.Id("Z")))));
         var noIdentity = new Formula.Not(Seq(D(1), Sp, InMacro, Sp, generators));
         var inverseClosed = All("s", group, Seq(generator, Sp, InMacro, Sp, generators,
             Sp, Rightarrow, Sp, Call("inv", generator), Sp, InMacro, Sp, generators));
@@ -88,10 +89,11 @@ internal sealed class PrimePowerSpectrumDocument : IScribeDocumentDefinition
             Seq(Instance(Call("Fact", Call("Prime", prime))), D(1), Sp, Leq, Sp, exponent, Sp,
                 Rightarrow, Sp, Call("IntegralSpectrum", complexMatrix), Sp, Rightarrow, Sp,
                 Parenthesized(conclusion))));
-        return All("G", Id("Type"), Seq(Instance(Call("Group", group)), Instance(Call("Fintype", group)),
+        return All("G", F.Id("Type"), Seq(Instance(Call("Group", group)), Instance(Call("Fintype", group)),
             Instance(Call("DecidableEq", group)),
             All("S", Call("Set", group), Seq(
-                Instance(Call("DecidablePred", Seq(Cdot, Sp, InMacro, Sp, generators))),
+                Instance(Call("DecidablePred", Seq(Lambda, Sp, F.Id("x"), Mapsto, Sp,
+                    F.Id("x"), Sp, InMacro, Sp, generators))),
                 noIdentity, Sp, Rightarrow, Sp, Parenthesized(inverseClosed), Sp, Rightarrow, Sp,
                 Parenthesized(normal), Sp, Rightarrow, Sp, arithmetic))));
     }

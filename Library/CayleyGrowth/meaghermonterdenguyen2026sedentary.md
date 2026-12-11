@@ -16,6 +16,7 @@ strata_touched:
   - D5/S3/Quantum/Dynamics/CompleteGraphProducts/TripleNonvanishing
   - D5/S3/Quantum/Dynamics/CompleteGraphProducts/PointwiseClassification
   - D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification
+  - D5/S3/Combinatorics/Graph/CayleyGraphs/PrimePowerSpectrum
 license: citation-only
 triage: anchor
 ---
@@ -35,6 +36,7 @@ Section 9, printed page 27, asks:
 - Lemma 3.3, printed page 5, identifies the twin-difference eigenvalue.
 - Theorem 2.2(2), equation (2.3), printed page 4, gives the qualitative criterion at half mass.
 - Section 9, printed page 27, asks for a quantitative lower bound.
+- [Theorem 8.7](https://arxiv.org/html/2611.00567v1#S8.Thmthm7) characterizes first-power spectral divisibility under a normal Sylow subgroup hypothesis. [Section 9](https://arxiv.org/html/2611.00567v1#S9.p5.1) asks about equal (p)-adic valuations and an analogous result for powers of (p).
 - DOI <https://doi.org/10.48550/arXiv.2611.00567>
 - Versioned record <https://arxiv.org/abs/2611.00567v1>
 
