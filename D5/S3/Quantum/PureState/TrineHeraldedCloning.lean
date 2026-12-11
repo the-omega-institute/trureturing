@@ -414,7 +414,7 @@ private theorem mul_projection_eq_zero {Q R : Matrix (Fin 3) (Fin 3) ℂ}
     (hzero : (Q * R).trace.re = 0) : R * Q = 0 := by
   have hQRQ := hR.conjTranspose_mul_mul_same Q
   have htrace : (Qᴴ * R * Q).trace = (Q * R).trace := by
-    rw [hQ.eq, trace_mul_cycle, ← Matrix.mul_assoc, hQQ]
+    rw [hQ.eq, trace_mul_cycle, hQQ]
   have hsum : (Qᴴ * R * Q).trace = 0 := by
     apply Complex.ext
     · rw [htrace, hzero, Complex.zero_re]
@@ -438,11 +438,13 @@ private theorem trine_mean_attainment (ω : ℂ) (hw : IsPrimitiveRoot ω 3) :
   let C : Matrix (Fin 3) (Fin 3) ℂ := (3 / 2 : ℂ) • (1 - P)
   have ⟨hC, _, hres⟩ := unrestricted_attainment ω hw
   have hscale : (6 / 5 : ℂ) • (1 - P) = (4 / 5 : ℂ) • C := by
-    rw [C, smul_smul]
+    change _ = (4 / 5 : ℂ) • ((3 / 2 : ℂ) • (1 - P))
+    rw [smul_smul]
     norm_num
   change _ ∧ gramResidual _ _ ((6 / 5 : ℂ) • (1 - P)) 1 = _ ∧ _
   refine ⟨hscale ▸ hC.smul (by norm_num [Complex.nonneg_iff]), ?_, ?_⟩
   · rw [hscale]
+    change gramResidual _ _ C (4 / 5) = _ at hres
     simpa [gramResidual, hadamard_smul] using hres
   · change (((6 / 5 : ℂ) • (1 - P)).trace).re / 3 = _
     norm_num [P, trace_smul, trace_sub, trine_projection_trace ω hw, smul_eq_mul]
@@ -478,8 +480,10 @@ theorem mean_success_eq_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
     have hQR : Q * R = 0 := by
       simpa only [conjTranspose_mul, hQ.eq, hR.isHermitian.eq, conjTranspose_zero]
         using congrArg Matrix.conjTranspose hRQ
-    have hRP : R * P = R := by simpa [Q, mul_sub, sub_eq_zero, eq_comm] using hRQ
-    have hPR : P * R = R := by simpa [Q, sub_mul, sub_eq_zero, eq_comm] using hQR
+    have hRP : R * P = R :=
+      (sub_eq_zero.mp (by simpa only [Q, mul_sub, mul_one] using hRQ)).symm
+    have hPR : P * R = R :=
+      (sub_eq_zero.mp (by simpa only [Q, sub_mul, one_mul] using hQR)).symm
     have htrS : S.trace = 12 / 5 := by
       apply Complex.ext
       · norm_num
@@ -493,7 +497,7 @@ theorem mean_success_eq_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
     have hnormal : R = (3 / 5 : ℂ) • P := calc
       R = P * R * P := by rw [hPR, hRP]
       _ = (P * R).trace • P := by
-        simp only [P, outerGram, vecMulVec_mul v, vecMulVec_mul_vecMulVec, trace_vecMulVec,
+        simp only [P, outerGram, vecMulVec_mul, vecMul_vecMulVec, trace_vecMulVec,
           vecMulVec_smul, dotProduct_comm v]
       _ = _ := by rw [hPR, htrR]
     refine ⟨?_, hnormal⟩
@@ -502,6 +506,7 @@ theorem mean_success_eq_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
       hres.symm.trans (hnormal.trans hRopt.symm)
     rw [trine_residual_formula ω hw, trine_residual_formula ω hw] at he
     ext i j
+    simp only [Matrix.smul_apply, smul_eq_mul]
     have hij := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) he
     by_cases h : i = j
     · subst j
