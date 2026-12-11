@@ -1,0 +1,137 @@
+{
+  "head": "7d4b38821aaec1050060d6f10d8aa48e0600fa34",
+  "issuer": "integration-ci-lean-stage-build-216-fixed-9778c7cf08ab-tests",
+  "consumer": "integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests",
+  "repository": "the-omega-institute/trureturing",
+  "run": 48485892262,
+  "workers": {
+    "0": [
+      {
+        "digest": "sha256:6a7d99df2d6fe61267808557f7a013f9db96989fc7cc338cf58127895cf7fad4",
+        "id": 16521750815,
+        "name": "lean-compile-progress-48485892262-0-5-1",
+        "size_in_bytes": 87084466
+      },
+      {
+        "digest": "sha256:1f5aac5cfa2be6b48c584d76221a2b655803e53c4f6ae0d96d29479eeec094f2",
+        "id": 16520503492,
+        "name": "lean-compile-progress-48485892262-0-5-2",
+        "size_in_bytes": 130923356
+      },
+      {
+        "digest": "sha256:c2d8369ce94d34c9b0a967345ae3b4ae2fbdea63280f4a3add9aa24e81603532",
+        "id": 16523490767,
+        "name": "lean-compile-progress-48485892262-0-5-3",
+        "size_in_bytes": 55481311
+      },
+      {
+        "digest": "sha256:4b172104514cdc61391510b07e54ce0f67d4dc652c83b9c2a7f9d6c4ae45c11c",
+        "id": 16524122163,
+        "name": "lean-compile-progress-48485892262-0-5-4",
+        "size_in_bytes": 74311066
+      },
+      {
+        "digest": "sha256:f017ae9259f1b8ad1a8e52978fc64dc3a92bc0a36552c0eaef62cd94423bc902",
+        "id": 16526110443,
+        "name": "lean-compile-progress-48485892262-0-5-5",
+        "size_in_bytes": 69605646
+      }
+    ],
+    "1": [
+      {
+        "digest": "sha256:ad6e7e71089cbbb2036c11322b52a495f66e4fcf93eaa57e94644c1a07a57bd1",
+        "id": 16521390854,
+        "name": "lean-compile-progress-48485892262-1-5-1",
+        "size_in_bytes": 192205448
+      }
+    ],
+    "2": [
+      {
+        "digest": "sha256:8a43bce6f812a225ff43f9ac2824b0c1adf1c73003b6a064007958f658e4006e",
+        "id": 16521406859,
+        "name": "lean-compile-progress-48485892262-2-5-1",
+        "size_in_bytes": 81619979
+      }
+    ],
+    "3": [
+      {
+        "digest": "sha256:ffd339792f2483dec5092e637638b5779e947b1ba64db0dc4176e8e3513ef317",
+        "id": 16521151179,
+        "name": "lean-compile-progress-48485892262-3-5-1",
+        "size_in_bytes": 64939570
+      },
+      {
+        "digest": "sha256:e441c12d7e74bba986c03bbed938e8cb90a0af8fc6339a1e1fa63d105f41abdf",
+        "id": 16520603428,
+        "name": "lean-compile-progress-48485892262-3-5-2",
+        "size_in_bytes": 28247034
+      },
+      {
+        "digest": "sha256:f652be44f571264083ec62d0e1e101bf4d25079a441ebf7840ab7865e9f2a5b1",
+        "id": 16522054190,
+        "name": "lean-compile-progress-48485892262-3-5-3",
+        "size_in_bytes": 199752308
+      },
+      {
+        "digest": "sha256:89630d3638488956c1367e99d179fee6f38d7f1ca591baaa56ee35043ddba069",
+        "id": 16523932604,
+        "name": "lean-compile-progress-48485892262-3-5-4",
+        "size_in_bytes": 87817844
+      },
+      {
+        "digest": "sha256:c1e4e66e4d71d537620e529fd7396f7af9d47563c646fddb25869bbf17e778e1",
+        "id": 16525930335,
+        "name": "lean-compile-progress-48485892262-3-5-5",
+        "size_in_bytes": 27304748
+      },
+      {
+        "digest": "sha256:3b78c4e865065e38651e10384645c9327318676a8f54b9a01440b8b19352b392",
+        "id": 16525403874,
+        "name": "lean-compile-progress-48485892262-3-5-6",
+        "size_in_bytes": 30359625
+      },
+      {
+        "digest": "sha256:8a1ac2265ffda10e3c494bfb0fcf5fe0788c6d2b6061d043eea40252c591d7c6",
+        "id": 16526718824,
+        "name": "lean-compile-progress-48485892262-3-5-7",
+        "size_in_bytes": 36995765
+      },
+      {
+        "digest": "sha256:16659255fe3bbb1357f8fc70fe3dcecd10ef68c65178a56ba1b999d8318c560f",
+        "id": 16527279926,
+        "name": "lean-compile-progress-48485892262-3-5-8",
+        "size_in_bytes": 835100
+      },
+      {
+        "digest": "sha256:d1139536f14f0a032c0f8cfabb1a972e129af35162480c17786f64889f99f5d7",
+        "id": 16530367037,
+        "name": "lean-compile-progress-48485892262-3-5-9",
+        "size_in_bytes": 17301109
+      },
+      {
+        "digest": "sha256:9dfe32089f39ee5d54f2f63adefff907ebdb69b62daab642c1e40475b789da35",
+        "id": 16532446132,
+        "name": "lean-compile-progress-48485892262-3-5-10",
+        "size_in_bytes": 20037795
+      },
+      {
+        "digest": "sha256:fed8e6085a0d24d9dffbe3210622cac17f4424513758d68153848f4ec9ab80c5",
+        "id": 16534108728,
+        "name": "lean-compile-progress-48485892262-3-5-11",
+        "size_in_bytes": 24853308
+      },
+      {
+        "digest": "sha256:502e1011acc15074948e844178483cf6526ae2f4583ed2618b510cdda7bb6b4f",
+        "id": 16535347221,
+        "name": "lean-compile-progress-48485892262-3-5-12",
+        "size_in_bytes": 3134522
+      },
+      {
+        "digest": "sha256:77f3f4e28273ceed0f8905eb31fe86e0330837be6c685d71b0594af96d6ae469",
+        "id": 16540550242,
+        "name": "lean-compile-progress-48485892262-3-5-14",
+        "size_in_bytes": 51984756
+      }
+    ]
+  }
+}

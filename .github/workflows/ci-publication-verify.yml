@@ -569,3 +569,51 @@ jobs:
           SCRIBE_RELEASE_EVENTS: ${{ runner.temp }}/scribe-publication-events.jsonl
           RELEASE_TARGET: ${{ steps.publish.outputs.target_commit }}
         run: mise -C Meta/scribe-publish exec http:chrono-host-release -- chrono-host-release cleanup-created-assets "$SCRIBE_RELEASE_EVENTS" "$GITHUB_REPOSITORY" "$VERIFY_PREFIX" "$RELEASE_TARGET"
+
+  recovered-workers:
+    name: Compile exclusive Lean modules (${{ matrix.stage }})
+    permissions:
+      contents: read
+      actions: read
+    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests' && inputs.mode == 'compile-only'
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/reg-interface-workflow/.config/mise/conf.d
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 7d4b38821aaec1050060d6f10d8aa48e0600fa34
+          persist-credentials: false
+      - name: Check out the Reg installation configuration from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: reg-interface-workflow
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
+            /.github/actions/lean-compile-layer/
+            /.github/actions/lean-recover-layer/
+            /.github/actions/lean-compile-checkpoint/
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: reg-interface-workflow/.config/mise/conf.d
+          cache: false
+      - run: python3 .github/scripts/install-tools.py
+      - uses: ./reg-interface-workflow/.github/actions/lean-compile-layer
+        env:
+          LEAN_NUM_THREADS: "1"
+        with:
+          stage: ${{ matrix.stage }}
