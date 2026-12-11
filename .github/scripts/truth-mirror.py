@@ -54,8 +54,14 @@ def fetch_asset(release, name, assets):
     asset = matches[0]
     url = f"{URL}/releases/download/{release['tag_name']}/{name}"
     path = assets / name
-    subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
-                    "--proto", "=https", "--output", path, url], check=True)
+    options = ["--fail", "--silent", "--show-error", "--location", "--retry", "3",
+               "--proto", "=https", "--output", path, url]
+    try:
+        subprocess.run(["curl", *options], check=True)
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 92:  # CURLE_HTTP2_STREAM
+            raise
+        subprocess.run(["curl", "--http1.1", *options], check=True)
     with path.open("rb") as stream:
         digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != asset["digest"] or path.stat().st_size != asset["size"]:
