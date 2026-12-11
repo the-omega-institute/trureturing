@@ -148,3 +148,142 @@ def noncentralRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
 end
 
 end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+
+/- Append to Reg/D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.lean. -/
+namespace Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+noncomputable section
+
+private abbrev TraceParameters := Sigma (fun _ : ℍ[ℝ] => ℍ[ℝ])
+
+private abbrev traceSignature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature TraceParameters
+    (fun _ => BlochVec) (fun _ => ℝ)
+
+private def rawTrace (w₁ w₂ : ℍ[ℝ]) (x : BlochVec) : ℝ :=
+  let g := spinFilter w₁ * spinFilter w₂
+  (Matrix.trace (g * blochMatrix 1 x * gᴴ)).re
+
+private def traceActual : Realization traceSignature :=
+  realize traceSignature (fun _ p x => rawTrace p.1 p.2 x) (fun e => nomatch e)
+
+private def traceLaw (R : Realization traceSignature) : Prop :=
+  ∀ (w₁ w₂ : ℍ[ℝ]) (x : BlochVec),
+    w₁.re = 0 → w₂.re = 0 → Quaternion.normSq w₁ < 1 → Quaternion.normSq w₂ < 1 →
+    ‖x‖ ≤ 1 →
+    let _g := spinFilter w₁ * spinFilter w₂
+    0 < ((1 - Quaternion.normSq w₁) * (1 - Quaternion.normSq w₂)) ^ 2 / 16 ∧
+      ((1 - Quaternion.normSq w₁) * (1 - Quaternion.normSq w₂)) ^ 2 / 16 <
+        R.readout () ⟨w₁, w₂⟩ x
+
+private abbrev traceArena : Arena := ⟨traceSignature, traceLaw⟩
+
+private def alongK (a : ℝ) : ℍ[ℝ] := ⟨0, 0, 0, a⟩
+private def alongZ (z : ℝ) : BlochVec := WithLp.toLp 2 ![0, 0, z]
+
+private theorem alongK_normSq (a : ℝ) : Quaternion.normSq (alongK a) = a ^ 2 := by
+  simp [alongK, Quaternion.normSq_def', pow_two]
+
+private theorem alongZ_ball (z : ℝ) (hz : z ^ 2 ≤ 1) : ‖alongZ z‖ ≤ 1 := by
+  have h : ‖alongZ z‖ ^ 2 = z ^ 2 := by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    norm_num [alongZ, Fin.sum_univ_three]
+  nlinarith [norm_nonneg (alongZ z)]
+
+private theorem alongK_trace (a b z : ℝ) :
+    rawTrace (alongK a) (alongK b) (alongZ z) =
+      (1 + a)^2 * (1 + b)^2 * (1 + z) / 2 +
+      (1 - a)^2 * (1 - b)^2 * (1 - z) / 2 := by
+  norm_num [rawTrace, Matrix.trace, spinFilter, blochMatrix, xyz, alongK, alongZ,
+    Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
+    Matrix.conjTranspose_apply, Complex.div_re, Complex.div_im, Complex.normSq]
+  ring
+
+private def freezeFirst : Realization traceSignature :=
+  realize traceSignature (fun _ p x => rawTrace (alongK (15 / 16)) p.2 x)
+    (fun e => nomatch e)
+
+private def freezeSecond : Realization traceSignature :=
+  realize traceSignature (fun _ p x => rawTrace p.1 (alongK (15 / 16)) x)
+    (fun e => nomatch e)
+
+private theorem traceCountermodel (R : Realization traceSignature)
+    (h : R.readout () ⟨alongK (1 / 2), alongK (1 / 2)⟩ (alongZ (-1)) = 1 / 1024) :
+    ¬ traceArena.Law R := by
+  intro law
+  have hhalf : Quaternion.normSq (alongK (1 / 2)) < 1 := by
+    rw [alongK_normSq]
+    norm_num
+  have bad := (law (alongK (1 / 2)) (alongK (1 / 2)) (alongZ (-1)) rfl rfl
+    hhalf hhalf (alongZ_ball (-1) (by norm_num))).2
+  rw [h, alongK_normSq] at bad
+  norm_num at bad
+
+private theorem freezeFirst_fails : ¬ traceArena.Law freezeFirst := by
+  apply traceCountermodel
+  change rawTrace (alongK (15 / 16)) (alongK (1 / 2)) (alongZ (-1)) = _
+  rw [alongK_trace]
+  norm_num
+
+private theorem freezeSecond_fails : ¬ traceArena.Law freezeSecond := by
+  apply traceCountermodel
+  change rawTrace (alongK (1 / 2)) (alongK (15 / 16)) (alongZ (-1)) = _
+  rw [alongK_trace]
+  norm_num
+
+private theorem traceDependence : ObservationalDependence traceSignature traceActual := by
+  intro role
+  cases role
+  refine ⟨⟨alongK (1 / 2), alongK (1 / 2)⟩, alongZ (-1), alongZ 1, ?_⟩
+  change rawTrace (alongK (1 / 2)) (alongK (1 / 2)) (alongZ (-1)) ≠
+    rawTrace (alongK (1 / 2)) (alongK (1 / 2)) (alongZ 1)
+  rw [alongK_trace, alongK_trace]
+  norm_num
+
+def traceMarginSource : Registration traceArena
+    (type_of% outgoing_trace_gt_deficit_product_sq_div_sixteen) where
+  actual := traceActual
+  bridge := Iff.rfl
+  variation := ⟨outgoing_trace_gt_deficit_product_sq_div_sixteen, freezeFirst,
+    freezeFirst_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    traceLaw traceActual freezeSecond freezeSecond_fails
+  dependence := traceDependence
+
+def traceMarginRegistration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      outgoing_trace_gt_deficit_product_sq_div_sixteen (Realization traceSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.outgoing_trace_gt_deficit_product_sq_div_sixteen.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.traceMarginSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨traceArena⟩
+  objectArena := .source ⟨traceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source traceArena ⟨traceMarginSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize traceSignature (fun _ p x => rawTrace p.1 p.2 x)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral

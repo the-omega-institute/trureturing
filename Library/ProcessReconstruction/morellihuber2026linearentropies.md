@@ -48,20 +48,41 @@ ten coarsenings, shadow tests, and inverse bound.
 [Nine-constraint certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7616147748)
 [Audenaert](https://arxiv.org/abs/0705.1276) · [Proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977)
 
-## A bound linear in the defect from a pure cut
+## Sharp bound from the purity of the AB marginal
 
-For every vector in the closed four-party linear entropy hull,
+Set $F=\tau_A+\tau_{ACD}-\tau_{AC}-\tau_{AD}$. For every vector in
+the closed four-party hull, $F\le\tau_{AB}$. For a finite state with
+$b=\operatorname{rank}\rho_B$ and $r=\operatorname{rank}\rho_{ABCD}$,
+the stronger inequality is $F\le (1-1/(br))\tau_{AB}$.
+
+The rank-one partial-trace inequality in Costa Rico–Wolf,
+Proposition 11 at exponent two, extends to arbitrary complex
+matrices when the Hilbert–Schmidt norm on the right is replaced by
+the trace norm. This follows by reducing rank at fixed trace norm
+and complex trace. After polarization, the second exterior power
+bounds the off-diagonal contributions to $F$ in a pure ensemble of
+$\rho_{ACD}$. Its diagonal contributions are nonpositive. Tracing
+out $B$ from a spectral ensemble of $\rho_{ABCD}$ gives at most
+$br$ terms and average pure-state $A$ linear entropy at most
+$\tau_{AB}$.
+
+To see sharpness at fixed $b,r$, split $D$ into factors of dimensions
+$b$ and $r$. Take a maximally entangled pair of dimension $a$ on $AC$,
+a maximally entangled pair between $B$ and the first factor of $D$,
+and the maximally mixed state on the second factor. Then for $a\ge2$,
 \[
-\tau_A+\tau_{ACD}-\tau_{AC}-\tau_{AD}\le 32\tau_{AB}.
+\frac{F}{\tau_{AB}}
+=\left(1-\frac1{br}\right)\frac{1-1/a}{1-1/(ab)}.
 \]
-After purification, expand the two-copy swap expectation around the
-dominant Schmidt product across $AB$ and its complement. Its product
-term is nonpositive, and the first-order term is bounded by the square
-root of its magnitude times the square root of the purity defect.
-Completing the square gives the linear bound. A second rational point
-passes all the grouped hull tests and full shadow inequalities, with
-$\tau_{AB}=0$ and left side $2/5$.
-[Homogeneous inequality and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7616191008)
+This approaches the coefficient as $a$ grows. Taking $b=1$ and
+$r$ unbounded proves dimension-free sharpness. All quantities
+in the bound are static marginal purities.
+
+A rational point passes all the grouped hull tests and full shadow
+inequalities with $\tau_{AB}=0$ and $F=2/5$.
+[Sharp proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7618101074) ·
+[Rank-one source](https://arxiv.org/html/2507.18278v1#Thmproposition11) ·
+[Rational certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7616191008)
 
 ## Pure-cut faces
 
