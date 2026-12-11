@@ -19,19 +19,31 @@ internal sealed class WeightedHessianCapExpansionDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Write H_c for the normalized Hessian with nonnegative weights "
-                        + "α, β and γ, and H(O_0) for the unit outer Hessian at zero cap. "
-                        + "At the same depth pair and Euclidean unit direction, put K(u,v) = 1/(2uv). "
-                        + "For every δ > 0 there is C ≥ 0 such that for 0 ≤ c ≤ 1/2 and δ ≤ u < v ≤ 1, "
-                        + "the absolute difference between H_c and H_0 + c(α+β)H(K) is at most "
-                        + "C[(α+β)c² + βc + (β+γ)cv H(O_0)].")),
+                        "Write H_c for the normalized Hessian with real weights α, β and γ, "
+                        + "and H(O_0) for the unit outer Hessian at zero cap. Evaluate every "
+                        + "Hessian at the same depth pair (u,v) and direction d. Put K(u,v) = 1/(2uv). "
+                        + "For each b < 1 and δ > 0 there is C ≥ 0 such that for "
+                        + "0 ≤ c ≤ b and δ ≤ u < v ≤ 1, "
+                        + "the absolute difference between H_c and H_0 + c(α+2β)H(K) is at most "
+                        + "C[(|α+β|c² + |β|c³)(d₁²+d₂²) + |β+γ|cv H(O_0)].")),
                     Paragraph(Text(
-                        "Subtracting the unit outer and anchor costs from the unit inner cost cancels "
-                        + "the pole at u = v. The residual is c times a rational function smooth at "
-                        + "collision. The anchor admits an exact expansion with first term cK and "
-                        + "a smooth remainder multiplied by c². Compactness bounds the Hessians of "
-                        + "both smooth remainders, and the relative outer estimate controls the "
-                        + "remaining singular term."))),
+                        "For unit inner, outer and anchor costs I_c, O_c and A_c, subtracting "
+                        + "O_c and A_c from I_c cancels the pole at u = v. The exact residual is cK "
+                        + "plus c³(u²+v²−uv)/[2uv(2−cu)(2−cv)]. The anchor contributes another cK "
+                        + "and a smooth term multiplied by c². Therefore the effective anchor "
+                        + "weight α+β and the inner weight β both contribute to the linear coefficient. "
+                        + "Compactness bounds the norms of the two smooth remainder Hessians, "
+                        + "and the relative outer estimate controls the remaining singular term.")),
+                    Paragraph(Text(
+                        "The positive depth floor keeps the smooth remainders away from the pole at "
+                        + "zero depth. For example, the pure anchor remainder along the radial direction "
+                        + "diverges when both depths approach zero at a fixed ratio. Strict ordering "
+                        + "keeps the original gap costs defined and gives the outer Hessian its "
+                        + "nonnegative sign. The cap and upper depth bounds keep the physical depths "
+                        + "below one. At c = v = 1 the pure outer relative error in direction (1,0) "
+                        + "diverges as u tends to one. The relative term retains its sign for nonnegative "
+                        + "cap. The smooth terms include the squared Euclidean length because directional "
+                        + "Hessians scale quadratically."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(

@@ -33,25 +33,23 @@ private def relativeArena : Arena where
   signature := signature
   Law model :=
     let readCost := model.readout () ()
-    ∀ {δ : ℝ}, 0 < δ →
-      ∃ C ≥ 0, ∀ {α β γ c : ℝ}, 0 ≤ α → 0 ≤ β → 0 ≤ γ → c ∈ Icc 0 (1/2) →
-        ∀ {z d : ℝ × ℝ}, z ∈ depthTriangle 1 → δ ≤ z.1 → euclideanSquare d = 1 →
+    ∀ {b δ : ℝ}, b < 1 → 0 < δ →
+      ∃ C ≥ 0, ∀ {α β γ c : ℝ}, c ∈ Icc 0 b →
+        ∀ {z : ℝ × ℝ}, z ∈ depthTriangle 1 → δ ≤ z.1 → ∀ d : ℝ × ℝ,
         |lineHessian (fun x => readCost (α, β, γ, c, x)) z d -
           lineHessian (limitingCost α β γ) z d -
-          c * (α+β) * lineHessian (fun x => 1 / (2 * x.1 * x.2)) z d| ≤
-        C * ((α+β)*c^2 + β*c +
-          (β+γ) * (c*z.2) * lineHessian (limitingCost 0 0 1) z d)
+          c * (α+2*β) * lineHessian (fun x => 1 / (2 * x.1 * x.2)) z d| ≤
+        C * ((|α+β| * c^2 + |β| * c^3) * euclideanSquare d +
+          |β+γ| * (c*z.2) * lineHessian (limitingCost 0 0 1) z d)
 
 private theorem zero_rejected : ¬ relativeArena.Law zeroReadout := by
   intro h
-  obtain ⟨C, _, hc⟩ := h (δ := 1/2) (by norm_num)
+  obtain ⟨C, _, hc⟩ := h (b := 1/2) (δ := 1/2) (by norm_num) (by norm_num)
   have hCap : (0:ℝ) ∈ Icc 0 (1/2 : ℝ) := by constructor <;> norm_num
   have hDepth : ((1/2,1) : ℝ × ℝ) ∈ depthTriangle 1 := by
     change 0 < (1/2:ℝ) ∧ (1/2:ℝ) < 1 ∧ (1:ℝ) ≤ 1
     norm_num
-  have hDir : euclideanSquare (1,0) = 1 := by norm_num [euclideanSquare]
-  have hBound := hc (α := 0) (β := 0) (γ := 1) (by norm_num) (by norm_num) (by norm_num)
-    hCap hDepth (by norm_num) hDir
+  have hBound := hc (α := 0) (β := 0) (γ := 1) hCap hDepth (by norm_num) (1,0)
   have hZero : lineHessian (fun _ : ℝ × ℝ => 0) ((1/2,1) : ℝ × ℝ) ((1,0) : ℝ × ℝ) = 0 := by
     norm_num [lineHessian, iteratedDeriv_const]
   simp only [zeroReadout, realize] at hBound
