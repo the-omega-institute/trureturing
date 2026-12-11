@@ -16,15 +16,19 @@ $$claim \Leftrightarrow \left(\forall r \in \mathbb{N},\; \forall m \in \mathbb{
 
 The natural numbers r and m satisfy 0 < r < m. The real rows a have zero-based row indices 0 through r − 1 and lag indices 0 through m. The lag-zero entries are one, as in Example 4. The real sequence q has arbitrary initial values q(0), …, q(m − 1). The predicate sourceRecurrence requires q(n) = Σ from j = 1 to m of a(n mod r, j) q(n − j) at every n ≥ m, as in equation (1).
 
-A lag vector in LagVector(r,m) chooses one lag in 0 through m for each row. The coefficient at degree d sums the signed products of the corresponding row entries over all vectors with total lag d. For each row i from 1 through r − 1 the lag at i must be incongruent modulo r to the lag at row zero plus i. The Boolean function b assigns a sign independently to each vector, with true selecting −1 and false selecting +1. Each vector belongs to a unique degree, and the same function is used at every sequence index.
+A lag vector in LagVector(r,m) chooses one lag in 0 through m for each row. Conjecture 1 defines A(d) for degrees d = 0, r, …, mr. The coefficient A(d) sums the signed products of the corresponding row entries over all vectors with total lag d. For each row i from 1 through r − 1 the lag at i must be incongruent modulo r to the lag at row zero plus i. The Boolean function b assigns a sign independently to each vector, with true selecting −1 and false selecting +1. Each vector belongs to a unique degree, and the same function is used at every sequence index.
 
-The predicate signedRecurrenceAt requires q(n) = Σ from j = 1 to m of A(jr) q(n − jr) with those coefficients. The displayed recurrence in Conjecture 1 has largest lag mr. The formal claim requires the equality for every n ≥ mr, the natural range for all of those sequence terms. Degree zero belongs to the coefficient formula and is absent from the right side of the recurrence.
+The predicate signedRecurrenceAt requires q(n) = Σ from j = 1 to m of A(jr) q(n − jr) with those coefficients. The displayed recurrence in Conjecture 1 has largest lag mr. The formal claim requires the equality for every n ≥ mr, the natural range for all of those sequence terms. The right-hand side uses only the positive degrees r, 2r, …, mr. Section 3.2 reuses A(d) in Conjecture 2 for the count of admissible ordered triples when r = 3.
 
 **Theorem 1.2 (Refutation at arbitrarily large indices).**
 
 $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/Periodic/GudaySahinConjectureOne.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/guday-sahin-2026-conjecture-1` (refuted) by `D5/S1/Recurrence/Periodic/GudaySahinConjectureOne.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"guday-sahin-2026-conjecture-1","declaration_gid":"D5/S1/Recurrence/Periodic/GudaySahinConjectureOne.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
