@@ -106,6 +106,12 @@ load_positive_polynomials 3009839181726039755
   (include_str "../../../../Evidence/D5/S3/Weil/Separator/SourceSquareMomentObstruction.result.json")
 
 
+private theorem peval_zero {n : ℕ} (h : Fin n → ℤ) :
+    peval (.c 0) h = 0 := rfl
+
+attribute [local irreducible] peval
+
+
 private def vD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval vDrem h
 
 
@@ -512,27 +518,32 @@ private theorem z_readout (h b : Fin 8 → ℤ) :
 
 private theorem v0_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ v0 h := by
   have hp := peval_nonneg v0P h hh
-  change 0 ≤ peval v0P h - 0
+  change 0 ≤ peval v0P h - peval (.c 0) h
+  rw [peval_zero]
   simpa only [sub_zero] using hp
 
 private theorem v1_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : v1 h ≤ 0 := by
   have hp := peval_nonneg v1N h hh
-  change 0 - peval v1N h ≤ 0
+  change peval (.c 0) h - peval v1N h ≤ 0
+  rw [peval_zero]
   linarith
 
 private theorem v2_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ v2 h := by
   have hp := peval_nonneg v2P h hh
-  change 0 ≤ peval v2P h - 0
+  change 0 ≤ peval v2P h - peval (.c 0) h
+  rw [peval_zero]
   simpa only [sub_zero] using hp
 
 private theorem d1_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ d1 h := by
   have hp := peval_nonneg d1P h hh
-  change 0 ≤ peval d1P h - 0
+  change 0 ≤ peval d1P h - peval (.c 0) h
+  rw [peval_zero]
   simpa only [sub_zero] using hp
 
 private theorem d2_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : d2 h ≤ 0 := by
   have hp := peval_nonneg d2N h hh
-  change 0 - peval d2N h ≤ 0
+  change peval (.c 0) h - peval d2N h ≤ 0
+  rw [peval_zero]
   linarith
 
 
