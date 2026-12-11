@@ -136,15 +136,23 @@ For any five-cycle $C$ on the pure parties, the inequality
 \[
 \sum_i p_i + \sum_{ij\notin C}p_{ij} - 3\sum_{ij\in C}p_{ij}\le 3
 \]
-holds when all local support ranks are at most five, and also when
-any two local support ranks are at most two. On the even sign sectors
-of the local swaps, exact identities express the slack as a positive
-combination of sector projections and operators with positive
-partial transpose across the two copies. The certificate covers both
-relative positions of the small-rank sites. The general cycle facet
-remains open.
+holds in arbitrary finite local dimensions. At each site, refine the
+two-copy swap using the projector $M_i$ onto pairs of identical
+eigenbasis vectors of the marginal. For the swap $F_i$, the operator
+$D_i=F_i-M_i$ has zero expectation. For disjoint site sets $S,T$,
+the expectation of $prod_{iin S}D_iprod_{jin T}M_j$ is a sum of
+squared matrix entries of $
+ho_{Scup T}$, hence is nonnegative.
+Global purity permits only outcomes with an even number of local
+antisymmetric results. An integer certificate on all 122 such
+outcomes bounds the cycle expression by three.
+
+The symmetric inequality and its cycle counterpart define 13
+facets of the closed quantum purity hull. Each has 15 saturating
+partition signatures of affine rank 14 in dimension 15.
 [Exact enumeration](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7620199135)
-· [Facet proofs](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7620906060)
+· [Symmetric proof](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7620906060)
+· [Cycle proof and integer certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7621285714)
 
 A five-party state supported on at most five strings in an
 orthonormal product basis has an exact partition mixture. The local

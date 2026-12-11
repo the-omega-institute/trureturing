@@ -442,7 +442,7 @@ For five pure parties with all one-party purities tending to zero, the possible 
 
 The five-party partition polytope has 52 vertices and 1,463 facets in 43 permutation orbits. Two independent exact enumerations agree on the facet rows. The symmetric facet Σ_i p_i − Σ_{i<j} p_ij ≤ 1 holds in every finite dimension by measuring local eigenbases and bounding the single and double collision probabilities.
 
-On a five-cycle, Σ_i p_i plus the sum of off-cycle pair purities minus three times the sum of on-cycle pair purities is at most three for pure states with each local support rank at most five, or with at least two local support ranks at most two. The proof uses partial transpose and the even sectors of the local two-copy swaps.
+For every five-party pure state in finite local dimensions, Σ_i p_i plus the sum of off-cycle pair purities minus three times the sum of on-cycle pair purities is at most three. Refining each local two-copy swap by equality in its marginal eigenbasis gives three outcomes. Squared matrix entries and an integer inequality on the 122 even outcomes give the proof. The symmetric and cycle inequalities define 13 facets of the closed quantum purity hull.
 
 Five-party pure states with at most five nonzero amplitudes in an orthonormal product basis have purity vectors in the partition polytope. For six parties a four-amplitude state violates a partition facet by 1/4. Request #1977 gives the constructions, proof scopes and exact certificates.
 
