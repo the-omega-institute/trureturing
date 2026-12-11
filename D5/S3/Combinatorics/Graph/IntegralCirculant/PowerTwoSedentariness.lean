@@ -40,7 +40,8 @@ def gcdGraph (n : ℕ) [NeZero n] (D : Finset ℕ) (hD : D ⊆ n.properDivisors)
     have hh := Nat.mem_properDivisors.mp (hD hu)
     simp at hh⟩
 
-private theorem return_fourier (n : ℕ) [NeZero n] (D : Finset ℕ)
+/-- The return amplitude is the average of the Ramanujan eigenvalue phases. -/
+theorem return_fourier (n : ℕ) [NeZero n] (D : Finset ℕ)
     (hD : D ⊆ n.properDivisors) (u : ZMod n) (t : ℝ) :
     amplitude (gcdGraph n D hD) u t =
       (∑ j : ZMod n, phase t (∑ d ∈ D, ramanujanSum (n / d) j.val)) / (n : ℂ) := by
