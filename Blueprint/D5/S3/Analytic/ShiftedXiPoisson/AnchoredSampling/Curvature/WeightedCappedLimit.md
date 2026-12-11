@@ -29,6 +29,5 @@ The factor-by-factor reciprocal estimate in the RH companion lemma lag_abs_term_
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/WeightedCappedLimit.weighted_capped_curvature_limit`
-- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedCappedCurvature](../WeightedCappedCurvature.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedOuterResidual](../WeightedOuterResidual.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWeightedTransition](../../AnchoredSamplingWeightedTransition.md)

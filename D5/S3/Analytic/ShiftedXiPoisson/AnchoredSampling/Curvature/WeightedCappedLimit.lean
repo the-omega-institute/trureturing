@@ -6,7 +6,8 @@
    utility: none
    digest: The optimal capped curvature has a positive limiting coefficient attained on the cap edge. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedCappedCurvature
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 set_option autoImplicit false
@@ -44,13 +45,17 @@ private theorem normalizeCost_eq {α β γ c u v : ℝ}
   simp only [transformedCost, normalizeCost]
   field_simp [hc.1.ne']
 
+/-- The rational cost obtained by removing the common inverse cube of the cap. -/
+def limitingCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
+  let u := z.1
+  let v := z.2
+  α * (1 / (u ^ 2 * v) + 1 / (u * v ^ 2)) + β / (u ^ 2 * (v - u)) + γ / (v ^ 2 * (v - u))
+
 private theorem normalizeCost_zero {α β γ u v : ℝ} (hu : 0 < u) (huv : u < v) :
-    normalizeCost α β γ 0 (u, v) =
-      α * (1 / (u ^ 2 * v) + 1 / (u * v ^ 2)) +
-      β / (u ^ 2 * (v - u)) + γ / (v ^ 2 * (v - u)) := by
+    normalizeCost α β γ 0 (u, v) = limitingCost α β γ (u, v) := by
   have hv := hu.trans huv
   have hgap := sub_pos.mpr huv
-  simp only [normalizeCost, zero_mul, sub_zero]
+  simp only [normalizeCost, limitingCost, zero_mul, sub_zero]
   field_simp
   ring
 
@@ -583,6 +588,16 @@ private theorem normalizedHessian_floor {α β γ c : ℝ} (hα : 0 ≤ α) (hβ
 def cappedUnitDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | p.1 ∈ depthTriangle 1 ∧ euclideanSquare p.2 = 1}
 
+private theorem normalizedHessian_pos {α β γ c : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) (hc : c ∈ Icc 0 1)
+    {p : (ℝ × ℝ) × (ℝ × ℝ)} (hp : p ∈ cappedUnitDirections) :
+    0 < lineHessian (normalizeCost α β γ c) p.1 p.2 := by
+  obtain ⟨⟨hu, huv, hv⟩, hUnit⟩ := hp
+  have hFloor := normalizedHessian_floor hα hβ hγ hc ⟨hu, huv, hv⟩ p.2
+  rw [hUnit, mul_one] at hFloor
+  have hg := sub_pos.mpr huv
+  exact (by positivity : 0 < 3 * β / (8 * p.1.1 ^ 2 * (p.1.2 - p.1.1))).trans_le hFloor
+
 private def separatedDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | δ ≤ p.1.1 ∧ δ ≤ p.1.2 - p.1.1 ∧ p.1.2 ≤ 1 ∧ euclideanSquare p.2 = 1}
 
@@ -880,7 +895,7 @@ private theorem normalizeCost_zero_scale (α β γ : ℝ) {k : ℝ} (hk : 0 < k)
   have hgap := sub_pos.mpr huv
   change normalizeCost α β γ 0 (k * u, k * v) = _
   rw [normalizeCost_zero (mul_pos hk hu) (mul_lt_mul_of_pos_left huv hk), normalizeCost_zero hu huv]
-  dsimp only at hu huv hv hgap
+  simp only [limitingCost] at hu huv hv hgap ⊢
   rw [show k * v - k * u = k * (v - u) by ring]
   field_simp [hk.ne', hu.ne', hv.ne', hgap.ne']
 
@@ -924,12 +939,10 @@ private theorem normalizeCost_zero_hessian_scale (α β γ : ℝ)
 def capEdgeUnitDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p ∈ cappedUnitDirections | p.1.2 = 1}
 
-private theorem limitHessian_compare_edge {α β γ : ℝ}
+private theorem limitHessian_lt_below_edge {α β γ : ℝ}
     (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) {p : (ℝ × ℝ) × (ℝ × ℝ)}
-    (hp : p ∈ cappedUnitDirections) :
-    let H := fun q : (ℝ × ℝ) × (ℝ × ℝ) => lineHessian (normalizeCost α β γ 0) q.1 q.2
-    ∃ q ∈ capEdgeUnitDirections, H q ≤ H p ∧ (p.1.2 < 1 → H q < H p) := by
-  intro H
+    (hp : p ∈ cappedUnitDirections) (hv₁ : p.1.2 < 1) :
+    optimalNormalizedHessian α β γ 0 < lineHessian (normalizeCost α β γ 0) p.1 p.2 := by
   let v := p.1.2
   have hv : 0 < v := hp.1.1.trans hp.1.2.1
   let q := (v⁻¹ • p.1, p.2)
@@ -942,41 +955,13 @@ private theorem limitHessian_compare_edge {α β γ : ℝ}
   have hpq : v • q.1 = p.1 := by simp [q, smul_smul, hv.ne']
   have hEq := normalizeCost_zero_hessian_scale α β γ hv hq.1.1 q.2
   rw [hpq] at hEq
-  change H p = (v ^ 5)⁻¹ * H q at hEq
-  have hpos : 0 < H q := by
-    have hFloor := normalizedHessian_floor hα hβ hγ ⟨le_rfl, zero_le_one⟩ hq.1.1 q.2
-    rw [hq.1.2] at hFloor
-    have hu := hq.1.1.1
-    have hg := sub_pos.mpr hq.1.1.2.1
-    exact (by positivity : 0 < 3 * β * 1 / (8 * q.1.1 ^ 2 * (q.1.2 - q.1.1))).trans_le hFloor
-  have hCoeff : 1 ≤ (v ^ 5)⁻¹ :=
-    (one_le_inv₀ (pow_pos hv 5)).mpr (pow_le_one₀ hv.le hp.1.2.2)
-  refine ⟨q, hq, ?_, ?_⟩
-  · rw [hEq]
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right hCoeff hpos.le
-  · intro hv₁
-    have hCoeffStrict : 1 < (v ^ 5)⁻¹ :=
-      (one_lt_inv₀ (pow_pos hv 5)).mpr (pow_lt_one₀ hv.le hv₁ (by norm_num))
-    rw [hEq]
-    simpa only [one_mul] using mul_lt_mul_of_pos_right hCoeffStrict hpos
-
-private theorem limitHessian_isLeast_on_edge {α β γ : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) :
-    IsLeast ((fun p => lineHessian (normalizeCost α β γ 0) p.1 p.2) '' capEdgeUnitDirections)
-      (optimalNormalizedHessian α β γ 0) := by
-  have hMin := optimalNormalizedHessian_isLeast hα hβ hγ ⟨le_rfl, zero_le_one⟩
-  obtain ⟨p, hp, hOpt⟩ := hMin.1
-  obtain ⟨q, hq, hle, _⟩ := limitHessian_compare_edge hα hβ hγ hp
-  refine ⟨⟨q, hq, ?_⟩, ?_⟩
-  · exact le_antisymm (hle.trans_eq hOpt) (hMin.2 ⟨q, hq.1, rfl⟩)
-  · rintro _ ⟨r, hr, rfl⟩
-    exact hMin.2 ⟨r, hr.1, rfl⟩
-
-/-- The rational cost obtained by removing the common inverse cube of the cap. -/
-def limitingCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
-  let u := z.1
-  let v := z.2
-  α * (1 / (u ^ 2 * v) + 1 / (u * v ^ 2)) + β / (u ^ 2 * (v - u)) + γ / (v ^ 2 * (v - u))
+  have hPos := normalizedHessian_pos hα hβ hγ ⟨le_rfl, zero_le_one⟩ hq.1
+  have hCoeff : 1 < (v ^ 5)⁻¹ :=
+    (one_lt_inv₀ (pow_pos hv 5)).mpr (pow_lt_one₀ hv.le hv₁ (by norm_num))
+  refine ((optimalNormalizedHessian_isLeast hα hβ hγ ⟨le_rfl, zero_le_one⟩).2
+    ⟨q, hq.1, rfl⟩).trans_lt ?_
+  rw [hEq]
+  simpa only [one_mul] using mul_lt_mul_of_pos_right hCoeff hPos
 
 private theorem limitingHessian_eq {α β γ : ℝ} {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
     lineHessian (limitingCost α β γ) z d = lineHessian (normalizeCost α β γ 0) z d := by
@@ -997,26 +982,18 @@ theorem weighted_capped_curvature_limit {α : ℝ} :
         Tendsto (fun c => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
           (fun z => readCost (β, γ, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) (𝓝[>] 0) (𝓝 L) := by
   intro readCost β γ hα hβ hγ
-  let L := optimalNormalizedHessian α β γ 0
-  have hMin := limitHessian_isLeast_on_edge hα hβ hγ
-  have hLimit := optimalPhysicalModulus_tendsto hα hβ hγ
-  have hImage :
-      (fun p => lineHessian (limitingCost α β γ) p.1 p.2) '' capEdgeUnitDirections =
-      (fun p => lineHessian (normalizeCost α β γ 0) p.1 p.2) '' capEdgeUnitDirections := by
-    apply image_congr
-    exact fun p hp => limitingHessian_eq hp.1.1 p.2
-  refine ⟨L, ?_, hImage ▸ hMin, ?_, hLimit⟩
-  swap
-  · intro p hp hp₁
-    obtain ⟨q, hq, _, hStrict⟩ := limitHessian_compare_edge hα hβ hγ hp
-    rw [limitingHessian_eq hp.1]
-    exact (hMin.2 ⟨q, hq, rfl⟩).trans_lt (hStrict hp₁)
-  obtain ⟨p, hp, hpL⟩ := hMin.1
-  have hFloor := normalizedHessian_floor hα hβ hγ ⟨le_rfl, zero_le_one⟩ hp.1.1 p.2
-  rw [hp.1.2] at hFloor
-  have hu := hp.1.1.1
-  have hgap := sub_pos.mpr hp.1.1.2.1
-  exact (by positivity : 0 < 3 * β * 1 / (8 * p.1.1 ^ 2 * (p.1.2 - p.1.1))).trans_le
-    (hFloor.trans_eq hpL)
+  have hMin := optimalNormalizedHessian_isLeast hα hβ hγ ⟨le_rfl, zero_le_one⟩
+  obtain ⟨p, hp, hValue⟩ := hMin.1
+  have hEdge : p ∈ capEdgeUnitDirections :=
+    ⟨hp, hp.1.2.2.eq_of_not_lt fun hv =>
+      (limitHessian_lt_below_edge hα hβ hγ hp hv).ne' hValue⟩
+  have hPos := (normalizedHessian_pos hα hβ hγ ⟨le_rfl, zero_le_one⟩ hp).trans_eq hValue
+  refine ⟨_, hPos, ⟨⟨p, hEdge, (limitingHessian_eq hp.1 p.2).trans hValue⟩, ?_⟩, ?_,
+    optimalPhysicalModulus_tendsto hα hβ hγ⟩
+  · rintro _ ⟨q, hq, rfl⟩
+    exact (hMin.2 ⟨q, hq.1, rfl⟩).trans_eq (limitingHessian_eq hq.1.1 q.2).symm
+  · intro q hq hv
+    rw [limitingHessian_eq hq.1]
+    exact limitHessian_lt_below_edge hα hβ hγ hq hv
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
