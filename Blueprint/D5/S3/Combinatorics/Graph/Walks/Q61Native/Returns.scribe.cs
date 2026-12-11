@@ -7,15 +7,15 @@ internal sealed class Q61NativeReturnsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61Native/Returns";
     private const string Digest =
-        "Literal native return identities and a common suffix on closed intervals.";
+        "Actual zero-entry reachable rows for every native return iterate.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module, Digest, "evidence-not-specified-by-formal-manifest"),
-        H("Two below-angle native returns on closed intervals"),
+        H("Actual zero-entry native rows for every iterate"),
         Blocks(
             Paragraph(Text("The game and Questions 6.1–6.2 are due to Meyerovitch and Young. "
                 + "The construction is Lemma 213.1 at Theory revision "
-                + "f7793740bb84fe42c7b0242c5f57b55d00445f38. This module proves its exact "
+                + "f7793740bb84fe42c7b0242c5f57b55d00445f38. This module proves actual all-natural reachability for its exact "
                 + "positive-embedding square-root-of-two fixture. Alice has eleven duration-one "
                 + "physical edges; Bob retains every ordered transition on three states. "
                 + "Y permutes both matrix indices, and all forty-five preparation costs remain present. "
@@ -56,17 +56,6 @@ internal sealed class Q61NativeReturnsDocument : IScribeDocumentDefinition
                     + "where gM = (1−2b−3t)/3. The left endpoint belongs to this interval."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("distinct-closed-contacts"),
-                DeclarationHandle.Create(Module + ".contact_returns"),
-                H("The two contact outputs are distinct physical rows"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At cut, both native words satisfy their closed-interval "
-                    + "identities. Their normalized outputs are L(top) and L(ell), respectively, "
-                    + "and these rows are unequal. The proof makes no identification of the "
-                    + "physical interval endpoints."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("actual-zero-entry"),
                 DeclarationHandle.Create(Module + ".entry_output"),
                 H("A twelve-edge word reaches the chart from the actual zero row"),
@@ -75,26 +64,6 @@ internal sealed class Q61NativeReturnsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The legal word E = IP has twelve physical edges and maps "
                     + "the free-start zero row to gE + L(z0), with z0 = 2b−1 and gE = −t−1/3. "
                     + "The chamber puts z0 strictly between ell and top."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("actual-entry-payoff"),
-                DeclarationHandle.Create(Module + ".entry_value"),
-                H("The actual free-start and free-end Bob payoff of entry"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The minimum over whole responding Bob walks to E is "
-                    + "exactly −t−1/3. The least raw chart coordinate is zero, so the common "
-                    + "scalar gE is the actual payoff."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("actual-entry-normalization"),
-                DeclarationHandle.Create(Module + ".entry_normalized"),
-                H("Subtracting the actual entry payoff recovers its chart row"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Subtract matrixMinimum(matrix,E) from every coordinate "
-                    + "of the actual zero-start endpoint row. The resulting row is exactly "
-                    + "L(z0), with z0 = 2b−1."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("full-raw-suffix"),
@@ -117,7 +86,15 @@ internal sealed class Q61NativeReturnsDocument : IScribeDocumentDefinition
                     + "the whole-Bob minimum of pre followed by S and that of pre is exactly f(z). "
                     + "This is conditional on the stated actual reached row; it does not assert "
                     + "that every phase is reachable. The general five-parameter chamber, infinite "
-                    + "orbit and density, fixed-clock state bounds, itinerary rates and the "
+                    + "density, scorer cardinality, itinerary rates and the "
                     + "unrestricted original Questions 6.1–6.2 remain outside this module."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("actual-clock-prefix-row"),
+                DeclarationHandle.Create(Module + ".clockPrefix_row"),
+                H("Every legal recursive prefix has its proved actual raw row"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For every natural n, the actual zero-start whole-word endpoint row of clockPrefix(n) equals raw(clockGain(n), clockPhase(n)). The induction starts at the literal E entry, appends P below cut and M otherwise, and retains every coordinate and true common scalar. No row-reachability premise is assumed. The entry, return and finite guard facts are consumed helpers for this induction and the same-clock theorem."))),
                 DescribeRole.Theorem))));
 }

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Literal native return identities and a common suffix on closed intervals. -/
+   digest: Actual zero-entry reachable rows for every native return iterate. -/
 import D5.S3.Combinatorics.Graph.Walks.Q61Native.Guards
 import Batteries.Tactic.OpenPrivate
 
@@ -16,8 +16,11 @@ Here they compose into endpoint identities and then into closed real intervals
 using the full min-plus product and two-endpoint reconstruction. All raw Bob
 coordinates and true scalar gains are retained. The common legal suffix gives
 an exact residual for every actually reached chart row. The general chamber,
-infinite reachability, fixed-clock state bounds and unrestricted Q6.1/Q6.2 are
-outside this module.
+density, scorer cardinality and unrestricted Q6.1/Q6.2 are outside this
+module. The all-natural `clockPrefix_row` proves actual zero-entry reachability
+by induction, carrying true gains and the branch-consistent phase. The fixed
+entry and return facts below are its consumed proof support; they carry no
+independent positive-certificate admission claim.
 -/
 
 open private
@@ -544,28 +547,6 @@ theorem suffix_return {z : ℝ} (hz : z ∈ Set.Icc ell top) :
       fun j => top + offset j := s_right.trans (hh top)
   exact (affine_of_endpoints .xm [.ret] ell top offset hlo hhi hz).trans (hh z).symm
 
-/-- Both native words are valid at the closed contact, but their outgoing
-normalized rows are different. No identification of the interval ends is made. -/
-theorem contact_returns :
-    endpointScores matrix (chart cut) P.edges = raw gP top ∧
-    endpointScores matrix (chart cut) M.edges = raw gM ell ∧ chart top ≠ chart ell := by
-  have hlow : ell ≤ cut := by
-    dsimp [cut, h, d, e, t, r, b, v]
-    linarith only [root_bounds.2]
-  have hupp : cut ≤ top := by
-    dsimp [cut, top, width, c, b]
-    linarith only [root_bounds.1]
-  have hP : cut + c = top := by dsimp [cut, top, width]; ring
-  have hM : cut - h = ell := by dsimp [cut]; ring
-  refine ⟨?_, ?_, ?_⟩
-  · simpa only [hP] using P_return (z := cut) ⟨hlow, le_rfl⟩
-  · simpa only [hM] using M_return (z := cut) ⟨le_rfl, hupp⟩
-  · intro heq
-    have heq₂ := congrFun heq 2
-    change top = ell at heq₂
-    dsimp [top, width, c, h, d, e, t, r, b, v] at heq₂
-    linarith only [heq₂, root_bounds.1]
-
 private theorem d_nonneg : 0 ≤ d := by
   dsimp [d, t, r]
   linarith only [root_bounds.1]
@@ -580,22 +561,6 @@ private theorem raw_minimum (gain z : ℝ) (hz : 0 ≤ z) :
   · apply Finset.le_inf' Finset.univ_nonempty _
     intro j _
     fin_cases j <;> norm_num [raw, chart] <;> linarith only [hz, d_nonneg]
-
-/-- Offline free-Bob-start/free-Bob-end payoff, using the existing walk
-minimum semantics rather than a separately defined game value. -/
-theorem entry_value : matrixMinimum matrix E.edges = -t - 1 / 3 := by
-  rw [matrixMinimum_eq_inf, entry_output]
-  apply raw_minimum
-  dsimp [z₀, b]
-  linarith only [root_bounds.1]
-
-theorem entry_normalized :
-    (fun j => endpointScores matrix (fun _ => 0) E.edges j -
-      matrixMinimum matrix E.edges) = chart z₀ := by
-  rw [entry_output, entry_value]
-  funext j
-  dsimp [raw, gE]
-  ring
 
 /-- A downstream physical residual formula. For any actually reached raw
 chart row at A, the SAME legal two-edge suffix reads out its phase with
@@ -636,6 +601,50 @@ theorem physical_suffix_residual (pre : graph.Walk .a .a) (gain z : ℝ)
         linarith only [hd1]
   rw [houtmin, hpmin]
   ring
+
+def clockGain : ℕ → ℝ
+  | 0 => gE
+  | n + 1 => if clockPhase n < cut then clockGain n + gP else clockGain n + gM
+
+def clockPrefix : ℕ → graph.Walk .a .a
+  | 0 => E
+  | n + 1 => if clockPhase n < cut then (clockPrefix n).append P
+      else (clockPrefix n).append M
+
+theorem clockPrefix_row (n : ℕ) :
+    endpointScores matrix (fun _ => 0) (clockPrefix n).edges =
+      raw (clockGain n) (clockPhase n) := by
+  induction n with
+  | zero => simpa only [clockPrefix, clockGain, clockPhase] using entry_output
+  | succ n ih =>
+      by_cases hn : clockPhase n < cut
+      · rw [clockPrefix, ite_eq_left hn, EdgeGraph.Walk.edges_append]
+        simp only [endpointScores, List.foldl_append]
+        change endpointScores matrix (endpointScores matrix (fun _ => 0) (clockPrefix n).edges) P.edges = _
+        rw [ih]
+        have hraw : raw (clockGain n) (clockPhase n) =
+            fun i => chart (clockPhase n) i + clockGain n := by
+          funext i; dsimp [raw]; ring
+        rw [hraw, Q61TightWalkPayoff.endpointScores_add_const, P_return
+          (by exact ⟨(clockPhase_mem n).1, hn.le⟩)]
+        funext i
+        simp only [clockGain, clockPhase, ite_eq_left hn, raw]
+        ring
+      · rw [clockPrefix, ite_eq_right hn, EdgeGraph.Walk.edges_append]
+        simp only [endpointScores, List.foldl_append]
+        change endpointScores matrix (endpointScores matrix (fun _ => 0) (clockPrefix n).edges) M.edges = _
+        rw [ih]
+        have hraw : raw (clockGain n) (clockPhase n) =
+            fun i => chart (clockPhase n) i + clockGain n := by
+          funext i; dsimp [raw]; ring
+        rw [hraw, Q61TightWalkPayoff.endpointScores_add_const, M_return
+          (by
+            constructor
+            · exact le_of_not_gt hn
+            · exact (clockPhase_mem n).2)]
+        funext i
+        simp only [clockGain, clockPhase, ite_eq_right hn, raw]
+        ring
 
 end
 

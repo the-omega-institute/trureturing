@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Literal quadratic matrices and attained one-edge guards for native returns. -/
+   digest: Injective native phase dynamics with consumed literal matrix guards. -/
 import D5.S3.Combinatorics.Graph.Walks.Q61EndpointEnvelope
 
 /-!
@@ -19,12 +19,12 @@ Bob recurrence. Rows are source states, columns are destination states, and
 Y permutes BOTH indices. Every edge has duration one. Preparations retain all
 45 costs, although the displayed entry and returns use only the core edges.
 
-Scope: literal data and one-edge certificates for the positive-embedding
-sqrt(2) fixture (213.8). The companion `Q61Native.Returns` composes these
-certificates, proves the closed return intervals and computes the common suffix.
-The general five-real-parameter chamber version of Lemma
-213.1, infinite orbit/density, fixed-clock state bounds, itinerary rates and
-the original unrestricted Q6.1/Q6.2 are not proved here. The charts are defined
+The substantive result is the all-natural phase invariant, counted formula
+and injectivity for the branch-consistent recursion. Literal matrix guards
+are consumed support for `Returns.clockPrefix_row` and the final actual-walk
+construction, not independently delivered positive certificates. The general
+five-real-parameter chamber, density, scorer cardinality, itinerary rates and
+unrestricted Q6.1/Q6.2 are not proved here. The charts are defined
 rows; their behavior is computed from matrices, never postulated.
 
 The finite certificates below check every competitor at each literal edge.
@@ -76,19 +76,12 @@ private theorem root_bounds : (7 : ℝ) / 5 < s ∧ s < 10 / 7 := by
       mul_nonneg (sub_nonneg.mpr hle) (by linarith only [hnonneg])
     nlinarith only [hsquare, hp]
 
-/-- All comparisons in (213.3), with each max/min comparison expanded into
-its component strict inequalities. This certifies that the fixture is inside
-that chamber; it does not generalize the return theorem to the whole chamber. -/
-theorem fixture_chamber :
-    0 < r ∧ r < t ∧ t < 1 ∧ 0 < v ∧ v < d ∧ d < b ∧ b < 1 ∧
-    0 < c ∧ 0 < h ∧ 0 < ell ∧ 1 - b < ell ∧ 1 - 2 * t + r < ell ∧
-    2 - 2 * b - d < ell ∧ cut < 2 - 2 * b - v ∧ cut < 3 - 3 * b - d ∧
-    top < 1 - d ∧ d - v < 1 - b ∧ 1 - b + d + t < 1 ∧
-    b + v < 1 - b + d + t ∧ t < 2 * b - 1 ∧ c < 2 * t ∧ ell < z₀ ∧ z₀ < top := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+/-- The four strict bounds used by the unbounded phase induction.
+Other chamber comparisons are not exposed as unused fixture conclusions. -/
+theorem fixture_chamber : 0 < c ∧ 0 < h ∧ ell < z₀ ∧ z₀ < top := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   all_goals
-    dsimp [r, t, v, d, b, c, h, e, ell, cut, top, width, z₀]
+    dsimp [c, h, d, e, t, r, b, v, ell, top, width, z₀]
     linarith only [root_bounds.1, root_bounds.2]
 
 inductive Phase
@@ -114,8 +107,6 @@ def graph : EdgeGraph Phase Edge where
   target
     | .ret | .loop => .a
     | _ => .bb
-
-theorem edge_count : Fintype.card Edge = 11 := by decide
 
 /-- One list entry is one physical edge, also for critical-return pairs. -/
 def duration (_ : Edge) : ℕ := 1
@@ -207,8 +198,8 @@ def S : graph.Walk .a .a := xmPair
 
 theorem physical_lengths :
     I.edges.length = 2 ∧ P.edges.length = 10 ∧ M.edges.length = 10 ∧
-    E.edges.length = 12 ∧ S.edges.length = 2 := by
-  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+    E.edges.length = 12 := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- The actual three-state row, in global order 0,X,Y. -/
 def chart (z : ℝ) : Score := ![0, z + d, z]
@@ -614,6 +605,79 @@ private theorem entry_output_step_12 :
         ((-7 / 12) + (4 / 15) * s)] =
       ![((-7 / 12) + (-2 / 15) * s), ((-8 / 15) + (2 / 5) * s), ((-7 / 12) + (4 / 15) * s)] := by
   native_step ![0, 1, 2]
+
+def clockPhase : ℕ → ℝ
+  | 0 => z₀
+  | n + 1 => if clockPhase n < cut then clockPhase n + c else clockPhase n - h
+
+def clockMCount : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => if clockPhase n < cut then clockMCount n else clockMCount n + 1
+
+private theorem entry_interval : z₀ ∈ Set.Icc ell top := by
+  exact ⟨fixture_chamber.2.2.1.le, fixture_chamber.2.2.2.le⟩
+
+theorem clockPhase_mem (n : ℕ) : clockPhase n ∈ Set.Icc ell top := by
+  induction n with
+  | zero => exact entry_interval
+  | succ n ih =>
+      by_cases hn : clockPhase n < cut
+      · rw [clockPhase, ite_eq_left hn]
+        have htop : cut + c = top := by dsimp [cut, top, width]; ring
+        have hc : 0 < c := fixture_chamber.1
+        constructor <;> linarith [ih.1, ih.2]
+      · rw [clockPhase, ite_eq_right hn]
+        have hell : cut - h = ell := by dsimp [cut]; ring
+        have htop : h ≥ 0 := fixture_chamber.2.1.le
+        have hcut : cut ≤ clockPhase n := le_of_not_gt hn
+        constructor <;> linarith [ih.1, ih.2]
+
+theorem clockPhase_formula (n : ℕ) :
+    clockPhase n = z₀ + (n : ℝ) * c - (clockMCount n : ℝ) * width := by
+  induction n with
+  | zero => simp [clockPhase, clockMCount]
+  | succ n ih =>
+      by_cases hn : clockPhase n < cut
+      · rw [clockPhase, ite_eq_left hn, clockMCount, ite_eq_left hn, ih]
+        dsimp [width]
+        push_cast
+        ring
+      · rw [clockPhase, ite_eq_right hn, clockMCount, ite_eq_right hn, ih]
+        dsimp [width]
+        push_cast
+        ring
+
+private theorem sqrt_two_linear_independent {a b : ℤ}
+    (hab : (a : ℝ) + (b : ℝ) * s = 0) : a = 0 ∧ b = 0 := by
+  by_cases hb : b = 0
+  · have ha : (a : ℝ) = 0 := by simpa [hb] using hab
+    exact ⟨by exact_mod_cast ha, hb⟩
+  · have hb' : (b : ℝ) ≠ 0 := by exact_mod_cast hb
+    have hs : s = (-a : ℝ) / b := by
+      apply (eq_div_iff hb').2
+      linarith only [hab]
+    have hs' : s = ((-a : ℤ) : ℝ) / (b : ℝ) := by
+      simpa only [Int.cast_neg] using hs
+    exact (False.elim (irrational_sqrt_two.ne_rational (-a) b hs'))
+
+theorem clockPhase_injective : Function.Injective clockPhase := by
+  intro m n heq
+  let A : ℤ := (m : ℤ) - (n : ℤ)
+  let B : ℤ := (clockMCount m : ℤ) - (clockMCount n : ℤ)
+  have hlin : ((-150 * A + 3 * B : ℤ) : ℝ) +
+      ((180 * A - 80 * B : ℤ) : ℝ) * s = 0 := by
+    rw [clockPhase_formula m, clockPhase_formula n] at heq
+    dsimp [A, B, c, width, z₀, b, h, d, e, t, r, v, s] at heq ⊢
+    push_cast at heq ⊢
+    nlinarith only [heq]
+  obtain ⟨hconst, hcoef⟩ := sqrt_two_linear_independent hlin
+  have hconst' : -150 * A + 3 * B = 0 := by exact_mod_cast hconst
+  have hcoef' : 180 * A - 80 * B = 0 := by exact_mod_cast hcoef
+  have hA : A = 0 := by omega
+  have hmn : (m : ℤ) = (n : ℤ) := by
+    dsimp [A] at hA
+    omega
+  exact_mod_cast hmn
 
 end
 
