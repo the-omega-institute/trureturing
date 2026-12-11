@@ -117,12 +117,10 @@ private theorem listNumerator_reduction_cons {b p : ℕ} {l : List ℕ} [Fact p.
     rw [listNumerator]
     simp only [Polynomial.map_add, Polynomial.map_expand, Polynomial.map_mul, Polynomial.map_C,
       hzb, C_0, zero_mul, add_zero]
-  have hrev {P : ℤ[X]} (hP : P.Monic) : P.reverse.map f = (P.map f).reverse := by
-    rw [reverse, ← reflect_map, ← hP.natDegree_map f, ← reverse]
   have hm := (listNumerator_monic_degree l hl).1
   have hmc := (listNumerator_monic_degree (b :: l) (by simpa using And.intro hb hl)).1
   refine ⟨hmap, ?_⟩
-  rw [hrev hmc, hmap, reverse_expand _ b (by omega), hrev hm]
+  rw [reverse_map_monic f hmc, hmap, reverse_expand _ b (by omega), reverse_map_monic f hm]
 
 private theorem listNumerator_coprime_partial_prime {a p : ℕ} [Fact p.Prime] (l : List ℕ)
     (ha : 2 ≤ a) (hl : ∀ b ∈ l, 2 ≤ b) (hp : ∀ b ∈ l, p ∣ b)
@@ -352,14 +350,14 @@ private theorem productGraph_amplitude_eq_listSpectrum (a : ℕ) (l : List ℕ)
 /-- A prime dividing all shifted orders except possibly `a` gives a return floor
 when the square of `a` is distinct from one in the residue field. The same
 floor works for every vertex and real time in any ordering of the factors. -/
-theorem productGraph_floor_of_perm_partial_prime {a c p : ℕ} [Fact p.Prime]
-    (l bs : List ℕ) (hperm : (l ++ [c]).Perm (bs ++ [a]))
+theorem productGraph_floor_of_perm_partial_prime {a p : ℕ} [Fact p.Prime]
+    (bs : List ℕ)
     (ha : 2 ≤ a) (hbs : ∀ b ∈ bs, 2 ≤ b) (hp : ∀ b ∈ bs, p ∣ b)
     (hres : (a : ZMod p) ^ 2 ≠ 1) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (u : productVertex c l) (t : ℝ),
-      C ≤ ‖amplitude (productGraph c l) u t‖ := by
+    ∃ C : ℝ, 0 < C ∧ ∀ (c : ℕ) (l : List ℕ), (l ++ [c]).Perm (bs ++ [a]) →
+      ∀ (u : productVertex c l) (t : ℝ), C ≤ ‖amplitude (productGraph c l) u t‖ := by
   obtain ⟨C, hC, hfloor⟩ := listSpectrum_floor_partial_prime bs ha hbs hp hres
-  refine ⟨C, hC, fun u t => ?_⟩
+  refine ⟨C, hC, fun c l hperm u t => ?_⟩
   rw [productGraph_amplitude_eq_listSpectrum, listSpectrum_perm hperm]
   exact hfloor t
 

@@ -24,7 +24,7 @@ internal sealed class PartialPrimeDivisorDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("product-floor-of-perm-partial-prime"),
                 DeclarationHandle.Create(Module + ".productGraph_floor_of_perm_partial_prime"),
-                H("One positive return floor for every vertex and real time"),
+                H("One positive return floor for every factor ordering, vertex, and real time"),
                 StatementSource.FromAuthor(Statement()),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/CayleyGrowth/meaghermonterdenguyen2026sedentary")),
                 Blocks(
@@ -39,7 +39,7 @@ internal sealed class PartialPrimeDivisorDocument : IScribeDocumentDefinition
                     Paragraph(Text("Reciprocal coprimality excludes unit-circle zeros of the integral numerator. Evaluating "
                         + "at exp(it) gives the normalized return spectrum multiplied by a phase and the product of the "
                         + "factor orders. The spectrum is continuous, periodic, and independent of the vertex and factor "
-                        + "order. Its modulus therefore has a positive minimum over one period."))),
+                        + "order. Its modulus has a positive minimum over one period, which gives the same floor for every ordering."))),
                 DescribeRole.Theorem),
             Paragraph(Text("When p does not divide a, the criterion yields a new sufficient condition, including families whose shifted orders "
                 + "have no common divisor greater than one. When p divides a, the residue hypothesis holds automatically and the "
@@ -48,15 +48,14 @@ internal sealed class PartialPrimeDivisorDocument : IScribeDocumentDefinition
                 + "finite-family equivalence remains open.")))));
 
     private static Formula Statement() => F.Disp(F.Seq(
-        F.Forall, F.Sp, F.Id("a"), F.Comma, F.Id("c"), F.Comma, F.Id("p"), F.Sp,
+        F.Forall, F.Sp, F.Id("a"), F.Comma, F.Id("p"), F.Sp,
         F.InMacro, F.Sp, Domain("N"), F.Comma, F.Sp,
-        F.Forall, F.Sp, F.Id("L"), F.Comma, F.Id("B"), F.Sp, F.InMacro, F.Sp,
+        F.Forall, F.Sp, F.Id("B"), F.Sp, F.InMacro, F.Sp,
         Call("List", Domain("N")), F.Comma, F.Sp,
         Hypotheses(), F.Sp, F.Rightarrow, F.Sp, Conclusion()));
 
     private static Formula Hypotheses() => Par(F.Seq(
-        Call("Prime", F.Id("p")), F.Sp, F.Land, F.Sp,
-        Call("Perm", Call("append", F.Id("L"), F.Id("c")), Call("append", F.Id("B"), F.Id("a"))),
+        Call("Prime", F.Id("p")),
         F.Sp, F.Land, F.Sp, F.D(2), F.Sp, F.Le, F.Sp, F.Id("a"),
         F.Sp, F.Land, F.Sp, Par(F.Seq(F.Forall, F.Sp, F.Id("b"), F.Sp, F.InMacro, F.Sp, F.Id("B"),
             F.Comma, F.Sp, F.D(2), F.Sp, F.Le, F.Sp, F.Id("b"), F.Sp, F.Land, F.Sp,
@@ -67,7 +66,12 @@ internal sealed class PartialPrimeDivisorDocument : IScribeDocumentDefinition
     private static Formula Conclusion() => F.Seq(
         F.Exists, F.Sp, F.Id("C"), F.Sp, F.InMacro, F.Sp, Domain("R"), F.Comma, F.Sp,
         F.D(0), F.Sp, F.Lt, F.Sp, F.Id("C"), F.Sp, F.Land, F.Sp,
-        Par(F.Seq(F.Forall, F.Sp, F.Id("u"), F.Sp, F.InMacro, F.Sp, Call("V", F.Id("c"), F.Id("L")),
+        Par(F.Seq(
+            F.Forall, F.Sp, F.Id("c"), F.Sp, F.InMacro, F.Sp, Domain("N"), F.Comma, F.Sp,
+            F.Forall, F.Sp, F.Id("L"), F.Sp, F.InMacro, F.Sp, Call("List", Domain("N")), F.Comma, F.Sp,
+            Call("Perm", Call("append", F.Id("L"), F.Id("c")), Call("append", F.Id("B"), F.Id("a"))),
+            F.Sp, F.Rightarrow, F.Sp,
+            F.Forall, F.Sp, F.Id("u"), F.Sp, F.InMacro, F.Sp, Call("V", F.Id("c"), F.Id("L")),
             F.Comma, F.Sp, F.Forall, F.Sp, F.Id("t"), F.Sp, F.InMacro, F.Sp, Domain("R"), F.Comma,
             F.Sp, F.Id("C"), F.Sp, F.Le, F.Sp, new Formula.Norm(
                 Call("A", Call("G", F.Id("c"), F.Id("L")), F.Id("u"), F.Id("t"))))));

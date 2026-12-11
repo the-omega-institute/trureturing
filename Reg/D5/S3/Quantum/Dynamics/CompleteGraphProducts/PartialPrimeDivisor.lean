@@ -28,17 +28,16 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {a c p : ℕ} [Fact p.Prime] (l bs : List ℕ),
-    (l ++ [c]).Perm (bs ++ [a]) → 2 ≤ a →
+  Law R := ∀ {a p : ℕ} [Fact p.Prime] (bs : List ℕ), 2 ≤ a →
     (∀ b ∈ bs, 2 ≤ b) → (∀ b ∈ bs, p ∣ b) → (a : ZMod p) ^ 2 ≠ 1 →
-    ∃ C : ℝ, 0 < C ∧ ∀ (u : productVertex c l) (t : ℝ), C ≤ R.readout () ⟨c, l, u⟩ t
+    ∃ C : ℝ, 0 < C ∧ ∀ (c : ℕ) (l : List ℕ), (l ++ [c]).Perm (bs ++ [a]) →
+      ∀ (u : productVertex c l) (t : ℝ), C ≤ R.readout () ⟨c, l, u⟩ t
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
   letI : Fact (Nat.Prime 5) := ⟨by decide⟩
-  obtain ⟨C, hC, hfloor⟩ := h (a := 2) (c := 2) (p := 5) [] []
-    (List.Perm.refl _) (by decide) (by simp) (by simp) (by decide)
-  exact hC.not_ge (hfloor (0 : Fin 3) 0)
+  obtain ⟨C, hC, hfloor⟩ := h (a := 2) (p := 5) [] (by decide) (by simp) (by simp) (by decide)
+  exact hC.not_ge (hfloor 2 [] (List.Perm.refl _) (0 : Fin 3) 0)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
@@ -85,10 +84,10 @@ def returnModulusAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   sourceSelection := some {
     owner := `D5.S3.Quantum.Dynamics.CompleteGraphProducts.PartialPrimeDivisor
     definition := none
-    coordinates := #[1, 4, 12]
+    coordinates := #[9, 10, 12]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "arg", "body", "arg", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "arg", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 13
       functionOperand := false
       stateOperand := none
