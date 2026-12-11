@@ -73,7 +73,8 @@ private theorem exists_isometry_det_one_of_norm_eq (x y : Space)
     rw [hs]
     exact Submodule.reflection_sub hnorm
 
-private theorem exists_det_one_orthogonal_mulVec (x y : Fin 5 → ℝ)
+/-- Vectors of equal Euclidean length in dimension five are related by a proper rotation. -/
+theorem exists_det_one_orthogonal_mulVec (x y : Fin 5 → ℝ)
     (hxy : x ⬝ᵥ x = y ⬝ᵥ y) :
     ∃ R : Matrix (Fin 5) (Fin 5) ℝ, Rᵀ * R = 1 ∧ R.det = 1 ∧ R *ᵥ x = y := by
   let X : Space := WithLp.toLp 2 x
@@ -103,7 +104,8 @@ private theorem exists_det_one_orthogonal_mulVec (x y : Fin 5 → ℝ)
     simpa only [Matrix.toLpLin_apply, X, Y, WithLp.ofLp_toLp] using
       congrArg WithLp.ofLp hm
 
-private theorem determinant_contraction_pullback {n : ℕ}
+/-- Pulling back a determinant contraction multiplies it by the determinant. -/
+theorem determinant_contraction_pullback {n : ℕ}
     (R : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (v : Fin (n + 1) → ℝ) (x : Fin n → Fin (n + 1) → ℝ) :
     ((Pi.basisFun ℝ (Fin (n + 1))).det.curryLeft (R *ᵥ v)) (fun i => R *ᵥ x i) =
@@ -150,7 +152,8 @@ private theorem det_curryLeft_omit {n : ℕ} (v : Fin (n + 1) → ℝ) (m : Fin 
   · intro hmNot
     exact (hmNot (Finset.mem_univ _)).elim
 
-private theorem alternating_eq_determinant_contraction {n : ℕ}
+/-- A codimension-one alternating form is the determinant contracted by its signed normal. -/
+theorem alternating_eq_determinant_contraction {n : ℕ}
     (φ : (Fin (n + 1) → ℝ) [⋀^Fin n]→ₗ[ℝ] ℝ) :
     φ = (Pi.basisFun ℝ (Fin (n + 1))).det.curryLeft (fun m =>
       (-1 : ℝ) ^ (m : ℕ) * φ (fun i => (Pi.basisFun ℝ (Fin (n + 1))) (m.succAbove i))) := by
@@ -187,7 +190,8 @@ private theorem alternating_eq_determinant_contraction {n : ℕ}
     exact congrArg e (hσ i).symm
   rw [he, AlternatingMap.map_perm, AlternatingMap.map_perm, homit m]
 
-private theorem exists_anchored_factor_of_maximal_flat_purity
+/-- A sharp flat-product purity maximizer admits a real norm-composition factor and a unit anchor at five. -/
+theorem exists_anchored_factor_of_maximal_flat_purity
     (B : Matrix Joint Joint ℝ) (hB : B.PosSemidef)
     (hflat : ∀ x y, productVector x y ⬝ᵥ (B *ᵥ productVector x y) =
       (25 : ℝ)⁻¹ * ((x ⬝ᵥ x) * (y ⬝ᵥ y)))
