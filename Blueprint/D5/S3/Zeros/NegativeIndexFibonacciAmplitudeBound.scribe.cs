@@ -10,7 +10,7 @@ internal sealed class NegativeIndexFibonacciAmplitudeBoundDocument : IScribeDocu
     private static LibraryNoteRef Mane => LibraryNoteRef.Create("D5/L/Zeros/mane2026vanishing");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The root amplitude at a negative index is bounded by the floor of its absolute index divided by k.",
+        "Mane's upper bound for negative-index root amplitudes is the floor of the absolute index divided by k.",
         H("Negative-index generalized Fibonacci root amplitudes"),
         Blocks(
             Describe.Lean(
@@ -87,8 +87,10 @@ internal sealed class NegativeIndexFibonacciAmplitudeBoundDocument : IScribeDocu
         Formula k = F.Id("k"), n = F.Id("n");
         Formula quotient = Seq(Open, QualifiedCall("Int", "natAbs", n), Slash, k,
             Sp, Colon, Sp, Naturals(), Close);
+        Formula realBound = Seq(Open, QualifiedCall("Nat", "cast", quotient), Sp, Colon, Sp,
+            Mathbb, Grp(F.Id("R")), Close);
         Formula bound = new Formula.Relation(Call("amplitude", k, Call("F", k, n)),
-            FormulaRelationOperator.LessThanOrEqual, QualifiedCall("Nat", "cast", quotient));
+            FormulaRelationOperator.LessThanOrEqual, realBound);
         Formula hypotheses = new Formula.Logic(
             new Formula.Relation(D(3), FormulaRelationOperator.LessThanOrEqual, k),
             FormulaLogicOperator.And,

@@ -9,7 +9,7 @@ internal sealed class NegativeIndexFibonacciReciprocalDocument : IScribeDocument
     private static readonly LibraryNoteRef Mane = LibraryNoteRef.Create("D5/L/Zeros/mane2026vanishing");
     private static readonly Formula K = Id("k"), HIndex = Id("h"), R = Id("r"), I = Id("i");
     private static readonly Formula X = Id("x"), Z = Id("z");
-    private static readonly Formula Naturals = new Formula.Naturals();
+    private static readonly Formula Naturals = F.Seq(F.Mathbb, F.Grp(F.Id("N")));
     private static readonly Formula Complex = F.Seq(F.Mathbb, F.Grp(F.Id("C")));
     private static readonly Formula IntegerPolynomial = Call("Polynomial", new Formula.Integers());
 
@@ -86,18 +86,6 @@ internal sealed class NegativeIndexFibonacciReciprocalDocument : IScribeDocument
                 StatementSource.FromAuthor(F.Disp(DiagonalFormula())),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
                     "Only the index-zero term of the first coefficient sum contributes."))),
-                DescribeRole.Theorem),
-            // The GID grammar excludes the subscript digit in this declaration's Lean name.
-            Describe.Remark(DescribeId.Create("quotient-one-remainder-zero"),
-                H("Evaluation at quotient one and remainder zero"),
-                F.Disp(EvalSelfFormula()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("This is the statement of eval₂_a_self in the reciprocal module.")))),
-            Describe.Lean(DescribeId.Create("negative-unit-power"),
-                DeclarationHandle.Create(Prefix + "norm_pow_eq_one_of_pow_eq_neg_one"),
-                H("Amplitude when the power of x is minus one"),
-                StatementSource.FromLean(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "The norm is multiplicative on powers and the norm of minus one is one."))),
                 DescribeRole.Theorem))));
 
     private static Formula Qualified(string owner, string name) =>
@@ -137,7 +125,8 @@ internal sealed class NegativeIndexFibonacciReciprocalDocument : IScribeDocument
     private static Formula MappedEval(Formula index) =>
         Apply(Qualified("Polynomial", "eval"), X,
             Apply(Qualified("Polynomial", "map"), CastRingHom(), PolynomialAtIndex(index)));
-    private static Formula ReciprocalPoint() => Divide(Typed(Num(-1), Complex), Power(X, K));
+    private static Formula MinusOne() => new Formula.Negate(Num(1));
+    private static Formula ReciprocalPoint() => Divide(Typed(MinusOne(), Complex), Power(X, K));
 
     private static Formula ActiveIndicesFormula()
     {
@@ -172,7 +161,7 @@ internal sealed class NegativeIndexFibonacciReciprocalDocument : IScribeDocument
         var equivalence = Iff(Equal(MappedEval(Add(Multiply(HIndex, K), R)), Num(0)),
             Equal(ReciprocalSum(ReciprocalPoint()), Num(0)));
         return All(Implies(Le(Num(2), K), Implies(Lt(R, K), Implies(Lt(R, HIndex),
-            Implies(NotEqual(X, Num(0)), Implies(NotEqual(Power(X, K), Num(-1)), equivalence))))),
+            Implies(NotEqual(X, Num(0)), Implies(NotEqual(Power(X, K), MinusOne()), equivalence))))),
             ("k", Naturals), ("h", Naturals), ("r", Naturals), ("x", Complex));
     }
 
@@ -201,7 +190,7 @@ internal sealed class NegativeIndexFibonacciReciprocalDocument : IScribeDocument
         var factor = Add(Num(1), FinsetSum(Tail(Num(0)), ZeroRemainderTerm(ReciprocalPoint())));
         var equivalence = Iff(Equal(MappedEval(Multiply(HIndex, K)), Num(0)), Equal(factor, Num(0)));
         return All(Implies(Le(Num(2), K), Implies(Lt(Num(0), HIndex),
-            Implies(NotEqual(X, Num(0)), Implies(NotEqual(Power(X, K), Num(-1)), equivalence)))),
+            Implies(NotEqual(X, Num(0)), Implies(NotEqual(Power(X, K), MinusOne()), equivalence)))),
             ("k", Naturals), ("h", Naturals), ("x", Complex));
     }
 
@@ -217,12 +206,5 @@ internal sealed class NegativeIndexFibonacciReciprocalDocument : IScribeDocument
         return All(Implies(Le(Num(2), K), Implies(Lt(R, K),
             Equal(PolynomialAtIndex(Add(Multiply(R, K), R)), monomial))),
             ("k", Naturals), ("r", Naturals));
-    }
-
-    private static Formula EvalSelfFormula()
-    {
-        var eval2 = new Formula.Subscript(Qualified("Polynomial", "eval"), Num(2));
-        var value = Apply(eval2, CastRingHom(), X, PolynomialAtIndex(K));
-        return All(Implies(Le(Num(2), K), Equal(value, Num(1))), ("k", Naturals), ("x", Complex));
     }
 }

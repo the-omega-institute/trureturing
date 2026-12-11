@@ -18,13 +18,13 @@
      zero_remainder_at_three, zero_remainder_antitoneOn, zero_remainder_sum_le,
      zero_remainder_term_le, norm_zero_remainder_sum_le.
    activeTail: consumers: normalized, activeTail_conditions, norm_deriv_normalized_sub_id_le,
-     normalized_endpoint_re_nonpos and the amplitude proof's active-index identification.
+     normalized_endpoint_re_nonpos, NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    scaledTerm: consumers: normalized, differentiableAt_scaledTerm,
-     norm_deriv_normalized_sub_id_le, normalized_conj, normalized_endpoint_re_nonpos
-     and the amplitude proof's cast comparison.
+     norm_deriv_normalized_sub_id_le, normalized_conj, normalized_endpoint_re_nonpos,
+     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    normalized: consumers: differentiableAt_normalized, norm_deriv_normalized_sub_id_le,
-     normalized_conj, normalized_endpoint_re_nonpos, normalized_ne_zero_of_norm_lt
-     and the amplitude proof's reciprocal-sum comparison.
+     normalized_conj, normalized_endpoint_re_nonpos, normalized_ne_zero_of_norm_lt,
+     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
 
    Private proofs and their consumers:
    factorial_ratio_le: positive_remainder_factorial_majorant.
@@ -66,14 +66,17 @@
    proof_shape: content
    escape_witness: norm_deriv_normalized_sub_id_le bounds the derivative of the
      normalized correction by 105 / 118 on the closed reciprocal disk.
-   Consumer: root_norm_pow_le through the positive-remainder disk exclusion.
+   Consumer: NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    one_add_zero_remainder_sum_ne_zero:
    proof_shape: content
    escape_witness: norm_zero_remainder_sum_le bounds the correction by 40 / 59 on
      the closed reciprocal disk after the zero at the origin is factored out.
-   Consumer: root_norm_pow_le through the zero-remainder disk exclusion.
+   Consumer: NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    admission_basis: escape-witness
    Direct frozen dependencies: none.
+   Same-delivery dependency:
+     D5/S3/Zeros/NegativeIndexFibonacciReciprocal.zeroRemainderTerm
+       statement_id: sha256:17d673a8596f811e42a52945633483d7c82db997584d832aacc722cb903fbae8
 -/
 
 import D5.S3.Zeros.NegativeIndexFibonacciReciprocal

@@ -11,22 +11,26 @@
      https://arxiv.org/html/2507.11596v5#S6.Thmtheorem6
    Preregistration: https://github.com/the-omega-institute/trureturing/issues/43471
    conjecture_6_6_upper_bound:
-   proof_shape: bind-only
-   escape_witness: none (external open-problem resolution)
+   proof_shape: content
+   escape_witness: root_norm_pow_le uses both reciprocal disk exclusions,
+     normalized_ne_zero_of_norm_lt and one_add_zero_remainder_sum_ne_zero.
    admission_basis: open-problem-resolution (#43471; Proved)
    Direct frozen dependencies:
-     D5/S3/Zeros/NegativeIndexTribonacciAttainmentRefutation (a, F, zeta)
-       module statement_id: sha256:29f04fabb9413d2ccc635125c10e6bf2b57994f414c8c222c6d98e792bb8daab
+     D5/S3/Zeros/NegativeIndexFibonacciFactorization.a_at_k
+       statement_id: sha256:b98d94bacf0c0986e9e7624f7fa5b79dcdad6edaaa907ec7ca173b199ead3865
      D5/S3/Zeros/NegativeIndexTribonacciAttainmentRefutation.a
        statement_id: sha256:707a746ffc71d0322be55a448cd0ae6f8377a188517e46b39e67254c7c1c8bb8
      D5/S3/Zeros/NegativeIndexTribonacciAttainmentRefutation.F
        statement_id: sha256:5eb2e2fbbe5f3cc992db084d263b52ee2570682c7751977fdc2376e0b8e00dff
+     D5/S3/Zeros/NegativeIndexTribonacciAttainmentRefutation.zeta
+       statement_id: sha256:e8ea317bfbf6f4fbf93d99e29bb4157358b60b1eb80e2e09401643dfeff6a24a
    amplitude: proof_shape: not-applicable (definition); consumer: conjecture_6_6_upper_bound.
    index_quotient_eq: proof_shape: bind-only; consumer: root_norm_pow_le.
    norm_pow_le_of_reciprocal_exclusion: proof_shape: bind-only; consumer: root_norm_pow_le.
-   root_norm_pow_le: proof_shape: bind-only; consumer: conjecture_6_6_upper_bound.
+   root_norm_pow_le: proof_shape: content; consumer: conjecture_6_6_upper_bound.
 -/
 
+import D5.S3.Zeros.NegativeIndexFibonacciFactorization
 import D5.S3.Zeros.NegativeIndexFibonacciReciprocal
 import D5.S3.Zeros.NegativeIndexFibonacciReciprocalDisks
 import D5.S3.Zeros.NegativeIndexTribonacciAttainmentRefutation
@@ -103,7 +107,8 @@ private theorem root_norm_pow_le {k : ℕ} {n : ℤ} (hk : 3 ≤ k) (hn : n < 0)
   have hrh : r < h := by omega
   have hh : 0 < h := Nat.zero_lt_of_lt hrh
   by_cases hone : h = 1 ∧ r = 0
-  · rw [hone.1, hone.2, one_mul, Nat.add_zero, Polynomial.eval_map, eval₂_a_self hk₂] at hroot
+  · rw [hone.1, hone.2, one_mul, Nat.add_zero, NegativeIndexFibonacciFactorization.a_at_k k hk₂,
+      Polynomial.map_one, Polynomial.eval_one] at hroot
     exact (one_ne_zero hroot).elim
   let limit := if r = 0 then h - 1 else h
   have hm_abs : m = n.natAbs + 1 := by
@@ -118,7 +123,7 @@ private theorem root_norm_pow_le {k : ℕ} {n : ℤ} (hk : 3 ≤ k) (hn : n < 0)
     split_ifs <;> omega
   rw [hindex]
   by_cases ht : x ^ k = -1
-  · rw [norm_pow_eq_one_of_pow_eq_neg_one ht]
+  · rw [← norm_pow, ht, norm_neg, norm_one]
     exact_mod_cast (show 1 ≤ limit by omega)
   apply norm_pow_le_of_reciprocal_exclusion hlimit
   intro hz

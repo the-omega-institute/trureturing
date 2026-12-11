@@ -26,7 +26,7 @@
    a_step: proof_shape: bind-only; consumers: a_short, a_at_k.
    a_short: proof_shape: bind-only; consumer: A_identity.
    a_at_k: proof_shape: bind-only; consumers: A_identity,
-     NegativeIndexFibonacciReciprocal.eval₂_a_self.
+     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    B_eq: proof_shape: bind-only; consumer: A_identity.
    A_identity: proof_shape: bind-only; consumer: A_trunc.
    P_degree: proof_shape: bind-only; consumer: B_coeff_high.

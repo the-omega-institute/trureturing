@@ -14,9 +14,18 @@
    admission_basis: escape-witness
    escape_witness: a_eq_binomial_sums, one_add_mul_eval₂_eq_reciprocalSum
    Direct frozen dependencies:
-     NegativeIndexTribonacciAttainmentRefutation.a.
-     NegativeIndexFibonacciFactorization.A_trunc, B_coeff, B_coeff_low, P, B.
-     NegativeIndexFibonacciFactorization.a_at_k.
+     D5/S3/Zeros/NegativeIndexFibonacciFactorization.A_trunc
+       statement_id: sha256:6c94ca2fa9932ff5e2b25e79a70a88591b21799930403ebd25b4e673822ba246
+     D5/S3/Zeros/NegativeIndexFibonacciFactorization.B
+       statement_id: sha256:71ad1688e03eaaf511f0102b3145e5597fbbea2055d8554edb1edd1da41fe2eb
+     D5/S3/Zeros/NegativeIndexFibonacciFactorization.B_coeff
+       statement_id: sha256:788ff343accf5e9e212a5f5a4e33417e0e8d7adedc2b9265b42ad78109057929
+     D5/S3/Zeros/NegativeIndexFibonacciFactorization.B_coeff_low
+       statement_id: sha256:10af3aba26002662c5b2bfe3ae3468420e7aaf72b833359919a20885d340fe2f
+     D5/S3/Zeros/NegativeIndexFibonacciFactorization.P
+       statement_id: sha256:02a14ec188ed42d05ad7ed3f9cdf95b9a1769919187b0b4b4ab8db97a636b398
+     D5/S3/Zeros/NegativeIndexTribonacciAttainmentRefutation.a
+       statement_id: sha256:707a746ffc71d0322be55a448cd0ae6f8377a188517e46b39e67254c7c1c8bb8
    The root equations apply to the recurrence coefficient a k (h * k + r) for
    2 ≤ k and r < k. At the source index n < 0, the coefficient index is 1 - n.
    Utility is none because the identities are symbolic and uniform in the indices.
@@ -34,34 +43,35 @@
    activeIndices: definition; consumers: eval₂_eq_sum_pairedTerm, reciprocalSum,
      one_add_mul_eval₂_eq_reciprocalSum, reciprocalSum_eq_affine_add_tail,
      reciprocalSum_zero_eq_mul, eval_map_eq_zero_iff_zeroRemainder_eq_zero,
-     ZeroDiskExclusion, positive_disk_exclusion, zero_disk_exclusion.
+     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    eval₂_binomialTerm: proof_shape: bind-only; consumer: eval₂_eq_sum_pairedTerm.
    eval₂_eq_sum_pairedTerm: proof_shape: content;
      consumer: one_add_mul_eval₂_eq_reciprocalSum.
    reciprocalTerm: definition; consumers: reciprocalSum, pairedTerm_normalization,
-     reciprocalSum_eq_affine_add_tail, reciprocalSum_zero_eq_mul, positive_disk_exclusion.
+     reciprocalSum_eq_affine_add_tail, reciprocalSum_zero_eq_mul,
+     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    reciprocalSum: definition; consumers: one_add_mul_eval₂_eq_reciprocalSum,
      eval_map_eq_zero_iff_reciprocalSum_eq_zero, reciprocalSum_eq_affine_add_tail,
-     reciprocalSum_zero_eq_mul, PositiveDiskExclusion, positive_disk_exclusion.
+     reciprocalSum_zero_eq_mul, NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    pairedTerm_normalization: proof_shape: content; consumer: one_add_mul_eval₂_eq_reciprocalSum.
    one_add_mul_eval₂_eq_reciprocalSum: proof_shape: content;
      consumer: eval_map_eq_zero_iff_reciprocalSum_eq_zero.
    eval_map_eq_zero_iff_reciprocalSum_eq_zero: proof_shape: content; consumers:
-     eval_map_eq_zero_iff_zeroRemainder_eq_zero, root_norm_pow_le_of_disk_exclusions.
-   reciprocalSum_eq_affine_add_tail: proof_shape: content; consumers:
-     reciprocalSum_zero_eq_mul, positive_disk_exclusion.
+     eval_map_eq_zero_iff_zeroRemainder_eq_zero, NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
+   reciprocalSum_eq_affine_add_tail: proof_shape: bind-only; consumers:
+     reciprocalSum_zero_eq_mul, NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    zeroRemainderTerm: definition; consumers: reciprocalSum_zero_eq_mul,
-     eval_map_eq_zero_iff_zeroRemainder_eq_zero, ZeroDiskExclusion, zero_disk_exclusion.
+     eval_map_eq_zero_iff_zeroRemainder_eq_zero,
+     NegativeIndexFibonacciReciprocalDisks.norm_zero_remainder_sum_le,
+     NegativeIndexFibonacciReciprocalDisks.one_add_zero_remainder_sum_ne_zero.
    reciprocalSum_zero_eq_mul: proof_shape: content;
      consumer: eval_map_eq_zero_iff_zeroRemainder_eq_zero.
    eval_map_eq_zero_iff_zeroRemainder_eq_zero: proof_shape: content;
-     consumer: root_norm_pow_le_of_disk_exclusions.
+     consumer: NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    a_eq_zero_of_quotient_lt_remainder: proof_shape: content;
-     consumer: root_norm_pow_le_of_disk_exclusions.
-   a_eq_neg_X_pow_on_diagonal: proof_shape: content; consumer: root_norm_pow_le_of_disk_exclusions.
-   eval₂_a_self: proof_shape: bind-only; consumer: root_norm_pow_le_of_disk_exclusions.
-   norm_pow_eq_one_of_pow_eq_neg_one: proof_shape: bind-only;
-     consumer: root_norm_pow_le_of_disk_exclusions.
+     consumer: NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
+   a_eq_neg_X_pow_on_diagonal: proof_shape: content;
+     consumer: NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
 -/
 
 import D5.S3.Zeros.NegativeIndexFibonacciFactorization
@@ -477,16 +487,5 @@ theorem a_eq_neg_X_pow_on_diagonal {k r : ℕ} (hk : 2 ≤ k) (hr : r < k) :
     simp only [binomialTerm, Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero, zero_mul]
   rw [a_eq_binomial_sums hk hr, hfirst, hsecond, mul_zero, sub_zero]
   simp only [binomialTerm, Nat.choose_self, Nat.cast_one, one_mul, Nat.sub_self, pow_zero, mul_one]
-
-/-- The remaining quotient-one, remainder-zero case has constant value one. -/
-theorem eval₂_a_self {k : ℕ} (hk : 2 ≤ k) (x : ℂ) :
-    (a k k).eval₂ (Int.castRingHom ℂ) x = 1 := by
-  rw [NegativeIndexFibonacciFactorization.a_at_k k hk]
-  exact Polynomial.eval₂_one (Int.castRingHom ℂ) x
-
-/-- The excluded reciprocal denominator case has amplitude one at the evaluation point. -/
-theorem norm_pow_eq_one_of_pow_eq_neg_one {k : ℕ} {x : ℂ} (ht : x ^ k = -1) :
-    ‖x‖ ^ k = 1 := by
-  rw [← norm_pow, ht, norm_neg, norm_one]
 
 end D5.S3.Zeros.NegativeIndexFibonacciReciprocal
