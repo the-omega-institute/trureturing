@@ -472,6 +472,14 @@ A qubit with bare energy gap ω has two jump-mode vectors for emission and absor
 
 An available deterministic increment per unit time replaces the two score constraints by their difference. A Sylvester equation for a least favourable mixture of the two jump-mode states gives an attaining score. For a squeezed thermal qubit with fixed positive squeezing, the variance grows as inverse bath occupation with a zero no-click score and has a finite vacuum limit with time compensation. A bound on the allowed increment gives an explicit threshold between these regimes. The inference uses the specified jump generator, bare Hamiltonian and elapsed time. Request #1957 gives the proof, sources and Lean targets.
 
+## Timestamped qubit jumps and the retained energy record
+
+Prepare an undriven qubit in an energy eigenstate with equal prior probabilities. An unresolved jump flips the level, with positive known rates A and B. For the net bare-energy change at a known duration, every odd total count gives the same initial-level odds A/B. The optimum squared error based on the count tends to 2ω²AB/(A+B)².
+
+Complete time stamps determine end parity and the difference between the dwell times in the two parity states. These two statistics determine the posterior net energy. When A differs from B, the optimum squared error decays as t^(−1/2) times an exponential with rate (A+B)/2−√(AB). The elapsed time and the jump rates enter this observation model.
+
+An encoder that can process the time stamps needs at least three final symbols for vanishing squared error. Three suffice by reporting the nearest of −ω, 0 and +ω to the posterior mean. The optimal three-symbol risk has asymptotic ratio 2√3/π to the full-record risk. The bound counts the final retained symbols and allows working storage during encoding. Request #1959 gives the analytic proofs and Lean targets.
+
 ## Bound-energy work on a block-mass observation fibre
 
 Prepare the system independently of the environment. Use the fixed controlled-phase interaction with uniform control populations, a diagonal system Hamiltonian, and environment blocks resolving the identity. The environment output is its block pinching. The interaction commutes with the bare system Hamiltonian. Between uses the protocol allows system-side operations. Products of the environment action along the system record histories lie in the span of the block projections, so the record depends on the initial environment through the block masses p. Uniform superposition on a full set of control labels gives orthogonal Fourier output states and reads out p. The bound-energy work is B(S(Pρ))−B(S(ρ)), where B is the minimum energy at the given entropy over all states of the specified environment Hamiltonian. Zero-mass blocks are omitted from the spectral arrays while the bound-energy curve retains the full Hamiltonian.
