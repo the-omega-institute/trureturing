@@ -1,0 +1,17 @@
+# Source f28138a29d0d91df4820d141d1279e4f9f0ba21c
+[tools."http:trureturing-prime-slab-box"]
+version = "0.1.0-alpha.3.pr.2912"
+bin = "trureturing-prime-slab-box"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-prime-slab-box".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-box-v0.1.0-alpha.3.pr.2912/trureturing-prime-slab-box-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:8147b39f498832b98c33cacbeae0323c2379cb3a2b487c7b99ff47b4c84d5890"
+
+[tools."http:trureturing-prime-slab-box".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-box-v0.1.0-alpha.3.pr.2912/trureturing-prime-slab-box-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:f6cfd56b49d99e0149eb27a289b65ab09f89efc6c62c50b10b49cb0b176fbff6"
+
+[tools."http:trureturing-prime-slab-box".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-box-v0.1.0-alpha.3.pr.2912/trureturing-prime-slab-box-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:5f63473e01fb57c2b15f3f61f4b8bee43907b7da1c49858f0b622941bda9c0d9"
