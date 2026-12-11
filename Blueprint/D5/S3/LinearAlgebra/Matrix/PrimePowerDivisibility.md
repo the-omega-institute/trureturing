@@ -23,3 +23,4 @@ For the reverse implication divide the matrix power by p to the k. The result is
 ## References
 
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/PrimePowerDivisibility.matrix_prime_power_iff`
+- Dependency: [D5/S3/LinearAlgebra/Matrix/SpectralIntegrality](SpectralIntegrality.md)
