@@ -47,4 +47,4 @@ $\ell=\max X$ and $a_n$ count the permutations with overlap set exactly
 $X\cup\{n\}$. The canonical Lean theorem provides the finite recurrence
 for every $n\ge\ell$ and proves
 $\lim_{n\to\infty}a_n/n!=a_\ell/(\ell!)^2-\sum_{j>\ell}a_j/(j!)^2$.
-[Lean result](../../D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.lean#L1698) · [Problem dossier](../../Problems/jedina-jelinek-2026-admissible-overlap-probabilities.md)
+[Lean result](../../D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.lean#L723) · [Problem dossier](../../Problems/jedina-jelinek-2026-admissible-overlap-probabilities.md)

@@ -107,7 +107,7 @@ proves both the recurrence and the real limit. Its carrier
 the paper’s relative orders. The scoped Lean report for the canonical
 module records the theorem’s axiom closure as `propext`,
 `Classical.choice`, and `Quot.sound`.
-[Lean result](../D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.lean#L1698) · [Scribe source](../Blueprint/D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.scribe.cs)
+[Lean result](../D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.lean#L723) · [Scribe source](../Blueprint/D5/S3/Combinatorics/Permutation/JedinaJelinekAdmissibleOverlaps.scribe.cs)
 
 For $X=\{0,1\}$, direct enumeration and the recurrence agree for $n=1$
 through $9$, giving $1,2,2,8,40,248,1792,14744,135784$. Truncating the

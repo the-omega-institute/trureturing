@@ -14,15 +14,6 @@ internal sealed class JedinaJelinekAdmissibleOverlapsDocument : IScribeDocumentD
         "A finite recurrence and a limit for prescribed admissible-overlap sets.",
         H("Admissible-overlap probabilities of permutations"),
         Blocks(
-            Describe.Lean(DescribeId.Create("admissible-overlaps"),
-                DeclarationHandle.Create(Prefix + "admissibleOverlaps"), H("Admissible overlap sizes"),
-                StatementSource.FromAuthor(Disp(OverlapFormula())), AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text(
-                    "Section 1 compares the patterns of the leftmost and bottommost entries. For j ≤ n, " +
-                    "prefixPattern reads the first j positions and smallestPattern reads the positions " +
-                    "of the j smallest values. Each reads in increasing position order and replaces the " +
-                    "selected values by their ranks in Fin(j). Using zero-based positions and ranks " +
-                    "preserves the comparisons in both restrictions."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("overlap-weight"),
                 DeclarationHandle.Create(Prefix + "overlapWeight"), H("Completion weight for a common pattern"),
                 StatementSource.FromAuthor(Disp(WeightFormula())), AssessedProvenance.FromRepo(Source),
@@ -73,20 +64,9 @@ internal sealed class JedinaJelinekAdmissibleOverlapsDocument : IScribeDocumentD
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("jedina-jelinek-2026-admissible-overlap-probabilities"),
-                    ResolutionKind.Proved)))));
-
-    private static Formula OverlapFormula()
-    {
-        Formula n = F.Id("n");
-        Formula permutation = F.Id("A");
-        Formula j = F.Id("j");
-        Formula samePattern = Equal(Call("prefixPattern", permutation, j),
-            Call("smallestPattern", permutation, j));
-        Formula characterization = new Formula.Logic(
-            Member(j, Call("admissibleOverlaps", permutation)), FormulaLogicOperator.Iff,
-            Parenthesized(new Formula.Logic(AtMost(j, n), FormulaLogicOperator.And, samePattern)));
-        return All("n", Naturals(), All("A", Permutations(n), All("j", Naturals(), characterization)));
-    }
+                    ResolutionKind.Proved))),
+        [DocumentEdge.Dependency.Create(
+            GidRef.Create("D5/S3/Combinatorics/Permutation/JedinaJelinekOverlapFibers"))]));
 
     private static Formula WeightFormula()
     {
