@@ -227,7 +227,7 @@ def outerQuadratic (g : ℝ) (h : ℝ × ℝ) : ℝ :=
 
 private def unitDirections : Set (ℝ × ℝ) := {h | h.1 ^ 2 + h.2 ^ 2 = 1}
 
-private theorem outerQuadratic_gap_difference {g : ℝ} (hg : 0 < g) (h : ℝ × ℝ) :
+theorem outerQuadratic_gap_difference {g : ℝ} (hg : 0 < g) (h : ℝ × ℝ) :
     outerQuadratic g h - outerQuadratic 1 h =
       ((1 - g) / g ^ 3) *
         (6 * (g * h.2 + (1 + g) * (h.2 - h.1) / 3) ^ 2 +

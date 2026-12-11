@@ -20,7 +20,33 @@ Write c = 1 − w₁w₂ and s = w₁+w₂. The squared-norm balance in Quaterni
 
 Weakening either filter bound to ≤ 1 permits T = 0. With k the third quaternion unit and x = (0,0,−1), the pairs (k,k/2) and (k/2,k) both give T = 0. In each pair the other filter has deficit 3/4. Holding that deficit fixed and taking the first or second filter toward k from the interior also drives T to zero.
 
-**Theorem 1.2 (Normalized ordered action with a positive trace).**
+**Theorem 1.2 (Minimum raw trace for a fixed ordered pair).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_trace_isLeast_and_eq`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_trace_isLeast_and_eq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix strict pure imaginary filters w₁ and w₂, with w₂ acting first. Write c = 1 − w₁w₂, s = w₁ + w₂ and m = s c⁻¹. Then the least real output trace before normalization over inputs in the closed unit Bloch ball is (‖c‖ − ‖s‖)². The least trace is attained. An input x attains it precisely if s = 0, or if ‖x‖ = 1 and xyz(m) = −‖m‖ rotate(c,x).
+
+Quaternion conjugation preserves input norm. After the rotation, the trace denominator has one linear term in the rotated input. The Cauchy–Schwarz inequality gives the least value in the direction opposite to the outgoing axis. Applying the inverse rotation realizes it.
+
+**Theorem 1.3 (All minimizing inputs and the zero axis).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_axis_cases`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_axis_cases` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With the same strict ordered pair, the outgoing axis xyz(m) vanishes exactly when s = 0. In that case every input in the closed ball attains the minimum. If s ≠ 0, the unique minimizing input is the inverse rotation of (−‖m‖)⁻¹ xyz(m), which has unit norm.
+
+**Theorem 1.4 (Normalized ordered action with a positive trace).**
 
 Lean statement: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.outgoing_on_input`
 
@@ -36,6 +62,8 @@ With u = xyz(m), the normalized output is the vector (1 − ‖u‖²)z + 2(1 + 
 
 ## References
 
+- Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_axis_cases`
+- Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.fixed_pair_trace_isLeast_and_eq`
 - Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.outgoing_on_input`
 - Truth anchor: `D5/S3/Geometry/Lorentz/QuaternionBlochNoncentral.outgoing_trace_gt_deficit_product_sq_div_sixteen`
 - Dependency: [D5/S3/Geometry/Lorentz/QuaternionBlochCenter](QuaternionBlochCenter.md)

@@ -128,7 +128,8 @@ private theorem low_tilt (v : Vec) {d t c : ℝ} (hd : 0 < d) (hd1 : d < 1)
   · exact ⟨w, hcompare.mpr h, by rw [(lens_squares w v).1, hw, hv, hperp]; ring_nf; norm_num,
       by rw [(lens_squares w v).2, hw, hv, hperp]; ring_nf; norm_num⟩
 
-private theorem axialLimit_bounds {d c : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d)
+/-- On the feasible scalar domain, the axial limit lies between zero and the input distance. -/
+theorem axialLimit_bounds {d c : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d)
     (hf : d ^ 2 + c ^ 2 ≤ 1) :
     0 ≤ axialLimit d c ∧ axialLimit d c ≤ d := by
   have hd1 : d ≤ 1 := by nlinarith
@@ -449,7 +450,8 @@ private theorem output_sq {a d t : ℝ} (ha0 : 0 ≤ a)
   apply Real.sq_sqrt
   nlinarith only [mul_nonneg ha0 (sub_nonneg.mpr htd2), mul_nonneg (sq_nonneg a) (sq_nonneg t)]
 
-private theorem output_le_iff {a d x y : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
+/-- With partial damping, chord output reverses the order of tilts in `[0, d]`. -/
+theorem output_le_iff {a d x y : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
     (hx : 0 ≤ x) (hxd : x ≤ d) (hy : 0 ≤ y) (hyd : y ≤ d) :
     chordOutput a d x ≤ chordOutput a d y ↔ y ≤ x := by
   have hn (t : ℝ) : 0 ≤ chordOutput a d t := Real.sqrt_nonneg _

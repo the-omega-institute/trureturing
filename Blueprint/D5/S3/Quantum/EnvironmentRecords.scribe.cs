@@ -2007,10 +2007,17 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "excludes a neighborhood of the point, and fifteen active constraints give a linear "
                     + "inequality with a certified gap of at least 1/25.")),
                 Paragraph(Text(
-                    "For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD ≤ 32τ_AB. "
-                    + "A two-copy projection and the largest Schmidt component across AB and its complement "
-                    + "give a linear bound in the purity defect. Another rational point passes the grouped "
-                    + "and shadow tests with τ_AB=0 and a left-hand side of 2/5.")),
+                    "For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD ≤ τ_AB. "
+                    + "The coefficient 1 is optimal. For finite states the optimal coefficient at fixed ranks "
+                    + "b of the B marginal and r of the global state is 1−1/(br). "
+                    + "The proof bounds overlaps between pairs of pure states using partial traces and exterior squares. "
+                    + "A rational point passes the grouped and shadow tests with τ_AB=0 and a left-hand side of 2/5.")),
+                Paragraph(Text(
+                    "For five pure parties with all one-party purities tending to zero, the possible "
+                    + "limits of the ten pair purities p_ij satisfy exactly Σ_{i<j} √p_ij ≤ 1. "
+                    + "Spectral projections of different pair marginals become orthogonal on the state. "
+                    + "Locally labelled superpositions of GHZ partition states realize every allowed limit. "
+                    + "The corresponding face of the closed convex hull is the simplex Σ_{i<j} p_ij ≤ 1.")),
                 Paragraph(Text(
                     "On a face where one cut has purity one, the hull is the convex hull of products of "
                     + "the smaller purity vectors on its two blocks. A purity defect at most δ implies "
