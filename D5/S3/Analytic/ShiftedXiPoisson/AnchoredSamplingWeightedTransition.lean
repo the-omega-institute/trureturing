@@ -96,7 +96,7 @@ private theorem anchorDeviation_norm_sq (z : ℝ × ℝ) :
   rw [Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, mul_pow, div_pow, Real.sq_sqrt (by norm_num)]
   ring
 
-private theorem log_anchor_numerator_convex :
+theorem log_anchor_numerator_convex :
     ConvexOn ℝ (depthTriangle 1) (fun z =>
       Real.log ((1 - z.1)^2 + (1 - z.1) * (1 - z.2) + (1 - z.2)^2 - (1 - z.1) - (1 - z.2) + 3)) := by
   have hn : ConvexOn ℝ (depthTriangle 1) (fun z => ‖anchorDeviation z‖) := by
@@ -245,7 +245,7 @@ private theorem log_div_affine {E : Type*} [AddCommGroup E] [Module ℝ E]
   refine (hc.add (neglog_affine_convex hc.1 l hl)).congr fun x hx => ?_
   simp [Real.log_div (hf x hx).ne' (hl x hx).ne', sub_eq_add_neg]
 
-private theorem convex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem convex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} {f : E → ℝ} (hf : ∀ x ∈ s, 0 < f x)
     (hc : ConvexOn ℝ s (fun x => Real.log (f x))) : ConvexOn ℝ s f := by
   refine ⟨hc.1, fun x hx y hy θ η hθ hη hsum => ?_⟩
@@ -271,17 +271,17 @@ private theorem strictConvex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
       simpa [Real.exp_log (hf x hx), Real.exp_log (hf y hy)] using
         (convexOn_exp.2 (mem_univ (Real.log (f x))) (mem_univ (Real.log (f y))) hθ.le hη.le hsum)
 
-private def divideByAffines {E : Type*} [AddCommGroup E] [Module ℝ E]
+def divideByAffines {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : E → ℝ) (factors : List (E →ᵃ[ℝ] ℝ)) (x : E) : ℝ :=
   f x / (factors.map (fun l => l x)).prod
 
-private theorem divideByAffines_pos {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem divideByAffines_pos {E : Type*} [AddCommGroup E] [Module ℝ E]
     {f : E → ℝ} {factors : List (E →ᵃ[ℝ] ℝ)} {x : E}
     (hf : 0 < f x) (hl : ∀ l ∈ factors, 0 < l x) : 0 < divideByAffines f factors x := by
   apply div_pos hf
   exact List.prod_pos (by simpa using hl)
 
-private theorem log_divideByAffines_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem log_divideByAffines_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} {f : E → ℝ} (hf : ∀ x ∈ s, 0 < f x)
     (hc : ConvexOn ℝ s (fun x => Real.log (f x))) (factors : List (E →ᵃ[ℝ] ℝ))
     (hl : ∀ l ∈ factors, ∀ x ∈ s, 0 < l x) :

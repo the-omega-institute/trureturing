@@ -87,7 +87,7 @@ private theorem normalizedInner_pointwise_floor {β c u v : ℝ}
   exact mul_le_mul_of_nonneg_left
     (div_le_div₀ (by positivity) (by linarith [sq_nonneg (1 - c * v)]) (by positivity) hDen) hβ
 
-private theorem compactInf_continuousWithin_zero {X : Type*} [PseudoMetricSpace X]
+theorem compactInf_continuousWithin_zero {X : Type*} [PseudoMetricSpace X]
     {s : Set X} (hs : IsCompact s) (hne : s.Nonempty) {δ : ℝ} (hδ : 0 ≤ δ)
     {f : ℝ × X → ℝ} (hf : ContinuousOn f (Icc 0 δ ×ˢ s)) :
     Tendsto (fun c => sInf ((fun x => f (c, x)) '' s)) (𝓝[Icc 0 δ] 0)
@@ -206,7 +206,7 @@ def euclideanSquare (z : ℝ × ℝ) : ℝ := z.1 ^ 2 + z.2 ^ 2
 def lineHessian (f : (ℝ × ℝ) → ℝ) (z d : ℝ × ℝ) : ℝ :=
   iteratedDeriv 2 (fun r : ℝ => f (r • d + z)) 0
 
-private theorem lineHessian_nonneg_of_convexOn {s : Set (ℝ × ℝ)} (hs : IsOpen s)
+theorem lineHessian_nonneg_of_convexOn {s : Set (ℝ × ℝ)} (hs : IsOpen s)
     {f : (ℝ × ℝ) → ℝ} (hf : ConvexOn ℝ s f) (hSmooth : ContDiffOn ℝ 2 f s)
     {z : ℝ × ℝ} (hz : z ∈ s) (d : ℝ × ℝ) : 0 ≤ lineHessian f z d := by
   let line : ℝ →ᵃ[ℝ] (ℝ × ℝ) :=
@@ -442,7 +442,7 @@ private theorem normalizedHessian_continuousAt {α β γ c : ℝ} {z d : ℝ × 
   have hSecond := line_second_eq_second_frechet isOpen_rationalDomain hSmooth hp ((0 : ℝ), p.2.2)
   simpa [lineHessian, shuffle, f, Prod.smul_mk] using hSecond.symm
 
-private theorem lineHessian_add {f g : (ℝ × ℝ) → ℝ} {z : ℝ × ℝ}
+theorem lineHessian_add {f g : (ℝ × ℝ) → ℝ} {z : ℝ × ℝ}
     (hf : ContDiffAt ℝ 2 f z) (hg : ContDiffAt ℝ 2 g z) (d : ℝ × ℝ) :
     lineHessian (fun x => f x + g x) z d = lineHessian f z d + lineHessian g z d := by
   let line := fun r : ℝ => r • d + z
@@ -845,7 +845,7 @@ theorem normalize_modulus_iff {α β γ c m : ℝ} (hc : c ∈ Ioc 0 1) :
       (c ^ 5 * m) / 2 * euclideanSquare (scale c⁻¹ z)) = _
     rw [← h', ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hc.1.ne'), one_mul]
 
-private def optimalPhysicalModulus (α β γ c : ℝ) : ℝ :=
+def optimalPhysicalModulus (α β γ c : ℝ) : ℝ :=
   sSup {m | ConvexOn ℝ (depthTriangle c)
     (fun z => transformedCost α β γ z - m / 2 * euclideanSquare z)}
 
