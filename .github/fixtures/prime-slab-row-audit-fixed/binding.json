@@ -1,0 +1,61 @@
+{
+  "head": "61baa13ff851d790b0db4f055ef00c9e86fd5e5c",
+  "base": "da1b798e6d9dbba0f10c5cbcbf5544608c4bcfb8",
+  "release": {
+    "tag": "prime-slab-row-audit-v0.1.0-alpha.1.pr.2937",
+    "source": "10dd1f6adab8e94df841f398b42fa9344646bb9a",
+    "pr": 2937,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/prime-slab-row-audit-v0.1.0-alpha.1.pr.2937",
+    "files": {
+      "trureturing-prime-slab-row-audit-linux-x86_64.tar.gz": "dfee45662454f4ad0af57bdfd6002e318a00b9ac161727d14cb40de0ab0a5968",
+      "trureturing-prime-slab-row-audit-linux-aarch64.tar.gz": "a2ceef3160e3fbf15ca7dae4e21ab70cb0dddce3a583147f8d412ac128be56cf",
+      "trureturing-prime-slab-row-audit-macos-aarch64.tar.gz": "d8499c7a2a1a55688e7791b57736e402ad7237a12e89eb4b49db30c746f14b05"
+    },
+    "binaries": {
+      "trureturing-prime-slab-row-audit-linux-x86_64": "146bdea86d72dcd6da477ea14a7cad7fcfd7f3e0c6a7ee6eacd744c92ffbd5da",
+      "trureturing-prime-slab-row-audit-linux-aarch64": "146bdea86d72dcd6da477ea14a7cad7fcfd7f3e0c6a7ee6eacd744c92ffbd5da",
+      "trureturing-prime-slab-row-audit-macos-aarch64": "146bdea86d72dcd6da477ea14a7cad7fcfd7f3e0c6a7ee6eacd744c92ffbd5da"
+    },
+    "modules": {
+      "trureturing-prime-slab-row-audit-linux-x86_64": "b21ca47905c7f77efb4ed60b318509492c84a87ebe0bb8ac6b3c6b8d38b2fda9",
+      "trureturing-prime-slab-row-audit-linux-aarch64": "f18d4a2bff748172409df4a66f8b1243fd0be5755d554f9eb929c1c694c39bcc",
+      "trureturing-prime-slab-row-audit-macos-aarch64": "7d68b3f34b7760ff40d5abb836b05b5b65b7ece6aa9849db655ca7b29217117f"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48695000896/job/149679760998",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48695000896/job/149679761479",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48695000896/job/149679761500"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48695000896"
+  },
+  "preview": {
+    "version": "v0.1.1-pr.415.399.g1b33566235b6",
+    "sha256": "fdf3f2b112446950015af525a9876ee29955373283e482a4f8d26c34188c7797",
+    "source_sha": "1b33566235b6d566167fb1f39b07ad08ccd5c4e9",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.415.399.g1b33566235b6"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.415.399.g1b33566235b6",
+    "sha256": "fdf3f2b112446950015af525a9876ee29955373283e482a4f8d26c34188c7797",
+    "source_sha": "1b33566235b6d566167fb1f39b07ad08ccd5c4e9",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 863328512,
+  "profile": "c242dc127495ef82c7f55c43705f2a7155855ded4454f762b20459d213b5bf0c",
+  "old_sources": {
+    "tools/Makefile": "0d54153a413c90113958505a4a24d146a3e8d73c02d5347418924b1f2a13396b"
+  },
+  "new_sources": {
+    "tools/Makefile": "148fa8f6208466e90ed48499e168d5824e7e6c4b3e28ca64a0ff89448d5b5750"
+  },
+  "operator": "c4c8a6d3784d0fa442974eaec91d300f3f35a16affa89cee65d1210eb4501119",
+  "auditor": "c125786e2485797c6a9aa3fbcba131e3d5655108d87ed61afd69a367bd70be8c"
+}
