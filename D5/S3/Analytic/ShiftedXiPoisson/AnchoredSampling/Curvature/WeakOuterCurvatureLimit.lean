@@ -563,7 +563,7 @@ private theorem mixedRotatedForm_matches_edge_polynomial {r s p q k : ℝ}
   rw [hD,hA,hB]
   rfl
 
-private theorem anchorEdgeRayleigh_gap_floor {d₁ d₂ g : ℝ}
+theorem anchorEdgeRayleigh_gap_floor {d₁ d₂ g : ℝ}
     (hunit : d₁^2 + d₂^2 = 1) (hg : 0 ≤ g) (hg₁ : g < 1) :
     4 + 4*(d₁+d₂)^2 + (10/3)*g ≤ anchorRayleigh (d₁,d₂) (1-g)⁻¹ := by
   let x := (1-g)⁻¹
