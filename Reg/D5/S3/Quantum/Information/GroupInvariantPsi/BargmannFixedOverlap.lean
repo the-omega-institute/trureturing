@@ -8,7 +8,7 @@ namespace Reg.D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap
 
 open _root_.D5.S3.Quantum.Information.GroupInvariantPsi.BargmannFixedOverlap
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open LeanInformationAudit
+open LeanInformationAudit Matrix
 
 abbrev signature : Signature where
   Params := Unit
@@ -26,14 +26,17 @@ abbrev actual : Realization signature :=
 private def allEdges : Realization signature :=
   realize signature (fun _ _ _ _ _ _ => True) (fun e => nomatch e)
 
-private theorem ones_realized : Realizes 1 1 1 1 := by
-  apply (labeled_edges_iff 1 1 1 1).mpr
-  norm_num
-
-private theorem twos_not_realized : ¬ Realizes 2 1 1 1 := by
-  intro h
-  have he := ((labeled_edges_iff 2 1 1 1).mp h).2.2.2.1
+private theorem octant_edges (u v t : ℝ) :
+    Realizes ((1 + Complex.I) / 4) u v t ↔ u = 1 / 2 ∧ v = 1 / 2 ∧ t = 1 / 2 := by
+  have ho : Realizes ((1 + Complex.I) / 4) (1 / 2) (1 / 2) (1 / 2) := by
+    refine ⟨![0, 0, 1], ![1, 0, 0], ![0, 1, 0], ?_⟩
+    norm_num [dotProduct, Fin.sum_univ_three, squaredOverlap,
+      _root_.D5.S3.Quantum.Information.GroupInvariantPsi.C129QubitBargmann.explicit_qubit_orientation.1]
+  have he := equal_edges_at_threshold ((1 + Complex.I) / 4) ⟨_, _, _, ho⟩
+    (by norm_num : 27 * (((1 + Complex.I) / 4).re ^ 2 +
+      ((1 + Complex.I) / 4).im ^ 2) = (1 + 2 * ((1 + Complex.I) / 4).re) ^ 3) u v t
   norm_num at he
+  exact he
 
 private def evidence (law : Realization signature → Prop) (statement : Prop)
     (bridge : statement ↔ law actual) (positive : statement)
@@ -49,11 +52,14 @@ private def evidence (law : Realization signature → Prop) (statement : Prop)
       exact nomatch anchor
   dependence := by
     intro role
-    refine ⟨(), 1, 2, ?_⟩
+    refine ⟨(), (1 + Complex.I) / 4, 2, ?_⟩
     intro h
-    apply twos_not_realized
-    have he := congrFun (congrFun (congrFun h 1) 1) 1
-    exact he ▸ ones_realized
+    have he := congrFun (congrFun (congrFun h (1 / 2)) (1 / 2)) (1 / 2)
+    change Realizes ((1 + Complex.I) / 4) (1 / 2) (1 / 2) (1 / 2) =
+      Realizes 2 (1 / 2) (1 / 2) (1 / 2) at he
+    have hp := he.mp ((octant_edges _ _ _).mpr ⟨rfl, rfl, rfl⟩)
+    have hs := ((labeled_edges_iff _ _ _ _).mp hp).2.2.2.1
+    norm_num at hs
 
 abbrev labeledArena : Arena where
   signature := signature
