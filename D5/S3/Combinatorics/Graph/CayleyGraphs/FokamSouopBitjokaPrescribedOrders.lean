@@ -154,7 +154,7 @@ private theorem mem_relations_iff [Fintype I] [Fintype (Arc G)] [∀ i, NeZero (
     exact ⟨fun a => (c a).val, by simp only [natCast_zsmul]⟩
 
 /-- Check membership in the relation subgroup by searching bounded coefficient vectors. -/
-def decideRelation [Fintype I] [Fintype (Arc G)] [DecidableEq (Arc G)] [∀ i, NeZero (m i)]
+private def decideRelation [Fintype I] [Fintype (Arc G)] [DecidableEq (Arc G)] [∀ i, NeZero (m i)]
     (x : Product m) : Decidable (x ∈ relations C o paths) :=
   decidable_of_iff
     (∃ c : Arc G → Fin (∏ i, m i), x = ∑ a, (c a).val • relationVector C o paths a)
@@ -391,36 +391,41 @@ private def triangleClasses : EdgeClasses triangle Unit where
 private def triangleWalks (w : Fin 3) : triangle.Walk 0 w :=
   if h : w = 0 then h.symm ▸ .nil else .cons (Ne.symm h) .nil
 
-private def triangleEquiv : Fin 3 ≃ ZMod 3 := Equiv.refl _
-
-private def triangleRealization : Realization triangleClasses (fun _ => 3) (ZMod 3) where
-  generator _ := 1
-  embedding := {
-    toEmbedding := triangleEquiv.toEmbedding
-    map_rel_iff' := by
-      intro u w
-      change (SimpleGraph.addCayley (Set.range (fun _ : Unit => (1 : ZMod 3)))).Adj
-        (triangleEquiv u) (triangleEquiv w) ↔ u ≠ w
-      rw [cayley_adj_iff_signed]
-      have h (x y : ZMod 3) : x ≠ y ∧ (y - x = 1 ∨ y - x = -1) ↔ x ≠ y := by
-        decide +revert
-      calc
-        _ ↔ triangleEquiv u ≠ triangleEquiv w := by
-          simpa only [Signed, exists_const] using h (triangleEquiv u) (triangleEquiv w)
-        _ ↔ u ≠ w := not_congr triangleEquiv.injective.eq_iff }
-  order _ := ZMod.addOrderOf_one 3
-  distinct h := (h (Subsingleton.elim _ _)).elim
-  edge a := by
-    have h := a.2
-    change a.1.1 ≠ a.1.2 at h
-    change a.1.2 - a.1.1 = (1 : ZMod 3) ∨ a.1.2 - a.1.1 = -(1 : ZMod 3)
-    obtain ⟨⟨u, w⟩, _⟩ := a
+private def triangleOrientation : Orientation triangle where
+  forward a := decide (a.1.2 - a.1.1 = 1)
+  reverse_forward := by
+    rintro ⟨⟨u, w⟩, h⟩
+    change u ≠ w at h
+    change decide (u - w = 1) = !(decide (w - u = 1))
     decide +revert
 
 /-- A one-class triangle passes the quotient criterion at order three. -/
-example : ∃ o : Orientation triangle, Passes (m := fun _ => 3) triangleClasses o triangleWalks :=
-  (result triangleClasses _ (by decide) SimpleGraph.connected_top 0 triangleWalks).mp
-    ⟨ZMod 3, inferInstance, inferInstance, ⟨triangleRealization⟩⟩
+example : ∃ o : Orientation triangle, Passes (m := fun _ => 3) triangleClasses o triangleWalks := by
+  have hmem : basis (fun _ : Unit => 3) () ∉
+      relations triangleClasses triangleOrientation triangleWalks := by
+    refine @of_decide_eq_false _
+      (decideRelation triangleClasses triangleOrientation triangleWalks _) ?_
+    decide +kernel
+  let g := candidateGenerator (m := fun _ => 3) triangleClasses triangleOrientation triangleWalks ()
+  have hg : g ≠ 0 := fun h => hmem ((QuotientAddGroup.eq_zero_iff _).mp h)
+  refine ⟨triangleOrientation, ?_⟩
+  constructor
+  · intro i
+    cases i
+    exact ((Nat.dvd_prime Nat.prime_three).mp (candidateGenerator_order_dvd (i := ()))).resolve_left
+      (fun h => hg (AddMonoid.addOrderOf_eq_one_iff.mp h))
+  · exact fun hij => (hij (Subsingleton.elim _ _)).elim
+  · intro u w heq
+    by_contra hne
+    have h := candidate_edge (m := fun _ => 3)
+      triangleClasses triangleOrientation triangleWalks ⟨(u, w), hne⟩
+    change candidateLabel triangleClasses triangleOrientation triangleWalks w -
+      candidateLabel triangleClasses triangleOrientation triangleWalks u =
+        signedValue (triangleOrientation.forward ⟨(u, w), hne⟩) g at h
+    rw [heq, sub_self] at h
+    exact hg (by cases hsign : triangleOrientation.forward ⟨(u, w), hne⟩ <;>
+      simpa [signedValue, hsign] using h.symm)
+  · exact fun hne hn => (hn hne).elim
 
 /-- At order four the signed differences around the triangle cannot sum to zero. -/
 example : ¬ ∃ o : Orientation triangle,

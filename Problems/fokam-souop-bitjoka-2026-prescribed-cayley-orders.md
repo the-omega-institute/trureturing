@@ -4,6 +4,8 @@ bibkey: fokamsouopbitjoka2026deficiency
 doi: 10.48550/arXiv.2611.38617
 url: https://arxiv.org/abs/2611.38617v1
 triage: theorem
+motivation_gids:
+  - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid
 ---
 
 # Fokam Souop–Bitjoka generator partitions with prescribed orders
@@ -17,6 +19,8 @@ The paper takes $G$ finite, simple and connected with at least two vertices. Par
 ## Motivation
 
 Generator classes constrain degrees and cycle lengths within individual parts. Realizability imposes simultaneous constraints across the parts. [Lemma 2.5](https://arxiv.org/html/2611.38617v1#S2.Thmtheorem5)
+
+The same authors’ square-grid problem illustrates the inducedness constraint. For a square grid of side $r \ge 3$, the frozen result constructs an induced embedding in a cyclic Cayley graph of order $r(r+2)$ and proves that every finite abelian Cayley host with a symmetric connection set excluding zero has at least that order. The prescribed-order problem asks for existence while also fixing the inverse classes of the edges and the orders of their generators. [Square-grid theorem](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.md)
 
 ## Gap
 
