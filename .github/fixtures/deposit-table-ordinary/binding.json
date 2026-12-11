@@ -1,0 +1,244 @@
+{
+  "head": "fc2f884c9fbd3f4c83992350964396618350f633",
+  "base": "46a8aa29acbf0d39e758b94245cc46088fd5a742",
+  "release": {
+    "tag": "deposit-table-v0.1.0-alpha.1.pr.317",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/deposit-table-v0.1.0-alpha.1.pr.317",
+    "source": "caed8bee4a595d01fc150033d06bf3f0f057d28d",
+    "files": {
+      "trureturing-deposit-table-linux-x86_64": "6c4a7add04f85505e97e5179b4e7d9737c0f1fee39d458d5a0598f5c746712f4",
+      "trureturing-deposit-table-macos-aarch64": "f7240f91c20a7178dc196b1b8957654ad15e3d61651bdf6c6f38826d3c45efb2",
+      "trureturing-deposit-table-linux-aarch64": "bffa969de8cc5a652dcb4ca9d358b0ec9a15faf12417cfa61270cf3b2c3b434d"
+    },
+    "pr": 317,
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123418/job/149836645046",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123418/job/149836645550"
+    ],
+    "build": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123418",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123476",
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123418/job/149836645046",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123418/job/149836645511",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123418/job/149836645550"
+    ],
+    "runs": {
+      "Compiler cache": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123354",
+      "Research deposit evidence table": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123418",
+      "Harness check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123476",
+      "Omega release checks": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48742123356"
+    }
+  },
+  "preview": {
+    "version": "v0.1.1-pr.451.421.gfe14d43803ed",
+    "sha256": "00c795e4e43574964bf1c9b87eabe3aa497eff2d5722726f248fe180bca7c9b6",
+    "source_sha": "fe14d43803ed033007705010f893ced7bd753f4f",
+    "previous_pin": "ef6decb11f09837b2510beabcb2c40765615b268",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.451.421.gfe14d43803ed"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.442.419.g03880c6d5901",
+    "sha256": "294d2a2dd372fd681c1944be225fe2eeac59eb65d8f9dc39558dbc9350e7cb13",
+    "source_sha": "03880c6d5901a91ae42291eb9ec85aa5cf80a0be",
+    "previous_pin": "a909f6ac095352315a0c3a13f643c6d9093a80a0"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.451.421.gfe14d43803ed",
+    "sha256": "00c795e4e43574964bf1c9b87eabe3aa497eff2d5722726f248fe180bca7c9b6",
+    "source_sha": "fe14d43803ed033007705010f893ced7bd753f4f",
+    "previous_pin": "ef6decb11f09837b2510beabcb2c40765615b268"
+  },
+  "old_asset": 867080802,
+  "new_asset": 867428649,
+  "profile": "8f95301dc50b0961b70d864e11a81aa31345837e2e819a56940a8cf98171214a",
+  "old_sources": {
+    "tools/scripts/agent/deposit-evidence/facts.py": "70ca55f9a1d877e93f85601b09f37660f3f4e5b240f011a5428afabe6ed3c2d4",
+    "tools/scripts/agent/deposit-evidence/shapes.sh": "8a1b95d33aa15ab7796692ca0a6b55ac3a32dfa3e6dcae407a9438d9fb03ead0"
+  },
+  "new_sources": {
+    "tools/scripts/agent/deposit-evidence/facts.py": "b8ac2c25c2ff5cfeb927b4a39094b126612ec67378d39631d165654d78d7c04f",
+    "tools/scripts/agent/deposit-evidence/shapes.sh": "82d2fc4e33be4fa95a82e92e84000d512fe7bea12c99a28e9cffaa57e7f7ada2"
+  },
+  "subjects": {
+    "19348": {
+      "head": "2685dc3afdab72d8ea84d626e5f660a1ab0cb52b",
+      "base": "ebd91251ec446a4e0c0f22efe87495b03fce8810",
+      "module": "D5.S3.StatisticalMechanics.PolettiniPinnedTreeSpanRefutation",
+      "imports": [
+        "Mathlib.LinearAlgebra.Dimension.OrzechProperty",
+        "Mathlib.Basic.Real.Basic",
+        "Mathlib.Data.Sym.Sym2"
+      ],
+      "files": {
+        "D5/S3/StatisticalMechanics/PolettiniPinnedTreeSpanRefutation.lean": "833caf57e2a92af040e09b188fde694dc25098c6c514f2e1249a5671f4934d01",
+        "Golden/Frozen/state/D5/S3/StatisticalMechanics/PolettiniPinnedTreeSpanRefutation.lean.json": "ffeb87ae3dec1e3b3a8f49850866763e1f699a561bac0875ae7a9dca97cf680f",
+        "lake-manifest.json": "8550e44937f85a9be196a2917a075eeb8c22bf6c15baa83e72017c6fc4437a8e",
+        "lakefile.toml": "9fe9260b2b5287935cab3a5811f43dfcaf438563cc9c1d4922d46f50cd704d96",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "tools/scripts/agent/deposit-evidence/facts.py": "86c3adf28c731dd0a1de021b56d2452fdd239217ff09d6b1557f74cdf7b3710c",
+        "tools/scripts/agent/deposit-evidence/proof-edges-template.lean": "f78a63b7d64f70fee956c3d8b3a898397c40e4d6c2a7af3f925e7d8db43147e0",
+        "tools/scripts/agent/deposit-evidence/proof-edges.sh": "76be1bf2d6862f46d5505d732c83c9fb3efd3cc8ba3ecac6b03fb122da252d4e",
+        "tools/scripts/agent/deposit-evidence/shapes.sh": "b8af97e1b364a905bbe1c789618a04de37655f7848667e431a88659225fc6b65",
+        "tools/scripts/agent/lean-exclusive.sh": "b003edd4b3a84c2193721658828d13a3e4456044b67b5e9e3459c13084150eeb",
+        "tools/scripts/local-harness-gate.sh": "eef494ff3af616919024cbcc00a7f0cd67f369e34adbb8ad46524cf978f58b38"
+      },
+      "accepted": {
+        "pr": 19348,
+        "revision": "2685dc3afdab72d8ea84d626e5f660a1ab0cb52b",
+        "module": "D5.S3.StatisticalMechanics.PolettiniPinnedTreeSpanRefutation",
+        "constants": 28,
+        "authored": [
+          "Contains",
+          "HasStatus",
+          "Irreducible",
+          "IsRootedTree",
+          "claim",
+          "deletePins",
+          "result",
+          "tau"
+        ],
+        "axioms": {
+          "Contains": [],
+          "HasStatus": [],
+          "Irreducible": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "IsRootedTree": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "claim": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "deletePins": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "result": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "tau": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "external": 0,
+        "extraction": "EDGES_OK edges=28 kernel_nonauxiliary_constants=8",
+        "edges": "681d0719e42d3dd8ddd2fd7da325228769da6837620b90092146646de5b33b96",
+        "table": "ec2359eea1a2b6445f62e7f89b836017c5fa172eb7d614b14e4daa843521552a"
+      }
+    },
+    "19625": {
+      "head": "244794a7b6755f7ac8567f15f76176ee0a7c1fb1",
+      "base": "461ad78671e6971f8ed45a9cd918ef04126e7cc4",
+      "module": "D5.S3.HomologicalAlgebra.KnutsonFiniteSubindexRefutation",
+      "imports": [
+        "Mathlib.RingTheory.FiniteType"
+      ],
+      "files": {
+        "D5/S3/HomologicalAlgebra/KnutsonFiniteSubindexRefutation.lean": "c743358fcf788e686ac49e2bcbd8154069e1efa390080852df2f69892bd8b9cc",
+        "Golden/Frozen/state/D5/S3/HomologicalAlgebra/KnutsonFiniteSubindexRefutation.lean.json": "61a80e7a826ec2eeb951ad420ecf731d52a63b0bfdca5816642183155461aaab",
+        "lake-manifest.json": "8550e44937f85a9be196a2917a075eeb8c22bf6c15baa83e72017c6fc4437a8e",
+        "lakefile.toml": "9fe9260b2b5287935cab3a5811f43dfcaf438563cc9c1d4922d46f50cd704d96",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "tools/scripts/agent/deposit-evidence/facts.py": "86c3adf28c731dd0a1de021b56d2452fdd239217ff09d6b1557f74cdf7b3710c",
+        "tools/scripts/agent/deposit-evidence/proof-edges-template.lean": "f78a63b7d64f70fee956c3d8b3a898397c40e4d6c2a7af3f925e7d8db43147e0",
+        "tools/scripts/agent/deposit-evidence/proof-edges.sh": "76be1bf2d6862f46d5505d732c83c9fb3efd3cc8ba3ecac6b03fb122da252d4e",
+        "tools/scripts/agent/deposit-evidence/shapes.sh": "b8af97e1b364a905bbe1c789618a04de37655f7848667e431a88659225fc6b65",
+        "tools/scripts/agent/lean-exclusive.sh": "b003edd4b3a84c2193721658828d13a3e4456044b67b5e9e3459c13084150eeb",
+        "tools/scripts/local-harness-gate.sh": "eef494ff3af616919024cbcc00a7f0cd67f369e34adbb8ad46524cf978f58b38"
+      },
+      "accepted": {
+        "pr": 19625,
+        "revision": "244794a7b6755f7ac8567f15f76176ee0a7c1fb1",
+        "module": "D5.S3.HomologicalAlgebra.KnutsonFiniteSubindexRefutation",
+        "constants": 81,
+        "authored": [
+          "IsRegularElement",
+          "claim",
+          "eligible",
+          "eligibleIndex",
+          "knutsonIndex",
+          "knutsonSubindex",
+          "result"
+        ],
+        "axioms": {
+          "IsRegularElement": [
+            "propext"
+          ],
+          "claim": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "eligible": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "eligibleIndex": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "knutsonIndex": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "knutsonSubindex": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "result": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "external": 0,
+        "extraction": "EDGES_OK edges=81 kernel_nonauxiliary_constants=7",
+        "edges": "9774b870402fcf2546799b4a68dd33ee920b31e3c6ee6c0f6fdac0b55ac741fc",
+        "table": "c07541faaa6fa3cbabf6826a4f151e82ff22fcac982b2ad0b9f097cad4eb7c36"
+      }
+    }
+  },
+  "kernel": {
+    "tag": "proof-edges-v0.1.0-alpha.1.pr.315",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/proof-edges-v0.1.0-alpha.1.pr.315",
+    "source": "e6d4ca2b39087e6277d68209dd23aa1d8390c37c",
+    "files": {
+      "trureturing-proof-edges-linux-aarch64": "a2dc240d44ea53cd44886fcc45df5865a26eb1eed079789bc312905b170cce64",
+      "trureturing-proof-edges-macos-aarch64": "e117ba47158c532bf4ee08f50a9a186461bae9cf3a1adb922bdf4289e8ef3f3f",
+      "trureturing-proof-edges-linux-x86_64": "2da192eaac3840d75cfde5e0df6b0473e59e2c9c5830b784786fa2040acd16a6"
+    },
+    "pr": 315,
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820430800",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820431037"
+    ],
+    "build": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202581",
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820430276",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820430800",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820431037"
+    ],
+    "runs": {
+      "Harness check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202581",
+      "Omega release checks": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202588",
+      "Deposit proof edges": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637",
+      "Compiler cache": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202543"
+    }
+  }
+}
