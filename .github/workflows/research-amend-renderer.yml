@@ -1,0 +1,112 @@
+name: Compare the independently issued research amendment on the fixed host
+on:
+  push:
+    branches: ['integration-ci-research-amend-fixed-94a81bdc6344']
+permissions:
+  contents: read
+jobs:
+  amend:
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      AMEND_HOST: '7f827b2714264d11c60ab19e7efe39942945ba85'
+      AMEND_SELECTED: '89f846d54c47bcf49bcd6d1020e4c9de088325b6668f6662050ca683f3a16f5e'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/research-amend-renderer
+          persist-credentials: false
+      - name: Preserve the replay driver before checking out the research host
+        run: cp -R "controller/.github/fixtures/research-amend-renderer" "$RUNNER_TEMP/amend-fixture"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '7f827b2714264d11c60ab19e7efe39942945ba85'
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: ${{ runner.os == 'macOS' && '87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412' || '52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553' }}
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        run: lake -d Reg env true
+      - name: Provide the runtime tools in the standard path used by the deposited script
+        run: |
+          set -eu
+          test -x /usr/local/bin/mise || sudo ln -s "$(command -v mise)" /usr/local/bin/mise
+          test -x /usr/local/bin/dotnet || sudo ln -s "$(command -v dotnet)" /usr/local/bin/dotnet
+      - name: Re-emit the research prose, run the corpus and amend the local deposit
+        run: AMEND_FIXTURE="$RUNNER_TEMP/amend-fixture" python3 -I -B "$RUNNER_TEMP/amend-fixture/amend-workflow.py"
+      - name: Upload the research amendment results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: research-amend-renderer-${{ matrix.runner }}
+          path: ${{ runner.temp }}/amend-result/
+          if-no-files-found: warn
