@@ -17,6 +17,12 @@ internal sealed class PowerTwoSedentarinessDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For positive order n and a finite set D of proper divisors of n, "
                     + "vertices u and v of the cyclic group are adjacent exactly when the gcd of n and "
                     + "the canonical representative of u minus v belongs to D."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("return-fourier"), DeclarationHandle.Create(Module + ".return_fourier"),
+                H("Fourier return amplitude"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every positive order n, proper-divisor mask D, vertex u, and real time t, "
+                    + "the diagonal adjacency return is the average over all frequencies j of the phases "
+                    + "exp(itλⱼ), where λⱼ is the sum over d in D of the Ramanujan sums c(n/d,j)."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("classify"), DeclarationHandle.Create(Module + ".classify"),
                 H("Classification and return bounds"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
