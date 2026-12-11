@@ -26,14 +26,14 @@ namespace D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
 open PrimePowerRelations SquarePhaseParameters
 
 /-- The uniform average of a complex readout on a finite sample space. -/
-private noncomputable def average {A : Type*} [Fintype A] (f : A → ℂ) : ℂ :=
+@[expose] public noncomputable def average {A : Type*} [Fintype A] (f : A → ℂ) : ℂ :=
   (∑ a, f a) / Fintype.card A
 
 private theorem average_equiv {A B : Type*} [Fintype A] [Fintype B] (e : A ≃ B)
     (f : B → ℂ) : average (fun a => f (e a)) = average f := by
   simp only [average, e.sum_comp, Fintype.card_congr e]
 
-private theorem average_const {A : Type*} [Fintype A] [Nonempty A] (c : ℂ) :
+public theorem average_const {A : Type*} [Fintype A] [Nonempty A] (c : ℂ) :
     average (fun _ : A => c) = c := by
   simp only [average, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   exact mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
@@ -107,7 +107,7 @@ private theorem average_perm_marginal {I : Type*} [Fintype I] [DecidableEq I] (z
 
 /-- Averaging a product of two labelled entries over uniform permutations gives the
 uniform ordered-distinct-pair moment. Repeated values can carry distinct labels. -/
-private theorem average_perm_conj {I : Type*} [Fintype I] [DecidableEq I] (z : I → ℂ)
+public theorem average_perm_conj {I : Type*} [Fintype I] [DecidableEq I] (z : I → ℂ)
     (hunit : ∀ i, z i * conj (z i) = 1) {i j : I} (hij : i ≠ j) :
     average (fun σ : Equiv.Perm I => z (σ i) * conj (z (σ j))) =
       ((∑ a, z a) * conj (∑ a, z a) - Fintype.card I) /
@@ -146,17 +146,17 @@ private theorem average_perm_conj {I : Type*} [Fintype I] [DecidableEq I] (z : I
   rw [eq_div_iff (mul_ne_zero hc hc'), ← htotal, hall]
   ring
 
-private structure Law (X : Type) where
+public structure Law (X : Type) where
   count : ℕ
   weight : Fin count → ℝ
   nonneg : ∀ a, 0 ≤ weight a
   mass : ∑ a, weight a = 1
   point : Fin count → X
 
-private noncomputable def Law.expect {X : Type} (law : Law X) (readout : X → ℂ) : ℂ :=
+@[expose] public noncomputable def Law.expect {X : Type} (law : Law X) (readout : X → ℂ) : ℂ :=
   ∑ a, (law.weight a : ℂ) * readout (law.point a)
 
-private noncomputable def uniform {A X : Type} [Fintype A] [Nonempty A]
+@[expose] public noncomputable def uniform {A X : Type} [Fintype A] [Nonempty A]
     (f : A → X) : Law X where
   count := Fintype.card A
   weight := fun _ => (Fintype.card A : ℝ)⁻¹
@@ -173,7 +173,7 @@ private theorem uniform_expect {A X : Type} [Fintype A] [Nonempty A]
   congr 1
   exact (Fintype.equivFin A).symm.sum_comp (g ∘ f)
 
-private noncomputable def mix {X : Type} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1)
+public noncomputable def mix {X : Type} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1)
     (first second : Law X) : Law X where
   count := first.count + second.count
   weight := Sum.elim (fun a => x * first.weight a) (fun a => (1 - x) * second.weight a) ∘
@@ -190,7 +190,7 @@ private noncomputable def mix {X : Type} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1
       add_sub_cancel]
   point := Sum.elim first.point second.point ∘ finSumFinEquiv.symm
 
-private theorem mix_expect {X : Type} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1)
+public theorem mix_expect {X : Type} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1)
     (first second : Law X) (g : X → ℂ) :
     (mix x hx hx' first second).expect g =
       x * first.expect g + (1 - x) * second.expect g := by
@@ -202,7 +202,7 @@ private theorem mix_expect {X : Type} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1)
     Sum.elim_inl, Sum.elim_inr, Complex.ofReal_mul, Complex.ofReal_sub, Complex.ofReal_one,
     mul_assoc, ← Finset.mul_sum]
 
-private theorem mix_support {X : Type} {P : X → Prop} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1)
+public theorem mix_support {X : Type} {P : X → Prop} (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1)
     (first second : Law X) (hfirst : ∀ a, P (first.point a))
     (hsecond : ∀ a, P (second.point a)) : ∀ a, P ((mix x hx hx' first second).point a) := by
   intro a
@@ -211,18 +211,18 @@ private theorem mix_support {X : Type} {P : X → Prop} (x : ℝ) (hx : 0 ≤ x)
   | inl i => exact hfirst i
   | inr j => exact hsecond j
 
-private noncomputable def root {p : ℕ} (ζ : ℂ) (a : Fin p) : ℂ := ζ ^ a.val
+@[expose] public noncomputable def root {p : ℕ} (ζ : ℂ) (a : Fin p) : ℂ := ζ ^ a.val
 
-private theorem root_pow {p : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p) (a : Fin p) :
+public theorem root_pow {p : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p) (a : Fin p) :
     root ζ a ^ p = 1 := by rw [root, ← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
 
 private theorem root_norm {p : ℕ} (hp : p ≠ 0) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p) (a : Fin p) :
     ‖root ζ a‖ = 1 := Complex.norm_eq_one_of_pow_eq_one (root_pow hζ a) hp
 
-private theorem root_unit {p : ℕ} (hp : p ≠ 0) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p) (a : Fin p) :
+public theorem root_unit {p : ℕ} (hp : p ≠ 0) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p) (a : Fin p) :
     root ζ a * conj (root ζ a) = 1 := by simp only [Complex.mul_conj', root_norm hp hζ, Complex.ofReal_one, one_pow]
 
-private theorem root_sum {p : ℕ} (hp : 1 < p) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p) :
+public theorem root_sum {p : ℕ} (hp : 1 < p) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p) :
     ∑ a : Fin p, root ζ a = 0 := by
   rw [show (fun a : Fin p => root ζ a) = fun a => ζ ^ a.val from rfl,
     Fin.sum_univ_eq_sum_range]
@@ -244,10 +244,10 @@ private theorem root_prod {p : ℕ} (hpodd : Odd p) {ζ : ℂ} (hζ : IsPrimitiv
     rw [show p * (2 * s) = (p * s) * 2 by ring, Nat.mul_div_cancel _ (by decide)]
   simp only [root, Finset.prod_pow_eq_pow_sum, hsum, pow_mul, hζ.pow_eq_one, one_pow]
 
-private abbrev Slot (b p s : ℕ) := (Fin b × Fin p) ⊕ Fin s
-private abbrev Group (b s : ℕ) := Fin b ⊕ Fin s
+public abbrev Slot (b p s : ℕ) := (Fin b × Fin p) ⊕ Fin s
+public abbrev Group (b s : ℕ) := Fin b ⊕ Fin s
 
-private def groupOf {b p s : ℕ} : Slot b p s → Group b s :=
+public def groupOf {b p s : ℕ} : Slot b p s → Group b s :=
   Sum.elim (fun a => .inl a.1) Sum.inr
 
 private noncomputable def dispersedRoot {b p s : ℕ} (ζ : ℂ) (i : Slot b p s) :
@@ -256,7 +256,7 @@ private noncomputable def dispersedRoot {b p s : ℕ} (ζ : ℂ) (i : Slot b p s
   | .inl (_, a) => fun draw => root ζ (draw.2 a)
   | .inr _ => fun draw => root ζ draw.1
 
-private noncomputable def dispersed {b p s : ℕ} (ζ : ℂ)
+public noncomputable def dispersed {b p s : ℕ} (ζ : ℂ)
     (draw : Group b s → Fin p × Equiv.Perm (Fin p)) (i : Slot b p s) : ℂ :=
   dispersedRoot ζ i (draw (groupOf i))
 
@@ -277,7 +277,7 @@ private theorem dispersed_mean {b p s : ℕ} [Nonempty (Fin p)] (hp : 1 < p) {ζ
       simp only [average, root_sum hp hζ, zero_div]
     simp only [hz, average_const]
 
-private theorem dispersed_moment {b p s : ℕ} [Nonempty (Fin p)] (hp : 1 < p) {ζ : ℂ}
+public theorem dispersed_moment {b p s : ℕ} [Nonempty (Fin p)] (hp : 1 < p) {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ p) {i j : Slot b p s} (hij : i ≠ j) :
     average (fun draw : Group b s → Fin p × Equiv.Perm (Fin p) =>
       dispersed ζ draw i * conj (dispersed ζ draw j)) =
@@ -304,7 +304,7 @@ private theorem dispersed_moment {b p s : ℕ} [Nonempty (Fin p)] (hp : 1 < p) {
     rw [average_independent hgroup (dispersedRoot ζ i) (fun u => conj (dispersedRoot ζ j u)),
       dispersed_mean hp hζ, zero_mul]
 
-private theorem grouped_independent {b p s : ℕ} [Nonempty (Fin p)] (hp : 1 < p) {ζ : ℂ}
+public theorem grouped_independent {b p s : ℕ} [Nonempty (Fin p)] (hp : 1 < p) {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ p) (i j : Group b s) :
     average (fun draw : Group b s → Fin p => root ζ (draw i) * conj (root ζ (draw j))) =
       if i = j then 1 else 0 := by
@@ -314,16 +314,16 @@ private theorem grouped_independent {b p s : ℕ} [Nonempty (Fin p)] (hp : 1 < p
   · rw [average_independent hij (root ζ) (fun u => conj (root ζ u)), show average (root ζ : Fin p → ℂ) = 0 by
       simp [average, root_sum hp hζ], zero_mul]
 
-private def good {b p s : ℕ} (z : Slot b p s → ℂ) : Prop :=
+@[expose] public def good {b p s : ℕ} (z : Slot b p s → ℂ) : Prop :=
   (∀ i, z i ^ p = 1) ∧ ∀ r : Fin b, ∏ a : Fin p, z (.inl (r, a)) = 1
 
-private theorem good_grouped {b p s : ℕ} {z : Group b s → ℂ}
+public theorem good_grouped {b p s : ℕ} {z : Group b s → ℂ}
     (h : ∀ i, z i ^ p = 1) : good (p := p) (z ∘ groupOf) := by
   refine ⟨fun i => h _, fun r => ?_⟩
   change (∏ _ : Fin p, z (.inl r)) = 1
   simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using h (.inl r)
 
-private theorem good_dispersed {b p s : ℕ} {ζ : ℂ} (hpodd : Odd p)
+public theorem good_dispersed {b p s : ℕ} {ζ : ℂ} (hpodd : Odd p)
     (hζ : IsPrimitiveRoot ζ p) (draw : Group b s → Fin p × Equiv.Perm (Fin p)) :
     good (dispersed ζ draw) := by
   refine ⟨fun i => ?_, fun r => ?_⟩
@@ -331,11 +331,11 @@ private theorem good_dispersed {b p s : ℕ} {ζ : ℂ} (hpodd : Odd p)
   · change (∏ a : Fin p, root ζ ((draw (.inl r)).2 a)) = 1
     exact (Equiv.prod_comp (draw (.inl r)).2 (root ζ)).trans (root_prod hpodd hζ)
 
-private noncomputable def rotated {A I : Type} {p : ℕ} (ζ : ℂ) (f : A → I → ℂ)
+@[expose] public noncomputable def rotated {A I : Type} {p : ℕ} (ζ : ℂ) (f : A → I → ℂ)
     (draw : Fin p × A) (i : I) : ℂ :=
   root ζ draw.1 * f draw.2 i
 
-private theorem good_rotated {A : Type} {b p s : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p)
+public theorem good_rotated {A : Type} {b p s : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p)
     {f : A → Slot b p s → ℂ} (hf : ∀ a, good (f a)) (draw : Fin p × A) :
     good (rotated ζ f draw) := by
   refine ⟨fun i => ?_, fun r => ?_⟩
@@ -343,7 +343,7 @@ private theorem good_rotated {A : Type} {b p s : ℕ} {ζ : ℂ} (hζ : IsPrimit
   · simp only [rotated, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
       Fintype.card_fin, root_pow hζ, (hf draw.2).2, mul_one]
 
-private theorem rotated_conj {A I : Type} [Fintype A] [Nonempty A] {p : ℕ}
+public theorem rotated_conj {A I : Type} [Fintype A] [Nonempty A] {p : ℕ}
     [Nonempty (Fin p)] (hp : p ≠ 0) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p)
     (f : A → I → ℂ) (i j : I) :
     (uniform (rotated (p := p) ζ f)).expect (fun z => z i * conj (z j)) =
@@ -358,7 +358,7 @@ private theorem rotated_conj {A I : Type} [Fintype A] [Nonempty A] {p : ℕ}
       _ = _ := by rw [root_unit hp hζ, one_mul]
   simp only [Function.comp_apply, h, average_const]
 
-private theorem rotated_nonconj {A I : Type} [Fintype A] [Nonempty A] {p : ℕ}
+public theorem rotated_nonconj {A I : Type} [Fintype A] [Nonempty A] {p : ℕ}
     [Nonempty (Fin p)] (hp : 1 < p) (hpodd : Odd p) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ p)
     (f : A → I → ℂ) (i j : I) :
     (uniform (rotated (p := p) ζ f)).expect (fun z => z i * z j) = 0 := by
@@ -370,10 +370,10 @@ private theorem rotated_nonconj {A I : Type} [Fintype A] [Nonempty A] {p : ℕ}
     simp only [average, root_sum_sq hp hpodd hζ, zero_div]
   simp only [Function.comp_apply, h, average_mul_const, hz, zero_mul, average_const]
 
-private abbrev Block (p h r : ℕ) :=
+public abbrev Block (p h r : ℕ) :=
   ↥(Finset.univ.filter (fun i : PathIndex (p * h) => foldedResidue h i.val = r))
 
-private theorem path_slots {p h b s : ℕ} (hh : h = 2 * b + 1) (hm : p * h / 2 = p * b + s) :
+public theorem path_slots {p h b s : ℕ} (hh : h = 2 * b + 1) (hm : p * h / 2 = p * b + s) :
     ∃ e : Slot b p s ≃ PathIndex (p * h),
       ∀ r : Fin b, ∃ f : Fin p ≃ Block p h (r.val + 1),
         ∀ a : Fin p, e (.inl (r, a)) = (f a).val := by
