@@ -4,10 +4,13 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Basic]
    utility: none
-   digest: Strict rectangle connectivity of all Boolean fibers characterizes chordal bipartite support. -/
+   digest: All binary fibers have rectangle paths exactly on chordal bipartite support. -/
 
 import D5.S3.Combinatorics.Graph.BinaryFiberSwitches.ChordRefinement
 import Mathlib.Combinatorics.SimpleGraph.Basic
+
+/-! Strict supported four-switch connectivity and the induced-cycle obstruction
+on tagged bipartite support graphs, with arbitrary finite labeled margins. -/
 
 set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.BinaryFiberSwitches
@@ -23,8 +26,8 @@ def supportGraph (E : U → V → Prop) : SimpleGraph (U ⊕ V) where
     | .inl a, .inr b => E a b
     | .inr b, .inl a => E a b
     | _, _ => False
-  symm := by intro x y h; cases x <;> cases y <;> exact h
-  loopless := by intro x; cases x <;> exact id
+  symm := ⟨by intro x y h; cases x <;> cases y <;> exact h⟩
+  loopless := ⟨by intro x; cases x <;> exact id⟩
 
 /-- The simple alternating cycle with k vertices in each tagged part. -/
 def alternatingGraph (k : ℕ) : SimpleGraph (Fin k ⊕ Fin k) :=
@@ -90,6 +93,7 @@ private theorem supported_connected [Fintype U] [Fintype V]
     (ha : Supported E A) (hb : Supported E B) (hm : SameMargins A B) :
     RectangleReach E A B := by
   obtain ⟨n,hchain,_⟩ := bounded_conformal_chain E A B ha hb hm
+  clear ha hm
   induction hchain with
   | done hs => exact Relation.ReflTransGen.refl
   | @step M N n k hs hm move correcting tail ih =>
@@ -98,28 +102,26 @@ private theorem supported_connected [Fintype U] [Fintype V]
     exact (cycle_refines E hc w M p hw hal hs).trans ih
 
 private theorem rotate_not_fixed (w : Cycle U V) (i : Fin w.k) : finRotate w.k i ≠ i := by
+  haveI := i.neZero
   intro he
   have hr := finRotate_apply i
-  have hh : i + 1 = i + 0 := by simpa only [hr, add_zero] using he
+    have hh : i + 1 = i + 0 := by simpa only [hr, add_zero] using he
   have hone : (1 : Fin w.k) = 0 := add_left_cancel hh
   have hv := congrArg Fin.val hone
   have hk : 1 < w.k := by have := w.minimum; omega
   simpa [Fin.val_one, Nat.mod_eq_of_lt hk] using hv
 
+private theorem rotate_value {n : ℕ} (hn : 0 < n) (i : Fin n) :
+    (finRotate n i).val = if i.val + 1 < n then i.val + 1 else 0 := by
+  obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  rw [coe_finRotate]
+  split_ifs <;> simp_all only [Fin.ext_iff, Fin.val_last] <;> omega
+
 private theorem rotate_no_two_cycle (w : Cycle U V) (hk : 3 ≤ w.k)
     (i j : Fin w.k) (hi : j = finRotate w.k i) (hj : i = finRotate w.k j) : False := by
-  have rot (a : Fin w.k) : (finRotate w.k a).val =
-      if a.val + 1 < w.k then a.val + 1 else 0 := by
-    obtain ⟨m,hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : w.k ≠ 0)
-    have h := coe_finRotate (Fin.cast hm a)
-    have he : (finRotate w.k a).val =
-        if a.val = w.k - 1 then 0 else a.val + 1 := by
-      subst hm
-      simpa only [Fin.ext_iff, Fin.val_last] using h
-    split_ifs at he ⊢ <;> have := a.isLt <;> omega
   have h1 := congrArg Fin.val hi
   have h2 := congrArg Fin.val hj
-  rw [rot] at h1 h2
+  rw [rotate_value (by omega)] at h1 h2
   split_ifs at h1 h2 <;> have := i.isLt <;> have := j.isLt <;> omega
 
 private theorem induced_cycle_obstruction [Fintype U] [Fintype V]
@@ -176,14 +178,18 @@ private theorem induced_cycle_obstruction [Fintype U] [Fintype V]
   have nostep : ∀ N, ¬ RectangleStep E A N := by
     intro N h
     obtain ⟨q,hq,p,hallow,hpat,hflip⟩ := h
-    have z : Fin q.k := ⟨0,by omega⟩
-    have o : Fin q.k := ⟨1,by omega⟩
+    let z : Fin q.k := ⟨0,by omega⟩
+    let o : Fin q.k := ⟨1,by omega⟩
     have hrot0 : finRotate q.k z = o := by
-      subst hq
-      decide
+      apply Fin.ext
+      have h := rotate_value (by omega : 0 < q.k) z
+      simp only [z, o, Fin.val_mk] at h ⊢
+      split_ifs at h <;> omega
     have hrot1 : finRotate q.k o = z := by
-      subst hq
-      decide
+      apply Fin.ext
+      have h := rotate_value (by omega : 0 < q.k) o
+      simp only [z, o, Fin.val_mk] at h ⊢
+      split_ifs at h <;> omega
     have hrows : q.row z ≠ q.row o := by
       intro hh
       have he := congrArg Fin.val (q.row_injective hh)
