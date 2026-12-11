@@ -246,6 +246,82 @@ private theorem weak_anchor_correction_moments_zero (r X Y Z : ℝ) :
   norm_num
   ring
 
+private def transverseMomentFactor (k x y : ℝ) : ℝ × ℝ × ℝ :=
+  let a := -(y + k * x) / (1 + k ^ 2)
+  (a, x + k * a, -a)
+
+private theorem correction_transverse_factor {k r s x y : ℝ}
+    (hUnit : x ^ 2 + y ^ 2 = 1) :
+    weakAnchorCorrectionMoments (r, s, x ^ 2, x * y, y ^ 2) -
+        weakAnchorCorrectionMoments (r, s, 1 / (1 + k ^ 2), k / (1 + k ^ 2),
+          k ^ 2 / (1 + k ^ 2)) =
+      (y - k * x) * weakAnchorCorrectionMoments (r, s, transverseMomentFactor k x y) := by
+  let z := y - k * x
+  let a := -(y + k * x) / (1 + k ^ 2)
+  have hDen : 1 + k ^ 2 ≠ 0 := by positivity
+  have hx : x ^ 2 - 1 / (1 + k ^ 2) = z * a := by
+    dsimp [z, a]
+    field_simp [hDen]
+    nlinarith only [hUnit]
+  have hxy : x * y - k / (1 + k ^ 2) = z * (x + k * a) := by
+    calc
+      _ = z * x + k * (x ^ 2 - 1 / (1 + k ^ 2)) := by dsimp [z]; ring
+      _ = _ := by rw [hx]; ring
+  have hy : y ^ 2 - k ^ 2 / (1 + k ^ 2) = z * (-a) := by
+    have hOne : 1 - k ^ 2 / (1 + k ^ 2) = 1 / (1 + k ^ 2) := by
+      field_simp [hDen]
+      ring
+    rw [show y ^ 2 = 1 - x ^ 2 by linarith only [hUnit]]
+    linarith only [hx, hOne]
+  have hLinear (g : ℝ) :
+      (6 * (y ^ 2 - k ^ 2 / (1 + k ^ 2)) * r / g +
+        4 * ((y ^ 2 - k ^ 2 / (1 + k ^ 2)) - (x*y - k / (1 + k ^ 2))) *
+          r * (1 + g) / g^2 +
+        2 * ((y ^ 2 - k ^ 2 / (1 + k ^ 2)) - 2 * (x*y - k / (1 + k ^ 2)) +
+          (x ^ 2 - 1 / (1 + k ^ 2))) * r * (1 + g + g^2) / g^3 +
+        (6 / r^4 + 2 * s / r^3) * (x ^ 2 - 1 / (1 + k ^ 2)) +
+        (4 * s / r^3 + 4 * s^2 / r^2) * (x*y - k / (1 + k ^ 2)) +
+        (2 * s^2 / r^2 + 6 * s^3 / r) * (y ^ 2 - k ^ 2 / (1 + k ^ 2))) =
+          z * (6 * (-a) * r / g + 4 * ((-a) - (x + k*a)) * r * (1 + g) / g^2 +
+            2 * ((-a) - 2 * (x + k*a) + a) * r * (1 + g + g^2) / g^3 +
+            (6 / r^4 + 2 * s / r^3) * a + (4 * s / r^3 + 4 * s^2 / r^2) * (x + k*a) +
+            (2 * s^2 / r^2 + 6 * s^3 / r) * (-a)) := by
+    rw [hx, hxy, hy]
+    ring
+  unfold weakAnchorCorrectionMoments transverseMomentFactor
+  dsimp only
+  convert hLinear (1 - r * s) using 1 <;> ring
+
+private theorem transverse_moment_factor_bounded (k : ℝ) {lo hi : ℝ}
+    (hlo : 0 < lo) (hhi : 0 < hi) :
+    ∃ M > 0, ∀ {r s x y : ℝ}, r ∈ Icc lo hi → s ∈ Icc 0 (1 / (2 * hi)) →
+      x ^ 2 + y ^ 2 = 1 →
+      |weakAnchorCorrectionMoments (r, s, transverseMomentFactor k x y)| ≤ M := by
+  let δ := (1 : ℝ) / (2 * hi)
+  let K := Icc lo hi ×ˢ Icc (0 : ℝ) δ ×ˢ (Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1)
+  let F := fun p : ℝ × ℝ × (ℝ × ℝ) =>
+    |weakAnchorCorrectionMoments (p.1, p.2.1, transverseMomentFactor k p.2.2.1 p.2.2.2)|
+  have hK : IsCompact K := isCompact_Icc.prod (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc))
+  have hF : ContinuousOn F K := by
+    intro p hp
+    have hrPos : 0 < p.1 := hlo.trans_le hp.1.1
+    have hUpper := mul_le_mul hp.1.2 hp.2.1.2 hp.2.1.1 hhi.le
+    have hScale : hi * δ = 1 / 2 := by dsimp [δ]; field_simp [hhi.ne']
+    have hNonzero : 1 - p.1 * p.2.1 ≠ 0 := by linarith only [hUpper, hScale]
+    have hDen : 1 + k ^ 2 ≠ 0 := by positivity
+    apply ContinuousAt.continuousWithinAt
+    dsimp [F, weakAnchorCorrectionMoments, transverseMomentFactor]
+    fun_prop (disch := positivity)
+  obtain ⟨N, hN⟩ := hK.bddAbove_image hF
+  refine ⟨max 1 N, zero_lt_one.trans_le (le_max_left ..), ?_⟩
+  intro r s x y hr hs hUnit
+  have hx : x ^ 2 ≤ (1 : ℝ) ^ 2 := by nlinarith only [hUnit, sq_nonneg y]
+  have hy : y ^ 2 ≤ (1 : ℝ) ^ 2 := by nlinarith only [hUnit, sq_nonneg x]
+  have hp : (r, s, x, y) ∈ K :=
+    ⟨hr, hs, abs_le_of_sq_le_sq' hx zero_le_one, abs_le_of_sq_le_sq' hy zero_le_one⟩
+  exact (hN (mem_image_of_mem F hp)).trans (le_max_right ..)
+
+
 private theorem weak_anchor_uniform_correction {ι : Type*} {l : Filter ι}
     {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) {r s : ι → ℝ}
     {mom : ι → ℝ × ℝ × ℝ} {m₀ : ℝ × ℝ × ℝ}
@@ -344,13 +420,9 @@ private theorem weak_anchor_edge_floor {u s x y : ℝ}
   let g := 1 - u
   have hg : 0 < g := sub_pos.mpr hu.2
   have hg₁ : g ≤ 1 := by dsimp [g]; linarith [hu.1]
-  have hOuterEq : outerEdgeRayleigh g x y - outerEdgeRayleigh 1 x y =
-      ((1 - g) / g ^ 3) * (6 * (g * y + (1 + g) * (y - x) / 3) ^ 2 + (2 / 3) * (2 + g + 2
-        * g ^ 2) * (y - x) ^ 2) := by
-    unfold outerEdgeRayleigh outerQuadratic
-    field_simp [hg.ne']
-    ring
+  have hOuterEq := outerQuadratic_gap_difference hg (x, y)
   have hOuter := weak_anchor_outer_displacement_floor (g := g) (x := x) (y := y) hg hg₁
+  change outerEdgeRayleigh g x y - outerEdgeRayleigh 1 x y = _ at hOuterEq
   rw [← hOuterEq, hUnit, mul_one, show 1 - g = u by dsimp [g]; ring] at hOuter
   have hBoundary : outerEdgeRayleigh 1 x y = lam + (5 + Real.sqrt 41) * (y - k * x) ^ 2 := by
     have hEq := weak_anchor_outer_boundary_excess x y
@@ -372,18 +444,20 @@ private theorem weak_anchor_edge_floor {u s x y : ℝ}
     ring
   linarith only [hOuter, hAnchor']
 
-private theorem weak_anchor_edge_asymptotic {u x y value : ℝ → ℝ}
-    (hMin : ∀ᶠ s : ℝ in 𝓝[>] 0,
-      u s ∈ Set.Ioo 0 1 ∧ (x s) ^ 2 + (y s) ^ 2 = 1 ∧ value s = weakAnchorEdge (u s) s (x s) (y s) ∧
-      ∀ v ∈ Set.Ioo (0 : ℝ) 1, ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → value s ≤ weakAnchorEdge v s a b) :
+private theorem weak_anchor_edge_asymptotic :
     let k := (Real.sqrt 41 - 5) / 4
     let lam := 7 - Real.sqrt 41
     let A := (6 - 20 * k + 20 * k ^ 2) / (1 + k ^ 2)
     let B := 6 / (1 + k ^ 2)
     let r₀ := (4 * B / A) ^ ((5 : ℝ)⁻¹)
-    Tendsto (fun s => (value s - lam) / s) (𝓝[>] 0) (𝓝 ((5 / 4) * A * r₀)) ∧
+    ∃ C > 0, ∀ {u x y value : ℝ → ℝ},
+      (∀ᶠ s : ℝ in 𝓝[>] 0,
+        u s ∈ Ioo 0 1 ∧ (x s) ^ 2 + (y s) ^ 2 = 1 ∧
+        value s = weakAnchorEdge (u s) s (x s) (y s) ∧
+        ∀ v ∈ Ioo (0 : ℝ) 1, ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → value s ≤ weakAnchorEdge v s a b) →
+      Tendsto (fun s => (value s - lam) / s) (𝓝[>] 0) (𝓝 ((5 / 4) * A * r₀)) ∧
       Tendsto (fun s => u s / s) (𝓝[>] 0) (𝓝 r₀) ∧
-      Tendsto (fun s => (y s - k * x s) ^ 2 / s) (𝓝[>] 0) (𝓝 0) := by
+      (∀ᶠ s : ℝ in 𝓝[>] 0, |y s - k * x s| ≤ C * s) := by
   intro k lam A B r₀
   have hA : 0 < A := weak_anchor_outer_slope_pos k
   have hB : 0 < B := by dsimp [B]; positivity
@@ -396,6 +470,15 @@ private theorem weak_anchor_edge_asymptotic {u x y value : ℝ → ℝ}
     field_simp [hr₀.ne']
     ring
   let P := fun r : ℝ => A * r + B / r ^ 4
+  let U := max 1 (P r₀ + 1)
+  have hU : 0 < U := zero_lt_one.trans_le (le_max_left ..)
+  let lo := min 1 (4 / (U * (2 + 4 * k ^ 2)))
+  let hi := 4 * U
+  have hLo : 0 < lo := lt_min zero_lt_one (by positivity)
+  have hHi : 0 < hi := by dsimp [hi]; positivity
+  obtain ⟨M, hMpos, hM⟩ := transverse_moment_factor_bounded k hLo hHi
+  refine ⟨M / (5 + Real.sqrt 41), by positivity, ?_⟩
+  intro u x y value hMin
   let m₀ : ℝ × ℝ × ℝ := (1 / (1 + k ^ 2), k / (1 + k ^ 2), k ^ 2 / (1 + k ^ 2))
   have hMomentZero (r : ℝ) : weakAnchorCorrectionMoments (r, 0, m₀) = P r := by
     rw [weak_anchor_correction_moments_zero]
@@ -443,17 +526,11 @@ private theorem weak_anchor_edge_asymptotic {u x y value : ℝ → ℝ}
     apply (div_le_iff₀ hs).mpr
     dsimp [upperError, m₀, P] at *
     nlinarith only [hBound]
-  let U := max 1 (P r₀ + 1)
-  have hU : 0 < U := zero_lt_one.trans_le (le_max_left ..)
   have hF : ∀ᶠ s : ℝ in f, value s ≤ lam + U * s := by
     filter_upwards [hTrial, hsPos, hUpperError.eventually_lt_const zero_lt_one] with s htrial hs he
     have hB := (div_le_iff₀ hs).mp (htrial.trans (show P r₀ + upperError s ≤ U by
       exact (add_le_add_right he.le _).trans (le_max_right ..)))
     linarith only [hB]
-  let lo := min 1 (4 / (U * (2 + 4 * k ^ 2)))
-  let hi := 4 * U
-  have hLo : 0 < lo := lt_min zero_lt_one (by positivity)
-  have hHi : 0 < hi := by dsimp [hi]; positivity
   let r := fun s : ℝ => u s / s
   have hFloor : ∀ᶠ s : ℝ in f, lam + u s / 4 + (5 + Real.sqrt 41) * (y s - k * x s) ^ 2 +
       4 * (x s) ^ 2 * s ^ 5 / (u s) ^ 4 ≤ value s := by
@@ -525,24 +602,52 @@ private theorem weak_anchor_edge_asymptotic {u x y value : ℝ → ℝ}
     filter_upwards [hExact, hNonneg] with s he hn
     rw [he]
     exact le_add_of_nonneg_right hn
-  have hDirection : Tendsto directionExcess f (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-      (by simpa only [sub_zero] using hUpperError.sub hLowerError) hNonneg
-    filter_upwards [hExact, hTrial, hR] with s he ht hr
-    have hProfile := weak_anchor_profile_quadratic_bound hA hr₀
-      (hLo.trans_le hr.1) hr.2 hBal
-    have hProfileNonneg := hProfile.trans' (by positivity)
-    change 0 ≤ P (r s) - P r₀ at hProfileNonneg
-    linarith only [he, ht, hProfileNonneg]
-  have hDirectionRate :
-      Tendsto (fun s => (y s - k * x s) ^ 2 / s) f (𝓝 0) := by
-    have hSlope : (5 + Real.sqrt 41) ≠ 0 := by positivity
-    have hDiv : Tendsto (fun s => directionExcess s / (5 + Real.sqrt 41)) f (𝓝 0) := by
-      simpa only [zero_div] using hDirection.div_const (5 + Real.sqrt 41)
-    apply hDiv.congr'
-    filter_upwards [hsPos] with s hs
-    dsimp [directionExcess]
-    field_simp [hs.ne', hSlope] <;> ring
+  have hDirectionRate : ∀ᶠ s : ℝ in f, |y s - k * x s| ≤ M / (5 + Real.sqrt 41) * s := by
+    have hSmall := hsLimit.eventually_lt_const (show (0 : ℝ) < 1 / (2 * hi) by positivity)
+    filter_upwards [hMin, hsPos, hR, hExact, hSmall] with s hm hs hr he hsmall
+    have hDepth : r s * s = u s := div_mul_cancel₀ _ hs.ne'
+    have hTrialDir := hm.2.2.2 (u s) hm.1 x₀ y₀ hUnit₀
+    have hEq := weak_anchor_correction_eq (x := x₀) (y := y₀) (hLo.trans_le hr.1).ne' hs.ne'
+      (by rw [hDepth]; exact (sub_pos.mpr hm.1.2).ne')
+    rw [hDepth] at hEq
+    unfold weakAnchorEdge at hTrialDir
+    rw [hEq, hOuter₀, weak_anchor_correction_moments, hx₀, hxy₀, hy₀] at hTrialDir
+    have hTrial : (value s - lam) / s ≤ weakAnchorCorrectionMoments (r s, s, m₀) := by
+      apply (div_le_iff₀ hs).mpr
+      dsimp only [m₀]
+      linarith only [hTrialDir]
+    let z := y s - k * x s
+    let F := weakAnchorCorrectionMoments (r s, s, transverseMomentFactor k (x s) (y s))
+    have hFactor : weakAnchorCorrectionMoments (r s, s, mom s) -
+        weakAnchorCorrectionMoments (r s, s, m₀) = z * F :=
+      correction_transverse_factor hm.2.1
+    have hBound : |F| ≤ M := hM hr ⟨hs.le, hsmall.le⟩ hm.2.1
+    have hEnergy : (5 + Real.sqrt 41) * z ^ 2 / s ≤ -(z * F) := by
+      rw [he] at hTrial
+      dsimp only [lowerError, directionExcess] at hTrial
+      linarith only [hTrial, hFactor]
+    have hMul : (5 + Real.sqrt 41) * |z| ^ 2 ≤ (M * s) * |z| := by
+      rw [sq_abs]
+      calc
+        _ ≤ -(z * F) * s := (div_le_iff₀ hs).mp hEnergy
+        _ ≤ |z * F| * s := mul_le_mul_of_nonneg_right (neg_le_abs _) hs.le
+        _ ≤ (M * s) * |z| := by
+          rw [abs_mul]
+          calc
+            _ ≤ (|z| * M) * s := mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hBound (abs_nonneg z)) hs.le
+            _ = _ := by ring
+    have hSlope : 0 < 5 + Real.sqrt 41 := by positivity
+    change |z| ≤ M / (5 + Real.sqrt 41) * s
+    by_cases hz : |z| = 0
+    · rw [hz]
+      positivity
+    have hPos : 0 < |z| := lt_of_le_of_ne (abs_nonneg z) (Ne.symm hz)
+    have hCancel : (5 + Real.sqrt 41) * |z| ≤ M * s := by
+      apply (mul_le_mul_iff_right₀ hPos).mp
+      nlinarith only [hMul]
+    rw [div_mul_eq_mul_div]
+    exact (le_div_iff₀ hSlope).mpr (by simpa only [mul_comm] using hCancel)
   rw [← hCoeff]
   have hProfile := weak_anchor_profile_value_and_point hA hr₀ hBal
     (hR.mono fun _ h => ⟨hLo.trans_le h.1, h.2⟩) hLowerError hUpperError hLower hTrial
@@ -577,22 +682,25 @@ private theorem fifthRoot_tendsto :
   · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with x hx
     exact Real.rpow_pos_of_pos hx _
 
-private theorem limitingCurvature_weakAnchor_asymptotic {γ : ℝ} (hγ : 0 < γ)
-    (L : ℝ → ℝ) (points : ℝ → (ℝ × ℝ) × (ℝ × ℝ))
-    (hLeast : ∀ α > 0, IsLeast
-      ((fun p => lineHessian (limitingCost α 0 γ) p.1 p.2) '' capEdgeUnitDirections) (L α))
-    (hPoints : ∀ᶠ ε : ℝ in 𝓝[>] 0, points ε ∈ capEdgeUnitDirections ∧
-      lineHessian (limitingCost (γ * ε) 0 γ) (points ε).1 (points ε).2 = L (γ * ε)) :
+private theorem limitingCurvature_weakAnchor_asymptotic {γ : ℝ} (hγ : 0 < γ) :
     let scale := fun ε : ℝ => ε ^ ((5 : ℝ)⁻¹)
     let k := (Real.sqrt 41 - 5) / 4
     let A := (6 - 20 * k + 20 * k ^ 2) / (1 + k ^ 2)
     let B := 6 / (1 + k ^ 2)
     let r₀ := (4 * B / A) ^ ((5 : ℝ)⁻¹)
-    Tendsto (fun ε => (L (γ * ε) / γ - (7 - Real.sqrt 41)) / scale ε) (𝓝[>] 0) (𝓝 ((5 / 4) * A
-      * r₀)) ∧
+    ∃ C > 0, ∀ (L : ℝ → ℝ) (points : ℝ → (ℝ × ℝ) × (ℝ × ℝ)),
+      (∀ α > 0, IsLeast
+        ((fun p => lineHessian (limitingCost α 0 γ) p.1 p.2) '' capEdgeUnitDirections) (L α)) →
+      (∀ᶠ ε : ℝ in 𝓝[>] 0, points ε ∈ capEdgeUnitDirections ∧
+        lineHessian (limitingCost (γ * ε) 0 γ) (points ε).1 (points ε).2 = L (γ * ε)) →
+      Tendsto (fun ε => (L (γ * ε) / γ - (7 - Real.sqrt 41)) / scale ε)
+        (𝓝[>] 0) (𝓝 ((5 / 4) * A * r₀)) ∧
       Tendsto (fun ε => (points ε).1.1 / scale ε) (𝓝[>] 0) (𝓝 r₀) ∧
-      Tendsto (fun ε => ((points ε).2.2 - k * (points ε).2.1) ^ 2 / scale ε) (𝓝[>] 0) (𝓝 0) := by
+      (∀ᶠ ε : ℝ in 𝓝[>] 0, |(points ε).2.2 - k * (points ε).2.1| ≤ C * scale ε) := by
   intro scale k A B r₀
+  obtain ⟨C, hCpos, hC⟩ := weak_anchor_edge_asymptotic
+  refine ⟨C, hCpos, ?_⟩
+  intro L points hLeast hPoints
   have hPow : Tendsto (fun s : ℝ => s ^ 5) (𝓝[>] 0) (𝓝[>] 0) := by
     apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
     · have h := ((continuous_id : Continuous (fun s : ℝ => s)).pow 5).continuousAt (x := 0)
@@ -622,21 +730,23 @@ private theorem limitingCurvature_weakAnchor_asymptotic {γ : ℝ} (hγ : 0 < γ
       change L (γ * s ^ 5) ≤ lineHessian (limitingCost (γ * s ^ 5) 0 γ) (v, 1) (a, b) at hBound
       rw [weakAnchorEdge_matches_hessian hv] at hBound
       exact (div_le_iff₀ hγ).mpr (by simpa only [mul_comm] using hBound)
-  have hAsymptotic := weak_anchor_edge_asymptotic hMin
+  have hAsymptotic := hC hMin
   have hPower {ε : ℝ} (hε : ε ∈ Ioi (0 : ℝ)) : (scale ε) ^ 5 = ε :=
     Real.rpow_inv_natCast_pow (mem_Ioi.mp hε).le (by decide : (5 : ℕ) ≠ 0)
   refine ⟨(hAsymptotic.1.comp fifthRoot_tendsto).congr' ?_,
     (hAsymptotic.2.1.comp fifthRoot_tendsto).congr' ?_,
-    (hAsymptotic.2.2.comp fifthRoot_tendsto).congr' ?_⟩
+    ?_⟩
   · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε hε
     change (L (γ * (scale ε) ^ 5) / γ - (7 - Real.sqrt 41)) / scale ε = _
     rw [hPower hε]
   · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε hε
     change (points ((scale ε) ^ 5)).1.1 / scale ε = _
     rw [hPower hε]
-  · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε hε
-    change ((points ((scale ε) ^ 5)).2.2 - k * (points ((scale ε) ^ 5)).2.1) ^ 2 / scale ε = _
-    rw [hPower hε]
+  · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ)),
+      fifthRoot_tendsto.eventually hAsymptotic.2.2] with ε hε hRate
+    change |(points ((scale ε) ^ 5)).2.2 - k * (points ((scale ε) ^ 5)).2.1| ≤
+      C * scale ε at hRate
+    rwa [hPower hε] at hRate
 
 /-- The limiting curvature and all minimizing depths have exact fifth-root laws
 when the anchor weight approaches zero relative to a fixed positive outer weight. -/
@@ -649,7 +759,7 @@ theorem weak_anchor_curvature_limit :
     let A := (6 - 20 * k + 20 * k ^ 2) / (1 + k ^ 2)
     let B := 6 / (1 + k ^ 2)
     let r₀ := (4 * B / A) ^ ((5 : ℝ)⁻¹)
-    ∃ L : ℝ → ℝ,
+    ∃ (C : ℝ) (_ : 0 < C) (L : ℝ → ℝ),
       (∀ α > 0, 0 < L α ∧
         IsLeast ((fun p => lineHessian (limitingCost α 0 γ) p.1 p.2) '' capEdgeUnitDirections)
           (L α) ∧
@@ -664,8 +774,7 @@ theorem weak_anchor_curvature_limit :
         (∀ᶠ ε : ℝ in 𝓝[>] 0, points ε ∈ cappedUnitDirections ∧
           lineHessian (limitingCost (γ * ε) 0 γ) (points ε).1 (points ε).2 = L (γ * ε)) →
         Tendsto (fun ε => (points ε).1.1 / scale ε) (𝓝[>] 0) (𝓝 r₀) ∧
-        Tendsto (fun ε => ((points ε).2.2 - k * (points ε).2.1) ^ 2 / scale ε)
-          (𝓝[>] 0) (𝓝 0) := by
+        (∀ᶠ ε : ℝ in 𝓝[>] 0, |(points ε).2.2 - k * (points ε).2.1| ≤ C * scale ε) := by
   intro readCost γ hγ scale k A B r₀
   have hFixed (α : ℝ) (hα : 0 < α) : ∃ value > 0,
       IsLeast ((fun p => lineHessian (limitingCost α 0 γ) p.1 p.2) '' capEdgeUnitDirections) value ∧
@@ -682,7 +791,8 @@ theorem weak_anchor_curvature_limit :
       Tendsto (fun c => c ^ 5 * optimalPhysicalModulus α 0 γ c) (𝓝[>] 0) (𝓝 (L α)) := by
     simpa only [L, dite_eq_left hα] using (hFixed α hα).choose_spec
   have hLeast (α : ℝ) (hα : 0 < α) := (hLocal α hα).2.1
-  refine ⟨L, hLocal, ?_, ?_⟩
+  obtain ⟨C, hCpos, hAsymptotic⟩ := limitingCurvature_weakAnchor_asymptotic hγ
+  refine ⟨C, hCpos, L, hLocal, ?_, ?_⟩
   · have hExists (ε : ℝ) (hε : 0 < ε) : ∃ p ∈ capEdgeUnitDirections,
         lineHessian (limitingCost (γ * ε) 0 γ) p.1 p.2 = L (γ * ε) :=
       (hLeast _ (mul_pos hγ hε)).1
@@ -693,7 +803,7 @@ theorem weak_anchor_curvature_limit :
       filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε hε
       simpa only [points, dite_eq_left (mem_Ioi.mp hε)]
         using (hExists ε (mem_Ioi.mp hε)).choose_spec
-    exact (limitingCurvature_weakAnchor_asymptotic hγ L points hLeast hPoints).1
+    exact (hAsymptotic L points hLeast hPoints).1
   · intro points hPoints
     have hEdge : ∀ᶠ ε : ℝ in 𝓝[>] 0, points ε ∈ capEdgeUnitDirections ∧
         lineHessian (limitingCost (γ * ε) 0 γ) (points ε).1 (points ε).2 = L (γ * ε) := by
@@ -702,6 +812,6 @@ theorem weak_anchor_curvature_limit :
         intro hlt
         exact ((hLocal (γ * ε) (mul_pos hγ (mem_Ioi.mp hε))).2.2.1 _ hp.1 hlt).ne' hp.2
       exact ⟨⟨hp.1, hp.1.1.2.2.eq_of_not_lt hNot⟩, hp.2⟩
-    exact (limitingCurvature_weakAnchor_asymptotic hγ L points hLeast hEdge).2
+    exact (hAsymptotic L points hLeast hEdge).2
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeakAnchorCurvatureLimit

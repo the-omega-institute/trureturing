@@ -41,7 +41,7 @@ private def limitArena : Arena where
     let A := (6 - 20 * k + 20 * k ^ 2) / (1 + k ^ 2)
     let B := 6 / (1 + k ^ 2)
     let r₀ := (4 * B / A) ^ ((5 : ℝ)⁻¹)
-    ∃ L : ℝ → ℝ,
+    ∃ (C : ℝ) (_ : 0 < C) (L : ℝ → ℝ),
       (∀ α > 0, 0 < L α ∧
         IsLeast ((fun p => lineHessian (limitingCost α 0 γ) p.1 p.2) '' capEdgeUnitDirections)
           (L α) ∧
@@ -56,12 +56,11 @@ private def limitArena : Arena where
         (∀ᶠ ε : ℝ in 𝓝[>] 0, points ε ∈ cappedUnitDirections ∧
           lineHessian (limitingCost (γ * ε) 0 γ) (points ε).1 (points ε).2 = L (γ * ε)) →
         Tendsto (fun ε => (points ε).1.1 / scale ε) (𝓝[>] 0) (𝓝 r₀) ∧
-        Tendsto (fun ε => ((points ε).2.2 - k * (points ε).2.1) ^ 2 / scale ε)
-          (𝓝[>] 0) (𝓝 0)
+        (∀ᶠ ε : ℝ in 𝓝[>] 0, |(points ε).2.2 - k * (points ε).2.1| ≤ C * scale ε)
 
 private theorem limit_zero_rejected : ¬ limitArena.Law zeroReadout := by
   intro h
-  obtain ⟨L,hFixed,_,_⟩ := h (γ := 1) zero_lt_one
+  obtain ⟨_, _, L, hFixed, _, _⟩ := h (γ := 1) zero_lt_one
   obtain ⟨hPos,_,_,hLimit⟩ := hFixed 1 zero_lt_one
   simp only [zeroReadout, realize] at hLimit
   have hEq : (fun c : ℝ => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
