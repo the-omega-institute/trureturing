@@ -65,6 +65,23 @@ internal sealed class QuaternionBlochNoncentralDocument : IScribeDocumentDefinit
                         "of (−‖m‖)⁻¹ xyz(m), which has unit norm."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("aligned-equal-radius-secant"),
+                DeclarationHandle.Create(Owner + ".aligned_equal_radius_secant"),
+                H("Sharp Euclidean secant constant at a common radius"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix a unit Bloch axis e and strict aligned filter coefficients a and b in [0,1). " +
+                        "Apply the factor with coefficient b first, then a, and divide by the real output trace. " +
+                        "Set t = (a+b)/(1+ab), κ = 2t/(1+t²), and h = (1−t²)/(1+t²). " +
+                        "On the sphere of radius A with 0 < A ≤ 1 the least nonnegative Euclidean " +
+                        "secant constant is h/(1−κA). At A = 0 the least constant is zero.")),
+                    Paragraph(Text(
+                        "For κ > 0 every distinct chord has a ratio strictly below the least constant. " +
+                        "Equal-latitude meridian chords approach the point opposite e and their ratios " +
+                        "tend to the stated constant."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("outgoing-on-input"),
                 DeclarationHandle.Create(Owner + ".outgoing_on_input"),
                 H("Normalized ordered action with a positive trace"),

@@ -55,7 +55,7 @@ def copy_reports(shard, members, destination):
         raise ValueError(f"report shard is missing {min(missing)}")
 
 
-def select_release(repository, source, *, retry=False):
+def published_truth_releases(repository):
     owner, name = repository.split("/")
     query = """
       query($owner: String!, $name: String!, $endCursor: String) {
@@ -70,10 +70,14 @@ def select_release(repository, source, *, retry=False):
         "gh", "api", "graphql", "--paginate", "--slurp", "-f", "query=" + query,
         "-f", "owner=" + owner, "-f", "name=" + name,
     ])
-    releases = sorted((r for page in json.loads(raw) for r in page["data"]["repository"]["releases"]["nodes"]
+    return sorted((r for page in json.loads(raw) for r in page["data"]["repository"]["releases"]["nodes"]
                        if not r["isDraft"] and not r["isPrerelease"]
                        and re.fullmatch(r"truth-release-[0-9a-f]{64}", r["tagName"])),
                       key=lambda r: r["publishedAt"], reverse=True)
+
+
+def select_release(repository, source, *, retry=False):
+    releases = published_truth_releases(repository)
     for release in releases:
         if release["tagCommit"]["oid"] == source:
             return None, release

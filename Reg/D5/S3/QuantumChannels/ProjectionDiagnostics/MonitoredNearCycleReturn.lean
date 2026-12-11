@@ -1,6 +1,6 @@
 import D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredNearCycleReturn
 import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.UniverseSingleReadout
+import Reg.Support.ProjectionDiagnostics.MonitoredSurvival
 
 open _root_.D5.S3.QuantumChannels.ProjectionDiagnostics
 open MonitoredNearCycleReturn MonitoredReturnConservation CyclicMonitoredContraction
@@ -12,26 +12,7 @@ open scoped InnerProductSpace
 universe u
 namespace Reg.D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredNearCycleReturn
 
-abbrev Scope :=
-  Σ E : Type u, Σ addE : NormedAddCommGroup E,
-    letI := addE
-    Σ _ : InnerProductSpace ℂ E, Σ _ : E ≃ₗᵢ[ℂ] E, E
-
-abbrev Scope.E (p : Scope.{u}) := p.1
-abbrev Scope.addE (p : Scope.{u}) : NormedAddCommGroup p.E := p.2.1
-attribute [instance] Scope.addE
-abbrev Scope.innerE (p : Scope.{u}) : InnerProductSpace ℂ p.E := p.2.2.1
-attribute [instance] Scope.innerE
-abbrev Scope.U (p : Scope.{u}) : p.E ≃ₗᵢ[ℂ] p.E := p.2.2.2.1
-abbrev Scope.v (p : Scope.{u}) : p.E := p.2.2.2.2
-
-abbrev signature := Reg.Support.UniverseSingleReadout.signature Scope.{u} (fun _ => ℕ) (fun _ => ℝ)
-
-def actual : Realization signature.{u} :=
-  realize signature (fun _ p n => survivalProbability p.U p.v n) (fun e => nomatch e)
-
-private def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+open Reg.Support.ProjectionDiagnostics.MonitoredSurvival
 
 abbrev arena : Arena where
   signature := signature.{u}
@@ -120,8 +101,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ p n => survivalProbability p.U p.v n)
-    (fun e => nomatch e))
+  readout := some (realize signature actual.readout actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
