@@ -21,13 +21,13 @@ open Polynomial
 
 namespace D5.S3.Quantum.Dynamics.CompleteGraphProducts.PartialPrimeDivisor
 
-private noncomputable def listNumerator : List ℕ → ℤ[X]
+noncomputable def listNumerator : List ℕ → ℤ[X]
   | [] => X ^ 2
   | b :: l =>
     expand ℤ b (listNumerator l) +
       C (b : ℤ) * X ^ ((b - 1) * l.prod) * (listNumerator l).reverse
 
-private theorem listNumerator_monic_degree (l : List ℕ) (hl : ∀ b ∈ l, 2 ≤ b) :
+theorem listNumerator_monic_degree (l : List ℕ) (hl : ∀ b ∈ l, 2 ≤ b) :
     (listNumerator l).Monic ∧ (listNumerator l).natDegree = 2 * l.prod := by
   induction l with
   | nil => simp [listNumerator, monic_X_pow]
@@ -58,12 +58,12 @@ private theorem listNumerator_monic_degree (l : List ℕ) (hl : ∀ b ∈ l, 2 �
     exact ⟨(hm.expand (by omega : 0 < b)).add_of_left (degree_lt_degree hlt),
       (natDegree_add_eq_left_of_natDegree_lt hlt).trans (hQ.trans (by ring))⟩
 
-private theorem reverse_X_pow_int (n : ℕ) : ((X : ℤ[X]) ^ n).reverse = 1 := by
+theorem reverse_X_pow_int (n : ℕ) : ((X : ℤ[X]) ^ n).reverse = 1 := by
   have hOne : (1 : ℤ[X]).reverse = 1 := by
     rw [← C_1, reverse_C]
   simpa only [mul_one, hOne] using reverse_X_pow_mul (1 : ℤ[X]) n
 
-private theorem listNumerator_singleton {a : ℕ} (ha : 2 ≤ a) :
+theorem listNumerator_singleton {a : ℕ} (ha : 2 ≤ a) :
     listNumerator [a] = X ^ (a - 1) * (X ^ (a + 1) + C (a : ℤ)) ∧
     (listNumerator [a]).reverse = 1 + C (a : ℤ) * X ^ (a + 1) := by
   have hp : listNumerator [a] = X ^ (a - 1) * (X ^ (a + 1) + C (a : ℤ)) := by
@@ -101,7 +101,7 @@ private theorem singleton_coprime {a p : ℕ} [Fact p.Prime] (ha : 2 ≤ a)
       ring
     _ = 1 := by rw [← C_mul, hu, C_1]
 
-private theorem listNumerator_reduction_cons {b p : ℕ} {l : List ℕ} [Fact p.Prime]
+theorem listNumerator_reduction_cons {b p : ℕ} {l : List ℕ} [Fact p.Prime]
     (hb : 2 ≤ b) (hl : ∀ c ∈ l, 2 ≤ c) (hpb : p ∣ b) :
     let f : ℤ →+* ZMod p := Int.castRingHom _
     (listNumerator (b :: l)).map f = expand (ZMod p) b ((listNumerator l).map f) ∧
@@ -153,7 +153,7 @@ private theorem listNumerator_no_unit_root_partial_prime {a p : ℕ} [Fact p.Pri
 
 private def listDenominator (l : List ℕ) : ℂ := (l.map fun b => (b : ℂ) + 1).prod
 
-private theorem listNumerator_eval_eq_shift (l : List ℕ) (hl : ∀ b ∈ l, 2 ≤ b) (t : ℝ) :
+theorem listNumerator_eval_eq_shift (l : List ℕ) (hl : ∀ b ∈ l, 2 ≤ b) (t : ℝ) :
     aeval (phase t 1) (listNumerator l) =
       phase t 1 ^ l.prod * listDenominator l * listSpectrum l t := by
   induction l generalizing t with
@@ -293,7 +293,7 @@ private theorem productProjector_eigen (a : ℕ) (l : List ℕ) (s : productInde
     rw [tensorGraph_adjMatrix, complete_adjMatrix]
     exact tensor_eigen _ _ _ _ _ _ (ih s.1) (clique_mul_proj b s.2)
 
-private theorem productGraph_amplitude_eq_listSpectrum (a : ℕ) (l : List ℕ)
+theorem productGraph_amplitude_eq_listSpectrum (a : ℕ) (l : List ℕ)
     (u : productVertex a l) (t : ℝ) :
     amplitude (productGraph a l) u t = listSpectrum (l ++ [a]) t := by
   induction l generalizing t with
