@@ -1,0 +1,65 @@
+{
+  "covers": {
+    "actual_packet_checks": 15,
+    "distinctness": "marked covers over the fixed framed base only",
+    "families": [
+      {
+        "edge_degrees": [
+          15,
+          15
+        ],
+        "genus": 4,
+        "link": [
+          4,
+          30,
+          20
+        ],
+        "tetrahedra": 5
+      },
+      {
+        "edge_degrees": [
+          75,
+          75
+        ],
+        "genus": 24,
+        "link": [
+          4,
+          150,
+          100
+        ],
+        "tetrahedra": 25
+      },
+      {
+        "edge_degrees": [
+          375,
+          375
+        ],
+        "genus": 124,
+        "link": [
+          4,
+          750,
+          500
+        ],
+        "tetrahedra": 125
+      }
+    ],
+    "fibonacci_phase_evolution_checks": 240
+  },
+  "observation": {
+    "highest_digit_phase_checked": true,
+    "lowest_mod5_readout_failure_checked": true,
+    "moduli": 79
+  },
+  "primitive": {
+    "enumerated_kernel_states": 29640,
+    "exact_decoder_checks": 3920,
+    "modular_kernel_cases": 180,
+    "primitive_pairs": 3920,
+    "ramified_pairs": 636
+  },
+  "status": "Exact finite supplements; written general proofs, no new formal certification.",
+  "words": {
+    "fricke_grid_tests": 3375,
+    "word_tests": 1365
+  }
+}
