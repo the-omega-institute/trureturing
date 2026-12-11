@@ -411,6 +411,26 @@ linear bound with a spectrum-dependent constant.
 
 Take two exact quantum Markov states and let $\epsilon$ be the
 maximum half trace distance of their $AB$ and $BC$ marginals.
+For fixed endpoint dimensions there are two bounds uniform in the
+middle dimension. With $\delta_T=T(\rho_B,\sigma_B)$ and
+$h=\|\sqrt{\rho_B}-\sqrt{\sigma_B}\|_2$, they have order
+$\epsilon^{2/3}+\sqrt{\delta_T}$ and
+$\epsilon^{2/3}+h(1+\log_+(1/h))^2$, respectively.
+The root-distance term is zero at $h=0$. Both bounds allow singular
+and noncommuting middle marginals with different supports.
+
+For the trace-distance bound, form the direct sum of the two Markov
+states and take the commutator with the swap of the summands.
+The exact chain rule for the reciprocal reconstruction formula
+yields two input error terms and three middle spectral terms.
+An output filter and Fourier estimates on the divided differences
+control the three middle terms uniformly in the middle dimension.
+For the root-distance bound, mixed Fourier multipliers compare
+frequency bands across the two middle spectra. A left spectral switch
+in a positive-frequency band decays with its frequency. This permits
+the two multiplication orders to retain the two-thirds exponent when
+the root-distance term is small.
+
 At fixed dimensions the global half trace distance is bounded by
 $O(\epsilon^{2/3}+\sqrt{\delta})$, where
 $\delta=\|\rho_B-\sigma_B\|_{\mathrm{op}}$. The estimate allows

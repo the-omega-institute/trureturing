@@ -2066,13 +2066,14 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "Local dephasing of the weak-link pair gives a mixed witness. "
                     + "Request #1939 records the proof.")),
                 Paragraph(Text(
-                    "When the middle marginal varies, let δ be its operator norm error. "
-                    + "The two observed half trace errors still give a global bound of "
-                    + "order ε^(2/3) + √δ at fixed dimensions. A smooth reciprocal "
-                    + "spectral formula controls the change in the middle spectrum. "
-                    + "The two-thirds bound also holds for a common Markov product "
-                    + "eigenbasis even if the middle weights and tensor layouts differ. "
-                    + "Request #1942 records both proofs.")),
+                    "When the middle marginal varies, let δ be its half trace distance and let h be the "
+                    + "Hilbert–Schmidt distance between the square roots of the two middle marginals. "
+                    + "With fixed endpoint dimensions, the global half trace distance has upper bounds of order "
+                    + "ε^(2/3) + √δ and ε^(2/3) + h(1+log₊(1/h))², uniformly in the middle dimension. "
+                    + "The trace-distance bound compares reciprocal spectral products by a commutator on a direct sum. "
+                    + "The root-distance bound compares frequency bands in the two spectral bases. "
+                    + "A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
+                    + "even with different middle weights and tensor layouts. Request #1942 records the proofs.")),
                 Paragraph(Text(
                     "If every Markov sector of both states has a one-dimensional tensor factor, "
                     + "the global half trace distance is at most 3 dim(B) times the maximum "
