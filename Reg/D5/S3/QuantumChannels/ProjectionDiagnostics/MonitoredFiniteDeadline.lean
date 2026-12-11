@@ -1,6 +1,6 @@
 import D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredFiniteDeadline
 import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.MonitoredSurvival
+import Reg.Support.ProjectionDiagnostics.MonitoredSurvival
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-! Source-bound deadline-survival readout for the monitored history. -/
@@ -15,7 +15,7 @@ universe u
 
 namespace Reg.D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredFiniteDeadline
 
-open Reg.Support.MonitoredSurvival
+open Reg.Support.ProjectionDiagnostics.MonitoredSurvival
 
 abbrev arena : Arena where
   signature := signature.{u}

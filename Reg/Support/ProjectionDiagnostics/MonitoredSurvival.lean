@@ -9,7 +9,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 noncomputable section
 universe u
 
-namespace Reg.Support.MonitoredSurvival
+namespace Reg.Support.ProjectionDiagnostics.MonitoredSurvival
 
 abbrev Scope :=
   Σ E : Type u, Σ addE : NormedAddCommGroup E,
@@ -32,4 +32,4 @@ def actual : Realization signature.{u} :=
 def rejected : Realization signature.{u} :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
-end Reg.Support.MonitoredSurvival
+end Reg.Support.ProjectionDiagnostics.MonitoredSurvival

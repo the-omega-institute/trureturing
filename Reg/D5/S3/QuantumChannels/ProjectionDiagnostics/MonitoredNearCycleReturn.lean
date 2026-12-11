@@ -1,6 +1,6 @@
 import D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredNearCycleReturn
 import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.MonitoredSurvival
+import Reg.Support.ProjectionDiagnostics.MonitoredSurvival
 
 open _root_.D5.S3.QuantumChannels.ProjectionDiagnostics
 open MonitoredNearCycleReturn MonitoredReturnConservation CyclicMonitoredContraction
@@ -12,7 +12,7 @@ open scoped InnerProductSpace
 universe u
 namespace Reg.D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredNearCycleReturn
 
-open Reg.Support.MonitoredSurvival
+open Reg.Support.ProjectionDiagnostics.MonitoredSurvival
 
 abbrev arena : Arena where
   signature := signature.{u}
