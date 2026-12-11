@@ -1,4 +1,5 @@
 SHELL := /bin/bash
+env_in_directory := /bin/sh -c 'CDPATH= cd "$$1" && shift && exec /usr/bin/env "$$@"' env-in-directory
 .DEFAULT_GOAL := help
 
 BASE ?= origin/dev
@@ -143,7 +144,7 @@ research-readouts:
 	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
 
 verify-omegamath-release:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" trureturing-omega-release
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" trureturing-omega-release
 .PHONY: verify-omegamath-release
 
 ifneq ($(wildcard Meta/inspector-manifests/mise.toml),)
@@ -219,17 +220,17 @@ test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-ad
 endif
 .PHONY: selftest
 selftest:
-	@mise --quiet -C Meta/admission-selftest exec http:trureturing-admission -- /usr/bin/env -C "$$PWD" trureturing-admission selftest
+	@mise --quiet -C Meta/admission-selftest exec http:trureturing-admission -- $(env_in_directory) "$$PWD" trureturing-admission selftest
 
 .PHONY: compile-proof
 compile-proof: export COMPILE_PROOF_CHOICE := $(PROOF)
 compile-proof:
-	@test "$$COMPILE_PROOF_CHOICE" = capability-proof -o "$$COMPILE_PROOF_CHOICE" = banned-api-proof || { echo "PROOF must be capability-proof or banned-api-proof" >&2; exit 2; }; mise --quiet -C Meta/admission-compile-proof exec http:trureturing-admission -- /usr/bin/env -C "$$PWD" trureturing-admission compile-proof "$$COMPILE_PROOF_CHOICE"
+	@test "$$COMPILE_PROOF_CHOICE" = capability-proof -o "$$COMPILE_PROOF_CHOICE" = banned-api-proof || { echo "PROOF must be capability-proof or banned-api-proof" >&2; exit 2; }; mise --quiet -C Meta/admission-compile-proof exec http:trureturing-admission -- $(env_in_directory) "$$PWD" trureturing-admission compile-proof "$$COMPILE_PROOF_CHOICE"
 
 .PHONY: check-fast
 CHECK_FAST_FILTER := FullyQualifiedName~StrataLint.Tests.CapacityAuditCommandTests|FullyQualifiedName~StrataLint.ArchitectureTests.RepositoryIoAccessPolicyTests|FullyQualifiedName~StrataLint.ArchitectureTests.BannedApiCoverageTests|FullyQualifiedName=StrataLint.WorkflowScript.Tests.MakeWorkflowTests.CheckFastFilterIsNonEmptyAndPinsRequiredRepositoryChecks
 check-fast:
-	@mise --quiet -C Meta/admission-check-fast exec http:trureturing-admission -- /usr/bin/env -C "$$PWD" trureturing-admission check-fast
+	@mise --quiet -C Meta/admission-check-fast exec http:trureturing-admission -- $(env_in_directory) "$$PWD" trureturing-admission check-fast
 
 .PHONY: test-project
 ifeq ($(value TEST_PROJECT),tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj)
@@ -260,15 +261,15 @@ endif
 	@set -e; work="$$(mktemp -d)"; trap 'rm -rf "$$work"' EXIT; paths="$$work/paths"; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		historical_pin="$$(git ls-tree --name-only "$$base" -- Meta/tools-release.json)"; if test -n "$$historical_pin"; then $(prefetch_test_history); fi; \
-		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
-		$(test_scribe) /usr/bin/env -C "$(CURDIR)" trureturing-scribe lean-inputs --affected --paths-from "$$paths" --base "$$base" > "$$work/plan.json"; \
-		$(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check read-lean-plan "$$paths" --base "$$base" --read-plan "$$work/plan.json"
+		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- $(env_in_directory) "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
+		$(test_scribe) $(env_in_directory) "$(CURDIR)" trureturing-scribe lean-inputs --affected --paths-from "$$paths" --base "$$base" > "$$work/plan.json"; \
+		$(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check read-lean-plan "$$paths" --base "$$base" --read-plan "$$work/plan.json"
 
 test: export CHECK_BASE := $(value BASE)
 
 lean-cache-ensure: require-full-build
 ifneq ($(lean_cache_ensure_workspace),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-ensure.sh
 endif
@@ -295,21 +296,21 @@ lean-cache-to-github-without-mathlib: $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)
 ifeq ($(lean_indexed_writer),1)
 	@if [[ "$$LEAN_CACHE_REPOSITORY" -ef . && "$$LEAN_CACHE_SOURCE_PREPARED" != 1 ]]; then $(MAKE) --no-print-directory install-tools || exit $$?; \
 	elif [[ -f "$$LEAN_CACHE_REPOSITORY/.config/mise/conf.d/reg-interface.toml" ]]; then $(MAKE) --no-print-directory install-reg-interface || exit $$?; fi; \
-	MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
+	MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
 else ifneq ($(filter 1,$(lean_custom_v4) $(lean_candidate_v4)),)
 	@shopt -s nocasematch; \
 	if [[ "$$LEAN_CACHE_REPOSITORY" -ef . || "$$STRATALINT_CACHE_REPO" == the-omega-institute/trureturing || -n "$$LEAN_CACHE_SPARSE_PLAN" || -e "$$LEAN_CACHE_REPOSITORY/.lake/lean-release-sparse-plan.json" || -L "$$LEAN_CACHE_REPOSITORY/.lake/lean-release-sparse-plan.json" ]]; then \
 	  exec $(MAKE) --no-print-directory lean-cache-to-github-without-mathlib LEAN_CACHE_PUBLISHER=bundle; \
 	fi; \
 	if [[ -f "$$LEAN_CACHE_REPOSITORY/.config/mise/conf.d/reg-interface.toml" ]]; then $(MAKE) --no-print-directory install-reg-interface || exit $$?; fi; \
-	if [[ "$$LEAN_CACHE_MODE" == candidate ]]; then MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/candidate-v4-publisher exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication publish-candidate-v4 "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; fi; \
-	MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/custom-v4-publisher exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication publish-custom-v4 "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
+	if [[ "$$LEAN_CACHE_MODE" == candidate ]]; then MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/candidate-v4-publisher exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" trureturing-compiler-publication publish-candidate-v4 "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; fi; \
+	MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/custom-v4-publisher exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" trureturing-compiler-publication publish-custom-v4 "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
 else ifeq ($(lean_publish_with_tools),)
-	@MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/public-cache-preflight exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication public-production-preflight "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
+	@MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/public-cache-preflight exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" trureturing-compiler-publication public-production-preflight "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
 else
 	@if [[ "$$LEAN_CACHE_MODE" == verification && "$$LEAN_CACHE_PUBLISH_ONLY" == 1 && "$$LEAN_CACHE_INDEXED" == 1 && "$$LEAN_CACHE_PUBLISHER" != bundle ]]; then \
 	  MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
-	    exec mise -C Meta/verification-indexed-writer exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" \
+	    exec mise -C Meta/verification-indexed-writer exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" \
 	      trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; \
 	fi; \
 	exec /bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
@@ -333,28 +334,28 @@ lean-cache-from-github-without-mathlib:
 	$(lean_cache_fetch) --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" --tag "$$LEAN_CACHE_TAG" $(if $(filter 1,$(REFRESH_STALE)),--refresh-stale) "$${args[@]}"
 
 warm-donor: require-full-build
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/warm-donor exec http:trureturing-lean-warm-donor -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-warm-donor --repository "$(CURDIR)"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/warm-donor exec http:trureturing-lean-warm-donor -- $(env_in_directory) "$(CURDIR)" trureturing-lean-warm-donor --repository "$(CURDIR)"
 
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif
 
 ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
-lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-slot run
+lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- $(env_in_directory) "$(CURDIR)" trureturing-lean-slot run
 endif
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped: report_inspector := $(if $(protected_report_inspector),MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector,mise)
 lean-report-scoped:
 ifneq ($(or $(protected_report_workspace),$(report_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
-	  $(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
+	  $(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
 else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
 	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
-	@$(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
+	@$(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
 		$(if $(protected_report_inspector),"$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector exec http:trureturing-lean-report -- /usr/bin/which trureturing-lean-report)",trureturing-lean-report) produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
@@ -380,9 +381,9 @@ endif
 
 lean-cache-prepare: require-full-build
 ifneq ($(wildcard Meta/cache-build-work/mise.toml),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/cache-build-work exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" TRURETURING_CACHE_PREPARE_INSTALLED=$(if $(wildcard Meta/tools-release.json),1,0) trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/cache-build-work exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" TRURETURING_CACHE_PREPARE_INSTALLED=$(if $(wildcard Meta/tools-release.json),1,0) trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
 else ifneq ($(lean_cache_prepare_workspace),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-prepare exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-prepare exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
 else
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
 endif
@@ -405,7 +406,7 @@ filemap-conform: export QUERY_PRODUCER := $(value FILEMAP_PRODUCER)
 filemap-conform: export QUERY_SCOPE := $(value FILEMAP_SCOPE)
 ifneq ($(value FILEMAP_PRODUCER),)
 filemap-conform:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE") --producer-write-set "$$QUERY_PRODUCER"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE") --producer-write-set "$$QUERY_PRODUCER"
 else
 ifeq ($(wildcard Meta/tools-release.json),)
 ifneq ($(wildcard .config/mise/conf.d/lean-inspector.toml),)
@@ -416,7 +417,7 @@ filemap_lean_runtime = mise install http:trureturing-compiled-judge-runtime && f
 endif
 endif
 filemap-conform: | $(if $(wildcard Meta/tools-release.json),install-tools)
-	@$(filemap_report_selection) $(filemap_lean_runtime) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check http:chrono-ci http:trureturing-scribe-filemap -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE")
+	@$(filemap_report_selection) $(filemap_lean_runtime) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check http:chrono-ci http:trureturing-scribe-filemap -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE")
 endif
 
 scribe-release:
@@ -425,7 +426,7 @@ scribe-release:
 scribe-release-publish: scribe_target = --target "$$TARGET"
 scribe-release-verify-publish: scribe_target = --verification-branch "$$VERIFY_BRANCH"
 scribe-release-publish scribe-release-verify-publish:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- /usr/bin/env -C "$(CURDIR)" trureturing-scribe-publish --release-page --prefix "$$PREFIX" $(scribe_target)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- $(env_in_directory) "$(CURDIR)" trureturing-scribe-publish --release-page --prefix "$$PREFIX" $(scribe_target)
 
 scribe-release-fetch:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-fetch exec http:trureturing-scribe-fetch http:chrono-distribution -- trureturing-scribe-fetch "$$DIGEST" --prefix "$$PREFIX"
@@ -444,18 +445,18 @@ ifneq ($(deposit_workspace),)
 	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer" SCRIBE_LEAN_INTERFACE_INVENTORY="$$inventory"; \
 	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
-	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 else
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 endif
 
 frozen-refresh:
 ifneq ($(frozen_workspace),)
 	@set -e; inventory="$$($(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory)"; \
 	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory"; \
-	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" frozen-refresh --driver-profile=frozen-membership
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" frozen-refresh --driver-profile=frozen-membership
 else
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- $(env_in_directory) "$(CURDIR)" trureturing-frozen-refresh
 endif
 
 ifneq ($(WORKTREE_ALLOCATOR),legacy)
@@ -466,7 +467,7 @@ worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- $(env_in_directory) "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
 worktree: export ALLOCATE_KIND := $(value KIND)
@@ -492,11 +493,11 @@ worktree:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-allocator/admission/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocation-admission \
+	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree allocation-admission \
 	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
 	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
 	  --low-disk-remedy 'run make clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocate-contributor \
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- $(env_in_directory) "$(CURDIR)" chrono-worktree allocate-contributor \
 	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
 	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
 
@@ -517,7 +518,7 @@ endif
 
 .PHONY: worktree-maintenance-status
 worktree-maintenance-status:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
 
 .PHONY: worktree-maintenance-run
 ifeq ($(WORKTREE_CLEANUP),legacy)
@@ -525,37 +526,37 @@ worktree_explicit_platform := $(shell uname -s)-$(shell uname -m)
 worktree_explicit_profile := $(if $(filter Linux-aarch64,$(worktree_explicit_platform)),Meta/worktree-explicit-linux-arm64,Meta/worktree-explicit)
 ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
 worktree-maintenance-run:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
 else
 worktree-maintenance-run: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
 endif
 else
 worktree-maintenance-run:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
 endif
 
 .PHONY: worktree-maintenance-install
 ifeq ($(WORKTREE_CLEANUP),legacy)
 ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
 worktree-maintenance-install:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
 else
 worktree-maintenance-install: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy
 endif
 else
 worktree-maintenance-install:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
 endif
 
 .PHONY: worktree-maintenance-notify
 worktree-maintenance-notify:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
 
 .PHONY: worktree-maintenance-uninstall
 worktree-maintenance-uninstall:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-uninstall exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.trureturing.worktree-maintenance
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-uninstall exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.trureturing.worktree-maintenance
 
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
@@ -570,7 +571,7 @@ worktree-pending:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-pending/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-pending/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree agent-pending --host-root . --stale-key worktreeStaleHead \
+	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree agent-pending --host-root . --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
 	  --tree-hint 'maintain: cd {path}; make worktree-checkpoint MESSAGE=FILE; release: make worktree-stale WORKTREE_PATH={path}; remove: make worktree-remove NAMES={name}' \
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.'
@@ -579,7 +580,7 @@ worktree-pending:
 	@case "$$(uname -s)/$$(uname -m)" in \
 	  Linux/aarch64) profile=Meta/worktree-pending/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	  *) profile=Meta/worktree-pending; tool=http:chrono-worktree ;; \
-	esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
+	esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
 	  --hint 'Maintain a reported path with make worktree-checkpoint MESSAGE=FILE. Release with make worktree-stale WORKTREE_PATH=DIR or remove with make worktree-remove NAMES=DIR.'
 endif
@@ -607,7 +608,7 @@ worktree-checkpoint:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-checkpoint/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-checkpoint/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE" --summary
+	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE" --summary
 publish_pending = $(MAKE) --no-print-directory worktree-pending
 worktree-publish:
 	@trap '$(publish_pending) >/dev/null || :' EXIT; \
@@ -615,7 +616,7 @@ worktree-publish:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-publish/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-publish/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT" --summary
+	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT" --summary
 finalize_pending = $(MAKE) --no-print-directory worktree-pending
 worktree-finalize:
 	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; \
@@ -624,12 +625,12 @@ worktree-finalize:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-finalize/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-finalize/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED" --summary
+	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED" --summary
 endif
 
 ifeq ($(WORKTREE_PROTOCOL),legacy)
 ifeq ($(filter Darwin/arm64 Linux/x86_64,$(shell uname -s)/$(shell uname -m)),)
-worktree-return worktree-stale: worktree_protocol = mise -C Meta/worktree-stale/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree
+worktree-return worktree-stale: worktree_protocol = mise -C Meta/worktree-stale/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree
 endif
 endif
 worktree-return worktree-stale:
@@ -648,18 +649,18 @@ worktree_remove = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git workt
       trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
       Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove/legacy; tool=http:chrono-worktree ;; \
       *) profile=Meta/worktree-remove/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree remove-named --legacy --host-root . --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),)) --summary
+    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree remove-named --legacy --host-root . --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),)) --summary
 worktree_sweep = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
       trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
       Darwin/arm64|Linux/x86_64) profile=Meta/worktree-sweep/legacy; tool=http:chrono-worktree ;; \
       *) profile=Meta/worktree-sweep/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree sweep-expired --legacy --host-root . --base refs/remotes/origin/dev --report-base "$$WORKTREE_CLEAN_BASE" --summary
+    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree sweep-expired --legacy --host-root . --base refs/remotes/origin/dev --report-base "$$WORKTREE_CLEAN_BASE" --summary
 else
 worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
 worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
       Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove; tool=http:chrono-worktree ;; \
       *) profile=Meta/worktree-remove/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
+    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
 endif
 worktree-clean:
 	@$(worktree_sweep)
@@ -704,7 +705,7 @@ pr-watch:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/pr-watch; tool=http:chrono-pr ;; \
 	  *) profile=Meta/pr-watch/source; tool=cargo:chrono-harness/chrono-harness-pr ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 else
 pr-watch:
 	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
@@ -712,18 +713,18 @@ endif
 
 gate: | $(if $(wildcard Meta/tools-release.json),install-tools)
 gate:
-	@$(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
+	@$(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
 gate: export GATE_BASE := $(value BASE)
 gate: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
 gate-plan:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate-plan exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-plan "$$GATE_BASE" "$$GATE_PURPOSE"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate-plan exec http:chrono-ci http:trureturing-ci-check -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check local-plan "$$GATE_BASE" "$$GATE_PURPOSE"
 gate-plan: export GATE_BASE := $(value BASE)
 gate-plan: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
 ci-unit: | $(if $(wildcard Meta/tools-release.json),install-tools)
 ci-unit:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-unit exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-unit "$$CI_UNIT"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-unit exec http:chrono-ci http:trureturing-ci-check -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check local-unit "$$CI_UNIT"
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
@@ -758,9 +759,9 @@ clean-all:
 	args+=(--codex-home "$$HOST_CLEAN_CODEX"); \
 	args+=(--sshx-home "$$HOST_CLEAN_SSHX"); \
 	if test -n "$$HOST_CLEAN_TMP"; then args+=(--tmp-root "$$HOST_CLEAN_TMP"); fi; \
-	exec mise --quiet -C Meta/host-clean-all exec http:trureturing-host-cleanup cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$$PWD" trureturing-host-cleanup "$${args[@]}"
+	exec mise --quiet -C Meta/host-clean-all exec http:trureturing-host-cleanup cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$$PWD" trureturing-host-cleanup "$${args[@]}"
 
-clean_lanes_worktree = mise --quiet -C Meta/clean-lanes exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree
+clean_lanes_worktree = mise --quiet -C Meta/clean-lanes exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$$PWD" chrono-worktree
 
 .PHONY: clean-lanes
 clean-lanes: export CLEAN_LANES_BASE := $(value BASE)
@@ -777,3 +778,10 @@ clean-lanes:
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.' >/dev/null || :; \
 	exit "$$status"
 endif
+
+# Prime slab operators are maintained in the sibling experiments checkout.
+EXPERIMENTS_ROOT ?= $(CURDIR)/../trureturing-experiments
+.PHONY: prime-slab-cpu prime-slab-cpu-test prime-slab-cpu-mutation-test
+prime-slab-cpu prime-slab-cpu-test prime-slab-cpu-mutation-test: export SLAB_EXPERIMENT_ROOT := $(EXPERIMENTS_ROOT)
+prime-slab-cpu prime-slab-cpu-test prime-slab-cpu-mutation-test:
+	@$(MAKE) --no-print-directory -f "$$SLAB_EXPERIMENT_ROOT/tools/prime-slab.mk" HERE="$$SLAB_EXPERIMENT_ROOT/tools" $@
