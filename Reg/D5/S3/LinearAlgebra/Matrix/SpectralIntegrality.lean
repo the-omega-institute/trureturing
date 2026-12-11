@@ -52,9 +52,9 @@ def constantZero : Realization signature.{u} :=
 
 private theorem constantZeroFails : ¬ divisibilityArena.{u, v}.Law constantZero.{u} := by
   intro law
-  letI : CharZero (ULift.{v} ℚ) :=
-    charZero_of_injective_ringHom (f := ULift.ringEquiv.symm.toRingHom)
-      ULift.ringEquiv.symm.injective
+  let lift := (ULift.ringEquiv : ULift.{v} ℚ ≃+* ℚ).symm
+  let : CharZero (ULift.{v} ℚ) :=
+    charZero_of_injective_ringHom (f := lift.toRingHom) lift.injective
   let K := AlgebraicClosure (ULift.{v} ℚ)
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let A : Matrix PUnit.{u + 1} PUnit.{u + 1} ℤ := 1
@@ -128,12 +128,12 @@ def divisibilityRegistration :
   sourceSelection := some {
     owner := `D5.S3.LinearAlgebra.Matrix.SpectralIntegrality
     definition := none
-    coordinates := #[0, 8, 11, 17]
+    coordinates := #[0, 8, 11, 16]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body",
         "domain", "body", "body", "arg"]
-      stateBinder := 18
+      stateBinder := 17
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
