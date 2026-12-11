@@ -1,3 +1,75 @@
+def prepare_native_portion(out, row, plan):
+    from time import monotonic
+    tmp = Path(os.environ['RUNNER_TEMP'])
+    source = tmp/'native-input'
+    expected = {'identity': {'case': 'candidate', 'revision': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'f85ffdbf28c0249d6c124b841e3974236971fc9e98f3a69daab354cbdac89637', 'os': 'Darwin', 'arch': 'arm64'}, 'sha256': '0c46f95888c2cc44ccfd271e1c830434a5c2feb453717260326694b884221980', 'cursor': 768, 'portions': [[{'batch': 0, 'start': 0, 'end': 192, 'roots': '50b250815a309a28cc3539562e68292854104c2ee48304f0c4decd791d308598'}], [{'batch': 0, 'start': 192, 'end': 384, 'roots': 'c8996a6eb8a44fa83779f867b9889b0de7dce3883a758b04a3ddd533c73e3445'}], [{'batch': 0, 'start': 384, 'end': 576, 'roots': '0948796930470692bf2f9a17fb50b0d4ba7597fc0faedf90d1622e87c978d0f1'}], [{'batch': 0, 'start': 576, 'end': 768, 'roots': '07af9aced8f62dad80b7c5450f1f6711ca8a6e4b5f1fc55bc11bbd344cac0660'}]], 'source': 16478818926}
+    old = json.loads((source/'checkpoint.json').read_bytes())
+    assert row['platform']=='Darwin' and row['arch']=='arm64' and row['case']=='candidate'
+    assert row['revision']=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50' and git('rev-parse','HEAD')=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50'
+    assert old['identity']==expected['identity'] and old['sha256']==expected['sha256']
+    identity=old['identity']
+    assert (identity['os'],identity['arch'])==('Darwin','arm64')
+    assert identity['plan']==row['project_cache']['plan_sha256'] and identity['report_index']==row['project_cache']['report_candidates']['index']
+    assert identity['issuer']==row['project_cache']['component_sha256'] and identity['pin']==row['pin'] and identity['base']==row['base']
+    assert disk_digest(source/'delta.tar.zst')==old['sha256']
+    before=inventory()
+    for name in old['removed']:
+        safe_output(name).unlink(missing_ok=True)
+    apply_delta(source/'delta.tar.zst',old['files'])
+    targets=plan['targets']
+    assert len(targets)==7301 and len(set(targets))==len(targets) and len(plan['programs'])==142
+    dest=tmp/'native-progress'
+    dest.mkdir()
+    state=expected['cursor']
+    if 'cursor' in old:
+        assert state==old['cursor'] and old['target']==row['revision']
+    else:
+        assert old['stage']==3 and old['prepare_portions']==expected['portions'] and state==768
+        for group in old['prepare_portions']:
+            part,=group
+            sequence=targets[part['start']:part['end']]
+            assert part['roots']==hashlib.sha256(('\n'.join(sequence)+'\n').encode()).hexdigest()
+
+    inherited=set(old['files'])
+    original_removed=set(old['removed'])
+    # The accepted previous checkpoint remains intact if the runner stops during the next native build.
+    packed=dest/'delta.tar.zst'
+    shutil.copyfile(source/'delta.tar.zst',packed)
+    (dest/'checkpoint.json').write_text(json.dumps(old))
+    start=monotonic()
+    steps=[]
+    while state<len(targets) and monotonic()-start<3*3600:
+        size=4 if not steps else 32
+        stop=min(len(targets),state+size)
+        selected=targets[state:stop]
+        name='LEAN_TARGETS='+' '.join(sorted(selected))
+        env=os.environ|dict(FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
+        with (out/'darwin-native-prepare.log').open('ab') as stream:
+            result=subprocess.run(['gtimeout','--kill-after=30s','75m','make','lean-report-prepare',name],env=env,stdout=stream,stderr=subprocess.STDOUT)
+        if result.returncode:
+            print('Native preparation stopped at',state,'status',result.returncode,flush=True)
+            break
+        after=inventory()
+        paths=(inherited & after.keys())|{n for n,value in after.items() if value!=before.get(n)}
+        removed=(original_removed | (before.keys()-after.keys()))-after.keys()
+        next_archive=tmp/'native-next.tar.zst'
+        write_delta(next_archive,paths)
+        digest=disk_digest(next_archive)
+        steps.append(dict(start=state,end=stop,roots=hashlib.sha256(json.dumps(selected,separators=(',',':')).encode()).hexdigest()))
+        record=dict(identity=identity,target=row['revision'],source=expected['source'],cursor=stop,prior_cursor=expected['cursor'],
+                    steps=steps,files=sorted(paths),removed=sorted(removed),sha256=digest,
+                    controller=os.environ['GITHUB_SHA'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'])
+        next_record=tmp/'native-next.json'
+        next_record.write_text(json.dumps(record,separators=(',',':')))
+        # The upload step runs only after this program exits.
+        next_archive.replace(packed)
+        next_record.replace(dest/'checkpoint.json')
+        state=stop
+        (out/'native-status.json').write_text(json.dumps({k:record[k] for k in ('cursor','run','controller','steps','sha256')}))
+        print('Darwin native preparation finished',state,'of',len(targets),'roots;',len(paths),'members',flush=True)
+    assert steps, 'no additional native roots finished'
+    raise SystemExit(0)
+
 """Import the portable Lean results associated with the same ordinary business sources."""
 
 def portable_outputs(checkpoint):
@@ -632,6 +704,7 @@ def prepare(out, row, save):
     save()
     if 'HISTORY_PREPARE_PHASE' in os.environ:
         stage_darwin_inputs(out,row,plan)
+        prepare_native_portion(out,row,plan)
     else:
         produce_current_reports(out,row,plan,save)
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))

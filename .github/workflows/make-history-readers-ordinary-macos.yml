@@ -112,20 +112,34 @@ jobs:
         merge-multiple: true
         digest-mismatch: error
     - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
-    - name: Run the public default with the ordinary environment
+    - name: Verify the previous native preparation on its immutable source
+      run: |
+        gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16478818926 | jq -e '.expired == false and .workflow_run.id == 48630913602 and .workflow_run.head_sha == "ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66" and .size_in_bytes == 145754444 and .digest == "sha256:97e059daced422dd357eecc0831bc777716510a7a7b5b0f3fd806680b597321b"'
+        git fetch --no-tags --depth=1 origin 734d5b9ea78d7490833dbd1e4c0dcb83f463c415
+        test "$(git diff --no-renames --name-only 734d5b9ea78d7490833dbd1e4c0dcb83f463c415 HEAD)" = Meta/current-admission/mise.toml
+    - name: Download the completed Darwin native checkpoint
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: '16478818926'
+        run-id: '48630913602'
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/native-input
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Prepare the next native report roots
       run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
     - uses: actions/upload-artifact@v6
       if: always()
       with:
-        name: make-history-readers-ordinary-${{ matrix.runner }}-${{ matrix.case }}
-        path: "${{ runner.temp }}/fixed-prefetch-result"
+        name: darwin-native-progress
+        path: ${{ runner.temp }}/native-progress
+        compression-level: 0
         if-no-files-found: error
         retention-days: 14
     - uses: actions/upload-artifact@v6
-      if: failure()
+      if: always()
       with:
-        name: ordinary-restored-scribe-default-bundles
-        path: "${{ runner.temp }}/native-default-bundles"
-        retention-days: 14
+        name: darwin-native-measurement
+        path: ${{ runner.temp }}/fixed-prefetch-result
         if-no-files-found: warn
-        compression-level: 1
+        retention-days: 14
