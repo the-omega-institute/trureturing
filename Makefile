@@ -232,11 +232,16 @@ check-fast:
 	@mise --quiet -C Meta/admission-check-fast exec http:trureturing-admission -- /usr/bin/env -C "$$PWD" trureturing-admission check-fast
 
 .PHONY: test-project
+ifeq ($(value TEST_PROJECT),tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj)
+test-project: project_test_profile := Meta/architecture-test-project
+else
+test-project: project_test_profile := Meta/admission-test-project
+endif
 test-project: export TRURETURING_PROJECT_TEST_PROJECT := $(value TEST_PROJECT)
 test-project: export TRURETURING_PROJECT_TEST_FILTER := $(value TEST_FILTER)
 test-project:
-	@version=$$(mise --quiet config get --file Meta/admission-test-project/mise.toml 'tools."http:trureturing-admission".version') && \
-	 mise --quiet -C Meta/admission-test-project exec "http:trureturing-admission@$$version" -- \
+	@version=$$(mise --quiet config get --file $(project_test_profile)/mise.toml 'tools."http:trureturing-admission".version') && \
+	 mise --quiet -C $(project_test_profile) exec "http:trureturing-admission@$$version" -- \
 	 /usr/bin/env $(project_test_env) -C "$$PWD" trureturing-admission project-test "$$TRURETURING_PROJECT_TEST_PROJECT" $(if $(value TEST_FILTER),--filter "$$TRURETURING_PROJECT_TEST_FILTER")
 
 test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
