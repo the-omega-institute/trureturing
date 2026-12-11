@@ -282,7 +282,7 @@ private theorem anchor_level_localization {I : Type*} {l : Filter I} {δ : ℝ}
       (continuous_snd.fst.add continuous_snd.snd).continuousOn hLim
       (fun q hq he => (hLevel q hq he).2)⟩
 
-private theorem finite_cap_anchor_floor {α β γ c : ℝ}
+theorem finite_cap_anchor_floor {α β γ c : ℝ}
     (hα : 0 < α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hGap : 0 < β + γ)
     (hc : c ∈ Ioc (0:ℝ) (1/2)) {z d : ℝ × ℝ} (hz : z ∈ depthTriangle 1)
     (hd : euclideanSquare d = 1) :
@@ -314,7 +314,7 @@ private theorem finite_cap_anchor_floor {α β γ c : ℝ}
     (normalizeCost_slice_smoothAt (mem_rationalDomain hc'' hz))]
   linarith
 
-private theorem depth_one_third_of_floor {α : ℝ} (hα : 0 < α)
+theorem depth_one_third_of_floor {α : ℝ} (hα : 0 < α)
     {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1)
     (hFloor : 3*α/(4*z.1^2*z.2) ≤ 5*α) : (1:ℝ)/3 ≤ z.1 := by
   have hDen : 0 < 4*z.1^2*z.2 := by
@@ -355,7 +355,7 @@ private theorem cap_sublevel_localization {ι : Type*} {l : Filter ι}
     filter_upwards [hB, hPoint] with x hx hy
     linarith only [hx.1, hy]
 
-private theorem physicalModulus_eq_hessian_inf {α β γ cap : ℝ}
+theorem physicalModulus_eq_hessian_inf {α β γ cap : ℝ}
     (hc : cap ∈ Ioc 0 1)
     (hBdd : BddBelow ((fun p => lineHessian (normalizeCost α β γ cap) p.1 p.2) ''
       cappedUnitDirections)) :
@@ -388,7 +388,7 @@ private theorem physicalModulus_eq_hessian_inf {α β γ cap : ℝ}
   change _ = m
   rw [optimalPhysicalModulus, hGreatest.csSup_eq, hNorm]
 
-private theorem physicalModulus_has_approximate_hessian_minimum {α β γ cap err : ℝ}
+theorem physicalModulus_has_approximate_hessian_minimum {α β γ cap err : ℝ}
     (hc : cap ∈ Ioc 0 1) (herr : 0 < err)
     (hBdd : BddBelow ((fun p => lineHessian (normalizeCost α β γ cap) p.1 p.2) ''
       cappedUnitDirections)) :
@@ -444,7 +444,7 @@ private theorem limitingHessian_mul_weights (a b c : ℝ) (z d : ℝ × ℝ) :
   unfold lineHessian
   exact iteratedDeriv_const_mul_field a _
 
-private theorem effective_weight_ratio {t : ℝ → ℝ}
+theorem effective_weight_ratio {t : ℝ → ℝ}
     (ht : ∀ᶠ ε : ℝ in 𝓝[>] 0, t ε ∈ Icc 0 1) :
     Tendsto (fun ε => ε * t ε) (𝓝[>] 0) (𝓝 0) ∧
       Tendsto (fun ε => ε / (1 + ε * t ε)) (𝓝[>] 0) (𝓝[>] 0) := by
@@ -468,15 +468,15 @@ private theorem effective_weight_ratio {t : ℝ → ℝ}
   · filter_upwards [ht, hE] with ε ht hε
     exact div_pos hε (by linarith [mul_nonneg hε.le ht.1])
 
-private noncomputable abbrev fourthRoot (x : ℝ) := Real.sqrt (Real.sqrt x)
+noncomputable abbrev fourthRoot (x : ℝ) := Real.sqrt (Real.sqrt x)
 
-private theorem fourthRoot_cont : Continuous fourthRoot :=
+theorem fourthRoot_cont : Continuous fourthRoot :=
   Real.continuous_sqrt.comp Real.continuous_sqrt
 
-private theorem fourthRoot_pos {x : ℝ} (hx : 0 < x) : 0 < fourthRoot x :=
+theorem fourthRoot_pos {x : ℝ} (hx : 0 < x) : 0 < fourthRoot x :=
   Real.sqrt_pos.2 (Real.sqrt_pos.2 hx)
 
-private theorem effective_weight_scale {t : ℝ → ℝ}
+theorem effective_weight_scale {t : ℝ → ℝ}
     (ht : ∀ᶠ ε : ℝ in 𝓝[>] 0, t ε ∈ Icc 0 1) :
     Tendsto (fun ε => fourthRoot (ε / (1 + ε * t ε)) / fourthRoot ε)
       (𝓝[>] 0) (𝓝 1) ∧
@@ -520,14 +520,14 @@ private theorem effective_weight_scale {t : ℝ → ℝ}
       simpa only [← pow_succ, show fourthRoot ε ^ 4 = ε from fourthRoot_pow_four hε.le, mul_one] using
         mul_le_mul_of_nonneg_left ht.2 hε.le
 
-private abbrev Sample := (ℝ × ℝ) × (ℝ × ℝ)
+abbrev Sample := (ℝ × ℝ) × (ℝ × ℝ)
 
-private noncomputable def hess (α β γ : ℝ) (p : Sample) :=
+noncomputable def hess (α β γ : ℝ) (p : Sample) :=
   lineHessian (limitingCost α β γ) p.1 p.2
 
-private noncomputable abbrev r₀ := fourthRoot (6/5 : ℝ)
+noncomputable abbrev r₀ := fourthRoot (6/5 : ℝ)
 
-private theorem hess_effective_weights {a ε t : ℝ} (hε : 0 < ε)
+theorem hess_effective_weights {a ε t : ℝ} (hε : 0 < ε)
     (ht : t ∈ Icc 0 1) {p : Sample} (hp : p ∈ cappedUnitDirections) :
     hess a (a*ε*t) (a*ε*(1-t)) p =
       (a * (1+ε*t)) * hess 1 0 (ε/(1+ε*t)) p := by
@@ -539,7 +539,7 @@ private theorem hess_effective_weights {a ε t : ℝ} (hε : 0 < ε)
   unfold hess
   rw [limitingHessian_gap_split hp.1, hAnchor, hGap, limitingHessian_mul_weights]
 
-private theorem weak_gap_application {a : ℝ} (ha : 0 < a) (t : ℝ → ℝ)
+theorem weak_gap_application {a : ℝ} (ha : 0 < a) (t : ℝ → ℝ)
     (ht : ∀ᶠ ε : ℝ in 𝓝[>] 0, t ε ∈ Icc 0 1) :
     let b := fun ε => a * ε * t ε
     let c := fun ε => a * ε * (1 - t ε)
@@ -623,7 +623,7 @@ private theorem zero_outer_hessian_nonneg {z : ℝ × ℝ}
   exact (by positivity : 0 ≤ 3 * (1:ℝ) * euclideanSquare d /
       (8 * z.2 ^ 2 * (z.2 - z.1))).trans h
 
-private theorem cap_perturbation_on_localized_family {I : Type*} {l : Filter I}
+theorem cap_perturbation_on_localized_family {I : Type*} {l : Filter I}
     {a capRatio : ℝ} (ha : 0 < a)
     {b g c s U : I → ℝ} {p : I → Sample}
     (hβ : Tendsto b l (𝓝 0)) (hc : Tendsto c l (𝓝 0)) (hU : Tendsto U l (𝓝 (4*a)))
@@ -735,7 +735,7 @@ private theorem cap_perturbation_on_localized_family {I : Type*} {l : Filter I}
   · linarith only [(abs_le.mp hScaled).1]
   · linarith only [(abs_le.mp hScaled).2]
 
-private theorem finite_cap_trial_tendsto {I : Type*} {l : Filter I}
+theorem finite_cap_trial_tendsto {I : Type*} {l : Filter I}
     {a : ℝ} (ha : 0 < a) {b g c : I → ℝ} {q : I → Sample}
     (hb : Tendsto b l (𝓝 0)) (hc : Tendsto c l (𝓝 0))
     (hZero : Tendsto (fun t => hess a (b t) (g t) (q t)) l (𝓝 (4*a)))
