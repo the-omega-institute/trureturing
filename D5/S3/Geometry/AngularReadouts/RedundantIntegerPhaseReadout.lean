@@ -31,6 +31,7 @@ private theorem centered_bezout {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
     simpa [a, b, hc.gcd_eq_one] using (Nat.gcd_eq_gcd_ab p q).symm
   let N : ℤ := (p : ℤ) + (q : ℤ)
   have hN : 0 < N := by dsimp [N]; omega
+  -- Shift along the kernel row so the difference lies in a centered residue interval.
   let t := a - b + N / 2
   let k := t / N
   let u := a - (q : ℤ) * k
@@ -47,7 +48,7 @@ private theorem centered_bezout {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
   · rw [hs, ← show N = (p : ℤ) + (q : ℤ) from rfl]
     have hlo := Int.emod_nonneg t hN.ne'
     have hhi := Int.emod_lt_of_pos t hN
-    rw [abs_le_iff] at *
+    have hhalf : |t % N - N / 2| ≤ N / 2 := abs_le.mpr ⟨by omega, by omega⟩
     omega
   · have hpu : ((p : ℤ) - 1) * u = (p : ℤ) * u - u := by ring
     have hqv : ((q : ℤ) - 1) * v = (q : ℤ) * v - v := by ring
@@ -57,9 +58,10 @@ private theorem centered_bezout {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
     · by_cases hv : v ≤ 0
       · rw [abs_of_nonneg hu, abs_of_nonpos hv, abs_of_nonneg (sub_nonneg.mpr (hv.trans hu))]
         ring
-      · have hpv := mul_nonneg hp' hu
+      · have hpu' := mul_nonneg hp' hu
         have hqv' := mul_nonneg hq' (le_of_not_ge hv)
-        have hu0 : u = 0 := by linarith only [hu, (show 1 ≤ v by omega), hpu, hqv, hpv, hqv', huv]
+        have hu0 : u = 0 := by
+          linarith only [hu, show 1 ≤ v by omega, hpu, hqv, hpu', hqv', huv]
         simp [hu0]
     · by_cases hv : 0 ≤ v
       · rw [abs_of_nonpos (le_of_not_ge hu), abs_of_nonneg hv,
@@ -69,21 +71,23 @@ private theorem centered_bezout {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
         have hqv' := mul_nonpos_of_nonneg_of_nonpos hq' (le_of_not_ge hv)
         linarith only [show u ≤ 0 by omega, show v ≤ 0 by omega, hpu, hqv, hpu', hqv', huv]
 
+private theorem norm_centered {r : ℝ} (hr : |r| ≤ 1 / 2) : ‖(r : UnitAddCircle)‖ = |r| :=
+  (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2 (by simpa using hr)
+
 private theorem norm_nat_smul_sub_int (m : ℕ) (r : ℝ) (b : ℤ) :
-    ‖m • (r : UnitAddCircle)‖ = ‖(((m : ℝ) * r - (b : ℝ)) : UnitAddCircle)‖ := by
+    ‖m • (r : UnitAddCircle)‖ = ‖(↑((m : ℝ) * r - (b : ℝ)) : UnitAddCircle)‖ := by
   have hb : ((b : ℝ) : UnitAddCircle) = 0 :=
     (AddCircle.coe_eq_zero_iff (1 : ℝ)).2 ⟨b, by simp [zsmul_eq_mul]⟩
   rw [AddCircle.coe_sub, hb, sub_zero, ← nsmul_eq_mul, AddCircle.coe_nsmul]
 
 private theorem bezout_bound {p q : ℕ} {u v : ℤ}
     (h : (p : ℤ) * u + (q : ℤ) * v = 1) (x : UnitAddCircle) :
-    ‖x‖ ≤ ((↑(|u| + |v|) : ℝ)) * max ‖p • x‖ ‖q • x‖ := by
+    ‖x‖ ≤ (↑(|u| + |v|) : ℝ) * max ‖p • x‖ ‖q • x‖ := by
   have recover : u • (p • x) + v • (q • x) = x := by
     simp only [← natCast_zsmul, ← mul_smul, ← add_smul, mul_comm u, mul_comm v, h, one_smul]
   calc
-    ‖x‖ ≤ ‖u • (p • x)‖ + ‖v • (q • x)‖ := by
-      rw [← recover] at ⊢
-      exact norm_add_le _ _
+    ‖x‖ = ‖u • (p • x) + v • (q • x)‖ := congrArg norm recover.symm
+    _ ≤ ‖u • (p • x)‖ + ‖v • (q • x)‖ := norm_add_le _ _
     _ ≤ ‖u‖ * ‖p • x‖ + ‖v‖ * ‖q • x‖ := add_le_add (norm_zsmul_le _ _) (norm_zsmul_le _ _)
     _ ≤ (‖u‖ + ‖v‖) * max ‖p • x‖ ‖q • x‖ := by
       rw [add_mul]
@@ -120,53 +124,53 @@ theorem coprime_pair_sharp_inverse_factor {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
     rw [huv', ← add_mul] at huv
     have hN₂' : 2 ≤ (p : ℤ) + (q : ℤ) := by omega
     have hd : (p : ℤ) + (q : ℤ) ∣ 1 := ⟨v, huv.symm⟩
-    have h := Int.natAbs_dvd_natAbs.mpr hd
-    rw [Int.natAbs_of_nonneg (by omega : 0 ≤ (p : ℤ) + (q : ℤ))] at h
-    exact (show ¬ ((p : ℤ) + (q : ℤ)).natAbs ∣ (1 : ℤ).natAbs by
-      have he := Nat.dvd_one.mp h
-      omega) (Int.natAbs_dvd_natAbs.mpr hd)
+    have he : ((p : ℤ) + (q : ℤ)).natAbs = 1 := Nat.dvd_one.mp (Int.natAbs_dvd_natAbs.mpr hd)
+    omega
   let r : ℝ := (s : ℝ) / N
   have hcenter' : (↑(|s|) : ℝ) / N ≤ 1 / 2 := by
     apply (div_le_iff₀ hN).2
-    have h : (2 : ℝ) * (↑(|s|) : ℝ) ≤ N := by exact_mod_cast hcenter
+    have h : (2 : ℝ) * (↑(|s|) : ℝ) ≤ (p : ℝ) + (q : ℝ) := by
+      exact_mod_cast hcenter
+    dsimp [N]
     linarith
   have hscale' : (1 : ℝ) / N ≤ 1 / 2 := (div_le_iff₀ hN).2 (by linarith)
-  have hnorm_small {z : ℝ} (hz : |z| ≤ 1 / 2) : ‖(z : UnitAddCircle)‖ = |z| :=
-    (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2 (by simpa using hz)
-  have hr : |r| = (↑(|s|) : ℝ) / N := by simp [r, abs_of_pos hN]
-  have huvReal : (p : ℝ) * (u : ℝ) + (q : ℝ) * (v : ℝ) = 1 := by exact_mod_cast huv
-  have hp_mul : (p : ℝ) * r - (-(v : ℤ) : ℤ) = 1 / N := by
-    change (p : ℝ) * ((s : ℝ) / N) - ((-v : ℤ) : ℝ) = 1 / N
-    rw [mul_div_assoc', sub_eq_iff_eq_add, eq_comm]
-    apply (eq_div_iff hN.ne').2
-    push_cast
-    dsimp [s, N]
-    field_simp
-    nlinarith only [huvReal]
+  have hr : |r| = (↑(|s|) : ℝ) / N := by
+    rw [show r = (s : ℝ) / N from rfl, abs_div, abs_of_pos hN, Int.cast_abs]
+  have hp_id : (p : ℤ) * s = 1 - ((p : ℤ) + (q : ℤ)) * v := by
+    dsimp [s]
+    linarith only [huv]
+  have hq_id : (q : ℤ) * s = ((p : ℤ) + (q : ℤ)) * u - 1 := by
+    dsimp [s]
+    linarith only [huv]
+  have hp_mul : (p : ℝ) * r - ((-v : ℤ) : ℝ) = 1 / N := by
+    have h : (p : ℝ) * (s : ℝ) = 1 - ((p : ℝ) + (q : ℝ)) * (v : ℝ) := by
+      exact_mod_cast hp_id
+    dsimp [r]
+    rw [mul_div_assoc', h, ← show N = (p : ℝ) + (q : ℝ) from rfl, sub_div,
+      mul_div_cancel_left₀ _ hN.ne', Int.cast_neg, sub_neg_eq_add, sub_add_cancel]
   have hq_mul : (q : ℝ) * r - (u : ℝ) = -(1 / N) := by
-    change (q : ℝ) * ((s : ℝ) / N) - (u : ℝ) = -(1 / N)
-    rw [mul_div_assoc', sub_eq_iff_eq_add, eq_comm]
-    apply (eq_div_iff hN.ne').2
-    push_cast
-    dsimp [s, N]
-    field_simp
-    nlinarith only [huvReal]
+    have h : (q : ℝ) * (s : ℝ) = ((p : ℝ) + (q : ℝ)) * (u : ℝ) - 1 := by
+      exact_mod_cast hq_id
+    dsimp [r]
+    rw [mul_div_assoc', h, ← show N = (p : ℝ) + (q : ℝ) from rfl, sub_div,
+      mul_div_cancel_left₀ _ hN.ne']
+    ring
   have hp_r : ‖p • (r : UnitAddCircle)‖ = 1 / N := by
-    rw [norm_nat_smul_sub_int p r (-v), hp_mul, hnorm_small, abs_of_pos hscale]
+    rw [norm_nat_smul_sub_int p r (-v), hp_mul, norm_centered, abs_of_pos hscale]
     rwa [abs_of_pos hscale]
   have hq_r : ‖q • (r : UnitAddCircle)‖ = 1 / N := by
-    rw [norm_nat_smul_sub_int q r u, hq_mul, hnorm_small, abs_neg, abs_of_pos hscale]
+    rw [norm_nat_smul_sub_int q r u, hq_mul, norm_centered, abs_neg, abs_of_pos hscale]
     rwa [abs_neg, abs_of_pos hscale]
-  have observe (m : ℕ) : ‖m • (|r| : UnitAddCircle)‖ = ‖m • (r : UnitAddCircle)‖ := by
+  have observe (m : ℕ) : ‖m • (↑|r| : UnitAddCircle)‖ = ‖m • (r : UnitAddCircle)‖ := by
     rcases abs_choice r with hr' | hr'
     · rw [hr']
     · rw [hr', AddCircle.coe_neg, smul_neg, norm_neg]
-  have hx_norm : ‖(|r| : UnitAddCircle)‖ = (↑(|s|) : ℝ) / N := by
-    rw [hr, hnorm_small, abs_of_nonneg (div_nonneg (by positivity) hN.le)]
+  have hx_norm : ‖(↑|r| : UnitAddCircle)‖ = (↑(|s|) : ℝ) / N := by
+    rw [hr, norm_centered, abs_of_nonneg (div_nonneg (by positivity) hN.le)]
     rwa [abs_of_nonneg (div_nonneg (by positivity) hN.le)]
   have least (C : ℝ) (h : ∀ x : UnitAddCircle, ‖x‖ ≤ C * max ‖p • x‖ ‖q • x‖) :
       (↑(|s|) : ℝ) ≤ C := by
-    have bound := h (|r| : UnitAddCircle)
+    have bound := h (↑|r| : UnitAddCircle)
     rw [hx_norm, observe p, observe q, hp_r, hq_r, max_self, div_eq_mul_inv, one_div] at bound
     exact (mul_le_mul_iff_of_pos_right (inv_pos.mpr hN)).1 bound
   refine ⟨u, v, huv, hcenter, hcost, ⟨⟨u, v, huv, hcost⟩, ?_⟩, ⟨⟨by positivity, ?_⟩, ?_⟩, ?_⟩
@@ -178,7 +182,7 @@ theorem coprime_pair_sharp_inverse_factor {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
   · exact fun C h => least C h.2
   · change (↑((↑(|s|) : ℝ) / N) : UnitAddCircle) ≠ 0 ∧ _
     rw [← hr]
-    refine ⟨?_, hx_norm, (observe p).trans hp_r, (observe q).trans hq_r⟩
+    refine ⟨?_, hx_norm.trans hr.symm, (observe p).trans hp_r, (observe q).trans hq_r⟩
     intro hx
     have hs_pos : (0 : ℝ) < (↑(|s|) : ℝ) := by exact_mod_cast abs_pos.mpr hs
     rw [hx, norm_zero] at hx_norm
@@ -219,14 +223,13 @@ private theorem three_readout_bound (x : UnitAddCircle) :
   have hr : |r| ≤ 1 / 2 := by
     have hm := (AddCircle.equivIco (1 : ℝ) (-(1 / 2)) x).2
     exact abs_le.2 ⟨hm.1, by linarith [hm.2]⟩
-  have norm_r : ‖(r : UnitAddCircle)‖ = |r| :=
-    (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2 (by simpa using hr)
-  rw [← hx, norm_r]
-  rcases lt_trichotomy r 0 with hneg | rfl | hpos
+  rw [← hx, norm_centered hr]
+  rcases lt_trichotomy r 0 with hneg | hzero | hpos
   · have he := three_readout_bound_pos (neg_pos.mpr hneg) (by rwa [abs_of_neg hneg] at hr)
     simpa only [abs_of_neg hneg, AddCircle.coe_neg, smul_neg, norm_neg] using he
-  · simp [AddCircle.coe_zero]
-  · exact (abs_of_pos hpos).symm ▸ three_readout_bound_pos hpos (by rwa [abs_of_pos hpos] at hr)
+  · simp [hzero]
+  · rw [abs_of_pos hpos] at hr ⊢
+    exact three_readout_bound_pos hpos hr
 
 private theorem three_row_cost {a b c : ℤ} (h : 3 * a + 5 * b + 7 * c = 1) :
     3 ≤ |a| + |b| + |c| := by
@@ -236,9 +239,16 @@ private theorem three_row_cost {a b c : ℤ} (h : 3 * a + 5 * b + 7 * c = 1) :
     · rw [abs_of_neg hz]
       omega
   have hodd : (|a| + |b| + |c|) % 2 = 1 := by
-    omega [parity a, parity b, parity c]
+    have ha := parity a
+    have hb := parity b
+    have hc := parity c
+    omega
   by_contra! hlt
-  have hone : |a| + |b| + |c| = 1 := by omega [abs_nonneg a, abs_nonneg b, abs_nonneg c]
+  have hone : |a| + |b| + |c| = 1 := by
+    have ha := abs_nonneg a
+    have hb := abs_nonneg b
+    have hc := abs_nonneg c
+    omega
   rw [abs_eq_max_neg, abs_eq_max_neg, abs_eq_max_neg] at hone
   omega
 
@@ -252,20 +262,18 @@ theorem three_five_seven_sharp_inverse_factor :
     x ≠ 0 ∧ ‖x‖ = 2 / 5 ∧ ‖3 • x‖ = 1 / 5 ∧ ‖5 • x‖ = 0 ∧ ‖7 • x‖ = 1 / 5 := by
   let r : ℝ := 2 / 5
   let x : UnitAddCircle := (r : UnitAddCircle)
-  have hnorm {z : ℝ} (hz : |z| ≤ 1 / 2) : ‖(z : UnitAddCircle)‖ = |z| :=
-    (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2 (by simpa using hz)
-  have hx : ‖x‖ = 2 / 5 := by rw [hnorm] <;> norm_num [r]
+  have hx : ‖x‖ = 2 / 5 := by rw [norm_centered] <;> norm_num [r]
   have h₃ : ‖3 • x‖ = 1 / 5 := by
     rw [norm_nat_smul_sub_int 3 r 1]
     norm_num [r]
-    rw [hnorm] <;> norm_num
+    rw [norm_centered] <;> norm_num
   have h₅ : ‖5 • x‖ = 0 := by
     rw [norm_nat_smul_sub_int 5 r 2]
     norm_num [r, AddCircle.coe_zero]
   have h₇ : ‖7 • x‖ = 1 / 5 := by
     rw [norm_nat_smul_sub_int 7 r 3]
     norm_num [r]
-    rw [hnorm] <;> norm_num
+    rw [norm_centered] <;> norm_num
   have hx0 : x ≠ 0 := by
     intro h
     rw [h, norm_zero] at hx
