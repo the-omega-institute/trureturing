@@ -18,12 +18,6 @@ inputs:
   require-existing-index:
     description: Use the prior index layout for a short push publication
     default: 'false'
-  sharded-adoption:
-    description: Search for sharded PR preparation artifacts in addition to native preparations
-    default: 'false'
-  require-pr-opt-in:
-    description: Search for PR preparation artifacts only if the open PR currently has the preparation label
-    default: 'false'
   kind:
     description: Publication to build or restore (compiler or report). Omit for ordinary combined restoration.
   targets:
@@ -65,10 +59,6 @@ outputs:
     description: Name of the packed PR preparation artifact
   artifact_path:
     description: Directory containing the packed PR preparation artifact
-  adopted:
-    description: Whether a matching PR preparation was installed
-  sharded:
-    description: Whether the adopted preparation was assembled from project shards
 runs:
   using: node24
   main: run.mjs

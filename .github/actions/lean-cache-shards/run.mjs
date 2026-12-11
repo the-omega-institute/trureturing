@@ -23,7 +23,6 @@ const targetsFile = process.env['INPUT_TARGETS-FILE'];
 const anchor = process.env.INPUT_ANCHOR;
 const resumeAfterAttempt = process.env['INPUT_RESUME-AFTER-ATTEMPT'] || '';
 const requireComplete = process.env['INPUT_REQUIRE-COMPLETE'] === 'true';
-const shardedAdoption = process.env['INPUT_SHARDED-ADOPTION'] === 'true';
 // A nested JavaScript action may inherit the enclosing composite's action path.
 const actionPath = dirname(fileURLToPath(import.meta.url));
 const targetArgs = targetsFile ? ['--targets-file', targetsFile] : targets.flatMap(target => ['--target', target]);
@@ -1108,12 +1107,6 @@ async function main() {
   }
   if (targetsFile && (targets.length || operation !== 'restore')) {
     throw new Error('a target file requires restore without inline targets');
-  }
-  if (operation === 'adopt-preparation') {
-    const args = shardedAdoption ? ['--cache-action', process.execPath, fileURLToPath(import.meta.url)] : [];
-    if (process.env['INPUT_REQUIRE-PR-OPT-IN'] === 'true') args.push('--require-pr-opt-in');
-    preparationCommand('adopt', args);
-    return;
   }
   if (operation === 'pack-preparation') {
     await packPreparation(join(process.env.RUNNER_TEMP, 'pr-preparation'));
