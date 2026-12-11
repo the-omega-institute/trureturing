@@ -301,11 +301,13 @@ private theorem left_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
   apply Fin.ext
   have hri := rotate_val (by omega : 0 < d.val) i
   have hrk : (finRotate w.k (lowerIndex d i)).val = i.val + 1 := by
-    rw [rotate_val (by have := w.minimum; omega)]
-    simp only [lowerIndex, Fin.val_mk]
-    have := i.isLt
-    have := d.isLt
-    rw [if_pos (by omega : i.val + 1 < w.k)]
+    have hh := rotate_val (by have := w.minimum; omega : 0 < w.k) (lowerIndex d i)
+    have hn : (lowerIndex d i).val + 1 < w.k := by
+      change i.val + 1 < w.k
+      have := i.isLt
+      have := d.isLt
+      omega
+    simpa only [hn, ↓reduceIte] using hh
   change (if (finRotate d.val i).val = 0 then d else
     lowerIndex d (finRotate d.val i)).val = _
   have hi := i.isLt
@@ -315,7 +317,7 @@ private theorem left_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
   · have hr : (finRotate d.val i).val = i.val + 1 := by
       simpa only [hnext, ↓reduceIte] using hri
     have hn : (finRotate d.val i).val ≠ 0 := by omega
-    simp only [hn, ↓reduceIte, lowerIndex, Fin.val_mk, hr]
+    simpa only [hn, ↓reduceIte, lowerIndex, Fin.val_mk] using hr
   · have hr : (finRotate d.val i).val = 0 := by
       simpa only [hnext, ↓reduceIte] using hri
     simp only [hr, ↓reduceIte]
