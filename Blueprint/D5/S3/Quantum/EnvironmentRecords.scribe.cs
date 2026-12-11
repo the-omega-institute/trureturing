@@ -1980,6 +1980,24 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy "
                     + "in nats. At maximal distance this makes the order (log D)/D necessary. "
                     + "The proof and formalization target are in request #1340.")))),
+            new DocumentBlock.Section(H("Hidden process differences under two local observations"), Blocks(
+                Paragraph(Text(
+                    "A channel family with common output dimension d can hide at most d²−d independent Hermitian "
+                    + "output differences under a bipartite isometric encoding. The differences are evaluated at the "
+                    + "same input and spanned over all input operators. A maximal matrix-rank code vector gives "
+                    + "an injective map into the joint range of the two local observations.")),
+                Paragraph(Text(
+                    "At equality the code admits an orthonormal basis with pairwise orthogonal supports on each "
+                    + "share. The channel family can attain this capacity exactly when its output populations "
+                    + "agree in some common orthonormal basis. The criterion applies to families of nonunital "
+                    + "channels. A qutrit example at the dimension bound fails the criterion even though it "
+                    + "contains no fully hidden logical qubit.")),
+                Paragraph(Text(
+                    "For qutrit outputs encoded into two qubits, the two local observations can hide the channel "
+                    + "family exactly when the whole difference space is real symmetric in one orthonormal qutrit "
+                    + "basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every "
+                    + "other excluded line gives a two-dimensional hidden space. Request #1975 records the "
+                    + "proofs for these two encoding regimes.")))),
             new DocumentBlock.Section(H("Conditional information cost of hidden channel separation"), Blocks(
                 Paragraph(Text(
                     "For arbitrary channels of input dimension D sharing the normalized paired Choi "
