@@ -40,7 +40,7 @@ internal sealed class SphericalDevelopingHolonomyDocument : IScribeDocumentDefin
             Describe.Lean(
                 DescribeId.Create("local-frame-order"),
                 DeclarationHandle.Create(Owner + ".base_link_order_two"),
-                H("Each of the four meridians has order two"),
+                H("The developing action of each meridian has order two"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("One circuit of the six-face link changes the frame for any initial sign assignment. Two consecutive circuits restore it."))),
