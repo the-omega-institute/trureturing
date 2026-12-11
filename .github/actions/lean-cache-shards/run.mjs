@@ -342,7 +342,7 @@ function matches(entries, key, version) {
 
 async function packPreparation(directory) {
   if (!anchor) throw new Error('sharded preparation requires a pinned history anchor');
-  const args = ['--directory', directory, '--anchor', anchor];
+  const args = ['--anchor', anchor];
   try {
     const { cache, cacheVersion } = await loadCacheClient();
     if (await fetchIndex(cache, cacheVersion, shardIdentity(), true)) {
@@ -351,7 +351,9 @@ async function packPreparation(directory) {
   } catch (error) {
     console.log('LEAN_ACTIONS_SHARDS prior layout unavailable: ' + error.message);
   }
-  preparationCommand('pack', args);
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', 'pack-preparation', workspace, directory, ...args], { stdio: 'inherit' });
 }
 
 async function digestFile(path) {
