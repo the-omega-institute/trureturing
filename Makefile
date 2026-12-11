@@ -539,7 +539,7 @@ deposit-proof-edges: export PROOF_TREE := $(if $(filter undefined,$(origin WORKT
 deposit-proof-edges: export PROOF_MODULE := $(value MODULE)
 deposit-proof-edges: export PROOF_JSON := $(value OUT_JSON)
 deposit-proof-edges:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- $(env_in_directory) "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"
 
 .PHONY: worktree-maintenance-status
 worktree-maintenance-status:
