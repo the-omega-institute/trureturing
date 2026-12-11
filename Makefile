@@ -766,3 +766,12 @@ clean-lanes:
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.' >/dev/null || :; \
 	exit "$$status"
 endif
+
+# Re-emit a prose-only correction and amend the unpublished research deposit.
+.PHONY: research-amend
+research-amend:
+ifneq ($(wildcard Meta/research-amend/mise.toml),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-amend exec http:trureturing-research-amend -- /usr/bin/env -C "$(CURDIR)" trureturing-research-amend "$(CURDIR)"
+else
+	@bash tools/scripts/agent/openproblem/op-land-amend.sh "$(CURDIR)"
+endif
