@@ -257,6 +257,113 @@ theorem rank_two_cubic_feasible (s : ℝ) (hs : 0≤s) (hs' : s≤1/32) :
   obtain ⟨h0,h1,h2,h3⟩ := scalar_margins s hs hs'
   exact block_psd _ _ _ _ _ hdn (hd.trans h0) (hd.trans h1) (hd.trans h2) (hd.trans h3)
 
+private theorem half_cubic_scalar_margins (s : ℝ) (hs : 0≤s) (hs' : s≤1/4096) :
+    let u := 1/2+s-19/4*s^3
+    let v := 3/2*s^2+13/4*s^3
+    let A : ℝ := (1-s)^2/2
+    let B : ℝ := (1+s)^2/2
+    let q : ℝ := 1-s^2
+    let e0 := u*(1-v)
+    let e1 := u*v
+    let e2 := (1-u)*v
+    let e3 := (1-u)*(1-v)
+    (99/80*s^3 ≤ B*e0+q*e3+A*e2-5/4+(1/2+s^3/2)) ∧
+    (99/80*s^3 ≤ B*e1+q*e0+A*e3-1/4) ∧
+    (99/80*s^3 ≤ B*e2+q*e1+A*e0-1/4) ∧
+    (99/80*s^3 ≤ B*e3+q*e2+A*e1-1/4) := by
+  dsimp
+  have p3 : 0≤s^3 := by positivity
+  have p4 : 0≤s^4 := by positivity
+  have p5 : 0≤s^5 := by positivity
+  have p6 : 0≤s^6 := by positivity
+  have p7 : 0≤s^7 := by positivity
+  have p8 : 0≤s^8 := by positivity
+  have h1 : s≤1 := by linarith
+  have d4 : s^4≤s^3/4096 := by nlinarith only [mul_le_mul_of_nonneg_left hs' p3]
+  have d5 : s^5≤s^3/4096 := (show s^5≤s^4 by nlinarith only [mul_le_mul_of_nonneg_left h1 p4]).trans d4
+  have d6 : s^6≤s^3/4096 := (show s^6≤s^5 by nlinarith only [mul_le_mul_of_nonneg_left h1 p5]).trans d5
+  have d7 : s^7≤s^3/4096 := (show s^7≤s^6 by nlinarith only [mul_le_mul_of_nonneg_left h1 p6]).trans d6
+  have d8 : s^8≤s^3/4096 := (show s^8≤s^7 by nlinarith only [mul_le_mul_of_nonneg_left h1 p7]).trans d7
+  have d3 : s^3≤1/4096 := by
+    have b2 : s^2≤s := by nlinarith only [mul_le_mul_of_nonneg_left h1 hs]
+    have b3 : s^3≤s^2 := by nlinarith only [mul_le_mul_of_nonneg_left h1 (sq_nonneg s)]
+    exact b3.trans (b2.trans hs')
+  refine ⟨?_,?_,?_,?_⟩
+  · nlinarith only [p3,p7,p8,d4,d5,d6]
+  · nlinarith only [d3,d4,p5,p6,d7,d8]
+  · nlinarith only [p3,p4,d5,d6,p7,p8]
+  · nlinarith only [p3,p4,p5,p6,d7,d8]
+
+/-- Actual two-spinor companion for the lower-latitude side. The coefficients on
+    all four Fourier modes are positive off balance, but the Fourier Gram has
+    rank two by a parity block construction. No averaging is used. -/
+theorem rank_two_half_cubic_feasible (s : ℝ) (hs : 0≤s) (hs' : s≤1/4096) :
+    physical ((1-s)/2) (1/2+s^3/2) := by
+  let u : ℝ := 1/2+s-19/4*s^3
+  let v : ℝ := 3/2*s^2+13/4*s^3
+  let a := Real.sqrt u*Real.sqrt (1-v)
+  let c := Real.sqrt (1-u)*Real.sqrt v
+  let e := Real.sqrt u*Real.sqrt v
+  let f := Real.sqrt (1-u)*Real.sqrt (1-v)
+  have hs2 : s^2≤s := by
+    nlinarith only [mul_le_mul_of_nonneg_left (show s≤1 by linarith) hs]
+  have hs3 : s^3≤s^2 := by
+    nlinarith only [mul_le_mul_of_nonneg_left (show s≤1 by linarith) (sq_nonneg s)]
+  have hu0 : 0≤u := by dsimp [u]; nlinarith only [hs3,hs2,hs']
+  have hu1 : 0≤1-u := by dsimp [u]; nlinarith only [hs',show 0≤s^3 by positivity]
+  have hv0 : 0≤v := by dsimp [v]; positivity
+  have hvsmall : v≤(99/80*s)^2 := by
+    dsimp [v]
+    nlinarith only [mul_le_mul_of_nonneg_left hs' (sq_nonneg s),sq_nonneg s]
+  have hv1 : 0≤1-v := by
+    have h : (99/80*s)^2≤(99/80)^2 * s := by nlinarith only [hs2]
+    linarith
+  have aa : a^2=u*(1-v) := by dsimp [a]; rw [mul_pow, Real.sq_sqrt hu0, Real.sq_sqrt hv1]
+  have ca : c^2=(1-u)*v := by dsimp [c]; rw [mul_pow, Real.sq_sqrt hu1, Real.sq_sqrt hv0]
+  have ea : e^2=u*v := by dsimp [e]; rw [mul_pow, Real.sq_sqrt hu0, Real.sq_sqrt hv0]
+  have fa : f^2=(1-u)*(1-v) := by
+    dsimp [f]; rw [mul_pow, Real.sq_sqrt hu1, Real.sq_sqrt hv1]
+  have cross : a*c=e*f := by dsimp [a,c,e,f]; ring
+  have sum : a^2+c^2+e^2+f^2=1 := by rw [aa,ca,ea,fa]; ring
+  have hac0 : 0≤a*c := by positivity
+  have hprod : u*(1-u)≤1/4 := by nlinarith only [sq_nonneg (u-1/2)]
+  have hvu : v*(1-v)≤v := by nlinarith only [sq_nonneg v]
+  have hsq : (a*c)^2≤(99/160*s)^2 := by
+    rw [mul_pow,aa,ca]
+    have hA := mul_le_mul_of_nonneg_right hprod (mul_nonneg hv0 hv1)
+    nlinarith only [hA,hvu,hvsmall]
+  have ac : a*c≤99/160*s := by
+    by_contra! h
+    have hh := mul_pos (sub_pos.mpr h) (show 0<a*c+99/160*s by linarith)
+    nlinarith only [hh,hsq]
+  have hdn : 0≤2*s^2*a*c := by positivity
+  have hd : 2*s^2*a*c≤99/80*s^3 := by
+    nlinarith only [mul_le_mul_of_nonneg_left ac (sq_nonneg s)]
+  refine ⟨spinA a c,spinD e f,physical_diag a c e f sum cross,?_⟩
+  let b := (1-s)/2
+  let t := 1/2+s^3/2
+  let A := (1-s)^2/2
+  let B := (1+s)^2/2
+  let q := 1-s^2
+  have hA : 2*b^2=A := by dsimp [A,b]; ring
+  have hB : 2*(1-b)^2=B := by dsimp [B,b]; ring
+  have hq : 4*b*(1-b)=q := by dsimp [b,q]; ring
+  have heq : (B+A-q)*a*c=2*s^2*a*c := by dsimp [A,B,q]; ring
+  have eq : calibrated b t (comp (spinA a c) (spinD e f)) =
+      block (B*a^2+q*f^2+A*c^2-5/4+t) (B*e^2+q*a^2+A*f^2-1/4)
+        (B*c^2+q*e^2+A*a^2-1/4) (B*f^2+q*c^2+A*e^2-1/4) (2*s^2*a*c) := by
+    funext i j
+    have H := matrix_modes b t a c e f cross i j
+    dsimp only at H
+    rw [hA,hB,hq,heq] at H
+    exact H
+  change Positive (calibrated b t (comp (spinA a c) (spinD e f)))
+  rw [eq,aa,ca,ea,fa]
+  obtain ⟨h0,h1,h2,h3⟩ := half_cubic_scalar_margins s hs hs'
+  exact block_psd _ _ _ _ _ hdn (hd.trans h0) (hd.trans h1) (hd.trans h2) (hd.trans h3)
+
+
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.rank_two_cubic_feasible
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.rank_two_half_cubic_feasible
