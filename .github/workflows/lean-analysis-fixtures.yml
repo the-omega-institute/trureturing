@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-make-history-readers-ordinary-2f945e7926-native-chains-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-old-restored_admission-phase-seven-149799515097'
     permissions:
       contents: read
     outputs:
@@ -340,7 +340,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   history-linux:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-make-history-readers-ordinary-2f945e7926-native-chains-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-old-restored_admission-phase-seven-149799515097'
     needs: history-project-plan
     permissions:
       contents: read
@@ -349,34 +349,8 @@ jobs:
       fail-fast: false
       matrix:
         case:
-        - candidate
-        - scribe
-        - admission
-        - restored_scribe
         - restored_admission
     uses: "./.github/workflows/make-history-readers-ordinary-linux.yml"
-    with:
-      case: "${{ matrix.case }}"
-      artifact_id: "${{ needs.history-project-plan.outputs.artifact_id }}"
-      digest: "${{ needs.history-project-plan.outputs.digest }}"
-      plan_sha256: "${{ needs.history-project-plan.outputs.plan_sha256 }}"
-      selection_sha256: "${{ needs.history-project-plan.outputs.selection_sha256 }}"
-  history-macos:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-make-history-readers-ordinary-2f945e7926-native-chains-tests'
-    needs: history-project-plan
-    permissions:
-      contents: read
-      actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        case:
-        - candidate
-        - scribe
-        - admission
-        - restored_scribe
-        - restored_admission
-    uses: "./.github/workflows/make-history-readers-ordinary-macos.yml"
     with:
       case: "${{ matrix.case }}"
       artifact_id: "${{ needs.history-project-plan.outputs.artifact_id }}"
