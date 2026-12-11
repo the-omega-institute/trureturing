@@ -85,11 +85,11 @@ internal sealed class MirrorLargeConjugateDocument : IScribeDocumentDefinition
                         "Its other roots are two pairs of non-real conjugates, about -0.17704 +- 1.03221 i of modulus about 1.04729 and about -0.47166 +- 0.54232 i of modulus about 0.71873. " +
                         "With mu the first pair, Im mu != 0 and 2 lam, about 0.26147, is at most |mu|, so every hypothesis except |mu| >= 3 holds. " +
                         "The rational start 14/5 is not on the trivial list, since 4 (-2)^k (14/5 - 1) = 14/5 + 2 would give (-2)^k = 2/3, and it reaches 2 at step eleven, through the steps corner, central, corner, corner, central, corner, corner, corner, central, corner, corner " +
-                        "(points about 2.8, 0.10459, 18.1223, 2.10779, 0.014092, 140.925, 18.1626, 2.11306, 0.014781, 134.310, 17.2979, 2). " +
+                        "(points about 2.8, 0.10459, 18.1223, 2.10779, 0.014092, 140.925, 18.1626, 2.11306, 0.014781, 134.310, 17.2979, 2). The first step is a corner step, so the positive rational multiple (4/5) lam of lam reaches 2 in ten steps. " +
                         "This example was checked in exact arithmetic in Q[x] / (f) and is not compile-checked. " +
                         "The constant 3 is not optimal for the method: the same argument with two other discs reaches about 2.261, (5 - sqrt 2) / (3 - sqrt 2), where the central factor drops to 1; the optimal constant for the statement is not known.")),
                     Paragraph(Text(
-                        "2 lam <= |mu| is used to force the first two steps to be central and then corner. Whether the statement holds without it, which concerns lam >= |mu| / 2 >= 3/2 and lies outside the subdivision range 0 < lam < 1, is not known. A small search, which is not a proof, found no example with a non-real conjugate of modulus at least 3 and 2 lam > |mu|."))),
+                        "2 lam <= |mu| is used to force the first two steps to be central and then corner. Whether the statement holds without it, which concerns lam >= |mu| / 2 >= 3/2 and lies outside the subdivision range 0 < lam < 1, is not known. A search over all words of at most nine backward steps from 1 or 2 and all rational starts a / b with b at most 8 and a at most 6 b found no example with a non-real conjugate of modulus at least 3 and 2 lam > |mu|; this is not a proof."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-large-conjugate-classification"),
