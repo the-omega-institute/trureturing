@@ -21,6 +21,8 @@ import Mathlib.Tactic.Ring
 open scoped Matrix
 open Matrix
 
+
+
 namespace D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
 
 def cyclicTransport (x y z : ℂ) := x*z*(star y)^2
@@ -446,3 +448,198 @@ theorem pauli_negative_match_impossible {a b c : Fin 3 → ℝ}
 #print axioms physical_negative_match_impossible
 #print axioms negative_match_impossible
 end D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+noncomputable def H (x y z : ℝ) : ℝ := (x*z-x*y-y*z)/2
+
+def edge (h k : ℝ) : ℂ := ⟨h,k⟩
+
+def recordedFlip (h k k' : ℝ) (d t : ℂ) : Prop :=
+  d * (edge h k' * star (edge h k)) = t ∧
+  d * (star (edge h k') * edge h k) = t
+
+private theorem orientation_agreement {h k k' : ℝ} {d t : ℂ}
+    (hd : d ≠ 0) (hh : h ≠ 0) (f : recordedFlip h k k' d t) : k'=k := by
+  have hIm := congrArg Complex.im (mul_left_cancel₀ hd (f.1.trans f.2.symm))
+  simp only [edge, Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im] at hIm
+  have hh' : h*(k'-k)=0 := by linarith only [hIm]
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hh').resolve_left hh)
+
+/-- Positive Born data cannot hide a sign mismatch in all cyclic real slots. -/
+theorem orientation_agreement_from_born {x y z k k' : ℝ} {d₀ d₁ t₀ t₁ : ℂ}
+    (hy : 0<y) (hz : 0<z) (hd₀ : d₀≠0) (hd₁ : d₁≠0)
+    (f₀ : recordedFlip (H x y z) k k' d₀ t₀)
+    (f₁ : recordedFlip (H y z x) k k' d₁ t₁) : k'=k := by
+  by_cases hh : H x y z = 0
+  · have hn : H y z x ≠ 0 := by
+      intro hw
+      have he : H x y z + H y z x = -(y*z) := by unfold H; ring
+      linarith [mul_pos hy hz]
+    exact orientation_agreement hd₁ hn f₁
+  · exact orientation_agreement hd₀ hh f₀
+
+private theorem cross_product (h k : ℝ) :
+    edge h k * star (edge h k) = ((h*h+k*k : ℝ) : ℂ) := by
+  apply Complex.ext <;> simp [edge, Complex.mul_re, Complex.mul_im, Complex.star_def]
+  ring
+
+/-- The two actual oriented loops with aligned cross factors have the same
+left factor; opposite physical Bargmann loops are conjugates. -/
+theorem internal_real_from_full_opposite {h k q : ℝ} {d t : ℂ}
+    (hk : k ≠ 0) (he : k*k = q*q)
+    (f : d*(edge h k*star (edge h k))=t)
+    (g : d*(edge h q*star (edge h q))=star t) : d.im=0 := by
+  have hp : 0<h*h+k*k := add_pos_of_nonneg_of_pos (mul_self_nonneg _) (mul_self_pos.mpr hk)
+  rw [cross_product] at f g
+  rw [← he, ← f] at g
+  have hh := congrArg Complex.im g
+  simp only [Complex.star_def, Complex.conj_im, Complex.mul_im,
+    Complex.ofReal_im, Complex.ofReal_re, mul_zero, zero_add] at hh
+  have hh' : d.im*(h*h+k*k)=0 := by linarith only [hh]
+  exact (mul_eq_zero.mp hh').resolve_right hp.ne'
+
+/-- Strict active bipartite 2+2: the genuine fixed RHS, with both active
+cross factors Galois-toggled and the inactive internal edge untoggled,
+forces the actual internal Heron imaginary part to vanish. -/
+theorem actual_oriented_loops_force_internal_degeneracy
+    {x y z k k' q q' : ℝ} {d₀ d₁ t₀ t₁ s₁ : ℂ}
+    (hy : 0<y) (hz : 0<z) (hk : k≠0) (he : k*k=q*q)
+    (hd₀ : d₀≠0) (hd₁ : d₁≠0)
+    (f₀ : recordedFlip (H x y z) k k' d₀ t₀)
+    (f₁ : recordedFlip (H y z x) k k' d₁ t₁)
+    (g₀ : recordedFlip (H x y z) q q' d₀ (star t₀))
+    (g₁ : recordedFlip (H y z x) q q' d₁ s₁) : d₀.im=0 := by
+  have hf := orientation_agreement_from_born hy hz hd₀ hd₁ f₀ f₁
+  have hg := orientation_agreement_from_born hy hz hd₀ hd₁ g₀ g₁
+  exact internal_real_from_full_opposite hk he (hf ▸ f₀.1) (hg ▸ g₀.1)
+
+theorem actual_oriented_heron_nondegenerate_impossible
+    {x y z k k' q q' : ℝ} {d₀ d₁ t₀ t₁ s₁ : ℂ}
+    (hy : 0<y) (hz : 0<z) (hk : k≠0)
+    (hnk : (H x y z)^2+k^2=x*y^2*z) (hnq : (H x y z)^2+q^2=x*y^2*z)
+    (hd₀ : d₀≠0) (hd₁ : d₁≠0) (hInternal : d₀.im≠0)
+    (f₀ : recordedFlip (H x y z) k k' d₀ t₀)
+    (f₁ : recordedFlip (H y z x) k k' d₁ t₁)
+    (g₀ : recordedFlip (H x y z) q q' d₀ (star t₀))
+    (g₁ : recordedFlip (H y z x) q q' d₁ s₁) : False := by
+  have he : k*k=q*q := by nlinarith only [hnk,hnq]
+  exact hInternal (actual_oriented_loops_force_internal_degeneracy hy hz hk he hd₀ hd₁ f₀ f₁ g₀ g₁)
+
+#print axioms actual_oriented_heron_nondegenerate_impossible
+
+#print axioms orientation_agreement_from_born
+#print axioms internal_real_from_full_opposite
+#print axioms actual_oriented_loops_force_internal_degeneracy
+
+
+def crossC (u v : ℂ) := u * star v
+def crossD (u v w : ℂ) := crossC u v * star (crossC v w)
+
+theorem crossD_reverse (u v w : ℂ) :
+    crossD (star u) (star v) (star w) = star (crossD u v w) := by
+  simp [crossD,crossC]
+abbrev Closed (u v w : ℂ) := crossC u v + crossC v w + crossC w u = 0
+
+private theorem crossC_norm (u v : ℂ) :
+    Complex.normSq (crossC u v) = Complex.normSq u * Complex.normSq v := by
+  simp [crossC, Complex.star_def, Complex.normSq_mul]
+
+theorem crossD_real {u v w : ℂ} (f : Closed u v w) :
+    (crossD u v w).re = H (Complex.normSq u) (Complex.normSq v) (Complex.normSq w) := by
+  have fu : crossC w u = -(crossC u v + crossC v w) := by linear_combination f
+  have hn := congrArg Complex.normSq fu
+  rw [Complex.normSq_neg,Complex.normSq_add,crossC_norm,crossC_norm,crossC_norm] at hn
+  unfold crossD H
+  rw [Complex.star_def]
+  linarith only [hn]
+
+theorem crossD_im_cyclic {u v w : ℂ} (f : Closed u v w) :
+    (crossD v w u).im = (crossD u v w).im := by
+  have fu : crossC w u = -(crossC u v + crossC v w) := by linear_combination f
+  unfold crossD
+  rw [fu]
+  simp [Complex.star_def, Complex.mul_im]
+  ring
+
+theorem crossD_norm (u v w : ℂ) :
+    Complex.normSq (crossD u v w) =
+      Complex.normSq u * (Complex.normSq v)^2 * Complex.normSq w := by
+  simp [crossD,Complex.star_def,Complex.normSq_mul,crossC_norm]
+  ring
+
+structure BornCross (x y z : ℝ) where
+  u : ℂ
+  v : ℂ
+  w : ℂ
+  nx : Complex.normSq u=x
+  ny : Complex.normSq v=y
+  nz : Complex.normSq w=z
+  closure : Closed u v w
+
+def BornCross.f₀ {x y z : ℝ} (B : BornCross x y z) := crossD B.u B.v B.w
+def BornCross.f₁ {x y z : ℝ} (B : BornCross x y z) := crossD B.v B.w B.u
+
+theorem BornCross.f₀_eq {x y z : ℝ} (B : BornCross x y z) :
+    B.f₀ = edge (H x y z) B.f₀.im := by
+  apply Complex.ext
+  · simpa only [BornCross.f₀,edge,B.nx,B.ny,B.nz] using crossD_real B.closure
+  · rfl
+
+theorem BornCross.f₁_eq {x y z : ℝ} (B : BornCross x y z) :
+    B.f₁ = edge (H y z x) B.f₀.im := by
+  apply Complex.ext
+  · have hc : Closed B.v B.w B.u := by linear_combination B.closure
+    simpa only [BornCross.f₁,edge,B.nx,B.ny,B.nz] using crossD_real hc
+  · exact crossD_im_cyclic B.closure
+
+theorem BornCross.f₀_norm {x y z : ℝ} (B : BornCross x y z) :
+    (H x y z)^2+B.f₀.im^2=x*y^2*z := by
+  have h := crossD_norm B.u B.v B.w
+  rw [B.nx,B.ny,B.nz] at h
+  change Complex.normSq B.f₀ = _ at h
+  conv at h => lhs; rw [B.f₀_eq]
+  simpa [Complex.normSq_apply,edge,pow_two] using h
+
+/-- Both equations are for the same observed triangle: the second is the
+image under a sector-fixed flip of both active-edge factors. -/
+def phaseFlip (a b d t : ℂ) : Prop :=
+  d*(b*star a)=t ∧ d*(star b*a)=t
+
+/-- Direct actual-overlap endpoint for the strict active 2+2 chart.
+The d terms are actual internal overlap transports; star t0 is the
+opposed literal-Pauli Bargmann readout. -/
+theorem literal_cross_overlaps_force_internal_degeneracy
+    {x y z : ℝ} (P R Q S : BornCross x y z) {d₀ d₁ t₀ t₁ s₁ : ℂ}
+    (hy : 0<y) (hz : 0<z) (hk : P.f₀.im≠0)
+    (hd₀ : d₀≠0) (hd₁ : d₁≠0)
+    (f₀ : phaseFlip P.f₀ R.f₀ d₀ t₀)
+    (f₁ : phaseFlip P.f₁ R.f₁ d₁ t₁)
+    (g₀ : phaseFlip Q.f₀ S.f₀ d₀ (star t₀))
+    (g₁ : phaseFlip Q.f₁ S.f₁ d₁ s₁) : d₀.im=0 := by
+  have he : P.f₀.im*P.f₀.im = Q.f₀.im*Q.f₀.im := by
+    nlinarith only [P.f₀_norm,Q.f₀_norm]
+  have ff₀ : recordedFlip (H x y z) P.f₀.im R.f₀.im d₀ t₀ := by
+    unfold phaseFlip at f₀
+    rw [P.f₀_eq,R.f₀_eq] at f₀
+    exact f₀
+  have ff₁ : recordedFlip (H y z x) P.f₀.im R.f₀.im d₁ t₁ := by
+    unfold phaseFlip at f₁
+    rw [P.f₁_eq,R.f₁_eq] at f₁
+    exact f₁
+  have gg₀ : recordedFlip (H x y z) Q.f₀.im S.f₀.im d₀ (star t₀) := by
+    unfold phaseFlip at g₀
+    rw [Q.f₀_eq,S.f₀_eq] at g₀
+    exact g₀
+  have gg₁ : recordedFlip (H y z x) Q.f₀.im S.f₀.im d₁ s₁ := by
+    unfold phaseFlip at g₁
+    rw [Q.f₁_eq,S.f₁_eq] at g₁
+    exact g₁
+  exact actual_oriented_loops_force_internal_degeneracy hy hz hk he hd₀ hd₁ ff₀ ff₁ gg₀ gg₁
+
+#print axioms crossD_real
+#print axioms crossD_im_cyclic
+#print axioms crossD_norm
+#print axioms literal_cross_overlaps_force_internal_degeneracy
+
+end D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
