@@ -251,7 +251,7 @@ private theorem attaining_host (d : ℕ) [NeZero d] :
 theorem result (d : ℕ) (hd : 3 ≤ d) :
     letI : NeZero d := ⟨by omega⟩
     (completeGraph (Fin d)).maxDegree = d - 1 ∧
-    (∀ {A : Type u} [AddCommGroup A] [Finite A] (S : Finset A),
+    (∀ {A : Type u} [AddCommGroup A] (S : Finset A),
       0 ∉ S → (∀ s ∈ S, -s ∈ S) → S.card = d →
       ∀ {V : Type v} [Fintype V] {G : SimpleGraph V}, G.Connected →
         (G ↪g addCayley (S : Set A)) → (completeGraph (Fin d) ↪g G) →
@@ -264,7 +264,7 @@ theorem result (d : ℕ) (hd : 3 ≤ d) :
       Fintype.card (ZMod d × ZMod 2) = 2 * d) := by
   let : NeZero d := ⟨by omega⟩
   refine ⟨by rw [maxDegree_top, Fintype.card_fin], ?_, attaining_host d⟩
-  intro A _ _ S hzero hneg hS V _ G hG e clique
+  intro A _ S hzero hneg hS V _ G hG e clique
   exact card_le_two_mul hd S hzero hneg hS hG e clique
 
 end D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaCliqueDegree

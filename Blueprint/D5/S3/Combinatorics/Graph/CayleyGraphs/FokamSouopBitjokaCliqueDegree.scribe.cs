@@ -11,8 +11,8 @@ internal sealed class FokamSouopBitjokaCliqueDegreeDocument : IScribeDocumentDef
     private const string Problem = "fokam-souop-bitjoka-2026-clique-degree-forcing";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For every degree at least three, a clique gives a sharp order bound in finite abelian Cayley hosts.",
-        H("Clique degree forcing in finite abelian Cayley graphs"),
+        "For every degree at least three, a clique gives a sharp order bound in abelian Cayley hosts.",
+        H("Clique degree forcing in abelian Cayley graphs"),
         Blocks(Describe.Lean(
             DescribeId.Create("fokam-souop-bitjoka-clique-degree-forcing"),
             DeclarationHandle.Create("D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaCliqueDegree.result"),
@@ -24,8 +24,8 @@ internal sealed class FokamSouopBitjokaCliqueDegreeDocument : IScribeDocumentDef
                     + "and Cay(A,S) is the simple additive Cayley graph. Admissible(S) means that "
                     + "zero is excluded and the finite connection set is closed under negation. "
                     + "IndEmb denotes existence of an injection preserving and reflecting adjacency. "
-                    + "These are the conditions in Definition 2.1. Its degree is the cardinality of S, "
-                    + "which equals the degree at each vertex by translation.")),
+                    + "The cardinality of S equals the degree at each vertex by translation. "
+                    + "Specializing A to a finite abelian group gives the hosts in Definition 2.1.")),
                 Paragraph(Text("Let C be the labels of the clique and B its difference set. Then B contains "
                     + "zero, has size at least d, and lies in S with zero adjoined. For a difference x in B, "
                     + "the clique and its translate by x both fit in a translate of B. Their intersection "
@@ -60,7 +60,6 @@ internal sealed class FokamSouopBitjokaCliqueDegreeDocument : IScribeDocumentDef
                 Call("card", v), Sp, Le, Sp, order))));
         var bound = Bind(FormulaQuantifier.ForAll, "A", F.Id("Type"), Seq(
             OpenBracket, Call("AddCommGroup", a), CloseBracket, Sp,
-            OpenBracket, Call("Finite", a), CloseBracket, Sp,
             Bind(FormulaQuantifier.ForAll, "S", Call("Finset", a), Seq(
                 Call("Admissible", s), Sp, Rightarrow, Sp,
                 Call("card", s), Sp, Eq, Sp, d, Sp, Rightarrow, Sp, source))));

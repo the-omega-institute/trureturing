@@ -37,7 +37,7 @@ A connected graph on more than $2d$ vertices containing an induced $K_d$ and adm
 
 ## Evidence
 
-The Lean theorem `result` verifies $\Delta(K_d)=d-1$, the universal bound, and a connected degree-$d$ host of order $2d$ containing an induced $K_d$. In $\mathbb Z/d\mathbb Z\times\mathbb Z/2\mathbb Z$ the generators are the nonzero horizontal elements and $(0,1)$. The whole host embeds into itself. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaCliqueDegree.lean)
+The Lean theorem `result` verifies $\Delta(K_d)=d-1$ and bounds the order by $2d$ for finite connected graphs containing an induced $K_d$ and embedding as induced subgraphs into abelian Cayley graphs of degree $d$, including hosts on infinite abelian groups. The bound is attained by a connected host on $\mathbb Z/d\mathbb Z\times\mathbb Z/2\mathbb Z$ with the nonzero horizontal generators and $(0,1)$. The whole host embeds into itself. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaCliqueDegree.lean)
 
 ## Triage
 

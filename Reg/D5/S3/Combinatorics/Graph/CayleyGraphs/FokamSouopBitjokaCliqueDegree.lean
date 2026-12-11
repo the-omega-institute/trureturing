@@ -24,7 +24,7 @@ abbrev arena : Arena where
   Law R := ∀ (d : ℕ) (hd : 3 ≤ d),
     letI : NeZero d := ⟨by omega⟩
     (completeGraph (Fin d)).maxDegree = d - 1 ∧
-    (∀ {A : Type u} [AddCommGroup A] [Finite A] (S : Finset A),
+    (∀ {A : Type u} [AddCommGroup A] (S : Finset A),
       0 ∉ S → (∀ s ∈ S, -s ∈ S) → S.card = d →
       ∀ {V : Type v} [Fintype V] {G : SimpleGraph V}, G.Connected →
         (G ↪g addCayley (S : Set A)) → (completeGraph (Fin d) ↪g G) →

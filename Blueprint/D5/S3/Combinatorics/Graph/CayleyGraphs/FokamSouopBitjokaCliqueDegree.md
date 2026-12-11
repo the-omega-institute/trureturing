@@ -1,12 +1,12 @@
-# Clique degree forcing in finite abelian Cayley graphs
+# Clique degree forcing in abelian Cayley graphs
 
 ## Abstract
 
-For every degree at least three, a clique gives a sharp order bound in finite abelian Cayley hosts.
+For every degree at least three, a clique gives a sharp order bound in abelian Cayley hosts.
 
 **Theorem 1.1 (Sharp order bound and attainment).**
 
-$$\forall d \in \mathbb{N},\; 3 \le d \Rightarrow (\operatorname{maxDegree}\left(K\right) = d - 1 \land (\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{Finite}\left(A\right)] \forall S \in \operatorname{Finset}\left(A\right),\; \operatorname{Admissible}\left(S\right) \Rightarrow \operatorname{card}\left(S\right) = d \Rightarrow \forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] \forall G \in \operatorname{SimpleGraph}\left(V\right),\; \operatorname{Connected}\left(G\right) \Rightarrow \operatorname{IndEmb}\left(G, \operatorname{Cay}\left(A, S\right)\right) \Rightarrow \operatorname{IndEmb}\left(K, G\right) \Rightarrow \operatorname{card}\left(V\right) \le 2 \times d) \land (\exists S \in \operatorname{Finset}\left(P\right),\; \operatorname{Admissible}\left(S\right) \land \operatorname{card}\left(S\right) = d \land \operatorname{Connected}\left(\operatorname{Cay}\left(P, S\right)\right) \land \operatorname{Regular}\left(\operatorname{Cay}\left(P, S\right), d\right) \land \operatorname{IndEmb}\left(K, \operatorname{Cay}\left(P, S\right)\right) \land \operatorname{card}\left(P\right) = 2 \times d))$$
+$$\forall d \in \mathbb{N},\; 3 \le d \Rightarrow (\operatorname{maxDegree}\left(K\right) = d - 1 \land (\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] \forall S \in \operatorname{Finset}\left(A\right),\; \operatorname{Admissible}\left(S\right) \Rightarrow \operatorname{card}\left(S\right) = d \Rightarrow \forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] \forall G \in \operatorname{SimpleGraph}\left(V\right),\; \operatorname{Connected}\left(G\right) \Rightarrow \operatorname{IndEmb}\left(G, \operatorname{Cay}\left(A, S\right)\right) \Rightarrow \operatorname{IndEmb}\left(K, G\right) \Rightarrow \operatorname{card}\left(V\right) \le 2 \times d) \land (\exists S \in \operatorname{Finset}\left(P\right),\; \operatorname{Admissible}\left(S\right) \land \operatorname{card}\left(S\right) = d \land \operatorname{Connected}\left(\operatorname{Cay}\left(P, S\right)\right) \land \operatorname{Regular}\left(\operatorname{Cay}\left(P, S\right), d\right) \land \operatorname{IndEmb}\left(K, \operatorname{Cay}\left(P, S\right)\right) \land \operatorname{card}\left(P\right) = 2 \times d))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaCliqueDegree.result` (`✓ std3`). ∎
 
@@ -20,7 +20,7 @@ $$\forall d \in \mathbb{N},\; 3 \le d \Rightarrow (\operatorname{maxDegree}\left
 
 *Commentary.*
 
-Here K is the complete graph on d vertices, P is ZMod d × ZMod 2, and Cay(A,S) is the simple additive Cayley graph. Admissible(S) means that zero is excluded and the finite connection set is closed under negation. IndEmb denotes existence of an injection preserving and reflecting adjacency. These are the conditions in Definition 2.1. Its degree is the cardinality of S, which equals the degree at each vertex by translation.
+Here K is the complete graph on d vertices, P is ZMod d × ZMod 2, and Cay(A,S) is the simple additive Cayley graph. Admissible(S) means that zero is excluded and the finite connection set is closed under negation. IndEmb denotes existence of an injection preserving and reflecting adjacency. The cardinality of S equals the degree at each vertex by translation. Specializing A to a finite abelian group gives the hosts in Definition 2.1.
 
 Let C be the labels of the clique and B its difference set. Then B contains zero, has size at least d, and lies in S with zero adjoined. For a difference x in B, the clique and its translate by x both fit in a translate of B. Their intersection has at least d − 1 points. Two such intersections in C have a common point since 2(d − 1) > d. Subtracting the two corresponding clique labels yields closure of B under subtraction.
 
