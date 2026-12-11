@@ -98,6 +98,83 @@ private theorem outgoing_trace (w₁ w₂ : ℍ[ℝ]) (x : BlochVec)
   dsimp only
   rw [raw_product w₁ w₂ x h₁ h₂ hc, scale_blochMatrix, blochMatrix_trace, Complex.ofReal_re]
 
+open D5.S3.Geometry.Lorentz.QuaternionBoostFactor (ordered_norm_balance)
+
+private theorem qnorm_sq (q : ℍ[ℝ]) : Quaternion.normSq q = ‖q‖ ^ 2 := by
+  rw [Quaternion.normSq_eq_norm_mul_self, pow_two]
+
+private theorem xyz_norm_le (q : ℍ[ℝ]) : ‖xyz q‖ ≤ ‖q‖ := by
+  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  rw [← qnorm_sq, EuclideanSpace.real_norm_sq_eq, Quaternion.normSq_def', Fin.sum_univ_three]
+  change q.imI ^ 2 + q.imJ ^ 2 + q.imK ^ 2 ≤ q.re ^ 2 + q.imI ^ 2 + q.imJ ^ 2 + q.imK ^ 2
+  linarith [sq_nonneg q.re]
+
+/-- A strict trace margin over the closed Bloch ball from both input deficits. -/
+theorem outgoing_trace_gt_deficit_product_sq_div_sixteen (w₁ w₂ : ℍ[ℝ]) (x : BlochVec)
+    (h₁ : w₁.re = 0) (h₂ : w₂.re = 0)
+    (hn₁ : Quaternion.normSq w₁ < 1) (hn₂ : Quaternion.normSq w₂ < 1)
+    (hx : ‖x‖ ≤ 1) :
+    let g := spinFilter w₁ * spinFilter w₂
+    0 < ((1 - Quaternion.normSq w₁) * (1 - Quaternion.normSq w₂)) ^ 2 / 16 ∧
+      ((1 - Quaternion.normSq w₁) * (1 - Quaternion.normSq w₂)) ^ 2 / 16 <
+        (Matrix.trace (g * blochMatrix 1 x * gᴴ)).re := by
+  let c := 1 - w₁ * w₂
+  let s := w₁ + w₂
+  let m := s * c⁻¹
+  let p := (1 - Quaternion.normSq w₁) * (1 - Quaternion.normSq w₂)
+  have hp : 0 < p := mul_pos (sub_pos.mpr hn₁) (sub_pos.mpr hn₂)
+  have hbal : ‖c‖ ^ 2 - ‖s‖ ^ 2 = p := by
+    rw [← qnorm_sq, ← qnorm_sq]
+    exact ordered_norm_balance w₁ w₂ h₁ h₂
+  have hgap : ‖s‖ < ‖c‖ := (sq_lt_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by linarith)
+  have hcpos := (norm_nonneg s).trans_lt hgap
+  have hc : c ≠ 0 := norm_ne_zero_iff.mp (ne_of_gt hcpos)
+  have hmul (q : ℍ[ℝ]) : ‖c‖ * ‖q * c⁻¹‖ = ‖q‖ := by
+    rw [norm_mul, norm_inv, mul_left_comm, mul_inv_cancel₀ (ne_of_gt hcpos), mul_one]
+  have hr : ‖c‖ * ‖xyz m‖ ≤ ‖s‖ :=
+    (mul_le_mul_of_nonneg_left (xyz_norm_le m) hcpos.le).trans_eq (hmul s)
+  let q := pureInput x
+  have hq : ‖q‖ = ‖x‖ := by
+    apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [← qnorm_sq, Quaternion.normSq_def', EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+    change (0 : ℝ) ^ 2 + x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2
+    simp
+  have hz : ‖rotate c x‖ ≤ 1 := calc
+    ‖rotate c x‖ ≤ ‖(c * q) * c⁻¹‖ := xyz_norm_le _
+    _ = ‖x‖ := by
+      have h := hmul (c * q)
+      rw [norm_mul c q, hq] at h
+      exact mul_left_cancel₀ (ne_of_gt hcpos) h
+    _ ≤ 1 := hx
+  have hcos : -‖xyz m‖ ≤ inner ℝ (xyz m) (rotate c x) := by
+    have h := mul_le_mul_of_nonneg_left hz (norm_nonneg (xyz m))
+    nlinarith only [h, (abs_le.mp (abs_real_inner_le_norm (xyz m) (rotate c x))).1]
+  have ha : ‖w₁‖ < 1 :=
+    (sq_lt_sq₀ (norm_nonneg _) zero_le_one).mp (by simpa only [qnorm_sq, one_pow] using hn₁)
+  have hb : ‖w₂‖ < 1 :=
+    (sq_lt_sq₀ (norm_nonneg _) zero_le_one).mp (by simpa only [qnorm_sq, one_pow] using hn₂)
+  have hprod : ‖w₁‖ * ‖w₂‖ < 1 := by
+    simpa only [one_mul] using mul_lt_mul'' ha hb (norm_nonneg _) (norm_nonneg _)
+  have hcs : ‖c‖ + ‖s‖ < 4 := by
+    have hc' : ‖c‖ ≤ 1 + ‖w₁‖ * ‖w₂‖ := by
+      simpa [c, sub_eq_add_neg, norm_mul] using norm_add_le (1 : ℍ[ℝ]) (-(w₁ * w₂))
+    linarith only [hc', norm_add_le w₁ w₂, ha, hb, hprod]
+  have hmargin : p / 4 < ‖c‖ - ‖s‖ := by
+    have h := mul_lt_mul_of_pos_left hcs (sub_pos.mpr hgap)
+    nlinarith only [h, hbal]
+  change 0 < p ^ 2 / 16 ∧ _
+  refine ⟨by positivity, ?_⟩
+  rw [outgoing_trace w₁ w₂ x h₁ h₂ hc]
+  change p ^ 2 / 16 < Quaternion.normSq c * denominator m (rotate c x)
+  rw [qnorm_sq c]
+  calc
+    p ^ 2 / 16 = (p / 4) ^ 2 := by ring
+    _ < (‖c‖ - ‖c‖ * ‖xyz m‖) ^ 2 :=
+      (sq_lt_sq₀ (by positivity) (by linarith only [hr, hgap])).mpr
+        (hmargin.trans_le (sub_le_sub_left hr _))
+    _ = ‖c‖ ^ 2 * (1 - ‖xyz m‖) ^ 2 := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by unfold denominator; nlinarith only [hcos]) (sq_nonneg _)
+
 theorem outgoing_on_input (w₁ w₂ : ℍ[ℝ]) (x : BlochVec)
     (h₁ : w₁.re = 0) (h₂ : w₂.re = 0) (hc : 1 - w₁ * w₂ ≠ 0)
     (_hx : ‖x‖ ≤ 1)
