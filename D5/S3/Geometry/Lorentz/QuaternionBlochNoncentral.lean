@@ -468,7 +468,7 @@ private theorem aligned_data (e : BlochVec) (he : ‖e‖ = 1) (a b : ℝ)
   congr 1
   simp [gain, div_eq_mul_inv, mul_comm]
 
-private theorem aligned_parameters (a b : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1)
+theorem aligned_parameters (a b : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1)
     (hb₀ : 0 ≤ b) (hb₁ : b < 1) :
     0 < 1 + a*b ∧ 0 ≤ gain a b ∧ gain a b < 1 ∧
       0 ≤ axial (gain a b) ∧ axial (gain a b) < 1 ∧
@@ -503,7 +503,7 @@ private theorem margin {k A : ℝ} (hk : 0 ≤ k) (hk' : k < 1) (hA : A ≤ 1) :
     0 < 1 - k*A := by
   linarith [mul_le_mul_of_nonneg_left hA hk]
 
-private theorem aligned_normalized (e : BlochVec) (he : ‖e‖ = 1)
+theorem aligned_normalized (e : BlochVec) (he : ‖e‖ = 1)
     (a b : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
     (x : BlochVec) (hx : ‖x‖ ≤ 1) :
     let t := gain a b
