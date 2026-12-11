@@ -192,7 +192,8 @@ private theorem onTetrahedron_eq (w : EvenFrame) (v : Vertex) :
     signedPerm w.val.1 w.val.2 (tetrahedron v) = tetrahedron (onTetrahedron w v) :=
   Classical.choose_spec (tetrahedral_action w.val.1 w.val.2 w.property) v
 
-private theorem tetrahedron_injective : Function.Injective tetrahedron := by
+/-- The four tetrahedral sign vectors distinguish their vertices. -/
+theorem tetrahedron_injective : Function.Injective tetrahedron := by
   unfold Function.Injective
   decide +kernel
 

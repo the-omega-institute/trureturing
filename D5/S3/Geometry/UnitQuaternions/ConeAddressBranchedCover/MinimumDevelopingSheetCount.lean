@@ -6,7 +6,6 @@
    utility: none
    digest: A single-valued spherical lift needs at least twenty-four sheets. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SphericalDevelopingHolonomy
 import Mathlib.Data.Fintype.Perm
 
@@ -15,7 +14,7 @@ import Mathlib.Data.Fintype.Perm
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.MinimumDevelopingSheetCount
 
 open CellGluing DevelopingTransport
-open private tetrahedron_injective from D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SphericalDevelopingHolonomy
+open D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SphericalDevelopingHolonomy
 
 private def referenceWalk (path : List Edge) (v : Vertex) : Option Reading :=
   follow (normalLabels false false) ⟨0,false,tetrahedron v⟩ path
