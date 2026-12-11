@@ -1,12 +1,12 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificateData/Residual18
    generality: I
    mirror-B: none(waiver:internal-proof-component)
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-bezout-certificates)
    anchors: []
    utility: none
    digest: Checked residual four-factor reciprocal witnesses. -/
 
-import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificateSupport
+import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificateIndex
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -18,28 +18,31 @@ private noncomputable def quartic_2_2_3_16Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 3, 16] 7 287 287 [
     "BhWCjNsjdZ2ZFWStbERblkZJR2NbJaQpRTFcUMFoEwZWwtMkEtLGqYWRNNBaVKlZAOopZBjQxGYjLW00FRpUNGL1eLAKqCloLzaVFDL0ciQ1dYKZsISpqgGmekyrepmOBMamirsxz0gKsyUhYl2QNrRNaicKg2OxSyYygqJVMi2QTLQIkuZgBtllppjrNBVicDKQAcuDAhtwIIZIiiKSUgF0xdLpEkWauWgLbImshbaGduZJswmcIsoTMYMsOgom0zEzLLEZrZhKNOCtwdReO0sKyCe1cyr"]
 
-theorem quartic_2_2_3_16 : QuarticWitness 2 2 3 16 7 :=
-  checked_four 2 2 3 16 7 quartic_2_2_3_16Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_3_16 : Entry 2 2 :=
+  quarticEntry 3 16 7
+    (checked_four 2 2 3 16 7 quartic_2_2_3_16Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_3_36Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 3, 36] 7 648 648 [
     "ksULQjLuW2jYsOWZzQTZYOuE0gB1FV1w2JqmlRmRUVFgKZN2DqKsMLRRwNkmBobe1E0FEhkFBbzDRBizmpSbzikTLNdKeRxSkwhDQg2ZurJJkAwEEgNugxJkLBjTS1LLllBKCBjIerkbthD2w2xJaLMuaIOU1YjlCom0gy1aGqacUkGcNgeUUUsxFguzxaURgycSDz1KFoViWecqx0AuKlWFGEFcR1hDphiRoWaL2RwLNSSEGkCyDcYuEGzOZBstmSNIRWNsJQSxZAQSpebQIZjr1mrGeqlRZ0tFboSQTbgYQFKKKMztWozMVpaBpabS0VwzuN1awqaM0kqQNc0TiwyTQcMFloDhBxhgkbOsDt2ZFOmjiuuU0qiyziBgQEhudYWrgMEZZQmUSe1OFKtyVwdtggWsEGmEVpdRB1GbdizzYN0VYyWtrYJgsxcCKtT0Y1yeeGaicCFgyLza1FcgeWLdyZqwWNZiFpGQBoQwLhJidBuubJ1hNLlOAVNqwsNJLLMrDNhIqWNG0iEkpix1s1ZeWQTIKsTOFhoYCYuqSkdcTRBpsN1NOiAyzMyAYCdZTULhDDII2jkuNcOBxupAAqaOMrEmyFqdZAMuNWkEJgbYZJwIYErrruRkagRuclLFlLJbWcQR"]
 
-theorem quartic_2_2_3_36 : QuarticWitness 2 2 3 36 7 :=
-  checked_four 2 2 3 36 7 quartic_2_2_3_36Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_3_36 : Entry 2 2 :=
+  quarticEntry 3 36 7
+    (checked_four 2 2 3 36 7 quartic_2_2_3_36Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_4_33Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 4, 33] 7 792 792 [
     "wVY0iiwqbyqFTN12mYxsOmZD0FUKWqmxpruEzaCGQSyEmbObbNJ0EEBNJdsNdLCkduSaTMGjJZCAUpws0NDCwsUYkqkNkJEVFzwOEoaclFFxoiK0GOcZCoaLS2GQKhCQej2uujoOCpMhcNrxIWFd02RiUTsOqhluNN0zgAtYtSS1ZR1UiSwp1OeQshuyZJWN1GKBthmSaaxuUVNtdaGWyux0JKbJ0NuONmumEGMJGmUJmozCah1pBUe0cbwdM0OsJRRdcrkmEzoBW2sktjqarEzFBjSBJiRciuyqAzVeqKdmLwZFSawicdYOzbWMSYJJylxJhFwRKCjTOTjtIhBcKVV2Y11bgW0SQAzNyLbCG0yYToQrBOi0KtlsVjGaOqQUTDewSiZIDlyVhxQluugOSmOByZhksQjNcsTClB1e0OsjLKMFiWGEw2mFsScSSZblFFDZbRNZRaGtRMeIKDrZDaRmEMamOFuWLTSEBJTajyyAtNrmKNxkoFxausLwZugsEpNyREyVtKsLDKotY2OhcWGuRa2MDbEtjD0FWRtu1pMxS1xSeJqOgaUoNswqrULuwA1mlxY0wYRkwbNiQOtWAjttRFbzkOMIUhdQDYKGAiabqSFxYggoFlkikoDeqDzLFVGdAIudwsyyRdYscIVrqYaGAi0u1EEqlcderojjeYFOi1Ay2VazQjrSRuISg0kWSlrxWFoLDpUsJkyyoUWhYmxZqZxko1FOrccSIUUJwaWbYARsTpJDCWTIZgYhFqzWrk0mcxCLqjYeZBKQbzNoB0Tc"]
 
-theorem quartic_2_2_4_33 : QuarticWitness 2 2 4 33 7 :=
-  checked_four 2 2 4 33 7 quartic_2_2_4_33Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_4_33 : Entry 2 2 :=
+  quarticEntry 4 33 7
+    (checked_four 2 2 4 33 7 quartic_2_2_4_33Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_4_715Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 4, 715] 7 17160 17160 [
@@ -53,10 +56,11 @@ private noncomputable def quartic_2_2_4_715Data : Packed × Packed × Packed :=
     "OwraiTMQusyeW0iS2JSLxCCezaDwojhroZNxRwCrEZNDgwIckVJqUzYGyeAaaluAhgWK1BNJcomuekQIjaTCQzuYQkFZFScLlyFp0uZ2muwjDzAaGR0IMFhbZbtOuKVMYgApwRsZoilApFLdLDTtLTWwMdhSLWkmOqsmRIdwuoziD0ITScA02VM0yGdDQKJEoSo2jVV0UJy0QmtkRds2tVgYGLaArmbNuY1gMMZ1wYieTRaGhowB1hr0TBVogitbQSUQYhFoyWCraCGOELgZcoatuxYJFD2OrAIDMZYiUIzTEaMijtVZbxRIqDBuWQAerJMNFQjyjiQKqbADRGoJSjozzTZaThWhYdds0iAdFBhcheKcNzKaWqzJumidWDxVWyshSexruIurJtCrDaWymUWUZbdZcdjBFK2ErexymsgouYNoAJjpYAKYMOshYLGO1OatedhFEwNt1NorJiikUkSixwAeVgiKIhINLc1sJjCGpkNiWUCLpxx1QphQsVcuQYwBlEyIdEBsgQAjZmybNASLdmgRYdDhMhxywWyDthLJamrUswarDszzToMOQEsqjVGtCLweTWZsACjiyaZaNhBFTDZLNL1s2qqME1OzOumsqmSbDZZFZdxxaOTYaIxuJeoq2iNjjMWqB11zoaOob2JgWMYwLyDpm2NaGG2FOUUGbmqekmtumaIoR2kExrDAkhyqdOOlOAl2SeRWxaFEuO1rIcDkONDIGyoaSiOskWoVFFlrOOtloDRusbgUwkxTVyiTuoJByIhIuiOcccu2VOMDp1BBcIRqkdlmBBsVisqOatiJaGpMFs0dlMoKVRGRzMCzeth0TEczN0TsIkIzA0RTSQbgbgdVQpu2eBOIjwe0lArTbtjLNQWKBcVxAuctqwrBQuAN0my2xVDZAhocBVAiIusTbsItp0yjIeKVsOJiIIuMMAI2B0kAmJOklRESymcCweYk1thC2DbFFKkrlSuQehGaGkuesY1xoYm1yJtuJIOLrxVOabRKtoE1USirkgrICUCsIGjNKr0oRoJTuyLT2qoBomwISNBqrhLjdZxbcpTTtbkKBuuoNeFrW2oVCdAYpB1phg2uYikx1y1QSODbBRzGUIEhm0mtwb0gdpIcrrZdOkYxGzEMN0yj0JtGhbNobzThFUW0alMGbcbrhIShwCat01yzmgKUoQcyWjKUIy1WEcWeemgCRmAGamMMLssMsIigBlyCVjxkDMjrJiaxKJ00t1TRJGRDoMdyjoKTaogobeuei2gmIY1ONVTcBEKBxOrqGBuE1wxY1ZzuZoopJTBs01qoDjpGugGzStWcukhSCpowdlVesmRYUu1z2EZQFWuqO0DYS2Epp2V2geCigM2ZxwibYiTFEjlaLymk0CpS0tSVyqkCRqNp0Zm11pb2psx11iYR2ttxDjCbx1CoYqm1wOmQhEr1cqj1QsMmRZEWgokmWLTFTNKUlLkEjuUuCsd1Mi2GBFjigojwxk2QUjFdJCjhUAQplrGm0iOprJBNSTONd2cyVqWbblSFsSTSWjBkyJuwNNmNSeD0WkeQmZtaSYRSIeRezKZMlFmYI2MU2xedQEDCdtIdCepgmxbCxJYbw1l2AFooDUdbcgDqb12eMUhRQY0IRcUu0Zq1iWqWix1ErzVVCD0RaCNq0gCdwLBDZstpes2isQxKphRZZRmhahsYzoAEtlxUEtwgUutsRbwqeLtjmZZSLKSFSeBNwF0NqDkreBYU1kQRa1Vu2DQtixkQsGSb1ALOYmB2mTSL2uacaBDmCJyqtOcRLhsoxole2WOkAuTpsIkmxBtkyskkROuusllLEpgtYDDBRhdCLjiMItKkxCybpigrowN0FiCQWuoRDZiyRlJOCTG2DilsZSYFZtMgJlYCbKeOLRZKzCgyGFkShDVUbeMLdJkmrNtKkiQ0zCoRBLFAamNEElYNwj1Q22Wtb2FRmyIWczmTCFNpLkhCoBQAksDCilmt0VUz0sW1gUgNFkBTuZDE2Kr2pJsQLkAJ0scII0egUGhsxmBsUCFVsgkLcMtS",
     "QcGNkyZYayFWhzYVrIdEkdmwyhUkriaAQEN1GRsqqIBjrYNVO2WAcBjzsjSxYCSBuNBjVtIYmaxMgq0ResjKUKFRljemErpamiTQZjGppwyLqrZsrxibxFli0rFIi2us0BxumJaWrMkGxCb1ubpRWrqKSmI2T0JuMZrolZd0bBzatGkBAosisT0T0EuGURhEEzFUENaGIDWA2jKVCqsEjyjrpKkM2D1wje1GhBhTZgVZk2yZEp0mMtWKgxBag1kxOGgCwGdFRzFFrRVjjqIYkcOBiLOxosB1YYkgDhyg0WcLMKBpMIgegpMZT2gFMrsdAF0r10oFJNEcDoeKLWqb2yFT20Z0rzcJR12TajSutkRWNxpQuWZdEaWC1sErqdqqCdaDVwmsTEIojrVhFcgVlKKOyyGiBDij1MOGuLleBVpdMIobpANajmhx0FcgJqKEcIC0rjklYxk2DCEdO1mksmGhwoYGZxQErEEyOOgKFGiGQlWaGEQRycOKyQ0axtYr2ymVOiMzRZuNLxj1bxpUwWFBoaSkwjsahs01MF1oBOYCKQuVmucsxZoeNRoYwA2YNpDyymhMC2MGJKTsZ1012drAKtqJrobLdAeW2ABDkRUSllpqbyxJaiOgweTgAsAW2ZpycVSptwypVLhAauiuQlYmKo0TdOiC2x1yUpjpNmgBpzVeCOQZO2OJcOEgpJkYWGdFt0bMSQosbuWJlCzZpw0AYwiQEiVIRaQEZIMqNZSiEYhWxQqxq0BsQ212wRT0USCLjmbr"]
 
-theorem quartic_2_2_4_715 : QuarticWitness 2 2 4 715 7 :=
-  checked_four 2 2 4 715 7 quartic_2_2_4_715Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_4_715 : Entry 2 2 :=
+  quarticEntry 4 715 7
+    (checked_four 2 2 4 715 7 quartic_2_2_4_715Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_4_825Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 4, 825] 17 19800 19800 [
@@ -78,28 +82,31 @@ private noncomputable def quartic_2_2_4_825Data : Packed × Packed × Packed :=
     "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"]
 
-theorem quartic_2_2_4_825 : QuarticWitness 2 2 4 825 17 :=
-  checked_four 2 2 4 825 17 quartic_2_2_4_825Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_4_825 : Entry 2 2 :=
+  quarticEntry 4 825 17
+    (checked_four 2 2 4 825 17 quartic_2_2_4_825Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_5_24Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 5, 24] 7 720 720 [
     "U1aAZZLSqqTxcidBU1CVxVaqSFDxGgpjeb2DzIJcdq0D1Oa1TWgIqooeELFYTw2ygQK0TOVlpT1lDhduqMRmVAqJVc1z1OEujAhEINOFQblILYrhFgsWYgz21ZFdayCJAxWk2KIDhWNrIpDFbICuMdIFApDArYIFpUqbiUyQe1eAcTc1icm12uwNYyopbZzQMUtRxea1pNVaNrKbsLgbsQRSdGy1TbYTGdcqdTtwTLoaWesEClWsRbFeGio0EMiNceEWkukybOuYZYJuUEKUscWhCRyFklCc0LdxyQmNDE1KNQuya2kUUUROSFlZOM2rsxKdSlDrahBYcUKIyhiGLMyyFFFdIQAhTSB1RzrL2hWATTa2OOyjVuRD1hGxjxWO2BCjEoLqUSkCiYbVROlChcWhy0oYOIIUFaBQygkmowelycxpsldp0lgpjyaeqMCdaBlNTAyhWDqodh2ItJeeddBDGluyTBAdClIKiziWCoSJK0wZ1rdEJccNjxwxZxFRNcEgRRTVCGplIxqhu1zyaNolWWFyRNNARdzhsKTuOye1tIEablgcBkxpBYmDcKEdgmR1KMraihu1UuaxiCI1eRagBOUUOImRqVgTsJwBshFCaVsLWJAJCDzoZBtBe2aUoLSOlBQDWpMVTYysBGUrsYiTLS2eeedqbE0NquShmVrMb0BhL1FIOeroT1zCpuTTEEEMoYA1ZbFUdRhp"]
 
-theorem quartic_2_2_5_24 : QuarticWitness 2 2 5 24 7 :=
-  checked_four 2 2 5 24 7 quartic_2_2_5_24Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_5_24 : Entry 2 2 :=
+  quarticEntry 5 24 7
+    (checked_four 2 2 5 24 7 quartic_2_2_5_24Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_6_15Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 6, 15] 11 540 540 [
     "jihdzVAZIJja5kEKnMVVAiKFiGnS0VCGwIqJZIVRGeAqoiQoEE1N6gCCkIyVhUZRqFXixFHB6RYYhdAC6UAKqiqimKEc3BDKGKmhxJQB5FiMDQWElNgMCYIYFgUVVdopXJnBTFQNgozVnMBpkUFCiKKV5IDine1cHO4AYIRcmkgGBkBCUS5UTAheGmHoCojQjdlN2MiISUYdEITBXiAmIYWknMyooCEGWBjVRpxIjW2MgEgQiZXKodGIFWQVmAoSlBRcYMiZnYpJmmJE6BnBycRckQlQmU3JkmTKWJHhWBYdFgWkxpaWWEYAGFWOYZDCmSCZScQV0lHgFY5AZaap0kqQlc3lVcTIXVJOwkiIAFXWaJglhNKloiWM1oiIQEkdDdFZWJTcgOUO4NiYZUQQBFwRGcSpkGTA2MTJ3IoYUeFGXdlBUZxlXWQAYlVWoRkklIqJWGIKAcRQXoGUGJxJ3BCUxlagYgAGHIiMjkmJFmAJkkFZHhkmYdTh3oYc4VIYRpQcyVSiXSxVjGFlhRBBSU2gGVAe5RUaJGZVTYnSKpVUxBVWVgFJ6IQaQEZdpklV5NhGDNok4YCNkUBSTFgUopylDAVh4NCOVWZi6omVpV5IVRmA3gKeqoja3ZzhlOmpapXpUdRU6YiV0Vhm0B5FHkEaYMjdEiJCkikJ5RSC0olSFGwdaYBkHQmAmRzNqYTpXFRYHGCWxdWKgYVV"]
 
-theorem quartic_2_2_6_15 : QuarticWitness 2 2 6 15 11 :=
-  checked_four 2 2 6 15 11 quartic_2_2_6_15Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_6_15 : Entry 2 2 :=
+  quarticEntry 6 15 11
+    (checked_four 2 2 6 15 11 quartic_2_2_6_15Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_7_108Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 7, 108] 5 4536 4536 [
@@ -107,46 +114,51 @@ private noncomputable def quartic_2_2_7_108Data : Packed × Packed × Packed :=
     "LcIcjLYUJTBJQICQkgjEcYRIhEYTjKCKREZiAIhQKLSiTDLiigCiAZCQKhZTicZkjcYjcUaUkjJkDaZEUMJLDgcYEZUJQSRAkbjYLUQbgZUYTSTJgBYDjAUUSDRBcSLbDTRgYZajRbJEQZhUDabCiCCESTCRUkDkCgMDkYaJiKRQLhYCUQJDjZIDDgKUBhISaZAcKSJDiJCIDCaZRbcbJSBAhQjZibgUCUJYAJjMJUaAZSATATDZSJRDAQSALSRZTQCjTigUKjjYgAEJRgKkRIQkhCIjkhjcUELQCMRYLSRaCaZTiKKcjTgALThALcIbKaRijQBgUTMbjQESUABYADIgDLTYhBQcUDCiSbIQJMcBRQTYiEJESDJJSEEMMgBLcKAScUAhDSSJSTAKQMZUMaajaADCcYYaaiCKQbIAJKhAhCiaDUDJURSZJKjaBRIUjJSbhDMYBEMaYRbcBUYjMMEBQgCTITJSAIiRQMSkLRBJjLIjbikTEMLQTMjEDMCRUkRDiQhQSSUAgiLjAAjiSTLkDRLIRUJCZbKZJShbYCckRQDgiBKMbgagkhhLMcJQULkYgJhALUKESaYSkBJSbLYKZAJiUATaMMEKDJhIBicKgIjKKjSKRJZKCQjBQILDjKSCbDKUMjBLkRDaiJLIKUUccaRAEgYTBKaULYQJEZSSigUUDgQJjaMJTQJIaBIDUkjRRcLYSQgTUZZkUjggUiiTIJCUASAMkLUJSBbIgLcCBLkhLUZhhLbaJMLaBigQUIchLZSDCRJbLSkLiaJhbakMJkkibhJLEbDjAjJKDJDBhDRZKkIJgJkhLSgiJkhEUaABBREAJiMAaLMjYkhZUUbgAkhQahSESEYgQLQUkckYjDkMRZJJDLjgYSQYhiaUUkRAckJLSEjRkcSkIjYMCJMcJMUQaQDIbCUaQBIhRhKMIDATkBcKYUhQYKbRJaTQEMRDkMYiaJRSRjELUkJcQJcjECCBbaTUDSMQJjMYSMjARbhCaibCMUbQjAaThRSBaBEAUJcEEJQgRUkBRThECJaMghTUCMbRETUSEBUkJATSKCZTIYQZCCjIbIjTQIEbRaAUgUJCIAAUMgSkBZKkDaYIQAZaiYEAbQUcbMkSBUCLITACTLCYUSECbhbaLDAJMSKKJhkiBjKCCAIYSMbkhkiDAZBhKhKCMcgDjUbigLMCEQEMUUBUALQaaJSbKMCbcKhMhAYhcRIgCgDTbIDAUAjiAQahTERIZLDJQZQUIgMiCcYZiBYAbDETbZLibTEaRkRiUUSThcEbLhYKDIMQJMJRYZKKgIBRkZSJiEEaDhMZSgiUEQRghSAQcSCCUDibcTkaMDbChBSJYcEcQQUMkTECKkciTASUgbRJSkSZhBbRSiAiATQBTRbEADDQMBLEABBYJgEJgTYIUbJJMCcTjgiSEiZgICcCDIjMEcZAURZMgERJZMCSikQBhiLCBIIRbDKMTbUiCjJEIEUCibbRbZCJcaRKAKKLjgJhTiLIhYEhbYDKkTaLIgDUYChaAQBJjDTDcETiaThDYMjCDghKUIMkQKIIESiJLigjIkTchJBTECIZaYQhiCRhBQgJkBKTjIEjahDkbEDaiicbbDQkMMCLkkBcYLYCAZDLLjAQRSCJILLJIChchTTMMagiRCjEMjQhMMgUDRaAaaQICSLLZEbhkRbbbicRSKhMBBJBRZQLhgjcTUhcZRKaZccIBgYIBTSAEkiiQAIYkhSKciCZSAJMQTKSgMCiQMSaAJCcKBAgkKYkCbSgLTbSBkUcJUZEbaiYcTLAZAMkUTLYgYaKZUgihhERARjIDShQKZUcjgkccMEJUJjRLBRSZcaQkcYgZbgLILMMMhZgcjISIbQiEiUECjkALMEciAEJkTSbASkKSaCZkcRkQQjUcjQRCcQjBDTRUgEkbLgCbLikTLbEADSYhZYhZkbQUjcYJJJgQcRAZUjQIKBDAEAMCSbkhYUKMCckbcggchEUAITjhSLBBKcgbaZjLbZkSCkZIIgTYgAcBTTbcZBZRiKEkaLMTDIi",
     "aKcIgIAcYBTRECcUCCgUThBBQREEhAAhhYajSgkKTcZCijjjiTBcSTJhKkMRAgTDIjSkcEEAkAbaTYDDaggiADkaLKcAThjCIRaRiBkMbKITEKYQSbkUJbDcbAEkjhTIURjjTQaIBaJYBQchBSZgMZikhjZMbaYCEhRZCKSkICcAcShDEAaaESYaCkQQCjgCbbTgQTBTRESLSDhaMREaRaAAUZhTLcIcjLYUJTBJQICQkgjEcYRIhEYTjKCKREZiAIhQKLSiTDLiigCiAZCQKhZTicZkjcYjcUaUkjJkDaZEUMJLDgcYEZUJQSRAkbjYLUQbgZUYTSTJgBYDjAUUSDRBcSLbDTRgYZajRbJEQZhUDabCiCCESTCRUkDkCgMDkYaJiKRQLhYCUQJDjZIDDgKUBhISaZAcKSJDiJCIDCaZRbcbJSBAhQjZ"]
 
-theorem quartic_2_2_7_108 : QuarticWitness 2 2 7 108 5 :=
-  checked_four 2 2 7 108 5 quartic_2_2_7_108Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_7_108 : Entry 2 2 :=
+  quarticEntry 7 108 5
+    (checked_four 2 2 7 108 5 quartic_2_2_7_108Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_13_14Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 13, 14] 11 1092 1092 [
     "QBZF2F0JCRJgWcBlQBVF6Ehm1lGAmUHm1IAUzQyFXcCZkGQMgIpK1AEdHmlg6AQZHilBqkigIKnMKEhUzB0dBoGomYpGoqjSqoTcKABGUB6ghKYWWKmE5VBqpkycpgXalEUg4gVcBY1RKGhW4J1Z0RDoSFCADYQAwIoUWYJKqNhanqzcTpnaJKaEzNXiUiYMGkXASlYQVWoIqYpmkoCO2IZklGDh3E1oAY0NYFaIyQKOhqEkiqnVYZIc3JVRnU1caU6YDREhTNSVXF1NFa0Mzk2lmBgcTmiFDSoo0BIYpYBoAm5cHeUhzcXFZYRdQQWJUZBBJhQohGIFYKIWjW2d1AlInYlJZokdhFWdXICdIdFV5kpETa3cBYRFmN4IXdyhXS2ZZhZR5VJiZC6oql0oIa6MyAqkaUYJRR0VXlBKZckUwYiYqCDo4BaiEKxIhqEmlpagGVXFmhylEaTlUSXQkdmCpZodmZiCCiHaXSCkHMkJSQZYHW1d0NaeIGAYRWTa3hXRyJCa0AEWoJ4oKdQaVhFSoJooKkSC6AXlHOkiyVkolIkIahXKlookBdZBDSKKylxlqkmVDJ4owUJkHFmclFiVpJCEhVlYplEqgegNVYnYXOWSQK6FmaahpMFQYgWkXeWkahnlVOpVGgGqWQXV0AEqgdxcXZzQGK4gaa3kIiqh1Rakxc4QZGwQUpgN2BGZZVmkWKJhlBQexYGWCRpYganqhAocZdWNjZIE5VnhgAickeHhShJA5IVgiOAIqaTd1VjlGdwpwMINiCmVVgyEkCgkVESC0gzERM1oEc3IaBWVHQJQ5kIdBRKZ0Q6VEAXcmAkGHNBKJO5cYJXQ4gjW4EFmyc2FhGyVHkSZUcHJRNSlWZKQjcDAKkwBgOxI5lYMUqHlFRqWqQFlYM0dapFGGGxpJg1BjgxZCKxM0kJFHOmp6dKYXWzgBgQCRBnWGW5gKAIGBcVMldaqkcygWUUGmhEBDknpjKkQqJGK5AEeWI2IKEKaigzVDhEV5cVRUlEWXlYNFdQChdKN3UjGpEzYiIqRSp6FZkgEQEJK3polwRFpgIoMFYEEpoINiF3oqUQe6VwlpiWoApzhXejmqgjdgFCeEayFEq5k2UTcQloCgkwRyoBaTFlmlWYQpkWZQiwpgGDgHdwUKBldBEwdXKhhhKKMaI5lVJDORJpEDlDVaWjQAQYoWNYAJJohDA5QAEYZReYSmSHZiWCSJQhU0MxQiGUaJiUKAVFN4RTeJVpMjGgR3lXqJVZNDYlBjAxZRK6kVcaNXVaVzlhVXNZZoG2BSqTWVYYYTZEdiWpMgcGYhiUFHhFdGVFgIdXRGZaOwEAJHSRRhJkpgVTg0QzlWJHoJmEahFEazlBZnJGdEkUOEqxdqAaOAFoExRioUWpkjRhYZmDlXoDaoEpomhgo6NAJUAkS2dUZkVmmHBgFoQUelqWRwQxM"]
 
-theorem quartic_2_2_13_14 : QuarticWitness 2 2 13 14 11 :=
-  checked_four 2 2 13 14 11 quartic_2_2_13_14Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_13_14 : Entry 2 2 :=
+  quarticEntry 13 14 11
+    (checked_four 2 2 13 14 11 quartic_2_2_13_14Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_2_14_15Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 2, 14, 15] 7 1247 1247 [
     "GAAAAAABAAAAAAFAAAAAADAAAAAAFAAAAAAEAAAAAADAAAAAACAAAAAADAAAAAABAAAAAAEAAAAAACAAAAAACAAAAAAGAAAAAAGAAAAAACAAAAAADAAAAAADAAAAAACAAAAAAEAAAAAACAAAAAAAAAAAAAGAAAAAACAAAAAAAAAAAAACAAAAAAFAAAAAAAAAAAAAFAAAAAADAAAAAACAAAAAAFAAAAAACAAAAAACAAAAAAFAAAAAADAAAAAABAAAAAAEAAAAAAGAAAAAAEAAAAAAGAAAAAADAAAAAAGAAAAAACAAAAAAGAAAAAAGAAAAAACAAAAAAAAAAAAABAAAAAACAAAAAAEAAAAAABAAAAAACAAAAAAEAAAAAAFAAAAAAFAAAAAAGAAAAAAAAAAAAAFAAAAAABAAAAAAEAAAAAAAAAAAAAEAAAAAAEAAAAAAEAAAAAAGAAAAAADAAAAAACAAAAAABAAAAAAGAAAAAAAAAAAAAFAAAAAAGAAAAAAAAAAAAAFAAAAAAGAAAAAACAAAAAAAAAAAAACAAAAAAGAAAAAAEAAAAAADAAAAAAGAAAAAAGAAAAAADAAAAAADAAAAAAAAAAAAAFAAAAAAEAAAAAApAAAAAAYAAAAAAIAAAAAAQAAAAAAIAAAAAAoAAAAAAQAAAAAAwAAAAAAQAAAAAAYAAAAAAoAAAAAAwAAAAAAwAAAAAAgAAAAAAgAAAAAAwAAAAAAQAAAAAAQAAAAAAwAAAAAAoAAAAAAwAAAAAAAAAAAAAgAAAAAAwAAAAAAAAAAAAAwAAAAAAQAAAAAAwAAAAAAYAAAAAAYAAAAAAgAAAAAAoAAAAAAQAAAAAAIAAAAAAgAAAAAAoAAAAAAwAAAAAAYAAAAAAAAAAAAAYAAAAAAwAAAAAAQAAAAAAYAAAAAAwAAAAAAAAAAAAAgAAAAAAIAAAAAAQAAAAAAoAAAAAAQAAAAAAYAAAAAAgAAAAAAQAAAAAAwAAAAAAgAAAAAAgAAAAAAoAAAAAAoAAAAAAoAAAAAAgAAAAAAIAAAAAAwAAAAAAIAAAAAAYAAAAAAwAAAAAAQAAAAAAIAAAAAAYAAAAAAoAAAAAAQAAAAAAAAAAAAAgAAAAAAQAAAAAAAAAAAAAgAAAAAAQAAAAAAYAAAAAAAAAAAAAYAAAAAAQAAAAAAwAAAAAAIAAAAAAQAAAAAAQAAAAAAIAAAAAAIAAAAAAAAAAAAAgAAAAAAwAAAAAAo"]
 
-theorem quartic_2_2_14_15 : QuarticWitness 2 2 14 15 7 :=
-  checked_four 2 2 14 15 7 quartic_2_2_14_15Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_2_14_15 : Entry 2 2 :=
+  quarticEntry 14 15 7
+    (checked_four 2 2 14 15 7 quartic_2_2_14_15Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_3_3_4Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 3, 3, 4] 7 108 108 [
     "tqQZbKsBzpKNokMTggyCUUmyoo0VlCFVyrEpeLopuqUIWTMZpFhOZIljYNJrUohIVugKBQ2WyhVrjktjVOreQVAFNBOwiOYti1ykjDLBrcTY"]
 
-theorem quartic_2_3_3_4 : QuarticWitness 2 3 3 4 7 :=
-  checked_four 2 3 3 4 7 quartic_2_3_3_4Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_3_3_4 : Entry 2 3 :=
+  quarticEntry 3 4 7
+    (checked_four 2 3 3 4 7 quartic_2_3_3_4Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_3_3_72Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 3, 3, 72] 5 1943 1943 [
     "kbaigUkZYbDQbAYRJgTRIiMQkQChLLDYjBbCDYKUhARCETKJgRaTjKTBjEQQEJIRkEZBcDkZZSRhhkDYiTTIDLakMLJSiKQgBkEcjagTgjaLaIBUCDkhZITcjJiiDDUiCYhhLDKQSaRRJZEbSkbEBYUjZTDEQDIjJikgahTUTEgQabSKIMZkgYIbLRaicDcZgIMQBIQkCAUkUUhRZUIjMJDQSKIjbhgKQMQSCTEJJMbUETTZIQIiChIRgiKgcCIgUATLRSATjbkUYTcECgYDIkjSAkIDYQDACgSkMkLLEDLibIKMUMhDTTjchLMTigUIiUhMZbSSjkaSaAaRjQSUIkbAUkkjDRRMghbbiLbcMDgMjADUghchgIIchSQQJCBAcjjRQSTijgLiARRUUiQTjAhUShcDMSkhjTYbjRgkAKMYgYiZUJRkCQLKUTTbcgMbDSkKKBLScLMgLIIKaDKiUYcjRDQTajhcaajbQZYigDSMZLQkEJDEIZhSBDgJgTJRAUkjIJiILACQLJBZTaCTkhcMQILJcTKJMZYCKiYJUSUEIhRJicChREgKcRihhEJASQMSMZiTAgYKUJhaccRUDjQLhRiKRgkDgjUDUBccADaYASSkbBaIgBChDZKbgjaZcThQMKajbTkTLkgQLBTBchZZDQKkDZhgCCIJUKcDYZChKJcZEIbcDKEaICkZQZJaBLBQYgLgTLiSDTkIiQjKDDZaccJhBLZbCZgYgJSYCgYQUZKBJRIMJJKbKjIbBSJMQkZATCRLBAiYKRDjgEaIUZMMCcQcIAkDURMZABTQTAQJRBCKJLMCQRDZQkjIMkLSAgaETcKUgKbDUUQbUDiSbLhYRBcRIiDKUZKKDRARLjDabECUZEKJEjDkMBDRESJSBJLKLUhRQASYhCQKKcZZQQBDQRYgJCikKQhkLEAIZgAhiDkDCZZMZSKQhBDZQkbAQAcaBhYYYJbciMMCSRaEkkAhEAcZDiZBLSDRCJYijjAkagMgAMTZCYJQgJbDaJkhKjZgSABRYDbRSYcQkQacMZZaSiAMihBjgLUSjbLJKDBaQSQkKEiBiKkTQICKBbTcRIRKcLEYkhEIcgZAkjjaYDZDUkScRUbTBMUiMUMEabIAkhgagiUEJEhUAEDLgjIkciZYkaMEIjaTSCIiUiAgZUULZiiDADMQEUSgLiDQEKDkTSUbZAJEjDCCgbSQSZKgLkRkBUTESRIKBCMUbUAhIUhiTaQhiTCTZiLcicRELYKhMAZigEjYTJADBSjYTgUQbcaUDAUEYhSCAiZBgEcajcZIESKYbZahcaULihBaTRJMJDQKIIbZAbMYBBYgcZMUUKJIaaUbkQKJEARYEZcMLaiTMRZZMDiTCbgKBQCAcSKUCUhZikLDYMTkZgZJAiEiSaKaMYbUJEjjgiJTRAADMkhIKhkchiKLZTjTLhTbbggMULjiZiSCDjJCcYgEbADiMIAcIEMRLgLSiYDDAijIiBjRTjLEBkQRiJYRThbCQEckciMAkYDYSYKAaBYcakZcCRIEjKkiEcZJgSkjULkURSijgZZcIBTTCkITjMLUiBJJLihLaUEbSKDkJMkDBiJSbabTcTZMichCLLgAEaKIIAKRjMDBIJUgkLgZQEDRkBQiJjLQYhShIDTIAIJcAaDAgggJAcATTCQIcDcQbaDQAhADhAEcJaCSCRgJUaAEACZaIkBKKMcMTKJAiDLSYLZZIUhICBCkMgKUhDJDBADZQJLCJcAJLbYQMAJJkkQEAIJSAcAYcChJCjkSKjiLhKDZTCZSjLDRcMaYRDCgUbkjQgITQUEbSJgMMaYLMZTBcaCaUhiKQEQMKLgJZgYUZgSaILYbSIQcgUiUQKiKaUTEEgERjAkiaRRBEUIAUEBTigbjCUbLaAASBDQjLYLgQRZShkCUTIQBcLBAEYhRQDBBRKZ"]
 
-theorem quartic_2_3_3_72 : QuarticWitness 2 3 3 72 5 :=
-  checked_four 2 3 3 72 5 quartic_2_3_3_72Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_3_3_72 : Entry 2 3 :=
+  quarticEntry 3 72 5
+    (checked_four 2 3 3 72 5 quartic_2_3_3_72Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_3_3_243Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 3, 3, 243] 5 6561 6561 [
@@ -155,48 +167,53 @@ private noncomputable def quartic_2_3_3_243Data : Packed × Packed × Packed :=
     "aLZKBjEAMaJbbhQRjUZLSichSKiIjgEKIiiSRgbDLKagUMiREAaiRTMcLYkgMIaZUBbMZbLZgICckJLQLMRIQigDQJYiZhBSAAkQEjaYSEbgLbTTSRTZTKEDkZEUkBggCYMcZjbRRSLJBcihYMjRUJkEMCkgkSbckASaJgTEiAMRJATkjhBIRbbhkQQCbaSjZjRcDIYYCQCSSibkkZQSALTBkkUCcaBLDSEMMAhTTcIIYbgBjgZkIbZjTQCKAgEAhTLghRQcDQaMLSLBKDUCcTChTBkIcILiRcMAZKBcKbEBUDkaShUaMSbRAkhMhCMCiMKUhZQDTBTMBKCkQkjZRikMQjBQDDMIKRiRgKKhKAEhhbQgiEjciTckKAMUYBDaiggajacChJLUiULKIYjCUDRJhTKjRMiRJkgbQCSJcYYMQJahUQLTggLAEQTCaUUKEQAKUDMkSZaBgMASjZkaTJAESUTYZhYJaiDMEkSACiCIDgYYhZMLTBbRZgRQCRbcQIKkYTSRTcTgUUSTUACcAZZShbSZYaaZkSEbcjJKkSkkAZUkQTAKcZQbZCBZUMSBTLaBDIAhKMBaDiZMcIRhkREiQZcRZTBLDBKIALJCJYQhDjZkjTAIEIhUTQIYUCDQEBAiIjMDKKZQBTCLCASJZIMLZEUjhRMSDJCRDKSCQBYEACiQQDjRBQUUhLLiKiaMYYBYaSQjEbDLJcgkJQUJBkbYQTbYIcCKgQjBBjSTaLBQgSLRTgkcDECEDYiEchAaAAYAZgZYaKCDQIiACTTADaEcbLKEDcJEjbcahhLLIELYaAMgDjaDSYZQUkKZLabRTJTBKIbZDILYCgKURCTQaIDUTIJAKEIEJaSSTCDAEgJhBQRYSjYMgcZhjcaIbIEkkBhabEagEAkcRRTBikAUJMZTCUckJLZYMMiQYaRMLgiAZLAaLcRBcZhLaEaIJJULkMMACSggYTkADUEMiIRkYJJcLbYLhSRCSggYiKYEihchcLAgQghJbcBUcBTYLMkajJZDbIMCTIMMkaDDBZAhMYJkYTiTBbkiTMSakYCgDacibYIZaDRRMDhKILKAZZbKaAhbBTCMBiKaUQKZTbgTQJIMIUabZcDAUJjMLECKTAcEBKKhLCUELAkKCDhkaTUBJKbBTARKMRZiikLabTDKJcgUgiLUKLjIciBAbjbjjKhCAMUSjJBbLhMMiCCgLMbCaLkKRAciAiSABRAChIASTYQRhIbSDTBRMhMjTbUMKgkkkZcEkBKSagaBTkUcJRTIYLLYiZkQIcZTMLbiTSgLSIRaMJhKYigTiiJCkSZLiCQCicUScMCDgCabIQcLcSiDibLKUSkLTBcAIURkZbabJbSjJJJSEKTLYSLEgDjLZaCREkUQQQTUQSSiEJJgIBiQCZLjggckkbRAgRSigLZScRkEbYgJCRakBUiMEYKjSjaCgKiUZEggQkMZbMbaYIADbjLSiEaYQbMLAijESgjBTjSTgASbIIkRIijMBZgQMUBACaKYbhEIbaBCIbjRJcZBkgUSkbjgcIMcLIAMERkMDELQgAccIRBJYCDSCTLTiYDELiacTgUQSCbEIZUAgaCKCjAIYgkkhhQChkhDjRQSCQaKBRQYSihibgkkYMEKiSBAYIYYEJZTjgCTAMJYAMDTLiEbhDISIcMUZScEgTDYKKkYUEjLYcZACBSSSKUEhKaiQjhBJgCRcQaTZchEcZCiDBLabAbkgQTiQCbCgEZggIChDAECkgMAkZJiZCESEhiELRKCgcKEbJJkJSiiMTJJkIhYjCYLgIaYZMhMbRMJSjABBDBQRUQJMkRRCZZiASZDMicbjCEYSKTQELgTJTYaLbIgcMDCAUBTZBCMTCCaRaUZAJKZgjkQQiTATSEMgScSEISEcjRTSiTiYiQUAQCJkKATDKLATMYKQUSjaSSKMEbaabbBiESIDkabLjRLjUiADgUiUAhkQUTBQgcMKkBajbcMabYUCcgKABjiQcTakbASLQDZCSKSCKUAMTQAjRciUDgjRRighQhQUIIMQbLj",
     "QRJIIciMSYTcTQbIMJgjaZbaZaAAEkMSjgULigbcAaRhIQAQATRJakLSChcjZgRIiUTAJMbJhThLkBjSjQcBEBCCETAKJQkESIJJZkjEZiIKhkTBRSgiCaYITYEYKLgKZTDkigZQjjkBcYkiDZCARBjJECchMbEYcYSZjMQKaDLcQUcajMYTRkSQDMkakBgCLgIbiBQBbjEcUASBkQjEJCEUaiQkhMLDZRBCaRcZbRgQhYSQQaJRCAIjLIIQcBEKBRABECSLaYhiSJhYTTLJTSBZEJaRkkSUiCUJUSSKZhUcQATQCigcKahYDEDRAghRZkcaJiDMAiAiIAQJEKQCbCgZaCRiIBTkDUSJcUYJchDgJKZhUIcICJiaCJSjaTgKMSkbLgiQiYZKjKTAhMEiZCiZRccjUDQcK"]
 
-theorem quartic_2_3_3_243 : QuarticWitness 2 3 3 243 5 :=
-  checked_four 2 3 3 243 5 quartic_2_3_3_243Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_3_3_243 : Entry 2 3 :=
+  quarticEntry 3 243 5
+    (checked_four 2 3 3 243 5 quartic_2_3_3_243Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_3_4_9Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 3, 4, 9] 7 324 324 [
     "bwzLhOIid1zLuNt1l20EWLYNJjUQKLmugJzCzLQxM1gM1juSKFuer1ONSbWJiwIzJEuUyoBGGxUZBJiomoDDWNeGaRaKthuJbKNgmGICIxFyyOdDWUKluUGlpaKIoyeTCk1TpiNehELysUWMkLixSr2sjaxbFKMxQMKQRp1qozMURpiskU0SEewWcQVKNJpxI0LkWoUVFAwEOFUQGgJrdKswtUjVZ1QWYhrCmQjrUetjApulbE2DgGFmsMttzaJrkQ2CCtDpphVey1FDLERIotJjEC1aMQFsKgwyZTNSCyyiccBEkRtauj2KkNqWjSBedjwd"]
 
-theorem quartic_2_3_4_9 : QuarticWitness 2 3 4 9 7 :=
-  checked_four 2 3 4 9 7 quartic_2_3_4_9Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_3_4_9 : Entry 2 3 :=
+  quarticEntry 4 9 7
+    (checked_four 2 3 4 9 7 quartic_2_3_4_9Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_3_13_27Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 3, 13, 27] 5 3159 3159 [
     "USbKYMThYLZjYEDMSAIhQcBhkZDYULZQYKEiZLkSSAiTbQgIKEMjEMaMIgbkAjgachREUbiKSiRbLJTEjiUjcRgDEbCBJjLDDLhkSETTbBDaDhaZISahIYJTQTZAiiZQhDEaRMLUZIcIgZEZhAMLKRACSjgbjDTkYJiiLISAALIASiQAbjDkUDRYRbTKEITBakghcTEKiRkDJUDYjZSYiIJhgLRJDTBMIhchUQZALgUhTQTQTiDDcJCBEAAaAaBjJCkBbAACDAaaJhSSZBIQUgYDQhcaThSCAREhhTccQDQUiZKSRCQREgAhBSaIUbUAcjRRZEbYAbBQIJBjgLYLRiTAYJRAMjKUBCkBIMiaIIcRgAEUJYjYEaUEiicJSEJKiTQYSRMKMAcZRaTRQMIhTjTQBEhcRhaSLJEShDcMTCRIUccDQLERaMgMcYjkLiRMZLjhMihAikMRSSiKUMSTcKKMMAbkEEahQTZcJkBLgBSKjTTDJYLLKMThUSajgCbaLbkAcIkaYUTEjJDELULUUTAhDQJLYbZbMAjEggTSKZhjJbMSEbiZkEjkYjQkYMMKhCABgZhETMhYDRbChkjcBSLhUAKICjaUTZBYZcYLKZUZggIKMcSCaUghLDULJAkLDIRiMYCCbQgYZZjbQbaTZaQQAkTSBkKaJigjZbhCaAIZYLhZAEZSjgLCSjDiSiiYBZUKiDIUCjiCcUkaDJADEgKYZELJRjciYKRACLLcBSQDJQKjhISkkLIIigDkiMMbgjEShAMiAjYJDUJUcEMMhkUUASEUgUTQQADSKUjTDKgEQBCZADZAQTKRUciBaYAUKIBKYDAEZRBCSZULSJIgAYcUjgYKCiMMKJbEgcRDahUCiRIgEIQicAhRjJgaCZgghJEChhETbgLicEUCYbZLDKLRMMaQaSKgMcaLDhcRTDDQAgakIgAEjABSTkAjSCackTYBhKjZZAIKKEYSTUBZKSLQLBAbRKckkDaJkUccBjCZSMDcYkaSULQaZkckTMbDLAJYMiIADCZJSBBJBZbDibAERYBTDiLSSLDRjYCELDZccALiLLTcBgDIAJkSSkShTJIjYSDSYJjSaECTcSMRhSELkDSgkKgbQMJiTCLcDaURSYKTCMIQILBhjjRLaCQZMabjhgKbDZCQEYJZhhTZihJiMAJCcDhQJSKYCECIMbaKMMKSRIcUIIKjJBKQZCQMKiiDjSYYQZKLCckaBjDDCMUkTijbaQcYRkiEgMDQYTQELDEZDJRMibQMLTJCTEYkMUacIjicILRLCQZCEBbYTCRgBZTCiELEhBcjTACbJkQAhSMZKjCgIJahSILAiZTYJRYaLYhZiZLKMjgLKKgDcLJYEIcZMcjaKhchBkZChYhZaZMhIDcQQjgQQCCcCUcThbSjkgJEZMMSTQQASiDkbDBAEKSZkCJiJYIBaEkMLLLRaQbjMajUAUbZTaECiMBTETKSjbZDLbYSZKYLChQEKQIIDMLKYgIbAJCUjCbihJTiCCAkSEkDYKgATcgcIMETDaTcQaSBMESTkUhSBcZkTDQSYiTEgIETIKCjkZTAgBacJhMDUjZCkbkCUgQLBAbCRcYSakAUhbEBMTIakTKJBIihEBCLTQjSQLUDDiUCgCKUcaRQhMKLJahkbjRgKShScBiQgMYYjijggbSKRghhcgIkYKcELJcCDcjBhZEIKaEZiQIcRjTZETEDaUYcCQjLbBIIhCikigRCcLKiDLBAgDDIJCBbbDkaMRbkKBibDkEEUSMKCTihkSCTkDgEBKYRTJShiKSEYJgSZgIQUgSIbbMiaRIEjcjLgiEMciRQaQjLiLLDhYJjJMJBMbKaAaZIEjYJbTTgLRTQUYKCCjIkaKRgJRDLKDgLTTTkYUUDDSLCkACAJgDjRMJacUTKMaTEZZBAADBMSCTihRIjUAShMMDESJSgZUcaBSgkEAYYMZTkEgJjBjgDUKBYChERDJIYZEBCATEQRDEaKUJkMURhJYITYRQSgBaSUDRUEDZMgMEBITgBQCUKYggDJkJjgBZA",
     "aEjMMTbLSkiiUbaIiRShTUCBAKKBkSSUhTDkAjbKYDgbYIbkbSLYiDgBabcRUSDYbcKQcaAZIEAkDcDYgAJMIbMYYSBRUQAKAMUgEkcDIhUiYQhcSEjAASSTScjjgChhChRbKETQDScEYMYTKjRZCiJDUbcYKkjYQDSSbEUcSZEkZThDUKJbUIABiUYcCLgLLRBASYMjRTSITSYKaDjUbBSiUQhLCLRBBZkbLKRSDhIJRgCQDLkKbDIcQiIgRIkURIUbkMUSICDKIKMJYhLgQbAQCIYkkaaLgCajgcYYKjKgCUaZQjQkIhkYijBIaaTTDIcgScKaUCjCgRiSSJBJaEZckBLBIaJEQghZaiCMYghSghQRUQQTBiIagkaJMZDjcjLbTTDgBgiiUMSkijCMARIUEQQhkkSQKRCKbMkQMcBIBjCZaSiSBKcaRAUBTKYcSDIkEDBhbbJDDichaLCLILjRkjEBAMQJhSjRTaJSUZAMijhcJIjJRKjUiCjJQMbARLJZQUbZkISgDRAkIjEAYJMYJKKAYSgTSaLgJbZMTgRDISKRQQTTTTAKUcQhEQDghZiBZjZgiaQcBcQTKJgDSaMTUaLacbUEhTbQQkKjbbRYJIiEBMAMjKgLAYKJUDkTUTkKckaTTTSYMQKcjDTMjAhZJbYDEULMjUTRiZJcQggAKKCbaDZcacbTSTLJbcMLkURjhJMaYbIAQDjRkALJgjkDcbiRikIKKcUJDhiIAIccJZLIJDigMLBZcUBKiUERLKBJBZZYiUhRTScbkLCEMTTSgcigiaEkSEKYbgLCjgiMADKkKZkLDZKhcijRTBQAQZJUhSEcgcihSKBJTYYhbRQkDMiCKIEhDhaSZcjUSIEEJCUKKgDhMUSgaRJbjJEjBZhbTYISIEQYUhbBRUZMLAMkBBQkaEAYiIkEUikkYcJULhMbDTaQZaiMEEEgkLYLJQAYgiUZjQiTCBSgZYbKKKSkBMJbiJbEYMRJkZggbSIcIkiMLRJIKBhUhCJiQDcgCECKYKiCBDKBQiYMjIhTTKkjgAYjcYLAhCDIcBbBaaIMgJcBkhUYagMcbUjUYRZLMAkEhLcADaIEiiIbTJEATgZ"]
 
-theorem quartic_2_3_13_27 : QuarticWitness 2 3 13 27 5 :=
-  checked_four 2 3 13 27 5 quartic_2_3_13_27Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_3_13_27 : Entry 2 3 :=
+  quarticEntry 13 27 5
+    (checked_four 2 3 13 27 5 quartic_2_3_13_27Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_3_14_23Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 3, 14, 23] 7 2871 2871 [
     "FAAAAAAGAAAAAABAAAAAABAAAAAACAAAAAAGAAAAAAGAAAAAAEAAAAAAGAAAAAADAAAAAAAAAAAAAFAAAAAADAAAAAABAAAAAAGAAAAAABAAAAAAEAAAAAAGAAAAAAAAAAAAAGAAAAAACAAAAAAGAAAAAACAAAAAABAAAAAABAAAAAABAAAAAACAAAAAAGAAAAAAGAAAAAABAAAAAADAAAAAAGAAAAAACAAAAAAGAAAAAAGAAAAAACAAAAAAEAAAAAADAAAAAAAAAAAAABAAAAAAAAAAAAABAAAAAAGAAAAAAEAAAAAADAAAAAACAAAAAACAAAAAABAAAAAADAAAAAADAAAAAACAAAAAABAAAAAADAAAAAABAAAAAAEAAAAAAFAAAAAADAAAAAAEAAAAAACAAAAAACAAAAAAGAAAAAABAAAAAAGAAAAAAFAAAAAACAAAAAAFAAAAAADAAAAAABAAAAAAEAAAAAADAAAAAAEAAAAAABAAAAAACAAAAAAAAAAAAAGAAAAAACAAAAAACAAAAAABAAAAAAGAAAAAACAAAAAAEAAAAAAEAAAAAACAAAAAABAAAAAAEAAAAAABAAAAAAGAAAAAAAAAAAAAGAAAAAAGAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAACAAAAAAGAAAAAAEAAAAAABAAAAAABAAAAAAFAAAAAACAAAAAAFAAAAAABAAAAAADAAAAAACAAAAAABAAAAAAGAAAAAACAAAAAABAAAAAAEAAAAAADAAAAAABAAAAAABAAAAAACAAAAAACAAAAAAAAAAAAABAAAAAAFAAAAAADAAAAAABAAAAAAFAAAAAAEAAAAAAGAAAAAAGAAAAAAEAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAGAAAAAAFAAAAAAAAAAAAACAAAAAAGAAAAAACAAAAAAFAAAAAAGAAAAAAFAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAABAAAAAABAAAAAAFAAAAAAAAAAAAACAAAAAABAAAAAAAAAAAAAEAAAAAAEAAAAAAAAAAAAACAAAAAAAAAAAAAEAAAAAADAAAAAAEAAAAAADAAAAAAAAAAAAADAAAAAADAAAAAAFAAAAAAFAAAAAAAAAAAAAAAAAAAAGAAAAAAGAAAAAACAAAAAACAAAAAAGAAAAAAGAAAAAAFAAAAAAEAAAAAAEAAAAAABAAAAAAFAAAAAABAAAAAAAAAAAAAFAAAAAAEAAAAAAEAAAAAADAAAAAABAAAAAAAAAAAAAEAAAAAABAAAAAABAAAAAAEAAAAAAGAAAAAABAAAAAAGAAAAAAGAAAAAACAAAAAABAAAAAADAAAAAABAAAAAAGAAAAAAEAAAAAAGAAAAAAEAAAAAADAAAAAAEAAAAAABAAAAAADAAAAAAtAAAAAAQAAAAAAoAAAAAAoAAAAAAYAAAAAAQAAAAAAQAAAAAAwAAAAAAQAAAAAAIAAAAAAAAAAAAAgAAAAAAIAAAAAAoAAAAAAQAAAAAAoAAAAAAwAAAAAAQAAAAAAAAAAAAAQAAAAAAYAAAAAAQAAAAAAYAAAAAAgAAAAAAIAAAAAAQAAAAAAAAAAAAAYAAAAAAoAAAAAAIAAAAAAYAAAAAAoAAAAAAIAAAAAAQAAAAAAIAAAAAAIAAAAAAYAAAAAAgAAAAAAgAAAAAAAAAAAAAYAAAAAAoAAAAAAoAAAAAAAAAAAAAgAAAAAAgAAAAAAAAAAAAAQAAAAAAoAAAAAAQAAAAAAwAAAAAAIAAAAAAoAAAAAAYAAAAAAQAAAAAAoAAAAAAgAAAAAAQAAAAAAgAAAAAAoAAAAAAAAAAAAAoAAAAAAwAAAAAAIAAAAAAQAAAAAAoAAAAAAIAAAAAAwAAAAAAoAAAAAAQAAAAAAgAAAAAAoAAAAAAwAAAAAAgAAAAAAoAAAAAAIAAAAAAIAAAAAAgAAAAAAAAAAAAAAAAAAAAQAAAAAAgAAAAAAQAAAAAAYAAAAAAQAAAAAAgAAAAAAgAAAAAAgAAA",
     "AAAAAAAAAAoAAAAAAQAAAAAAoAAAAAAwAAAAAAYAAAAAAgAAAAAAYAAAAAAIAAAAAAYAAAAAAoAAAAAAYAAAAAAYAAAAAAwAAAAAAQAAAAAAIAAAAAAYAAAAAAQAAAAAAwAAAAAAgAAAAAAIAAAAAAAAAAAAAYAAAAAAIAAAAAAgAAAAAAwAAAAAAIAAAAAAYAAAAAAgAAAAAAYAAAAAAwAAAAAAIAAAAAAgAAAAAAwAAAAAAQAAAAAAwAAAAAAwAAAAAAAAAAAAAgAAAAAAIAAAAAAgAAAAAAoAAAAAAAAAAAAAoAAAAAAQAAAAAAYAAAAAAAAAAAAAQAAAAAAIAAAAAAQAAAAAAYAAAAAAYAAAAAAgAAAAAAgAAAAAAoAAAAAAwAAAAAAQAAAAAAIAAAAAAAAAAAAAYAAAAAAQAAAAAAYAAAAAAwAAAAAAYAAAAAAoAAAAAAYAAAAAAoAAAAAAwAAAAAAYAAAAAAwAAAAAAwAAAAAAIAAAAAAIAAAAAAQAAAAAAgAAAAAAAAAAAAAwAAAAAAYAAAAAAoAAAAAAYAAAAAAAAAAAAAAAAAAAAQAAAAAAYAAAAAAoAAAAAAgAAAAAAwAAAAAAwAAAAAAQAAAAAAwAAAAAAgAAAAAAgAAAAAAgAAAAAAQAAAAAAgAAAAAAYAAAAAAAAAAAAAoAAAAAAYAAAAAAYAAAAAAoAAAAAAgAAAAAAYAAAAAAgAAAAAAgAAAAAAwAAAAAAYAAAAAAQAAAAAAYAAAAAAgAAAAAAoAAAAAAgAAAAAAoAAAAAAQAAAAAAoAAAAAAYAAAAAAQAAAAAAI"]
 
-theorem quartic_2_3_14_23 : QuarticWitness 2 3 14 23 7 :=
-  checked_four 2 3 14 23 7 quartic_2_3_14_23Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_3_14_23 : Entry 2 3 :=
+  quarticEntry 14 23 7
+    (checked_four 2 3 14 23 7 quartic_2_3_14_23Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_4_11_15Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 4, 11, 15] 7 1980 1980 [
     "My1It2h2MirZkWpJIUgbCwZGZCaItsV0OVmRwCClh0grKhmScuGNEasrMIoRTbVbaWpDlmpJW12rpACpgtuJzOZthwc1LizMtpIz0DuqMtSZbxRpUNVFOrCdA1kaOlcwkAmwj1ZZWtkpNsMrGZ0IhdGxFiBqgtBTVsKOtIKIWhBUhzQMWusYGmsrmFBwRyhRbDqrRMOAAwtTalUlJjW0eFMUjSl0uRRxrSxNWprSa2VUGR1ahDUYJwrrWEVCUrbeZgJERhErTgWASTh1ALQTrEw2oJhwM0ayMSgWCNeBiCVrDcNT2qMad1NE1NV2ga1RSoDCNAhmJKZqCuYWZNZGopZeYoqGmVYGDczarWV1CTMwMNpu2Ep1VtgOZbpzp2otlcrCkcDdNrKDch0jgYoaegFAArSwGBrydxlBFtIrdUZxRoxg0qkFJEqQZlNauMeoFdtw1LIYjBR0Tlo0srqLhoWTgiyWGVTIG2mWdRdExWTYNDSBKc2EDU0oowzM1DNx1ScAQZTyLulSDQEyqoTrTQNzG0lwaeAJkytMTaKYsE1UWCWkQbTFu0MJRLrQSUiRIigbRjtKzFk1rmBLSaMibVZTOSdhTxbsdSFKThIduJuOOViWOVqRG0J1zNeGZNTkCtY2txBGNucWsJzYQCURCFeQkDrILcDKiiBhkGKVuZIbsCWYUZhTcYLljIbl0jNsSmJpGkZzxeCEJRGthMbGhWDrxLgAQGcImmpklVKhDWgsNtctIYUgmmLGccZOOqKiEDQgJNOrThYl1lyFiMwUEsAIwM1OjZDezgjSRSydCVJ2szjaEtQlAUFwYjcEiAkNBSrQSTmBjUeMblEpgoRkRCCCVowcQydte0oQABFmEruxIlJchxIkUhVNTok1Gdeq1pGrBwbiDUDBBVYzB0xAYYtILYNqEdsaDLcZu1oVYaI2EFei1Gjza2zzFKoAaegYoCmBLeq1C1I2VZtZ1JDxRjuCVYqtsMoTUokS1SuzhN2altoewJDQNCNDLokmcWqcydQDD01Wwhr1ybOiCsGLmhuogdZJcJLalB0yltaUShlADlwkitRqNk1QOUpzRukloRWBijukbNJVdlescEqhDMAU2Lq0OQ2AyQxUNNak2lsmuhCNWo1MCVEzFjwkFZcmrqkNSRyGiKauOxtQbTdScRMDljam0shKpaDLjszwjY0gEkwQNDBSzbSZLcsz1dcVgls0dmNDJidS1oAMeOxAqt1hxWgUpYuSchzGKBDdcMi2cq0bMxYZOyrdtLLqAEwCyZVgROGsircYKricao0DSICaeVyOKQAYAOWJUeRhBqjRVKODTSEySmEAxoDecieToICx1tkWRcbVRmDj1xGxEjrVjlgpxCWVUhLOBSzE2zLuyixY2catiTTjQ0YIdWqsodEF1tk2owgImcsdAuOJSzdDWmCIUKJoz2wWytOrccQoGpTyiINNwhyI1ANgsAEzrgceOyrmI00tDEbjgVdqtQmxmj1WKZ2mI0JmAiLYLozNeE0iusamaY1ypyRrLYNDCxtK0gdERBM2CpllAewwwNJtbtBdVjxSDxw1bKrNIMMIdr1CSaudmuYKFSgZrUyAxF1wDBMKQQUkUmNCq0EoGN1kQreocpGADiWBsB0QqUOMOLQWyubNScFLRJUwLkhoSSrRUBC2Lo1FeyzgJcjzkmsol1GsYwlLwRrVdVwYpGGpViUrYQbZwJBxa1hDBZkItpF0YsQUjOVCVhwFFzMyMBrCtYgjwdzqNI1hTOwKymgUablRbzI1AyGFBMsyDYBagxpGdmYm0aWljghwyGYguUcqVFuAtZD2Kw2ysDq1UdSpFLoIztzGGGxIgVwmRJUlIwADBsFKMjYpbVrjYt1rxZyIthERUOhLEKDgSuC1CDDxQiDljAQQJYaQZOFRNWCaVTMhIxQWYkFBUuhEqiWkiiBeIAWUoQIGsDaUOhGhYkxTJThbCjzqMGxQOJNd"]
 
-theorem quartic_2_4_11_15 : QuarticWitness 2 4 11 15 7 :=
-  checked_four 2 4 11 15 7 quartic_2_4_11_15Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_4_11_15 : Entry 2 4 :=
+  quarticEntry 11 15 7
+    (checked_four 2 4 11 15 7 quartic_2_4_11_15Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_4_12_85Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 4, 12, 85] 11 12240 12240 [
@@ -209,20 +226,22 @@ private noncomputable def quartic_2_4_12_85Data : Packed × Packed × Packed :=
     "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"]
 
-theorem quartic_2_4_12_85 : QuarticWitness 2 4 12 85 11 :=
-  checked_four 2 4 12 85 11 quartic_2_4_12_85Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_4_12_85 : Entry 2 4 :=
+  quarticEntry 12 85 11
+    (checked_four 2 4 12 85 11 quartic_2_4_12_85Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_4_13_15Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 4, 13, 15] 13 2328 2328 [
     "EAAAAAAAACAAAAAAAUAAAAAAAAJAAAAAAAQBAAAAAAAoAAAAAAAAAAAAAAAAQAAAAAAAAgAAAAAAAAFAAAAAAAQCAAAAAAAgAAAAAAAALAAAAAAAwBAAAAAAAkAAAAAAAABAAAAAAAAAAAAAAAAYAAAAAAAAKAAAAAAAgAAAAAAAAIAAAAAAAADAAAAAAAQBAAAAAAAkAAAAAAAAKAAAAAAAAAAAAAAAAoAAAAAAAAMAAAAAAAwAAAAAAAAEAAAAAAAACAAAAAAAQBAAAAAAAUAAAAAAAAJAAAAAAAwBAAAAAAAgAAAAAAAAEAAAAAAAQAAAAAAAAsAAAAAAAAHAAAAAAAwAAAAAAAAAAAAAAAAAHAAAAAAAgBAAAAAAAoAAAAAAAAEAAAAAAAQAAAAAAAAYAAAAAAAALAAAAAAAgBAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAgAAAAAAAAMAAAAAAAACAAAAAAAoAAAAAAAAMAAAAAAAABAAAAAAAgAAAAAAAAMAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAwBAAAAAAAQAAAAAAAALAAAAAAAADAAAAAAAkAAAAAAAAFAAAAAAAwAAAAAAAAEAAAAAAAABAAAAAAAABAAAAAAAYAAAAAAAALAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAwCAAAAAAAYAAAAAAAADAAAAAAAgAAAAAAAAwAAAAAAAABAAAAAAAQAAAAAAAAcAAAAAAAAJAAAAAAAQAAAAAAAAMAAAAAAAALAAAAAAAADAAAAAAAMAAAAAAAACAAAAAAAwAAAAAAAAQAAAAAAAAEAAAAAAAQAAAAAAAAEAAAAAAAALAAAAAAAACAAAAAAAkAAAAAAAAFAAAAAAAgCAAAAAAAoAAAAAAAAEAAAAAAAACAAAAAAAQAAAAAAAAFAAAAAAAgBAAAAAAAsAAAAAAAAGAAAAAAAQBAAAAAAAUAAAAAAAAMAAAAAAAwCAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAYAAAAAAAALAAAAAAAwAAAAAAAAgAAAAAAAAKAAAAAAAwCAAAAAAAIAAAAAAAADAAAAAAAADAAAAAAAMAAAAAAAAEAAAAAAAQCAAAAAAAgAAAAAAAACAAAAAAAQCAAAAAAAYAAAAAAAAEAAAAAAAgBAAAAAAAsAAAAAAAAJAAAAAAAgAAAAAAAAQAAAAAAAALAAAAAAAgAAAAAAAAwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAQBAAAAAAAEAAAAAAAABAAAAAAAQBAAAAAAAkAAAAAAAAEAAAAAAAADAAAAAAAUAAAAAAAAGAAAAAAAACAAAAAAAQAAAAAAAAMAAAAAAAwCAAAAAAAwAAAAAAAAGAAAAAAAQCAAAAAAAcAAAAAAAAJAAAAAAAADAAAAAAAQAAAAAAAAMAAAAAAAQAAAAAAAAwAAAAAAAAJAAAAAAAAAAAAAAAAYAAAAAAAAGAAAAAAAwAAAAAAAAMAAAAAAAAIAAAAAAAwCAAAAAAAcGAAAAAAAgCAAAAAAAMAAAAAAAAIAAAAAAAwAAAAAAAAYAAAAAAAAAAAAAAAAwCAAAAAAAoAAAAAAAADAAAAAAAACAAAAAAAoAAAAAAAAEAAAAAAAADAAAAAAAgAAAAAAAALAAAAAAAAAAAAAAAAEAAAAAAAAGAAAAAAAQCAAAAAAAkAAAAAAAAHAAAAAAAwAAAAAAAAgAAAAAAAAGAAAAAAAAAAAAAAAAYAAAAAAAACAAAAAAAwBAAAAAAAsAAAAAAAAGAAAAAAAgCAAAAAAAkAAAAAAAALAAAAAAAQBAAAAAAAkAAAAAAAAFAAAAAAAwBAAAAAAAsAAAAAAAAFAAAAAAAgCAAAAAAAcAAAAAAAAHAAAAAAAADAAAAAAAkAAAAAAAABAAAAAAAwCAAAAAAAMAAAAAAAADAAAAAAAgBAAAAAAAUAAAAAAAAAAAAAAAAwCAAAAAAAoAAAAAAAAEAAAAAAAQBAAAAAAAgAAAAAAAAMA",
     "AAAAAAgBAAAAAAAUAAAAAAAAGAAAAAAAQAAAAAAAAEAAAAAAAAGAAAAAAAgBAAAAAAAsAAAAAAAALAAAAAAAADAAAAAAAcAAAAAAAAFAAAAAAAABAAAAAAAgAAAAAAAAKAAAAAAAwBAAAAAAAYAAAAAAAAGAAAAAAAADAAAAAAAsAAAAAAAAEAAAAAAAQAAAAAAAAgAAAAAAAAAAAAAAAAQBAAAAAAAMAAAAAAAAIAAAAAAAQCAAAAAAAUAAAAAAAAGAAAAAAAwAAAAAAAAcAAAAAAAADAAAAAAAQCAAAAAAAMAAAAAAAAIAAAAAAAwBAAAAAAAAAAAAAAAAHAAAAAAAwAAAAAAAAIAAAAAAAAMAAAAAAAgAAAAAAAAAAAAAAAAAMAAAAAAAwCAAAAAAAsAAAAAAAAMAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAgCAAAAAAAcAAAAAAAAMAAAAAAAgAAAAAAAAMAAAAAAAAFAAAAAAAQBAAAAAAAgAAAAAAAABAAAAAAAACAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAgAAAAAAAAHAAAAAAAACAAAAAAAgAAAAAAAAKAAAAAAAADAAAAAAAkAAAAAAAAKAAAAAAAAAAAAAAAAgAAAAAAAAFAAAAAAAwCAAAAAAAQAAAAAAAAHAAAAAAAQCAAAAAAAUAAAAAAAABAAAAAAAAAAAAAAAAoAAAAAAAAKAAAAAAAADAAAAAAAAAAAAAAAAFAAAAAAAwAAAAAAAAMAAAAAAAAEAAAAAAAgAAAAAAAAAAAAAAAAAGAAAAAAAABAAAAAAAIAAAAAAAALAAAAAAAwBAAAAAAAQAAAAAAAAKAAAAAAAQCAAAAAAAsAAAAAAAAHAAAAAAAQAAAAAAAAcAAAAAAAAKAAAAAAAgAAAAAAAAMAAAAAAAACAAAAAAAwBAAAAAAAsAAAAAAAAHAAAAAAAgBAAAAAAAcAAAAAAAACAAAAAAAAAAAAAAAAoAAAAAAAAKAAAAAAAQBAAAAAAAUAAAAAAAAJAAAAAAAQAAAAAAAAM"]
 
-theorem quartic_2_4_13_15 : QuarticWitness 2 4 13 15 13 :=
-  checked_four 2 4 13 15 13 quartic_2_4_13_15Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_4_13_15 : Entry 2 4 :=
+  quarticEntry 13 15 13
+    (checked_four 2 4 13 15 13 quartic_2_4_13_15Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_4_16_27Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 4, 16, 27] 11 5184 5184 [
@@ -231,10 +250,11 @@ private noncomputable def quartic_2_4_16_27Data : Packed × Packed × Packed :=
     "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"]
 
-theorem quartic_2_4_16_27 : QuarticWitness 2 4 16 27 11 :=
-  checked_four 2 4 16 27 11 quartic_2_4_16_27Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_4_16_27 : Entry 2 4 :=
+  quarticEntry 16 27 11
+    (checked_four 2 4 16 27 11 quartic_2_4_16_27Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_4_24_27Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 4, 24, 27] 11 7776 7776 [
@@ -245,10 +265,11 @@ private noncomputable def quartic_2_4_24_27Data : Packed × Packed × Packed :=
     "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"]
 
-theorem quartic_2_4_24_27 : QuarticWitness 2 4 24 27 11 :=
-  checked_four 2 4 24 27 11 quartic_2_4_24_27Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_4_24_27 : Entry 2 4 :=
+  quarticEntry 24 27 11
+    (checked_four 2 4 24 27 11 quartic_2_4_24_27Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_4_27_32Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 4, 27, 32] 13 10368 10368 [
@@ -260,96 +281,106 @@ private noncomputable def quartic_2_4_27_32Data : Packed × Packed × Packed :=
     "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"]
 
-theorem quartic_2_4_27_32 : QuarticWitness 2 4 27 32 13 :=
-  checked_four 2 4 27 32 13 quartic_2_4_27_32Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_4_27_32 : Entry 2 4 :=
+  quarticEntry 27 32 13
+    (checked_four 2 4 27 32 13 quartic_2_4_27_32Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_5_13_14Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 5, 13, 14] 13 2692 2692 [
     "KAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAA2BAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAwCAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAA",
     "AAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAQCAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQCAAAAAAAAAAAAAAAAAAAAAAAAwCAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwBAAAAAAAAAAAAAAAAAAAAAAAAwCAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAgCAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAQCAAAAAAAAAAAAAAAAAAAAAAAAwCAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAwBAAAAAAAAAAAAAAAAAAAAAAAAQBAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAQCAAAAAAAAAAAAAAAAAAAAAAAAQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAQBAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAwCAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAQCAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAwCAAAAAAAAAAAAAAAAAAAAAAAAQBAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAwCAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAgC"]
 
-theorem quartic_2_5_13_14 : QuarticWitness 2 5 13 14 13 :=
-  checked_four 2 5 13 14 13 quartic_2_5_13_14Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_5_13_14 : Entry 2 5 :=
+  quarticEntry 13 14 13
+    (checked_four 2 5 13 14 13 quartic_2_5_13_14Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_5_14_14Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 5, 14, 14] 11 980 980 [
     "hGIpxEzYmmSI2diK1JqmYdgaFYilBqgQmUQlklDhTehSzgAkUaYggYxhoUjBoEDmwpCNqKTJYc3QoQKqjEAi3gYEBFXUQEpOSMWAyIUWHNQkECROgqVmkqXAYBWgjNRamqSNZVKQ2J4AyEVUpR6RWqpk3B1cqmFMYpooQiEJkaQeDQFZpMoihhFaKA0omJqhaEnpGNwQUqYqgICeXqQpVqZCBAFYQYABKBEJje1NVJCmiKyoHYCc0kWgydnOnWQWjACGYW0JiciRgeWNQFQaRNickBZpzJxIHMGFwZhCSFEeBSipVeAdXkGMVJpdYFFk5lZYnMJGwkTGECXRKipcBKZilCWRWGFhCCimKa1k0UkgCpKh6I0YUozYKZjmaVECJMCpWpBqBWGQ2YwElepQjWTqFYCqZgEUmkgAzRKFSGiI1oCQGVVOyIac1p1gikjgIaiUnSKFXFoljMppokjeXJEY5olGIggGlijcXMmMCEVkCKqOCNGSWeIFyAoiKQoZzdJm3IVRHKWeWQhEVlSFIMiMaEBCkIHoRi4MEYXB2EpeQFhcWlGYEiIeJiUgAWXOFaUhYREJ2cZpoIDdqdZI5cTEXSZh1c0EiCDeaOzkRdlOkWEFKKUm3IyJFFhczFWkSWDSqcZlKKykooSajkVWlqCd5pIeyF4JCZBCiGgeKlmA3oXABNKVjVEmyUlBANkapBnmoZXUKYXWGBocTJyVxZJi1Y3ImUXCmhlZZmTiZAZSSdZpJc1NUgTBJNGkUBiEENigJYBopValkqicnq1cmW0kYZGJhKAOVA5NQYYRCWzBWCxg6g0IlKZQwNGOqhXVUFTUGUWeTGCiIIpRnVTYnaaZgiQqWEZIwQzkCOhIpQJWmYwcYhVCYFGZoaEKDaJoBmCWIIXIYWFeSMJiIBAoDNSg3ZkhEmzZaSaqQJ3NwMhgykgekhJipCRQToaFXgFVgKio3dTZlMUJGAqGBlAcBhBY4B1BWeSIzkDiVpUi6dgpEZXalF5YBJFZSEGUYCnlaMqB5FCMjWDFJWFR2cmIhCaMRNUNAWwhEBpJHhUGWFYaUOFUAUqB4YlATVHBqWRBENZNnQJEVdTkIigJgNwQ2FFeqCCRWoUhxYXFFoDRhiEdmJxcwMIalYhqjRgVTKhmkNJESeaIaqjpWOXmCBnJgNaWhgVWaNToTdApKZVVHkqKgVxdElAKDgUFmATVqgTgAm3dnE3l1B3IBNHmzdTmpikEjdqSpYoElGkQVJRGzNkkUpGQnYBRUUjMGl2kZZnmRIkqiOZVqQShVoxQXaqETYnqUcK"]
 
-theorem quartic_2_5_14_14 : QuarticWitness 2 5 14 14 11 :=
-  checked_four 2 5 14 14 11 quartic_2_5_14_14Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_5_14_14 : Entry 2 5 :=
+  quarticEntry 14 14 11
+    (checked_four 2 5 14 14 11 quartic_2_5_14_14Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_5_15_18Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 5, 15, 18] 7 4050 4050 [
     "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"]
 
-theorem quartic_2_5_15_18 : QuarticWitness 2 5 15 18 7 :=
-  checked_four 2 5 15 18 7 quartic_2_5_15_18Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_5_15_18 : Entry 2 5 :=
+  quarticEntry 15 18 7
+    (checked_four 2 5 15 18 7 quartic_2_5_15_18Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_6_6_21Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 6, 6, 21] 13 2268 2268 [
     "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"]
 
-theorem quartic_2_6_6_21 : QuarticWitness 2 6 6 21 13 :=
-  checked_four 2 6 6 21 13 quartic_2_6_6_21Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_6_6_21 : Entry 2 6 :=
+  quarticEntry 6 21 13
+    (checked_four 2 6 6 21 13 quartic_2_6_6_21Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_6_9_16Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 6, 9, 16] 11 2592 2592 [
     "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"]
 
-theorem quartic_2_6_9_16 : QuarticWitness 2 6 9 16 11 :=
-  checked_four 2 6 9 16 11 quartic_2_6_9_16Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_6_9_16 : Entry 2 6 :=
+  quarticEntry 9 16 11
+    (checked_four 2 6 9 16 11 quartic_2_6_9_16Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_6_11_18Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 6, 11, 18] 5 3564 3564 [
     "JbagRALTDRJCbQAZbJRUaRckYEhSYiKgSICQLSYiTLKBhJJUhbUkQQJbRQcBRShcaRhRDZIQBkUDbcMcgQiUhYcEQgEcIJgEhgIbjRCYkEKAiQkacJSBkaRkcTQDMAAgACbIZUZjYTSYLTBBCTUCRUhjMRUbDbKRkSLIbgLSLYKRhDDicIJCMiEcJJYRLEkQZQjIKhZIBLTYcQSgUMCKABEkARUZQBRULkZYiIhJRaLcSMYKgJjBIYUZITRhTBBcSLKBcBUhcACMKZKaTIZSAMgMCUADhhYETjbCbUBBUKZZEgJiJECZJJkIcjbKTSaQBchTYhhjLkSRRcgASjLaYLKTZYbDaCKkAIUQYJBaIiEBJMLcIjTKZREDRcJDBiAMcIBDYSCEDIgEbRghETDDbbDggSaLCgjCSAjCYBDjKATDkicSRgAiMKkJCaciDhaBMKTMgaZbLJQCLQCZDTiERLZDaJKCBDkAhaAjThUkbBDgRZUMIKQRMbcTLkbhQcEKCQBkBYDMTbKkEhYbhRDARkTRLbIZhAZgAYYDRbLYMcSQZKIABUDjgSIhiiggcMKjaAMIBQIYIUjhgJhYjAiLAgIQkRKUYiRibbUiUKCDKKbBhDhUSgMiIkjZgjRMZYBhAgRbRkDBZibBUhckKYDJbLQiTgIMLKLURKhaTTMShaCbABRIkYMaYjcbaTbSDakMhcgLTKchbBiKaEDkSRjkgMhTKbZZDTIEMJZIEjJIMbBZchTkcQYkIChQiDQSCTSLgkBLUkATJIIQhUMEiQcDIBETEAJaLMYYULURbRELMiaZEcQaBjYhEBCjhhQSDZEahBkhBbiDDKQKcbBQJLhLbjiZCALKkZaYTEMEgcBJAjLQAEiDgiUiiiTBSQhMhjLhQSjQUbhKKMMZLbCkjEIRRYBkEbYSJJDIQcjiSgKhJTbhURDEaLKkQYLSULIiaYJaULDgJLIIjMEQIaAKBRLLMUIZIZJUZKRYBIbURQZJUQKhAQABkZbiUcBKAIjCgCkZikSKijJIIaKiChYLaagSYSBRhDBbJEMjEcBKQaLacZDThjIDULRYLbBBIJAkTYLMLijEDLKbcISKZUigAYcaZEASQACALIABUEEkLTCMAkSjcaQBALhSJLRULBZDgiScbSRTJkaZELcQCKCYkchESTQjRJcAhAAckJZCBAYckgSCLSQTBKUBUYSDCQSRiTicUUZhhgJZTDAZggbaIBjCcLkIMKKIgRJZLKbUcTMZEYRCMbEBMaJjSAIhCEDAESjYcDMAgUMgjMJSJbjURUIUYJiQRjCgSLcjSYUSaSQKjLCiRgiJgRcYaICRgZDJcbhISQgYkbCaJkIETCakgIbZcAIaELYYkLAhICDQCAJIhQbhIJMADTccDMjUKYkiEbTjjkUTbBJTSMJTYEEhRISEDgaKRMQjSDLaMjYBQZiCkCjcjSkUYaaAhKhZkUIkLkkCAMLBajbbTACciLgbcaDbAcQETjJjEBCjKkacYBkagZKKiIbMRJDDgbZEajZZiAKTTLbRhMjRUIaBBRBkbJBQEJRSYJTBkaBjUhbKkSQIShYaJUTDccRJThJIURCEDDEJESUaEYhQSYLQEITbBARLaDIcCDAERbDiiEjALaJakMYjTQDRbcZYZQAEKjZCkKiSjYggCbDjgagZcKkQYLEacScMkhkZBRbCDUEiJMZMQEZTAkCcTbYMYBJakZghTQICRESBQSECTDbRUJAaIEjChiBUhcDkBEMShgMYATTCiAUgDiBSBQbEULckhQLAcMELbBkIAjkbLKhLiSgCTJgRZQJYBIcJgRMcZDTbbKTkKSIIbkLIiDLJTihLTLEjYIDSKEkiaiQIRKTgiCIQCiYbQCTQYkULBgSCZARIShibJDShLSiMIEaAAQABkYjKjUgMJgcMDDBMKBLKTUaLKkEkZLSJcYkQcJcgZLTEERiYbBaRCibbgLcCSIjIUYZTjYDcMgiIJQKaBZADCSALKjIDLKcSjgRYTbLhciJagZQbUDYgKjYMLTMDDiJcZDiDKTiA",
     "BaZjZhMYjJAaQaBKAETTgCMUkBkKDDKZjjCQbRbCBjbbSYiUkZMJhIDiTMgTTUcSJLLiQAJUchgcZMjgkEhBZSAYKIgbDhYRCDbaciYUMZjLCELibEDRAaiYDEgJBCEYQCbYjbZMhZhTjTihhDTMDaccgKIELCBLCMAJghADQcMTIaIYZCLgSMKJDEERMjLJUSCkISBbJaKgUBLESSLcYZaJRQkbCICCjRMYEbZLYLjMCDRbTQCiAZRJChKaKUDUTISckRCEhZMYShDUZRRkDIJiQaSZhUDhbCETgZgkKLUhjJcQAAJgSQIgJTigZgEDkQkEAMZjUAiCUMjZJDERLTcRYSDbigSCCCAajEkZYIiMBJcaZgRgZBEKLRKSYiMbMCCgZCkMCQBSaEUEUDhUYRUDRiUhTTAZSSiEAkIihKjkBiajDaYRCADTBgQjYBaTRIcRShiTTbEaCJJiYKQjgaMMKThKhbKiKLhRKYicULKADYMAaQRhEkREATIRZTQRDJCIiaSMKLUbRAAaEBaLiBAICDgKBQjbhgaagAIgKBAUQLIYESCKKBbRQjjaCSjKYRURSEAkRBQcEahIJkCikgTYBRESLCYJjLQABLiRcRCCBJMcMQkKLJSMZcgDTcMiRiTZLLcJDcibTZILcZJhSUQSZMLLgEjJEEDUCTkIIRgMBZKaEZjDMgCDEiRDjaccBLhDkSMMULJQACcBKShEMYhgUAaCAIjEMZiDibcIQaSMKTjSLiZQZihAacLSIRRDBMCkjgLiAkiQYjhJAERkKUkIELiCTKATQLJCcEIAJDMKScKDiSYBTBDTSLTKgbSQSCTYcULBDDDKBQjBZDabTLkIJaKLLRckKZZjijBCaDiIcThbggTabMcAbEhLhKZJbjMMKajCgbkQSDIjBCicTSQkIjZkiKaUYQTZcUKIkCgBSCLMJgBhIjbSAEahDDkaTbAREDQSKhZSLEcgYUQJUhBiBSgKTRSLaBTRZLbbkYDZcjjDKSEahJJiiYZgRJBciIARTEhSihKDYDZSTRUSaLkRhIhJIIBQjCDEkZKSDLjRahIgCQgLEEQcYbTKJKZhUcAQJkcRCgSIJcDDiLhRZiSKATDYkRLaJaQSTABhLLBTZjUIbcDJhZZbjhJCShkTShIDDaiQkDBYMUiTgZkBRMTZICgKcEbEZLZkbjIMMAaUaKbjQbRbbEATRCMZJJhAELcRYJLMBJALgDhZSZDCEZUbMLICbMYKUUcQJTiSBBYJKDMZKKcAUhhRJiaTZijQMCCiCbJSCgDSikIShCbMCZjaJUbkgQkaIMSjhBLLiShaSQjiEDBBDSDkjMDIagkIRgDQhJCAiRMBQLEBADiJBccDZARMSMbTIZhgBiJLKIKgADUZKEbUckZIYYEJBZYMYKLUbgIRDMLkLTbabKCiJEBjDcSTKTgDKhAbELhJITICSMbKYahgQEiDkCgkDEhBJijSAMQDZEacCjaLBbCDTkaYTIAhhEcAjYBcCkCgJDjR"]
 
-theorem quartic_2_6_11_18 : QuarticWitness 2 6 11 18 5 :=
-  checked_four 2 6 11 18 5 quartic_2_6_11_18Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_6_11_18 : Entry 2 6 :=
+  quarticEntry 11 18 5
+    (checked_four 2 6 11 18 5 quartic_2_6_11_18Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_2_7_7_9Data : Packed × Packed × Packed :=
   bezoutCofactors% [2, 7, 7, 9] 7 1275 1275 [
     "BAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAo"]
 
-theorem quartic_2_7_7_9 : QuarticWitness 2 7 7 9 7 :=
-  checked_four 2 7 7 9 7 quartic_2_7_7_9Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_2_7_7_9 : Entry 2 7 :=
+  quarticEntry 7 9 7
+    (checked_four 2 7 7 9 7 quartic_2_7_7_9Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_3_3_5_8Data : Packed × Packed × Packed :=
   bezoutCofactors% [3, 3, 5, 8] 5 476 476 [
     "DAIAAEAYAAAAAAADAQAACAIAABAAAAAAYAADAQAACAQAADAYAAEAAAAEAYAAAAYAABAAAACAYAAAAAAABAYAAEAIAABAAAACAIAACAQAADAIAAAAIAAAAYAACAYAADAQAACAgAABAQAABAAAACAYAACAQAAAAgAAEAAAAEAIAAAAQAADAgAADAgAACAYAADAAAAEAYAABAIAAEAQAAEAAAAAAYAABAgAAEAYAABAIAACAYDAgAABAQAAAAAAACAYAADAgAAEAAAAAAQAACAgAAAAIAADAQAABAIAAAAAAAAAIAADAIAABAAAABAAAAEAYAAAAgAAAAgAADAQAADAIAABAgAAAAAAADAgAAAAYAADAgAACAQAAAAQAADAIAAEAQAADAAAABAYAACAIAAAAAAABAQAAEAAAACAgAAAAgAABAYAAEAYAADAgAABAYAABAAAAAAQAAEAIAABAQAAEAgAADAQ"]
 
-theorem quartic_3_3_5_8 : QuarticWitness 3 3 5 8 5 :=
-  checked_four 3 3 5 8 5 quartic_3_3_5_8Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_3_3_5_8 : Entry 3 3 :=
+  quarticEntry 5 8 5
+    (checked_four 3 3 5 8 5 quartic_3_3_5_8Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_3_3_11_12Data : Packed × Packed × Packed :=
   bezoutCofactors% [3, 3, 11, 12] 5 1583 1583 [
     "cEJaRhLgjYkAQaDLCIZBQZbIZBAbkjcRIQUUAgRQCSKYJbRDjZQYZEhgTIEUEhUUCYAMCJEQkhTkZUaCIJIAiLABKYACZkCgScQMgDLZKacDCEZZJhEAjDJkDBTLEETgiKUaAQiTbbhbBaMMIcDDbZITQaBSaYIZUcYjjgSiJLQMQCDYRSBUbjKZSjYUSbZaUcLZkSaRiAhihiIaYZbhTaKUUkiLZUCMbhaAjjCRhMQQjaUAkSCaaKDjURAciBcgIQKKQIRMDSgEQSSEjbDDSLikQhRKZBQjIEYjkjbUDAcQUcYZZRABETYhMbIiYQhiYkiKIEJIRBjJIYIMRZCRTJkAJAIShBEQcDKhAkhkQTcATMCkTZJcYhYZYDccALkgDCQRhZKhUUCgjQaiiKCITSjMkSibBEYcjCKbRUSABSQgUgiMTRCMTAhCIcIRjULRLKkQYMCTKjCgICMQgkLMccTMLMgbkTCJZMaiAEQTYgZiETABRhDUDkCSiJicMiiSMYSBRKJIQBSUcgMJQiEThcSbJckKBBBMRAcJUJgiKShUSRZMJBDSMLKACABEKEgYTkCTiQRcDEUJBQjLJbABkULQLMAYcgJhTcSZRgZIIhBDBIkIUETacRgLhhjCgkgbYhSkYShJDQRbLQAkILIJJJAgiYUCkLYALMiMTcYKAJcRZbTUhYKDgASZbJaaaSkcYRRLTKiBTZSEagEQcYCUEZESSQEgMEgjbEJTEBBjgDMEkcUahgjQKbhjUBTIagMLZaUiCTRRDBLbgLIRRCDBSkcTKgcijRERBKBAbSQcAkiAjSCkiAQKRJiDELLDAhDbYbEiUiTQhCDiKgBRDMILgJLbACIcgMALhRLhKbaAkEEYREgYECYgKZAZLCLERQkacKSYIgiikJAQRgMRgQTMIQDZZMbCAbRTSiRiYKMMRKEKSQBIiSIDEMZhTaLAgbTbRiShicicEQIcCaESDEUYjgZKbRjQDUJiCZETIgZKIciigSKAZabRKJKQUhhUikUITEjSEKiMUIERMihbaBJMELhQSDLBchIYbjEiEgBhIIMIUIZAKRTLRiMQDZRJkaUijQYLikDcZSaBMQZIISjYKUaBiSUMTBEgaKhMkcaDaTbCbAaMAgTjcjYRRBiAjbbCCIZiCZbSgKQYaDKcSQAkMSMEBhAaTRQcBSKkKAThBcQEbjKgcIBLiRhRQTBQbJiJCZkiRbZaKiTUZUJbbDJkQAaCSEMaQTBUBEDZiTKILikhKkkBgZYJUUCAcKSabTkZZTQIiBckCAJhBBMjTLKCYEQIDaICEjhiUABhhLgUaSkLZMcAMaJIDjTZTLAiahSkcMUbZCQgkYKbEUaDYSaIAEjYCiMhLLDgcDDIiZKDQhhTCEDABaAcRIBDTjTCZgBCZkjTKhJUSAiaUZkBSREgkDcDiUURUaUUAjTSEDIBUEkkkEAZBKbIRECQMcJULCaEgMijSSLjBaUABYjSicaaaLJCijTUbchQjaLYCJALCaILgKYbDLAJMARRKgULggQBRIMIJKbiBRBbUiRJjQDcCJUkaKbZQjjTgQUCREkjbQgYLJS"]
 
-theorem quartic_3_3_11_12 : QuarticWitness 3 3 11 12 5 :=
-  checked_four 3 3 11 12 5 quartic_3_3_11_12Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_3_3_11_12 : Entry 3 3 :=
+  quarticEntry 11 12 5
+    (checked_four 3 3 11 12 5 quartic_3_3_11_12Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_3_3_14_20Data : Packed × Packed × Packed :=
   bezoutCofactors% [3, 3, 14, 20] 11 3360 3360 [
@@ -357,37 +388,41 @@ private noncomputable def quartic_3_3_14_20Data : Packed × Packed × Packed :=
     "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"]
 
-theorem quartic_3_3_14_20 : QuarticWitness 3 3 14 20 11 :=
-  checked_four 3 3 14 20 11 quartic_3_3_14_20Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_3_3_14_20 : Entry 3 3 :=
+  quarticEntry 14 20 11
+    (checked_four 3 3 14 20 11 quartic_3_3_14_20Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_3_4_6_10Data : Packed × Packed × Packed :=
   bezoutCofactors% [3, 4, 6, 10] 3 895 955 [
     "AAAACAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAACAAAAACAAAAABAAAAACAAAAACAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAACAAAAABAAAAACAAAAABAAAAACAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAACAAAAACAAAAAAAAAAABAAAAACAAAAACAAAAACAAAAAAAAAAABAAAAAAAAAAACAAAAAAAAAAABAAAAAAAAAAABAAAAACAAAAABAAAAABAAAAABAAAAACAAAAABAAAAABAAAAAFAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAIAAAAAEAAAAAIAAAAAEAAAAAIAAAAAIAAAAAEAAAAAEAAAAAIAAAAAIAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAIAAAAAIAAAAAIAAAAAEAAAAAIAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAIAAAAAIAAAAAIAAAAAEAAAAAIAAAAAIAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAIAAAAAEAAAAAIAAAAAIAAAAAI"]
 
-theorem quartic_3_4_6_10 : QuarticWitness 3 4 6 10 3 :=
-  checked_four 3 4 6 10 3 quartic_3_4_6_10Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_3_4_6_10 : Entry 3 4 :=
+  quarticEntry 6 10 3
+    (checked_four 3 4 6 10 3 quartic_3_4_6_10Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_3_4_9_10Data : Packed × Packed × Packed :=
   bezoutCofactors% [3, 4, 9, 10] 3 1342 1432 [
     "AAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAACAAAAAAAACAAAAAAAABAAAAAAAACAAAAAAAACAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAACAAAAAAAABAAAAAAAACAAAAAAAABAAAAAAAACAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAACAAAAAAAAAAAAAAAAABAAAAAAAACAAAAAAAACAAAAAAAACAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAABAAAAAAAACAAAAAAAABAAAAAAAABAAAAAAAABAAAAAAAACAAAAAAAABAAAAAAAABAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAIAAAAAAAAEAAAAAAAAIAAAAAAAAEAAAAAAAAIAAAAAAAAIAAAAAAAAEAAAAAAAAEAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAEAAAAAAAAIAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAEAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAIAAAAAAAAIAAAAAAAAEAAAAAAAAIAAAAAAAAIAAAAAAAAI"]
 
-theorem quartic_3_4_9_10 : QuarticWitness 3 4 9 10 3 :=
-  checked_four 3 4 9 10 3 quartic_3_4_9_10Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_3_4_9_10 : Entry 3 4 :=
+  quarticEntry 9 10 3
+    (checked_four 3 4 9 10 3 quartic_3_4_9_10Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 private noncomputable def quartic_3_4_10_11Data : Packed × Packed × Packed :=
   bezoutCofactors% [3, 4, 10, 11] 7 1760 1760 [
     "CMSaKq1GsIxAxEJwdo1rOpmgdCpxhgMJbexSuAjswTU2OzRcBKEAUyqdpCiZRMrGDEu0QOZcujjtOjAbzYplkTeGrkWLwq2tSkKRAyRljoS2VIdleYdDbDeCAdE2ypQA1FwOVsKQVuQolEkUpNDzizUNNsmTpRgqmBMMmyQNCtzuUsWMuW0siSzDJ2AliMJEVeTAtBgdFdpQzrKdbR0bKwbaMmYoFVuQJ0oCAoldaxFJbdztWbuBljaesVaKRz0sskCWzkc1czuisEEqgGkzpji0xEMqOoVhyThyRGgJQCFqS1Oth1jpr1lYcDaUMg2KL0RyOgpqAYY0rtc2FNSQuoJ0CujoSRILoFjuYcZkOI0NAcDU0xRFC1lkEqj0zleBDm0KFhpZJUROtBK2ISB0jagsTaJbmgTaIrA1rwMohu2TFrAdJElLThiEsgsQqldKzwDCeG2eQEFrIUUta2TyzIFLRNCgLbAziiDbhzyWiRMJuk0yqYsEUtBQFABIbcdBZuc1kVIQFTKUWWODb2hQKhxrBl2dezsZxJshNwLztbGmIyYNQLmojtldjZRGVNyhKJiZiT1q1LdooALM021VZkjFscaeCzg1EObbcLEExqtVcltrqQDBUNQCDFCtbcuOYC00Isq1WhAwbdYSQhsN1BeRdkLZCiG0BBSQtu02ORcFYqDCCytZmLOzLBkIycZhgwJYcmRCN1Cqs1xhMBr1czDYwRihjJTZLJQDAMLksUBIxASG2EzGu2IjwWIhpQkEjJzYrKrWyUTCwocQKEATF0iNo0sVmCLyzoesMkajeFEhC0jOlkeDyjMSW2KwxtVFEjxdOakATeaFEZtG0QMuBDsJDNMFWmTpdFye2YdocQmyttE1CiJphxeDygcAcCkYuwe1j0TQuB0cUQiktrcJzAVyYNKbjdMqEhCAKZxtSwgLTLyJdlzFNGUDD2YTuCoGczYCCjOVK1CqYjheDINhiUaSs1JRtuAaqeCxLIoDFzgT1IdMJphAxyzqeGxlJWWUibYFYCTdURIokpicxUwSmx2yDAqFOCJGphWkthemZmVemytWzqRtLNbdMVREeVA2oGOyjbwrarWOIdCzNS1osEr02sUsuN1yJUByZjIOGbmz2FTIe0VCdehuE10jyuoywaksQmtxwORtUrQoVoW2JDrkola0IwrRsqkZODrqZOMsGQUjBggRaAIipzVcEDBrd0QjFRixRyyrpyOxiexBQSdSp1qJgDqAMeZKj2xdKzUFB1OlKhFercbgqQuZ1AJ0lyFotAbj2sGYLeKU0UDUbkKyDKIJDhhEqYIea0baQddlyebVs2ejpWYUwdjaYagKcs2agFxkECorLGqhYdZQsUbzabDCZEYNqcTkLq1wEgqoREJxahRNNKqYNByDpjjbmCmBJqqBbNmijddOWsmJOtsZpmdADdqZM0SEyFRQDUWTqTE2KouhyV2MNsbBrEWhmeQyqZJguxi0ypbCVyG0rO2MsIqjIMjqcpO2LekdwUmWW01oTbBaaAu21JxZEmStFpcsuB0TQCIlAh2rUybsNxKwDiIMoLoaQwV2NsSsETpyzBCAwhiygKjMNKAtN1xIUFlFmmslZ2sAiRRxFoCA00VemiZZcUTAbRlCUguNxJSgmBrtsjcMOGyJoitujttpUg1bGqGudaB0jGVNBeJqUuCtQ2E2yeGJjCdMZislRtUoqbjDBOqzV0JAm10DBybFpgRdCGZSGTRDlNmazDs1twzYxgNsbbBr"]
 
-theorem quartic_3_4_10_11 : QuarticWitness 3 4 10 11 7 :=
-  checked_four 3 4 10 11 7 quartic_3_4_10_11Data
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+def quartic_3_4_10_11 : Entry 3 4 :=
+  quarticEntry 10 11 7
+    (checked_four 3 4 10 11 7 quartic_3_4_10_11Data
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
 
 end D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificate

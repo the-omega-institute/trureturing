@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/TripleFloors
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/TripleFloors
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-floor-certificates)
    anchors: []
    utility: none
    digest: Strict floors for the tabulated triple spectra and the mixed pair. -/
@@ -28,8 +28,6 @@ private def certifiedTriples : List CertifiedFloorRow :=
 
 /-- The strict triple floors in increasing lexicographic order of the shifted orders. -/
 def tripleFloorRows : List FloorRow := certifiedTriples.map Subtype.val
-
-theorem tripleFloorRows_length : tripleFloorRows.length = 62 := by decide +kernel
 
 theorem tripleFloorRows_verified {r : FloorRow} (h : r ∈ tripleFloorRows) : r.Verified := by
   obtain ⟨row, _, rfl⟩ := List.mem_map.mp h

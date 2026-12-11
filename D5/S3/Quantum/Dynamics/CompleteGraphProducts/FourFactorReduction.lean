@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorReduction
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorReduction
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:symbolic-spectral-reduction)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorPolynomial.four_nonzero_sorted; premises=D5/S3/Quantum/Dynamics/CompleteGraphProducts/MixedPairFloor.mixedPairFloor,D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFloorEvidence.tripleFloorEvidence
    digest: Four complete graph factors admit a split recurrence and bounded reduction. -/
 
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.Classification
@@ -523,18 +523,6 @@ theorem four_zero_admissible (h23 : MixedPairFloor) (hf : TripleFloorEvidence)
   have hmul := (mul_le_mul_of_nonneg_left hcap (by positivity : 0 ≤ (d : ℚ))).trans hl
   have hbound : (d : ℚ) ≤ 1010 := by linarith
   exact ⟨ha, hab, hbc, hcd, ha5, hb9, hc30, by exact_mod_cast hbound, hd, hl⟩
-
-/-- Suffices to exclude zeros in the finite admissible domain. -/
-theorem four_nonzero_sorted_of_certificates (h23 : MixedPairFloor) (hf : TripleFloorEvidence)
-    (hfinite : ∀ a b c d : ℕ, IsAdmissibleFour a b c d →
-      ∀ t : ℝ, fourSpectrum a b c d t ≠ 0)
-    (a b c d : ℕ) (ha : 2 ≤ a) (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d)
-    (u : ((Fin (a + 1) × Fin (b + 1)) × Fin (c + 1)) × Fin (d + 1)) (t : ℝ) :
-    amplitude (fourGraph a b c d) u t ≠ 0 := by
-  intro hz
-  apply hfinite a b c d (four_zero_admissible h23 hf a b c d ha hab hbc hcd u t hz) t
-  rw [← four_amplitude_eq_spectrum a b c d u t, hz]
-
 
 /-- Normalized direct spectrum of a list of complete graphs, including the
 empty product at the single eigenvalue one. -/

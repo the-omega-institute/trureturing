@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorPolynomial
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorPolynomial
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:symbolic-polynomial-proof)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification.four_direct_sedentary_iff; premises=D5/S3/Quantum/Dynamics/CompleteGraphProducts/MixedPairFloor.mixedPairFloor,D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFloorEvidence.tripleFloorEvidence,D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificate.fourCertificateEvidence
    digest: The shifted four-factor polynomial and its reduction inherit a reciprocal prime sieve. -/
 
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourFactorReduction

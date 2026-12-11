@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorRows
    generality: I
    mirror-B: none(waiver:internal-proof-component)
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-floor-certificates)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Dynamics/CompleteGraphProducts/TripleFloors.pair23_strict_floor; instance=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorBatch1.pair23FloorRow
    digest: Checked floor rows certify the polynomial data and strict return floor. -/
 
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorSpectrum

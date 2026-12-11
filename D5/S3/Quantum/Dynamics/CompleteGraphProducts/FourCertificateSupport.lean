@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificateSupport
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificateSupport
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-bezout-certificates)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificate.fourCertificateEvidence; instance=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificateData/Sieve00.triple_2_2_2_5
    digest: Sparse reciprocal polynomial bridges for the arity-four certificate. -/
 
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FiniteCertificate

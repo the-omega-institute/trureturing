@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFloorEvidence
    generality: I
    mirror-B: none(waiver:internal-proof-component)
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-floor-certificates)
    anchors: []
    utility: none
    digest: The exact replay rows supply the rational floors of the four-factor reduction. -/

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificate
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificate
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-modular-coverage)
    anchors: []
    utility: none
    digest: Exact modular evidence for the bounded four-factor classifier. -/

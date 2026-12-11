@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorSpectrum
    generality: I
    mirror-B: none(waiver:internal-proof-component)
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-polynomial-floor)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorRows.sound; instance=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorBatch1.pair23FloorRow
    digest: Integer Chebyshev polynomials evaluate the squared direct return spectrum. -/
 
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FloorPositivity
@@ -37,46 +37,6 @@ noncomputable def spectrumSum (s : List (ℤ × ℕ)) (t : ℝ) : ℂ :=
 
 noncomputable def normalizedSpectrum (orders : List ℕ) (t : ℝ) : ℂ :=
   spectrumSum (weightedSpectrum orders) t / (spectrumWeight orders : ℂ)
-
-private theorem phase_at_mul (t r : ℝ) (e : ℤ) :
-    phase (r * t) (e : ℂ) = phase t ((r : ℂ) * (e : ℂ)) := by
-  unfold phase
-  push_cast
-  ring_nf
-
-private theorem phase_at_neg (t : ℝ) (e : ℤ) :
-    phase (-t) (e : ℂ) = phase t (-(e : ℂ)) := by
-  unfold phase
-  push_cast
-  ring_nf
-
-private theorem spectrumSum_extend (a : ℕ) (s : List (ℤ × ℕ)) (t : ℝ) :
-    spectrumSum (extendSpectrum a s) t =
-      spectrumSum s ((a : ℝ) * t) + (a : ℂ) * spectrumSum s (-t) := by
-  induction s with
-  | nil => simp [extendSpectrum, spectrumSum]
-  | cons term s ih =>
-    rcases term with ⟨e, w⟩
-    simp only [extendSpectrum, spectrumSum, List.flatMap_cons, List.cons_append, List.nil_append,
-      List.map_cons, List.sum_cons] at ih ⊢
-    rw [ih, phase_at_mul, phase_at_neg]
-    push_cast
-    ring
-
-/-- The normalized signed spectrum obeys the one-factor return recurrence. -/
-theorem normalizedSpectrum_append (orders : List ℕ) (a : ℕ) (t : ℝ) :
-    normalizedSpectrum (orders ++ [a]) t =
-      (normalizedSpectrum orders ((a : ℝ) * t) +
-        (a : ℂ) * normalizedSpectrum orders (-t)) / ((a : ℂ) + 1) := by
-  have hw : (spectrumWeight orders : ℂ) ≠ 0 := by
-    exact_mod_cast (List.prod_pos (by simp : ∀ x ∈ orders.map (· + 1), 0 < x)).ne'
-  have ha : (a : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero a
-  simp only [normalizedSpectrum, weightedSpectrum, List.foldl_append, List.foldl_cons,
-    List.foldl_nil, spectrumSum_extend]
-  simp only [spectrumWeight, List.map_append, List.prod_append, List.map_cons,
-    List.map_nil, List.prod_cons, List.prod_nil, mul_one, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    at hw ⊢
-  field_simp
 
 theorem pair_amplitude_eq_normalizedSpectrum (a b : ℕ) (u : Fin (a + 1) × Fin (b + 1)) (t : ℝ) :
     amplitude (pairGraph a b) u t = normalizedSpectrum [a,b] t := by

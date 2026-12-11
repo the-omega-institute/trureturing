@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorPositivity
    generality: I
    mirror-B: none(waiver:internal-proof-component)
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-polynomial-positivity)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorSpectrum.checkFloor_sound; instance=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FloorBatch1.pair23FloorRow
    digest: A checked integer interval partition certifies strict polynomial positivity. -/
 
 import Mathlib.Algebra.Polynomial.CoeffList

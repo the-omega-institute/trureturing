@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificateIndex
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificateIndex
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-index-coverage)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificate.fourCertificateEvidence; instance=D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourCertificate.tableCovered
    digest: Exact enumeration and typed coverage of the bounded four-factor domain. -/
 
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificateSupport
@@ -108,15 +108,5 @@ theorem rowCovered_sound {a b c d : ℕ} {entries : List (Entry a b)}
   obtain ⟨⟨⟨i,j⟩, proof⟩, _, e⟩ := List.mem_map.mp hm
   cases e
   exact proof
-
-theorem evidenceOfTable (rows : (a b : ℕ) → List (Entry a b))
-    (covered : ∀ (a : Fin 6) (b : Fin 10), rowCovered a.val b.val (rows a.val b.val) = true) :
-    FourCertificateEvidence := by
-  intro a b c d hadm hg
-  have ha : a < 6 := Nat.lt_succ_of_le hadm.2.2.2.2.1
-  have hb : b < 10 := Nat.lt_succ_of_le hadm.2.2.2.2.2.1
-  rcases rowCovered_sound (covered ⟨a,ha⟩ ⟨b,hb⟩) hadm hg with ⟨p, hd, hp, hcop⟩ | ⟨p, hp, hcop⟩
-  · exact Or.inl ⟨p, hp, hd, hcop⟩
-  · exact Or.inr ⟨p, hp, hcop⟩
 
 end D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificate

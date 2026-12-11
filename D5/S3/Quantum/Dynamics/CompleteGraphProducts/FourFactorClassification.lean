@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/FourFactorClassification
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:all-orders-and-all-times-proof)
    anchors: []
    utility: none
    digest: Four complete factors give sedentary Cartesian and direct products exactly when every order is at least three. -/
@@ -10,7 +10,14 @@ import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificate
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourFloorEvidence
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.MixedPairFloor
 
-/-! Four-factor classification and the order-two obstruction. -/
+/-! Four-factor classification and the order-two obstruction.
+
+Admission basis: `escape-witness`. The all-real nonvanishing theorem for sorted
+shifted orders uses the certified mixed-pair and triple floors and the modular
+coverage of the finite gcd-one domain. This gives a positive direct-product
+return floor after applying periodic compactness. The classification addresses
+exactly four factors of the question in Meagher, Monterde and Nguyen, §9.
+-/
 
 set_option autoImplicit false
 open scoped ComplexConjugate

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Dynamics/CompleteGraphProducts/MixedPairFloor
    generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CompleteGraphProducts/MixedPairFloor
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-floor-certificates)
    anchors: []
    utility: none
    digest: The strict mixed-pair replay supplies the one-ninth cutoff floor. -/
