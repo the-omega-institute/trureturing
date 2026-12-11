@@ -140,9 +140,8 @@ holds in arbitrary finite local dimensions. At each site, refine the
 two-copy swap using the projector $M_i$ onto pairs of identical
 eigenbasis vectors of the marginal. For the swap $F_i$, the operator
 $D_i=F_i-M_i$ has zero expectation. For disjoint site sets $S,T$,
-the expectation of $prod_{iin S}D_iprod_{jin T}M_j$ is a sum of
-squared matrix entries of $
-ho_{Scup T}$, hence is nonnegative.
+the expectation of $\prod_{i\in S}D_i\prod_{j\in T}M_j$ is a sum of
+squared matrix entries of $\rho_{S\cup T}$, hence is nonnegative.
 Global purity permits only outcomes with an even number of local
 antisymmetric results. An integer certificate on all 122 such
 outcomes bounds the cycle expression by three.
@@ -166,6 +165,36 @@ on $000000,111000,000111,111111$ lies outside the partition polytope.
 Its value on a separating partition facet is $17/4$ with upper
 bound $4$, verified on all 203 signatures.
 [Constructive proof and six-party certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7620510815)
+
+## Purity inequalities from conditional swaps
+
+If $\sum_S c_S p_S\le b$ holds for the pure states on a collection of
+sites, it induces an inequality on those sites together with a new
+site or block $B$,
+\[
+\sum_S c_S(p_S+p_{S\cup B})\le b(1+p_B).
+\]
+The operator $I+F_B$ is a positive sum of projectors onto vectors
+$z\otimes z$. A finite fourth-root phase average gives this
+decomposition after adding the diagonal basis projectors.
+Contracting a double copy against each such vector gives a double
+copy of a conditional pure state. The same argument transfers
+inequalities valid for mixed states by conditioning positive
+density matrices.
+
+Applying this transfer to Morelli–Huber Eqs. (2) and (4), then
+using purity complementarity, proves the five-party facet orbits
+indexed 16 and 22 in the exact enumeration. Five other orbits,
+indexed 18, 20, 25, 29, and 34, follow from the polarized operator
+inequalities (7) and (8). A separable effect on either unused
+site leaves positive conditional matrices in the two copies on
+the three sites under test. Combine these conditional expectations
+with the squared-entry moments of $D_S M_T$ and the even parity
+of the local swaps. The resulting rational certificates verify
+all seven rows. Their tight partition signatures have affine rank
+14, making their 310 relabelings facets of the closed quantum
+purity hull.
+[Proof and exact certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7622915401)
 
 ## Pure-cut faces
 
