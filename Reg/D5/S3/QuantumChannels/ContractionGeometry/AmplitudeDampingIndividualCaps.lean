@@ -19,7 +19,7 @@ open LeanInformationAudit
 
 noncomputable section
 
-private abbrev readoutSignature := signature (ℝ × ℝ) (fun _ => ℝ) (fun _ => ℝ)
+private abbrev readoutSignature := signature (Σ _ : ℝ, ℝ) (fun _ => ℝ) (fun _ => ℝ)
 
 private def outputActual : Realization readoutSignature :=
   realize readoutSignature (fun _ p t => chordOutput p.1 p.2 t) (fun e => nomatch e)
@@ -43,7 +43,7 @@ private abbrev jointArena : Arena where
       0 ≤ d ∧ d ≤ 1 ∧ 0 ≤ t ∧ t ≤ d ∧
         max (max c₁ c₂ - t) (min c₁ c₂ + t) ≤ 1 - t ∧
         (t ≤ d ^ 2 → d ^ 2 * max (max c₁ c₂ - t) (min c₁ c₂ + t) ^ 2 ≤
-          (1 - d ^ 2) * (d ^ 2 - t ^ 2)) ∧ D = O.readout () (a, d) t
+          (1 - d ^ 2) * (d ^ 2 - t ^ 2)) ∧ D = O.readout () ⟨a, d⟩ t
 
 private theorem joint_rejected : ¬ jointArena.Law outputRejected := by
   intro H
@@ -58,7 +58,7 @@ def jointSource : Registration jointArena (type_of% @amplitude_damping_individua
   sensitivity := sensitivity jointArena.Law outputActual outputRejected joint_rejected
   dependence := by
     intro i
-    refine ⟨(1/2, 1), 0, 1, ?_⟩
+    refine ⟨⟨1/2, 1⟩, 0, 1, ?_⟩
     change chordOutput (1/2) 1 0 ≠ chordOutput (1/2) 1 1
     unfold chordOutput
     intro he
@@ -107,7 +107,7 @@ private abbrev graphArena : Arena where
         axialHalfChord r s = t ∧
         traceDistance (dampedState a ha₀ ha₁ r) (dampedState a ha₀ ha₁ s) = D) ↔
       Feasible c₁ c₂ d ∧ lowerTilt c₁ c₂ d ≤ t ∧ t ≤ upperTilt c₁ c₂ d ∧
-        D = O.readout () (a, d) t
+        D = O.readout () ⟨a, d⟩ t
 
 private theorem graph_rejected : ¬ graphArena.Law outputRejected := by
   intro H
@@ -122,7 +122,7 @@ def graphSource : Registration graphArena (type_of% @amplitude_damping_individua
   sensitivity := sensitivity graphArena.Law outputActual outputRejected graph_rejected
   dependence := by
     intro i
-    refine ⟨(1/2, 1), 0, 1, ?_⟩
+    refine ⟨⟨1/2, 1⟩, 0, 1, ?_⟩
     change chordOutput (1/2) 1 0 ≠ chordOutput (1/2) 1 1
     unfold chordOutput
     intro he
@@ -169,7 +169,7 @@ private abbrev intervalArena : Arena where
     (_hc₁' : c₁ ≤ 1) (_hc₂' : c₂ ≤ 1),
       ((∃ r s : DensityState (Fin 2), traceDistance r s = d ∧ Prepared c₁ c₂ r s ∧
         traceDistance (dampedState a ha₀ ha₁ r) (dampedState a ha₀ ha₁ s) = D) ↔
-        Feasible c₁ c₂ d ∧ chordOutput a d (O.readout () (c₁, c₂) d) ≤ D ∧
+        Feasible c₁ c₂ d ∧ chordOutput a d (O.readout () ⟨c₁, c₂⟩ d) ≤ D ∧
           D ≤ chordOutput a d (lowerTilt c₁ c₂ d)) ∧
       (∀ r s : DensityState (Fin 2), traceDistance r s = d → Prepared c₁ c₂ r s →
         let out := traceDistance (dampedState a ha₀ ha₁ r) (dampedState a ha₀ ha₁ s)
@@ -210,7 +210,7 @@ def intervalSource : Registration intervalArena (type_of% @amplitude_damping_ind
   sensitivity := sensitivity intervalArena.Law tiltActual tiltRejected interval_rejected
   dependence := by
     intro i
-    refine ⟨(0, 0), 0, 1/2, ?_⟩
+    refine ⟨⟨0, 0⟩, 0, 1/2, ?_⟩
     norm_num [tiltActual, realize, upperTilt]
 
 def intervalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -238,9 +238,9 @@ def intervalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "fn", "arg", "arg", "arg", "fn", "arg", "fn", "arg", "arg"]
-      stateBinder := 1
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
