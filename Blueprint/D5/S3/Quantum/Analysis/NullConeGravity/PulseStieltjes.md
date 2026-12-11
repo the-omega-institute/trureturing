@@ -18,7 +18,7 @@ Let u be a real twice continuously differentiable function on an interval [a,b] 
 
 The proof differentiates u'K−uK'+2uK/s and integrates, using its zero endpoint values. The Stieltjes kernel bracket is 2(t−m/2)²+m(m+2)/2, so the integral is strictly positive for a nonnegative pulse that is positive at some point. The same integration against s^n gives the exact moment (n−1)(n−2) times the integral of u(s)s^(n−2) for all integer n. In particular the first and second moments of V vanish.
 
-The conformal pulse experiment uses these identities for the sign and leading-order moment of the retarded stress. The mode calculation supplies the Stieltjes representation and the physical prefactors. [Conformal pulse experiment](https://github.com/the-omega-institute/trureturing-experiments/issues/3060)
+The conformal pulse experiment uses these identities for the sign and leading-order moment of the retarded stress. The mode calculation supplies the Stieltjes representation and the physical prefactors. [Conformal pulse experiment](https://github.com/the-omega-institute/trureturing-experiments/pull/3060)
 
 ## References
 
