@@ -30,8 +30,8 @@ internal sealed class WeightedJointCurvatureLimitDocument : IScribeDocumentDefin
                         + "Then (L/α − 4)/s tends to (40/3)(6/5)^(1/4), and "
                         + "(c(ε)^5 m − L)/(αc(ε)) tends to 1/2.")),
                     Paragraph(Text(
-                        "The physical modulus becomes the infimum of the normalized Hessian over "
-                        + "legal depths and Euclidean unit directions. Compare a design within c(ε)² "
+                        "The rescaled modulus c(ε)^5 m equals the infimum of the normalized Hessian "
+                        + "over 0 < u < v ≤ 1 and Euclidean unit directions. Compare a design within c(ε)² "
                         + "of the finite-cap infimum with a zero-cap minimizing design. The anchor "
                         + "floor keeps both families away from zero inner depth. The relative outer "
                         + "bound then makes their weighted outer Hessian tend to zero, while the "
@@ -42,7 +42,10 @@ internal sealed class WeightedJointCurvatureLimitDocument : IScribeDocumentDefin
                         "Positive α provides the nonzero anchor scale and the reference value 4α. "
                         + "The share interval gives nonnegative gap weights, including the pure "
                         + "inner and pure outer cases. A positive cap gives a nonempty physical "
-                        + "depth triangle. If c(ε)/s tends to a finite λ, adding the two corrections gives the limit " + "(40/3)(6/5)^(1/4) + λ/2 for (c(ε)^5 m/α − 4)/s."))),
+                        + "depth triangle. With α = 1, t = 0 and c = 1, the physical modulus is at least "
+                        + "81/16 for every ε > 0, while L tends to 4. Thus a fixed cap can rule out a "
+                        + "correction quotient of 1/2. If c(ε)/s tends to a finite λ, adding the two "
+                        + "corrections gives the limit (40/3)(6/5)^(1/4) + λ/2 for (c(ε)^5 m/α − 4)/s."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "WeightedCappedLimit")),
