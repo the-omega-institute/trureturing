@@ -14,7 +14,7 @@ set_option autoImplicit false
 private abbrev signature : Signature where
   Params := ℕ → Fin 2
   State _ := ℕ
-  Role := Fin 2
+  Role := Bool
   finiteRole := inferInstance
   nonemptyRole := inferInstance
   Output _ _ := Fin 2
@@ -24,16 +24,18 @@ private abbrev signature : Signature where
 private def actual : Realization signature :=
   realize signature (fun _ c n => c n) (fun e => nomatch e)
 
-private def rejected (i : Fin 2) : Realization signature :=
-  realize signature (fun j c n => if j = i then 0 else c n) (fun e => nomatch e)
+private def zeroColor : Fin 2 := ⟨0, by decide⟩
+
+private def rejected (i : Bool) : Realization signature :=
+  realize signature (fun j c n => if j = i then zeroColor else c n) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
   Law R :=
     ∃ c : ℕ → Fin 2,
-      (∀ j : Fin 2, ¬ HasAP fibSet {n | R.readout 0 c n = j} 4) ∧
+      (∀ j : Fin 2, ¬ HasAP fibSet {n | R.readout false c n = j} 4) ∧
       (∀ (N : ℕ) (j : Fin 2),
-        ¬ HasAP fibSet {n | ∃ _hn : n ∈ Set.Icc 1 N, R.readout 1 c n = j} 4)
+        ¬ HasAP fibSet {n | ∃ _hn : n ∈ Set.Icc 1 N, R.readout true c n = j} 4)
 
 private theorem four_in_interval {A : Set ℕ}
     (hterms : ∀ n ∈ Set.Icc (1 : ℕ) 4, n ∈ A) : HasAP fibSet A 4 := by
@@ -45,24 +47,24 @@ private theorem four_in_interval {A : Set ℕ}
     omega
   exact hterms _ hn
 
-private theorem rejected_law (i : Fin 2) : ¬ arena.Law (rejected i) := by
+private theorem rejected_law (i : Bool) : ¬ arena.Law (rejected i) := by
   rintro ⟨c, hglobal, hinterval⟩
-  have hconstant (n : ℕ) : (rejected i).readout i c n = 0 := if_pos rfl
-  fin_cases i
-  · exact hglobal 0 (four_in_interval fun n _ => hconstant n)
-  · exact hinterval 4 0 (four_in_interval fun n hn => ⟨hn, hconstant n⟩)
+  have hconstant (n : ℕ) : (rejected i).readout i c n = zeroColor := ite_eq_left rfl
+  cases i with
+  | false => exact hglobal zeroColor (four_in_interval fun n _ => hconstant n)
+  | true => exact hinterval 4 zeroColor (four_in_interval fun n hn => ⟨hn, hconstant n⟩)
 
 def family : Registration arena (type_of% @two_coloring) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨two_coloring, rejected 0, rejected_law 0⟩
+  variation := ⟨two_coloring, rejected false, rejected_law false⟩
   sensitivity := by
     constructor
     · intro i
       refine ⟨rejected i, ?_, rfl, rejected_law i⟩
       intro j hji
       funext c n
-      exact (if_neg hji).symm
+      exact (ite_eq_right hji).symm
     · intro e
       exact nomatch e
   dependence := by
