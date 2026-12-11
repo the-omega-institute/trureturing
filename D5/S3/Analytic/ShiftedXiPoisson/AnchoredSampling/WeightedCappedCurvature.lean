@@ -7,6 +7,7 @@
    digest: Inverse fifth-power joint curvature bounds sharpen capped sampling trial certificates. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedCappedTrial
+import Mathlib.Analysis.Convex.Function
 
 /-! The capped weighted sampling cost has joint curvature of order the inverse fifth power of the cap. -/
 
