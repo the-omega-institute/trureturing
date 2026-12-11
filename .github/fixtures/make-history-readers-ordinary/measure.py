@@ -1,3 +1,43 @@
+def prepare_real_scoped_verifier(out, row, plan):
+    import signal
+    tmp=Path(os.environ['RUNNER_TEMP'])/'historical-verifier-check'
+    tmp.mkdir()
+    batch=[]
+    length=0
+    for name in plan['targets']:
+        if length+len(name)+1>60000:break
+        batch.append(name)
+        length+=len(name)+1
+    assert len(batch)==row['direct_prewarm'][0]['roots']==1060
+    roots=' '.join(sorted(batch))
+    env=dict(os.environ,FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
+    report=tmp/'scoped-lean-report.json'
+    for label,command in (('prepare',['make','lean-report-prepare','LEAN_TARGETS='+roots]),
+                         ('produce',['make','lean-report-scoped','LEAN_TARGETS='+roots])):
+        with (out/('verifier-'+label+'.log')).open('wb') as log:
+            result=subprocess.run(command,env=env|dict(LEAN_REPORT=str(report)),stdout=log,stderr=subprocess.STDOUT)
+        if result.returncode:
+            print((out/('verifier-'+label+'.log')).read_text(errors='replace')[-1500:],flush=True)
+            result.check_returncode()
+    assert disk_digest(report)==row['direct_prewarm'][0]['sha256']
+    exe=subprocess.check_output(['mise','-C','Meta/scoped-report-workspace','exec','http:trureturing-compiled-judge-runtime','--','/usr/bin/which','trureturing-compiled-judge-runtime'],text=True,env=os.environ|{'MISE_ACTIVATE_AGGRESSIVE':'1'}).strip()
+    assert '/0.1.0-alpha.8.pr.236/' in exe
+    argv=['/usr/bin/time','-v','-o',str(out/'verifier-resource.log'),exe,'--host-root',str(Path.cwd()),'verify-scoped',str(report),roots]
+    if shutil.which('strace'):
+        argv=['strace','-f','-ttt','-T','-e','trace=flock,wait4,waitid','-o',str(out/'verifier-system.log'),*argv]
+    with (out/'verifier-native.log').open('wb') as log:
+        start=time.monotonic()
+        proc=subprocess.Popen(argv,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+        try:status=proc.wait(timeout=600)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid,signal.SIGKILL);proc.wait();status=124
+    observation=dict(exit=status,seconds=time.monotonic()-start,report=disk_digest(report),executable=disk_digest(Path(exe)))
+    row['original_scoped_verifier']=observation
+    print('HISTORICAL_SCOPED_VERIFIER',json.dumps(observation,sort_keys=True),flush=True)
+    row['verifier_parked']=park_report_workspace(out,'verifier-probe')
+    assert not os.path.lexists('Meta/tools-release.json') and not os.path.lexists('tools')
+    save()
+
 def retain_emitted_bundle(value,row):
     import re
     matched=re.fullmatch(r'SCOPED_LEAN_REPORT path=(\S+) sha256=([a-f0-9]{64})',value)
@@ -146,6 +186,7 @@ def prepare_mac_reports(out,row,plan,save,producer):
         assert not (tmp/'previous-preparation/delta.tar.zst').exists()
         assert [b['sha256'] for b in row['direct_prewarm']]==['319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671', '4e2a6829f00c508a95784e7dd05b631feea702eeb8e19e1a8fd26b03d0f6562e', 'c384f9ff39326fd7cd66e72f4a0a263d5ade4873e8c5fb7e983e87a31101ec64', 'd9876d90128fb3fcf31fb3fdd1795409a31127d93270745917c936dcfb5a2497', '22afe116f420ddac421d0e6dfbf47cf870b93bbc09ea6d94373e2a4ebdd1debb', 'caf2f7988e5a61164cd68fef9a5ccadb392a6f6b007fe7888defac1d13a44a08', '303387c518f3c9bf93655c5998abfd9637657f85f4fb312274d37d6bdfa056bf']
         row['source_eight_reports']=16488723302
+        prepare_real_scoped_verifier(out,row,plan)
         save()
     if phase == 8:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
