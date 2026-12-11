@@ -12,75 +12,90 @@ motivation_gids:
 
 ## Problem
 
-The first clause of Question 4.2 asks:
+Question 4.2 asks, conditional on the non-diagonalizability of \(\Gamma_q\),
+whether zero is an eigenvalue, whether zero detects non-diagonalizability,
+and whether \(\operatorname{rank}(B_q)-\operatorname{rank}(B_q^2)\ge q\).
 
-> Provided that Γ_q is non-diagonalizable, is 0 an eigenvalue of Γ_q?
-
-The Section 2 graph uses $G_q=\operatorname{PSL}_2(\mathbb F_q)$ for an odd
-prime power $q$. For the projective class $h$ of the matrix with rows
-$(1,1)$ and $(0,1)$, the three connection families are
-$(x,x^{-1})$, $(x,x^2)$, and $(x^{-2},x^{-1})$ with $x$ conjugate to $h$.
-Their union defines $C_q$, and $u\to v$ means $vu^{-1}\in C_q$.
-[Question 4.2](https://arxiv.org/html/2612.10138v1#S4.Thmthm2) · [Section 2](https://arxiv.org/html/2612.10138v1#S2)
-
-### Statement echo
-
-| Source object or clause | Lean counterpart |
-| --- | --- |
-| Odd prime power and its finite field | $q=\lvert F\rvert$ for `(F : Type*) [Field F] [Finite F]` and `Odd (ringChar F)` |
-| $G_q=\operatorname{PSL}_2(F)$ and its Cartesian square | Mathlib's central quotient `PSL(2, F)` and the product type |
-| The projective unipotent $h$ | `upper F 1`, the class of the determinant-one matrix `upperSL F 1` |
-| Orbit union $C_q$ | `generators F`, using the three alternatives in `connection` and ordinary set membership |
-| Directed adjacency | `arc C u v` means `v * u⁻¹ ∈ C`. The matrix has a 1 at this entry and 0 otherwise |
-| Zero eigenvalue | A nonzero complex function `f` on the vertex type with `(adjacencyMatrix (generators F)).mulVec f = 0` |
-| Conditional premise | The conclusion holds unconditionally on diagonalizability for the stated finite fields |
+Let \(F\) be a finite field of odd cardinality \(q\) and \(G=\operatorname{PSL}_2(F)\).
+The Section 2 connection set \(C_q\) is the union of the families
+\((x,x^{-1})\), \((x,x^2)\), and \((x^{-2},x^{-1})\), where \(x\)
+runs through the conjugates of the transvection with upper-right entry \(1\).
+An arc \(u\to v\) means \(vu^{-1}\in C_q\). The matrix entry \(A_{uv}\) is
+the indicator of that arc. With \(\Phi(g)e_p=e_{gp}\), the literal
+Section 3.1 operator is \(B_q=\sum_{(g,k)\in C_q}\Phi(g)\otimes\Phi(k)\).
+Thus \(B_q\) sums inverse pullbacks and \(B_q^\mathsf{T}\) sums forward
+pullbacks. Both sums count distinct connections once.
+[Question 4.2](https://arxiv.org/html/2612.10138v1#S4.Thmthm2) · [Section 2](https://arxiv.org/html/2612.10138v1#S2) · [Section 3.1](https://arxiv.org/html/2612.10138v1#S3.SS1)
 
 ## Motivation
 
-The Tier 1 preregistration names the first clause and specifies the stronger
-unconditional singularity target. The canonical literature note records the
-published graph definition and question.
+The frozen first-clause result supplies a nonzero kernel vector for either
+odd residue class. The universal detection and rank bounds ask for a
+\(q\)-dimensional family in the intersection of the image and kernel.
 [#43332](https://github.com/the-omega-institute/trureturing/issues/43332) · [Literature note](../Library/CayleyGrowth/razafimahatratra2026nondiagonalizable.md)
 
 ## Gap
 
-Computational Lemma 3.1 and Table 1 treat a finite window. The literature screen
-in the preregistration found no general resolution within its stated scope.
+The finite computations in the source give a finite window for the rank
+difference. The universal lower bound requires a uniform chain construction,
+an intertwiner for the exact Section 2 adjacency, and the conditional
+scope in the Hermitian residue class.
 
 ## Route
 
-Double transitivity on the projective line and simultaneous conjugation
-invariance force the first-coordinate permutation sum to have one diagonal
-value and one off-diagonal value. The first component of every connection is a
-conjugate of a transvection with parameter $1$ or $-2$. Each has exactly one
-fixed point. Thus the trace and the common row sum both equal $|C_q|$, so the
-two entry values coincide. The difference of two point indicators pulls back
-along the first-coordinate orbit map to a nonzero kernel vector. The change of
-variables $v=cu$ identifies the outgoing sum with matrix multiplication.
+For \(q\equiv3\pmod4\), let \(n=q+1\). Contract the kernels
+\(U(a,b,c)=n[a=b=c]-[a=b]-[b=c]-[c=a]+2/n\) and
+\(T(a,b,c)=\chi(\det(v_a,v_b)\det(v_b,v_c)\det(v_c,v_a))\)
+in their third coordinate against mean-zero functions. The two
+contractions embed two copies of the same \(q\)-dimensional space. The
+translation pairings give the forward block
+\[
+\frac{|C_q|}{q-1}\begin{pmatrix}1&\chi(2)\\-\chi(2)&-1\end{pmatrix}.
+\]
+The block is square-zero and maps the first copy injectively onto the
+chain bottoms. Swapping coordinates intertwines \(B_q^\mathsf{T}\) with
+\(B_q\) because \((g,k)\mapsto(k^{-1},g^{-1})\) permutes \(C_q\). The
+componentwise orbit map intertwines \(B_q^\mathsf{T}\) with \(A\) by
+injective pullback. Restricting each operator to its image gives the two
+rank bounds. Its nonzero image-kernel intersection detects failure of
+diagonalizability at zero.
+
+For \(q\equiv1\pmod4\), a square root of \(-1\) conjugates the transvection
+to its inverse. The connection set is inverse-closed and the real
+adjacency matrix is Hermitian, so its complex eigenvectors form a
+unitary basis. The non-diagonalizability premise of Question 4.2 fails
+in this branch.
 
 ## Falsifier
 
-A finite field of odd characteristic whose exact Section 2 adjacency matrix
-has trivial complex kernel would falsify the stronger theorem.
+A finite field with \(q\equiv3\pmod4\) where either source matrix has
+fewer than \(q\) independent length-two zero chains would falsify the
+universal lower bound. A non-Hermitian adjacency in the \(q\equiv1\pmod4\)
+class would falsify the stated complementary branch.
 
 ## Evidence
 
-`D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42.result`
-settles the first clause, using the open-problem-resolution admission route.
-Its proof uses `FixedPointKernel.cayleyKernel_of_uniqueFixedPoint`, with
-`proof_shape: content` for both the general theorem and the source endpoint.
-The Scribe marks the endpoint as `Proved`.
-[Independent settlement](https://github.com/the-omega-institute/trureturing/issues/43332#issuecomment-7621412198)
+The frozen result is the declaration RazafimahatratraQuestion42.result.
+The PSL2Jordan modules bind the literal matrices as B_q and adjacencyMatrix.
+The declarations projective_chain_family, B_q_chain_family and
+cayley_chain_family give the injective bottom families with
+chain_parameter_finrank measuring their dimension. B_q_rank_gap,
+cayley_rank_gap and cayley_nondiagonalizable give the conclusions for
+\(q\equiv3\pmod4\), including Conjecture 4.1. The declarations
+adjacency_isHermitian and adjacency_diagonalizable give the
+\(q\equiv1\pmod4\) branch.
+[Analytic proof](https://github.com/the-omega-institute/trureturing/issues/43332#issuecomment-7625615942) · [Universal statement](https://github.com/the-omega-institute/trureturing/issues/43332#issuecomment-7625387965)
 
 ## Triage
 
-- Proved. The first-coordinate action gives a zero eigenvalue for both odd
-  residue classes of $q$ modulo four, regardless of diagonalizability.
-- Proved. In characteristic three the three families coincide as sets, since
-  $x^3=1$ implies $x^2=x^{-1}$ and $x^{-2}=x$.
-- Open. The detection and rank-difference clauses of Question 4.2 concern
-  additional structure beyond the existence of a nonzero kernel vector.
+The first clause follows from the frozen nonzero adjacency-kernel vector.
+The remaining conditional clauses hold by the zero-chain construction
+and the Hermitian branch. In characteristic three all three connection
+families coincide as sets, and the block uses the actual union cardinality.
+Equality in the lower bound is open.
 
 ## ASSUMED-UNVERIFIED
 
-The bounded literature search does not certify that no later paper, unpublished manuscript, or independent computation resolves the remaining detection and rank-difference clauses. The source priority and exhaustive absence of duplicates remain unverified.
+The bounded literature search leaves exhaustive priority unverified.
+The argument takes the literal permutation sum in Section 3.1 and
+does not use the displayed irreducible multiplicities there.
