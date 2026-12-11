@@ -611,6 +611,16 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          # The verified event delta must consist entirely of registered inputs.
+          if [[ -s "$RUNNER_TEMP/changed-paths" ]]; then
+            outside_profile=0
+            git diff --quiet --no-renames "$CI_BASE" HEAD -- ':(exclude,attr:lean-prepare-pair)' || outside_profile=$?
+            case "$outside_profile" in
+              0) export LEAN_NUM_THREADS=2 ;;
+              1) ;;
+              *) exit "$outside_profile" ;;
+            esac
+          fi
           route=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
             mise -q -C Meta/source-tool-route exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
             chrono-ci source-tool-route Meta/tools-release.json --exact true)
