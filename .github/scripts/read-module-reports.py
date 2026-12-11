@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -55,8 +56,22 @@ def copy_reports(shard, members, destination):
         raise ValueError(f"report shard is missing {min(missing)}")
 
 
-def published_truth_releases(repository):
+def history_query(repository, query, **variables):
     owner, name = repository.split("/")
+    pin = Path(__file__).resolve().parents[1] / "actions/lean-cache-shards/pin-source.py"
+    read = runpy.run_path(str(pin))["gh_read"]
+    args = ["api", "graphql", "--include", "-f", "query=" + query, "-f", "owner=" + owner, "-f", "name=" + name]
+    for key, value in variables.items():
+        if value is not None:
+            args.extend(["-f", f"{key}={value}"])
+    body, _ = read(*args)
+    response = json.loads(body)
+    if response.get("errors"):
+        raise ValueError(f"GitHub release history query failed: {response['errors']}")
+    return response["data"]["repository"]
+
+
+def published_truth_releases(repository):
     query = """
       query($owner: String!, $name: String!, $endCursor: String) {
         repository(owner: $owner, name: $name) {
@@ -66,14 +81,35 @@ def published_truth_releases(repository):
           }
         }
       }"""
-    raw = subprocess.check_output([
-        "gh", "api", "graphql", "--paginate", "--slurp", "-f", "query=" + query,
-        "-f", "owner=" + owner, "-f", "name=" + name,
-    ])
-    return sorted((r for page in json.loads(raw) for r in page["data"]["repository"]["releases"]["nodes"]
-                       if not r["isDraft"] and not r["isPrerelease"]
-                       and re.fullmatch(r"truth-release-[0-9a-f]{64}", r["tagName"])),
-                      key=lambda r: r["publishedAt"], reverse=True)
+    releases = []
+    cursor = None
+    while True:
+        page = history_query(repository, query, endCursor=cursor)["releases"]
+        releases.extend(r for r in page["nodes"] if not r["isDraft"] and not r["isPrerelease"]
+                        and re.fullmatch(r"truth-release-[0-9a-f]{64}", r["tagName"]))
+        if not page["pageInfo"]["hasNextPage"]:
+            return sorted(releases, key=lambda r: r["publishedAt"], reverse=True)
+        next_cursor = page["pageInfo"]["endCursor"]
+        if not next_cursor or next_cursor == cursor:
+            raise ValueError("invalid public Truth release cursor")
+        cursor = next_cursor
+
+
+def release_comparisons(repository, releases, source):
+    """Yield comparisons in publication order, requesting only batches a caller consumes."""
+    for offset in range(0, len(releases), 20):
+        batch = releases[offset:offset + 20]
+        # The public catalog filters tag names to the strict Truth digest pattern.
+        fields = [f'r{i}:release(tagName:"{r["tagName"]}")'
+                  '{tagCommit{oid} tag{compare(headRef:$source){status}}}' for i, r in enumerate(batch)]
+        query = ("query($owner:String!,$name:String!,$source:String!){repository(owner:$owner,name:$name){"
+                 + " ".join(fields) + "}}")
+        response = history_query(repository, query, source=source)
+        for i, release in enumerate(batch):
+            row = response[f"r{i}"]
+            if not row or row.get("tagCommit") != release["tagCommit"]:
+                raise ValueError("Truth tag changed during comparison")
+            yield release, row["tag"]["compare"]["status"]
 
 
 def select_release(repository, source, *, retry=False):
@@ -82,19 +118,14 @@ def select_release(repository, source, *, retry=False):
         if release["tagCommit"]["oid"] == source:
             return None, release
     predecessor = None
-    for release in releases:
-        previous = release["tagCommit"]["oid"]
-        status = subprocess.check_output([
-            "gh", "api", f"repos/{repository}/compare/{previous}...{source}?per_page=1",
-            "--jq", ".status",
-        ], text=True).strip()
-        if status == "behind":
+    for release, status in release_comparisons(repository, releases, source):
+        if status == "BEHIND":
             return None, release
-        if status == "ahead" and predecessor is None:
+        if status == "AHEAD" and predecessor is None:
             predecessor = release
             if not retry:
                 break
-        if status not in ("ahead", "diverged"):
+        if status not in ("AHEAD", "DIVERGED"):
             raise ValueError(f"unexpected commit comparison: {status}")
     return predecessor, None
 

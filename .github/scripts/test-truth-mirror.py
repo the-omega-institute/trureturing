@@ -133,15 +133,21 @@ class PublicMirror(unittest.TestCase):
             dict(tagName="truth-release-" + "f"*64, tagCommit={"oid": self.old_source},
                  publishedAt="1", isDraft=False, isPrerelease=False),
         ]
-        pages = [{"data": {"repository": {"releases": {"nodes": [row]}}}} for row in rows]
+        pages = [{"releases": {"nodes": [row], "pageInfo": {"hasNextPage": i == 0, "endCursor": "page2"}}}
+                 for i, row in enumerate(rows)]
         relation = {"data": {"repository": {"r0": {"tagCommit": {"oid": self.old_source},
                                                     "tag": {"compare": {"status": "AHEAD"}}}}}}
         values = self.verify()
+        def response(data):
+            return subprocess.CompletedProcess([], 0, json.dumps(data).encode(), b"")
+        def responses():
+            return [response({"data": {"repository": page}}) for page in pages] + [response(relation)]
+        reads = self.enterContext(patch.object(subprocess, "run"))
         for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
             with self.subTest(product=product):
                 self.latest = {"id": 30, "tag_name": product}
                 self.writes.clear()
-                self.mock_cmd.side_effect = [json.dumps(pages), json.dumps(relation)]
+                reads.side_effect = responses()
                 self.promote(values)
                 self.promote(values)
                 self.assertEqual(len(self.writes), 1)
@@ -152,12 +158,12 @@ class PublicMirror(unittest.TestCase):
         for status in ("BEHIND", "DIVERGED"):
             with self.subTest(status=status):
                 relation["data"]["repository"]["r0"]["tag"]["compare"]["status"] = status
-                self.mock_cmd.side_effect = [json.dumps(pages), json.dumps(relation)]
+                reads.side_effect = responses()
                 with self.assertRaises(ValueError):
                     self.promote(values)
                 self.assertFalse(self.writes)
         relation["data"]["repository"]["r0"]["tagCommit"]["oid"] = self.source
-        self.mock_cmd.side_effect = [json.dumps(pages), json.dumps(relation)]
+        reads.side_effect = responses()
         with self.assertRaisesRegex(ValueError, "tag changed"):
             self.promote(values)
         self.assertFalse(self.writes)
