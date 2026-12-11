@@ -170,7 +170,7 @@ private theorem reflect_expand {R : Type} [CommSemiring R] (P : R[X]) (N d : ℕ
     simp only [map_mul, map_pow, expand_C, expand_X, ← pow_mul]
     rw [reflect_C_mul_X_pow, mul_comm d n, revAt_mul N n d hd, mul_comm d (revAt N n)]
 
-private theorem reverse_expand {R : Type} [CommSemiring R] (P : R[X]) (d : ℕ)
+theorem reverse_expand {R : Type} [CommSemiring R] (P : R[X]) (d : ℕ)
     (hd : 0 < d) : (expand R d P).reverse = expand R d P.reverse := by
   rw [reverse, natDegree_expand, reflect_expand P P.natDegree d hd, ← reverse]
 

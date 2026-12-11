@@ -8,17 +8,11 @@
 
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FiniteCertificate
 import D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourFactorPolynomial
-import Batteries.Tactic.OpenPrivate
 
 /-! Sparse polynomials and exact modular certificate verification. -/
 
 set_option autoImplicit false
 open Polynomial
-
-open private eq_of_eval_eq eval_ofCoeffList
-  from D5.S3.Quantum.Dynamics.CompleteGraphProducts.FiniteCertificate
-open private reverse_expand
-  from D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourFactorPolynomial
 
 namespace D5.S3.Quantum.Dynamics.CompleteGraphProducts.FourCertificate
 

@@ -185,16 +185,6 @@ private theorem four_nonzero (a b c d : ℕ)
   exact four_nonzero_sorted mixedPairFloor tripleFloorEvidence
     FourCertificate.fourCertificateEvidence a' b' c' d' ha' hab' hbc' hcd' t
 
-private theorem positive_floor_of_periodic_nonzero (f : ℝ → ℂ) {p : ℝ}
-    (hp : 0 < p) (hc : Continuous f) (hperiod : Function.Periodic f p)
-    (hn : ∀ t, f t ≠ 0) : ∃ C : ℝ, 0 < C ∧ ∀ t, C ≤ ‖f t‖ := by
-  obtain ⟨s, _, hs⟩ := isCompact_Icc.exists_isMinOn
-    (show (Set.Icc (0 : ℝ) p).Nonempty from ⟨0, le_rfl, hp.le⟩) hc.norm.continuousOn
-  refine ⟨‖f s‖, norm_pos_iff.mpr (hn s), fun t => ?_⟩
-  obtain ⟨y, hy, he⟩ := hperiod.exists_mem_Ico₀ hp t
-  rw [he]
-  exact hs ⟨hy.1, hy.2.le⟩
-
 theorem four_direct_sedentary_iff (a b c d : ℕ)
     (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) (hd : 1 ≤ d)
     (u : ((Fin (a + 1) × Fin (b + 1)) × Fin (c + 1)) × Fin (d + 1)) :

@@ -29,43 +29,6 @@ def spectralStep (a : ℕ) (F : ℝ → ℂ) (t : ℝ) : ℂ :=
 def fourSpectrum (a b c d : ℕ) : ℝ → ℂ :=
   spectralStep d (tripleSpectrum a b c)
 
-private theorem diag_from_projections {V S : Type} [Fintype V] [DecidableEq V] [Fintype S]
-    (A : Matrix V V ℂ) (P : S → Matrix V V ℂ) (e : S → ℂ)
-    (hs : ∑ s, P s = 1) (hp : ∀ s, A * P s = e s • P s) (u : V) (t : ℝ) :
-    hamiltonianPropagator A (-t) u u = ∑ s, phase t (e s) * P s u u := by
-  have he : (Pi.single u 1 : V → ℂ) = ∑ s, (P s).col u := by
-    funext v
-    have h := congrArg (fun M : Matrix V V ℂ => M v u) hs
-    simpa [Matrix.sum_apply, Matrix.one_apply, Pi.single_apply, eq_comm] using h.symm
-  have h := congrFun (congrArg ((hamiltonianPropagator A (-t)).mulVec) he) u
-  simpa only [Matrix.mulVec_single_one, Matrix.mulVec_sum, exp_col_of_eigenmatrix _ _ _ (hp _),
-    Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Matrix.col_apply] using h
-
-private theorem tensor_sum {V W S T : Type} [DecidableEq V] [DecidableEq W]
-    [Fintype S] [Fintype T] (P : S → Matrix V V ℂ) (Q : T → Matrix W W ℂ)
-    (hP : ∑ s, P s = 1) (hQ : ∑ r, Q r = 1) :
-    ∑ sr : S × T, P sr.1 ⊗ₖ Q sr.2 = 1 := by
-  let B : Matrix V V ℂ →ₗ[ℂ] Matrix W W ℂ →ₗ[ℂ] Matrix (V × W) (V × W) ℂ :=
-    Matrix.kroneckerBilinear
-  rw [Fintype.sum_prod_type]
-  have h (s : S) : ∑ r, P s ⊗ₖ Q r = P s ⊗ₖ (∑ r, Q r) := by
-    classical
-    exact (map_sum (B (P s)) _ _).symm
-  simp_rw [h, hQ]
-  have hk : ∑ s, P s ⊗ₖ (1 : Matrix W W ℂ) =
-      (∑ s, P s) ⊗ₖ (1 : Matrix W W ℂ) := by
-    classical
-    exact (map_sum (B.flip (1 : Matrix W W ℂ)) _ _).symm
-  rw [hk, hP, Matrix.one_kronecker_one]
-
-private theorem tensor_eigen {V W : Type} [Fintype V] [Fintype W]
-    (A P : Matrix V V ℂ) (B Q : Matrix W W ℂ) (e f : ℂ)
-    (hP : A * P = e • P) (hQ : B * Q = f • Q) :
-    (A ⊗ₖ B) * (P ⊗ₖ Q) = (e * f) • (P ⊗ₖ Q) := by
-  rw [← Matrix.mul_kronecker_mul, hP, hQ,
-    Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul]
-
-
 private theorem phase_scale_time (t r : ℝ) (e : ℂ) :
     phase (r * t) e = phase t ((r : ℂ) * e) := by
   unfold phase
@@ -158,24 +121,10 @@ private theorem spectralStep_lower (a : ℕ) (F : ℝ → ℂ) (L : ℝ)
   rw [norm_mul, Complex.norm_natCast, norm_neg, sub_neg_eq_add, add_comm] at h
   exact le_trans (sub_le_sub (mul_le_mul_of_nonneg_left (hL _) (by positivity)) (hF _)) h
 
-private theorem complete_upper (a : ℕ) (u : Fin (a + 1)) (t : ℝ) :
-    ‖amplitude (complete a) u t‖ ≤ 1 := by
-  rw [complete_amplitude, norm_div, norm_nat_succ, div_le_iff₀ (by positivity), one_mul]
-  have h := norm_add_le (phase t a) ((a : ℂ) * phase t (-1))
-  rw [norm_mul, Complex.norm_natCast,
-    show ‖phase t a‖ = 1 by exact_mod_cast phase_norm t (a : ℝ),
-    show ‖phase t (-1)‖ = 1 by exact_mod_cast phase_norm t (-1), mul_one] at h
-  simpa only [add_comm (1 : ℝ) (a : ℝ)] using h
-
-private theorem pair_upper' (a b : ℕ) (u : Fin (a + 1) × Fin (b + 1)) (t : ℝ) :
-    ‖amplitude (pairGraph a b) u t‖ ≤ 1 := by
-  rw [pairStep]
-  exact spectralStep_upper b _ (complete_upper a u.1) t
-
 theorem triple_amplitude_upper (a b c : ℕ) (u : (Fin (a + 1) × Fin (b + 1)) × Fin (c + 1))
     (t : ℝ) : ‖amplitude (tripleGraph a b c) u t‖ ≤ 1 := by
   rw [tripleStep]
-  exact spectralStep_upper c _ (pair_upper' a b u.1) t
+  exact spectralStep_upper c _ (pair_upper a b u.1) t
 
 /-- Fraction of the single-factor spectral weight at eigenvalue −1. -/
 def negativeWeight (a : ℕ) : ℝ := (a : ℝ) / ((a : ℝ) + 1)
@@ -218,7 +167,7 @@ theorem triple_dominance_floor (a b c : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
     2 * (negativeWeight a * negativeWeight b * negativeWeight c) - 1 ≤
       ‖amplitude (tripleGraph a b c) u t‖ := by
   rw [tripleStep, ← step_dominance_identity]
-  exact spectralStep_lower c _ _ (pair_upper' a b u.1) (pair_dominance a b ha hb u.1) t
+  exact spectralStep_lower c _ _ (pair_upper a b u.1) (pair_dominance a b ha hb u.1) t
 
 theorem four_dominance_floor (a b c d : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
     (u : ((Fin (a + 1) × Fin (b + 1)) × Fin (c + 1)) × Fin (d + 1)) (t : ℝ) :
@@ -287,7 +236,7 @@ theorem four_zero_sorted_cutoff (h23 : MixedPairFloor) (a b c d : ℕ)
       have hc : ∀ s, (1 : ℝ) / 18 ≤ ‖amplitude (tripleGraph a b c) u.1 s‖ := by
         intro s
         rw [tripleStep]
-        refine le_trans ?_ (spectralStep_lower c _ _ (pair_upper' a b u.1.1) hp s)
+        refine le_trans ?_ (spectralStep_lower c _ _ (pair_upper a b u.1.1) hp s)
         apply (le_div_iff₀ (by positivity)).2
         have hcR : (19 : ℝ) ≤ c := by exact_mod_cast (show 19 ≤ c by omega)
         linarith
@@ -355,7 +304,7 @@ theorem tripleAnalyticFloor_valid (h23 : MixedPairFloor) (a b c : ℕ)
   rw [← triple_amplitude_eq_spectrum a b c u t, tripleAnalyticFloor]
   have h₁ := triple_dominance_floor a b c (by omega) (by omega) u t
   have h₂ := spectralStep_lower c _ (selectedPairFloor a b : ℝ)
-    (pair_upper' a b u.1) (selectedPairFloor_valid h23 a b ha hab u.1) t
+    (pair_upper a b u.1) (selectedPairFloor_valid h23 a b ha hab u.1) t
   rw [← tripleStep] at h₂
   rw [Rat.cast_max]
   push_cast
@@ -576,14 +525,6 @@ theorem fourSpectrum_eq_listSpectrum (a b c d : ℕ) :
   rfl
 
 /- The Cartesian product has the ordinary product formula for four factors. -/
-private theorem box_eigen {V W : Type} [Fintype V] [Fintype W] [DecidableEq V]
-    [DecidableEq W] (A P : Matrix V V ℂ) (B Q : Matrix W W ℂ) (e f : ℂ)
-    (hP : A * P = e • P) (hQ : B * Q = f • Q) :
-    (A ⊗ₖ (1 : Matrix W W ℂ) + (1 : Matrix V V ℂ) ⊗ₖ B) * (P ⊗ₖ Q) =
-      (e + f) • (P ⊗ₖ Q) := by
-  rw [add_mul, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, one_mul,
-    one_mul, hP, hQ, Matrix.smul_kronecker, Matrix.kronecker_smul, add_smul]
-
 theorem fourBox_amplitude (a b c d : ℕ)
     (u : ((Fin (a + 1) × Fin (b + 1)) × Fin (c + 1)) × Fin (d + 1)) (t : ℝ) :
     amplitude (fourBox a b c d) u t =
