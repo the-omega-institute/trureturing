@@ -114,6 +114,17 @@ internal sealed class MirrorConjugateDiscDocument : IScribeDocumentDefinition
                         "Both examples are compile-checked; the checks are not part of the module."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("mirror-conjugate-disc-fixed-point"),
+                DeclarationHandle.Create(Module + "iter_sub_fix"),
+                H("Iterates measured from the fixed point"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let tau be complex with tau != 1, c0 complex and k a natural number. With p = 2 / (1 - tau), the fixed point of h s = tau s + 2, the k-th iterate satisfies h^k(c0) - p = tau^k (c0 - p). " +
+                    "The hypothesis is needed: for tau = 1 the iterates are c0 + 2k, while in Lean 2 / (1 - 1) = 2 / 0 = 0, so the identity would read c0 + 2k = c0. " +
+                    "The size estimate below and the one-disc region module use this identity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("mirror-conjugate-disc-size"),
                 DeclarationHandle.Create(Module + "norm_lt_of_mem_twoDiscSet"),
                 H("Size of the two-disc set"),

@@ -82,7 +82,19 @@ Let tau be complex, d < 1, r > 0 and TwoDisc tau d r. Then twoDiscSet tau d r co
 
 The two remaining hypotheses are needed. d < 1: for tau = 0, d = 2 and r = 1/2, TwoDisc holds, R1 = -1, and the union is the disc around 0 of radius 1/2, which does not contain 1. r > 0: for tau = -1, d = 1/2 and r = -1/100, the centres h^k(2) and h^k(0) alternate between 2 and 0, TwoDisc holds because the second alternative is weak when 2 / r = -200, and -1 lies in the disc around h(2) = 0 of radius 2. Both examples are compile-checked; the checks are not part of the module.
 
-**Theorem 1.6 (Size of the two-disc set).**
+**Theorem 1.6 (Iterates measured from the fixed point).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.iter_sub_fix`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.iter_sub_fix` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let tau be complex with tau != 1, c0 complex and k a natural number. With p = 2 / (1 - tau), the fixed point of h s = tau s + 2, the k-th iterate satisfies h^k(c0) - p = tau^k (c0 - p). The hypothesis is needed: for tau = 1 the iterates are c0 + 2k, while in Lean 2 / (1 - 1) = 2 / 0 = 0, so the identity would read c0 + 2k = c0. The size estimate below and the one-disc region module use this identity.
+
+**Theorem 1.7 (Size of the two-disc set).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.norm_lt_of_mem_twoDiscSet`
 
@@ -96,7 +108,7 @@ Let tau be complex with |tau| <= 1 and tau != 1, and d, r real. Every point s of
 
 Both hypotheses are needed. |tau| <= 1: for tau = 2 and d = 1/2, so that R1 = 2, the discs of the first kind are centred at 2^(k+2) - 2 with radius 2^(k+1), so the union contains all large positive reals; for other d the centres are 2^k (R1 + 2) - 2 and the radii 2^k R1. tau != 1: for tau = 1 the discs are translated along the real axis by 2 at every step, so the union is unbounded, while in Lean 4 / |1 - 1| = 4 / 0 = 0.
 
-**Theorem 1.7 (The two-disc criterion).**
+**Theorem 1.8 (The two-disc criterion).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_iterate_ne_of_twoDisc`
 
@@ -110,7 +122,7 @@ Let lam be real, sigma : Q(lam) -> C a ring homomorphism and tau = sigma(lam)^(-
 
 Each hypothesis is needed. |tau| <= 1: for lam = 1/2, so that tau = 2, TwoDisc 2 (1/2) (1/2) holds, the bound is 4 / 1 + 4 = 8, and q = 10 reaches 1 in two steps, 10 -> 4 -> 1. tau != 1: for lam = 1, so that tau = 1, TwoDisc 1 (1/2) (1/2) holds, |tau| = 1, the bound is 4 / 0 + 4 = 4 in Lean, and q = 4 reaches 2 in one step. d < 1 and r > 0 enter through the invariance, where they are needed. The two examples are compile-checked; the checks are not part of the module.
 
-**Theorem 1.8 (A sufficient condition for a multiplier close to 1).**
+**Theorem 1.9 (A sufficient condition for a multiplier close to 1).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.twoDisc_of_near_one`
 
@@ -124,7 +136,7 @@ Let rho > 0 and phi be real and K = floor(pi / (3 phi)). If (K + 1) rho^K >= 7 a
 
 The written form also assumes phi <= pi / 3; it is not used and is not stated. The proof uses phi > 0 and rho < 1, which are not assumed because the numerical conditions imply them. If phi <= 0 then pi / (3 phi) <= 0, so K = 0 and the first condition reads 1 >= 7. If phi > 0 and rho >= 1 then rho^(pi / (2 phi)) >= 1, so the left side of the second condition is at most 0. The hypothesis rho > 0 is used by the proof and is kept; no derivation of it from the two conditions was found. The hypotheses are satisfiable: rho = 19/20 and phi = pi/60 satisfy both conditions, which is compile-checked outside the module. This rho e^(-i phi) is not shown to be the inverse of a conjugate of any real lam, so the criterion below has no compiled instance with a genuine conjugate. The conclusion is not unconditional: for rho = 0.97 and phi = 1, where both numerical hypotheses fail, TwoDisc (rho e^(-i phi)) (1/2) (1/2) fails at k = 3, where both alternatives fail for the disc of the first kind; this was checked numerically in floating point and in ball arithmetic and is not compile-checked. No example showing that each numerical hypothesis is needed on its own is known.
 
-**Theorem 1.9 (The criterion for a conjugate close to 1).**
+**Theorem 1.10 (The criterion for a conjugate close to 1).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_iterate_ne_of_near_one`
 
@@ -136,7 +148,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirror
 
 Let lam be real and sigma : Q(lam) -> C a ring homomorphism with sigma(lam)^(-1) = rho e^(-i phi) or sigma(lam)^(-1) = rho e^(i phi), where rho and phi satisfy the hypotheses of the previous theorem. Then every rational q >= 4 / |1 - rho e^(-i phi)| + 4 satisfies (mirrorStep lam)^n(q) != 1 and != 2 for every n. Both signs are covered by one theorem with a disjunctive hypothesis; the second sign is reduced to the first by composing sigma with complex conjugation, which does not change |1 - tau|. This is a composition of the two-disc criterion with the previous theorem, at d = r = 1/2, where max(2 R1, r) = 4.
 
-**Theorem 1.10 (Reduction of the complete classification).**
+**Theorem 1.11 (Reduction of the complete classification).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_forall_iff`
 
@@ -152,7 +164,7 @@ Proof. From right to left: if the orbit of q reaches 1 or 2, induction on the nu
 
 Literature: elementary reduction, no source claimed. The statement makes no assumption on lam, so the abstract classification below and any other exclusion argument for the points lam x share this reduction.
 
-**Theorem 1.11 (Complete classification, abstract form).**
+**Theorem 1.12 (Complete classification, abstract form).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_of_ray`
 
@@ -168,7 +180,7 @@ Proof. This is a composition of the reduction above, from right to left, with th
 
 The ray condition is needed: for lam = 1/2, L = R, sigma the inclusion and U the positive reals, U contains 1 and 2 and is closed under s -> 2 s + 2 and s -> 2 / (s + 1), q = 10 reaches 1 by 10 -> 4 -> 1, and 10 does not satisfy the right-hand side, since 36 (-2)^k = 12 would give 3 (-2)^k = 1. This example is compile-checked; the check is not part of the module. Any invariant set may be used for U, the two-disc set included; for the two-disc set the ray condition has to be checked separately, and no criterion for it is stated here.
 
-**Definition 1.12 (The one-disc condition).**
+**Definition 1.13 (The one-disc condition).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.OneDisc`
 
@@ -180,7 +192,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.OneDis
 
 OneDisc tau holds when |tau|^k < Re h^k(1) for every k >= 1, with h(s) = tau s + 2: every closed disc around h^k(1) of radius |tau|^k with k >= 1 lies in the open right half-plane.
 
-**Theorem 1.13 (Invariance of the one-disc set).**
+**Theorem 1.14 (Invariance of the one-disc set).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDisc_invariant`
 
@@ -194,7 +206,7 @@ Let tau be complex with OneDisc tau and let U be the union over k of the closed 
 
 OneDisc is needed for the last conclusion: for tau = -2 the disc of index 1 is the closed disc around 0 of radius 2, which contains -1. The conclusion cannot be strengthened to positive real part: 0 lies in the closed disc around 1 of radius 1. Both examples are compile-checked; the checks are not part of the module.
 
-**Theorem 1.14 (Complete classification for a conjugate in the closed left half-plane).**
+**Theorem 1.15 (Complete classification for a conjugate in the closed left half-plane).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_of_oneDisc`
 
@@ -212,7 +224,7 @@ Re sigma(lam) <= 0 is needed: for lam = 1/2 and sigma the inclusion into C, tau 
 
 Worked example, a hand check that is not compiled: the positive root lam of x^3 + x^2 + 4x - 1, about 0.2332. Its other two roots are complex conjugates with real part -(1 + lam) / 2 < 0 and squared modulus 1 / lam > 4, so Re sigma(lam) <= 0 and |tau| = sqrt(lam), about 0.483, is below 1/2 for the corresponding embeddings; by the explicit sufficient condition below OneDisc tau holds, and the classification applies to this lam. This is the only example given with a non-real conjugate, and neither this theorem nor the face form below has a compiled instance with a non-real conjugate. Real conjugates below -1 satisfy both hypotheses by the next theorem.
 
-**Theorem 1.15 (The one-disc condition on the real axis).**
+**Theorem 1.16 (The one-disc condition on the real axis).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDisc_neg_real_iff`
 
@@ -224,7 +236,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDis
 
 For real a, OneDisc(-a) holds if and only if a < 1. The iterates h^k(1) = c_k are real with c_(k+1) = 2 - a c_k. For 0 <= a < 1, induction for k >= 1 gives a^k < c_k and c_k + a^k <= 2. For a < 0, induction gives (-a)^k <= c_k for every k, so c_(k+1) = 2 + (-a) c_k > (-a)^(k+1). Conversely, the condition at k = 1 reads |a| < 2 - a, which forces a < 1. Composing a real embedding sigma : Q(lam) -> R with the inclusion R -> C, a real conjugate sigma(lam) < -1 gives tau = -a with 0 < a < 1, so this covers the conjugate branch of the frozen classification.
 
-**Theorem 1.16 (The face form of the classification).**
+**Theorem 1.17 (The face form of the classification).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.face_hits_iff_of_oneDisc`
 
@@ -238,7 +250,7 @@ Let lam > 0 and sigma : Q(lam) -> C with OneDisc (sigma(lam)^(-1)) and Re sigma(
 
 lam > 0 cannot be dropped. Take lam = -3 and sigma the inclusion of Q(-3) = Q in C, so that tau = -1/3, OneDisc tau holds by the previous theorem and Re sigma(lam) = -3 <= 0. For a = 2, b = 1 and P = (2, 1, 1) the right-hand side holds with k = 0, since 4 (2 - 1) = 2 + 2. But the orbit is (1/2 + (3/2) c_n, c_n, c_n) with c_n = (-1/3)^n, beginning (2, 1, 1) -> (0, -1/3, -1/3) -> (2/3, 1/9, 1/9); the corner step at the first coordinate applies at every step because c_n <= 1, and since c_n != 0 and c_n != -1 the orbit reaches neither a vertex nor the centre. The closed form for all n, the failure to reach a vertex or the centre, and the hypotheses on sigma are compile-checked; the check is not part of the module.
 
-**Theorem 1.17 (An explicit sufficient condition).**
+**Theorem 1.18 (An explicit sufficient condition).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDisc_of_norm_le_half`
 
@@ -259,6 +271,7 @@ Not stated in this module: the computer certificate that |mu| >= 1.19169 implies
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.OneDisc`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.TwoDisc`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.face_hits_iff_of_oneDisc`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.iter_sub_fix`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mem_of_reflTransGen`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_forall_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_of_oneDisc`
