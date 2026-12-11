@@ -1,0 +1,101 @@
+{
+  "head": "7465dd12c68de34bbaa4d1aa3c2fbf9a7279a8d5",
+  "base": "1ac415279998749cbb75c6c2719b1f8ef6a7ec66",
+  "release": {
+    "tag": "current-admission-v0.1.0-alpha.72.pr.391",
+    "pr": 391,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/current-admission-v0.1.0-alpha.72.pr.391",
+    "source": "3d52fbbacac6e5f7488546dbf555dc419ac375c2",
+    "managed": "372fa6de8bc85967fceddb2be5e3226894c80fa1",
+    "files": {
+      "trureturing-admission-linux-x86_64.tar.gz": "b40af465686d5f516afdc36ff8969296244e3e2af40b8f719f51c76ddae6bd06",
+      "trureturing-admission-linux-aarch64.tar.gz": "dc8dd9d32d188f0cf07a71151f66be13b9b2f79332d80eab0b8a46d6a3088368",
+      "trureturing-admission-macos-aarch64.tar.gz": "1c5d494962d2f5ac7f9d8a08e005f66dc0a6eee9660354e9e16e3b329a309940"
+    },
+    "inventories": {
+      "0a658f91eff9817229c49edb17493205a8c4a109": "cc1ae7edd433ab0732fc90c789e9e75f469cbd108969a0179952ef82741213bc",
+      "ae0a5e284599a346f13c5322746dcb4fe832145b": "2379fb67406b5363688b835435ea00461ec21b2a4a3d667deeac886eb56f1529"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48797960537/job/150028033957",
+        "artifact": 16534884327,
+        "artifact_digest": "sha256:24cf1325b41ce33637d48a97f5f36ce8375f68de9eabd9abb7c52e5c491e839a",
+        "proof": [
+          93,
+          4,
+          5
+        ]
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48797960537/job/150028033537",
+        "artifact": 16533753993,
+        "artifact_digest": "sha256:99a1c8fe178972c816af94d881ef5cf2286d418c580cc6bd0daa9ba09f6a6067",
+        "proof": []
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48797960537/job/150028034198",
+        "artifact": 16538657345,
+        "artifact_digest": "sha256:45db9a642f14c058a306403390a5bc338893f180182d4d64da689a8440231b9a",
+        "proof": [
+          93,
+          4,
+          5
+        ]
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48797960537",
+    "managed_build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48715223058",
+    "selection": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48797960542",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48797960428"
+  },
+  "preview": {
+    "version": "v0.1.1-pr.432.408.g506846bedb66",
+    "sha256": "02388219bddbf3f1314eb482ea0b0eecb04492840f2cf3fb4d34042f71eaf65c",
+    "source_sha": "506846bedb66dff029b4415ab2b2b2df883a56cd",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.432.408.g506846bedb66"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.432.408.g506846bedb66",
+    "sha256": "02388219bddbf3f1314eb482ea0b0eecb04492840f2cf3fb4d34042f71eaf65c",
+    "source_sha": "506846bedb66dff029b4415ab2b2b2df883a56cd",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 866117607,
+  "profile": "fc2dd9f132dfc86f204dc0fa21fe4bc9291fb5f9a082fef11bdd3a6761fd19d8",
+  "old_sources": {
+    "tools/scripts/agent/openproblem/README.md": "d27b27853c03d25792858ea72ea42a319ebecffb1e12b7c805495d302cd03f2e",
+    "tools/scripts/agent/openproblem/briefgen/continuation_head.py": "b161e5c0f8cd5d8296cda3ca5f4fdbdba06b97199f3e1330c35f464ee1921a12",
+    "tools/scripts/agent/openproblem/briefgen/rework_brief.py": "553fc9e369c348479c83542c2a52ca250005cd5a90a86625f240a539050dbbda",
+    "tools/scripts/agent/openproblem/templates/impl-base-brief.md": "bcbec45848ebbe5e2d5b26ecddbeef475092b4df7e66163df76c596c0c64ad78",
+    "tools/scripts/agent/openproblem/templates/mirror-check-template.md": "f1e22558ea1a06b863db9b8b3d0b8d534554f907d142c73eb31b26b16d4cd159",
+    "tools/scripts/agent/openproblem/templates/review-template.md": "cc0b1f9c16faa5eed2a402d028d4a5747a4f6a0f4cc379cd59e6570820e91e64",
+    "tools/scripts/agent/openproblem/briefgen/selftest.py": "30fa19ddf396d389b47d81e2d0a5142a229293fc797cedb56504d53f3342b4e1",
+    "tools/scripts/agent/openproblem/briefgen/testdata/golden.json": "1b9d1e15565cc66a5bd09475ad373fb10256efbe520b6bad5a2eb62f71a7a271"
+  },
+  "new_sources": {
+    "tools/scripts/agent/openproblem/README.md": "873074df82b687f0bba8b6192e1b5b17a25aa79e0200c93c322ef33057a0ef48",
+    "tools/scripts/agent/openproblem/briefgen/continuation_head.py": "2cb9e215ab9b658748e3c0991e2bbb26f589bdfd2c5aa9437227ce7fdf0c7afb",
+    "tools/scripts/agent/openproblem/briefgen/rework_brief.py": "f2c12001800efe5aeff0ca82c30f5d4bd96dff3959f43c570aa35f0cf0a8957d",
+    "tools/scripts/agent/openproblem/templates/impl-base-brief.md": "32b019f6d2900db4a72b6284503544129498b1c87cdd68f0657591fda8b2e301",
+    "tools/scripts/agent/openproblem/templates/mirror-check-template.md": "a4d746452c640544a09505f43ed12b95508023777327b628b0305ea26a2dd9bb",
+    "tools/scripts/agent/openproblem/templates/review-template.md": "86b1ffeb21fa29bc6eac3c0cfe3b3191ffed3e246ec68969c7f73ce6a3591850",
+    "tools/scripts/agent/openproblem/briefgen/selftest.py": "6c3e1b159e2ad352ff57459e7a4427431c0daeb63282c47db7ca93957c9ac294",
+    "tools/scripts/agent/openproblem/briefgen/testdata/golden.json": "d735ceda9859849b17edf9ae082c04a7fb9c39406cb0f010a8b0451ac1513f29"
+  },
+  "subject": {
+    "module": "D5/S3/Arith/Congruence/SchulteHalfFactorialPrimeCriterion",
+    "source": "eb715557d9b8da932fd77eb7ee3d181555703e9616568e8c289bce59e3d9bcfd",
+    "host": "85857ce8e90e3141aac4f78b7af74303c9209a1c"
+  },
+  "old": "bash tools/scripts/agent/header-check.sh",
+  "new": "MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-header-check exec http:trureturing-admission -- /usr/bin/env -C \"$PWD\" trureturing-admission header-check"
+}
