@@ -47,5 +47,5 @@ Bergman 已给出固定 `i>=2` 的 gcd 平方根量级下界，并提出改进 `
 
 ## 3. 核验边界
 
-检查器：`tools/scripts/agent/openproblem/erdos699-quartic-cancellation-check.py`。
+检查器：[erdos699-quartic-cancellation-check.py](https://github.com/the-omega-institute/trureturing-experiments/blob/e018a7fc8ff2c74d26b37b616991fe7a4c2e7257/experiments/erdos699-lucas/author/erdos699-quartic-cancellation-check.py)。
 精确整数/有理数和可选 SymPy 只检查代数恒等式及实际参数，不重新证明外部 S-part 定理，不产生未知的 `C_i`，不进行独立审稿或 Lean 核验。已有外部有限性草稿没有在本轮独立复核，故不作历史优先权主张。
