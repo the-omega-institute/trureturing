@@ -430,8 +430,22 @@ frequency bands across the two middle spectra. Grouping consecutive
 bands bounds the right spectral switch without a cost proportional
 to the interval length. The left switch decays with frequency.
 A Hilbert–Schmidt square estimate then controls the sum over retained
-bands. Whether the root-distance term needs its logarithm remains open.
-[Root-distance proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611677398)
+bands. [Square-root logarithmic proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611677398)
+
+Grouping an entire frequency triangle inside the trace norm gives a
+further dimension-uniform bound of order
+$\epsilon^{2/3}+h(1+\log(2+\log_+(1/h)))^2$. The root term again
+vanishes at $h=0$. The two-dimensional Fourier kernel of the triangular
+sum has Wiener norm $O(\log^2(2+J))$ at cutoff index $J$.
+[Iterated logarithmic proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611913058)
+
+With binary endpoints and a nine-dimensional middle system, the reflected
+pair has $T(\rho,\sigma)$ of order $h$ and $\epsilon^{2/3}=o(h)$.
+A term smaller than order $h$ therefore cannot suffice. For rank-one
+middle reflections of a single product sector, and their independent
+direct sums with unequal sector weights, $\epsilon^{2/3}+h$ suffices.
+Removing the logarithm for general exact Markov pairs remains open.
+[Witness and log-free bound](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611862163)
 
 At fixed dimensions the global half trace distance is bounded by
 $O(\epsilon^{2/3}+\sqrt{\delta})$, where

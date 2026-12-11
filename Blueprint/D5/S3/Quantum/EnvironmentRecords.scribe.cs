@@ -2075,7 +2075,11 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "middle marginals with different supports. For the root-distance bound, "
                     + "consecutive bands are grouped before comparing the two spectral bases. "
                     + "A Hilbert–Schmidt square estimate controls the sum of spectral switches. "
-                    + "A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
+                    + "Grouping frequency triangles before taking the trace norm gives another root term "
+                    + "h(1+log(2+log₊(1/h)))² in the upper bound. A nine-dimensional middle system shows "
+                    + "that a term of smaller order than h cannot suffice alongside ε^(2/3). For rank-one "
+                    + "middle reflections of a product sector, including independent direct sums, a term "
+                    + "of order h suffices. A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
                     + "even with different middle weights and tensor layouts. Request #1942 records the proofs.")),
                 Paragraph(Text(
                     "If every Markov sector of both states has a one-dimensional tensor factor, "
