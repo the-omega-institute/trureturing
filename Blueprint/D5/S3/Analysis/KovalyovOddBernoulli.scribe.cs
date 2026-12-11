@@ -51,13 +51,16 @@ internal sealed class KovalyovOddBernoulliDocument : IScribeDocumentDefinition
                         "At x=0 both sides are one. For each fixed odd n the inequality gives the paper's conclusion " +
                         "in every model of its finite fragment, which contains the degree-n axiom. " +
                         "First-order completeness gives the provability assertion of Question 5.4. " +
-                        "The equality characterization is a strengthening of the paper's inequality.")))))));
+                        "The equality characterization is a strengthening of the paper's inequality."))),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kovalyov-2026-question-5-4-odd-bernoulli"), ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string name, string title, Formula formula,
-        DescribeRole role, AssessedProvenance provenance, BlockSequence commentary) =>
+        DescribeRole role, AssessedProvenance provenance, BlockSequence commentary,
+        OpenProblemResolutionClaim resolution) =>
         Describe.Lean(DescribeId.Create("kovalyov-odd-bernoulli-" + name.Replace(".", "-").Replace("_", "-").ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name.Split('.')[^1]), H(title), StatementSource.FromAuthor(Disp(formula)),
-            provenance, commentary, role);
+            provenance, commentary, role, openProblemResolutionClaim: resolution);
 
     private static Formula TheoremStatement()
     {

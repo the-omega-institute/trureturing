@@ -10,6 +10,10 @@ $$\forall F \in \operatorname{Type},\; [\operatorname{Field}\left(F\right)] [\op
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analysis/KovalyovOddBernoulli.question_5_4` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kovalyov-2026-question-5-4-odd-bernoulli` (proved) by `D5/S3/Analysis/KovalyovOddBernoulli.question_5_4`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kovalyov-2026-question-5-4-odd-bernoulli","declaration_gid":"D5/S3/Analysis/KovalyovOddBernoulli.question_5_4","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Konstantin Kovalyov (2026). *On a fragment of the universal theory of the real exponential field and x^y-integer parts of its models*. DOI: [10.48550/arXiv.2612.01938](https://doi.org/10.48550/arXiv.2612.01938). URL: <https://arxiv.org/html/2612.01938v1#S5.Thmtheorem4>.
