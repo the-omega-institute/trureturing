@@ -60,14 +60,6 @@ theorem signedProjectiveKernel_swap (hneg : quadraticChar F (-1) = -1)
 
 variable [CharZero K]
 
-theorem projective_kernel_span (hF : ringChar F ≠ 2) {f : TripleKernel K (Option F)}
-    (hc : CyclicKernel f) (hm : ZeroRightMean f)
-    (hclasses : KernelClassValues (signedProjectiveKernel K) f) :
-    ∃ α β : K, ∀ a b c, f a b c = α * equalityKernel K a b c + β * signedProjectiveKernel K a b c :=
-  kernel_span (Nat.cast_ne_zero.mpr Fintype.card_ne_zero) (by norm_num)
-    signedProjectiveKernel_signed signedProjectiveKernel_cycle
-    (signedProjectiveKernel_rightMean hF) hc hm hclasses
-
 private theorem char_gram_int (hF : ringChar F ≠ 2) (a b : F) :
     (∑ c : F, quadraticChar F (c - a) * quadraticChar F (c - b)) =
       (if a = b then (Fintype.card F : ℤ) else 0) - 1 := by

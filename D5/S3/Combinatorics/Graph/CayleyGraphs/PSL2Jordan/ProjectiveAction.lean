@@ -116,10 +116,6 @@ variable {F : Type*} [Field F]
 /-- The determinant of the matrix with columns `v` and `w`. -/
 private def detPair (v w : Fin 2 → F) : F := v 0 * w 1 - v 1 * w 0
 
-private theorem detPair_eq_det (v w : Fin 2 → F) :
-    detPair v w = (Matrix.of ![![v 0, w 0], ![v 1, w 1]]).det := by
-  simp [detPair, Matrix.det_fin_two, mul_comm (v 1)]
-
 private def detProduct (u v w : Fin 2 → F) : F :=
   detPair u v * detPair v w * detPair w u
 
@@ -211,14 +207,6 @@ private theorem coordinateEquiv_none_ne_some (a : F) :
     coordinateEquiv (none : Option F) ≠ coordinateEquiv (some a) := by
   intro h
   cases (coordinateEquiv (F := F)).injective h
-
-private theorem chart_triple_pairwise_distinct {a : F} (ha : a ≠ 0) :
-    coordinateEquiv (none : Option F) ≠ coordinateEquiv (some (0 : F)) ∧
-    coordinateEquiv (none : Option F) ≠ coordinateEquiv (some a) ∧
-    coordinateEquiv (some (0 : F)) ≠ coordinateEquiv (some a) := by
-  refine ⟨coordinateEquiv_none_ne_some 0, coordinateEquiv_none_ne_some a, ?_⟩
-  intro h
-  exact ha (Option.some.inj ((coordinateEquiv (F := F)).injective h)).symm
 
 private theorem sl_normalize_triple {p q r : X F} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
     ∃ (g : SL(2, F)) (a : F), a ≠ 0 ∧

@@ -281,19 +281,6 @@ theorem quadraticChar_six_factor_sum (hF : ringChar F ≠ 2)
   rw [hoff]
   omega
 
-/-- The six-factor sum for fields of cardinality congruent to three modulo four. -/
-theorem quadraticChar_six_factor_sum_of_card_mod_four
-    (hq : Fintype.card F % 4 = 3) :
-    (∑ u : F, ∑ v : F,
-      quadraticChar F (u * (u - 1) * v * (v - 1) * (u + v) * (u + v - 2))) =
-      (2 : ℤ) - Fintype.card F := by
-  have hF : ringChar F ≠ 2 := by
-    intro h
-    have he := FiniteField.even_card_of_char_two h
-    have ho := Nat.odd_of_mod_four_eq_three hq
-    omega
-  exact quadraticChar_six_factor_sum hF (quadraticChar_neg_one_eq_neg_one_iff.mpr hq)
-
 end D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
 
 open scoped BigOperators

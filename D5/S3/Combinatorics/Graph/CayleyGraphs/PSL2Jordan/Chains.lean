@@ -144,14 +144,28 @@ theorem chain_parameter_finrank :
     Module.finrank ℂ (MeanZero (X := Option F) ℂ) = Fintype.card F := by
   rw [finrank_meanZero, Fintype.card_option, Nat.add_sub_cancel]
 
+/-- The q-dimensional family of chains for the literal column permutation sum. -/
+theorem B_q_chain_family (hq : Fintype.card F % 4 = 3) :
+    letI := Fintype.ofFinite (ProjectiveLine F)
+    let B := (B_q F).mulVecLin
+    ∃ J : MeanZero (X := Option F) ℂ →ₗ[ℂ] (ProjectivePairs F → ℂ),
+      B.comp (B.comp J) = 0 ∧ Function.Injective (B.comp J) := by
+  let := Fintype.ofFinite (ProjectiveLine F)
+  obtain ⟨J, hz, hi⟩ := projective_chain_family F hq
+  exact ⟨(swapPullback F).comp J,
+    Kernels.zero_chain_family_through_injective_intertwiner (forward F) (B_q F).mulVecLin
+      (swapPullback F) J (column_intertwines_swap F)
+      (LinearMap.funLeft_injective_of_surjective ℂ ℂ _ Prod.swap_surjective) hz hi⟩
+
 /-- The rank gap for the literal column permutation sum. -/
 theorem B_q_rank_gap (hq : Fintype.card F % 4 = 3) :
     letI := Fintype.ofFinite (ProjectiveLine F)
     Fintype.card F ≤ (B_q F).rank - (B_q F * B_q F).rank := by
   let := Fintype.ofFinite (ProjectiveLine F)
-  obtain ⟨J, hz, hi⟩ := projective_chain_family F hq
+  obtain ⟨J, hz, hi⟩ := B_q_chain_family F hq
   rw [← chain_parameter_finrank F]
-  exact B_q_rank_gap_of_tops F J hz hi
+  exact Nat.le_sub_of_add_le (Kernels.finrank_add_matrix_rank_sq_le (B_q F) J
+    (LinearMap.congr_fun hz) hi)
 
 /-- The exact Cayley adjacency has a q-dimensional family of zero chains. -/
 theorem cayley_chain_family [Fintype (GroupPairs F)] (hq : Fintype.card F % 4 = 3)
@@ -168,11 +182,12 @@ theorem cayley_rank_gap [Fintype (GroupPairs F)] (hq : Fintype.card F % 4 = 3) :
     Fintype.card F ≤ A.rank - (A * A).rank := by
   let := Fintype.ofFinite (ProjectiveLine F)
   let base : ProjectivePairs F := ((chart F) none, (chart F) none)
-  obtain ⟨J, hz, hi⟩ := projective_chain_family F hq
+  obtain ⟨J, hz, hi⟩ := cayley_chain_family F hq base
   rw [← chain_parameter_finrank F]
-  exact cayley_rank_gap_of_tops F base J hz hi
+  exact Nat.le_sub_of_add_le (Kernels.finrank_add_matrix_rank_sq_le _ J
+    (LinearMap.congr_fun hz) hi)
 
-theorem cayley_single_chain [Fintype (GroupPairs F)] (hq : Fintype.card F % 4 = 3) :
+private theorem cayley_single_chain [Fintype (GroupPairs F)] (hq : Fintype.card F % 4 = 3) :
     let A := adjacencyMatrix (generators F)
     ∃ x : GroupPairs F → ℂ, A.mulVec (A.mulVec x) = 0 ∧ A.mulVec x ≠ 0 := by
   let base : ProjectivePairs F := ((chart F) none, (chart F) none)

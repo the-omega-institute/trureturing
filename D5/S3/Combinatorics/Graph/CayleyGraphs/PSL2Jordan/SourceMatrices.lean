@@ -10,8 +10,8 @@ import D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.LinearAlgebra
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.LinearAlgebra
+import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Batteries.Tactic.OpenPrivate
 
 /-! The literal Kronecker sum and its relation to the directed Cayley adjacency. -/
 
@@ -46,44 +46,27 @@ theorem connection_inv_iff {h : G} (hinv : IsConj h h⁻¹) (c : G × G) :
   ⟨fun hc => by simpa only [inv_inv] using connection_inv_mem hinv hc,
     connection_inv_mem hinv⟩
 
+
+/-- Swapping the coordinates of an inverse preserves all three connection families. -/
+private def swapInverseConnection (h : G) : connection h ≃ connection h := by
+  let mapPair : G × G → G × G := fun p => (p.2⁻¹, p.1⁻¹)
+  have preserves (p : connection h) : mapPair p.val ∈ connection h := by
+    obtain ⟨p, x, hx, rfl | rfl | rfl⟩ := p
+    · exact ⟨x, hx, Or.inl (by simp [mapPair])⟩
+    · exact ⟨x, hx, Or.inr (Or.inr rfl)⟩
+    · exact ⟨x, hx, Or.inr (Or.inl (by simp [mapPair]))⟩
+  refine {
+    toFun := fun p => ⟨mapPair p.val, preserves p⟩
+    invFun := fun p => ⟨mapPair p.val, preserves p⟩
+    left_inv := ?_
+    right_inv := ?_ } <;>
+    intro p <;> exact Subtype.ext (by simp [mapPair])
+
 end Connection
 
 section ColumnVectors
 
 variable {G X R : Type*} [Group G] [MulAction G X] [Fintype X] [CommSemiring R]
-
-theorem correlation_inv (K L : X → X → X → R) (a b d : G) :
-    correlation K L a⁻¹ b⁻¹ d⁻¹ = correlation L K a b d := by
-  let ea : X ≃ X := MulAction.toPerm a
-  let eb : X ≃ X := MulAction.toPerm b
-  let ed : X ≃ X := MulAction.toPerm d
-  symm
-  unfold correlation
-  apply Fintype.sum_equiv (ea.prodCongr (eb.prodCongr ed))
-  intro p
-  change L p.1 p.2.1 p.2.2 * K (a • p.1) (b • p.2.1) (d • p.2.2) =
-    K (a • p.1) (b • p.2.1) (d • p.2.2) *
-      L (a⁻¹ • (a • p.1)) (b⁻¹ • (b • p.2.1)) (d⁻¹ • (d • p.2.2))
-  simp only [inv_smul_smul, mul_comm]
-
-theorem connection_sum_inv_eq (K L : X → X → X → R)
-    (hKc : Cyclic K) (hLc : Cyclic L)
-    (hKi : DiagonalInvariant G K) (hLi : DiagonalInvariant G L)
-    (h : G) [Fintype (connection h)] :
-    (∑ p : X × X × X, K p.1 p.2.1 p.2.2 *
-      (∑ c : connection h, L (c.val.1⁻¹ • p.1) (c.val.2⁻¹ • p.2.1) p.2.2)) =
-      (Fintype.card (connection h) : R) * correlation L K h h⁻¹ 1 := by
-  simp only [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  calc
-    _ = ∑ c : connection h, correlation K L c.val.1⁻¹ c.val.2⁻¹ ((1 : G)⁻¹) := by
-      simp only [correlation, inv_one, one_smul]
-    _ = ∑ _c : connection h, correlation L K h h⁻¹ 1 := by
-      apply Finset.sum_congr rfl
-      intro c _
-      rw [correlation_inv]
-      exact correlation_of_mem_connection L K hLc hKc hLi hKi c.property
-    _ = _ := by simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 variable [DecidableEq X]
 
@@ -145,7 +128,7 @@ private theorem kronecker_actionMatrix_transpose (g k : G) :
 standard column permutation sum. -/
 private theorem sourceRowConnection_eq_transpose_mulVec (h : G) [Fintype (connection h)]
     (F : X → X → X → R) (a b c : X) :
-    ∑ p : connection h, F (p.val.1 • a) (p.val.2 • b) c =
+    (∑ p : connection h, F (p.val.1 • a) (p.val.2 • b) c) =
       (∑ p : connection h, Matrix.kronecker
         (actionMatrix p.val.1 : Matrix X X R) (actionMatrix p.val.2)).transpose.mulVec
         (fun q => F q.1 q.2 c) (a, b) := by
@@ -163,6 +146,7 @@ noncomputable section
 open scoped BigOperators MatrixGroups LinearAlgebra.Projectivization
 open D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 open D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Connection
+open private adjacencyMatrix_mulVec from D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan
 
@@ -198,6 +182,36 @@ theorem forward_apply [Finite F] (f : ProjectivePairs F → ℂ) (p : Projective
   exact (sourceRowConnection_eq_transpose_mulVec (upper F 1)
     (fun x y (_ : ProjectiveLine F) => f (x, y)) a b a).symm
 
+/-- In the column convention a generator acts by inverse pullback on functions. -/
+theorem B_q_mulVec [Finite F] (f : ProjectivePairs F → ℂ) (p : ProjectivePairs F) :
+    letI := Fintype.ofFinite (ProjectiveLine F)
+    letI := Fintype.ofFinite (generators F)
+    (B_q F).mulVec f p = ∑ c : generators F, f (c.val.1⁻¹ • p.1, c.val.2⁻¹ • p.2) := by
+  classical
+  let := Fintype.ofFinite (ProjectiveLine F)
+  let := Fintype.ofFinite (generators F)
+  simp only [B_q, Matrix.sum_mulVec, Finset.sum_apply]
+  exact Finset.sum_congr rfl fun c _ => kronecker_actionMatrix_mulVec c.val.1 c.val.2 f p
+
+/-- Pullback by coordinate swap conjugates the two projective action conventions. -/
+def swapPullback :
+    (ProjectivePairs F → ℂ) →ₗ[ℂ] (ProjectivePairs F → ℂ) :=
+  LinearMap.funLeft ℂ ℂ Prod.swap
+
+theorem column_intertwines_swap [Finite F] :
+    letI := Fintype.ofFinite (ProjectiveLine F)
+    (B_q F).mulVecLin.comp (swapPullback F) = (swapPullback F).comp (forward F) := by
+  classical
+  let := Fintype.ofFinite (ProjectiveLine F)
+  let := Fintype.ofFinite (generators F)
+  apply LinearMap.ext
+  intro f
+  funext p
+  change (B_q F).mulVec (swapPullback F f) p = forward F f p.swap
+  rw [B_q_mulVec, forward_apply]
+  exact Fintype.sum_equiv (Connection.swapInverseConnection (upper F 1)) _ _
+    (fun c => by simp [swapPullback, swapInverseConnection])
+
 /-- Evaluation along the componentwise projective orbit of a base pair. -/
 def orbitPullback (base : ProjectivePairs F) :
     (ProjectivePairs F → ℂ) →ₗ[ℂ] (GroupPairs F → ℂ) :=
@@ -215,20 +229,7 @@ private theorem adjacency_apply [Finite F] [Fintype (GroupPairs F)]
     (f : GroupPairs F → ℂ) (u : GroupPairs F) :
     letI := Fintype.ofFinite (generators F)
     (adjacencyMatrix (generators F)).mulVec f u = ∑ c : generators F, f (c.val * u) := by
-  classical
-  let := Fintype.ofFinite (generators F)
-  let C := generators F
-  calc
-    _ = ∑ v : GroupPairs F, if arc C u v then f v else 0 := by
-      simp [Matrix.mulVec, dotProduct, adjacencyMatrix, C, ite_mul]
-    _ = ∑ c : GroupPairs F, if c ∈ C then f (c * u) else 0 := by
-      symm
-      refine Fintype.sum_equiv (Equiv.mulRight u) _ _ ?_
-      intro c
-      simp [arc, mul_assoc]
-    _ = ∑ c ∈ C.toFinset, f (c * u) := by
-      rw [show C.toFinset = Finset.univ.filter (· ∈ C) by ext c; simp, Finset.sum_filter]
-    _ = _ := (Finset.sum_set_coe (f := fun c => f (c * u)) C).symm
+  exact adjacencyMatrix_mulVec (generators F) f u
 
 theorem orbitPullback_intertwines [Finite F] [Fintype (GroupPairs F)] (base : ProjectivePairs F) :
     letI := Fintype.ofFinite (ProjectiveLine F)
@@ -248,19 +249,6 @@ theorem orbitPullback_intertwines [Finite F] [Fintype (GroupPairs F)] (base : Pr
 
 variable {W : Type*} [AddCommGroup W] [Module ℂ W]
 
-theorem B_q_rank_gap_of_tops [Finite F] :
-    letI := Fintype.ofFinite (ProjectiveLine F)
-    ∀ (tops : W →ₗ[ℂ] (ProjectivePairs F → ℂ)),
-      (forward F).comp ((forward F).comp tops) = 0 →
-      Function.Injective ((forward F).comp tops) →
-      Module.finrank ℂ W ≤ (B_q F).rank - (B_q F * B_q F).rank := by
-  let := Fintype.ofFinite (ProjectiveLine F)
-  intro tops hzero hinj
-  have h := D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels.finrank_add_matrix_rank_sq_le (B_q F).transpose tops
-    (LinearMap.congr_fun hzero) hinj
-  rw [← Matrix.transpose_mul, Matrix.rank_transpose, Matrix.rank_transpose] at h
-  exact Nat.le_sub_of_add_le h
-
 theorem cayley_chain_family_of_tops [Finite F] [Fintype (GroupPairs F)] (base : ProjectivePairs F) :
     letI := Fintype.ofFinite (ProjectiveLine F)
     ∀ (tops : W →ₗ[ℂ] (ProjectivePairs F → ℂ)),
@@ -274,20 +262,6 @@ theorem cayley_chain_family_of_tops [Finite F] [Fintype (GroupPairs F)] (base : 
   exact D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels.zero_chain_family_through_injective_intertwiner (forward F)
     (adjacencyMatrix (generators F)).mulVecLin (orbitPullback F base) tops
     (orbitPullback_intertwines F base) (orbitPullback_injective F base) hzero hinj
-
-theorem cayley_rank_gap_of_tops [Finite F] [Fintype (GroupPairs F)] (base : ProjectivePairs F) :
-    letI := Fintype.ofFinite (ProjectiveLine F)
-    ∀ (tops : W →ₗ[ℂ] (ProjectivePairs F → ℂ)),
-      (forward F).comp ((forward F).comp tops) = 0 →
-      Function.Injective ((forward F).comp tops) →
-      let A := adjacencyMatrix (generators F)
-      Module.finrank ℂ W ≤ A.rank - (A * A).rank := by
-  let := Fintype.ofFinite (ProjectiveLine F)
-  intro tops hzero hinj
-  obtain ⟨hz, hi⟩ := cayley_chain_family_of_tops F base tops hzero hinj
-  exact Nat.le_sub_of_add_le (D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels.finrank_add_matrix_rank_sq_le
-    (adjacencyMatrix (generators F)) ((orbitPullback F base).comp tops)
-    (LinearMap.congr_fun hz) hi)
 
 private theorem not_eigenspaces_span_of_chain {V : Type*} [AddCommGroup V] [Module ℂ V]
     (T : Module.End ℂ V) (x : V) (hz : T (T x) = 0) (hn : T x ≠ 0) :

@@ -8,12 +8,14 @@
 
 import D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.KernelContraction
 import D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
+import Batteries.Tactic.OpenPrivate
 
 /-! Cyclic and diagonal symmetries of the connection-set kernel sum. -/
 
 open Finset
 open scoped BigOperators
 open D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42 (connection)
+open private connection_stable from D5.S3.Combinatorics.Graph.CayleyGraphs.RazafimahatratraQuestion42
 
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.PSL2Jordan.Kernels
 
@@ -78,7 +80,7 @@ def conjugatePair (u : G) : Equiv.Perm (G × G) :=
   (MulAut.conj (u, u)).toEquiv
 
 omit [Field K] in
-theorem pairShift_cycle (p : G × G) {f : TripleKernel K X}
+private theorem pairShift_cycle (p : G × G) {f : TripleKernel K X}
     (hfc : CyclicKernel f) (hfi : DiagonalInvariant G f) (a b c : X) :
     pairShift p f b c a = pairShift (rotatePair p) f a b c := by
   unfold pairShift
@@ -86,7 +88,7 @@ theorem pairShift_cycle (p : G × G) {f : TripleKernel K X}
   simpa [rotatePair, mul_smul] using (hfi p.2⁻¹ a (p.1 • b) (p.2 • c)).symm
 
 omit [Field K] in
-theorem pairShift_conj (u : G) (p : G × G) {f : TripleKernel K X}
+private theorem pairShift_conj (u : G) (p : G × G) {f : TripleKernel K X}
     (hf : DiagonalInvariant G f) (a b c : X) :
     pairShift (conjugatePair u p) f (u • a) (u • b) (u • c) = pairShift p f a b c := by
   change f ((u * p.1 * u⁻¹) • (u • a)) ((u * p.2 * u⁻¹) • (u • b)) (u • c) =
@@ -99,10 +101,7 @@ scoped instance coordinatewiseAction : MulAction (G × G) (X × X) where
   one_smul x := Prod.ext (one_smul G x.1) (one_smul G x.2)
   mul_smul g h x := Prod.ext (mul_smul g.1 h.1 x.1) (mul_smul g.2 h.2 x.2)
 
-theorem coordinatewiseAction_apply (g : G × G) (x : X × X) :
-    g • x = (g.1 • x.1, g.2 • x.2) := rfl
-
-theorem actKernel_sourceRow (C : Finset (G × G)) (f : TripleKernel K X) (a b c : X) :
+private theorem actKernel_sourceRow (C : Finset (G × G)) (f : TripleKernel K X) (a b c : X) :
     actKernel (sourceRowActionSum K C) f a b c = ∑ p ∈ C, pairShift p f a b c := by
   unfold actKernel
   rw [sourceRowActionSum_apply]
@@ -125,7 +124,7 @@ theorem actKernel_sourceRow_diagonalInvariant (C : Finset (G × G)) {f : TripleK
 
 variable [Fintype X]
 
-theorem triplePairing_cycle_right {h : TripleKernel K X} (hh : CyclicKernel h)
+private theorem triplePairing_cycle_right {h : TripleKernel K X} (hh : CyclicKernel h)
     (f : TripleKernel K X) :
     triplePairing h (fun a b c => f b c a) = triplePairing h f := by
   unfold triplePairing
@@ -144,7 +143,7 @@ theorem triplePairing_cycle_right {h : TripleKernel K X} (hh : CyclicKernel h)
       intro a _
       rw [sum_comm]
 
-theorem triplePairing_pairShift_rotate {f h : TripleKernel K X} (p : G × G)
+private theorem triplePairing_pairShift_rotate {f h : TripleKernel K X} (p : G × G)
     (hfc : CyclicKernel f) (hfi : DiagonalInvariant G f) (hhc : CyclicKernel h) :
     triplePairing h (pairShift (rotatePair p) f) = triplePairing h (pairShift p f) := by
   have he : pairShift (rotatePair p) f = fun a b c => pairShift p f b c a := by
@@ -152,7 +151,7 @@ theorem triplePairing_pairShift_rotate {f h : TripleKernel K X} (p : G × G)
     exact (pairShift_cycle p hfc hfi a b c).symm
   rw [he, triplePairing_cycle_right hhc]
 
-theorem triplePairing_pairShift_conj {f h : TripleKernel K X} (u : G) (p : G × G)
+private theorem triplePairing_pairShift_conj {f h : TripleKernel K X} (u : G) (p : G × G)
     (hfi : DiagonalInvariant G f) (hhi : DiagonalInvariant G h) :
     triplePairing h (pairShift (conjugatePair u p) f) = triplePairing h (pairShift p f) := by
   unfold triplePairing
@@ -168,7 +167,7 @@ theorem triplePairing_pairShift_conj {f h : TripleKernel K X} (u : G) (p : G × 
   change h (u • a) (u • b) (u • c) * pairShift (conjugatePair u p) f (u • a) (u • b) (u • c) = _
   rw [hhi u a b c, pairShift_conj u p hfi a b c]
 
-theorem triplePairing_actKernel_sourceRow (C : Finset (G × G)) (f h : TripleKernel K X) :
+private theorem triplePairing_actKernel_sourceRow (C : Finset (G × G)) (f h : TripleKernel K X) :
     triplePairing h (actKernel (sourceRowActionSum K C) f) =
       ∑ p ∈ C, triplePairing h (pairShift p f) := by
   simp only [triplePairing, actKernel_sourceRow, mul_sum]
@@ -183,13 +182,13 @@ theorem equalityKernel_diagonalInvariant [DecidableEq X] : DiagonalInvariant G (
 
 section Connection
 
-theorem rotatePair_first (x : G) : rotatePair (x, x⁻¹) = (x, x ^ 2) := by
+private theorem rotatePair_first (x : G) : rotatePair (x, x⁻¹) = (x, x ^ 2) := by
   simp [rotatePair, pow_two]
 
-theorem rotatePair_second (x : G) : rotatePair (x, x ^ 2) = ((x ^ 2)⁻¹, x⁻¹) := by
+private theorem rotatePair_second (x : G) : rotatePair (x, x ^ 2) = ((x ^ 2)⁻¹, x⁻¹) := by
   simp [rotatePair, pow_two, mul_assoc]
 
-theorem rotatePair_third (x : G) : rotatePair ((x ^ 2)⁻¹, x⁻¹) = (x, x⁻¹) := by
+private theorem rotatePair_third (x : G) : rotatePair ((x ^ 2)⁻¹, x⁻¹) = (x, x⁻¹) := by
   simp [rotatePair, pow_two]
 
 theorem connection_rotate (h : G) (p : G × G) :
@@ -206,22 +205,7 @@ theorem connection_rotate (h : G) (p : G × G) :
 
 theorem connection_conj (h u : G) (p : G × G) :
     p ∈ connection h ↔ conjugatePair u p ∈ connection h := by
-  have move (u : G) (p : G × G) (hp : p ∈ connection h) :
-      conjugatePair u p ∈ connection h := by
-    obtain ⟨x, hx, rfl | rfl | rfl⟩ := hp
-    all_goals
-      have hc : IsConj h (MulAut.conj u x) := hx.trans (isConj_iff.mpr ⟨u, rfl⟩)
-      refine ⟨_, hc, ?_⟩
-    · exact Or.inl (Prod.ext rfl (map_inv (MulAut.conj u) x))
-    · exact Or.inr (Or.inl (Prod.ext rfl (map_pow (MulAut.conj u) x 2)))
-    · exact Or.inr (Or.inr (Prod.ext (by
-        change MulAut.conj u ((x ^ 2)⁻¹) = ((MulAut.conj u x) ^ 2)⁻¹
-        rw [map_inv, map_pow]) (map_inv (MulAut.conj u) x)))
-  refine ⟨move u p, fun hp => ?_⟩
-  have he : conjugatePair u⁻¹ (conjugatePair u p) = p := by
-    have e : ∀ x : G, u⁻¹ * (u * x * u⁻¹) * (u⁻¹)⁻¹ = x := fun x => by group
-    exact Prod.ext (e p.1) (e p.2)
-  exact he ▸ move u⁻¹ _ hp
+  exact connection_stable h u p
 
 theorem triplePairing_actKernel_connection (C : Finset (G × G)) (h₀ : G)
     (hC : ∀ p, p ∈ C ↔ p ∈ connection h₀)
