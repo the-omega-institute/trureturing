@@ -95,11 +95,7 @@ def axisAudit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[
-      { path := #["arg", "body", "fn", "arg", "arg", "fn", "arg", "arg", "body", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "arg", "body", "domain", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "arg", "body", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "body", "arg", "body", "body", "fn", "arg", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "arg", "body", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "body", "arg", "body", "body", "arg", "domain", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-      { path := #["arg", "body", "arg", "body", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "body", "arg", "body", "body", "arg", "body", "fn", "arg", "arg", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+      { path := #["arg", "body", "fn", "arg", "arg", "fn", "arg", "arg", "body", "fn", "arg", "fn"], stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
