@@ -102,6 +102,53 @@ def restore_checkpoint(folder, identity, stage, out, row):
     return set(record['files']), set(record['removed'])
 
 
+def stage_independent_reports(row, project, phase, config):
+    """Offer only the report triplets for this batch to the installed classifier."""
+    import re
+    root = Path(os.environ['RUNNER_TEMP']) / 'independent-batch'
+    record = json.loads((root / 'checkpoint.json').read_bytes())
+    expected = config[phase]
+    assert row['arch'] == 'aarch64' and row['platform'] == 'Linux'
+    assert record['batch'] == phase and record['exit'] == 0
+    assert record['pin'] == row['pin'] and record['plan'] == project['plan_sha256']
+    assert record['index'] == project['report_candidates']['index']
+    assert record['case'] == 'admission' and record['revision'] == expected['revision']
+    assert (record['run'], record['controller'], record['attempt']) == (expected['run'], expected['head'], '1')
+    assert record['selection']['roots_sha256'] == expected['roots_sha256']
+    assert record['sha256'] == disk_digest(root/'delta.tar.zst') == expected['delta']
+    assert record['report_sha256'] == disk_digest(root/'scoped-report.json') == expected['report']
+    assert record['log_sha256'] == disk_digest(root/'scoped-direct.log') == expected['log']
+    names=set(record['files'])
+    assert len(names) == len(record['files']) == 3 * expected['modules']
+    sources={}
+    modules=set()
+    for name in names:
+        if not name.endswith('.zip'):
+            continue
+        match = re.fullmatch(r'(?:Reg/)?\.lake/build/lean-inspector/modules/([A-Za-z_][A-Za-z0-9_.]*)\.zip', name)
+        assert match and match[1] not in modules
+        modules.add(match[1])
+        candidate = '.lake/build/lean-inspector/report-candidates/' + match[1] + '.zip'
+        for suffix in ('', '.hash', '.trace'):
+            sources[name + suffix] = safe_output(candidate + suffix)
+    assert set(sources) == names and len(modules) == expected['modules']
+    assert hashlib.sha256(('\n'.join(sorted(modules))+'\n').encode()).hexdigest() == expected['module_digest']
+    with subprocess.Popen(['zstd','-q','-dc',root/'delta.tar.zst'], stdout=subprocess.PIPE) as decoder:
+        with tarfile.open(fileobj=decoder.stdout, mode='r|') as archive:
+            for member in archive:
+                assert member.isreg()
+                dest = sources.pop(member.name)
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                with dest.open('wb') as stream:
+                    shutil.copyfileobj(archive.extractfile(member),stream)
+        while decoder.stdout.read(1024 * 1024):
+            pass
+        assert decoder.wait() == 0 and not sources
+    (root/'delta.tar.zst').unlink()
+    print('ORDINARY_INDEPENDENT_INPUT '+json.dumps(dict(phase=phase, artifact=expected['asset'],
+          modules=len(modules), report=expected['report'], roots=expected['roots_sha256']),sort_keys=True), flush=True)
+
+
 def prepare_mac_reports(out,row,plan,save,producer):
     phase = int(os.environ['HISTORY_PREPARE_PHASE'])
     assert os.uname().sysname in ('Darwin','Linux') and phase in range(9)
@@ -116,7 +163,13 @@ def prepare_mac_reports(out,row,plan,save,producer):
     before = inventory() if phase < 8 else {}
     inherited, removed = set(), set()
     if phase:
-        inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
+        prior = identity
+        if phase == 3:
+            prior=identity | dict(run='48654418578',attempt='1',controller='2805e8f8b59b46193d7384f75d3355e7557cb631',plan_artifact=16458114514)
+            assert prior=={'case': 'candidate', 'revision': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16458114514, 'run': '48654418578', 'attempt': '1', 'controller': '2805e8f8b59b46193d7384f75d3355e7557cb631', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5', 'os': 'Linux', 'arch': 'aarch64'}
+        inherited,removed = restore_checkpoint(tmp/'previous-preparation',prior,phase-1,out,row)
+        if 3 <= phase <= 7:
+            stage_independent_reports(row,project,phase,{3: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16481325678, 'digest': 'sha256:34d55c1725c7f7b7696bc143838a79d61268ff24062edebfefc7990b713314db', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': '32d48b1e7066889e3f85d6437a99ae6ee25f756aedb7c95ef956f0658b0af809', 'report': 'c384f9ff39326fd7cd66e72f4a0a263d5ade4873e8c5fb7e983e87a31101ec64', 'log': '03ae1d1bdb47fcc62273ca918ca8b4da3f24a0c23e232b856774afce5731244f', 'roots_sha256': '77c54af9fb23d1993eb4fe8590986823ef9ff642103309e5e27de1b50df54701', 'modules': 4464, 'module_digest': 'b977bbeab3b49398836f61a356aa5b486756c708d4e47691cf26cd6a0aa4de86'}, 4: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16479116980, 'digest': 'sha256:bd19a26faf608247522fbf1224266705bacfaeb4b90dc0be73abbab7835be5d4', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': '0a4864bf7441e8b2bd72287780470179eac02619e3953d2b240b7e3c84f27207', 'report': 'd9876d90128fb3fcf31fb3fdd1795409a31127d93270745917c936dcfb5a2497', 'log': '56a14c097bdb777fb5fd4642c23be2171c2500cdf81b5918b44747ab571d076c', 'roots_sha256': '302a602ec06430d944da4a63e60e3bf621ecf9837205c8548c753728a5972524', 'modules': 3562, 'module_digest': 'a16f3ed8e17cbb084c48d31a68138089c8bf03671abcab6e5ba0883f970bc299'}, 5: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16480205562, 'digest': 'sha256:7ab9376e7d2a76ab3b2c0e2778446278861e72c31baeab1f322b98a53be96070', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': 'bada25e10b619a29b356668a760338473bc22c0efe774656566e2ed24cbcf49b', 'report': '22afe116f420ddac421d0e6dfbf47cf870b93bbc09ea6d94373e2a4ebdd1debb', 'log': '73b2d50f27b4334eba28efd611f98331e520f8d19f64bd754c256fb782534124', 'roots_sha256': 'dd4b188e29427cd21b72eb1e4c7acceb265e2cb541c2d69b32e2a8bf2470cc09', 'modules': 3525, 'module_digest': '1f52bd174668099c8695171a4419313e1ac8606b5e813ae77cc5848e73ca48f5'}, 6: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16476614617, 'digest': 'sha256:152f841d9a3840f04247bcfb83cb722ad86a2e57f36f3f4a1f10d21c72ffd504', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': '7f7236eeaa8026f3586983175b9f15f1a61ae1ac8505584858469d8b83424665', 'report': 'caf2f7988e5a61164cd68fef9a5ccadb392a6f6b007fe7888defac1d13a44a08', 'log': '217d0ccc9b62c11b60e37042d2781c010a19f045fb3a5f3f7752ec04892945ed', 'roots_sha256': 'f7529619b08dcdb280ce1e21919db6da4a6f5013bd98104347e3d42b5ca54166', 'modules': 2592, 'module_digest': '658b4800c79ed399596ff13e07a9f52ff91d2474316deacc7f03640dde6116d3'}, 7: {'run': '48689990118', 'head': '7e52fb22d081647aac39a4f7269b35782f2a0131', 'asset': 16478840701, 'digest': 'sha256:3ef2737820d40b7cb790b9e24ba6061c60b5d98d2b7d60522837bd8677417bca', 'revision': 'b1214d0cc744a43aa1c485768cb336e68d9c344c', 'delta': 'bc222132cdde7eb1386f064e8cb44612bafa6a110f21f9ccb0d2b1524b25fd69', 'report': '303387c518f3c9bf93655c5998abfd9637657f85f4fb312274d37d6bdfa056bf', 'log': '72902dda60eab03141c38500cd3ebf2e0deb3adcd4ad14e7a0d3855af1839eca', 'roots_sha256': '4d89291f5aa56e9ed21a2b80e2b671a54e34a85eaf02bd9d486f4ce8d84716af', 'modules': 2897, 'module_digest': '56debb7a7f1be7ac5d91482d21621f6f66d8c5af27fa685b18b558a3b6c70562'}})
         save()
     if phase == 8:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
