@@ -50,9 +50,9 @@ internal sealed class CosineVisibilityDocument : IScribeDocumentDefinition
                 "A half-step rotation of the 4m-th roots forms m plus m conjugate pairs. "
                 + "The nonconstant power sums vanish throughout the stated gain range."))));
 
-    private static ScribeNode Theorem(string name, string heading, string statement, string proof) =>
+    private static DocumentBlock.Describe Theorem(string name, string heading, string statement, string proof) =>
         Describe.Lean(
-            DescribeId.Create(name.Replace('_', '-')),
+            DescribeId.Create(name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Owner + "." + name),
             H(heading),
             StatementSource.WithoutFormula(),
