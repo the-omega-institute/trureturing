@@ -668,6 +668,8 @@ generation uses its separate full-corpus path.
 Keep each PR focused. [Current policy](../CLAUDE.md#75-base-判官永久禁令与-sl-030-边界)
 
 After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
+
+To refresh the Git option tables used by SL-030, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE` with `TREE` set to the rule's source checkout. To compare the checked-in C# table with this machine's Git, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE --check`. A difference prints a unified diff and exits with status 1.
 permits a coherent PR to include both content and its checking rules. FILEMAP
 still selects each path's required checks; mixed scope waives none. Different
 classifications for `README.md` and this guide do not themselves require
