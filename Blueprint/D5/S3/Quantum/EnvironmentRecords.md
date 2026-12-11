@@ -446,6 +446,8 @@ For every five-party pure state in finite local dimensions, Σ_i p_i plus the su
 
 Seven further permutation orbits, comprising 310 facets, follow from conditioning local swaps. A symmetric swap outcome lifts a four-party pure-state inequality by replacing each purity p_S with p_S+p_{SB}, where B is the measured site. Separable two-copy effects also transfer polarized three-party inequalities. Exact certificates give the supporting hyperplanes and the ranks of their tight partition signatures.
 
+The distinguished-party inequality Σ_{i<j} p_ij ≤ 1 + Σ_i p_i + 4p_D holds when the reduction obtained by tracing out D is a convex mixture of states separable across any two-against-two cut and states with positive partial transpose across at least two distinct bipartitions. In the polarized two-copy expression, separate partial transposes of the two inputs give nonnegative terms for pairs supported on different cuts. Request #1977 gives the exact identities and the proof for pairs on a common separable cut.
+
 Five-party pure states with at most five nonzero amplitudes in an orthonormal product basis have purity vectors in the partition polytope. For six parties a four-amplitude state violates a partition facet by 1/4. Request #1977 gives the constructions, proof scopes and exact certificates.
 
 On a face where one cut has purity one, the hull is the convex hull of products of the smaller purity vectors on its two blocks. A purity defect at most δ implies distance at most 2√δ in the supremum norm to that face. The binary purity vectors in every party count are exactly the partition signatures obtained by products of generalized GHZ states in the large local dimension limit. Request #1977 gives the proofs and the exact arithmetic certificate.
@@ -605,6 +607,14 @@ In Sanders's four-message tetrahedral test, write p for the subnormalized Choi t
 If all four branches satisfy s≤ηp, the largest deterministic score is (2+√(η(2−η)))/3. A partially entangled resource and four corrected Bell outcomes attain it. At η=0, allowing at most k invertible corrected branches gives the sharp score 2/3+k/12. Invertibility of a corrected map certifies full linear rank of both agents' maps on that same outcome.
 
 Put c=√(η(2−η)). For 0<η<1 and at most k branches with s>ηp, the score is at most (2+c)/3+k(1−c)/12. When k≥1, equality requires an orthonormal two-qubit Choi basis with k maximally entangled vectors and concurrence c on every other vector. The bound is attained for k=2. For k=1 it is attained exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector completing three maximally entangled vectors is itself maximally entangled. The exact score in the strict regimes remains open. The proof is in request #1354.
+
+## Global optimality of recursive geometric erasure in nonrotating BTZ
+
+Chakraborty, Kibe, Mukhopadhyay and Pinochet conjectured that the recursive retained-length infimum gives the unrestricted geometric erasure supremum. At leading order in nonrotating continuum BTZ, the supremum with at most m gaps is C−Pₘ(C−L₁) for every positive circumference and temperature and every integer m at least one. Here L₁ is the one-gap threshold and Pₘ is the disk-rule infimum for m final intervals.
+
+The compression theorem reduces the upper bound to a fully connected recovery wedge. Comparing its entropy to an enclosing arc for each consecutive block and individual geodesics for that block's internal gaps gives a comparison for each partition. Moving length from a smaller gap to a larger one preserves the comparison cutting all gaps by concavity. At the first tight intermediate partition its coarsenings give a smaller outer problem and its refinements give disk problems within individual blocks. A vanishing gap merges two retained intervals. A gap reaching L₁ reduces the circle to a disk. The induction preserves the relocated retained lengths, and uniform shrinking permits starting at L₁ without increasing the total retained length.
+
+The Chakraborty et al. Library entry gives the proof of Conjecture 4.8 and the analytic assumptions for the interval entropy. The optimal retained length at fixed geometry has order m^(1−1/d), where d=log(2)/log(1+√2). The small-length disk rule gives an additive lower bound on the sum of the d-th powers of the leaf lengths, and the symmetric construction attains the resulting exponent. Request #1984 records the formalization target.
 
 ## Sharp local entropy order for products of free fermion primaries
 

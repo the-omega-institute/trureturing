@@ -196,6 +196,36 @@ all seven rows. Their tight partition signatures have affine rank
 purity hull.
 [Proof and exact certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7622915401)
 
+## The distinguished-party inequality under cut constraints
+
+For a pure state on five sites, trace out the distinguished site $D$
+to obtain a four-party state $\rho$. The slack in
+$\sum_{i<j}p_{ij}\le 1+\sum_i p_i+4p_D$ becomes
+\[
+Q(\rho)=1+\sum_{|S|=1}p_S(\rho)-\sum_{|S|=2}p_S(\rho)
+        -\sum_{|S|=3}p_S(\rho)+5p_{\mathrm{full}}(\rho).
+\]
+It is nonnegative on the convex hull of states separable across
+any two-against-two cut and states with positive partial transpose
+across at least two distinct bipartitions. This permits arbitrary
+finite local dimensions and arbitrary marginal spectra within
+these classes.
+
+The polarized swap expression $B(X,Y)$ has eigenvalues $8$ and $-8$
+in the sectors with two and three antisymmetric swaps, respectively,
+and zero in the other sectors. When $X$ and $Y$ each have positive
+partial transpose across a distinct bipartition, this expression
+decomposes into terms that are positive after transposing the
+corresponding subsystems of each copy. The sites transposed in
+exactly one copy turn each local swap in these terms into a positive
+rank-one operator. The three possible cut pairings give exact
+identities on the 16 local sign choices. Two inputs separable across
+the same two-against-two cut satisfy the polarized inequality by
+bounding their marginal overlaps and checking a bilinear function
+at four rectangle corners. Expanding over the mixture proves
+$Q(\rho)\ge 0$. The unrestricted inequality remains open.
+[Proof and exact verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7625737957)
+
 ## Pure-cut faces
 
 For pure states, the face at purity one on a specified cut is the
