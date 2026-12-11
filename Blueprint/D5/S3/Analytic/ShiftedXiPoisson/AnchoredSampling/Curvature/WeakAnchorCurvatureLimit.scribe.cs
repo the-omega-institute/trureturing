@@ -29,7 +29,8 @@ internal sealed class WeakAnchorCurvatureLimitDocument : IScribeDocumentDefiniti
                         "Let s = (α/γ)^(1/5), k = (√41 − 5)/4, A = (6 − 20k + 20k²)/(1 + k²), "
                         + "B = 6/(1 + k²), and r₀ = (4B/A)^(1/5). As α decreases to zero, "
                         + "(L(α)/γ − (7 − √41))/s tends to 5Ar₀/4. For every selection "
-                        + "of minimizing depths, u/s tends to r₀.")),
+                        + "of minimizing depths, u/s tends to r₀. For any attaining Euclidean "
+                        + "unit direction (x,y), (y − kx)²/s tends to zero.")),
                     Paragraph(Text(
                         "At the extended pure outer corner, the least eigenspace is spanned by (1,k). "
                         + "A trial in that direction with u proportional to s bounds the excess above "
@@ -44,7 +45,8 @@ internal sealed class WeakAnchorCurvatureLimitDocument : IScribeDocumentDefiniti
                         + "to the values for the least eigenspace, giving the profile Ar + B/r⁴. "
                         + "Its excess over the unique minimum controls squared distance to r₀. "
                         + "A trial at r₀ and the nonnegative outer boundary excess give the matching "
-                        + "upper and lower bounds."))),
+                        + "upper and lower bounds. The same bounds squeeze the boundary excess divided "
+                        + "by s to zero, giving the directional rate."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(

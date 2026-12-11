@@ -43,17 +43,21 @@ private def limitArena : Arena where
     let r₀ := (4 * B / A) ^ ((5 : ℝ)⁻¹)
     ∃ L : ℝ → ℝ,
       (∀ α > 0, 0 < L α ∧
-        IsLeast ((fun p => lineHessian (limitingCost α 0 γ) p.1 p.2) '' capEdgeUnitDirections) (L α) ∧
+        IsLeast ((fun p => lineHessian (limitingCost α 0 γ) p.1 p.2) '' capEdgeUnitDirections)
+          (L α) ∧
         (∀ p ∈ cappedUnitDirections, p.1.2 < 1 →
           L α < lineHessian (limitingCost α 0 γ) p.1 p.2) ∧
         Tendsto (fun c => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
           (fun z => readCost (α, γ, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))})
           (𝓝[>] 0) (𝓝 (L α))) ∧
-      Tendsto (fun ε => (L (γ * ε) / γ - (7 - Real.sqrt 41)) / scale ε) (𝓝[>] 0) (𝓝 ((5 / 4) * A * r₀)) ∧
+      Tendsto (fun ε => (L (γ * ε) / γ - (7 - Real.sqrt 41)) / scale ε) (𝓝[>] 0) (𝓝 ((5 / 4)
+        * A * r₀)) ∧
       ∀ points : ℝ → (ℝ × ℝ) × (ℝ × ℝ),
         (∀ᶠ ε : ℝ in 𝓝[>] 0, points ε ∈ cappedUnitDirections ∧
           lineHessian (limitingCost (γ * ε) 0 γ) (points ε).1 (points ε).2 = L (γ * ε)) →
-        Tendsto (fun ε => (points ε).1.1 / scale ε) (𝓝[>] 0) (𝓝 r₀)
+        Tendsto (fun ε => (points ε).1.1 / scale ε) (𝓝[>] 0) (𝓝 r₀) ∧
+        Tendsto (fun ε => ((points ε).2.2 - k * (points ε).2.1) ^ 2 / scale ε)
+          (𝓝[>] 0) (𝓝 0)
 
 private theorem limit_zero_rejected : ¬ limitArena.Law zeroReadout := by
   intro h
