@@ -133,45 +133,9 @@ private theorem matrix_converse (A : Matrix ι ι ℤ) (p r m k : ℕ) [Fact p.P
     (hgap : (r - 1) * m < k)
     (hspec : ∀ a ∈ spectrum ℂ (complexMatrix A), ∃ z : ℤ, a = (z : ℂ))
     (hentry : ∀ x y, (p : ℤ) ^ k ∣ (A ^ m) x y) :
-    ∀ a ∈ spectrum ℂ (complexMatrix A), ∃ z : ℤ, (p : ℤ) ^ r ∣ z ∧ a = (z : ℂ) := by
-  classical
-  let d := (p : ℤ) ^ k
-  have hd : d ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
-  have hdc : (d : ℂ) ≠ 0 := Int.cast_ne_zero.mpr hd
-  let Q : Matrix ι ι ℤ := fun x y => (hentry x y).choose
-  have hQ : complexMatrix Q = (d : ℂ)⁻¹ • complexMatrix A ^ m := by
-    rw [← complexMatrix_pow]
-    ext x y
-    change (Q x y : ℂ) = (d : ℂ)⁻¹ * ((A ^ m) x y : ℂ)
-    have hxy : ((A ^ m) x y : ℂ) = (d : ℂ) * (Q x y : ℂ) := by
-      exact_mod_cast (hentry x y).choose_spec
-    rw [hxy, ← mul_assoc, inv_mul_cancel₀ hdc, one_mul]
-  intro a ha
-  obtain ⟨z, hz⟩ := hspec a ha
-  refine ⟨z, ?_, hz⟩
-  have hpow := spectrum.pow_mem_pow (complexMatrix A) m ha
-  have hq : (d : ℂ)⁻¹ * a ^ m ∈ spectrum ℂ (complexMatrix Q) := by
-    rw [hQ, spectrum.smul_eq_smul _ _
-      (spectrum.nonempty_of_isAlgClosed_of_finiteDimensional ℂ (complexMatrix A ^ m))]
-    exact ⟨a ^ m, hpow, rfl⟩
-  have hint := integral_spectrum_integer_matrix Q hq
-  rw [hz, ← Int.cast_pow, ← div_eq_inv_mul] at hint
-  have hzpow : d ∣ z ^ m := rational_divisibility hd hint
-  by_cases hzero : z = 0
-  · simp [hzero]
-  · have hv := ((padicValInt_dvd_iff k (z ^ m)).mp hzpow).resolve_left
-      (pow_ne_zero _ hzero)
-    rw [padicValInt, Int.natAbs_pow, padicValNat.pow] at hv
-    apply (padicValInt_dvd_iff r z).mpr
-    right
-    by_contra! hlt
-    have hle : padicValNat p z.natAbs ≤ r - 1 := by
-      change padicValNat p z.natAbs < r at hlt
-      omega
-    have hle' : m * padicValNat p z.natAbs ≤ (r - 1) * m := by
-      rw [Nat.mul_comm (r - 1) m]
-      exact Nat.mul_le_mul_left m hle
-    exact (not_le_of_gt hgap) (hv.trans hle')
+    ∀ a ∈ spectrum ℂ (complexMatrix A), ∃ z : ℤ, (p : ℤ) ^ r ∣ z ∧ a = (z : ℂ) :=
+  spectrum_divisible_of_pow_entries A p r m k (by simpa only [Nat.mul_comm] using hgap)
+    hspec hentry
 
 private theorem prime_power_bounds (n r : ℕ) (hn : 0 < n) (hr : 1 ≤ r) :
     let m := r * (n - 1) + 1

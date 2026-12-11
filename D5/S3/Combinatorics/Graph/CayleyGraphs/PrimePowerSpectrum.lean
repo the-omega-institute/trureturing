@@ -171,14 +171,6 @@ private theorem spectrum_smul_member [Nonempty n] (A : Matrix n n K) (q : K) {a 
     (spectrum.nonempty_of_isAlgClosed_of_finiteDimensional K A)] at ha
   exact ha
 
-omit [CharZero K] in
-private theorem smul_member_spectrum [Nonempty n] (A : Matrix n n K) (q : K) {a : K}
-    (ha : a ∈ spectrum K A) :
-    q * a ∈ spectrum K (q • A) := by
-  rw [spectrum.smul_eq_smul q A
-    (spectrum.nonempty_of_isAlgClosed_of_finiteDimensional K A)]
-  exact ⟨a, ha, rfl⟩
-
 private theorem cancel_card_padic {p N c k : ℕ} [Fact p.Prime] (hN : N ≠ 0)
     (h : p ^ k ∣ N * c) : p ^ (k - padicValNat p N) ∣ c := by
   by_cases hc : c = 0
@@ -216,58 +208,6 @@ private theorem forward_counts (p r m : ℕ) [Fact p.Prime] (hm : 0 < m)
   have hd : p ^ (r * m) ∣ Fintype.card G * endpointCount S m g := by
     exact_mod_cast hdiv
   exact cancel_card_padic Fintype.card_ne_zero hd
-
-private theorem power_divisibility_converse {p r v : ℕ} [Fact p.Prime] (z : ℤ)
-    (h : (p : ℤ) ^ (r * (v + 1) - v) ∣ z ^ (v + 1)) :
-    (p : ℤ) ^ r ∣ z := by
-  by_cases hz : z = 0
-  · simp [hz]
-  · have hp := (padicValInt_dvd_iff (r * (v + 1) - v) (z ^ (v + 1))).mp h
-    have hval := hp.resolve_left (pow_ne_zero _ hz)
-    rw [padicValInt, Int.natAbs_pow, padicValNat.pow] at hval
-    apply (padicValInt_dvd_iff r z).mpr
-    right
-    rw [padicValInt]
-    by_contra! hlt
-    have hm := Nat.mul_le_mul_left (v + 1) (Nat.succ_le_of_lt hlt)
-    rw [Nat.mul_succ, Nat.mul_comm (v + 1) r] at hm
-    omega
-
-private theorem converse_counts (p r : ℕ) [Fact p.Prime]
-    (hspec : IntegralSpectrum (adj S K))
-    (hcount : ∀ g : G,
-      p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
-        endpointCount S (padicValNat p (Fintype.card G) + 1) g) :
-    SpectrumDivisible (adj S K) p r := by
-  let v := padicValNat p (Fintype.card G)
-  let m := v + 1
-  let k := r * m - v
-  let d : ℤ := (p : ℤ) ^ k
-  have hd : d ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
-  have hdk : (d : K) ≠ 0 := Int.cast_ne_zero.mpr hd
-  have hEntries (x y : G) : d ∣ (endpointCount S m (x⁻¹ * y) : ℤ) := by
-    dsimp [d, k, m, v]
-    exact_mod_cast (hcount (x⁻¹ * y))
-  classical
-  let C : Matrix G G ℤ := fun x y => Classical.choose (hEntries x y)
-  have hC : C.map (Int.castRingHom K) = (d : K)⁻¹ • adj S K ^ m := by
-    ext x y
-    have hxy := Classical.choose_spec (hEntries x y)
-    change (C x y : K) = (d : K)⁻¹ * (adj S K ^ m) x y
-    rw [pow_eq_count, ← div_eq_inv_mul, eq_div_iff hdk]
-    have hc : (endpointCount S m (x⁻¹ * y) : K) = (d : K) * (C x y : K) := by
-      exact_mod_cast hxy
-    rw [hc, mul_comm]
-  intro a ha
-  obtain ⟨z, hz⟩ := hspec a ha
-  refine ⟨z, ?_, hz⟩
-  have hpow := spectrum.pow_mem_pow (adj S K) m ha
-  have hscaled := smul_member_spectrum (adj S K ^ m) (d : K)⁻¹ hpow
-  rw [← hC] at hscaled
-  have hint := integral_spectrum_integer_matrix C hscaled
-  rw [hz, ← Int.cast_pow, ← div_eq_inv_mul] at hint
-  have hg := rational_divisibility hd hint
-  exact power_divisibility_converse z hg
 
 private theorem val_prod_lower (p r : ℕ) [Fact p.Prime] (s : Multiset ℤ)
     (hnz : s.prod ≠ 0) (h : ∀ z ∈ s, r ≤ padicValInt p z) :
@@ -311,6 +251,30 @@ theorem adj_cast :
   ext x y
   simp only [adj, Matrix.map_apply, SimpleGraph.adjMatrix_apply]
   split <;> simp
+
+private theorem converse_counts (p r : ℕ) [Fact p.Prime]
+    (hspec : IntegralSpectrum (adj S K))
+    (hcount : ∀ g : G,
+      p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
+        endpointCount S (padicValNat p (Fintype.card G) + 1) g) :
+    SpectrumDivisible (adj S K) p r := by
+  by_cases hr : r = 0
+  · subst r
+    intro a ha
+    obtain ⟨z, hz⟩ := hspec a ha
+    exact ⟨z, by simp, hz⟩
+  let v := padicValNat p (Fintype.card G)
+  let m := v + 1
+  let k := r * m - v
+  have hk : m * (r - 1) < k := by
+    have hmul : r * m = m * (r - 1) + m := by
+      rw [Nat.mul_comm r m, ← Nat.mul_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hr)]
+    omega
+  rw [← adj_cast (S := S) (K := K)] at hspec ⊢
+  apply spectrum_divisible_of_pow_entries (adj S ℤ) p r m k hk hspec
+  intro x y
+  rw [pow_eq_count]
+  exact_mod_cast (hcount (x⁻¹ * y))
 
 private theorem integer_roots (A : Matrix n n K) (hspec : IntegralSpectrum A) :
     ∃ s : Multiset ℤ, s.map (fun z : ℤ => (z : K)) = A.charpoly.roots ∧
