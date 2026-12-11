@@ -50,15 +50,14 @@ private theorem endpoint_depends : ObservationalDependence EndpointSignature end
 abbrev signedArena : Arena where
   signature := EndpointSignature
   Law R := ∀ a b c : ℍ[ℝ], Quaternion.normSq a = 1 → Quaternion.normSq b = 1 →
-    Quaternion.normSq c = 1 → 0 < 1 + b.re →
+    Quaternion.normSq c = 1 →
     axialDot (rawReturn a b c) c = 2 * (1 + c.re) * orientedVolume a b (R.readout () () c)
 
 private theorem signed_rejects_erasure : ¬signedArena.Law erasedEndpoint := by
   intro law
-  have positive : 0 < 1 + j.re := by norm_num [j]
-  have h := law i j k norm_i norm_j norm_k positive
+  have h := law i j k norm_i norm_j norm_k
   change axialDot (rawReturn i j k) k = 2 * (1 + k.re) * orientedVolume i j i at h
-  rw [raw_axialDot i j k norm_i norm_j norm_k positive, volume_k, volume_i] at h
+  rw [raw_axialDot i j k norm_i norm_j norm_k, volume_k, volume_i] at h
   norm_num [k] at h
 
 def signedEvidence : Registration signedArena (type_of% @raw_axialDot) where
@@ -92,7 +91,7 @@ def signedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "arg", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
@@ -158,7 +157,7 @@ def normAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 abbrev squareArena : Arena where
   signature := EndpointSignature
   Law R := ∀ a b c : ℍ[ℝ], Quaternion.normSq a = 1 → Quaternion.normSq b = 1 →
-    Quaternion.normSq c = 1 → 0 < 1 + a.re → 0 < 1 + b.re → 0 < 1 + c.re → c.re < 1 →
+    Quaternion.normSq c = 1 → 0 < 1 + a.re → 0 < 1 + c.re → c.re < 1 →
     0 < 1 + overlap a b → 0 < 1 + overlap b c →
     axialComponent a b c ^ 2 *
       (4 * (1 - c.re) * (1 + a.re) * (1 + overlap a b) * (1 + overlap b c)) =
@@ -167,16 +166,15 @@ abbrev squareArena : Arena where
 private theorem square_rejects_erasure : ¬squareArena.Law erasedEndpoint := by
   intro law
   have pos_i : 0 < 1 + i.re := by norm_num [i]
-  have pos_j : 0 < 1 + j.re := by norm_num [j]
   have pos_k : 0 < 1 + k.re := by norm_num [k]
   have lt_k : k.re < 1 := by norm_num [k]
   have pos_ij : 0 < 1 + overlap i j := by norm_num [overlap, Quaternion.re_mul, i, j]
   have pos_jk : 0 < 1 + overlap j k := by norm_num [overlap, Quaternion.re_mul, j, k]
-  have h := law i j k norm_i norm_j norm_k pos_i pos_j pos_k lt_k pos_ij pos_jk
+  have h := law i j k norm_i norm_j norm_k pos_i pos_k lt_k pos_ij pos_jk
   change axialComponent i j k ^ 2 *
     (4 * (1 - k.re) * (1 + i.re) * (1 + overlap i j) * (1 + overlap j k)) =
     orientedVolume i j i ^ 2 at h
-  rw [axialComponent_sq_mul i j k norm_i norm_j norm_k pos_i pos_j pos_k lt_k pos_ij pos_jk,
+  rw [axialComponent_sq_mul i j k norm_i norm_j norm_k pos_i pos_k lt_k pos_ij pos_jk,
     volume_k, volume_i] at h
   norm_num at h
 
@@ -212,7 +210,7 @@ def squareAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "arg", "fn", "arg", "arg"]
+        "body", "arg", "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none

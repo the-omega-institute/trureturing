@@ -22,7 +22,9 @@ internal sealed class FourStationAxialSpinDocument : IScribeDocumentDefinition
                     + "The imaginary part of this unnormalized product dotted with Im(c) is "
                     + "twice 1 + Re(c) times the oriented determinant of Im(a), Im(b), Im(c). "
                     + "The proof splits the return into two fans. The two adjacent factors on the "
-                    + "common diagonal multiply to the positive real scalar 2(1 + Re(b))."))),
+                    + "common diagonal multiply to the real scalar 2(1 + Re(b)). "
+                    + "At the antipodal middle station the return factors into two pure "
+                    + "imaginary differences and its axial projection vanishes."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("four-station-return-normalizer"),

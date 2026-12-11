@@ -9,6 +9,7 @@ import Mathlib.Algebra.Quaternion
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -103,17 +104,46 @@ private theorem axial_fan_product (a b c : Q) :
 
 /-- Signed axial projection before the positive normalization of the edges. -/
 theorem raw_axialDot (a b c : Q) (ha : Quaternion.normSq a = 1)
-    (hb : Quaternion.normSq b = 1) (hc : Quaternion.normSq c = 1) (hb₀ : 0 < 1 + b.re) :
+    (hb : Quaternion.normSq b = 1) (hc : Quaternion.normSq c = 1) :
     axialDot (rawReturn a b c) c = 2 * (1 + c.re) * orientedVolume a b c := by
-  apply mul_left_cancel₀ (show 2 * (1 + b.re) ≠ 0 by positivity)
-  calc
-    _ = axialDot (rawFan b c * rawFan a b) c := by
-      rw [splice a b c hb, axialDot_smul]
-    _ = _ := by
-      rw [rawFan_eq b c hb hc, rawFan_eq a b ha hb]
-      simp only [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul,
-        axialDot_smul, axial_fan_product]
-      ring
+  by_cases h : 2 * (1 + b.re) = 0
+  · have hRe : b.re = -1 := by linarith
+    have hSum : b.imI ^ 2 + b.imJ ^ 2 + b.imK ^ 2 = 0 := by
+      rw [Quaternion.normSq_def', hRe] at hb
+      linarith
+    have hI : b.imI = 0 := sq_eq_zero_iff.mp <|
+      le_antisymm (by linarith [sq_nonneg b.imJ, sq_nonneg b.imK]) (sq_nonneg b.imI)
+    have hJ : b.imJ = 0 := sq_eq_zero_iff.mp <|
+      le_antisymm (by linarith [sq_nonneg b.imI, sq_nonneg b.imK]) (sq_nonneg b.imJ)
+    have hK : b.imK = 0 := sq_eq_zero_iff.mp <|
+      le_antisymm (by linarith [sq_nonneg b.imI, sq_nonneg b.imJ]) (sq_nonneg b.imK)
+    have hB : b = -1 := by
+      apply Quaternion.ext <;> simp [hRe, hI, hJ, hK]
+    have hC : (1 + star c) * (1 - c) = star c - c := by
+      calc
+        _ = 1 + star c - c - star c * c := by noncomm_ring
+        _ = _ := by rw [star_mul_unit c hc]; noncomm_ring
+    have hA : (1 - star a) * (1 + a) = a - star a := by
+      calc
+        _ = 1 + a - star a - star a * a := by noncomm_ring
+        _ = _ := by rw [star_mul_unit a ha]; noncomm_ring
+    have hR : rawReturn a (-1) c = (star c - c) * (a - star a) := by
+      calc
+        _ = ((1 + star c) * (1 - c)) * ((1 - star a) * (1 + a)) := by
+          simp only [rawReturn, star_neg, star_one]
+          noncomm_ring
+        _ = _ := by rw [hC, hA]
+    rw [hB, hR]
+    simp [axialDot, orientedVolume, imaginary, vec3_dotProduct, cross_apply] <;> ring
+  · apply mul_left_cancel₀ h
+    calc
+      _ = axialDot (rawFan b c * rawFan a b) c := by
+        rw [splice a b c hb, axialDot_smul]
+      _ = _ := by
+        rw [rawFan_eq b c hb hc, rawFan_eq a b ha hb]
+        simp only [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul,
+          axialDot_smul, axial_fan_product]
+        ring
 
 private theorem normSq_one_add (q : Q) :
     Quaternion.normSq (1 + q) = 1 + 2 * q.re + Quaternion.normSq q := by
@@ -137,8 +167,7 @@ def axialComponent (a b c : Q) : ℝ :=
 after multiplying by the exact four-station overlap factor. -/
 theorem axialComponent_sq_mul (a b c : Q) (ha : Quaternion.normSq a = 1)
     (hb : Quaternion.normSq b = 1) (hc : Quaternion.normSq c = 1)
-    (ha₀ : 0 < 1 + a.re) (hb₀ : 0 < 1 + b.re)
-    (hc₀ : 0 < 1 + c.re) (hc₁ : c.re < 1)
+    (ha₀ : 0 < 1 + a.re) (hc₀ : 0 < 1 + c.re) (hc₁ : c.re < 1)
     (hab : 0 < 1 + overlap a b) (hbc : 0 < 1 + overlap b c) :
     axialComponent a b c ^ 2 *
         (4 * (1 - c.re) * (1 + a.re) * (1 + overlap a b) * (1 + overlap b c)) =
@@ -152,7 +181,7 @@ theorem axialComponent_sq_mul (a b c : Q) (ha : Quaternion.normSq a = 1)
     positivity
   unfold axialComponent
   rw [div_pow, axialDot_smul, mul_pow, inv_pow, Real.sq_sqrt hNorm.le,
-    Real.sq_sqrt hAxis.le, raw_axialDot a b c ha hb hc hb₀,
+    Real.sq_sqrt hAxis.le, raw_axialDot a b c ha hb hc,
     rawReturn_normSq a b c ha hb hc]
   field_simp [ha₀.ne', hc₀.ne', hab.ne', hbc.ne', hAxis.ne'] <;> ring
 
