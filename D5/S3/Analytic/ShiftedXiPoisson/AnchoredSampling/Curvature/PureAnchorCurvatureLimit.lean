@@ -110,54 +110,6 @@ private theorem anchorLeading_hessian_floor {α c : ℝ} (hα : 0 < α) (hc : c 
   exact (mul_le_mul_of_nonneg_right (anchorLeading_floor hα.le hc hz) hd).trans
     (by simpa [mul_comm (euclideanSquare d)] using h)
 
-private def anchorDeviation (z : ℝ × ℝ) : WithLp 2 (ℝ × ℝ) :=
-  WithLp.toLp 2 (Real.sqrt 3 / 2 * (4 / 3 - (z.1 + z.2)), (z.2 - z.1) / 2)
-
-private theorem anchorDeviation_norm_sq (z : ℝ × ℝ) :
-    ‖anchorDeviation z‖ ^ 2 = 3 / 4 * (4 / 3 - (z.1 + z.2)) ^ 2 + (z.2 - z.1) ^ 2 / 4 := by
-  rw [WithLp.prod_norm_sq_eq_of_L2]
-  change ‖Real.sqrt 3 / 2 * (4 / 3 - (z.1 + z.2))‖ ^ 2 + ‖(z.2 - z.1) / 2‖ ^ 2 = _
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, mul_pow, div_pow, Real.sq_sqrt (by norm_num)]
-  ring
-
-private theorem log_anchor_numerator_convex :
-    ConvexOn ℝ (depthTriangle 1) (fun z =>
-      Real.log ((1 - z.1)^2 + (1 - z.1) * (1 - z.2) + (1 - z.2)^2 - (1 - z.1) - (1 - z.2) + 3)) := by
-  have hn : ConvexOn ℝ (depthTriangle 1) (fun z => ‖anchorDeviation z‖) := by
-    refine ⟨depthTriangle_convex 1, fun x _ y _ θ η hθ hη hsum => ?_⟩
-    have ha : anchorDeviation (θ • x + η • y) = θ • anchorDeviation x + η • anchorDeviation y := by
-      apply (WithLp.equiv 2 (ℝ × ℝ)).injective
-      change (Real.sqrt 3 / 2 * (4 / 3 - (θ * x.1 + η * y.1 + (θ * x.2 + η * y.2))),
-        (θ * x.2 + η * y.2 - (θ * x.1 + η * y.1)) / 2) =
-        θ • (Real.sqrt 3 / 2 * (4 / 3 - (x.1 + x.2)), (x.2 - x.1) / 2) +
-        η • (Real.sqrt 3 / 2 * (4 / 3 - (y.1 + y.2)), (y.2 - y.1) / 2)
-      apply Prod.ext
-      · change _ = θ * (Real.sqrt 3 / 2 * _) + η * (Real.sqrt 3 / 2 * _)
-        rw [show η = 1 - θ by linarith]
-        ring
-      · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-        ring
-    change ‖anchorDeviation (θ • x + η • y)‖ ≤ θ * ‖anchorDeviation x‖ + η * ‖anchorDeviation y‖
-    rw [ha]
-    exact (norm_add_le _ _).trans_eq (by simp [norm_smul, Real.norm_of_nonneg hθ,
-      Real.norm_of_nonneg hη])
-  have hb (z : ℝ × ℝ) (hz : z ∈ depthTriangle 1) : ‖anchorDeviation z‖ ∈ Icc 0 (Real.sqrt (8 / 3)) := by
-    change 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1 at hz
-    refine ⟨norm_nonneg _, (Real.le_sqrt (norm_nonneg _) (by norm_num)).2 ?_⟩
-    rw [anchorDeviation_norm_sq]
-    have hsum : |4 / 3 - (z.1 + z.2)| ≤ (4 / 3 : ℝ) := abs_le.2 ⟨by linarith [hz.2.1, hz.2.2],
-      by linarith [hz.1, hz.2.1]⟩
-    have hgap : |z.2 - z.1| ≤ 1 := abs_le.2 ⟨by linarith [hz.2.1], by linarith [hz.1, hz.2.2]⟩
-    have hs := pow_le_pow_left₀ (abs_nonneg _) hsum 2
-    have hg := pow_le_pow_left₀ (abs_nonneg _) hgap 2
-    rw [sq_abs] at hs hg
-    linarith
-  refine (log_add_sq_convex_comp (by norm_num) hn hb).congr fun z _ => ?_
-  dsimp only
-  rw [anchorDeviation_norm_sq]
-  congr 1
-  ring
-
 private def anchorNumeratorAt (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   let p := 1 - c * z.1
   let q := 1 - c * z.2
@@ -470,13 +422,11 @@ private theorem anchorCost_hessian_floor_extended {α c : ℝ} (hα : 0 < α) (h
   exact le_on_extended_anchor_triangle hz hFloor hHessian
     (fun _ hy => anchorCost_hessian_floor_open hα hc' hy d)
 
-private def unitDirections : Set (ℝ × ℝ) := {d | euclideanSquare d = 1}
-
 private def extendedDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
-  {p | p.1 ∈ extendedAnchorTriangle ∧ p.2 ∈ unitDirections}
+  {p | p.1 ∈ extendedAnchorTriangle ∧ euclideanSquare p.2 = 1}
 
 private def anchorCompactDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
-  {p | δ ≤ p.1.1 ∧ p.1.1 ≤ p.1.2 ∧ p.1.2 ≤ 1 ∧ p.2 ∈ unitDirections}
+  {p | δ ≤ p.1.1 ∧ p.1.1 ≤ p.1.2 ∧ p.1.2 ≤ 1 ∧ euclideanSquare p.2 = 1}
 
 private theorem anchorCompactDirections_subset {δ : ℝ} (hδ : 0 < δ) :
     anchorCompactDirections δ ⊆ extendedDirections := by

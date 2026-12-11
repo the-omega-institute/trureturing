@@ -54,7 +54,7 @@ private theorem log_add_sq_convex {c : ℝ} (hc : 0 < c) :
     have hsq : x ^ 2 ≤ c := (Real.le_sqrt hx'.1 hc.le).mp hx'.2
     exact div_nonneg (by linarith) (sq_nonneg _)
 
-theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ E]
+private theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} {f : E → ℝ} {c : ℝ} (hc : 0 < c) (hf : ConvexOn ℝ s f)
     (hbound : ∀ x ∈ s, f x ∈ Icc 0 (Real.sqrt c)) :
     ConvexOn ℝ s (fun x => Real.log (c + f x ^ 2)) := by
@@ -96,7 +96,7 @@ private theorem anchorDeviation_norm_sq (z : ℝ × ℝ) :
   rw [Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, mul_pow, div_pow, Real.sq_sqrt (by norm_num)]
   ring
 
-private theorem log_anchor_numerator_convex :
+theorem log_anchor_numerator_convex :
     ConvexOn ℝ (depthTriangle 1) (fun z =>
       Real.log ((1 - z.1)^2 + (1 - z.1) * (1 - z.2) + (1 - z.2)^2 - (1 - z.1) - (1 - z.2) + 3)) := by
   have hn : ConvexOn ℝ (depthTriangle 1) (fun z => ‖anchorDeviation z‖) := by
