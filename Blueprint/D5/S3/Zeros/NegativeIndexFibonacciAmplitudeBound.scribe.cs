@@ -57,7 +57,10 @@ internal sealed class NegativeIndexFibonacciAmplitudeBoundDocument : IScribeDocu
                         + "Since |z| = 1/‖x‖^k, these estimates give the pointwise bound. "
                         + "Taking the supremum gives the upper-bound clause, including the "
                         + "zero and empty amplitude cases."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mane-2026-negative-index-fibonacci-upper-bound"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);

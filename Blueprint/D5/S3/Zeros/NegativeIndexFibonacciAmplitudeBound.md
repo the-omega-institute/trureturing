@@ -22,6 +22,10 @@ $$\forall k \in \mathbb{N},\; \forall n \in \mathbb{Z},\; \left(3 \le k \land n 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Zeros/NegativeIndexFibonacciAmplitudeBound.conjecture_6_6_upper_bound` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mane-2026-negative-index-fibonacci-upper-bound` (proved) by `D5/S3/Zeros/NegativeIndexFibonacciAmplitudeBound.conjecture_6_6_upper_bound`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mane-2026-negative-index-fibonacci-upper-bound","declaration_gid":"D5/S3/Zeros/NegativeIndexFibonacciAmplitudeBound.conjecture_6_6_upper_bound","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* S. R. Mane (2026). *Identically vanishing k-generalized Fibonacci polynomials*. URL: <https://arxiv.org/abs/2507.11596v4>.
