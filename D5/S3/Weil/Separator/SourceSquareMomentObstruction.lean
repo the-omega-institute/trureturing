@@ -5,7 +5,6 @@
    anchors: []
    utility: kind=checker; basis=refutes=gid:D5/S3/Weil/Separator/SourceSquareMomentObstruction.triple_claim; result=D5/S3/Weil/Separator/SourceSquareMomentObstruction.result; claim=D5/S3/Weil/Separator/SourceSquareMomentObstruction.triple_claim
    digest: Five original arcsine square moments exclude three bounded eight-digit sources. -/
-
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Lean.Elab.BuiltinTerm
@@ -16,44 +15,35 @@ import Mathlib.Tactic.NormNum.NatFactorial
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Grind
+import Lean.Data.RArray
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Positivity
-
 namespace D5.S3.Weil.Separator.SourceSquareMomentObstruction
-
 open scoped BigOperators
-
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1600000
-
 private inductive PExpr (n : ℕ) where
   | c (a : ℕ)
   | x (i : Fin n)
   | add (a b : PExpr n)
   | mul (a b : PExpr n)
-
 private def peval {n : ℕ} (p : PExpr n) (h : Fin n → ℤ) : ℤ :=
   match p with
   | .c a => (a : ℤ)
   | .x i => h i
   | .add a b => peval a h + peval b h
   | .mul a b => peval a h * peval b h
-
 private theorem peval_const {n : ℕ} (a : ℕ) (h : Fin n → ℤ) :
     peval (.c a) h = (a : ℤ) := rfl
-
 private theorem peval_var {n : ℕ} (i : Fin n) (h : Fin n → ℤ) :
     peval (.x i) h = h i := rfl
-
 private theorem peval_add {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
     peval (.add a b) h = peval a h + peval b h := rfl
-
 private theorem peval_mul {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
     peval (.mul a b) h = peval a h * peval b h := rfl
-
 private theorem peval_nonneg {n : ℕ} (p : PExpr n)
     (h : Fin n → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ peval p h := by
   induction p with
@@ -61,20 +51,103 @@ private theorem peval_nonneg {n : ℕ} (p : PExpr n)
   | x i => rw [peval_var]; exact hh i
   | add a b ha hb => rw [peval_add]; exact add_nonneg ha hb
   | mul a b ha hb => rw [peval_mul]; exact mul_nonneg ha hb
-
+private def pexprSubstRing {n : ℕ}
+    (sigma : Fin n → Lean.Grind.CommRing.Expr) :
+    PExpr n → Lean.Grind.CommRing.Expr
+  | .c a => .natCast a
+  | .x i => sigma i
+  | .add a b => .add (pexprSubstRing sigma a) (pexprSubstRing sigma b)
+  | .mul a b => .mul (pexprSubstRing sigma a) (pexprSubstRing sigma b)
+private theorem pexprSubstRing_denote {n : ℕ}
+    (ctx : Lean.Grind.CommRing.Context ℤ)
+    (sigma : Fin n → Lean.Grind.CommRing.Expr) (env : Fin n → ℤ)
+    (hsigma : ∀ i : Fin n, (sigma i).denote ctx = env i) (p : PExpr n) :
+    (pexprSubstRing sigma p).denote ctx = peval p env := by
+  induction p with
+  | c a =>
+    rw [peval_const]
+    rfl
+  | x i =>
+    rw [peval_var]
+    exact hsigma i
+  | add a b ha hb =>
+    rw [peval_add]
+    change (pexprSubstRing sigma a).denote ctx +
+      (pexprSubstRing sigma b).denote ctx = peval a env + peval b env
+    rw [ha, hb]
+  | mul a b ha hb =>
+    rw [peval_mul]
+    change (pexprSubstRing sigma a).denote ctx *
+      (pexprSubstRing sigma b).denote ctx = peval a env * peval b env
+    rw [ha, hb]
+private def pexprToRing {n : ℕ} (p : PExpr n) : Lean.Grind.CommRing.Expr :=
+  pexprSubstRing (fun i => .var i.val) p
+private theorem pexprToRing_denote {n : ℕ}
+    (ctx : Lean.Grind.CommRing.Context ℤ) (h : Fin n → ℤ)
+    (hc : ∀ i : Fin n, ctx.get i.val = h i) (p : PExpr n) :
+    (pexprToRing p).denote ctx = peval p h :=
+  pexprSubstRing_denote ctx (fun i => .var i.val) h hc p
+private theorem certified_ring_eq
+    (ctx : Lean.Grind.CommRing.Context ℤ)
+    (a b : Lean.Grind.CommRing.Expr)
+    (hc : Lean.Grind.CommRing.norm_int_cert (.sub a b) (.num 0)) :
+    a.denote ctx = b.denote ctx := by
+  have hz := Lean.Grind.CommRing.norm_int ctx (.sub a b) (.num 0) hc
+  change a.denote ctx - b.denote ctx = (0 : ℤ) at hz
+  exact sub_eq_zero.mp hz
+private def ringContext8 (h : Fin 8 → ℤ) : Lean.Grind.CommRing.Context ℤ :=
+  Lean.RArray.ofFn h (by decide)
+private theorem ringContext8_get (h : Fin 8 → ℤ) (i : Fin 8) :
+    (ringContext8 h).get i.val = h i := Lean.RArray.get_ofFn h (by decide) i
+private theorem ring_add_eval (ctx : Lean.Grind.CommRing.Context ℤ)
+    (a b : Lean.Grind.CommRing.Expr) :
+    (Lean.Grind.CommRing.Expr.add a b).denote ctx = a.denote ctx + b.denote ctx := rfl
+private theorem ring_sub_eval (ctx : Lean.Grind.CommRing.Context ℤ)
+    (a b : Lean.Grind.CommRing.Expr) :
+    (Lean.Grind.CommRing.Expr.sub a b).denote ctx = a.denote ctx - b.denote ctx := rfl
+private theorem ring_mul_eval (ctx : Lean.Grind.CommRing.Context ℤ)
+    (a b : Lean.Grind.CommRing.Expr) :
+    (Lean.Grind.CommRing.Expr.mul a b).denote ctx = a.denote ctx * b.denote ctx := rfl
+private theorem ring_pow_eval (ctx : Lean.Grind.CommRing.Context ℤ)
+    (a : Lean.Grind.CommRing.Expr) (n : ℕ) :
+    (Lean.Grind.CommRing.Expr.pow a n).denote ctx = a.denote ctx ^ n := rfl
+private theorem ring_var_eval (ctx : Lean.Grind.CommRing.Context ℤ) (i : ℕ) :
+    (Lean.Grind.CommRing.Expr.var i).denote ctx = ctx.get i := rfl
+private theorem ring_int_eval (ctx : Lean.Grind.CommRing.Context ℤ) (i : ℤ) :
+    (Lean.Grind.CommRing.Expr.intCast i).denote ctx = i := rfl
+private theorem ring_pexpr_eval (h : Fin 8 → ℤ) (p : PExpr 8) :
+    (pexprToRing p).denote (ringContext8 h) = peval p h :=
+  pexprToRing_denote _ h (ringContext8_get h) p
 private def q (n : ℕ) : ℤ := (Nat.choose (2 * n) n : ℤ) * 4 ^ (18 - n)
-
+attribute [local irreducible] pexprToRing pexprSubstRing
+private def ringEight (e : Fin 8 → Lean.Grind.CommRing.Expr) : Lean.Grind.CommRing.Expr :=
+  (.add (e 0) (.add (e 1) (.add (e 2) (.add (e 3) (.add (e 4) (.add (e 5) (.add (e 6) (.add (e 7) (.intCast 0)))))))))
+private theorem ringEight_eval (ctx : Lean.Grind.CommRing.Context ℤ)
+    (e : Fin 8 → Lean.Grind.CommRing.Expr) :
+    (ringEight e).denote ctx = ∑ i, (e i).denote ctx := by
+  simp only [ringEight, ring_add_eval, ring_int_eval, Fin.sum_univ_succ,
+    Fin.sum_univ_zero, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero]
+private def qValue (n : ℕ) : ℤ :=
+  [68719476736, 34359738368, 25769803776, 21474836480, 18790481920, 16911433728, 15502147584, 14394851328, 13495173120, 12745441280, 12108169216, 11557797888, 11076222976, 10650214400, 10269849600, 9927521280, 9617286240, 9334424880, 9075135300].getD n 0
+private theorem qValue_eq (n : ℕ) (hn : n ≤ 18) : qValue n = q n := by
+  interval_cases n <;> norm_num [qValue, q, Nat.choose_eq_factorial_div_factorial]
+private def momentRing (j : Fin 8) (r : Fin 5) : Lean.Grind.CommRing.Expr :=
+  ringEight (fun l => .mul (.var l.val) (.intCast (qValue (j.val + l.val + r.val))))
+private theorem momentRing_eval (h : Fin 8 → ℤ) (j : Fin 8) (r : Fin 5) :
+    (momentRing j r).denote (ringContext8 h) = ∑ l : Fin 8, h l * q (j.val + l.val + r.val) := by
+  simp only [momentRing, ringEight_eval, ring_mul_eval, ring_var_eval,
+    ring_int_eval, ringContext8_get]
+  apply Finset.sum_congr rfl
+  intro l _
+  rw [qValue_eq _ (by omega)]
 private def moment (h b : Fin 8 → ℤ) (r : Fin 5) : ℤ :=
   ∑ j, b j * ∑ l, h l * q (j.val + l.val + r.val)
-
 private def jet0 (b : Fin 8 → ℤ) : ℤ := ∑ j, b j
 private def jet1 (b : Fin 8 → ℤ) : ℤ := ∑ j, (j.val : ℤ) * b j
 private def jet2 (b : Fin 8 → ℤ) : ℤ := ∑ j, (Nat.choose j.val 2 : ℤ) * b j
-
 private def certificateFingerprint (text : String) : UInt64 :=
   text.toUTF8.foldl (fun digest byte => (digest ^^^ byte.toUInt64) * 1099511628211)
     14695981039346656037
-
 open Lean in
 private partial def expressionExpr (arity : Nat) (n : Expr) (indices : Array Expr)
     (data : Json) : CoreM Expr := do
@@ -99,7 +172,6 @@ private partial def expressionExpr (arity : Nat) (n : Expr) (indices : Array Exp
     let b ← expressionExpr arity n indices entries[2]!
     pure (mkApp3 (mkConst ``PExpr.mul) n a b)
   | _ => throwError "Unknown polynomial node"
-
 open Lean Elab Command Term Meta in
 elab "load_positive_polynomials " fingerprint:num certificate:term : command => do
   let records ← liftTermElabM do
@@ -140,33 +212,20 @@ elab "load_positive_polynomials " fingerprint:num certificate:term : command => 
         addAndCompile declaration
     catch exception =>
       throwError "Polynomial {nameText}: {exception.toMessageData}"
-
 load_positive_polynomials 3009839181726039755
   (include_str "../../../../Evidence/D5/S3/Weil/Separator/SourceSquareMomentObstruction.result.json")
-
 private theorem peval_zero {n : ℕ} (h : Fin n → ℤ) :
     peval (.c 0) h = 0 := rfl
-
 attribute [local irreducible] peval
-
 private def vD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval vDrem h
-
 private def v0 (h : Fin 8 → ℤ) : ℤ := peval v0P h - peval v0N h
-
 private def v1 (h : Fin 8 → ℤ) : ℤ := peval v1P h - peval v1N h
-
 private def v2 (h : Fin 8 → ℤ) : ℤ := peval v2P h - peval v2N h
-
 private def v3 (h : Fin 8 → ℤ) : ℤ := peval v3P h - peval v3N h
-
 private def v4 (h : Fin 8 → ℤ) : ℤ := peval v4P h - peval v4N h
-
 private def v5 (h : Fin 8 → ℤ) : ℤ := peval v5P h - peval v5N h
-
 private def v6 (h : Fin 8 → ℤ) : ℤ := peval v6P h - peval v6N h
-
 private def v7 (h : Fin 8 → ℤ) : ℤ := peval v7P h - peval v7N h
-
 private theorem vD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
     0 < vD h := by
   have hp : ∃ i, 0 < h i := by
@@ -179,128 +238,61 @@ private theorem vD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0
   have hs : 0 < ∑ j : Fin 8, h j ^ 5 :=
     Finset.sum_pos' (fun j _ => pow_nonneg (hh j) _) ⟨i, Finset.mem_univ i, pow_pos hi _⟩
   exact lt_of_lt_of_le hs (le_add_of_nonneg_right (peval_nonneg vDrem h hh))
-
+private def vTarget : Fin 8 → ℤ := ![1, 1, 1, 1, 1, 1, 1, 1]
+private def vConstant0 : Fin 8 → ℤ := ![0, 0, 0, 1, 0, 0, 0, 0]
+private def vConstant1 : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 1, 0, 0]
+private def vConstant2 : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 0, 0, 1]
+private def vDRing : Lean.Grind.CommRing.Expr :=
+  (.add (ringEight (fun i => .pow (.var i.val) 5)) (pexprToRing vDrem))
+private def vColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
+  (.add (.mul (.sub (pexprToRing v0P) (pexprToRing v0N)) (.intCast (vConstant0 j))) (.add (.mul (.sub
+  (pexprToRing v1P) (pexprToRing v1N)) (.intCast (vConstant1 j))) (.add (.mul (.sub (pexprToRing v2P)
+  (pexprToRing v2N)) (.intCast (vConstant2 j))) (.add (.mul (.sub (pexprToRing v3P) (pexprToRing v3N))
+  (momentRing j 0)) (.add (.mul (.sub (pexprToRing v4P) (pexprToRing v4N)) (momentRing j 1)) (.add (.mul (.sub
+  (pexprToRing v5P) (pexprToRing v5N)) (momentRing j 2)) (.add (.mul (.sub (pexprToRing v6P) (pexprToRing
+  v6N)) (momentRing j 3)) (.add (.mul (.sub (pexprToRing v7P) (pexprToRing v7N)) (momentRing j 4)) (.intCast
+  0)))))))))
 set_option profiler true in
-private theorem v_column_0 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (0 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (0 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (0 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (0 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (0 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem v_column_1 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (1 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (1 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (1 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (1 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (1 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem v_column_2 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (2 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (2 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (2 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (2 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (2 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem v_column_3 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 1 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (3 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (3 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (3 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (3 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (3 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev0 : v0 h = av0, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av0 av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem v_column_4 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (4 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (4 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (4 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (4 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (4 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem v_column_5 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 0 + v1 h * 1 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (5 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (5 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (5 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (5 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (5 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev1 : v1 h = av1, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av1 av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem v_column_6 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 0 + v3 h * (∑ l : Fin 8, h l * q (6 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (6 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (6 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (6 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (6 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem v_column_7 (h : Fin 8 → ℤ) :
-    vD h * 1 = v0 h * 0 + v1 h * 0 + v2 h * 1 + v3 h * (∑ l : Fin 8, h l * q (7 + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (7 + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (7 + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (7 + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (7 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hevD : vD h = avD, hev2 : v2 h = av2, hev3 : v3 h = av3, hev4 : v4 h = av4, hev5 : v5 h = av5, hev6 : v6 h = av6, hev7 : v7 h = av7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst avD av2 av3 av4 av5 av6 av7
-  simp only [vD, v0, v1, v2, v3, v4, v5, v6, v7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, v0P, v0N, v1P, v1N, v2P, v2N, v3P, v3N, v4P, v4N, v5P, v5N, v6P, v6N, v7P, v7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
+private theorem v_column_check (j : Fin 8) :
+    Lean.Grind.CommRing.norm_int_cert
+      (.sub (.mul vDRing (.intCast (vTarget j))) (vColumnRing j)) (.num 0) := by
+  fin_cases j <;> decide +kernel
+private theorem v_column (h : Fin 8 → ℤ) (j : Fin 8) :
+    vD h * vTarget j =
+      v0 h * vConstant0 j + v1 h * vConstant1 j + v2 h * vConstant2 j +
+      v3 h * (∑ l : Fin 8, h l * q (j.val + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (j.val + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (j.val + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (j.val + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (j.val + l.val + 4)) := by
+  have hr := certified_ring_eq (ringContext8 h)
+    (.mul vDRing (.intCast (vTarget j))) (vColumnRing j) (v_column_check j)
+  simp only [vDRing, vColumnRing, ring_add_eval, ring_sub_eval, ring_mul_eval,
+    ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
+    ringContext8_get, ring_pexpr_eval] at hr
+  simpa only [vD, v0, v1, v2, v3, v4, v5, v6, v7, add_zero, zero_add,
+    add_assoc] using hr
 private theorem v_readout (h b : Fin 8 → ℤ) :
     vD h * (jet0 b) = v0 h * (b 3) + v1 h * (b 5) + v2 h * (b 7) + v3 h * moment h b 0 + v4 h * moment h b 1 + v5 h * moment h b 2 + v6 h * moment h b 3 + v7 h * moment h b 4 := by
-  have h0 := v_column_0 h
-  have h1 := v_column_1 h
-  have h2 := v_column_2 h
-  have h3 := v_column_3 h
-  have h4 := v_column_4 h
-  have h5 := v_column_5 h
-  have h6 := v_column_6 h
-  have h7 := v_column_7 h
+  have h0 := v_column h 0
+  have h1 := v_column h 1
+  have h2 := v_column h 2
+  have h3 := v_column h 3
+  have h4 := v_column h 4
+  have h5 := v_column h 5
+  have h6 := v_column h 6
+  have h7 := v_column h 7
+  simp only [vTarget, vConstant0, vConstant1, vConstant2,
+    Matrix.cons_val_zero, Matrix.cons_val_succ] at h0 h1 h2 h3 h4 h5 h6 h7
   simp only [jet0, jet1, jet2, moment, Fin.sum_univ_succ, Fin.sum_univ_zero,
     Fin.val_zero, Fin.val_succ, Fin.val_last] at *
   norm_num only [Fin.succ, Fin.ofNat, Fin.instOfNat, Nat.choose_zero_right, Nat.choose_self, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial] at *
   linear_combination (norm := grobner) b 0 * h0 + b 1 * h1 + b 2 * h2 + b 3 * h3 + b 4 * h4 + b 5 * h5 + b 6 * h6 + b 7 * h7
-
 private def dD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval dDrem h
-
 private def d0 (h : Fin 8 → ℤ) : ℤ := peval d0P h - peval d0N h
-
 private def d1 (h : Fin 8 → ℤ) : ℤ := peval d1P h - peval d1N h
-
 private def d2 (h : Fin 8 → ℤ) : ℤ := peval d2P h - peval d2N h
-
 private def d3 (h : Fin 8 → ℤ) : ℤ := peval d3P h - peval d3N h
-
 private def d4 (h : Fin 8 → ℤ) : ℤ := peval d4P h - peval d4N h
-
 private def d5 (h : Fin 8 → ℤ) : ℤ := peval d5P h - peval d5N h
-
 private def d6 (h : Fin 8 → ℤ) : ℤ := peval d6P h - peval d6N h
-
 private def d7 (h : Fin 8 → ℤ) : ℤ := peval d7P h - peval d7N h
-
 private theorem dD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
     0 < dD h := by
   have hp : ∃ i, 0 < h i := by
@@ -313,128 +305,61 @@ private theorem dD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0
   have hs : 0 < ∑ j : Fin 8, h j ^ 5 :=
     Finset.sum_pos' (fun j _ => pow_nonneg (hh j) _) ⟨i, Finset.mem_univ i, pow_pos hi _⟩
   exact lt_of_lt_of_le hs (le_add_of_nonneg_right (peval_nonneg dDrem h hh))
-
+private def dTarget : Fin 8 → ℤ := ![0, 1, 2, 3, 4, 5, 6, 7]
+private def dConstant0 : Fin 8 → ℤ := ![1, 1, 1, 1, 1, 1, 1, 1]
+private def dConstant1 : Fin 8 → ℤ := ![0, 0, 0, 0, 1, 0, 0, 0]
+private def dConstant2 : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 0, 1, 0]
+private def dDRing : Lean.Grind.CommRing.Expr :=
+  (.add (ringEight (fun i => .pow (.var i.val) 5)) (pexprToRing dDrem))
+private def dColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
+  (.add (.mul (.sub (pexprToRing d0P) (pexprToRing d0N)) (.intCast (dConstant0 j))) (.add (.mul (.sub
+  (pexprToRing d1P) (pexprToRing d1N)) (.intCast (dConstant1 j))) (.add (.mul (.sub (pexprToRing d2P)
+  (pexprToRing d2N)) (.intCast (dConstant2 j))) (.add (.mul (.sub (pexprToRing d3P) (pexprToRing d3N))
+  (momentRing j 0)) (.add (.mul (.sub (pexprToRing d4P) (pexprToRing d4N)) (momentRing j 1)) (.add (.mul (.sub
+  (pexprToRing d5P) (pexprToRing d5N)) (momentRing j 2)) (.add (.mul (.sub (pexprToRing d6P) (pexprToRing
+  d6N)) (momentRing j 3)) (.add (.mul (.sub (pexprToRing d7P) (pexprToRing d7N)) (momentRing j 4)) (.intCast
+  0)))))))))
 set_option profiler true in
-private theorem d_column_0 (h : Fin 8 → ℤ) :
-    dD h * 0 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (0 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (0 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (0 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (0 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (0 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst ad0 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem d_column_1 (h : Fin 8 → ℤ) :
-    dD h * 1 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (1 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (1 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (1 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (1 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (1 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst adD ad0 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem d_column_2 (h : Fin 8 → ℤ) :
-    dD h * 2 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (2 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (2 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (2 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (2 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (2 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst adD ad0 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem d_column_3 (h : Fin 8 → ℤ) :
-    dD h * 3 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (3 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (3 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (3 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (3 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (3 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst adD ad0 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem d_column_4 (h : Fin 8 → ℤ) :
-    dD h * 4 = d0 h * 1 + d1 h * 1 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (4 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (4 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (4 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (4 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (4 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed1 : d1 h = ad1, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst adD ad0 ad1 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem d_column_5 (h : Fin 8 → ℤ) :
-    dD h * 5 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (5 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (5 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (5 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (5 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (5 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst adD ad0 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem d_column_6 (h : Fin 8 → ℤ) :
-    dD h * 6 = d0 h * 1 + d1 h * 0 + d2 h * 1 + d3 h * (∑ l : Fin 8, h l * q (6 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (6 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (6 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (6 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (6 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed2 : d2 h = ad2, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst adD ad0 ad2 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem d_column_7 (h : Fin 8 → ℤ) :
-    dD h * 7 = d0 h * 1 + d1 h * 0 + d2 h * 0 + d3 h * (∑ l : Fin 8, h l * q (7 + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (7 + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (7 + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (7 + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (7 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hedD : dD h = adD, hed0 : d0 h = ad0, hed3 : d3 h = ad3, hed4 : d4 h = ad4, hed5 : d5 h = ad5, hed6 : d6 h = ad6, hed7 : d7 h = ad7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst adD ad0 ad3 ad4 ad5 ad6 ad7
-  simp only [dD, d0, d1, d2, d3, d4, d5, d6, d7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, d0P, d0N, d1P, d1N, d2P, d2N, d3P, d3N, d4P, d4N, d5P, d5N, d6P, d6N, d7P, d7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
+private theorem d_column_check (j : Fin 8) :
+    Lean.Grind.CommRing.norm_int_cert
+      (.sub (.mul dDRing (.intCast (dTarget j))) (dColumnRing j)) (.num 0) := by
+  fin_cases j <;> decide +kernel
+private theorem d_column (h : Fin 8 → ℤ) (j : Fin 8) :
+    dD h * dTarget j =
+      d0 h * dConstant0 j + d1 h * dConstant1 j + d2 h * dConstant2 j +
+      d3 h * (∑ l : Fin 8, h l * q (j.val + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (j.val + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (j.val + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (j.val + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (j.val + l.val + 4)) := by
+  have hr := certified_ring_eq (ringContext8 h)
+    (.mul dDRing (.intCast (dTarget j))) (dColumnRing j) (d_column_check j)
+  simp only [dDRing, dColumnRing, ring_add_eval, ring_sub_eval, ring_mul_eval,
+    ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
+    ringContext8_get, ring_pexpr_eval] at hr
+  simpa only [dD, d0, d1, d2, d3, d4, d5, d6, d7, add_zero, zero_add,
+    add_assoc] using hr
 private theorem d_readout (h b : Fin 8 → ℤ) :
     dD h * (jet1 b) = d0 h * (jet0 b) + d1 h * (b 4) + d2 h * (b 6) + d3 h * moment h b 0 + d4 h * moment h b 1 + d5 h * moment h b 2 + d6 h * moment h b 3 + d7 h * moment h b 4 := by
-  have h0 := d_column_0 h
-  have h1 := d_column_1 h
-  have h2 := d_column_2 h
-  have h3 := d_column_3 h
-  have h4 := d_column_4 h
-  have h5 := d_column_5 h
-  have h6 := d_column_6 h
-  have h7 := d_column_7 h
+  have h0 := d_column h 0
+  have h1 := d_column h 1
+  have h2 := d_column h 2
+  have h3 := d_column h 3
+  have h4 := d_column h 4
+  have h5 := d_column h 5
+  have h6 := d_column h 6
+  have h7 := d_column h 7
+  simp only [dTarget, dConstant0, dConstant1, dConstant2,
+    Matrix.cons_val_zero, Matrix.cons_val_succ] at h0 h1 h2 h3 h4 h5 h6 h7
   simp only [jet0, jet1, jet2, moment, Fin.sum_univ_succ, Fin.sum_univ_zero,
     Fin.val_zero, Fin.val_succ, Fin.val_last] at *
   norm_num only [Fin.succ, Fin.ofNat, Fin.instOfNat, Nat.choose_zero_right, Nat.choose_self, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial] at *
   linear_combination (norm := grobner) b 0 * h0 + b 1 * h1 + b 2 * h2 + b 3 * h3 + b 4 * h4 + b 5 * h5 + b 6 * h6 + b 7 * h7
-
 private def zD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval zDrem h
-
 private def z0 (h : Fin 8 → ℤ) : ℤ := peval z0P h - peval z0N h
-
 private def z1 (h : Fin 8 → ℤ) : ℤ := peval z1P h - peval z1N h
-
 private def z2 (h : Fin 8 → ℤ) : ℤ := peval z2P h - peval z2N h
-
 private def z3 (h : Fin 8 → ℤ) : ℤ := peval z3P h - peval z3N h
-
 private def z4 (h : Fin 8 → ℤ) : ℤ := peval z4P h - peval z4N h
-
 private def z5 (h : Fin 8 → ℤ) : ℤ := peval z5P h - peval z5N h
-
 private def z6 (h : Fin 8 → ℤ) : ℤ := peval z6P h - peval z6N h
-
 private def z7 (h : Fin 8 → ℤ) : ℤ := peval z7P h - peval z7N h
-
 private theorem zD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
     0 < zD h := by
   have hp : ∃ i, 0 < h i := by
@@ -447,161 +372,164 @@ private theorem zD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0
   have hs : 0 < ∑ j : Fin 8, h j ^ 5 :=
     Finset.sum_pos' (fun j _ => pow_nonneg (hh j) _) ⟨i, Finset.mem_univ i, pow_pos hi _⟩
   exact lt_of_lt_of_le hs (le_add_of_nonneg_right (peval_nonneg zDrem h hh))
-
+private def zTarget : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 1, 0, 0]
+private def zConstant0 : Fin 8 → ℤ := ![0, 1, 2, 3, 4, 5, 6, 7]
+private def zConstant1 : Fin 8 → ℤ := ![1, 1, 1, 1, 1, 1, 1, 1]
+private def zConstant2 : Fin 8 → ℤ := ![0, 0, 1, 3, 6, 10, 15, 21]
+private def zDRing : Lean.Grind.CommRing.Expr :=
+  (.add (ringEight (fun i => .pow (.var i.val) 5)) (pexprToRing zDrem))
+private def zColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
+  (.add (.mul (.sub (pexprToRing z0P) (pexprToRing z0N)) (.intCast (zConstant0 j))) (.add (.mul (.sub
+  (pexprToRing z1P) (pexprToRing z1N)) (.intCast (zConstant1 j))) (.add (.mul (.sub (pexprToRing z2P)
+  (pexprToRing z2N)) (.intCast (zConstant2 j))) (.add (.mul (.sub (pexprToRing z3P) (pexprToRing z3N))
+  (momentRing j 0)) (.add (.mul (.sub (pexprToRing z4P) (pexprToRing z4N)) (momentRing j 1)) (.add (.mul (.sub
+  (pexprToRing z5P) (pexprToRing z5N)) (momentRing j 2)) (.add (.mul (.sub (pexprToRing z6P) (pexprToRing
+  z6N)) (momentRing j 3)) (.add (.mul (.sub (pexprToRing z7P) (pexprToRing z7N)) (momentRing j 4)) (.intCast
+  0)))))))))
 set_option profiler true in
-private theorem z_column_0 (h : Fin 8 → ℤ) :
-    zD h * 0 = z0 h * 0 + z1 h * 1 + z2 h * 0 + z3 h * (∑ l : Fin 8, h l * q (0 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (0 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (0 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (0 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (0 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hez1 : z1 h = az1, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst az1 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem z_column_1 (h : Fin 8 → ℤ) :
-    zD h * 0 = z0 h * 1 + z1 h * 1 + z2 h * 0 + z3 h * (∑ l : Fin 8, h l * q (1 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (1 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (1 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (1 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (1 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst az0 az1 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem z_column_2 (h : Fin 8 → ℤ) :
-    zD h * 0 = z0 h * 2 + z1 h * 1 + z2 h * 1 + z3 h * (∑ l : Fin 8, h l * q (2 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (2 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (2 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (2 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (2 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst az0 az1 az2 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem z_column_3 (h : Fin 8 → ℤ) :
-    zD h * 0 = z0 h * 3 + z1 h * 1 + z2 h * 3 + z3 h * (∑ l : Fin 8, h l * q (3 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (3 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (3 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (3 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (3 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst az0 az1 az2 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem z_column_4 (h : Fin 8 → ℤ) :
-    zD h * 0 = z0 h * 4 + z1 h * 1 + z2 h * 6 + z3 h * (∑ l : Fin 8, h l * q (4 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (4 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (4 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (4 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (4 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst az0 az1 az2 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem z_column_5 (h : Fin 8 → ℤ) :
-    zD h * 1 = z0 h * 5 + z1 h * 1 + z2 h * 10 + z3 h * (∑ l : Fin 8, h l * q (5 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (5 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (5 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (5 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (5 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hezD : zD h = azD, hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst azD az0 az1 az2 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem z_column_6 (h : Fin 8 → ℤ) :
-    zD h * 0 = z0 h * 6 + z1 h * 1 + z2 h * 15 + z3 h * (∑ l : Fin 8, h l * q (6 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (6 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (6 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (6 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (6 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst az0 az1 az2 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
-set_option profiler true in
-private theorem z_column_7 (h : Fin 8 → ℤ) :
-    zD h * 0 = z0 h * 7 + z1 h * 1 + z2 h * 21 + z3 h * (∑ l : Fin 8, h l * q (7 + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (7 + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (7 + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (7 + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (7 + l.val + 4)) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  generalize hez0 : z0 h = az0, hez1 : z1 h = az1, hez2 : z2 h = az2, hez3 : z3 h = az3, hez4 : z4 h = az4, hez5 : z5 h = az5, hez6 : z6 h = az6, hez7 : z7 h = az7
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  subst az0 az1 az2 az3 az4 az5 az6 az7
-  simp only [zD, z0, z1, z2, z3, z4, z5, z6, z7, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, zDrem, z0P, z0N, z1P, z1N, z2P, z2N, z3P, z3N, z4P, z4N, z5P, z5N, z6P, z6N, z7P, z7N, peval_const, peval_var, peval_add, peval_mul]
-  grobner
-
+private theorem z_column_check (j : Fin 8) :
+    Lean.Grind.CommRing.norm_int_cert
+      (.sub (.mul zDRing (.intCast (zTarget j))) (zColumnRing j)) (.num 0) := by
+  fin_cases j <;> decide +kernel
+private theorem z_column (h : Fin 8 → ℤ) (j : Fin 8) :
+    zD h * zTarget j =
+      z0 h * zConstant0 j + z1 h * zConstant1 j + z2 h * zConstant2 j +
+      z3 h * (∑ l : Fin 8, h l * q (j.val + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (j.val + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (j.val + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (j.val + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (j.val + l.val + 4)) := by
+  have hr := certified_ring_eq (ringContext8 h)
+    (.mul zDRing (.intCast (zTarget j))) (zColumnRing j) (z_column_check j)
+  simp only [zDRing, zColumnRing, ring_add_eval, ring_sub_eval, ring_mul_eval,
+    ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
+    ringContext8_get, ring_pexpr_eval] at hr
+  simpa only [zD, z0, z1, z2, z3, z4, z5, z6, z7, add_zero, zero_add,
+    add_assoc] using hr
 private theorem z_readout (h b : Fin 8 → ℤ) :
     zD h * (b 5) = z0 h * (jet1 b) + z1 h * (jet0 b) + z2 h * (jet2 b) + z3 h * moment h b 0 + z4 h * moment h b 1 + z5 h * moment h b 2 + z6 h * moment h b 3 + z7 h * moment h b 4 := by
-  have h0 := z_column_0 h
-  have h1 := z_column_1 h
-  have h2 := z_column_2 h
-  have h3 := z_column_3 h
-  have h4 := z_column_4 h
-  have h5 := z_column_5 h
-  have h6 := z_column_6 h
-  have h7 := z_column_7 h
+  have h0 := z_column h 0
+  have h1 := z_column h 1
+  have h2 := z_column h 2
+  have h3 := z_column h 3
+  have h4 := z_column h 4
+  have h5 := z_column h 5
+  have h6 := z_column h 6
+  have h7 := z_column h 7
+  simp only [zTarget, zConstant0, zConstant1, zConstant2,
+    Matrix.cons_val_zero, Matrix.cons_val_succ] at h0 h1 h2 h3 h4 h5 h6 h7
   simp only [jet0, jet1, jet2, moment, Fin.sum_univ_succ, Fin.sum_univ_zero,
     Fin.val_zero, Fin.val_succ, Fin.val_last] at *
   norm_num only [Fin.succ, Fin.ofNat, Fin.instOfNat, Nat.choose_zero_right, Nat.choose_self, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial] at *
   linear_combination (norm := grobner) b 0 * h0 + b 1 * h1 + b 2 * h2 + b 3 * h3 + b 4 * h4 + b 5 * h5 + b 6 * h6 + b 7 * h7
-
 private theorem v0_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ v0 h := by
   have hp := peval_nonneg v0P h hh
   change 0 ≤ peval v0P h - peval (.c 0) h
   rw [peval_zero]
   simpa only [sub_zero] using hp
-
 private theorem v1_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : v1 h ≤ 0 := by
   have hp := peval_nonneg v1N h hh
   change peval (.c 0) h - peval v1N h ≤ 0
   rw [peval_zero]
   linarith
-
 private theorem v2_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ v2 h := by
   have hp := peval_nonneg v2P h hh
   change 0 ≤ peval v2P h - peval (.c 0) h
   rw [peval_zero]
   simpa only [sub_zero] using hp
-
 private theorem d1_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ d1 h := by
   have hp := peval_nonneg d1P h hh
   change 0 ≤ peval d1P h - peval (.c 0) h
   rw [peval_zero]
   simpa only [sub_zero] using hp
-
 private theorem d2_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : d2 h ≤ 0 := by
   have hp := peval_nonneg d2N h hh
   change peval (.c 0) h - peval d2N h ≤ 0
   rw [peval_zero]
   linarith
-
+private def ratio_reflectedL : Lean.Grind.CommRing.Expr :=
+  (.sub (.mul (.intCast 143) (.sub (pexprToRing z2P) (pexprToRing z2N))) (.mul (.intCast 36736) (.add (.add
+  (.pow (.var 0) 5) (.add (.pow (.var 1) 5) (.add (.pow (.var 2) 5) (.add (.pow (.var 3) 5) (.add (.pow (.var
+  4) 5) (.add (.pow (.var 5) 5) (.add (.pow (.var 6) 5) (.add (.pow (.var 7) 5) (.intCast 0)))))))))
+  (pexprToRing zDrem))))
+private def ratio_reflectedR : Lean.Grind.CommRing.Expr :=
+  (pexprToRing ratioData)
+set_option profiler true in
+private theorem ratio_reflectedCheck :
+    Lean.Grind.CommRing.norm_int_cert (.sub ratio_reflectedL ratio_reflectedR) (.num 0) := by
+  decide +kernel
 private theorem second_jet_ratio (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) :
     36736 * zD h ≤ 143 * z2 h := by
   have hp := peval_nonneg ratioData h hh
   have hid : 143 * z2 h - 36736 * zD h = peval ratioData h := by
-    simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-    simp only [z2, zD, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-    dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, z2P, z2N, zDrem, ratioData, peval_const, peval_var, peval_add, peval_mul]
-    grobner
+    have hr := certified_ring_eq (ringContext8 h) ratio_reflectedL ratio_reflectedR ratio_reflectedCheck
+    simp only [ratio_reflectedL, ratio_reflectedR, ring_add_eval, ring_sub_eval, ring_mul_eval, ring_pow_eval, ring_var_eval, ring_int_eval, ring_pexpr_eval] at hr
+    have hc (i : ℕ) (hi : i < 8) : (ringContext8 h).get i = h ⟨i, hi⟩ :=
+      ringContext8_get h ⟨i, hi⟩
+    simp only [hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), hc 3 (by decide),
+      hc 4 (by decide), hc 5 (by decide), hc 6 (by decide), hc 7 (by decide)] at hr
+    simpa only [z2, zD, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, add_assoc] using hr
   linarith
-
+private def huEnv (h u : Fin 8 → ℤ) : Fin 16 → ℤ :=
+  ![h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7,
+    u 0, u 1, u 2, u 3, u 4, u 5, u 6, u 7]
+private def ringContext16 (h u : Fin 8 → ℤ) :
+    Lean.Grind.CommRing.Context ℤ :=
+  Lean.RArray.ofFn (huEnv h u) (by decide)
+private theorem ringContext16_h (h u : Fin 8 → ℤ) (i : Fin 8) :
+    (ringContext16 h u).get i.val = h i := by
+  fin_cases i <;> rfl
+private theorem ringContext16_u (h u : Fin 8 → ℤ) (i : Fin 8) :
+    (ringContext16 h u).get (8 + i.val) = u i := by
+  fin_cases i <;> rfl
+private theorem ring_pexpr_eval16 (h u : Fin 8 → ℤ) (p : PExpr 8) :
+    (pexprToRing p).denote (ringContext16 h u) = peval p h :=
+  pexprToRing_denote _ h (ringContext16_h h u) p
 private def vEnv (h u : Fin 8 → ℤ) : Fin 22 → ℤ :=
   ![h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7, 255 - u 3, 255 - u 5, 255 - u 7, h 3 - u 3, h 5 - u 5, h 7 - u 7, 510 - h 0, 510 - h 1, 510 - h 2, 510 - h 3, 510 - h 4, 510 - h 5, 510 - h 6, 510 - h 7]
-
+private def vSigma : Fin 22 → Lean.Grind.CommRing.Expr :=
+  ![.var 0, .var 1, .var 2, .var 3, .var 4, .var 5, .var 6, .var 7,
+    .sub (.intCast 255) (.var 11),
+    .sub (.intCast 255) (.var 13),
+    .sub (.intCast 255) (.var 15),
+    .sub (.var 3) (.var 11),
+    .sub (.var 5) (.var 13),
+    .sub (.var 7) (.var 15),
+    .sub (.intCast 510) (.var 0),
+    .sub (.intCast 510) (.var 1),
+    .sub (.intCast 510) (.var 2),
+    .sub (.intCast 510) (.var 3),
+    .sub (.intCast 510) (.var 4),
+    .sub (.intCast 510) (.var 5),
+    .sub (.intCast 510) (.var 6),
+    .sub (.intCast 510) (.var 7)]
+private theorem vSigma_denote (h u : Fin 8 → ℤ) (i : Fin 22) :
+    (vSigma i).denote (ringContext16 h u) = vEnv h u i := by
+  fin_cases i <;> rfl
+private theorem ring_vSlack_eval (h u : Fin 8 → ℤ) :
+    (pexprSubstRing vSigma vSlack).denote (ringContext16 h u) =
+      peval vSlack (vEnv h u) :=
+  pexprSubstRing_denote _ vSigma (vEnv h u) (vSigma_denote h u) vSlack
+private def v_allocationL : Lean.Grind.CommRing.Expr :=
+  (.sub (.mul (.intCast 25952256) (.add (.add (.pow (.var 0) 5) (.add (.pow (.var 1) 5) (.add (.pow (.var 2)
+  5) (.add (.pow (.var 3) 5) (.add (.pow (.var 4) 5) (.add (.pow (.var 5) 5) (.add (.pow (.var 6) 5) (.add
+  (.pow (.var 7) 5) (.intCast 0))))))))) (pexprToRing vDrem))) (.mul (.intCast 26214400) (.add (.mul (.sub
+  (pexprToRing v0P) (pexprToRing v0N)) (.var 11)) (.add (.mul (.sub (.intCast 0) (.sub (pexprToRing v1P)
+  (pexprToRing v1N))) (.var 13)) (.add (.mul (.sub (pexprToRing v2P) (pexprToRing v2N)) (.var 15)) (.intCast
+  0))))))
+private def v_allocationR : Lean.Grind.CommRing.Expr :=
+  (pexprSubstRing vSigma vSlack)
+set_option profiler true in
+private theorem v_allocationCheck :
+    Lean.Grind.CommRing.norm_int_cert (.sub v_allocationL v_allocationR) (.num 0) := by
+  decide +kernel
 private theorem v_allocation (h u : Fin 8 → ℤ) :
     25952256 * vD h - 26214400 * (v0 h * u 3 + -v1 h * u 5 + v2 h * u 7) =
       peval vSlack (vEnv h u) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  simp only [vD, v0, v1, v2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, vDrem, vSlack, vEnv, v0P, v0N, v1P, v1N, v2P, v2N, peval_const, peval_var, peval_add, peval_mul, Matrix.cons_val_zero, Matrix.cons_val_succ]
-  grobner
-
+  have hr := certified_ring_eq (ringContext16 h u) v_allocationL v_allocationR v_allocationCheck
+  simp only [v_allocationL, v_allocationR, ring_add_eval, ring_sub_eval, ring_mul_eval, ring_pow_eval, ring_var_eval, ring_int_eval, ring_pexpr_eval16,
+    ring_vSlack_eval] at hr
+  have hc (i : ℕ) (hi : i < 16) : (ringContext16 h u).get i = huEnv h u ⟨i, hi⟩ :=
+    Lean.RArray.get_ofFn (huEnv h u) (by decide) ⟨i, hi⟩
+  simp only [hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), hc 3 (by decide), hc 4 (by decide), hc 5 (by decide), hc 6 (by decide), hc 7 (by decide), hc 8 (by decide), hc 9 (by decide), hc 10 (by decide), hc 11 (by decide), hc 12 (by decide), hc 13 (by decide), hc 14 (by decide), hc 15 (by decide), huEnv,
+    Matrix.cons_val_zero, Matrix.cons_val_succ] at hr
+  simpa only [vD, v0, v1, v2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] using hr
 private theorem v_bound (h u : Fin 8 → ℤ)
     (hh : ∀ i, 0 ≤ h i) (hu : ∀ i, u i ≤ 255)
     (hc : ∀ i, u i ≤ h i) (ht : ∀ i, h i ≤ 510) :
@@ -617,18 +545,52 @@ private theorem v_bound (h u : Fin 8 → ℤ)
   have hp := peval_nonneg vSlack (vEnv h u) he
   have hid := v_allocation h u
   linarith
-
 private def dEnv (h u : Fin 8 → ℤ) : Fin 20 → ℤ :=
   ![h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7, 255 - u 4, 255 - u 6, h 4 - u 4, h 6 - u 6, 510 - h 0, 510 - h 1, 510 - h 2, 510 - h 3, 510 - h 4, 510 - h 5, 510 - h 6, 510 - h 7]
-
+private def dSigma : Fin 20 → Lean.Grind.CommRing.Expr :=
+  ![.var 0, .var 1, .var 2, .var 3, .var 4, .var 5, .var 6, .var 7,
+    .sub (.intCast 255) (.var 12),
+    .sub (.intCast 255) (.var 14),
+    .sub (.var 4) (.var 12),
+    .sub (.var 6) (.var 14),
+    .sub (.intCast 510) (.var 0),
+    .sub (.intCast 510) (.var 1),
+    .sub (.intCast 510) (.var 2),
+    .sub (.intCast 510) (.var 3),
+    .sub (.intCast 510) (.var 4),
+    .sub (.intCast 510) (.var 5),
+    .sub (.intCast 510) (.var 6),
+    .sub (.intCast 510) (.var 7)]
+private theorem dSigma_denote (h u : Fin 8 → ℤ) (i : Fin 20) :
+    (dSigma i).denote (ringContext16 h u) = dEnv h u i := by
+  fin_cases i <;> rfl
+private theorem ring_dSlack_eval (h u : Fin 8 → ℤ) :
+    (pexprSubstRing dSigma dSlack).denote (ringContext16 h u) =
+      peval dSlack (dEnv h u) :=
+  pexprSubstRing_denote _ dSigma (dEnv h u) (dSigma_denote h u) dSlack
+private def d_allocationL : Lean.Grind.CommRing.Expr :=
+  (.sub (.mul (.intCast 101888) (.add (.add (.pow (.var 0) 5) (.add (.pow (.var 1) 5) (.add (.pow (.var 2) 5)
+  (.add (.pow (.var 3) 5) (.add (.pow (.var 4) 5) (.add (.pow (.var 5) 5) (.add (.pow (.var 6) 5) (.add (.pow
+  (.var 7) 5) (.intCast 0))))))))) (pexprToRing dDrem))) (.mul (.intCast 51200) (.add (.mul (.sub (pexprToRing
+  d1P) (pexprToRing d1N)) (.var 12)) (.add (.mul (.sub (.intCast 0) (.sub (pexprToRing d2P) (pexprToRing
+  d2N))) (.var 14)) (.intCast 0)))))
+private def d_allocationR : Lean.Grind.CommRing.Expr :=
+  (pexprSubstRing dSigma dSlack)
+set_option profiler true in
+private theorem d_allocationCheck :
+    Lean.Grind.CommRing.norm_int_cert (.sub d_allocationL d_allocationR) (.num 0) := by
+  decide +kernel
 private theorem d_allocation (h u : Fin 8 → ℤ) :
     101888 * dD h - 51200 * (d1 h * u 4 + -d2 h * u 6) =
       peval dSlack (dEnv h u) := by
-  simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one]
-  simp only [dD, d1, d2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last]
-  dsimp only [Fin.succ, Fin.ofNat, Fin.instOfNat, dDrem, dSlack, dEnv, d1P, d1N, d2P, d2N, peval_const, peval_var, peval_add, peval_mul, Matrix.cons_val_zero, Matrix.cons_val_succ]
-  grobner
-
+  have hr := certified_ring_eq (ringContext16 h u) d_allocationL d_allocationR d_allocationCheck
+  simp only [d_allocationL, d_allocationR, ring_add_eval, ring_sub_eval, ring_mul_eval, ring_pow_eval, ring_var_eval, ring_int_eval, ring_pexpr_eval16,
+    ring_dSlack_eval] at hr
+  have hc (i : ℕ) (hi : i < 16) : (ringContext16 h u).get i = huEnv h u ⟨i, hi⟩ :=
+    Lean.RArray.get_ofFn (huEnv h u) (by decide) ⟨i, hi⟩
+  simp only [hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), hc 3 (by decide), hc 4 (by decide), hc 5 (by decide), hc 6 (by decide), hc 7 (by decide), hc 8 (by decide), hc 9 (by decide), hc 10 (by decide), hc 11 (by decide), hc 12 (by decide), hc 13 (by decide), hc 14 (by decide), hc 15 (by decide), huEnv,
+    Matrix.cons_val_zero, Matrix.cons_val_succ] at hr
+  simpa only [dD, d1, d2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] using hr
 private theorem d_bound (h u : Fin 8 → ℤ)
     (hh : ∀ i, 0 ≤ h i) (hu : ∀ i, u i ≤ 255)
     (hc : ∀ i, u i ≤ h i) (ht : ∀ i, h i ≤ 510) :
@@ -644,7 +606,6 @@ private theorem d_bound (h u : Fin 8 → ℤ)
   have hp := peval_nonneg dSlack (dEnv h u) he
   have hid := d_allocation h u
   linarith
-
 private theorem first_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
     (hn : h ≠ 0) (hc : ∀ i, |b i| ≤ h i) (ht : ∀ i, h i ≤ 510)
     (hb : ∀ i, |b i| ≤ 255) (hm : ∀ r, moment h b r = 0) :
@@ -667,7 +628,6 @@ private theorem first_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
   rw [← hread, abs_mul, abs_of_pos hd] at habs
   have hj : |jet0 b| < 1 := by nlinarith
   exact Int.abs_lt_one_iff.mp hj
-
 private theorem derivative_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
     (hn : h ≠ 0) (hc : ∀ i, |b i| ≤ h i) (ht : ∀ i, h i ≤ 510)
     (hb : ∀ i, |b i| ≤ 255) (hm : ∀ r, moment h b r = 0)
@@ -686,7 +646,6 @@ private theorem derivative_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
   rw [← hread, abs_mul, abs_of_pos hd] at habs
   have hj : |jet1 b| < 2 := by nlinarith
   omega
-
 private theorem second_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
     (hn : h ≠ 0) (hb : |b 5| ≤ 255) (hm : ∀ r, moment h b r = 0)
     (h0 : jet0 b = 0) (h1 : jet1 b = 0) : jet2 b = 0 := by
@@ -699,15 +658,12 @@ private theorem second_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
   rw [abs_mul, abs_mul, abs_of_pos hd, abs_of_pos ht] at habs
   have hj : |jet2 b| < 1 := by nlinarith
   exact Int.abs_lt_one_iff.mp hj
-
 private def gram (l : Fin 8) (c : Fin 5 → ℤ) : ℤ :=
   ∑ r, ∑ j, c r * c j * (q (r.val + j.val + l.val) -
     3 * q (r.val + j.val + l.val + 1) + 3 * q (r.val + j.val + l.val + 2) -
     q (r.val + j.val + l.val + 3))
-
 private def gden : Fin 8 → ℤ :=
   ![105, 1155, 15, 5, 35, 45045, 5005, 85085]
-
 private def gweight : Fin 8 → Fin 5 → ℤ :=
   ![![5505024, 983040, 917504, 4325376, 5963776],
     ![1892352, 2162688, 1441792, 2293760, 15654912],
@@ -717,7 +673,6 @@ private def gweight : Fin 8 → Fin 5 → ℤ :=
     ![128128, 3261440, 27648, 709632, 7701408],
     ![5824, 2816, 9984, 123420, 358644],
     ![9520, 4352, 66759, 220704, 2719717]]
-
 private def grows : Fin 8 → Fin 5 → Fin 5 → ℤ :=
   ![![![640, 80, 24, 10, 5], ![0, 224, 112, 60, 35], ![0, 0, 48, 45, 35], ![0, 0, 0, 5, 7], ![0, 0, 0, 0, 1]],
     ![![1280, 384, 160, 80, 45], ![0, 224, 160, 105, 70], ![0, 0, 60, 70, 63], ![0, 0, 0, 11, 18], ![0, 0, 0, 0, 1]],
@@ -727,27 +682,21 @@ private def grows : Fin 8 → Fin 5 → Fin 5 → ℤ :=
     ![![5760, 3520, 2288, 1560, 1105], ![0, 176, 208, 195, 170], ![0, 0, 364, 630, 765], ![0, 0, 0, 15, 34], ![0, 0, 0, 0, 1]],
     ![![7040, 4576, 3120, 2210, 1615], ![0, 1456, 1820, 1785, 1615], ![0, 0, 140, 255, 323], ![0, 0, 0, 8, 19], ![0, 0, 0, 0, 1]],
     ![![18304, 12480, 8840, 6460, 4845], ![0, 3640, 4760, 4845, 4522], ![0, 0, 160, 304, 399], ![0, 0, 0, 17, 42], ![0, 0, 0, 0, 1]]]
-
 private def gterm (l : Fin 8) (i : Fin 5) (c : Fin 5 → ℤ) : ℤ :=
   ∑ j, grows l i j * c j
-
 private theorem gden_pos (l : Fin 8) : 0 < gden l := by
   fin_cases l <;> norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, gden]
-
 private theorem gweight_pos (l : Fin 8) (i : Fin 5) : 0 < gweight l i := by
   fin_cases l <;> fin_cases i <;> norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, gweight]
-
 private theorem gram_sos (l : Fin 8) (c : Fin 5 → ℤ) :
     gden l * gram l c = ∑ i, gweight l i * (gterm l i c) ^ 2 := by
   fin_cases l <;> norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, gden, gram, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, gterm, grows, gweight, Fin.sum_univ_succ] <;> grobner
-
 private theorem gram_nonneg (l : Fin 8) (c : Fin 5 → ℤ) : 0 ≤ gram l c := by
   have hi := gram_sos l c
   have hs : 0 ≤ ∑ i : Fin 5, gweight l i * (gterm l i c) ^ 2 :=
     Finset.sum_nonneg (fun i _ => mul_nonneg (gweight_pos l i).le (sq_nonneg _))
   have hd := gden_pos l
   nlinarith
-
 private theorem gram_kernel (l : Fin 8) (c : Fin 5 → ℤ)
     (hz : gram l c = 0) : c = 0 := by
   have hi := gram_sos l c
@@ -769,28 +718,23 @@ private theorem gram_kernel (l : Fin 8) (c : Fin 5 → ℤ)
   all_goals
     funext j
     fin_cases j <;> simp only [Pi.zero_apply] <;> linarith
-
 private def quotient (b : Fin 8 → ℤ) : Fin 5 → ℤ :=
   ![-b 0, -3 * b 0 - b 1, -6 * b 0 - 3 * b 1 - b 2,
     -10 * b 0 - 6 * b 1 - 3 * b 2 - b 3,
     -15 * b 0 - 10 * b 1 - 6 * b 2 - 3 * b 3 - b 4]
-
 private def lifted (c : Fin 5 → ℤ) : Fin 8 → ℤ :=
   ![-c 0, 3 * c 0 - c 1, -3 * c 0 + 3 * c 1 - c 2,
     c 0 - 3 * c 1 + 3 * c 2 - c 3, c 1 - 3 * c 2 + 3 * c 3 - c 4,
     c 2 - 3 * c 3 + 3 * c 4, c 3 - 3 * c 4, c 4]
-
 private theorem reconstruct (b : Fin 8 → ℤ) (h0 : jet0 b = 0)
     (h1 : jet1 b = 0) (h2 : jet2 b = 0) : b = lifted (quotient b) := by
   norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, jet0, jet1, jet2, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ] at h0 h1 h2
   funext j
   fin_cases j <;> norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, lifted, quotient] <;> omega
-
 private theorem gram_moment (h : Fin 8 → ℤ) (c : Fin 5 → ℤ) :
     (∑ l, h l * gram l c) = -(∑ r : Fin 5, c r * moment h (lifted c) r) := by
   norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, gram, moment, lifted, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ]
   grobner
-
 private theorem kernel (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0)
     (hm : ∀ r, moment h b r = 0) (h0 : jet0 b = 0)
     (h1 : jet1 b = 0) (h2 : jet2 b = 0) : b = 0 := by
@@ -814,25 +758,20 @@ private theorem kernel (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠
   rw [hb, hc]
   funext j
   fin_cases j <;> simp [lifted]
-
 private theorem no_double_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0)
     (hb : |b 5| ≤ 255) (hm : ∀ r, moment h b r = 0)
     (h0 : jet0 b = 0) (h1 : jet1 b = 0) : b = 0 :=
   kernel h b hh hn hm h0 h1 (second_jet h b hh hn hb hm h0 h1)
-
 /-- The five original arcsine square moments, with all ordered coefficient pairs. -/
 def squareMoment (x : Fin 8 → ℤ) (r : Fin 5) : ℚ :=
   ∑ i, ∑ j, (x i : ℚ) * (x j : ℚ) *
     ((Nat.choose (2 * (i.val + j.val + r.val)) (i.val + j.val + r.val) : ℚ) /
       4 ^ (i.val + j.val + r.val))
-
 private def scaledSquare (x : Fin 8 → ℤ) (r : Fin 5) : ℤ :=
   ∑ i, ∑ j, x i * x j * q (i.val + j.val + r.val)
-
 private theorem q_normalization (n : ℕ) (hn : n ≤ 18) :
     (q n : ℚ) = 68719476736 * ((Nat.choose (2 * n) n : ℚ) / 4 ^ n) := by
   interval_cases n <;> norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial]
-
 private theorem scaled_square (x : Fin 8 → ℤ) (r : Fin 5) :
     (scaledSquare x r : ℚ) = 68719476736 * squareMoment x r := by
   simp only [scaledSquare, squareMoment, Int.cast_sum, Int.cast_mul, Finset.mul_sum]
@@ -842,7 +781,6 @@ private theorem scaled_square (x : Fin 8 → ℤ) (r : Fin 5) :
   intro j _
   rw [q_normalization _ (by omega)]
   ring
-
 private theorem square_difference (x y : Fin 8 → ℤ) (r : Fin 5) :
     moment (fun i => x i + y i) (fun i => y i - x i) r =
       scaledSquare y r - scaledSquare x r := by
@@ -858,9 +796,7 @@ private theorem square_difference (x y : Fin 8 → ℤ) (r : Fin 5) :
   simp only [moment, scaledSquare, Finset.mul_sum, add_mul, sub_mul, mul_add,
     Finset.sum_add_distrib, Finset.sum_sub_distrib] at *
   linarith
-
 private def Box (x : Fin 8 → ℤ) : Prop := ∀ i, 0 ≤ x i ∧ x i ≤ 255
-
 private theorem source_data (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
     (he : ∀ r, squareMoment x r = squareMoment y r) :
     (∀ i, 0 ≤ x i + y i) ∧ (∀ i, x i + y i ≤ 510) ∧
@@ -876,7 +812,6 @@ private theorem source_data (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
   have h2 := scaled_square y r
   have hz : (scaledSquare y r : ℚ) = (scaledSquare x r : ℚ) := by rw [h1, h2, he r]
   exact sub_eq_zero.mpr (Int.cast_injective hz)
-
 private theorem source_nonzero (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
     (hne : x ≠ y) : (fun i => x i + y i) ≠ 0 := by
   intro hz
@@ -887,7 +822,6 @@ private theorem source_nonzero (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
   have := hy i
   simp only [Pi.zero_apply] at hi
   omega
-
 private theorem pair_jets (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
     (hne : x ≠ y) (he : ∀ r, squareMoment x r = squareMoment y r) :
     jet0 (fun i => y i - x i) = 0 ∧ |jet1 (fun i => y i - x i)| ≤ 1 := by
@@ -895,7 +829,6 @@ private theorem pair_jets (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
   have hn := source_nonzero x y hx hy hne
   have h0 := first_jet _ _ hh hn hc ht hb hm
   exact ⟨h0, derivative_jet _ _ hh hn hc ht hb hm h0⟩
-
 private theorem equal_derivative (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
     (he : ∀ r, squareMoment x r = squareMoment y r)
     (h0 : jet0 (fun i => y i - x i) = 0)
@@ -909,13 +842,11 @@ private theorem equal_derivative (x y : Fin 8 → ℤ) (hx : Box x) (hy : Box y)
   have hi := congrFun hz i
   simp only [Pi.zero_apply] at hi
   omega
-
 /-- Three pairwise distinct original digit sources with all five square moments equal. -/
 def triple_claim : Prop :=
   ∃ x y z : Fin 8 → ℤ, Box x ∧ Box y ∧ Box z ∧ x ≠ y ∧ y ≠ z ∧ x ≠ z ∧
     (∀ r, squareMoment x r = squareMoment y r) ∧
     (∀ r, squareMoment y r = squareMoment z r)
-
 /-- Every common five-square-moment fiber in the original cap255 box has at most two sources. -/
 theorem result : ¬ triple_claim := by
   rintro ⟨x, y, z, hx, hy, hz, hxy, hyz, hxz, hexy, heyz⟩
@@ -933,7 +864,5 @@ theorem result : ¬ triple_claim := by
   · exact hxy (equal_derivative x y hx hy hexy hvxy (by rw [hdiff, hp, sub_self]))
   · exact hyz (equal_derivative y z hy hz heyz hvyz (by rw [hdiff, hp, sub_self]))
   · exact hxz (equal_derivative x z hx hz hexz hvxz (by rw [hdiff, hp, sub_self]))
-
 #print axioms result
-
 end D5.S3.Weil.Separator.SourceSquareMomentObstruction
