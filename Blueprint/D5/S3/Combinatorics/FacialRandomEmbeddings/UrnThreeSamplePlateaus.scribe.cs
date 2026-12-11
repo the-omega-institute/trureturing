@@ -1,0 +1,11 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.FacialRandomEmbeddings;
+internal sealed class UrnThreeSamplePlateausDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Exact total-variation plateaus for three-sample urn mixtures",
+        H("Exact total-variation plateaus for three-sample urn mixtures"), Blocks(
+            Describe.Lean(DescribeId.Create("literal-three-urn-tv-plateaus"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.unbounded_exact_tv_plateaus"),
+                H("The three-sample optimum has arbitrarily large consecutive plateaus"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The literal normalized hypergeometric rows admit a factored dual certificate. Uniform deletion constructs one shared optimizer across consecutive sizes on the Pell orbit, for finite mixtures with rational weights. The physical necklace attachment is separate."))), DescribeRole.Theorem))));
+}

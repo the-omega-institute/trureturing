@@ -1,0 +1,451 @@
+/- GID: D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus
+   generality: I
+   mirror-B: D5/B/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus
+   mirror-E: none(waiver:specified-deficit-ten-three-sample-law)
+   anchors: []
+   utility: none
+   digest: The exact rational urn-mixture optimum has unbounded consecutive-size plateaus, certified by Pell knots and deletion. -/
+import D5.S3.Combinatorics.FacialRandomEmbeddings.UrnStrictConvexity
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Tactic.IntervalCases
+
+namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
+
+def c₂ (n : ℚ) := n*(n-1)/2
+def c₃ (n : ℚ) := n*(n-1)*(n-2)/6
+
+structure Count3 where
+  p₀ : ℚ
+  p₁ : ℚ
+  p₂ : ℚ
+  p₃ : ℚ
+  deriving DecidableEq
+
+@[ext] theorem Count3.ext' {x y : Count3}
+    (h₀ : x.p₀=y.p₀) (h₁ : x.p₁=y.p₁) (h₂ : x.p₂=y.p₂) (h₃ : x.p₃=y.p₃) : x=y := by
+  cases x; cases y; congr
+
+def raw (n k : ℚ) : Count3 :=
+  ⟨c₃ (n-k), k*c₂ (n-k), c₂ k*(n-k), c₃ k⟩
+
+def scaled (n k : ℚ) : Count3 :=
+  let z := raw n k
+  ⟨z.p₀/c₃ n,z.p₁/c₃ n,z.p₂/c₃ n,z.p₃/c₃ n⟩
+
+theorem cast_choose_three (n : ℕ) : (n.choose 3 : ℚ)=c₃ n := by
+  by_cases h : 3≤n
+  · have e := Nat.descFactorial_eq_factorial_mul_choose n 3
+    rw [show n.descFactorial 3 = (n-2)*n.descFactorial 2 by
+      exact Nat.descFactorial_succ n 2] at e
+    have e' : (((n-2)*n.descFactorial 2 : ℕ):ℚ) =
+        ((3:ℕ).factorial*n.choose 3 : ℕ) := by exact_mod_cast e
+    rw [Nat.cast_mul,Nat.cast_sub (by omega : 2≤n),Nat.cast_descFactorial_two] at e'
+    norm_num [c₃,Nat.factorial_succ] at e' ⊢
+    nlinarith only [e']
+  · interval_cases n <;> norm_num [c₃,Nat.choose]
+
+/-- All four count entries are the actual without-replacement
+binomial rows, rather than an abstract polynomial relaxation. -/
+theorem literal_scaled (n k : ℕ) (hk : k≤n) :
+    scaled n k =
+      ⟨(((n-k).choose 3 : ℕ):ℚ)/(n.choose 3 : ℚ),
+       (k:ℚ)*((n-k).choose 2 : ℚ)/(n.choose 3 : ℚ),
+       (k.choose 2 : ℚ)*((n-k:ℕ):ℚ)/(n.choose 3 : ℚ),
+       (k.choose 3 : ℚ)/(n.choose 3 : ℚ)⟩ := by
+  have e : ((n-k:ℕ):ℚ)=(n:ℚ)-k := Nat.cast_sub hk
+  simp [scaled,raw,Nat.cast_choose_two,cast_choose_three,c₂,e]
+
+def blend (w : ℚ) (x y : Count3) : Count3 :=
+  ⟨w*x.p₀+(1-w)*y.p₀,w*x.p₁+(1-w)*y.p₁,w*x.p₂+(1-w)*y.p₂,w*x.p₃+(1-w)*y.p₃⟩
+
+def mass (x : Count3) := x.p₀+x.p₁+x.p₂+x.p₃
+
+def target : Count3 := ⟨1-63/160-81/320,63/160,81/320,0⟩
+
+def tv (x y : Count3) :=
+  (|x.p₀-y.p₀|+|x.p₁-y.p₁|+|x.p₂-y.p₂|+|x.p₃-y.p₃|)/2
+
+def slope (n k : ℚ) := 1+2*(k-2)/(3*(n-k+1))
+def offset (n k : ℚ) := 1-(k-2)*(k-1)/(3*(n-k)*(n-k+1))
+
+def eval (S B : ℚ) (x : Count3) := (B-1)/S*x.p₁+(S-1)/S*x.p₂-(1/S)*x.p₃
+
+theorem raw_mass (n k : ℚ) : mass (raw n k)=c₃ n := by
+  unfold mass raw c₂ c₃; dsimp; ring
+
+theorem scaled_mass (n k : ℚ) (hn : c₃ n≠0) : mass (scaled n k)=1 := by
+  have h := raw_mass n k
+  unfold mass scaled at *
+  dsimp only at *
+  field_simp
+  linarith only [h]
+
+theorem blend_mass (w : ℚ) (x y : Count3) (hx : mass x=1) (hy : mass y=1) :
+    mass (blend w x y)=1 := by
+  unfold mass blend at *; dsimp only at *
+  calc
+    _ = w*(x.p₀+x.p₁+x.p₂+x.p₃)+(1-w)*(y.p₀+y.p₁+y.p₂+y.p₃) := by ring
+    _ = 1 := by rw [hx,hy]; ring
+
+theorem eval_blend (S B w : ℚ) (x y : Count3) :
+    eval S B (blend w x y) = w*eval S B x+(1-w)*eval S B y := by
+  unfold eval blend; dsimp; ring
+
+theorem supporting_factor (n k j : ℚ) (h : n-k≠0) (h' : n-k+1≠0) :
+    (1-offset n k)*(raw n j).p₁+(1-slope n k)*(raw n j).p₂+(raw n j).p₃ =
+      j*(j-k)*(j-k+1)*(n-1)*(n-2)/(6*(n-k)*(n-k+1)) := by
+  unfold offset slope raw c₂ c₃; dsimp; field_simp; ring
+
+theorem slope_pos_bounds (n k : ℚ) (hk : 2<k) (hk' : 0<n-k) (hk'' : k-2≤n-k) :
+    1<slope n k ∧ 0<offset n k ∧ offset n k<1 := by
+  have hd1 : 0<n-k+1 := by linarith
+  have h1 : 0<k-2 := by linarith
+  have h2 : 0<k-1 := by linarith
+  have hnum : 0<(k-2)*(k-1) := mul_pos h1 h2
+  have hden : 0<3*(n-k)*(n-k+1) := by positivity
+  have hfd : (k-2)*(k-1)≤(n-k)*(n-k+1) :=
+    mul_le_mul hk'' (by linarith) h2.le hk'.le
+  have hlt : (k-2)*(k-1)<3*(n-k)*(n-k+1) := by nlinarith only [hfd,mul_pos hk' hd1]
+  have hr0 := div_pos hnum hden
+  have hr1 := (div_lt_one hden).mpr hlt
+  have hs := div_pos (show 0<2*(k-2) by positivity) (show 0<3*(n-k+1) by positivity)
+  unfold slope offset
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- For integer total-count rows there is no integer between the facing roots. -/
+theorem integral_adjacent_nonneg (j k : ℕ) : 0 ≤ ((j:ℚ)-k)*((j:ℚ)-k+1) := by
+  by_cases h : k≤j
+  · have hh : (k:ℚ)≤j := by exact_mod_cast h
+    exact mul_nonneg (by linarith) (by linarith)
+  · have hh : ((j:ℚ)+1)≤k := by exact_mod_cast (show j+1≤k by omega)
+    exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
+
+theorem urn_supporting (n k j : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
+    (hsl : (k:ℚ)-2≤(n:ℚ)-k) :
+    eval (slope n k) (offset n k) (scaled n j) ≤ 0 ∧
+    (j=0 ∨ j+1=k ∨ j=k → eval (slope n k) (offset n k) (scaled n j) = 0) := by
+  have hnq : (3:ℚ)≤n := by exact_mod_cast hn
+  have hkq : (2:ℚ)<k := by exact_mod_cast hk
+  have hp : 0<(n:ℚ)-k := sub_pos.mpr (by exact_mod_cast hs)
+  have hp' : 0<(n:ℚ)-k+1 := by linarith
+  have hs0 : 0<slope n k := by have h := (slope_pos_bounds n k hkq hp hsl).1; linarith
+  have hn0 : 0<(n:ℚ) := by linarith
+  have hn1 : 0<(n:ℚ)-1 := by linarith
+  have hn2 : 0<(n:ℚ)-2 := by linarith
+  have hnc : 0<c₃ n := by unfold c₃; positivity
+  have he := supporting_factor (n:ℚ) (k:ℚ) (j:ℚ) hp.ne' hp'.ne'
+  have hf : eval (slope n k) (offset n k) (scaled n j) =
+      -(j*((j:ℚ)-k)*((j:ℚ)-k+1)*((n:ℚ)-1)*((n:ℚ)-2)/
+        (6*((n:ℚ)-k)*((n:ℚ)-k+1)))/(slope n k*c₃ n) := by
+    have hh : eval (slope n k) (offset n k) (scaled n j) =
+        -((1-offset n k)*(raw n j).p₁+(1-slope n k)*(raw n j).p₂+(raw n j).p₃)/
+        (slope n k*c₃ n) := by
+      unfold eval scaled
+      dsimp only
+      field_simp
+      ring
+    rw [hh,he]
+  rw [hf]
+  constructor
+  · have h0 := integral_adjacent_nonneg j k
+    have hj : 0≤(j:ℚ) := by positivity
+    have hprod : 0≤(j:ℚ)*((j:ℚ)-k)*((j:ℚ)-k+1) := by
+      rw [mul_assoc]; exact mul_nonneg hj h0
+    exact div_nonpos_of_nonpos_of_nonneg (by
+       exact neg_nonpos.mpr (div_nonneg (by positivity) (by positivity))) (by positivity)
+  · intro h
+    rcases h with (rfl|h|rfl)
+    · simp
+    · have hh : ((j:ℚ)-k+1)=0 := by exact
+        (show (j:ℚ)+1=k by exact_mod_cast h) ▸ (by ring : (j:ℚ)-((j:ℚ)+1)+1=0)
+      simp [hh]
+    · simp
+
+theorem weight_bound (w z : ℚ) (hw : 0≤w) (hw' : w≤1) :
+    w*z≤(|z|+z)/2 := by
+  by_cases hz : 0≤z
+  · rw [abs_of_nonneg hz]
+    nlinarith only [mul_le_mul_of_nonneg_right hw' hz]
+  · rw [abs_of_nonpos (le_of_not_ge hz)]
+    nlinarith only [mul_nonpos_of_nonneg_of_nonpos hw (le_of_not_ge hz)]
+
+theorem tv_dual (S B : ℚ) (x y : Count3)
+    (hs : 1<S) (hb : 0<B) (hb' : B<1) (hx : mass x=1) (hy : mass y=1) :
+    eval S B x-eval S B y≤tv x y := by
+  have hs0 : 0<S := by linarith
+  have w0 : 0≤1/S := by positivity
+  have w0' : 1/S≤1 := (div_le_one hs0).mpr hs.le
+  have w1 : 0≤B/S := by positivity
+  have w1' : B/S≤1 := (div_le_one hs0).mpr (by linarith)
+  have h0 := weight_bound (1/S) (x.p₀-y.p₀) w0 w0'
+  have h1 := weight_bound (B/S) (x.p₁-y.p₁) w1 w1'
+  have h2 := weight_bound 1 (x.p₂-y.p₂) (by norm_num) (by norm_num)
+  have h3 := weight_bound 0 (x.p₃-y.p₃) (by norm_num) (by norm_num)
+  have hm : (x.p₀-y.p₀)+(x.p₁-y.p₁)+(x.p₂-y.p₂)+(x.p₃-y.p₃)=0 := by unfold mass at *; linarith
+  have ea : eval S B x-eval S B y =
+      (1/S)*(x.p₀-y.p₀)+(B/S)*(x.p₁-y.p₁)+1*(x.p₂-y.p₂)+0*(x.p₃-y.p₃) := by
+    have hh := congrArg (fun z : ℚ => z/S) hm
+    unfold eval
+    field_simp [hs0.ne'] at *
+    nlinarith only [hh]
+  rw [ea]
+  unfold tv
+  linarith only [h0,h1,h2,h3,hm]
+
+/-- Convex hull of genuine integer-occupied urn rows at ambient size n. -/
+inductive UrnHull (n : ℕ) : Count3 → Prop
+  | row (j : ℕ) : j≤n → UrnHull n (scaled n j)
+  | mix (w : ℚ) (x y : Count3) : 0≤w → w≤1 → UrnHull n x → UrnHull n y →
+      UrnHull n (blend w x y)
+
+theorem hull_mass (n : ℕ) (hn : 3≤n) (x : Count3) (hx : UrnHull n x) : mass x=1 := by
+  induction hx with
+  | row j hj =>
+    apply scaled_mass
+    have hq : (3:ℚ)≤n := by exact_mod_cast hn
+    have h0 : 0<(n:ℚ) := by linarith
+    have h1 : 0<(n:ℚ)-1 := by linarith
+    have h2 : 0<(n:ℚ)-2 := by linarith
+    exact ne_of_gt (by unfold c₃; positivity)
+  | mix w x y hw hw' hx hy ihx ihy => exact blend_mass w x y ihx ihy
+
+theorem hull_supporting (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
+    (hsl : (k:ℚ)-2≤(n:ℚ)-k) (x : Count3) (hx : UrnHull n x) :
+    eval (slope n k) (offset n k) x≤0 := by
+  induction hx with
+  | row j hj => exact (urn_supporting n k j hn hk hs hsl).1
+  | mix w x y hw hw' hx hy ihx ihy =>
+    rw [eval_blend]
+    exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos hw ihx)
+      (mul_nonpos_of_nonneg_of_nonpos (by linarith) ihy)
+
+theorem delete_uniform (n k : ℚ) (hn : 3<n) :
+    scaled n k = blend (k/n) (scaled (n-1) (k-1)) (scaled (n-1) k) := by
+  have h0 : n≠0 := by linarith
+  have h1 : n-1≠0 := by linarith
+  have h2 : n-2≠0 := by linarith
+  have h3 : n-3≠0 := by linarith
+  have h4 : n-1-1≠0 := by linarith
+  have h5 : n-1-2≠0 := by linarith
+  apply Count3.ext' <;> unfold scaled blend raw c₂ c₃ <;> dsimp <;>
+    field_simp [h0,h1,h2,h3,h4,h5] <;> ring
+
+theorem tv_match_first (S B : ℚ) (x : Count3)
+    (hx : mass x=1) (ha : x.p₀=target.p₀) (hb : x.p₁=target.p₁)
+    (ht : 0≤x.p₃) (hs : 1<S) :
+    tv target x = eval S B target-eval S B x := by
+  have E : target.p₂-x.p₂=x.p₃ := by
+    unfold mass at hx
+    norm_num [target] at ha hb ⊢
+    linarith only [hx,ha,hb]
+  have H : target.p₃=0 := rfl
+  have hs0 : S≠0 := by linarith
+  unfold tv eval
+  rw [ha,hb,E,H,sub_self,sub_self,abs_zero,zero_sub,abs_neg,abs_of_nonneg ht]
+  field_simp [hs0]
+  nlinarith only [congrArg (fun y : ℚ => y*(S-1)) E]
+
+/-- A synthetic chord supported at its exact two adjacent counts attains
+the total-variation optimum, without a numerical root or approximation. -/
+theorem exact_hull_tv (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
+    (hsl : (k:ℚ)-2≤(n:ℚ)-k) (x : Count3) (hx : UrnHull n x)
+    (ha : x.p₀=target.p₀) (hb : x.p₁=target.p₁) (hc : 0≤x.p₃)
+    (he : eval (slope n k) (offset n k) x=0)
+    (y : Count3) (hy : UrnHull n y) : tv target x≤tv target y := by
+  have h := slope_pos_bounds (n:ℚ) (k:ℚ)
+    (by exact_mod_cast hk) (sub_pos.mpr (by exact_mod_cast hs)) hsl
+  rw [tv_match_first _ _ _ (hull_mass n hn x hx) ha hb hc h.1,he,sub_zero]
+  have hm : mass target=1 := by norm_num [mass,target]
+  have hd := tv_dual _ _ target y h.1 h.2.1 h.2.2 hm (hull_mass n hn y hy)
+  have he' := hull_supporting n k hn hk hs hsl y hy
+  linarith
+
+
+def knotPoly (d s : ℚ) := 14*s^2+(42*d+28)*s-27*d*(d+1)
+
+theorem knot_mass_identity (d s : ℚ) (h : knotPoly d s=0) :
+    let x := raw (d+s+2) (s+1)
+    14*(x.p₁+x.p₂+x.p₃)=23*x.p₁ := by
+  dsimp
+  have E : let x := raw (d+s+2) (s+1)
+      14*(x.p₁+x.p₂+x.p₃)-23*x.p₁=(s+1)/6*knotPoly d s := by
+    unfold raw c₂ c₃ knotPoly; dsimp; ring
+  dsimp only at E
+  rw [h,mul_zero] at E
+  exact sub_eq_zero.mp E
+
+theorem zero_urn (n : ℚ) (hn : c₃ n≠0) : scaled n 0 = ⟨1,0,0,0⟩ := by
+  apply Count3.ext' <;> simp [scaled,raw,c₂,c₃, show n*(n-1)*(n-2)/6≠0 from hn]
+
+theorem raw_ratio0 (n k : ℚ) (hk : 0<k) (ha : 1<n-k) :
+    (raw n k).p₀ / (raw n k).p₁=(n-k-2)/(3*k) := by
+  have h1 : n-k≠0 := by linarith
+  have h2 : n-k-1≠0 := by linarith
+  unfold raw c₂ c₃; dsimp
+  field_simp [hk.ne',h1,h2]
+  ring
+
+theorem plateau_at_knot (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
+    (hle : s≤d) (hle' : d≤2*s) (h : knotPoly d s=0) :
+    let n := d+s+2
+    ∃ x, UrnHull n x ∧ UrnHull (n-1) x ∧
+      (∀ y, UrnHull n y → tv target x≤tv target y) ∧
+      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) := by
+  let n : ℕ := d+s+2
+  let k : ℕ := s+1
+  let c := scaled n k
+  let z := scaled n 0
+  let w := (63/160:ℚ)/c.p₁
+  let x := blend w c z
+  have hn : 3≤n := by omega
+  have hnk : k<n := by omega
+  have hnk' : k<n-1 := by omega
+  have hk : 2<k := by omega
+  have hnq : (3:ℚ)<n := by exact_mod_cast (show 3<n by omega)
+  have hkq : (2:ℚ)<k := by exact_mod_cast hk
+  have e : (n:ℚ)=(d:ℚ)+s+2 := by simp [n]
+  have ek : (k:ℚ)=(s:ℚ)+1 := by simp [k]
+  have H : 1<(n:ℚ)-k := by
+    have dd : (3:ℚ)≤d := by exact_mod_cast hd
+    linarith
+  have hp0 : 0<(n:ℚ)-k := by linarith
+  have hp1 : 0<(n:ℚ)-k-1 := by linarith
+  have hn0 : 0<(n:ℚ) := by linarith
+  have hn1 : 0<(n:ℚ)-1 := by linarith
+  have hn2 : 0<(n:ℚ)-2 := by linarith
+  have hn3 : 0<(n:ℚ)-3 := by linarith
+  have hk0 : 0<(k:ℚ) := by linarith
+  have hk1 : 0<(k:ℚ)-1 := by linarith
+  have hk2 : 0<(k:ℚ)-2 := by linarith
+  have hcN : 0<c₃ n := by unfold c₃; positivity
+  have hcn : 0<c₃ (n-1:ℕ) := by
+    rw [Nat.cast_sub (by omega : 1≤n), Nat.cast_one]
+    unfold c₃
+    have hh1 : 0<(n:ℚ)-1-1 := by linarith
+    have hh2 : 0<(n:ℚ)-1-2 := by linarith
+    positivity
+  have hcp : 0<c.p₁ := by unfold c scaled raw c₂; dsimp; positivity
+  have hcp3 : 0≤c.p₃ := by unfold c scaled raw c₃; dsimp; positivity
+  have hw : 0≤w := by dsimp [w]; positivity
+  have rawI := knot_mass_identity (d:ℚ) (s:ℚ) h
+  dsimp only at rawI
+  rw [←e,←ek] at rawI
+  have eqC : 14*(c.p₁+c.p₂+c.p₃)=23*c.p₁ := by
+    unfold c scaled
+    dsimp only
+    field_simp [hcN.ne']
+    linarith only [rawI]
+  have mc : mass c=1 := scaled_mass n k hcN.ne'
+  have b0 : c.p₀/c.p₁<(2:ℚ)/3 := by
+    have hraw : 0 < (raw n k).p₁ := by unfold raw c₂; dsimp; positivity
+    have RR := raw_ratio0 (n:ℚ) (k:ℚ) hk0 H
+    have hh : (c.p₀/c.p₁) = (raw n k).p₀/(raw n k).p₁ := by
+      unfold c scaled; dsimp only; field_simp [hraw.ne',hcN.ne']
+    rw [hh,RR]
+    have dk : (d:ℚ)≤2*(s:ℚ) := by exact_mod_cast hle'
+    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+    linarith only [dk,e,ek]
+  have hwc : w*c.p₁=63/160 := by dsimp [w]; field_simp
+  have rawBd : (1:ℚ)/c.p₁<(97:ℚ)/42 := by
+    rw [div_lt_iff₀ hcp]
+    have hb0 := (div_lt_iff₀ hcp).mp b0
+    unfold mass at mc
+    linarith
+  have hw' : w≤1 := by
+    have hpos := mul_lt_mul_of_pos_left rawBd (by norm_num : (0:ℚ)<63/160)
+    have he : w=(63/160:ℚ)*(1/c.p₁) := by dsimp [w]; ring
+    rw [he]
+    linarith only [hpos]
+  have ez : z=⟨1,0,0,0⟩ := zero_urn n hcN.ne'
+  have ezy : scaled (n-1:ℕ) 0=z := by
+    rw [zero_urn _ hcn.ne',ez]
+  have hx1 : x.p₁=target.p₁ := by simp [x,blend,ez,target,hwc]
+  have hx3 : 0≤x.p₃ := by simpa [x,blend,ez] using mul_nonneg hw hcp3
+  have hx0 : x.p₀=target.p₀ := by
+    have ha : w*(c.p₁+c.p₂+c.p₃)= (207:ℚ)/320 := by
+      have q := congrArg (fun a : ℚ => w*a) eqC
+      nlinarith only [q,hwc]
+    unfold mass at mc
+    have q := congrArg (fun a : ℚ => w*a) mc
+    dsimp [x,blend,target]
+    rw [show z.p₀=1 by rw [ez]]
+    nlinarith only [q,ha]
+  have hCn : UrnHull n c := UrnHull.row k (by omega)
+  have hZn : UrnHull n z := UrnHull.row 0 (by omega)
+  have hxn : UrnHull n x := UrnHull.mix w c z hw hw' hCn hZn
+  have hkN : (k:ℚ)-2≤(n:ℚ)-k := by
+    have hh : (s:ℚ)≤d := by exact_mod_cast hle
+    linarith
+  have hkn : (k:ℚ)-2≤((n-1:ℕ):ℚ)-k := by
+    rw [Nat.cast_sub (by omega : 1≤n), Nat.cast_one]
+    have hh : (s:ℚ)≤d := by exact_mod_cast hle
+    linarith
+  have eN : eval (slope n k) (offset n k) x=0 := by
+    dsimp only [x]
+    rw [eval_blend,
+      (urn_supporting n k k hn hk hnk hkN).2 (Or.inr (Or.inr rfl)),ez]
+    simp [eval]
+  let u : ℚ := (k:ℚ)/n
+  have hu : 0≤u := by dsimp [u]; positivity
+  have hu' : u≤1 := (div_le_one hn0).mpr (by exact_mod_cast hnk.le)
+  have del : c = blend u (scaled (n-1:ℕ) (k-1:ℕ)) (scaled (n-1:ℕ) k) := by
+    dsimp [c,u]
+    rw [Nat.cast_sub (by omega : 1≤n), Nat.cast_sub (by omega : 1≤k),Nat.cast_one]
+    exact delete_uniform n k hnq
+  have hcn' : UrnHull (n-1) c := by
+    rw [del]
+    exact UrnHull.mix u _ _ hu hu' (UrnHull.row (k-1) (by omega)) (UrnHull.row k (by omega))
+  have hzn' : UrnHull (n-1) z := by
+    rw [←ezy]; exact UrnHull.row 0 (by omega)
+  have hxn' : UrnHull (n-1) x := UrnHull.mix w c z hw hw' hcn' hzn'
+  have en : eval (slope (n-1:ℕ) k) (offset (n-1:ℕ) k) x=0 := by
+    have hnn : 3≤n-1 := by omega
+    dsimp only [x]
+    rw [eval_blend, ez,del,eval_blend,
+      (urn_supporting (n-1) k (k-1) hnn hk hnk' hkn).2 (Or.inr (Or.inl (by omega))),
+      (urn_supporting (n-1) k k hnn hk hnk' hkn).2 (Or.inr (Or.inr rfl))]
+    simp [eval]
+  exact ⟨x,hxn,hxn',fun y hy => exact_hull_tv n k hn hk hnk hkN x hxn hx0 hx1 hx3 eN y hy,
+    fun y hy => exact_hull_tv (n-1) k (by omega) hk hnk' hkn x hxn' hx0 hx1 hx3 en y hy⟩
+
+end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
+
+namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
+
+open D5.S3.Combinatorics.FacialRandomEmbeddings.UrnStrictConvexity
+
+theorem orbit_bounds (i : ℕ) :
+    3≤(pellKnot i).1 ∧ 2≤(pellKnot i).2 ∧
+    (pellKnot i).2≤(pellKnot i).1 ∧ (pellKnot i).1≤2*(pellKnot i).2 := by
+  cases i with
+  | zero => decide
+  | succ i => simp only [pellKnot]; omega
+
+/-- There is a single optimal three-count law for two consecutive
+arbitrarily large ambient sizes, obtained by exact sampling and deletion. -/
+theorem unbounded_exact_tv_plateaus (bound : ℕ) :
+    ∃ n x, bound≤n ∧ UrnHull n x ∧ UrnHull (n-1) x ∧
+      (∀ y, UrnHull n y → tv target x≤tv target y) ∧
+      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) := by
+  let ds := pellKnot bound
+  obtain ⟨hd,hs,hp,hq⟩ := orbit_bounds bound
+  have e : knotPoly ds.1 ds.2=0 := pell_zero bound
+  obtain ⟨x,hx⟩ := plateau_at_knot ds.1 ds.2 hd hs hp hq e
+  exact ⟨ds.1+ds.2+2,x,knotAmbient_ge bound,hx⟩
+
+#print axioms literal_scaled
+#print axioms delete_uniform
+#print axioms plateau_at_knot
+#print axioms unbounded_exact_tv_plateaus
+
+end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
