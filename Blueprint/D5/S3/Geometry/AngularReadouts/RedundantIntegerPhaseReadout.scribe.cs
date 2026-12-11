@@ -88,13 +88,13 @@ internal sealed class RedundantIntegerPhaseReadoutDocument : IScribeDocumentDefi
         var height = Ratio(cost, n);
         var reading = Ratio(D(1), n);
         return Disp(Seq(Begin, Grp(F.Id("aligned")),
-            Amp, Exists, Sp, u, Comma, v, Comma, Quad, s, Eq, u, Minus, v, Comma, Quad,
-            p, u, Plus, q, v, Eq, D(1), Comma, Quad, D(2), cost, Leq, Sp, n, Comma, Quad,
+            Amp, Exists, Sp, u, Comma, v, Comma, Quad, Sp, s, Eq, u, Minus, v, Comma, Quad, Sp,
+            p, u, Plus, q, v, Eq, D(1), Comma, Quad, Sp, D(2), cost, Leq, Sp, n, Comma, Quad, Sp,
             Abs(u), Plus, Abs(v), Eq, cost, Comma, RowBreak,
             Amp, cost, Eq, Min, Sp, OpenBrace, Abs(a), Plus, Abs(b), Mid, Sp,
             p, a, Plus, q, b, Eq, D(1), CloseBrace, Comma, RowBreak,
             Amp, cost, Eq, LeastMetric(MaxPair(Norm(Seq(p, x)), Norm(Seq(q, x)))), Comma, RowBreak,
-            Amp, w, Eq, Phase(height), Neq, Sp, D(0), Comma, Quad, Norm(w), Eq, height, Comma, Quad,
+            Amp, w, Eq, Phase(height), Neq, Sp, D(0), Comma, Quad, Sp, Norm(w), Eq, height, Comma, Quad, Sp,
             Norm(Seq(p, w)), Eq, Norm(Seq(q, w)), Eq, reading,
             End, Grp(F.Id("aligned"))));
     }
@@ -111,8 +111,8 @@ internal sealed class RedundantIntegerPhaseReadoutDocument : IScribeDocumentDefi
             Comma, RowBreak,
             Amp, D(3), Eq, Min, Sp, OpenBrace, Abs(a), Plus, Abs(b), Plus, Abs(c), Mid, Sp,
             D(3), a, Plus, D(5), b, Plus, D(7), c, Eq, D(1), CloseBrace, Comma, RowBreak,
-            Amp, w, Eq, Phase(lift), Neq, Sp, D(0), Comma, Quad, Norm(w), Eq, lift, Comma, Quad,
-            Norm(Seq(D(3), w)), Eq, fifth, Comma, Quad, Norm(Seq(D(5), w)), Eq, D(0), Comma, Quad,
+            Amp, w, Eq, Phase(lift), Neq, Sp, D(0), Comma, Quad, Sp, Norm(w), Eq, lift, Comma, Quad, Sp,
+            Norm(Seq(D(3), w)), Eq, fifth, Comma, Quad, Sp, Norm(Seq(D(5), w)), Eq, D(0), Comma, Quad, Sp,
             Norm(Seq(D(7), w)), Eq, fifth,
             End, Grp(F.Id("aligned"))));
     }
