@@ -40,13 +40,25 @@ private def peval {n : ℕ} (p : PExpr n) (h : Fin n → ℤ) : ℤ :=
   | .add a b => peval a h + peval b h
   | .mul a b => peval a h * peval b h
 
+private theorem peval_const {n : ℕ} (a : ℕ) (h : Fin n → ℤ) :
+    peval (.c a) h = (a : ℤ) := rfl
+
+private theorem peval_var {n : ℕ} (i : Fin n) (h : Fin n → ℤ) :
+    peval (.x i) h = h i := rfl
+
+private theorem peval_add {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
+    peval (.add a b) h = peval a h + peval b h := rfl
+
+private theorem peval_mul {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
+    peval (.mul a b) h = peval a h * peval b h := rfl
+
 private theorem peval_nonneg {n : ℕ} (p : PExpr n)
     (h : Fin n → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ peval p h := by
   induction p with
-  | c a => exact Int.natCast_nonneg a
-  | x i => exact hh i
-  | add a b ha hb => exact add_nonneg ha hb
-  | mul a b ha hb => exact mul_nonneg ha hb
+  | c a => rw [peval_const]; exact Int.natCast_nonneg a
+  | x i => rw [peval_var]; exact hh i
+  | add a b ha hb => rw [peval_add]; exact add_nonneg ha hb
+  | mul a b ha hb => rw [peval_mul]; exact mul_nonneg ha hb
 
 private def q (n : ℕ) : ℤ := (Nat.choose (2 * n) n : ℤ) * 4 ^ (18 - n)
 
@@ -108,18 +120,6 @@ load_positive_polynomials 3009839181726039755
 
 private theorem peval_zero {n : ℕ} (h : Fin n → ℤ) :
     peval (.c 0) h = 0 := rfl
-
-private theorem peval_const {n : ℕ} (a : ℕ) (h : Fin n → ℤ) :
-    peval (.c a) h = (a : ℤ) := rfl
-
-private theorem peval_var {n : ℕ} (i : Fin n) (h : Fin n → ℤ) :
-    peval (.x i) h = h i := rfl
-
-private theorem peval_add {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
-    peval (.add a b) h = peval a h + peval b h := rfl
-
-private theorem peval_mul {n : ℕ} (a b : PExpr n) (h : Fin n → ℤ) :
-    peval (.mul a b) h = peval a h * peval b h := rfl
 
 attribute [local irreducible] peval
 
