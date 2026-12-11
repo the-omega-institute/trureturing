@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2609.31489v1
 claim: "Version 1, §4.2, printed p. 14 asks for the ranges of the code dimension and minimum weight after Theorem 4.6. Version 2 retains the code definition and omits the question."
 strata_touched:
   - D5/S3/Arith/Additive/HouZhaoTernaryPlaneRange
+  - D5/S3/Arith/Additive/HouZhaoFirstOrderRange
 license: citation-only
 triage: anchor
 ---
@@ -25,3 +26,7 @@ In (1.1), sum-freedom of order $s$ means that the sum of $f$ on every affine $s$
 ## Ternary-plane scope
 
 At $(q,n,s)=(3,2,1)$ the Reed–Muller block is the evaluation span of $1,x,y$. The remaining rows are the two output coordinates of the map. The question in the fixed case concerns all first-order sum-free maps, including those with redundant parity rows. The parameter pair consists of the dimension of this original nine-coordinate kernel and the minimum Hamming weight of a nonzero word in it. The related dimension and minimum-weight dossiers share this source. [Ternary-plane range dossier](../../Problems/hou-zhao-2026-ternary-plane-code-range.md)
+
+## Ternary first-order scope
+
+For $q=3$ and $s=1$, the first-order Reed–Muller block is the evaluation span of the constant and all input coordinates. With the $n$ output-coordinate rows this gives the original parity kernel on $3^n$ positions. For every $n\ge 2$, the attainable minimum weights over all first-order sum-free maps are exactly four and five in the extended naturals. For every natural $n$ and every map, minimum weight at least five forces kernel dimension $3^n-2n-1$ with natural-number subtraction. The threshold includes infinity for the zero code. [Ternary first-order distance-range dossier](../../Problems/hou-zhao-2026-ternary-first-order-distance-range.md)

@@ -204,7 +204,7 @@ private theorem sum_support {A : Type} [AddCommMonoid A] (w : Point → K)
   apply hzero
   simpa using hp
 
-private theorem three_coefficients :
+theorem three_coefficients :
     ∀ a b c : K, a ≠ 0 → b ≠ 0 → c ≠ 0 → a + (b + c) = 0 → a = b ∧ a = c := by
   decide
 
@@ -212,7 +212,7 @@ private theorem third_point :
     ∀ x y z : Point, x + (y + z) = 0 → x + (2 : K) • (y - x) = z := by
   decide
 
-private theorem ternary_univ : (Finset.univ : Finset K) = {0, 1, 2} := by decide
+theorem ternary_univ : (Finset.univ : Finset K) = {0, 1, 2} := by decide
 
 private theorem line_sum_ne_zero {h : Point → Point} (hh : SumFree 1 h)
     {x y z : Point} (hxy : x ≠ y) (hz : x + (y + z) = 0) :
