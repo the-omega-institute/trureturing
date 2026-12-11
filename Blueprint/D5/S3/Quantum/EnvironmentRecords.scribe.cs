@@ -2715,6 +2715,37 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector "
                     + "completing three maximally entangled vectors is itself maximally entangled. "
                     + "The exact score in the strict regimes remains open. The proof is in request #1354.")))),
+            new DocumentBlock.Section(H("Finite calibration by maximally imaginary probes"), Blocks(
+                Paragraph(Text(
+                    "Tong, Zheng, Wu and Wu study freezing of unified conjugate divergence "
+                    + "under real channels. At its maximum the output support is orthogonal "
+                    + "to its complex conjugate. Preserving this property for every pure "
+                    + "maximizer is equivalent to scalar symmetric Kraus cross-products. "
+                    + "Diagonalizing their Kraus Gram matrix identifies the preserving "
+                    + "channels with real orthogonal multiplications.")),
+                Paragraph(Text(
+                    "Two explicit pure probes certify this property for square qutrit "
+                    + "channels and force an orthogonal conjugation. The probes leave a "
+                    + "single traceless direction in the symmetric Kraus products. The "
+                    + "determinant-square identity and trace preservation exclude that "
+                    + "direction. Pinching onto one probe's real plane gives the one-probe "
+                    + "counterexample.")),
+                Paragraph(Text(
+                    "For input dimension d and output dimension at least 2d−2, the "
+                    + "sharp count is the ceiling of half the dimension of the traceless "
+                    + "real symmetric d-by-d matrices. Pairs of test directions span that "
+                    + "space, and a channel with two orthogonal output flags defeats any "
+                    + "smaller test family. The Tong et al. Library entry gives both proofs "
+                    + "and the classical Hurwitz–Radon attribution for Kraus rank. "
+                    + "Request #1986 records the formalization target.")),
+                Paragraph(Text(
+                    "For the source's block-pure X-state tests, block pinching refutes "
+                    + "the full-channel unitarity conclusion in dimensions with more "
+                    + "than one block. The exact replacement is an orthogonal block "
+                    + "permutation composed with multiplication of each off-block "
+                    + "matrix entry by a real Gram correlation. The source tests "
+                    + "determine the within-block action and leave these correlations "
+                    + "undetermined.")))),
             new DocumentBlock.Section(H("Global optimality of recursive geometric erasure in nonrotating BTZ"), Blocks(
                 Paragraph(Text(
                     "Chakraborty, Kibe, Mukhopadhyay and Pinochet conjectured that the "

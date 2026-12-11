@@ -856,7 +856,7 @@ private theorem weakOuterEdge_matches_hessian {α s g : ℝ} (hg : g ∈ Ioo (0:
   simp only [one_pow, inv_one, one_mul, one_div, div_one, sub_sub_cancel]
   ring
 
-private theorem fourthRoot_pow_four {x : ℝ} (hx : 0 ≤ x) :
+theorem fourthRoot_pow_four {x : ℝ} (hx : 0 ≤ x) :
     (Real.sqrt (Real.sqrt x))^4 = x := by
   change (Real.sqrt (Real.sqrt x))^(2*2) = x
   rw [pow_mul, Real.sq_sqrt (Real.sqrt_nonneg x), Real.sq_sqrt hx]

@@ -516,6 +516,13 @@ worktree-resume-manifest:
 worktree-legacy-backend-tools: | install-tools
 endif
 
+.PHONY: deposit-proof-edges
+deposit-proof-edges: export PROOF_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
+deposit-proof-edges: export PROOF_MODULE := $(value MODULE)
+deposit-proof-edges: export PROOF_JSON := $(value OUT_JSON)
+deposit-proof-edges:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"
+
 .PHONY: worktree-maintenance-status
 worktree-maintenance-status:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
@@ -778,10 +785,3 @@ clean-lanes:
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.' >/dev/null || :; \
 	exit "$$status"
 endif
-
-# Prime slab operators are maintained in the sibling experiments checkout.
-EXPERIMENTS_ROOT ?= $(CURDIR)/../trureturing-experiments
-.PHONY: prime-slab-cpu prime-slab-cpu-test prime-slab-cpu-mutation-test
-prime-slab-cpu prime-slab-cpu-test prime-slab-cpu-mutation-test: export SLAB_EXPERIMENT_ROOT := $(EXPERIMENTS_ROOT)
-prime-slab-cpu prime-slab-cpu-test prime-slab-cpu-mutation-test:
-	@$(MAKE) --no-print-directory -f "$$SLAB_EXPERIMENT_ROOT/tools/prime-slab.mk" HERE="$$SLAB_EXPERIMENT_ROOT/tools" $@
