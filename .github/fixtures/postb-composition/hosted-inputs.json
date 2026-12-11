@@ -1,0 +1,23 @@
+{
+  "archive": {
+    "host": "7e8f550901d25e17307f7c53ee7955b5c77a4646",
+    "package": "v0.1.1-pr.424.410.gce0e0d35e71c",
+    "source": "ce0e0d35e71ce3cb2d42d2e5d04c81d333865fde",
+    "sha256": "30b86d02beb3b9efadadae303a9b0b51784840c5d1b67019ff229ad2715ad381",
+    "asset": 866204673
+  },
+  "guides": {
+    "macos-26": {
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48522409477/job/149068294448",
+      "artifact": 16392492706,
+      "digest": "sha256:a93f2371547c2a840692243ef57ab807acfde5437dc1e3d4d0f98df508d9d691",
+      "conclusion": "success"
+    },
+    "ubuntu-24.04-arm": {
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48522409477/job/149068293951",
+      "artifact": 16392599392,
+      "digest": "sha256:efb96c12e45986f3504670d2097860e63f75d5e2a2084929cc111e75c86c92aa",
+      "conclusion": "success"
+    }
+  }
+}
