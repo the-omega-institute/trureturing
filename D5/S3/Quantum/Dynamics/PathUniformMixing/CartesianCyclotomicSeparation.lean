@@ -25,7 +25,7 @@ open PrimePowerRelations (PathIndex frequency root_pair_eq_frequency)
 @[expose] public noncomputable def cyclotomicSubfield (b : ℕ) : IntermediateField ℚ ℂ :=
   ℚ⟮Complex.exp (2 * Real.pi * Complex.I / b)⟯
 
-private theorem minpoly_natDegree_of_coprime {m b : ℕ} (hm : 0 < m) (hb : 0 < b)
+public theorem minpoly_natDegree_of_coprime {m b : ℕ} (hm : 0 < m) (hb : 0 < b)
     (hcop : m.Coprime b) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) :
     (minpoly (cyclotomicSubfield b) ζ).natDegree = m.totient := by
   let η := Complex.exp (2 * Real.pi * Complex.I / b)
