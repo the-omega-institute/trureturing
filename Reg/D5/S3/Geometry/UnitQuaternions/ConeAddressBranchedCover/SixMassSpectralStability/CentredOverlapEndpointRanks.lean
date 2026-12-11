@@ -12,18 +12,19 @@ open LeanInformationAudit Matrix
 
 noncomputable section
 
-structure Readings where
-  x : ℝ
-  y : ℝ
-  z : ℝ
-  α : ℝ
-  β : ℝ
-  γ : ℝ
+abbrev Readings := Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, ℝ
+
+private abbrev xCoord (p : Readings) : ℝ := p.1
+private abbrev yCoord (p : Readings) : ℝ := p.2.1
+private abbrev zCoord (p : Readings) : ℝ := p.2.2.1
+private abbrev alphaCoord (p : Readings) : ℝ := p.2.2.2.1
+private abbrev betaCoord (p : Readings) : ℝ := p.2.2.2.2.1
+private abbrev gammaCoord (p : Readings) : ℝ := p.2.2.2.2.2
 
 private abbrev rankSignature := signature Readings (fun _ => ℕ) (fun _ => Prop)
 
 private def possibleRank (p : Readings) : ℕ → Prop :=
-  RealizesReadoutRank p.x p.y p.z p.α p.β p.γ
+  RealizesReadoutRank (xCoord p) (yCoord p) (zCoord p) (alphaCoord p) (betaCoord p) (gammaCoord p)
 
 private def actual : Realization rankSignature :=
   realize rankSignature (fun _ => possibleRank) (fun e => nomatch e)
@@ -46,7 +47,7 @@ private abbrev arena : Arena where
 private def reference : Readings := ⟨1/4,1/4,1/2,1,1,1⟩
 
 private theorem reference_boundary :
-    reference.z = 2 * Real.sqrt (reference.x*reference.y) := by
+    (zCoord reference) = 2 * Real.sqrt ((xCoord reference)*(yCoord reference)) := by
   norm_num [reference, show Real.sqrt (1/16 : ℝ) = 1/4 by
     rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num]
 
@@ -77,7 +78,7 @@ private theorem reference_attainable : possibleRank reference 1 := by
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have result := h reference.x reference.y reference.z reference.α reference.β reference.γ
+  have result := h (xCoord reference) (yCoord reference) (zCoord reference) (alphaCoord reference) (betaCoord reference) (gammaCoord reference)
     (by norm_num [reference]) (by norm_num [reference]) reference_boundary (by norm_num [reference])
     ⟨1,reference_attainable⟩
   exact (result.2.1 (by norm_num [reference]) 1).2 (by norm_num)
@@ -86,8 +87,8 @@ private theorem reference_observed : possibleRank reference 1 ≠ possibleRank r
   intro equal
   have evidence := reference_attainable
   rw [equal] at evidence
-  have result := centred_overlap_endpoint_density_ranks reference.x reference.y reference.z
-    reference.α reference.β reference.γ (by norm_num [reference]) (by norm_num [reference])
+  have result := centred_overlap_endpoint_density_ranks (xCoord reference) (yCoord reference) (zCoord reference)
+    (alphaCoord reference) (betaCoord reference) (gammaCoord reference) (by norm_num [reference]) (by norm_num [reference])
     reference_boundary (by norm_num [reference]) ⟨1,reference_attainable⟩
   have tooHigh := ((result.2.1 (by norm_num [reference]) 5).1 evidence).2
   omega

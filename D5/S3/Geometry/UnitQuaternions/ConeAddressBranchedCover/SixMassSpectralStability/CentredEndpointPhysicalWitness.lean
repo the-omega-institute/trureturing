@@ -37,9 +37,6 @@ private def rowOuter (u : K → ℂ) : Matrix K K ℂ := vecMulVec (star u) u
 private theorem rowOuter_psd (u : K → ℂ) : (rowOuter u).PosSemidef :=
   Matrix.posSemidef_vecMulVec_star_self u
 
-private theorem rowOuter_rank (u : K → ℂ) : (rowOuter u).rank ≤ 1 :=
-  Matrix.rank_vecMulVec_le (star u) u
-
 /-- The Hilbert–Schmidt pairing of two row outer products is the squared
 modulus of the original Gram entry. -/
 private theorem rowOuter_pair (u v : K → ℂ) :
@@ -75,9 +72,6 @@ variable {K : Type*} [Fintype K]
 private def rawSide (F : Factor K) (s : Fin 2) : SideFrame K :=
   ∑ i : Corner, rowOuter (F (s,i))
 
-private theorem rawSide_pos (F : Factor K) (s : Fin 2) : (rawSide F s).PosSemidef :=
-  posSemidef_sum _ (fun _ _ => rowOuter_psd _)
-
 private theorem gram_entry (F : Factor K) (i j : Address) :
     (F * Fᴴ) i j = F i ⬝ᵥ star (F j) := by
   simp [Matrix.mul_apply, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply]
@@ -95,12 +89,6 @@ private theorem side_pair_block (F : Factor K) (s t : Fin 2) :
   intro j _
   simp only [Matrix.submatrix_apply]
   rw [rowOuter_pair, gram_entry]
-
-private theorem rawSide_frob (F : Factor K) (s : Fin 2) :
-    RHLinalg.frobSq (rawSide F s) = blockRaw (F * Fᴴ) s s := by
-  change (((rawSide F s)ᴴ * rawSide F s).trace).re = _
-  rw [(rawSide_pos F s).isHermitian.eq]
-  exact side_pair_block F s s
 
 omit [Fintype K] in
 private theorem rawSide_total (F : Factor K) :
