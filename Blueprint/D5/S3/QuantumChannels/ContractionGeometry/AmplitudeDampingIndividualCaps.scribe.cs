@@ -14,6 +14,7 @@ internal sealed class AmplitudeDampingIndividualCapsDocument : IScribeDocumentDe
         LibraryNoteRef.Create("D5/L/HilbertOperators/oleyniketal2024signalstates");
 
     private static Formula A => F.Id("a");
+    private static Formula Floor(byte i) => Seq(F.Id("c"), Underscore, D(i));
     private static Formula Input => F.Id("d");
     private static Formula Tilt => F.Id("t");
     private static Formula Out => F.Id("D");
@@ -30,6 +31,15 @@ internal sealed class AmplitudeDampingIndividualCapsDocument : IScribeDocumentDe
     private static Formula And(Formula x, Formula y) => Seq(x, Sp, Land, Sp, y);
     private static Formula Both(Formula x, Formula y) => Seq(Open, x, Sp, Iff, Sp, y, Close);
     private static Formula Arrow(Formula x, Formula y) => Seq(Open, x, Sp, Rightarrow, Sp, y, Close);
+    private static Formula OnDomain(Formula conclusion, bool boundedFloors)
+    {
+        Formula FloorRange(byte i) => boundedFloors
+            ? Seq(D(0), Sp, Leq, Sp, Floor(i), Sp, Leq, Sp, D(1))
+            : Seq(D(0), Sp, Leq, Sp, Floor(i));
+        var retention = Seq(D(0), Sp, Leq, Sp, A, Sp, Leq, Sp, D(1));
+        return Seq(Open, And(retention, And(FloorRange(1), FloorRange(2))), Close,
+            Sp, Rightarrow, Sp, Open, conclusion, Close);
+    }
     private static Formula Dist(Formula r, Formula s) => Apply(Delta, r, Comma, s);
     private static Formula Image(Formula r) => Apply(Seq(F.Id("F"), Underscore, A), r);
     private static Formula ActualOutput => Dist(Image(R), Image(S));
@@ -71,7 +81,8 @@ internal sealed class AmplitudeDampingIndividualCapsDocument : IScribeDocumentDe
         H("Amplitude Damping under Individual Excitation Caps"),
         Blocks(
             Theorem("amplitude-damping-individual-joint-iff", "amplitude_damping_individual_joint_iff",
-                "Joint attainment by a midpoint floor depending on the axial tilt", Midpoint,
+                "Joint attainment by a midpoint floor depending on the axial tilt",
+                OnDomain(Midpoint, boundedFloors: false),
                 AssessedProvenance.FromRepo(),
                 Paragraph(Text("In the amplitude-damping model of Quantum Geometry Section 4.2.2, "
                     + "an excitation population at most half of one minus the preparation floor "
@@ -87,10 +98,13 @@ internal sealed class AmplitudeDampingIndividualCapsDocument : IScribeDocumentDe
                     + "supplies a pair, which can be swapped to recover the given labels.")),
                 Paragraph(Text("The midpoint cannot exceed one minus t. Up to tilt d squared "
                     + "the perpendicular slice of the lens gives an additional squared inequality. "
-                    + "At tilt d squared the two bounds coincide. The squared form also applies "
-                    + "at zero and unit input distance without division."))),
+                    + "At tilt d squared and positive input distance the two bounds coincide. "
+                    + "At zero input distance the tilt is zero, the squared inequality reads "
+                    + "zero at most zero, and the remaining cap is C at most one. The squared "
+                    + "form also applies at unit input distance without division."))),
             Theorem("amplitude-damping-individual-chord-iff", "amplitude_damping_individual_chord_iff",
-                "Feasibility and the full closed-form tilt and distance graph", Graph,
+                "Feasibility and the full closed-form tilt and distance graph",
+                OnDomain(Graph, boundedFloors: true),
                 AssessedProvenance.FromRepo(),
                 Paragraph(Text("Both preparation floors are between zero and one. "
                     + "Write q for d squared and R(x) for the transverse slice radius "
@@ -120,7 +134,7 @@ internal sealed class AmplitudeDampingIndividualCapsDocument : IScribeDocumentDe
                     + "over two, zero, and one half, it gives tilt one quarter."))),
             Theorem("amplitude-damping-individual-distance-interval",
                 "amplitude_damping_individual_distance_interval",
-                "Sharp output interval and exact equality cases", Interval,
+                "Sharp output interval and exact equality cases", OnDomain(Interval, boundedFloors: true),
                 AssessedProvenance.FromRepo(Energy, Equator),
                 Paragraph(Text("The affine damping law is continuous and decreases with the "
                     + "absolute axial tilt. Partial damping makes the decrease strict, so the "

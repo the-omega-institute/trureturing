@@ -18,7 +18,6 @@ namespace D5.S3.QuantumChannels.ContractionGeometry.AmplitudeDampingIndividualCa
 open AmplitudeDampingDistanceInterval
 open D5.S3.Quantum.Foundation.FiniteStateChannel (DensityState)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance
-open D5.S3.Quantum.Information.ActualPureQubitCostInfimum (bloch)
 
 noncomputable section
 
@@ -145,15 +144,7 @@ theorem amplitude_damping_individual_joint_iff (a d c₁ c₂ t D : ℝ)
     obtain ⟨hd₀, hf, -, hT, hval⟩ := (amplitude_damping_chord_iff a d C t D ha₀ ha₁ (hc ht₀)).1
       ⟨r, s, hd, (caps r s ht).1 (Or.inl hp), ht, hD⟩
     have hd₁ : d ≤ 1 := by nlinarith [sq_nonneg C]
-    have htd : t ≤ d := hT.trans (by
-      unfold axialLimit
-      split_ifs with h₁ h₂
-      · exact le_rfl
-      · linarith
-      · have hρ : 0 ≤ 1 - d ^ 2 := by nlinarith [sq_nonneg C]
-        have hs : Real.sqrt (1 - C ^ 2 / (1 - d ^ 2)) ≤ 1 :=
-          (Real.sqrt_le_iff).2 ⟨by norm_num, by linarith [div_nonneg (sq_nonneg C) hρ]⟩
-        simpa using mul_le_mul_of_nonneg_left hs hd₀)
+    have htd : t ≤ d := hT.trans (axialLimit_bounds (hc ht₀) hd₀ hf).2
     obtain ⟨hcap, hpoly⟩ := (axial_scalar hd₀ hd₁ (hc ht₀) ht₀ htd).1 ⟨hf, hT⟩
     exact ⟨hd₀, hd₁, ht₀, htd, hcap, hpoly, hval⟩
   · rintro ⟨hd₀, hd₁, ht₀, htd, hcap, hpoly, hval⟩
@@ -463,16 +454,8 @@ private theorem output_le {a d x y : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1)
 private theorem output_eq {a d x y : ℝ} (ha₀ : 0 < a) (ha₁ : a < 1)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hxd : x ≤ d) (hyd : y ≤ d) :
     chordOutput a d x = chordOutput a d y ↔ x = y := by
-  have hs {t : ℝ} (ht : 0 ≤ t) (htd : t ≤ d) :
-      0 ≤ a * d ^ 2 - a * (1 - a) * t ^ 2 := by
-    have ht' := (sq_le_sq₀ ht (ht.trans htd)).2 htd
-    nlinarith only [mul_nonneg ha₀.le (sub_nonneg.mpr ht'), mul_nonneg (sq_nonneg a) (sq_nonneg t)]
-  refine ⟨fun H => ?_, fun H => H ▸ rfl⟩
-  have he := congrArg (fun z : ℝ => z ^ 2) H
-  simp only [chordOutput, Real.sq_sqrt (hs hx hxd), Real.sq_sqrt (hs hy hyd)] at he
-  have hz : a * (1 - a) * x ^ 2 = a * (1 - a) * y ^ 2 := by linarith
-  have heq := mul_left_cancel₀ (mul_pos ha₀ (sub_pos.mpr ha₁)).ne' hz
-  exact le_antisymm ((sq_le_sq₀ hx hy).1 heq.le) ((sq_le_sq₀ hy hx).1 heq.ge)
+  rw [le_antisymm_iff, output_le_iff ha₀ ha₁ hx hxd hy hyd,
+    output_le_iff ha₀ ha₁ hy hyd hx hxd, and_comm, ← le_antisymm_iff]
 
 /-- Every output distance in the sharp interval occurs. With partial damping the two
 endpoint equalities hold exactly at the corresponding extremal tilts. With full or

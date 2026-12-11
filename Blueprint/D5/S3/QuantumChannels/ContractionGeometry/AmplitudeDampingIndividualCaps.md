@@ -6,7 +6,7 @@ Exact amplitude-damping distances under separate excitation caps on two qubit pr
 
 **Theorem 1.1 (Joint attainment by a midpoint floor depending on the axial tilt).**
 
-$$((\exists r,s, \Delta(r,s)=d \land P(r,s) \land t(r,s)=t \land \Delta(F_a(r),F_a(s))=D) \iff 0 \leq d \leq 1 \land 0 \leq t \leq d \land C \leq 1-t \land (t \leq q \Rightarrow qC^2\leq(1-q)(q-t^2)) \land D=Q(a,d,t))$$
+$$(0 \leq a \leq 1 \land 0 \leq c_1 \land 0 \leq c_2) \Rightarrow (((\exists r,s, \Delta(r,s)=d \land P(r,s) \land t(r,s)=t \land \Delta(F_a(r),F_a(s))=D) \iff 0 \leq d \leq 1 \land 0 \leq t \leq d \land C \leq 1-t \land (t \leq q \Rightarrow qC^2\leq(1-q)(q-t^2)) \land D=Q(a,d,t)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumChannels/ContractionGeometry/AmplitudeDampingIndividualCaps.amplitude_damping_individual_joint_iff` (`✓ std3`). ∎
 
@@ -16,11 +16,11 @@ $$((\exists r,s, \Delta(r,s)=d \land P(r,s) \land t(r,s)=t \land \Delta(F_a(r),F
 
 In the amplitude-damping model of Quantum Geometry Section 4.2.2, an excitation population at most half of one minus the preparation floor is equivalent to a Bloch height at least that floor. P denotes the two individual population inequalities, and r and s range over qubit density states. Delta denotes trace distance. The map F sub a is amplitude damping with retention a between zero and one, and Q is its chord-output function. The trace-one relation makes the absolute population difference equal to the axial half-chord t. Assign the higher state to the stricter floor h and the lower state to the other floor b. The midpoint floor C is the larger of h minus t and b plus t, and q is d squared. Realizing this midpoint floor via the pair-average chord theorem supplies a pair, which can be swapped to recover the given labels.
 
-The midpoint cannot exceed one minus t. Up to tilt d squared the perpendicular slice of the lens gives an additional squared inequality. At tilt d squared the two bounds coincide. The squared form also applies at zero and unit input distance without division.
+The midpoint cannot exceed one minus t. Up to tilt d squared the perpendicular slice of the lens gives an additional squared inequality. At tilt d squared and positive input distance the two bounds coincide. At zero input distance the tilt is zero, the squared inequality reads zero at most zero, and the remaining cap is C at most one. The squared form also applies at unit input distance without division.
 
 **Theorem 1.2 (Feasibility and the full closed-form tilt and distance graph).**
 
-$$((\exists r,s, \Delta(r,s)=d \land P(r,s) \land t(r,s)=t \land \Delta(F_a(r),F_a(s))=D) \iff Feasible(d) \land L \leq t \leq U \land D=Q(a,d,t))$$
+$$(0 \leq a \leq 1 \land 0 \leq c_1 \leq 1 \land 0 \leq c_2 \leq 1) \Rightarrow (((\exists r,s, \Delta(r,s)=d \land P(r,s) \land t(r,s)=t \land \Delta(F_a(r),F_a(s))=D) \iff Feasible(d) \land L \leq t \leq U \land D=Q(a,d,t)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumChannels/ContractionGeometry/AmplitudeDampingIndividualCaps.amplitude_damping_individual_chord_iff` (`✓ std3`). ∎
 
@@ -36,7 +36,7 @@ At zero input distance the two tilts coincide at zero. At unit input distance bo
 
 **Theorem 1.3 (Sharp output interval and exact equality cases).**
 
-$$((\exists r,s, \Delta(r,s)=d \land P(r,s) \land \Delta(F_a(r),F_a(s))=D) \iff Feasible(d) \land Q(a,d,U) \leq D \leq Q(a,d,L)) \land (\forall r,s, (\Delta(r,s)=d \land P(r,s) \Rightarrow (0 < a < 1 \Rightarrow (\Delta(F_a(r),F_a(s))=Q(a,d,U) \iff t(r,s)=U) \land (\Delta(F_a(r),F_a(s))=Q(a,d,L) \iff t(r,s)=L)) \land (a=0 \Rightarrow \Delta(F_a(r),F_a(s))=0) \land (a=1 \Rightarrow \Delta(F_a(r),F_a(s))=d)))$$
+$$(0 \leq a \leq 1 \land 0 \leq c_1 \leq 1 \land 0 \leq c_2 \leq 1) \Rightarrow (((\exists r,s, \Delta(r,s)=d \land P(r,s) \land \Delta(F_a(r),F_a(s))=D) \iff Feasible(d) \land Q(a,d,U) \leq D \leq Q(a,d,L)) \land (\forall r,s, (\Delta(r,s)=d \land P(r,s) \Rightarrow (0 < a < 1 \Rightarrow (\Delta(F_a(r),F_a(s))=Q(a,d,U) \iff t(r,s)=U) \land (\Delta(F_a(r),F_a(s))=Q(a,d,L) \iff t(r,s)=L)) \land (a=0 \Rightarrow \Delta(F_a(r),F_a(s))=0) \land (a=1 \Rightarrow \Delta(F_a(r),F_a(s))=d))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumChannels/ContractionGeometry/AmplitudeDampingIndividualCaps.amplitude_damping_individual_distance_interval` (`✓ std3`). ∎
 
