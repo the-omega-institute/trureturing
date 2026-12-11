@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - installed-scribe-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'installed-scribe-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,44 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  installed-scribe-fixed:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.suite == 'installed-scribe-fixed' && github.ref == 'refs/heads/integration-ci-installed-scribe-fixed-fbfd571f7cec'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Select the actual candidate under the workflow controller
+        run: |
+          cp .github/fixtures/installed-scribe-fixed/qualify_host.py "$RUNNER_TEMP/"
+          git checkout --quiet --detach '07510bdf9da6140641d357046f0626e0272505d8'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {global-json-file: global.json}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the host project command and roll back its Admission profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$RUNNER_TEMP/qualify_host.py" '07510bdf9da6140641d357046f0626e0272505d8' 'Scribe'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: installed-scribe-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/scribe-installed
           if-no-files-found: error
