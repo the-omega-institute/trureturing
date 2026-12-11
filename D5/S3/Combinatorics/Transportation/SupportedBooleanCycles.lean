@@ -171,7 +171,7 @@ private theorem flip_pattern (w : Cycle R C) (M B : Table R C)
     · simp [flip, cells, h, (hr a b h).1, (hr a b h).2]
     · simp [flip, cells, h, (hb a b h).1, (hb a b h).2]
 
-private theorem flip_margins (w : Cycle R C) (M B : Table R C)
+theorem flip_margins (w : Cycle R C) (M B : Table R C)
     (hp : ∀ i, M (w.row i) (w.col i) = true ∧ B (w.row i) (w.col i) = false ∧
       M (w.row i) (w.col (finRotate w.k i)) = false ∧
       B (w.row i) (w.col (finRotate w.k i)) = true) : SameMargins (flip w M) M := by
