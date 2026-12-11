@@ -2,8 +2,8 @@ using static StrataLint.Scribe.DefinitionDsl;
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.BinaryFiberSwitches;
 internal sealed class ClassificationDocument : IScribeDocumentDefinition
 {
-    private static readonly LibraryNoteRef Hara = LibraryNoteRef.Create("D5/L/Combinatorics/hara2009connecting");
-    private static readonly LibraryNoteRef Aoki = LibraryNoteRef.Create("D5/L/Combinatorics/aoki2005markov");
+    private static readonly LibraryNoteRef Hara = LibraryNoteRef.Create("D5/L/Algebra/hara2009connecting");
+    private static readonly LibraryNoteRef Aoki = LibraryNoteRef.Create("D5/L/Algebra/aoki2005markov");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For arbitrary finite row and column types U and V in independent universes and arbitrary allowed cells E, every binary fiber with fixed individual labeled margins is connected by strict supported checkerboard rectangle switches if and only if the tagged bipartite support has no induced simple cycle of length at least six.", H("Classification"), Blocks(

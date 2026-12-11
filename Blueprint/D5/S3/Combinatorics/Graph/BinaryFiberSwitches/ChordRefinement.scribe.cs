@@ -2,8 +2,8 @@ using static StrataLint.Scribe.DefinitionDsl;
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.BinaryFiberSwitches;
 internal sealed class ChordRefinementDocument : IScribeDocumentDefinition
 {
-    private static readonly LibraryNoteRef Hara = LibraryNoteRef.Create("D5/L/Combinatorics/hara2009connecting");
-    private static readonly LibraryNoteRef Aoki = LibraryNoteRef.Create("D5/L/Combinatorics/aoki2005markov");
+    private static readonly LibraryNoteRef Hara = LibraryNoteRef.Create("D5/L/Algebra/hara2009connecting");
+    private static readonly LibraryNoteRef Aoki = LibraryNoteRef.Create("D5/L/Algebra/aoki2005markov");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Boolean chord splitting on arbitrary finite labeled row and column carriers, in independent universes. Every table and cycle is the native SupportedBooleanCycles object.", H("ChordRefinement"), Blocks(
