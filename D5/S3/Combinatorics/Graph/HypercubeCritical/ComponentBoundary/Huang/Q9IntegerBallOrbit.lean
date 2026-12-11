@@ -244,5 +244,121 @@ theorem centered_weight21_obstruction (c : Mask) (hc : rank c = 4)
     exact positive_obstruction c.val c rfl hc f g hf hg hb hff hgf
       (by simpa only [one_mul] using hm)
 
+private def weight (m : Mask) : ℤ := if rank m = 4 then 1 else 0
+
+private def total (w f : Mask → ℤ) : ℤ := ∑ m, w m * f m
+
+private def maskEquiv (i : Fin 8) : Mask ≃ Mask where
+  toFun := maskSwap i
+  invFun := maskSwap i
+  left_inv m := (swap_geometry i m).1
+  right_inv m := (swap_geometry i m).1
+
+private theorem total_pull (i : Fin 8) (w f : Mask → ℤ) :
+    total w (pull i f) =
+      total (fun m => w (maskSwap i m) * maskPhase i m) f := by
+  unfold total
+  apply Fintype.sum_equiv (maskEquiv i)
+  intro m
+  change w m * (maskPhase i m * f (maskSwap i m)) =
+    w (maskSwap i (maskSwap i m)) * maskPhase i (maskSwap i m) * f (maskSwap i m)
+  rw [(swap_geometry i m).1, (swap_geometry i m).2.2, mul_assoc]
+
+private def orderAction : List (Fin 8) → (Mask → ℤ) → (Mask → ℤ)
+  | [], f => f
+  | i :: chart, f => orderAction chart (pull i f)
+
+private def difference (f : Mask → ℤ) : ℤ :=
+  total weight f - total weight (pull 0 f) - total weight (pull 2 f) +
+    total weight (pull 0 (pull 2 f))
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+-- Check the two fixed adjacent sign changes on the finite mask representation.
+private theorem difference_weight : ∀ m : Mask,
+    weight m - weight (maskSwap 0 m) * maskPhase 0 m
+      - weight (maskSwap 2 m) * maskPhase 2 m
+      + weight (maskSwap 0 (maskSwap 2 m)) * maskPhase 0 (maskSwap 2 m) *
+          maskPhase 2 m = if m = 15 then 4 else 0 := by
+  decide +kernel
+
+private theorem difference_eq (f : Mask → ℤ) : difference f = 4 * f 15 := by
+  unfold difference
+  rw [total_pull, total_pull, total_pull, total_pull]
+  unfold total
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  calc
+    _ = ∑ m : Mask, (if m = 15 then 4 else 0) * f m := by
+      apply Finset.sum_congr rfl
+      intro m _
+      rw [← difference_weight]
+      simp only [sub_mul, add_mul]
+    _ = _ := by simp [ite_mul]
+
+private theorem chart_recovers : ∀ n : ℕ, ∀ q : Mask, q.val = n → rank q = 4 →
+    ∃ chart : List (Fin 8), ∀ f, orderAction chart f 15 = f q := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro q hn hq
+    by_cases he : q = 15
+    · subst q
+      exact ⟨[], fun _ => rfl⟩
+    · obtain ⟨i, hsmall, hphase⟩ := descending_swap q hq he
+      obtain ⟨chart, hchart⟩ := ih (maskSwap i q).val (hn ▸ hsmall)
+        (maskSwap i q) rfl ((swap_geometry i q).2.1.trans hq)
+      refine ⟨i :: chart, fun f => ?_⟩
+      rw [orderAction, hchart]
+      change maskPhase i (maskSwap i q) * f (maskSwap i (maskSwap i q)) = f q
+      rw [(swap_geometry i q).1, (swap_geometry i q).2.2, hphase, one_mul]
+
+/-- The alternating sum of four signed coordinate orders of the middle join.
+The two last transpositions act on disjoint positions in the chosen order. -/
+def endpointDifference (chart : List (Fin 8)) (T V : Mask → ℤ) : ℤ :=
+  difference (orderAction chart (fun m => upperBoundary T m + lowerBoundary V m))
+
+/-- A quartet chart gives a ternary middle row exactly when the four signed order
+totals differ by zero or twelve in absolute value. All quartet rows are reached
+by adjacent coordinate transpositions. -/
+theorem endpoint_rows_ternary_iff (T V : Mask → ℤ) :
+    (∀ chart, endpointDifference chart T V = -12 ∨ endpointDifference chart T V = 0 ∨
+      endpointDifference chart T V = 12) ↔
+    (∀ m : Mask, rank m = 4 →
+      upperBoundary T m + lowerBoundary V m = -3 ∨
+      upperBoundary T m + lowerBoundary V m = 0 ∨
+      upperBoundary T m + lowerBoundary V m = 3) := by
+  let M : Mask → ℤ := fun m => upperBoundary T m + lowerBoundary V m
+  constructor
+  · intro h m hm
+    obtain ⟨chart, hc⟩ := chart_recovers m.val m rfl hm
+    have hh := h chart
+    change difference (orderAction chart M) = -12 ∨
+      difference (orderAction chart M) = 0 ∨ difference (orderAction chart M) = 12 at hh
+    simp only [difference_eq, hc] at hh
+    change M m = -3 ∨ M m = 0 ∨ M m = 3
+    omega
+  · intro h chart
+    have hr : ∀ (chart : List (Fin 8)) (f : Mask → ℤ),
+        (∀ m, rank m = 4 → f m = -3 ∨ f m = 0 ∨ f m = 3) →
+        ∀ m, rank m = 4 → orderAction chart f m = -3 ∨
+          orderAction chart f m = 0 ∨ orderAction chart f m = 3 := by
+      intro chart
+      induction chart with
+      | nil => exact fun _ hf => hf
+      | cons i rest ih =>
+        intro f hf
+        apply ih (pull i f)
+        intro m hm
+        have hz := hf (maskSwap i m) ((swap_geometry i m).2.1.trans hm)
+        unfold pull
+        unfold maskPhase
+        split <;> omega
+    have hz := hr chart M h 15 (by decide)
+    change difference (orderAction chart M) = -12 ∨
+      difference (orderAction chart M) = 0 ∨ difference (orderAction chart M) = 12
+    simp only [difference_eq]
+    omega
+
+
 end Q9IntegerBallOrbit
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Huang
