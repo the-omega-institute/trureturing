@@ -14,6 +14,9 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnStrictConvexity
 
 def fall (s : ℚ) : ℕ → ℚ
@@ -492,4 +495,120 @@ theorem literal_urn_exposed_face (m r k j : ℕ) (hm : 3≤m) (hk0 : 1≤k) (hk 
 #print axioms secant_sum_strict
 
 #print axioms adjacent_secant
+
+
+/-- Seed (d,s)=(7,4): at ambient length 13, count five is exactly
+at the critical ratio. The affine map is multiplication in Q(√91)
+by (1574+165√91)^2 in transformed coordinates. -/
+def pellKnot : ℕ → ℕ × ℕ
+  | 0 => (7,4)
+  | n+1 =>
+    let (d,s) := pellKnot n
+    (8590891*d+2423960*s+5346110, 4674780*d+1319011*s+2909115)
+
+def plex (d s : ℚ) := 14*s^2+(42*d+28)*s-27*d*(d+1)
+
+theorem pell_norm_coordinates (d s : ℚ) :
+    ((7*(39*d+23))^2-91*(14*s+21*d+14)^2) - 8085 = -1274*plex d s := by
+  unfold plex
+  ring
+
+theorem pell_map_preserves (d s : ℚ) :
+    plex (8590891*d+2423960*s+5346110) (4674780*d+1319011*s+2909115) = plex d s := by
+  unfold plex
+  ring
+
+theorem pell_positive (n : ℕ) : 2≤(pellKnot n).1 ∧ 1≤(pellKnot n).2 := by
+  cases n with
+  | zero => decide
+  | succ n =>
+    simp only [pellKnot]
+    omega
+
+theorem pell_zero (n : ℕ) :
+    plex (pellKnot n).1 (pellKnot n).2 = 0 := by
+  induction n with
+  | zero => norm_num [pellKnot,plex]
+  | succ n ih =>
+    simp only [pellKnot]
+    push_cast
+    rw [pell_map_preserves]
+    exact ih
+
+theorem three_urn_ratio (d s : ℕ) (hd : 1≤d) :
+    X 3 (d+s-1) (s+1) =
+      1+(s:ℚ)/d+(s:ℚ)*((s:ℚ)-1)/(3*d*((d:ℚ)+1)) := by
+  let r := d+s-1
+  let k := s+1
+  have hk : 1≤k := by omega
+  have hkr : k≤r+1 := by omega
+  have hrow := positive_one 3 r k (by decide) hk hkr
+  change X 3 r k = _
+  unfold X
+  rw [active_expansion 3 r k (by decide) hk hkr, mul_comm, mul_div_cancel_right₀ _ hrow.ne']
+  have hr : (r:ℚ)+2-k=d := by
+    dsimp [r,k]
+    rw [Nat.cast_sub (by omega : 1≤d+s)]
+    push_cast
+    ring
+  have hkn : k-1=s := by omega
+  rw [hr,hkn]
+  norm_num [potential, physicalCoefficient, Finset.sum_range_succ, fall, rise, Nat.factorial_succ]
+  have hd0 : (0:ℚ)<d := by exact_mod_cast (show 0<d by omega)
+  have hd1 : (0:ℚ)<(d:ℚ)+1 := by linarith
+  field_simp [hd0.ne',hd1.ne']
+  ring
+
+theorem knot_ratio_iff_pell (d s : ℕ) (hd : 1≤d) :
+    X 3 (d+s-1) (s+1) = (23:ℚ)/14 ↔
+      (7*(39*(d:ℚ)+23))^2-91*(14*(s:ℚ)+21*(d:ℚ)+14)^2 = 8085 := by
+  have hd0 : (0:ℚ)<d := by exact_mod_cast (show 0<d by omega)
+  have hd1 : (0:ℚ)<(d:ℚ)+1 := by linarith
+  rw [three_urn_ratio d s hd]
+  constructor
+  · intro h
+    field_simp [hd0.ne',hd1.ne'] at h
+    have hp : plex d s = 0 := by unfold plex; nlinarith only [h]
+    have he := pell_norm_coordinates (d:ℚ) (s:ℚ)
+    linarith only [he,hp]
+  · intro h
+    have he := pell_norm_coordinates (d:ℚ) (s:ℚ)
+    have hp : plex d s = 0 := by linarith only [he,h]
+    unfold plex at hp
+    field_simp [hd0.ne',hd1.ne']
+    nlinarith only [hp]
+
+theorem knot_ratio_of_pell (d s : ℕ) (hd : 2≤d) (_hs : 1≤s)
+    (hp : plex d s = 0) : X 3 (d+s-1) (s+1) = (23:ℚ)/14 := by
+  apply (knot_ratio_iff_pell d s (by omega)).mpr
+  have he := pell_norm_coordinates (d:ℚ) (s:ℚ)
+  linarith only [he,hp]
+
+def knotAmbient (n : ℕ) := (pellKnot n).1+(pellKnot n).2+2
+
+theorem knotAmbient_grows (n : ℕ) : knotAmbient n<knotAmbient (n+1) := by
+  unfold knotAmbient
+  simp only [pellKnot]
+  omega
+
+theorem knotAmbient_ge (n : ℕ) : n≤knotAmbient n := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    have hg := knotAmbient_grows n
+    omega
+
+/-- There are arbitrarily large ambient sample sizes with an actual
+hypergeometric positive-one row lying exactly on the target ray. -/
+theorem unbounded_literal_three_sample_knots (bound : ℕ) :
+    ∃ r k : ℕ, bound≤3+r ∧ 2≤r ∧ 2≤k ∧ k≤r ∧ X 3 r k = (23:ℚ)/14 := by
+  let d := (pellKnot bound).1
+  let s := (pellKnot bound).2
+  obtain ⟨hd,hs⟩ : 2≤d ∧ 1≤s := pell_positive bound
+  have hbound : bound≤d+s+2 := knotAmbient_ge bound
+  exact ⟨d+s-1,s+1,by omega,by omega,by omega,by omega,
+    knot_ratio_of_pell d s hd hs (pell_zero bound)⟩
+
+#print axioms knot_ratio_iff_pell
+#print axioms unbounded_literal_three_sample_knots
 end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnStrictConvexity
