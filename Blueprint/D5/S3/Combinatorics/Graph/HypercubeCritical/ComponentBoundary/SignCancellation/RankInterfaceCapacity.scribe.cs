@@ -8,8 +8,8 @@ internal sealed class RankInterfaceCapacityDocument : IScribeDocumentDefinition
         "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Three levels of signed rank-interface capacity",
-        H("A coherent selection cannot exceed its admissible threshold supplies"),
+        "Signed rank-interface capacity",
+        H("Coherent selections obey total and weighted degree bounds"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("rank-interface-three-level-capacity"),
@@ -57,6 +57,35 @@ internal sealed class RankInterfaceCapacityDocument : IScribeDocumentDefinition
                     + "The research record proves coverage of the roster by the signed coordinate "
                     + "action and supplies the independent enumeration certificates."))),
                 DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("rank-interface-weighted-degree-capacity"),
+                DeclarationHandle.Create(Module + ".weighted_degree_le_upper_supply"),
+                H("Prescribed lower degrees cannot exceed the weighted upper supply"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Assign an integer weight to each occupied lower site and score each eligible upper "
+                    + "site by the sum of its incident lower weights. Double counting expresses the "
+                    + "weighted sum of required degrees as the total score of the selected sites. "
+                    + "Subtracting the same threshold per selected site bounds this total by the "
+                    + "threshold contribution plus all positive excesses across the eligible sites."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("centered-b23-weighted-degree-exclusion"),
+                DeclarationHandle.Create(Module + ".no_listed_centered_b23_tetrahedral_selection"),
+                H("The twelve listed tetrahedral fillings cannot realize the required degrees"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The tetrahedral endpoint of the conditional centered order-102 model has twelve "
+                    + "listed b=23 fillings at ordinary capacity 57. Each uses a mask certificate with "
+                    + "integer vertex weights and threshold one. The residual degree is two at each "
+                    + "touching site and three elsewhere. The kernel verifies a strict weighted "
+                    + "deficit for each filling with a 25-site upper selection. The signed coordinate "
+                    + "action and the exhaustive filling count are supplied by the research enumeration."))),
+                DescribeRole.Theorem),
+            Paragraph(Text(
+                "https://github.com/the-omega-institute/trureturing-requests/issues/1924#issuecomment-7607217204")),
             Paragraph(Text(
                 "https://github.com/the-omega-institute/trureturing-requests/issues/1924#issuecomment-7605806225"))),
         []));
