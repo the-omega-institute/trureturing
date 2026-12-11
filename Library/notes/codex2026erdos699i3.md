@@ -42,6 +42,8 @@ R(Mu-2)\mid t(M-t)(M-2t),
 
 有限检查器 `tools/scripts/agent/openproblem/erdos699-i3-lucas-reduction-check.py` 使用标准库精确整数，覆盖直接检查 `n<=500` 和 Lucas 约化候选 `n<=2,000,000`。这些范围之外仍未证明，且无界 `M` 的候选引理尚未解决。
 
+从仓库根目录运行 `mise -C Meta/erdos699-lucas exec http:trureturing-erdos699-lucas -- trureturing-erdos699-lucas`，可重算上述直接检查和约化候选数。
+
 外部背景来源仍以官方问题页、Erdős–Szekeres 1978 原文和 Ecklund–Eggleton–Erdős–Selfridge 1978 原文为准；本条不作历史优先权或全球文献穷尽声明。
 
 ## 2026-09-24 高进位约化搜索
