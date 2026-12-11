@@ -34,15 +34,34 @@ Let $p$ collect the 15 nonempty marginal purities on $A,B,C,D$ in
 increasing binary-mask order. Every actual vector and every point in the
 closed convex hull satisfy
 \[
-13-(-14,-1,2,4,10,7,0,4,7,-1,4,2,-5,-3,-5)\cdot p\ge 1/64.
+13-(-14,-1,2,4,10,7,0,4,7,-1,4,2,-5,-3,-5)\cdot p\ge 1/25.
 \]
 The left side is a sum of fifteen active slacks at the rational point.
 The inverse of their coefficient matrix bounds the supremum distance to
 the point by the slack sum. Audenaert's Schatten two-norm inequality
-excludes the radius-$1/64$ cube for actual states, so the linear gap
-survives convexification and closure. The exact rational certificate
-checks the ten coarsenings, shadow tests, and inverse bound.
+excludes the radius-$1/64$ cube for actual states. A second certificate
+uses nine active constraints to bound both $P_B$ and $P_D$ in terms of
+the slack sum and $P_{BD}$. Substituting those bounds into Audenaert's
+inequality gives the stronger offset $1/25$. Both offsets hold under
+convexification and closure. The exact rational certificate checks the
+ten coarsenings, shadow tests, and inverse bound.
+[Nine-constraint certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7616147748)
 [Audenaert](https://arxiv.org/abs/0705.1276) · [Proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977)
+
+## A bound linear in the defect from a pure cut
+
+For every vector in the closed four-party linear entropy hull,
+\[
+\tau_A+\tau_{ACD}-\tau_{AC}-\tau_{AD}\le 32\tau_{AB}.
+\]
+After purification, expand the two-copy swap expectation around the
+dominant Schmidt product across $AB$ and its complement. Its product
+term is nonpositive, and the first-order term is bounded by the square
+root of its magnitude times the square root of the purity defect.
+Completing the square gives the linear bound. A second rational point
+passes all the grouped hull tests and full shadow inequalities, with
+$\tau_{AB}=0$ and left side $2/5$.
+[Homogeneous inequality and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7616191008)
 
 ## Pure-cut faces
 
