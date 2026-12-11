@@ -12,6 +12,8 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
+/-! Restriction, extension and translation of the positive-half-line operator. -/
+
 section
 
 open MeasureTheory Set

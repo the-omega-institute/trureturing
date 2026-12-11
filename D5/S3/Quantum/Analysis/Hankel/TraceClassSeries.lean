@@ -11,6 +11,8 @@ import D5.S3.Quantum.Analysis.TraceClass.Banach
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
+/-! Trace-norm convergence of the shifted rank-one operator series. -/
+
 section
 
 open InnerProductSpace

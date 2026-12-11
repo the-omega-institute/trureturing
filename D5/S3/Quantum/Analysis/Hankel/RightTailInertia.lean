@@ -4,11 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Inertia of each actual Hankel right tail and the convergent negative spectral correction. -/
+   digest: Right-tail inertia and the convergent negative spectral correction. -/
 
 import D5.S3.Quantum.Analysis.Hankel.SignedEigenbasis
 import D5.S3.Quantum.Analysis.Hankel.SpectralTrace
 import D5.S3.Quantum.Analysis.Hankel.TailCompression
+
+/-! The right-tail spectral theorem and the negative-spectral trace correction. -/
 
 section
 

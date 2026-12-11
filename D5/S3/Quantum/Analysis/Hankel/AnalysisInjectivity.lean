@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.ContinuousMap.Weierstrass
 import Mathlib.Topology.MetricSpace.ThickenedIndicator
 
+/-! Polynomial moment separation for the exponential analysis map. -/
+
 section
 
 open MeasureTheory Filter Set ContinuousMap

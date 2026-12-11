@@ -12,6 +12,8 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.PSeries
 
+/-! The exact factorization through two coefficient coordinates per rate. -/
+
 section
 
 open InnerProductSpace Real

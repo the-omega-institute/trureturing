@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Range and norm estimates for exponential profiles on the right half-line, and the compact Hankel series. -/
+   digest: Exponential profiles and the compact Hankel series on the right half-line. -/
 
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Topology.Algebra.InfiniteSum.Module
+
+/-! The rank-one operator series on complex Lebesgue square-integrable functions. -/
 
 section
 
@@ -136,6 +138,7 @@ theorem linearExpVector_norm_sq {α : ℝ} (hα : 0 < α) :
 
 end D5.S3.Quantum.Analysis.Hankel
 
+end
 end
 
 section

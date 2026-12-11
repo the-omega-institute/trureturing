@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Signed finite-dimensional subspaces, eigenvalue multiplicities and accumulation at zero. -/
+   digest: Signed subspaces, eigenvalue multiplicities and accumulation at zero. -/
 
 import D5.S3.Quantum.Analysis.CompactEigenbasis
 import D5.S3.Quantum.Analysis.Hankel.AdjointInjectivity
@@ -20,6 +20,8 @@ import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Maps.Proper.Basic
+
+/-! Inertia and compact spectral accumulation for the shifted operator series. -/
 
 section
 

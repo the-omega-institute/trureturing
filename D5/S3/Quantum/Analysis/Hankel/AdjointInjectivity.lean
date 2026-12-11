@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Function.LpSpace.InfiniteSum
 import Mathlib.MeasureTheory.Measure.OpenPos
 
+/-! Unique synthesis on the half-line and dense range of analysis. -/
+
 section
 
 open InnerProductSpace ContinuousLinearMap

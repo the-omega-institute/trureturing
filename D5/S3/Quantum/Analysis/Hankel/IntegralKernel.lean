@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Function.LpSpace.InfiniteSum
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
+/-! Identification of the operator series with the shifted Hankel integral. -/
+
 section
 
 namespace D5.S3.Quantum.Analysis.Hankel

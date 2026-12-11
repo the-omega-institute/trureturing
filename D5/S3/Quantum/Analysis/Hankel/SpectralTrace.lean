@@ -15,6 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
+/-! The trace at zero and its decomposition by real eigenvalue sign. -/
+
 section
 
 open Real
