@@ -34,6 +34,7 @@ private abbrev stretchBoundArena : Arena where
     (36 / 31 : ℝ) < R.readout () () m ∧
       ∃ (k : ℕ) (w : Fin k → ℝ) (z : Fin k → Slot b → ℂ),
         (∀ a, 0 ≤ w a) ∧ (∑ a, w a = 1) ∧ (∀ a i, ‖z a i‖ = 1) ∧
+        (∀ a i, z a i ^ 11 = 1) ∧
         (∀ a r, (∏ u, z a (rowSlots r u)) = 1) ∧
         (∀ a j, (∏ u, z a (colSlots j u)) = 1) ∧
         (∀ i j, i ≠ j → (∑ a, (w a : ℂ) * (z a i * conj (z a j))) =

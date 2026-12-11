@@ -496,17 +496,6 @@ private theorem phase_unit_mul {b : ℕ} (x : Cell b → ZMod 11) (i : Slot b) :
     phase x i * conj (phase x i) = 1 := by
   simp [Complex.mul_conj', norm_phase]
 
-private theorem avg_energy_filled {b k : ℕ} (hb : 6 ≤ b) (hk : k ≤ 4) :
-    average (fun x : Cell b → ZMod 11 => (energy (phase x)) ^ k) =
-      average (fun x : Slot b → ZMod 11 => (energy (root ∘ x)) ^ k) := by
-  have h := difference_gap hb hk (colPivot (b := b) 0) (colPivot 0)
-  have hn : ¬ distinctRows (colPivot (b := b) 0) (colPivot 0) := by
-    rintro ⟨a, s, has, ha, hs⟩
-    exact Finset.disjoint_left.mp (row_disjoint has) ha hs
-  have hu (x : Slot b → ZMod 11) : root (x (colPivot 0)) * conj (root (x (colPivot 0))) = 1 := by
-    simp [Complex.mul_conj', root, ZMod.stdAddChar_apply]
-  simpa only [phase_unit_mul, hu, mul_one, hn, and_false, ite_false, sub_eq_zero] using h
-
 private noncomputable def meanLinear (A : Type*) [Fintype A] : (A → ℂ) →ₗ[ℂ] ℂ :=
   (Fintype.card A : ℂ)⁻¹ • ∑ a, LinearMap.proj a
 
@@ -533,24 +522,6 @@ private theorem polynomial_linear {A : Type*} [Fintype A] (m : ℂ) (X P : A →
     ring
   rw [h]
   simp only [map_add, map_sub, map_smul, smul_eq_mul]
-
-private theorem filled_density {b : ℕ} (hb : 6 ≤ b) (m : ℂ) :
-    average (fun x : Cell b → ZMod 11 => densityPolynomial m (energy (phase x))) =
-      average (fun x : Slot b → ZMod 11 => densityPolynomial m (energy (root ∘ x))) := by
-  have h {A : Type} [Fintype A] (X : A → ℂ) :
-      average (fun a => densityPolynomial m (X a)) =
-        average (fun a => X a ^ 4) - 18 * m * average (fun a => X a ^ 3) +
-        111 * m ^ 2 * average (fun a => X a ^ 2) -
-        270 * m ^ 3 * average (fun a => X a ^ 1) + 225 * m ^ 4 * average (fun _ : A => 1) := by
-    simpa only [mul_one] using polynomial_linear m X (fun _ => 1)
-  rw [h (fun x : Cell b → ZMod 11 => energy (phase x)),
-    h (fun x : Slot b → ZMod 11 => energy (root ∘ x))]
-  simp only [avg_energy_filled hb (by decide : 4 ≤ 4), avg_energy_filled hb (by decide : 3 ≤ 4),
-    avg_energy_filled hb (by decide : 2 ≤ 4), avg_energy_filled hb (by decide : 1 ≤ 4)]
-  have h1 {A : Type} [Fintype A] [Nonempty A] : average (fun _ : A => (1 : ℂ)) = 1 := by
-    simp only [average, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
-    exact div_self (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
-  rw [h1, h1]
 
 private theorem density_sum_zero {b : ℕ} (hb : 6 ≤ b) (m : ℂ) (i j : Slot b) :
     average (fun x : Cell b → ZMod 11 => densityPolynomial m (energy (phase x)) *
@@ -580,6 +551,17 @@ private theorem density_difference_gap {b : ℕ} (hb : 6 ≤ b) (m : ℂ) (i j :
   simp only [true_and] at h4
   linear_combination h4 - (18 * m) * h3 + (111 * m^2) * h2 -
     (270 * m^3) * h1 + (225 * m^4) * h0
+
+private theorem filled_density {b : ℕ} (hb : 6 ≤ b) (m : ℂ) :
+    average (fun x : Cell b → ZMod 11 => densityPolynomial m (energy (phase x))) =
+      average (fun x : Slot b → ZMod 11 => densityPolynomial m (energy (root ∘ x))) := by
+  have h := density_difference_gap hb m (colPivot (b := b) 0) (colPivot 0)
+  have hn : ¬ distinctRows (colPivot (b := b) 0) (colPivot 0) := by
+    rintro ⟨a, s, has, ha, hs⟩
+    exact Finset.disjoint_left.mp (row_disjoint has) ha hs
+  have hu (x : Slot b → ZMod 11) : root (x (colPivot 0)) * conj (root (x (colPivot 0))) = 1 := by
+    simp [Complex.mul_conj', root, ZMod.stdAddChar_apply]
+  simpa only [phase_unit_mul, hu, mul_one, hn, ite_false, sub_eq_zero] using h
 
 private theorem mean_equiv {A B : Type*} [Fintype A] [Fintype B] (e : A ≃ B)
     (f : B → ℂ) : average (fun a => f (e a)) = average f := by
@@ -957,6 +939,7 @@ public theorem finite_five_prime_stretched_phase_law {b : ℕ} (hb : 6 ≤ b) :
     (36 / 31 : ℝ) < stretch m ∧
       ∃ (k : ℕ) (w : Fin k → ℝ) (z : Fin k → Slot b → ℂ),
         (∀ a, 0 ≤ w a) ∧ (∑ a, w a = 1) ∧ (∀ a i, ‖z a i‖ = 1) ∧
+        (∀ a i, z a i ^ 11 = 1) ∧
         (∀ a r, (∏ u, z a (rowSlots r u)) = 1) ∧
         (∀ a j, (∏ u, z a (colSlots j u)) = 1) ∧
         (∀ i j, i ≠ j → (∑ a, (w a : ℂ) * (z a i * conj (z a j))) =
@@ -976,11 +959,14 @@ public theorem finite_five_prime_stretched_phase_law {b : ℕ} (hb : 6 ≤ b) :
       div_mul_eq_mul_div, ← Finset.sum_div, average, div_div, A]
   refine ⟨hstretch, Fintype.card A, w ∘ e.symm, phase ∘ e.symm, fun a =>
     div_nonneg (corrected_nonnegative _) (mul_nonneg (by positivity) hZ.le), ?_,
-    fun a i => norm_phase _ i, fun a r => row_product _ r, fun a j => col_product _ j, ?_, ?_⟩
+    fun a i => norm_phase _ i, ?_, fun a r => row_product _ r, fun a j => col_product _ j, ?_, ?_⟩
   · have h := hread (fun _ => 1)
     have hZ' : average (correctedDensity (b := b)) = (normalizer m : ℝ) := corrected_mean hb
     simp only [mul_one, hZ', div_self hZC, ← Complex.ofReal_sum] at h
     exact_mod_cast h
+  · intro a i
+    change (ZMod.stdAddChar (fill (e.symm a) i)) ^ 11 = 1
+    rw [← AddChar.map_nsmul_eq_pow, ZModModule.char_nsmul_eq_zero 11, AddChar.map_zero_eq_one]
   · intro i j hij
     change (∑ a, (w (e.symm a) : ℂ) *
       (phase (e.symm a) i * conj (phase (e.symm a) j))) = _
