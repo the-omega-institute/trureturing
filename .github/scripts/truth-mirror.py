@@ -73,6 +73,41 @@ def read_coordinate(release, assets):
     return record
 
 
+def can_restore_latest(tag, source):
+    """Only a verified mirror covering every public Truth source may reclaim Latest."""
+    reader = runpy.run_path(str(Path(__file__).with_name("read-module-reports.py")))
+    releases = reader["published_truth_releases"](REPO)
+    same_source = [r for r in releases if r["tagCommit"]["oid"] == source]
+    if not any(r["tagName"] == tag for r in same_source):
+        raise ValueError("verified candidate is missing from public Truth history")
+    if same_source[0]["tagName"] != tag:
+        return False
+
+    others = [r for r in releases if r["tagCommit"]["oid"] != source]
+    owner, repo = REPO.split("/")
+    for offset in range(0, len(others), 20):
+        batch = others[offset:offset + 20]
+        # Tag names already match the reader's strict digest pattern.
+        fields = [f'r{i}:release(tagName:"{r["tagName"]}")'
+                  '{tagCommit{oid} tag{compare(headRef:$source){status}}}' for i, r in enumerate(batch)]
+        query = ("query($owner:String!,$repo:String!,$source:String!){repository(owner:$owner,name:$repo){"
+                 + " ".join(fields) + "}}")
+        response = json.loads(subprocess.check_output([
+            "gh", "api", "graphql", "-f", "query=" + query, "-f", "owner=" + owner,
+            "-f", "repo=" + repo, "-f", "source=" + source,
+        ]))["data"]["repository"]
+        for i, release in enumerate(batch):
+            row = response[f"r{i}"]
+            if row["tagCommit"]["oid"] != release["tagCommit"]["oid"]:
+                raise ValueError("Truth tag changed during comparison")
+            status = row["tag"]["compare"]["status"]
+            if status == "BEHIND":
+                return False
+            if status != "AHEAD":
+                raise ValueError("public Truth releases have incomparable histories")
+    return True
+
+
 def contents(path, revision):
     return base64.b64decode(api(f"contents/{path}?ref={revision}")["content"])
 
@@ -188,15 +223,19 @@ def promote(tag, source, reference, assets):
         if not any(row["name"] == name and row["state"] == "uploaded" and row["digest"] == digest
                    for row in candidate["assets"]):
             raise ValueError(f"verified release asset changed before promotion: {name}")
+    if compare(source, "dev") not in ("ahead", "identical"):
+        raise ValueError("candidate source is outside dev")
     latest = api("releases/latest")
     if latest["id"] == candidate["id"] and latest["tag_name"] == tag:
-        current = source
+        relation = "identical"
+    elif not re.fullmatch(TAG, latest["tag_name"]):
+        if not can_restore_latest(tag, source):
+            raise ValueError("recover Latest using the newer public Truth mirror")
+        relation = "ahead"
     else:
         with tempfile.TemporaryDirectory() as directory:
             current = read_coordinate(latest, Path(directory))["source_commit"]
-    if compare(source, "dev") not in ("ahead", "identical"):
-        raise ValueError("candidate source is outside dev")
-    relation = compare(current, source)
+        relation = compare(current, source)
     if relation not in ("ahead", "identical", "behind"):
         raise ValueError("Latest and candidate have incomparable histories")
     page = presentation(tag, candidate["published_at"], source, reference)
@@ -215,7 +254,18 @@ def promote(tag, source, reference, assets):
 
 if __name__ == "__main__":
     assets = Path(os.environ["RUNNER_TEMP"]) / "truth-public-mirror"
-    if sys.argv[1] == "verify":
+    if sys.argv[1] == "pin":
+        tag = os.environ["MIRROR_TAG"]
+        release_digest(tag)
+        release = api("releases/tags/" + tag)
+        if release["tag_name"] != tag:
+            raise ValueError("received another release")
+        source = public_source(release)
+        if compare(source, "dev") not in ("ahead", "identical"):
+            raise ValueError("mirror source is outside dev")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print("source=" + source, file=output)
+    elif sys.argv[1] == "verify":
         assets.mkdir()
         tag = os.environ["MIRROR_TAG"]
         if not tag:
@@ -228,4 +278,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "promote":
         promote(os.environ["MIRROR_TAG"], os.environ["SOURCE"], os.environ["REFERENCE"], assets)
     else:
-        raise ValueError("expected verify or promote")
+        raise ValueError("expected pin, verify or promote")
