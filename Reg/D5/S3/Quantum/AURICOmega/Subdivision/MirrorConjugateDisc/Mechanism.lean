@@ -19,23 +19,23 @@ universe u v
 /-! ### Fields in every universe -/
 
 /-- The inclusion of `ℚ⟮lam⟯` in the real numbers of universe `u`. -/
-private def upIncl (lam : ℝ) : ℚ⟮lam⟯ →+* ULift.{u} ℝ :=
+def upIncl (lam : ℝ) : ℚ⟮lam⟯ →+* ULift.{u} ℝ :=
   ULift.ringEquiv.symm.toRingHom.comp (ℚ⟮lam⟯).val.toRingHom
 
-private theorem upIncl_down (lam : ℝ) (x : ℚ⟮lam⟯) : (upIncl.{u} lam x).down = (x : ℝ) := rfl
+theorem upIncl_down (lam : ℝ) (x : ℚ⟮lam⟯) : (upIncl.{u} lam x).down = (x : ℝ) := rfl
 
 /-- The positive reals of universe `u`. -/
-private def posSet : Set (ULift.{u} ℝ) := {x | 0 < x.down}
+def posSet : Set (ULift.{u} ℝ) := {x | 0 < x.down}
 
-private theorem mem_posSet {x : ULift.{u} ℝ} : x ∈ posSet.{u} ↔ 0 < x.down := Iff.rfl
+theorem mem_posSet {x : ULift.{u} ℝ} : x ∈ posSet.{u} ↔ 0 < x.down := Iff.rfl
 
-private theorem one_mem_posSet : (1 : ULift.{u} ℝ) ∈ posSet.{u} := by
+theorem one_mem_posSet : (1 : ULift.{u} ℝ) ∈ posSet.{u} := by
   rw [mem_posSet, ULift.one_down]; exact one_pos
 
-private theorem two_mem_posSet : (2 : ULift.{u} ℝ) ∈ posSet.{u} := by
+theorem two_mem_posSet : (2 : ULift.{u} ℝ) ∈ posSet.{u} := by
   rw [mem_posSet]; show (0 : ℝ) < 2; exact two_pos
 
-private theorem posSet_c (s : ULift.{u} ℝ) (hs : s ∈ posSet.{u}) : 2 / (s + 1) ∈ posSet.{u} := by
+theorem posSet_c (s : ULift.{u} ℝ) (hs : s ∈ posSet.{u}) : 2 / (s + 1) ∈ posSet.{u} := by
   rw [mem_posSet] at hs ⊢
   rw [ULift.div_down, ULift.add_down, ULift.one_down]
   show (0 : ℝ) < 2 / (s.down + 1)
@@ -52,7 +52,8 @@ abbrev family : Signature :=
 def actual : Realization family :=
   realize family (fun _ _ q => (q : ℝ)) (fun e => nomatch e)
 
-private def rejected : Realization family :=
+/-- The constant start `1`. -/
+def rejected : Realization family :=
   realize family (fun _ _ _ => (1 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
@@ -79,7 +80,7 @@ theorem rejected_law : ¬ arena.{u}.Law rejected := by
     rw [hg, zero_mul, mem_posSet]
     exact lt_irrefl 0
 
-private theorem dependence : ObservationalDependence family actual := by
+theorem dependence : ObservationalDependence family actual := by
   intro _
   refine ⟨(), 0, 1, ?_⟩
   change ((0 : ℚ) : ℝ) ≠ ((1 : ℚ) : ℝ)
