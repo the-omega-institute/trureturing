@@ -432,6 +432,10 @@ At equality the code admits an orthonormal basis with pairwise orthogonal suppor
 
 For qutrit outputs encoded into two qubits, the two local observations can hide the channel family exactly when the whole difference space is real symmetric in one orthonormal qutrit basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every other excluded line gives a two-dimensional hidden space. Request #1975 records the proofs for these two encoding regimes.
 
+For a five-dimensional hidden space with qutrit output, an arbitrary finite bipartite encoding exists exactly in three cases. The visible orthogonal complement can contain a full diagonal algebra or be spanned by a rank-one POVM of four effects. The third case is the traceless real symmetric hidden space in an orthonormal basis. The minimum required dimension on each share is two for the real symmetric case, three for the diagonal algebra, and four for the remaining rank-one POVM case.
+
+Maximal-rank cross terms produce two simultaneously diagonal code matrices. Their diagonal ratios either force a diagonal encoding, or split the supports into two sectors. In the latter case the third matrix is diagonal by blocks or swaps them. The swap gives the two-qubit symmetric subspace with a fixed spectator state. A five-dimensional family with prescribed coherence phases is maskable only at two cycle phases. Its rational counterexample passes the embedded-qubit obstruction. Request #1975 and the Mondal et al. Library entry give the classification and certificates.
+
 ## Limits of three-party purity tests for four-party records
 
 Two-copy swap measurements give marginal purities. After including a purifier, the four-party purity hull is strictly contained in the polytope given by every three-party coarsening and the full five-party shadow inequalities. An explicit rational point passes all ten coarsenings and the shadow inequalities. Audenaert's two-norm inequality excludes a neighborhood of the point, and fifteen active constraints give a linear inequality with a certified gap of at least 1/25.
