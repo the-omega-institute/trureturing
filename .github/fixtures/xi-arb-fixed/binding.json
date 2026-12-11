@@ -1,0 +1,74 @@
+{
+  "head": "d0fcbdeb281ab02e4f867764d548bea447a85877",
+  "base": "0bbd241547ef38e7cd10079d7560c55cabfd49ff",
+  "release": {
+    "tag": "xi-arb-v0.1.0-alpha.1.pr.3206",
+    "source": "97056b729394f4d2d240c4340968846ad6e69ed5",
+    "pr": 3206,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/xi-arb-v0.1.0-alpha.1.pr.3206",
+    "files": {
+      "trureturing-xi-arb-linux-x86_64.tar.gz": "e13bfe8fa5754006712d157165e4986c519359c6e25121bca2a19cb77b2dee9c",
+      "trureturing-xi-arb-linux-aarch64.tar.gz": "40d76c9fc5dafa722f7f6091fa8fac9745abc249f73a5e970c81d0bc8d4bd50a",
+      "trureturing-xi-arb-macos-aarch64.tar.gz": "e9809ad1fa450b04c8e04d8fa35fa3883fe8275f9a98eb9d91d88ac4b209c1de"
+    },
+    "binaries": {
+      "trureturing-xi-arb-linux-x86_64": "da4582bd03a48d41e68d783329c48e81cd1bec816ef405405f88f0ce5dbe6444",
+      "trureturing-xi-arb-linux-aarch64": "56dbe24bc71c9afebb80fa55be53ca5ef30cc4c6df61a49506265ca256b1dff2",
+      "trureturing-xi-arb-macos-aarch64": "54b41e92e2530463ec6c860fbda8cea576d7ecc2827a82fc9dc22fc1df8ed3c2"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48798910227/job/150031333411",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48798910227/job/150031332827",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48798910227/job/150031333311"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48798910227"
+  },
+  "preview": {
+    "version": "v0.1.1-pr.431.406.g3255fddd47cc",
+    "sha256": "f1de8cbe6676418fe5fea76118a143c96b5d4d7e8786f91b52ded2479ab554f1",
+    "source_sha": "3255fddd47cc6e896babc9a38864c683a6b8ec37",
+    "previous_pin": "25e6e6703198477d16ead3c90a20d97b602d39f3",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.431.406.g3255fddd47cc"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.411.396.g6bd9603075ba",
+    "sha256": "e5a91a41379f1ad4c006d7ed635251e544117044669d0b9c0756767d1a38ad86",
+    "source_sha": "6bd9603075ba231a61d81f7a4f2a10a748f54941",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.431.406.g3255fddd47cc",
+    "sha256": "f1de8cbe6676418fe5fea76118a143c96b5d4d7e8786f91b52ded2479ab554f1",
+    "source_sha": "3255fddd47cc6e896babc9a38864c683a6b8ec37",
+    "previous_pin": "25e6e6703198477d16ead3c90a20d97b602d39f3"
+  },
+  "old_asset": 863022735,
+  "new_asset": 865962487,
+  "profile": "5d76652cd91d25795594c6ca93d955d01e8f53152866036ef986ec918598de17",
+  "old_source": "a8296f4a5ea174d42301cf56c443b5a60649343669d9e833569f99d2376876e8",
+  "grid": {
+    "tag": "xi-quantization-grid-v0.1.0-alpha.1.pr.2901",
+    "source": "a68691046e9e98290ef0c28f43a6de3ed94fbba2",
+    "pr": 2901,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/xi-quantization-grid-v0.1.0-alpha.1.pr.2901",
+    "files": {
+      "trureturing-xi-quantization-grid-linux-x86_64.tar.gz": "81924655ad444c93c5abf997276edd7a0286fc913dd96426faa81228e1d0b021",
+      "trureturing-xi-quantization-grid-linux-aarch64.tar.gz": "00426972867951ee2e0b192ea58e19e4c646a0eae5ecd9436f57037211298b69",
+      "trureturing-xi-quantization-grid-macos-aarch64.tar.gz": "2dca7c2741d18db2e12352c231b81a96b201d4839006bc30349af37eb3a56f20"
+    },
+    "binaries": {
+      "trureturing-xi-quantization-grid-linux-x86_64": "738e09e562ea749974e298b30172c432a78e4c1d6a4a8ef6a116ed85031a0ca0",
+      "trureturing-xi-quantization-grid-linux-aarch64": "e23b08d5ce58b2e079f45a396c8b2e539b76f7f564d20603cdd1d9c478c7cd41",
+      "trureturing-xi-quantization-grid-macos-aarch64": "ddb48cd5c388da9370c5d8232312b307880dbcce66bb34210fe7b505873d0a1a"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48680511397/job/149629820715",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48680511397/job/149629820300",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48680511397/job/149629820649"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48680511397"
+  },
+  "new_source": "015b2d99db568c2ec0ee44e2ddf6143c5c46b6fed2f5a07e0959f552a5d48e33",
+  "report_sha256": "cf8220d31dd7f878e0381b50527198868669ad9e485bdead5618597662817806",
+  "math_digest": "81e77ccc81333be01c37c6fbb3a8168c37386f8293c18131ad45b9f7776e2b60"
+}
