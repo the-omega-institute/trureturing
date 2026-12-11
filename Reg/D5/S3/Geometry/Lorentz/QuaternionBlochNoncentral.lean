@@ -372,5 +372,112 @@ def fixedPairRegistration :
   familyRecord := none
   options := #[]
 
+open _root_.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.Aligned
+open private blochFilter_one from D5.S3.Geometry.Hyperbolic.BlochBallKleinModel
+
+private abbrev AlignedParameters := Sigma (fun _ : BlochVec => Sigma (fun _ : ℝ => ℝ))
+
+private abbrev secantSignature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature AlignedParameters (fun _ => BlochVec)
+    (fun _ => BlochVec)
+
+private def secantActual : Realization secantSignature :=
+  realize secantSignature (fun _ p x => blochFilter (ordered p.1 p.2.1 p.2.2) x)
+    (fun e => nomatch e)
+
+private def secantLaw (R : Realization secantSignature) : Prop :=
+  ∀ (e : BlochVec), ‖e‖ = 1 →
+    ∀ (a b A : ℝ), 0 ≤ a → a < 1 → 0 ≤ b → b < 1 → 0 ≤ A → A ≤ 1 →
+    let f := fun x : BlochVec => R.readout () ⟨e, a, b⟩ x
+    let C := transverse (gain a b) / (1 - axial (gain a b) * A)
+    IsLeast {L : ℝ | IsSecantBound f A L} (if A = 0 then 0 else C) ∧
+      (0 < axial (gain a b) → ∀ x y : BlochVec, ‖x‖ = A → ‖y‖ = A → x ≠ y →
+        ‖f x - f y‖ < C * ‖x - y‖)
+
+private abbrev secantArena : Arena := ⟨secantSignature, secantLaw⟩
+
+private def erasedSecant : Realization secantSignature :=
+  realize secantSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem alongZ_one_norm : ‖alongZ 1‖ = 1 := by
+  have h : ‖alongZ 1‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+    norm_num [alongZ]
+  nlinarith only [h, norm_nonneg (alongZ 1)]
+
+private theorem erasedSecant_fails : ¬ secantArena.Law erasedSecant := by
+  intro hlaw
+  have hz := (hlaw (alongZ 1) alongZ_one_norm 0 0 1 le_rfl zero_lt_one le_rfl
+    zero_lt_one zero_le_one le_rfl).1.2
+  have hzero : IsSecantBound (fun _ : BlochVec => 0) 1 0 := by simp [IsSecantBound]
+  have hcontra := hz hzero
+  norm_num [transverse, gain, axial] at hcontra
+
+private theorem zero_ordered (e : BlochVec) : ordered e 0 0 = 1 := by
+  have hq : aligned e 0 = 0 := by ext <;> simp [aligned]
+  have hs : (spinFilter 0) = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [spinFilter, blochMatrix, xyz]
+  simp [ordered, hq, hs]
+
+private theorem secantDependence : ObservationalDependence secantSignature secantActual := by
+  intro role
+  cases role
+  -- The points are on the same meridian at zero axial coordinate.
+  let axis : BlochVec := EuclideanSpace.single 0 1
+  refine ⟨⟨axis, 0, 0⟩, alongZ 1, alongZ (-1), ?_⟩
+  change blochFilter (ordered axis 0 0) (alongZ 1) ≠
+    blochFilter (ordered axis 0 0) (alongZ (-1))
+  rw [zero_ordered, blochFilter_one, blochFilter_one]
+  intro he
+  have h := congrArg (fun x : BlochVec => x 2) he
+  norm_num [alongZ] at h
+
+def equalRadiusSecantSource : Registration secantArena
+    (type_of% aligned_equal_radius_secant) where
+  actual := secantActual
+  bridge := Iff.rfl
+  variation := ⟨aligned_equal_radius_secant, erasedSecant, erasedSecant_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    secantLaw secantActual erasedSecant erasedSecant_fails
+  dependence := secantDependence
+
+def equalRadiusSecantRegistration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      aligned_equal_radius_secant (Realization secantSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.aligned_equal_radius_secant.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.equalRadiusSecantSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨secantArena⟩
+  objectArena := .source ⟨secantArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source secantArena ⟨equalRadiusSecantSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize secantSignature (fun _ p x =>
+    blochFilter (ordered p.1 p.2.1 p.2.2) x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+    definition := none
+    coordinates := #[0, 2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "value", "body"]
+      stateBinder := 11
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral

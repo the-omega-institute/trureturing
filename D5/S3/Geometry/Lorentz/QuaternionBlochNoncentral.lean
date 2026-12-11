@@ -414,4 +414,409 @@ theorem fixed_pair_axis_cases (w₁ w₂ : ℍ[ℝ])
       rw [pair_rotate_inverse c hc z]
       exact (smul_inv_smul₀ hneg _).symm
 
+
+namespace Aligned
+
+open scoped Topology
+
+def aligned (e : BlochVec) (a : ℝ) : ℍ[ℝ] := ⟨0, a * e 0, a * e 1, a * e 2⟩
+def gain (a b : ℝ) : ℝ := (a + b) / (1 + a * b)
+def axial (t : ℝ) : ℝ := 2 * t / (1 + t ^ 2)
+def transverse (t : ℝ) : ℝ := (1 - t ^ 2) / (1 + t ^ 2)
+def axialDen (e : BlochVec) (k : ℝ) (x : BlochVec) : ℝ := 1 + k * ⟪e, x⟫_ℝ
+def ordered (e : BlochVec) (a b : ℝ) : SpinMat :=
+  spinFilter (aligned e a) * spinFilter (aligned e b)
+def alignedMap (e : BlochVec) (k h : ℝ) (x : BlochVec) : BlochVec :=
+  (axialDen e k x)⁻¹ • (h • x + (k + (1-h) * ⟪e, x⟫_ℝ) • e)
+
+private theorem xyz_aligned (e : BlochVec) (a : ℝ) : xyz (aligned e a) = a • e := by
+  ext i
+  fin_cases i <;> rfl
+
+private theorem aligned_mul (e : BlochVec) (he : ‖e‖ = 1) (a b : ℝ) :
+    aligned e a * aligned e b = ((- (a * b) : ℝ) : ℍ[ℝ]) := by
+  have hu : e 0 ^ 2 + e 1 ^ 2 + e 2 ^ 2 = 1 := by
+    have h := EuclideanSpace.real_norm_sq_eq e
+    rw [he, Fin.sum_univ_three] at h
+    linarith
+  ext
+  · simp [aligned]
+    linear_combination -a*b*hu
+  all_goals simp [aligned]; ring
+
+private theorem rotate_real (s : ℝ) (hs : s ≠ 0) (x : BlochVec) :
+    rotate (s : ℍ[ℝ]) x = x := by
+  rw [rotate, ← Quaternion.coe_inv, Quaternion.coe_mul_eq_smul, Quaternion.mul_coe_eq_smul,
+    smul_smul, inv_mul_cancel₀ hs, one_smul, pair_xyz_pureInput]
+
+private theorem aligned_data (e : BlochVec) (he : ‖e‖ = 1) (a b : ℝ)
+    (hs : 0 < 1 + a * b) (x : BlochVec) :
+    let c := 1 - aligned e a * aligned e b
+    let m := (aligned e a + aligned e b) * c⁻¹
+    c ≠ 0 ∧ rotate c x = x ∧ xyz m = gain a b • e := by
+  dsimp only
+  have hc : 1 - aligned e a * aligned e b = ((1 + a * b : ℝ) : ℍ[ℝ]) := by
+    rw [aligned_mul e he, ← Quaternion.coe_one, ← Quaternion.coe_sub]
+    congr 1
+    ring
+  rw [hc]
+  refine ⟨fun h => (ne_of_gt hs) (by simpa using congrArg QuaternionAlgebra.re h),
+    rotate_real _ hs.ne' x, ?_⟩
+  have hadd : aligned e a + aligned e b = aligned e (a + b) := by
+    ext <;> simp [aligned] <;> ring
+  rw [hadd, ← Quaternion.coe_inv, Quaternion.mul_coe_eq_smul, xyz_smul, xyz_aligned, smul_smul]
+  congr 1
+  simp [gain, div_eq_mul_inv, mul_comm]
+
+theorem aligned_parameters (a b : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1)
+    (hb₀ : 0 ≤ b) (hb₁ : b < 1) :
+    0 < 1 + a*b ∧ 0 ≤ gain a b ∧ gain a b < 1 ∧
+      0 ≤ axial (gain a b) ∧ axial (gain a b) < 1 ∧
+      0 < transverse (gain a b) ∧
+      transverse (gain a b)^2 = 1 - axial (gain a b)^2 := by
+  have hs : 0 < 1 + a*b := by linarith [mul_nonneg ha₀ hb₀]
+  have ht₀ : 0 ≤ gain a b := div_nonneg (add_nonneg ha₀ hb₀) hs.le
+  have ht₁ : gain a b < 1 := by
+    apply (div_lt_iff₀ hs).2
+    nlinarith [mul_pos (sub_pos.mpr ha₁) (sub_pos.mpr hb₁)]
+  let t := gain a b
+  have hd : 0 < 1 + t ^ 2 := by positivity
+  refine ⟨hs, ht₀, ht₁, div_nonneg (by positivity) hd.le, ?_, ?_, ?_⟩
+  · apply (div_lt_iff₀ hd).2
+    nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr (ne_of_gt ht₁))]
+  · apply div_pos _ hd
+    nlinarith only [mul_pos (show 0 < 1 - t by linarith only [ht₁])
+      (show 0 < 1 + t by linarith only [ht₀])]
+  · unfold axial transverse
+    field_simp
+    ring
+
+private theorem den_lower (e : BlochVec) (he : ‖e‖ = 1) {k A : ℝ}
+    (hk : 0 ≤ k) (x : BlochVec) (hx : ‖x‖ = A) :
+    1 - k*A ≤ axialDen e k x := by
+  have h := abs_real_inner_le_norm e x
+  rw [he, hx, one_mul] at h
+  unfold axialDen
+  linarith [mul_le_mul_of_nonneg_left (abs_le.mp h).1 hk]
+
+private theorem margin {k A : ℝ} (hk : 0 ≤ k) (hk' : k < 1) (hA : A ≤ 1) :
+    0 < 1 - k*A := by
+  linarith [mul_le_mul_of_nonneg_left hA hk]
+
+theorem aligned_normalized (e : BlochVec) (he : ‖e‖ = 1)
+    (a b : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
+    (x : BlochVec) (hx : ‖x‖ ≤ 1) :
+    let t := gain a b
+    0 < (Matrix.trace (ordered e a b * blochMatrix 1 x * (ordered e a b)ᴴ)).re ∧
+    blochFilter (ordered e a b) x = alignedMap e (axial t) (transverse t) x := by
+  dsimp only
+  obtain ⟨hs, ht, _, hk, hk', _, _⟩ := aligned_parameters a b ha₀ ha₁ hb₀ hb₁
+  obtain ⟨hc, hr, hm⟩ := aligned_data e he a b hs x
+  let t := gain a b
+  let z := ⟪e, x⟫_ℝ
+  let c := 1 - aligned e a * aligned e b
+  let m := (aligned e a + aligned e b) * c⁻¹
+  change xyz m = t • e at hm
+  have hnorm : ‖xyz m‖ = t := by
+    rw [hm, norm_smul, Real.norm_of_nonneg ht, he, mul_one]
+  have hi : ⟪xyz m, x⟫_ℝ = t*z := by rw [hm, real_inner_smul_left]
+  have hd : 0 < axialDen e (axial t) x :=
+    (margin hk hk' hx).trans_le (den_lower e he hk x rfl)
+  have hscale : 0 < 1 + t ^ 2 := by positivity
+  have hd' : denominator m x = (1+t^2) * axialDen e (axial t) x := by
+    rw [denominator, hnorm, hi]
+    unfold axialDen axial
+    change 1 + t^2 + 2*(t*z) = (1+t^2) * (1 + (2*t / (1+t^2))*z)
+    field_simp
+  have traceEq := outgoing_trace (aligned e a) (aligned e b) x rfl rfl hc
+  dsimp only at traceEq
+  rw [hr] at traceEq
+  change (Matrix.trace (ordered e a b * blochMatrix 1 x * (ordered e a b)ᴴ)).re =
+    Quaternion.normSq c * denominator m x at traceEq
+  have htr : 0 < (Matrix.trace (ordered e a b * blochMatrix 1 x * (ordered e a b)ᴴ)).re := by
+    rw [traceEq, hd']
+    have hnc : 0 < Quaternion.normSq c :=
+      lt_of_le_of_ne Quaternion.normSq_nonneg (Quaternion.normSq_ne_zero.mpr hc).symm
+    exact mul_pos hnc (mul_pos hscale hd)
+  refine ⟨htr, ?_⟩
+  have hout := outgoing_on_input (aligned e a) (aligned e b) x rfl rfl hc hx htr
+  dsimp only at hout
+  rw [hr] at hout
+  change blochFilter (ordered e a b) x = (denominator m x)⁻¹ • numerator m x at hout
+  rw [hout, hd', numerator, hnorm, hi, hm, alignedMap]
+  ext i
+  simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
+  change ((1+t^2) * axialDen e (axial t) x)⁻¹ *
+      ((1-t^2) * x i + 2 * (1+t*z) * (t * e i)) =
+    (axialDen e (axial t) x)⁻¹ *
+      (transverse t * x i + (axial t + (1-transverse t)*z) * e i)
+  generalize axialDen e (axial t) x = d at hd ⊢
+  unfold transverse axial
+  field_simp [hd.ne', hscale.ne']
+  ring
+
+private theorem pairing (e : BlochVec) (he : ‖e‖ = 1) (k h : ℝ)
+    (hh : h ^ 2 = 1 - k ^ 2) (x y : BlochVec)
+    (hx : axialDen e k x ≠ 0) (hy : axialDen e k y ≠ 0) :
+    1 - ⟪alignedMap e k h x, alignedMap e k h y⟫_ℝ =
+      h^2 * (1 - ⟪x, y⟫_ℝ) / (axialDen e k x * axialDen e k y) := by
+  have hee : ⟪e, e⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, he, one_pow]
+  simp only [alignedMap, real_inner_smul_left, inner_smul_right,
+    inner_add_left, inner_add_right, hee,
+    show ⟪x, e⟫_ℝ = ⟪e, x⟫_ℝ from real_inner_comm _ _]
+  field_simp [hx, hy]
+  unfold axialDen
+  linear_combination (⟪e,x⟫_ℝ * ⟪e,y⟫_ℝ - 1) * hh
+
+private theorem secant_identity (e : BlochVec) (he : ‖e‖ = 1) (k h A : ℝ)
+    (hh : h ^ 2 = 1 - k ^ 2) (x y : BlochVec) (hx : ‖x‖ = A) (hy : ‖y‖ = A)
+    (hdx : axialDen e k x ≠ 0) (hdy : axialDen e k y ≠ 0) :
+    ‖alignedMap e k h x - alignedMap e k h y‖^2 =
+      h^2 / (axialDen e k x * axialDen e k y) * ‖x-y‖^2 -
+      h^2 * (1-A^2) * (axialDen e k x - axialDen e k y)^2 /
+        (axialDen e k x * axialDen e k y)^2 := by
+  have hxy := pairing e he k h hh x y hdx hdy
+  have hxx := pairing e he k h hh x x hdx hdx
+  have hyy := pairing e he k h hh y y hdy hdy
+  rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, hx] at hxx
+  rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, hy] at hyy
+  rw [norm_sub_sq_real, norm_sub_sq_real x y, hx, hy]
+  generalize axialDen e k x = d at hdx hxy hxx ⊢
+  generalize axialDen e k y = d' at hdy hxy hyy ⊢
+  field_simp [hdx,hdy] at hxy hxx hyy ⊢
+  linear_combination 2 * d * d' * hxy - d'^2 * hxx - d^2 * hyy
+
+private theorem secant_comparison (e : BlochVec) (he : ‖e‖ = 1) {k h A : ℝ}
+    (hk : 0 ≤ k) (hk' : k < 1) (hh₀ : 0 < h) (hh : h^2 = 1-k^2)
+    (hA₀ : 0 ≤ A) (hA₁ : A ≤ 1) (x y : BlochVec)
+    (hx : ‖x‖ = A) (hy : ‖y‖ = A) :
+    ‖alignedMap e k h x - alignedMap e k h y‖ ≤
+      h / (1-k*A) * ‖x-y‖ ∧
+    (axialDen e k x = axialDen e k y →
+      ‖alignedMap e k h x - alignedMap e k h y‖ =
+        h / axialDen e k x * ‖x-y‖) := by
+  have hmin := margin hk hk' hA₁
+  have hdx : 0 < axialDen e k x := hmin.trans_le (den_lower e he hk x hx)
+  have hdy : 0 < axialDen e k y := hmin.trans_le (den_lower e he hk y hy)
+  have hid := secant_identity e he k h A hh x y hx hy hdx.ne' hdy.ne'
+  have hp : (1-k*A)^2 ≤ axialDen e k x * axialDen e k y := by
+    rw [pow_two]
+    exact mul_le_mul (den_lower e he hk x hx) (den_lower e he hk y hy) hmin.le hdx.le
+  have hrem : 0 ≤ h^2 * (1-A^2) * (axialDen e k x - axialDen e k y)^2 /
+        (axialDen e k x * axialDen e k y)^2 := by
+    have hsum : 0 ≤ 1+A := by linarith only [hA₀]
+    have : 0 ≤ 1-A^2 := by nlinarith only [mul_nonneg (sub_nonneg.mpr hA₁) hsum]
+    positivity
+  constructor
+  · apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
+    rw [mul_pow, div_pow, hid]
+    exact (sub_le_self _ hrem).trans (mul_le_mul_of_nonneg_right
+      (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hp) (sq_nonneg _))
+  · intro hdd
+    rw [← hdd, sub_self, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_div, sub_zero,
+      ← pow_two, ← div_pow, ← mul_pow] at hid
+    apply le_antisymm <;>
+      apply (sq_le_sq₀ (by positivity) (by positivity)).mp <;> rw [hid]
+
+def IsSecantBound (f : BlochVec → BlochVec) (A L : ℝ) : Prop :=
+  0 ≤ L ∧ ∀ x y : BlochVec, ‖x‖ = A → ‖y‖ = A → x ≠ y →
+    ‖f x - f y‖ ≤ L * ‖x-y‖
+
+private theorem equal_radius_secant_bound (e : BlochVec) (he : ‖e‖ = 1)
+    (a b A : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
+    (hA₀ : 0 ≤ A) (hA₁ : A ≤ 1) :
+    IsSecantBound (blochFilter (ordered e a b)) A
+      (transverse (gain a b) / (1 - axial (gain a b)*A)) := by
+  obtain ⟨_, _, _, hk, hk', hh₀, hh⟩ := aligned_parameters a b ha₀ ha₁ hb₀ hb₁
+  exact ⟨div_nonneg hh₀.le (margin hk hk' hA₁).le, fun x y hx hy _ => by
+    rw [(aligned_normalized e he a b ha₀ ha₁ hb₀ hb₁ x (hx.trans_le hA₁)).2,
+      (aligned_normalized e he a b ha₀ ha₁ hb₀ hb₁ y (hy.trans_le hA₁)).2]
+    exact (secant_comparison e he hk hk' hh₀ hh hA₀ hA₁ x y hx hy).1⟩
+
+private theorem equal_radius_center (f : BlochVec → BlochVec) :
+    IsLeast {L : ℝ | IsSecantBound f 0 L} 0 := by
+  refine ⟨⟨le_rfl, ?_⟩, fun _ h => h.1⟩
+  intro x y hx hy hxy
+  exact False.elim (hxy ((norm_eq_zero.mp hx).trans (norm_eq_zero.mp hy).symm))
+
+private theorem meridian_secant (e j : BlochVec) (he : ‖e‖ = 1) (hj : ‖j‖ = 1)
+    (hej : ⟪e,j⟫_ℝ = 0) {A z : ℝ} (hA : 0 < A) (hz : z ∈ Set.Ioo (-A) A) :
+    ∃ x y : BlochVec, ‖x‖ = A ∧ ‖y‖ = A ∧ x ≠ y ∧
+      ⟪e,x⟫_ℝ = z ∧ ⟪e,y⟫_ℝ = z := by
+  let s := √(A^2-z^2)
+  have hrad : 0 < A^2-z^2 := by
+    nlinarith only [mul_pos (sub_pos.mpr hz.2) (show 0 < A+z by linarith only [hz.1])]
+  have hs := Real.sqrt_pos.mpr hrad
+  let x := z • e + s • j
+  let y := z • e - s • j
+  have hnorm (r : ℝ) (hr : r^2 = A^2-z^2) : ‖z • e + r • j‖ = A := by
+    have horth : ⟪z • e, r • j⟫_ℝ = 0 := by simp [real_inner_smul_left, inner_smul_right, hej]
+    have heq : ‖z • e + r • j‖^2 = A^2 := by
+      rw [norm_add_sq_real, horth, norm_smul, norm_smul, he, hj, mul_one, mul_one,
+        Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, hr]
+      ring
+    exact le_antisymm ((sq_le_sq₀ (norm_nonneg _) hA.le).mp heq.le)
+      ((sq_le_sq₀ hA.le (norm_nonneg _)).mp heq.ge)
+  have hsq : s^2 = A^2-z^2 := Real.sq_sqrt hrad.le
+  have hy' : y = z • e + (-s) • j := by simp [y, sub_eq_add_neg]
+  have hje : ⟪j,e⟫_ℝ = 0 := (real_inner_comm e j).trans hej
+  refine ⟨x, y, hnorm s hsq, ?_, ?_, ?_, ?_⟩
+  · rw [hy']
+    exact hnorm (-s) (by simpa only [neg_sq] using hsq)
+  · intro hxy
+    have h := congrArg (fun v : BlochVec => ⟪j,v⟫_ℝ) hxy
+    change ⟪j,z • e + s • j⟫_ℝ = ⟪j,z • e - s • j⟫_ℝ at h
+    simp [inner_add_right, inner_sub_right, inner_smul_right, hje, hj] at h
+    change 0 < s at hs
+    linarith only [h, hs]
+  · simp [x, inner_add_right, inner_smul_right, he, hej]
+  · simp [y, inner_sub_right, inner_smul_right, he, hej]
+
+private theorem equal_radius_secant_isLeast (e j : BlochVec) (he : ‖e‖ = 1) (hj : ‖j‖ = 1)
+    (hej : ⟪e,j⟫_ℝ = 0)
+    (a b A : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
+    (hA₀ : 0 < A) (hA₁ : A ≤ 1) :
+    IsLeast {L : ℝ | IsSecantBound (blochFilter (ordered e a b)) A L}
+      (transverse (gain a b) / (1 - axial (gain a b)*A)) := by
+  refine ⟨equal_radius_secant_bound e he a b A ha₀ ha₁ hb₀ hb₁ hA₀.le hA₁, ?_⟩
+  intro L hL
+  obtain ⟨_, _, _, hk, hk', hh₀, hh⟩ := aligned_parameters a b ha₀ ha₁ hb₀ hb₁
+  let k := axial (gain a b)
+  let h := transverse (gain a b)
+  have hmargin := margin hk hk' hA₁
+  have hinterval : -A < A := by linarith only [hA₀]
+  have hnb : (nhdsWithin (-A) (Set.Ioo (-A) A)).NeBot := left_nhdsWithin_Ioo_neBot hinterval
+  have hlim : Filter.Tendsto (fun z : ℝ => h / (1+k*z))
+      (nhdsWithin (-A) (Set.Ioo (-A) A)) (𝓝 (h / (1-k*A))) := by
+    have hden : 1 + k * (-A) ≠ 0 := by convert hmargin.ne' using 1; ring
+    have hcont : ContinuousAt (fun z : ℝ => h / (1+k*z)) (-A) :=
+      continuousAt_const.div
+        (continuousAt_const.add (continuousAt_const.mul continuousAt_id)) hden
+    have hform : h / (1+k*(-A)) = h / (1-k*A) := by ring_nf
+    rw [← hform]
+    exact hcont.continuousWithinAt
+  apply le_of_tendsto (hx := hnb) hlim
+  filter_upwards [self_mem_nhdsWithin] with z hz
+  obtain ⟨x, y, hx, hy, hxy, hxz, hyz⟩ := meridian_secant e j he hj hej hA₀ hz
+  have hd : axialDen e k x = axialDen e k y := by unfold axialDen; rw [hxz,hyz]
+  have hdz : axialDen e k x = 1+k*z := by unfold axialDen; rw [hxz]
+  have hsec := (secant_comparison e he hk hk' hh₀ hh hA₀.le hA₁ x y hx hy).2 hd
+  change ‖alignedMap e k h x - alignedMap e k h y‖ = _ at hsec
+  rw [hdz] at hsec
+  have hbound := hL.2 x y hx hy hxy
+  rw [(aligned_normalized e he a b ha₀ ha₁ hb₀ hb₁ x (hx.trans_le hA₁)).2,
+    (aligned_normalized e he a b ha₀ ha₁ hb₀ hb₁ y (hy.trans_le hA₁)).2, hsec] at hbound
+  exact le_of_mul_le_mul_right hbound (norm_pos_iff.mpr (sub_ne_zero.mpr hxy))
+private theorem den_eq_south (e : BlochVec) (he : ‖e‖ = 1) {k A : ℝ} (hk : 0 < k)
+    (x : BlochVec) (hx : ‖x‖ = A)
+    (hd : axialDen e k x = 1-k*A) :
+    x = (-A) • e := by
+  have hz : ⟪e,x⟫_ℝ = -A := by
+    unfold axialDen at hd
+    have heq : k * ⟪e,x⟫_ℝ = k * (-A) := by linarith only [hd]
+    exact (mul_left_cancel₀ hk.ne') heq
+  have hsq : ‖x - (-A) • e‖^2 = 0 := by
+    rw [norm_sub_sq_real, norm_smul, hx, he, mul_one, Real.norm_eq_abs, sq_abs,
+      inner_smul_right, real_inner_comm e x, hz]
+    ring
+  rw [pow_two, mul_self_eq_zero] at hsq
+  exact sub_eq_zero.mp (norm_eq_zero.mp hsq)
+
+private theorem equal_radius_secant_strict (e : BlochVec) (he : ‖e‖ = 1)
+    (a b A : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
+    (hA₀ : 0 ≤ A) (hA₁ : A ≤ 1) (hk₀ : 0 < axial (gain a b))
+    (x y : BlochVec) (hx : ‖x‖ = A) (hy : ‖y‖ = A) (hxy : x ≠ y) :
+    let f := blochFilter (ordered e a b)
+    ‖f x-f y‖ < transverse (gain a b) / (1-axial (gain a b)*A) * ‖x-y‖ := by
+  dsimp only
+  obtain ⟨_, _, _, hk, hk', hh₀, hh⟩ := aligned_parameters a b ha₀ ha₁ hb₀ hb₁
+  let k := axial (gain a b)
+  let h := transverse (gain a b)
+  let d := axialDen e k x
+  let d' := axialDen e k y
+  let m := 1-k*A
+  have hm : 0 < m := margin hk hk' hA₁
+  have hmx : m ≤ d := den_lower e he hk x hx
+  have hmy : m ≤ d' := den_lower e he hk y hy
+  have hdx := hm.trans_le hmx
+  have hdy := hm.trans_le hmy
+  have hp : m^2 < d*d' := by
+    rw [pow_two]
+    rcases hmx.lt_or_eq with hxm | hxm
+    · exact (mul_lt_mul_of_pos_right hxm hm).trans_le (mul_le_mul_of_nonneg_left hmy hdx.le)
+    · have hym : m < d' := hmy.lt_of_ne (by
+        intro hy'
+        exact hxy ((den_eq_south e he hk₀ x hx hxm.symm).trans
+          (den_eq_south e he hk₀ y hy hy'.symm).symm))
+      exact (mul_lt_mul_of_pos_left hym hm).trans_le (mul_le_mul_of_nonneg_right hmx hdy.le)
+  have hrem : 0 ≤ h^2 * (1-A^2) * (d-d')^2 / (d*d')^2 := by
+    have hsum : 0 ≤ 1+A := by linarith only [hA₀]
+    have : 0 ≤ 1-A^2 := by nlinarith only [mul_nonneg (sub_nonneg.mpr hA₁) hsum]
+    positivity
+  have hδ : 0 < ‖x-y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
+  rw [(aligned_normalized e he a b ha₀ ha₁ hb₀ hb₁ x (hx.trans_le hA₁)).2,
+    (aligned_normalized e he a b ha₀ ha₁ hb₀ hb₁ y (hy.trans_le hA₁)).2]
+  change ‖alignedMap e k h x - alignedMap e k h y‖ < h/m * ‖x-y‖
+  apply (sq_lt_sq₀ (norm_nonneg _) (by positivity)).mp
+  rw [mul_pow, div_pow, secant_identity e he k h A hh x y hx hy hdx.ne' hdy.ne']
+  change h^2 / (d*d') * ‖x-y‖^2 - h^2 * (1-A^2) * (d-d')^2 / (d*d')^2 <
+    h^2/m^2 * ‖x-y‖^2
+  exact (sub_le_self _ hrem).trans_lt (mul_lt_mul_of_pos_right
+    (div_lt_div_of_pos_left (by positivity) (by positivity) hp) (by positivity))
+
+private theorem exists_transverse_axis (e : BlochVec) :
+    ∃ j : BlochVec, ‖j‖ = 1 ∧ ⟪e, j⟫_ℝ = 0 := by
+  classical
+  let v : BlochVec :=
+    if e 0 = 0 ∧ e 1 = 0 then EuclideanSpace.single 0 1 else
+      EuclideanSpace.single 0 (-e 1) + EuclideanSpace.single 1 (e 0)
+  have zv : ⟪e, v⟫_ℝ = 0 := by
+    unfold v
+    split
+    · rename_i h
+      simp [EuclideanSpace.inner_single_right, h.1]
+    · rw [inner_add_right, EuclideanSpace.inner_single_right, EuclideanSpace.inner_single_right]
+      simp only [RCLike.conj_to_real]
+      ring
+  have hv : v ≠ 0 := by
+    unfold v
+    split
+    · intro h
+      have h0 := congrArg (fun x : BlochVec => x 0) h
+      simp at h0
+    · rename_i h
+      intro hn
+      apply h
+      have h0 := congrArg (fun x : BlochVec => x 0) hn
+      have h1 := congrArg (fun x : BlochVec => x 1) hn
+      exact ⟨by simpa [PiLp.single_apply] using h1,
+        neg_eq_zero.mp (by simpa [PiLp.single_apply] using h0)⟩
+  have hpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
+  refine ⟨‖v‖⁻¹ • v, ?_, ?_⟩
+  · rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hpos, inv_mul_cancel₀ hpos.ne']
+  · rw [real_inner_smul_right, zv, mul_zero]
+
+end Aligned
+
+open Aligned
+
+/-- The optimal Euclidean secant constant on a common Bloch sphere. A nonzero aligned filter
+has strict inequality on every distinct chord even when the optimal constant is positive. -/
+theorem aligned_equal_radius_secant (e : BlochVec) (he : ‖e‖ = 1)
+    (a b A : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a < 1) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
+    (hA₀ : 0 ≤ A) (hA₁ : A ≤ 1) :
+    let f := fun x : BlochVec => blochFilter (ordered e a b) x
+    let C := transverse (gain a b) / (1 - axial (gain a b) * A)
+    IsLeast {L : ℝ | IsSecantBound f A L} (if A = 0 then 0 else C) ∧
+      (0 < axial (gain a b) → ∀ x y : BlochVec, ‖x‖ = A → ‖y‖ = A → x ≠ y →
+        ‖f x - f y‖ < C * ‖x - y‖) := by
+  dsimp only
+  refine ⟨?_, Aligned.equal_radius_secant_strict e he a b A ha₀ ha₁ hb₀ hb₁ hA₀ hA₁⟩
+  by_cases hA : A = 0
+  · subst A
+    simpa using Aligned.equal_radius_center (blochFilter (ordered e a b))
+  · obtain ⟨j, hj, hej⟩ := Aligned.exists_transverse_axis e
+    simpa [hA] using Aligned.equal_radius_secant_isLeast e j he hj hej a b A ha₀ ha₁ hb₀ hb₁
+      (lt_of_le_of_ne hA₀ (Ne.symm hA)) hA₁
+
 end D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral

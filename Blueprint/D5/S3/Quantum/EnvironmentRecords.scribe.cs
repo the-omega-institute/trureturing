@@ -2019,6 +2019,36 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "Locally labelled superpositions of GHZ partition states realize every allowed limit. "
                     + "The corresponding face of the closed convex hull is the simplex Σ_{i<j} p_ij ≤ 1.")),
                 Paragraph(Text(
+                    "The five-party partition polytope has 52 vertices and 1,463 facets in 43 permutation orbits. "
+                    + "Two independent exact enumerations agree on the facet rows. The symmetric facet "
+                    + "Σ_i p_i − Σ_{i<j} p_ij ≤ 1 holds in every finite dimension by measuring local eigenbases "
+                    + "and bounding the single and double collision probabilities.")),
+                Paragraph(Text(
+                    "For every five-party pure state in finite local dimensions, Σ_i p_i plus the sum of off-cycle "
+                    + "pair purities minus three times the sum of on-cycle pair purities is at most three. "
+                    + "Refining each local two-copy swap by equality in its marginal eigenbasis gives three outcomes. "
+                    + "Squared matrix entries and an integer inequality on the 122 even outcomes give the proof. "
+                    + "The symmetric and cycle inequalities define 13 facets of the closed quantum purity hull.")),
+                Paragraph(Text(
+                    "Seven further permutation orbits, comprising 310 facets, follow from conditioning local "
+                    + "swaps. A symmetric swap outcome lifts a four-party pure-state inequality by replacing "
+                    + "each purity p_S with p_S+p_{SB}, where B is the measured site. Separable two-copy effects "
+                    + "also transfer polarized three-party inequalities. Exact certificates give the supporting "
+                    + "hyperplanes and the ranks of their tight partition signatures.")),
+                Paragraph(Text(
+                    "The distinguished-party inequality Σ_{i<j} p_ij ≤ 1 + Σ_i p_i + 4p_D holds when the "
+                    + "reduction obtained by tracing out D is a convex mixture of states separable across "
+                    + "any two-against-two cut and states with positive partial transpose across at least "
+                    + "two distinct bipartitions. In the polarized two-copy expression, separate partial "
+                    + "transposes of the two inputs give nonnegative terms for pairs supported on different "
+                    + "cuts. Request #1977 gives the exact identities and the proof for pairs on a common "
+                    + "separable cut.")),
+                Paragraph(Text(
+                    "Five-party pure states with at most five nonzero amplitudes in an orthonormal product basis "
+                    + "have purity vectors in the partition polytope. For six parties a four-amplitude state "
+                    + "violates a partition facet by 1/4. Request #1977 gives the constructions, proof scopes "
+                    + "and exact certificates.")),
+                Paragraph(Text(
                     "On a face where one cut has purity one, the hull is the convex hull of products of "
                     + "the smaller purity vectors on its two blocks. A purity defect at most δ implies "
                     + "distance at most 2√δ in the supremum norm to that face. The binary purity vectors "
