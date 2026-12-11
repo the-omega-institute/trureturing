@@ -215,7 +215,7 @@ private theorem rel_succ_iff {k : ℕ} {u : ℝ} (hu : u ≠ 0) :
 
 /-- Every positive real `u` with `4 (-2)^k (u - 1) = u + 2` reaches `2` after `k` steps,
 through points of `(0, 2)`. -/
-private theorem iterate_eq_two (lam : ℝ) :
+private theorem iterate_eq_two_of_pos (lam : ℝ) :
     ∀ (k : ℕ) (u : ℝ), 0 < u → 4 * (-2) ^ k * (u - 1) = u + 2 →
       (mirrorStep lam)^[k] u = 2 := by
   intro k
@@ -231,6 +231,22 @@ private theorem iterate_eq_two (lam : ℝ) :
     · have : 1 < 2 / u := by rw [lt_div_iff₀ hu]; linarith
       linarith
     · exact (rel_succ_iff hu.ne').2 h
+
+/-- If `4 * (-2) ^ k * (u - 1) = u + 2`, then `u` reaches `2` after `k` steps of `mirrorStep lam`,
+for every `lam`. -/
+theorem iterate_eq_two (lam : ℝ) (k : ℕ) (u : ℝ) (h : 4 * (-2) ^ k * (u - 1) = u + 2) :
+    (mirrorStep lam)^[k] u = 2 := by
+  have hu : 0 < u := by
+    have h4 : ((-2 : ℝ) ^ k) ^ 2 = 4 ^ k := by
+      rw [← pow_mul, mul_comm, pow_mul]; norm_num
+    have hc : (1 : ℝ) ≤ ((-2) ^ k) ^ 2 := by
+      rw [h4]; exact one_le_pow₀ (by norm_num)
+    have hsq : 16 * (u - 1) ^ 2 ≤ (u + 2) ^ 2 := by
+      rw [← h]; nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg (u - 1))]
+    by_contra h0
+    push Not at h0
+    nlinarith [sq_nonneg (u - 1)]
+  exact iterate_eq_two_of_pos lam k u hu h
 
 /-- Let `lam` be real, with `lam ≤ 0` or with an embedding `σ : ℚ⟮lam⟯ →+* ℝ` such that
 `σ lam < -1`. A rational starting point `q` reaches `1` or `2` under the mirror-line reading
@@ -276,17 +292,7 @@ theorem mirrorStep_hits_iff {lam : ℝ}
         · exact absurd hn (not_or.2 (iterate_ne_of_two_lt hlam hq2 (n + 1)))
   · rintro (rfl | ⟨k, hk⟩)
     · exact ⟨0, Or.inl (by simp)⟩
-    · refine ⟨k, Or.inr (iterate_eq_two lam k _ ?_ (by exact_mod_cast hk))⟩
-      by_contra h0
-      push Not at h0
-      have hq0 : q ≤ 0 := by exact_mod_cast h0
-      have h4 : ((-2 : ℚ) ^ k) ^ 2 = 4 ^ k := by
-        rw [← pow_mul, mul_comm, pow_mul]; norm_num
-      have hc : (1 : ℚ) ≤ ((-2) ^ k) ^ 2 := by
-        rw [h4]; exact one_le_pow₀ (by norm_num)
-      have hsq : 16 * (q - 1) ^ 2 ≤ (q + 2) ^ 2 := by
-        rw [← hk]; nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg (q - 1))]
-      nlinarith [sq_nonneg (q - 1)]
+    · exact ⟨k, Or.inr (iterate_eq_two lam k _ (by exact_mod_cast hk))⟩
 
 /-! ### The face dynamics -/
 

@@ -13,7 +13,7 @@ public statement: the upper endpoint comparison of the conjugate region, the rea
 the clause `= 1` of the face reduction starts the mirror-line reading, the value `σ lam` in the
 hypothesis of the face classification, the point reached from a start `u ≤ 0`, and the ratio
 `a / b` in the form of the face classification with the mirror-line classification as a
-hypothesis. -/
+hypothesis, and the point reached after `k` steps from a start on the trivial list. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -149,7 +149,7 @@ private theorem minpoly_sqrt_two : minpoly ℚ (√2 : ℝ) = X ^ 2 - C 2 := by
   · simp [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
 
 /-- An embedding of `ℚ⟮√2⟯` into the reals sending `√2` to `-√2`. -/
-private theorem exists_conj_sqrt_two :
+theorem exists_conj_sqrt_two :
     ∃ σ : ℚ⟮(√2 : ℝ)⟯ →+* ℝ, σ (AdjoinSimple.gen ℚ (√2 : ℝ)) < -1 := by
   have hint : IsIntegral ℚ (√2 : ℝ) := by
     refine ⟨X ^ 2 - C 2, monic_X_pow_sub_C 2 (by norm_num), ?_⟩
@@ -607,5 +607,79 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end FaceOfMirror
+
+namespace TwoReach
+
+/-- Parameters: the constant `lam` and the number of steps `k`. State: the start `u`. -/
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℝ, ℕ) (fun _ => ℝ) (fun _ => ℝ)
+
+/-- The point reached from `u` after `k` steps of `mirrorStep lam`. -/
+def actual : Realization family :=
+  realize family (fun _ p u => (mirrorStep p.1)^[p.2] u) (fun e => nomatch e)
+
+private def rejected : Realization family :=
+  realize family (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family
+  Law R := ∀ (lam : ℝ) (k : ℕ) (u : ℝ), 4 * (-2) ^ k * (u - 1) = u + 2 →
+    R.readout () ⟨lam, k⟩ u = 2
+
+/-- With the constant point `0`, the start `u = 2` with `k = 0` satisfies the relation. -/
+theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have := h 0 0 2 (by norm_num)
+  norm_num [rejected, realize] at this
+
+private theorem dependence : ObservationalDependence family actual := by
+  intro _
+  refine ⟨⟨0, 1⟩, 1, 3, ?_⟩
+  change (mirrorStep 0)^[1] (1 : ℝ) ≠ (mirrorStep 0)^[1] (3 : ℝ)
+  norm_num [mirrorStep]
+
+def source : Registration arena (type_of% @iterate_eq_two) where
+  actual := actual
+  bridge := by simp only [actual, realize]
+  variation := ⟨by simpa only [arena, actual, realize] using @iterate_eq_two,
+    rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@iterate_eq_two) (Realization family) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.iterate_eq_two.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress.TwoReach.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end TwoReach
 
 end Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
