@@ -567,9 +567,10 @@ private theorem exists_chord {E : U → V → Prop} (hc : ChordalSupport E)
     · by_cases hjr : j = finRotate w.k i
       · exact Or.inr hjr
       · exact (hn ⟨i,j,he,hji,hjr⟩).elim
-  · rintro (rfl | rfl)
-    · exact (ha i).1
-    · exact (ha i).2
+  · intro hj
+    rcases hj with hj | hj
+    · simpa only [hj] using (ha i).1
+    · simpa only [hj] using (ha i).2
 
 private def translateCycle (w : Cycle U V) (a : Fin w.k) : Cycle U V where
   k := w.k
@@ -617,7 +618,7 @@ private theorem translated_cells (w : Cycle U V) (a : Fin w.k) :
       have hh := hp ((finCycle a).symm i)
       simp only [Equiv.apply_symm_apply] at hh
       exact hh.trans hi
-  exact congrArg₂ Finset.union hr hb
+  simp only [cells, hr, hb]
 
 private theorem allowed_cell {E : U → V → Prop} {w : Cycle U V}
     (ha : CycleAllowed E w) {x : U × V} (hx : x ∈ cells w) : E x.1 x.2 := by
@@ -630,6 +631,7 @@ private theorem allowed_cell {E : U → V → Prop} {w : Cycle U V}
 private theorem cut_allowed {E : U → V → Prop} {w L R : Cycle U V} {e : U × V}
     (h : ChordCut w L R e) (ha : CycleAllowed E w) (he : E e.1 e.2) :
     CycleAllowed E L ∧ CycleAllowed E R := by
+  classical
   have hl (x : U × V) (hx : x ∈ red L) : E x.1 x.2 := by
     rcases h.left_red x hx with rfl | hw
     · exact he
