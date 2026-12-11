@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/RankFiveProjection.sharp
 
 *Commentary.*
 
-Let B be a real positive semidefinite operator of trace one on real five-by-five tensors. Its quadratic form on each real product is the product of squared norms divided by 25. For an orthogonal projector P of rank five, the greatest value of the trace of PB is 19/25.
+Let B be a real positive semidefinite operator of trace one on real five-by-five tensors. Its quadratic form on each real product is the product of squared norms divided by 25. Over all such B and all rank-five orthogonal projectors P, the attained maximum of the trace of PB is 19/25.
 
 Apply the sharp leading-five bound to 25B. In an eigenbasis, the diagonal entries of P lie in the unit interval and sum to five. The projection onto five leading eigenvectors of the octonion example attains the bound.
 
