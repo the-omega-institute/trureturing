@@ -19,5 +19,8 @@ internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The literal owner lookup on the doubled 160-cell identifies the exact incidence split, not just a local simplex pattern."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("physical-cusp-quartic-sign-reversal"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.MultivariateVolume.opposite_owner_direction"),
                 H("The quartic volume polynomial is positive in a strictly positive nonregular direction"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The formal incidence and polynomial calculation gives a positive fourth-order coefficient. The multivariate inverse angle map and its Schläfli volume attachment are written, not kernel-checked."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The formal incidence and polynomial calculation gives a positive fourth-order coefficient. The multivariate inverse angle map and its Schläfli volume attachment are written, not kernel-checked."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-fixed-carrier-boundary-genera"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.FixedCarrierBoundaryAtlas.actual_boundary_genera"),
+                H("The literal compact carrier has five specified boundary genera"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The literal gluing counts and Fermi plane formulas are exact. The written local hyperbolic atlas and total area attachment require the separately developed exact 2pi root and are not promoted to Lean claims here."))), DescribeRole.Theorem))));
 }

@@ -12,6 +12,8 @@ import Mathlib.Tactic.Ring
 
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import D5.S3.Geometry.Hyperideal.CFMPConnectedMixedCapObstruction
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Tactic.LinearCombination
 
 noncomputable section
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet
@@ -317,3 +319,104 @@ theorem opposite_owner_quadratic (s : ℝ) :
 #print axioms opposite_owner_quadratic
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.MultivariateVolume
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierBoundaryAtlas
+open CFMPMixedSplice
+
+/-- Certified path roots: path0 has two roots; path1–3 each have sole root 0. -/
+def boundaryRoot (v t : Nat) : Nat :=
+  if v = 0 then path0[t]!.1 else 0
+
+def boundaryClasses : List (Nat × Nat) := [(0,0),(0,40),(1,0),(2,0),(3,0)]
+
+def boundaryF (v r : Nat) : Nat :=
+  ((List.range 160).filter (fun t => boundaryRoot v t == r)).length
+
+def boundaryE (v r : Nat) : Nat := 3 * boundaryF v r / 2
+
+/-- The omitted-face pair a,b meets the truncation at v exactly when v
+is one of the two complementary endpoints. The first cell of the orbit row
+determines which connected component this corner belongs to. -/
+def boundaryV (v r : Nat) : Nat :=
+  (orbitRows.filter fun (a,b,row) =>
+     a != v && b != v && boundaryRoot v row.head! == r).length
+
+def boundaryEuler (v r : Nat) : Int :=
+  (boundaryV v r : Int) - boundaryE v r + boundaryF v r
+
+def genusFromEuler (v r : Nat) : Int := (2 - boundaryEuler v r) / 2
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 1200000 in
+theorem actual_boundary_f_vector :
+    (boundaryClasses.map fun (v,r) => (boundaryF v r,boundaryE v r,boundaryV v r)) =
+    [(80,120,8),(80,120,6),(160,240,14),(160,240,12),(160,240,10)] := by decide
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 1200000 in
+theorem actual_boundary_euler :
+    (boundaryClasses.map fun (v,r) => boundaryEuler v r) =
+    [-32,-34,-66,-68,-70] := by decide
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 1200000 in
+theorem actual_boundary_genera :
+    (boundaryClasses.map fun (v,r) => genusFromEuler v r) =
+    [17,18,34,35,36] := by decide
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 1200000 in
+theorem actual_face_moves_reverse_half :
+    ([0,1,2,3].all fun f => (List.range 160).all fun t =>
+      decide (faceMove f t < 160) && ((t < 80) != (faceMove f t < 80))) = true := by
+  decide
+
+#print axioms actual_boundary_f_vector
+#print axioms actual_boundary_euler
+#print axioms actual_boundary_genera
+#print axioms actual_face_moves_reverse_half
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 1200000 in
+/-- In units of π the sum of boundary triangle defects is 540:
+every quotient boundary vertex has a full 2π turn. -/
+theorem actual_boundary_area_coefficient :
+    (boundaryClasses.map fun (v,r) => (boundaryF v r : Int) - 2*boundaryV v r) =
+      [64,68,132,136,140] ∧
+    (boundaryClasses.map fun (v,r) => (boundaryF v r : Int) - 2*boundaryV v r).sum = 540 := by
+  decide
+
+#print axioms actual_boundary_area_coefficient
+
+open Real
+
+def lorentz (x y : ℝ × ℝ × ℝ × ℝ) : ℝ :=
+  -x.1*y.1 + x.2.1*y.2.1 + x.2.2.1*y.2.2.1 + x.2.2.2*y.2.2.2
+
+noncomputable def fermi (r z φ : ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (cosh r*cosh z, sinh r*cos φ, sinh r*sin φ, cosh r*sinh z)
+
+/-- A plane perpendicular to the axis cuts an exact axial level. -/
+theorem fermi_cap_pairing (r z z₀ φ : ℝ) :
+    lorentz (fermi r z φ) (sinh z₀,0,0,cosh z₀) = cosh r*sinh (z-z₀) := by
+  simp [lorentz,fermi,Real.sinh_sub]
+  ring
+
+/-- A plane containing the axis cuts an exact angular level, independently
+of the axial coordinate. -/
+theorem fermi_wall_pairing (r z φ φ₀ : ℝ) :
+    lorentz (fermi r z φ) (0,-sin φ₀,cos φ₀,0) = sinh r*sin (φ-φ₀) := by
+  simp [lorentz,fermi,Real.sin_sub]
+  ring
+
+theorem fermi_norm (r z φ : ℝ) : lorentz (fermi r z φ) (fermi r z φ) = -1 := by
+  dsimp [lorentz,fermi]
+  linear_combination
+    -(cosh r)^2 * (Real.cosh_sq_sub_sinh_sq z) +
+      (sinh r)^2 * (Real.sin_sq_add_cos_sq φ) -
+      (Real.cosh_sq_sub_sinh_sq r)
+
+#print axioms fermi_cap_pairing
+#print axioms fermi_wall_pairing
+#print axioms fermi_norm
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierBoundaryAtlas
