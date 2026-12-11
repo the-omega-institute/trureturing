@@ -647,6 +647,8 @@ theorem pure_outer_curvature_limit :
     (Tendsto (fun c : ℝ => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
       (fun z => readCost (γ, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) (𝓝[>] 0) (𝓝 L)) ∧
     (∃ d : ℝ × ℝ, d.1 ^ 2 + d.2 ^ 2 = 1 ∧ lineHessian (limitingCost 0 0 γ) (0, 1) d = L) ∧
+    (∀ (z d : ℝ × ℝ), 0 ≤ z.1 → z.1 < z.2 → z.2 ≤ 1 → d.1 ^ 2 + d.2 ^ 2 = 1 →
+      L ≤ lineHessian (limitingCost 0 0 γ) z d) ∧
     ∀ (z d : ℝ × ℝ), 0 ≤ z.1 → z.1 < z.2 → z.2 ≤ 1 → d.1 ^ 2 + d.2 ^ 2 = 1 →
       z ≠ (0, 1) → L < lineHessian (limitingCost 0 0 γ) z d := by
   intro readCost γ hγ L
@@ -657,7 +659,7 @@ theorem pure_outer_curvature_limit :
     unfold lineHessian
     simp_rw [hCost]
     exact iteratedDeriv_const_mul_field γ _
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · change Tendsto (fun c => c ^ 5 * optimalPhysicalModulus γ c) (𝓝[>] 0)
       (𝓝 (γ * (7 - Real.sqrt 41)))
     rw [← optimalOuterHessian_zero hγ]
@@ -668,6 +670,9 @@ theorem pure_outer_curvature_limit :
     exact (optimalPhysicalModulus_mul_pureOuter hγ ⟨hc,hc₁⟩).symm
   · obtain ⟨d, hd, hEq⟩ := outerHessian_boundary_attained
     exact ⟨d, hd, by rw [hAtZero, hEq]⟩
+  · rintro ⟨u, v⟩ d hu huv hv hd
+    rw [hAtZero]
+    exact mul_le_mul_of_nonneg_left (outerHessian_boundary_min hu huv hv d hd) hγ.le
   · rintro ⟨u, v⟩ d hu huv hv hd hz
     rw [hAtZero]
     exact mul_lt_mul_of_pos_left (strict_of_gap_or_depth hu huv hv hz d hd) hγ

@@ -40,12 +40,14 @@ private def limitArena : Arena where
     (Tendsto (fun c : ℝ => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
       (fun z => readCost (γ, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) (𝓝[>] 0) (𝓝 L)) ∧
     (∃ d : ℝ × ℝ, d.1 ^ 2 + d.2 ^ 2 = 1 ∧ lineHessian (limitingCost 0 0 γ) (0, 1) d = L) ∧
+    (∀ (z d : ℝ × ℝ), 0 ≤ z.1 → z.1 < z.2 → z.2 ≤ 1 → d.1 ^ 2 + d.2 ^ 2 = 1 →
+      L ≤ lineHessian (limitingCost 0 0 γ) z d) ∧
     ∀ (z d : ℝ × ℝ), 0 ≤ z.1 → z.1 < z.2 → z.2 ≤ 1 → d.1 ^ 2 + d.2 ^ 2 = 1 →
       z ≠ (0, 1) → L < lineHessian (limitingCost 0 0 γ) z d
 
 private theorem limit_zero_rejected : ¬ limitArena.Law zeroReadout := by
   intro h
-  obtain ⟨hLimit, _, _⟩ := h (γ := 1) zero_lt_one
+  obtain ⟨hLimit, _, _, _⟩ := h (γ := 1) zero_lt_one
   have hPos : 0 < (1 : ℝ) * (7 - Real.sqrt 41) := by
     have hSq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 41)
     have hSqrt := Real.sqrt_nonneg (41 : ℝ)
