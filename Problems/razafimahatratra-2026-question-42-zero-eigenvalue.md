@@ -78,9 +78,49 @@ The Scribe marks the endpoint as `Proved`.
   residue classes of $q$ modulo four, regardless of diagonalizability.
 - Proved. In characteristic three the three families coincide as sets, since
   $x^3=1$ implies $x^2=x^{-1}$ and $x^{-2}=x$.
-- Open. The detection and rank-difference clauses of Question 4.2 concern
-  additional structure beyond the existence of a nonzero kernel vector.
+
+### Follow-up on the remaining clauses and Conjecture 4.1
+
+Let $F$ be a finite field of cardinality $q$. Use complex coefficients
+and let $B_q$ be the literal Section 3.1 sum of column permutation matrices
+$\sum_{(g,k)\in C_q}\Phi(g)\otimes\Phi(k)$ on pairs of points of the projective
+line, with $\Phi(g)e_p=e_{gp}$. The exact Section 2 matrix $A$ is the
+source-row Cayley adjacency. Both sums count the distinct connections
+once, including in characteristic three. [Section 3.1](https://arxiv.org/html/2612.10138v1#S3.SS1)
+
+For $q\equiv3\pmod4$, the mean-zero functions on the $q+1$ points of the
+projective line form a $q$-dimensional space. Contracting the centered
+equality and signed determinant kernels embeds two copies of this space.
+The forward action on these copies has block
+$\frac{|C_q|}{q-1}\begin{pmatrix}1&\chi(2)\\-\chi(2)&-1\end{pmatrix}$.
+It has square zero and maps the first copy injectively to the chain
+bottoms. Coordinate swap carries the forward chains to $B_q$. Pullback
+along the componentwise projective orbit map gives chains for $A$.
+
+The follow-up declarations `B_q_chain_family` and `cayley_chain_family`
+give these length-two zero chains. The bounds `B_q_rank_gap` and
+`cayley_rank_gap` give a rank drop of at least $q$ at the second power.
+The nonzero chain bottoms in the zero eigenspace give
+`cayley_nondiagonalizable`, which proves Conjecture 4.1 for every odd prime
+power in this residue class.
+[Chain and rank results](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.md) · [Registered target](https://github.com/the-omega-institute/trureturing/issues/43332#issuecomment-7625387965) · [Analytic proof](https://github.com/the-omega-institute/trureturing/issues/43332#issuecomment-7625615942)
+
+The paper's Proposition 2.2 gives inverse closure for $q\equiv1\pmod4$,
+and the paper deduces diagonalizability in this residue class. The supporting
+formalization uses a square root of $-1$ to conjugate the defining
+transvection to its inverse. The declarations `adjacency_isHermitian` and
+`adjacency_diagonalizable` apply Mathlib's Hermitian spectral theorem to
+give a unitary diagonalization of $A$ over $\mathbb C$ with real eigenvalues.
+[Literature note](../Library/CayleyGrowth/razafimahatratra2026nondiagonalizable.md) · [Hermitian branch](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.md)
+
+Together the two odd residue classes give detection at zero and the $B_q$
+rank bound under the non-diagonalizability premise of Question 4.2.
+Whether $\operatorname{rank}(B_q)-\operatorname{rank}(B_q^2)=q$ for every
+$q\equiv3\pmod4$ remains open. The rank gap of $A$ can be strictly larger
+than $q$. At $q=3$, exact rational elimination gives ranks $36$ and $9$ for
+$A$ and $A^2$, respectively, and extension of scalars to $\mathbb C$
+preserves both ranks.
 
 ## ASSUMED-UNVERIFIED
 
-The bounded literature search does not certify that no later paper, unpublished manuscript, or independent computation resolves the remaining detection and rank-difference clauses. The source priority and exhaustive absence of duplicates remain unverified.
+Exhaustive priority for the follow-up conclusions remains unverified by the bounded literature search.
