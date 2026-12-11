@@ -215,7 +215,7 @@ private theorem rel_succ_iff {k : ℕ} {u : ℝ} (hu : u ≠ 0) :
 
 /-- Every positive real `u` with `4 (-2)^k (u - 1) = u + 2` reaches `2` after `k` steps,
 through points of `(0, 2)`. -/
-private theorem iterate_eq_two (lam : ℝ) :
+theorem iterate_eq_two (lam : ℝ) :
     ∀ (k : ℕ) (u : ℝ), 0 < u → 4 * (-2) ^ k * (u - 1) = u + 2 →
       (mirrorStep lam)^[k] u = 2 := by
   intro k
