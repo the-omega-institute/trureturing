@@ -381,31 +381,56 @@ A separate proof recovers the middle-system coefficient vectors
 from two ordered products of observed marginal blocks.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1937)
 
-## Sharp stability with the same middle marginal
+## Sharp reconstruction with a shared middle marginal
 
-Let two mixed exact Markov states share the middle marginal
-$\mu=\rho_B=\sigma_B$. Their two $AB$ and $BC$ errors in half trace
-distance again control the global half trace distance at order
-$\epsilon^{2/3}$ at fixed dimensions. The constant is uniform over
-$\mu$ and allows singular support, repeated eigenvalues and
-different direct-sum tensor decompositions of $B$. A common
-one-endpoint dephasing of the controlled-phase pair makes both states
-mixed while retaining the matching lower exponent.
+For two exact Markov states with the same middle marginal `μ`, let
+`ε` be the larger half trace error of the `AB` and `BC` marginals.
+With the endpoint dimensions fixed at two or larger, the worst-case
+global half trace distance has sharp order `ε^(2/3)` uniformly in the
+middle dimension and spectrum. The two Markov decompositions may differ.
 
-Inside each Markov sector, the middle marginal factors. When the
-endpoint eigenvalues of a block are $a,b$, the two orders of
-multiplying conditional operators pair intermediate eigenvalues
-$t$ and $ab/t$. The reconstruction can keep the larger of these
-weights and use the two observed marginals to control its change.
-Positivity bounds the amplitude of the small-weight output blocks.
-For one fixed $\mu$, its smallest positive eigenvalue gives a linear
-bound with a spectrum-dependent constant.
-[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
+Work on the support of `μ`. In each state's own Markov decomposition,
+the conditional links commute after independent conjugations by
+powers `μ^(it)`. Use Fourier multipliers for the differences of
+logarithmic eigenvalues of `μ`. A smooth cutoff at absolute frequency
+`2N` removes a tail with trace norm `O(exp(−N))`.
+Ordering the two conditional factors and grouping consecutive
+frequency bands bounds the retained difference by
+`O(ε exp(N/2))`. Taking `N` of order `(2/3) log(1/ε)` gives the
+stated exponent. The powers of `μ` used here are defined by its
+spectrum. A locally dephased controlled-phase pair attains the rate
+with binary endpoints.
+
+The earlier fixed-dimension proof pairs the reciprocal intermediate
+eigenvalues $t$ and $ab/t$ for a block with endpoint eigenvalues $a,b$.
+For one fixed $\mu$, its smallest positive eigenvalue also gives a
+linear bound with a spectrum-dependent constant.
+[Exact Markov structure](https://arxiv.org/abs/quant-ph/0304007) · [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
 
 ## Stability with changing middle marginals
 
 Take two exact quantum Markov states and let $\epsilon$ be the
 maximum half trace distance of their $AB$ and $BC$ marginals.
+For fixed endpoint dimensions there are two bounds uniform in the
+middle dimension. With $\delta_T=T(\rho_B,\sigma_B)$ and
+$h=\|\sqrt{\rho_B}-\sqrt{\sigma_B}\|_2$, they have order
+$\epsilon^{2/3}+\sqrt{\delta_T}$ and
+$\epsilon^{2/3}+h(1+\log_+(1/h))^2$, respectively.
+The root-distance term is zero at $h=0$. Both bounds allow singular
+and noncommuting middle marginals with different supports.
+
+For the trace-distance bound, form the direct sum of the two Markov
+states and take the commutator with the swap of the summands.
+The exact chain rule for the reciprocal reconstruction formula
+yields two input error terms and three middle spectral terms.
+An output filter and Fourier estimates on the divided differences
+control the three middle terms uniformly in the middle dimension.
+For the root-distance bound, mixed Fourier multipliers compare
+frequency bands across the two middle spectra. A left spectral switch
+in a positive-frequency band decays with its frequency. This permits
+the two multiplication orders to retain the two-thirds exponent when
+the root-distance term is small.
+
 At fixed dimensions the global half trace distance is bounded by
 $O(\epsilon^{2/3}+\sqrt{\delta})$, where
 $\delta=\|\rho_B-\sigma_B\|_{\mathrm{op}}$. The estimate allows
