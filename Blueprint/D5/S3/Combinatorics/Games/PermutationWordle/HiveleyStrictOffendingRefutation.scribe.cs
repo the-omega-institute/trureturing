@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Games.PermutationWordl
 internal sealed class HiveleyStrictOffendingRefutationDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Games/PermutationWordle/HiveleyStrictOffendingRefutation";
-    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Combinatorics/hiveley2026repetition");
+    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Computability/hiveley2026repetition");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "At length four, CSL and the top component (12)(34) each have four offending secrets.",

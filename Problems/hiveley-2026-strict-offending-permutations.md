@@ -55,7 +55,7 @@ The two offending sets each have cardinality four. The top component \((12)(34)\
 
 ## Evidence
 
-The Lean proof derives both cardinalities from the exact partitions and proves stationarity after solving for every length. [Lean result](../D5/S3/Combinatorics/Games/PermutationWordle/HiveleyStrictOffendingRefutation.lean) · [Source note](../Library/Combinatorics/hiveley2026repetition.md)
+The Lean proof derives both cardinalities from the exact partitions and proves stationarity after solving for every length. [Lean result](../D5/S3/Combinatorics/Games/PermutationWordle/HiveleyStrictOffendingRefutation.lean) · [Source note](../Library/Computability/hiveley2026repetition.md)
 
 ## Triage
 
