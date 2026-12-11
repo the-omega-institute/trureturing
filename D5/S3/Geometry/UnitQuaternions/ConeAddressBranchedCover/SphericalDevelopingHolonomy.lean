@@ -17,12 +17,12 @@ namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SphericalDevel
 open D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.CellGluing
 open D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.DevelopingTransport
 
-private def signedPerm (p : Equiv.Perm Corner) (t s : Signs) : Signs :=
+def signedPerm (p : Equiv.Perm Corner) (t s : Signs) : Signs :=
   fun k => s (p k) ^^ t k
 
-private def zeroSigns : Signs := fun _ => false
+def zeroSigns : Signs := fun _ => false
 
-private def parity (s : Signs) : Bool := s 0 ^^ s 1 ^^ s 2
+def parity (s : Signs) : Bool := s 0 ^^ s 1 ^^ s 2
 
 private def stepFace (e : Edge) (f : Face) : Option Face :=
   (cross e f zeroSigns).map Prod.fst
@@ -45,13 +45,13 @@ private def followsBy (x : Labels) (f : Face) (b : Bool) (path : List Edge)
     (g : Face) (c : Bool) (p : Equiv.Perm Corner) (t : Signs) : Prop :=
   ∀ s, follow x ⟨f,b,s⟩ path = some ⟨g,c,signedPerm p t s⟩
 
-private theorem act_comp (p q : Equiv.Perm Corner) (t u s : Signs) :
+theorem act_comp (p q : Equiv.Perm Corner) (t u s : Signs) :
     signedPerm q u (signedPerm p t s) =
       signedPerm (q.trans p) (fun k => t (q k) ^^ u k) s := by
   funext k
   simp [signedPerm]
 
-private theorem path_acts (x : Labels) (path : List Edge) (f : Face) (b : Bool) :
+theorem path_acts (x : Labels) (path : List Edge) (f : Face) (b : Bool) :
     (∀ s, follow x ⟨f,b,s⟩ path = none) ∨
       ∃ g c p t, followsBy x f b path g c p t := by
   induction path generalizing f b with
@@ -81,9 +81,9 @@ private theorem path_acts (x : Labels) (path : List Edge) (f : Face) (b : Bool) 
         refine ⟨h,c,q.trans p,(fun k => t (q k) ^^ u k),fun s => ?_⟩
         simpa [follow,step s,act_comp] using rest (signedPerm p t s)
 
-private def developed (r : Reading) : Face × Signs := (r.face, r.signs)
+def developed (r : Reading) : Face × Signs := (r.face, r.signs)
 
-private theorem forget_sheet (x y : Labels) (path : List Edge) (f : Face) (b c : Bool)
+theorem forget_sheet (x y : Labels) (path : List Edge) (f : Face) (b c : Bool)
     (s : Signs) :
     (follow x ⟨f,b,s⟩ path).map developed = (follow y ⟨f,c,s⟩ path).map developed := by
   induction path generalizing f b c s with
@@ -98,7 +98,7 @@ private theorem forget_sheet (x y : Labels) (path : List Edge) (f : Face) (b c :
 def baseFollow (f : Face) (s : Signs) (path : List Edge) : Option (Face × Signs) :=
   (follow (fun _ => false) ⟨f,false,s⟩ path).map developed
 
-private theorem zero_act (p : Equiv.Perm Corner) (t : Signs) :
+theorem zero_act (p : Equiv.Perm Corner) (t : Signs) :
     signedPerm p t zeroSigns = t := by
   funext k
   simp [signedPerm, zeroSigns]
@@ -108,7 +108,7 @@ private theorem tetrahedral_action : ∀ (p : Equiv.Perm Corner) (t : Signs),
       ∀ v, signedPerm p t (tetrahedron v) = tetrahedron (σ v) := by
   decide +kernel
 
-private theorem tetrahedron_origin : tetrahedron 0 = zeroSigns := by
+theorem tetrahedron_origin : tetrahedron 0 = zeroSigns := by
   decide +kernel
 
 private theorem realizes_tetrahedral_permutation (σ : Equiv.Perm Vertex) :
@@ -123,7 +123,7 @@ private theorem coordinate_separation : ∀ i j : Corner,
     (∀ v : Vertex, tetrahedron v i = tetrahedron v j) → i = j := by
   decide +kernel
 
-private theorem frame_faithful (p q : Equiv.Perm Corner) (t u : Signs)
+theorem frame_faithful (p q : Equiv.Perm Corner) (t u : Signs)
     (h : ∀ v, signedPerm p t (tetrahedron v) = signedPerm q u (tetrahedron v)) :
     p = q ∧ t = u := by
   have flips := h 0
@@ -222,7 +222,7 @@ theorem card_evenFrame : Fintype.card EvenFrame = 24 := by
   rw [Fintype.card_congr tetrahedralEquiv, Fintype.card_perm]
   rfl
 
-private theorem parity_composition : ∀ (p : Equiv.Perm Corner) (t u : Signs),
+theorem parity_composition : ∀ (p : Equiv.Perm Corner) (t u : Signs),
     parity (fun k => t (p k) ^^ u k) = (parity t ^^ parity u) := by
   decide +kernel
 
@@ -247,7 +247,7 @@ theorem tetrahedralEquiv_compose (first next : EvenFrame) :
       signedPerm next.val.1 next.val.2 (tetrahedron (onTetrahedron first v))
   rw [← onTetrahedron_eq, act_comp]
 
-private def turnAbout (center : Corner) (s : Signs) : Signs :=
+def turnAbout (center : Corner) (s : Signs) : Signs :=
   fun k => if k = center then s k else !s k
 
 /-- Around each of the four filled corners, one circuit through the actual six
