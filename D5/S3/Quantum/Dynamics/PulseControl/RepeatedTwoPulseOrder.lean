@@ -446,14 +446,14 @@ theorem rational_agreement_horizons {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : I
     by_cases hzero : γ = 0
     · simp [period, hzero]
     by_cases hone : γ = 1
-    · simp only [period, hzero, hone, if_true, if_false, false_or]
+    · simp only [period, hone, one_ne_zero, ite_true, ite_false, false_or]
       rw [smul_comm (2 : ℕ) n z, ← addOrderOf_dvd_iff_nsmul_eq_zero, hz₂]
     · simp [period, hzero, hone, ← addOrderOf_dvd_iff_nsmul_eq_zero, hz]
   have hpos : 0 < period := by
     by_cases hzero : γ = 0
     · simp [period, hzero]
     by_cases hone : γ = 1
-    · simp only [period, hzero, hone, if_true, if_false]
+    · simp only [period, hone, one_ne_zero, ite_true, ite_false]
       exact Nat.div_pos (Nat.gcd_le_left 2 r.pos) (Nat.gcd_pos_of_pos_left 2 r.pos)
     · simpa [period, hzero, hone] using r.pos
   exact ⟨hagree, ⟨hpos, (hagree period).mpr dvd_rfl⟩,
@@ -627,7 +627,9 @@ private theorem phaseChord_range_zsmul (γ : ℝ) (z : Real.Angle) :
     | negSucc n =>
       refine ⟨n + 1, ?_⟩
       have h : Int.negSucc n = -((n + 1 : ℕ) : ℤ) := by omega
-      simp [h, phaseChordSq, phaseWeight]
+      change phaseChordSq γ ((n + 1) • z) = phaseChordSq γ (Int.negSucc n • z)
+      rw [h, neg_zsmul, natCast_zsmul]
+      simp [phaseChordSq, phaseWeight]
   · rintro ⟨n, rfl⟩
     exact ⟨(n : ℤ), by simp⟩
 
@@ -710,8 +712,7 @@ theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv 
     simp only [hzero, hpos, hlow, hne, not_lt_of_ge hlow, min_eq_left hlow,
       true_and, false_and, or_false, false_or]
     have hcancel (s : ℝ) : γ * s = γ ↔ s = 1 := by
-      conv_lhs => rw [← mul_one γ]
-      exact mul_right_inj' hzero
+      simpa only [mul_one] using (mul_right_inj' hzero : γ * s = γ * 1 ↔ s = 1)
     rw [phaseWeight_coe, hcancel, ← Real.cos_eq_zero_iff]
     constructor
     · intro h
@@ -722,8 +723,8 @@ theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv 
   · have hhigh := lt_of_not_ge hlow
     rw [min_eq_right hhigh.le, phaseWeight, Real.Angle.cos_coe]
     by_cases hone : γ = 1
-    · have hl : ¬γ < 1 := by linarith
-      simp only [hzero, hlow, hone, hl, one_mul, true_and, false_and, and_false, false_or, or_false]
+    · rw [hone]
+      norm_num
       rw [← Real.cos_eq_zero_iff]
       constructor <;> intro h <;> linarith
     · have hlt : γ < 1 := lt_of_le_of_ne hγ₁ hone
@@ -777,7 +778,8 @@ theorem irrational_maximal_chord_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u)
     rcases hclass n hn with h | ⟨_, _, k, hk⟩ | ⟨_, k, hk⟩ | h
     · exact (hγ.ne' h).elim
     · exact (no_odd k hk).elim
-    · exact (no_odd k (t := 2 * n) (by push_cast; linear_combination -hk)).elim
+    · change 2 * ((n : ℝ) * θ) = _ at hk
+      exact (no_odd k (t := 2 * n) (by push_cast; simpa only [mul_assoc] using hk)).elim
     · exact h
   refine ⟨fun n hn => ⟨(hmid n hn).1, (hmid n hn).2.1⟩, ?_⟩
   intro n hn k hk
