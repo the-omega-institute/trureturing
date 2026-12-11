@@ -102,7 +102,8 @@ private noncomputable def nativeSlots {p : ℕ} (hp : p.Prime) (hpodd : Odd p) (
 
 private theorem mem_rowImage {p : ℕ} (hp : p.Prime) (hpodd : Odd p) (hp5 : p ≠ 5)
     (a : Fin (p / 2)) (x : Slot (p / 2)) :
-    x ∈ range (rowSlots a) ↔ foldedResidue p (nativeSlots hp hpodd hp5 x).val = (pathRows p a).val := by
+    x ∈ range (rowSlots a) ↔
+      foldedResidue p (nativeSlots hp hpodd hp5 x).val = (pathRows p a).val := by
   have h := congrArg Prod.fst (slotIndex_residues hp hpodd hp5 x)
   change foldedResidue p (slotIndex hp hpodd hp5 x).val = _ at h
   change _ ↔ foldedResidue p (slotIndex hp hpodd hp5 x).val = _
@@ -113,7 +114,8 @@ private theorem mem_rowImage {p : ℕ} (hp : p.Prime) (hpodd : Odd p) (hp5 : p �
   · change _ ↔ (pathRows p a').val = (pathRows p a).val
     rw [ha]
     constructor
-    · rintro ⟨(⟨⟩ | ⟨j, k⟩), h⟩ <;> cases h <;> rfl
+    · rintro ⟨(⟨⟩ | ⟨j, k⟩), h⟩ <;> cases h
+      rfl
     · rintro rfl
       exact ⟨Sum.inl (), rfl⟩
   · change _ ↔ 0 = (pathRows p a).val
@@ -123,13 +125,15 @@ private theorem mem_rowImage {p : ℕ} (hp : p.Prime) (hpodd : Odd p) (hp5 : p �
   · change _ ↔ (pathRows p a').val = (pathRows p a).val
     rw [ha]
     constructor
-    · rintro ⟨(⟨⟩ | ⟨j', k'⟩), h⟩ <;> cases h <;> rfl
+    · rintro ⟨(⟨⟩ | ⟨j', k'⟩), h⟩ <;> cases h
+      rfl
     · rintro rfl
       exact ⟨Sum.inr (j, k), rfl⟩
 
 private theorem mem_colImage {p : ℕ} (hp : p.Prime) (hpodd : Odd p) (hp5 : p ≠ 5)
     (j : Fin 2) (x : Slot (p / 2)) :
-    x ∈ range (colSlots j) ↔ foldedResidue 5 (nativeSlots hp hpodd hp5 x).val = (pathColumns j).val := by
+    x ∈ range (colSlots j) ↔
+      foldedResidue 5 (nativeSlots hp hpodd hp5 x).val = (pathColumns j).val := by
   have h := congrArg Prod.snd (slotIndex_residues hp hpodd hp5 x)
   change foldedResidue 5 (slotIndex hp hpodd hp5 x).val = _ at h
   change _ ↔ foldedResidue 5 (slotIndex hp hpodd hp5 x).val = _
@@ -144,13 +148,15 @@ private theorem mem_colImage {p : ℕ} (hp : p.Prime) (hpodd : Odd p) (hp5 : p �
   · change _ ↔ (pathColumns j').val = (pathColumns j).val
     rw [hj]
     constructor
-    · rintro ⟨(⟨⟩ | ⟨a, k⟩), h⟩ <;> cases h <;> rfl
+    · rintro ⟨(⟨⟩ | ⟨a, k⟩), h⟩ <;> cases h
+      rfl
     · rintro rfl
       exact ⟨Sum.inl (), rfl⟩
   · change _ ↔ (pathColumns j').val = (pathColumns j).val
     rw [hj]
     constructor
-    · rintro ⟨(⟨⟩ | ⟨a', k'⟩), h⟩ <;> cases h <;> rfl
+    · rintro ⟨(⟨⟩ | ⟨a', k'⟩), h⟩ <;> cases h
+      rfl
     · rintro rfl
       exact ⟨Sum.inr (a, k), rfl⟩
 

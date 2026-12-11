@@ -45,7 +45,7 @@ internal sealed class FivePrimeMixingDocument : IScribeDocumentDefinition
             Seq(total, Sp, weight, Sp, Cdot, Sp, entry, Sp, Eq, Sp, new Formula.Fraction(D(1), n)));
         Formula law = Seq(bound, Sp, Land, Sp, Call("Injective", t), Sp, Land, Sp, Parenthesized(positive),
             Sp, Land, Sp, mass, Sp, Land, Sp, Parenthesized(average));
-        Formula assumptions = Seq(Call("Prime", p), Sp, Land, Sp, Seq(D(13), Sp, Leq, Sp, p),
+        Formula assumptions = Seq(Call("Prime", p), Sp, Land, Sp, Seq(D(1, 3), Sp, Leq, Sp, p),
             Sp, Land, Sp, n, Sp, Eq, Sp, D(5), Sp, Cdot, Sp, p, Sp, Minus, Sp, D(1));
         return Quantified(Forall, Seq(p, Comma, Sp, n), naturals,
             Seq(Parenthesized(assumptions), Sp, Rightarrow, Sp,

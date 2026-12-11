@@ -8,7 +8,6 @@ namespace Reg.D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveTimeConvexity
 
 open _root_.D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveTimeConvexity
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.Reg.Support.SingleDependentReadout
 open LeanInformationAudit Set
 open scoped BigOperators
 
@@ -16,18 +15,28 @@ universe u v x
 
 noncomputable section
 
-private abbrev supportSignature : Signature := signature Unit (fun _ => ℕ) (fun _ => ℕ)
+private abbrev supportParams := Σ J : Type v, Fintype J
 
-private abbrev supportReadout : Unit → Unit → ℕ → ℕ := fun _ _ n => n + 1
+private abbrev supportSignature : Signature.{v + 1,0,0,0,0} where
+  Params := supportParams.{v}
+  State _ := ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
 
-private def actual : Realization supportSignature :=
-  realize supportSignature supportReadout (fun e => nomatch e)
+private abbrev supportReadout : Unit → supportParams.{v} → ℕ → ℕ := fun _ _ n => n + 1
 
-private def rejected : Realization supportSignature :=
-  realize supportSignature (fun _ _ _ => 0) (fun e => nomatch e)
+private def actual : Realization supportSignature.{v} :=
+  realize supportSignature.{v} supportReadout.{v} (fun e => nomatch e)
+
+private def rejected : Realization supportSignature.{v} :=
+  realize supportSignature.{v} (fun _ _ _ => 0) (fun e => nomatch e)
 
 private abbrev arena : Arena where
-  signature := supportSignature
+  signature := supportSignature.{v}
   Law R := ∀ {A : Type u} {J : Type v} [Fintype A] [Fintype J]
     {X : Type x} [TopologicalSpace X] {orbit : ℝ → X} {moment : X → J → ℝ},
     Continuous moment →
@@ -36,11 +45,11 @@ private abbrev arena : Arena where
     (∀ a, z a ∈ closure (orbit '' Ioi 0)) →
     (∀ a, 0 ≤ w a) → (∑ a, w a) = 1 →
     1 < l → (∑ a, w a • moment (z a)) = l • u →
-    ∃ k : ℕ, 1 ≤ k ∧ k ≤ R.readout () () (Fintype.card J) ∧
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ R.readout () ⟨J, inferInstance⟩ (Fintype.card J) ∧
       ∃ (t v : Fin k → ℝ), Function.Injective t ∧ (∀ j, 0 < t j) ∧
         (∀ j, 0 < v j) ∧ (∑ j, v j) = 1 ∧ (∑ j, v j • (moment ∘ orbit) (t j)) = u
 
-private theorem rejected_fails : ¬ arena.{u,v,x}.Law rejected := by
+private theorem rejected_fails : ¬ arena.{u,v,x}.Law rejected.{v} := by
   intro h
   let orbit : ℝ → ULift.{x} Unit := fun _ => ⟨()⟩
   let moment : ULift.{x} Unit → ULift.{v} Unit → ℝ := fun _ => 0
@@ -59,19 +68,29 @@ private theorem rejected_fails : ¬ arena.{u,v,x}.Law rejected := by
   change k ≤ 0 at hbound
   omega
 
-def supportFamily : Registration arena.{u,v,x} (type_of% @exists_positive_time_law_of_stretch.{u,v,x}) where
-  actual := actual
+def supportFamily :
+    Registration arena.{u,v,x} (type_of% @exists_positive_time_law_of_stretch.{u,v,x}) where
+  actual := actual.{v}
   bridge := Iff.rfl
-  variation := ⟨@exists_positive_time_law_of_stretch.{u,v,x}, rejected, rejected_fails.{u,v,x}⟩
-  sensitivity := sensitivity _ _ _ rejected_fails.{u,v,x}
+  variation := ⟨@exists_positive_time_law_of_stretch.{u,v,x}, rejected.{v}, rejected_fails.{u,v,x}⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨rejected.{v}, ?_, ?_, rejected_fails.{u,v,x}⟩
+      · intro j h
+        exact (h (Subsingleton.elim _ _)).elim
+      · funext e
+        exact nomatch e
+    · intro e
+      exact nomatch e
   dependence := by
     intro _
-    refine ⟨(), 1, 2, ?_⟩
+    refine ⟨⟨ULift.{v} Unit, inferInstance⟩, 1, 2, ?_⟩
     change (2 : ℕ) ≠ 3
     decide
 
 def supportAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@exists_positive_time_law_of_stretch.{u,v,x}) (Realization supportSignature) Unit Unit where
+    (@exists_positive_time_law_of_stretch.{u,v,x}) (Realization supportSignature.{v}) Unit Unit where
   unitName := Lean.Name.str ``exists_positive_time_law_of_stretch "__information_unit"
   realizationName := ``supportFamily
   realizationSource := none
@@ -83,7 +102,7 @@ def supportAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u,v,x} ⟨supportFamily.{u,v,x}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize supportSignature supportReadout (fun e => nomatch e))
+  readout := some (realize supportSignature.{v} supportReadout.{v} (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -91,14 +110,14 @@ def supportAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveTimeConvexity
     definition := none
-    coordinates := #[]
+    coordinates := #[1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg",
         "body", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg", "arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

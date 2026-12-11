@@ -88,11 +88,11 @@ def supportAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "arg",
+        "body", "body", "body", "body", "arg",
         "body", "arg", "body", "arg", "body", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["fn", "arg", "arg", "fn", "arg", "arg", "fn", "arg", "arg"]
+      stateOperand := some #["fn", "arg", "fn", "arg", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
