@@ -140,7 +140,9 @@ def closedColoringEquiv (t : V ≃ₗ[K] V) (k : ℕ) :
 
 open Polynomial
 
-private theorem quotient_mul_ker_finrank (f g : K[X]) (hf : f ≠ 0) :
+/-- For nonzero `f`, the kernel of multiplication by the class of `g` in `K[X] ⧸ (f)`
+has dimension over `K` equal to the natural degree of `gcd(f,g)`. -/
+theorem quotient_mul_ker_finrank (f g : K[X]) (hf : f ≠ 0) :
     Module.finrank K (LinearMap.ker
       (LinearMap.mulLeft K (Ideal.Quotient.mk (Ideal.span {f}) g))) =
       (IsBezout.gcd f g).natDegree := by

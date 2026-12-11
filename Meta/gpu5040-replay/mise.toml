@@ -1,0 +1,17 @@
+# Source ea2135f5e278fd3230fe9798e9f903b1afb2289f
+[tools."http:trureturing-gpu5040-replay"]
+version = "0.1.0-alpha.2.pr.2868"
+bin = "trureturing-gpu5040-replay"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-gpu5040-replay".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-replay-v0.1.0-alpha.2.pr.2868/trureturing-gpu5040-replay-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:9eda5a73d829f4673daf1f5fd87879c3555a558ed6aeb223a1878e147d0efd9a"
+
+[tools."http:trureturing-gpu5040-replay".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-replay-v0.1.0-alpha.2.pr.2868/trureturing-gpu5040-replay-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:cb7e79f2dca469025e4556599742431b7985a39117817fa675e14615f9e88117"
+
+[tools."http:trureturing-gpu5040-replay".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-replay-v0.1.0-alpha.2.pr.2868/trureturing-gpu5040-replay-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:c62b79e5485f13ab594f25d9e7321a7628b101a3b439d18bdb34e4e2bad77efc"

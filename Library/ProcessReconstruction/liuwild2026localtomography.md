@@ -37,6 +37,26 @@ paired-window data. A guarantee on a smaller channel class or a reconstruction
 using additional probes requires its own hypotheses. Appendix D treats
 a bound with a dimension factor and the separate Pauli-channel case.
 
+## Rank-one reflections of exact Markov states
+
+Gao and Yu bound the global half trace distance of exact Markov states
+by a constant times the square root of the maximum error in their two
+observed marginals. For fixed endpoint dimensions at least two, the sharp uniform
+modulus in the middle dimensions is of order
+$\sqrt{\varepsilon}/\log^{3/2}(1/\varepsilon)$ within the following
+class. Start with an arbitrary product state on $AL$ and $RC$ and
+conjugate $B=L\otimes R$ by a rank-one reflection. The reflector
+and both factor marginals can have arbitrary support.
+
+Center each endpoint matrix entry against the reflected vector. Its
+one-sided column is then controlled by the corresponding marginal
+error. A symmetric cutoff in logarithmic spectral coordinates uses
+intervals of small column mass and bounds the centered product column.
+The lower bound uses the geometric two-antidiagonal construction with
+binary classical endpoints. This is a static reconstruction estimate.
+The unrestricted exact Markov modulus remains open.
+[Gao–Yu, Corollary 3.10](https://arxiv.org/abs/2209.02240v1) · [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1951)
+
 ## Fresh product-input discrimination
 
 Liu–Wild §V motivates the construction through the diamond-norm question
@@ -334,8 +354,7 @@ $1,t$. Apply a controlled phase to the two middle qubits to obtain
 the second state. Both states have zero CMI. The overlapping
 two-site marginals differ by order $t^3$, and the full states
 differ by order $t^2$. Replacer channels transfer these distances to
-the paired Choi experiment. For arbitrary mixed Markov pairs, the
-sharp exponent remains open between $1/2$ and $2/3$.
+the paired Choi experiment.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1936)
 
 ## Sharp stability for pure quantum Markov states
@@ -362,31 +381,72 @@ A separate proof recovers the middle-system coefficient vectors
 from two ordered products of observed marginal blocks.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1937)
 
-## Sharp stability with the same middle marginal
+## Sharp reconstruction with a shared middle marginal
 
-Let two mixed exact Markov states share the middle marginal
-$\mu=\rho_B=\sigma_B$. Their two $AB$ and $BC$ errors in half trace
-distance again control the global half trace distance at order
-$\epsilon^{2/3}$ at fixed dimensions. The constant is uniform over
-$\mu$ and allows singular support, repeated eigenvalues and
-different direct-sum tensor decompositions of $B$. A common
-one-endpoint dephasing of the controlled-phase pair makes both states
-mixed while retaining the matching lower exponent.
+For two exact Markov states with the same middle marginal `μ`, let
+`ε` be the larger half trace error of the `AB` and `BC` marginals.
+With the endpoint dimensions fixed at two or larger, the worst-case
+global half trace distance has sharp order `ε^(2/3)` uniformly in the
+middle dimension and spectrum. The two Markov decompositions may differ.
 
-Inside each Markov sector, the middle marginal factors. When the
-endpoint eigenvalues of a block are $a,b$, the two orders of
-multiplying conditional operators pair intermediate eigenvalues
-$t$ and $ab/t$. The reconstruction can keep the larger of these
-weights and use the two observed marginals to control its change.
-Positivity bounds the amplitude of the small-weight output blocks.
-For one fixed $\mu$, its smallest positive eigenvalue gives a linear
-bound with a spectrum-dependent constant.
-[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
+Work on the support of `μ`. In each state's own Markov decomposition,
+the conditional links commute after independent conjugations by
+powers `μ^(it)`. Use Fourier multipliers for the differences of
+logarithmic eigenvalues of `μ`. A smooth cutoff at absolute frequency
+`2N` removes a tail with trace norm `O(exp(−N))`.
+Ordering the two conditional factors and grouping consecutive
+frequency bands bounds the retained difference by
+`O(ε exp(N/2))`. Taking `N` of order `(2/3) log(1/ε)` gives the
+stated exponent. The powers of `μ` used here are defined by its
+spectrum. A locally dephased controlled-phase pair attains the rate
+with binary endpoints.
+
+The earlier fixed-dimension proof pairs the reciprocal intermediate
+eigenvalues $t$ and $ab/t$ for a block with endpoint eigenvalues $a,b$.
+For one fixed $\mu$, its smallest positive eigenvalue also gives a
+linear bound with a spectrum-dependent constant.
+[Exact Markov structure](https://arxiv.org/abs/quant-ph/0304007) · [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
 
 ## Stability with changing middle marginals
 
 Take two exact quantum Markov states and let $\epsilon$ be the
 maximum half trace distance of their $AB$ and $BC$ marginals.
+For fixed endpoint dimensions there are two bounds uniform in the
+middle dimension. With $\delta_T=T(\rho_B,\sigma_B)$ and
+$h=\|\sqrt{\rho_B}-\sqrt{\sigma_B}\|_2$, they have order
+$\epsilon^{2/3}+\sqrt{\delta_T}$ and
+$\epsilon^{2/3}+h\sqrt{1+\log_+(1/h)}$, respectively.
+The root-distance term is zero at $h=0$. Both bounds allow singular
+and noncommuting middle marginals with different supports.
+
+For the trace-distance bound, form the direct sum of the two Markov
+states and take the commutator with the swap of the summands.
+The exact chain rule for the reciprocal reconstruction formula
+yields two input error terms and three middle spectral terms.
+An output filter and Fourier estimates on the divided differences
+control the three middle terms uniformly in the middle dimension.
+For the root-distance bound, mixed Fourier multipliers compare
+frequency bands across the two middle spectra. Grouping consecutive
+bands bounds the right spectral switch without a cost proportional
+to the interval length. The left switch decays with frequency.
+A Hilbert–Schmidt square estimate then controls the sum over retained
+bands. [Square-root logarithmic proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611677398)
+
+Grouping an entire frequency triangle inside the trace norm gives a
+further dimension-uniform bound of order
+$\epsilon^{2/3}+h(1+\log(2+\log_+(1/h)))^2$. The root term again
+vanishes at $h=0$. The two-dimensional Fourier kernel of the triangular
+sum has Wiener norm $O(\log^2(2+J))$ at cutoff index $J$.
+[Iterated logarithmic proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611913058)
+
+With binary endpoints and a nine-dimensional middle system, the reflected
+pair has $T(\rho,\sigma)$ of order $h$ and $\epsilon^{2/3}=o(h)$.
+A term smaller than order $h$ therefore cannot suffice. For rank-one
+middle reflections of a single product sector, and their independent
+direct sums with unequal sector weights, $\epsilon^{2/3}+h$ suffices.
+Removing the logarithm for general exact Markov pairs remains open.
+[Witness and log-free bound](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611862163)
+
 At fixed dimensions the global half trace distance is bounded by
 $O(\epsilon^{2/3}+\sqrt{\delta})$, where
 $\delta=\|\rho_B-\sigma_B\|_{\mathrm{op}}$. The estimate allows
@@ -409,6 +469,109 @@ there is at most one intermediate basis index for a given output
 matrix block. The larger of the two intermediate weights yields
 the bound and the weak-link example gives the matching exponent.
 [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1942)
+
+## The dimension threshold for linear quantum Markov stability
+
+Put $T_{AB}=T(\rho_{AB},\sigma_{AB})$ and define $T_{BC}$ and $T_B$
+in the same way. Here $T$ is half trace distance. Suppose each state
+has a Markov decomposition of $B$ with a one-dimensional tensor
+factor in each sector. The sectors, orientations and middle states
+can differ. The global half trace distance satisfies
+\[
+T(\rho,\sigma)\le \min\{1,d_B(T_{AB}+T_{BC}+T_B)\}
+                 \le \min\{1,3d_B\epsilon\},
+\qquad \epsilon=\max(T_{AB},T_{BC}).
+\]
+A singular value decomposition of the overlap between each pair of
+sectors puts their compressed marginal differences in compatible
+row and column bases. The larger singular value determines which
+positive link block controls the error. Summing the rectangular
+trace-norm estimates gives the dimension factor $d_B$.
+
+Every sector has a one-dimensional factor when $d_B\le3$, so the
+linear bound then holds for all exact quantum Markov states. A
+one-dimensional endpoint makes one measured marginal the whole
+state. For $d_B\ge4$ with both endpoints nontrivial, the mixed
+weak-link example in #1939 rules out a uniform linear bound.
+Thus these dimensions give the exact threshold for Lipschitz
+stability. [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1945)
+
+## The sharp trace exponent at middle dimension four
+
+For exact quantum Markov states with $d_B=4$, put
+$\epsilon=\max\{T(\rho_{AB},\sigma_{AB}),T(\rho_{BC},\sigma_{BC})\}$,
+where $T$ is half trace distance. There is an absolute
+constant $C$ independent of both endpoint dimensions such that $T(\rho,\sigma)\le C\epsilon^{2/3}$.
+The mixed weak-link example from request #1939 attains the exponent
+when both endpoints have dimension at least two.
+
+A uniform lower bound on either second-largest middle eigenvalue gives
+a linear estimate. In that regime the proof either uses invertibility
+of the middle marginal or aligns the two-dimensional upper spectral
+subspaces and controls their rectangular blocks. Near rank one, the
+principal block gives endpoint states for centering the two links.
+The observed marginals identify the two single-link directions through
+their coherences or diagonal contrasts. The remaining phase controls
+the component where both links vary. Choosing the stronger of its two
+marginal estimates gives the two-thirds rate. A comparison to a state
+whose sectors all have a one-dimensional factor obeys a linear bound
+throughout dimension four.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1946)
+
+## Linear stability with a commuting link per sector
+
+For each positive-weight Markov sector write its two normalized
+link states as $\alpha_{AL}$ and $\beta_{RC}$, with factor marginals
+$P=\alpha_L$ and $Q=\beta_R$. Suppose every such sector of both states
+satisfies $[\alpha_{AL},I_A\otimes P]=0$ or
+$[\beta_{RC},Q\otimes I_C]=0$. Then
+$T(\rho,\sigma)\le\min\{1,(d_B^4+2d_B^3)\epsilon\}$.
+The sector decompositions and the commuting sides may differ. The
+bound covers singular and noncommuting middle marginals and its
+constant is independent of both endpoint dimensions.
+
+The conditional operator for a commuting link has matrix blocks
+of trace norm at most one in any eigenbasis of its sector's middle
+marginal. For two sectors with the same orientation, two ordered
+product identities let the larger outer weight control each
+rectangular output block. For opposite orientations the two
+conditionals give a direct product difference identity. This covers
+sectors with two nontrivial factors, for example an entangled link
+with a maximally mixed factor marginal. The exponent is optimal
+when either endpoint is nontrivial.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1948)
+
+## The sharp exponent at fixed middle dimension
+
+Let $d_B=\dim B$ and $n=\lfloor\sqrt{d_B}\rfloor$. For arbitrary
+exact quantum Markov pairs, including different HJPW decompositions
+and noncommuting or singular middle marginals,
+\[
+T(\rho,\sigma)\le\min\{1,27d_B^4\epsilon^{n/(2n-1)}\},
+\qquad
+\epsilon=\max\{T(\rho_{AB},\sigma_{AB}),T(\rho_{BC},\sigma_{BC})\}.
+\]
+The constant is independent of both endpoint dimensions. The upper
+bound also holds when $n$ is any common bound on the smaller factor
+dimension in each supported Markov sector.
+
+The proof compares two filtered products of the observed marginals
+in the separate middle eigenbases. The two intermediate weights
+multiply to the product of the outer weights. An interval without
+an intermediate weight controls the first approximation error.
+Collecting the second error by intermediate weight makes it
+estimable from an observed marginal even when the middle
+eigenbases differ.
+
+For $n\ge2$, a reflection on two adjacent anti-diagonals of an
+$n\times n$ middle tensor sector gives local error of order
+$z^{2n-1}$ and global error of order $z^n$. The exponent is sharp
+when both endpoint dimensions are at least two. It is $2/3$ for
+middle dimensions four through eight and $3/5$ for nine through
+fifteen. In dimensions at most three the exponent is one. Over
+unbounded middle dimensions, Gao–Yu's $1/2$ is the optimal power,
+and the precise dimension-uniform modulus remains open.
+[Proof, attribution and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1951)
 
 ## Verified locator
 

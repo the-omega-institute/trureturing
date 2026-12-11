@@ -32,7 +32,31 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.mirrorSt
 
 mirrorStep lam t is lam (t - 2) for t > 2 and 2 / t - 1 otherwise, with the field convention 2 / 0 = 0. For a positive constant and a direction (u, v, v) or one of its permutations with u = t v and u, v > 0, one face step gives a direction of the same shape with ratio mirrorStep lam t whenever t != 2.
 
-**Theorem 1.3 (Which rational ratios reach 1 or 2).**
+**Theorem 1.3 (Non-positive starts stay non-positive).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_nonpos`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_nonpos` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every real lam, every real u <= 0 and every n, the n-th iterate of mirrorStep lam at u is at most 0. A point s <= 0 is not above 2, so the reading takes the central step 2 / s - 1, and 2 / s <= 0 with the convention 2 / 0 = 0, so the image is at most -1. No hypothesis on lam is used, because the corner step never applies. The hypothesis u <= 0 cannot be dropped: for lam = 1 the start 3 goes to 1 after one step.
+
+**Theorem 1.4 (Solutions of the list relation reach 2).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_eq_two`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_eq_two` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every real lam, every natural number k and every real u with 4 (-2)^k (u - 1) = u + 2, the k-th iterate of mirrorStep lam at u is 2, and the orbit passes through points of (0, 2]. The relation gives 16 (u - 1)^2 <= (u + 2)^2, since ((-2)^k)^2 >= 1, hence u > 0. A positive solution with exponent k + 1 lies between 2/3 and 10/7, so the reading takes the central step, and the relation for 2 / u - 1 with exponent k is equivalent to the relation for u with exponent k + 1; induction on k. No hypothesis on lam is used, because the corner step never applies. Consequently every rational on the trivial list reaches 1 or 2 for every multiplier; the integral exceptions and conjugate transfer modules use this.
+
+**Theorem 1.5 (Which rational ratios reach 1 or 2).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.mirrorStep_hits_iff`
 
@@ -50,7 +74,7 @@ The statement holds for every rational q, with no sign hypothesis. The embedding
 
 Two strengthenings are not proved here. Rationals could be replaced by the elements of Q(lam) fixed by sigma; the region argument applies to them, but the linearization step uses rational arithmetic and is not proved for that set. Versions of the mirror-line and face theorems over an arbitrary ordered field would need the readings themselves to be defined over that field; the module defines them over R only.
 
-**Definition 1.4 (The backward reading on a face).**
+**Definition 1.6 (The backward reading on a face).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.faceStep`
 
@@ -62,7 +86,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.faceStep
 
 faceStep theta P takes the corner step at the first coordinate of P that is at least the sum of the other two, in the order x, y, z: it subtracts the other two from that coordinate and multiplies them by theta. If no coordinate qualifies it takes the central step (x, y, z) -> (x + y - z, y + z - x, z + x - y). The subdivision with constant lam uses theta = 1 / lam.
 
-**Definition 1.5 (Vertex directions).**
+**Definition 1.7 (Vertex directions).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsVertex`
 
@@ -74,7 +98,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsVertex
 
 IsVertex P holds when two of the three coordinates of P vanish.
 
-**Definition 1.6 (The centre direction).**
+**Definition 1.8 (The centre direction).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsCentre`
 
@@ -86,7 +110,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsCentre
 
 IsCentre P holds when the three coordinates of P are equal.
 
-**Theorem 1.7 (The face reading on a mirror line follows the mirror-line reading).**
+**Theorem 1.9 (The face reading on a mirror line follows the mirror-line reading).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_mirror`
 
@@ -102,7 +126,21 @@ The directions (u, v, v), (v, u, v) and (v, v, u) with u = t v and u, v > 0 are 
 
 Both positivity hypotheses on a and b are used. The hypothesis lam > 0 keeps the coordinates positive along the orbit; the necessity of lam > 0 for the classification is shown in the next node.
 
-**Theorem 1.8 (Which mirror-line directions of a face with rational ratio have a finite address).**
+**Theorem 1.10 (From the mirror-line classification at one ratio to the face form).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_of_mirror_hits_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_of_mirror_hits_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let lam > 0, let a > 0 and b > 0 be real with a / b = q rational, and let P be one of (a, b, b), (b, a, b) and (b, b, a). Assume that q reaches 1 or 2 under mirrorStep lam if and only if q = 1 or 4 (-2)^k (q - 1) = q + 2 for some natural number k. Then the face reading with multiplier 1 / lam started at P reaches a vertex or the centre if and only if a = b or 4 (-2)^k (a - b) = a + 2 b for some natural number k. The proof applies the face reduction, rewrites a / b as q, uses the assumption, and multiplies the relation for q by b, using b != 0 and a = q b.
+
+The mirror-line classification is assumed only at the single rational q = a / b, so any theorem that classifies the rational starts under some hypothesis on lam gives a face form by this lemma; the face classification below and the face form of the conjugate-disc module are obtained this way. None of the hypotheses a > 0, b > 0 and lam > 0 can be dropped: the three examples for these hypotheses in the next node use a lam that satisfies the hypotheses of the mirror-line classification, so the assumption on q holds there, and the conclusion fails.
+
+**Theorem 1.11 (Which mirror-line directions of a face with rational ratio have a finite address).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff`
 
@@ -112,7 +150,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hit
 
 *Commentary.*
 
-Let 0 < lam be real and let sigma : Q(lam) -> R be a ring homomorphism with sigma(lam) < -1. Let a > 0 and b > 0 be real numbers such that the ratio a / b is rational, and let P be one of (a, b, b), (b, a, b) and (b, b, a). The face reading with multiplier 1 / lam started at P reaches a vertex or the centre if and only if a = b or 4 (-2)^k (a - b) = a + 2 b for some natural number k, with equality in R. In particular no such direction with a > 2 b has a finite address. The proof combines the reduction to the mirror-line reading with the mirror-line classification for q = a / b, and multiplies the relation for q by b.
+Let 0 < lam be real and let sigma : Q(lam) -> R be a ring homomorphism with sigma(lam) < -1. Let a > 0 and b > 0 be real numbers such that the ratio a / b is rational, and let P be one of (a, b, b), (b, a, b) and (b, b, a). The face reading with multiplier 1 / lam started at P reaches a vertex or the centre if and only if a = b or 4 (-2)^k (a - b) = a + 2 b for some natural number k, with equality in R. In particular no such direction with a > 2 b has a finite address. The proof applies the previous lemma with the mirror-line classification at q = a / b.
 
 The hypothesis that a / b is rational cannot be dropped. Take lam = (sqrt 5 - 1) / 2, a root of x^2 + x - 1; the other root (-1 - sqrt 5) / 2 is below -1, so an embedding sigma with sigma(lam) < -1 exists. For a = 3 + sqrt 5 and b = 1 the corner step gives the ratio lam (a - 2) = 2, so the face reading reaches a vertex. But a != b, and 4 (-2)^k (a - b) = a + 2 b reads 4 (-2)^k (2 + sqrt 5) = 5 + sqrt 5, which would need 8 (-2)^k = 5 and 4 (-2)^k = 1 because 1 and sqrt 5 are linearly independent over Q. So the classification fails for irrational ratios in general; which irrational ratios have a finite address is not determined here. This example is compile-checked; the check is not part of the module.
 
@@ -126,5 +164,8 @@ The hypothesis a > 0 cannot be dropped: (0, b, b) reaches the vertex (0, 0, b / 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.faceStep`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_mirror`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_of_mirror_hits_iff`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_eq_two`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_nonpos`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.mirrorStep`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.mirrorStep_hits_iff`

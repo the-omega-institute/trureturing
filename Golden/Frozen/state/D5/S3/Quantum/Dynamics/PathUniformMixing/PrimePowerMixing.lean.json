@@ -1,0 +1,1 @@
+{"statement_id":"sha256:3aaff3bb25770b80a33f08edf30a30906dea8c0e30eb726e6c2c2587481f7eb3","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),7:Quantum),8:Dynamics),17:PathUniformMixing),16:PrimePowerMixing),6:result)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

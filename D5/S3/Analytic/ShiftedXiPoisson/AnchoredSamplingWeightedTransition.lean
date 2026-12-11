@@ -70,7 +70,7 @@ private theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ 
 def depthTriangle (w : ℝ) : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ w}
 
-private theorem depthTriangle_convex (w : ℝ) : Convex ℝ (depthTriangle w) := by
+theorem depthTriangle_convex (w : ℝ) : Convex ℝ (depthTriangle w) := by
   intro x hx y hy θ η hθ hη hsum
   change 0 < x.1 ∧ x.1 < x.2 ∧ x.2 ≤ w at hx
   change 0 < y.1 ∧ y.1 < y.2 ∧ y.2 ≤ w at hy

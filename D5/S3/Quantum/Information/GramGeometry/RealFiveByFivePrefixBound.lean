@@ -478,11 +478,12 @@ private theorem rotated_energy (L R : Matrix.orthogonalGroup (Fin 5) ℝ) (B : M
     Matrix.trace_mul_comm, ← mul_assoc R.val R.valᵀ,
     (Matrix.mem_orthogonalGroup_iff _ _).mp R.property, one_mul]
 
-private theorem prefix_bound_of_leadingFactor (G : Matrix (Fin 5) ProductIndex ℝ)
+private theorem eigenvalue_bounds_of_leadingFactor (G : Matrix (Fin 5) ProductIndex ℝ)
     (l : Fin 5 → ℝ) (hl : Antitone l) (hG : G * Gᵀ = diagonal l)
     (hcontract : ∀ z : EuclideanSpace ℝ (Fin 5), ‖z‖ = 1 → ∀ u v : Fin 5 → ℝ,
       (u ⬝ᵥ (gramSlice G z *ᵥ v)) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v)) :
-    ((∑ i, l i) ≤ 305 / 16) ∧ (4 ≤ l 0 → (∑ i, l i) ≤ 19) := by
+    l 0 ≤ 5 ∧ l 1 ≤ 4 ∧ (4 ≤ l 0 → l 4 ≤ 7 - l 0) ∧
+      (19 / 5 < l 0 → l 0 < 4 → l 4 ≤ 3 + Real.sqrt (4 - l 0)) := by
   classical
   let A := gramSlice G
   let w := EuclideanSpace.basisFun (Fin 5) ℝ
@@ -571,6 +572,11 @@ private theorem prefix_bound_of_leadingFactor (G : Matrix (Fin 5) ProductIndex �
       simp [energy, Matrix.diagonal_apply, apply_ite (fun x : ℝ => x ^ 2)]
     rw [hd] at he
     simp [deficit, Finset.sum_sub_distrib, he]
+  have htop : l 0 ≤ 5 := by
+    have hnonneg : 0 ≤ ∑ i, deficit p i := Finset.sum_nonneg fun i _ => by
+      have hi : p i ^ 2 ≤ (1 : ℝ) ^ 2 := (sq_le_sq₀ (hp0 i) (by norm_num)).2 (hp1 i)
+      simpa [deficit] using sub_nonneg.mpr hi
+    linarith only [hδ, hnonneg]
   obtain ⟨x, hx, hlow, hmid⟩ := exists_unit_deficit_energy p V hp0 hp1 hpair
   have he : energy (V x) = (W x).ofLp ⬝ᵥ ((G * Gᵀ) *ᵥ (W x).ofLp) := by
     change energy (L.valᵀ * A (W x) * R.val) = _
@@ -593,25 +599,21 @@ private theorem prefix_bound_of_leadingFactor (G : Matrix (Fin 5) ProductIndex �
     have hh := h5.trans (hmid (by linarith only [h']) (by linarith only [h]))
     rw [show 5 - l 0 - 1 = 4 - l 0 by ring] at hh
     exact hh
-  have h13 : l 2 ≤ 4 := (hl (by decide : (1 : Fin 5) ≤ 2)).trans hsecond
-  have h14 : l 3 ≤ 4 := (hl (by decide : (1 : Fin 5) ≤ 3)).trans hsecond
-  rw [Fin.sum_univ_five]
-  exact ⟨prefix_le_305_div_16 (l 0) (l 1) (l 2) (l 3) (l 4)
-    ⟨hl (by decide), hl (by decide), hl (by decide), hl (by decide)⟩
-    ⟨hsecond, h13, h14⟩ hlarge hmiddle,
-    fun h => by linarith only [hsecond, h13, h14, hlarge h]⟩
+  exact ⟨htop, hsecond, hlarge, hmiddle⟩
 
-theorem raw_product_bounded_five_by_five_prefix_le_305_div_16
+/-- Leading and fifth eigenvalue bounds from the raw product cap and PSD completion. -/
+theorem Internal.raw_product_bounded_five_by_five_eigenvalue_bounds
     (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
     (hbound : ∀ x y : Fin 5 → ℝ, productVector x y ⬝ᵥ (B *ᵥ productVector x y) ≤
       (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
     let l (i : Fin 5) := hB.isHermitian.eigenvalues₀
       (Fin.castLE (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) i)
-    ((∑ i, l i) ≤ 305 / 16) ∧ (4 ≤ l 0 → (∑ i, l i) ≤ 19) := by
+    l 0 ≤ 5 ∧ l 1 ≤ 4 ∧ (4 ≤ l 0 → l 4 ≤ 7 - l 0) ∧
+      (19 / 5 < l 0 → l 0 < 4 → l 4 ≤ 3 + Real.sqrt (4 - l 0)) := by
   obtain ⟨_, G, _, _, hG, hnorm⟩ :=
     D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix.Internal.exists_rectangular_prefix_factors
       (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) B hB hbound
-  refine prefix_bound_of_leadingFactor G _ (fun _ _ h => hB.isHermitian.eigenvalues₀_antitone h) hG ?_
+  refine eigenvalue_bounds_of_leadingFactor G _ (fun _ _ h => hB.isHermitian.eigenvalues₀_antitone h) hG ?_
   intro z hz x y
   rw [slice_pairing]
   have h := abs_real_inner_le_norm z
@@ -620,5 +622,26 @@ theorem raw_product_bounded_five_by_five_prefix_le_305_div_16
   have hs := (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).2 h
   rw [sq_abs, EuclideanSpace.real_norm_sq_eq] at hs
   exact hs.trans (by simpa only [pow_two, dotProduct] using hnorm x y)
+
+theorem raw_product_bounded_five_by_five_prefix_le_305_div_16
+    (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
+    (hbound : ∀ x y : Fin 5 → ℝ, productVector x y ⬝ᵥ (B *ᵥ productVector x y) ≤
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    let l (i : Fin 5) := hB.isHermitian.eigenvalues₀
+      (Fin.castLE (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) i)
+    ((∑ i, l i) ≤ 305 / 16) ∧ (4 ≤ l 0 → (∑ i, l i) ≤ 19) := by
+  let l (i : Fin 5) := hB.isHermitian.eigenvalues₀
+    (Fin.castLE (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) i)
+  change ((∑ i, l i) ≤ 305 / 16) ∧ (4 ≤ l 0 → (∑ i, l i) ≤ 19)
+  have hl : Antitone l := fun _ _ h => hB.isHermitian.eigenvalues₀_antitone h
+  obtain ⟨_, hsecond, hlarge, hmiddle⟩ :=
+    Internal.raw_product_bounded_five_by_five_eigenvalue_bounds B hB hbound
+  have h13 : l 2 ≤ 4 := (hl (by decide : (1 : Fin 5) ≤ 2)).trans hsecond
+  have h14 : l 3 ≤ 4 := (hl (by decide : (1 : Fin 5) ≤ 3)).trans hsecond
+  rw [Fin.sum_univ_five]
+  exact ⟨prefix_le_305_div_16 (l 0) (l 1) (l 2) (l 3) (l 4)
+    ⟨hl (by decide), hl (by decide), hl (by decide), hl (by decide)⟩
+    ⟨hsecond, h13, h14⟩ hlarge hmiddle,
+    fun h => by linarith only [hsecond, h13, h14, hlarge h]⟩
 
 end D5.S3.Quantum.Information.GramGeometry.RealFiveByFivePrefixBound

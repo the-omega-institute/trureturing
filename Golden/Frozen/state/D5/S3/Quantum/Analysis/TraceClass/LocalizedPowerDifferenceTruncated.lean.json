@@ -1,0 +1,1 @@
+{"statement_id":"sha256:5570ec95794c8848480a4b6a264f15e61b00fe9f8ae7c304d46ccde2ec791263","declarations":[{"declaration_name_key":"ns(ns(n0,10:TraceClass),49:traceNorm_localized_power_difference_truncated_le)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
