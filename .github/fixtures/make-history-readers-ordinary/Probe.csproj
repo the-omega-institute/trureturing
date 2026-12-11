@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>StrataLint.Tests</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="StrataLint"><HintPath>$(IssuedManaged)/StrataLint.dll</HintPath></Reference>
+    <Reference Include="StrataLint.Engine"><HintPath>$(IssuedManaged)/StrataLint.Engine.dll</HintPath></Reference>
+    <Reference Include="StrataLint.Scribe"><HintPath>$(IssuedManaged)/StrataLint.Scribe.dll</HintPath></Reference>
+    <Reference Include="StrataLint.Runtime"><HintPath>$(IssuedManaged)/StrataLint.Runtime.dll</HintPath></Reference>
+    <Reference Include="Trureturing.Truth"><HintPath>$(IssuedManaged)/Trureturing.Truth.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>
