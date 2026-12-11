@@ -2088,7 +2088,23 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "Near rank one the centered link observations fix two directions, "
                     + "and either marginal can bound the remaining product-frame phase. "
                     + "The mixed weak-link pair attains the rate. "
-                    + "Request #1946 records the proof.")))),
+                    + "Request #1946 records the proof.")),
+                Paragraph(Text(
+                    "At arbitrary middle dimension the inverse is linear if each positive-weight "
+                    + "Markov sector of each state has a link that commutes with its own factor "
+                    + "marginal. Both factors may be nontrivial. The two middle marginals may "
+                    + "be singular or noncommuting, and the sectors and commuting sides may differ. "
+                    + "The constant depends only on the middle dimension. "
+                    + "Request #1948 records the proof.")),
+                Paragraph(Text(
+                    "At fixed middle dimension d, put n equal to the integer part of √d. "
+                    + "The sharp inverse exponent for exact Markov pairs with endpoint "
+                    + "dimensions at least two is n/(2n−1). The estimate allows unrelated "
+                    + "tensor layouts and differing singular or noncommuting middle marginals. "
+                    + "Two filtered ordered products recover the rate, and a reflection "
+                    + "across two adjacent anti-diagonals makes it sharp. In particular "
+                    + "two thirds holds from dimension four through eight and fails at nine. "
+                    + "Request #1951 records the proof.")))),
             new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
                 Paragraph(Text(
                     "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "

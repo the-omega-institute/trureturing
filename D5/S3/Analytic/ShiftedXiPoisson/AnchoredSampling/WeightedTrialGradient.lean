@@ -84,7 +84,7 @@ private theorem log_inner_weight_sub_joint_square_convex {β : ℝ} (hβ : 0 < �
 
 
 
-private theorem inner_weight_sub_joint_square_convex {β : ℝ} (hβ : 0 < β) :
+theorem inner_weight_sub_joint_square_convex {β : ℝ} (hβ : 0 < β) :
     ConvexOn ℝ (depthTriangle 1)
       (fun z => innerWeightTerm β z - 81 * β / 64 * (z.1 ^ 2 + z.2 ^ 2)) := by
   have hc := log_inner_weight_sub_joint_square_convex hβ
