@@ -1,8 +1,8 @@
-# A coherent selection cannot exceed its admissible threshold supplies
+# Coherent selections obey total and weighted degree bounds
 
 ## Abstract
 
-Three levels of signed rank-interface capacity
+Signed rank-interface capacity
 
 **Theorem 1.1 (The selected seam sum is bounded by three levels of admissible supply).**
 
@@ -32,9 +32,37 @@ Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/S
 
 The certificate lists 290 signed rank-four fillings in binary mask coordinates. For every listed filling, Lean computes the three admissible threshold cardinalities using the exterior edge signs and verifies their capacity bound. The theorem applies this bound to each coherent selection of 21 rank-five sites. The centered order-102 branch with b=19 requires 45 such edges. The research record proves coverage of the roster by the signed coordinate action and supplies the independent enumeration certificates.
 
+**Theorem 1.3 (Prescribed lower degrees cannot exceed the weighted upper supply).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.weighted_degree_le_upper_supply`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.weighted_degree_le_upper_supply` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Assign an integer weight to each occupied lower site and score each eligible upper site by the sum of its incident lower weights. Double counting expresses the weighted sum of required degrees as the total score of the selected sites. Subtracting the same threshold per selected site bounds this total by the threshold contribution plus all positive excesses across the eligible sites.
+
+**Theorem 1.4 (The twelve listed tetrahedral fillings cannot realize the required degrees).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.no_listed_centered_b23_tetrahedral_selection`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.no_listed_centered_b23_tetrahedral_selection` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The tetrahedral endpoint of the conditional centered order-102 model has twelve listed b=23 fillings at ordinary capacity 57. Each uses a mask certificate with integer vertex weights and threshold one. The residual degree is two at each touching site and three elsewhere. The kernel verifies a strict weighted deficit for each filling with a 25-site upper selection. The signed coordinate action and the exhaustive filling count are supplied by the research enumeration.
+
+https://github.com/the-omega-institute/trureturing-requests/issues/1924#issuecomment-7607217204
+
 https://github.com/the-omega-institute/trureturing-requests/issues/1924#issuecomment-7605806225
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.listed_centered_b19_seam_le_44`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.no_listed_centered_b23_tetrahedral_selection`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.seam_sum_le_three_level_supply`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/RankInterfaceCapacity.weighted_degree_le_upper_supply`

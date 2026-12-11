@@ -663,4 +663,157 @@ theorem listed_centered_b19_seam_le_44
   rw [hcard] at supply
   exact supply.trans bound
 
+
+/-- The sum of lower weights at the occupied neighbours of one upper site. -/
+def upperScore (weight : Lower → ℤ) (q : Upper) : ℤ :=
+  ∑ p ∈ occupiedIncidence occupied incident q, weight p
+
+/-- A prescribed lower degree profile has a weighted upper supply bound.
+Subtracting a threshold from each selected score allows the remaining sum to
+be bounded by the nonnegative excess over all eligible sites. -/
+theorem weighted_degree_le_upper_supply
+    (eligible selected : Finset Upper) (degree : Lower → ℕ)
+    (weight : Lower → ℤ) (threshold : ℤ)
+    (hsubset : selected ⊆ eligible)
+    (hdegree : ∀ p ∈ occupied, (selected.filter fun q => incident p q).card = degree p) :
+    (∑ p ∈ occupied, weight p * (degree p : ℤ)) ≤
+      (selected.card : ℤ) * threshold + ∑ q ∈ eligible,
+        max 0 (upperScore occupied incident weight q - threshold) := by
+  have hsum : (∑ p ∈ occupied, weight p * (degree p : ℤ)) =
+      ∑ q ∈ selected, upperScore occupied incident weight q := by
+    calc
+      _ = ∑ p ∈ occupied, ∑ q ∈ selected, if incident p q then weight p else 0 := by
+        apply Finset.sum_congr rfl
+        intro p hp
+        rw [← Finset.sum_filter, Finset.sum_const, hdegree p hp, Int.nsmul_eq_mul, mul_comm]
+      _ = _ := by
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro q _
+        rw [upperScore, occupiedIncidence, Finset.sum_filter]
+  rw [hsum]
+  calc
+    _ ≤ ∑ q ∈ selected, (threshold + max 0 (upperScore occupied incident weight q - threshold)) :=
+      Finset.sum_le_sum fun q _ => by
+        have h := le_max_right (0 : ℤ) (upperScore occupied incident weight q - threshold)
+        omega
+    _ = (selected.card : ℤ) * threshold + ∑ q ∈ selected,
+          max 0 (upperScore occupied incident weight q - threshold) := by
+      rw [Finset.sum_add_distrib, Finset.sum_const, Int.nsmul_eq_mul]
+    _ ≤ _ := by
+      have h := Finset.sum_le_sum_of_subset_of_nonneg hsubset
+        (fun q _ _ => le_max_left (0 : ℤ) (upperScore occupied incident weight q - threshold))
+      omega
+
+/-- A signed filling with its touching sites and positive and negative unit weights. -/
+structure WeightedMaskCertificate where
+  lower : SignedMaskRow
+  touching : List ℕ
+  positiveWeight : List ℕ
+  negativeWeight : List ℕ
+  deriving DecidableEq
+
+/-- Residual degree after accounting for the touching edges from below. -/
+def WeightedMaskCertificate.degree (cert : WeightedMaskCertificate) (p : ℕ) : ℕ :=
+  if p ∈ cert.touching then 2 else 3
+
+private def WeightedMaskCertificate.weight (cert : WeightedMaskCertificate) (p : ℕ) : ℤ :=
+  if p ∈ cert.positiveWeight then 1 else if p ∈ cert.negativeWeight then -1 else 0
+
+private def WeightedMaskCertificate.eligible (cert : WeightedMaskCertificate) : Finset ℕ :=
+  admissibleUpperSites (occupiedMaskSites cert.lower) maskIncidence rankFiveMasks
+    maskEdgeSign (maskPhase cert.lower)
+
+private def WeightedMaskCertificate.required (cert : WeightedMaskCertificate) : ℤ :=
+  ∑ p ∈ occupiedMaskSites cert.lower, cert.weight p * (cert.degree p : ℤ)
+
+private def WeightedMaskCertificate.supply (cert : WeightedMaskCertificate) : ℤ :=
+  25 + ∑ q ∈ cert.eligible, max 0
+    (upperScore (occupiedMaskSites cert.lower) maskIncidence cert.weight q - 1)
+
+/-- The twelve signed fillings reaching capacity 57, with their integer weights. -/
+def centeredB23WeightedCertificates : List WeightedMaskCertificate :=
+  [
+    ⟨([27, 43, 46, 78, 90, 114, 139, 142, 165, 225],
+       [23, 29, 39, 54, 60, 71, 77, 105, 120, 141, 166, 195, 226]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 29, 43, 54, 71, 77, 90, 120, 139, 142, 165, 225, 226], []⟩,
+    ⟨([27, 43, 46, 78, 90, 116, 139, 142, 165, 225],
+       [23, 29, 39, 60, 71, 77, 86, 105, 120, 141, 195, 198, 228]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 29, 43, 46, 71, 77, 86, 90, 120, 139, 142, 165, 225, 228], [78]⟩,
+    ⟨([27, 43, 46, 58, 78, 106, 139, 142, 165, 180, 225],
+       [23, 29, 39, 60, 71, 77, 105, 141, 150, 178, 195, 226]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 27, 29, 39, 46, 71, 77, 78, 106, 139, 141, 142, 178, 180, 225], []⟩,
+    ⟨([27, 43, 46, 78, 90, 101, 116, 139, 142, 197, 212],
+       [23, 29, 39, 60, 71, 77, 105, 120, 141, 150, 195, 210]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 27, 29, 39, 46, 71, 77, 78, 101, 105, 120, 139, 141, 142, 210, 212], []⟩,
+    ⟨([27, 43, 46, 57, 78, 90, 139, 142, 165, 180, 209],
+       [23, 29, 39, 60, 71, 77, 89, 141, 150, 177, 195, 210]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 29, 39, 43, 46, 71, 77, 89, 90, 139, 141, 142, 177, 180, 210], [27]⟩,
+    ⟨([27, 43, 46, 78, 83, 90, 113, 139, 142, 165, 180],
+       [23, 29, 39, 60, 71, 77, 105, 120, 141, 147, 150, 177]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 29, 39, 46, 71, 77, 83, 90, 105, 120, 139, 141, 142, 177, 180], [27]⟩,
+    ⟨([27, 43, 46, 78, 90, 99, 114, 139, 142, 165, 180],
+       [23, 29, 39, 60, 71, 77, 105, 120, 141, 150, 163, 178]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 29, 39, 46, 71, 77, 90, 99, 105, 120, 139, 141, 142, 178, 180], [43]⟩,
+    ⟨([27, 43, 46, 78, 90, 139, 142, 165, 180, 201, 216],
+       [23, 29, 39, 60, 71, 77, 141, 150, 169, 184, 195, 210]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 29, 43, 46, 71, 77, 90, 139, 142, 165, 169, 180, 210, 216], [141]⟩,
+    ⟨([27, 43, 46, 78, 90, 113, 139, 142, 149, 209],
+       [23, 29, 39, 53, 60, 71, 77, 105, 120, 141, 150, 195, 210]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [27, 29, 39, 46, 71, 77, 78, 105, 113, 120, 139, 141, 142, 149, 210], []⟩,
+    ⟨([27, 43, 46, 78, 90, 108, 139, 142, 165, 212, 225],
+       [23, 29, 39, 71, 77, 92, 105, 141, 150, 195, 210, 228]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 27, 29, 39, 43, 46, 71, 77, 92, 139, 141, 142, 210, 225, 228], []⟩,
+    ⟨([27, 43, 46, 78, 90, 139, 142, 165, 172, 216, 225],
+       [23, 29, 39, 71, 77, 105, 141, 150, 156, 195, 210, 232]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142, 156, 210, 225, 232], []⟩,
+    ⟨([27, 43, 46, 78, 139, 142, 154, 165, 180, 225],
+       [23, 29, 39, 60, 71, 77, 105, 141, 150, 184, 195, 202, 232]),
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142],
+      [23, 27, 29, 39, 43, 46, 71, 77, 78, 139, 141, 142, 154, 180, 225, 232], []⟩
+  ]
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 10000000 in
+-- The kernel computes eligibility and weighted supply for all twelve fillings.
+private theorem centeredB23WeightedCertificates_gap :
+    ∀ cert ∈ centeredB23WeightedCertificates.toFinset, cert.supply < cert.required := by
+  decide +kernel
+
+/-- The twelve listed capacity-equality fillings of the tetrahedral endpoint
+cannot realize the required individual lower degrees with 25 coherent upper sites. -/
+theorem no_listed_centered_b23_tetrahedral_selection
+    (cert : WeightedMaskCertificate) (hcert : cert ∈ centeredB23WeightedCertificates.toFinset)
+    (selected : Finset ℕ) (upperPhase : ℕ → ℤ)
+    (hsubset : selected ⊆ rankFiveMasks) (hcard : selected.card = 25)
+    (hupper : ∀ q ∈ selected, lowerDemand (occupiedMaskSites cert.lower) maskIncidence q ≤ 3)
+    (hcoherence : ∀ q ∈ selected,
+      ∀ p ∈ occupiedIncidence (occupiedMaskSites cert.lower) maskIncidence q,
+        maskEdgeSign p q * maskPhase cert.lower p = upperPhase q)
+    (hdegree : ∀ p ∈ occupiedMaskSites cert.lower,
+      (selected.filter fun q => maskIncidence p q).card = cert.degree p) : False := by
+  have heligible : selected ⊆ cert.eligible := by
+    intro q hq
+    refine Finset.mem_filter.mpr ⟨hsubset hq, hupper q hq, ?_⟩
+    intro p hp r hr
+    exact (hcoherence q hq p hp).trans (hcoherence q hq r hr).symm
+  have supply := weighted_degree_le_upper_supply (occupiedMaskSites cert.lower) maskIncidence
+    cert.eligible selected cert.degree cert.weight 1 heligible hdegree
+  rw [hcard] at supply
+  have hbound : cert.required ≤ cert.supply := by
+    simpa [WeightedMaskCertificate.required, WeightedMaskCertificate.supply] using supply
+  exact (not_lt_of_ge hbound)
+    (centeredB23WeightedCertificates_gap cert hcert)
+
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.SignCancellation.RankInterfaceCapacity
