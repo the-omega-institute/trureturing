@@ -35,7 +35,7 @@ private theorem phase_scale_time (t r : ℝ) (e : ℂ) :
   push_cast
   ring_nf
 
-private theorem tensor_complete_step {V S : Type} [Fintype V] [DecidableEq V] [Fintype S]
+theorem tensor_complete_step {V S : Type} [Fintype V] [DecidableEq V] [Fintype S]
     (G : SimpleGraph V) (P : S → Matrix V V ℂ) (e : S → ℂ)
     (hs : ∑ s, P s = 1) (he : ∀ s, G.adjMatrix ℂ * P s = e s • P s)
     (d : ℕ) (u : V × Fin (d + 1)) (t : ℝ) :
@@ -479,6 +479,32 @@ def listSpectrum : List ℕ → ℝ → ℂ
   | [] => fun t => phase t 1
   | a :: as => spectralStep a (listSpectrum as)
 
+theorem listSpectrum_continuous (l : List ℕ) : Continuous (listSpectrum l) := by
+  induction l with
+  | nil =>
+    simp only [listSpectrum, phase]
+    fun_prop
+  | cons a as ih =>
+    change Continuous (fun t => spectralStep a (listSpectrum as) t)
+    unfold spectralStep
+    fun_prop
+
+theorem listSpectrum_periodic (l : List ℕ) :
+    Function.Periodic (listSpectrum l) (2 * Real.pi) := by
+  induction l with
+  | nil =>
+    intro t
+    simp only [listSpectrum, phase]
+    have h : Complex.I * (↑(t + 2 * Real.pi) : ℂ) * 1 =
+        Complex.I * (t : ℂ) * 1 + 2 * (Real.pi : ℂ) * Complex.I := by
+      push_cast
+      ring
+    rw [h, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+  | cons a as ih =>
+    intro t
+    simp only [listSpectrum, spectralStep, mul_add, neg_add]
+    rw [ih.nat_mul a ((a : ℝ) * t), ih.neg (-t)]
+
 private theorem spectralStep_comm (a b : ℕ) (f : ℝ → ℂ) :
     spectralStep a (spectralStep b f) = spectralStep b (spectralStep a f) := by
   funext t
@@ -498,7 +524,7 @@ theorem listSpectrum_perm {as bs : List ℕ} (h : as.Perm bs) :
   | swap a b l => exact spectralStep_comm _ _ _
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
-private theorem complete_eq_listSpectrum (a : ℕ) (u : Fin (a + 1)) :
+theorem complete_eq_listSpectrum (a : ℕ) (u : Fin (a + 1)) :
     amplitude (complete a) u = listSpectrum [a] := by
   funext t
   rw [complete_amplitude]

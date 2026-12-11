@@ -24,32 +24,6 @@ open scoped ComplexConjugate
 
 namespace D5.S3.Quantum.Dynamics.CompleteGraphProducts
 
-private theorem listSpectrum_continuous (l : List ℕ) : Continuous (listSpectrum l) := by
-  induction l with
-  | nil =>
-    simp only [listSpectrum, phase]
-    fun_prop
-  | cons a as ih =>
-    change Continuous (fun t => spectralStep a (listSpectrum as) t)
-    unfold spectralStep
-    fun_prop
-
-private theorem listSpectrum_periodic (l : List ℕ) :
-    Function.Periodic (listSpectrum l) (2 * Real.pi) := by
-  induction l with
-  | nil =>
-    intro t
-    simp only [listSpectrum, phase]
-    have h : Complex.I * (↑(t + 2 * Real.pi) : ℂ) * 1 =
-        Complex.I * (t : ℂ) * 1 + 2 * (Real.pi : ℂ) * Complex.I := by
-      push_cast
-      ring
-    rw [h, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
-  | cons a as ih =>
-    intro t
-    simp only [listSpectrum, spectralStep, mul_add, neg_add]
-    rw [ih.nat_mul a ((a : ℝ) * t), ih.neg (-t)]
-
 private theorem listSpectrum_at_zero (l : List ℕ) : listSpectrum l 0 = 1 := by
   induction l with
   | nil => simp [listSpectrum, phase]
