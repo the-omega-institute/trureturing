@@ -43,5 +43,13 @@ internal sealed class SixMassSpectralStabilityDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Coarse saturation forces the two normalized side frames to coincide. The common-frame residual D is nonnegative, and the largest eigenvalue is at least 1 − 1536 D for the full positive-coarse-mass domain. The shared-frame estimate controls the trace of the spectral tail."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("centred-endpoint-density-rank-bounds"),
+                DeclarationHandle.Create(Owner + ".centred_endpoint_density_rank_bounds"),
+                H("Rank bounds on the exact coarse boundary"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a trace-one positive density with positive side masses and coarse saturation, equality in the centred overlap bound implies rank at most four. The rank is at most one when either share equals the minimal quarter or the two shares differ. It is at most two when the cross-side share lies below one quarter."))),
                 DescribeRole.Theorem))));
 }
