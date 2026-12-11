@@ -54,7 +54,7 @@ With m positive, assign each residue x the weight [1 − 2c times the sum of cos
 
 **Theorem 1.5 (Stretched cosine moments at cyclic samples).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/PathUniformMixing/PowerTwoPhaseLaw.power_two_phase_law`
+$$\begin{aligned}a, m \in \mathbb{N},\quad \lambda \in \mathbb{R},\quad q = 2^{a},\quad N = q - 1\\2 \leq a \land 0 < m \land 2(N - 1) < m \land 1 < \lambda < \frac{N}{N - 1}\\\operatorname{w}\left(x\right) = \operatorname{weight}\left(\left\lfloor\frac{N - 1}{2}\right\rfloor, \frac{\lambda}{N}, x\right)\quad (x \in \operatorname{ZMod}\left(m\right))\\\longrightarrow (\forall x \in \operatorname{ZMod}\left(m\right), \operatorname{w}\left(x\right) > 0) \land \sum_{x \in \operatorname{ZMod}\left(m\right)} \operatorname{w}\left(x\right) = 1\\\quad \land (\forall x \in \operatorname{ZMod}\left(m\right), r \in \operatorname{Fin}\left(N\right), \operatorname{val}\left(r\right) + 1 = \frac{q}{2} \implies \left(\theta_{x}\right)\left(r\right) = 0)\\\quad \land (\forall x \in \operatorname{ZMod}\left(m\right), r \in \operatorname{Fin}\left(N\right), \left(\theta_{x}\right)\left(\operatorname{rev}\left(r\right)\right) = -\left(\theta_{x}\right)\left(r\right))\\\quad \land (\forall x \in \operatorname{ZMod}\left(m\right), r \in \operatorname{Fin}\left(N\right), \exp(i \left(\theta_{x}\right)\left(\operatorname{rev}\left(r\right)\right)) = \overline{\exp(i \left(\theta_{x}\right)\left(r\right))})\\\quad \land (\forall r, s \in \operatorname{Fin}\left(N\right), \sum_{x \in \operatorname{ZMod}\left(m\right)} \operatorname{w}\left(x\right) \operatorname{cos}\left(\left(\theta_{x}\right)\left(r\right) - \left(\theta_{x}\right)\left(s\right)\right) = \begin{cases}1&r = s\\\lambda \left(T_{N}\right)\left(r, s\right)&r \neq s\end{cases})\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PathUniformMixing/PowerTwoPhaseLaw.power_two_phase_law` (`✓ std3`). ∎
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Quantum/Dynamics/PathUniformMixing/PowerTwoPhaseLaw.power
 
 *Commentary.*
 
-Take q = 2^a with a ≥ 2, N = q−1, g = (N−1)/2 and cyclic sample size m > 2(N−1). For a stretch λ with 1 < λ < N/(N−1), the weights with c = λ/N are positive and sum to one. The middle phase is zero and reflection negates the phase, so reflected complex phases are conjugates.
+Take q = 2^a with a ≥ 2, N = q−1, g = (N−1)/2 and cyclic sample size m > 2(N−1). The stretch λ lies strictly between one and N/(N−1). The weight is the cyclic Fourier weight with c = λ/N. The symbol θₓ(r) denotes phase(q, x, r) and the bar on a complex exponential denotes complex conjugation. The indices r and s are zero-based, and r reversed has value N−1−r. The target T_N is one on the diagonal, minus 1/N for distinct indices of the same parity, and zero for opposite parities.
 
 The density is Kang’s equation (S10). The bound cos ≤ 1 makes the density at least 1 − 2gλ/N > 0, with equality at the zero sample. Uniform averaging on the cyclic roots kills every nontrivial character. Multiplying by the density adds the frequencies ±2j to the mode difference. Since the resulting absolute frequencies are at most 2(N−1) < m, reduction modulo m introduces no aliases. The zero gap has moment one, a nonzero even gap has moment −λ/N, and an odd gap has moment zero. [Kang, Arithmetic of Bohr Frequencies Governs Uniform Mixing, arXiv:2609.14463v1](https://arxiv.org/html/2609.14463v1#Thmtheorem22)
 

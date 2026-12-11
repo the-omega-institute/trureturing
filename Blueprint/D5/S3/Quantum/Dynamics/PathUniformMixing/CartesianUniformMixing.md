@@ -32,7 +32,7 @@ Expand each path entry probability in its eigenprojectors and cosine gaps. If al
 
 **Theorem 1.3 (The power-of-two by odd prime-square family).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/PathUniformMixing/CartesianUniformMixing.powerTwo_primeSquare_native_uniform_mixing`
+$$\begin{aligned}a, p \in \mathbb{N},\quad 2 \leq a \land \operatorname{Prime}\left(p\right) \land \operatorname{Odd}\left(p\right)\\N = 2^{a} - 1,\quad M = p^{2} - 1\\\longrightarrow \exists k \in \mathbb{N}, \exists t, w: \operatorname{Fin}\left(k\right) \to \mathbb{R},\\\quad 1 \leq k \leq \left(1 + \left\lfloor\frac{N^{2}}{4}\right\rfloor\right) \cdot \left(1 + \left\lfloor\frac{M^{2}}{4}\right\rfloor\right) \land \operatorname{Injective}\left(t\right)\\\quad \land (\forall j \in \operatorname{Fin}\left(k\right), t_{j} > 0 \land w_{j} > 0) \land \sum_{j \in \operatorname{Fin}\left(k\right)} w_{j} = 1\\\quad \land (\forall r, s \in \operatorname{Fin}\left(N\right), c, d \in \operatorname{Fin}\left(M\right),\\\qquad \sum_{j \in \operatorname{Fin}\left(k\right)} w_{j} \operatorname{cos}\left((\left(\lambda_{N}\right)\left(r\right) - \left(\lambda_{N}\right)\left(s\right)) t_{j}\right) \operatorname{cos}\left((\left(\lambda_{M}\right)\left(c\right) - \left(\lambda_{M}\right)\left(d\right)) t_{j}\right) = \left(T_{N}\right)\left(r, s\right) \cdot \left(T_{M}\right)\left(c, d\right))\\\quad \land (\forall u, v \in \operatorname{Fin}\left(N\right) \times \operatorname{Fin}\left(M\right), \sum_{j \in \operatorname{Fin}\left(k\right)} w_{j} \left|(\exp( i t_{j} A_{N,M}))_{u,v}\right|^{2} = \frac{1}{N \cdot M})\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PathUniformMixing/CartesianUniformMixing.powerTwo_primeSquare_native_uniform_mixing` (`✓ std3`). ∎
 
@@ -40,7 +40,9 @@ Lean statement: `D5/S3/Quantum/Dynamics/PathUniformMixing/CartesianUniformMixing
 
 *Commentary.*
 
-For a ≥ 2 and p an odd prime, let N = 2^a−1 and M = p²−1. There is one law on distinct strictly positive times with positive weights of total one and support at most (1+⌊N²/4⌋)(1+⌊M²/4⌋). For every pair of ordered mode pairs, the weighted common-time product of their gap cosines equals the product of their path targets. The same law gives average squared modulus 1/(NM) for every entry of the exponential of i times time times the native adjacency.
+For a ≥ 2 and p an odd prime, let N = 2^a−1 and M = p²−1. The same law on distinct strictly positive times gives both identities. The ordered mode pairs include coincident indices. The eigenvalues λ and the target T are indexed by the size of their path. The target is one on the diagonal, minus the reciprocal of the path size for distinct indices of the same parity, and zero for opposite parities. The matrix A is the native Cartesian adjacency cartesianPathAdjacency(N, M), and the last line takes the squared complex modulus of each vertex-pair entry.
+
+In Lean the declaration in this module is D5.S3.Quantum.Dynamics.PathUniformMixing.CartesianPhaseOrbit.powerTwo_primeSquare_native_uniform_mixing.
 
 `D5/S3/Quantum/Dynamics/PathUniformMixing/CartesianPhaseOrbit.closure_positive_joint_phaseOrbit` supplies density in the product of the left full torus and the right folded torus. The left stretched law uses Kang’s sampled ramp. The right uses the block-constrained finite stretched law at p². Mixing each with its zero-mean Haar law gives full-support marginal probabilities. Their product barycenter transfers to the common positive-time orbit. The joint family follows from this common-orbit construction.
 
