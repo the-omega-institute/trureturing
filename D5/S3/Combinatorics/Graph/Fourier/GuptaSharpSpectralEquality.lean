@@ -7,7 +7,9 @@
    digest: Spectral fourth-moment equality for cyclically labeled adjacency. -/
 
 import D5.S3.Quantum.Dynamics.PolygonalFourierCouplings
+import Mathlib.Analysis.Matrix.Order
 import Mathlib.Combinatorics.Additive.Energy
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Basic.Complex.BigOperators
@@ -129,6 +131,162 @@ theorem trace_fourth_eq_iff_columnSparse {ι : Type*} [Fintype ι] [DecidableEq 
       intro j hj
       simp [hoff i j (Finset.mem_erase.mp hj).1]
     simp [hcross, horth]
+
+
+section GraphEnergy
+
+open scoped MatrixOrder ComplexOrder
+open Unitary
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+private lemma trace_unitary_conj (U : Matrix.unitaryGroup ι ℂ) (M : Matrix ι ι ℂ) :
+    (conjStarAlgAut ℂ _ U M).trace = M.trace := by
+  rw [conjStarAlgAut_apply, Matrix.trace_mul_comm, ← mul_assoc, Unitary.coe_star_mul_self,
+    one_mul]
+
+private lemma trace_abs_eq_sum_abs_eigenvalues {B : Matrix ι ι ℂ} (hB : B.IsHermitian) :
+    (CFC.abs B).trace.re = ∑ i, |hB.eigenvalues i| := by
+  rw [CFC.abs_eq_cfc_norm B hB.isSelfAdjoint, hB.cfc_eq, Matrix.IsHermitian.cfc,
+    trace_unitary_conj, Matrix.trace_diagonal, Complex.re_sum]
+  simp [Function.comp_apply, Real.norm_eq_abs]
+
+private lemma sum_norm_sq_column (U : Matrix.unitaryGroup ι ℂ) (j : ι) :
+    ∑ i, ‖U i j‖ ^ 2 = 1 := by
+  have h := congrArg (fun M : Matrix ι ι ℂ => (M j j).re) (Unitary.coe_star_mul_self U)
+  simpa only [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Complex.re_sum,
+    Matrix.conjTranspose_apply, Complex.star_def, Complex.conj_mul',
+    ← Complex.ofReal_pow, Complex.ofReal_re, Matrix.one_apply_eq, Complex.one_re] using h
+
+private lemma unitary_sign_witness {B : Matrix ι ι ℂ} (hB : B.IsHermitian) :
+    ∃ Q : Matrix.unitaryGroup ι ℂ, ((Q : Matrix ι ι ℂ) * B).trace.re =
+      ∑ i, |hB.eigenvalues i| := by
+  let s (i : ι) : ℂ := if hB.eigenvalues i < 0 then -1 else 1
+  have hsstar : star (Matrix.diagonal s) = Matrix.diagonal s := by
+    rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
+    congr 1
+    funext i
+    by_cases hi : hB.eigenvalues i < 0 <;> simp [s, hi]
+  have hss : Matrix.diagonal s * Matrix.diagonal s = 1 := by
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1
+    funext i
+    by_cases hi : hB.eigenvalues i < 0 <;> simp [s, hi]
+  let S : Matrix.unitaryGroup ι ℂ := ⟨diagonal s, by
+    rw [Unitary.mem_iff, hsstar]
+    exact ⟨hss, hss⟩⟩
+  let V := hB.eigenvectorUnitary
+  let C := conjStarAlgAut ℂ (Matrix ι ι ℂ) V
+  let Q := V * S * star V
+  have hQ : (Q : Matrix ι ι ℂ) = C (diagonal s) := rfl
+  have hBD : B = C (diagonal (fun i => (hB.eigenvalues i : ℂ))) := hB.spectral_theorem
+  have hprod : (Q : Matrix ι ι ℂ) * B = C (diagonal (fun i => ((|hB.eigenvalues i| : ℝ) : ℂ))) := by
+    rw [hQ]
+    conv_lhs => arg 2; rw [hBD]
+    rw [← map_mul, Matrix.diagonal_mul_diagonal]
+    congr 2
+    funext i
+    by_cases hi : hB.eigenvalues i < 0
+    · simp [s, hi, abs_of_neg hi]
+    · simp [s, hi, abs_of_nonneg (le_of_not_gt hi)]
+  refine ⟨Q, ?_⟩
+  change ((Q : Matrix ι ι ℂ) * B).trace.re = _
+  dsimp only [C] at hprod
+  rw [hprod, trace_unitary_conj, Matrix.trace_diagonal, Complex.re_sum]
+  simp only [Complex.ofReal_re]
+
+private lemma columnSparse_of_sum_norm_eq {B : Matrix ι ι ℂ} (hB : B.IsHermitian)
+    (h : (∑ i, ∑ j, ‖B i j‖) = ∑ i, |hB.eigenvalues i|) :
+    ColumnSparse B := by
+  obtain ⟨Q, hQ⟩ := unitary_sign_witness hB
+  have hle (i j : ι) : (Q j i * B i j).re ≤ ‖B i j‖ :=
+    (Complex.re_le_norm _).trans (by
+      rw [norm_mul]
+      exact mul_le_of_le_one_left (norm_nonneg _) (entry_norm_bound_of_unitary Q.property j i))
+  have hsum : ∑ i, ∑ j, (Q j i * B i j).re = ∑ i, ∑ j, ‖B i j‖ := by
+    rw [Finset.sum_comm, h, ← hQ, Matrix.trace, Complex.re_sum]
+    simp only [Matrix.diag_apply, Matrix.mul_apply, Complex.re_sum]
+  have hgap : ∑ i, ∑ j, (‖B i j‖ - (Q j i * B i j).re) = 0 := by
+    simp only [Finset.sum_sub_distrib, hsum, sub_self]
+  have hsaturate (i j : ι) (hbij : B i j ≠ 0) : ‖Q j i‖ = 1 := by
+    have hi : ∑ k, (‖B i k‖ - (Q k i * B i k).re) = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg (fun l _ => Finset.sum_nonneg fun k _ =>
+        sub_nonneg.mpr (hle l k))).mp hgap i (Finset.mem_univ i)
+    have hij := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun k _ => sub_nonneg.mpr (hle i k))).mp hi j (Finset.mem_univ j)
+    have hprod := Complex.re_le_norm (Q j i * B i j)
+    rw [norm_mul, ← sub_eq_zero.mp hij] at hprod
+    have hpos := norm_pos_iff.mpr hbij
+    nlinarith [entry_norm_bound_of_unitary Q.property j i,
+      (le_of_lt hpos : 0 ≤ ‖B i j‖)]
+  intro i k j hi hk
+  by_contra hik
+  have hqi := hsaturate i j hi
+  have hqk := hsaturate k j hk
+  have hrow := sum_norm_sq_column (star Q) j
+  change ∑ x, ‖conj (Q j x)‖ ^ 2 = 1 at hrow
+  simp only [Complex.norm_conj] at hrow
+  have hsplit : ‖Q j i‖ ^ 2 + ∑ x ∈ Finset.univ.erase i, ‖Q j x‖ ^ 2 = 1 :=
+    (Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)).trans hrow
+  have hrest : ‖Q j k‖ ^ 2 ≤ ∑ x ∈ Finset.univ.erase i, ‖Q j x‖ ^ 2 :=
+    Finset.single_le_sum (fun x _ => sq_nonneg ‖Q j x‖)
+      (Finset.mem_erase.mpr ⟨fun hki => hik hki.symm, Finset.mem_univ k⟩)
+  rw [hqi] at hsplit
+  rw [hqk] at hrest
+  norm_num at hsplit hrest
+  linarith
+
+private lemma sum_norm_eq_of_columnSparse {B : Matrix ι ι ℂ} (hB : B.IsHermitian)
+    (h : ColumnSparse B) : (∑ i, ∑ j, ‖B i j‖) = ∑ i, |hB.eigenvalues i| := by
+  let d (i : ι) : ℝ := ∑ j, ‖B i j‖
+  have hrow (i j k : ι) (hkj : k ≠ j) :
+      ‖B i j‖ * ‖B i k‖ = 0 := by
+    have hs (a b : ι) : ‖B a b‖ = ‖B b a‖ := by
+      have he := congrArg (fun M : Matrix ι ι ℂ => M a b) hB.eq
+      simpa only [Matrix.conjTranspose_apply, Complex.star_def, Complex.norm_conj] using
+        (congrArg norm he).symm
+    rw [hs i j, hs i k]
+    by_cases hj : B j i = 0
+    · simp [hj]
+    · have hk : B k i = 0 := not_ne_iff.mp (fun hk => hkj (h k j i hk hj))
+      simp [hk]
+  have hd (i : ι) : d i ^ 2 = ∑ j, ‖B i j‖ ^ 2 := by
+    dsimp only [d]
+    rw [pow_two, Finset.sum_mul]
+    simp_rw [Finset.mul_sum, pow_two]
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_eq_single j
+    · exact fun k _ hk => hrow i j k hk
+    · simp
+  have hgram : Matrix.diagonal (fun i => (d i : ℂ)) * Matrix.diagonal (fun i => (d i : ℂ)) =
+      star B * B := by
+    have hprod : star B * B = B * Bᴴ := by
+      rw [Matrix.star_eq_conjTranspose, hB.eq]
+    rw [hprod, Matrix.diagonal_mul_diagonal]
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      rw [Matrix.diagonal_apply_eq, ← pow_two, Matrix.mul_apply, ← Complex.ofReal_pow, hd]
+      simp only [Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj,
+        Complex.normSq_eq_norm_sq, Complex.ofReal_sum]
+    · rw [Matrix.diagonal_apply_ne _ hij]
+      symm
+      apply Finset.sum_eq_zero
+      intro k _
+      by_cases hi : B i k = 0
+      · simp [hi]
+      · have hj : B j k = 0 := not_ne_iff.mp (fun hj => hij (h i j k hi hj))
+        simp [hj]
+  have hD : (Matrix.diagonal (fun i => (d i : ℂ))).PosSemidef := by
+    apply Matrix.PosSemidef.diagonal
+    intro i
+    exact RCLike.ofReal_nonneg.mpr (Finset.sum_nonneg fun _ _ => norm_nonneg _)
+  rw [← trace_abs_eq_sum_abs_eigenvalues hB, CFC.abs, CFC.sqrt_unique hgram hD.nonneg,
+    Matrix.trace_diagonal, Complex.re_sum]
+  simp only [Complex.ofReal_re, d]
+
+end GraphEnergy
 
 section Cyclic
 
