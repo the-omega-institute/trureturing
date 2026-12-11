@@ -1,3 +1,15 @@
+
+def copy_original_report(name, candidate):
+    import re
+    if not re.fullmatch(r'(?:Reg/)?\.lake/build/lean-inspector/modules/[A-Za-z_][A-Za-z0-9_.]*\.zip(?:\.hash|\.trace)?',name):
+        raise ValueError('Invalid report member '+name)
+    target=safe_output(name)
+    target.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=target.parent,delete=False) as stream:
+        with candidate.open('rb') as original:
+            shutil.copyfileobj(original,stream)
+    Path(stream.name).replace(target)
+
 """Transfer only generated Lake outputs between preparation jobs on the same macOS checkout."""
 import hashlib
 import json
@@ -156,6 +168,8 @@ def stage_previous_reports(out,row,provenance,config):
                 with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as target:
                     shutil.copyfileobj(archive.extractfile(member),target)
                 Path(target.name).replace(dest)
+                if member.name in selected:
+                    copy_original_report(member.name,dest)
                 if member.name in compiler:
                     dest.chmod(member.mode & 0o777)
                     os.utime(dest,(member.mtime,member.mtime))
@@ -211,6 +225,7 @@ def stage_fetched_batch(row, project, phase, config):
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 with dest.open('wb') as stream:
                     shutil.copyfileobj(archive.extractfile(member),stream)
+                copy_original_report(member.name,dest)
         while decoder.stdout.read(1024 * 1024):
             pass
         assert decoder.wait() == 0 and not sources
@@ -251,6 +266,7 @@ def use_reference_reports(out,row,plan,save,earlier,batches,checkpoint):
     assert [r['index'] for r in references]==list(range(8))
     assert sum(r['roots'] for r in references)==len(plan['targets'])==7301
     row['direct_prewarm']=references
+    row['original_report_members']={'first':3*row['ordinary_report_inputs']['modules'],'later':{str(n):3*cfg['modules'] for n,cfg in batches.items()}}
     row['portable_report_inputs']={'earlier':checkpoint,'batches':{str(n):cfg['asset'] for n,cfg in batches.items()}}
     row['parked_report_workspaces']=[park_report_workspace(out,'after-prewarm')]
     save()
