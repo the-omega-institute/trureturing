@@ -1997,7 +1997,26 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "family exactly when the whole difference space is real symmetric in one orthonormal qutrit "
                     + "basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every "
                     + "other excluded line gives a two-dimensional hidden space. Request #1975 records the "
-                    + "proofs for these two encoding regimes.")))),
+                    + "proofs for these two encoding regimes.")),
+                Paragraph(Text(
+                    "For a five-dimensional hidden space with qutrit output, an arbitrary "
+                    + "finite bipartite encoding exists exactly in three cases. The visible "
+                    + "orthogonal complement can contain a full diagonal algebra or be "
+                    + "spanned by a rank-one POVM of four effects. The third case is the "
+                    + "traceless real symmetric hidden space in an orthonormal basis. "
+                    + "The minimum required dimension on each share is two for the real "
+                    + "symmetric case, three for the diagonal algebra, and four for the "
+                    + "remaining rank-one POVM case.")),
+                Paragraph(Text(
+                    "Maximal-rank cross terms produce two simultaneously diagonal code "
+                    + "matrices. Their diagonal ratios either force a diagonal encoding, "
+                    + "or split the supports into two sectors. In the latter case the "
+                    + "third matrix is diagonal by blocks or swaps them. The swap gives "
+                    + "the two-qubit symmetric subspace with a fixed spectator state. "
+                    + "A five-dimensional family with prescribed coherence phases is "
+                    + "maskable only at two cycle phases. Its rational counterexample "
+                    + "passes the embedded-qubit obstruction. Request #1975 and the "
+                    + "Mondal et al. Library entry give the classification and certificates.")))),
             new DocumentBlock.Section(H("Limits of three-party purity tests for four-party records"), Blocks(
                 Paragraph(Text(
                     "Two-copy swap measurements give marginal purities. After including a purifier, the "
@@ -2250,7 +2269,31 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "and +ω to the posterior mean. The optimal three-symbol risk has asymptotic "
                     + "ratio 2√3/π to the full-record risk. The bound counts the final retained "
                     + "symbols and allows working storage during encoding. Request #1959 gives "
-                    + "the analytic proofs and Lean targets.")))),
+                    + "the analytic proofs and Lean targets.")),
+                Paragraph(Text(
+                    "For every fixed alphabet size k at least three, let f(j)=j tan(π/(2j)). "
+                    + "The optimal risk divided by full-record risk tends to 2f(k)/π for odd "
+                    + "k and to (f(k−1)+f(k+1))/π for even k. The posterior mean has compulsory "
+                    + "limiting decoder levels −ω, 0 and ω. In arcsine coordinates each nonzero "
+                    + "quantization cell has a cost determined by its angular width. Convexity "
+                    + "gives equal full cell widths on each side and balances the two level "
+                    + "counts. The excess ratio is π²/(12k²) to leading order as k grows.")),
+                Paragraph(Text(
+                    "When clicks are delivered only through time t−d, a known target "
+                    + "time t still leaves transition uncertainty in the blind suffix. "
+                    + "With shrinking d the optimal k-symbol risk is the ideal k-symbol "
+                    + "leading term plus 2ω²ABd/(A+B). At fixed positive finite lag, "
+                    + "four symbols attain the limiting transition-noise floor. Three "
+                    + "symbols have a positive excess from quantizing four posterior "
+                    + "mean atoms.")),
+                Paragraph(Text(
+                    "With immediate clicks, an exact external window schedule gives "
+                    + "a five-state streaming processor with vanishing error. A fixed "
+                    + "autonomous finite-state continuous-time processor with common "
+                    + "positive transition support has a positive error floor when an "
+                    + "odd state is accessible recurrently. The calibrated schedule "
+                    + "and the data states are separate resources. Request #1959 "
+                    + "gives the observation contracts and proofs.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "

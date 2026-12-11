@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2612.10138v1
 claim: "The first clause of Question 4.2 asks whether zero is an eigenvalue of the Section 2 digraph when the digraph is non-diagonalizable."
 strata_touched:
   - D5/S3/Combinatorics/Graph/CayleyGraphs/RazafimahatratraQuestion42
+  - D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian
 license: citation-only
 triage: anchor
 ---
@@ -31,6 +32,13 @@ combined by set union. The equivalent expression consists of
 $(x,x^{-1})$, $(x,x^2)$, and $(x^{-2},x^{-1})$ for conjugates $x$ of $h$.
 Proposition 2.3 gives the arc convention $u\to v$ when $vu^{-1}\in C_q$.
 [Section 2](https://arxiv.org/html/2612.10138v1#S2)
+
+Proposition 2.2 proves that the connection set is inverse-closed precisely
+when $q\equiv1\pmod4$ among the odd prime powers. The introduction states
+diagonalizability in this residue class as a consequence of the resulting
+symmetry. Conjecture 4.1 asserts non-diagonalizability for every odd prime
+power $q\equiv3\pmod4$.
+[Proposition 2.2](https://arxiv.org/html/2612.10138v1#S2.Thmthm2) · [Introduction](https://arxiv.org/html/2612.10138v1#S1) · [Conjecture 4.1](https://arxiv.org/html/2612.10138v1#S4.Thmthm1)
 
 [Question 4.2](https://arxiv.org/html/2612.10138v1#S4.Thmthm2) begins:
 
