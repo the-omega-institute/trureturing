@@ -4,17 +4,17 @@
 
 The exact source matrices
 
-**Theorem 1.1 (The literal projective permutation sum).**
+**Definition 1.1 (The literal projective permutation sum).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrices.B_q`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrices.B_q` (`✓ std3`). ∎
+*Formalization.* `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrices.B_q` (`✓ std3`).
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For the usual column action Φ(g)eₓ = e_{g·x}, sum Φ(g) tensor Φ(k) over the set of connections (g,k). This realizes the defining Section 3.1 operator.
+For a finite field F, sum the complex Kronecker products Φ(g) ⊗ Φ(k) over the distinct Section 2 connections (g,k). Each Φ(g) acts on the projective line by the column convention Φ(g)eₓ = e_{g·x}. This is the literal Section 3.1 matrix.
 
 **Theorem 1.2 (Inverse pullback on columns).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrice
 
 *Commentary.*
 
-The value at (x,y) is the sum of f(g⁻¹·x,k⁻¹·y) over the distinct connections (g,k).
+For a finite field F and a complex-valued function f on projective pairs, the value of B_q f at (x,y) is the sum of f(g⁻¹·x,k⁻¹·y) over the distinct connections (g,k).
 
 **Theorem 1.3 (Forward pullback for the transpose).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrice
 
 *Commentary.*
 
-For B_q transposed, the value at (x,y) is the sum of f(g·x,k·y) over the same set.
+For a finite field F and a complex-valued function f on projective pairs, the transposed B_q acts at (x,y) by summing f(g·x,k·y) over the distinct Section 2 connections (g,k).
 
 **Theorem 1.4 (Coordinate swap).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrice
 
 *Commentary.*
 
-The map (g,k) to (k⁻¹,g⁻¹) sends the first family to itself and exchanges the other two. Reindexing by this map gives the intertwiner between the transpose and column conventions.
+For a finite field F, pullback by swapping projective coordinates intertwines the transpose action with the column action of the complex B_q. The reindexing (g,k) ↦ (k⁻¹,g⁻¹) sends the first family to itself and exchanges the other two.
 
 **Theorem 1.5 (The exact Cayley adjacency).**
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrice
 
 *Commentary.*
 
-At a vertex u, the outgoing sum is over targets v = cu, as required by the source arc condition vu⁻¹ ∈ C. Pullback along the componentwise projective orbit map carries the transpose action into this adjacency action.
+For a finite field F and any base pair on its projective line, pullback along its componentwise orbit map intertwines the complex transposed B_q with the exact Section 2 adjacency. The outgoing targets at u have the form v = cu for distinct connections c.
 
 ## References
 

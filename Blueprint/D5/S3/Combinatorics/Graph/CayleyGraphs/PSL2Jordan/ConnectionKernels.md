@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ConnectionKer
 
 *Commentary.*
 
-The map on pairs induced by cycling the triple coordinates permutes the three families. It respects ordinary set membership even when the families coincide.
+For an element h of a group, the rotation (g,k) ↦ (k⁻¹,k⁻¹g) preserves membership in the three-family connection set of h, including when the families coincide.
 
 **Theorem 1.2 (Preservation of cyclic kernels).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ConnectionKer
 
 *Commentary.*
 
-Cyclic rotation of the output is a reindexing of the source-row sum, using diagonal invariance under the common shift.
+For a group acting on a set and a coefficient field, suppose the kernel is cyclic and diagonally invariant and the finite set of shifts is invariant under pair rotation. The source-row kernel sum is cyclic.
 
 **Theorem 1.3 (Preservation of diagonal invariance).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ConnectionKer
 
 *Commentary.*
 
-Conjugation by a common element permutes the connection set, so the sum preserves diagonal invariance.
+For a group acting on a set and a coefficient field, suppose the kernel is diagonally invariant and the finite set of shifts is invariant under simultaneous conjugation. The source-row kernel sum is diagonally invariant.
 
 **Theorem 1.4 (Reduction to one translation).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ConnectionKer
 
 *Commentary.*
 
-For cyclic and diagonally invariant kernels the three families give the same pairing as the pair (h,h⁻¹). Each distinct element contributes that pairing once.
+For a group acting on a finite set and a coefficient field, suppose both kernels are cyclic and diagonally invariant. If C is the finset of all three-family connections of h, the pairing with the source-row kernel sum is |C| times the pairing shifted by (h,h⁻¹). Each distinct connection contributes once.
 
 ## References
 

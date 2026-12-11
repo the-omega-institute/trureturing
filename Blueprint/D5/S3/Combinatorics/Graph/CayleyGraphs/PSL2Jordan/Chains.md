@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.projec
 
 *Commentary.*
 
-For q congruent to 3 modulo 4, there is a linear map J from the mean-zero functions to projective-pair functions such that the forward operator squared kills J and the forward operator composed with J is injective.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, there is a linear map J from the mean-zero functions on the projective line to functions on projective pairs. The forward operator composed twice with J is zero, and composed once with J it is injective.
 
 **Theorem 1.2 (Number of independent bottoms).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.chain_
 
 *Commentary.*
 
-The affine chart has q+1 points and the mean-zero functions form a space of dimension q.
+For a finite field F of cardinality q, the projective line consists of the q affine points and infinity. Its space of complex mean-zero functions has dimension q.
 
 **Theorem 1.3 (Chains for the literal column operator).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.B_q_ch
 
 *Commentary.*
 
-Transport the q-dimensional family along coordinate swap to obtain independent length-two zero chains for B_q.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, there is a linear map J from the mean-zero functions on the projective line to functions on projective pairs such that B_q composed twice with J is zero and B_q composed once with J is injective.
 
 **Theorem 1.4 (Rank bound for B_q).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.B_q_ra
 
 *Commentary.*
 
-For q congruent to 3 modulo 4, rank(B_q) minus rank(B_q squared) is at least q.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(B_q) minus rank(B_q²) is at least q for the literal column permutation sum B_q.
 
 **Theorem 1.5 (Chains for Section 2 adjacency).**
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.cayley
 
 *Commentary.*
 
-For every projective base pair the orbit pullback gives q independent length-two zero Jordan chains for the exact Cayley matrix.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, for each projective base pair there is a linear map J from the mean-zero functions on the projective line to functions on the Cayley vertices. The exact Section 2 adjacency A composed twice with J is zero, and composed once with J it is injective.
 
 **Theorem 1.6 (Rank bound for the Cayley matrix).**
 
@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.cayley
 
 *Commentary.*
 
-For q congruent to 3 modulo 4, rank(A) minus rank(A squared) is at least q.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(A) minus rank(A²) is at least q for the exact Section 2 Cayley adjacency A.
 
 **Theorem 1.7 (Detection at zero).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.cayley
 
 *Commentary.*
 
-The nonzero image of a chain top belongs to the zero eigenspace and to the image of A. The eigenspaces cannot span the complex vertex-function space, since in that case its image would lie in the direct sum of the nonzero eigenspaces.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, the eigenspaces of the exact Section 2 Cayley adjacency A fail to span the vertex-function space. A nonzero chain bottom lies in the image and in the zero eigenspace.
 
 ## References
 

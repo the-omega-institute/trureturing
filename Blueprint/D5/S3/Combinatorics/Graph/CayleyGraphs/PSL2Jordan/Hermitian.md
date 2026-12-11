@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.adj
 
 *Commentary.*
 
-For q congruent to 1 modulo 4, a square root of −1 gives a determinant-one diagonal matrix conjugating the defining transvection to its inverse. Inverse-closure exchanges the source and target indices of the real adjacency.
+For a finite field F of cardinality q ≡ 1 mod 4, the complex Section 2 adjacency matrix is Hermitian. A square root of −1 gives a determinant-one diagonal matrix conjugating the defining transvection to its inverse, so inverse-closure exchanges source and target.
 
 **Theorem 1.2 (Unitary diagonalization).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.adj
 
 *Commentary.*
 
-For q congruent to 1 modulo 4 the exact Cayley adjacency is unitarily diagonalizable over the complex numbers with real eigenvalues. The conditional premise in Question 4.2 applies to the other odd residue class.
+For a finite field F of cardinality q ≡ 1 mod 4, the complex Section 2 adjacency matrix has a unitary diagonalization with real diagonal entries.
 
 ## References
 

@@ -14,19 +14,19 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ProjectiveAct
 
 *Commentary.*
 
-The point with affine coordinate a has representative (a,1). The extra point has representative (1,0). In these coordinates the upper transvection adds its parameter and fixes infinity.
+Over a field F, the affine coordinate a corresponds to the projective point represented by (a,1). Infinity has representative (1,0). These assignments define an equivalence between the affine chart with infinity and the projective line.
 
-**Theorem 1.2 (The determinant character of a triple).**
+**Definition 1.2 (The determinant character of a triple).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ProjectiveAction.tripleSign`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ProjectiveAction.tripleSign` (`✓ std3`). ∎
+*Formalization.* `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ProjectiveAction.tripleSign` (`✓ std3`).
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Rescaling the three representatives multiplies the product of cyclic determinants by a square, so the quadratic character descends to projective points.
+For three points on the projective line over a finite field F, take the integer-valued quadratic character of the cyclic product of the determinants of representative pairs. Rescaling the representatives multiplies that product by a nonzero square.
 
 **Theorem 1.3 (Invariance under PSL₂).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ProjectiveAct
 
 *Commentary.*
 
-Determinant-one transformations preserve every pair determinant and thus preserve the projective triple character.
+Over a finite field F, every element of PSL₂(F) preserves the determinant character of each ordered projective triple. A determinant-one representative preserves each pair determinant.
 
 **Theorem 1.4 (Transitivity on each class of distinct triples).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ProjectiveAct
 
 *Commentary.*
 
-Two ordered triples of pairwise distinct projective points are in the same PSL₂ orbit exactly when their determinant characters agree. Normalize the first two points to infinity and zero. The two third coordinates differ by a square precisely when the diagonal determinant-one action can identify them.
+Over a finite field F, two ordered triples of pairwise distinct projective points are in the same PSL₂(F) orbit exactly when their determinant characters agree. Once the first two points are sent to infinity and zero, the third coordinates are related by determinant-one diagonal scaling exactly when their ratio is a square.
 
 ## References
 

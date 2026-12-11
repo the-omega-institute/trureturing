@@ -4,17 +4,17 @@
 
 Injective projective contractions
 
-**Theorem 1.1 (Signed kernel in the affine chart).**
+**Definition 1.1 (Signed kernel in the affine chart).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/KernelContraction.signedProjectiveKernel`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/KernelContraction.signedProjectiveKernel` (`✓ std3`). ∎
+*Formalization.* `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/KernelContraction.signedProjectiveKernel` (`✓ std3`).
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Cast the projective determinant character to the coefficient field. The signed kernel is cyclic, has zero sums in its third coordinate, and is alternating when χ(−1) = −1.
+For a finite field F and a coefficient field K, cast the integer-valued projective determinant character to K. The resulting kernel is cyclic, its third-coordinate sums vanish in odd characteristic of F, and swapping the first two coordinates negates it when χ(−1) = −1.
 
 **Theorem 1.2 (Independence of the contracted copies).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/KernelContrac
 
 *Commentary.*
 
-Diagonal evaluation isolates the equality contraction. For the signed contraction at infinity, the translated character vectors have Gram entries q−1 on the diagonal and −1 otherwise. The mean-zero condition then recovers the remaining parameter.
+For a finite field F of odd characteristic and a coefficient field K of characteristic zero, contraction against the equality and signed kernels is injective on pairs of mean-zero functions on the projective line. Diagonal evaluation isolates the equality contraction. At infinity, the signed translates have Gram entries q−1 on the diagonal and −1 otherwise, where q = |F|.
 
 ## References
 
