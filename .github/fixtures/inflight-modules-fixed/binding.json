@@ -1,0 +1,74 @@
+{
+  "head": "8755dffc1c3cb50462a17d2c48e05a4caf7902c4",
+  "base": "8832629d2d88a7b136129549d8604c786f7d7b46",
+  "release": {
+    "tag": "inflight-modules-v0.1.0-alpha.1.pr.379",
+    "source": "f40b8330fb0aade8b8cdef3c4322dcc818c5aa75",
+    "pr": 379,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/inflight-modules-v0.1.0-alpha.1.pr.379",
+    "files": {
+      "trureturing-inflight-modules-macos-aarch64.tar.gz": "c72edf989b4823d4091da7c82c9fcaec69ddfacb8ccc119bbb935f2bc96ffae4",
+      "trureturing-inflight-modules-linux-x86_64.tar.gz": "972986ba525752162359504eb52c985d5be503fd86e306c3e9f2f78a24bb9adf",
+      "trureturing-inflight-modules-linux-aarch64.tar.gz": "7001605af92f41889d0b492ba1a88653679b12d9f86979de3bd6184267ce650e"
+    },
+    "binaries": {
+      "trureturing-inflight-modules-macos-aarch64": "53786e2f784711fc688570a2b718048585c979efb9b830b8372408eb651e4caf",
+      "trureturing-inflight-modules-linux-x86_64": "c83d6399373659793a58cfd4d1b8221d648dcf3aa47ddd46782c025bb1fc8301",
+      "trureturing-inflight-modules-linux-aarch64": "81d7590c5326dc29f3c78d97fed8ad2ba1d301e7cea2588c454fede5f3e10a0d"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48731148994",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48731148882",
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48731148994/job/149800526834",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48731148994/job/149800527262"
+    ],
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48731148994/job/149800526834",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48731148994/job/149800527155",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48731148994/job/149800527262"
+    ]
+  },
+  "preview": {
+    "version": "v0.1.1-pr.423.401.g7a30b4c21931",
+    "sha256": "c8cd15e832540c04ac425497a5d25b2b3271171924eb5dacbf2828b1437f55bf",
+    "source_sha": "7a30b4c219315f453cbcaeae28a7a5aac608c7dd",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.423.401.g7a30b4c21931"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.423.401.g7a30b4c21931",
+    "sha256": "c8cd15e832540c04ac425497a5d25b2b3271171924eb5dacbf2828b1437f55bf",
+    "source_sha": "7a30b4c219315f453cbcaeae28a7a5aac608c7dd",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 864287774,
+  "profile": "e943fcb8abb1ea68b724ab84216c1b1adb1c274931792d64416e846659dc7215",
+  "old_sources": {
+    "tools/scripts/agent/openproblem/templates/impl-base-brief.md": "bcbec45848ebbe5e2d5b26ecddbeef475092b4df7e66163df76c596c0c64ad78",
+    "tools/scripts/agent/openproblem/briefgen/testdata/golden.json": "1b9d1e15565cc66a5bd09475ad373fb10256efbe520b6bad5a2eb62f71a7a271"
+  },
+  "new_sources": {
+    "tools/scripts/agent/openproblem/templates/impl-base-brief.md": "31a56936e19be614ba73b7cf0d9ce80053c32715be815a6ffc9d61ee635e1efe",
+    "tools/scripts/agent/openproblem/briefgen/testdata/golden.json": "9b52351277ad214f9b4cda1454e6d1e087b73d42295e5eb6c62f828459e03e75"
+  },
+  "subject": {
+    "head": "bbc9021cef590f52d24cd4577c331d0a69e5c760",
+    "base": "3959a5bf91edbef455504ca6710cb38a3d9f478b",
+    "branch": "lane/math/op-a077864-v2",
+    "source": "https://github.com/the-omega-institute/trureturing/pull/7401",
+    "author": "https://github.com/the-omega-institute/trureturing/issues/7371",
+    "quote": [
+      "`git grep -n -P 'A077864' origin/dev -- D5 Problems Library` \u2192 0;`'A027907'` \u2192 0;`'TrinomialOddDiagonalRationalSeries'` \u2192 0;`'Sum_\\{j.*A027907'` \u2192 0;\u9633\u6027\u5bf9\u7167 `'\\bPowerSeries\\b'` \u2192 3120;`inflight_mods.sh` \u2192 0\u3002"
+    ]
+  },
+  "old": "bash tools/scripts/agent/inflight_mods.sh",
+  "new": "mise -C Meta/inflight-modules exec http:trureturing-inflight-modules -- /usr/bin/env -C \"$PWD\" trureturing-inflight-modules",
+  "template": "tools/scripts/agent/openproblem/templates/impl-base-brief.md"
+}
