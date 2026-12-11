@@ -15,7 +15,6 @@ import Mathlib.Tactic.NormNum.NatFactorial
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Grind
-import Lean.Elab.Tactic.Cbv
 import Lean.Data.RArray
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -139,8 +138,9 @@ private def ringEight (e : Fin 8 → Lean.Grind.CommRing.Expr) : Lean.Grind.Comm
 private theorem ringEight_eval (ctx : Lean.Grind.CommRing.Context ℤ)
     (e : Fin 8 → Lean.Grind.CommRing.Expr) :
     (ringEight e).denote ctx = ∑ i, (e i).denote ctx := by
-  simp only [ringEight, ring_add_eval, ring_int_eval, Fin.sum_univ_succ,
-    Fin.sum_univ_zero, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero]
+  norm_num only [ringEight, ring_add_eval, ring_int_eval, Fin.sum_univ_succ,
+    Fin.sum_univ_zero, Fin.succ, Fin.ofNat, Fin.instOfNat,
+    Fin.val_zero, Fin.val_succ, add_zero]
 private def qValue (n : ℕ) : ℤ :=
   [68719476736, 34359738368, 25769803776, 21474836480, 18790481920, 16911433728, 15502147584, 14394851328, 13495173120, 12745441280, 12108169216, 11557797888, 11076222976, 10650214400, 10269849600, 9927521280, 9617286240, 9334424880, 9075135300].getD n 0
 private theorem qValue_eq (n : ℕ) (hn : n ≤ 18) : qValue n = q n := by
@@ -275,7 +275,7 @@ private theorem v_column_check (j : Fin 8) :
   fin_cases j <;>
     norm_num only [vTarget, vConstant0, vConstant1, vConstant2,
       vColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
-    decide_cbv
+    decide +kernel
 private theorem v_column (h : Fin 8 → ℤ) (j : Fin 8) :
     vD h * vTarget j =
       v0 h * vConstant0 j + v1 h * vConstant1 j + v2 h * vConstant2 j +
@@ -285,6 +285,8 @@ private theorem v_column (h : Fin 8 → ℤ) (j : Fin 8) :
   simp only [vDRing, vColumnRing, ringScale_eval, ring_add_eval, ring_sub_eval, ring_mul_eval,
     ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
     ringContext8_get, ring_pexpr_eval] at hr
+  norm_num only [Fin.val_zero, Fin.val_succ, Fin.coe_ofNat_eq_mod,
+    Nat.add_zero, Nat.zero_add] at hr
   simpa only [vD, v0, v1, v2, v3, v4, v5, v6, v7, add_zero, zero_add,
     add_assoc, mul_comm] using hr
 private theorem v_readout (h b : Fin 8 → ℤ) :
@@ -347,7 +349,7 @@ private theorem d_column_check (j : Fin 8) :
   fin_cases j <;>
     norm_num only [dTarget, dConstant0, dConstant1, dConstant2,
       dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
-    decide_cbv
+    decide +kernel
 private theorem d_column (h : Fin 8 → ℤ) (j : Fin 8) :
     dD h * dTarget j =
       d0 h * dConstant0 j + d1 h * dConstant1 j + d2 h * dConstant2 j +
@@ -357,6 +359,8 @@ private theorem d_column (h : Fin 8 → ℤ) (j : Fin 8) :
   simp only [dDRing, dColumnRing, ringScale_eval, ring_add_eval, ring_sub_eval, ring_mul_eval,
     ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
     ringContext8_get, ring_pexpr_eval] at hr
+  norm_num only [Fin.val_zero, Fin.val_succ, Fin.coe_ofNat_eq_mod,
+    Nat.add_zero, Nat.zero_add] at hr
   simpa only [dD, d0, d1, d2, d3, d4, d5, d6, d7, add_zero, zero_add,
     add_assoc, mul_comm] using hr
 private theorem d_readout (h b : Fin 8 → ℤ) :
@@ -419,7 +423,7 @@ private theorem z_column_check (j : Fin 8) :
   fin_cases j <;>
     norm_num only [zTarget, zConstant0, zConstant1, zConstant2,
       zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
-    decide_cbv
+    decide +kernel
 private theorem z_column (h : Fin 8 → ℤ) (j : Fin 8) :
     zD h * zTarget j =
       z0 h * zConstant0 j + z1 h * zConstant1 j + z2 h * zConstant2 j +
@@ -429,6 +433,8 @@ private theorem z_column (h : Fin 8 → ℤ) (j : Fin 8) :
   simp only [zDRing, zColumnRing, ringScale_eval, ring_add_eval, ring_sub_eval, ring_mul_eval,
     ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
     ringContext8_get, ring_pexpr_eval] at hr
+  norm_num only [Fin.val_zero, Fin.val_succ, Fin.coe_ofNat_eq_mod,
+    Nat.add_zero, Nat.zero_add] at hr
   simpa only [zD, z0, z1, z2, z3, z4, z5, z6, z7, add_zero, zero_add,
     add_assoc, mul_comm] using hr
 private theorem z_readout (h b : Fin 8 → ℤ) :
