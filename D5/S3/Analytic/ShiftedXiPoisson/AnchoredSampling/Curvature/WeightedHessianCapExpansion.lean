@@ -22,13 +22,13 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedHessianCapExpansion
 
-private def anchorFirst (z : ℝ × ℝ) : ℝ := 1 / (2 * z.1 * z.2)
+def anchorFirst (z : ℝ × ℝ) : ℝ := 1 / (2 * z.1 * z.2)
 
-private def innerThird (c : ℝ) (z : ℝ × ℝ) : ℝ :=
+def innerThird (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   (z.1^2 + z.2^2 - z.1*z.2) /
     (2*z.1*z.2*(2 - c * z.1)*(2 - c * z.2))
 
-private def anchorSecond (c : ℝ) (z : ℝ × ℝ) : ℝ :=
+def anchorSecond (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   (z.1+z.2)*(z.1^2+z.1*z.2+z.2^2) /
     (2*z.1^2*z.2^2*(2 - c * (z.1+z.2)))
 
@@ -42,7 +42,7 @@ private theorem split_at_finite_cap {c u v : ℝ}
   field_simp [hu, hv, hg, hcu, hcv, hcs]
   ring
 
-private theorem innerThird_smooth {c : ℝ} {z : ℝ × ℝ}
+theorem innerThird_smooth {c : ℝ} {z : ℝ × ℝ}
     (hu : z.1 ≠ 0) (hv : z.2 ≠ 0)
     (hcu : 2 - c * z.1 ≠ 0) (hcv : 2 - c * z.2 ≠ 0) (n : WithTop ℕ∞) :
     ContDiffAt ℝ n (fun p : ℝ × (ℝ × ℝ) => innerThird p.1 p.2) (c,z) := by
@@ -76,7 +76,7 @@ private theorem anchorSecond_smoothOn :
   unfold anchorDen at hp
   fun_prop
 
-private theorem anchor_cap_hessian_expansion_at {c : ℝ} {z : ℝ × ℝ}
+theorem anchor_cap_hessian_expansion_at {c : ℝ} {z : ℝ × ℝ}
     (hu : 0 < z.1) (hv : 0 < z.2) (hs : 0 < 2 - c * z.1 - c * z.2)
     (d : ℝ × ℝ) :
     lineHessian (normalizeCost 1 0 0 c) z d =
