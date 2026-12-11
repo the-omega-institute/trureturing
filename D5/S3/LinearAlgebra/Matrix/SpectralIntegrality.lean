@@ -1,6 +1,6 @@
 /- GID: D5/S3/LinearAlgebra/Matrix/SpectralIntegrality
    generality: G
-   mirror-B: none(waiver:covered-by-prime-power-spectrum-and-divisibility-blueprints)
+   mirror-B: D5/B/S3/LinearAlgebra/Matrix/SpectralIntegrality
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs]
    utility: none
