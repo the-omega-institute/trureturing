@@ -62,3 +62,48 @@ bare energy gap, the specified dissipator and physical elapsed time.
 The general constrained quantum-estimation framework is due to
 Gessner and Smerzi. The proof and formalization request record the
 two-mode optimum and squeezed-bath limits. [Estimation framework](https://arxiv.org/abs/2303.06108v2) · [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1957)
+
+## Net energy from jump timing and a finite retained record
+
+Consider an undriven qubit prepared in one of its two energy
+eigenstates with equal prior probabilities. Assume known duration,
+known positive rates $A,B$, and ideal detection of every jump with
+the mode unresolved. Each click flips the level. For squared-error
+estimation of the net bare-energy change with gap $\omega$, the
+minimum risk based on the total count is
+\[
+R_{\mathrm{count}}(t)
+=\frac{2\omega^2 AB}{(A+B)^2}(1-e^{-(A+B)t}).
+\]
+An even count gives zero net energy. For each odd count, the
+likelihood ratio of the two preparations is $A/B$.
+
+With complete time stamps the end parity and the signed dwell time
+suffice for this estimate. For fixed unequal positive rates let
+$\lambda=\sqrt{AB}$ and $C=(A+B)/2-\lambda$. The full-record risk obeys
+\[
+R_{\mathrm{times}}(t)\sim
+\frac{\omega^2\sqrt{\pi\lambda/2}}{|A-B|}\,
+t^{-1/2}e^{-Ct}.
+\]
+The geometric mean of the path laws is the homogeneous
+rate-$\lambda$ Poisson law times $e^{-Ct}$. Its odd-count signed
+dwell time has the standard telegraph density. Integrating the
+squared-error posterior variance against that density gives the
+constant. Equal rates give equal path laws and equal risks.
+[Telegraph density, Cinque–Orsingher](https://arxiv.org/abs/2010.02689v1) · [Bessel asymptotic](https://dlmf.nist.gov/10.40.E1)
+
+Among encoders that can process all time stamps before choosing
+the retained symbol, the optimal two-symbol risk tends to
+\[
+\frac{\omega^2}{2}\min\left\{\frac{A}{2A+B},\frac{B}{A+2B}\right\}.
+\]
+The source of this positive floor is the three-point limiting
+energy law. A three-symbol encoder reports the nearest of
+$-\omega,0,\omega$ to the posterior mean. Its squared error is
+asymptotically optimal for that alphabet, and is
+$2\sqrt{3}/\pi$ times the full-record optimum. The alphabet bound
+allows processing and working storage before the final symbol
+is retained. The comparison concerns finite-time net energy
+under a specified preparation and squared-error loss.
+[Waiting-time inference, Kiilerich–Mølmer](https://arxiv.org/abs/1411.3474v2) · [Proofs and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1959)
