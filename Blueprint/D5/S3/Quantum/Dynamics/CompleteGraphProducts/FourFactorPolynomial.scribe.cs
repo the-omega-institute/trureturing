@@ -12,7 +12,7 @@ internal sealed class FourFactorPolynomialDocument : IScribeDocumentDefinition
         "The shifted four-factor polynomial and its reduction inherit a reciprocal prime sieve.",
         H("The four-factor reciprocal polynomial"),
         Blocks(
-            Paragraph(Text("For sorted shifted orders the integral numerator has leading degree (a+1)bcd. The recurrence yields the polynomial as an expanded triple numerator plus d times its reciprocal shifted by bc(d-a). The second summand has strictly lower degree. Modulo a prime dividing d, the second summand vanishes and the reciprocal is the reciprocal triple expanded by the same power substitution.")),
+            Paragraph(Text("For shifted orders 2 ≤ a ≤ b ≤ c ≤ d the integral numerator has leading degree (a+1)bcd. The recurrence yields the polynomial as an expanded triple numerator plus d times its reciprocal shifted by bc(d-a). The second summand has strictly lower degree. Modulo a prime dividing d, the second summand vanishes and the reciprocal is the reciprocal triple expanded by the same power substitution.")),
             Paragraph(Text("Let M denote MixedPairFloor, T denote TripleFloorEvidence, C denote FourCertificateEvidence, and H(a,b,c,d) denote 2 ≤ a ≤ b ≤ c ≤ d. F(a,b,c,d,t) is the normalized four-factor spectrum.")),
             Describe.Lean(
                 DescribeId.Create("four-nonzero-sorted"),

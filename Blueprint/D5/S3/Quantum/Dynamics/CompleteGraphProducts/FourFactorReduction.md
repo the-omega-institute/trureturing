@@ -4,7 +4,7 @@
 
 Four complete graph factors admit a split recurrence and bounded reduction.
 
-All orders are shifted by one, so a represents K_(a+1). The direct return amplitude splits along the last factor into the triple spectrum at time d times t and the triple spectrum at time minus t with weight d, divided by d+1. The reverse triangle inequality gives both the signed dominance floor and the recurrence floor. Sorted shifted orders with a zero must satisfy a ≤ 5, b ≤ 9 and c ≤ 30. The two exceptional pairs require a floor of 1/9, and the additional floor table gives a rational cap of 1010 for the fourth order. The table entries specify analytic inequalities for the triple spectrum.
+All orders are shifted by one, so a represents K_(a+1). The direct return amplitude splits along the last factor into the triple spectrum at time d times t and the triple spectrum at time minus t with weight d, divided by d+1. The reverse triangle inequality gives both the signed dominance floor and the recurrence floor. Under the mixed-pair floor hypothesis, a direct return zero for shifted orders 2 ≤ a ≤ b ≤ c ≤ d implies a ≤ 5, b ≤ 9 and c ≤ 30. The two exceptional pairs require a floor of 1/9. With the additional triple-floor evidence, the rational bound caps the fourth shifted order at d ≤ 1010. The table entries specify analytic inequalities for the triple spectrum.
 
 For shifted orders a,b,c,d, let H(a,b,c,d) mean 2 ≤ a ≤ b ≤ c ≤ d, V denote the corresponding vertex set, A the direct return amplitude and R(a,b,c,d) the finite admissibility predicate. M is MixedPairFloor and T is TripleFloorEvidence. The predicate R includes the four cutoffs, the numeric dominance constraint and the rational selected floor constraint d L ≤ 1.
 
