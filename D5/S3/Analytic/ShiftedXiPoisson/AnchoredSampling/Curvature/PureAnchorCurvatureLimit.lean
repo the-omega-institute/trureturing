@@ -583,13 +583,9 @@ private theorem optimalAnchorHessian_zero {α : ℝ} (hα : 0 < α) :
         (hLower p.1 p.2 hp.1.1 hp.1.2.1 hp.1.2.2 hp.2).1 hα.le
   exact hMin.csInf_eq
 
-private def optimalPhysicalModulus (α c : ℝ) : ℝ :=
-  sSup {m | ConvexOn ℝ (depthTriangle c)
-    (fun z => transformedCost α 0 0 z - m / 2 * euclideanSquare z)}
-
 private theorem optimalPhysicalModulus_mul_pureAnchor {α c : ℝ}
     (hα : 0 < α) (hc : c ∈ Ioc 0 (1 / 2)) :
-    c ^ 5 * optimalPhysicalModulus α c = optimalAnchorHessian α c := by
+    c ^ 5 * optimalPhysicalModulus α 0 0 c = optimalAnchorHessian α c := by
   let m := optimalAnchorHessian α c
   have hc' : c ∈ Icc 0 (1 / 2) := ⟨hc.1.le, hc.2⟩
   have hCap : c ∈ Ioc 0 1 := ⟨hc.1, hc.2.trans (by norm_num)⟩
@@ -639,7 +635,7 @@ theorem pure_anchor_curvature_limit :
   intro readCost α hα L
   obtain ⟨⟨d, hd, hEq⟩, hLower⟩ := anchor_limiting_hessian_min
   refine ⟨?_, ⟨d, hd, ?_⟩, ?_, ?_⟩
-  · change Tendsto (fun c => c ^ 5 * optimalPhysicalModulus α c) (𝓝[>] 0) (𝓝 (4 * α))
+  · change Tendsto (fun c => c ^ 5 * optimalPhysicalModulus α 0 0 c) (𝓝[>] 0) (𝓝 (4 * α))
     rw [← optimalAnchorHessian_zero hα]
     refine (optimalAnchorHessian_tendsto hα).congr' ?_
     have hUpper : ∀ᶠ c : ℝ in 𝓝[>] 0, c ≤ 1 / 2 :=

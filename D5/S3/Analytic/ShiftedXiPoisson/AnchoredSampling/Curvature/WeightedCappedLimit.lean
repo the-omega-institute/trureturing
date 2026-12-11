@@ -845,7 +845,7 @@ theorem normalize_modulus_iff {α β γ c m : ℝ} (hc : c ∈ Ioc 0 1) :
       (c ^ 5 * m) / 2 * euclideanSquare (scale c⁻¹ z)) = _
     rw [← h', ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hc.1.ne'), one_mul]
 
-private def optimalPhysicalModulus (α β γ c : ℝ) : ℝ :=
+def optimalPhysicalModulus (α β γ c : ℝ) : ℝ :=
   sSup {m | ConvexOn ℝ (depthTriangle c)
     (fun z => transformedCost α β γ z - m / 2 * euclideanSquare z)}
 
