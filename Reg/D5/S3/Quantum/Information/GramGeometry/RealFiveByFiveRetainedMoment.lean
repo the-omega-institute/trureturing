@@ -518,6 +518,180 @@ def scalarAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
+  (signed_fourth_moment_projector)
+section
+
+private abbrev SignedMatrix := Matrix (Fin 5) (Fin 5) ℝ
+private abbrev SignedFrame := Matrix (Fin 5) (Fin 4) ℝ
+private abbrev SignedCoordinates := Σ _ : SignedMatrix, Σ _ : SignedMatrix, SignedMatrix
+
+private abbrev signedSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature SignedCoordinates
+    (fun _ => SignedFrame) (fun _ => ℝ)
+
+private def signedReadout (p : SignedCoordinates) (V : SignedFrame) : ℝ :=
+  let P := p.1
+  let H := p.2.1
+  let K := p.2.2
+  let R := V * Vᵀ
+  let B := fun A C : SignedMatrix =>
+    (R * A * R).trace * (R * C * R).trace + 2 * (R * A * R * C * R).trace
+  let L := 1 - P * P
+  let T := H * K - K * H
+  let M := (1 / 2 : ℝ) • (P * H + H * P)
+  let N := (1 / 2 : ℝ) • (P * K - K * P)
+  2 * B M N + B L T
+
+private def signedActual : Realization signedSignature :=
+  realize signedSignature (fun _ => signedReadout) (fun e => nomatch e)
+
+private def signedRejected : Realization signedSignature :=
+  realize signedSignature (fun _ _ _ => 25) (fun e => nomatch e)
+
+private abbrev signedArena : Arena where
+  signature := signedSignature
+  Law r := ∀ (P H K : SignedMatrix) (_ : Pᵀ = P) (_ : Hᵀ = H) (_ : Kᵀ = -K)
+    (_ : ∀ x y : Fin 5 → ℝ,
+      (x ⬝ᵥ (P *ᵥ y)) ^ 2 + (x ⬝ᵥ ((H + K) *ᵥ y)) ^ 2 ≤
+        (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (V : SignedFrame) (_ : Vᵀ * V = 1),
+    let R := V * Vᵀ
+    let B := fun A C : SignedMatrix =>
+      (R * A * R).trace * (R * C * R).trace + 2 * (R * A * R * C * R).trace
+    let L := 1 - P * P
+    let S := 1 - H * H - Kᵀ * K
+    -- Keep the source let for structural reconstruction of the law.
+    let _T := H * K - K * H
+    let M := (1 / 2 : ℝ) • (P * H + H * P)
+    let N := (1 / 2 : ℝ) • (P * K - K * P)
+    B M M + B N N + |r.readout () ⟨P, H, K⟩ V| ≤ B L S
+
+private def signedWitnessFrame : SignedFrame :=
+  !![1, 0, 0, 0;
+     0, 1, 0, 0;
+     0, 0, 1, 0;
+     0, 0, 0, 1;
+     0, 0, 0, 0]
+
+private def signedWitnessDiagonal : Fin 5 → ℝ := ![1, 1, 1, 1, 0]
+
+private theorem signedWitnessFrame_iso : signedWitnessFrameᵀ * signedWitnessFrame = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [signedWitnessFrame, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]
+
+private theorem signedWitnessFrame_proj :
+    signedWitnessFrame * signedWitnessFrameᵀ = diagonal signedWitnessDiagonal := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [signedWitnessFrame, signedWitnessDiagonal, Matrix.mul_apply,
+      Fin.sum_univ_four, Matrix.diagonal_apply]
+
+private theorem signed_rejected_law : ¬ signedArena.Law signedRejected := by
+  intro h
+  have hcap (x y : Fin 5 → ℝ) :
+      (x ⬝ᵥ ((0 : SignedMatrix) *ᵥ y)) ^ 2 +
+        (x ⬝ᵥ (((0 : SignedMatrix) + 0) *ᵥ y)) ^ 2 ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
+    simp only [add_zero, Matrix.zero_mulVec, dotProduct_zero, zero_pow (by decide : 2 ≠ 0)]
+    exact mul_nonneg (Finset.sum_nonneg fun i _ => mul_self_nonneg (x i))
+      (Finset.sum_nonneg fun i _ => mul_self_nonneg (y i))
+  have hz := h 0 0 0 (by simp) (by simp) (by simp) hcap
+    signedWitnessFrame signedWitnessFrame_iso
+  norm_num [signedRejected, realize, signedWitnessFrame_proj, Matrix.diagonal_mul_diagonal,
+    Matrix.trace_diagonal, signedWitnessDiagonal, Fin.sum_univ_five] at hz
+
+private def signedWitnessH : SignedMatrix :=
+  !![0, 0, 0, 0, 1 / 2;
+     0, 0, 0, 0, 0;
+     0, 0, 0, 0, 0;
+     0, 0, 0, 0, 0;
+     1 / 2, 0, 0, 0, 0]
+
+private def signedWitnessK : SignedMatrix :=
+  !![0, 0, 0, 0, -(1 / 2);
+     0, 0, 0, 0, 0;
+     0, 0, 0, 0, 0;
+     0, 0, 0, 0, 0;
+     1 / 2, 0, 0, 0, 0]
+
+private theorem signedWitness_commutator :
+    signedWitnessH * signedWitnessK - signedWitnessK * signedWitnessH =
+      diagonal ![1 / 2, 0, 0, 0, -(1 / 2)] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [signedWitnessH, signedWitnessK, Matrix.mul_apply, Fin.sum_univ_five,
+      Matrix.diagonal_apply]
+
+private def signedOtherFrame : SignedFrame :=
+  !![0, 0, 0, 0;
+     1, 0, 0, 0;
+     0, 1, 0, 0;
+     0, 0, 1, 0;
+     0, 0, 0, 1]
+
+private theorem signedOtherFrame_proj :
+    signedOtherFrame * signedOtherFrameᵀ = diagonal ![0, 1, 1, 1, 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [signedOtherFrame, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
+
+private theorem signed_dependence : ObservationalDependence signedSignature signedActual := by
+  intro role
+  cases role
+  refine ⟨⟨0, signedWitnessH, signedWitnessK⟩, signedWitnessFrame, signedOtherFrame, ?_⟩
+  change signedReadout ⟨0, signedWitnessH, signedWitnessK⟩ signedWitnessFrame ≠
+    signedReadout ⟨0, signedWitnessH, signedWitnessK⟩ signedOtherFrame
+  norm_num [signedReadout, signedWitness_commutator, signedWitnessFrame_proj,
+    signedOtherFrame_proj, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal,
+    signedWitnessDiagonal, Fin.sum_univ_five]
+
+private def signedSource :
+    Registration signedArena (type_of% @signed_fourth_moment_projector) where
+  actual := signedActual
+  bridge := Iff.rfl
+  variation := ⟨@signed_fourth_moment_projector, signedRejected, signed_rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    signedArena.Law signedActual signedRejected signed_rejected_law
+  dependence := signed_dependence
+
+def signedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@signed_fourth_moment_projector) (Realization signedSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment.signed_fourth_moment_projector.audit
+  realizationName := ``signedSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨signedArena⟩
+  objectArena := .source ⟨signedArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source signedArena ⟨signedSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signedSignature (fun _ => signedReadout) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      -- Cross the nine binders and seven lets to select the operand of abs.
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
 end
 
 end Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment

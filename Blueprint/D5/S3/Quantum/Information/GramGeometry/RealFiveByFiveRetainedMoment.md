@@ -64,6 +64,18 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMo
 
 Take D, U and T from the contractive pencil and unit coefficients of the pointwise Gram bound. Keep the skew-isometry, zero skew-projection and directional-error hypotheses, take t > 0, and write Δ = 8 − F(D) − F(U) with Δ ≤ ε. The estimate is (1−3(1+1/t)q+(1+t)Δ/2)F(T) + (tr(T)² + tr(JᵀT)²)/2 ≤ 3(1+t)ε.
 
+**Theorem 1.6 (Signed fourth moment on a four-plane).**
+
+Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.signed_fourth_moment_projector`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.signed_fourth_moment_projector` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let P and H be real symmetric five-by-five matrices, and let K be skew. Assume (xᵀPy)² + (xᵀ(H+K)y)² ≤ ‖x‖²‖y‖² for every x and y. For a real orthonormal four-frame V, put R = VVᵀ and B(A,C) = tr(RAR)tr(RCR) + 2tr(RARCR). Set L = I − P², S = I − H² − KᵀK, T = HK − KH, M = (PH + HP)/2 and N = (PK − KP)/2. Then B(M,M) + B(N,N) + |2B(M,N) + B(L,T)| ≤ B(L,S).
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.average_quadratic_mul`
@@ -71,3 +83,4 @@ Take D, U and T from the contractive pencil and unit coefficients of the pointwi
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.retained_energy_estimate_of_skewProjection`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.retained_energy_estimate_with_test_defect`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.retained_energy_estimate_with_trace_deficit_of_aligned_pencil`
+- Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveRetainedMoment.signed_fourth_moment_projector`

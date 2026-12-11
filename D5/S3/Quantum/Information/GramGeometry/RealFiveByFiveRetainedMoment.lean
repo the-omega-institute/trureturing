@@ -568,4 +568,226 @@ theorem retained_energy_estimate_with_trace_deficit_of_aligned_pencil
   have h := mul_le_mul_of_nonneg_left hlower (by positivity) (a := 1 + t)
   linarith only [hexact, h]
 
+
+section SignedFourthMoment
+
+private abbrev M5 := Matrix (Fin 5) (Fin 5) ℝ
+private abbrev Frame := Matrix (Fin 5) (Fin 4) ℝ
+private abbrev Vec5 := Fin 5 → ℝ
+
+private def TwoSliceCap (P W : M5) : Prop :=
+  ∀ x y : Vec5, (x ⬝ᵥ (P *ᵥ y)) ^ 2 + (x ⬝ᵥ (W *ᵥ y)) ^ 2 ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y)
+
+private noncomputable def defectP (P : M5) : M5 := 1 - P * P
+private noncomputable def defectW (H K : M5) : M5 := 1 - H * H - Kᵀ * K
+private noncomputable def signedDefect (H K : M5) : M5 := H * K - K * H
+private noncomputable def covariance (P H : M5) : M5 := (1 / 2 : ℝ) • (P * H + H * P)
+private noncomputable def anisotropy (P K : M5) : M5 := (1 / 2 : ℝ) • (P * K - K * P)
+
+private noncomputable def compress (V : Frame) (A : M5) : M4 := Vᵀ * A * V
+
+private noncomputable def moment (A B : M4) : ℝ :=
+  A.trace * B.trace + 2 * (A * B).trace
+
+private theorem coefficient_minor (P W : M5) (hc : TwoSliceCap P W) (y : Vec5) :
+    ((P *ᵥ y) ⬝ᵥ (W *ᵥ y)) ^ 2 ≤
+      (y ⬝ᵥ y - (P *ᵥ y) ⬝ᵥ (P *ᵥ y)) * (y ⬝ᵥ y - (W *ᵥ y) ⬝ᵥ (W *ᵥ y)) := by
+  let p := P *ᵥ y
+  let w := W *ᵥ y
+  have hnorm (r : ℝ) : (r • p + w) ⬝ᵥ (r • p + w) ≤ (r^2 + 1) * (y ⬝ᵥ y) := by
+    let z := r • p + w
+    let q := z ⬝ᵥ z
+    have hq : q = r * (z ⬝ᵥ p) + z ⬝ᵥ w := by
+      conv_lhs => unfold q; arg 2; unfold z
+      simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]
+    have hs : q^2 ≤ (r^2 + 1) * ((z ⬝ᵥ p)^2 + (z ⬝ᵥ w)^2) := by
+      rw [hq]
+      nlinarith only [sq_nonneg (z ⬝ᵥ p - r * (z ⬝ᵥ w))]
+    have hh := mul_le_mul_of_nonneg_left (hc z y) (show 0 ≤ r^2 + 1 by positivity)
+    have hbound : q^2 ≤ (r^2 + 1) * (q * (y ⬝ᵥ y)) := hs.trans hh
+    change q ≤ _
+    by_contra! h
+    have hy : 0 ≤ y ⬝ᵥ y := Finset.sum_nonneg fun i _ => mul_self_nonneg (y i)
+    have hpos : 0 < q := (mul_nonneg (by positivity) hy).trans_lt h
+    exact (not_lt_of_ge hbound) (by
+      simpa only [pow_two, mul_left_comm, mul_assoc] using mul_lt_mul_of_pos_left h hpos)
+  have hquad (r : ℝ) :
+      0 ≤ (y ⬝ᵥ y - p ⬝ᵥ p) * (r * r) + (-2 * (p ⬝ᵥ w)) * r + (y ⬝ᵥ y - w ⬝ᵥ w) := by
+    have h := hnorm r
+    simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul,
+      smul_eq_mul, dotProduct_comm w p] at h
+    linarith only [h]
+  have hd := discrim_le_zero hquad
+  unfold discrim at hd
+  linarith only [hd]
+
+private theorem transpose_cap (P W : M5) (hP : Pᵀ = P) (hc : TwoSliceCap P W) :
+    TwoSliceCap P Wᵀ := by
+  intro x y
+  rw [show x ⬝ᵥ (P *ᵥ y) = y ⬝ᵥ (P *ᵥ x) by
+    simpa only [hP] using dotProduct_transpose_mulVec P x y,
+    dotProduct_transpose_mulVec W x y, mul_comm (x ⬝ᵥ x)]
+  exact hc y x
+
+/-- The two actual signs of the coefficient defect give a single absolute-value bound. -/
+private theorem pointwise_signed (P H K : M5) (hP : Pᵀ = P) (hH : Hᵀ = H) (hK : Kᵀ = -K)
+    (hc : TwoSliceCap P (H + K)) (y : Vec5) :
+    let q := fun A : M5 => y ⬝ᵥ (A *ᵥ y)
+    q (covariance P H)^2 + q (anisotropy P K)^2 +
+      |2 * q (covariance P H) * q (anisotropy P K) + q (defectP P) * q (signedDefect H K)| ≤
+      q (defectP P) * q (defectW H K) := by
+  let p := P *ᵥ y
+  let h := H *ᵥ y
+  let k := K *ᵥ y
+  have hp (A : M5) : y ⬝ᵥ ((P * A) *ᵥ y) = p ⬝ᵥ (A *ᵥ y) := by
+    rw [← mulVec_mulVec, ← dotProduct_transpose_mulVec, hP, dotProduct_comm (A *ᵥ y)]
+  have hh (A : M5) : y ⬝ᵥ ((H * A) *ᵥ y) = h ⬝ᵥ (A *ᵥ y) := by
+    rw [← mulVec_mulVec, ← dotProduct_transpose_mulVec, hH, dotProduct_comm (A *ᵥ y)]
+  have hk (A : M5) : y ⬝ᵥ ((K * A) *ᵥ y) = -(k ⬝ᵥ (A *ᵥ y)) := by
+    rw [← mulVec_mulVec, ← dotProduct_transpose_mulVec, hK, neg_mulVec, dotProduct_neg, dotProduct_comm (A *ᵥ y)]
+  have hk' : y ⬝ᵥ ((Kᵀ * K) *ᵥ y) = k ⬝ᵥ k := by
+    rw [← mulVec_mulVec, ← dotProduct_transpose_mulVec, transpose_transpose]
+  have hplus := coefficient_minor P (H + K) hc y
+  have hminus := coefficient_minor P (H + K)ᵀ (transpose_cap P (H + K) hP hc) y
+  rw [transpose_add, hH, hK, ← sub_eq_add_neg, sub_mulVec] at hminus
+  rw [add_mulVec] at hplus
+  change (p ⬝ᵥ (h + k))^2 ≤ _ at hplus
+  change (p ⬝ᵥ (h - k))^2 ≤ _ at hminus
+  dsimp only
+  simp only [covariance, anisotropy, defectP, defectW, signedDefect,
+    smul_mulVec, dotProduct_smul, smul_eq_mul, add_mulVec, sub_mulVec,
+    dotProduct_add, dotProduct_sub, one_mulVec, hp, hh, hk, hk',
+    show P *ᵥ y = p from rfl, show H *ᵥ y = h from rfl, show K *ᵥ y = k from rfl]
+  have half (a : ℝ) : (1 / 2) * (a + a) = a := by ring
+  simp only [dotProduct_comm h p, dotProduct_comm k p, dotProduct_comm k h,
+    sub_neg_eq_add, half, ← two_mul (h ⬝ᵥ k)]
+  have hbound : |2 * (p ⬝ᵥ h) * (p ⬝ᵥ k) + (y ⬝ᵥ y - p ⬝ᵥ p) * (2 * (h ⬝ᵥ k))| ≤
+      (y ⬝ᵥ y - p ⬝ᵥ p) * (y ⬝ᵥ y - h ⬝ᵥ h - k ⬝ᵥ k) -
+        ((p ⬝ᵥ h)^2 + (p ⬝ᵥ k)^2) := by
+    change (p ⬝ᵥ (h + k))^2 ≤
+      (y ⬝ᵥ y - p ⬝ᵥ p) * (y ⬝ᵥ y - (h + k) ⬝ᵥ (h + k)) at hplus
+    change (p ⬝ᵥ (h - k))^2 ≤
+      (y ⬝ᵥ y - p ⬝ᵥ p) * (y ⬝ᵥ y - (h - k) ⬝ᵥ (h - k)) at hminus
+    simp only [dotProduct_add, dotProduct_sub, add_dotProduct, sub_dotProduct,
+      dotProduct_comm k h] at hplus hminus
+    exact abs_le.mpr ⟨by linarith only [hminus], by linarith only [hplus]⟩
+  simpa only [add_comm] using (le_sub_iff_add_le.mp hbound)
+
+private theorem quad_compress (V : Frame) (A : M5) (v : Fin 4 → ℝ) :
+    v ⬝ᵥ (compress V A *ᵥ v) = (V *ᵥ v) ⬝ᵥ (A *ᵥ (V *ᵥ v)) := by
+  rw [compress, Matrix.mul_assoc, ← mulVec_mulVec, dotProduct_transpose_mulVec,
+    ← mulVec_mulVec, dotProduct_comm]
+
+private theorem sum_quadratic_mul (A B : M4) (hB : Bᵀ = B) :
+    (∑ d : Direction, (direction d ⬝ᵥ (A *ᵥ direction d)) *
+      (direction d ⬝ᵥ (B *ᵥ direction d))) = moment A B / 2 := by
+  have hs (i j : Fin 4) : B i j = B j i := by
+    simpa only [transpose_apply] using (congrFun (congrFun hB i) j).symm
+  have h := average_quadratic_mul A B
+  have ht : (A * B).trace = ∑ i, ∑ j, A i j * B j i := by
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
+  have he : (∑ i, ∑ j, A i j * B i j) = (A * B).trace := by
+    rw [ht]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [hs i j]
+  rw [he, ← ht] at h
+  unfold moment
+  linarith only [h]
+
+private theorem transpose_compress (V : Frame) (A : M5) (hA : Aᵀ = A) :
+    (compress V A)ᵀ = compress V A := by
+  simp only [compress, transpose_mul, transpose_transpose, hA, Matrix.mul_assoc]
+
+/-- Signed fourth-moment inequality in the coordinates of a four-plane.
+For an orthonormal frame V the corresponding orthogonal projector is V * Vᵀ.
+The compression inequality itself holds for any V. -/
+private theorem signed_fourth_moment (P H K : M5) (hP : Pᵀ = P) (hH : Hᵀ = H) (hK : Kᵀ = -K)
+    (hc : TwoSliceCap P (H + K)) (V : Frame) :
+    let L := compress V (defectP P)
+    let S := compress V (defectW H K)
+    let T := compress V (signedDefect H K)
+    let M := compress V (covariance P H)
+    let N := compress V (anisotropy P K)
+    moment M M + moment N N + |2 * moment M N + moment L T| ≤ moment L S := by
+  intro L S T M N
+  have hS : Sᵀ = S := transpose_compress V _ (by
+    simp only [defectW, transpose_sub, transpose_one, transpose_mul, hH, transpose_transpose])
+  have hT : Tᵀ = T := transpose_compress V _ (by
+    simp only [signedDefect, transpose_sub, transpose_mul, hH, hK, neg_mul, mul_neg]
+    abel)
+  have hM : Mᵀ = M := transpose_compress V _ (by
+    simp [covariance, transpose_mul, hP, hH, add_comm])
+  have hN : Nᵀ = N := transpose_compress V _ (by
+    simp only [anisotropy, transpose_smul, transpose_sub, transpose_mul, hP, hK, neg_mul,
+      mul_neg]
+    congr 1
+    abel)
+  let q := fun (A : M4) (d : Direction) => direction d ⬝ᵥ (A *ᵥ direction d)
+  have hpoint (d : Direction) :
+      q M d ^ 2 + q N d ^ 2 + |2 * q M d * q N d + q L d * q T d| ≤ q L d * q S d := by
+    simpa only [q, L, S, T, M, N, quad_compress] using
+      pointwise_signed P H K hP hH hK hc (V *ᵥ direction d)
+  have hplus (d : Direction) :
+      q M d * q M d + q N d * q N d + (2 * (q M d * q N d) + q L d * q T d) ≤
+        q L d * q S d := by
+    linarith only [hpoint d, le_abs_self (2 * q M d * q N d + q L d * q T d)]
+  have hminus (d : Direction) :
+      q M d * q M d + q N d * q N d - (2 * (q M d * q N d) + q L d * q T d) ≤
+        q L d * q S d := by
+    linarith only [hpoint d, neg_le_abs (2 * q M d * q N d + q L d * q T d)]
+  have hp := Finset.sum_le_sum (s := Finset.univ) (fun d _ => hplus d)
+  have hm := Finset.sum_le_sum (s := Finset.univ) (fun d _ => hminus d)
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, q,
+    sum_quadratic_mul M M hM, sum_quadratic_mul N N hN, sum_quadratic_mul M N hN,
+    sum_quadratic_mul L T hT, sum_quadratic_mul L S hS] at hp hm
+  have hb : |2 * moment M N + moment L T| ≤ moment L S - (moment M M + moment N N) :=
+    abs_le.mpr ⟨by linarith only [hm], by linarith only [hp]⟩
+  simpa only [add_comm] using (le_sub_iff_add_le.mp hb)
+
+private noncomputable def projectorMoment (R A B : M5) : ℝ :=
+  (R * A * R).trace * (R * B * R).trace + 2 * (R * A * R * B * R).trace
+
+/-- The frame and projector formulas agree for an orthonormal frame. -/
+private theorem moment_eq_projector (V : Frame) (hV : Vᵀ * V = 1) (A B : M5) :
+    moment (compress V A) (compress V B) = projectorMoment (V * Vᵀ) A B := by
+  let R := V * Vᵀ
+  have hR : R * R = R := by
+    simp only [R, Matrix.mul_assoc, ← Matrix.mul_assoc Vᵀ V Vᵀ, hV]
+    rw [Matrix.one_mul]
+  have tr (X : M5) : (compress V X).trace = (X * R).trace := by
+    simpa only [compress, R, Matrix.mul_assoc] using Matrix.trace_mul_comm Vᵀ (X * V)
+  have sandwich (X : M5) : (R * X * R).trace = (X * R).trace := by
+    rw [Matrix.trace_mul_cycle, hR, Matrix.trace_mul_comm R X]
+  have mul_compress : compress V A * compress V B = compress V (A * R * B) := by
+    simp only [compress, R, Matrix.mul_assoc]
+  have tr_mul : (R * A * R * B * R).trace = (A * R * B * R).trace := by
+    simpa only [Matrix.mul_assoc] using sandwich (A * R * B)
+  change moment (compress V A) (compress V B) = projectorMoment R A B
+  unfold moment projectorMoment
+  rw [mul_compress, tr, tr, tr, sandwich, sandwich, tr_mul]
+
+/-- The full two-slice product cap bounds the signed mixed fourth moment on an orthogonal four-plane. -/
+theorem signed_fourth_moment_projector (P H K : Matrix (Fin 5) (Fin 5) ℝ)
+    (hP : Pᵀ = P) (hH : Hᵀ = H) (hK : Kᵀ = -K)
+    (hc : ∀ x y : Fin 5 → ℝ,
+      (x ⬝ᵥ (P *ᵥ y)) ^ 2 + (x ⬝ᵥ ((H + K) *ᵥ y)) ^ 2 ≤
+        (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (V : Matrix (Fin 5) (Fin 4) ℝ) (hV : Vᵀ * V = 1) :
+    let R := V * Vᵀ
+    let B := fun A C : Matrix (Fin 5) (Fin 5) ℝ =>
+      (R * A * R).trace * (R * C * R).trace + 2 * (R * A * R * C * R).trace
+    let L := 1 - P * P
+    let S := 1 - H * H - Kᵀ * K
+    let T := H * K - K * H
+    let M := (1 / 2 : ℝ) • (P * H + H * P)
+    let N := (1 / 2 : ℝ) • (P * K - K * P)
+    B M M + B N N + |2 * B M N + B L T| ≤ B L S := by
+  change projectorMoment (V * Vᵀ) (covariance P H) (covariance P H) +
+    projectorMoment (V * Vᵀ) (anisotropy P K) (anisotropy P K) +
+      |2 * projectorMoment (V * Vᵀ) (covariance P H) (anisotropy P K) +
+        projectorMoment (V * Vᵀ) (defectP P) (signedDefect H K)| ≤
+    projectorMoment (V * Vᵀ) (defectP P) (defectW H K)
+  simpa only [moment_eq_projector V hV] using signed_fourth_moment P H K hP hH hK hc V
+
+end SignedFourthMoment
+
 end D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveRetainedMoment
