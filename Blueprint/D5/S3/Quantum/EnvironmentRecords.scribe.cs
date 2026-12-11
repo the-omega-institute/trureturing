@@ -1998,6 +1998,21 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every "
                     + "other excluded line gives a two-dimensional hidden space. Request #1975 records the "
                     + "proofs for these two encoding regimes.")))),
+            new DocumentBlock.Section(H("Limits of three-party purity tests for four-party records"), Blocks(
+                Paragraph(Text(
+                    "Two-copy swap measurements give marginal purities. After including a purifier, the "
+                    + "four-party purity hull is strictly contained in the polytope given by every three-party "
+                    + "coarsening and the full five-party shadow inequalities. An explicit rational point "
+                    + "passes all ten coarsenings and the shadow inequalities. Audenaert's two-norm inequality "
+                    + "excludes a neighborhood of the point, and fifteen active constraints give a linear "
+                    + "inequality with a certified gap of at least 1/64.")),
+                Paragraph(Text(
+                    "On a face where one cut has purity one, the hull is the convex hull of products of "
+                    + "the smaller purity vectors on its two blocks. A purity defect at most δ implies "
+                    + "distance at most 2√δ in the supremum norm to that face. The binary purity vectors "
+                    + "in every party count are exactly the partition signatures obtained by products of "
+                    + "generalized GHZ states in the large local dimension limit. Request #1977 gives "
+                    + "the proofs and the exact arithmetic certificate.")))),
             new DocumentBlock.Section(H("Conditional information cost of hidden channel separation"), Blocks(
                 Paragraph(Text(
                     "For arbitrary channels of input dimension D sharing the normalized paired Choi "

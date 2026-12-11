@@ -64,10 +64,10 @@ def claim : Prop :=
     ∀ f g : V n → V n, SumFree s f → SumFree s g →
       codeDim n s f = codeDim n s g
 
-private def f (x : V 2) : V 2 := ![x 0 ^ 2 + x 1 ^ 2, 0]
-private def g (x : V 2) : V 2 := ![x 0 ^ 2, x 1 ^ 2]
+def f (x : V 2) : V 2 := ![x 0 ^ 2 + x 1 ^ 2, 0]
+def g (x : V 2) : V 2 := ![x 0 ^ 2, x 1 ^ 2]
 
-private theorem witnesses_sumFree : SumFree 1 f ∧ SumFree 1 g := by
+theorem witnesses_sumFree : SumFree 1 f ∧ SumFree 1 g := by
   have hf : ∀ (a : V 2) (u : Fin 1 → V 2), u 0 ≠ 0 →
       (∑ c : Fin 1 → ZMod 3, f (a + ∑ i, c i • u i)) ≠ 0 := by decide
   have hg : ∀ (a : V 2) (u : Fin 1 → V 2), u 0 ≠ 0 →
@@ -138,7 +138,7 @@ private theorem compact_nullity (k : ℕ)
   simpa [Module.finrank_pi, Fintype.card_fin, V, Fintype.card_fun,
     ZMod.card] using hd
 
-private theorem witness_dimensions : codeDim 2 1 f = 5 ∧ codeDim 2 1 g = 4 := by
+theorem witness_dimensions : codeDim 2 1 f = 5 ∧ codeDim 2 1 g = 4 := by
   have hfk := ker_eq_compact 4 f compactF (by
     unfold Monomials parityMatrix compactF f
     decide) (by

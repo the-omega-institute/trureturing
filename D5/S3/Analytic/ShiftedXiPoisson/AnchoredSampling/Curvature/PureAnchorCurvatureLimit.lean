@@ -211,12 +211,12 @@ private theorem anchorCost_hessian_floor_open {α c : ℝ} (hα : 0 < α) (hc : 
     lineHessian_add (hLeading z hz) (hTrailing z hz)]
   exact (anchorLeading_hessian_floor hα hc hz d).trans (le_add_of_nonneg_right hTailNonneg)
 
-private def anchorRayleigh (d : ℝ × ℝ) (x : ℝ) : ℝ :=
+def anchorRayleigh (d : ℝ × ℝ) (x : ℝ) : ℝ :=
   (6 * x ^ 4 + 2 * x ^ 3) * d.1 ^ 2 +
   (4 * x ^ 3 + 4 * x ^ 2) * d.1 * d.2 +
   (2 * x ^ 2 + 6 * x) * d.2 ^ 2
 
-private theorem anchorRayleigh_derivative (d : ℝ × ℝ) (x : ℝ) :
+theorem anchorRayleigh_derivative (d : ℝ × ℝ) (x : ℝ) :
     HasDerivAt (anchorRayleigh d)
       ((24 * x ^ 3 + 6 * x ^ 2) * d.1 ^ 2 +
         (12 * x ^ 2 + 8 * x) * d.1 * d.2 + (4 * x + 6) * d.2 ^ 2) x := by
@@ -280,7 +280,7 @@ private theorem anchor_edge_attained :
     norm_num
     nlinarith only [hr]
 
-private theorem anchorHessian_formula {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (d : ℝ × ℝ) :
+theorem anchorHessian_formula {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (d : ℝ × ℝ) :
     lineHessian (limitingCost 1 0 0) (u, v) d = (v ^ 5)⁻¹ * anchorRayleigh d (v / u) := by
   let f := fun t : ℝ => ((u + t * d.1)⁻¹) ^ 2 * (v + t * d.2)⁻¹
   let g := fun t : ℝ => ((v + t * d.2)⁻¹) ^ 2 * (u + t * d.1)⁻¹
@@ -400,7 +400,7 @@ private theorem le_on_extended_anchor_triangle {f g : (ℝ × ℝ) → ℝ} {z :
       ⟨sub_pos.mpr hy.2.1, sub_lt_self _ hy.1, hy.2.2⟩)
   simpa only [Function.comp_apply, reflectDepth_involutive z] using hComp
 
-private theorem anchorCost_hessian_floor_extended {α c : ℝ} (hα : 0 < α) (hc : c ∈ Icc 0 (1 / 2))
+theorem anchorCost_hessian_floor_extended {α c : ℝ} (hα : 0 < α) (hc : c ∈ Icc 0 (1 / 2))
     {z : ℝ × ℝ} (hz : z ∈ extendedAnchorTriangle) (d : ℝ × ℝ) :
     (3 * α / (4 * z.1 ^ 2 * z.2)) * euclideanSquare d ≤ lineHessian (normalizeCost α 0 0 c) z d := by
   have hu := hz.1
@@ -550,7 +550,7 @@ private theorem optimalAnchorHessian_tendsto {α : ℝ} (hα : 0 < α) :
   exact ((compactInf_continuousWithin_zero (anchorCompactDirections_compact hδ)
     hNonempty hHalf hCont).comp hId).congr' (hNear.mono fun c hc => (hLocEq c hc).symm)
 
-private theorem limitingAnchor_scale (α : ℝ) (z d : ℝ × ℝ) :
+theorem limitingAnchor_scale (α : ℝ) (z d : ℝ × ℝ) :
     lineHessian (limitingCost α 0 0) z d = α * lineHessian (limitingCost 1 0 0) z d := by
   have hCost (y : ℝ × ℝ) : limitingCost α 0 0 y = α * limitingCost 1 0 0 y := by
     simp [limitingCost]
