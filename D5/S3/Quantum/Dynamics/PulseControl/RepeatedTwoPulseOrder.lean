@@ -821,8 +821,9 @@ theorem irrational_maximal_chord_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u)
       Real.sin (i * θ) ^ 2 = 1 / (2 * γ) :=
     ((criterion i).mp hi).resolve_left hγ.ne' |>.2.2
   apply irrational_phase_cos_injective hθ
-  simpa only [horizon_phase, Real.Angle.cos_coe, Real.cos_two_mul_eq_one_sub,
-    hsin n hn, hsin k hk]
+  change (n • (↑(2 * θ) : Real.Angle)).cos = (k • (↑(2 * θ) : Real.Angle)).cos
+  rw [horizon_phase, horizon_phase, Real.Angle.cos_coe, Real.Angle.cos_coe,
+    Real.cos_two_mul_eq_one_sub, Real.cos_two_mul_eq_one_sub, hsin n hn, hsin k hk]
 
 end HorizonArithmetic
 

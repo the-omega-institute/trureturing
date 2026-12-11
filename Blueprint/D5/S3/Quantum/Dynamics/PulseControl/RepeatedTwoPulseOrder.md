@@ -50,13 +50,13 @@ Under the noncentral scalar hypothesis −1 < a < 1, the phase amplitude is γ =
 
 在 −1 < a < 1 时，γ = t/(1 − a²)。若 γ = 1，两虚部之和为零，且 t > 0。两个正弦因子均非零，转轴线性无关，故两个半角余弦均为零。反过来，绕不平行轴的两次半转使虚部和为零，从而 γ = 1。
 
-For the following results assume −1 < a < 1. Write θ = arccos a, γ = t/(1 − a²), τₙ = γ sin²(nθ), Fₙ = 16τₙ(1 − τₙ), and m = min(γ, 1/2). Fₙ is the maximum squared chord over all pure unit probes, and A(n) means that all these probes agree. The horizons include zero.
+Write θ = arccos a, γ = t/(1 − a²), τₙ = γ sin²(nθ), Fₙ = 16τₙ(1 − τₙ), and m = min(γ, 1/2). Fₙ is the maximum squared chord over all pure unit probes, and A(n) means that all these probes agree. The horizons include zero. The rational results assume −1 < a < 1. For irrational θ/π this bound follows because a = −1 and a = 1 give phase ratios 1 and 0, respectively.
 
-以下均假设 −1 < a < 1。记 θ = arccos a、γ = t/(1 − a²)、τₙ = γ sin²(nθ)、Fₙ = 16τₙ(1 − τₙ)、m = min(γ, 1/2)。Fₙ 是单位纯探针上的最大弦长平方，A(n) 表示所有这些探针在第 n 轮后重合。轮数从零开始。
+记 θ = arccos a、γ = t/(1 − a²)、τₙ = γ sin²(nθ)、Fₙ = 16τₙ(1 − τₙ)、m = min(γ, 1/2)。Fₙ 是单位纯探针上的最大弦长平方，A(n) 表示所有这些探针在第 n 轮后重合。轮数从零开始。有理相位的结论假设 −1 < a < 1。若 θ/π 无理，此界自动成立，因为 a = −1 与 a = 1 分别给出相位比值 1 与 0。
 
 **Theorem 1.4 (Rational agreement horizons · 有理相位的重合轮数).**
 
-$$\begin{aligned}\forall n, \operatorname{A}(n) \iff L \mid n\\\land L = \min\{n \mid 0<n \land \operatorname{A}(n)\}\end{aligned}$$
+$$\begin{aligned}(\forall n, (\operatorname{A}(n) \iff L \mid n))\\\land L = \min\{n \mid 0<n \land \operatorname{A}(n)\}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseOrder.rational_agreement_horizons` (`✓ std3`). ∎
 
@@ -84,7 +84,7 @@ For the same reduced p/q, the right-hand set uses Tⱼ = γ sin²(jπ/q). Coprim
 
 **Theorem 1.6 (Irrational agreement · 无理相位的重合).**
 
-$$\operatorname{A}(n) \iff \gamma = 0 \lor n = 0$$
+$$\operatorname{Irrational}(\frac{\theta}{\pi}) \implies (\operatorname{A}(n) \iff \gamma = 0 \lor n = 0)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseOrder.irrational_agreement_iff` (`✓ std3`). ∎
 
@@ -98,7 +98,7 @@ If θ/π is irrational, 2θ has infinite order on the circle of circumference 2�
 
 **Theorem 1.7 (Closure of the irrational range · 无理相位值域的闭包).**
 
-$$\overline{\{F_{n} \mid n \in \mathbb{N}\}} = [0, 16m(1-m)]$$
+$$\operatorname{Irrational}(\frac{\theta}{\pi}) \implies \overline{\{F_{n} \mid n \in \mathbb{N}\}} = [0, 16m(1-m)]$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseOrder.irrational_maximal_chord_closure` (`✓ std3`). ∎
 
@@ -112,7 +112,7 @@ For irrational θ/π the integer orbit of 2θ is dense on the phase circle. The 
 
 **Theorem 1.8 (Attainment of the upper endpoint · 上端点的达到条件).**
 
-$$\begin{aligned}\forall n, F_{n} = 16m(1-m) \implies \frac{1}{2}<\gamma<1\\\land \Vert\{n \mid F_{n} = 16m(1-m)\}\Vert \leq 1\end{aligned}$$
+$$\operatorname{Irrational}(\frac{\theta}{\pi}) \implies (\begin{aligned}(\forall n \in \mathbb{N}, (F_{n} = 16m(1-m) \iff \gamma = 0 \lor (\frac{1}{2} < \gamma < 1 \land \sin^{2}(n\theta) = \frac{1}{2\gamma})))\\\land (0 < \gamma \implies \Vert\{n \in \mathbb{N} \mid F_{n} = 16m(1-m)\}\Vert \leq 1)\end{aligned})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseOrder.irrational_maximal_chord_attainment` (`✓ std3`). ∎
 
@@ -120,9 +120,9 @@ $$\begin{aligned}\forall n, F_{n} = 16m(1-m) \implies \frac{1}{2}<\gamma<1\\\lan
 
 *Commentary.*
 
-Assume θ/π is irrational and γ > 0. Equality at the upper endpoint forces τₙ = m. For γ ≤ 1/2 this requires nθ to be an odd multiple of π/2. For γ = 1 it requires nθ to be an odd multiple of π/4. Both contradict irrationality. In the remaining range 1/2 < γ < 1 the chord formula gives equality precisely when sin²(nθ) = 1/(2γ). Two equal squared sines would force either the difference or the sum of the two horizons times θ to be a multiple of π. Irrationality then forces the horizons to be equal.
+Assume θ/π is irrational. Equality at the upper endpoint is equivalent to τₙ = m. For γ = 0 this holds at every horizon. For 0 < γ ≤ 1/2 it requires nθ to be an odd multiple of π/2. For γ = 1 it requires nθ to be an odd multiple of π/4. Both contradict irrationality. In the remaining range 1/2 < γ < 1 the chord formula gives equality precisely when sin²(nθ) = 1/(2γ). At positive amplitude, two attaining horizons have equal squared sines. This forces either their difference or their sum times θ to be a multiple of π. Irrationality then forces the horizons to be equal.
 
-假设 θ/π 无理且 γ > 0。达到上端点要求 τₙ = m。γ ≤ 1/2 时，nθ 必须是 π/2 的奇数倍。γ = 1 时，nθ 必须是 π/4 的奇数倍。两者均与无理性矛盾。当 1/2 < γ < 1 时，弦长公式给出取等的充要条件 sin²(nθ) = 1/(2γ)。若两个轮数的正弦平方相等，它们的差或和乘 θ 必为 π 的整数倍，由无理性可知两个轮数相同。
+假设 θ/π 无理。达到上端点等价于 τₙ = m。γ = 0 时每一轮都达到上端点。0 < γ ≤ 1/2 时，nθ 必须是 π/2 的奇数倍。γ = 1 时，nθ 必须是 π/4 的奇数倍。两者均与无理性矛盾。当 1/2 < γ < 1 时，弦长公式给出取等的充要条件 sin²(nθ) = 1/(2γ)。振幅为正时，若两个轮数均达到上端点，则对应的正弦平方相等，它们的差或和乘 θ 必为 π 的整数倍，由无理性可知两个轮数相同。
 
 ## References
 
