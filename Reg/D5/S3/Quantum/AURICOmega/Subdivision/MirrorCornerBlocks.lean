@@ -6,7 +6,7 @@ import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 the statement: the modulus of a root of a polynomial with one sign change and the root itself in
 the equality case, the image of `lam` under an embedding after a corner relation, the end point of
 the corner relation and of a run of corner steps, the value of the key polynomial at the
-multiplier in the key relation, and the point reached after a corner step, a central step and a
+multiplier in the key relation, and the point reached after a corner step, one further step and a
 run of corner steps. -/
 
 set_option autoImplicit false
@@ -160,7 +160,7 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {c t : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ}, (∀ i < n, 0 ≤ a i) → 0 < t →
+  Law R := ∀ {c t : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ}, (∀ i < n, 0 ≤ a i) →
     c * t ^ n = ∑ i ∈ range n, a i * t ^ i →
     (c : ℂ) * z ^ n = ∑ i ∈ range n, (a i : ℂ) * z ^ i →
     1 ≤ n → 0 < a (n - 1) → ‖z‖ = t → R.readout () t z = (t : ℂ)
@@ -169,7 +169,7 @@ abbrev arena : Arena where
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have := h (c := 1) (t := 1) (a := fun _ => 1) (n := 1) (z := 1)
-    (fun _ _ => zero_le_one) one_pos (by simp) (by simp) le_rfl one_pos (by simp)
+    (fun _ _ => zero_le_one) (by simp) (by simp) le_rfl one_pos (by simp)
   simp [rejected, realize] at this
 
 private theorem dependence : ObservationalDependence family actual := by
@@ -213,7 +213,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "fn", "arg"]
+        "body", "fn", "arg"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none
@@ -647,9 +647,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end KeyConj
 
-/-! ### `corner_central_corner_conj`: the point reached after the address shape -/
+/-! ### `corner_step_run_conj`: the point reached after a corner step, one further step and a run -/
 
-namespace Shape
+namespace StepRun
 
 /-- Parameters: the multiplier `lam` and the rational start `r`. State: the length `k` of the last
 corner run. -/
@@ -665,8 +665,8 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {lam : ℝ}, IsIntegral ℤ lam → 0 < lam → ∀ {r ρ : ℚ} {k : ℕ}, 2 < r →
-    lam * ((r : ℝ) - 2) ≤ 2 → (∀ i < k, 2 < (mirrorStep lam)^[i + 2] (r : ℝ)) →
+  Law R := ∀ {lam : ℝ}, IsIntegral ℤ lam → lam ≠ 0 → ∀ {r ρ : ℚ} {k : ℕ}, 2 < r →
+    (∀ i < k, 2 < (mirrorStep lam)^[i + 2] (r : ℝ)) →
     R.readout () ⟨lam, r⟩ k = (ρ : ℝ) →
     ∃ σ : ℚ⟮lam⟯ →+* ℝ, 1 ≤ lam * σ (AdjoinSimple.gen ℚ lam) ∧
       ∀ τ : ℚ⟮lam⟯ →+* ℂ,
@@ -677,11 +677,8 @@ abbrev arena : Arena where
 the conclusion at `√2`, whose conjugate `-√2` has the same modulus. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hsq2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hsq0 : (0 : ℝ) ≤ √2 := Real.sqrt_nonneg 2
   exact not_conj_sqrt_two (h isIntegral_sqrt_two (by positivity) (r := 3) (ρ := 0) (k := 0)
-    (by norm_num) (by push_cast; nlinarith) (fun i hi => absurd hi (Nat.not_lt_zero i))
-    (by simp [rejected, realize]))
+    (by norm_num) (fun i hi => absurd hi (Nat.not_lt_zero i)) (by simp [rejected, realize]))
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
@@ -689,21 +686,21 @@ private theorem dependence : ObservationalDependence family actual := by
   change (mirrorStep 0)^[0 + 2] ((3 : ℚ) : ℝ) ≠ (mirrorStep 0)^[1 + 2] ((3 : ℚ) : ℝ)
   norm_num [mirrorStep]
 
-def source : Registration arena (type_of% @corner_central_corner_conj) where
+def source : Registration arena (type_of% @corner_step_run_conj) where
   actual := actual
   bridge := by simp only [actual, realize]
-  variation := ⟨by simpa only [arena, actual, realize] using @corner_central_corner_conj,
+  variation := ⟨by simpa only [arena, actual, realize] using @corner_step_run_conj,
     rejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
     rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@corner_central_corner_conj) (Realization family) Unit Unit where
+    (@corner_step_run_conj) (Realization family) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorCornerBlocks.corner_central_corner_conj.__information_unit
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorCornerBlocks.corner_step_run_conj.__information_unit
   realizationName :=
-    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorCornerBlocks.Shape.source
+    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorCornerBlocks.StepRun.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -723,8 +720,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "domain",
-        "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "domain", "fn",
+        "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
@@ -733,6 +730,6 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-end Shape
+end StepRun
 
 end Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorCornerBlocks
