@@ -20,7 +20,20 @@ Swapping adjacent coordinates changes the sign of a basis word exactly when both
 
 Two ternary integer fillings with equal signed lower boundary and a vacant facet at each quintet therefore cannot differ modulo three by the centered word with either common sign. Swapping the two fillings negates the difference while retaining all hypotheses.
 
+**Theorem 1.2 (Four signed order sums recover candidate rank-four coefficients).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9IntegerBallOrbit.endpoint_rows_ternary_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9IntegerBallOrbit.endpoint_rows_ternary_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each chart is a list of adjacent coordinate transpositions acting with exterior signs on the rank-four projection of the join. The two final disjoint transpositions isolate the coefficient on their four-element union in the alternating sum. Each quartet can be moved to that union by a chart. The order differences lie in {−12, 0, 12} exactly when the endpoint join has rank-four coefficients in {−3, 0, 3}. Dividing those coefficients by three gives the candidate rank-four part of the signed eigenword.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9IntegerBallOrbit.centered_weight21_obstruction`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9IntegerBallOrbit.endpoint_rows_ternary_iff`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9IntegerBallObstruction](Q9IntegerBallObstruction.md)
