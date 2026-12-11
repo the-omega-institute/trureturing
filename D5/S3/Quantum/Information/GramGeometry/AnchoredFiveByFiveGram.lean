@@ -7,7 +7,6 @@
    digest: The saturated five-by-five real Gram has rank eight or eleven. -/
 
 import D5.S3.Quantum.Foundation.FlatRealCompositionGram
-import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
 import D5.S3.Quantum.Information.GramGeometry.AnchoredSignedSpectrum
 import D5.S3.QuantumBounds.SpectralTracePrefix
 import Mathlib.Analysis.Matrix.PosDef
@@ -22,7 +21,6 @@ set_option autoImplicit false
 open Matrix Unitary
 open scoped BigOperators Classical Kronecker
 open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
-open D5.S3.Quantum.Information.GramGeometry.CycleGramSupport (rank_fromBlocks_schur)
 
 namespace D5.S3.Quantum.Information.GramGeometry.AnchoredFiveByFiveGram
 
@@ -486,64 +484,6 @@ private theorem output_covariance_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (
     rw [dotProduct_comm]
     exact horth _ _
 
-private theorem trace_squared_gram {κ : Type*} [Fintype κ] (A : Matrix ρ κ ℝ) :
-    ((Aᵀ * A) * (Aᵀ * A)).trace = ((A * Aᵀ) * (A * Aᵀ)).trace := by
-  rw [Matrix.mul_assoc, Matrix.trace_mul_comm Aᵀ]
-  simp only [Matrix.mul_assoc]
-
-private theorem rectangular_gram_blocks
-    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (W : Matrix ρ Unit ℝ) (B : Matrix ρ (Fin 10) ℝ)
-    (hW : Wᵀ * W = 1) (hBW : Bᵀ * W = 0)
-    (hCov : G * Gᵀ = (5 : ℝ) • (W * Wᵀ) + (2 : ℝ) • (B * Bᵀ)) :
-    ∃ A : Matrix ρ (Unit ⊕ Fin 10) ℝ, A * Aᵀ = G * Gᵀ ∧
-      Aᵀ * A = fromBlocks ((5 : ℝ) • (1 : Matrix Unit Unit ℝ)) 0 0
-        ((2 : ℝ) • (Bᵀ * B)) := by
-  let S := (2 : ℝ) • (Bᵀ * B)
-  let W' := Real.sqrt 5 • W
-  let B' := Real.sqrt 2 • B
-  let A := fromCols W' B'
-  have hw : (Real.sqrt 5)^2 = 5 := Real.sq_sqrt (by norm_num)
-  have hb : (Real.sqrt 2)^2 = 2 := Real.sq_sqrt (by norm_num)
-  have hWB : Wᵀ * B = 0 := by simpa [Matrix.transpose_mul] using congrArg Matrix.transpose hBW
-  have hAA : A * Aᵀ = G * Gᵀ := by
-    rw [hCov]
-    simp [A, W', B', Matrix.transpose_fromCols, Matrix.fromCols_mul_fromRows,
-      Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← pow_two, hw, hb]
-  have hAtA : Aᵀ * A = fromBlocks ((5 : ℝ) • (1 : Matrix Unit Unit ℝ)) 0 0 S := by
-    dsimp only [A]
-    rw [Matrix.transpose_fromCols, Matrix.fromRows_mul_fromCols]
-    simp [W', B', S, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
-      smul_smul, ← pow_two, hw, hb, hW, hBW, hWB]
-  exact ⟨A, hAA, hAtA⟩
-
-private theorem rectangular_gram_moments
-    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (W : Matrix ρ Unit ℝ) (B : Matrix ρ (Fin 10) ℝ)
-    (hW : Wᵀ * W = 1) (hBW : Bᵀ * W = 0)
-    (hCov : G * Gᵀ = (5 : ℝ) • (W * Wᵀ) + (2 : ℝ) • (B * Bᵀ)) :
-    (Gᵀ * G).rank = 1 + ((2 : ℝ) • (Bᵀ * B)).rank ∧
-    ((Gᵀ * G) * (Gᵀ * G)).trace =
-      25 + (((2 : ℝ) • (Bᵀ * B)) * ((2 : ℝ) • (Bᵀ * B))).trace := by
-  let S := (2 : ℝ) • (Bᵀ * B)
-  obtain ⟨A, hAA, hAtA⟩ := rectangular_gram_blocks G W B hW hBW hCov
-  have hunit : IsUnit ((5 : ℝ) • (1 : Matrix Unit Unit ℝ)) := by
-    refine ⟨⟨_, (5⁻¹ : ℝ) • (1 : Matrix Unit Unit ℝ), ?_, ?_⟩, rfl⟩ <;>
-      simp [smul_smul]
-  constructor
-  · calc
-      (Gᵀ * G).rank = G.rank := Matrix.rank_transpose_mul_self G
-      _ = (G * Gᵀ).rank := (Matrix.rank_self_mul_transpose G).symm
-      _ = (A * Aᵀ).rank := by rw [hAA]
-      _ = A.rank := Matrix.rank_self_mul_transpose A
-      _ = (Aᵀ * A).rank := (Matrix.rank_transpose_mul_self A).symm
-      _ = _ := by
-        rw [hAtA, rank_fromBlocks_schur _ _ _ _ hunit]
-        simp
-  · rw [trace_squared_gram, ← hAA, ← trace_squared_gram, hAtA,
-      Matrix.fromBlocks_multiply]
-    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
-    norm_num [Matrix.trace, Fintype.sum_sum_type, Matrix.fromBlocks,
-      smul_smul, S, Matrix.diag_apply]
-
 private theorem raw_gram_block_data_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
     (hw : w ⬝ᵥ w = 1)
     (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
@@ -588,7 +528,7 @@ private theorem raw_gram_moments_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w
   obtain ⟨hS, W, B, hW, hz, hGB, hblock⟩ := raw_gram_block_data_of_five G w hw h hfive
   refine ⟨hS, ?_⟩
   rw [← hblock]
-  exact rectangular_gram_moments G W B hW hz hGB
+  exact AnchoredSignedSpectrum.Internal.rectangular_gram_moments G W B hW hz hGB
 
 private theorem shifted_wedge (a : Fin 5 → ℝ)
     (hS : ((2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) -
@@ -994,7 +934,7 @@ theorem ordered_gram_anchored_blocks
           ((2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) - Q) := by
   obtain ⟨w, hw, hCov⟩ := unit_output_anchor_of_ordered_gram G v hv hEigen
   obtain ⟨hS, W, B, hW, hz, hGB, hblock⟩ := raw_gram_block_data_of_five G w hw h hCov
-  obtain ⟨A, hAA, hAtA⟩ := rectangular_gram_blocks G W B hW hz hGB
+  obtain ⟨A, hAA, hAtA⟩ := AnchoredSignedSpectrum.Internal.rectangular_gram_blocks G W B hW hz hGB
   rw [hblock] at hAtA
   let a := fourCoefficients
     (fun i j k l => exteriorDefect G w (axis i) (axis j) (axis k) (axis l))

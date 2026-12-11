@@ -1,6 +1,6 @@
 import D5.S3.Quantum.Information.GramGeometry.AnchoredFiveByFiveCharpoly
 import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.RealFiveByFiveAnchor
+import Reg.Support.RealFiveByFiveAnchor.Factor
 import Reg.Support.UniverseSingleReadout
 
 set_option autoImplicit false
