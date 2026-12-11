@@ -510,8 +510,8 @@ ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_plat
 worktree-maintenance-run:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
 else
-worktree-maintenance-run: | install-tools
-	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
+worktree-maintenance-run:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
 endif
 else
 worktree-maintenance-run:
