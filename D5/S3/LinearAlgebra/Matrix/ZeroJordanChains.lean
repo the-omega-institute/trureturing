@@ -13,6 +13,8 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 
 namespace D5.S3.LinearAlgebra.Matrix.ZeroJordanChains
 
+section Endomorphisms
+
 variable {K V W Z : Type*} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W] [AddCommGroup Z] [Module K Z]
 
@@ -70,6 +72,8 @@ theorem jordan_tops_of_two_copy_block (B : Module.End K V) (j : W × W →ₗ[K]
       rw [smul_smul, smul_smul, mul_comm ε d, add_neg_cancel]
     rw [hfirst, hsecond, smul_zero, neg_zero]
     exact j.map_zero
+
+end Endomorphisms
 
 theorem finrank_add_matrix_rank_sq_le
     {K n W : Type*} [Field K] [Fintype n] [AddCommGroup W] [Module K W]

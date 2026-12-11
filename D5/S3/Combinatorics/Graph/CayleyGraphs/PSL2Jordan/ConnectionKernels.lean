@@ -21,7 +21,8 @@ section SourceRows
 
 open scoped BigOperators
 
-variable {G X K : Type*} [Group G] [MulAction G X] [Field K]
+variable {K : Type*} [Field K]
+variable {G X : Type*} [Group G] [MulAction G X]
 
 /-- The operator whose source row at `x` sums the values at `g • x` for `g ∈ C`. -/
 def sourceRowActionSum (K : Type*) [Field K] (C : Finset G) : Module.End K (X → K) :=
