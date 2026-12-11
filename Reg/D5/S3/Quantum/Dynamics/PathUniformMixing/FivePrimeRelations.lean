@@ -33,7 +33,7 @@ private theorem rowDependence : ∀ i : Unit, ∃ p a b : ℕ,
 
 private abbrev pivotArena : Arena where
   signature := rowSignature
-  Law R := ∀ {p : ℕ} (hp : p.Prime) (hp5 : 5 < p),
+  Law R := ∀ {p : ℕ} (hp : p.Prime) (hp5 : p ≠ 5),
     (∀ (r : PathIndex p) (i : PathIndex (5 * p)), i = rowPivot hp hp5 r ↔
       foldedResidue 5 i.val = 0 ∧ R.readout () p i.val = r.val) ∧
     (∀ (s : PathIndex 5) (i : PathIndex (5 * p)), i = columnPivot hp hp5 s ↔
@@ -43,7 +43,7 @@ private theorem pivotZero_fails : ¬ pivotArena.Law rowZero := by
   intro h
   let r : PathIndex 13 := ⟨1, by decide⟩
   have hp : Nat.Prime 13 := by decide
-  have hp5 : 5 < 13 := by decide
+  have hp5 : 13 ≠ 5 := by decide
   have he := ((h hp hp5).1 r (rowPivot hp hp5 r)).mp rfl
   exact (by decide : ¬ (0 : ℕ) = 1) he.2
 
@@ -56,7 +56,7 @@ def pivotFamily : Registration pivotArena (type_of% @private_pivots) where
 
 private abbrev relationArena : Arena where
   signature := rowSignature
-  Law R := ∀ {p : ℕ} (_ : p.Prime) (_ : 5 < p) (c : PathIndex (5 * p) → ℤ),
+  Law R := ∀ {p : ℕ} (_ : p.Prime) (_ : Odd p) (_ : p ≠ 5) (c : PathIndex (5 * p) → ℤ),
     (∑ i, (c i : ℝ) * frequency (5 * p) i) = 0 ↔
       ∃! w : (PathIndex p → ℤ) × (PathIndex 5 → ℤ), ∀ i,
         c i = (∑ r : PathIndex p, if r.val = R.readout () p i.val then w.1 r else 0) +
@@ -65,7 +65,7 @@ private abbrev relationArena : Arena where
 private theorem relationZero_fails : ¬ relationArena.Law rowZero := by
   intro h
   have hsum : (∑ i : PathIndex (5 * 13), ((0 : ℤ) : ℝ) * frequency (5 * 13) i) = 0 := by simp
-  obtain ⟨w, _, hw⟩ := (h (p := 13) (by decide) (by decide) (fun _ => 0)).mp hsum
+  obtain ⟨w, _, hw⟩ := (h (p := 13) (by decide) (by decide) (by decide) (fun _ => 0)).mp hsum
   let zeroPair : (PathIndex 13 → ℤ) × (PathIndex 5 → ℤ) := (fun _ => 0, fun _ => 0)
   let onePair : (PathIndex 13 → ℤ) × (PathIndex 5 → ℤ) := (fun _ => 1, fun _ => 0)
   have hz := hw zeroPair (by intro i; simp [zeroPair])
@@ -86,7 +86,7 @@ def relationFamily : Registration relationArena (type_of% @sum_frequencies_eq_ze
 
 private abbrev cardinalitiesArena : Arena where
   signature := rowSignature
-  Law R := ∀ {p : ℕ} (_ : p.Prime) (_ : 5 < p) (r : PathIndex p) (s : PathIndex 5),
+  Law R := ∀ {p : ℕ} (_ : p.Prime) (_ : Odd p) (_ : p ≠ 5) (r : PathIndex p) (s : PathIndex 5),
     ((Finset.univ : Finset (PathIndex (5 * p))).filter
       (fun i => R.readout () p i.val = r.val)).card = 5 ∧
     ((Finset.univ : Finset (PathIndex (5 * p))).filter
@@ -96,7 +96,7 @@ private abbrev cardinalitiesArena : Arena where
 
 private theorem cardinalitiesZero_fails : ¬ cardinalitiesArena.Law rowZero := by
   intro h
-  have hrow := (h (p := 13) (by decide) (by decide) ⟨1, by decide⟩ ⟨1, by decide⟩).1
+  have hrow := (h (p := 13) (by decide) (by decide) (by decide) ⟨1, by decide⟩ ⟨1, by decide⟩).1
   simp [rowZero, realize] at hrow
 
 def cardinalitiesFamily : Registration cardinalitiesArena (type_of% @block_cardinalities) where
@@ -162,7 +162,7 @@ def relationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "arg", "body", "body", "arg",
+      path := #["body", "body", "body", "body", "body", "arg", "arg", "body", "body", "arg",
         "fn", "arg", "arg", "body", "fn", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
@@ -195,7 +195,7 @@ def cardinalitiesAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg",
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg",
         "arg", "fn", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
