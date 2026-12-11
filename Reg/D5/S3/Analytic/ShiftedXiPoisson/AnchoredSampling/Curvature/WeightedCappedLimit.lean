@@ -36,6 +36,8 @@ private def limitArena : Arena where
     ∀ {β γ : ℝ}, 0 ≤ α → 0 < β → 0 ≤ γ →
       ∃ L > 0,
         IsLeast ((fun p => lineHessian (limitingCost α β γ) p.1 p.2) '' capEdgeUnitDirections) L ∧
+        (∀ p ∈ cappedUnitDirections, p.1.2 < 1 →
+          L < lineHessian (limitingCost α β γ) p.1 p.2) ∧
         Tendsto (fun c => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
           (fun z => readCost (β, γ, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) (𝓝[>] 0) (𝓝 L)
 
@@ -61,7 +63,7 @@ private theorem zero_modulus_max {c : ℝ} (hc : 0 < c) :
 
 private theorem limit_zero_rejected : ¬ limitArena.Law zeroReadout := by
   intro h
-  obtain ⟨L, hL, _, hLimit⟩ := h (α := 1) (β := 1) (γ := 0) (by norm_num) (by norm_num) le_rfl
+  obtain ⟨L, hL, _, _, hLimit⟩ := h (α := 1) (β := 1) (γ := 0) (by norm_num) (by norm_num) le_rfl
   simp only [zeroReadout, realize] at hLimit
   have hEq : (fun c : ℝ => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
       (fun z => 0 - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) =ᶠ[𝓝[>] 0] (fun _ => 0) := by

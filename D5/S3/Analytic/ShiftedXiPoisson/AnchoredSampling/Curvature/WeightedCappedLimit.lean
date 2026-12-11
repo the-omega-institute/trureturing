@@ -579,7 +579,8 @@ private theorem normalizedHessian_floor {α β γ c : ℝ} (hα : 0 ≤ α) (hβ
     exact hPos t ⟨ht, ht₁⟩
   · exact hPos c ⟨hc₀, hc.2⟩
 
-private def cappedUnitDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
+/-- A legal normalized depth pair together with a Euclidean unit direction. -/
+def cappedUnitDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p | p.1 ∈ depthTriangle 1 ∧ euclideanSquare p.2 = 1}
 
 private def separatedDirections (δ : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
@@ -923,13 +924,12 @@ private theorem normalizeCost_zero_hessian_scale (α β γ : ℝ)
 def capEdgeUnitDirections : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   {p ∈ cappedUnitDirections | p.1.2 = 1}
 
-private theorem limitHessian_isLeast_on_edge {α β γ : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) :
-    IsLeast ((fun p => lineHessian (normalizeCost α β γ 0) p.1 p.2) '' capEdgeUnitDirections)
-      (optimalNormalizedHessian α β γ 0) := by
-  let H := fun p : (ℝ × ℝ) × (ℝ × ℝ) => lineHessian (normalizeCost α β γ 0) p.1 p.2
-  have hMin := optimalNormalizedHessian_isLeast hα hβ hγ ⟨le_rfl, zero_le_one⟩
-  obtain ⟨p, hp, hOpt⟩ := hMin.1
+private theorem limitHessian_compare_edge {α β γ : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) {p : (ℝ × ℝ) × (ℝ × ℝ)}
+    (hp : p ∈ cappedUnitDirections) :
+    let H := fun q : (ℝ × ℝ) × (ℝ × ℝ) => lineHessian (normalizeCost α β γ 0) q.1 q.2
+    ∃ q ∈ capEdgeUnitDirections, H q ≤ H p ∧ (p.1.2 < 1 → H q < H p) := by
+  intro H
   let v := p.1.2
   have hv : 0 < v := hp.1.1.trans hp.1.2.1
   let q := (v⁻¹ • p.1, p.2)
@@ -943,15 +943,30 @@ private theorem limitHessian_isLeast_on_edge {α β γ : ℝ}
   have hEq := normalizeCost_zero_hessian_scale α β γ hv hq.1.1 q.2
   rw [hpq] at hEq
   change H p = (v ^ 5)⁻¹ * H q at hEq
-  have hpos : 0 ≤ H q := by
+  have hpos : 0 < H q := by
     have hFloor := normalizedHessian_floor hα hβ hγ ⟨le_rfl, zero_le_one⟩ hq.1.1 q.2
     rw [hq.1.2] at hFloor
     have hu := hq.1.1.1
     have hg := sub_pos.mpr hq.1.1.2.1
-    exact (by positivity : 0 ≤ 3 * β * 1 / (8 * q.1.1 ^ 2 * (q.1.2 - q.1.1))).trans hFloor
+    exact (by positivity : 0 < 3 * β * 1 / (8 * q.1.1 ^ 2 * (q.1.2 - q.1.1))).trans_le hFloor
   have hCoeff : 1 ≤ (v ^ 5)⁻¹ :=
     (one_le_inv₀ (pow_pos hv 5)).mpr (pow_le_one₀ hv.le hp.1.2.2)
-  have hle : H q ≤ H p := by rw [hEq]; simpa only [one_mul] using mul_le_mul_of_nonneg_right hCoeff hpos
+  refine ⟨q, hq, ?_, ?_⟩
+  · rw [hEq]
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right hCoeff hpos.le
+  · intro hv₁
+    have hCoeffStrict : 1 < (v ^ 5)⁻¹ :=
+      (one_lt_inv₀ (pow_pos hv 5)).mpr (pow_lt_one₀ hv.le hv₁ (by norm_num))
+    rw [hEq]
+    simpa only [one_mul] using mul_lt_mul_of_pos_right hCoeffStrict hpos
+
+private theorem limitHessian_isLeast_on_edge {α β γ : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) :
+    IsLeast ((fun p => lineHessian (normalizeCost α β γ 0) p.1 p.2) '' capEdgeUnitDirections)
+      (optimalNormalizedHessian α β γ 0) := by
+  have hMin := optimalNormalizedHessian_isLeast hα hβ hγ ⟨le_rfl, zero_le_one⟩
+  obtain ⟨p, hp, hOpt⟩ := hMin.1
+  obtain ⟨q, hq, hle, _⟩ := limitHessian_compare_edge hα hβ hγ hp
   refine ⟨⟨q, hq, ?_⟩, ?_⟩
   · exact le_antisymm (hle.trans_eq hOpt) (hMin.2 ⟨q, hq.1, rfl⟩)
   · rintro _ ⟨r, hr, rfl⟩
@@ -977,6 +992,8 @@ theorem weighted_capped_curvature_limit {α : ℝ} :
     ∀ {β γ : ℝ}, 0 ≤ α → 0 < β → 0 ≤ γ →
       ∃ L > 0,
         IsLeast ((fun p => lineHessian (limitingCost α β γ) p.1 p.2) '' capEdgeUnitDirections) L ∧
+        (∀ p ∈ cappedUnitDirections, p.1.2 < 1 →
+          L < lineHessian (limitingCost α β γ) p.1 p.2) ∧
         Tendsto (fun c => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
           (fun z => readCost (β, γ, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) (𝓝[>] 0) (𝓝 L) := by
   intro readCost β γ hα hβ hγ
@@ -988,7 +1005,12 @@ theorem weighted_capped_curvature_limit {α : ℝ} :
       (fun p => lineHessian (normalizeCost α β γ 0) p.1 p.2) '' capEdgeUnitDirections := by
     apply image_congr
     exact fun p hp => limitingHessian_eq hp.1.1 p.2
-  refine ⟨L, ?_, hImage ▸ hMin, hLimit⟩
+  refine ⟨L, ?_, hImage ▸ hMin, ?_, hLimit⟩
+  swap
+  · intro p hp hp₁
+    obtain ⟨q, hq, _, hStrict⟩ := limitHessian_compare_edge hα hβ hγ hp
+    rw [limitingHessian_eq hp.1]
+    exact (hMin.2 ⟨q, hq, rfl⟩).trans_lt (hStrict hp₁)
   obtain ⟨p, hp, hpL⟩ := hMin.1
   have hFloor := normalizedHessian_floor hα hβ hγ ⟨le_rfl, zero_le_one⟩ hp.1.1 p.2
   rw [hp.1.2] at hFloor
