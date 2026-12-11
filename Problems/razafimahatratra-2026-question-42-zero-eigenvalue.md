@@ -80,3 +80,7 @@ The Scribe marks the endpoint as `Proved`.
   $x^3=1$ implies $x^2=x^{-1}$ and $x^{-2}=x$.
 - Open. The detection and rank-difference clauses of Question 4.2 concern
   additional structure beyond the existence of a nonzero kernel vector.
+
+## ASSUMED-UNVERIFIED
+
+The bounded literature search does not certify that no later paper, unpublished manuscript, or independent computation resolves the remaining detection and rank-difference clauses. The source priority and exhaustive absence of duplicates remain unverified.
