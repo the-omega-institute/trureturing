@@ -106,6 +106,51 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Check the archived common compiler layer from the original seed
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      shell: bash
+      run: |
+        gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16518914695 | jq -e '.id == 16518914695 and .expired == false and .workflow_run.head_sha == "141b37377eb1ca94063c45ceea0dadabcba0247a" and .workflow_run.id == 48414039241 and .digest == "sha256:4dcf2893c85438cb914eb039f9543d5e1a33a92c892b070575d3ea9bb778e888" and .size_in_bytes == 4077315751'
+    - name: Download the completed shared compiler layer
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests'
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: '16518914695'
+        run-id: '48414039241'
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/original-common
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Restore the original native outputs and verify them on this checkout
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests'
+      shell: bash
+      run: |
+        current="$(git rev-parse --verify HEAD)"
+        issuer=141b37377eb1ca94063c45ceea0dadabcba0247a
+        git fetch --no-tags --depth=1 origin "$issuer"
+        git diff --name-only "$issuer" "$current" > "$RUNNER_TEMP/warmup-paths"
+        diff -u <(printf '%s\n' '.github/actions/lean-compile-layer/action.yml' 'Meta/compile-layer-verify/mise.toml') "$RUNNER_TEMP/warmup-paths"
+        profile=Meta/compile-layer-verify/mise.toml
+        test "$(sha256sum "$profile" | cut -d' ' -f1)" = bdc2dbd3204889f6b1eec58ce98cd9c34324bc843dda06bb5be5fb8812fee761
+        test "$(sha256sum tools/lean-inspector/build_inputs.py | cut -d' ' -f1)" = 2986240c9c3f5341473db968e64466e9602c3cf7844bb970a08e1479e21e6e4a
+        git checkout --quiet --detach "$issuer"
+        profile="$PWD/Meta/compile-layer-recover"
+        tool=http:trureturing-compiled-judge-runtime
+        pinned_mise() {
+          MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$PWD/Meta" MISE_TRUSTED_CONFIG_PATHS="$profile" mise -q -C "$profile" "$@"
+        }
+        pinned_mise install "$tool"
+        runtime="$(pinned_mise which trureturing-compiled-judge-runtime --tool "$tool")"
+        "$runtime" --host-root "$PWD" recover-compile-layer --stage common --artifacts "$RUNNER_TEMP/original-common" | tee "$RUNNER_TEMP/recovered-original.log"
+        grep -F "LEAN_COMPILE_LAYER stage=common source=$issuer modules=6352 roots=1283" "$RUNNER_TEMP/recovered-original.log"
+        git checkout --quiet --detach "$current"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$RUNNER_TEMP/original-common/common.tar.gz"
+        bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/original-common" | tee "$RUNNER_TEMP/verified-input.log"
+        grep -F "LEAN_COMPILE_LAYER verified=common source=$current roots=1283" "$RUNNER_TEMP/verified-input.log"
+        echo "LEAN_LAYER_CHECKED_COMMON producer=$issuer controller=$current artifact=16518914695 modules=6352 roots=1283"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       with:
