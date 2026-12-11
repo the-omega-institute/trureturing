@@ -85,7 +85,7 @@ private theorem exists_rooted_predecessor_on_geodesic {μ v x : V}
   have hvpx := route_bound p hp
   exact ⟨p, ⟨hp, by omega⟩, by omega, fun q hq => route_bound q hq.1⟩
 
-private theorem same_rank_nonadj_of_medico {V : Type*} {G : SimpleGraph V}
+theorem same_rank_nonadj_of_medico {V : Type*} {G : SimpleGraph V}
     (hconn : G.Connected) {μ : V} (hμ : Medico G μ) ⦃x y : V⦄
     (hrank : G.dist μ x = G.dist μ y) : ¬ G.Adj x y := by
   intro hadj
@@ -200,7 +200,7 @@ private theorem inter_erase_ne_of_ne {X U : Finset α} {i j : α}
   have hLeft : i ∈ X ∩ U.erase i := h ▸ hRight
   exact (Finset.mem_erase.mp (Finset.mem_inter.mp hLeft).2).1 rfl
 
-private theorem card_symmDiff_eq_card_sdiff_add (A B : Finset α) :
+theorem card_symmDiff_eq_card_sdiff_add (A B : Finset α) :
     (A ∆ B).card = (A \ B).card + (B \ A).card := by
   rw [Finset.symmDiff_def]
   exact Finset.card_union_of_disjoint (Finset.sdiff_disjoint.mono_right Finset.sdiff_subset)
@@ -216,7 +216,7 @@ private theorem subset_of_card_add_card_symmDiff_eq {A B : Finset α}
 
 /-- The three distance equalities for the labels of a median with the empty set
 force its label to be the intersection. -/
-private theorem eq_inter_of_card_symmDiff {S T M : Finset α}
+theorem eq_inter_of_card_symmDiff {S T M : Finset α}
     (hMS : M.card + (M ∆ S).card = S.card)
     (hMT : M.card + (M ∆ T).card = T.card)
     (hSMT : (S ∆ M).card + (M ∆ T).card = (S ∆ T).card) :
@@ -601,7 +601,7 @@ private theorem exists_walk_length_eq_hammingDist {n : ℕ} (x y : Fin n → Boo
     exact ⟨.cons hxz p, by simp only [SimpleGraph.Walk.length_cons, hp]⟩
 
 /-- Shortest-walk distance in the Boolean hypercube counts differing coordinates. -/
-private theorem hypercube_dist_eq_hammingDist {n : ℕ} (x y : Fin n → Bool) :
+theorem hypercube_dist_eq_hammingDist {n : ℕ} (x y : Fin n → Bool) :
     (hypercube n).dist x y = hammingDist x y := by
   obtain ⟨p, hp⟩ := exists_walk_length_eq_hammingDist x y
   obtain ⟨q, hq⟩ := (show (hypercube n).Reachable x y from ⟨p⟩).exists_walk_length_eq_dist
