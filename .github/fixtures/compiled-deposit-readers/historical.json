@@ -1,0 +1,68 @@
+{
+  "current": {
+    "head": "2113bbc9afd02679effd9b92dcd6449d22ccedba",
+    "pin": {
+      "host": "2113bbc9afd02679effd9b92dcd6449d22ccedba",
+      "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+      "asset": 861317552,
+      "archive": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+      "tools_source": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+      "operator": "f2c56028f3c58129f218efdf1d66838fc0cf76cccf1b6a1300ce12b331d6217a",
+      "fixture": "ed2da1e5fefbe156aee9873c5caacdd1a9ab99fe9a655d33a8746bb3583134ff",
+      "exercise": "agent_state_entrance_cases.AgentEntranceTests.test_landing_checks_merged_inputs_before_checkpoint",
+      "arguments": {
+        "missing": {
+          "exit": 64,
+          "stdout": "LAND_ARGUMENTS_REQUIRED\n"
+        },
+        "unexpected": {
+          "exit": 64,
+          "stdout": "UNKNOWN_ARG --bad\n"
+        },
+        "missing-wait-value": {
+          "exit": 64,
+          "stdout": ""
+        }
+      }
+    },
+    "subjects": {
+      "19348": {
+        "module": "D5.S3.StatisticalMechanics.PolettiniPinnedTreeSpanRefutation",
+        "source": "833caf57e2a92af040e09b188fde694dc25098c6c514f2e1249a5671f4934d01",
+        "original": "681d0719e42d3dd8ddd2fd7da325228769da6837620b90092146646de5b33b96",
+        "authored": [
+          "Contains",
+          "HasStatus",
+          "Irreducible",
+          "IsRootedTree",
+          "claim",
+          "deletePins",
+          "result",
+          "tau"
+        ],
+        "imports": [
+          "Mathlib.LinearAlgebra.Dimension.OrzechProperty",
+          "Mathlib.Basic.Real.Basic",
+          "Mathlib.Data.Sym.Sym2"
+        ]
+      },
+      "19625": {
+        "module": "D5.S3.HomologicalAlgebra.KnutsonFiniteSubindexRefutation",
+        "source": "c743358fcf788e686ac49e2bcbd8154069e1efa390080852df2f69892bd8b9cc",
+        "original": "9774b870402fcf2546799b4a68dd33ee920b31e3c6ee6c0f6fdac0b55ac741fc",
+        "authored": [
+          "IsRegularElement",
+          "claim",
+          "eligible",
+          "eligibleIndex",
+          "knutsonIndex",
+          "knutsonSubindex",
+          "result"
+        ],
+        "imports": [
+          "Mathlib.RingTheory.FiniteType"
+        ]
+      }
+    }
+  }
+}
