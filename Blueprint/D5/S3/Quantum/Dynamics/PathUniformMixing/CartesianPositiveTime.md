@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Dynamics/PathUniformMixing/CartesianPositiveTime.
 
 *Commentary.*
 
-On a compact space, let a full-support probability measure give zero mean to a continuous finite-dimensional real moment map. Suppose a finite probability law gives mean λ times a target, with λ > 1. Mix the finite law with weight 1/λ and the zero-mean law with weight 1−1/λ. The result has the prescribed target mean and positive mass on every nonempty open set.
+On a compact topological space with its Borel measurable structure and measurable singletons, let a full-support probability measure give zero mean to a continuous finite-dimensional real moment map. Suppose a finite probability law gives mean λ times a target, with λ > 1. Mix the finite law with weight 1/λ and the zero-mean law with weight 1−1/λ. The result has the prescribed target mean and positive mass on every nonempty open set.
 
 **Definition 1.2 (Marginal and cross coordinates).**
 

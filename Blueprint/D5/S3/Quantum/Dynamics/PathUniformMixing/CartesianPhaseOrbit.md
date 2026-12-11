@@ -18,7 +18,7 @@ Let a be a natural number and p an odd prime. The left orbit L uses positiveFreq
 
 `D5/S3/Quantum/Dynamics/PathUniformMixing/CartesianCyclotomicSeparation.mixed_integer_relation_iff` splits the relations between the frequency lists. Each integer character trivial along the joint orbit is therefore trivial separately on the two marginal closures. The character description of a real phase orbit identifies the joint closure with their product. The left factor is a full torus and the right factor has product one in each nonzero folded residue block.
 
-At p = 3 the relation between one-based adjacency modes θ₁ = θ₂ + θ₄ gives the signed relation β₁ + β₂ + β₄ = 0. The folded block is {1, 2, 4} in signed even-mode indices, while label 3 has folded residue zero. [Viren, §7](https://arxiv.org/html/2612.12347v1#S7)
+For p = 3, write θₗ = 2 cos(πl/9) for the one-based adjacency modes of P₈. The signed even-mode frequency at label j is βⱼ = θ₂ⱼ = 2 cos(2πj/9), for 1 ≤ j ≤ 4. In that order the frequencies are (θ₂, θ₄, −θ₃, −θ₁). Viren’s P₈ sign example uses θ₁ = θ₂ + θ₄, which gives β₁ + β₂ + β₄ = 0. The nonzero folded residue block is {1, 2, 4}. Label 3 has folded residue zero and frequency β₃ = −θ₃ = −1. [Viren, §7, P₈ sign example](https://arxiv.org/html/2612.12347v1#S7.p2.1)
 
 ## References
 

@@ -40,7 +40,9 @@ $$\begin{aligned}a, p \in \mathbb{N},\quad 2 \leq a \land \operatorname{Prime}\l
 
 *Commentary.*
 
-For a ≥ 2 and p an odd prime, let N = 2^a−1 and M = p²−1. The same law on distinct strictly positive times gives both identities. The ordered mode pairs include coincident indices. The eigenvalues λ and the target T are indexed by the size of their path. The target is one on the diagonal, minus the reciprocal of the path size for distinct indices of the same parity, and zero for opposite parities. The matrix A is the native Cartesian adjacency cartesianPathAdjacency(N, M), and the last line takes the squared complex modulus of each vertex-pair entry.
+For a ≥ 2 and p an odd prime, let N = 2^a−1 and M = p²−1. The same law on distinct strictly positive times gives both identities. The ordered mode pairs include coincident indices. For a path of size K, r in Fin K has zero-based index val(r), one-based mode label val(r)+1, and eigenvalue λ_K(r) = 2 cos(π(val(r)+1)/(K+1)). The target T_K is one on the diagonal, −1/K for distinct modes whose zero-based indices have the same parity, and zero for opposite parities. Comparing the one-based labels gives the same parity match. The matrix A is the native Cartesian adjacency cartesianPathAdjacency(N, M), and the last line takes the squared complex modulus of each vertex-pair entry.
+
+This infinite family answers Viren’s fourth question in §7, which asks which other graph families admit uniform average mixing. [Viren, §7, fourth question](https://arxiv.org/html/2612.12347v1#S7.p3.1)
 
 In Lean the declaration in this module is D5.S3.Quantum.Dynamics.PathUniformMixing.CartesianPhaseOrbit.powerTwo_primeSquare_native_uniform_mixing.
 
@@ -48,7 +50,7 @@ In Lean the declaration in this module is D5.S3.Quantum.Dynamics.PathUniformMixi
 
 On the left, write N = 2h+1. Swapping the two labels and simultaneously reflecting them preserve the gap cosine and its target. The strictly ordered off-diagonal pairs on or below the reflection diagonal have h(h+1) representatives. On the right, signed even modes encode differences in the upper triangle and sums in the lower triangle including the diagonal, using (M/2)² coordinates. Unit diagonal moments restore the cases of coincident mode labels. The product bound follows from these two counts.
 
-For P₇ × P₈, the right modulus is 9, the setting of Viren’s §7. There are 12 left and 16 right coordinates, giving a bound of 221 times. The cosine gaps between one-based modes 1 and 3 on each path have targets −1/7 and −1/8. Their cross moment is exactly 1/56, also the average of every native entry. [Viren, §7](https://arxiv.org/html/2612.12347v1#S7)
+For P₇ × P₈, the right modulus is 9. There are 12 left and 16 right coordinates, giving a bound of 221 times. The cosine gaps between one-based modes 1 and 3 on each path have targets −1/7 and −1/8. Their cross moment is exactly 1/56, also the average of every native entry.
 
 ## References
 

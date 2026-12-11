@@ -20,7 +20,8 @@ open scoped BigOperators ENNReal
 namespace D5.S3.Quantum.Dynamics.PathUniformMixing.CartesianPhaseOrbit
 
 open PositiveOrbitTransfer (zero_mem_intrinsicInterior_of_integral_eq_zero)
-open PositiveTimeConvexity (intrinsicInterior_closure_convex_eq)
+open PositiveTimeConvexity
+  (exists_positive_time_law_of_mem_convexHull intrinsicInterior_closure_convex_eq)
 
 /-- A finite law for a stretched target can be mixed with a full-support zero-mean law. -/
 theorem exists_full_support_of_stretched_finite_law
@@ -165,32 +166,13 @@ theorem product_barycenter_positive_time_law
       Function.Injective t ∧ (∀ a, 0 < t a) ∧ (∀ a, 0 < w a) ∧ (∑ a, w a) = 1 ∧
       (∑ a, w a • coordinates f g (o (t a))) =
         coordinates (fun _ : Unit => ∫ x, f x ∂μ) (fun _ : Unit => ∫ y, g y ∂ν) ((), ()) := by
-  classical
   let K := I ⊕ (J ⊕ (I × J))
-  let timeMoment := coordinates f g ∘ o
-  have hu := product_barycenter_in_positive_time_hull (μ := μ) (ν := ν) ho hf hg
-  obtain ⟨A, hA, z, w, hz, hind, hw, hmass, hsum⟩ := eq_pos_convex_span_of_mem_convexHull hu
-  let : Fintype A := hA
-  have hpos : 1 ≤ Fintype.card A := by
-    by_contra! h
-    have : IsEmpty A := Fintype.card_eq_zero_iff.mp (by omega)
-    simp at hmass
-  have hdim : Fintype.card A ≤ Fintype.card K + 1 := by
-    have h := hind.card_le_finrank_succ.trans
-      (Nat.add_le_add_right (Submodule.finrank_le (vectorSpan ℝ (range z))) 1)
-    simpa [K, Module.finrank_pi] using h
   have hcard : Fintype.card K + 1 = (Fintype.card I + 1) * (Fintype.card J + 1) := by
     simp only [K, Fintype.card_sum, Fintype.card_prod]
     ring
-  have htime (a : A) : ∃ t : ℝ, 0 < t ∧ timeMoment t = z a := hz (mem_range_self a)
-  choose t ht htz using htime
-  have hinj : Function.Injective t := fun a b hab =>
-    hind.injective ((htz a).symm.trans ((congrArg timeMoment hab).trans (htz b)))
-  let e := (Fintype.equivFin A).symm
-  refine ⟨Fintype.card A, t ∘ e, w ∘ e, hpos, hcard ▸ hdim,
-    hinj.comp e.injective, fun a => ht (e a), fun a => hw (e a), (e.sum_comp w).trans hmass, ?_⟩
-  change (∑ a, w (e a) • timeMoment (t (e a))) = _
-  simp_rw [htz]
-  exact (e.sum_comp (fun a => w a • z a)).trans hsum
+  have hu := product_barycenter_in_positive_time_hull (μ := μ) (ν := ν) ho hf hg
+  obtain ⟨k, hk, hbound, t, w, hinj, ht, hw, hmass, hsum⟩ :=
+    exists_positive_time_law_of_mem_convexHull hu
+  exact ⟨k, t, w, hk, hcard ▸ hbound, hinj, ht, hw, hmass, hsum⟩
 
 end D5.S3.Quantum.Dynamics.PathUniformMixing.CartesianPhaseOrbit

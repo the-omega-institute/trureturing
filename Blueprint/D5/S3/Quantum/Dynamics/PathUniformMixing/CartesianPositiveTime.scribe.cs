@@ -18,7 +18,7 @@ internal sealed class CartesianPositiveTimeDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("On a compact space, let a full-support probability measure give zero mean to a continuous finite-dimensional real moment map. Suppose a finite probability law gives mean λ times a target, with λ > 1. Mix the finite law with weight 1/λ and the zero-mean law with weight 1−1/λ. The result has the prescribed target mean and positive mass on every nonempty open set."))),
+                    Paragraph(Text("On a compact topological space with its Borel measurable structure and measurable singletons, let a full-support probability measure give zero mean to a continuous finite-dimensional real moment map. Suppose a finite probability law gives mean λ times a target, with λ > 1. Mix the finite law with weight 1/λ and the zero-mean law with weight 1−1/λ. The result has the prescribed target mean and positive mass on every nonempty open set."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cartesian-moment-coordinates"),
                 DeclarationHandle.Create(Prefix + "coordinates"),
