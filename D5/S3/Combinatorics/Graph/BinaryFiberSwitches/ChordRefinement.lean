@@ -244,5 +244,254 @@ theorem binary_safe_chord_split {w L R : Cycle U V} {e : U × V}
     exact Or.inr ⟨cut_right_ready h hp he', cut_left_after_right h hp he',
       (cut_flip_commute h M).2⟩
 
+private theorem rotate_val {n : ℕ} (hn : 0 < n) (i : Fin n) :
+    (finRotate n i).val = if i.val + 1 < n then i.val + 1 else 0 := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  rw [coe_finRotate]
+  split_ifs <;> simp_all only [Fin.ext_iff, Fin.val_last] <;> omega
+
+private def lowerIndex {n : ℕ} (d : Fin n) (i : Fin d.val) : Fin n :=
+  ⟨i.val, lt_trans i.isLt d.isLt⟩
+
+private def upperIndex {n : ℕ} (d : Fin n) (i : Fin (n - d.val + 1)) : Fin n :=
+  if i.val = 0 then ⟨0, by omega⟩ else ⟨d.val + i.val - 1, by omega⟩
+
+private theorem upperIndex_injective {n : ℕ} (d : Fin n) (hd : 2 ≤ d.val) :
+    Function.Injective (upperIndex d) := by
+  intro i j h
+  apply Fin.ext
+  have hh := congrArg Fin.val h
+  dsimp [upperIndex] at hh
+  split_ifs at hh <;> omega
+
+private def initialLeft (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) : Cycle U V where
+  k := d.val
+  minimum := hd
+  row i := w.row (lowerIndex d i)
+  col i := w.col (if i.val = 0 then d else lowerIndex d i)
+  row_injective := by
+    intro i j h
+    exact Fin.ext (congrArg Fin.val (w.row_injective h))
+  col_injective := by
+    intro i j h
+    have hh := congrArg Fin.val (w.col_injective h)
+    dsimp at hh
+    apply Fin.ext
+    split_ifs at hh <;> dsimp [lowerIndex] at hh <;> omega
+
+private def initialRight (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) : Cycle U V where
+  k := w.k - d.val + 1
+  minimum := by have := d.isLt; omega
+  row i := w.row (upperIndex d i)
+  col i := w.col (upperIndex d i)
+  row_injective := w.row_injective.comp (upperIndex_injective d hd)
+  col_injective := w.col_injective.comp (upperIndex_injective d hd)
+
+private theorem left_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
+    (i : Fin d.val) :
+    (initialLeft w d hd).col (finRotate d.val i) =
+      w.col (finRotate w.k (lowerIndex d i)) := by
+  apply congrArg w.col
+  apply Fin.ext
+  have hri := rotate_val (by omega : 0 < d.val) i
+  have hrk := rotate_val (by have := w.minimum; omega : 0 < w.k) (lowerIndex d i)
+  change (if (finRotate d.val i).val = 0 then d else
+    lowerIndex d (finRotate d.val i)).val = _
+  dsimp [lowerIndex] at hrk ⊢
+  split_ifs <;> simp_all only [Fin.val_mk] <;> have := i.isLt <;> have := d.isLt <;> omega
+
+private theorem right_blue_eq (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val)
+    (i : Fin (w.k - d.val + 1)) :
+    (initialRight w d hd).col (finRotate (w.k - d.val + 1) i) =
+      if i.val = 0 then w.col d else w.col (finRotate w.k (upperIndex d i)) := by
+  change w.col (upperIndex d (finRotate (w.k - d.val + 1) i)) = _
+  have hri := rotate_val (by have := d.isLt; omega : 0 < w.k - d.val + 1) i
+  have hrk := rotate_val (by have := w.minimum; omega : 0 < w.k) (upperIndex d i)
+  by_cases hi : i.val = 0
+  · rw [if_pos hi]
+    congr 1
+    apply Fin.ext
+    dsimp [upperIndex]
+    split_ifs <;> have := i.isLt <;> have := d.isLt <;> omega
+  · rw [if_neg hi]
+    congr 1
+    apply Fin.ext
+    dsimp [upperIndex] at hrk ⊢
+    split_ifs at * <;> have := i.isLt <;> have := d.isLt <;> omega
+
+private theorem initial_chord_off (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
+    (w.row ⟨0, by have := w.minimum; omega⟩, w.col d) ∉ cells w := by
+  classical
+  let z : Fin w.k := ⟨0, by have := w.minimum; omega⟩
+  change (w.row z, w.col d) ∉ cells w
+  simp only [cells, Finset.mem_union, mem_red_row, mem_blue_row, not_or]
+  constructor
+  · intro h
+    have hh := congrArg Fin.val (w.col_injective h)
+    dsimp [z] at hh
+    omega
+  · intro h
+    have hh := congrArg Fin.val (w.col_injective h)
+    have hr := rotate_val (by have := w.minimum; omega : 0 < w.k) z
+    dsimp [z] at hh hr
+    split_ifs at hr <;> omega
+
+private theorem cell_row (w : Cycle U V) {x : U × V} (hx : x ∈ cells w) :
+    ∃ i, x.1 = w.row i := by
+  classical
+  rcases Finset.mem_union.mp hx with hx | hx <;>
+    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hx <;>
+    exact ⟨i, (congrArg Prod.fst hi).symm⟩
+
+private theorem initial_cut (w : Cycle U V) (d : Fin w.k) (hd : 2 ≤ d.val) :
+    ChordCut w (initialLeft w d hd) (initialRight w d hd)
+      (w.row ⟨0, by have := w.minimum; omega⟩, w.col d) := by
+  classical
+  let L := initialLeft w d hd
+  let R := initialRight w d hd
+  let z : Fin w.k := ⟨0, by have := w.minimum; omega⟩
+  let lz : Fin d.val := ⟨0, by omega⟩
+  let rz : Fin (w.k - d.val + 1) := ⟨0, by have := d.isLt; omega⟩
+  let e : U × V := (w.row z, w.col d)
+  have hlc : e ∈ red L := by
+    simpa only [L, initialLeft, lz, lowerIndex, e, z, ↓reduceIte] using red_mem L lz
+  have hrc : e ∈ blue R := by
+    have hh := blue_mem R rz
+    rw [right_blue_eq] at hh
+    simpa [R, initialRight, rz, upperIndex, e, z] using hh
+  have hlr : ∀ x ∈ red L, x = e ∨ x ∈ red w := by
+    intro x hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    by_cases hi : i.val = 0
+    · left
+      apply Prod.ext
+      · apply congrArg w.row
+        apply Fin.ext
+        exact hi
+      · simp [L, initialLeft, hi, e]
+    · right
+      simpa [L, initialLeft, hi] using red_mem w (lowerIndex d i)
+  have hlb : blue L ⊆ blue w := by
+    intro x hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    change (w.row (lowerIndex d i), (initialLeft w d hd).col (finRotate d.val i)) ∈ _
+    rw [left_blue_eq]
+    exact blue_mem w (lowerIndex d i)
+  have hrr : red R ⊆ red w := by
+    intro x hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    exact red_mem w (upperIndex d i)
+  have hrb : ∀ x ∈ blue R, x = e ∨ x ∈ blue w := by
+    intro x hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    change (w.row (upperIndex d i),
+      (initialRight w d hd).col (finRotate (w.k - d.val + 1) i)) = e ∨ _
+    rw [right_blue_eq]
+    by_cases hi : i.val = 0
+    · left
+      simp [hi, upperIndex, e, z]
+    · right
+      simpa only [hi, ↓reduceIte] using blue_mem w (upperIndex d i)
+  have heoff : e ∉ cells w := initial_chord_off w d hd
+  have hshared : ∀ x, (x ∈ cells L ∧ x ∈ cells R) ↔ x = e := by
+    rintro ⟨a,b⟩
+    constructor
+    · rintro ⟨hl,hr⟩
+      obtain ⟨i,hi⟩ := cell_row L hl
+      obtain ⟨j,hj⟩ := cell_row R hr
+      have hij := congrArg Fin.val (w.row_injective (hi.symm.trans hj))
+      change (lowerIndex d i).val = (upperIndex d j).val at hij
+      have hiz : i.val = 0 := by
+        dsimp [lowerIndex, upperIndex] at hij
+        split_ifs at hij <;> have := i.isLt <;> omega
+      have hjz : j.val = 0 := by
+        dsimp [lowerIndex, upperIndex] at hij
+        split_ifs at hij <;> have := i.isLt <;> omega
+      have ha : a = w.row z := by
+        rw [hi]
+        apply congrArg w.row
+        exact Fin.ext hiz
+      have hl' : (L.row lz,b) ∈ cells L := by simpa [ha, L, initialLeft, lowerIndex, lz, z] using hl
+      have hr' : (R.row rz,b) ∈ cells R := by
+        simpa [ha, R, initialRight, upperIndex, rz, z] using hr
+      simp only [cells, Finset.mem_union, mem_red_row, mem_blue_row] at hl' hr'
+      rw [left_blue_eq] at hl'
+      rw [right_blue_eq] at hr'
+      have hleft : b = w.col d ∨ b = w.col (finRotate w.k z) := by
+        simpa [L, initialLeft, lz, lowerIndex, z] using hl'
+      have hright : b = w.col z ∨ b = w.col d := by
+        simpa [R, initialRight, rz, upperIndex, z] using hr'
+      have hb : b = w.col d := by
+        rcases hleft with hb | hb
+        · exact hb
+        · rcases hright with hc | hc
+          · have hh := congrArg Fin.val (w.col_injective (hb.symm.trans hc))
+            have hn := rotate_val (by have := w.minimum; omega : 0 < w.k) z
+            dsimp [z] at hh hn
+            split_ifs at hn <;> have := w.minimum <;> omega
+          · exact hc
+      exact Prod.ext ha hb
+    · rintro rfl
+      exact ⟨Finset.mem_union_left _ hlc, Finset.mem_union_right _ hrc⟩
+  refine ⟨hlc, hrc, hlr, hlb, hrr, hrb, hshared, ?_⟩
+  intro x
+  constructor
+  · intro hx
+    have hxe : x ≠ e := by rintro rfl; exact heoff hx
+    rcases Finset.mem_union.mp hx with hx | hx
+    · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+      by_cases hi : i.val = 0
+      · right
+        refine ⟨?_, hxe⟩
+        have hi' : i = z := Fin.ext hi
+        simpa [R, initialRight, upperIndex, rz, hi', z] using
+          Finset.mem_union_left (blue R) (red_mem R rz)
+      · by_cases hid : i.val < d.val
+        · left
+          let j : Fin d.val := ⟨i.val,hid⟩
+          have hj : j.val ≠ 0 := hi
+          refine ⟨?_,hxe⟩
+          simpa [L, initialLeft, j, lowerIndex, hj] using
+            Finset.mem_union_left (blue L) (red_mem L j)
+        · right
+          let j : Fin (w.k - d.val + 1) := ⟨i.val - d.val + 1, by have := i.isLt; omega⟩
+          have hj : j.val ≠ 0 := by dsimp [j]; omega
+          have hji : upperIndex d j = i := by
+            apply Fin.ext
+            simp only [upperIndex, hj, ↓reduceIte]
+            dsimp [j]
+            omega
+          refine ⟨?_,hxe⟩
+          simpa only [R, initialRight, hji] using
+            Finset.mem_union_left (blue R) (red_mem R j)
+    · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+      by_cases hid : i.val < d.val
+      · left
+        let j : Fin d.val := ⟨i.val,hid⟩
+        have hji : lowerIndex d j = i := Fin.ext rfl
+        refine ⟨?_,hxe⟩
+        have hh := Finset.mem_union_right (red L) (blue_mem L j)
+        rw [left_blue_eq] at hh
+        simpa only [L, initialLeft, hji] using hh
+      · right
+        let j : Fin (w.k - d.val + 1) := ⟨i.val - d.val + 1, by have := i.isLt; omega⟩
+        have hj : j.val ≠ 0 := by dsimp [j]; omega
+        have hji : upperIndex d j = i := by
+          apply Fin.ext
+          simp only [upperIndex, hj, ↓reduceIte]
+          dsimp [j]
+          omega
+        refine ⟨?_,hxe⟩
+        have hh := Finset.mem_union_right (red R) (blue_mem R j)
+        rw [right_blue_eq] at hh
+        simpa only [R, initialRight, hj, ↓reduceIte, hji] using hh
+  · rintro (⟨hx,hne⟩ | ⟨hx,hne⟩)
+    · rcases Finset.mem_union.mp hx with hx | hx
+      · exact Finset.mem_union_left _ ((hlr x hx).resolve_left hne)
+      · exact Finset.mem_union_right _ (hlb hx)
+    · rcases Finset.mem_union.mp hx with hx | hx
+      · exact Finset.mem_union_left _ (hrr hx)
+      · exact Finset.mem_union_right _ ((hrb x hx).resolve_left hne)
+
 end
 end D5.S3.Combinatorics.Graph.BinaryFiberSwitches
