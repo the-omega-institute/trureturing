@@ -1,9 +1,8 @@
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions.Mechanism
 
-/-! Source-realized audits of the integer family of the integral exceptions module: the value
-`mu (q r) (p / q) j`, the integer `bSeq p q r N` in the growth bound and in the rational start
-of the main theorem, and the value of `M` at the multiplier in the failure of the
-classification. -/
+/-! Source-realized audits of the integer family of the integral exceptions module: the integer
+`bSeq p q r N` in the growth bound and in the rational start of the main theorem, and the value
+of `M` at the multiplier in the failure of the classification. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -25,85 +24,6 @@ theorem bDependence (actual : Realization bFamily)
   refine ⟨⟨1, 1, 1⟩, 0, 1, ?_⟩
   rw [h, h]
   norm_num [bSeq]
-
-/-! ### `mu_bridge`: the value `mu (q r) (p / q) j` -/
-
-namespace Bridge
-
-/-- Parameters: the integers `p q r`. State: the index `j`. -/
-abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℤ, Σ _ : ℤ, ℤ) (fun _ => ℕ) (fun _ => ℝ)
-
-/-- The value `mu (q r) (p / q) j` over the reals. -/
-def actual : Realization family :=
-  realize family (fun _ p j => mu ((p.2.1 : ℝ) * p.2.2) ((p.1 : ℝ) / p.2.1) j)
-    (fun e => nomatch e)
-
-private def rejected : Realization family :=
-  realize family (fun _ _ _ => 0) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := family
-  Law R := ∀ {p q r : ℤ}, q ≠ 0 → ∀ (j : ℕ),
-    R.readout () ⟨p, q, r⟩ j = (r : ℝ) * (bSeq p q r j : ℝ)
-
-/-- With the constant value `0`, `p = q = r = 1` and `j = 0` would give `0 = 1`. -/
-theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  have := h (p := 1) (q := 1) (r := 1) one_ne_zero 0
-  norm_num [rejected, realize, bSeq] at this
-
-private theorem dependence : ObservationalDependence family actual := by
-  intro _
-  refine ⟨⟨0, 1, 1⟩, 0, 1, ?_⟩
-  change mu (((1 : ℤ) : ℝ) * ((1 : ℤ) : ℝ)) (((0 : ℤ) : ℝ) / ((1 : ℤ) : ℝ)) 0 ≠
-    mu (((1 : ℤ) : ℝ) * ((1 : ℤ) : ℝ)) (((0 : ℤ) : ℝ) / ((1 : ℤ) : ℝ)) 1
-  norm_num [mu]
-
-def source : Registration arena (type_of% @mu_bridge) where
-  actual := actual
-  bridge := by simp only [actual, realize]
-  variation := ⟨by simpa only [arena, actual, realize] using @mu_bridge,
-    rejected, rejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
-    rejected_law
-  dependence := dependence
-
-def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@mu_bridge) (Realization family) Unit Unit where
-  unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions.mu_bridge.__information_unit
-  realizationName :=
-    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions.Bridge.source
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize family actual.readout actual.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions
-    definition := none
-    coordinates := #[0, 1, 2]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 4
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end Bridge
 
 /-! ### `bSeq_growth`: the integer `bSeq p q r N` in the bound -/
 
@@ -277,7 +197,7 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ (p q r : ℤ), 1 ≤ p → 1 ≤ q → 1 ≤ r → ∀ (N : ℕ), Even N → 2 ≤ N →
+  Law R := ∀ (p q r : ℤ), 1 ≤ q → 1 ≤ r → ∀ (N : ℕ), Even N → 2 ≤ N →
     ¬ (N = 2 ∧ r = 1 ∧ p = 1 ∧ q ≤ 2) →
     ((p : ℚ) / q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * ((p : ℚ) / q - 1) = (p : ℚ) / q + 2) →
     ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ IsIntegral ℤ lam ∧ R.readout () ⟨p, q, r, N⟩ lam = 0 ∧
@@ -287,7 +207,7 @@ abbrev arena : Arena where
 /-- With the constant value `1`, `p = q = r = 1` and `N = 4` would give `1 = 0`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨lam, -, -, -, h1, -⟩ := h 1 1 1 le_rfl le_rfl le_rfl 4 ⟨2, rfl⟩ (by norm_num)
+  obtain ⟨lam, -, -, -, h1, -⟩ := h 1 1 1 le_rfl le_rfl 4 ⟨2, rfl⟩ (by norm_num)
     (by omega) (Or.inl (by norm_num))
   norm_num [rejected, realize] at h1
 
@@ -330,11 +250,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions
     definition := none
-    coordinates := #[0, 1, 2, 6]
+    coordinates := #[0, 1, 2, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "fn", "arg"]
-      stateBinder := 11
+        "arg", "body", "arg", "arg", "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 10
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For real gamma, rho >= 0 and N, every positive root lam of the monic polynomial M gamma rho N sends 2 + 2 gamma / (mu_N - 1) to rho in N + 3 mirror-line steps; for a positive root of y^2 - T y + n the rational 2 + 2T / (3T^2 + 2T - 3n + 2) reaches n (3n - 2) / T in five steps; with positive rational gamma, rho, integer coefficients, gamma (rho + 2N + 3) < mu_N - 1 and rho on the trivial list, there is an algebraic integer lam in (0, 1) for which the rational classification of finite addresses fails, and this covers an infinite family in every even degree. -/
+   digest: For real gamma, rho >= 0 and N, every positive root lam of the monic polynomial M gamma rho N sends 2 + 2 gamma / (mu_N - 1), a point of (2, 3), to rho in N + 3 mirror-line steps; for rational gamma and rho and a positive real root lam of M gamma rho N, if rho reaches 1 or 2 then the classification of rational starts fails for lam; such roots exist in (0, 1) and are algebraic integers when gamma > 0, rho >= 0, gamma (rho + 2N + 3) < mu_N - 1 and mu_j is an integer for j < N; this holds for M (q r) (p / q) N for all integers q, r >= 1 and p with p / q on the trivial list and every even N >= 2, outside N = 2, r = 1, p = 1, q <= 2. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Mathlib.Algebra.Polynomial.Monic
@@ -34,20 +34,23 @@ For `γ ρ` in a field put `mu 0 = ρ * γ`, `mu (j + 1) = γ * (2 - 3 * mu j)` 
 `M γ ρ N y = y ^ N + ∑ j < N, mu j * y ^ j`. Telescoping gives
 `(3 γ y + 1) M = γ (ρ + 2 ∑ i < N, y ^ (i + 1) + 3 y ^ (N + 1)) - (mu N - 1) y ^ N`, so at a
 positive real root `lam` the relation above holds with `j = N`, `e = ρ` and
-`x = 2 γ / (mu N - 1)`; `γ ≠ 0` and `mu N ≠ 1` follow from the existence of the root. When the
-first `N` values of `mu` are integers, the root is an algebraic integer. When
-`γ (ρ + 2N + 3) < mu N - 1` with `γ, ρ > 0`, the polynomial changes sign on `(0, 1)` and the
-starting point lies in `(2, 3)`. A rational in `(2, 3)` is not on the trivial list
-`q = 1 ∨ 4 (-2) ^ k (q - 1) = q + 2`, while every positive point on that list reaches `2`; so a
-rational `ρ` on the list gives a rational start outside the list that reaches `1` or `2`, and the
-classification of rational starts fails for this algebraic integer.
+`x = 2 γ / (mu N - 1)`. The existence of the root gives `N ≥ 1`, `γ ≠ 0` and `mu N ≠ 1`, and
+`x = 2 lam ^ N / (ρ + 2 ∑ i < N, lam ^ (i + 1) + 3 lam ^ (N + 1))` lies in `(0, 1)` when
+`ρ ≥ 0`. When the first `N` values of `mu` are integers, the root is an algebraic integer. When
+`γ > 0`, `ρ ≥ 0` and `γ (ρ + 2N + 3) < mu N - 1`, the polynomial is positive at
+`γ / (mu N - 1)` and negative at `1`, so it has a root in `(0, 1)`.
 
-For `N = 2` with `γ = T / (3n - 2)` and `ρ = n (3n - 2) / T` the polynomial is `y² - T y + n`,
-and the start is `2 + 2T / (3T² + 2T - 3n + 2)`; this closed form is proved directly for every
-positive root. For `γ = q r` and `ρ = p / q` with positive integers `p q r` one has
-`mu j = r * b j` with `b 0 = p`, `b (j + 1) = -3 q r b j + 2 q`, and for even `N ≥ 2` the growth
-`p + (2N + 3) q + 2 ≤ b N` holds outside `N = 2, r = 1, p = 1, q ≤ 2`; this gives the inequality
-above and an infinite family in every even degree.
+A start that reaches `1` or `2` is positive, and a rational on the trivial list
+`q = 1 ∨ 4 (-2) ^ k (q - 1) = q + 2` is at most `2` and reaches `1` or `2` for every multiplier.
+So for rational `γ ρ`, a positive root `lam` and `ρ` reaching `1` or `2`, the rational start
+`2 + 2 γ / (mu N - 1)` is above `2`, hence off the list, and reaches `1` or `2`: the
+classification of rational starts fails for `lam`.
+
+For `N = 2` with `γ = T / (3n - 2)` and `ρ = n (3n - 2) / T` the polynomial is `y² - T y + n`.
+For `γ = q r` and `ρ = p / q` with integers `p q r` one has `mu j = r * b j` with `b 0 = p`,
+`b (j + 1) = -3 q r b j + 2 q`, and for positive `p q r` and even `N ≥ 2` the growth
+`p + (2N + 3) q + 2 ≤ b N` holds outside `N = 2, r = 1, p = 1, q ≤ 2`; this gives the
+inequality above for every even `N ≥ 2`.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions
@@ -194,34 +197,48 @@ theorem M_identity (γ ρ : ℝ) (N : ℕ) (y : ℝ) :
     rw [sum_range_succ, sum_range_succ, mu_succ]
     linear_combination ih
 
-private theorem mu_sub_one_ne_zero {γ ρ lam : ℝ} {N : ℕ} (hγ : γ ≠ 0) (hρ : 0 ≤ ρ)
-    (hlam : 0 < lam) (hM : M γ ρ N lam = 0) : mu γ ρ N - 1 ≠ 0 := by
-  intro h
-  have hid := M_identity γ ρ N lam
-  rw [hM, mul_zero, h, zero_mul, sub_zero] at hid
-  have hS : 0 ≤ ∑ i ∈ range N, lam ^ (i + 1) := sum_nonneg (fun i _ => by positivity)
-  have hP : 0 < lam ^ (N + 1) := pow_pos hlam _
-  have hpos : 0 < ρ + 2 * ∑ i ∈ range N, lam ^ (i + 1) + 3 * lam ^ (N + 1) := by linarith
-  exact hγ ((mul_eq_zero.mp hid.symm).resolve_right hpos.ne')
-
-/-- Let `γ ρ lam` be real with `0 ≤ ρ` and `0 < lam`, and let `lam` be a root of `M γ ρ N`.
-Then `2 + 2 γ / (mu γ ρ N - 1)` reaches `ρ` after `N + 3` steps of `mirrorStep lam`. -/
+/-- Let `γ ρ lam` be real with `0 ≤ ρ` and `0 < lam`, and let `lam` be a root of `M γ ρ N`. Then
+`0 < 2 * γ / (mu γ ρ N - 1) < 1`, and `2 + 2 * γ / (mu γ ρ N - 1)` reaches `ρ` after `N + 3` steps
+of `mirrorStep lam`. -/
 theorem address_of_root {γ ρ lam : ℝ} {N : ℕ} (hρ : 0 ≤ ρ) (hlam : 0 < lam)
     (hM : M γ ρ N lam = 0) :
-    (mirrorStep lam)^[N + 3] (2 + 2 * γ / (mu γ ρ N - 1)) = ρ := by
+    (0 < 2 * γ / (mu γ ρ N - 1) ∧ 2 * γ / (mu γ ρ N - 1) < 1) ∧
+      (mirrorStep lam)^[N + 3] (2 + 2 * γ / (mu γ ρ N - 1)) = ρ := by
+  obtain ⟨K, rfl⟩ : ∃ K, N = K + 1 := by
+    rcases N with _ | K
+    · simp [M] at hM
+    · exact ⟨K, rfl⟩
+  have hid := M_identity γ ρ (K + 1) lam
+  rw [hM, mul_zero] at hid
+  have hSge : lam ^ (K + 1) ≤ ∑ i ∈ range (K + 1), lam ^ (i + 1) := by
+    have := single_le_sum (f := fun i => lam ^ (i + 1)) (s := range (K + 1))
+      (fun i _ => by positivity) (mem_range.mpr (Nat.lt_succ_self K))
+    simpa using this
+  have hP : 0 < lam ^ (K + 1 + 1) := pow_pos hlam _
+  have hlN : 0 < lam ^ (K + 1) := pow_pos hlam _
+  have hA : 2 * lam ^ (K + 1) <
+      ρ + 2 * ∑ i ∈ range (K + 1), lam ^ (i + 1) + 3 * lam ^ (K + 1 + 1) := by linarith
   have hγ : γ ≠ 0 := by
     rintro rfl
     have hmu : ∀ j, mu (0 : ℝ) ρ j = 0 := by
       intro j
-      cases j <;> simp [mu_zero, mu_succ]
-    simp only [M, hmu, zero_mul, sum_const_zero, add_zero] at hM
-    exact (pow_pos hlam N).ne' hM
-  have hD := mu_sub_one_ne_zero hγ hρ hlam hM
-  apply address_of_key N hlam hρ
-  have hid := M_identity γ ρ N lam
-  rw [hM, mul_zero] at hid
-  rw [div_mul_eq_mul_div, div_eq_iff hD]
-  linear_combination (-2 : ℝ) * hid
+      cases j <;> simp [mu]
+    rw [hmu] at hid
+    linarith
+  have hD : mu γ ρ (K + 1) - 1 ≠ 0 := by
+    intro h
+    rw [h, zero_mul, sub_zero] at hid
+    exact hγ ((mul_eq_zero.mp hid.symm).resolve_right (by linarith))
+  have hx : 2 * γ / (mu γ ρ (K + 1) - 1) = 2 * lam ^ (K + 1) /
+      (ρ + 2 * ∑ i ∈ range (K + 1), lam ^ (i + 1) + 3 * lam ^ (K + 1 + 1)) := by
+    rw [div_eq_div_iff hD (by linarith)]
+    linear_combination (-2 : ℝ) * hid
+  refine ⟨?_, ?_⟩
+  · rw [hx]
+    exact ⟨div_pos (by linarith) (by linarith), (div_lt_one (by linarith)).mpr hA⟩
+  · apply address_of_key (K + 1) hlam hρ
+    rw [div_mul_eq_mul_div, div_eq_iff hD]
+    linear_combination (-2 : ℝ) * hid
 
 /-- If the values `mu γ ρ j` for `j < N` are integers, every real root of `M γ ρ N` is an
 algebraic integer. -/
@@ -248,82 +265,116 @@ theorem isIntegral_of_M_root {γ ρ lam : ℝ} {N : ℕ}
     intro i hi
     rw [hf i hi]
 
-/-- Let `γ ρ` be positive reals and `1 ≤ N` with `γ * (ρ + 2 * N + 3) < mu γ ρ N - 1`. Then
-`M γ ρ N` has a root in `(0, 1)`, and `0 < 2 * γ / (mu γ ρ N - 1) < 1`. -/
-theorem M_root_exists {γ ρ : ℝ} {N : ℕ} (hγ : 0 < γ) (hρ : 0 < ρ) (hN : 1 ≤ N)
+/-- Let `γ > 0`, `0 ≤ ρ` and `γ * (ρ + 2 * N + 3) < mu γ ρ N - 1`. Then `M γ ρ N` has a root in
+`(0, 1)`. -/
+theorem M_root_exists {γ ρ : ℝ} {N : ℕ} (hγ : 0 < γ) (hρ : 0 ≤ ρ)
     (h : γ * (ρ + 2 * N + 3) < mu γ ρ N - 1) :
-    (∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ M γ ρ N lam = 0) ∧
-      0 < 2 * γ / (mu γ ρ N - 1) ∧ 2 * γ / (mu γ ρ N - 1) < 1 := by
-  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hpos : 0 < γ * (ρ + 2 * N + 3) := mul_pos hγ (by linarith)
-  have hD : 0 < mu γ ρ N - 1 := by linarith
-  refine ⟨?_, div_pos (by linarith) hD, ?_⟩
-  · have hm0 : 0 < M γ ρ N 0 := by
-      obtain ⟨K, rfl⟩ : ∃ K, N = K + 1 := ⟨N - 1, by omega⟩
-      simp only [M, sum_range_succ', mu_zero]
-      simp
-      exact mul_pos hρ hγ
-    have hm1 : M γ ρ N 1 < 0 := by
-      have hid := M_identity γ ρ N 1
-      simp only [one_pow, sum_const, card_range, nsmul_eq_mul, mul_one] at hid
-      have h31 : (0 : ℝ) < 3 * γ + 1 := by linarith
-      by_contra hcon
-      push Not at hcon
-      have := mul_nonneg h31.le hcon
+    ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ M γ ρ N lam = 0 := by
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hργ : 0 ≤ ρ * γ := mul_nonneg hρ hγ.le
+  have hD : 0 < mu γ ρ N - 1 := by nlinarith [mul_nonneg hγ.le hN0]
+  have h2γ : 2 * γ < mu γ ρ N - 1 := by nlinarith [mul_nonneg hγ.le hN0]
+  obtain ⟨K, rfl⟩ : ∃ K, N = K + 2 := by
+    rcases N with _ | _ | K
+    · exfalso
+      have h0 : mu γ ρ 0 = ρ * γ := rfl
+      rw [h0] at h
+      push_cast at h
       nlinarith
-    have hcont : ContinuousOn (M γ ρ N) (Set.Icc 0 1) := by
-      unfold M
-      fun_prop
-    obtain ⟨lam, ⟨hl0, hl1⟩, hlam⟩ := intermediate_value_Ioo' zero_le_one hcont ⟨hm1, hm0⟩
-    exact ⟨lam, hl0, hl1, hlam⟩
-  · rw [div_lt_one hD]
-    nlinarith [mul_pos hγ hρ, mul_le_mul_of_nonneg_left hN' hγ.le]
+    · exfalso
+      have h1 : mu γ ρ (0 + 1) = γ * (2 - 3 * (ρ * γ)) := rfl
+      rw [h1] at h
+      push_cast at h
+      nlinarith [mul_nonneg hργ hγ.le]
+    · exact ⟨K, rfl⟩
+  set y0 : ℝ := γ / (mu γ ρ (K + 2) - 1) with hy0
+  have hy0pos : 0 < y0 := div_pos hγ hD
+  have hy0lt : y0 < 1 := by
+    rw [hy0, div_lt_one hD]; linarith
+  have hDy : (mu γ ρ (K + 2) - 1) * y0 = γ := by
+    rw [hy0]; field_simp
+  have hpow : y0 ^ (K + 1) ≤ y0 := pow_le_of_le_one hy0pos.le hy0lt.le (Nat.succ_ne_zero K)
+  have hsum : y0 ≤ ∑ i ∈ range (K + 2), y0 ^ (i + 1) := by
+    have := single_le_sum (f := fun i => y0 ^ (i + 1)) (s := range (K + 2))
+      (fun i _ => by positivity) (mem_range.mpr (Nat.succ_pos (K + 1)))
+    simpa using this
+  have hm0 : 0 < M γ ρ (K + 2) y0 := by
+    have hid := M_identity γ ρ (K + 2) y0
+    have h31 : (0 : ℝ) < 3 * γ * y0 + 1 := by positivity
+    have hP : 0 ≤ y0 ^ (K + 2 + 1) := by positivity
+    have hsplit : (mu γ ρ (K + 2) - 1) * y0 ^ (K + 2) = γ * y0 ^ (K + 1) := by
+      rw [pow_succ' y0 (K + 1), ← mul_assoc, hDy]
+    have hrhs : 0 < γ * (ρ + 2 * ∑ i ∈ range (K + 2), y0 ^ (i + 1) + 3 * y0 ^ (K + 2 + 1))
+        - (mu γ ρ (K + 2) - 1) * y0 ^ (K + 2) := by
+      rw [hsplit]
+      have h1 : γ * y0 ^ (K + 1) ≤ γ * y0 := mul_le_mul_of_nonneg_left hpow hγ.le
+      have h2 : γ * (2 * y0) ≤
+          γ * (ρ + 2 * ∑ i ∈ range (K + 2), y0 ^ (i + 1) + 3 * y0 ^ (K + 2 + 1)) :=
+        mul_le_mul_of_nonneg_left (by linarith) hγ.le
+      nlinarith [mul_pos hγ hy0pos]
+    rw [← hid] at hrhs
+    exact (pos_iff_pos_of_mul_pos hrhs).mp h31
+  have hm1 : M γ ρ (K + 2) 1 < 0 := by
+    have hid := M_identity γ ρ (K + 2) 1
+    simp only [one_pow, sum_const, card_range, nsmul_eq_mul, mul_one] at hid
+    have h31 : (0 : ℝ) < 3 * γ + 1 := by linarith
+    by_contra hcon
+    push Not at hcon
+    have := mul_nonneg h31.le hcon
+    nlinarith
+  have hcont : ContinuousOn (M γ ρ (K + 2)) (Set.Icc y0 1) := by
+    unfold M
+    fun_prop
+  obtain ⟨lam, ⟨hl0, hl1⟩, hlam⟩ := intermediate_value_Ioo' hy0lt.le hcont ⟨hm1, hm0⟩
+  exact ⟨lam, by linarith, hl1, hlam⟩
 
 /-! ### The trivial list -/
 
-private theorem not_trivial_of_two_lt_lt_three {s : ℚ} (h2 : 2 < s) (h3 : s < 3) :
-    s ≠ 1 ∧ ¬ ∃ k : ℕ, 4 * (-2 : ℚ) ^ k * (s - 1) = s + 2 := by
-  refine ⟨by linarith, ?_⟩
-  rintro ⟨k, hk⟩
-  rcases Nat.even_or_odd k with hev | hod
-  · rw [hev.neg_pow] at hk
-    rcases Nat.eq_zero_or_pos k with h0 | hpos
-    · subst h0
-      norm_num at hk
-      linarith
-    · have h2k : (2 : ℚ) ≤ 2 ^ k := by
-        obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-        rw [pow_succ]
-        nlinarith [one_le_pow₀ (by norm_num : (1 : ℚ) ≤ 2) (n := m)]
-      nlinarith [mul_le_mul_of_nonneg_right h2k (by linarith : (0 : ℚ) ≤ s - 1)]
-  · rw [hod.neg_pow] at hk
-    nlinarith [pow_pos (two_pos : (0 : ℚ) < 2) k]
+/-- A rational on the trivial list reaches `1` or `2` under `mirrorStep lam`, for every `lam`. -/
+private theorem hits_of_list (lam : ℝ) {ρ : ℚ}
+    (hlist : ρ = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (ρ - 1) = ρ + 2) :
+    ∃ m : ℕ, (mirrorStep lam)^[m] (ρ : ℝ) = 1 ∨ (mirrorStep lam)^[m] (ρ : ℝ) = 2 := by
+  rcases hlist with rfl | ⟨k, hk⟩
+  · exact ⟨0, Or.inl (by simp)⟩
+  · exact ⟨k, Or.inr (iterate_eq_two lam k _ (by exact_mod_cast hk))⟩
+
+/-- A real start that reaches `1` or `2` is positive. -/
+private theorem pos_of_hits {lam ρ : ℝ}
+    (h : ∃ m : ℕ, (mirrorStep lam)^[m] ρ = 1 ∨ (mirrorStep lam)^[m] ρ = 2) : 0 < ρ := by
+  obtain ⟨m, hm⟩ := h
+  by_contra h0
+  push Not at h0
+  have := iterate_nonpos lam h0 m
+  rcases hm with h | h <;> rw [h] at this <;> norm_num at this
+
+/-- A rational on the trivial list is at most `2`. -/
+private theorem list_le_two {s : ℚ} (hlist : s = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (s - 1) = s + 2) :
+    s ≤ 2 := by
+  rcases hlist with rfl | ⟨k, hk⟩
+  · norm_num
+  · have h4 : ((-2 : ℚ) ^ k) ^ 2 = 4 ^ k := by
+      rw [← pow_mul, mul_comm, pow_mul]; norm_num
+    have hc : (1 : ℚ) ≤ ((-2) ^ k) ^ 2 := by
+      rw [h4]; exact one_le_pow₀ (by norm_num)
+    have hsq : 16 * (s - 1) ^ 2 ≤ (s + 2) ^ 2 := by
+      rw [← hk]; nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg (s - 1))]
+    by_contra h2
+    push Not at h2
+    nlinarith [mul_pos (sub_pos.mpr h2) (show (0 : ℚ) < 5 * s - 2 by linarith)]
 
 /-! ### Rational parameters -/
 
-/-- Let `γ ρ` be positive rationals and `1 ≤ N` with `γ * (ρ + 2 * N + 3) < mu γ ρ N - 1`,
-such that `mu γ ρ j` is an integer for `j < N` and `ρ` is on the trivial list. Then some
-algebraic integer `lam ∈ (0, 1)` is a root of `M γ ρ N` (over `ℝ`), and for it the set of
-rational starts that reach `1` or `2` is not the trivial list: the rational
-`2 + 2 * γ / (mu γ ρ N - 1)` lies in `(2, 3)` and reaches `ρ`. -/
-theorem classification_fails_of_family (γ ρ : ℚ) (N : ℕ) (hγ : 0 < γ) (hρ : 0 < ρ) (hN : 1 ≤ N)
-    (h : γ * (ρ + 2 * N + 3) < mu γ ρ N - 1)
-    (hint : ∀ j < N, ∃ z : ℤ, mu γ ρ j = z)
-    (hlist : ρ = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (ρ - 1) = ρ + 2) :
-    ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ IsIntegral ℤ lam ∧ M (γ : ℝ) (ρ : ℝ) N lam = 0 ∧
-      ¬ ∀ s : ℚ, ((∃ m : ℕ, (mirrorStep lam)^[m] (s : ℝ) = 1 ∨ (mirrorStep lam)^[m] (s : ℝ) = 2) ↔
-        (s = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (s - 1) = s + 2)) := by
-  have hγR : (0 : ℝ) < γ := by exact_mod_cast hγ
-  have hρR : (0 : ℝ) < ρ := by exact_mod_cast hρ
-  have hR : (γ : ℝ) * ((ρ : ℝ) + 2 * N + 3) < mu (γ : ℝ) (ρ : ℝ) N - 1 := by
-    rw [← mu_ratCast]; exact_mod_cast h
-  obtain ⟨⟨lam, h0, h1, hM⟩, hx0, hx1⟩ := M_root_exists hγR hρR hN hR
-  have hintR : ∀ j < N, ∃ z : ℤ, mu (γ : ℝ) (ρ : ℝ) j = z := by
-    intro j hj
-    obtain ⟨z, hz⟩ := hint j hj
-    exact ⟨z, by rw [← mu_ratCast, hz]; norm_cast⟩
-  refine ⟨lam, h0, h1, isIntegral_of_M_root hintR hM, hM, ?_⟩
+/-- Let `γ ρ` be rational and let `lam > 0` be a real root of `M γ ρ N`. If `ρ` reaches `1` or `2`
+under `mirrorStep lam`, then the set of rational starts that reach `1` or `2` is not the trivial
+list: the rational `2 + 2 * γ / (mu γ ρ N - 1)` is above `2` and reaches `ρ`. -/
+theorem not_classified_of_root (γ ρ : ℚ) (N : ℕ) {lam : ℝ} (hlam : 0 < lam)
+    (hM : M (γ : ℝ) (ρ : ℝ) N lam = 0)
+    (hreach : ∃ m : ℕ, (mirrorStep lam)^[m] (ρ : ℝ) = 1 ∨ (mirrorStep lam)^[m] (ρ : ℝ) = 2) :
+    ¬ ∀ s : ℚ, ((∃ m : ℕ, (mirrorStep lam)^[m] (s : ℝ) = 1 ∨ (mirrorStep lam)^[m] (s : ℝ) = 2) ↔
+      (s = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (s - 1) = s + 2)) := by
   intro hall
+  obtain ⟨⟨hx, -⟩, hreach'⟩ := address_of_root (pos_of_hits hreach).le hlam hM
+  obtain ⟨m, hm⟩ := hreach
   set s : ℚ := 2 + 2 * γ / (mu γ ρ N - 1) with hs
   have hc : (s : ℝ) = 2 + 2 * (γ : ℝ) / (mu (γ : ℝ) (ρ : ℝ) N - 1) := by
     rw [hs]
@@ -332,99 +383,34 @@ theorem classification_fails_of_family (γ ρ : ℚ) (N : ℕ) (hγ : 0 < γ) (h
   have hlo : (2 : ℚ) < s := by
     have : (2 : ℝ) < s := by rw [hc]; linarith
     exact_mod_cast this
-  have hhi : s < 3 := by
-    have : (s : ℝ) < 3 := by rw [hc]; linarith
-    exact_mod_cast this
-  have hnt := not_trivial_of_two_lt_lt_three hlo hhi
-  have hreach : (mirrorStep lam)^[N + 3] (s : ℝ) = ρ := by
-    rw [hc]
-    exact address_of_root hρR.le h0 hM
-  have hA : ∃ m : ℕ, (mirrorStep lam)^[m] (s : ℝ) = 1 ∨ (mirrorStep lam)^[m] (s : ℝ) = 2 := by
-    rcases hlist with h1' | ⟨k, hk⟩
-    · exact ⟨N + 3, Or.inl (by rw [hreach]; exact_mod_cast h1')⟩
-    · refine ⟨k + (N + 3), Or.inr ?_⟩
-      rw [Function.iterate_add_apply, hreach]
-      exact iterate_eq_two lam k _ hρR (by exact_mod_cast hk)
-  rcases (hall s).mp hA with h' | h'
-  · exact hnt.1 h'
-  · exact hnt.2 h'
+  have hA : ∃ m' : ℕ, (mirrorStep lam)^[m'] (s : ℝ) = 1 ∨ (mirrorStep lam)^[m'] (s : ℝ) = 2 :=
+    ⟨m + (N + 3), by rw [Function.iterate_add_apply, hc, hreach']; exact hm⟩
+  linarith [list_le_two ((hall s).mp hA)]
+
+/-- Let `γ` be a positive rational and `ρ` a rational on the trivial list with
+`γ * (ρ + 2 * N + 3) < mu γ ρ N - 1`, such that `mu γ ρ j` is an integer for `j < N`. Then some
+algebraic integer `lam ∈ (0, 1)` is a root of `M γ ρ N` (over `ℝ`), and for it the set of rational
+starts that reach `1` or `2` is not the trivial list. -/
+theorem classification_fails_of_family (γ ρ : ℚ) (N : ℕ) (hγ : 0 < γ)
+    (h : γ * (ρ + 2 * N + 3) < mu γ ρ N - 1)
+    (hint : ∀ j < N, ∃ z : ℤ, mu γ ρ j = z)
+    (hlist : ρ = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (ρ - 1) = ρ + 2) :
+    ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ IsIntegral ℤ lam ∧ M (γ : ℝ) (ρ : ℝ) N lam = 0 ∧
+      ¬ ∀ s : ℚ, ((∃ m : ℕ, (mirrorStep lam)^[m] (s : ℝ) = 1 ∨ (mirrorStep lam)^[m] (s : ℝ) = 2) ↔
+        (s = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (s - 1) = s + 2)) := by
+  have hγR : (0 : ℝ) < γ := by exact_mod_cast hγ
+  have hρR : (0 : ℝ) < ρ := pos_of_hits (hits_of_list 1 hlist)
+  have hR : (γ : ℝ) * ((ρ : ℝ) + 2 * N + 3) < mu (γ : ℝ) (ρ : ℝ) N - 1 := by
+    rw [← mu_ratCast]; exact_mod_cast h
+  obtain ⟨lam, h0, h1, hM⟩ := M_root_exists hγR hρR.le hR
+  have hintR : ∀ j < N, ∃ z : ℤ, mu (γ : ℝ) (ρ : ℝ) j = z := by
+    intro j hj
+    obtain ⟨z, hz⟩ := hint j hj
+    exact ⟨z, by rw [← mu_ratCast, hz]; norm_cast⟩
+  exact ⟨lam, h0, h1, isIntegral_of_M_root hintR hM, hM,
+    not_classified_of_root γ ρ N h0 hM (hits_of_list lam hlist)⟩
 
 /-! ### Quadratic multipliers -/
-
-/-- Let `T > 0`, `0 ≤ n * (3 * n - 2)` and let `lam > 0` be a root of `y ^ 2 - T * y + n`. Then
-`2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2)` reaches `n * (3 * n - 2) / T` after five steps of
-`mirrorStep lam`. -/
-theorem quadratic_address {T n lam : ℝ} (hT : 0 < T) (hn : 0 ≤ n * (3 * n - 2))
-    (hlam : 0 < lam) (hq : lam ^ 2 - T * lam + n = 0) :
-    (mirrorStep lam)^[5] (2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2))
-      = n * (3 * n - 2) / T := by
-  have hD : 0 < 3 * T ^ 2 + 2 * T - 3 * n + 2 := by
-    have hn' : n = T * lam - lam ^ 2 := by linarith
-    rw [hn']
-    nlinarith [sq_nonneg (2 * T - lam), sq_nonneg lam]
-  show (mirrorStep lam)^[2 + 3] _ = _
-  apply address_of_key 2 hlam (div_nonneg hn hT.le)
-  simp only [sum_range_succ, sum_range_zero]
-  have hTe : T * (n * (3 * n - 2) / T) = n * (3 * n - 2) := by field_simp
-  rw [div_mul_eq_mul_div, div_eq_iff hD.ne']
-  linear_combination (6 * n + 6 * T * lam - 4) * hq + 2 * hTe
-
-/-- Let `T n` be integers with `1 ≤ n` and let `lam > 0` be a root of `y ^ 2 - T * y + n`. Then
-the rational `x₀ = 2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2)` lies in `(2, 3)` and reaches
-`n * (3 * n - 2) / T` after five steps of `mirrorStep lam`. -/
-theorem quadratic_address_int {T n : ℤ} (hn : 1 ≤ n) {lam : ℝ} (hlam : 0 < lam)
-    (hroot : lam ^ 2 - T * lam + n = 0) :
-    let x0 : ℚ := 2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2)
-    (2 < x0 ∧ x0 < 3) ∧ (mirrorStep lam)^[5] (x0 : ℝ) = (n : ℝ) * (3 * n - 2) / T := by
-  intro x0
-  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hTR : (0 : ℝ) < T := by
-    by_contra h
-    push Not at h
-    nlinarith [mul_le_mul_of_nonneg_right h hlam.le]
-  have hdiscR : (4 : ℝ) * n ≤ (T : ℝ) ^ 2 := by nlinarith [sq_nonneg (2 * lam - T)]
-  have hnQ : (1 : ℚ) ≤ n := by exact_mod_cast hn
-  have hTQ : (0 : ℚ) < T := by exact_mod_cast hTR
-  have hdiscQ : (4 : ℚ) * n ≤ (T : ℚ) ^ 2 := by exact_mod_cast hdiscR
-  have hD : (2 : ℚ) * T < 3 * T ^ 2 + 2 * T - 3 * n + 2 := by linarith
-  have hT0 : (0 : ℚ) < 2 * T := by linarith
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · have : (0 : ℚ) < 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2) := div_pos hT0 (by linarith)
-    show (2 : ℚ) < 2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2)
-    linarith
-  · have : 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2) < (1 : ℚ) := by
-      rw [div_lt_one (by linarith)]; exact hD
-    show 2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2) < (3 : ℚ)
-    linarith
-  · have hcast : ((x0 : ℚ) : ℝ) = 2 + 2 * (T : ℝ) / (3 * T ^ 2 + 2 * T - 3 * n + 2) := by
-      simp only [x0]
-      push_cast
-      ring
-    rw [hcast]
-    exact quadratic_address hTR (mul_nonneg (by linarith) (by linarith)) hlam hroot
-
-/-- Let `T n` be integers with `1 ≤ n` and let `lam > 0` be a root of `y ^ 2 - T * y + n`. If
-`n * (3 * n - 2) / T` reaches `1` or `2` under `mirrorStep lam`, then the set of rational starts
-that reach `1` or `2` is not the trivial list. -/
-theorem quadratic_not_classified {T n : ℤ} (hn : 1 ≤ n) {lam : ℝ} (hlam : 0 < lam)
-    (hroot : lam ^ 2 - T * lam + n = 0)
-    (hreach : ∃ m : ℕ, (mirrorStep lam)^[m] ((n : ℝ) * (3 * n - 2) / T) = 1 ∨
-      (mirrorStep lam)^[m] ((n : ℝ) * (3 * n - 2) / T) = 2) :
-    ¬ ∀ s : ℚ, ((∃ m : ℕ, (mirrorStep lam)^[m] (s : ℝ) = 1 ∨ (mirrorStep lam)^[m] (s : ℝ) = 2) ↔
-      (s = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (s - 1) = s + 2)) := by
-  intro hall
-  obtain ⟨⟨hlo, hhi⟩, hx⟩ := quadratic_address_int hn hlam hroot
-  have hnt := not_trivial_of_two_lt_lt_three hlo hhi
-  obtain ⟨m, hm⟩ := hreach
-  have hA : ∃ m' : ℕ, (mirrorStep lam)^[m']
-      ((2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2) : ℚ) : ℝ) = 1 ∨
-      (mirrorStep lam)^[m'] ((2 + 2 * T / (3 * T ^ 2 + 2 * T - 3 * n + 2) : ℚ) : ℝ) = 2 := by
-    refine ⟨m + 5, ?_⟩
-    rw [Function.iterate_add_apply, hx]
-    exact hm
-  rcases (hall _).mp hA with h | h
-  · exact hnt.1 h
-  · exact hnt.2 h
 
 /-- Let `T n` be integers with `1 ≤ n` and `n + 2 ≤ T` such that `ρ = n * (3 * n - 2) / T` is on
 the trivial list. Then the root `lam ∈ (0, 1)` of `y ^ 2 - T * y + n` is an algebraic integer for
@@ -462,7 +448,7 @@ theorem quadratic_classification_fails (T n : ℤ) (hn : 1 ≤ n) (hT : n + 2 �
     · exact ⟨n, h0⟩
     · exact ⟨-T, by rw [h1]; push_cast; ring⟩
   obtain ⟨lam, hl0, hl1, hI, hM, hnot⟩ := classification_fails_of_family γ ρ 2
-    (div_pos hT0 h3) (div_pos (mul_pos (by linarith) h3) hT0) (by norm_num) hineq hint hlist
+    (div_pos hT0 h3) hineq hint hlist
   refine ⟨lam, hl0, hl1, ?_, hI, hnot⟩
   have hmu0 : mu (γ : ℝ) (ρ : ℝ) 0 = n := by rw [← mu_ratCast, h0]; norm_cast
   have hmu1 : mu (γ : ℝ) (ρ : ℝ) 1 = -T := by rw [← mu_ratCast, h1]; push_cast; ring
@@ -488,8 +474,7 @@ private theorem bSeq_two_step (p q r : ℤ) (j : ℕ) :
 
 /-- For integers `p q r` with `q ≠ 0`, in every field of characteristic zero,
 `mu (q * r) (p / q) j = r * bSeq p q r j`. -/
-private theorem mu_bridge_field {K : Type*} [Field K] [CharZero K] {p q r : ℤ} (hq : q ≠ 0)
-    (j : ℕ) :
+private theorem mu_bridge {K : Type*} [Field K] [CharZero K] {p q r : ℤ} (hq : q ≠ 0) (j : ℕ) :
     mu ((q : K) * r) ((p : K) / q) j = (r : K) * (bSeq p q r j : K) := by
   have hq' : (q : K) ≠ 0 := Int.cast_ne_zero.mpr hq
   induction j with
@@ -500,11 +485,6 @@ private theorem mu_bridge_field {K : Type*} [Field K] [CharZero K] {p q r : ℤ}
     rw [mu_succ, ih, bSeq_succ]
     push_cast
     ring
-
-/-- For integers `p q r` with `q ≠ 0`, `mu (q * r) (p / q) j = r * bSeq p q r j` in `ℝ`. -/
-theorem mu_bridge {p q r : ℤ} (hq : q ≠ 0) (j : ℕ) :
-    mu ((q : ℝ) * r) ((p : ℝ) / q) j = (r : ℝ) * (bSeq p q r j : ℝ) :=
-  mu_bridge_field hq j
 
 private theorem bSeq_step {p q r : ℤ} (hq : 1 ≤ q) (hr : 1 ≤ r) {j : ℕ}
     (hb : 8 ≤ bSeq p q r j) : bSeq p q r j + 4 * q ≤ bSeq p q r (j + 2) := by
@@ -585,7 +565,7 @@ private theorem family_ineq {K : Type*} [Field K] [LinearOrder K] [IsStrictOrder
   have hg : (p : K) + (2 * N + 3) * q + 2 ≤ (bSeq p q r N : K) := by
     exact_mod_cast bSeq_growth hp hq hr hN hN2 hne
   have hqp : (q : K) * r * ((p : K) / q) = r * p := by field_simp
-  rw [mu_bridge_field (by omega)]
+  rw [mu_bridge (by omega)]
   nlinarith [mul_le_mul_of_nonneg_left hg (by linarith : (0 : K) ≤ r)]
 
 /-- Let `p q r` be integers with `1 ≤ p`, `1 ≤ q`, `1 ≤ r`, and let `N ≥ 2` be even, outside
@@ -601,13 +581,15 @@ theorem integer_family_main (p q r : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 
   have hpR : (1 : ℝ) ≤ p := by exact_mod_cast hp
   have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  obtain ⟨⟨lam, h0, h1, hM⟩, hx0, hx1⟩ := M_root_exists (mul_pos (by linarith) (by linarith))
-    (div_pos (by linarith) (by linarith)) (by omega) (family_ineq hp hq hr hN hN2 hne)
+  have hρ : (0 : ℝ) ≤ (p : ℝ) / q := (div_pos (by linarith) (by linarith)).le
+  obtain ⟨lam, h0, h1, hM⟩ := M_root_exists (mul_pos (by linarith) (by linarith)) hρ
+    (family_ineq hp hq hr hN hN2 hne)
+  obtain ⟨⟨hx0, hx1⟩, haddr⟩ := address_of_root hρ h0 hM
   refine ⟨lam, h0, h1, isIntegral_of_M_root
-    (fun j _ => ⟨r * bSeq p q r j, by rw [mu_bridge hq0, Int.cast_mul]⟩) hM, hM, ?_⟩
+    (fun j _ => ⟨r * bSeq p q r j, by rw [mu_bridge (K := ℝ) hq0, Int.cast_mul]⟩) hM, hM, ?_⟩
   intro x0
   have hc : ((x0 : ℚ) : ℝ) = 2 + 2 * ((q : ℝ) * r) / (mu ((q : ℝ) * r) ((p : ℝ) / q) N - 1) := by
-    rw [mu_bridge hq0]
+    rw [mu_bridge (K := ℝ) hq0]
     simp only [x0]
     push_cast
     ring
@@ -617,25 +599,33 @@ theorem integer_family_main (p q r : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 
   · have : ((x0 : ℚ) : ℝ) < 3 := by rw [hc]; linarith
     exact_mod_cast this
   · rw [hc]
-    exact address_of_root (div_pos (by linarith) (by linarith)).le h0 hM
+    exact haddr
 
-/-- Under the hypotheses of `integer_family_main`, if `p / q` is on the trivial list, then some
-algebraic integer `lam ∈ (0, 1)` is a root of `M (q * r) (p / q) N` for which the set of rational
-starts that reach `1` or `2` is not the trivial list. -/
-theorem integer_family_classification_fails (p q r : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r)
+/-- Let `q r` be integers with `1 ≤ q`, `1 ≤ r`, let `N ≥ 2` be even, outside the case `N = 2`,
+`r = 1`, `p = 1`, `q ≤ 2`, and let `p / q` be on the trivial list. Then some algebraic integer
+`lam ∈ (0, 1)` is a root of `M (q * r) (p / q) N` for which the set of rational starts that reach
+`1` or `2` is not the trivial list. -/
+theorem integer_family_classification_fails (p q r : ℤ) (hq : 1 ≤ q) (hr : 1 ≤ r)
     (N : ℕ) (hN : Even N) (hN2 : 2 ≤ N) (hne : ¬ (N = 2 ∧ r = 1 ∧ p = 1 ∧ q ≤ 2))
     (hlist : (p : ℚ) / q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * ((p : ℚ) / q - 1) = (p : ℚ) / q + 2) :
     ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ IsIntegral ℤ lam ∧ M ((q : ℝ) * r) ((p : ℝ) / q) N lam = 0 ∧
       ¬ ∀ s : ℚ, ((∃ n : ℕ, (mirrorStep lam)^[n] (s : ℝ) = 1 ∨ (mirrorStep lam)^[n] (s : ℝ) = 2) ↔
         (s = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (s - 1) = s + 2)) := by
+  have hp : 1 ≤ p := by
+    have hpos : (0 : ℝ) < ((p : ℚ) / q : ℚ) := pos_of_hits (hits_of_list 1 hlist)
+    have hqR : (0 : ℝ) < q := by exact_mod_cast (show (0 : ℤ) < q by omega)
+    have hpR : (0 : ℝ) < p := by
+      push_cast at hpos
+      have := mul_pos hpos hqR
+      rwa [div_mul_cancel₀ _ hqR.ne'] at this
+    have : (0 : ℤ) < p := by exact_mod_cast hpR
+    omega
   have hq0 : q ≠ 0 := by omega
-  have hpQ : (1 : ℚ) ≤ p := by exact_mod_cast hp
   have hqQ : (1 : ℚ) ≤ q := by exact_mod_cast hq
   have hrQ : (1 : ℚ) ≤ r := by exact_mod_cast hr
   obtain ⟨lam, h0, h1, hI, hM, hnot⟩ := classification_fails_of_family ((q : ℚ) * r)
-    ((p : ℚ) / q) N (mul_pos (by linarith) (by linarith)) (div_pos (by linarith) (by linarith))
-    (by omega) (family_ineq hp hq hr hN hN2 hne)
-    (fun j _ => ⟨r * bSeq p q r j, by rw [mu_bridge_field hq0, Int.cast_mul]⟩) hlist
+    ((p : ℚ) / q) N (mul_pos (by linarith) (by linarith)) (family_ineq hp hq hr hN hN2 hne)
+    (fun j _ => ⟨r * bSeq p q r j, by rw [mu_bridge hq0, Int.cast_mul]⟩) hlist
   refine ⟨lam, h0, h1, hI, ?_, hnot⟩
   push_cast at hM
   exact hM

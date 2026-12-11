@@ -13,7 +13,7 @@ public statement: the upper endpoint comparison of the conjugate region, the rea
 the clause `= 1` of the face reduction starts the mirror-line reading, the value `σ lam` in the
 hypothesis of the face classification, the point reached from a start `u ≤ 0`, and the ratio
 `a / b` in the form of the face classification with the mirror-line classification as a
-hypothesis. -/
+hypothesis, and the point reached after `k` steps from a start on the trivial list. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -623,13 +623,13 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ (lam : ℝ) (k : ℕ) (u : ℝ), 0 < u → 4 * (-2) ^ k * (u - 1) = u + 2 →
+  Law R := ∀ (lam : ℝ) (k : ℕ) (u : ℝ), 4 * (-2) ^ k * (u - 1) = u + 2 →
     R.readout () ⟨lam, k⟩ u = 2
 
 /-- With the constant point `0`, the start `u = 2` with `k = 0` satisfies the relation. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have := h 0 0 2 two_pos (by norm_num)
+  have := h 0 0 2 (by norm_num)
   norm_num [rejected, realize] at this
 
 private theorem dependence : ObservationalDependence family actual := by
@@ -671,7 +671,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none

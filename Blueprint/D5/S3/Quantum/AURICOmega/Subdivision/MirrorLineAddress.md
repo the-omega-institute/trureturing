@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_
 
 For every real lam, every real u <= 0 and every n, the n-th iterate of mirrorStep lam at u is at most 0. A point s <= 0 is not above 2, so the reading takes the central step 2 / s - 1, and 2 / s <= 0 with the convention 2 / 0 = 0, so the image is at most -1. No hypothesis on lam is used, because the corner step never applies. The hypothesis u <= 0 cannot be dropped: for lam = 1 the start 3 goes to 1 after one step.
 
-**Theorem 1.4 (Positive solutions of the list relation reach 2).**
+**Theorem 1.4 (Solutions of the list relation reach 2).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_eq_two`
 
@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_
 
 *Commentary.*
 
-For every real lam, every natural number k and every real u > 0 with 4 (-2)^k (u - 1) = u + 2, the k-th iterate of mirrorStep lam at u is 2, and the orbit passes through points of (0, 2]. A positive solution with exponent k + 1 lies between 2/3 and 10/7, so the reading takes the central step, and the relation for 2 / u - 1 with exponent k is equivalent to the relation for u with exponent k + 1; induction on k. No hypothesis on lam is used, because the corner step never applies. The hypothesis u > 0 follows from the relation, whose only solution is u = (4c + 2) / (4c - 1) with c = (-2)^k, a positive number (hand derivation); the lemma is stated as it is used inside this module. This statement is used by the integral exceptions module to turn an endpoint on the trivial list into an endpoint that reaches 2.
+For every real lam, every natural number k and every real u with 4 (-2)^k (u - 1) = u + 2, the k-th iterate of mirrorStep lam at u is 2, and the orbit passes through points of (0, 2]. The relation gives 16 (u - 1)^2 <= (u + 2)^2, since ((-2)^k)^2 >= 1, hence u > 0. A positive solution with exponent k + 1 lies between 2/3 and 10/7, so the reading takes the central step, and the relation for 2 / u - 1 with exponent k is equivalent to the relation for u with exponent k + 1; induction on k. No hypothesis on lam is used, because the corner step never applies. Consequently every rational on the trivial list reaches 1 or 2 for every multiplier; the integral exceptions and conjugate transfer modules use this.
 
 **Theorem 1.5 (Which rational ratios reach 1 or 2).**
 

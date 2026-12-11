@@ -6,8 +6,8 @@ import Mathlib.RingTheory.Polynomial.RationalRoot
 /-! Source-realized audits of the mechanism of the integral exceptions module: the value of `mu`
 over the reals at rational parameters, the value of `M`, the point reached by the start `2 + x`
 and by the start at a root, the value of `M` in the root hypothesis of the integrality
-statement, and the value `mu γ ρ N` in the inequality of the existence of a root, over the reals
-and over the rationals. -/
+statement, and the value `mu γ ρ N` in the inequality of the existence of a root and of the
+failure of the classification, over the reals and over the rationals. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -281,13 +281,14 @@ private def rejected : Realization family :=
 abbrev arena : Arena where
   signature := family
   Law R := ∀ {γ ρ lam : ℝ} {N : ℕ}, 0 ≤ ρ → 0 < lam → M γ ρ N lam = 0 →
-    R.readout () ⟨γ, ρ, lam⟩ N = ρ
+    (0 < 2 * γ / (mu γ ρ N - 1) ∧ 2 * γ / (mu γ ρ N - 1) < 1) ∧ R.readout () ⟨γ, ρ, lam⟩ N = ρ
 
 /-- With the constant point `0`, `γ = -1`, `ρ = 1`, `N = 1` and the root `lam = 1` of
 `M (-1) 1 1 = y - 1` would give `0 = 1`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have := h (γ := -1) (ρ := 1) (lam := 1) (N := 1) zero_le_one one_pos (by norm_num [M, mu])
+  have := (h (γ := -1) (ρ := 1) (lam := 1) (N := 1) zero_le_one one_pos
+    (by norm_num [M, mu])).2
   norm_num [rejected, realize] at this
 
 private theorem dependence : ObservationalDependence family actual := by
@@ -331,7 +332,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
@@ -436,17 +437,16 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {γ ρ : ℝ} {N : ℕ}, 0 < γ → 0 < ρ → 1 ≤ N →
+  Law R := ∀ {γ ρ : ℝ} {N : ℕ}, 0 < γ → 0 ≤ ρ →
     γ * (ρ + 2 * N + 3) < R.readout () ⟨γ, ρ⟩ N - 1 →
-    (∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ M γ ρ N lam = 0) ∧
-      0 < 2 * γ / (mu γ ρ N - 1) ∧ 2 * γ / (mu γ ρ N - 1) < 1
+    ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧ M γ ρ N lam = 0
 
 /-- With the constant value `1000`, `γ = ρ = 1` and `N = 1` would give a positive root of
 `M 1 1 1 = y + 1`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨lam, hl0, -, hM⟩ := (h (γ := 1) (ρ := 1) (N := 1) one_pos one_pos le_rfl
-    (by norm_num [rejected, realize])).1
+  obtain ⟨lam, hl0, -, hM⟩ := h (γ := 1) (ρ := 1) (N := 1) one_pos zero_le_one
+    (by norm_num [rejected, realize])
   norm_num [M, mu] at hM
   linarith
 
@@ -490,7 +490,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "domain", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "domain", "arg", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
@@ -518,7 +518,7 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ (γ ρ : ℚ) (N : ℕ), 0 < γ → 0 < ρ → 1 ≤ N →
+  Law R := ∀ (γ ρ : ℚ) (N : ℕ), 0 < γ →
     γ * (ρ + 2 * N + 3) < R.readout () ⟨γ, ρ⟩ N - 1 →
     (∀ j < N, ∃ z : ℤ, mu γ ρ j = z) →
     (ρ = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (ρ - 1) = ρ + 2) →
@@ -534,7 +534,7 @@ theorem rejected_law : ¬ arena.Law rejected := by
     intro j hj
     obtain rfl : j = 0 := by omega
     exact ⟨1, by norm_num [mu]⟩
-  obtain ⟨lam, hl0, -, -, hM, -⟩ := h 1 1 1 one_pos one_pos le_rfl
+  obtain ⟨lam, hl0, -, -, hM, -⟩ := h 1 1 1 one_pos
     (by norm_num [rejected, realize]) hint (Or.inl rfl)
   norm_num [M, mu] at hM
   linarith
@@ -579,7 +579,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "domain", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "domain", "arg", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
