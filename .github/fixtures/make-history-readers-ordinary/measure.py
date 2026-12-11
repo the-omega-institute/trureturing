@@ -140,7 +140,7 @@ def prepare_mac_reports(out,row,plan,save,producer):
     if phase:
         assert phase==8 and identity['run']==os.environ['GITHUB_RUN_ID']
         previous=dict(identity,run='48630913602',controller='ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66',plan_artifact=16448425872)
-        assert identity['case']=='fixed_admission' and identity['revision']=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50'
+        assert identity['case']=='admission' and identity['revision']=='ae5b3f3378d350037850a84ce4aa2c61840fb29a'
         previous.update(case='restored_scribe',revision='746629bfd2222e7ce11e7a6e8a1cb0816b352354')
         inherited,removed = restore_checkpoint(tmp/'previous-preparation',previous,7,out,row)
         assert not (tmp/'previous-preparation/delta.tar.zst').exists()
@@ -554,7 +554,7 @@ def prepare(out, row, save):
 prepare(out,row,save)
 subprocess.run(['mise','-C','Meta/current-admission','install','http:trureturing-admission'],check=True)
 installed = subprocess.check_output(['mise','-C','Meta/current-admission','which','trureturing-admission','--tool','http:trureturing-admission'],text=True).strip()
-assert '/0.1.0-alpha.37.pr.381/' in installed and os.access(installed,os.X_OK)
+assert '/0.1.0-alpha.34.pr.392/' in installed and os.access(installed,os.X_OK)
 row['selected_admission'] = dict(path=installed,native=disk_digest(Path(installed)),managed=disk_digest(Path(installed).parent/'managed/StrataLint.dll'))
 save()
 started=time.monotonic()
