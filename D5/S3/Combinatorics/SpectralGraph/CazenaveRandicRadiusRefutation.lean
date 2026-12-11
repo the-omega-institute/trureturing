@@ -6,6 +6,7 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/SpectralGraph/CazenaveRandicRadiusRefutation.claim; result=D5/S3/Combinatorics/SpectralGraph/CazenaveRandicRadiusRefutation.result; claim=D5/S3/Combinatorics/SpectralGraph/CazenaveRandicRadiusRefutation.claim
    digest: A depth-four 27-ary tree refutes Cazenave Table 1 row 39. -/
 
+import D5.S3.Combinatorics.Graph.Distances.TreeGraft
 import D5.S3.Combinatorics.SpectralGraph.CazenaveRandicSpectralBound
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.BigOperators
@@ -578,26 +579,11 @@ section Relabel
 variable {V W : Type*} [Fintype V] [Fintype W]
 variable {G : SimpleGraph V} {H : SimpleGraph W}
 
-omit [Fintype V] [Fintype W] in
-private theorem edist_map_le (e : G ≃g H) (u v : V) :
-    H.edist (e u) (e v) ≤ G.edist u v := by
-  rw [G.edist_eq_sInf]
-  apply le_sInf
-  rintro _ ⟨p, rfl⟩
-  change H.edist (e.toHom u) (e.toHom v) ≤ (p.length : ℕ∞)
-  simpa only [SimpleGraph.Walk.length_map] using H.edist_le (p.map e.toHom)
-
-omit [Fintype V] [Fintype W] in
-private theorem edist_iso (e : G ≃g H) (u v : V) :
-    H.edist (e u) (e v) = G.edist u v := by
-  apply le_antisymm (edist_map_le e u v)
-  simpa only [RelIso.symm_apply_apply] using edist_map_le e.symm (e u) (e v)
-
 private theorem radius_iso (e : G ≃g H) : H.radius = G.radius := by
   have he (u : V) : H.eccent (e u) = G.eccent u := by
     change (⨆ v, H.edist (e u) v) = ⨆ v, G.edist u v
     rw [← e.toEquiv.iSup_comp (g := H.edist (e u))]
-    exact iSup_congr (edist_iso e u)
+    exact iSup_congr (fun v => (OmegaMath.TreeGraft.edist_iso e u v).symm)
   change (⨅ u, H.eccent u) = ⨅ u, G.eccent u
   rw [← e.toEquiv.iInf_comp (g := H.eccent)]
   exact iInf_congr he
