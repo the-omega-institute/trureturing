@@ -35,6 +35,36 @@ internal sealed class QuaternionBlochNoncentralDocument : IScribeDocumentDefinit
                         "from the interior also drives T to zero."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("fixed-pair-trace-minimum"),
+                DeclarationHandle.Create(Owner + ".fixed_pair_trace_isLeast_and_eq"),
+                H("Minimum raw trace for a fixed ordered pair"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix strict pure imaginary filters w₁ and w₂, with w₂ acting first. " +
+                        "Write c = 1 − w₁w₂, s = w₁ + w₂ and m = s c⁻¹. Then the least real output " +
+                        "trace before normalization over inputs in the closed unit Bloch ball is " +
+                        "(‖c‖ − ‖s‖)². The least trace is attained. An input x attains it precisely " +
+                        "if s = 0, or if ‖x‖ = 1 and xyz(m) = −‖m‖ rotate(c,x).")),
+                    Paragraph(Text(
+                        "Quaternion conjugation preserves input norm. After the rotation, " +
+                        "the trace denominator has one linear term in the rotated input. " +
+                        "The Cauchy–Schwarz inequality gives the least value in the direction " +
+                        "opposite to the outgoing axis. Applying the inverse rotation realizes it."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("fixed-pair-trace-axis-cases"),
+                DeclarationHandle.Create(Owner + ".fixed_pair_axis_cases"),
+                H("All minimizing inputs and the zero axis"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "With the same strict ordered pair, the outgoing axis xyz(m) vanishes " +
+                        "exactly when s = 0. In that case every input in the closed ball attains " +
+                        "the minimum. If s ≠ 0, the unique minimizing input is the inverse rotation " +
+                        "of (−‖m‖)⁻¹ xyz(m), which has unit norm."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("outgoing-on-input"),
                 DeclarationHandle.Create(Owner + ".outgoing_on_input"),
                 H("Normalized ordered action with a positive trace"),
