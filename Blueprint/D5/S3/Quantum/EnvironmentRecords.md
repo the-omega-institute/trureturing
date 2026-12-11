@@ -608,6 +608,16 @@ If all four branches satisfy s≤ηp, the largest deterministic score is (2+√(
 
 Put c=√(η(2−η)). For 0<η<1 and at most k branches with s>ηp, the score is at most (2+c)/3+k(1−c)/12. When k≥1, equality requires an orthonormal two-qubit Choi basis with k maximally entangled vectors and concurrence c on every other vector. The bound is attained for k=2. For k=1 it is attained exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector completing three maximally entangled vectors is itself maximally entangled. The exact score in the strict regimes remains open. The proof is in request #1354.
 
+## Finite calibration by maximally imaginary probes
+
+Tong, Zheng, Wu and Wu study freezing of unified conjugate divergence under real channels. At its maximum the output support is orthogonal to its complex conjugate. Preserving this property for every pure maximizer is equivalent to scalar symmetric Kraus cross-products. Diagonalizing their Kraus Gram matrix identifies the preserving channels with real orthogonal multiplications.
+
+Two explicit pure probes certify this property for square qutrit channels and force an orthogonal conjugation. The probes leave a single traceless direction in the symmetric Kraus products. The determinant-square identity and trace preservation exclude that direction. Pinching onto one probe's real plane gives the one-probe counterexample.
+
+For input dimension d and output dimension at least 2d−2, the sharp count is the ceiling of half the dimension of the traceless real symmetric d-by-d matrices. Pairs of test directions span that space, and a channel with two orthogonal output flags defeats any smaller test family. The Tong et al. Library entry gives both proofs and the classical Hurwitz–Radon attribution for Kraus rank. Request #1986 records the formalization target.
+
+For the source's block-pure X-state tests, block pinching refutes the full-channel unitarity conclusion in dimensions with more than one block. The exact replacement is an orthogonal block permutation composed with multiplication of each off-block matrix entry by a real Gram correlation. The source tests determine the within-block action and leave these correlations undetermined.
+
 ## Global optimality of recursive geometric erasure in nonrotating BTZ
 
 Chakraborty, Kibe, Mukhopadhyay and Pinochet conjectured that the recursive retained-length infimum gives the unrestricted geometric erasure supremum. At leading order in nonrotating continuum BTZ, the supremum with at most m gaps is C−Pₘ(C−L₁) for every positive circumference and temperature and every integer m at least one. Here L₁ is the one-gap threshold and Pₘ is the disk-rule infimum for m final intervals.
