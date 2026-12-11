@@ -9,7 +9,7 @@ internal sealed class LudersEquatorialStrengthDocument : IScribeDocumentDefiniti
     private const string Prefix = "D5/S3/Quantum/Measurement/Instruments/LudersEquatorialStrength.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two calibrated equatorial preparations determine the full sequential readout law of an unbiased Z Lüders instrument followed by a common unknown unitary and a fixed rank-one orthogonal projector.",
+        "In the binary unbiased Lüders qubit model with a known Z axis, one unknown post-unitary shared by both first outcomes and all inputs within each realization, and the same fixed rank-one orthogonal projector across realizations, the calibrated +X and +Y preparation tables determine the joint law of both outcomes on the equatorial disk.",
         H("Equatorial Lüders strength"),
         Blocks(
             Node("root-effect", "Calibrated first effects", Root(),

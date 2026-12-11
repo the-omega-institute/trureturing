@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Two calibrated equatorial preparations determine the full sequential readout law of an unbiased Z Lüders instrument followed by a common unknown unitary and a fixed rank-one orthogonal projector.
+In the binary unbiased Lüders qubit model with a known Z axis, one unknown post-unitary shared by both first outcomes and all inputs within each realization, and the same fixed rank-one orthogonal projector across realizations, the calibrated +X and +Y preparation tables determine the joint law of both outcomes on the equatorial disk.
 
 **Theorem 1.1 (Calibrated first effects).**
 
