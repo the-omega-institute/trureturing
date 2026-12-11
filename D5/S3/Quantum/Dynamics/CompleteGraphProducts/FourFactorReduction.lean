@@ -35,7 +35,7 @@ private theorem phase_scale_time (t r : ℝ) (e : ℂ) :
   push_cast
   ring_nf
 
-private theorem tensor_complete_step {V S : Type} [Fintype V] [DecidableEq V] [Fintype S]
+theorem tensor_complete_step {V S : Type} [Fintype V] [DecidableEq V] [Fintype S]
     (G : SimpleGraph V) (P : S → Matrix V V ℂ) (e : S → ℂ)
     (hs : ∑ s, P s = 1) (he : ∀ s, G.adjMatrix ℂ * P s = e s • P s)
     (d : ℕ) (u : V × Fin (d + 1)) (t : ℝ) :
@@ -498,7 +498,7 @@ theorem listSpectrum_perm {as bs : List ℕ} (h : as.Perm bs) :
   | swap a b l => exact spectralStep_comm _ _ _
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
-private theorem complete_eq_listSpectrum (a : ℕ) (u : Fin (a + 1)) :
+theorem complete_eq_listSpectrum (a : ℕ) (u : Fin (a + 1)) :
     amplitude (complete a) u = listSpectrum [a] := by
   funext t
   rw [complete_amplitude]
