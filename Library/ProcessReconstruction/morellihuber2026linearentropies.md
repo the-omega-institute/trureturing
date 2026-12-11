@@ -84,6 +84,36 @@ inequalities with $\tau_{AB}=0$ and $F=2/5$.
 [Rank-one source](https://arxiv.org/html/2507.18278v1#Thmproposition11) ·
 [Rational certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7616191008)
 
+## Exact limiting profiles at vanishing singleton purities
+
+Write $p_S$ for the purity on cut $S$ of a five-party pure state,
+including the purifier of the original four parties. As all five
+singleton purities tend to zero, the possible limiting pair purities
+are exactly the nonnegative vectors with
+\[
+\sum_{i<j}\sqrt{p_{ij}}\le 1.
+\]
+The corresponding face of the closed convex hull is the simplex
+$\sum_{i<j}p_{ij}\le 1$. The same characterization applies to
+$n=2k$ or $2k+1$ pure parties for $k\ge2$, after setting all nonempty
+cut purities of size less than $k$ to zero and taking one coordinate
+per cut of size $k$ up to complementation.
+
+Fix a positive spectral cutoff on each retained marginal. For
+overlapping cuts, the norm of the product of their spectral
+projections is bounded by the operator norm of the state on the
+intersection times the inverse cutoff squared. For disjoint
+distinct cuts in the odd-party case, the remaining singleton
+gives the same upper bound on the expectation of the product.
+These bounds make the projected state vectors asymptotically
+orthogonal. The sum of the retained spectral masses is then at
+most one in the limit. Removing the cutoff gives the square-root
+constraint. To realize an allowed profile, superpose locally
+labelled products of GHZ states with branch weights equal to
+the square roots of the target coordinates. The all-party GHZ
+branch absorbs the remaining weight.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1977#issuecomment-7619663853)
+
 ## Pure-cut faces
 
 For pure states, the face at purity one on a specified cut is the
