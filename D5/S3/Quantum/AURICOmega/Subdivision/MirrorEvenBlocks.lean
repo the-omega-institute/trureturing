@@ -372,7 +372,6 @@ theorem evenWord_not_rational {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
   have := back_le_of_evenWord hl hρ0' hρ2' hw hC'
   linarith
 
-
 /-! ### Words read off an orbit -/
 
 /-- The word of the first `m` steps of the orbit of `t`: `true` for a corner step. -/

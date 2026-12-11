@@ -108,7 +108,9 @@ internal sealed class MirrorEvenBlocksDocument : IScribeDocumentDefinition
                         "The word is even: for lam = 2, l = Z C and rho = 1/6 the reading is 24/37 > 12/19. " +
                         "0 <= rho: for lam = 30/17, l = C Z Z C and rho = -10 the reading is 98/15 > 24/5. " +
                         "rho <= 2: for lam = -50/23, the same word and rho = 10 the reading is 142/25 > 56/15. " +
-                        "The strict inequality back 1 rho l < r: for lam = 1, l = C and rho = 1 the reading is 3 = back 1 rho l."))),
+                        "The strict inequality back 1 rho l < r: for lam = 1, l = C and rho = 1 the reading is 3 = back 1 rho l. " +
+                        "A rational r: for lam = 2 - sqrt 2, whose conjugate 2 + sqrt 2 has modulus above 1, l = C and rho = 1 the reading is the real number 3 + sqrt 2 / 2, above back 1 rho l = 3. " +
+                        "A rational rho: for the same lam and word, the real start rho = 2 - sqrt 2 in [0, 2] reads 3, while back 1 rho l = 4 - sqrt 2 < 3."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-even-odd-block"),
@@ -130,6 +132,8 @@ internal sealed class MirrorEvenBlocksDocument : IScribeDocumentDefinition
                         "lam < 1: for lam = 1 + sqrt 2 the orbit 3, 1 + sqrt 2, 1; also lam = 1 with 3, 1. " +
                         "0 < lam: for lam = -1 the orbit 3, -1 has one corner step. " +
                         "A rational end point: for lam = 2 - sqrt 2, q = 28/13 and n = 1 the end point (4 - 2 sqrt 2) / 13 is irrational and there is one corner step before it. " +
+                        "A corner step before n: for q = 1 and n = 0 the end point is 1, and no pair a < c < 0 exists. " +
+                        "A rational start: for lam = 2 - sqrt 2 the real start 3 + sqrt 2 / 2 reaches 1 after one corner step. " +
                         "rho_n <= 2: for lam = (sqrt 26 - 1) / 5, a root of 5 x^2 + 2 x - 5 whose other root is about -1.22, the orbit 4, (2 sqrt 26 - 2) / 5, (sqrt 26 - 4) / 5, sqrt 26 + 3, 5 returns to the rational 5 after four steps with corner steps at the indices 0 and 3 only, so there is no admissible pair. " +
                         "This multiplier is not an algebraic integer; whether the bound rho_n <= 2 is needed for algebraic integers is not decided.")),
                     Paragraph(Text(
@@ -140,7 +144,7 @@ internal sealed class MirrorEvenBlocksDocument : IScribeDocumentDefinition
                         "For an algebraic integer 0 < lam < 1, Kronecker's theorem (NumberField.Embeddings.pow_eq_one_of_norm_le_one in the pinned library) gives an embedding sigma with |sigma(lam)| > 1, since lam is nonzero and not a root of unity. " +
                         "A rational start off the trivial list q = 1, 4 (-2)^k (q - 1) = q + 2 whose orbit reaches 1 or 2 takes a corner step: an orbit without corner steps does not depend on the multiplier, and the frozen mirrorStep_hits_iff of MirrorLineAddress at multiplier 0 leaves only the trivial list. " +
                         "For lam <= 0 the same frozen theorem leaves only the trivial list. " +
-                        "Hence every non-trivial rational address of an algebraic integer lam < 1 contains two consecutive corner steps separated by an odd number of central steps; in particular it has at least two corner blocks, with b = a + 1 a central step between them.")),
+                        "Hence every non-trivial rational address of an algebraic integer lam < 1 contains two consecutive corner steps separated by an odd number of central steps; in particular it has at least two corner blocks, and the step a + 1 between them is central.")),
                     Paragraph(Text(
                         "Not claimed. The statement that every non-trivial address of an algebraic integer in (0, 1) forces a real conjugate greater than 1 remains open. " +
                         "This module shows that an address needs two consecutive corner steps separated by an odd number of central steps, which in particular gives at least two corner blocks. " +
