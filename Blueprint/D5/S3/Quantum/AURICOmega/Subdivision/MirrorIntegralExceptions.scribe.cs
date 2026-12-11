@@ -132,7 +132,7 @@ internal sealed class MirrorIntegralExceptionsDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text(
                         "Let gamma, rho be rational and let lam > 0 be a real root of M gamma rho N. If rho reaches 1 or 2 under mirrorStep lam, then the rational starts that reach 1 or 2 are not exactly the trivial list. " +
-                        "A start that reaches 1 or 2 is positive, so rho > 0. The start s = 2 + 2 gamma / (mu_N - 1) of the address at a root is rational, above 2, and reaches rho, hence reaches 1 or 2. Numbers on the trivial list are at most 2, because the relation gives 16 (s - 1)^2 <= (s + 2)^2; so s is not on the list. " +
+                        "A start that reaches 1 or 2 is positive, so rho > 0. The start s = 2 + 2 gamma / (mu_N - 1) of the address at a root is rational, above 2, and reaches rho, hence reaches 1 or 2. Numbers on the trivial list are at most 2: a point on the list reaches 1 or 2 for every multiplier, while under the multiplier 0 a point above 2 goes to 0 and then stays non-positive; so s is not on the list. " +
                         "No inequality, no sign of gamma, no integrality and no bound lam < 1 is used. When the classification holds for lam, as for the multipliers of the frozen classification theorems, the hypothesis on rho must therefore fail.")),
                     Paragraph(Text(
                         "Quadratic instance. For integers T != 0 and n, gamma = T / (3n - 2), rho = n (3n - 2) / T and N = 2 give mu_0 = n and mu_1 = -T, so M = y^2 - T y + n, and s = 2 + 2T / (3T^2 + 2T - 3n + 2). So for a positive root lam of y^2 - T y + n, if n (3n - 2) / T reaches 1 or 2, the classification fails for lam. With T > 0 the endpoint n (3n - 2) / T is non-negative, and by the address at a root this s lies in (2, 3) and reaches rho in five steps. These coefficient computations are hand derivations from the recursion and are not compiled."))),
@@ -152,7 +152,7 @@ internal sealed class MirrorIntegralExceptionsDocument : IScribeDocumentDefiniti
                         "The hypothesis gamma > 0 is needed: (gamma, rho, N) = (-1, 1, 0) satisfies the other hypotheses and M = 1 has no root. The inequality is needed: (gamma, rho, N) = (1, 1, 2) satisfies the other hypotheses and M = y^2 - y + 1 has no real root. The integrality hypothesis is used only for the conclusion that lam is an algebraic integer: (3/2, 1, 2) satisfies the other hypotheses, M = y^2 - (15/4) y + 3/2, the root (15 - sqrt 129) / 8 of 4y^2 - 15y + 6 lies in (0, 1) and is not an algebraic integer, and the classification still fails for it by the previous theorem. These are exact hand computations and are not compiled.")),
                     Paragraph(Text(
                         "Degree and conjugates (hand derivation, not compiled). On the unit circle |gamma (rho + 2 (y + ... + y^N) + 3 y^(N+1))| <= gamma (rho + 2N + 3) < mu_N - 1, so by Rouche's theorem (3 gamma y + 1) M has exactly N zeros in the open unit disc and none on the circle. " +
-                        "If gamma < 1/3, all N roots of M are in the open disc and |M(0)| < 1, which contradicts M(0) = rho gamma being a positive integer; gamma = 1/3 would put the zero -1 on the circle. Hence gamma > 1/3 and M has exactly one root outside the closed disc, a real number above 1. " +
+                        "If gamma < 1/3, all N roots of M are in the open disc and |M(0)| < 1, which contradicts M(0) = rho gamma being a positive integer; gamma = 1/3 would put the zero -1 on the circle. Hence gamma > 1/3 and M has exactly one root outside the closed disc; it is real because it is unpaired, and it is above 1 because M is monic and M(1) < 0 by the identity at y = 1. " +
                         "A monic integer factor of M with all roots in the open disc would have constant term 0, but M(0) != 0; so M is irreducible over Q, lam has degree exactly N, and exactly one conjugate of lam lies outside the closed unit disc, a Pisot number. In particular the integer family gives multipliers of every even degree."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -196,7 +196,7 @@ internal sealed class MirrorIntegralExceptionsDocument : IScribeDocumentDefiniti
                         "The induction step uses bSeq (j + 2) >= bSeq j + 4 q when bSeq j >= 8.")),
                     Paragraph(Text(
                         "The exception is exact. For (p, q, r, N) = (1, 1, 1, 2), bSeq 2 = 5 < 10 and M = y^2 - y + 1, which has no real root; for (1, 2, 1, 2), bSeq 2 = 16 < 17 and M = (y - 1)^2, whose only root is 1. " +
-                        "The positivity hypotheses are needed: bSeq 2 is -4 at (p, q, r) = (0, 1, 1), 0 at (1, 0, 1) and 2 at (1, 1, 0), each below p + 7q + 2. " +
+                        "The positivity hypotheses are needed. At N = 2, bSeq 2 is -4 at (p, q, r) = (0, 1, 1) and 2 at (1, 1, 0), below p + 7q + 2 = 9 and 10, and neither triple is in the excluded case. For q, (p, q, r, N) = (1, 0, 1, 4) is outside the excluded case and bSeq 4 = 0 < 3 = p + 11q + 2. " +
                         "These are exact hand computations and are not compiled."))),
                 DescribeRole.Theorem),
             Describe.Lean(

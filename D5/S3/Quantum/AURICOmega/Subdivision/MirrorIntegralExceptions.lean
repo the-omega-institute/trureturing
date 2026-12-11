@@ -347,20 +347,27 @@ private theorem pos_of_hits {lam ρ : ℝ}
   have := iterate_nonpos lam h0 m
   rcases hm with h | h <;> rw [h] at this <;> norm_num at this
 
-/-- A rational on the trivial list is at most `2`. -/
+/-- A rational on the trivial list is at most `2`: under the multiplier `0` a point above `2`
+goes to `0` and stays non-positive, while a point on the list reaches `2`. -/
 private theorem list_le_two {s : ℚ} (hlist : s = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (s - 1) = s + 2) :
     s ≤ 2 := by
   rcases hlist with rfl | ⟨k, hk⟩
   · norm_num
-  · have h4 : ((-2 : ℚ) ^ k) ^ 2 = 4 ^ k := by
-      rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    have hc : (1 : ℚ) ≤ ((-2) ^ k) ^ 2 := by
-      rw [h4]; exact one_le_pow₀ (by norm_num)
-    have hsq : 16 * (s - 1) ^ 2 ≤ (s + 2) ^ 2 := by
-      rw [← hk]; nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg (s - 1))]
-    by_contra h2
+  · by_contra h2
     push Not at h2
-    nlinarith [mul_pos (sub_pos.mpr h2) (show (0 : ℚ) < 5 * s - 2 by linarith)]
+    have h2R : (2 : ℝ) < s := by exact_mod_cast h2
+    have h := iterate_eq_two 0 k (s : ℝ) (by exact_mod_cast hk)
+    cases k with
+    | zero =>
+      rw [Function.iterate_zero, id] at h
+      linarith
+    | succ k =>
+      rw [Function.iterate_succ_apply] at h
+      have hstep : mirrorStep 0 (s : ℝ) = 0 := by
+        simp [mirrorStep, h2R]
+      rw [hstep] at h
+      have := iterate_nonpos 0 (le_refl (0 : ℝ)) k
+      linarith
 
 /-! ### Rational parameters -/
 
