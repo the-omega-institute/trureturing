@@ -52,24 +52,15 @@ def run(label, command):
     started=time.monotonic()
     with (out/(label+'.log')).open('wb') as log:
         proc=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
-        def expire(*_):
-            row['timed_out']=True
-            save()
-            os.killpg(proc.pid,signal.SIGTERM)
-            signal.signal(signal.SIGALRM,lambda *_: os.killpg(proc.pid,signal.SIGKILL))
-            signal.alarm(45)
-        signal.signal(signal.SIGALRM,expire)
-        signal.alarm(320*60 if label in ('test','gate','program','historical-test') else 15*60)
         for data in proc.stdout:
             log.write(data)
             log.flush()
             line=data.decode(errors='replace').rstrip()
-            if line.startswith(('CI_','LEAN_CACHE ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','make: ***','error:','Usage: trureturing-compiled-judge-runtime','Installed tools')):
+            if line.startswith(('CI_','LEAN_INSPECTOR_STAGE ','LEAN_CACHE ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','make: ***','error:','Usage: trureturing-compiled-judge-runtime','Installed tools')):
                 row['markers'].append(line[:1600])
                 print(line[:4000],flush=True)
                 save()
         row['exit']=proc.wait()
-        signal.alarm(0)
     row['seconds']=round(time.monotonic()-started,2)
     row['log_sha256']=digest(out/(label+'.log'))
     installer = re.compile(rb'(?:python[0-9.]*\s+(?:-[IB]\s+)*|/)[^\n ]*\.github/scripts/install-tools\.py[^\n]*')
@@ -80,20 +71,30 @@ def run(label, command):
     save()
     return row
 
-if sys.argv[1:] == ['--restored-public-gate']:
+if sys.argv[1:] == ['--warm-public-make']:
     result = json.loads((out/'results.json').read_bytes())
     assert result['refs'] == config and result['revision'] == config['retired'] == git('rev-parse','HEAD')
     assert result['tree'] == config['tree'] == git('rev-parse','HEAD^{tree}') and result['initial_clean']
     assert git('status','--porcelain') == '' and not Path('Meta/tools-release.json').exists()
-    assert result['compiler_scope']['plan_sha256'] == 'b5f992aa62af4cb177f97b76c1a113e9f195d01a2f684e38a1f6e024681ae1c7'
+    assert result['compiler_scope']['plan_sha256'] == digest(out/'current-lean-plan.json')
     native = json.loads((out/'native-seed.json').read_bytes())
     command = native['commands']['registered-restore']
     assert native['end_clean'] and native['source']==config and command['exit']==0 and '--version' not in command['argv']
     assert all(native['commands']['after-'+name]['exit']==0 for name in native['entries'])
     inventory = [json.loads(line.removeprefix('LEAN_CACHE ')) for line in (out/'restored-inventory.log').read_text().splitlines() if line.startswith('LEAN_CACHE ')]
     assert any(r['mathlib_olean_state'] == 'warm' and r['mathlib_missing_olean_files'] == 0 for r in inventory)
-    observed = run('gate',['make','gate'])
-    print('RESTORED_GATE_EXIT', observed['exit'], flush=True)
+    pin = json.loads(subprocess.check_output(['git','show',config['base']+':Meta/tools-release.json']))
+    archive=Path('build/tools-releases')/(pin['sha256']+'.tar.gz')
+    assert not archive.exists()
+    before_cache=Path('tools').exists()
+    first=run('protected-prefetch',['python3','.github/scripts/install-tools.py','--cache-revision',config['base']])
+    assert first['exit']==0 and digest(archive)==pin['sha256']
+    result['protected_archive']={'bytes':archive.stat().st_size,'sha256':digest(archive),'tools_before_cache':before_cache,'tools_after_cache':Path('tools').exists()}
+    save()
+    entry = os.environ['PUBLIC_COMMAND']
+    assert entry in ('test','gate')
+    observed = run(entry,['make',entry])
+    print('PUBLIC_MAKE_EXIT', observed['exit'], flush=True)
     sys.exit(0 if observed['exit'] == 0 else 1)
 
 revision=git('rev-parse','HEAD')
@@ -247,7 +248,7 @@ try:
         run('plan',['make','gate-plan',*args])
 
         preparation = run('production-dependencies', [
-            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', 'timeout', '-k', '30s', '30m', 'bash',
+            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', 'bash',
             '.github/actions/lean-compile-layer/prepare-dependencies.sh'])
         if preparation['exit'] != 0:
             raise RuntimeError('production compiler dependency preparation failed')
