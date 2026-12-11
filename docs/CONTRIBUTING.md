@@ -666,6 +666,8 @@ offline. Package analyzers come from the API's locked build. Release resource
 generation uses its separate full-corpus path.
 
 Keep each PR focused. [Current policy](../CLAUDE.md#75-base-判官永久禁令与-sl-030-边界)
+
+After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
 permits a coherent PR to include both content and its checking rules. FILEMAP
 still selects each path's required checks; mixed scope waives none. Different
 classifications for `README.md` and this guide do not themselves require

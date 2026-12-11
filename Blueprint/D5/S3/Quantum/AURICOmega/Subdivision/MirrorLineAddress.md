@@ -44,7 +44,19 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_
 
 For every real lam, every real u <= 0 and every n, the n-th iterate of mirrorStep lam at u is at most 0. A point s <= 0 is not above 2, so the reading takes the central step 2 / s - 1, and 2 / s <= 0 with the convention 2 / 0 = 0, so the image is at most -1. No hypothesis on lam is used, because the corner step never applies. The hypothesis u <= 0 cannot be dropped: for lam = 1 the start 3 goes to 1 after one step.
 
-**Theorem 1.4 (Which rational ratios reach 1 or 2).**
+**Theorem 1.4 (Solutions of the list relation reach 2).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_eq_two`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_eq_two` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every real lam, every natural number k and every real u with 4 (-2)^k (u - 1) = u + 2, the k-th iterate of mirrorStep lam at u is 2, and the orbit passes through points of (0, 2]. The relation gives 16 (u - 1)^2 <= (u + 2)^2, since ((-2)^k)^2 >= 1, hence u > 0. A positive solution with exponent k + 1 lies between 2/3 and 10/7, so the reading takes the central step, and the relation for 2 / u - 1 with exponent k is equivalent to the relation for u with exponent k + 1; induction on k. No hypothesis on lam is used, because the corner step never applies. Consequently every rational on the trivial list reaches 1 or 2 for every multiplier; the integral exceptions and conjugate transfer modules use this.
+
+**Theorem 1.5 (Which rational ratios reach 1 or 2).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.mirrorStep_hits_iff`
 
@@ -62,7 +74,7 @@ The statement holds for every rational q, with no sign hypothesis. The embedding
 
 Two strengthenings are not proved here. Rationals could be replaced by the elements of Q(lam) fixed by sigma; the region argument applies to them, but the linearization step uses rational arithmetic and is not proved for that set. Versions of the mirror-line and face theorems over an arbitrary ordered field would need the readings themselves to be defined over that field; the module defines them over R only.
 
-**Definition 1.5 (The backward reading on a face).**
+**Definition 1.6 (The backward reading on a face).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.faceStep`
 
@@ -74,7 +86,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.faceStep
 
 faceStep theta P takes the corner step at the first coordinate of P that is at least the sum of the other two, in the order x, y, z: it subtracts the other two from that coordinate and multiplies them by theta. If no coordinate qualifies it takes the central step (x, y, z) -> (x + y - z, y + z - x, z + x - y). The subdivision with constant lam uses theta = 1 / lam.
 
-**Definition 1.6 (Vertex directions).**
+**Definition 1.7 (Vertex directions).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsVertex`
 
@@ -86,7 +98,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsVertex
 
 IsVertex P holds when two of the three coordinates of P vanish.
 
-**Definition 1.7 (The centre direction).**
+**Definition 1.8 (The centre direction).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsCentre`
 
@@ -98,7 +110,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.IsCentre
 
 IsCentre P holds when the three coordinates of P are equal.
 
-**Theorem 1.8 (The face reading on a mirror line follows the mirror-line reading).**
+**Theorem 1.9 (The face reading on a mirror line follows the mirror-line reading).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_mirror`
 
@@ -114,7 +126,7 @@ The directions (u, v, v), (v, u, v) and (v, v, u) with u = t v and u, v > 0 are 
 
 Both positivity hypotheses on a and b are used. The hypothesis lam > 0 keeps the coordinates positive along the orbit; the necessity of lam > 0 for the classification is shown in the next node.
 
-**Theorem 1.9 (From the mirror-line classification at one ratio to the face form).**
+**Theorem 1.10 (From the mirror-line classification at one ratio to the face form).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_of_mirror_hits_iff`
 
@@ -128,7 +140,7 @@ Let lam > 0, let a > 0 and b > 0 be real with a / b = q rational, and let P be o
 
 The mirror-line classification is assumed only at the single rational q = a / b, so any theorem that classifies the rational starts under some hypothesis on lam gives a face form by this lemma; the face classification below and the face form of the conjugate-disc module are obtained this way. None of the hypotheses a > 0, b > 0 and lam > 0 can be dropped: the three examples for these hypotheses in the next node use a lam that satisfies the hypotheses of the mirror-line classification, so the assumption on q holds there, and the conclusion fails.
 
-**Theorem 1.10 (Which mirror-line directions of a face with rational ratio have a finite address).**
+**Theorem 1.11 (Which mirror-line directions of a face with rational ratio have a finite address).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff`
 
@@ -153,6 +165,7 @@ The hypothesis a > 0 cannot be dropped: (0, b, b) reaches the vertex (0, 0, b / 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_mirror`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.face_hits_iff_of_mirror_hits_iff`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_eq_two`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.iterate_nonpos`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.mirrorStep`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorLineAddress.mirrorStep_hits_iff`

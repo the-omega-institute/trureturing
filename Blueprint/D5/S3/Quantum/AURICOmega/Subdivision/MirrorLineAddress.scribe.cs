@@ -66,6 +66,19 @@ internal sealed class MirrorLineAddressDocument : IScribeDocumentDefinition
                     "The hypothesis u <= 0 cannot be dropped: for lam = 1 the start 3 goes to 1 after one step."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("mirror-line-list-reaches-two"),
+                DeclarationHandle.Create(Module + "iterate_eq_two"),
+                H("Solutions of the list relation reach 2"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For every real lam, every natural number k and every real u with 4 (-2)^k (u - 1) = u + 2, the k-th iterate of mirrorStep lam at u is 2, and the orbit passes through points of (0, 2]. " +
+                    "The relation gives 16 (u - 1)^2 <= (u + 2)^2, since ((-2)^k)^2 >= 1, hence u > 0. " +
+                    "A positive solution with exponent k + 1 lies between 2/3 and 10/7, so the reading takes the central step, and the relation for 2 / u - 1 with exponent k is equivalent to the relation for u with exponent k + 1; induction on k. " +
+                    "No hypothesis on lam is used, because the corner step never applies. " +
+                    "Consequently every rational on the trivial list reaches 1 or 2 for every multiplier; the integral exceptions and conjugate transfer modules use this."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("mirror-line-classification"),
                 DeclarationHandle.Create(Module + "mirrorStep_hits_iff"),
                 H("Which rational ratios reach 1 or 2"),
