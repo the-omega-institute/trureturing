@@ -1,0 +1,17 @@
+# Source 97056b729394f4d2d240c4340968846ad6e69ed5
+[tools."http:trureturing-xi-arb"]
+version = "0.1.0-alpha.1.pr.3206"
+bin = "_trureturing_xi_arb.abi3.so"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-xi-arb".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/xi-arb-v0.1.0-alpha.1.pr.3206/trureturing-xi-arb-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:40d76c9fc5dafa722f7f6091fa8fac9745abc249f73a5e970c81d0bc8d4bd50a"
+
+[tools."http:trureturing-xi-arb".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/xi-arb-v0.1.0-alpha.1.pr.3206/trureturing-xi-arb-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:e13bfe8fa5754006712d157165e4986c519359c6e25121bca2a19cb77b2dee9c"
+
+[tools."http:trureturing-xi-arb".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/xi-arb-v0.1.0-alpha.1.pr.3206/trureturing-xi-arb-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:e9809ad1fa450b04c8e04d8fa35fa3883fe8275f9a98eb9d91d88ac4b209c1de"
