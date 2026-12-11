@@ -17,7 +17,6 @@ import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Grind
 import Lean.Data.RArray
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Positivity
@@ -241,8 +240,8 @@ private def v4 (h : Fin 8 → ℤ) : ℤ := peval v4P h - peval v4N h
 private def v5 (h : Fin 8 → ℤ) : ℤ := peval v5P h - peval v5N h
 private def v6 (h : Fin 8 → ℤ) : ℤ := peval v6P h - peval v6N h
 private def v7 (h : Fin 8 → ℤ) : ℤ := peval v7P h - peval v7N h
-private theorem vD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
-    0 < vD h := by
+private theorem bank_denominator_pos (p : PExpr 8) (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
+    0 < (∑ j : Fin 8, h j ^ 5) + peval p h := by
   have hp : ∃ i, 0 < h i := by
     by_contra hp
     push_neg at hp
@@ -252,7 +251,10 @@ private theorem vD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0
   obtain ⟨i, hi⟩ := hp
   have hs : 0 < ∑ j : Fin 8, h j ^ 5 :=
     Finset.sum_pos' (fun j _ => pow_nonneg (hh j) _) ⟨i, Finset.mem_univ i, pow_pos hi _⟩
-  exact lt_of_lt_of_le hs (le_add_of_nonneg_right (peval_nonneg vDrem h hh))
+  exact lt_of_lt_of_le hs (le_add_of_nonneg_right (peval_nonneg p h hh))
+private theorem vD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
+    0 < vD h :=
+  bank_denominator_pos vDrem h hh hn
 private def vTarget : Fin 8 → ℤ := ![1, 1, 1, 1, 1, 1, 1, 1]
 private def vConstant0 : Fin 8 → ℤ := ![0, 0, 0, 1, 0, 0, 0, 0]
 private def vConstant1 : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 1, 0, 0]
@@ -319,17 +321,8 @@ private def d5 (h : Fin 8 → ℤ) : ℤ := peval d5P h - peval d5N h
 private def d6 (h : Fin 8 → ℤ) : ℤ := peval d6P h - peval d6N h
 private def d7 (h : Fin 8 → ℤ) : ℤ := peval d7P h - peval d7N h
 private theorem dD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
-    0 < dD h := by
-  have hp : ∃ i, 0 < h i := by
-    by_contra hp
-    push_neg at hp
-    apply hn
-    funext i
-    exact le_antisymm (hp i) (hh i)
-  obtain ⟨i, hi⟩ := hp
-  have hs : 0 < ∑ j : Fin 8, h j ^ 5 :=
-    Finset.sum_pos' (fun j _ => pow_nonneg (hh j) _) ⟨i, Finset.mem_univ i, pow_pos hi _⟩
-  exact lt_of_lt_of_le hs (le_add_of_nonneg_right (peval_nonneg dDrem h hh))
+    0 < dD h :=
+  bank_denominator_pos dDrem h hh hn
 private def dTarget : Fin 8 → ℤ := ![0, 1, 2, 3, 4, 5, 6, 7]
 private def dConstant0 : Fin 8 → ℤ := ![1, 1, 1, 1, 1, 1, 1, 1]
 private def dConstant1 : Fin 8 → ℤ := ![0, 0, 0, 0, 1, 0, 0, 0]
@@ -349,38 +342,33 @@ private def dColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
 private def dColumnCertificate (j : Fin 8) : Prop :=
   Lean.Grind.CommRing.norm_int_cert
     (.sub (ringScale (dTarget j) dDRing) (dColumnRing j)) (.num 0)
-set_option profiler true in
+section DerivativeCertificates
+set_option profiler true
 private theorem d_column_check_0 : dColumnCertificate 0 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem d_column_check_1 : dColumnCertificate 1 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem d_column_check_2 : dColumnCertificate 2 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem d_column_check_3 : dColumnCertificate 3 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem d_column_check_4 : dColumnCertificate 4 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem d_column_check_5 : dColumnCertificate 5 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem d_column_check_6 : dColumnCertificate 6 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem d_column_check_7 : dColumnCertificate 7 := by
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
     dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
+end DerivativeCertificates
 private theorem d_column_check (j : Fin 8) :
     Lean.Grind.CommRing.norm_int_cert
       (.sub (ringScale (dTarget j) dDRing) (dColumnRing j)) (.num 0) := by
@@ -430,17 +418,8 @@ private def z5 (h : Fin 8 → ℤ) : ℤ := peval z5P h - peval z5N h
 private def z6 (h : Fin 8 → ℤ) : ℤ := peval z6P h - peval z6N h
 private def z7 (h : Fin 8 → ℤ) : ℤ := peval z7P h - peval z7N h
 private theorem zD_pos (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0) :
-    0 < zD h := by
-  have hp : ∃ i, 0 < h i := by
-    by_contra hp
-    push_neg at hp
-    apply hn
-    funext i
-    exact le_antisymm (hp i) (hh i)
-  obtain ⟨i, hi⟩ := hp
-  have hs : 0 < ∑ j : Fin 8, h j ^ 5 :=
-    Finset.sum_pos' (fun j _ => pow_nonneg (hh j) _) ⟨i, Finset.mem_univ i, pow_pos hi _⟩
-  exact lt_of_lt_of_le hs (le_add_of_nonneg_right (peval_nonneg zDrem h hh))
+    0 < zD h :=
+  bank_denominator_pos zDrem h hh hn
 private def zTarget : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 1, 0, 0]
 private def zConstant0 : Fin 8 → ℤ := ![0, 1, 2, 3, 4, 5, 6, 7]
 private def zConstant1 : Fin 8 → ℤ := ![1, 1, 1, 1, 1, 1, 1, 1]
@@ -460,38 +439,33 @@ private def zColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
 private def zColumnCertificate (j : Fin 8) : Prop :=
   Lean.Grind.CommRing.norm_int_cert
     (.sub (ringScale (zTarget j) zDRing) (zColumnRing j)) (.num 0)
-set_option profiler true in
+section DoubleJetCertificates
+set_option profiler true
 private theorem z_column_check_0 : zColumnCertificate 0 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem z_column_check_1 : zColumnCertificate 1 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem z_column_check_2 : zColumnCertificate 2 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem z_column_check_3 : zColumnCertificate 3 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem z_column_check_4 : zColumnCertificate 4 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem z_column_check_5 : zColumnCertificate 5 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem z_column_check_6 : zColumnCertificate 6 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-set_option profiler true in
 private theorem z_column_check_7 : zColumnCertificate 7 := by
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
     zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
+end DoubleJetCertificates
 private theorem z_column_check (j : Fin 8) :
     Lean.Grind.CommRing.norm_int_cert
       (.sub (ringScale (zTarget j) zDRing) (zColumnRing j)) (.num 0) := by
@@ -589,11 +563,12 @@ private def huEnv (h u : Fin 8 → ℤ) : Fin 16 → ℤ :=
 private def ringContext16 (h u : Fin 8 → ℤ) :
     Lean.Grind.CommRing.Context ℤ :=
   Lean.RArray.ofFn (huEnv h u) (by decide)
+private theorem ringContext16_get (h u : Fin 8 → ℤ) (i : ℕ) (hi : i < 16) :
+    (ringContext16 h u).get i = huEnv h u ⟨i, hi⟩ :=
+  Lean.RArray.get_ofFn (huEnv h u) (by decide) ⟨i, hi⟩
 private theorem ringContext16_h (h u : Fin 8 → ℤ) (i : Fin 8) :
     (ringContext16 h u).get i.val = h i := by
-  have hc := Lean.RArray.get_ofFn (huEnv h u) (by decide)
-    (⟨i.val, by omega⟩ : Fin 16)
-  rw [show (ringContext16 h u).get i.val = _ from hc]
+  rw [ringContext16_get h u i.val (by omega)]
   fin_cases i <;> norm_num [huEnv, Fin.succ, Fin.ofNat, Fin.instOfNat]
 private theorem ring_pexpr_eval16 (h u : Fin 8 → ℤ) (p : PExpr 8) :
     (pexprToRing p).denote (ringContext16 h u) = peval p h :=
@@ -618,11 +593,8 @@ private def vSigma : Fin 22 → Lean.Grind.CommRing.Expr :=
     .sub (.intCast 510) (.var 7)]
 private theorem vSigma_denote (h u : Fin 8 → ℤ) (i : Fin 22) :
     (vSigma i).denote (ringContext16 h u) = vEnv h u i := by
-  have hc (j : ℕ) (hj : j < 16) :
-      (ringContext16 h u).get j = huEnv h u ⟨j, hj⟩ :=
-    Lean.RArray.get_ofFn (huEnv h u) (by decide) ⟨j, hj⟩
   fin_cases i <;> norm_num [vSigma, vEnv, huEnv, ring_var_eval, ring_sub_eval,
-    ring_int_eval, hc, Fin.succ, Fin.ofNat, Fin.instOfNat]
+    ring_int_eval, ringContext16_get h u, Fin.succ, Fin.ofNat, Fin.instOfNat]
 private theorem ring_vSlack_eval (h u : Fin 8 → ℤ) :
     (pexprSubstRing vSigma vSlack).denote (ringContext16 h u) =
       peval vSlack (vEnv h u) :=
@@ -646,9 +618,7 @@ private theorem v_allocation (h u : Fin 8 → ℤ) :
   have hr := certified_ring_eq (ringContext16 h u) v_allocationL v_allocationR v_allocationCheck
   simp only [v_allocationL, v_allocationR, ring_add_eval, ring_sub_eval, ring_mul_eval, ring_pow_eval, ring_var_eval, ring_int_eval, ring_pexpr_eval16,
     ring_vSlack_eval] at hr
-  have hc (i : ℕ) (hi : i < 16) : (ringContext16 h u).get i = huEnv h u ⟨i, hi⟩ :=
-    Lean.RArray.get_ofFn (huEnv h u) (by decide) ⟨i, hi⟩
-  simp only [hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), hc 3 (by decide), hc 4 (by decide), hc 5 (by decide), hc 6 (by decide), hc 7 (by decide), hc 8 (by decide), hc 9 (by decide), hc 10 (by decide), hc 11 (by decide), hc 12 (by decide), hc 13 (by decide), hc 14 (by decide), hc 15 (by decide), huEnv,
+  simp only [ringContext16_get h u 0 (by decide), ringContext16_get h u 1 (by decide), ringContext16_get h u 2 (by decide), ringContext16_get h u 3 (by decide), ringContext16_get h u 4 (by decide), ringContext16_get h u 5 (by decide), ringContext16_get h u 6 (by decide), ringContext16_get h u 7 (by decide), ringContext16_get h u 8 (by decide), ringContext16_get h u 9 (by decide), ringContext16_get h u 10 (by decide), ringContext16_get h u 11 (by decide), ringContext16_get h u 12 (by decide), ringContext16_get h u 13 (by decide), ringContext16_get h u 14 (by decide), ringContext16_get h u 15 (by decide), huEnv,
     Matrix.cons_val_zero, Matrix.cons_val_succ] at hr
   simpa only [vD, v0, v1, v2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] using hr
 private theorem v_bound (h u : Fin 8 → ℤ)
@@ -684,11 +654,8 @@ private def dSigma : Fin 20 → Lean.Grind.CommRing.Expr :=
     .sub (.intCast 510) (.var 7)]
 private theorem dSigma_denote (h u : Fin 8 → ℤ) (i : Fin 20) :
     (dSigma i).denote (ringContext16 h u) = dEnv h u i := by
-  have hc (j : ℕ) (hj : j < 16) :
-      (ringContext16 h u).get j = huEnv h u ⟨j, hj⟩ :=
-    Lean.RArray.get_ofFn (huEnv h u) (by decide) ⟨j, hj⟩
   fin_cases i <;> norm_num [dSigma, dEnv, huEnv, ring_var_eval, ring_sub_eval,
-    ring_int_eval, hc, Fin.succ, Fin.ofNat, Fin.instOfNat]
+    ring_int_eval, ringContext16_get h u, Fin.succ, Fin.ofNat, Fin.instOfNat]
 private theorem ring_dSlack_eval (h u : Fin 8 → ℤ) :
     (pexprSubstRing dSigma dSlack).denote (ringContext16 h u) =
       peval dSlack (dEnv h u) :=
@@ -711,9 +678,7 @@ private theorem d_allocation (h u : Fin 8 → ℤ) :
   have hr := certified_ring_eq (ringContext16 h u) d_allocationL d_allocationR d_allocationCheck
   simp only [d_allocationL, d_allocationR, ring_add_eval, ring_sub_eval, ring_mul_eval, ring_pow_eval, ring_var_eval, ring_int_eval, ring_pexpr_eval16,
     ring_dSlack_eval] at hr
-  have hc (i : ℕ) (hi : i < 16) : (ringContext16 h u).get i = huEnv h u ⟨i, hi⟩ :=
-    Lean.RArray.get_ofFn (huEnv h u) (by decide) ⟨i, hi⟩
-  simp only [hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), hc 3 (by decide), hc 4 (by decide), hc 5 (by decide), hc 6 (by decide), hc 7 (by decide), hc 8 (by decide), hc 9 (by decide), hc 10 (by decide), hc 11 (by decide), hc 12 (by decide), hc 13 (by decide), hc 14 (by decide), hc 15 (by decide), huEnv,
+  simp only [ringContext16_get h u 0 (by decide), ringContext16_get h u 1 (by decide), ringContext16_get h u 2 (by decide), ringContext16_get h u 3 (by decide), ringContext16_get h u 4 (by decide), ringContext16_get h u 5 (by decide), ringContext16_get h u 6 (by decide), ringContext16_get h u 7 (by decide), ringContext16_get h u 8 (by decide), ringContext16_get h u 9 (by decide), ringContext16_get h u 10 (by decide), ringContext16_get h u 11 (by decide), ringContext16_get h u 12 (by decide), ringContext16_get h u 13 (by decide), ringContext16_get h u 14 (by decide), ringContext16_get h u 15 (by decide), huEnv,
     Matrix.cons_val_zero, Matrix.cons_val_succ] at hr
   simpa only [dD, d1, d2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] using hr
 private theorem d_bound (h u : Fin 8 → ℤ)
@@ -858,8 +823,40 @@ private theorem reconstruct (b : Fin 8 → ℤ) (h0 : jet0 b = 0)
   fin_cases j <;> norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, lifted, quotient] <;> omega
 private theorem gram_moment (h : Fin 8 → ℤ) (c : Fin 5 → ℤ) :
     (∑ l, h l * gram l c) = -(∑ r : Fin 5, c r * moment h (lifted c) r) := by
-  norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, gram, moment, lifted, q, Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial, Fin.sum_univ_succ]
-  grobner
+  have conv (w : ℕ → ℤ) : (∑ k : Fin 8, lifted c k * w k.val) =
+      -(∑ j : Fin 5, c j *
+        (w j.val - 3 * w (j.val + 1) + 3 * w (j.val + 2) - w (j.val + 3))) := by
+    norm_num [lifted, Fin.sum_univ_succ, Fin.succ, Fin.ofNat, Fin.instOfNat]
+    ring
+  have hc (r : Fin 5) (l : Fin 8) :
+      (∑ j : Fin 8, lifted c j * q (j.val + l.val + r.val)) =
+      -(∑ j : Fin 5, c j * (q (r.val + j.val + l.val) -
+        3 * q (r.val + j.val + l.val + 1) + 3 * q (r.val + j.val + l.val + 2) -
+        q (r.val + j.val + l.val + 3))) := by
+    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+      conv (fun n => q (n + l.val + r.val))
+  calc
+    _ = ∑ r : Fin 5, c r * ∑ l : Fin 8, h l * ∑ j : Fin 5, c j *
+        (q (r.val + j.val + l.val) - 3 * q (r.val + j.val + l.val + 1) +
+          3 * q (r.val + j.val + l.val + 2) - q (r.val + j.val + l.val + 3)) := by
+      simp only [gram, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl (fun r _ => ?_)
+      refine Finset.sum_congr rfl (fun l _ => ?_)
+      refine Finset.sum_congr rfl (fun j _ => ?_)
+      ring
+    _ = -(∑ r : Fin 5, c r * ∑ l : Fin 8, h l *
+        ∑ j : Fin 8, lifted c j * q (j.val + l.val + r.val)) := by
+      simp only [hc, mul_neg, Finset.sum_neg_distrib, neg_neg]
+    _ = _ := by
+      congr 1
+      refine Finset.sum_congr rfl (fun r _ => ?_)
+      congr 1
+      simp only [moment, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl (fun j _ => ?_)
+      refine Finset.sum_congr rfl (fun l _ => ?_)
+      ring
 private theorem kernel (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) (hn : h ≠ 0)
     (hm : ∀ r, moment h b r = 0) (h0 : jet0 b = 0)
     (h1 : jet1 b = 0) (h2 : jet2 b = 0) : b = 0 := by
