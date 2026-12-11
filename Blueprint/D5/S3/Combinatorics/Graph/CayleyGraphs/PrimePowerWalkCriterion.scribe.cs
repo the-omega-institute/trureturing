@@ -69,7 +69,7 @@ internal sealed class PrimePowerWalkCriterionDocument : IScribeDocumentDefinitio
         var k = Seq(r, Sp, Times, Sp,
             Round(Seq(Round(m), Sp, Minus, Sp, n, Sp, Plus, Sp, D(1))));
         var adj = Call("adjMatrix", Call("mulCayley", generators), Seq(Mathbb, Grp(F.Id("C"))));
-        var noIdentity = new Formula.Not(Seq(D(1), Sp, InMacro, Sp, generators));
+        var noIdentity = new Formula.Not(Round(Seq(D(1), Sp, InMacro, Sp, generators)));
         var inverseClosed = All("s", group, Seq(s, Sp, InMacro, Sp, generators, Sp,
             Rightarrow, Sp, Call("inv", s), Sp, InMacro, Sp, generators));
         var tuples = All("g", group, new Formula.Relation(new Formula.Power(p, k),
@@ -83,7 +83,7 @@ internal sealed class PrimePowerWalkCriterionDocument : IScribeDocumentDefinitio
         return All("G", F.Id("Type"), Seq(Instance(Call("Group", group)),
             Instance(Call("Fintype", group)), Instance(Call("DecidableEq", group)),
             All("S", Call("Set", group), Seq(
-                Instance(Call("DecidablePred", Seq(Lambda, Sp, x, Mapsto, Sp,
+                Instance(Call("DecidablePred", Seq(LambdaLower, Sp, x, Mapsto, Sp,
                     x, Sp, InMacro, Sp, generators))),
                 noIdentity, Sp, Rightarrow, Sp, Round(inverseClosed), Sp, Rightarrow, Sp,
                 arithmetic))));
