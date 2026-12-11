@@ -106,6 +106,7 @@ jobs:
           path: truth-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /Meta/scoped-report-workspace/mise.toml
           persist-credentials: false
@@ -225,7 +226,8 @@ jobs:
     environment:
       name: truth-release
       deployment: false
-    timeout-minutes: 60
+    # Leave time for the installation quota to reset before publication resumes.
+    timeout-minutes: 125
     permissions:
       actions: read
       contents: write
@@ -239,6 +241,7 @@ jobs:
           path: truth-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
             /.github/scripts/install-tools.py

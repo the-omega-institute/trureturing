@@ -84,27 +84,11 @@ def can_restore_latest(tag, source):
         return False
 
     others = [r for r in releases if r["tagCommit"]["oid"] != source]
-    owner, repo = REPO.split("/")
-    for offset in range(0, len(others), 20):
-        batch = others[offset:offset + 20]
-        # Tag names already match the reader's strict digest pattern.
-        fields = [f'r{i}:release(tagName:"{r["tagName"]}")'
-                  '{tagCommit{oid} tag{compare(headRef:$source){status}}}' for i, r in enumerate(batch)]
-        query = ("query($owner:String!,$repo:String!,$source:String!){repository(owner:$owner,name:$repo){"
-                 + " ".join(fields) + "}}")
-        response = json.loads(subprocess.check_output([
-            "gh", "api", "graphql", "-f", "query=" + query, "-f", "owner=" + owner,
-            "-f", "repo=" + repo, "-f", "source=" + source,
-        ]))["data"]["repository"]
-        for i, release in enumerate(batch):
-            row = response[f"r{i}"]
-            if row["tagCommit"]["oid"] != release["tagCommit"]["oid"]:
-                raise ValueError("Truth tag changed during comparison")
-            status = row["tag"]["compare"]["status"]
-            if status == "BEHIND":
-                return False
-            if status != "AHEAD":
-                raise ValueError("public Truth releases have incomparable histories")
+    for _, status in reader["release_comparisons"](REPO, others, source):
+        if status == "BEHIND":
+            return False
+        if status != "AHEAD":
+            raise ValueError("public Truth releases have incomparable histories")
     return True
 
 
