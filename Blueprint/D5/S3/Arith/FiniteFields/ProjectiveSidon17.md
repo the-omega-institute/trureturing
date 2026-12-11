@@ -48,3 +48,4 @@ Cardinality six alone is insufficient. In {0,1,2,3,4,5}, the pairs {0,5}, {1,4},
 
 - Truth anchor: `D5/S3/Arith/FiniteFields/ProjectiveSidon17.IsProjectiveTwoSidon`
 - Truth anchor: `D5/S3/Arith/FiniteFields/ProjectiveSidon17.result`
+- Dependency: [D5/S3/Arith/FiniteFields/ProjectiveSidon](ProjectiveSidon.md)

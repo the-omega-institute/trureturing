@@ -2075,7 +2075,11 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "middle marginals with different supports. For the root-distance bound, "
                     + "consecutive bands are grouped before comparing the two spectral bases. "
                     + "A Hilbert–Schmidt square estimate controls the sum of spectral switches. "
-                    + "A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
+                    + "Grouping frequency triangles before taking the trace norm gives another root term "
+                    + "h(1+log(2+log₊(1/h)))² in the upper bound. A nine-dimensional middle system shows "
+                    + "that a term of smaller order than h cannot suffice alongside ε^(2/3). For rank-one "
+                    + "middle reflections of a product sector, including independent direct sums, a term "
+                    + "of order h suffices. A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
                     + "even with different middle weights and tensor layouts. Request #1942 records the proofs.")),
                 Paragraph(Text(
                     "If every Markov sector of both states has a one-dimensional tensor factor, "
@@ -2509,6 +2513,29 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "physical record and its Shannon weights. Here the "
                     + "optimization ranges over exact deterministic simulators "
                     + "of the fixed process.")))),
+            new DocumentBlock.Section(H("Capacity for deferred relational queries"), Blocks(
+                Paragraph(Text(
+                    "For 256 uniform independent binary labels and an independent uniform nonzero XOR mask, "
+                    + "a decoder names a pair with that XOR and reports its parity after reading the stored record. "
+                    + "Every eight-bit classical record has mean success strictly below 0.750551. "
+                    + "The entropy argument also gives the bound if the record retains at most eight bits "
+                    + "of mutual information with the labels.")),
+                Paragraph(Text(
+                    "At exp(λ)=53/50 the largest normalized ferromagnetic Ising partition function with "
+                    + "255 edges is attained by a 23-clique and one vertex joined to two clique vertices. "
+                    + "Kelmans compression gives nested clique neighborhoods. Convexity in their "
+                    + "multiplicities bounds the partition function by short finite sums. "
+                    + "Wang et al., arXiv:2612.16703v1, Section III leaves this finite case conditional. "
+                    + "An XOR-realizable decoder cannot contain a 23-clique. The first compression that "
+                    + "creates one gives a strict gap in the partition function. "
+                    + "Request #1973 records the proofs and exact arithmetic certificate.")),
+                Paragraph(Text(
+                    "For observed success p, the same information inequality requires at least "
+                    + "255λ(2p−1)−log Z in nats of mutual information between the classical record and the labels, "
+                    + "using the partition-function upper bound Z. For isothermal reset of a degenerate memory "
+                    + "without retained side information, the record entropy gives a work lower bound of "
+                    + "k_B T times the positive part of this expression. The success bound concerns the "
+                    + "specified delayed-query protocol, and the work bound uses the additional reset assumptions.")))),
             new DocumentBlock.Section(H("Exact restoration record rates for additive noise and erasure"), Blocks(
                 Paragraph(Text("Let a finite group have order ℓ ≥ 2. The channel measures the logical input in its group basis, erases with"
                     + " probability q, and outputs xg with probability w_g, where q+Σ_g w_g=1. Allow finite collective measurements of"

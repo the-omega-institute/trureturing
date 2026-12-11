@@ -44,3 +44,4 @@ For each of the 330 choices of four further residues, the checker tries up to fi
 
 - Truth anchor: `D5/S3/Arith/FiniteFields/ProjectiveSidon13.IsProjectiveTwoSidon`
 - Truth anchor: `D5/S3/Arith/FiniteFields/ProjectiveSidon13.result`
+- Dependency: [D5/S3/Arith/FiniteFields/ProjectiveSidon](ProjectiveSidon.md)
