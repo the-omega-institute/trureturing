@@ -343,6 +343,15 @@ else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif
 
+define resolve_lean_producer
+  if [ -f Meta/tools-release.json ] && [ -f Meta/scoped-report-workspace/mise.toml ] && \
+     [ -z "$${STRATALINT_LEAN_PRODUCER_DLL:-}" ] && \
+     [ ! -f tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll ]; then \
+    workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+    export STRATALINT_LEAN_PRODUCER_DLL="$${workspace%/*}/managed/StrataLint.Lean.dll"; \
+  fi;
+endef
+
 ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
 lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- $(env_in_directory) "$(CURDIR)" trureturing-lean-slot run
 endif
@@ -355,7 +364,7 @@ ifneq ($(or $(protected_report_workspace),$(report_workspace)),)
 else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
 	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
-	@$(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
+	@$(if $(strip $(STRATALINT_REPORT_FACT_SELECTION)),,set -e; $(resolve_lean_producer) )$(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
 		$(if $(protected_report_inspector),"$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector exec http:trureturing-lean-report -- /usr/bin/which trureturing-lean-report)",trureturing-lean-report) produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
@@ -391,7 +400,16 @@ endif
 build: lean
 
 emit:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
+	@set -e; \
+	  if [ -z "$${SCRIBE_DOTNET+x}" ] && [ -z "$${DOTNET_HOST_PATH+x}" ] && [ -z "$${DOTNET_ROOT:-}" ] && \
+	     sdk_host="$$(command -v dotnet)" && [ -f "$$sdk_host" ] && [ -x "$$sdk_host" ]; then \
+	    if [[ "$$sdk_host" != /* ]]; then \
+	      sdk_host="$$PWD/$$sdk_host"; \
+	    fi; \
+	    export SCRIBE_DOTNET="$$sdk_host"; \
+	  fi; \
+	  $(resolve_lean_producer) \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
@@ -521,7 +539,7 @@ deposit-proof-edges: export PROOF_TREE := $(if $(filter undefined,$(origin WORKT
 deposit-proof-edges: export PROOF_MODULE := $(value MODULE)
 deposit-proof-edges: export PROOF_JSON := $(value OUT_JSON)
 deposit-proof-edges:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- $(env_in_directory) "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"
 
 .PHONY: worktree-maintenance-status
 worktree-maintenance-status:
