@@ -1,0 +1,247 @@
+{
+  "normal": "80a1e97a90ea166fe6a35156f1f1a3a405279e84",
+  "joint": "3a8d3fd91be41208f7e8bb245e35befd9bfba794",
+  "base": "2ecdc21b06ec466fa4ffc053be58f7f4c68c6021",
+  "joint_base": "1c2791e0be62dbbd7e4cf2cc5edd2d09c1b4aa2d",
+  "release": {
+    "source": "efae785357b0a8487565203328908ac6aaabdd4c",
+    "pr": 300,
+    "tag": "research-seat-attempt-v0.1.0-alpha.1.pr.300",
+    "assets": {
+      "trureturing-seat-attempt-linux-x86_64.tar.gz": "56bc9473aa7578af1d33931542e400ec4688d266688d322fad5e05524c41f8ba",
+      "trureturing-seat-attempt-linux-aarch64.tar.gz": "565e8221100d06460c27c4db9284e41b2e869b850c1c0f8958729290dc4daba6",
+      "trureturing-seat-attempt-macos-aarch64.tar.gz": "6b2138bd86f2ce104e490e6ae63e896e988af7ecdd85a2cefe23b8cc2c46b03f"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/research-seat-attempt-v0.1.0-alpha.1.pr.300",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535111715",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "131d475b468cc42d49ca031b54fcd7a8ac94f88da16d2edf8b8f5aaeb88eefef",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341/job/149112295845",
+        "artifact": 16400563122,
+        "zip_sha256": "sha256:f6ea9d8a962157750edf917cf4dc5b130601113b0c47b1d49aa5b6ddda3b017d"
+      },
+      "linux-aarch64": {
+        "binary": "94c6470d1a9ba9a729d80dcb151e3e372a3e8780cc3d71b270535466935d0db6",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341/job/149112295381",
+        "artifact": 16400802360,
+        "zip_sha256": "sha256:9b92cefff21d13105abcd989bfe7674a4f06afa9fd3c015145883cefb3623e6d"
+      },
+      "macos-aarch64": {
+        "binary": "5418f1521e4a95fb8b7ff1960ea1498c4e0048fa5fc946c6f346c3685d02461d",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341/job/149112294715",
+        "artifact": 16400628304,
+        "zip_sha256": "sha256:2cd44a03e711ffc41d69e76bfac276c17efaea5c57096794cf9e4210202ed7bd"
+      }
+    }
+  },
+  "previous": {
+    "source": "de9789599a9eca9754e5ffcc74e2b8be99bcc750",
+    "pr": 289,
+    "tag": "postb-readiness-v0.1.0-alpha.1.pr.289",
+    "assets": {
+      "trureturing-postb-ready-linux-x86_64.tar.gz": "717e6ad273852478b42f70a79f60626ff997492363a1ce5e9243f83246a81b23",
+      "trureturing-postb-ready-linux-aarch64.tar.gz": "afa1e577989849045f0f34172e8ae13251b9267eecd5d07797696b87f5244fed",
+      "trureturing-postb-ready-macos-aarch64.tar.gz": "b0f0e22c4f5d16b4303321ee5c3bfc0a8d2ba591e63c52b284e0d216b0d0bf4b"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/postb-readiness-v0.1.0-alpha.1.pr.289",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48513171472",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48513171488",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "c02fb4273bdb355b1515fea82a568b21eab538024554e0867cc9cfa502d8a48c",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48513171472/job/149036346397",
+        "artifact": 16386932495,
+        "zip_sha256": "sha256:4a5433b0b491781671a5292be91ed15be88a14e0e929b71252c80eda80d4c865"
+      },
+      "linux-aarch64": {
+        "binary": "b23a1fd8b98bab6a631edea8638a6b3305d9898d65b9eda2bc14076f1782680f",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48513171472/job/149036345893",
+        "artifact": 16387057647,
+        "zip_sha256": "sha256:8f73d7b2a0753810c3079cb1b92716fa4d30641d683d8e4614ca63fb7f694559"
+      },
+      "macos-aarch64": {
+        "binary": "587e3692234660c9e33a67774c49190478eca2fe9aefc0847a715d19d940e3e6",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48513171472/job/149036346374",
+        "artifact": 16388005251,
+        "zip_sha256": "sha256:3704d254f987bb007e8ddd9615c8c4e57bf91abb7f19514ec829eb69e7211ba7"
+      }
+    }
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.361.384.g72cd28eb10f4",
+    "source_sha": "72cd28eb10f45e5572eec85efdaa9cf17d24a1e4",
+    "sha256": "a9a3edff5308744e23a83f2975bfd420a6a734cf3d5d2bfe74c83f32778bb36e",
+    "previous_pin": "bf6ad65c8a497b22688788a3b3c82ec31319a310",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.361.384.g72cd28eb10f4",
+    "ci": {
+      "id": 48563877744,
+      "head_sha": "72cd28eb10f45e5572eec85efdaa9cf17d24a1e4",
+      "run_attempt": 1,
+      "check_suite_id": 131282434594,
+      "conclusion": "success",
+      "html_url": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48563877744"
+    },
+    "publish": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48566493474",
+    "entry_sha256": "85b5b84f0d31c8c84fd9cb5b4fa8b8a64e5210706c2df1bc041103f02d0999fc"
+  },
+  "baseline": {
+    "fresh": {
+      "code": 0,
+      "attempt": "1",
+      "marker": "0",
+      "launched": true
+    },
+    "live-only": {
+      "code": 0,
+      "attempt": "1",
+      "marker": "1",
+      "launched": false
+    },
+    "legacy-only": {
+      "code": 0,
+      "attempt": "2",
+      "marker": "0",
+      "launched": true
+    },
+    "shared": {
+      "code": 0,
+      "attempt": "2",
+      "marker": "0",
+      "launched": true
+    },
+    "first-hole": {
+      "code": 0,
+      "attempt": "2",
+      "marker": "1",
+      "launched": false
+    },
+    "orphan-link": {
+      "code": 0,
+      "attempt": "1",
+      "marker": "1",
+      "launched": false
+    },
+    "regular-file": {
+      "code": 0,
+      "attempt": "1",
+      "marker": "1",
+      "launched": false
+    },
+    "limit": {
+      "code": 0,
+      "attempt": "39",
+      "marker": "1",
+      "launched": false
+    },
+    "above-free": {
+      "code": 0,
+      "attempt": "48",
+      "marker": "0",
+      "launched": true
+    },
+    "above-taken": {
+      "code": 0,
+      "attempt": "48",
+      "marker": "1",
+      "launched": false
+    },
+    "leading-zero": {
+      "code": 0,
+      "attempt": "02",
+      "marker": "0",
+      "launched": true
+    },
+    "usage-rejection": {
+      "code": 0,
+      "attempt": "x",
+      "marker": "64",
+      "launched": false
+    }
+  },
+  "selected": {
+    "fresh": {
+      "code": 0,
+      "attempt": "1",
+      "marker": "0",
+      "launched": true
+    },
+    "live-only": {
+      "code": 0,
+      "attempt": "2",
+      "marker": "0",
+      "launched": true
+    },
+    "legacy-only": {
+      "code": 0,
+      "attempt": "1",
+      "marker": "0",
+      "launched": true
+    },
+    "shared": {
+      "code": 0,
+      "attempt": "2",
+      "marker": "0",
+      "launched": true
+    },
+    "first-hole": {
+      "code": 0,
+      "attempt": "4",
+      "marker": "0",
+      "launched": true
+    },
+    "orphan-link": {
+      "code": 0,
+      "attempt": "2",
+      "marker": "0",
+      "launched": true
+    },
+    "regular-file": {
+      "code": 0,
+      "attempt": "2",
+      "marker": "0",
+      "launched": true
+    },
+    "limit": {
+      "code": 3,
+      "attempt": null,
+      "marker": null,
+      "launched": false
+    },
+    "above-free": {
+      "code": 0,
+      "attempt": "48",
+      "marker": "0",
+      "launched": true
+    },
+    "above-taken": {
+      "code": 3,
+      "attempt": null,
+      "marker": null,
+      "launched": false
+    },
+    "leading-zero": {
+      "code": 0,
+      "attempt": "02",
+      "marker": "0",
+      "launched": true
+    },
+    "usage-rejection": {
+      "code": 0,
+      "attempt": "x",
+      "marker": "64",
+      "launched": false
+    }
+  },
+  "profile_sha256": "641c073ba411102eac9684bc1723163fa7c7a90d705dacf695b767de97fa7207",
+  "runtime_sha256": "e3b1b0058656bf288cc7ac2e6adb096af4382eaab6071b9c112cd7d1ef36287a",
+  "historical_aggregate": {
+    "version": "v0.1.1-pr.349.377.ga898360048ed",
+    "sha256": "dfa011a127a0f426b30652aff6681cca123e54ded219927ac057188e75fec1d3",
+    "source_sha": "a898360048edcd7694b5ebae6542a37355b6ffc3",
+    "previous_pin": "542926765c75d71196d2041ca94f157a1a358863"
+  },
+  "brief_sha256": "e008ae99650745b2d15b672df59072e4fa4f25e5cd8846a7244a00f555ca5293",
+  "original_operator": "328f9a89620e118de1f2b20121cc41834b14f6f8e32ffc21697336f0af75b898"
+}

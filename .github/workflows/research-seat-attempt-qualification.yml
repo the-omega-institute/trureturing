@@ -1,0 +1,49 @@
+name: "Research attempt selection qualification"
+on:
+  push:
+    branches: ["integration-ci-research-seat-attempt-fixed-80a1e97a90-145da25"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "80a1e97a90ea166fe6a35156f1f1a3a405279e84"
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "3a8d3fd91be41208f7e8bb245e35befd9bfba794"
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Replay attempt selection through installed dispatch and direct upstream projection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/research-seat-attempt/cold.py normal controller/.github/fixtures/research-seat-attempt normal "$RUNNER_TEMP/research-seat-attempt/normal"
+          python3 controller/.github/fixtures/research-seat-attempt/cold.py joint controller/.github/fixtures/research-seat-attempt joint "$RUNNER_TEMP/research-seat-attempt/joint"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: research-seat-attempt-${{ matrix.runner }}
+          path: ${{ runner.temp }}/research-seat-attempt
+          if-no-files-found: error
