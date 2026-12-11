@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: With the thresholds e_k of the corner step u -> lam (u - 2) (e_0 = 0, e_{k+1} = e_k / lam + 2) and the centres c_k (c_0 = 1, c_{k+1} = c_k / y + 2), where y = sigma(lam) for an embedding sigma of Q(lam) into C, for lam > 0 and y != 0 the first-return condition at a pair (t, z) holds if and only if z lies outside the closed unit disc about 1 when t <= 2 and outside the closed disc of radius |y|^-(k+1) about c_{k+1} when e_{k+1} < t <= e_{k+2}; so, given a set U in the closed right half-plane that contains 1 and 2 and is mapped into itself by s -> s / y + 2 and by s -> 2 / (s + 1), the rational starts that reach 1 or 2 are exactly those of the trivial list when, level by level, the points y x and, after one central step, s / y - 1 for real x and s keep away from these discs, and this holds whenever lam, Re y and |Im y| satisfy four explicit inequalities. -/
+   digest: With the thresholds e_k of the corner step u -> lam (u - 2) (e_0 = 0, e_{k+1} = e_k / lam + 2) and the centres c_k (c_0 = 1, c_{k+1} = c_k / y + 2), where y = sigma(lam) for an embedding sigma of Q(lam) into C, for lam > 0 and y != 0 the first-return condition at a pair (t, z) holds if and only if z lies outside the closed unit disc about 1 when t <= 2 and outside the closed disc of radius |y|^-(k+1) about c_{k+1} when e_{k+1} < t <= e_{k+2}; so, given a set U in the closed right half-plane that contains 1 and 2 and is mapped into itself by s -> s / y + 2 and by s -> 2 / (s + 1), the rational starts that reach 1 or 2 are exactly those of the trivial list when, level by level, the points y x and, after one central step, s / y - 1 for rational x and s keep away from these discs, and this holds whenever lam, Re y and |Im y| satisfy four explicit inequalities. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorFirstReturn
 import Mathlib.Tactic.FieldSimp
@@ -175,6 +175,12 @@ theorem firstReturnOutside_iff_levels {lam : ℝ} (hlam : 0 < lam) {y : ℂ} (hy
       rw [iter_G_sub hy, one_lt_norm_iff hy]
       exact hB k h1 hj
 
+private theorem norm_lc_succ_le (y : ℂ) (k : ℕ) :
+    ‖levelCentre y (k + 1)‖ ≤ ‖y‖⁻¹ * ‖levelCentre y k‖ + 2 := by
+  rw [lc_succ]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_mul, norm_inv]; norm_num
+
 /-- **Ray levels from a norm bound.** For `lam ≤ ‖y‖`, a norm bound at level `J` gives the
 condition on the ray `x ↦ y x` at every level `k ≥ J`. -/
 theorem rayLevel_of_norm {lam : ℝ} (hlam : 0 < lam) {y : ℂ} (hle : lam ≤ ‖y‖) (J : ℕ)
@@ -194,9 +200,7 @@ theorem rayLevel_of_norm {lam : ℝ} (hlam : 0 < lam) {y : ℂ} (hle : lam ≤ �
     | base => exact hJ
     | succ k _ ih =>
       have hc : ‖levelCentre y (k + 1 + 1)‖ ≤ ‖y⁻¹‖ * ‖levelCentre y (k + 1)‖ + 2 := by
-        rw [lc_succ]
-        refine (norm_add_le _ _).trans ?_
-        rw [norm_mul]; norm_num
+        rw [norm_inv]; exact norm_lc_succ_le y (k + 1)
       have hA : 0 ≤ ‖y‖ / lam * returnLevel lam (k + 1) :=
         mul_nonneg (by positivity) (rl_nonneg hlam _)
       have h1 : ‖y⁻¹‖ * (‖y‖ / lam * returnLevel lam (k + 1)) ≤
@@ -321,25 +325,26 @@ private theorem sq_norm_le_of_near_one {y : ℂ} {X : ℝ} (hX : 0 < X)
   nlinarith
 
 /-- **Criterion on the levels.** For `U` in the closed right half-plane, the rational starts that
-reach `1` or `2` are those of the trivial list when the points `y * x` and, after one central step,
-the points `s / y - 1` keep away from the discs of their levels. -/
+reach `1` or `2` are those of the trivial list when the points `y * x` for rational `x` and, after
+one central step, the points `s / y - 1` for rational `s` keep away from the discs of their
+levels. -/
 theorem mirrorStep_hits_iff_of_returnLevels {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ) {U : Set ℂ}
     (h1U : (1 : ℂ) ∈ U) (h2U : (2 : ℂ) ∈ U)
     (hh : ∀ s ∈ U, (σ (AdjoinSimple.gen ℚ lam))⁻¹ * s + 2 ∈ U)
     (hc : ∀ s ∈ U, 2 / (s + 1) ∈ U) (hre : ∀ s ∈ U, 0 ≤ s.re)
-    (hray : ∀ (k : ℕ) (x : ℝ), returnLevel lam (k + 1) < lam * x →
-      lam * x ≤ returnLevel lam (k + 2) →
+    (hray : ∀ (k : ℕ) (x : ℚ), returnLevel lam (k + 1) < lam * (x : ℝ) →
+      lam * (x : ℝ) ≤ returnLevel lam (k + 2) →
       ‖(σ (AdjoinSimple.gen ℚ lam))⁻¹‖ ^ (k + 1) <
-        ‖σ (AdjoinSimple.gen ℚ lam) * (x : ℂ) -
+        ‖σ (AdjoinSimple.gen ℚ lam) * (((x : ℚ) : ℝ) : ℂ) -
           levelCentre (σ (AdjoinSimple.gen ℚ lam)) (k + 1)‖)
-    (hcen : ∀ s : ℝ, lam ≤ s → s ≤ 3 * lam →
-      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ s * (σ (AdjoinSimple.gen ℚ lam)).re →
-      ‖σ (AdjoinSimple.gen ℚ lam)‖ < ‖(s : ℂ) - 2 * σ (AdjoinSimple.gen ℚ lam)‖)
-    (hlev : ∀ (k : ℕ) (s : ℝ), 3 * lam + returnLevel lam k < s →
-      s ≤ 3 * lam + returnLevel lam (k + 1) →
-      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ s * (σ (AdjoinSimple.gen ℚ lam)).re →
+    (hcen : ∀ s : ℚ, lam ≤ (s : ℝ) → (s : ℝ) ≤ 3 * lam →
+      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ (s : ℝ) * (σ (AdjoinSimple.gen ℚ lam)).re →
+      ‖σ (AdjoinSimple.gen ℚ lam)‖ < ‖(((s : ℚ) : ℝ) : ℂ) - 2 * σ (AdjoinSimple.gen ℚ lam)‖)
+    (hlev : ∀ (k : ℕ) (s : ℚ), 3 * lam + returnLevel lam k < (s : ℝ) →
+      (s : ℝ) ≤ 3 * lam + returnLevel lam (k + 1) →
+      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ (s : ℝ) * (σ (AdjoinSimple.gen ℚ lam)).re →
       ‖(σ (AdjoinSimple.gen ℚ lam))⁻¹‖ ^ k <
-        ‖(s : ℂ) - 3 * σ (AdjoinSimple.gen ℚ lam) -
+        ‖(((s : ℚ) : ℝ) : ℂ) - 3 * σ (AdjoinSimple.gen ℚ lam) -
           levelCentre (σ (AdjoinSimple.gen ℚ lam)) k‖)
     (q : ℚ) :
     (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
@@ -359,7 +364,7 @@ theorem mirrorStep_hits_iff_of_returnLevels {lam : ℝ} (σ : ℚ⟮lam⟯ →+*
   · refine ⟨0, fun m hm => absurd hm (Nat.not_lt_zero m), ?_⟩
     simp only [Function.iterate_zero, id_eq]
     rw [firstReturnOutside_iff_levels hlam hy]
-    exact ⟨fun h => absurd h (not_le.2 hA), fun k h1 h2 => hray k X h1 h2⟩
+    exact ⟨fun h => absurd h (not_le.2 hA), fun k h1 h2 => by subst hXd; exact hray k x h1 h2⟩
   push Not at hA
   by_cases hB : 1 < ‖y * (X : ℂ) - 1‖
   · refine ⟨0, fun m hm => absurd hm (Nat.not_lt_zero m), ?_⟩
@@ -373,6 +378,14 @@ theorem mirrorStep_hits_iff_of_returnLevels {lam : ℝ} (σ : ℚ⟮lam⟯ →+*
   push Not at hB
   -- the central step: `s = 2 / x`
   obtain ⟨s, hs⟩ : ∃ s : ℝ, s = 2 / X := ⟨_, rfl⟩
+  have hcast : (((2 / x : ℚ)) : ℝ) = 2 / X := by rw [hXd]; push_cast; ring
+  have hcenR : ∀ r : ℝ, r = 2 / X → lam ≤ r → r ≤ 3 * lam → ‖y‖ ^ 2 ≤ r * y.re →
+      ‖y‖ < ‖(r : ℂ) - 2 * y‖ := by
+    rintro r rfl; rw [← hcast]; exact hcen _
+  have hlevR : ∀ (k : ℕ) (r : ℝ), r = 2 / X → 3 * lam + returnLevel lam k < r →
+      r ≤ 3 * lam + returnLevel lam (k + 1) → ‖y‖ ^ 2 ≤ r * y.re →
+      ‖y⁻¹‖ ^ k < ‖(r : ℂ) - 3 * y - levelCentre y k‖ := by
+    rintro k r rfl; rw [← hcast]; exact hlev k _
   have hls : lam ≤ s := by rw [hs, le_div_iff₀ hX]; linarith
   have hms : ‖y‖ ^ 2 ≤ s * y.re := by rw [hs]; exact sq_norm_le_of_near_one hX hB
   have hstep : (pairStep lam y)^[1] (lam * X, y * (X : ℂ)) =
@@ -391,7 +404,7 @@ theorem mirrorStep_hits_iff_of_returnLevels {lam : ℝ} (σ : ℚ⟮lam⟯ →+*
       have hX0 : (X : ℂ) ≠ 0 := by exact_mod_cast hX.ne'
       have h1c : (lam : ℂ) * X = 2 := by exact_mod_cast h1
       exact mul_right_cancel₀ hX0 (h2.trans h1c.symm)
-    have := hcen lam le_rfl (by linarith) (by
+    have := hcenR lam ((eq_div_iff hX.ne').2 h1) le_rfl (by linarith) (by
       rw [hyl, Complex.norm_real, Real.norm_of_nonneg hlam.le, Complex.ofReal_re]; nlinarith)
     rw [hyl] at this
     have e : (lam : ℂ) - 2 * (lam : ℂ) = -(lam : ℂ) := by ring
@@ -404,7 +417,7 @@ theorem mirrorStep_hits_iff_of_returnLevels {lam : ℝ} (σ : ℚ⟮lam⟯ →+*
     have hs3 : s ≤ 3 * lam := by
       have := (inv_affine_le hlam 0 s).1 (by simpa using hT)
       linarith
-    have h := hcen s hls hs3 hms
+    have h := hcenR s hs hls hs3 hms
     have e : y⁻¹ * (s : ℂ) - 1 - 1 = y⁻¹ * ((s : ℂ) - 2 * y) := by
       field_simp; ring
     simp only
@@ -416,7 +429,7 @@ theorem mirrorStep_hits_iff_of_returnLevels {lam : ℝ} (σ : ℚ⟮lam⟯ →+*
     rw [show k + 2 = (k + 1) + 1 from rfl, rl_succ lam (k + 1)] at h2
     have hlo := (inv_affine_lt hlam _ s).1 h1
     have hhi := (inv_affine_le hlam _ s).1 h2
-    have h := hlev k s (by linarith) (by linarith) hms
+    have h := hlevR k s hs (by linarith) (by linarith) hms
     have e : y⁻¹ * (s : ℂ) - 1 - levelCentre y (k + 1) =
         y⁻¹ * ((s : ℂ) - 3 * y - levelCentre y k) := by
       rw [lc_succ]; field_simp; ring
@@ -430,12 +443,6 @@ private theorem lc_one (y : ℂ) : levelCentre y 1 = y⁻¹ + 2 := by
 
 private theorem lc_two (y : ℂ) : levelCentre y 2 = y⁻¹ * (y⁻¹ + 2) + 2 := by
   rw [lc_succ, lc_one]
-
-private theorem norm_lc_succ_le (y : ℂ) (k : ℕ) :
-    ‖levelCentre y (k + 1)‖ ≤ ‖y‖⁻¹ * ‖levelCentre y k‖ + 2 := by
-  rw [lc_succ]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_mul, norm_inv]; norm_num
 
 /-- Either case of the ray inequality gives `lam ≤ u`, `lam ^ 2 ≤ u ^ 3` and
 `lam ^ 3 ≤ u ^ 4`. -/
@@ -651,7 +658,8 @@ theorem mirrorStep_hits_iff_of_levelRegion {lam : ℝ} (σ : ℚ⟮lam⟯ →+* 
       have := mul_le_mul_of_nonneg_left hc1 (inv_nonneg.2 hu.le)
       linarith
   · -- the ray condition
-    intro k x h1 h2
+    intro k x0 h1 h2
+    generalize ((x0 : ℚ) : ℝ) = x at h1 h2 ⊢
     rcases hray with H1 | ⟨H2a, H2b⟩
     · refine rayLevel_of_norm hlam hlu 0 ?_ (Nat.zero_le k) h1
       simp only [zero_add, pow_one, rl_one, hρ]
@@ -675,7 +683,8 @@ theorem mirrorStep_hits_iff_of_levelRegion {lam : ℝ} (σ : ℚ⟮lam⟯ →+* 
         rw [show (1 + 1 : ℕ) = 2 from rfl, rl_two, hρ]
         linarith [real_ray1 hlam hu hlu H2a]
   · -- the central condition
-    intro s hs1 hs3 hms
+    intro s0 hs1 hs3 hms
+    generalize ((s0 : ℚ) : ℝ) = s at hs1 hs3 hms ⊢
     have hs0 : 0 < s := lt_of_lt_of_le hlam hs1
     rcases hcen with C | C | ⟨C1, C2⟩
     · exfalso
@@ -703,7 +712,8 @@ theorem mirrorStep_hits_iff_of_levelRegion {lam : ℝ} (σ : ℚ⟮lam⟯ →+* 
       have : ‖y‖ ^ 2 < ‖(s : ℂ) - 2 * y‖ ^ 2 := by rw [hsq]; linarith
       exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) this
   · -- the real ray `s ↦ s - 3 y`
-    intro k s h1 h2 hms
+    intro k s0 h1 h2 hms
+    generalize ((s0 : ℚ) : ℝ) = s at h1 h2 hms ⊢
     match k, h1, h2 with
     | 0, h1, h2 =>
       simp only [rl_zero, add_zero, zero_add, rl_one, pow_zero, lc_zero] at h1 h2 ⊢

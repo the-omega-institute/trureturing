@@ -253,19 +253,19 @@ abbrev arena : Arena where
   Law R := ∀ {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ) {U : Set ℂ},
     (1 : ℂ) ∈ U → (2 : ℂ) ∈ U → (∀ s ∈ U, (σ (AdjoinSimple.gen ℚ lam))⁻¹ * s + 2 ∈ U) →
     (∀ s ∈ U, 2 / (s + 1) ∈ U) → (∀ s ∈ U, 0 ≤ s.re) →
-    (∀ (k : ℕ) (x : ℝ), returnLevel lam (k + 1) < lam * x →
-      lam * x ≤ returnLevel lam (k + 2) →
+    (∀ (k : ℕ) (x : ℚ), returnLevel lam (k + 1) < lam * (x : ℝ) →
+      lam * (x : ℝ) ≤ returnLevel lam (k + 2) →
       ‖(σ (AdjoinSimple.gen ℚ lam))⁻¹‖ ^ (k + 1) <
-        ‖σ (AdjoinSimple.gen ℚ lam) * (x : ℂ) -
+        ‖σ (AdjoinSimple.gen ℚ lam) * (((x : ℚ) : ℝ) : ℂ) -
           levelCentre (σ (AdjoinSimple.gen ℚ lam)) (k + 1)‖) →
-    (∀ s : ℝ, lam ≤ s → s ≤ 3 * lam →
-      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ s * (σ (AdjoinSimple.gen ℚ lam)).re →
-      ‖σ (AdjoinSimple.gen ℚ lam)‖ < ‖(s : ℂ) - 2 * σ (AdjoinSimple.gen ℚ lam)‖) →
-    (∀ (k : ℕ) (s : ℝ), 3 * lam + returnLevel lam k < s →
-      s ≤ 3 * lam + returnLevel lam (k + 1) →
-      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ s * (σ (AdjoinSimple.gen ℚ lam)).re →
+    (∀ s : ℚ, lam ≤ (s : ℝ) → (s : ℝ) ≤ 3 * lam →
+      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ (s : ℝ) * (σ (AdjoinSimple.gen ℚ lam)).re →
+      ‖σ (AdjoinSimple.gen ℚ lam)‖ < ‖(((s : ℚ) : ℝ) : ℂ) - 2 * σ (AdjoinSimple.gen ℚ lam)‖) →
+    (∀ (k : ℕ) (s : ℚ), 3 * lam + returnLevel lam k < (s : ℝ) →
+      (s : ℝ) ≤ 3 * lam + returnLevel lam (k + 1) →
+      ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 2 ≤ (s : ℝ) * (σ (AdjoinSimple.gen ℚ lam)).re →
       ‖(σ (AdjoinSimple.gen ℚ lam))⁻¹‖ ^ k <
-        ‖(s : ℂ) - 3 * σ (AdjoinSimple.gen ℚ lam) -
+        ‖(((s : ℚ) : ℝ) : ℂ) - 3 * σ (AdjoinSimple.gen ℚ lam) -
           levelCentre (σ (AdjoinSimple.gen ℚ lam)) k‖) → ∀ (q : ℚ),
     (∃ n : ℕ, (mirrorStep lam)^[n] (R.readout () () q) = 1 ∨
       (mirrorStep lam)^[n] (q : ℝ) = 2) ↔ q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2
@@ -281,7 +281,8 @@ theorem rejected_law : ¬ arena.Law MirrorConjugateDisc.Ray.rejected := by
   have H := oneDisc_of_norm_le_half _ norm_inv_yC
   refine rhs_ten ((h (lam := -cr) sigC (U := UC) h1 h2 hh hc hre ?_ ?_ ?_ 10).1
     ⟨0, Or.inl (by simp [MirrorConjugateDisc.Ray.rejected, realize])⟩)
-  · intro k x hk _
+  · intro k x0 hk _
+    generalize ((x0 : ℚ) : ℝ) = x at hk ⊢
     rw [sigC_gen]
     have hx : x ≤ 0 := by
       by_contra hx
@@ -297,10 +298,12 @@ theorem rejected_law : ¬ arena.Law MirrorConjugateDisc.Ray.rejected := by
     have hneg := neg_abs_le (yC * (x : ℂ) - levelCentre yC (k + 1)).re
     have : cr / 2 * x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith [cr_pos]) hx
     linarith
-  · intro s hs1 hs3
+  · intro s0 hs1 hs3
+    generalize ((s0 : ℚ) : ℝ) = s at hs1 hs3
     exfalso
     linarith [cr_pos]
-  · intro k s _ hs2 hms
+  · intro k s0 _ hs2 hms
+    generalize ((s0 : ℚ) : ℝ) = s at hs2 hms
     exfalso
     rw [sigC_gen, norm_yC, yC_re] at hms
     have := (returnLevel_mem (k + 1)).2

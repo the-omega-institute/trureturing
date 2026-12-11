@@ -7,7 +7,7 @@ internal sealed class MirrorReturnLevelsDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/AURICOmega/Subdivision/MirrorReturnLevels.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "With the thresholds e_k of the corner step u -> lam (u - 2) (e_0 = 0, e_{k+1} = e_k / lam + 2) and the centres c_k (c_0 = 1, c_{k+1} = c_k / y + 2), where y = sigma(lam) for an embedding sigma of Q(lam) into C, for lam > 0 and y != 0 the first-return condition at a pair (t, z) holds if and only if z lies outside the closed unit disc about 1 when t <= 2 and outside the closed disc of radius |y|^-(k+1) about c_{k+1} when e_{k+1} < t <= e_{k+2}; so, given a set U in the closed right half-plane that contains 1 and 2 and is mapped into itself by s -> s / y + 2 and by s -> 2 / (s + 1), the rational starts that reach 1 or 2 are exactly those of the trivial list when, level by level, the points y x and, after one central step, s / y - 1 for real x and s keep away from these discs, and this holds whenever lam, Re y and |Im y| satisfy four explicit inequalities.",
+        "With the thresholds e_k of the corner step u -> lam (u - 2) (e_0 = 0, e_{k+1} = e_k / lam + 2) and the centres c_k (c_0 = 1, c_{k+1} = c_k / y + 2), where y = sigma(lam) for an embedding sigma of Q(lam) into C, for lam > 0 and y != 0 the first-return condition at a pair (t, z) holds if and only if z lies outside the closed unit disc about 1 when t <= 2 and outside the closed disc of radius |y|^-(k+1) about c_{k+1} when e_{k+1} < t <= e_{k+2}; so, given a set U in the closed right half-plane that contains 1 and 2 and is mapped into itself by s -> s / y + 2 and by s -> 2 / (s + 1), the rational starts that reach 1 or 2 are exactly those of the trivial list when, level by level, the points y x and, after one central step, s / y - 1 for rational x and s keep away from these discs, and this holds whenever lam, Re y and |Im y| satisfy four explicit inequalities.",
         H("Return levels: the first-return criterion as discs missed by real segments"),
         Blocks(
             Paragraph(Text(
@@ -80,9 +80,9 @@ internal sealed class MirrorReturnLevelsDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Let U be an invariant set in the closed right half-plane. Suppose: " +
-                        "(hray) for every k and real x with e_{k+1} < lam x <= e_{k+2}, rho^{k+1} < |y x - c_{k+1}|; " +
-                        "(hcen) for every real s with lam <= s <= 3 lam and m <= s a, u < |s - 2 y|; " +
-                        "(hlev) for every k and real s with 3 lam + e_k < s <= 3 lam + e_{k+1} and m <= s a, rho^k < |s - 3 y - c_k|. " +
+                        "(hray) for every k and rational x with e_{k+1} < lam x <= e_{k+2}, rho^{k+1} < |y x - c_{k+1}|; " +
+                        "(hcen) for every rational s with lam <= s <= 3 lam and m <= s a, u < |s - 2 y|; " +
+                        "(hlev) for every k and rational s with 3 lam + e_k < s <= 3 lam + e_{k+1} and m <= s a, rho^k < |s - 3 y - c_k|. " +
                         "Then for every rational q the orbit of q under mirrorStep lam reaches 1 or 2 if and only if q is on the trivial list. There is no sign condition on lam.")),
                     Paragraph(Text(
                         "Proof. For lam <= 0 this is the frozen mirrorStep_hits_iff. Let lam > 0; then y != 0, since sigma is a field homomorphism and lam != 0. " +
@@ -95,8 +95,8 @@ internal sealed class MirrorReturnLevelsDocument : IScribeDocumentDefinition
                         "If T <= 2, that is s <= 3 lam, hcen gives |y| < |s - 2 y|, that is 1 < rho |s - 2 y| = |s tau - 2| = |Z - 1|. " +
                         "If e_{k+1} < T <= e_{k+2}, then, since lam e_{k+1} = e_k + 2 lam, this is 3 lam + e_k < s <= 3 lam + e_{k+1}; hlev k s gives rho^k < |s - 3 y - c_k|, and multiplying by rho gives rho^{k+1} < |tau (s - 3 y - c_k)| = |s tau - 1 - (tau c_k + 2)| = |Z - c_{k+1}|.")),
                     Paragraph(Text(
-                        "Relation to the frozen statements (hand derivation, not compiled). For lam > 0 and real x > 0, the three hypotheses together say that FirstReturnOutside holds at (lam x, y x) or at the next pair: for lam x > 2 the two are the same condition, and for lam x <= 2 the first is 1 < |y x - 1|. " +
-                        "So this is the first-return criterion restricted to n <= 1 and written out for real x; its content is (i), (ii) and the substitution s = 2 / x for the central step. Larger n are not part of this module. " +
+                        "Relation to the frozen statements (hand derivation, not compiled). For lam > 0 and every rational x > 0, the three hypotheses together say that FirstReturnOutside holds at (lam x, y x) or at the next pair: for lam x > 2 the two are the same condition, and for lam x <= 2 the first is 1 < |y x - 1|. " +
+                        "So this is the first-return criterion restricted to n <= 1 and written out for rational x, which are exactly the starts the conclusion is about; its content is (i), (ii) and the substitution s = 2 / x for the central step. Larger n are not part of this module. " +
                         "The premises lam x <= e_{k+2}, lam <= s and m <= s a only weaken the hypotheses; none of them is dropped. " +
                         "Any invariant U in the closed right half-plane serves, for instance the union of discs given by the frozen oneDisc_invariant when OneDisc (1 / y) holds."))),
                 DescribeRole.Theorem),
@@ -113,7 +113,9 @@ internal sealed class MirrorReturnLevelsDocument : IScribeDocumentDefinition
                         "Proof. Write nu = u / lam >= 1. For k >= J, |c_{k+1}| + rho^{k+1} <= nu e_{k+1}: the case k = J is the hypothesis, and |c_{k+2}| + rho^{k+2} <= rho (|c_{k+1}| + rho^{k+1}) + 2 <= rho nu e_{k+1} + 2 <= nu e_{k+1} / lam + 2 nu = nu e_{k+2}, using rho = 1 / u <= 1 / lam and nu >= 1. " +
                         "If lam x > e_{k+1} then x > 0 and |y x - c_{k+1}| >= u x - |c_{k+1}| > nu e_{k+1} - |c_{k+1}| >= rho^{k+1}.")),
                     Paragraph(Text(
-                        "The hypothesis lam <= |y| is what the induction step uses."))),
+                        "The hypothesis lam <= |y| is what the induction step uses. Both hypotheses are needed (float readings, not compiled): " +
+                        "without lam <= |y|, at lam = 1.028004961591803, y = 0.05814549036095458 - 0.8457308732884531i and J = 7 the norm bound holds (6.50 <= 12.00) and the conclusion fails at k = 16; " +
+                        "the strict inequality in e_{k+1} < lam x is needed, since at y = 1, lam = 1/2, J = 0 and x = 4 the norm bound reads 4 <= 4, lam x = e_1 = 2, and |y x - c_1| = |4 - 3| = 1 = rho."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-return-levels-central-re"),
@@ -129,7 +131,9 @@ internal sealed class MirrorReturnLevelsDocument : IScribeDocumentDefinition
                         "For k >= K, Re (3 y + c_k) + rho^k <= 3 lam + e_k: the case k = K is the hypothesis; in the induction step the left side grows by at most rho^k (rho + 1) + rho^{k+1} - rho^k = 2 rho^{k+1} and the right side by 2 lam^{-k}, and rho^{k+1} <= lam^{-k} is lam^k <= u^{k+1}, which holds for k >= K by lam^K <= u^{K+1} and lam <= u. " +
                         "If s > 3 lam + e_k then |s - 3 y - c_k| >= s - Re (3 y + c_k) > rho^k.")),
                     Paragraph(Text(
-                        "The hypotheses lam <= |y| and lam^K <= |y|^{K+1} together say that lam^k <= |y|^{k+1} for every k >= K, which the induction step uses."))),
+                        "The hypotheses lam <= |y| and lam^K <= |y|^{K+1} together say that lam^k <= |y|^{k+1} for every k >= K, which the induction step uses. Each is needed (float readings, not compiled): " +
+                        "at lam = 0.3031, y = 0.2464 - 0.2194i and K = 5, lam <= |y| and the real-part bound hold, lam^5 <= |y|^6 fails, and the conclusion fails at k = 9; " +
+                        "at lam = 2.2819, y = 1.1538 - 0.027i and K = 0, lam^0 <= |y| and the real-part bound hold, lam <= |y| fails, and the conclusion fails at k = 4."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-return-levels-region"),
@@ -146,7 +150,7 @@ internal sealed class MirrorReturnLevelsDocument : IScribeDocumentDefinition
                         "(hdeep) lam a (3 m^2 + 2 m + 2 a) <= (3 lam^2 + 2) m^2, or m < b (3 m^2 - 2 m - 2 a) and lam^2 (3 a u^3 + 2 m + 2 u + 2) <= u^3 (3 lam^3 + 2 lam + 2). " +
                         "Then for every rational q the orbit of q under mirrorStep lam reaches 1 or 2 if and only if q is on the trivial list. There is no sign condition on lam.")),
                     Paragraph(Text(
-                        "Proof. For lam <= 0 this is the frozen mirrorStep_hits_iff. Let lam > 0; the three hypotheses of the criterion on the levels are checked. " +
+                        "Proof. For lam <= 0 this is the frozen mirrorStep_hits_iff. Let lam > 0; the three hypotheses of the criterion on the levels are checked for all real x and s, hence in particular for rational ones. " +
                         "From hI: b > 0, 3 m - 1 > 0 and u < b (3 m - 1) <= u (3 m - 1), so m > 2/3. Both cases of hray give lam <= u, and also lam^2 <= u^3 and lam^3 <= u^4.")),
                     Paragraph(Text(
                         "Ray levels. In the first case of hray, |c_1| + rho <= 2 + 2 rho <= 2 u / lam = nu e_1, which is lam (1 + u) <= m, and the ray levels from a norm bound with J = 0 give all levels. " +
@@ -172,7 +176,8 @@ internal sealed class MirrorReturnLevelsDocument : IScribeDocumentDefinition
                         "Using the imaginary part on more levels and the real-part bound later gives larger explicit regions by the same three statements; they are not part of this module.")),
                     Paragraph(Text(
                         "Each inequality is used by this method (float readings, not compiled). At each of the following parameter points the other three inequalities hold, this one fails, and a hypothesis of the criterion on the levels fails: " +
-                        "for hray, lam = 0.9 and y = -0.29 + 0.8i (ray level 45); for hcen, lam = 0.72 and y = 1.5 + 0.7i; for hI, lam = 0.12 and y = 2.43 + 0.09i (real-ray level 1); for hdeep, lam = 0.66 and y = 0.89 + 0.61i (real-ray level 2). " +
+                        "for hray, lam = 0.9 and y = -0.29 + 0.8i (ray level 45); for hcen, lam = 0.72 and y = 1.5 + 0.7i; for hI, lam = 0.12 and y = 2.43 + 0.09i (real-ray level 1); for hdeep, lam = 0.443191 and y = 1.132886 + 0.421168i (hdeep fails with margin about -0.293; OneDisc (1 / y) holds, so an invariant U exists). " +
+                        "At the hray point Re y < 0 and no invariant U satisfying the half-plane condition was found, so that point only shows that this method uses hray; whether hray is necessary on parameters admitting an invariant U is not known. " +
                         "Whether the conclusion survives dropping any one of the four inequalities is not known.")),
                     Paragraph(Text(
                         "Remark for lam <= 1/3 (hand derivation, not compiled; stated as a remark, not as a theorem). If lam <= 1/3, Re y < 2 and hI holds, then hray, hcen and hdeep hold. " +
