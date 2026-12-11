@@ -19,7 +19,7 @@ open scoped BigOperators
 
 namespace D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveTimeConvexity
 
-private theorem intrinsicInterior_closure_convex_eq {E : Type*}
+public theorem intrinsicInterior_closure_convex_eq {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {C : Set E} (hC : Convex ℝ C) :
     intrinsicInterior ℝ (closure C) = intrinsicInterior ℝ C := by
