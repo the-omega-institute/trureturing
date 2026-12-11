@@ -50,7 +50,7 @@ internal sealed class GermZeroCertificateDocument
                 "germLocalFactor_two_has_zero_near_candidate",
                 NearbyZeroFormula(),
                 "The prime-two golden local factor has a nearby zero",
-                "This bind-only closure combines the generated center norm and derivative "
+                "The proof combines the generated center norm and derivative "
                     + "bounds with the frozen L2a curvature theorem and the L1 center-jet "
                     + "reduction. It closes G-c: the p = 2 golden local factor has a zero "
                     + "within 10^{-8} of c approximately 0.23815 + 5.25671 i. This is the "

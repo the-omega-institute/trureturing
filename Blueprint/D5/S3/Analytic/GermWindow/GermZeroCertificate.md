@@ -40,7 +40,7 @@ $$\exists z \in \mathbb{C},\; z \in \operatorname{ball}\left(c, \frac{1}{10^{8}}
 
 *Commentary.*
 
-This bind-only closure combines the generated center norm and derivative bounds with the frozen L2a curvature theorem and the L1 center-jet reduction. It closes G-c: the p = 2 golden local factor has a zero within 10^{-8} of c approximately 0.23815 + 5.25671 i. This is the kernel refutation of addendum ten's claim of no cancellation in the window. It says nothing about RH itself.
+The proof combines the generated center norm and derivative bounds with the frozen L2a curvature theorem and the L1 center-jet reduction. It closes G-c: the p = 2 golden local factor has a zero within 10^{-8} of c approximately 0.23815 + 5.25671 i. This is the kernel refutation of addendum ten's claim of no cancellation in the window. It says nothing about RH itself.
 
 ## References
 
