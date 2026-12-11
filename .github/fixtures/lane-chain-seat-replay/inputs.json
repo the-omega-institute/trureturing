@@ -1,0 +1,16 @@
+{
+  "historical": {
+    "host": "7e8f550901d25e17307f7c53ee7955b5c77a4646",
+    "package": "v0.1.1-pr.424.410.gce0e0d35e71c",
+    "source": "ce0e0d35e71ce3cb2d42d2e5d04c81d333865fde",
+    "sha256": "30b86d02beb3b9efadadae303a9b0b51784840c5d1b67019ff229ad2715ad381",
+    "asset": 866204673
+  },
+  "fixed": {
+    "host": "2ecdc21b06ec466fa4ffc053be58f7f4c68c6021",
+    "package": "v0.1.1-pr.349.377.ga898360048ed",
+    "source": "a898360048edcd7694b5ebae6542a37355b6ffc3",
+    "sha256": "dfa011a127a0f426b30652aff6681cca123e54ded219927ac057188e75fec1d3",
+    "asset": 860022939
+  }
+}

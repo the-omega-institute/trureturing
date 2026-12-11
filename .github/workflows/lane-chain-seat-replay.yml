@@ -1,0 +1,53 @@
+name: Research lane chain seat replay
+on:
+  push:
+    branches: ['integration-ci-research-chain-fresh-seats-cb8933cb5f']
+permissions:
+  contents: read
+jobs:
+  replay:
+    name: ${{ matrix.archive }} on ${{ matrix.platform }}
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-24.04-arm, macos-26]
+        archive: [historical, fixed]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/fixtures/lane-chain-seat-replay/
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the issued archive's five public chain entries
+        working-directory: '.github/fixtures/lane-chain-seat-replay'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEAT_REPLAY_ARCHIVE: ${{ matrix.archive }}
+        run: |
+          set -euo pipefail
+          asset=$(jq -er --arg kind "$SEAT_REPLAY_ARCHIVE" '.[$kind].asset' inputs.json)
+          gh api --allow-escape-sequences -H 'Accept: application/octet-stream' "repos/the-omega-institute/trureturing-tools/releases/assets/$asset" > ordinary.tar.gz
+          curl --fail --silent --show-error --location 'https://github.com/ChronoAIProject/consensus-rnd/archive/451eee00c3212a0f419dc4dc33d642735ec1b10c.tar.gz' -o runner.tar.gz
+          python -c 'from pathlib import Path; import hashlib; assert hashlib.sha256(Path("runner.tar.gz").read_bytes()).hexdigest()=="792905c70e125df1bc16d3cf2c4801641aa913dc93e7fa8d80a567d10bebe98d"'
+          mkdir upstream
+          tar xzf runner.tar.gz --strip-components=1 -C upstream
+          python mixed-seats.py
+          python serial-new-seat.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: seat-replay-${{ matrix.archive }}-${{ matrix.platform }}
+          path: |
+            .github/fixtures/lane-chain-seat-replay/mixed-seats.json
+            .github/fixtures/lane-chain-seat-replay/serial-new-seat.json
+          if-no-files-found: error
