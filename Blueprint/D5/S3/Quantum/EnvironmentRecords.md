@@ -432,6 +432,10 @@ At equality the code admits an orthonormal basis with pairwise orthogonal suppor
 
 For qutrit outputs encoded into two qubits, the two local observations can hide the channel family exactly when the whole difference space is real symmetric in one orthonormal qutrit basis. A maximally entangled excluded line gives a five-dimensional hidden space. Every other excluded line gives a two-dimensional hidden space. Request #1975 records the proofs for these two encoding regimes.
 
+For a five-dimensional hidden space with qutrit output, an arbitrary finite bipartite encoding exists exactly in three cases. The visible orthogonal complement can contain a full diagonal algebra or be spanned by a rank-one POVM of four effects. The third case is the traceless real symmetric hidden space in an orthonormal basis. The minimum required dimension on each share is two for the real symmetric case, three for the diagonal algebra, and four for the remaining rank-one POVM case.
+
+Maximal-rank cross terms produce two simultaneously diagonal code matrices. Their diagonal ratios either force a diagonal encoding, or split the supports into two sectors. In the latter case the third matrix is diagonal by blocks or swaps them. The swap gives the two-qubit symmetric subspace with a fixed spectator state. A five-dimensional family with prescribed coherence phases is maskable only at two cycle phases. Its rational counterexample passes the embedded-qubit obstruction. Request #1975 and the Mondal et al. Library entry give the classification and certificates.
+
 ## Limits of three-party purity tests for four-party records
 
 Two-copy swap measurements give marginal purities. After including a purifier, the four-party purity hull is strictly contained in the polytope given by every three-party coarsening and the full five-party shadow inequalities. An explicit rational point passes all ten coarsenings and the shadow inequalities. Audenaert's two-norm inequality excludes a neighborhood of the point, and fifteen active constraints give a linear inequality with a certified gap of at least 1/25.
@@ -509,6 +513,8 @@ Prepare an undriven qubit in an energy eigenstate with equal prior probabilities
 Complete time stamps determine end parity and the difference between the dwell times in the two parity states. These two statistics determine the posterior net energy. When A differs from B, the optimum squared error decays as t^(−1/2) times an exponential with rate (A+B)/2−√(AB). The elapsed time and the jump rates enter this observation model.
 
 An encoder that can process the time stamps needs at least three final symbols for vanishing squared error. Three suffice by reporting the nearest of −ω, 0 and +ω to the posterior mean. The optimal three-symbol risk has asymptotic ratio 2√3/π to the full-record risk. The bound counts the final retained symbols and allows working storage during encoding. Request #1959 gives the analytic proofs and Lean targets.
+
+For every fixed alphabet size k at least three, let f(j)=j tan(π/(2j)). The optimal risk divided by full-record risk tends to 2f(k)/π for odd k and to (f(k−1)+f(k+1))/π for even k. The posterior mean has compulsory limiting decoder levels −ω, 0 and ω. In arcsine coordinates each nonzero quantization cell has a cost determined by its angular width. Convexity gives equal full cell widths on each side and balances the two level counts. The excess ratio is π²/(12k²) to leading order as k grows.
 
 ## Bound-energy work on a block-mass observation fibre
 
@@ -607,6 +613,16 @@ In Sanders's four-message tetrahedral test, write p for the subnormalized Choi t
 If all four branches satisfy s≤ηp, the largest deterministic score is (2+√(η(2−η)))/3. A partially entangled resource and four corrected Bell outcomes attain it. At η=0, allowing at most k invertible corrected branches gives the sharp score 2/3+k/12. Invertibility of a corrected map certifies full linear rank of both agents' maps on that same outcome.
 
 Put c=√(η(2−η)). For 0<η<1 and at most k branches with s>ηp, the score is at most (2+c)/3+k(1−c)/12. When k≥1, equality requires an orthonormal two-qubit Choi basis with k maximally entangled vectors and concurrence c on every other vector. The bound is attained for k=2. For k=1 it is attained exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector completing three maximally entangled vectors is itself maximally entangled. The exact score in the strict regimes remains open. The proof is in request #1354.
+
+## Finite calibration by maximally imaginary probes
+
+Tong, Zheng, Wu and Wu study freezing of unified conjugate divergence under real channels. At its maximum the output support is orthogonal to its complex conjugate. Preserving this property for every pure maximizer is equivalent to scalar symmetric Kraus cross-products. Diagonalizing their Kraus Gram matrix identifies the preserving channels with real orthogonal multiplications.
+
+Two explicit pure probes certify this property for square qutrit channels and force an orthogonal conjugation. The probes leave a single traceless direction in the symmetric Kraus products. The determinant-square identity and trace preservation exclude that direction. Pinching onto one probe's real plane gives the one-probe counterexample.
+
+For input dimension d and output dimension at least 2d−2, the sharp count is the ceiling of half the dimension of the traceless real symmetric d-by-d matrices. Pairs of test directions span that space, and a channel with two orthogonal output flags defeats any smaller test family. The Tong et al. Library entry gives both proofs and the classical Hurwitz–Radon attribution for Kraus rank. Request #1986 records the formalization target.
+
+For the source's block-pure X-state tests, block pinching refutes the full-channel unitarity conclusion in dimensions with more than one block. The exact replacement is an orthogonal block permutation composed with multiplication of each off-block matrix entry by a real Gram correlation. The source tests determine the within-block action and leave these correlations undetermined.
 
 ## Global optimality of recursive geometric erasure in nonrotating BTZ
 

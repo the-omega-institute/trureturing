@@ -242,6 +242,26 @@ class PublicMirror(unittest.TestCase):
             self.verify()
         self.assertFalse(self.writes)
 
+    def test_archive_recovers_from_interrupted_http2_stream(self):
+        path = self.assets / self.archive
+
+        def download(command, check):
+            if "--http1.1" not in command:
+                path.write_bytes(self.files[self.archive][:8])
+                raise subprocess.CalledProcessError(92, command)
+            self.download(command, check)
+
+        with patch.object(subprocess, "run", side_effect=download) as curl:
+            actual = mirror.fetch_asset(self.candidate, self.archive, self.assets)
+        self.assertEqual(curl.call_count, 2)
+        self.assertEqual(actual, digest(self.files[self.archive]))
+
+    def test_http_error_during_download_propagates(self):
+        with patch.object(subprocess, "run", side_effect=subprocess.CalledProcessError(22, ["curl"])) as curl:
+            with self.assertRaises(subprocess.CalledProcessError):
+                mirror.fetch_asset(self.candidate, self.archive, self.assets)
+        curl.assert_called_once()
+
     def test_mirror_dag_must_match_snapshot_even_with_new_github_digest(self):
         self.files["DAG.md"] = b"bad"
         with self.assertRaisesRegex(ValueError, "release digest"):

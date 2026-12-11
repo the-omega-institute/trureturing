@@ -207,7 +207,7 @@ private theorem normalizeCost_weight_reduction {c u v α β γ : ℝ}
       ring
     _ = _ := by rw [h]; ring
 
-private theorem normalized_weight_reduction_hessian {c α β γ : ℝ}
+theorem normalized_weight_reduction_hessian {c α β γ : ℝ}
     (hc : c ∈ Icc 0 1) {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
     lineHessian (normalizeCost α β γ c) z d =
       lineHessian (normalizeCost (α+β) 0 (β+γ) c) z d +
@@ -277,7 +277,7 @@ private theorem inner_remainder_hessian_bound {b δ : ℝ} (hb : b < 1) (hδ : 0
   exact ⟨(hδ.trans_le hu.1).ne', (hδ.trans_le hv.1).ne',
     by linarith [hc.2, hb], by linarith [hc.2, hb]⟩
 
-private theorem weighted_anchor_outer_hessian {a g c : ℝ} (hc : c ∈ Icc 0 1)
+theorem weighted_anchor_outer_hessian {a g c : ℝ} (hc : c ∈ Icc 0 1)
     {z : ℝ × ℝ} (hz : z ∈ depthTriangle 1) (d : ℝ × ℝ) :
     lineHessian (normalizeCost a 0 g c) z d =
       a * lineHessian (normalizeCost 1 0 0 c) z d +
