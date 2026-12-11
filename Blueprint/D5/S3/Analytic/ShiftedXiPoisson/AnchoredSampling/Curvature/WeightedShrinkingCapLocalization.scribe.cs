@@ -19,8 +19,9 @@ internal sealed class WeightedShrinkingCapLocalizationDocument : IScribeDocument
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "There is a universal C ≥ 0. For all nonnegative weights (α, β, γ), "
-                        + "caps 0 ≤ c ≤ 1/2 and legal samples with 1/3 ≤ u < v ≤ 1, the centered "
+                        "A legal sample has 0 < u < v ≤ 1 and d₁²+d₂² = 1. "
+                        + "There is a universal C ≥ 0. For all nonnegative weights (α, β, γ), "
+                        + "caps 0 ≤ c ≤ 1/2 and legal samples with u ≥ 1/3, the centered "
                         + "Hessian satisfies |H_c−H_0−J_c| ≤ C c [H_0−4(α+β)]. The same C "
                         + "applies to every choice of shrinking cap and weak-gap weights below.")),
                     Paragraph(Text(

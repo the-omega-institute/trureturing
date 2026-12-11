@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Weig
 
 *Commentary.*
 
-There is a universal C ≥ 0. For all nonnegative weights (α, β, γ), caps 0 ≤ c ≤ 1/2 and legal samples with 1/3 ≤ u < v ≤ 1, the centered Hessian satisfies |H_c−H_0−J_c| ≤ C c [H_0−4(α+β)]. The same C applies to every choice of shrinking cap and weak-gap weights below.
+A legal sample has 0 < u < v ≤ 1 and d₁²+d₂² = 1. There is a universal C ≥ 0. For all nonnegative weights (α, β, γ), caps 0 ≤ c ≤ 1/2 and legal samples with u ≥ 1/3, the centered Hessian satisfies |H_c−H_0−J_c| ≤ C c [H_0−4(α+β)]. The same C applies to every choice of shrinking cap and weak-gap weights below.
 
 Fix α > 0 and put s = ε^(1/4) as ε approaches zero from above. Take t eventually in [0,1] and weights (α, αεt, αε(1−t)). Let c be eventually positive with c tending to zero. Let H_c and H_0 be the finite- and zero-cap normalized directional Hessians, M = c^5 m be the finite-cap infimum, and L be the zero-cap infimum. For the exact smooth corner correction J_c, there is a constant K ≥ 0 such that |M−L−J_c| ≤ K c s for all sufficiently small ε > 0.
 
