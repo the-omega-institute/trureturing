@@ -2277,7 +2277,23 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "limiting decoder levels −ω, 0 and ω. In arcsine coordinates each nonzero "
                     + "quantization cell has a cost determined by its angular width. Convexity "
                     + "gives equal full cell widths on each side and balances the two level "
-                    + "counts. The excess ratio is π²/(12k²) to leading order as k grows.")))),
+                    + "counts. The excess ratio is π²/(12k²) to leading order as k grows.")),
+                Paragraph(Text(
+                    "When clicks are delivered only through time t−d, a known target "
+                    + "time t still leaves transition uncertainty in the blind suffix. "
+                    + "With shrinking d the optimal k-symbol risk is the ideal k-symbol "
+                    + "leading term plus 2ω²ABd/(A+B). At fixed positive finite lag, "
+                    + "four symbols attain the limiting transition-noise floor. Three "
+                    + "symbols have a positive excess from quantizing four posterior "
+                    + "mean atoms.")),
+                Paragraph(Text(
+                    "With immediate clicks, an exact external window schedule gives "
+                    + "a five-state streaming processor with vanishing error. A fixed "
+                    + "autonomous finite-state continuous-time processor with common "
+                    + "positive transition support has a positive error floor when an "
+                    + "odd state is accessible recurrently. The calibrated schedule "
+                    + "and the data states are separate resources. Request #1959 "
+                    + "gives the observation contracts and proofs.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
