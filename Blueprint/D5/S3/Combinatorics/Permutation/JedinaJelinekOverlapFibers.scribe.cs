@@ -39,7 +39,15 @@ internal sealed class JedinaJelinekOverlapFibersDocument : IScribeDocumentDefini
                 "When the first positions and smallest values give the same size-j pattern, it retains exactly the original overlaps of sizes at most j.",
                 DescribeRole.Theorem),
             Node("overlap-multiplicity", "Completions at a fixed shared size", "overlapMultiplicity",
-                "Choose the tail positions and tail values, then permute the unused ranks. For shared size m, the two choices each pick j − m elements from a tail of size n − j.",
+                "Fix a common size-j pattern ρ and sizes 0 ≤ m ≤ j ≤ n. When m belongs to the " +
+                "admissible overlap set AO(ρ), this weight counts size-n permutations with pattern ρ " +
+                "on both the first j positions and the j smallest values, with exactly m entries " +
+                "shared by those selections. Choose j − m tail positions and j − m tail values, " +
+                "each from a set of size n − j, then permute the unused ranks. When m is outside " +
+                "AO(ρ), the completion count is zero and the weight can still be positive. " +
+                "For n = 4, j = 3, m = 2 and ρ = 231, the weight is 1 and the count is zero " +
+                "because the first two positions of ρ have pattern 12 and its two smallest values " +
+                "have pattern 21.",
                 DescribeRole.Definition),
             Node("cardinality-by-fibers", "Counting by fibers", "card_eq_sum_card_fibers",
                 "The cardinality of a finite domain is the sum of the cardinalities of the fibers over the finite codomain.",
