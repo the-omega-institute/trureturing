@@ -19,5 +19,8 @@ internal sealed class ReflectionIdealDescentDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Two actual reflection units and their first jets suffice under the written split-field and norm-image hypotheses. The theorem verifies the finite multiplicative eliminant; Chebotarev and the actual-field attachment are written."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-ray-class-skew-coefficient"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.SplitRayFrobenius.root_free_artin_gate"),
                 H("The exact quadratic coefficient is a root-free splitter test"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The arithmetic residue comparison and explicit auxiliary controls are checked. Identifying the anti ray quotient with a global extension uses written class field theory; no golden exceptional prime is claimed."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The arithmetic residue comparison and explicit auxiliary controls are checked. Identifying the anti ray quotient with a global extension uses written class field theory; no golden exceptional prime is claimed."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("wss-fixed-artin-generator-collapse"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.RamifiedPrimeUnitNorm.fixed_hits_quotient"),
+                H("A ramified fixed class that hits the quotient collapses the class chain"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The native nilpotence argument and unique fixed lift are paired with literal opposite-prime Fermat digits. The interpretation as a genus Frobenius and the ambiguous-class norm index are written number-field arguments."))), DescribeRole.Theorem))));
 }

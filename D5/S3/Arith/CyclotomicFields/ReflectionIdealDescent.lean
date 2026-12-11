@@ -19,6 +19,8 @@ import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.Group.Subgroup.Basic
 
 namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent
 
@@ -409,3 +411,119 @@ theorem actual_nonsplitters :
 #print axioms actual_splitter_5209
 #print axioms actual_nonsplitters
 end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.SplitRayFrobenius
+
+namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.RamifiedPrimeUnitNorm
+
+/-- Exact first-order power identity, with no inverse required. -/
+theorem nil_square_power {R : Type*} [CommRing R] (x y : R) (hy : y^2=0) (n : ℕ) :
+    (x+y)^(n+1) = x^(n+1) + (n+1 : ℕ) * x^n * y := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ (x+y),ih,Nat.cast_succ,Nat.cast_succ,pow_succ x (n+1),pow_succ x n]
+    have H : (↑n+1:R) * x^n * y^2=0 := by rw [hy,mul_zero]
+    push_cast
+    linear_combination H
+
+theorem power_mul_norm {R : Type*} [CommRing R] (x y : R) (hy : y^2=0) (n : ℕ) :
+    (x+y)^n*(x*y)=x^n*(x*y) := by
+  cases n with
+  | zero => simp
+  | succ n =>
+    rw [nil_square_power x y hy n]
+    have H : ((n+1:ℕ):R)*x^n*x*y^2=0 := by rw [hy,mul_zero]
+    linear_combination H
+
+/-- Put p=n+3. For a conjugate pair over Z/p², y is the p-divisible
+root and x is the opposite unit root. The trace and norm alone recover
+the unit-root (p−1)-st power: T^(p−1)+N T^(p−3). -/
+theorem trace_norm_root_free {R : Type*} [CommRing R] (x y : R) (n : ℕ)
+    (hy : y^2=0) (hp : (↑(n+3):R)*(x*y)=0) :
+    (x+y)^(n+2)+(x+y)^n*(x*y)=x^(n+2) := by
+  rw [show n+2=(n+1)+1 by omega, nil_square_power x y hy (n+1),
+    power_mul_norm x y hy n,pow_succ x n]
+  have H := congrArg (fun a : R => x^n*a) hp
+  push_cast at H ⊢
+  linear_combination H
+
+/-- Nilpotent augmentation cannot hide extra classes when the fixed
+subgroup already surjects onto the first quotient. -/
+theorem fixed_hits_quotient {A : Type*} [AddCommGroup A] (T : A →+ A)
+    (H : AddSubgroup A) (hk : ∀ x ∈ H, T x=0)
+    (hn : ∃ n, ∀ a, T^[n] a=0)
+    (hr : ∀ a, ∃ b ∈ H, ∃ c, a=b+T c) : H=⊤ := by
+  rcases hn with ⟨n,hn⟩
+  have addIter : ∀ k a b, T^[k] (a+b) = T^[k] a + T^[k] b := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      intro a b
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
+        Function.iterate_succ_apply', ih, map_add]
+  have memIter : ∀ k a, a ∈ H → T^[k] a ∈ H := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      intro a ha
+      rw [Function.iterate_succ_apply', hk _ (ih _ ha)]
+      exact H.zero_mem
+  have decomp : ∀ k a, ∃ b ∈ H, ∃ c, a=b+T^[k] c := by
+    intro k
+    induction k with
+    | zero =>
+      intro a
+      exact ⟨0,H.zero_mem,a,by simp⟩
+    | succ k ih =>
+      intro a
+      rcases ih a with ⟨b,hb,c,hc⟩
+      rcases hr c with ⟨b',hb',c',hc'⟩
+      exact ⟨b+T^[k] b', H.add_mem hb (memIter _ _ hb'), c', by
+        rw [hc, hc',addIter,Function.iterate_succ_apply,add_assoc]⟩
+  apply top_unique
+  intro a _
+  rcases decomp n a with ⟨b,hb,c,hc⟩
+  simpa [hc, hn c] using hb
+
+theorem realSqrtTwo31_opposite_unit :
+    (7:ℤ)^2-2*3^2=31 ∧ (14:ZMod 961)^30+(31:ZMod 961)*14^28=900 ∧
+    ((7:ZMod 961)-3*845)^30=900 := by decide
+
+def binaryPower {R : Type*} [Monoid R] : ℕ → R → ℕ → R
+  | 0, _, _ => 1
+  | k+1, a, n => (if n % 2 = 0 then 1 else a)*binaryPower k (a*a) (n/2)
+
+theorem binaryPower_eq {R : Type*} [Monoid R] (k : ℕ) (x : R) (n : ℕ)
+    (hn : n<2^k) : binaryPower k x n = x^n := by
+  induction k generalizing x n with
+  | zero =>
+    have h : n=0 := by simpa using hn
+    simp [binaryPower,h]
+  | succ k ih =>
+    rw [binaryPower,ih]
+    · have hrem : (if n % 2 = 0 then 1 else x)=x^(n%2) := by
+        by_cases h : n%2=0
+        · simp [h]
+        · have h1 : n%2=1 := by omega
+          simp [h1]
+      rw [hrem,← pow_two, ← pow_mul,← pow_add,Nat.mod_add_div]
+    · apply (Nat.div_lt_iff_lt_mul (by decide : 0<2)).2
+      simpa [pow_succ] using hn
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 1500000 in
+theorem realSqrtTwo1546463_opposite_unit :
+    (1601:ℤ)^2-2*713^2=1546463 ∧
+    (3202:ZMod 2391547810369)^1546462+
+      (1546463:ZMod 2391547810369)*3202^1546460=1273597335966 := by
+  refine ⟨by decide, ?_⟩
+  rw [← binaryPower_eq 21 (3202:ZMod 2391547810369) 1546462 (by decide),
+    ← binaryPower_eq 21 (3202:ZMod 2391547810369) 1546460 (by decide)]
+  decide
+
+#print axioms trace_norm_root_free
+#print axioms fixed_hits_quotient
+#print axioms realSqrtTwo31_opposite_unit
+#print axioms realSqrtTwo1546463_opposite_unit
+end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.RamifiedPrimeUnitNorm
