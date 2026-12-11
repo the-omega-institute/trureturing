@@ -423,10 +423,11 @@ theorem rational_agreement_horizons {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : I
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
+    let θ := Real.arccos a
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let q := r.den
     let period := if γ = 0 then 1 else if γ = 1 then q / q.gcd 2 else q;
-    -1 < a → a < 1 → Real.arccos a / Real.pi = (r : ℝ) →
+    -1 < a → a < 1 → θ / Real.pi = (r : ℝ) →
       (∀ n, agreesAt P Q n ↔ period ∣ n) ∧
         IsLeast {n | 0 < n ∧ agreesAt P Q n} period := by
   dsimp only
@@ -492,8 +493,9 @@ theorem rational_maximal_chord_range {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : 
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
+    let θ := Real.arccos a
     let γ := orderParameter u v α β / (1 - a ^ 2);
-    -1 < a → a < 1 → Real.arccos a / Real.pi = (r : ℝ) →
+    -1 < a → a < 1 → θ / Real.pi = (r : ℝ) →
       range (maximalChordSq P Q) = range (fun k : Fin r.den =>
         let τ := γ * Real.sin ((k : ℕ) * Real.pi / (r.den : ℝ)) ^ 2
         16 * τ * (1 - τ)) := by
@@ -529,8 +531,9 @@ theorem irrational_agreement_iff {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUn
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
+    let θ := Real.arccos a
     let γ := orderParameter u v α β / (1 - a ^ 2);
-    -1 < a → a < 1 → Irrational (Real.arccos a / Real.pi) →
+    -1 < a → a < 1 → Irrational (θ / Real.pi) →
       (agreesAt P Q n ↔ γ = 0 ∨ n = 0) := by
   dsimp only
   intro ha₀ ha₁ hθ
@@ -640,9 +643,10 @@ theorem irrational_maximal_chord_closure {u v : ℍ[ℝ]} (hu : IsUnitPure u) (h
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
     let a := P.re
+    let θ := Real.arccos a
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let m := min γ (1 / 2);
-    -1 < a → a < 1 → Irrational (Real.arccos a / Real.pi) →
+    -1 < a → a < 1 → Irrational (θ / Real.pi) →
       closure (range (maximalChordSq P Q)) = Icc 0 (16 * m * (1 - m)) := by
   dsimp only
   intro ha₀ ha₁ hθ
@@ -679,7 +683,7 @@ private theorem irrational_phase_cos_injective {θ : ℝ} (hθ : Irrational (θ 
 
 /-- Exact attainment of the continuous upper endpoint at a specified horizon.
 The endpoint is attained at every horizon if the amplitude vanishes. -/
-theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
+private theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
     (α β : ℝ) (n : ℕ) :
     let P := pulse v β * pulse u α
     let Q := pulse u α * pulse v β
