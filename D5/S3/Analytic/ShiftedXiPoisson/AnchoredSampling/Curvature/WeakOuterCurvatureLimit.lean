@@ -263,16 +263,6 @@ private theorem mixedCoefficient_edge {α γ : ℝ} (hα : 0 < α) (hγ : 0 < γ
     rw [limitingHessian_eq hq.1.1]
     exact hMin.2 ⟨q,hq.1,rfl⟩
 
-private theorem mixedLimit_edge {α s g : ℝ} (hg : g ∈ Ioo (0:ℝ) 1) (d : ℝ × ℝ) :
-    mixedHessian α (α*s^4) 0 ((1-g,1),d) =
-      α * (anchorRayleigh d (1-g)⁻¹ + s^4 * outerQuadratic g d) := by
-  have hz : (1-g,1) ∈ depthTriangle (1:ℝ) :=
-    ⟨sub_pos.mpr hg.2, sub_lt_self _ hg.1, le_rfl⟩
-  rw [mixedLimit_formula hz]
-  dsimp only
-  simp only [one_pow, inv_one, one_mul, one_div, div_one, sub_sub_cancel]
-  ring
-
 private theorem outer_rayleigh_gap_floor {g x y : ℝ} (hg : 0 < g) :
     (4 / 3) * (y - x)^2 / g^3 ≤
       2 * (y - x)^2 / g^3 + 4 * y * (y - x) / g^2 + 6 * y^2 / g := by
@@ -855,11 +845,16 @@ private theorem weakOuterEdge_asymptotic {g : ℝ → ℝ} {d : ℝ → ℝ × �
       (mixedRotatedForm_uniform_bounds hLo hr₀mem hs hs₁ hHalf hFour
         (by norm_num : (1:ℝ)^2+0^2=1)).2
 
-private theorem weakOuterEdge_matches_hessian {α s g : ℝ} (hg : g ∈ Ioo (0:ℝ) 1)
-    (d : ℝ × ℝ) :
-    mixedHessian α (α*s^4) 0 ((1-g,1),d) = α * weakOuterEdge g s d := by
-  rw [mixedLimit_edge hg]
-  rfl
+private theorem weakOuterEdge_matches_hessian {α s g : ℝ} (hg : g ∈ Ioo (0:ℝ) 1) (d : ℝ × ℝ) :
+    mixedHessian α (α*s^4) 0 ((1-g,1),d) =
+      α * weakOuterEdge g s d := by
+  have hz : (1-g,1) ∈ depthTriangle (1:ℝ) :=
+    ⟨sub_pos.mpr hg.2, sub_lt_self _ hg.1, le_rfl⟩
+  rw [mixedLimit_formula hz]
+  unfold weakOuterEdge
+  dsimp only
+  simp only [one_pow, inv_one, one_mul, one_div, div_one, sub_sub_cancel]
+  ring
 
 private theorem fourthRoot_pow_four {x : ℝ} (hx : 0 ≤ x) :
     (Real.sqrt (Real.sqrt x))^4 = x := by
