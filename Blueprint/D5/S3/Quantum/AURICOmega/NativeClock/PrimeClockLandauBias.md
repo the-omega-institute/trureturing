@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.joint
 
 *Commentary.*
 
-The frozen riemannHypothesis declaration supplies the critical-line step in the fixed-base phase limit. Take the height limit with multiplicity at each fixed smoothing order. Taking the smoothing limit next kills mixed modes and evaluates each marginal through its Poisson mean.
+The frozen riemannHypothesis declaration supplies the critical-line step in the fixed-base phase limit. Take the height limit with multiplicity at each fixed smoothing order. The mixed modes vanish in that height limit. Taking the smoothing limit next evaluates each marginal through its Poisson mean.
 
 **Theorem 1.3 (Six ordinary visible biases at bases two and three).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoCl
 
 *Commentary.*
 
-Among the 63 nonconstant mask pairs, the three even Walsh masks on each margin give the six nonzero ordered corrections. The analytic Poisson integrals determine their signs. All six are negative and occur as coordinates of the ordinary one-call Choi matrix.
+Among the 63 nonconstant mask pairs, the three even Walsh masks on each margin give the six nonzero ordered corrections. The analytic Poisson integrals determine their signs. All six are negative. Each mode has a fixed normalized one-call Choi entry equal to its Walsh moment divided by sixteen for every real signed gate weight.
 
 **Theorem 1.4 (The exact coefficient at base three and mask three).**
 
