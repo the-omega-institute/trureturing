@@ -23,7 +23,7 @@ noncomputable section
 abbrev tailMeasure (r : ℝ) : Measure ℝ := volume.restrict (Ioi r)
 abbrev Tail (r : ℝ) := Lp ℂ 2 (tailMeasure r)
 
-theorem translate_preserving (r a : ℝ) :
+private theorem translate_preserving (r a : ℝ) :
     MeasurePreserving (fun x : ℝ => x + a) (tailMeasure r) (tailMeasure (r + a)) := by
   let h := measurePreserving_add_right (volume : Measure ℝ) a
   refine ⟨h.measurable, ?_⟩
@@ -95,7 +95,7 @@ def tailExtend (r : ℝ) (hr : 0 ≤ r) : Tail r →ₗᵢ[ℂ] H where
     rw [Lp.norm_toLp, eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioi.nullMeasurableSet,
       tail_submeasure_eq r hr, Lp.norm_def]
 
-theorem tailExtend_ae (r : ℝ) (hr : 0 ≤ r) (v : Tail r) :
+private theorem tailExtend_ae (r : ℝ) (hr : 0 ≤ r) (v : Tail r) :
     (tailExtend r hr v : ℝ → ℂ) =ᵐ[μ] (Ioi r).indicator (v : ℝ → ℂ) :=
   (tailIndicator_memLp r hr v).coeFn_toLp
 
@@ -152,11 +152,11 @@ def tailRestrict (r : ℝ) (hr : 0 ≤ r) : H →L[ℂ] Tail r :=
     rw [one_mul, Lp.norm_toLp, Lp.norm_def, ← restricted_tail_eq r hr]
     exact ENNReal.toReal_mono (Lp.memLp u).eLpNorm_ne_top (eLpNorm_restrict_le _ _ _ _)
 
-theorem tailRestrict_ae (r : ℝ) (hr : 0 ≤ r) (u : H) :
+private theorem tailRestrict_ae (r : ℝ) (hr : 0 ≤ r) (u : H) :
     (tailRestrict r hr u : ℝ → ℂ) =ᵐ[tailMeasure r] (u : ℝ → ℂ) :=
   tailRestrictFun_ae r hr u
 
-theorem tailExtend_adjoint (r : ℝ) (hr : 0 ≤ r) :
+private theorem tailExtend_adjoint (r : ℝ) (hr : 0 ≤ r) :
     (tailExtend r hr).toContinuousLinearMap.adjoint = tailRestrict r hr := by
   ext1 u
   apply ext_inner_left ℂ

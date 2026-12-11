@@ -29,12 +29,12 @@ def weightedExp (q : ℕ) : H :=
 def weightedLinearExp (q : ℕ) : H :=
   sqrt (rate q) • linearExpVector (rate_pos q)
 
-theorem weightedExp_norm_sq (q : ℕ) : ‖weightedExp q‖ ^ 2 = 1 / (2 * rate q ^ 2) := by
+private theorem weightedExp_norm_sq (q : ℕ) : ‖weightedExp q‖ ^ 2 = 1 / (2 * rate q ^ 2) := by
   rw [weightedExp, norm_smul, Real.norm_of_nonneg (by positivity), mul_pow, inv_pow,
     sq_sqrt (rate_pos q).le, expVector_norm_sq]
   field_simp [(rate_pos q).ne']
 
-theorem weightedLinearExp_norm_sq (q : ℕ) :
+private theorem weightedLinearExp_norm_sq (q : ℕ) :
     ‖weightedLinearExp q‖ ^ 2 = 1 / (4 * rate q ^ 2) := by
   rw [weightedLinearExp, norm_smul, Real.norm_of_nonneg (sqrt_nonneg _), mul_pow,
     sq_sqrt (rate_pos q).le, linearExpVector_norm_sq]
@@ -48,7 +48,7 @@ private theorem inner_norm_sq_le (x u : H) :
   rw [← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm x u) _
 
-theorem blockCoefficients_norm_bound (u : H) (q : ℕ) :
+private theorem blockCoefficients_norm_bound (u : H) (q : ℕ) :
     ‖blockCoefficients u q‖ ^ 2 ≤ (3 / (4 * rate q ^ 2)) * ‖u‖ ^ 2 := by
   rw [WithLp.prod_norm_sq_eq_of_L2]
   change ‖⟪weightedExp q, u⟫_ℂ‖ ^ 2 + ‖⟪weightedLinearExp q, u⟫_ℂ‖ ^ 2 ≤ _
@@ -135,7 +135,7 @@ noncomputable def shiftBlock (t : ℝ) (z : ℂ × ℂ) : ℂ × ℂ :=
 def blockForm (z w : ℂ × ℂ) : ℝ :=
   (conj z.1 * w.1 + conj z.2 * w.2).re
 
-theorem shiftBlock_injective (t : ℝ) : Function.Injective (shiftBlock t) := by
+private theorem shiftBlock_injective (t : ℝ) : Function.Injective (shiftBlock t) := by
   intro z w h
   have scale : (↑(Real.exp (-t)) : ℂ) ≠ 0 := by
     exact_mod_cast (Real.exp_pos (-t)).ne'

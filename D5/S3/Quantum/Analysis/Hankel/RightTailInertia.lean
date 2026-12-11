@@ -21,7 +21,7 @@ def tailUnitary (r : ℝ) : Tail r ≃ₗᵢ[ℂ] H :=
   LinearIsometryEquiv.ofSurjective (tailTranslate r)
     (fun u => ⟨tailUntranslate r u, tailTranslate_untranslate r u⟩)
 
-theorem tailUnitary_compression (r : ℝ) (hr : 0 ≤ r) (u : H) :
+private theorem tailUnitary_compression (r : ℝ) (hr : 0 ≤ r) (u : H) :
     tailUnitary r (rightTailCompression r hr ((tailUnitary r).symm u)) = shiftedOperator r u := by
   have hpre : (tailUnitary r).symm u = tailUntranslate r u := by
     apply (tailUnitary r).injective

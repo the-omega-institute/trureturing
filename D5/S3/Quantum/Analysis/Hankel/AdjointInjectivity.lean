@@ -34,7 +34,7 @@ private theorem norm_prod_summable (f g : ℕ → ℝ)
   · simpa only [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] using hf
   · simpa only [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] using hg
 
-theorem weightedSynthesisTerm_summable_norm (z : CoefficientSpace) :
+private theorem weightedSynthesisTerm_summable_norm (z : CoefficientSpace) :
     Summable (fun q : ℕ => ‖weightedSynthesisTerm z q‖) := by
   have hz : Summable (fun q : ℕ => ‖z q‖ ^ 2) := by
     simpa only [show (2 : ℝ≥0∞).toReal = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
@@ -57,7 +57,7 @@ theorem weightedSynthesisTerm_summable_norm (z : CoefficientSpace) :
   exact add_le_add (mul_le_mul_of_nonneg_right (WithLp.norm_fst_le ℂ (z q)) (norm_nonneg _))
     (mul_le_mul_of_nonneg_right (WithLp.norm_snd_le ℂ (z q)) (norm_nonneg _))
 
-theorem weightedAnalysis_adjoint_eq_sum (z : CoefficientSpace) :
+private theorem weightedAnalysis_adjoint_eq_sum (z : CoefficientSpace) :
     weightedAnalysis.adjoint z = ∑' q : ℕ, weightedSynthesisTerm z q := by
   apply ext_inner_left ℂ
   intro u
@@ -114,7 +114,7 @@ private theorem synthesisTerm_profile (z : CoefficientSpace) (q : ℕ) :
     Complex.ofReal_mul, Complex.ofReal_inv]
   ring
 
-theorem weightedAnalysis_adjoint_ae_eq_profile (z : CoefficientSpace) :
+private theorem weightedAnalysis_adjoint_ae_eq_profile (z : CoefficientSpace) :
     (weightedAnalysis.adjoint z : ℝ → ℂ) =ᵐ[μ] fun x => ∑' q, synthesisProfile z q x := by
   rw [weightedAnalysis_adjoint_eq_sum]
   have hn : (∑' q, ‖weightedSynthesisTerm z q‖ₑ) ≠ ∞ :=
@@ -141,12 +141,12 @@ def constantCoefficient (z : CoefficientSpace) (q : ℕ) : ℂ :=
 def linearCoefficient (z : CoefficientSpace) (q : ℕ) : ℂ :=
   (z q).snd * (sqrt (rate q) : ℂ)
 
-theorem synthesisProfile_eq (z : CoefficientSpace) (q : ℕ) (x : ℝ) :
+private theorem synthesisProfile_eq (z : CoefficientSpace) (q : ℕ) (x : ℝ) :
     synthesisProfile z q x =
       (constantCoefficient z q + linearCoefficient z q * (x : ℂ)) *
         (exp (-(rate q * x)) : ℂ) := rfl
 
-theorem constantCoefficient_norm_le (z : CoefficientSpace) (q : ℕ) :
+private theorem constantCoefficient_norm_le (z : CoefficientSpace) (q : ℕ) :
     ‖constantCoefficient z q‖ ≤ 2 * ‖z‖ := by
   have hn : (1 / 2 : ℝ) ≤ sqrt (rate q) := by
     rw [le_sqrt (by norm_num) (rate_pos q).le]
@@ -159,7 +159,7 @@ theorem constantCoefficient_norm_le (z : CoefficientSpace) (q : ℕ) :
   rw [constantCoefficient, norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (sqrt_nonneg _)]
   simpa only [mul_comm] using mul_le_mul block hn' (by positivity) (norm_nonneg z)
 
-theorem linearCoefficient_norm_le (z : CoefficientSpace) (q : ℕ) :
+private theorem linearCoefficient_norm_le (z : CoefficientSpace) (q : ℕ) :
     ‖linearCoefficient z q‖ ≤ ((q : ℝ) + 1) * ‖z‖ := by
   have hn : sqrt (rate q) ≤ ((q : ℝ) + 1) := by
     apply sqrt_le_iff.mpr
@@ -171,7 +171,7 @@ theorem linearCoefficient_norm_le (z : CoefficientSpace) (q : ℕ) :
   rw [linearCoefficient, norm_mul, Complex.norm_real, Real.norm_of_nonneg (sqrt_nonneg _)]
   simpa only [mul_comm] using mul_le_mul block hn (sqrt_nonneg _) (norm_nonneg z)
 
-theorem coefficientPolynomial_norm_le (z : CoefficientSpace) (q : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+private theorem coefficientPolynomial_norm_le (z : CoefficientSpace) (q : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     ‖constantCoefficient z q + linearCoefficient z q * (x : ℂ)‖ ≤
       (2 + ((q : ℝ) + 1) * x) * ‖z‖ := by
   apply (norm_add_le _ _).trans
@@ -198,7 +198,7 @@ private theorem summable_affine_exponential (a b ε : ℝ) (hε : 0 < ε) :
   simp only [pow_one]
   ring
 
-theorem synthesisProfile_uniform_bound (z : CoefficientSpace) {ε M : ℝ}
+private theorem synthesisProfile_uniform_bound (z : CoefficientSpace) {ε M : ℝ}
     (hε : 0 < ε) (hM : 0 ≤ M) :
     ∃ bound : ℕ → ℝ, Summable bound ∧ ∀ q x, x ∈ Icc ε M → ‖synthesisProfile z q x‖ ≤ bound q := by
   let bound (q : ℕ) : ℝ := (2 + M + M * q) * exp (-(ε * q)) * ‖z‖
@@ -222,7 +222,7 @@ theorem synthesisProfile_uniform_bound (z : CoefficientSpace) {ε M : ℝ}
       exact hx.2
     _ = bound q := by unfold bound; ring
 
-theorem synthesisProfileSum_continuousOn (z : CoefficientSpace) :
+private theorem synthesisProfileSum_continuousOn (z : CoefficientSpace) :
     ContinuousOn (fun x => ∑' q, synthesisProfile z q x) (Ioi (0 : ℝ)) := by
   apply continuousOn_of_locally_continuousOn
   intro x hx
@@ -289,12 +289,12 @@ private theorem normalizedTailTerm_norm_bound (z : CoefficientSpace) (j n : ℕ)
       linarith [show 0 ≤ (j : ℝ) + n + 2 * x by positivity]
     _ = _ := by unfold tailMajorant; ring
 
-theorem normalizedTailTerm_summable (z : CoefficientSpace) (j : ℕ) {x : ℝ} (hx : 1 ≤ x) :
+private theorem normalizedTailTerm_summable (z : CoefficientSpace) (j : ℕ) {x : ℝ} (hx : 1 ≤ x) :
     Summable (fun n => normalizedTailTerm z j n x) :=
   Summable.of_norm_bounded ((tailMajorant_summable j).mul_left _)
     (fun n => normalizedTailTerm_norm_bound z j n hx)
 
-theorem normalizedTail_tendsto_zero (z : CoefficientSpace) (j : ℕ) :
+private theorem normalizedTail_tendsto_zero (z : CoefficientSpace) (j : ℕ) :
     Tendsto (normalizedTail z j) atTop (𝓝 0) := by
   let C := ∑' n, tailMajorant j n
   have tend : Tendsto (fun x : ℝ => (1 + x) * exp (-x)) atTop (𝓝 0) := by
@@ -343,7 +343,7 @@ private theorem normalizationAt (z : CoefficientSpace) (j : ℕ) (x : ℝ) :
   rw [synthesisProfile_eq, mul_left_comm, ← Complex.ofReal_mul, ← exp_add, add_neg_cancel,
     exp_zero, Complex.ofReal_one, mul_one]
 
-theorem leadingPolynomial_eq_neg_tail
+private theorem leadingPolynomial_eq_neg_tail
     (z : CoefficientSpace) (j : ℕ) {x : ℝ} (hx : 1 ≤ x)
     (hprev : ∀ q < j, constantCoefficient z q = 0 ∧ linearCoefficient z q = 0)
     (hzero : ∑' q, synthesisProfile z q x = 0) :
@@ -401,7 +401,7 @@ private theorem linearPolynomial_tendsto_zero {a b : ℂ}
   refine ⟨?_, hb'⟩
   simpa [hb', tendsto_const_nhds_iff] using h
 
-theorem weightedAnalysis_adjoint_injective : Function.Injective weightedAnalysis.adjoint := by
+private theorem weightedAnalysis_adjoint_injective : Function.Injective weightedAnalysis.adjoint := by
   apply (injective_iff_map_eq_zero weightedAnalysis.adjoint).2
   intro z hzero
   by_contra hnz

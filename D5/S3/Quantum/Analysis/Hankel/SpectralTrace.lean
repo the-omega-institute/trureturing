@@ -21,7 +21,7 @@ open Real
 
 namespace D5.S3.Quantum.Analysis.Hankel
 
-theorem half_rate_inverse_square_sum :
+private theorem half_rate_inverse_square_sum :
     (∑' q : ℕ, 1 / (rate q) ^ 2) = π ^ 2 / 2 := by
   let f (n : ℕ) := 1 / (n : ℝ) ^ 2
   have h : HasSum f (π ^ 2 / 6) := hasSum_zeta_two
@@ -194,7 +194,7 @@ private theorem absolute_diagonal {w : Set V} (b : HilbertBasis w ℂ V)
     exact QuantumLogEnergy.cfc_apply_eigenvector T hT _ _ (eig j) _ continuous_abs.continuousOn
   rw [diagonal_of_eigenvalue b (CFC.abs T) (fun j => |eigenvalue j|) habs i, Complex.ofReal_re]
 
-theorem spectral_trace_and_norm {w : Set V} (b : HilbertBasis w ℂ V)
+private theorem spectral_trace_and_norm {w : Set V} (b : HilbertBasis w ℂ V)
     (T : V →L[ℂ] V) (hT : IsSelfAdjoint T) (htrace : IsTraceClass T) (eigenvalue : w → ℝ)
     (eig : ∀ i, T (b i) = (eigenvalue i : ℂ) • b i) :
     Summable (fun i => |eigenvalue i|) ∧

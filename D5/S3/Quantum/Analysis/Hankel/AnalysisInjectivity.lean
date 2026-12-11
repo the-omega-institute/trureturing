@@ -49,7 +49,7 @@ private def continuousMoment (t : X → I) (ht : Measurable t)
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_right (f.norm_coe_le_norm (t x)) (norm_nonneg _)
 
-theorem continuousMoments_zero (t : X → I) (ht : Measurable t) (g : X → ℂ)
+private theorem continuousMoments_zero (t : X → I) (ht : Measurable t) (g : X → ℂ)
     (hg : Integrable g μ)
     (h : ∀ n : ℕ, (∫ x, ((t x : ℝ) ^ n) • g x ∂μ) = 0)
     (f : C(I, ℝ)) :
@@ -90,7 +90,7 @@ open scoped unitInterval Topology NNReal
 namespace D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
-theorem ae_zero_of_compactInterval_moments {X : Type*}
+private theorem ae_zero_of_compactInterval_moments {X : Type*}
     [TopologicalSpace X] [SigmaCompactSpace X] [T2Space X] [MeasurableSpace X] [BorelSpace X]
     {μ : Measure X} (t : X → I) (ht : Continuous t) (g : X → ℂ) (hg : Integrable g μ)
     (hinj : ∀ K : Set X, IsCompact K → ∀ᵐ x ∂μ, t x ∈ t '' K ↔ x ∈ K)

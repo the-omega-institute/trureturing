@@ -19,7 +19,7 @@ namespace D5.S3.Quantum.Analysis.Hankel
 open Real
 open scoped BigOperators
 
-theorem hankel_kernel_exponential_series {s : ℝ} (hs : 0 < s) :
+private theorem hankel_kernel_exponential_series {s : ℝ} (hs : 0 < s) :
     (∑' q : ℕ, (s / (4 * π ^ 2)) * exp (-((q : ℝ) + 1 / 2) * s)) =
       s / (8 * π ^ 2 * sinh (s / 2)) := by
   have expSmall : exp (-s) < 1 := exp_lt_one_iff.mpr (neg_neg_of_pos hs)
@@ -75,7 +75,7 @@ private theorem coe_smul_add {f g : H} {ff gg : ℝ → ℂ}
   simp only [Pi.add_apply, Pi.smul_apply] at h0 h1
   rw [h0, h1, h2, h3, smul_eq_mul]
 
-theorem shiftSummand_ae_eq_profile (R : ℝ) {α : ℝ} (hα : 0 < α) (u : H) :
+private theorem shiftSummand_ae_eq_profile (R : ℝ) {α : ℝ} (hα : 0 < α) (u : H) :
     (shiftSummand R hα u : ℝ → ℂ) =ᵐ[μ] shiftOutputProfile R hα u := by
   have hf : (expVector hα : ℝ → ℂ) =ᵐ[μ] expProfile α := (expProfile_mem hα).coeFn_toLp
   have hg : (linearExpVector hα : ℝ → ℂ) =ᵐ[μ] linearExpProfile α :=
@@ -93,7 +93,7 @@ theorem shiftSummand_ae_eq_profile (R : ℝ) {α : ℝ} (hα : 0 < α) (u : H) :
   unfold shiftOutputProfile
   simpa only [one_smul, one_mul] using he
 
-theorem shiftedOperator_ae_eq_integralSeries (R : ℝ) (hR : 0 ≤ R) (u : H) :
+private theorem shiftedOperator_ae_eq_integralSeries (R : ℝ) (hR : 0 ≤ R) (u : H) :
     (shiftedOperator R u : ℝ → ℂ) =ᵐ[μ] fun x =>
       (↑(1 / (4 * Real.pi ^ 2) : ℝ) : ℂ) * (∑' q, shiftOutputProfile R (rate_pos q) u x) := by
   let c : ℂ := (1 / (4 * Real.pi ^ 2) : ℝ)
@@ -152,11 +152,11 @@ private theorem linearProfile_ae_pair {α : ℝ} (hα : 0 < α) (u : H) :
   change u y * conj (↑(y * exp (-(α * y))) : ℂ) = _
   rw [Complex.conj_ofReal, mul_comm]
 
-theorem expProfile_mul_integrable {α : ℝ} (hα : 0 < α) (u : H) :
+private theorem expProfile_mul_integrable {α : ℝ} (hα : 0 < α) (u : H) :
     Integrable (fun y => expProfile α y * u y) μ :=
   (L2.integrable_inner (expVector hα) u).congr (expProfile_ae_pair hα u)
 
-theorem linearProfile_mul_integrable {α : ℝ} (hα : 0 < α) (u : H) :
+private theorem linearProfile_mul_integrable {α : ℝ} (hα : 0 < α) (u : H) :
     Integrable (fun y => linearExpProfile α y * u y) μ :=
   (L2.integrable_inner (linearExpVector hα) u).congr (linearProfile_ae_pair hα u)
 
@@ -174,7 +174,7 @@ private theorem shiftKernelTerm_split (R α x y : ℝ) :
     Complex.ofReal_mul, Complex.ofReal_add]
   ring
 
-theorem shiftOutputProfile_eq_integral (R : ℝ) {α : ℝ} (hα : 0 < α) (u : H) (x : ℝ) :
+private theorem shiftOutputProfile_eq_integral (R : ℝ) {α : ℝ} (hα : 0 < α) (u : H) (x : ℝ) :
     shiftOutputProfile R hα u x = ∫ y, (shiftKernelTerm R α x y : ℂ) * u y ∂μ := by
   let c : ℂ := (exp (-(2 * R * α)) : ℝ)
   let A : ℂ := ((2 * R : ℝ) : ℂ) * expProfile α x + linearExpProfile α x

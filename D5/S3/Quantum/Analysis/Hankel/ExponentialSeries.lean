@@ -21,7 +21,7 @@ namespace D5.S3.Quantum.Analysis.Hankel
 
 open MeasureTheory Real Set
 
-theorem hankel_exp_norm_sq_integral {α : ℝ} (hα : 0 < α) :
+private theorem hankel_exp_norm_sq_integral {α : ℝ} (hα : 0 < α) :
     (∫ x : ℝ in Ioi 0, exp (-(α*x)) ^ 2) = 1 / (2*α) := by
   have pointwise : ∀ x : ℝ, exp (-(α*x)) ^ 2 = exp ((-(2*α))*x) := by
     intro x
@@ -32,7 +32,7 @@ theorem hankel_exp_norm_sq_integral {α : ℝ} (hα : 0 < α) :
   rw [integral_exp_mul_Ioi (a := -(2*α)) (by linarith : -(2*α) < 0) 0]
   simp [div_eq_mul_inv]
 
-theorem hankel_linear_exp_norm_sq_integral {α : ℝ} (hα : 0 < α) :
+private theorem hankel_linear_exp_norm_sq_integral {α : ℝ} (hα : 0 < α) :
     (∫ x : ℝ in Ioi 0, (x * exp (-(α*x))) ^ 2) = 1 / (4*α^3) := by
   have first :
       (∫ x : ℝ in Ioi 0, (x * exp (-(α*x))) ^ 2) =
@@ -144,7 +144,7 @@ namespace D5.S3.Quantum.Analysis.Hankel
 
 open Real
 
-theorem hankel_tail_trace_majorant (R : ℝ) (hR : 0 ≤ R) (α : ℝ) (hα : 0 < α) :
+private theorem hankel_tail_trace_majorant (R : ℝ) (hR : 0 ≤ R) (α : ℝ) (hα : 0 < α) :
     exp (-(2 * R * α)) * (R / α + 1 / (sqrt 2 * α ^ 2)) ≤
       (1 / 2 + 1 / sqrt 2) / α ^ 2 := by
   let t := 2 * R * α

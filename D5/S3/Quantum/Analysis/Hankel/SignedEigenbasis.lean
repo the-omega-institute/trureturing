@@ -32,7 +32,7 @@ noncomputable section
 def middleForm (R : ℝ) (hR : 0 ≤ R) (z : CoefficientSpace) : ℝ :=
   (⟪z, middleOperator R hR z⟫_ℂ).re
 
-theorem middleForm_continuous (R : ℝ) (hR : 0 ≤ R) : Continuous (middleForm R hR) :=
+private theorem middleForm_continuous (R : ℝ) (hR : 0 ≤ R) : Continuous (middleForm R hR) :=
   Complex.continuous_re.comp (continuous_id.inner (middleOperator R hR).continuous)
 
 private theorem middle_single_pair (R : ℝ) (hR : 0 ≤ R) (i j : ℕ) (x y : Block) :
@@ -70,7 +70,7 @@ private theorem signed_block_value (R : ℝ) (hR : 0 ≤ R) (σ : ℝ)
   · exact ⟨WithLp.toLp 2 p, by simpa using hp⟩
   · exact ⟨WithLp.toLp 2 n, by simpa using hn⟩
 
-theorem middleForm_has_signed_finite_families (R : ℝ) (hR : 0 ≤ R)
+private theorem middleForm_has_signed_finite_families (R : ℝ) (hR : 0 ≤ R)
     (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) (n : ℕ) :
     ∃ w : Fin n → CoefficientSpace, ∀ c : Fin n → ℂ, c ≠ 0 →
       0 < σ * middleForm R hR (∑ i, c i • w i) := by
@@ -176,7 +176,7 @@ private theorem positiveCombinations_isOpen {n : ℕ} {Q : E → ℝ} (hQ : Cont
   rw [hs]
   exact (isClosedMap_fst_of_compactSpace _ hclosed).isOpen_compl
 
-theorem exists_denseRange_positive_combinations {D : Type*} {A : D → E} (hd : DenseRange A)
+private theorem exists_denseRange_positive_combinations {D : Type*} {A : D → E} (hd : DenseRange A)
     {n : ℕ} {Q : E → ℝ} (hQ : Continuous Q) (w : Fin n → E)
     (hw : ∀ c : Fin n → ℂ, ‖c‖ = 1 → 0 < Q (∑ i, c i • w i)) :
     ∃ v : Fin n → D, ∀ c : Fin n → ℂ, ‖c‖ = 1 → 0 < Q (∑ i, c i • A (v i)) := by
@@ -207,7 +207,7 @@ private theorem shiftedForm_eq (R : ℝ) (hR : 0 ≤ R) (u : H) :
   simp only [smul_apply, comp_apply, inner_smul_right, adjoint_inner_right, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
-theorem shiftedForm_has_signed_finite_families (R : ℝ) (hR : 0 ≤ R)
+private theorem shiftedForm_has_signed_finite_families (R : ℝ) (hR : 0 ≤ R)
     (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) (n : ℕ) :
     ∃ v : Fin n → H, ∀ c : Fin n → ℂ, ‖c‖ = 1 →
       0 < σ * shiftedForm R (∑ i, c i • v i) := by
@@ -239,7 +239,7 @@ noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 variable {ι : Type*}
 
-theorem eigenbasis_form_hasSum (b : HilbertBasis ι ℂ E) (T : E →L[ℂ] E)
+private theorem eigenbasis_form_hasSum (b : HilbertBasis ι ℂ E) (T : E →L[ℂ] E)
     (eigenvalue : ι → ℝ) (heig : ∀ i, T (b i) = (eigenvalue i : ℂ) • b i)
     (x : E) :
     HasSum (fun i => eigenvalue i * ‖⟪b i, x⟫_ℂ‖ ^ 2) (⟪x, T x⟫_ℂ).re := by
@@ -257,7 +257,7 @@ theorem eigenbasis_form_hasSum (b : HilbertBasis ι ℂ E) (T : E →L[ℂ] E)
     rw [mul_left_comm, hc, ← Complex.ofReal_mul, Complex.ofReal_re]
   · rfl
 
-theorem eigenbasis_form_nonpos_of_signed_coordinates_zero
+private theorem eigenbasis_form_nonpos_of_signed_coordinates_zero
     (b : HilbertBasis ι ℂ E) (T : E →L[ℂ] E)
     (eigenvalue : ι → ℝ) (heig : ∀ i, T (b i) = (eigenvalue i : ℂ) • b i) (σ : ℝ)
     (x : E) (hx : ∀ i, 0 < σ * eigenvalue i → ⟪b i, x⟫_ℂ = 0) :
@@ -284,7 +284,7 @@ open scoped InnerProductSpace
 namespace D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
-theorem signed_eigenbasis_indices_infinite {ι : Type*} (R : ℝ) (hR : 0 ≤ R)
+private theorem signed_eigenbasis_indices_infinite {ι : Type*} (R : ℝ) (hR : 0 ≤ R)
     (b : HilbertBasis ι ℂ H) (eigenvalue : ι → ℝ)
     (heig : ∀ i, shiftedOperator R (b i) = (eigenvalue i : ℂ) • b i)
     (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :

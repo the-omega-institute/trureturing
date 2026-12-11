@@ -22,7 +22,7 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
-theorem abs_rankOne (x y : E) :
+private theorem abs_rankOne (x y : E) :
     CFC.abs (rankOne ℂ x y) = (‖x‖ / ‖y‖ : ℝ) • rankOne ℂ y y := by
   rcases eq_or_ne y 0 with rfl | hy
   · simp
@@ -77,14 +77,14 @@ private theorem abs_rankOne_sums (x y : E) {w : Set E} (b : HilbertBasis w ℂ E
     · field_simp
   rwa [hfactor] at hs
 
-theorem rankOne_isTraceClass (x y : E) : IsTraceClass (rankOne ℂ x y) := by
+private theorem rankOne_isTraceClass (x y : E) : IsTraceClass (rankOne ℂ x y) := by
   rw [isTraceClass_iff]
   exact fun _ b => (abs_rankOne_sums x y b).summable
 
 def rankOneTrace (x y : E) : TraceClass E :=
   TraceClass.ofOperator (rankOne ℂ x y) (rankOne_isTraceClass x y)
 
-theorem rankOneTrace_norm (x y : E) : ‖rankOneTrace x y‖ = ‖x‖ * ‖y‖ := by
+private theorem rankOneTrace_norm (x y : E) : ‖rankOneTrace x y‖ = ‖x‖ * ‖y‖ := by
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ E
   rw [TraceClass.norm_eq_traceNorm, traceNorm_eq_of_hilbertBasis _ b]
   exact (abs_rankOne_sums x y b).tsum_eq
