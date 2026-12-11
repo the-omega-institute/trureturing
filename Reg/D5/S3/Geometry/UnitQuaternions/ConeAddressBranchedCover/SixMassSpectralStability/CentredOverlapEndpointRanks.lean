@@ -21,16 +21,18 @@ private abbrev alphaCoord (p : Readings) : ℝ := p.2.2.2.1
 private abbrev betaCoord (p : Readings) : ℝ := p.2.2.2.2.1
 private abbrev gammaCoord (p : Readings) : ℝ := p.2.2.2.2.2
 
-private abbrev rankSignature := signature Readings (fun _ => ℕ) (fun _ => Prop)
+private abbrev rankSignature := signature Readings (fun _ => ℕ) (fun _ => Bool)
 
 private def possibleRank (p : Readings) : ℕ → Prop :=
   RealizesReadoutRank (xCoord p) (yCoord p) (zCoord p) (alphaCoord p) (betaCoord p) (gammaCoord p)
 
 private def actual : Realization rankSignature :=
-  realize rankSignature (fun _ => possibleRank) (fun e => nomatch e)
+  realize rankSignature
+    (fun _ p d => @decide (possibleRank p d) (Classical.propDecidable _))
+    (fun e => nomatch e)
 
 private def erased : Realization rankSignature :=
-  realize rankSignature (fun _ _ _ => False) (fun e => nomatch e)
+  realize rankSignature (fun _ _ _ => false) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := rankSignature
@@ -40,7 +42,7 @@ private abbrev arena : Arena where
     (∃ d, RealizesReadoutRank x y z α β γ d) →
     ((min α β = 1/4 ∨ α ≠ β) → ∀ d, RealizesReadoutRank x y z α β γ d ↔ d = 1) ∧
     ((α = β ∧ 1/4 < α ∧ γ = α) →
-      ∀ d, R.readout () ⟨x,y,z,α,β,γ⟩ d ↔ 1 ≤ d ∧ d ≤ 4) ∧
+      ∀ d, R.readout () ⟨x,y,z,α,β,γ⟩ d = true ↔ 1 ≤ d ∧ d ≤ 4) ∧
     ((α = β ∧ 1/4 < α ∧ γ = 1/2-α) →
       ∀ d, RealizesReadoutRank x y z α β γ d ↔ d = 1 ∨ d = 2)
 
@@ -81,27 +83,43 @@ private theorem erased_fails : ¬ arena.Law erased := by
   have result := h (xCoord reference) (yCoord reference) (zCoord reference) (alphaCoord reference) (betaCoord reference) (gammaCoord reference)
     (by norm_num [reference]) (by norm_num [reference]) reference_boundary (by norm_num [reference])
     ⟨1,reference_attainable⟩
-  exact (result.2.1 (by norm_num [reference]) 1).2 (by norm_num)
+  have impossible := (result.2.1 (by norm_num [reference]) 1).2 (by norm_num)
+  cases impossible
 
-private theorem reference_observed : possibleRank reference 1 ≠ possibleRank reference 5 := by
-  intro equal
-  have evidence := reference_attainable
-  rw [equal] at evidence
+private theorem reference_rank_five_impossible : ¬ possibleRank reference 5 := by
+  intro evidence
   have result := centred_overlap_endpoint_density_ranks (xCoord reference) (yCoord reference) (zCoord reference)
     (alphaCoord reference) (betaCoord reference) (gammaCoord reference) (by norm_num [reference]) (by norm_num [reference])
     reference_boundary (by norm_num [reference]) ⟨1,reference_attainable⟩
   have tooHigh := ((result.2.1 (by norm_num [reference]) 5).1 evidence).2
   omega
 
+private theorem source_bridge :
+    (type_of% @centred_overlap_endpoint_density_ranks) ↔ arena.Law actual := by
+  have readback (p : Readings) (d : ℕ) : actual.readout () p d = true ↔ possibleRank p d := by
+    change @decide (possibleRank p d) (Classical.propDecidable _) = true ↔ possibleRank p d
+    exact ⟨fun h => @of_decide_eq_true _ (Classical.propDecidable _) h,
+      fun h => @decide_eq_true _ (Classical.propDecidable _) h⟩
+  constructor <;> intro law x y z α β γ hx hy boundary endpoint physical
+  · obtain ⟨short, upper, lower⟩ := law x y z α β γ hx hy boundary endpoint physical
+    exact ⟨short, fun h d => (readback ⟨x,y,z,α,β,γ⟩ d).trans (upper h d), lower⟩
+  · obtain ⟨short, upper, lower⟩ := law x y z α β γ hx hy boundary endpoint physical
+    exact ⟨short, fun h d => (readback ⟨x,y,z,α,β,γ⟩ d).symm.trans (upper h d), lower⟩
+
 def family : Registration arena (type_of% @centred_overlap_endpoint_density_ranks) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@centred_overlap_endpoint_density_ranks, erased, erased_fails⟩
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp @centred_overlap_endpoint_density_ranks, erased, erased_fails⟩
   sensitivity := sensitivity arena.Law actual erased erased_fails
-  dependence := fun _ => ⟨reference,1,5,reference_observed⟩
+  dependence := by
+    intro role
+    refine ⟨reference, 1, 5, ?_⟩
+    change @decide _ (Classical.propDecidable (possibleRank reference 1)) ≠
+      @decide _ (Classical.propDecidable (possibleRank reference 5))
+    simp [reference_attainable, reference_rank_five_impossible]
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@centred_overlap_endpoint_density_ranks) (Realization rankSignature) Unit Unit where
+    (@centred_overlap_endpoint_density_ranks) (Realization rankSignature) Type Unit where
   unitName := `Reg.D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.CentredOverlapEndpointRanks.auditUnit
   realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.CentredOverlapEndpointRanks.family
   realizationSource := none
@@ -113,7 +131,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize rankSignature (fun _ => possibleRank) (fun e => nomatch e))
+  readout := some (realize rankSignature
+    (fun _ p d => @decide (possibleRank p d) (Classical.propDecidable _))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -124,11 +144,11 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0,1,2,3,4,5]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body","body",
-        "arg","fn","arg","body","body","fn","arg","fn"]
+        "arg","fn","arg","body","body","fn","arg"]
       stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
