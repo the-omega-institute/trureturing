@@ -17,9 +17,9 @@ internal sealed class GermZeroCertificateDocument
         H("Generated Golden Germ Zero Certificate"),
         Blocks(
             Paragraph(Text(
-                "Check out trureturing-experiments at 8f34ab6e21dd646bbc2cebb801c094ae96a6fdf4 and set EXPERIMENTS_ROOT to its absolute path. "
-                    + "From the checkout root, regenerate and byte-compare this module with `"
-                    + "python3 \"$EXPERIMENTS_ROOT/experiments/germ-jet-certificate/author/germ_jet_certificate.py\" --modes 0-60 "
+                "Check out trureturing-experiments at 8f34ab6e21dd646bbc2cebb801c094ae96a6fdf4 in a sibling directory named trureturing-experiments. "
+                    + "From the trureturing checkout root, regenerate and byte-compare this module with `"
+                    + "python3 ../trureturing-experiments/experiments/germ-jet-certificate/author/germ_jet_certificate.py --modes 0-60 "
                     + "--output D5/S3/Analytic/GermWindow/GermZeroCertificate.lean --metadata METADATA_JSON --check`. "
                     + "Replace METADATA_JSON with an output path and omit --check to write "
                     + "the Lean module and rational metadata. Its 61-row rational table has columns termReLo/Hi, termImLo/Hi, "
