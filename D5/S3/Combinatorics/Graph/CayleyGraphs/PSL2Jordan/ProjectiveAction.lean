@@ -68,9 +68,6 @@ private theorem point_surjective : Function.Surjective (point (F := F)) := by
 noncomputable def coordinateEquiv : Option F ≃ X F :=
   Equiv.ofBijective point ⟨point_injective, point_surjective⟩
 
-private theorem coordinateEquiv_apply (a : Option F) :
-    coordinateEquiv a = point a := rfl
-
 private theorem coordinateEquiv_some (a : F) :
     coordinateEquiv (some a) = Projectivization.mk F ![a, 1] (by
       intro h
@@ -92,14 +89,16 @@ private theorem upperSL_smul_vec (t a b : F) :
 
 theorem upper_smul_some (t a : F) :
     upper F t • coordinateEquiv (some a) = coordinateEquiv (some (a + t)) := by
-  simp only [coordinateEquiv_apply, point, upper, QuotientGroup.mk'_apply,
+  change upper F t • point (some a) = point (some (a + t))
+  simp only [point, upper, QuotientGroup.mk'_apply,
     Matrix.ProjectiveSpecialLinearGroup.smul_proj_mk, Projectivization.smul_mk]
   congr 1
   simpa using upperSL_smul_vec t a 1
 
 theorem upper_smul_none (t : F) :
     upper F t • coordinateEquiv (none : Option F) = coordinateEquiv none := by
-  simp only [coordinateEquiv_apply, point, upper, QuotientGroup.mk'_apply,
+  change upper F t • point none = point none
+  simp only [point, upper, QuotientGroup.mk'_apply,
     Matrix.ProjectiveSpecialLinearGroup.smul_proj_mk, Projectivization.smul_mk]
   congr 1
   simpa using upperSL_smul_vec t 1 0

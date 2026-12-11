@@ -386,12 +386,6 @@ private def correlation (a b c : Option F) : ℤ :=
   projectiveTriple a b c * projectiveTriple (translate 1 a) (translate (-1) b) c
 
 omit [Fintype F] [DecidableEq F] in
-private theorem translate_none (d : F) : translate d none = none := rfl
-
-omit [Fintype F] [DecidableEq F] in
-private theorem translate_some (d a : F) : translate d (some a) = some (a + d) := rfl
-
-omit [Fintype F] [DecidableEq F] in
 private theorem projectiveDet_swap (a b : Option F) :
     projectiveDet b a = -projectiveDet a b := by
   cases a <;> cases b <;> simp [projectiveDet, neg_sub]
@@ -616,7 +610,7 @@ private theorem all_finite (hF : ringChar F ≠ 2)
       rw [← Equiv.sum_comp (Equiv.addRight c)]
       apply sum_congr rfl
       intro v _
-      simp only [correlation, projectiveTriple, translate_some, projectiveDet, ← map_mul]
+      simp only [correlation, projectiveTriple, translate, Option.map_some, projectiveDet, ← map_mul]
       change quadraticChar F
         (((-u + c) - (v + c)) * ((v + c) - c) * (c - (-u + c)) *
         (((-u + c + 1) - (v + c + -1)) * ((v + c + -1) - c) * (c - (-u + c + 1)))) =
@@ -630,7 +624,7 @@ private theorem first_infinity (hF : ringChar F ≠ 2) (c : F) :
   rw [← Equiv.sum_comp (Equiv.subLeft c), ← quadraticChar_shifted_pair_sum hF one_ne_zero]
   apply sum_congr rfl
   intro b _
-  simp only [correlation, projectiveTriple, translate_none, translate_some, projectiveDet,
+  simp only [correlation, projectiveTriple, translate, Option.map_none, Option.map_some, projectiveDet,
     Equiv.subLeft_apply, ← map_mul]
   congr 1
   ring
@@ -640,7 +634,8 @@ private theorem second_infinity (hF : ringChar F ≠ 2) (c : F) :
   rw [← Equiv.sum_comp (Equiv.addRight c), ← quadraticChar_shifted_pair_sum hF one_ne_zero]
   apply sum_congr rfl
   intro a _
-  simp only [correlation, projectiveTriple, translate_none, translate_some, projectiveDet, ← map_mul]
+  simp only [correlation, projectiveTriple, translate, Option.map_none, Option.map_some,
+    projectiveDet, ← map_mul]
   change quadraticChar F
     (((-1) * 1 * (c - (a + c))) * ((-1) * 1 * (c - (a + c + 1)))) = _
   congr 1
@@ -652,7 +647,7 @@ private theorem third_infinity (hF : ringChar F ≠ 2) (a : F) :
   rw [← Equiv.sum_comp (Equiv.addRight a), ← quadraticChar_shifted_pair_sum hF hd]
   apply sum_congr rfl
   intro b _
-  simp only [correlation, projectiveTriple, translate_some, projectiveDet, ← map_mul]
+  simp only [correlation, projectiveTriple, translate, Option.map_some, projectiveDet, ← map_mul]
   change quadraticChar F
     ((a - (b + a)) * (-1) * 1 * (((a + 1) - (b + a + -1)) * (-1) * 1)) = _
   congr 1
