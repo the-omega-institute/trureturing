@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The reciprocal sum and the zero-remainder factor for Mane's upper bound are zero-free
-     on their stated disks. -/
+   digest: The reciprocal sums for Mane's upper bound are zero-free on their disks. -/
 
 /- Source: S. R. Mane, Identically vanishing k-generalized Fibonacci polynomials,
      arXiv:2507.11596v5, §6, Conjecture 6.6 (upper-bound clause).
