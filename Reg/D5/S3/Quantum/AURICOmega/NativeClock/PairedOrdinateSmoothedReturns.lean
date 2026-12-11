@@ -8,6 +8,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns
 open _root_.D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.HeightNormalization (count)
 open _root_.D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.SignedReturnLimits
+open _root_.D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnCoefficients (fixedDegreeBell)
 open Filter LeanInformationAudit
 open scoped Topology
 
@@ -25,22 +26,21 @@ def erased : Realization signature :=
 def arena : Arena where
   signature := signature
   Law R :=
-    (∃ bell : ℕ → ℝ,
-      (∀ M, Tendsto (fun H => R.readout () () ((count H : ℝ) / H) *
-        (signedPrimeClockReturns M H).1) atTop (𝓝 (bell M))) ∧
-      Tendsto bell atTop (𝓝 bellLimitCoefficient)) ∧
+    ((∀ M, Tendsto (fun H => R.readout () () ((count H : ℝ) / H) *
+        (signedPrimeClockReturns M H).1) atTop (𝓝 (fixedDegreeBell M))) ∧
+      Tendsto fixedDegreeBell atTop (𝓝 bellLimitCoefficient)) ∧
     (∀ M, Tendsto (fun H => ((count H : ℝ) / H)^2 * (signedPrimeClockReturns M H).2)
       atTop (𝓝 0))
 
 private theorem erased_law_false : ¬ arena.Law erased := by
   intro failure
-  obtain ⟨⟨bell, pointwise, limit⟩, _⟩ := failure
-  have zero (M : ℕ) : bell M = 0 := by
+  obtain ⟨⟨pointwise, limit⟩, _⟩ := failure
+  have zero (M : ℕ) : fixedDegreeBell M = 0 := by
     have h := pointwise M
-    change Tendsto (fun H => 0 * (signedPrimeClockReturns M H).1) atTop (𝓝 (bell M)) at h
+    change Tendsto (fun H => 0 * (signedPrimeClockReturns M H).1) atTop (𝓝 (fixedDegreeBell M)) at h
     simp only [zero_mul] at h
     exact tendsto_nhds_unique h tendsto_const_nhds
-  have bellZero : bell = fun _ => 0 := funext zero
+  have bellZero : fixedDegreeBell = fun _ => 0 := funext zero
   rw [bellZero] at limit
   have coefficientZero : bellLimitCoefficient = 0 :=
     tendsto_nhds_unique limit tendsto_const_nhds
@@ -86,8 +86,8 @@ def registerSignedClockReturnLimits :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["fn", "arg", "arg", "body", "fn", "arg", "body", "fn",
-        "fn", "arg", "body", "fn", "arg"]
+      path := #["fn", "arg", "fn", "arg", "body", "fn", "fn", "arg",
+        "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]

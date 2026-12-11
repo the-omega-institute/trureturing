@@ -16,6 +16,7 @@ namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.Ret
 open Filter Matrix D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.RotationMoments D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.OrderedBlockLimits
 open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OctantBias (marginalBias)
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.LandauCoefficient
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnNorm
 open scoped Topology
 
 /-- The coefficient is the sum of the six squared canonical marginal biases divided by thirty-two. -/
@@ -42,25 +43,31 @@ theorem quadratic_coefficient_eq_marginals :
     quadraticLandauCoefficient, coefficientAtPrime]
   ring
 
+/-- The fixed-degree Bell coefficient reads the three even masks of each clock. -/
+noncomputable def bellAtDegree (left right : Fin 8 → ℝ) : ℝ :=
+  (left 3 ^ 2 + left 5 ^ 2 + left 6 ^ 2 +
+    right 3 ^ 2 + right 5 ^ 2 + right 6 ^ 2) / 32
+
 /-- At each fixed smoothing order all mixed blocks disappear at the height
 scale. The marginal ordered limits determine the two squared return gaps. -/
 theorem scaled_return_limits
     (left right : ℕ → ℝ → Fin 8 → ℝ)
     (mixed : ℕ → ℝ → Fin 8 → Fin 8 → ℝ)
     (l r : ℕ → Fin 8 → ℝ)
-    (leftH : ∀ M a, a ≠ 0 → Tendsto (fun H => left M H a) atTop (𝓝 (l M a)))
-    (rightH : ∀ M a, a ≠ 0 → Tendsto (fun H => right M H a) atTop (𝓝 (r M a)))
-    (mixedH : ∀ M a b, a ≠ 0 → b ≠ 0 → Tendsto (fun H => mixed M H a b) atTop (𝓝 0))
-    (leftM : ∀ a, a ≠ 0 → Tendsto (fun M => l M a) atTop (𝓝 (marginalBias 2 a)))
-    (rightM : ∀ a, a ≠ 0 → Tendsto (fun M => r M a) atTop (𝓝 (marginalBias 3 a))) :
+    (leftH : ∀ M a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun H => left M H a) atTop (𝓝 (l M a)))
+    (rightH : ∀ M a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun H => right M H a) atTop (𝓝 (r M a)))
+    (mixedH : ∀ M a b, a ≠ 0 → b ≠ 0 → PrimeClockLandauBias.Walsh.oddMask a =
+      PrimeClockLandauBias.Walsh.oddMask b → Tendsto (fun H => mixed M H a b) atTop (𝓝 0))
+    (leftM : ∀ a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun M => l M a) atTop (𝓝 (marginalBias 2 a)))
+    (rightM : ∀ a, a = 3 ∨ a = 5 ∨ a = 6 → Tendsto (fun M => r M a) atTop (𝓝 (marginalBias 3 a))) :
     let L M H := marginalMatrix (left M H)
     let R M H := marginalMatrix (right M H)
     let K M H := correlationMatrix (mixed M H)
-    (∃ bell : ℕ → ℝ,
-      (∀ M, Tendsto (fun H => (D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnNorm.frobeniusSquared (L M H) +
+    ((∀ M, Tendsto (fun H => (D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnNorm.frobeniusSquared (L M H) +
         D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnNorm.frobeniusSquared (R M H) +
-        D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnNorm.frobeniusSquared (K M H))/16) atTop (𝓝 (bell M))) ∧
-      Tendsto bell atTop (𝓝 quadraticLandauCoefficient)) ∧
+        D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnNorm.frobeniusSquared (K M H))/16) atTop
+          (𝓝 (bellAtDegree (l M) (r M)))) ∧
+      Tendsto (fun M => bellAtDegree (l M) (r M)) atTop (𝓝 quadraticLandauCoefficient)) ∧
     (∀ M, Tendsto (fun H => D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnNorm.frobeniusSquared (K M H)/12) atTop (𝓝 0)) := by
   dsimp only
   have hLeft (M i j) := marginal_tendsto (leftH M) i j
@@ -78,8 +85,20 @@ theorem scaled_return_limits
     ordered_limits (fun M H => marginalMatrix (left M H)) (fun M H => marginalMatrix (right M H))
       (fun M H => correlationMatrix (mixed M H)) (fun M => marginalMatrix (l M))
       (fun M => marginalMatrix (r M)) _ _ _ _ _ _ hLeft hRight hJoint leftlim rightlim
+  have formula (M : ℕ) :
+      ((frobeniusSquared (marginalMatrix (l M)) + frobeniusSquared (marginalMatrix (r M)) +
+        frobeniusSquared (0 : Matrix (Fin 9) (Fin 9) ℝ))/16) = bellAtDegree (l M) (r M) := by
+    rw [marginalMatrix_eq, marginalMatrix_eq, marginal_norm, marginal_norm,
+      (frobeniusSquared_eq_zero _).2 rfl]
+    unfold bellAtDegree
+    ring
+  change (∀ M, Tendsto _ _ (𝓝 ((frobeniusSquared (marginalMatrix (l M)) +
+    frobeniusSquared (marginalMatrix (r M)) + frobeniusSquared (0 : Matrix (Fin 9) (Fin 9) ℝ))/16))) at height
+  change Tendsto (fun M => (frobeniusSquared (marginalMatrix (l M)) +
+    frobeniusSquared (marginalMatrix (r M)) + frobeniusSquared (0 : Matrix (Fin 9) (Fin 9) ℝ))/16) _ _ at smooth
+  simp_rw [formula] at height smooth
   rw [quadratic_coefficient_eq_marginals] at smooth
-  exact ⟨⟨_, height, smooth⟩, rays⟩
+  exact ⟨⟨height, smooth⟩, rays⟩
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnEnvelope
 
@@ -100,43 +119,69 @@ noncomputable def rightMoment (M : ℕ) (H : ℝ) (b : Fin 8) : ℝ :=
 noncomputable def mixedMoment (M : ℕ) (H : ℝ) (a b : Fin 8) : ℝ :=
   (jointAverage 2 3 M a b H).re
 
+open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OctantBias (landauScale)
+open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.PoissonOctants (radius)
+open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.SignedShutters (landauPolynomial)
+
+private noncomputable def finiteMarginal (p M : ℕ) (a : Fin 8) : ℝ :=
+  (landauPolynomial (landauScale p) (radius p) a M).re
+
+/-- The explicit height limit at a fixed Fejér degree is the sum of the six
+squared real marginal Landau polynomials with the Bell normalization. -/
+noncomputable def fixedDegreeBell (M : ℕ) : ℝ :=
+  bellAtDegree (finiteMarginal 2 M) (finiteMarginal 3 M)
+
+private theorem finiteLeft (a : Fin 8) (ha : a ≠ 0) (M : ℕ) :
+    Tendsto (fun H => leftMoment M H a) atTop (𝓝 (finiteMarginal 2 M a)) := by
+  have h := Complex.continuous_re.continuousAt.tendsto.comp (marginal_height_limit Nat.prime_two ha M)
+  simpa only [Function.comp_def, leftMoment, finiteMarginal, jointAverage,
+    show ∀ γ : ℝ, octantShutter 3 M 0 γ = 1 by intro γ; simp [octantShutter], mul_one] using h
+
+private theorem finiteRight (a : Fin 8) (ha : a ≠ 0) (M : ℕ) :
+    Tendsto (fun H => rightMoment M H a) atTop (𝓝 (finiteMarginal 3 M a)) := by
+  have h := Complex.continuous_re.continuousAt.tendsto.comp (marginal_height_limit Nat.prime_three ha M)
+  simpa only [Function.comp_def, rightMoment, finiteMarginal, jointAverage,
+    show ∀ γ : ℝ, octantShutter 2 M 0 γ = 1 by intro γ; simp [octantShutter], one_mul] using h
+
+private theorem ordered_from_pointwise {source : ℕ → ℝ → ℝ} {explicit : ℕ → ℝ} {value : ℝ}
+    (fixed : ∀ M, Tendsto (source M) atTop (𝓝 (explicit M)))
+    (ordered : ∃ f : ℕ → ℝ, (∀ M, Tendsto (source M) atTop (𝓝 (f M))) ∧
+      Tendsto f atTop (𝓝 value)) :
+    Tendsto explicit atTop (𝓝 value) := by
+  obtain ⟨f, pointwise, limit⟩ := ordered
+  have equality : f = explicit := funext fun M => tendsto_nhds_unique (pointwise M) (fixed M)
+  rwa [equality] at limit
+
 /-- The two ordered gap coefficients for the reflected physical prime clocks.
 The twelve-ray coefficient is zero already at each fixed smoothing order. -/
 theorem actual_return_coefficients :
     let L M H := marginalMatrix (leftMoment M H)
     let R M H := marginalMatrix (rightMoment M H)
     let K M H := correlationMatrix (mixedMoment M H)
-    (∃ bell : ℕ → ℝ,
-      (∀ M, Tendsto (fun H => (frobeniusSquared (L M H) + frobeniusSquared (R M H) +
-        frobeniusSquared (K M H))/16) atTop (𝓝 (bell M))) ∧
-      Tendsto bell atTop (𝓝 quadraticLandauCoefficient)) ∧
+    ((∀ M, Tendsto (fun H => (frobeniusSquared (L M H) + frobeniusSquared (R M H) +
+        frobeniusSquared (K M H))/16) atTop (𝓝 (fixedDegreeBell M))) ∧
+      Tendsto fixedDegreeBell atTop (𝓝 quadraticLandauCoefficient)) ∧
     (∀ M, Tendsto (fun H => frobeniusSquared (K M H)/12) atTop (𝓝 0)) := by
-  have left (a : Fin 8) (ha : a ≠ 0) := (twoClock_classification a 0 (Or.inl ha)).1
-  have right (b : Fin 8) (hb : b ≠ 0) := (twoClock_classification 0 b (Or.inr hb)).1
-  have l (a : Fin 8) : ∃ f : ℕ → ℝ,
-      (a ≠ 0 → ∀ M, Tendsto (fun H => leftMoment M H a) atTop (𝓝 (f M))) ∧
-      (a ≠ 0 → Tendsto f atTop (𝓝 (marginalBias 2 a))) := by
-    by_cases ha : a = 0
-    · exact ⟨fun _ => 0, fun h => (h ha).elim, fun h => (h ha).elim⟩
-    obtain ⟨f, height, smooth⟩ := left a ha
-    refine ⟨fun M => (f M).re, fun _ M => ?_, fun _ => ?_⟩
+  have observed (a : Fin 8) : a = 3 ∨ a = 5 ∨ a = 6 → a ≠ 0 := by
+    rintro (rfl | rfl | rfl) equal <;> have values := congrArg Fin.val equal <;> norm_num at values
+  have left (a : Fin 8) (ha : a ≠ 0) :
+      Tendsto (fun M => finiteMarginal 2 M a) atTop (𝓝 (marginalBias 2 a)) := by
+    obtain ⟨f, height, smooth⟩ := (twoClock_classification a 0 (Or.inl ha)).1
+    apply ordered_from_pointwise (finiteLeft a ha)
+    refine ⟨fun M => (f M).re, fun M => ?_, ?_⟩
     · exact Complex.continuous_re.continuousAt.tendsto.comp (height M)
     · simpa [twoClockBias, ha, Function.comp_def] using Complex.continuous_re.continuousAt.tendsto.comp smooth
-  have r (b : Fin 8) : ∃ f : ℕ → ℝ,
-      (b ≠ 0 → ∀ M, Tendsto (fun H => rightMoment M H b) atTop (𝓝 (f M))) ∧
-      (b ≠ 0 → Tendsto f atTop (𝓝 (marginalBias 3 b))) := by
-    by_cases hb : b = 0
-    · exact ⟨fun _ => 0, fun h => (h hb).elim, fun h => (h hb).elim⟩
-    obtain ⟨f, height, smooth⟩ := right b hb
-    refine ⟨fun M => (f M).re, fun _ M => ?_, fun _ => ?_⟩
+  have right (a : Fin 8) (ha : a ≠ 0) :
+      Tendsto (fun M => finiteMarginal 3 M a) atTop (𝓝 (marginalBias 3 a)) := by
+    obtain ⟨f, height, smooth⟩ := (twoClock_classification 0 a (Or.inr ha)).1
+    apply ordered_from_pointwise (finiteRight a ha)
+    refine ⟨fun M => (f M).re, fun M => ?_, ?_⟩
     · exact Complex.continuous_re.continuousAt.tendsto.comp (height M)
-    · simpa [twoClockBias, Function.comp_def] using Complex.continuous_re.continuousAt.tendsto.comp smooth
-  choose ls lH lM using l
-  choose rs rH rM using r
-  refine scaled_return_limits leftMoment rightMoment mixedMoment (fun M a => ls a M)
-    (fun M a => rs a M) (fun M a ha => lH a ha M) (fun M b hb => rH b hb M) ?_ lM
-    rM
-  intro M a b ha hb
+    · simpa [twoClockBias, ha, Function.comp_def] using Complex.continuous_re.continuousAt.tendsto.comp smooth
+  refine scaled_return_limits leftMoment rightMoment mixedMoment (finiteMarginal 2) (finiteMarginal 3)
+    (fun M a ha => finiteLeft a (observed a ha) M) (fun M a ha => finiteRight a (observed a ha) M)
+    ?_ (fun a ha => left a (observed a ha)) (fun a ha => right a (observed a ha))
+  intro M a b ha hb _
   have mixed := joint_height_limit_mixed Nat.prime_two Nat.prime_three (by decide) ha hb M
   simpa [mixedMoment, Function.comp_def] using Complex.continuous_re.continuousAt.tendsto.comp mixed
 
@@ -182,8 +227,7 @@ noncomputable def probabilityMoment (p q M : ℕ) (a b : Fin 8) (H : ℝ) : ℝ 
     (octantShutter p M a (ordinate z) * octantShutter q M b (ordinate z))) /
       (count H : ℂ)).re
 
-private theorem height_moment_factor (p q M : ℕ) (a b : Fin 8) (H : ℝ)
-    (hc : count H ≠ 0) :
+private theorem height_moment_factor (p q M : ℕ) (a b : Fin 8) (H : ℝ) :
     (jointAverage p q M a b H).re =
       ((count H : ℝ)/H) * probabilityMoment p q M a b H := by
   let S : ℂ := ∑ z ∈ positiveCutoff riemannHypothesis H, (zeroMult z.val : ℂ) *
@@ -191,7 +235,16 @@ private theorem height_moment_factor (p q M : ℕ) (a b : Fin 8) (H : ℝ)
   change (S / (H : ℂ)).re = _
   unfold probabilityMoment
   change (S / (H : ℂ)).re = ((count H : ℝ)/H) * (S / (count H : ℂ)).re
-  have hn : (count H : ℝ) ≠ 0 := by exact_mod_cast hc
+  by_cases empty : count H = 0
+  · have vanish (z : PositiveZetaZero) (hz : z ∈ positiveCutoff riemannHypothesis H) :
+        zeroMult z.val = 0 := by
+      exact (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => Nat.zero_le _)).mp empty z hz
+    have numerator : S = 0 := by
+      apply Finset.sum_eq_zero
+      intro z hz
+      simp [vanish z hz]
+    simp [numerator, empty]
+  have hn : (count H : ℝ) ≠ 0 := by exact_mod_cast empty
   rw [← Complex.ofReal_natCast, ← Complex.re_ofReal_mul, Complex.ofReal_div]
   congr 1
   by_cases h : H = 0
@@ -215,7 +268,7 @@ private theorem correlations_smul (f : Fin 8 → Fin 8 → ℝ) (c : ℝ) :
 
 /-- The actual height-scaled gaps are the normalized return gaps times the square
 of the inverse height-to-count ratio. -/
-theorem actual_squared_height_factor (M : ℕ) (H : ℝ) (hc : count H ≠ 0) :
+theorem actual_squared_height_factor (M : ℕ) (H : ℝ) :
     let L := marginalMatrix (fun a => probabilityMoment 2 3 M a 0 H)
     let R := marginalMatrix (fun b => probabilityMoment 2 3 M 0 b H)
     let K := correlationMatrix (fun a b => probabilityMoment 2 3 M a b H)
@@ -229,15 +282,15 @@ theorem actual_squared_height_factor (M : ℕ) (H : ℝ) (hc : count H ≠ 0) :
   have left : leftMoment M H = fun a =>
       ((count H : ℝ)/H) * probabilityMoment 2 3 M a 0 H := by
     funext a
-    exact height_moment_factor 2 3 M a 0 H hc
+    exact height_moment_factor 2 3 M a 0 H
   have right : rightMoment M H = fun b =>
       ((count H : ℝ)/H) * probabilityMoment 2 3 M 0 b H := by
     funext b
-    exact height_moment_factor 2 3 M 0 b H hc
+    exact height_moment_factor 2 3 M 0 b H
   have mixed : mixedMoment M H = fun a b =>
       ((count H : ℝ)/H) * probabilityMoment 2 3 M a b H := by
     funext a b
-    exact height_moment_factor 2 3 M a b H hc
+    exact height_moment_factor 2 3 M a b H
   rw [left, right, mixed, marginal_smul, marginal_smul, correlations_smul]
   exact squared_height_scale _ _ _ H (count H)
 

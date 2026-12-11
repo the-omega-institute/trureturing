@@ -8,14 +8,13 @@
 
 import D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.ClosedForms
 import D5.S3.Weil.ZetaGamma.FormCore.FiniteGaussianCap4.FiniteGaussianAnalyticCore
-import D5.S3.Arith.GoldenResource.RobinRationalBasis
+import D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.Tabulation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.NumericalPrimitives
 
 open RHFiniteGaussian.AnalyticEndpoints
-open D5.S3.Arith.GoldenResource.RobinRationalBasis
 
 theorem tan_eighth : Real.tan (Real.pi / 8) = Real.sqrt 2 - 1 := by
   let t := Real.tan (Real.pi / 8)
@@ -66,52 +65,11 @@ theorem arctan_rational_bracket (x : ℝ) (xl xu lo hi : ℚ) (k : ℕ)
   exact ⟨leftR.trans (low.trans (Real.arctan_mono xlx)),
     (Real.arctan_mono xxu).trans (high.trans rightR)⟩
 
-private def atanhPrefixQ (t : ℚ) (K : ℕ) : ℚ :=
-  2 * ∑ j ∈ Finset.range K, t ^ (2*j+1) / (2*j+1 : ℕ)
-
-private theorem cast_atanhPrefixQ (t : ℚ) (K : ℕ) :
-    (atanhPrefixQ t K : ℝ) = atanhPartial (t : ℝ) K := by
-  unfold atanhPrefixQ atanhPartial
-  push_cast
-  rfl
-
-/-- The exact atanh rational computation encloses a logarithm for arguments from one to two. -/
-theorem log_rational_bracket (y lo hi : ℚ) (K : ℕ)
-    (hy1 : 1 ≤ y) (hy2 : y < 2)
-    (left : lo ≤ atanhPrefixQ ((y-1)/(y+1)) K)
-    (right : atanhPrefixQ ((y-1)/(y+1)) K +
-      2 * ((y-1)/(y+1))^(2*K+1) / ((2*K+1 : ℕ)*(1-((y-1)/(y+1))^2)) ≤ hi) :
-    (lo : ℝ) ≤ Real.log (y : ℝ) ∧ Real.log (y : ℝ) ≤ (hi : ℝ) := by
-  have h1 : (1 : ℝ) ≤ (y : ℝ) := by exact_mod_cast hy1
-  have h2 : (y : ℝ) < 2 := by exact_mod_cast hy2
-  have h := log_expansion_remainder_bound h1 h2 K
-  have leftR : (lo : ℝ) ≤ (atanhPrefixQ ((y-1)/(y+1)) K : ℝ) := by exact_mod_cast left
-  have rightR := (show ((atanhPrefixQ ((y-1)/(y+1)) K +
-      2 * ((y-1)/(y+1))^(2*K+1) / ((2*K+1 : ℕ)*(1-((y-1)/(y+1))^2))) : ℝ) ≤ (hi : ℝ)
-        by exact_mod_cast right)
-  push_cast at leftR rightR
-  rw [cast_atanhPrefixQ] at leftR rightR
-  push_cast at leftR rightR
-  unfold logRemainder at h
-  simp only [atanhParameter] at h
-  constructor <;> linarith [h.1, h.2]
-
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.NumericalPrimitives
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.CertifiedIntervals
 
-open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.NumericalPrimitives
-
-def Enclosed (x : ℝ) (lo hi : ℚ) : Prop := (lo : ℝ) ≤ x ∧ x ≤ (hi : ℝ)
-
-theorem enclosed_rat (x : ℚ) : Enclosed (x : ℝ) x x := ⟨le_rfl, le_rfl⟩
-
-theorem enclosed_add {x y : ℝ} {a A b B : ℚ}
-    (hx : Enclosed x a A) (hy : Enclosed y b B) :
-    Enclosed (x+y) (a+b) (A+B) := by
-  constructor
-  · exact_mod_cast add_le_add hx.1 hy.1
-  · exact_mod_cast add_le_add hx.2 hy.2
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationWindows (Enclosed)
 
 theorem enclosed_sub {x y : ℝ} {a A b B : ℚ}
     (hx : Enclosed x a A) (hy : Enclosed y b B) :
@@ -120,37 +78,18 @@ theorem enclosed_sub {x y : ℝ} {a A b B : ℚ}
   · exact_mod_cast sub_le_sub hx.1 hy.2
   · exact_mod_cast sub_le_sub hx.2 hy.1
 
-theorem enclosed_mul {x y : ℝ} {a A b B : ℚ}
-    (hx : Enclosed x a A) (hy : Enclosed y b B)
-    (a0 : 0 ≤ a) (b0 : 0 ≤ b) : Enclosed (x*y) (a*b) (A*B) := by
-  have ha : (0 : ℝ) ≤ a := by exact_mod_cast a0
-  have hb : (0 : ℝ) ≤ b := by exact_mod_cast b0
-  constructor
-  · exact_mod_cast mul_le_mul hx.1 hy.1 hb (ha.trans hx.1)
-  · exact_mod_cast mul_le_mul hx.2 hy.2 (hb.trans hy.1) (ha.trans (hx.1.trans hx.2))
-
-theorem enclosed_div {x y : ℝ} {a A b B : ℚ}
-    (hx : Enclosed x a A) (hy : Enclosed y b B)
-    (a0 : 0 ≤ a) (b0 : 0 < b) : Enclosed (x/y) (a/B) (A/b) := by
-  have ha : (0 : ℝ) ≤ a := by exact_mod_cast a0
-  have hb : (0 : ℝ) < b := by exact_mod_cast b0
-  constructor
-  · exact_mod_cast div_le_div₀ (ha.trans hx.1) hx.1 (hb.trans_le hy.1) hy.2
-  · exact_mod_cast div_le_div₀ (ha.trans (hx.1.trans hx.2)) hx.2 hb hy.1
-
-theorem enclosed_widen {x : ℝ} {l u lo hi : ℚ}
-    (h : Enclosed x l u) (lower : lo ≤ l) (upper : u ≤ hi) : Enclosed x lo hi := by
-  exact ⟨(show (lo : ℝ) ≤ (l : ℝ) by exact_mod_cast lower).trans h.1,
-    h.2.trans (show (u : ℝ) ≤ (hi : ℝ) by exact_mod_cast upper)⟩
-
-theorem enclosed_sqrt (x lo hi : ℚ) (hx : 0 ≤ x) (hlo : 0 ≤ lo) (hhi : 0 ≤ hi)
-    (loSq : lo^2 ≤ x) (hiSq : x ≤ hi^2) : Enclosed (Real.sqrt (x : ℝ)) lo hi := by
-  have x0 : (0 : ℝ) ≤ x := by exact_mod_cast hx
-  have lo0 : (0 : ℝ) ≤ lo := by exact_mod_cast hlo
-  have hi0 : (0 : ℝ) ≤ hi := by exact_mod_cast hhi
-  exact ⟨(Real.le_sqrt lo0 x0).2 (by exact_mod_cast loSq),
-    (Real.sqrt_le_sqrt (show (x : ℝ) ≤ (hi : ℝ)^2 by exact_mod_cast hiSq)).trans_eq
-      (Real.sqrt_sq hi0)⟩
+theorem enclosed_sqrt (x lo hi : ℚ) (upper_nonnegative : 0 ≤ hi)
+    (lower_bound : lo ≤ 0 ∨ lo^2 ≤ x) (upper_bound : x ≤ hi^2) :
+    Enclosed (Real.sqrt (x : ℝ)) lo hi := by
+  have hi0 : (0 : ℝ) ≤ hi := by exact_mod_cast upper_nonnegative
+  refine ⟨?_, (Real.sqrt_le_sqrt
+    (show (x : ℝ) ≤ (hi : ℝ)^2 by exact_mod_cast upper_bound)).trans_eq (Real.sqrt_sq hi0)⟩
+  by_cases lo0 : lo ≤ 0
+  · exact (show (lo : ℝ) ≤ 0 by exact_mod_cast lo0).trans (Real.sqrt_nonneg _)
+  · have lowSquare := lower_bound.resolve_left lo0
+    have x0 : (0 : ℝ) ≤ x := by exact_mod_cast (sq_nonneg lo).trans lowSquare
+    have loNonneg : (0 : ℝ) ≤ lo := by exact_mod_cast (lt_of_not_ge lo0).le
+    exact (Real.le_sqrt loNonneg x0).2 (by exact_mod_cast lowSquare)
 
 open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.MarginalIntervals (angleEnd)
 
@@ -172,6 +111,8 @@ end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.Certified
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.LandauCoefficient
 
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationWindows
+  (Enclosed enclosed_rat enclosed_add enclosed_mul enclosed_div enclosed_widen log_rational_bracket)
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.NumericalPrimitives D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.CertifiedIntervals
 
 open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.MarginalIntervals (angleEnd)
@@ -198,10 +139,10 @@ private theorem enclosed_two : Enclosed (2 : ℝ) (2) (2) := by norm_num [Enclos
 private theorem enclosed_32 : Enclosed (32 : ℝ) (32) (32) := by norm_num [Enclosed]
 
 private theorem root_2 : Enclosed (Real.sqrt 2) (1767766952966368811/1250000000000000000) (141421356237309504881/100000000000000000000) := by
-  exact enclosed_sqrt 2 _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact enclosed_sqrt 2 _ _ (by norm_num) (Or.inr (by norm_num)) (by norm_num)
 
 private theorem root_3 : Enclosed (Real.sqrt 3) (21650635094610966169/12500000000000000000) (173205080756887729353/100000000000000000000) := by
-  exact enclosed_sqrt 3 _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact enclosed_sqrt 3 _ _ (by norm_num) (Or.inr (by norm_num)) (by norm_num)
 
 private theorem log_a : Enclosed (Real.log (3/2)) (40546510810816438197/100000000000000000000) (20273255405408219099/50000000000000000000) := by
   rw [show (3/2:ℝ) = ((3/2:ℚ) : ℝ) by norm_num]
@@ -429,23 +370,14 @@ private theorem coefficient_3 : Enclosed (coefficientAtPrime 3) (126152719113408
       (by norm_num) (by norm_num))
     (by norm_num) (by norm_num)
 
-/-- Each of the three even-mask Poisson means is strictly positive on both clocks. -/
-theorem positive_even_biasSums :
-    (0 < (biasSums 2).1 ∧ 0 < (biasSums 2).2.1 ∧ 0 < (biasSums 2).2.2) ∧
-    (0 < (biasSums 3).1 ∧ 0 < (biasSums 3).2.1 ∧ 0 < (biasSums 3).2.2) := by
-  exact ⟨⟨lt_of_lt_of_le (by norm_num) term_2_0.1,
-    lt_of_lt_of_le (by norm_num) term_2_1.1, lt_of_lt_of_le (by norm_num) term_2_2.1⟩,
-    ⟨lt_of_lt_of_le (by norm_num) term_3_0.1,
-    lt_of_lt_of_le (by norm_num) term_3_1.1, lt_of_lt_of_le (by norm_num) term_3_2.1⟩⟩
-
 theorem quadratic_landau_coefficient_interval :
-    0.00130358793732373 < quadraticLandauCoefficient ∧
-      quadraticLandauCoefficient < 0.00130358793732374 := by
+    0.0013035879373237332021875 ≤ quadraticLandauCoefficient ∧
+      quadraticLandauCoefficient ≤ 0.0013035879373237332034375 := by
   have h := enclosed_div (enclosed_add coefficient_2 coefficient_3) (enclosed_32)
     (by norm_num) (by norm_num)
   obtain ⟨hl,hr⟩ := h
   unfold quadraticLandauCoefficient
   norm_num at hl hr ⊢
-  constructor <;> linarith
+  exact ⟨hl, hr⟩
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.LandauCoefficient

@@ -21,15 +21,6 @@ open D5.S3.Weil.ZeroData.PositiveOrdinateSpectrum
 open D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns (bellReturn)
 open scoped Topology
 
-private theorem count_eventually_nonzero : ∀ᶠ H in atTop, count H ≠ 0 := by
-  have asymptotic := zetaSpectrum_countAsymptotic riemannHypothesis
-  change Tendsto (fun H : ℝ => (count H : ℝ) / (H * Real.log H)) atTop
-    (𝓝 (1 / (2 * Real.pi))) at asymptotic
-  have positive := (tendsto_order.1 asymptotic).1 0 (by positivity)
-  filter_upwards [positive] with H h
-  intro zero
-  simpa [zero] using h
-
 private noncomputable def leftBlock (M : ℕ) (H : ℝ) : Matrix Axes Axes ℝ :=
   marginalMatrix (fun a => probabilityMoment 2 3 M a 0 H)
 
@@ -60,7 +51,7 @@ private theorem correlation_trace_zero (m : Fin 8 → Fin 8 → ℝ) :
 
 /-- Independent second steps square the actual physical channel. The one-step
 baselines and two gaps are read from its symmetric traceless blocks. -/
-theorem actual_return_identities (M : ℕ) (H : ℝ) (nonempty : count H ≠ 0) :
+theorem actual_return_identities (M : ℕ) (H : ℝ) :
     let L := leftBlock M H
     let R := rightBlock M H
     let K := jointBlock M H
@@ -68,7 +59,8 @@ theorem actual_return_identities (M : ℕ) (H : ℝ) (nonempty : count H ≠ 0) 
     bellGap M H = (frobeniusSquared L + frobeniusSquared R + frobeniusSquared K)/16 ∧
     realGap M H = frobeniusSquared K/12 := by
   let T := D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.PairedCoordinates.pairedAction (jointWeight 2 3 M H)
-  have sym := (actual_operator_trace_and_symmetry M H nonempty).2
+  have sym : Tᵀ = T :=
+    D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.PairedCoordinates.pairedAction_symmetric _
   have left := (actual_operator_blocks M H).1
   have right := (actual_operator_blocks M H).2.1
   have joint := (actual_operator_blocks M H).2.2
@@ -87,19 +79,18 @@ theorem actual_return_identities (M : ℕ) (H : ℝ) (nonempty : count H ≠ 0) 
 /-- Taking height first and smoothing second gives the physical Bell coefficient
 and the vanishing coefficient for the twelve-ray return. -/
 theorem actual_scaled_return_limits :
-    (∃ bell : ℕ → ℝ,
-      (∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * bellGap M H) atTop (𝓝 (bell M))) ∧
-      Tendsto bell atTop (𝓝 quadraticLandauCoefficient)) ∧
+    ((∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * bellGap M H) atTop (𝓝 (fixedDegreeBell M))) ∧
+      Tendsto fixedDegreeBell atTop (𝓝 quadraticLandauCoefficient)) ∧
     (∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * realGap M H) atTop (𝓝 0)) := by
-  obtain ⟨⟨bell, height, smooth⟩, ray⟩ := actual_return_coefficients
-  exact ⟨⟨bell, fun M => (height M).congr' (by
-    filter_upwards [count_eventually_nonzero] with H hc
-    rw [(actual_return_identities M H hc).2.2.1]
-    exact (actual_squared_height_factor M H hc).1), smooth⟩,
+  obtain ⟨⟨height, smooth⟩, ray⟩ := actual_return_coefficients
+  exact ⟨⟨fun M => (height M).congr' (by
+    filter_upwards with H
+    rw [(actual_return_identities M H).2.2.1]
+    exact (actual_squared_height_factor M H).1), smooth⟩,
     fun M => (ray M).congr' (by
-      filter_upwards [count_eventually_nonzero] with H hc
-      rw [(actual_return_identities M H hc).2.2.2]
-      exact (actual_squared_height_factor M H hc).2)⟩
+      filter_upwards with H
+      rw [(actual_return_identities M H).2.2.2]
+      exact (actual_squared_height_factor M H).2)⟩
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnGaps
 
@@ -109,6 +100,7 @@ open Matrix Filter D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedRe
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.HeightNormalization D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.PrimeClockBlocks D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnGaps
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.TwoUseReturns D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.OneUseRayReturns D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.RayMeasurements D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.RotationMoments
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.LandauCoefficient Zeta23
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnCoefficients (fixedDegreeBell)
 open D5.S3.Analytic.Oscillation.OrdinateCounting
 open D5.S3.Weil.ZeroData.PositiveOrdinateSpectrum
 open scoped Topology
@@ -175,7 +167,7 @@ theorem measured_gaps_eq (M : ℕ) (H : ℝ) (hc : count H ≠ 0) :
   rw [joinEq, traceSq] at r2
   change (∑ q : Fin 12, physicalRayReturn C q)/12 = 1/4 + PK.trace/12 at r1
   rw [joinEq, traceS] at r1
-  have baseBell := (actual_return_identities M H hc).1
+  have baseBell := (actual_return_identities M H).1
   apply Prod.ext
   · change ((C*C).trace - C.trace)/16 = bellGap M H
     change ((C*C).trace - C.trace)/16 = D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns.bellReturn 16 (L*L) (R*R) (K*K) -
@@ -202,13 +194,12 @@ private theorem eventually_positive_sample : ∀ᶠ H in atTop, count H ≠ 0 :=
 /-- The ordered limits apply to the Bell and twelve-ray gaps of the physical channel
 in standard matrix-unit coordinates. -/
 theorem physical_measured_gap_ordered_limits :
-    (∃ bell : ℕ → ℝ,
-      (∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * (measuredGaps M H).1)
-        atTop (𝓝 (bell M))) ∧
-      Tendsto bell atTop (𝓝 quadraticLandauCoefficient)) ∧
+    ((∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * (measuredGaps M H).1)
+        atTop (𝓝 (fixedDegreeBell M))) ∧
+      Tendsto fixedDegreeBell atTop (𝓝 quadraticLandauCoefficient)) ∧
     (∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * (measuredGaps M H).2) atTop (𝓝 0)) := by
-  obtain ⟨⟨bell, height, smooth⟩, real⟩ := actual_scaled_return_limits
-  refine ⟨⟨bell, fun M => (height M).congr' ?_, smooth⟩, fun M => (real M).congr' ?_⟩
+  obtain ⟨⟨height, smooth⟩, real⟩ := actual_scaled_return_limits
+  refine ⟨⟨fun M => (height M).congr' ?_, smooth⟩, fun M => (real M).congr' ?_⟩
   · filter_upwards [eventually_positive_sample] with H h
     rw [measured_gaps_eq M H h]
   · filter_upwards [eventually_positive_sample] with H h
@@ -221,6 +212,7 @@ namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.Sig
 open Filter Matrix D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.MeasuredLimits D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.SignedPrimeClockProtocol
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.PrimeClockLaw D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.HeightNormalization D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.PairedCoordinates
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.PhysicalChannel D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.RayMeasurements D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.LandauCoefficient
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateSmoothedReturns.ReturnCoefficients (fixedDegreeBell)
 open D5.S3.Weil.ZeroData.ZetaOrdinatePhaseStiffness (PositiveZetaZero ordinate)
 open D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.SublinearOrder (positiveCutoff)
 open Zeta23
@@ -249,10 +241,9 @@ count-to-height ratio, take the height limit at fixed smoothing order. The
 real-ray increment then vanishes and the Bell limit converges as the smoothing
 order increases. -/
 theorem signed_protocol_ordered_limits :
-    (∃ bell : ℕ → ℝ,
-      (∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * (signedPrimeClockReturns M H).1)
-        atTop (𝓝 (bell M))) ∧
-      Tendsto bell atTop (𝓝 quadraticLandauCoefficient)) ∧
+    ((∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * (signedPrimeClockReturns M H).1)
+        atTop (𝓝 (fixedDegreeBell M))) ∧
+      Tendsto fixedDegreeBell atTop (𝓝 quadraticLandauCoefficient)) ∧
     (∀ M, Tendsto (fun H => ((count H : ℝ)/H)^2 * (signedPrimeClockReturns M H).2)
       atTop (𝓝 0)) := by
   simpa only [returns_eq] using physical_measured_gap_ordered_limits

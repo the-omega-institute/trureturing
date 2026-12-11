@@ -58,9 +58,9 @@ private theorem fourth_moment_cast (j k l m : Fin 4) :
   simpa only [apply_ite, Rat.cast_one, Rat.cast_zero] using h
 
 /-- The exact ray measure integrates the product of two quadratic forms. -/
-theorem mean_ray_quadratic_product (A B : Matrix (Fin 4) (Fin 4) ℝ) (symm : Bᵀ = B) :
+theorem mean_ray_quadratic_product (A B : Matrix (Fin 4) (Fin 4) ℝ) :
     (∑ i, rayQuadratic A i * rayQuadratic B i) / 12 =
-      (A.trace * B.trace + 2 * (A * B).trace) / 24 := by
+      (A.trace * B.trace + (A * B).trace + (A * Bᵀ).trace) / 24 := by
   let term (i : Fin 12) (j k l m : Fin 4) : ℝ :=
     ((ray i j : ℝ) * (ray i k : ℝ) * (ray i l : ℝ) * (ray i m : ℝ)) /
       (radiusSquared i : ℝ)^2
@@ -87,12 +87,10 @@ theorem mean_ray_quadratic_product (A B : Matrix (Fin 4) (Fin 4) ℝ) (symm : B�
     (∑ l, ∑ m, ∑ j, ∑ k, A j k * B l m *
       ((δ j k * δ l m + δ j l * δ k m + δ j m * δ k l) / 24)) = _
   simp only [← mul_div_assoc, ← Finset.sum_div, mul_add, Finset.sum_add_distrib]
-  have entrySymm (j k : Fin 4) : B j k = B k j :=
-    congrFun (congrFun symm k) j
   have cross₁ : (∑ l : Fin 4, ∑ m : Fin 4, ∑ j : Fin 4, ∑ k : Fin 4,
-      A j k * B l m * (δ j l * δ k m)) = ∑ l, ∑ m, A l m * B m l := by
+      A j k * B l m * (δ j l * δ k m)) = ∑ l, ∑ m, A l m * B l m := by
     simp only [δ, mul_ite, one_mul, mul_one, zero_mul, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true, entrySymm]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have cross₂ : (∑ l : Fin 4, ∑ m : Fin 4, ∑ j : Fin 4, ∑ k : Fin 4,
       A j k * B l m * (δ j m * δ k l)) = ∑ l, ∑ m, A l m * B m l := by
     simp only [δ, mul_ite, one_mul, mul_one, zero_mul, mul_zero,
@@ -111,7 +109,7 @@ theorem mean_ray_quadratic_product (A B : Matrix (Fin 4) (Fin 4) ℝ) (symm : B�
     simp only [inner, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.trace,
       Matrix.diag_apply, ← Finset.mul_sum]
   rw [traces, cross₁, cross₂]
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
   ring
 
 end PairedFourthMoment
@@ -166,7 +164,7 @@ noncomputable def rayCoordinate (i : Fin 12) (u : Correlation) : ℝ :=
 theorem mean_ray_coordinates (u v : Correlation) :
     (∑ i, rayCoordinate i u * rayCoordinate i v) / 12 = if u = v then 1/12 else 0 := by
   unfold rayCoordinate
-  rw [mean_ray_quadratic_product _ _ (correlation_symm v), correlation_trace, zero_mul,
+  rw [mean_ray_quadratic_product _ _, correlation_symm v, correlation_trace, zero_mul,
     zero_add, correlation_pair]
   split_ifs <;> norm_num
 

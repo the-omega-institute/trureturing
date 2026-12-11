@@ -173,23 +173,26 @@ theorem marginalMatrix_eq (m : Fin 8 → ℝ) :
   fin_cases i <;> fin_cases j <;> rfl
 
 theorem marginal_tendsto {α : Type} {F : Filter α} {m : α → Fin 8 → ℝ}
-    {target : Fin 8 → ℝ} (hm : ∀ a, a ≠ 0 →
+    {target : Fin 8 → ℝ} (hm : ∀ a, a = 3 ∨ a = 5 ∨ a = 6 →
       Tendsto (fun z => m z a) F (𝓝 (target a))) (i j : Axes) :
     Tendsto (fun z => marginalMatrix (m z) i j) F (𝓝 (marginalMatrix target i j)) := by
   by_cases h : i = j
   · simpa [marginalMatrix, h] using (tendsto_const_nhds (x := (0 : ℝ)) (f := F))
-  · simpa [marginalMatrix, h] using (hm _ (entry_parities i j h).1).div_const 2
+  · have used : ∀ pair : Axes × Axes, pair.1 ≠ pair.2 →
+        evenEntry pair.1 pair.2 = 3 ∨ evenEntry pair.1 pair.2 = 5 ∨
+          evenEntry pair.1 pair.2 = 6 := by decide +kernel
+    simpa [marginalMatrix, h] using (hm _ (used (i,j) h)).div_const 2
 
 theorem correlation_tendsto_zero {α : Type} {F : Filter α}
     {m : α → Fin 8 → Fin 8 → ℝ} (hm : ∀ a b, a ≠ 0 → b ≠ 0 →
-      Tendsto (fun z => m z a b) F (𝓝 0)) (i j : Correlation) :
+      oddMask a = oddMask b → Tendsto (fun z => m z a b) F (𝓝 0)) (i j : Correlation) :
     Tendsto (fun z => correlationMatrix (m z) i j) F (𝓝 0) := by
   by_cases h : major i = major j ∨ minor i = minor j
   · simpa [correlationMatrix, h] using (tendsto_const_nhds (x := (0 : ℝ)) (f := F))
   · have hl := entry_parities _ _ (fun equal => h (Or.inl equal))
     have hr := entry_parities _ _ (fun equal => h (Or.inr equal))
-    have even := hm _ _ hl.1 hr.1
-    have odd := (hm _ _ hl.2.1 hr.2.1).const_mul
+    have even := hm _ _ hl.1 hr.1 (hl.2.2.1.trans hr.2.2.1.symm)
+    have odd := (hm _ _ hl.2.1 hr.2.1 (hl.2.2.2.trans hr.2.2.2.symm)).const_mul
       ((orientation (major i) (major j) : ℝ) * (orientation (minor i) (minor j) : ℝ))
     simpa [correlationMatrix, h] using (even.add odd).div_const (4:ℝ)
 
