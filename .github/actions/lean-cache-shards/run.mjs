@@ -28,11 +28,12 @@ const shardedAdoption = process.env['INPUT_SHARDED-ADOPTION'] === 'true';
 const actionPath = dirname(fileURLToPath(import.meta.url));
 const targetArgs = targetsFile ? ['--targets-file', targetsFile] : targets.flatMap(target => ['--target', target]);
 const pythonTool = 'tools/scripts/worktree/lean_actions_shards.py';
-const preparationTool = 'tools/scripts/worktree/lean_pr_cache.py';
 const cacheWriteDenied = /cache write denied:|your cache is now read[ -]only/i;
 
-function preparationCommand(command, args) {
-  execFileSync('python3', ['-B', preparationTool, command, '--repository', workspace, ...args], { stdio: 'inherit' });
+function installedPreparation(operation, args) {
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', operation, workspace, ...args], { stdio: 'inherit' });
 }
 
 function shardIdentity() {
@@ -351,9 +352,7 @@ async function packPreparation(directory) {
   } catch (error) {
     console.log('LEAN_ACTIONS_SHARDS prior layout unavailable: ' + error.message);
   }
-  const profile = join(workspace, 'Meta/actions-shard-identity');
-  execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
-    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', 'pack-preparation', workspace, directory, ...args], { stdio: 'inherit' });
+  installedPreparation('pack-preparation', [directory, ...args]);
 }
 
 async function digestFile(path) {
@@ -1114,7 +1113,7 @@ async function main() {
   if (operation === 'adopt-preparation') {
     const args = shardedAdoption ? ['--cache-action', process.execPath, fileURLToPath(import.meta.url)] : [];
     if (process.env['INPUT_REQUIRE-PR-OPT-IN'] === 'true') args.push('--require-pr-opt-in');
-    preparationCommand('adopt', args);
+    installedPreparation('adopt-preparation', args);
     return;
   }
   if (operation === 'pack-preparation') {
