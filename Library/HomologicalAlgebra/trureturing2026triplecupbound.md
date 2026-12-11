@@ -15,7 +15,7 @@ triage: anchor
 
 If $K$ is a finite simplicial complex and $a,b,c\in H^1(K;\mathbb Q)$ satisfy $a\smile b\smile c\ne 0$, then $K$ has at least fifteen vertices. The fifteen-vertex triangulation of the three-torus constructed by Kühnel and Lassmann attains the bound. This strengthens the $d=3$ torus-ring bound by requiring only one nonzero triple product. [Proof and replay source](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7627210004) · [Lee–Lim–Nevo, Theorem A and Conjecture 4.1](https://arxiv.org/html/2611.15358v1)
 
-The fourteen-vertex lower bound leaves the endpoint of exactly fourteen labels. The graph-preserving reduction gives a pure support of a signed rational detecting 3-cycle with edge links of girth at least five. Its graph has minimum degree twelve. The detecting classes restrict with rank at least two on every six-set and rank three on every seven-set. Every supported triangle has two, three or four tetrahedral cofaces. [Earlier reduction and degree bound](../HomologicalAlgebra/trureturing2026triplecupminimumdegree.md)
+The fourteen-vertex lower bound leaves the endpoint of exactly fourteen labels. The graph-preserving reduction gives a pure support of a signed rational detecting 3-cycle with edge links of girth at least five. Its graph has minimum degree twelve. The detecting classes restrict with rank at least two on every six-set and rank three on every seven-set. Every supported triangle has two, three or four tetrahedral cofaces. [Earlier reduction and degree bound](trureturing2026triplecupminimumdegree.md)
 
 ## Branching triangles
 
