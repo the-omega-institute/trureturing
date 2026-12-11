@@ -20,3 +20,4 @@ A normalized pure address projector with positive grouped masses and a concentra
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassPureCorners.pure_concentrated_readings_iff`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/CoarseMassRegion](CoarseMassRegion.md)
+- Dependency: [D5/S3/Quantum/PureState/PureStateHandshake](../../../Quantum/PureState/PureStateHandshake.md)
