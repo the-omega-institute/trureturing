@@ -1,5 +1,5 @@
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorFirstReturn
-import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.Common
+import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.Mechanism
 
 /-! Source-realized audits of the first-return module. The lookahead lemma reads the paired start
 `(t₀, σ t₀)` in the hypothesis that the paired orbit avoids `(2, 2)` before step `n`; the two
@@ -12,7 +12,8 @@ noncomputable section
 namespace Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorFirstReturn
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorFirstReturn
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
-open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc (inclC inclC_gen rhs_ten)
+open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc (inclC inclC_gen rhs_ten
+  upIncl upIncl_down posSet mem_posSet one_mem_posSet two_mem_posSet posSet_c)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit IntermediateField
 
@@ -20,32 +21,9 @@ universe u
 
 /-! ### Fields in every universe -/
 
-/-- The inclusion of `ℚ⟮lam⟯` in the real numbers of universe `u`. -/
-private def upIncl (lam : ℝ) : ℚ⟮lam⟯ →+* ULift.{u} ℝ :=
-  ULift.ringEquiv.symm.toRingHom.comp (ℚ⟮lam⟯).val.toRingHom
-
-private theorem upIncl_down (lam : ℝ) (x : ℚ⟮lam⟯) : (upIncl.{u} lam x).down = (x : ℝ) := rfl
-
 private theorem upIncl_gen (lam : ℝ) : upIncl.{u} lam (AdjoinSimple.gen ℚ lam) = ⟨lam⟩ := by
   apply ULift.ext
   rw [upIncl_down, AdjoinSimple.coe_gen]
-
-/-- The positive reals of universe `u`. -/
-private def posSet : Set (ULift.{u} ℝ) := {x | 0 < x.down}
-
-private theorem mem_posSet {x : ULift.{u} ℝ} : x ∈ posSet.{u} ↔ 0 < x.down := Iff.rfl
-
-private theorem one_mem_posSet : (1 : ULift.{u} ℝ) ∈ posSet.{u} := by
-  rw [mem_posSet, ULift.one_down]; exact one_pos
-
-private theorem two_mem_posSet : (2 : ULift.{u} ℝ) ∈ posSet.{u} := by
-  rw [mem_posSet]; show (0 : ℝ) < 2; exact two_pos
-
-private theorem posSet_c (s : ULift.{u} ℝ) (hs : s ∈ posSet.{u}) : 2 / (s + 1) ∈ posSet.{u} := by
-  rw [mem_posSet] at hs ⊢
-  rw [ULift.div_down, ULift.add_down, ULift.one_down]
-  show (0 : ℝ) < 2 / (s.down + 1)
-  positivity
 
 /-- For a positive multiplier `lam`, `h s = lam⁻¹ * s + 2` maps the positive reals into
 themselves. -/
@@ -172,32 +150,12 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Lookahead
 
-/-! ### The rational start -/
-
-/-- No parameter. State: the rational start. Observation: the start as a real number. -/
-abbrev startFamily : Signature :=
-  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℚ) (fun _ => ℝ)
-
-/-- The rational start as a real number. -/
-def startActual : Realization startFamily :=
-  realize startFamily (fun _ _ q => (q : ℝ)) (fun e => nomatch e)
-
-/-- The constant start `1`. -/
-private def startRejected : Realization startFamily :=
-  realize startFamily (fun _ _ _ => (1 : ℝ)) (fun e => nomatch e)
-
-private theorem startDependence : ObservationalDependence startFamily startActual := by
-  intro _
-  refine ⟨(), 0, 1, ?_⟩
-  change ((0 : ℚ) : ℝ) ≠ ((1 : ℚ) : ℝ)
-  norm_num
-
 /-! ### `mirrorStep_hits_iff_of_pairStep`: the rational start -/
 
 namespace Lookahead.Criterion
 
 abbrev arena : Arena where
-  signature := startFamily
+  signature := MirrorConjugateDisc.Ray.family
   Law R := ∀ {lam : ℝ} {L : Type u} [Field L] (σ : ℚ⟮lam⟯ →+* L) {U : Set L},
     (1 : L) ∈ U → (2 : L) ∈ U → (∀ s ∈ U, (σ (AdjoinSimple.gen ℚ lam))⁻¹ * s + 2 ∈ U) →
     (∀ s ∈ U, 2 / (s + 1) ∈ U) →
@@ -212,7 +170,7 @@ abbrev arena : Arena where
 /-- With the constant start `1`, the multiplier `0`, the real numbers and `U` the positive reals
 pass every hypothesis with `n = 0`: the conjugate `0 * x = 0` of every start `lam * x` is not
 positive; and `10` would be on the trivial list. -/
-theorem rejected_law : ¬ arena.{u}.Law startRejected := by
+theorem rejected_law : ¬ arena.{u}.Law MirrorConjugateDisc.Ray.rejected := by
   intro h
   have hg : upIncl.{u} 0 (AdjoinSimple.gen ℚ (0 : ℝ)) = 0 := by
     rw [upIncl_gen]; rfl
@@ -223,24 +181,25 @@ theorem rejected_law : ¬ arena.{u}.Law startRejected := by
     exact two_mem_posSet
   refine rhs_ten ((h (upIncl.{u} 0) (U := posSet.{u}) one_mem_posSet two_mem_posSet hh posSet_c
     (fun x _ => ⟨0, fun m hm => absurd hm (Nat.not_lt_zero m), ?_⟩) 10).1
-    ⟨0, Or.inl (by simp [startRejected, realize])⟩)
+    ⟨0, Or.inl (by simp [MirrorConjugateDisc.Ray.rejected, realize])⟩)
   rw [Function.iterate_zero, id_eq, hg, mem_posSet]
   dsimp only
   rw [zero_mul]
   exact lt_irrefl (0 : ℝ)
 
 def source : Registration arena.{u} (type_of% @mirrorStep_hits_iff_of_pairStep.{u}) where
-  actual := startActual
-  bridge := by simp only [startActual, realize]
-  variation := ⟨by simpa only [arena, startActual, realize] using
+  actual := MirrorConjugateDisc.Ray.actual
+  bridge := by simp only [MirrorConjugateDisc.Ray.actual, realize]
+  variation := ⟨by simpa only [arena, MirrorConjugateDisc.Ray.actual, realize] using
       @mirrorStep_hits_iff_of_pairStep.{u},
-    startRejected, rejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law startActual
-    startRejected rejected_law
-  dependence := startDependence
+    MirrorConjugateDisc.Ray.rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law
+    MirrorConjugateDisc.Ray.actual MirrorConjugateDisc.Ray.rejected rejected_law
+  dependence := MirrorConjugateDisc.Ray.dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@mirrorStep_hits_iff_of_pairStep.{u}) (Realization startFamily) Unit Unit where
+    (@mirrorStep_hits_iff_of_pairStep.{u}) (Realization MirrorConjugateDisc.Ray.family) Unit Unit
+    where
   unitName :=
     `D5.S3.Quantum.AURICOmega.Subdivision.MirrorFirstReturn.mirrorStep_hits_iff_of_pairStep.__information_unit
   realizationName :=
@@ -254,7 +213,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize startFamily startActual.readout startActual.anchor)
+  readout := some (realize MirrorConjugateDisc.Ray.family MirrorConjugateDisc.Ray.actual.readout
+    MirrorConjugateDisc.Ray.actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -281,7 +241,7 @@ end Lookahead.Criterion
 namespace FirstReturn
 
 abbrev arena : Arena where
-  signature := startFamily
+  signature := MirrorConjugateDisc.Ray.family
   Law R := ∀ {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ) {U : Set ℂ},
     (1 : ℂ) ∈ U → (2 : ℂ) ∈ U → (∀ s ∈ U, (σ (AdjoinSimple.gen ℚ lam))⁻¹ * s + 2 ∈ U) →
     (∀ s ∈ U, 2 / (s + 1) ∈ U) → (∀ s ∈ U, 0 ≤ s.re) →
@@ -301,7 +261,7 @@ private def posC : Set ℂ := {s | ∃ r : ℝ, 0 < r ∧ s = r}
 hypothesis with `n = 1`: the paired start `(0, 0)` is not `(2, 2)`, the next pair is `(-1, -1)`,
 which takes no corner step, and `-1` is at distance `2 > 1` from `1`; and `10` would be on the
 trivial list. -/
-theorem rejected_law : ¬ arena.Law startRejected := by
+theorem rejected_law : ¬ arena.Law MirrorConjugateDisc.Ray.rejected := by
   intro h
   have hg : inclC 0 (AdjoinSimple.gen ℚ (0 : ℝ)) = 0 := by
     rw [inclC_gen, Complex.ofReal_zero]
@@ -326,7 +286,7 @@ theorem rejected_law : ¬ arena.Law startRejected := by
     simp only [pairStep, this, ite_false, div_zero, zero_sub]
   refine rhs_ten ((h (inclC 0) (U := posC) h1 h2 hh hc hre
     (fun x _ => ⟨1, fun m hm => ?_, ?_⟩) 10).1
-    ⟨0, Or.inl (by simp [startRejected, realize])⟩)
+    ⟨0, Or.inl (by simp [MirrorConjugateDisc.Ray.rejected, realize])⟩)
   · obtain rfl : m = 0 := by omega
     rw [Function.iterate_zero, id_eq, hstart]
     intro he
@@ -340,17 +300,18 @@ theorem rejected_law : ¬ arena.Law startRejected := by
       norm_num at this
 
 def source : Registration arena (type_of% @mirrorStep_hits_iff_of_firstReturn) where
-  actual := startActual
-  bridge := by simp only [startActual, realize]
-  variation := ⟨by simpa only [arena, startActual, realize] using
+  actual := MirrorConjugateDisc.Ray.actual
+  bridge := by simp only [MirrorConjugateDisc.Ray.actual, realize]
+  variation := ⟨by simpa only [arena, MirrorConjugateDisc.Ray.actual, realize] using
       @mirrorStep_hits_iff_of_firstReturn,
-    startRejected, rejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law startActual
-    startRejected rejected_law
-  dependence := startDependence
+    MirrorConjugateDisc.Ray.rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law
+    MirrorConjugateDisc.Ray.actual MirrorConjugateDisc.Ray.rejected rejected_law
+  dependence := MirrorConjugateDisc.Ray.dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@mirrorStep_hits_iff_of_firstReturn) (Realization startFamily) Unit Unit where
+    (@mirrorStep_hits_iff_of_firstReturn) (Realization MirrorConjugateDisc.Ray.family) Unit Unit
+    where
   unitName :=
     `D5.S3.Quantum.AURICOmega.Subdivision.MirrorFirstReturn.mirrorStep_hits_iff_of_firstReturn.__information_unit
   realizationName :=
@@ -364,7 +325,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize startFamily startActual.readout startActual.anchor)
+  readout := some (realize MirrorConjugateDisc.Ray.family MirrorConjugateDisc.Ray.actual.readout
+    MirrorConjugateDisc.Ray.actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
