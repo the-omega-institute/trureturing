@@ -15,6 +15,7 @@ import Mathlib.Tactic.NormNum.NatFactorial
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Grind
+import Lean.Elab.Tactic.Cbv
 import Lean.Data.RArray
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -115,6 +116,19 @@ private theorem ring_var_eval (ctx : Lean.Grind.CommRing.Context ℤ) (i : ℕ) 
     (Lean.Grind.CommRing.Expr.var i).denote ctx = ctx.get i := rfl
 private theorem ring_int_eval (ctx : Lean.Grind.CommRing.Context ℤ) (i : ℤ) :
     (Lean.Grind.CommRing.Expr.intCast i).denote ctx = i := rfl
+private def ringScale (k : ℤ) (e : Lean.Grind.CommRing.Expr) :
+    Lean.Grind.CommRing.Expr :=
+  if k = 0 then .intCast 0 else if k = 1 then e else .mul (.intCast k) e
+private theorem ringScale_eval (ctx : Lean.Grind.CommRing.Context ℤ)
+    (k : ℤ) (e : Lean.Grind.CommRing.Expr) :
+    (ringScale k e).denote ctx = k * e.denote ctx := by
+  by_cases h0 : k = 0
+  · subst k
+    simp only [ringScale, ite_true, ring_int_eval, zero_mul]
+  · by_cases h1 : k = 1
+    · subst k
+      simp only [ringScale, one_ne_zero, ite_false, ite_true, one_mul]
+    · simp only [ringScale, h0, h1, ite_false, ring_mul_eval, ring_int_eval]
 private theorem ring_pexpr_eval (h : Fin 8 → ℤ) (p : PExpr 8) :
     (pexprToRing p).denote (ringContext8 h) = peval p h :=
   pexprToRing_denote _ h (ringContext8_get h) p
@@ -245,29 +259,34 @@ private def vConstant2 : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 0, 0, 1]
 private def vDRing : Lean.Grind.CommRing.Expr :=
   (.add (ringEight (fun i => .pow (.var i.val) 5)) (pexprToRing vDrem))
 private def vColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
-  (.add (.mul (.sub (pexprToRing v0P) (pexprToRing v0N)) (.intCast (vConstant0 j))) (.add (.mul (.sub
-  (pexprToRing v1P) (pexprToRing v1N)) (.intCast (vConstant1 j))) (.add (.mul (.sub (pexprToRing v2P)
-  (pexprToRing v2N)) (.intCast (vConstant2 j))) (.add (.mul (.sub (pexprToRing v3P) (pexprToRing v3N))
-  (momentRing j 0)) (.add (.mul (.sub (pexprToRing v4P) (pexprToRing v4N)) (momentRing j 1)) (.add (.mul (.sub
-  (pexprToRing v5P) (pexprToRing v5N)) (momentRing j 2)) (.add (.mul (.sub (pexprToRing v6P) (pexprToRing
-  v6N)) (momentRing j 3)) (.add (.mul (.sub (pexprToRing v7P) (pexprToRing v7N)) (momentRing j 4)) (.intCast
-  0)))))))))
+  (.add (ringScale (vConstant0 j) (.sub (pexprToRing v0P) (pexprToRing v0N)))
+    (.add (ringScale (vConstant1 j) (.sub (pexprToRing v1P) (pexprToRing v1N)))
+    (.add (ringScale (vConstant2 j) (.sub (pexprToRing v2P) (pexprToRing v2N)))
+    (.add (.mul (momentRing j 0) (.sub (pexprToRing v3P) (pexprToRing v3N)))
+    (.add (.mul (momentRing j 1) (.sub (pexprToRing v4P) (pexprToRing v4N)))
+    (.add (.mul (momentRing j 2) (.sub (pexprToRing v5P) (pexprToRing v5N)))
+    (.add (.mul (momentRing j 3) (.sub (pexprToRing v6P) (pexprToRing v6N)))
+    (.add (.mul (momentRing j 4) (.sub (pexprToRing v7P) (pexprToRing v7N)))
+    (.intCast 0)))))))))
 set_option profiler true in
 private theorem v_column_check (j : Fin 8) :
     Lean.Grind.CommRing.norm_int_cert
-      (.sub (.mul vDRing (.intCast (vTarget j))) (vColumnRing j)) (.num 0) := by
-  fin_cases j <;> decide +kernel
+      (.sub (ringScale (vTarget j) vDRing) (vColumnRing j)) (.num 0) := by
+  fin_cases j <;>
+    norm_num only [vTarget, vConstant0, vConstant1, vConstant2,
+      vColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
+    decide_cbv
 private theorem v_column (h : Fin 8 → ℤ) (j : Fin 8) :
     vD h * vTarget j =
       v0 h * vConstant0 j + v1 h * vConstant1 j + v2 h * vConstant2 j +
       v3 h * (∑ l : Fin 8, h l * q (j.val + l.val + 0)) + v4 h * (∑ l : Fin 8, h l * q (j.val + l.val + 1)) + v5 h * (∑ l : Fin 8, h l * q (j.val + l.val + 2)) + v6 h * (∑ l : Fin 8, h l * q (j.val + l.val + 3)) + v7 h * (∑ l : Fin 8, h l * q (j.val + l.val + 4)) := by
   have hr := certified_ring_eq (ringContext8 h)
-    (.mul vDRing (.intCast (vTarget j))) (vColumnRing j) (v_column_check j)
-  simp only [vDRing, vColumnRing, ring_add_eval, ring_sub_eval, ring_mul_eval,
+    (ringScale (vTarget j) vDRing) (vColumnRing j) (v_column_check j)
+  simp only [vDRing, vColumnRing, ringScale_eval, ring_add_eval, ring_sub_eval, ring_mul_eval,
     ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
     ringContext8_get, ring_pexpr_eval] at hr
   simpa only [vD, v0, v1, v2, v3, v4, v5, v6, v7, add_zero, zero_add,
-    add_assoc] using hr
+    add_assoc, mul_comm] using hr
 private theorem v_readout (h b : Fin 8 → ℤ) :
     vD h * (jet0 b) = v0 h * (b 3) + v1 h * (b 5) + v2 h * (b 7) + v3 h * moment h b 0 + v4 h * moment h b 1 + v5 h * moment h b 2 + v6 h * moment h b 3 + v7 h * moment h b 4 := by
   have h0 := v_column h 0
@@ -312,29 +331,34 @@ private def dConstant2 : Fin 8 → ℤ := ![0, 0, 0, 0, 0, 0, 1, 0]
 private def dDRing : Lean.Grind.CommRing.Expr :=
   (.add (ringEight (fun i => .pow (.var i.val) 5)) (pexprToRing dDrem))
 private def dColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
-  (.add (.mul (.sub (pexprToRing d0P) (pexprToRing d0N)) (.intCast (dConstant0 j))) (.add (.mul (.sub
-  (pexprToRing d1P) (pexprToRing d1N)) (.intCast (dConstant1 j))) (.add (.mul (.sub (pexprToRing d2P)
-  (pexprToRing d2N)) (.intCast (dConstant2 j))) (.add (.mul (.sub (pexprToRing d3P) (pexprToRing d3N))
-  (momentRing j 0)) (.add (.mul (.sub (pexprToRing d4P) (pexprToRing d4N)) (momentRing j 1)) (.add (.mul (.sub
-  (pexprToRing d5P) (pexprToRing d5N)) (momentRing j 2)) (.add (.mul (.sub (pexprToRing d6P) (pexprToRing
-  d6N)) (momentRing j 3)) (.add (.mul (.sub (pexprToRing d7P) (pexprToRing d7N)) (momentRing j 4)) (.intCast
-  0)))))))))
+  (.add (ringScale (dConstant0 j) (.sub (pexprToRing d0P) (pexprToRing d0N)))
+    (.add (ringScale (dConstant1 j) (.sub (pexprToRing d1P) (pexprToRing d1N)))
+    (.add (ringScale (dConstant2 j) (.sub (pexprToRing d2P) (pexprToRing d2N)))
+    (.add (.mul (momentRing j 0) (.sub (pexprToRing d3P) (pexprToRing d3N)))
+    (.add (.mul (momentRing j 1) (.sub (pexprToRing d4P) (pexprToRing d4N)))
+    (.add (.mul (momentRing j 2) (.sub (pexprToRing d5P) (pexprToRing d5N)))
+    (.add (.mul (momentRing j 3) (.sub (pexprToRing d6P) (pexprToRing d6N)))
+    (.add (.mul (momentRing j 4) (.sub (pexprToRing d7P) (pexprToRing d7N)))
+    (.intCast 0)))))))))
 set_option profiler true in
 private theorem d_column_check (j : Fin 8) :
     Lean.Grind.CommRing.norm_int_cert
-      (.sub (.mul dDRing (.intCast (dTarget j))) (dColumnRing j)) (.num 0) := by
-  fin_cases j <;> decide +kernel
+      (.sub (ringScale (dTarget j) dDRing) (dColumnRing j)) (.num 0) := by
+  fin_cases j <;>
+    norm_num only [dTarget, dConstant0, dConstant1, dConstant2,
+      dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
+    decide_cbv
 private theorem d_column (h : Fin 8 → ℤ) (j : Fin 8) :
     dD h * dTarget j =
       d0 h * dConstant0 j + d1 h * dConstant1 j + d2 h * dConstant2 j +
       d3 h * (∑ l : Fin 8, h l * q (j.val + l.val + 0)) + d4 h * (∑ l : Fin 8, h l * q (j.val + l.val + 1)) + d5 h * (∑ l : Fin 8, h l * q (j.val + l.val + 2)) + d6 h * (∑ l : Fin 8, h l * q (j.val + l.val + 3)) + d7 h * (∑ l : Fin 8, h l * q (j.val + l.val + 4)) := by
   have hr := certified_ring_eq (ringContext8 h)
-    (.mul dDRing (.intCast (dTarget j))) (dColumnRing j) (d_column_check j)
-  simp only [dDRing, dColumnRing, ring_add_eval, ring_sub_eval, ring_mul_eval,
+    (ringScale (dTarget j) dDRing) (dColumnRing j) (d_column_check j)
+  simp only [dDRing, dColumnRing, ringScale_eval, ring_add_eval, ring_sub_eval, ring_mul_eval,
     ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
     ringContext8_get, ring_pexpr_eval] at hr
   simpa only [dD, d0, d1, d2, d3, d4, d5, d6, d7, add_zero, zero_add,
-    add_assoc] using hr
+    add_assoc, mul_comm] using hr
 private theorem d_readout (h b : Fin 8 → ℤ) :
     dD h * (jet1 b) = d0 h * (jet0 b) + d1 h * (b 4) + d2 h * (b 6) + d3 h * moment h b 0 + d4 h * moment h b 1 + d5 h * moment h b 2 + d6 h * moment h b 3 + d7 h * moment h b 4 := by
   have h0 := d_column h 0
@@ -379,29 +403,34 @@ private def zConstant2 : Fin 8 → ℤ := ![0, 0, 1, 3, 6, 10, 15, 21]
 private def zDRing : Lean.Grind.CommRing.Expr :=
   (.add (ringEight (fun i => .pow (.var i.val) 5)) (pexprToRing zDrem))
 private def zColumnRing (j : Fin 8) : Lean.Grind.CommRing.Expr :=
-  (.add (.mul (.sub (pexprToRing z0P) (pexprToRing z0N)) (.intCast (zConstant0 j))) (.add (.mul (.sub
-  (pexprToRing z1P) (pexprToRing z1N)) (.intCast (zConstant1 j))) (.add (.mul (.sub (pexprToRing z2P)
-  (pexprToRing z2N)) (.intCast (zConstant2 j))) (.add (.mul (.sub (pexprToRing z3P) (pexprToRing z3N))
-  (momentRing j 0)) (.add (.mul (.sub (pexprToRing z4P) (pexprToRing z4N)) (momentRing j 1)) (.add (.mul (.sub
-  (pexprToRing z5P) (pexprToRing z5N)) (momentRing j 2)) (.add (.mul (.sub (pexprToRing z6P) (pexprToRing
-  z6N)) (momentRing j 3)) (.add (.mul (.sub (pexprToRing z7P) (pexprToRing z7N)) (momentRing j 4)) (.intCast
-  0)))))))))
+  (.add (ringScale (zConstant0 j) (.sub (pexprToRing z0P) (pexprToRing z0N)))
+    (.add (ringScale (zConstant1 j) (.sub (pexprToRing z1P) (pexprToRing z1N)))
+    (.add (ringScale (zConstant2 j) (.sub (pexprToRing z2P) (pexprToRing z2N)))
+    (.add (.mul (momentRing j 0) (.sub (pexprToRing z3P) (pexprToRing z3N)))
+    (.add (.mul (momentRing j 1) (.sub (pexprToRing z4P) (pexprToRing z4N)))
+    (.add (.mul (momentRing j 2) (.sub (pexprToRing z5P) (pexprToRing z5N)))
+    (.add (.mul (momentRing j 3) (.sub (pexprToRing z6P) (pexprToRing z6N)))
+    (.add (.mul (momentRing j 4) (.sub (pexprToRing z7P) (pexprToRing z7N)))
+    (.intCast 0)))))))))
 set_option profiler true in
 private theorem z_column_check (j : Fin 8) :
     Lean.Grind.CommRing.norm_int_cert
-      (.sub (.mul zDRing (.intCast (zTarget j))) (zColumnRing j)) (.num 0) := by
-  fin_cases j <;> decide +kernel
+      (.sub (ringScale (zTarget j) zDRing) (zColumnRing j)) (.num 0) := by
+  fin_cases j <;>
+    norm_num only [zTarget, zConstant0, zConstant1, zConstant2,
+      zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
+    decide_cbv
 private theorem z_column (h : Fin 8 → ℤ) (j : Fin 8) :
     zD h * zTarget j =
       z0 h * zConstant0 j + z1 h * zConstant1 j + z2 h * zConstant2 j +
       z3 h * (∑ l : Fin 8, h l * q (j.val + l.val + 0)) + z4 h * (∑ l : Fin 8, h l * q (j.val + l.val + 1)) + z5 h * (∑ l : Fin 8, h l * q (j.val + l.val + 2)) + z6 h * (∑ l : Fin 8, h l * q (j.val + l.val + 3)) + z7 h * (∑ l : Fin 8, h l * q (j.val + l.val + 4)) := by
   have hr := certified_ring_eq (ringContext8 h)
-    (.mul zDRing (.intCast (zTarget j))) (zColumnRing j) (z_column_check j)
-  simp only [zDRing, zColumnRing, ring_add_eval, ring_sub_eval, ring_mul_eval,
+    (ringScale (zTarget j) zDRing) (zColumnRing j) (z_column_check j)
+  simp only [zDRing, zColumnRing, ringScale_eval, ring_add_eval, ring_sub_eval, ring_mul_eval,
     ring_pow_eval, ring_var_eval, ring_int_eval, ringEight_eval, momentRing_eval,
     ringContext8_get, ring_pexpr_eval] at hr
   simpa only [zD, z0, z1, z2, z3, z4, z5, z6, z7, add_zero, zero_add,
-    add_assoc] using hr
+    add_assoc, mul_comm] using hr
 private theorem z_readout (h b : Fin 8 → ℤ) :
     zD h * (b 5) = z0 h * (jet1 b) + z1 h * (jet0 b) + z2 h * (jet2 b) + z3 h * moment h b 0 + z4 h * moment h b 1 + z5 h * moment h b 2 + z6 h * moment h b 3 + z7 h * moment h b 4 := by
   have h0 := z_column h 0
