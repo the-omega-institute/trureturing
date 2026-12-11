@@ -20,7 +20,7 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 
-private def normalizeCost (α β γ c : ℝ) (z : ℝ × ℝ) : ℝ :=
+def normalizeCost (α β γ c : ℝ) (z : ℝ × ℝ) : ℝ :=
   let u := z.1
   let v := z.2
   let p := 1 - c * u
@@ -118,7 +118,7 @@ private theorem convex_second_derivative_nonneg {s : Set ℝ} (hs : IsOpen s)
   rw [← derivWithin_of_isOpen hs hx]
   exact hm.derivWithin_nonneg
 
-private theorem directionalHessian_continuousAt {E : Type*} [NormedAddCommGroup E]
+theorem directionalHessian_continuousAt {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : (ℝ × E) → ℝ} {p : (ℝ × E) × E}
     (hf : ContDiffAt ℝ 2 f p.1) :
     ContinuousAt (fun q : (ℝ × E) × E =>
@@ -130,7 +130,7 @@ private theorem directionalHessian_continuousAt {E : Type*} [NormedAddCommGroup 
     fun_prop
   exact hderiv'.eval hdir
 
-private theorem line_second_eq_second_frechet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem line_second_eq_second_frechet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : Set E} (hs : IsOpen s) {f : E → ℝ} (hf : ContDiffOn ℝ 2 f s)
     {p : E} (hp : p ∈ s) (d : E) :
     iteratedDeriv 2 (fun r : ℝ => f (r • d + p)) 0 =
@@ -201,7 +201,7 @@ private theorem convexOn_of_directional_second_nonneg {E : Type*}
   have hA : 1 - b = a := by linarith
   simpa [φ, line, d, hLineEq, hA, smul_eq_mul] using hj
 
-private def euclideanSquare (z : ℝ × ℝ) : ℝ := z.1 ^ 2 + z.2 ^ 2
+def euclideanSquare (z : ℝ × ℝ) : ℝ := z.1 ^ 2 + z.2 ^ 2
 
 def lineHessian (f : (ℝ × ℝ) → ℝ) (z d : ℝ × ℝ) : ℝ :=
   iteratedDeriv 2 (fun r : ℝ => f (r • d + z)) 0
@@ -282,7 +282,7 @@ private theorem iteratedDeriv_two_exp {f : ℝ → ℝ} {x : ℝ}
     iteratedDeriv_succ (n := 1), iteratedDeriv_one]
   ring
 
-private theorem lineHessian_exp_log_floor {s : Set (ℝ × ℝ)} (hs : IsOpen s)
+theorem lineHessian_exp_log_floor {s : Set (ℝ × ℝ)} (hs : IsOpen s)
     {w : (ℝ × ℝ) → ℝ} (hw : ContDiffOn ℝ 2 w s) (hpos : ∀ z ∈ s, 0 < w z)
     {k : ℝ} (hconv : ConvexOn ℝ s (fun z => Real.log (w z) - k * euclideanSquare z))
     {z : ℝ × ℝ} (hz : z ∈ s) (d : ℝ × ℝ) :
@@ -312,14 +312,14 @@ private theorem lineHessian_exp_log_floor {s : Set (ℝ × ℝ)} (hs : IsOpen s)
   apply mul_le_mul_of_nonneg_left _ (hpos z hz).le
   exact (sub_nonneg.mp hNonneg).trans (le_add_of_nonneg_left (sq_nonneg _))
 
-private def openUnitTriangle : Set (ℝ × ℝ) :=
+def openUnitTriangle : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 < 1}
 
-private theorem isOpen_openUnitTriangle : IsOpen openUnitTriangle := by
+theorem isOpen_openUnitTriangle : IsOpen openUnitTriangle := by
   exact (isOpen_lt continuous_const continuous_fst).inter
     ((isOpen_lt continuous_fst continuous_snd).inter (isOpen_lt continuous_snd continuous_const))
 
-private theorem convex_openUnitTriangle : Convex ℝ openUnitTriangle := by
+theorem convex_openUnitTriangle : Convex ℝ openUnitTriangle := by
   intro x hx y hy a b ha hb hab
   change 0 < a * x.1 + b * y.1 ∧ a * x.1 + b * y.1 < a * x.2 + b * y.2 ∧
     a * x.2 + b * y.2 < 1
@@ -734,7 +734,7 @@ private theorem lineHessian_smul {f : (ℝ × ℝ) → ℝ} {s : Set (ℝ × ℝ
   exact (iteratedFDeriv ℝ 2 f z).map_smul_univ (fun _ => k) (fun _ => d) |>.trans
     (by simp [Finset.prod_const])
 
-private theorem normalized_convex_of_hessian_lower {α β γ c m : ℝ} (hc : c ∈ Icc 0 1)
+theorem normalized_convex_of_hessian_lower {α β γ c m : ℝ} (hc : c ∈ Icc 0 1)
     (hLower : ∀ p ∈ cappedUnitDirections,
       m ≤ lineHessian (normalizeCost α β γ c) p.1 p.2) :
     ConvexOn ℝ (depthTriangle 1) (fun z => normalizeCost α β γ c z - m / 2 * euclideanSquare z) := by
@@ -776,7 +776,7 @@ private theorem normalized_convex_of_hessian_lower {α β γ c m : ℝ} (hc : c 
   rw [← lineHessian_smul hu hf (hsub hz), hScale, hr₂] at hscaled
   linarith only [hscaled]
 
-private theorem hessian_lower_of_normalized_convex {α β γ c m : ℝ} (hc : c ∈ Icc 0 1)
+theorem hessian_lower_of_normalized_convex {α β γ c m : ℝ} (hc : c ∈ Icc 0 1)
     (h : ConvexOn ℝ (depthTriangle 1) (fun z => normalizeCost α β γ c z - m / 2 * euclideanSquare z)) :
     ∀ p ∈ cappedUnitDirections, m ≤ lineHessian (normalizeCost α β γ c) p.1 p.2 := by
   rintro ⟨z, d⟩ ⟨hz, hd⟩
@@ -804,7 +804,7 @@ private theorem hessian_lower_of_normalized_convex {α β γ c m : ℝ} (hc : c 
   rw [lineHessian_sub_quadratic (hSmooth y (hSub hy)), hd] at hh
   linarith only [hh]
 
-private theorem normalize_modulus_iff {α β γ c m : ℝ} (hc : c ∈ Ioc 0 1) :
+theorem normalize_modulus_iff {α β γ c m : ℝ} (hc : c ∈ Ioc 0 1) :
     ConvexOn ℝ (depthTriangle c) (fun z => transformedCost α β γ z - m / 2 * euclideanSquare z) ↔
       ConvexOn ℝ (depthTriangle 1)
         (fun z => normalizeCost α β γ c z - (c ^ 5 * m) / 2 * euclideanSquare z) := by

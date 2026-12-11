@@ -45,5 +45,18 @@ internal sealed class RealFiveByFiveRetainedMomentDocument : IScribeDocumentDefi
                 "Take D, U and T from the contractive pencil and unit coefficients of the pointwise Gram bound. " +
                 "Keep the skew-isometry, zero skew-projection and directional-error hypotheses, take t > 0, " +
                 "and write Δ = 8 − F(D) − F(U) with Δ ≤ ε. The estimate is " +
-                "(1−3(1+1/t)q+(1+t)Δ/2)F(T) + (tr(T)² + tr(JᵀT)²)/2 ≤ 3(1+t)ε."))));
+                "(1−3(1+1/t)q+(1+t)Δ/2)F(T) + (tr(T)² + tr(JᵀT)²)/2 ≤ 3(1+t)ε."),
+            Describe.Lean(
+                DescribeId.Create("signed-fourth-moment-projector"),
+                DeclarationHandle.Create(Owner + ".signed_fourth_moment_projector"),
+                H("Signed fourth moment on a four-plane"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let P and H be real symmetric five-by-five matrices, and let K be skew. " +
+                    "Assume (xᵀPy)² + (xᵀ(H+K)y)² ≤ ‖x‖²‖y‖² for every x and y. " +
+                    "For a real orthonormal four-frame V, put R = VVᵀ and " +
+                    "B(A,C) = tr(RAR)tr(RCR) + 2tr(RARCR). Set L = I − P², " +
+                    "S = I − H² − KᵀK, T = HK − KH, M = (PH + HP)/2 and N = (PK − KP)/2. " +
+                    "Then B(M,M) + B(N,N) + |2B(M,N) + B(L,T)| ≤ B(L,S)."))),
+                DescribeRole.Theorem))));
 }

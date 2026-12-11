@@ -152,7 +152,7 @@ private theorem phase_entry (t : ℝ) (r u v : Fin N) :
   rw [show (t : ℂ) * Complex.I * (eigenvalue r : ℂ) = ((t * eigenvalue r : ℝ) : ℂ) *
     Complex.I by push_cast; ring, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
 
-private theorem mixing_expansion (t : ℝ) (u v : Fin N) :
+theorem mixing_expansion (t : ℝ) (u v : Fin N) :
     mixingMatrix N t u v = ∑ r : Fin N, ∑ s : Fin N,
       Real.cos ((eigenvalue r - eigenvalue s) * t) * (projector r u v * projector s u v) := by
   change Complex.normSq (walk N t u v) = _
@@ -188,7 +188,7 @@ private theorem target_decomposition (hN : (N : ℝ) ≠ 0) (r s : Fin N) :
       simp [targetMoment, he, modeSign, neg_one_pow_eq_pow_mod_two r.val,
         neg_one_pow_eq_pow_mod_two s.val, hr, hs] <;> ring
 
-private theorem sum_target (hN : (N : ℝ) ≠ 0) (u v : Fin N) :
+theorem sum_target (hN : (N : ℝ) ≠ 0) (u v : Fin N) :
     (∑ r : Fin N, ∑ s : Fin N, targetMoment r s * (projector r u v * projector s u v)) =
       1 / (N : ℝ) := by
   let p : Fin N → ℝ := fun r => projector r u v
@@ -299,7 +299,7 @@ theorem paired_eigenvalues (hN : Even N) (i : PathIndex (N + 1)) :
       Real.cos_pi_sub]
     ring
 
-private theorem mode_cases (hN : Even N) (r : Fin N) :
+theorem mode_cases (hN : Even N) (r : Fin N) :
     (∃ i, r = evenMode hN i) ∨ ∃ i, r = oddMode hN i := by
   have hr := r.isLt
   have hn := Nat.even_iff.mp hN
@@ -323,12 +323,12 @@ private theorem evenMode_injective (hN : Even N) : Function.Injective (evenMode 
 private theorem oddMode_injective (hN : Even N) : Function.Injective (oddMode hN) :=
   Fin.rev_injective.comp (evenMode_injective hN)
 
-private theorem evenMode_mod (hN : Even N) (i : PathIndex (N + 1)) :
+theorem evenMode_mod (hN : Even N) (i : PathIndex (N + 1)) :
     (evenMode hN i).val % 2 = 1 := by
   have := evenMode_label hN i
   omega
 
-private theorem oddMode_mod (hN : Even N) (i : PathIndex (N + 1)) :
+theorem oddMode_mod (hN : Even N) (i : PathIndex (N + 1)) :
     (oddMode hN i).val % 2 = 0 := by
   have := oddMode_label hN i
   have := Nat.even_iff.mp hN

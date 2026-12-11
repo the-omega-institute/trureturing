@@ -202,20 +202,20 @@ private def phaseOrbitHom (q : ℕ) : Multiplicative ℝ →* (PathIndex q → C
     change Circle.exp (frequency q i * (t.toAdd + s.toAdd)) = _
     simp [phaseOrbit, mul_add, Circle.exp_add]
 
-private def phaseOrbitGroup (q : ℕ) : Subgroup (PathIndex q → Circle) :=
+def phaseOrbitGroup (q : ℕ) : Subgroup (PathIndex q → Circle) :=
   (phaseOrbitHom q).range.topologicalClosure
 
-private theorem coe_phaseOrbitGroup (q : ℕ) :
+theorem coe_phaseOrbitGroup (q : ℕ) :
     (phaseOrbitGroup q : Set (PathIndex q → Circle)) = closure (range (phaseOrbit q)) := by
   rw [phaseOrbitGroup, Subgroup.topologicalClosure_coe, MonoidHom.coe_range]
   rfl
 
-private theorem phaseOrbit_mem_group (q : ℕ) (t : ℝ) : phaseOrbit q t ∈ phaseOrbitGroup q := by
+theorem phaseOrbit_mem_group (q : ℕ) (t : ℝ) : phaseOrbit q t ∈ phaseOrbitGroup q := by
   change phaseOrbit q t ∈ (phaseOrbitGroup q : Set (PathIndex q → Circle))
   rw [coe_phaseOrbitGroup]
   exact subset_closure (mem_range_self t)
 
-private theorem zero_mem_intrinsicInterior_of_integral_eq_zero
+theorem zero_mem_intrinsicInterior_of_integral_eq_zero
     {G E : Type*} [TopologicalSpace G] [MeasurableSpace G]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {μ : Measure G} [IsProbabilityMeasure μ] [Measure.IsOpenPosMeasure μ]
@@ -287,7 +287,7 @@ private theorem zero_mem_intrinsicInterior_of_integral_eq_zero
   rw [← hA]
   exact ⟨(0 : A), h0int, rfl⟩
 
-private theorem integral_phaseMoments_eq_zero {q : ℕ} (hq : Odd q)
+theorem integral_phaseMoments_eq_zero {q : ℕ} (hq : Odd q)
     [MeasurableSpace (phaseOrbitGroup q)] [BorelSpace (phaseOrbitGroup q)]
     {μ : Measure (phaseOrbitGroup q)} [IsFiniteMeasure μ] [μ.IsMulLeftInvariant] :
     (∫ z : phaseOrbitGroup q, phaseMoments (z : PathIndex q → Circle) ∂μ) = 0 := by

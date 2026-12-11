@@ -41,7 +41,7 @@ private def limitArena : Arena where
         Tendsto (fun c => c ^ 5 * sSup {m | ConvexOn ℝ (depthTriangle c)
           (fun z => readCost (β, γ, z) - m / 2 * (z.1 ^ 2 + z.2 ^ 2))}) (𝓝[>] 0) (𝓝 L)
 
-private theorem zero_modulus_max {c : ℝ} (hc : 0 < c) :
+theorem zero_modulus_max {c : ℝ} (hc : 0 < c) :
     IsGreatest {m | ConvexOn ℝ (depthTriangle c)
       (fun z => 0 - m / 2 * (z.1 ^ 2 + z.2 ^ 2))} 0 := by
   constructor

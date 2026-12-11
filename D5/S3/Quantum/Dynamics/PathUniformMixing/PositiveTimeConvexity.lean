@@ -19,7 +19,7 @@ open scoped BigOperators
 
 namespace D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveTimeConvexity
 
-private theorem intrinsicInterior_closure_convex_eq {E : Type*}
+public theorem intrinsicInterior_closure_convex_eq {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {C : Set E} (hC : Convex ℝ C) :
     intrinsicInterior ℝ (closure C) = intrinsicInterior ℝ C := by
@@ -64,6 +64,38 @@ private theorem mem_convex_of_stretch {E : Type*}
     sub_add_cancel _ _, ?_⟩
   simp [smul_smul, inv_mul_cancel₀ hlpos.ne']
 
+/-- A point in the convex hull of positive-time readouts has an exact law on
+distinct positive times, with support bounded by the number of coordinates plus one. -/
+public theorem exists_positive_time_law_of_mem_convexHull {J : Type*} [Fintype J]
+    {timeMoments : ℝ → J → ℝ} {u : J → ℝ}
+    (hu : u ∈ convexHull ℝ (timeMoments '' Ioi 0)) :
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ Fintype.card J + 1 ∧
+      ∃ (t v : Fin k → ℝ), Function.Injective t ∧ (∀ j, 0 < t j) ∧
+        (∀ j, 0 < v j) ∧ (∑ j, v j) = 1 ∧ (∑ j, v j • timeMoments (t j)) = u := by
+  classical
+  obtain ⟨I, hI, y, v, hy, hyind, hv, hvs, hvy⟩ := eq_pos_convex_span_of_mem_convexHull hu
+  let : Fintype I := hI
+  have hcard : 1 ≤ Fintype.card I := by
+    by_contra! h
+    have : IsEmpty I := Fintype.card_eq_zero_iff.mp (by omega)
+    simp at hvs
+  have hbound : Fintype.card I ≤ Fintype.card J + 1 := by
+    have hdim := hyind.card_le_finrank_succ.trans (Nat.add_le_add_right
+      (Submodule.finrank_le (vectorSpan ℝ (range y))) 1)
+    simpa [Module.finrank_pi] using hdim
+  have hypos (i : I) : ∃ t : ℝ, 0 < t ∧ timeMoments t = y i :=
+    hy (mem_range_self i)
+  choose t ht hty using hypos
+  have htinj : Function.Injective t := fun i j hij =>
+    hyind.injective ((hty i).symm.trans ((congrArg (timeMoments) hij).trans (hty j)))
+  let eI := (Fintype.equivFin I).symm
+  refine ⟨Fintype.card I, hcard, hbound, t ∘ eI, v ∘ eI, htinj.comp eI.injective,
+    fun i => ht (eI i), fun i => hv (eI i), ?_, ?_⟩
+  · exact (eI.sum_comp v).trans hvs
+  · change (∑ i, v (eI i) • timeMoments (t (eI i))) = u
+    simp_rw [hty]
+    exact (eI.sum_comp (fun i => v i • y i)).trans hvy
+
 /-- A convex combination in the closure at a point stretched from zero determines
 an exact finite law, provided zero is in the intrinsic interior. -/
 public theorem exists_positive_time_law_of_stretch {A J : Type*} [Fintype A] [Fintype J]
@@ -90,28 +122,6 @@ public theorem exists_positive_time_law_of_stretch {A J : Type*} [Fintype A] [Fi
     rw [← hmean]
     exact hC.closure.sum_mem (fun a _ => hw a) hws (fun a _ => hzC a)
   have hu : u ∈ C := mem_convex_of_stretch hC hl hzero hstretch
-  obtain ⟨I, hI, y, v, hy, hyind, hv, hvs, hvy⟩ := eq_pos_convex_span_of_mem_convexHull hu
-  let : Fintype I := hI
-  have hcard : 1 ≤ Fintype.card I := by
-    by_contra! h
-    have : IsEmpty I := Fintype.card_eq_zero_iff.mp (by omega)
-    simp at hvs
-  have hbound : Fintype.card I ≤ Fintype.card J + 1 := by
-    have hdim := hyind.card_le_finrank_succ.trans (Nat.add_le_add_right
-      (Submodule.finrank_le (vectorSpan ℝ (range y))) 1)
-    simpa [Module.finrank_pi]
-      using hdim
-  have hypos (i : I) : ∃ t : ℝ, 0 < t ∧ timeMoments t = y i :=
-    hy (mem_range_self i)
-  choose t ht hty using hypos
-  have htinj : Function.Injective t := fun i j hij =>
-    hyind.injective ((hty i).symm.trans ((congrArg (timeMoments) hij).trans (hty j)))
-  let eI := (Fintype.equivFin I).symm
-  refine ⟨Fintype.card I, hcard, hbound, t ∘ eI, v ∘ eI, htinj.comp eI.injective,
-    fun i => ht (eI i), fun i => hv (eI i), ?_, ?_⟩
-  · exact (eI.sum_comp v).trans hvs
-  · change (∑ i, v (eI i) • timeMoments (t (eI i))) = u
-    simp_rw [hty]
-    exact (eI.sum_comp (fun i => v i • y i)).trans hvy
+  exact exists_positive_time_law_of_mem_convexHull hu
 
 end D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveTimeConvexity
