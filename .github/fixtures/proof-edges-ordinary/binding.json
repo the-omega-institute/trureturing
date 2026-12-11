@@ -1,0 +1,216 @@
+{
+  "head": "ccc66b965e976c4f267fa3fd57634236ede2844c",
+  "base": "ab48a7c6f3a34eed57719b0a955e2a4bc03e06ec",
+  "release": {
+    "tag": "proof-edges-v0.1.0-alpha.1.pr.315",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/proof-edges-v0.1.0-alpha.1.pr.315",
+    "source": "e6d4ca2b39087e6277d68209dd23aa1d8390c37c",
+    "files": {
+      "trureturing-proof-edges-linux-aarch64": "a2dc240d44ea53cd44886fcc45df5865a26eb1eed079789bc312905b170cce64",
+      "trureturing-proof-edges-macos-aarch64": "e117ba47158c532bf4ee08f50a9a186461bae9cf3a1adb922bdf4289e8ef3f3f",
+      "trureturing-proof-edges-linux-x86_64": "2da192eaac3840d75cfde5e0df6b0473e59e2c9c5830b784786fa2040acd16a6"
+    },
+    "pr": 315,
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820430800",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820431037"
+    ],
+    "build": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202581",
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820430276",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820430800",
+      "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637/job/149820431037"
+    ],
+    "runs": {
+      "Harness check": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202581",
+      "Omega release checks": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202588",
+      "Deposit proof edges": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202637",
+      "Compiler cache": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48737202543"
+    }
+  },
+  "preview": {
+    "version": "v0.1.1-pr.424.410.gce0e0d35e71c",
+    "sha256": "30b86d02beb3b9efadadae303a9b0b51784840c5d1b67019ff229ad2715ad381",
+    "source_sha": "ce0e0d35e71ce3cb2d42d2e5d04c81d333865fde",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.424.410.gce0e0d35e71c"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.424.410.gce0e0d35e71c",
+    "sha256": "30b86d02beb3b9efadadae303a9b0b51784840c5d1b67019ff229ad2715ad381",
+    "source_sha": "ce0e0d35e71ce3cb2d42d2e5d04c81d333865fde",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 866204673,
+  "profile": "a59a5ccf4b9854be674d4bfbefd76857400afeba1c68b71492a58903e0849ff1",
+  "old_sources": {
+    "tools/scripts/agent/deposit-evidence/proof-edges.sh": "76be1bf2d6862f46d5505d732c83c9fb3efd3cc8ba3ecac6b03fb122da252d4e",
+    "tools/scripts/agent/deposit-evidence/shapes.sh": "b8af97e1b364a905bbe1c789618a04de37655f7848667e431a88659225fc6b65"
+  },
+  "new_sources": {
+    "tools/scripts/agent/deposit-evidence/proof-edges.sh": "217745630ae5a102e6b8dc905dc4681a938363194698e42967de6bec4062596c",
+    "tools/scripts/agent/deposit-evidence/shapes.sh": "8a1b95d33aa15ab7796692ca0a6b55ac3a32dfa3e6dcae407a9438d9fb03ead0"
+  },
+  "subjects": {
+    "19348": {
+      "head": "2685dc3afdab72d8ea84d626e5f660a1ab0cb52b",
+      "base": "ebd91251ec446a4e0c0f22efe87495b03fce8810",
+      "module": "D5.S3.StatisticalMechanics.PolettiniPinnedTreeSpanRefutation",
+      "imports": [
+        "Mathlib.LinearAlgebra.Dimension.OrzechProperty",
+        "Mathlib.Basic.Real.Basic",
+        "Mathlib.Data.Sym.Sym2"
+      ],
+      "files": {
+        "D5/S3/StatisticalMechanics/PolettiniPinnedTreeSpanRefutation.lean": "833caf57e2a92af040e09b188fde694dc25098c6c514f2e1249a5671f4934d01",
+        "Golden/Frozen/state/D5/S3/StatisticalMechanics/PolettiniPinnedTreeSpanRefutation.lean.json": "ffeb87ae3dec1e3b3a8f49850866763e1f699a561bac0875ae7a9dca97cf680f",
+        "lake-manifest.json": "8550e44937f85a9be196a2917a075eeb8c22bf6c15baa83e72017c6fc4437a8e",
+        "lakefile.toml": "9fe9260b2b5287935cab3a5811f43dfcaf438563cc9c1d4922d46f50cd704d96",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "tools/scripts/agent/deposit-evidence/facts.py": "86c3adf28c731dd0a1de021b56d2452fdd239217ff09d6b1557f74cdf7b3710c",
+        "tools/scripts/agent/deposit-evidence/proof-edges-template.lean": "f78a63b7d64f70fee956c3d8b3a898397c40e4d6c2a7af3f925e7d8db43147e0",
+        "tools/scripts/agent/deposit-evidence/proof-edges.sh": "76be1bf2d6862f46d5505d732c83c9fb3efd3cc8ba3ecac6b03fb122da252d4e",
+        "tools/scripts/agent/deposit-evidence/shapes.sh": "b8af97e1b364a905bbe1c789618a04de37655f7848667e431a88659225fc6b65",
+        "tools/scripts/agent/lean-exclusive.sh": "b003edd4b3a84c2193721658828d13a3e4456044b67b5e9e3459c13084150eeb",
+        "tools/scripts/local-harness-gate.sh": "eef494ff3af616919024cbcc00a7f0cd67f369e34adbb8ad46524cf978f58b38"
+      },
+      "accepted": {
+        "pr": 19348,
+        "revision": "2685dc3afdab72d8ea84d626e5f660a1ab0cb52b",
+        "module": "D5.S3.StatisticalMechanics.PolettiniPinnedTreeSpanRefutation",
+        "constants": 28,
+        "authored": [
+          "Contains",
+          "HasStatus",
+          "Irreducible",
+          "IsRootedTree",
+          "claim",
+          "deletePins",
+          "result",
+          "tau"
+        ],
+        "axioms": {
+          "Contains": [],
+          "HasStatus": [],
+          "Irreducible": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "IsRootedTree": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "claim": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "deletePins": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "result": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "tau": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "external": 0,
+        "extraction": "EDGES_OK edges=28 kernel_nonauxiliary_constants=8",
+        "edges": "681d0719e42d3dd8ddd2fd7da325228769da6837620b90092146646de5b33b96",
+        "table": "ec2359eea1a2b6445f62e7f89b836017c5fa172eb7d614b14e4daa843521552a"
+      }
+    },
+    "19625": {
+      "head": "244794a7b6755f7ac8567f15f76176ee0a7c1fb1",
+      "base": "461ad78671e6971f8ed45a9cd918ef04126e7cc4",
+      "module": "D5.S3.HomologicalAlgebra.KnutsonFiniteSubindexRefutation",
+      "imports": [
+        "Mathlib.RingTheory.FiniteType"
+      ],
+      "files": {
+        "D5/S3/HomologicalAlgebra/KnutsonFiniteSubindexRefutation.lean": "c743358fcf788e686ac49e2bcbd8154069e1efa390080852df2f69892bd8b9cc",
+        "Golden/Frozen/state/D5/S3/HomologicalAlgebra/KnutsonFiniteSubindexRefutation.lean.json": "61a80e7a826ec2eeb951ad420ecf731d52a63b0bfdca5816642183155461aaab",
+        "lake-manifest.json": "8550e44937f85a9be196a2917a075eeb8c22bf6c15baa83e72017c6fc4437a8e",
+        "lakefile.toml": "9fe9260b2b5287935cab3a5811f43dfcaf438563cc9c1d4922d46f50cd704d96",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "tools/scripts/agent/deposit-evidence/facts.py": "86c3adf28c731dd0a1de021b56d2452fdd239217ff09d6b1557f74cdf7b3710c",
+        "tools/scripts/agent/deposit-evidence/proof-edges-template.lean": "f78a63b7d64f70fee956c3d8b3a898397c40e4d6c2a7af3f925e7d8db43147e0",
+        "tools/scripts/agent/deposit-evidence/proof-edges.sh": "76be1bf2d6862f46d5505d732c83c9fb3efd3cc8ba3ecac6b03fb122da252d4e",
+        "tools/scripts/agent/deposit-evidence/shapes.sh": "b8af97e1b364a905bbe1c789618a04de37655f7848667e431a88659225fc6b65",
+        "tools/scripts/agent/lean-exclusive.sh": "b003edd4b3a84c2193721658828d13a3e4456044b67b5e9e3459c13084150eeb",
+        "tools/scripts/local-harness-gate.sh": "eef494ff3af616919024cbcc00a7f0cd67f369e34adbb8ad46524cf978f58b38"
+      },
+      "accepted": {
+        "pr": 19625,
+        "revision": "244794a7b6755f7ac8567f15f76176ee0a7c1fb1",
+        "module": "D5.S3.HomologicalAlgebra.KnutsonFiniteSubindexRefutation",
+        "constants": 81,
+        "authored": [
+          "IsRegularElement",
+          "claim",
+          "eligible",
+          "eligibleIndex",
+          "knutsonIndex",
+          "knutsonSubindex",
+          "result"
+        ],
+        "axioms": {
+          "IsRegularElement": [
+            "propext"
+          ],
+          "claim": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "eligible": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "eligibleIndex": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "knutsonIndex": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "knutsonSubindex": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "result": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "external": 0,
+        "extraction": "EDGES_OK edges=81 kernel_nonauxiliary_constants=7",
+        "edges": "9774b870402fcf2546799b4a68dd33ee920b31e3c6ee6c0f6fdac0b55ac741fc",
+        "table": "c07541faaa6fa3cbabf6826a4f151e82ff22fcac982b2ad0b9f097cad4eb7c36"
+      }
+    }
+  }
+}
