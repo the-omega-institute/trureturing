@@ -1,2 +1,6 @@
 # Treat a tools pin as one lock generation. Competing edits must conflict.
 /Meta/tools-release.json -merge
+
+# Shared Dencil certificate generators measured in #43075.
+/D5/S3/Analytic/Polynomial/DencilEndpointReplay.lean lean-prepare-pair
+/D5/S3/Analytic/Polynomial/DencilEndpointPackedReplay.lean lean-prepare-pair

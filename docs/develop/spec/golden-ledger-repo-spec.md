@@ -496,6 +496,8 @@ Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth
 
 旧协议可能在恢复验证前写入 `index.json`。读取旧索引时，原编译引用或与索引摘要绑定的 `published.json` 可证明该版本已正式发布。缺少旧验收证据的版本经自动补验后方可选用。旧编译引用可以指向没有 `kind` 字段的混合索引。默认恢复可按各自输入键从该索引取回编译和报告，报告发布器也可迁移其中匹配的报告。报告 CD 在同源 `kind: compiler` 索引完成发布后验收完整报告。显式报告版本的校验和 Truth Release 只接受 `kind: report` 的独立报告索引。
 
+普通 PR 与 dev、integration 的落地检查在已核对的变更全部带有 Git 属性 `lean-prepare-pair` 时给 Lake 两个工作线程，其余变更使用一个。属性按实测输入逐文件登记在 `.gitattributes`。新增登记应给出同域冷编译的耗时、内存及受影响的真实作业。
+
 **本机 Lake 缓存与定向构建。** 干净的主 `dev` 经 `make warm-donor FULL_BUILD=1` 完成各 workspace 的预热。Lake 将可缓存的产物和输入映射写入本机原生 artifact cache，并在开发检出保留可供现有消费者使用的产物。定向构建和报告准备按各目标的依赖 trace 在本工作树中恢复或编译。定向报告只读取或恢复与 trace 相符的编译产物；Git 源码使用 manifest 钉版。定向入口在私有写锁下核对 pin 和探针，项目层为空时也可运行。独立全量缓存准备显式调用 `make lean-cache-ensure FULL_BUILD=1`，仅全量路径允许 donor clonefile。Release 与 Actions 恢复使用各自的入口。
 
 **短 CI 计时边界。** `current` 的准备与计算交错，`ci_compute.py` 在 source 与 continuation 各自 job 的 `RUNNER_TEMP` 中独占保存剩余秒数。source 初次初始化，continuation 仅从上文已校验的 job-output 余额恢复，不重置或另给 120 分钟；文件本身不跨 job 运输。各串行计算调用使用同一累计余额、单调时钟和 GNU `timeout`，累计计算阶段挂钟而非 CPU 核秒，不是每步各给 120 分钟；超时返回 124，TERM 后最多 5 秒清理宽限，必要时 KILL（退出 137）。余额文件缺失、损坏或并发占用直接失败；启动前先清零，异常中断不留下未扣费余额。普通命令失败保留原非零退出码与输出。此文件不是缓存、receipt、调度器或持久账本。
