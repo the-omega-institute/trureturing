@@ -82,7 +82,7 @@ internal sealed class MirrorEvenBlocksDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Then induction on the word. If the word starts with a corner step, back 1 rho l >= 2, so every t above it is above 2. " +
                         "If it starts with two central steps and t <= 2, then t = 2 (1 + u) / (3 + u) with u the reading of the rest; t = 2 is impossible, and v is real exactly when u is real, so u = (3 t - 2) / (2 - t). " +
-                        "The induction hypothesis gives u <= back 1 rho l' for the rest l', and u -> 2 - 4 / (3 + u) is increasing on [0, infinity).")),
+                        "The induction hypothesis gives u <= U for the rest l', with U = back 1 rho l' >= 0; since t < 2 this reads 3 t - 2 <= U (2 - t), that is t <= 2 (1 + U) / (3 + U), the reading of the whole word at w = 1.")),
                     Paragraph(Text(
                         "Each hypothesis is needed (exact hand computations, not compiled). " +
                         "rho <= 2: for l = C Z Z C (corner, central, central, corner) and rho = 10, w = -23/50 reads 142/25, while back 1 rho l = 56/15. " +
@@ -125,15 +125,16 @@ internal sealed class MirrorEvenBlocksDocument : IScribeDocumentDefinition
                         "If every two adjacent corner steps had an odd index difference, the word l of steps a to e would be even, and the reading identity would give r = back (1 / lam) rho l. " +
                         "Since 1 / lam > 1 and r > 2, the reading on the real axis gives back 1 rho l < r, and the previous theorem excludes the identity.")),
                     Paragraph(Text(
-                        "The hypotheses other than rho_n <= 2 are needed (exact hand computations, not compiled). " +
+                        "Each hypothesis is needed (exact hand computations, not compiled). " +
                         "The conjugate: for lam = (1 + sqrt 5) / 4, a root of 4 x^2 - 2 x - 1 whose other root is about -0.309, the orbit 6, 1 + sqrt 5, 1 has two adjacent corner steps and no admissible pair; also lam = 1/2 with 4, 1. " +
                         "lam < 1: for lam = 1 + sqrt 2 the orbit 3, 1 + sqrt 2, 1; also lam = 1 with 3, 1. " +
                         "0 < lam: for lam = -1 the orbit 3, -1 has one corner step. " +
                         "A rational end point: for lam = 2 - sqrt 2, q = 28/13 and n = 1 the end point (4 - 2 sqrt 2) / 13 is irrational and there is one corner step before it. " +
-                        "Whether rho_n <= 2 is needed is not decided.")),
+                        "rho_n <= 2: for lam = (sqrt 26 - 1) / 5, a root of 5 x^2 + 2 x - 5 whose other root is about -1.22, the orbit 4, (2 sqrt 26 - 2) / 5, (sqrt 26 - 4) / 5, sqrt 26 + 3, 5 returns to the rational 5 after four steps with corner steps at the indices 0 and 3 only, so there is no admissible pair. " +
+                        "This multiplier is not an algebraic integer; whether the bound rho_n <= 2 is needed for algebraic integers is not decided.")),
                     Paragraph(Text(
                         "The hypothesis 0 < lam is not replaced by the alternative 0 < lam or 0 < rho_n: for lam <= 0 and a positive end point the hypotheses are contradictory, since after a corner step a non-positive multiplier keeps the orbit non-positive. " +
-                        "The parity condition is attained at its minimum: for lam = 2 - sqrt 2 the start 28/13 reaches 1 with corner steps at the indices 0, 2, 3 and 4, and the only admissible pair is (a, c) = (0, 2).")),
+                        "The parity condition is attained at its minimum: for lam = 2 - sqrt 2 the start 28/13 reaches 2 after five steps, with corner steps at the indices 0, 2, 3 and 4, and the only admissible pair is (a, c) = (0, 2).")),
                     Paragraph(Text(
                         "Reading for algebraic integers. This is a consequence of the theorem, not a separate declaration. " +
                         "For an algebraic integer 0 < lam < 1, Kronecker's theorem (NumberField.Embeddings.pow_eq_one_of_norm_le_one in the pinned library) gives an embedding sigma with |sigma(lam)| > 1, since lam is nonzero and not a root of unity. " +
