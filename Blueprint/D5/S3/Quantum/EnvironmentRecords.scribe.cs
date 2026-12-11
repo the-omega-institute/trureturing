@@ -2104,7 +2104,16 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "Two filtered ordered products recover the rate, and a reflection "
                     + "across two adjacent anti-diagonals makes it sharp. In particular "
                     + "two thirds holds from dimension four through eight and fails at nine. "
-                    + "Request #1951 records the proof.")))),
+                    + "Request #1951 records the proof.")),
+                Paragraph(Text(
+                    "Fix both endpoint dimensions at two or larger and start with one Markov product sector on AL and RC. "
+                    + "Conjugate the middle by a reflection in any unit vector. Over this class, the sharp "
+                    + "dimension-uniform inverse modulus has order √ε/log(1/ε)^(3/2). The upper bound "
+                    + "allows arbitrary quantum link states, singular middle marginals and reflected vectors. "
+                    + "A logarithmic spectral cutoff uses the small column mass near the cutoff and controls "
+                    + "both observable links. The geometric two-antidiagonal example attains the order "
+                    + "with binary endpoints. The general dimension-uniform modulus remains open. "
+                    + "Request #1951 records the analytic proof and Lean targets.")))),
             new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
                 Paragraph(Text(
                     "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "

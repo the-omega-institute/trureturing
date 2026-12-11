@@ -37,6 +37,26 @@ paired-window data. A guarantee on a smaller channel class or a reconstruction
 using additional probes requires its own hypotheses. Appendix D treats
 a bound with a dimension factor and the separate Pauli-channel case.
 
+## Rank-one reflections of exact Markov states
+
+Gao and Yu bound the global half trace distance of exact Markov states
+by a constant times the square root of the maximum error in their two
+observed marginals. For fixed endpoint dimensions at least two, the sharp uniform
+modulus in the middle dimensions is of order
+$\sqrt{\varepsilon}/\log^{3/2}(1/\varepsilon)$ within the following
+class. Start with an arbitrary product state on $AL$ and $RC$ and
+conjugate $B=L\otimes R$ by a rank-one reflection. The reflector
+and both factor marginals can have arbitrary support.
+
+Center each endpoint matrix entry against the reflected vector. Its
+one-sided column is then controlled by the corresponding marginal
+error. A symmetric cutoff in logarithmic spectral coordinates uses
+intervals of small column mass and bounds the centered product column.
+The lower bound uses the geometric two-antidiagonal construction with
+binary classical endpoints. This is a static reconstruction estimate.
+The unrestricted exact Markov modulus remains open.
+[Gao–Yu, Corollary 3.10](https://arxiv.org/abs/2209.02240v1) · [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1951)
+
 ## Fresh product-input discrimination
 
 Liu–Wild §V motivates the construction through the diamond-norm question
