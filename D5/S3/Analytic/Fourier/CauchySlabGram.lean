@@ -43,7 +43,7 @@ private theorem denom_ne_zero {a : ℝ} (ha : 0 < a) (t : ℝ) : denom a t ≠ 0
   have hre := congrArg Complex.re h
   simp [denom, Complex.mul_re, ha.ne'] at hre
 
-private theorem weight_error {ε u v : ℝ} (hε : ε ≤ 1 / 2)
+private theorem weight_error {ε u v : ℝ} (hε : ε ≤ 1)
     (hu : |u - 1| ≤ ε) (hv : |v - 1| ≤ ε) : |Real.sqrt (u * v) - 1| ≤ ε := by
   obtain ⟨hu₀, hu₁⟩ := abs_le.mp hu
   obtain ⟨hv₀, hv₁⟩ := abs_le.mp hv
@@ -66,7 +66,7 @@ private theorem weight_error {ε u v : ℝ} (hε : ε ≤ 1 / 2)
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 private theorem resolvent_error {a ε d e w : ℝ} (ha : 0 < a) (hε : 0 ≤ ε)
-    (hε' : ε ≤ 1 / 2) (he : |e - d| ≤ ε * |d|) (hw : |w - 1| ≤ ε) :
+    (hε' : ε < 1) (he : |e - d| ≤ ε * |d|) (hw : |w - 1| ≤ ε) :
     ‖(w : ℂ) * (denom a e)⁻¹ - (denom a d)⁻¹‖ ≤
       (2 * ε / (1 - ε)) * ‖(denom a d)⁻¹‖ := by
   have hd : |d| ≤ ‖denom a d‖ := by
@@ -176,7 +176,7 @@ private theorem gram_bound {A B : Line →L[ℂ] Line}
 /-- The native rational Cauchy factors have a relative squared Hilbert–Schmidt residual
 on the full line. Their Gram difference has the stated trace-norm bound when the
 deformed factor energy is at most the original factor energy. -/
-theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε ≤ 1 / 2)
+theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε' : ε < 1)
     (lo hi : ℝ) (φ j : ℝ → ℝ) (hj : Measurable j)
     (hweight : ∀ x, |j x - 1| ≤ ε)
     (hshift : ∀ x y, |φ x - φ y - (x - y)| ≤ ε * |x - y|) :
@@ -192,6 +192,7 @@ theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε �
         hsSq B hB ≤ hsSq A hA →
           traceNorm (star B * B - star A * A) hG ≤
             (4 * ε / (1 - ε)) * hsSq A hA := by
+  have hε : 0 ≤ ε := (abs_nonneg (j 0 - 1)).trans (hweight 0)
   let K := slabKernel a lo hi
   let L := deformedKernel a lo hi φ j
   let c := 2 * ε / (1 - ε)
@@ -199,7 +200,8 @@ theorem cauchy_slab_gram {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) (hε' : ε �
   have hpoint (p : ℝ × ℝ) : ‖(L - K) p‖ ≤ c * ‖K p‖ := by
     by_cases hp : p.2 ∈ Icc lo hi
     · simpa [L, K, slabKernel, deformedKernel, hp, c] using
-        resolvent_error ha hε hε' (hshift p.1 p.2) (weight_error hε' (hweight p.1) (hweight p.2))
+        resolvent_error ha hε hε' (hshift p.1 p.2)
+          (weight_error hε'.le (hweight p.1) (hweight p.2))
     · simp [L, K, slabKernel, deformedKernel, hp]
   have hK : MemLp K 2 ((volume : Measure ℝ).prod volume) := slabKernel_memLp ha lo hi
   have hLip : LipschitzWith ⟨1 + ε, by positivity⟩ φ := by

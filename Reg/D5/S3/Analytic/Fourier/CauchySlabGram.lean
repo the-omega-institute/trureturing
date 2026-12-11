@@ -33,7 +33,7 @@ private def rejected : Realization signature :=
   realize signature (fun _ _ _ => -1) (fun e => nomatch e)
 
 def residualLaw (V : Realization signature) : Prop :=
-  ∀ {a ε : ℝ}, 0 < a → 0 ≤ ε → ε ≤ 1 / 2 →
+  ∀ {a ε : ℝ}, 0 < a → ε < 1 →
     ∀ (lo hi : ℝ) (φ j : ℝ → ℝ), Measurable j →
       (∀ x, |j x - 1| ≤ ε) →
       (∀ x y, |φ x - φ y - (x - y)| ≤ ε * |x - y|) →
@@ -56,7 +56,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨hK, hL, hres, _⟩ :=
-    h (a := 1) (ε := 0) zero_lt_one le_rfl (by norm_num) 0 1 id (fun _ => 1)
+    h (a := 1) (ε := 0) zero_lt_one zero_lt_one 0 1 id (fun _ => 1)
       measurable_const (by simp) (by simp)
   have hnonneg : 0 ≤ hsSq
       (integralKernelOp volume _ hL - integralKernelOp volume _ hK)
@@ -110,7 +110,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "body", "body", "body", "body",
         "fn", "arg", "arg", "fn"]
       stateBinder := 0
