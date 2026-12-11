@@ -1,0 +1,17 @@
+# Source 8620de213d3a95c9cf12f798ec43064c6ac1734c
+[tools."http:trureturing-curling-numbers"]
+version = "0.1.0-alpha.1.pr.3226"
+bin = "trureturing-curling-numbers"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-curling-numbers".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/curling-numbers-v0.1.0-alpha.1.pr.3226/trureturing-curling-numbers-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:af4589cda2916e8a6d2ec9dff9bf95a1b5bd0e304af4cb7309871db8a0fa1753"
+
+[tools."http:trureturing-curling-numbers".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/curling-numbers-v0.1.0-alpha.1.pr.3226/trureturing-curling-numbers-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:2210fe5c9a4936622cb0d34a38e15508dc1a814fd6dbc57c1196e5743a1922bd"
+
+[tools."http:trureturing-curling-numbers".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/curling-numbers-v0.1.0-alpha.1.pr.3226/trureturing-curling-numbers-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:d9e2df82fab829c9b7576d27278383a5e1c92c723cb435e7c21a08204052e1bd"
