@@ -1,0 +1,448 @@
+/- GID: D5/S3/Quantum/FourierCircuit/BipartiteNegativeMatch
+   generality: I
+   mirror-B: D5/B/S3/Quantum/FourierCircuit/BipartiteNegativeMatch
+   mirror-E: none(waiver:common-c3-strict-two-plus-two-chart)
+   anchors: []
+   utility: none
+   digest: A single negative-sector equality of within-pair profiles contradicts physical phase transport. -/
+import Mathlib.Analysis.Complex.Norm
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
+
+open scoped Matrix
+open Matrix
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
+
+def cyclicTransport (x y z : ℂ) := x*z*(star y)^2
+
+private theorem rhs_star (x y z : ℂ) :
+    cyclicTransport (star x) (star y) (star z) = star (cyclicTransport x y z) := by
+  simp [cyclicTransport]
+
+/-- Opposite triangles have equal transport readout by the oriented cross cancellation,
+but their physical sector triples are conjugates. Their common internal factor is real. -/
+theorem internal_im_zero {x y z d f : ℂ} (hf : f ≠ 0)
+    (h₀ : (f * star f) * d = cyclicTransport x y z)
+    (h₁ : (f * star f) * d = cyclicTransport (star x) (star y) (star z)) : d.im = 0 := by
+  rw [rhs_star, ← h₀] at h₁
+  simp only [star_mul', star_star] at h₁
+  have hs : star f ≠ 0 := by
+    intro hn
+    apply hf
+    simpa using congrArg (star : ℂ → ℂ) hn
+  have hh₁ : (f * star f) * d = (f * star f) * star d := by
+    calc
+      (f * star f) * d = (star f * f) * star d := h₁
+      _ = (f * star f) * star d := by rw [mul_comm (star f) f]
+  have hc : d = star d := mul_left_cancel₀ (mul_ne_zero hf hs) hh₁
+  have hh := congrArg Complex.im hc
+  simp at hh
+  linarith
+
+theorem cyclic_real_forces_cube {x y z : ℂ}
+    (hy : y.re = 0) (hyi : y.im ≠ 0) (hx : x ≠ 0) (hz : z ≠ 0)
+    (h₁ : (cyclicTransport x y z).im = 0) (h₂ : (cyclicTransport y x z).im = 0) : (x^3).re = 0 := by
+  have hxy : (x*z).im = 0 := by
+    simp only [cyclicTransport, pow_two, Complex.mul_im, Complex.mul_re, Complex.star_def,
+      Complex.conj_re, Complex.conj_im, hy] at h₁
+    ring_nf at h₁ ⊢
+    have hn : y.im^2 ≠ 0 := pow_ne_zero _ hyi
+    have hh : (x.re * z.im + x.im * z.re) * y.im^2 = 0 := by
+      linear_combination -h₁
+    exact (mul_eq_zero.mp hh).resolve_right hn
+  have hxzr : (x*z).re ≠ 0 := by
+    intro hr
+    apply mul_ne_zero hx hz
+    apply Complex.ext <;> simp [hr, hxy]
+  have hn : (x*star x).im = 0 := by simp [Complex.mul_im, Complex.star_def]; ring
+  have h := congrArg Complex.im (show cyclicTransport y x z * (x*star x) = (x*z) * y * (star x)^3 by
+    unfold cyclicTransport; ring)
+  simp only [Complex.mul_im, Complex.mul_re, h₂, hn, hxy, hy, zero_mul, mul_zero, add_zero, zero_add, sub_zero] at h
+  have hh : (x*z).re * y.im * ((star x)^3).re = 0 := by simpa only [Complex.mul_re] using h.symm
+  have hc := (mul_eq_zero.mp hh).resolve_left (mul_ne_zero hxzr hyi)
+  rw [← star_pow] at hc
+  change (star (x^3)).re = 0 at hc
+  exact (Complex.conj_re (x^3)) ▸ hc
+
+/-- The four-point physical Gram yields these AAB triangle invariants.
+The imaginary signs are not assumed and may be different across sectors. -/
+structure Sector (a b c : ℝ) (z : ℂ) : Prop where
+  ha : 0 < a
+  hA : a < 1
+  hb : 0 < b
+  hB : b < 1
+  rank : c^2 = a*b
+  re : z.re = (a+c)/2
+  norm : Complex.normSq z = a*((1+c)/2)^2
+
+private theorem sector_window {a b c : ℝ} {z : ℂ} (h : Sector a b c z) :
+    -1<c ∧ c<1 := by
+  have hab : a*b < 1 := (show a*b < b by simpa only [one_mul] using mul_lt_mul_of_pos_right h.hA h.hb).trans h.hB
+  constructor
+  · by_contra! hn
+    have hh := mul_nonneg (show 0≤-1-c by linarith) (show 0≤1-c by linarith)
+    nlinarith only [hh,h.rank,hab]
+  · by_contra! hn
+    have hh := mul_nonneg (show 0≤c-1 by linarith) (show 0≤1+c by linarith)
+    nlinarith only [hh,h.rank,hab]
+
+private theorem sector_nonzero {a b c : ℝ} {z : ℂ} (h : Sector a b c z) : z ≠ 0 := by
+  have hw : 0<(1+c)/2 := by linarith [(sector_window h).1]
+  have hp : 0<a*((1+c)/2)^2 := mul_pos h.ha (pow_pos hw _)
+  intro hn
+  have he := h.norm
+  rw [hn, Complex.normSq_zero] at he
+  exact hp.ne' he.symm
+
+private theorem phase_ratio {z : ℂ} (hn : (z^3).re=0) :
+    z.re=0 ∨ 4*z.re^2=3*Complex.normSq z := by
+  simp only [pow_succ, pow_zero, one_mul, Complex.mul_re, Complex.mul_im] at hn
+  have hh : z.re * (z.re^2 - 3*z.im^2) = 0 := by linear_combination hn
+  rcases mul_eq_zero.mp hh with h|h
+  · exact Or.inl h
+  · right
+    rw [Complex.normSq_apply]
+    linarith only [h]
+
+private theorem phase_to_sum {a b c : ℝ} {z : ℂ} (h : Sector a b c z)
+    (hr : 4*z.re^2=3*Complex.normSq z) :
+    4*(a+b)=3-2*c+3*c^2 := by
+  rw [h.re,h.norm] at hr
+  have e : a*(4*(a+b)-(3-2*c+3*c^2))=0 := by
+    linear_combination 4*hr - 4*h.rank
+  exact sub_eq_zero.mp ((mul_eq_zero.mp e).resolve_left h.ha.ne')
+
+private theorem phase_zero_sum {a b c : ℝ} {z : ℂ} (h : Sector a b c z) (hz : z.re=0) :
+    a+b = -2*c := by
+  have hc : c = -a := by linarith [h.re]
+  have hz' : a*(a-b)=0 := by rw [hc] at h; nlinarith only [h.rank]
+  have hab := sub_eq_zero.mp ((mul_eq_zero.mp hz').resolve_left h.ha.ne')
+  linarith
+
+private theorem positive_sum_bound {a b c : ℝ} {z : ℂ} (h : Sector a b c z)
+    (hc : 0<c) (hz : (z^3).re=0) : c≤1/3 ∧ a+b≤3/4 := by
+  have hq : 4*(a+b)=3-2*c+3*c^2 := by
+    rcases phase_ratio hz with hz|hr
+    · exfalso
+      linarith [h.re,h.ha]
+    · exact phase_to_sum h hr
+  have hg : 2*c≤a+b := by
+    have hh : 0≤a*(a+b-2*c) := by nlinarith only [sq_nonneg (a-c),h.rank]
+    exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hh h.ha)
+  have hc' : c≤1/3 := by
+    by_contra! hn
+    have hh := mul_pos (show 0<3*c-1 by linarith) (show 0<3-c by linarith [(sector_window h).2])
+    nlinarith only [hh,hq,hg]
+  have hh := mul_nonneg hc.le (show 0≤1-3*c by linarith)
+  exact ⟨hc',by nlinarith only [hh,hq,hc]⟩
+
+private theorem negative_sum_bound {a b c : ℝ} {z : ℂ} (h : Sector a b c z)
+    (hc : c≤0) (hl : -(1/3:ℝ)≤c) (hz : (z^3).re=0) : a+b≤1 := by
+  rcases phase_ratio hz with hz|hr
+  · linarith [phase_zero_sum h hz]
+  · have hh := mul_nonneg (show 0≤c+1/3 by linarith) (show 0≤1/3-c by linarith)
+    nlinarith only [phase_to_sum h hr,hh,hl]
+
+/-- A single negative-shift sector with identical within-block probabilities is
+already excluded. Reflecting the two opposite physical triangles gives the
+reality hypotheses, not reality of the individual sector Bargmann products. -/
+theorem negative_match_impossible {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ} {x y z : ℂ}
+    (hx : Sector a₁ b₁ c₁ x) (hy : Sector a₂ b₂ c₂ y) (hz : Sector a₃ b₃ c₃ z)
+    (hneg : c₂ < 0) (hmatch : a₂=b₂)
+    (ha : a₁+a₂+a₃=3/2) (hb : b₁+b₂+b₃=3/2) (hc : c₁+c₂+c₃=0)
+    (ht₁ : (cyclicTransport x y z).im=0)
+    (ht₂ : (cyclicTransport y x z).im=0)
+    (ht₃ : (cyclicTransport y z x).im=0) : False := by
+  have hsc : c₂ = -a₂ := by
+    have hh : (c₂-a₂)*(c₂+a₂)=0 := by nlinarith only [hy.rank,congrArg (fun q => a₂*q) hmatch]
+    exact eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp hh).resolve_left (by linarith [hy.ha]))
+  have hyr : y.re=0 := by linarith [hy.re]
+  have hyi : y.im≠0 := by
+    intro h0
+    apply sector_nonzero hy
+    apply Complex.ext <;> simp [hyr,h0]
+  have xcube := cyclic_real_forces_cube hyr hyi (sector_nonzero hx) (sector_nonzero hz) ht₁ ht₂
+  have ht₁' : (cyclicTransport z y x).im=0 := by simpa only [cyclicTransport,mul_comm z x] using ht₁
+  have zcube := cyclic_real_forces_cube hyr hyi (sector_nonzero hz) (sector_nonzero hx) ht₁' ht₃
+  have hsum : a₂+b₂ = -2*c₂ := by linarith
+  by_cases hp : 0<c₁
+  · obtain ⟨hi,hs⟩ := positive_sum_bound hx hp xcube
+    by_cases hp' : 0<c₃
+    · obtain ⟨hi',hs'⟩ := positive_sum_bound hz hp' zcube
+      linarith
+    · have hlo : -(1/3:ℝ)≤c₃ := by linarith
+      have hl2 : -(1/3:ℝ)≤c₂ := by linarith
+      have hs3 := negative_sum_bound hz (by linarith) hlo zcube
+      linarith
+  · have hp' : 0<c₃ := by linarith
+    obtain ⟨hi,hs⟩ := positive_sum_bound hz hp' zcube
+    have hlo : -(1/3:ℝ)≤c₁ := by linarith
+    have hl2 : -(1/3:ℝ)≤c₂ := by linarith
+    have hs1 := negative_sum_bound hx (by linarith) hlo xcube
+    linarith
+
+abbrev V := Fin 3 → ℝ
+def dot (v w : V) := v 0*w 0+v 1*w 1+v 2*w 2
+def add (v w : V) : V := fun i => v i+w i
+def sm (a : ℝ) (v : V) : V := fun i => a*v i
+def tr (u v w : V) :=
+    u 0*(v 1*w 2-v 2*w 1)-u 1*(v 0*w 2-v 2*w 0)+u 2*(v 0*w 1-v 1*w 0)
+
+private theorem dot_comm (v w : V) : dot v w = dot w v := by unfold dot; ring
+private theorem dot_add (u v w : V) : dot u (add v w)=dot u v+dot u w := by
+  simp only [dot,add]; ring
+private theorem dot_add_l (u v w : V) : dot (add u v) w=dot u w+dot v w := by
+  simp only [dot,add]; ring
+private theorem dot_sm (u v : V) (c : ℝ) : dot u (sm c v)=c*dot u v := by
+  simp only [dot,sm]; ring
+private theorem dot_sm_l (u v : V) (c : ℝ) : dot (sm c u) v=c*dot u v := by
+  simp only [dot,sm]; ring
+
+/-- Actual four physical Bloch columns and their exact block Born data. -/
+structure BlochBlock (a b c : ℝ) (A A' B B' : V) : Prop where
+  normA : dot A A=1
+  normA' : dot A' A'=1
+  normB : dot B B=1
+  normB' : dot B' B'=1
+  withinA : dot A A'=2*a-1
+  withinB : dot B B'=2*b-1
+  cross00 : dot A B=c
+  cross01 : dot A B'=c
+  cross10 : dot A' B=c
+  cross11 : dot A' B'=c
+
+noncomputable def trip (a c : ℝ) (A A' B : V) : ℂ := ⟨(a+c)/2,tr A A' B/4⟩
+
+private theorem triple_sq (u v w : V) :
+    tr u v w ^ 2 = dot u u*dot v v*dot w w+2*dot u v*dot u w*dot v w
+      -dot u u*dot v w^2-dot v v*dot u w^2-dot w w*dot u v^2 := by
+  unfold tr dot
+  ring
+
+theorem trip_sector {a b c : ℝ} {A A' B B' : V} (h : BlochBlock a b c A A' B B')
+    (ha : 0<a) (hA : a<1) (hb : 0<b) (hB : b<1) (hr : c^2=a*b) :
+    Sector a b c (trip a c A A' B) := by
+  have ht := triple_sq A A' B
+  rw [h.normA,h.normA',h.normB,h.withinA,h.cross00,h.cross10] at ht
+  refine ⟨ha,hA,hb,hB,hr,rfl,?_⟩
+  rw [Complex.normSq_apply]
+  change ((a+c)/2)*((a+c)/2)+(tr A A' B/4)*(tr A A' B/4)=a*((1+c)/2)^2
+  linear_combination ht / 16
+
+private theorem dot_self_zero (u : V) (h : dot u u=0) : ∀ i, u i=0 := by
+  unfold dot at h
+  have e : u 0*u 0=0 ∧ u 1*u 1=0 ∧ u 2*u 2=0 := by
+    refine ⟨?_,?_,?_⟩ <;> nlinarith only [h, mul_self_nonneg (u 0),mul_self_nonneg (u 1),mul_self_nonneg (u 2)]
+  intro i
+  fin_cases i
+  · exact mul_self_eq_zero.mp e.1
+  · exact mul_self_eq_zero.mp e.2.1
+  · exact mul_self_eq_zero.mp e.2.2
+
+/-- The physical opposed triangles are conjugates, with no assumption that
+their individual sector Bargmann values are real. -/
+theorem opposed_trip_conjugate {a b c : ℝ} {A A' B B' : V}
+    (h : BlochBlock a b c A A' B B') (ha : 0<a) (hr : c^2=a*b) :
+    trip a c A A' B'=star (trip a c A A' B) := by
+  let S := add A A'
+  let T := add B B'
+  have hs : dot S S=4*a := by
+    dsimp [S]
+    rw [dot_add_l,dot_add,dot_add,h.normA,h.withinA,dot_comm A' A,h.withinA,h.normA']
+    ring
+  have ht : dot T T=4*b := by
+    dsimp [T]
+    rw [dot_add_l,dot_add,dot_add,h.normB,h.withinB,dot_comm B' B,h.withinB,h.normB']
+    ring
+  have hst : dot S T=4*c := by
+    dsimp [S,T]
+    rw [dot_add_l,dot_add,dot_add,h.cross00,h.cross01,h.cross10,h.cross11]
+    ring
+  let W := add T (sm (-c/a) S)
+  have hw : dot W W=0 := by
+    calc
+      _ = dot T T + (-c/a)*dot T S + (-c/a)*dot S T + (-c/a)^2*dot S S := by
+        unfold W
+        rw [dot_add_l T (sm (-c/a) S),dot_add T T (sm (-c/a) S),
+          dot_add (sm (-c/a) S) T (sm (-c/a) S),dot_sm T S,
+          dot_sm_l S T,dot_sm_l S (sm (-c/a) S),dot_sm S S]
+        ring
+      _ = 0 := by
+        rw [ht,dot_comm T S,hst,hs]
+        field_simp [ha.ne']
+        linear_combination -4*hr
+  have hre : T=sm (c/a) S := by
+    ext i
+    have hi := dot_self_zero W hw i
+    dsimp [W,add,sm] at hi ⊢
+    rw [neg_div, neg_mul] at hi
+    linarith
+  have htr : tr A A' B'+tr A A' B=0 := by
+    calc
+      _ = tr A A' T := by simp only [T,tr,add]; ring
+      _ = 0 := by rw [hre]; simp only [tr,sm,S,add]; ring
+  apply Complex.ext
+  · simp [trip,Complex.star_def]
+  · simp only [trip,Complex.star_def,Complex.conj_im]
+    linarith
+
+/-- The Pauli embedding of a real Bloch vector in the literal qubit matrix. -/
+noncomputable def pauliDensity (x : V) : Matrix (Fin 2) (Fin 2) ℂ :=
+  !![(1+(x 2 : ℂ))/2, ((x 0 : ℂ)-Complex.I*(x 1 : ℂ))/2;
+     ((x 0 : ℂ)+Complex.I*(x 1 : ℂ))/2,(1-(x 2 : ℂ))/2]
+
+theorem pauli_triple_trace (x y z : V) :
+    Matrix.trace (pauliDensity x * pauliDensity y * pauliDensity z) =
+      (⟨(1+dot x y+dot x z+dot y z)/4,tr x y z/4⟩ : ℂ) := by
+  apply Complex.ext <;>
+    simp [Matrix.trace,Matrix.diag,Matrix.mul_apply,Fin.sum_univ_succ,pauliDensity,
+      Complex.add_re,Complex.add_im,Complex.sub_re,Complex.sub_im,
+      Complex.mul_re,Complex.mul_im,dot,tr] <;> ring
+
+/-- The opposed triangle model is the exact trace of the three Pauli projectors. -/
+theorem trip_is_pauli_trace {a b c : ℝ} {A A' B B' : V} (h : BlochBlock a b c A A' B B') :
+    Matrix.trace (pauliDensity A * pauliDensity A' * pauliDensity B) = trip a c A A' B := by
+  rw [pauli_triple_trace, h.withinA, h.cross00, h.cross10]
+  apply Complex.ext <;> simp [trip]
+  ring
+
+#print axioms trip_is_pauli_trace
+#print axioms opposed_trip_conjugate
+#print axioms trip_sector
+private def columnMatrix (A A' B B' : V) : Matrix (Fin 3) (Fin 4) ℝ :=
+  fun i j => (![A i,A' i,B i,B' i] : Fin 4 → ℝ) j
+
+private def gram4 (a b c : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![1,2*a-1,c,c; 2*a-1,1,c,c; c,c,1,2*b-1; c,c,2*b-1,1]
+
+private theorem gram4_det (a b c : ℝ) :
+    (gram4 a b c).det = 16*(1-a)*(1-b)*(a*b-c^2) := by
+  rw [Matrix.det_succ_row_zero]
+  simp [Fin.sum_univ_succ,Matrix.det_fin_three,gram4,Fin.succAbove]
+  ring
+
+private theorem det_3_by_4 (w : Matrix (Fin 3) (Fin 4) ℝ) : (w.transpose*w).det=0 := by
+  apply Matrix.det_eq_zero_of_not_linearIndependent_cols
+  intro hi
+  have hcols : LinearIndependent ℝ ((w.transpose.mulVecLin : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ)) ∘ w.transpose) := by
+    convert hi using 1
+    ext i j
+    change (w.transpose *ᵥ w.transpose i) j = (w.transpose*w) j i
+    simp [Matrix.mul_apply, Matrix.mulVec, dotProduct]
+  have hw := LinearIndependent.of_comp _ hcols
+  have hh := LinearIndependent.fintype_card_le_finrank hw
+  rw [Module.finrank_fin_fun] at hh
+  norm_num at hh
+
+/-- Replays the genuine physical rank-three supplier on our concrete columns. -/
+theorem rank_of_block {a b c : ℝ} {A A' B B' : V}
+    (h : BlochBlock a b c A A' B B') (hA : a<1) (hB : b<1) : c^2=a*b := by
+  let w := columnMatrix A A' B B'
+  have hg : w.transpose*w = gram4 a b c := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [w, columnMatrix, gram4, Matrix.mul_apply, Fin.sum_univ_succ] <;>
+      first
+      | simpa only [dot,add_assoc] using h.normA
+      | simpa only [dot,add_assoc] using h.normA'
+      | simpa only [dot,add_assoc] using h.normB
+      | simpa only [dot,add_assoc] using h.normB'
+      | simpa only [dot,add_assoc] using h.withinA
+      | simpa only [dot,add_assoc] using h.withinB
+      | simpa only [dot,add_assoc] using h.cross00
+      | simpa only [dot,add_assoc] using h.cross01
+      | simpa only [dot,add_assoc] using h.cross10
+      | simpa only [dot,add_assoc] using h.cross11
+      | simpa only [dot,add_assoc] using (dot_comm A' A).trans h.withinA
+      | simpa only [dot,add_assoc] using (dot_comm B' B).trans h.withinB
+      | simpa only [dot,add_assoc] using (dot_comm B A).trans h.cross00
+      | simpa only [dot,add_assoc] using (dot_comm B' A).trans h.cross01
+      | simpa only [dot,add_assoc] using (dot_comm B A').trans h.cross10
+      | simpa only [dot,add_assoc] using (dot_comm B' A').trans h.cross11
+  have hd := det_3_by_4 w
+  rw [hg,gram4_det] at hd
+  have hp : 0 < 16*(1-a)*(1-b) := mul_pos (mul_pos (by norm_num) (by linarith)) (by linarith)
+  have hz := (mul_eq_zero.mp hd).resolve_left hp.ne'
+  linarith
+
+#print axioms rank_of_block
+/-- Both oriented triangles share the exact left transport. The common value
+can be an explicit within-edge factor times a cross factor and its conjugate. -/
+def PairTransport (u v w u' v' w' : ℂ) := cyclicTransport u v w = cyclicTransport u' v' w'
+
+theorem pair_forces_real {u v w u' v' w' : ℂ}
+    (hu : u'=star u) (hv : v'=star v) (hw : w'=star w)
+    (ht : PairTransport u v w u' v' w') : (cyclicTransport u v w).im=0 := by
+  unfold PairTransport at ht
+  rw [hu,hv,hw,rhs_star] at ht
+  have hm := congrArg Complex.im ht
+  simp at hm
+  linarith
+
+noncomputable def tripFamily (a c : Fin 3 → ℝ) (A A' B : Fin 3 → V) (s : Fin 3) :=
+  trip (a s) (c s) (A s) (A' s) (B s)
+
+/-- Exact scoped physical exclusion. The reflected triangles and the reality
+of their transports are consequences rather than assumptions. The matching
+left transports are the signed-plus common-cross-factor condition. -/
+theorem physical_negative_match_impossible {a b c : Fin 3 → ℝ}
+    {A A' B B' : Fin 3 → V}
+    (h : ∀ s, BlochBlock (a s) (b s) (c s) (A s) (A' s) (B s) (B' s))
+    (ha : ∀ s, 0<a s) (hA : ∀ s, a s<1)
+    (hb : ∀ s, 0<b s) (hB : ∀ s, b s<1)
+    (hneg : c 1<0) (hmatch : a 1=b 1)
+    (hsa : a 0+a 1+a 2=3/2) (hsb : b 0+b 1+b 2=3/2) (hsc : c 0+c 1+c 2=0)
+    (h₁ : PairTransport (tripFamily a c A A' B 0) (tripFamily a c A A' B 1) (tripFamily a c A A' B 2) (tripFamily a c A A' B' 0) (tripFamily a c A A' B' 1) (tripFamily a c A A' B' 2))
+    (h₀ : PairTransport (tripFamily a c A A' B 1) (tripFamily a c A A' B 0) (tripFamily a c A A' B 2) (tripFamily a c A A' B' 1) (tripFamily a c A A' B' 0) (tripFamily a c A A' B' 2))
+    (h₂ : PairTransport (tripFamily a c A A' B 1) (tripFamily a c A A' B 2) (tripFamily a c A A' B 0) (tripFamily a c A A' B' 1) (tripFamily a c A A' B' 2) (tripFamily a c A A' B' 0)) : False := by
+  have hr (s : Fin 3) : (c s)^2=a s*b s := rank_of_block (h s) (hA s) (hB s)
+  have hk (s : Fin 3) : tripFamily a c A A' B' s=star (tripFamily a c A A' B s) :=
+    opposed_trip_conjugate (h s) (ha s) (hr s)
+  have hs (s : Fin 3) : Sector (a s) (b s) (c s) (tripFamily a c A A' B s) :=
+    trip_sector (h s) (ha s) (hA s) (hb s) (hB s) (hr s)
+  exact negative_match_impossible (hs 0) (hs 1) (hs 2)
+    hneg hmatch hsa hsb hsc (pair_forces_real (hk 0) (hk 1) (hk 2) h₁)
+    (pair_forces_real (hk 1) (hk 0) (hk 2) h₀) (pair_forces_real (hk 1) (hk 2) (hk 0) h₂)
+
+
+noncomputable def pauliFamily (A A' B : Fin 3 → V) (s : Fin 3) :=
+  Matrix.trace (pauliDensity (A s) * pauliDensity (A' s) * pauliDensity (B s))
+
+/-- Literal trace variant: pair equality is phrased in the Pauli projectors, so
+the exact physical traces are consumed by the final contradiction. -/
+theorem pauli_negative_match_impossible {a b c : Fin 3 → ℝ}
+    {A A' B B' : Fin 3 → V}
+    (h : ∀ s, BlochBlock (a s) (b s) (c s) (A s) (A' s) (B s) (B' s))
+    (ha : ∀ s, 0<a s) (hA : ∀ s, a s<1)
+    (hb : ∀ s, 0<b s) (hB : ∀ s, b s<1)
+    (hneg : c 1<0) (hmatch : a 1=b 1)
+    (hsa : a 0+a 1+a 2=3/2) (hsb : b 0+b 1+b 2=3/2) (hsc : c 0+c 1+c 2=0)
+    (h₁ : PairTransport (pauliFamily A A' B 0) (pauliFamily A A' B 1) (pauliFamily A A' B 2)
+      (pauliFamily A A' B' 0) (pauliFamily A A' B' 1) (pauliFamily A A' B' 2))
+    (h₀ : PairTransport (pauliFamily A A' B 1) (pauliFamily A A' B 0) (pauliFamily A A' B 2)
+      (pauliFamily A A' B' 1) (pauliFamily A A' B' 0) (pauliFamily A A' B' 2))
+    (h₂ : PairTransport (pauliFamily A A' B 1) (pauliFamily A A' B 2) (pauliFamily A A' B 0)
+      (pauliFamily A A' B' 1) (pauliFamily A A' B' 2) (pauliFamily A A' B' 0)) : False := by
+  have hp (s : Fin 3) : pauliFamily A A' B s = tripFamily a c A A' B s := trip_is_pauli_trace (h s)
+  have hp' (s : Fin 3) : pauliFamily A A' B' s = tripFamily a c A A' B' s := by
+    change Matrix.trace (pauliDensity (A s) * pauliDensity (A' s) * pauliDensity (B' s)) = _
+    rw [pauli_triple_trace,(h s).withinA,(h s).cross01,(h s).cross11]
+    apply Complex.ext <;> simp [tripFamily,trip]
+    ring
+  simp_rw [hp,hp'] at h₁ h₀ h₂
+  exact physical_negative_match_impossible h ha hA hb hB hneg hmatch hsa hsb hsc h₁ h₀ h₂
+
+#print axioms pauli_negative_match_impossible
+#print axioms physical_negative_match_impossible
+#print axioms negative_match_impossible
+end D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
