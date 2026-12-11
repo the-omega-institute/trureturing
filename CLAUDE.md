@@ -723,6 +723,15 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 **sshx 研究席。** 派发时保存载体的作业句柄、flight ID、attempt 和启动回执。收到对应作业的完成通知后，按回执读取这一尝试的状态、结果与 completion sentinel。恢复时可用同一版 `run-codex-worker.sh --project-paths --flight-id <id> --attempt <n>` 还原路径。读取 `status.json` 的 `reason_code` 并核对运行器退出码。缺少 sentinel 时保留运行器的失败结果。
 
+交接时只有未完成 Make 日志、或只有旧席位的 flight 与 attempt，可以在宿主作业里启动一次对应命令。它订阅文件系统通知，在目标记录出现或到达 `AWAIT_DEADLINE` 时返回。
+
+```sh
+mise -C Meta/operator-completion exec http:trureturing-operator-await -- trureturing-operator-await make "$logfile"
+mise -C Meta/operator-completion exec http:trureturing-operator-await -- trureturing-operator-await seat "$flight" "$attempt"
+```
+
+命令返回 0 表示已读到记录，124 表示截止时仍缺记录。收到宿主的完成通知后，按上文读取实际工作结果。
+
 **其他确无原生等待原语的外部状态才可有界轮询。** 间隔对齐实际事件节奏，每轮给时间戳和关键读数，开跑前固定判据。临时读数供判断，按第 2.10 条处理。
 
 ### 8.8 完成通知与唯一等待通道
