@@ -92,7 +92,8 @@ private theorem supported_connected [Fintype U] [Fintype V]
     (E : U → V → Prop) (hc : ChordalSupport E) (A B : Table U V)
     (ha : Supported E A) (hb : Supported E B) (hm : SameMargins A B) :
     RectangleReach E A B := by
-  obtain ⟨n,hchain,_⟩ := bounded_conformal_chain E A B ha hb hm
+  obtain ⟨n,hchain,hbound⟩ := bounded_conformal_chain E A B ha hb hm
+  clear hbound
   clear ha hm
   induction hchain with
   | done hs => exact Relation.ReflTransGen.refl
@@ -105,7 +106,7 @@ private theorem rotate_not_fixed (w : Cycle U V) (i : Fin w.k) : finRotate w.k i
   haveI := i.neZero
   intro he
   have hr := finRotate_apply i
-    have hh : i + 1 = i + 0 := by simpa only [hr, add_zero] using he
+  have hh : i + 1 = i + 0 := by simpa only [hr, add_zero] using he
   have hone : (1 : Fin w.k) = 0 := add_left_cancel hh
   have hv := congrArg Fin.val hone
   have hk : 1 < w.k := by have := w.minimum; omega
