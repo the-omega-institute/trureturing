@@ -2005,7 +2005,12 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "coarsening and the full five-party shadow inequalities. An explicit rational point "
                     + "passes all ten coarsenings and the shadow inequalities. Audenaert's two-norm inequality "
                     + "excludes a neighborhood of the point, and fifteen active constraints give a linear "
-                    + "inequality with a certified gap of at least 1/64.")),
+                    + "inequality with a certified gap of at least 1/25.")),
+                Paragraph(Text(
+                    "For every point in the linear entropy hull, τ_A + τ_ACD − τ_AC − τ_AD ≤ 32τ_AB. "
+                    + "A two-copy projection and the largest Schmidt component across AB and its complement "
+                    + "give a linear bound in the purity defect. Another rational point passes the grouped "
+                    + "and shadow tests with τ_AB=0 and a left-hand side of 2/5.")),
                 Paragraph(Text(
                     "On a face where one cut has purity one, the hull is the convex hull of products of "
                     + "the smaller purity vectors on its two blocks. A purity defect at most δ implies "
