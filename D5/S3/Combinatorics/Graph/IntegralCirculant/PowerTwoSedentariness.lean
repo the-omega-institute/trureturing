@@ -1,8 +1,8 @@
 /- GID: D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness
-   mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [arxiv/2611.00567v1]
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
    utility: none
    digest: Adjacency sedentariness of power-of-two integral circulants. -/
 
