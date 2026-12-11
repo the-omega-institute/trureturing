@@ -7,8 +7,7 @@
    digest: Finite positive uniform average mixing laws for odd prime-square path moduli. -/
 
 import D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
-import D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveOrbitTransfer
-import D5.S3.Quantum.Dynamics.PathUniformMixing.ProjectorMixing
+import D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedOrbitMixing
 
 /-! The odd prime-square case of Viren's uniform average mixing conjecture. -/
 
@@ -37,13 +36,6 @@ private theorem mixing_of_stretched_phase_moments {p e : ℕ} (hp : p.Prime) (hp
         ∀ u v : Fin N, (∑ j, w j * mixingMatrix N (t j) u v) = 1 / (N : ℝ) := by
   classical
   intro q h N k₀ w₀ z₀ stretch hstretch hw₀ hmass₀ hunit hblock hconj hsum
-  have hqpos : 0 < q := pow_pos hp.pos _
-  have hNq : N + 1 = q := by dsimp [N]; omega
-  obtain ⟨d, hd⟩ : Odd q := hpodd.pow
-  have hNeven : Even N := ⟨d, by omega⟩
-  have hm : q / 2 = N / 2 := by omega
-  let target (ij : PathIndex q × PathIndex q) : ℝ :=
-    if ij.1 < ij.2 then -(1 / (N : ℝ)) else 0
   let z (j : Fin k₀) (i : PathIndex q) : Circle :=
     ⟨z₀ j i, mem_sphere_zero_iff_norm.mpr (hunit j i)⟩
   have hz (j : Fin k₀) : z j ∈ foldedPhaseTorus q (p ^ e) := by
@@ -54,50 +46,11 @@ private theorem mixing_of_stretched_phase_moments {p e : ℕ} (hp : p.Prime) (hp
       (fun i : PathIndex q => foldedResidue (p ^ e) i.val = r), z j i) = 1
     rw [map_prod]
     exact hblock j r hr₁ hr₂
-  have hmean : (∑ j, w₀ j • phaseMoments (z j)) = stretch • target := by
-    funext ij
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, phaseMoments, target]
-    by_cases hij : ij.1 < ij.2
-    · have h := congrArg Complex.re (hconj _ _ (ne_of_lt hij))
-      simp only [Complex.re_sum,
-        Complex.re_ofReal_mul, Complex.ofReal_re] at h
-      simp only [hij, ite_true]
-      simpa only [div_eq_mul_inv, one_mul, mul_neg, neg_mul, z] using h
-    · have h := congrArg Complex.re (hsum ij.1 ij.2)
-      simp only [Complex.re_sum,
-        Complex.re_ofReal_mul, Complex.zero_re] at h
-      simpa only [hij, ite_false, mul_zero, z] using h
-  obtain ⟨k, hk, hbound, t, w, htinj, ht, hw, hmass, htime⟩ :=
-    exists_positive_time_law hp hpodd (e := e) z w₀ target stretch hz hw₀ hmass₀ hstretch hmean
-  have hread (i j : PathIndex q) :
-      (∑ l, w l * Real.cos (momentFrequency q (i, j) * t l)) = target (i, j) := by
-    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, timeMoments] using
-      congrFun htime (i, j)
-  have hdiff_lt (i j : PathIndex q) (hij : i < j) :
-      (∑ l, w l * Real.cos ((frequency q i - frequency q j) * t l)) = -(1 / (N : ℝ)) := by
-    simpa only [momentFrequency, target, hij, ite_true] using hread i j
-  have hdiff (i j : PathIndex q) :
-      (∑ l, w l * Real.cos ((frequency q i - frequency q j) * t l)) =
-        if i = j then 1 else -(1 / (N : ℝ)) := by
-    rcases lt_trichotomy i j with hij | rfl | hji
-    · simpa only [ne_of_lt hij, ite_false] using hdiff_lt i j hij
-    · simpa only [sub_self, zero_mul, Real.cos_zero, mul_one, ite_true]
-    · simpa only [ne_of_gt hji, ite_false, ← neg_sub (frequency q i) (frequency q j),
-        neg_mul, Real.cos_neg] using hdiff_lt j i hji
-  have hsum_ge (i j : PathIndex q) (hij : ¬ i < j) :
-      (∑ l, w l * Real.cos ((frequency q i + frequency q j) * t l)) = 0 := by
-    simpa only [momentFrequency, target, hij, ite_false] using hread i j
-  have hsum_all (i j : PathIndex q) :
-      (∑ l, w l * Real.cos ((frequency q i + frequency q j) * t l)) = 0 := by
-    by_cases hij : i < j
-    · simpa only [add_comm (frequency q j) (frequency q i)] using hsum_ge j i (not_lt_of_gt hij)
-    · exact hsum_ge i j hij
-  refine ⟨k, t, w, hk, by simpa only [← hm] using hbound, htinj, ht, hw, hmass, ?_⟩
-  apply uniform_average_mixing_of_frequency_moments hNeven t w
-  · rw [hNq]
-    exact hdiff
-  · rw [hNq]
-    exact hsum_all
+  have hz' (j : Fin k₀) : z j ∈ closure (phaseOrbit q '' Set.Ioi 0) := by
+    rw [closure_positive_phaseOrbit (e := e) hp hpodd]
+    exact hz j
+  exact StretchedOrbitMixing.mixing_of_stretched_phase_moments
+    hpodd.pow w₀ z stretch hstretch hw₀ hmass₀ hz' hconj hsum
 
 /-- The path on one fewer vertex than the square of an odd prime has a bounded
 finite law of distinct positive times with strictly positive weights and

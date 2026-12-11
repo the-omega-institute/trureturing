@@ -460,6 +460,8 @@ At arbitrary middle dimension the inverse is linear if each positive-weight Mark
 
 At fixed middle dimension d, put n equal to the integer part of √d. The sharp inverse exponent for exact Markov pairs with endpoint dimensions at least two is n/(2n−1). The estimate allows unrelated tensor layouts and differing singular or noncommuting middle marginals. Two filtered ordered products recover the rate, and a reflection across two adjacent anti-diagonals makes it sharp. In particular two thirds holds from dimension four through eight and fails at nine. Request #1951 records the proof.
 
+Fix both endpoint dimensions at two or larger and start with one Markov product sector on AL and RC. Conjugate the middle by a reflection in any unit vector. Over this class, the sharp dimension-uniform inverse modulus has order √ε/log(1/ε)^(3/2). The upper bound allows arbitrary quantum link states, singular middle marginals and reflected vectors. A logarithmic spectral cutoff uses the small column mass near the cutoff and controls both observable links. The geometric two-antidiagonal example attains the order with binary endpoints. The general dimension-uniform modulus remains open. Request #1951 records the analytic proof and Lean targets.
+
 ## Lindblad noise and accepted environmental records
 
 The Quantum Nature Import circuit uses a natural unitary, a mirror decoder and Bell postselection. Let n be the natural dimension, δ the diamond distance of the perturbed channel, and pMax the larger acceptance probability. Mirror noise changes the conditional fidelity at most by (1 + 1/n)√n δ/√pMax. Natural-channel noise with the mirror fixed admits the bound δ/(2 pMax).
