@@ -18,7 +18,21 @@ Lean statement: `D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentarine
 
 For positive order n and a finite set D of proper divisors of n, vertices u and v of the cyclic group are adjacent exactly when the gcd of n and the canonical representative of u minus v belongs to D.
 
-**Theorem 1.2 (Classification and return bounds).**
+**Theorem 1.2 (Fourier return amplitude).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness.return_fourier`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness.return_fourier` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Karen Meagher, Hermie Monterde, Tung T. Nguyen (2026). *Sedentariness in Cayley graphs*. DOI: [10.48550/arXiv.2611.00567](https://doi.org/10.48550/arXiv.2611.00567). URL: <https://arxiv.org/abs/2611.00567v1>.
+
+*Commentary.*
+
+For every positive order n, proper-divisor mask D, vertex u, and real time t, the diagonal adjacency return is the average over all frequencies j of the phases exp(itλⱼ), where λⱼ is the sum over d in D of the Ramanujan sums c(n/d,j).
+
+**Theorem 1.3 (Classification and return bounds).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness.classify`
 
@@ -38,5 +52,6 @@ The normalized Fourier vectors give weight 1/n to each frequency at each vertex.
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness.classify`
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness.gcdGraph`
+- Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/PowerTwoSedentariness.return_fourier`
 - Dependency: [D5/S3/Arith/RoldanCirculantEnergyP2Q3](../../../Arith/RoldanCirculantEnergyP2Q3.md)
 - Dependency: [D5/S3/Quantum/Dynamics/CompleteGraphProducts/GraphSpectra](../../../Quantum/Dynamics/CompleteGraphProducts/GraphSpectra.md)
