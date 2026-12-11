@@ -4,7 +4,7 @@ authors: Satoshi Aoki, Akimichi Takemura
 year: 2005
 title: Markov chain Monte Carlo exact tests for incomplete two-way contingency tables
 doi: 10.1080/00949650410001690079
-url: https://www.i.u-tokyo.ac.jp/edu/course/mi/report/2002/METR02-08.pdf
+url: https://doi.org/10.1080/00949650410001690079
 claim: "The df1 loops form the unique minimal Markov basis for arbitrary structural zeros; a chord splits a non-df1 loop into smaller loops."
 strata_touched:
   - D5/S3/Combinatorics/Graph/BinaryFiberSwitches/ChordRefinement
@@ -19,7 +19,7 @@ triage: anchor
 
 Journal DOI: https://doi.org/10.1080/00949650410001690079
 
-Opened precursor: https://www.i.u-tokyo.ac.jp/edu/course/mi/report/2002/METR02-08.pdf
+Journal locator: https://doi.org/10.1080/00949650410001690079
 
 The journal version is cited as Aoki and Takemura (2005) by Hara and
 Takemura. The explicit proof locators below refer to the METR02-08
