@@ -18,7 +18,7 @@ motivation_gids:
 [Problem 5.2](https://arxiv.org/html/2612.06800v1#S5.Thmtheorem2)
 
 The paper ranges over finite simple undirected graphs and
-$1\le k\le |V(G)|$. A $k$-median graph has exactly $k$ medico vertices.
+$1\le k\le |V(G)|$. A $k$-median graph has at least $k$ medico vertices.
 A vertex $\mu$ is medico when $I_G(\mu,u)\cap I_G(\mu,v)\cap I_G(u,v)$
 contains exactly one vertex for every pair $u,v$. A graph is median
 when every vertex is medico. For a finite graph, a medico vertex and a
