@@ -1,6 +1,6 @@
 /- GID: D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateSmoothedReturns/Depolarization
    generality: I
-   mirror-B: none(waiver:formal-unit-only)
+   mirror-B: D5/B/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateSmoothedReturns/Depolarization
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
