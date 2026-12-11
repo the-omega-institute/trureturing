@@ -13,6 +13,7 @@ import D5.S3.StatisticalMechanics.BoseSelectionFixedBathConstruction
 import Mathlib.LinearAlgebra.Center
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Util.TermReduce
 
 /-!
 # Rigidity of aligned real five-by-five pencils
@@ -130,6 +131,9 @@ private noncomputable def phi (K : M4) (h k : V4) : ℝ :=
   K 1 2 * (h 0 * k 3 - h 3 * k 0) -
   K 1 3 * (h 0 * k 2 - h 2 * k 0) +
   K 2 3 * (h 0 * k 1 - h 1 * k 0)
+
+@[inherit_doc phi] noncomputable def Internal.borderContraction
+    (K : Matrix (Fin 4) (Fin 4) ℝ) (b c : Fin 4 → ℝ) : ℝ := delta% (phi K b c)
 
 open D5.S3.StatisticalMechanics.BoseSelectionCubicTwoBathRefutation (pfaffianVector)
 

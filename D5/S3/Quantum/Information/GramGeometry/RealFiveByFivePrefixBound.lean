@@ -478,12 +478,12 @@ private theorem rotated_energy (L R : Matrix.orthogonalGroup (Fin 5) ℝ) (B : M
     Matrix.trace_mul_comm, ← mul_assoc R.val R.valᵀ,
     (Matrix.mem_orthogonalGroup_iff _ _).mp R.property, one_mul]
 
-private theorem eigenvalue_bounds_of_leadingFactor (G : Matrix (Fin 5) ProductIndex ℝ)
+private theorem eigenvalue_bounds_of_leadingFactor_closed_middle (G : Matrix (Fin 5) ProductIndex ℝ)
     (l : Fin 5 → ℝ) (hl : Antitone l) (hG : G * Gᵀ = diagonal l)
     (hcontract : ∀ z : EuclideanSpace ℝ (Fin 5), ‖z‖ = 1 → ∀ u v : Fin 5 → ℝ,
       (u ⬝ᵥ (gramSlice G z *ᵥ v)) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v)) :
     l 0 ≤ 5 ∧ l 1 ≤ 4 ∧ (4 ≤ l 0 → l 4 ≤ 7 - l 0) ∧
-      (19 / 5 < l 0 → l 0 < 4 → l 4 ≤ 3 + Real.sqrt (4 - l 0)) := by
+      (19 / 5 ≤ l 0 → l 0 < 4 → l 4 ≤ 3 + Real.sqrt (4 - l 0)) := by
   classical
   let A := gramSlice G
   let w := EuclideanSpace.basisFun (Fin 5) ℝ
@@ -595,11 +595,43 @@ private theorem eigenvalue_bounds_of_leadingFactor (G : Matrix (Fin 5) ProductIn
   have hlarge (h : 4 ≤ l 0) : l 4 ≤ 7 - l 0 := by
     have hh := h5.trans (hlow (by linarith only [h]))
     linarith only [hh]
-  have hmiddle (h : 19 / 5 < l 0) (h' : l 0 < 4) : l 4 ≤ 3 + Real.sqrt (4-l 0) := by
+  have hmiddle (h : 19 / 5 ≤ l 0) (h' : l 0 < 4) : l 4 ≤ 3 + Real.sqrt (4-l 0) := by
     have hh := h5.trans (hmid (by linarith only [h']) (by linarith only [h]))
     rw [show 5 - l 0 - 1 = 4 - l 0 by ring] at hh
     exact hh
   exact ⟨htop, hsecond, hlarge, hmiddle⟩
+
+private theorem eigenvalue_bounds_of_leadingFactor (G : Matrix (Fin 5) ProductIndex ℝ)
+    (l : Fin 5 → ℝ) (hl : Antitone l) (hG : G * Gᵀ = diagonal l)
+    (hcontract : ∀ z : EuclideanSpace ℝ (Fin 5), ‖z‖ = 1 → ∀ u v : Fin 5 → ℝ,
+      (u ⬝ᵥ (gramSlice G z *ᵥ v)) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v)) :
+    l 0 ≤ 5 ∧ l 1 ≤ 4 ∧ (4 ≤ l 0 → l 4 ≤ 7 - l 0) ∧
+      (19 / 5 < l 0 → l 0 < 4 → l 4 ≤ 3 + Real.sqrt (4 - l 0)) := by
+  obtain ⟨htop, hsecond, hlarge, hmiddle⟩ :=
+    eigenvalue_bounds_of_leadingFactor_closed_middle G l hl hG hcontract
+  exact ⟨htop, hsecond, hlarge, fun hlo hhi => hmiddle hlo.le hhi⟩
+
+theorem Internal.exists_contracting_leadingFactor
+    (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
+    (hbound : ∀ x y : Fin 5 → ℝ, productVector x y ⬝ᵥ (B *ᵥ productVector x y) ≤
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    let l (i : Fin 5) := hB.isHermitian.eigenvalues₀
+      (Fin.castLE (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) i)
+    ∃ G : Matrix (Fin 5) ProductIndex ℝ, G * Gᵀ = diagonal l ∧
+      ∀ z : EuclideanSpace ℝ (Fin 5), ‖z‖ = 1 → ∀ u v : Fin 5 → ℝ,
+        (u ⬝ᵥ (gramSlice G z *ᵥ v)) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
+  obtain ⟨_, G, _, _, hG, hnorm⟩ :=
+    D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix.Internal.exists_rectangular_prefix_factors
+      (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) B hB hbound
+  refine ⟨G, hG, ?_⟩
+  intro z hz x y
+  rw [slice_pairing]
+  have h := abs_real_inner_le_norm z
+    (WithLp.toLp 2 (G *ᵥ productVector x y) : EuclideanSpace ℝ (Fin 5))
+  rw [hz, one_mul] at h
+  have hs := (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).2 h
+  rw [sq_abs, EuclideanSpace.real_norm_sq_eq] at hs
+  exact hs.trans (by simpa only [pow_two, dotProduct] using hnorm x y)
 
 /-- Leading and fifth eigenvalue bounds from the raw product cap and PSD completion. -/
 theorem Internal.raw_product_bounded_five_by_five_eigenvalue_bounds
@@ -610,18 +642,21 @@ theorem Internal.raw_product_bounded_five_by_five_eigenvalue_bounds
       (Fin.castLE (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) i)
     l 0 ≤ 5 ∧ l 1 ≤ 4 ∧ (4 ≤ l 0 → l 4 ≤ 7 - l 0) ∧
       (19 / 5 < l 0 → l 0 < 4 → l 4 ≤ 3 + Real.sqrt (4 - l 0)) := by
-  obtain ⟨_, G, _, _, hG, hnorm⟩ :=
-    D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix.Internal.exists_rectangular_prefix_factors
-      (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) B hB hbound
-  refine eigenvalue_bounds_of_leadingFactor G _ (fun _ _ h => hB.isHermitian.eigenvalues₀_antitone h) hG ?_
-  intro z hz x y
-  rw [slice_pairing]
-  have h := abs_real_inner_le_norm z
-    (WithLp.toLp 2 (G *ᵥ productVector x y) : EuclideanSpace ℝ (Fin 5))
-  rw [hz, one_mul] at h
-  have hs := (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).2 h
-  rw [sq_abs, EuclideanSpace.real_norm_sq_eq] at hs
-  exact hs.trans (by simpa only [pow_two, dotProduct] using hnorm x y)
+  obtain ⟨G, hG, hcontract⟩ := Internal.exists_contracting_leadingFactor B hB hbound
+  exact eigenvalue_bounds_of_leadingFactor G _
+    (fun _ _ h => hB.isHermitian.eigenvalues₀_antitone h) hG hcontract
+
+/-- The fifth eigenvalue bound includes a largest eigenvalue of nineteen fifths. -/
+theorem Internal.raw_product_bounded_five_by_five_fifth_eigenvalue_le_of_top_middle
+    (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
+    (hbound : ∀ x y : Fin 5 → ℝ, productVector x y ⬝ᵥ (B *ᵥ productVector x y) ≤
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    let l (i : Fin 5) := hB.isHermitian.eigenvalues₀
+      (Fin.castLE (by decide : 5 ≤ Fintype.card (Fin 5 × Fin 5)) i)
+    19 / 5 ≤ l 0 → l 0 < 4 → l 4 ≤ 3 + Real.sqrt (4 - l 0) := by
+  obtain ⟨G, hG, hcontract⟩ := Internal.exists_contracting_leadingFactor B hB hbound
+  exact (eigenvalue_bounds_of_leadingFactor_closed_middle G _
+    (fun _ _ h => hB.isHermitian.eigenvalues₀_antitone h) hG hcontract).2.2.2
 
 theorem raw_product_bounded_five_by_five_prefix_le_305_div_16
     (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
