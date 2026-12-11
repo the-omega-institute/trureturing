@@ -87,18 +87,6 @@ private theorem base_quarters_glue (v : Vertex) (a b : Fin 6 × HalfQuarterDisk)
 noncomputable def baseQuarterMap (v : Vertex) : Quot BaseQuarterGlue → BaseOctantSpace :=
   Quot.lift (fun q => Quot.mk BaseGlue (baseQuarterChart v q)) (base_quarters_glue v)
 
-private theorem base_quarter_map_continuous (v : Vertex) : Continuous (baseQuarterMap v) := by
-  apply continuous_quot_lift
-  apply continuous_quot_mk.comp
-  apply (continuous_prod_of_discrete_left (f := baseQuarterChart v)).mpr
-  intro i
-  have point : Continuous (fun q : HalfQuarterDisk => (baseQuarterPoint v i q).val.val) :=
-    (continuous_subtype_val.comp continuous_subtype_val).comp
-      (small_corner_cap_quarter (baseCorner (v,i)).2 (orientedLinkCoordinates v i)
-        (oriented_link_coordinate_center v i)).symm.continuous
-  have fixed : Continuous (fun _ : HalfQuarterDisk => (baseCorner (v,i)).1) := continuous_const
-  exact fixed.prodMk point
-
 /-- The geometric projection forgets the frame but preserves every quarter
 coordinate and reduces the sector index modulo six. -/
 theorem actual_projection_on_branch_quarter (axis : Corner) (sign : Bool)

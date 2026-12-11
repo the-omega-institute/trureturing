@@ -49,24 +49,6 @@ private theorem base_octant_projection_continuous : Continuous baseOctantProject
   change Continuous (fun x : PositiveOctant => (chart.val.1,x))
   exact continuous_const.prodMk continuous_id
 
-private theorem base_edge_Graph (e : Edge) (x : PositiveOctant)
-    (zero : x.val (transverse (lowerCorners e)) = 0) :
-    BaseGlue (lowerFace e,x) (upperFace e,renameOctant (lowerToUpper e) x) := by
-  let lo := x.val (lowerCorners e false)
-  let hi := x.val (lowerCorners e true)
-  have first : x.val = edgeAxis (lowerCorners e) lo hi := by
-    funext j
-    rcases lower_endpoints_and_transverse e j with rfl | rfl | rfl
-    · simp [edgeAxis,lo]
-    · simp [edgeAxis,hi,(edge_endpoints_distinct.1 e)]
-    · rw [zero]
-      simp [edgeAxis,(lower_transverse_off_ends e).1,(lower_transverse_off_ends e).2]
-  refine BaseGlue.edge e x (renameOctant (lowerToUpper e) x) lo hi first ?_
-  funext j
-  change x.val (lowerToUpper e j) = _
-  rw [first]
-  exact upper_axis_reindexes e lo hi j
-
 private theorem direct_base_edge_lift {b c : BaseChartPoint} (glue : BaseGlue b c) :
     ∀ a : ChartPoint, forgetChartFrame a = b →
       ∃ d : ChartPoint, forgetChartFrame d = c ∧ GluePoints a d := by
