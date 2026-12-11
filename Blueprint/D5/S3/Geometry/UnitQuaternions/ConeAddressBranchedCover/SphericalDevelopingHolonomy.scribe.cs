@@ -7,7 +7,7 @@ internal sealed class SphericalDevelopingHolonomyDocument : IScribeDocumentDefin
 {
     private const string Owner = "D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SphericalDevelopingHolonomy";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/omegainstitute2026eightoctantsphericaldevelopment");
+        LibraryNoteRef.Create("D5/L/SphericalGeometry/omegainstitute2026eightoctantsphericaldevelopment");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Spherical transport in the eight-octant Klein bottle",
