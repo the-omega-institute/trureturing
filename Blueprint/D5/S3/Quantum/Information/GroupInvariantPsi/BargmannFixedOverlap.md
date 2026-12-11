@@ -58,7 +58,7 @@ A first edge u is possible exactly when 0≤u≤1, u≤S, x≤1 and 4w≤u(S−u
 
 For u>0 the cubic inequality is the quadratic discriminant condition. The sum is nonnegative and at most two, and (1−v)(1−t)=((x−u)²+y²)/u. These inequalities keep both roots in the edge interval. The zero-edge realization follows from the labeled fiber.
 
-Zhang, Section 6.2, Equation (6.7), gives the cubic governing the conditional ellipse. The present criterion includes the orthogonal and coincident cases and the real-part guard.
+In Section 6.2, Zhang gives the conditional ellipse in Equation (6.7) and rewrites it as a cubic inequality in the squared overlap immediately afterward. The present criterion includes the orthogonal and coincident cases and the real-part guard.
 
 **Theorem 1.5 (Unique interval endpoints).**
 

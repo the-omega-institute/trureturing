@@ -14,9 +14,10 @@ doi: 10.48550/arXiv.2610.25196
 
 # Conditional support of the three-state Bargmann invariant
 
-Section 6.2 introduces the conditional ellipse for the oriented trace at a fixed
-first squared overlap. Equation (6.7) rewrites the ellipse boundary as a cubic in
-that overlap. Proposition 6.2 describes the union of the ellipses. The proof of
+In Section 6.2, Equation (6.7) gives the conditional ellipse for the oriented
+trace at a fixed first squared overlap $0<u<1$. The algebra immediately
+following it gives the equivalent cubic inequality in $u$.
+Proposition 6.2 describes the union of the ellipses. The proof of
 Theorem 6.3 uses the interval between the two relevant roots for nonzero trace in
 the interior of the support.
 
