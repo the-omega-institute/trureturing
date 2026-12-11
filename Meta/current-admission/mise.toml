@@ -1,18 +1,18 @@
-# Source 5f0128c49948ccde6eec61c7783f091a69dada7b
+# Source e942e28bfbe8f1fd73209e0b2ce55e198bbc9c32
 [tools."http:trureturing-admission"]
-version = "0.1.0-alpha.34.pr.164"
+version = "0.1.0-alpha.37.pr.381"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.34.pr.164/trureturing-admission-linux-aarch64.tar.gz"
-checksum = "sha256:39787b3eb4da26659e42eaa0cd1e63f38fbbb39d3af08dec583be867f8afbcca"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.37.pr.381/trureturing-admission-linux-aarch64.tar.gz"
+checksum = "sha256:00d89f7dd427a785882c728945dff5281873569b9a70b40d4aab91f5f4a24739"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.34.pr.164/trureturing-admission-linux-x86_64.tar.gz"
-checksum = "sha256:6c3e061870800056c294ebfdf7b0f8d6777257d2745482882a12ba33b620948b"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.37.pr.381/trureturing-admission-linux-x86_64.tar.gz"
+checksum = "sha256:e7147511470ed6a655c1cdcab468e4450c51d009171a569924f8e662ca31e197"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.34.pr.164/trureturing-admission-macos-aarch64.tar.gz"
-checksum = "sha256:859cd4f8b0968cc0012a9e74b9f5525f85219b6af27425cc28f07921a9985652"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.37.pr.381/trureturing-admission-macos-aarch64.tar.gz"
+checksum = "sha256:8244cc344c386b7039f3e33a733e832a7eab5359af21507950e7f7b2265a610b"
 
 [vars]
 filemap_yaml_subset_parser_sha256 = "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
