@@ -96,7 +96,8 @@ theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
   have e2 : ((2 : ℚ⟮(1 / 2 : ℝ)⟯) : ℝ) = 2 := by
     change algebraMap ℚ⟮(1 / 2 : ℝ)⟯ ℝ 2 = 2
     rw [map_ofNat]
-  have hpre : ∀ m < 1, (pairStep (1 / 2 : ℝ) (upIncl.{u} (1 / 2) (AdjoinSimple.gen ℚ (1 / 2 : ℝ))))^[m]
+  have hpre : ∀ m < 1,
+      (pairStep (1 / 2 : ℝ) (upIncl.{u} (1 / 2) (AdjoinSimple.gen ℚ (1 / 2 : ℝ))))^[m]
       (rejected.readout () ⟨1 / 2, ULift.{u} ℝ, inferInstance, upIncl.{u} (1 / 2)⟩ 2) ≠ (2, 2) := by
     intro m hm
     obtain rfl : m = 0 := by omega
@@ -215,7 +216,8 @@ theorem rejected_law : ¬ arena.{u}.Law startRejected := by
   intro h
   have hg : upIncl.{u} 0 (AdjoinSimple.gen ℚ (0 : ℝ)) = 0 := by
     rw [upIncl_gen]; rfl
-  have hh : ∀ s ∈ posSet.{u}, (upIncl.{u} 0 (AdjoinSimple.gen ℚ (0 : ℝ)))⁻¹ * s + 2 ∈ posSet.{u} := by
+  have hh : ∀ s ∈ posSet.{u},
+      (upIncl.{u} 0 (AdjoinSimple.gen ℚ (0 : ℝ)))⁻¹ * s + 2 ∈ posSet.{u} := by
     intro s _
     rw [hg, inv_zero, zero_mul, zero_add]
     exact two_mem_posSet
