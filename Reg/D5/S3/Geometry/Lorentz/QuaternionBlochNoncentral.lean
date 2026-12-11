@@ -1,0 +1,150 @@
+import D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.UniverseSingleReadout
+
+/-! Source registration of the ordered, normalized Bloch action on an input state. -/
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Geometry.Hyperbolic.BlochBallKleinModel (blochFilter)
+open _root_.D5.S3.Geometry.Lorentz.QuaternionBlochCenter (BlochVec spinFilter xyz)
+open _root_.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+open _root_.D5.S3.Quantum.Information.ActualPureQubitCostInfimum (bloch blochMatrix)
+open LeanInformationAudit
+open scoped Matrix Quaternion
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+
+noncomputable section
+
+private abbrev Parameters := Sigma (fun _ : ℍ[ℝ] => ℍ[ℝ])
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Parameters (fun _ => BlochVec)
+    (fun _ => BlochVec)
+
+private def actual : Realization signature :=
+  realize signature (fun _ p x => blochFilter (spinFilter p.1 * spinFilter p.2) x)
+    (fun e => nomatch e)
+
+private def reversed : Realization signature :=
+  realize signature (fun _ p x => blochFilter (spinFilter p.2 * spinFilter p.1) x)
+    (fun e => nomatch e)
+
+private def law (R : Realization signature) : Prop :=
+  ∀ (w₁ w₂ : ℍ[ℝ]) (x : BlochVec),
+    w₁.re = 0 → w₂.re = 0 → 1 - w₁ * w₂ ≠ 0 → ‖x‖ ≤ 1 →
+    0 < (Matrix.trace ((spinFilter w₁ * spinFilter w₂) * blochMatrix 1 x *
+      (spinFilter w₁ * spinFilter w₂)ᴴ)).re →
+    let c := 1 - w₁ * w₂
+    let m := (w₁ + w₂) * c⁻¹
+    let z := rotate c x
+    R.readout () ⟨w₁, w₂⟩ x = (denominator m z)⁻¹ • numerator m z
+
+private abbrev arena : Arena := ⟨signature, law⟩
+
+private def halfI : ℍ[ℝ] := ⟨0, 1 / 2, 0, 0⟩
+private def halfJ : ℍ[ℝ] := ⟨0, 0, 1 / 2, 0⟩
+private def xPlus : BlochVec := WithLp.toLp 2 ![1 / 2, 0, 1 / 3]
+private def xMinus : BlochVec := WithLp.toLp 2 ![1 / 2, 0, -(1 / 3)]
+
+private theorem coefficient_ne : 1 - halfI * halfJ ≠ 0 := by
+  intro he
+  have hr := congrArg (fun q : ℍ[ℝ] => q.re) he
+  norm_num [halfI, halfJ, Quaternion.re_mul] at hr
+
+private theorem ball_plus : ‖xPlus‖ ≤ 1 := by
+  have hn : ‖xPlus‖ ^ 2 = 13 / 36 := by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    norm_num [xPlus, Fin.sum_univ_three]
+  nlinarith [norm_nonneg xPlus]
+
+private theorem trace_plus : 0 < (Matrix.trace ((spinFilter halfI * spinFilter halfJ) *
+    blochMatrix 1 xPlus * (spinFilter halfI * spinFilter halfJ)ᴴ)).re := by
+  norm_num [Matrix.trace, spinFilter, blochMatrix, xyz, halfI, halfJ, xPlus,
+    Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply, Complex.div_re,
+    Complex.div_im, Complex.normSq]
+
+private theorem actual_z : (actual.readout () ⟨halfI, halfJ⟩ xPlus) 2 = 3 / 31 := by
+  change (blochFilter (spinFilter halfI * spinFilter halfJ) xPlus) 2 = _
+  norm_num [blochFilter, bloch, Matrix.trace, spinFilter, blochMatrix, xyz, halfI, halfJ,
+    xPlus, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+    Complex.div_re, Complex.div_im, Complex.normSq]
+
+private theorem reversed_z : (reversed.readout () ⟨halfI, halfJ⟩ xPlus) 2 = 3 / 35 := by
+  change (blochFilter (spinFilter halfJ * spinFilter halfI) xPlus) 2 = _
+  norm_num [blochFilter, bloch, Matrix.trace, spinFilter, blochMatrix, xyz, halfI, halfJ,
+    xPlus, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+    Complex.div_re, Complex.div_im, Complex.normSq]
+
+private theorem minus_z : (actual.readout () ⟨halfI, halfJ⟩ xMinus) 2 = -(3 / 31) := by
+  change (blochFilter (spinFilter halfI * spinFilter halfJ) xMinus) 2 = _
+  norm_num [blochFilter, bloch, Matrix.trace, spinFilter, blochMatrix, xyz, halfI, halfJ,
+    xMinus, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+    Complex.div_re, Complex.div_im, Complex.normSq]
+
+private theorem reversed_fails : ¬ arena.Law reversed := by
+  intro hlaw
+  have ht := hlaw halfI halfJ xPlus rfl rfl coefficient_ne ball_plus trace_plus
+  have hactual : arena.Law actual := outgoing_on_input
+  have ha := hactual halfI halfJ xPlus rfl rfl coefficient_ne ball_plus trace_plus
+  have hz := congrArg (fun v : BlochVec => v 2) (ht.trans ha.symm)
+  rw [reversed_z, actual_z] at hz
+  norm_num at hz
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro r
+  cases r
+  refine ⟨⟨halfI, halfJ⟩, xPlus, xMinus, ?_⟩
+  intro he
+  have hz := congrArg (fun v : BlochVec => v 2) he
+  rw [actual_z, minus_z] at hz
+  norm_num at hz
+
+def noncentralSource : Registration arena (type_of% outgoing_on_input) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨outgoing_on_input, reversed, reversed_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity law actual reversed
+    reversed_fails
+  dependence := dependence
+
+def noncentralRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    outgoing_on_input (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.outgoing_on_input.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.noncentralSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨noncentralSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ p x => blochFilter (spinFilter p.1 * spinFilter p.2) x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
+end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
