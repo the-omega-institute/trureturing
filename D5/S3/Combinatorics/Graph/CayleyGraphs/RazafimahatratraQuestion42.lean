@@ -6,10 +6,21 @@
    utility: none
    digest: Zero is an eigenvalue of the Section 2 PSL₂ Cayley digraph in odd characteristic. -/
 
+/-
+result:
+  proof_shape: content
+  escape_witness: none
+  admission_basis: open-problem-resolution (#43332; Proved)
+  Direct frozen dependencies: none.
+-/
+
 import D5.S3.Combinatorics.Graph.CayleyGraphs.FixedPointKernel
 import Mathlib.LinearAlgebra.Projectivization.Action
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
 import Mathlib.Tactic.Group
+
+/-! Zero is an eigenvalue of the Cayley digraph defined in Section 2 of
+Razafimahatratra, arXiv:2612.10138v1, answering the first clause of Question 4.2. -/
 
 set_option autoImplicit false
 

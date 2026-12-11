@@ -6,9 +6,23 @@
    utility: none
    digest: Unique fixed points in a doubly transitive action force a Cayley adjacency kernel. -/
 
+/-
+proof_shape: content
+escape_witness: none
+admission_basis: open-problem-resolution (#43332; Proved)
+The theorem is the reusable fixed-point mechanism consumed by the Question 4.2 endpoint.
+-/
+
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Group
+import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.EquivFin
+
+/-! The outgoing Cayley adjacency factors through a constant-entry permutation sum
+on the pullbacks used in the kernel construction. -/
 
 set_option autoImplicit false
 
