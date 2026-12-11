@@ -224,6 +224,9 @@ domains:
   QuantumContext:
     stratum: S3
     definition: Finite-dimensional quantum contextuality witnesses and context-dependent quantities.
+  QuantumGeometry:
+    stratum: S3
+    definition: Geometry of finite-dimensional quantum states, including squared overlaps, Bargmann invariants, and geometric phases.
   QuantumRouting:
     stratum: S3
     definition: Quantum memory address routing and coherent lookup circuits.
