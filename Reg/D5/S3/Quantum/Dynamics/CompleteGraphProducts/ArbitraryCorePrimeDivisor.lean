@@ -32,7 +32,7 @@ private theorem dependence : ObservationalDependence signature actual :=
 private abbrev coreArena : Arena where
   signature := signature
   Law R := ∀ {p : ℕ} [Fact p.Prime] (core bs : List ℕ),
-    (∀ a ∈ core, 2 ≤ a) → (∀ b ∈ bs, 2 ≤ b) → core ++ bs ≠ [] → (∀ b ∈ bs, p ∣ b) →
+    (∀ a ∈ core, 2 ≤ a) → (∀ b ∈ bs, 2 ≤ b) → (∀ b ∈ bs, p ∣ b) →
     IsCoprime ((listNumerator core).map (Int.castRingHom (ZMod p)))
       ((listNumerator core).reverse.map (Int.castRingHom (ZMod p))) →
     ∃ C : ℝ, 0 < C ∧ ∀ (a : ℕ) (rest : List ℕ), (rest ++ [a]).Perm (core ++ bs) →
@@ -45,7 +45,7 @@ private theorem core_erased_fails : ¬ coreArena.Law erased := by
       ((listNumerator []).reverse.map (Int.castRingHom (ZMod 2))) := by
     rw [listNumerator, reverse_X_pow_int, Polynomial.map_one]
     exact isCoprime_one_right
-  obtain ⟨C, hC, hfloor⟩ := h (p := 2) [] [2] (by simp) (by simp) (by simp) (by simp) hcop
+  obtain ⟨C, hC, hfloor⟩ := h (p := 2) [] [2] (by simp) (by simp) (by simp) hcop
   exact hC.not_ge (hfloor 2 [] (List.Perm.refl _) (0 : Fin 3) 0)
 
 def coreFamily : Registration coreArena (type_of% @productGraph_floor_of_coprime_core) where
@@ -77,11 +77,11 @@ def coreAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.Dynamics.CompleteGraphProducts.ArbitraryCorePrimeDivisor
     definition := none
-    coordinates := #[10, 11, 13]
+    coordinates := #[9, 10, 12]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 14
+      stateBinder := 13
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

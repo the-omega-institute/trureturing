@@ -44,18 +44,21 @@ private theorem coprime_divisible_prefix {p : ℕ} [Fact p.Prime] (core bs : Lis
     exact (ih htail hdivTail).map (expand (ZMod p) b).toRingHom
 
 /-- The one positive bound applies to every ordering, every vertex, and every
-real time. A graph ordering is represented by its nonempty list `rest ++ [a]`. -/
+real time. A graph ordering is represented by `rest ++ [a]`, so the bound is
+vacuous when the combined list is empty. -/
 theorem productGraph_floor_of_coprime_core {p : ℕ} [Fact p.Prime] (core bs : List ℕ)
     (hcore : ∀ a ∈ core, 2 ≤ a) (hprefix : ∀ b ∈ bs, 2 ≤ b)
-    (hne : core ++ bs ≠ [])
     (hdiv : ∀ b ∈ bs, p ∣ b)
     (hcop : IsCoprime ((listNumerator core).map (Int.castRingHom (ZMod p)))
       ((listNumerator core).reverse.map (Int.castRingHom (ZMod p)))) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : ℕ) (rest : List ℕ), (rest ++ [a]).Perm (core ++ bs) →
       ∀ (u : productVertex a rest) (t : ℝ), C ≤ ‖amplitude (productGraph a rest) u t‖ := by
+  obtain hnil | ⟨rest₀, a₀, hrep⟩ := List.eq_nil_or_concat' (core ++ bs)
+  · refine ⟨1, zero_lt_one, fun a rest hperm => ?_⟩
+    have hlength := hperm.length_eq
+    simp [hnil] at hlength
   have hcombined : ∀ b ∈ bs ++ core, 2 ≤ b :=
     List.forall_mem_append.mpr ⟨hprefix, hcore⟩
-  obtain ⟨rest₀, a₀, hrep⟩ := (List.eq_nil_or_concat' (core ++ bs)).resolve_left hne
   have hperm₀ : (rest₀ ++ [a₀]).Perm (bs ++ core) := hrep ▸ List.perm_append_comm
   have hnonzero (t : ℝ) : listSpectrum (rest₀ ++ [a₀]) t ≠ 0 := by
     rw [listSpectrum_perm hperm₀]
@@ -126,7 +129,7 @@ theorem two_triangles_prime_extension_floor {p : ℕ} [Fact p.Prime] (bs : List 
     (hprefix : ∀ b ∈ bs, 2 ≤ b) (hdiv : ∀ b ∈ bs, p ∣ b) (hp3 : p ≠ 3) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : ℕ) (rest : List ℕ), (rest ++ [a]).Perm ([2, 2] ++ bs) →
       ∀ (u : productVertex a rest) (t : ℝ), C ≤ ‖amplitude (productGraph a rest) u t‖ :=
-  productGraph_floor_of_coprime_core [2, 2] bs (by simp) hprefix (by simp)
-    hdiv (two_triangles_coprime hp3)
+  productGraph_floor_of_coprime_core [2, 2] bs (by simp) hprefix hdiv
+    (two_triangles_coprime hp3)
 
 end D5.S3.Quantum.Dynamics.CompleteGraphProducts.ArbitraryCorePrimeDivisor

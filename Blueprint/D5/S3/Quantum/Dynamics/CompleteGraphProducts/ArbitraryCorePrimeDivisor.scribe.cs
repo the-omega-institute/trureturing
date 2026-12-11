@@ -25,6 +25,8 @@ internal sealed class ArbitraryCorePrimeDivisorDocument : IScribeDocumentDefinit
                 StatementSource.FromAuthor(CoreStatement()),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/CayleyGrowth/meaghermonterdenguyen2026sedentary")),
                 Blocks(
+                    Paragraph(Text("When E and B are both empty, no list ending in [a] permutes their concatenation. "
+                        + "Any positive bound then satisfies the same implication.")),
                     Paragraph(Text("At a shifted order b divisible by p, the numerator recurrence reduces to substitution "
                         + "of X^b for X. Monicity and the degree bound for the other term give the same substitution for "
                         + "the reciprocal. Applying each substitution to a Bézout identity transports coprimality from "
@@ -57,7 +59,6 @@ internal sealed class ArbitraryCorePrimeDivisorDocument : IScribeDocumentDefinit
         F.Comma, F.Sp, Par(F.Seq(
             Call("Prime", F.Id("p")), F.Sp, F.Land, F.Sp,
             Orders(F.Id("E")), F.Sp, F.Land, F.Sp, Orders(F.Id("B")), F.Sp, F.Land, F.Sp,
-            Call("Append", F.Id("E"), F.Id("B")), F.Sp, F.Neq, F.Sp, EmptyList(), F.Sp, F.Land, F.Sp,
             DivisibleExtension(), F.Sp, F.Land, F.Sp,
             Call("IsCoprime", Call("Red", F.Id("p"), Call("P", F.Id("E"))),
                 Call("Red", F.Id("p"), Call("Rev", Call("P", F.Id("E"))))))),
@@ -95,7 +96,6 @@ internal sealed class ArbitraryCorePrimeDivisorDocument : IScribeDocumentDefinit
             F.Id("C"), F.Sp, F.Le, F.Sp,
             new Formula.Norm(Call("A", Call("G", F.Id("a"), F.Id("L")), F.Id("u"), F.Id("t"))))));
 
-    private static Formula EmptyList() => F.Seq(F.OpenBracket, F.CloseBracket);
     private static Formula ListDomain() => Call("List", Domain("N"));
     private static Formula Domain(string name) => F.Seq(F.Mathbb, F.Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] args) =>
