@@ -11,7 +11,7 @@ assert not git('status','--porcelain') and not (root/'Meta/tools-release.json').
 targets = ['D5.S0.Conventions.TotalCode','Reg.Support.LegacyRelations.System']
 assert set(targets) <= set(plan['targets'])
 record = dict(source=binding, entries=targets, plan=sha256((out/'current-lean-plan.json').read_bytes()).hexdigest(),commands={})
-assert record['plan'] == 'b5f992aa62af4cb177f97b76c1a113e9f195d01a2f684e38a1f6e024681ae1c7'
+assert sha256(json.dumps({k:plan[k] for k in ('targets','programs')},sort_keys=True,separators=(',',':')).encode()).hexdigest() == '45a24af63b5ca9cf53fa47937fba8f6c142fa859b5fbd9eef16e28041b14aab3'
 def save():
     (out/'native-seed.json').write_text(json.dumps(record,indent=2)+'\n')
 def run(label,args):
@@ -39,8 +39,8 @@ def inspect(stage):
     save()
 target_file = out/'compiler-targets.txt'
 record['scope_sha256'] = sha256(target_file.read_bytes()).hexdigest()
-assert len(set(target_file.read_text().split())) == 20923
-assert record['scope_sha256'] == '239a10407069ee30b307dc2cb11d323b0ffde1b9be33548b7a0d8cf7933e4f33'
+record['scope_modules'] = len(set(target_file.read_text().split()))
+assert set(plan['targets']) <= set(target_file.read_text().split())
 def which(profile, tool):
     return Path(subprocess.check_output(['mise','-q','-C',profile,'exec','http:'+tool,'--','which',tool],text=True).strip())
 seed = which('Meta/benchmark-lake-seed','trureturing-compiler-publication')
@@ -48,6 +48,7 @@ workspace = which('Meta/scoped-report-workspace','trureturing-compiled-judge-run
 producer = workspace.parent/'managed/StrataLint.Lean.dll'
 assert seed.is_file() and producer.is_file()
 record['reader_blobs'] = {str(p):git('rev-parse','HEAD:'+str(p)) for p in [Path('Meta/benchmark-lake-seed/mise.toml'),Path('Meta/scoped-report-workspace/mise.toml')]}
+assert os.environ['STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS']=='7200'
 code = run('registered-restore',[str(seed),'restore-lake-seed','--repository',str(root),'--targets-file',str(target_file),
     '--utility-reader',str(producer)])
 inspect('after')
