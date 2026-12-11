@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: If c t^n = sum_{i<n} a_i t^i with c nonzero, a_i >= 0 and t > 0, then every complex z with the same relation has |z| <= t, with z = t when |z| = t and a_{n-1} > 0. For an algebraic integer lam in (0, 1) a run of j >= 1 corner steps of the mirror-line reading never joins two rationals. If a positive algebraic integer lam satisfies x (rho + 2 sum_{i<j} lam^(i+1) + 3 lam^(j+1)) = 2 lam^j with rational x and rho >= 0, in particular if a rational start reaches a rational after one corner step, one central step and a run of corner steps, then Q(lam) has a real embedding sigma with lam sigma(lam) >= 1 and every other conjugate of lam has modulus less than lam. -/
+   digest: If c t^n = sum_{i<n} a_i t^i with c nonzero, a_i >= 0 and t > 0, then every complex z with the same relation has |z| <= t, with z = t when |z| = t and a_{n-1} > 0. For an algebraic integer lam in (0, 1) a run of j >= 1 corner steps of the mirror-line reading never joins two rationals. If a positive algebraic integer lam satisfies x (rho + 2 sum_{i<j} lam^(i+1) + 3 lam^(j+1)) = 2 lam^j with rational x and rho >= 0, or a nonzero algebraic integer lam takes a rational start above 2 to a rational by one corner step, one further step and a run of corner steps, then Q(lam) has a real embedding sigma with lam sigma(lam) >= 1 and every other conjugate of lam is sigma(lam), lam or of modulus less than lam. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
@@ -20,8 +20,8 @@ The mirror-line reading `mirrorStep lam` of `MirrorLineAddress` sends `t > 2` to
 `c t ^ n = ∑ i < n, a i t ^ i`, then `c > 0`, and every complex `z` with
 `c z ^ n = ∑ i < n, a i z ^ i` satisfies `‖z‖ ≤ t`: for `s = ‖z‖ > t` the triangle inequality gives
 `c s ^ n ≤ ∑ a i s ^ i`, while `s ^ i t ^ n < t ^ i s ^ n` for `i < n` gives the reverse strict
-inequality. When `‖z‖ = t` and `a (n - 1) > 0`, multiplying the relation by `conj z ^ n` and taking
-real parts forces equality term by term, and the term `i = n - 1` gives `z = t`.
+inequality. When `‖z‖ = t > 0` and `a (n - 1) > 0`, multiplying the relation by `conj z ^ n` and
+taking real parts forces equality term by term, and the term `i = n - 1` gives `z = t`.
 
 **Runs of corner steps.** After `j` corner steps a start `u` is at
 `lam ^ j u - 2 ∑ i < j, lam ^ (i + 1)`. For rational `r`, `ρ ≥ 0`, `r ≠ 2` and `j ≥ 1` the
@@ -30,14 +30,16 @@ relation `lam ^ j r - 2 ∑ i < j, lam ^ (i + 1) = ρ` has one sign change, and 
 `lam`. When `lam` is an algebraic integer in `(0, 1)`, Kronecker's theorem then excludes the
 relation, so a run of corner steps from a rational start never ends at a rational.
 
-**Corner, central, corner run.** The key relation
+**One corner step, one further step, a corner run.** The key relation
 `x (ρ + 2 ∑ i < j, y ^ (i + 1) + 3 y ^ (j + 1)) = 2 y ^ j` factors as `(y - b)` times a polynomial
 with one sign change at each of its positive roots `b`. Hence, for `lam > 0` and `ρ ≥ 0`, it has a
 real root `β ≥ lam` such that each complex root is `β`, `lam` or of modulus less than `lam`. When
 `lam` is an algebraic integer and `x`, `ρ` are rational, the norm of `lam` is a nonzero integer,
 so the product of the moduli of the conjugates is at least `1`; this gives a real embedding `σ`
 with `lam * σ lam ≥ 1`. A rational start that reaches a rational after one corner step, one central
-step and `k` corner steps yields the key relation, or `lam` rational when `k = 0`.
+step and `k` corner steps yields the key relation, or `lam` rational when `k = 0`. If the second
+step is a corner step too, the whole run consists of corner steps, and the corner-run bound applies
+for `lam ≥ 1`; a negative `lam` sends the start below `-1` in two steps, so `k = 0`.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorCornerBlocks
@@ -59,6 +61,18 @@ private theorem pow_cross_lt {s t : ℝ} (ht : 0 < t) (hts : t < s) {i n : ℕ} 
     _ < (s ^ i * t ^ i) * s ^ (k + 1) := mul_lt_mul_of_pos_left hk hpos
     _ = t ^ i * (s ^ i * s ^ (k + 1)) := by ring
 
+/-- The triangle inequality for a root of `c z ^ n = ∑ i < n, a i z ^ i` with `c, a i ≥ 0`. -/
+private theorem norm_sum_ineq {c : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ} (hc : 0 ≤ c)
+    (ha : ∀ i < n, 0 ≤ a i)
+    (hz : (c : ℂ) * z ^ n = ∑ i ∈ range n, (a i : ℂ) * z ^ i) :
+    c * ‖z‖ ^ n ≤ ∑ i ∈ range n, a i * ‖z‖ ^ i := by
+  have := congrArg norm hz
+  rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hc] at this
+  rw [this]
+  refine (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun i hi => ?_))
+  rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (ha i (mem_range.1 hi))]
+
+
 /-- Let `c ≠ 0`, `a i ≥ 0` for `i < n` and `t > 0` with `c t ^ n = ∑ i < n, a i t ^ i`. Then every
 complex `z` with `c z ^ n = ∑ i < n, a i z ^ i` has `‖z‖ ≤ t`. -/
 theorem norm_le_of_dominant_root {c t : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ}
@@ -76,12 +90,7 @@ theorem norm_le_of_dominant_root {c t : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : �
   push Not at hlt
   set s := ‖z‖ with hs
   have hs0 : 0 < s := ht.trans hlt
-  have h1 : c * s ^ n ≤ ∑ i ∈ range n, a i * s ^ i := by
-    have := congrArg norm hz
-    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hc0.le] at this
-    rw [this]
-    refine (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun i hi => ?_))
-    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (ha i (mem_range.1 hi))]
+  have h1 : c * s ^ n ≤ ∑ i ∈ range n, a i * s ^ i := norm_sum_ineq hc0.le ha hz
   by_cases hpos : ∃ i < n, 0 < a i
   · obtain ⟨k, hk, hak⟩ := hpos
     have h2 : t ^ n * ∑ i ∈ range n, a i * s ^ i < s ^ n * ∑ i ∈ range n, a i * t ^ i := by
@@ -107,13 +116,16 @@ theorem norm_le_of_dominant_root {c t : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : �
     have : 0 < c * t ^ n := by positivity
     linarith
 
-/-- Let `a i ≥ 0` for `i < n`, `t > 0` with `c t ^ n = ∑ i < n, a i t ^ i`, `1 ≤ n` and
-`a (n - 1) > 0`. Then a complex `z` with `c z ^ n = ∑ i < n, a i z ^ i` and `‖z‖ = t` is `t`. -/
+/-- Let `a i ≥ 0` for `i < n`, `c t ^ n = ∑ i < n, a i t ^ i`, `1 ≤ n` and `a (n - 1) > 0`. Then
+a complex `z` with `c z ^ n = ∑ i < n, a i z ^ i` and `‖z‖ = t` is `t`. -/
 theorem eq_of_dominant_root_of_norm_eq {c t : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ}
-    (ha : ∀ i < n, 0 ≤ a i) (ht : 0 < t)
+    (ha : ∀ i < n, 0 ≤ a i)
     (hreal : c * t ^ n = ∑ i ∈ range n, a i * t ^ i)
     (hz : (c : ℂ) * z ^ n = ∑ i ∈ range n, (a i : ℂ) * z ^ i)
     (hn : 1 ≤ n) (hlast : 0 < a (n - 1)) (hnorm : ‖z‖ = t) : z = (t : ℂ) := by
+  rcases (show (0 : ℝ) ≤ t from hnorm ▸ norm_nonneg z).lt_or_eq with ht | ht
+  swap
+  · rw [norm_eq_zero.1 (hnorm.trans ht.symm), ← ht, Complex.ofReal_zero]
   set Z := (starRingEnd ℂ) z with hZ
   have hzZ : z * Z = ((t ^ 2 : ℝ) : ℂ) := by
     rw [hZ, Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm]
@@ -174,6 +186,16 @@ private theorem iterate_corner_closed (lam u : ℝ) : ∀ j : ℕ,
     simp only [mirrorStep, h2, ite_true]
     ring
 
+/-- The coefficients `ρ, 2, 2, …` of the corner relation read as a polynomial identity. -/
+private noncomputable def cornerCoef (ρ : ℝ) (i : ℕ) : ℝ := if i = 0 then ρ else 2
+
+private theorem cornerCoef_zero (ρ : ℝ) : cornerCoef ρ 0 = ρ := by simp [cornerCoef]
+
+private theorem cornerCoef_succ (ρ : ℝ) (i : ℕ) : cornerCoef ρ (i + 1) = 2 := by simp [cornerCoef]
+
+private theorem cornerCoef_nonneg {ρ : ℝ} (hρ : 0 ≤ ρ) (i : ℕ) : 0 ≤ cornerCoef ρ i := by
+  unfold cornerCoef; split_ifs <;> linarith
+
 /-- For `j = m + 1` the corner relation is a polynomial identity with one sign change. -/
 private theorem corner_rel_iff {R : Type*} [CommRing R] (y r ρ : R) (b : ℕ → R) (h0 : b 0 = ρ)
     (hs : ∀ i, b (i + 1) = 2) (m : ℕ) :
@@ -193,12 +215,11 @@ theorem corner_relation_conj {lam : ℝ} (hlam : 0 < lam) {j : ℕ} (hj : 1 ≤ 
     (τ : ℚ⟮lam⟯ →+* ℂ) :
     τ (AdjoinSimple.gen ℚ lam) = (lam : ℂ) ∨ ‖τ (AdjoinSimple.gen ℚ lam)‖ < lam := by
   obtain ⟨m, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by omega⟩
-  set a : ℕ → ℝ := fun i => if i = 0 then (ρ : ℝ) else 2 with ha_def
-  have ha0 : a 0 = ρ := by simp [a]
-  have has : ∀ i, a (i + 1) = 2 := fun i => by simp [a]
+  set a := cornerCoef (ρ : ℝ) with ha_def
+  have ha0 : a 0 = ρ := cornerCoef_zero _
+  have has : ∀ i, a (i + 1) = 2 := cornerCoef_succ _
   have hρ' : (0 : ℝ) ≤ ρ := by exact_mod_cast hρ
-  have hanonneg : ∀ i < m + 1, 0 ≤ a i := fun i _ => by
-    simp only [a]; split_ifs <;> linarith
+  have hanonneg : ∀ i < m + 1, 0 ≤ a i := fun i _ => cornerCoef_nonneg hρ' i
   have hreal := (corner_rel_iff lam (r : ℝ) ρ a ha0 has m).1 h
   have hsum0 : 0 ≤ ∑ i ∈ range (m + 1), a i * lam ^ i :=
     sum_nonneg fun i hi => mul_nonneg (hanonneg i (mem_range.1 hi)) (by positivity)
@@ -218,14 +239,14 @@ theorem corner_relation_conj {lam : ℝ} (hlam : 0 < lam) {j : ℕ} (hj : 1 ≤ 
   have hC := congrArg τ hK
   simp only [map_sub, map_mul, map_pow, map_sum, map_ratCast, map_ofNat] at hC
   have hz := (corner_rel_iff (τ g) (r : ℂ) (ρ : ℂ) (fun i => ((a i : ℝ) : ℂ))
-    (by simp [a]) (fun i => by simp [a]) m).1 hC
+    (by simp [ha0]) (fun i => by simp [has]) m).1 hC
   have hz' : (((r : ℝ) - 2 : ℝ) : ℂ) * τ g ^ (m + 1) =
       ∑ i ∈ range (m + 1), (a i : ℂ) * τ g ^ i := by
     rw [← hz]; push_cast; ring
   rcases (norm_le_of_dominant_root hc.ne' hanonneg hlam hreal hz').lt_or_eq with hlt | heq
   · exact Or.inr hlt
   · left
-    refine eq_of_dominant_root_of_norm_eq hanonneg hlam hreal hz' (by omega) ?_ heq
+    refine eq_of_dominant_root_of_norm_eq hanonneg hreal hz' (by omega) ?_ heq
     simp only [Nat.add_sub_cancel]
     cases m with
     | zero =>
@@ -238,6 +259,16 @@ theorem corner_relation_conj {lam : ℝ} (hlam : 0 < lam) {j : ℕ} (hj : 1 ≤ 
         have := mul_pos hc (pow_pos hlam (0 + 1))
         linarith
     | succ k => rw [has]; norm_num
+
+/-- The generator of `ℚ⟮lam⟯` for a nonzero algebraic integer `lam` is a nonzero algebraic
+integer. -/
+private theorem gen_integral_ne_zero {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam : lam ≠ 0) :
+    IsIntegral ℤ (AdjoinSimple.gen ℚ lam) ∧ AdjoinSimple.gen ℚ lam ≠ 0 := by
+  refine ⟨(isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ ℚ⟮lam⟯ ℝ)
+    (algebraMap ℚ⟮lam⟯ ℝ).injective).1 ?_, fun h => hlam ?_⟩
+  · rw [IsScalarTower.coe_toAlgHom', AdjoinSimple.algebraMap_gen]
+    exact hint
+  · rw [← AdjoinSimple.algebraMap_gen ℚ lam, h, map_zero]
 
 /-- Let `lam` be an algebraic integer in `(0, 1)` and `r`, `ρ` rationals with `ρ ≥ 0`. Then
 `lam ^ j * r - 2 * ∑ i < j, lam ^ (i + 1) = ρ` holds exactly when `j = 0` and `r = ρ`, or `j = 1`,
@@ -256,13 +287,12 @@ theorem corner_relation_iff {lam : ℝ} (hint : IsIntegral ℤ lam) (h0 : 0 < la
     by_cases hr : r = 2
     · subst hr
       obtain ⟨m, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by omega⟩
-      set a : ℕ → ℝ := fun i => if i = 0 then (ρ : ℝ) else 2 with ha_def
-      have ha0 : a 0 = ρ := by simp [a]
-      have has : ∀ i, a (i + 1) = 2 := fun i => by simp [a]
+      set a := cornerCoef (ρ : ℝ) with ha_def
+      have ha0 : a 0 = ρ := cornerCoef_zero _
+      have has : ∀ i, a (i + 1) = 2 := cornerCoef_succ _
       have hρ' : (0 : ℝ) ≤ ρ := by exact_mod_cast hρ
-      have hanonneg : ∀ i ∈ range (m + 1), 0 ≤ a i * lam ^ i := fun i _ => by
-        apply mul_nonneg _ (by positivity)
-        simp only [a]; split_ifs <;> linarith
+      have hanonneg : ∀ i ∈ range (m + 1), 0 ≤ a i * lam ^ i := fun i _ =>
+        mul_nonneg (cornerCoef_nonneg hρ' i) (by positivity)
       have hreal := (corner_rel_iff lam ((2 : ℚ) : ℝ) ρ a ha0 has m).1 h
       have hl : (((2 : ℚ) : ℝ) - 2) * lam ^ (m + 1) = 0 := by push_cast; ring
       rw [hl] at hreal
@@ -284,14 +314,7 @@ theorem corner_relation_iff {lam : ℝ} (hint : IsIntegral ℤ lam) (h0 : 0 < la
       have hQ : IsIntegral ℚ lam := hint.tower_top
       have : FiniteDimensional ℚ ℚ⟮lam⟯ := adjoin.finiteDimensional hQ
       have : NumberField ℚ⟮lam⟯ := ⟨⟩
-      have hgi : IsIntegral ℤ g := by
-        rw [← isIntegral_algebraMap_iff (A := ℚ⟮lam⟯) (B := ℝ)]
-        rw [AdjoinSimple.algebraMap_gen]; exact hint
-      have hg0 : g ≠ 0 := by
-        intro hg
-        have := AdjoinSimple.algebraMap_gen ℚ lam
-        rw [show AdjoinSimple.gen ℚ lam = g from rfl, hg, map_zero] at this
-        linarith
+      obtain ⟨hgi, hg0⟩ := gen_integral_ne_zero hint h0.ne'
       have hnorm : ∀ φ : ℚ⟮lam⟯ →+* ℂ, ‖φ g‖ ≤ 1 := by
         intro φ
         rcases corner_relation_conj h0 hj hρ hr h φ with he | hlt
@@ -415,16 +438,6 @@ private theorem cofactor_root_R {x ρ b : ℝ} (hb : b ≠ 0) {j : ℕ}
     rw [hy, sub_self, mul_zero] at h
     linarith
 
-private theorem norm_sum_ineq {c : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ} (hc : 0 ≤ c)
-    (ha : ∀ i < n, 0 ≤ a i)
-    (hz : (c : ℂ) * z ^ n = ∑ i ∈ range n, (a i : ℂ) * z ^ i) :
-    c * ‖z‖ ^ n ≤ ∑ i ∈ range n, a i * ‖z‖ ^ i := by
-  have := congrArg norm hz
-  rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hc] at this
-  rw [this]
-  refine (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun i hi => ?_))
-  rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (ha i (mem_range.1 hi))]
-
 /-! ### The key relation: roots and conjugates -/
 
 /-- Let `lam > 0` and `ρ ≥ 0` be real with `x (ρ + 2 ∑ i < j, lam ^ (i + 1) + 3 lam ^ (j + 1)) =
@@ -475,7 +488,7 @@ theorem key_relation_roots {lam x ρ : ℝ} (hlam : 0 < lam) (hρ : 0 ≤ ρ) (j
     have hle := norm_le_of_dominant_root (by positivity) (ha t htpos) hlam hGl hG
     rcases hle.lt_or_eq with h | h
     · exact Or.inr (Or.inr h)
-    · exact Or.inr (Or.inl (eq_of_dominant_root_of_norm_eq (ha t htpos) hlam hGl
+    · exact Or.inr (Or.inl (eq_of_dominant_root_of_norm_eq (ha t htpos) hGl
         hG hj (coef_last_pos hx hρ htpos hj hdeg') h))
   · push Not at hcase
     refine ⟨lam, le_rfl, hkey, fun z hz => ?_⟩
@@ -521,7 +534,7 @@ theorem key_relation_roots {lam x ρ : ℝ} (hlam : 0 < lam) (hρ : 0 ≤ ρ) (j
       exact hcase t (lt_of_le_of_ne (hge.trans hts) (Ne.symm hne)) (by linarith)
     have hsl : s = lam := le_antisymm (htl ▸ hts) hge
     have hGl : 3 * x * lam ^ j = ∑ i ∈ range j, a i * lam ^ i := by rw [← htl]; linarith
-    exact hzl (eq_of_dominant_root_of_norm_eq (ha lam hlam) hlam hGl hG hj
+    exact hzl (eq_of_dominant_root_of_norm_eq (ha lam hlam) hGl hG hj
       (coef_last_pos hx hρ hlam hj hdeg') hsl)
 
 private theorem prod_le_one_factor {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℝ)
@@ -586,17 +599,7 @@ private theorem exists_real_emb {lam : ℝ} (hintQ : IsIntegral ℚ lam) {τ₀ 
 private theorem one_le_prod_norm {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam : lam ≠ 0)
     [NumberField ℚ⟮lam⟯] : 1 ≤ ∏ τ : ℚ⟮lam⟯ →+* ℂ, ‖τ (AdjoinSimple.gen ℚ lam)‖ := by
   set g := AdjoinSimple.gen ℚ lam
-  have hg : IsIntegral ℤ g := by
-    refine (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ ℚ⟮lam⟯ ℝ)
-      (algebraMap ℚ⟮lam⟯ ℝ).injective).1 ?_
-    rw [IsScalarTower.coe_toAlgHom', AdjoinSimple.algebraMap_gen]
-    exact hint
-  have hg0 : g ≠ 0 := by
-    intro h
-    apply hlam
-    rw [← AdjoinSimple.algebraMap_gen ℚ lam]
-    change algebraMap ℚ⟮lam⟯ ℝ g = 0
-    rw [h, map_zero]
+  obtain ⟨hg, hg0⟩ := gen_integral_ne_zero hint hlam
   obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_norm ℚ hg)
   have hN0 : Algebra.norm ℚ g ≠ 0 := Algebra.norm_ne_zero_iff.2 hg0
   have hm0 : m ≠ 0 := by
@@ -678,14 +681,10 @@ theorem key_relation_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam : 0 < la
       · exact Or.inr (Or.inl h)
       · exact Or.inr (Or.inr h)
 
-/-! ### Corner, central, corner run -/
+/-! ### One corner step, one further step, a corner run -/
 
-/-- Let `lam > 0` be an algebraic integer and `r`, `ρ` rationals with `2 < r` and
-`lam (r - 2) ≤ 2`, so that the orbit of `r` under `mirrorStep lam` starts with one corner step and
-one central step. If the next `k` points are above `2` and the point after `k + 2` steps is `ρ`,
-then `ℚ⟮lam⟯` has a real embedding `σ` with `1 ≤ lam * σ lam`, and every complex embedding sends
-`lam` to `σ lam`, to `lam`, or to a number of modulus less than `lam`. -/
-theorem corner_central_corner_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam : 0 < lam)
+/-- The case of a central second step: `lam * (r - 2) ≤ 2`. -/
+private theorem corner_central_run_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam : lam ≠ 0)
     {r ρ : ℚ} {k : ℕ} (hr : 2 < r) (hc : lam * ((r : ℝ) - 2) ≤ 2)
     (hrun : ∀ i < k, 2 < (mirrorStep lam)^[i + 2] (r : ℝ))
     (hend : (mirrorStep lam)^[k + 2] (r : ℝ) = (ρ : ℝ)) :
@@ -695,7 +694,7 @@ theorem corner_central_corner_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam
         τ (AdjoinSimple.gen ℚ lam) = (lam : ℂ) ∨ ‖τ (AdjoinSimple.gen ℚ lam)‖ < lam := by
   have hr' : (2 : ℝ) < r := by exact_mod_cast hr
   have hX : 0 < (r : ℝ) - 2 := by linarith
-  have hu : 0 < lam * ((r : ℝ) - 2) := mul_pos hlam hX
+  have hX' : (r : ℝ) - 2 ≠ 0 := hX.ne'
   have h2 : (mirrorStep lam)^[2] (r : ℝ) = 2 / (lam * ((r : ℝ) - 2)) - 1 := by
     rw [Function.iterate_succ_apply', Function.iterate_one, mirrorStep, mirrorStep,
       ite_eq_left_of_eq_true _ _ (eq_true hr'),
@@ -707,8 +706,8 @@ theorem corner_central_corner_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam
   | zero =>
     rw [zero_add, h2] at hend
     have hρ1 : (ρ : ℝ) + 1 ≠ 0 := by
-      rw [← hend]; have : 0 < 2 / (lam * ((r : ℝ) - 2)) := by positivity
-      linarith
+      rw [← hend, sub_add_cancel]
+      exact div_ne_zero two_ne_zero (mul_ne_zero hlam hX')
     have hq : lam = ((2 / ((r - 2) * (ρ + 1)) : ℚ) : ℝ) := by
       push_cast
       rw [← hend]
@@ -722,17 +721,24 @@ theorem corner_central_corner_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam
     obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.1 hqint
     have hlm : lam = (m : ℝ) := by
       rw [hq, ← hm, eq_intCast, Rat.cast_intCast]
-    have hm1 : (1 : ℝ) ≤ m := by
-      have : (0 : ℝ) < m := hlm ▸ hlam
-      exact_mod_cast (Int.cast_pos.1 this : 0 < m)
+    have hm0 : m ≠ 0 := by rintro rfl; exact hlam (by simp [hlm])
+    have hm1 : (1 : ℝ) ≤ (m : ℝ) * m := by
+      exact_mod_cast (by nlinarith [Int.one_le_abs hm0, abs_mul_abs_self m] : (1 : ℤ) ≤ m * m)
     have hι : algebraMap ℚ⟮lam⟯ ℝ (AdjoinSimple.gen ℚ lam) = lam :=
       AdjoinSimple.algebraMap_gen ℚ lam
     have hgm : AdjoinSimple.gen ℚ lam = (m : ℚ⟮lam⟯) := by
       apply (algebraMap ℚ⟮lam⟯ ℝ).injective
       rw [hι, map_intCast, hlm]
-    refine ⟨algebraMap ℚ⟮lam⟯ ℝ, by rw [hι]; nlinarith, fun τ => Or.inr (Or.inl ?_)⟩
+    refine ⟨algebraMap ℚ⟮lam⟯ ℝ, by rw [hι, hlm]; exact hm1, fun τ => Or.inr (Or.inl ?_)⟩
     rw [hgm, map_intCast, hlm, Complex.ofReal_intCast]
   | succ j =>
+    rcases lt_or_gt_of_ne hlam with hneg | hpos
+    · -- the second point is below `-1`, so no corner step follows
+      have h0 := hrun 0 (by omega)
+      rw [zero_add, h2] at h0
+      have : 2 / (lam * ((r : ℝ) - 2)) < 0 :=
+        div_neg_of_pos_of_neg two_pos (mul_neg_of_neg_of_pos hneg hX)
+      linarith
     have hrun' : ∀ i < j + 1, 2 < (mirrorStep lam)^[i] ((mirrorStep lam)^[2] (r : ℝ)) :=
       fun i hi => by rw [← hiter]; exact hrun i hi
     rw [hiter] at hend
@@ -749,6 +755,46 @@ theorem corner_central_corner_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam
       rw [hcl]
       field_simp
       ring
-    exact key_relation_conj hint hlam (by exact_mod_cast hρpos.le) j hkey
+    exact key_relation_conj hint hpos (by exact_mod_cast hρpos.le) j hkey
+
+/-- Let `lam ≠ 0` be an algebraic integer and `r`, `ρ` rationals with `2 < r`, so that the orbit
+of `r` under `mirrorStep lam` starts with a corner step. If the points after `2, …, k + 1` steps are
+above `2` and the point after `k + 2` steps is `ρ`, then `ℚ⟮lam⟯` has a real embedding `σ` with
+`1 ≤ lam * σ lam`, and every complex embedding sends `lam` to `σ lam`, to `lam`, or to a number of
+modulus less than `lam`. -/
+theorem corner_step_run_conj {lam : ℝ} (hint : IsIntegral ℤ lam) (hlam : lam ≠ 0)
+    {r ρ : ℚ} {k : ℕ} (hr : 2 < r)
+    (hrun : ∀ i < k, 2 < (mirrorStep lam)^[i + 2] (r : ℝ))
+    (hend : (mirrorStep lam)^[k + 2] (r : ℝ) = (ρ : ℝ)) :
+    ∃ σ : ℚ⟮lam⟯ →+* ℝ, 1 ≤ lam * σ (AdjoinSimple.gen ℚ lam) ∧
+      ∀ τ : ℚ⟮lam⟯ →+* ℂ,
+        τ (AdjoinSimple.gen ℚ lam) = ((σ (AdjoinSimple.gen ℚ lam) : ℝ) : ℂ) ∨
+        τ (AdjoinSimple.gen ℚ lam) = (lam : ℂ) ∨ ‖τ (AdjoinSimple.gen ℚ lam)‖ < lam := by
+  by_cases hc : lam * ((r : ℝ) - 2) ≤ 2
+  · exact corner_central_run_conj hint hlam hr hc hrun hend
+  push Not at hc -- the second step is a corner step too: the whole run consists of corner steps
+  have hr' : (2 : ℝ) < r := by exact_mod_cast hr
+  have hpos : 0 < lam := by nlinarith
+  have hrun' : ∀ i < k + 2, 2 < (mirrorStep lam)^[i] (r : ℝ) := by
+    intro i hi
+    rcases i with _ | _ | i
+    · exact hr'
+    · show 2 < mirrorStep lam (r : ℝ)
+      simp only [mirrorStep, hr', ite_true]; exact hc
+    · exact hrun i (by omega)
+  rcases lt_or_ge lam 1 with h1 | h1
+  · exact absurd ⟨ρ, hend.symm⟩ (corner_run_irrational hint hpos h1 r (by omega) hrun')
+  have hcl := iterate_corner_closed lam r (k + 2) hrun'
+  have hρpos : (0 : ℝ) < ρ := by
+    have h2 := hrun' (k + 1) (by omega)
+    rw [← hend, Function.iterate_succ_apply']
+    simp only [mirrorStep, h2, ite_true]
+    exact mul_pos hpos (by linarith)
+  rw [hend] at hcl
+  refine ⟨algebraMap ℚ⟮lam⟯ ℝ, by rw [AdjoinSimple.algebraMap_gen]; nlinarith, fun τ => ?_⟩
+  rcases corner_relation_conj hpos (j := k + 2) (by omega) (by exact_mod_cast hρpos.le)
+      (ne_of_gt hr) hcl.symm τ with h | h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr h)
 
 end D5.S3.Quantum.AURICOmega.Subdivision.MirrorCornerBlocks
