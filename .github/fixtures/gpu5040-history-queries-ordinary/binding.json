@@ -1,0 +1,63 @@
+{
+  "head": "326edb235f54bfb9ec4cc90e41a64c34cc3edc10",
+  "base": "5b7933efe01192ec967c856e2dd18431798af68f",
+  "release": {
+    "tag": "gpu5040-history-v0.1.0-alpha.1.pr.2890",
+    "source": "f14ed9315087b76cbd7601b96a75851dd307e6fd",
+    "pr": 2890,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/gpu5040-history-v0.1.0-alpha.1.pr.2890",
+    "files": {
+      "trureturing-gpu5040-history-linux-x86_64.tar.gz": "b0108ff5fdc7e2ba544a34bb085f166e1b2a3df8efa4e90ce65bbbe5ac3d221b",
+      "trureturing-gpu5040-history-linux-aarch64.tar.gz": "ed304d9fcbc6ef9ae36af23d406c7fffb90320c02d79ee7f09078e882d8e0057",
+      "trureturing-gpu5040-history-macos-aarch64.tar.gz": "8ff7129b7219e7123b0e24091965f429b009d90a0c6a1fa31820471c5db1d48d"
+    },
+    "binaries": {
+      "trureturing-gpu5040-history-linux-x86_64": "5909af30c81aed0aeac13d2f784c50950261bba7a9a5def6eea26c4e97c93712",
+      "trureturing-gpu5040-history-linux-aarch64": "a86618e8d3bed8818e2a0f35dc730952fd1395b5c26a7e9698388ae0bf7dd052",
+      "trureturing-gpu5040-history-macos-aarch64": "d7344d1c27e550a9e11d6da5d2adb795aeb9f06cc7b4d0f5b7f8f25e4ef061f0"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48677358424/job/149618838934",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48677358424/job/149618838884",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48677358424/job/149618838648"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48677358424"
+  },
+  "preview": {
+    "version": "v0.1.1-pr.410.395.g2423f71fb77a",
+    "sha256": "df955b5b6999fd617e99f24d3f4602d32fba808073990c42fe84e41eb868f034",
+    "source_sha": "2423f71fb77a97a34ece2de9075a548983176199",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.410.395.g2423f71fb77a"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.410.395.g2423f71fb77a",
+    "sha256": "df955b5b6999fd617e99f24d3f4602d32fba808073990c42fe84e41eb868f034",
+    "source_sha": "2423f71fb77a97a34ece2de9075a548983176199",
+    "previous_pin": "6a2b7fff58335302f52c53b37d8e9e8e523a782b"
+  },
+  "old_asset": 861317552,
+  "new_asset": 862958897,
+  "profile": "a477b5f747434f1bd88b16ac3195a9ffc66112fc870a195e156a94513776af74",
+  "old_guide": "1cb827c9b9e539778efd187f9e96b7434b5f09cd391ed072eb6997f0b7eb78fc",
+  "new_guide": "0c480373715fc75b8f00acecc2555821eb8dbadc8aa5d91881aa3a38283138ee",
+  "case_names": [
+    "absent",
+    "all",
+    "both",
+    "completed",
+    "dimension",
+    "invalid",
+    "repository",
+    "status",
+    "two",
+    "unsupported",
+    "zero"
+  ]
+}
