@@ -2121,6 +2121,24 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "gives limiting fidelity 2/(2 + η) in both examples. The accepted error "
                     + "depends on the recorded false accepted weight. Request #1940 gives "
                     + "the analytic proofs and Lean targets.")))),
+            new DocumentBlock.Section(H("Qubit bare heat from jump records and elapsed time"), Blocks(
+                Paragraph(Text(
+                    "A qubit with bare energy gap ω has two jump-mode vectors for emission and "
+                    + "absorption. Let A and B be their squared norms and c their normalized overlap. "
+                    + "All-state unbiased heat scoring fixes the two conditional means when no "
+                    + "click has score zero. The detector effect moments reduce optimization "
+                    + "over POVMs to optimization over Hermitian score operators on the two-mode span. "
+                    + "A projective readout attains the exact minimax infinitesimal variance.")),
+                Paragraph(Text(
+                    "An available deterministic increment per unit time replaces the two score "
+                    + "constraints by their difference. A Sylvester equation for a least favourable "
+                    + "mixture of the two jump-mode states gives an attaining score. For a squeezed "
+                    + "thermal qubit with fixed positive squeezing, the variance grows as inverse "
+                    + "bath occupation with a zero no-click score and has a finite vacuum limit "
+                    + "with time compensation. A bound on the allowed increment gives an explicit "
+                    + "threshold between these regimes. The inference uses the specified jump "
+                    + "generator, bare Hamiltonian and elapsed time. Request #1957 gives the "
+                    + "proof, sources and Lean targets.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
