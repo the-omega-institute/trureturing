@@ -510,6 +510,12 @@ worktree-resume-manifest:
 worktree-legacy-backend-tools: | install-tools
 endif
 
+.PHONY: deposit-evidence-table
+deposit-evidence-table: export DEPOSIT_EVIDENCE_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
+deposit-evidence-table: export DEPOSIT_EVIDENCE_MODULE := $(value MODULE)
+deposit-evidence-table:
+	@mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- mise -C "$(CURDIR)/Meta/deposit-evidence-table" exec http:trureturing-deposit-table -- /usr/bin/env -C "$(CURDIR)" trureturing-deposit-table "$$DEPOSIT_EVIDENCE_TREE" "$$DEPOSIT_EVIDENCE_MODULE"
+
 .PHONY: deposit-proof-edges
 deposit-proof-edges: export PROOF_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
 deposit-proof-edges: export PROOF_MODULE := $(value MODULE)
