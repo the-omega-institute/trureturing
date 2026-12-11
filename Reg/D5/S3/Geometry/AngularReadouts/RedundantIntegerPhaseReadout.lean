@@ -2,6 +2,8 @@ import D5.S3.Geometry.AngularReadouts.RedundantIntegerPhaseReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Source-bound audits of the maximum observed norm in both sharp bounds. -/
+
 namespace Reg.D5.S3.Geometry.AngularReadouts.RedundantIntegerPhaseReadout
 
 open _root_.D5.S3.Geometry.AngularReadouts.RedundantIntegerPhaseReadout
@@ -11,7 +13,7 @@ open LeanInformationAudit
 noncomputable section
 
 abbrev pairSignature :=
-  Reg.Support.SingleDependentReadout.signature (ℕ × ℕ)
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ)
     (fun _ => UnitAddCircle) (fun _ => ℝ)
 
 def pairActual : Realization pairSignature :=
@@ -27,7 +29,7 @@ abbrev pairArena : Arena where
       2 * |u - v| ≤ (p : ℤ) + (q : ℤ) ∧ |u| + |v| = |u - v| ∧
       IsLeast {C : ℤ | ∃ a b : ℤ, (p : ℤ) * a + (q : ℤ) * b = 1 ∧ |a| + |b| = C}
         |u - v| ∧
-      IsLeast {C : ℝ | 0 ≤ C ∧ ∀ x : UnitAddCircle, ‖x‖ ≤ C * R.readout () (p, q) x}
+      IsLeast {C : ℝ | 0 ≤ C ∧ ∀ x : UnitAddCircle, ‖x‖ ≤ C * R.readout () ⟨p, q⟩ x}
         (↑(|u - v|) : ℝ) ∧
       let x : UnitAddCircle := ((↑(|u - v|) : ℝ) / ((p : ℝ) + (q : ℝ)) : ℝ)
       x ≠ 0 ∧ ‖x‖ = (↑(|u - v|) : ℝ) / ((p : ℝ) + (q : ℝ)) ∧
@@ -37,21 +39,21 @@ private theorem pairZeroFails : ¬ pairArena.Law pairZero := by
   intro law
   obtain ⟨u, v, _, _, _, _, hfactor, hne, _⟩ :=
     law (p := 1) (q := 1) Nat.one_pos Nat.one_pos (by simp)
-  have h := hfactor.1.2 _
-  change ‖(↑((↑(|u - v|) : ℝ) / ((↑(1 : ℕ) : ℝ) + ↑(1 : ℕ))) : UnitAddCircle)‖ ≤
-    (↑(|u - v|) : ℝ) * 0 at h
+  let x : UnitAddCircle := ((↑(|u - v|) : ℝ) / ((↑(1 : ℕ) : ℝ) + ↑(1 : ℕ)) : ℝ)
+  have h := hfactor.1.2 x
+  change ‖x‖ ≤ (↑(|u - v|) : ℝ) * 0 at h
   rw [mul_zero, norm_le_zero_iff] at h
   exact hne h
 
 private theorem pairDepends : ObservationalDependence pairSignature pairActual := by
   intro _
-  obtain ⟨u, v, _, _, _, _, _, _, _, hp, hq⟩ :=
+  obtain ⟨u, v, _, _, _, _, _, _, _, hp, _⟩ :=
     coprime_pair_sharp_inverse_factor (p := 1) (q := 1) Nat.one_pos Nat.one_pos (by simp)
   let x : UnitAddCircle := ((↑(|u - v|) : ℝ) / ((↑(1 : ℕ) : ℝ) + ↑(1 : ℕ)) : ℝ)
-  refine ⟨(1, 1), x, 0, ?_⟩
+  refine ⟨⟨1, 1⟩, x, 0, ?_⟩
   change max ‖(1 : ℕ) • x‖ ‖(1 : ℕ) • x‖ ≠
     max ‖(1 : ℕ) • (0 : UnitAddCircle)‖ ‖(1 : ℕ) • (0 : UnitAddCircle)‖
-  rw [hp, hq]
+  rw [hp]
   norm_num
 
 def pairEvidence : Registration pairArena (type_of% @coprime_pair_sharp_inverse_factor) where
@@ -83,12 +85,16 @@ def pairAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.AngularReadouts.RedundantIntegerPhaseReadout
+    definition := none
     coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "body",
         "arg", "arg", "arg", "arg", "fn", "arg", "fn", "arg", "arg", "body", "arg", "body",
         "arg", "arg"]
-      stateBinder := 8 }] }
+      stateBinder := 8
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -156,10 +162,14 @@ def tripleAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.AngularReadouts.RedundantIntegerPhaseReadout
+    definition := none
     coordinates := #[]
     readouts := #[{
       path := #["fn", "arg", "fn", "arg", "arg", "body", "arg", "body", "arg", "arg"]
-      stateBinder := 1 }] }
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
