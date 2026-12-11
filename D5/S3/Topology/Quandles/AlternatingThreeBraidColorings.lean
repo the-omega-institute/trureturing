@@ -211,63 +211,6 @@ private theorem cyclic_difference (t : Kˣ) :
   change L (AdjoinRoot.mk f g * z) = (aeval (reducedAction t) g) (L z)
   rw [L_apply, map_mul, eval_mk, Module.End.mul_apply, L_apply]
 
-/-- The kernel of multiplication by g modulo f is represented by multiples of f/gcd(f,g),
-with the remaining polynomial parameter taken modulo gcd(f,g). -/
-private theorem quotient_multiplication_kernel (f g : K[X]) (hf : f ≠ 0) :
-    Module.finrank K (LinearMap.ker (LinearMap.mulLeft K (AdjoinRoot.mk f g))) =
-      (IsBezout.gcd f g).natDegree := by
-  let d := IsBezout.gcd f g
-  obtain ⟨h, hfh⟩ : d ∣ f := IsBezout.gcd_dvd_left f g
-  obtain ⟨k, hgk⟩ : d ∣ g := IsBezout.gcd_dvd_right f g
-  have hd : d ≠ 0 := by intro H; apply hf; simp [hfh, H]
-  have hh : h ≠ 0 := by intro H; apply hf; simp [hfh, H]
-  have ann (x : K[X]) : f ∣ g * x ↔ h ∣ x := by
-    constructor
-    · intro hx
-      obtain ⟨a, b, hab⟩ := IsBezout.gcd_eq_sum f g
-      change a * f + b * g = d at hab
-      have hc : f ∣ d * x := by
-        rw [← hab, add_mul]
-        exact dvd_add (by rw [mul_comm a f, mul_assoc]; exact dvd_mul_right _ _)
-          (by rw [mul_assoc, mul_comm b]; exact hx.trans (dvd_mul_right _ _))
-      exact (mul_dvd_mul_iff_left hd).mp (hfh ▸ hc)
-    · rintro ⟨y, rfl⟩
-      refine ⟨k * y, ?_⟩
-      rw [hfh, hgk]
-      ring
-  let I : Ideal K[X] := Ideal.span {f}
-  let L : K[X] →ₗ[K[X]] (K[X] ⧸ I) := h • I.mkQ
-  have L_apply (x : K[X]) : L x = Ideal.Quotient.mk I (h * x) := rfl
-  have kerL : LinearMap.ker L = Ideal.span {d} := by
-    ext x
-    change L x = 0 ↔ x ∈ (Ideal.span {d} : Ideal K[X])
-    rw [L_apply, Ideal.Quotient.eq_zero_iff_mem]
-    change h * x ∈ (Ideal.span {f} : Ideal K[X]) ↔ x ∈ (Ideal.span {d} : Ideal K[X])
-    rw [Ideal.mem_span_singleton, Ideal.mem_span_singleton, hfh, mul_comm d h,
-      mul_dvd_mul_iff_left hh]
-  have rangeL : (LinearMap.range L).restrictScalars K =
-      LinearMap.ker (LinearMap.mulLeft K (Ideal.Quotient.mk I g)) := by
-    ext z
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective z
-    change (∃ y, L y = Ideal.Quotient.mk I x) ↔
-      Ideal.Quotient.mk I g * Ideal.Quotient.mk I x = 0
-    rw [← map_mul, Ideal.Quotient.eq_zero_iff_mem]
-    change (∃ y, L y = Ideal.Quotient.mk I x) ↔ g * x ∈ (Ideal.span {f} : Ideal K[X])
-    rw [Ideal.mem_span_singleton, ann]
-    constructor
-    · rintro ⟨y, hy⟩
-      rw [L_apply, ← sub_eq_zero, ← map_sub, Ideal.Quotient.eq_zero_iff_mem] at hy
-      have hy' : f ∣ h * y - x := Ideal.mem_span_singleton.mp hy
-      have hhf : h ∣ f := ⟨d, hfh.trans (mul_comm d h)⟩
-      exact (dvd_iff_dvd_of_dvd_sub (hhf.trans hy')).mp (dvd_mul_right h y)
-    · rintro ⟨y, rfl⟩
-      exact ⟨y, L_apply y⟩
-  change Module.finrank K (LinearMap.ker (LinearMap.mulLeft K (Ideal.Quotient.mk I g))) = _
-  rw [← rangeL]
-  change Module.finrank K (LinearMap.range L) = _
-  rw [← (L.quotKerEquivRange.restrictScalars K).finrank_eq, kerL,
-    finrank_quotient_span_eq_natDegree]
-
 private theorem geometricSum_kernel_finrank (t : Kˣ) (n : ℕ) :
     Module.finrank K (LinearMap.ker (geometricSum t n)) =
       (IsBezout.gcd (differencePolynomial t) (∑ j ∈ Finset.range n, X ^ j)).natDegree := by
@@ -286,7 +229,9 @@ private theorem geometricSum_kernel_finrank (t : Kˣ) (n : ℕ) :
     obtain ⟨z, rfl⟩ := E.surjective w
     rw [Submodule.mem_map_equiv, E.symm_apply_apply, he]
   have hr := (E.ofSubmodules _ _ hmap).finrank_eq
-  rw [← hr, quotient_multiplication_kernel f g (differencePolynomial_ne_zero t)]
+  rw [← hr]
+  exact AffineClosedColoringSpectrum.quotient_mul_ker_finrank f g
+    (differencePolynomial_ne_zero t)
 
 /-- Exact closed-coloring count for every natural power of the alternating three-strand word. -/
 theorem coloring_count_eq [Finite K] (t : Kˣ) (n : ℕ) :
