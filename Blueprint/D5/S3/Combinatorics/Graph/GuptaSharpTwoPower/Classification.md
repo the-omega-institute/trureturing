@@ -32,37 +32,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.Pow
 
 The exponent is r plus one. At order two the matrix is the adjacency of the complete graph. At higher orders, the parity step sets exist and satisfy the scalar tests.
 
-**Definition 1.3 (Directed-edge pair counts).**
+**Theorem 1.3 (Classification of sharp cyclic labelings).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.directedEdgePairCount`
-
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.directedEdgePairCount` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
-
-*Commentary.*
-
-For a prescribed sum in the product of cyclic label groups, count first directed edges whose complementary summand is also a directed edge. The two orientations of each undirected edge are included.
-
-**Definition 1.4 (Source directed-edge additive energy).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.labeledEdgeEnergy`
-
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.labeledEdgeEnergy` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
-
-*Commentary.*
-
-Sum the squares of the directed-edge pair counts over all prescribed sums.
-
-**Theorem 1.5 (Classification of sharp cyclic labelings).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result`
+$$\forall V \in \mathrm{Type}\left(u\right),\; \forall r \in Nat,\; \forall G \in \mathrm{SimpleGraph}\left(V\right),\; \forall label \in \mathrm{Equiv}\left(\mathrm{ZMod}\left(2^{r + 1}\right), V\right),\; (\exists x \in V,\; \exists y \in V,\; \mathrm{Adj}\left(G, x, y\right)) \Rightarrow \left((\mathrm{Sharp}\left(\mathrm{comap}\left(G, label\right)\right) \Leftrightarrow \mathrm{PowerOfTwoClassification}\left(r, \mathrm{cyclicAdjacency}\left(G, label\right)\right)) \land (\mathrm{edgeEnergy}\left(\mathrm{comap}\left(G, label\right)\right) = (2^{r + 1})^{2} \cdot \mathrm{trace}\left((\mathrm{adjMatrix}\left(\mathrm{comap}\left(G, label\right), Nat\right))^{4}\right) \Leftrightarrow \mathrm{PowerOfTwoClassification}\left(r, \mathrm{cyclicAdjacency}\left(G, label\right)\right))\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result` (`✓ std3`). ∎
 
@@ -76,14 +48,14 @@ Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.res
 
 *Commentary.*
 
-For every simple graph with an edge and every fixed bijective cyclic labeling at a positive power of two, the literal directed-edge additive energy equals the square of the order times the fourth adjacency trace exactly when the classification holds. Theorem 3.15 of Gupta et al. identifies this equality with sharpness in Definition 3.12. The order-two graph is K₂. The branch for orders with several distinct prime divisors is separate.
+The result fixes the bijection from the cyclic labels to the vertices and assumes an edge. Both Definition 3.12 sharpness and the natural-number equality of Theorem 3.15 are equivalent to the same structural criterion. The order-two case is K₂.
+
+Pull back G along the labeling. In GuptaSharpSpectralEquality, sharp_iff_spectralEquality identifies the literal Fourier-ratio definition with the directed-edge energy equality, and edgeEnergy_eq_trace_fourth_iff_columnSparse identifies that equality with column sparsity of F A F*. The two factors of the square root of the order multiply to the order in the literal transform. Thus F A F* is the mixed-sign fourierMatrix of the rational labeled adjacency, with the prefactor 1/N. The structural argument uses the parity decomposition and sparseColumns_iff_scalarTests.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.PowerOfTwoClassification`
 - Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.cyclicAdjacency`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.directedEdgePairCount`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.labeledEdgeEnergy`
 - Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result`
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy](Energy.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality](../Fourier/GuptaSharpSpectralEquality.md)
 - Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar](Scalar.md)

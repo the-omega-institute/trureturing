@@ -20,7 +20,7 @@ This branch concerns every cyclic labeling of a simple graph of order $2^r$ for 
 
 ## Motivation
 
-The fixed-label Fourier criterion and the directed-edge energy equality describe the same labelings. The power-of-two restriction permits an explicit description in terms of step sets on each vertex parity and a test at each half-frequency.
+The Fourier-ratio equality in Definition 3.12 and the directed-edge energy equality in Theorem 3.15 describe the same fixed labelings. The power-of-two restriction permits an explicit description in terms of step sets on each vertex parity and a test at each half-frequency.
 
 ## Gap
 
@@ -36,7 +36,9 @@ A sharp cyclic labeling outside the step-set family, a member of the family pass
 
 ## Evidence
 
-The defining comparison is the sum of squared directed-edge pair counts against $N^2\operatorname{tr}(A^4)$. For two labels the graph with an edge is $K_2$. Higher orders allow either same-parity step set to be empty and permit zero Fourier columns.
+The Lean result takes $r : \mathbb{N}$, a simple graph $G$ with an edge, and a fixed bijection from $\mathbb{Z}/2^{r+1}\mathbb{Z}$ to its vertex type. Write $N=2^{r+1}$ and $H$ for the graph pulled back along this bijection. The result gives two equivalences with the same `PowerOfTwoClassification` of the rational labeled adjacency. One has `Sharp H` on the left, using the literal Fourier ratio of Definition 3.12. The other has `edgeEnergy H = N ^ 2 * ((H.adjMatrix ℕ) ^ 4).trace` on the left. Here `edgeEnergy` counts ordered quadruples of directed edges with equal pair sums.
+
+The proof applies `sharp_iff_spectralEquality` and `edgeEnergy_eq_trace_fourth_iff_columnSparse` from the common Fourier module. The literal normalized Fourier adjacency $FAF^*$ equals the mixed-sign Fourier matrix of the rational labeled adjacency because the two factors of $\sqrt{N}$ multiply to $N$. At $N=2$ the graph is $K_2$. Higher orders allow either same-parity step set to be empty and permit zero Fourier columns. [Classification Scribe](../Blueprint/D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.md) · [Source correspondence Scribe](../Blueprint/D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.md)
 
 ## Triage
 

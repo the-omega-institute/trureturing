@@ -6,23 +6,19 @@
    utility: none
    digest: Sharp cyclic labelings of simple graphs of power-of-two order. -/
 
-module
-
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Energy
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Scalar
-public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+import D5.S3.Combinatorics.Graph.Fourier.GuptaSharpSpectralEquality
+import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Scalar
 
 /-! The power-of-two branch of Gupta et al., *Additive energy and Fourier complexity
 of graphs*, Question 12.1. -/
 
-@[expose] public section
-
 open Finset
+open scoped ComplexConjugate
+open D5.S3.Quantum.Dynamics.PolygonalFourierCouplings (transform)
 
 namespace D5.S3.Combinatorics.Graph.GuptaSharpTwoPower
+
+open Fourier.GuptaSharpSpectralEquality
 
 /-- The rational adjacency matrix in the chosen cyclic labeling. -/
 noncomputable def cyclicAdjacency {V : Type*} {N : ℕ}
@@ -84,43 +80,41 @@ private theorem sparse_complete_two (A : Matrix (ZMod 2) (ZMod 2) ℚ)
     · rfl
   exact (hz i hi).trans (hz j hj).symm
 
-/-- For a prescribed sum, count the ordered pairs of directed edges in the
-cyclic labeling. The second ordered edge is determined by the first. -/
-noncomputable def directedEdgePairCount {V : Type*} {N : ℕ} [NeZero N]
-    (G : SimpleGraph V) (π : ZMod N ≃ V) (z : ZMod N × ZMod N) : ℕ := by
-  classical
-  exact (univ.filter (fun w : ZMod N × ZMod N ↦
-    G.Adj (π w.1) (π w.2) ∧ G.Adj (π (z.1 - w.1)) (π (z.2 - w.2)))).card
-
-/-- The directed-edge additive energy in Theorem 3.15. -/
-noncomputable def labeledEdgeEnergy {V : Type*} {N : ℕ} [NeZero N]
-    (G : SimpleGraph V) (π : ZMod N ≃ V) : ℝ :=
-  ∑ z : ZMod N × ZMod N, (directedEdgePairCount G π z : ℝ) ^ 2
-
-private theorem labeledEdgeEnergy_eq_edgeAdditiveEnergy {V : Type*} {N : ℕ} [NeZero N]
+open scoped Classical in
+private theorem fourierAdjacency_eq_fourierMatrix {V : Type*} {N : ℕ} [NeZero N]
     (G : SimpleGraph V) (π : ZMod N ≃ V) :
-    labeledEdgeEnergy G π = edgeAdditiveEnergy (cyclicAdjacency G π) := by
-  classical
-  have hcount (u v : ZMod N) :
-      (directedEdgePairCount G π (u, v) : ℚ) = edgeConvolution (cyclicAdjacency G π) u v := by
-    unfold directedEdgePairCount
-    rw [← sum_boole]
-    rw [Fintype.sum_prod_type, edgeConvolution]
-    refine sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ ?_
-    rw [cyclicAdjacency_apply, cyclicAdjacency_apply]
-    by_cases hx : G.Adj (π x) (π y) <;>
-      by_cases hy : G.Adj (π (u - x)) (π (v - y)) <;> simp [hx, hy]
-  rw [labeledEdgeEnergy, edgeAdditiveEnergy, Fintype.sum_prod_type]
-  exact sum_congr rfl fun u _ ↦ sum_congr rfl fun v _ ↦ by
-    rw [← hcount, Rat.cast_natCast]
+    fourierAdjacency (G.comap π) = fourierMatrix (cyclicAdjacency G π) := by
+  have hs : (Real.sqrt N : ℂ) * Real.sqrt N = N := by
+    exact_mod_cast Real.mul_self_sqrt (Nat.cast_nonneg N)
+  have hs₀ : (Real.sqrt N : ℂ) ≠ 0 := by
+    exact_mod_cast Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr (NeZero.pos N))
+  ext i j
+  rw [fourierAdjacency, Matrix.mul_apply, fourierMatrix, mul_sum]
+  simp_rw [Matrix.mul_apply, sum_mul, mul_sum]
+  rw [sum_comm (s := (univ : Finset (ZMod N)))]
+  refine sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ ?_
+  simp only [transform, Matrix.conjTranspose_apply, Complex.star_def, map_div₀,
+    ← AddChar.map_neg_eq_conj, neg_neg, Complex.conj_ofReal, SimpleGraph.adjMatrix_apply,
+    cyclicAdjacency_apply, SimpleGraph.comap_adj]
+  rw [sub_eq_neg_add, AddChar.map_add_eq_mul]
+  split_ifs
+  · push_cast
+    rw [← hs]
+    field_simp
+  · simp
 
-/-- The exact classification of a fixed power-of-two labeling under the
-spectral equality for directed-edge additive energy. -/
-theorem result {V : Type*} (r : ℕ) (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)) ≃ V)
-    (hEdge : ∃ x y, G.Adj x y) :
-    labeledEdgeEnergy G π = (2 ^ (r + 1) : ℕ) ^ 2 *
-      (complexMatrix (cyclicAdjacency G π) ^ 4).trace.re ↔
-        PowerOfTwoClassification r (cyclicAdjacency G π) := by
+open scoped Classical in
+private theorem columnSparse_iff_sparseColumns {V : Type*} {N : ℕ} [NeZero N]
+    (G : SimpleGraph V) (π : ZMod N ≃ V) :
+    ColumnSparse (fourierAdjacency (G.comap π)) ↔
+      SparseColumns (fourierMatrix (cyclicAdjacency G π)) := by
+  rw [fourierAdjacency_eq_fourierMatrix]
+  rfl
+
+private theorem sparseColumns_iff_classification {V : Type*} (r : ℕ)
+    (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)) ≃ V) (hEdge : ∃ x y, G.Adj x y) :
+    SparseColumns (fourierMatrix (cyclicAdjacency G π)) ↔
+      PowerOfTwoClassification r (cyclicAdjacency G π) := by
   classical
   let A := cyclicAdjacency G π
   have hsym : A.IsSymm := by
@@ -135,9 +129,6 @@ theorem result {V : Type*} (r : ℕ) (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)
   let i := π.symm x
   let j := π.symm y
   have hij : A i j = 1 := by simp [A, cyclicAdjacency_apply, i, j, hxy]
-  rw [labeledEdgeEnergy_eq_edgeAdditiveEnergy]
-  change SpectralSharp A ↔ _
-  rw [spectralSharp_iff_sparseColumns _ hsym]
   cases r with
   | zero =>
     have hne : i ≠ j := by
@@ -162,7 +153,7 @@ theorem result {V : Type*} (r : ℕ) (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)
     exact ⟨fun _ ↦ hK, sparse_complete_two A⟩
   | succ r =>
     have h00 := zero_frequency_nonzero A
-      (fun x y ↦ by rcases hBool x y with h | h <;> rw [h] <;> norm_num)
+      (fun x y ↦ by rcases hBool x y with h | h <;> norm_num [h])
       (show 0 < A i j by rw [hij]; exact zero_lt_one)
     constructor
     · intro hs
@@ -170,5 +161,24 @@ theorem result {V : Type*} (r : ℕ) (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)
       exact ⟨P, (sparseColumns_iff_scalarTests P).1 hs⟩
     · rintro ⟨P, hP⟩
       exact (sparseColumns_iff_scalarTests P).2 hP
+
+open scoped Classical in
+/-- For each fixed bijective labeling at order 2^(r+1) and each graph with an
+edge, Definition 3.12 and the natural-number equality in Theorem 3.15 both
+characterize the same parity step-set classification, including K₂. -/
+theorem result {V : Type*} (r : ℕ) (G : SimpleGraph V) (π : ZMod (2 ^ (r + 1)) ≃ V)
+    (hEdge : ∃ x y, G.Adj x y) :
+    (Sharp (G.comap π) ↔ PowerOfTwoClassification r (cyclicAdjacency G π)) ∧
+    (edgeEnergy (G.comap π) = (2 ^ (r + 1)) ^ 2 * (((G.comap π).adjMatrix ℕ) ^ 4).trace ↔
+      PowerOfTwoClassification r (cyclicAdjacency G π)) := by
+  have hG : 0 < (G.comap π).edgeFinset.card := by
+    rw [Finset.card_pos, SimpleGraph.edgeFinset_nonempty]
+    obtain ⟨x, y, hxy⟩ := hEdge
+    intro h
+    have hadj : (G.comap π).Adj (π.symm x) (π.symm y) := by simpa using hxy
+    simp [h] at hadj
+  have hspectral := (edgeEnergy_eq_trace_fourth_iff_columnSparse (G.comap π)).trans
+    ((columnSparse_iff_sparseColumns G π).trans (sparseColumns_iff_classification r G π hEdge))
+  exact ⟨(sharp_iff_spectralEquality (G.comap π) hG).trans hspectral, hspectral⟩
 
 end D5.S3.Combinatorics.Graph.GuptaSharpTwoPower
