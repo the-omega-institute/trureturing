@@ -30,15 +30,23 @@ internal sealed class OuterHessianCapRelativeDocument : IScribeDocumentDefinitio
                         + "on the closed cap and depth box, including repeated depths. "
                         + "Compactness bounds V_c and its first two depth derivatives there. "
                         + "Along a line, the logarithmic second derivative of O_0 is "
-                        + "2(y/v)² + ((y − x)/(v − u))². This controls the cost by its "
+                        + "2(y/v)² + ((y − x)/(v − u))². For unit directions, this controls the cost by its "
                         + "directional Hessian and bounds the square of the first derivative "
                         + "by the cost times the Hessian. Applying the product rule gives the "
                         + "relative estimate for unit directions. Rescale the depths by v so the outer depth is one. "
                         + "This changes the cap to cv and multiplies both Hessians by v⁻⁵ when scaling back. "
-                        + "Quadratic homogeneity in the direction extends the bound to every direction."))),
+                        + "Quadratic homogeneity in the direction extends the bound to every direction.")),
+                    Paragraph(Text(
+                        "At c = v = 1 and direction (1,0), put g = 1 − u. The outer cost "
+                        + "on the line of varying u is 1 + 3/g² at c = 1 and 1/g at c = 0. "
+                        + "Their second derivatives are 18/g⁴ and 2/g³. The relative "
+                        + "error is 9/g − 1, which diverges at collision. Hence a uniform "
+                        + "bound over caps up to and including one is impossible."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
                 "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/WeightedCappedLimit")),
+            DocumentEdge.Dependency.Create(GidRef.Create(
+                "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/PureOuterCurvatureLimit")),
         ]));
 }

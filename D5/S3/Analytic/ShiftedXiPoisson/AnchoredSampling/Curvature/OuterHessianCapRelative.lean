@@ -6,6 +6,7 @@
    utility: none
    digest: The normalized outer Hessian admits a relative cap bound uniform up to collision. -/
 
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureOuterCurvatureLimit
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.CompMul
@@ -17,6 +18,7 @@ set_option relaxedAutoImplicit false
 
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureOuterCurvatureLimit (outerHessian_at_gap outerQuadratic)
 
 noncomputable section
 
@@ -75,14 +77,13 @@ private theorem outer_cap_factor {c u v : ℝ}
   field_simp [hv, hg, hcv, hs]
   ring
 
-private theorem outer_log_derivatives {u v : ℝ} (hv : 0 < v)
+private theorem outer_log_first_derivative {u v : ℝ} (hv : 0 < v)
     (hg : 0 < v - u) (d : ℝ × ℝ) :
     let F := fun t : ℝ => Real.exp (-2 * Real.log (v + t*d.2) -
       Real.log ((v-u) + t*(d.2-d.1)))
     let L := -2*d.2/v - (d.2-d.1)/(v-u)
-    let Q := 2*(d.2/v)^2 + ((d.2-d.1)/(v-u))^2
-    deriv F 0 = F 0 * L ∧ iteratedDeriv 2 F 0 = F 0*(L^2+Q) := by
-  intro F L Q
+    deriv F 0 = F 0 * L := by
+  intro F L
   let A := fun t : ℝ => v + t*d.2
   let B := fun t : ℝ => (v-u) + t*(d.2-d.1)
   let J := fun t : ℝ => -2*Real.log (A t)-Real.log (B t)
@@ -101,26 +102,7 @@ private theorem outer_log_derivatives {u v : ℝ} (hv : 0 < v)
     convert hJ 0 hA0 hB0 using 1
     dsimp [J₁, A, B, L]
     ring
-  have hFirst : HasDerivAt F (F 0 * L) 0 := hJ0.exp
-  refine ⟨hFirst.deriv, ?_⟩
-  have hA' := (hA 0).continuousAt.eventually_ne hA0
-  have hB' := (hB 0).continuousAt.eventually_ne hB0
-  have hDeriv : deriv F =ᶠ[𝓝 0] (fun t => F t * J₁ t) := by
-    filter_upwards [hA', hB'] with t ha hb
-    exact ((hJ t ha hb).exp).deriv
-  have hJ₁ : HasDerivAt J₁ Q 0 := by
-    have hX := ((hasDerivAt_const (0:ℝ) d.2).div (hA 0) hA0).const_mul (-2)
-    have hY := (hasDerivAt_const (0:ℝ) (d.2-d.1)).div (hB 0) hB0
-    convert hX.sub hY using 1
-    dsimp [Q,A,B]
-    field_simp [hv.ne', hg.ne']
-    ring
-  rw [iteratedDeriv_succ, iteratedDeriv_one, hDeriv.deriv_eq]
-  change deriv (F * J₁) 0 = _
-  rw [(hFirst.mul hJ₁).deriv]
-  have hJ₁0 : J₁ 0 = L := by dsimp [J₁,A,B,L]; ring
-  rw [hJ₁0]
-  ring
+  exact hJ0.exp.deriv
 
 private theorem outer_limit_hessian_controls_value {u v : ℝ}
     (hu : 0 ≤ u) (huv : u < v) (hv₁ : v ≤ 1)
@@ -153,17 +135,26 @@ private theorem outer_limit_hessian_controls_value {u v : ℝ}
       Real.exp_neg,Real.exp_log (sq_pos_of_pos ha),Real.exp_log hb]
     rw [div_eq_mul_inv, mul_inv_rev, mul_comm]
   have hFun : E 0 = F 0 := hEq.eq_of_nhds
-  have hD := hEq.deriv_eq
-  have hDD := hEq.iteratedDeriv_eq 2
-  rw [← hFun, ← hD, ← hDD]
-  have ⟨hOne, hTwo⟩ := outer_log_derivatives hv hg d
-  change deriv E 0 = _ at hOne
-  change iteratedDeriv 2 E 0 = _ at hTwo
-  rw [hOne,hTwo]
-  have hPositive : 0 < E 0 := Real.exp_pos _
+  have hOne := outer_log_first_derivative hv hg d
+  change deriv E 0 = E 0 * (-2*d.2/v-(d.2-d.1)/(v-u)) at hOne
+  have hTwo : iteratedDeriv 2 F 0 =
+      F 0 * ((-2*d.2/v-(d.2-d.1)/(v-u))^2 +
+        (2*(d.2/v)^2+((d.2-d.1)/(v-u))^2)) := by
+    change lineHessian (limitingCost 0 0 1) (u,v) d = _
+    rw [outerHessian_at_gap hv huv]
+    have hValue : F 0 = 1/(v^2*(v-u)) := by
+      dsimp [F]
+      rw [zero_smul,zero_add]
+      simp [limitingCost]
+    rw [hValue]
+    unfold outerQuadratic
+    field_simp [hv.ne', hg.ne']
+    ring
+  rw [← hEq.deriv_eq, hOne, hFun, hTwo]
+  have hPositive : 0 < F 0 := hFun ▸ (show 0 < E 0 from Real.exp_pos _)
   refine ⟨hPositive, ?_, ?_⟩
   · have hN : 0 ≤ 2*(d.2/v)^2 + ((d.2-d.1)/(v-u))^2 := by positivity
-    have hNN := mul_nonneg (sq_nonneg (E 0)) hN
+    have hNN := mul_nonneg (sq_nonneg (F 0)) hN
     nlinarith only [hNN]
   · have hvg₁ : v-u ≤ 1 := by linarith
     have hY : d.2^2 ≤ (d.2/v)^2 := by
