@@ -1655,7 +1655,7 @@ in a twenty-two-label fourfold detector restricts the four detecting
 classes injectively. Otherwise its fourteen-label complement would
 carry a triple detector with a vertex of degree at most ten.
 
-[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425690353) · [Minimum degree twelve](./trureturing2026triplecupminimumdegree.md)
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425690353) · [Minimum degree twelve](../HomologicalAlgebra/trureturing2026triplecupminimumdegree.md)
 
 ## Minimum degree eleven at the twenty-two-vertex fourfold endpoint
 
