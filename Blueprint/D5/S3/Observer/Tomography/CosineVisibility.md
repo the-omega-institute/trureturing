@@ -4,7 +4,7 @@
 
 Recovery of signed visibility from consecutive cosine gains
 
-This source is the proposition on finite cosine readouts in Omega Unification, Component Readouts and Zero Clocks. The written derivation is in issue 6142 of trureturing-books, comment 7433931778. Request 1573 records the scope.
+A finite cosine mixture encodes its signed visibility in the middle eigenvalue of a Toeplitz matrix. Uniform phase laws attain the deterministic noise bound and give identical shorter readings at opposite visibilities.
 
 **Theorem 1.1 (The noiseless middle eigenvalue recovers the signed visibility).**
 

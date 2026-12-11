@@ -12,9 +12,9 @@ internal sealed class CosineVisibilityDocument : IScribeDocumentDefinition
         H("Recovery of signed visibility from consecutive cosine gains"),
         Blocks(
             Paragraph(Text(
-                "This source is the proposition on finite cosine readouts in Omega Unification, "
-                + "Component Readouts and Zero Clocks. The written derivation is in issue 6142 "
-                + "of trureturing-books, comment 7433931778. Request 1573 records the scope.")),
+                "A finite cosine mixture encodes its signed visibility in the middle eigenvalue "
+                + "of a Toeplitz matrix. Uniform phase laws attain the deterministic noise bound "
+                + "and give identical shorter readings at opposite visibilities.")),
             Theorem("recover_visibility_as_negative_median",
                 "The noiseless middle eigenvalue recovers the signed visibility",
                 "For m phases with normalized weights, the gain-k reading is the visibility "
