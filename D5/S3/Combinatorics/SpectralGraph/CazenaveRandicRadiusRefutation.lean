@@ -28,7 +28,7 @@ open scoped BigOperators
 
 namespace D5.S3.Combinatorics.SpectralGraph.CazenaveRandicRadiusRefutation
 
-open CazenaveRandicSpectralBound (adjEig)
+open CazenaveRandicSpectralBound (adjEig spectral_upper_of_supersolution)
 
 /-! The vertices are words of length at most four over Fin 27. -/
 
@@ -492,62 +492,17 @@ private noncomputable def adjTop {V : Type*} [Fintype V] [DecidableEq V] (G : Si
     [DecidableRel G.Adj] (h : 0 < Fintype.card V) : ℝ :=
   (G.isHermitian_adjMatrix ℝ).eigenvalues₀ ⟨0, h⟩
 
-/-- A weighted maximum-coordinate comparison bounds the magnitude of every eigenvalue. -/
-private theorem abs_eigenvalue_le_of_positive_mulVec {V : Type*} [Fintype V]
-    (A : Matrix V V ℝ) (hA : ∀ i j, 0 ≤ A i j) (w : V → ℝ) (c : ℝ)
-    (hw : ∀ i, 0 < w i) (hAw : ∀ i, (A *ᵥ w) i = c * w i)
-    (x : V → ℝ) (hx : x ≠ 0) (μ : ℝ) (hAx : ∀ i, (A *ᵥ x) i = μ * x i) :
-    |μ| ≤ c := by
-  classical
-  obtain ⟨k, hk⟩ := Function.ne_iff.mp hx
-  change x k ≠ 0 at hk
-  obtain ⟨i, _, hi⟩ := exists_max_image (univ : Finset V) (fun j => |x j| / w j)
-    ⟨k, mem_univ k⟩
-  have hib (j : V) : |x j| ≤ (|x i| / w i) * w j :=
-    (div_le_iff₀ (hw j)).mp (hi j (mem_univ j))
-  have hxi : 0 < |x i| :=
-    (div_pos_iff_of_pos_right (hw i)).mp
-      ((div_pos (abs_pos.mpr hk) (hw k)).trans_le (hi k (mem_univ k)))
-  have hb : |(A *ᵥ x) i| ≤ (|x i| / w i) * (A *ᵥ w) i := by
-    calc
-      _ ≤ ∑ j, |A i j * x j| := abs_sum_le_sum_abs _ _
-      _ = ∑ j, A i j * |x j| := by simp_rw [abs_mul, abs_of_nonneg (hA _ _)]
-      _ ≤ ∑ j, A i j * ((|x i| / w i) * w j) :=
-        sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hib j) (hA i j))
-      _ = _ := by
-        simp only [mulVec, dotProduct, Finset.mul_sum]
-        apply sum_congr rfl
-        intro j _
-        ring
-  rw [hAx, abs_mul, hAw] at hb
-  have he : (|x i| / w i) * (c * w i) = c * |x i| := by
-    field_simp [(hw i).ne']
-  rw [he] at hb
-  exact (mul_le_mul_iff_left₀ hxi).mp hb
-
-private theorem tree_adj_eigenvalue_abs_le (i : Vertex) :
-    |(tree.isHermitian_adjMatrix ℝ).eigenvalues i| ≤ 9 := by
-  let H := tree.isHermitian_adjMatrix ℝ
-  let x : Vertex → ℝ := H.eigenvectorBasis i
-  have hx : x ≠ 0 := by
-    intro hz
-    exact H.eigenvectorBasis.orthonormal.ne_zero i ((WithLp.ofLp_eq_zero 2).mp hz)
-  refine abs_eigenvalue_le_of_positive_mulVec (tree.adjMatrix ℝ) ?_ weight 9
-    weight_pos tree_weight_equation x hx (H.eigenvalues i) ?_
-  · intro u v
-    simp only [SimpleGraph.adjMatrix_apply]
-    split_ifs <;> norm_num
-  · intro v
-    exact congrFun (H.mulVec_eigenvectorBasis i) v
-
 private theorem tree_adjTop (h : 0 < Fintype.card Vertex) : adjTop tree h = 9 := by
   let A := tree.adjMatrix ℝ
   let H := tree.isHermitian_adjMatrix ℝ
   let e : Fin (Fintype.card Vertex) ≃ Vertex :=
     Fintype.equivOfCardEq (Fintype.card_fin _)
   have hupper (i : Fin (Fintype.card Vertex)) : H.eigenvalues₀ i ≤ 9 := by
-    have hi := tree_adj_eigenvalue_abs_le (e i)
-    have hb := (le_abs_self _).trans hi
+    have hb := spectral_upper_of_supersolution A H weight 9 weight_pos
+      (fun u v => by
+        simp only [A, SimpleGraph.adjMatrix_apply]
+        split_ifs <;> norm_num)
+      (fun v => (tree_weight_equation v).le) (e i)
     simpa only [H, Matrix.IsHermitian.eigenvalues, e, Equiv.symm_apply_apply] using hb
   let T := A.toEuclideanLin
   let w := WithLp.toLp 2 weight
