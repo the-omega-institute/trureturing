@@ -60,7 +60,8 @@ private theorem unit_of_odd {r a : ℕ} (h : ¬ 2 ∣ a) :
     IsUnit (a : ZMod (2 ^ (r + 1))) :=
   (ZMod.isUnit_natCast_iff_not_dvd_pow Nat.prime_two (Nat.succ_pos r)).2 h
 
-private theorem halfReduction_eq_zero_iff {r : ℕ} (p : ZMod (2 ^ (r + 1))) :
+/-- The kernel of reduction consists of zero and the half-order residue. -/
+theorem halfReduction_eq_zero_iff {r : ℕ} (p : ZMod (2 ^ (r + 1))) :
     halfReduction r p = 0 ↔ p = 0 ∨ p = (2 ^ r : ℕ) := by
   have hp : p.val < 2 ^ r * 2 := by simpa only [pow_succ] using p.val_lt
   rw [halfReduction, ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]

@@ -29,20 +29,23 @@ def evenVertex (r : ℕ) : ZMod (2 ^ r) →+ ZMod (2 ^ (r + 1)) :=
       simpa only [← pow_succ] using ZMod.natCast_self (2 ^ (r + 1))
     simpa only [Int.cast_natCast, Nat.cast_mul, Nat.cast_two, mul_comm] using hz⟩
 
-private theorem evenVertex_intCast (r : ℕ) (a : ℤ) :
+/-- The even embedding doubles every integer representative. -/
+theorem evenVertex_intCast (r : ℕ) (a : ℤ) :
     evenVertex r (a : ZMod (2 ^ r)) = 2 * (a : ZMod (2 ^ (r + 1))) := by
   unfold evenVertex
   rw [ZMod.lift_coe]
   rfl
 
-private theorem frequency_mul_evenVertex (r : ℕ) (p : ZMod (2 ^ (r + 1)))
+/-- Full-frequency multiplication acts through reduction on the even vertices. -/
+theorem frequency_mul_evenVertex (r : ℕ) (p : ZMod (2 ^ (r + 1)))
     (u : ZMod (2 ^ r)) : p * evenVertex r u = evenVertex r (halfReduction r p * u) := by
   obtain ⟨a, rfl⟩ := ZMod.intCast_surjective p
   obtain ⟨b, rfl⟩ := ZMod.intCast_surjective u
   rw [evenVertex_intCast, map_intCast, ← Int.cast_mul, evenVertex_intCast, Int.cast_mul]
   ring
 
-private theorem halfReduction_halfCast (r : ℕ) :
+/-- The half-order frequency reduces to zero. -/
+theorem halfReduction_halfCast (r : ℕ) :
     halfReduction r ((2 ^ r : ℕ) : ZMod (2 ^ (r + 1))) = 0 := by
   rw [map_natCast, ZMod.natCast_self]
 
