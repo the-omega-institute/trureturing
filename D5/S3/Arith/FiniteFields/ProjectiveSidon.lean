@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Arith/FiniteFields/ProjectiveSidon
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.Field.Basic]
+   utility: kind=checker; basis=consumer=D5/S3/Arith/FiniteFields/ProjectiveSidon17.result; instance=D5/S3/Arith/FiniteFields/ProjectiveSidon17.certificate_valid; result=D5/S3/Arith/FiniteFields/ProjectiveSidon17.result
    digest: Affine normalization and finite certificates for projective 2-Sidon sets. -/
 
 import Mathlib.Algebra.Field.Basic

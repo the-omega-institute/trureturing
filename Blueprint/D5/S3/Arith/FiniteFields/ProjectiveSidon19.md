@@ -48,3 +48,4 @@ The set {0,1,2,3,4,5} fails the condition even at cardinality six. Its pairs {0,
 
 - Truth anchor: `D5/S3/Arith/FiniteFields/ProjectiveSidon19.IsProjectiveTwoSidon`
 - Truth anchor: `D5/S3/Arith/FiniteFields/ProjectiveSidon19.result`
+- Dependency: [D5/S3/Arith/FiniteFields/ProjectiveSidon](ProjectiveSidon.md)
