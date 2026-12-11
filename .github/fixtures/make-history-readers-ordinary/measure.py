@@ -139,8 +139,13 @@ def stage_previous_reports(out,row,provenance,config):
                 assert target not in destination_names
                 destination_names.add(target)
                 selected[name+suffix]=target
+    compiler={name:name for name in files if name.startswith(('.lake/build/lib/lean/', '.lake/build/ir/', '.lake/build/reg/lib/lean/', '.lake/build/reg/ir/'))}
+    assert len(compiler)==7792
+    assert hashlib.sha256(('\n'.join(sorted(compiler))+'\n').encode()).hexdigest()=='145da2aff2d7fd1b87284f7760d1b57633476f38291a1bef666b40e2a3aab005'
+    assert not (set(compiler) & set(selected))
     wanted=dict(selected)
     assert len(wanted)>3*6000 and len(wanted)%3==0
+    wanted.update(compiler)
     with subprocess.Popen(['zstd','-q','-dc',packed],stdout=subprocess.PIPE) as process:
         with tarfile.open(fileobj=process.stdout,mode='r|') as archive:
             for member in archive:
@@ -151,9 +156,13 @@ def stage_previous_reports(out,row,provenance,config):
                 with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as target:
                     shutil.copyfileobj(archive.extractfile(member),target)
                 Path(target.name).replace(dest)
+                if member.name in compiler:
+                    dest.chmod(member.mode & 0o777)
+                    os.utime(dest,(member.mtime,member.mtime))
         while process.stdout.read(1024*1024):pass
         assert process.wait()==0 and not wanted
     packed.unlink()
+    row['same_source_compiler']={'source': '746629bfd2222e7ce11e7a6e8a1cb0816b352354', 'asset': 16474172719, 'delta': '0d93c6368f5a9f99cf0004a0e4c3b06aa44aa42c5087e0a9eb68868943dbb5d1', 'path_digest': '145da2aff2d7fd1b87284f7760d1b57633476f38291a1bef666b40e2a3aab005', 'roots': {'.lake/build/lib/lean/': 3753, '.lake/build/ir/': 1911, '.lake/build/reg/lib/lean/': 1330, '.lake/build/reg/ir/': 798}, 'oleans': 903, 'supported': [137, 41, 88, 0, 0, 0, 0, 0]}
     row['ordinary_report_inputs']=dict(id=config['asset'],digest=config['digest'],fixed=identity['revision'],
          modules=len(selected)//3,excluded=len(config['changed']),ordinary=row['revision'],producer=provenance['producer'],
          fixed_plan=identity['plan'],ordinary_plan=provenance['plan_sha256'],index=provenance['report_candidates']['index'],
@@ -684,7 +693,7 @@ with (out/'make.log').open('wb') as log:
         value=line.decode(errors='replace').rstrip()
         if value.startswith('CI_TEST_HISTORY '):row['markers'].append(value.removeprefix('CI_TEST_HISTORY '))
         elif value.startswith(('CI_PR_LEAN ','CI_LEAN ','CI_PLAN ','CI_CURRENT ','CI_READ_LEAN_PLAN ')):row['downstream'].append(value)
-        if value.startswith(('CI_','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','LEAN_CACHE ','make: ***','error:')):
+        if value.startswith(('CI_','LEAN_INSPECTOR_AGGREGATE ','SCOPED_LEAN_REPORT ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','LEAN_CACHE ','make: ***','error:')):
             print(value[:1150],flush=True);save()
     row['exit']=child.wait();signal.alarm(0)
 archive=Path('build/tools-releases')/(pin['sha256']+'.tar.gz')
