@@ -40,7 +40,7 @@ R(Mu-2)\mid t(M-t)(M-2t),
 
 这里 `R` 去掉全部 2-adic 因子，并在 3-adic 指数恰为 1 时再去掉一个 3。证明的关键是：对 `binom(n,3)` 的每个奇素因子，反例假设迫使 `binom(n,j)` 的 Lucas 逐位条件无进位；对 `n,n-1,n-2` 的低位块分别取模后得到上述整除式。高位逐位条件没有被省略，且两个低位整除式没有被错误地当成充分条件。
 
-有限检查器 `tools/scripts/agent/openproblem/erdos699-i3-lucas-reduction-check.py` 使用标准库精确整数，覆盖直接检查 `n<=500` 和 Lucas 约化候选 `n<=2,000,000`。这些范围之外仍未证明，且无界 `M` 的候选引理尚未解决。
+有限检查器 [erdos699-i3-lucas-reduction-check.py](https://github.com/the-omega-institute/trureturing-experiments/blob/e018a7fc8ff2c74d26b37b616991fe7a4c2e7257/experiments/erdos699-lucas/author/erdos699-i3-lucas-reduction-check.py) 使用标准库精确整数，覆盖直接检查 `n<=500` 和 Lucas 约化候选 `n<=2,000,000`。这些范围之外仍未证明，且无界 `M` 的候选引理尚未解决。
 
 从仓库根目录运行 `mise -C Meta/erdos699-lucas exec http:trureturing-erdos699-lucas -- trureturing-erdos699-lucas`，可重算上述直接检查和约化候选数。
 
@@ -48,12 +48,12 @@ R(Mu-2)\mid t(M-t)(M-2t),
 
 ## 2026-09-24 高进位约化搜索
 
-新增标准库程序 `tools/scripts/agent/openproblem/erdos699-highcarry-search.py`。它先用 (57) 的精确平方形式限制 `u`，再把 `R(Mu-1)` 的完整素数幂分别分配给 `t` 或 `M-t`，以 CRT 重构 `t`；主搜索不遍历 `1<=t<M/2`。程序对每个满足 `tu>=4` 的重构值都分解完整的 `C(Mu,3)`，并以 Kummer 进位数和独立的 Legendre 阶数逐素数交叉核对，再另行检验 (56) 的第二式。`q|Mu-1` 的两个余数标签和 `q|Mu-2` 的三个余数标签均被保留。
+新增标准库程序 [erdos699-highcarry-search.py](https://github.com/the-omega-institute/trureturing-experiments/blob/e018a7fc8ff2c74d26b37b616991fe7a4c2e7257/experiments/erdos699-lucas/author/erdos699-highcarry-search.py)。它先用 (57) 的精确平方形式限制 `u`，再把 `R(Mu-1)` 的完整素数幂分别分配给 `t` 或 `M-t`，以 CRT 重构 `t`；主搜索不遍历 `1<=t<M/2`。程序对每个满足 `tu>=4` 的重构值都分解完整的 `C(Mu,3)`，并以 Kummer 进位数和独立的 Legendre 阶数逐素数交叉核对，再另行检验 (56) 的第二式。`q|Mu-1` 的两个余数标签和 `q|Mu-2` 的三个余数标签均被保留。
 
-实际命令：
+在[实验仓固定版本](https://github.com/the-omega-institute/trureturing-experiments/tree/e018a7fc8ff2c74d26b37b616991fe7a4c2e7257/experiments/erdos699-lucas/author)的 `experiments/erdos699-lucas/author` 目录执行
 
-```text
-/usr/bin/time -p python3 tools/scripts/agent/openproblem/erdos699-highcarry-search.py --amax 32 > /tmp/erdos699-highcarry-a32-final.json
+```sh
+/usr/bin/time -p python3 erdos699-highcarry-search.py --amax 32 > /tmp/erdos699-highcarry-a32-final.json
 ```
 
 程序 SHA-256 为 `7d227639191cb2d557c3b8919ba8b1404b01cb3493f4ea120317e7358cb9d6ec`。内部计时 38.704 秒；外部读数为 real 38.80 秒、user 32.85 秒、sys 0.15 秒。搜索覆盖 `2<=a<=32`、`epsilon in {0,1}` 共 62 行；每行输出由 (57) 精确算出的 `u` 上界。最大两行为：
