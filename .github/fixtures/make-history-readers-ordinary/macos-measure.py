@@ -1,3 +1,82 @@
+"""Import the portable Lean results associated with the same ordinary business sources."""
+
+def portable_outputs(checkpoint):
+    available = set(checkpoint['files'])
+    report = re.compile(r'(?:Reg/)?\.lake/build/lean-inspector/modules/[A-Za-z0-9_.]+\.zip')
+    bundles = {name for name in available if report.fullmatch(name)
+               and name + '.hash' in available and name + '.trace' in available}
+    triplets = {name + ext for name in bundles for ext in ('', '.hash', '.trace')}
+    assert bundles and triplets <= available
+    roots = ('.lake/build/lib/lean/D5/', '.lake/build/reg/lib/lean/Reg/')
+    facets = ('.olean', '.olean.private', '.olean.server', '.ilean', '.ir', '.ir.sig')
+    interfaces = {p for p in available if p.startswith(roots) and p.endswith(facets)}
+    traces = {p[:-6] + '.trace' for p in interfaces if p.endswith('.olean')}
+    companions = {p + '.hash' for p in interfaces}
+    assert interfaces
+    return triplets | interfaces | ((traces | companions) & available), len(bundles), len(interfaces)
+
+
+def stage_portable_scribe(tmp, row, native_paths, settings):
+    folder = tmp / 'portable-scribe'
+    source = json.loads((folder/'checkpoint.json').read_bytes())
+    assert source['stage'] == 7 and source['identity'] == settings['identity']
+    assert source['sha256'] == settings['payload'] and not source['removed']
+    assert [b['sha256'] for b in source['batches']] == settings['reports']
+    assert all(b['driver']=='direct' and b['exit']==0 for b in source['batches'])
+    assert row['revision'] == settings['checkout'] and row['case'] == 'restored_scribe'
+    assert row['platform'] == 'Darwin' and row['arch'] == 'arm64'
+    identity = source['identity']
+    assert identity['plan'] == row['project_cache']['plan_sha256']
+    assert identity['report_index'] == row['project_cache']['report_candidates']['index']
+    assert identity['base'] == row['base'] and identity['pin'] == row['pin']
+    payload = folder/'delta.tar.zst'
+    assert disk_digest(payload) == source['sha256']
+    members, bundles, interfaces = portable_outputs(source)
+    saved = members & native_paths
+    needed = members - saved
+    pending = set(needed)
+    with subprocess.Popen(['zstd','-q','-d','-c',payload], stdout=subprocess.PIPE) as child:
+        with tarfile.open(fileobj=child.stdout,mode='r|') as archive:
+            for member in archive:
+                if member.name not in needed:
+                    continue
+                assert member.isreg() and member.name in pending
+                pending.remove(member.name)
+                target = safe_output(member.name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open('wb') as sink:
+                    shutil.copyfileobj(archive.extractfile(member), sink)
+                os.utime(target,(member.mtime,member.mtime))
+        while child.stdout.read(1024*1024):
+            pass
+        assert child.wait() == 0 and not pending
+    payload.unlink()
+    receipt = dict(asset=settings['asset'], payload=settings['payload'], source=identity['revision'],
+                   checkout=row['revision'], bundles=bundles, interfaces=interfaces, imported=len(needed),
+                   native_kept=len(saved), paths=hashlib.sha256(('\n'.join(sorted(needed))+'\n').encode()).hexdigest())
+    print('DARWIN_PORTABLE_SCRIBE',json.dumps(receipt),flush=True)
+    return receipt
+
+import re
+def release_read(arguments):
+    """Read the bound GitHub resource and respect a documented installation reset."""
+    import time
+    first=subprocess.run(arguments,capture_output=True)
+    if not first.returncode:
+        return first.stdout
+    print(first.stderr.decode(errors='replace'),file=sys.stderr,flush=True)
+    if b'API rate limit exceeded for installation' not in first.stderr or b'(HTTP 403)' not in first.stderr:
+        first.check_returncode()
+    quota=json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']
+    if quota['remaining']!=0:
+        first.check_returncode()
+    duration=max(1,quota['reset']-int(time.time())+2)
+    if duration>3700:
+        raise RuntimeError('Unexpected GitHub installation quota reset')
+    print('Waiting for the installation quota reset',duration,'seconds',flush=True)
+    time.sleep(duration)
+    return subprocess.check_output(arguments)
+
 """Transfer only generated Lake outputs between preparation jobs on the same macOS checkout."""
 import hashlib
 import json
@@ -118,11 +197,22 @@ def prepare_mac_reports(out,row,plan,save,producer):
     before = inventory() if phase < 38 else {}
     inherited, removed = set(), set()
     if phase:
-        inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
+        previous_identity=identity
+        if phase==4:
+            assert identity['case']=='restored_scribe' and identity['plan']=='1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77'
+            previous_identity=identity | dict(run='48630913602',attempt='1',controller='ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66',plan_artifact=16448425872)
+        inherited,removed = restore_checkpoint(tmp/'previous-preparation',previous_identity,phase-1,out,row)
         save()
+    if phase == 4:
+        row['portable_scribe'] = stage_portable_scribe(tmp, row, inherited, {'identity': {'case': 'restored_scribe', 'revision': '746629bfd2222e7ce11e7a6e8a1cb0816b352354', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5', 'os': 'Linux', 'arch': 'aarch64'}, 'checkout': '746629bfd2222e7ce11e7a6e8a1cb0816b352354', 'asset': 16488723302, 'digest': 'sha256:987ebc3423013b29f3aac743f702f2bce03203fc6dbd66f8f47f7027b356b43e', 'payload': 'a206fe29a45af3dcbd26284465d951a1eb039bcc898e5232130531949fcf85d1', 'reports': ['319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671', '4e2a6829f00c508a95784e7dd05b631feea702eeb8e19e1a8fd26b03d0f6562e', 'c384f9ff39326fd7cd66e72f4a0a263d5ade4873e8c5fb7e983e87a31101ec64', 'd9876d90128fb3fcf31fb3fdd1795409a31127d93270745917c936dcfb5a2497', '22afe116f420ddac421d0e6dfbf47cf870b93bbc09ea6d94373e2a4ebdd1debb', 'caf2f7988e5a61164cd68fef9a5ccadb392a6f6b007fe7888defac1d13a44a08', '303387c518f3c9bf93655c5998abfd9637657f85f4fb312274d37d6bdfa056bf']})
+    else:
+        record = json.loads((tmp/'previous-preparation/checkpoint.json').read_bytes())
+        row['portable_scribe'] = record['portable_scribe']
+    save()
     if phase == 38:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
         assert sum(b['roots'] for b in row['direct_prewarm']) == len(plan['targets'])
+        assert [item['sha256'] for item in row['direct_prewarm']] == ['319c4c6b1d3f54e221c4a9ce53f2ce71171d3f70c56e09e9c8f333e46495b003', '002fafea09bc8f71477dc7822097c6aed1f596a0c1af06bdc7953d7c7e046671', '4e2a6829f00c508a95784e7dd05b631feea702eeb8e19e1a8fd26b03d0f6562e', 'c384f9ff39326fd7cd66e72f4a0a263d5ade4873e8c5fb7e983e87a31101ec64', 'd9876d90128fb3fcf31fb3fdd1795409a31127d93270745917c936dcfb5a2497', '22afe116f420ddac421d0e6dfbf47cf870b93bbc09ea6d94373e2a4ebdd1debb', 'caf2f7988e5a61164cd68fef9a5ccadb392a6f6b007fe7888defac1d13a44a08', '303387c518f3c9bf93655c5998abfd9637657f85f4fb312274d37d6bdfa056bf']
         assert len(row['prepare_portions']) == 38 and sum(part['end']-part['start'] for group in row['prepare_portions'] for part in group) == len(plan['targets'])
         assert not any(os.path.lexists(path) for path in ['tools','Meta/tools-release.json','build/tools-releases'])
         return
@@ -137,7 +227,7 @@ def prepare_mac_reports(out,row,plan,save,producer):
     write_delta(packed,paths)
     for path in [*out.glob('prewarm-*-direct.log'),out/'generated-report-tools-after-prewarm.json']:
         shutil.copyfile(path, dest/path.name)
-    record = dict(identity=identity,stage=phase,files=sorted(paths),removed=sorted(removed),
+    record = dict(portable_scribe=row['portable_scribe'],identity=identity,stage=phase,files=sorted(paths),removed=sorted(removed),
                   sha256=disk_digest(packed),prepare_portions=row['prepare_portions'],batches=row['direct_prewarm'],parked=row['parked_report_workspaces'])
     (dest/'checkpoint.json').write_text(json.dumps(record,separators=(',',':'))+'\n')
     print('Prepared macOS phase',phase,'batches',len(record['batches']),'delta bytes',packed.stat().st_size,flush=True)
@@ -173,11 +263,11 @@ def stage_report_candidates(binary, plan, provenance, sample=None):
     report_sha = 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291'
     tag = provenance['tag'] + '-report'
     repository = 'repos/the-omega-institute/trureturing/'
-    release = json.loads(subprocess.check_output(['gh', 'api', repository + 'releases/tags/' + tag]))
+    release = json.loads(release_read(['gh', 'api', repository + 'releases/tags/' + tag]))
     asset, = [a for a in release['assets'] if a['name'] == 'index.json']
     assert release['id'] == 471532189 and release['tag_name'] == tag
     assert asset['id'] == 842618216 and asset['label'] == 'verified-report-index' and asset['digest'] == 'sha256:' + report_sha
-    payload = subprocess.check_output(['gh', 'api', '-H', 'Accept: application/octet-stream', repository + 'releases/assets/' + str(asset['id'])])
+    payload = release_read(['gh', 'api', '-H', 'Accept: application/octet-stream', repository + 'releases/assets/' + str(asset['id'])])
     assert hashlib.sha256(payload).hexdigest() == report_sha
     index = json.loads(payload)
     assert index['kind'] == 'report' and index['version'] == tag
@@ -327,7 +417,10 @@ def produce_current_reports(out, row, plan, save, sample=False):
             row['preparation'] = dict(selected,phase=phase,threads=threads)
             save()
             print('Preparing report roots',i,selected['start'],selected['end'],'of',len(batch),flush=True)
-            subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+' '.join(sorted(subset))],env=env,check=True)
+            for offset in range(0,len(subset),24):
+                piece=subset[offset:offset+24]
+                print('Preparing native subset',phase,selected['start']+offset,len(piece),flush=True)
+                subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+' '.join(sorted(piece))],env=env,check=True)
             current.append(selected)
             save()
             if selected['end'] < len(batch):

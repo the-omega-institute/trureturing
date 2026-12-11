@@ -25,10 +25,30 @@ subprocess.run(['make','-f',planfile,'test'],check=True)
 plan=(out/'plan.json').read_bytes(); data=json.loads(plan)
 tag='lean-modules-09fc31286a7ac791a9777f02bca7f1c99af95abd'
 repo='the-omega-institute/trureturing'
-def api(route):return json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/'+route]))
+import sys
+def release_read(arguments):
+    """Read the bound GitHub resource and respect a documented installation reset."""
+    import time
+    first=subprocess.run(arguments,capture_output=True)
+    if not first.returncode:
+        return first.stdout
+    print(first.stderr.decode(errors='replace'),file=sys.stderr,flush=True)
+    if b'API rate limit exceeded for installation' not in first.stderr or b'(HTTP 403)' not in first.stderr:
+        first.check_returncode()
+    quota=json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']
+    if quota['remaining']!=0:
+        first.check_returncode()
+    duration=max(1,quota['reset']-int(time.time())+2)
+    if duration>3700:
+        raise RuntimeError('Unexpected GitHub installation quota reset')
+    print('Waiting for the installation quota reset',duration,'seconds',flush=True)
+    time.sleep(duration)
+    return subprocess.check_output(arguments)
+
+def api(route):return json.loads(release_read(['gh','api','repos/'+repo+'/'+route]))
 release=api('releases/tags/'+tag)
 asset,=[a for a in release['assets'] if a['name']=='candidate-index.json']
-raw=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream',f"repos/{repo}/releases/assets/{asset['id']}"])
+raw=release_read(['gh','api','-H','Accept: application/octet-stream',f"repos/{repo}/releases/assets/{asset['id']}"])
 digest=hashlib.sha256(raw).hexdigest()
 assert asset['digest']=='sha256:'+digest=='sha256:1fd274bfa63c175763e010834296f0bb38481a6cb843bc75fde3c2fc16bbb657'
 idx=json.loads(raw)
