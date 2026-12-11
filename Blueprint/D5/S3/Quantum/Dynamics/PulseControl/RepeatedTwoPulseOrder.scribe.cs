@@ -21,7 +21,7 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
         Seq(Operatorname, Grp(F.Id(name)), Parens(arg));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Sharp Bloch-sphere comparison and phase law for repeated orders of two pulses.",
+        "Sharp Bloch-sphere comparison, recurrence, and horizon range for repeated orders of two pulses.",
         H("Chapter 11.3 · Repeated pulse orders"),
         Blocks(
             Describe.Lean(
@@ -42,7 +42,10 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
                         + "powers on each side of A. Polar form realizes Bₙ as one pulse, so the sharp one-round "
                         + "comparison applies. Unit-pair polarization identifies its parameter as τ. "
                         + "The attaining probe forces agreement on the entire sphere to occur precisely at the two "
-                        + "roots of F. The signs C = 1 and C = −1 give the same conjugation on the sphere."))),
+                        + "roots of F. The signs C = 1 and C = −1 give the same conjugation on the sphere.")),
+                    Paragraph(Text("令 P、Q 为两种单轮次序的单位四元数提升，C = P̄ₙQₙ，τ 为两幂之差的模平方的四分之一。"
+                        + "构造 Bₙ = PₙĀ，由 AP = QA 得到 BₙA = Pₙ 及 ABₙ = Qₙ。用极分解将 Bₙ 写为一次脉冲，"
+                        + "即可应用单轮尖锐弦长公式。单位纯探针垂直于 Im C 时达到最大值，全部探针重合当且仅当 τ 为 0 或 1。"))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("repeated-two-pulse-phase"),
@@ -61,7 +64,10 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
                         + "Both unit lifts have polar angle arccos a. De Moivre's formula cancels the "
                         + "two identical scalar power terms and scales their difference by "
                         + "sin(n arccos a)/sin(arccos a) when −1 < a < 1. "
-                        + "At horizon zero both powers are the unit lift."))),
+                        + "At horizon zero both powers are the unit lift.")),
+                    Paragraph(Text("两个提升具有相同实部 a，虚部和与虚部差满足平行四边形恒等式，故 0 ≤ t ≤ 1 − a²。"
+                        + "若 a = ±1，则 P = Q，任意轮数的输出相同。若 −1 < a < 1，则两幂的实部相消，"
+                        + "虚部之差按 sin(nθ)/sin θ 缩放，其中 θ = arccos a。"))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("repeated-two-pulse-half-turn-amplitude"),
@@ -75,8 +81,109 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
                         + "That sum is twice (cᵦsₐu + cₐsᵦv). At saturation t is positive, so both sine factors "
                         + "are nonzero and the squared axis dot product is strictly less than one. "
                         + "The latter gives independent axes, so both cosine factors vanish. "
-                        + "Conversely two half-turns on nonparallel axes make the same sum vanish and force saturation."))),
-                DescribeRole.Theorem))));
+                        + "Conversely two half-turns on nonparallel axes make the same sum vanish and force saturation.")),
+                    Paragraph(Text("在 −1 < a < 1 时，γ = t/(1 − a²)。若 γ = 1，两虚部之和为零，且 t > 0。"
+                        + "两个正弦因子均非零，转轴线性无关，故两个半角余弦均为零。反过来，绕不平行轴的两次半转"
+                        + "使虚部和为零，从而 γ = 1。"))),
+                DescribeRole.Theorem),
+            Paragraph(Text("For the following results assume −1 < a < 1. Write θ = arccos a, γ = t/(1 − a²), "
+                + "τₙ = γ sin²(nθ), Fₙ = 16τₙ(1 − τₙ), and m = min(γ, 1/2). "
+                + "Fₙ is the maximum squared chord over all pure unit probes, and A(n) means that all these probes agree. "
+                + "The horizons include zero.")),
+            Paragraph(Text("以下均假设 −1 < a < 1。记 θ = arccos a、γ = t/(1 − a²)、τₙ = γ sin²(nθ)、"
+                + "Fₙ = 16τₙ(1 − τₙ)、m = min(γ, 1/2)。Fₙ 是单位纯探针上的最大弦长平方，A(n) 表示"
+                + "所有这些探针在第 n 轮后重合。轮数从零开始。")),
+            Horizon("rational_agreement_horizons", H("Rational agreement horizons · 有理相位的重合轮数"),
+                RationalAgreementFormula(),
+                "Write θ/π = p/q in lowest terms with q > 0. The least positive agreement horizon L is "
+                + "1 if γ = 0, q if 0 < γ < 1, and q/gcd(q, 2) if γ = 1. For positive amplitude the roots "
+                + "τₙ = 0 and τₙ = 1 reduce agreement to vanishing of n times the circle step 2θ "
+                + "at γ < 1, or of n times 4θ at γ = 1, on the circle of circumference 2π. "
+                + "These steps have orders q and q/gcd(q, 2). Thus all agreement horizons are multiples of L.",
+                "设 θ/π = p/q 为最简分数，q > 0。首次正轮数重合出现在第 L 轮。γ = 0 时 L = 1，"
+                + "0 < γ < 1 时 L = q，γ = 1 时 L = q/gcd(q, 2)。当 γ > 0，τₙ = 0 或 1 的条件"
+                + "等价于在周长为 2π 的圆上，2θ 的 n 倍在 γ < 1 时为零，或 4θ 的 n 倍在 γ = 1 时为零。"
+                + "两步长的阶分别为 q 与 q/gcd(q, 2)，所以全部重合轮数恰为 L 的倍数。"),
+            Horizon("rational_maximal_chord_range", H("Exact rational range · 有理相位的精确值域"),
+                RationalRangeFormula(),
+                "For the same reduced p/q, the right-hand set uses Tⱼ = γ sin²(jπ/q). Coprimality makes "
+                + "multiplication by p permute the residues modulo q. The orbit visits every grid phase, so "
+                + "evaluating the sharp chord law on the grid gives the exact range.",
+                "沿用最简分数 p/q，右边集合中的 Tⱼ = γ sin²(jπ/q)。由于 p 与 q 互素，乘以 p 置换模 q 的剩余类。"
+                + "轨道经过网格的每个相位，将网格相位代入尖锐弦长公式即可得到精确值域。"),
+            Horizon("irrational_agreement_iff", H("Irrational agreement · 无理相位的重合"),
+                Disp(Seq(Agreement(), Sp, Iff, Sp, Equals(GammaLower, D(0)), Sp, Lor, Sp,
+                    Equals(F.Id("n"), D(0)))),
+                "If θ/π is irrational, 2θ has infinite order on the circle of circumference 2π. So does 4θ. "
+                + "At positive amplitude agreement requires the corresponding multiple to vanish, which forces n = 0.",
+                "若 θ/π 无理，则 2θ 与 4θ 在周长为 2π 的圆上均有无限阶。当 γ > 0 时，"
+                + "重合意味着相应步长的 n 倍为零，因此 n = 0。"),
+            Horizon("irrational_maximal_chord_closure", H("Closure of the irrational range · 无理相位值域的闭包"),
+                Disp(Equals(Seq(Overline, Grp(HorizonValues(false))), Interval())),
+                "For irrational θ/π the integer orbit of 2θ is dense on the phase circle. "
+                + "The chord function is even, so integer and natural horizons have the same chord range. "
+                + "The continuous phase weight (1 − cos z)/2 spans [0, 1]. Hence τ spans [0, γ], "
+                + "and the parabola 16τ(1 − τ) has range [0, 16m(1 − m)] there. Continuity and density give the closure.",
+                "若 θ/π 无理，步长 2θ 的整数轨道在相位圆上稠密。弦长函数为偶函数，所以整数轮数"
+                + "与自然数轮数给出同一值域。连续相位权重 (1 − cos z)/2 取遍 [0, 1]，故 τ 取遍 [0, γ]。"
+                + "抛物线 16τ(1 − τ) 在此区间的值域为 [0, 16m(1 − m)]，由连续性和稠密性得到闭包。"),
+            Horizon("irrational_maximal_chord_attainment", H("Attainment of the upper endpoint · 上端点的达到条件"),
+                AttainmentFormula(),
+                "Assume θ/π is irrational and γ > 0. Equality at the upper endpoint forces τₙ = m. "
+                + "For γ ≤ 1/2 this requires nθ to be an odd multiple of π/2. For γ = 1 it requires "
+                + "nθ to be an odd multiple of π/4. Both contradict irrationality. In the remaining range "
+                + "1/2 < γ < 1 the chord formula gives equality precisely when sin²(nθ) = 1/(2γ). "
+                + "Two equal squared sines would force either the difference or the sum of the two horizons "
+                + "times θ to be a multiple of π. Irrationality then forces the horizons to be equal.",
+                "假设 θ/π 无理且 γ > 0。达到上端点要求 τₙ = m。γ ≤ 1/2 时，nθ 必须是 π/2 的奇数倍。"
+                + "γ = 1 时，nθ 必须是 π/4 的奇数倍。两者均与无理性矛盾。当 1/2 < γ < 1 时，"
+                + "弦长公式给出取等的充要条件 sin²(nθ) = 1/(2γ)。若两个轮数的正弦平方相等，"
+                + "它们的差或和乘 θ 必为 π 的整数倍，由无理性可知两个轮数相同。"))));
+
+    private static DocumentBlock Horizon(string declaration, Heading title, Formula formula, string en, string zh) =>
+        Describe.Lean(DescribeId.Create(declaration.Replace('_', '-')), DeclarationHandle.Create(Prefix + declaration),
+            title, StatementSource.FromAuthor(formula), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(en)), Paragraph(Text(zh))), DescribeRole.Theorem);
+
+    private static Formula Agreement() => Call("A", F.Id("n"));
+
+    private static Formula RationalAgreementFormula()
+    {
+        var n = F.Id("n");
+        var l = F.Id("L");
+        return DisplayConjunction(
+            Seq(Forall, Sp, n, Comma, Sp, Agreement(), Sp, Iff, Sp, l, Sp, Mid, Sp, n),
+            Equals(l, Seq(Min, Braces(Seq(n, Sp, Mid, Sp, D(0), Lt, n, Sp, Land, Sp, Agreement())))));
+    }
+
+    private static Formula Braces(Formula content) =>
+        Seq(OpenBrace, content, CloseBrace);
+
+    private static Formula HorizonValues(bool grid)
+    {
+        var n = F.Id("n");
+        var j = F.Id("j");
+        var t = At(F.Id("T"), j);
+        return grid
+            ? Braces(Seq(D(16), t, Parens(Seq(D(1), Minus, t)), Sp, Mid, Sp, D(0), Leq, j, Lt, F.Id("q")))
+            : Braces(Seq(At(F.Id("F"), n), Sp, Mid, Sp, n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("N"))));
+    }
+
+    private static Formula RationalRangeFormula() => Disp(Equals(HorizonValues(false), HorizonValues(true)));
+
+    private static Formula Upper() => Seq(D(16), F.Id("m"), Parens(Seq(D(1), Minus, F.Id("m"))));
+
+    private static Formula Interval() => Seq(OpenBracket, D(0), Comma, Sp, Upper(),
+        CloseBracket);
+
+    private static Formula AttainmentFormula()
+    {
+        var attainment = Braces(Seq(F.Id("n"), Sp, Mid, Sp, Equals(At(F.Id("F"), F.Id("n")), Upper())));
+        return DisplayConjunction(
+            Seq(Forall, Sp, F.Id("n"), Comma, Sp, Equals(At(F.Id("F"), F.Id("n")), Upper()),
+                Sp, Implies, Sp, Frac, Grp(D(1)), Grp(D(2)), Lt, GammaLower, Lt, D(1)),
+            Seq(Vert, attainment, Vert, Sp, Leq, Sp, D(1)));
+    }
 
     private static Formula GeometryFormula()
     {
