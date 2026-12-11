@@ -21,7 +21,7 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeakOuterCurvatureLimit
 
-private def mixedHessian (α γ c : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+def mixedHessian (α γ c : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   lineHessian (normalizeCost α 0 γ c) p.1 p.2
 
 private theorem mixedHessian_floors {α γ c : ℝ} (hα : 0 < α) (hγ : 0 < γ)
@@ -307,7 +307,7 @@ private theorem rayleigh_between_trial_and_square_bound {a b d p q : ℝ}
   have hBase : a * (p^2 + q^2) = a := by rw [hunit,mul_one]
   linarith only [hkey, hcomp, hBase]
 
-private theorem localized_relative_gap
+theorem localized_relative_gap
     {s gap excess upper curvature : ℝ} (hs : 0 < s) (hgap : 0 < gap)
     (hexcess : 0 ≤ excess) (hunit : excess ≤ 2)
     (hUpper : 0 < upper) (hsmall : upper * s ≤ 4)
@@ -391,15 +391,15 @@ private theorem anchor_offDiagonal_coefficient_bound {x : ℝ} (hx : x ∈ Icc 1
   have hcoef : 3*x^3+4*x^2+3*x ≤ 46 := by linarith only [h₃, h₂, hx.2]
   exact ⟨by positivity, (mul_le_mul hx.2 hcoef (by positivity) (by norm_num)).trans_eq (by norm_num)⟩
 
-private def scaledAnchorTrial (r s : ℝ) : ℝ :=
+def scaledAnchorTrial (r s : ℝ) : ℝ :=
   let x := (1 - r*s)⁻¹
   r*x*(3*x^3 + 2*x^2 + x + 4) + (4/r^3 + 4*s/r^2 + 3*s^2/r)
 
-private def scaledMixedOffDiagonal (r s : ℝ) : ℝ :=
+def scaledMixedOffDiagonal (r s : ℝ) : ℝ :=
   let x := (1-r*s)⁻¹
   r*x*(3*x^3+4*x^2+3*x) - s*(2/r^2+3*s/r)
 
-private theorem rescaledHessian_compact_profile_bounds
+theorem rescaledHessian_compact_profile_bounds
     {lo hi r s : ℝ} (hlo : 0 < lo) (hr : r ∈ Icc lo hi)
     (hs : 0 < s) (hs₁ : s ≤ 1) (hSmall : r*s ≤ 1/2) :
     let profile := 10*r + 4/r^3
@@ -470,7 +470,7 @@ private theorem rescaledHessian_compact_profile_bounds
     constructor <;> linarith only [hHead, hTail, hHead₀, hTail₀, show 0 ≤ 92*hi by positivity,
       show 0 ≤ 2/lo^2+3/lo by positivity]
 
-private def mixedRotatedForm (r s p q : ℝ) : ℝ :=
+def mixedRotatedForm (r s p q : ℝ) : ℝ :=
   let x := (1-r*s)⁻¹
   let a := 4 + s * scaledAnchorTrial r s
   let b := s * scaledMixedOffDiagonal r s
@@ -601,7 +601,7 @@ private theorem anchorEdgeRayleigh_gap_floor {d₁ d₂ g : ℝ}
     nlinarith only [hunit]
   linarith only [hEndpoint, hlocal, hAt]
 
-private theorem invCube_profile_quadratic_gap {a b r₀ r hi : ℝ}
+theorem invCube_profile_quadratic_gap {a b r₀ r hi : ℝ}
     (ha : 0 < a) (hr₀ : 0 < r₀) (hr : 0 < r) (hhi : r ≤ hi)
     (hb : b = a * r₀ ^ 4 / 3) :
     a * (r-r₀)^2 / hi ≤ (a*r + b/r^3) - (a*r₀ + b/r₀^3) := by
@@ -657,10 +657,10 @@ private theorem tendsto_profile_value_and_minimizer {X : Type*} {l : Filter X}
   rw [Real.dist_eq]
   exact sq_lt_sq.mp (by linarith only [hsq]) |>.trans_eq (abs_of_pos hε)
 
-private def weakOuterEdge (g s : ℝ) (d : ℝ × ℝ) : ℝ :=
+def weakOuterEdge (g s : ℝ) (d : ℝ × ℝ) : ℝ :=
   anchorRayleigh d (1-g)⁻¹ + s^4 * outerQuadratic g d
 
-private theorem weakOuterEdge_floor {g s : ℝ} {d : ℝ × ℝ}
+theorem weakOuterEdge_floor {g s : ℝ} {d : ℝ × ℝ}
     (hg : g ∈ Ioo (0:ℝ) 1) (hd : d.1^2 + d.2^2 = 1) :
     4+(10/3)*g+4*(d.1+d.2)^2+(4/3)*(2-(d.1+d.2)^2)*s^4/g^3 ≤
       weakOuterEdge g s d := by
@@ -676,14 +676,14 @@ private theorem weakOuterEdge_floor {g s : ℝ} {d : ℝ × ℝ}
     _ = (4+4*(d.1+d.2)^2+(10/3)*g) + s^4*((4/3)*(2-(d.1+d.2)^2)/g^3) := by ring
     _ ≤ _ := add_le_add hA (hO.trans_eq (by ring))
 
-private theorem edgeRotation_square : (Real.sqrt 2 / 2)^2 = (1/2:ℝ) := by
+theorem edgeRotation_square : (Real.sqrt 2 / 2)^2 = (1/2:ℝ) := by
   rw [div_pow, Real.sq_sqrt (by norm_num)]
   norm_num
 
-private def rotateDirection (d : ℝ × ℝ) : ℝ × ℝ :=
+def rotateDirection (d : ℝ × ℝ) : ℝ × ℝ :=
   (Real.sqrt 2 / 2 * (d.1-d.2), Real.sqrt 2 / 2 * (d.1+d.2))
 
-private theorem rotateDirection_unit {d : ℝ × ℝ} (hd : d.1^2+d.2^2 = 1) :
+theorem rotateDirection_unit {d : ℝ × ℝ} (hd : d.1^2+d.2^2 = 1) :
     (rotateDirection d).1^2+(rotateDirection d).2^2 = 1 := by
   change (Real.sqrt 2/2*(d.1-d.2))^2 + (Real.sqrt 2/2*(d.1+d.2))^2 = 1
   rw [mul_pow, mul_pow, edgeRotation_square]
@@ -705,12 +705,12 @@ private theorem weakOuterEdge_eq_rotated {r s p q : ℝ} (hr : r ≠ 0) (hs : s 
   dsimp only
   ring
 
-private theorem weakOuterEdge_eq_rotatedDirection {r s : ℝ} (hr : r ≠ 0) (hs : s ≠ 0)
+theorem weakOuterEdge_eq_rotatedDirection {r s : ℝ} (hr : r ≠ 0) (hs : s ≠ 0)
     (hden : 1-r*s ≠ 0) (d : ℝ × ℝ) :
     weakOuterEdge (r*s) s d = mixedRotatedForm r s (rotateDirection d).1 (rotateDirection d).2 := by
   rw [← weakOuterEdge_eq_rotated hr hs hden, inverse_rotateDirection]
 
-private theorem rotated_bounds_eventually {lo hi : ℝ} (hlo : 0 < lo) :
+theorem rotated_bounds_eventually {lo hi : ℝ} (hlo : 0 < lo) :
     ∀ᶠ s : ℝ in 𝓝[>] 0, 0 < s ∧ s ≤ 1 ∧ ∀ r ∈ Icc lo hi,
       r*s ≤ 1/2 ∧ s*(4/r^3 + 4*s/r^2) ≤ 4 := by
   have hs : Tendsto (id : ℝ → ℝ) (𝓝[>] 0) (𝓝 0) :=
@@ -845,7 +845,7 @@ private theorem weakOuterEdge_asymptotic {g : ℝ → ℝ} {d : ℝ → ℝ × �
       (mixedRotatedForm_uniform_bounds hLo hr₀mem hs hs₁ hHalf hFour
         (by norm_num : (1:ℝ)^2+0^2=1)).2
 
-private theorem weakOuterEdge_matches_hessian {α s g : ℝ} (hg : g ∈ Ioo (0:ℝ) 1) (d : ℝ × ℝ) :
+theorem weakOuterEdge_matches_hessian {α s g : ℝ} (hg : g ∈ Ioo (0:ℝ) 1) (d : ℝ × ℝ) :
     mixedHessian α (α*s^4) 0 ((1-g,1),d) =
       α * weakOuterEdge g s d := by
   have hz : (1-g,1) ∈ depthTriangle (1:ℝ) :=
@@ -861,7 +861,7 @@ theorem fourthRoot_pow_four {x : ℝ} (hx : 0 ≤ x) :
   change (Real.sqrt (Real.sqrt x))^(2*2) = x
   rw [pow_mul, Real.sq_sqrt (Real.sqrt_nonneg x), Real.sq_sqrt hx]
 
-private theorem fourthRoot_tendsto :
+theorem fourthRoot_tendsto :
     Tendsto (fun x : ℝ => Real.sqrt (Real.sqrt x)) (𝓝[>] 0) (𝓝[>] 0) := by
   apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
   · have h : ContinuousAt (fun x : ℝ => Real.sqrt (Real.sqrt x)) 0 :=
