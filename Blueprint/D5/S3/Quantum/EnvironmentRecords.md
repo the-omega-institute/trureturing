@@ -456,6 +456,10 @@ If every Markov sector of both states has a one-dimensional tensor factor, the g
 
 For dim(B) equal to four the sharp inverse exponent is two thirds for arbitrary exact Markov pairs with nontrivial endpoints. A lower bound on the second middle eigenvalue gives linear stability. Near rank one the centered link observations fix two directions, and either marginal can bound the remaining product-frame phase. The mixed weak-link pair attains the rate. Request #1946 records the proof.
 
+At arbitrary middle dimension the inverse is linear if each positive-weight Markov sector of each state has a link that commutes with its own factor marginal. Both factors may be nontrivial. The two middle marginals may be singular or noncommuting, and the sectors and commuting sides may differ. The constant depends only on the middle dimension. Request #1948 records the proof.
+
+At fixed middle dimension d, put n equal to the integer part of √d. The sharp inverse exponent for exact Markov pairs with endpoint dimensions at least two is n/(2n−1). The estimate allows unrelated tensor layouts and differing singular or noncommuting middle marginals. Two filtered ordered products recover the rate, and a reflection across two adjacent anti-diagonals makes it sharp. In particular two thirds holds from dimension four through eight and fails at nine. Request #1951 records the proof.
+
 ## Lindblad noise and accepted environmental records
 
 The Quantum Nature Import circuit uses a natural unitary, a mirror decoder and Bell postselection. Let n be the natural dimension, δ the diamond distance of the perturbed channel, and pMax the larger acceptance probability. Mirror noise changes the conditional fidelity at most by (1 + 1/n)√n δ/√pMax. Natural-channel noise with the mirror fixed admits the bound δ/(2 pMax).
