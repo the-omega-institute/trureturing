@@ -18,15 +18,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Geometry.Lorentz.TwoBoostRapidityBudget
 open Real TwoBoostWigner
 
-private theorem endpoints (a b : ℝ) :
-    center a b + amplitude a b = cosh ((a + b) / 2) ∧
-    center a b - amplitude a b = cosh ((a - b) / 2) := by
-  constructor
-  · rw [add_div, cosh_add]
-    rfl
-  · rw [sub_div, cosh_sub]
-    rfl
-
 private theorem amplitude_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     0 ≤ amplitude a b :=
   mul_nonneg (sinh_nonneg_iff.mpr (by positivity)) (sinh_nonneg_iff.mpr (by positivity))
@@ -40,8 +31,7 @@ private theorem endpoint_circle {a b : ℝ} {z : ℂ} (hx : 0 < z.re) :
   simp only [Complex.ext_norm_arg_iff (x := phasePoint a b _)]
   change (∃ θ, radius a b θ = ‖z‖ ∧ halfAngle a b θ = z.arg) ↔ _
   rw [(joint_image a b ‖z‖ z.arg).1, Complex.norm_mul_cos_arg, Complex.norm_mul_sin_arg]
-  have ⟨hC, hD⟩ := endpoints a b
-  rw [← hC, ← hD]
+  rw [← center_add_amplitude, ← center_sub_amplitude]
   constructor
   · rintro ⟨_, _, h⟩
     linear_combination h
@@ -52,8 +42,7 @@ private theorem endpoint_circle {a b : ℝ} {z : ℂ} (hx : 0 < z.re) :
 private theorem phase_bounds {a b θ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     cosh ((a - b) / 2) ≤ (phasePoint a b θ).re ∧
     (phasePoint a b θ).re ≤ cosh ((a + b) / 2) := by
-  obtain ⟨hC, hD⟩ := endpoints a b
-  rw [← hC, ← hD]
+  rw [← center_add_amplitude, ← center_sub_amplitude]
   have hB := amplitude_nonneg ha hb
   change _ ≤ center a b + amplitude a b * cos θ ∧
     center a b + amplitude a b * cos θ ≤ _
@@ -200,7 +189,7 @@ theorem right_tip {a b θ : ℝ} :
       a = 0 ∨ b = 0 ∨ cos θ = 1 := by
   have hB : amplitude a b = 0 ↔ a = 0 ∨ b = 0 := by
     simp [amplitude, mul_eq_zero]
-  rw [← (endpoints a b).1]
+  rw [← center_add_amplitude]
   constructor
   · intro h
     have hr := congrArg Complex.re h
@@ -268,21 +257,22 @@ theorem attainable_sums (s : ℝ) (z : ℂ) :
       apply (phase_disk hs 1).1.mpr
       simp [one_le_cosh]
 
-/-- At the least sum for a nonidentity target, a nonreal phase forces equal rapidities.
-For a real target, the minimizing splits are precisely the aligned ones or those with a
-zero input. -/
+/-- At the least sum, a nonreal target specifies equal inputs and both direction coordinates.
+A real target is attained by alignment or a zero input. -/
 theorem minimizing_splits {a b θ : ℝ} {z : ℂ}
     (hx : 1 < z.re)
     (hsum : a + b = 2 * arcosh (z.re + z.im ^ 2 / (z.re - 1))) :
-    (z.im ≠ 0 → phasePoint a b θ = z → a = b) ∧
+    let C := z.re + z.im ^ 2 / (z.re - 1)
+    (z.im ≠ 0 → (phasePoint a b θ = z ↔
+      a = b ∧ cos θ = (2 * z.re - C - 1) / (C - 1) ∧ sin θ = 2 * z.im / (C - 1))) ∧
     (z.im = 0 → (phasePoint a b θ = z ↔ a = 0 ∨ b = 0 ∨ cos θ = 1)) := by
+  dsimp only
   let C := z.re + z.im ^ 2 / (z.re - 1)
   have hgap : 0 < z.re - 1 := sub_pos.mpr hx
-  have hC : 1 ≤ C := hx.le.trans (le_add_of_nonneg_right (div_nonneg (sq_nonneg _) hgap.le))
+  have hC : 1 < C := hx.trans_le (le_add_of_nonneg_right (div_nonneg (sq_nonneg _) hgap.le))
   have hcosh : cosh ((a + b) / 2) = C := by
-    rw [hsum, mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0), cosh_arcosh hC]
-  constructor
-  · intro hy hz
+    rw [hsum, mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0), cosh_arcosh hC.le]
+  have equal_inputs (hy : z.im ≠ 0) (hz : phasePoint a b θ = z) : a = b := by
     have hxC : 0 < C - z.re := by
       dsimp [C]
       simpa only [add_sub_cancel_left] using div_pos (sq_pos_of_ne_zero hy) hgap
@@ -297,6 +287,38 @@ theorem minimizing_splits {a b θ : ℝ} {z : ℂ}
       by_contra hn
       exact ((one_lt_cosh.mpr hn).ne' hD)
     linarith
+  have coefficients (hab : a = b) :
+      center a b = (C + 1) / 2 ∧ amplitude a b = (C - 1) / 2 := by
+    have hadd := (center_add_amplitude a b).trans hcosh
+    have hsub : center a b - amplitude a b = 1 := by
+      rw [center_sub_amplitude, hab, sub_self, zero_div, cosh_zero]
+    exact ⟨by linarith, by linarith⟩
+  constructor
+  · intro hy
+    change phasePoint a b θ = z ↔
+      a = b ∧ cos θ = (2 * z.re - C - 1) / (C - 1) ∧ sin θ = 2 * z.im / (C - 1)
+    have hden := (sub_pos.mpr hC).ne'
+    constructor
+    · intro hz
+      have hab := equal_inputs hy hz
+      obtain ⟨hc, hB⟩ := coefficients hab
+      have hr := congrArg Complex.re hz
+      have hi := congrArg Complex.im hz
+      change center a b + amplitude a b * cos θ = z.re at hr
+      change amplitude a b * sin θ = z.im at hi
+      rw [hc, hB] at hr
+      rw [hB] at hi
+      exact ⟨hab, (eq_div_iff hden).mpr (by linarith),
+        (eq_div_iff hden).mpr (by linarith)⟩
+    · rintro ⟨hab, hcos, hsin⟩
+      obtain ⟨hc, hB⟩ := coefficients hab
+      apply Complex.ext
+      · change center a b + amplitude a b * cos θ = z.re
+        rw [hc, hB]
+        linarith [(eq_div_iff hden).mp hcos]
+      · change amplitude a b * sin θ = z.im
+        rw [hB]
+        linarith [(eq_div_iff hden).mp hsin]
   · intro hy
     have hre : cosh ((a + b) / 2) = z.re := by simp [hcosh, C, hy]
     rw [show z = ((cosh ((a + b) / 2) : ℝ) : ℂ) by

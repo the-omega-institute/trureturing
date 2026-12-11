@@ -16,7 +16,7 @@ $$0 \le s \Rightarrow \left(\left(\left(\exists a \in \mathbb{R},\; \exists b \i
 
 *Commentary.*
 
-For a nonnegative budget s, set C = cosh(s/2). Both images fill the closed disk with diameter [1,C]. For a given split the hyperbolic addition and subtraction formulas give endpoints D = cosh((a − b)/2) and C. The circle equation is y² = (x − D)(C − x). The disk inequality bounds the recovered D below by one, so the arcosh split realizes the point by the joint circle criterion. At the right tip the split (s,0) suffices. The disk inequality is monotone in C, which gives the bounded-sum image.
+For a nonnegative budget s, set C = cosh(s/2). Both images fill the closed disk with diameter [1,C]. For a given split the Wigner endpoint identities give endpoints D = cosh((a − b)/2) and C. The circle equation is y² = (x − D)(C − x). The disk inequality bounds the recovered D below by one, so the arcosh split realizes the point by the joint circle criterion. At the right tip the split (s,0) suffices. The disk inequality is monotone in C, which gives the bounded-sum image.
 
 **Theorem 1.2 (Inverse unordered split).**
 
@@ -56,7 +56,7 @@ The identity phase has minimum zero. At x > 1, rearrange the disk inequality to 
 
 **Theorem 1.5 (Equality at the minimum).**
 
-$$\left(1 < x \land a + b = 2 \cdot \operatorname{arcosh}\left(x + \frac{y^{2}}{x - 1}\right)\right) \Rightarrow \left(\left(\left(y \ne 0 \land \operatorname{phasePoint}\left(a, b, theta\right) = z\right) \Rightarrow a = b\right) \land \left(y = 0 \Rightarrow \left(\operatorname{phasePoint}\left(a, b, theta\right) = z \Leftrightarrow \left(a = 0 \lor \left(b = 0 \lor \operatorname{cos}\left(theta\right) = 1\right)\right)\right)\right)\right)$$
+$$\left(1 < x \land a + b = 2 \cdot \operatorname{arcosh}\left(x + \frac{y^{2}}{x - 1}\right)\right) \Rightarrow \left(\left(y \ne 0 \Rightarrow \left(\operatorname{phasePoint}\left(a, b, theta\right) = z \Leftrightarrow \left(a = b \land \left(\operatorname{cos}\left(theta\right) = \frac{2 \cdot x - K - 1}{K - 1} \land \operatorname{sin}\left(theta\right) = \frac{2 \cdot y}{K - 1}\right)\right)\right)\right) \land \left(y = 0 \Rightarrow \left(\operatorname{phasePoint}\left(a, b, theta\right) = z \Leftrightarrow \left(a = 0 \lor \left(b = 0 \lor \operatorname{cos}\left(theta\right) = 1\right)\right)\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/TwoBoostRapidityBudget.minimizing_splits` (`✓ std3`). ∎
 
@@ -64,7 +64,7 @@ $$\left(1 < x \land a + b = 2 \cdot \operatorname{arcosh}\left(x + \frac{y^{2}}{
 
 *Commentary.*
 
-At x > 1 with y nonzero, the minimum puts the target on the disk boundary away from the right tip. Comparing the circle and disk equalities forces D = 1 and hence equal inputs. At a real x > 1 the target is the right tip of its minimum disk. Every split attains it with aligned axes, and a zero input removes the direction constraint.
+Write K = x + y²/(x − 1) for the right tip at the minimum sum. If y is nonzero, the target is on the disk boundary away from K. Comparing the circle and disk equalities forces the inner endpoint to be 1 and hence the inputs to be equal. The center is (K + 1)/2 and the amplitude is (K − 1)/2, which is positive. Matching real and imaginary parts gives the two direction coordinates and proves the converse. The disk gives existence, and the joint circle criterion fixes the direction modulo 2π. For z = 2 + i, both inputs are arcosh 3 and θ = π/2 realizes the target. At θ = 0 the same inputs give 3. For a real target x > 1, every split at the minimum attains the right tip with aligned axes, and a zero input removes the direction constraint.
 
 ## References
 

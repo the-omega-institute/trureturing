@@ -24,7 +24,9 @@ internal sealed class TwoBoostRapidityBudgetDocument : IScribeDocumentDefinition
     private static Formula Minor => Sub(X, D(1));
     private static Formula Height => new Formula.Power(Y, D(2));
     private static Formula DiskBound => Rel(Height, FormulaRelationOperator.LessThanOrEqual, Multiply(Minor, Sub(C, X)));
-    private static Formula Cost => Multiply(D(2), Call("arcosh", Add(X, Div(Height, Minor))));
+    private static Formula MinimumTip => Add(X, Div(Height, Minor));
+    private static Formula Cost => Multiply(D(2), Call("arcosh", MinimumTip));
+    private static Formula K => F.Id("K");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact joint phase image and the least sum of input rapidities for two planar boosts.",
@@ -35,7 +37,7 @@ internal sealed class TwoBoostRapidityBudgetDocument : IScribeDocumentDefinition
                 "phase argument is half the signed Wigner rotation. The input budget counts full rapidities.")),
             Result("phase_disk", "Exact and bounded sum",
                 "For a nonnegative budget s, set C = cosh(s/2). Both images fill the closed disk with " +
-                "diameter [1,C]. For a given split the hyperbolic addition and subtraction formulas give " +
+                "diameter [1,C]. For a given split the Wigner endpoint identities give " +
                 "endpoints D = cosh((a − b)/2) and C. The circle equation is y² = (x − D)(C − x). " +
                 "The disk inequality bounds the recovered D below by one, so the arcosh split realizes the " +
                 "point by the joint circle criterion. At the right tip the split (s,0) suffices. The disk " +
@@ -66,12 +68,17 @@ internal sealed class TwoBoostRapidityBudgetDocument : IScribeDocumentDefinition
                     Or(And(Equal(Z, D(1)), Rel(D(0), FormulaRelationOperator.LessThanOrEqual, S)),
                         And(Rel(D(1), FormulaRelationOperator.LessThan, X), Rel(Cost, FormulaRelationOperator.LessThanOrEqual, S))))),
             Result("minimizing_splits", "Equality at the minimum",
-                "At x > 1 with y nonzero, the minimum puts the target on the disk boundary away from the " +
-                "right tip. Comparing the circle and disk equalities forces D = 1 and hence equal inputs. " +
-                "At a real x > 1 the target is the right tip of its minimum disk. Every split attains it " +
-                "with aligned axes, and a zero input removes the direction constraint.",
+                "Write K = x + y²/(x − 1) for the right tip at the minimum sum. If y is nonzero, the target " +
+                "is on the disk boundary away from K. Comparing the circle and disk equalities forces " +
+                "the inner endpoint to be 1 and hence the inputs to be equal. The center is (K + 1)/2 " +
+                "and the amplitude is (K − 1)/2, which is positive. Matching real and imaginary parts " +
+                "gives the two direction coordinates and proves the converse. The disk gives existence, " +
+                "and the joint circle criterion fixes the direction modulo 2π. For z = 2 + i, both " +
+                "inputs are arcosh 3 and θ = π/2 realizes the target. At θ = 0 the same inputs give 3. " +
+                "For a real target x > 1, every split at the minimum attains the right tip with aligned " +
+                "axes, and a zero input removes the direction constraint.",
                 If(And(Rel(D(1), FormulaRelationOperator.LessThan, X), Equal(Sum, Cost)),
-                    And(If(And(NotEqual(Y, D(0)), Target), Equal(A, B)),
+                    And(If(NotEqual(Y, D(0)), Equivalent(Target, NonrealMinimum())),
                         If(Equal(Y, D(0)), Equivalent(Target, Alignment()))))))));
 
     private static Formula Disk() => And(Rel(D(1), FormulaRelationOperator.LessThanOrEqual, X), Rel(X, FormulaRelationOperator.LessThanOrEqual, C), DiskBound);
@@ -85,6 +92,11 @@ internal sealed class TwoBoostRapidityBudgetDocument : IScribeDocumentDefinition
 
     private static Formula Alignment() =>
         Or(Equal(A, D(0)), Or(Equal(B, D(0)), Equal(Call("cos", Theta), D(1))));
+
+    private static Formula NonrealMinimum() =>
+        And(Equal(A, B),
+            Equal(Call("cos", Theta), Div(Sub(Sub(Multiply(D(2), X), K), D(1)), Sub(K, D(1)))),
+            Equal(Call("sin", Theta), Div(Multiply(D(2), Y), Sub(K, D(1)))));
 
     private static Formula NumberField(string name) => Seq(Mathbb, Grp(F.Id(name)));
     private static Formula Sub(Formula left, Formula right) => Subtract(left, right);
