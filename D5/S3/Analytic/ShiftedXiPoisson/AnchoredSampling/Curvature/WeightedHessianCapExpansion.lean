@@ -22,13 +22,13 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedHessianCapExpansion
 
-private def anchorFirst (z : ℝ × ℝ) : ℝ := 1 / (2 * z.1 * z.2)
+def anchorFirst (z : ℝ × ℝ) : ℝ := 1 / (2 * z.1 * z.2)
 
-private def innerThird (c : ℝ) (z : ℝ × ℝ) : ℝ :=
+def innerThird (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   (z.1^2 + z.2^2 - z.1*z.2) /
     (2*z.1*z.2*(2 - c * z.1)*(2 - c * z.2))
 
-private def anchorSecond (c : ℝ) (z : ℝ × ℝ) : ℝ :=
+def anchorSecond (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   (z.1+z.2)*(z.1^2+z.1*z.2+z.2^2) /
     (2*z.1^2*z.2^2*(2 - c * (z.1+z.2)))
 
@@ -76,7 +76,7 @@ private theorem anchorSecond_smoothOn :
   unfold anchorDen at hp
   fun_prop
 
-private theorem anchor_cap_hessian_expansion_at {c : ℝ} {z : ℝ × ℝ}
+theorem anchor_cap_hessian_expansion_at {c : ℝ} {z : ℝ × ℝ}
     (hu : 0 < z.1) (hv : 0 < z.2) (hs : 0 < 2 - c * z.1 - c * z.2)
     (d : ℝ × ℝ) :
     lineHessian (normalizeCost 1 0 0 c) z d =
