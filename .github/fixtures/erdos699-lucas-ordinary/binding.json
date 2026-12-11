@@ -1,0 +1,39 @@
+{
+  "head": "3db570c7497b8d50d99b58e61f1d24766a8fd55e",
+  "base": "e0c6ad76025f45d29ce045d1803deae001ca55a6",
+  "release": {
+    "tag": "erdos699-lucas-v0.1.0-alpha.1.pr.3107",
+    "source": "e22ad121984b04e199d05358804013c5feaa1543",
+    "pr": 3107,
+    "url": "https://github.com/the-omega-institute/trureturing-experiments/releases/tag/erdos699-lucas-v0.1.0-alpha.1.pr.3107",
+    "files": {
+      "trureturing-erdos699-lucas-linux-x86_64": "5a112c34732a6caab8e3ce9e4e19f2b9e550ee826f3d4c7a86ee56895e2167f9",
+      "trureturing-erdos699-lucas-linux-aarch64": "6dd0347fd94eccde587e870a4729bcd670f9f6c0219f793f2a5ae3a963dca387",
+      "trureturing-erdos699-lucas-macos-aarch64": "bad88af85c435f4ded5627fd76e55b5446ccbcf6ce3e116d05107875bbcfbfba"
+    },
+    "binaries": {
+      "trureturing-erdos699-lucas-linux-x86_64": "5a112c34732a6caab8e3ce9e4e19f2b9e550ee826f3d4c7a86ee56895e2167f9",
+      "trureturing-erdos699-lucas-linux-aarch64": "6dd0347fd94eccde587e870a4729bcd670f9f6c0219f793f2a5ae3a963dca387",
+      "trureturing-erdos699-lucas-macos-aarch64": "bad88af85c435f4ded5627fd76e55b5446ccbcf6ce3e116d05107875bbcfbfba"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48762623549/job/149906170687",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48762623549/job/149906170882",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48762623549/job/149906171151"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-experiments/actions/runs/48762623549"
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/openproblem/erdos699-i3-lucas-reduction-check.py",
+  "old_source": "fe530a923b6870a4c091b94add2f78fffd6c934b1f72259d7a57e543e5ad4f12",
+  "guide": "dd5551e99d69cb76e48ab4243f119f5f3eaee7bd840a4e2fc8fb2f4c9b257023",
+  "guide_before": "78c25285f650ba0a21cef805bd7bb0a12c7b5c87130bbd50ab2b8dff46853624",
+  "profile": "e680aafc1b0b9a01875bb5f0fe1cb5b5ff78dcc5140ebaef8269cf569b53944b",
+  "command": "mise -C Meta/erdos699-lucas exec http:trureturing-erdos699-lucas -- trureturing-erdos699-lucas"
+}
