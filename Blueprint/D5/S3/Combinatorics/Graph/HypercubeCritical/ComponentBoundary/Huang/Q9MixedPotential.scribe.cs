@@ -30,9 +30,23 @@ internal sealed class Q9MixedPotentialDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Adjunction moves the signed lower boundary to the potential. "
-                    + "A two-sided bound on each allowed triangle column bounds the "
-                    + "pairing by the costs of the occupied triangles."))),
+                    + "For a ternary filling supported on rank-three masks with no "
+                    + "occupied pair facet, a two-sided bound on each allowed triangle "
+                    + "column bounds the pairing by the costs of the occupied triangles."))),
                 DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-heptagon-filling-claim"),
+                DeclarationHandle.Create(Module + ".claim"),
+                H("The two-triangle completion claim"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The closed proposition claim asserts the existence of a ternary "
+                    + "filling f supported on rank-three masks, with no occupied "
+                    + "heptagon pair facet on any selected triangle, such that "
+                    + "lowerBoundary f + lowerBoundary heptagonContacts is zero on "
+                    + "every mixed row and fillingCost (fun _ => 1) f is at most two."))),
+                DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("q9-heptagon-potential-obstruction"),
                 DeclarationHandle.Create(Module + ".heptagon_two_triangle_obstruction"),
@@ -40,10 +54,14 @@ internal sealed class Q9MixedPotentialDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The contact triangles determine the mixed residual. "
+                    "The exact refutation is heptagon_two_triangle_obstruction : ¬ claim. "
+                    + "Eliminating the existential gives a ternary rank-three filling "
+                    + "with no occupied heptagon pair facet and cost at most two. "
+                    + "Cancellation of the contact boundary fixes its mixed residual. "
                     + "A fixed integer potential pairs with that residual to give three. "
-                    + "The verified column bounds require at least three zero-contact "
-                    + "triangles and rule out the chart's budget of two."))),
+                    + "The weighted mixed potential bound therefore gives cost at least "
+                    + "three, contradicting the claimed budget. This refutes this "
+                    + "specified contact chart; it makes no assertion about all heptagon charts."))),
                 DescribeRole.Theorem)),
         []));
 }

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9MixedPotential
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Fin]
-   utility: none
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9MixedPotential.claim; result=D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9MixedPotential.heptagon_two_triangle_obstruction; claim=D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/Q9MixedPotential.claim
    digest: Actual mixed signed facets give a weighted potential bound and a heptagon obstruction. -/
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -125,13 +125,6 @@ private theorem triple_geometry (i : Fin 9) : ∀ j l : Fin 9,
     ∀ a : Fin 9, (tripleMask i j l).val.testBit a.val = true ↔
       a = i ∨ a = j ∨ a = l := by
   fin_cases i <;> decide
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
-/-- Every actual rank-three mask has a sorted triple representation. -/
-theorem rank_three_sorted : ∀ q : Mask, rank q = 3 →
-    ∃ i j l : Fin 9, i < j ∧ j < l ∧ q = tripleMask i j l := by
-  decide
 
 /-- The three genuine facets, with increasing exterior signs `+,-,+`. -/
 theorem sorted_column (w : Mask → ℤ) (i j l : Fin 9)
@@ -292,7 +285,7 @@ def heptagonResidual (m : Mask) : ℤ :=
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 16000000 in
 -- This checks one fixed potential on the actual allowed columns only.
-theorem heptagon_column_bound : ∀ q : Mask, rank q = 3 →
+private theorem heptagon_column_bound : ∀ q : Mask, rank q = 3 →
     NoPFacet heptagonPairs q →
     -1 ≤ upperBoundary (mixedWeight 7 heptagonPotential) q ∧
       upperBoundary (mixedWeight 7 heptagonPotential) q ≤ 1 := by
@@ -301,21 +294,21 @@ theorem heptagon_column_bound : ∀ q : Mask, rank q = 3 →
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 8000000 in
 /-- The mixed residual is the negative actual boundary of the contacts. -/
-theorem heptagon_contact_residual : ∀ m : Mask, MixedRow 7 m →
+private theorem heptagon_contact_residual : ∀ m : Mask, MixedRow 7 m →
     heptagonResidual m = -lowerBoundary heptagonContacts m := by
   decide
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 8000000 in
 /-- Two positive units have potential 2 and 1; both negative units have 0. -/
-theorem heptagon_pairing :
+private theorem heptagon_pairing :
     (∑ m : Mask, mixedWeight 7 heptagonPotential m * heptagonResidual m) = 3 := by
   decide
 
 /-- Any ternary rank-three filling without a P facet realizing this actual
 mixed boundary needs at least three selected triangles. Pure boundary
 equations may impose further restrictions and are not assumed here. -/
-theorem heptagon_filling_lower_bound (f : Mask → ℤ) (hf : Ternary f)
+private theorem heptagon_filling_lower_bound (f : Mask → ℤ) (hf : Ternary f)
     (hrank : ∀ q, f q ≠ 0 → rank q = 3)
     (hfacet : ∀ q, f q ≠ 0 → NoPFacet heptagonPairs q)
     (hboundary : ∀ m, MixedRow 7 m → lowerBoundary f m = heptagonResidual m) :
@@ -332,14 +325,20 @@ theorem heptagon_filling_lower_bound (f : Mask → ℤ) (hf : Ternary f)
   rw [he, heptagon_pairing] at hb
   exact hb
 
-/-- The contact chart cannot be completed by only two zero-contact triangles.
-The boundary equation is imposed directly on the two actual lower boundaries. -/
-theorem heptagon_two_triangle_obstruction (f : Mask → ℤ) (hf : Ternary f)
-    (hrank : ∀ q, f q ≠ 0 → rank q = 3)
-    (hfacet : ∀ q, f q ≠ 0 → NoPFacet heptagonPairs q)
-    (hboundary : ∀ m, MixedRow 7 m →
-      lowerBoundary f m + lowerBoundary heptagonContacts m = 0)
-    (hcost : fillingCost (fun _ => 1) f ≤ 2) : False := by
+/-- A ternary rank-three filling with no occupied heptagon pair facet cancels
+the specified contacts on every mixed row at a cost of at most two. -/
+def claim : Prop :=
+  ∃ f : Mask → ℤ, Ternary f ∧
+    (∀ q, f q ≠ 0 → rank q = 3) ∧
+    (∀ q, f q ≠ 0 → NoPFacet heptagonPairs q) ∧
+    (∀ m, MixedRow 7 m →
+      lowerBoundary f m + lowerBoundary heptagonContacts m = 0) ∧
+    fillingCost (fun _ => 1) f ≤ 2
+
+/-- The specified contact chart admits no ternary rank-three filling with no
+occupied heptagon pair facet, mixed residual canceled, and cost at most two. -/
+theorem heptagon_two_triangle_obstruction : ¬ claim := by
+  rintro ⟨f, hf, hrank, hfacet, hboundary, hcost⟩
   have hb : ∀ m, MixedRow 7 m → lowerBoundary f m = heptagonResidual m := by
     intro m hm
     have h := hboundary m hm
