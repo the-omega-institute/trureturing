@@ -151,21 +151,6 @@ private theorem listNumerator_no_unit_root_partial_prime {a p : ℕ} [Fact p.Pri
   exact no_unit_root_of_coprime_reduction (Int.castRingHom (ZMod p))
     (listNumerator_monic_degree _ ha').1 (listNumerator_coprime_partial_prime l ha hl hp hres) hz
 
-private theorem phase_one_scale (b : ℕ) (t : ℝ) :
-    phase ((b : ℝ) * t) 1 = phase t 1 ^ b := by
-  unfold phase
-  rw [← Complex.exp_nat_mul]
-  push_cast
-  congr 1
-  ring
-
-private theorem phase_one_neg (t : ℝ) : phase (-t) 1 = (phase t 1)⁻¹ := by
-  unfold phase
-  rw [← Complex.exp_neg]
-  push_cast
-  congr 1
-  ring
-
 private def listDenominator (l : List ℕ) : ℂ := (l.map fun b => (b : ℂ) + 1).prod
 
 private theorem listNumerator_eval_eq_shift (l : List ℕ) (hl : ∀ b ∈ l, 2 ≤ b) (t : ℝ) :
@@ -186,7 +171,7 @@ private theorem listNumerator_eval_eq_shift (l : List ℕ) (hl : ∀ b ∈ l, 2 
     have hd : P.natDegree = 2 * A := (listNumerator_monic_degree l ht).2
     have hp : aeval (z ^ b) P = z ^ (b * A) * W * F ((b : ℝ) * t) := by
       have h := ih ht ((b : ℝ) * t)
-      rw [phase_one_scale, ← pow_mul] at h
+      rw [phase_one_mul, ← pow_mul] at h
       exact h
     let : Invertible z⁻¹ := invertibleOfNonzero hzi
     have hr := eval₂_reverse_mul_pow (algebraMap ℤ ℂ) z⁻¹ P
@@ -225,37 +210,12 @@ private theorem listSpectrum_nonzero_partial_prime {a p : ℕ} [Fact p.Prime] (l
   apply listNumerator_no_unit_root_partial_prime l ha hl hp hres (z := phase t 1) (phase_norm t 1)
   rw [listNumerator_eval_eq_shift _ ha', hzero, mul_zero]
 
-private theorem spectrum_continuous (l : List ℕ) : Continuous (listSpectrum l) := by
-  induction l with
-  | nil =>
-    simp only [listSpectrum, phase]
-    fun_prop
-  | cons a l ih =>
-    change Continuous (fun t => spectralStep a (listSpectrum l) t)
-    unfold spectralStep
-    fun_prop
-
-private theorem spectrum_periodic (l : List ℕ) : Function.Periodic (listSpectrum l) (2 * Real.pi) := by
-  induction l with
-  | nil =>
-    intro t
-    simp only [listSpectrum, phase]
-    have h : Complex.I * (↑(t + 2 * Real.pi) : ℂ) * 1 =
-        Complex.I * (t : ℂ) * 1 + 2 * (Real.pi : ℂ) * Complex.I := by
-      push_cast
-      ring
-    rw [h, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
-  | cons a l ih =>
-    intro t
-    simp only [listSpectrum, spectralStep, mul_add, neg_add]
-    rw [ih.nat_mul a ((a : ℝ) * t), ih.neg (-t)]
-
 private theorem listSpectrum_floor_partial_prime {a p : ℕ} [Fact p.Prime] (l : List ℕ)
     (ha : 2 ≤ a) (hl : ∀ b ∈ l, 2 ≤ b) (hp : ∀ b ∈ l, p ∣ b)
     (hres : (a : ZMod p) ^ 2 ≠ 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, C ≤ ‖listSpectrum (l ++ [a]) t‖ :=
-  positive_floor_of_periodic_nonzero _ (by positivity) (spectrum_continuous _)
-    (spectrum_periodic _) (listSpectrum_nonzero_partial_prime l ha hl hp hres)
+  positive_floor_of_periodic_nonzero _ (by positivity) (listSpectrum_continuous _)
+    (listSpectrum_periodic _) (listSpectrum_nonzero_partial_prime l ha hl hp hres)
 
 open scoped Classical Matrix Kronecker
 open Matrix

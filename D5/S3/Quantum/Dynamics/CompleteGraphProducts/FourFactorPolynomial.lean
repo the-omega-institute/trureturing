@@ -71,7 +71,7 @@ theorem fourNumerator_monic_degree {a b c d : ℕ} (ha : 2 ≤ a) (hab : a ≤ b
     degree_lt_degree hlt
   exact ⟨hA.add_of_left hdeglt, (natDegree_add_eq_left_of_natDegree_lt hlt).trans hAd⟩
 
-private theorem phase_one_mul (t : ℝ) (d : ℕ) :
+theorem phase_one_mul (t : ℝ) (d : ℕ) :
     phase ((d : ℝ) * t) 1 = phase t 1 ^ d := by
   unfold phase
   rw [← Complex.exp_nat_mul]
@@ -79,7 +79,7 @@ private theorem phase_one_mul (t : ℝ) (d : ℕ) :
   congr 1
   ring
 
-private theorem phase_one_neg (t : ℝ) : phase (-t) 1 = (phase t 1)⁻¹ := by
+theorem phase_one_neg (t : ℝ) : phase (-t) 1 = (phase t 1)⁻¹ := by
   unfold phase
   rw [← Complex.exp_neg]
   push_cast
