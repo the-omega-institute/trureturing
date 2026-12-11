@@ -122,7 +122,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some horizonReadout
+  readout := some (realize horizonSignature
+    (fun _ p n => repeatedParameter (pulse p.1.2 p.2.2 * pulse p.1.1 p.2.1)
+      (pulse p.1.1 p.2.1 * pulse p.1.2 p.2.2) n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -196,7 +198,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some orderReadout
+  readout := some (realize areaSignature (fun _ p β => orderParameter p.1.1 p.1.2 p.2 β)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -266,7 +269,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some areaReadout
+  readout := some (realize areaSignature (fun _ p β => (pulse p.1.2 β * pulse p.1.1 p.2).re)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -401,7 +405,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some phaseReadout
+  readout := some (realize areaSignature
+    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -477,7 +482,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some phaseReadout
+  readout := some (realize areaSignature
+    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -550,7 +556,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some phaseReadout
+  readout := some (realize areaSignature
+    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -633,7 +640,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some phaseReadout
+  readout := some (realize areaSignature
+    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -705,7 +713,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source_registration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some phaseReadout
+  readout := some (realize areaSignature
+    (fun _ p β => Real.arccos (pulse p.1.2 β * pulse p.1.1 p.2).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
