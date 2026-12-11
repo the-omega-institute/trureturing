@@ -8,6 +8,7 @@
 
 import D5.S3.QuantumChannels.ProjectionDiagnostics.CyclicMonitoredContraction
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-! Delayed geometric first return in the actual monitored cyclic space. -/
 
@@ -240,7 +241,6 @@ theorem realize_vanishing_overlaps (m : ℕ) (hm : 1 ≤ m) (r : ℝ) (hr0 : 0 �
   let q : Fin (m + 1) := Fin.last m
   let a : ℂ := Real.sqrt r
   let c : ℂ := Real.sqrt (1 - r)
-  let next (i : Fin (m + 1)) : Fin (m + 1) := ⟨(i.val + 1) % (m + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩
   have hpq : p ≠ q := by
     intro h
     have hh := congrArg Fin.val h
@@ -251,30 +251,18 @@ theorem realize_vanishing_overlaps (m : ℕ) (hm : 1 ≤ m) (r : ℝ) (hr0 : 0 �
     have hh := congrArg Fin.val h
     change m = 0 at hh
     omega
-  have nextval (i : Fin (m + 1)) (hi : i ≠ q) : (next i).val = i.val + 1 := by
-    have hne : i.val ≠ m := fun h => hi (Fin.ext h)
-    exact Nat.mod_eq_of_lt (by have := i.isLt; omega)
-  have next0 (i : Fin (m + 1)) (hi : i ≠ q) : next i ≠ 0 := by
+  have rotate_ne_zero (i : Fin (m + 1)) (hi : i ≠ q) : finRotate (m + 1) i ≠ 0 := by
     intro h
     have hh := congrArg Fin.val h
-    change (next i).val = 0 at hh
-    rw [nextval i hi] at hh
+    change (finRotate (m + 1) i).val = 0 at hh
+    rw [coe_finRotate_of_ne_last hi] at hh
     omega
-  have nextq (i : Fin (m + 1)) (hp : i ≠ p) (hq : i ≠ q) : next i ≠ q := by
+  have rotate_ne_q (i : Fin (m + 1)) (hp : i ≠ p) (hq : i ≠ q) : finRotate (m + 1) i ≠ q := by
     intro h
     have hh := congrArg Fin.val h
-    change (next i).val = m at hh
-    rw [nextval i hq] at hh
+    change (finRotate (m + 1) i).val = m at hh
+    rw [coe_finRotate_of_ne_last hq] at hh
     exact hp (Fin.ext (by change i.val = m - 1; omega))
-  have nextinj (i j : Fin (m + 1)) (hi : i ≠ q) (hj : j ≠ q) :
-      next i = next j ↔ i = j := by
-    constructor
-    · intro h
-      have hh := congrArg Fin.val h
-      rw [nextval i hi, nextval j hj] at hh
-      exact Fin.ext (by omega)
-    · rintro rfl
-      rfl
   have ha : star a = a := Complex.conj_ofReal _
   have hc : star c = c := Complex.conj_ofReal _
   have hs : a ^ 2 + c ^ 2 = 1 := by
@@ -285,7 +273,7 @@ theorem realize_vanishing_overlaps (m : ℕ) (hm : 1 ≤ m) (r : ℝ) (hr0 : 0 �
   let f (i : Fin (m + 1)) :=
     if i = q then c • b 0 - a • b q
     else if i = p then a • b 0 + c • b q
-    else b (next i)
+    else b (finRotate (m + 1) i)
   have hb (i j : Fin (m + 1)) : inner ℂ (b i) (b j) = if i = j then 1 else 0 :=
     orthonormal_iff_ite.mp b.orthonormal i j
   have fp : f p = a • b 0 + c • b q := by simp [f, hpq]
@@ -303,7 +291,7 @@ theorem realize_vanishing_overlaps (m : ℕ) (hm : 1 ≤ m) (r : ℝ) (hr0 : 0 �
         · simp [fq, fp, hb, Ne.symm hpq, hq0, Ne.symm hq0, inner_sub_left, inner_add_right,
             inner_smul_left, inner_smul_right, starRingEnd_apply, ha, hc, mul_comm]
         · simp [f, hjq, Ne.symm hjq, hjp, hb, inner_sub_left, inner_smul_left,
-            Ne.symm (next0 j hjq), Ne.symm (nextq j hjp hjq)]
+            Ne.symm (rotate_ne_zero j hjq), Ne.symm (rotate_ne_q j hjp hjq), -finRotate_apply]
     · rcases eq_or_ne i p with rfl | hip
       · rcases eq_or_ne j q with rfl | hjq
         · simp [fq, fp, hb, hpq, hq0, Ne.symm hq0, inner_add_left, inner_sub_right,
@@ -314,14 +302,16 @@ theorem realize_vanishing_overlaps (m : ℕ) (hm : 1 ≤ m) (r : ℝ) (hr0 : 0 �
               starRingEnd_apply, ha, hc]
             linear_combination hs
           · simp [f, hpq, hjq, hjp, hb, inner_add_left, inner_smul_left,
-              Ne.symm hjp, Ne.symm (next0 j hjq), Ne.symm (nextq j hjp hjq)]
+              Ne.symm hjp, Ne.symm (rotate_ne_zero j hjq), Ne.symm (rotate_ne_q j hjp hjq),
+              -finRotate_apply]
       · rcases eq_or_ne j q with rfl | hjq
         · simp [f, hiq, hip, hb, inner_sub_right, inner_smul_right,
-            next0 i hiq, nextq i hip hiq]
+            rotate_ne_zero i hiq, rotate_ne_q i hip hiq, -finRotate_apply]
         · rcases eq_or_ne j p with rfl | hjp
           · simp [f, hiq, hip, hpq, hb, inner_add_right, inner_smul_right,
-              next0 i hiq, nextq i hip hiq]
-          · simp [f, hiq, hip, hjq, hjp, hb, nextinj i j hiq hjq]
+              rotate_ne_zero i hiq, rotate_ne_q i hip hiq, -finRotate_apply]
+          · simp [f, hiq, hip, hjq, hjp, hb, (finRotate (m + 1)).injective.eq_iff,
+              -finRotate_apply]
   have hspan : ⊤ ≤ Submodule.span ℂ (Set.range f) :=
     by
       apply (Submodule.eq_of_le_of_finrank_le le_top ?_).ge
@@ -351,7 +341,7 @@ theorem realize_vanishing_overlaps (m : ℕ) (hm : 1 ≤ m) (r : ℝ) (hr0 : 0 �
         omega
       simp only [f, ite_eq_right hp, ite_eq_right hq]
       congr 1
-      exact Fin.ext (nextval _ hq)
+      exact Fin.ext (coe_finRotate_of_ne_last hq)
   have hend : e m = a • v + c • b q := by
     calc
       e m = U (e (m - 1)) := by rw [← es, Nat.sub_add_cancel hm]
