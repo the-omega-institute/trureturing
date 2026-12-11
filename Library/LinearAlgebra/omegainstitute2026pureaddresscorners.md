@@ -16,4 +16,6 @@ triage: anchor
 
 The squared entries of a pure projector factor into the two endpoint populations. The grouped readings lie on the coarse boundary. If the positive side occupies one corner, the overlap fixes the other population at that corner. Its remaining three entries attain every squared sum between equal splitting and concentration. Normalized real square-root amplitudes realize the resulting readings.
 
+## Verified locator
+
 [Source proof and rank example](https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7436993940)
