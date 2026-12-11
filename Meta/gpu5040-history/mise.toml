@@ -1,0 +1,17 @@
+# Source f14ed9315087b76cbd7601b96a75851dd307e6fd
+[tools."http:trureturing-gpu5040-history"]
+version = "0.1.0-alpha.1.pr.2890"
+bin = "trureturing-gpu5040-history"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-gpu5040-history".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-history-v0.1.0-alpha.1.pr.2890/trureturing-gpu5040-history-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:ed304d9fcbc6ef9ae36af23d406c7fffb90320c02d79ee7f09078e882d8e0057"
+
+[tools."http:trureturing-gpu5040-history".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-history-v0.1.0-alpha.1.pr.2890/trureturing-gpu5040-history-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:b0108ff5fdc7e2ba544a34bb085f166e1b2a3df8efa4e90ce65bbbe5ac3d221b"
+
+[tools."http:trureturing-gpu5040-history".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/gpu5040-history-v0.1.0-alpha.1.pr.2890/trureturing-gpu5040-history-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:8ff7129b7219e7123b0e24091965f429b009d90a0c6a1fa31820471c5db1d48d"
