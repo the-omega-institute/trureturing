@@ -90,11 +90,6 @@ private theorem rayleigh_trace_identity (a b d x y : ℝ) :
         - (a * d - b ^ 2) * (x ^ 2 + y ^ 2) =
       (a * x + b * y) ^ 2 + (b * x + d * y) ^ 2 := by ring
 
-private theorem trial_quadratic_below_thirty :
-    2 * (1 + (5 : ℝ)) ^ 5 / 5 ^ 4 *
-        (18 + 2 * (-20) * (21 / 25) + 25 * (21 / 25) ^ 2) <
-      30 * (1 + (21 / 25) ^ 2) := by norm_num
-
 private def innerTrace (r : ℝ) : ℝ := 2 * r ^ 2 - 2 * r + 3
 private def innerDiscriminant (r : ℝ) : ℝ := innerTrace r ^ 2 - 8 * r ^ 2
 private def smallerRoot (r : ℝ) : ℝ := (innerTrace r - Real.sqrt (innerDiscriminant r)) / 2
@@ -368,35 +363,33 @@ private theorem innerRayleigh_ge_thirty {r : ℝ} (hr : 0 < r) (hTwo : r ≤ 2)
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hq hK
 
-private theorem exists_trial_below_thirty :
-    ∃ h ∈ directionSphere, innerRayleigh (5,h) < 30 := by
-  let R := Real.sqrt (1 + (21 / 25 : ℝ) ^ 2)
-  have hR : 0 < R := Real.sqrt_pos.mpr (by positivity)
-  have hR₂ : R ^ 2 = 1 + (21 / 25 : ℝ) ^ 2 := Real.sq_sqrt (by positivity)
-  let h : ℝ × ℝ := (1 / R, (21 / 25) / R)
-  have hUnit : h ∈ directionSphere := by
-    change (1 / R) ^ 2 + ((21 / 25) / R) ^ 2 = 1
-    field_simp [hR.ne']
-    nlinarith only [hR₂]
-  refine ⟨h, hUnit, ?_⟩
-  have hEq : innerRayleigh (5,h) =
-      (scaleFactor 5 * (18 + 2 * (-20) * (21 / 25) + 25 * (21 / 25) ^ 2)) / R ^ 2 := by
-    unfold innerRayleigh innerQuadratic
-    dsimp only [h]
-    field_simp [hR.ne']
-    ring
-  rw [hEq]
-  apply (div_lt_iff₀ (sq_pos_of_pos hR)).mpr
-  rw [hR₂]
-  exact trial_quadratic_below_thirty
-
 private theorem exact_minimum_of_inner_rayleigh {L : ℝ}
     (hMin : IsLeast (innerRayleigh '' (Ioi 0 ×ˢ directionSphere)) L)
     {r : ℝ} {h : ℝ × ℝ} (hr : 0 < r) (hh : h ∈ directionSphere)
     (hEq : innerRayleigh (r, h) = L) :
     2 < r ∧ stationaryPolynomial r = 0 ∧
       L = 8 * (1 + r) ^ 5 * (2 * r - 3) / (r ^ 2 * stationarySlope r) := by
-  obtain ⟨q, hq, hTrial⟩ := exists_trial_below_thirty
+  have hTrialExists : ∃ h ∈ directionSphere, innerRayleigh (5, h) < 30 := by
+    let R := Real.sqrt (1 + (21 / 25 : ℝ) ^ 2)
+    have hR : 0 < R := Real.sqrt_pos.mpr (by positivity)
+    have hR₂ : R ^ 2 = 1 + (21 / 25 : ℝ) ^ 2 := Real.sq_sqrt (by positivity)
+    let h : ℝ × ℝ := (1 / R, (21 / 25) / R)
+    have hUnit : h ∈ directionSphere := by
+      change (1 / R) ^ 2 + ((21 / 25) / R) ^ 2 = 1
+      field_simp [hR.ne']
+      nlinarith only [hR₂]
+    refine ⟨h, hUnit, ?_⟩
+    have hEq : innerRayleigh (5,h) =
+        (scaleFactor 5 * (18 + 2 * (-20) * (21 / 25) + 25 * (21 / 25) ^ 2)) / R ^ 2 := by
+      unfold innerRayleigh innerQuadratic
+      dsimp only [h]
+      field_simp [hR.ne']
+      ring
+    rw [hEq]
+    apply (div_lt_iff₀ (sq_pos_of_pos hR)).mpr
+    rw [hR₂]
+    norm_num [scaleFactor]
+  obtain ⟨q, hq, hTrial⟩ := hTrialExists
   have hUnder : L < 30 := (hMin.2 ⟨(5,q), ⟨by norm_num,hq⟩, rfl⟩).trans_lt hTrial
   have hr₂ : 2 < r := lt_of_not_ge (fun hr₂ => hUnder.not_ge
     ((innerRayleigh_ge_thirty hr hr₂ hh).trans_eq hEq))
