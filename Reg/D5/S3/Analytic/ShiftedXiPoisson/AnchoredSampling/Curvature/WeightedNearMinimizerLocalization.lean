@@ -9,6 +9,7 @@ set_option relaxedAutoImplicit false
 
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedJointCurvatureLimit
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeakOuterCurvatureLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedNearMinimizerLocalization
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
@@ -33,20 +34,23 @@ private noncomputable def gapArena : Arena where
     let readGap := model.readout () ()
     ∀ {a : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
     (∀ᶠ e : ℝ in 𝓝[>] 0, t e ∈ Icc 0 1) →
-    (∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e) →
-    (∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B) →
     let b := fun e => a*e*t e
     let g := fun e => a*e*(1-t e)
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
+    let error := fun e (p : Sample) => lineHessian (normalizeCost a (b e) (g e) (cap e))
+      p.1 p.2 - M e
     let near := fun p : ℝ → Sample =>
-      (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) ∧
-      Tendsto (fun e => (lineHessian (normalizeCost a (b e) (g e) (cap e))
-        (p e).1 (p e).2 - M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0)
-    (∃ p, near p) ∧
-    ∀ p, near p →
-      Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
-      Tendsto (fun e => readGap (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) ∧
-      Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0)
+      Tendsto (fun e => error e (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 0)
+    ((∀ᶠ e : ℝ in 𝓝[>] 0, cap e ∈ Ioc 0 1) →
+      ∃ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections ∧
+        0 ≤ error e (p e) ∧ error e (p e) < (fourthRoot e)^2) ∧ near p) ∧
+    ((∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e) →
+      (∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B) →
+      ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
+        (near p ↔
+          Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
+          Tendsto (fun e => readGap (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) ∧
+          Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0)))
 
 private theorem zero_rejected : ¬ gapArena.Law zeroReadout := by
   intro h
@@ -55,10 +59,17 @@ private theorem zero_rejected : ¬ gapArena.Law zeroReadout := by
     hE.mono fun _ he => fourthRoot_pos he
   have hRatio : ∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, fourthRoot e/fourthRoot e ≤ B :=
     ⟨1, hPos.mono fun _ he => (div_self he.ne').le⟩
+  have hCap : ∀ᶠ e : ℝ in 𝓝[>] 0, fourthRoot e ∈ Ioc 0 1 := by
+    have hSmall := (fourthRoot_tendsto.mono_right nhdsWithin_le_nhds).eventually
+      (Iic_mem_nhds (by norm_num : (0:ℝ) < 1))
+    filter_upwards [hPos,hSmall] with e hp hs using ⟨hp,hs⟩
   have hLaw := h (a := 1) (by norm_num) (fun _ => 0) fourthRoot
-    (Eventually.of_forall fun _ => by norm_num) hPos hRatio
-  obtain ⟨p,hp⟩ := hLaw.1
-  have hGap : Tendsto (fun e : ℝ => (0:ℝ)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) := (hLaw.2 p hp).2.1
+    (Eventually.of_forall fun _ => by norm_num)
+  obtain ⟨p,hp,hNear⟩ := hLaw.1 hCap
+  have hLegal := hp.mono fun _ h => h.1
+  have hGeometry := (hLaw.2 hPos hRatio p hLegal).mp hNear
+  have hGap : Tendsto (fun e : ℝ => (0:ℝ)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) :=
+    hGeometry.2.1
   have hZero : Tendsto (fun e : ℝ => (0:ℝ)/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by
     simp only [zero_div]
     exact tendsto_const_nhds

@@ -735,7 +735,7 @@ theorem cap_perturbation_on_localized_family {I : Type*} {l : Filter I}
   · linarith only [(abs_le.mp hScaled).1]
   · linarith only [(abs_le.mp hScaled).2]
 
-private theorem finite_cap_trial_tendsto {I : Type*} {l : Filter I}
+theorem finite_cap_trial_tendsto {I : Type*} {l : Filter I}
     {a : ℝ} (ha : 0 < a) {b g c : I → ℝ} {q : I → Sample}
     (hb : Tendsto b l (𝓝 0)) (hc : Tendsto c l (𝓝 0))
     (hZero : Tendsto (fun t => hess a (b t) (g t) (q t)) l (𝓝 (4*a)))

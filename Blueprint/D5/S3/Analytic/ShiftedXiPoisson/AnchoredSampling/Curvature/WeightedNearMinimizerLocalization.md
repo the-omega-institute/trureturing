@@ -14,11 +14,13 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Weig
 
 *Commentary.*
 
-Fix α > 0 and let ε approach zero through positive values. Put s = ε^(1/4). Choose a share t eventually in [0,1] and a cap c eventually positive with c/s bounded above. Use weights (α, αεt, αε(1−t)). There exist legal normalized samples (u,v,d) with 0 < u < v ≤ 1, Euclidean unit direction d, and finite-cap directional Hessian error o(s) above c^5 m, where m is the optimal physical modulus. Every such family satisfies (1−v)/s → 0, (v−u)/s → (6/5)^(1/4), and (d₁+d₂)²/s → 0.
+Fix α > 0 and let ε approach zero through positive values. Put s = ε^(1/4). Choose a share t eventually in [0,1] and use weights (α, αεt, αε(1−t)). Write H for the finite-cap directional Hessian and m for the optimal physical modulus. For any cap eventually in (0,1], there are normalized samples (u,v,d) with 0 < u < v ≤ 1 and Euclidean unit direction d such that 0 ≤ H−c^5 m < s² eventually and (H−c^5 m)/s → 0.
 
-The finite-cap and zero-cap Hessians have matching cap increments at these samples and at their infima. The bound on c/s transfers the o(s) error to zero cap. Radial projection to (u/v,1) scales the zero-cap Hessian by v^5, so the projected sample remains nearly minimal. Its rescaled gap r lies in a compact positive interval. The profile 10r+4/r³ has a quadratic lower bound above its minimum, and the rotated Hessian retains a positive multiple of the squared diagonal component. The vanishing first-order value error therefore controls the gap and direction.
+Suppose c is eventually positive and c/s is eventually bounded above. For any eventually legal sample family, (H−c^5 m)/s → 0 holds exactly when (1−v)/s → 0, (v−u)/s → (6/5)^(1/4), and (d₁+d₂)²/s → 0.
 
-The share and cap may vary along the limit. A bounded cap-to-scale ratio suffices even when the ratio has no limit. The transfer used here resolves the zero-cap error at scale s under that bound. The unbounded-ratio case requires a sharper comparison.
+After division by c, the finite-cap increments at the samples and at the infima have the same limit. The bound on c/s transfers the o(s) error between finite and zero cap. The fifth-power radial scaling controls the outer-depth deficit separately. On the unit edge, the profile 10r+4/r³ has a quadratic lower bound above its minimum. The rotated Hessian controls the squared diagonal component. Conversely, the three geometric limits put the sample in that profile's minimum and make the radial and directional costs o(s).
+
+The share and cap may vary. The characterization allows bounded ratios without a ratio limit. Unbounded ratios require a sharper comparison.
 
 ## References
 

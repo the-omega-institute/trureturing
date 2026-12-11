@@ -40,21 +40,29 @@ private theorem vanishing_mul_bounded {ι : Type*} {l : Filter ι} {r e : ι →
 private theorem near_minimum_transfer {ι : Type*} {l : Filter ι}
     {actual model finiteBest zeroBest cap scale : ι → ℝ} {B k : ℝ}
     (hScale : ∀ᶠ x in l, 0 < cap x ∧ 0 < scale x ∧ cap x / scale x ≤ B)
-    (hOpt : Tendsto (fun x => (actual x - finiteBest x) / scale x) l (𝓝 0))
     (hPoint : Tendsto (fun x => (actual x - model x) / cap x) l (𝓝 k))
     (hBest : Tendsto (fun x => (finiteBest x - zeroBest x) / cap x) l (𝓝 k)) :
-    Tendsto (fun x => (model x - zeroBest x) / scale x) l (𝓝 0) := by
+    Tendsto (fun x => (actual x - finiteBest x) / scale x) l (𝓝 0) ↔
+      Tendsto (fun x => (model x - zeroBest x) / scale x) l (𝓝 0) := by
   have hDiff := hBest.sub hPoint
   rw [sub_self] at hDiff
   have hProd := vanishing_mul_bounded
     (hScale.mono fun x hx => ⟨div_nonneg hx.1.le hx.2.1.le, hx.2.2⟩) hDiff
-  have hSum := hOpt.add hProd
-  rw [add_zero] at hSum
-  refine hSum.congr' ?_
-  filter_upwards [hScale] with x hx
-  field_simp [hx.1.ne', hx.2.1.ne']
-  ring
-
+  constructor
+  · intro hOpt
+    have hSum := hOpt.add hProd
+    rw [add_zero] at hSum
+    refine hSum.congr' ?_
+    filter_upwards [hScale] with x hx
+    field_simp [hx.1.ne', hx.2.1.ne']
+    ring
+  · intro hOpt
+    have hSub := hOpt.sub hProd
+    rw [sub_zero] at hSub
+    refine hSub.congr' ?_
+    filter_upwards [hScale] with x hx
+    field_simp [hx.1.ne', hx.2.1.ne']
+    ring
 
 private theorem stable_profile {ι : Type*} {l : Filter ι}
     {r q s value lowerError : ι → ℝ} {r₀ hi : ℝ} (h₀ : 0 < r₀)
@@ -225,6 +233,100 @@ private theorem near_minimizing_edge_profile {ι : Type*} {l : Filter ι}
   rw [mul_pow, edgeRotation_square]
   ring
 
+private theorem edge_profile_from_geometry {ι : Type*} {l : Filter ι}
+    {s gap : ι → ℝ} {d : ι → ℝ × ℝ}
+    (hs : Tendsto s l (𝓝[>] 0))
+    (hDomain : ∀ᶠ x in l, gap x ∈ Ioo 0 1 ∧ (d x).1^2 + (d x).2^2 = 1)
+    (hR : Tendsto (fun x => gap x/s x) l (𝓝 r₀))
+    (hDir : Tendsto (fun x => ((d x).1+(d x).2)^2/s x) l (𝓝 0)) :
+    Tendsto (fun x => (weakOuterEdge (gap x) (s x) (d x) - 4)/s x)
+      l (𝓝 ((40/3)*r₀)) := by
+  let r := fun x => gap x/s x
+  let p := fun x => (rotateDirection (d x)).1
+  let q := fun x => (rotateDirection (d x)).2
+  let z := fun x => (1-r x*s x)⁻¹
+  have hS := hs.mono_right nhdsWithin_le_nhds
+  have hPos : ∀ᶠ x in l, 0 < s x := hs.eventually self_mem_nhdsWithin
+  have hu : ∀ᶠ x in l, p x^2+q x^2 = 1 := hDomain.mono fun _ hx => rotateDirection_unit hx.2
+  have hr₀ : 0 < r₀ := fourthRoot_pos (by norm_num)
+  have hz : Tendsto z l (𝓝 1) := by
+    simpa [z] using ((hR.mul hS).const_sub 1).inv₀ (by simp : 1-r₀*0 ≠ 0)
+  have hA : Tendsto (fun x => scaledAnchorTrial (r x) (s x)) l (𝓝 ((40/3)*r₀)) := by
+    have h := ((hR.mul hz).mul
+        (((((hz.pow 3).const_mul 3).add ((hz.pow 2).const_mul 2)).add hz).add_const 4)).add
+      ((((tendsto_const_nhds (x := (4:ℝ))).div (hR.pow 3) (pow_ne_zero _ hr₀.ne')).add
+        ((hS.const_mul 4).div (hR.pow 2) (pow_ne_zero _ hr₀.ne'))).add
+        (((hS.pow 2).const_mul 3).div hR hr₀.ne'))
+    have hFour : r₀^4 = (6:ℝ)/5 := fourthRoot_pow_four (by norm_num)
+    have hMin : 10*r₀+4/r₀^3 = (40/3)*r₀ := by
+      field_simp [hr₀.ne']
+      nlinarith only [hFour]
+    convert h using 1
+    · funext x
+      rfl
+    · congr 1
+      calc
+        (40/3)*r₀ = 10*r₀+4/r₀^3 := hMin.symm
+        _ = _ := by ring
+  have hB : Tendsto (fun x => scaledMixedOffDiagonal (r x) (s x)) l (𝓝 (10*r₀)) := by
+    have h := ((hR.mul hz).mul
+      ((((hz.pow 3).const_mul 3).add ((hz.pow 2).const_mul 4)).add (hz.const_mul 3))).sub
+      (hS.mul (((tendsto_const_nhds (x := (2:ℝ))).div (hR.pow 2) (pow_ne_zero _ hr₀.ne')).add
+        ((hS.const_mul 3).div hR hr₀.ne')))
+    simpa [scaledMixedOffDiagonal, z, show r₀ * (3 + 4 + 3) = 10*r₀ by ring] using h
+  have hD : Tendsto (fun x => 4*z x^3 + 4*z x^2 - s x*(4/(r x)^3+4*s x/(r x)^2))
+      l (𝓝 8) := by
+    have h := (((hz.pow 3).const_mul 4).add ((hz.pow 2).const_mul 4)).sub
+      (hS.mul (((tendsto_const_nhds (x := (4:ℝ))).div (hR.pow 3) (pow_ne_zero _ hr₀.ne')).add
+        ((hS.const_mul 4).div (hR.pow 2) (pow_ne_zero _ hr₀.ne'))))
+    norm_num at h
+    exact h
+  have hQ : Tendsto (fun x => (q x)^2/s x) l (𝓝 0) := by
+    have h := hDir.const_mul (1/2:ℝ)
+    rw [mul_zero] at h
+    refine h.congr (fun x => ?_)
+    change (1/2)*(((d x).1+(d x).2)^2/s x) =
+      ((Real.sqrt 2/2)*((d x).1+(d x).2))^2/s x
+    rw [mul_pow, edgeRotation_square]
+    ring
+  have hQsq : Tendsto (fun x => (q x)^2) l (𝓝 0) := by
+    have h := hQ.mul hS
+    rw [mul_zero] at h
+    exact h.congr' (hPos.mono fun x hx => div_mul_cancel₀ _ hx.ne')
+  have hAbs : Tendsto (fun x => |q x|) l (𝓝 0) := by
+    have hh : Tendsto (fun x => Real.sqrt ((q x)^2)) l (𝓝 (Real.sqrt 0)) :=
+      Real.continuous_sqrt.continuousAt.tendsto.comp hQsq
+    simpa only [Real.sqrt_zero, Real.sqrt_sq_eq_abs] using hh
+  have hPQ : Tendsto (fun x => p x*q x) l (𝓝 0) := by
+    have hBound : ∀ᶠ x in l, |p x*q x| ≤ |q x| := by
+      filter_upwards [hu] with x hx
+      have hp : |p x| ≤ 1 := by
+        have hSq : (p x)^2 ≤ (1:ℝ)^2 := by nlinarith only [hx, sq_nonneg (q x)]
+        simpa only [abs_one] using sq_le_sq.mp hSq
+      rw [abs_mul]
+      exact mul_le_of_le_one_left (abs_nonneg _) hp
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
+      (by simpa only [neg_zero] using hAbs.neg) hAbs
+      (hBound.mono fun _ h => (abs_le.mp h).1) (hBound.mono fun _ h => (abs_le.mp h).2)
+  have h := (hA.add ((hB.mul hPQ).const_mul 2)).add (hD.mul hQ)
+  rw [mul_zero, mul_zero, add_zero, mul_zero, add_zero] at h
+  refine h.congr' ?_
+  filter_upwards [hDomain,hPos,hu] with x hDom hs hu
+  have hr : 0 < r x := div_pos hDom.1.1 hs
+  have hGap : r x*s x = gap x := div_mul_cancel₀ _ hs.ne'
+  have hd : 1-r x*s x ≠ 0 := by rw [hGap]; exact (sub_pos.mpr hDom.1.2).ne'
+  have hEq := weakOuterEdge_eq_rotatedDirection hr.ne' hs.ne' hd (d x)
+  rw [hGap] at hEq
+  change weakOuterEdge (gap x) (s x) (d x) = mixedRotatedForm (r x) (s x) (p x) (q x) at hEq
+  rw [hEq]
+  dsimp only [mixedRotatedForm, z]
+  generalize scaledAnchorTrial (r x) (s x) = A
+  generalize scaledMixedOffDiagonal (r x) (s x) = B
+  generalize 4*((1-r x*s x)⁻¹)^3 + 4*((1-r x*s x)⁻¹)^2 -
+    s x*(4/(r x)^3+4*s x/(r x)^2) = D
+  field_simp [hs.ne']
+  linear_combination -(4 + s x*A) * hu
+
 private theorem near_minimizing_weak_hessian_edge {ι : Type*} {l : Filter ι}
     {η : ι → ℝ} {p : ι → (ℝ × ℝ) × (ℝ × ℝ)}
     (hη : Tendsto η l (𝓝[>] 0))
@@ -232,10 +334,10 @@ private theorem near_minimizing_weak_hessian_edge {ι : Type*} {l : Filter ι}
     let s := fun x => Real.sqrt (Real.sqrt (η x))
     let r₀ := Real.sqrt (Real.sqrt (6/5 : ℝ))
     Tendsto (fun x => (lineHessian (limitingCost 1 0 (η x)) (p x).1 (p x).2 - 4) / s x)
-      l (𝓝 ((40/3)*r₀)) →
-    Tendsto (fun x => (1-(p x).1.1)/s x) l (𝓝 r₀) ∧
-    Tendsto (fun x => ((p x).2.1+(p x).2.2)^2/s x) l (𝓝 0) := by
-  intro s r₀ hVal
+      l (𝓝 ((40/3)*r₀)) ↔
+      (Tendsto (fun x => (1-(p x).1.1)/s x) l (𝓝 r₀) ∧
+      Tendsto (fun x => ((p x).2.1+(p x).2.2)^2/s x) l (𝓝 0)) := by
+  intro s r₀
   have hS : Tendsto s l (𝓝[>] 0) := fourthRoot_tendsto.comp hη
   have hPos : ∀ᶠ x in l, 0 < η x := hη.eventually self_mem_nhdsWithin
   have hDom : ∀ᶠ x in l, 1-(p x).1.1 ∈ Ioo 0 1 ∧ (p x).2.1^2+(p x).2.2^2 = 1 := by
@@ -245,18 +347,23 @@ private theorem near_minimizing_weak_hessian_edge {ι : Type*} {l : Filter ι}
     have hUV := hx.1.1.2.1
     rw [hV] at hUV
     exact ⟨⟨sub_pos.mpr hUV, sub_lt_self _ hU⟩,hx.1.2⟩
-  apply near_minimizing_edge_profile hS hDom
-  refine hVal.congr' ?_
-  filter_upwards [hp,hDom,hPos] with x hx hD hηx
-  have hEq := weakOuterEdge_matches_hessian (α := 1) (s := s x) hD.1 (p x).2
-  have hRoot : (s x)^4 = η x := fourthRoot_pow_four hηx.le
-  rw [one_mul, hRoot, one_mul] at hEq
-  have hU : (1-(1-(p x).1.1), (1:ℝ)) = (p x).1 := by
-    exact Prod.ext (by ring) hx.2.symm
-  change lineHessian (normalizeCost 1 0 (η x) 0) (1-(1-(p x).1.1),1) (p x).2 =
-    weakOuterEdge (1-(p x).1.1) (s x) (p x).2 at hEq
-  rw [hU, ← limitingHessian_eq hx.1.1] at hEq
-  rw [hEq]
+  have hEq : ∀ᶠ x in l, lineHessian (limitingCost 1 0 (η x)) (p x).1 (p x).2 =
+      weakOuterEdge (1-(p x).1.1) (s x) (p x).2 := by
+    filter_upwards [hp,hDom,hPos] with x hx hD hηx
+    have hEq := weakOuterEdge_matches_hessian (α := 1) (s := s x) hD.1 (p x).2
+    have hRoot : (s x)^4 = η x := fourthRoot_pow_four hηx.le
+    rw [one_mul, hRoot, one_mul] at hEq
+    have hU : (1-(1-(p x).1.1), (1:ℝ)) = (p x).1 := by
+      exact Prod.ext (by ring) hx.2.symm
+    change lineHessian (normalizeCost 1 0 (η x) 0) (1-(1-(p x).1.1),1) (p x).2 =
+      weakOuterEdge (1-(p x).1.1) (s x) (p x).2 at hEq
+    rw [hU, ← limitingHessian_eq hx.1.1] at hEq
+    exact hEq
+  have hEither : (fun x => (lineHessian (limitingCost 1 0 (η x)) (p x).1 (p x).2-4)/s x)
+      =ᶠ[l] (fun x => (weakOuterEdge (1-(p x).1.1) (s x) (p x).2-4)/s x) :=
+    hEq.mono fun x hx => congrArg (fun y => (y-4)/s x) hx
+  exact ⟨fun h => near_minimizing_edge_profile hS hDom (h.congr' hEither),
+    fun h => (edge_profile_from_geometry hS hDom h.1 h.2).congr' hEither.symm⟩
 
 private theorem transfer_finite_cap_family {a : ℝ} (ha : 0 < a)
     (t cap : ℝ → ℝ) (p : ℝ → Sample)
@@ -271,9 +378,11 @@ private theorem transfer_finite_cap_family {a : ℝ} (ha : 0 < a)
     let G := fun e => hess a (b e) (g e) (p e)
     let L := fun e => sInf (hess a (b e) (g e) '' cappedUnitDirections)
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
-    Tendsto (fun e => (F e-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) →
-    Tendsto (fun e => (G e-L e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by
-  intro b g F G L M hNear
+    (Tendsto (fun e => (F e-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∨
+      (Tendsto G (𝓝[>] 0) (𝓝 (4*a)) ∧ ∀ᶠ e : ℝ in 𝓝[>] 0, (1:ℝ)/3 ≤ (p e).1.1)) →
+    (Tendsto (fun e => (F e-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
+      Tendsto (fun e => (G e-L e)/fourthRoot e) (𝓝[>] 0) (𝓝 0)) := by
+  intro b g F G L M hLocal
   let l := 𝓝[>] (0:ℝ)
   have hPos : ∀ᶠ e : ℝ in l, 0 < e := self_mem_nhdsWithin
   have hRoot : ∀ᶠ e : ℝ in l, 0 < fourthRoot e :=
@@ -315,21 +424,29 @@ private theorem transfer_finite_cap_family {a : ℝ} (ha : 0 < a)
     refine h.congr' ?_
     filter_upwards [hC] with e he
     rw [div_mul_cancel₀ _ he.ne', sub_add_cancel]
-  have hF4 : Tendsto F l (𝓝 (4*a)) := by
-    have h := (hNear.mul hs).add hM4
-    rw [zero_mul, zero_add] at h
-    refine h.congr' ?_
-    filter_upwards [hRoot] with e he
-    rw [div_mul_cancel₀ _ he.ne', sub_add_cancel]
   have hSmall : ∀ᶠ e : ℝ in l, cap e ∈ Ioc (0:ℝ) (1/2) := by
     have hc := hCap.eventually (Iic_mem_nhds (show (0:ℝ) < 1/2 by norm_num))
     filter_upwards [hC,hc] with e he hle using ⟨he,hle⟩
+  have ⟨hF4,hDepth⟩ : Tendsto F l (𝓝 (4*a)) ∧ ∀ᶠ e in l, (1:ℝ)/3 ≤ (p e).1.1 := by
+    rcases hLocal with hNear | ⟨hG,hDepth⟩
+    · have hF4 : Tendsto F l (𝓝 (4*a)) := by
+        have h := (hNear.mul hs).add hM4
+        rw [zero_mul, zero_add] at h
+        refine h.congr' ?_
+        filter_upwards [hRoot] with e he
+        rw [div_mul_cancel₀ _ he.ne', sub_add_cancel]
+      refine ⟨hF4, ?_⟩
+      have hF5 := hF4.eventually (Iic_mem_nhds (show 4*a < 5*a by linarith))
+      filter_upwards [hW,hSmall,hP,hF5] with e hw hc hp hf
+      have hFloor := (finite_cap_anchor_floor ha hw.1 hw.2.1 hw.2.2 hc hp.1 hp.2).trans hf
+      exact depth_one_third_of_floor ha hp.1 hFloor
+    · refine ⟨finite_cap_trial_tendsto ha hβ hCap hG ?_, hDepth⟩
+      filter_upwards [hW,hSmall,hP,hDepth] with e hw hc hp hd
+      exact ⟨hw.1,hw.2.1,⟨hc.1.le,hc.2⟩,hp,hd⟩
   have hDom : ∀ᶠ e : ℝ in l, 0 ≤ b e ∧ 0 ≤ g e ∧ cap e ∈ Icc 0 (1/2) ∧
       0 < cap e ∧ p e ∈ cappedUnitDirections ∧ (1:ℝ)/3 ≤ (p e).1.1 := by
-    have hF5 := hF4.eventually (Iic_mem_nhds (show 4*a < 5*a by linarith))
-    filter_upwards [hW,hSmall,hP,hF5] with e hw hc hp hf
-    have hFloor := (finite_cap_anchor_floor ha hw.1 hw.2.1 hw.2.2 hc hp.1 hp.2).trans hf
-    exact ⟨hw.1,hw.2.1,⟨hc.1.le,hc.2⟩,hc.1,hp,depth_one_third_of_floor ha hp.1 hFloor⟩
+    filter_upwards [hW,hSmall,hP,hDepth] with e hw hc hp hd
+    exact ⟨hw.1,hw.2.1,⟨hc.1.le,hc.2⟩,hc.1,hp,hd⟩
   have hRatio : Tendsto (fun e => cap e / cap e) l (𝓝 1) :=
     tendsto_const_nhds.congr' (hC.mono fun _ he => (div_self he.ne').symm)
   have hShift := cap_perturbation_on_localized_family ha hβ hCap hF4 hRatio hDom
@@ -337,7 +454,7 @@ private theorem transfer_finite_cap_family {a : ℝ} (ha : 0 < a)
   rw [one_mul] at hShift
   obtain ⟨B,hB⟩ := hB
   exact near_minimum_transfer (B := B) (by
-    filter_upwards [hC,hRoot,hB] with e hc hs hb using ⟨hc,hs,hb⟩) hNear hShift hCapV'
+    filter_upwards [hC,hRoot,hB] with e hc hs hb using ⟨hc,hs,hb⟩) hShift hCapV'
 
 
 private theorem projected_hessian_between {a b g L : ℝ} (hL : 0 ≤ L) {p : Sample}
@@ -436,7 +553,7 @@ private theorem joint_near_minimizer_localization {a : ℝ} (ha : 0 < a)
   let w := fun e => 1+e*t e
   let q : ℝ → Sample := fun e => (((p e).1.1/(p e).1.2,1), (p e).2)
   let Z := fun e => hess a (b e) (g e) (q e)
-  have hErr := transfer_finite_cap_family ha t cap p hT hC hCap hP hB hNear
+  have hErr := (transfer_finite_cap_family ha t cap p hT hC hCap hP hB (Or.inl hNear)).mp hNear
   have hE : ∀ᶠ e : ℝ in l, 0 < e := self_mem_nhdsWithin
   have hS : ∀ᶠ e : ℝ in l, 0 < fourthRoot e :=
     hE.mono fun _ h => fourthRoot_pos h
@@ -511,8 +628,8 @@ private theorem joint_near_minimizer_localization {a : ℝ} (ha : 0 < a)
     field_simp [ha.ne', hs.ne', hS'.ne', hw.ne']
     rw [hwEq]
     ring
-  obtain ⟨hGap,hDir⟩ := near_minimizing_weak_hessian_edge hη
-    (hProj.mono fun _ hq => hq.1) hEdgeVal
+  obtain ⟨hGap,hDir⟩ := (near_minimizing_weak_hessian_edge hη
+    (hProj.mono fun _ hq => hq.1)).mp hEdgeVal
   refine ⟨hRad, ?_, ?_⟩
   · have h := (hGap.mul hRatio).mul hV
     rw [mul_one,mul_one] at h
@@ -531,80 +648,216 @@ private theorem joint_near_minimizer_localization {a : ℝ} (ha : 0 < a)
     field_simp [he.ne',hs.ne']
 
 
-private theorem has_near_minimizing_family {a : ℝ} (ha : 0 < a) (t cap : ℝ → ℝ)
+private theorem geometry_gives_near_minimum {a : ℝ} (ha : 0 < a)
+    (t cap : ℝ → ℝ) (p : ℝ → Sample)
     (hT : ∀ᶠ e : ℝ in 𝓝[>] 0, t e ∈ Icc 0 1)
     (hC : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e)
-    (hCap : Tendsto cap (𝓝[>] 0) (𝓝 0)) :
+    (hCap : Tendsto cap (𝓝[>] 0) (𝓝 0))
+    (hP : ∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections)
+    (hB : ∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e / fourthRoot e ≤ B)
+    (hRad : Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0))
+    (hGap : Tendsto (fun e => ((p e).1.2-(p e).1.1)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀))
+    (hDir : Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0)) :
+    let b := fun e => a*e*t e
+    let g := fun e => a*e*(1-t e)
+    let F := fun e => lineHessian (normalizeCost a (b e) (g e) (cap e)) (p e).1 (p e).2
+    let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
+    Tendsto (fun e => (F e-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by
+  intro b g F M
+  let l := 𝓝[>] (0:ℝ)
+  let v := fun e => (p e).1.2
+  let η := fun e => e/(1+e*t e)
+  let s := fun e => fourthRoot (η e)
+  let w := fun e => 1+e*t e
+  let q : ℝ → Sample := fun e => (((p e).1.1/v e,1), (p e).2)
+  let G := fun e => hess a (b e) (g e) (p e)
+  let Z := fun e => hess a (b e) (g e) (q e)
+  let L := fun e => sInf (hess a (b e) (g e) '' cappedUnitDirections)
+  have hE : ∀ᶠ e : ℝ in l, 0 < e := self_mem_nhdsWithin
+  have hS : ∀ᶠ e : ℝ in l, 0 < fourthRoot e := hE.mono fun _ h => fourthRoot_pos h
+  have hs : Tendsto fourthRoot l (𝓝 0) := fourthRoot_tendsto.mono_right nhdsWithin_le_nhds
+  have hη : Tendsto η l (𝓝[>] 0) := (effective_weight_ratio hT).2
+  have heff : ∀ᶠ e in l, 0 < η e := hη.eventually self_mem_nhdsWithin
+  have hRatio : Tendsto (fun e => s e/fourthRoot e) l (𝓝 1) := (effective_weight_scale hT).1
+  have hw : Tendsto w l (𝓝 1) := by
+    simpa only [add_zero] using (effective_weight_ratio hT).1.const_add 1
+  have hV : Tendsto v l (𝓝 1) := by
+    have h := (hRad.mul hs).const_sub 1
+    rw [zero_mul, sub_zero] at h
+    exact h.congr' (hS.mono fun _ h => by rw [div_mul_cancel₀ _ h.ne', sub_sub_cancel])
+  have hDepth : Tendsto (fun e => (p e).1.1) l (𝓝 1) := by
+    have h := hV.sub (hGap.mul hs)
+    rw [mul_zero,sub_zero] at h
+    exact h.congr' (hS.mono fun _ h => by rw [div_mul_cancel₀ _ h.ne', sub_sub_cancel])
+  have hQ : ∀ᶠ e in l, q e ∈ capEdgeUnitDirections := by
+    filter_upwards [hP] with e hp
+    have hv := hp.1.1.trans hp.1.2.1
+    exact ⟨⟨⟨div_pos hp.1.1 hv, (div_lt_one hv).mpr hp.1.2.1, le_rfl⟩, hp.2⟩, rfl⟩
+  have hR : Tendsto (fun e => (1-(q e).1.1)/s e) l (𝓝 r₀) := by
+    have h := hGap.div (hV.mul hRatio) (by simp)
+    rw [mul_one,div_one] at h
+    refine h.congr' ?_
+    filter_upwards [hP,hS,heff] with e hp hs he
+    have hv := hp.1.1.trans hp.1.2.1
+    have hv' : v e ≠ 0 := hv.ne'
+    have hs' : s e ≠ 0 := (fourthRoot_pos he).ne'
+    change ((v e-(p e).1.1)/fourthRoot e)/(v e*(s e/fourthRoot e)) =
+      (1-(p e).1.1/v e)/s e
+    field_simp [hs.ne',hv',hs']
+  have hDir' : Tendsto (fun e => ((q e).2.1+(q e).2.2)^2/s e) l (𝓝 0) := by
+    have h := hDir.div hRatio one_ne_zero
+    rw [zero_div] at h
+    refine h.congr' ?_
+    filter_upwards [hS,heff] with e hs he
+    have hs' : s e ≠ 0 := (fourthRoot_pos he).ne'
+    change (((p e).2.1+(p e).2.2)^2/fourthRoot e)/(s e/fourthRoot e) =
+      ((p e).2.1+(p e).2.2)^2/s e
+    field_simp [hs.ne',hs']
+  have hEdge := (near_minimizing_weak_hessian_edge hη hQ).mpr ⟨hR,hDir'⟩
+  change Tendsto (fun e => (hess 1 0 (η e) (q e)-4)/s e) l (𝓝 ((40/3)*r₀)) at hEdge
+  have hZ : Tendsto (fun e => (Z e/a-4)/fourthRoot e) l (𝓝 ((40/3)*r₀)) := by
+    have hSmall := (effective_weight_scale hT).2.const_mul 4
+    rw [mul_zero] at hSmall
+    have h := (((hEdge.mul hw).mul hRatio).add hSmall)
+    rw [mul_one,mul_one,add_zero] at h
+    refine h.congr' ?_
+    filter_upwards [hE,hT,hS,heff,hQ] with e he ht hs hη hq
+    have hEq : Z e = (a*w e) * hess 1 0 (η e) (q e) :=
+      hess_effective_weights he ht hq.1
+    change ((hess 1 0 (η e) (q e)-4)/s e * w e)*(s e/fourthRoot e) +
+      4*(e*t e/fourthRoot e) = _
+    rw [hEq]
+    have hs' : s e ≠ 0 := (fourthRoot_pos hη).ne'
+    field_simp [ha.ne',hs.ne',hs']
+    dsimp [w]
+    ring
+  have hInv : Tendsto (fun e => ((v e^5)⁻¹-1)/fourthRoot e) l (𝓝 0) := by
+    have hFactor := ((hV.pow 4).add ((hV.pow 3).add ((hV.pow 2).add (hV.add_const 1)))).div
+      (hV.pow 5) (by simp)
+    have h := hRad.mul hFactor
+    rw [zero_mul] at h
+    refine h.congr' ?_
+    filter_upwards [hS,hP] with e hs hp
+    have hv : 0 < v e := hp.1.1.trans hp.1.2.1
+    change ((1-v e)/fourthRoot e)*((v e^4+(v e^3+(v e^2+(v e+1))))/v e^5) = _
+    field_simp [hs.ne',hv.ne']
+    ring
+  have hZ4 : Tendsto (fun e => Z e/a) l (𝓝 4) := by
+    have h := (hZ.mul hs).add_const 4
+    rw [mul_zero,zero_add] at h
+    exact h.congr' (hS.mono fun _ h => by rw [div_mul_cancel₀ _ h.ne', sub_add_cancel])
+  have hG : Tendsto (fun e => (G e/a-4)/fourthRoot e) l (𝓝 ((40/3)*r₀)) := by
+    have h := (hInv.mul hZ4).add hZ
+    rw [zero_mul,zero_add] at h
+    refine h.congr' ?_
+    filter_upwards [hP,hQ] with e hp hq
+    have hv : 0 < v e := hp.1.1.trans hp.1.2.1
+    have hScale : v e • (q e).1 = (p e).1 := by
+      ext <;> simp [q, v, mul_div_cancel₀, hv.ne']
+    have hEq := normalizeCost_zero_hessian_scale a (b e) (g e) hv hq.1.1 (p e).2
+    rw [hScale, ← limitingHessian_eq hp.1, ← limitingHessian_eq hq.1.1] at hEq
+    change G e = (v e^5)⁻¹ * Z e at hEq
+    rw [hEq]
+    ring
+  have hG4 : Tendsto G l (𝓝 (4*a)) := by
+    have h := ((hG.mul hs).add_const 4).mul_const a
+    rw [mul_zero,zero_add] at h
+    refine h.congr' ?_
+    filter_upwards [hS] with e he
+    field_simp [ha.ne',he.ne']
+    ring
+  have hLV := (joint_curvature_limit ha t cap hT hC hCap).1
+  change Tendsto (fun e => (L e/a-4)/fourthRoot e) l (𝓝 ((40/3)*r₀)) at hLV
+  have hNear : Tendsto (fun e => (G e-L e)/fourthRoot e) l (𝓝 0) := by
+    have h := (hG.sub hLV).mul_const a
+    rw [sub_self,zero_mul] at h
+    refine h.congr' ?_
+    filter_upwards [hS] with e he
+    field_simp [ha.ne',he.ne']
+    ring
+  exact (transfer_finite_cap_family ha t cap p hT hC hCap hP hB
+    (Or.inr ⟨hG4,hDepth.eventually (Ici_mem_nhds (by norm_num))⟩)).mpr hNear
+
+private theorem has_near_minimizing_family {a : ℝ} (ha : 0 < a) (t cap : ℝ → ℝ)
+    (hT : ∀ᶠ e : ℝ in 𝓝[>] 0, t e ∈ Icc 0 1)
+    (hC : ∀ᶠ e : ℝ in 𝓝[>] 0, cap e ∈ Ioc 0 1) :
     let b := fun e => a*e*t e
     let g := fun e => a*e*(1-t e)
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
-    ∃ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) ∧
-      Tendsto (fun e => (lineHessian (normalizeCost a (b e) (g e) (cap e))
-        (p e).1 (p e).2 - M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by
-  intro b g M
+    let F := fun e (p : Sample) => lineHessian (normalizeCost a (b e) (g e) (cap e)) p.1 p.2
+    ∃ p : ℝ → Sample,
+      (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections ∧
+        0 ≤ F e (p e)-M e ∧ F e (p e)-M e < (fourthRoot e)^2) ∧
+      Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by
+  intro b g M F
   classical
   let l := 𝓝[>] (0:ℝ)
-  let good := fun e => 0 < e ∧ t e ∈ Icc 0 1 ∧ cap e ∈ Ioc 0 (1/2)
-  let H := fun e (p : Sample) => lineHessian (normalizeCost a (b e) (g e) (cap e)) p.1 p.2
+  let good := fun e => 0 < e ∧ t e ∈ Icc 0 1 ∧ cap e ∈ Ioc 0 1
   have hGood : ∀ᶠ e in l, good e := by
-    have hSmall := hCap.eventually (Iic_mem_nhds (show (0:ℝ) < 1/2 by norm_num))
-    filter_upwards [self_mem_nhdsWithin (s := Ioi (0:ℝ)), hT,hC,hSmall] with e hE hT hC hS
-    exact ⟨hE,hT,hC,hS⟩
-  have hBigCap {e : ℝ} (he : good e) : cap e ∈ Ioc 0 1 :=
-    ⟨he.2.2.1, he.2.2.2.trans (by norm_num)⟩
-  have hLower {e : ℝ} (he : good e) : BddBelow (H e '' cappedUnitDirections) := by
+    filter_upwards [self_mem_nhdsWithin (s := Ioi (0:ℝ)), hT,hC] with e hE hT hC
+    exact ⟨hE,hT,hC⟩
+  have hLower {e : ℝ} (he : good e) : BddBelow (F e '' cappedUnitDirections) := by
     refine ⟨0, ?_⟩
     rintro _ ⟨p,hp,rfl⟩
     have hb : 0 ≤ b e := mul_nonneg (mul_nonneg ha.le he.1.le) he.2.1.1
     have hg : 0 ≤ g e := mul_nonneg (mul_nonneg ha.le he.1.le) (sub_nonneg.mpr he.2.1.2)
-    have hSum : b e + g e = a*e := by dsimp [b,g]; ring
-    have hFloor := finite_cap_anchor_floor ha hb hg (hSum ▸ mul_pos ha he.1) he.2.2 hp.1 hp.2
-    have hp₁ := hp.1.1
-    have hp₂ := hp₁.trans hp.1.2.1
-    exact (by positivity : 0 ≤ 3*a/(4*p.1.1^2*p.1.2)).trans hFloor
+    have hc := he.2.2
+    have hPhys := (transformedCost_strictConvex_of_positive ha.le hb hg (Or.inl ha)).convexOn
+    have hConv : ConvexOn ℝ (depthTriangle (cap e))
+        (fun z => transformedCost a (b e) (g e) z - 0 / 2 * euclideanSquare z) := by
+      simpa using hPhys.subset (fun z hz => ⟨hz.1,hz.2.1,hz.2.2.trans hc.2⟩)
+        (depthTriangle_convex (cap e))
+    simpa using hessian_lower_of_normalized_convex ⟨hc.1.le,hc.2⟩
+      ((normalize_modulus_iff (m := 0) hc).mp hConv) p hp
   have hExists (e : ℝ) (he : good e) :
-      ∃ p ∈ cappedUnitDirections, H e p < M e + (fourthRoot e)^2 :=
-    physicalModulus_has_approximate_hessian_minimum (hBigCap he)
+      ∃ p ∈ cappedUnitDirections, F e p < M e + (fourthRoot e)^2 :=
+    physicalModulus_has_approximate_hessian_minimum he.2.2
       (sq_pos_of_pos (fourthRoot_pos he.1)) (hLower he)
   let p := fun e => if he : good e then (hExists e he).choose else ((1/2,1),(1,0))
-  have hP : ∀ᶠ e in l, p e ∈ cappedUnitDirections ∧ H e (p e) < M e + (fourthRoot e)^2 := by
+  have hP : ∀ᶠ e in l, p e ∈ cappedUnitDirections ∧
+      0 ≤ F e (p e)-M e ∧ F e (p e)-M e < (fourthRoot e)^2 := by
     filter_upwards [hGood] with e he
-    simpa only [p,dite_eq_left he] using (hExists e he).choose_spec
-  have hS : Tendsto fourthRoot l (𝓝 0) := by
-    simpa [fourthRoot] using fourthRoot_cont.continuousAt.tendsto.comp
-      (tendsto_id.mono_left nhdsWithin_le_nhds : Tendsto (id : ℝ → ℝ) l (𝓝 0))
-  refine ⟨p,hP.mono fun _ h => h.1,?_⟩
+    have hp : p e ∈ cappedUnitDirections ∧ F e (p e) < M e + (fourthRoot e)^2 := by
+      simpa only [p,dite_eq_left he] using (hExists e he).choose_spec
+    have hBest : M e ≤ F e (p e) := by
+      dsimp only [M]
+      rw [physicalModulus_eq_hessian_inf he.2.2 (hLower he)]
+      exact csInf_le (hLower he) ⟨p e,hp.1,rfl⟩
+    exact ⟨hp.1, sub_nonneg.mpr hBest, sub_lt_iff_lt_add'.mpr hp.2⟩
+  have hS : Tendsto fourthRoot l (𝓝 0) := fourthRoot_tendsto.mono_right nhdsWithin_le_nhds
+  refine ⟨p,hP,?_⟩
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hS ?_ ?_
   · filter_upwards [hGood,hP] with e he hp
-    have hBest : M e ≤ H e (p e) := by
-      dsimp only [M]
-      rw [physicalModulus_eq_hessian_inf (hBigCap he) (hLower he)]
-      exact csInf_le (hLower he) ⟨p e,hp.1,rfl⟩
-    exact div_nonneg (sub_nonneg.mpr hBest) (fourthRoot_pos he.1).le
+    exact div_nonneg hp.2.1 (fourthRoot_pos he.1).le
   · filter_upwards [hGood,hP] with e he hp
     apply (div_le_iff₀ (fourthRoot_pos he.1)).mpr
-    nlinarith only [hp.2]
+    nlinarith only [hp.2.2]
 
-/-- Every first-order near-minimizing finite-cap design has the same normalized gap. -/
+/-- Existence of near-minimizing samples and their bounded-ratio characterization. -/
 theorem weighted_near_minimizer_localization :
     let readGap := fun p : Sample => p.1.2-p.1.1
     ∀ {a : ℝ}, 0 < a → ∀ t cap : ℝ → ℝ,
     (∀ᶠ e : ℝ in 𝓝[>] 0, t e ∈ Icc 0 1) →
-    (∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e) →
-    (∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B) →
     let b := fun e => a*e*t e
     let g := fun e => a*e*(1-t e)
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
+    let error := fun e (p : Sample) => lineHessian (normalizeCost a (b e) (g e) (cap e))
+      p.1 p.2 - M e
     let near := fun p : ℝ → Sample =>
-      (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) ∧
-      Tendsto (fun e => (lineHessian (normalizeCost a (b e) (g e) (cap e))
-        (p e).1 (p e).2 - M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0)
-    (∃ p, near p) ∧
-    ∀ p, near p →
-      Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
-      Tendsto (fun e => readGap (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) ∧
-      Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by
-  intro readGap a ha t cap hT hC hB b g M near
+      Tendsto (fun e => error e (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 0)
+    ((∀ᶠ e : ℝ in 𝓝[>] 0, cap e ∈ Ioc 0 1) →
+      ∃ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections ∧
+        0 ≤ error e (p e) ∧ error e (p e) < (fourthRoot e)^2) ∧ near p) ∧
+    ((∀ᶠ e : ℝ in 𝓝[>] 0, 0 < cap e) →
+      (∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B) →
+      ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
+        (near p ↔
+          Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
+          Tendsto (fun e => readGap (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) ∧
+          Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0))) := by
+  intro readGap a ha t cap hT b g M error near
+  refine ⟨has_near_minimizing_family ha t cap hT, ?_⟩
+  intro hC hB p hP
   have hE : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < e := self_mem_nhdsWithin
   have hS : Tendsto fourthRoot (𝓝[>] (0:ℝ)) (𝓝 0) :=
     fourthRoot_tendsto.mono_right nhdsWithin_le_nhds
@@ -617,7 +870,7 @@ theorem weighted_near_minimizer_localization :
     filter_upwards [hE,hB'] with e he h
     exact (div_le_iff₀ (fourthRoot_pos he)).mp h
   have hB : ∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, cap e/fourthRoot e ≤ B := ⟨B,hB'⟩
-  exact ⟨has_near_minimizing_family ha t cap hT hC hCap,
-    fun p hp => joint_near_minimizer_localization ha t cap p hT hC hCap hp.1 hB hp.2⟩
+  exact ⟨joint_near_minimizer_localization ha t cap p hT hC hCap hP hB,
+    fun h => geometry_gives_near_minimum ha t cap p hT hC hCap hP hB h.1 h.2.1 h.2.2⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedNearMinimizerLocalization
