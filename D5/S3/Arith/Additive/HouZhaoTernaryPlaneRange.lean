@@ -29,7 +29,8 @@ open scoped BigOperators
 
 open D5.S3.Arith.SumFreeCodeDimensionRefutation
   (V SumFree parityMatrix parityCheck codeDim Monomials f g witnesses_sumFree witness_dimensions)
-open D5.S3.Arith.SumFreeCodeMinimumWeightRefutation (minimumWeight F F_sumFree F_weight_lower)
+open D5.S3.Arith.SumFreeCodeMinimumWeightRefutation
+  (minimumWeight F F_sumFree F_weight_lower parityCheck_eq_ternary split_square_minimumWeight)
 
 local notation "K" => ZMod 3
 local notation "Point" => V 2
@@ -139,16 +140,10 @@ private theorem sum_free_bridge (h : Point → Point) :
     D5.S3.Arith.SumFreeCodeMinimumWeightRefutation.SumFree K 1 h ↔ SumFree 1 h :=
   Iff.rfl
 
-private theorem parity_bridge (h : Point → Point) :
-    D5.S3.Arith.SumFreeCodeMinimumWeightRefutation.parityCheck K 2 1 h =
-      parityCheck 2 1 h := by
-  ext w r
-  cases r <;> rfl
-
 private theorem le_distance_iff (h : Point → Point) (δ : ℕ) :
     (δ : ℕ∞) ≤ distance h ↔ ∀ w ∈ Code h, w ≠ 0 → δ ≤ hammingNorm w := by
   unfold distance minimumWeight
-  rw [parity_bridge, le_sInf_iff]
+  rw [parityCheck_eq_ternary, le_sInf_iff]
   constructor
   · intro hh w hw hw0
     exact ENat.natCast_le_natCast.mp (hh _ ⟨w, hw0, hw, rfl⟩)
@@ -340,25 +335,6 @@ private theorem range_subset (h : Point → Point) (hh : SumFree 1 h) :
     · exact .inr (.inl (by rw [h4, hd]))
   · exact .inr (.inr (by rw [h5, distance_eq_four_of_dim_five hh h5.ge]))
 
-private def splitWord (p : Point) : K :=
-  if p = ![0, 0] ∨ p = ![1, 1] then 1 else
-  if p = ![0, 1] ∨ p = ![1, 0] then 2 else 0
-
-private theorem distance_le_of_word {h : Point → Point} {w : Point → K}
-    (hw : w ∈ Code h) (hw0 : w ≠ 0) : distance h ≤ hammingNorm w := by
-  unfold distance minimumWeight
-  rw [parity_bridge]
-  exact sInf_le ⟨w, hw0, hw, rfl⟩
-
-private theorem split_square_distance : distance g = 4 := by
-  have hw : splitWord ≠ 0 ∧ parityCheck 2 1 g splitWord = 0 ∧
-      hammingNorm splitWord = 4 := by decide
-  apply le_antisymm
-  · have hb := distance_le_of_word hw.2.1 hw.1
-    rw [hw.2.2] at hb
-    exact hb
-  · exact (le_distance_iff g 4).mpr (weight_lower witnesses_sumFree.2)
-
 /-- The attainable dimension and minimum-weight pairs for the original ternary-plane code. -/
 theorem ternary_plane_range (k : ℕ) (d : ℕ∞) :
     (∃ h : Point → Point, D5.S3.Arith.SumFreeCodeMinimumWeightRefutation.SumFree K 1 h ∧
@@ -370,7 +346,7 @@ theorem ternary_plane_range (k : ℕ) (d : ℕ∞) :
     exact range_subset h hh
   · rintro (h44 | h45 | h54)
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h44
-      exact ⟨g, witnesses_sumFree.2, witness_dimensions.2, split_square_distance⟩
+      exact ⟨g, witnesses_sumFree.2, witness_dimensions.2, split_square_minimumWeight⟩
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h45
       have hmin := (le_distance_iff F 5).mpr F_weight_lower
       have hc := range_subset F F_sumFree

@@ -132,21 +132,20 @@ theorem F_weight_lower : ∀ w : SumFreeCodeDimensionRefutation.V 2 → ZMod 3,
   rw [rep] at hw ⊢
   exact lowF (PF.mulVec w) hw
 
+/-- The general parity check specializes to the dimension owner's ternary-plane map. -/
+theorem parityCheck_eq_ternary [Fact (Nat.Prime 3)]
+    (f : SumFreeCodeDimensionRefutation.V 2 → SumFreeCodeDimensionRefutation.V 2) :
+    parityCheck (ZMod 3) 2 1 f = SumFreeCodeDimensionRefutation.parityCheck 2 1 f := by
+  ext w r
+  cases r <;> rfl
+
 -- Kernel reduction checks the split-square matrices and free-coordinate choices.
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
--- The finite certificates are reduced without native evaluation or added axioms.
-/-- The full source minimum-weight assertion is false. -/
-theorem result : ¬ claim := by
-  -- Inline the instance so the closed finite propositions are reducible by decide.
+/-- The original parity kernel for the split square has minimum nonzero weight four. -/
+theorem split_square_minimumWeight [Fact (Nat.Prime 3)] :
+    minimumWeight (ZMod 3) 2 1 g = 4 := by
   letI : Fact (Nat.Prime 3) := ⟨by decide⟩
-  intro h
-  have hg : SumFreeCodeDimensionRefutation.SumFree 1 g := witnesses_sumFree.2
-  have bridge : ∀ f : SumFreeCodeDimensionRefutation.V 2 → SumFreeCodeDimensionRefutation.V 2,
-      parityCheck (ZMod 3) 2 1 f = SumFreeCodeDimensionRefutation.parityCheck 2 1 f := by
-    intro f
-    ext w r
-    cases r <;> rfl
   have kerG := ker_eq_compact 5 g compactG (by
     unfold SumFreeCodeDimensionRefutation.Monomials
       SumFreeCodeDimensionRefutation.parityMatrix compactG g
@@ -186,37 +185,41 @@ theorem result : ¬ claim := by
           simp
     rw [rep] at hw ⊢
     exact lowG (PG.mulVec w) hw
-  let wf : SumFreeCodeDimensionRefutation.V 2 → ZMod 3 := fun x =>
-    if x = ![0, 2] ∨ x = ![1, 2] ∨ x = ![2, 0] ∨ x = ![2, 1] then 1 else
-    if x = ![2, 2] then 2 else 0
   let wg : SumFreeCodeDimensionRefutation.V 2 → ZMod 3 := fun x =>
     if x = ![0, 0] ∨ x = ![1, 1] then 1 else
     if x = ![0, 1] ∨ x = ![1, 0] then 2 else 0
-  have attainF : wf ≠ 0 ∧ SumFreeCodeDimensionRefutation.parityCheck 2 1 F wf = 0 ∧
-      hammingNorm wf = 5 := by decide
   have attainG : wg ≠ 0 ∧ SumFreeCodeDimensionRefutation.parityCheck 2 1 g wg = 0 ∧
       hammingNorm wg = 4 := by decide
-  have minima : minimumWeight (ZMod 3) 2 1 F = 5 ∧
-      minimumWeight (ZMod 3) 2 1 g = 4 := by
-    constructor
-    · apply le_antisymm
-      · apply sInf_le
-        exact ⟨wf, attainF.1, by rw [bridge]; exact attainF.2.1,
-          by rw [attainF.2.2]; rfl⟩
-      · apply le_sInf
-        rintro d ⟨w, hw, hk, rfl⟩
-        rw [bridge] at hk
-        exact_mod_cast F_weight_lower w hk hw
-    · apply le_antisymm
-      · apply sInf_le
-        exact ⟨wg, attainG.1, by rw [bridge]; exact attainG.2.1,
-          by rw [attainG.2.2]; rfl⟩
-      · apply le_sInf
-        rintro d ⟨w, hw, hk, rfl⟩
-        rw [bridge] at hk
-        exact_mod_cast lowerG w hk hw
+  apply le_antisymm
+  · apply sInf_le
+    exact ⟨wg, attainG.1, by rw [parityCheck_eq_ternary]; exact attainG.2.1,
+      by rw [attainG.2.2]; rfl⟩
+  · apply le_sInf
+    rintro d ⟨w, hw, hk, rfl⟩
+    rw [parityCheck_eq_ternary] at hk
+    exact_mod_cast lowerG w hk hw
+
+/-- The full source minimum-weight assertion is false. -/
+theorem result : ¬ claim := by
+  letI : Fact (Nat.Prime 3) := ⟨by decide⟩
+  intro h
+  have hg : SumFreeCodeDimensionRefutation.SumFree 1 g := witnesses_sumFree.2
+  let wf : SumFreeCodeDimensionRefutation.V 2 → ZMod 3 := fun x =>
+    if x = ![0, 2] ∨ x = ![1, 2] ∨ x = ![2, 0] ∨ x = ![2, 1] then 1 else
+    if x = ![2, 2] then 2 else 0
+  have attainF : wf ≠ 0 ∧ SumFreeCodeDimensionRefutation.parityCheck 2 1 F wf = 0 ∧
+      hammingNorm wf = 5 := by decide
+  have minF : minimumWeight (ZMod 3) 2 1 F = 5 := by
+    apply le_antisymm
+    · apply sInf_le
+      exact ⟨wf, attainF.1, by rw [parityCheck_eq_ternary]; exact attainF.2.1,
+        by rw [attainF.2.2]; rfl⟩
+    · apply le_sInf
+      rintro d ⟨w, hw, hk, rfl⟩
+      rw [parityCheck_eq_ternary] at hk
+      exact_mod_cast F_weight_lower w hk hw
   have he := h (ZMod 3) 2 1 (by decide) (by decide) (by decide) F g F_sumFree hg
-  rw [minima.1, minima.2] at he
+  rw [minF, split_square_minimumWeight] at he
   exact (by decide : (5 : ℕ∞) ≠ 4) he
 
 end D5.S3.Arith.SumFreeCodeMinimumWeightRefutation

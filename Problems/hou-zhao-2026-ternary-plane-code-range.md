@@ -54,7 +54,7 @@ An admissible map with a pair outside the displayed set would refute exhaustiven
 
 ## Evidence
 
-The staged declaration `D5.S3.Arith.Additive.HouZhaoTernaryPlaneRange.ternary_plane_range` has the exact paired equivalence with Lean types `Nat` and `ENat`, using the existing `SumFree`, `codeDim`, and `minimumWeight`. The local parity bridge identifies the linear maps used for dimension and weight. The kernel checks the finite counts for the two- and three-dimensional shortening subspaces and the finite witness certificates. The staged ordinary-import check applies the theorem directly with the original definitions. Its saved axiom output lists `propext`, `Classical.choice`, and `Quot.sound` for the range theorem.
+The Lean declaration `D5.S3.Arith.Additive.HouZhaoTernaryPlaneRange.ternary_plane_range` states the exact paired equivalence with Lean types `Nat` and `ENat` using `SumFree`, `codeDim`, and `minimumWeight`. The minimum-weight refutation module provides `parityCheck_eq_ternary` and `split_square_minimumWeight`, which identify the parity maps and certify the attained weight four. The kernel checks the finite shortening counts and witness certificates. The range theorem uses `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Triage
 
