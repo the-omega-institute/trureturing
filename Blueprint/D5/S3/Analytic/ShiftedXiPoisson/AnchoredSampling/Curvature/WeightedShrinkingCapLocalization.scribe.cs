@@ -24,7 +24,8 @@ internal sealed class WeightedShrinkingCapLocalizationDocument : IScribeDocument
                         + "Let c be eventually positive with c tending to zero. Let H_c and H_0 be the "
                         + "finite- and zero-cap normalized directional Hessians, M = c^5 m be the "
                         + "finite-cap infimum, and L be the zero-cap infimum. For the exact smooth "
-                        + "corner correction J_c, the centered error (M−L−J_c)/s tends to zero.")),
+                        + "corner correction J_c, there is a constant K ≥ 0 such that "
+                        + "|M−L−J_c| ≤ K c s for all sufficiently small ε > 0.")),
                     Paragraph(Text(
                         "For every eventually legal sample family (u,v,d), the error (H_c−M)/s "
                         + "tends to zero exactly when (1−v)/s tends to zero, (v−u)/s tends "
@@ -41,14 +42,17 @@ internal sealed class WeightedShrinkingCapLocalizationDocument : IScribeDocument
                         "The zero-cap anchor excess controls both the depth displacement and the directional "
                         + "square. Adding the relative estimate for the singular outer Hessian bounds the "
                         + "centered cap error by a constant times c times the zero-cap excess above "
-                        + "4(α+β). Comparison at the two infima transfers o(s) excess in both directions. "
-                        + "Applying the same comparison to the auxiliary cap s recovers the fourth-root "
+                        + "4(α+β) on the comparison box 1/3 ≤ u < v ≤ 1. The zero-cap minimum and "
+                        + "finite-cap trial points with arbitrarily small error lie in this box. "
+                        + "Comparison gives the centered infimum bound and transfers o(s) excess "
+                        + "in both directions. Applying the same comparison to the auxiliary cap s recovers the fourth-root "
                         + "geometry from its existing bounded-ratio characterization."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "WeightedNearMinimizerLocalization")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "WeightedJointCurvatureLimit")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "WeightedHessianCapExpansion")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "WeakOuterCurvatureLimit")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "OuterHessianCapRelative")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "PureAnchorCurvatureLimit")),
         ]));

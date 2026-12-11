@@ -42,7 +42,7 @@ private theorem split_at_finite_cap {c u v : ℝ}
   field_simp [hu, hv, hg, hcu, hcv, hcs]
   ring
 
-private theorem innerThird_smooth {c : ℝ} {z : ℝ × ℝ}
+theorem innerThird_smooth {c : ℝ} {z : ℝ × ℝ}
     (hu : z.1 ≠ 0) (hv : z.2 ≠ 0)
     (hcu : 2 - c * z.1 ≠ 0) (hcv : 2 - c * z.2 ≠ 0) (n : WithTop ℕ∞) :
     ContDiffAt ℝ n (fun p : ℝ × (ℝ × ℝ) => innerThird p.1 p.2) (c,z) := by

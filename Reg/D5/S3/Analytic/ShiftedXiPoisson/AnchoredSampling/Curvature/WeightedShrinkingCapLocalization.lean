@@ -42,8 +42,8 @@ private noncomputable def gapArena : Arena where
     let F := fun e (p : Sample) => lineHessian (normalizeCost a (b e) (g e) (cap e)) p.1 p.2
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
     let L := fun e => sInf (hess a (b e) (g e) '' cappedUnitDirections)
-    Tendsto (fun e => (M e-L e-capSmoothCornerCorrection a (b e) (cap e))/fourthRoot e)
-        (𝓝[>] 0) (𝓝 0) ∧
+    (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0,
+      |M e-L e-capSmoothCornerCorrection a (b e) (cap e)| ≤ K*cap e*fourthRoot e) ∧
       ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
         (Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
           Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
