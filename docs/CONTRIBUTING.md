@@ -120,6 +120,8 @@ existing `Preregister: <exact target>` and `Research unit: <exact target>` title
 and the relevant research workflow's body fields.
 [Research workflow](../skills/autonomous-research/SKILL.md#3-preregister-probes-and-choose-one-unit)
 
+When preparing a research assignment, use the brief for the work being assigned. [Probe brief](probe-brief.md) · [Implementation brief](implementation-brief.md) · [Deposit brief](deposit-brief.md)
+
 Start with provenance and identify the affected path, declaration or workflow.
 For a bug, include the commit, environment, smallest reproducing command or input,
 expected behavior and observed output or exit code. For a mathematical mismatch,
