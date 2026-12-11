@@ -21,3 +21,7 @@ The Bell measurement uses the scalar and the three traceless rotation blocks. Th
 ## Source table
 
 The first 10,000 rows are from Andrew Odlyzko's [table of the first 100,000 positive ordinates](https://www-users.cse.umn.edu/~odlyzko/zeta_tables/). The full uncompressed table has SHA-256 `3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632`. The bound on every displayed ordinate is (3\times10^{-9}).
+
+## Verified locator
+
+[Finite paired sample and exact return evidence](https://github.com/the-omega-institute/trureturing-experiments/blob/4cdc1987326fafd6c74a2d36c32432e095337b64/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/paired-ordinate-return-spectrum.md)
