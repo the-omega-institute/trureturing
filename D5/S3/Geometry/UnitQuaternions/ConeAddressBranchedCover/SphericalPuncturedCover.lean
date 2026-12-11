@@ -164,4 +164,42 @@ theorem punctured_frame_space_path_connected : PathConnectedSpace PuncturedFrame
   obtain ⟨_,hausdorff,connected,_,⟨atlas⟩⟩ := actual_completed_development_is_closed_surface
   exact plane_surface_punctures_path_connected removed_frame_points_finite
 
+private theorem punctured_bottle_locally_path_connected : LocallyPathConnectedSpace PuncturedBottle := by
+  obtain ⟨_,hausdorff,_,_,⟨atlas⟩⟩ := actual_completed_development_is_closed_surface
+  let : LocallyPathConnectedSpace CompletedFrameSpace :=
+    ChartedSpace.locallyPathConnectedSpace EuclideanPlane CompletedFrameSpace
+  let : LocallyPathConnectedSpace PuncturedFrameSpace :=
+    removed_frame_points_finite.isClosed.isOpen_compl.locallyPathConnectedSpace
+  apply (regularProjection_cover.isQuotientMap ?_).locallyPathConnectedSpace
+  intro b
+  obtain ⟨equiv⟩ := spherical_development_bottle_regular_cover.2 b.val b.property
+  let z := equiv.symm 0
+  have hz : baseOctantProjection z.val ∈ regularBase := by
+    rw [z.property]
+    exact b.property
+  exact ⟨⟨z.val,hz⟩,Subtype.ext z.property⟩
+
+/-- Every covering of the punctured bottle inherits local path connectedness from its
+base, since an open neighborhood in the covering is homeomorphic to an open base chart. -/
+theorem cover_of_punctured_bottle_locally_path_connected {A : Type*} [TopologicalSpace A]
+    {p : A → PuncturedBottle} (cover : IsCoveringMap p) : LocallyPathConnectedSpace A := by
+  let : LocallyPathConnectedSpace PuncturedBottle := punctured_bottle_locally_path_connected
+  rw [locallyPathConnectedSpace_iff_pathComponentIn_mem_nhds]
+  intro x u hu hxu
+  obtain ⟨e,he,_⟩ := cover.isLocalHomeomorph x
+  let : LocallyPathConnectedSpace ↥e.target := e.open_target.locallyPathConnectedSpace
+  let : LocallyPathConnectedSpace ↥e.source :=
+    e.toHomeomorphSourceTarget.symm.locallyPathConnectedSpace
+  let x' : ↥e.source := ⟨x,he⟩
+  let u' : Set ↥e.source := Subtype.val ⁻¹' u
+  have xInU : x' ∈ u' := hxu
+  obtain ⟨v, ⟨vOpen, xIn, vConn⟩, sub⟩ :=
+    (isOpen_isPathConnected_basis x').mem_iff.mp ((hu.preimage continuous_subtype_val).mem_nhds xInU)
+  have vImage := vConn.image (continuous_subtype_val : Continuous (Subtype.val : ↥e.source → A))
+  have xImage : x ∈ Subtype.val '' v := ⟨x',xIn,rfl⟩
+  refine Filter.mem_of_superset ((e.open_source.isOpenMap_subtype_val _ vOpen).mem_nhds xImage) ?_
+  apply vImage.subset_pathComponentIn xImage
+  rintro _ ⟨y,hy,rfl⟩
+  exact sub hy
+
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SphericalDevelopment

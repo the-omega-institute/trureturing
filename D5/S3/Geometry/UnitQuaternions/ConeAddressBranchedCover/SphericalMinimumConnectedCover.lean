@@ -166,12 +166,11 @@ private theorem factor_through_connected_cover_surjective
 on which spherical continuation is single-valued. In particular every
 finite such covering has degree at least 24 at the comparison point. -/
 theorem single_valued_spherical_cover_minimal
-    {A : Type*} [TopologicalSpace A] [PathConnectedSpace A] [LocallyPathConnectedSpace A]
+    {A : Type*} [TopologicalSpace A] [ConnectedSpace A]
     (p : C(A,PuncturedBottle)) (pCover : IsCoveringMap p) (d : C(A,UnitSphere))
     (a₀ : A) (e₀ : PuncturedFrameSpace) (base : regularProjection e₀ = p a₀)
     (f : Face) (x : PositiveOctant) (positive : ∀ i, 0 < x.val i)
     (distinct : Function.Injective x.val) (inChart : (p a₀).val = Quot.mk BaseGlue (f,x))
-    (initial : d a₀ = completedDevelopment e₀.val)
     (continues : ∀ a : A, ∀ γ : Path a₀ a,
       completedDevelopment
         (regularProjection_cover.liftPath (γ.map p.continuous) e₀
@@ -180,6 +179,13 @@ theorem single_valued_spherical_cover_minimal
       factor a₀ = e₀ ∧ regularProjection ∘ factor = p ∧
         (fun a => completedDevelopment (factor a).val) = d ∧ Function.Surjective factor) ∧
     (∀ n : ℕ, Nonempty ({a : A // p a = p a₀} ≃ Fin n) → 24 ≤ n) := by
+  let : LocallyPathConnectedSpace A := cover_of_punctured_bottle_locally_path_connected pCover
+  let : PathConnectedSpace A := PathConnectedSpace.of_locallyPathConnectedSpace
+  have initial : d a₀ = completedDevelopment e₀.val := by
+    have atStart := (continues a₀ (Path.refl a₀)).symm
+    change d a₀ = completedDevelopment
+      (regularProjection_cover.liftPath (.const unitInterval (p a₀)) e₀ base.symm 1).val at atStart
+    rwa [regularProjection_cover.liftPath_const] at atStart
   obtain ⟨factor, ⟨starts,projectionEq,preserves⟩,unique⟩ :=
     single_valued_development_factors p d a₀ e₀ base f x positive distinct inChart initial continues
   let _ : PathConnectedSpace PuncturedFrameSpace := punctured_frame_space_path_connected

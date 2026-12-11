@@ -8,6 +8,9 @@ internal sealed class SphericalMinimumConnectedCoverDocument : IScribeDocumentDe
     private const string Owner =
         "D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SphericalMinimumConnectedCover";
 
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/omegainstitute2026eightoctantsphericaldevelopment");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The minimal single-valued spherical development",
         H("The minimal single-valued spherical development"),
@@ -17,9 +20,11 @@ internal sealed class SphericalMinimumConnectedCoverDocument : IScribeDocumentDe
                 DeclarationHandle.Create(Owner + ".single_valued_spherical_cover_minimal"),
                 H("Every single-valued cover factors through the frame cover"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("Give the competing cover a developing value compatible with continuing the initial frame "
-                + "along paths. Choose the comparison point inside one face with positive, pairwise distinct "
+                + "along paths. The base charts give local path connectedness, so a connected competing cover is "
+                + "path connected. The constant path identifies the initial value. Choose the comparison point "
+                + "inside one face with positive, pairwise distinct "
                 + "coordinates. The absolute developed coordinates identify the permutation and their signs "
                 + "identify the frame. Every loop of the competing surface therefore fixes the initial lifted "
                 + "frame. The covering lifting criterion gives a unique pointed continuous factor, which "

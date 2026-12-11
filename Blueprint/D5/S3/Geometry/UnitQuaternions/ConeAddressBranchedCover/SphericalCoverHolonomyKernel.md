@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/Spheric
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SphericalCoverHolonomyKernel.regular_frame_cover_realizes_holonomy_kernel` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* The Omega Institute (2026). *Quantum Geometry, spherical development of the eight-octant Klein bottle*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7425087033>.
 
 *Commentary.*
 

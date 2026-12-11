@@ -8,6 +8,9 @@ internal sealed class SphericalCoverHolonomyKernelDocument : IScribeDocumentDefi
     private const string Owner =
         "D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SphericalCoverHolonomyKernel";
 
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/omegainstitute2026eightoctantsphericaldevelopment");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The kernel of spherical monodromy",
         H("The kernel of spherical monodromy"),
@@ -17,7 +20,7 @@ internal sealed class SphericalCoverHolonomyKernelDocument : IScribeDocumentDefi
                 DeclarationHandle.Create(Owner + ".regular_frame_cover_realizes_holonomy_kernel"),
                 H("The projected fundamental group is the monodromy kernel"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("Postcompose each developing frame by the same even signed permutation of the coordinate axes. "
                 + "The translations preserve the edge identifications and project to the identity on the bottle. "
                 + "On the reference fiber they carry the initial frame to every other frame. If a loop fixes the "
