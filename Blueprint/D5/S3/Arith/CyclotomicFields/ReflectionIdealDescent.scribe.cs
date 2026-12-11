@@ -10,5 +10,11 @@ internal sealed class ReflectionIdealDescentDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The break-one uniformizer has nonzero first digit. Its coefficient is the Hilbert–90 lift valuation modulo p, and reflection pairs the two valuations."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("reflection-descent-norm-exponent"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.one_lift_detects_norm"),
                 H("A single lift detects the golden unit norm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under the written ideal descent and after two actual independent jets certify the full quotient, one unit norm exponent generates the residual norm image."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Under the written ideal descent and after two actual independent jets certify the full quotient, one unit norm exponent generates the residual norm image."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("reflection-auxiliary-split-cocycle"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.AuxiliaryResidueNorm.split_cocycle_product"),
+                H("Split residue norms are triangular products modulo p-th powers"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Successive cyclic coboundary equations telescope, so the unknown lifting unit only contributes a p-th power to the product."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("reflection-auxiliary-eliminant"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.AuxiliaryResidueNorm.residue_wild_elimination"),
+                H("An auxiliary character reads the zero-wild-jet combination without a lift"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Two actual reflection units and their first jets suffice under the written split-field and norm-image hypotheses. The theorem verifies the finite multiplicative eliminant; Chebotarev and the actual-field attachment are written."))), DescribeRole.Theorem))));
 }
