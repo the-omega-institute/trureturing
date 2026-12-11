@@ -107,3 +107,23 @@ allows processing and working storage before the final symbol
 is retained. The comparison concerns finite-time net energy
 under a specified preparation and squared-error loss.
 [Waiting-time inference, Kiilerich–Mølmer](https://arxiv.org/abs/1411.3474v2) · [Proofs and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1959)
+
+## Sharp risk for every finite retained alphabet
+
+Let \(R_k(t)\) be the optimal squared error with \(k\) retained symbols after processing the entire timestamp record. For every fixed integer \(k\ge3\), define \(f(j)=j\tan(\pi/(2j))\). Then
+\[
+\lim_{t\to\infty}\frac{R_k(t)}{R_{\mathrm{times}}(t)}
+=\begin{cases}
+2f(k)/\pi & k\text{ odd},\\
+[f(k-1)+f(k+1)]/\pi & k\text{ even}.
+\end{cases}
+\]
+These limits exceed one by \(\pi^2/(12k^2)+O(k^{-4})\) as \(k\) grows. The same ideal detection, known duration, equal preparation prior and unequal positive rate assumptions apply. [Formalization request #1959](https://github.com/the-omega-institute/trureturing-requests/issues/1959)
+
+Squared error decomposes into posterior variance and the cost of scalar quantization of the posterior mean \(y\) in units of the gap. Even records have \(y=0\). For odd records write \(y=\tanh x\), where \(x\) is half the log odds with the sign chosen for the net-energy target. The scaled path law converges to a common constant times \(\cosh x\,dx\) on bounded \(x\)-ranges, with a uniformly bounded multiplier from the signed-dwell density. The variance integral is \(\int_{\mathbb R}\operatorname{sech}x\,dx=\pi\).
+
+The three-point limiting target law forces every limiting optimal finite alphabet to contain \(-1,0,1\). Indeed the posterior means converge to the targets in mean square, and the quantization loss is uniformly Lipschitz on \([-1,1]\). Fixing these three levels makes the even-record error zero and bounds the odd-record quantization error by an integrable tail after multiplication by \(\cosh x\). Dominated convergence gives the upper bound at fixed levels, and Fatou's lemma gives the lower bound along any convergent sequence of optimal alphabets. The excess risk constant is the minimum quantization integral with measure \((1-y^2)^{-3/2}dy\) and the three compulsory levels.
+
+Set \(y=\sin\theta\) on either half of the interval. The angular measure is \(\sec^2\theta\,d\theta\). A zero cell of angular width \(b\) costs \(\tan b-b\). For an interior cell \([a,a+w]\), its centroid is \(\sin(a+w/2)/\cos(w/2)\), and its minimized cost is \(2\tan(w/2)-w\). This follows by integrating \((\sin\theta-q)^2\sec^2\theta\) and inserting the centroid. The last cell, ending at \(\pi/2\) with fixed level one, has the same width-dependent cost. Each ordered set of levels gives interval cells, and nearest-level assignment can only improve on any proposed interval partition with its assigned levels.
+
+With \(n\) positive levels including one, the total angular width on this half is \(b+\sum_i w_i=\pi/2\). Convexity of the tangent minimizes the cost at \(b=w_i/2=\pi/[2(2n+1)]\). This gives the half-interval cost \(f(2n+1)-\pi/2\). Apply the same construction on the negative half, then use the strict decrease and strict convexity of \(f\) to distribute the \(k-1\) nonzero levels as evenly as possible. The two half-interval costs plus the variance integral give the formula.

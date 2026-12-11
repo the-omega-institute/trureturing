@@ -2250,7 +2250,15 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "and +ω to the posterior mean. The optimal three-symbol risk has asymptotic "
                     + "ratio 2√3/π to the full-record risk. The bound counts the final retained "
                     + "symbols and allows working storage during encoding. Request #1959 gives "
-                    + "the analytic proofs and Lean targets.")))),
+                    + "the analytic proofs and Lean targets.")),
+                Paragraph(Text(
+                    "For every fixed alphabet size k at least three, let f(j)=j tan(π/(2j)). "
+                    + "The optimal risk divided by full-record risk tends to 2f(k)/π for odd "
+                    + "k and to (f(k−1)+f(k+1))/π for even k. The posterior mean has compulsory "
+                    + "limiting decoder levels −ω, 0 and ω. In arcsine coordinates each nonzero "
+                    + "quantization cell has a cost determined by its angular width. Convexity "
+                    + "gives equal full cell widths on each side and balances the two level "
+                    + "counts. The excess ratio is π²/(12k²) to leading order as k grows.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
