@@ -7,6 +7,7 @@
    digest: A smooth corner correction controls curvature and near-minimizers for any shrinking cap. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedNearMinimizerLocalization
+import Mathlib.Analysis.Calculus.ContDiff.Comp
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
