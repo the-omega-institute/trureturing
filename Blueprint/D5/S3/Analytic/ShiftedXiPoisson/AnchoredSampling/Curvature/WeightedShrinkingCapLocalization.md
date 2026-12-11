@@ -16,6 +16,8 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Weig
 
 Fix α > 0 and put s = ε^(1/4) as ε approaches zero from above. Take t eventually in [0,1] and weights (α, αεt, αε(1−t)). Let c be eventually positive with c tending to zero. Let H_c and H_0 be the finite- and zero-cap normalized directional Hessians, M = c^5 m be the finite-cap infimum, and L be the zero-cap infimum. For the exact smooth corner correction J_c, there is a constant K ≥ 0 such that |M−L−J_c| ≤ K c s for all sufficiently small ε > 0.
 
+Write B = 4(α+β). There is C ≥ 0 such that eventually |M−L−J_c| ≤ C c (L−B). At the same ε, every legal sample with 1/3 ≤ u < v ≤ 1 satisfies the bounds (1−C c)(H_0−L)−2 C c (L−B) ≤ H_c−M ≤ (1+C c)(H_0−L)+2 C c (L−B).
+
 For every eventually legal sample family (u,v,d), the error (H_c−M)/s tends to zero exactly when (1−v)/s tends to zero, (v−u)/s tends to (6/5)^(1/4), and (d₁+d₂)²/s tends to zero. The limits allow arbitrary variation in the relative magnitudes of c and s.
 
 The smooth part of the cap expansion consists of the first anchor correction, the second anchor correction, and the smooth inner remainder. J_c is this weighted sum of directional Hessians at depths (1,1) in direction (1,−1)/√2. At the corner the two diagonal entries in each smooth Hessian agree. The centered change in its directional value is therefore proportional to (d₁+d₂)². Away from the corner, bounded third derivatives give a depth estimate.

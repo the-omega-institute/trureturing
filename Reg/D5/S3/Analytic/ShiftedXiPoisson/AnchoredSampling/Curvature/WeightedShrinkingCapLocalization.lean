@@ -41,9 +41,18 @@ private noncomputable def gapArena : Arena where
     let g := fun e => a*e*(1-t e)
     let F := fun e (p : Sample) => lineHessian (normalizeCost a (b e) (g e) (cap e)) p.1 p.2
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
-    let L := fun e => sInf (hess a (b e) (g e) '' cappedUnitDirections)
-    (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0,
-      |M e-L e-capSmoothCornerCorrection a (b e) (cap e)| ≤ K*cap e*fourthRoot e) ∧
+    let G := fun e => hess a (b e) (g e)
+    let L := fun e => sInf (G e '' cappedUnitDirections)
+    let B := fun e => 4 * (a + b e)
+    let D := {p : Sample | p ∈ cappedUnitDirections ∧ (1:ℝ) / 3 ≤ p.1.1}
+    let J := fun e => capSmoothCornerCorrection a (b e) (cap e)
+    (∃ C ≥ 0,
+      (∀ᶠ e : ℝ in 𝓝[>] 0,
+        |M e - L e - J e| ≤ C * cap e * (L e - B e) ∧
+        ∀ p ∈ D,
+          (1 - C * cap e) * (G e p - L e) - 2 * (C * cap e) * (L e - B e) ≤ F e p - M e ∧
+          F e p - M e ≤ (1 + C * cap e) * (G e p - L e) + 2 * (C * cap e) * (L e - B e))) ∧
+    (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0, |M e - L e - J e| ≤ K * cap e * fourthRoot e) ∧
       ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
         (Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
           Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
@@ -66,7 +75,7 @@ private theorem zero_rejected : ¬ gapArena.Law zeroReadout := by
     (weighted_near_minimizer_localization (a := 1) (by norm_num)
       (fun _ => 0) fourthRoot hShare).1 hCap
   have hLaw := h (a := 1) (by norm_num) (fun _ => 0) fourthRoot hShare hPos hShrink
-  have hGeometry := (hLaw.2 p (hp.mono fun _ h => h.1)).mp hNear
+  have hGeometry := (hLaw.2.2 p (hp.mono fun _ h => h.1)).mp hNear
   have hGap : Tendsto (fun e : ℝ => (0:ℝ)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) :=
     hGeometry.2.1
   have hZero : Tendsto (fun e : ℝ => (0:ℝ)/fourthRoot e) (𝓝[>] 0) (𝓝 0) := by

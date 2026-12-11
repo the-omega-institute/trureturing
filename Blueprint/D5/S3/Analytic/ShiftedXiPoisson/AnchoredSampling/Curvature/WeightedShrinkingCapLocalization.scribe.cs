@@ -27,6 +27,12 @@ internal sealed class WeightedShrinkingCapLocalizationDocument : IScribeDocument
                         + "corner correction J_c, there is a constant K ≥ 0 such that "
                         + "|M−L−J_c| ≤ K c s for all sufficiently small ε > 0.")),
                     Paragraph(Text(
+                        "Write B = 4(α+β). There is C ≥ 0 such that eventually "
+                        + "|M−L−J_c| ≤ C c (L−B). At the same ε, every legal sample with "
+                        + "1/3 ≤ u < v ≤ 1 satisfies the bounds "
+                        + "(1−C c)(H_0−L)−2 C c (L−B) ≤ H_c−M "
+                        + "≤ (1+C c)(H_0−L)+2 C c (L−B).")),
+                    Paragraph(Text(
                         "For every eventually legal sample family (u,v,d), the error (H_c−M)/s "
                         + "tends to zero exactly when (1−v)/s tends to zero, (v−u)/s tends "
                         + "to (6/5)^(1/4), and (d₁+d₂)²/s tends to zero. The limits allow arbitrary "

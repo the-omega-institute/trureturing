@@ -567,6 +567,11 @@ private theorem transfer_from_centered_comparison {a : ℝ} (ha : 0 < a)
     ∀ {C : ℝ} {J : ℝ → ℝ}, 0 ≤ C →
       (∀ᶠ e : ℝ in 𝓝[>] 0, ∀ p ∈ D, |F e p-G e p-J e| ≤ C*cap e*(G e p-B e)) →
       (∀ᶠ e : ℝ in 𝓝[>] 0, ∀ p ∈ cappedUnitDirections, G e p ≤ 5*a → p ∈ D) →
+      (∀ᶠ e : ℝ in 𝓝[>] 0,
+        |M e - L e - J e| ≤ C * cap e * (L e - B e) ∧
+        ∀ p ∈ D,
+          (1 - C * cap e) * (G e p - L e) - 2 * (C * cap e) * (L e - B e) ≤ F e p - M e ∧
+          F e p - M e ≤ (1 + C * cap e) * (G e p - L e) + 2 * (C * cap e) * (L e - B e)) ∧
       (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0, |M e-L e-J e| ≤ K*cap e*fourthRoot e) ∧
       ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
         (Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
@@ -670,11 +675,18 @@ private theorem transfer_from_centered_comparison {a : ℝ} (ha : 0 < a)
     filter_upwards [hCmp,hSmallQ,hGLower,hZeroTrial,hFiniteTrial] with e hCmp hQ hLow hZero hFinite
     have ⟨hl,hh⟩ := centered_infima_bracket hQ (fun p hp => hLow p hp.1) hCmp hZero hFinite
     exact abs_le.mpr ⟨by linarith only [hl],by linarith only [hh]⟩
+  have hPointwise : ∀ᶠ e in l, ∀ p ∈ D,
+      (1 - q e) * (G e p - L e) - 2 * q e * (L e - B e) ≤ F e p - M e ∧
+      F e p - M e ≤ (1 + q e) * (G e p - L e) + 2 * q e * (L e - B e) := by
+    filter_upwards [hCmp,hSmallQ,hGLower,hZeroTrial,hFiniteTrial] with e hc hq hl hz hf
+    intro p hp
+    exact centered_pointwise_errors hq (fun x hx => hl x hx.1) hc hz hf hp
   let K₀ := max 0 (a*((40/3)*r₀)) + 1
   have hK₀ : 0 ≤ K₀ := add_nonneg (le_max_left _ _) zero_le_one
   have hGapBound := hGap.eventually (Iic_mem_nhds
     (show a*((40/3)*r₀) < K₀ by dsimp [K₀]; linarith [le_max_right 0 (a*((40/3)*r₀))]))
-  refine ⟨⟨C*K₀,mul_nonneg hC₀ hK₀,?_⟩, ?_⟩
+  refine ⟨?_, ⟨C*K₀,mul_nonneg hC₀ hK₀,?_⟩, ?_⟩
+  · filter_upwards [hBracket,hPointwise] with e he hp using ⟨he,hp⟩
   · filter_upwards [hS,hC,hBracket,hGapBound] with e hs hc hB hG
     have hG' := (div_le_iff₀ hs).mp hG
     calc
@@ -689,8 +701,7 @@ private theorem transfer_from_centered_comparison {a : ℝ} (ha : 0 < a)
     apply centered_transfer_errors hQ hGap hS
     · filter_upwards [hP,hLowerF,hGLower] with e hp hf hg
       exact ⟨sub_nonneg.mpr (hf (p e) hp),sub_nonneg.mpr (hg (p e) hp)⟩
-    · filter_upwards [hD,hCmp,hSmallQ,hGLower,hZeroTrial,hFiniteTrial] with e hp hc hq hl hz hf
-      exact centered_pointwise_errors hq (fun x hx => hl x hx.1) hc hz hf hp
+    · filter_upwards [hD,hPointwise] with e hp hPoint using hPoint _ hp
   constructor
   · intro hNear
     have hF : Tendsto (fun e => F e (p e)) l (𝓝 (4*a)) := by
@@ -723,13 +734,31 @@ private theorem centered_comparison_paths {a : ℝ} (ha : 0 < a) (t cap : ℝ �
     let G := fun e => hess a (b e) (g e)
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
     let L := fun e => sInf (G e '' cappedUnitDirections)
-    (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0,
-      |M e-L e-capSmoothCornerCorrection a (b e) (cap e)| ≤ K*cap e*fourthRoot e) ∧
+    let B := fun e => 4 * (a + b e)
+    let D := {p : Sample | p ∈ cappedUnitDirections ∧ (1:ℝ) / 3 ≤ p.1.1}
+    let J := fun e => capSmoothCornerCorrection a (b e) (cap e)
+    (∃ C ≥ 0,
+      (∀ᶠ e : ℝ in 𝓝[>] 0,
+        |M e - L e - J e| ≤ C * cap e * (L e - B e) ∧
+        ∀ p ∈ D,
+          (1 - C * cap e) * (G e p - L e) - 2 * (C * cap e) * (L e - B e) ≤ F e p - M e ∧
+          F e p - M e ≤ (1 + C * cap e) * (G e p - L e) + 2 * (C * cap e) * (L e - B e))) ∧
+    (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0, |M e - L e - J e| ≤ K * cap e * fourthRoot e) ∧
       ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
         (Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
           Tendsto (fun e => (G e (p e)-L e)/fourthRoot e) (𝓝[>] 0) (𝓝 0)) := by
-  intro b g F G M L
+  intro b g F G M L B D J
   obtain ⟨C, hC₀, hRel⟩ := centered_hessian_comparison
+  suffices h :
+      (∀ᶠ e : ℝ in 𝓝[>] 0, |M e - L e - J e| ≤ C * cap e * (L e - B e) ∧
+        ∀ p ∈ D,
+          (1 - C * cap e) * (G e p - L e) - 2 * (C * cap e) * (L e - B e) ≤ F e p - M e ∧
+          F e p - M e ≤ (1 + C * cap e) * (G e p - L e) + 2 * (C * cap e) * (L e - B e)) ∧
+      (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0, |M e - L e - J e| ≤ K * cap e * fourthRoot e) ∧
+      ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
+        (Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
+          Tendsto (fun e => (G e (p e)-L e)/fourthRoot e) (𝓝[>] 0) (𝓝 0)) from
+    ⟨⟨C, hC₀, h.1⟩, h.2⟩
   apply transfer_from_centered_comparison ha t cap hT hC hCap (C := C) hC₀
   · have hSmall := hCap.eventually (Iic_mem_nhds (by norm_num : (0:ℝ)<1/2))
     filter_upwards [hT,hC,hSmall,self_mem_nhdsWithin (s := Ioi (0:ℝ))]
@@ -756,17 +785,26 @@ theorem weighted_shrinking_cap_localization :
     let g := fun e => a*e*(1-t e)
     let F := fun e (p : Sample) => lineHessian (normalizeCost a (b e) (g e) (cap e)) p.1 p.2
     let M := fun e => (cap e)^5 * optimalPhysicalModulus a (b e) (g e) (cap e)
-    let L := fun e => sInf (hess a (b e) (g e) '' cappedUnitDirections)
-    (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0,
-      |M e-L e-capSmoothCornerCorrection a (b e) (cap e)| ≤ K*cap e*fourthRoot e) ∧
+    let G := fun e => hess a (b e) (g e)
+    let L := fun e => sInf (G e '' cappedUnitDirections)
+    let B := fun e => 4 * (a + b e)
+    let D := {p : Sample | p ∈ cappedUnitDirections ∧ (1:ℝ) / 3 ≤ p.1.1}
+    let J := fun e => capSmoothCornerCorrection a (b e) (cap e)
+    (∃ C ≥ 0,
+      (∀ᶠ e : ℝ in 𝓝[>] 0,
+        |M e - L e - J e| ≤ C * cap e * (L e - B e) ∧
+        ∀ p ∈ D,
+          (1 - C * cap e) * (G e p - L e) - 2 * (C * cap e) * (L e - B e) ≤ F e p - M e ∧
+          F e p - M e ≤ (1 + C * cap e) * (G e p - L e) + 2 * (C * cap e) * (L e - B e))) ∧
+    (∃ K ≥ 0, ∀ᶠ e : ℝ in 𝓝[>] 0, |M e - L e - J e| ≤ K * cap e * fourthRoot e) ∧
       ∀ p : ℝ → Sample, (∀ᶠ e : ℝ in 𝓝[>] 0, p e ∈ cappedUnitDirections) →
         (Tendsto (fun e => (F e (p e)-M e)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ↔
           Tendsto (fun e => (1-(p e).1.2)/fourthRoot e) (𝓝[>] 0) (𝓝 0) ∧
           Tendsto (fun e => readGap (p e)/fourthRoot e) (𝓝[>] 0) (𝓝 r₀) ∧
           Tendsto (fun e => ((p e).2.1+(p e).2.2)^2/fourthRoot e) (𝓝[>] 0) (𝓝 0)) := by
-  intro readGap a ha t cap hT hC hCap b g F M L
-  obtain ⟨hValue,hCmp⟩ := centered_comparison_paths ha t cap hT hC hCap
-  refine ⟨hValue, ?_⟩
+  intro readGap a ha t cap hT hC hCap b g F M G L B D J
+  obtain ⟨hQuantitative,hValue,hCmp⟩ := centered_comparison_paths ha t cap hT hC hCap
+  refine ⟨hQuantitative, hValue, ?_⟩
   intro p hp
   have he : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < e := self_mem_nhdsWithin
   have hS : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < fourthRoot e := he.mono fun _ h => fourthRoot_pos h
@@ -774,7 +812,7 @@ theorem weighted_shrinking_cap_localization :
     fourthRoot_tendsto.mono_right nhdsWithin_le_nhds
   have hB : ∃ B, ∀ᶠ e : ℝ in 𝓝[>] 0, fourthRoot e/fourthRoot e ≤ B :=
     ⟨1, hS.mono fun _ he => (div_self he.ne').le⟩
-  have hSmall := (centered_comparison_paths ha t fourthRoot hT hS hs).2 p hp
+  have hSmall := (centered_comparison_paths ha t fourthRoot hT hS hs).2.2 p hp
   have hLocal := (weighted_near_minimizer_localization ha t fourthRoot hT).2 hS hB p hp
   exact (hCmp p hp).trans (hSmall.symm.trans hLocal)
 
