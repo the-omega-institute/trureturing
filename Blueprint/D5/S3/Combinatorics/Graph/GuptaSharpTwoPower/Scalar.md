@@ -6,9 +6,9 @@ Scalar Fourier tests on pairs of frequencies.
 
 **Definition 1.1 (Transform of a step set).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.stepTransform`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.stepTransform`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.stepTransform` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.stepTransform` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Sum the half-order character with the negative exponent over the step set, with 
 
 **Definition 1.2 (Cross coefficient within a half-frequency).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.withinStep`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.withinStep`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.withinStep` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.withinStep` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ Add the sum-kernel coefficient to the difference-kernel coefficient when the hal
 
 **Definition 1.3 (Scalar tests).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.PassesScalarTests`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.PassesScalarTests`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.PassesScalarTests` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.PassesScalarTests` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -48,9 +48,9 @@ At a nonself-inverse half-frequency with a nonzero sum coefficient, the two same
 
 **Theorem 1.4 (Scalar tests characterize sparsity).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.sparseColumns_iff_scalarTests`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.sparseColumns_iff_scalarTests`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.sparseColumns_iff_scalarTests` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.sparseColumns_iff_scalarTests` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -62,8 +62,8 @@ For a nonself-inverse half-frequency the sum kernel transfers a character to its
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.PassesScalarTests`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.sparseColumns_iff_scalarTests`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.stepTransform`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar.withinStep`
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity](GuptaSharpTwoPowerParity.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.PassesScalarTests`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.sparseColumns_iff_scalarTests`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.stepTransform`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar.withinStep`
+- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity](Parity.md)

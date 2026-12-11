@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.2610.31807
 url: https://arxiv.org/abs/2610.31807v1
 claim: "Question 12.1 asks for a structural classification of sharp cyclic labelings, including the case of graph orders that are powers of two."
 strata_touched:
-  - D5/S3/Combinatorics/Graph/GuptaSharpTwoPower
+  - D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification
 license: citation-only
 triage: anchor
 ---

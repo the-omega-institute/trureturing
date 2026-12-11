@@ -6,9 +6,9 @@ Boolean step sets on the parity classes.
 
 **Definition 1.1 (Parity of a half-index).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.indexParity`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.indexParity`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.indexParity` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.indexParity` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Reduce the half-index modulo two.
 
 **Definition 1.2 (Step-set indicator).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.stepIndicator`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.stepIndicator`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.stepIndicator` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.stepIndicator` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ The rational indicator is one on the finite step set and zero elsewhere.
 
 **Definition 1.3 (Parity step sets).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.ParityStepSets`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.ParityStepSets`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.ParityStepSets` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.ParityStepSets` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -48,9 +48,9 @@ Each same-parity block uses a symmetric difference step set that excludes zero. 
 
 **Theorem 1.4 (Boolean parity decomposition).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.exists_parity_step_sets`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.exists_parity_step_sets`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.exists_parity_step_sets` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.exists_parity_step_sets` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -62,8 +62,8 @@ The sum and difference of the two half-indices run through all pairs of equal pa
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.ParityStepSets`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.exists_parity_step_sets`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.indexParity`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity.stepIndicator`
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks](GuptaSharpTwoPowerBlocks.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.ParityStepSets`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.exists_parity_step_sets`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.indexParity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity.stepIndicator`
+- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks](Blocks.md)

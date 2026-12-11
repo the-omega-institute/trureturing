@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks
+/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks
+   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -8,8 +8,8 @@
 
 module
 
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPowerArithmetic
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPowerFourier
+public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Arithmetic
+public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Fourier
 import Mathlib.Tactic.Ring
 
 /-! Zero diagonal entries cancel the reflection contributions within each parity class. -/

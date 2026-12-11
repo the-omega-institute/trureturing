@@ -6,9 +6,9 @@ The spectral equality for directed-edge additive energy.
 
 **Definition 1.1 (Complex adjacency).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.complexMatrix`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.complexMatrix`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.complexMatrix` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.complexMatrix` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Coerce the entries of the adjacency matrix from the rationals to the complex num
 
 **Definition 1.2 (Directed-edge convolution).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.edgeConvolution`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.edgeConvolution`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.edgeConvolution` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.edgeConvolution` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ For cyclic labels the convolution counts ordered pairs of directed edges with th
 
 **Definition 1.3 (Additive energy).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.edgeAdditiveEnergy`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.edgeAdditiveEnergy`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.edgeAdditiveEnergy` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.edgeAdditiveEnergy` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -48,9 +48,9 @@ Sum the squares of the convolution values over all sums of two directed edges.
 
 **Definition 1.4 (Spectral sharpness).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.SpectralSharp`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.SpectralSharp`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.SpectralSharp` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.SpectralSharp` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -62,9 +62,9 @@ The directed-edge additive energy equals the square of the order times the trace
 
 **Theorem 1.5 (Spectral equality and Fourier support).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.spectralSharp_iff_sparseColumns`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.spectralSharp_iff_sparseColumns`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.spectralSharp_iff_sparseColumns` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.spectralSharp_iff_sparseColumns` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -76,9 +76,9 @@ Parseval converts the energy into the fourth powers of the entrywise Fourier nor
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.SpectralSharp`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.complexMatrix`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.edgeAdditiveEnergy`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.edgeConvolution`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy.spectralSharp_iff_sparseColumns`
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerFourier](GuptaSharpTwoPowerFourier.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.SpectralSharp`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.complexMatrix`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.edgeAdditiveEnergy`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.edgeConvolution`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy.spectralSharp_iff_sparseColumns`
+- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Fourier](Fourier.md)

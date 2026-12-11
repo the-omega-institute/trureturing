@@ -1,12 +1,12 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.GuptaSharpTwoPower;
 
 internal sealed class GuptaSharpTwoPowerFourierDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerFourier";
+    private const string Module = "D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Fourier";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/guptaferguson2026additiveenergy");
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/guptaferguson2026additiveenergy");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The cyclic Fourier matrix of rational adjacency.",

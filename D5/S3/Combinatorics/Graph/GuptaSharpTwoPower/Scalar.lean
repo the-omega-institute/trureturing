@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar
+/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar
+   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 
 module
 
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPowerParity
+public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Parity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.LinearCombination

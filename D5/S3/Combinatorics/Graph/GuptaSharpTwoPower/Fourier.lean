@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerFourier
+/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Fourier
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPowerFourier
+   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPower/Fourier
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

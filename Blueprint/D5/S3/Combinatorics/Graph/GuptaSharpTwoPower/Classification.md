@@ -6,9 +6,9 @@ Sharp cyclic labelings at powers of two.
 
 **Definition 1.1 (Adjacency in a fixed cyclic labeling).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.cyclicAdjacency`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.cyclicAdjacency`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.cyclicAdjacency` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.cyclicAdjacency` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Pull back a simple graph along the given bijective labeling and take the rationa
 
 **Definition 1.2 (Classification at every power of two).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.PowerOfTwoClassification`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.PowerOfTwoClassification`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.PowerOfTwoClassification` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.PowerOfTwoClassification` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ The exponent is r plus one. At order two the matrix is the adjacency of the comp
 
 **Definition 1.3 (Directed-edge pair counts).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.directedEdgePairCount`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.directedEdgePairCount`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.directedEdgePairCount` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.directedEdgePairCount` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -48,9 +48,9 @@ For a prescribed sum in the product of cyclic label groups, count first directed
 
 **Definition 1.4 (Source directed-edge additive energy).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.labeledEdgeEnergy`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.labeledEdgeEnergy`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.labeledEdgeEnergy` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.labeledEdgeEnergy` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -62,13 +62,13 @@ Sum the squares of the directed-edge pair counts over all prescribed sums.
 
 **Theorem 1.5 (Classification of sharp cyclic labelings).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.result`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.result` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/gupta-ferguson-2026-sharp-power-two-labelings` (proved) by `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.result`.
+*Resolves.* `Problems/gupta-ferguson-2026-sharp-power-two-labelings` (proved) by `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result`.
 
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gupta-ferguson-2026-sharp-power-two-labelings","declaration_gid":"D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.result","resolution_kind":"proved"} -->
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gupta-ferguson-2026-sharp-power-two-labelings","declaration_gid":"D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -80,10 +80,10 @@ For every simple graph with an edge and every fixed bijective cyclic labeling at
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.PowerOfTwoClassification`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.cyclicAdjacency`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.directedEdgePairCount`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.labeledEdgeEnergy`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower.result`
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy](GuptaSharpTwoPowerEnergy.md)
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerScalar](GuptaSharpTwoPowerScalar.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.PowerOfTwoClassification`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.cyclicAdjacency`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.directedEdgePairCount`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.labeledEdgeEnergy`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result`
+- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy](Energy.md)
+- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Scalar](Scalar.md)

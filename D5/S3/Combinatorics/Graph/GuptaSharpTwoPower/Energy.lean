@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy
+/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPowerEnergy
+   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPower/Energy
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 
 module
 
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPowerFourier
+public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Fourier
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith

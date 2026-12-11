@@ -6,9 +6,9 @@ Diagonal Fourier frequency fibers at powers of two.
 
 **Definition 1.1 (Half-order reduction).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.halfReduction`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.halfReduction`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.halfReduction` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.halfReduction` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Reduce a residue modulo half the full cyclic order.
 
 **Theorem 1.2 (Kernel of half-order reduction).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.halfReduction_eq_zero_iff`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.halfReduction_eq_zero_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.halfReduction_eq_zero_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.halfReduction_eq_zero_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ The kernel consists of zero and the half-order residue.
 
 **Theorem 1.3 (Signs and diagonal-frequency fibers).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.reduction_and_diagonal_fiber`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.reduction_and_diagonal_fiber`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.reduction_and_diagonal_fiber` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.reduction_and_diagonal_fiber` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -48,6 +48,6 @@ An equivariant involution fixing zero preserves additive orders. After half-orde
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.halfReduction`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.halfReduction_eq_zero_iff`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic.reduction_and_diagonal_fiber`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.halfReduction`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.halfReduction_eq_zero_iff`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic.reduction_and_diagonal_fiber`

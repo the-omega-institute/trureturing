@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity
+/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPowerParity
+   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPower/Parity
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 
 module
 
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPowerBlocks
+public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Blocks
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

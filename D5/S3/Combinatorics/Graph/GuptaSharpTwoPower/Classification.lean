@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPower
+/- GID: D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPower
+   mirror-B: D5/B/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
@@ -8,8 +8,8 @@
 
 module
 
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPowerEnergy
-public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPowerScalar
+public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Energy
+public import D5.S3.Combinatorics.Graph.GuptaSharpTwoPower.Scalar
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum

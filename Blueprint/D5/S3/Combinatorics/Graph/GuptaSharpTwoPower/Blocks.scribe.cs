@@ -1,12 +1,12 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.GuptaSharpTwoPower;
 
 internal sealed class GuptaSharpTwoPowerBlocksDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks";
+    private const string Module = "D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/guptaferguson2026additiveenergy");
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/guptaferguson2026additiveenergy");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Fourier cancellation in parity blocks.",

@@ -6,9 +6,9 @@ Fourier cancellation in parity blocks.
 
 **Definition 1.1 (Even vertex coordinates).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.evenVertex`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.evenVertex`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.evenVertex` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.evenVertex` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Send the half-index to twice any integer representative in the full cyclic group
 
 **Theorem 1.2 (Integer representatives of even vertices).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.evenVertex_intCast`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.evenVertex_intCast`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.evenVertex_intCast` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.evenVertex_intCast` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ The even-vertex map doubles integer representatives.
 
 **Theorem 1.3 (Character multiplication at even vertices).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.frequency_mul_evenVertex`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.frequency_mul_evenVertex`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.frequency_mul_evenVertex` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.frequency_mul_evenVertex` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -48,9 +48,9 @@ Multiplying an even vertex by a full frequency acts through half-order reduction
 
 **Theorem 1.4 (Reduction of the half-order residue).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.halfReduction_halfCast`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.halfReduction_halfCast`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.halfReduction_halfCast` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.halfReduction_halfCast` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -62,9 +62,9 @@ The half-order residue maps to zero.
 
 **Theorem 1.5 (Diagonal Fourier coefficients).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.sum_diagonal_fiber_eq_zero`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.sum_diagonal_fiber_eq_zero`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.sum_diagonal_fiber_eq_zero` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.sum_diagonal_fiber_eq_zero` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -76,9 +76,9 @@ For every diagonal frequency, the sum of Fourier coefficients with that image-mi
 
 **Theorem 1.6 (Circulant and cross-block kernels).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.fourier_parity_blocks`
+Lean statement: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.fourier_parity_blocks`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.fourier_parity_blocks` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.fourier_parity_blocks` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -90,11 +90,11 @@ The two diagonal Fourier terms over a sign-reversing half-frequency cancel withi
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.evenVertex`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.evenVertex_intCast`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.fourier_parity_blocks`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.frequency_mul_evenVertex`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.halfReduction_halfCast`
-- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerBlocks.sum_diagonal_fiber_eq_zero`
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerArithmetic](GuptaSharpTwoPowerArithmetic.md)
-- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPowerFourier](GuptaSharpTwoPowerFourier.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.evenVertex`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.evenVertex_intCast`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.fourier_parity_blocks`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.frequency_mul_evenVertex`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.halfReduction_halfCast`
+- Truth anchor: `D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Blocks.sum_diagonal_fiber_eq_zero`
+- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Arithmetic](Arithmetic.md)
+- Dependency: [D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Fourier](Fourier.md)
