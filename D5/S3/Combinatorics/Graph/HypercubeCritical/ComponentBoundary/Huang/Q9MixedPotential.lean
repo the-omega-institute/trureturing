@@ -284,12 +284,46 @@ def heptagonResidual (m : Mask) : ℤ :=
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 16000000 in
--- This checks one fixed potential on the actual allowed columns only.
+private theorem rank_three_sorted (q : Mask) (hq : rank q = 3) :
+    ∃ i j l : Fin 9, i < j ∧ j < l ∧ q = tripleMask i j l := by
+  revert hq
+  fin_cases q <;> decide
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 8000000 in
+private theorem heptagon_two_core_difference_bound (i : Fin 9) : ∀ j l : Fin 9,
+    i < j → j < l → j.val < 7 → 7 ≤ l.val →
+    NoPFacet heptagonPairs (tripleMask i j l) →
+    -1 ≤ heptagonPotential (pairMask j l) - heptagonPotential (pairMask i l) ∧
+      heptagonPotential (pairMask j l) - heptagonPotential (pairMask i l) ≤ 1 := by
+  fin_cases i <;> decide
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 8000000 in
+private theorem heptagon_one_core_difference_bound (i : Fin 9) : ∀ j l : Fin 9,
+    i < j → j < l → i.val < 7 → 7 ≤ j.val →
+    NoPFacet heptagonPairs (tripleMask i j l) →
+    -1 ≤ heptagonPotential (pairMask i j) - heptagonPotential (pairMask i l) ∧
+      heptagonPotential (pairMask i j) - heptagonPotential (pairMask i l) ≤ 1 := by
+  fin_cases i <;> decide
+
 private theorem heptagon_column_bound : ∀ q : Mask, rank q = 3 →
     NoPFacet heptagonPairs q →
     -1 ≤ upperBoundary (mixedWeight 7 heptagonPotential) q ∧
       upperBoundary (mixedWeight 7 heptagonPotential) q ≤ 1 := by
-  decide
+  intro q hq hn
+  obtain ⟨i, j, l, hij, hjl, rfl⟩ := rank_three_sorted q hq
+  by_cases hl : l.val < 7
+  · rw [mixed_column_pure 7 heptagonPotential i j l hij hjl (Or.inl hl)]
+    decide
+  by_cases hi : 7 ≤ i.val
+  · rw [mixed_column_pure 7 heptagonPotential i j l hij hjl (Or.inr hi)]
+    decide
+  by_cases hj : j.val < 7
+  · rw [mixed_column_two_core 7 heptagonPotential i j l hij hjl hj (by omega)]
+    exact heptagon_two_core_difference_bound i j l hij hjl hj (by omega) hn
+  · rw [mixed_column_one_core 7 heptagonPotential i j l hij hjl (by omega) (by omega)]
+    exact heptagon_one_core_difference_bound i j l hij hjl (by omega) (by omega) hn
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 8000000 in
