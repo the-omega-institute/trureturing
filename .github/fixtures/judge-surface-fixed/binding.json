@@ -1,0 +1,44 @@
+{
+  "head": "91cdc703229697ecbaec5f3529d821e0faac273f",
+  "base": "9bf6228e33528e124688cf4913567f968986486f",
+  "release": {
+    "tag": "judge-surface-v0.1.0-alpha.1.pr.373",
+    "source": "1d2ffb799775e832956a4ef19e187f5204967e7e",
+    "pr": 373,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/judge-surface-v0.1.0-alpha.1.pr.373",
+    "files": {
+      "trureturing-judge-surface-linux-x86_64.tar.gz": "e2efa0e88f93cafd49fb285ef95df66a98c778746b10df2c7ef9cfd2a6a0b377",
+      "trureturing-judge-surface-linux-aarch64.tar.gz": "d3f343779cb389e86459c68f12f62aa8b7eed76758a1f69c5fb3fbd0375cc5f8",
+      "trureturing-judge-surface-macos-aarch64.tar.gz": "b24c5f72d5e95dd9766ea66d15a0d41c9dc01939c6c29af1a22e6300da39d31d"
+    },
+    "binaries": {
+      "trureturing-judge-surface-linux-x86_64": "6a95f149f728d35704c7f2455631ca300d88e52f6ce0eb1842d52f49b6a3bd6e",
+      "trureturing-judge-surface-linux-aarch64": "d07920abf2fd85d7e0859aecc2b52161d12ad5afc206845f75045893d6e0b50c",
+      "trureturing-judge-surface-macos-aarch64": "aa171b4ec00f815e5a8ace8f40b135f2b0a9cf94f84017d1550eeaf692a717ab"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48704232882",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48704232880",
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48704232882/job/149711203996",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48704232882/job/149711204342"
+    ],
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48704232882/job/149711203996",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48704232882/job/149711204342",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48704232882/job/149711204468"
+    ]
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/sl030-real-surface.sh",
+  "old_source": "7eaa9bf8450cb0d37e6bddf2f10fca42ef802dd70e98458fed09ef408cede725",
+  "guide": "5880c6c124583387fc69db62d13f1c4eaf46669c6f62d303cd3f89c7bae14bb5",
+  "guide_before": "0bd941e7d8f3658d7f6b5ee96d240fa949c0dd9eb6b4ee7bf52cfd057d890b12",
+  "profile": "e7f273d8c6b8115caa1fd4a53c27fe5d769dfd3784bb3384d2762d2b974c04e5",
+  "command": "mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C \"$PWD\" trureturing-judge-surface"
+}
