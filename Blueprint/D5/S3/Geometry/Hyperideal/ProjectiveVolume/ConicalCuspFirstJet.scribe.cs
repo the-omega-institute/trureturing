@@ -1,0 +1,17 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Hyperideal.ProjectiveVolume;
+internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Regular conical return in the actual parabolic cusp chart",
+        H("Regular conical return in the actual parabolic cusp chart"), Blocks(
+            Describe.Lean(DescribeId.Create("physical-regular-normal-pair"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.rotation_conjugate"),
+                H("The physical conical return rotates the normalized screen"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The signed Lorentz reflections restrict to an exact rotation after scaling the collapsing normal coordinate. The other two coordinates stay fixed."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("physical-regular-star-first-jet"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.star_return_first_jet"),
+                H("The first deformation of a complete edge return grows cubically in the sector count"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The two-reflection exact remainder supplies the value and first coefficient in the unnormalized cusp screen. Multiplication of those coefficients gives the stated power law for every number of sectors."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("physical-regular-cap-distance"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.regular_axis_length_angle"),
+                H("The true polar endpoints fix length from angle"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The Lorentz distance between the opposite polar endpoints is expressed by the measured face angle cosine. The carrier assembly and small-angle limits are written, not additional Lean claims."))), DescribeRole.Theorem))));
+}
