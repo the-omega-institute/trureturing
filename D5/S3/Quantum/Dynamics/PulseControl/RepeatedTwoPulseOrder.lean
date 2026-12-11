@@ -524,6 +524,22 @@ private theorem irrational_phase_zero {θ : ℝ} (hθ : Irrational (θ / Real.pi
     AddCircle.denseRange_zsmul_iff.mp (dense_phase hθ)
   rw [← addOrderOf_dvd_iff_nsmul_eq_zero, horder, zero_dvd_iff]
 
+private theorem irrational_phase_noncentral {u v : ℍ[ℝ]} (hu : IsUnitPure u)
+    (hv : IsUnitPure v) (α β : ℝ) :
+    let a := (pulse v β * pulse u α).re
+    Irrational (Real.arccos a / Real.pi) → -1 < a ∧ a < 1 := by
+  intro a hθ
+  obtain ⟨_, _, hlo, hhi, _⟩ := repeated_order_phase hu hv α β 0
+  change -1 ≤ a at hlo
+  change a ≤ 1 at hhi
+  refine ⟨lt_of_le_of_ne hlo ?_, lt_of_le_of_ne hhi ?_⟩
+  · intro ha
+    apply hθ.ne_rational 1 1
+    simp [← ha, Real.arccos_neg_one, Real.pi_ne_zero]
+  · intro ha
+    apply hθ.ne_rational 0 1
+    simp [ha, Real.arccos_one]
+
 /-- For an irrational phase, positive horizons give agreement exactly in the
 zero-amplitude case. -/
 theorem irrational_agreement_iff {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
@@ -533,10 +549,11 @@ theorem irrational_agreement_iff {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUn
     let a := P.re
     let θ := Real.arccos a
     let γ := orderParameter u v α β / (1 - a ^ 2);
-    -1 < a → a < 1 → Irrational (θ / Real.pi) →
+    Irrational (θ / Real.pi) →
       (agreesAt P Q n ↔ γ = 0 ∨ n = 0) := by
   dsimp only
-  intro ha₀ ha₁ hθ
+  intro hθ
+  obtain ⟨ha₀, ha₁⟩ := irrational_phase_noncentral hu hv α β hθ
   rw [((pulse_horizon_phase hu hv α β ha₀ ha₁).2.2 n).2]
   split_ifs
   · rw [← mul_smul, irrational_phase_zero hθ]
@@ -646,10 +663,11 @@ theorem irrational_maximal_chord_closure {u v : ℍ[ℝ]} (hu : IsUnitPure u) (h
     let θ := Real.arccos a
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let m := min γ (1 / 2);
-    -1 < a → a < 1 → Irrational (θ / Real.pi) →
+    Irrational (θ / Real.pi) →
       closure (range (maximalChordSq P Q)) = Icc 0 (16 * m * (1 - m)) := by
   dsimp only
-  intro ha₀ ha₁ hθ
+  intro hθ
+  obtain ⟨ha₀, ha₁⟩ := irrational_phase_noncentral hu hv α β hθ
   let γ := orderParameter u v α β / (1 - (pulse v β * pulse u α).re ^ 2)
   let z : Real.Angle := ↑(2 * Real.arccos (pulse v β * pulse u α).re)
   obtain ⟨hγ₀, hγ₁, hphase⟩ := pulse_horizon_phase hu hv α β ha₀ ha₁
@@ -742,8 +760,9 @@ private theorem maximal_chord_upper_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure
         rw [h]
         linarith
 
-/-- At positive amplitude an irrational phase can attain its upper endpoint at
-most once. Any such attainment requires amplitude strictly between one half and one. -/
+/-- For an irrational phase, every horizon attains the upper endpoint at zero
+amplitude. At positive amplitude, the exact criterion is the middle-amplitude
+squared-sine target, and at most one natural horizon can attain it. -/
 theorem irrational_maximal_chord_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
     (α β : ℝ) :
     let P := pulse v β * pulse u α
@@ -752,11 +771,13 @@ theorem irrational_maximal_chord_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u)
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let θ := Real.arccos a
     let m := min γ (1 / 2);
-    -1 < a → a < 1 → 0 < γ → Irrational (θ / Real.pi) →
-      (∀ n, maximalChordSq P Q n = 16 * m * (1 - m) → 1 / 2 < γ ∧ γ < 1) ∧
-      Set.Subsingleton {n | maximalChordSq P Q n = 16 * m * (1 - m)} := by
+    Irrational (θ / Real.pi) →
+      (∀ n : ℕ, maximalChordSq P Q n = 16 * m * (1 - m) ↔
+        γ = 0 ∨ (1 / 2 < γ ∧ γ < 1 ∧ Real.sin (n * θ) ^ 2 = 1 / (2 * γ))) ∧
+      (0 < γ → Set.Subsingleton {n | maximalChordSq P Q n = 16 * m * (1 - m)}) := by
   dsimp only
-  intro ha₀ ha₁ hγ hθ
+  intro hθ
+  obtain ⟨ha₀, ha₁⟩ := irrational_phase_noncentral hu hv α β hθ
   let P := pulse v β * pulse u α
   let Q := pulse u α * pulse v β
   let γ := orderParameter u v α β / (1 - P.re ^ 2)
@@ -775,19 +796,33 @@ theorem irrational_maximal_chord_attainment {u v : ℍ[ℝ]} (hu : IsUnitPure u)
     push_cast
     field_simp [Real.pi_ne_zero, hden] at he ⊢
     linarith
-  have hclass n hn := (maximal_chord_upper_attainment hu hv α β n ha₀ ha₁).mp hn
-  have hmid (n : ℕ) (hn : maximalChordSq P Q n = 16 * m * (1 - m)) :
-      1 / 2 < γ ∧ γ < 1 ∧ Real.cos (2 * (n * θ)) = 1 - γ⁻¹ := by
-    rcases hclass n hn with h | ⟨_, _, k, hk⟩ | ⟨_, k, hk⟩ | h
-    · exact (hγ.ne' h).elim
-    · exact (no_odd k hk).elim
-    · change 2 * ((n : ℝ) * θ) = _ at hk
-      exact (no_odd k (t := 2 * n) (by push_cast; simpa only [mul_assoc] using hk)).elim
-    · exact h
-  refine ⟨fun n hn => ⟨(hmid n hn).1, (hmid n hn).2.1⟩, ?_⟩
-  intro n hn k hk
+  have criterion (n : ℕ) : maximalChordSq P Q n = 16 * m * (1 - m) ↔
+      γ = 0 ∨ (1 / 2 < γ ∧ γ < 1 ∧ Real.sin (n * θ) ^ 2 = 1 / (2 * γ)) := by
+    have hclass := maximal_chord_upper_attainment hu hv α β n ha₀ ha₁
+    have target (hγ : 1 / 2 < γ) :
+        Real.cos (2 * (n * θ)) = 1 - γ⁻¹ ↔ Real.sin (n * θ) ^ 2 = 1 / (2 * γ) := by
+      rw [Real.cos_two_mul_eq_one_sub]
+      have hne : γ ≠ 0 := by linarith
+      constructor <;> intro h <;> field_simp [hne] at h ⊢ <;> linarith
+    constructor
+    · intro h
+      rcases hclass.mp h with h | ⟨_, _, k, hk⟩ | ⟨_, k, hk⟩ | ⟨hlo, hhi, hcos⟩
+      · exact Or.inl h
+      · exact (no_odd k hk).elim
+      · change 2 * ((n : ℝ) * θ) = _ at hk
+        exact (no_odd k (t := 2 * n) (by push_cast; simpa only [mul_assoc] using hk)).elim
+      · exact Or.inr ⟨hlo, hhi, (target hlo).mp hcos⟩
+    · rintro (h | ⟨hlo, hhi, hsin⟩)
+      · exact hclass.mpr (Or.inl h)
+      · exact hclass.mpr (Or.inr (Or.inr (Or.inr ⟨hlo, hhi, (target hlo).mpr hsin⟩)))
+  refine ⟨criterion, ?_⟩
+  intro hγ n hn k hk
+  have hsin (i : ℕ) (hi : maximalChordSq P Q i = 16 * m * (1 - m)) :
+      Real.sin (i * θ) ^ 2 = 1 / (2 * γ) :=
+    ((criterion i).mp hi).resolve_left hγ.ne' |>.2.2
   apply irrational_phase_cos_injective hθ
-  simpa only [horizon_phase, Real.Angle.cos_coe] using ((hmid n hn).2.2.trans (hmid k hk).2.2.symm)
+  simpa only [horizon_phase, Real.Angle.cos_coe, Real.cos_two_mul_eq_one_sub,
+    hsin n hn, hsin k hk]
 
 end HorizonArithmetic
 

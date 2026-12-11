@@ -86,13 +86,15 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
                         + "两个正弦因子均非零，转轴线性无关，故两个半角余弦均为零。反过来，绕不平行轴的两次半转"
                         + "使虚部和为零，从而 γ = 1。"))),
                 DescribeRole.Theorem),
-            Paragraph(Text("For the following results assume −1 < a < 1. Write θ = arccos a, γ = t/(1 − a²), "
+            Paragraph(Text("Write θ = arccos a, γ = t/(1 − a²), "
                 + "τₙ = γ sin²(nθ), Fₙ = 16τₙ(1 − τₙ), and m = min(γ, 1/2). "
                 + "Fₙ is the maximum squared chord over all pure unit probes, and A(n) means that all these probes agree. "
-                + "The horizons include zero.")),
-            Paragraph(Text("以下均假设 −1 < a < 1。记 θ = arccos a、γ = t/(1 − a²)、τₙ = γ sin²(nθ)、"
+                + "The horizons include zero. The rational results assume −1 < a < 1. For irrational θ/π "
+                + "this bound follows because a = −1 and a = 1 give phase ratios 1 and 0, respectively.")),
+            Paragraph(Text("记 θ = arccos a、γ = t/(1 − a²)、τₙ = γ sin²(nθ)、"
                 + "Fₙ = 16τₙ(1 − τₙ)、m = min(γ, 1/2)。Fₙ 是单位纯探针上的最大弦长平方，A(n) 表示"
-                + "所有这些探针在第 n 轮后重合。轮数从零开始。")),
+                + "所有这些探针在第 n 轮后重合。轮数从零开始。有理相位的结论假设 −1 < a < 1。"
+                + "若 θ/π 无理，此界自动成立，因为 a = −1 与 a = 1 分别给出相位比值 1 与 0。")),
             Horizon("rational_agreement_horizons", H("Rational agreement horizons · 有理相位的重合轮数"),
                 RationalAgreementFormula(),
                 "Write θ/π = p/q in lowest terms with q > 0. The least positive agreement horizon L is "
@@ -112,14 +114,15 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
                 "沿用最简分数 p/q，右边集合中的 Tⱼ = γ sin²(jπ/q)。由于 p 与 q 互素，乘以 p 置换模 q 的剩余类。"
                 + "轨道经过网格的每个相位，将网格相位代入尖锐弦长公式即可得到精确值域。"),
             Horizon("irrational_agreement_iff", H("Irrational agreement · 无理相位的重合"),
-                Disp(Seq(Agreement(), Sp, Iff, Sp, Equals(GammaLower, D(0)), Sp, Lor, Sp,
-                    Equals(F.Id("n"), D(0)))),
+                Disp(Seq(IrrationalPhase(), Sp, Implies, Sp, Parens(Seq(Agreement(), Sp, Iff, Sp,
+                    Equals(GammaLower, D(0)), Sp, Lor, Sp, Equals(F.Id("n"), D(0)))))),
                 "If θ/π is irrational, 2θ has infinite order on the circle of circumference 2π. So does 4θ. "
                 + "At positive amplitude agreement requires the corresponding multiple to vanish, which forces n = 0.",
                 "若 θ/π 无理，则 2θ 与 4θ 在周长为 2π 的圆上均有无限阶。当 γ > 0 时，"
                 + "重合意味着相应步长的 n 倍为零，因此 n = 0。"),
             Horizon("irrational_maximal_chord_closure", H("Closure of the irrational range · 无理相位值域的闭包"),
-                Disp(Equals(Seq(Overline, Grp(HorizonValues(false))), Interval())),
+                Disp(Seq(IrrationalPhase(), Sp, Implies, Sp,
+                    Equals(Seq(Overline, Grp(HorizonValues(false))), Interval()))),
                 "For irrational θ/π the integer orbit of 2θ is dense on the phase circle. "
                 + "The chord function is even, so integer and natural horizons have the same chord range. "
                 + "The continuous phase weight (1 − cos z)/2 spans [0, 1]. Hence τ spans [0, γ], "
@@ -129,15 +132,18 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
                 + "抛物线 16τ(1 − τ) 在此区间的值域为 [0, 16m(1 − m)]，由连续性和稠密性得到闭包。"),
             Horizon("irrational_maximal_chord_attainment", H("Attainment of the upper endpoint · 上端点的达到条件"),
                 AttainmentFormula(),
-                "Assume θ/π is irrational and γ > 0. Equality at the upper endpoint forces τₙ = m. "
-                + "For γ ≤ 1/2 this requires nθ to be an odd multiple of π/2. For γ = 1 it requires "
+                "Assume θ/π is irrational. Equality at the upper endpoint is equivalent to τₙ = m. "
+                + "For γ = 0 this holds at every horizon. For 0 < γ ≤ 1/2 it requires nθ to be an odd "
+                + "multiple of π/2. For γ = 1 it requires "
                 + "nθ to be an odd multiple of π/4. Both contradict irrationality. In the remaining range "
                 + "1/2 < γ < 1 the chord formula gives equality precisely when sin²(nθ) = 1/(2γ). "
-                + "Two equal squared sines would force either the difference or the sum of the two horizons "
+                + "At positive amplitude, two attaining horizons have equal squared sines. This forces either their difference or their sum "
                 + "times θ to be a multiple of π. Irrationality then forces the horizons to be equal.",
-                "假设 θ/π 无理且 γ > 0。达到上端点要求 τₙ = m。γ ≤ 1/2 时，nθ 必须是 π/2 的奇数倍。"
+                "假设 θ/π 无理。达到上端点等价于 τₙ = m。γ = 0 时每一轮都达到上端点。"
+                + "0 < γ ≤ 1/2 时，nθ 必须是 π/2 的奇数倍。"
                 + "γ = 1 时，nθ 必须是 π/4 的奇数倍。两者均与无理性矛盾。当 1/2 < γ < 1 时，"
-                + "弦长公式给出取等的充要条件 sin²(nθ) = 1/(2γ)。若两个轮数的正弦平方相等，"
+                + "弦长公式给出取等的充要条件 sin²(nθ) = 1/(2γ)。振幅为正时，若两个轮数均达到上端点，"
+                + "则对应的正弦平方相等，"
                 + "它们的差或和乘 θ 必为 π 的整数倍，由无理性可知两个轮数相同。"))));
 
     private static DocumentBlock Horizon(string declaration, Heading title, Formula formula, string en, string zh) =>
@@ -147,12 +153,14 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
 
     private static Formula Agreement() => Call("A", F.Id("n"));
 
+    private static Formula IrrationalPhase() => Call("Irrational", Seq(Frac, Grp(Theta), Grp(Pi)));
+
     private static Formula RationalAgreementFormula()
     {
         var n = F.Id("n");
         var l = F.Id("L");
         return DisplayConjunction(
-            Seq(Forall, Sp, n, Comma, Sp, Agreement(), Sp, Iff, Sp, l, Sp, Mid, Sp, n),
+            Parens(Seq(Forall, Sp, n, Comma, Sp, Parens(Seq(Agreement(), Sp, Iff, Sp, l, Sp, Mid, Sp, n)))),
             Equals(l, Seq(Min, Braces(Seq(n, Sp, Mid, Sp, D(0), Lt, n, Sp, Land, Sp, Agreement())))));
     }
 
@@ -178,11 +186,18 @@ internal sealed class RepeatedTwoPulseOrderDocument : IScribeDocumentDefinition
 
     private static Formula AttainmentFormula()
     {
-        var attainment = Braces(Seq(F.Id("n"), Sp, Mid, Sp, Equals(At(F.Id("F"), F.Id("n")), Upper())));
-        return DisplayConjunction(
-            Seq(Forall, Sp, F.Id("n"), Comma, Sp, Equals(At(F.Id("F"), F.Id("n")), Upper()),
-                Sp, Implies, Sp, Frac, Grp(D(1)), Grp(D(2)), Lt, GammaLower, Lt, D(1)),
-            Seq(Vert, attainment, Vert, Sp, Leq, Sp, D(1)));
+        var n = F.Id("n");
+        var horizon = Seq(n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("N")));
+        var reachesUpper = Equals(At(F.Id("F"), n), Upper());
+        var attainment = Braces(Seq(horizon, Sp, Mid, Sp, reachesUpper));
+        var middle = And(Seq(Frac, Grp(D(1)), Grp(D(2)), Sp, Lt, Sp, GammaLower, Sp, Lt, Sp, D(1)),
+            Equals(Seq(Square(Sin), Parens(Seq(n, Theta))), Seq(Frac, Grp(D(1)), Grp(Seq(D(2), GammaLower)))));
+        var criterion = Parens(Seq(Forall, Sp, horizon, Comma, Sp, Parens(Seq(reachesUpper,
+            Sp, Iff, Sp, Equals(GammaLower, D(0)), Sp, Lor, Sp, Parens(middle)))));
+        var unique = Parens(Seq(D(0), Sp, Lt, Sp, GammaLower, Sp, Implies, Sp,
+            Vert, attainment, Vert, Sp, Leq, Sp, D(1)));
+        return Disp(Seq(IrrationalPhase(), Sp, Implies, Sp,
+            Parens(new Formula.Aligned([criterion, Seq(Land, Sp, unique)]))));
     }
 
     private static Formula GeometryFormula()

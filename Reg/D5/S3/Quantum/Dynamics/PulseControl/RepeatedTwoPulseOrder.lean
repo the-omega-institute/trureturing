@@ -517,13 +517,12 @@ abbrev arena : Arena where
     let a := P.re
     let θ := r.readout () ⟨u, v, α⟩ β
     let γ := orderParameter u v α β / (1 - a ^ 2);
-    -1 < a → a < 1 → Irrational (θ / Real.pi) →
+    Irrational (θ / Real.pi) →
       (agreesAt P Q n ↔ γ = 0 ∨ n = 0)
 
 private theorem rejected_law : ¬ arena.Law irrationalPhase := by
   intro law
-  have h := @law i j hi hj Real.pi β₀ 2 (by rw [fixture_scalar]; norm_num)
-    (by rw [fixture_scalar]; norm_num) irrational_angle
+  have h := @law i j hi hj Real.pi β₀ 2 irrational_angle
   have h₂ : agreesAt P₀ Q₀ 2 := (fixture_agreement 2).mpr (Or.inl (by
     rw [fixture_parameter, show ((2 : ℕ) : ℝ) * (Real.pi / 2) = Real.pi by ring, Real.sin_pi]
     norm_num))
@@ -592,7 +591,7 @@ abbrev arena : Arena where
     let θ := r.readout () ⟨u, v, α⟩ β
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let m := min γ (1 / 2);
-    -1 < a → a < 1 → Irrational (θ / Real.pi) →
+    Irrational (θ / Real.pi) →
       closure (range (maximalChordSq P Q)) = Icc 0 (16 * m * (1 - m))
 
 private theorem rejected_law : ¬ arena.Law irrationalPhase := by
@@ -606,7 +605,7 @@ private theorem rejected_law : ¬ arena.Law irrationalPhase := by
     field_simp [Real.pi_ne_zero]
   have hrange := rational_maximal_chord_range hi hj Real.pi β₀ half hlo hhi hr
   change range (maximalChordSq P₀ Q₀) = _ at hrange
-  have h := @law i j hi hj Real.pi β₀ hlo hhi irrational_angle
+  have h := @law i j hi hj Real.pi β₀ irrational_angle
   change closure (range (maximalChordSq P₀ Q₀)) = Icc _ _ at h
   rw [hrange, (finite_range _).isClosed.closure_eq, fixture_amplitude] at h
   have h₂ : (2 : ℝ) ∈ Icc (0 : ℝ) (16 * min (1 / 2) (1 / 2) * (1 - min (1 / 2) (1 / 2))) := by
@@ -676,18 +675,20 @@ abbrev arena : Arena where
     let γ := orderParameter u v α β / (1 - a ^ 2)
     let θ := r.readout () ⟨u, v, α⟩ β
     let m := min γ (1 / 2);
-    -1 < a → a < 1 → 0 < γ → Irrational (θ / Real.pi) →
-      (∀ n, maximalChordSq P Q n = 16 * m * (1 - m) → 1 / 2 < γ ∧ γ < 1) ∧
-      Set.Subsingleton {n | maximalChordSq P Q n = 16 * m * (1 - m)}
+    Irrational (θ / Real.pi) →
+      (∀ n : ℕ, maximalChordSq P Q n = 16 * m * (1 - m) ↔
+        γ = 0 ∨ (1 / 2 < γ ∧ γ < 1 ∧ Real.sin (n * θ) ^ 2 = 1 / (2 * γ))) ∧
+      (0 < γ → Set.Subsingleton {n | maximalChordSq P Q n = 16 * m * (1 - m)})
 
 private theorem rejected_law : ¬ arena.Law irrationalPhase := by
   intro law
-  have h := @law i j hi hj Real.pi β₀ (by rw [fixture_scalar]; norm_num)
-    (by rw [fixture_scalar]; norm_num) (by rw [fixture_amplitude]; norm_num) irrational_angle
-  have h₁ := h.1 1 (by rw [fixture_maximum, fixture_amplitude]; norm_num)
-  have hγ : (1 / 2 : ℝ) < orderParameter i j Real.pi β₀ / (1 - P₀.re ^ 2) := h₁.1
+  have h := @law i j hi hj Real.pi β₀ irrational_angle
+  have h₁ := (h.1 1).mp (by rw [fixture_maximum, fixture_amplitude]; norm_num)
+  have hγ := h₁.imp_right And.left
+  change orderParameter i j Real.pi β₀ / (1 - P₀.re ^ 2) = 0 ∨
+    1 / 2 < orderParameter i j Real.pi β₀ / (1 - P₀.re ^ 2) at hγ
   rw [fixture_amplitude] at hγ
-  exact (lt_irrefl _ hγ)
+  norm_num at hγ
 
 def source_registration : Registration arena (type_of% @irrational_maximal_chord_attainment) where
   actual := phaseReadout
