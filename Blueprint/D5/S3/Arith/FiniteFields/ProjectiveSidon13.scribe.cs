@@ -48,5 +48,7 @@ internal sealed class ProjectiveSidon13Document : IScribeDocumentDefinition
                         + "The kernel verifies a successful check for each normalized set. "
                         + "Checker soundness turns each success into an obstruction after "
                         + "normalization, which supplies the upper bound."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("nagy-weiner-2026-projective-sidon-order-13"), ResolutionKind.Proved)))));
 }

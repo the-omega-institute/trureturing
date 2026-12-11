@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Arith/FiniteFields/ProjectiveSidon13.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/FiniteFields/ProjectiveSidon13.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/nagy-weiner-2026-projective-sidon-order-13` (proved) by `D5/S3/Arith/FiniteFields/ProjectiveSidon13.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"nagy-weiner-2026-projective-sidon-order-13","declaration_gid":"D5/S3/Arith/FiniteFields/ProjectiveSidon13.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Zoltán Lóránt Nagy and Zsuzsa Weiner (2026). *Extremal secant size distributions in projective planes*. DOI: [10.48550/arXiv.2610.28541](https://doi.org/10.48550/arXiv.2610.28541). URL: <https://arxiv.org/html/2610.28541v1#S6.Thmtheorem4>.
