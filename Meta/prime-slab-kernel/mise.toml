@@ -1,0 +1,17 @@
+# Source 8d5ea28bd7fcb8b593c4d6e73e1245b2ab334abd
+[tools."http:trureturing-prime-slab-kernel"]
+version = "0.1.0-alpha.2.pr.3258"
+bin = "trureturing-prime-slab-kernel.py"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-prime-slab-kernel".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-kernel-v0.1.0-alpha.2.pr.3258/trureturing-prime-slab-kernel-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:a28f89499f9bbe6872591b97268c0047654fe097c864ecebbea35cb8229569bf"
+
+[tools."http:trureturing-prime-slab-kernel".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-kernel-v0.1.0-alpha.2.pr.3258/trureturing-prime-slab-kernel-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:158d3ed053bd0f6d5a9372050a63ca077e2720a9c72ce5fd852ec698364a36e3"
+
+[tools."http:trureturing-prime-slab-kernel".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/prime-slab-kernel-v0.1.0-alpha.2.pr.3258/trureturing-prime-slab-kernel-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:831146aaaa45a328c3231a93d55458d09b03c2b7362bebedf1b203fa8f1acdeb"
