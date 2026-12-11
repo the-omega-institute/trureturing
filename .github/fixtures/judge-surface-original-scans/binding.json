@@ -1,0 +1,14 @@
+{
+  "host": "20ceba9f5b37cfe27fd0df76d4ea0d486e85d168",
+  "historical": "9d9e9bbc509d304547e393679c1b03eb19f2ea7f",
+  "original": "a1598245949fcc9e3c40b859248614708d2bb3548346a13a01dde844d41f6322",
+  "extracted_script": "a1598245949fcc9e3c40b859248614708d2bb3548346a13a01dde844d41f6322",
+  "current_script": "7eaa9bf8450cb0d37e6bddf2f10fca42ef802dd70e98458fed09ef408cede725",
+  "pin": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552
+}
