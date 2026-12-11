@@ -38,28 +38,24 @@ private theorem octant_edges (u v t : ℝ) :
   norm_num at he
   exact he
 
-private def evidence (law : Realization signature → Prop) (statement : Prop)
-    (bridge : statement ↔ law actual) (positive : statement)
-    (negative : ¬ law allEdges) : Registration ⟨signature, law⟩ statement where
-  actual := actual
-  bridge := bridge
-  variation := ⟨bridge.mp positive, allEdges, negative⟩
-  sensitivity := by
-    constructor
-    · intro role
-      exact ⟨allEdges, fun other h => (h (Subsingleton.elim other role)).elim, rfl, negative⟩
-    · intro anchor
-      exact nomatch anchor
-  dependence := by
-    intro role
-    refine ⟨(), (1 + Complex.I) / 4, 2, ?_⟩
-    intro h
-    have he := congrFun (congrFun (congrFun h (1 / 2)) (1 / 2)) (1 / 2)
-    change Realizes ((1 + Complex.I) / 4) (1 / 2) (1 / 2) (1 / 2) =
-      Realizes 2 (1 / 2) (1 / 2) (1 / 2) at he
-    have hp := he.mp ((octant_edges _ _ _).mpr ⟨rfl, rfl, rfl⟩)
-    have hs := ((labeled_edges_iff _ _ _ _).mp hp).2.2.2.1
-    norm_num at hs
+private theorem sensitivity (law : Realization signature → Prop) (negative : ¬ law allEdges) :
+    Sensitivity ⟨signature, law⟩ actual := by
+  constructor
+  · intro role
+    exact ⟨allEdges, fun other h => (h (Subsingleton.elim other role)).elim, rfl, negative⟩
+  · intro anchor
+    exact nomatch anchor
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨(), (1 + Complex.I) / 4, 2, ?_⟩
+  intro h
+  have he := congrFun (congrFun (congrFun h (1 / 2)) (1 / 2)) (1 / 2)
+  change Realizes ((1 + Complex.I) / 4) (1 / 2) (1 / 2) (1 / 2) =
+    Realizes 2 (1 / 2) (1 / 2) (1 / 2) at he
+  have hp := he.mp ((octant_edges _ _ _).mpr ⟨rfl, rfl, rfl⟩)
+  have hs := ((labeled_edges_iff _ _ _ _).mp hp).2.2.2.1
+  norm_num at hs
 
 abbrev labeledArena : Arena where
   signature := signature
@@ -74,7 +70,13 @@ private theorem labeled_fails : ¬ labeledArena.Law allEdges := by
   norm_num at he
 
 def labeledEvidence : Registration labeledArena (type_of% (@labeled_edges_iff)) :=
-  evidence labeledArena.Law _ Iff.rfl @labeled_edges_iff labeled_fails
+  {
+    actual := actual
+    bridge := Iff.rfl
+    variation := ⟨@labeled_edges_iff, allEdges, labeled_fails⟩
+    sensitivity := sensitivity labeledArena.Law labeled_fails
+    dependence := dependence
+  }
 
 def labeledRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
     (@labeled_edges_iff) (Realization signature) Unit Unit where
@@ -121,7 +123,13 @@ private theorem first_fails : ¬ firstArena.Law allEdges := by
   norm_num at he
 
 def firstEvidence : Registration firstArena (type_of% (@first_overlap_iff)) :=
-  evidence firstArena.Law _ Iff.rfl @first_overlap_iff first_fails
+  {
+    actual := actual
+    bridge := Iff.rfl
+    variation := ⟨@first_overlap_iff, allEdges, first_fails⟩
+    sensitivity := sensitivity firstArena.Law first_fails
+    dependence := dependence
+  }
 
 def firstRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
     (@first_overlap_iff) (Realization signature) Unit Unit where
@@ -158,7 +166,7 @@ def firstRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
 
 abbrev intervalArena : Arena where
   signature := signature
-  Law R := ∀ z, z ≠ 0 → (∃ u v t, R.readout () () z u v t) →
+  Law R := ∀ z, z ≠ 0 → (∃ u v t, Realizes z u v t) →
     let S := 1 + 2 * z.re
     let w := z.re ^ 2 + z.im ^ 2
     let g := fun u : ℝ => u * (S - u) ^ 2
@@ -169,12 +177,18 @@ abbrev intervalArena : Arena where
 
 private theorem interval_fails : ¬ intervalArena.Law allEdges := by
   intro h
-  obtain ⟨l, r, _, _, hr⟩ := h 1 one_ne_zero ⟨1, 1, 1, trivial⟩
+  obtain ⟨l, r, _, _, hr⟩ := h 1 one_ne_zero ⟨1, 1, 1, (labeled_edges_iff 1 1 1 1).mpr (by norm_num)⟩
   have he := ((hr (r + 1)).mp ⟨0, 0, trivial⟩).2
   linarith
 
 def intervalEvidence : Registration intervalArena (type_of% (@nonzero_overlap_interval)) :=
-  evidence intervalArena.Law _ Iff.rfl @nonzero_overlap_interval interval_fails
+  {
+    actual := actual
+    bridge := Iff.rfl
+    variation := ⟨@nonzero_overlap_interval, allEdges, interval_fails⟩
+    sensitivity := sensitivity intervalArena.Law interval_fails
+    dependence := dependence
+  }
 
 def intervalRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
     (@nonzero_overlap_interval) (Realization signature) Unit Unit where
@@ -199,12 +213,6 @@ def intervalRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "domain", "arg", "body", "arg", "body", "arg", "body",
-        "fn", "fn", "fn"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }, {
       path := #["body", "body", "body", "body", "body", "body", "arg", "body", "arg",
         "body", "arg", "arg", "body", "fn", "arg", "arg", "body", "arg",
         "body", "fn", "fn", "fn"]
@@ -218,18 +226,24 @@ def intervalRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
 
 abbrev equalityArena : Arena where
   signature := signature
-  Law R := ∀ z, (∃ u v t, R.readout () () z u v t) →
+  Law R := ∀ z, (∃ u v t, Realizes z u v t) →
     27 * (z.re ^ 2 + z.im ^ 2) = (1 + 2 * z.re) ^ 3 → ∀ u v t,
     R.readout () () z u v t ↔
       u = (1 + 2 * z.re) / 3 ∧ v = (1 + 2 * z.re) / 3 ∧ t = (1 + 2 * z.re) / 3
 
 private theorem equality_fails : ¬ equalityArena.Law allEdges := by
   intro h
-  have he := (h 1 ⟨1, 1, 1, trivial⟩ (by norm_num) 0 0 0).mp trivial
+  have he := (h 1 ⟨1, 1, 1, (labeled_edges_iff 1 1 1 1).mpr (by norm_num)⟩ (by norm_num) 0 0 0).mp trivial
   norm_num at he
 
 def equalityEvidence : Registration equalityArena (type_of% (@equal_edges_at_threshold)) :=
-  evidence equalityArena.Law _ Iff.rfl @equal_edges_at_threshold equality_fails
+  {
+    actual := actual
+    bridge := Iff.rfl
+    variation := ⟨@equal_edges_at_threshold, allEdges, equality_fails⟩
+    sensitivity := sensitivity equalityArena.Law equality_fails
+    dependence := dependence
+  }
 
 def equalityRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
     (@equal_edges_at_threshold) (Realization signature) Unit Unit where
@@ -254,12 +268,6 @@ def equalityRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "domain", "arg", "body", "arg", "body", "arg", "body", "fn",
-        "fn", "fn"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }, {
       path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn",
         "fn", "fn"]
       stateBinder := 0
