@@ -22,5 +22,8 @@ internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The formal incidence and polynomial calculation gives a positive fourth-order coefficient. The multivariate inverse angle map and its Schläfli volume attachment are written, not kernel-checked."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cfmp-fixed-carrier-boundary-genera"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.FixedCarrierBoundaryAtlas.actual_boundary_genera"),
                 H("The literal compact carrier has five specified boundary genera"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The literal gluing counts and Fermi plane formulas are exact. The written local hyperbolic atlas and total area attachment require the separately developed exact 2pi root and are not promoted to Lean claims here."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The literal gluing counts and Fermi plane formulas are exact. The written local hyperbolic atlas and total area attachment require the separately developed exact 2pi root and are not promoted to Lean claims here."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-fixed-carrier-mixed-cone-box"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.FixedCarrierAngleSlack.mixed_angle_box_exact"),
+                H("The literal mixed cone allocation has sharp exact margins"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The owner counts, mixed-angle slack, matching, and saturation obstruction are exact. Applying the existing generalized-metric theorem and geometric gluing is a separate written step, not a Lean realization claim."))), DescribeRole.Theorem))));
 }

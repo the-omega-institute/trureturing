@@ -14,6 +14,9 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 import D5.S3.Geometry.Hyperideal.CFMPConnectedMixedCapObstruction
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.Prod
 
 noncomputable section
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet
@@ -420,3 +423,182 @@ theorem fermi_norm (r z φ : ℝ) : lorentz (fermi r z φ) (fermi r z φ) = -1 :
 #print axioms fermi_wall_pairing
 #print axioms fermi_norm
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierBoundaryAtlas
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierAngleSlack
+
+open CFMPMixedSplice (degAt)
+
+def vertexDegrees (t v : Nat) : Nat × Nat × Nat :=
+  match v with
+  | 0 => (degAt 1 2 t, degAt 1 3 t, degAt 2 3 t)
+  | 1 => (degAt 0 2 t, degAt 0 3 t, degAt 2 3 t)
+  | 2 => (degAt 0 1 t, degAt 0 3 t, degAt 1 3 t)
+  | _ => (degAt 0 1 t, degAt 0 2 t, degAt 1 2 t)
+
+def hSlots : List (Nat × Nat) :=
+  (List.range 160).flatMap fun t => (List.range 4).map fun v => (t,v)
+
+def slackTest (t v : Nat) : Bool :=
+  let (a,b,c) := vertexDegrees t v
+  (0 < a && 0 < b && 0 < c) && 60*(b*c+a*c+a*b) ≤ 23*a*b*c
+
+def tightTest (t v : Nat) : Bool :=
+  let (a,b,c) := vertexDegrees t v
+  60*(b*c+a*c+a*b) == 23*a*b*c
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem all_literal_vertex_slacks :
+    hSlots.all (fun (t,v) => slackTest t v) = true := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem unique_tight_slot :
+    hSlots.filter (fun (t,v) => tightTest t v) = [(80,2)] := by decide
+
+theorem tight_slot_degrees : vertexDegrees 80 2 = (6,6,20) := by decide
+
+theorem scaled_slack_via_degrees {a b c : Nat} (ha : 0<a) (hb : 0<b) (hc : 0<c)
+    (hs : 60*(b*c+a*c+a*b) ≤ 23*a*b*c) :
+    (2:ℚ)/a+2/b+2/c ≤ 23/30 := by
+  have ha' : (0:ℚ)<a := by exact_mod_cast ha
+  have hb' : (0:ℚ)<b := by exact_mod_cast hb
+  have hc' : (0:ℚ)<c := by exact_mod_cast hc
+  have hh : (60:ℚ)*(b*c+a*c+a*b) ≤ 23*a*b*c := by exact_mod_cast hs
+  field_simp [ha'.ne',hb'.ne',hc'.ne']
+  nlinarith only [hh]
+
+#print axioms all_literal_vertex_slacks
+#print axioms unique_tight_slot
+#print axioms tight_slot_degrees
+#print axioms scaled_slack_via_degrees
+
+open scoped BigOperators
+
+/-- If each flat cell consumes a distinct owner having at least six slots,
+all of these slots remain in flat cells, yet every cell has an unconsumed slot. -/
+theorem flat_slot_count_forces_empty {F E : Type*} [Fintype F] [DecidableEq E]
+    (label : F × Fin 6 → E) (selected : F → E)
+    (other : F → Fin 6) (hinj : Function.Injective selected)
+    (hdeg : ∀ c, 6 ≤ (Finset.univ.filter
+      (fun q : F × Fin 6 => label q = selected c)).card)
+    (hmiss : ∀ c d, label (c, other c) ≠ selected d) :
+    Fintype.card F = 0 := by
+  classical
+  let S (c : F) : Finset (F × Fin 6) :=
+    Finset.univ.filter (fun q => label q = selected c)
+  let A := Finset.univ.biUnion S
+  let B := Finset.univ.image (fun c : F => (c, other c))
+  have disjS : (↑(Finset.univ : Finset F) : Set F).PairwiseDisjoint S := by
+    intro c _ d _ hne
+    apply Finset.disjoint_left.mpr
+    intro q hqC hqD
+    have hc := (Finset.mem_filter.mp hqC).2
+    have hd := (Finset.mem_filter.mp hqD).2
+    exact hne (hinj (hc.symm.trans hd))
+  have hA : 6 * Fintype.card F ≤ A.card := by
+    change _ ≤ (Finset.univ.biUnion S).card
+    rw [Finset.card_biUnion disjS]
+    calc
+      _ = ∑ _c : F, 6 := by simp [Nat.mul_comm]
+      _ ≤ _ := Finset.sum_le_sum (fun c _ => hdeg c)
+  have hB : B.card = Fintype.card F := by
+    change (Finset.univ.image (fun c : F => (c, other c))).card = _
+    rw [Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.fst h)]
+    simp
+  have hAB : Disjoint A B := by
+    apply Finset.disjoint_left.mpr
+    intro q hqA hqB
+    obtain ⟨d, _, hqd⟩ := Finset.mem_biUnion.mp hqA
+    obtain ⟨c, _, rfl⟩ := Finset.mem_image.mp hqB
+    exact hmiss c d ((Finset.mem_filter.mp hqd).2)
+  have hc : (A ∪ B).card ≤ (Finset.univ : Finset (F × Fin 6)).card :=
+    Finset.card_le_card (Finset.subset_univ _)
+  rw [Finset.card_union_of_disjoint hAB, hB, Finset.card_univ, Fintype.card_prod,
+    Fintype.card_fin] at hc
+  omega
+
+#print axioms flat_slot_count_forces_empty
+
+
+open CFMPMixedSplice (key orbitRows)
+
+abbrev Owner := Nat × Nat × Nat
+
+def literalOwners : List Owner :=
+  orbitRows.map fun (a,b,ls) => (a,b,ls.foldl min 80)
+
+def sideChoices : List (Nat × Nat) := [(2,3),(1,3),(0,3)]
+
+def highOwners : List Owner :=
+  literalOwners.filter fun (a,b,_) => sideChoices.contains (a,b)
+
+def oppositionMatching : List (Nat × Owner × Owner) :=
+  [(1,(0,1,0),(2,3,1)),
+   (41,(0,1,3),(2,3,41)),
+   (6,(0,2,0),(1,3,6)),
+   (59,(0,2,42),(1,3,40)),
+   (88,(0,2,8),(1,3,2)),
+   (128,(0,2,48),(1,3,42)),
+   (6,(0,3,1),(1,2,0)),
+   (12,(0,3,12),(1,2,1)),
+   (43,(0,3,40),(1,2,41)),
+   (134,(0,3,52),(1,2,40))]
+
+def validOpposed (t : Nat) (e f : Owner) : Bool :=
+  let (a,b,_) := e
+  let (c,d,_) := f
+  a != c && a != d && b != c && b != d &&
+  key a b t == e && key c d t == f
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem literal_matching_ten :
+    oppositionMatching.length = 10 ∧
+    (oppositionMatching.flatMap fun (_,e,f) => [e,f]).Nodup ∧
+    (oppositionMatching.all fun (t,e,f) =>
+      t < 160 && literalOwners.contains e && literalOwners.contains f &&
+      validOpposed t e f) = true := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem high_owners_fifteen :
+    literalOwners.length = 25 ∧ literalOwners.Nodup ∧
+    highOwners.length = 15 ∧
+    (sideChoices.all fun (a,b) => a < b && b == 3) = true := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem literal_minimum_degree :
+    (List.range 160).all (fun t =>
+      ([(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)] : List (Nat × Nat)).all
+        (fun (a,b) => 6 ≤ degAt a b t)) = true := by decide
+
+#print axioms literal_matching_ten
+#print axioms high_owners_fifteen
+#print axioms literal_minimum_degree
+
+def mixedSlack (t v : Nat) : Bool :=
+  let (a,b,c) := vertexDegrees t v
+  let h := if v == 3 then 130 else 387
+  130*b*c+h*(a*c+a*b) ≤ 130*a*b*c
+
+def mixedTight (t v : Nat) : Bool :=
+  let (a,b,c) := vertexDegrees t v
+  let h := if v == 3 then 130 else 387
+  130*b*c+h*(a*c+a*b) == 130*a*b*c
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem mixed_angle_box_exact :
+    hSlots.all (fun (t,v) => mixedSlack t v) = true := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem mixed_angle_tight_slots :
+    hSlots.filter (fun (t,v) => mixedTight t v) = [(0,1),(40,1),(83,1),(123,1)] := by decide
+
+#print axioms mixed_angle_box_exact
+#print axioms mixed_angle_tight_slots
+
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierAngleSlack
