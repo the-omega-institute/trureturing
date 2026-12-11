@@ -14,7 +14,7 @@ internal sealed class RealFiveByFiveRetainedMomentDocument : IScribeDocumentDefi
             Blocks(Paragraph(Text(statement))), DescribeRole.Theorem);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Uniform moments of twelve directions control two retained-block readouts.",
+        "Uniform moments of twelve directions bound retained-block energy, including a trace-deficit correction for real linear pencils.",
         H("Twelve directions and retained-block compression"),
         Blocks(
             Claim("average_quadratic_mul", "Bilinear contraction",
@@ -27,5 +27,23 @@ internal sealed class RealFiveByFiveRetainedMomentDocument : IScribeDocumentDefi
                 "For each of the twelve directions v = (e_i ± e_j)/sqrt(2) with i < j, " +
                 "assume ((Dv)·(Tv))² + ((Uv)·(Tv))² ≤ 2 − ‖Dv‖² − ‖Uv‖² " +
                 "and ‖v−Dv‖² + ‖Jv−Uv‖² ≤ q. For t > 0, the estimate is " +
-                "(1−3(1+1/t)q)F(T) + (tr(T)² + tr(JᵀT)²)/2 ≤ 3(1+t)ε."))));
+                "(1−3(1+1/t)q)F(T) + (tr(T)² + tr(JᵀT)²)/2 ≤ 3(1+t)ε."),
+            Claim("pointwise_gram_with_test_defect_of_aligned_pencil", "Pointwise Gram bound with test defect",
+                "Let A be a real linear pencil on ℝ⁵ with real five-by-five matrix values, " +
+                "with ‖A(z)y‖² ≤ ‖z‖²‖y‖² for all z and y. Take unit coefficients a, b and c " +
+                "with a·c = b·c = 0. Let D, U and T be the upper-left four-by-four blocks of " +
+                "A(a), A(b) and A(c), respectively. For each of the twelve directions v, write " +
+                "δ(v) = 2 − ‖Dv‖² − ‖Uv‖². Then ((Dv)·(Tv))² + ((Uv)·(Tv))² ≤ δ(v)(1 − ‖Tv‖²)."),
+            Claim("retained_energy_estimate_with_test_defect", "Compression with the mixed deficit",
+                "Keep the skew-isometry, zero skew-projection, trace-deficit and directional-error " +
+                "hypotheses of the compression estimate, and take t > 0. Use the pointwise hypothesis " +
+                "((Dv)·(Tv))² + ((Uv)·(Tv))² ≤ δ(v)(1 − ‖Tv‖²) for every direction v, " +
+                "where δ(v) = 2 − ‖Dv‖² − ‖Uv‖². Then " +
+                "(1−3(1+1/t)q)F(T) + (tr(T)² + tr(JᵀT)²)/2 " +
+                "+ (1+t)∑ᵥ δ(v)‖Tv‖² ≤ 3(1+t)ε."),
+            Claim("retained_energy_estimate_with_trace_deficit_of_aligned_pencil", "Compression with the actual trace deficit",
+                "Take D, U and T from the contractive pencil and unit coefficients of the pointwise Gram bound. " +
+                "Keep the skew-isometry, zero skew-projection and directional-error hypotheses, take t > 0, " +
+                "and write Δ = 8 − F(D) − F(U) with Δ ≤ ε. The estimate is " +
+                "(1−3(1+1/t)q+(1+t)Δ/2)F(T) + (tr(T)² + tr(JᵀT)²)/2 ≤ 3(1+t)ε."))));
 }
