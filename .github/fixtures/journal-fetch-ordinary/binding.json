@@ -1,0 +1,44 @@
+{
+  "head": "45ffe170e0a5da47a85c48e48a7b96c684b35d8d",
+  "base": "da1b798e6d9dbba0f10c5cbcbf5544608c4bcfb8",
+  "release": {
+    "tag": "journal-fetch-v0.1.0-alpha.1.pr.369",
+    "source": "bb15bd7d48573556de0d65227e20c368b3eff998",
+    "pr": 369,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/journal-fetch-v0.1.0-alpha.1.pr.369",
+    "files": {
+      "trureturing-journal-fetch-macos-aarch64.tar.gz": "423a9c01b35ed696d6bc4a0d84d0bb3cfefde8803240fb9da1b336423fa3bb87",
+      "trureturing-journal-fetch-linux-x86_64.tar.gz": "94e0418b8b2eea28486f6b3b97e11ba534dbfb24ca3b9894514221ff4e03cc0e",
+      "trureturing-journal-fetch-linux-aarch64.tar.gz": "bca1b21e8f7d80c028bbb8d56e3c5408d83e961a865a51ab5f1ab8615b50abe1"
+    },
+    "binaries": {
+      "trureturing-journal-fetch-macos-aarch64": "33b404037a9b8ad0770345b95688828468ac1541fdf2ab5040c48c5fa18f7dfb",
+      "trureturing-journal-fetch-linux-x86_64": "272983bce8e4e13ba50d9c987580ebdd5df9a39d4b978ed13b9fb1076625448b",
+      "trureturing-journal-fetch-linux-aarch64": "02d31d9101a035db64f6bb3f95c485ce0f92597dba18ff9b791825a003a434e8"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48692803934",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48692803931",
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48692803934/job/149672253958",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48692803934/job/149672254501"
+    ],
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48692803934/job/149672253958",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48692803934/job/149672254328",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48692803934/job/149672254501"
+    ]
+  },
+  "original": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "asset": 861317552,
+  "script": "tools/scripts/agent/openproblem/fetch-journal.sh",
+  "old_source": "b8bd718f642ad48e38530f25e0747d96007a4ca79c05cc21c5ccc5e20eefc932",
+  "guide": "8a4cb70312d234708fe10c228b789461e3ef26f4be66a720dc830c36aa7dc5f6",
+  "guide_before": "4bb3bcd6b24ee42d7c348253e315798c88d3980cae49337b72a148db5013e4ef",
+  "profile": "b67d88ac830531a7436b4ff052a99f4944f89f627d45b59936105717631e42bd",
+  "command": "mise -C Meta/journal-fetch exec http:trureturing-journal-fetch -- /usr/bin/env -C \"$PWD\" trureturing-journal-fetch"
+}

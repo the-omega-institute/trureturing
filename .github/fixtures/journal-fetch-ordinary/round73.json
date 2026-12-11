@@ -1,0 +1,39 @@
+{
+  "jis24": {
+    "index": "https://cs.uwaterloo.ca/journals/JIS/vol24.html",
+    "paths": [
+      "VOL24/Lamont/lamont5.pdf"
+    ]
+  },
+  "jis25": {
+    "index": "https://cs.uwaterloo.ca/journals/JIS/vol25.html",
+    "paths": [
+      "VOL25/Trifonov/trif3.pdf"
+    ]
+  },
+  "jis26": {
+    "index": "https://cs.uwaterloo.ca/journals/JIS/vol26.html",
+    "paths": [
+      "VOL26/Insko/insko5.pdf"
+    ]
+  },
+  "jis27": {
+    "index": "https://cs.uwaterloo.ca/journals/JIS/vol27.html",
+    "paths": [
+      "VOL27/Tenner/tenner12.pdf"
+    ]
+  },
+  "jis28": {
+    "index": "https://cs.uwaterloo.ca/journals/JIS/vol28.html",
+    "paths": [
+      "VOL28/Greene/greene6.pdf"
+    ]
+  },
+  "integers24": {
+    "index": "https://math.colgate.edu/~integers/vol24.html",
+    "paths": [
+      "https://math.colgate.edu/~integers/y104/y104.pdf",
+      "https://math.colgate.edu/~integers/y81/y81.pdf"
+    ]
+  }
+}
