@@ -175,7 +175,7 @@ internal sealed class MirrorCornerBlocksDocument : IScribeDocumentDefinition
                         "For lam < 0 the second point is below -1, so k = 0. For k = 0 the relation gives lam = 2 / (x (rho + 1)), a rational algebraic integer, hence a nonzero integer; then lam^2 >= 1 and the inclusion satisfies the conclusion. " +
                         "If lam (r - 2) > 2, then lam > 0 and all k + 2 steps are corner steps: for lam < 1 the end point is irrational by the corner-run theorem, which contradicts rho being rational, and for lam >= 1 the corner-run bound with j = k + 2 shows that the inclusion satisfies the conclusion.")),
                     Paragraph(Text(
-                        "The hypotheses lam (r - 2) <= 2 and lam > 0 of a first formulation are not needed, and are dropped; the cases they excluded are thin: runs that consist of corner steps only, and negative integers lam. " +
+                        "The hypotheses lam (r - 2) <= 2 and lam > 0 are not assumed; without them the statement also covers runs that consist of corner steps only, and negative integers lam. " +
                         "The remaining hypotheses are needed (exact hand computations, not compiled). " +
                         "r > 2: lam = sqrt 2 - 1, r = 1, k = 0 and rho = 1 give the orbit 1, 1, 1, and lam sigma(lam) is 3 - 2 sqrt 2 or -1. " +
                         "Integrality: lam = 1/2, r = 3, k = 0 and rho = 3 give the orbit 3, 1/2, 3, and lam lam = 1/4. " +

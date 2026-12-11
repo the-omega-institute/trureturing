@@ -72,7 +72,6 @@ private theorem norm_sum_ineq {c : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ} (h
   refine (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun i hi => ?_))
   rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (ha i (mem_range.1 hi))]
 
-
 /-- Let `c ≠ 0`, `a i ≥ 0` for `i < n` and `t > 0` with `c t ^ n = ∑ i < n, a i t ^ i`. Then every
 complex `z` with `c z ^ n = ∑ i < n, a i z ^ i` has `‖z‖ ≤ t`. -/
 theorem norm_le_of_dominant_root {c t : ℝ} {a : ℕ → ℝ} {n : ℕ} {z : ℂ}
