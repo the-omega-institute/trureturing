@@ -17,9 +17,12 @@ internal sealed class GermZeroCertificateDocument
         H("Generated Golden Germ Zero Certificate"),
         Blocks(
             Paragraph(Text(
-                "The in-repo generator tools/scripts/agent/germ_jet_certificate.py emits "
-                    + "this module deterministically; --check regenerates and byte-compares "
-                    + "it. Its 61-row rational table has columns termReLo/Hi, termImLo/Hi, "
+                "From the checkout root, regenerate and byte-compare this module with `"
+                    + "mise -C Meta/germ-jet-certificate exec http:trureturing-germ-jet-certificate -- "
+                    + "/usr/bin/env -C ../.. trureturing-germ-jet-certificate --modes 0-60 "
+                    + "--output D5/S3/Analytic/GermWindow/GermZeroCertificate.lean --metadata METADATA_JSON --check`. "
+                    + "Replace METADATA_JSON with an output path and omit --check to write "
+                    + "the Lean module and rational metadata. Its 61-row rational table has columns termReLo/Hi, termImLo/Hi, "
                     + "derivReLo/Hi, and derivImLo/Hi for v = 0,...,60. Exact assembly gives "
                     + "center real interval [-6.898169e-12,-6.8981e-12], center imaginary "
                     + "interval [2.75425869e-10,2.75425943e-10], additive norm bound "
@@ -47,7 +50,7 @@ internal sealed class GermZeroCertificateDocument
                 "germLocalFactor_two_has_zero_near_candidate",
                 NearbyZeroFormula(),
                 "The prime-two golden local factor has a nearby zero",
-                "This bind-only closure combines the generated center norm and derivative "
+                "The proof combines the generated center norm and derivative "
                     + "bounds with the frozen L2a curvature theorem and the L1 center-jet "
                     + "reduction. It closes G-c: the p = 2 golden local factor has a zero "
                     + "within 10^{-8} of c approximately 0.23815 + 5.25671 i. This is the "
