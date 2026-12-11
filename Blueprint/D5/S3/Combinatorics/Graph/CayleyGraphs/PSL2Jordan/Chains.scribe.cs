@@ -5,6 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.CayleyGraphs.PSL
 internal sealed class ChainsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/razafimahatratra2026nondiagonalizable");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Universal zero Jordan chains", H("Universal zero Jordan chains"),
@@ -26,8 +28,8 @@ internal sealed class ChainsDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("psl2-jordan-b-q-rank-gap"),
                 DeclarationHandle.Create(Prefix + "B_q_rank_gap"), H("Rank bound for B_q"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(B_q) minus rank(B_q²) is at least q for the literal column permutation sum B_q. Whether this lower bound is always attained remains open."))),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(B_q) minus rank(B_q²) is at least q for the literal column permutation sum B_q. This is the rank bound in Question 4.2. Whether the bound is always attained remains open."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("psl2-jordan-cayley-chain-family"),
                 DeclarationHandle.Create(Prefix + "cayley_chain_family"), H("Chains for Section 2 adjacency"),
@@ -41,8 +43,8 @@ internal sealed class ChainsDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("psl2-jordan-cayley-nondiagonalizable"),
                 DeclarationHandle.Create(Prefix + "cayley_nondiagonalizable"), H("Detection at zero"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, the eigenspaces of the exact Section 2 Cayley adjacency A fail to span the vertex-function space. A nonzero chain bottom lies in the image and in the zero eigenspace."))),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, the eigenspaces of the exact Section 2 Cayley adjacency A fail to span the vertex-function space. This proves Conjecture 4.1. A nonzero chain bottom lies in the image and in the zero eigenspace, giving the detection requested in Question 4.2."))),
                 DescribeRole.Theorem)),
         []));
 }

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/CharacterSums
 
 *Commentary.*
 
-For a finite field F of odd characteristic with χ(−1) = −1 and q = |F|, the sum of χ(u(u−1)v(v−1)(u+v)(u+v−2)) over u and v in F is 2−q. The diagonal part is −1. Away from it, after excluding the zero terms with v = 0 or 1, the substitution s = u/v and t = (u−1)/(v−1) separates the factors.
+For a finite field F of odd characteristic with χ(−1) = −1 and q = |F|, the sum of χ(u(u−1)v(v−1)(u+v)(u+v−2)) over u and v in F is 2−q. The full quadratic-character correlation gives the diagonal contribution −1 by taking the two shifts to be 0 and 1. Away from the diagonal, after excluding the zero terms with v = 0 or 1, the substitution s = u/v and t = (u−1)/(v−1) separates the factors.
 
 **Definition 1.2 (Projective determinant product).**
 
@@ -84,3 +84,4 @@ For a finite field F of odd characteristic with χ(−1) = −1, write q = |F| a
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/CharacterSums.quadraticChar_six_factor_sum`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/CharacterSums.scaledEqualityTriple_projectiveTriple_translation_correlation`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/CharacterSums.scaledEqualityTriple_translation_correlation`
+- Dependency: [D5/S3/Arith/CharacterSums/QuadraticCharacterGram](../../../../Arith/CharacterSums/QuadraticCharacterGram.md)

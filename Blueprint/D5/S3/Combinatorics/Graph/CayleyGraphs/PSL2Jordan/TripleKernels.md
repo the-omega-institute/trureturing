@@ -84,4 +84,3 @@ Over a coefficient field K, suppose |X|, 2 and N = |X|(|X|−1)(|X|−2) are non
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/TripleKernels.finrank_meanZero`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/TripleKernels.kernel_span`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/TripleKernels.two_copy_block_of_coefficients`
-- Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/LinearAlgebra](LinearAlgebra.md)

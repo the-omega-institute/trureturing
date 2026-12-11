@@ -71,5 +71,5 @@ For a finite field F and any base pair on its projective line, pullback along it
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrices.column_intertwines_swap`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrices.forward_apply`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrices.orbitPullback_intertwines`
-- Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/LinearAlgebra](LinearAlgebra.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/RazafimahatratraQuestion42](../RazafimahatratraQuestion42.md)
+- Dependency: [D5/S3/LinearAlgebra/Matrix/ZeroJordanChains](../../../../LinearAlgebra/Matrix/ZeroJordanChains.md)

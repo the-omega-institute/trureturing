@@ -46,3 +46,4 @@ Let F be a finite field of cardinality q with q ≡ 3 mod 4, and K a coefficient
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/NilpotentBlock.projective_sourceRow_two_copy_block`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/NilpotentBlock.projective_translation_pairings`
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ConnectionKernels](ConnectionKernels.md)
+- Dependency: [D5/S3/LinearAlgebra/Matrix/ZeroJordanChains](../../../../LinearAlgebra/Matrix/ZeroJordanChains.md)

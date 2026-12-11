@@ -48,9 +48,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.B_q_ra
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Andriaherimanana Sarobidy Razafimahatratra (2026). *An infinite family of non-diagonalizable vertex-primitive arc-transitive digraphs*. DOI: [10.48550/arXiv.2612.10138](https://doi.org/10.48550/arXiv.2612.10138). URL: <https://arxiv.org/abs/2612.10138v1>.
+
 *Commentary.*
 
-Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(B_q) minus rank(B_q²) is at least q for the literal column permutation sum B_q.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(B_q) minus rank(B_q²) is at least q for the literal column permutation sum B_q. This is the rank bound in Question 4.2. Whether the bound is always attained remains open.
 
 **Theorem 1.5 (Chains for Section 2 adjacency).**
 
@@ -74,7 +76,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.cayley
 
 *Commentary.*
 
-Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(A) minus rank(A²) is at least q for the exact Section 2 Cayley adjacency A.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, rank(A) minus rank(A²) is at least q for the exact Section 2 Cayley adjacency A. The inequality can be strict. For q = 3, exact rational elimination gives ranks 36 and 9, which are preserved over ℂ.
 
 **Theorem 1.7 (Detection at zero).**
 
@@ -84,9 +86,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Chains.cayley
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Andriaherimanana Sarobidy Razafimahatratra (2026). *An infinite family of non-diagonalizable vertex-primitive arc-transitive digraphs*. DOI: [10.48550/arXiv.2612.10138](https://doi.org/10.48550/arXiv.2612.10138). URL: <https://arxiv.org/abs/2612.10138v1>.
+
 *Commentary.*
 
-Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, the eigenspaces of the exact Section 2 Cayley adjacency A fail to span the vertex-function space. A nonzero chain bottom lies in the image and in the zero eigenspace.
+Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, the eigenspaces of the exact Section 2 Cayley adjacency A fail to span the vertex-function space. This proves Conjecture 4.1. A nonzero chain bottom lies in the image and in the zero eigenspace, giving the detection requested in Question 4.2.
 
 ## References
 
@@ -100,3 +104,4 @@ Let F be a finite field of cardinality q with q ≡ 3 mod 4. Over ℂ, the eigen
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/NilpotentBlock](NilpotentBlock.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/ProjectiveAction](ProjectiveAction.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/SourceMatrices](SourceMatrices.md)
+- Dependency: [D5/S3/LinearAlgebra/Matrix/ZeroJordanChains](../../../../LinearAlgebra/Matrix/ZeroJordanChains.md)

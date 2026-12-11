@@ -10,11 +10,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.adj
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.adjacency_isHermitian` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Andriaherimanana Sarobidy Razafimahatratra (2026). *An infinite family of non-diagonalizable vertex-primitive arc-transitive digraphs*. DOI: [10.48550/arXiv.2612.10138](https://doi.org/10.48550/arXiv.2612.10138). URL: <https://arxiv.org/abs/2612.10138v1>.
 
 *Commentary.*
 
-For a finite field F of cardinality q ≡ 1 mod 4, the complex Section 2 adjacency matrix is Hermitian. A square root of −1 gives a determinant-one diagonal matrix conjugating the defining transvection to its inverse, so inverse-closure exchanges source and target.
+Proposition 2.2 gives inverse closure for a finite field F of cardinality q ≡ 1 mod 4. The formal proof uses a square root of −1 to construct a determinant-one diagonal matrix conjugating the defining transvection to its inverse. Inverse closure exchanges source and target, making the complex Section 2 adjacency matrix Hermitian.
 
 **Theorem 1.2 (Unitary diagonalization).**
 
@@ -22,11 +22,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.adj
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/Hermitian.adjacency_diagonalizable` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Andriaherimanana Sarobidy Razafimahatratra (2026). *An infinite family of non-diagonalizable vertex-primitive arc-transitive digraphs*. DOI: [10.48550/arXiv.2612.10138](https://doi.org/10.48550/arXiv.2612.10138). URL: <https://arxiv.org/abs/2612.10138v1>.
 
 *Commentary.*
 
-For a finite field F of cardinality q ≡ 1 mod 4, the complex Section 2 adjacency matrix has a unitary diagonalization with real diagonal entries.
+The paper states diagonalizability for q ≡ 1 mod 4 as a consequence of Proposition 2.2. Mathlib's Hermitian spectral theorem gives the formal unitary diagonalization over ℂ with real diagonal entries.
 
 ## References
 

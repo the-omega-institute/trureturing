@@ -26,11 +26,12 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/KernelContrac
 
 *Commentary.*
 
-For a finite field F of odd characteristic and a coefficient field K of characteristic zero, contraction against the equality and signed kernels is injective on pairs of mean-zero functions on the projective line. Diagonal evaluation isolates the equality contraction. At infinity, the signed translates have Gram entries q−1 on the diagonal and −1 otherwise, where q = |F|.
+For a finite field F of odd characteristic and a coefficient field K of characteristic zero, contraction against the equality and signed kernels is injective on pairs of mean-zero functions on the projective line. Diagonal evaluation isolates the equality contraction. At infinity, the full quadratic-character correlation gives the Gram entries of the signed translates, q−1 on the diagonal and −1 otherwise, where q = |F|.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/KernelContraction.projective_contractPair_injective`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/KernelContraction.signedProjectiveKernel`
+- Dependency: [D5/S3/Arith/CharacterSums/QuadraticCharacterGram](../../../../Arith/CharacterSums/QuadraticCharacterGram.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/CharacterSums](CharacterSums.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/PSL2Jordan/TripleKernels](TripleKernels.md)
