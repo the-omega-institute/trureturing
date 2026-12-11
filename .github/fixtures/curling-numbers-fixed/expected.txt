@@ -1,0 +1,1 @@
+n=12 shard=0/1 words=4096 rotten=11 doubly=0
