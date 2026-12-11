@@ -415,7 +415,7 @@ For fixed endpoint dimensions there are two bounds uniform in the
 middle dimension. With $\delta_T=T(\rho_B,\sigma_B)$ and
 $h=\|\sqrt{\rho_B}-\sqrt{\sigma_B}\|_2$, they have order
 $\epsilon^{2/3}+\sqrt{\delta_T}$ and
-$\epsilon^{2/3}+h(1+\log_+(1/h))^2$, respectively.
+$\epsilon^{2/3}+h\sqrt{1+\log_+(1/h)}$, respectively.
 The root-distance term is zero at $h=0$. Both bounds allow singular
 and noncommuting middle marginals with different supports.
 
@@ -426,10 +426,12 @@ yields two input error terms and three middle spectral terms.
 An output filter and Fourier estimates on the divided differences
 control the three middle terms uniformly in the middle dimension.
 For the root-distance bound, mixed Fourier multipliers compare
-frequency bands across the two middle spectra. A left spectral switch
-in a positive-frequency band decays with its frequency. This permits
-the two multiplication orders to retain the two-thirds exponent when
-the root-distance term is small.
+frequency bands across the two middle spectra. Grouping consecutive
+bands bounds the right spectral switch without a cost proportional
+to the interval length. The left switch decays with frequency.
+A Hilbert–Schmidt square estimate then controls the sum over retained
+bands. Whether the root-distance term needs its logarithm remains open.
+[Root-distance proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611677398)
 
 At fixed dimensions the global half trace distance is bounded by
 $O(\epsilon^{2/3}+\sqrt{\delta})$, where

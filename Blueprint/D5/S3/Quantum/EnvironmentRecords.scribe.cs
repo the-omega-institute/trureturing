@@ -2069,9 +2069,12 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     "When the middle marginal varies, let δ be its half trace distance and let h be the "
                     + "Hilbert–Schmidt distance between the square roots of the two middle marginals. "
                     + "With fixed endpoint dimensions, the global half trace distance has upper bounds of order "
-                    + "ε^(2/3) + √δ and ε^(2/3) + h(1+log₊(1/h))², uniformly in the middle dimension. "
+                    + "ε^(2/3) + √δ and ε^(2/3) + h√(1+log₊(1/h)), uniformly in the middle dimension. "
                     + "The trace-distance bound compares reciprocal spectral products by a commutator on a direct sum. "
-                    + "The root-distance bound compares frequency bands in the two spectral bases. "
+                    + "The root term is zero at h = 0. The bounds include singular and noncommuting "
+                    + "middle marginals with different supports. For the root-distance bound, "
+                    + "consecutive bands are grouped before comparing the two spectral bases. "
+                    + "A Hilbert–Schmidt square estimate controls the sum of spectral switches. "
                     + "A common Markov product eigenbasis also gives the two-thirds bound at fixed dimensions, "
                     + "even with different middle weights and tensor layouts. Request #1942 records the proofs.")),
                 Paragraph(Text(
