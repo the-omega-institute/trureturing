@@ -287,3 +287,90 @@ def traceMarginRegistration :
 
 end
 end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+
+namespace Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+noncomputable section
+
+private def pairLaw (R : Realization traceSignature) : Prop :=
+  ∀ (w₁ w₂ : ℍ[ℝ]), w₁.re = 0 → w₂.re = 0 →
+    Quaternion.normSq w₁ < 1 → Quaternion.normSq w₂ < 1 →
+    let c := 1 - w₁ * w₂
+    let s := w₁ + w₂
+    let m := s * c⁻¹
+    let _g := spinFilter w₁ * spinFilter w₂
+    let T := fun x : BlochVec => R.readout () ⟨w₁, w₂⟩ x
+    let L := (‖c‖ - ‖s‖) ^ 2
+    IsLeast (T '' {x : BlochVec | ‖x‖ ≤ 1}) L ∧
+      ∀ x : BlochVec, ‖x‖ ≤ 1 → (T x = L ↔
+        s = 0 ∨ (‖x‖ = 1 ∧ xyz m = (-‖m‖) • rotate c x))
+
+private abbrev pairArena : Arena := ⟨traceSignature, pairLaw⟩
+
+private def centerTrace : Realization traceSignature :=
+  realize traceSignature (fun _ p _ => rawTrace p.1 p.2 (alongZ 0))
+    (fun e => nomatch e)
+
+private theorem centerTrace_fails : ¬ pairArena.Law centerTrace := by
+  intro law
+  let half := alongK (1 / 2)
+  have hhalf : Quaternion.normSq half < 1 := by
+    dsimp [half]
+    rw [alongK_normSq]
+    norm_num
+  obtain ⟨x, _, hx⟩ := (law half half rfl rfl hhalf hhalf).1.1
+  have hxcenter : rawTrace half half (alongZ 0) = (‖1 - half * half‖ - ‖half + half‖) ^ 2 :=
+    hx
+  have hfloor : (‖1 - half * half‖ - ‖half + half‖) ^ 2 ≤ rawTrace half half (alongZ (-1)) :=
+    (fixed_pair_trace_isLeast_and_eq half half rfl rfl hhalf hhalf).1.2
+      ⟨alongZ (-1), alongZ_ball (-1) (by norm_num), rfl⟩
+  rw [← hxcenter] at hfloor
+  dsimp [half] at hfloor
+  rw [alongK_trace, alongK_trace] at hfloor
+  norm_num at hfloor
+
+def fixedPairSource : Registration pairArena (type_of% fixed_pair_trace_isLeast_and_eq) where
+  actual := traceActual
+  bridge := Iff.rfl
+  variation := ⟨fixed_pair_trace_isLeast_and_eq, centerTrace, centerTrace_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    pairLaw traceActual centerTrace centerTrace_fails
+  dependence := traceDependence
+
+def fixedPairRegistration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      fixed_pair_trace_isLeast_and_eq (Realization traceSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.fixed_pair_trace_isLeast_and_eq.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral.fixedPairSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨pairArena⟩
+  objectArena := .source ⟨pairArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source pairArena ⟨fixedPairSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize traceSignature (fun _ p x => rawTrace p.1 p.2 x)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "value", "body"]
+      stateBinder := 10
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochNoncentral
