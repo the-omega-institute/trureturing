@@ -15,6 +15,7 @@ import Mathlib.Combinatorics.SimpleGraph.Cayley
 import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.Tactic.NormNum
 import Mathlib.Data.Fin.Init
 import Mathlib.Data.List.OfFn
@@ -114,17 +115,13 @@ private theorem adj_right_invariant (R : Type*) [Zero R] [One R] (x y a : G) :
 
 private theorem pow_left_invariant (R : Type*) [Semiring R] (m : ℕ) (x y a : G) :
     (adj S R ^ m) (a * x) (a * y) = (adj S R ^ m) x y := by
-  induction m generalizing x y with
-  | zero => simp [Matrix.one_apply]
-  | succ m ih =>
-    rw [pow_succ, Matrix.mul_apply, Matrix.mul_apply]
-    refine Fintype.sum_equiv (Equiv.mulLeft a).symm _ _ ?_
-    intro j
-    change (adj S R ^ m) (a * x) j * adj S R j (a * y) =
-      (adj S R ^ m) x (a⁻¹ * j) * adj S R (a⁻¹ * j) y
-    have hj : a * (a⁻¹ * j) = j := by simp
-    conv_lhs => rw [← hj]
-    rw [ih, adj_left_invariant]
+  let reindex := Matrix.reindexRingEquiv R (Equiv.mulLeft a).symm
+  have hadj : reindex (adj S R) = adj S R := by
+    ext i j
+    exact adj_left_invariant S R i j a
+  have hpow := reindex.map_pow (adj S R) m
+  rw [hadj] at hpow
+  exact congrArg (fun M : Matrix G G R => M x y) hpow
 
 private def translation (R : Type*) [Zero R] [One R] (g : G) : Matrix G G R :=
   (Equiv.mulRight g⁻¹).permMatrix R
@@ -142,13 +139,12 @@ private theorem commute_translation (R : Type*) [Semiring R] (g : G) :
 private theorem translation_finite_order (R : Type*) [Semiring R] (g : G) :
     ∃ t : ℕ, 0 < t ∧ translation R g ^ t = 1 := by
   let σ : Equiv.Perm G := Equiv.mulRight g⁻¹
-  refine ⟨orderOf σ, orderOf_pos σ, ?_⟩
-  have hp (k : ℕ) : (σ.permMatrix R) ^ k = (σ ^ k).permMatrix R := by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, ih, pow_succ', Matrix.permMatrix_mul]
-  change (σ.permMatrix R) ^ orderOf σ = 1
-  rw [hp, pow_orderOf_eq_one, Matrix.permMatrix_one]
+  let permMatrix := Matrix.permMatrixHom (n := G) (R := R)
+  refine ⟨orderOf σ⁻¹, orderOf_pos σ⁻¹, ?_⟩
+  have htranslation : permMatrix σ⁻¹ = translation R g := by
+    show (σ⁻¹)⁻¹.permMatrix R = σ.permMatrix R
+    rw [inv_inv]
+  rw [← htranslation, ← permMatrix.map_pow, pow_orderOf_eq_one, permMatrix.map_one]
 
 private theorem trace_twist (R : Type*) [Semiring R] (m : ℕ) (g : G) :
     trace (adj S R ^ m * translation R g) =
