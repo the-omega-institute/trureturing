@@ -2030,6 +2030,12 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "Squared matrix entries and an integer inequality on the 122 even outcomes give the proof. "
                     + "The symmetric and cycle inequalities define 13 facets of the closed quantum purity hull.")),
                 Paragraph(Text(
+                    "Seven further permutation orbits, comprising 310 facets, follow from conditioning local "
+                    + "swaps. A symmetric swap outcome lifts a four-party pure-state inequality by replacing "
+                    + "each purity p_S with p_S+p_{SB}, where B is the measured site. Separable two-copy effects "
+                    + "also transfer polarized three-party inequalities. Exact certificates give the supporting "
+                    + "hyperplanes and the ranks of their tight partition signatures.")),
+                Paragraph(Text(
                     "Five-party pure states with at most five nonzero amplitudes in an orthonormal product basis "
                     + "have purity vectors in the partition polytope. For six parties a four-amplitude state "
                     + "violates a partition facet by 1/4. Request #1977 gives the constructions, proof scopes "
