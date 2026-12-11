@@ -43,7 +43,7 @@ def cardinalityEvidence : Registration arena (type_of% result) where
     arena.Law _ shiftedCardinality shiftedCardinality_rejected
   dependence := by
     intro _
-    refine ⟨(), ∅, {0}, ?_⟩
+    refine ⟨(), (∅ : Finset (ZMod 13)), ({0} : Finset (ZMod 13)), ?_⟩
     change (∅ : Finset (ZMod 13)).card ≠ ({0} : Finset (ZMod 13)).card
     simp
 
@@ -71,9 +71,12 @@ def audit :
     definition := none
     coordinates := #[]
     readouts := #[{
-      -- The left operand of ≤ in the universal classification.
+      -- The occurrence of `s.card` in the universal classification over `s`.
       path := #["arg", "body", "arg", "fn", "arg"]
-      stateBinder := 0 }] }
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
