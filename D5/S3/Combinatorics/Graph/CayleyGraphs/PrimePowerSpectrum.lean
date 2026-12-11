@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Graph/CayleyGraphs/PrimePowerSpectrum
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/CayleyGraphs/PrimePowerSpectrum
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Cayley]
    utility: none
-   digest: Ordered generator tuples detect prime-power divisibility of the adjacency spectrum of a normal Cayley graph. -/
+   digest: Ordered generator tuples detect prime-power divisibility of a normal Cayley spectrum. -/
 
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
@@ -155,7 +155,8 @@ private theorem trace_twist (R : Type*) [Semiring R] (m : ℕ) (g : G) :
       (Fintype.card G : R) * (adj S R ^ m) 1 g := by
   unfold translation Equiv.Perm.permMatrix
   rw [PEquiv.mul_toMatrix_toPEquiv]
-  simp only [Matrix.trace, Matrix.diag, Matrix.submatrix_apply, id_eq, Equiv.mulRight_symm, inv_inv, Equiv.coe_mulRight]
+  simp only [Matrix.trace, Matrix.diag, Matrix.submatrix_apply, id_eq,
+    Equiv.mulRight_symm, inv_inv, Equiv.coe_mulRight]
   have h (x : G) : (adj S R ^ m) x (x * g) = (adj S R ^ m) 1 g := by
     simpa using pow_left_invariant S R m 1 g x
   simp [h, nsmul_eq_mul]
@@ -175,9 +176,9 @@ private theorem pow_eq_count (R : Type*) [Semiring R] (m : ℕ) (x y : G) :
 def IntegralSpectrum (A : Matrix n n K) : Prop :=
   ∀ a ∈ spectrum K A, ∃ z : ℤ, a = (z : K)
 
-/-- Every eigenvalue is the cast of an integer divisible by p^r. -/
+/-- Every eigenvalue is the cast of an integer divisible by p ^ r. -/
 def SpectrumDivisible (A : Matrix n n K) (p r : ℕ) : Prop :=
-  ∀ a ∈ spectrum K A, ∃ z : ℤ, (p : ℤ)^r ∣ z ∧ a = (z : K)
+  ∀ a ∈ spectrum K A, ∃ z : ℤ, (p : ℤ) ^ r ∣ z ∧ a = (z : K)
 
 omit [CharZero K] in
 private theorem spectrum_smul_member [Nonempty n] (A : Matrix n n K) (q : K) {a : K}
@@ -206,7 +207,7 @@ private theorem rational_divisibility {x y : ℤ} (hy : y ≠ 0)
   exact_mod_cast (show (x : ℚ) = (y : ℚ) * (z : ℚ) by rw [mul_comm, hz'])
 
 private theorem cancel_card_padic {p N c k : ℕ} [Fact p.Prime] (hN : N ≠ 0)
-    (h : p^k ∣ N * c) : p^(k - padicValNat p N) ∣ c := by
+    (h : p ^ k ∣ N * c) : p ^ (k - padicValNat p N) ∣ c := by
   by_cases hc : c = 0
   · simp [hc]
   · rw [padicValNat_dvd_iff_le (mul_ne_zero hN hc), padicValNat.mul hN hc] at h
@@ -216,11 +217,11 @@ private theorem cancel_card_padic {p N c k : ℕ} [Fact p.Prime] (hN : N ≠ 0)
 include h1 hi hn in
 private theorem forward_counts (p r m : ℕ) [Fact p.Prime] (hm : 0 < m)
     (hspec : SpectrumDivisible (adj S K) p r) :
-    ∀ g : G, p^(r*m - padicValNat p (Fintype.card G)) ∣ endpointCount S m g := by
+    ∀ g : G, p ^ (r * m - padicValNat p (Fintype.card G)) ∣ endpointCount S m g := by
   intro g
-  let q : K := ((p : K)^r)⁻¹
+  let q : K := ((p : K) ^ r)⁻¹
   have hp : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have hq : (p : K)^r ≠ 0 := pow_ne_zero _ hp
+  have hq : (p : K) ^ r ≠ 0 := pow_ne_zero _ hp
   have hNorm : IntegralSpectrum (q • adj S K) := by
     intro a ha
     obtain ⟨b, hb, hab⟩ := spectrum_smul_member (adj S K) q ha
@@ -230,52 +231,52 @@ private theorem forward_counts (p r m : ℕ) [Fact p.Prime] (hm : 0 < m)
     simp [q, hq]
   obtain ⟨t, ht, hT⟩ := translation_finite_order K g
   have hc : Commute (q • adj S K) (translation K g) := by
-    show (q • adj S K) * translation K g = translation K g * (q • adj S K)
+    change (q • adj S K) * translation K g = translation K g * (q • adj S K)
     rw [Matrix.smul_mul, Matrix.mul_smul, (commute_translation S h1 hi hn K g).eq]
   have h := twisted_trace_integral (q • adj S K) (translation K g) m t hm ht hc hT hNorm
   rw [smul_pow, Matrix.smul_mul, Matrix.trace_smul, trace_twist, pow_eq_count] at h
   have h' : IsIntegral ℤ
-      (((Fintype.card G * endpointCount S m g : ℕ) : K) / ((p : K) ^ (r*m))) := by
+      (((Fintype.card G * endpointCount S m g : ℕ) : K) / ((p : K) ^ (r * m))) := by
     simpa [q, ← pow_mul, Nat.cast_mul, smul_eq_mul, div_eq_mul_inv, mul_comm] using h
-  have hdiv : (p : ℤ) ^ (r*m) ∣ (Fintype.card G * endpointCount S m g : ℕ) := by
-    apply rational_divisibility (K := K) (y := (p : ℤ)^(r*m))
+  have hdiv : (p : ℤ) ^ (r * m) ∣ (Fintype.card G * endpointCount S m g : ℕ) := by
+    apply rational_divisibility (K := K) (y := (p : ℤ) ^ (r * m))
     · exact pow_ne_zero _ (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
     · simpa using h'
-  have hd : p^(r*m) ∣ Fintype.card G * endpointCount S m g := by
+  have hd : p ^ (r * m) ∣ Fintype.card G * endpointCount S m g := by
     exact_mod_cast hdiv
   exact cancel_card_padic Fintype.card_ne_zero hd
 
 private theorem power_divisibility_converse {p r v : ℕ} [Fact p.Prime] (z : ℤ)
-    (h : (p : ℤ) ^ (r * (v+1) - v) ∣ z ^ (v+1)) :
-    (p : ℤ)^r ∣ z := by
+    (h : (p : ℤ) ^ (r * (v + 1) - v) ∣ z ^ (v + 1)) :
+    (p : ℤ) ^ r ∣ z := by
   by_cases hz : z = 0
   · simp [hz]
-  · have hp := (padicValInt_dvd_iff (r * (v+1) - v) (z^(v+1))).mp h
+  · have hp := (padicValInt_dvd_iff (r * (v + 1) - v) (z ^ (v + 1))).mp h
     have hval := hp.resolve_left (pow_ne_zero _ hz)
     rw [padicValInt, Int.natAbs_pow, padicValNat.pow] at hval
     apply (padicValInt_dvd_iff r z).mpr
     right
     rw [padicValInt]
     by_contra! hlt
-    have hm := Nat.mul_le_mul_left (v+1) (Nat.succ_le_of_lt hlt)
-    rw [Nat.mul_succ, Nat.mul_comm (v+1) r] at hm
+    have hm := Nat.mul_le_mul_left (v + 1) (Nat.succ_le_of_lt hlt)
+    rw [Nat.mul_succ, Nat.mul_comm (v + 1) r] at hm
     omega
 
 private theorem converse_counts (p r : ℕ) [Fact p.Prime]
     (hspec : IntegralSpectrum (adj S K))
     (hcount : ∀ g : G,
-      p^(r*(padicValNat p (Fintype.card G)+1) - padicValNat p (Fintype.card G)) ∣
-        endpointCount S (padicValNat p (Fintype.card G)+1) g) :
+      p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
+        endpointCount S (padicValNat p (Fintype.card G) + 1) g) :
     SpectrumDivisible (adj S K) p r := by
   let v := padicValNat p (Fintype.card G)
-  let m := v+1
-  let k := r*m-v
-  let d : ℤ := (p:ℤ)^k
+  let m := v + 1
+  let k := r * m - v
+  let d : ℤ := (p : ℤ) ^ k
   have hd : d ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
   have hdk : (d : K) ≠ 0 := Int.cast_ne_zero.mpr hd
-  have hEntries (x y : G) : d ∣ (endpointCount S m (x⁻¹*y) : ℤ) := by
+  have hEntries (x y : G) : d ∣ (endpointCount S m (x⁻¹ * y) : ℤ) := by
     dsimp [d, k, m, v]
-    exact_mod_cast (hcount (x⁻¹*y))
+    exact_mod_cast (hcount (x⁻¹ * y))
   classical
   let C : Matrix G G ℤ := fun x y => Classical.choose (hEntries x y)
   have hC : C.map (Int.castRingHom K) = (d : K)⁻¹ • adj S K ^ m := by
@@ -283,7 +284,7 @@ private theorem converse_counts (p r : ℕ) [Fact p.Prime]
     have hxy := Classical.choose_spec (hEntries x y)
     change (C x y : K) = (d : K)⁻¹ * (adj S K ^ m) x y
     rw [pow_eq_count, ← div_eq_inv_mul, eq_div_iff hdk]
-    have hc : (endpointCount S m (x⁻¹*y) : K) = (d : K) * (C x y : K) := by
+    have hc : (endpointCount S m (x⁻¹ * y) : K) = (d : K) * (C x y : K) := by
       exact_mod_cast hxy
     rw [hc, mul_comm]
   intro a ha
@@ -438,14 +439,14 @@ def tupleCount (m : ℕ) (g : G) : ℕ :=
   Fintype.card (EndpointTuples S m g)
 
 omit [Fintype G] [DecidableEq G] [DecidablePred (· ∈ S)] in
-private theorem wordProduct_succ {m : ℕ} (f : Fin (m+1) → S) :
+private theorem wordProduct_succ {m : ℕ} (f : Fin (m + 1) → S) :
     wordProduct S f = (f 0 : G) * wordProduct S (Fin.tail f) := by
   unfold wordProduct
   rw [List.ofFn_succ, List.prod_cons]
   rfl
 
 private def tupleSuccEquiv (m : ℕ) (g : G) :
-    EndpointTuples S (m+1) g ≃ Σ s : S, EndpointTuples S m ((s : G)⁻¹*g) where
+    EndpointTuples S (m + 1) g ≃ Σ s : S, EndpointTuples S m ((s : G)⁻¹ * g) where
   toFun f := ⟨f.val 0, ⟨Fin.tail f.val, by
     have h := f.property
     rw [wordProduct_succ] at h
@@ -461,7 +462,7 @@ private def tupleSuccEquiv (m : ℕ) (g : G) :
     rfl
 
 private theorem tupleCount_succ (m : ℕ) (g : G) :
-    tupleCount S (m+1) g = ∑ s : S, tupleCount S m ((s : G)⁻¹*g) := by
+    tupleCount S (m + 1) g = ∑ s : S, tupleCount S m ((s : G)⁻¹ * g) := by
   unfold tupleCount
   rw [Fintype.card_congr (tupleSuccEquiv S m g), Fintype.card_sigma]
 
@@ -495,7 +496,7 @@ private theorem tuple_eq_endpoint (m : ℕ) (g : G) :
     simp [eq_comm]
   | succ m ih =>
     rw [tupleCount_succ]
-    have h := pow_eq_count S ℕ (m+1) 1 g
+    have h := pow_eq_count S ℕ (m + 1) 1 g
     simp only [inv_one, one_mul, Nat.cast_id] at h
     rw [← h, pow_succ', Matrix.mul_apply]
     simp_rw [pow_eq_count, ← ih, Nat.cast_id]
@@ -503,26 +504,26 @@ private theorem tuple_eq_endpoint (m : ℕ) (g : G) :
       one_mul, ite_mul, zero_mul]
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
 
+include h1 hi hn in
 /-- With `v = v_p(|G|)`, prime-power spectral divisibility is detected by the
 ordered generator tuples of length `v + 1` at each endpoint. -/
-include h1 hi hn in
 theorem complex_cayley_iff (p r : ℕ) [Fact p.Prime] (_hr : 1 ≤ r)
     (hspec : IntegralSpectrum (adj S ℂ)) :
     SpectrumDivisible (adj S ℂ) p r ↔
-      ∀ g : G, p^(r*(padicValNat p (Fintype.card G)+1) - padicValNat p (Fintype.card G)) ∣
-        tupleCount S (padicValNat p (Fintype.card G)+1) g := by
+      ∀ g : G, p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
+        tupleCount S (padicValNat p (Fintype.card G) + 1) g := by
   simp only [tuple_eq_endpoint S h1 hi]
   exact ⟨forward_counts S h1 hi hn p r _ (Nat.succ_pos _),
     converse_counts S p r hspec⟩
 
+include h1 hi hn in
 /-- Exact common finite valuation additionally requires a nonzero integer
 adjacency determinant of valuation `r * |G|`. -/
-include h1 hi hn in
 theorem complex_cayley_equal_valuation_iff (p r : ℕ) [Fact p.Prime] (hr : 1 ≤ r)
     (hspec : IntegralSpectrum (adj S ℂ)) :
     FiniteEqualValuation (adj S ℂ) p r ↔
-      (∀ g : G, p^(r*(padicValNat p (Fintype.card G)+1)-padicValNat p (Fintype.card G)) ∣
-          tupleCount S (padicValNat p (Fintype.card G)+1) g) ∧
+      (∀ g : G, p ^ (r * (padicValNat p (Fintype.card G) + 1) - padicValNat p (Fintype.card G)) ∣
+          tupleCount S (padicValNat p (Fintype.card G) + 1) g) ∧
       (adj S ℤ).det ≠ 0 ∧ padicValInt p (adj S ℤ).det = r * Fintype.card G := by
   rw [determinant_valuation_iff S p r hspec, complex_cayley_iff S h1 hi hn p r hr hspec]
 
