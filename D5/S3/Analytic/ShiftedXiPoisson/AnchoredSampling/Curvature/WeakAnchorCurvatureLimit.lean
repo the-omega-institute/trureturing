@@ -7,6 +7,7 @@
    digest: A weak anchor weight gives fifth-root laws for curvature and depth. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeakOuterCurvatureLimit
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-! Fifth-root asymptotics of the capped Hessian near the pure outer boundary. -/
 
