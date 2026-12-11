@@ -46,6 +46,10 @@ $$\forall (V : Type) [\operatorname{Finite}\left(V\right)] (G : \operatorname{Si
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/YanResolution.exists_convex_punctured_cube_or_k23` (`✓ std3`). ∎
 
+*Resolves.* `Problems/yan-xie-huang-xu-2026-problem-5-2` (proved) by `D5/S3/Combinatorics/Graph/Distances/YanResolution.exists_convex_punctured_cube_or_k23`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"yan-xie-huang-xu-2026-problem-5-2","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/YanResolution.exists_convex_punctured_cube_or_k23","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Meilin Yan, Yan-Ting Xie, Zhaoman Huang, and Shou-Jun Xu (2026). *Modularity and hypercube characterizations for k-median graphs*. DOI: [10.48550/arXiv.2612.06800](https://doi.org/10.48550/arXiv.2612.06800). URL: <https://arxiv.org/abs/2612.06800v1>.

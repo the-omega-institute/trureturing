@@ -92,7 +92,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/YanRootedQuadrangle.existsU
 
 *Commentary.*
 
-In a connected graph with the same injective, distance-preserving labels, a root satisfying the quadrangle condition has a unique median with every pair of vertices, including repetitions. Rank descent gives existence. After translating the root label to the empty set, the three median distance equalities force the median label to be the intersection of the translated labels of the pair.
+In a graph with the same injective, distance-preserving labels, a root satisfying the quadrangle condition has a unique median with every pair of vertices, including repetitions. The root supplies a vertex, and distinct labels give positive distance and hence reachability, so the graph is connected. Rank descent gives existence. After translating the root label to the empty set, the three median distance equalities force the median label to be the intersection of the translated labels of the pair.
 
 **Theorem 1.8 (A convex cube face with one missing vertex).**
 

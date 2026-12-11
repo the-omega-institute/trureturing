@@ -197,7 +197,7 @@ theorem exists_convex_punctured_cube_or_k23 {V : Type*} [Finite V]
       intro hQuad
       apply hr
       intro x y _ _ _
-      exact YanModular.existsUnique_median_of_rootedQuadrangle hconn label hIso hQuad x y
+      exact YanModular.existsUnique_median_of_rootedQuadrangle label hIso hQuad x y
     obtain ⟨u, v, huv, hGood, hBad⟩ := YanRooted.exists_adj_good_bad_of_connected hconn
       (YanRooted.rootedQuadrangle_of_medico hμ) hBad
     exact Or.inl (YanHypercubeBridge.exists_convex_punctured_cube label hIso huv hGood hBad)

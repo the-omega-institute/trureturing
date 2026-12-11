@@ -75,7 +75,10 @@ internal sealed class YanResolutionDocument : IScribeDocumentDefinition
                         + "locate a three-coordinate face with exactly one missing offset. Translating the "
                         + "offsets identifies the other seven vertices with the punctured Boolean 3-cube "
                         + "and preserves the ambient convex image."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("yan-xie-huang-xu-2026-problem-5-2"),
+                    ResolutionKind.Proved))),
         []));
 
     private static Formula ObstructionStatement()

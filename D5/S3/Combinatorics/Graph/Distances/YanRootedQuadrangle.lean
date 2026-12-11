@@ -477,7 +477,7 @@ end
 section
 
 /-! A rooted quadrangle condition supplies the unique medians with that root
-in a connected graph with isometric cube labels. -/
+in a graph with isometric cube labels. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -571,11 +571,23 @@ private theorem exists_median_of_rank_step (hconn : G.Connected) {r : V}
     exact ⟨n, median_of_descending_step hconn hxz (by omega) hzy hn⟩
 
 /-- The quadrangle condition at one root gives a unique median for each triple
-containing that root. The graph and the coordinate type may be infinite. -/
-theorem existsUnique_median_of_rootedQuadrangle (hconn : G.Connected)
+containing that root. The root and the isometric labelling give connectedness.
+The graph and the coordinate type may be infinite. -/
+theorem existsUnique_median_of_rootedQuadrangle
     (label : V ↪ Finset α) (hIso : ∀ a b, G.dist a b = (label a ∆ label b).card)
     {r : V} (hQuad : RootedQuadrangle G r) (x y : V) :
     ∃! m, Median G r x y m := by
+  have hconn : G.Connected :=
+    { preconnected := by
+        intro a b
+        by_cases hab : a = b
+        · subst b
+          exact Reachable.rfl
+        · apply Reachable.of_dist_ne_zero
+          rw [hIso a b]
+          intro hZero
+          exact hab (label.injective (Finset.symmDiff_eq_empty.mp (Finset.card_eq_zero.mp hZero)))
+      nonempty := ⟨r⟩ }
   let shifted (v : V) := label r ∆ label v
   have hRank (v : V) : G.dist r v = (shifted v).card := hIso r v
   have hDist (a b : V) : G.dist a b = (shifted a ∆ shifted b).card := by

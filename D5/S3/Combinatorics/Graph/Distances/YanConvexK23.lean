@@ -143,9 +143,9 @@ private theorem induced_k24_of_extra_neighbor (hconn : G.Connected) {μ z : V}
         have h := same_rank_nonadj_of_medico hconn hμ ((rank_eq i).trans (rank_eq j).symm)
         simpa [f, completeBipartiteGraph_adj] using h
 
-/-- In a finite connected graph with a medico root and no induced K₂,₄,
+/-- In a connected graph with a medico root and no induced K₂,₄,
 every induced K₂,₃ has a vertex image closed under ambient intervals. -/
-theorem convex_range_of_induced_k23 [Finite V] (hconn : G.Connected)
+theorem convex_range_of_induced_k23 (hconn : G.Connected)
     {μ : V} (hμ : Medico G μ)
     (hNoK24 : ¬ (completeBipartiteGraph (Fin 2) (Fin 4)).IsIndContained G)
     (e : completeBipartiteGraph (Fin 2) (Fin 3) ↪g G) :

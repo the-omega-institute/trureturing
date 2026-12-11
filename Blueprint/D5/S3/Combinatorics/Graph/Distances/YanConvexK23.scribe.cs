@@ -21,7 +21,7 @@ internal sealed class YanConvexK23Document : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "Let G be a finite connected simple graph with a medico vertex and no induced K₂,₄. "
+                        "Let G be a connected simple graph with a medico vertex and no induced K₂,₄. "
                         + "For any induced embedding of K₂,₃, write S for its image. For all x and y in S, "
                         + "the shortest-path interval I_G(x,y) is contained in S. A vertex z lies in that interval "
                         + "exactly when "), Math(F.In(IntervalEquation())), Text(".")),

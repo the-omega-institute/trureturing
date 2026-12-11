@@ -86,9 +86,11 @@ internal sealed class YanRootedQuadrangleDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "In a connected graph with the same injective, distance-preserving labels, a root "
+                    "In a graph with the same injective, distance-preserving labels, a root "
                     + "satisfying the quadrangle condition has a unique median with every pair of vertices, "
-                    + "including repetitions. Rank descent gives existence. After translating the root label "
+                    + "including repetitions. The root supplies a vertex, and distinct labels give positive "
+                    + "distance and hence reachability, so the graph is connected. Rank descent gives "
+                    + "existence. After translating the root label "
                     + "to the empty set, the three median distance equalities force the median label to be "
                     + "the intersection of the translated labels of the pair."))),
                 DescribeRole.Theorem),
