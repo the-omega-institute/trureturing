@@ -4,15 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Pairing a point of Q(lam) with its image under an embedding sigma of Q(lam) into a field L, with y = sigma(lam), and moving both by the mirror-line step whose branch is chosen by the real coordinate, a hitting orbit keeps the second coordinate in every set U that contains 1 and 2 and is mapped into itself by h s = s / y + 2 and by c s = 2 / (s + 1), until it hits; so if, for every positive rational x, some step of the paired orbit of (lam x, y x) that is not preceded by the pair (2, 2) has its second coordinate outside U, the rational starts that reach 1 or 2 are exactly those of the trivial list; for L = C and U in the closed right half-plane it suffices that at some such step the second coordinate, moved by the corner steps s -> y (s - 2) until the real coordinate first returns to at most 2, lies outside the closed unit disc about 1. -/
+   digest: Pairing a point of Q(lam) with its image under an embedding sigma of Q(lam) into a field L, with y = sigma(lam), and moving both by the mirror-line step whose branch is chosen by the real coordinate, a hitting orbit keeps the second coordinate in every set U that contains 1 and 2 and is mapped into itself by h s = s / y + 2 and by c s = 2 / (s + 1), until it hits; so if, for every positive rational x, some step of the paired orbit of (lam x, y x) that is not preceded by the pair (2, 2) has its second coordinate outside U, the rational starts that reach 1 or 2 are exactly those of the trivial list; for L = C and U in the closed right half-plane it suffices that at some such step, if and when the real coordinate under the corner steps first returns to a value at most 2, the second coordinate, moved by as many corner steps s -> y (s - 2), lies outside the closed unit disc about 1. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
 
 /-!
 The mirror-line reading `mirrorStep lam` of `MirrorLineAddress` sends `t > 2` to `lam * (t - 2)`
@@ -32,9 +29,10 @@ criterion `mirrorStep_hits_iff_of_pairStep`, which checks the paired orbit of `(
 for every positive rational `x`.
 
 `mirrorStep_hits_iff_of_firstReturn` takes `L = ℂ` and `U` in the closed right half-plane. At a
-step of the paired orbit it moves both coordinates by corner steps until the real coordinate first
-returns to at most `2`; if the second coordinate `w` is then outside the closed unit disc about
-`1`, the central step sends it to `2 / w - 1`, which has negative real part, so it is not in `U`.
+step of the paired orbit it moves both coordinates by corner steps. If and when the real
+coordinate first returns to a value at most `2`, the condition asks that the second coordinate `w`
+then be outside the closed unit disc about `1`; the central step sends such a `w` to `2 / w - 1`,
+which has negative real part, so it is not in `U`.
 -/
 
 noncomputable section
@@ -288,8 +286,9 @@ private theorem iterate_ne_of_firstReturnOutside {lam : ℝ} (σ : ℚ⟮lam⟯ 
     rw [map_sub, map_div₀, map_ofNat, map_one] at h0
     linarith [re_central_neg hw]
 
-/-- When the real coordinate first returns to at most `2`, the second coordinate, moved along by
-the same corner steps, lies outside the closed unit disc about `1`. -/
+/-- If and when the real coordinate, moved by corner steps, first returns to a value at most `2`,
+the second coordinate, moved along by the same corner steps, lies outside the closed unit disc
+about `1`. -/
 def FirstReturnOutside (lam : ℝ) (y : ℂ) (p : ℝ × ℂ) : Prop :=
   ∀ j : ℕ, (∀ i < j, 2 < (fun u : ℝ => lam * (u - 2))^[i] p.1) →
     (fun u : ℝ => lam * (u - 2))^[j] p.1 ≤ 2 →
