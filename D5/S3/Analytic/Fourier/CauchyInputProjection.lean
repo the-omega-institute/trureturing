@@ -6,6 +6,7 @@
    utility: none
    digest: A common polynomial input projection for Cauchy kernel restrictions. -/
 
+import D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
 import D5.S3.Quantum.Analysis.Wigner.IntegralKernelGram
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
@@ -188,6 +189,7 @@ private theorem row_error {n m : ℕ} {a : ℝ} (ha : 0 < a)
     rw [← dist_eq_norm, U.dist_starProjection_eq_infDist, ← dist_eq_norm]
     exact Metric.infDist_le_dist_of_mem hp : ‖r - U.starProjection r‖ ≤ ‖r - p‖).trans herr
 
+open D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem in
 private theorem residual_le {U : Submodule ℂ Input} [U.HasOrthogonalProjection]
     (K : ℝ × ℝ → ℂ) (hK : MemLp K 2 (volume.prod volume))
     (c : ℝ)
@@ -205,24 +207,8 @@ private theorem residual_le {U : Submodule ℂ Input} [U.HasOrthogonalProjection
   let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by simp⟩
   let : SecondCountableTopology Input := Lp.SecondCountableTopology
   have hs : w.Countable := by
-    apply (HereditarilyLindelofSpace.isLindelof w).countable_of_isDiscrete
-    refine isDiscrete_iff_forall_mem_exists_isOpen.mpr fun x hx =>
-      ⟨Metric.ball x 1, Metric.isOpen_ball, ?_⟩
-    ext y
-    simp only [mem_inter_iff, mem_singleton_iff]
-    refine ⟨fun ⟨hyball, hy⟩ => ?_, fun h => h.symm ▸ ⟨Metric.mem_ball_self one_pos, hx⟩⟩
-    by_contra hyx
-    have hxy : x ≠ y := Ne.symm hyx
-    have hor := b.orthonormal
-    rw [hb] at hor
-    have hi : ⟪x, y⟫_ℂ = 0 := hor.2 (show (⟨x, hx⟩ : w) ≠ ⟨y, hy⟩ from
-      fun h => hxy (congrArg Subtype.val h))
-    have hnx : ‖x‖ = 1 := hor.1 ⟨x, hx⟩
-    have hny : ‖y‖ = 1 := hor.1 ⟨y, hy⟩
-    have he : ‖x - y‖ ^ 2 = 2 := by rw [norm_sub_sq (𝕜 := ℂ), hi, hnx, hny]; norm_num
-    have hlt : ‖x - y‖ < 1 := by
-      simpa only [Metric.mem_ball, dist_comm y x, dist_eq_norm] using hyball
-    nlinarith [norm_nonneg (x - y)]
+    apply CountableBasisPort.countable_of_orthonormal (𝕜 := ℂ)
+    exact hb ▸ b.orthonormal
   let : Countable w := hs.to_subtype
   let A := integralKernelOp volume K hK
   let R : Input →L[ℂ] Input := 1 - U.starProjection
@@ -269,8 +255,8 @@ theorem cauchy_input_projection {n : ℕ} (m : ℕ) {a : ℝ} (ha : 0 < a)
     let U := polynomialSpace m cell center hmeas hwidth
     let J := U.starProjection
     Cardinal.toNat (LinearMap.rank J.toLinearMap) ≤ m * n ∧
-    ∀ (output : Set ℝ), MeasurableSet output →
-      ∀ (hK : MemLp (restrictedKernel a (Icc lo hi) output) 2 (volume.prod volume)),
+    ∀ (output : Set ℝ)
+      (hK : MemLp (restrictedKernel a (Icc lo hi) output) 2 (volume.prod volume)),
       let L := integralKernelOp volume _ hK
       let hL : IsHilbertSchmidt L := integralKernelOp_hilbertSchmidt volume _ hK
       let hR : IsHilbertSchmidt (L * (1 - J)) := isHilbertSchmidt_mul_right hL
@@ -283,7 +269,7 @@ theorem cauchy_input_projection {n : ℕ} (m : ℕ) {a : ℝ} (ha : 0 < a)
     change Set.finrank ℂ (range (basisMonomial (m := m) cell center hmeas hwidth)) ≤ m * n
     simpa only [Fintype.card_prod, Fintype.card_fin, Nat.mul_comm] using
       (finrank_range_le_card (R := ℂ) (basisMonomial (m := m) cell center hmeas hwidth))
-  · intro output _ hK
+  · intro output hK
     have he := residual_le _ hK ((1 / 2 : ℝ) ^ m)
       (row_error (m := m) ha cell center hmeas hwidth hcover hdisjoint)
     rwa [← pow_mul, Nat.mul_comm, pow_mul, show (1 / 2 : ℝ) ^ 2 = 1 / 4 by norm_num] at he

@@ -41,8 +41,8 @@ def rankLaw (V : Realization signature) : Prop :=
     let U := polynomialSpace m cell center hmeas hwidth
     let J := U.starProjection
     Cardinal.toNat (V.readout () () J.toLinearMap) ≤ m * n ∧
-    ∀ (output : Set ℝ), MeasurableSet output →
-      ∀ (hK : MemLp (restrictedKernel a (Icc lo hi) output) 2 (volume.prod volume)),
+    ∀ (output : Set ℝ)
+      (hK : MemLp (restrictedKernel a (Icc lo hi) output) 2 (volume.prod volume)),
       let L := integralKernelOp volume _ hK
       let hL : IsHilbertSchmidt L := integralKernelOp_hilbertSchmidt volume _ hK
       let hR : IsHilbertSchmidt (L * (1 - J)) := isHilbertSchmidt_mul_right hL
