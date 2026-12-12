@@ -6,7 +6,6 @@
    utility: none
    digest: Gives the sharp induced-edge count and classifies every maximizing vertex set in a power of a cycle. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerReduction
 import D5.S3.Combinatorics.Graph.Walks.MatchingCliqueCycle
 import D5.S3.Combinatorics.Graph.WellCoveredPowerCliqueProduct
@@ -32,10 +31,6 @@ namespace CyclePowerClassification
 open SimpleGraph
 open WellCoveredPowerCliqueProduct (cycleMetric metricPower power)
 open D5.S3.Combinatorics.Graph.ZeroForcing.GridPowerZeroForcingRefutation (graphPower)
-
-open private adj_iff_offset edgeCount_le_mul_card edgeCount_lt_interval_bound
-  exists_isCyclicInterval_card isCyclicInterval_of_compl val_sub_eq_ite from
-  D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerReduction
 
 open scoped BigOperators
 

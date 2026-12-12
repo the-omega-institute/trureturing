@@ -1,4 +1,3 @@
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerClassification
 import Reg.D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerReduction
 import LeanInformationAuditInterface.Contract.Registration
@@ -14,8 +13,9 @@ open _root_.CyclePowerClassification
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
-open private CycleParameters countSignature countActual countIntervention count_dependence
-  intervalSeven intervalSeven_count from Reg.D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerReduction
+open _root_.Reg.D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerClassification
+  (CycleParameters countSignature countActual countIntervention count_dependence
+    intervalSeven intervalSeven_count)
 
 noncomputable section
 

@@ -336,7 +336,7 @@ private theorem edgeCount_le_of_copy {m n r s : ℕ} {U : Finset (Fin m)} {W : F
   exact Fintype.card_le_of_embedding f.mapEdgeSet
 
 /-- Adjacency in terms of the forward offset from `x` to `y`. -/
-private theorem adj_iff_offset {n s : ℕ} (x y : Fin n) :
+theorem adj_iff_offset {n s : ℕ} (x y : Fin n) :
     (metricPower n s).Adj x y ↔
       0 < (y - x).val ∧ ((y - x).val ≤ s ∨ n ≤ (y - x).val + s) := by
   change (x ≠ y ∧ min (Nat.dist x.val y.val) (n - Nat.dist x.val y.val) ≤ s) ↔ _
@@ -487,7 +487,7 @@ private theorem twice_mul_card_eq_edgeCount_add_cutEdgeCount {n s : ℕ} (h : 2 
       change _ = 2 * I.edgeFinset.card + cutEdgeCount n s U
       rw [Finset.sum_add_distrib, I.sum_degrees_eq_twice_card_edges, hCut]
 
-private theorem edgeCount_le_mul_card {n s : ℕ} (h : 2 * s < n) (U : Finset (Fin n)) :
+theorem edgeCount_le_mul_card {n s : ℕ} (h : 2 * s < n) (U : Finset (Fin n)) :
     edgeCount n s U ≤ s * U.card := by
   have hCount := twice_mul_card_eq_edgeCount_add_cutEdgeCount h U
   omega
@@ -541,7 +541,7 @@ private theorem isCyclicInterval_iff_exists_add {n : ℕ} [NeZero n] (U : Finset
     refine Or.inr ⟨a, fun x => ?_⟩
     simpa only [add_comm a (x - a), sub_add_cancel] using ha (x - a)
 
-private theorem val_sub_eq_ite {n : ℕ} (x y : Fin n) :
+theorem val_sub_eq_ite {n : ℕ} (x y : Fin n) :
     (x - y).val = if y.val ≤ x.val then x.val - y.val else n + x.val - y.val := by
   by_cases h : y.val ≤ x.val
   · rw [ite_eq_left h]
@@ -596,7 +596,7 @@ private theorem isCyclicInterval_iff_exists_oddBaseInterval {n : ℕ} [NeZero n]
     simpa only [← hb] using hi
 
 /-- Every allowable size has a cyclic interval, including size zero on the empty cycle. -/
-private theorem exists_isCyclicInterval_card {n k : ℕ} (hk : k ≤ n) :
+theorem exists_isCyclicInterval_card {n k : ℕ} (hk : k ≤ n) :
     ∃ U : Finset (Fin n), U.card = k ∧ IsCyclicInterval U := by
   by_cases hzero : k = 0
   · subst k
@@ -673,7 +673,7 @@ private theorem isCyclicInterval_of_betweenClosed {n : ℕ} (U : Finset (Fin n))
     split <;> omega
   · exact Or.inl (Finset.not_nonempty_iff_eq_empty.mp hU)
 
-private theorem isCyclicInterval_of_compl {n : ℕ} (U : Finset (Fin n))
+theorem isCyclicInterval_of_compl {n : ℕ} (U : Finset (Fin n))
     (h : IsCyclicInterval Uᶜ) : IsCyclicInterval U := by
   classical
   have hsum : U.card + Uᶜ.card = n := by
@@ -974,7 +974,7 @@ private theorem strict_deficit_of_alternating {s n : ℕ} (hs : 0 < s) (hn : 2 *
         exists_delete_vertex hs hn' U hU hUc q
       exact (ih (n - 1) (by omega) (by omega) V hV hVc hAltV).trans_le hdeficit
 
-private theorem edgeCount_lt_interval_bound {n s : ℕ} (hs : 0 < s) (hn : 2 * s + 3 ≤ n)
+theorem edgeCount_lt_interval_bound {n s : ℕ} (hs : 0 < s) (hn : 2 * s + 3 ≤ n)
     (U : Finset (Fin n)) (hU : s + 1 ≤ U.card) (hUc : s + 1 ≤ Uᶜ.card)
     (hinterval : ¬ IsCyclicInterval U) :
     edgeCount n s U < s * U.card - (s + 1).choose 2 := by

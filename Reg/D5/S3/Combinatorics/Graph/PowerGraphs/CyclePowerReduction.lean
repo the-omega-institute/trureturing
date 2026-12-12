@@ -16,18 +16,18 @@ open LeanInformationAudit
 
 noncomputable section
 
-private abbrev CycleParameters : Type := Σ _ : ℕ, ℕ
+abbrev CycleParameters : Type := Σ _ : ℕ, ℕ
 
-private abbrev countSignature : Signature :=
+abbrev countSignature : Signature :=
   signature CycleParameters (fun p => Finset (Fin p.1)) (fun _ => ℕ)
 
-private def countActual : Realization countSignature :=
+def countActual : Realization countSignature :=
   realize countSignature (fun _ p U => edgeCount p.1 p.2 U) (fun e => nomatch e)
 
-private def countIntervention : Realization countSignature :=
+def countIntervention : Realization countSignature :=
   realize countSignature (fun _ _ _ => 4) (fun e => nomatch e)
 
-private abbrev intervalSeven : Finset (Fin 7) := {0, 1, 2}
+abbrev intervalSeven : Finset (Fin 7) := {0, 1, 2}
 
 private abbrev scatteredSeven : Finset (Fin 7) := {0, 1, 4}
 
@@ -37,7 +37,7 @@ private theorem intervalSeven_isClique :
   exact (by decide : ∀ a b : Fin 7, a ∈ intervalSeven → b ∈ intervalSeven →
     a ≠ b → (metricPower 7 2).Adj a b) x y hx hy hxy
 
-private theorem intervalSeven_count : edgeCount 7 2 intervalSeven = 3 :=
+theorem intervalSeven_count : edgeCount 7 2 intervalSeven = 3 :=
   (edgeCount_eq_choose_two_iff 7 2 intervalSeven).2 intervalSeven_isClique
 
 private theorem scatteredSeven_not_interval : ¬ IsCyclicInterval scatteredSeven := by
@@ -48,7 +48,7 @@ private theorem scatteredSeven_compl_card : 3 ≤ scatteredSevenᶜ.card := by
   rw [Finset.card_compl, Fintype.card_fin]
   decide
 
-private theorem count_dependence : ObservationalDependence countSignature countActual := by
+theorem count_dependence : ObservationalDependence countSignature countActual := by
   intro _
   refine ⟨⟨7, 2⟩, intervalSeven, scatteredSeven, ?_⟩
   change edgeCount 7 2 intervalSeven ≠ edgeCount 7 2 scatteredSeven
