@@ -167,6 +167,11 @@ private theorem extend_restrict (G : QuantumPortGraph E) {K : Set E} {e : E}
     simpa only [extendRecord,dif_pos hd] using cast_apply hd
   · simp [extendRecord,hd]
 
+-- This alias makes the existing frozen proof available to recorded-path consumers.
+namespace RecordExtension
+export FiniteCausalScheduleProtocol (extend_restrict)
+end RecordExtension
+
 /-- Every fixed event-indexed outcome record is realized by the compiler's corresponding
 observed branch, with exactly the original full joint cut matrix. -/
 private theorem compiled_branch_contains (G : QuantumPortGraph E) {K L : Set E}
