@@ -165,7 +165,8 @@ private def triangleSphereCoordinates (i : Triangle K B) : Sphere (FaceIndex V i
 /-- The basepoint is the image of the collapsed boundary in standard sphere coordinates. -/
 def sphereBase (i : Triangle K B) : StdSphere 2 := triangleSphereCoordinates i south
 
-private def triangleBoundarySphere (i : Triangle K B) :
+/-- The boundary quotient in the exact coordinates used by the wedge presentation. -/
+def triangleBoundarySphere (i : Triangle K B) :
     Quotient (faceBoundarySetoid i.val) ≃ₜ StdSphere 2 :=
   (ambientBoundaryHomeomorph i.val (triangle_card_ge_two i)).trans (triangleSphereCoordinates i)
 
@@ -178,7 +179,8 @@ private theorem sphereChart_eq_iff (i : Triangle K B) (x y : AmbientFace i.val) 
     sphereChart i x = sphereChart i y ↔ x = y ∨ (faceBoundary i.val x ∧ faceBoundary i.val y) :=
   (triangleBoundarySphere i).injective.eq_iff.trans Quotient.eq
 
-private theorem sphereChart_base_iff (i : Triangle K B) (x : AmbientFace i.val) :
+/-- The triangle chart takes the basepoint value precisely on the boundary. -/
+theorem sphereChart_base_iff (i : Triangle K B) (x : AmbientFace i.val) :
     sphereChart i x = sphereBase i ↔ faceBoundary i.val x := by
   change triangleSphereCoordinates i (psi ((faceCoordinateHomeomorph i.val).symm x)) =
     triangleSphereCoordinates i south ↔ _
