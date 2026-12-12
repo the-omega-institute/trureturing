@@ -930,3 +930,67 @@ theorem literal_stripes_exclude
     exact (mul_eq_zero.mp Q).resolve_left (hs 2)
 end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes
 #print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes.literal_stripes_exclude
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.StripeInvariant
+theorem phasePressure (z e : ℂ) (k d : ℝ)
+    (h : e*z^2 = ((k*d*Complex.normSq z : ℝ):ℂ)) :
+    e.im*Complex.normSq z = -2*k*d*z.re*z.im := by
+  have hz : z≠0 ∨ z=0 := ne_or_eq z 0
+  rcases hz with hn | rfl
+  · have H : e*(Complex.normSq z : ℂ)^2 =
+      ((k*d*Complex.normSq z : ℝ):ℂ)*(star z)^2 := by
+      calc
+        _ = (e*z^2)*(star z)^2 := by
+          rw [←Complex.mul_conj]
+          simp only [Complex.star_def]
+          ring
+        _ = _ := by rw [h]
+    have hi := congrArg Complex.im H
+    simp only [pow_two,Complex.mul_im,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+      Complex.star_def,Complex.conj_re,Complex.conj_im] at hi
+    apply (mul_right_cancel₀ (ne_of_gt (Complex.normSq_pos.mpr hn)))
+    linear_combination hi
+  · simp [Complex.normSq_apply]
+
+theorem crossRealsCannotAllZero (a b c : ℝ) (ha : 0<a) (hb : 0<b) (hc : 0<c)
+    (h0 : b*c-a*(b+c)=0) (h1 : a*c-b*(a+c)=0) (_h2 : a*b-c*(a+b)=0) : False := by
+  have hab := mul_pos ha hb
+  have hac := mul_pos ha hc
+  have hbc := mul_pos hb hc
+  nlinarith
+
+/-- Clear the one nonzero imaginary constant from the signed degenerate A sum. -/
+theorem reciprocalCrossInvariant (u v w A B C k : ℝ) (hk : k≠0)
+    (ha : A*u=k) (hb : B*v=k) (hc : C*w=k) (hs : u+v+w=0) :
+    A*B+A*C+B*C=0 := by
+  apply (mul_left_cancel₀ hk)
+  linear_combination (A*B*C)*hs-(B*C)*ha-(A*C)*hb-(A*B)*hc
+
+theorem constantStripes (d e z t u : ℂ) (k : ℝ) (hz : z≠0)
+    (a0 : d*(z*star z)=t) (a1 : d*(z*star z)=star t)
+    (b0 : e*(z*star z)=u) (b1 : e*(z*star z)=star u)
+    (h : u=(k:ℂ)*star t) : d.im=0 ∧ e.im=0 ∧ e=(k:ℂ)*d := by
+  have hN : z*star z≠0 := mul_ne_zero hz (by simpa using hz)
+  have T : t=star t := a0.symm.trans a1
+  have U : u=star u := b0.symm.trans b1
+  have RN : star (z*star z)=z*star z := by simp [mul_comm]
+  have canc (p w : ℂ) (hp : p*(z*star z)=w) (hw : w=star w) : p.im=0 := by
+    have pe : p=star p := by
+      apply mul_right_cancel₀ hN
+      calc
+        p*(z*star z)=w := hp
+        _=star w := hw
+        _=star (p*(z*star z)) := congrArg star hp.symm
+        _=star p*(z*star z) := by rw [star_mul,RN,mul_comm]
+    have he := congrArg Complex.im pe
+    simp only [Complex.star_def,Complex.conj_im] at he
+    linarith
+  refine ⟨canc d t a0 T,canc e u b0 U,?_⟩
+  apply mul_right_cancel₀ hN
+  rw [b0,h,← T,← a0,mul_assoc]
+
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.StripeInvariant
+#print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.StripeInvariant.phasePressure
+#print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.StripeInvariant.crossRealsCannotAllZero
+#print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.StripeInvariant.reciprocalCrossInvariant
+#print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.StripeInvariant.constantStripes

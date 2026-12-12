@@ -13,5 +13,8 @@ internal sealed class BipartiteResidualEliminationDocument : IScribeDocumentDefi
                 Blocks(Paragraph(Text("The raw transport identity and sector-field division derive the conjugate equations without a separate assumed flip. The signed-plus crossing and nontrivial sector-field hypotheses remain explicit."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-literal-stripes-supply-real-loops"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BipartiteResidualElimination.Stripes.literal_stripes_exclude"),
                 H("An even crossing stripe supplies the residual real-loop test"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For the literal crossing row or column stripe, one overlap product is real and the actual conjugate relation propagates realness to both loop families. The explicit scaled profile input remains a hypothesis."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("For the literal crossing row or column stripe, one overlap product is real and the actual conjugate relation propagates realness to both loop families. The explicit scaled profile input remains a hypothesis."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-stripe-imaginary-pressure-invariant"), DeclarationHandle.Create("D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.StripeInvariant.phasePressure"),
+                H("Literal stripe pressure reduces the crossing restriction to a real equation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Exact scalar pressure and reciprocal cancellation are native. The geometric collinearity input, rational resultant and complete sixteen-orientation composition are written under the supplied strict transport chart."))), DescribeRole.Theorem))));
 }
