@@ -10,7 +10,7 @@
  admission_basis: escape-witness
  Direct frozen dependencies:
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
-   statement_id: sha256:c9478a130bc76690784b237a71c62a0fa0486525b4f80c114104423502217de6
+   statement_id: sha256:58487ee5203a70926b2827aa43813876104d96feb8a5d42f148fd474498c3b8e
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/WitnessCertificate
    statement_id: sha256:17ef158ba4c8c6ef692b31a78c3c763257d585498820f0e893c7735f4e0c2487
  proof_shape and live content
