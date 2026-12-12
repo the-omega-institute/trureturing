@@ -120,6 +120,8 @@ existing `Preregister: <exact target>` and `Research unit: <exact target>` title
 and the relevant research workflow's body fields.
 [Research workflow](../skills/autonomous-research/SKILL.md#3-preregister-probes-and-choose-one-unit)
 
+When preparing a research assignment, use the brief for the work being assigned. [Probe brief](probe-brief.md) · [Implementation brief](implementation-brief.md) · [Deposit brief](deposit-brief.md)
+
 Start with provenance and identify the affected path, declaration or workflow.
 For a bug, include the commit, environment, smallest reproducing command or input,
 expected behavior and observed output or exit code. For a mathematical mismatch,
@@ -533,6 +535,8 @@ Run the installed suite from the repository root so its coverage test reads this
 ```sh
 make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj
 ```
+
+After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
 
 ### Choose focused checks
 

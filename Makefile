@@ -768,3 +768,16 @@ clean-lanes:
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.' >/dev/null || :; \
 	exit "$$status"
 endif
+
+.PHONY: deposit-evidence-table
+deposit-evidence-table: export DEPOSIT_EVIDENCE_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
+deposit-evidence-table: export DEPOSIT_EVIDENCE_MODULE := $(value MODULE)
+deposit-evidence-table:
+	@table=$$(mise -C Meta/deposit-evidence-table exec http:trureturing-deposit-table -- /usr/bin/which trureturing-deposit-table) && mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" "$$table" "$$DEPOSIT_EVIDENCE_TREE" "$$DEPOSIT_EVIDENCE_MODULE"
+
+.PHONY: deposit-proof-edges
+deposit-proof-edges: export PROOF_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
+deposit-proof-edges: export PROOF_MODULE := $(value MODULE)
+deposit-proof-edges: export PROOF_JSON := $(value OUT_JSON)
+deposit-proof-edges:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"

@@ -1,0 +1,17 @@
+# Scribe source aa5b303b7f561ba3423ccaa63c9d6d8be7750968
+[tools."http:trureturing-scribe-review-briefs"]
+version = "0.1.0-alpha.1.pr.126"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-review-briefs".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-review-briefs-v0.1.0-alpha.1.pr.126/trureturing-scribe-review-briefs-linux-aarch64.tar.gz"
+checksum = "sha256:b3d80612552f1c01898a163f7113d93644d21aade2a4cfdf6bc6735175391743"
+
+[tools."http:trureturing-scribe-review-briefs".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-review-briefs-v0.1.0-alpha.1.pr.126/trureturing-scribe-review-briefs-linux-x86_64.tar.gz"
+checksum = "sha256:3d2fbbec76978303e631d460e762e1f447e2f992935928019884a2da96aa9bc9"
+
+[tools."http:trureturing-scribe-review-briefs".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-review-briefs-v0.1.0-alpha.1.pr.126/trureturing-scribe-review-briefs-macos-aarch64.tar.gz"
+checksum = "sha256:77d877ff253d5ed2ccc884191df3bac94d2b34b41adba6c55dfd87ecb114ac43"
