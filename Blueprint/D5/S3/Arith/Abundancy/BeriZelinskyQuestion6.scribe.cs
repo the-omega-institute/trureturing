@@ -27,7 +27,7 @@ internal sealed class BeriZelinskyQuestion6Document : IScribeDocumentDefinition
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("For every natural q, ksFactor(q) is "
                     + "eulerFactor(q)+1/q^2, with real arithmetic. For a prime q "
-                    + "this is the factor in Beri and Zelinsky's definition of KS."))),
+                    + "this is the factor in the corrected interpretation of KS, using the per-prime factor in the proof of Theorem 3."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("weight"),
                 DeclarationHandle.Create(Prefix + "weight"),
@@ -92,7 +92,7 @@ internal sealed class BeriZelinskyQuestion6Document : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "KS"),
                 H("The KS threshold at two"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("For every natural n, KS(n) is the least "
+                Blocks(Paragraph(Text("Under this interpretation, for every natural n, KS(n) is the least "
                     + "positive natural k such that ksProduct(n,k)>2. The larger "
                     + "factors guarantee existence and KS(n)<=a(n). The strict "
                     + "inequality defining the crossing is part of the definition."))),

@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.ksFactor`
 
 *Commentary.*
 
-For every natural q, ksFactor(q) is eulerFactor(q)+1/q^2, with real arithmetic. For a prime q this is the factor in Beri and Zelinsky's definition of KS.
+For every natural q, ksFactor(q) is eulerFactor(q)+1/q^2, with real arithmetic. For a prime q this is the factor in the corrected interpretation of KS, using the per-prime factor in the proof of Theorem 3.
 
 **Definition 1.2 (The logarithmic Euler weight).**
 
@@ -104,7 +104,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.KS`
 
 *Commentary.*
 
-For every natural n, KS(n) is the least positive natural k such that ksProduct(n,k)>2. The larger factors guarantee existence and KS(n)<=a(n). The strict inequality defining the crossing is part of the definition.
+Under this interpretation, for every natural n, KS(n) is the least positive natural k such that ksProduct(n,k)>2. The larger factors guarantee existence and KS(n)<=a(n). The strict inequality defining the crossing is part of the definition.
 
 **Theorem 1.9 (The terminal prime has the alpha power scale).**
 
