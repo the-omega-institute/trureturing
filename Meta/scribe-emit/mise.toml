@@ -2,7 +2,7 @@
 [tools."http:trureturing-scribe"]
 version = "selection-lifetime-40ef0df6d560"
 url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-selection-lifetime-v0.1.0-alpha.2.pr.180/trureturing-scribe.tar.gz"
-checksum = "sha256:9d43a131c62aa251fbbf604eaadf707a429d1edde9f754dc1240a8bbba1ee188"
+checksum = "sha256:d31e2db442e8ecc33986acf792c7bec10165facb1228d592901414ab5ecec223"
 format = "tar.gz"
 strip_components = 1
 bin_path = "bin"
