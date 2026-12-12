@@ -30,11 +30,13 @@ four. Kim and Park prove the upper bounds and eventual strict increase
 of both sequences in Theorems 1.2–1.3.
 [Kim and Park, arXiv:2612.15972v1](https://arxiv.org/abs/2612.15972v1)
 
-## Verified locators
+## Verified locator
 
 - Section 3, printed and PDF p. 4, defines the signed isomorphism classes and
   the flips that generate the equivalence.
 - Section 4, printed and PDF p. 6, defines the connected-tree and forest counts.
 - Lemma 4.3 and Question 4.5 are on printed and PDF p. 7. Table 1 is on p. 8.
+- DOI [10.48550/arXiv.2106.12788](https://doi.org/10.48550/arXiv.2106.12788)
+- [Versioned arXiv abstract](https://arxiv.org/abs/2106.12788v1)
 - [Versioned PDF](https://arxiv.org/pdf/2106.12788v1)
 - PDF SHA-256 `b60f50e4a632fc0e9aa4207501b4b29166aa54a7b2b619fadaa009e468db093d`.
