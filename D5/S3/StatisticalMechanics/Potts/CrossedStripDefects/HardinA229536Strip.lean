@@ -13,7 +13,7 @@ Row: proof_shape=bind-only; consumers=result
 horizontal: proof_shape=bind-only; consumers=result
 between: proof_shape=bind-only; consumers=result
 Valid: proof_shape=bind-only; consumers=result
-decidableValid: proof_shape=bind-only; consumers=result
+decidableValid: proof_shape=bind-only; consumers=finite_certificate._proof_2
 cl: proof_shape=bind-only; consumers=result
 T: proof_shape=bind-only; consumers=result
 initial: proof_shape=bind-only; consumers=result
