@@ -200,6 +200,31 @@ def rowScaledRectangle (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
         change 1 * ((b 1 : ℝ) - a 1) ≤ scale (z 0) * 1 - a 1
         simpa only [one_mul, mul_one, sub_le_sub_iff_right] using hscale (z 0)
 
+/-- Non-basepoint values require both coordinates to lie strictly between
+the corresponding edges in the scaled coordinates. -/
+theorem rowScaledRectangle_of_ne_base (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
+    (scale : C(I, ℝ)) (hscale : ∀ r, (b 1 : ℝ) ≤ scale r)
+    (p : GenLoop (Fin 2) X x) (z : I^(Fin 2))
+    (hz : rowScaledRectangle a b hab scale hscale p z ≠ x) :
+    a 0 < z 0 ∧ z 0 < b 0 ∧
+      (a 1 : ℝ) < scale (z 0) * (z 1 : ℝ) ∧ scale (z 0) * (z 1 : ℝ) < b 1 := by
+  have hnb : rowCoordinates a b (scale (z 0)) z ∉ Cube.boundary (Fin 2) :=
+    fun h => hz (GenLoop.boundary p _ h)
+  have h₀ : ¬ (z 0 ≤ a 0 ∨ b 0 ≤ z 0) := fun h =>
+    hnb ⟨0, rectangleCoordinates_edge a b hab z 0 h⟩
+  have hpos : 0 < (b 1 : ℝ) - a 1 := sub_pos.mpr (hab 1)
+  refine ⟨lt_of_not_ge (fun h => h₀ (Or.inl h)), lt_of_not_ge (fun h => h₀ (Or.inr h)),
+    lt_of_not_ge ?_, lt_of_not_ge ?_⟩
+  · intro h
+    apply hnb
+    refine ⟨1, Or.inl ?_⟩
+    exact projIcc_of_le_left zero_le_one
+      (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hpos.le)
+  · intro h
+    apply hnb
+    refine ⟨1, Or.inr ?_⟩
+    exact projIcc_of_right_le zero_le_one ((le_div_iff₀ hpos).mpr (by linarith))
+
 /-- Unit row scale gives the original compression at every point. -/
 theorem rowScaledRectangle_one (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
     (h : ∀ r : I, (b 1 : ℝ) ≤ (ContinuousMap.const I (1 : ℝ)) r)
@@ -413,6 +438,102 @@ def disjointMotion {J : Type*} [Finite J]
     rw [GenLoop.boundary p _ hz]
     exact disjointValue_base (fun j => ((H j).eq_fst t hz).trans
       (GenLoop.boundary (p₀ j) _ hz))
+
+private def intervalPath (a b : I) : Path a b where
+  toFun t := ⟨(1 - (t : ℝ)) * a + (t : ℝ) * b,
+    convex_Icc 0 1 a.2 b.2 (sub_nonneg.mpr t.2.2) t.2.1 (by ring)⟩
+  continuous_toFun := Continuous.subtype_mk (by fun_prop) _
+  source' := Subtype.ext (by simp)
+  target' := Subtype.ext (by simp)
+
+open GenLoop (toLoop fromLoop)
+
+/-- Restrict a based square map to a vertical strip whose two vertical
+edges already take the basepoint value. -/
+def restrictStrip (p : GenLoop (Fin 2) X x) (a b : I)
+    (ha : toLoop 0 p a = GenLoop.const) (hb : toLoop 0 p b = GenLoop.const) :
+    GenLoop (Fin 2) X x :=
+  fromLoop 0 (((intervalPath a b).map ((toLoop 0 p).continuous)).cast ha.symm hb.symm)
+
+theorem restrictStrip_apply (p : GenLoop (Fin 2) X x) (a b : I)
+    (ha : toLoop 0 p a = GenLoop.const) (hb : toLoop 0 p b = GenLoop.const)
+    (z : I^(Fin 2)) :
+    restrictStrip p a b ha hb z = p (Function.update z 0 (intervalPath a b (z 0))) := by
+  rw [restrictStrip, GenLoop.fromLoop_apply]
+  change toLoop 0 p (intervalPath a b (z 0)) (Cube.splitAt 0 z).snd = _
+  rw [GenLoop.toLoop_apply]
+  congr 1
+
+/-- Changing a vertical cut to the midpoint gives the concatenation of the
+restrictions, through a homotopy relative to the entire square boundary. -/
+theorem restrictStrip_concat (p : GenLoop (Fin 2) X x) (a b c : I)
+    (ha : toLoop 0 p a = GenLoop.const) (hb : toLoop 0 p b = GenLoop.const)
+    (hc : toLoop 0 p c = GenLoop.const)
+    (hab : (a : ℝ) < b) (hbc : (b : ℝ) < c) :
+    GenLoop.Homotopic (restrictStrip p a c ha hc)
+      (GenLoop.transAt 0 (restrictStrip p a b ha hb) (restrictStrip p b c hb hc)) := by
+  let q := ((intervalPath a c).map ((toLoop 0 p).continuous)).cast ha.symm hc.symm
+  let γ := (intervalPath a b).trans (intervalPath b c)
+  let f : I → I := fun t => projIcc 0 1 zero_le_one
+    (((γ t : ℝ) - a) / ((c : ℝ) - a))
+  have hpos : 0 < (c : ℝ) - a := sub_pos.mpr (hab.trans hbc)
+  have hf : Continuous f := continuous_projIcc.comp
+    (((continuous_subtype_val.comp γ.continuous).sub continuous_const).div_const _)
+  have hzero : f 0 = 0 := by
+    change projIcc 0 1 zero_le_one (((γ 0 : ℝ) - a) / ((c : ℝ) - a)) = 0
+    rw [γ.source]
+    simp
+  have hone : f 1 = 1 := by
+    change projIcc 0 1 zero_le_one (((γ 1 : ℝ) - a) / ((c : ℝ) - a)) = 1
+    rw [γ.target, div_self hpos.ne']
+    exact projIcc_of_right_le zero_le_one le_rfl
+  have hγ (t : I) : intervalPath a c (f t) = γ t := by
+    have hbounds : (a : ℝ) ≤ γ t ∧ (γ t : ℝ) ≤ c := by
+      have segment_bounds (d e u : I) (hde : (d : ℝ) ≤ e) :
+          (d : ℝ) ≤ intervalPath d e u ∧ (intervalPath d e u : ℝ) ≤ e := by
+        change (d : ℝ) ≤ (1 - (u : ℝ)) * d + (u : ℝ) * e ∧
+          (1 - (u : ℝ)) * d + (u : ℝ) * e ≤ (e : ℝ)
+        constructor <;> nlinarith [mul_nonneg u.2.1 (sub_nonneg.mpr hde),
+          mul_nonneg (sub_nonneg.mpr u.2.2) (sub_nonneg.mpr hde)]
+      dsimp [γ]
+      rw [Path.trans_apply]
+      split_ifs
+      · exact ⟨(segment_bounds _ _ _ hab.le).1,
+          (segment_bounds _ _ _ hab.le).2.trans hbc.le⟩
+      · exact ⟨hab.le.trans (segment_bounds _ _ _ hbc.le).1,
+          (segment_bounds _ _ _ hbc.le).2⟩
+    have hm : ((γ t : ℝ) - a) / ((c : ℝ) - a) ∈ Set.Icc (0 : ℝ) 1 :=
+      ⟨div_nonneg (sub_nonneg.mpr hbounds.1) hpos.le,
+        (div_le_one hpos).2 (sub_le_sub_right hbounds.2 _)⟩
+    have hfval : (f t : ℝ) = ((γ t : ℝ) - a) / ((c : ℝ) - a) := by
+      unfold f
+      rw [projIcc_of_mem zero_le_one hm]
+    apply Subtype.ext
+    change (1 - (f t : ℝ)) * a + (f t : ℝ) * c = γ t
+    rw [hfval]
+    field_simp
+    ring
+  have he : q.reparam f hf hzero hone =
+      (((intervalPath a b).map ((toLoop 0 p).continuous)).cast ha.symm hb.symm).trans
+        (((intervalPath b c).map ((toLoop 0 p).continuous)).cast hb.symm hc.symm) := by
+    apply Path.ext
+    funext t
+    change toLoop 0 p (intervalPath a c (f t)) = _
+    rw [hγ, Path.trans_apply, Path.trans_apply]
+    split_ifs <;> rfl
+  apply GenLoop.homotopicFrom 0
+  simpa only [restrictStrip, ← GenLoop.fromLoop_trans_toLoop, GenLoop.to_from, ← he] using
+    (show q.Homotopic (q.reparam f hf hzero hone) from
+      ⟨Path.Homotopy.reparam q f hf hzero hone⟩)
+
+/-- The unrestricted strip parametrization is the original square loop. -/
+theorem restrictStrip_full (p : GenLoop (Fin 2) X x)
+    (h₀ : toLoop 0 p 0 = GenLoop.const) (h₁ : toLoop 0 p 1 = GenLoop.const) :
+    restrictStrip p 0 1 h₀ h₁ = p := by
+  ext z
+  rw [restrictStrip_apply]
+  have h : intervalPath 0 1 (z 0) = z 0 := Subtype.ext (by simp [intervalPath])
+  rw [h, Function.update_eq_self]
 
 /-- A dyadic subdivision along coordinate zero. A leaf can be empty or carry
 one rectangle, specified in the leaf's rescaled square coordinates. -/

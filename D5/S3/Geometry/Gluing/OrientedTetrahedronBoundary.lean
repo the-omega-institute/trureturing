@@ -1047,6 +1047,277 @@ def attachmentStraightening
       (chart i order (sphereQuotient u))).symm
   · rfl
 
+private theorem straightenedPinch_apply_face (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (v : FaceIndex V i.val) (z u : I^(Fin 2))
+    (h : chart i order (sphereQuotient z) =
+      facetChart i v (OrientedTriangleChart.squareFace (orderedFaces i order v) u)) :
+    straightenedPinch i order z =
+      point (fun _ => CubeSphereWedge.sphereBase) v
+        (rowScaledRectangle patchLower patchUpper patch_lt (patchScale i order v)
+          (patchScale_le i order v) quotientLoop u) := by
+  change rowScaledWedge i (fun _ => patchLower) (fun _ => patchUpper) (fun _ => patch_lt)
+    (patchScale i order) (patchScale_le i order) (TetrahedronFacePinch.pinch i
+      (orderedFaces i order) (chart i order (sphereQuotient z))) = _
+  rw [h, TetrahedronFacePinch.pinch_apply_face]
+  rfl
+
+private theorem chart_face_exists (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (z : I^(Fin 2)) : ∃ v u, chart i order (sphereQuotient z) =
+      facetChart i v (OrientedTriangleChart.squareFace (orderedFaces i order v) u) := by
+  let p := chart i order (sphereQuotient z)
+  obtain ⟨s, hs, hp⟩ := (realization_mem_iff _ _).mp p.property
+  have hproper := ((mem_boundary i s).mp hs).1
+  obtain ⟨v, hvi, hvs⟩ := Finset.exists_of_ssubset hproper
+  let w : FaceIndex V i.val := ⟨v, hvi⟩
+  let q : FiniteSimplexBoundarySphere.AmbientFace (facet i w) :=
+    ⟨p.val.val, hp.1, hp.2.1, fun k hk => hp.2.2 k (fun h =>
+      hk (Finset.mem_erase.mpr ⟨fun he => hvs (by simpa only [he] using h),
+        hproper.subset h⟩))⟩
+  obtain ⟨u, hu⟩ := (OrientedTriangleChart.squareFace (orderedFaces i order w)).surjective q
+  refine ⟨w, u, ?_⟩
+  rw [hu]
+  exact Subtype.ext (Subtype.ext rfl)
+
+private theorem eq_of_chart_eq_of_ne_base (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) {z w : I^(Fin 2)}
+    (hz : straightenedPinch i order z ≠ faceBase i)
+    (h : chart i order (sphereQuotient z) = chart i order (sphereQuotient w)) : z = w := by
+  rcases (squareBoundaryMap_fibers i order z w).1 h with he | ⟨he, _⟩
+  · exact he
+  · exact (hz (GenLoop.boundary _ _ he)).elim
+
+private theorem mem_opposite_or_halfFan (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (z : I^(Fin 2))
+    (hz : straightenedPinch i order z ≠ faceBase i) :
+    (∃ u, z = oppositePatch u ∧ (∀ k, patchLower k < u k ∧ u k < patchUpper k)) ∨
+      ∃ j u, z = halfFanPatch j u ∧ (∀ k, fanLower k < u k ∧ u k < fanUpper k) := by
+  obtain ⟨v, w, hw⟩ := chart_face_exists i order z
+  obtain ⟨k, rfl⟩ := order.surjective v
+  have he := straightenedPinch_apply_face i order _ z w hw
+  have hs := CubeStripCompression.rowScaledRectangle_of_ne_base _ _ patch_lt
+    (patchScale i order (order k)) (patchScale_le i order _) quotientLoop w (by
+      intro h
+      apply hz
+      rw [he, h, CompactWedgeFiniteFactor.point_base])
+  revert hw hs
+  refine Fin.cases ?_ (fun j => ?_) k
+  · intro hw hs
+    have hscale : patchScale i order (order 0) (w 0) = 1 := by simp [patchScale]
+    rw [hscale, one_mul] at hs
+    exact Or.inl ⟨w, eq_of_chart_eq_of_ne_base i order hz
+      (hw.trans (chart_oppositePatch i order w).symm), fun a => by
+        fin_cases a
+        · exact ⟨hs.1, hs.2.1⟩
+        · exact hs.2.2⟩
+  · intro hw hs
+    have ha : (patchLower 0 : ℝ) = 1 / 4 := by norm_num [patchLower, fraction]
+    have hr : (1 / 4 : ℝ) < w 0 := by rw [← ha]; exact hs.1
+    have hscale : patchScale i order (order j.succ) (w 0) = (1 / 4 : ℝ) / w 0 := by
+      simp only [patchScale, order.injective.eq_iff, Fin.succ_ne_zero, ite_false]
+      change (patchLower 0 : ℝ) / max (patchLower 0 : ℝ) (w 0 : ℝ) = _
+      rw [ha, max_eq_right hr.le]
+    rw [hscale] at hs
+    let r : ℝ := w 0
+    have hrpos : 0 < r := by dsimp [r]; linarith
+    have hl : (1 / 4 : ℝ) < (w 1 : ℝ) / r := by
+      have h := hs.2.2.1
+      norm_num [patchLower, fraction] at h
+      change (1 / 16 : ℝ) < (1 / 4) / r * (w 1 : ℝ) at h
+      have hf : (1 / 4 : ℝ) / r * w 1 = (1 / 4 : ℝ) * ((w 1 : ℝ) / r) := by ring
+      rw [hf] at h
+      linarith
+    have hh : (w 1 : ℝ) / r < (1 / 2 : ℝ) := by
+      have h := hs.2.2.2
+      norm_num [patchUpper, fraction] at h
+      change (1 / 4 : ℝ) / r * (w 1 : ℝ) < 1 / 8 at h
+      have hf : (1 / 4 : ℝ) / r * w 1 = (1 / 4 : ℝ) * ((w 1 : ℝ) / r) := by ring
+      rw [hf] at h
+      linarith
+    let u : I^(Fin 2) := ![w 0, ⟨(w 1 : ℝ) / r, by linarith, by linarith⟩]
+    have hu : halfFanReference u = w := by
+      funext a
+      apply Subtype.ext
+      fin_cases a
+      · rfl
+      · change r * ((w 1 : ℝ) / r) = _
+        exact mul_div_cancel₀ _ hrpos.ne'
+    refine Or.inr ⟨j, u, eq_of_chart_eq_of_ne_base i order hz ?_, ?_⟩
+    · rw [chart_halfFanPatch, hu]
+      exact hw
+    · intro a
+      fin_cases a
+      · exact ⟨hs.1, hs.2.1⟩
+      · constructor
+        · change (fanLower 1 : ℝ) < (w 1 : ℝ) / r
+          simpa [fanLower, fraction] using hl
+        · change (w 1 : ℝ) / r < (fanUpper 1 : ℝ)
+          simpa [fanUpper, fraction] using hh
+
+private theorem halfFanPatch_coordinates (j : Fin 3) (u : I^(Fin 2)) :
+    (halfFanPatch j u 0 : ℝ) =
+      ![1 - (u 0 : ℝ) / 6, (u 0 : ℝ) / 3,
+        (u 0 : ℝ) / 3 + (1 - (u 0 : ℝ) / 2) * (u 1 : ℝ) / 2] j ∧
+    (halfFanPatch j u 1 : ℝ) =
+      ![(u 0 : ℝ) / 3 + (1 - (u 0 : ℝ) / 2) * (u 1 : ℝ),
+        (u 0 : ℝ) / 3 + (1 - (u 0 : ℝ) / 2) * (u 1 : ℝ) / 2, (u 0 : ℝ) / 3] j := by
+  let m : ℝ := (u 0 : ℝ) / 6
+  let a : ℝ := 1 - (u 0 : ℝ) / 2
+  let b : ℝ := (u 1 : ℝ) / 2
+  have ha : 0 ≤ a := by dsimp [a]; linarith [(u 0).2.2]
+  have hb : 0 ≤ b := div_nonneg (u 1).2.1 (by norm_num)
+  have hb' : b ≤ 1 - b := by dsimp [b]; linarith [(u 1).2.2]
+  have hlow : m ≤ m + a * b := le_add_of_nonneg_right (mul_nonneg ha hb)
+  have hhigh : m + a * b ≤ m + a * (1 - b) := by gcongr
+  have h (k : Fin 2) :
+      (halfFanPatch j u k : ℝ) = fanCoordinates j (1 - (u 0 : ℝ)) (1 - b) k.succ +
+        min (fanCoordinates j (1 - (u 0 : ℝ)) (1 - b) 1)
+          (fanCoordinates j (1 - (u 0 : ℝ)) (1 - b) 2) := rfl
+  rw [h 0, h 1]
+  have hcoord (k : Fin 3) :
+      fanCoordinates j (1 - (u 0 : ℝ)) (1 - b) k = m + a * edgeWeights j (1 - b) k := by
+    unfold fanCoordinates m a
+    ring
+  simp only [hcoord]
+  fin_cases j
+  · simp [edgeWeights, min_eq_right hhigh, m, a, b]
+    constructor <;> ring
+  · simp [edgeWeights, min_eq_left hlow, m, a, b]
+    constructor <;> ring
+  · simp [edgeWeights, min_eq_right hlow, m, a, b]
+    constructor <;> ring
+
+private def bandLeft : Fin 4 → ℝ := ![2 / 5, 3 / 4, 0, 3 / 16]
+private def bandRight : Fin 4 → ℝ := ![3 / 4, 1, 3 / 16, 2 / 5]
+
+private theorem halfFanPatch_mem_band (j : Fin 3) (u : I^(Fin 2))
+    (hu : ∀ k, fanLower k < u k ∧ u k < fanUpper k) :
+    (halfFanPatch j u 0 : ℝ) ∈ Ioo (bandLeft j.succ) (bandRight j.succ) := by
+  have h₀l : (1 / 4 : ℝ) < u 0 := by
+    simpa [fanLower, fraction] using (show (fanLower 0 : ℝ) < u 0 from (hu 0).1)
+  have h₀r : (u 0 : ℝ) < 1 / 2 := by
+    simpa [fanUpper, fraction] using (show (u 0 : ℝ) < fanUpper 0 from (hu 0).2)
+  have h₁l : (1 / 4 : ℝ) < u 1 := by
+    simpa [fanLower, fraction] using (show (fanLower 1 : ℝ) < u 1 from (hu 1).1)
+  have h₁r : (u 1 : ℝ) < 1 / 2 := by
+    simpa [fanUpper, fraction] using (show (u 1 : ℝ) < fanUpper 1 from (hu 1).2)
+  have hpos : 0 ≤ 1 - (u 0 : ℝ) / 2 := by linarith
+  have hl := mul_le_mul_of_nonneg_left h₁l.le hpos
+  have hh := mul_le_mul_of_nonneg_left h₁r.le hpos
+  rw [(halfFanPatch_coordinates j u).1]
+  fin_cases j <;> norm_num [bandLeft, bandRight, Set.mem_Ioo] <;>
+    constructor <;> first | linarith | exact (show (0 : ℝ) < u 0 by linarith)
+
+private theorem oppositePatch_mem_band (u : I^(Fin 2))
+    (hu : ∀ k, patchLower k < u k ∧ u k < patchUpper k) :
+    (oppositePatch u 0 : ℝ) ∈ Ioo (bandLeft 0) (bandRight 0) := by
+  have hl : (patchLower 0 : ℝ) < u 0 := (hu 0).1
+  have hh : (u 0 : ℝ) < patchUpper 0 := (hu 0).2
+  norm_num [patchLower, patchUpper, fraction] at hl hh
+  change 2 / 5 < (1 / 3 : ℝ) + (u 0 : ℝ) / 2 ∧ (1 / 3 : ℝ) + (u 0 : ℝ) / 2 < 3 / 4
+  constructor <;> linarith
+
+private theorem band_distinct {r : ℝ} {j k : Fin 4}
+    (hj : r ∈ Ioo (bandLeft j) (bandRight j))
+    (hk : r ∈ Ioo (bandLeft k) (bandRight k)) : j = k := by
+  fin_cases j <;> fin_cases k <;>
+    first | rfl | (norm_num [bandLeft, bandRight, Set.mem_Ioo] at hj hk; linarith)
+
+private theorem straightenedPinch_on_band (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (z : I^(Fin 2))
+    (hz : straightenedPinch i order z ≠ faceBase i) :
+    ∃! k, (z 0 : ℝ) ∈ Ioo (bandLeft k) (bandRight k) := by
+  rcases mem_opposite_or_halfFan i order z hz with ⟨u, rfl, hu⟩ | ⟨j, u, rfl, hu⟩
+  · exact ⟨0, oppositePatch_mem_band u hu, fun _ h => band_distinct h (oppositePatch_mem_band u hu)⟩
+  · exact ⟨j.succ, halfFanPatch_mem_band j u hu,
+      fun _ h => band_distinct h (halfFanPatch_mem_band j u hu)⟩
+
+private def bandCut : Fin 5 → I :=
+  ![0, fraction 3 16 (by decide), fraction 2 5 (by decide), fraction 3 4 (by decide), 1]
+
+private theorem straightenedPinch_at_cut (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (k : Fin 5) :
+    GenLoop.toLoop 0 (straightenedPinch i order) (bandCut k) = GenLoop.const := by
+  ext z
+  rw [GenLoop.toLoop_apply]
+  change straightenedPinch i order (Cube.insertAt 0 (bandCut k, z)) = faceBase i
+  by_contra hz
+  obtain ⟨j, hj, _⟩ := straightenedPinch_on_band i order _ hz
+  have hcut : Cube.insertAt 0 (bandCut k, z) 0 = bandCut k := rfl
+  rw [hcut] at hj
+  fin_cases k <;> fin_cases j <;>
+    norm_num [bandCut, bandLeft, bandRight, Set.mem_Ioo, fraction] at hj
+
+private def pinchStrip (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) (j k : Fin 5) :
+    GenLoop (Fin 2) (FaceWedge i) (faceBase i) :=
+  CubeStripCompression.restrictStrip (straightenedPinch i order) (bandCut j) (bandCut k)
+    (straightenedPinch_at_cut i order j) (straightenedPinch_at_cut i order k)
+
+private theorem pinchStrip_concat (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (j k l : Fin 5) (hjk : (bandCut j : ℝ) < bandCut k) (hkl : (bandCut k : ℝ) < bandCut l) :
+    loopClass (pinchStrip i order j l) =
+      loopClass (pinchStrip i order k l) * loopClass (pinchStrip i order j k) := by
+  exact (Quotient.sound (s := GenLoop.Homotopic.setoid (Fin 2) (faceBase i))
+    (CubeStripCompression.restrictStrip_concat _ _ _ _ _ _ _ hjk hkl)).trans
+      (HomotopyGroup.mul_spec (i := (0 : Fin 2))).symm
+
+/-- The four restrictions of the actual straightened attachment, in
+left-to-right order. Their supported faces have deletion indices 2, 3, 0, 1. -/
+def attachmentBand (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) (k : Fin 4) :
+    GenLoop (Fin 2) (Target K B) (base sphereBase) :=
+  postcomposeLoop (TetrahedronFacePinch.toTriangleWedge i (orderedFaces i order))
+    (by simp [TetrahedronFacePinch.toTriangleWedge, faceBase])
+    (pinchStrip i order k.castSucc k.succ)
+
+/-- The actual attaching map decomposes along three constant vertical cuts.
+The four restrictions occupy equal-width strips after boundary-relative
+reparametrization. -/
+def attachmentBandHomotopy
+    {e : Collapse (core K B) ≃ₜ Target K B} (he : EvaluatesOnCharts e)
+    (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    ContinuousMap.HomotopyRel (ContinuousMap.comp ⟨e, e.continuous⟩
+      ((FiniteThreeSkeletonQuotient.attaching K B).comp
+        ⟨fun u => ⟨i, chart i order (sphereQuotient u)⟩,
+          continuous_sigmaMk.comp ((chart i order).continuous.comp sphereQuotient.continuous)⟩))
+      (GenLoop.transAt 0
+        (GenLoop.transAt 0 (attachmentBand i order 0) (attachmentBand i order 1))
+        (GenLoop.transAt 0 (attachmentBand i order 2) (attachmentBand i order 3))).1
+      (Cube.boundary (Fin 2)) := by
+  let f := TetrahedronFacePinch.toTriangleWedge (B := B) i (orderedFaces i order)
+  let p := pinchStrip i order
+  have hp : p 0 4 = straightenedPinch i order :=
+    CubeStripCompression.restrictStrip_full _ _ _
+  have hmid := pinchStrip_concat i order 0 2 4
+    (by norm_num [bandCut, fraction]) (by norm_num [bandCut, fraction])
+  have hleft := pinchStrip_concat i order 0 1 2
+    (by norm_num [bandCut, fraction]) (by norm_num [bandCut, fraction])
+  have hright := pinchStrip_concat i order 2 3 4
+    (by norm_num [bandCut, fraction]) (by norm_num [bandCut, fraction])
+  have h : GenLoop.Homotopic (straightenedPinch i order)
+      (GenLoop.transAt 0 (GenLoop.transAt 0 (p 0 1) (p 1 2))
+        (GenLoop.transAt 0 (p 2 3) (p 3 4))) := by
+    refine Quotient.exact (s := GenLoop.Homotopic.setoid (Fin 2) (faceBase i)) ?_
+    change loopClass (straightenedPinch i order) = loopClass _
+    have hm (g h : GenLoop (Fin 2) (FaceWedge i) (faceBase i)) :
+        loopClass (GenLoop.transAt 0 g h) = loopClass h * loopClass g :=
+      (HomotopyGroup.mul_spec (i := (0 : Fin 2))).symm
+    simp only [← hp, hm]
+    exact hmid.trans (congrArg₂ (· * ·) hright hleft)
+  refine (attachmentStraightening he i order).trans
+    ((Classical.choice h).compContinuousMap f |>.cast rfl ?_)
+  have hf : f (faceBase i) = base sphereBase := by
+    simp [f, TetrahedronFacePinch.toTriangleWedge, faceBase]
+  have hpost (a b : GenLoop (Fin 2) (FaceWedge i) (faceBase i)) :
+      postcomposeLoop f hf (GenLoop.transAt 0 a b) =
+        GenLoop.transAt 0 (postcomposeLoop f hf a) (postcomposeLoop f hf b) := by
+    apply GenLoop.ext
+    intro z
+    change f (GenLoop.transAt 0 a b z) = _
+    simp only [GenLoop.transAt, GenLoop.coe_copy]
+    split_ifs <;> rfl
+  change (postcomposeLoop f hf (GenLoop.transAt 0 (GenLoop.transAt 0 (p 0 1) (p 1 2))
+    (GenLoop.transAt 0 (p 2 3) (p 3 4)))).1 = _
+  rw [hpost, hpost, hpost] <;> rfl
+
 private def coordinateArea (f g : ℝ → ℝ → ℝ) (s t s' t' : ℝ) : ℝ :=
   (f s' t - f s t) * (g s t' - g s t) - (g s' t - g s t) * (f s t' - f s t)
 
@@ -1067,6 +1338,33 @@ theorem fan_orientation (j : Fin 3) (s t s' t' : ℝ) :
   · unfold coordinateArea
     ring
 
+/-- Signed area in the ambient square for positive increments of the two
+half-fan parameters. The signs are in outer-face deletion order. -/
+theorem halfFanPatch_signedArea (j : Fin 3) (u : I^(Fin 2)) (r s : I) :
+    let p := halfFanPatch j u
+    let q := halfFanPatch j ![r, u 1]
+    let w := halfFanPatch j ![u 0, s]
+    ((q 0 : ℝ) - p 0) * ((w 1 : ℝ) - p 1) - ((q 1 : ℝ) - p 1) * ((w 0 : ℝ) - p 0) =
+      (![(-1 : ℝ), 1, -1] : Fin 3 → ℝ) j * (1 - (u 0 : ℝ) / 2) / 6 *
+        ((r : ℝ) - u 0) * ((s : ℝ) - u 1) := by
+  dsimp only
+  obtain ⟨h₀, h₁⟩ := halfFanPatch_coordinates j u
+  obtain ⟨hr₀, hr₁⟩ := halfFanPatch_coordinates j ![r, u 1]
+  obtain ⟨hs₀, hs₁⟩ := halfFanPatch_coordinates j ![u 0, s]
+  rw [h₀, h₁, hr₀, hr₁, hs₀, hs₁]
+  fin_cases j <;> simp <;> ring
+
+/-- The positive opposite patch has the constant ambient-square area factor
+one quarter. -/
+theorem oppositePatch_signedArea (u : I^(Fin 2)) (r s : I) :
+    let p := oppositePatch u
+    let q := oppositePatch ![r, u 1]
+    let w := oppositePatch ![u 0, s]
+    ((q 0 : ℝ) - p 0) * ((w 1 : ℝ) - p 1) - ((q 1 : ℝ) - p 1) * ((w 0 : ℝ) - p 0) =
+      ((r : ℝ) - u 0) * ((s : ℝ) - u 1) / 4 := by
+  simp [oppositePatch]
+  ring
+
 #print axioms chart
 #print axioms chart_base
 #print axioms chart_oppositePatch
@@ -1081,5 +1379,8 @@ theorem fan_orientation (j : Fin 3) (s t s' t' : ℝ) :
 #print axioms straightenedPinch_apply_halfFan
 #print axioms straightenedPinch_apply_opposite
 #print axioms attachmentStraightening
+#print axioms attachmentBandHomotopy
+#print axioms halfFanPatch_signedArea
+#print axioms oppositePatch_signedArea
 
 end D5.S3.Geometry.OrientedTetrahedronBoundary
