@@ -18,11 +18,17 @@ The question appears in §2 of Satvik Beri and Joshua Zelinsky’s *On near
 superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*.
 Let $P_r$ be the $r$-th prime for $r\ge1$, with $P_1=2$. Equation (11)
 defines $a(n)$ as the least positive length for which the Norton product
-strictly exceeds two. In the arXiv v2 HTML, equation (12) uses
-the fixed upper endpoint $n+a(n)-1$ and places $1/P_r^2$ outside the
-product, leaving that occurrence of $r$ unbound. The proof preceding the
-definition uses the perturbation in each per-prime factor.
-[Question 5](https://arxiv.org/html/2505.08160v2#Thmtheorem5) · [Equation (12)](https://arxiv.org/html/2505.08160v2#S2.E12)
+strictly exceeds two. Both arXiv PDFs give the quoted Question 5
+verbatim and reproduce the same issue in equation (12). On p. 8, both
+versions use the fixed upper endpoint $n+a(n)-1$ and place $1/P_r^2$
+outside the product, leaving that occurrence of $r$ unbound. The arXiv v2 HTML has the same
+rendering. The preceding proof of Theorem 3 uses the perturbation in
+each per-prime factor.
+[arXiv PDF v1](https://arxiv.org/pdf/2505.08160v1) · [arXiv PDF v2](https://arxiv.org/pdf/2505.08160v2) · [Question 5](https://arxiv.org/html/2505.08160v2#Thmtheorem5) · [Equation (12)](https://arxiv.org/html/2505.08160v2#S2.E12)
+
+The arXiv submission history lists two versions, v1 on 13 May 2025 at
+01:38:10 UTC and v2 on 22 May 2025 at 13:54:44 UTC.
+[Submission history](https://arxiv.org/abs/2505.08160)
 
 With the variable endpoint $n+k-1$ and the additive term inside each
 factor, the thresholds for every $n\ge1$ are
@@ -104,10 +110,16 @@ threshold. The elementary proof update records the modulo-six and
 Cauchy–Schwarz argument and the finite certificate branch.
 [#43630](https://github.com/the-omega-institute/trureturing/issues/43630) · [Elementary proof update](https://github.com/the-omega-institute/trureturing/issues/43630#issuecomment-7647499488)
 
-The canonical `make lean` build for Q5, Q6, and the three existing Reg
-consumers exited 0. The pre-freeze axiom check reported `propext`,
-`Classical.choice`, and `Quot.sound` as the full axiom closure of
-`ks_lt_a`.
+The canonical scoped `make lean` compile passed for Q5, Q6, and the
+three existing Reg consumers.
+
+The full axiom closure of `ks_lt_a` is `Classical.choice`,
+`Quot.sound`, and `propext`.
+
+The scoped Lean report validated the Q5 Reg source-equivalence audit
+`D5.S3.Arith.Abundancy.BeriZelinskyQuestion5.ks_lt_a.audit` with status
+`declared_validated`.
+[Q5 Reg mirror](../Reg/D5/S3/Arith/Abundancy/BeriZelinskyQuestion5.lean)
 
 The bounded priority screen reported no earlier settlement of the exact
 all-index inequality in the sources it covered. Its reported scope
@@ -135,13 +147,7 @@ is conditional on the screen’s reported coverage and accuracy.
 
 ## ASSUMED-UNVERIFIED
 
-The arXiv v2 HTML establishes the wording and the rendering of equations
-(11) and (12). The PDF, author TeX, version history, independent
-verification of the bounded priority screen, and worldwide priority
-remain unverified. Any priority claim or admission on the basis of an
-external open-problem resolution is conditional on that literature
-verification.
-
-Report resolution of the Q5 endpoint and checker instance, deposit, and
-validation of the typed Scribe claim are pending. Machine-readable
-validation of the canonical Reg registrations is in progress.
+The author TeX, independent verification of the bounded priority screen,
+and worldwide priority remain unverified. Any priority claim or admission
+on the basis of an external open-problem resolution is conditional on
+that literature verification.
