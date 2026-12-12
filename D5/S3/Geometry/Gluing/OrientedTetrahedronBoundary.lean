@@ -1318,6 +1318,169 @@ def attachmentBandHomotopy
     (GenLoop.transAt 0 (p 2 3) (p 3 4)))).1 = _
   rw [hpost, hpost, hpost] <;> rfl
 
+private def bandPoint (k : Fin 4) (z : I^(Fin 2)) : I^(Fin 2) :=
+  Function.update z 0 ⟨(1 - (z 0 : ℝ)) * bandCut k.castSucc + (z 0 : ℝ) * bandCut k.succ,
+    convex_Icc 0 1 (bandCut k.castSucc).2 (bandCut k.succ).2
+      (sub_nonneg.mpr (z 0).2.2) (z 0).2.1 (by ring)⟩
+
+private theorem bandPoint_coordinates (k : Fin 4) (z : I^(Fin 2)) :
+    (bandPoint k z 0 : ℝ) = (1 - (z 0 : ℝ)) * bandLeft (![2, 3, 0, 1] k) +
+      (z 0 : ℝ) * bandRight (![2, 3, 0, 1] k) ∧ bandPoint k z 1 = z 1 := by
+  have hx : (bandPoint k z 0 : ℝ) =
+      (1 - (z 0 : ℝ)) * bandCut k.castSucc + (z 0 : ℝ) * bandCut k.succ := by
+    simp [bandPoint]
+  refine ⟨hx.trans ?_, by simp [bandPoint]⟩
+  fin_cases k <;> norm_num [bandCut, bandLeft, bandRight, fraction]
+
+private theorem pinchStrip_apply_bandPoint (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (k : Fin 4) (z : I^(Fin 2)) :
+    pinchStrip i order k.castSucc k.succ z = straightenedPinch i order (bandPoint k z) := by
+  unfold pinchStrip
+  rw [CubeStripCompression.restrictStrip_apply]
+  rfl
+
+private theorem bandPoint_mem {i : Tetrahedron K} {order : Fin 4 ≃ FaceIndex V i.val}
+    (k : Fin 4) (z : I^(Fin 2)) (hz : straightenedPinch i order (bandPoint k z) ≠ faceBase i) :
+    (bandPoint k z 0 : ℝ) ∈ Ioo (bandLeft (![2, 3, 0, 1] k)) (bandRight (![2, 3, 0, 1] k)) := by
+  have hn : z ∉ Cube.boundary (Fin 2) := fun h => hz
+    ((pinchStrip_apply_bandPoint i order k z).symm.trans (GenLoop.boundary _ _ h))
+  have h₀ : z 0 ≠ 0 := fun h => hn ⟨0, Or.inl h⟩
+  have h₁ : z 0 ≠ 1 := fun h => hn ⟨0, Or.inr h⟩
+  have hl : (0 : ℝ) < z 0 := lt_of_le_of_ne (z 0).2.1 (Ne.symm (fun h => h₀ (Subtype.ext h)))
+  have hr : (z 0 : ℝ) < 1 := lt_of_le_of_ne (z 0).2.2 (fun h => h₁ (Subtype.ext h))
+  rw [Set.mem_Ioo, (bandPoint_coordinates k z).1]
+  fin_cases k <;> norm_num [bandLeft, bandRight, Set.mem_Ioo] <;>
+    constructor <;> first
+      | exact hl
+      | exact hr
+      | linarith only [hl, hr]
+
+private theorem attachmentBand_apply (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (k : Fin 4) (z : I^(Fin 2)) :
+    attachmentBand (B := B) i order k z =
+      TetrahedronFacePinch.toTriangleWedge i (orderedFaces i order)
+        (straightenedPinch i order (bandPoint k z)) :=
+  congrArg (TetrahedronFacePinch.toTriangleWedge i (orderedFaces i order))
+    (pinchStrip_apply_bandPoint i order k z)
+
+private theorem band_point_face (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (v : FaceIndex V i.val) (w : I^(Fin 2)) :
+    TetrahedronFacePinch.toTriangleWedge (B := B) i (orderedFaces i order)
+        (point (fun _ => CubeSphereWedge.sphereBase) v (quotientLoop w)) =
+      TetrahedronFacePinch.faceLoop i (orderedFaces i order) v w := by
+  rw [TetrahedronFacePinch.toTriangleWedge, CubeSphereWedge.descendWedge_point]
+  rfl
+
+private def oppositeBandLower : I^(Fin 2) := ![fraction 1 6 (by decide), fraction 35 96 (by decide)]
+private def oppositeBandUpper : I^(Fin 2) := ![fraction 11 21 (by decide), fraction 19 48 (by decide)]
+
+private theorem oppositeBand_lt (k : Fin 2) : oppositeBandLower k < oppositeBandUpper k := by
+  change (oppositeBandLower k : ℝ) < oppositeBandUpper k
+  fin_cases k <;> norm_num [oppositeBandLower, oppositeBandUpper, fraction]
+
+private theorem oppositeBand_coordinates (z u : I^(Fin 2)) :
+    bandPoint 2 z = oppositePatch u ↔
+      ∀ a, (z a : ℝ) = oppositeBandLower a + ((oppositeBandUpper a : ℝ) - oppositeBandLower a) *
+        (((u a : ℝ) - patchLower a) / ((patchUpper a : ℝ) - patchLower a)) := by
+  have hx := (bandPoint_coordinates 2 z).1
+  norm_num [bandLeft, bandRight] at hx
+  have hy := congrArg Subtype.val (bandPoint_coordinates 2 z).2
+  constructor
+  · intro h a
+    have he := congrArg (fun w : I^(Fin 2) => (w a : ℝ)) h
+    change (bandPoint 2 z a : ℝ) = 1 / 3 + (u a : ℝ) / 2 at he
+    fin_cases a <;>
+      norm_num [oppositeBandLower, oppositeBandUpper, patchLower, patchUpper, fraction] at he ⊢ <;>
+      first | linarith | (change (bandPoint 2 z 1 : ℝ) = z 1 at hy; linarith)
+  · intro h
+    funext a
+    apply Subtype.ext
+    change (bandPoint 2 z a : ℝ) = 1 / 3 + (u a : ℝ) / 2
+    have he := h a
+    fin_cases a <;>
+      norm_num [oppositeBandLower, oppositeBandUpper, patchLower, patchUpper, fraction] at he ⊢ <;>
+      first | linarith | (change (bandPoint 2 z 1 : ℝ) = z 1 at hy; linarith)
+
+private theorem oppositeBand_eq_rectangle (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    attachmentBand (B := B) i order 2 =
+      CubeStripCompression.compressRectangle oppositeBandLower oppositeBandUpper oppositeBand_lt
+        (TetrahedronFacePinch.faceLoop i (orderedFaces i order) (order 0)) := by
+  apply GenLoop.ext
+  intro z
+  let p := TetrahedronFacePinch.faceLoop (B := B) i (orderedFaces i order) (order 0)
+  let q := CubeStripCompression.compressRectangle oppositeBandLower oppositeBandUpper oppositeBand_lt p
+  have compare (u w : I^(Fin 2)) (hu : bandPoint 2 z = oppositePatch u)
+      (hw : ∀ a, (u a : ℝ) = patchLower a + ((patchUpper a : ℝ) - patchLower a) * w a) :
+      attachmentBand (B := B) i order 2 z = q z := by
+    rw [attachmentBand_apply, hu, straightenedPinch_apply_opposite,
+      CubeStripCompression.compressRectangle_apply_of_affine _ _ patch_lt _ _ w hw,
+      band_point_face]
+    symm
+    apply CubeStripCompression.compressRectangle_apply_of_affine _ _ oppositeBand_lt _ _ w
+    have hz := (oppositeBand_coordinates z u).mp hu
+    intro a
+    rw [hz a, hw a, add_sub_cancel_left, mul_div_cancel_left₀ _ (sub_ne_zero.mpr (show (patchLower a : ℝ) < patchUpper a from patch_lt a).ne')]
+  by_cases hz : ∀ a, oppositeBandLower a < z a ∧ z a < oppositeBandUpper a
+  · let w := CubeStripCompression.rectangleCoordinates oppositeBandLower oppositeBandUpper z
+    have hw a : (w a : ℝ) = ((z a : ℝ) - oppositeBandLower a) /
+        ((oppositeBandUpper a : ℝ) - oppositeBandLower a) := by
+      have hd : 0 < (oppositeBandUpper a : ℝ) - oppositeBandLower a := sub_pos.mpr (oppositeBand_lt a)
+      exact congrArg Subtype.val (projIcc_of_mem zero_le_one
+        ⟨div_nonneg (sub_nonneg.mpr (show (oppositeBandLower a : ℝ) ≤ z a from (hz a).1.le)) hd.le,
+          (div_le_iff₀ hd).mpr (by linarith [show (z a : ℝ) < oppositeBandUpper a from (hz a).2])⟩)
+    let u : I^(Fin 2) := fun a => ⟨patchLower a + ((patchUpper a : ℝ) - patchLower a) * w a,
+      by
+        have hd : 0 ≤ (patchUpper a : ℝ) - patchLower a := sub_nonneg.mpr (patch_lt a).le
+        constructor
+        · exact add_nonneg (patchLower a).2.1 (mul_nonneg hd (w a).2.1)
+        · have h := mul_le_of_le_one_right hd (w a).2.2
+          linarith [(patchUpper a).2.2]⟩
+    apply compare u w _ (fun _ => rfl)
+    apply (oppositeBand_coordinates z u).mpr
+    intro a
+    change _ = _ + _ * (((u a : ℝ) - _) / _)
+    simp only [u, add_sub_cancel_left, mul_div_cancel_left₀ _ (sub_ne_zero.mpr (show (patchLower a : ℝ) < patchUpper a from patch_lt a).ne')]
+    rw [hw, mul_div_cancel₀ _ (sub_ne_zero.mpr (show (oppositeBandLower a : ℝ) < oppositeBandUpper a from oppositeBand_lt a).ne')]
+    ring
+  · have hex : ∃ a, ¬ (oppositeBandLower a < z a ∧ z a < oppositeBandUpper a) := not_forall.mp hz
+    obtain ⟨a, ha⟩ := hex
+    have hbound : z a ≤ oppositeBandLower a ∨ oppositeBandUpper a ≤ z a := by
+      by_cases h : oppositeBandLower a < z a
+      · exact Or.inr (le_of_not_gt fun h' => ha ⟨h, h'⟩)
+      · exact Or.inl (le_of_not_gt h)
+    change attachmentBand (B := B) i order 2 z = q z
+    rw [CubeStripCompression.compressRectangle_eq_base _ _ oppositeBand_lt p z a hbound,
+      attachmentBand_apply]
+    by_contra hn
+    have hne : straightenedPinch i order (bandPoint 2 z) ≠ faceBase i := by
+      intro he
+      apply hn
+      rw [he]
+      simp [TetrahedronFacePinch.toTriangleWedge, faceBase]
+    rcases mem_opposite_or_halfFan i order _ hne with ⟨u, hu, hint⟩ | ⟨j, u, hu, hint⟩
+    · have he := (oppositeBand_coordinates z u).mp hu a
+      have hd : 0 < (patchUpper a : ℝ) - patchLower a := sub_pos.mpr (patch_lt a)
+      have hd' : 0 < (oppositeBandUpper a : ℝ) - oppositeBandLower a := sub_pos.mpr (oppositeBand_lt a)
+      have h0 : 0 < ((u a : ℝ) - patchLower a) / ((patchUpper a : ℝ) - patchLower a) :=
+        div_pos (sub_pos.mpr (hint a).1) hd
+      have h1 : ((u a : ℝ) - patchLower a) / ((patchUpper a : ℝ) - patchLower a) < 1 :=
+        (div_lt_iff₀ hd).mpr (by linarith [show (u a : ℝ) < patchUpper a from (hint a).2])
+      rcases hbound with ha | ha
+      · linarith [mul_pos hd' h0, show (z a : ℝ) ≤ oppositeBandLower a from ha]
+      · have hh := mul_lt_mul_of_pos_left h1 hd'
+        linarith [show (oppositeBandUpper a : ℝ) ≤ z a from ha]
+    · have h := bandPoint_mem (i := i) (order := order) 2 z hne
+      rw [hu] at h
+      have he : j.succ = 0 := band_distinct (halfFanPatch_mem_band j u hint) h
+      exact Fin.succ_ne_zero _ he
+
+private theorem oppositeBand_class (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    loopClass (attachmentBand (B := B) i order 2) =
+      loopClass (TetrahedronFacePinch.faceLoop i (orderedFaces i order) (order 0)) := by
+  rw [oppositeBand_eq_rectangle]
+  exact (Quotient.sound (s := GenLoop.Homotopic.setoid (Fin 2) (base (sphereBase (K := K) (B := B))))
+    ⟨CubeStripCompression.rectangleHomotopy _ _ oppositeBand_lt _⟩).symm
+
 private def coordinateArea (f g : ℝ → ℝ → ℝ) (s t s' t' : ℝ) : ℝ :=
   (f s' t - f s t) * (g s t' - g s t) - (g s' t - g s t) * (f s t' - f s t)
 
