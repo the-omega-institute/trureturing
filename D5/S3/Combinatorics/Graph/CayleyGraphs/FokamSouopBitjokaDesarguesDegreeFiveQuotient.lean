@@ -200,13 +200,13 @@ open scoped BigOperators
 abbrev Pair := D5.S3.Combinatorics.Graph.Kneser.Vertex 5 2
 abbrev Edge := Pair × Pair
 
-instance : Fintype Pair :=
+private instance : Fintype Pair :=
   Fintype.subtype ((univ : Finset (Fin 5)).powersetCard 2) (by simp)
 
 abbrev petersen : SimpleGraph Pair :=
   D5.S3.Combinatorics.Graph.Kneser.graph (by decide : 0 < 2)
 
-instance : DecidableRel petersen.Adj := fun _ _ =>
+private instance : DecidableRel petersen.Adj := fun _ _ =>
   inferInstanceAs (Decidable (Disjoint _ _))
 
 def compatible (e f : Edge) : Prop :=
@@ -225,7 +225,7 @@ private theorem edgeRank_injective : Function.Injective edgeRank := by
   change ∀ e f : Edge, edgeRank e = edgeRank f → e = f
   decide +kernel
 
-def edges : Finset Edge := univ.filter (fun e => petersen.Adj e.1 e.2)
+private def edges : Finset Edge := univ.filter (fun e => petersen.Adj e.1 e.2)
 
 /-- Select the least-ranked edge, then restrict to compatible edges of larger rank. -/
 private def matchingSets : ℕ → Finset Edge → Finset (Finset Edge)
