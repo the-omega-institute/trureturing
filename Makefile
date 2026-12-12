@@ -463,7 +463,7 @@ research-ledger-add:
 	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$TRURETURING_INTERFACE_INVENTORY" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer"; \
 	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
-	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit-ledger exec "http:trureturing-lean-deposit@$$version" -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit ledger-align --add "$$RESEARCH_MODULE" --candidate-lean-report "$$RESEARCH_REPORT"
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit-ledger exec "http:trureturing-lean-deposit@$$version" -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit ledger-align --add "$$RESEARCH_MODULE" --candidate-lean-report "$$RESEARCH_REPORT"
 
 deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
 deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
@@ -549,7 +549,7 @@ endif
 deposit-evidence-table: export DEPOSIT_EVIDENCE_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
 deposit-evidence-table: export DEPOSIT_EVIDENCE_MODULE := $(value MODULE)
 deposit-evidence-table:
-	@table=$$(mise -C Meta/deposit-evidence-table exec http:trureturing-deposit-table -- /usr/bin/which trureturing-deposit-table) && mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" "$$table" "$$DEPOSIT_EVIDENCE_TREE" "$$DEPOSIT_EVIDENCE_MODULE"
+	@table=$$(mise -C Meta/deposit-evidence-table exec http:trureturing-deposit-table -- /usr/bin/which trureturing-deposit-table) && mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- $(env_in_directory) "$(CURDIR)" "$$table" "$$DEPOSIT_EVIDENCE_TREE" "$$DEPOSIT_EVIDENCE_MODULE"
 
 .PHONY: deposit-proof-edges
 deposit-proof-edges: export PROOF_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
@@ -571,7 +571,7 @@ worktree-maintenance-run:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
 else
 worktree-maintenance-run:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
 endif
 else
 worktree-maintenance-run:
@@ -585,7 +585,7 @@ worktree-maintenance-install:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
 else
 worktree-maintenance-install:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-source-pin Meta/worktree-explicit/source/mise.toml --legacy
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-source-pin Meta/worktree-explicit/source/mise.toml --legacy
 endif
 else
 worktree-maintenance-install:
@@ -828,4 +828,4 @@ research-deposit: export RESEARCH_BRANCH := $(value RESEARCH_BRANCH)
 research-deposit: export RESEARCH_TITLE := $(value RESEARCH_TITLE)
 research-deposit: export RESEARCH_TRAILER := $(value RESEARCH_TRAILER)
 research-deposit:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-research-deposit "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-research-deposit "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
