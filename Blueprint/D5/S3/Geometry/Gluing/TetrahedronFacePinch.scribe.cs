@@ -24,6 +24,15 @@ internal sealed class TetrahedronFacePinchDocument : IScribeDocumentDefinition
                 "The transported attaching map equals the pinch followed by the map that " +
                 "retains surviving triangle charts and sends collapsed faces to the " +
                 "basepoint.",
+                DescribeRole.Theorem),
+            Node("face-loop", "faceLoop_apply", "Square loops on the original faces",
+                "Pulling the attaching map back along an ordered closed face chart gives " +
+                "the square loop used in the strip subdivision.",
+                DescribeRole.Theorem),
+            Node("strip-class", "fourFaceStrips_class", "The alternating strip class",
+                "The four strip patches use the order induced by deleting a tetrahedron " +
+                "vertex. Reflection of coordinate zero on the odd patches gives the " +
+                "alternating product of the four face classes.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Node(
