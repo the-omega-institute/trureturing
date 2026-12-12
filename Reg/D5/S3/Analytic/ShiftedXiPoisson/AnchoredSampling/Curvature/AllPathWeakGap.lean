@@ -61,8 +61,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hr.2)
   have hD : 0 ≤ D := by
     have hn : 0 < 76-106*rho+72*rho^2 := by nlinarith only [sq_nonneg (rho-53/72)]
-    unfold D
-    positivity
+    exact (div_pos (mul_pos hr.1 hn) (mul_pos (by norm_num) (pow_pos (sub_pos.mpr hr.2) 2))).le
   obtain ⟨hk,hBal⟩ := fifth_root_balance hA hb
   change 0 < k at hk
   change 3*b=2*A*k^5 at hBal
@@ -78,7 +77,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
     refine hProd.congr' ?_
     filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t ht
     have ht' : 0 < t := ht
-    change (-diagonalCurvature rho 1)/(t^2*P)*(t^2*P) = _
+    simp only [zeroReadout, realize, zero_sub]
     exact div_mul_cancel₀ _ (mul_ne_zero (pow_ne_zero 2 ht'.ne') hP.ne')
   have hEqual := tendsto_nhds_unique hDiff tendsto_const_nhds
   have hPos : 0 < diagonalCurvature rho 1 := by
