@@ -65,7 +65,7 @@ internal sealed class CauchyCornerThinJointDocument : IScribeDocumentDefinition
     {
         var r = F.Id("r");
         var s = F.Id("s");
-        var delta = F.Id("δ");
+        var delta = F.DeltaLower;
         var n = F.Id("n");
         var e = F.Id("E");
         var e0 = new Formula.Subscript(e, D(0));
@@ -78,7 +78,7 @@ internal sealed class CauchyCornerThinJointDocument : IScribeDocumentDefinition
         return Disp(Seq(D(0), Lt, Sp, r, Le, Sp, s, Comma, Sp, delta, Le, Sp,
             new Formula.Fraction(D(1), D(2)), Implies, Sp,
             centered, Le, Sp, Multiply(D(2), delta4), Sp, Land, Sp,
-            centered, Le, Sp, Multiply(D(7), r, new Formula.Power(delta, D(3))), Sp, Land, Sp,
+            centered, Le, Sp, Multiply(Multiply(D(7), r), new Formula.Power(delta, D(3))), Sp, Land, Sp,
             geometric, Le, Sp, Multiply(D(3), delta4)));
     }
 
