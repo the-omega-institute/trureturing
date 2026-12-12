@@ -4,12 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Exact second moment of the conditional Bell-diagonal CHSH score. -/
+   digest: Exact projected-area mean of the squared Bell-diagonal CHSH half-score. -/
 
 import D5.S3.Quantum.Entanglement.BellDiagonalCHSH.Distribution
 import Mathlib.MeasureTheory.Integral.Prod
 
-/-! The squared spectral score averaged over a positive concurrence slice. -/
+/-! The squared CHSH half-score averaged over a nondegenerate corner chart. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -124,15 +124,16 @@ private theorem integral_radial_triangle {a b : ℝ} (hab : a ≤ b) :
   dsimp [primitive]
   ring
 
-/-- The normalized second moment on a positive, nondegenerate concurrence slice. -/
-theorem score_second_moment {c : ℝ} (hc : 0 < c) (hc' : c < 1) :
+/-- The projected-area mean of the squared half-score. At `c = 0` the chart
+describes a face and has positive projected area. -/
+theorem score_second_moment {c : ℝ} (hc : 0 ≤ c) (hc' : c < 1) :
     (∫ p in slice c, (score c p)^2 ∂volume) / volume.real (slice c) =
       (19*c^2 + 22*c + 13)/27 := by
   have hwidth := right_sub_lower c
   have hd : 0 < right c - lower c := by rw [hwidth]; positivity
   have harea : volume.real (slice c) = (1-c)^2/2 := by
     rw [measureReal_def, volume_slice hc', ENNReal.toReal_ofReal (by positivity)]
-  rw [integral_slice_score_sq, integral_ordered_score_sq hc.le,
+  rw [integral_slice_score_sq, integral_ordered_score_sq hc,
     integral_radial_triangle (sub_nonneg.mp hd.le), harea]
   have hs : (right c - lower c)^2 = (1-c)^2/18 := by
     rw [hwidth, div_pow, mul_pow, sqrt_two_sq]

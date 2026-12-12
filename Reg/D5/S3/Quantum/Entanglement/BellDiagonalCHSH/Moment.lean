@@ -30,13 +30,13 @@ private def zeroReadout : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {c : ℝ}, 0 < c → c < 1 →
+  Law R := ∀ {c : ℝ}, 0 ≤ c → c < 1 →
     R.readout () () c = (19*c^2 + 22*c + 13)/27
 
 private theorem zero_fails : ¬ arena.Law zeroReadout := by
   intro h
-  have hzero := h (c := 1/2) (by norm_num) (by norm_num)
-  change (0 : ℝ) = (19*(1/2 : ℝ)^2 + 22*(1/2) + 13)/27 at hzero
+  have hzero := h (c := 0) (by norm_num) (by norm_num)
+  change (0 : ℝ) = (19*(0 : ℝ)^2 + 22*0 + 13)/27 at hzero
   norm_num at hzero
 
 private theorem dependence : ObservationalDependence signature actual := by
@@ -46,8 +46,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨(), 1/4, 1/2, ?_⟩
   change moment (1/4) ≠ moment (1/2)
   unfold moment
-  rw [score_second_moment (by norm_num : (0 : ℝ) < 1/4) (by norm_num),
-    score_second_moment (by norm_num : (0 : ℝ) < 1/2) (by norm_num)]
+  rw [score_second_moment (by norm_num : (0 : ℝ) ≤ 1/4) (by norm_num),
+    score_second_moment (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num)]
   norm_num
 
 def sourceRegistration : Registration arena (type_of% @score_second_moment) where
