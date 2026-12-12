@@ -19,12 +19,6 @@ internal sealed class CauchyCornerThinJointDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For finite sides, δ = r + s, E₀ = √(r arctan s), and n is the full trace "
-                        + "norm of the zero-extended kernel 1/(1 − i(u + v)) on (0, r) × (0, s) "
-                        + "acting on complex Lebesgue L². "
-                        + "The operator is defined by its square-integrability witness and has a "
-                        + "trace-class witness.")),
-                    Paragraph(Text(
                         "On each side write q(u) = (1 − iu)⁻¹ and g(u) = u q(u)². "
                         + "The two rank-one kernels q(u)q(v) and −g(u)g(v) approximate the full operator. "
                         + "The residual is the original operator multiplied on each side by the "
@@ -46,20 +40,51 @@ internal sealed class CauchyCornerThinJointDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For J = (0, s) and r ≤ s, take θ = arctan s and ℓ = min(s, 1). "
-                        + "For J = (0, ∞), take θ = π/2 and ℓ = 1. The normalized kernel "
-                        + "has the same form on (0, r) × J, with E₀ = √(rθ). "
-                        + "Its full trace norm n uses the square-integrability and trace-class witnesses.")),
-                    Paragraph(Text(
                         "When s ≤ 1/20, the mixed error is at most r(r + s)/12. The resulting "
                         + "deficit interval lies inside the uniform interval since s ≤ r + s ≤ 2s. "
-                        + "When s ≥ 1/20, r ≤ 1/19200 implies r ≤ ℓ/960, so the separated deficit "
+                        + "When s > 1/20, r ≤ 1/19200 implies r ≤ ℓ/960, so the separated deficit "
                         + "theorem applies. Its half-line branch applies directly."))),
                 DescribeRole.Theorem))));
 
+    private static readonly Formula Reals = Seq(Mathbb, Grp(F.Id("R")));
+    private static readonly Formula Let = Seq(Operatorname, Grp(F.Id("let")), Sp);
+    private static readonly Formula Trace = Call("traceNorm", F.Id("T"), F.Id("t"));
+    private static readonly Formula NextRow = Seq(RowBreak, Grp());
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
+    private static Formula OpenInterval(Formula upper) => Seq(Open, D(0), Comma, Sp, upper, Close);
     private static Formula Sq(Formula x) => new Formula.Power(x, D(2));
-    private static Formula Abs(Formula x) =>
-        new Formula.FunctionCall(FormulaIdentifier.Create("abs"), [x]);
+    private static Formula Abs(Formula x) => Call("abs", x);
+
+    private static Formula OnRealLine(Formula statement) => Disp(Seq(
+        Begin, Grp(F.Id("gathered")),
+        Let, Mu, Colon, Eq, F.Text, Grp(F.Id("Lebesgue"), Sp, F.Id("measure"), Sp, F.Id("on"), Sp),
+        Reals, Comma, NextRow,
+        statement,
+        End, Grp(F.Id("gathered"))));
+
+    private static Formula KernelWitnesses(Formula r, Formula input)
+    {
+        var k = F.Id("K");
+        var u = F.Id("u");
+        var v = F.Id("v");
+        var h = F.Id("h");
+        var op = F.Id("T");
+        var t = F.Id("t");
+        var support = Seq(OpenInterval(r), Sp, Times, Sp, input);
+        var indicator = new Formula.Subscript(Seq(Mathbf, Grp(D(1))), support);
+        var kernel = new Formula.Fraction(Seq(indicator, Open, u, Comma, Sp, v, Close),
+            Seq(D(1), Minus, F.Id("i"), Open, u, Plus, v, Close));
+        var space = Seq(Sq(F.Id("L")), Open, Reals, Comma, Sp, Mu, Comma, Sp,
+            Mathbb, Grp(F.Id("C")), Close);
+        return Seq(
+            Let, Call("K", u, v), Colon, Eq, kernel, Comma, NextRow,
+            Exists, Sp, h, Colon, Call("MemLp", k, D(2), Seq(Mu, Sp, Times, Sp, Mu)), Comma, NextRow,
+            Let, op, Colon, Eq, Call("integralKernelOp", Mu, k, h),
+            F.Text, Grp(Sp, F.Id("on"), Sp), space, Comma, NextRow,
+            Exists, Sp, t, Colon, Call("IsTraceClass", op), Comma, NextRow);
+    }
 
     private static Formula JointStatement()
     {
@@ -67,29 +92,49 @@ internal sealed class CauchyCornerThinJointDocument : IScribeDocumentDefinition
         var s = F.Id("s");
         var delta = F.DeltaLower;
         var n = F.Id("n");
-        var e = F.Id("E");
-        var e0 = new Formula.Subscript(e, D(0));
+        var e0 = new Formula.Subscript(F.Id("E"), D(0));
         var rs = Multiply(r, s);
+        var width = Seq(r, Plus, s);
+        var scale = Seq(Sqrt, Grp(Multiply(r, Call("arctan", s))));
         var delta4 = new Formula.Power(delta, D(4));
         var centered = Abs(Seq(new Formula.Fraction(n, e0), Minus, Grp(Seq(D(1), Minus,
             new Formula.Fraction(Multiply(r, delta), D(6))))));
         var geometric = Abs(Seq(new Formula.Fraction(n, Seq(Sqrt, Grp(rs))), Minus,
             Grp(Seq(D(1), Minus, new Formula.Fraction(Seq(Sq(r), Plus, rs, Plus, Sq(s)), D(6))))));
-        return Disp(Seq(D(0), Lt, Sp, r, Le, Sp, s, Comma, Sp, delta, Le, Sp,
-            new Formula.Fraction(D(1), D(2)), Implies, Sp,
-            centered, Le, Sp, Multiply(D(2), delta4), Sp, Land, Sp,
-            centered, Le, Sp, Multiply(Multiply(D(7), r), new Formula.Power(delta, D(3))), Sp, Land, Sp,
-            geometric, Le, Sp, Multiply(D(3), delta4)));
+        return OnRealLine(Seq(Forall, Sp, r, Comma, Sp, s, Colon, Reals, Comma, Sp,
+            Open, D(0), Lt, Sp, r, Le, Sp, s, Sp, Land, Sp,
+            width, Le, Sp, new Formula.Fraction(D(1), D(2)), Close, Implies, NextRow,
+            KernelWitnesses(r, OpenInterval(s)),
+            Let, delta, Colon, Eq, width, Comma, Quad, Sp,
+            n, Colon, Eq, Trace, Comma, Quad, Sp,
+            e0, Colon, Eq, scale, Comma, NextRow,
+            Open, centered, Le, Sp, Multiply(D(2), delta4), Sp, Land, NextRow,
+            centered, Le, Sp, Multiply(Multiply(D(7), r), new Formula.Power(delta, D(3))), Sp, Land, NextRow,
+            geometric, Le, Sp, Multiply(D(3), delta4), Close));
     }
 
     private static Formula DeficitStatement()
     {
         var r = F.Id("r");
-        var n = F.Id("n");
-        var e0 = new Formula.Subscript(F.Id("E"), D(0));
-        var rell = Multiply(r, F.Ell);
-        return Disp(Seq(D(0), Lt, Sp, r, Le, Sp, new Formula.Fraction(D(1), new Formula.Number(19200)),
-            Implies, Sp, new Formula.Fraction(rell, new Formula.Number(240)), Le, Sp,
-            D(1), Minus, new Formula.Fraction(n, e0), Le, Sp, new Formula.Fraction(rell, D(2))));
+        var s = F.Id("s");
+        var j = F.Id("J");
+        var theta = F.Theta;
+        var ell = F.Ell;
+        var rell = Multiply(r, ell);
+        var finite = Seq(Exists, Sp, s, Colon, Reals, Comma, Sp,
+            r, Le, Sp, s, Sp, Land, Sp, j, Eq, OpenInterval(s), Sp, Land, Sp,
+            theta, Eq, Call("arctan", s), Sp, Land, Sp, ell, Eq, Call("min", s, D(1)));
+        var half = Seq(j, Eq, OpenInterval(Infty), Sp, Land, Sp,
+            theta, Eq, new Formula.Fraction(Pi, D(2)), Sp, Land, Sp, ell, Eq, D(1));
+        var scale = Seq(Sqrt, Grp(Multiply(r, theta)));
+        return OnRealLine(Seq(Forall, Sp, r, Colon, Reals, Comma, Sp,
+            Forall, Sp, j, Colon, Call("Set", Reals), Comma, Sp,
+            Forall, Sp, theta, Comma, Sp, ell, Colon, Reals, Comma, NextRow,
+            D(0), Lt, Sp, r, Le, Sp, new Formula.Fraction(D(1), new Formula.Number(19200)),
+            Implies, NextRow,
+            Open, Open, finite, Close, Sp, Lor, Sp, Open, half, Close, Close, Implies, NextRow,
+            KernelWitnesses(r, j),
+            new Formula.Fraction(rell, new Formula.Number(240)), Le, Sp,
+            D(1), Minus, new Formula.Fraction(Trace, scale), Le, Sp, new Formula.Fraction(rell, D(2))));
     }
 }
