@@ -19,23 +19,32 @@ internal sealed class FokamSouopBitjokaDegreeForcingDocument : IScribeDocumentDe
                 "Index all d slots by Fin d. An involution on the slots records additive inverses. "
                 + "Each arc is colored by a slot, and reversing an arc gives the inverse color. "
                 + "A slot may be absent from the arc colors."),
+            Definition("cayley-degree-lattice", "Lattice", "Slot lattice",
+                "The free integer lattice on the slots is the function space from Fin d to the integers."),
+            Definition("cayley-degree-walk-sum", "walkSum", "Walk sum",
+                "The empty walk has sum zero. Each step adds the coordinate unit vector for its arc color."),
             Definition("cayley-degree-relations", "relations", "Relation lattice",
-                "In each connected component, choose a root and one walk from it to each vertex. "
-                + "Write the vertex label as the sum of the coordinate vectors along the walk. "
-                + "The relation lattice R is the integer span of the inverse-slot sums and, for each "
-                + "arc, the head label minus the tail label minus the color vector."),
+                "Fix a root in each component and a walk from it to each vertex. The relation lattice R "
+                + "is the integer span of the inverse-slot sums and, for each arc, the rooted walk sum "
+                + "at the head minus the rooted walk sum at the tail minus the color vector."),
             Definition("cayley-degree-quotient", "Quotient", "Universal quotient",
-                "The quotient Q is the integer lattice on the d slots modulo R. Project the coordinate "
-                + "vectors and the walk labels to get the generators and provisional vertex labels."),
+                "The quotient Q is the slot lattice modulo R."),
+            Definition("cayley-degree-slot", "slot", "Quotient slot",
+                "The slot indexed by i is the image in Q of the coordinate unit vector at i."),
+            Definition("cayley-degree-label", "label", "Quotient vertex label",
+                "The label of a vertex is the image in Q of its rooted walk sum."),
             Definition("cayley-degree-tests", "Passes", "Passing a pattern",
                 "The slots are nonzero and pairwise distinct in Q. Within each component, distinct "
                 + "vertices have distinct labels and the difference across a distinct nonadjacent pair "
                 + "avoids every slot."),
+            Definition("cayley-degree-exact", "ExactDegree", "Exact Cayley degree",
+                "For a finite set S in an additive abelian group, every neighborhood in the simple "
+                + "additive Cayley graph on S has natural cardinality d."),
             Definition("cayley-degree-extension", "HasExtension", "Connected finite extension",
-                "A finite connected graph on at least N vertices contains F by an induced embedding "
+                "A finite connected simple graph on at least N vertices contains F by an induced embedding "
                 + "and admits an induced embedding into the Cayley graph of a finite abelian group. "
-                + "Its connection set is symmetric and omits zero, and every host neighborhood has "
-                + "exactly d vertices. This degree equals the size of the connection set."),
+                + "The host has exact degree d, and its connection set is symmetric and omits zero. "
+                + "Under these conditions the degree equals the size of the connection set."),
             Definition("cayley-degree-unbounded", "Unbounded", "Unbounded orders",
                 "There is a connected finite extension for every lower bound N at the given degree."),
             Definition("cayley-degree-forces", "Forces", "Nontrivial degree forcing",
@@ -44,10 +53,7 @@ internal sealed class FokamSouopBitjokaDegreeForcingDocument : IScribeDocumentDe
             Theorem("cayley-degree-infinite-criterion", "unbounded_iff_exists_infinite",
                 "Unboundedness and infinite quotients", UnboundedCriterion(Call("Infinite", Call("Q", F.Id("p")))),
                 Blocks(
-                    Paragraph(Text("Let F be any finite simple graph and d any natural number. "
-                        + "There are finitely many patterns because the slots and arcs are finite "
-                        + "and the walks are fixed before the patterns are chosen. "
-                        + "Write Q(p) for the quotient of pattern p, and R(p) for its relation lattice.")),
+                    Paragraph(Text("There are finitely many patterns because the slots and arcs are finite.")),
                     Paragraph(Text("A host labels all slots by its connection set and colors the arcs "
                         + "by the induced embedding. The slot map factors through the relation lattice. "
                         + "Telescoping along the chosen walks identifies the images of vertex labels "
@@ -56,8 +62,8 @@ internal sealed class FokamSouopBitjokaDegreeForcingDocument : IScribeDocumentDe
                     Paragraph(Text("After translating a vertex of the connected extension to zero, "
                         + "each vertex of the extension lies in the image of the quotient map. When that "
                         + "quotient is finite, its order bounds the order of the whole connected extension. "
-                        + "The maximum of the finite pattern orders supplies a uniform bound if all "
-                        + "passing quotients are finite.")),
+                        + "If every passing quotient is finite, take one plus the supremum of their "
+                        + "orders as the exclusion threshold, with supremum zero when none passes.")),
                     Paragraph(Text("In an infinite passing quotient, translate the components successively. "
                         + "For each previously placed vertex and each vertex of the next component, "
                         + "zero and the slot values each forbid one translation. A choice outside the "
@@ -73,9 +79,9 @@ internal sealed class FokamSouopBitjokaDegreeForcingDocument : IScribeDocumentDe
             Theorem("cayley-degree-rank-criterion", "unbounded_iff_exists_rank_lt",
                 "Unboundedness and lattice rank",
                 UnboundedCriterion(Seq(Rank(Call("R", F.Id("p"))), Sp, Lt, Sp, F.Id("d"))),
-                Blocks(Paragraph(Text("The quotient of the free integer lattice on d slots is finite "
-                    + "exactly when R has rank d. The separation tests are finitely many lattice "
-                    + "membership tests on vectors and their differences.")))),
+                Blocks(Paragraph(Text("Mathlib's criterion for finite quotients of finite-rank free "
+                    + "integer modules gives finiteness exactly when R has rank d. The separation "
+                    + "tests are finitely many lattice membership tests on vectors and their differences.")))),
             Theorem("cayley-degree-classification", "result", "The single-degree criterion",
                 SingleDegreeCriterion(),
                 Blocks(
@@ -83,34 +89,47 @@ internal sealed class FokamSouopBitjokaDegreeForcingDocument : IScribeDocumentDe
                         + "the cyclic group of order two. Keep the horizontal connection set and add "
                         + "the vertical involution. The zero layer is induced, so every connected "
                         + "extension available at degree d is still available at degree d + 1.")),
-                    Paragraph(Text("Let d₀ be the maximum degree of F plus three. An unbounded "
-                        + "family at d₀ rules out degree forcing at every degree at least d₀. "
-                        + "If all passing relation lattices at d₀ have full rank, a uniform order "
-                        + "threshold gives degree forcing there. The full-rank condition also holds "
-                        + "when no pattern passes.")))))));
+                    Paragraph(Text("Unbounded orders at maximum degree plus three rule out forcing "
+                        + "at that degree and every higher degree. With bounded orders at that "
+                        + "degree, the exclusion threshold gives forcing there.")))))));
+
+    private static readonly Formula Naturals = Seq(Mathbb, Grp(F.Id("N")));
 
     private static Formula UnboundedCriterion(Formula test)
     {
         Formula graph = F.Id("F"), degree = F.Id("d"), pattern = F.Id("p");
         var witness = Bind(FormulaQuantifier.Exists, "p", Call("Pattern", graph, degree),
             Seq(Call("Passes", pattern), Sp, Land, Sp, test));
-        return new Formula.Logic(Call("Unbounded", graph, degree), FormulaLogicOperator.Iff,
+        var criterion = new Formula.Logic(Call("Unbounded", graph, degree), FormulaLogicOperator.Iff,
             Seq(Open, witness, Close));
+        return ForSimpleGraphs(Instance("Finite", F.Id("V")),
+            Bind(FormulaQuantifier.ForAll, "d", Naturals, Seq(Open, criterion, Close)));
     }
 
     private static Formula SingleDegreeCriterion()
     {
-        Formula graph = F.Id("F"), degree = F.Id("d"), pattern = F.Id("p"), threshold = new Formula.Subscript(F.Id("d"), D(0));
-        var forces = Bind(FormulaQuantifier.Exists, "d", Seq(Mathbb, Grp(F.Id("N"))),
-            Seq(Call("maxDegree", graph), Sp, Plus, Sp, D(2), Sp, Lt, Sp, degree,
-                Sp, Land, Sp, Call("Forces", graph, degree)));
+        Formula graph = F.Id("F"), degree = F.Id("d"), pattern = F.Id("p");
+        var maximumDegree = Call("maxDegree", graph);
+        var threshold = Seq(maximumDegree, Sp, Plus, Sp, D(3));
+        var forces = Bind(FormulaQuantifier.Exists, "d", Naturals,
+            Seq(maximumDegree, Sp, Plus, Sp, D(2), Sp, Lt, Sp, degree, Sp, Land, Sp, Call("Forces", graph, degree)));
         var fullRank = Bind(FormulaQuantifier.ForAll, "p", Call("Pattern", graph, threshold),
-            Seq(Call("Passes", pattern), Sp, Rightarrow, Sp, Rank(Call("R", F.Id("p"))), Sp, Eq, Sp, threshold));
-        return new Formula.Logic(Seq(Open, forces, Close), FormulaLogicOperator.Iff,
+            Seq(Call("Passes", pattern), Sp, Rightarrow, Sp, Rank(Call("R", pattern)), Sp, Eq, Sp, threshold));
+        var criterion = new Formula.Logic(Seq(Open, forces, Close), FormulaLogicOperator.Iff,
             Seq(Open, fullRank, Close));
+        return ForSimpleGraphs(Seq(Instance("Fintype", F.Id("V")), Sp,
+            Instance("DecidableRel", Call("Adj", graph))), Seq(Open, criterion, Close));
     }
 
-    private static Formula Rank(Formula lattice) => Call("rank", lattice);
+    private static Formula ForSimpleGraphs(Formula instances, Formula statement) =>
+        Bind(FormulaQuantifier.ForAll, "V", new Formula.Subscript(F.Id("Type"), F.Id("u")),
+            Bind(FormulaQuantifier.ForAll, "F", Call("SimpleGraph", F.Id("V")), Seq(instances, Sp, statement)));
+
+    private static Formula Instance(string name, Formula argument) =>
+        Seq(OpenBracket, Call(name, argument), CloseBracket);
+
+    private static Formula Rank(Formula lattice) => new Formula.Apply(
+        new Formula.Subscript(Seq(Operatorname, Grp(F.Id("rank"))), Seq(Mathbb, Grp(F.Id("Z")))), [lattice]);
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
