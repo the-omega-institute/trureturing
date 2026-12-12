@@ -296,10 +296,11 @@ noncomputable def orbitsEquivClasses (n : ℕ) : Quotient (sizedLocalSetoid n) �
     exact ⟨Quotient.mk _ ⟨x, hs⟩, Subtype.ext hx⟩
 
 /-- Filter by vertex count and identify repeated representatives by quotient equality. -/
-private def classFinset (n : ℕ) : Finset (TreeClass n) :=
+def classFinset (n : ℕ) : Finset (TreeClass n) :=
   (candidates n n).toFinset.filter (fun t => size n t = n)
 
-private def classesEquivFinset (n : ℕ) : Classes n ≃ ↥(classFinset n) where
+/-- The finite enumeration represents exactly the classes of the specified size. -/
+def classesEquivFinset (n : ℕ) : Classes n ≃ ↥(classFinset n) where
   toFun t := by
     have ht := mem_candidates n t.1
     rw [t.2] at ht
@@ -307,15 +308,6 @@ private def classesEquivFinset (n : ℕ) : Classes n ≃ ↥(classFinset n) wher
   invFun t := ⟨t.1, (Finset.mem_filter.mp t.2).2⟩
   left_inv _ := rfl
   right_inv _ := rfl
-
-noncomputable def classesTwo : Classes 2 ≃ Fin 1 :=
-  (classesEquivFinset 2).trans (Finset.equivFinOfCardEq (by decide))
-
-noncomputable def classesThree : Classes 3 ≃ Fin 3 :=
-  (classesEquivFinset 3).trans (Finset.equivFinOfCardEq (by decide))
-
-noncomputable def classesFour : Classes 4 ≃ Fin 7 :=
-  (classesEquivFinset 4).trans (Finset.equivFinOfCardEq (by decide))
 
 open D5.S3.Combinatorics.UnorderedTrees.ParentTree (Tree)
 

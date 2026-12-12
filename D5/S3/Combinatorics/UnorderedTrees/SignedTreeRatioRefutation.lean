@@ -182,7 +182,8 @@ private theorem depth_lt_card {V : Type*} [Fintype V] (T : Tree V) (v : V) :
   omega
 
 open D5.S3.Combinatorics.UnorderedTrees.SignedTreeClasses (ChildIndex Classes LocalStep SignedTree SizedSignedTree Vertices
-  child childSign graft orbitsEquivClasses realize signedSize sizedLocalSetoid toClass toClass_eq_iff_moves)
+  child childSign classesEquivFinset graft orbitsEquivClasses realize signedSize sizedLocalSetoid toClass
+  toClass_eq_iff_moves)
 
 noncomputable section
 
@@ -975,9 +976,12 @@ def t (n : ℕ) : ℕ := Nat.card (EdgeSigned.PaperTrees n)
 private theorem count_of_equiv_fin {n k : ℕ} (e : Classes n ≃ Fin k) : t n = k :=
   (Nat.card_congr ((paperTreesEquivClasses n).trans e)).trans (Nat.card_fin k)
 
-private theorem t_two : t 2 = 1 := count_of_equiv_fin SignedTreeClasses.classesTwo
-private theorem t_three : t 3 = 3 := count_of_equiv_fin SignedTreeClasses.classesThree
-private theorem t_four : t 4 = 7 := count_of_equiv_fin SignedTreeClasses.classesFour
+private theorem t_two : t 2 = 1 :=
+  count_of_equiv_fin ((classesEquivFinset 2).trans (Finset.equivFinOfCardEq (by decide)))
+private theorem t_three : t 3 = 3 :=
+  count_of_equiv_fin ((classesEquivFinset 3).trans (Finset.equivFinOfCardEq (by decide)))
+private theorem t_four : t 4 = 7 :=
+  count_of_equiv_fin ((classesEquivFinset 4).trans (Finset.equivFinOfCardEq (by decide)))
 
 /-- Index zero gives the ratio at two vertices. -/
 def ratio (i : ℕ) : ℚ := (t (i + 2) : ℚ) / (t (i + 1) : ℚ)
