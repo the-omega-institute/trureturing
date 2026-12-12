@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
