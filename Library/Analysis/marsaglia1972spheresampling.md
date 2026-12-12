@@ -31,3 +31,7 @@ Fourier calculation.
 DOI: 10.1214/aoms/1177692644
 
 https://doi.org/10.1214/aoms/1177692644
+
+Source: https://projecteuclid.org/euclid.aoms/1177692644
+
+The coordinate law and spherical cap observation appear on printed page 646.
