@@ -42,6 +42,4 @@ The new K₇-free attaining families at orders 3g + 1 and 3g + 2, together with 
 - Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeFourOdd](CliqueFreeFourOdd.md)
 - Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeSixOrderThree](CliqueFreeSixOrderThree.md)
 - Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring](Coloring.md)
-- Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts](EventCuts.md)
-- Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Potential](Potential.md)
 - Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/WitnessCertificate](WitnessCertificate.md)

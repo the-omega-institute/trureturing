@@ -12,13 +12,9 @@
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeFourOdd
    statement_id: sha256:80a97d530ed723b82562b251f7b6d87e839228dadde888b6f6a3c74d4518e874
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeSixOrderThree
-   statement_id: sha256:29929bba27eb94810cac7072f48f876559f6e477a03f8cd164cee1ca552049dd
+   statement_id: sha256:4bdbe6f5b326af4503e4b6e201ae988af7ffdbe1b00fb754ddff782180c3bde8
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
    statement_id: sha256:58487ee5203a70926b2827aa43813876104d96feb8a5d42f148fd474498c3b8e
- - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts
-   statement_id: sha256:f12adf72e47085ace9db0548d0bab2a240ba45ab8bbd8c6782959a98fc00ecef
- - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Potential
-   statement_id: sha256:509e3f5f23912b4d9c8daaa8358e34d4e77fd3472e648ce0070ded63ec38f3f8
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/WitnessCertificate
    statement_id: sha256:17ef158ba4c8c6ef692b31a78c3c763257d585498820f0e893c7735f4e0c2487
  proof_shape and live content
@@ -30,15 +26,10 @@
  These attainments settle the remaining r = 6 orders in Lin, arXiv:2612.05310v1, §11.
 -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeFourOdd
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeSixOrderThree
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.Coloring
-import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.EventCuts
-import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.Potential
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.WitnessCertificate
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 
 /-! The greatest span of a K₇-free interval edge coloring at every order at least two.
 
@@ -46,133 +37,6 @@ Yu-Chia Lin, *The Takagi Function and the Maximum Span of Interval Edge-Coloring
 [arXiv:2612.05310v1](https://arxiv.org/abs/2612.05310v1), Theorem 10.2, Corollary 10.6, and §11. -/
 
 set_option autoImplicit false
-
-namespace IntervalColoring
-
-open scoped BigOperators
-
-open private exists_seven_cut_profile sixComparator sixComparator_diff from
-  D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeSixOrderThree
-
-private def upperComparator (n x : ℕ) : ℤ :=
-  sixComparator n x - 4 * (x : ℤ) * (nonzeroResidue n : ℤ)
-
-private theorem upperComparator_diff (n x b : ℕ) (hb : b ≤ x) :
-    2 * upperComparator n x - upperComparator n (x - b) - upperComparator n (x + b) ≤
-      (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ)) := by
-  calc
-    _ = 2 * sixComparator n x - sixComparator n (x - b) - sixComparator n (x + b) := by
-      unfold upperComparator
-      rw [Nat.cast_sub hb, Nat.cast_add]
-      ring
-    _ ≤ _ := sixComparator_diff n x b hb
-
-private theorem upper_span_le_of_cuts {n span : ℕ} {coord : Fin span → ℕ}
-    (hn : 2 ≤ n) (hcoord : ∀ t, 1 ≤ coord t ∧ coord t < n)
-    (hstep : ∀ x : ℕ, 0 < x → x < n →
-      ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
-        3 * (∑ t, weight x b (coord t)) + 2 * (nonzeroResidue b : ℤ) ≤ 5 * (b : ℤ) ^ 2) :
-    3 * (n : ℤ) * (span : ℤ) ≤ (n : ℤ) * (5 * (n : ℤ) - 9) + 4 * (nonzeroResidue n : ℤ) := by
-  classical
-  obtain ⟨hC0, hC1, hend⟩ := potential_endpoints hn hcoord
-  let U := normalized n 6 coord
-  have hU0 : U 0 = 0 := by simp [U, normalized, hC0]
-  have hUn : U n = 0 := by simp [U, normalized]
-  have hV0 : upperComparator n 0 = 0 := by simp [upperComparator, sixComparator, nonzeroResidue]
-  have hVn : upperComparator n n = 0 := by simp [upperComparator, sixComparator]
-  have step (x : ℕ) (hx : 0 < x) (hxn : x < n) :
-      ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
-        (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ)) ≤
-          2 * U x - U (x - b) - U (x + b) := by
-    obtain ⟨b, hb, hbl, hbr, hweight⟩ := hstep x hx hxn
-    refine ⟨b, hb, hbl, hbr, ?_⟩
-    have hcoeff : 2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ) ≤
-        6 * (2 * (b : ℤ) ^ 2 - ∑ t, weight x b (coord t)) := by omega
-    dsimp only [U]
-    rw [normalized_diff n 6 coord x b hbl, mul_comm (6 : ℤ) (n : ℤ), mul_assoc]
-    exact Int.mul_le_mul_of_nonneg_left hcoeff (Int.natCast_nonneg n)
-  have compare : ∀ x : ℕ, x ≤ n → upperComparator n x ≤ U x := by
-    refine comparison_principle n U (upperComparator n) ?_ ?_ ?_
-    · rw [hV0, hU0]
-    · rw [hVn, hUn]
-    · intro x hx hxn
-      obtain ⟨b, hb, hbl, hbr, hdiff⟩ := step x hx hxn
-      have hV := (upperComparator_diff n x b hbl).trans hdiff
-      exact ⟨b, hb, hbl, hbr, by omega⟩
-  -- Use the original cut at the reflected position. Its neighbors swap sides.
-  have compareReflected : ∀ x : ℕ, x ≤ n → upperComparator n x ≤ U (n - x) := by
-    refine comparison_principle n (fun x => U (n - x)) (upperComparator n) ?_ ?_ ?_
-    · simpa only [Nat.sub_zero, hUn, hV0] using (le_refl (0 : ℤ))
-    · simpa only [Nat.sub_self, hU0, hVn] using (le_refl (0 : ℤ))
-    · intro x hx hxn
-      obtain ⟨b, hb, hbl, hbr, hdiff⟩ :=
-        step (n - x) (by omega) (by omega)
-      have hleft : b ≤ x := by omega
-      have hright : x + b ≤ n := by omega
-      have hl : n - (x - b) = (n - x) + b := by omega
-      have hr : n - (x + b) = (n - x) - b := by omega
-      have hV := (upperComparator_diff n x b hleft).trans hdiff
-      refine ⟨b, hb, hleft, hright, ?_⟩
-      rw [hl, hr]
-      omega
-  have hres1 : nonzeroResidue 1 = 1 := by decide
-  have hcast : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := Nat.cast_sub (by omega)
-  have hends :
-      2 * ((n : ℤ) * ((n : ℤ) + 3) - 4 * (nonzeroResidue n : ℤ)) ≤
-        (n : ℤ) * (6 * (2 * (n : ℤ) - 2 - (span : ℤ))) := calc
-    _ = upperComparator n 1 + upperComparator n 1 := by
-      simp only [upperComparator, sixComparator, hres1, Nat.cast_one]
-      ring
-    _ ≤ U 1 + U (n - 1) :=
-      add_le_add (compare 1 (by omega)) (compareReflected 1 (by omega))
-    _ = _ := by
-      simp only [U, normalized, hC1, hcast, Nat.cast_one]
-      rw [← hend]
-      ring
-  ring_nf at hends ⊢
-  linarith only [hends]
-
-/-- The exact endpoint upper bound at every order of at least two. -/
-private theorem Coloring.span_le_seven_raw {n span : ℕ} (hn : 2 ≤ n)
-    (G : Coloring n span) (hG : G.toSimpleGraph.CliqueFree 7) :
-    3 * (n : ℤ) * (span : ℤ) ≤ (n : ℤ) * (5 * (n : ℤ) - 9) + 4 * (nonzeroResidue n : ℤ) := by
-  obtain ⟨coord, hcoord, hstep⟩ := exists_seven_cut_profile G hG
-  exact upper_span_le_of_cuts (coord := coord) hn hcoord hstep
-
-/-- The integral upper bounds, including the exceptional orders two and four. -/
-private theorem Coloring.span_le_seven_all_orders {n span : ℕ} (hn : 2 ≤ n)
-    (G : Coloring n span) (hG : G.toSimpleGraph.CliqueFree 7) :
-    span ≤ if n = 2 then 1 else if n = 4 then 4 else (5 * n - 9) / 3 := by
-  have hraw := Coloring.span_le_seven_raw hn G hG
-  by_cases htwo : n = 2
-  · subst n
-    norm_num [nonzeroResidue] at hraw ⊢
-    omega
-  by_cases hfour : n = 4
-  · subst n
-    norm_num [nonzeroResidue] at hraw ⊢
-    omega
-  simp only [ite_eq_right htwo, ite_eq_right hfour]
-  have hsmall : (nonzeroResidue n : ℤ) ≤ 1 := by
-    unfold nonzeroResidue
-    split_ifs <;> decide
-  have hlarge : 5 ≤ n ∨ n = 3 := by omega
-  have hfactored : (n : ℤ) * (3 * (span : ℤ) + 9 - 5 * (n : ℤ)) ≤
-      4 * (nonzeroResidue n : ℤ) := by
-    ring_nf at hraw ⊢
-    linarith only [hraw]
-  have hspan : 3 * span + 9 ≤ 5 * n := by
-    rcases hlarge with hnlarge | rfl
-    · by_contra! h
-      have hgap : (1 : ℤ) ≤ 3 * (span : ℤ) + 9 - 5 * (n : ℤ) := by omega
-      have hmul := Int.mul_le_mul_of_nonneg_left hgap (Int.natCast_nonneg n)
-      rw [mul_one] at hmul
-      omega
-    · norm_num [nonzeroResidue] at hfactored
-      omega
-  omega
-
-end IntervalColoring
 
 namespace IntervalColoring
 
