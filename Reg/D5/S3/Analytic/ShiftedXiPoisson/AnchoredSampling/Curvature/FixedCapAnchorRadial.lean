@@ -140,14 +140,16 @@ private theorem zero_curvature_rejected : ¬ infimumArena.Law zeroCurvature := b
   have hHalf : (1/2 : ℝ) ≤ rho := (by norm_num : (1/2 : ℝ) ≤ 82224/100000).trans hRho.1.le
   have hMin : min 1 (rho/(1/2)) = 1 :=
     min_eq_left ((one_le_div (by norm_num : (0 : ℝ) < 1/2)).mpr hHalf)
-  have hNonpos := hGLB.1
+  have hNonpos : diagonalCurvature (1/2) (min 1 (rho/(1/2))) ≤ 0 := hGLB.1
     (show (0 : ℝ) ∈ {value | ∃ u v : ℝ, ∃ d : ℝ × ℝ,
       0 < u ∧ u < v ∧ v ≤ 1 ∧ euclideanSquare d = 1 ∧
       value = zeroCurvature.readout () () (1/2, (u,v), d)} from
       ⟨1/2, 1, (1,0), by norm_num, by norm_num, le_rfl, by norm_num [euclideanSquare], rfl⟩)
-  norm_num [hMin, diagonalCurvature] at hNonpos
+  rw [hMin] at hNonpos
+  norm_num [diagonalCurvature] at hNonpos
 
-private theorem curvature_dependence : ObservationalDependence curvatureSignature curvatureModel := by
+private theorem curvature_dependence :
+    ObservationalDependence curvatureSignature curvatureModel := by
   intro i
   cases i
   let d : ℝ × ℝ := (Real.sqrt 2/2,-(Real.sqrt 2/2))
