@@ -14,10 +14,9 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.ProfileHalfGap
 open Set Filter Topology
-open private fifth_root_balance from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SaturatedMovingCapWeakGap
-open private centeredProfile centeredMinimum from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.AllPathWeakGap
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
+open SaturatedMovingCapWeakGap (fifth_root_balance)
+open AllPathWeakGap (centeredProfile)
 
 private noncomputable def stationarity (A D w y : ℝ) :=
   2*y^4*(A*y+D*max 0 (y-w))
@@ -281,7 +280,7 @@ private theorem lipschitz_sharp {A b D k : ℝ} (hA : 0 < A) (hD : 0 < D)
 theorem centered_profile_optimizer :
     let readProfile := fun p : ℝ × ℝ × ℝ × ℝ × ℝ =>
       let (A,b,D,w,y) := p
-      A*y^2+b/y^3+D*((max 0 (y-w))^2-(max 0 (-w))^2)
+      centeredProfile A b D w y
     ∀ {A b D : ℝ}, 0 < A → 0 < b → 0 < D →
     let k := (3*b/(2*A))^((5 : ℝ)⁻¹)
     let F (w y : ℝ) := readProfile (A,b,D,w,y)

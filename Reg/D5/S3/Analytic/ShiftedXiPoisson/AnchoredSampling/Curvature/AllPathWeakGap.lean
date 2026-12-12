@@ -21,8 +21,7 @@ open private centeredMinimum centered_minimum_lower from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.AllPathWeakGap
 open private anchorScaleCoefficient anchorScaleCoefficient_pos leadingGap_pos from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
-open private fifth_root_balance from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SaturatedMovingCapWeakGap
+open SaturatedMovingCapWeakGap (fifth_root_balance)
 
 private noncomputable def arena : Arena where
   signature := signature

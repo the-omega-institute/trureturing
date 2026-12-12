@@ -10,6 +10,7 @@ set_option relaxedAutoImplicit false
 open Set LeanInformationAudit
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.ProfileHalfGap
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.AllPathWeakGap (centeredProfile)
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.ProfileHalfGap
 
@@ -20,7 +21,7 @@ private abbrev signature : Signature :=
 private noncomputable def actual : Realization signature :=
   realize signature (fun _ _ p =>
     let (A,b,D,w,y) := p
-    A*y^2+b/y^3+D*((max 0 (y-w))^2-(max 0 (-w))^2)) (fun e => nomatch e)
+    centeredProfile A b D w y) (fun e => nomatch e)
 
 private noncomputable def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -56,7 +57,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
   refine ⟨(), (1, 1, 1, 2, 1), (1, 1, 1, 2, 2), ?_⟩
-  norm_num [actual, realize]
+  norm_num [actual, realize, centeredProfile]
 
 noncomputable def profileHalfGapFamily :
     Registration arena (type_of% @centered_profile_optimizer) where
