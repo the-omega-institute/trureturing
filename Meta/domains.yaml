@@ -35,6 +35,9 @@ domains:
   Axis:
     stratum: S3
     definition: Prime-axis escape arguments over the natural primes.
+  BellInequalities:
+    stratum: S3
+    definition: Bell inequalities for bipartite correlations, including CHSH bounds, their violations, and the measurement settings that govern them.
   Calculus:
     stratum: S3
     definition: Local differential and asymptotic identities for real and special-function germs, including Clausen functions.
