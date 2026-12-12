@@ -74,7 +74,7 @@ internal sealed class CauchyCornerTailSecondCorrectionDocument : IScribeDocument
             Mathbb, Grp(F.Id("C")), Close);
         var energy = Seq(Square(a), Plus, Square(m));
         var quadratic = new Formula.Fraction(Seq(new Formula.Fraction(Multiply(D(3), Square(m)),
-            D(40)), Minus, new Formula.Fraction(Square(a), D(6))), Square(cutoff));
+            D(4, 0)), Minus, new Formula.Fraction(Square(a), D(6))), Square(cutoff));
         var correction = Seq(Open, D(1), Minus,
             new Formula.Fraction(m, Multiply(D(6), cutoff)), Plus, quadratic, Close);
         return Seq(
