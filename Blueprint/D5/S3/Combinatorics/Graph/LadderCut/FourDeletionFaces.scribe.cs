@@ -11,7 +11,7 @@ internal sealed class FourDeletionFacesDocument : IScribeDocumentDefinition
         H("Auxiliary edges and neighborhood completions"),
         Blocks(
             Node("aux-graph", "fourDeletionAuxGraph", "Auxiliary graph", DescribeRole.Definition,
-                "Join opposite rails in the same column and unmatched rails across each column boundary. At a twisted seam the matching exchanges rails."),
+                "In physical rail coordinates, the ladder's rail edges preserve the rail label across every interior column boundary. The seam from column n − 1 to column 0 preserves the label for the circular ladder (t = 0) and exchanges it for the Möbius ladder (t = 1). The auxiliary graph joins opposite rails within a column and uses the complementary rail matching across each boundary."),
             Node("aux-connected", "fourDeletionAuxGraph_connected", "The auxiliary graph is connected", DescribeRole.Theorem,
                 "At each forward step the diagonal reaches the next column, and a rung allows either rail there."),
             Node("aux-triangle", "triangle_face_of_auxEdge", "Triangles containing an auxiliary edge", DescribeRole.Theorem,

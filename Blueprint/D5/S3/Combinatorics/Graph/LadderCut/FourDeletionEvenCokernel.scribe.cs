@@ -7,11 +7,11 @@ internal sealed class FourDeletionEvenCokernelDocument : IScribeDocumentDefiniti
     private const string Owner = "D5/S3/Combinatorics/Graph/LadderCut/FourDeletionEvenCokernel.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For n ≥ 5 on the even seam, the ordered meeting prism generates the integral four-deletion cokernel for every spanning tree of the auxiliary graph.",
+        "For n ≥ 5 with n + t even, where t is 0 for the circular seam and 1 for the Möbius seam, the ordered meeting prism generates the integral four-deletion cokernel for every spanning tree of the auxiliary graph.",
         H("The even-seam four-deletion cokernel"),
         Blocks(
             Node("cycle", "orderedMeetingCycle", "Ordered meeting prism",
-                "Send each signed prism triangle to its increasing generator with the sign of the ordering. Its ordered boundary is the signed sum of the oriented edge coboundaries, which cancels."),
+                "Send each signed prism triangle to its increasing generator with the sign of the ordering. In the ordered chain boundary of the meeting prism, the signed oriented edge terms cancel, giving zero."),
             Node("majority", "orderedMajority", "Integral majority evaluation",
                 "Extend the majority evaluation linearly from increasing triangles. On the even seam it takes value one on the ordered prism and vanishes on ordered tetrahedron boundaries."),
             Node("equivalence", "fourDeletionCokernelEquivInt", "Integral cokernel equivalence",

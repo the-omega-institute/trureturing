@@ -26,16 +26,19 @@ open FourDeletionCocycle
 variable {V : Type} [LinearOrder V] {K : PreAbstractSimplicialComplex V}
 variable {A : Type} [AddCommGroup A] [Module ℤ A]
 
-private def orderSign (u v : V) : ℤ :=
+/-- The order sign is negative for a decreasing pair and positive otherwise. -/
+def orderSign (u v : V) : ℤ :=
   if v < u then -1 else 1
 
-private theorem orderSign_flip {u v : V} (h : u ≠ v) :
+/-- Reversing two distinct vertices negates their order sign. -/
+theorem orderSign_flip {u v : V} (h : u ≠ v) :
     orderSign v u = -orderSign u v := by
   rcases lt_or_gt_of_ne h with hlt | hlt
   · simp [orderSign, hlt, hlt.asymm]
   · simp [orderSign, hlt, hlt.asymm]
 
-private def triangleFaceValue (α : orderedGroup K 2 →ₗ[ℤ] A) (s : Finset V) : A := by
+/-- Evaluate the increasing triangle generator, with value zero on other sets. -/
+def triangleFaceValue (α : orderedGroup K 2 →ₗ[ℤ] A) (s : Finset V) : A := by
   classical
   exact if h : s ∈ K ∧ s.card = 3 then α (faceGenerator K ⟨s, h⟩) else 0
 
@@ -44,7 +47,8 @@ given vertex order. Repeated vertices and nonfaces have value zero. -/
 def orderedTriangleEval (α : orderedGroup K 2 →ₗ[ℤ] A) (u v w : V) : A :=
   (orderSign u v * orderSign u w * orderSign v w) • triangleFaceValue α {u, v, w}
 
-private theorem orderedTriangleEval_of_lt (α : orderedGroup K 2 →ₗ[ℤ] A)
+/-- An increasing triangle evaluates on its face generator with positive sign. -/
+theorem orderedTriangleEval_of_lt (α : orderedGroup K 2 →ₗ[ℤ] A)
     {u v w : V} (huv : u < v) (hvw : v < w) (s : Face K 2)
     (hs : s.val = {u, v, w}) :
     orderedTriangleEval α u v w = α (faceGenerator K s) := by
@@ -67,7 +71,8 @@ private theorem orderedTriangleEval_degenerate (α : orderedGroup K 2 →ₗ[ℤ
     (u v : V) : orderedTriangleEval α u u v = 0 := by
   rw [orderedTriangleEval, Finset.insert_idem, triangleFaceValue_pair, zsmul_zero]
 
-private theorem orderedTriangleEval_swap (α : orderedGroup K 2 →ₗ[ℤ] A)
+/-- Swapping the first two vertices negates the oriented triangle evaluation. -/
+theorem orderedTriangleEval_swap (α : orderedGroup K 2 →ₗ[ℤ] A)
     (u v w : V) : orderedTriangleEval α v u w = -orderedTriangleEval α u v w := by
   by_cases huv : u = v
   · subst v
@@ -77,7 +82,8 @@ private theorem orderedTriangleEval_swap (α : orderedGroup K 2 →ₗ[ℤ] A)
   congr 1
   ac_rfl
 
-private theorem orderedTriangleEval_cycle (α : orderedGroup K 2 →ₗ[ℤ] A)
+/-- Cyclically permuting the vertices preserves the oriented triangle evaluation. -/
+theorem orderedTriangleEval_cycle (α : orderedGroup K 2 →ₗ[ℤ] A)
     (u v w : V) : orderedTriangleEval α v w u = orderedTriangleEval α u v w := by
   have hs : ({v, w, u} : Finset V) = {u, v, w} := by
     ext z
@@ -108,7 +114,8 @@ private theorem orderedEdgeCochain_generator (E : V → V → A) (s : Face K 1) 
   simp only [faceι, Sigma.ι_comp_desc, ModuleCat.hom_ofHom, LinearMap.toSpanSingleton_apply]
   exact (int_smul_eq_zsmul ‹Module ℤ A› 1 _).trans (one_zsmul _)
 
-private theorem boundary_generator_enumerated {p : ℕ} (s : Face K (p + 1)) :
+/-- The boundary of an increasing face is the alternating sum indexed by vertex position. -/
+theorem boundary_generator_enumerated {p : ℕ} (s : Face K (p + 1)) :
     (orderedBoundary K p).hom (faceGenerator K s) =
       ∑ i : Fin (p + 2), ((-1 : ℤ) ^ (i : ℕ)) •
         faceGenerator K (eraseFace K s ((s.val.orderIsoOfFin s.property.2) i)) := by
@@ -128,7 +135,8 @@ private theorem boundary_generator_enumerated {p : ℕ} (s : Face K (p + 1)) :
   rw [TauCeti.OrderedCover.rank_enumeration]
   rfl
 
-private theorem eraseFace_orderEmb {p : ℕ} (s : Face K (p + 1)) (i : Fin (p + 2))
+/-- Enumerate the remaining vertices of a face by skipping the deleted position. -/
+theorem eraseFace_orderEmb {p : ℕ} (s : Face K (p + 1)) (i : Fin (p + 2))
     (j : Fin (p + 1)) :
     let t := eraseFace K s ((s.val.orderIsoOfFin s.property.2) i)
     t.val.orderEmbOfFin t.property.2 j = s.val.orderEmbOfFin s.property.2 (i.succAbove j) := by
@@ -156,7 +164,8 @@ private theorem face_eq_triple (s : Face K 2) :
   rw [Fin.exists_fin_succ, Fin.exists_fin_succ, Fin.exists_fin_succ]
   simp [eq_comm]
 
-private theorem face_eq_quadruple (s : Face K 3) :
+/-- A four-vertex face consists of the four vertices of its increasing enumeration. -/
+theorem face_eq_quadruple (s : Face K 3) :
     let f := s.val.orderEmbOfFin s.property.2
     s.val = {f 0, f 1, f 2, f 3} := by
   dsimp only
@@ -282,7 +291,8 @@ private theorem orderedTriangleEval_closed (α : orderedGroup K 2 →ₗ[ℤ] A)
   have hzero : tetraValue (orderedTriangleEval α) (f 0) (f 1) (f 2) (f 3) = 0 :=
     (orderedTriangleEval_boundary α s).symm.trans (hα (faceGenerator K s))
   have hset : [u, v, w, x].toFinset = [f 0, f 1, f 2, f 3].toFinset := by
-    simpa only [List.toFinset_cons, List.toFinset_nil, Finset.insert_empty] using face_eq_quadruple s
+    simpa only [List.toFinset_cons, List.toFinset_nil, Finset.insert_empty]
+      using face_eq_quadruple s
   have hnodup {a b c d : V} (hc : [a, b, c, d].toFinset.card = 4) :
       [a, b, c, d].Nodup := by
     apply List.nodup_iff_length_dedup_eq.mpr
@@ -293,7 +303,8 @@ private theorem orderedTriangleEval_closed (α : orderedGroup K 2 →ₗ[ℤ] A)
   exact (tetraListValue_zero_of_perm α hp []).mpr hzero
 
 omit [LinearOrder V] in
-private theorem linearMap_eq_of_faceGenerators {p : ℕ} {α β : orderedGroup K p →ₗ[ℤ] A}
+/-- Linear maps out of ordered chains agree if they agree on the face generators. -/
+theorem linearMap_eq_of_faceGenerators {p : ℕ} {α β : orderedGroup K p →ₗ[ℤ] A}
     (h : ∀ s, α (faceGenerator K s) = β (faceGenerator K s)) : α = β := by
   have heq : (ModuleCat.ofHom α : orderedGroup K p ⟶ ModuleCat.of ℤ A) =
       ModuleCat.ofHom β := by

@@ -2851,6 +2851,21 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "and equals 1/d² for the current. The limits use decreasing intersections "
                     + "of vacuum retained algebras. Request #2007 gives the free-field proofs "
                     + "and the formalization target.")))),
+            new DocumentBlock.Section(H("Sharp coherent energy at a Cantor cutoff"), Blocks(
+                Paragraph(Text(
+                    "In the vacuum chiral current, fix the angular rotation generator and a Weyl "
+                    + "commutator of principal phase θ. The infimum of the two coherent excitation "
+                    + "energies is 2π|θ|/s when the smearing derivatives are supported in an open "
+                    + "set of angular length s. Periodic Fourier analysis on the compressed circle "
+                    + "gives the bound, and smooth circular paths approach it at the same phase. "
+                    + "For ordinary smearing support in separated intervals, use the length of "
+                    + "the longest interval. This increases the cost by 2ⁿ at binary Cantor stage n.")),
+                Paragraph(Text(
+                    "For prescribed limiting smearings, bounded energy times the stage length "
+                    + "is possible exactly when both limiting derivatives have square-integrable "
+                    + "densities against the equal-weight Cantor measure. The optimal normalized "
+                    + "cost is proportional to the sum of the squared density norms. "
+                    + "Request #2008 gives both optimizations and the formalization targets.")))),
             new DocumentBlock.Section(H("Sharp local entropy order for products of free fermion primaries"), Blocks(
                 Paragraph(Text(
                     "Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy "

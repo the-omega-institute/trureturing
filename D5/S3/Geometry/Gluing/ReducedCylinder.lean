@@ -6,7 +6,7 @@
    utility: none
    digest: Point-fixed source and target equivalences preserve the reduced cylinder. -/
 
-import D5.S3.Geometry.Gluing.FiniteAttachmentHomotopy
+import D5.S3.Geometry.Gluing.FiniteRadialAttachment
 
 /-! A single reduced cylinder on an ordinary wedge and its coned-cell realization. -/
 

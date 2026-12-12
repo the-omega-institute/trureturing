@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionBoundaryMatrix.
 
 *Commentary.*
 
-The odd seam has zero cokernel and the even seam has cokernel isomorphic to the integers. Integral splitting in the four-face and surviving triangle bases gives invertible row and column changes to an identity block. The remaining zero rows number zero on the odd seam and one on the even seam.
+Put t = 0 for the circular seam, which preserves the physical rails, and t = 1 for the Möbius seam, which exchanges them at the wrap. The ladder is bipartite exactly when n + t is even. The odd case has zero cokernel and the even case has cokernel isomorphic to the integers. Integral splitting in the four-face and surviving triangle bases gives invertible row and column changes to an identity block. The remaining zero rows number zero in the odd case and one in the even case.
 
 **Theorem 1.7 (Count of cut facets).**
 

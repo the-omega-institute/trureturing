@@ -535,7 +535,8 @@ private theorem generator_mem_faceSpan {J : PreAbstractSimplicialComplex V}
   Submodule.subset_span ⟨s, hs, rfl⟩
 
 omit [Fintype V] in
-private theorem boundary_generator {p : ℕ} (s : Face K (p + 1)) :
+/-- The boundary of an increasing face has a sign for each vertex given by its rank in the face. -/
+theorem boundary_generator {p : ℕ} (s : Face K (p + 1)) :
     (orderedBoundary K p).hom (faceGenerator K s) =
       ∑ v : s.val, ((-1 : ℤ) ^ (s.val.filter (fun w => w < v.val)).card) •
         faceGenerator K (eraseFace K s v) := by
@@ -585,7 +586,6 @@ private theorem edgeGenerator_mem_of_collapse
         apply ih hret htail (eraseFace K t v)
         exact ⟨(P.ambient.isRelLowerSet_faces P.upper_mem).2
           (@Finset.erase_subset V LinearOrder.toDecidableEq _ _) (Finset.card_pos.mp (by
-            change 0 < (eraseFace K t v).val.card
             rw [(eraseFace K t v).property.2]
             decide)),
           fun h => (@Finset.notMem_erase V LinearOrder.toDecidableEq _ _) (h hvlow)⟩

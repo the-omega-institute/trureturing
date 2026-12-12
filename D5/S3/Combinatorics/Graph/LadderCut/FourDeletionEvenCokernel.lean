@@ -7,7 +7,6 @@
    digest: The integral four-deletion cokernel on the even seam. -/
 
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionOrderedCocycle
-import Batteries.Tactic.OpenPrivate
 
 /-! The signed prism detects the integral cokernel. An edge correction
 obtained from the tree collapse makes the majority evaluation descend. -/
@@ -24,16 +23,6 @@ open D5.S3.Geometry.FiniteRelativeSimplicialCollapse (Sequence)
 namespace BipartiteLadder.FourDeletionCokernel
 
 open FourDeletionCocycle
-
-open private orderSign orderSign_flip triangleFaceValue orderedTriangleEval_of_lt
-  orderedTriangleEval_swap orderedTriangleEval_cycle boundary_generator_enumerated
-  eraseFace_orderEmb face_eq_triple face_eq_quadruple tetraValue
-  linearMap_eq_of_faceGenerators from
-    D5.S3.Combinatorics.Graph.LadderCut.FourDeletionOrderedCocycle
-
-open private boundary_generator from D5.S3.Combinatorics.Graph.LadderCut.FourDeletionTreeTriangles
-open private normalizingEdge_diag normalizingEdge_anti from
-  D5.S3.Combinatorics.Graph.LadderCut.FourDeletionCocycle
 
 variable {V : Type} [LinearOrder V] {K : PreAbstractSimplicialComplex V}
 variable {A : Type} [AddCommGroup A] [Module ℤ A]
@@ -437,7 +426,8 @@ by the ordered meeting prism, for every spanning tree of the auxiliary graph. -/
 def fourDeletionCokernelEquivInt (hEven : Allowed n twisted)
     (T : SimpleGraph (Vertex n)) (hT : T.IsTree) (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
     Cokernel (fourDeletionCutComplex twisted hn)
-      (faceSpan (fourDeletionCutComplex twisted hn) (fourDeletionTreeTriangleComplex T) 2) ≃ₗ[ℤ] ℤ := by
+      (faceSpan (fourDeletionCutComplex twisted hn) (fourDeletionTreeTriangleComplex T) 2)
+      ≃ₗ[ℤ] ℤ := by
   let K := fourDeletionCutComplex twisted hn
   let B₂ := faceSpan K (fourDeletionTreeTriangleComplex T) 2
   let z := orderedMeetingCycle twisted hn

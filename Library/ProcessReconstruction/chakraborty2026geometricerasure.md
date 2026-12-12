@@ -99,3 +99,33 @@ logical shell, the limiting entanglement fidelity is at most
 \(1/d\) in the massive scalar model and equals \(1/d^2\) in the
 current model. These bounds apply to recovery from the outer retained
 algebra. [Source, §5.7](https://arxiv.org/html/2612.15638v1#S5.SS7) · [Free-field proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/2007) · [Weyl lattices](https://doi.org/10.1063/1.1703912)
+
+
+### Coherent energy at a spatial cutoff
+
+In the vacuum chiral current, use the angular rotation generator
+\(L_0\). For two smooth coherent displacements with smearing derivatives
+supported in an open set of angular length \(s\), fixing the Weyl
+commutator phase to \(e^{i\theta}\), \(|\theta|\leq\pi\), gives the
+sharp total mean excitation energy infimum \(2\pi|\theta|/s\).
+Compressing the derivative support onto a circle of length \(s\)
+preserves the oriented symplectic area and the derivative energy.
+The sharp periodic Fourier inequality gives the lower bound and
+a circular path gives smooth approximants with exact phase.
+
+For ordinary smearing support in separated intervals, each component
+path is closed. The longest component length replaces \(s\) in the
+sharp infimum. At binary Cantor stage \(n\) this increases the
+cost by \(2^n\). The derivative-localized smooth optimizers can converge
+strongly in the current one-particle norm to a singular Weyl pair with
+infinite \(L_0\) energy.
+
+If the limiting smearings \(f,g\) are specified, the optimal energy
+times the stage length has a finite limit inferior exactly when
+\(df=a\mu\) and \(dg=b\mu\) for square-integrable densities against the
+equal-weight Cantor measure \(\mu\). The minimum is
+\(k(\lVert a\rVert_2^2+\lVert b\rVert_2^2)\), where
+\(k\int|f'|^2\) is the mean excitation energy of the coherent vector.
+Square-integrable densities give recovery sequences by averaging
+the charges within each cell. Duality forces the densities in any
+sequence with bounded normalized energy. [Energy proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/2008) · [Current model](https://arxiv.org/html/2012.14401v3#S4.SS1) · [Two-interval duality](https://arxiv.org/abs/1809.00026)

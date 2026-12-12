@@ -188,13 +188,11 @@ private def radialCellChart (i : Tetrahedron P) :
 
 open CategoryTheory Limits
 open Gluing.FiniteAttachmentHomotopy (Attachment simplicialInclusion radialAttaching
-  radialBoundaryInclusion vertexAt)
+  radialBoundaryInclusion radialBoundaryProjection vertexAt)
 open CompactWedgeFiniteFactor (FamilyWedge point point_base)
 open FiniteConeUnionWedge (Collapse collapseMap)
 open FiniteTwoSkeletonQuotient (core twoSkeleton Triangle EvaluatesOnCharts)
 open FiniteThreeSkeletonQuotient (attaching boundaryChart Pushout)
-
-open private radialBoundaryProjection from D5.S3.Geometry.Gluing.FiniteAttachmentHomotopy
 
 private def radialBaseChart (i : Tetrahedron P) :
     Subspace (radialCell (boundary i)) (radialBoundary (boundary i)) ≃ₜ

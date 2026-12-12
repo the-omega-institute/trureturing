@@ -84,4 +84,5 @@ The universal quotient cochain kills every tetrahedron boundary and therefore fa
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionOrderedCocycle.orderedEdgeCochain_comp_boundary`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionOrderedCocycle.orderedTriangleCocycle`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionOrderedCocycle.orderedTriangleEval`
+- Dependency: [D5/S3/Combinatorics/Graph/LadderCut/FourDeletionCocycle](FourDeletionCocycle.md)
 - Dependency: [D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles](FourDeletionTreeTriangles.md)
