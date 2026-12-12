@@ -4,7 +4,7 @@
 
 An exact criterion for removing a matching from a complete join while preserving vertex connectivity.
 
-The complete-join family comes from Hwang–Kim, Conjecture 5.4, with k = r + 1 for a hub graph on r vertices. The equivalence below holds for every natural r, including the empty hub graph. [Hwang–Kim, arXiv:2609.06918v2, §5.2](https://arxiv.org/pdf/2609.06918v2#page=12).
+Let k ≥ 2 and let G = H ∨ T be a complete join with r = k − 1 hubs in T. Assume G is k-connected, has minimum degree at least k + 1, and has order at least 2k + 2. Deleting the r hubs leaves H connected. Subtracting the r cross neighbors of each vertex of H gives minimum degree at least two in H, and |V(H)| ≥ 2k + 2 − r = r + 4. By handshaking, twice the edge count equals the sum of the degrees, so |E(H)| ≥ |V(H)| + 1 holds exactly when some vertex of H has degree above two. Since H is connected, the all-degree-two case is exactly a cycle. The criterion gives a k-removable (k + 1)-matching for every other H, verifying the complete-join case of Conjecture 5.4 with the cycle obstruction of Observation 5.3. The general criterion includes r = 0, outside the paper's scope. For k = 3, T may be edgeless or contain its one possible edge. [Hwang–Kim, arXiv:2609.06918v2, §5.2, p. 12](https://arxiv.org/pdf/2609.06918v2#page=12).
 
 **Definition 1.1 (Complete join).**
 
