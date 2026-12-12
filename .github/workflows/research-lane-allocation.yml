@@ -1,0 +1,65 @@
+name: Research lane worktree allocation
+on:
+  push:
+    branches: ['integration-ci-research-lane-allocation-40e2e826cc58']
+permissions:
+  contents: read
+jobs:
+  allocate:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '5019e7e5695ef13d81ffb7db68657ad7f7da11a9'
+          path: host
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          cache: false
+          env: false
+      - name: Create and reopen a research worktree using the issued lane command
+        working-directory: host
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+          WORKTREE_AGENT_ID: lane-operator-replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'Research lane replay'
+          git config user.email 'lane@example.invalid'
+          git switch -C dev
+          git update-ref refs/remotes/origin/dev "$(git rev-parse HEAD)"
+          gh auth setup-git
+          make install-tools
+          lane="allocation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export LANE_WORKTREE="$GITHUB_WORKSPACE/trureturing-op-$lane"
+          export LANE_FLIGHT_PREFIX="$lane" LANE_SCRATCH="$RUNNER_TEMP/lane-input"
+          mkdir -p "$LANE_SCRATCH"
+          test ! -e "$LANE_WORKTREE"
+          command_path=tools/scripts/agent/openproblem/lane.sh
+          bash "$command_path" new "$lane" | tee "$RUNNER_TEMP/created.tsv"
+          test "$(git -C "$LANE_WORKTREE" rev-parse --show-toplevel)" = "$LANE_WORKTREE"
+          git worktree list --porcelain > "$RUNNER_TEMP/registered.txt"
+          grep -Fx "worktree $LANE_WORKTREE" "$RUNNER_TEMP/registered.txt"
+          actual_branch=$(git -C "$LANE_WORKTREE" symbolic-ref --short HEAD)
+          expected_line=$(printf '%s\t%s' "lane/math/op-$lane" "$LANE_WORKTREE")
+          grep -Fx "$expected_line" "$RUNNER_TEMP/created.tsv"
+          bash "$command_path" new "$lane" > "$RUNNER_TEMP/reopened.tsv" 2> "$RUNNER_TEMP/reopened.err"
+          grep -Fx "$expected_line" "$RUNNER_TEMP/reopened.tsv"
+          grep -F 'worktree already present' "$RUNNER_TEMP/reopened.err"
+          printf 'operator_branch=%s\nactual_branch=%s\n' "lane/math/op-$lane" "$actual_branch"
+          git -C "$LANE_WORKTREE" rev-parse HEAD
+          test "$actual_branch" = "lane/math/op-$lane"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: lane-allocation
+          path: |
+            ${{ runner.temp }}/created.tsv
+            ${{ runner.temp }}/reopened.tsv
+            ${{ runner.temp }}/reopened.err
+            ${{ runner.temp }}/registered.txt
