@@ -1,0 +1,16 @@
+{
+  "468": {
+    "artifact": 16620488354,
+    "zip_sha256": "4c8fd166a96206026db690cd76bef9b0aff03bce139909221c6aa5ef82084909",
+    "head": "bb7eb85feaa3accbf275bca523428f36c473a8cf",
+    "asset_sha256": "411e86856add728c74b77887efb4dfd8d529478ca2dab47e35d1ac16c30106be",
+    "tar_sha256": "29eec92acbb45ef25d4d09fe9fadc6a5d73f61a8bc3e4d2e26470ae86d2d8dc4"
+  },
+  "470": {
+    "artifact": 16621230967,
+    "zip_sha256": "db5d853646fa69bdf3a74f61d403a7af102b1aafcc5798a1e482fdd6428bf88d",
+    "head": "b5659b527ae68b5b6f39d74f039e16e06ac9f065",
+    "asset_sha256": "5f63dbae1d48935ad9ab04317a5837461b2b5c0de613598e883ef56061cfc6e1",
+    "tar_sha256": "2e1fe85766701581efa0303ab7b8879a29e5504c0da5e70c8e93ddcfc7c7fccf"
+  }
+}

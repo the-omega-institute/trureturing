@@ -1,0 +1,14 @@
+{
+  "tag": "v0.1.29-alpha.5",
+  "source": "a6cf988341030b7680b96ab0bf29b1bf8cfeab90",
+  "release": "https://github.com/chrono-harness/chrono-harness-worktree/releases/tag/v0.1.29-alpha.5",
+  "pr": 324,
+  "push": "https://github.com/chrono-harness/chrono-harness-worktree/actions/runs/48981316666",
+  "release_run": "https://github.com/chrono-harness/chrono-harness-worktree/actions/runs/48982110474",
+  "assets": {
+    "chrono-worktree-linux-aarch64": "471efeec16dd3fa42df75dfc7576b20fbebe1f9b1abfd9ee49838bfb0d03b2db",
+    "chrono-worktree-linux-x86_64": "e9ace7607752f7919145b51037dfd637943e88fc28a310df557faeb501bb772a",
+    "chrono-worktree-macos-aarch64": "858491bfbf401b47fa0e9bbbafc92d336dca04875ae4fd6b246e30886280b07b",
+    "SHA256SUMS": "3c5de7b38f50804a2f8d60afca83465d2b97ca68489b299a113b12837e1f3a89"
+  }
+}
