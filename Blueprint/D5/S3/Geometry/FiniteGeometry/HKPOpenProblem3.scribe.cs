@@ -32,10 +32,7 @@ internal sealed class HKPOpenProblem3Document : IScribeDocumentDefinition
                     Paragraph(Text("Open problem 3 in §5, p. 34, asks for the constant in the mean non-hitting index relative to q(q−1)/2 for random point sets and for the sets S_f arising from functions. The paper constructs S_f in the prose on p. 2. Definition 1.1 defines the function index v₀(f), and Theorem 1.5 identifies it with the projective index u₀(S_f).")),
                     Paragraph(Text("Here K is a family of finite fields indexed by I. The hypothesis says their orders tend to infinity along the filter l. Every prime power occurs as a finite field order. The means in the displayed limits are cast from the rationals to the reals.")),
                     Paragraph(Text("For sampling without replacement, express the subset-count ratio as the product of (q²−i)/(q²+q+1−i) for i from 0 to q. Each factor lies between 1−1/(q−1) and 1−1/(q+1). The two resulting powers tend to exp(−1), as does the function avoidance factor (1−1/q)^q. The normalized counts of eligible lines both tend to 2."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("huczynska-klawuhn-paterson-2025-open-problem-3"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string name, string title, string prose) =>
         Describe.Lean(DescribeId.Create("hkp-open-problem-three-" + name.ToLowerInvariant()),

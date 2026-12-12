@@ -254,14 +254,6 @@ private theorem affinePoint_injective : Function.Injective (affinePoint (K := K)
   exact Prod.ext (by simpa using (congrFun ha (0 : Fin 3)).symm)
     (by simpa using (congrFun ha (1 : Fin 3)).symm)
 
-private theorem affinePoint_ne_verticalInfinity (xy : K × K) :
-    affinePoint xy ≠ verticalInfinity := by
-  intro h
-  unfold affinePoint verticalInfinity at h
-  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' K _ _ _ _).mp h
-  have h2 := congrFun ha (2 : Fin 3)
-  simp at h2
-
 private theorem affineLine_injective : Function.Injective (affineLine (K := K)) := by
   intro u v huv
   unfold affineLine at huv
@@ -340,14 +332,6 @@ private theorem mem_functionSample (f : K → K) (p : Point K) :
     exact ⟨x, hx⟩
   · rintro ⟨x, hx⟩
     exact Finset.mem_map.mpr ⟨x, Finset.mem_univ _, hx⟩
-
-private theorem card_functionSample (f : K → K) :
-    (graphWithInfinity f).card = Fintype.card K + 1 := by
-  classical
-  unfold graphWithInfinity
-  rw [Finset.card_insert_of_notMem, Finset.card_map, Finset.card_univ]
-  simp only [Finset.mem_map, Finset.mem_univ, true_and, not_exists]
-  exact fun x ↦ affinePoint_ne_verticalInfinity (x, f x)
 
 private theorem misses_functionSample_iff (f : K → K) (l : Line K) :
     Misses Incident (graphWithInfinity f) l ↔
@@ -539,11 +523,6 @@ private abbrev ProjectiveSamples := PointSamples (Point K) (Fintype.card K + 1)
 local instance : Nonempty (ProjectiveSamples K) :=
   pointSamples_nonempty (by rw [fintype_card_points]; unfold planeSize; omega)
 
-/-- The paper's graph with its distinguished point is a projective sample. -/
-private def functionSample (f : K → K) : ProjectiveSamples K :=
-  ⟨graphWithInfinity f, Finset.mem_powersetCard.mpr
-    ⟨Finset.subset_univ _, card_functionSample f⟩⟩
-
 /-- Expected number of external lines for a uniformly sampled `(q+1)`-point set. -/
 def pointMean : ℚ :=
   (FiniteLaw.uniform (ProjectiveSamples K)).expect (fun s ↦ (nonHittingIndex Incident s.val : ℚ))
@@ -553,7 +532,7 @@ uniform over all functions from the field to itself. -/
 def functionMean : ℚ := by
   classical
   exact (FiniteLaw.uniform (K → K)).expect
-    (fun f ↦ (nonHittingIndex Incident (functionSample K f).val : ℚ))
+    (fun f ↦ (nonHittingIndex Incident (graphWithInfinity f) : ℚ))
 
 private theorem pointMean_eq :
     let q := Fintype.card K
@@ -570,8 +549,6 @@ private theorem functionMean_eq :
   classical
   dsimp only
   unfold functionMean
-  change (FiniteLaw.uniform (K → K)).expect
-    (fun f ↦ (nonHittingIndex Incident (graphWithInfinity f) : ℚ)) = _
   rw [expect_nonHittingIndex Incident graphWithInfinity]
   let r : ℚ := (1 - 1 / (Fintype.card K : ℚ)) ^ Fintype.card K
   have lineProb (l : Line K) :
