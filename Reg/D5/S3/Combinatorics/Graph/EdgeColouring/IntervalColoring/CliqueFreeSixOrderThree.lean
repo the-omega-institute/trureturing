@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeSixOrd
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound audit of the greatest K₇-free interval-coloring span at order `3 * g`. -/
+/-! Source-bound audits of the shared K₇-free span bound and its attainment at order `3 * g`. -/
 
 set_option autoImplicit false
 
@@ -74,6 +74,74 @@ def isGreatest_cliqueFree_seven_of_three_mulBinding :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def upperActual : Realization targetSignature :=
+  realize targetSignature
+    (fun _ _ n => if n = 2 then 1 else if n = 4 then 4 else (5 * n - 9) / 3)
+    (fun e => nomatch e)
+
+private def upperIntervention : Realization targetSignature :=
+  realize targetSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev upperArena : Arena where
+  signature := targetSignature
+  Law R := ∀ {n span : ℕ} (hn : 2 ≤ n) (G : Coloring n span)
+    (hG : G.toSimpleGraph.CliqueFree 7), span ≤ R.readout () () n
+
+private theorem upper_intervention_fails : ¬ upperArena.Law upperIntervention := by
+  intro h
+  obtain ⟨G, hG⟩ := (isGreatest_cliqueFree_seven_of_three_mul (g := 1) (by decide)).1
+  have hbound : (2 : ℕ) ≤ 0 := @h 3 2 (by decide) G hG
+  exact (by decide : ¬ (2 : ℕ) ≤ 0) hbound
+
+def upperEvidence :
+    Registration upperArena (type_of% @IntervalColoring.Coloring.span_le_seven_all_orders) where
+  actual := upperActual
+  bridge := Iff.rfl
+  variation := ⟨@IntervalColoring.Coloring.span_le_seven_all_orders,
+    upperIntervention, upper_intervention_fails⟩
+  sensitivity := sensitivity upperArena.Law upperActual upperIntervention upper_intervention_fails
+  dependence := by
+    intro i
+    refine ⟨(), 2, 4, ?_⟩
+    change (1 : ℕ) ≠ 4
+    decide
+
+def span_le_seven_all_ordersBinding :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@IntervalColoring.Coloring.span_le_seven_all_orders)
+      (Realization targetSignature) Unit Unit where
+  unitName := `IntervalColoring.Coloring.span_le_seven_all_orders.__information_unit
+  realizationName := ``upperEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨upperArena⟩
+  objectArena := .source ⟨upperArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source upperArena ⟨upperEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize targetSignature
+    (fun _ _ n => if n = 2 then 1 else if n = 4 then 4 else (5 * n - 9) / 3)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeSixOrderThree
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
