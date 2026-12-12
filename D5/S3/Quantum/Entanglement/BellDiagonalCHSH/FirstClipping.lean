@@ -46,12 +46,12 @@ private theorem cutoff_contact (b : ℝ) :
   rw [cutoff, le_div_iff₀ sqrt_two_pos]
   ring_nf
 
-private theorem solid_mem (b x y z : ℝ) :
+theorem solid_mem (b x y z : ℝ) :
     (x, y, z) ∈ cylinderSolid b ↔
       x ^ 2 + y ^ 2 ≤ b ^ 2 ∧ x ^ 2 + z ^ 2 ≤ b ^ 2 ∧ y ^ 2 + z ^ 2 ≤ b ^ 2 := by
   simp [cylinderSolid, scoreSq]
 
-private theorem solid_measurable (b : ℝ) : MeasurableSet (cylinderSolid b) :=
+theorem solid_measurable (b : ℝ) : MeasurableSet (cylinderSolid b) :=
   measurableSet_le (show Measurable (fun p : Triple => scoreSq p.1 p.2.1 p.2.2) by
     unfold scoreSq
     fun_prop) measurable_const
@@ -98,7 +98,7 @@ private theorem cube_mem (c x y z : ℝ) :
   simp [cube, abs_le]
   tauto
 
-private theorem solid_coord {b x y z : ℝ} (hb : 0 ≤ b) (h : (x, y, z) ∈ cylinderSolid b) :
+theorem solid_coord {b x y z : ℝ} (hb : 0 ≤ b) (h : (x, y, z) ∈ cylinderSolid b) :
     |x| ≤ b ∧ |y| ≤ b ∧ |z| ≤ b := by
   obtain ⟨hxy, hxz, hyz⟩ := (solid_mem ..).1 h
   have aux (t : ℝ) (ht : t^2 ≤ b^2) : |t| ≤ b :=
@@ -233,7 +233,7 @@ private theorem arms_disjoint {b : ℝ} (hb : 0 ≤ b) :
           | exact (smallYZ hi').not_gt hj' | exact (smallYZ hj').not_gt hi'
           | linarith [hi.2, hj.2]
 
-private theorem volume_by_sections (S : Set Triple) (hS : MeasurableSet S)
+theorem volume_by_sections (S : Set Triple) (hS : MeasurableSet S)
     {a d : ℝ} (had : a ≤ d) (f : ℝ → ℝ) (hf : Continuous f)
     (hn : ∀ x ∈ Ioc a d, 0 ≤ f x)
     (hsec : ∀ x : ℝ, volume (Prod.mk x ⁻¹' S) =
@@ -247,7 +247,7 @@ private theorem volume_by_sections (S : Set Triple) (hS : MeasurableSet S)
   · exact hf.integrableOn_Icc.mono_set Ioc_subset_Icc_self
   · exact (ae_restrict_mem measurableSet_Ioc).mono hn
 
-private theorem volume_square {r : ℝ} (hr : 0 ≤ r) :
+theorem volume_square {r : ℝ} (hr : 0 ≤ r) :
     volume (Icc (-r) r ×ˢ Icc (-r) r) = ENNReal.ofReal (4*r^2) := by
   rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc,
     ← ENNReal.ofReal_mul (by linarith : 0 ≤ r - -r)]
@@ -288,7 +288,7 @@ private theorem integral_arm (b : ℝ) :
   simp [smul_eq_mul]
   ring
 
-private theorem volume_solid {b : ℝ} (hb : 0 ≤ b) :
+theorem volume_solid {b : ℝ} (hb : 0 ≤ b) :
     volume (cylinderSolid b) = ENNReal.ofReal (8*(2-Real.sqrt 2)*b^3) := by
   have hc := cutoff_nonneg hb
   have hcube : volume (cube (cutoff b)) = ENNReal.ofReal (8*cutoff b^3) := by
@@ -315,7 +315,7 @@ private theorem volume_solid {b : ℝ} (hb : 0 ≤ b) :
     linear_combination -(Real.sqrt 2) * he - cutoff b * sqrt_two_sq
   linear_combination 16 * cutoff b * cutoff_sq b - 8 * b^2 * hlin
 
-private theorem volume_tetrahedron_real : volume.real tetrahedron = 8/3 := by
+theorem volume_tetrahedron_real : volume.real tetrahedron = 8/3 := by
   rw [Measure.real, volume_tetrahedron, ENNReal.toReal_ofReal (by norm_num)]
 
 /-- The cumulative law equals the uncut cylinder volume minus the normalized exterior loss. -/
@@ -384,18 +384,18 @@ private def face : Set Triple := {p | 1 < p.1 + p.2.1 + p.2.2}
 private theorem face_measurable : MeasurableSet face :=
   measurableSet_lt measurable_const (by fun_prop)
 
-private def cap (b : ℝ) (i : Fin 4) : Set Triple :=
+def cap (b : ℝ) (i : Fin 4) : Set Triple :=
   cylinderSolid b ∩ flip i ⁻¹' face
 
-private theorem cap_measurable (b : ℝ) (i : Fin 4) : MeasurableSet (cap b i) :=
+theorem cap_measurable (b : ℝ) (i : Fin 4) : MeasurableSet (cap b i) :=
   (solid_measurable b).inter (face_measurable.preimage (preserving_flip i).measurable)
 
-private theorem solid_flip (b : ℝ) (i : Fin 4) (p : Triple) :
+theorem solid_flip (b : ℝ) (i : Fin 4) (p : Triple) :
     flip i p ∈ cylinderSolid b ↔ p ∈ cylinderSolid b := by
   rcases p with ⟨x, y, z⟩
   fin_cases i <;> simp [flip, flipX, flipY, solid_mem]
 
-private theorem exterior_eq_caps (b : ℝ) :
+theorem exterior_eq_caps (b : ℝ) :
     cylinderSolid b \ tetrahedron = ⋃ i, cap b i := by
   ext ⟨x, y, z⟩
   change ((x, y, z) ∈ cylinderSolid b ∧ ¬ physical x y z) ↔ (x, y, z) ∈ ⋃ i, cap b i
@@ -411,7 +411,7 @@ private theorem exterior_eq_caps (b : ℝ) :
   · rintro (⟨hs, h⟩ | ⟨hs, h⟩ | ⟨hs, h⟩ | ⟨hs, h⟩) <;>
       exact ⟨hs, fun hf => by linarith [hf.1, hf.2.1, hf.2.2.1, hf.2.2.2]⟩
 
-private theorem caps_disjoint {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) :
+theorem caps_disjoint {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) :
     Pairwise (Disjoint on cap b) := by
   intro i j hij
   refine Set.disjoint_left.2 ?_
