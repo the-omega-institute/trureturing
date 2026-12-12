@@ -1,0 +1,108 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using StrataLint.Scribe;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement.BellDiagonalCHSH;
+
+internal sealed class FirstClippingDocument : IScribeDocumentDefinition
+{
+    private const string Owner = "D5/S3/Quantum/Entanglement/BellDiagonalCHSH/FirstClipping.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "First contact and clipped volume for the Bell-diagonal CHSH score.",
+        H("First CHSH clipping in the Bell tetrahedron"),
+        Blocks(
+            Paragraph(Text("Let T be the whole physical Bell-diagonal tetrahedron with volume 8/3. " +
+                "For a real threshold b, let C_b be the solid where all three sums of two squared " +
+                "correlations are at most b². For nonnegative b this is the sublevel of half the " +
+                "optimized spin CHSH score. Write G(b) for one minus the normalized strict volume tail " +
+                "and D(b) for the volume of C_b outside T divided by the volume of T. All volumes use " +
+                "three-dimensional Lebesgue measure. " +
+                "[Source statement and proof](https://github.com/the-omega-institute/trureturing/issues/43726#issuecomment-7654079055)")),
+            Describe.Lean(
+                DescribeId.Create("sharp-containment"),
+                DeclarationHandle.Create(Owner + "cylinderSolid_subset_tetrahedron_iff"),
+                H("Sharp containment threshold"),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.D(0), F.Le, F.Sp, F.Id("b"), F.Implies, F.Sp, F.Open,
+                    F.Id("C"), F.Underscore, F.Grp(F.Id("b")), F.Subseteq, F.Sp, F.Id("T"), F.Iff, F.Sp,
+                    F.Id("b"), F.Le, F.Sp, Contact(), F.Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Each signed pair sum is at most 2b/√2. Adding the three " +
+                    "bounds for each face gives containment up to contact. The point with all " +
+                    "three coordinates equal to b/√2 witnesses failure above contact."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cumulative-volume-balance"),
+                DeclarationHandle.Create(Owner + "volumeCDF_eq_uncut_sub_loss"),
+                H("Cumulative law and exterior loss"),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.D(0), F.Le, F.Sp, F.Id("b"), F.Implies, F.Sp, Call("G", "b"), F.Eq,
+                    Uncut(), F.Minus, Call("D", "b")))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The solid consists of a cube of half-side b/√2 and six " +
+                    "disjoint protrusions. The protrusion with x > b/√2 has a transverse square " +
+                    "of area 4(b²−x²). Integration gives uncut volume 8(2−√2)b³. Measurable " +
+                    "complementation identifies G with the fraction of T inside the solid."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cumulative-through-contact"),
+                DeclarationHandle.Create(Owner + "volumeCDF_through_contact"),
+                H("Cumulative law through first contact"),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.D(0), F.Le, F.Sp, F.Id("b"), F.Le, F.Sp, Contact(), F.Implies, F.Sp,
+                    Call("G", "b"), F.Eq, Uncut()))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Containment makes the exterior loss vanish throughout this closed interval."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("exact-exterior-loss"),
+                DeclarationHandle.Create(Owner + "clippingLoss_exact"),
+                H("Exact exterior loss through unit radius"),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    Contact(), F.Le, F.Sp, F.Id("b"), F.Le, F.Sp, F.D(1), F.Implies, F.Sp,
+                    Call("D", "b"), F.Eq,
+                    F.D(9), F.Int, F.Underscore, F.Grp(F.Frac, F.Grp(F.D(1)), F.Grp(F.D(3))),
+                    F.Caret, F.Grp(F.Id("c")), F.Sp,
+                    F.Open, F.Id("x"), F.Minus, HalfThreshold(), F.Close, F.Caret, F.Grp(F.D(2)),
+                    F.Thin, F.Id("dx"), F.Plus,
+                    F.D(9), F.Int, F.Underscore, F.Grp(F.Id("c")), F.Caret, F.Grp(F.Id("u")), F.Sp,
+                    F.Open, F.Id("s"), F.Underscore, F.Grp(F.Id("b")), F.Open, F.Id("x"), F.Close,
+                    F.Minus, HalfThreshold(), F.Close, F.Caret, F.Grp(F.D(2)), F.Thin, F.Id("dx")))),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Here c = b/√2, s_b(x) = √(b²−x²), and u = (1+2√(5b²−1))/5. " +
+                        "Adding two distinct face inequalities shows that simultaneous strict " +
+                        "violations require a coordinate of magnitude greater than 1. " +
+                        "The four exterior caps are therefore pairwise disjoint on this interval.")),
+                    Paragraph(Text("The part of a cap inside the cube has volume (3c−1)³/6. " +
+                        "Each cap meets three positive protrusions after orienting its face normal " +
+                        "to (1,1,1). For c < x ≤ u the transverse square is cut by y+z > 1−x, " +
+                        "leaving a triangle of area 2(s_b(x)−(1−x)/2)². " +
+                        "The first normalized integral equals (3c−1)³/4."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("right-cubic-loss"),
+                DeclarationHandle.Create(Owner + "clippingLoss_cubic_limit"),
+                H("Cubic right-hand loss"),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.Id("b"), F.To, F.Sp, F.Open, Contact(), F.Close, F.Caret, F.Grp(F.Plus),
+                    F.Implies, F.Sp, Call("D", "b"), F.Slash, F.DeltaLower, F.Caret, F.Grp(F.D(3)),
+                    F.To, F.Sp, F.D(1)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Write δ = 3b/√2−1. Near contact the square-root section " +
+                    "is bounded by affine sections with support lengths δ−16δ² and δ. Their " +
+                    "normalized integrals bound the protrusion contribution between " +
+                    "3(δ−16δ²)³/4 and 3δ³/4. The cube contribution is δ³/4."))),
+                DescribeRole.Theorem))));
+
+    private static Formula Call(string name, string arg) => F.Seq(F.Id(name), F.Open, F.Id(arg), F.Close);
+
+    private static Formula Contact() => F.Seq(F.Frac, F.Grp(F.Sqrt, F.Grp(F.D(2))), F.Grp(F.D(3)));
+
+    private static Formula Uncut() => F.Seq(F.D(3), F.Open, F.D(2), F.Minus, F.Sqrt, F.Grp(F.D(2)),
+        F.Close, F.Id("b"), F.Caret, F.Grp(F.D(3)));
+
+    private static Formula HalfThreshold() =>
+        F.Seq(F.Frac, F.Grp(F.D(1), F.Minus, F.Id("x")), F.Grp(F.D(2)));
+}
