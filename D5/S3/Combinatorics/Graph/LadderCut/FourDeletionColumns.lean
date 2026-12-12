@@ -579,7 +579,7 @@ theorem row_not_connected_iff_nonadjacent_of_two_empty (twisted : Bool) (hn : 5 
     have hlast : (last.val - a).val + 1 = n := prev_sub_self_val a
     let C := survivorColumnGraph twisted hn₂ d
     let componentEquiv := rowComponentEquivColumn twisted hn₂ d
-    haveI := hconn.preconnected.subsingleton_connectedComponent
+    have := hconn.preconnected.subsingleton_connectedComponent
     have hReach : C.Reachable first last := by
       apply SimpleGraph.ConnectedComponent.exact
       exact componentEquiv.symm.injective (Subsingleton.elim _ _)
