@@ -1,0 +1,20 @@
+{
+  "linux-x86_64": {
+    "binary": "21140cbc5575e42427f6d043b58dce2071efee4475353119f51fb0a919aa8cc2",
+    "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48916835634/job/150445812631",
+    "artifact": 16592100987,
+    "zip_sha256": "sha256:3cbbfba4f848463aa1d3b1578f3ae89ec81b8ef68a85c4880adfbe8f6e1ab86c"
+  },
+  "linux-aarch64": {
+    "binary": "983ef7d739eba19f1c28af1822228a3b1583781102dd70fdb5a842ceb070a9c0",
+    "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48916835634/job/150445812627",
+    "artifact": 16592016023,
+    "zip_sha256": "sha256:ddcb06863db31c9bc84d57b535023040c947648e6baf951f973f41b7b58b067a"
+  },
+  "macos-aarch64": {
+    "binary": "e37a893f1bfde9e374ce4f5aac1ab9893dec5e04a028def3eaf9b61b30f744bd",
+    "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48916835634/job/150445812393",
+    "artifact": 16591456906,
+    "zip_sha256": "sha256:f5845592400c8d23785b8f55eaba4b417f053f30838a302c44a3f88ef546922d"
+  }
+}

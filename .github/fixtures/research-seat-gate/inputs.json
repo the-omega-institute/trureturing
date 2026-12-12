@@ -1,0 +1,14 @@
+{
+  "historical": {
+    "source": "72cd28eb10f45e5572eec85efdaa9cf17d24a1e4",
+    "sha256": "a9a3edff5308744e23a83f2975bfd420a6a734cf3d5d2bfe74c83f32778bb36e",
+    "asset": 860721948,
+    "package": "v0.1.1-pr.361.384.g72cd28eb10f4"
+  },
+  "fixed": {
+    "source": "d671d76f5c7d208872a013d8b5367cf1033a6da7",
+    "sha256": "9168433fadda2f4c7443cc79295b9ec124f831098aa90c581d410edc6a279f1d",
+    "asset": 868231190,
+    "package": "v0.1.1-pr.459.436.gd671d76f5c7d"
+  }
+}

@@ -1,0 +1,72 @@
+name: Research seat gate through the five public lane chains
+on:
+  push:
+    branches: ['integration-ci-research-seat-gate-fixed-b2bc09adb5c4']
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/research-seat-gate/
+            /Meta/research-seat-gate/mise.toml
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the five issued callers through the original, selected and rolled back gate
+        working-directory: '.github/fixtures/research-seat-gate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISE_YES: '1'
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          PLATFORM_KEY: ${{ runner.os == 'macOS' && 'macos-aarch64' || 'linux-aarch64' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/Meta/research-seat-gate/mise.toml" gate.mise.toml
+          cmp gate.mise.toml selected-profile.toml
+          mkdir -p stand-alone
+          cp gate.mise.toml stand-alone/mise.toml
+          export MISE_TRUSTED_CONFIG_PATHS="$PWD/stand-alone"
+          mise -C "$PWD/stand-alone" install http:trureturing-seat-gate
+          binary=$(mise -C "$PWD/stand-alone" which trureturing-seat-gate)
+          printf '1 0 init\n' | OP_SCRATCH="$PWD/stand-alone" "$binary" review-sample "$PWD/stand-alone" 1 1 > standalone.txt
+          test "$(cat standalone.txt)" = 'seats=0 prio=0'
+          curl --fail --silent --show-error --location 'https://github.com/ChronoAIProject/consensus-rnd/archive/451eee00c3212a0f419dc4dc33d642735ec1b10c.tar.gz' -o runner.tar.gz
+          python -c 'import hashlib; assert hashlib.sha256(open("runner.tar.gz","rb").read()).hexdigest()=="792905c70e125df1bc16d3cf2c4801641aa913dc93e7fa8d80a567d10bebe98d"'
+          mkdir upstream evidence
+          tar xzf runner.tar.gz --strip-components=1 -C upstream
+          for key in historical fixed; do
+            asset=$(jq -er --arg key "$key" '.[$key].asset' inputs.json)
+            gh api --allow-escape-sequences -H 'Accept: application/octet-stream' "repos/the-omega-institute/trureturing-tools/releases/assets/$asset" > "$key.tar.gz"
+          done
+          for phase in historical selected rollback restored; do
+            export SEAT_GATE_PHASE="$phase" SEAT_REPLAY_ARCHIVE=fixed
+            test "$phase" != historical || SEAT_REPLAY_ARCHIVE=historical
+            cp "$SEAT_REPLAY_ARCHIVE.tar.gz" ordinary.tar.gz
+            python mixed-seats.py
+            python serial-new-seat.py
+            mkdir -p "evidence/$phase"
+            mv mixed-seats.json serial-new-seat.json gate-observations.jsonl "evidence/$phase/"
+          done
+          mv standalone.txt evidence/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: research-seat-gate-${{ matrix.platform }}
+          path: '.github/fixtures/research-seat-gate/evidence/'
+          if-no-files-found: error

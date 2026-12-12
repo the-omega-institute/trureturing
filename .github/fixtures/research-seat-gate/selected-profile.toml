@@ -1,0 +1,17 @@
+# Source b4cc07f4f0eadcbcffd8f6595ee4a83653b0b480
+[tools."http:trureturing-seat-gate"]
+version = "0.1.0-alpha.1.pr.410"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-seat-gate".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-gate-v0.1.0-alpha.1.pr.410/trureturing-seat-gate-macos-aarch64.tar.gz"
+checksum = "sha256:ca4901932fb96cc48774472b176c876b57fadda3ad479042c9660ecddf93b4a9"
+
+[tools."http:trureturing-seat-gate".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-gate-v0.1.0-alpha.1.pr.410/trureturing-seat-gate-linux-aarch64.tar.gz"
+checksum = "sha256:795b8441837b84b3358f7a8a8a7c950541cf6ec7537b87e912fe6e66091a7c6f"
+
+[tools."http:trureturing-seat-gate".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-gate-v0.1.0-alpha.1.pr.410/trureturing-seat-gate-linux-x86_64.tar.gz"
+checksum = "sha256:fbc45c9a4b0c3a6ed6b5aaeeb882793c3f8a40cf627a21923055a3cb6c8600fb"
