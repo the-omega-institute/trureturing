@@ -21,6 +21,8 @@ internal sealed class ReducedMappingConeDocument : IScribeDocumentDefinition
                 "Include the target as the first summand before taking the quotient."),
             Node("cylinder-inclusion", "cylinder", "The cylinder representatives",
                 "Include the points of the cylinder as the second summand before taking the quotient."),
+            Node("source-strong-deformation-equivalence", "sourceStrongDeformationEquivalence", "Strong deformation retract of the source",
+                "The inclusion of the retract induces a map of reduced cones over the target. At deformation time s, divide the cylinder at height 1 − s/2. Below that height, rescale to the whole cylinder and apply the source deformation at time s. Above it, follow the attaching map applied to the source deformation at time 2(1 − t), where t is cylinder height. The formulas agree along the cut. At time one this motion factors through the smaller cone. On the smaller cone the corresponding homotopy only reschedules cylinder height. Both inverse homotopies fix the target pointwise."),
             Node("radial-attachment-target", "radialAttachmentTarget", "The target in the ordinary radial attachment",
                 "The target maps into the pushout that attaches the original coned cells."),
             Node("radial-reduced-target", "radialReducedTarget", "The target in the radial quotient",

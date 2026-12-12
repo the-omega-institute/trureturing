@@ -88,6 +88,265 @@ private theorem cylinder_ext {g k : C(ReducedCylinder b f, Z)}
 
 end Cylinder
 
+section SourceRetraction
+
+variable {A X Y P Z : Type*} [TopologicalSpace A] [TopologicalSpace X]
+  [TopologicalSpace Y] [TopologicalSpace P] [LocallyCompactSpace P] [TopologicalSpace Z]
+
+private def cylinderFamily (b : X) (f : C(X, Y)) (g : C(P × Y, Z))
+    (k : C(P × (I × X), Z))
+    (htop : ∀ p x, k (p, (1, x)) = g (p, f x))
+    (htip : ∀ p x, k (p, (0, x)) = g (p, f b))
+    (hspine : ∀ p t, k (p, (t, b)) = g (p, f b)) :
+    C(P × ReducedCylinder b f, Z) :=
+  ((cylinderLift b f (g.comp ContinuousMap.prodSwap).curry
+    (k.comp ContinuousMap.prodSwap).curry
+    (fun x => ContinuousMap.ext (fun p => htop p x))
+    (fun x => ContinuousMap.ext (fun p => htip p x))
+    (fun t => ContinuousMap.ext (fun p => hspine p t))).uncurry).comp ContinuousMap.prodSwap
+
+private def clampTime : C(ℝ, I) :=
+  ⟨fun x => projIcc 0 1 zero_le_one x, continuous_projIcc⟩
+
+private theorem clampTime_val (x : I) : clampTime (x : ℝ) = x :=
+  projIcc_of_mem zero_le_one x.property
+
+private def collarEdge (s : I) : ℝ := 1 - (s : ℝ) / 2
+
+private theorem collarEdge_pos (s : I) : 0 < collarEdge s := by
+  have := s.property.2
+  dsimp [collarEdge]
+  linarith
+
+private def innerHeight (s t : I) : I := clampTime ((t : ℝ) / collarEdge s)
+private def outerTime (t : I) : I := clampTime (2 * (1 - (t : ℝ)))
+
+private theorem innerHeight_zero (s : I) : innerHeight s 0 = 0 := by
+  simpa [innerHeight] using clampTime_val (0 : I)
+
+private theorem innerHeight_start (t : I) : innerHeight 0 t = t := by
+  simpa [innerHeight, collarEdge] using clampTime_val t
+
+private theorem outerTime_top : outerTime 1 = 0 := by
+  simpa [outerTime] using clampTime_val (0 : I)
+
+private theorem collar_seam {s t : I} (h : (t : ℝ) = collarEdge s) :
+    innerHeight s t = 1 ∧ outerTime t = s := by
+  constructor
+  · rw [innerHeight, h, div_self (ne_of_gt (collarEdge_pos s))]
+    exact clampTime_val 1
+  · rw [outerTime, h, show 2 * (1 - collarEdge s) = (s : ℝ) by unfold collarEdge; ring]
+    exact clampTime_val s
+
+private def collared (s : C(P, I)) (inside : C(P × (I × X), Z))
+    (outside : C(I × X, Z))
+    (seam : ∀ (p : P) (t : I) (x : X), (t : ℝ) = collarEdge (s p) →
+      inside (p, (t, x)) = outside (outerTime t, x)) : C(P × (I × X), Z) := by
+  let edge : P × (I × X) → ℝ := fun p => collarEdge (s p.1)
+  have he : Continuous edge := continuous_const.sub
+    (((continuous_subtype_val.comp s.continuous).comp continuous_fst).div_const 2)
+  have ht : Continuous (fun p : P × (I × X) => (p.2.1 : ℝ)) :=
+    continuous_subtype_val.comp (continuous_fst.comp continuous_snd)
+  have ho : Continuous outerTime := clampTime.continuous.comp
+    (continuous_const.mul (continuous_const.sub continuous_subtype_val))
+  let S : Set (P × (I × X)) := {p | (p.2.1 : ℝ) ≤ edge p}
+  refine ⟨S.piecewise inside (fun p => outside (outerTime p.2.1, p.2.2)), ?_⟩
+  apply inside.continuous.piecewise _ (outside.continuous.comp
+    (((ho.comp continuous_fst).prodMk continuous_snd).comp continuous_snd))
+  intro p hp
+  have h₁ : (p.2.1 : ℝ) ≤ edge p := by
+    have hc : IsClosed S := isClosed_le ht he
+    have hm : p ∈ closure S := hp.1
+    rw [hc.closure_eq] at hm
+    exact hm
+  have h₂ : ¬ (p.2.1 : ℝ) < edge p := by
+    intro h
+    exact hp.2 (interior_maximal (fun _ hq => le_of_lt hq) (isOpen_lt ht he) h)
+  exact seam p.1 p.2.1 p.2.2 (le_antisymm h₁ (le_of_not_gt h₂))
+
+private def inner (s : C(P, I)) (j : C(P × X, A)) (b : A) (f : C(A, Y)) :
+    C(P × (I × X), ReducedCylinder b f) :=
+  (cylinder b f).comp ⟨fun p => (innerHeight (s p.1) p.2.1, j (p.1, p.2.2)),
+    (clampTime.continuous.comp
+      ((continuous_subtype_val.comp (continuous_fst.comp continuous_snd)).div
+        (continuous_const.sub
+          (((continuous_subtype_val.comp s.continuous).comp continuous_fst).div_const 2))
+        (fun p => ne_of_gt (collarEdge_pos (s p.1))))).prodMk
+      (j.continuous.comp (continuous_fst.prodMk (continuous_snd.comp continuous_snd)))⟩
+
+private def collar (b : A) (f : C(A, Y)) (s : C(P, I)) (j : C(P × X, A))
+    (h : C(I × X, Y)) (hj : ∀ p x, f (j (p, x)) = h (s p, x)) :
+    C(P × (I × X), ReducedCylinder b f) :=
+  collared s (inner s j b f) ((target b f).comp h) (by
+    intro p t x ht
+    obtain ⟨hi, ho⟩ := collar_seam ht
+    change cylinder b f (innerHeight (s p) t, j (p, x)) = target b f (h (outerTime t, x))
+    rw [hi, ho, cylinder_top, hj])
+
+omit [LocallyCompactSpace P] in
+private theorem collar_apply (b : A) (f : C(A, Y)) (s : C(P, I)) (j : C(P × X, A))
+    (h : C(I × X, Y)) (hj : ∀ p x, f (j (p, x)) = h (s p, x)) (p : P) (t : I) (x : X) :
+    collar b f s j h hj (p, (t, x)) =
+      if (t : ℝ) ≤ collarEdge (s p) then cylinder b f (innerHeight (s p) t, j (p, x))
+      else target b f (h (outerTime t, x)) := rfl
+
+private def motion (b : A) (f : C(A, Y)) (c : X) (g : C(X, Y))
+    (s : C(P, I)) (j : C(P × X, A)) (h : C(I × X, Y))
+    (hj : ∀ p x, f (j (p, x)) = h (s p, x))
+    (h₀ : ∀ x, h (0, x) = g x) (hb : f b = g c)
+    (jc : ∀ p, j (p, c) = b) (hc : ∀ t, h (t, c) = g c) :
+    C(P × ReducedCylinder c g, ReducedCylinder b f) := by
+  apply cylinderFamily c g ((target b f).comp ContinuousMap.snd) (collar b f s j h hj)
+  · intro p x
+    change collar b f s j h hj (p, (1, x)) = target b f (g x)
+    rw [collar_apply]
+    by_cases he : ((1 : I) : ℝ) ≤ collarEdge (s p)
+    · have he' : (1 : ℝ) = collarEdge (s p) :=
+        le_antisymm he (sub_le_self _ (div_nonneg (s p).property.1 (by norm_num)))
+      obtain ⟨hi, ho⟩ := collar_seam (t := (1 : I)) he'
+      rw [ite_eq_left he, hi, cylinder_top, hj, ← ho, outerTime_top, h₀]
+    · rw [ite_eq_right he, outerTime_top, h₀]
+  · intro p x
+    change collar b f s j h hj (p, (0, x)) = target b f (g c)
+    rw [collar_apply, ite_eq_left (show ((0 : I) : ℝ) ≤ collarEdge (s p) from (collarEdge_pos (s p)).le), innerHeight_zero, cylinder_tip, hb]
+  · intro p t
+    change collar b f s j h hj (p, (t, c)) = target b f (g c)
+    rw [collar_apply]
+    split
+    · rw [jc, cylinder_spine, hb]
+    · rw [hc]
+
+private theorem motion_target (b : A) (f : C(A, Y)) (c : X) (g : C(X, Y))
+    (s : C(P, I)) (j : C(P × X, A)) (h : C(I × X, Y))
+    (hj : ∀ p x, f (j (p, x)) = h (s p, x))
+    (h₀ : ∀ x, h (0, x) = g x) (hb : f b = g c)
+    (jc : ∀ p, j (p, c) = b) (hc : ∀ t, h (t, c) = g c) (p : P) (y : Y) :
+    motion b f c g s j h hj h₀ hb jc hc (p, target c g y) = target b f y := rfl
+
+private theorem motion_cylinder (b : A) (f : C(A, Y)) (c : X) (g : C(X, Y))
+    (s : C(P, I)) (j : C(P × X, A)) (h : C(I × X, Y))
+    (hj : ∀ p x, f (j (p, x)) = h (s p, x))
+    (h₀ : ∀ x, h (0, x) = g x) (hb : f b = g c)
+    (jc : ∀ p, j (p, c) = b) (hc : ∀ t, h (t, c) = g c) (p : P) (t : I) (x : X) :
+    motion b f c g s j h hj h₀ hb jc hc (p, cylinder c g (t, x)) =
+      if (t : ℝ) ≤ collarEdge (s p) then cylinder b f (innerHeight (s p) t, j (p, x))
+      else target b f (h (outerTime t, x)) := rfl
+
+
+private def strictMap (a : A) (g : C(X, Y)) (i : C(A, X)) :
+    C(ReducedCylinder a (g.comp i), ReducedCylinder (i a) g) :=
+  cylinderLift _ _ (target (i a) g)
+    ((cylinder (i a) g).comp ((ContinuousMap.id I).prodMap i))
+    (fun x => cylinder_top (i a) g (i x)) (fun x => cylinder_tip (i a) g (i x)) (cylinder_spine (i a) g)
+
+private def fixedHomotopy {U V : Type*} [TopologicalSpace U] [TopologicalSpace V]
+    {u : U} {F G : C(U, V)} (D : C(I × U, V))
+    (h₀ : ∀ x, D (0, x) = F x) (h₁ : ∀ x, D (1, x) = G x)
+    (hu : ∀ t, D (t, u) = F u) : F.HomotopyRel G {u} :=
+  { toHomotopy := ⟨D, h₀, h₁⟩
+    prop' := by
+      intro t x hx
+      obtain rfl := mem_singleton_iff.mp hx
+      exact hu t }
+
+/-- A strong deformation retraction of the source induces a based equivalence
+of reduced mapping cones. The forward map is induced by the inclusion and the
+identity of the target. Both inverse homotopies fix the entire target. -/
+def sourceStrongDeformationEquivalence (a : A) (g : C(X, Y))
+    (i : C(A, X)) (r : C(X, A)) (hr : ∀ x, r (i x) = x)
+    (H : (ContinuousMap.id X).HomotopyRel (i.comp r) (range i)) :
+    { E : BasedEquivalence (target a (g.comp i) (g (i a))) (target (i a) g (g (i a))) //
+      (∀ y, E.forward (target a (g.comp i) y) = target (i a) g y) ∧
+      (∀ t x, E.forward (cylinder a (g.comp i) (t, x)) = cylinder (i a) g (t, i x)) ∧
+      (∀ y, E.backward (target (i a) g y) = target a (g.comp i) y) ∧
+      (∀ t y, E.left (t, target a (g.comp i) y) = target a (g.comp i) y) ∧
+      (∀ t y, E.right (t, target (i a) g y) = target (i a) g y) } := by
+  let f := g.comp i
+  let c := i a
+  let F := strictMap a g i
+  let h := g.comp H.toHomotopy.toContinuousMap
+  have h₀ (x : X) : h (0, x) = g x := congrArg g (H.apply_zero x)
+  have hi (s : I) (x : A) : H (s, i x) = i x := H.eq_fst s ⟨x, rfl⟩
+  have hc (s : I) : h (s, c) = g c := congrArg g (hi s a)
+  let K := motion a f c g (ContinuousMap.const I 1)
+    (r.comp ContinuousMap.snd) h (fun _ x => (congrArg g (H.apply_one x)).symm)
+    h₀ rfl (fun _ => hr a) hc
+  let G := K.comp ((ContinuousMap.const _ (1 : I)).prodMk (ContinuousMap.id _))
+  let R := motion c g c g (ContinuousMap.id I) H.toHomotopy.toContinuousMap h
+    (fun _ _ => rfl) h₀ rfl (fun s => hi s a) hc
+  let L := motion a f a f (ContinuousMap.id I) ContinuousMap.snd
+    (h.comp ((ContinuousMap.id I).prodMap i))
+    (fun s x => (congrArg g (hi s x)).symm)
+    (fun x => h₀ (i x)) rfl (fun _ => rfl) hc
+  have right₀ : R.comp ((ContinuousMap.const _ (0 : I)).prodMk (ContinuousMap.id _)) =
+      ContinuousMap.id _ := by
+    refine cylinder_ext c g (fun _ => ?_) ?_
+    · rfl
+    · rintro ⟨t, x⟩
+      change R (0, cylinder c g (t, x)) = _
+      rw [show R (0, cylinder c g (t, x)) = _ from motion_cylinder ..]
+      rw [ContinuousMap.id_apply, ite_eq_left (show (t : ℝ) ≤ collarEdge 0 by simpa [collarEdge] using t.property.2),
+        innerHeight_start, show H.toHomotopy.toContinuousMap (0, x) = x from H.apply_zero x]
+      rfl
+  have right₁ : R.comp ((ContinuousMap.const _ (1 : I)).prodMk (ContinuousMap.id _)) =
+      F.comp G := by
+    refine cylinder_ext c g (fun _ => ?_) ?_
+    · rfl
+    · rintro ⟨t, x⟩
+      change R (1, cylinder c g (t, x)) = F (K (1, cylinder c g (t, x)))
+      rw [show R (1, cylinder c g (t, x)) = _ from motion_cylinder ..,
+        show K (1, cylinder c g (t, x)) = _ from motion_cylinder ..]
+      by_cases ht : (t : ℝ) ≤ collarEdge 1
+      · have hR : (t : ℝ) ≤ collarEdge ((ContinuousMap.id I) 1) := ht
+        have hK : (t : ℝ) ≤ collarEdge (ContinuousMap.const I (1 : I) 1) := ht
+        rw [ite_eq_left hR, ite_eq_left hK]
+        change cylinder c g (innerHeight 1 t, H (1, x)) =
+          cylinder c g (innerHeight 1 t, i (r x))
+        rw [H.apply_one]
+        rfl
+      · have hR : ¬ (t : ℝ) ≤ collarEdge ((ContinuousMap.id I) 1) := ht
+        have hK : ¬ (t : ℝ) ≤ collarEdge (ContinuousMap.const I (1 : I) 1) := ht
+        rw [ite_eq_right hR, ite_eq_right hK]
+        rfl
+  have left₀ : L.comp ((ContinuousMap.const _ (0 : I)).prodMk (ContinuousMap.id _)) =
+      ContinuousMap.id _ := by
+    refine cylinder_ext a f (fun _ => ?_) ?_
+    · rfl
+    · rintro ⟨t, x⟩
+      change L (0, cylinder a f (t, x)) = _
+      rw [show L (0, cylinder a f (t, x)) = _ from motion_cylinder ..]
+      rw [ContinuousMap.id_apply, ite_eq_left (show (t : ℝ) ≤ collarEdge 0 by simpa [collarEdge] using t.property.2),
+        innerHeight_start]
+      rfl
+  have left₁ : L.comp ((ContinuousMap.const _ (1 : I)).prodMk (ContinuousMap.id _)) =
+      G.comp F := by
+    refine cylinder_ext a f (fun _ => ?_) ?_
+    · rfl
+    · rintro ⟨t, x⟩
+      change L (1, cylinder a f (t, x)) = K (1, cylinder c g (t, i x))
+      rw [show L (1, cylinder a f (t, x)) = _ from motion_cylinder ..,
+        show K (1, cylinder c g (t, i x)) = _ from motion_cylinder ..]
+      by_cases ht : (t : ℝ) ≤ collarEdge 1
+      · have hL : (t : ℝ) ≤ collarEdge ((ContinuousMap.id I) 1) := ht
+        have hK : (t : ℝ) ≤ collarEdge (ContinuousMap.const I (1 : I) 1) := ht
+        rw [ite_eq_left hL, ite_eq_left hK]
+        change cylinder a f (innerHeight 1 t, x) = cylinder a f (innerHeight 1 t, r (i x))
+        rw [hr]
+      · have hL : ¬ (t : ℝ) ≤ collarEdge ((ContinuousMap.id I) 1) := ht
+        have hK : ¬ (t : ℝ) ≤ collarEdge (ContinuousMap.const I (1 : I) 1) := ht
+        rw [ite_eq_right hL, ite_eq_right hK]
+        rfl
+  let left := fixedHomotopy (u := target a f (g c)) L
+    (congrFun (congrArg DFunLike.coe left₀))
+    (congrFun (congrArg DFunLike.coe left₁)) (fun _ => rfl)
+  let right := fixedHomotopy (u := target c g (g c)) R
+    (congrFun (congrArg DFunLike.coe right₀))
+    (congrFun (congrArg DFunLike.coe right₁)) (fun _ => rfl)
+  exact ⟨⟨F, G, rfl, rfl, left.symm, right.symm⟩, fun _ => rfl, fun _ _ => rfl,
+    fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
+
+end SourceRetraction
+
 section Radial
 
 variable {J : Type u} {W : J → Type u} [∀ i, Fintype (W i)] [∀ i, DecidableEq (W i)]
