@@ -1,0 +1,52 @@
+name: Exercise the three installed cache-publish xUnit facts
+on:
+  push:
+    branches: ['integration-ci-issued-cache-contracts-248dc48814']
+permissions:
+  contents: read
+jobs:
+
+  cache-publication-contracts-replay:
+    name: Cache publication replay (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          sparse-checkout: .github/fixtures/cache-contracts-issued
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: bb03d208a83893ece118e77901e43310203e144a
+          path: host
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          cache: false
+          env: false
+      - name: Exercise the original xUnit tests through the public Tools and component releases
+        working-directory: host
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_DIR: ${{ runner.temp }}/cache-contract-xunit
+        run: python3 -I -B ../controller/.github/fixtures/cache-contracts-issued/public_xunit.py
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cache-contract-xunit-${{ matrix.runner }}
+          path: ${{ runner.temp }}/cache-contract-xunit
+          if-no-files-found: error
