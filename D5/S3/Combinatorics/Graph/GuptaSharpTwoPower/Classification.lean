@@ -14,7 +14,8 @@ of graphs*, Question 12.1. -/
 
 open Finset
 open scoped ComplexConjugate
-open D5.S3.Quantum.Dynamics.PolygonalFourierCouplings (transform)
+open D5.S3.Quantum.Dynamics.PolygonalFourierCouplings
+  (circulant_spectral transform transform_unitary)
 
 namespace D5.S3.Combinatorics.Graph.GuptaSharpTwoPower
 
@@ -53,32 +54,6 @@ def PowerOfTwoClassification : (r : ℕ) →
     Matrix (ZMod (2 ^ (r + 1))) (ZMod (2 ^ (r + 1))) ℚ → Prop
   | 0, A => ∀ i j, A i j = if i = j then 0 else 1
   | r + 1, A => ∃ P : ParityStepSets r A, PassesScalarTests P
-
-private theorem two_elements (i : ZMod 2) : i = 0 ∨ i = 1 := by
-  have h : ∀ i : ZMod 2, i = 0 ∨ i = 1 := by decide
-  exact h i
-
-private theorem sparse_complete_two (A : Matrix (ZMod 2) (ZMod 2) ℚ)
-    (h : ∀ i j, A i j = if i = j then 0 else 1) : SparseColumns (fourierMatrix A) := by
-  have huniv : (univ : Finset (ZMod 2)) = {0, 1} := by decide
-  have hchar : ZMod.stdAddChar (1 : ZMod 2) = -1 := by
-    rw [← Int.cast_one, ZMod.stdAddChar_coe]
-    push_cast
-    rw [show (2 : ℂ) * Real.pi * Complex.I * 1 / 2 = (Real.pi : ℂ) * Complex.I by ring,
-      Complex.exp_pi_mul_I]
-  have hone : (1 : ZMod 2) ≠ 0 := by decide
-  have h01 : fourierMatrix A 0 1 = 0 := by
-    simp [fourierMatrix, huniv, h, hone, hchar, AddChar.map_zero_eq_one]
-  have h10 : fourierMatrix A 1 0 = 0 := by
-    simp [fourierMatrix, huniv, h, hone, hchar, AddChar.map_zero_eq_one]
-  intro i j p hi hj
-  have hz (x : ZMod 2) (hx : fourierMatrix A x p ≠ 0) : x = p := by
-    rcases two_elements x with rfl | rfl <;> rcases two_elements p with rfl | rfl
-    · rfl
-    · exact (hx h01).elim
-    · exact (hx h10).elim
-    · rfl
-  exact (hz i hi).trans (hz j hj).symm
 
 open scoped Classical in
 private theorem fourierAdjacency_eq_fourierMatrix {V : Type*} {N : ℕ} [NeZero N]
@@ -131,26 +106,40 @@ private theorem sparseColumns_iff_classification {V : Type*} (r : ℕ)
   have hij : A i j = 1 := by simp [A, cyclicAdjacency_apply, i, j, hxy]
   cases r with
   | zero =>
-    have hne : i ≠ j := by
-      intro he
-      rw [he, hdiag] at hij
-      exact zero_ne_one hij
-    have hK : ∀ u v, A u v = if u = v then 0 else 1 := by
+    constructor
+    · intro _
+      have hne : i ≠ j := by
+        intro he
+        rw [he, hdiag] at hij
+        exact zero_ne_one hij
+      have residue_cases : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
       have hsymm : A 0 1 = A 1 0 := (congrFun (congrFun hsym 0) 1).symm
       have h01 : A 0 1 = 1 := by
-        rcases two_elements i with he | he <;> rcases two_elements j with hf | hf
+        rcases residue_cases i with he | he <;> rcases residue_cases j with hf | hf
         · exact (hne (he.trans hf.symm)).elim
         · simpa only [he, hf] using hij
         · rw [hsymm]
           simpa only [he, hf] using hij
         · exact (hne (he.trans hf.symm)).elim
+      change ∀ u v, A u v = if u = v then 0 else 1
       intro u v
-      rcases two_elements u with rfl | rfl <;> rcases two_elements v with rfl | rfl
+      rcases residue_cases u with rfl | rfl <;> rcases residue_cases v with rfl | rfl
       · simp [hdiag]
       · exact h01
       · exact hsymm.symm.trans h01
       · simp [hdiag]
-    exact ⟨fun _ ↦ hK, sparse_complete_two A⟩
+    · intro hcomplete
+      let kernel : ZMod 2 → ℂ := fun d ↦ if d = 0 then 0 else 1
+      have hcirculant : (G.comap π).adjMatrix ℂ = Matrix.circulant kernel := by
+        ext u v
+        simpa only [cyclicAdjacency_apply, SimpleGraph.adjMatrix_apply, SimpleGraph.comap_adj,
+          Matrix.circulant_apply, kernel, sub_eq_zero, apply_ite, Rat.cast_zero, Rat.cast_one]
+          using congrArg (fun q : ℚ ↦ (q : ℂ)) (hcomplete u v)
+      rw [← fourierAdjacency_eq_fourierMatrix G π, fourierAdjacency, hcirculant,
+        circulant_spectral, Matrix.mul_assoc, transform_unitary, Matrix.mul_one]
+      intro u v p hu hv
+      exact (not_ne_iff.mp fun h ↦ hu (Matrix.diagonal_apply_ne _ h)).trans
+        (not_ne_iff.mp fun h ↦ hv (Matrix.diagonal_apply_ne _ h)).symm
   | succ r =>
     have h00 := zero_frequency_nonzero A
       (fun x y ↦ by rcases hBool x y with h | h <;> norm_num [h])

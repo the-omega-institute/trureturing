@@ -62,13 +62,11 @@ $$\forall N \in Nat,\; [\mathrm{NeZero}\left(N\right)] \forall G \in \mathrm{Sim
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.edgeEnergy_eq_trace_fourth_iff_columnSparse` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
+*Citation.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
 
 *Commentary.*
 
-Grouping edge pairs by their sum gives a counting function whose squared sum is additive energy. Its unnormalized Fourier transform is the square of the raw edge transform. Parseval and column negation therefore give N squared times the sum of fourth powers of the entry norms of B. Unitary similarity preserves the trace of the fourth power. The excess over the entrywise fourth moment is a sum of nonnegative row cross-products and squared off-diagonal entries of B B*. A zero excess forces each row to have at most one nonzero entry. Hermiticity transfers this to columns. Conversely, column sparsity and Hermiticity make both sums vanish.
+For graphs with at least one edge, the proof of Theorem 3.15 around (3.8) identifies equality in the spectral bound with the nonzero entries of F A F occupying distinct rows and columns. Section 4 transfers the criterion to the Hermitian B = F A F* by the column permutation that negates the frequency index. Hermiticity makes column sparsity equivalent to sparsity of both rows and columns. In the Lean formulation, the edgeless case also satisfies the equivalence because the directed-edge energy, adjacency matrix and Fourier adjacency all vanish. Grouping edge pairs by their sum gives a counting function whose squared sum is additive energy. Its unnormalized Fourier transform is the square of the raw edge transform. Parseval and column negation give N squared times the sum of fourth powers of the entry norms of B. Unitary similarity preserves the trace of the fourth power. The excess over the entrywise fourth moment is a sum of nonnegative row cross-products and squared off-diagonal entries of B B*. A zero excess forces each row to have at most one nonzero entry. Conversely, column sparsity and Hermiticity make both sums vanish.
 
 **Theorem 1.6 (The fixed-label sharpness equivalence).**
 
