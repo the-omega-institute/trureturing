@@ -146,5 +146,173 @@ def acuteActionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   familyRecord := none
   options := #[]
 
+private abbrev reducedActionSignature := signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+private def reducedActionActual : Realization reducedActionSignature :=
+  realize reducedActionSignature (fun _ _ d => reducedAction d) (fun e => nomatch e)
+
+private def reducedActionRejected : Realization reducedActionSignature :=
+  realize reducedActionSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev reducedActionArena : Arena where
+  signature := reducedActionSignature
+  Law R := R.readout () () optimalSeparation = 10603 / 15600
+
+private theorem reducedActionRejected_fails : ¬ reducedActionArena.Law reducedActionRejected := by
+  change ¬ ((0 : ℝ) = 10603 / 15600)
+  norm_num
+
+private theorem reducedAction_at_zero : reducedAction 0 = 32 / 39 := by
+  have hsin : Real.sin pinSeparation = 24 / 25 := by
+    rw [pinSeparation, Real.sin_arccos, ← Real.sqrt_sq (show (0 : ℝ) ≤ 24 / 25 by norm_num)]
+    congr 1
+    norm_num
+  have hamp : PositiveWeightComparison.splitAmplitude (625 / 429) 1 pinSeparation =
+      350 / 429 := by
+    rw [PositiveWeightComparison.splitAmplitude, hsin,
+      ← Real.sqrt_sq (show (0 : ℝ) ≤ 350 / 429 by norm_num)]
+    congr 1
+    norm_num
+  have hsqrt : Real.sqrt (4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hzero : PositiveWeightComparison.splitAmplitude 1 1 0 = 2 := by
+    norm_num [PositiveWeightComparison.splitAmplitude, hsqrt]
+  unfold reducedAction
+  rw [sub_zero]
+  unfold PositiveWeightComparison.splitMinimum
+  rw [hamp, hzero]
+  norm_num [PositiveWeightComparison.defect]
+
+private def reducedActionOptimumEvidence :
+    Registration reducedActionArena (type_of% @reducedAction_optimum) where
+  actual := reducedActionActual
+  bridge := Iff.rfl
+  variation := ⟨reducedAction_optimum, reducedActionRejected, reducedActionRejected_fails⟩
+  sensitivity := sensitivity reducedActionArena.Law reducedActionActual reducedActionRejected
+    reducedActionRejected_fails
+  dependence := by
+    intro _
+    refine ⟨(), optimalSeparation, 0, ?_⟩
+    change reducedAction optimalSeparation ≠ reducedAction 0
+    rw [reducedAction_optimum, reducedAction_at_zero]
+    norm_num
+
+private def reducedActionOptimumAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@reducedAction_optimum) (Realization reducedActionSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction.reducedAction_optimum.__information_unit
+  realizationName := ``reducedActionOptimumEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨reducedActionArena⟩
+  objectArena := .source ⟨reducedActionArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source reducedActionArena ⟨reducedActionOptimumEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize reducedActionSignature (fun _ _ d => reducedAction d) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+open scoped Quaternion in
+private abbrev witnessValueSignature :=
+  signature Unit (fun _ => unitary ℍ[ℝ]) (fun _ => ℝ)
+
+private def witnessValueActual : Realization witnessValueSignature :=
+  realize witnessValueSignature (fun _ _ w => fixedAction pinA pinB witnessU witnessV w)
+    (fun e => nomatch e)
+
+private def witnessValueRejected : Realization witnessValueSignature :=
+  realize witnessValueSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev witnessValueArena : Arena where
+  signature := witnessValueSignature
+  Law R := R.readout () () witnessW = 10603 / 15600
+
+private theorem witnessValueRejected_fails : ¬ witnessValueArena.Law witnessValueRejected := by
+  change ¬ ((0 : ℝ) = 10603 / 15600)
+  norm_num
+
+private theorem witnessValue_at_pinB :
+    fixedAction pinA pinB witnessU witnessV pinB = 10306 / 6825 := by
+  obtain ⟨h01, _, _, h13, _⟩ := fixedAction3432_witness_faceDefects
+  have h02 : faceDefect witnessU pinB = 1 / 2 := by
+    unfold witnessU pinB
+    rw [faceDefect_planeUnit]
+    have h := Real.sq_sqrt (show (0 : ℝ) ≤ 1 / 50 by norm_num)
+    ring_nf at h ⊢
+    linarith
+  have h12 : faceDefect witnessV pinB = 16 / 25 := by
+    norm_num [witnessV, pinB, faceDefect_planeUnit]
+  have h24 : faceDefect pinB pinB = 0 := by
+    norm_num [pinB, faceDefect_planeUnit]
+  norm_num [fixedAction, h01, h02, h12, h13, h24]
+
+private def witnessValueEvidence :
+    Registration witnessValueArena (type_of% @fixedAction3432_witness_value) where
+  actual := witnessValueActual
+  bridge := Iff.rfl
+  variation := ⟨fixedAction3432_witness_value, witnessValueRejected, witnessValueRejected_fails⟩
+  sensitivity := sensitivity witnessValueArena.Law witnessValueActual witnessValueRejected
+    witnessValueRejected_fails
+  dependence := by
+    intro _
+    refine ⟨(), witnessW, pinB, ?_⟩
+    change fixedAction pinA pinB witnessU witnessV witnessW ≠
+      fixedAction pinA pinB witnessU witnessV pinB
+    rw [fixedAction3432_witness_value, witnessValue_at_pinB]
+    norm_num
+
+private def witnessValueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@fixedAction3432_witness_value) (Realization witnessValueSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction.fixedAction3432_witness_value.__information_unit
+  realizationName := ``witnessValueEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨witnessValueArena⟩
+  objectArena := .source ⟨witnessValueArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source witnessValueArena ⟨witnessValueEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize witnessValueSignature
+    (fun _ _ w => fixedAction pinA pinB witnessU witnessV w) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
 end
 end Reg.D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
