@@ -76,42 +76,6 @@ private theorem weighted_outer_split {A v w B : V} (hA : ‖A‖ = 1) (hv : ‖v
     rw [hx', hy', ← hval]
     rfl
 
-/-- For acute endpoint separation and positive weights, the squared-overlap cost
-    over every unit lift has the R253 minimum. Equality determines the lift up
-    to sign at the unique interior split on the short arc. -/
-theorem unique_short_arc_weighted_split {e f : V} (he : ‖e‖ = 1) (hf : ‖f‖ = 1)
-    (hef : ⟪e, f⟫ = 0) {h k L : ℝ} (hh : 0 < h) (hk : 0 < k)
-    (hL₀ : 0 < L) (hL : L < Real.pi / 2) :
-    let q := pinArc e f
-    let s := splitAngle h k L
-    0 < s ∧ s < L ∧ ‖q s‖ = 1 ∧
-      ∀ z : V, ‖z‖ = 1 →
-        let cost := h * defect (p e z) + k * defect (p z (q L))
-        splitMinimum h k L ≤ cost ∧
-          (cost = splitMinimum h k L ↔ z = q s ∨ z = -(q s)) := by
-  let q := pinArc e f
-  let s := splitAngle h k L
-  obtain ⟨hs₀, hsL, _, _⟩ := weighted_angle_minimum hh hk hL₀ hL
-  have hzero : q 0 = e := by simp [q, pinArc]
-  have hdist {t t' : ℝ} (ht : 0 ≤ t) (htt' : t ≤ t') (ht'L : t' ≤ L) :
-      p (q t) (q t') = t' - t := projectiveAngle_pinArc he hf hef htt' (by linarith)
-  have hspan : p e (q L) = L := by
-    simpa only [hzero, sub_zero] using hdist le_rfl hL₀.le le_rfl
-  refine ⟨hs₀, hsL, norm_pinArc he hf hef s, fun z hz => ?_⟩
-  obtain ⟨hle, heq⟩ := weighted_outer_split he hz hz (norm_pinArc he hf hef L) hh hk
-    hL₀ hL (by rw [hspan, projectiveAngle_self_unit hz, zero_add])
-  refine ⟨hle, heq.trans ⟨?_, ?_⟩⟩
-  · rintro ⟨hs, ht⟩
-    have h := eq_or_eq_neg_pinArc_of_projectiveAngle_add he hf hef hz hL₀ hL
-      (by rw [hs, ht]; ring)
-    simpa only [hs] using h
-  · intro hz'
-    have hleft : p e (q s) = s := by
-      simpa only [hzero, sub_zero] using hdist le_rfl hs₀.le hsL.le
-    have hright : p (q s) (q L) = L - s := hdist hs₀.le hsL.le le_rfl
-    exact ⟨(angle_eq_of_signed (Or.inl rfl) hz').trans hleft,
-      (angle_eq_of_signed hz' (Or.inl rfl)).trans hright⟩
-
 private theorem signed_pinArc_of_dist_le {e f z : V} (he : ‖e‖ = 1) (hf : ‖f‖ = 1)
     (hef : ⟪e, f⟫ = 0) (hz : ‖z‖ = 1) {δ t : ℝ} (hδ₀ : 0 < δ)
     (hδ : δ < Real.pi / 2) (hspan : p e (pinArc e f δ) = δ)
