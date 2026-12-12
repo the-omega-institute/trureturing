@@ -461,13 +461,11 @@ private theorem actual_rows_traceNorm_sq {r : ℝ} (hr : 0 < r)
         rankOne ℂ (rows 1) ((c : ℂ) • p₁) f = rankOne ℂ u q f + rankOne ℂ w p f
     simp only [h₀, h₁, rankOne_apply, z, p₁, inner_add_left, inner_smul_left,
       Complex.conj_ofReal, map_neg, Complex.conj_I, neg_neg]
-    module
-    · have ha' := mul_inv_cancel₀ hau
-      have hc' := mul_inv_cancel₀ hcu
-      push_cast
-      linear_combination (⟪q, f⟫_ℂ + (r : ℂ) * Complex.I * ⟪p, f⟫_ℂ / 2) * ha' -
-        ((r : ℂ) * Complex.I * ⟪p, f⟫_ℂ / 2) * hc'
-    · field_simp [hcu] <;> linear_combination Complex.I_sq * (c : ℂ) * ⟪p, f⟫_ℂ
+    match_scalars
+    · push_cast
+      field_simp [hau, hcu] <;> ring
+    · field_simp [hcu]
+      linear_combination -⟪p, f⟫_ℂ * Complex.I_sq
   dsimp only
   rw [← eq]
   exact cauchy_centered_rows_traceNorm_sq rows hrows q p₁ hr.le
