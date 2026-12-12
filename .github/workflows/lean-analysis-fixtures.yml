@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-full-worktree-explicit-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-full-worktree-explicit-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,53 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-full-worktree-explicit-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-full-worktree-explicit-fixed' && github.ref == 'refs/heads/integration-ci-clean-lanes-explicit-eb59048bab-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the declared host from the immutable controller
+        run: |
+          cp '.github/fixtures/documented-full-worktree-explicit-fixed/verify_final.py' "$RUNNER_TEMP/verify_final.py"
+          git checkout --quiet --detach 'eb59048bab00bce7c492f6a9df4f93361bf8165b'
+          test "$(git rev-parse HEAD)" = 'eb59048bab00bce7c492f6a9df4f93361bf8165b'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Run the documented Make command on disposable Git and artifact roots
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          output = scratch / "clean-lanes-preview"
+          probe = runpy.run_path(str(scratch / "verify_final.py"))
+          payload = probe["qualify_host"](Path.cwd(), output=output)
+          (output / "result.json").write_text(json.dumps(payload, indent=2)+"\n")
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-full-worktree-explicit-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/clean-lanes-preview
+          include-hidden-files: true
           if-no-files-found: error
