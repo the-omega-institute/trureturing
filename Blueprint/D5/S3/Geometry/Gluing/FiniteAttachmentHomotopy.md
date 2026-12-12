@@ -54,43 +54,7 @@ Lean statement: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.simplicialSpokeC
 
 In each finite cell a convex spoke subcomplex meets the attaching boundary at its marked point, and all marked points have the same attaching image. Straight-line contraction on the spoke and the identity on the boundary paste and extend by the finite cylinder homotopy extension theorem. The resulting deformation descends through the attachment and carries the spoke set into itself at every time. Its endpoint supplies an inverse to the quotient, with both homotopies fixing the respective basepoints.
 
-**Definition 1.5 (The marked ordinary cone chart).**
-
-Lean statement: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.markedRadialConeHomeomorph`
-
-*Formalization.* `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.markedRadialConeHomeomorph` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-A boundary vertex supplies a point of the finite boundary realization. The barycentric join chart identifies the height-zero quotient with the coned cell, sends height one to the original boundary, and carries the marked radial interval onto the apex-to-vertex edge.
-
-**Definition 1.6 (The reduced coned-cell model).**
-
-Lean statement: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.RadialReducedCone`
-
-*Formalization.* `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.RadialReducedCone` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Restrict the continuous wedge map to each boundary and attach its coned cell. Collapse the common basepoint together with the marked radial interval of each cell.
-
-**Definition 1.7 (Reduced cone comparison for a wedge).**
-
-Lean statement: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.radialSpokeCollapse`
-
-*Formalization.* `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.radialSpokeCollapse` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For every family of finite boundary complexes with a marked vertex in each, the canonical reduction is a based equivalence. The finite relative cylinder proof applies to the concrete spoke edges and includes the empty wedge.
-
-**Definition 1.8 (The coproduct of disk boundaries).**
+**Definition 1.5 (The coproduct of disk boundaries).**
 
 Lean statement: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.diskInclusion`
 
@@ -102,7 +66,7 @@ Lean statement: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.diskInclusion`
 
 Each summand uses Mathlib's TopCat disk-boundary inclusion.
 
-**Definition 1.9 (Attachments of ordinary disks).**
+**Definition 1.6 (Attachments of ordinary disks).**
 
 Lean statement: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.diskAttachCongr`
 
@@ -117,15 +81,10 @@ Project each disk cylinder radially away from the point at height two over its c
 ## References
 
 - Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.Attachment`
-- Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.RadialReducedCone`
 - Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.diskAttachCongr`
 - Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.diskInclusion`
-- Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.markedRadialConeHomeomorph`
-- Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.radialSpokeCollapse`
 - Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.simplicialAttachCongr`
 - Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.simplicialInclusion`
 - Truth anchor: `D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.simplicialSpokeCollapse`
 - Dependency: [D5/S3/Geometry/CompactWedgeFiniteFactor](../CompactWedgeFiniteFactor.md)
-- Dependency: [D5/S3/Geometry/FiniteSimplicialJoin](../FiniteSimplicialJoin.md)
 - Dependency: [D5/S3/Geometry/FiniteSubcomplexCylinder](../FiniteSubcomplexCylinder.md)
-- Dependency: [D5/S3/Geometry/FiniteVertexCylinder](../FiniteVertexCylinder.md)

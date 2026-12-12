@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Gluing;
 
 internal sealed class FiniteRadialAttachmentDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy.";
+    private const string Prefix = "D5/S3/Geometry/Gluing/FiniteRadialAttachment.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         DefinitionDsl.GeneralHeader(
@@ -17,6 +17,8 @@ internal sealed class FiniteRadialAttachmentDocument : IScribeDocumentDefinition
         Blocks(
             Node("radial-cone-chart", "markedRadialConeHomeomorph", "The marked ordinary cone chart",
                 "A boundary vertex supplies a point of the finite boundary realization. The barycentric join chart identifies the height-zero quotient with the coned cell, sends height one to the original boundary, and carries the marked radial interval onto the apex-to-vertex edge."),
+            Node("radial-boundary-projection", "radialBoundaryProjection", "Projection onto the original boundary",
+                "Forget the zero apex coordinate on the coned cell's boundary to recover the original realization."),
             Node("radial-reduced-cone", "RadialReducedCone", "The reduced coned-cell model",
                 "Restrict the continuous wedge map to each boundary and attach its coned cell. Collapse the common basepoint together with the marked radial interval of each cell."),
             Node("radial-spoke-collapse", "radialSpokeCollapse", "Reduced cone comparison for a wedge",
