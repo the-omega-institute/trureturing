@@ -236,6 +236,10 @@ $$\forall n \in \mathbb{N},\; \forall s \in \mathbb{N},\; 2 \le n \Rightarrow \l
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/PowerGraphs/CyclePowerClassification.graphPower_isEdgeMaximizer_classification` (`✓ std3`). ∎
 
+*Resolves.* `Problems/vasilev-2026-cycle-power-maximizers` (proved) by `D5/S3/Combinatorics/Graph/PowerGraphs/CyclePowerClassification.graphPower_isEdgeMaximizer_classification`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"vasilev-2026-cycle-power-maximizers","declaration_gid":"D5/S3/Combinatorics/Graph/PowerGraphs/CyclePowerClassification.graphPower_isEdgeMaximizer_classification","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Kristiyan Vasilev (2026). *The Edge-Isoperimetric Inequality for Powers of Cycles*. DOI: [10.55630/mem.2026.55.078-084](https://doi.org/10.55630/mem.2026.55.078-084). URL: <https://arxiv.org/abs/2601.06912v1>.

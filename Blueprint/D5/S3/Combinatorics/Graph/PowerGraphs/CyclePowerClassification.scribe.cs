@@ -154,7 +154,10 @@ internal sealed class CyclePowerClassificationDocument : IScribeDocumentDefiniti
                     ForPower(Implies(graphOrder, Implies(positivePower, All("U", subsets, graphPowerClassification)))),
                     "Among sets of the same size, maximality in graphPower of cycleGraph is equivalent both "
                     + "to attaining maxEdgeCount and to satisfying the stated complete, signed-offset, or "
-                    + "cyclic-interval case. The count uses Nat.card of the induced undirected edge set."),
+                    + "cyclic-interval case. The count uses Nat.card of the induced undirected edge set.",
+                    new OpenProblemResolutionClaim(
+                        ProblemSlugRef.Create("vasilev-2026-cycle-power-maximizers"),
+                        ResolutionKind.Proved)),
                 Node("maxEdgeCount_spec", "The maximum at every feasible size",
                     ForPower(All("k", Naturals(), Implies(positivePower, Implies(AtMost(k, n), maximumSpec)))),
                     "At order at most 2s+1 the value is choose(k,2). At larger orders, let m be the smaller of "

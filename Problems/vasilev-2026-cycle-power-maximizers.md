@@ -53,6 +53,8 @@ For the signed-offset description, choose an anchor $a\in W$ and magnitude sets 
 
 At $n=2s+2$ the missing edges form the antipodal matching, so a smaller side is a clique exactly when it contains at most one vertex from each antipodal pair. At size $s+1$ it must meet every pair. `isEdgeMaximizer_iff_antipodal_transversal` gives this middle-size equivalence, which includes Vasilev's six-vertex example. [Lean source](../D5/S3/Combinatorics/Graph/PowerGraphs/CyclePowerClassification.lean)
 
+For the fifth power $C_n^5$ with $6\le k\le n-6$, the maximum number of induced edges is $5k-15$. At $n=12$ and $k=6$, a set maximizes exactly when it contains one vertex from each antipodal pair. For $n\ge13$ in this size range, exactly the cyclic intervals maximize. This is the radius-five specialization of `graphPower_isEdgeMaximizer_classification`, with the equality cases given by `isEdgeMaximizer_iff_antipodal_transversal` and `interior_edgeCount_classification`. [Lean source](../D5/S3/Combinatorics/Graph/PowerGraphs/CyclePowerClassification.lean) · [Issue #43575](https://github.com/the-omega-institute/trureturing/issues/43575)
+
 ## Triage
 
 Theorem for arbitrary positive radius and all admissible sizes. The metric formulation also includes size zero and cycle orders below two. [Issue #43578](https://github.com/the-omega-institute/trureturing/issues/43578)
