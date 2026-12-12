@@ -69,19 +69,19 @@ open BipartiteLadder
 
 variable {n : ℕ} [NeZero n]
 
-private abbrev rows (hn : 5 ≤ n) (twisted : Bool) : SimpleGraph (Vertex n) :=
+abbrev rows (hn : 5 ≤ n) (twisted : Bool) : SimpleGraph (Vertex n) :=
   rowGraph n twisted (by omega)
 
-private def rung (v : Vertex n) : Vertex n := (v.1, !v.2)
+def rung (v : Vertex n) : Vertex n := (v.1, !v.2)
 
 /-- The row used by the forward edge out of column `i`. -/
-private def railRow (twisted : Bool) (i : Fin n) (b : Bool) : Bool :=
+def railRow (twisted : Bool) (i : Fin n) (b : Bool) : Bool :=
   if i.val + 1 = n ∧ twisted = true then !b else b
 
-private def railNext (twisted : Bool) (v : Vertex n) : Vertex n :=
+def railNext (twisted : Bool) (v : Vertex n) : Vertex n :=
   (next v.1, railRow twisted v.1 v.2)
 
-private def railPrev (twisted : Bool) (v : Vertex n) : Vertex n :=
+def railPrev (twisted : Bool) (v : Vertex n) : Vertex n :=
   (prev v.1, railRow twisted (prev v.1) v.2)
 
 omit [NeZero n] in
@@ -96,13 +96,13 @@ private theorem railPrev_railNext (twisted : Bool) (v : Vertex n) :
   change railRow twisted (prev (next v.1)) (railRow twisted v.1 v.2) = v.2
   rw [h, railRow_involution]
 
-private theorem railNext_railPrev (twisted : Bool) (v : Vertex n) :
+theorem railNext_railPrev (twisted : Bool) (v : Vertex n) :
     railNext twisted (railPrev twisted v) = v := by
   refine Prod.ext (next_prev v.1) ?_
   exact railRow_involution twisted (prev v.1) v.2
 
 /-- The adjacency of `rowGraph` in its physical indexing. -/
-private theorem adj_iff (hn : 5 ≤ n) (twisted : Bool) {u v : Vertex n} :
+theorem adj_iff (hn : 5 ≤ n) (twisted : Bool) {u v : Vertex n} :
     (rows hn twisted).Adj u v ↔
       v = rung u ∨ v = railNext twisted u ∨ v = railPrev twisted u := by
   have hback : u = railNext twisted v ↔ v = railPrev twisted u := by
@@ -118,15 +118,15 @@ private theorem adj_iff (hn : 5 ≤ n) (twisted : Bool) {u v : Vertex n} :
     (i = next j ∧ b = railRow twisted j c)) ↔ _
   simp only [rung, railNext, Prod.mk.injEq]
 
-private theorem adj_rung (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n) :
+theorem adj_rung (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n) :
     (rows hn twisted).Adj v (rung v) :=
   (adj_iff hn twisted).mpr (Or.inl rfl)
 
-private theorem adj_railNext (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n) :
+theorem adj_railNext (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n) :
     (rows hn twisted).Adj v (railNext twisted v) :=
   (adj_iff hn twisted).mpr (Or.inr (Or.inl rfl))
 
-private theorem adj_railPrev (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n) :
+theorem adj_railPrev (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n) :
     (rows hn twisted).Adj v (railPrev twisted v) :=
   (adj_iff hn twisted).mpr (Or.inr (Or.inr rfl))
 
@@ -138,7 +138,7 @@ private theorem neighborFinset_eq (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n)
   simpa only [SimpleGraph.mem_neighborFinset, Finset.mem_insert, Finset.mem_singleton] using
     (adj_iff hn twisted (u := v) (v := w))
 
-private theorem degree_eq_three (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n)
+theorem degree_eq_three (hn : 5 ≤ n) (twisted : Bool) (v : Vertex n)
     [Fintype ((rows hn twisted).neighborSet v)] : (rows hn twisted).degree v = 3 := by
   have h₂ : 2 ≤ n := by omega
   have h₃ : 3 ≤ n := by omega
@@ -157,11 +157,11 @@ private theorem columns_of_adj (hn : 5 ≤ n) (twisted : Bool) {u v : Vertex n}
   · exact Or.inr (Or.inr rfl)
 
 /-- Equal or consecutive columns in the cyclic column order. -/
-private def columnsClose (i j : Fin n) : Prop :=
+def columnsClose (i j : Fin n) : Prop :=
   j.val = i.val ∨ j.val = i.val + 1 ∨ i.val = j.val + 1 ∨
     (j.val = 0 ∧ i.val + 1 = n) ∨ (i.val = 0 ∧ j.val + 1 = n)
 
-private theorem columnsClose_of_adj (hn : 5 ≤ n) (twisted : Bool) {u v : Vertex n}
+theorem columnsClose_of_adj (hn : 5 ≤ n) (twisted : Bool) {u v : Vertex n}
     (h : (rows hn twisted).Adj u v) : columnsClose u.1 v.1 := by
   rcases columns_of_adj hn twisted h with hcol | hcol | hcol
   · rw [hcol]
@@ -185,7 +185,7 @@ private theorem rails_columns_not_close (hn : 5 ≤ n) (i : Fin n) :
   rcases prev_index i with hprev | ⟨hi₀, hprev⟩ <;>
     rcases next_index i with hnext | ⟨hf₀, hnext⟩ <;> omega
 
-private theorem neighbors_same_column_eq (hn : 5 ≤ n) (twisted : Bool) {u x y : Vertex n}
+theorem neighbors_same_column_eq (hn : 5 ≤ n) (twisted : Bool) {u x y : Vertex n}
     (hx : (rows hn twisted).Adj u x) (hy : (rows hn twisted).Adj u y)
     (hcol : x.1 = y.1) : x = y := by
   have h₂ : 2 ≤ n := by omega
@@ -206,7 +206,7 @@ private theorem rung_ne (v : Vertex n) : rung v ≠ v := by
   rcases v with ⟨i, b⟩
   cases b <;> simp [rung]
 
-private theorem neighbors_not_adj (hn : 5 ≤ n) (twisted : Bool) {u x y : Vertex n}
+theorem neighbors_not_adj (hn : 5 ≤ n) (twisted : Bool) {u x y : Vertex n}
     (hx : (rows hn twisted).Adj u x) (hy : (rows hn twisted).Adj u y) :
     ¬ (rows hn twisted).Adj x y := by
   intro hxy
@@ -243,7 +243,7 @@ private theorem eq_of_neighborSet_subset (hn : 5 ≤ n) (twisted : Bool) {u v : 
   exact neighbors_same_column_eq hn twisted (adj_rung hn twisted u).symm hr.symm hc.symm
 
 /-- Row `false` in increasing column order, then row `true` in decreasing column order. -/
-private def snakeRank (v : Vertex n) : ℕ :=
+def snakeRank (v : Vertex n) : ℕ :=
   if v.2 then 2 * n - 1 - v.1.val else v.1.val
 
 omit [NeZero n] in
@@ -258,7 +258,7 @@ private theorem snakeRank_lt (v : Vertex n) : snakeRank v < 2 * n := by
 
 omit [NeZero n] in
 omit [NeZero n] in
-private theorem snakeRank_injective : Function.Injective (snakeRank (n := n)) := by
+theorem snakeRank_injective : Function.Injective (snakeRank (n := n)) := by
   rintro ⟨i, b⟩ ⟨j, c⟩ h
   have hi := i.isLt
   have hj := j.isLt
@@ -323,20 +323,20 @@ private theorem adj_of_snakeRank_succ (hn : 5 ≤ n) (twisted : Bool) {u v : Ver
   · change 2 * n - 1 - i.val + 1 = 2 * n - 1 - j.val at h
     exact (adj_rail_step hn twisted true (show i.val = j.val + 1 by omega)).symm
 
-private def a0 (hn : 5 ≤ n) : Vertex n := (⟨0, by omega⟩, false)
-private def a1 (hn : 5 ≤ n) : Vertex n := (⟨1, by omega⟩, false)
-private def a2 (hn : 5 ≤ n) : Vertex n := (⟨2, by omega⟩, false)
-private def b0 (hn : 5 ≤ n) : Vertex n := rung (a0 hn)
-private def b1 (hn : 5 ≤ n) : Vertex n := rung (a1 hn)
+def a0 (hn : 5 ≤ n) : Vertex n := (⟨0, by omega⟩, false)
+def a1 (hn : 5 ≤ n) : Vertex n := (⟨1, by omega⟩, false)
+def a2 (hn : 5 ≤ n) : Vertex n := (⟨2, by omega⟩, false)
+def b0 (hn : 5 ≤ n) : Vertex n := rung (a0 hn)
+def b1 (hn : 5 ≤ n) : Vertex n := rung (a1 hn)
 
 omit [NeZero n] in
-@[simp] private theorem snakeRank_a0 (hn : 5 ≤ n) : snakeRank (a0 hn) = 0 := rfl
+@[simp] theorem snakeRank_a0 (hn : 5 ≤ n) : snakeRank (a0 hn) = 0 := rfl
 omit [NeZero n] in
-@[simp] private theorem snakeRank_a1 (hn : 5 ≤ n) : snakeRank (a1 hn) = 1 := rfl
+@[simp] theorem snakeRank_a1 (hn : 5 ≤ n) : snakeRank (a1 hn) = 1 := rfl
 omit [NeZero n] in
-@[simp] private theorem snakeRank_a2 (hn : 5 ≤ n) : snakeRank (a2 hn) = 2 := rfl
+@[simp] theorem snakeRank_a2 (hn : 5 ≤ n) : snakeRank (a2 hn) = 2 := rfl
 
-private theorem exists_predecessor_neighbor (hn : 5 ≤ n) (twisted : Bool) {v : Vertex n}
+theorem exists_predecessor_neighbor (hn : 5 ≤ n) (twisted : Bool) {v : Vertex n}
     (hv : v ≠ a0 hn) :
     ∃ u : Vertex n, snakeRank u + 1 = snakeRank v ∧ (rows hn twisted).Adj u v := by
   have hpos : 0 < snakeRank v := by
@@ -351,15 +351,15 @@ private theorem exists_predecessor_neighbor (hn : 5 ≤ n) (twisted : Bool) {v :
   exact ⟨snakeVertex k, hstep, adj_of_snakeRank_succ hn twisted hstep⟩
 
 /-- The seam neighbor of `a0`. -/
-private def q (hn : 5 ≤ n) (twisted : Bool) : Vertex n := railPrev twisted (a0 hn)
+def q (hn : 5 ≤ n) (twisted : Bool) : Vertex n := railPrev twisted (a0 hn)
 
-private theorem q_column (hn : 5 ≤ n) (twisted : Bool) : (q hn twisted).1.val + 1 = n := by
+theorem q_column (hn : 5 ≤ n) (twisted : Bool) : (q hn twisted).1.val + 1 = n := by
   rcases prev_index (a0 hn).1 with h | ⟨_, h⟩
   · change (prev (a0 hn).1).val + 1 = 0 at h
     omega
   · exact h
 
-private theorem q_eq (hn : 5 ≤ n) (twisted : Bool) :
+theorem q_eq (hn : 5 ≤ n) (twisted : Bool) :
     q hn twisted = (⟨n - 1, by omega⟩, twisted) := by
   have hcol := q_column hn twisted
   refine Prod.ext (Fin.ext ?_) ?_
@@ -369,22 +369,22 @@ private theorem q_eq (hn : 5 ≤ n) (twisted : Bool) :
     change (prev (a0 hn).1).val + 1 = n at hcol
     cases twisted <;> simp [railRow, hcol]
 
-private theorem railNext_a0 (hn : 5 ≤ n) (twisted : Bool) :
+theorem railNext_a0 (hn : 5 ≤ n) (twisted : Bool) :
     railNext twisted (a0 hn) = a1 hn :=
   railNext_eq_of_consecutive twisted false (i := (a0 hn).1) (j := (a1 hn).1) rfl
 
-private theorem a0_neighborFinset (hn : 5 ≤ n) (twisted : Bool)
+theorem a0_neighborFinset (hn : 5 ≤ n) (twisted : Bool)
     [Fintype ((rows hn twisted).neighborSet (a0 hn))] :
     (rows hn twisted).neighborFinset (a0 hn) = {a1 hn, b0 hn, q hn twisted} := by
   rw [neighborFinset_eq, railNext_a0]
   change ({b0 hn, a1 hn, q hn twisted} : Finset (Vertex n)) = {a1 hn, b0 hn, q hn twisted}
   exact Finset.insert_comm _ _ _
 
-private theorem a1_lt_q (hn : 5 ≤ n) (twisted : Bool) :
+theorem a1_lt_q (hn : 5 ≤ n) (twisted : Bool) :
     snakeRank (a1 hn) < snakeRank (q hn twisted) := by
   cases twisted <;> simp [q_eq, snakeRank, a1] <;> omega
 
-private theorem later_adj_a1_iff (hn : 5 ≤ n) (twisted : Bool) {v : Vertex n} :
+theorem later_adj_a1_iff (hn : 5 ≤ n) (twisted : Bool) {v : Vertex n} :
     (snakeRank (a1 hn) < snakeRank v ∧ (rows hn twisted).Adj (a1 hn) v) ↔
       v = a2 hn ∨ v = b1 hn := by
   have hnext : railNext twisted (a1 hn) = a2 hn :=
