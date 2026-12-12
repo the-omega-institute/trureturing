@@ -215,23 +215,9 @@ private theorem endpointProbe_oscillation {b : ℝ} (hb : 0 < b) (θ : ℝ) (n :
       ((2 * π : ℝ) : ℂ) * (∑' j : ℤ, (density b (θ + 2 * π * j) : ℂ) *
         endpointProbe n (unitCellProjection (θ + 2 * π * j))) -
       ∫ t, (density b t : ℂ) * endpointProbe n (unitCellProjection t) := by
-  let P := 2 * π
-  let Q := unitCellProjection
-  let T := endpointProbe n
-  have hP : 0 < P := by dsimp [P]; positivity
-  have hsum : Summable (fun j : ℤ => density b (θ + P * j) • Q (θ + P * j)) := by
-    apply Summable.of_norm_bounded (aliasDensity_summable hP hb θ)
-    intro j
-    rw [norm_smul, unitCellProjection_norm, mul_one, Real.norm_eq_abs,
-      abs_of_nonneg (density_nonneg' hb _)]
-  have hint : Integrable (fun t => density b t • Q t) :=
-    (canonicalDensity_integrable hb).smul_bdd 1 unitCellProjection_lipschitz.continuous.aestronglyMeasurable
-      (ae_of_all _ fun t => (unitCellProjection_norm t).le)
-  change T (P • (∑' j : ℤ, density b (θ + P * j) • Q (θ + P * j)) -
-      ∫ t, density b t • Q t) = _
-  rw [map_sub, ← T.integral_comp_comm hint, map_smul_of_tower, T.map_tsum hsum]
-  simp_rw [map_smul_of_tower, Complex.real_smul]
-  rfl
+  change ((endpointProbe n).restrictScalars ℝ) (equalCellOscillation b θ) = _
+  rw [map_equalCellOscillation hb]
+  simp only [ContinuousLinearMap.coe_restrictScalars', Complex.real_smul]
 
 /-- The unit-lag scalar kernel separation is visible to the actual
 trace-class operator, by testing localized constants at the cell endpoints. -/

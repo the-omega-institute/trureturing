@@ -179,7 +179,7 @@ private theorem sup_energy_strict_lower {ι : Type*} [Nonempty ι] {r s : ℝ}
 
 private def causalDensity (r : ℝ) : ℝ → ℝ := (Ioi 0).indicator (density r)
 
-private theorem causalDensity_integrable {r : ℝ} (hr : 0 < r) :
+theorem causalDensity_integrable {r : ℝ} (hr : 0 < r) :
     Integrable (causalDensity r) := (integrable_indicator_iff measurableSet_Ioi).mpr
       (density_integrable hr 0)
 

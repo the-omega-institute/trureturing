@@ -8,7 +8,7 @@
 
 import D5.S3.Quantum.Analysis.Hankel.UnitCellModulation
 import D5.S3.Quantum.Analysis.Hankel.CauchyCellMass
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import D5.S3.Analytic.Fourier.ExponentialWindowComparison
 import D5.S3.Quantum.Analysis.TraceClass.Dilation
 import D5.S3.Quantum.Analysis.TraceClass.Pairing
 
@@ -22,24 +22,25 @@ open D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
 theorem canonicalDensity_integrable {b : ℝ} (hb : 0 < b) : Integrable (density b) := by
-  let g (x : ℝ) := exp (-x)
-  have hi : IntegrableOn (fun x => g (x * b⁻¹)) (Ioi (0 : ℝ)) :=
-    (integrableOn_Ioi_comp_mul_right_iff g 0 (inv_pos.mpr hb)).2
-      (by simpa [g] using integrableOn_exp_neg_Ioi 0)
-  have h := (integrable_indicator_iff measurableSet_Ioi).2 (hi.div_const b)
-  have heq : density b = (Ioi 0).indicator (fun x => g (x * b⁻¹) / b) := by
-    funext x
-    by_cases hx : 0 < x
-    · rw [density, ite_eq_left hx, indicator_of_mem (mem_Ioi.mpr hx)]
-      simp only [g, ← div_eq_mul_inv, neg_div]
-    · rw [density, ite_eq_right hx, indicator_of_notMem (fun hz => hx (mem_Ioi.mp hz))]
-  rw [heq]
+  let D := D5.S3.Analytic.Fourier.ExponentialWindowComparison.density
+  have h := D5.S3.Analytic.Fourier.ExponentialWindowComparison.causalDensity_integrable (inv_pos.mpr hb)
+  change Integrable ((Ioi 0).indicator (D b⁻¹)) at h
+  have hd : density b = (Ioi 0).indicator (D b⁻¹) := by
+    funext t
+    by_cases ht : 0 < t
+    · rw [density, ite_eq_left ht, indicator_of_mem (mem_Ioi.mpr ht)]
+      change exp (-t / b) / b = b⁻¹ * exp (-b⁻¹ * t)
+      rw [show -t / b = -b⁻¹ * t by ring, div_eq_mul_inv, mul_comm]
+    · have hmem : t ∉ Ioi (0 : ℝ) := ht
+      rw [density, ite_eq_right ht, indicator_of_notMem hmem]
+  rw [hd]
   exact h
 
 private theorem integral_canonicalDensity_eq_one {b : ℝ} (hb : 0 < b) :
     (∫ t, density b t) = 1 := by
   have h := integral_density_exp_I hb 0
-  simp only [Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, mul_one, sub_zero, inv_one] at h
+  simp only [Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, mul_one,
+    sub_zero, inv_one] at h
   rw [integral_complex_ofReal] at h
   exact Complex.ofReal_injective (h.trans Complex.ofReal_one.symm)
 
@@ -114,6 +115,31 @@ theorem unitCellProjection_trace (t : ℝ) :
   rw [inner_self_eq_norm_sq_to_K]
   simp [unitCellWave_norm]
 
+/-- A continuous real-linear map commutes with both weighted components of the signed field. -/
+theorem map_equalCellOscillation {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [CompleteSpace F] {b : ℝ} (hb : 0 < b) (θ : ℝ) (T : TraceClass (Cell 1) →L[ℝ] F) :
+    T (equalCellOscillation b θ) =
+      (2 * π) • (∑' j : ℤ, density b (θ + 2 * π * j) • T (unitCellProjection (θ + 2 * π * j))) -
+        ∫ t, density b t • T (unitCellProjection t) := by
+  have hP : (0 : ℝ) < 2 * π := by positivity
+  have he (t : ℝ) : 0 ≤ density b t := by
+    unfold density
+    split
+    · positivity
+    · exact le_rfl
+  have hsum : Summable (fun j : ℤ =>
+      density b (θ + 2 * π * j) • unitCellProjection (θ + 2 * π * j)) := by
+    apply Summable.of_norm_bounded (aliasDensity_summable hP hb θ)
+    intro j
+    rw [norm_smul, unitCellProjection_norm, mul_one, Real.norm_eq_abs, abs_of_nonneg (he _)]
+  have hint : Integrable (fun t => density b t • unitCellProjection t) :=
+    (canonicalDensity_integrable hb).smul_bdd 1
+      unitCellProjection_lipschitz.continuous.aestronglyMeasurable
+      (ae_of_all _ fun t => (unitCellProjection_norm t).le)
+  unfold equalCellOscillation
+  rw [map_sub, ← T.integral_comp_comm hint, map_smul, T.map_tsum hsum]
+  simp_rw [map_smul]
+
 /-- A bounded operator with a constant expectation in all the unit plane
 waves pairs with the oscillation by that constant times the scalar trace imbalance. -/
 theorem pairing_equalCellOscillation_eq {b : ℝ} (hb : 0 < b) (θ : ℝ)
@@ -121,27 +147,13 @@ theorem pairing_equalCellOscillation_eq {b : ℝ} (hb : 0 < b) (θ : ℝ)
     (hm : ∀ t, TraceClass.tracePairing A (unitCellProjection t) = m) :
     TraceClass.tracePairing A (equalCellOscillation b θ) =
       ((aliasMass (2 * π) b θ : ℂ) - 1) * m := by
-  let P : ℝ := 2 * π
-  have hP : 0 < P := by dsimp [P]; positivity
-  let Q := unitCellProjection
   let T := TraceClass.tracePairing A
-  have he (x : ℝ) : 0 ≤ density b x := by
-    unfold density
-    split
-    · positivity
-    · exact le_rfl
-  have hsum : Summable (fun j : ℤ => density b (θ + P * j) • Q (θ + P * j)) := by
-    apply Summable.of_norm_bounded (aliasDensity_summable hP hb θ)
-    intro j
-    rw [norm_smul, unitCellProjection_norm, mul_one, Real.norm_eq_abs, abs_of_nonneg (he _)]
-  have hint : Integrable (fun t => density b t • Q t) :=
-    (canonicalDensity_integrable hb).smul_bdd 1 unitCellProjection_lipschitz.continuous.aestronglyMeasurable
-      (ae_of_all _ fun t => (unitCellProjection_norm t).le)
-  change T (P • (∑' j : ℤ, density b (θ + P * j) • Q (θ + P * j)) -
-      ∫ t, density b t • Q t) = _
-  rw [map_sub, ← T.integral_comp_comm hint, map_smul_of_tower, T.map_tsum hsum]
-  simp_rw [map_smul_of_tower, show ∀ t, T (Q t) = m from hm, Complex.real_smul]
-  rw [tsum_mul_right, integral_mul_const, integral_complex_ofReal, integral_canonicalDensity_eq_one hb,
+  change (T.restrictScalars ℝ) (equalCellOscillation b θ) = _
+  rw [map_equalCellOscillation hb]
+  have hT (t : ℝ) : T (unitCellProjection t) = m := hm t
+  simp_rw [ContinuousLinearMap.coe_restrictScalars', hT, Complex.real_smul]
+  rw [tsum_mul_right, integral_mul_const, integral_complex_ofReal,
+    integral_canonicalDensity_eq_one hb,
     ← Complex.ofReal_tsum]
   simp only [Complex.ofReal_one, one_mul, ← mul_assoc, ← Complex.ofReal_mul, sub_mul]
   rfl
@@ -175,27 +187,11 @@ private theorem unitCellProjection_selfAdjoint (t : ℝ) : IsSelfAdjoint (unitCe
 /-- The phase field consists of self-adjoint trace-class operators at every phase. -/
 theorem equalCellOscillation_selfAdjoint {b : ℝ} (hb : 0 < b) (θ : ℝ) :
     IsSelfAdjoint (equalCellOscillation b θ).1 := by
-  let P := 2 * π
-  have hP : 0 < P := by dsimp [P]; positivity
-  let Q := unitCellProjection
-  have hs : Summable (fun j : ℤ => density b (θ + P * j) • Q (θ + P * j)) := by
-    apply Summable.of_norm_bounded (aliasDensity_summable hP hb θ)
-    intro j
-    have hx : 0 ≤ density b (θ + P * j) := by
-      unfold density
-      split
-      · positivity
-      · exact le_rfl
-    rw [norm_smul, unitCellProjection_norm, mul_one, Real.norm_eq_abs, abs_of_nonneg hx]
-  have hi : Integrable (fun t => density b t • Q t) :=
-    (canonicalDensity_integrable hb).smul_bdd 1 unitCellProjection_lipschitz.continuous.aestronglyMeasurable
-      (ae_of_all _ fun t => (unitCellProjection_norm t).le)
-  have hfix (t : ℝ) : traceAdjoint (Q t) = Q t :=
+  have hfix (t : ℝ) : traceAdjoint (unitCellProjection t) = unitCellProjection t :=
     traceAdjoint_fixed (unitCellProjection_selfAdjoint t)
   have hself : traceAdjoint (equalCellOscillation b θ) = equalCellOscillation b θ := by
-    unfold equalCellOscillation
-    rw [map_sub, map_smul, traceAdjoint.map_tsum hs, ← traceAdjoint.integral_comp_comm hi]
-    simp_rw [map_smul, hfix]
+    rw [map_equalCellOscillation hb]
+    simp_rw [hfix]
     rfl
   exact isSelfAdjoint_iff.mpr (congrArg Subtype.val hself)
 

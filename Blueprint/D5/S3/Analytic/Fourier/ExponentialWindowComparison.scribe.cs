@@ -26,6 +26,16 @@ internal sealed class ExponentialWindowComparisonDocument : IScribeDocumentDefin
                     + "negative real part, so integration gives the reciprocal Cauchy kernel."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("causal-density-integrable"),
+                DeclarationHandle.Create(Prefix + "causalDensity_integrable"),
+                H("The causal exponential density is integrable"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The positive-rate exponential has an integrable restriction to " +
+                    "the positive half-line. Extending that density by zero gives an integrable function " +
+                    "on the whole line."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("operator-action"),
                 DeclarationHandle.Create(Prefix + "windowOperator_apply"),
                 H("Cauchy integral on the unit window"),

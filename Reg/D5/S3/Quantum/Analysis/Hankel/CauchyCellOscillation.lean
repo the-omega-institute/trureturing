@@ -433,6 +433,77 @@ def projectionPairingAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
   options := #[]
 
 
+universe v
+
+abbrev linearMapArena : Arena where
+  signature := phaseSignature
+  Law R := ∀ {F : Type v} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    {b : ℝ}, 0 < b → ∀ (θ : ℝ) (T : TraceClass (Cell 1) →L[ℝ] F),
+      T (R.readout () b θ) =
+        (2 * Real.pi) • (∑' j : ℤ, density b (θ + 2 * Real.pi * j) •
+          T (unitCellProjection (θ + 2 * Real.pi * j))) -
+        ∫ t, density b t • T (unitCellProjection t)
+
+private theorem zero_has_wrong_linear_map : ¬ linearMapArena.{v}.Law phaseZero := by
+  intro h
+  apply zero_has_wrong_trace
+  intro b hb θ
+  let U : ULift.{v} ℂ ≃ₗᵢ[ℝ] ℂ := LinearIsometryEquiv.ulift ℝ ℂ
+  let L : ℂ →L[ℝ] ULift.{v} ℂ := U.symm.toLinearIsometry.toContinuousLinearMap
+  let T : TraceClass (Cell 1) →L[ℝ] ULift.{v} ℂ :=
+    L.comp ((TraceClass.tracePairing 1).restrictScalars ℝ)
+  have ha := map_equalCellOscillation hb θ T
+  have hz := h (F := ULift.{v} ℂ) hb θ T
+  have heq : T (equalCellOscillation b θ) = T 0 := ha.trans hz.symm
+  have hc : TraceClass.tracePairing 1 (equalCellOscillation b θ) = TraceClass.tracePairing 1 0 :=
+    U.symm.injective heq
+  change TraceClass.tracePairing 1 (0 : TraceClass (Cell 1)) = _
+  simpa only [map_zero] using hc.symm.trans (trace_equalCellOscillation_eq hb θ)
+
+def linearMapFamily : Registration linearMapArena.{v} (type_of% @map_equalCellOscillation.{v}) where
+  actual := phaseActual
+  bridge := Iff.rfl
+  variation := ⟨@map_equalCellOscillation.{v}, phaseZero, zero_has_wrong_linear_map.{v}⟩
+  sensitivity := SingleDependentReadout.sensitivity
+    linearMapArena.{v}.Law phaseActual phaseZero zero_has_wrong_linear_map.{v}
+  dependence := phase_dependence
+
+def linearMapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@map_equalCellOscillation.{v}) (Realization phaseSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.Analysis.Hankel.CauchyCell.map_equalCellOscillation.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation.linearMapFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨linearMapArena.{v}⟩
+  objectArena := .source ⟨linearMapArena.{v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source linearMapArena.{v} ⟨linearMapFamily.{v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize phaseSignature (fun _ b φ => equalCellOscillation b φ)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
+    definition := none
+    coordinates := #[4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
 end
 
 end Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation

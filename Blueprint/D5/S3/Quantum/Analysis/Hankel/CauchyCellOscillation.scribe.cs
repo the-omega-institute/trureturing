@@ -20,8 +20,8 @@ internal sealed class CauchyCellOscillationDocument : IScribeDocumentDefinition
                 H("The one-sided phase density is integrable"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(BookProof),
-                Blocks(Paragraph(Text("Rescale the exponential integral on the positive half-line and use the " +
-                        "zero extension at the seam."))),
+                Blocks(Paragraph(Text("Identify the existing causal exponential density at rate b⁻¹, " +
+                        "including its zero value at the seam."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cauchy-alias-density-summable"),
@@ -50,6 +50,17 @@ internal sealed class CauchyCellOscillationDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(BookProof),
                 Blocks(Paragraph(Text("Taking the identity as test operator reduces the trace to the squared " +
                         "norm of the plane wave."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-map-equal-cell-oscillation"),
+                DeclarationHandle.Create(Owner + ".map_equalCellOscillation"),
+                H("A bounded real-linear map acts on both phase components"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("The normalized wave projections give absolute summability of the " +
+                        "alias series and Bochner integrability of the continuous component. " +
+                        "A bounded real-linear map commutes with both operations. The endpoint probe, " +
+                        "signed trace and self-adjointness use this identity."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cauchy-pairing-equal-cell-oscillation-eq"),
