@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionFaces
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionSeam
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionPrimitive
+import Mathlib.Tactic.Abel
 
 /-! The odd-seam elimination of a triangle cocycle on four-deletion faces. -/
 
@@ -259,5 +260,147 @@ private theorem diagonalEvaluation_skew_odd (c : Cocycle twisted hn A)
     rw [add_comm]
     exact consecutive j
   exact diagonalEvaluation_skew_disjoint c hc i j hij hf hb false false
+
+
+/-- The simplicial coboundary on an ordered triangle uses the signs
+of the three omitted vertices in order. -/
+def edgeCoboundary {V : Type*} (B : V → V → A) (u v w : V) : A :=
+  B v w - B u w + B u v
+
+/-- Subtracting the coboundary of an alternating edge evaluation preserves
+the cocycle law. -/
+def subCoboundary (c : Cocycle twisted hn A) (B : Vertex n → Vertex n → A)
+    (hdiag : ∀ u, B u u = 0) (hanti : ∀ u v, B u v = -B v u) :
+    Cocycle twisted hn A where
+  eval u v w := c.eval u v w - edgeCoboundary B u v w
+  swap u v w := by
+    rw [c.swap]
+    unfold edgeCoboundary
+    rw [hanti v u]
+    abel
+  cycle u v w := by
+    rw [c.cycle]
+    unfold edgeCoboundary
+    rw [hanti w u, hanti v u]
+    abel
+  degenerate u v := by simp [edgeCoboundary, hdiag, c.degenerate]
+  closed u v w x hcard hface := by
+    calc
+      _ = c.eval v w x - c.eval u w x + c.eval u v x - c.eval u v w := by
+        unfold edgeCoboundary
+        abel
+      _ = 0 := c.closed u v w x hcard hface
+
+private theorem eval_zero_of_auxEdge (c : Cocycle twisted hn A)
+    (h : ∀ u v w, (fourDeletionAuxGraph twisted hn).Adj u v → c.eval u v w = 0)
+    {u v w : Vertex n} (haux : fourDeletionHasAuxEdge twisted hn {u, v, w}) :
+    c.eval u v w = 0 := by
+  obtain ⟨a, ha, b, hb, hab⟩ := haux
+  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+  have huv (e : (fourDeletionAuxGraph twisted hn).Adj u v) := h u v w e
+  have hvw (e : (fourDeletionAuxGraph twisted hn).Adj v w) :=
+    (c.cycle u v w).symm.trans (h v w u e)
+  have hwu (e : (fourDeletionAuxGraph twisted hn).Adj w u) :=
+    (c.cycle u v w).symm.trans ((c.cycle v w u).symm.trans (h w u v e))
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
+  all_goals first
+    | exact (hab.ne rfl).elim
+    | exact huv hab
+    | exact huv hab.symm
+    | exact hvw hab
+    | exact hvw hab.symm
+    | exact hwu hab
+    | exact hwu hab.symm
+
+/-- Pulling back the alternating column primitive along the column
+projection kills the cocycle on every triangle containing an auxiliary edge
+in the odd seam. -/
+theorem exists_column_primitive_on_auxEdge (c : Cocycle twisted hn A)
+    (hc : RepeatedColumnZero c) (hOdd : ¬ Allowed n twisted) :
+    ∃ B : Fin n → Fin n → A, ∃ (hdiag : ∀ i, B i i = 0) (hanti : ∀ i j, B i j = -B j i),
+      let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
+        (fun u v => hanti u.1 v.1)
+      ∀ u v w, fourDeletionHasAuxEdge twisted hn {u, v, w} → c'.eval u v w = 0 := by
+  obtain ⟨B, hdiag, hanti, hprim⟩ := exists_alternating_column_primitive
+    (fun i => diagonalEvaluation c i false)
+    (fun i => diagonalEvaluation_endpoints c hc i false) (diagonalEvaluation_skew_odd c hc hOdd)
+  let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
+    (fun u v => hanti u.1 v.1)
+  have forward (i : Fin n) (b : Bool) (w : Vertex n) :
+      c.eval (i, b) (diagonalEnd twisted i b) w = B (next i) w.1 - B i w.1 + B i (next i) :=
+    (diagonalEvaluation_eq c hc i b w.1 w.2).symm.trans
+      ((diagonalEvaluation_eq_rails c hc hOdd i w.1 b).trans (hprim i w.1).symm)
+  have edge_zero (u v w : Vertex n) (h : (fourDeletionAuxGraph twisted hn).Adj u v) :
+      c'.eval u v w = 0 := by
+    change c.eval u v w - edgeCoboundary (fun a b : Vertex n => B a.1 b.1) u v w = 0
+    rcases h with ⟨hcol, _⟩ | ⟨hcol, hrow⟩ | ⟨hcol, hrow⟩
+    · change v.1 = u.1 at hcol
+      simp [edgeCoboundary, hc u v w hcol.symm, hcol, hdiag]
+    · have hv : v = diagonalEnd twisted u.1 u.2 := Prod.ext hcol hrow
+      subst v
+      exact sub_eq_zero.mpr (forward u.1 u.2 w)
+    · have hu : u = diagonalEnd twisted v.1 v.2 := Prod.ext hcol hrow
+      subst u
+      rw [c.swap, forward v.1 v.2 w]
+      change -(B (next v.1) w.1 - B v.1 w.1 + B v.1 (next v.1)) -
+        (B v.1 w.1 - B (next v.1) w.1 + B (next v.1) v.1) = 0
+      rw [hanti (next v.1) v.1]
+      abel
+  exact ⟨B, hdiag, hanti, fun _ _ _ => eval_zero_of_auxEdge c' edge_zero⟩
+
+
+private theorem eval_zero_of_neighborhood_completion (c : Cocycle twisted hn A)
+    (haux : ∀ u v w, fourDeletionHasAuxEdge twisted hn {u, v, w} → c.eval u v w = 0)
+    {u v w : Vertex n} (hcard : ({u, v, w} : Finset (Vertex n)).card = 3)
+    (hface : ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn) :
+    c.eval u v w = 0 := by
+  let s : Finset (Vertex n) := {u, v, w}
+  by_cases hs : fourDeletionHasAuxEdge twisted hn s
+  · exact haux u v w hs
+  obtain ⟨x, hx, hfacet, _, _, _, hothers⟩ :=
+    triangle_neighborhood_completion twisted hn hcard hface hs
+  have ht : ({u, v, w, x} : Finset (Vertex n)) = insert x s := by
+    ext a
+    simp [s, or_left_comm, or_comm]
+  have hboundary := c.closed u v w x
+    (by rw [ht, Finset.card_insert_of_notMem hx, hcard]) (ht ▸ hfacet.prop)
+  have other (a b : Vertex n) (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) :
+      c.eval a b x = 0 := by
+    apply haux
+    apply hothers
+    · intro t hp
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl
+      · exact Finset.mem_insert_of_mem ha
+      · exact Finset.mem_insert_of_mem hb
+      · exact Finset.mem_insert_self _ _
+    · exact Finset.card_eq_three.mpr ⟨a, b, x, hab,
+        fun he => hx (he ▸ ha), fun he => hx (he ▸ hb), rfl⟩
+    · intro he
+      apply hx
+      rw [← he]
+      simp
+  have hne : u ≠ v ∧ u ≠ w ∧ v ≠ w := by
+    simp only [Finset.card_insert_eq_ite, Finset.mem_insert, Finset.mem_singleton,
+      Finset.card_singleton] at hcard
+    split_ifs at hcard <;> simp_all
+  rw [other v w (by simp [s]) (by simp [s]) hne.2.2,
+    other u w (by simp [s]) (by simp [s]) hne.2.1,
+    other u v (by simp [s]) (by simp [s]) hne.1] at hboundary
+  simpa using hboundary
+
+/-- Every normalized triangle cocycle in the odd seam is the pullback of a
+column edge coboundary on all three-element faces of the four-deletion complex. -/
+theorem exists_column_primitive_on_faces (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c)
+    (hOdd : ¬ Allowed n twisted) :
+    ∃ B : Fin n → Fin n → A, (∀ i, B i i = 0) ∧ (∀ i j, B i j = -B j i) ∧
+      ∀ u v w, ({u, v, w} : Finset (Vertex n)).card = 3 →
+        ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn →
+        c.eval u v w = edgeCoboundary B u.1 v.1 w.1 := by
+  obtain ⟨B, hdiag, hanti, haux⟩ := exists_column_primitive_on_auxEdge c hc hOdd
+  let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
+    (fun u v => hanti u.1 v.1)
+  exact ⟨B, hdiag, hanti, fun _ _ _ hcard hface =>
+    sub_eq_zero.mp (eval_zero_of_neighborhood_completion c' haux hcard hface)⟩
 
 end BipartiteLadder.FourDeletionCocycle
