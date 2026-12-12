@@ -13,7 +13,7 @@ internal sealed class ComplexPowerKernelDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Analytic/Laplace/ComplexPowerKernel.integral_cpow_mul_exp_neg_mul_complex_Ioi"),
                 H("The power integral on the right half-plane"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Analytic/nist2026dlmfgammalaplace")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Analysis/nist2026dlmfgammalaplace")),
                 Blocks(
                     Paragraph(Text("Let the complex order a and the complex scale z both have positive real part. Integrate the principal complex power of x with exponent a minus one against the exponential with exponent minus z times x, over positive real x. The answer is Gamma of a times the principal power of z with exponent minus a.")),
                     Paragraph(Text("On a neighborhood where the real part of the scale exceeds a positive c, the derivative in the scale has norm bounded by the real power of x with exponent the real part of a, times the exponential with exponent minus c times x. This integrable bound gives holomorphy by differentiation under the integral. The positive real scales fix the formula on the whole right half-plane by the analytic identity theorem."))),
