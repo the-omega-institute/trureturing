@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy
+   generality: I
+   mirror-B: D5/B/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The physical ladder cut complex at cut size 2n minus 4 is a wedge of two- and three-spheres. -/
+
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionBoundaryMatrix
 import D5.S3.Geometry.Gluing.DiagonalReducedMappingCone
 import D5.S3.Geometry.Gluing.OrientedTetrahedronBoundary
