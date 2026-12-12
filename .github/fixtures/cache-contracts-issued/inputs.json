@@ -1,0 +1,45 @@
+{
+  "base": "bb03d208a83893ece118e77901e43310203e144a",
+  "blob": "1e463b801c9bd05e87b4793ab9ecf16285f80bc9",
+  "previous": {
+    "version": "v0.1.1-pr.457.433.gaca56be345dc",
+    "sha256": "e1b6629da1d324c2e0f8eff18759f28c18c82bfe174e1cb6ba03d287a0fde92f",
+    "source_sha": "aca56be345dc1854ebea73c6a62bb791d8a39da0",
+    "previous_pin": "e3abbc724a19d8af73dbea247002cbdd0d3b24b8"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.219.452.g45ceced6990f",
+    "sha256": "16b88646d3b3797bec2b2a5cec15cabe2704e7de2a1aff2b68a1f77bb93bad32",
+    "source_sha": "45ceced6990fc66e5e894fcb8ddd02e013840863",
+    "previous_pin": "1e463b801c9bd05e87b4793ab9ecf16285f80bc9"
+  },
+  "profile": "Meta/cache-publish-contracts/mise.toml",
+  "recipe": "# Source c0966f30424a3625c463157050a7a2b3d8133f53\n[tools.\"http:trureturing-cache-publish-contracts\"]\nversion = \"0.1.0-alpha.1.pr.219\"\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.1.pr.219/trureturing-cache-publish-contracts.tar.gz\"\nchecksum = \"sha256:02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32\"\nstrip_components = 0\nbin_path = \"bin\"\n",
+  "caller": "tools/tests/StrataLint.Cache.Tests/LeanCachePublishTests.cs",
+  "removed": [
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_fixture.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_publication_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_snapshot_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_input_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/pr_cache_contract.py"
+  ],
+  "component": {
+    "tag": "cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+    "sha": "c0966f30424a3625c463157050a7a2b3d8133f53",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+    "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.1.pr.219/trureturing-cache-publish-contracts.tar.gz",
+    "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32",
+    "pr": 219,
+    "run": 47519423882,
+    "native": {
+      "macos-15": {
+        "job": 145672196861,
+        "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+      },
+      "ubuntu-24.04-arm": {
+        "job": 145672196939,
+        "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+      }
+    }
+  }
+}
