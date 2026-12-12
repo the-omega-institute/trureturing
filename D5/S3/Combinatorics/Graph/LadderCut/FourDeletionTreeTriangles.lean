@@ -7,6 +7,7 @@
    digest: The spanning-tree triangle subcomplex of a four-deletion ladder complex. -/
 
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionFaces
+import D5.S3.Geometry.FiniteRelativeSimplicialCollapse
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Metric
 
@@ -152,5 +153,264 @@ theorem exists_fourDeletionTreeTriangleComplex (twisted : Bool) (hn : 5 ≤ n) :
   exact ⟨T, hle, hT, fourDeletionTreeTriangleComplex_le twisted hn T hle,
     fun _ _ huv _ => existsUnique_treeStep T hT
       (fun h => (Nat.ne_of_lt huv) (congrArg fourDeletionVertexRank h))⟩
+
+open D5.S3.Geometry.FiniteElementaryCollapse (CollapsePair)
+open D5.S3.Geometry.FiniteRelativeSimplicialCollapse (Sequence)
+
+omit [NeZero n] in
+/-- Tree diameter of a face. On an edge this is the distance between its endpoints. -/
+noncomputable def fourDeletionTreeDiameter (T : SimpleGraph (Vertex n))
+    (s : Finset (Vertex n)) : ℕ :=
+  s.sup fun u => s.sup (T.dist u)
+
+omit [NeZero n] in
+private theorem treeDiameter_pair (T : SimpleGraph (Vertex n)) (u v : Vertex n) :
+    fourDeletionTreeDiameter T {u, v} = T.dist u v := by
+  simp [fourDeletionTreeDiameter, Finset.sup_insert, SimpleGraph.dist_self,
+    SimpleGraph.dist_comm (u := v) (v := u)]
+
+omit [NeZero n] in
+private theorem pair_subset_triangle {e : Finset (Vertex n)} {u v w : Vertex n}
+    (hc : e.card = 2) (he : e ⊆ {u, v, w}) :
+    e = {u, v} ∨ e = {u, w} ∨ e = {v, w} := by
+  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hc
+  have ha := he (show a ∈ ({a, b} : Finset (Vertex n)) by simp)
+  have hb := he (show b ∈ ({a, b} : Finset (Vertex n)) by simp)
+  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
+  all_goals first | exact (hab rfl).elim | simp [Finset.pair_comm]
+
+omit [NeZero n] in
+private theorem triangle_edge_eq_or_shorter (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    {u v w : Vertex n} (huv : fourDeletionVertexRank u < fourDeletionVertexRank v)
+    (hn : ¬ T.Adj u v) (hw : fourDeletionTreeStep T u v w)
+    {e : Finset (Vertex n)} (hc : e.card = 2) (he : e ⊆ {u, v, w}) :
+    e = {u, v} ∨ fourDeletionTreeDiameter T e < T.dist u v := by
+  rcases pair_subset_triangle hc he with rfl | rfl | rfl
+  · exact Or.inl rfl
+  · rw [treeDiameter_pair, SimpleGraph.dist_eq_one_iff_adj.mpr hw.1]
+    exact Or.inr (hT.connected.one_lt_dist_of_ne_of_not_adj
+      (fun h => (Nat.ne_of_lt huv) (congrArg fourDeletionVertexRank h)) hn)
+  · rw [treeDiameter_pair, SimpleGraph.dist_comm (G := T) (u := v) (v := w), ← hw.2]
+    exact Or.inr (Nat.lt_succ_self _)
+
+omit [NeZero n] in
+private theorem triangle_eq_of_index_eq (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    {u v w a b c : Vertex n} (huv : fourDeletionVertexRank u < fourDeletionVertexRank v)
+    (hab : fourDeletionVertexRank a < fourDeletionVertexRank b)
+    (hw : fourDeletionTreeStep T u v w) (hc : fourDeletionTreeStep T a b c)
+    (he : ({u, v} : Finset (Vertex n)) = {a, b}) :
+    ({u, v, w} : Finset (Vertex n)) = {a, b, c} := by
+  have hne : u ≠ v := fun h => (Nat.ne_of_lt huv) (congrArg fourDeletionVertexRank h)
+  have h₁ : u = a ∨ u = b := by
+    have : u ∈ ({a, b} : Finset (Vertex n)) := he ▸ (by simp : u ∈ ({u, v} : Finset (Vertex n)))
+    simpa using this
+  have h₂ : v = a ∨ v = b := by
+    have : v ∈ ({a, b} : Finset (Vertex n)) := he ▸ (by simp : v ∈ ({u, v} : Finset (Vertex n)))
+    simpa using this
+  rcases h₁ with rfl | rfl <;> rcases h₂ with rfl | rfl
+  · exact (hne rfl).elim
+  · rw [ExistsUnique.unique (existsUnique_treeStep T hT hne) hw hc]
+  · omega
+  · exact (hne rfl).elim
+
+/-- The spanning tree as a simplicial complex, with every vertex and every tree edge. -/
+def fourDeletionSpanningTreeComplex (T : SimpleGraph (Vertex n)) :
+    PreAbstractSimplicialComplex (Vertex n) where
+  faces := {s | s.Nonempty ∧ s.card ≤ 2 ∧ ∀ u ∈ s, ∀ v ∈ s, u ≠ v → T.Adj u v}
+  isRelLowerSet_faces := by
+    rintro s ⟨hs, hcard, hadj⟩
+    exact ⟨hs, fun t hsub ht =>
+      ⟨ht, (Finset.card_le_card hsub).trans hcard,
+        fun u hu v hv huv => hadj u (hsub hu) v (hsub hv) huv⟩⟩
+
+private def treeTriangleStage (T : SimpleGraph (Vertex n))
+    (remaining : Finset (Finset (Vertex n))) : PreAbstractSimplicialComplex (Vertex n) where
+  faces := {s | s ∈ fourDeletionTreeTriangleComplex T ∧
+    ∀ e ⊆ s, e.card = 2 → 1 < fourDeletionTreeDiameter T e → e ∈ remaining}
+  isRelLowerSet_faces := by
+    rintro s ⟨hs, hremaining⟩
+    obtain ⟨hne, hdown⟩ := (fourDeletionTreeTriangleComplex T).isRelLowerSet_faces hs
+    exact ⟨hne, fun t hsub ht =>
+      ⟨hdown hsub ht, fun e he => hremaining e (he.trans hsub)⟩⟩
+
+omit [NeZero n] in
+private theorem treeTriangleStage_empty (T : SimpleGraph (Vertex n)) (hT : T.IsTree) :
+    treeTriangleStage T ∅ = fourDeletionSpanningTreeComplex T := by
+  apply SetLike.ext
+  intro s
+  constructor
+  · rintro ⟨⟨hne, hcard | ⟨u, v, w, huv, hn, _, rfl⟩⟩, hremaining⟩
+    · refine ⟨hne, hcard, fun u hu v hv huv => ?_⟩
+      by_contra hn
+      have hdist := hT.connected.one_lt_dist_of_ne_of_not_adj huv hn
+      have : ({u, v} : Finset (Vertex n)) ∈ (∅ : Finset (Finset (Vertex n))) :=
+        hremaining _ (by simp [Finset.insert_subset_iff, hu, hv])
+          (by simp [huv]) (by rwa [treeDiameter_pair])
+      simp at this
+    · have hne' : u ≠ v := fun h => (Nat.ne_of_lt huv) (congrArg fourDeletionVertexRank h)
+      have hdist := hT.connected.one_lt_dist_of_ne_of_not_adj hne' hn
+      have : ({u, v} : Finset (Vertex n)) ∈ (∅ : Finset (Finset (Vertex n))) :=
+        hremaining _ (by simp) (by simp [hne']) (by rwa [treeDiameter_pair])
+      simp at this
+  · rintro ⟨hne, hcard, hadj⟩
+    refine ⟨⟨hne, Or.inl hcard⟩, fun e he hc hd => ?_⟩
+    obtain ⟨u, v, huv, rfl⟩ := Finset.card_eq_two.mp hc
+    have h := SimpleGraph.dist_eq_one_iff_adj.mpr (hadj u (he (by simp)) v (he (by simp)) huv)
+    rw [treeDiameter_pair, h] at hd
+    omega
+
+omit [NeZero n] in
+private theorem exists_ordered_edge {e : Finset (Vertex n)} (hc : e.card = 2) :
+    ∃ u v : Vertex n, fourDeletionVertexRank u < fourDeletionVertexRank v ∧ e = {u, v} := by
+  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hc
+  have hne : fourDeletionVertexRank a ≠ fourDeletionVertexRank b :=
+    fun h => hab (fourDeletionVertexRank_injective h)
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact ⟨a, b, h, rfl⟩
+  · exact ⟨b, a, h, Finset.pair_comm _ _⟩
+
+private abbrev treeTriangleFreePair (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    (remaining : Finset (Finset (Vertex n)))
+    (hshort : ∀ e ∈ remaining, ∀ f : Finset (Vertex n), f.card = 2 →
+      1 < fourDeletionTreeDiameter T f → fourDeletionTreeDiameter T f <
+        fourDeletionTreeDiameter T e → f ∈ remaining)
+    {u v w : Vertex n} (huv : fourDeletionVertexRank u < fourDeletionVertexRank v)
+    (he : {u, v} ∈ remaining) (hd : 1 < fourDeletionTreeDiameter T {u, v})
+    (hmax : ∀ f ∈ remaining, fourDeletionTreeDiameter T f ≤ fourDeletionTreeDiameter T {u, v})
+    (hw : fourDeletionTreeStep T u v w) : CollapsePair (Vertex n) := by
+  have hne : u ≠ v := fun h => (Nat.ne_of_lt huv) (congrArg fourDeletionVertexRank h)
+  have hn : ¬ T.Adj u v := by
+    intro h
+    rw [treeDiameter_pair, SimpleGraph.dist_eq_one_iff_adj.mpr h] at hd
+    omega
+  have hc : ({u, v} : Finset (Vertex n)).card = 2 := by simp [hne]
+  have hapex : w ∉ ({u, v} : Finset (Vertex n)) := by
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨hw.1.ne.symm, fun h => hn (h ▸ hw.1)⟩
+  have hupper : insert w ({u, v} : Finset (Vertex n)) = {u, v, w} := by
+    ext x
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    tauto
+  refine {
+    ambient := treeTriangleStage T remaining
+    lower := {u, v}
+    apex := w
+    lower_nonempty := by simp
+    apex_notMem := hapex
+    upper_mem := ?_
+    free := ?_ }
+  · rw [hupper]
+    refine ⟨⟨by simp, Or.inr ⟨u, v, w, huv, hn, hw, rfl⟩⟩, fun f hf hfcard hfdist => ?_⟩
+    rcases triangle_edge_eq_or_shorter T hT huv hn hw hfcard hf with rfl | hlt
+    · exact he
+    · rw [← treeDiameter_pair T u v] at hlt
+      exact hshort _ he f hfcard hfdist hlt
+  · intro s hs hsub
+    obtain ⟨⟨_, hcard | ⟨a, b, c, hab, hnab, hstep, rfl⟩⟩, hremaining⟩ := hs
+    · have := Finset.card_lt_card hsub
+      omega
+    · rcases triangle_edge_eq_or_shorter T hT hab hnab hstep hc hsub.subset with heq | hlt
+      · exact (triangle_eq_of_index_eq T hT huv hab hw hstep heq).symm.trans hupper.symm
+      · have habne : a ≠ b := fun h => (Nat.ne_of_lt hab) (congrArg fourDeletionVertexRank h)
+        have hdist := hT.connected.one_lt_dist_of_ne_of_not_adj habne hnab
+        have hmem := hremaining {a, b} (by simp) (by simp [habne])
+          ((treeDiameter_pair T a b).symm ▸ hdist)
+        have hle := hmax _ hmem
+        rw [treeDiameter_pair T a b, treeDiameter_pair T u v] at hle
+        rw [treeDiameter_pair T u v] at hlt
+        exact (not_lt_of_ge hle hlt).elim
+
+omit [NeZero n] in
+private theorem treeTriangleStage_erase (T : SimpleGraph (Vertex n))
+    (remaining : Finset (Finset (Vertex n))) (P : CollapsePair (Vertex n))
+    (ha : P.ambient = treeTriangleStage T remaining)
+    (hc : P.lower.card = 2) (hd : 1 < fourDeletionTreeDiameter T P.lower) :
+    P.retained = treeTriangleStage T (remaining.erase P.lower) := by
+  apply SetLike.ext
+  intro s
+  change (s ∈ P.ambient ∧ ¬ P.lower ⊆ s) ↔ _
+  rw [ha]
+  constructor
+  · rintro ⟨⟨hs, hremain⟩, hlower⟩
+    refine ⟨hs, fun f hf hfc hfd => Finset.mem_erase.mpr ⟨?_, hremain f hf hfc hfd⟩⟩
+    rintro rfl
+    exact hlower hf
+  · rintro ⟨hs, hremain⟩
+    exact ⟨⟨hs, fun f hf hfc hfd => Finset.mem_of_mem_erase (hremain f hf hfc hfd)⟩,
+      fun h => (Finset.mem_erase.mp (hremain P.lower h hc hd)).1 rfl⟩
+
+private theorem exists_treeTriangleSequence (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    (remaining : Finset (Finset (Vertex n)))
+    (hlong : ∀ e ∈ remaining, e.card = 2 ∧ 1 < fourDeletionTreeDiameter T e)
+    (hshort : ∀ e ∈ remaining, ∀ f : Finset (Vertex n), f.card = 2 →
+      1 < fourDeletionTreeDiameter T f → fourDeletionTreeDiameter T f <
+        fourDeletionTreeDiameter T e → f ∈ remaining) :
+    ∃ S : Sequence (treeTriangleStage T remaining) (fourDeletionSpanningTreeComplex T),
+      S.pairs.Pairwise (fun P Q =>
+        fourDeletionTreeDiameter T Q.lower ≤ fourDeletionTreeDiameter T P.lower) ∧
+      ∀ e, e ∈ remaining ↔ ∃ P ∈ S.pairs, P.lower = e := by
+  revert hlong hshort
+  refine Finset.strongInductionOn remaining ?_
+  intro remaining ih hlong hshort
+  rcases remaining.eq_empty_or_nonempty with rfl | hne
+  · refine ⟨(Sequence.refl _).cast rfl (treeTriangleStage_empty T hT), ?_⟩
+    simp [Sequence.pairs_cast, Sequence.pairs]
+  obtain ⟨e, he, hmax⟩ := Finset.exists_max_image remaining (fourDeletionTreeDiameter T) hne
+  obtain ⟨hc, hd⟩ := hlong e he
+  obtain ⟨u, v, huv, rfl⟩ := exists_ordered_edge hc
+  have huvne : u ≠ v := fun h => (Nat.ne_of_lt huv) (congrArg fourDeletionVertexRank h)
+  obtain ⟨w, hw, _⟩ := existsUnique_treeStep T hT huvne
+  let P := treeTriangleFreePair T hT remaining hshort huv he hd hmax hw
+  have hret : P.retained = treeTriangleStage T (remaining.erase {u, v}) :=
+    treeTriangleStage_erase T remaining P rfl hc hd
+  obtain ⟨tail, horder, hused⟩ := ih _ (Finset.erase_ssubset he)
+    (fun f hf => hlong f (Finset.mem_of_mem_erase hf)) (by
+      intro f hf g hgc hgd hlt
+      have hf' := Finset.mem_of_mem_erase hf
+      exact Finset.mem_erase.mpr ⟨fun h => by subst g; exact (not_lt_of_ge (hmax f hf')) hlt,
+        hshort f hf' g hgc hgd hlt⟩)
+  refine ⟨Sequence.step P (tail.cast hret.symm rfl), ?_⟩
+  simp only [Sequence.pairs, Sequence.pairs_cast, List.pairwise_cons, List.mem_cons]
+  refine ⟨⟨?_, horder⟩, ?_⟩
+  · intro Q hQ
+    have hQ' := (hused Q.lower).mpr ⟨Q, hQ, rfl⟩
+    exact hmax _ (Finset.mem_of_mem_erase hQ')
+  · intro f
+    constructor
+    · intro hf
+      by_cases h : f = P.lower
+      · exact ⟨P, Or.inl rfl, h.symm⟩
+      · obtain ⟨Q, hQ, hQf⟩ := (hused f).mp (Finset.mem_erase.mpr ⟨h, hf⟩)
+        exact ⟨Q, Or.inr hQ, hQf⟩
+    · rintro ⟨Q, rfl | hQ, rfl⟩
+      · exact he
+      · exact Finset.mem_of_mem_erase ((hused Q.lower).mpr ⟨Q, hQ, rfl⟩)
+
+private noncomputable def nonTreeEdges (T : SimpleGraph (Vertex n)) :
+    Finset (Finset (Vertex n)) :=
+  Finset.univ.filter fun e => e.card = 2 ∧ 1 < fourDeletionTreeDiameter T e
+
+omit [NeZero n] in
+private theorem treeTriangleStage_full (T : SimpleGraph (Vertex n)) :
+    treeTriangleStage T (nonTreeEdges T) = fourDeletionTreeTriangleComplex T := by
+  apply SetLike.ext
+  intro s
+  exact ⟨fun hs => hs.1, fun hs => ⟨hs, fun e _ hc hd => by simp [nonTreeEdges, hc, hd]⟩⟩
+
+/-- Collapse the tree-triangle complex onto the spanning tree. Each non-tree
+edge is removed with its own triangle, in nonincreasing tree distance. -/
+noncomputable def fourDeletionTreeTriangleCollapse (T : SimpleGraph (Vertex n)) (hT : T.IsTree) :
+    {S : Sequence (fourDeletionTreeTriangleComplex T) (fourDeletionSpanningTreeComplex T) //
+      S.pairs.Pairwise (fun P Q =>
+        fourDeletionTreeDiameter T Q.lower ≤ fourDeletionTreeDiameter T P.lower) ∧
+      ∀ e : Finset (Vertex n), (e.card = 2 ∧ 1 < fourDeletionTreeDiameter T e) ↔
+        ∃ P ∈ S.pairs, P.lower = e} := by
+  have h := exists_treeTriangleSequence T hT (nonTreeEdges T)
+    (fun e he => by simpa [nonTreeEdges] using he)
+    (fun _ _ f hc hd _ => by simp [nonTreeEdges, hc, hd])
+  refine ⟨h.choose.cast (treeTriangleStage_full T) rfl, ?_⟩
+  rw [Sequence.pairs_cast]
+  simpa only [nonTreeEdges, Finset.mem_filter_univ] using h.choose_spec
 
 end BipartiteLadder
