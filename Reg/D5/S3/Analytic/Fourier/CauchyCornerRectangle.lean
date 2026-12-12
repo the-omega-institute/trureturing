@@ -117,9 +117,8 @@ private def actual : Realization signature :=
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => -1) (fun e => nomatch e)
 
-def arena : Arena where
-  signature := signature
-  Law V := ∀ (a m : ℝ), 0 < a → 0 ≤ m →
+private def law (V : Realization signature) : Prop :=
+  ∀ (a m : ℝ), 0 < a → 0 ≤ m →
     ∃ (hHalf : MemLp (tailKernel a m (Ioi 0)) 2 volPair)
       (hHalfT : IsTraceClass (integralKernelOp vol (tailKernel a m (Ioi 0)) hHalf))
       (hK : ∀ N : ℝ, MemLp (cornerKernel a m N) 2 volPair)
@@ -132,6 +131,10 @@ def arena : Arena where
           V.readout () ⟨a, m⟩ N) ∧
       Tendsto (fun N => TraceClass.ofOperator _ (hT N)) atTop
         (𝓝 (TraceClass.ofOperator _ hHalfT))
+
+def arena : Arena where
+  signature := signature
+  Law := law
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
@@ -182,7 +185,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg", "body", "arg", "body",
-        "arg", "body", "arg", "body", "fn", "arg", "body", "body", "arg", "body", "arg", "arg"]
+        "arg", "body", "arg", "body", "fn", "arg", "body", "body",
+        "arg", "body", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg", "arg", "arg", "arg"]
