@@ -138,21 +138,17 @@ private theorem collar_seam {s t : I} (h : (t : ℝ) = collarEdge s) :
   · rw [outerTime, h, show 2 * (1 - collarEdge s) = (s : ℝ) by unfold collarEdge; ring]
     exact clampTime_val s
 
-private def collared (s : C(P, I)) (inside : C(P × (I × X), Z))
-    (outside : C(I × X, Z))
+private def collared (s : C(P, I)) (inside outside : C(P × (I × X), Z))
     (seam : ∀ (p : P) (t : I) (x : X), (t : ℝ) = collarEdge (s p) →
-      inside (p, (t, x)) = outside (outerTime t, x)) : C(P × (I × X), Z) := by
+      inside (p, (t, x)) = outside (p, (t, x))) : C(P × (I × X), Z) := by
   let edge : P × (I × X) → ℝ := fun p => collarEdge (s p.1)
   have he : Continuous edge := continuous_const.sub
     (((continuous_subtype_val.comp s.continuous).comp continuous_fst).div_const 2)
   have ht : Continuous (fun p : P × (I × X) => (p.2.1 : ℝ)) :=
     continuous_subtype_val.comp (continuous_fst.comp continuous_snd)
-  have ho : Continuous outerTime := clampTime.continuous.comp
-    (continuous_const.mul (continuous_const.sub continuous_subtype_val))
   let S : Set (P × (I × X)) := {p | (p.2.1 : ℝ) ≤ edge p}
-  refine ⟨S.piecewise inside (fun p => outside (outerTime p.2.1, p.2.2)), ?_⟩
-  apply inside.continuous.piecewise _ (outside.continuous.comp
-    (((ho.comp continuous_fst).prodMk continuous_snd).comp continuous_snd))
+  refine ⟨S.piecewise inside outside, ?_⟩
+  apply inside.continuous.piecewise _ outside.continuous
   intro p hp
   have h₁ : (p.2.1 : ℝ) ≤ edge p := by
     have hc : IsClosed S := isClosed_le ht he
@@ -177,7 +173,9 @@ private def inner (s : C(P, I)) (j : C(P × X, A)) (b : A) (f : C(A, Y)) :
 private def collar (b : A) (f : C(A, Y)) (s : C(P, I)) (j : C(P × X, A))
     (h : C(I × X, Y)) (hj : ∀ p x, f (j (p, x)) = h (s p, x)) :
     C(P × (I × X), ReducedCylinder b f) :=
-  collared s (inner s j b f) ((target b f).comp h) (by
+  collared s (inner s j b f) ((target b f).comp (h.comp
+    ⟨fun p => (outerTime p.2.1, p.2.2),
+      (clampTime.continuous.comp (by fun_prop)).prodMk continuous_snd.snd⟩)) (by
     intro p t x ht
     obtain ⟨hi, ho⟩ := collar_seam ht
     change cylinder b f (innerHeight (s p) t, j (p, x)) = target b f (h (outerTime t, x))
@@ -426,12 +424,16 @@ private def coneEndAux (a : A) (b : X) (f : C(A, Y)) (g : C(X, Y)) (i : C(A, X))
     (H : (ContinuousMap.id X).HomotopyRel (i.comp r) (range i))
     (y : Y) (hy : f a = y) :
     {E : BasedEquivalence (target a f y) (target b g y) //
-      E.forward = coneMap a b f g i hi hf} := by
+      E.forward = coneMap a b f g i hi hf ∧
+      (∀ z, E.backward (target b g z) = target a f z) ∧
+      (∀ (t : I) x, E.backward (cylinder b g (t, x)) =
+        if (t : ℝ) ≤ collarEdge 1 then cylinder a f (innerHeight 1 t, r x)
+        else target a f (g (H (outerTime t, x))))} := by
   subst y
   subst b
   subst f
   let E := sourceStrongDeformationEquivalence a g i r hr H
-  refine ⟨E.val, cylinder_ext a (g.comp i) E.property.1 ?_⟩
+  refine ⟨E.val, cylinder_ext a (g.comp i) E.property.1 ?_, E.property.2.2.1, fun _ _ => rfl⟩
   rintro ⟨t, x⟩
   exact E.property.2.1 t x
 
@@ -479,10 +481,12 @@ private def inverseOfSection {U V : Type*} [TopologicalSpace U] [TopologicalSpac
   · exact ((path.compContinuousMap E.forward).symm.trans E.right)
   · exact (ContinuousMap.HomotopyRel.refl (ContinuousMap.id U) {u}).cast hQ.symm rfl
 
-/-- A point-fixed homotopy between attaching maps gives a based equivalence
-of their reduced cones through the reduced cylinder on the source. -/
-def attachingHomotopyEquivalence (a : A) (f g : C(A, Y)) (H : f.HomotopyRel g {a}) :
-    BasedEquivalence (target a f (f a)) (target a g (f a)) := by
+private def attachingAux (a : A) (f g : C(A, Y)) (H : f.HomotopyRel g {a}) :
+    {E : BasedEquivalence (target a f (f a)) (target a g (f a)) //
+      (∀ y, E.forward (target a f y) = target a g y) ∧
+      (∀ (t : I) x, E.forward (cylinder a f (t, x)) =
+        if (t : ℝ) ≤ collarEdge 1 then cylinder a g (innerHeight 1 t, x)
+        else target a g (H (outerTime t, x)))} := by
   let k := markedLift a H.toHomotopy.toContinuousMap
     (fun t => (H.eq_fst t (mem_singleton a)).trans (H.apply_zero a).symm)
   let m := endInclusion a 0 a
@@ -493,7 +497,26 @@ def attachingHomotopyEquivalence (a : A) (f g : C(A, Y)) (H : f.HomotopyRel g {a
   let E₁ := coneEndAux a m g k (endInclusion a 1) (endInclusion_point a 1) h₁
     (endProjection a) (fun _ => rfl) (slide a 1) (f a)
     ((H.apply_one a).symm.trans (H.eq_fst 1 (mem_singleton a)))
-  exact chain E₀.val (invert E₁.val)
+  refine ⟨chain E₀.val (invert E₁.val), ?_, ?_⟩
+  · intro y
+    change E₁.val.backward (E₀.val.forward (target a f y)) = target a g y
+    rw [E₀.property.1]
+    exact E₁.property.2.1 y
+  · intro t x
+    change E₁.val.backward (E₀.val.forward (cylinder a f (t, x))) = _
+    rw [E₀.property.1]
+    change E₁.val.backward (cylinder m k (t, endInclusion a 0 x)) = _
+    rw [E₁.property.2.2]
+    split
+    · rfl
+    · change target a g (H (slideTime 1 (outerTime t) 0, x)) = _
+      rw [show slideTime 1 (outerTime t) 0 = outerTime t by simp [slideTime, clampTime_val]]
+
+/-- A point-fixed homotopy between attaching maps gives a based equivalence
+of their reduced cones through the reduced cylinder on the source. -/
+def attachingHomotopyEquivalence (a : A) (f g : C(A, Y)) (H : f.HomotopyRel g {a}) :
+    BasedEquivalence (target a f (f a)) (target a g (f a)) :=
+  (attachingAux a f g H).val
 
 private def homotopicEndomorphism (a : A) (g : C(A, Y)) (i : C(A, A))
     (hi : i a = a) (H : (ContinuousMap.id A).HomotopyRel i {a})
@@ -512,7 +535,7 @@ private def homotopicEndomorphism (a : A) (g : C(A, Y)) (i : C(A, A))
     (slide a 1) y ((congrArg g hi).trans hy)
   let Q := coneMap m a (g.comp k) g k hm rfl
   have hQ : Q.comp E₀.val.forward = ContinuousMap.id _ := by
-    rw [E₀.property]
+    rw [E₀.property.1]
     refine cylinder_ext a g (fun _ => rfl) ?_
     rintro ⟨t, x⟩
     change cylinder a g (t, k (endInclusion a 0 x)) = cylinder a g (t, x)
@@ -520,7 +543,7 @@ private def homotopicEndomorphism (a : A) (g : C(A, Y)) (i : C(A, A))
   let E := inverseOfSection E₀.val Q hQ
   refine ⟨chain E₁.val E.val, ?_⟩
   change E.val.forward.comp E₁.val.forward = _
-  rw [E.property, E₁.property]
+  rw [E.property, E₁.property.1]
   refine cylinder_ext a (g.comp i) (fun _ => rfl) ?_
   rintro ⟨t, x⟩
   change cylinder a g (t, k (endInclusion a 1 x)) = cylinder a g (t, i x)
@@ -591,6 +614,175 @@ def sourceHomotopyEquivalence (a : A) (b : X) (f : C(A, Y)) (g : C(X, Y))
   exact chain (h ▸ C₀) (strictSourceEquivalence a b g E).val
 
 end SourceHomotopy
+
+section TargetHomotopy
+
+variable {A Y Z : Type*} [TopologicalSpace A] [TopologicalSpace Y] [TopologicalSpace Z]
+
+/-- Postcomposition on the target induces a map of reduced cylinders that
+keeps every cylinder representative at the same height. -/
+def targetMap (a : A) (f : C(A, Y)) (i : C(Y, Z)) :
+    C(ReducedCylinder a f, ReducedCylinder a (i.comp f)) :=
+  cylinderLift a f ((target a (i.comp f)).comp i) (cylinder a (i.comp f))
+    (cylinder_top a (i.comp f)) (cylinder_tip a (i.comp f)) (cylinder_spine a (i.comp f))
+
+private def replaceForward {U V : Type*} [TopologicalSpace U] [TopologicalSpace V]
+    {u : U} {v : V} (E : BasedEquivalence u v) (F : C(U, V))
+    (H : E.forward.HomotopyRel F {u}) :
+    {D : BasedEquivalence u v // D.forward = F} := by
+  have hf : F u = v :=
+    (H.apply_one u).symm.trans ((H.eq_fst 1 (mem_singleton u)).trans E.forward_point)
+  refine ⟨⟨F, E.backward, hf, E.backward_point, ?_, ?_⟩, rfl⟩
+  · exact (H.compContinuousMap E.backward).symm.trans E.left
+  · exact ((fixedComp H E.backward E.backward_point (ContinuousMap.id V)).cast
+      (by ext x; rfl) (by ext x; rfl)).symm.trans E.right
+
+private def reverseTime : C(I, I) :=
+  ⟨unitInterval.symm, unitInterval.continuous_symm⟩
+
+private def targetMotion (a : A) (f : C(A, Y)) (i : C(Y, Y))
+    (H : (ContinuousMap.id Y).HomotopyRel i {f a}) :
+    (attachingHomotopyEquivalence a f (i.comp f)
+      ((fixedComp H f rfl (ContinuousMap.id Y)).cast (by ext x; rfl) (by ext x; rfl))).forward.HomotopyRel
+      (targetMap a f i) {target a f (f a)} := by
+  let g := i.comp f
+  have hi : i (f a) = f a := (H.apply_one (f a)).symm.trans (H.eq_fst 1 (mem_singleton _))
+  let h := H.toHomotopy.toContinuousMap
+  let onTarget := (target a g).comp h
+  let j : C(I × A, A) := ContinuousMap.snd
+  let outside : C(I × (I × A), ReducedCylinder a g) := (target a g).comp
+    (h.comp ⟨fun p => (clampTime ((p.1 : ℝ) + 2 * (1 - (p.2.1 : ℝ))), f p.2.2),
+      (clampTime.continuous.comp (by fun_prop)).prodMk (f.continuous.comp continuous_snd.snd)⟩)
+  let inside := inner reverseTime j a g
+  have seam (s t : I) (x : A) (ht : (t : ℝ) = collarEdge (reverseTime s)) :
+      inside (s, (t, x)) = outside (s, (t, x)) := by
+    change cylinder a g (innerHeight (reverseTime s) t, x) =
+      target a g (h (clampTime ((s : ℝ) + 2 * (1 - (t : ℝ))), f x))
+    have hh : (s : ℝ) + 2 * (1 - (t : ℝ)) = 1 := by
+      rw [ht]
+      change (s : ℝ) + 2 * (1 - (1 - (1 - (s : ℝ)) / 2)) = 1
+      ring
+    rw [(collar_seam ht).1, cylinder_top, hh, show clampTime 1 = 1 by exact clampTime_val 1]
+    exact congrArg (target a g) (H.apply_one (f x)).symm
+  let collarMap := collared reverseTime inside outside seam
+  have applyCollar (s t : I) (x : A) : collarMap (s, (t, x)) =
+      if (t : ℝ) ≤ collarEdge (reverseTime s) then
+        cylinder a g (innerHeight (reverseTime s) t, x)
+      else target a g (h (clampTime ((s : ℝ) + 2 * (1 - (t : ℝ))), f x)) := rfl
+  have hbase (s : I) : h (s, f a) = f a := H.eq_fst s (mem_singleton _)
+  have atTop (s : I) (x : A) : collarMap (s, (1, x)) = onTarget (s, f x) := by
+    rw [applyCollar]
+    by_cases hs : ((1 : I) : ℝ) ≤ collarEdge (reverseTime s)
+    · have he : ((1 : I) : ℝ) = collarEdge (reverseTime s) :=
+        le_antisymm hs (sub_le_self _ (div_nonneg (reverseTime s).property.1 (by norm_num)))
+      rw [ite_eq_left hs]
+      change inside (s, (1, x)) = _
+      rw [seam s 1 x he]
+      change target a g (h (clampTime ((s : ℝ) + 2 * (1 - ((1 : I) : ℝ))), f x)) = _
+      simp [onTarget, h, clampTime_val]
+    · rw [ite_eq_right hs]
+      simp [onTarget, h, clampTime_val]
+  have atTip (s : I) (x : A) : collarMap (s, (0, x)) = onTarget (s, f a) := by
+    rw [applyCollar, ite_eq_left (show ((0 : I) : ℝ) ≤ collarEdge (reverseTime s) from
+      (collarEdge_pos _).le), innerHeight_zero, cylinder_tip]
+    change target a g (i (f a)) = target a g (h (s, f a))
+    rw [hi, hbase]
+  have atSpine (s t : I) : collarMap (s, (t, a)) = onTarget (s, f a) := by
+    rw [applyCollar]
+    split
+    · rw [cylinder_spine]
+      change target a g (i (f a)) = target a g (h (s, f a))
+      rw [hi, hbase]
+    · change target a g (h (_, f a)) = target a g (h (s, f a))
+      rw [hbase, hbase]
+  let D := cylinderFamily a f onTarget collarMap atTop atTip atSpine
+  let Hf : f.HomotopyRel g {a} :=
+    (fixedComp H f rfl (ContinuousMap.id Y)).cast (by ext x; rfl) (by ext x; rfl)
+  let E := attachingAux a f g Hf
+  change E.val.forward.HomotopyRel (targetMap a f i) _
+  refine fixedHomotopy D ?_ ?_ ?_
+  · have eq : D.comp ((ContinuousMap.const _ (0 : I)).prodMk (ContinuousMap.id _)) =
+        E.val.forward := by
+      refine cylinder_ext a f (fun y => (congrArg (target a g) (H.apply_zero y)).trans
+        (E.property.1 y).symm) ?_
+      rintro ⟨t, x⟩
+      change collarMap (0, (t, x)) = _
+      rw [applyCollar, show reverseTime 0 = 1 from Subtype.ext (by simp [reverseTime]),
+        E.property.2]
+      rw [show ((0 : I) : ℝ) = 0 from rfl, zero_add]
+      rfl
+    exact congrFun (congrArg DFunLike.coe eq)
+  · have eq : D.comp ((ContinuousMap.const _ (1 : I)).prodMk (ContinuousMap.id _)) =
+        targetMap a f i := by
+      refine cylinder_ext a f (fun y => congrArg (target a g) (H.apply_one y)) ?_
+      rintro ⟨t, x⟩
+      change collarMap (1, (t, x)) = _
+      rw [applyCollar, show reverseTime 1 = 0 from Subtype.ext (by simp [reverseTime]),
+        ite_eq_left (show (t : ℝ) ≤ collarEdge 0 by simpa [collarEdge] using t.property.2),
+        innerHeight_start]
+      rfl
+    exact congrFun (congrArg DFunLike.coe eq)
+  · intro s
+    change target a g (h (s, f a)) = _
+    rw [hbase]
+    exact E.val.forward_point.symm
+
+private def targetEndomorphism (a : A) (f : C(A, Y)) (i : C(Y, Y))
+    (H : (ContinuousMap.id Y).HomotopyRel i {f a}) :
+    {E : BasedEquivalence (target a f (f a)) (target a (i.comp f) (f a)) //
+      E.forward = targetMap a f i} :=
+  replaceForward (attachingHomotopyEquivalence a f (i.comp f)
+    ((fixedComp H f rfl (ContinuousMap.id Y)).cast (by ext x; rfl) (by ext x; rfl)))
+      (targetMap a f i) (targetMotion a f i H)
+
+/-- A based target homotopy equivalence induces a based equivalence on the
+actual reduced cylinder. Its forward map acts only on the target summand. -/
+def targetHomotopyEquivalence (a : A) (f : C(A, Y)) (z : Z) (E : BasedEquivalence (f a) z) :
+    {D : BasedEquivalence (target a f (f a)) (target a (E.forward.comp f) z) //
+      D.forward = targetMap a f E.forward} := by
+  let e := E.forward
+  let v := E.backward
+  let g := e.comp f
+  let k := v.comp g
+  let l := (e.comp v).comp g
+  let x₀ := target a f (f a)
+  let x₁ := target a g z
+  let x₂ := target a k (f a)
+  let F := targetMap a f e
+  let V := targetMap a g v
+  let U := targetMap a k e
+  have hg : g a = z := E.forward_point
+  let P := targetEndomorphism a f (v.comp e) E.left.symm
+  let B := targetEndomorphism a g (e.comp v) (hg ▸ E.right.symm)
+  have hp : P.val.forward = V.comp F := by
+    rw [P.property]
+    exact cylinder_ext a f (fun _ => rfl) (fun _ => rfl)
+  have hb : B.val.forward = U.comp V := by
+    rw [B.property]
+    exact cylinder_ext a g (fun _ => rfl) (fun _ => rfl)
+  let G := P.val.backward.comp V
+  have hf : F x₀ = x₁ := congrArg (target a g) E.forward_point
+  have hv : V x₁ = x₂ := congrArg (target a k) E.backward_point
+  have hG : G x₁ = x₀ := (congrArg P.val.backward hv).trans P.val.backward_point
+  let L : (G.comp F).HomotopyRel (ContinuousMap.id _) {x₀} :=
+    P.val.left.cast (by rw [hp]; ext x; rfl) rfl
+  let W := B.val.backward.comp U
+  let Vleft : (W.comp V).HomotopyRel (ContinuousMap.id _) {x₁} := by
+    change (W.comp V).HomotopyRel (ContinuousMap.id _) {target a g z}
+    rw [← hg]
+    exact B.val.left.cast (by rw [hb]; ext x; rfl) rfl
+  let middle := (fixedComp P.val.right V hv W).cast
+    (show (W.comp (P.val.forward.comp P.val.backward)).comp V =
+      (W.comp V).comp (F.comp G) by rw [hp]; ext x; rfl)
+    (by ext x; rfl)
+  let last := (fixedComp Vleft (F.comp G) ((congrArg F hG).trans hf) (ContinuousMap.id _)).cast
+    (show ((ContinuousMap.id _).comp (W.comp V)).comp (F.comp G) =
+      (W.comp V).comp (F.comp G) by ext x; rfl)
+    (show ((ContinuousMap.id _).comp (ContinuousMap.id _)).comp (F.comp G) =
+      F.comp G by ext x; rfl)
+  exact ⟨⟨F, G, hf, hG, L, (last.symm.trans middle).trans Vleft⟩, rfl⟩
+
+end TargetHomotopy
 
 section Radial
 
