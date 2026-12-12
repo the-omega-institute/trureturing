@@ -584,8 +584,8 @@ ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_plat
 worktree-maintenance-install:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
 else
-worktree-maintenance-install: | install-tools
-	@$(MAKE) --no-print-directory -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy
+worktree-maintenance-install:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-source-pin Meta/worktree-explicit/source/mise.toml --legacy
 endif
 else
 worktree-maintenance-install:
