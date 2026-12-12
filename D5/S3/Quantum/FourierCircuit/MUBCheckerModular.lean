@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Exact coprimality of the literal signed checkerboard residual pairs by balanced-radix modular Bézout certificates. -/
+import D5.S3.Quantum.FourierCircuit.MUBCheckerNorm
 import Mathlib.Algebra.Polynomial.Inductions
 import Mathlib.Data.Int.Basic
 import Mathlib.Algebra.Polynomial.BigOperators
@@ -606,6 +607,276 @@ theorem actual_no_common23 {K : Type*} [Field K] [CharZero K] (x : K) :
       (modDegree 23 112 b23 (by decide +kernel) lead23_b) actual_coprime23
 
 #print axioms actual_no_common23
+
+
+
+inductive Expr where
+  | con (z : ℤ)
+  | x
+  | data (a : Array ℤ) (w : ℤ) (nonneg : 0≤w) (ok : a.toList.all (fun z=>decide (|z|≤w))=true)
+  | add (a b : Expr)
+  | sub (a b : Expr)
+  | mul (a b : Expr)
+
+def Expr.cost : Expr → (ℕ × ℤ)
+  | .con z => (0,|z|)
+  | .x => (1,1)
+  | .data a w _ _ => (a.size-1,w)
+  | .add a b | .sub a b => (max a.cost.1 b.cost.1,a.cost.2+b.cost.2)
+  | .mul a b => (a.cost.1+b.cost.1,((a.cost.1+b.cost.1:ℕ)+1:ℤ)*a.cost.2*b.cost.2)
+
+noncomputable def Expr.poly : Expr → ℤ[X]
+  | .con z => C z
+  | .x => X
+  | .data a _ _ _ => arrayPoly a
+  | .add a b => a.poly+b.poly
+  | .sub a b => a.poly-b.poly
+  | .mul a b => a.poly*b.poly
+
+def Expr.eval (B : ℤ) : Expr → ℤ
+  | .con z => z
+  | .x => B
+  | .data a _ _ _ => intHorner B a.toList
+  | .add a b => a.eval B + b.eval B
+  | .sub a b => a.eval B - b.eval B
+  | .mul a b => a.eval B * b.eval B
+
+theorem Expr.bounds (e : Expr) : e.poly.natDegree≤e.cost.1 ∧ Small e.poly e.cost.2 := by
+  induction e with
+  | con z =>
+    refine ⟨by simp [Expr.poly,Expr.cost],?_⟩
+    intro i
+    change |(C z).coeff i|≤|z|
+    rw [coeff_C]
+    split <;> simp
+  | x =>
+    refine ⟨by simp [Expr.poly,Expr.cost],?_⟩
+    intro i
+    by_cases hi : 1=i <;> simp [Expr.poly,Expr.cost,coeff_X,hi]
+  | data a w hn h =>
+    exact ⟨arrayPoly_degree a,arraySmall_of_all a w hn h⟩
+  | add a b ha hb =>
+    exact ⟨(natDegree_add_le _ _).trans (max_le_max ha.1 hb.1),ha.2.add hb.2⟩
+  | sub a b ha hb =>
+    exact ⟨(natDegree_sub_le _ _).trans (max_le_max ha.1 hb.1),ha.2.sub hb.2⟩
+  | mul a b ha hb =>
+    exact ⟨natDegree_mul_le.trans (add_le_add ha.1 hb.1),ha.2.mul hb.2 _ (add_le_add ha.1 hb.1)⟩
+
+theorem Expr.eval_sound (B : ℤ) (e : Expr) : e.poly.eval B = e.eval B := by
+  induction e with
+  | con z => simp [Expr.poly,Expr.eval]
+  | x => simp [Expr.poly,Expr.eval]
+  | data a w hn h => exact arrayEval_horner a B
+  | add a b ha hb => simp [Expr.poly,Expr.eval,ha,hb]
+  | sub a b ha hb => simp [Expr.poly,Expr.eval,ha,hb]
+  | mul a b ha hb => simp [Expr.poly,Expr.eval,ha,hb]
+
+theorem Expr.packed (a b : Expr) (B : ℤ) (hB : 0<B)
+    (hw : a.cost.2+b.cost.2<B) (he : a.eval B=b.eval B) : a.poly=b.poly := by
+  apply packed_identity_of_small_difference B hB _ _ _ (a.bounds.2.sub b.bounds.2) hw
+  simpa only [Expr.eval_sound]
+
+#print axioms Expr.packed
+
+infixl:65 " +. " => Expr.add
+infixl:65 " -. " => Expr.sub
+infixl:70 " *. " => Expr.mul
+
+def Expr.pow (a : Expr) : ℕ → Expr
+  | 0 => .con 1
+  | n+1 => a.pow n *. a
+
+infixr:80 " ^. " => Expr.pow
+
+private def con := Expr.con
+private def chart (m : ℤ) (j : ℕ) : Expr :=
+  let r := Expr.x
+  let R := r^.2 +. r +. con 1
+  let A (i : ℕ) := if i=0 then con 3 *. r^.2 else if i=1 then con 3 *. r^.2 *. (r+.con 1)^.2 else con 3 *. (r+.con 1)^.2
+  let C (i : ℕ) := if i=0 then con (3*m) *. r *. (r+.con 1) else if i=1 then con (3*m) *. r^.2 *. (r+.con 1) else con (-3*m) *. r *. (r+.con 1)^.2
+  let G (i : ℕ) := con 2 *. R^.2 +. C i
+  let Hn (i : ℕ) := con 2 *. R *. (A i+.C i)
+  let V (i : ℕ) := con 2 *. A i *. (G i)^.2 -. (Hn i)^.2
+  let i := (j+1)%3
+  let l := (j+2)%3
+  let u := Hn i
+  let v := Hn l
+  let w := Hn j
+  let vi := V i
+  let y := V l
+  let z := V j
+  let H := G i *. G l -. G j *. (G i +. G l)
+  let t := con 4 *. (G j)^.2 *. G i *. G l -. H^.2
+  let a := v *. (w^.2 -. z)
+  let b := u *. (w^.2 -. z)
+  let c := con (-2) *. w *. u *. v
+  let e := con 2 *. w
+  let M := (u^.2 +. vi) *. (v^.2 +. y) *. (w^.2 +. z)^.2
+  let K := (H^.2 +. t)^.2
+  let d := K *. (a^.2 *. vi +. b^.2 *. y +. c^.2 *. z +. e^.2 *. vi *. y *. z) -. con 4 *. H^.2 *. t *. M
+  let a' := con 2 *. K *. (a *. b +. c *. e *. z)
+  let b' := con 2 *. K *. (a *. c +. b *. e *. y)
+  let c' := con 2 *. K *. (b *. c +. a *. e *. vi)
+  let L := d^.2 +. a'^.2 *. vi *. y -. b'^.2 *. vi *. z -. c'^.2 *. y *. z
+  let J := con 2 *. (d *. a' -. b' *. c' *. z)
+  L^.2 -. J^.2 *. vi *. y
+
+private def quart (b c d : ℤ) : Expr :=
+  con 2 *. Expr.x^.4 +. con b *. Expr.x^.3 +. con c *. Expr.x^.2 +. con d *. Expr.x +. con 2
+
+private def posFactor (m : ℤ) (j : ℕ) : Expr :=
+  let r := Expr.x
+  let plus := m=1
+  let q0 := if plus then quart 1 0 1 else quart 1 3 4
+  let q1 := if plus then quart 4 9 7 else quart 4 3 1
+  let q2 := if plus then quart 7 9 4 else quart 7 12 7
+  let extra := if plus then (if j=0 then con 2 *. r +. con 1 else r +. con 2)^.4 else con 1
+  extra *. r^.24 *. (r+.con 1)^.(if j=0 then 16 else 24) *. (r^.2+.r+.con 1)^.8 *.
+    q0^.(if j=0 then 8 else if plus then 8 else 16) *. q1^.(if j=0 then 16 else 8) *.
+    q2^.(if j=0 then 8 else if plus then 16 else 8)
+
+private def residual (m : ℤ) (j : ℕ) : Expr :=
+  if m=1 then
+    if j=0 then .data a13 (10^40) (by norm_num) (by decide +kernel)
+    else .data b13 (10^40) (by norm_num) (by decide +kernel)
+  else
+    if j=0 then .data a23 (10^40) (by norm_num) (by decide +kernel)
+    else .data b23 (10^40) (by norm_num) (by decide +kernel)
+
+private def factored (m : ℤ) (j : ℕ) := con 58498535041007616 *. posFactor m j *. residual m j
+
+set_option maxRecDepth 20000
+set_option maxHeartbeats 0
+theorem factor13_slot0 : (chart 1 0).poly=(factored 1 0).poly := by
+  apply Expr.packed _ _ (2^4096)
+  all_goals decide +kernel
+theorem factor13_slot1 : (chart 1 1).poly=(factored 1 1).poly := by
+  apply Expr.packed _ _ (2^4096)
+  all_goals decide +kernel
+theorem factor23_slot0 : (chart (-1) 0).poly=(factored (-1) 0).poly := by
+  apply Expr.packed _ _ (2^4096)
+  all_goals decide +kernel
+theorem factor23_slot1 : (chart (-1) 1).poly=(factored (-1) 1).poly := by
+  apply Expr.packed _ _ (2^4096)
+  all_goals decide +kernel
+
+#print axioms factor13_slot0
+#print axioms factor13_slot1
+#print axioms factor23_slot0
+#print axioms factor23_slot1
+
+
+open D5.S3.Quantum.FourierCircuit.MUBCheckerNorm
+
+private noncomputable def Expr.real (x : ℝ) (e : Expr) : ℝ :=
+  e.poly.eval₂ (Int.castRingHom ℝ) x
+
+@[simp] private theorem eval_con (x : ℝ) (z : ℤ) : (Expr.con z).real x=(z:ℝ) := by
+  change eval₂ (Int.castRingHom ℝ) x (C z) = _
+  rw [eval₂_C]
+  rfl
+@[simp] private theorem eval_var (x : ℝ) : Expr.x.real x=x := by simp [Expr.real,Expr.poly]
+@[simp] private theorem eval_add (x : ℝ) (a b : Expr) : (a+.b).real x=a.real x+b.real x := by simp [Expr.real,Expr.poly,eval₂_add]
+@[simp] private theorem eval_sub (x : ℝ) (a b : Expr) : (a-.b).real x=a.real x-b.real x := by simp [Expr.real,Expr.poly,eval₂_sub]
+@[simp] private theorem eval_mul (x : ℝ) (a b : Expr) : (a*.b).real x=a.real x*b.real x := by simp [Expr.real,Expr.poly,eval₂_mul]
+@[simp] private theorem eval_pow (x : ℝ) (a : Expr) (n : ℕ) : (a^.n).real x=(a.real x)^n := by
+  induction n with
+  | zero => simp [Expr.pow]
+  | succ n h => simp [Expr.pow,h,pow_succ]
+@[simp] private theorem eval_data (x : ℝ) (a : Array ℤ) (w : ℤ) (hn : 0≤w) h :
+    (Expr.data a w hn h).real x = ((arrayPoly a).map (Int.castRingHom ℝ)).eval x := by
+  simp [Expr.real,Expr.poly,Polynomial.eval_map]
+
+private theorem chart13_slot0 (x : ℝ) :
+    (chart 1 0).real x = chartHalfNorm 1 x 1 2 0 := by
+  norm_num [chart,con,chartHalfNorm,denominator,massNumerator,shiftNumerator,gNum,hNum,qNum,halfNorm,pairNorm]
+
+private theorem chart13_slot1 (x : ℝ) :
+    (chart 1 1).real x = chartHalfNorm 1 x 2 0 1 := by
+  norm_num [chart,con,chartHalfNorm,denominator,massNumerator,shiftNumerator,gNum,hNum,qNum,halfNorm,pairNorm]
+
+private theorem chart23_slot0 (x : ℝ) :
+    (chart (-1) 0).real x = chartHalfNorm (-1) x 1 2 0 := by
+  norm_num [chart,con,chartHalfNorm,denominator,massNumerator,shiftNumerator,gNum,hNum,qNum,halfNorm,pairNorm]
+
+private theorem chart23_slot1 (x : ℝ) :
+    (chart (-1) 1).real x = chartHalfNorm (-1) x 2 0 1 := by
+  norm_num [chart,con,chartHalfNorm,denominator,massNumerator,shiftNumerator,gNum,hNum,qNum,halfNorm,pairNorm]
+
+private theorem pos_factor_13_0 (x : ℝ) (hx : 0<x) : 0<(posFactor 1 0).real x := by
+  norm_num [posFactor,quart,con]
+  positivity
+private theorem pos_factor_13_1 (x : ℝ) (hx : 0<x) : 0<(posFactor 1 1).real x := by
+  norm_num [posFactor,quart,con]
+  positivity
+private theorem pos_factor_23_0 (x : ℝ) (hx : 0<x) : 0<(posFactor (-1) 0).real x := by
+  norm_num [posFactor,quart,con]
+  positivity
+private theorem pos_factor_23_1 (x : ℝ) (hx : 0<x) : 0<(posFactor (-1) 1).real x := by
+  norm_num [posFactor,quart,con]
+  positivity
+
+/-- The two literal positive-majority checkerboard half norms cannot vanish together at a positive parameter. -/
+theorem positive_chart_no_pair (r : ℝ) (hr : 0<r) :
+    ¬ (chartHalfNorm 1 r 1 2 0=0 ∧ chartHalfNorm 1 r 2 0 1=0) := by
+  rintro ⟨h0,h1⟩
+  have e0 := congrArg (Polynomial.eval₂ (Int.castRingHom ℝ) r) factor13_slot0
+  have e1 := congrArg (Polynomial.eval₂ (Int.castRingHom ℝ) r) factor13_slot1
+  change (chart 1 0).real r = (factored 1 0).real r at e0
+  change (chart 1 1).real r = (factored 1 1).real r at e1
+  rw [chart13_slot0,h0] at e0
+  rw [chart13_slot1,h1] at e1
+  rw [factored,eval_mul,eval_mul,con,eval_con] at e0 e1
+  have sole (a b : ℝ) (ha : 0<a) (h : 0=(58498535041007616:ℝ)*a*b) : b=0 :=
+    (mul_eq_zero.mp h.symm).resolve_left (ne_of_gt (mul_pos (by norm_num) ha))
+  have ee0 := sole _ _ (pos_factor_13_0 r hr) e0
+  have ee1 := sole _ _ (pos_factor_13_1 r hr) e1
+  exact actual_no_common13 r ⟨by simpa [residual] using ee0, by simpa [residual] using ee1⟩
+
+/-- The two literal negative-majority checkerboard half norms cannot vanish together at a positive parameter. -/
+theorem negative_chart_no_pair (r : ℝ) (hr : 0<r) :
+    ¬ (chartHalfNorm (-1) r 1 2 0=0 ∧ chartHalfNorm (-1) r 2 0 1=0) := by
+  rintro ⟨h0,h1⟩
+  have e0 := congrArg (Polynomial.eval₂ (Int.castRingHom ℝ) r) factor23_slot0
+  have e1 := congrArg (Polynomial.eval₂ (Int.castRingHom ℝ) r) factor23_slot1
+  change (chart (-1) 0).real r = (factored (-1) 0).real r at e0
+  change (chart (-1) 1).real r = (factored (-1) 1).real r at e1
+  rw [chart23_slot0,h0] at e0
+  rw [chart23_slot1,h1] at e1
+  rw [factored,eval_mul,eval_mul,con,eval_con] at e0 e1
+  have sole (a b : ℝ) (ha : 0<a) (h : 0=(58498535041007616:ℝ)*a*b) : b=0 :=
+    (mul_eq_zero.mp h.symm).resolve_left (ne_of_gt (mul_pos (by norm_num) ha))
+  have ee0 := sole _ _ (pos_factor_23_0 r hr) e0
+  have ee1 := sole _ _ (pos_factor_23_1 r hr) e1
+  exact actual_no_common23 r ⟨by simpa [residual] using ee0, by simpa [residual] using ee1⟩
+
+#print axioms positive_chart_no_pair
+#print axioms negative_chart_no_pair
+
+
+
+/-- Contradiction from the actual signed phase at both cyclic slots of one reciprocal profile. -/
+theorem reciprocal_checkerboard_impossible (m r : ℝ) (hm : m=1 ∨ m= -1) (hr : 0<r)
+    (a c g h q X : Fin 3 → ℝ) (H₀ T₀ H₁ T₁ : ℝ)
+    (ha : ∀ s, 2*(denominator r)^2*a s=massNumerator r s)
+    (hc : ∀ s, 2*(denominator r)^2*c s=shiftNumerator m r s)
+    (hg : ∀ s, 2*g s=1+c s) (hh : ∀ s, 2*h s=a s+c s)
+    (hq : ∀ s, q s=a s*(g s)^2-(h s)^2) (hx : ∀ s, (X s)^2=q s)
+    (hH₀ : 2*H₀=g 1*g 2-g 0*(g 1+g 2))
+    (hT₀ : T₀^2=(g 0)^2*g 1*g 2-H₀^2)
+    (hH₁ : 2*H₁=g 2*g 0-g 1*(g 2+g 0))
+    (hT₁ : T₁^2=(g 1)^2*g 2*g 0-H₁^2)
+    (hφ₀ : ((mkC (h 1) (X 1))*(mkC (h 2) (X 2))*
+        (star (mkC (h 0) (X 0)))^2*(star (mkC H₀ T₀))^2).im=0)
+    (hφ₁ : ((mkC (h 2) (X 2))*(mkC (h 0) (X 0))*
+        (star (mkC (h 1) (X 1)))^2*(star (mkC H₁ T₁))^2).im=0) : False := by
+  have e0 := chart_phase_forces_polynomial m r 1 2 0 a c g h q X H₀ T₀ ha hc hg hh hq hx hH₀ hT₀ hφ₀
+  have e1 := chart_phase_forces_polynomial m r 2 0 1 a c g h q X H₁ T₁ ha hc hg hh hq hx hH₁ hT₁ hφ₁
+  rcases hm with rfl | rfl
+  · exact positive_chart_no_pair r hr ⟨e0,e1⟩
+  · exact negative_chart_no_pair r hr ⟨e0,e1⟩
+
+#print axioms reciprocal_checkerboard_impossible
 
 end PackedPolynomial
 
