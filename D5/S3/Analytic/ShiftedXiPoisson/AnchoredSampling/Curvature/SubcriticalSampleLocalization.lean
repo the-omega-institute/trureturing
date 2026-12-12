@@ -7,6 +7,7 @@
    digest: Localization of near-minimizing Hessian samples below the radial threshold. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SubcriticalJointWeakGap
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ModelComparison
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -93,16 +94,7 @@ private theorem linear_model_localization {ι : Type*} {l : Filter ι} {y r E : 
       (mul_le_mul_of_nonneg_left hExpand hi.1.le).trans (mul_le_mul_of_nonneg_right hB hP)
   have hError : Tendsto (fun i => M*excess i) l (𝓝 0) := by
     simpa using hExcess.const_mul M
-  have hY : Tendsto y l (𝓝 k) := by
-    apply Metric.tendsto_nhds.2
-    intro η hη
-    have hη2 : 0 < A*η^2 := by positivity
-    filter_upwards [hYcontrol, hError.eventually (Iio_mem_nhds hη2)] with i hi hUpper'
-    rw [Real.dist_eq]
-    by_contra! hBad
-    have hSq := pow_le_pow_left₀ hη.le hBad 2
-    rw [sq_abs] at hSq
-    exact (not_lt_of_ge ((mul_le_mul_of_nonneg_left hSq hA.le).trans hi)) hUpper'
+  have hY : Tendsto y l (𝓝 k) := tendsto_from_quadratic_control hA hError hYcontrol
   exact ⟨hY, by simpa using hRdiff.add hY⟩
 
 set_option maxHeartbeats 1200000 in
@@ -151,26 +143,8 @@ theorem subcritical_near_minimizers_localize :
     (subcritical_scale_limits hPos hDelta hSmall).2.2
   have hRPos : ∀ᶠ e in 𝓝[>] 0, 0 < R e :=
     hPos.mono fun _ h => mul_pos h.2 (Real.rpow_pos_of_pos (div_pos h.1 h.2) _)
-  have hmBase : ∀ᶠ e in 𝓝[>] (0 : ℝ), min 1 (rho/cap e) = 1 :=
-    hCap.mono fun _ he => min_eq_left ((one_le_div he.1).2 he.2.le)
-  have hQ : Tendsto (fun e => diagonalCurvature (cap e) 1) (𝓝[>] 0) (𝓝 (diagonalCurvature rho 1)) := by
-    refine (cap_baseline_limit hr hc).congr' ?_
-    filter_upwards [hmBase] with e hm
-    simp only [capBaseline,hm]
-  have hBounds : ∀ᶠ e in 𝓝[>] 0, ∀ p ∈ cappedUnitDirections,
-      diagonalCurvature (cap e) 1 ≤ H e p ∧ H e p ≤ G e p := by
-    filter_upwards [hT,hCap,hShare,hmBase] with e he hce hs hm p hp
-    have hce0 : cap e ∈ Ioo 0 1 := ⟨hce.1,hce.2.trans hr.2⟩
-    have hce' : cap e ∈ Ioc 0 1 := ⟨hce.1,hce0.2.le⟩
-    have h := (pure_anchor_glb_image hce0 hRoot).1 ⟨p,hp,rfl⟩
-    rw [hm] at h
-    refine ⟨h,?_⟩
-    change H e p ≤ lineHessian (normalizeCost 1 (e*share e) (e*(1-share e)) (cap e)) p.1 p.2
-    rw [hessian_add_weights hce' hp]
-    have hI := fixedCap_inner_hessian_nonneg (β := 1) zero_le_one hce' hp
-    have hO := fixedCap_outer_hessian_nonneg (γ := 1) zero_le_one hce' hp
-    exact (le_add_of_nonneg_right (mul_nonneg (mul_nonneg he.le hs.1) hI)).trans
-      (le_add_of_nonneg_right (mul_nonneg (mul_nonneg he.le (sub_nonneg.mpr hs.2)) hO))
+  obtain ⟨hQ, hBounds⟩ :=
+    subcritical_baseline_and_hessian_bounds hr hRoot hc hCap (hT.mono fun _ he => he.le) hShare
   have hA : 0 < A := limitSlope_pos hr
   have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hr.2)
   have hRatioPos : 0 < 3*b/A := by positivity

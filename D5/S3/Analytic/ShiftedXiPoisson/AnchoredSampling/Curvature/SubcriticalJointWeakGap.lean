@@ -530,26 +530,8 @@ theorem subcritical_joint_weak_gap_asymptotic :
     (subcritical_scale_limits hPos hDelta hSmall).2.2
   have hRPos : ∀ᶠ e in 𝓝[>] 0, 0 < R e :=
     hPos.mono fun _ h => mul_pos h.2 (Real.rpow_pos_of_pos (div_pos h.1 h.2) _)
-  have hmBase : ∀ᶠ e in 𝓝[>] (0 : ℝ), min 1 (rho/cap e) = 1 :=
-    hCap.mono fun _ he => min_eq_left ((one_le_div he.1).2 he.2.le)
-  have hQ : Tendsto (fun e => diagonalCurvature (cap e) 1) (𝓝[>] 0) (𝓝 (diagonalCurvature rho 1)) := by
-    refine (cap_baseline_limit hr hc).congr' ?_
-    filter_upwards [hmBase] with e hm
-    simp only [capBaseline,hm]
-  have hBounds : ∀ᶠ e in 𝓝[>] 0, ∀ p ∈ cappedUnitDirections,
-      diagonalCurvature (cap e) 1 ≤ H e p ∧ H e p ≤ G e p := by
-    filter_upwards [hT,hCap,hShare,hmBase] with e he hce hs hm p hp
-    have hce0 : cap e ∈ Ioo 0 1 := ⟨hce.1,hce.2.trans hr.2⟩
-    have hce' : cap e ∈ Ioc 0 1 := ⟨hce.1,hce0.2.le⟩
-    have h := (pure_anchor_glb_image hce0 hRoot).1 ⟨p,hp,rfl⟩
-    rw [hm] at h
-    refine ⟨h,?_⟩
-    change H e p ≤ lineHessian (normalizeCost 1 (e*share e) (e*(1-share e)) (cap e)) p.1 p.2
-    rw [hessian_add_weights hce' hp]
-    have hI := fixedCap_inner_hessian_nonneg (β := 1) zero_le_one hce' hp
-    have hO := fixedCap_outer_hessian_nonneg (γ := 1) zero_le_one hce' hp
-    exact (le_add_of_nonneg_right (mul_nonneg (mul_nonneg he.le hs.1) hI)).trans
-      (le_add_of_nonneg_right (mul_nonneg (mul_nonneg he.le (sub_nonneg.mpr hs.2)) hO))
+  obtain ⟨hQ, hBounds⟩ :=
+    subcritical_baseline_and_hessian_bounds hr hRoot hc hCap (hT.mono fun _ he => he.le) hShare
   have hBelow : ∀ᶠ e in 𝓝[>] 0, 0 ∈ lowerBounds (F e '' cappedUnitDirections) := by
     filter_upwards [hBounds] with e he
     rintro _ ⟨p,hp,rfl⟩
