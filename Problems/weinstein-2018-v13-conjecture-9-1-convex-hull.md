@@ -83,6 +83,14 @@ arXiv revision. The bounded literature search reported for this candidate
 found no prior settlement of that printed statement.
 [#43520](https://github.com/the-omega-institute/trureturing/issues/43520)
 
+At $i=9$, the printed cutoff omits $q=3$, which would add $(63,8)$ and
+its reflection $(79,8)$. A finite computation gives the full integer
+hull and the hull after adding both points the same eight vertices,
+namely $(54,1)$, $(88,1)$, $(87,5)$, $(84,7)$, $(79,8)$, $(63,8)$,
+$(58,7)$, and $(55,5)$. The enlarged-cutoff claim for all $i>7$
+remains unresolved. A review of the v13 body found no downstream
+invocation of Conjecture 9.1.
+
 ## ASSUMED-UNVERIFIED
 
 The journal text associated with DOI 10.1080/10586458.2015.1118416 was
