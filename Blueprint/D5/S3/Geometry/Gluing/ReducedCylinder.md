@@ -110,4 +110,4 @@ For a point-fixed homotopy from the identity of the target to an endomorphism, m
 - Truth anchor: `D5/S3/Geometry/Gluing/ReducedCylinder.target`
 - Truth anchor: `D5/S3/Geometry/Gluing/ReducedCylinder.targetHomotopyEquivalence`
 - Truth anchor: `D5/S3/Geometry/Gluing/ReducedCylinder.targetMap`
-- Dependency: [D5/S3/Geometry/Gluing/FiniteAttachmentHomotopy](FiniteAttachmentHomotopy.md)
+- Dependency: [D5/S3/Geometry/Gluing/FiniteRadialAttachment](FiniteRadialAttachment.md)

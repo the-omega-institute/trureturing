@@ -19,14 +19,6 @@ internal sealed class FiniteThreeSkeletonQuotientDocument : IScribeDocumentDefin
                 "The boundary of each tetrahedron consists of the nonempty proper subsets of " +
                 "its four vertices. The cell and its boundary use the original vertex labels.",
                 DescribeRole.Theorem),
-            Node("surviving-face", "attaching_triangle", "A surviving triangular face",
-                "On any three-vertex face outside B, the attaching map agrees with the original " +
-                "triangle chart followed by the two-skeleton quotient map.",
-                DescribeRole.Theorem),
-            Node("collapsed-face", "attaching_collapsed", "A collapsed triangular face",
-                "When the three-vertex face belongs to B, every point on that face maps to the " +
-                "common class of the collapsed subcomplex.",
-                DescribeRole.Theorem),
             Node("pushout", "isPushout", "The quotient pushout",
                 "Assume each face of K has at most four vertices and B lies in the two-skeleton. " +
                 "The two-skeleton and the tetrahedron charts form a finite closed cover. " +

@@ -116,13 +116,6 @@ private theorem deform_side (j : C(A, D)) (r : C(I × D, I × D))
   change min (s.val * t.val + (1 - s.val) * t.val) 1 = t.val
   rw [show s.val * t.val + (1 - s.val) * t.val = t.val by ring, min_eq_left t.2.2]
 
-private theorem deform_bottom (r : C(I × D, I × D))
-    (bottom : ∀ x, r (0, x) = (0, x)) (s : I) (x : D) :
-    deform r (s, 0, x) = (0, x) := by
-  rw [deform_apply, mul_zero, bottom]
-  exact Prod.ext (Subtype.ext (by change min (0 + (1 - s.val) * 0) 1 = 0
-                                  simp)) rfl
-
 private abbrev cylinderInclusion (j : C(A, D)) : C(I × A, I × D) :=
   (ContinuousMap.id I).prodMap j
 

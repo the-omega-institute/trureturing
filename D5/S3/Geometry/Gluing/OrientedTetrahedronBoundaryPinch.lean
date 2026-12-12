@@ -160,18 +160,6 @@ def compressedWedgeHomotopy (i : Tetrahedron K)
   exact (faceLoopWedgeHomotopy i _ _ (fun v =>
     CubeStripCompression.rectangleHomotopy (a v) (b v) (hab v) quotientLoop)).cast h rfl
 
-/-- On each physical face the compressed pinch evaluates the exact rectangle
-map of that face's sphere summand. -/
-theorem compressedPinch_apply_face (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
-    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j)
-    (v : FaceIndex V i.val) (z : I^(Fin 2)) :
-    compressedWedge i a b hab (TetrahedronFacePinch.pinch i (orderedFaces i order)
-      (facetChart i v (OrientedTriangleChart.squareFace (orderedFaces i order v) z))) =
-      point (fun _ => CubeSphereWedge.sphereBase) v
-        (CubeStripCompression.compressRectangle (a v) (b v) (hab v) quotientLoop z) := by
-  rw [TetrahedronFacePinch.pinch_apply_face]
-  rfl
-
 /-- The four-face pinch in the whole-boundary chart is homotopic to the
 physical pinch with all four face maps explicitly compressed. -/
 def chartedPinchCompression (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
@@ -290,15 +278,6 @@ def straightenedPinch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) 
   refine postcomposeLoop (rowScaledWedge i (fun _ => patchLower) (fun _ => patchUpper)
     (fun _ => patch_lt) (patchScale i order) (patchScale_le i order)) ?_ (chartedPinch i order)
   exact faceLoopWedge_base i _
-
-/-- The explicit half-fan representative has the boundary-relative class of
-the original charted pinch. -/
-theorem straightenedPinch_class (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
-    loopClass (chartedPinch i order) = loopClass (straightenedPinch i order) := by
-  apply Quotient.sound
-  exact ⟨(chartedPinchCompression i order _ _ (fun _ => patch_lt)).trans
-    (chartedPinchRowHomotopy i order _ _ (fun _ => patch_lt)
-      (patchScale i order) (patchScale_le i order))⟩
 
 /-- In every outer half-fan the single straightened map is the reference
 quotient loop compressed to the concrete rectangle `[1/4, 1/2]²`. -/
@@ -472,10 +451,8 @@ theorem mem_opposite_or_halfFan (i : Tetrahedron K)
 
 #print axioms oppositeAttachmentHomotopy
 #print axioms chartedPinchCompression
-#print axioms compressedPinch_apply_face
 #print axioms chartedPinchRowHomotopy
 #print axioms rowScaledPinch_apply_halfFan
-#print axioms straightenedPinch_class
 #print axioms straightenedPinch_apply_halfFan
 #print axioms straightenedPinch_apply_opposite
 #print axioms attachmentStraightening

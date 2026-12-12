@@ -747,59 +747,9 @@ theorem halfFanPatch_coordinates (j : Fin 3) (u : I^(Fin 2)) :
   · simp [edgeWeights, min_eq_right hlow, m, a, b]
     constructor <;> ring
 
-private def coordinateArea (f g : ℝ → ℝ → ℝ) (s t s' t' : ℝ) : ℝ :=
-  (f s' t - f s t) * (g s t' - g s t) - (g s' t - g s t) * (f s t' - f s t)
-
-/-- The signed area in planar barycentric coordinates one and two is
-negative, positive and negative on the outer faces in deletion order.
-The reference coordinates have positive signed area for increasing parameter
-increments in the interior. The inner face has positive affine scaling. -/
-theorem fan_orientation (j : Fin 3) (s t s' t' : ℝ) :
-    coordinateArea (fun x y => fanCoordinates j x y 1)
-        (fun x y => fanCoordinates j x y 2) s t s' t' =
-      (![(-1 : ℝ), 1, -1] : Fin 3 → ℝ) j *
-        ((1 + s) / 12) * (s' - s) * (t' - t) ∧
-    coordinateArea (fun x y => (1 - x) * y)
-        (fun x y => (1 - x) * (1 - y)) s t s' t' =
-      (1 - s) * (s' - s) * (t' - t) := by
-  constructor
-  · fin_cases j <;> simp [coordinateArea, fanCoordinates, edgeWeights] <;> ring
-  · unfold coordinateArea
-    ring
-
-/-- Signed area in the ambient square for positive increments of the two
-half-fan parameters. The signs are in outer-face deletion order. -/
-theorem halfFanPatch_signedArea (j : Fin 3) (u : I^(Fin 2)) (r s : I) :
-    let p := halfFanPatch j u
-    let q := halfFanPatch j ![r, u 1]
-    let w := halfFanPatch j ![u 0, s]
-    ((q 0 : ℝ) - p 0) * ((w 1 : ℝ) - p 1) - ((q 1 : ℝ) - p 1) * ((w 0 : ℝ) - p 0) =
-      (![(-1 : ℝ), 1, -1] : Fin 3 → ℝ) j * (1 - (u 0 : ℝ) / 2) / 6 *
-        ((r : ℝ) - u 0) * ((s : ℝ) - u 1) := by
-  dsimp only
-  obtain ⟨h₀, h₁⟩ := halfFanPatch_coordinates j u
-  obtain ⟨hr₀, hr₁⟩ := halfFanPatch_coordinates j ![r, u 1]
-  obtain ⟨hs₀, hs₁⟩ := halfFanPatch_coordinates j ![u 0, s]
-  rw [h₀, h₁, hr₀, hr₁, hs₀, hs₁]
-  fin_cases j <;> simp <;> ring
-
-/-- The positive opposite patch has the constant ambient-square area factor
-one quarter. -/
-theorem oppositePatch_signedArea (u : I^(Fin 2)) (r s : I) :
-    let p := oppositePatch u
-    let q := oppositePatch ![r, u 1]
-    let w := oppositePatch ![u 0, s]
-    ((q 0 : ℝ) - p 0) * ((w 1 : ℝ) - p 1) - ((q 1 : ℝ) - p 1) * ((w 0 : ℝ) - p 0) =
-      ((r : ℝ) - u 0) * ((s : ℝ) - u 1) / 4 := by
-  simp [oppositePatch]
-  ring
-
 #print axioms chart
 #print axioms chart_base
 #print axioms chart_oppositePatch
 #print axioms chart_fanPatch
-#print axioms fan_orientation
-#print axioms halfFanPatch_signedArea
-#print axioms oppositePatch_signedArea
 
 end D5.S3.Geometry.OrientedTetrahedronBoundary

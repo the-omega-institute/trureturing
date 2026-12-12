@@ -52,23 +52,10 @@ Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.chart_fa
 
 The radial parameter is the weight of vertex zero. The angular parameter divides the remaining weight between the two other vertices in their original order.
 
-**Theorem 1.5 (Orientation in deletion order).**
-
-Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.fan_orientation`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.fan_orientation` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The signed areas in the parameter triangle have signs negative, positive and negative on the three outer faces, compared with their ordered barycentric coordinates. The affine inner patch has positive sign.
-
 ## References
 
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.chart`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.chart_base`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.chart_fanPatch`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.chart_oppositePatch`
-- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart.fan_orientation`
 - Dependency: [D5/S3/Geometry/Gluing/TetrahedronFacePinch](TetrahedronFacePinch.md)

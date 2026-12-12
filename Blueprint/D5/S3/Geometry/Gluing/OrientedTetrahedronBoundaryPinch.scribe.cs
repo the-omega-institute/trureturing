@@ -23,17 +23,10 @@ internal sealed class OrientedTetrahedronBoundaryPinchDocument : IScribeDocument
                 "Each summand compresses in its own square coordinates. The four compressions agree at " +
                 "the common basepoint, giving a homotopy of the charted pinch relative to the square rim.",
                 DescribeRole.Definition),
-            Node("compression-face", "compressedPinch_apply_face", "Evaluation of the compressed pinch",
-                "On each original face the endpoint is its rectangle map into the corresponding summand.",
-                DescribeRole.Theorem),
             Node("row-motion", "chartedPinchRowHomotopy", "Simultaneous transverse rescaling",
                 "All face compressions can rescale their rows at once. The resulting homotopy " +
                 "starts at the compressed charted pinch and fixes the full square boundary.",
                 DescribeRole.Definition),
-            Node("straightened-class", "straightenedPinch_class", "Class of the explicit representative",
-                "The original charted pinch and the representative with row-scaled outer compressions " +
-                "have equal boundary-relative classes.",
-                DescribeRole.Theorem),
             Node("attachment-straightening", "attachmentStraightening", "Straightening the actual attachment",
                 "After retaining the surviving faces, the actual attaching map deforms to the same " +
                 "representative while fixing the full square boundary.",

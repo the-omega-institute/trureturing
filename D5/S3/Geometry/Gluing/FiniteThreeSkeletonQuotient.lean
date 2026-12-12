@@ -101,19 +101,6 @@ def attaching (K B : PreAbstractSimplicialComplex V) :
 abbrev Pushout (K B : PreAbstractSimplicialComplex V) : TopCat :=
   Attachment (simplicialInclusion (cell (K := K)) boundary) (attaching K B)
 
-/-- On a surviving triangle the attaching map is its original quotient chart. -/
-theorem attaching_triangle (i : Tetrahedron K) (t : Triangle K B) (h : t.val ⊆ i.val)
-    (x : AmbientFace t.val) :
-    attaching K B ⟨i, faceChart i h t.property.2.1 x⟩ =
-      collapseMap (core K B) (triangleChart t x) := rfl
-
-/-- On a triangle in the collapsed subcomplex the attaching map is the common core class. -/
-theorem attaching_collapsed (i : Tetrahedron K) {s : Finset V} (hsi : s ⊆ i.val)
-    (hs : s.card = 3) (hsB : s ∈ B) (x : AmbientFace s) (p : core K B) :
-    attaching K B ⟨i, faceChart i hsi hs x⟩ = collapseMap (core K B) p := by
-  exact Quotient.sound (Or.inr ⟨(realization_mem_iff B x.val).mpr ⟨s, hsB, x.property⟩,
-    p.property⟩)
-
 /-- Under the wedge presentation, a surviving triangular restriction is the corresponding
 sphere chart followed by its wedge inclusion. -/
 theorem wedge_attaching_triangle
@@ -338,27 +325,7 @@ def homeomorph (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K) :
     TotalQuotient K B ≃ₜ (Pushout K B : Type _) :=
   TopCat.homeoOfIso (isPushout hDim hB).isoPushout
 
-/-- The canonical homeomorphism carries the quotient two-skeleton to the base of the pushout. -/
-theorem homeomorph_skeleton (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K)
-    (x : Collapse (core K B)) :
-    homeomorph hDim hB (quotientSkeleton K B x) =
-      (pushout.inl (TopCat.ofHom (attaching K B))
-        (TopCat.ofHom (simplicialInclusion cell boundary))) x :=
-  congrArg (fun f => f x) (isPushout hDim hB).inl_isoPushout_hom
-
-/-- The canonical homeomorphism carries each tetrahedron chart to its cell in the pushout. -/
-theorem homeomorph_cell (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K)
-    (i : Tetrahedron K) (x : Space (cell i)) :
-    homeomorph hDim hB (quotientCells K B ⟨i, x⟩) =
-      (pushout.inr (TopCat.ofHom (attaching K B))
-        (TopCat.ofHom (simplicialInclusion cell boundary))) ⟨i, x⟩ :=
-  congrArg (fun f => f ⟨i, x⟩) (isPushout hDim hB).inr_isoPushout_hom
-
 #print axioms homeomorph
-#print axioms homeomorph_skeleton
-#print axioms homeomorph_cell
-#print axioms attaching_triangle
-#print axioms attaching_collapsed
 #print axioms wedge_attaching_triangle
 #print axioms wedge_attaching_collapsed
 

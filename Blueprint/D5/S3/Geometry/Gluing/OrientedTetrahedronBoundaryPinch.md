@@ -40,19 +40,7 @@ Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.chartedP
 
 Each summand compresses in its own square coordinates. The four compressions agree at the common basepoint, giving a homotopy of the charted pinch relative to the square rim.
 
-**Theorem 1.4 (Evaluation of the compressed pinch).**
-
-Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.compressedPinch_apply_face`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.compressedPinch_apply_face` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-On each original face the endpoint is its rectangle map into the corresponding summand.
-
-**Definition 1.5 (Simultaneous transverse rescaling).**
+**Definition 1.4 (Simultaneous transverse rescaling).**
 
 Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.chartedPinchRowHomotopy`
 
@@ -64,19 +52,7 @@ Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.chartedP
 
 All face compressions can rescale their rows at once. The resulting homotopy starts at the compressed charted pinch and fixes the full square boundary.
 
-**Theorem 1.6 (Class of the explicit representative).**
-
-Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straightenedPinch_class`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straightenedPinch_class` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The original charted pinch and the representative with row-scaled outer compressions have equal boundary-relative classes.
-
-**Definition 1.7 (Straightening the actual attachment).**
+**Definition 1.5 (Straightening the actual attachment).**
 
 Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.attachmentStraightening`
 
@@ -88,7 +64,7 @@ Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.attachme
 
 After retaining the surviving faces, the actual attaching map deforms to the same representative while fixing the full square boundary.
 
-**Theorem 1.8 (Rectangles in the outer half-fans).**
+**Theorem 1.6 (Rectangles in the outer half-fans).**
 
 Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straightenedPinch_apply_halfFan`
 
@@ -100,7 +76,7 @@ Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straight
 
 The representative is the corresponding face loop compressed to [1/4, 1/2] squared in each half-fan parameter square.
 
-**Theorem 1.9 (Rectangle on the opposite patch).**
+**Theorem 1.7 (Rectangle on the opposite patch).**
 
 Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straightenedPinch_apply_opposite`
 
@@ -118,9 +94,7 @@ The same representative is the compressed reference face loop on the positive op
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.chartedPinch`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.chartedPinchCompression`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.chartedPinchRowHomotopy`
-- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.compressedPinch_apply_face`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.oppositeAttachmentHomotopy`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straightenedPinch_apply_halfFan`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straightenedPinch_apply_opposite`
-- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryPinch.straightenedPinch_class`
 - Dependency: [D5/S3/Geometry/Gluing/OrientedTetrahedronBoundaryChart](OrientedTetrahedronBoundaryChart.md)
