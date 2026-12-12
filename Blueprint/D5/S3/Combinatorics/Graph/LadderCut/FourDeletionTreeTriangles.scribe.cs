@@ -18,6 +18,8 @@ internal sealed class FourDeletionTreeTrianglesDocument : IScribeDocumentDefinit
                 "The tree step is an auxiliary edge and hence its triangle is a cut face. Every pair of vertices also extends to a triangle containing a rung."),
             Node("existence", "exists_fourDeletionTreeTriangleComplex", "Spanning tree and unique triangle step", DescribeRole.Theorem,
                 "Connectivity supplies the spanning tree. A shortest walk in the tree is a path, and the tree has a unique path between its endpoints. The first step reduces the remaining distance by one."),
+            Node("cardinality", "fourDeletionTreeTriangle_card", "Number of ordered tree triangles", DescribeRole.Theorem,
+                "The selected edge is the unique longest edge in its triangle. The unique first tree step gives one triangle for each edge outside the tree. Subtracting the 2n − 1 tree edges from the complete graph's edge count gives choose(2n − 1, 2)."),
             Node("collapse", "fourDeletionTreeTriangleCollapse", "Collapse to the spanning tree", DescribeRole.Definition,
                 "Remove a remaining non-tree edge of greatest tree distance with its first-step triangle. In each indexed triangle the indexing edge is strictly longer than the other two edges. A different triangle containing the chosen edge would have a longer indexing edge, which has already been removed. Equal distances may be processed in either order. With no non-tree edges remaining, the complex is the spanning tree and the sequence has no further steps."),
             Node("edge-reduction", "fourDeletionEdgeReduction", "Reduction of ordered edges", DescribeRole.Theorem,
