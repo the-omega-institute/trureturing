@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A positive tent integral for the Hankel form of normalized inverse-power differences.
+A nonnegative tent integral for the Hankel form of normalized inverse-power differences.
 
 **Theorem 1.1 (Central second differences give a nonnegative Hankel form).**
 
