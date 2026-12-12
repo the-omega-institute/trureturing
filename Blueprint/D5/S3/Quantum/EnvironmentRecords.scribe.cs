@@ -291,7 +291,25 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + " nondegenerate initial density this one covariance recovers D. For known pure loss the first"
                     + " two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered"
                     + " covariance. The generic crossover with coherent dynamics or unknown spatially varying"
-                    + " charge-violating noise remains open.")))),
+                    + " charge-violating noise motivate separate models.")),
+                Paragraph(Text(
+                    "On a known n-site path with positive edge-specific exchange and site-specific refresh to "
+                    + "the same stationary Bernoulli density, a single boundary readout determines all "
+                    + "rates from 2n−1 distinct positive lag covariances. The boundary vector is cyclic for "
+                    + "the weighted Laplacian with the diagonal refresh term. Exponential interpolation "
+                    + "recovers its scalar measure, and monic Jacobi polynomials recover the rates. With "
+                    + "bounded rates and every edge at least η, the inverse Lipschitz constant has sharp order "
+                    + "η^(−2(n−1)). Independent stationary binary pairs need order "
+                    + "η^(−4(n−1))ε^(−2) samples for accuracy ε and fixed confidence. "
+                    + "Request #2006 gives the proof and sampling protocol.")),
+                Paragraph(Text(
+                    "With all refresh rates bounded away from zero, a single stationary boundary trajectory "
+                    + "has the same sharp order η^(−4(n−1))ε^(−2) in observation time. "
+                    + "The lower bound uses the full flip record. The adaptive sample count has the same "
+                    + "order even when each gap is chosen from the prior samples with no bounds on gap lengths. "
+                    + "A regular clock attains both rates. The conditional hidden moments and their sensitivity "
+                    + "to the far refresh rate account for the information lost across the weak exchange edges. "
+                    + "Every model in this family has the same stationary one-time law.")))),
             new DocumentBlock.Section(H("Size-independent margin for coherent records"), Blocks(
                 Paragraph(Text(
                     "Liang asks whether more general record-preserving circuits have a positive size-independent"
