@@ -10,10 +10,6 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargu
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/fokam-souop-bitjoka-2026-desargues-degree-five` (proved) by `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-desargues-degree-five","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Degree deficiency, rigidity and a spectral obstruction for induced embeddings into abelian Cayley graphs*. DOI: [10.48550/arXiv.2611.38617](https://doi.org/10.48550/arXiv.2611.38617). URL: <https://arxiv.org/abs/2611.38617v1>.
@@ -21,6 +17,8 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargu
 *Commentary.*
 
 Let A be a finite additive abelian group of order thirty and let S be a five-element subset of A that omits zero and is closed under negation. The type of induced graph embeddings of Desargues into the additive Cayley graph of S is empty. The graph is the bipartite double cover identified in Proposition 4.11.
+
+Zixuan He proves this exclusion in Theorem 2, Section 3.1 of A hand proof of the tight Desargues obstruction at order 30 (Zenodo v1.0, DOI 10.5281/zenodo.24765786). Both proofs use the involution quotient and common-neighbor counts. He bounds the number of full fibers by degree counting and rules out the six-fiber case by closure under generating steps. The Lean proof uses a disjoint-permutation matching bound and a residue-class parity contradiction for six full fibers. See the degree-five Desargues candidate dossier for Problem 2.
 
 Cyclicity at order thirty identifies A with ZMod 30. Transporting S and the embedding along the additive equivalence preserves the size, zero exclusion, negation closure and induced adjacency. The cyclic host obstruction applies.
 

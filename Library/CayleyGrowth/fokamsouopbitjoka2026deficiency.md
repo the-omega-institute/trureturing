@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2611.38617v1
 claim: Section 8 asks for structural exclusions of the Desargues candidates in Problem 2, which graphs are nontrivially degree-forcing above maximum degree plus two in Problem 3, and which prescribed-order edge partitions occur in induced abelian Cayley embeddings in Problem 4.
 strata_touched:
   - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues
+  - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveMatching
   - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient
   - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive
   - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaPrescribedOrders
@@ -37,3 +38,11 @@ The related paper's §9 presents the universal abelian group by signed cycle rel
 In the repository's prescribed-order criterion, the relations are imposed in a finite product of cyclic groups, and the quotient must retain the exact orders and distinct inverse classes. In the degree-forcing criterion, the free rank of a passing quotient tests whether connected extension orders are unbounded at the given degree. [Prescribed generator orders](../../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaPrescribedOrders.md) · [Degree forcing](../../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDegreeForcing.md)
 
 Proposition 4.11 identifies the Desargues graph with the bipartite Kneser graph $H(5,2)$ by complementing the three-element subsets in the middle layers of the five-cube. Lemma 6.1 identifies the equitable partition at equality in the regular degree bound. Problem 2 asks whether a structural argument excludes the tight Desargues candidate of host order thirty and degree six. [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Lemma 6.1](https://arxiv.org/html/2611.38617v1#S6.Thmtheorem1) · [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2)
+
+## Structural proofs for Desargues hosts
+
+Zixuan He, *A hand proof of the tight Desargues obstruction at order 30*, Zenodo v1.0, published December 3, 2026, excludes $(30,6)$ in Theorem 1 and $(30,5)$ and $(31,6)$ in Theorem 2. With the five-cube embedding this gives minimum host order $32$, already established by certified SAT in Theorem 5.1 of Fokam Souop and Bitjoka. [He, DOI 10.5281/zenodo.24765786](https://doi.org/10.5281/zenodo.24765786) · [Theorem 5.1](https://arxiv.org/html/2611.38617v1#S5.Thmtheorem1)
+
+At degree six, both structural proofs force the equitable complement to be a coset modulo three. He uses cyclotomic traces and excludes an order-ten part-preserving automorphism by its action on the five ground points. Lean uses the Fourier transform over the field of order 211 and a four-cycle contradiction in the reconstructed Petersen graph. [Tight candidate dossier](../../Problems/fokam-souop-bitjoka-2026-desargues-tight-candidate.md)
+
+At degree five, both proofs use the involution quotient and common-neighbor multiplicities. He bounds the full fibers by degree counting and excludes six full fibers using the complete graph on four ground points and closure under generating steps. Lean uses a bound from disjoint permutation events, two normal forms for the five missing left pairs, and a parity contradiction for six full fibers. [Degree-five dossier](../../Problems/fokam-souop-bitjoka-2026-desargues-degree-five.md)

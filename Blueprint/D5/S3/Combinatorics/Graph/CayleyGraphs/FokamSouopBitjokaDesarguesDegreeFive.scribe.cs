@@ -21,13 +21,17 @@ internal sealed class FokamSouopBitjokaDesarguesDegreeFiveDocument : IScribeDocu
                         + "five-element subset of A that omits zero and is closed under negation. The type "
                         + "of induced graph embeddings of Desargues into the additive Cayley graph of S is "
                         + "empty. The graph is the bipartite double cover identified in Proposition 4.11.")),
+                    Paragraph(Text("Zixuan He proves this exclusion in Theorem 2, Section 3.1 of A hand proof of "
+                        + "the tight Desargues obstruction at order 30 (Zenodo v1.0, DOI 10.5281/zenodo.24765786). "
+                        + "Both proofs use the involution quotient and common-neighbor counts. He bounds the "
+                        + "number of full fibers by degree counting and rules out the six-fiber case by closure "
+                        + "under generating steps. The Lean proof uses a disjoint-permutation matching bound "
+                        + "and a residue-class parity contradiction for six full fibers. See the degree-five "
+                        + "Desargues candidate dossier for Problem 2.")),
                     Paragraph(Text("Cyclicity at order thirty identifies A with ZMod 30. Transporting S and "
                         + "the embedding along the additive equivalence preserves the size, zero exclusion, "
                         + "negation closure and induced adjacency. The cyclic host obstruction applies."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("fokam-souop-bitjoka-2026-desargues-degree-five"),
-                    ResolutionKind.Proved)),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("desargues-degree-five-cyclic-host"),
                 DeclarationHandle.Create(Prefix + "no_cayley_copy"), H("Cyclic host obstruction"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

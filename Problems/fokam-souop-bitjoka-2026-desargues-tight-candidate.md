@@ -24,7 +24,7 @@ Cayley adjacency is diagonal in the character basis, so this equation restricts 
 
 ## Gap
 
-Theorem 5.1 gives the order exclusion by SAT. Problem 2 asks for a structural exclusion. The degree-five branch at order thirty and the candidates at order thirty-one are separate questions. [Theorem 5.1](https://arxiv.org/html/2611.38617v1#S5.Thmtheorem1) · [Preregistration #43559](https://github.com/the-omega-institute/trureturing/issues/43559)
+Fokam Souop and Bitjoka give the order exclusion by certified SAT. Zixuan He gives a structural exclusion of $(30,6)$ in Theorem 1, Section 2 of *A hand proof of the tight Desargues obstruction at order 30*, Zenodo v1.0, published December 3, 2026. He restricts the Fourier modes by cyclotomic traces and excludes order-six modes using the Boolean indicator. The resulting coset makes translation by three a part-preserving automorphism of order ten. The faithful action on the five ground points rules out that order in $S_5$. [Theorem 5.1](https://arxiv.org/html/2611.38617v1#S5.Thmtheorem1) · [He, Theorem 1](https://doi.org/10.5281/zenodo.24765786)
 
 ## Route
 
@@ -42,8 +42,8 @@ The Lean theorem `result` proves that the bipartite double cover of $KG(5,2)$ ha
 
 ## Triage
 
-This settles the structural exclusion of the tight pair $(30,6)$ in Problem 2. The host quantifier includes all finite abelian groups of order thirty, without an extra connectedness assumption. The identification with the paper's Desargues graph uses Proposition 4.11. Degree five at order thirty, the order-thirty-one candidates, and the other requests in Problem 2 remain outside this result's scope. [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2)
+The Lean theorem addresses the single pair $(30,6)$ in Problem 2. The host quantifier includes all finite abelian groups of order thirty, without an extra connectedness assumption. Proposition 4.11 identifies the formal graph with the Desargues graph. He also treats the degree-five branch at order thirty and the degree-six branch at order thirty-one. [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Degree-five dossier](fokam-souop-bitjoka-2026-desargues-degree-five.md) · [He, Theorem 2](https://doi.org/10.5281/zenodo.24765786)
 
 ## ASSUMED-UNVERIFIED
 
-Historical priority beyond the literature checked in the preregistration remains unverified. [Issue #43559](https://github.com/the-omega-institute/trureturing/issues/43559)
+Whether a structural proof of this exclusion predates He’s v1.0 is unverified. [He, Theorem 1](https://doi.org/10.5281/zenodo.24765786)

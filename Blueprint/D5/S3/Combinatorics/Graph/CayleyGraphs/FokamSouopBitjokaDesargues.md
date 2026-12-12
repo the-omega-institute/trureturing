@@ -62,10 +62,6 @@ $$\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] [\operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/fokam-souop-bitjoka-2026-desargues-tight-candidate` (proved) by `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-desargues-tight-candidate","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Degree deficiency, rigidity and a spectral obstruction for induced embeddings into abelian Cayley graphs*. DOI: [10.48550/arXiv.2611.38617](https://doi.org/10.48550/arXiv.2611.38617). URL: <https://arxiv.org/abs/2611.38617v1>.
@@ -74,7 +70,9 @@ $$\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] [\operatorna
 
 The quantifier ranges over all finite additive commutative groups A and finite connection sets S that omit zero and are closed under negation. IndEmb is the type of adjacency-preserving and adjacency-reflecting injections.
 
-The order forces the host group to be cyclic. Tight degree counting makes the ten omitted vertices independent and fixes the number of omitted neighbors at every occupied vertex. Fourier coefficients over the field of order 211, together with the residue identities, force the omitted vertices to form one coset modulo three.
+Fokam Souop and Bitjoka's Theorem 5.1 gives the SAT exclusion. Zixuan He gives a structural proof in Theorem 1 of A hand proof of the tight Desargues obstruction at order 30 (Zenodo v1.0, DOI 10.5281/zenodo.24765786). He uses a cyclotomic trace and rules out an order-ten part-preserving automorphism through its faithful action on the five ground points. See the tight Desargues candidate dossier for Problem 2.
+
+The order forces the host group to be cyclic. Tight degree counting makes the ten omitted vertices independent and fixes the number of omitted neighbors at every occupied vertex. The Lean proof uses the nonzero coefficient at frequency ten over the field of order 211 to rule out steps divisible by three. The finite-field residue identities then force the omitted vertices to form one coset modulo three.
 
 The other two cosets are the sheets. Distinct vertices on one sheet have Petersen adjacency exactly when they have no common neighbor in the occupied image. Translation within the coset preserves this relation. Two of the three steps at a vertex can be chosen from distinct inverse classes. Their commuting square gives two distinct common neighbors to a pair of distinct Petersen vertices, a contradiction.
 

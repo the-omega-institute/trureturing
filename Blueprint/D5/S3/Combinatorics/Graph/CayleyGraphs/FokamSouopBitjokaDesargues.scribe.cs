@@ -51,20 +51,22 @@ internal sealed class FokamSouopBitjokaDesarguesDocument : IScribeDocumentDefini
                     Paragraph(Text("The quantifier ranges over all finite additive commutative groups A and "
                         + "finite connection sets S that omit zero and are closed under negation. "
                         + "IndEmb is the type of adjacency-preserving and adjacency-reflecting injections.")),
+                    Paragraph(Text("Fokam Souop and Bitjoka's Theorem 5.1 gives the SAT exclusion. "
+                        + "Zixuan He gives a structural proof in Theorem 1 of A hand proof of the tight Desargues "
+                        + "obstruction at order 30 (Zenodo v1.0, DOI 10.5281/zenodo.24765786). He uses a cyclotomic "
+                        + "trace and rules out an order-ten part-preserving automorphism through its faithful "
+                        + "action on the five ground points. See the tight Desargues candidate dossier for Problem 2.")),
                     Paragraph(Text("The order forces the host group to be cyclic. Tight degree counting "
                         + "makes the ten omitted vertices independent and fixes the number of omitted neighbors "
-                        + "at every occupied vertex. Fourier coefficients over the field of order 211, "
-                        + "together with the residue identities, force the omitted vertices to form one coset "
-                        + "modulo three.")),
+                        + "at every occupied vertex. The Lean proof uses the nonzero coefficient at frequency ten "
+                        + "over the field of order 211 to rule out steps divisible by three. The finite-field "
+                        + "residue identities then force the omitted vertices to form one coset modulo three.")),
                     Paragraph(Text("The other two cosets are the sheets. Distinct vertices on one sheet have "
                         + "Petersen adjacency exactly when they have no common neighbor in the occupied image. "
                         + "Translation within the coset preserves this relation. Two of the three steps at a "
                         + "vertex can be chosen from distinct inverse classes. Their commuting square gives "
                         + "two distinct common neighbors to a pair of distinct Petersen vertices, a contradiction."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("fokam-souop-bitjoka-2026-desargues-tight-candidate"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);

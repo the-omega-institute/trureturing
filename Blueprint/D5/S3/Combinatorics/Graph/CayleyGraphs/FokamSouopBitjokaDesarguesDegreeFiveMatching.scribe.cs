@@ -24,7 +24,10 @@ internal sealed class FokamSouopBitjokaDesarguesDegreeFiveMatchingDocument : ISc
                         + "points by requiring both left points to precede both right points. Two distinct "
                         + "compatible edges have a point in each crossed intersection. A permutation in "
                         + "both events would order these two points in both directions. Disjointness of "
-                        + "the events gives twenty times the number of edges at most 120."))),
+                        + "the events gives twenty times the number of edges at most 120.")),
+                    Paragraph(Text("He, Theorem 2, Section 3.1 (DOI 10.5281/zenodo.24765786), obtains the same "
+                        + "upper bound on full fibers from quotient incidences. The permutation bound here "
+                        + "applies to any compatible Desargues matching."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("desargues-five-edge-classification"),
                 DeclarationHandle.Create(Prefix + "matching_type_of_five"),
@@ -46,6 +49,7 @@ internal sealed class FokamSouopBitjokaDesarguesDegreeFiveMatchingDocument : ISc
                     Paragraph(Text("Relabeling preserves adjacency and the two sheet counts. In each "
                         + "normal form, the proof checks pairs of eligible edges using the constraint "
                         + "on the omitted point. The left pair formed by the two leaves occurs in "
-                        + "the matching and furnishes the distinguished edge in the even case."))),
+                        + "the matching and furnishes the distinguished edge in the even case. He also "
+                        + "uses the two five-edge shapes, expressed through the graph of selected left pairs."))),
                 DescribeRole.Theorem))));
 }

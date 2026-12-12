@@ -24,7 +24,7 @@ The square-grid order bound gives another structural exclusion for induced abeli
 
 ## Gap
 
-The paper proves the minimum host order is $32$ by SAT with checked proofs for the unsatisfiable instances. The quoted question asks for a structural argument for the order-$30$, degree-$5$ instance. [Theorem 5.1](https://arxiv.org/html/2611.38617v1#S5.Thmtheorem1)
+Fokam Souop and Bitjoka prove the minimum host order is $32$ by certified SAT. Zixuan He proves the structural exclusion of $(30,5)$ in Theorem 2, Section 3.1 of *A hand proof of the tight Desargues obstruction at order 30*, Zenodo v1.0, published December 3, 2026. His argument uses the involution quotient, bounds the number of full fibers by degree counting, and uses common-neighbor multiplicities to exclude the five-cycle, complete graph and missing-edge configurations of selected left pairs. In the six-fiber configuration the full fibers would be closed under the mixed steps, which generate the quotient. In the five-fiber missing-edge configuration the mixed-step neighbors would have to induce a four-cycle. [Theorem 5.1](https://arxiv.org/html/2611.38617v1#S5.Thmtheorem1) · [He, Theorem 2](https://doi.org/10.5281/zenodo.24765786)
 
 ## Route
 
@@ -46,12 +46,12 @@ An induced Desargues embedding into an abelian Cayley host of order $30$ with an
 
 ## Evidence
 
-The Lean theorem `FokamSouopBitjokaDesarguesDegreeFive.result` proves that the type of induced embeddings from the canonical `desargues` into `SimpleGraph.addCayley (S : Set A)` is empty for every finite additive abelian group $A$ of order $30$ and every five-element connection set $S$ omitting zero and closed under negation. It uses `cyclic_equiv` to identify the host and `no_cayley_copy` to transport the embedding to the product group. The host incidences feed the two quotient contradictions in `no_contracted_copy`. Proposition 4.11 identifies the canonical bipartite Kneser graph with the Desargues graph of the paper. [Lean endpoint](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.lean) · [Quotient proof](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient.lean) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11)
+The Lean theorem `FokamSouopBitjokaDesarguesDegreeFive.result` proves that the type of induced embeddings from the canonical `desargues` into `SimpleGraph.addCayley (S : Set A)` is empty for every finite additive abelian group $A$ of order $30$ and every five-element connection set $S$ omitting zero and closed under negation. It uses `cyclic_equiv` to identify the host and `no_cayley_copy` to transport the embedding to the product group. The host incidences feed the two quotient contradictions in `no_contracted_copy`. Proposition 4.11 identifies the canonical bipartite Kneser graph with the Desargues graph of the paper. [Lean endpoint](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.lean) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.md) · [Quotient proof](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient.lean) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11)
 
 ## Triage
 
-The structural exclusion addresses the single pair $(30,5)$ in Problem 2. It applies without a host connectedness assumption. The five-cube construction realizes degree five at order $32$. [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Matching proof](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveMatching.md)
+The Lean theorem addresses the single pair $(30,5)$ and applies without a host connectedness assumption. The five-cube construction realizes degree five at order $32$. He also treats $(30,6)$ and $(31,6)$ and obtains the minimum host order $32$. [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Matching proof](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveMatching.md) · [He, Theorems 1–2](https://doi.org/10.5281/zenodo.24765786)
 
 ## ASSUMED-UNVERIFIED
 
-Historical priority of the structural argument beyond the cited sources remains unverified. [Preregistration #43566](https://github.com/the-omega-institute/trureturing/issues/43566)
+Whether a structural proof of this exclusion predates He’s v1.0 is unverified. [He, Theorem 2](https://doi.org/10.5281/zenodo.24765786)

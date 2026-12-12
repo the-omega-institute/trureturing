@@ -24,6 +24,11 @@ internal sealed class FokamSouopBitjokaDesarguesDegreeFiveQuotientDocument : ISc
                         + "neighbors of each full fiber are single fibers, with occupants exactly the external neighbors "
                         + "of its assigned endpoints. Each single fiber has at most three full neighbors. These "
                         + "conditions imply a contradiction.")),
+                    Paragraph(Text("He, Theorem 2, Section 3.1 (DOI 10.5281/zenodo.24765786), uses the same "
+                        + "quotient and difference multiplicities. For the five-edge case with even counts, "
+                        + "He rules out a four-cycle among the mixed-step neighbors. The proof here uses "
+                        + "a difference of two mixed steps with odd multiplicity. For six full fibers, He "
+                        + "uses closure under mixed steps and the proof here uses parity modulo three.")),
                     Paragraph(Text("The twenty vertices require at least five full fibers. Disjoint events of twenty "
                         + "among the 120 permutations of the five points bound a compatible matching by six edges. "
                         + "For five edges, the missing left pairs form a five-cycle or a triangle with two leaves at one vertex. "
