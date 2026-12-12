@@ -8,7 +8,7 @@ internal sealed class HKPOpenProblem3Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/HKPOpenProblem3.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/huczynskaklawuhnpaterson2025intersection");
+        LibraryNoteRef.Create("D5/L/ProjectiveGeometry/huczynskaklawuhnpaterson2025intersection");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The mean non-hitting index has asymptotic constant 2/e under both uniform sampling laws in Open problem 3.",
