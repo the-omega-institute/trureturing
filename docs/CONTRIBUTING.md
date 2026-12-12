@@ -538,6 +538,8 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.F
 
 After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
 
+To refresh the Git option tables used by SL-030, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE` with `TREE` set to the rule's source checkout. To compare the checked-in C# table with this machine's Git, run `mise -C Meta/git-option-tables exec http:trureturing-git-option-tables -- /usr/bin/env -C "$PWD" trureturing-git-option-tables --repository TREE --check`. A difference prints a unified diff and exits with status 1.
+
 ### Choose focused checks
 
 Use `make help` for host commands and `make tools-help` for the pinned tools
