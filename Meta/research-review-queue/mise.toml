@@ -1,0 +1,17 @@
+# Source c0fa9eb07b5951ca3a78d07bdc68983e25139032
+[tools."http:trureturing-review-queue"]
+version = "0.1.0-alpha.1.pr.314"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-review-queue".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/review-queue-v0.1.0-alpha.1.pr.314/trureturing-review-queue-macos-aarch64.tar.gz"
+checksum = "sha256:7851cc1b631a6aa0738fd7dfaa792138b7d76b43608444bc1ba826230894b42b"
+
+[tools."http:trureturing-review-queue".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/review-queue-v0.1.0-alpha.1.pr.314/trureturing-review-queue-linux-aarch64.tar.gz"
+checksum = "sha256:d822698eb303af99d617d011ca9372ee9c6fbc6cd984bffefe0c4f40677cf705"
+
+[tools."http:trureturing-review-queue".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/review-queue-v0.1.0-alpha.1.pr.314/trureturing-review-queue-linux-x86_64.tar.gz"
+checksum = "sha256:877e04fdb8b9d12b1ad042393dd560835ac37f474a94e542f8b5ce34ca997f98"
