@@ -17,14 +17,9 @@ internal sealed class CauchyCornerTailCorrectionDocument : IScribeDocumentDefini
             StatementSource.FromAuthor(Disp(Bound())),
             AssessedProvenance.FromRepo(),
             Blocks(
+                Paragraph(Text("The norm is the full sum of singular values.")),
                 Paragraph(Text(
-                    "The measure μ is Lebesgue measure on the real line. The kernel K is the "
-                    + "reciprocal of a − i(u + v) on the open rectangle (0, m) × (N, ∞) and is "
-                    + "zero elsewhere. The witnesses h and t certify its square integrability "
-                    + "and trace class for its integral operator on complex Lebesgue L². "
-                    + "The norm is the full sum of singular values.")),
-                Paragraph(Text(
-                    "Write z = u + ia and τ = √(a² + m²)/N. On the rectangle, approximate "
+                    "Write z = u + ia. On the rectangle, approximate "
                     + "the kernel i/(v + z) by i/v − iz/v². The residual R satisfies "
                     + "R + zR/v = iz²/v³, with all kernels extended by zero. The supported "
                     + "multipliers on the output and input have operator norms with product "
@@ -42,10 +37,10 @@ internal sealed class CauchyCornerTailCorrectionDocument : IScribeDocumentDefini
                     + "nonnegative values before squaring is at least one, so the normalized "
                     + "rank-two discrepancy is at most τ²/3.")),
                 Paragraph(Text(
-                    "The exact half-line convergence identity identifies this tail integral "
-                    + "operator with the positive half-line operator minus its input truncation "
-                    + "at N. Equality of the integral operators gives equality in the trace "
-                    + "class subtype, since witness proofs are irrelevant.")),
+                    "The identity in `CauchyCornerRectangle.cauchy_corner_half_line_convergence` "
+                    + "identifies this tail integral operator with the positive half-line operator "
+                    + "minus its input truncation at N. Equality of the integral operators "
+                    + "gives equality in the trace class subtype, since witness proofs are irrelevant.")),
                 Paragraph(Text(
                     "The closed-form expansion is developed in "
                     + "https://github.com/the-omega-institute/trureturing-books/issues/10057#issuecomment-7651954674 "
@@ -65,23 +60,41 @@ internal sealed class CauchyCornerTailCorrectionDocument : IScribeDocumentDefini
         var a = F.Id("a");
         var m = F.Id("m");
         var cutoff = F.Id("N");
+        var u = F.Id("u");
+        var v = F.Id("v");
+        var kernel = F.Id("K");
         var h = F.Id("h");
+        var op = F.Id("T");
         var t = F.Id("t");
         var reals = Seq(Mathbb, Grp(F.Id("R")));
-        var kernel = Call("tailKernel", a, m, Call("Ioi", cutoff));
-        var op = Call("integralKernelOp", Mu, kernel, h);
+        var let = Seq(Operatorname, Grp(F.Id("let")), Sp);
+        var nextRow = Seq(RowBreak, Grp());
+        var support = Seq(Open, D(0), Comma, Sp, m, Close, Sp, Times, Sp,
+            Open, cutoff, Comma, Sp, Infty, Close);
+        var indicator = new Formula.Subscript(Seq(Mathbf, Grp(D(1))), support);
+        var kernelValue = new Formula.Fraction(Seq(indicator, Open, u, Comma, Sp, v, Close),
+            Seq(a, Minus, F.Id("i"), Open, u, Plus, v, Close));
+        var space = Seq(Square(F.Id("L")), Open, reals, Comma, Sp, Mu, Comma, Sp,
+            Mathbb, Grp(F.Id("C")), Close);
         var energy = Seq(Square(a), Plus, Square(m));
+        var numerator = Multiply(new Formula.Fraction(D(4), D(3)), Seq(Open, energy, Close));
         var correction = Seq(Open, D(1), Minus,
             new Formula.Fraction(m, Multiply(D(6), cutoff)), Close);
         return Seq(
-            Forall, Sp, a, Comma, m, Comma, cutoff, Colon, reals, Comma, Sp,
-            D(0), Lt, a, Implies, Sp, D(0), Lt, m, Implies, Sp, D(0), Lt, cutoff, Implies, Sp,
-            new Formula.Fraction(Root(energy), cutoff), Le, new Formula.Fraction(D(1), D(2)), Implies, Sp,
-            Exists, Sp, h, Colon, Call("MemLp", kernel, D(2), Seq(Mu, Times, Mu)), Comma, Sp,
-            Exists, Sp, t, Colon, Call("IsTraceClass", op), Comma, Sp,
-            Call("abs", Seq(new Formula.Fraction(Call("traceNorm", op, t),
-                Root(new Formula.Fraction(m, cutoff))), Minus, correction)),
-            Le, Multiply(new Formula.Fraction(D(4), D(3)),
-                new Formula.Fraction(energy, Square(cutoff))));
+            Begin, Grp(F.Id("gathered")),
+            let, Mu, Colon, Eq, F.Text, Grp(F.Id("Lebesgue"), Sp, F.Id("measure"), Sp, F.Id("on"), Sp),
+            reals, Comma, nextRow,
+            Forall, Sp, a, Comma, Sp, m, Comma, Sp, cutoff, Colon, reals, Comma, nextRow,
+            let, Tau, Colon, Eq, new Formula.Fraction(Root(energy), cutoff), Comma, nextRow,
+            Open, D(0), Lt, a, Sp, Land, Sp, D(0), Lt, m, Sp, Land, Sp, D(0), Lt, cutoff,
+            Sp, Land, Sp, Tau, Le, new Formula.Fraction(D(1), D(2)), Close, Implies, nextRow,
+            let, Call("K", u, v), Colon, Eq, kernelValue, Comma, nextRow,
+            Exists, Sp, h, Colon, Call("MemLp", kernel, D(2), Seq(Mu, Sp, Times, Sp, Mu)), Comma, nextRow,
+            let, op, Colon, Eq, Call("integralKernelOp", Mu, kernel, h),
+            F.Text, Grp(Sp, F.Id("on"), Sp), space, Comma, nextRow,
+            Exists, Sp, t, Colon, Call("IsTraceClass", op), Comma, nextRow,
+            Bar, new Formula.Fraction(Call("traceNorm", op, t), Root(new Formula.Fraction(m, cutoff))),
+            Minus, correction, Bar, Le, new Formula.Fraction(numerator, Square(cutoff)),
+            End, Grp(F.Id("gathered")));
     }
 }
