@@ -20,7 +20,7 @@ $$\forall n \in \mathbb{N},\ \forall t \in {\{0,1\}},\ 5\leq n \Rightarrow \oper
 
 *Commentary.*
 
-This is the k = 3 case of Question 9.3. The Boolean seam parameter is false for the circular ladder (t = 0) and true for the Möbius ladder (t = 1). The result holds for both seams at every n ≥ 5, regardless of bipartiteness. Delivery issue #43649.
+This is the k = 3 case of Question 9.3. The Boolean seam parameter is false for the circular ladder (t = 0) and true for the Möbius ladder (t = 1). The result holds for both seams at every n ≥ 5, regardless of bipartiteness.
 
 The vertices are the two physical rows a and b in columns 0 through n − 1. The facets are complements of triples that induce a disconnected subgraph. On three vertices this means that the triple induces at most one edge. The Lean model records the nonempty subfaces. Pure shellability of rank 2n − 3 gives a nonempty finite enumeration of all facets with exactly 2n − 3 vertices each.
 
