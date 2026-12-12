@@ -227,6 +227,28 @@ def ProjectedBoundaryHasBlockForm (c : ℕ) : Prop := by
 
 variable {n : ℕ} [NeZero n] [LinearOrder (Vertex n)] {twisted : Bool} {hn : 5 ≤ n}
 
+private theorem fourDeletionProjectedCokernel_free_finrank
+    (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
+    let K := fourDeletionCutComplex twisted hn
+    let B := fourDeletionTreeTriangleComplex T
+    Module.Free ℤ (ProjectedCokernel K B) ∧
+      Module.finrank ℤ (ProjectedCokernel K B) = (by
+        classical
+        exact if Allowed n twisted then 1 else 0) := by
+  classical
+  let K := fourDeletionCutComplex twisted hn
+  let B := fourDeletionTreeTriangleComplex T
+  change Module.Free ℤ (ProjectedCokernel K B) ∧
+    Module.finrank ℤ (ProjectedCokernel K B) = (if Allowed n twisted then 1 else 0)
+  by_cases h : Allowed n twisted
+  · let e := (projectedCokernelEquiv K B).trans (fourDeletionCokernelEquivInt h T hT hsub)
+    exact ⟨Module.Free.of_equiv e.symm, by simpa [h] using e.finrank_eq⟩
+  · let e : ProjectedCokernel K B ≃ₗ[ℤ] (PUnit : Type) :=
+      (projectedCokernelEquiv K B).trans (fourDeletionCokernelEquivZero h T hT hsub)
+    exact ⟨Module.Free.of_equiv e.symm,
+      e.finrank_eq.trans (by simp [h, Module.finrank_eq_zero_of_subsingleton])⟩
+
 /-- The matrix on four-faces and surviving triangles admits an integral change
 of basis to an identity block. The zero-row block has one row on the even seam
 and zero rows on the odd seam. -/
@@ -239,15 +261,7 @@ theorem fourDeletionProjectedNormalForm (T : SimpleGraph (Vertex n)) (hT : T.IsT
   classical
   let K := fourDeletionCutComplex twisted hn
   let B := fourDeletionTreeTriangleComplex T
-  have hcoker : Module.Free ℤ (ProjectedCokernel K B) ∧
-      Module.finrank ℤ (ProjectedCokernel K B) = (if Allowed n twisted then 1 else 0) := by
-    by_cases h : Allowed n twisted
-    · let e := (projectedCokernelEquiv K B).trans (fourDeletionCokernelEquivInt h T hT hsub)
-      exact ⟨Module.Free.of_equiv e.symm, by simpa [h] using e.finrank_eq⟩
-    · let e : ProjectedCokernel K B ≃ₗ[ℤ] (PUnit : Type) :=
-        (projectedCokernelEquiv K B).trans (fourDeletionCokernelEquivZero h T hT hsub)
-      exact ⟨Module.Free.of_equiv e.symm,
-        e.finrank_eq.trans (by simp [h, Module.finrank_eq_zero_of_subsingleton])⟩
+  have hcoker := fourDeletionProjectedCokernel_free_finrank T hT hsub
   have hfree : Module.Free ℤ (ProjectedCokernel K B) := hcoker.1
   have hc : @Module.finrank ℤ (ProjectedCokernel K B) _ _
       (Submodule.Quotient.module (LinearMap.range (projectedBoundary K B))) =
@@ -257,5 +271,283 @@ theorem fourDeletionProjectedNormalForm (T : SimpleGraph (Vertex n)) (hT : T.IsT
   let _ : DecidableEq (Face K 3) := Classical.decEq _
   exact D5.S3.LinearAlgebra.IntegralSplit.exists_block_matrix
     (projectedBoundary K B) (fourFaceBasis K) (survivingTriangleBasis K B)
+
+section PaperCounts
+
+variable {W : Type} [DecidableEq W]
+
+/-- The graph induced on a vertex set. -/
+private abbrev inducedOn (G : SimpleGraph W) (s : Finset W) :=
+  G.induce (s : Set W)
+
+/-- The paper's 2-connected vertex sets have at least three vertices and
+remain connected when any one vertex is removed. -/
+private def twoConnectedSet (G : SimpleGraph W) (s : Finset W) : Prop :=
+  3 ≤ s.card ∧ (inducedOn G s).Connected ∧
+    ∀ x ∈ s, (inducedOn G (s.erase x)).Connected
+
+/-- The count `c_k(G)` in equation (1.1) of Agarwal, Basak, Dubey and Ghosh. -/
+def connectedVertexSetCount [Finite W] (G : SimpleGraph W) (k : ℕ) : ℕ :=
+  Nat.card {s : Finset W // s.card = k ∧ (inducedOn G s).Connected}
+
+/-- The count `b_j(G)` in equation (1.1), where `j = k + 1`. -/
+def twoConnectedVertexSetCount [Finite W] (G : SimpleGraph W) (j : ℕ) : ℕ :=
+  Nat.card {s : Finset W // s.card = j ∧ twoConnectedSet G s}
+
+/-- The signed expression in equation (1.1) of arXiv:2612.16996v1. -/
+def paperBeta [Fintype W] (G : SimpleGraph W) (k : ℕ) : ℤ :=
+  ((Fintype.card W - 1).choose (k - 1) : ℤ) -
+    connectedVertexSetCount G k + twoConnectedVertexSetCount G (k + 1)
+
+private theorem connected_inducedOn_of_erase (G : SimpleGraph W) (s : Finset W)
+    (hs : 3 ≤ s.card) (h : ∀ x ∈ s, (inducedOn G (s.erase x)).Connected) :
+    (inducedOn G s).Connected := by
+  have hne : s.Nonempty := Finset.card_pos.mp (by omega)
+  refine (SimpleGraph.connected_iff _).mpr ⟨?_, ⟨⟨hne.choose, hne.choose_spec⟩⟩⟩
+  intro u v
+  have hpair : ({u.val, v.val} : Finset W).card ≤ 2 := by
+    exact (Finset.card_insert_le _ _).trans (by simp)
+  obtain ⟨x, hx, huv⟩ := Finset.exists_mem_notMem_of_card_lt_card
+    (show ({u.val, v.val} : Finset W).card < s.card by omega)
+  have hu : u.val ∈ s.erase x := Finset.mem_erase.mpr
+    ⟨fun he => huv (by simp [he]), u.property⟩
+  have hv : v.val ∈ s.erase x := Finset.mem_erase.mpr
+    ⟨fun he => huv (by simp [he]), v.property⟩
+  let e := G.induceHomOfLE (show (↑(s.erase x) : Set W) ⊆ ↑s from Finset.erase_subset _ _)
+  exact (h x hx).preconnected ⟨u.val, hu⟩ ⟨v.val, hv⟩ |>.map e.toHom
+
+private theorem card_complement_partition [Fintype W] (a : ℕ)
+    (ha : a ≤ Fintype.card W) (p q : Finset W → Prop)
+    (h : ∀ s, s.card = a → (p s ↔ ¬ q sᶜ)) :
+    Nat.card {s : Finset W // p s ∧ s.card = a} +
+      Nat.card {s : Finset W // s.card = Fintype.card W - a ∧ q s} =
+      (Fintype.card W).choose a := by
+  classical
+  let A := {d : Finset W // d.card = a}
+  let P (d : A) := p d.val
+  let left : {s : Finset W // p s ∧ s.card = a} ≃ {d : A // P d} :=
+    { toFun := fun s => ⟨⟨s.val, s.property.2⟩, s.property.1⟩
+      invFun := fun d => ⟨d.val.val, d.property, d.val.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  let right : {s : Finset W // s.card = Fintype.card W - a ∧ q s} ≃ {d : A // ¬ P d} :=
+    { toFun := fun s => by
+        have hc : s.valᶜ.card = a := by
+          rw [Finset.card_compl, s.property.1]
+          omega
+        exact ⟨⟨s.valᶜ, hc⟩, fun hp => (h _ hc).mp hp (by simpa using s.property.2)⟩
+      invFun := fun d => ⟨d.val.valᶜ, by rw [Finset.card_compl, d.val.property],
+        Classical.not_not.mp (fun hq => d.property ((h _ d.val.property).mpr hq))⟩
+      left_inv := fun s => Subtype.ext (compl_compl s.val)
+      right_inv := fun d => Subtype.ext (Subtype.ext (compl_compl d.val.val)) }
+  rw [Nat.card_congr left, Nat.card_congr right, ← Nat.card_sum,
+    Nat.card_congr (Equiv.sumCompl P)]
+  let e : A ≃ ↥((Finset.univ : Finset W).powersetCard a) :=
+    Equiv.subtypeEquivRight (fun s => by simp [Finset.mem_powersetCard])
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_powersetCard,
+    Finset.card_univ]
+
+end PaperCounts
+
+omit [NeZero n] [LinearOrder (Vertex n)] in
+private theorem vertex_card : Fintype.card (Vertex n) = 2 * n := by
+  simp [Vertex, Nat.mul_comm]
+
+omit [LinearOrder (Vertex n)] in
+private theorem survivor_connected_compl (d : Finset (Vertex n)) :
+    (rowSurvivorGraph twisted (by omega : 2 ≤ n) d).Connected ↔
+      (inducedOn (rowGraph n twisted (by omega : 2 ≤ n)) dᶜ).Connected := by
+  let e : rowSurvivorGraph twisted (by omega : 2 ≤ n) d ≃g
+      inducedOn (rowGraph n twisted (by omega : 2 ≤ n)) dᶜ :=
+    { toEquiv := Equiv.subtypeEquivRight (fun _ => Finset.mem_compl.symm)
+      map_rel_iff' := Iff.rfl }
+  exact e.connected_iff
+
+omit [LinearOrder (Vertex n)] in
+private theorem four_face_iff_disconnected (d : Finset (Vertex n)) (hd : d.card = 4) :
+    d ∈ fourDeletionCutComplex twisted hn ↔
+      ¬ (rowSurvivorGraph twisted (by omega : 2 ≤ n) d).Connected := by
+  constructor
+  · rintro ⟨_, s, hs, hc, hds⟩
+    rwa [Finset.eq_of_subset_of_card_le hds (hd.trans hs.symm).ge]
+  · exact fun h => ⟨Finset.card_pos.mp (by omega), d, hd, h, Finset.Subset.rfl⟩
+
+omit [LinearOrder (Vertex n)] in
+private theorem triangle_face_iff_not_twoConnected (s : Finset (Vertex n)) (hs : s.card = 3) :
+    s ∈ fourDeletionCutComplex twisted hn ↔
+      ¬ twoConnectedSet (rowGraph n twisted (by omega : 2 ≤ n)) sᶜ := by
+  classical
+  let G := rowGraph n twisted (by omega : 2 ≤ n)
+  have hc : 3 ≤ sᶜ.card := by rw [Finset.card_compl, vertex_card, hs]; omega
+  have herase (x : Vertex n) :
+      (rowSurvivorGraph twisted (by omega : 2 ≤ n) (insert x s)).Connected ↔
+        (inducedOn G (sᶜ.erase x)).Connected := by
+    rw [survivor_connected_compl (hn := hn), Finset.compl_insert]
+  constructor
+  · rintro ⟨_, d, hd, hdis, hsd⟩ htwo
+    obtain ⟨x, hxd, hxs⟩ :=
+      Finset.exists_mem_notMem_of_card_lt_card (show s.card < d.card by omega)
+    have he : insert x s = d := Finset.eq_of_subset_of_card_le
+      (Finset.insert_subset_iff.mpr ⟨hxd, hsd⟩) (by
+        rw [Finset.card_insert_of_notMem hxs, hs, hd])
+    exact hdis (he ▸ (herase x).mpr (htwo.2.2 x (Finset.mem_compl.mpr hxs)))
+  · intro h
+    by_contra hface
+    have hall : ∀ x ∈ sᶜ, (inducedOn G (sᶜ.erase x)).Connected := by
+      intro x hx
+      by_contra hd
+      have hxs := Finset.mem_compl.mp hx
+      exact hface ⟨Finset.card_pos.mp (by omega), insert x s,
+        by rw [Finset.card_insert_of_notMem hxs, hs], fun hh => hd ((herase x).mp hh),
+        Finset.subset_insert _ _⟩
+    exact h ⟨hc, connected_inducedOn_of_erase G sᶜ hc hall, hall⟩
+
+omit [LinearOrder (Vertex n)] in
+private theorem fourFace_card_eq_facets :
+    Fintype.card (Face (fourDeletionCutComplex twisted hn) 3) =
+      Nat.card {d : Finset (Vertex n) // Maximal (· ∈ fourDeletionCutComplex twisted hn) d} := by
+  rw [← Nat.card_eq_fintype_card]
+  apply Nat.card_congr
+  apply Equiv.subtypeEquivRight
+  intro d
+  rw [fourDeletionCutComplex_facet_iff]
+  change (d ∈ fourDeletionCutComplex twisted hn ∧ d.card = 4) ↔ _
+  constructor
+  · rintro ⟨hface, hcard⟩
+    exact ⟨hcard, (row_not_connected_iff_fourDeletionPattern twisted hn hcard).mp
+      ((four_face_iff_disconnected (hn := hn) d hcard).mp hface)⟩
+  · rintro ⟨hcard, hpattern⟩
+    exact ⟨(four_face_iff_disconnected (hn := hn) d hcard).mpr
+      ((row_not_connected_iff_fourDeletionPattern twisted hn hcard).mpr hpattern), hcard⟩
+
+omit [LinearOrder (Vertex n)] in
+/-- Four-faces are exactly the facets. Their complements partition the
+sets of size `2n - 4` with the connected sets counted by `c_{2n-4}`. -/
+theorem fourDeletionFacetCount :
+    Nat.card {d : Finset (Vertex n) // Maximal (· ∈ fourDeletionCutComplex twisted hn) d} +
+      connectedVertexSetCount (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 4) =
+      (2 * n).choose 4 := by
+  rw [← fourFace_card_eq_facets (twisted := twisted) (hn := hn)]
+  have h := card_complement_partition 4 (show 4 ≤ Fintype.card (Vertex n) by
+    rw [vertex_card]; omega)
+    (· ∈ fourDeletionCutComplex twisted hn)
+    (fun s => (inducedOn (rowGraph n twisted (by omega : 2 ≤ n)) s).Connected)
+    (fun d hd => (four_face_iff_disconnected (hn := hn) d hd).trans
+      (not_congr (survivor_connected_compl (hn := hn) d)))
+  rw [vertex_card] at h
+  simpa only [← Nat.card_eq_fintype_card, connectedVertexSetCount, vertex_card] using h
+
+omit [LinearOrder (Vertex n)] in
+private theorem fourDeletionTriangleCount :
+    Fintype.card (Face (fourDeletionCutComplex twisted hn) 2) +
+      twoConnectedVertexSetCount (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 3) =
+      (2 * n).choose 3 := by
+  have h := card_complement_partition 3 (show 3 ≤ Fintype.card (Vertex n) by
+    rw [vertex_card]; omega)
+    (· ∈ fourDeletionCutComplex twisted hn)
+    (twoConnectedSet (rowGraph n twisted (by omega : 2 ≤ n)))
+    (triangle_face_iff_not_twoConnected (hn := hn))
+  rw [vertex_card] at h
+  simpa only [← Nat.card_eq_fintype_card, twoConnectedVertexSetCount, vertex_card] using h
+
+/-- The surviving rows together with the paper's 2-connected sets use up
+exactly `choose (2n - 1) 3` indices. -/
+theorem fourDeletionSurvivingTriangleCount (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
+    Fintype.card (SurvivingTriangle (fourDeletionCutComplex twisted hn)
+      (fourDeletionTreeTriangleComplex T)) +
+      twoConnectedVertexSetCount (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 3) =
+      (2 * n - 1).choose 3 := by
+  classical
+  let K := fourDeletionCutComplex twisted hn
+  let B := fourDeletionTreeTriangleComplex T
+  have hle : B ≤ K := fourDeletionTreeTriangleComplex_le twisted hn T hsub
+  let eLeft : Face B 2 ≃ {s : Face K 2 // s.val ∈ B} :=
+    { toFun := fun s => ⟨⟨s.val, hle s.property.1, s.property.2⟩, s.property.1⟩
+      invFun := fun s => ⟨s.val.val, s.property, s.val.property.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  let eRight : SurvivingTriangle K B ≃ {s : Face K 2 // s.val ∉ B} :=
+    { toFun := fun s => ⟨⟨s.val, s.property.1, s.property.2.1⟩, s.property.2.2⟩
+      invFun := fun s => ⟨s.val.val, s.val.property.1, s.val.property.2, s.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  have hp := Fintype.card_congr
+    ((Equiv.sumCongr eLeft eRight).trans (Equiv.sumCompl (fun s : Face K 2 => s.val ∈ B)))
+  rw [Fintype.card_sum, fourDeletionTreeTriangle_card T hT] at hp
+  have ht := fourDeletionTriangleCount (twisted := twisted) (hn := hn)
+  have hPascal : (2 * n).choose 3 = (2 * n - 1).choose 2 + (2 * n - 1).choose 3 := by
+    conv_lhs => rw [show 2 * n = (2 * n - 1) + 1 by omega, Nat.choose_succ_succ']
+  change _ = Fintype.card (Face K 2) at hp
+  change Fintype.card (Face K 2) + _ = _ at ht
+  change Fintype.card (SurvivingTriangle K B) + _ = _
+  omega
+
+/-- The signed column count minus the surviving-row count is the paper's
+`β_{2n-4}` for either ladder. -/
+theorem fourDeletionFacetSubSurvivingTriangle_eq_beta (T : SimpleGraph (Vertex n))
+    (hT : T.IsTree) (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
+    (Nat.card {d : Finset (Vertex n) //
+      Maximal (· ∈ fourDeletionCutComplex twisted hn) d} : ℤ) -
+      Fintype.card (SurvivingTriangle (fourDeletionCutComplex twisted hn)
+        (fourDeletionTreeTriangleComplex T)) =
+      paperBeta (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 4) := by
+  have hf := fourDeletionFacetCount (twisted := twisted) (hn := hn)
+  have ht := fourDeletionSurvivingTriangleCount T hT hsub
+  have hPascal : (2 * n).choose 4 = (2 * n - 1).choose 3 + (2 * n - 1).choose 4 := by
+    conv_lhs => rw [show 2 * n = (2 * n - 1) + 1 by omega, Nat.choose_succ_succ']
+  have hs : (2 * n - 1).choose (2 * n - 4 - 1) = (2 * n - 1).choose 4 := by
+    rw [show 2 * n - 4 - 1 = 2 * n - 1 - 4 by omega, Nat.choose_symm (by omega)]
+  unfold paperBeta
+  rw [vertex_card, hs, show 2 * n - 4 + 1 = 2 * n - 3 by omega]
+  omega
+
+/-- The normal form has one zero row on the bipartite seam and none on the
+other seam. The zero columns number the paper's beta plus the zero rows. -/
+theorem fourDeletionProjectedBlockCounts (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
+    let K := fourDeletionCutComplex twisted hn
+    let B := fourDeletionTreeTriangleComplex T
+    let f := projectedBoundary K B
+    let c : ℕ := by
+      classical
+      exact if Allowed n twisted then 1 else 0
+    let r := @Module.finrank ℤ _ _ _ (LinearMap.range f).module
+    let k := @Module.finrank ℤ _ _ _ (LinearMap.ker f).module
+    Module.finrank ℤ (ProjectedCokernel K B) = c ∧
+      r = Fintype.card (SurvivingTriangle K B) - c ∧
+      (k : ℤ) =
+        paperBeta (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 4) + c := by
+  classical
+  let K := fourDeletionCutComplex twisted hn
+  let B := fourDeletionTreeTriangleComplex T
+  let f := projectedBoundary K B
+  let c : ℕ := if Allowed n twisted then 1 else 0
+  let r := @Module.finrank ℤ _ _ _ (LinearMap.range f).module
+  let k := @Module.finrank ℤ _ _ _ (LinearMap.ker f).module
+  have hc : Module.finrank ℤ (ProjectedCokernel K B) = c :=
+    (fourDeletionProjectedCokernel_free_finrank T hT hsub).2
+  let _ := Module.Finite.of_basis (fourFaceBasis K)
+  let _ := Module.Finite.of_basis (survivingTriangleBasis K B)
+  have hsource : Module.finrank ℤ (orderedGroup K 3) = Fintype.card (Face K 3) :=
+    Module.finrank_eq_card_basis (fourFaceBasis K)
+  have htarget : Module.finrank ℤ (orderedGroup K 2 ⧸ faceSpan K B 2) =
+      Fintype.card (SurvivingTriangle K B) :=
+    Module.finrank_eq_card_basis (survivingTriangleBasis K B)
+  have hcols : r + k = Fintype.card (Face K 3) :=
+    f.finrank_range_add_finrank_ker.trans hsource
+  have hrows : c + r =
+      Fintype.card (SurvivingTriangle K B) := by
+    have h := (LinearMap.range f).finrank_quotient_add_finrank
+    change Module.finrank ℤ (ProjectedCokernel K B) + _ = _ at h
+    rwa [hc, htarget] at h
+  have hβ : (Fintype.card (Face K 3) : ℤ) - Fintype.card (SurvivingTriangle K B) =
+      paperBeta (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 4) :=
+    by
+      rw [fourFace_card_eq_facets (twisted := twisted) (hn := hn)]
+      exact fourDeletionFacetSubSurvivingTriangle_eq_beta T hT hsub
+  change Module.finrank ℤ (ProjectedCokernel K B) = c ∧
+    r = Fintype.card (SurvivingTriangle K B) - c ∧ (k : ℤ) = _ + c
+  refine ⟨hc, ?_, ?_⟩ <;> omega
 
 end BipartiteLadder.FourDeletionCokernel

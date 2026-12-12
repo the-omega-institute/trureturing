@@ -27,6 +27,18 @@ internal sealed class FourDeletionBoundaryMatrixDocument : IScribeDocumentDefini
                 DescribeRole.Definition),
             Node("blocks", "fourDeletionProjectedNormalForm", "Integral block form",
                 "The odd seam has zero cokernel and the even seam has cokernel isomorphic to the integers. Integral splitting in the four-face and surviving triangle bases gives invertible row and column changes to an identity block. The remaining zero rows number zero on the odd seam and one on the even seam.",
+                DescribeRole.Theorem),
+            Node("facets", "fourDeletionFacetCount", "Count of cut facets",
+                "The complement of a four-face is a disconnected set of size k = 2n − 4. The remaining complements are the connected sets counted by c_k in equation (1.1) of Agarwal, Basak, Dubey and Ghosh, arXiv:2612.16996v1.",
+                DescribeRole.Theorem),
+            Node("row-count", "fourDeletionSurvivingTriangleCount", "Count of surviving rows",
+                "The complement of a triangle face has size k + 1 and contains a disconnected k-set. For this size, all single-vertex deletions are connected exactly when the complement is 2-connected. The triangle count is therefore choose(2n, 3) minus b_(k+1). Removing choose(2n − 1, 2) ordered tree triangles leaves choose(2n − 1, 3) minus b_(k+1) rows.",
+                DescribeRole.Theorem),
+            Node("beta", "fourDeletionFacetSubSurvivingTriangle_eq_beta", "Difference of column and row counts",
+                "Pascal's identity and binomial symmetry give choose(2n − 1, k − 1) minus c_k plus b_(k+1) for the signed difference between the cut-facet count and the surviving-row count. This is the paper's beta for either seam.",
+                DescribeRole.Theorem),
+            Node("block-counts", "fourDeletionProjectedBlockCounts", "Sizes of the zero and identity blocks",
+                "Write delta for the zero-row count, which is one on the bipartite seam and zero on the other seam. The identity block has size equal to the surviving-row count minus delta. The zero-column count equals the paper's beta plus delta.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Node(string id, string declaration, string title, string text,
