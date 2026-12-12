@@ -123,7 +123,7 @@ theorem triangle_card (hn : 3 ≤ n) (v : Vertex n) : (triangle v).card = 3 := b
 There are always surviving vertices at the sizes considered here. -/
 def tripleCut (G : SimpleGraph (Vertex n)) : PreAbstractSimplicialComplex (Vertex n) where
   faces := {s | s.Nonempty ∧ ∃ d : Finset (Vertex n),
-    d.card = 3 ∧ ¬ (G.induce {v | v ∉ d}).Preconnected ∧ s ⊆ d}
+    d.card = 3 ∧ ¬ (G.induce {v | v ∉ d}).Connected ∧ s ⊆ d}
   isRelLowerSet_faces := by
     rintro s ⟨hs, d, hd, hdis, hsd⟩
     exact ⟨hs, fun _ hts ht => ⟨ht, d, hd, hdis, hts.trans hsd⟩⟩
@@ -153,7 +153,7 @@ theorem neighborhood_le_cut (hn : 3 ≤ n) : neighborhoodComplex n ≤ cutComple
   let b : {w | w ∉ triangle v} := ⟨(next v.1, v.2), hw⟩
   have hab : a ≠ b := fun he => next_ne (by omega) v.1
     (congrArg (fun x => x.val.1) he).symm
-  obtain ⟨x, hx⟩ := (h a b).nonempty_neighborSet_left hab
+  obtain ⟨x, hx⟩ := (h.preconnected a b).nonempty_neighborSet_left hab
   exact x.property (mem_triangle.mpr hx)
 
 private abbrev Survivor (d : Finset (Vertex n)) := {v : Vertex n // v ∉ d}
@@ -360,7 +360,13 @@ exactly its neighborhood complex, on the same vertex labels. -/
 theorem cut_eq_neighborhood (hn : 5 ≤ n) : cutComplex n = neighborhoodComplex n := by
   apply le_antisymm _ (neighborhood_le_cut (by omega))
   rintro s ⟨hs, d, hd, hdis, hsub⟩
-  obtain ⟨v, rfl⟩ := disconnecting_triple hn hd hdis
+  have hcount : d.card < (Finset.univ : Finset (Vertex n)).card := by
+    simp only [hd, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
+    omega
+  obtain ⟨w, _, hw⟩ := Finset.exists_mem_notMem_of_card_lt_card hcount
+  have hpre : ¬ (survivors d).Preconnected := fun hp =>
+    hdis ((SimpleGraph.connected_iff _).mpr ⟨hp, ⟨⟨w, hw⟩⟩⟩)
+  obtain ⟨v, rfl⟩ := disconnecting_triple hn hd hpre
   exact ⟨hs, v, hsub⟩
 
 end BipartiteLadder

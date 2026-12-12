@@ -140,10 +140,7 @@ theorem map_mem_tripleCut_iff {G H : SimpleGraph (Vertex n)} (e : G ≃g H)
     have f' := f.induce (mapped_survivors_bijOn f d)
     refine ⟨ht.map, d.map f.toEquiv.toEmbedding, by simpa using hd, ?_,
       Finset.map_subset_map.mpr hsub⟩
-    intro hc
-    apply hdis
-    intro a b
-    exact f'.reachable_iff.mp (hc (f' a) (f' b))
+    exact fun hc => hdis (f'.connected_iff.mpr hc)
   refine ⟨fun h => ?_, forward e s⟩
   have hr := forward e.symm (s.map e.toEquiv.toEmbedding) h
   simpa [Finset.map_map] using hr
