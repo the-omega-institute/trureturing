@@ -48,7 +48,7 @@ internal sealed class MatchedRecordedHistoryDocument : IScribeDocumentDefinition
                         + "the trace pairing with this matrix gives the same unnormalized recorded-event "
                         + "weight in both charts. In the compatible finite Bell histories of "
                         + "Experiments PRs 3440 and 3449, use the fixed unrotated singlet branch on "
-                        + "accepted input |0+〉. Read the sharp singlet projector on the aligned "
+                        + "accepted input |0+⟩. Read the sharp singlet projector on the aligned "
                         + "retained pair with identity on the spectators. The joint singlet-and-click "
                         + "weight is 1/4 in either release order. "
                         + "A native application requires the actual regional embeddings, preparation, "

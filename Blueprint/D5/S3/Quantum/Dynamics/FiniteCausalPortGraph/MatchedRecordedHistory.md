@@ -26,7 +26,7 @@ Let the initial lower cut lie inside a finite terminal lower cut. For each logic
 
 The finite lower-set inclusion gives a legal execution. The matched-instrument criterion produces a common logical branch at each edge. The frame restriction identity threads that branch through every execution. The left graph's typed schedule independence equates the left outputs. Multiplying each terminal encoding by the adjoint and the frame cancels its isometry and identifies the logical matrices. The right outputs then use the same matrix.
 
-For terminal effects with the same pullback to the common logical frame, the trace pairing with this matrix gives the same unnormalized recorded-event weight in both charts. In the compatible finite Bell histories of Experiments PRs 3440 and 3449, use the fixed unrotated singlet branch on accepted input |0+〉. Read the sharp singlet projector on the aligned retained pair with identity on the spectators. The joint singlet-and-click weight is 1/4 in either release order. A native application requires the actual regional embeddings, preparation, complete instruments and effect comparison.
+For terminal effects with the same pullback to the common logical frame, the trace pairing with this matrix gives the same unnormalized recorded-event weight in both charts. In the compatible finite Bell histories of Experiments PRs 3440 and 3449, use the fixed unrotated singlet branch on accepted input |0+⟩. Read the sharp singlet projector on the aligned retained pair with identity on the spectators. The joint singlet-and-click weight is 1/4 in either release order. A native application requires the actual regional embeddings, preparation, complete instruments and effect comparison.
 
 ## References
 
