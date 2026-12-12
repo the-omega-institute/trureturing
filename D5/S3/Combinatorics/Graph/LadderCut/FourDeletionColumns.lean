@@ -271,4 +271,68 @@ theorem column_reachable_iff_interval_of_missing_boundary (twisted : Bool) (hn :
     | cons h _ ih => exact (edge _ _ h).trans ih
   exact (Nat.not_le.mpr hib) ((transport walk).mp hai)
 
+/-- With every column occupied, the ladder disconnects exactly when two
+distinct forward boundaries lose both rail edges. -/
+theorem row_not_connected_iff_two_missing_boundaries_of_all_occupied
+    (twisted : Bool) (hn : 2 ≤ n) (d : Finset (Vertex n))
+    (hocc : ∀ i, columnOccupied d i) :
+    ¬ (rowSurvivorGraph twisted hn d).Connected ↔
+      ∃ i j : Fin n, i ≠ j ∧ ¬ railJoined twisted hn d i ∧ ¬ railJoined twisted hn d j := by
+  classical
+  rw [row_connected_iff_column_connected]
+  let col (i : Fin n) : OccupiedColumn d := ⟨i, hocc i⟩
+  have coord_end (i : Fin n) : (i - next i).val + 1 = n := by
+    have hz : next (i - next i) = 0 := by rw [next_sub_origin, sub_self]
+    have h := next_index (i - next i)
+    rw [hz, Fin.val_zero] at h
+    omega
+  constructor
+  · intro hdis
+    by_contra hnopair
+    let cut : Fin n := if h : ∃ i, ¬ railJoined twisted hn d i then h.choose else 0
+    have hjoin (j : Fin n) (hj : j ≠ cut) : railJoined twisted hn d j := by
+      by_contra hnoj
+      have hsome : ∃ i, ¬ railJoined twisted hn d i := ⟨j, hnoj⟩
+      have hnoc : ¬ railJoined twisted hn d cut := by
+        simpa only [cut, dif_pos hsome] using hsome.choose_spec
+      exact hnopair ⟨j, cut, hj, hnoj, hnoc⟩
+    let origin := next cut
+    have interval (a b : OccupiedColumn d)
+        (hab : (a.val - origin).val ≤ (b.val - origin).val) :
+        (survivorColumnGraph twisted hn d).Reachable a b := by
+      apply column_reachable_of_interval twisted hn origin a b hab
+      intro j _ hj
+      apply hjoin
+      intro he
+      have he' : j = cut - origin := eq_sub_of_add_eq he
+      have ht := coord_end cut
+      have hb := (b.val - origin).isLt
+      change (cut - origin).val + 1 = n at ht
+      rw [he'] at hj
+      omega
+    apply hdis
+    refine (SimpleGraph.connected_iff _).mpr ⟨?_, ⟨col 0⟩⟩
+    intro a b
+    by_cases hab : (a.val - origin).val ≤ (b.val - origin).val
+    · exact interval a b hab
+    · exact (interval b a (by omega)).symm
+  · rintro ⟨i, j, hij, hi, hj⟩ hconn
+    let origin := next i
+    have hmissing : ¬ railJoined twisted hn d (prev origin) := by
+      simpa [origin, prev, next] using hi
+    have hreach := hconn.preconnected (col origin) (col i)
+    have hab : ((col origin).val - origin).val ≤ ((col i).val - origin).val := by
+      simp [col]
+    have hall := (column_reachable_iff_interval_of_missing_boundary
+      twisted hn origin hmissing (col origin) (col i) hab).mp hreach
+    have hjlt : (j - origin).val < ((col i).val - origin).val := by
+      change (j - origin).val < (i - origin).val
+      have hnval : (i - origin).val + 1 = n := coord_end i
+      have hjval := (j - origin).isLt
+      have hne : (j - origin).val ≠ (i - origin).val :=
+        fun h => hij (sub_left_injective (Fin.ext h)).symm
+      omega
+    have hzero : ((col origin).val - origin).val ≤ (j - origin).val := by simp [col]
+    exact hj (by simpa only [sub_add_cancel] using hall (j - origin) hzero hjlt)
+
 end BipartiteLadder
