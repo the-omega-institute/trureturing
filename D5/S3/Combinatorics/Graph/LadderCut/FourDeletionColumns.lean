@@ -491,4 +491,106 @@ theorem not_railJoined_iff_nonmatchingSurvivors (twisted : Bool) (hn : 3 ≤ n)
     subst v
     exact hne ((row_adj_next_iff twisted hn i _ _).mp hadj)
 
+private theorem next_sub_self_val (hn : 2 ≤ n) (i : Fin n) :
+    (next i - i).val = 1 := by
+  simp [next, add_comm i, Nat.mod_eq_of_lt (show 1 < n by omega)]
+
+private theorem prev_sub_self_val (i : Fin n) :
+    (prev i - i).val + 1 = n := by
+  have hzero : next (prev i - i) = 0 := by
+    rw [next_sub_origin, next_prev, sub_self]
+  have h := next_index (prev i - i)
+  rw [hzero, Fin.val_zero] at h
+  omega
+
+private theorem column_connected_of_adjacent_empty (twisted : Bool) (hn : 3 ≤ n)
+    {d : Finset (Vertex n)} (e : Fin n) (he : ¬ columnOccupied d e)
+    (hne : ¬ columnOccupied d (next e))
+    (hfull : ∀ i, i ≠ e → i ≠ next e → ∀ b : Bool, (i, b) ∉ d) :
+    (survivorColumnGraph twisted (by omega) d).Connected := by
+  let first : OccupiedColumn d := ⟨next (next e), false,
+    hfull _ (next_next_ne_self hn e) (next_ne (by omega) (next e)) false⟩
+  refine (SimpleGraph.connected_iff _).mpr ⟨?_, ⟨first⟩⟩
+  have lower (v : OccupiedColumn d) : 2 ≤ (v.val - e).val := by
+    have h₀ : (v.val - e).val ≠ 0 := by
+      intro h
+      have hz : v.val - e = 0 := Fin.ext (by simpa using h)
+      exact he (sub_eq_zero.mp hz ▸ v.property)
+    have h₁ : (v.val - e).val ≠ 1 := by
+      intro h
+      have hv : v.val - e = next e - e := Fin.ext (h.trans (next_sub_self_val (by omega) e).symm)
+      exact hne (sub_left_injective hv ▸ v.property)
+    omega
+  have full (j : Fin n) (hj : 2 ≤ j.val) : ∀ b : Bool, (j + e, b) ∉ d := by
+    apply hfull
+    · intro h
+      have hz : j = 0 := (eq_sub_of_add_eq h).trans (sub_self e)
+      rw [hz, Fin.val_zero] at hj
+      omega
+    · intro h
+      have hs := next_sub_self_val (by omega) e
+      rw [← eq_sub_of_add_eq h] at hs
+      omega
+  have interval (a b : OccupiedColumn d)
+      (hab : (a.val - e).val ≤ (b.val - e).val) :
+      (survivorColumnGraph twisted (by omega) d).Reachable a b := by
+    apply column_reachable_of_interval twisted (by omega) e a b hab
+    intro j haj hjb
+    have ha := lower a
+    have hb := (b.val - e).isLt
+    apply railJoined_of_full_left twisted hn (full j (by omega))
+    refine ⟨false, ?_⟩
+    rw [next_add_origin]
+    apply full
+    rw [next_val_of_step (by omega)]
+    omega
+  intro a b
+  by_cases hab : (a.val - e).val ≤ (b.val - e).val
+  · exact interval a b hab
+  · exact (interval b a (by omega)).symm
+
+/-- When the only deletions empty two distinct columns, disconnection is
+equivalent to the two empty columns being nonadjacent in the cyclic order. -/
+theorem row_not_connected_iff_nonadjacent_of_two_empty (twisted : Bool) (hn : 5 ≤ n)
+    {d : Finset (Vertex n)} {a b : Fin n} (hne : a ≠ b)
+    (ha : ¬ columnOccupied d a) (hb : ¬ columnOccupied d b)
+    (hfull : ∀ i, i ≠ a → i ≠ b → ∀ c : Bool, (i, c) ∉ d) :
+    ¬ (rowSurvivorGraph twisted (by omega) d).Connected ↔ next a ≠ b ∧ next b ≠ a := by
+  rw [row_connected_iff_column_connected]
+  constructor
+  · intro hdis
+    constructor
+    · intro h
+      subst b
+      exact hdis (column_connected_of_adjacent_empty twisted (by omega) a ha hb hfull)
+    · intro h
+      subst a
+      exact hdis (column_connected_of_adjacent_empty twisted (by omega) b hb ha
+        (fun i hi hj => hfull i hj hi))
+  · rintro ⟨hab, hba⟩ hconn
+    have hn₂ : 2 ≤ n := by omega
+    let first : OccupiedColumn d := ⟨next a, false, hfull _ (next_ne hn₂ a) hab false⟩
+    have hprev : prev a ≠ b := fun h => hba (h ▸ next_prev a)
+    let last : OccupiedColumn d := ⟨prev a, false, hfull _ (prev_ne hn₂ a) hprev false⟩
+    have hmissing : ¬ railJoined twisted hn₂ d (prev a) := by
+      rintro ⟨_, c, _, hc, _⟩
+      exact ha ⟨c, by simpa only [next_prev] using hc⟩
+    have hfirst : (first.val - a).val = 1 := next_sub_self_val hn₂ a
+    have hlast : (last.val - a).val + 1 = n := prev_sub_self_val a
+    have hall := (column_reachable_iff_interval_of_missing_boundary twisted hn₂ a
+      hmissing first last (by omega)).mp (hconn.preconnected first last)
+    have hlt : (b - a).val < (last.val - a).val := by
+      have hbound := (b - a).isLt
+      have hval : (b - a).val ≠ (last.val - a).val :=
+        fun h => hprev (sub_left_injective (Fin.ext h)).symm
+      omega
+    have hpos : 0 < (b - a).val := by
+      have hz : (b - a).val ≠ 0 :=
+        fun h => hne.symm (sub_eq_zero.mp (Fin.ext (by simpa using h)))
+      omega
+    have hlink := hall (b - a) (by omega) hlt
+    rw [sub_add_cancel] at hlink
+    obtain ⟨c, _, hc, _, _⟩ := hlink
+    exact hb ⟨c, hc⟩
+
 end BipartiteLadder
