@@ -195,11 +195,10 @@ private theorem carlemanSpectrum_abs_deriv_integral :
 On the full real line the bound is attained and agrees with the absolute derivative integral. -/
 theorem carlemanSpectrum_variation (s : Set ℝ) :
     eVariationOn carlemanSpectrum s ≤ ENNReal.ofReal (1 / 2) ∧
-      (s = univ → eVariationOn carlemanSpectrum s =
-        ENNReal.ofReal (∫ x : ℝ, |deriv carlemanSpectrum x|)) ∧
+      eVariationOn carlemanSpectrum univ =
+        ENNReal.ofReal (∫ x : ℝ, |deriv carlemanSpectrum x|) ∧
       (∫ x : ℝ, |deriv carlemanSpectrum x|) = 1 / 2 := by
   refine ⟨carlemanSpectrum_variation_le s, ?_, carlemanSpectrum_abs_deriv_integral⟩
-  rintro rfl
   rw [carlemanSpectrum_variation_univ, carlemanSpectrum_abs_deriv_integral]
 
 end D5.S3.Quantum.Analysis.Hankel

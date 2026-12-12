@@ -29,8 +29,8 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ s : Set ℝ,
     R.readout () () s ≤ ENNReal.ofReal (1 / 2) ∧
-      (s = univ → R.readout () () s =
-        ENNReal.ofReal (∫ x : ℝ, |deriv carlemanSpectrum x|)) ∧
+      R.readout () () univ =
+        ENNReal.ofReal (∫ x : ℝ, |deriv carlemanSpectrum x|) ∧
       (∫ x : ℝ, |deriv carlemanSpectrum x|) = 1 / 2
 
 private theorem rejected_law : ¬ arena.Law rejected := by

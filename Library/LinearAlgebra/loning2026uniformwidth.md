@@ -2,7 +2,7 @@
 bibkey: loning2026uniformwidth
 authors: loning
 year: 2026
-title: "Uniform finite-width comparison at order two for small spacing"
+title: "Uniform finite-width comparison at order two"
 doi: null
 url: https://github.com/the-omega-institute/trureturing-books/issues/9957#issuecomment-7627558536
 claim: The absolute derivative of the squared Carleman multiplier has integral one half on the full frequency axis.

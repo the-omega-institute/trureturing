@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlema
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* loning (2026). *Uniform finite-width comparison at order two for small spacing*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/9957#issuecomment-7627558536>.
+*Acknowledgement.* loning (2026). *Uniform finite-width comparison at order two*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/9957#issuecomment-7627558536>.
 
 *Commentary.*
 
