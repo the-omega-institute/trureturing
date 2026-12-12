@@ -314,5 +314,79 @@ private def witnessValueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _
   options := #[]
 
 
+
+open scoped Quaternion in
+private abbrev coincidentSignature := signature Unit (fun _ => unitary ℍ[ℝ]) (fun _ => ℝ)
+
+private def coincidentActual : Realization coincidentSignature :=
+  realize coincidentSignature (fun _ _ w => fixedAction pinA pinB pinA pinA w)
+    (fun e => nomatch e)
+
+private def coincidentRejected : Realization coincidentSignature :=
+  realize coincidentSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev coincidentArena : Arena where
+  signature := coincidentSignature
+  Law R := R.readout () () pinA = 576 / 625
+
+private theorem coincidentRejected_fails :
+    ¬ coincidentArena.Law coincidentRejected := by
+  change ¬ ((0 : ℝ) = 576 / 625)
+  norm_num
+
+private theorem coincident_at_pinB :
+    fixedAction pinA pinB pinA pinA pinB = 9132 / 4375 := by
+  unfold fixedAction pinA pinB
+  norm_num [faceDefect_planeUnit]
+
+private def coincidentEvidence :
+    Registration coincidentArena (type_of% @fixedAction3432_coincident_value) where
+  actual := coincidentActual
+  bridge := Iff.rfl
+  variation :=
+    ⟨fixedAction3432_coincident_value, coincidentRejected, coincidentRejected_fails⟩
+  sensitivity := sensitivity coincidentArena.Law coincidentActual coincidentRejected
+    coincidentRejected_fails
+  dependence := by
+    intro _
+    refine ⟨(), pinA, pinB, ?_⟩
+    change fixedAction pinA pinB pinA pinA pinA ≠ fixedAction pinA pinB pinA pinA pinB
+    rw [fixedAction3432_coincident_value, coincident_at_pinB]
+    norm_num
+
+private def coincidentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@fixedAction3432_coincident_value) (Realization coincidentSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction.fixedAction3432_coincident_value.__information_unit
+  realizationName := ``coincidentEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨coincidentArena⟩
+  objectArena := .source ⟨coincidentArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source coincidentArena ⟨coincidentEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize coincidentSignature
+    (fun _ _ w => fixedAction pinA pinB pinA pinA w) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
