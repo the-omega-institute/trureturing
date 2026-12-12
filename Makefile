@@ -781,3 +781,10 @@ deposit-proof-edges: export PROOF_MODULE := $(value MODULE)
 deposit-proof-edges: export PROOF_JSON := $(value OUT_JSON)
 deposit-proof-edges:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"
+
+# Re-emit a prose-only correction and amend the unpublished research deposit.
+.PHONY: research-amend
+research-amend: Meta/research-amend/mise.toml
+	@set -e; version="$$(mise --quiet config get --file $< 'tools."http:trureturing-research-amend".version')"; \
+	  test -n "$$version"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-amend exec "http:trureturing-research-amend@$$version" -- /usr/bin/env -C "$(CURDIR)" trureturing-research-amend "$(CURDIR)"
