@@ -1,0 +1,58 @@
+name: 'Exercise the Worktree leases and packaged allocator on the fixed host'
+on:
+  push:
+    branches: ['integration-ci-allocator-leases-d492e10cd99b']
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-26, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: control
+          sparse-checkout: .github/fixtures/allocator-leases
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '690bd66d38ab3701a70033d1998a0e7195f03baf'
+          path: host
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/install-tools.py
+            /.chrono-harness/worktree.json
+            /Meta/tools-release.json
+            /Meta/worktree-allocator/initialization/mise.toml
+            /Meta/worktree-allocator/initialization/source/mise.toml
+            /Directory.Build.props
+            /Directory.Packages.props
+            /global.json
+            /lean-toolchain
+            /lake-manifest.json
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Exercise initialization, pool claim and the newly compiled allocator
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISE_YES: '1'
+        run: python3 -B control/.github/fixtures/allocator-leases/hosted.py host "$RUNNER_TEMP/receipt.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: allocator-leases-${{ matrix.runner }}
+          path: ${{ runner.temp }}/receipt.json
+          if-no-files-found: error
