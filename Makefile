@@ -593,8 +593,13 @@ worktree-maintenance-install:
 endif
 
 .PHONY: worktree-maintenance-notify
+ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(shell uname -s)-$(shell uname -m)),)
 worktree-maintenance-notify:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+else
+worktree-maintenance-notify:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+endif
 
 .PHONY: worktree-maintenance-uninstall
 worktree-maintenance-uninstall:
