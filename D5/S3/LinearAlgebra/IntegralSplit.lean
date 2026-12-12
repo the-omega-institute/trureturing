@@ -70,7 +70,10 @@ over the same ring. The new indices are ordered by range, then kernel or cokerne
 theorem exists_block_matrix {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (f : M →ₗ[R] N) [Module.Free R (N ⧸ range f)]
     (bM : Module.Basis ι R M) (bN : Module.Basis κ R N) :
-    ∃ (r k c : ℕ) (L : Matrix (Fin r ⊕ Fin c) κ R) (L' : Matrix κ (Fin r ⊕ Fin c) R)
+    let r := Module.finrank R (range f)
+    let k := Module.finrank R (ker f)
+    let c := Module.finrank R (N ⧸ range f)
+    ∃ (L : Matrix (Fin r ⊕ Fin c) κ R) (L' : Matrix κ (Fin r ⊕ Fin c) R)
       (S : Matrix ι (Fin r ⊕ Fin k) R) (S' : Matrix (Fin r ⊕ Fin k) ι R),
       L * L' = 1 ∧ L' * L = 1 ∧ S * S' = 1 ∧ S' * S = 1 ∧
       L * f.toMatrix bM bN * S = Matrix.fromBlocks 1 0 0 0 := by
@@ -79,11 +82,15 @@ theorem exists_block_matrix {ι κ : Type*} [Fintype ι] [Fintype κ]
   obtain ⟨eM, eN, _, _, hsplit⟩ := exists_split f
   obtain ⟨r, bRange⟩ := (range f).basisOfPid bN
   obtain ⟨k, bKer⟩ := (ker f).basisOfPid bM
-  let c := Module.finrank R (N ⧸ range f)
+  have hr : Module.finrank R (range f) = r := by
+    simpa using Module.finrank_eq_card_basis bRange
+  have hk : Module.finrank R (ker f) = k := by
+    simpa using Module.finrank_eq_card_basis bKer
+  subst r k
   let bCoker := Module.finBasis R (N ⧸ range f)
   let bSource := (bRange.prod bKer).map eM.symm
   let bTarget := (bRange.prod bCoker).map eN.symm
-  refine ⟨r, k, c, bTarget.toMatrix bN, bN.toMatrix bTarget,
+  refine ⟨bTarget.toMatrix bN, bN.toMatrix bTarget,
     bM.toMatrix bSource, bSource.toMatrix bM, ?_, ?_, ?_, ?_, ?_⟩
   all_goals try exact Module.Basis.toMatrix_mul_toMatrix_flip _ _
   rw [basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix]
@@ -91,10 +98,10 @@ theorem exists_block_matrix {ι κ : Type*} [Fintype ι] [Fintype κ]
     rw [hsplit, eM.apply_symm_apply]
   ext i j
   simp only [LinearMap.toMatrix_apply, bSource, bTarget, Module.Basis.map_apply,
-    Module.Basis.map_repr, LinearEquiv.symm_symm, hcoord]
+    Module.Basis.map_repr, LinearEquiv.symm_symm, LinearEquiv.trans_apply]
+  rw [hcoord]
   cases i <;> cases j <;>
-    simp [Module.Basis.prod_apply_inl_fst, Module.Basis.prod_apply_inr_fst,
-      Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+    simp [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
       Matrix.fromBlocks_apply₂₂, Matrix.one_apply, Finsupp.single_apply, eq_comm]
 
 end D5.S3.LinearAlgebra.IntegralSplit
