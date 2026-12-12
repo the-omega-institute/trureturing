@@ -63,7 +63,8 @@ private theorem sum_over_upper_triangle (K : Fin n → Fin n → A) (hd : ∀ i,
       intro j _
       split <;> simp_all
 
-private def diagonalRow (i : Fin n) (b : Bool) : Bool :=
+/-- Physical rail for a label propagated from column zero by the interior diagonals. -/
+def diagonalRow (i : Fin n) (b : Bool) : Bool :=
   if i.val % 2 = 0 then b else !b
 
 private theorem next_eq_zero_iff (i : Fin n) :
@@ -88,32 +89,43 @@ private theorem next_next_ne (hn : 3 ≤ n) (i : Fin n) : next (next i) ≠ i :=
   rw [h] at hj
   omega
 
-/-- The labels propagated by the two forward diagonals agree across every
-interior boundary and exchange across the seam when (n+t) is odd. -/
-private theorem diagonal_nonadj (hn : 3 ≤ n) (twisted : Bool)
-    (hOdd : ¬ Allowed n twisted) (i : Fin n) (b : Bool) :
+private theorem diagonal_nonadj_interior (hn : 3 ≤ n) (twisted : Bool)
+    (i : Fin n) (b : Bool) (hs : next i ≠ 0) :
     ¬ (rowGraph n twisted (by omega)).Adj
-      (i, diagonalRow i b) (next i, diagonalRow (next i) (if next i = 0 then !b else b)) := by
+      (i, diagonalRow i b) (next i, diagonalRow (next i) b) := by
   change ¬ ((next i = i ∧ _) ∨
-    (next i = next i ∧ diagonalRow (next i) (if next i = 0 then !b else b) =
+    (next i = next i ∧ diagonalRow (next i) b =
       (if i.val + 1 = n ∧ twisted = true then !diagonalRow i b else diagonalRow i b)) ∨
     (i = next (next i) ∧ _))
   simp only [next_ne (by omega : 2 ≤ n) i, false_and, false_or, true_and,
     (next_next_ne hn i).symm, or_false]
+  have hw : i.val + 1 ≠ n := fun h => hs ((next_eq_zero_iff i).mpr h)
+  have hi : (next i).val = i.val + 1 := by have := next_index i; omega
+  by_cases hp : i.val % 2 = 0
+  · have hq : (next i).val % 2 ≠ 0 := by omega
+    cases b <;> simp [hw, hp, hq, diagonalRow]
+  · have hq : (next i).val % 2 = 0 := by omega
+    cases b <;> simp [hw, hp, hq, diagonalRow]
+
+/-- The propagated labels exchange across the seam when the diagonal monodromy is odd. -/
+private theorem diagonal_nonadj (hn : 3 ≤ n) (twisted : Bool)
+    (hOdd : ¬ Allowed n twisted) (i : Fin n) (b : Bool) :
+    ¬ (rowGraph n twisted (by omega)).Adj
+      (i, diagonalRow i b) (next i, diagonalRow (next i) (if next i = 0 then !b else b)) := by
   by_cases hs : next i = 0
   · have hw := (next_eq_zero_iff i).mp hs
+    change ¬ ((next i = i ∧ _) ∨
+      (next i = next i ∧ diagonalRow (next i) (if next i = 0 then !b else b) =
+        (if i.val + 1 = n ∧ twisted = true then !diagonalRow i b else diagonalRow i b)) ∨
+      (i = next (next i) ∧ _))
+    simp only [next_ne (by omega : 2 ≤ n) i, false_and, false_or, true_and,
+      (next_next_ne hn i).symm, or_false]
     cases twisted
     · have hp : i.val % 2 = 0 := by simp [Allowed] at hOdd; omega
       cases b <;> simp [hs, hw, hp, diagonalRow]
     · have hp : i.val % 2 ≠ 0 := by simp [Allowed] at hOdd; omega
       cases b <;> simp [hs, hw, hp, diagonalRow]
-  · have hw : i.val + 1 ≠ n := fun h => hs ((next_eq_zero_iff i).mpr h)
-    have hi : (next i).val = i.val + 1 := by have := next_index i; omega
-    by_cases hp : i.val % 2 = 0
-    · have hq : (next i).val % 2 ≠ 0 := by omega
-      cases b <;> simp [hs, hw, hp, hq, diagonalRow]
-    · have hq : (next i).val % 2 = 0 := by omega
-      cases b <;> simp [hs, hw, hp, hq, diagonalRow]
+  · simpa only [if_neg hs] using diagonal_nonadj_interior hn twisted i b hs
 
 private theorem seam_difference_zero (hn : 3 ≤ n) (F : Fin n → Bool → Fin n → A)
     (hzero : ∀ i b, F i b i = 0 ∧ F i b (next i) = 0)
@@ -240,61 +252,42 @@ private theorem difference_on_complement (hn : 3 ≤ n) (D : Fin n → A) (i j :
   rw [← hshift]
   exact hpath k.val k.isLt (by omega)
 
-/-- In the odd diagonal-monodromy case, the endpoint, skew, and meeting
-identities force the normalized diagonal evaluations to be independent of
-the physical starting row, with coefficients in any additive commutative
-group. Here `F i b j` is the evaluation of the forward diagonal starting at
-`(i,b)` with a third vertex in column `j`. -/
-theorem diagonal_evaluation_row_independent (hn : 5 ≤ n) (twisted : Bool)
-    (hOdd : ¬ Allowed n twisted) (F : Fin n → Bool → Fin n → A)
-    (hzero : ∀ i b, F i b i = 0 ∧ F i b (next i) = 0)
+/-- On the complement of the two endpoint columns, the propagated true
+diagonal minus the propagated false diagonal has the same value for every
+boundary and third column. The sign convention starts at column zero. -/
+theorem diagonal_evaluation_signed_difference (hn : 5 ≤ n) (twisted : Bool)
+    (F : Fin n → Bool → Fin n → A)
     (hskew : ∀ i j, i ≠ j → next i ≠ j → next j ≠ i → ∀ b c,
       (F i b (next j) - F i b j) + (F j c (next i) - F j c i) = 0)
     (hmeet : ∀ i b c, ¬ (rowGraph n twisted (by omega)).Adj (i, b) (next i, c) →
-      F i b (next (next i)) = F (next i) c i) :
-    ∀ i j, F i true j = F i false j := by
+      F i b (next (next i)) = F (next i) c i)
+    (i j : Fin n) (hji : j ≠ i) (hjs : j ≠ next i) :
+    F i (diagonalRow i true) j - F i (diagonalRow i false) j =
+      F 0 true (next (next 0)) - F 0 false (next (next 0)) := by
   let G (i : Fin n) (b : Bool) := F i (diagonalRow i b)
-  have gzero (i : Fin n) (b : Bool) : G i b i = 0 ∧ G i b (next i) = 0 :=
-    hzero i (diagonalRow i b)
-  have gskew (i j : Fin n) (hij : i ≠ j) (hij' : next i ≠ j) (hji' : next j ≠ i)
-      (b c : Bool) : columnDiff (G i b) j + columnDiff (G j c) i = 0 :=
-    hskew i j hij hij' hji' (diagonalRow i b) (diagonalRow j c)
-  have gmeet (i : Fin n) (b : Bool) :
-      G i b (next (next i)) = G (next i) (if next i = 0 then !b else b) i :=
-    hmeet i _ _ (diagonal_nonadj (by omega) twisted hOdd i b)
   let D (i j : Fin n) := G i true j - G i false j
   let x (i : Fin n) := D i (next (next i))
   have hconst (i j : Fin n) (hji : j ≠ i) (hjs : j ≠ next i) : D i j = x i := by
     apply difference_on_complement (by omega) (D i) i j _ hji hjs
     intro k hki hks hsk
+    have skew (b : Bool) :=
+      hskew i k hki.symm hks.symm hsk (diagonalRow i b) (diagonalRow k true)
     have he : columnDiff (G i true) k = columnDiff (G i false) k :=
-      add_right_cancel ((gskew i k hki.symm hks.symm hsk true true).trans
-        (gskew i k hki.symm hks.symm hsk false true).symm)
+      add_right_cancel ((skew true).trans (skew false).symm)
     simp only [D, sub_eq_sub_iff_add_eq_add]
     simpa only [columnDiff, sub_eq_sub_iff_add_eq_add, add_comm] using he
   have xstep (i : Fin n) (hi : next i ≠ 0) : x i = x (next i) := by
-    have htrue := gmeet i true
-    have hfalse := gmeet i false
-    simp only [ite_eq_right hi] at htrue hfalse
+    have hm (b : Bool) := hmeet i _ _ (diagonal_nonadj_interior (by omega) twisted i b hi)
     have hprev : D (next i) i = x (next i) :=
       hconst (next i) i (next_ne (by omega) i).symm (next_next_ne (by omega) i).symm
-    simpa only [x, D, htrue, hfalse] using
-      (show D (next i) i = x (next i) from hprev)
-  have hx0 : x 0 = 0 := by
-    have hseam : D 0 (prev 0) = 0 :=
-      sub_eq_zero.mpr (seam_difference_zero (by omega) G gzero
-        (fun i j hij h₁ h₂ => gskew i j hij h₁ h₂ true true) gmeet)
-    have hne : (prev (0 : Fin n)) ≠ 0 := prev_ne (by omega) 0
-    have hne' : prev (0 : Fin n) ≠ next 0 := prev_ne_next (by omega) 0
-    exact (hconst 0 (prev 0) hne hne').symm.trans hseam
-  have hx (i : Fin n) : x i = 0 := by
-    suffices h : ∀ (m : ℕ) (hm : m < n), x ⟨m, hm⟩ = 0 from h i.val i.isLt
+    simpa only [x, D, G, hm] using hprev
+  have hx (i : Fin n) : x i = x 0 := by
+    suffices h : ∀ (m : ℕ) (hm : m < n), x ⟨m, hm⟩ = x 0 from h i.val i.isLt
     intro m
     induction m with
     | zero =>
       intro hm
-      have h : (⟨0, hm⟩ : Fin n) = 0 := Fin.ext (by simp)
-      rwa [h]
+      rw [show (⟨0, hm⟩ : Fin n) = 0 from Fin.ext (by simp)]
     | succ m ih =>
       intro hm
       let k : Fin n := ⟨m, by omega⟩
@@ -306,16 +299,35 @@ theorem diagonal_evaluation_row_independent (hn : 5 ≤ n) (twisted : Bool)
         simp at this
       rw [← he, ← xstep k hnz]
       exact ih (by omega)
+  exact (hconst i j hji hjs).trans ((hx i).trans (by simp [x, D, G, diagonalRow]))
+
+/-- Odd diagonal monodromy forces the common signed difference to vanish. -/
+theorem diagonal_evaluation_row_independent (hn : 5 ≤ n) (twisted : Bool)
+    (hOdd : ¬ Allowed n twisted) (F : Fin n → Bool → Fin n → A)
+    (hzero : ∀ i b, F i b i = 0 ∧ F i b (next i) = 0)
+    (hskew : ∀ i j, i ≠ j → next i ≠ j → next j ≠ i → ∀ b c,
+      (F i b (next j) - F i b j) + (F j c (next i) - F j c i) = 0)
+    (hmeet : ∀ i b c, ¬ (rowGraph n twisted (by omega)).Adj (i, b) (next i, c) →
+      F i b (next (next i)) = F (next i) c i) :
+    ∀ i j, F i true j = F i false j := by
+  let G (i : Fin n) (b : Bool) := F i (diagonalRow i b)
+  have hseam : G 0 true (prev 0) = G 0 false (prev 0) :=
+    seam_difference_zero (by omega) G (fun i b => hzero i (diagonalRow i b))
+      (fun i j hij h₁ h₂ => hskew i j hij h₁ h₂ _ _)
+      (fun i b => hmeet i _ _ (diagonal_nonadj (by omega) twisted hOdd i b))
+  have hx := diagonal_evaluation_signed_difference hn twisted F hskew hmeet 0 (prev 0)
+    (prev_ne (by omega) 0) (prev_ne_next (by omega) 0)
+  change G 0 true (prev 0) - G 0 false (prev 0) = _ at hx
+  rw [hseam, sub_self] at hx
   intro i j
-  have hD : D i j = 0 := by
-    by_cases hji : j = i
-    · simp [hji, D, (gzero i true).1, (gzero i false).1]
-    by_cases hjs : j = next i
-    · simp [hjs, D, (gzero i true).2, (gzero i false).2]
-    exact (hconst i j hji hjs).trans (hx i)
-  have hG : G i true j = G i false j := sub_eq_zero.mp hD
+  by_cases hji : j = i
+  · simp [hji, (hzero i true).1, (hzero i false).1]
+  by_cases hjs : j = next i
+  · simp [hjs, (hzero i true).2, (hzero i false).2]
+  have he := sub_eq_zero.mp
+    ((diagonal_evaluation_signed_difference hn twisted F hskew hmeet i j hji hjs).trans hx.symm)
   by_cases h : i.val % 2 = 0
-  · simpa [G, diagonalRow, h] using hG
-  · simpa [G, diagonalRow, h] using hG.symm
+  · simpa [diagonalRow, h] using he
+  · simpa [diagonalRow, h] using he.symm
 
 end BipartiteLadder

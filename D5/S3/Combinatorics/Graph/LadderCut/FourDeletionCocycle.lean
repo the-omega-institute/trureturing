@@ -11,9 +11,10 @@ import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionSeam
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionPrimitive
 import Mathlib.Tactic.Abel
 
-/-! Two-column normalization holds for either seam. For the odd seam, the
-normalized diagonal evaluations give a column primitive, and neighborhood
-completion extends its coboundary to every triangle face. -/
+/-! Two-column normalization holds for either seam. The common signed
+diagonal difference is detected by an oriented prism cycle. When it vanishes,
+a column primitive and neighborhood completion give a coboundary on every
+triangle face. -/
 
 set_option autoImplicit false
 
@@ -219,6 +220,50 @@ private theorem diagonalEvaluation_endpoints (c : Cocycle twisted hn A)
   ⟨zero_outer hc (u := (i, b)) (w := (i, false)) rfl,
     zero_last hc (v := diagonalEnd twisted i b) (w := (next i, false)) rfl⟩
 
+private theorem diagonalEvaluation_meet_of_nonadj (c : Cocycle twisted hn A)
+    (hc : RepeatedColumnZero c)
+    (i : Fin n) (b r : Bool)
+    (h : ¬ (rowGraph n twisted (by omega)).Adj (i, b) (next i, r)) :
+    diagonalEvaluation c i b (next (next i)) = diagonalEvaluation c (next i) r i := by
+  have hr : r = blockedRail twisted i b := by
+    apply Bool.eq_not_iff.mpr
+    intro he
+    exact h (Or.inr (Or.inl ⟨rfl, he⟩))
+  subst r
+  exact diagonalEvaluation_meet c hc i b
+
+/-- The difference at the first pair of meeting boundaries, oriented by the
+propagated true rail minus the propagated false rail. -/
+def meetingDifference (c : Cocycle twisted hn A) : A :=
+  diagonalEvaluation c 0 true (next (next 0)) -
+    diagonalEvaluation c 0 false (next (next 0))
+
+/-- The signed difference off the endpoint columns is independent of the
+forward boundary and of the third column. -/
+theorem diagonalEvaluation_signed_difference (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c)
+    (i j : Fin n) (hji : j ≠ i) (hjs : j ≠ next i) :
+    diagonalEvaluation c i (diagonalRow i true) j -
+      diagonalEvaluation c i (diagonalRow i false) j = meetingDifference c :=
+  diagonal_evaluation_signed_difference hn twisted (diagonalEvaluation c)
+    (diagonalEvaluation_skew_disjoint c hc) (diagonalEvaluation_meet_of_nonadj c hc) i j hji hjs
+
+private theorem diagonalEvaluation_eq_rails_of_difference_zero
+    (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c) (hx : meetingDifference c = 0)
+    (i j : Fin n) (b : Bool) :
+    diagonalEvaluation c i b j = diagonalEvaluation c i false j := by
+  cases b
+  · rfl
+  by_cases hji : j = i
+  · simp [hji, (diagonalEvaluation_endpoints c hc i true).1,
+      (diagonalEvaluation_endpoints c hc i false).1]
+  by_cases hjs : j = next i
+  · simp [hjs, (diagonalEvaluation_endpoints c hc i true).2,
+      (diagonalEvaluation_endpoints c hc i false).2]
+  have h := sub_eq_zero.mp ((diagonalEvaluation_signed_difference c hc i j hji hjs).trans hx)
+  by_cases hi : i.val % 2 = 0
+  · simpa [diagonalRow, hi] using h
+  · simpa [diagonalRow, hi] using h.symm
+
 /-- In the odd seam, the normalized diagonal evaluation depends only on
 the boundary and the third column. -/
 theorem diagonalEvaluation_eq_rails (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c)
@@ -226,20 +271,15 @@ theorem diagonalEvaluation_eq_rails (c : Cocycle twisted hn A) (hc : RepeatedCol
     diagonalEvaluation c i b j = diagonalEvaluation c i false j := by
   have he := diagonal_evaluation_row_independent hn twisted hOdd (diagonalEvaluation c)
     (diagonalEvaluation_endpoints c hc) (diagonalEvaluation_skew_disjoint c hc)
-    (by
-      intro k a r h
-      have hr : r = blockedRail twisted k a := by
-        apply Bool.eq_not_iff.mpr
-        intro he
-        exact h (Or.inr (Or.inl ⟨rfl, he⟩))
-      subst r
-      exact diagonalEvaluation_meet c hc k a)
+    (diagonalEvaluation_meet_of_nonadj c hc)
   cases b
   · rfl
   · exact he i j
 
-private theorem diagonalEvaluation_skew_odd (c : Cocycle twisted hn A)
-    (hc : RepeatedColumnZero c) (hOdd : ¬ Allowed n twisted) (i j : Fin n) :
+private theorem diagonalEvaluation_skew_of_row_independent (c : Cocycle twisted hn A)
+    (hc : RepeatedColumnZero c)
+    (hrows : ∀ i j b, diagonalEvaluation c i b j = diagonalEvaluation c i false j)
+    (i j : Fin n) :
     (diagonalEvaluation c i false (next j) - diagonalEvaluation c i false j) +
       (diagonalEvaluation c j false (next i) - diagonalEvaluation c j false i) = 0 := by
   have endpoint := diagonalEvaluation_endpoints c hc
@@ -248,7 +288,7 @@ private theorem diagonalEvaluation_skew_odd (c : Cocycle twisted hn A)
         (diagonalEvaluation c (next k) false (next k) - diagonalEvaluation c (next k) false k) =
         0 := by
     rw [(endpoint k false).2, (endpoint (next k) false).1, sub_zero, zero_sub,
-      diagonalEvaluation_meet c hc k false, diagonalEvaluation_eq_rails c hc hOdd]
+      diagonalEvaluation_meet c hc k false, hrows]
     exact add_neg_cancel _
   by_cases hij : i = j
   · subst j
@@ -312,24 +352,23 @@ private theorem eval_zero_of_auxEdge (c : Cocycle twisted hn A)
     | exact hwu hab
     | exact hwu hab.symm
 
-/-- Pulling back the alternating column primitive along the column
-projection kills the cocycle on every triangle containing an auxiliary edge
-in the odd seam. -/
-theorem exists_column_primitive_on_auxEdge (c : Cocycle twisted hn A)
-    (hc : RepeatedColumnZero c) (hOdd : ¬ Allowed n twisted) :
+private theorem exists_column_primitive_on_auxEdge_of_row_independent
+    (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c)
+    (hrows : ∀ i j b, diagonalEvaluation c i b j = diagonalEvaluation c i false j) :
     ∃ B : Fin n → Fin n → A, ∃ (hdiag : ∀ i, B i i = 0) (hanti : ∀ i j, B i j = -B j i),
       let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
         (fun u v => hanti u.1 v.1)
       ∀ u v w, fourDeletionHasAuxEdge twisted hn {u, v, w} → c'.eval u v w = 0 := by
   obtain ⟨B, hdiag, hanti, hprim⟩ := exists_alternating_column_primitive
     (fun i => diagonalEvaluation c i false)
-    (fun i => diagonalEvaluation_endpoints c hc i false) (diagonalEvaluation_skew_odd c hc hOdd)
+    (fun i => diagonalEvaluation_endpoints c hc i false)
+    (diagonalEvaluation_skew_of_row_independent c hc hrows)
   let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
     (fun u v => hanti u.1 v.1)
   have forward (i : Fin n) (b : Bool) (w : Vertex n) :
       c.eval (i, b) (diagonalEnd twisted i b) w = B (next i) w.1 - B i w.1 + B i (next i) :=
     (diagonalEvaluation_eq c hc i b w.1 w.2).symm.trans
-      ((diagonalEvaluation_eq_rails c hc hOdd i w.1 b).trans (hprim i w.1).symm)
+      ((hrows i w.1 b).trans (hprim i w.1).symm)
   have edge_zero (u v w : Vertex n) (h : (fourDeletionAuxGraph twisted hn).Adj u v) :
       c'.eval u v w = 0 := by
     change c.eval u v w - edgeCoboundary (fun a b : Vertex n => B a.1 b.1) u v w = 0
@@ -347,6 +386,15 @@ theorem exists_column_primitive_on_auxEdge (c : Cocycle twisted hn A)
       rw [hanti (next v.1) v.1]
       abel
   exact ⟨B, hdiag, hanti, fun _ _ _ => eval_zero_of_auxEdge c' edge_zero⟩
+
+/-- In the odd seam, a column primitive kills every triangle containing an auxiliary edge. -/
+theorem exists_column_primitive_on_auxEdge (c : Cocycle twisted hn A)
+    (hc : RepeatedColumnZero c) (hOdd : ¬ Allowed n twisted) :
+    ∃ B : Fin n → Fin n → A, ∃ (hdiag : ∀ i, B i i = 0) (hanti : ∀ i j, B i j = -B j i),
+      let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
+        (fun u v => hanti u.1 v.1)
+      ∀ u v w, fourDeletionHasAuxEdge twisted hn {u, v, w} → c'.eval u v w = 0 :=
+  exists_column_primitive_on_auxEdge_of_row_independent c hc (diagonalEvaluation_eq_rails c hc hOdd)
 
 private theorem eval_zero_of_neighborhood_completion (c : Cocycle twisted hn A)
     (haux : ∀ u v w, fourDeletionHasAuxEdge twisted hn {u, v, w} → c.eval u v w = 0)
@@ -388,6 +436,20 @@ private theorem eval_zero_of_neighborhood_completion (c : Cocycle twisted hn A)
     other u v (by simp [s]) (by simp [s]) hne.1] at hboundary
   simpa using hboundary
 
+private theorem exists_column_primitive_on_faces_of_row_independent
+    (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c)
+    (hrows : ∀ i j b, diagonalEvaluation c i b j = diagonalEvaluation c i false j) :
+    ∃ B : Fin n → Fin n → A, (∀ i, B i i = 0) ∧ (∀ i j, B i j = -B j i) ∧
+      ∀ u v w, ({u, v, w} : Finset (Vertex n)).card = 3 →
+        ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn →
+        c.eval u v w = edgeCoboundary B u.1 v.1 w.1 := by
+  obtain ⟨B, hdiag, hanti, haux⟩ :=
+    exists_column_primitive_on_auxEdge_of_row_independent c hc hrows
+  let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
+    (fun u v => hanti u.1 v.1)
+  exact ⟨B, hdiag, hanti, fun _ _ _ hcard hface =>
+    sub_eq_zero.mp (eval_zero_of_neighborhood_completion c' haux hcard hface)⟩
+
 /-- Every normalized triangle cocycle in the odd seam is the pullback of a
 column edge coboundary on all three-element faces of the four-deletion complex. -/
 theorem exists_column_primitive_on_faces (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c)
@@ -395,12 +457,20 @@ theorem exists_column_primitive_on_faces (c : Cocycle twisted hn A) (hc : Repeat
     ∃ B : Fin n → Fin n → A, (∀ i, B i i = 0) ∧ (∀ i j, B i j = -B j i) ∧
       ∀ u v w, ({u, v, w} : Finset (Vertex n)).card = 3 →
         ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn →
-        c.eval u v w = edgeCoboundary B u.1 v.1 w.1 := by
-  obtain ⟨B, hdiag, hanti, haux⟩ := exists_column_primitive_on_auxEdge c hc hOdd
-  let c' := subCoboundary c (fun u v => B u.1 v.1) (fun u => hdiag u.1)
-    (fun u v => hanti u.1 v.1)
-  exact ⟨B, hdiag, hanti, fun _ _ _ hcard hface =>
-    sub_eq_zero.mp (eval_zero_of_neighborhood_completion c' haux hcard hface)⟩
+        c.eval u v w = edgeCoboundary B u.1 v.1 w.1 :=
+  exists_column_primitive_on_faces_of_row_independent c hc (diagonalEvaluation_eq_rails c hc hOdd)
+
+/-- For either seam, a normalized cocycle with zero meeting difference has
+an alternating edge primitive on all triangle faces. -/
+theorem exists_edge_primitive_of_meetingDifference_zero
+    (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c) (hx : meetingDifference c = 0) :
+    ∃ E : Vertex n → Vertex n → A, (∀ u, E u u = 0) ∧ (∀ u v, E u v = -E v u) ∧
+      ∀ u v w, ({u, v, w} : Finset (Vertex n)).card = 3 →
+        ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn →
+        c.eval u v w = edgeCoboundary E u v w := by
+  obtain ⟨B, hdiag, hanti, hprim⟩ := exists_column_primitive_on_faces_of_row_independent c hc
+    (diagonalEvaluation_eq_rails_of_difference_zero c hc hx)
+  exact ⟨fun u v => B u.1 v.1, fun u => hdiag u.1, fun u v => hanti u.1 v.1, hprim⟩
 
 /-- The signed evaluation of the four ordered triangle faces of a tetrahedron. -/
 def boundaryValue (c : Cocycle twisted hn A) (u v w x : Vertex n) : A :=
@@ -505,6 +575,148 @@ omit [NeZero n] in
 private theorem blockedRail_apply_twice (i : Fin n) (b : Bool) :
     blockedRail twisted i (blockedRail twisted i b) = b := by
   by_cases h : i.val + 1 = n ∧ twisted = true <;> simp [blockedRail, nextRail, h]
+
+omit [NeZero n] in
+private theorem blockedRail_not (i : Fin n) (b : Bool) :
+    blockedRail twisted i (!b) = !blockedRail twisted i b := by
+  by_cases h : i.val + 1 = n ∧ twisted = true <;> simp [blockedRail, nextRail, h]
+
+/-- The oriented prism cycle over the two triangles of meeting diagonals
+starting in column zero. Each entry consists of its positive-sign flag
+and its ordered vertices. The true-rail triangle has positive sign. -/
+def meetingCycle (twisted : Bool) (n : ℕ) [NeZero n] :
+    List (Bool × Vertex n × Vertex n × Vertex n) :=
+  let a : Vertex n := (0, true)
+  let p : Vertex n := (0, false)
+  let b := diagonalEnd twisted a.1 a.2
+  let q := diagonalEnd twisted p.1 p.2
+  let c := diagonalEnd twisted b.1 b.2
+  let r := diagonalEnd twisted q.1 q.2
+  [(true, a, b, c), (false, p, q, r),
+    (true, a, p, q), (false, a, b, q),
+    (false, a, p, r), (true, a, c, r),
+    (true, b, q, r), (false, b, c, r)]
+
+/-- Evaluation of an ordered triangle cochain on the signed prism. -/
+def meetingCycleValue (twisted : Bool) (f : Vertex n → Vertex n → Vertex n → A) : A :=
+  ((meetingCycle twisted n).map fun (positive, u, v, w) =>
+    if positive then f u v w else -f u v w).sum
+
+/-- Every term of the prism is an actual triangle face. -/
+theorem meetingCycle_faces (twisted : Bool) (hn : 5 ≤ n) :
+    ∀ (t : Bool × Vertex n × Vertex n × Vertex n), t ∈ meetingCycle twisted n →
+      ({t.2.1, t.2.2.1, t.2.2.2} : Finset (Vertex n)).card = 3 ∧
+      ({t.2.1, t.2.2.1, t.2.2.2} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn := by
+  let a : Vertex n := (0, true)
+  let p : Vertex n := (0, false)
+  let b := diagonalEnd twisted a.1 a.2
+  let q := diagonalEnd twisted p.1 p.2
+  let c := diagonalEnd twisted b.1 b.2
+  let r := diagonalEnd twisted q.1 q.2
+  have hb : q.2 = !b.2 := by
+    simpa only [a, p, b, q, diagonalEnd, Bool.not_true] using
+      (blockedRail_not (twisted := twisted) (0 : Fin n) true)
+  have hc : r.2 = !c.2 := by
+    change blockedRail twisted b.1 q.2 = !blockedRail twisted b.1 b.2
+    rw [hb, blockedRail_not]
+  obtain ⟨⟨hab, hac, _, _⟩, ⟨hbc, _, _⟩, _, _⟩ := next_steps_distinct (0 : Fin n) hn
+  have rung (u v w : Vertex n) (hcol : v.1 = u.1) (hrow : v.2 = !u.2) :
+      fourDeletionHasAuxEdge twisted hn {u, v, w} :=
+    ⟨u, by simp, v, by simp, Or.inl ⟨hcol, hrow⟩⟩
+  have forward (u w : Vertex n) :
+      fourDeletionHasAuxEdge twisted hn {u, diagonalEnd twisted u.1 u.2, w} :=
+    ⟨u, by simp, diagonalEnd twisted u.1 u.2, by simp, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+  have face (u v w : Vertex n) (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+      (h : fourDeletionHasAuxEdge twisted hn {u, v, w}) :
+      ({u, v, w} : Finset (Vertex n)).card = 3 ∧
+        ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn := by
+    have hd := Finset.card_eq_three.mpr ⟨u, v, w, huv, huw, hvw, rfl⟩
+    exact ⟨hd, triangle_face_of_auxEdge twisted hn hd h⟩
+  have hbr : b ≠ q := fun he => by
+    have h := congrArg Prod.snd he
+    rw [hb] at h
+    cases b.2 <;> simp_all
+  have hcr : c ≠ r := fun he => by
+    have h := congrArg Prod.snd he
+    rw [hc] at h
+    cases c.2 <;> simp_all
+  intro t ht
+  change t ∈ [(true, a, b, c), (false, p, q, r), (true, a, p, q), (false, a, b, q),
+    (false, a, p, r), (true, a, c, r), (true, b, q, r), (false, b, c, r)] at ht
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact face a b c (fun h => hab (congrArg Prod.fst h))
+      (fun h => hac (congrArg Prod.fst h)) (fun h => hbc (congrArg Prod.fst h)) (forward a c)
+  · exact face p q r (fun h => hab (congrArg Prod.fst h))
+      (fun h => hac (congrArg Prod.fst h)) (fun h => hbc (congrArg Prod.fst h)) (forward p r)
+  · exact face a p q (by simp [a, p]) (fun h => hab (congrArg Prod.fst h))
+      (fun h => hab (congrArg Prod.fst h)) (rung a p q rfl rfl)
+  · exact face a b q (fun h => hab (congrArg Prod.fst h))
+      (fun h => hab (congrArg Prod.fst h)) hbr (forward a q)
+  · exact face a p r (by simp [a, p]) (fun h => hac (congrArg Prod.fst h))
+      (fun h => hac (congrArg Prod.fst h)) (rung a p r rfl rfl)
+  · exact face a c r (fun h => hac (congrArg Prod.fst h))
+      (fun h => hac (congrArg Prod.fst h)) hcr
+      ⟨c, by simp, r, by simp, Or.inl ⟨rfl, hc⟩⟩
+  · exact face b q r hbr (fun h => hbc (congrArg Prod.fst h))
+      (fun h => hbc (congrArg Prod.fst h)) (rung b q r rfl hb)
+  · exact face b c r (fun h => hbc (congrArg Prod.fst h))
+      (fun h => hbc (congrArg Prod.fst h)) hcr (forward b r)
+
+/-- Every oriented edge cancels in the prism boundary, tested against
+arbitrary edge evaluations. -/
+theorem meetingCycle_boundary_zero (twisted : Bool) (E : Vertex n → Vertex n → A) :
+    meetingCycleValue twisted (edgeCoboundary E) = 0 := by
+  have cancel (a b c p q r : Vertex n) :
+      edgeCoboundary E a b c + (-edgeCoboundary E p q r +
+        (edgeCoboundary E a p q + (-edgeCoboundary E a b q +
+        (-edgeCoboundary E a p r + (edgeCoboundary E a c r +
+        (edgeCoboundary E b q r + (-edgeCoboundary E b c r + 0))))))) = 0 := by
+    unfold edgeCoboundary
+    abel
+  exact cancel _ _ _ _ _ _
+
+/-- On a normalized cocycle the prism evaluates to the common signed
+difference because its six side triangles repeat a column. -/
+theorem meetingCycleValue_eq_difference (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c) :
+    meetingCycleValue twisted c.eval = meetingDifference c := by
+  let a : Vertex n := (0, true)
+  let p : Vertex n := (0, false)
+  let b := diagonalEnd twisted a.1 a.2
+  let q := diagonalEnd twisted p.1 p.2
+  let v := diagonalEnd twisted b.1 b.2
+  let r := diagonalEnd twisted q.1 q.2
+  change c.eval a b v + (-c.eval p q r +
+    (c.eval a p q + (-c.eval a b q + (-c.eval a p r +
+    (c.eval a v r + (c.eval b q r + (-c.eval b v r + 0))))))) = _
+  rw [hc a p q rfl, zero_last hc (v := b) (w := q) rfl, hc a p r rfl,
+    zero_last hc (v := v) (w := r) rfl, hc b q r rfl, zero_last hc (v := v) (w := r) rfl]
+  simp only [neg_zero, add_zero, ← sub_eq_add_neg]
+  exact congrArg₂ (· - ·)
+    (diagonalEvaluation_eq c hc 0 true (next (next 0)) v.2).symm
+    (diagonalEvaluation_eq c hc 0 false (next (next 0)) r.2).symm
+
+/-- The cycle evaluation is the exact obstruction to a normalized cocycle
+having an alternating edge primitive, for either seam. -/
+theorem meetingCycleValue_eq_zero_iff (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c) :
+    meetingCycleValue twisted c.eval = 0 ↔
+      ∃ E : Vertex n → Vertex n → A, (∀ u, E u u = 0) ∧ (∀ u v, E u v = -E v u) ∧
+        ∀ u v w, ({u, v, w} : Finset (Vertex n)).card = 3 →
+          ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn →
+          c.eval u v w = edgeCoboundary E u v w := by
+  constructor
+  · rw [meetingCycleValue_eq_difference c hc]
+    exact exists_edge_primitive_of_meetingDifference_zero c hc
+  · rintro ⟨E, _, _, hE⟩
+    rw [show meetingCycleValue twisted c.eval = meetingCycleValue twisted (edgeCoboundary E) by
+      unfold meetingCycleValue
+      congr 1
+      apply List.map_congr_left
+      intro t ht
+      obtain ⟨hd, hf⟩ := meetingCycle_faces twisted hn t ht
+      rcases t with ⟨positive, u, v, w⟩
+      simp only [hE u v w hd hf]]
+    exact meetingCycle_boundary_zero twisted E
 
 /-- Although the two adjacent rungs do not form a cut, closure on the
 fifteen other terms of the two-square wedge forces closure on this boundary. -/
