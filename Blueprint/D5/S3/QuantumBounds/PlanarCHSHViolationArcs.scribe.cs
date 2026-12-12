@@ -8,11 +8,11 @@ internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinitio
 {
     private const string Module = "D5/S3/QuantumBounds/PlanarCHSHViolationArcs.";
     private static readonly LibraryNoteRef ClauserHorneShimonyHolt =
-        LibraryNoteRef.Create("D5/L/QuantumBounds/clauserhorneshimonyholt1969experiment");
+        LibraryNoteRef.Create("D5/L/BellInequalities/clauserhorneshimonyholt1969experiment");
     private static readonly LibraryNoteRef WallmanLiangBartlett =
-        LibraryNoteRef.Create("D5/L/QuantumBounds/wallmanliangbartlett2011nonclassical");
+        LibraryNoteRef.Create("D5/L/BellInequalities/wallmanliangbartlett2011nonclassical");
     private static readonly LibraryNoteRef SeevinckUffink =
-        LibraryNoteRef.Create("D5/L/QuantumBounds/seevinckuffink2007commutativity");
+        LibraryNoteRef.Create("D5/L/BellInequalities/seevinckuffink2007commutativity");
     private static readonly LibraryNoteRef Landau =
         LibraryNoteRef.Create("D5/L/Quantum/landau1987violation");
 
