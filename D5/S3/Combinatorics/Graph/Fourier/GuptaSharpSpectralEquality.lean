@@ -484,8 +484,9 @@ private lemma trace_adjMatrix_complex (G : SimpleGraph (ZMod N)) [DecidableRel G
   rw [← ht]
   simp [f]
 
-/-- The equality case of the fixed-label spectral bound in Theorem 3.15.
-The trace is taken over the natural-number adjacency matrix. -/
+/-- For graphs with an edge, this is the equality case of the fixed-label spectral bound
+in Theorem 3.15. For edgeless graphs, the energy, adjacency, and Fourier adjacency
+vanish, so both sides hold. The trace uses the natural-number adjacency matrix. -/
 theorem edgeEnergy_eq_trace_fourth_iff_columnSparse
     (G : SimpleGraph (ZMod N)) [DecidableRel G.Adj] :
     edgeEnergy G = N ^ 2 * ((G.adjMatrix ℕ) ^ 4).trace ↔
