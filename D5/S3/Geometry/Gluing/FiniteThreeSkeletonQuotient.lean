@@ -288,4 +288,78 @@ private theorem descend_cover (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ two
 
 end Descend
 
+/-- The quotient two-skeleton and the four-face charts give a pushout square in topological
+spaces. The dimension bound covers the ambient realization, and the subcomplex condition
+puts every collapsed point in the base of the square. -/
+theorem isPushout (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K) :
+    IsPushout (TopCat.ofHom (attaching K B))
+      (TopCat.ofHom (simplicialInclusion (cell (K := K)) boundary))
+      (TopCat.ofHom (quotientSkeleton K B)) (TopCat.ofHom (quotientCells K B)) := by
+  have commutes :
+      TopCat.ofHom (attaching K B) ≫ TopCat.ofHom (quotientSkeleton K B) =
+        TopCat.ofHom (simplicialInclusion (cell (K := K)) boundary) ≫
+          TopCat.ofHom (quotientCells K B) := by
+    apply TopCat.ext
+    exact quotient_maps_agree
+  let c := PushoutCocone.mk _ _ commutes
+  apply IsPushout.of_isColimit (c := c)
+  refine PushoutCocone.isColimitAux' c fun s => ?_
+  have agree (a) : s.inl (attaching K B a) = s.inr (simplicialInclusion cell boundary a) :=
+    congrArg (fun f => f a) s.condition
+  let g := descend s.inl.hom s.inr.hom agree hDim hB
+  have left : c.inl ≫ TopCat.ofHom g = s.inl := by
+    apply TopCat.ext
+    intro z
+    obtain ⟨x, rfl⟩ := Quotient.mk_surjective z
+    change g (quotientSkeleton K B (collapseMap (core K B) x)) =
+      s.inl (collapseMap (core K B) x)
+    rw [quotientSkeleton_collapse]
+    exact descend_cover s.inl.hom s.inr.hom agree hDim hB (Sum.inl x)
+  have right : c.inr ≫ TopCat.ofHom g = s.inr := by
+    apply TopCat.ext
+    intro a
+    exact descend_cover s.inl.hom s.inr.hom agree hDim hB (Sum.inr a)
+  refine ⟨TopCat.ofHom g, left, right, ?_⟩
+  intro m hmLeft hmRight
+  apply TopCat.ext
+  intro z
+  obtain ⟨a, rfl⟩ := (quotientCover_quotient (B := B) hDim).surjective z
+  rcases a with x | a
+  · have h := congrArg (fun f => f (collapseMap (core K B) x)) (hmLeft.trans left.symm)
+    change m (quotientSkeleton K B (collapseMap (core K B) x)) =
+      g (quotientSkeleton K B (collapseMap (core K B) x)) at h
+    rw [quotientSkeleton_collapse] at h
+    exact h
+  · exact congrArg (fun f => f a) (hmRight.trans right.symm)
+
+/-- The ambient quotient is homeomorphic to the simultaneous attachment of the tetrahedra
+to the quotient two-skeleton. -/
+def homeomorph (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K) :
+    TotalQuotient K B ≃ₜ (Pushout K B : Type _) :=
+  TopCat.homeoOfIso (isPushout hDim hB).isoPushout
+
+/-- The canonical homeomorphism carries the quotient two-skeleton to the base of the pushout. -/
+theorem homeomorph_skeleton (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K)
+    (x : Collapse (core K B)) :
+    homeomorph hDim hB (quotientSkeleton K B x) =
+      (pushout.inl (TopCat.ofHom (attaching K B))
+        (TopCat.ofHom (simplicialInclusion cell boundary))) x :=
+  congrArg (fun f => f x) (isPushout hDim hB).inl_isoPushout_hom
+
+/-- The canonical homeomorphism carries each tetrahedron chart to its cell in the pushout. -/
+theorem homeomorph_cell (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K)
+    (i : Tetrahedron K) (x : Space (cell i)) :
+    homeomorph hDim hB (quotientCells K B ⟨i, x⟩) =
+      (pushout.inr (TopCat.ofHom (attaching K B))
+        (TopCat.ofHom (simplicialInclusion cell boundary))) ⟨i, x⟩ :=
+  congrArg (fun f => f ⟨i, x⟩) (isPushout hDim hB).inr_isoPushout_hom
+
+#print axioms homeomorph
+#print axioms homeomorph_skeleton
+#print axioms homeomorph_cell
+#print axioms attaching_triangle
+#print axioms attaching_collapsed
+#print axioms wedge_attaching_triangle
+#print axioms wedge_attaching_collapsed
+
 end D5.S3.Geometry.FiniteThreeSkeletonQuotient
