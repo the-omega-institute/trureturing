@@ -797,6 +797,32 @@ async function runCompilerDispatch() {
   }
 }
 
+async function replayCompilerPlan(plan) {
+  const profile = join(workspace, 'release-workflow/Meta/module-plan');
+  const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
+    'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
+    encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
+  }).trim();
+  if (!isAbsolute(tool)) throw new Error('missing controller compiler plan reader');
+  let data;
+  try {
+    data = execFileSync(tool, ['replay-compiler-plan'], {
+      env: { ...process.env, INPUT_KIND: 'compiler' },
+      stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 128 * 1024 * 1024,
+    });
+  } catch (error) {
+    if (error.status === 3) return false;
+    throw error;
+  }
+  const saved = JSON.parse(data);
+  let end = data.length;
+  while (end && (data[end - 1] === 10 || data[end - 1] === 13)) end--;
+  await writeFile(plan + '.partial', Buffer.concat([data.subarray(0, end), Buffer.from('\n')]));
+  await rename(plan + '.partial', plan);
+  console.log(JSON.stringify({ shards: Object.keys(saved.shards).length, lanes: saved.lanes.length }));
+  return true;
+}
+
 async function runModuleCache() {
   const temp = process.env.RUNNER_TEMP;
   const plan = join(temp, 'module-plan.json');
@@ -833,6 +859,7 @@ async function runModuleCache() {
       if (!Number.isSafeInteger(workers) || workers < 1) {
         throw new Error('LEAN_COMPILER_WORKERS must be a positive safe integer');
       }
+      if (process.env.LEAN_COMPILER_PLAN_REPLAY === 'true' && await replayCompilerPlan(plan)) return;
       args.push('--compiler-dag', '--legacy-checkpoints', '--workers', String(workers));
     }
   } else {
