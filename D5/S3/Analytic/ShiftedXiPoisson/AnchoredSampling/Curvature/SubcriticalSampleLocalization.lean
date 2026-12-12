@@ -222,6 +222,6 @@ theorem subcritical_near_minimizers_localize :
     · dsimp [capGap, capMean, halfGap]
       linarith only [hCapTop]
   exact linear_model_localization hA hb hk hBalance hFeas hEnergy
-    (fun η hη => subcritical_joint_pointwise hr hRoot hη hc hCap hShare hT hp hLoc)
+    (fun η hη => subcritical_joint_pointwise hRoot hη hc hSub hShare hT hp hLoc)
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SubcriticalSampleLocalization

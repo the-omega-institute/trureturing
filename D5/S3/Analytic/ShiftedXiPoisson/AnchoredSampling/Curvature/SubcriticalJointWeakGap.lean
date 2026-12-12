@@ -247,10 +247,10 @@ theorem limitSlope_pos {rho : ℝ} (hr : rho ∈ Ioo 0 1) : 0 < limitSlope rho :
 set_option maxHeartbeats 1200000 in
 /-- The rescaled Hessian lower bound retains the mean deficit and the inverse-cube gap term. -/
 theorem subcritical_joint_pointwise {ι : Type*} {l : Filter ι} {rho η : ℝ}
-    (hr : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0)
+    (hRoot : anchorRadialNumerator rho = 0)
     (hη : η ∈ Ioo 0 1)
     {cap share eps : ι → ℝ} (hc : Tendsto cap l (𝓝 rho))
-    (hCap : ∀ᶠ i in l, cap i ∈ Ioo 0 rho) (hShare : ∀ᶠ i in l, share i ∈ Icc 0 1)
+    (hSub : ∀ᶠ i in l, cap i < rho) (hShare : ∀ᶠ i in l, share i ∈ Icc 0 1)
     (hEps : ∀ᶠ i in l, 0 < eps i) {p : ι → (ℝ × ℝ) × (ℝ × ℝ)}
     (hp : ∀ᶠ i in l, p i ∈ cappedUnitDirections)
     (hLoc : Tendsto (fun i => ((p i).1,(p i).2.1+(p i).2.2)) l (𝓝 (((1 : ℝ),1),0))) :
@@ -261,6 +261,14 @@ theorem subcritical_joint_pointwise {ι : Type*} {l : Filter ι} {rho η : ℝ}
         +leadingGap rho 1/(capGap (p i)/ell i)^3) ≤
       (lineHessian (normalizeCost 1 (eps i*share i) (eps i*(1-share i)) (cap i)) (p i).1 (p i).2 -
         diagonalCurvature (cap i) 1)/(delta i*ell i) := by
+  have hr : rho ∈ Ioo 0 1 := by
+    obtain ⟨r, hBracket, _, hUnique, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+    rw [hUnique rho hRoot]
+    exact ⟨(by norm_num : (0 : ℝ) < 82224/100000).trans hBracket.1,
+      hBracket.2.trans (by norm_num)⟩
+  have hCap : ∀ᶠ i in l, cap i ∈ Ioo 0 rho := by
+    filter_upwards [hc.eventually (Ioi_mem_nhds hr.1), hSub] with i hPos hLess
+    exact ⟨hPos, hLess⟩
   let A := limitSlope rho
   let b := leadingGap rho 1
   let delta (i : ι) := rho/cap i-1
@@ -352,7 +360,8 @@ private theorem subcritical_joint_lower {ι : Type*} {l : Filter ι} {rho k a : 
     change η*(2*L) ≤ L-a at hBound
     change a < L at ha
     nlinarith only [ha,hBound]
-  filter_upwards [subcritical_joint_pointwise hr hRoot hη hc hCap hShare hEps hp hLoc,
+  filter_upwards [subcritical_joint_pointwise hRoot hη hc (hCap.mono fun _ hi => hi.2)
+      hShare hEps hp hLoc,
     hCap,hEps,hp] with i hC hci hei hpi
   have hδ : 0 < delta i := sub_pos.mpr ((one_lt_div hci.1).2 hci.2)
   have he : 0 < ell i := Real.rpow_pos_of_pos (div_pos hei hδ) _

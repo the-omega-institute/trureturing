@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Subc
 
 Let ρ solve the anchor radial equation. As ε tends to zero from above, let the cap c(ε) tend to ρ and eventually lie below it. Put δ=ρ/c−1 and assume ε/δ⁵ tends to zero. Use anchor weight 1 and gap weights εs and ε(1−s), with s eventually in [0,1].
 
-Take any eventually feasible path with depths 0<u<v≤1 and a Euclidean unit direction. Denote its normalized directional Hessian by H and the infimum over the same feasible set by Q. Write ℓ=(ε/δ)^(1/4). If (H−Q)/(δℓ) tends to zero, then (v−u)/(2ℓ) and (1−(u+v)/2)/ℓ both tend to (3b/(2D))^(1/4), with b and D the positive coefficients of the joint below-threshold value law.
+Take any eventually feasible path with depths 0<u<v≤1 and a Euclidean unit direction. Denote its normalized directional Hessian by H and the infimum over the same feasible set by Q. Write ℓ=(ε/δ)^(1/4). If (H−Q)/(δℓ) tends to zero, then (v−u)/(2ℓ) and (1−(u+v)/2)/ℓ both tend to (3b/(2D))^(1/4), where b is the inverse-cube coefficient and 2D is the slope A in the linked joint below-threshold value law.
 
 The radial secant bounds the mean deficit before feasibility bounds that deficit below by the half-gap. On the scale δℓ the resulting comparison keeps a positive multiple of the difference between these two rescaled coordinates. The inverse-cube gap penalty and the linear profile identify the limiting half-gap. The remaining radial term makes the two coordinates converge to the same value.
 

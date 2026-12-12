@@ -448,10 +448,10 @@ private noncomputable def pointwiseArena : Arena where
   signature := hessianSignature
   Law model :=
     ∀ {ι : Type u} {l : Filter ι} {rho η : ℝ},
-    rho ∈ Ioo 0 1 → anchorRadialNumerator rho = 0 →
+    anchorRadialNumerator rho = 0 →
     η ∈ Ioo 0 1 →
     ∀ {cap share eps : ι → ℝ}, Tendsto cap l (𝓝 rho) →
-    (∀ᶠ i in l, cap i ∈ Ioo 0 rho) → (∀ᶠ i in l, share i ∈ Icc 0 1) →
+    (∀ᶠ i in l, cap i < rho) → (∀ᶠ i in l, share i ∈ Icc 0 1) →
     (∀ᶠ i in l, 0 < eps i) → ∀ {p : ι → (ℝ × ℝ) × (ℝ × ℝ)},
     (∀ᶠ i in l, p i ∈ cappedUnitDirections) →
     Tendsto (fun i => ((p i).1,(p i).2.1+(p i).2.2)) l (𝓝 (((1 : ℝ),1),0)) →
@@ -486,20 +486,17 @@ private theorem pointwise_rejected : ¬ pointwiseArena.{u}.Law zeroHessian := by
   let cap (i : ULift.{u} ℝ) := witnessCap rho i.down
   let p (i : ULift.{u} ℝ) := weakGapTrial 1 1 1 i.down
   have hc : Tendsto cap l (𝓝 rho) := tendsto_map' (witness_cap_conditions hr.1).1
+  have hSub : ∀ᶠ i in l, cap i < rho :=
+    eventually_map.2 (witness_cap_conditions hr.1).2.1
   have hCap : ∀ᶠ i in l, cap i ∈ Ioo 0 rho := by
-    apply eventually_map.2
-    filter_upwards [(witness_cap_conditions hr.1).2.1, self_mem_nhdsWithin (s := Ioi (0 : ℝ))]
-      with t ht htPos
-    refine ⟨?_,ht⟩
-    change 0 < rho/(1+witnessOffset t)
-    exact div_pos hr.1 (add_pos_of_pos_of_nonneg zero_lt_one
-      (Real.rpow_nonneg htPos.le _))
+    filter_upwards [hc.eventually (Ioi_mem_nhds hr.1), hSub] with i hPos hLess
+    exact ⟨hPos, hLess⟩
   have hp : ∀ᶠ i in l, p i ∈ cappedUnitDirections :=
     eventually_map.2 ((weakGapTrial_geometry (m := 1) (drift := 1) (k := 1)
       ⟨zero_lt_one, le_rfl⟩ zero_lt_one (Or.inr le_rfl)).mono fun _ h => h.1)
   have hLoc : Tendsto (fun i => ((p i).1,(p i).2.1+(p i).2.2)) l (𝓝 (((1 : ℝ),1),0)) :=
     tendsto_map' weakGapTrial_loc
-  have hBad := law hr hRoot (η := 1/2) (by norm_num) hc hCap
+  have hBad := law hRoot (η := 1/2) (by norm_num) hc hSub
     (share := fun _ => 0) (.of_forall fun _ => by norm_num)
     (eps := fun _ => 1) (.of_forall fun _ => zero_lt_one) hp hLoc
   suffices hFalse : ∀ᶠ _ in l, False by
@@ -569,7 +566,7 @@ noncomputable def pointwiseAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "body", "arg", "fn", "arg", "fn", "arg", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := true

@@ -28,8 +28,9 @@ internal sealed class SubcriticalSampleLocalizationDocument : IScribeDocumentDef
                         + "unit direction. Denote its normalized directional Hessian by H and the "
                         + "infimum over the same feasible set by Q. Write ℓ=(ε/δ)^(1/4). "
                         + "If (H−Q)/(δℓ) tends to zero, then (v−u)/(2ℓ) and "
-                        + "(1−(u+v)/2)/ℓ both tend to (3b/(2D))^(1/4), with b and D "
-                        + "the positive coefficients of the joint below-threshold value law.")),
+                        + "(1−(u+v)/2)/ℓ both tend to (3b/(2D))^(1/4), where b is the "
+                        + "inverse-cube coefficient and 2D is the slope A in the linked "
+                        + "joint below-threshold value law.")),
                     Paragraph(Text(
                         "The radial secant bounds the mean deficit before feasibility bounds "
                         + "that deficit below by the half-gap. On the scale δℓ the resulting "
