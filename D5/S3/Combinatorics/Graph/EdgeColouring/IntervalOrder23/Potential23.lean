@@ -14,7 +14,7 @@
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts
    statement_id: sha256:f12adf72e47085ace9db0548d0bab2a240ba45ab8bbd8c6782959a98fc00ecef
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Potential
-   statement_id: sha256:7f8d4d4c77cc489a5cf209e5999797c95d7e437b5bef0b177ba3d0a699a752c2
+   statement_id: sha256:509e3f5f23912b4d9c8daaa8358e34d4e77fd3472e648ce0070ded63ec38f3f8
  proof_shape and live content
  comparison_diff supplies the closed arithmetic premise for the pointwise bound.
  normalized_profile gives the necessary inequalities from an arbitrary coloring.
