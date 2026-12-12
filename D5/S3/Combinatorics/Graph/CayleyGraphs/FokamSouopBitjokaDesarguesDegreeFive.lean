@@ -13,6 +13,8 @@ import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Data.Finset.Sum
 import Mathlib.Data.ZMod.Basic
+import Mathlib.GroupTheory.Coset.Card
+import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Tactic.Ring
 
 /-!
@@ -701,6 +703,12 @@ private theorem fiber_single {locate : Pair ⊕ Pair → R} {x : R}
   have h := mem_fiber.mpr hw
   simpa only [hv, mem_singleton] using h
 
+private theorem fiber_total (locate : Pair ⊕ Pair → R) : (∑ x : R, (fiber locate x).card) = 20 := by
+  unfold fiber
+  rw [← card_eq_sum_card_fiberwise (f := locate) (s := univ) (t := univ)
+    (fun _ _ => mem_univ _)]
+  decide +kernel
+
 /-- The four projected steps and the incidence data of full involution fibers already
 contradict the entire occupancy pattern of the twenty Kneser-sheet vertices. -/
 private theorem no_contracted_copy {a b : R} (hT : (steps a b).card = 4)
@@ -727,11 +735,7 @@ private theorem no_contracted_copy {a b : R} (hT : (steps a b).card = 4)
     have h := (hCA x).mp hx
     have h' := (hCB x).mp hy
     omega
-  have hsum : (∑ x : R, (fiber locate x).card) = 20 := by
-    unfold fiber
-    rw [← card_eq_sum_card_fiberwise (f := locate) (s := univ) (t := univ)
-      (fun _ _ => mem_univ _)]
-    decide +kernel
+  have hsum := fiber_total locate
   have hcount : 2 * A.card + B.card = 20 := by
     have hf (x : R) : (fiber locate x).card = 2 * indicator A x + indicator B x := by
       by_cases ha : x ∈ A
@@ -984,6 +988,222 @@ private theorem external_neighbors {S : Finset H} (hvert : vertical ∈ S)
     have h : v = w := (hz v hwv.symm).trans (hz w rfl).symm
     exact mem_filter.mp (h.symm ▸ hw)
 
+private theorem vertical_mem {S : Finset H} (hzero : 0 ∉ S)
+    (hneg : ∀ s ∈ S, -s ∈ S) (hS : S.card = 5) : vertical ∈ S := by
+  by_contra hm
+  let neg : (↑S : Type) → (↑S : Type) := fun x => ⟨-x.val, hneg x.val x.property⟩
+  have hinv : Function.Involutive neg := fun x => Subtype.ext (neg_neg x.val)
+  let σ : Equiv.Perm (↑S : Type) := ⟨neg, neg, hinv, hinv⟩
+  let : Fact (Nat.Prime 2) := ⟨by decide⟩
+  have hpow : σ ^ 2 ^ 1 = 1 := by
+    rw [pow_one, pow_two]
+    apply Equiv.ext
+    intro x
+    exact hinv x
+  have hfix : ∀ t : H, t = -t → t = 0 ∨ t = vertical := by decide +kernel
+  have hsupp : σ.support = univ := by
+    apply eq_univ_of_forall
+    intro x
+    apply Equiv.Perm.mem_support.mpr
+    intro he
+    have hx : x.val = -x.val := (congrArg Subtype.val he).symm
+    rcases hfix _ hx with hz | hv
+    · exact hzero (hz ▸ x.property)
+    · exact hm (hv ▸ x.property)
+  have hcard : Fintype.card (↑S : Type) = 5 := by simpa using hS
+  have h := Equiv.Perm.card_compl_support_modEq hpow
+  rw [hsupp, compl_univ, card_empty, hcard] at h
+  exact (show ¬(0 ≡ 5 [MOD 2]) by decide) h
+
+private theorem projected_neg {S : Finset H} (hneg : ∀ s ∈ S, -s ∈ S)
+    {z : R} (hz : z ∈ projectedSteps S) : -z ∈ projectedSteps S := by
+  obtain ⟨s, hs, rfl⟩ := mem_image.mp hz
+  obtain ⟨hn, hS⟩ := mem_erase.mp hs
+  refine mem_image.mpr ⟨-s, mem_erase.mpr ⟨?_, hneg _ hS⟩, rfl⟩
+  intro he
+  have h := congrArg Neg.neg he
+  rw [neg_neg, show -vertical = vertical by decide] at h
+  exact hn h
+
+private theorem paired_steps {T : Finset R} (hT : T.card = 4) (hzero : 0 ∉ T)
+    (hneg : ∀ t ∈ T, -t ∈ T) : ∃ a b, T = steps a b := by
+  have hfixed : ∀ t : R, t = -t → t = 0 := by decide +kernel
+  obtain ⟨a, ha⟩ := card_pos.mp (show 0 < T.card by omega)
+  have hna := hneg a ha
+  have hna' : -a ≠ a := fun h => hzero ((hfixed a h.symm) ▸ ha)
+  let U := (T.erase a).erase (-a)
+  have hU : U.card = 2 := by
+    rw [show U = (T.erase a).erase (-a) from rfl,
+      card_erase_of_mem (mem_erase.mpr ⟨hna', hna⟩), card_erase_of_mem ha, hT]
+  obtain ⟨b, hb⟩ := card_pos.mp (show 0 < U.card by omega)
+  have hbT := (mem_erase.mp (mem_erase.mp hb).2).2
+  have hnb : -b ∈ U := by
+    obtain ⟨hbna, h⟩ := mem_erase.mp hb
+    obtain ⟨hba, _⟩ := mem_erase.mp h
+    refine mem_erase.mpr ⟨?_, mem_erase.mpr ⟨?_, hneg b hbT⟩⟩
+    · exact fun h => hba (neg_injective h)
+    · intro h
+      have hh := congrArg Neg.neg h
+      rw [neg_neg] at hh
+      exact hbna hh
+  have hbne : b ≠ -b := fun h => hzero ((hfixed b h) ▸ hbT)
+  have hUeq : U = {b, -b} := by
+    apply (eq_of_subset_of_card_le (s := ({b, -b} : Finset R)) (t := U) ?_ ?_).symm
+    · intro t ht
+      simp only [mem_insert, mem_singleton] at ht
+      rcases ht with rfl | rfl
+      · exact hb
+      · exact hnb
+    · rw [hU, card_insert_of_notMem (by simpa using hbne), card_singleton]
+  refine ⟨a, b, ?_⟩
+  rw [← insert_erase ha, ← insert_erase (mem_erase.mpr ⟨hna', hna⟩)]
+  change insert a (insert (-a) U) = _
+  rw [hUeq]
+  rfl
+
+private def shareNeighbor (p q : Pair) : Prop :=
+  ∃ w, petersen.Adj p w ∧ petersen.Adj q w
+
+private instance (p q : Pair) : Decidable (shareNeighbor p q) :=
+  inferInstanceAs (Decidable (∃ w, petersen.Adj p w ∧ petersen.Adj q w))
+
+private theorem sheet_two_hops : ∀ p q : Pair,
+    ∃ m, shareNeighbor p m ∧ shareNeighbor m q := by decide +kernel
+
+private theorem quotient_generates {S : Finset H} (label : V ↪ H)
+    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S) :
+    AddSubgroup.closure (↑(projectedSteps S) : Set R) = ⊤ := by
+  let K := AddSubgroup.closure (↑(projectedSteps S) : Set R)
+  have hadj (u v : V) (h : petersen.bipartiteDoubleCover.Adj u v) :
+      project label v - project label u ∈ K := by
+    by_cases hz : project label v - project label u = 0
+    · rw [hz]
+      exact K.zero_mem
+    · exact AddSubgroup.subset_closure (mem_projected ((hAdj u v).mp h) hz)
+  have hcomp (u v w : V) (h₁ : project label v - project label u ∈ K)
+      (h₂ : project label w - project label v ∈ K) : project label w - project label u ∈ K := by
+    have h := K.add_mem h₂ h₁
+    rwa [sub_add_sub_cancel] at h
+  have hhop (p q : Pair) (h : shareNeighbor p q) :
+      project label (.inl q) - project label (.inl p) ∈ K := by
+    obtain ⟨w, hp, hq⟩ := h
+    exact hcomp (.inl p) (.inr w) (.inl q) (hadj _ _ hp) (hadj _ _ hq.symm)
+  let p₀ : Pair := ⟨{0, 1}, by decide⟩
+  have hleft (q : Pair) : project label (.inl q) - project label (.inl p₀) ∈ K := by
+    obtain ⟨m, hp, hq⟩ := sheet_two_hops p₀ q
+    exact hcomp _ _ _ (hhop p₀ m hp) (hhop m q hq)
+  have hall (v : V) : project label v - project label (.inl p₀) ∈ K := by
+    cases v with
+    | inl q => exact hleft q
+    | inr q =>
+      obtain ⟨p, hp⟩ := card_pos.mp (show 0 < (univ.filter (petersen.Adj q)).card by
+        rw [pair_degree]; decide)
+      exact hcomp (.inl p₀) (.inl p) (.inr q) (hleft p)
+        (hadj _ _ ((mem_filter.mp hp).2.symm))
+  let f : V → ZMod 2 × K := fun v =>
+    ((label v).1, ⟨project label v - project label (.inl p₀), hall v⟩)
+  have hf : Function.Injective f := by
+    intro u v h
+    apply label.injective
+    have h₁ := congrArg (fun z : ZMod 2 × K => z.1) h
+    have h₂ := congrArg (fun z : ZMod 2 × K => z.2.val) h
+    exact Prod.ext h₁ (sub_left_injective h₂)
+  have hcard := Nat.card_le_card_of_injective f hf
+  have hV : Nat.card V = 20 := by rw [Nat.card_eq_fintype_card]; decide +kernel
+  have h₂ : Nat.card (ZMod 2) = 2 := by rw [Nat.card_eq_fintype_card]; decide
+  have h₁₅ : Nat.card R = 15 := by rw [Nat.card_eq_fintype_card]; decide
+  rw [Nat.card_prod, hV, h₂] at hcard
+  have hd : Nat.card K ∣ 15 := by
+    simpa only [h₁₅] using AddSubgroup.card_addSubgroup_dvd_card K
+  have hu : Nat.card K ≤ 15 := Nat.le_of_dvd (by decide) hd
+  have hl : 10 ≤ Nat.card K := by omega
+  have he : Nat.card K = 15 :=
+    (show ∀ d : Fin 16, 10 ≤ d.val → d.val ∣ 15 → d.val = 15 by decide)
+      ⟨Nat.card K, by omega⟩ hl hd
+  exact K.card_eq_iff_eq_top.mp (he.trans h₁₅.symm)
+
+private theorem no_product_copy {S : Finset H} (hzero : 0 ∉ S)
+    (hneg : ∀ s ∈ S, -s ∈ S) (hS : S.card = 5) (label : V ↪ H)
+    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S) :
+    False := by
+  classical
+  let A := fullFibers (project label)
+  have hvert := vertical_mem hzero hneg hS
+  have hnon : A.Nonempty := by
+    by_contra hn
+    have hc (x : R) : (fiber (project label) x).card ≤ 1 := by
+      have hcap := project_cap label x
+      by_contra! h
+      have htwo : (fiber (project label) x).card = 2 := by omega
+      exact hn ⟨x, mem_filter.mpr ⟨mem_univ _, htwo⟩⟩
+    have hs := fiber_total (project label)
+    have hsum : ∑ x : R, (fiber (project label) x).card ≤ ∑ _x : R, 1 :=
+      sum_le_sum (fun x _ => hc x)
+    rw [hs, sum_const, smul_eq_mul, show (univ : Finset R).card = 15 by decide] at hsum
+    omega
+  let e : (↑A : Type) → Edge := fun x => (full_fiber_ends hvert label hAdj x).choose
+  have hAdjE (x : (↑A : Type)) : petersen.Adj (e x).1 (e x).2 :=
+    (full_fiber_ends hvert label hAdj x).choose_spec.1
+  have hFib (x : (↑A : Type)) : fiber (project label) x.val = {Sum.inl (e x).1, Sum.inr (e x).2} :=
+    (full_fiber_ends hvert label hAdj x).choose_spec.2
+  have hleft (x : (↑A : Type)) : project label (Sum.inl (e x).1) = x.val := by
+    apply mem_fiber.mp
+    rw [hFib x]
+    simp
+  have hright (x : (↑A : Type)) : project label (Sum.inr (e x).2) = x.val := by
+    apply mem_fiber.mp
+    rw [hFib x]
+    simp
+  have hinj : Function.Injective e := by
+    intro x y h
+    exact Subtype.ext ((hleft x).symm.trans (by rw [h, hleft y]))
+  let E : (↑A : Type) ↪ Edge := ⟨e, hinj⟩
+  have hExt (x : (↑A : Type)) :=
+    external_neighbors hvert hS label hAdj (hAdjE x) (hFib x)
+  obtain ⟨x, hx⟩ := hnon
+  have hT := (hExt ⟨x, hx⟩).1
+  obtain ⟨a, b, hsteps⟩ := paired_steps hT (zero_not_projected hzero)
+    (fun _ => projected_neg hneg)
+  have hdeg (y : R) (hy : y ∈ singleFibers (project label)) :
+      (neighbors (projectedSteps S) y ∩ A).card ≤ 3 := by
+    obtain ⟨v, hv, _⟩ := fiber_single hy
+    let N := univ.filter (petersen.bipartiteDoubleCover.Adj v)
+    have hfinite : ∀ w : V, (univ.filter (petersen.bipartiteDoubleCover.Adj w)).card = 3 := by
+      decide +kernel
+    have hn : N.card = 3 := hfinite v
+    have hsub : neighbors (projectedSteps S) y ∩ A ⊆ N.image (project label) := by
+      intro z hz
+      obtain ⟨hzy, hzA⟩ := mem_inter.mp hz
+      let z' : (↑A : Type) := ⟨z, hzA⟩
+      have hrev : y ∈ neighbors (projectedSteps S) z := by
+        rwa [hsteps, ← neighbor_symm, ← hsteps]
+      have hi := ((hExt z').2.2 v).mp (hv.symm ▸ hrev)
+      rcases (opposite_neighbors _ _ _ _ rfl rfl v).mp hi.1 with h | h
+      · exact mem_image.mpr ⟨_, mem_filter.mpr ⟨mem_univ _, h.symm⟩, hleft z'⟩
+      · exact mem_image.mpr ⟨_, mem_filter.mpr ⟨mem_univ _, h.symm⟩, hright z'⟩
+    exact (card_le_card hsub).trans (card_image_le.trans_eq hn)
+  refine no_contracted_copy (hsteps ▸ hT) (hsteps ▸ quotient_generates label hAdj)
+    (project label) (project_cap label) E ?_ ?_ ?_ ?_ ?_ ?_
+  · intro x
+    exact mem_filter.mpr ⟨mem_univ _, hAdjE x⟩
+  · intro x y hne
+    exact full_fibers_compatible label hAdj (fun h => hne (Subtype.ext h))
+      (hAdjE x) (hAdjE y) (hFib x) (hFib y)
+  · intro x hx
+    rw [← hsteps]
+    exact (hExt ⟨x, hx⟩).2.1
+  · intro x v
+    rw [← hsteps]
+    exact (hExt x).2.2 v
+  · intro x v h
+    have hm := mem_fiber.mpr h
+    rw [hFib x] at hm
+    simpa [E] using hm
+  · intro y hy
+    rw [← hsteps]
+    exact hdeg y hy
+
+#print axioms no_product_copy
 #print axioms external_neighbors
 #print axioms no_contracted_copy
 #print axioms no_five_contraction
