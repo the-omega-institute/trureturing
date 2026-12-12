@@ -42,12 +42,12 @@ private theorem cdf_dependence : ObservationalDependence scalarSignature actualC
   subst i
   refine ⟨(), 0, 1, ?_⟩
   change octahedronCDF 0 ≠ octahedronCDF 1
-  rw [(octahedronCDF_outside 0).1 le_rfl, (octahedronCDF_outside 1).2 le_rfl]
+  rw [(octahedronCDF_outside 0).1.mpr le_rfl, (octahedronCDF_outside 1).2.mpr le_rfl]
   norm_num
 
 private theorem adjacent_zero : adjacentVolume 0 = 0 := by
   have h : 0 ≤ cutoff 1 := by unfold cutoff; positivity
-  exact (adjacentVolume_exact le_rfl zero_le_one).2.2.mpr h
+  exact (adjacentVolume_exact 0).2.1.mpr (by simpa only [abs_zero] using h)
 
 private theorem adjacent_one_pos : 0 < adjacentVolume 1 := by
   have hn : 0 ≤ cutoff 1 := by unfold cutoff; positivity
@@ -56,7 +56,7 @@ private theorem adjacent_one_pos : 0 < adjacentVolume 1 := by
     have h' := (sq_le_sq₀ zero_le_one hn).2 h
     rw [one_pow, cutoff_sq] at h'
     norm_num at h'
-  exact (adjacentVolume_exact zero_le_one le_rfl).2.1.mpr hβ
+  exact (adjacentVolume_exact 1).1.mpr (by simpa only [abs_one] using hβ)
 
 private theorem adjacent_dependence : ObservationalDependence scalarSignature actualAdjacent := by
   intro i
@@ -86,25 +86,27 @@ private theorem zero_fails_volume : ¬ volumeArena.Law zeroVolume := by
 
 abbrev outsideArena : Arena where
   signature := scalarSignature
-  Law R := ∀ b : ℝ, (b ≤ 0 → octahedronCDF b = 0) ∧ (1 ≤ b → R.readout () () b = 1)
+  Law R := ∀ b : ℝ,
+    let G := R.readout () () b
+    (G = 0 ↔ b ≤ 0) ∧ (G = 1 ↔ 1 ≤ b)
 
 private theorem zero_fails_outside : ¬ outsideArena.Law (constantScalar 0) := by
   intro h
-  have hn : (0 : ℝ) = 1 := (h 1).2 le_rfl
+  have hn : (0 : ℝ) = 1 := (h 1).2.mpr le_rfl
   norm_num at hn
 
 abbrev adjacentArena : Arena where
   signature := scalarSignature
-  Law R := ∀ {b : ℝ}, 0 ≤ b → b ≤ 1 →
+  Law R := ∀ b : ℝ,
     let B := R.readout () () b
-    (B = if b ≤ cutoff 1 then 0 else
-      4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2)) ∧
-    (0 < B ↔ cutoff 1 < b) ∧ (B = 0 ↔ b ≤ cutoff 1)
+    (0 < B ↔ cutoff 1 < |b|) ∧ (B = 0 ↔ |b| ≤ cutoff 1) ∧
+    (0 ≤ b → b ≤ 1 → B = if b ≤ cutoff 1 then 0 else
+      4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2))
 
 private theorem one_fails_adjacent : ¬ adjacentArena.Law (constantScalar 1) := by
   intro h
   have hβ : 0 ≤ cutoff 1 := by unfold cutoff; positivity
-  have hn : (1 : ℝ) = 0 := (h le_rfl zero_le_one).2.2.mpr hβ
+  have hn : (1 : ℝ) = 0 := (h 0).2.1.mpr (by simpa only [abs_zero] using hβ)
   norm_num at hn
 
 abbrev balanceArena : Arena where
@@ -116,7 +118,7 @@ private theorem one_fails_balance : ¬ balanceArena.Law (constantScalar 1) := by
   intro h
   have hn := (octahedronCDF_balance (b := 0) le_rfl zero_le_one).trans
     ((h le_rfl zero_le_one).symm)
-  rw [(octahedronCDF_outside 0).1 le_rfl] at hn
+  rw [(octahedronCDF_outside 0).1.mpr le_rfl] at hn
   change (0 : ℝ) = 1 at hn
   norm_num at hn
 
@@ -202,7 +204,7 @@ def outsideAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "arg", "body", "fn", "arg"]
+      path := #["body", "value"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
@@ -241,7 +243,7 @@ def adjacentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "value"]
+      path := #["body", "value"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

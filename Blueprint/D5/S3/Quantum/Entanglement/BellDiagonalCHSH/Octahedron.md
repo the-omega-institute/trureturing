@@ -18,9 +18,9 @@ $$Vol(O)=\frac{4}{3}$$
 
 At fixed x in [−1,1] the transverse diamond has area 2(1−|x|)². The two halves each integrate to 2/3, and the central section has zero three-dimensional volume.
 
-**Theorem 1.2 (Outside thresholds).**
+**Theorem 1.2 (Sharp support endpoints).**
 
-$$(b\le0\implies G(b)=0) \land (1\le b\implies G(b)=1)$$
+$$(G(b)=0\iff b\le0) \land (G(b)=1\iff1\le b)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Octahedron.octahedronCDF_outside` (`✓ std3`). ∎
 
@@ -28,11 +28,11 @@ $$(b\le0\implies G(b)=0) \land (1\le b\implies G(b)=1)$$
 
 *Commentary.*
 
-The square root is nonnegative, and its zero sublevel is a singleton of zero volume. Each pair norm is bounded by the sum of the three magnitudes, so the whole octahedron is included at unit radius.
+The square root is nonnegative, and its zero sublevel is a singleton of zero volume. For b > 0, the sublevel contains a small open neighborhood of the origin. Each pair norm is bounded by the sum of the three magnitudes, so the whole octahedron is included at unit radius. For b < 1, the interior axial point ((max(b,0)+1)/2,0,0) has score greater than b. Continuity puts a small open neighborhood of that point in the strict tail. Both neighborhoods have positive product volume.
 
 **Theorem 1.3 (Adjacent cap intersection).**
 
-$$0\le b\le1\implies ((b\le\frac{1}{\sqrt{2}}\implies B(b)=0)\land (\frac{1}{\sqrt{2}}<b\implies B(b)=4\int_{\frac{1}{\sqrt{2}}}^{b}(\sqrt{2}u-1)\sqrt{b^{2}-u^{2}}\,du)\land (B(b)>0\iff \frac{1}{\sqrt{2}}<b)\land (B(b)=0\iff b\le\frac{1}{\sqrt{2}}))$$
+$$(0<B(b)\iff\frac{1}{\sqrt{2}}<\lvert b\rvert)\land (B(b)=0\iff\lvert b\rvert\le\frac{1}{\sqrt{2}})\land (0\le b\le1\implies ((b\le\frac{1}{\sqrt{2}}\implies B(b)=0)\land (\frac{1}{\sqrt{2}}<b\implies B(b)=4\int_{\frac{1}{\sqrt{2}}}^{b}(\sqrt{2}u-1)\sqrt{b^{2}-u^{2}}\,du)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Octahedron.adjacentVolume_exact` (`✓ std3`). ∎
 
@@ -42,7 +42,7 @@ $$0\le b\le1\implies ((b\le\frac{1}{\sqrt{2}}\implies B(b)=0)\land (\frac{1}{\sq
 
 Write β = 1/√2. The raw volume B(b) measures the part of C_b where x+y > 1+|z|. For b in [0,1], the coordinates u=(x+y)/√2 and v=(x−y)/√2 give rectangular sections for β < u ≤ b, with sides 2√(b²−u²) and 2(√2u−1). The bound b ≤ 1 gives x,y ≤ 1 from the xy-cylinder bound. The face inequality then gives |z| < min(x,y), which ensures the two remaining cylinder inequalities.
 
-At b ≤ β in the physical interval the strict overlap is empty. For β < b ≤ 1, the displayed integrand is continuous and nonnegative on [β,b] and positive at u=(β+b)/2, so its integral is positive. The solid depends on b², so B is even. Extending the displayed zero branch to b = −1 would give zero where B(−1) = B(1) > 0. Above unit radius the projected chart can overcount. At b = 5/4, the point (6/5,17/50,1/2) satisfies the face and xy-cylinder inequalities strictly and violates the xz-cylinder bound. A neighborhood of this point contributes positive volume to the chart.
+At b ≤ β in the physical interval the strict overlap is empty. For β < b ≤ 1, the displayed integrand is continuous and nonnegative on [β,b] and positive at u=(β+b)/2, so its integral is positive. The solid depends on b², so B is even and the classification uses |b|. For |b| > 1, the overlap contains the positive-volume unit-radius overlap and is bounded by the cylinder solid of radius |b|, which has finite volume. Extending the displayed zero branch to b = −1 would give zero where B(−1) = B(1) > 0. Above unit radius the projected chart can overcount. At b = 5/4, the point (6/5,17/50,1/2) satisfies the face and xy-cylinder inequalities strictly and violates the xz-cylinder bound. A neighborhood of this point contributes positive volume to the chart.
 
 **Theorem 1.4 (Exact cumulative law).**
 
@@ -54,7 +54,7 @@ $$0\le b\le1\implies G(b)=6(2-\sqrt{2})b^{3}-4D_{T}(b)+9B(b)$$
 
 *Commentary.*
 
-The physical tetrahedron T and its central reflection −T intersect in O. For b in [0,1], the strict caps within each parity are disjoint, so a point lies in at most two caps. An opposite pair is disjoint. Each of the four caps of T meets three adjacent caps of −T, and coordinate permutations and signed flips give each pair the volume B(b).
+The physical tetrahedron T and its central reflection −T intersect in O. For b in [0,1], the strict caps within each parity are disjoint, so a point lies in at most two caps. Opposite faces have disjoint caps. Each cap has three adjacent partners of the opposite parity, giving twelve unordered pairs. Their strict intersections are empty through β and have positive volume for β < b ≤ 1. Coordinate permutations and signed flips give each pair the volume B(b).
 
 The cylinder volume is 8(2−√2)b³. Each tetrahedral exterior has volume (8/3)D_T(b), where D_T is clippingLoss. Inclusion–exclusion adds back 12B(b). Dividing by 4/3 yields the multipliers 6, −4 and 9.
 

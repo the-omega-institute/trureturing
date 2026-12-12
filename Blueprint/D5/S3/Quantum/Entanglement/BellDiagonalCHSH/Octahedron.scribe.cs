@@ -33,31 +33,36 @@ internal sealed class OctahedronDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("outside-thresholds"),
                 DeclarationHandle.Create(Owner + "octahedronCDF_outside"),
-                H("Outside thresholds"),
+                H("Sharp support endpoints"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Open, F.Id("b"), F.Le, F.D(0), F.Implies, F.Sp, Call("G"), F.Eq, F.D(0), F.Close,
-                    F.Sp, F.Land, F.Sp, F.Open, F.D(1), F.Le, F.Sp, F.Id("b"), F.Implies, F.Sp,
-                    Call("G"), F.Eq, F.D(1), F.Close))),
+                    F.Open, Call("G"), F.Eq, F.D(0), F.Iff, F.Sp, F.Id("b"), F.Le, F.D(0), F.Close,
+                    F.Sp, F.Land, F.Sp,
+                    F.Open, Call("G"), F.Eq, F.D(1), F.Iff, F.D(1), F.Le, F.Sp, F.Id("b"), F.Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The square root is nonnegative, and its zero sublevel " +
-                    "is a singleton of zero volume. Each pair norm is bounded by the sum " +
-                    "of the three magnitudes, so the whole octahedron is included at unit radius."))),
+                    "is a singleton of zero volume. For b > 0, the sublevel contains a small open " +
+                    "neighborhood of the origin. Each pair norm is bounded by the sum of the three " +
+                    "magnitudes, so the whole octahedron is included at unit radius. For b < 1, " +
+                    "the interior axial point ((max(b,0)+1)/2,0,0) has score greater than b. " +
+                    "Continuity puts a small open neighborhood of that point in the strict tail. " +
+                    "Both neighborhoods have positive product volume."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("adjacent-overlap"),
                 DeclarationHandle.Create(Owner + "adjacentVolume_exact"),
                 H("Adjacent cap intersection"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.Open, F.D(0), F.Lt, Call("B"), F.Iff, Contact(), F.Lt, AbsB(), F.Close,
+                    F.Land, F.Sp, F.Open, Call("B"), F.Eq, F.D(0), F.Iff, AbsB(), F.Le, Contact(), F.Close,
+                    F.Land, F.Sp, F.Open,
                     F.D(0), F.Le, F.Sp, F.Id("b"), F.Le, F.D(1), F.Implies, F.Sp,
                     F.Open,
                     F.Open, F.Id("b"), F.Le, Contact(), F.Implies, F.Sp, Call("B"), F.Eq, F.D(0), F.Close,
                     F.Land, F.Sp, F.Open, Contact(), F.Lt, F.Id("b"), F.Implies, F.Sp, Call("B"), F.Eq,
                     F.D(4), F.Int, F.Underscore, F.Grp(Contact()), F.Caret, F.Grp(F.Id("b")),
                     F.Open, F.Sqrt, F.Grp(F.D(2)), F.Id("u"), F.Minus, F.D(1), F.Close,
-                    F.Sqrt, F.Grp(Square("b"), F.Minus, Square("u")), F.Thin, F.Id("du"), F.Close,
-                    F.Land, F.Sp, F.Open, Call("B"), F.Gt, F.D(0), F.Iff, F.Sp, Contact(), F.Lt, F.Id("b"), F.Close,
-                    F.Land, F.Sp, F.Open, Call("B"), F.Eq, F.D(0), F.Iff, F.Sp, F.Id("b"), F.Le, Contact(),
-                    F.Close, F.Close))),
+                    F.Sqrt, F.Grp(Square("b"), F.Minus, Square("u")), F.Thin, F.Id("du"),
+                    F.Close, F.Close, F.Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Write β = 1/√2. The raw volume B(b) measures the part of C_b " +
@@ -69,7 +74,10 @@ internal sealed class OctahedronDocument : IScribeDocumentDefinition
                     Paragraph(Text("At b ≤ β in the physical interval the strict overlap is empty. " +
                         "For β < b ≤ 1, the displayed integrand is continuous and nonnegative on " +
                         "[β,b] and positive at u=(β+b)/2, so its integral is positive. " +
-                        "The solid depends on b², so B is even. Extending the displayed zero " +
+                        "The solid depends on b², so B is even and the classification uses |b|. " +
+                        "For |b| > 1, the overlap contains the positive-volume unit-radius overlap " +
+                        "and is bounded by the cylinder solid of radius |b|, which has finite volume. " +
+                        "Extending the displayed zero " +
                         "branch to b = −1 would give zero where B(−1) = B(1) > 0. " +
                         "Above unit radius the projected chart can overcount. At b = 5/4, " +
                         "the point (6/5,17/50,1/2) satisfies the face and xy-cylinder " +
@@ -90,9 +98,11 @@ internal sealed class OctahedronDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("The physical tetrahedron T and its central reflection −T " +
                         "intersect in O. For b in [0,1], the strict caps within each parity are " +
-                        "disjoint, so a point lies in at most two caps. An opposite pair is " +
-                        "disjoint. Each of the four caps of T meets three adjacent caps of −T, " +
-                        "and coordinate permutations and signed flips give each pair the volume B(b).")),
+                        "disjoint, so a point lies in at most two caps. Opposite faces have " +
+                        "disjoint caps. Each cap has three adjacent partners of the opposite " +
+                        "parity, giving twelve unordered pairs. Their strict intersections are " +
+                        "empty through β and have positive volume for β < b ≤ 1. Coordinate " +
+                        "permutations and signed flips give each pair the volume B(b).")),
                     Paragraph(Text("The cylinder volume is 8(2−√2)b³. Each tetrahedral exterior " +
                         "has volume (8/3)D_T(b), where D_T is clippingLoss. Inclusion–exclusion " +
                         "adds back 12B(b). Dividing by 4/3 yields the multipliers 6, −4 and 9.")),
@@ -132,6 +142,8 @@ internal sealed class OctahedronDocument : IScribeDocumentDefinition
         F.Frac, F.Grp(F.D(1)), F.Grp(F.Sqrt, F.Grp(F.D(2))));
 
     private static Formula Square(string name) => F.Seq(F.Id(name), F.Caret, F.Grp(F.D(2)));
+
+    private static Formula AbsB() => F.Seq(F.Lvert, F.Sp, F.Id("b"), F.Rvert);
 
     private static Formula Call(string name) => F.Seq(F.Id(name), F.Open, F.Id("b"), F.Close);
 }

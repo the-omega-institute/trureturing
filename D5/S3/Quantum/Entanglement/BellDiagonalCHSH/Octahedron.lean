@@ -194,8 +194,7 @@ private theorem cdf_cell {b : ℝ} (hb : 0 ≤ b) :
   simp only [mem_ofPred_eq, mem_inter_iff, cylinderSolid]
   rw [Real.sqrt_le_iff, and_iff_right hb]
 
-/-- The cumulative law vanishes through zero and saturates from unit radius. -/
-theorem octahedronCDF_outside (b : ℝ) :
+private theorem cdf_at_boundaries (b : ℝ) :
     (b ≤ 0 → octahedronCDF b = 0) ∧ (1 ≤ b → octahedronCDF b = 1) := by
   constructor
   · intro hb
@@ -223,6 +222,60 @@ theorem octahedronCDF_outside (b : ℝ) :
     rw [inter_eq_left.2 hsub, volume_octahedron_real]
     norm_num
 
+/-- The exact vanishing and saturation thresholds of the cumulative law. -/
+theorem octahedronCDF_outside (b : ℝ) :
+    let G := octahedronCDF b
+    (G = 0 ↔ b ≤ 0) ∧ (G = 1 ↔ 1 ≤ b) := by
+  let magnitude := fun p : Triple => |p.1| + |p.2.1| + |p.2.2|
+  let score := fun p : Triple => Real.sqrt (scoreSq p.1 p.2.1 p.2.2)
+  let sublevel := {p ∈ octahedron | score p ≤ b}
+  have hmagnitude : Continuous magnitude := by dsimp [magnitude]; fun_prop
+  have hscore : Continuous score := by dsimp [score, scoreSq]; fun_prop
+  have hsublevel : MeasurableSet sublevel :=
+    measurable_octahedron.inter (measurableSet_le hscore.measurable measurable_const)
+  have hsubset : sublevel ⊆ octahedron := fun _ hp => hp.1
+  have hinterior : {p | magnitude p < 1} ⊆ octahedron :=
+    fun p (hp : magnitude p < 1) => hp.le
+  change (octahedronCDF b = 0 ↔ b ≤ 0) ∧ (octahedronCDF b = 1 ↔ 1 ≤ b)
+  refine ⟨⟨?_, (cdf_at_boundaries b).1⟩, ⟨?_, (cdf_at_boundaries b).2⟩⟩
+  · intro hzero
+    by_contra! hb
+    let origin : Triple := (0, 0, 0)
+    have hm : {p | magnitude p < 1} ∈ 𝓝 origin :=
+      (isOpen_lt hmagnitude continuous_const).mem_nhds (by norm_num [magnitude, origin])
+    have hs : {p | score p < b} ∈ 𝓝 origin :=
+      (isOpen_lt hscore continuous_const).mem_nhds (by simpa [score, scoreSq, origin] using hb)
+    have hn : sublevel ∈ 𝓝 origin :=
+      mem_of_superset (inter_mem hm hs) fun _ hp => ⟨hinterior hp.1, hp.2.le⟩
+    have hpos : 0 < volume.real sublevel := ENNReal.toReal_pos
+      (Measure.measure_pos_of_mem_nhds volume hn).ne'
+      (measure_lt_top_of_subset hsubset octahedron_finite).ne
+    change volume.real sublevel / volume.real octahedron = 0 at hzero
+    rw [volume_octahedron_real] at hzero
+    exact (div_pos hpos (by norm_num : (0 : ℝ) < 4/3)).ne' hzero
+  · intro hone
+    by_contra! hb
+    let a : ℝ := (max b 0 + 1) / 2
+    let axial : Triple := (a, 0, 0)
+    have hmax : max b 0 < 1 := max_lt hb zero_lt_one
+    have ha : 0 ≤ a := by dsimp [a]; linarith [le_max_right b 0]
+    have hb' : b < a := by dsimp [a]; linarith [le_max_left b 0]
+    have ha' : a < 1 := by dsimp [a]; linarith
+    have hm : {p | magnitude p < 1} ∈ 𝓝 axial :=
+      (isOpen_lt hmagnitude continuous_const).mem_nhds
+        (by simpa [magnitude, axial, abs_of_nonneg ha] using ha')
+    have hs : {p | b < score p} ∈ 𝓝 axial :=
+      (isOpen_lt continuous_const hscore).mem_nhds
+        (by simpa [score, scoreSq, axial, sq_nonneg a, Real.sqrt_sq ha] using hb')
+    have hn : octahedron \ sublevel ∈ 𝓝 axial :=
+      mem_of_superset (inter_mem hm hs) fun _ hp => ⟨hinterior hp.1, fun h => hp.2.not_ge h.2⟩
+    have hpos : 0 < volume.real (octahedron \ sublevel) := ENNReal.toReal_pos
+      (Measure.measure_pos_of_mem_nhds volume hn).ne'
+      (measure_lt_top_of_subset sdiff_subset octahedron_finite).ne
+    rw [measureReal_sdiff hsubset hsublevel octahedron_finite] at hpos
+    change volume.real sublevel / volume.real octahedron = 1 at hone
+    rw [volume_octahedron_real] at hpos hone
+    linarith [(div_eq_iff (by norm_num : (4/3 : ℝ) ≠ 0)).mp hone]
 
 /-- The intersection of the two strict cylinder caps adjacent across the z-plane. -/
 def adjacentIntersection (b : ℝ) : Set Triple :=
@@ -344,13 +397,10 @@ private theorem volume_overlapChart {b : ℝ} (hb : cutoff 1 ≤ b) :
       simp only [hu, false_and, mem_empty_iff_false]
     rw [indicator_of_notMem hu, he, measure_empty]
 
-/-- The adjacent correction starts above the plane-contact radius. -/
-theorem adjacentVolume_exact {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) :
-    let B := adjacentVolume b
-    (B = if b ≤ cutoff 1 then 0 else
+private theorem adjacentVolume_unit {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) :
+    (adjacentVolume b = if b ≤ cutoff 1 then 0 else
       4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2)) ∧
-    (0 < B ↔ cutoff 1 < b) ∧ (B = 0 ↔ b ≤ cutoff 1) := by
-  dsimp only
+    (0 < adjacentVolume b ↔ cutoff 1 < b) := by
   have hchart : adjacentVolume b = (volume (overlapChart b)).toReal := by
     rw [adjacentVolume, Measure.real, adjacent_eq_chart hb hb',
       preserving_rotateXY.measure_preimage (measurable_overlapChart b).nullMeasurableSet]
@@ -382,7 +432,42 @@ theorem adjacentVolume_exact {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) :
       rw [hchart, volume_overlapChart hc.le, hheight,
         ENNReal.toReal_ofReal (mul_nonneg (by norm_num) hpos.le)]
     have hpositive : 0 < adjacentVolume b := hvol.symm ▸ mul_pos (by norm_num) hpos
-    exact ⟨by simpa only [if_neg h] using hvol, by simp [hpositive, hc], by simp [hpositive.ne', h]⟩
+    exact ⟨by simpa only [ite_eq_right h] using hvol, by simp [hpositive, hc]⟩
+
+private theorem cylinderSolid_abs (b : ℝ) : cylinderSolid |b| = cylinderSolid b := by
+  simp only [cylinderSolid, sq_abs]
+
+/-- The sharp overlap thresholds and the two-branch integral on the physical radius interval. -/
+theorem adjacentVolume_exact (b : ℝ) :
+    let B := adjacentVolume b
+    (0 < B ↔ cutoff 1 < |b|) ∧ (B = 0 ↔ |b| ≤ cutoff 1) ∧
+    (0 ≤ b → b ≤ 1 → B = if b ≤ cutoff 1 then 0 else
+      4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2)) := by
+  have habs : adjacentVolume |b| = adjacentVolume b := by
+    simp only [adjacentVolume, adjacentIntersection, cylinderSolid_abs]
+  have hpos : 0 < adjacentVolume b ↔ cutoff 1 < |b| := by
+    rw [← habs]
+    by_cases hr : |b| ≤ 1
+    · exact (adjacentVolume_unit (abs_nonneg b) hr).2
+    · have hβ₀ : 0 ≤ cutoff 1 := by unfold cutoff; positivity
+      have hβ : cutoff 1 < 1 := by
+        apply (sq_lt_sq₀ hβ₀ zero_le_one).mp
+        rw [cutoff_sq]
+        norm_num
+      have hlarge := lt_of_not_ge hr
+      have hsubset : adjacentIntersection 1 ⊆ adjacentIntersection |b| := by
+        intro p hp
+        exact ⟨hp.1.trans ((sq_le_sq₀ zero_le_one (abs_nonneg b)).2 hlarge.le), hp.2⟩
+      have hfinite : volume (adjacentIntersection |b|) ≠ ∞ :=
+        (measure_lt_top_of_subset (fun _ hp => hp.1)
+          ((volume_solid (abs_nonneg b)).trans_ne ENNReal.ofReal_ne_top)).ne
+      have hunit := (adjacentVolume_unit zero_le_one le_rfl).2.mpr hβ
+      exact iff_of_true (hunit.trans_le (measureReal_mono hsubset hfinite)) (hβ.trans hlarge)
+  have hzero : adjacentVolume b = 0 ↔ |b| ≤ cutoff 1 := by
+    have hn : adjacentVolume b ≤ 0 ↔ adjacentVolume b = 0 :=
+      ⟨fun h => le_antisymm h measureReal_nonneg, le_of_eq⟩
+    rw [← hn, ← not_lt, hpos, not_lt]
+  exact ⟨hpos, hzero, fun hb hb' => (adjacentVolume_unit hb hb').1⟩
 
 private theorem solid_reflect (b : ℝ) (p : Triple) :
     reflect p ∈ cylinderSolid b ↔ p ∈ cylinderSolid b := by
