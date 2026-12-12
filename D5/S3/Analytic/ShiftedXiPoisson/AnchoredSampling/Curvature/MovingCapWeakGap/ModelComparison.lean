@@ -6,7 +6,10 @@
    utility: none
    digest: Control coefficient replacement in moving-cap energy sublevels. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.Pointwise
+import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-! Bounded sublevels for the scaled moving-cap energy. -/
 
@@ -14,9 +17,12 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWe
 
 open Set Filter Topology
 
-theorem tendsto_from_quadratic_control {ι : Type*} {l : Filter ι}
-    {K a : ℝ} (hK : 0 < K) {f e : ι → ℝ} (he : Tendsto e l (𝓝 0))
-    (h : ∀ᶠ i in l, K*(f i-a)^2 ≤ e i) : Tendsto f l (𝓝 a) := by
+theorem tendsto_from_quadratic_control :
+    let quadratic (input : ℝ × ℝ) := input.1 * input.2^2
+    ∀ {ι : Type*} {l : Filter ι} {K a : ℝ}, 0 < K →
+    ∀ {f e : ι → ℝ}, Tendsto e l (𝓝 0) →
+    (∀ᶠ i in l, quadratic (K, f i-a) ≤ e i) → Tendsto f l (𝓝 a) := by
+  intro quadratic ι l K a hK f e he h
   apply Metric.tendsto_nhds.2
   intro ε hε
   have hε2 : 0 < K*ε^2 := by positivity
@@ -61,15 +67,16 @@ private theorem profile_energy_sublevel {K B D M y r w : ℝ}
       linarith only [(hUnit (abs_nonneg _) hBig).trans hScaled]
 
 set_option maxHeartbeats 600000 in
-theorem model_value_from_local_comparison {ι : Type*} {l : Filter ι}
-    {A b D w V : ℝ} (hA : 0 < A) (hb : 0 < b) (hD : 0 < D)
-    {y r B R W E : ι → ℝ} (hy : ∀ᶠ i in l, 0 < y i)
-    (hB : Tendsto B l (𝓝 b)) (hR : Tendsto R l (𝓝 D)) (hW : Tendsto W l (𝓝 w))
-    (hModelLower : ∀ᶠ i in l, V ≤ A*(y i)^2+b/(y i)^3+D*(r i-w)^2)
-    (hE : Tendsto E l (𝓝 V))
-    (hLower : ∀ K < A, ∀ᶠ i in l, K*(y i)^2+B i/(y i)^3+R i*(r i-W i)^2 ≤ E i) :
-    Tendsto (fun i => A*(y i)^2+b/(y i)^3+D*(r i-w)^2)
-      l (𝓝 V) := by
+theorem model_value_from_local_comparison :
+    let energy (input : ℝ × ℝ × ℝ × ℝ × ℝ) :=
+      input.1*input.2.2.2.1^2+input.2.1/input.2.2.2.1^3+input.2.2.1*input.2.2.2.2^2
+    ∀ {ι : Type*} {l : Filter ι} {A b D w V : ℝ}, 0 < A → 0 < b → 0 < D →
+    ∀ {y r B R W E : ι → ℝ}, (∀ᶠ i in l, 0 < y i) →
+    Tendsto B l (𝓝 b) → Tendsto R l (𝓝 D) → Tendsto W l (𝓝 w) →
+    (∀ᶠ i in l, V ≤ energy (A,b,D,y i,r i-w)) → Tendsto E l (𝓝 V) →
+    (∀ K < A, ∀ᶠ i in l, K*(y i)^2+B i/(y i)^3+R i*(r i-W i)^2 ≤ E i) →
+    Tendsto (fun i => energy (A,b,D,y i,r i-w)) l (𝓝 V) := by
+  intro energy ι l A b D w V hA hb hD y r B R W E hy hB hR hW hModelLower hE hLower
   let M := |V|+1
   let K₀ := A/2
   let Y := 1+M/K₀
@@ -160,6 +167,7 @@ theorem model_value_from_local_comparison {ι : Type*} {l : Filter ι}
         K*(y i)^2+B i/(y i)^3+R i*(r i-W i)^2 + err i + (A-K)*(y i)^2 := by
       unfold err
       ring
+    change A*(y i)^2+b/(y i)^3+D*(r i-w)^2 < q
     rw [hIdentity]
     linarith only [hEi,hPlusI,hLoss]
 

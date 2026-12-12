@@ -51,15 +51,15 @@ theorem chart_limit {ι : Type*} {l : Filter ι} {cap : ι → ℝ}
 
 set_option maxHeartbeats 900000 in
 /-- A common pointwise lower estimate retains both depth coordinates. -/
-theorem pointwise_lower_of_clipped_offset_limit {rho clippedOffset : ℝ} (hr : rho ∈ Ioo 0 1)
-    (hRoot : anchorRadialNumerator rho = 0) {cap : ℝ → ℝ}
-    (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho))
-    (hClipped : Tendsto (fun t : ℝ => max 0 (-((1-rho/cap t)/t))) (𝓝[>] 0) (𝓝 clippedOffset))
-    {p : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}
-    (hp : ∀ᶠ t in 𝓝[>] 0, p t ∈ cappedUnitDirections)
-    (hLoc : Tendsto (fun t => ((p t).1,(p t).2.1+(p t).2.2))
-      (𝓝[>] 0) (𝓝 (((1 : ℝ), 1),0)))
-    {share : ℝ → ℝ} (hShare : ∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) :
+theorem pointwise_lower_of_clipped_offset_limit :
+    let hessian (input : ℝ × ℝ × ℝ × ((ℝ × ℝ) × (ℝ × ℝ))) :=
+      lineHessian (normalizeCost 1 input.1 input.2.1 input.2.2.1) input.2.2.2.1 input.2.2.2.2
+    ∀ {rho clippedOffset : ℝ}, rho ∈ Ioo 0 1 → anchorRadialNumerator rho = 0 →
+    ∀ {cap : ℝ → ℝ}, Tendsto cap (𝓝[>] 0) (𝓝 rho) →
+    Tendsto (fun t : ℝ => max 0 (-((1-rho/cap t)/t))) (𝓝[>] 0) (𝓝 clippedOffset) →
+    ∀ {p : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}, (∀ᶠ t in 𝓝[>] 0, p t ∈ cappedUnitDirections) →
+    Tendsto (fun t => ((p t).1,(p t).2.1+(p t).2.2)) (𝓝[>] 0) (𝓝 (((1 : ℝ), 1),0)) →
+    ∀ {share : ℝ → ℝ}, (∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) →
     let A := anchorScaleCoefficient rho 1
     let b := leadingGap rho 1
     let D := radialScaleCoefficient rho 1
@@ -72,9 +72,8 @@ theorem pointwise_lower_of_clipped_offset_limit {rho clippedOffset : ℝ} (hr : 
       (∀ᶠ t in 𝓝[>] 0, 0 < y t ∧ y t ≤ r t) ∧
       ∀ K < A, ∀ᶠ t in 𝓝[>] 0,
         K*(y t)^2+B t/(y t)^3+D' t*(r t-W t)^2-C t ≤
-          (lineHessian (normalizeCost 1 (t^5*share t) (t^5*(1-share t)) (cap t)) (p t).1 (p t).2 -
-            capBaseline rho (cap t))/t^2 := by
-  intro A b D W y r
+          (hessian (t^5*share t,t^5*(1-share t),cap t,p t) - capBaseline rho (cap t))/t^2 := by
+  intro hessian rho clippedOffset hr hRoot cap hc hClipped p hp hLoc share hShare A b D W y r
   let m (t : ℝ) := capMean (p t)
   let g (t : ℝ) := capGap (p t)
   let mBase (t : ℝ) := min 1 (rho/cap t)
@@ -140,6 +139,7 @@ theorem pointwise_lower_of_clipped_offset_limit {rho clippedOffset : ℝ} (hr : 
     field_simp [ht.ne',hg.ne']
   have hSplit := hessian_add_weights (α := 1) (β := t^5*share t) (γ := t^5*(1-share t))
     (show cap t ∈ Ioc 0 1 from ⟨hct.1,hct.2.le⟩) hpt
+  dsimp only [hessian, Prod.fst, Prod.snd]
   rw [hSplit]
   have hAs := div_le_div_of_nonneg_right hAexact (sq_nonneg t)
   rw [add_div,hGexact] at hAs
