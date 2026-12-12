@@ -32,7 +32,7 @@ test -f "$worktree/Meta/bindonly-probe/mise.toml" &&
     mise -C "$worktree/Meta/bindonly-probe" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime) &&
   MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$worktree/.config/mise" \
     mise -C "$worktree/.config/mise/conf.d" exec http:trureturing-interface-inventory -- \
-      /usr/bin/env -u MISE_OVERRIDE_CONFIG_FILENAMES -u MISE_CEILING_PATHS -C "$worktree" \
+      /bin/sh -c '[ "$#" -ge 2 ] || { printf "%s\n" "Usage: $0 DIRECTORY COMMAND [ARG ...]" >&2; exit 125; }; CDPATH= cd -P -- "$1" || exit 125; shift; exec /usr/bin/env -u MISE_OVERRIDE_CONFIG_FILENAMES -u MISE_CEILING_PATHS "$@"' env-in-directory "$worktree" \
       "$probe" --host-root "$worktree" bindonly-probe "$statement"
 ```
 
