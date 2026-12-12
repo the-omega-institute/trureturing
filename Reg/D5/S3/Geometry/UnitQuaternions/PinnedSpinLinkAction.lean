@@ -388,5 +388,88 @@ private def coincidentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, 
   familyRecord := none
   options := #[]
 
+open scoped Quaternion
+
+private abbrev SpinLink := unitary ℍ[ℝ]
+
+private abbrev fixedActionParams := Σ _ : SpinLink, Σ _ : SpinLink, Σ _ : SpinLink, SpinLink
+
+private abbrev fixedActionSignature :=
+  signature fixedActionParams (fun _ => SpinLink) (fun _ => ℝ)
+
+private def fixedActionActual : Realization fixedActionSignature :=
+  realize fixedActionSignature
+    (fun _ p w => fixedAction p.1 p.2.1 p.2.2.1 p.2.2.2 w) (fun e => nomatch e)
+
+private def fixedActionFrozenLink : Realization fixedActionSignature :=
+  realize fixedActionSignature
+    (fun _ p _ => fixedAction p.1 p.2.1 p.2.2.1 p.2.2.2 pinA) (fun e => nomatch e)
+
+private abbrev fixedActionArena : Arena where
+  signature := fixedActionSignature
+  Law R := ∀ A B u v w : SpinLink,
+    R.readout () ⟨A, B, u, v⟩ w =
+      PositiveWeightComparison.action 1 1 (425 / 336) (625 / 429) 1
+        (A : ℍ[ℝ]) (B : ℍ[ℝ]) (u : ℍ[ℝ]) (v : ℍ[ℝ]) (w : ℍ[ℝ])
+
+private theorem fixedAction_changes_at_fifth_link :
+    fixedAction pinA pinB pinA pinA pinA ≠ fixedAction pinA pinB pinA pinA pinB := by
+  rw [fixedAction3432_coincident_value, coincident_at_pinB]
+  norm_num
+
+private theorem fixedActionFrozenLink_fails :
+    ¬ fixedActionArena.Law fixedActionFrozenLink := by
+  intro law
+  have frozen := law pinA pinB pinA pinA pinB
+  have actual := fixedAction_eq_action pinA pinB pinA pinA pinB
+  exact fixedAction_changes_at_fifth_link (frozen.trans actual.symm)
+
+private def fixedActionEquivalenceEvidence :
+    Registration fixedActionArena (type_of% @fixedAction_eq_action) where
+  actual := fixedActionActual
+  bridge := Iff.rfl
+  variation := ⟨fixedAction_eq_action, fixedActionFrozenLink, fixedActionFrozenLink_fails⟩
+  sensitivity :=
+    sensitivity fixedActionArena.Law fixedActionActual fixedActionFrozenLink fixedActionFrozenLink_fails
+  dependence := fun _ =>
+    ⟨⟨pinA, pinB, pinA, pinA⟩, pinA, pinB, fixedAction_changes_at_fifth_link⟩
+
+private def fixedActionEquivalenceAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@fixedAction_eq_action) (Realization fixedActionSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction.fixedAction_eq_action.__information_unit
+  realizationName := ``fixedActionEquivalenceEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨fixedActionArena⟩
+  objectArena := .source ⟨fixedActionArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source fixedActionArena ⟨fixedActionEquivalenceEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  -- Discovery reads the enrolled realize application directly.
+  readout := some (realize fixedActionSignature
+    (fun _ p w => fixedAction p.1 p.2.1 p.2.2.1 p.2.2.2 w) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  -- Select the left side of the equality under the five quantified links.
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
+    definition := none
+    coordinates := #[0, 1, 2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
