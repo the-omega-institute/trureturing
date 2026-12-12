@@ -2837,6 +2837,20 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "lower bound on the sum of the d-th powers of the leaf lengths, and "
                     + "the symmetric construction attains the resulting exponent. "
                     + "Request #1984 records the formalization target.")))),
+            new DocumentBlock.Section(H("Free-field limits of Cantor recovery"), Blocks(
+                Paragraph(Text(
+                    "For the time-zero massive scalar field on a line, a compact null set retains only "
+                    + "field smearings in H^(−1/2). The Weyl algebra of these smearings is abelian, "
+                    + "and positive Hausdorff dimension gives a nonconstant field observable. "
+                    + "The vacuum chiral U(1) current on a circle has scalar outer algebra on a compact null set. "
+                    + "At positive Hausdorff dimension its open-complement commutant contains a "
+                    + "noncommuting pair of Weyl operators.")),
+                Paragraph(Text(
+                    "For a fixed normal encoding of a d-dimensional logical shell, the limiting "
+                    + "optimal entanglement fidelity is at most 1/d for the massive scalar "
+                    + "and equals 1/d² for the current. The limits use decreasing intersections "
+                    + "of vacuum retained algebras. Request #2007 gives the free-field proofs "
+                    + "and the formalization target.")))),
             new DocumentBlock.Section(H("Sharp local entropy order for products of free fermion primaries"), Blocks(
                 Paragraph(Text(
                     "Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy "
