@@ -28,7 +28,7 @@ At an even event cut x with 2b active vertices, counting matching edges inside t
 
 The two-edge path attains span two at g = 1. For g ≥ 2, a three-color initial block, g − 2 translated five-color blocks, and a four-color terminal block give 3g vertices and 5g − 3 colors. The block rows assign each edge a unique color, use every color, and give consecutive palettes at the shared vertices. Each row is a matching of at most three edges. The palettes of clique vertices intersect pairwise because each edge supplies a shared color. Their latest start belongs to every palette, so a seven-clique would require seven vertices incident with that color. A row meets at most six vertices.
 
-Lin’s Theorem 10.2 gives the upper bound at every order 3g and gives equality for even g, when 3g is even and six divides twice the order. The schedule attains the bound for every g ≥ 1 and supplies the odd-g family asked for in §11.
+Lin’s Theorem 10.2 gives the upper bound at every order 3g and gives equality for even g, when 3g is even and six divides twice the order. Together, the two-edge path and the block schedule attain the bound for every g ≥ 1 and supply the odd-g family asked for in §11.
 
 ## References
 

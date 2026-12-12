@@ -39,7 +39,7 @@ internal sealed class CliqueFreeSixOrderThreeDocument : IScribeDocumentDefinitio
                         "The palettes of clique vertices intersect pairwise because each edge supplies a shared color. Their latest start belongs to every palette, so a seven-clique would require seven vertices incident with that color. A row meets at most six vertices.")),
                     Paragraph(Text(
                         "Lin’s Theorem 10.2 gives the upper bound at every order 3g and gives equality for even g, when 3g is even and six divides twice the order. " +
-                        "The schedule attains the bound for every g ≥ 1 and supplies the odd-g family asked for in §11."))),
+                        "Together, the two-edge path and the block schedule attain the bound for every g ≥ 1 and supply the odd-g family asked for in §11."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("lin-2026-interval-edge-coloring-clique-free-six-order-three"),
