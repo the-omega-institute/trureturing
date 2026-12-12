@@ -1,0 +1,54 @@
+name: "Research search sections qualification"
+on:
+  push:
+    branches: ["integration-ci-search-sections-ordinary-0748079dce-89d09cf"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "0748079dcea79d70c1d53d410f62ea328790bca7"
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "8d750de033009803d600bfc67d1da1dfaa51af76"
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/search-sections-dotnet
+        with:
+          global-json-file: normal/global.json
+      - name: Run the installed search operator and independent renderer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/search-sections/qualify.py normal controller/.github/fixtures/search-sections normal "$RUNNER_TEMP/search-sections/normal"
+          python3 controller/.github/fixtures/search-sections/qualify.py joint controller/.github/fixtures/search-sections joint "$RUNNER_TEMP/search-sections/joint"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: search-sections-${{ matrix.runner }}
+          path: ${{ runner.temp }}/search-sections
+          if-no-files-found: error
