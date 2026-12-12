@@ -54,11 +54,11 @@ noncomputable def phasePartitionScalarVariation (ell : ℝ) (t : ℕ → ℝ) (n
     edist (carlemanSpectrum ((t (k + 1) + 2 * π * j) / ell))
       (carlemanSpectrum ((t k + 2 * π * j) / ell))
 
-/-- The summed scalar mode increments over any monotone partition of a phase
-period are bounded by the full-line variation of the multiplier. -/
+/-- The scalar mode increments along a nondecreasing finite prefix of phase samples
+with span at most one period sum to at most one half. -/
 theorem carlemanSpectrum_phasePartitionVariation_le
-    (ell θ₀ : ℝ) (t : ℕ → ℝ) (ht : Monotone t)
-    (hI : ∀ k, t k ∈ Icc θ₀ (θ₀ + 2 * π)) (n : ℕ) :
+    (ell : ℝ) (t : ℕ → ℝ) (n : ℕ) (ht : MonotoneOn t (Set.Iic n))
+    (hspan : t n ≤ t 0 + 2 * π) :
     phasePartitionScalarVariation ell t n ≤ ENNReal.ofReal (1 / 2) := by
   unfold phasePartitionScalarVariation
   by_cases hzero : ell = 0
@@ -73,8 +73,8 @@ theorem carlemanSpectrum_phasePartitionVariation_le
   rw [ENNReal.tsum_eq_iSup_sum]
   apply iSup_le
   intro modes
-  let a (j : ℤ) := (θ₀ + 2 * π * j) / |ell|
-  let b (j : ℤ) := (θ₀ + 2 * π + 2 * π * j) / |ell|
+  let a (j : ℤ) := (t 0 + 2 * π * j) / |ell|
+  let b (j : ℤ) := (t n + 2 * π * j) / |ell|
   have ordered (i j : ℤ) (hij : i < j) : b i ≤ a j := by
     have hij' : (i : ℝ) + 1 ≤ (j : ℝ) :=
       by exact_mod_cast (show i + 1 ≤ j by omega)
@@ -87,11 +87,10 @@ theorem carlemanSpectrum_phasePartitionVariation_le
       (carlemanSpectrum_variation _).1
   refine (Finset.sum_le_sum fun j _ => ?_).trans hfinite
   let phase (k : ℕ) := (t k + 2 * π * j) / |ell|
-  have hphase : Monotone phase :=
-    fun i j hij => div_le_div_of_nonneg_right (add_le_add (ht hij) le_rfl) hscale.le
-  have hphaseI (k : ℕ) : phase k ∈ Icc (a j) (b j) :=
-    ⟨div_le_div_of_nonneg_right (add_le_add (hI k).1 le_rfl) hscale.le,
-      div_le_div_of_nonneg_right (add_le_add (hI k).2 le_rfl) hscale.le⟩
-  exact eVariationOn.sum_le hphase hphaseI
+  have hphase : MonotoneOn phase (Set.Iic n) :=
+    fun _ hi _ hj hij => div_le_div_of_nonneg_right (add_le_add (ht hi hj hij) le_rfl) hscale.le
+  have hphaseI (k : ℕ) (hk : k ≤ n) : phase k ∈ Icc (a j) (b j) :=
+    ⟨hphase (Nat.zero_le n) hk (Nat.zero_le k), hphase hk (Set.mem_Iic.mpr le_rfl) hk⟩
+  exact eVariationOn.sum_le_of_monotoneOn_Iic hphase hphaseI
 
 end D5.S3.Quantum.Analysis.Hankel

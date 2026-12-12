@@ -27,15 +27,15 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (ell θ₀ : ℝ) (t : ℕ → ℝ) (_ht : Monotone t)
-    (_hI : ∀ k, t k ∈ Icc θ₀ (θ₀ + 2 * π)) (n : ℕ),
+  Law R := ∀ (ell : ℝ) (t : ℕ → ℝ) (n : ℕ) (_ht : MonotoneOn t (Iic n))
+    (_hspan : t n ≤ t 0 + 2 * π),
     R.readout () ⟨ell, t⟩ n ≤ ENNReal.ofReal (1 / 2)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hconstant (k : ℕ) : (fun _ : ℕ => (0 : ℝ)) k ∈ Icc 0 (0 + 2 * π) :=
-    ⟨le_rfl, by positivity⟩
-  have hbad := h 1 0 (fun _ => 0) monotone_const hconstant 0
+  have hbad := h 1 (fun _ => 0) 0 (monotone_const.monotoneOn _) (by
+    show (0 : ℝ) ≤ 0 + 2 * π
+    positivity)
   exact (not_le_of_gt (ENNReal.ofReal_lt_top : ENNReal.ofReal (1 / 2) < ∞)) hbad
 
 private theorem phasePartitionScalarVariation_count_witness :
@@ -100,9 +100,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.Analysis.Hankel.CarlemanPhaseVariation
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

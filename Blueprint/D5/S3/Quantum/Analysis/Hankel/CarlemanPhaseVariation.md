@@ -4,7 +4,7 @@
 
 Scalar variation over a phase period
 
-**Theorem 1.1 (The sum of the scalar mode changes is at most one half).**
+**Theorem 1.1 (The scalar mode changes along a nondecreasing prefix of span at most one period sum to at most one half).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CarlemanPhaseVariation.carlemanSpectrum_phasePartitionVariation_le`
 
@@ -14,7 +14,9 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CarlemanPhaseVariation.carlemanSp
 
 *Commentary.*
 
-The adjacent samples for each integer mode lie in its own frequency interval. Adjacent intervals meet at their endpoints. Add the variation on finitely many of them in order, then take the supremum over the finite families. The full-line variation bounds the result by one half. Evenness gives the same estimate for negative scale. At zero scale all frequency arguments are zero under Lean's division convention.
+Only the samples from index zero through the last index enter the bound. For each integer mode these samples advance through an interval whose endpoints are the first and last rescaled samples. The span condition keeps the intervals ordered across modes. Add the variation on finitely many of them in order, then take the supremum over the finite families. The full-line variation bounds the result by one half. Evenness gives the same estimate for negative scale. At zero scale all frequency arguments are zero under Lean's division convention.
+
+For a nonzero scale, a step from zero to one period reaches one half by telescoping the alias changes on the two half-lines. Returning from one period to zero doubles the sum while retaining the endpoint span. Advancing one more period also doubles the sum and retains monotonicity. These sharpness and necessity examples are analytic and have not been checked in Lean.
 
 ## References
 
