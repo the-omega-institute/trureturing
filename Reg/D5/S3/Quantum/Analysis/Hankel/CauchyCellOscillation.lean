@@ -75,6 +75,183 @@ def traceAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+abbrev pairingArena : Arena where
+  signature := phaseSignature
+  Law R := ∀ {b : ℝ}, 0 < b → ∀ (φ : ℝ) (A : Cell 1 →L[ℂ] Cell 1) (m : ℂ),
+    (∀ t, TraceClass.tracePairing A (unitCellProjection t) = m) →
+    TraceClass.tracePairing A (R.readout () b φ) = ((aliasMass (2 * Real.pi) b φ : ℂ) - 1) * m
+
+private theorem zero_has_wrong_pairing : ¬ pairingArena.Law phaseZero := by
+  intro h
+  apply zero_has_wrong_trace
+  intro b hb φ
+  simpa only [mul_one] using h (b := b) hb φ 1 1 unitCellProjection_trace
+
+def pairingFamily : Registration pairingArena (type_of% @pairing_equalCellOscillation_eq) where
+  actual := phaseActual
+  bridge := Iff.rfl
+  variation := ⟨@pairing_equalCellOscillation_eq, phaseZero, zero_has_wrong_pairing⟩
+  sensitivity := SingleDependentReadout.sensitivity
+    pairingArena.Law phaseActual phaseZero zero_has_wrong_pairing
+  dependence := phase_dependence
+
+def pairingAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@pairing_equalCellOscillation_eq) (Realization phaseSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.Analysis.Hankel.CauchyCell.pairing_equalCellOscillation_eq.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation.pairingFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨pairingArena⟩
+  objectArena := .source ⟨pairingArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source pairingArena ⟨pairingFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize phaseSignature (fun _ b φ => equalCellOscillation b φ)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev densitySignature : Signature :=
+  SingleDependentReadout.signature ℝ (fun _ => ℝ) (fun _ => ℝ)
+
+private def densityActual : Realization densitySignature :=
+  realize densitySignature (fun _ b t => density b t) (fun e => nomatch e)
+
+private def densityConstant : Realization densitySignature :=
+  realize densitySignature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private theorem density_dependence : ObservationalDependence densitySignature densityActual := by
+  intro r
+  cases r
+  refine ⟨1, 0, 1, ?_⟩
+  change density 1 0 ≠ density 1 1
+  simp only [density, lt_irrefl, if_false, zero_lt_one, if_true, div_one]
+  intro heq
+  linarith [Real.exp_pos (-1)]
+
+abbrev densityArena : Arena where
+  signature := densitySignature
+  Law R := ∀ {b : ℝ}, 0 < b → MeasureTheory.Integrable (R.readout () b)
+
+private theorem constant_density_not_integrable : ¬ densityArena.Law densityConstant := by
+  intro h
+  have hc : MeasureTheory.Integrable (fun _ : ℝ => (1 : ℝ)) :=
+    h (b := 1) zero_lt_one
+  have : MeasureTheory.IsFiniteMeasure (MeasureTheory.volume : MeasureTheory.Measure ℝ) :=
+    (MeasureTheory.integrable_const_iff_isFiniteMeasure one_ne_zero).1 hc
+  exact (MeasureTheory.measure_lt_top MeasureTheory.volume (Set.univ : Set ℝ)).ne Real.volume_univ
+
+def densityFamily : Registration densityArena (type_of% @canonicalDensity_integrable) where
+  actual := densityActual
+  bridge := Iff.rfl
+  variation := ⟨@canonicalDensity_integrable, densityConstant, constant_density_not_integrable⟩
+  sensitivity := SingleDependentReadout.sensitivity
+    densityArena.Law densityActual densityConstant constant_density_not_integrable
+  dependence := density_dependence
+
+def densityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@canonicalDensity_integrable) (Realization densitySignature) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.Analysis.Hankel.CauchyCell.canonicalDensity_integrable.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation.densityFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨densityArena⟩
+  objectArena := .source ⟨densityArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source densityArena ⟨densityFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize densitySignature (fun _ b t => density b t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev aliasArena : Arena where
+  signature := densitySignature
+  Law R := ∀ {P b : ℝ}, 0 < P → 0 < b → ∀ θ : ℝ,
+    Summable (fun j : ℤ => R.readout () b (θ + P * j))
+
+private theorem constant_density_not_summable : ¬ aliasArena.Law densityConstant := by
+  intro h
+  have hs : Summable (fun _ : ℤ => (1 : ℝ)) := h (P := 1) (b := 1) zero_lt_one zero_lt_one 0
+  have : Finite ℤ := Finite.of_summable_const zero_lt_one hs
+  exact not_finite ℤ
+
+def aliasFamily : Registration aliasArena (type_of% @aliasDensity_summable) where
+  actual := densityActual
+  bridge := Iff.rfl
+  variation := ⟨@aliasDensity_summable, densityConstant, constant_density_not_summable⟩
+  sensitivity := SingleDependentReadout.sensitivity
+    aliasArena.Law densityActual densityConstant constant_density_not_summable
+  dependence := density_dependence
+
+def aliasAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@aliasDensity_summable) (Realization densitySignature) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.Analysis.Hankel.CauchyCell.aliasDensity_summable.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation.aliasFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨aliasArena⟩
+  objectArena := .source ⟨aliasArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source aliasArena ⟨aliasFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize densitySignature (fun _ b t => density b t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "body", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 abbrev selfAdjointArena : Arena where
   signature := phaseSignature
   Law R := ∀ {b : ℝ}, 0 < b → ∀ φ : ℝ, IsSelfAdjoint (R.readout () b φ).1
