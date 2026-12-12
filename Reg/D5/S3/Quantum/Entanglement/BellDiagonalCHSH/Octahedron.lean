@@ -47,28 +47,16 @@ private theorem cdf_dependence : ObservationalDependence scalarSignature actualC
 
 private theorem adjacent_zero : adjacentVolume 0 = 0 := by
   have h : 0 ≤ cutoff 1 := by unfold cutoff; positivity
-  rw [adjacentVolume_exact le_rfl zero_le_one, ite_eq_left h]
+  exact (adjacentVolume_exact le_rfl zero_le_one).2.2.mpr h
 
 private theorem adjacent_one_pos : 0 < adjacentVolume 1 := by
   have hn : 0 ≤ cutoff 1 := by unfold cutoff; positivity
-  have hsq := cutoff_sq 1
-  have hβ : cutoff 1 < 3/4 := by
+  have hβ : cutoff 1 < 1 := by
     by_contra! h
-    have h' := (sq_le_sq₀ (by norm_num : (0:ℝ) ≤ 3/4) hn).2 h
-    norm_num at hsq h'
-    linarith
-  have hb : cutoff 1 < 1 := hβ.trans (by norm_num)
-  rw [adjacentVolume_exact zero_le_one le_rfl, ite_eq_right hb.not_ge]
-  apply mul_pos (by norm_num)
-  have hs : 0 < Real.sqrt 2 := by positivity
-  have hcut (u : ℝ) (hu : cutoff 1 ≤ u) : 0 ≤ Real.sqrt 2 * u - 1 := by
-    have h := (div_le_iff₀ hs).1 hu
-    linarith [mul_comm u (Real.sqrt 2)]
-  apply intervalIntegral.integral_pos hb (by fun_prop)
-    (fun u hu => mul_nonneg (hcut u hu.1.le) (Real.sqrt_nonneg _))
-  refine ⟨3/4, ⟨hβ.le,by norm_num⟩, mul_pos ?_ (Real.sqrt_pos.2 (by norm_num))⟩
-  have h := (div_lt_iff₀ hs).1 hβ
-  linarith [mul_comm (3/4 : ℝ) (Real.sqrt 2)]
+    have h' := (sq_le_sq₀ zero_le_one hn).2 h
+    rw [one_pow, cutoff_sq] at h'
+    norm_num at h'
+  exact (adjacentVolume_exact zero_le_one le_rfl).2.1.mpr hβ
 
 private theorem adjacent_dependence : ObservationalDependence scalarSignature actualAdjacent := by
   intro i
@@ -108,14 +96,16 @@ private theorem zero_fails_outside : ¬ outsideArena.Law (constantScalar 0) := b
 abbrev adjacentArena : Arena where
   signature := scalarSignature
   Law R := ∀ {b : ℝ}, 0 ≤ b → b ≤ 1 →
-    R.readout () () b = if b ≤ cutoff 1 then 0 else
-      4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2)
+    let B := R.readout () () b
+    (B = if b ≤ cutoff 1 then 0 else
+      4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2)) ∧
+    (0 < B ↔ cutoff 1 < b) ∧ (B = 0 ↔ b ≤ cutoff 1)
 
 private theorem one_fails_adjacent : ¬ adjacentArena.Law (constantScalar 1) := by
   intro h
   have hβ : 0 ≤ cutoff 1 := by unfold cutoff; positivity
-  have hn : (1 : ℝ) = if (0 : ℝ) ≤ cutoff 1 then 0 else _ := h le_rfl zero_le_one
-  simp [hβ] at hn
+  have hn : (1 : ℝ) = 0 := (h le_rfl zero_le_one).2.2.mpr hβ
+  norm_num at hn
 
 abbrev balanceArena : Arena where
   signature := scalarSignature
@@ -251,7 +241,7 @@ def adjacentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

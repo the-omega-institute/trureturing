@@ -49,20 +49,32 @@ internal sealed class OctahedronDocument : IScribeDocumentDefinition
                 H("Adjacent cap intersection"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
                     F.D(0), F.Le, F.Sp, F.Id("b"), F.Le, F.D(1), F.Implies, F.Sp,
+                    F.Open,
                     F.Open, F.Id("b"), F.Le, Contact(), F.Implies, F.Sp, Call("B"), F.Eq, F.D(0), F.Close,
                     F.Land, F.Sp, F.Open, Contact(), F.Lt, F.Id("b"), F.Implies, F.Sp, Call("B"), F.Eq,
                     F.D(4), F.Int, F.Underscore, F.Grp(Contact()), F.Caret, F.Grp(F.Id("b")),
                     F.Open, F.Sqrt, F.Grp(F.D(2)), F.Id("u"), F.Minus, F.D(1), F.Close,
-                    F.Sqrt, F.Grp(Square("b"), F.Minus, Square("u")), F.Thin, F.Id("du"), F.Close))),
+                    F.Sqrt, F.Grp(Square("b"), F.Minus, Square("u")), F.Thin, F.Id("du"), F.Close,
+                    F.Land, F.Sp, F.Open, Call("B"), F.Gt, F.D(0), F.Iff, F.Sp, Contact(), F.Lt, F.Id("b"), F.Close,
+                    F.Land, F.Sp, F.Open, Call("B"), F.Eq, F.D(0), F.Iff, F.Sp, F.Id("b"), F.Le, Contact(),
+                    F.Close, F.Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Write β = 1/√2. On [0,1], B(b) is the ordinary volume " +
-                    "in C_b where x+y > 1+|z|. With u=(x+y)/√2 and v=(x−y)/√2 the section " +
-                    "is a rectangle for β < u ≤ b. Its side lengths are 2√(b²−u²) and " +
-                    "2(√2u−1). The bound b ≤ 1 makes each coordinate at most 1 in magnitude. " +
-                    "The two strict face inequalities then imply |z| < min(x,y), so the " +
-                    "xy-cylinder bound suffices for the other two. Thus B is zero through β " +
-                    "and equals four times the displayed section integral above β. At β " +
-                    "the integral has equal endpoints."))),
+                Blocks(
+                    Paragraph(Text("Write β = 1/√2. The raw volume B(b) measures the part of C_b " +
+                        "where x+y > 1+|z|. For b in [0,1], the coordinates u=(x+y)/√2 and " +
+                        "v=(x−y)/√2 give rectangular sections for β < u ≤ b, with sides " +
+                        "2√(b²−u²) and 2(√2u−1). The bound b ≤ 1 gives x,y ≤ 1 from the " +
+                        "xy-cylinder bound. The face inequality then gives |z| < min(x,y), " +
+                        "which ensures the two remaining cylinder inequalities.")),
+                    Paragraph(Text("At b ≤ β in the physical interval the strict overlap is empty. " +
+                        "For β < b ≤ 1, the displayed integrand is continuous and nonnegative on " +
+                        "[β,b] and positive at u=(β+b)/2, so its integral is positive. " +
+                        "The solid depends on b², so B is even. Extending the displayed zero " +
+                        "branch to b = −1 would give zero where B(−1) = B(1) > 0. " +
+                        "Above unit radius the projected chart can overcount. At b = 5/4, " +
+                        "the point (6/5,17/50,1/2) satisfies the face and xy-cylinder " +
+                        "inequalities strictly and violates the xz-cylinder bound. A neighborhood " +
+                        "of this point contributes positive volume to the chart."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("octahedron-cdf"),
@@ -84,6 +96,13 @@ internal sealed class OctahedronDocument : IScribeDocumentDefinition
                     Paragraph(Text("The cylinder volume is 8(2−√2)b³. Each tetrahedral exterior " +
                         "has volume (8/3)D_T(b), where D_T is clippingLoss. Inclusion–exclusion " +
                         "adds back 12B(b). Dividing by 4/3 yields the multipliers 6, −4 and 9.")),
+                    Paragraph(Text("The signed cubic term uses b ≥ 0. The solid has radius |b|, " +
+                        "while the physical CDF is zero for negative b. For example, at b = −1/4 " +
+                        "both corrections vanish by symmetry and the cubic is strictly negative. " +
+                        "The upper bound b ≤ 1 ensures disjointness within each parity. At b = 5/4, " +
+                        "a neighborhood of (9/8,0,0) belongs to two strict caps of each parity. " +
+                        "Summing adjacent pairs counts four intersections there, where the " +
+                        "common exterior should contribute once.")),
                     Paragraph(Text("The frozen tetrahedral balance and contact theorem give " +
                         "D_T(b)=0 through √2/3. The frozen clippingLoss_exact gives D_T on " +
                         "[√2/3,1]. Together with the adjacent overlap and outside thresholds, " +
@@ -105,7 +124,8 @@ internal sealed class OctahedronDocument : IScribeDocumentDefinition
                     "probability 3(1−s)³. Near b=1, an axial magnitude above b implies X>b. " +
                     "Conversely, X>b forces a magnitude above b−4(1−b)². Putting ε=1−b, " +
                     "the normalized tail quotient lies between 3 and 3(1+4ε)³. " +
-                    "Both bounds tend to 3 from the left of unit radius."))),
+                    "Both bounds tend to 3 as b approaches 1 from below. For b > 1, the CDF has already " +
+                    "saturated at 1, so the quotient is zero on approach from above."))),
                 DescribeRole.Theorem))));
 
     private static Formula Contact() => F.Seq(

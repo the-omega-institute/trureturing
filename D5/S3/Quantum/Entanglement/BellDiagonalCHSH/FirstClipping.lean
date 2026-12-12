@@ -379,7 +379,7 @@ theorem volumeCDF_through_contact {b : ℝ} (hb : 0 ≤ b) :
       sdiff_eq_empty.mpr ((cylinderSolid_subset_tetrahedron_iff hb).2 hc)]
     simp
 
-def face : Set Triple := {p | 1 < p.1 + p.2.1 + p.2.2}
+private def face : Set Triple := {p | 1 < p.1 + p.2.1 + p.2.2}
 
 private theorem face_measurable : MeasurableSet face :=
   measurableSet_lt measurable_const (by fun_prop)

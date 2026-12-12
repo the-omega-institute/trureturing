@@ -346,27 +346,43 @@ private theorem volume_overlapChart {b : ℝ} (hb : cutoff 1 ≤ b) :
 
 /-- The adjacent correction starts above the plane-contact radius. -/
 theorem adjacentVolume_exact {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) :
-    adjacentVolume b = if b ≤ cutoff 1 then 0 else
-      4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2) := by
-  rw [adjacentVolume, Measure.real, adjacent_eq_chart hb hb',
-    preserving_rotateXY.measure_preimage (measurable_overlapChart b).nullMeasurableSet]
-  split_ifs with h
+    let B := adjacentVolume b
+    (B = if b ≤ cutoff 1 then 0 else
+      4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2)) ∧
+    (0 < B ↔ cutoff 1 < b) ∧ (B = 0 ↔ b ≤ cutoff 1) := by
+  dsimp only
+  have hchart : adjacentVolume b = (volume (overlapChart b)).toReal := by
+    rw [adjacentVolume, Measure.real, adjacent_eq_chart hb hb',
+      preserving_rotateXY.measure_preimage (measurable_overlapChart b).nullMeasurableSet]
+  by_cases h : b ≤ cutoff 1
   · have he : overlapChart b = ∅ := by
       apply eq_empty_iff_forall_notMem.2
       intro p hp
       exact hp.1.1.not_ge (hp.1.2.trans h)
-    simp [he]
-  · have hc : cutoff 1 ≤ b := le_of_lt (lt_of_not_ge h)
-    rw [volume_overlapChart hc, ENNReal.toReal_ofReal]
-    <;> unfold overlapHeight
-    · exact intervalIntegral.integral_const_mul ..
-    · apply intervalIntegral.integral_nonneg hc
-      intro u hu
-      have hs : 0 < Real.sqrt 2 := by positivity
-      have hx := (div_le_iff₀ hs).1 hu.1
-      have hy : 0 ≤ Real.sqrt 2 * u - 1 := by nlinarith
-      exact mul_nonneg (by norm_num) (mul_nonneg hy (Real.sqrt_nonneg _))
-
+    simp [hchart, he, h, not_lt.mpr h]
+  · have hc := lt_of_not_ge h
+    have hs : 0 < Real.sqrt 2 := by positivity
+    have hpos : 0 < ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2) := by
+      apply intervalIntegral.integral_pos hc (by fun_prop)
+      · intro u hu
+        have hu' := (div_le_iff₀ hs).1 hu.1.le
+        exact mul_nonneg (by linarith [mul_comm u (Real.sqrt 2)]) (Real.sqrt_nonneg _)
+      · let u := (cutoff 1 + b) / 2
+        have hlu : cutoff 1 < u := by dsimp [u]; linarith
+        have hub : u < b := by dsimp [u]; linarith
+        have hnu : 0 ≤ u := (show 0 ≤ cutoff 1 by unfold cutoff; positivity).trans hlu.le
+        have hu' := (div_lt_iff₀ hs).1 hlu
+        refine ⟨u, ⟨hlu.le, hub.le⟩, mul_pos (by linarith [mul_comm u (Real.sqrt 2)]) ?_⟩
+        exact Real.sqrt_pos.2 (sub_pos.mpr ((sq_lt_sq₀ hnu hb).2 hub))
+    have hheight : (∫ u in cutoff 1..b, overlapHeight b u) =
+        4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2) :=
+      intervalIntegral.integral_const_mul ..
+    have hvol : adjacentVolume b =
+        4 * ∫ u in cutoff 1..b, (Real.sqrt 2 * u - 1) * Real.sqrt (b^2-u^2) := by
+      rw [hchart, volume_overlapChart hc.le, hheight,
+        ENNReal.toReal_ofReal (mul_nonneg (by norm_num) hpos.le)]
+    have hpositive : 0 < adjacentVolume b := hvol.symm ▸ mul_pos (by norm_num) hpos
+    exact ⟨by simpa only [if_neg h] using hvol, by simp [hpositive, hc], by simp [hpositive.ne', h]⟩
 
 private theorem solid_reflect (b : ℝ) (p : Triple) :
     reflect p ∈ cylinderSolid b ↔ p ∈ cylinderSolid b := by
