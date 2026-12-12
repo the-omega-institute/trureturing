@@ -321,6 +321,51 @@ theorem rotation_law {p q : Plane} (β : ℝ) (hp : lengthSq p ≤ 1) (hq : leng
   · intro θ
     rw [hset, mem_union, mem_arc_iff, mem_arc_iff, maxScore_violation_iff hp hq]
 
+/-- Orthogonal openings for both parties give a common squared quarter-amplitude
+independent of Alice's absolute orientation. The rows of the planar tensor are
+in (Z, X) order. The singular-value form uses the Frobenius and determinant identities. -/
+theorem orthogonal_openings (γ : ℝ) (tensor : Plane × Plane) :
+    let p := transformedDirection tensor.1 tensor.2 γ
+    let q := transformedDirection tensor.1 tensor.2 (γ + π / 2)
+    let u := amplitudeSq p q (π / 2)
+    let v := amplitudeSq q p (π / 2)
+    let frobeniusSq := lengthSq tensor.1 + lengthSq tensor.2
+    let absDet := |tensor.1.1 * tensor.2.2 - tensor.1.2 * tensor.2.1|
+    u = frobeniusSq / 2 + absDet ∧ v = frobeniusSq / 2 + absDet ∧
+    (∀ s₁ s₂ : ℝ, frobeniusSq = s₁ ^ 2 + s₂ ^ 2 → absDet = s₁ * s₂ →
+      u = (s₁ + s₂) ^ 2 / 2 ∧ v = (s₁ + s₂) ^ 2 / 2) := by
+  dsimp only
+  let p := transformedDirection tensor.1 tensor.2 γ
+  let q := transformedDirection tensor.1 tensor.2 (γ + π / 2)
+  have hlength : lengthSq p + lengthSq q = lengthSq tensor.1 + lengthSq tensor.2 := by
+    simp only [p, q, lengthSq, transformedDirection, cos_add_pi_div_two, sin_add_pi_div_two]
+    linear_combination (tensor.1.1 ^ 2 + tensor.1.2 ^ 2 + (tensor.2.1 ^ 2 + tensor.2.2 ^ 2)) *
+      sin_sq_add_cos_sq γ
+  have hdet : det p q = det tensor.1 tensor.2 := by
+    simp only [p, q, det, transformedDirection, cos_add_pi_div_two, sin_add_pi_div_two]
+    linear_combination (tensor.1.1 * tensor.2.2 - tensor.1.2 * tensor.2.1) *
+      sin_sq_add_cos_sq γ
+  have hswap : det q p = -det p q := by unfold det; ring
+  have htrig : cos (π / 4) ^ 2 = 1 / 2 ∧ sin (π / 4) ^ 2 = 1 / 2 := by
+    rw [cos_pi_div_four, sin_pi_div_four]
+    have hs := sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+    constructor <;> nlinarith only [hs]
+  change amplitudeSq p q (π / 2) = _ ∧ amplitudeSq q p (π / 2) = _ ∧ _
+  have hu : amplitudeSq p q (π / 2) =
+      (lengthSq tensor.1 + lengthSq tensor.2) / 2 + |det tensor.1 tensor.2| := by
+    simp only [amplitudeSq, show (π / 2) / 2 = π / 4 by ring, htrig.1, htrig.2,
+      sin_pi_div_two, abs_one, one_mul, hdet]
+    linarith only [hlength]
+  have hv : amplitudeSq q p (π / 2) = amplitudeSq p q (π / 2) := by
+    simp only [amplitudeSq, show (π / 2) / 2 = π / 4 by ring, htrig.1, htrig.2, hswap, abs_neg]
+    ring
+  refine ⟨hu, hv.trans hu, ?_⟩
+  intro s₁ s₂ hsum hprod
+  rw [hv, hu, hsum]
+  change |det tensor.1 tensor.2| = s₁ * s₂ at hprod
+  rw [hprod]
+  constructor <;> ring
+
 /-- The transformed direction for the example tensor diag(1, 1/2). -/
 def exampleDirection (γ : ℝ) : Plane :=
   transformedDirection (1, 0) (0, 1 / 2) γ
@@ -357,11 +402,38 @@ private theorem example_amplitudes_formula (γ : ℝ) :
     show (π / 3) / 2 = π / 6 by ring, sq_cos_pi_div_six, sin_pi_div_six]
   norm_num
 
-private theorem example_amplitudes_exact {γ : ℝ} {expected : Plane}
-    (h : (γ = -(π / 6) ∧ expected = (19 / 16, 19 / 16)) ∨
-      (γ = 0 ∧ expected = (79 / 64, 61 / 64)) ∨
-      (γ = π / 3 ∧ expected = (13 / 16, 13 / 16))) :
-    exampleAmplitudes γ = expected := by
+/-- For diag(1, 1/2) with both openings π/3, the two squared quarter-amplitudes
+and the strict arc law hold for every absolute orientation of Alice's pair. -/
+theorem diagonal_pi_div_three (γ : ℝ) :
+    let amplitudes := exampleAmplitudes γ
+    let p := exampleDirection γ
+    let q := exampleDirection (γ + π / 3)
+    let β := π / 3
+    let u := 3 / 4 * lengthSq p + 1 / 4 * lengthSq q + 3 / 8
+    let v := 3 / 4 * lengthSq q + 1 / 4 * lengthSq p + 3 / 8
+    amplitudes = (u, v) ∧
+    violationSet p q β = arc p q β ∪ arc q p β ∧
+    Disjoint (arc p q β) (arc q p β) ∧
+    ((arc p q β).Nonempty ↔ 1 < u) ∧
+    ((arc q p β).Nonempty ↔ 1 < v) ∧
+    (volume (violationSet p q β)).toReal / π = 2 / π * (halfWidth u + halfWidth v) ∧
+    (∀ θ : ℝ, (θ : ProjectiveAngle) ∈ violationSet p q β ↔ 2 < maxScore p q β θ) := by
+  dsimp only
+  have hpair := example_amplitudes_formula γ
+  have hU := congrArg Prod.fst hpair
+  have hV := congrArg Prod.snd hpair
+  change amplitudeSq _ _ _ = _ at hU
+  change amplitudeSq _ _ _ = _ at hV
+  obtain ⟨hset, hd, hu, hv, hvol, hmem⟩ :=
+    rotation_law (π / 3) (example_lengthSq γ) (example_lengthSq (γ + π / 3))
+  rw [hU] at hu hvol
+  rw [hV] at hv hvol
+  exact ⟨hpair, hset, hd, hu, hv, hvol, hmem⟩
+
+example :
+    exampleAmplitudes (-(π / 6)) = (19 / 16, 19 / 16) ∧
+    exampleAmplitudes 0 = (79 / 64, 61 / 64) ∧
+    exampleAmplitudes (π / 3) = (13 / 16, 13 / 16) := by
   have hz : lengthSq (exampleDirection (π / 6)) = 13 / 16 := by
     simp only [exampleDirection, transformedDirection, one_mul, zero_mul, zero_add,
       add_zero, lengthSq, sq_cos_pi_div_six, sin_pi_div_six]
@@ -375,44 +447,16 @@ private theorem example_amplitudes_exact {γ : ℝ} {expected : Plane}
     simpa [exampleDirection, transformedDirection, lengthSq, cos_pi_sub, sin_pi_sub] using hmid
   have hneg : lengthSq (exampleDirection (-(π / 6))) = 13 / 16 := by
     simpa [exampleDirection, transformedDirection, lengthSq, cos_neg, sin_neg] using hz
-  rw [example_amplitudes_formula]
-  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rw [show -(π / 6) + π / 3 = π / 6 by ring, hz, hneg]
-    congr <;> norm_num
+  refine ⟨?_, ?_, ?_⟩
+  · rw [(diagonal_pi_div_three (-(π / 6))).1,
+      show -(π / 6) + π / 3 = π / 6 by ring, hz, hneg]
+    norm_num
   · have hzero : lengthSq (exampleDirection 0) = 1 := by
       norm_num [exampleDirection, transformedDirection, lengthSq]
-    rw [zero_add, hzero, hmid]
+    rw [(diagonal_pi_div_three 0).1, zero_add, hzero, hmid]
     norm_num
-  · rw [hmid, hx]
-    congr <;> norm_num
-
-/-- At the three specified orientations of diag(1, 1/2), the rational amplitudes determine
-which disjoint strict arcs are present and give the corresponding normalized measure. -/
-theorem example_orientations (γ : ℝ) (expected : Plane)
-    (h : (γ = -(π / 6) ∧ expected = (19 / 16, 19 / 16)) ∨
-      (γ = 0 ∧ expected = (79 / 64, 61 / 64)) ∨
-      (γ = π / 3 ∧ expected = (13 / 16, 13 / 16))) :
-    let amplitudes := exampleAmplitudes γ
-    let p := exampleDirection γ
-    let q := exampleDirection (γ + π / 3)
-    let β := π / 3
-    amplitudes = expected ∧
-    violationSet p q β = arc p q β ∪ arc q p β ∧
-    Disjoint (arc p q β) (arc q p β) ∧
-    ((arc p q β).Nonempty ↔ 1 < expected.1) ∧
-    ((arc q p β).Nonempty ↔ 1 < expected.2) ∧
-    (volume (violationSet p q β)).toReal / π = 2 / π * (halfWidth expected.1 + halfWidth expected.2) := by
-  dsimp only
-  have hcert := example_amplitudes_exact h
-  have hU := congrArg Prod.fst hcert
-  have hV := congrArg Prod.snd hcert
-  change amplitudeSq _ _ _ = expected.1 at hU
-  change amplitudeSq _ _ _ = expected.2 at hV
-  obtain ⟨hset, hd, hu, hv, hvol, _⟩ :=
-    rotation_law (π / 3) (example_lengthSq γ) (example_lengthSq (γ + π / 3))
-  rw [hU] at hu hvol
-  rw [hV] at hv hvol
-  exact ⟨hcert, hset, hd, hu, hv, hvol⟩
+  · rw [(diagonal_pi_div_three (π / 3)).1, hmid, hx]
+    norm_num
 
 end
 

@@ -12,4 +12,4 @@ license: citation-only
 triage: anchor
 ---
 
-Appendix B of the author manuscript gives the argument for adding violation probabilities across CHSH sign choices. For distinct one-minus patterns, the sum and the difference reduce to twice a signed sum of two entries, each bounded in absolute value by one. The sign choices for the scores then exclude simultaneous strict violations.
+Appendix B of arXiv:0909.0990v3 gives the argument for adding violation probabilities across CHSH sign choices in Eqs. (19)–(23). For distinct one-minus patterns, the sum and the difference reduce to twice a signed sum of two entries, each bounded in absolute value by one. The sign choices for the scores then exclude simultaneous strict violations.
