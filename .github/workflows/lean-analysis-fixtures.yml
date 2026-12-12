@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-darwin-after-840'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-darwin-after-844'
     permissions:
       contents: read
     outputs:
@@ -340,7 +340,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   history-macos:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-darwin-after-840'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/feature/ordinary-164-darwin-after-844'
     needs: history-project-plan
     permissions:
       contents: read

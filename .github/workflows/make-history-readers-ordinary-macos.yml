@@ -124,12 +124,12 @@ jobs:
         digest-mismatch: error
     - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
     - name: Verify the native Darwin outputs from the candidate
-      run: gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16588692231 | jq -e '.expired == false and .workflow_run.id == 48896280218 and .workflow_run.head_sha == "474a2bb7920f74c7b596d4ec8010f556b8bdf83d" and .size_in_bytes == 145717983 and .digest == "sha256:33b24e1a394e4792bb91545721a44578724766618185c561903f652896dcf5d3"'
+      run: gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16596065098 | jq -e '.expired == false and .workflow_run.id == 48910087575 and .workflow_run.head_sha == "fd76dc7e3f7e52485e137f98a78e0dc5db267273" and .size_in_bytes == 492998691 and .digest == "sha256:e846c13adb89ac7c9fa9f2d9ab6238679a3dcc7f3929540318933c9fc11b8e27"'
     - name: Download the native Darwin outputs from the candidate
       uses: actions/download-artifact@v8
       with:
-        artifact-ids: '16588692231'
-        run-id: '48896280218'
+        artifact-ids: '16596065098'
+        run-id: '48910087575'
         github-token: ${{ github.token }}
         path: ${{ runner.temp }}/native-input
         merge-multiple: true
