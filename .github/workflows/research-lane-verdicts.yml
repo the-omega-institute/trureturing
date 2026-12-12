@@ -1,0 +1,47 @@
+name: 'Read the research lane verdicts from the ordinary guide'
+on:
+  push:
+    branches: ['integration-ci-lane-verdicts-ordinary-a71e1cc06770']
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  operator:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: control
+          sparse-checkout: .github/fixtures/lane-verdicts
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '638ac589003fa4dc6550e930e6c1439878712a74'
+          path: host
+          sparse-checkout: |
+            CLAUDE.md
+            Meta/FILEMAP.toml
+            Meta/tools-release.json
+            Meta/research-seat-attempt/mise.toml
+            Meta/research-seat-runner/mise.toml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          working_directory: host/Meta/research-seat-attempt
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Compare the installed verdict reader with the research operator
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B control/.github/fixtures/lane-verdicts/consumer.py host verdicts.json control/.github/fixtures/lane-verdicts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verdicts-${{ matrix.runner }}
+          path: verdicts.json
+          if-no-files-found: error
