@@ -1,0 +1,17 @@
+# Source 77f6dabbc5ca68f2dffe1666f673aa4c9633e785
+[tools."http:trureturing-research-search"]
+version = "0.1.0-alpha.1.pr.310"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-research-search".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-search-v0.1.0-alpha.1.pr.310/trureturing-research-search-macos-aarch64.tar.gz"
+checksum = "sha256:7ba7ded61523d2acdb06659bf3bd40ea046e9793196567a156470fc60d1c4bcd"
+
+[tools."http:trureturing-research-search".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-search-v0.1.0-alpha.1.pr.310/trureturing-research-search-linux-aarch64.tar.gz"
+checksum = "sha256:9f3b976b32186100898bd69e5b88e9a4093f5d32f5106270e4bd9f51b890abf4"
+
+[tools."http:trureturing-research-search".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-search-v0.1.0-alpha.1.pr.310/trureturing-research-search-linux-x86_64.tar.gz"
+checksum = "sha256:eb6e761f037488825f0bf089bdadbd72e050114f97bfb85cdf0d783fcc7c681d"
