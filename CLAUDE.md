@@ -22,6 +22,22 @@
 
 纯 Mathlib 模块直接导入所需的 Mathlib 模块，省略 Omega 导入和后端指令。使用 Omega 数学接口的模块还需要完整的 Mathlib 接口时，导入 `OmegaBuild.Commands`，在全部 import 后、首个数学声明前写 `compile_only_with_mathlib`。之后可直接使用 Mathlib 的类型、定理、实例和 tactics，以及官方端的 OmegaMath 成果。直接或间接导入这个模块的文件自动继承选择，其余入选模块照常双编。[消费示例与上游文档](src/README.md#选择编译后端)
 
+### 在派发证明任务前检查固定 Mathlib 能否闭合定理
+
+把 `worktree` 设为研究工作树的绝对路径，把 `statement` 设为只含 `theorem` 陈述、未附证明的文件的绝对路径。从任意目录运行下列命令。
+
+```sh
+test -f "$worktree/Meta/bindonly-probe/mise.toml" &&
+  probe=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/bindonly-probe" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime) &&
+  MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$worktree/.config/mise" \
+    mise -C "$worktree/.config/mise/conf.d" exec http:trureturing-interface-inventory -- \
+      /usr/bin/env -u MISE_OVERRIDE_CONFIG_FILENAMES -u MISE_CEILING_PATHS -C "$worktree" \
+      "$probe" --host-root "$worktree" bindonly-probe "$statement"
+```
+
+可在文件名后追加 flight 标识和搜索秒数。省略时使用进程专属标识和 600 秒。命令先在该树准备 Mathlib，再用 `exact?` 尝试闭合。读取输出的 `BINDONLY_PROBE`。退出 3 表示已闭合，退出 0 表示这次搜索未闭合或已超时，退出 2 表示应根据 `reason` 检查输入或环境。探针、准备日志和搜索输出保存在该树的 `.lake/bindonly-probe/`。
+
 ## 常用命令速查
 
 在仓库根目录运行；`<…>` 换成实际值。完整参数以 宿主的 `make help`、工具源码仓的命令参考 `make tools-help` 和脚本用法为准；有 make 目标就用目标（第 8.1 条），长任务用宿主后台作业（第 8.6 条）。
