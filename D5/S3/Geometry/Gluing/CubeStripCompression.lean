@@ -28,16 +28,20 @@ each coordinate to the unit interval. -/
 def rectangleCoordinates (a b : I^(Fin 2)) (z : I^(Fin 2)) : I^(Fin 2) :=
   fun i => projIcc 0 1 zero_le_one (((z i : ℝ) - a i) / ((b i : ℝ) - a i))
 
-private theorem rectangleCoordinates_boundary (a b : I^(Fin 2)) (hab : ∀ i, a i < b i)
+private theorem rectangleCoordinates_edge (a b : I^(Fin 2)) (hab : ∀ i, a i < b i)
     (z : I^(Fin 2)) (i : Fin 2) (hi : z i ≤ a i ∨ b i ≤ z i) :
-    rectangleCoordinates a b z ∈ Cube.boundary (Fin 2) := by
+    rectangleCoordinates a b z i = 0 ∨ rectangleCoordinates a b z i = 1 := by
   have hpos : 0 < (b i : ℝ) - a i := sub_pos.mpr (hab i)
-  refine ⟨i, ?_⟩
   rcases hi with hi | hi
   · exact Or.inl (projIcc_of_le_left _ (div_nonpos_of_nonpos_of_nonneg
       (sub_nonpos.mpr hi) hpos.le))
   · exact Or.inr (projIcc_of_right_le _ ((le_div_iff₀ hpos).mpr (by
       simpa only [one_mul, sub_le_sub_iff_right] using (show (b i : ℝ) ≤ z i from hi))))
+
+private theorem rectangleCoordinates_boundary (a b : I^(Fin 2)) (hab : ∀ i, a i < b i)
+    (z : I^(Fin 2)) (i : Fin 2) (hi : z i ≤ a i ∨ b i ≤ z i) :
+    rectangleCoordinates a b z ∈ Cube.boundary (Fin 2) :=
+  ⟨i, rectangleCoordinates_edge a b hab z i hi⟩
 
 /-- Evaluate a loop in the rescaled rectangle, with the basepoint on its
 edges and everywhere outside its interior. -/
@@ -146,6 +150,166 @@ def rectangleHomotopy (a b : I^(Fin 2)) (hab : ∀ i, a i < b i)
     change p (coordinates (t, z)) = p z
     rw [GenLoop.boundary p z hz]
     exact GenLoop.boundary (compressRectangle _ _ (edges_lt a b hab t) p) z hz
+
+private def rowCoordinates (a b : I^(Fin 2)) (scale : ℝ) (z : I^(Fin 2)) : I^(Fin 2) :=
+  ![rectangleCoordinates a b z 0,
+    projIcc 0 1 zero_le_one ((scale * (z 1 : ℝ) - a 1) / ((b 1 : ℝ) - a 1))]
+
+/-- Compress in the first coordinate and rescale each transverse row by a
+positive factor. The top edge remains outside the supported rectangle. -/
+def rowScaledRectangle (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
+    (scale : C(I, ℝ)) (hscale : ∀ r, (b 1 : ℝ) ≤ scale r)
+    (p : GenLoop (Fin 2) X x) : GenLoop (Fin 2) X x := by
+  have hpos : 0 < (b 1 : ℝ) - a 1 := sub_pos.mpr (hab 1)
+  refine ⟨⟨fun z => p (rowCoordinates a b (scale (z 0)) z), p.1.continuous.comp ?_⟩, ?_⟩
+  · apply continuous_pi
+    intro j
+    fin_cases j
+    · change Continuous (fun z => rectangleCoordinates a b z 0)
+      exact continuous_projIcc.comp (by fun_prop)
+    · change Continuous (fun z : I^(Fin 2) => projIcc 0 1 zero_le_one
+        ((scale (z 0) * (z 1 : ℝ) - a 1) / ((b 1 : ℝ) - a 1)))
+      apply continuous_projIcc.comp
+      fun_prop
+  · rintro z ⟨j, hj⟩
+    apply GenLoop.boundary
+    fin_cases j
+    · have hh : z 0 = 0 ∨ z 0 = 1 := hj
+      have he : z 0 ≤ a 0 ∨ b 0 ≤ z 0 := by
+        rcases hh with h | h
+        · rw [h]
+          exact Or.inl (a 0).2.1
+        · rw [h]
+          exact Or.inr (b 0).2.2
+      exact ⟨0, rectangleCoordinates_edge a b hab z 0 he⟩
+    · have hh : z 1 = 0 ∨ z 1 = 1 := hj
+      refine ⟨1, ?_⟩
+      rcases hh with h | h
+      · left
+        change projIcc 0 1 zero_le_one
+          ((scale (z 0) * (z 1 : ℝ) - a 1) / ((b 1 : ℝ) - a 1)) = 0
+        rw [h]
+        exact projIcc_of_le_left _ (div_nonpos_of_nonpos_of_nonneg
+          (by simp [(a 1).2.1]) hpos.le)
+      · right
+        change projIcc 0 1 zero_le_one
+          ((scale (z 0) * (z 1 : ℝ) - a 1) / ((b 1 : ℝ) - a 1)) = 1
+        rw [h]
+        apply projIcc_of_right_le
+        apply (le_div_iff₀ hpos).2
+        change 1 * ((b 1 : ℝ) - a 1) ≤ scale (z 0) * 1 - a 1
+        simpa only [one_mul, mul_one, sub_le_sub_iff_right] using hscale (z 0)
+
+/-- Interpolate from ordinary compression to row-dependent transverse
+rescaling. Every intermediate map fixes the square boundary. -/
+def rowScaledRectangleHomotopy (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
+    (scale : C(I, ℝ)) (hscale : ∀ r, (b 1 : ℝ) ≤ scale r)
+    (p : GenLoop (Fin 2) X x) :
+    (compressRectangle a b hab p).1.HomotopyRel
+      (rowScaledRectangle a b hab scale hscale p).1 (Cube.boundary (Fin 2)) := by
+  let k (u : I) : C(I, ℝ) := ⟨fun r => 1 + (u : ℝ) * (scale r - 1), by
+    fun_prop⟩
+  have hk (u r : I) : (b 1 : ℝ) ≤ k u r := by
+    change (b 1 : ℝ) ≤ 1 + (u : ℝ) * (scale r - 1)
+    nlinarith [mul_nonneg u.2.1 (sub_nonneg.mpr (hscale r)),
+      mul_nonneg (sub_nonneg.mpr u.2.2) (sub_nonneg.mpr (b 1).2.2)]
+  let F (w : I × (I^(Fin 2))) := rowScaledRectangle a b hab (k w.1) (hk w.1) p w.2
+  have hF : Continuous F := by
+    apply p.1.continuous.comp
+    apply continuous_pi
+    intro j
+    fin_cases j
+    · change Continuous (fun w : I × (I^(Fin 2)) => rectangleCoordinates a b w.2 0)
+      exact continuous_projIcc.comp (by fun_prop)
+    · change Continuous (fun w : I × (I^(Fin 2)) => projIcc 0 1 zero_le_one
+        (((1 + (w.1 : ℝ) * (scale (w.2 0) - 1)) * (w.2 1 : ℝ) - a 1) /
+          ((b 1 : ℝ) - a 1)))
+      apply continuous_projIcc.comp
+      fun_prop
+  refine { toFun := F
+           continuous_toFun := hF
+           map_zero_left := fun z => ?_
+           map_one_left := fun z => ?_
+           prop' := fun t z hz => (GenLoop.boundary (rowScaledRectangle a b hab
+             (k t) (hk t) p) z hz).trans (GenLoop.boundary (compressRectangle a b hab p) z hz).symm }
+  · change F (0, z) = compressRectangle a b hab p z
+    change p (rowCoordinates a b (k 0 (z 0)) z) = p _
+    apply congrArg (fun u : I^(Fin 2) => p u)
+    funext j
+    fin_cases j
+    · rfl
+    · change projIcc 0 1 zero_le_one
+        (((1 + (0 : ℝ) * (scale (z 0) - 1)) * (z 1 : ℝ) - a 1) /
+          ((b 1 : ℝ) - a 1)) = rectangleCoordinates a b z 1
+      simp [rectangleCoordinates]
+  · change F (1, z) = rowScaledRectangle a b hab scale hscale p z
+    change p (rowCoordinates a b (k 1 (z 0)) z) = p (rowCoordinates a b (scale (z 0)) z)
+    apply congrArg (fun u : I^(Fin 2) => p u)
+    funext j
+    fin_cases j
+    · rfl
+    · change projIcc 0 1 zero_le_one
+        (((1 + (1 : ℝ) * (scale (z 0) - 1)) * (z 1 : ℝ) - a 1) /
+          ((b 1 : ℝ) - a 1)) = _
+      have he : 1 + (1 : ℝ) * (scale (z 0) - 1) = scale (z 0) := by ring
+      rw [he]
+      rfl
+
+/-- Dividing the second coordinate by the first on the supported rows
+straightens the coordinate map `(r, v) ↦ (r, r * v)`. The denominator is
+bounded below on the whole square by the positive lower edge of the support. -/
+def triangularRowScale (c : I) (hc : 0 < (c : ℝ)) : C(I, ℝ) :=
+  ⟨fun r => (c : ℝ) / max (c : ℝ) (r : ℝ), by
+    exact continuous_const.div (continuous_const.max continuous_subtype_val)
+      (fun r => ne_of_gt (hc.trans_le (le_max_left _ _)))⟩
+
+theorem le_triangularRowScale (c : I) (hc : 0 < (c : ℝ)) (r : I) :
+    (c : ℝ) ≤ triangularRowScale c hc r := by
+  change (c : ℝ) ≤ (c : ℝ) / max (c : ℝ) (r : ℝ)
+  apply (le_div_iff₀ (hc.trans_le (le_max_left _ _))).2
+  exact mul_le_of_le_one_right hc.le (max_le c.2.2 r.2.2)
+
+/-- A triangular coordinate change becomes an axis-aligned rectangle after
+the row-rescaling homotopy. The equality holds on the entire parameter
+square, including the regions where both maps take the basepoint value. -/
+theorem rowScaledRectangle_apply_triangular (a b a' b' : I^(Fin 2))
+    (hab : ∀ j, a j < b j) (hab' : ∀ j, a' j < b' j)
+    (hc : 0 < (a 0 : ℝ)) (hb : (b 1 : ℝ) ≤ a 0)
+    (ha₀ : a' 0 = a 0) (hb₀ : b' 0 = b 0)
+    (ha₁ : (a 1 : ℝ) = (a 0 : ℝ) * (a' 1 : ℝ))
+    (hb₁ : (b 1 : ℝ) = (a 0 : ℝ) * (b' 1 : ℝ))
+    (p : GenLoop (Fin 2) X x) (z u : I^(Fin 2))
+    (hu₀ : z 0 = u 0) (hu₁ : (z 1 : ℝ) = (u 0 : ℝ) * (u 1 : ℝ)) :
+    rowScaledRectangle a b hab (triangularRowScale (a 0) hc)
+      (fun r => hb.trans (le_triangularRowScale (a 0) hc r)) p z =
+      compressRectangle a' b' hab' p u := by
+  have hfirst : rowCoordinates a b (triangularRowScale (a 0) hc (z 0)) z 0 =
+      rectangleCoordinates a' b' u 0 := by
+    change rectangleCoordinates a b z 0 = _
+    simp only [rectangleCoordinates, hu₀, ha₀, hb₀]
+  by_cases h : a 0 ≤ u 0
+  · change p (rowCoordinates a b (triangularRowScale (a 0) hc (z 0)) z) =
+      p (rectangleCoordinates a' b' u)
+    apply congrArg (fun w : I^(Fin 2) => p w)
+    funext j
+    fin_cases j
+    · exact hfirst
+    · have hr : 0 < (u 0 : ℝ) := hc.trans_le h
+      have hs : triangularRowScale (a 0) hc (z 0) * (z 1 : ℝ) =
+          (a 0 : ℝ) * (u 1 : ℝ) := by
+        change (a 0 : ℝ) / max (a 0 : ℝ) (z 0 : ℝ) * (z 1 : ℝ) = _
+        rw [hu₀, hu₁, max_eq_right (show (a 0 : ℝ) ≤ u 0 from h), ← mul_assoc,
+          div_mul_cancel₀ _ hr.ne']
+      change projIcc 0 1 zero_le_one
+          ((triangularRowScale (a 0) hc (z 0) * (z 1 : ℝ) - a 1) / ((b 1 : ℝ) - a 1)) =
+        projIcc 0 1 zero_le_one (((u 1 : ℝ) - a' 1) / ((b' 1 : ℝ) - a' 1))
+      rw [hs, ha₁, hb₁, ← mul_sub, ← mul_sub, mul_div_mul_left _ _ hc.ne']
+  · have he : u 0 ≤ a' 0 := ha₀ ▸ (le_of_lt (lt_of_not_ge h))
+    have hz := rectangleCoordinates_edge a' b' hab' u 0 (Or.inl he)
+    change p (rowCoordinates a b (triangularRowScale (a 0) hc (z 0)) z) =
+      p (rectangleCoordinates a' b' u)
+    rw [GenLoop.boundary p _ ⟨0, hz⟩]
+    exact GenLoop.boundary p _ ⟨0, hfirst ▸ hz⟩
 
 /-- The value of a family of maps with at most one non-basepoint value at
 each argument. -/
@@ -286,6 +450,8 @@ theorem stripSubdivision_class (s : StripSubdivision X x) : loopClass s.loop = s
     rw [loop, factors, List.prod_append, ← hl, ← hr, mul_comm]
     exact (HomotopyGroup.mul_spec (i := (0 : Fin 2))).symm
 
+#print axioms rowScaledRectangleHomotopy
+#print axioms rowScaledRectangle_apply_triangular
 #print axioms disjointMotion
 
 end D5.S3.Geometry.CubeStripCompression

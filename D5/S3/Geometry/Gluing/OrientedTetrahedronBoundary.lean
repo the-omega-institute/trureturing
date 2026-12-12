@@ -597,44 +597,56 @@ def chartedPinch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
   postcomposeLoop ((TetrahedronFacePinch.pinch i (orderedFaces i order)).comp
     ⟨chart i order, (chart i order).continuous⟩) (pinch_chart_base i order) quotientLoop
 
-private def compressedSphere (a b : I^(Fin 2)) (hab : ∀ j, a j < b j) :
-    C(Sphere, Sphere) :=
-  descendLoop (CubeStripCompression.compressRectangle a b hab quotientLoop)
+private def faceLoopWedge (i : Tetrahedron K)
+    (p : FaceIndex V i.val → GenLoop (Fin 2) Sphere CubeSphereWedge.sphereBase) :
+    C(FaceWedge i, FaceWedge i) :=
+  CubeSphereWedge.descendWedge (fun _ => CubeSphereWedge.sphereBase)
+    (fun v => (point (fun _ => CubeSphereWedge.sphereBase) v).comp (descendLoop (p v)))
+    (fun v => by
+      rw [ContinuousMap.comp_apply, CubeSphereWedge.descendLoop_base]
+      exact CompactWedgeFiniteFactor.point_base _ _)
 
-private def compressedSphereHomotopy (a b : I^(Fin 2)) (hab : ∀ j, a j < b j) :
-    (ContinuousMap.id Sphere).HomotopyRel (compressedSphere a b hab)
-      {CubeSphereWedge.sphereBase} := by
-  apply sphereHomotopyOfClass (x := CubeSphereWedge.sphereBase) rfl (by simp [compressedSphere])
-  change loopClass quotientLoop =
-    loopClass (CubeStripCompression.compressRectangle a b hab quotientLoop)
-  exact Quotient.sound ⟨CubeStripCompression.rectangleHomotopy a b hab quotientLoop⟩
+private theorem faceLoopWedge_base (i : Tetrahedron K)
+    (p : FaceIndex V i.val → GenLoop (Fin 2) Sphere CubeSphereWedge.sphereBase) :
+    faceLoopWedge i p (faceBase i) = faceBase i := by
+  simp [faceLoopWedge, faceBase]
+
+private def faceLoopWedgeHomotopy (i : Tetrahedron K)
+    (p q : FaceIndex V i.val → GenLoop (Fin 2) Sphere CubeSphereWedge.sphereBase)
+    (H : ∀ v, (p v).1.HomotopyRel (q v).1 (Cube.boundary (Fin 2))) :
+    (faceLoopWedge i p).HomotopyRel (faceLoopWedge i q) {faceBase i} := by
+  apply CubeSphereWedge.descendWedgeHomotopy (fun _ => CubeSphereWedge.sphereBase)
+    (x := faceBase i) (faceLoopWedge_base i p) (faceLoopWedge_base i q)
+  intro v
+  let Hp := sphereHomotopyOfClass (x := CubeSphereWedge.sphereBase)
+    (CubeSphereWedge.descendLoop_base (p v)) (CubeSphereWedge.descendLoop_base (q v))
+    (show loopClass (p v) = loopClass (q v) from Quotient.sound ⟨H v⟩)
+  apply (Hp.compContinuousMap (point (fun _ => CubeSphereWedge.sphereBase) v)).cast
+  · ext z
+    rfl
+  · ext z
+    rfl
 
 /-- Compress each face into an independently prescribed rectangle in its
 original ordered square coordinates. -/
 def compressedWedge (i : Tetrahedron K)
     (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j) :
     C(FaceWedge i, FaceWedge i) :=
-  CubeSphereWedge.descendWedge (fun _ => CubeSphereWedge.sphereBase)
-    (fun v => (point (fun _ => CubeSphereWedge.sphereBase) v).comp
-      (compressedSphere (a v) (b v) (hab v)))
-    (fun v => by
-      change point (fun _ => CubeSphereWedge.sphereBase) v (compressedSphere (a v) (b v) (hab v) CubeSphereWedge.sphereBase) = _
-      rw [show compressedSphere (a v) (b v) (hab v) CubeSphereWedge.sphereBase =
-        CubeSphereWedge.sphereBase by simp [compressedSphere]]
-      exact CompactWedgeFiniteFactor.point_base _ _)
+  faceLoopWedge i (fun v => CubeStripCompression.compressRectangle (a v) (b v) (hab v) quotientLoop)
 
 /-- The simultaneous face compression fixes the wedge basepoint throughout. -/
 def compressedWedgeHomotopy (i : Tetrahedron K)
     (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j) :
     (ContinuousMap.id (FaceWedge i)).HomotopyRel (compressedWedge i a b hab) {faceBase i} := by
-  apply CubeSphereWedge.descendWedgeHomotopy (fun _ => CubeSphereWedge.sphereBase)
-    (x := faceBase i) rfl (by simp [compressedWedge, faceBase])
-  intro v
-  apply ((compressedSphereHomotopy (a v) (b v) (hab v)).compContinuousMap (point (fun _ => CubeSphereWedge.sphereBase) v)).cast
-  · ext z
-    rfl
-  · ext z
-    rfl
+  have h : faceLoopWedge i (fun _ => quotientLoop) = ContinuousMap.id (FaceWedge i) := by
+    ext z
+    refine Quotient.inductionOn z ?_
+    rintro (w | ⟨v, w⟩)
+    · cases w
+      rfl
+    · exact Quotient.inductionOn w (fun _ => rfl)
+  exact (faceLoopWedgeHomotopy i _ _ (fun v =>
+    CubeStripCompression.rectangleHomotopy (a v) (b v) (hab v) quotientLoop)).cast h rfl
 
 /-- On each physical face the compressed pinch evaluates the exact rectangle
 map of that face's sphere summand. -/
@@ -732,6 +744,194 @@ theorem chart_fanPatch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
     dsimp [m]
     ring
 
+/-- The half of each outer fan with angular coordinate between one half and
+one, parametrized by the radial and transverse coordinates of a square. -/
+def halfFanPatch (j : Fin 3) (u : I^(Fin 2)) : I^(Fin 2) :=
+  fanPatch j (unitInterval.symm (u 0))
+    (unitInterval.symm ⟨(u 1 : ℝ) / 2, by
+      constructor <;> linarith [(u 1).2.1, (u 1).2.2]⟩)
+
+private def halfFanReference (u : I^(Fin 2)) : I^(Fin 2) :=
+  ![u 0, ⟨(u 0 : ℝ) * (u 1 : ℝ), mul_nonneg (u 0).2.1 (u 1).2.1,
+    (mul_le_of_le_one_right (u 0).2.1 (u 1).2.2).trans (u 0).2.2⟩]
+
+private theorem halfFanReference_weights (u : I^(Fin 2)) :
+    (squareSimplex (Equiv.refl (Fin 3)) (halfFanReference u)).1 =
+      WithLp.toLp 2 (![1 - (u 0 : ℝ), (u 0 : ℝ) - (u 0 : ℝ) * (u 1 : ℝ) / 2,
+        (u 0 : ℝ) * (u 1 : ℝ) / 2] : Fin 3 → ℝ) := by
+  ext k
+  have h : (u 0 : ℝ) * (u 1 : ℝ) ≤ u 0 := mul_le_of_le_one_right (u 0).2.1 (u 1).2.2
+  fin_cases k
+  · change 1 - max (u 0 : ℝ) ((u 0 : ℝ) * (u 1 : ℝ)) = _
+    rw [max_eq_left h]
+    rfl
+  · change (u 0 : ℝ) - min (u 0 : ℝ) ((u 0 : ℝ) * (u 1 : ℝ)) / 2 = _
+    rw [min_eq_right h]
+    rfl
+  · change (u 0 : ℝ) * (u 1 : ℝ) - min (u 0 : ℝ) ((u 0 : ℝ) * (u 1 : ℝ)) / 2 =
+      (u 0 : ℝ) * (u 1 : ℝ) / 2
+    rw [min_eq_right h]
+    ring
+
+private theorem chart_halfFanPatch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (j : Fin 3) (u : I^(Fin 2)) :
+    chart i order (sphereQuotient (halfFanPatch j u)) =
+      facetChart i (order j.succ)
+        (OrientedTriangleChart.squareFace (orderedFaces i order (order j.succ))
+          (halfFanReference u)) := by
+  rw [orderedFaces_apply_order]
+  let z := halfFanReference u
+  let s := unitInterval.symm (u 0)
+  let t := unitInterval.symm (⟨(u 1 : ℝ) / 2, by
+    constructor <;> linarith [(u 1).2.1, (u 1).2.2]⟩ : I)
+  have h := chart_fanPatch i order j s t
+  apply Subtype.ext
+  apply Subtype.ext
+  funext v
+  change (chart i order (sphereQuotient (fanPatch j s t))).1.1 v =
+    (OrientedTriangleChart.squareFace (facetOrder i order j.succ) z).1 v
+  by_cases hv : v ∈ facet i (order j.succ)
+  · obtain ⟨k, hk⟩ := (facetOrder i order j.succ).surjective ⟨v, hv⟩
+    have hv' : (order (j.succ.succAbove k)).val = v := congrArg Subtype.val hk
+    rw [← hv']
+    have hcoord :
+        (OrientedTriangleChart.squareFace (facetOrder i order j.succ) z).1
+          (order (j.succ.succAbove k)).val =
+        (squareSimplex (Equiv.refl (Fin 3)) z).1 k := by
+      have hm : (order (j.succ.succAbove k)).val ∈ facet i (order j.succ) := hv' ▸ hv
+      change FiniteSimplexBoundarySphere.zeroExtend _
+        (squareSimplex (facetOrder i order j.succ) z).1 _ = _
+      rw [FiniteSimplexBoundarySphere.zeroExtend]
+      change (if h : (order (j.succ.succAbove k)).val ∈ facet i (order j.succ) then
+        (squareSimplex (facetOrder i order j.succ) z).1 ⟨_, h⟩ else 0) = _
+      rw [dite_eq_left hm]
+      have he : (facetOrder i order j.succ).symm ⟨_, hm⟩ = k :=
+        (facetOrder i order j.succ).symm_apply_apply k
+      change (squareSimplex (Equiv.refl (Fin 3)) z).1
+        ((facetOrder i order j.succ).symm ⟨_, hm⟩) = _
+      rw [he]
+    rw [hcoord, halfFanReference_weights]
+    have s_val : (s : ℝ) = 1 - (u 0 : ℝ) := rfl
+    have t_val : (t : ℝ) = 1 - (u 1 : ℝ) / 2 := rfl
+    fin_cases j <;> fin_cases k
+    · change (chart i order (sphereQuotient (fanPatch 0 s t))).1.1 (order 0).val =
+        1 - (u 0 : ℝ)
+      exact h.1.trans s_val
+    · change (chart i order (sphereQuotient (fanPatch 0 s t))).1.1 (order (1 : Fin 3).succ).val =
+        (u 0 : ℝ) - (u 0 : ℝ) * (u 1 : ℝ) / 2
+      refine (h.2 (1 : Fin 3)).trans ?_
+      rw [s_val, t_val]
+      change (1 - (1 - (u 0 : ℝ))) * (1 - (u 1 : ℝ) / 2) = _
+      ring
+    · change (chart i order (sphereQuotient (fanPatch 0 s t))).1.1 (order (2 : Fin 3).succ).val =
+        (u 0 : ℝ) * (u 1 : ℝ) / 2
+      refine (h.2 (2 : Fin 3)).trans ?_
+      rw [s_val, t_val]
+      change (1 - (1 - (u 0 : ℝ))) * (1 - (1 - (u 1 : ℝ) / 2)) = _
+      ring
+    · change (chart i order (sphereQuotient (fanPatch 1 s t))).1.1 (order 0).val =
+        1 - (u 0 : ℝ)
+      exact h.1.trans s_val
+    · change (chart i order (sphereQuotient (fanPatch 1 s t))).1.1 (order (0 : Fin 3).succ).val =
+        (u 0 : ℝ) - (u 0 : ℝ) * (u 1 : ℝ) / 2
+      refine (h.2 (0 : Fin 3)).trans ?_
+      rw [s_val, t_val]
+      change (1 - (1 - (u 0 : ℝ))) * (1 - (u 1 : ℝ) / 2) = _
+      ring
+    · change (chart i order (sphereQuotient (fanPatch 1 s t))).1.1 (order (2 : Fin 3).succ).val =
+        (u 0 : ℝ) * (u 1 : ℝ) / 2
+      refine (h.2 (2 : Fin 3)).trans ?_
+      rw [s_val, t_val]
+      change (1 - (1 - (u 0 : ℝ))) * (1 - (1 - (u 1 : ℝ) / 2)) = _
+      ring
+    · change (chart i order (sphereQuotient (fanPatch 2 s t))).1.1 (order 0).val =
+        1 - (u 0 : ℝ)
+      exact h.1.trans s_val
+    · change (chart i order (sphereQuotient (fanPatch 2 s t))).1.1 (order (0 : Fin 3).succ).val =
+        (u 0 : ℝ) - (u 0 : ℝ) * (u 1 : ℝ) / 2
+      refine (h.2 (0 : Fin 3)).trans ?_
+      rw [s_val, t_val]
+      change (1 - (1 - (u 0 : ℝ))) * (1 - (u 1 : ℝ) / 2) = _
+      ring
+    · change (chart i order (sphereQuotient (fanPatch 2 s t))).1.1 (order (1 : Fin 3).succ).val =
+        (u 0 : ℝ) * (u 1 : ℝ) / 2
+      refine (h.2 (1 : Fin 3)).trans ?_
+      rw [s_val, t_val]
+      change (1 - (1 - (u 0 : ℝ))) * (1 - (1 - (u 1 : ℝ) / 2)) = _
+      ring
+  · rw [(OrientedTriangleChart.squareFace (facetOrder i order j.succ) z).2.2.2 v hv]
+    by_cases hi : v ∈ i.val
+    · have he : v = (order j.succ).val := by
+        by_contra hn
+        exact hv (Finset.mem_erase.mpr ⟨hn, hi⟩)
+      rw [he, h.2, edgeWeights_zero, mul_zero]
+    · let e := squareSimplex (Equiv.refl (Fin 3))
+      change (physical i order (radial (e (e.symm (fanTriangle j s t))))).1.1 v = 0
+      rw [e.apply_symm_apply]
+      exact (faceCoordinateHomeomorph i.val
+        (relabel i order (radial (fanTriangle j s t)).1)).2.2.2 v hi
+
+open CubeStripCompression (rowScaledRectangle rowScaledRectangleHomotopy
+  triangularRowScale le_triangularRowScale rowScaledRectangle_apply_triangular)
+
+/-- Rescale the transverse rows of each compressed face in its own ordered
+square. The same wedge basepoint is used on all face boundaries. -/
+def rowScaledWedge (i : Tetrahedron K)
+    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j)
+    (scale : FaceIndex V i.val → C(I, ℝ)) (hscale : ∀ v r, (b v 1 : ℝ) ≤ scale v r) :
+    C(FaceWedge i, FaceWedge i) :=
+  faceLoopWedge i (fun v => rowScaledRectangle (a v) (b v) (hab v) (scale v) (hscale v) quotientLoop)
+
+/-- Simultaneously straighten the compressed face maps in their local fan
+coordinates through a homotopy relative to the whole square boundary. -/
+def chartedPinchRowHomotopy (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j)
+    (scale : FaceIndex V i.val → C(I, ℝ)) (hscale : ∀ v r, (b v 1 : ℝ) ≤ scale v r) :
+    ((compressedWedge i a b hab).comp (chartedPinch i order).1).HomotopyRel
+      ((rowScaledWedge i a b hab scale hscale).comp (chartedPinch i order).1)
+      (Cube.boundary (Fin 2)) := by
+  let H := faceLoopWedgeHomotopy i _ _ (fun v =>
+    rowScaledRectangleHomotopy (a v) (b v) (hab v) (scale v) (hscale v) quotientLoop)
+  let p := chartedPinch i order
+  exact
+    { toFun := fun w => H (w.1, p w.2)
+      continuous_toFun := H.continuous.comp (continuous_fst.prodMk
+        (p.1.continuous.comp continuous_snd))
+      map_zero_left := fun z => H.apply_zero (p z)
+      map_one_left := fun z => H.apply_one (p z)
+      prop' := fun t z hz => H.eq_fst t (by rw [GenLoop.boundary p z hz]; exact Set.mem_singleton _) }
+
+/-- The endpoint of the simultaneous homotopy is an exact rectangle in each
+outer half-fan's coordinates when the selected row scale is reciprocal. -/
+theorem rowScaledPinch_apply_halfFan (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j)
+    (scale : FaceIndex V i.val → C(I, ℝ)) (hscale : ∀ v r, (b v 1 : ℝ) ≤ scale v r)
+    (j : Fin 3) (u : I^(Fin 2)) (a' b' : I^(Fin 2)) (hab' : ∀ k, a' k < b' k)
+    (hc : 0 < (a (order j.succ) 0 : ℝ)) (hb : (b (order j.succ) 1 : ℝ) ≤ a (order j.succ) 0)
+    (hs : scale (order j.succ) = triangularRowScale (a (order j.succ) 0) hc)
+    (ha₀ : a' 0 = a (order j.succ) 0) (hb₀ : b' 0 = b (order j.succ) 0)
+    (ha₁ : (a (order j.succ) 1 : ℝ) = (a (order j.succ) 0 : ℝ) * (a' 1 : ℝ))
+    (hb₁ : (b (order j.succ) 1 : ℝ) = (a (order j.succ) 0 : ℝ) * (b' 1 : ℝ)) :
+    rowScaledWedge i a b hab scale hscale (chartedPinch i order (halfFanPatch j u)) =
+      point (fun _ => CubeSphereWedge.sphereBase) (order j.succ)
+        (CubeStripCompression.compressRectangle a' b' hab' quotientLoop u) := by
+  change rowScaledWedge i a b hab scale hscale (TetrahedronFacePinch.pinch i (orderedFaces i order)
+    (chart i order (sphereQuotient (halfFanPatch j u)))) = _
+  rw [chart_halfFanPatch, TetrahedronFacePinch.pinch_apply_face]
+  let v := order j.succ
+  change point (fun _ => CubeSphereWedge.sphereBase) v
+    (rowScaledRectangle (a v) (b v) (hab v) (scale v) (hscale v) quotientLoop
+      (halfFanReference u)) = _
+  apply congrArg (point (fun _ => CubeSphereWedge.sphereBase) v)
+  have compare (l : C(I, ℝ)) (hl : ∀ r, (b v 1 : ℝ) ≤ l r)
+      (he : l = triangularRowScale (a v 0) hc) :
+      rowScaledRectangle (a v) (b v) (hab v) l hl quotientLoop (halfFanReference u) =
+        CubeStripCompression.compressRectangle a' b' hab' quotientLoop u := by
+    subst l
+    exact rowScaledRectangle_apply_triangular (a v) (b v) a' b' (hab v) hab' hc hb
+      ha₀ hb₀ ha₁ hb₁ quotientLoop (halfFanReference u) u rfl rfl
+  exact compare _ _ hs
+
 private def coordinateArea (f g : ℝ → ℝ → ℝ) (s t s' t' : ℝ) : ℝ :=
   (f s' t - f s t) * (g s t' - g s t) - (g s' t - g s t) * (f s t' - f s t)
 
@@ -760,5 +960,7 @@ theorem fan_orientation (j : Fin 3) (s t s' t' : ℝ) :
 #print axioms compressedPinch_apply_face
 #print axioms chart_fanPatch
 #print axioms fan_orientation
+#print axioms chartedPinchRowHomotopy
+#print axioms rowScaledPinch_apply_halfFan
 
 end D5.S3.Geometry.OrientedTetrahedronBoundary
