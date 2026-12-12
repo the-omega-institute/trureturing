@@ -737,6 +737,14 @@ mise --quiet -C Meta/research-seat-attempt exec http:trureturing-seat-attempt --
 
 每行给出席位、尝试目录和判词。没有结果文件的席位显示 `none -`。
 
+派发同一研究线的一个席位时，设置 `role`（`probe`、`build`、`arch`、`qual` 或 `tests`）、简报绝对路径 `brief` 和该席独占的工作树绝对路径 `worktree`，运行：
+
+```sh
+mise --quiet -C Meta/research-seat-attempt run dispatch-lane-seat -- "$PWD" "$lane" "$role" "$brief" "$worktree"
+```
+
+重试延续该席的尝试编号。派发器或 runner 失败时返回 3。
+
 **等待 PR required checks。** 跨仓操作优先使用目标仓库的 `pr-open`、`pr-watch` 入口。目标仓库没有专用入口时，从当前 PR head 的检查链接取得各条必需 Actions 运行的 run ID，用 `gh run watch <run-id> --interval 300 --exit-status` 等到结束，合并前核对该 head 的全部必需检查。本仓已提供原生入口，按第 8.11 条执行。 同一 PR 的当前 head 只用一个仓库原生 watcher。禁止用 `gh pr checks --watch`、`gh run watch`、API 或自写循环等待这组检查。watcher 不可用时，该 head 的检查结论记为未验证。
 
 **等待单次 GitHub Actions 运行。** 检查 push CI 时，先用 `gh run list --event push --branch <分支> --commit <完整提交 SHA>` 确认此次推送触发的目标 workflow 和 run ID，再在宿主后台作业中执行 `gh run watch <run-id> --interval 300 --exit-status`，每五分钟刷新一次，直至运行结束。其他事件触发的 Release 发布或缓存重建，确认对应 run ID 后执行 `gh run watch <run-id> --exit-status`。同一 run 复用这个 watcher，收到完成通知后读取退出结果。不要在 watcher 外反复调用宿主的 `wait`、`gh run view` 或另起等待循环。
