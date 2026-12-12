@@ -30,8 +30,11 @@ internal sealed class LargeSpacingSymbolDocument : IScribeDocumentDefinition
                 H("The cell-symbol trace norm approaches twice the Hankel trace norm uniformly in phase"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The distant crossings have a summable exponential bound. Splitting a cell "
-                    + "at its midpoint puts the leading crossing and its adjoint in opposite blocks of a "
+                Blocks(Paragraph(
+                    Ref("D5/S3/Quantum/Analysis/Hankel/FiniteCellKernel.forwardCellCrossing_ae"),
+                    Text(" identifies each crossing with the shifted integral kernel. The distant crossings "
+                    + "have a summable exponential bound. Splitting a cell at its midpoint puts the "
+                    + "leading crossing and its adjoint in opposite blocks of a "
                     + "self-adjoint dilation. The error between the half-line operator and its compression "
                     + "then gives a bound by a constant times (1 + ℓ/2) exp(−ℓ/4) for ℓ ≥ 1, uniformly in phase."))),
                 DescribeRole.Theorem),
@@ -41,9 +44,12 @@ internal sealed class LargeSpacingSymbolDocument : IScribeDocumentDefinition
                 H("The normalized phase mean gives the exact large-spacing coefficient"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Integration over a full period preserves the uniform error. The kernel's "
-                    + "continuous value at zero is the reciprocal of four times pi squared. Dividing the phase "
-                    + "mean by that value gives 8π² times the Hankel trace norm as the model limit of the spacing "
-                    + "times the normalized phase mean."))),
+                Blocks(Paragraph(
+                    Text("Integration over a full period preserves the uniform error. "),
+                    Ref(Owner + ".continuousKernel_continuousAt_zero"),
+                    Text(" verifies continuity of the kernel extension at zero. Its value there is the "
+                    + "reciprocal of four times pi squared. Dividing the phase mean by that value gives "
+                    + "8π² times the Hankel trace norm as the limit of the spacing times the normalized "
+                    + "phase mean."))),
                 DescribeRole.Theorem))));
 }

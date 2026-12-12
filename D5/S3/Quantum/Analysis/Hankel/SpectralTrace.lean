@@ -131,10 +131,7 @@ theorem originalOperator_trace : trace (shiftedOperator 0) (shiftedOperator_isTr
       (fun q => shiftSummandTrace_norm_le 0 le_rfl (rate_pos q))
   let c : ℂ := (1 / (4 * π ^ 2) : ℝ)
   let T : TraceClass H := c • ∑' q, f q
-  have hT : T.1 = shiftedOperator 0 := by
-    change traceClassForget T = _
-    rw [show T = c • ∑' q, f q from rfl, map_smul, traceClassForget.map_tsum hs]
-    rfl
+  have hT : T.1 = shiftedOperator 0 := shiftedTraceSeries_apply 0 le_rfl
   have hsumval : (∑' q : ℕ, 1 / (2 * rate q ^ 2)) = (π ^ 2) / 4 := by
     have he (q : ℕ) : 1 / (2 * rate q ^ 2) = (1 / rate q ^ 2) / 2 := by
       rw [div_mul_eq_div_div, div_right_comm]
