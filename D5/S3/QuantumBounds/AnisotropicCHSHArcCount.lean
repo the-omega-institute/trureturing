@@ -75,12 +75,10 @@ private theorem amplitude_formula {a b : ℝ} (hab : 0 ≤ a * b) (α β γ : �
 
 private theorem cos_projective (x : ℝ) :
     cos (2 * x) = cos (2 * ‖(x : ProjectiveAngle)‖) := by
-  rw [AddCircle.norm_eq]
-  let k := round (π⁻¹ * x)
-  change cos (2 * x) = cos (2 * |x - (k : ℝ) * π|)
-  rw [show 2 * |x - (k : ℝ) * π| = |2 * (x - (k : ℝ) * π)| by simp [abs_mul], cos_abs,
-    show 2 * (x - (k : ℝ) * π) = 2 * x - k * (2 * π) by ring]
-  exact (cos_sub_int_mul_two_pi _ _).symm
+  have hsquare := congrArg (fun y : ℝ => y ^ 2) (AnisotropicCHSHRotation.abs_cos_projective x)
+  rw [cos_two_mul, cos_two_mul]
+  simp only [sq_abs] at hsquare
+  rw [hsquare]
 
 private theorem threshold_ae_ball (c : ℝ) (u : ProjectiveAngle) :
     {x | c < cos (2 * dist x u)} =ᵐ[volume] Metric.closedBall u (arccos c / 2) := by

@@ -31,6 +31,12 @@ internal sealed class AnisotropicCHSHArcCountDocument : IScribeDocumentDefinitio
                         + "The count N is the sum of the indicators of the two nonempty arcs. Threshold "
                         + "equality contributes zero to its corresponding indicator.")),
                     Paragraph(Text(
+                        "The bound a ≤ 1 makes both transformed directions have squared length at most "
+                        + "one under 0 ≤ b ≤ a, as required by the Bob rotation law and its disjointness "
+                        + "clause. In a symbolic example, take a = b = 2 and α = β = 0. Then p = q "
+                        + "and both ordered squared half-amplitudes equal 4, so the two arcs coincide "
+                        + "and are nonempty.")),
+                    Paragraph(Text(
                         "Set x = 2γ + α, A = cos α, B = sin α cos β, "
                         + "m = (a² + b²)/2 + ab |sin α sin β|, d = (a² − b²)/2, "
                         + "and R = d √(A² + B²). The two harmonics have center separation 2δ in the "
@@ -41,6 +47,13 @@ internal sealed class AnisotropicCHSHArcCountDocument : IScribeDocumentDefinitio
                         + "j = ((h − δ)₊ + (h − (π − δ))₊)/π, with z₊ = max(z,0). "
                         + "Open and closed arcs at these widths agree for purposes of measure. The count "
                         + "maintains the strict threshold at every orientation.")),
+                    Paragraph(Text(
+                        "The sign condition 0 ≤ b, together with b ≤ a, permits ab to serve as the "
+                        + "magnitude factor |ab| in the determinant term of m. In a symbolic example "
+                        + "with a = 1, b = −1 and α = β = π/2, that contribution is 1, while using ab "
+                        + "gives −1. The ordering b ≤ a gives d ≥ 0 in the nonnegative range, so the "
+                        + "chosen radius R = d √(A² + B²) is nonnegative. Reversing the order when "
+                        + "A² + B² > 0 would make this expression negative.")),
                     Paragraph(Text(
                         "The frequencies P₀, P₁ and P₂ divide the Lebesgue masses on (t,t + π] by π. "
                         + "Every real t yields the same tuple. For R = 0 the tuple is (0,0,1) if m > 1 "
