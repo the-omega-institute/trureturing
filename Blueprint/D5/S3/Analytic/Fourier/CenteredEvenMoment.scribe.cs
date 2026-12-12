@@ -1,0 +1,22 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Fourier;
+
+internal sealed class CenteredEvenMomentDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The limit of normalized centered cosine kernels gives the extended even moment.",
+        H("Even moments from centered cosine differences"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("centered-even-moment-limit"),
+                DeclarationHandle.Create("D5/S3/Analytic/Fourier/CenteredEvenMoment.tendsto_centered_even_moment"),
+                H("The centered cosine quotient recovers the extended even moment"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("For any positive measure on the real line, raise the centered cosine defect to a natural power n and divide by the step to power 2n. As the nonzero step tends to zero, the extended integral tends to the moment of order 2n. The limit includes an infinite moment.")),
+                    Paragraph(Text("The quotient factors into the even monomial times an even power of the sinc function at half the phase. Fatou's lemma gives the lower bound on the limit. The pointwise upper bound follows from the absolute value of sinc being at most one.")),
+                    Paragraph(Text("In the fourth-order covariance test, n is two and the real measure is the spectral measure projected onto one spatial direction. A locally bounded centered quotient forces the fourth moment of the projected measure to be finite. [Radiation experiment](https://github.com/the-omega-institute/trureturing-experiments/blob/ceb6bdb3a1b8803f099551ad277a8845bcb06e4f/experiments/quantum-geometry/massive-friedmann-regularity/README.md)"))),
+                DescribeRole.Theorem)), []));
+}
