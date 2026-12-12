@@ -350,19 +350,23 @@ private theorem moving_cap_trial_limit {rho w y : ℝ} (hr : rho ∈ Ioo 0 1)
 
 set_option maxHeartbeats 1800000 in
 -- The infimum argument binds the full weighted Hessian family to the local estimates.
-theorem moving_cap_weak_gap_asymptotic {rho w : ℝ}
-    (hRoot : anchorRadialNumerator rho = 0) {cap : ℝ → ℝ}
-    (hw : Tendsto (fun t : ℝ => (1-rho/cap t)/t) (𝓝[>] 0) (𝓝 w))
-    {share : ℝ → ℝ} (hShare : ∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) :
-    let Q (t : ℝ) := sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
-      lineHessian (normalizeCost 1 (t^5*share t) (t^5*(1-share t)) (cap t)) p.1 p.2) ''
-      cappedUnitDirections)
+theorem moving_cap_weak_gap_asymptotic :
+    let readCurvature := fun weights : ℝ × ℝ × ℝ =>
+      sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+        lineHessian (normalizeCost 1 weights.1 weights.2.1 weights.2.2) p.1 p.2)
+        '' cappedUnitDirections)
+    ∀ {rho w : ℝ}, anchorRadialNumerator rho = 0 →
+    ∀ {cap : ℝ → ℝ},
+    Tendsto (fun t : ℝ => (1 - rho / cap t) / t) (𝓝[>] 0) (𝓝 w) →
+    ∀ {share : ℝ → ℝ}, (∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) →
+    let Q (t : ℝ) := readCurvature (t^5 * share t, t^5 * (1 - share t), cap t)
     let A := (30*rho^2-33*rho+36)/(1-rho)
     let b := leadingGap rho 1
     let D := rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2)
     Tendsto (fun t => (Q t-diagonalCurvature (cap t) (min 1 (rho/cap t)))/t^2)
       (𝓝[>] 0) (𝓝 (sInf ((fun y => A*y^2+b/y^3+D*((max 0 (y-w))^2-(max 0 (-w))^2))
         '' Ioi 0))) := by
+  intro readCurvature rho w hRoot cap hw share hShare
   have hAeq : anchorScaleCoefficient rho 1 = (30*rho^2-33*rho+36)/(1-rho) := by
     simp [anchorScaleCoefficient]
   have hDeq : radialScaleCoefficient rho 1 = rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2) := by
