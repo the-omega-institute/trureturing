@@ -28,8 +28,8 @@ private noncomputable def arena : Arena where
     let k := (3*b/(2*A)) ^ ((5 : ℝ)⁻¹)
     (∀ r < k, ∀ᶠ t in 𝓝[>] 0, r < (1-rho/cap t)/t) →
     ∀ {share : ℝ → ℝ}, (∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) →
-    Tendsto (fun t => (readModulus (t^5*share t,t^5*(1-share t),cap t) -
-      diagonalCurvature (cap t) (rho/cap t))/t^2)
+    let Q (t : ℝ) := readModulus (t^5*share t,t^5*(1-share t),cap t)
+    Tendsto (fun t => (Q t - diagonalCurvature (cap t) (rho/cap t))/t^2)
       (𝓝[>] 0) (𝓝 ((5/3)*A*k^2))
 
 private noncomputable def witnessCap (rho k t : ℝ) := rho/(1-t*k)
