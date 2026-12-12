@@ -422,7 +422,253 @@ theorem chart_base (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
     intro h
     exact hv (by simpa only [h] using (order 0).2)
 
+/-- The opposite face occupies the square `[1/3, 5/6]²`. The embedding has
+positive determinant in the same coordinate order as the reference square. -/
+def oppositePatch : C(I^(Fin 2), I^(Fin 2)) :=
+  ⟨fun u j => ⟨1 / 3 + (u j : ℝ) / 2, by
+    have h := (u j).2
+    constructor <;> linarith [h.1, h.2]⟩,
+    continuous_pi fun j => (continuous_const.add
+      ((continuous_subtype_val.comp (continuous_apply j)).div_const 2)).subtype_mk _⟩
+
+private theorem oppositePatch_weights (u : I^(Fin 2)) (j : Fin 3) :
+    (squareSimplex (Equiv.refl (Fin 3)) (oppositePatch u)).1 j =
+      ((squareSimplex (Equiv.refl (Fin 3)) u).1 j + 1 / 3) / 2 := by
+  let x : ℝ := u 0
+  let y : ℝ := u 1
+  let f (s : ℝ) : ℝ := 1 / 3 + s / 2
+  have hf : Monotone f := by intro a b h; dsimp [f]; linarith
+  have hmax : max (f x) (f y) = f (max x y) := (hf.map_max).symm
+  have hmin : min (f x) (f y) = f (min x y) := (hf.map_min).symm
+  fin_cases j
+  · change 1 - max (f x) (f y) = ((1 - max x y) + 1 / 3) / 2
+    rw [hmax]
+    dsimp [f]
+    ring
+  · change f x - min (f x) (f y) / 2 = ((x - min x y / 2) + 1 / 3) / 2
+    rw [hmin]
+    dsimp [f]
+    ring
+  · change f y - min (f x) (f y) / 2 = ((y - min x y / 2) + 1 / 3) / 2
+    rw [hmin]
+    dsimp [f]
+    ring
+
+private theorem orderedFaces_apply_order (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (k : Fin 4) :
+    orderedFaces i order (order k) = facetOrder i order k := by
+  unfold orderedFaces
+  have transport (j : Fin 4) (h : j = k) :
+      (congrArg order h : order j = order k) ▸ facetOrder i order j = facetOrder i order k := by
+    subst j
+    rfl
+  exact transport _ (order.symm_apply_apply k)
+
+/-- The positive square patch in the whole-boundary chart agrees pointwise
+with the original ordered chart of the face opposite vertex zero. -/
+theorem chart_oppositePatch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (u : I^(Fin 2)) :
+    chart i order (sphereQuotient (oppositePatch u)) =
+      facetChart i (order 0)
+        (OrientedTriangleChart.squareFace (orderedFaces i order (order 0)) u) := by
+  rw [orderedFaces_apply_order]
+  let q := squareSimplex (Equiv.refl (Fin 3)) u
+  let p := squareSimplex (Equiv.refl (Fin 3)) (oppositePatch u)
+  have hw (j : Fin 3) : p.1 j = (q.1 j + 1 / 3) / 2 := oppositePatch_weights u j
+  have hmin : 1 / 6 ≤ minCoord p := by
+    obtain ⟨j, hj⟩ := minCoord_attained p
+    rw [← hj, hw]
+    linarith [q.2.1 j]
+  have hr := radialWeights_inner p hmin
+  apply Subtype.ext
+  apply Subtype.ext
+  change (physical i order (radial p)).1.1 =
+    (OrientedTriangleChart.squareFace (facetOrder i order 0) u).1
+  funext v
+  by_cases hv : v ∈ i.val
+  · obtain ⟨j, hj⟩ := order.surjective ⟨v, hv⟩
+    rw [← show (order j).val = v from congrArg Subtype.val hj, physical_apply]
+    refine Fin.cases ?_ (fun k => ?_) j
+    · rw [show (radial p).1.1 0 = 0 from hr.1]
+      exact ((OrientedTriangleChart.squareFace (facetOrder i order 0) u).2.2.2 _
+        (Finset.notMem_erase _ _)).symm
+    · change radialWeights p k.succ = _
+      rw [hr.2, hw]
+      have hn : (order k.succ).val ≠ (order 0).val :=
+        fun h => Fin.succ_ne_zero k (order.injective (Subtype.ext h))
+      have hm : (order k.succ).val ∈ facet i (order 0) :=
+        Finset.mem_erase.mpr ⟨hn, (order k.succ).2⟩
+      have he : (facetOrder i order 0).symm ⟨(order k.succ).val, hm⟩ = k := by
+        apply (facetOrder i order 0).injective
+        rw [Equiv.apply_symm_apply]
+        apply Subtype.ext
+        change (order k.succ).val = (order ((0 : Fin 4).succAbove k)).val
+        rw [Fin.succAbove_zero]
+      change 2 * ((q.1 k + 1 / 3) / 2) - 1 / 3 =
+        FiniteSimplexBoundarySphere.zeroExtend _
+          (squareSimplex (facetOrder i order 0) u).1 (order k.succ).val
+      rw [FiniteSimplexBoundarySphere.zeroExtend]
+      change _ = if h : (order k.succ).val ∈ facet i (order 0) then
+        (squareSimplex (facetOrder i order 0) u).1 ⟨_, h⟩ else 0
+      rw [dite_eq_left hm]
+      change _ = q.1 ((facetOrder i order 0).symm ⟨_, hm⟩)
+      rw [he]
+      ring
+  · have hleft := (faceCoordinateHomeomorph i.val (relabel i order (radial p).1)).2.2.2 v hv
+    have hright := (OrientedTriangleChart.squareFace (facetOrder i order 0) u).2.2.2 v
+      (fun h => hv (Finset.mem_erase.mp h).2)
+    exact hleft.trans hright.symm
+
+open CubeSphereWedge (loopClass postcomposeLoop quotientLoop descendLoop sphereHomotopyOfClass)
+open CompactWedgeFiniteFactor (FamilyWedge point base)
+open FiniteTwoSkeletonQuotient (core sphereBase EvaluatesOnCharts)
+open FiniteConeUnionWedge (Collapse)
+
+private abbrev Target (K B : PreAbstractSimplicialComplex V) :=
+  FamilyWedge (FiniteTwoSkeletonQuotient.sphereBase (K := K) (B := B))
+
+/-- Pull the actual attaching map back along the positive square patch of the
+whole-boundary chart. -/
+def oppositeAttachment
+    (e : Collapse (core K B) ≃ₜ Target K B)
+    (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) : C(I^(Fin 2), Target K B) :=
+  ⟨fun u => e (FiniteThreeSkeletonQuotient.attaching K B
+      ⟨i, chart i order (sphereQuotient (oppositePatch u))⟩),
+    e.continuous.comp ((FiniteThreeSkeletonQuotient.attaching K B).continuous.comp
+      (continuous_sigmaMk.comp ((chart i order).continuous.comp
+        (sphereQuotient.continuous.comp oppositePatch.continuous))))⟩
+
+/-- A boundary-relative comparison from the actual face patch in the whole
+chart to its compressed positive reference disk. -/
+def oppositeAttachmentHomotopy
+    {e : Collapse (core K B) ≃ₜ Target K B} (he : EvaluatesOnCharts e)
+    (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (a b : I^(Fin 2)) (hab : ∀ j, a j < b j) :
+    (oppositeAttachment e i order).HomotopyRel
+      (CubeStripCompression.compressRectangle a b hab
+        (TetrahedronFacePinch.faceLoop (B := B) i (orderedFaces i order) (order 0))).1
+      (Cube.boundary (Fin 2)) := by
+  let p := TetrahedronFacePinch.faceLoop (B := B) i (orderedFaces i order) (order 0)
+  have hp : p.1 = oppositeAttachment e i order := by
+    ext u
+    change p u = e (FiniteThreeSkeletonQuotient.attaching K B
+      ⟨i, chart i order (sphereQuotient (oppositePatch u))⟩)
+    rw [chart_oppositePatch]
+    exact TetrahedronFacePinch.faceLoop_apply he i (orderedFaces i order) (order 0) u
+  exact (CubeStripCompression.rectangleHomotopy a b hab p).cast hp rfl
+
+private abbrev FaceWedge (i : Tetrahedron K) := CubeSphereWedge.SphereWedge (FaceIndex V i.val)
+private abbrev faceBase (i : Tetrahedron K) : FaceWedge i :=
+  base (fun _ => CubeSphereWedge.sphereBase)
+
+private theorem pinch_chart_base (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    TetrahedronFacePinch.pinch i (orderedFaces i order) (chart i order CubeSphereWedge.sphereBase) =
+      faceBase i := by
+  let v := order 1
+  have hne : (order 0).val ≠ v.val := fun h => by
+    have he : (0 : Fin 4) = 1 := order.injective (Subtype.ext h)
+    exact (by decide : (0 : Fin 4) ≠ 1) he
+  have hv : (order 0).val ∈ facet i v := Finset.mem_erase.mpr ⟨hne, (order 0).2⟩
+  have hw : ∃ w : V, w ∈ facet i v ∧ w ≠ (order 0).val :=
+    ⟨(order 2).val, Finset.mem_erase.mpr
+      ⟨fun h => (by decide : (2 : Fin 4) ≠ 1) (order.injective (Subtype.ext h)), (order 2).2⟩,
+      fun h => (by decide : (2 : Fin 4) ≠ 0) (order.injective (Subtype.ext h))⟩
+  let x : FiniteSimplexBoundarySphere.AmbientFace (facet i v) := ⟨Pi.single (order 0).val 1,
+    by
+      rw [FiniteConeCollapse.faceSimplex_eq_convexHull]
+      exact subset_convexHull ℝ _ ⟨(order 0).val, hv, rfl⟩⟩
+  have he : chart i order CubeSphereWedge.sphereBase = facetChart i v x :=
+    Subtype.ext (Subtype.ext (chart_base i order))
+  obtain ⟨z, hz⟩ := (OrientedTriangleChart.squareFace (orderedFaces i order v)).surjective x
+  have hzbd := (OrientedTriangleChart.squareFace_boundary (orderedFaces i order v) z).1 (by
+    rw [hz]
+    obtain ⟨w, hwv, hwo⟩ := hw
+    refine ⟨w, hwv, ?_⟩
+    change (Pi.single (order 0).val (1 : ℝ) : V → ℝ) w = 0
+    rw [Pi.single_eq_of_ne hwo])
+  rw [he, ← hz, TetrahedronFacePinch.pinch_apply_face]
+  change point (fun _ => CubeSphereWedge.sphereBase) v (quotientLoop z) = _
+  rw [GenLoop.boundary quotientLoop z hzbd]
+  exact CompactWedgeFiniteFactor.point_base _ _
+
+/-- The actual four-face pinch on the square quotient, based at vertex zero. -/
+def chartedPinch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    GenLoop (Fin 2) (FaceWedge i) (faceBase i) :=
+  postcomposeLoop ((TetrahedronFacePinch.pinch i (orderedFaces i order)).comp
+    ⟨chart i order, (chart i order).continuous⟩) (pinch_chart_base i order) quotientLoop
+
+private def compressedSphere (a b : I^(Fin 2)) (hab : ∀ j, a j < b j) :
+    C(Sphere, Sphere) :=
+  descendLoop (CubeStripCompression.compressRectangle a b hab quotientLoop)
+
+private def compressedSphereHomotopy (a b : I^(Fin 2)) (hab : ∀ j, a j < b j) :
+    (ContinuousMap.id Sphere).HomotopyRel (compressedSphere a b hab)
+      {CubeSphereWedge.sphereBase} := by
+  apply sphereHomotopyOfClass (x := CubeSphereWedge.sphereBase) rfl (by simp [compressedSphere])
+  change loopClass quotientLoop =
+    loopClass (CubeStripCompression.compressRectangle a b hab quotientLoop)
+  exact Quotient.sound ⟨CubeStripCompression.rectangleHomotopy a b hab quotientLoop⟩
+
+/-- Compress each face into an independently prescribed rectangle in its
+original ordered square coordinates. -/
+def compressedWedge (i : Tetrahedron K)
+    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j) :
+    C(FaceWedge i, FaceWedge i) :=
+  CubeSphereWedge.descendWedge (fun _ => CubeSphereWedge.sphereBase)
+    (fun v => (point (fun _ => CubeSphereWedge.sphereBase) v).comp
+      (compressedSphere (a v) (b v) (hab v)))
+    (fun v => by
+      change point (fun _ => CubeSphereWedge.sphereBase) v (compressedSphere (a v) (b v) (hab v) CubeSphereWedge.sphereBase) = _
+      rw [show compressedSphere (a v) (b v) (hab v) CubeSphereWedge.sphereBase =
+        CubeSphereWedge.sphereBase by simp [compressedSphere]]
+      exact CompactWedgeFiniteFactor.point_base _ _)
+
+/-- The simultaneous face compression fixes the wedge basepoint throughout. -/
+def compressedWedgeHomotopy (i : Tetrahedron K)
+    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j) :
+    (ContinuousMap.id (FaceWedge i)).HomotopyRel (compressedWedge i a b hab) {faceBase i} := by
+  apply CubeSphereWedge.descendWedgeHomotopy (fun _ => CubeSphereWedge.sphereBase)
+    (x := faceBase i) rfl (by simp [compressedWedge, faceBase])
+  intro v
+  apply ((compressedSphereHomotopy (a v) (b v) (hab v)).compContinuousMap (point (fun _ => CubeSphereWedge.sphereBase) v)).cast
+  · ext z
+    rfl
+  · ext z
+    rfl
+
+/-- On each physical face the compressed pinch evaluates the exact rectangle
+map of that face's sphere summand. -/
+theorem compressedPinch_apply_face (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j)
+    (v : FaceIndex V i.val) (z : I^(Fin 2)) :
+    compressedWedge i a b hab (TetrahedronFacePinch.pinch i (orderedFaces i order)
+      (facetChart i v (OrientedTriangleChart.squareFace (orderedFaces i order v) z))) =
+      point (fun _ => CubeSphereWedge.sphereBase) v
+        (CubeStripCompression.compressRectangle (a v) (b v) (hab v) quotientLoop z) := by
+  rw [TetrahedronFacePinch.pinch_apply_face]
+  rfl
+
+/-- The four-face pinch in the whole-boundary chart is homotopic to the
+physical pinch with all four face maps explicitly compressed. -/
+def chartedPinchCompression (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (a b : FaceIndex V i.val → I^(Fin 2)) (hab : ∀ v j, a v j < b v j) :
+    (chartedPinch i order).1.HomotopyRel
+      ((compressedWedge i a b hab).comp (chartedPinch i order).1) (Cube.boundary (Fin 2)) := by
+  let H := compressedWedgeHomotopy i a b hab
+  let p := chartedPinch i order
+  exact
+    { toFun := fun w => H (w.1, p w.2)
+      continuous_toFun := H.continuous.comp (continuous_fst.prodMk
+        (p.1.continuous.comp continuous_snd))
+      map_zero_left := fun z => H.apply_zero (p z)
+      map_one_left := fun z => H.apply_one (p z)
+      prop' := fun t z hz => H.eq_fst t (by rw [GenLoop.boundary p z hz]; exact Set.mem_singleton _) }
+
 #print axioms chart
 #print axioms chart_base
+#print axioms chart_oppositePatch
+#print axioms oppositeAttachmentHomotopy
+#print axioms chartedPinchCompression
+#print axioms compressedPinch_apply_face
 
 end D5.S3.Geometry.OrientedTetrahedronBoundary

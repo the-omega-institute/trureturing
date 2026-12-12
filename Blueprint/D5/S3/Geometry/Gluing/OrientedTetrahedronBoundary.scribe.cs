@@ -21,6 +21,24 @@ internal sealed class OrientedTetrahedronBoundaryDocument : IScribeDocumentDefin
                 DescribeRole.Definition),
             Node("chart-base", "chart_base", "The marked vertex",
                 "The collapsed square boundary maps to vertex zero in the original ambient coordinates.",
+                DescribeRole.Theorem),
+            Node("opposite-patch", "chart_oppositePatch", "The positive patch opposite vertex zero",
+                "The square patch has coordinates one third plus half the reference coordinates. " +
+                "Its image under the whole-boundary chart is precisely the original ordered opposite face.",
+                DescribeRole.Theorem),
+            Node("opposite-comparison", "oppositeAttachmentHomotopy", "Compression of the opposite face",
+                "On this positive patch the actual attaching map deforms to the prescribed compressed " +
+                "reference disk while fixing its entire boundary.",
+                DescribeRole.Definition),
+            Node("charted-pinch", "chartedPinch", "The based four-face pinch",
+                "Transport the original pinch to the square quotient using its marked vertex.",
+                DescribeRole.Definition),
+            Node("chart-compression", "chartedPinchCompression", "Simultaneous compression on the four faces",
+                "Each summand compresses in its own square coordinates. The four compressions agree at " +
+                "the common basepoint, giving a homotopy of the charted pinch relative to the square rim.",
+                DescribeRole.Definition),
+            Node("compression-face", "compressedPinch_apply_face", "Evaluation of the compressed pinch",
+                "On each original face the endpoint is its rectangle map into the corresponding summand.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Node(
