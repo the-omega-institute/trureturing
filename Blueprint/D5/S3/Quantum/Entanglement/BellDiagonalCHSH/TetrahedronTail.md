@@ -22,6 +22,8 @@ The Horodecki criterion supplies the spectral interpretation of scoreSq. The vol
 
 At b = 1 the result is 3/2 + 3√2/2 − 9π/8. At b = √2 the strict event is empty and the volume tail is zero.
 
+Both threshold bounds are needed for the displayed formula. These written examples are uncompiled in Lean. At b = 0, Lean's real square root vanishes on −x², giving 9∫₀¹ x(1−x) dx = 3/2, while F(0) ≤ 1 by normalization. At b = 2, each physical correlation magnitude is at most 1, so scoreSq ≤ 2 < 4 and F(2) = 0. The integral from √2 to 1 is negative because the limits are reversed and (1−x)(x−√(4−x²)) > 0 for 1 < x < √2, with both factors negative there.
+
 **Theorem 1.2 (Cubic decay at the upper endpoint).**
 
 $$b\to(\sqrt{2})^-\implies F(b)/(2-b^2)^3\to\frac{3}{64}$$
