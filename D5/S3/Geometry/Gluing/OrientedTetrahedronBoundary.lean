@@ -664,11 +664,101 @@ def chartedPinchCompression (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i
       map_one_left := fun z => H.apply_one (p z)
       prop' := fun t z hz => H.eq_fst t (by rw [GenLoop.boundary p z hz]; exact Set.mem_singleton _) }
 
+private def edgeWeights (j : Fin 3) (t : ℝ) : Fin 3 → ℝ :=
+  ![![0, t, 1 - t], ![t, 0, 1 - t], ![t, 1 - t, 0]] j
+
+private theorem edgeWeights_zero (j : Fin 3) (t : ℝ) : edgeWeights j t j = 0 := by
+  fin_cases j <;> rfl
+
+/-- Parameter coordinates in the annulus of the ordered triangle. Here `s`
+is the weight of vertex zero and `t` divides the remaining mass between the
+two non-omitted vertices in increasing order. -/
+def fanCoordinates (j : Fin 3) (s t : ℝ) (k : Fin 3) : ℝ :=
+  (1 - s) / 6 + (1 + s) / 2 * edgeWeights j t k
+
+private def fanTriangle (j : Fin 3) (s t : I) : Triangle :=
+  ⟨WithLp.toLp 2 (fanCoordinates j s t), by
+    intro k
+    apply add_nonneg (by linarith [s.2.2])
+    apply mul_nonneg (by linarith [s.2.1])
+    fin_cases j <;> fin_cases k <;> simp [edgeWeights] <;> linarith [t.2.1, t.2.2],
+    by
+      change ∑ k, fanCoordinates j s t k = 1
+      rw [Fin.sum_univ_three]
+      fin_cases j <;> simp [fanCoordinates, edgeWeights] <;> ring⟩
+
+/-- The square parameters of each outer face use the original order and keep
+the prescribed weight of vertex zero. -/
+def fanPatch (j : Fin 3) (s t : I) : I^(Fin 2) :=
+  (squareSimplex (Equiv.refl (Fin 3))).symm (fanTriangle j s t)
+
+/-- The three outer patches evaluate at the exact original barycentric
+coordinates, including their edges and their common vertex. -/
+theorem chart_fanPatch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (j : Fin 3) (s t : I) :
+    (chart i order (sphereQuotient (fanPatch j s t))).1.1 (order 0).val = s ∧
+      ∀ k : Fin 3, (chart i order (sphereQuotient (fanPatch j s t))).1.1
+        (order k.succ).val = (1 - (s : ℝ)) * edgeWeights j t k := by
+  let p := fanTriangle j s t
+  let m : ℝ := (1 - (s : ℝ)) / 6
+  have hm : minCoord p = m := by
+    apply minimum_eq_of_bounds
+    · intro k
+      change m ≤ m + (1 + (s : ℝ)) / 2 * edgeWeights j t k
+      have hn : 0 ≤ edgeWeights j t k := by
+        fin_cases j <;> fin_cases k <;> simp [edgeWeights] <;> linarith [t.2.1, t.2.2]
+      linarith [mul_nonneg (by linarith [s.2.1] : 0 ≤ (1 + (s : ℝ)) / 2) hn]
+    · refine ⟨j, ?_⟩
+      change m + (1 + (s : ℝ)) / 2 * edgeWeights j t j = m
+      rw [edgeWeights_zero, mul_zero, add_zero]
+  have hout := radialWeights_outer p (by rw [hm]; dsimp [m]; linarith [s.2.1])
+  have hcoord (k : Fin 4) :
+      (chart i order (sphereQuotient (fanPatch j s t))).1.1 (order k).val = radialWeights p k := by
+    change (physical i order (radial (squareSimplex (Equiv.refl (Fin 3))
+      ((squareSimplex (Equiv.refl (Fin 3))).symm p)))).1.1 (order k).val = _
+    rw [Homeomorph.apply_symm_apply, physical_apply]
+    rfl
+  constructor
+  · rw [hcoord, hout.1, hm]
+    dsimp [m]
+    ring
+  · intro k
+    rw [hcoord, hout.2, hm]
+    change _ * (m + (1 + (s : ℝ)) / 2 * edgeWeights j t k - m) = _
+    rw [add_sub_cancel_left]
+    have hden : 1 - 3 * m = (1 + (s : ℝ)) / 2 := by dsimp [m]; ring
+    rw [hden, ← mul_assoc, div_mul_cancel₀ _ (by linarith [s.2.1])]
+    congr 1
+    dsimp [m]
+    ring
+
+private def coordinateArea (f g : ℝ → ℝ → ℝ) (s t s' t' : ℝ) : ℝ :=
+  (f s' t - f s t) * (g s t' - g s t) - (g s' t - g s t) * (f s t' - f s t)
+
+/-- The signed area in planar barycentric coordinates one and two is
+negative, positive and negative on the outer faces in deletion order.
+The reference coordinates have positive signed area for increasing parameter
+increments in the interior. The inner face has positive affine scaling. -/
+theorem fan_orientation (j : Fin 3) (s t s' t' : ℝ) :
+    coordinateArea (fun x y => fanCoordinates j x y 1)
+        (fun x y => fanCoordinates j x y 2) s t s' t' =
+      (![(-1 : ℝ), 1, -1] : Fin 3 → ℝ) j *
+        ((1 + s) / 12) * (s' - s) * (t' - t) ∧
+    coordinateArea (fun x y => (1 - x) * y)
+        (fun x y => (1 - x) * (1 - y)) s t s' t' =
+      (1 - s) * (s' - s) * (t' - t) := by
+  constructor
+  · fin_cases j <;> simp [coordinateArea, fanCoordinates, edgeWeights] <;> ring
+  · unfold coordinateArea
+    ring
+
 #print axioms chart
 #print axioms chart_base
 #print axioms chart_oppositePatch
 #print axioms oppositeAttachmentHomotopy
 #print axioms chartedPinchCompression
 #print axioms compressedPinch_apply_face
+#print axioms chart_fanPatch
+#print axioms fan_orientation
 
 end D5.S3.Geometry.OrientedTetrahedronBoundary

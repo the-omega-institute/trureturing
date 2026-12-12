@@ -39,6 +39,15 @@ internal sealed class OrientedTetrahedronBoundaryDocument : IScribeDocumentDefin
                 DescribeRole.Definition),
             Node("compression-face", "compressedPinch_apply_face", "Evaluation of the compressed pinch",
                 "On each original face the endpoint is its rectangle map into the corresponding summand.",
+                DescribeRole.Theorem),
+            Node("outer-patches", "chart_fanPatch", "Original coordinates on the three outer patches",
+                "The radial parameter is the weight of vertex zero. The angular parameter divides " +
+                "the remaining weight between the two other vertices in their original order.",
+                DescribeRole.Theorem),
+            Node("outer-orientation", "fan_orientation", "Orientation in deletion order",
+                "The signed areas in the parameter triangle have signs negative, positive and negative " +
+                "on the three outer faces, compared with their ordered barycentric coordinates. " +
+                "The affine inner patch has positive sign.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Node(
