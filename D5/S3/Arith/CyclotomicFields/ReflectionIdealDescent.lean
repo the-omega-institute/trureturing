@@ -670,3 +670,34 @@ theorem canonical_fermat_trace (p : ℕ) (hp : 3≤p) (T s a b : ℤ)
 #print axioms local_unit_power_trace
 #print axioms trace_one_opposite
 end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.TraceDefect
+
+namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.Nonunit191
+
+-- Exact inert/totally ramified comparison data used by the ray construction.
+theorem local_coordinates :
+    (21:ℤ)^2 % 125 = 191 % 125 ∧
+    (521:ℤ)^2 % 625 = 191 % 625 ∧
+    ((14:ℤ)-21)^4 % 125 = 26 ∧
+    (6:ℤ)^5 % 125 = 26 ∧
+    ((8994000:ℤ)+650783*521)^4 % 625 = 126 ∧
+    ((8994000:ℤ)-650783*521)^4 % 625 = 501 := by norm_num
+
+/-- The principal first layer forces a positive unit defect that persists;
+    the degeneracy of the second genus image then pins the second strong
+    ambiguity budget. A nonzero quotient is reflection-plus, so a₂≥1. -/
+theorem signed_profile
+    (a₁ b₁ d₁ a₂ b₂ d₂ : ℕ)
+    (hs₁ : a₁+b₁+d₁=1)
+    (ha₁ : a₁=0) (hb₁ : b₁=0)
+    (hs₂ : a₂+b₂+d₂=2) (hmon : d₁≤d₂) (ha₂ : 1≤a₂) :
+    d₁=1 ∧ a₂=1 ∧ b₂=0 ∧ d₂=1 := by omega
+
+/-- Exact relative norm factorization in the quadratic carrier.
+The identification with the class-field resultant is supplied separately. -/
+theorem relative_norm_factor {R : Type*} [CommRing R] (s : R) (hs : s*s=191) :
+    (14-s)*(8994000-650783*s)=250215553-18104962*s := by
+  linear_combination 650783*hs
+
+#print axioms D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.Nonunit191.local_coordinates
+#print axioms D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.Nonunit191.signed_profile
+end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.Nonunit191

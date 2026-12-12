@@ -28,5 +28,8 @@ internal sealed class ReflectionIdealDescentDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The exact norm, square-root lift, principal logarithmic coordinate and wild depth are native. Identifying the degree-25 p-class group and integral unit norm uses the written anti-ray and cyclotomic companion proof."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-golden-trace-one-opposite-digit"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.TraceDefect.trace_one_opposite"),
                 H("Trace-one prime generators have an exact opposite Fermat digit"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The nilpotent quadratic-root correction is native over the residue ring. The golden-prime attachment, class tower termination and equivalent rational Fermat comparator are written; this gives no exceptional prime."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The nilpotent quadratic-root correction is native over the residue ring. The golden-prime attachment, class tower termination and equivalent rational Fermat comparator are written; this gives no exceptional prime."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("wss-actual-nonunit-two-layer-budget"), DeclarationHandle.Create("D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.Nonunit191.signed_profile"),
+                H("The first-layer unit defect and second genus image force both signed profiles"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Local powers and the signed two-layer deduction are native. The actual principal generators and the norm factorization come from independently replayed exact class-field and resultant certificates; their field attachment is written."))), DescribeRole.Theorem))));
 }
