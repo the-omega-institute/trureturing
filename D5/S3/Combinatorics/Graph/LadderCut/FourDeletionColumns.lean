@@ -31,6 +31,7 @@ abbrev OccupiedColumn (d : Finset (Vertex n)) := {i : Fin n // columnOccupied d 
 def survivorColumn {d : Finset (Vertex n)} (v : RowSurvivor d) : OccupiedColumn d :=
   ⟨v.val.1, ⟨v.val.2, v.property⟩⟩
 
+omit [NeZero n] in
 private theorem survivorColumn_surjective (d : Finset (Vertex n)) :
     Function.Surjective (survivorColumn (d := d)) := by
   rintro ⟨i, b, hb⟩
@@ -139,5 +140,135 @@ theorem row_connected_iff_column_connected (twisted : Bool) (hn : 2 ≤ n)
     obtain ⟨v, _⟩ := survivorColumn_surjective d i
     exact ⟨fun a b => (row_reachable_iff_column_reachable twisted hn a b).mpr
       (hp (survivorColumn a) (survivorColumn b)), ⟨v⟩⟩
+
+/-- The forward boundary of a column retains at least one rail edge. -/
+def railJoined (twisted : Bool) (hn : 2 ≤ n) (d : Finset (Vertex n)) (i : Fin n) : Prop :=
+  ∃ b c : Bool, (i, b) ∉ d ∧ (next i, c) ∉ d ∧
+    (rowGraph n twisted hn).Adj (i, b) (next i, c)
+
+/-- The projected graph is the cycle of columns restricted to occupied
+columns and surviving rail boundaries. -/
+theorem survivorColumnGraph_adj_iff (twisted : Bool) (hn : 2 ≤ n)
+    {d : Finset (Vertex n)} (i j : OccupiedColumn d) :
+    (survivorColumnGraph twisted hn d).Adj i j ↔
+      (j.val = next i.val ∧ railJoined twisted hn d i.val) ∨
+      (i.val = next j.val ∧ railJoined twisted hn d j.val) := by
+  let R := rowSurvivorGraph twisted hn d
+  rw [survivorColumnGraph, SimpleGraph.map_adj']
+  constructor
+  · rintro ⟨hne, ⟨⟨a, b⟩, hb⟩, ⟨⟨a', c⟩, hc⟩, h, hi, hj⟩
+    have ha : a = i.val := congrArg Subtype.val hi
+    have ha' : a' = j.val := congrArg Subtype.val hj
+    subst a
+    subst a'
+    have h' : (rowGraph n twisted hn).Adj (i.val, b) (j.val, c) := h
+    rcases h' with ⟨he, _⟩ | ⟨he, _⟩ | ⟨he, _⟩
+    · exact (hne (Subtype.ext he.symm)).elim
+    · exact Or.inl ⟨he, b, c, hb, he ▸ hc, he ▸ h⟩
+    · have hs := SimpleGraph.Adj.symm (G := rowGraph n twisted hn) h
+      exact Or.inr ⟨he, c, b, hc, he ▸ hb, he ▸ hs⟩
+  · have forward (a b : OccupiedColumn d) (h : b.val = next a.val)
+        (hj : railJoined twisted hn d a.val) :
+        ∃ u v : RowSurvivor d, R.Adj u v ∧ survivorColumn u = a ∧ survivorColumn v = b := by
+      obtain ⟨x, y, hx, hy, hxy⟩ := hj
+      exact ⟨⟨(a.val, x), hx⟩, ⟨(next a.val, y), hy⟩, hxy,
+        Subtype.ext rfl, Subtype.ext h.symm⟩
+    rintro (⟨he, hj⟩ | ⟨he, hj⟩)
+    · exact ⟨fun h => next_ne hn i.val (he.symm.trans (congrArg Subtype.val h).symm),
+        forward i j he hj⟩
+    · obtain ⟨u, v, h, hu, hv⟩ := forward j i he hj
+      exact ⟨fun h => next_ne hn j.val (he.symm.trans (congrArg Subtype.val h)),
+        v, u, h.symm, hv, hu⟩
+
+private theorem next_add_origin (i o : Fin n) : next (i + o) = next i + o := by
+  simp only [next, add_right_comm]
+
+private theorem next_sub_origin (i o : Fin n) : next (i - o) = next i - o := by
+  simp only [next, sub_eq_add_neg, add_right_comm]
+
+private theorem next_val_of_step {i : Fin n} (hi : i.val + 1 < n) :
+    (next i).val = i.val + 1 := by
+  rcases next_index i with h | h
+  · exact h
+  · omega
+
+/-- Every intact forward column interval gives a walk between its endpoints. -/
+private theorem column_reachable_of_interval (twisted : Bool) (hn : 2 ≤ n)
+    {d : Finset (Vertex n)} (origin : Fin n) (a b : OccupiedColumn d)
+    (hab : (a.val - origin).val ≤ (b.val - origin).val)
+    (hlink : ∀ i : Fin n, (a.val - origin).val ≤ i.val →
+      i.val < (b.val - origin).val → railJoined twisted hn d (i + origin)) :
+    (survivorColumnGraph twisted hn d).Reachable a b := by
+  generalize hk : (b.val - origin).val = k at hab hlink
+  induction k generalizing b with
+  | zero =>
+    have he : a.val - origin = b.val - origin := Fin.ext (by omega)
+    have e : a = b := Subtype.ext (sub_left_injective he)
+    subst b
+    exact .rfl
+  | succ k ih =>
+    by_cases he : (a.val - origin).val = k + 1
+    · have e : a = b := Subtype.ext (sub_left_injective (Fin.ext (he.trans hk.symm)))
+      subst b
+      exact .rfl
+    · let i : Fin n := ⟨k, by have := (b.val - origin).isLt; omega⟩
+      have hi : i.val + 1 < n := by have := (b.val - origin).isLt; change k + 1 < n; omega
+      obtain ⟨x, y, hx, hy, hxy⟩ := hlink i (by change _ ≤ k; omega) (by simp [i])
+      let c : OccupiedColumn d := ⟨i + origin, x, hx⟩
+      have hc : (c.val - origin).val = k := by simp [c, i]
+      have hb : b.val = next c.val := by
+        have h : b.val - origin = next i := Fin.ext (hk.trans (next_val_of_step hi).symm)
+        simpa only [c, next_add_origin] using (sub_eq_iff_eq_add.mp h)
+      exact (ih c hc (by omega) (fun j hj hj' => hlink j hj (by omega))).trans
+        ((survivorColumnGraph_adj_iff twisted hn c b).mpr
+          (Or.inl ⟨hb, x, y, hx, hy, hxy⟩)).reachable
+
+/-- After opening the cyclic column order at a missing boundary, two occupied
+columns are in the same component exactly when the intervening boundaries
+all retain rail edges. -/
+theorem column_reachable_iff_interval_of_missing_boundary (twisted : Bool) (hn : 2 ≤ n)
+    {d : Finset (Vertex n)} (origin : Fin n)
+    (hmissing : ¬ railJoined twisted hn d (prev origin)) (a b : OccupiedColumn d)
+    (hab : (a.val - origin).val ≤ (b.val - origin).val) :
+    (survivorColumnGraph twisted hn d).Reachable a b ↔
+      ∀ i : Fin n, (a.val - origin).val ≤ i.val →
+        i.val < (b.val - origin).val → railJoined twisted hn d (i + origin) := by
+  classical
+  refine ⟨?_, column_reachable_of_interval twisted hn origin a b hab⟩
+  intro hreach i hai hib
+  by_contra hi
+  let side (v : OccupiedColumn d) : Prop := (v.val - origin).val ≤ i.val
+  have forward (u v : OccupiedColumn d) (hnxt : v.val = next u.val)
+      (hlink : railJoined twisted hn d u.val) : side u ↔ side v := by
+    have hrot : v.val - origin = next (u.val - origin) := by
+      rw [hnxt, next_sub_origin]
+    rcases next_index (u.val - origin) with hs | ⟨_, hs⟩
+    · rw [← hrot] at hs
+      have hne : (u.val - origin).val ≠ i.val := by
+        intro h
+        have he : u.val - origin = i := Fin.ext h
+        exact hi ((sub_eq_iff_eq_add.mp he) ▸ hlink)
+      change (u.val - origin).val ≤ i.val ↔ (v.val - origin).val ≤ i.val
+      omega
+    · have he : u.val - origin = prev origin - origin := by
+        have hz : next (prev origin - origin) = 0 := by
+          rw [next_sub_origin, next_prev, sub_self]
+        have ht := next_index (prev origin - origin)
+        rw [hz, Fin.val_zero] at ht
+        apply Fin.ext
+        omega
+      exact (hmissing (sub_left_injective he ▸ hlink)).elim
+  have edge (u v : OccupiedColumn d) (h : (survivorColumnGraph twisted hn d).Adj u v) :
+      side u ↔ side v := by
+    rcases (survivorColumnGraph_adj_iff twisted hn u v).mp h with ⟨hnxt, hlink⟩ | ⟨hnxt, hlink⟩
+    · exact forward u v hnxt hlink
+    · exact (forward v u hnxt hlink).symm
+  obtain ⟨walk⟩ := hreach
+  have transport {u v : OccupiedColumn d}
+      (w : (survivorColumnGraph twisted hn d).Walk u v) : side u ↔ side v := by
+    induction w with
+    | nil => rfl
+    | cons h _ ih => exact (edge _ _ h).trans ih
+  exact (Nat.not_le.mpr hib) ((transport walk).mp hai)
 
 end BipartiteLadder
