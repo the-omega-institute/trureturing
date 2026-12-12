@@ -14,7 +14,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWea
 
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open FixedCapAnchorRadial PureAnchorCurvatureLimit WeightedCappedLimit
+open WeightedCappedLimit
 
 open Filter
 

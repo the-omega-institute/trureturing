@@ -12,7 +12,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWea
 
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open FixedCapAnchorRadial PureAnchorCurvatureLimit WeightedCappedLimit
+open WeightedCappedLimit
 
 private theorem exists_mem_lt_csInf_add {X : Type*} {S : Set X}
     (hS : S.Nonempty) {f : X → ℝ} (_hf : BddBelow (f '' S)) {e : ℝ} (he : 0 < e) :

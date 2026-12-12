@@ -1,7 +1,7 @@
 /- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapWeakGap
    generality: I
-   mirror-B: required
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapWeakGap
+   mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: none
    digest: Sharp weak-gap curvature asymptotics at a fixed cap. -/
@@ -404,7 +404,7 @@ private theorem weakGapTrial_anchor_rate {c rho k : ℝ} (hc : c ∈ Ioo 0 1)
         mul_comm (a := k^2)] using hQ
 
 
-theorem fixed_cap_weak_gap_leading_term {c rho k : ℝ} (hc : c ∈ Ioo 0 1)
+private theorem fixed_cap_weak_gap_leading_term {c rho k : ℝ} (hc : c ∈ Ioo 0 1)
     (hr : 0 < rho) (hRoot : anchorRadialNumerator rho=0) (hk : 0 < k)
     (share : ℝ → ℝ) (hShare : ∀ᶠ t in 𝓝[>] (0 : ℝ), share t ∈ Icc 0 1)
     (hBalance : 3*leadingGap c (min 1 (rho/c)) =
@@ -532,5 +532,68 @@ theorem fixed_cap_weak_gap_leading_term {c rho k : ℝ} (hc : c ∈ Ioo 0 1)
   intro η hη
   filter_upwards [h η hη,hPath] with t ht hp
   rwa [hF t (path t) hp]
+
+
+/-- The sharp curvature correction as the sum of the gap weights tends to zero. -/
+theorem fixed_cap_weak_gap_asymptotic :
+    let readCurvature := fun weights : ℝ × ℝ × ℝ =>
+      sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+        lineHessian (normalizeCost 1 weights.1 weights.2.1 weights.2.2) p.1 p.2)
+        '' cappedUnitDirections)
+    ∀ {c : ℝ}, c ∈ Ioo 0 1 →
+      ∀ share : ℝ → ℝ, (∀ᶠ ε in 𝓝[>] (0 : ℝ), share ε ∈ Icc 0 1) →
+    ∃ rho ∈ Ioo (82224 / 100000 : ℝ) (82225 / 100000), anchorRadialNumerator rho = 0 ∧
+      let m := min 1 (rho / c)
+      let n := fixedCapGapOrder c rho
+      let a := fixedCapAnchorGain c rho
+      let b := leadingGap c m
+      let k := (3 * b / ((n : ℝ) * a)) ^ (((n + 3 : ℕ) : ℝ)⁻¹)
+      Tendsto (fun ε =>
+        (readCurvature (ε * share ε, ε * (1 - share ε), c) - diagonalCurvature c m) /
+            ε ^ ((n : ℝ) / ((n + 3 : ℕ) : ℝ)))
+        (𝓝[>] 0) (𝓝 ((1 + (n : ℝ) / 3) * a * k ^ n)) := by
+  intro readCurvature c hc share hShare
+  obtain ⟨rho, hRho, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+  refine ⟨rho, hRho, hRoot, ?_⟩
+  intro m n a b k
+  have hr : 0 < rho := (by norm_num : (0 : ℝ) < 82224 / 100000).trans hRho.1
+  have hm : m ∈ Ioc 0 1 := (diagonalCurvature_unique_minimum hc hr hRoot).1
+  have ha : 0 < a := fixedCapAnchorGain_pos hc hr hRoot
+  have hb : 0 < b :=
+    leadingGap_pos hm.1 ((mul_le_of_le_one_right hc.1.le hm.2).trans_lt hc.2)
+  have hn : 0 < n := by dsimp [n, fixedCapGapOrder]; split_ifs <;> decide
+  have hnReal : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  have hN : (n + 3 : ℕ) ≠ 0 := by omega
+  let power : ℝ := (((n + 3 : ℕ) : ℝ)⁻¹)
+  have hPower : 0 < power := by dsimp [power]; positivity
+  have hRatio : 0 < 3 * b / ((n : ℝ) * a) := by positivity
+  have hk : 0 < k := Real.rpow_pos_of_pos hRatio _
+  have hBalance : 3 * b = (n : ℝ) * a * k ^ (n + 3) := by
+    change 3 * b = (n : ℝ) * a * ((3 * b / ((n : ℝ) * a)) ^ power) ^ (n + 3)
+    rw [Real.rpow_inv_natCast_pow hRatio.le hN]
+    field_simp [hnReal.ne', ha.ne']
+  have hT : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
+  have hPow : Tendsto (fun t : ℝ => t ^ (n + 3)) (𝓝[>] 0) (𝓝[>] 0) := by
+    have hCont : Continuous (fun t : ℝ => t ^ (n + 3)) := by fun_prop
+    refine tendsto_nhdsWithin_iff.2 ⟨?_,hT.mono fun _ ht => pow_pos ht _⟩
+    simpa only [zero_pow hN] using
+      (hCont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds :
+        Tendsto (fun t : ℝ => t ^ (n + 3)) (𝓝[>] 0) (𝓝 ((0 : ℝ) ^ (n + 3))))
+  have hRootT : Tendsto (fun ε : ℝ => ε ^ power) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_,hT.mono fun _ ht => Real.rpow_pos_of_pos ht _⟩
+    have hAt := Real.continuousAt_rpow_const 0 power (Or.inr hPower.le)
+    simpa only [Real.zero_rpow hPower.ne'] using hAt.tendsto.mono_left nhdsWithin_le_nhds
+  have hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), share (t ^ (n + 3)) ∈ Icc 0 1 := hPow.eventually hShare
+  have h := (fixed_cap_weak_gap_leading_term hc hr hRoot hk
+    (fun t => share (t ^ (n + 3))) hs hBalance).comp hRootT
+  refine h.congr' ?_
+  filter_upwards [hT] with ε hε
+  have hP := Real.rpow_inv_natCast_pow hε.le hN
+  have hD : (ε ^ power) ^ n = ε ^ ((n : ℝ) / ((n + 3 : ℕ) : ℝ)) := by
+    rw [← Real.rpow_mul_natCast hε.le]
+    congr 1
+    simp [power, div_eq_mul_inv, mul_comm]
+  simp only [readCurvature, Function.comp_apply]
+  rw [show (ε ^ power) ^ (n + 3) = ε from hP, hD]
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
