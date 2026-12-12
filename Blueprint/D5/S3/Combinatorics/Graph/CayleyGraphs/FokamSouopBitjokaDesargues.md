@@ -16,7 +16,19 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargu
 
 Pair is the subtype of finite subsets of Fin 5 with cardinality two. These subsets label the vertices on each sheet of the bipartite Kneser graph.
 
-**Definition 1.2 (Desargues graph).**
+**Definition 1.2 (Petersen graph on the labels).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Petersen`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Petersen` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Two labels are adjacent exactly when their two-element subsets are disjoint.
+
+**Definition 1.3 (Desargues graph).**
 
 $$D = \operatorname{BipartiteDoubleCover}\left(\operatorname{KG}\left(5, 2\right)\right)$$
 
@@ -30,7 +42,67 @@ $$D = \operatorname{BipartiteDoubleCover}\left(\operatorname{KG}\left(5, 2\right
 
 Each sheet consists of the two-element subsets of a five-element set. Edges join disjoint pairs on opposite sheets. In Proposition 4.11, complementing the three-element subsets of the middle layers of the five-cube gives this graph.
 
-**Lemma 1.3 (Paths within each sheet).**
+**Lemma 1.4 (Ten labels per sheet).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.card_pair`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.card_pair` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+There are ten two-element subsets of a five-element set.
+
+**Lemma 1.5 (Twenty Desargues vertices).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues_order`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues_order` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The two disjoint copies of the label set give twenty vertices.
+
+**Lemma 1.6 (Desargues graph degree).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues_degree`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues_degree` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each vertex has three neighbors on the opposite sheet.
+
+**Lemma 1.7 (Petersen graph degree).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.petersen_degree`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.petersen_degree` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each Petersen vertex has three neighbors. They are the pairs in the complement of its label.
+
+**Lemma 1.8 (Uniqueness of a common neighbor).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.petersen_common_unique`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.petersen_common_unique` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For distinct Petersen vertices, any two common neighbors coincide.
+
+**Lemma 1.9 (Paths within each sheet).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.part_paths`
 
@@ -44,7 +116,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargu
 
 For any two labels on a sheet there is an intermediate label that shares a neighbor with each endpoint. This gives a walk of length four in the double cover between the two vertices on that sheet.
 
-**Lemma 1.4 (Cyclicity at order thirty).**
+**Lemma 1.10 (Cyclicity at order thirty).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.cyclic_equiv`
 
@@ -56,7 +128,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargu
 
 Every finite additive abelian group of cardinality thirty admits an additive equivalence with ZMod 30. Cauchy's theorem gives elements of orders two, three and five. Their sum has order thirty by commutativity and coprimality, so it generates the group.
 
-**Theorem 1.5 (No tight induced Cayley embedding).**
+**Theorem 1.11 (No tight induced Cayley embedding).**
 
 $$\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{Finite}\left(A\right)] \forall S \in \operatorname{Finset}\left(A\right),\; \operatorname{Card}\left(A\right) = 30 \land \operatorname{Card}\left(S\right) = 6 \land \operatorname{Admissible}\left(S\right) \Rightarrow \operatorname{IsEmpty}\left(\operatorname{IndEmb}\left(D, \operatorname{Cay}\left(A, S\right)\right)\right)$$
 
@@ -79,8 +151,14 @@ The other two cosets are the sheets. Distinct vertices on one sheet have Peterse
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Pair`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Petersen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.card_pair`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.cyclic_equiv`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues_degree`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues_order`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.part_paths`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.petersen_common_unique`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.petersen_degree`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result`
 - Dependency: [D5/S3/Combinatorics/Graph/Products/CayleyIndependence](../Products/CayleyIndependence.md)
