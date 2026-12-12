@@ -60,7 +60,7 @@ private theorem rejected_law.{v} : ¬ arena.{v}.Law rejected.{v} := by
     exact Finset.mem_map_of_mem _ (hsteps t ht)
   have hEmb : Nonempty ((Pair ⊕ Pair) ↪ A) := by
     apply Function.Embedding.nonempty_of_card_le
-    rw [Fintype.card_sum, card_pair, Fintype.card_ulift, ZMod.card]
+    rw [desargues_order, Fintype.card_ulift, ZMod.card]
     decide
   intro h
   have hempty := h A hA S hzero hneg hS

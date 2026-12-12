@@ -27,26 +27,17 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
 
 open Finset
+open FokamSouopBitjokaDesargues (Pair Petersen)
 
 open scoped BigOperators
 
-abbrev Pair := D5.S3.Combinatorics.Graph.Kneser.Vertex 5 2
 abbrev Edge := Pair × Pair
 
-private instance : Fintype Pair :=
-  Fintype.subtype ((univ : Finset (Fin 5)).powersetCard 2) (by simp)
-
-abbrev petersen : SimpleGraph Pair :=
-  D5.S3.Combinatorics.Graph.Kneser.graph (by decide : 0 < 2)
-
-private instance : DecidableRel petersen.Adj := fun _ _ =>
-  inferInstanceAs (Decidable (Disjoint _ _))
-
 def compatible (e f : Edge) : Prop :=
-  ¬ petersen.Adj e.1 f.2 ∧ ¬ petersen.Adj f.1 e.2
+  ¬ Petersen.Adj e.1 f.2 ∧ ¬ Petersen.Adj f.1 e.2
 
 def sheetCommon (p q : Pair) : ℕ :=
-  (univ.filter fun z => petersen.Adj p z ∧ petersen.Adj q z).card
+  (univ.filter fun z => Petersen.Adj p z ∧ Petersen.Adj q z).card
 
 /-- The sum of the common-neighbor counts on the two sheets. -/
 def edgeCommon (e f : Edge) : ℕ := sheetCommon e.1 f.1 + sheetCommon e.2 f.2
@@ -79,7 +70,7 @@ private theorem canonical_orders_card :
     (orders (pair 0 1 (by decide), pair 2 3 (by decide))).card = 20 := by
   decide +kernel
 
-private theorem orders_card {e : Edge} (he : petersen.Adj e.1 e.2) : (orders e).card = 20 := by
+private theorem orders_card {e : Edge} (he : Petersen.Adj e.1 e.2) : (orders e).card = 20 := by
   have hd : Disjoint e.1.val e.2.val := he
   obtain ⟨a, b, hab, hleft⟩ := card_eq_two.mp e.1.property
   obtain ⟨c, d, hcd, hright⟩ := card_eq_two.mp e.2.property
@@ -105,7 +96,7 @@ private theorem orders_card {e : Edge} (he : petersen.Adj e.1 e.2) : (orders e).
 
 /-- The ordering events of compatible edges are disjoint among the 120 point permutations. -/
 theorem matching_card_le_six {M : Finset Edge}
-    (hsub : ∀ e ∈ M, petersen.Adj e.1 e.2)
+    (hsub : ∀ e ∈ M, Petersen.Adj e.1 e.2)
     (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
     M.card ≤ 6 := by
   have hdisjoint : (M : Set Edge).PairwiseDisjoint orders := by
@@ -148,19 +139,19 @@ private theorem missingAdj_symm {J : Finset Pair} {u v : Fin 5}
   exact ⟨hne.symm, pair_swap u v hne ▸ hm⟩
 
 private theorem missingLeft_card {M : Finset Edge} (hM : M.card = 5)
-    (hedge : ∀ e ∈ M, petersen.Adj e.1 e.2) (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
+    (hedge : ∀ e ∈ M, Petersen.Adj e.1 e.2) (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
     (missingLeft M).card = 5 := by
   have hinj : Set.InjOn Prod.fst (↑M : Set Edge) := by
     intro e he f hf hef
     by_contra hne
-    have hd : petersen.Adj f.1 f.2 := hedge f hf
+    have hd : Petersen.Adj f.1 f.2 := hedge f hf
     exact (hcross e he f hf hne).1 (hef.symm ▸ hd)
   rw [missingLeft, card_sdiff_of_subset (subset_univ _), card_image_of_injOn hinj, hM]
   have hPair : (univ : Finset Pair).card = 10 := FokamSouopBitjokaDesargues.card_pair
   omega
 
 /-- The omitted point on a matching edge gives two missing left pairs. -/
-private theorem omitted_point {M : Finset Edge} (hedge : ∀ e ∈ M, petersen.Adj e.1 e.2)
+private theorem omitted_point {M : Finset Edge} (hedge : ∀ e ∈ M, Petersen.Adj e.1 e.2)
     (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f)
     {e : Edge} (he : e ∈ M) {u v : Fin 5} (hleft : e.1.val = {u, v}) :
     ∃ w ∉ e.2.val, missingAdj (missingLeft M) u w ∧ missingAdj (missingLeft M) v w := by
@@ -195,7 +186,7 @@ private theorem omitted_point {M : Finset Edge} (hedge : ∀ e ∈ M, petersen.A
       · exact hw'.2 hz')
   exact ⟨w, hw'.2, missing u (by simp [hleft]), missing v (by simp [hleft])⟩
 
-private theorem missingLeft_common {M : Finset Edge} (hedge : ∀ e ∈ M, petersen.Adj e.1 e.2)
+private theorem missingLeft_common {M : Finset Edge} (hedge : ∀ e ∈ M, Petersen.Adj e.1 e.2)
     (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f)
     {u v : Fin 5} (hne : u ≠ v) (h : ¬ missingAdj (missingLeft M) u v) :
     ∃ w, missingAdj (missingLeft M) u w ∧ missingAdj (missingLeft M) v w := by
@@ -508,7 +499,7 @@ private theorem missing_forms {J : Finset Pair} (hJ : J.card = 5)
 /-- An edge in the normal form has a present left pair and an omitted point
 adjacent in the missing-pair graph to both its left endpoints. -/
 private def formEdges (J : Finset Pair) : Finset Edge :=
-  univ.filter fun e => petersen.Adj e.1 e.2 ∧ e.1 ∉ J ∧
+  univ.filter fun e => Petersen.Adj e.1 e.2 ∧ e.1 ∉ J ∧
     ∃ w : Fin 5, w ∉ e.2.val ∧ ∀ u ∈ e.1.val, missingAdj J u w
 
 set_option maxRecDepth 10000 in
@@ -528,7 +519,7 @@ private def relabelEdge (σ : Equiv.Perm (Fin 5)) : Edge ≃ Edge :=
   (relabelPair σ).prodCongr (relabelPair σ)
 
 private theorem relabel_adj (σ : Equiv.Perm (Fin 5)) (p q : Pair) :
-    petersen.Adj (relabelPair σ p) (relabelPair σ q) ↔ petersen.Adj p q := by
+    Petersen.Adj (relabelPair σ p) (relabelPair σ q) ↔ Petersen.Adj p q := by
   change Disjoint (p.val.map σ.toEmbedding) (q.val.map σ.toEmbedding) ↔ Disjoint p.val q.val
   exact disjoint_map σ.toEmbedding
 
@@ -544,7 +535,7 @@ private theorem relabel_edgeCommon (σ : Equiv.Perm (Fin 5)) (e f : Edge) :
     edgeCommon (relabelEdge σ e) (relabelEdge σ f) = edgeCommon e f := by
   simp [edgeCommon, relabelEdge, relabel_sheetCommon]
 
-private theorem relabel_mem_formEdges {M : Finset Edge} (hedge : ∀ e ∈ M, petersen.Adj e.1 e.2)
+private theorem relabel_mem_formEdges {M : Finset Edge} (hedge : ∀ e ∈ M, Petersen.Adj e.1 e.2)
     (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f)
     {σ : Equiv.Perm (Fin 5)} {J : Finset Pair}
     (hσ : (missingLeft M).map (relabelPair σ).toEmbedding = J) {e : Edge} (he : e ∈ M) :
@@ -570,7 +561,7 @@ private theorem relabel_mem_formEdges {M : Finset Edge} (hedge : ∀ e ∈ M, pe
 
 /-- The missing left pairs classify the common-neighbor counts of a five-edge matching. -/
 theorem matching_type_of_five {M : Finset Edge} (hM : M.card = 5)
-    (hedge : ∀ e ∈ M, petersen.Adj e.1 e.2)
+    (hedge : ∀ e ∈ M, Petersen.Adj e.1 e.2)
     (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
     (∀ e ∈ M, ∀ f ∈ M, e ≠ f → edgeCommon e f = 1) ∨
       ((∀ e ∈ M, ∀ f ∈ M, e ≠ f → edgeCommon e f % 2 = 0) ∧

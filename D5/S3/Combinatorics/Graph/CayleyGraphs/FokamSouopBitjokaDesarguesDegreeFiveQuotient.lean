@@ -28,7 +28,7 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
 
 open Finset
-open FokamSouopBitjokaDesargues (desargues_order)
+open FokamSouopBitjokaDesargues (Pair Petersen desargues_order)
 
 abbrev R := ZMod 15
 
@@ -197,7 +197,7 @@ private theorem no_even_hub {a b : R} (hT : (steps a b).card = 4)
 
 open scoped BigOperators
 
-private def edges : Finset Edge := univ.filter (fun e => petersen.Adj e.1 e.2)
+private def edges : Finset Edge := univ.filter (fun e => Petersen.Adj e.1 e.2)
 
 /-- The contraction readout identifies each common quotient-neighbor count with the two
 common-neighbor counts on the Kneser sheets. This suffices to exclude five full fibers. -/
@@ -448,13 +448,13 @@ private theorem no_six_quotient {a b c : R} (hT : (steps a b).card = 4)
 /-! ## Contraction of the full fibers -/
 
 def incident (e : Edge) : Finset (Pair ⊕ Pair) :=
-  (univ.filter (petersen.Adj e.2)).disjSum (univ.filter (petersen.Adj e.1))
+  (univ.filter (Petersen.Adj e.2)).disjSum (univ.filter (Petersen.Adj e.1))
 
 private theorem incident_common_card (e f : Edge) :
     (incident e ∩ incident f).card = edgeCommon e f := by
   have h : incident e ∩ incident f =
-      (univ.filter fun z => petersen.Adj e.2 z ∧ petersen.Adj f.2 z).disjSum
-        (univ.filter fun z => petersen.Adj e.1 z ∧ petersen.Adj f.1 z) := by
+      (univ.filter fun z => Petersen.Adj e.2 z ∧ Petersen.Adj f.2 z).disjSum
+        (univ.filter fun z => Petersen.Adj e.1 z ∧ Petersen.Adj f.1 z) := by
     ext v
     cases v <;> simp [incident, inl_mem_disjSum]
   rw [h, card_disjSum]
@@ -507,12 +507,12 @@ private theorem no_five_contraction {a b : R} (hT : (steps a b).card = 4)
   · intro h
     rcases hfull x v h with h | h
     · apply hl
-      exact (show petersen.Adj (edge y).2 (edge x).1 by simpa [h, incident] using hy).symm
+      exact (show Petersen.Adj (edge y).2 (edge x).1 by simpa [h, incident] using hy).symm
     · exact hr (by simpa [h, incident] using hy)
   · intro h
     rcases hfull y v h with h | h
     · apply hr
-      exact (show petersen.Adj (edge x).2 (edge y).1 by simpa [h, incident] using hx).symm
+      exact (show Petersen.Adj (edge x).2 (edge y).1 by simpa [h, incident] using hx).symm
     · exact hl (by simpa [h, incident] using hx)
 
 /-! ## Occupancy and saturation -/

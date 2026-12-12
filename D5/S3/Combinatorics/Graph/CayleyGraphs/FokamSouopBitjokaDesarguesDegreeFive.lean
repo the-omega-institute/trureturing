@@ -27,12 +27,12 @@ namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegre
 
 open Finset
 open FokamSouopBitjokaDesargues
-  (Petersen cyclic_equiv desargues desargues_degree part_paths petersen_common_unique petersen_degree)
+  (Pair Petersen cyclic_equiv desargues desargues_degree part_paths petersen_common_unique petersen_degree)
 
 open scoped BigOperators
 
 private abbrev H := ZMod 2 × R
-private abbrev V := FokamSouopBitjokaDesargues.Pair ⊕ FokamSouopBitjokaDesargues.Pair
+private abbrev V := Pair ⊕ Pair
 
 private def vertical : H := (1, 0)
 private def project (label : V ↪ H) (v : V) : R := (label v).2
@@ -65,15 +65,15 @@ private theorem sheet_common_le_one : ∀ p q, p ≠ q → sheetCommon p q ≤ 1
 private theorem opposite_neighbors (p q : Pair) (l r : V) :
     l = Sum.inl p → r = Sum.inr q →
     (∀ w : V, w ∈ incident (p, q) ↔
-      petersen.bipartiteDoubleCover.Adj l w ∨ petersen.bipartiteDoubleCover.Adj r w) := by
+      Petersen.bipartiteDoubleCover.Adj l w ∨ Petersen.bipartiteDoubleCover.Adj r w) := by
   rintro rfl rfl (w | w) <;>
     simp [incident, SimpleGraph.bipartiteDoubleCover]
 
 private theorem full_fiber_ends {S : Finset H} (hvert : vertical ∈ S)
     (label : V ↪ H)
-    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
+    (hAdj : ∀ u v, Petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
     (x : (↑(fullFibers (project label)) : Type)) :
-    ∃ e : Edge, petersen.Adj e.1 e.2 ∧
+    ∃ e : Edge, Petersen.Adj e.1 e.2 ∧
       fiber (project label) x.val = {Sum.inl e.1, Sum.inr e.2} := by
   have hx : (fiber (project label) x.val).card = 2 := (mem_filter.mp x.property).2
   obtain ⟨u, v, huv, heq⟩ := card_eq_two.mp hx
@@ -92,9 +92,9 @@ private theorem full_fiber_ends {S : Finset H} (hvert : vertical ∈ S)
     | inr p => exact False.elim h
 
 private theorem full_fibers_compatible {S : Finset H} (label : V ↪ H)
-    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
+    (hAdj : ∀ u v, Petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
     {x y : R} {e f : Edge} (hne : x ≠ y)
-    (hxe : petersen.Adj e.1 e.2) (hyf : petersen.Adj f.1 f.2)
+    (hxe : Petersen.Adj e.1 e.2) (hyf : Petersen.Adj f.1 f.2)
     (hx : fiber (project label) x = {Sum.inl e.1, Sum.inr e.2})
     (hy : fiber (project label) y = {Sum.inl f.1, Sum.inr f.2}) :
     compatible e f := by
@@ -113,12 +113,12 @@ private theorem full_fibers_compatible {S : Finset H} (label : V ↪ H)
   have heq : label (.inl f.1) - label (.inr e.2) =
       label (.inr f.2) - label (.inl e.1) := by
     rw [hL, hR, add_sub_add_right_eq_sub]
-  have hc : petersen.Adj e.1 f.2 ↔ petersen.Adj f.1 e.2 := by
-    rw [petersen.adj_comm f.1 e.2]
-    change petersen.bipartiteDoubleCover.Adj (.inl e.1) (.inr f.2) ↔
-      petersen.bipartiteDoubleCover.Adj (.inr e.2) (.inl f.1)
+  have hc : Petersen.Adj e.1 f.2 ↔ Petersen.Adj f.1 e.2 := by
+    rw [Petersen.adj_comm f.1 e.2]
+    change Petersen.bipartiteDoubleCover.Adj (.inl e.1) (.inr f.2) ↔
+      Petersen.bipartiteDoubleCover.Adj (.inr e.2) (.inl f.1)
     rw [hAdj, hAdj, heq]
-  have hn : ¬ petersen.Adj e.1 f.2 := by
+  have hn : ¬ Petersen.Adj e.1 f.2 := by
     intro ha
     have hb := hc.mp ha
     have hc' := sheet_common_le_one _ _ hl
@@ -145,8 +145,8 @@ private theorem mem_projected {S : Finset H} {s : H} (hs : s ∈ S) (hn : s.2 �
 
 private theorem external_neighbors {S : Finset H} (hvert : vertical ∈ S)
     (hS : S.card = 5) (label : V ↪ H)
-    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
-    {x : R} {e : Edge} (hxe : petersen.Adj e.1 e.2)
+    (hAdj : ∀ u v, Petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
+    {x : R} {e : Edge} (hxe : Petersen.Adj e.1 e.2)
     (hx : fiber (project label) x = {Sum.inl e.1, Sum.inr e.2}) :
     (projectedSteps S).card = 4 ∧
     neighbors (projectedSteps S) x ⊆ singleFibers (project label) ∧
@@ -171,7 +171,7 @@ private theorem external_neighbors {S : Finset H} (hvert : vertical ∈ S)
       rw [hfy] at hm
       simpa using hm
     rcases hm with h | h
-    · exact hc.2 (SimpleGraph.Adj.symm (by simpa [h, incident] using hi : petersen.Adj e.2 f.1))
+    · exact hc.2 (SimpleGraph.Adj.symm (by simpa [h, incident] using hi : Petersen.Adj e.2 f.1))
     · exact hc.1 (by simpa [h, incident] using hi)
   have hsub : F.image (project label) ⊆ neighbors T x := by
     intro y hy
@@ -179,7 +179,7 @@ private theorem external_neighbors {S : Finset H} (hvert : vertical ∈ S)
     obtain ⟨hi, hn⟩ := mem_filter.mp hv
     have hl : project label (.inl e.1) = x := mem_fiber.mp (by rw [hx]; simp)
     have hr : project label (.inr e.2) = x := mem_fiber.mp (by rw [hx]; simp)
-    have step (u : V) (hu : project label u = x) (hadj : petersen.bipartiteDoubleCover.Adj u v) :
+    have step (u : V) (hu : project label u = x) (hadj : Petersen.bipartiteDoubleCover.Adj u v) :
         project label v ∈ neighbors T x := by
       apply mem_neighbors.mpr
       rw [← hu]
@@ -303,10 +303,10 @@ private theorem paired_steps {T : Finset R} (hT : T.card = 4) (hzero : 0 ∉ T)
   rfl
 
 private theorem quotient_generates {S : Finset H} (label : V ↪ H)
-    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S) :
+    (hAdj : ∀ u v, Petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S) :
     AddSubgroup.closure (↑(projectedSteps S) : Set R) = ⊤ := by
   let K := AddSubgroup.closure (↑(projectedSteps S) : Set R)
-  have hadj (u v : V) (h : petersen.bipartiteDoubleCover.Adj u v) :
+  have hadj (u v : V) (h : Petersen.bipartiteDoubleCover.Adj u v) :
       project label v - project label u ∈ K := by
     by_cases hz : project label v - project label u = 0
     · rw [hz]
@@ -316,7 +316,7 @@ private theorem quotient_generates {S : Finset H} (label : V ↪ H)
       (h₂ : project label w - project label v ∈ K) : project label w - project label u ∈ K := by
     have h := K.add_mem h₂ h₁
     rwa [sub_add_sub_cancel] at h
-  have hhop (p q : Pair) (h : ∃ w, petersen.Adj p w ∧ petersen.Adj q w) :
+  have hhop (p q : Pair) (h : ∃ w, Petersen.Adj p w ∧ Petersen.Adj q w) :
       project label (.inl q) - project label (.inl p) ∈ K := by
     obtain ⟨w, hp, hq⟩ := h
     exact hcomp (.inl p) (.inr w) (.inl q) (hadj _ _ hp) (hadj _ _ hq.symm)
@@ -358,7 +358,7 @@ private theorem quotient_generates {S : Finset H} (label : V ↪ H)
 
 private theorem no_product_copy {S : Finset H} (hzero : 0 ∉ S)
     (hneg : ∀ s ∈ S, -s ∈ S) (hS : S.card = 5) (label : V ↪ H)
-    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S) :
+    (hAdj : ∀ u v, Petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S) :
     False := by
   classical
   let A := fullFibers (project label)
@@ -376,7 +376,7 @@ private theorem no_product_copy {S : Finset H} (hzero : 0 ∉ S)
     rw [hs, sum_const, smul_eq_mul, show (univ : Finset R).card = 15 by decide] at hsum
     omega
   let e : (↑A : Type) → Edge := fun x => (full_fiber_ends hvert label hAdj x).choose
-  have hAdjE (x : (↑A : Type)) : petersen.Adj (e x).1 (e x).2 :=
+  have hAdjE (x : (↑A : Type)) : Petersen.Adj (e x).1 (e x).2 :=
     (full_fiber_ends hvert label hAdj x).choose_spec.1
   have hFib (x : (↑A : Type)) : fiber (project label) x.val = {Sum.inl (e x).1, Sum.inr (e x).2} :=
     (full_fiber_ends hvert label hAdj x).choose_spec.2
@@ -401,7 +401,7 @@ private theorem no_product_copy {S : Finset H} (hzero : 0 ∉ S)
   have hdeg (y : R) (hy : y ∈ singleFibers (project label)) :
       (neighbors (projectedSteps S) y ∩ A).card ≤ 3 := by
     obtain ⟨v, hv, _⟩ := fiber_single hy
-    let N := univ.filter (petersen.bipartiteDoubleCover.Adj v)
+    let N := univ.filter (Petersen.bipartiteDoubleCover.Adj v)
     have hn : N.card = 3 := desargues_degree v
     have hsub : neighbors (projectedSteps S) y ∩ A ⊆ N.image (project label) := by
       intro z hz
@@ -439,7 +439,7 @@ private theorem no_product_copy {S : Finset H} (hzero : 0 ∉ S)
 additive Cayley graph once the host is identified with the cyclic group of order thirty. -/
 private theorem no_cayley_copy {G : Type*} [AddCommGroup G] (cyclic : G ≃+ ZMod 30)
     (S : Finset G) (hzero : 0 ∉ S) (hneg : ∀ s ∈ S, -s ∈ S) (hS : S.card = 5) :
-    IsEmpty (petersen.bipartiteDoubleCover ↪g SimpleGraph.addCayley (S : Set G)) := by
+    IsEmpty (Petersen.bipartiteDoubleCover ↪g SimpleGraph.addCayley (S : Set G)) := by
   let crt : ZMod 30 ≃+ H := (ZMod.chineseRemainder (m := 2) (n := 15) (by decide)).toAddEquiv
   let φ := cyclic.trans crt
   let T := S.map φ.toEquiv.toEmbedding
@@ -453,7 +453,7 @@ private theorem no_cayley_copy {G : Type*} [AddCommGroup G] (cyclic : G ≃+ ZMo
   refine ⟨fun e => no_product_copy hTzero hTneg (by simpa [T] using hS)
     (e.toEmbedding.trans φ.toEquiv.toEmbedding) ?_⟩
   intro u v
-  change petersen.bipartiteDoubleCover.Adj u v ↔ φ (e v) - φ (e u) ∈ T
+  change Petersen.bipartiteDoubleCover.Adj u v ↔ φ (e v) - φ (e u) ∈ T
   rw [← map_sub, hmem]
   exact e.map_adj_iff.symm.trans (CayleySquare.cayley_adj_iff (S : Set G) hzero hneg _ _)
 
