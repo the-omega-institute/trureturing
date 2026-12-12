@@ -33,7 +33,7 @@ internal sealed class BadicaSymmetricDifferenceRefutationDocument : IScribeDocum
                         + "are ⊥ and otherwise returns the real quotient f(A Δ B) / f(A ⊔ B). "
                         + "The symbols ⊔ and ⊓ denote the paper’s join and meet.")),
                     Paragraph(Text(
-                        "The claim in issue #43787 ranges over bounded, sectionally complemented lattices "
+                        "The Lean claim ranges over bounded, sectionally complemented lattices "
                         + "and real nonnegative, monotone, submodular valuations with f(⊥) = 0 and "
                         + "f(X) > 0 for X ≠ ⊥. A valid assignment selects a complement for every element "
                         + "of every interval from ⊥ and makes each ordered difference independent "
