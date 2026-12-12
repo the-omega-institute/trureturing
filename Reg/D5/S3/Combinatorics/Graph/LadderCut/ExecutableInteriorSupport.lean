@@ -34,22 +34,21 @@ private abbrev classifierArena : Arena where
     R.readout () ⟨n, A⟩ (supportedFourBool t (show 3 ≤ n from by omega) (i, s)) = true ↔
       A ∈ supportedFourSets t (by omega) (i, s)
 
-private def separatedGaps : Finset (Vertex 5) :=
-  {(0, false), (0, true), (2, false), (2, true)}
-
 private theorem rejectAll_invalid : ¬ classifierArena.Law rejectAll := by
   intro bad
-  have accepted : supportedFourBool false (by decide) ((3 : Fin 5), false) separatedGaps =
-      true := by decide
-  have literal := (supportedFourBool_eq_true_iff false (3 : Fin 5) false
-    (by decide) (by decide) separatedGaps).mp accepted
-  exact Bool.false_ne_true ((bad false (3 : Fin 5) false
-    (by decide) (by decide) separatedGaps).mpr literal)
+  let twisted := separatedGapsInput.1
+  let m := separatedGapsInput.2.1
+  let A := separatedGapsInput.2.2
+  have accepted : supportedFourBool twisted (by decide) m A = true := by decide
+  have literal := (supportedFourBool_eq_true_iff twisted m.1 m.2
+    (by decide) (by decide) A).mp accepted
+  exact Bool.false_ne_true ((bad twisted m.1 m.2 (by decide) (by decide) A).mpr literal)
 
 private theorem classifier_varies : ObservationalDependence ClassifierSignature classify := by
   rintro ⟨⟩
-  refine ⟨⟨5, separatedGaps⟩,
-    supportedFourBool false (by decide) ((3 : Fin 5), false), (fun _ => false), ?_⟩
+  refine ⟨⟨5, separatedGapsInput.2.2⟩,
+    supportedFourBool separatedGapsInput.1 (by decide) separatedGapsInput.2.1,
+    (fun _ => false), ?_⟩
   decide
 
 def classifierEvidence :
@@ -116,17 +115,21 @@ private abbrev familyArena : Arena where
 
 private theorem emptyFamily_invalid : ¬ familyArena.Law emptyFamily := by
   intro bad
-  have accepted : supportedFourBool false (by decide) ((3 : Fin 5), false) separatedGaps =
-      true := by decide
-  have literal := (supportedFourBool_eq_true_iff false (3 : Fin 5) false
-    (by decide) (by decide) separatedGaps).mp accepted
-  have eq : (∅ : Finset (Finset (Vertex 5))) = supportedFourSets false (by decide)
-      ((3 : Fin 5), false) := bad false (3 : Fin 5) false (by decide) (by decide)
+  let twisted := separatedGapsInput.1
+  let m := separatedGapsInput.2.1
+  let A := separatedGapsInput.2.2
+  have accepted : supportedFourBool twisted (by decide) m A = true := by decide
+  have literal := (supportedFourBool_eq_true_iff twisted m.1 m.2
+    (by decide) (by decide) A).mp accepted
+  have eq : (∅ : Finset (Finset (Vertex 5))) = supportedFourSets twisted (by decide) m :=
+    bad twisted m.1 m.2 (by decide) (by decide)
   exact Finset.notMem_empty _ (eq.symm ▸ literal)
 
 private theorem family_varies : ObservationalDependence FamilySignature enumerate := by
   rintro ⟨⟩
-  refine ⟨⟨5, 3, false⟩, executableSupportedFourSets false (by decide), (fun _ => ∅), ?_⟩
+  let m := separatedGapsInput.2.1
+  refine ⟨⟨5, m.1, m.2⟩, executableSupportedFourSets separatedGapsInput.1 (by decide),
+    (fun _ => ∅), ?_⟩
   decide
 
 def familyEvidence : Registration familyArena (type_of% @executableSupportedFourSets_eq) where

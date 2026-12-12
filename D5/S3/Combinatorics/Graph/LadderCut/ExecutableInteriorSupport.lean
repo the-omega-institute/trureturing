@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport.supportedFourBool_eq_true_iff; instance=D5/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport.executableSupportedFourSets; result=D5/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport.supportedFourBool_eq_true_iff
+   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport.supportedFourBool_eq_true_iff; instance=D5/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport.separatedGapsInput; result=D5/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport.supportedFourBool_eq_true_iff
    digest: An executable classifier and enumeration recover literal interior support. -/
 
 import D5.S3.Combinatorics.Graph.LadderCut.EarlierCandidates
@@ -173,5 +173,9 @@ theorem executableSupportedFourSets_eq (twisted : Bool)
   unfold supportedFourBool
   by_cases hsize : A.card = 4 <;> by_cases hsub : A ⊆ earlierLabels (i, s) <;>
     simp [hsize, hsub]
+
+/-- The circular width-five checker input with two separated deleted columns. -/
+def separatedGapsInput : Bool × Vertex 5 × Finset (Vertex 5) :=
+  (false, (3, false), {(0, false), (0, true), (2, false), (2, true)})
 
 end BipartiteLadder.ExecutableInteriorSupport
