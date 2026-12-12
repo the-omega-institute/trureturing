@@ -65,7 +65,7 @@ internal sealed class BeriZelinskyQuestion6Document : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For natural n and k, ksProduct(n,k) is "
                     + "the product of ksFactor(prime(i)) over n-1<=i<n-1+k, "
                     + "with natural subtraction in the starting index. It is the "
-                    + "source's perturbed product for n>=1, and its empty product "
+                    + "corrected per-prime perturbed product for n>=1, and its empty product "
                     + "is one."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("a-alpha"),

@@ -26,7 +26,10 @@ $$
 \prod_{r=n}^{n+k-1}\frac{p_r}{p_r-1}>2.
 $$
 
-The corresponding KS(n) is the least positive k for which
+Equation (12) has a fixed upper endpoint and an unbound prime index in
+the additive term. Using the per-prime perturbation from the proof of
+Theorem 3, the corrected interpretation makes KS(n) the least positive
+k for which
 
 $$
 \prod_{r=n}^{n+k-1}

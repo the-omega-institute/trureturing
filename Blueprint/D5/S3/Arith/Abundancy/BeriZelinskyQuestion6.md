@@ -68,7 +68,7 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion6.ksProduct`
 
 *Commentary.*
 
-For natural n and k, ksProduct(n,k) is the product of ksFactor(prime(i)) over n-1<=i<n-1+k, with natural subtraction in the starting index. It is the source's perturbed product for n>=1, and its empty product is one.
+For natural n and k, ksProduct(n,k) is the product of ksFactor(prime(i)) over n-1<=i<n-1+k, with natural subtraction in the starting index. It is the corrected per-prime perturbed product for n>=1, and its empty product is one.
 
 **Definition 1.6 (The strict threshold at alpha).**
 
