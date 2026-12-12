@@ -4,16 +4,20 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Topology.Homotopy.HomotopyGroup]
    utility: none
-   digest: Based maps act by postcomposition on the second homotopy group. -/
+   digest: Integer inverse matrices give point-fixed inverse homotopies on wedges of
+     square quotients via the second homotopy group. -/
 import D5.S3.Geometry.CompactWedgeFiniteFactor
+import Mathlib.Data.Matrix.Mul
 import Mathlib.Topology.Homotopy.HomotopyGroup
+
+/-! Based maps and relative homotopies of wedges of the square-boundary quotient. -/
 
 set_option autoImplicit false
 
 noncomputable section
 
 open Set Topology
-open scoped ContinuousMap unitInterval
+open scoped BigOperators ContinuousMap unitInterval
 
 namespace D5.S3.Geometry.CubeSphereWedge
 
@@ -176,6 +180,10 @@ def descendLoop (p : GenLoop (Fin 2) X x) : C(Sphere, X) :=
     descendLoop p sphereBase = x :=
   GenLoop.boundary p _ ⟨0, Or.inl rfl⟩
 
+@[simp] theorem descendLoop_quotient (p : GenLoop (Fin 2) X x) (z : I^(Fin 2)) :
+    descendLoop p (sphereQuotient z) = p z :=
+  rfl
+
 /-- Equal square-loop classes of based sphere maps give an actual homotopy
 fixing the collapsed boundary point. -/
 def sphereHomotopyOfClass {f g : C(Sphere, X)} (hf : f sphereBase = x)
@@ -211,5 +219,165 @@ def sphereHomotopyOfClass {f g : C(Sphere, X)} (hf : f sphereBase = x)
     exact H.eq_fst t (x := fun _ => 0) ⟨0, Or.inl rfl⟩
 
 end Square
+
+section Concatenation
+
+variable {X : Type*} [TopologicalSpace X] {x : X}
+
+private theorem class_transAt (p q : GenLoop (Fin 2) X x) :
+    loopClass (GenLoop.transAt 0 p q) = loopClass p * loopClass q := by
+  rw [mul_comm]
+  exact (HomotopyGroup.mul_spec (i := (0 : Fin 2))).symm
+
+private def loopPow (p : GenLoop (Fin 2) X x) : ℕ → GenLoop (Fin 2) X x
+  | 0 => GenLoop.const
+  | n + 1 => GenLoop.transAt 0 (loopPow p n) p
+
+private theorem class_loopPow (p : GenLoop (Fin 2) X x) (n : ℕ) :
+    loopClass (loopPow p n) = loopClass p ^ n := by
+  induction n with
+  | zero => exact (HomotopyGroup.one_def (N := Fin 2)).symm
+  | succ n ih => rw [loopPow, class_transAt, ih, pow_succ]
+
+private def loopZPow (p : GenLoop (Fin 2) X x) : ℤ → GenLoop (Fin 2) X x
+  | .ofNat n => loopPow p n
+  | .negSucc n => GenLoop.symmAt 0 (loopPow p (n + 1))
+
+private theorem class_loopZPow (p : GenLoop (Fin 2) X x) (n : ℤ) :
+    loopClass (loopZPow p n) = loopClass p ^ n := by
+  cases n with
+  | ofNat n =>
+    simpa only [loopZPow, Int.ofNat_eq_natCast, zpow_natCast] using class_loopPow p n
+  | negSucc n =>
+    rw [loopZPow, zpow_negSucc, ← class_loopPow]
+    exact (HomotopyGroup.inv_spec (i := (0 : Fin 2))).symm
+
+private def concatenate : List (GenLoop (Fin 2) X x) → GenLoop (Fin 2) X x
+  | [] => GenLoop.const
+  | p :: ps => GenLoop.transAt 0 p (concatenate ps)
+
+private theorem class_concatenate (ps : List (GenLoop (Fin 2) X x)) :
+    loopClass (concatenate ps) = (ps.map loopClass).prod := by
+  induction ps with
+  | nil => exact (HomotopyGroup.one_def (N := Fin 2)).symm
+  | cons p ps ih => rw [concatenate, class_transAt, ih, List.map_cons, List.prod_cons]
+
+end Concatenation
+
+section Matrix
+
+variable {J K L : Type*}
+
+/-- The wedge of square quotients, indexed by the supplied type. -/
+abbrev SphereWedge (J : Type*) := FamilyWedge (fun _ : J => sphereBase)
+
+/-- The inclusion of a summand, represented as a based square loop. -/
+def summandLoop (j : J) : GenLoop (Fin 2) (SphereWedge J) (base fun _ : J => sphereBase) :=
+  postcomposeLoop (point _ j) (point_base _ j) quotientLoop
+
+/-- The second homotopy class supplied by a wedge summand. -/
+def summandClass (j : J) : HomotopyGroup.Pi 2 (SphereWedge J) (base fun _ : J => sphereBase) :=
+  loopClass (summandLoop j)
+
+private def columnLoop [Fintype J] (c : J → ℤ) :
+    GenLoop (Fin 2) (SphereWedge J) (base fun _ : J => sphereBase) :=
+  concatenate (Finset.univ.toList.map fun j => loopZPow (summandLoop j) (c j))
+
+private theorem class_columnLoop [Fintype J] (c : J → ℤ) :
+    loopClass (columnLoop c) = ∏ j, summandClass j ^ c j := by
+  simp only [columnLoop, class_concatenate, List.map_map, Function.comp_def,
+    class_loopZPow, summandClass, Finset.prod_map_toList]
+
+/-- Realize each matrix column by concatenating the target summand loops
+with the prescribed integer multiplicities. -/
+def matrixMap [Fintype J] (A : Matrix J K ℤ) : C(SphereWedge K, SphereWedge J) :=
+  descendWedge _ (fun k => descendLoop (columnLoop fun j => A j k))
+    (fun _ => descendLoop_base _)
+
+/-- The matrix map preserves the common basepoint. -/
+@[simp] theorem matrixMap_base [Fintype J] (A : Matrix J K ℤ) :
+    matrixMap A (base fun _ : K => sphereBase) = base (fun _ : J => sphereBase) :=
+  rfl
+
+/-- On each summand the matrix map has the class prescribed by that column. -/
+theorem matrixMap_class [Fintype J] (A : Matrix J K ℤ) (k : K) :
+    postcompose (matrixMap A) (matrixMap_base A) (summandClass k) =
+      ∏ j, summandClass j ^ A j k := by
+  rw [← class_columnLoop]
+  apply congrArg loopClass
+  apply GenLoop.ext
+  intro z
+  change matrixMap A (point (fun _ : K => sphereBase) k (sphereQuotient z)) =
+    columnLoop (fun j => A j k) z
+  unfold matrixMap
+  rw [descendWedge_point, descendLoop_quotient]
+
+/-- Composing two matrix maps preserves the common basepoint. -/
+theorem matrixMap_comp_base [Fintype J] [Fintype K]
+    (A : Matrix J K ℤ) (B : Matrix K L ℤ) :
+    ((matrixMap A).comp (matrixMap B)) (base fun _ : L => sphereBase) =
+      base (fun _ : J => sphereBase) := by
+  simp
+
+/-- The class of a composite on each sphere summand is given by matrix multiplication. -/
+theorem matrixMap_comp_class [Fintype J] [Fintype K]
+    (A : Matrix J K ℤ) (B : Matrix K L ℤ) (l : L) :
+    postcompose ((matrixMap A).comp (matrixMap B)) (matrixMap_comp_base A B)
+        (summandClass l) = ∏ j, summandClass j ^ (A * B) j l := by
+  change postcompose (matrixMap A) (matrixMap_base A)
+    (postcompose (matrixMap B) (matrixMap_base B) (summandClass l)) = _
+  simp only [matrixMap_class, map_prod, map_zpow, ← Finset.prod_zpow]
+  rw [Finset.prod_comm]
+  apply Finset.prod_congr rfl
+  intro j _
+  rw [Matrix.mul_apply]
+  simp_rw [← zpow_mul]
+  induction (Finset.univ : Finset K) using Finset.cons_induction with
+  | empty => simp
+  | cons k s hk ih => rw [Finset.prod_cons, Finset.sum_cons, zpow_add, ih]
+
+variable {X : Type*} [TopologicalSpace X] {x : X}
+
+/-- Homotopies of based maps from a square-quotient wedge can be assembled
+from equality of the second homotopy classes on the input summands. -/
+def wedgeHomotopyOfClasses {f g : C(SphereWedge J, X)}
+    (hf : f (base fun _ : J => sphereBase) = x)
+    (hg : g (base fun _ : J => sphereBase) = x)
+    (h : ∀ j, postcompose f hf (summandClass j) = postcompose g hg (summandClass j)) :
+    f.HomotopyRel g {base fun _ : J => sphereBase} :=
+  descendWedgeHomotopy _ hf hg (fun j =>
+    sphereHomotopyOfClass
+      ((congrArg f (point_base _ j)).trans hf)
+      ((congrArg g (point_base _ j)).trans hg)
+      (h j))
+
+private def matrixMap_inverseHomotopy [Fintype J] [Fintype K] [DecidableEq K]
+    (A : Matrix J K ℤ) (B : Matrix K J ℤ) (h : B * A = 1) :
+    ((matrixMap B).comp (matrixMap A)).HomotopyRel
+      (ContinuousMap.id (SphereWedge K)) {base fun _ : K => sphereBase} := by
+  apply wedgeHomotopyOfClasses (matrixMap_comp_base B A) rfl
+  intro k
+  change postcompose ((matrixMap B).comp (matrixMap A)) (matrixMap_comp_base B A)
+    (summandClass k) = summandClass k
+  rw [matrixMap_comp_class, h, Finset.prod_eq_single k]
+  · simp [Matrix.one_apply_eq]
+  · intro k' _ hk'
+    simp [Matrix.one_apply_ne hk']
+  · simp
+
+/-- Mutually inverse integer matrices realize a based homotopy equivalence
+of square-quotient wedges, including the empty wedge. -/
+def matrixBasedEquivalence [Fintype J] [Fintype K] [DecidableEq J] [DecidableEq K]
+    (A : Matrix J K ℤ) (B : Matrix K J ℤ) (hBA : B * A = 1) (hAB : A * B = 1) :
+    SingletonRetractionBasedInverse.BasedEquivalence
+      (base fun _ : K => sphereBase) (base fun _ : J => sphereBase) where
+  forward := matrixMap A
+  backward := matrixMap B
+  forward_point := matrixMap_base A
+  backward_point := matrixMap_base B
+  left := matrixMap_inverseHomotopy A B hBA
+  right := matrixMap_inverseHomotopy B A hAB
+
+end Matrix
 
 end D5.S3.Geometry.CubeSphereWedge
