@@ -37,5 +37,6 @@ For a = 1, the kernel is the Cauchy corner in distances to a true cell boundary 
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCornerTrace.cauchy_corner_trace`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCornerTrace.cornerKernel`
 - Dependency: [D5/S3/Observer/HilbertGeometry/HilbertPathFundamentalTheorem](../../Observer/HilbertGeometry/HilbertPathFundamentalTheorem.md)
+- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/IntegralKernel/Composition](../../Quantum/Analysis/NullConeGravity/IntegralKernel/Composition.md)
 - Dependency: [D5/S3/Quantum/Analysis/TraceClass/IdealNorm](../../Quantum/Analysis/TraceClass/IdealNorm.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram](../../Quantum/Analysis/Wigner/IntegralKernelGram.md)

@@ -6,6 +6,7 @@
    utility: none
    digest: Trace norm of a rectangular Cauchy corner via rotated Laplace factors. -/
 
+import D5.S3.Quantum.Analysis.NullConeGravity.IntegralKernel.Composition
 import D5.S3.Quantum.Analysis.Wigner.IntegralKernelGram
 import D5.S3.Quantum.Analysis.TraceClass.IdealNorm
 import D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
@@ -215,41 +216,6 @@ private theorem corner_feature (a L R : ℝ) (ha : 0 < a) (p : ℝ × ℝ) :
   · simp [cornerKernel, feature, indicator_apply, hx]
 
 
-private theorem kernel_comp (K F G : ℝ × ℝ → ℂ)
-    (hK : MemLp K 2 volPair) (hF : MemLp F 2 volPair) (hG : MemLp G 2 volPair)
-    (h : ∀ x y, K (x, y) = ∫ t, F (x, t) * G (t, y)) :
-    integralKernelOp vol K hK = integralKernelOp vol F hF * integralKernelOp vol G hG := by
-  rw [ContinuousLinearMap.mul_def]
-  ext1 f
-  apply Lp.ext
-  filter_upwards [integralKernelOp_ae vol K hK f,
-    integralKernelOp_ae vol F hF (integralKernelOp vol G hG f),
-    KernelSections.kernel_section_memLp vol hF] with x hx hy hsec
-  rw [hx, ContinuousLinearMap.comp_apply, hy]
-  have hi : Integrable (Function.uncurry fun t y => F (x, t) * (G (t, y) * f y)) volPair := by
-    have hv := hsec.star.coeFn_toLp
-    have hsep := KernelSections.memLp_separated vol (hsec.star.toLp _) f
-    apply (hG.integrable_mul hsep).congr
-    filter_upwards [(quasiMeasurePreserving_fst (ν := vol)).ae hv] with p hp
-    change G p * (conj ((hsec.star.toLp _) p.1) * f p.2) = _
-    rw [hp]
-    change G p * (star (star (F (x, p.1))) * f p.2) = F (x, p.1) * (G p * f p.2)
-    rw [star_star]
-    ring
-  calc
-    _ = ∫ y, ∫ t, F (x, t) * (G (t, y) * f y) := by
-      apply integral_congr_ae
-      exact Eventually.of_forall fun y => by
-        change K (x, y) * f y = ∫ t, F (x, t) * (G (t, y) * f y)
-        rw [h, ← integral_mul_const]
-        simp only [mul_assoc]
-    _ = ∫ t, ∫ y, F (x, t) * (G (t, y) * f y) :=
-      (integral_integral_swap hi).symm
-    _ = _ := by
-      apply integral_congr_ae
-      filter_upwards [integralKernelOp_ae vol G hG f] with t ht
-      rw [ht, integral_const_mul]
-
 /-- The zero-extended Cauchy corner on complex Lebesgue L² is trace class with a
 homogeneous bound in the two lengths divided by the positive resolvent parameter. -/
 theorem cauchy_corner_trace (a L R : ℝ) (ha : 0 < a) (hL : 0 ≤ L) (hR : 0 ≤ R) :
@@ -263,7 +229,8 @@ theorem cauchy_corner_trace (a L R : ℝ) (ha : 0 < a) (hL : 0 ≤ L) (hR : 0 �
     (feature_memLp 1 norm_one ha).comp_measurePreserving measurePreserving_swap
   have hG : MemLp G 2 volPair := feature_memLp rotation rotation_norm ha
   have hK := corner_memLp (L := L) (R := R) ha
-  have hFG := kernel_comp _ F G hK hF hG (fun x y => corner_feature a L R ha (x, y))
+  have hFG := integralKernelOp_comp vol _ F G hK hF hG
+    (Eventually.of_forall fun p => corner_feature a L R ha p)
   have hAF := integralKernelOp_hilbertSchmidt vol F hF
   have hAG := integralKernelOp_hilbertSchmidt vol G hG
   have hprod := isTraceClass_mul_of_isHilbertSchmidt hAF hAG
