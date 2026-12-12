@@ -1,0 +1,6 @@
+# Source 086fa01455e2a4e6f6eaef7f2d4a7d9dc69cfa51
+[tools."cargo:chrono-harness/chrono-harness-pr"]
+version = "rev:086fa01455e2a4e6f6eaef7f2d4a7d9dc69cfa51"
+crate = "chrono-pr"
+bin = "chrono-pr"
+locked = "true"
