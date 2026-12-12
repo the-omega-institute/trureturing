@@ -723,6 +723,14 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 **sshx 研究席。** 派发时保存载体的作业句柄、flight ID、attempt 和启动回执。收到对应作业的完成通知后，按回执读取这一尝试的状态、结果与 completion sentinel。恢复时可用同一版 `run-codex-worker.sh --project-paths --flight-id <id> --attempt <n>` 还原路径。读取 `status.json` 的 `reason_code` 并核对运行器退出码。缺少 sentinel 时保留运行器的失败结果。
 
+收到终态通知后，负责研究线的编排者可用下列命令一次收集该次尝试的报告。从已安装组件的主仓根目录运行，把 `worktree` 设为受检工作树的绝对路径，`flight` 和 `attempt` 取自启动回执，首次尝试为 1。命令从启动时的临时目录读取 status、结果和完成哨兵，报告工作树的改动、合并结果及匹配的 PR。
+
+```sh
+mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- trureturing-research-deposit --collect-lane "$flight" "$worktree" "$attempt"
+```
+
+`COLLECT_OK` 表示报告已收集。研究线的处置依据是报告中的席位退出状态、工作树和 PR 状态。缺参数、缺状态文件和无效工作树分别返回 64、65、66。
+
 交接时只有未完成 Make 日志、或只有旧席位的 flight 与 attempt，可以在宿主作业里启动一次对应命令。它订阅文件系统通知，在目标记录出现或到达 `AWAIT_DEADLINE` 时返回。
 
 ```sh
