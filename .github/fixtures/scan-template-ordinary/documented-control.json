@@ -1,0 +1,553 @@
+{
+  "conclusion": {
+    "content_candidates": [
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      },
+      {
+        "witness": "w",
+        "lean_statement": "s",
+        "dominator_check": "d"
+      }
+    ],
+    "settle_rows": [
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      },
+      {
+        "justification": "same"
+      }
+    ]
+  }
+}
