@@ -51,7 +51,10 @@ internal sealed class BipartiteLadderCirclesDocument : IScribeDocumentDefinition
                         + "column once before returning. Relabeling between rows and colors and "
                         + "composing the elementary deformations with the cycle homeomorphism yields "
                         + "a homotopy equivalence of the original cut realization with two circles."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("agarwal-et-al-2026-bipartite-ladder-cuts"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);

@@ -22,9 +22,13 @@ $$\forall n \in Nat,\; \forall s \in Bool,\; \left(5 \le n \land \operatorname{A
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCircles.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/agarwal-et-al-2026-bipartite-ladder-cuts` (proved) by `D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCircles.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"agarwal-et-al-2026-bipartite-ladder-cuts","declaration_gid":"D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCircles.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
-*Acknowledgement.* Anshu Agarwal; Biplab Basak; Utkarsh Dubey; Debolina Ghosh (2026). *The k-cut complexes of circular and Möbius ladders*. URL: <https://arxiv.org/abs/2612.16996v1>.
+*Acknowledgement.* Anshu Agarwal; Biplab Basak; Utkarsh Dubey; Debolina Ghosh (2026). *The k-cut complexes of circular and Möbius ladders*. DOI: [10.48550/arXiv.2612.16996](https://doi.org/10.48550/arXiv.2612.16996). URL: <https://arxiv.org/abs/2612.16996v1>.
 
 *Commentary.*
 
