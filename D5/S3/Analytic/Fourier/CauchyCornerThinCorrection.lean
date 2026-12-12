@@ -791,4 +791,10 @@ theorem cauchy_corner_thin_correction (r : ℝ) (J : Set ℝ) (θ : ℝ)
       (‖T‖ / scale - ‖F‖ / scale) + (‖F‖ / scale - 1 - r * (k / 2)) by ring]
   exact (abs_add_le _ _).trans (by linarith only [hdiff, hlin, sq_nonneg r])
 
+namespace Moments
+
+export CauchyCornerThinCorrection (cauchy_input_moments)
+
+end Moments
+
 end D5.S3.Analytic.Fourier.CauchyCornerThinCorrection
