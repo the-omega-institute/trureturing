@@ -14,7 +14,7 @@ triage: anchor
 
 # Cut complexes of circular and Möbius ladders
 
-## Verified locators
+## Verified locator
 
 Section 9.2 identifies the codimension-three cut complex with the
 neighborhood complex and includes Table 2 and Question 9.2. Section 9.3
