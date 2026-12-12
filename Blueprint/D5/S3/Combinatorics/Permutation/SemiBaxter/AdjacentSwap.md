@@ -38,4 +38,5 @@ Disjoint swaps commute and overlapping swaps on three entries rejoin by the oute
 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/SemiBaxter/AdjacentSwap.ContainsV2143`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/SemiBaxter/AdjacentSwap.middle_patterns_ncard`
+- Dependency: [D5/S0/Rewriting/NormalizationSystem](../../../../S0/Rewriting/NormalizationSystem.md)
 - Dependency: [D5/S3/Combinatorics/WeakAscent/WeakAscentDefs](../../WeakAscent/WeakAscentDefs.md)
