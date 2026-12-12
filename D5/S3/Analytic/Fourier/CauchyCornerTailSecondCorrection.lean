@@ -398,7 +398,7 @@ private def coefficients (r b : ℝ) (i : Fin 3) : Fin 3 → ℂ :=
 private theorem coordinate_pow (r b t : ℝ) (i : Fin 3) :
     coordinate r b t ^ (i : ℕ) = ∑ k : Fin 3, coefficients r b i k * (t : ℂ) ^ (k : ℕ) := by
   fin_cases i <;> simp [coordinate, coefficients, Fin.sum_univ_three, pow_two]
-  linear_combination (b : ℂ) ^ 2 * Complex.I_sq
+  linear_combination -(b : ℂ) ^ 2 * Complex.I_sq
 
 private theorem unit_power_integral (k : ℕ) :
     (∫ t in (0 : ℝ)..1, (t : ℂ) ^ k) = Complex.ofReal (1 / (k + 1 : ℕ)) := by
@@ -468,7 +468,7 @@ private theorem secondInvariant_product (r b : ℝ) :
   rw [trace_product, show product r b ^ 2 = product r b * product r b from pow_two _]
   simp only [product, inputMoments, outputMoments, Matrix.trace, Fin.sum_univ_three]
   simp [
-    Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, 
+    Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
     Complex.neg_re]
   norm_num [Complex.div_re, Complex.div_im, Complex.mul_re, Complex.mul_im, Complex.normSq_apply]
   ring
@@ -941,7 +941,6 @@ theorem cauchy_corner_far_tail_second_correction (a m N : ℝ) (ha : 0 < a) (hm 
   change |traceNorm W.1 (TraceClass.isTraceClass_coe W) / c -
     (1 - r / 6 + 3 * r ^ 2 / 40 - b ^ 2 / 6)| ≤ 5 * δ ^ 3
   rw [← TraceClass.norm_eq_traceNorm W]
-  change |‖W‖ / c - (1 - r / 6 + 3 * r ^ 2 / 40 - b ^ 2 / 6)| ≤ 5 * δ ^ 3
   calc
     _ ≤ |‖W‖ / c - ‖A‖| + |‖A‖ - (1 - r / 6 + 3 * r ^ 2 / 40 - b ^ 2 / 6)| :=
       abs_sub_le _ _ _
