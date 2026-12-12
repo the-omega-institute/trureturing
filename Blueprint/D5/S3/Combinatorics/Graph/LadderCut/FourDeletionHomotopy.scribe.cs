@@ -7,22 +7,15 @@ internal sealed class FourDeletionHomotopyDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The homotopy type of the four-deletion ladder complex conditional on its signed attachment classes.",
-        H("The conditional four-deletion ladder homotopy type"),
+        "The homotopy type of the cut complex at cut size 2n minus 4 for both physical ladder seams.",
+        H("The four-deletion ladder homotopy type"),
         Blocks(
-            Node("tree", "fourDeletionAuxiliaryTree", "Auxiliary spanning tree",
-                "Connectivity of the auxiliary graph gives a spanning tree. Its tree triangles form a contractible subcomplex containing the full one-skeleton.",
-                DescribeRole.Definition),
-            Node("bands", "SignedAttachmentBandClasses", "Signed attachment classes",
-                "In the ordered square charts the four bands of each tetrahedron correspond to deletion indices 2, 3, 0, 1. The required class for a surviving deletion is the corresponding sphere class with sign given by deletion parity. A deleted face in the core contributes the identity.",
-                DescribeRole.Definition),
-            Node("homotopy", "fourDeletionHomotopy_of_signedAttachmentBandClasses", "Conditional wedge decomposition",
-                "Collapse the tree-triangle subcomplex. Use the original tetrahedron pushout, identifying each tetrahedron with the radial cone on its boundary. The four band classes give the signed projected boundary matrix. The two-sided integral changes of basis realize based wedge equivalences, and the diagonal reduced cone gives c two-spheres and beta plus c three-spheres. Here c is one on the bipartite seam and zero otherwise, and beta is the paper's count for cut size 2n minus 4.",
+            Describe.Lean(DescribeId.Create("four-deletion-homotopy-homotopy"),
+                DeclarationHandle.Create(Owner + "fourDeletionHomotopy"), H("Wedge decomposition"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("For every n at least five, the physical ladder cut complex at cut size 2n minus 4 is homotopy equivalent to a wedge of c two-spheres and k three-spheres. The count c is one for the circular ladder at even n and the Möbius ladder at odd n, and zero in the other cases. The three-sphere count k is the paper's beta for this cut size plus c.")),
+                    Paragraph(Text("A spanning tree of the auxiliary graph gives a contractible tree-triangle subcomplex containing the full one-skeleton. Collapse this subcomplex and identify each original tetrahedron with the radial cone on its boundary. The whole attaching loop has the alternating product of the four ordered face classes. In the triangle wedge charts a surviving face supplies its own sphere class and a collapsed face supplies the identity, giving the signed projected boundary matrix.")),
+                    Paragraph(Text("The two integral changes of basis are realized by based wedge equivalences. In the reduced cone of the resulting block map, the identity block collapses, the unused target spheres remain two-spheres, and the unused source spheres suspend to three-spheres."))),
                 DescribeRole.Theorem))));
-
-    private static DocumentBlock Node(string id, string declaration, string title, string text,
-        DescribeRole role) =>
-        Describe.Lean(DescribeId.Create("four-deletion-homotopy-" + id),
-            DeclarationHandle.Create(Owner + declaration), H(title), StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(text))), role);
 }

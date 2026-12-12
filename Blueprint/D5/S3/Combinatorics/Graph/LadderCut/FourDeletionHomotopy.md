@@ -1,50 +1,28 @@
-# The conditional four-deletion ladder homotopy type
+# The four-deletion ladder homotopy type
 
 ## Abstract
 
-The homotopy type of the four-deletion ladder complex conditional on its signed attachment classes.
+The homotopy type of the cut complex at cut size 2n minus 4 for both physical ladder seams.
 
-**Definition 1.1 (Auxiliary spanning tree).**
+**Theorem 1.1 (Wedge decomposition).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionAuxiliaryTree`
+Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionHomotopy`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionAuxiliaryTree` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Connectivity of the auxiliary graph gives a spanning tree. Its tree triangles form a contractible subcomplex containing the full one-skeleton.
-
-**Definition 1.2 (Signed attachment classes).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.SignedAttachmentBandClasses`
-
-*Formalization.* `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.SignedAttachmentBandClasses` (`✓ std3`).
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionHomotopy` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-In the ordered square charts the four bands of each tetrahedron correspond to deletion indices 2, 3, 0, 1. The required class for a surviving deletion is the corresponding sphere class with sign given by deletion parity. A deleted face in the core contributes the identity.
+For every n at least five, the physical ladder cut complex at cut size 2n minus 4 is homotopy equivalent to a wedge of c two-spheres and k three-spheres. The count c is one for the circular ladder at even n and the Möbius ladder at odd n, and zero in the other cases. The three-sphere count k is the paper's beta for this cut size plus c.
 
-**Theorem 1.3 (Conditional wedge decomposition).**
+A spanning tree of the auxiliary graph gives a contractible tree-triangle subcomplex containing the full one-skeleton. Collapse this subcomplex and identify each original tetrahedron with the radial cone on its boundary. The whole attaching loop has the alternating product of the four ordered face classes. In the triangle wedge charts a surviving face supplies its own sphere class and a collapsed face supplies the identity, giving the signed projected boundary matrix.
 
-Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionHomotopy_of_signedAttachmentBandClasses`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionHomotopy_of_signedAttachmentBandClasses` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Collapse the tree-triangle subcomplex. Use the original tetrahedron pushout, identifying each tetrahedron with the radial cone on its boundary. The four band classes give the signed projected boundary matrix. The two-sided integral changes of basis realize based wedge equivalences, and the diagonal reduced cone gives c two-spheres and beta plus c three-spheres. Here c is one on the bipartite seam and zero otherwise, and beta is the paper's count for cut size 2n minus 4.
+The two integral changes of basis are realized by based wedge equivalences. In the reduced cone of the resulting block map, the identity block collapses, the unused target spheres remain two-spheres, and the unused source spheres suspend to three-spheres.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.SignedAttachmentBandClasses`
-- Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionAuxiliaryTree`
-- Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionHomotopy_of_signedAttachmentBandClasses`
+- Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionHomotopy.fourDeletionHomotopy`
 - Dependency: [D5/S3/Combinatorics/Graph/LadderCut/FourDeletionBoundaryMatrix](FourDeletionBoundaryMatrix.md)
 - Dependency: [D5/S3/Geometry/Gluing/DiagonalReducedMappingCone](../../../Geometry/Gluing/DiagonalReducedMappingCone.md)
 - Dependency: [D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary](../../../Geometry/Gluing/OrientedTetrahedronBoundary.md)
