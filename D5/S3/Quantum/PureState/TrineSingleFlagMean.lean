@@ -17,39 +17,6 @@ open scoped ComplexOrder
 
 noncomputable section
 
-private theorem phase_unit (ω : ℂ) (hw : IsPrimitiveRoot ω 3) (j : Fin 3) :
-    ω ^ j.val * star (ω ^ j.val) = 1 := by
-  change ω ^ j.val * (starRingEnd ℂ) (ω ^ j.val) = 1
-  rw [Complex.mul_conj', norm_pow, hw.norm'_eq_one (by decide)]
-  simp
-
-private theorem mode_entry (ω : ℂ) (i j : Fin 3) :
-    outerGram (trineMode ω) i j = (star (ω ^ i.val) * ω ^ j.val) / 3 := by
-  simp only [outerGram, vecMulVec_apply, Pi.star_apply, trineMode, star_mul',
-    star_inv₀, Complex.star_def, Complex.conj_ofReal, Complex.conj_conj]
-  have hs : (((Real.sqrt 3 : ℝ) : ℂ)⁻¹) ^ 2 = (3 : ℂ)⁻¹ := by
-    rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
-    norm_num
-  norm_num only [Complex.ofReal_ofNat] at hs
-  calc
-    _ = (((Real.sqrt 3 : ℝ) : ℂ)⁻¹) ^ 2 *
-        ((starRingEnd ℂ) (ω ^ i.val) * ω ^ j.val) := by ring
-    _ = _ := by rw [hs]; ring
-
-private theorem trine_residual_formula (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
-    (S : Matrix (Fin 3) (Fin 3) ℂ) :
-    gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1 =
-      (3 / 4 : ℂ) • (1 + outerGram (trineMode ω)) -
-        (9 / 8 : ℂ) • diagonal S.diag + (1 / 8 : ℂ) • S := by
-  obtain ⟨hA, hB⟩ := trine_copy_grams ω hw
-  rw [hA, hB]
-  ext i j
-  by_cases hij : i = j
-  · subst j
-    simp [gramResidual, outerGram, vecMulVec_apply]
-    ring
-  · simp [gramResidual, outerGram, vecMulVec_apply, one_apply_ne hij, diagonal_apply_ne _ hij]
-
 private def flatResidual (x : Fin 3 → ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   diagonal (fun i => ((9 * (1 - Complex.normSq (x i)) : ℝ) : ℂ)) +
     (3 : ℂ) • outerGram (fun _ => 1) + outerGram x

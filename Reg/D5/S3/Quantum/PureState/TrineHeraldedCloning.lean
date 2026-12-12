@@ -51,9 +51,9 @@ abbrev actualResidual : Realization residualSignature :=
 private def negativeResidual : Realization residualSignature :=
   realize residualSignature (fun _ _ _ _ => -1) (fun e => nomatch e)
 
-private def primitivePhase : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
+def primitivePhase : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
 
-private theorem primitivePhase_root : IsPrimitiveRoot primitivePhase 3 := by
+theorem primitivePhase_root : IsPrimitiveRoot primitivePhase 3 := by
   simpa [primitivePhase] using Complex.isPrimitiveRoot_exp 3 (by decide)
 
 private theorem modeScale_ne_zero : ((Real.sqrt 3 : ℝ) : ℂ) ≠ 0 :=
@@ -86,7 +86,7 @@ private theorem residualDependence : ObservationalDependence residualSignature a
   norm_num [gramResidual, outerGram, vecMulVec_apply, Pi.star_apply,
     Matrix.one_apply, Matrix.hadamard_apply] at h
 
-private theorem soleRoleSensitivity {A : Arena} (actual rejected : Realization A.signature)
+theorem soleRoleSensitivity {A : Arena} (actual rejected : Realization A.signature)
     [Subsingleton A.signature.Role] [IsEmpty A.signature.Anchor]
     (sameAnchors : actual.anchor = rejected.anchor) (negative : ¬ A.Law rejected) :
     Sensitivity A actual := by
@@ -137,7 +137,7 @@ private theorem copyGramsRejects : ¬ copyGramsArena.Law zeroMode := by
     simp [outerGram, vecMulVec_apply]
   norm_num [zeroMode, realize, Matrix.one_apply, mode_gram_zero_diag, hzero] at hentry
 
-private theorem negativeResidual_not_psd : ¬ (-1 : GramMatrix).PosSemidef := by
+theorem negativeResidual_not_psd : ¬ (-1 : GramMatrix).PosSemidef := by
   intro h
   have hentry := (Complex.nonneg_iff.mp (h.diag_nonneg (i := 0))).1
   norm_num [Matrix.one_apply] at hentry
@@ -394,7 +394,7 @@ abbrev actualMeanResidual : Realization meanResidualSignature :=
   realize meanResidualSignature
     (fun _ ω S => gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1) (fun e => nomatch e)
 
-private def zeroMeanResidual : Realization meanResidualSignature :=
+def zeroMeanResidual : Realization meanResidualSignature :=
   realize meanResidualSignature (fun _ _ _ => 0) (fun e => nomatch e)
 
 abbrev meanSuccessBoundArena : Arena where

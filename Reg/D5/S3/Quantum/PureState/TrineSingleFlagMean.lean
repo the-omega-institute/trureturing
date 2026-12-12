@@ -16,29 +16,6 @@ set_option autoImplicit false
 
 noncomputable section
 
-private def primitivePhase : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
-
-private theorem primitivePhase_root : IsPrimitiveRoot primitivePhase 3 := by
-  simpa [primitivePhase] using Complex.isPrimitiveRoot_exp 3 (by decide)
-
-private theorem soleRoleSensitivity {A : Arena} (actual rejected : Realization A.signature)
-    [Subsingleton A.signature.Role] [IsEmpty A.signature.Anchor]
-    (sameAnchors : actual.anchor = rejected.anchor) (negative : ¬ A.Law rejected) :
-    Sensitivity A actual := by
-  constructor
-  · intro i
-    exact ⟨rejected, fun j hj => (hj (Subsingleton.elim j i)).elim, sameAnchors, negative⟩
-  · intro anchor
-    exact (IsEmpty.false anchor).elim
-
-private theorem negativeResidual_not_psd : ¬ (-1 : GramMatrix).PosSemidef := by
-  intro h
-  have hentry := (Complex.nonneg_iff.mp (h.diag_nonneg (i := 0))).1
-  norm_num [Matrix.one_apply] at hentry
-
-private def zeroMeanResidual : Realization meanResidualSignature :=
-  realize meanResidualSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
 abbrev oneDimensionalMeanBoundArena : Arena where
   signature := meanResidualSignature
   Law M := ∀ (ω : ℂ) (_hw : IsPrimitiveRoot ω 3) (z : Fin 3 → ℂ)
