@@ -429,7 +429,7 @@ open FiniteConeUnionWedge (Collapse collapseMap)
 open FiniteTwoSkeletonQuotient (core twoSkeleton Triangle EvaluatesOnCharts)
 open FiniteThreeSkeletonQuotient (Tetrahedron cell boundary attaching boundaryChart)
 open Gluing.FiniteAttachmentHomotopy (vertexAt)
-open OrientedTetrahedronBoundary (chart chart_base attachmentBand attachmentBandHomotopy)
+open OrientedTetrahedronBoundary (chart chart_base)
 
 private theorem wedge_ext {J : Type} {X : J → Type} [∀ j, TopologicalSpace (X j)]
     (b : ∀ j, X j) {Y : Type} [TopologicalSpace Y] {f g : C(FamilyWedge b, Y)}
@@ -511,19 +511,6 @@ private def squareTarget (P Q : PreAbstractSimplicialComplex V) :=
     (fun t => (triangleSquare t).symm_apply_eq.mpr
       (OrientedTriangleChart.squareSphere_base t _).symm)
 
-private abbrev bandDeletion : Fin 4 → Fin 4 := ![2, 3, 0, 1]
-
-/-- Each of the four bands of every original tetrahedron attachment has the signed
-class of its corresponding deletion in the ordered square charts. A deleted
-face in the core contributes the identity. -/
-def SignedAttachmentBandClasses (P Q : PreAbstractSimplicialComplex V) : Prop :=
-  ∀ (i : Tetrahedron P) (k : Fin 4),
-    postcompose (squareTarget P Q).forward (squareTarget P Q).forward_point
-      (loopClass (attachmentBand (B := Q) i (tetraOrder i) k)) =
-    ∏ t : Triangle P Q, summandClass t ^
-      (if (deletedTriangle P i (bandDeletion k)).val = t.val
-       then (-1 : ℤ) ^ (bandDeletion k : ℕ) else 0)
-
 end Charts
 
 section Composition
@@ -536,7 +523,8 @@ open CompactWedgeFiniteFactor (base point)
 open FiniteTwoSkeletonQuotient (core twoSkeleton Triangle EvaluatesOnCharts)
 open FiniteThreeSkeletonQuotient (Tetrahedron boundary attaching)
 open FiniteSimplicialSingularHomology (Face)
-open OrientedTetrahedronBoundary (attachmentBand attachmentBandHomotopy)
+open TetrahedronFacePinch (faceLoop faceLoop_apply facet facetChart facetOrder orderedFaces)
+open FiniteThreeSkeletonQuotient (faceChart wedge_attaching_triangle wedge_attaching_collapsed)
 
 private def forgetBase {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] {x : X} {y : Y}
     (E : BasedEquivalence x y) : X ≃ₕ Y :=
@@ -601,59 +589,136 @@ private theorem chartedAttachment_base (a : core P Q)
   (congrArg (squareTarget P Q).forward (he.apply_core a a.property)).trans
     (squareTarget P Q).forward_point
 
+private theorem faceOrder_eq (i : Tetrahedron P) (j : Fin 4)
+    (hc : (facet i (tetraOrder i j)).card = 3) :
+    orderedFaces i (tetraOrder i) (tetraOrder i j) =
+      ((facet i (tetraOrder i j)).orderIsoOfFin hc).toEquiv := by
+  apply Equiv.ext
+  intro l
+  apply Subtype.ext
+  have hcoe {v w : FiniteSimplexBoundarySphere.FaceIndex V i.val} (h : v = w)
+      (e : Fin 3 ≃ FiniteSimplexBoundarySphere.FaceIndex V (facet i v)) :
+      ((h ▸ e : Fin 3 ≃ FiniteSimplexBoundarySphere.FaceIndex V (facet i w)) l).val =
+        (e l).val := by
+    subst w
+    rfl
+  simp only [orderedFaces, hcoe]
+  change (tetraOrder i (((tetraOrder i).symm (tetraOrder i j)).succAbove l)).val = _
+  rw [(tetraOrder i).symm_apply_apply]
+  have hmono : StrictMono (fun l : Fin 3 => (tetraOrder i (j.succAbove l)).val) :=
+    (i.val.orderEmbOfFin i.property.2).strictMono.comp (Fin.strictMono_succAbove j)
+  exact congrFun (Finset.orderEmbOfFin_unique hc
+    (fun l => (facetOrder i (tetraOrder i) j l).property) hmono) l
+
+private theorem attachmentFaceClass
+    {e : Collapse (core P Q) ≃ₜ _} (he : EvaluatesOnCharts e)
+    (i : Tetrahedron P) (j : Fin 4) (m : ℤ) :
+    postcompose (squareTarget P Q).forward (squareTarget P Q).forward_point
+        (loopClass (faceLoop (B := Q) i (orderedFaces i (tetraOrder i)) (tetraOrder i j))) ^ m =
+      ∏ t : Triangle P Q, summandClass t ^
+        (if (deletedTriangle P i j).val = t.val then m else 0) := by
+  classical
+  let d := deletedTriangle P i j
+  let order := orderedFaces i (tetraOrder i) (tetraOrder i j)
+  let p := (squareTarget P Q).forward
+  let hp := (squareTarget P Q).forward_point
+  let s := facet i (tetraOrder i j)
+  have hd : d.val = s := by
+    ext x
+    simp [d, s, deletedTriangle, FiniteSimplicialSingularHomology.eraseFace, facet, tetraOrder]
+  have hc : s.card = 3 := hd ▸ d.property.2
+  have hmem : s ∈ P := hd ▸ d.property.1
+  have hsub : s ⊆ i.val := Finset.erase_subset _ _
+  change _ = ∏ t : Triangle P Q, summandClass t ^ (if d.val = t.val then m else 0)
+  rw [hd, postcompose_loopClass]
+  by_cases h : s ∈ Q
+  · have hconst :
+        postcomposeLoop p hp (faceLoop (B := Q) i (orderedFaces i (tetraOrder i)) (tetraOrder i j)) =
+          GenLoop.const := by
+      apply GenLoop.ext
+      intro z
+      change p (faceLoop (B := Q) i (orderedFaces i (tetraOrder i)) (tetraOrder i j) z) = _
+      rw [faceLoop_apply he]
+      exact (congrArg p (wedge_attaching_collapsed he i hsub hc h
+        (OrientedTriangleChart.squareFace order z))).trans hp
+    have hne (t : Triangle P Q) : s ≠ t.val := fun ht => t.property.2.2 (ht ▸ h)
+    change loopClass (postcomposeLoop p hp _) ^ m = _
+    rw [hconst]
+    change (1 : HomotopyGroup.Pi 2 _ (wedgeBase (Triangle P Q))) ^ m = _
+    simp [hne]
+  · let t : Triangle P Q := ⟨s, hmem, hc, h⟩
+    have horder : order = (t.val.orderIsoOfFin t.property.2.1).toEquiv :=
+      faceOrder_eq i j hc
+    have hloop :
+        postcomposeLoop p hp (faceLoop (B := Q) i (orderedFaces i (tetraOrder i)) (tetraOrder i j)) =
+          summandLoop t := by
+      apply GenLoop.ext
+      intro z
+      change p (faceLoop (B := Q) i (orderedFaces i (tetraOrder i)) (tetraOrder i j) z) = _
+      rw [faceLoop_apply he]
+      change p (e (attaching P Q ⟨i, faceChart i hsub t.property.2.1
+        (OrientedTriangleChart.squareFace order z)⟩)) = _
+      rw [wedge_attaching_triangle he i t hsub, horder,
+        ← OrientedTriangleChart.squareSphere_apply]
+      change point (fun _ : Triangle P Q => sphereBase) t
+        ((triangleSquare t).symm (triangleSquare t (sphereQuotient z))) =
+          point (fun _ : Triangle P Q => sphereBase) t (sphereQuotient z)
+      rw [Homeomorph.symm_apply_apply]
+    change loopClass (postcomposeLoop p hp _) ^ m = _
+    rw [hloop, Finset.prod_eq_single t]
+    · simp [t, summandClass]
+    · intro u _ hu
+      have hne : s ≠ u.val := fun huv => hu (Subtype.ext huv.symm)
+      simp [hne]
+    · simp
+
 private def attachmentClassHomotopy (a : core P Q)
     (hQ : ∀ i : Tetrahedron P, ({tetraMark i} : Finset V) ∈ Q)
-    {e : Collapse (core P Q) ≃ₜ _} (he : EvaluatesOnCharts e)
-    (hBands : SignedAttachmentBandClasses P Q) :
+    {e : Collapse (core P Q) ≃ₜ _} (he : EvaluatesOnCharts e) :
     (chartedAttachment a hQ e).HomotopyRel (matrixMap (projectedBoundaryMatrix P Q))
       {wedgeBase (Tetrahedron P)} := by
   classical
   apply wedgeHomotopyOfClasses (chartedAttachment_base a hQ he) (matrixMap_base _)
   intro i
   let p := (squareTarget P Q).forward
-  let b (k : Fin 4) := attachmentBand (B := Q) i (tetraOrder i) k
-  let g := GenLoop.transAt 0 (GenLoop.transAt 0 (b 0) (b 1)) (GenLoop.transAt 0 (b 2) (b 3))
-  have h := (attachmentBandHomotopy he i (tetraOrder i)).compContinuousMap p
-  have lh : GenLoop.Homotopic
-      (postcomposeLoop (chartedAttachment a hQ e) (chartedAttachment_base a hQ he) (summandLoop i))
-      (postcomposeLoop p (squareTarget P Q).forward_point g) := by
-    refine ⟨h.cast ?_ rfl⟩
-    ext z
-    change p (e (attaching P Q ⟨i, OrientedTetrahedronBoundary.chart i (tetraOrder i)
-      (sphereQuotient z)⟩)) = _
-    symm
-    show chartedAttachment a hQ e (point _ i (sphereQuotient z)) = _
-    simp only [chartedAttachment, ContinuousMap.comp_apply, cubeSource, wedgeChart,
-      descendWedge_point, physicalAttachment]
+  let hp := (squareTarget P Q).forward_point
+  let f := (⟨e, e.continuous⟩ : C(_, _)).comp
+    ((physicalAttachment tetraMark tetraMark_boundary a hQ).comp (cubeSource P).backward)
+  have hf : f (wedgeBase (Tetrahedron P)) = base FiniteTwoSkeletonQuotient.sphereBase :=
+    he.apply_core a a.property
+  let q := postcomposeLoop f hf (summandLoop i)
+  have hq (z : Fin 2 → I) : q z =
+      e (attaching P Q
+        ⟨i, OrientedTetrahedronBoundary.chart i (tetraOrder i) (sphereQuotient z)⟩) :=
     rfl
-  have hm {X : Type} [TopologicalSpace X] {x : X} (u v : GenLoop (Fin 2) X x) :
-      loopClass (GenLoop.transAt 0 u v) = loopClass v * loopClass u :=
-    (HomotopyGroup.mul_spec (i := (0 : Fin 2))).symm
-  change loopClass _ = _
-  rw [show loopClass _ = loopClass (postcomposeLoop p (squareTarget P Q).forward_point g)
-    from Quotient.sound lh]
-  rw [matrixMap_class, ← postcompose_loopClass]
-  simp only [g, hm, map_mul]
-  change (_ * _) * (_ * _) = _
-  have hb := hBands i
-  dsimp only [p, b]
-  rw [hb 3, hb 2, hb 1, hb 0]
-  simp only [← Finset.prod_mul_distrib, ← zpow_add]
-  apply Finset.prod_congr rfl
-  intro t _
-  rw [projectedBoundaryMatrix_apply, Fin.sum_univ_four]
-  apply congrArg (fun z : ℤ => summandClass t ^ z)
-  simp only [show bandDeletion 0 = 2 from rfl, show bandDeletion 1 = 3 from rfl,
-    show bandDeletion 2 = 0 from rfl, show bandDeletion 3 = 1 from rfl]
-  split_ifs <;> ring
+  have hclass := OrientedTetrahedronBoundary.attachment_class he i (tetraOrder i) q hq
+  change postcompose p hp (loopClass q) = _
+  rw [hclass, matrixMap_class]
+  simp only [map_mul, map_inv]
+  let faceClass (j : Fin 4) :=
+    postcompose p hp (loopClass (faceLoop (B := Q) i (orderedFaces i (tetraOrder i))
+      (tetraOrder i j)))
+  change faceClass 0 * (faceClass 1)⁻¹ * faceClass 2 * (faceClass 3)⁻¹ = _
+  calc
+    _ = faceClass 0 ^ (1 : ℤ) * faceClass 1 ^ (-1 : ℤ) *
+        faceClass 2 ^ (1 : ℤ) * faceClass 3 ^ (-1 : ℤ) := by simp
+    _ = _ := by
+      dsimp only [faceClass, p, hp]
+      rw [attachmentFaceClass he i 0, attachmentFaceClass he i 1,
+        attachmentFaceClass he i 2, attachmentFaceClass he i 3]
+      simp only [← Finset.prod_mul_distrib, ← zpow_add]
+      apply Finset.prod_congr rfl
+      intro t _
+      rw [projectedBoundaryMatrix_apply, Fin.sum_univ_four]
+      apply congrArg (fun z : ℤ => summandClass t ^ z)
+      norm_num [Fin.val_zero, Fin.val_one, Fin.val_two]
 
 set_option maxHeartbeats 600000 in
 private def cutComplexToMatrixCone [ContractibleSpace (Space Q)]
     (hQP : Q ≤ P) (hQ₂ : Q ≤ twoSkeleton P) (hDim : ∀ s ∈ P, s.card ≤ 4)
     (v₀ : V) (hv₀ : ({v₀} : Finset V) ∈ Q) (a : core P Q)
     (hQ : ∀ i : Tetrahedron P, ({tetraMark i} : Finset V) ∈ Q)
-    {e : Collapse (core P Q) ≃ₜ _} (he : EvaluatesOnCharts e)
-    (hBands : SignedAttachmentBandClasses P Q) :
+    {e : Collapse (core P Q) ≃ₜ _} (he : EvaluatesOnCharts e) :
     Space P ≃ₕ ReducedCylinder (wedgeBase (Tetrahedron P))
       (matrixMap (projectedBoundaryMatrix P Q)) := by
   let raw := physicalAttachment tetraMark tetraMark_boundary a hQ
@@ -666,7 +731,7 @@ private def cutComplexToMatrixCone [ContractibleSpace (Space Q)]
   have hg : g.HomotopyRel (f.comp F.forward) {rbase} :=
     (F.left.symm.compContinuousMap g).cast (by ext z; rfl) (by ext z; rfl)
   let G := sourceHomotopyEquivalence rbase (wedgeBase (Tetrahedron P)) g f F hg
-  let H := attachmentClassHomotopy a hQ he hBands
+  let H := attachmentClassHomotopy a hQ he
   let A := projectedBoundaryMatrix P Q
   let p := (collapseCore hQP v₀ hv₀).trans
     (FiniteThreeSkeletonQuotient.homeomorph hDim hQ₂).toHomotopyEquiv
@@ -700,8 +765,7 @@ private theorem projectedNormalFormCone (c : ℕ)
 private theorem matrixConeOfComplex [ContractibleSpace (Space Q)]
     (hQP : Q ≤ P) (hQ₂ : Q ≤ twoSkeleton P) (hDim : ∀ s ∈ P, s.card ≤ 4)
     (hLow : ∀ s ∈ P, s.card ≤ 2 → s ∈ Q)
-    (v₀ : V) (hv₀ : ({v₀} : Finset V) ∈ Q)
-    (hBands : SignedAttachmentBandClasses P Q) :
+    (v₀ : V) (hv₀ : ({v₀} : Finset V) ∈ Q) :
     Nonempty (Space P ≃ₕ
       ReducedCylinder (wedgeBase (Tetrahedron P)) (matrixMap (projectedBoundaryMatrix P Q))) := by
   let a : core P Q := ⟨FiniteVertexCylinder.vertexPoint (twoSkeleton P) v₀ (hQ₂ hv₀),
@@ -710,7 +774,7 @@ private theorem matrixConeOfComplex [ContractibleSpace (Space Q)]
     have hi : ({tetraMark i} : Finset V) ∈ boundary i := tetraMark_boundary i
     exact hLow _ hi.2.1 (by simp)
   obtain ⟨e, he⟩ := FiniteTwoSkeletonQuotient.exists_homeomorph hLow ⟨v₀, hQP hv₀⟩
-  exact ⟨cutComplexToMatrixCone hQP hQ₂ hDim v₀ hv₀ a hQ he hBands⟩
+  exact ⟨cutComplexToMatrixCone hQP hQ₂ hDim v₀ hv₀ a hQ he⟩
 
 private theorem cutComplex_dimension {n : ℕ} [NeZero n] {twisted : Bool} {hn : 5 ≤ n}
     (s : Finset (Vertex n)) (hs : s ∈ fourDeletionCutComplex twisted hn) : s.card ≤ 4 := by
@@ -736,9 +800,7 @@ private theorem treeTriangle_containsLow {n : ℕ} [NeZero n] {twisted : Bool} {
 
 private theorem fourDeletionMatrixCone {n : ℕ} [NeZero n] [LinearOrder (Vertex n)]
     {twisted : Bool} {hn : 5 ≤ n} (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
-    (hsub : T ≤ fourDeletionAuxGraph twisted hn)
-    (hBands : SignedAttachmentBandClasses (fourDeletionCutComplex twisted hn)
-      (fourDeletionTreeTriangleComplex T)) :
+    (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
     let P := fourDeletionCutComplex twisted hn
     let Q := fourDeletionTreeTriangleComplex T
     Nonempty (Space P ≃ₕ
@@ -751,52 +813,35 @@ private theorem fourDeletionMatrixCone {n : ℕ} [NeZero n] [LinearOrder (Vertex
   exact @matrixConeOfComplex (Vertex n) _ _ instDecidableEqProd P Q hContractible
     (fourDeletionTreeTriangleComplex_le twisted hn T hsub)
     (treeTriangle_inSkeleton T hsub) (cutComplex_dimension (twisted := twisted) (hn := hn))
-    (treeTriangle_containsLow (twisted := twisted) (hn := hn) T) v₀ hv₀ hBands
+    (treeTriangle_containsLow (twisted := twisted) (hn := hn) T) v₀ hv₀
 
 private theorem transNonempty {X Y Z : Type} [TopologicalSpace X] [TopologicalSpace Y]
     [TopologicalSpace Z] (e : Nonempty (X ≃ₕ Y)) (f : Nonempty (Y ≃ₕ Z)) :
     Nonempty (X ≃ₕ Z) :=
   Nonempty.map2 ContinuousMap.HomotopyEquiv.trans e f
 
-private theorem fourDeletionComposition {n : ℕ} [NeZero n] [LinearOrder (Vertex n)]
-    {twisted : Bool} {hn : 5 ≤ n} (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
-    (hsub : T ≤ fourDeletionAuxGraph twisted hn)
-    (hBands : SignedAttachmentBandClasses (fourDeletionCutComplex twisted hn)
-      (fourDeletionTreeTriangleComplex T)) :
+/-- The physical ladder's `2n - 4` cut complex is a wedge of `c` two-spheres
+and `β + c` three-spheres, where `c` is one exactly on the bipartite seam. -/
+theorem fourDeletionHomotopy {n : ℕ} (twisted : Bool) (hn : 5 ≤ n) :
+    letI : NeZero n := ⟨by omega⟩
     ∃ k c : ℕ, (k : ℤ) = paperBeta (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 4) + c ∧
       c = (by classical exact if Allowed n twisted then 1 else 0) ∧
       Nonempty (Space (fourDeletionCutComplex twisted hn) ≃ₕ MixedSphereWedge (Fin k) (Fin c)) := by
+  let : NeZero n := ⟨by omega⟩
+  let : LinearOrder (Vertex n) := inferInstanceAs (LinearOrder (Fin n ×ₗ Bool))
   classical
+  obtain ⟨T, hsub, hT⟩ := (fourDeletionAuxGraph_connected twisted hn).exists_isTree_le
   let P := fourDeletionCutComplex twisted hn
   let Q := fourDeletionTreeTriangleComplex T
   let c : ℕ := if Allowed n twisted then 1 else 0
   have hnormal : ProjectedBoundaryHasBlockForm P Q c :=
     fourDeletionProjectedNormalForm (twisted := twisted) (hn := hn) T hT hsub
-  have hCone := fourDeletionMatrixCone T hT hsub hBands
+  have hCone := fourDeletionMatrixCone T hT hsub
   have hBlock := projectedNormalFormCone c hnormal
   exact ⟨kernelRank P Q, c, (fourDeletionProjectedBlockCounts T hT hsub).2.2, rfl,
     transNonempty hCone hBlock⟩
 
-/-- A spanning tree of the connected four-deletion auxiliary graph. -/
-def fourDeletionAuxiliaryTree {n : ℕ} [NeZero n] (twisted : Bool) (hn : 5 ≤ n) :
-    {T : SimpleGraph (Vertex n) // T ≤ fourDeletionAuxGraph twisted hn ∧ T.IsTree} :=
-  let h := (fourDeletionAuxGraph_connected twisted hn).exists_isTree_le
-  ⟨h.choose, h.choose_spec⟩
-
-/-- If the four attachment bands have the signed classes for the chosen auxiliary
-tree, the cut complex is a wedge with one two-sphere on the bipartite seam and
-`β + c` three-spheres. -/
-theorem fourDeletionHomotopy_of_signedAttachmentBandClasses {n : ℕ} [NeZero n]
-    [LinearOrder (Vertex n)] (twisted : Bool) (hn : 5 ≤ n)
-    (hBands : SignedAttachmentBandClasses (fourDeletionCutComplex twisted hn)
-      (fourDeletionTreeTriangleComplex (fourDeletionAuxiliaryTree twisted hn).val)) :
-    ∃ k c : ℕ, (k : ℤ) = paperBeta (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 4) + c ∧
-      c = (by classical exact if Allowed n twisted then 1 else 0) ∧
-      Nonempty (Space (fourDeletionCutComplex twisted hn) ≃ₕ MixedSphereWedge (Fin k) (Fin c)) := by
-  let T := fourDeletionAuxiliaryTree twisted hn
-  exact fourDeletionComposition T.val T.property.2 T.property.1 hBands
-
-#print axioms fourDeletionHomotopy_of_signedAttachmentBandClasses
+#print axioms fourDeletionHomotopy
 
 end Composition
 
