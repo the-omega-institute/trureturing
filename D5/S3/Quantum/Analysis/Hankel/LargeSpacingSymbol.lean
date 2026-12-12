@@ -47,8 +47,8 @@ theorem originalOperator_traceNorm_bounds :
     let c : ℂ := (1 / (4 * π ^ 2) : ℝ)
     let T : TraceClass H := c • ∑' q, f q
     have hT : T.1 = shiftedOperator 0 := by
-      change traceClassForget T = _
-      rw [show T = c • ∑' q, f q from rfl, map_smul, traceClassForget.map_tsum hf]
+      change QuantumLogEnergy.operatorCLM T = _
+      rw [show T = c • ∑' q, f q from rfl, map_smul, QuantumLogEnergy.operatorCLM.map_tsum hf]
       rfl
     have hnorm : traceNorm (shiftedOperator 0) (shiftedOperator_isTraceClass 0 le_rfl) =
         ‖T‖ := by

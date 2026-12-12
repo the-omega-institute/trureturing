@@ -104,11 +104,10 @@ open scoped InnerProductSpace
 namespace D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
-def traceClassForget {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [CompleteSpace E] : TraceClass E →L[ℂ] (E →L[ℂ] E) :=
+def traceClassForget : TraceClass H →L[ℂ] (H →L[ℂ] H) :=
   ({ toFun := fun T => T.1
      map_add' := fun _ _ => rfl
-     map_smul' := fun _ _ => rfl } : TraceClass E →ₗ[ℂ] (E →L[ℂ] E)).mkContinuous 1
+     map_smul' := fun _ _ => rfl } : TraceClass H →ₗ[ℂ] (H →L[ℂ] H)).mkContinuous 1
        fun T => by
          change ‖T.1‖ ≤ 1 * ‖T‖
          simpa only [one_mul, TraceClass.norm_eq_traceNorm] using

@@ -4,14 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Trace-class norm under isometric zero extension and unitary conjugation. -/
+   digest: Trace-class norm under isometric embedding. -/
 
 import D5.S3.Quantum.Analysis.TraceClass.Banach
 import D5.S3.Quantum.Analysis.TraceClass.IdealNorm
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
-/-! Trace-class norm under isometric zero extension and unitary conjugation. -/
+/-! Trace-class norm under isometric embedding. -/
 
 section
 
@@ -56,56 +56,6 @@ private theorem isometricSandwich_abs (J : E →ₗᵢ[ℂ] F) (T : E →L[ℂ] 
   change CFC.sqrt (star (isometricSandwich J T) * isometricSandwich J T) = _
   apply CFC.sqrt_unique _ (isometricSandwich_nonneg J (CFC.abs_nonneg T))
   rw [← isometricSandwich_mul, CFC.abs_mul_abs, isometricSandwich_mul, isometricSandwich_star]
-
-theorem unitary_traceNorm (J : E ≃ₗᵢ[ℂ] F) (T : E →L[ℂ] E) (hT : IsTraceClass T) :
-    ∃ h : IsTraceClass (isometricSandwich J.toLinearIsometry T),
-      traceNorm (isometricSandwich J.toLinearIsometry T) h = traceNorm T hT := by
-  classical
-  have hT_copy := hT
-  obtain ⟨w,b,hb⟩ := hT_copy
-  let c : HilbertBasis w ℂ F := ⟨J.symm.trans b.repr⟩
-  have hvec (i : w) : c i = J (b i) := rfl
-  let b' : HilbertBasis (Set.range c) ℂ F :=
-    HilbertBasis.mkOfOrthogonalEqBot c.orthonormal.toSubtypeRange (by
-      rw [Subtype.range_val, ← Submodule.orthogonal_closure, c.dense_span,
-        Submodule.top_orthogonal_eq_bot])
-  let e := Equiv.ofInjective c c.orthonormal.linearIndependent.injective
-  have hvec' (i : w) : b' (e i) = J (b i) := by
-    rw [congrFun (HilbertBasis.coe_mkOfOrthogonalEqBot _ _)]
-    exact hvec i
-  have hJ (x : E) : J.toLinearIsometry.toContinuousLinearMap.adjoint (J x) = x := by
-    change (adjoint (J : E →L[ℂ] F)) (J x) = x
-    rw [J.adjoint_eq_symm]
-    exact J.symm_apply_apply x
-  let g (i : Set.range c) := (⟪b' i, CFC.abs (isometricSandwich J.toLinearIsometry T) (b' i)⟫_ℂ).re
-  have heq (i : w) : g (e i) = (⟪b i, CFC.abs T (b i)⟫_ℂ).re := by
-    unfold g
-    rw [isometricSandwich_abs, hvec', isometricSandwich_apply, hJ]
-    change (⟪J (b i), J (CFC.abs T (b i))⟫_ℂ).re = _
-    rw [J.inner_map_map]
-  have hsum : HasSum g (traceNorm T hT) := by
-    rw [traceNorm_eq_of_hilbertBasis hT b, ← e.hasSum_iff]
-    simpa only [Function.comp_def, heq] using hb.hasSum
-  let h : IsTraceClass (isometricSandwich J.toLinearIsometry T) := ⟨Set.range c,b',hsum.summable⟩
-  refine ⟨h, ?_⟩
-  rw [traceNorm_eq_of_hilbertBasis h b']
-  exact hsum.tsum_eq
-
-end
-end D5.S3.Quantum.Analysis.TraceClass
-
-end
-
-section
-
-open ContinuousLinearMap InnerProductSpace
-open scoped ComplexOrder InnerProductSpace
-
-namespace D5.S3.Quantum.Analysis.TraceClass
-noncomputable section
-
-variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-  [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
 
 theorem isometricSandwich_traceNorm (J : E →ₗᵢ[ℂ] F) (T : E →L[ℂ] E) (hT : IsTraceClass T) :
     ∃ h : IsTraceClass (isometricSandwich J T),

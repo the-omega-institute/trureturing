@@ -125,10 +125,6 @@ private theorem cellReflection_adjoint (ell : ℝ) :
   rw [(cellReflection ell).adjoint_eq_symm]
   rfl
 
-private theorem cellReflection_is_involution (ell : ℝ) (u : Cell ell) :
-    cellReflectionLinear ell (cellReflectionLinear ell u) = u := by
-  exact (cellReflection ell).symm_apply_apply u
-
 theorem initialCell_projection_ae (r ell : ℝ) (hre : r ≤ ell) (u : Cell ell) :
     (initialCellEmbed r ell hre
       ((initialCellEmbed r ell hre).toContinuousLinearMap.adjoint u) : ℝ → ℂ)
@@ -304,7 +300,8 @@ theorem adjacentCrossingBlock_traceNorm (T : Cell r →L[ℂ] Cell r) (hT : IsTr
       traceNorm ((adjacentCrossingBlock r hr T).adjoint + adjacentCrossingBlock r hr T) h =
         2 * traceNorm T hT := by
   obtain ⟨hD, hDnorm⟩ := D5.S3.Quantum.Analysis.TraceClass.Dilation.traceClass_dilation hT
-  obtain ⟨hU, hUnorm⟩ := unitary_traceNorm (splitCellUnitary r hr) (dilation T) hD
+  obtain ⟨hU, hUnorm⟩ :=
+    isometricSandwich_traceNorm (splitCellUnitary r hr).toLinearIsometry (dilation T) hD
   have heq := adjacentCrossingBlock_dilation r hr T
   exact ⟨heq ▸ hU, (traceNorm_transport heq hU).symm.trans (hUnorm.trans hDnorm)⟩
 

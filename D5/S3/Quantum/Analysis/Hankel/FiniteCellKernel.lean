@@ -171,7 +171,7 @@ private theorem crossSandwich_rankOne (ell : ℝ) (u v : H) :
   exact reflectedCell_rankOne ell u v
 
 private theorem cellForget_summand (ell R : ℝ) {a : ℝ} (ha : 0 < a) :
-    traceClassForget (E := Cell ell) (cellSummandTrace ell R ha) = crossSandwich ell (shiftSummand R ha) := by
+    QuantumLogEnergy.operatorCLM (H := Cell ell) (cellSummandTrace ell R ha) = crossSandwich ell (shiftSummand R ha) := by
   unfold cellSummandTrace shiftSummand
   simp only [map_smul, map_add, crossSandwich_rankOne]
   rfl
@@ -192,8 +192,8 @@ private theorem cellSeries_has_traceNorm_bound (ell R : ℝ) (hR : 0 ≤ R) :
   have hmaps : Summable (fun q : ℕ => shiftSummand R (rate_pos q)) :=
     summable_shiftSummand R hR
   have hT : T.1 = crossSandwich ell (shiftedOperator R) := by
-    change traceClassForget (E := Cell ell) T = _
-    rw [show T = c • ∑' q, f q from rfl, map_smul, (traceClassForget (E := Cell ell)).map_tsum hs]
+    change QuantumLogEnergy.operatorCLM (H := Cell ell) T = _
+    rw [show T = c • ∑' q, f q from rfl, map_smul, (QuantumLogEnergy.operatorCLM (H := Cell ell)).map_tsum hs]
     unfold shiftedOperator
     rw [map_smul, (crossSandwich ell).map_tsum hmaps]
     simp only [f, cellForget_summand]

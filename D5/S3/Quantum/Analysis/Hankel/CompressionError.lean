@@ -9,6 +9,7 @@
 import D5.S3.Quantum.Analysis.Hankel.TailCompression
 import D5.S3.Quantum.Analysis.Hankel.TraceClassSeries
 import D5.S3.Quantum.Analysis.TraceClass.FiniteCompression
+import D5.S3.Quantum.Analysis.TraceClass.LogRegularization
 
 /-! Trace-norm approximation of the half-line Hankel operator by front compressions. -/
 
@@ -331,8 +332,8 @@ theorem originalOperator_frontCompression_error (r : ℝ) (hr : 1/2 ≤ r) :
   have hs : Summable f := Summable.of_norm_bounded (summable_hankel_tail_trace_majorant 0 le_rfl)
     (fun q => shiftSummandTrace_norm_le 0 le_rfl (rate_pos q))
   have hT : T.1 = shiftedOperator 0 := by
-    change traceClassForget T = _
-    rw [show T = c • ∑' q, f q from rfl, map_smul, traceClassForget.map_tsum hs]
+    change QuantumLogEnergy.operatorCLM T = _
+    rw [show T = c • ∑' q, f q from rfl, map_smul, QuantumLogEnergy.operatorCLM.map_tsum hs]
     rfl
   have hmain : TraceClass.ofOperator (shiftedOperator 0) (shiftedOperator_isTraceClass 0 le_rfl) =
       T := Subtype.ext hT.symm
