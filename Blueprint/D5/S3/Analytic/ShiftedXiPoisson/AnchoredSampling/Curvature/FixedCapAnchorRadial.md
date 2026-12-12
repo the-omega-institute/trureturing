@@ -22,8 +22,25 @@ Even for c=1/2, the fixed-mean diagonal value need not bound the curvature of se
 
 Along the anti-diagonal line, symmetry leaves an even rational function with nonzero denominator at the base point. Differentiating twice gives the value formula. The sign of the radial derivative follows from the strictly decreasing cubic. Smoothness near an interior colliding pair transfers the strict improvement to separated nodes.
 
+**Theorem 1.2 (Sharp curvature infimum over all separated samples).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapAnchorRadial.fixed_cap_anchor_global_infimum`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapAnchorRadial.fixed_cap_anchor_global_infimum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every cap 0<c<1, take the pure-anchor Hessian at all depths 0<u<v≤1 and in all Euclidean unit directions. Its infimum is q_c(min(1,ρ/c)), where ρ is the unique root of P in the preceding result. Every separated sample has strictly larger curvature.
+
+Use mean depth and half the separation as coordinates, then subtract the proposed curvature bound from the Hessian. The gap entry is strictly positive by comparison with the radial minimum. For the determinant, clear its positive denominators and substitute ratios of nonnegative variables. For c<ρ use c=ρr/(1+r). For c≥ρ split at cm=ρ, with m the mean depth. Reduction by the cubic for ρ and rational interval bounds certify the coefficient signs. The strict principal minors give the lower bound in every unit direction.
+
+Approach the repeated depth m=min(1,ρ/c) along (m−2h,m−h) with h decreasing to zero, using the unit anti-diagonal direction. Continuity yields the sharp value even when the optimal repeated depth lies at the boundary m=1.
+
 ## References
 
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapAnchorRadial.fixed_cap_anchor_global_infimum`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapAnchorRadial.fixed_cap_anchor_radial_threshold`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/PureAnchorCurvatureLimit](PureAnchorCurvatureLimit.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/WeightedCappedLimit](WeightedCappedLimit.md)
