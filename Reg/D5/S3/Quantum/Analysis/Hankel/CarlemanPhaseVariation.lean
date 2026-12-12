@@ -29,14 +29,15 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ (ell : ℝ) (t : ℕ → ℝ) (n : ℕ) (_ht : MonotoneOn t (Iic n))
     (_hspan : t n ≤ t 0 + 2 * π),
-    R.readout () ⟨ell, t⟩ n ≤ ENNReal.ofReal (1 / 2)
+    R.readout () ⟨ell, t⟩ n ≤ ENNReal.ofReal (1 / 2) ∧
+      ((ell = 0 ∨ t n < t 0 + 2 * π) → R.readout () ⟨ell, t⟩ n < ENNReal.ofReal (1 / 2))
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hbad := h 1 (fun _ => 0) 0 (monotone_const.monotoneOn _) (by
     show (0 : ℝ) ≤ 0 + 2 * π
     positivity)
-  exact (not_le_of_gt (ENNReal.ofReal_lt_top : ENNReal.ofReal (1 / 2) < ∞)) hbad
+  exact (not_le_of_gt (ENNReal.ofReal_lt_top : ENNReal.ofReal (1 / 2) < ∞)) hbad.1
 
 private theorem phasePartitionScalarVariation_count_witness :
     phasePartitionScalarVariation 1 (fun j => (j : ℝ)) 0 ≠
@@ -102,7 +103,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
