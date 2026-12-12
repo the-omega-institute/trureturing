@@ -413,4 +413,82 @@ theorem row_not_connected_iff_missing_boundary_of_one_empty
         exact (hni (sub_eq_zero.mp hz')).elim
     exact hj (by simpa only [sub_add_cancel] using hall (i - empty) (by omega) hs)
 
+/-- The rail at the next column matched to the given rail. The seam of the
+Möbius ladder flips the rail. -/
+def nextRail (twisted : Bool) (i : Fin n) (b : Bool) : Bool :=
+  if i.val + 1 = n ∧ twisted = true then !b else b
+
+omit [NeZero n] in
+private theorem nextRail_involutive (twisted : Bool) (i : Fin n) :
+    Function.Involutive (nextRail twisted i) := by
+  intro b
+  by_cases h : i.val + 1 = n ∧ twisted = true <;> simp [nextRail, h]
+
+private theorem next_next_ne_self (hn : 3 ≤ n) (i : Fin n) : next (next i) ≠ i := by
+  intro h
+  have h₁ := next_index i
+  have h₂ := next_index (next i)
+  rw [h] at h₂
+  omega
+
+private theorem row_adj_next_iff (twisted : Bool) (hn : 3 ≤ n) (i : Fin n) (b c : Bool) :
+    (rowGraph n twisted (by omega)).Adj (i, b) (next i, c) ↔ c = nextRail twisted i b := by
+  change (next i = i ∧ c = !b) ∨
+    (next i = next i ∧ c = nextRail twisted i b) ∨
+    (i = next (next i) ∧ b = nextRail twisted (next i) c) ↔ _
+  simp [next_ne (by omega : 2 ≤ n) i, Ne.symm (next_next_ne_self hn i)]
+
+private theorem railJoined_of_full_left (twisted : Bool) (hn : 3 ≤ n)
+    {d : Finset (Vertex n)} {i : Fin n} (hfull : ∀ b : Bool, (i, b) ∉ d)
+    (hright : columnOccupied d (next i)) : railJoined twisted (by omega) d i := by
+  obtain ⟨c, hc⟩ := hright
+  exact ⟨nextRail twisted i c, c, hfull _, hc,
+    (row_adj_next_iff twisted hn i _ _).mpr (nextRail_involutive twisted i c).symm⟩
+
+private theorem railJoined_of_full_right (twisted : Bool) (hn : 3 ≤ n)
+    {d : Finset (Vertex n)} {i : Fin n} (hleft : columnOccupied d i)
+    (hfull : ∀ c : Bool, (next i, c) ∉ d) : railJoined twisted (by omega) d i := by
+  obtain ⟨b, hb⟩ := hleft
+  exact ⟨b, nextRail twisted i b, hb, hfull _, (row_adj_next_iff twisted hn i _ _).mpr rfl⟩
+
+/-- Both endpoints have exactly one survivor, and the two surviving rails
+are unmatched across this forward boundary. -/
+def nonmatchingSurvivors (twisted : Bool) (d : Finset (Vertex n)) (i : Fin n) : Prop :=
+  ∃ b c : Bool, (i, b) ∉ d ∧ (i, !b) ∈ d ∧
+    (next i, c) ∉ d ∧ (next i, !c) ∈ d ∧ c ≠ nextRail twisted i b
+
+omit [NeZero n] in
+private theorem rail_eq_of_ne_complement (b c : Bool) (h : c ≠ !b) : c = b := by
+  cases b <;> cases c <;> simp_all
+
+/-- At a boundary with occupied endpoints, both rail edges disappear
+exactly when the two unique survivors lie on unmatched rails. -/
+theorem not_railJoined_iff_nonmatchingSurvivors (twisted : Bool) (hn : 3 ≤ n)
+    {d : Finset (Vertex n)} {i : Fin n} (hi : columnOccupied d i)
+    (hj : columnOccupied d (next i)) :
+    ¬ railJoined twisted (by omega) d i ↔ nonmatchingSurvivors twisted d i := by
+  classical
+  obtain ⟨b, hb⟩ := hi
+  obtain ⟨c, hc⟩ := hj
+  constructor
+  · intro hmissing
+    have full {j : Fin n} {x : Bool} (hx : (j, x) ∉ d) (hx' : (j, !x) ∉ d)
+        (y : Bool) : (j, y) ∉ d := by
+      by_cases hy : y = !x
+      · simpa only [hy] using hx'
+      · simpa only [rail_eq_of_ne_complement x y hy] using hx
+    refine ⟨b, c, hb, ?_, hc, ?_, ?_⟩
+    · by_contra hb'
+      exact hmissing (railJoined_of_full_left twisted hn (full hb hb') ⟨c, hc⟩)
+    · by_contra hc'
+      exact hmissing (railJoined_of_full_right twisted hn ⟨b, hb⟩ (full hc hc'))
+    · intro h
+      exact hmissing ⟨b, c, hb, hc, (row_adj_next_iff twisted hn i _ _).mpr h⟩
+  · rintro ⟨x, y, _, hx, _, hy, hne⟩ ⟨u, v, hu, hv, hadj⟩
+    have hu' : u = x := rail_eq_of_ne_complement x u (fun h => hu (h.symm ▸ hx))
+    have hv' : v = y := rail_eq_of_ne_complement y v (fun h => hv (h.symm ▸ hy))
+    subst u
+    subst v
+    exact hne ((row_adj_next_iff twisted hn i _ _).mp hadj)
+
 end BipartiteLadder
