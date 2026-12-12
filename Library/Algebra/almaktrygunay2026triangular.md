@@ -20,3 +20,8 @@ The cited version is [arXiv:2612.15468v1](https://arxiv.org/abs/2612.15468v1), d
 - Convention 5.1 (pp. 16–17) fixes increasing-index multiplication of substituted powers in each commutative monomial. [Source](https://arxiv.org/pdf/2612.15468v1#page=16)
 - Definition 5.6 (p. 18) defines scalar nullness by vanishing on every tuple in the algebra. Theorem 5.7 proves ideal closure in two variables for any algebra over the commutative scalar ring. Question 5.8 asks about the noncommutative case in at least three variables. Remark 5.9 discusses ambient-ring coefficients in one variable. [Source](https://arxiv.org/pdf/2612.15468v1#page=18)
 - Theorem 6.6 proves ideal closure for full upper triangular matrix algebras over finite fields and identifies the null ideal there. [Source](https://arxiv.org/pdf/2612.15468v1#page=23)
+
+## Verified locator
+
+- DOI: https://doi.org/10.48550/arXiv.2612.15468
+- URL: https://arxiv.org/abs/2612.15468v1
