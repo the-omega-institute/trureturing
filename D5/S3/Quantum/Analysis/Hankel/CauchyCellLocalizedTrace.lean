@@ -1,9 +1,13 @@
+/- GID: D5/S3/Quantum/Analysis/Hankel/CauchyCellLocalizedTrace
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Analysis/Hankel/CauchyCellLocalizedTrace
+   mirror-E: none(waiver:analytic-inequality)
+   anchors: []
+   utility: none
+   digest: Trace of the Cauchy phase field under arbitrary measurable unit-cell localization. -/
+
 import D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
-
-/-!
-digest: Trace of the Cauchy phase field under arbitrary measurable unit-cell localization.
--/
 
 open ContinuousLinearMap MeasureTheory Filter Real Set TraceClass InnerProductSpace
 open scoped InnerProductSpace

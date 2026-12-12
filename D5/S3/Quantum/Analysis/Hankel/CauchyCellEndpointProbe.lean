@@ -1,10 +1,14 @@
+/- GID: D5/S3/Quantum/Analysis/Hankel/CauchyCellEndpointProbe
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Analysis/Hankel/CauchyCellEndpointProbe
+   mirror-E: none(waiver:analytic-inequality)
+   anchors: []
+   utility: none
+   digest: Endpoint localization separates the Cauchy alias operator from its compression. -/
+
 import D5.S3.Quantum.Analysis.Hankel.CauchyCellLocalizedTrace
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-
-/-!
-digest: Endpoint localization separates the Cauchy alias operator from its compression.
--/
 
 open ContinuousLinearMap MeasureTheory Filter Real Set TraceClass InnerProductSpace
 open scoped Topology InnerProductSpace

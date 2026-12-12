@@ -1,10 +1,14 @@
+/- GID: D5/S3/Quantum/Analysis/Hankel/UnitCellModulation
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Analysis/Hankel/UnitCellModulation
+   mirror-E: none(waiver:analytic-inequality)
+   anchors: []
+   utility: none
+   digest: Unitary plane-wave modulation and its normalized rank-one trace-class projections. -/
+
 import D5.S3.Quantum.Analysis.Hankel.FiniteWindow
 import D5.S3.Quantum.Analysis.Hankel.TraceClassSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-
-/-!
-digest: Unitary plane-wave modulation and its normalized rank-one trace-class projections.
--/
 
 open MeasureTheory Set Real Filter ContinuousLinearMap InnerProductSpace
 open scoped ENNReal InnerProductSpace

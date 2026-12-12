@@ -1,12 +1,16 @@
+/- GID: D5/S3/Quantum/Analysis/Hankel/CauchyCellOscillation
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Analysis/Hankel/CauchyCellOscillation
+   mirror-E: none(waiver:analytic-inequality)
+   anchors: []
+   utility: none
+   digest: Signed equal-cell Cauchy phase field, its trace and self-adjointness. -/
+
 import D5.S3.Quantum.Analysis.Hankel.UnitCellModulation
 import D5.S3.Quantum.Analysis.Hankel.CauchyCellMass
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import D5.S3.Quantum.Analysis.TraceClass.Dilation
 import D5.S3.Quantum.Analysis.TraceClass.Pairing
-
-/-!
-digest: Signed equal-cell Cauchy phase field, its trace and self-adjointness.
--/
 
 open ContinuousLinearMap MeasureTheory Real Set InnerProductSpace
 open scoped InnerProductSpace
