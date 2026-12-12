@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.Kneser.Distance
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Subgroup.Lattice
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Data.Finset.Sum
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
@@ -619,6 +620,173 @@ private theorem no_five_contraction {a b : R} (hT : (steps a b).card = 4)
       exact (show petersen.Adj (edge x).2 (edge y).1 by simpa [h, incident] using hx).symm
     · exact hl (by simpa [h, incident] using hx)
 
+/-! ## Occupancy and saturation -/
+
+private theorem neighbor_symm {a b x y : R} :
+    y ∈ neighbors (steps a b) x ↔ x ∈ neighbors (steps a b) y := by
+  simp only [mem_neighbors]
+  constructor <;> intro h <;> simpa only [neg_sub] using steps_neg h
+
+private theorem no_six_saturated {a b c : R} (hT : (steps a b).card = 4)
+    {A : Finset R} (hA : A.card = 6) (hc : c ∉ A)
+    (hreach : ∀ x ∈ A, neighbors (steps a b) x ⊆ univ \ insert c A)
+    (hdeg : ∀ y ∈ univ \ insert c A, (neighbors (steps a b) y ∩ A).card ≤ 3) :
+    False := by
+  let T := steps a b
+  let B := univ \ insert c A
+  have hB : B.card = 8 := by
+    rw [show B = univ \ insert c A from rfl,
+      card_sdiff_of_subset (subset_univ _), card_insert_of_notMem hc, hA]
+    decide
+  have hAbove {x : R} (hx : x ∈ A) :
+      B.bipartiteAbove (fun u v => v ∈ neighbors T u) x = neighbors T x := by
+    ext y
+    rw [mem_bipartiteAbove]
+    exact ⟨And.right, fun h => ⟨hreach x hx h, h⟩⟩
+  have hBelow (y : R) :
+      A.bipartiteBelow (fun u v => v ∈ neighbors T u) y = neighbors T y ∩ A := by
+    ext x
+    rw [mem_bipartiteBelow, mem_inter, neighbor_symm]
+    exact and_comm
+  have hsum : (∑ y ∈ B, (neighbors T y ∩ A).card) = 24 := by
+    rw [← sum_congr rfl (fun y (_ : y ∈ B) => congrArg Finset.card (hBelow y))]
+    rw [← sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+      (fun u v => v ∈ neighbors T u) (s := A) (t := B)]
+    calc
+      _ = ∑ _x ∈ A, (4 : ℕ) := sum_congr rfl (fun x hx => by
+        rw [hAbove hx, neighbors, card_map, hT])
+      _ = 24 := by simp [hA]
+  have hsat (y : R) (hy : y ∈ B) : (neighbors T y ∩ A).card = 3 := by
+    apply le_antisymm (hdeg y hy)
+    by_contra! hn
+    have hlt : (∑ y ∈ B, (neighbors T y ∩ A).card) < ∑ _y ∈ B, 3 :=
+      sum_lt_sum (fun z hz => hdeg z hz) ⟨y, hy, hn⟩
+    rw [hsum, sum_const, smul_eq_mul, hB] at hlt
+    omega
+  have hnon (y : R) (hy : y ∈ insert c A) : (neighbors T y ∩ A).card = 0 := by
+    apply card_eq_zero.mpr
+    apply eq_empty_iff_forall_notMem.mpr
+    intro x hx
+    obtain ⟨hn, hxA⟩ := mem_inter.mp hx
+    exact (mem_sdiff.mp (hreach x hxA (neighbor_symm.mp hn))).2 hy
+  refine no_six_quotient hT hA (c := c) (fun y => ?_)
+  change (neighbors T y ∩ A).card + 3 * indicator A y + 3 * indicator {c} y = 3
+  by_cases hy : y ∈ A
+  · have hyc : y ≠ c := fun h => hc (h ▸ hy)
+    simp [indicator, hy, hyc, hnon y (mem_insert_of_mem hy)]
+  · by_cases hyc : y = c
+    · subst y
+      simp [indicator, hc, hnon c (mem_insert_self c A)]
+    · have hmem : y ∈ B := by simp [B, hy, hyc]
+      simp [indicator, hy, hyc, hsat y hmem]
+
+private def fiber (locate : Pair ⊕ Pair → R) (x : R) : Finset (Pair ⊕ Pair) :=
+  univ.filter (fun v => locate v = x)
+
+private theorem mem_fiber {locate : Pair ⊕ Pair → R} {x : R} {v : Pair ⊕ Pair} :
+    v ∈ fiber locate x ↔ locate v = x := by simp [fiber]
+
+private def fullFibers (locate : Pair ⊕ Pair → R) : Finset R :=
+  univ.filter (fun x => (fiber locate x).card = 2)
+
+private def singleFibers (locate : Pair ⊕ Pair → R) : Finset R :=
+  univ.filter (fun x => (fiber locate x).card = 1)
+
+private theorem fiber_single {locate : Pair ⊕ Pair → R} {x : R}
+    (hx : x ∈ singleFibers locate) : ∃! v, locate v = x := by
+  have hc : (fiber locate x).card = 1 := (mem_filter.mp hx).2
+  obtain ⟨v, hv⟩ := card_eq_one.mp hc
+  refine ⟨v, mem_fiber.mp (by simp [hv]), fun w hw => ?_⟩
+  have h := mem_fiber.mpr hw
+  simpa only [hv, mem_singleton] using h
+
+/-- The four projected steps and the incidence data of full involution fibers already
+contradict the entire occupancy pattern of the twenty Kneser-sheet vertices. -/
+private theorem no_contracted_copy {a b : R} (hT : (steps a b).card = 4)
+    (hgen : AddSubgroup.closure (↑(steps a b) : Set R) = ⊤)
+    (locate : Pair ⊕ Pair → R) (hcap : ∀ x, (fiber locate x).card ≤ 2)
+    (edge : (↑(fullFibers locate) : Type) ↪ Edge)
+    (hedge : ∀ x, edge x ∈ edges)
+    (hcross : ∀ x y, x ≠ y → compatible (edge x) (edge y))
+    (hsingle : ∀ x ∈ fullFibers locate, neighbors (steps a b) x ⊆ singleFibers locate)
+    (hreach : ∀ (x : (↑(fullFibers locate) : Type)) v,
+      locate v ∈ neighbors (steps a b) x.val ↔ v ∈ incident (edge x) ∧ locate v ≠ x.val)
+    (hfull : ∀ (x : (↑(fullFibers locate) : Type)) v, locate v = x.val →
+      v = Sum.inl (edge x).1 ∨ v = Sum.inr (edge x).2)
+    (hdeg : ∀ y ∈ singleFibers locate,
+      (neighbors (steps a b) y ∩ fullFibers locate).card ≤ 3) :
+    False := by
+  let A := fullFibers locate
+  let B := singleFibers locate
+  have hCA (x : R) : x ∈ A ↔ (fiber locate x).card = 2 := by simp [A, fullFibers]
+  have hCB (x : R) : x ∈ B ↔ (fiber locate x).card = 1 := by simp [B, singleFibers]
+  have hAB : Disjoint A B := by
+    rw [disjoint_left]
+    intro x hx hy
+    have h := (hCA x).mp hx
+    have h' := (hCB x).mp hy
+    omega
+  have hsum : (∑ x : R, (fiber locate x).card) = 20 := by
+    unfold fiber
+    rw [← card_eq_sum_card_fiberwise (f := locate) (s := univ) (t := univ)
+      (fun _ _ => mem_univ _)]
+    decide +kernel
+  have hcount : 2 * A.card + B.card = 20 := by
+    have hf (x : R) : (fiber locate x).card = 2 * indicator A x + indicator B x := by
+      by_cases ha : x ∈ A
+      · have hb : x ∉ B := fun h => disjoint_left.mp hAB ha h
+        simp [indicator, ha, hb, (hCA x).mp ha]
+      · by_cases hb : x ∈ B
+        · simp [indicator, ha, hb, (hCB x).mp hb]
+        · have hn₁ := mt (hCB x).mpr hb
+          have hn₂ := mt (hCA x).mpr ha
+          have hn₀ : (fiber locate x).card = 0 := by have := hcap x; omega
+          simp [indicator, ha, hb, hn₀]
+    simp only [hf, sum_add_distrib, ← mul_sum, indicator,
+      ← card_filter, filter_mem_eq_inter, univ_inter] at hsum
+    exact hsum
+  have huniv : (univ : Finset R).card = 15 := by decide
+  have hsize : A.card + B.card ≤ 15 := by
+    rw [← card_union_of_disjoint hAB]
+    exact (card_le_card (subset_univ _)).trans_eq huniv
+  have hlow : 5 ≤ A.card := by omega
+  have hhigh : A.card ≤ 6 := by
+    rw [← card_attach (s := A), ← card_map (f := edge)]
+    apply matching_card_le_six
+    · intro e he
+      obtain ⟨x, _, rfl⟩ := mem_map.mp he
+      exact hedge x
+    · intro e he f hf hne
+      obtain ⟨x, _, rfl⟩ := mem_map.mp he
+      obtain ⟨y, _, rfl⟩ := mem_map.mp hf
+      exact hcross x y (fun h => hne (congrArg edge h))
+  by_cases hA : A.card = 5
+  · exact no_five_contraction hT hgen hA edge locate hedge hcross
+      (fun x z hz => fiber_single (hsingle x.val x.property hz)) hreach hfull
+  · have hA' : A.card = 6 := by omega
+    have hB : B.card = 8 := by omega
+    have hC : ((univ : Finset R) \ (A ∪ B)).card = 1 := by
+      rw [card_sdiff_of_subset (subset_univ _), card_union_of_disjoint hAB, huniv, hA', hB]
+    obtain ⟨c, hc⟩ := card_eq_one.mp hC
+    have hmemc : c ∈ (univ : Finset R) \ (A ∪ B) := by rw [hc]; exact mem_singleton_self c
+    have hn : c ∉ A ∪ B := (mem_sdiff.mp hmemc).2
+    have hb : B = univ \ insert c A := by
+      ext x
+      have he : x ∉ A ∧ x ∉ B ↔ x = c := by
+        simpa only [mem_sdiff, mem_univ, true_and, mem_union, not_or, mem_singleton]
+          using (show x ∈ (univ : Finset R) \ (A ∪ B) ↔ x ∈ ({c} : Finset R) by rw [hc])
+      simp only [mem_sdiff, mem_univ, true_and, mem_insert, not_or]
+      constructor
+      · intro hx
+        exact ⟨fun h => hn (h ▸ mem_union_right _ hx), fun h => disjoint_left.mp hAB h hx⟩
+      · intro ⟨hx, hA⟩
+        by_contra h
+        exact hx (he.mp ⟨hA, h⟩)
+    refine no_six_saturated hT hA' (fun h => hn (mem_union_left _ h)) ?_ ?_
+    · simpa only [← hb] using hsingle
+    · simpa only [← hb] using hdeg
+
+#print axioms no_contracted_copy
 #print axioms no_five_contraction
 #print axioms no_six_quotient
 #print axioms matching_card_le_six
