@@ -69,7 +69,10 @@ internal sealed class ConvexHullRefutationDocument : IScribeDocumentDefinition
                         + "inclusion of the generating graph in its hull. Since the displayed "
                         + "points lie in the full graph, the containment of hulls is strict "
                         + "at i = 9, contradicting the universal equality."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("weinstein-2018-v13-conjecture-9-1-convex-hull"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula HullFormula(bool refuted)
     {
