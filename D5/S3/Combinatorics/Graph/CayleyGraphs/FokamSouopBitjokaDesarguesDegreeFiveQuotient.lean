@@ -734,6 +734,25 @@ private theorem missing_forms {J : Finset Pair} (hJ : J.card = 5)
     exact Or.inr (missing_triangle hJ ha)
   · exact Or.inl (missing_cycle hJ hcommon (fun u hu => hleaf ⟨u, hu⟩ |> False.elim))
 
+/-- An edge in the normal form has a present left pair and an omitted point
+adjacent in the missing-pair graph to both its left endpoints. -/
+private def formEdges (J : Finset Pair) : Finset Edge :=
+  edges.filter fun e => e.1 ∉ J ∧
+    ∃ w : Fin 5, w ∉ e.2.val ∧ ∀ u ∈ e.1.val, missingAdj J u w
+
+set_option maxRecDepth 10000 in
+private theorem cycle_pair_check :
+    ∀ e ∈ formEdges cyclePairs, allFrom (formEdges cyclePairs)
+      (fun e f => edgeCommon e f = 1) e := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem triangle_pair_check :
+    ∀ e ∈ formEdges trianglePairs, allFrom (formEdges trianglePairs)
+      (fun e f => edgeCommon e f % 2 = 0 ∧
+        (e.1 = pair 3 4 (by decide) → edgeCommon e f = 2)) e := by
+  decide +kernel
+
 set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
 common-neighbor counts on the Kneser sheets. This suffices to exclude five full fibers. -/
