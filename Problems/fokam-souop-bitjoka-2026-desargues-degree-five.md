@@ -30,9 +30,13 @@ The paper proves the minimum host order is $32$ by SAT with checked proofs for t
 
 The host is cyclic. Cauchy's theorem supplies elements of orders $2$, $3$ and $5$, and their sum has order $30$ by commutativity and coprimality. Split the group as $\mathbb Z/2\mathbb Z \times \mathbb Z/15\mathbb Z$ and project off the involution. Two occupants of a fiber must be adjacent because the connection set has odd size and contains the involution. These edges form an induced matching. The four external neighbors of every full fiber project to distinct single fibers. They exhaust the steps of the quotient, which generate it because the twenty labels lie above a single coset and each fiber holds at most two vertices.
 
-Write $A$, $B$, and $C$ for the sets of full, single, and empty fibers. The twenty labeled vertices, fifteen fibers, and six-edge bound for compatible matchings give $(|A|,|B|,|C|)=(5,10,0)$ or $(6,8,1)$.
+Each matching edge joins disjoint pairs of points on the two Kneser sheets. Of the $5!=120$ permutations of the points, exactly $20$ put both left points before both right points for a given edge. Distinct compatible edges have a point in each crossed intersection. A permutation counted for both edges would order those two points in both directions. The events are therefore disjoint, giving at most six matching edges.
 
-For five full fibers, identifying the common-neighbor counts in the quotient with those on the Kneser sheets gives two configurations. If every pair has one common neighbor, the full fibers are closed under the doubled steps and hence fill the quotient. If every pair has an even count and one has count two with the other four, the latter four occupy the offsets $\pm(a+b)$ and $\pm(a-b)$ from the distinguished fiber. Two of those offsets differ by $2b$, giving an odd count.
+Write $A$, $B$, and $C$ for the sets of full, single, and empty fibers. The twenty labeled vertices, fifteen fibers, and six-edge bound give $(|A|,|B|,|C|)=(5,10,0)$ or $(6,8,1)$.
+
+For five matching edges the left pairs are distinct. The five unused left pairs form a graph on the five points. For each nonedge of that graph, the point omitted by its matching edge is adjacent in the graph to both endpoints. A leaf therefore forces its neighbor to be adjacent to all four other vertices, giving a triangle with two leaves at one vertex. In the absence of leaves, positivity and the degree sum give degree two at every vertex, so the graph is a five-cycle. The proof checks pairs of eligible edges in these two normal forms, using the constraint from the omitted point.
+
+The common-neighbor count of two full fibers in the quotient equals the sum of the two sheet counts for their matching edges. In the five-cycle case every count is one. The full fibers are then closed under the doubled steps and hence fill the quotient. In the triangle case every count is even and the edge whose left pair is the pair of leaves has count two with the other four. The latter four occupy the offsets $\pm(a+b)$ and $\pm(a-b)$ from its fiber. Two of those offsets differ by $2b$, giving an odd count.
 
 For six full fibers, counting $24$ incidences into the eight single fibers forces exactly three full neighbors at each single fiber. Translate the empty fiber to zero. Summing the incidence equation by residue class modulo three gives full-fiber counts $(0,3,3)$ and makes every step nonzero modulo three. Now $0$ and $3$ have exactly one common neighbor, although $z\mapsto 3-z$ pairs their common neighbors without fixed points.
 
@@ -46,7 +50,7 @@ The Lean theorem `FokamSouopBitjokaDesarguesDegreeFive.result` proves that the t
 
 ## Triage
 
-The structural exclusion addresses the single pair $(30,5)$ in Problem 2. It applies without a host connectedness assumption. The finite matching classification examines edge sets of the Desargues graph and supplies the bound used in the quotient incidence argument. The five-cube construction still realizes degree five at order $32$. The order-$31$ candidates and the other questions in Problem 2 are outside the scope of this theorem. [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11)
+The structural exclusion addresses the single pair $(30,5)$ in Problem 2. It applies without a host connectedness assumption. The five-cube construction realizes degree five at order $32$. [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Matching proof](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveMatching.md)
 
 ## ASSUMED-UNVERIFIED
 

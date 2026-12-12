@@ -24,8 +24,10 @@ internal sealed class FokamSouopBitjokaDesarguesDegreeFiveQuotientDocument : ISc
                         + "neighbors of each full fiber are single fibers, with occupants exactly the external neighbors "
                         + "of its assigned endpoints. Each single fiber has at most three full neighbors. These "
                         + "conditions imply a contradiction.")),
-                    Paragraph(Text("The twenty vertices require at least five full fibers. Enumeration of compatible edge "
-                        + "sets on the two Kneser sheets rules out seven and classifies the five-edge sets. A common "
+                    Paragraph(Text("The twenty vertices require at least five full fibers. Disjoint events of twenty "
+                        + "among the 120 permutations of the five points bound a compatible matching by six edges. "
+                        + "For five edges, the missing left pairs form a five-cycle or a triangle with two leaves at one vertex. "
+                        + "Checking pairs of eligible edges in these two forms gives the sheet counts. A common "
                         + "quotient neighbor has one occupant, so its contribution can be counted on that occupant’s "
                         + "sheet. For five full fibers either every pair has one common neighbor or every pair has "
                         + "an even count and one full fiber has count two with all four others.")),
