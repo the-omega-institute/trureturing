@@ -10,7 +10,10 @@ import D5.S3.Combinatorics.Graph.Kneser.Distance
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Subgroup.Lattice
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Sum
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 
@@ -290,16 +293,70 @@ private theorem matching_table :
     matchingSets 7 edges = ∅ ∧ fiveTable := by
   decide +kernel
 
+private def pair (u v : Fin 5) (h : u ≠ v) : Pair :=
+  ⟨{u, v}, by simp [h]⟩
+
+private def before (e : Edge) (σ : Equiv.Perm (Fin 5)) : Prop :=
+  ∀ x ∈ e.1.val, ∀ y ∈ e.2.val, σ x < σ y
+
+private instance (e : Edge) (σ : Equiv.Perm (Fin 5)) : Decidable (before e σ) :=
+  Finset.decidableDforallFinset
+
+private def orders (e : Edge) : Finset (Equiv.Perm (Fin 5)) :=
+  (permsOfFinset (univ : Finset (Fin 5))).filter (before e)
+
+private theorem mem_orders {e : Edge} {σ : Equiv.Perm (Fin 5)} :
+    σ ∈ orders e ↔ before e σ := by
+  simp [orders, mem_perms_of_finset_iff]
+
 set_option maxRecDepth 10000 in
+private theorem canonical_orders_card :
+    (orders (pair 0 1 (by decide), pair 2 3 (by decide))).card = 20 := by
+  decide +kernel
+
+private theorem orders_card {e : Edge} (he : e ∈ edges) : (orders e).card = 20 := by
+  have hd : Disjoint e.1.val e.2.val := (mem_filter.mp he).2
+  obtain ⟨a, b, hab, hleft⟩ := card_eq_two.mp e.1.property
+  obtain ⟨c, d, hcd, hright⟩ := card_eq_two.mp e.2.property
+  have hac : a ≠ c := fun h => ((Finset.disjoint_left.mp hd) (a := a) (by simp [hleft])) (by simp [hright, h])
+  have had : a ≠ d := fun h => ((Finset.disjoint_left.mp hd) (a := a) (by simp [hleft])) (by simp [hright, h])
+  have hbc : b ≠ c := fun h => ((Finset.disjoint_left.mp hd) (a := b) (by simp [hleft])) (by simp [hright, h])
+  have hbd : b ≠ d := fun h => ((Finset.disjoint_left.mp hd) (a := b) (by simp [hleft])) (by simp [hright, h])
+  let label : Fin 4 → Fin 5 := ![a, b, c, d]
+  have hinj : Function.Injective label := by
+    intro i j h
+    fin_cases i <;> fin_cases j <;>
+      simp_all [label, hab.symm, hac.symm, had.symm, hbc.symm, hbd.symm, hcd.symm]
+  obtain ⟨π, hπ⟩ := Equiv.Perm.exists_extending_pair label Fin.castSucc hinj (Fin.castSucc_injective _)
+  have ha : π a = 0 := hπ 0
+  have hb : π b = 1 := hπ 1
+  have hc : π c = 2 := hπ 2
+  have hd' : π d = 3 := hπ 3
+  rw [← canonical_orders_card]
+  apply card_equiv (Equiv.equivCongr π (Equiv.refl (Fin 5)))
+  intro σ
+  simp [mem_orders, before, hleft, hright, pair, Equiv.equivCongr,
+    ← ha, ← hb, ← hc, ← hd']
+
 private theorem matching_card_le_six {M : Finset Edge} (hsub : M ⊆ edges)
     (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
     M.card ≤ 6 := by
-  by_contra! h
-  obtain ⟨N, hN, hcard⟩ := exists_subset_card_eq (show 7 ≤ M.card by omega)
-  have hm := mem_matchingSets hcard (hN.trans hsub)
-    (fun u hu v hv => hcross u (hN hu) v (hN hv))
-  rw [matching_table.1] at hm
-  exact notMem_empty N hm
+  have hdisjoint : (M : Set Edge).PairwiseDisjoint orders := by
+    intro e he f hf hne
+    have h := hcross e he f hf hne
+    obtain ⟨x, hx, hx'⟩ := Finset.not_disjoint_iff.mp h.1
+    obtain ⟨y, hy, hy'⟩ := Finset.not_disjoint_iff.mp h.2
+    exact disjoint_left.mpr fun σ hσ hσ' =>
+      (lt_asymm ((mem_orders.mp hσ) x hx y hy')) ((mem_orders.mp hσ') y hy x hx')
+  have hcount : (M.biUnion orders).card = M.card * 20 := by
+    rw [card_biUnion hdisjoint, sum_const_nat (fun e he => orders_card (hsub he))]
+  have htotal := card_le_card (show M.biUnion orders ⊆ permsOfFinset (univ : Finset (Fin 5))
+    from fun σ hσ => by
+      obtain ⟨e, _, he⟩ := mem_biUnion.mp hσ
+      exact (mem_filter.mp he).1)
+  rw [hcount, card_perms_of_finset] at htotal
+  change M.card * 20 ≤ 120 at htotal
+  omega
 
 set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
