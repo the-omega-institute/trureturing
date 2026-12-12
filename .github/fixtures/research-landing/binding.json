@@ -1,0 +1,132 @@
+{
+  "selected": {
+    "host": "97bbc339d2928e9a425754bc2d3638f4be90f38b",
+    "blob": "eea5822ea522a504753e9f8e978638a2320884e9",
+    "pin": {
+      "version": "v0.1.1-pr.463.447.g2fc9e2efc3a8",
+      "sha256": "74780287d71abed60bd1135a715a7b8bc1a5fe934615d2bcd035cb12f2067799",
+      "source_sha": "2fc9e2efc3a8b4aa1a5195c9d1c9e43f296ce2df",
+      "previous_pin": "4c612e156a3ce99a037d257404fa74fda5bfb8c0"
+    },
+    "asset": 868614869,
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.463.447.g2fc9e2efc3a8"
+  },
+  "base": "2fc9e2efc3a8b4aa1a5195c9d1c9e43f296ce2df",
+  "tree": "412cfd8fc6ae7e30c77e1cf44fcdc3d5802a2359",
+  "archive": "9280d853af9e97da08967bf3d4ba843bafc29fdf31991891b9c2a89743fca424",
+  "files": 1341,
+  "differ_from_baseline": [
+    "tools/scripts/agent/land.sh"
+  ],
+  "different_from_fixed": {
+    "tools/StrataLint.Cli/Commands/Worktrees/WorktreeProtocolCommand.cs": {
+      "fixed": [
+        420,
+        "b97cfb333219ff9f7e6af265624fdfeed7b4c051c95cc3e5be80feb6bdf72475"
+      ],
+      "candidate": [
+        420,
+        "9e1f8e5fad7dffa44a554bc0052770f74f9388330c7567c0f7124e7addb6e502"
+      ]
+    },
+    "tools/scripts/agent/openproblem/lane.sh": {
+      "fixed": [
+        493,
+        "5a2bd20c9d27a19f18930e012ebb0b5bc9da11f0aa19947df542d55f126ae5ec"
+      ],
+      "candidate": [
+        493,
+        "d94c0e4b9b00cc8e61ee71a1df125c95fa49f2691c3f75bf6f4ec5ac5677eb19"
+      ]
+    },
+    "tools/scripts/agent/scan-template-check.py": {
+      "fixed": [
+        493,
+        "daa653b37e81f825b2535c2f6ff1bc9e7b6733eed09ea8a0421790a66890a706"
+      ],
+      "candidate": [
+        493,
+        "aadcd8e73861f9ea06d4946cad2fdfa044eed5b1c91e55eb62c9b994a56c2db9"
+      ]
+    },
+    "tools/scripts/worktree-init.sh": {
+      "fixed": [
+        493,
+        "491330a9d0583ab537eb79aa22e9736de7bd4069e83d461dc00bb7e52481f6b4"
+      ],
+      "candidate": [
+        493,
+        "3c0a1d47c180b93c767baa6ecfd3dd033d161ce8b39fdc94020050821bd80dc6"
+      ]
+    },
+    "tools/scripts/worktree/worktree_pool.py": {
+      "fixed": [
+        420,
+        "67a2354bf5fc0d620c127ef9f9211909531053fa5c1c8cc935df1807932d8f84"
+      ],
+      "candidate": [
+        420,
+        "d0c68449e3853a54667c79a316999f279d911a63ee68b1d89d7aa578f4566c15"
+      ]
+    },
+    "tools/scripts/worktree/worktree_protocol.py": {
+      "fixed": [
+        420,
+        "e480b6e8dda7fe9cb7aa2f853eed8d83e85b7800f83798aae3e05a368499740b"
+      ],
+      "candidate": [
+        420,
+        "016b33e28b859d8caf7245eb5b79202e5aba070160bb1655418ba017505556a1"
+      ]
+    }
+  },
+  "operator": "66306b2e0a23133a0eef7928864dc68b4acc335ce2649c3ed555d7d34203419a",
+  "component": {
+    "source": "59132edd2a2c40181a298ac62419c1d893a31668",
+    "component_landing": "59132edd2a2c40181a298ac62419c1d893a31668",
+    "tag": "v0.1.32-alpha.377",
+    "url": "https://github.com/chrono-harness/chrono-harness-pr/releases/tag/v0.1.32-alpha.377",
+    "assets": {
+      "chrono-pr-linux-x86_64": "sha256:4d97250c963534c78bb7bf92320782b1e5773ea08327fd21f45a9d3f55bb635c",
+      "chrono-pr-macos-aarch64": "sha256:fa92edb33ae5b9b05b0c0f655bf6cb20129aac56b38e305774d37d0b38fce3a0",
+      "SHA256SUMS": "sha256:5a07e75f9115fdcef3ed2fe784a7882eb3a1b38d488485b399a4e2a5678fa2b2"
+    },
+    "release_id": 479182816,
+    "source_first_push": "https://github.com/chrono-harness/chrono-harness-pr/actions/runs/48934052236",
+    "first_push_attempt": 1
+  },
+  "fixed_qualification": {
+    "id": 48941904506,
+    "head_sha": "d40ba32b8786e8404aebe644ca4c5df1b3366964",
+    "run_attempt": 1,
+    "check_suite_id": 132311157747,
+    "conclusion": "success",
+    "html_url": "https://github.com/the-omega-institute/trureturing/actions/runs/48941904506"
+  },
+  "packager": "644a503532b3ab72e217638383e85bfa68d234d3",
+  "fixed": {
+    "version": "v0.1.1-pr.465.453.g359cde9bc536",
+    "source_sha": "359cde9bc536b6a41713d07f64ab45b808ceb70e",
+    "sha256": "d5627368825a13aea78a05687b49924575a1b27a8dba704f8c3366d8d4c37760",
+    "previous_pin": "0ddad8e4187efcee87fc6e5822040640394e2c07",
+    "asset": 868887961,
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.465.453.g359cde9bc536",
+    "ci": {
+      "id": 48939706339,
+      "head_sha": "359cde9bc536b6a41713d07f64ab45b808ceb70e",
+      "run_attempt": 1,
+      "check_suite_id": 132305051696,
+      "conclusion": "success",
+      "html_url": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48939706339"
+    },
+    "publish": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48940794509",
+    "entries_sha256": {
+      "tools/scripts/agent/land.sh": "66306b2e0a23133a0eef7928864dc68b4acc335ce2649c3ed555d7d34203419a"
+    }
+  },
+  "fixed_host": "b85ac1064c1b57885a41990d74fc54f779eee4a4",
+  "profiles": {
+    "Meta/landing-pr/mise.toml": "5f98b6e1504e759d6ddd526ed0672148b972220ebd4387f0199b2716b8647046",
+    "Meta/landing-pr/source/mise.toml": "8fc090ac7d40bf3e7add6c40d3d361ca9593647fe406b76451a300a91156f197"
+  }
+}
