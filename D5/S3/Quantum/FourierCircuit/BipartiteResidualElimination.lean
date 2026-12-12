@@ -830,3 +830,103 @@ theorem normalized_unit_loops {a b c : ℂ} {x y z : ℝ}
 
 #print axioms normalized_unit_loops
 end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes
+noncomputable def pick (z : ℂ) (u : Bool) : ℂ := if u then z else star z
+
+private theorem self_pair (z : ℂ) (u : Bool) :
+    pick z u * star (pick z u) = z * star z := by
+  cases u
+  · simp only [pick, Bool.false_eq_true, ite_false, star_star]; ring
+  · simp [pick]
+
+theorem stripe_one_real (z d t : ℂ) (u v : Bool)
+    (h₀ : d*(pick z u*star (pick z u)) = t)
+    (h₁ : d*(pick z v*star (pick z v)) = star t) : t.im=0 := by
+  rw [self_pair] at h₀ h₁
+  have h := congrArg Complex.im (h₀.symm.trans h₁)
+  simp only [Complex.star_def, Complex.conj_im] at h
+  linarith
+
+/-- In each stripe the *same literal internal overlap* sees two
+norm-products; their actual opposite triangle traces are conjugate. -/
+theorem stripes_force_real_both
+    (z d e ta tb : ℂ) (u v w x : Bool) (k : ℝ)
+    (hk : k≠0)
+    (hr : tb=(k:ℂ)*star ta)
+    (stripe : (u=v ∧ w=x) ∨ (u=w ∧ v=x))
+    (a₀ : d*(pick z v*star (pick z u))=ta)
+    (a₁ : d*(pick z x*star (pick z w))=star ta)
+    (b₀ : e*(pick z u*star (pick z w))=tb)
+    (b₁ : e*(pick z v*star (pick z x))=star tb) :
+    ta.im=0 ∧ tb.im=0 := by
+  have scale : tb.im=-(k*ta.im) := by
+    rw [hr]
+    simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,Complex.star_def,
+      Complex.conj_im,Complex.conj_re]
+    ring
+  rcases stripe with ⟨h,h'⟩|⟨h,h'⟩
+  · rw [h] at a₀
+    rw [h'] at a₁
+    have A := stripe_one_real _ _ _ _ _ a₀ a₁
+    exact ⟨A, by rw [scale,A,mul_zero,neg_zero]⟩
+  · rw [h] at b₀
+    rw [h'] at b₁
+    have B := stripe_one_real _ _ _ _ _ b₀ b₁
+    have P : k*ta.im=0 := by linarith only [B,scale]
+    exact ⟨(mul_eq_zero.mp P).resolve_left hk,B⟩
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes
+#print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes.stripe_one_real
+#print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes.stripes_force_real_both
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes
+
+/-- Removes all row and column stripe sign charts via the existing
+strict residual elimination, given the literal four-loop suppliers. -/
+theorem literal_stripes_exclude
+    (m x L : ℝ) (u₀ u₁ u₂ : ℂ)
+    (hm : m=1 ∨ m=(-1)) (hx : 0<x)
+    (hf : L^2*(1+x^2+(x/(x+1))^2)=3/2)
+    (d₀ : 1+m*L^2*x/(x+1)≠0)
+    (d₁ : 1+m*L^2*x^2/(x+1)≠0)
+    (d₂ : 1-m*L^2*x≠0)
+    (n₀ : Complex.normSq u₀=1) (n₁ : Complex.normSq u₁=1)
+    (n₂ : Complex.normSq u₂=1)
+    (v₀ : u₀.re=(L*(x/(x+1))+m*L)/(1+m*L^2*x/(x+1)))
+    (v₁ : u₁.re=(L*x+m*L*(x/(x+1)))/(1+m*L^2*x^2/(x+1)))
+    (v₂ : u₂.re=(L-m*L*x)/(1-m*L^2*x))
+    (z d e tb : Fin 3 → ℂ) (k scale : Fin 3 → ℝ)
+    (hs : ∀ i, scale i ≠ 0) (hk : ∀ i, k i ≠ 0)
+    (u v w y : Bool)
+    (stripe : (u=v ∧ w=y) ∨ (u=w ∧ v=y))
+    (ta : Fin 3 → ℂ)
+    (ta_def : ta = ![
+      (scale 0:ℂ)*((u₁*u₂)*(starRingEnd ℂ u₀)^2),
+      (scale 1:ℂ)*((u₀*u₂)*(starRingEnd ℂ u₁)^2),
+      (scale 2:ℂ)*((u₀*u₁)*(starRingEnd ℂ u₂)^2)])
+    (hr : ∀ i, tb i=(k i:ℂ)*star (ta i))
+    (a₀ : ∀ i, d i*(pick (z i) v*star (pick (z i) u))=ta i)
+    (a₁ : ∀ i, d i*(pick (z i) y*star (pick (z i) w))=star (ta i))
+    (b₀ : ∀ i, e i*(pick (z i) u*star (pick (z i) w))=tb i)
+    (b₁ : ∀ i, e i*(pick (z i) v*star (pick (z i) y))=star (tb i)) : False := by
+  have T (i : Fin 3) : (ta i).im=0 :=
+    (stripes_force_real_both _ _ _ _ _ _ _ _ _ _ (hk i) (hr i) stripe
+      (a₀ i) (a₁ i) (b₀ i) (b₁ i)).1
+  apply real_loops_exclude_strict_residual m x L u₀ u₁ u₂ hm hx hf d₀ d₁ d₂
+    n₀ n₁ n₂ v₀ v₁ v₂
+  · have Q := T 0
+    rw [ta_def] at Q
+    change ((scale 0:ℂ)*_).im=0 at Q
+    simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero] at Q
+    exact (mul_eq_zero.mp Q).resolve_left (hs 0)
+  · have Q := T 1
+    rw [ta_def] at Q
+    change ((scale 1:ℂ)*_).im=0 at Q
+    simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero] at Q
+    exact (mul_eq_zero.mp Q).resolve_left (hs 1)
+  · have Q := T 2
+    rw [ta_def] at Q
+    change ((scale 2:ℂ)*_).im=0 at Q
+    simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero] at Q
+    exact (mul_eq_zero.mp Q).resolve_left (hs 2)
+end D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes
+#print axioms D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.Stripes.literal_stripes_exclude
