@@ -18,7 +18,7 @@ For any positive measure on the real line, raise 2 minus twice the cosine of the
 
 The quotient factors into the even monomial times an even power of the sinc function at half the phase. Fatou's lemma gives the lower bound on the limit. The pointwise upper bound follows from the absolute value of sinc being at most one.
 
-In the fourth-order covariance test, n is two and the real measure is the spectral measure projected onto one spatial direction. A locally bounded centered quotient forces the fourth moment of the projected measure to be finite. [Radiation experiment](https://github.com/the-omega-institute/trureturing-experiments/blob/5b5e9132ad384032803c85ee736fca590bc62dfe/experiments/quantum-geometry/massive-friedmann-regularity/README.md)
+In the fourth-order covariance test, n is two and the measure is the finite positive spectral measure projected onto one spatial direction. The normalized fourth difference of the real part of its Fourier covariance is the integral of the quotient. If these integrals have one finite upper bound for all sufficiently small nonzero steps, the fourth moment is finite. [Radiation experiment](https://github.com/the-omega-institute/trureturing-experiments/blob/5b5e9132ad384032803c85ee736fca590bc62dfe/experiments/quantum-geometry/massive-friedmann-regularity/README.md)
 
 ## References
 
