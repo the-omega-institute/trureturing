@@ -30,13 +30,13 @@ variable {V : Type*} [LinearOrder V] (G : SimpleGraph V)
 def FirstDifference {α : Type*} [LT α] (rank : V → α) (S T : Finset V) : Prop :=
   ∃ x ∈ S \ T, ∀ y ∈ T \ S, rank x < rank y
 
-private theorem FirstDifference.ne {α : Type*} [LT α] {rank : V → α} {S T : Finset V}
+theorem FirstDifference.ne {α : Type*} [LT α] {rank : V → α} {S T : Finset V}
     (h : FirstDifference rank S T) : S ≠ T := by
   rintro rfl
   obtain ⟨x, hx, _⟩ := h
   simp at hx
 
-private theorem sdiff_insert_erase {T : Finset V} {x v : V} (hx : x ∉ T) :
+theorem sdiff_insert_erase {T : Finset V} {x v : V} (hx : x ∉ T) :
     insert x (T.erase v) \ T = {x} := by
   ext y
   simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase, Finset.mem_singleton]
@@ -47,7 +47,7 @@ private theorem sdiff_insert_erase {T : Finset V} {x v : V} (hx : x ∉ T) :
   · rintro rfl
     exact ⟨Or.inl rfl, hx⟩
 
-private theorem firstDifference_insert_erase {α : Type*} [LT α]
+theorem firstDifference_insert_erase {α : Type*} [LT α]
     {rank : V → α} {T : Finset V} {x v : V}
     (hx : x ∉ T) (hlt : rank x < rank v) :
     FirstDifference rank (insert x (T.erase v)) T := by
@@ -59,7 +59,7 @@ private theorem firstDifference_insert_erase {α : Type*} [LT α]
     exact hyU (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨hn, hyT⟩))
   rwa [hyv]
 
-private theorem singleton_sdiff_of_card_inter {S T : Finset V}
+theorem singleton_sdiff_of_card_inter {S T : Finset V}
     (hcard : S.card = T.card) (hne : S ≠ T)
     (hinter : S.card ≤ (S ∩ T).card + 1) :
     ∃ x ∈ S \ T, S \ T = {x} := by
@@ -78,7 +78,7 @@ noncomputable def oneNeighborRank (b x : V) : ℕ ×ₗ V := by
   exact toLex (if G.Adj b x then 1 else 0, x)
 
 /-- The two edge patterns connecting the two tail vertices to the sole neighbor. -/
-private def ForbiddenTailPair (b x y : V) : Prop :=
+def ForbiddenTailPair (b x y : V) : Prop :=
   (G.Adj b x ∧ G.Adj b y) ∨ (G.Adj x y ∧ (G.Adj b x ∨ G.Adj b y))
 
 private theorem later_forbidden_partner_adj {b x y : V}
@@ -97,12 +97,12 @@ private theorem later_forbidden_partner_adj {b x y : V}
   exact hnot (by simpa [oneNeighborRank, hx, hy] using hxy)
 
 /-- An eligible pair has no forbidden edge pattern between its distinct entries. -/
-private def EligibleTail (b : V) (P : Finset V) : Prop :=
+def EligibleTail (b : V) (P : Finset V) : Prop :=
   ∀ ⦃x y⦄, x ∈ P → y ∈ P → x ≠ y → ¬ ForbiddenTailPair G b x y
 
 /-- The one-neighbor tail exchange. Overlapping pairs use the earlier pair.
 For disjoint pairs, both later partners cannot be forbidden. -/
-private theorem eligibleTail_exchange {b : V} {P Q : Finset V}
+theorem eligibleTail_exchange {b : V} {P Q : Finset V}
     (hP : P.card = 2) (hQ : Q.card = 2)
     (hPE : EligibleTail G b P) (hQE : EligibleTail G b Q)
     (hBefore : FirstDifference (oneNeighborRank G b) P Q) :
@@ -164,7 +164,7 @@ private theorem eligibleTail_exchange {b : V} {P Q : Finset V}
   · simpa only [herase] using sdiff_insert_erase (v := w) hxQ
 
 omit [LinearOrder V] in
-private theorem disconnected_of_separation {T : Finset V} {p : V → Prop}
+theorem disconnected_of_separation {T : Finset V} {p : V → Prop}
     {a b : V} (ha : a ∈ T) (hb : b ∈ T) (hpa : p a) (hpb : ¬ p b)
     (hsep : ∀ x ∈ T, ∀ y ∈ T, p x → ¬ p y → ¬ G.Adj x y) :
     ¬ (G.induce (↑T : Set V)).Connected := by
@@ -183,7 +183,7 @@ private theorem disconnected_of_separation {T : Finset V} {p : V → Prop}
     (hConn ⟨a, ha⟩ ⟨b, hb⟩)) hpa)
 
 omit [LinearOrder V] in
-private theorem disconnected_of_isolated {T : Finset V} {a b : V}
+theorem disconnected_of_isolated {T : Finset V} {a b : V}
     (ha : a ∈ T) (hb : b ∈ T) (hba : b ≠ a)
     (hisolated : ∀ y ∈ T, ¬ G.Adj a y) :
     ¬ (G.induce (↑T : Set V)).Connected :=
@@ -222,7 +222,7 @@ private theorem connected_insert_insert_pair {u b x y : V}
 
 /-- With one neighbor of the minimum, the forbidden patterns are exactly
 the connected four-vertex configurations. -/
-private theorem connected_oneNeighbor_iff_forbidden {u b x y : V}
+theorem connected_oneNeighbor_iff_forbidden {u b x y : V}
     (hub : G.Adj u b) (hxu : x ≠ u) (hyu : y ≠ u)
     (hux : ¬ G.Adj u x) (huy : ¬ G.Adj u y) :
     (G.induce (↑({u, b, x, y} : Finset V) : Set V)).Connected ↔
@@ -294,18 +294,18 @@ noncomputable def minimumTail (u : V) (T : Finset V) : Finset V := by
   exact (T.erase u).filter (fun x => ¬ G.Adj u x)
 
 omit [LinearOrder V] in
-@[simp] private theorem mem_minimumNeighbors {u x : V} {T : Finset V} :
+@[simp] theorem mem_minimumNeighbors {u x : V} {T : Finset V} :
     x ∈ minimumNeighbors G u T ↔ x ∈ T ∧ G.Adj u x := by
   classical
   simp [minimumNeighbors]
 
-@[simp] private theorem mem_minimumTail {u x : V} {T : Finset V} :
+@[simp] theorem mem_minimumTail {u x : V} {T : Finset V} :
     x ∈ minimumTail G u T ↔ x ∈ T ∧ x ≠ u ∧ ¬ G.Adj u x := by
   classical
   simp only [minimumTail, Finset.mem_filter, Finset.mem_erase]
   tauto
 
-private theorem reconstruct {u : V} {T : Finset V} (hu : u ∈ T) :
+theorem reconstruct {u : V} {T : Finset V} (hu : u ∈ T) :
     T = insert u (minimumNeighbors G u T ∪ minimumTail G u T) := by
   classical
   ext x
@@ -313,7 +313,7 @@ private theorem reconstruct {u : V} {T : Finset V} (hu : u ∈ T) :
   · simp [hxu, hu]
   · by_cases hux : G.Adj u x <;> simp [hxu, hux]
 
-private theorem card_neighbors_add_tail {u : V} {T : Finset V} (hu : u ∈ T) :
+theorem card_neighbors_add_tail {u : V} {T : Finset V} (hu : u ∈ T) :
     (minimumNeighbors G u T).card + (minimumTail G u T).card + 1 = T.card := by
   classical
   have h : minimumNeighbors G u T = (T.erase u).filter (G.Adj u) := by
@@ -322,7 +322,7 @@ private theorem card_neighbors_add_tail {u : V} {T : Finset V} (hu : u ∈ T) :
     exact ⟨fun ⟨hx, ha⟩ => ⟨⟨ha.ne.symm, hx⟩, ha⟩, fun ⟨⟨_, hx⟩, ha⟩ => ⟨hx, ha⟩⟩
   rw [h, minimumTail, Finset.card_filter_add_card_filter_not, Finset.card_erase_add_one hu]
 
-private theorem neighbor_count_le_two {u : V} {T : DisconnectedSet G 4} (hu : u ∈ T.val) :
+theorem neighbor_count_le_two {u : V} {T : DisconnectedSet G 4} (hu : u ∈ T.val) :
     (minimumNeighbors G u T.val).card ≤ 2 := by
   classical
   by_contra! h
@@ -364,7 +364,7 @@ def SameMinimumExchange (u : V) (S T : DisconnectedSet G 4) : Prop :=
   ∃ U : DisconnectedSet G 4, u ∈ U.val ∧ U.val ⊆ S.val ∪ T.val ∧
     SameMinimumBefore G u U.val T.val ∧ ∃ x ∈ S.val \ T.val, U.val \ T.val = {x}
 
-private theorem neighbors_tail_of_insert_union {u : V} {C A : Finset V}
+theorem neighbors_tail_of_insert_union {u : V} {C A : Finset V}
     (hc : ∀ b ∈ C, G.Adj u b) (ha : ∀ x ∈ A, x ≠ u ∧ ¬ G.Adj u x) :
     minimumNeighbors G u (insert u (C ∪ A)) = C ∧
       minimumTail G u (insert u (C ∪ A)) = A := by
@@ -384,14 +384,14 @@ private theorem neighbors_tail_of_insert_union {u : V} {C A : Finset V}
       · exact hm
     · exact fun hx => ⟨Or.inr (Or.inr hx), ha x hx⟩
 
-private theorem card_insert_union {u : V} {C A : Finset V}
+theorem card_insert_union {u : V} {C A : Finset V}
     (hc : ∀ b ∈ C, G.Adj u b) (ha : ∀ x ∈ A, x ≠ u ∧ ¬ G.Adj u x) :
     (insert u (C ∪ A)).card = C.card + A.card + 1 := by
   have h := card_neighbors_add_tail G (T := insert u (C ∪ A)) (Finset.mem_insert_self _ _)
   obtain ⟨hC, hA⟩ := neighbors_tail_of_insert_union G hc ha
   rwa [hC, hA, eq_comm] at h
 
-private theorem sdiff_eq_of_neighbors_eq {u : V} {S T : Finset V}
+theorem sdiff_eq_of_neighbors_eq {u : V} {S T : Finset V}
     (_huS : u ∈ S) (huT : u ∈ T) (hC : minimumNeighbors G u S = minimumNeighbors G u T) :
     S \ T = minimumTail G u S \ minimumTail G u T := by
   ext x
@@ -408,7 +408,7 @@ private theorem sdiff_eq_of_neighbors_eq {u : V} {S T : Finset V}
   · rintro ⟨⟨hxS, hne, hmiss⟩, hxT⟩
     exact ⟨hxS, fun h => hxT ⟨h, hne, hmiss⟩⟩
 
-private theorem eligible_of_one_neighbor {u b : V} {T : DisconnectedSet G 4}
+theorem eligible_of_one_neighbor {u b : V} {T : DisconnectedSet G 4}
     (hu : u ∈ T.val) (hC : minimumNeighbors G u T.val = {b}) :
     EligibleTail G b (minimumTail G u T.val) := by
   have hcard := card_neighbors_add_tail G hu
@@ -427,13 +427,15 @@ private theorem eligible_of_one_neighbor {u b : V} {T : DisconnectedSet G 4}
   rw [hT]
   exact (connected_oneNeighbor_iff_forbidden G hb hxm.2.1 hym.2.1 hxm.2.2 hym.2.2).mpr hforbid
 
-/-- All exchanges with a fixed neighbor subset of the common minimum. -/
-private theorem exchange_same_neighbors {u : V} {S T : DisconnectedSet G 4}
+/-- The same-minimum tail exchange preserves the neighbor set. -/
+theorem exchange_same_neighbors_witness {u : V} {S T : DisconnectedSet G 4}
     (huS : u ∈ S.val) (huT : u ∈ T.val)
     (hC : minimumNeighbors G u S.val = minimumNeighbors G u T.val)
     (hbefore : TailBefore G (minimumNeighbors G u T.val)
       (minimumTail G u S.val) (minimumTail G u T.val)) :
-    SameMinimumExchange G u S T := by
+    ∃ U : DisconnectedSet G 4, u ∈ U.val ∧ U.val ⊆ S.val ∪ T.val ∧
+      minimumNeighbors G u U.val = minimumNeighbors G u T.val ∧
+      SameMinimumBefore G u U.val T.val ∧ ∃ x ∈ S.val \ T.val, U.val \ T.val = {x} := by
   classical
   let C := minimumNeighbors G u T.val
   let P := minimumTail G u S.val
@@ -488,7 +490,7 @@ private theorem exchange_same_neighbors {u : V} {S T : DisconnectedSet G 4}
       rw [Finset.empty_union] at hparts
       have hUC : minimumNeighbors G u U.val = C := hparts.1.trans hcEmpty.symm
       have hUR : minimumTail G u U.val = R := hparts.2
-      refine ⟨U, Finset.mem_insert_self _ _, ?_, Or.inr (Or.inr ⟨hUC, ?_⟩), x, ?_, ?_⟩
+      refine ⟨U, Finset.mem_insert_self _ _, ?_, hUC, Or.inr (Or.inr ⟨hUC, ?_⟩), x, ?_, ?_⟩
       · exact Finset.insert_subset_iff.mpr ⟨Finset.mem_union_right _ huT, fun _ hy => (hrMem hy).1⟩
       · rw [hUR]
         exact Or.inl ⟨hnotOne, firstDifference_insert_erase hxQ (hsmall v hv)⟩
@@ -498,7 +500,8 @@ private theorem exchange_same_neighbors {u : V} {S T : DisconnectedSet G 4}
     · have htail : P.card = 1 := by omega
       obtain ⟨x, hx, hdiff⟩ := singleton_sdiff_of_card_inter (S := P) (T := Q)
         (by omega) hpq.ne (by omega)
-      exact ⟨S, huS, Finset.subset_union_left, Or.inr (Or.inr ⟨hC, Or.inl ⟨hnotOne, hpq⟩⟩),
+      exact ⟨S, huS, Finset.subset_union_left, hC,
+        Or.inr (Or.inr ⟨hC, Or.inl ⟨hnotOne, hpq⟩⟩),
         x, by rwa [hST], hST.trans hdiff⟩
   · change C = {b} at hb
     change FirstDifference (oneNeighborRank G b) P Q at hpq
@@ -532,7 +535,7 @@ private theorem exchange_same_neighbors {u : V} {S T : DisconnectedSet G 4}
     obtain ⟨hUC', hUR⟩ := neighbors_tail_of_insert_union G (u := u) (C := {b}) (A := R)
       (by simpa using hbT.2) (fun _ h => (hrMem h).2)
     have hUC : minimumNeighbors G u U.val = C := hUC'.trans hb.symm
-    refine ⟨U, Finset.mem_insert_self _ _, ?_, Or.inr (Or.inr ⟨hUC, ?_⟩), x, ?_, ?_⟩
+    refine ⟨U, Finset.mem_insert_self _ _, ?_, hUC, Or.inr (Or.inr ⟨hUC, ?_⟩), x, ?_, ?_⟩
     · refine Finset.insert_subset_iff.mpr ⟨Finset.mem_union_right _ huT, ?_⟩
       exact Finset.union_subset (Finset.singleton_subset_iff.mpr (Finset.mem_union_right _ hbT.1))
         (fun _ h => (hrMem h).1)
@@ -541,6 +544,16 @@ private theorem exchange_same_neighbors {u : V} {S T : DisconnectedSet G 4}
     · rwa [hST]
     · rw [sdiff_eq_of_neighbors_eq G (Finset.mem_insert_self _ _) huT hUC, hUR]
       exact hdiff
+
+private theorem exchange_same_neighbors {u : V} {S T : DisconnectedSet G 4}
+    (huS : u ∈ S.val) (huT : u ∈ T.val)
+    (hC : minimumNeighbors G u S.val = minimumNeighbors G u T.val)
+    (hbefore : TailBefore G (minimumNeighbors G u T.val)
+      (minimumTail G u S.val) (minimumTail G u T.val)) :
+    SameMinimumExchange G u S T := by
+  obtain ⟨U, huU, hSub, _, hBefore, x, hx, hDiff⟩ :=
+    exchange_same_neighbors_witness G huS huT hC hbefore
+  exact ⟨U, huU, hSub, hBefore, x, hx, hDiff⟩
 
 private theorem exchange_insert_tail {u x v : V} {S T : DisconnectedSet G 4}
     (huT : u ∈ T.val) (hx : x ∈ S.val \ T.val) (hux : ¬ G.Adj u x)
@@ -595,7 +608,7 @@ private theorem exchange_one_neighbor_of_new_tail {u x : V} {S T : DisconnectedS
       ⟨Finset.mem_of_mem_erase hyErase, huy⟩
     exact (Finset.mem_erase.mp hyErase).1 (by simpa [hSingle] using hyN)
 
-private theorem minimum_part_cards {u : V} {T : DisconnectedSet G 4} (hu : u ∈ T.val) :
+theorem minimum_part_cards {u : V} {T : DisconnectedSet G 4} (hu : u ∈ T.val) :
     (minimumNeighbors G u T.val).card + (minimumTail G u T.val).card + 1 = 4 := by
   classical
   have hNeighbors : minimumNeighbors G u T.val = (T.val.erase u).filter (G.Adj u) := by
@@ -606,7 +619,7 @@ private theorem minimum_part_cards {u : V} {T : DisconnectedSet G 4} (hu : u ∈
   rw [hNeighbors, minimumTail, Finset.card_filter_add_card_filter_not,
     Finset.card_erase_add_one hu, T.property.1]
 
-private theorem mixed_neighbor_count_le_two {u : V} {T : DisconnectedSet G 4}
+theorem mixed_neighbor_count_le_two {u : V} {T : DisconnectedSet G 4}
     (hu : u ∈ T.val) : (minimumNeighbors G u T.val).card ≤ 2 := by
   classical
   by_contra! hMany
@@ -624,7 +637,7 @@ private theorem mixed_neighbor_count_le_two {u : V} {T : DisconnectedSet G 4}
       simp [hEmpty] at hyTail
     exact (show (G.induce (↑T.val : Set V)).Adj ⟨u, hu⟩ ⟨y, hy⟩ from hadj).reachable
 
-private theorem tail_misses_two_neighbors {u b c y : V}
+theorem tail_misses_two_neighbors {u b c y : V}
     (hub : G.Adj u b) (huc : G.Adj u c)
     (hdisc : ¬ (G.induce (↑({u, b, c, y} : Finset V) : Set V)).Connected) :
     ¬ G.Adj b y ∧ ¬ G.Adj c y := by
@@ -648,6 +661,56 @@ private theorem tail_misses_two_neighbors {u b c y : V}
   exact ⟨fun h => hdisc (connected (hb.trans (show H.Adj b' y' from h).reachable)),
     fun h => hdisc (connected (hc.trans (show H.Adj c' y' from h).reachable))⟩
 
+/-- The two-neighbor exchange needs only a local condition on the two
+neighbors and the two tail vertices. -/
+theorem swap_two_neighbors_of_local {u x : V} {S T : DisconnectedSet G 4}
+    (huT : u ∈ T.val) (hTwo : (minimumNeighbors G u T.val).card = 2)
+    (hx : x ∈ minimumTail G u S.val \ minimumTail G u T.val)
+    (hLocal : ∀ b c y, b ∈ minimumNeighbors G u T.val →
+      c ∈ minimumNeighbors G u T.val → b ≠ c → y ∈ minimumTail G u T.val →
+      ¬ (G.Adj b x ∧ G.Adj c x ∧ G.Adj x y)) :
+    ∃ v ∈ minimumNeighbors G u T.val,
+      ¬ (G.induce (↑(insert x (T.val.erase v)) : Set V)).Connected := by
+  classical
+  obtain ⟨b, c, hbc, hPair⟩ := Finset.card_eq_two.mp hTwo
+  have hb : b ∈ minimumNeighbors G u T.val := by simp [hPair]
+  have hc : c ∈ minimumNeighbors G u T.val := by simp [hPair]
+  obtain ⟨_, hub⟩ := (mem_minimumNeighbors G).mp hb
+  obtain ⟨_, huc⟩ := (mem_minimumNeighbors G).mp hc
+  have hCards := minimum_part_cards G huT
+  obtain ⟨y, hTail⟩ := Finset.card_eq_one.mp
+    (show (minimumTail G u T.val).card = 1 by omega)
+  have hy : y ∈ minimumTail G u T.val := by simp [hTail]
+  obtain ⟨_, hyu, huy⟩ := (mem_minimumTail G).mp hy
+  obtain ⟨_, hxu, hux⟩ := (mem_minimumTail G).mp (Finset.mem_sdiff.mp hx).1
+  have hby : b ≠ y := fun h => huy (h ▸ hub)
+  have hcy : c ≠ y := fun h => huy (h ▸ huc)
+  have hShape : T.val = {u, b, c, y} := by
+    rw [reconstruct G huT, hPair, hTail]
+    ext z
+    simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_singleton, or_assoc]
+  have ⟨hMissB, hMissC⟩ := tail_misses_two_neighbors G hub huc (hShape ▸ T.property.2)
+  have replace {drop keep : V} (hdrop : drop ∈ minimumNeighbors G u T.val)
+      (hkeep : G.Adj u keep) (hdropKeep : drop ≠ keep) (hdropY : drop ≠ y)
+      (hSet : T.val = {u, drop, keep, y})
+      (hMiss : ¬ (G.Adj keep x ∧ G.Adj x y)) (hMissY : ¬ G.Adj keep y) :
+      ¬ (G.induce (↑(insert x (T.val.erase drop)) : Set V)).Connected := by
+    have huDrop := (mem_minimumNeighbors G).mp hdrop |>.2.ne
+    have hErase : T.val.erase drop = {u, keep, y} := by
+      rw [hSet, Finset.erase_insert_of_ne huDrop, Finset.erase_insert (by simp [hdropKeep, hdropY])]
+    rw [hErase, Finset.insert_comm x u, Finset.insert_comm x keep]
+    intro hConn
+    have hForbidden := (connected_oneNeighbor_iff_forbidden G hkeep hxu hyu hux huy).mp hConn
+    rcases hForbidden with ⟨_, h⟩ | ⟨hxy, h | h⟩
+    · exact hMissY h
+    · exact hMiss ⟨h, hxy⟩
+    · exact hMissY h
+  by_cases hbx : G.Adj b x
+  · exact ⟨b, hb, replace hb huc hbc hby hShape
+        (fun h => hLocal b c y hb hc hbc hy ⟨hbx, h⟩) hMissC⟩
+  · exact ⟨c, hc, replace hc hub hbc.symm hcy
+        (hShape.trans (by rw [Finset.insert_comm b c])) (fun h => hbx h.1) hMissB⟩
+
 /-- When the later set has two neighbors of the minimum, the absence of
 four-cycles lets a fresh tail vertex replace a neighbor while preserving
 disconnectedness. -/
@@ -655,50 +718,14 @@ private theorem exchange_two_neighbors_of_new_tail {u x : V} {S T : Disconnected
     (huT : u ∈ T.val) (hTwo : (minimumNeighbors G u T.val).card = 2)
     (hx : x ∈ minimumTail G u S.val \ minimumTail G u T.val) (hNoFour : NoFourCycle G) :
     SameMinimumExchange G u S T := by
-  classical
-  obtain ⟨b, c, hbc, hPair⟩ := Finset.card_eq_two.mp hTwo
-  have hb : b ∈ minimumNeighbors G u T.val := by simp [hPair]
-  have hc : c ∈ minimumNeighbors G u T.val := by simp [hPair]
-  obtain ⟨hbT, hub⟩ := (mem_minimumNeighbors G).mp hb
-  obtain ⟨hcT, huc⟩ := (mem_minimumNeighbors G).mp hc
-  have hCards := minimum_part_cards G huT
-  obtain ⟨y, hTail⟩ := Finset.card_eq_one.mp
-    (show (minimumTail G u T.val).card = 1 by omega)
-  have hy : y ∈ minimumTail G u T.val := by simp [hTail]
-  obtain ⟨hyT, hyu, huy⟩ := (mem_minimumTail G).mp hy
   obtain ⟨hxS, hxu, hux⟩ := (mem_minimumTail G).mp (Finset.mem_sdiff.mp hx).1
   have hxT : x ∉ T.val := fun h => (Finset.mem_sdiff.mp hx).2
     ((mem_minimumTail G).mpr ⟨h, hxu, hux⟩)
-  have hby : b ≠ y := fun h => huy (h ▸ hub)
-  have hcy : c ≠ y := fun h => huy (h ▸ huc)
-  have hShape : T.val = {u, b, c, y} := by
-    symm
-    apply Finset.eq_of_subset_of_card_le
-    · simp [Finset.insert_subset_iff, huT, hbT, hcT, hyT]
-    · rw [T.property.1, Finset.card_eq_four.mpr
-        ⟨u, b, c, y, hub.ne, huc.ne, hyu.symm, hbc, hby, hcy, rfl⟩]
-  have ⟨hMissB, hMissC⟩ := tail_misses_two_neighbors G hub huc (hShape ▸ T.property.2)
-  have replace {drop keep : V} (hdrop : drop ∈ minimumNeighbors G u T.val)
-      (hkeep : G.Adj u keep) (hdropKeep : drop ≠ keep) (hdropY : drop ≠ y)
-      (hSet : T.val = {u, drop, keep, y})
-      (hMissX : ¬ G.Adj keep x) (hMissY : ¬ G.Adj keep y) :
-      SameMinimumExchange G u S T := by
-    apply exchange_insert_tail G huT (Finset.mem_sdiff.mpr ⟨hxS, hxT⟩) hux hdrop
-    have huDrop := (mem_minimumNeighbors G).mp hdrop |>.2.ne
-    have hErase : T.val.erase drop = {u, keep, y} := by
-      rw [hSet, Finset.erase_insert_of_ne huDrop, Finset.erase_insert (by simp [hdropKeep, hdropY])]
-    rw [hErase, Finset.insert_comm x u, Finset.insert_comm x keep]
-    intro hConn
-    have hForbidden := (connected_oneNeighbor_iff_forbidden G hkeep hxu hyu hux huy).mp hConn
-    rcases hForbidden with ⟨h, _⟩ | ⟨_, h | h⟩
-    · exact hMissX h
-    · exact hMissX h
-    · exact hMissY h
-  by_cases hbx : G.Adj b x
-  · have hcx : ¬ G.Adj c x := fun h => hNoFour hxu.symm hbc hub hbx.symm huc h.symm
-    exact replace hb huc hbc hby hShape hcx hMissC
-  · exact replace hc hub hbc.symm hcy (hShape.trans (by rw [Finset.insert_comm b c]))
-      hbx hMissB
+  obtain ⟨v, hv, hdisc⟩ := swap_two_neighbors_of_local G huT hTwo hx (by
+    intro b c y hb hc hbc _ h
+    exact hNoFour hxu.symm hbc ((mem_minimumNeighbors G).mp hb).2 h.1.symm
+      ((mem_minimumNeighbors G).mp hc).2 h.2.1.symm)
+  exact exchange_insert_tail G huT (Finset.mem_sdiff.mpr ⟨hxS, hxT⟩) hux hv hdisc
 
 private theorem exchange_of_same_tail {u : V} {S T : DisconnectedSet G 4}
     [Fintype (G.neighborSet u)] (huS : u ∈ S.val) (huT : u ∈ T.val)

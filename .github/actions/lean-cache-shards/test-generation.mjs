@@ -939,10 +939,6 @@ elif args.command == "finish":
     assert args.stage_only
     assert Path(args.plan).read_text() == Path("shard").read_text() == kind
     Path(args.output).write_text(kind)
-elif args.command == "promote":
-    assert args.kind == kind and Path("module-index.json").read_text() == kind
-    assert args.version == "lean-modules-" + "b" * 40 + ("-report" if kind == "report" else "")
-    print(json.dumps({"version": args.version, "status": os.getenv("PROMOTION_STATUS", "published")}))
 elif args.command == "restore":
     assert args.staged == (os.environ.get("INPUT_STAGED") == "true")
     assert Path(args.targets_file).read_text() == "D5.A\\n"
@@ -955,6 +951,29 @@ elif args.command == "restore":
 else:
     raise AssertionError(args.command)
 `);
+  await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const env = process.env;
+const args = process.argv.slice(2);
+assert.deepEqual(args.slice(0, 10), ['-q', '-C', env.EXPECTED_PROFILE, 'exec', 'http:trureturing-compiler-cache',
+  '--', '/usr/bin/env', '-C', env.GITHUB_WORKSPACE, 'trureturing-compiler-publication']);
+if (args[10] === 'promote-module-index') {
+  assert.deepEqual(args.slice(11), [env.INPUT_KIND, env.INPUT_VERSION]);
+  if (env.GITHUB_EVENT_NAME === 'pull_request' || env.FAIL_TRANSFER) process.exit(1);
+  console.log(JSON.stringify({ version: env.INPUT_VERSION, status: env.PROMOTION_STATUS || 'published' }));
+} else {
+  assert.deepEqual(args.slice(10), ['module-result', 'module-promote', '0']);
+  const output = fs.readFileSync(0, 'utf8');
+  const result = JSON.parse(output);
+  assert.equal(result.status, env.PROMOTION_STATUS || 'published');
+  assert.equal(result.version, env.INPUT_VERSION);
+  assert.equal(env.INPUT_KIND, 'compiler');
+  fs.appendFileSync(env.GITHUB_STEP_SUMMARY, result.status === 'published' ? 'published and verified (100%)' : 'superseded');
+  process.stdout.write(output);
+}
+`, { mode: 0o755 });
+  env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
   env.SHARD_MIB = '32';
   env.MODULE_LANE = '2';
   const source = 'b'.repeat(40);
@@ -995,8 +1014,15 @@ else:
     assert.equal(staged.status, 0, staged.stderr);
     delete env.INPUT_STAGED;
     env.GITHUB_STEP_SUMMARY = join(root, 'promotion-summary');
+    const oldTool = join(dir, 'lean_module_cache.py');
+    const original = await readFile(oldTool);
+    await rm(oldTool);
     const promoted = run(event, 'module-promote');
     assert.equal(promoted.status, 0, promoted.stderr);
+    assert.deepEqual(JSON.parse(promoted.stdout), { version: env.INPUT_VERSION, status: 'published' });
+    env.FAIL_TRANSFER = '1';
+    assert.notEqual(run(event, 'module-promote').status, 0);
+    delete env.FAIL_TRANSFER;
     if (kind === 'compiler') {
       assert.match(await readFile(env.GITHUB_STEP_SUMMARY, 'utf8'), /published and verified \(100%\)/);
       await writeFile(env.GITHUB_STEP_SUMMARY, '');
@@ -1009,6 +1035,7 @@ else:
       delete env.PROMOTION_STATUS;
     }
     assert.notEqual(run('pull_request', 'module-promote').status, 0);
+    await writeFile(oldTool, original);
     const pinned = run('pull_request', 'restore-published');
     assert.equal(pinned.status, 0, pinned.stderr);
     assert.equal(await readFile(join(root, 'pinned-restore'), 'utf8'), env.INPUT_VERSION);
