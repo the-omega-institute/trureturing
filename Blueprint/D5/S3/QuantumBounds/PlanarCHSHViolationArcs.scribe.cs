@@ -7,6 +7,14 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.QuantumBounds;
 internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/QuantumBounds/PlanarCHSHViolationArcs.";
+    private static readonly LibraryNoteRef ClauserHorneShimonyHolt =
+        LibraryNoteRef.Create("D5/L/QuantumBounds/clauserhorneshimonyholt1969experiment");
+    private static readonly LibraryNoteRef WallmanLiangBartlett =
+        LibraryNoteRef.Create("D5/L/QuantumBounds/wallmanliangbartlett2011nonclassical");
+    private static readonly LibraryNoteRef SeevinckUffink =
+        LibraryNoteRef.Create("D5/L/QuantumBounds/seevinckuffink2007commutativity");
+    private static readonly LibraryNoteRef Landau =
+        LibraryNoteRef.Create("D5/L/Quantum/landau1987violation");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The largest planar cosine CHSH score has an attained peak and an exact strict violation window.",
@@ -14,12 +22,10 @@ internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinitio
         Blocks(
             Paragraph(Text(
                 "Alice chooses angles 0 and α. Bob chooses angles θ and θ + β. The scalar correlator "
-                + "for settings a and b is η cos(a − b), with both openings in [0, π] and visibility v (denoted η in Lean) "
+                + "for settings a and b is v cos(a − b), with both openings in [0, π] and visibility v (denoted η in Lean) "
                 + "in [0, 1]. Each single-minus score sums the four correlations after negating one "
                 + "entry. The score M is the largest magnitude of these four sums. The fixed operator "
-                + "construction in CHSHWitness gives the orthogonal Tsirelson benchmark. Wallman, "
-                + "Liang and Bartlett treat orthogonal settings in equations (13) and (58) of "
-                + "arXiv:1012.1737v2. For two parties, their local dephasing gives visibility (1 − ν)².")),
+                + "construction in CHSHWitness gives the orthogonal Tsirelson benchmark.")),
             Describe.Lean(
                 DescribeId.Create("planar-chsh-score-envelope"),
                 DeclarationHandle.Create(Module + "maxScore_eq_envelope"),
@@ -27,13 +33,16 @@ internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinitio
                 StatementSource.FromAuthor(Disp(Seq(Score(Theta), Eq, D(2), F.Id("v"), Open,
                     Call("cos", Kappa), Absolute(Call("cos", F.Id("x"))), Plus,
                     Call("sin", SigmaLower), Absolute(Call("sin", F.Id("x"))), Close))),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(WallmanLiangBartlett),
                 Blocks(Paragraph(Text(
                     "Center the rotation at κ = (α − β)/2, so x = θ − κ, and write σ = (α + β)/2. "
-                    + "The two complementary pairs of scores involve cos κ and sin σ in the first "
-                    + "pair and cos σ and sin κ in the second. Both differences of squared "
-                    + "coefficients are sin α sin β. The first pair therefore gives the envelope "
-                    + "2v(cos κ |cos x| + sin σ |sin x|) for every θ."))),
+                    + "The off-diagonal scores use cos κ and sin σ, and the diagonal scores use "
+                    + "cos σ and sin κ. Both differences of squared coefficients are sin α sin β. "
+                    + "The triangle inequality bounds all four scores by 2v(cos κ |cos x| + sin σ |sin x|). "
+                    + "An off-diagonal score attains the bound by aligning the signs of its two contributions. "
+                    + "For α = β = π/2 and v = 1, this reduces to 2(|cos x| + |sin x|), the maximum "
+                    + "of the two nonzero score expressions in Wallman, Liang and Bartlett, Eq. (13), "
+                    + "with their azimuth convention."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("planar-chsh-projective-period"),
@@ -49,23 +58,29 @@ internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinitio
                 DescribeId.Create("planar-chsh-attained-peak"),
                 DeclarationHandle.Create(Module + "maxScore_peak"),
                 H("Sharp peak and an attaining angle"),
-                StatementSource.FromAuthor(Disp(Seq(Forall, Sp, Theta, Comma, Sp, Score(Theta), Leq, Peak, Sp, Land, Sp,
+                StatementSource.FromAuthor(Disp(Seq(Open, Forall, Sp, Theta, Comma, Sp, Score(Theta), Leq, Peak, Close, Sp, Land, Sp,
                     Score(Seq(Kappa, Plus, Psi)), Eq, Peak))),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(SeevinckUffink, Landau),
                 Blocks(Paragraph(Text(
                     "The coefficient vector (cos κ, sin σ) has length R = √(1 + sin α sin β). "
                     + "Its first-quadrant direction is ψ = arccos(cos κ/R). For nonnegative visibility, the envelope is at most "
-                    + "2vR for every rotation and attains that bound at θ = κ + ψ."))),
+                    + "2vR for every rotation and attains that bound at θ = κ + ψ. At v = 1 the peak "
+                    + "value agrees with the fixed-openings optimum of Seevinck and Uffink, Sec. III A, "
+                    + "Eqs. (14) and (18), where the observables are fixed and the state phase varies. "
+                    + "They credit Landau with tightness of the Bell-operator bound. Here the cosine "
+                    + "correlator is fixed and the attaining angle rotates Bob's settings."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("planar-chsh-at-or-below-threshold"),
                 DeclarationHandle.Create(Module + "violationSet_eq_empty"),
                 H("Empty strict violation set at or below threshold"),
                 StatementSource.FromAuthor(Disp(Seq(F.Id("v"), F.Id("R"), Leq, D(1), Sp, Rightarrow, Sp, F.Id("V"), Eq, Emptyset))),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(ClauserHorneShimonyHolt),
                 Blocks(Paragraph(Text(
-                    "Let V be the set of centered phases in [−π/2, π/2) with M > 2. When vR ≤ 1, including equality, there are "
-                    + "no violating phases."))),
+                    "Let V = {x ∈ [−π/2, π/2) | M(x + κ) > 2}, using the local bound 2 from "
+                    + "the CHSH inequality. When vR ≤ 1, including equality, there are no violating "
+                    + "phases. This covers zero visibility and degenerate openings. If either opening "
+                    + "is 0 or π, then R = 1."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("planar-chsh-two-open-arcs"),
@@ -76,11 +91,12 @@ internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinitio
                     Call("Disjoint", PositiveArc, NegativeArc)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "When vR > 1, put δ = arccos(1/(vR)). For x in [−π/2, π/2), the envelope is "
+                    "When vR > 1, put δ = arccos(1/(vR)). For x in [−π/2, π/2), M(x + κ) is "
                     + "2vR cos(|x| − ψ), so strict violation is equivalent to the distance from |x| "
                     + "to ψ being less than δ. The constraints δ ≤ ψ and δ ≤ π/2 − ψ give the "
                     + "two disjoint open intervals (ψ − δ, ψ + δ) and (−ψ − δ, −ψ + δ) inside "
-                    + "this period. Their endpoints remain excluded at full visibility."))),
+                    + "this period. Their endpoints remain excluded at full visibility, including "
+                    + "when an arc reaches 0 or the boundary of the chosen period."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("planar-chsh-normalized-volume"),
@@ -90,11 +106,15 @@ internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinitio
                     F.Id("v"), F.Id("R"), Leq, D(1), Comma, Sp, Quad, Sp,
                     Length, Eq, new Formula.Fraction(Seq(D(4), DeltaLower), Pi), Sp, Quad, Sp,
                     Operatorname, Grp(F.Id("if")), Sp, D(1), Lt, F.Id("v"), F.Id("R")))),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(WallmanLiangBartlett),
                 Blocks(Paragraph(Text(
                     "For uniform projective rotation, divide the Lebesgue length by π. The fraction "
                     + "is zero at or below threshold and 4δ/π above threshold, since each of the "
-                    + "two disjoint intervals has length 2δ."))),
+                    + "two disjoint intervals has length 2δ. In the orthogonal case R = √2. "
+                    + "For two parties under local dephasing, v = (1 − ν)², and the fraction agrees "
+                    + "with Wallman, Liang and Bartlett, Eq. (58), on its stated range "
+                    + "0 ≤ ν ≤ 1 − 2^(−1/4). At unit visibility the fraction is one, with "
+                    + "the two centered phases 0 and −π/2 excluded by strictness."))),
                 DescribeRole.Theorem))));
 
     private static Formula Score(Formula angle) => Call("M", angle);

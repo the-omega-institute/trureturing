@@ -76,19 +76,6 @@ private theorem phase_coefficients {α β : ℝ} (hα : α ∈ Icc 0 π) (hβ : 
   · exact (sq_le_sq₀ (abs_nonneg _) hC).mp (by rw [sq_abs]; linarith)
   · exact (sq_le_sq₀ (abs_nonneg _) hT).mp (by rw [sq_abs]; linarith)
 
-private theorem max_abs_add_sub (a b : ℝ) : max |a + b| |a - b| = |a| + |b| := by
-  apply le_antisymm
-  · exact max_le (abs_add_le ..) (by simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b))
-  · rcases le_total 0 a with ha | ha <;> rcases le_total 0 b with hb | hb
-    · rw [abs_of_nonneg ha, abs_of_nonneg hb]
-      exact le_max_of_le_left (le_abs_self _)
-    · rw [abs_of_nonneg ha, abs_of_nonpos hb, ← sub_eq_add_neg]
-      exact le_max_of_le_right (le_abs_self _)
-    · rw [abs_of_nonpos ha, abs_of_nonneg hb, add_comm, ← sub_eq_add_neg, ← neg_sub]
-      exact le_max_of_le_right (neg_le_abs _)
-    · rw [abs_of_nonpos ha, abs_of_nonpos hb, ← neg_add]
-      exact le_max_of_le_left (neg_le_abs _)
-
 /-- The two complementary single-minus pairs give the exact pointwise score envelope. -/
 theorem maxScore_eq_envelope {α β η : ℝ} (hα : α ∈ Icc 0 π) (hβ : β ∈ Icc 0 π)
     (hη : 0 ≤ η) (θ : ℝ) :
@@ -136,15 +123,52 @@ theorem maxScore_eq_envelope {α β η : ℝ} (hα : α ∈ Icc 0 π) (hβ : β 
     ring
   obtain ⟨hC, hT, hW, hV, _⟩ := phase_coefficients hα hβ
   have hscale : 0 ≤ 2 * η := by positivity
-  rw [maxScore, hs01, hs10, hs00, hs11, max_abs_add_sub, max_abs_add_sub]
-  change max (|(2 * η) * u| + |(2 * η) * v|) (|(2 * η) * w| + |(2 * η) * z|) = _
-  have hC' : 0 ≤ cos κ := hC
-  have hT' : 0 ≤ sin σ := hT
-  simp only [abs_mul, abs_of_nonneg hscale, ← mul_add, u, v, w, z,
-    abs_of_nonneg hC', abs_of_nonneg hT']
-  exact max_eq_left (mul_le_mul_of_nonneg_left (add_le_add
-    (mul_le_mul_of_nonneg_right hW (abs_nonneg (cos x)))
-    (mul_le_mul_of_nonneg_right hV (abs_nonneg (sin x)))) hscale)
+  have hu : |(2 * η) * u| = (2 * η) * (cos κ * |cos x|) := by
+    simp only [u, abs_mul, abs_of_nonneg hscale, abs_of_nonneg (show 0 ≤ cos κ from hC)]
+  have hv : |(2 * η) * v| = (2 * η) * (sin σ * |sin x|) := by
+    simp only [v, abs_mul, abs_of_nonneg hscale, abs_of_nonneg (show 0 ≤ sin σ from hT)]
+  have hw : |(2 * η) * w| ≤ |(2 * η) * u| := by
+    rw [hu]
+    simp only [w, abs_mul, abs_of_nonneg hscale]
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_right hW (abs_nonneg (cos x))) hscale
+  have hz : |(2 * η) * z| ≤ |(2 * η) * v| := by
+    rw [hv]
+    simp only [z, abs_mul, abs_of_nonneg hscale]
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_right hV (abs_nonneg (sin x))) hscale
+  change _ = (2 * η) * (cos κ * |cos x| + sin σ * |sin x|)
+  rw [maxScore, hs01, hs10, hs00, hs11, mul_add, ← hu, ← hv]
+  apply le_antisymm
+  · -- The diagonal coefficients are dominated by the off-diagonal ones.
+    refine max_le (max_le (abs_add_le ..) ?_) (max_le ?_ ?_)
+    · simpa only [sub_eq_add_neg, abs_neg] using abs_add_le ((2 * η) * u) (-((2 * η) * v))
+    · exact (abs_add_le ..).trans (add_le_add hw hz)
+    · refine le_trans ?_ (add_le_add hw hz)
+      simpa only [sub_eq_add_neg, abs_neg] using abs_add_le ((2 * η) * w) (-((2 * η) * z))
+  · -- Choose the off-diagonal score whose two contributions have the same sign.
+    apply le_max_of_le_left
+    rcases le_total 0 (cos x) with hcos | hcos <;> rcases le_total 0 (sin x) with hsin | hsin
+    · apply le_max_of_le_left
+      rw [abs_of_nonneg (mul_nonneg hscale (mul_nonneg hC hcos)),
+        abs_of_nonneg (mul_nonneg hscale (mul_nonneg hT hsin))]
+      exact le_abs_self _
+    · apply le_max_of_le_right
+      rw [abs_of_nonneg (mul_nonneg hscale (mul_nonneg hC hcos)),
+        abs_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hscale
+          (mul_nonpos_of_nonneg_of_nonpos hT hsin)), ← sub_eq_add_neg]
+      exact le_abs_self _
+    · apply le_max_of_le_right
+      rw [abs_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hscale
+        (mul_nonpos_of_nonneg_of_nonpos hC hcos)),
+        abs_of_nonneg (mul_nonneg hscale (mul_nonneg hT hsin))]
+      linarith only [neg_le_abs ((2 * η) * u - (2 * η) * v)]
+    · apply le_max_of_le_left
+      rw [abs_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hscale
+        (mul_nonpos_of_nonneg_of_nonpos hC hcos)),
+        abs_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hscale
+          (mul_nonpos_of_nonneg_of_nonpos hT hsin)), ← neg_add]
+      exact neg_le_abs _
 
 /-- A half-turn of Bob's settings preserves the largest score magnitude. -/
 theorem maxScore_periodic (α β η : ℝ) : Periodic (maxScore α β η) π := by
