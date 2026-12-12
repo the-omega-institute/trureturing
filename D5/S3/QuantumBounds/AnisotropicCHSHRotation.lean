@@ -195,7 +195,7 @@ private theorem correlator_phase (v : Plane) (θ : ℝ) :
   rw [← hz, correlator, ← hx, ← hy, cos_sub]
   ring
 
-private theorem abs_cos_projective (x : ℝ) :
+theorem abs_cos_projective (x : ℝ) :
     |cos x| = cos ‖(x : ProjectiveAngle)‖ := by
   have hperiod : Periodic (fun t : ℝ => |cos t|) π := by
     intro t
