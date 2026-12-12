@@ -26,7 +26,7 @@ open scoped ComplexConjugate InnerProductSpace
 namespace D5.S3.Analytic.Fourier.ExponentialWindowComparison
 
 /-- The exponential density of rate `r` on the positive half-line. -/
-private def density (r t : ℝ) : ℝ := r * Real.exp (-r * t)
+def density (r t : ℝ) : ℝ := r * Real.exp (-r * t)
 
 /-- The spectral energy measured with an exponential density. -/
 private def energy (r : ℝ) (g : ℝ → ℝ) : ℝ :=
@@ -406,7 +406,7 @@ private theorem sup_energy_strict_upper {ι : Type*} [Nonempty ι] {r s C : ℝ}
 
 /-- The normalized Cauchy kernel on the unit interval is the Fourier integral of the
 one-sided exponential density with reciprocal width rate. -/
-private theorem kernel_eq_exponential {A : ℝ} (hA : 0 < A) (x y : ℝ) :
+theorem kernel_eq_exponential {A : ℝ} (hA : 0 < A) (x y : ℝ) :
     (1 - Complex.I * ((A * (x - y) / 2 : ℝ) : ℂ))⁻¹ =
       ∫ t in Ioi (0 : ℝ), (density (2 / A) t : ℂ) *
         Complex.exp (((t * (x - y) : ℝ) : ℂ) * Complex.I) := by
