@@ -17,6 +17,7 @@ from four-slot escape registration (CLAUDE.md §3.9).
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Combinatorics.Enumerative.Catalan.Tree
 import Mathlib.Data.Tree.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
@@ -168,41 +169,24 @@ private def comb : ℕ → BinaryTree Unit
 private theorem comb_leaves (k : ℕ) : (comb k).numLeaves = k + 1 := by
   induction k <;> simp_all [comb, BinaryTree.numLeaves, Nat.add_comm]
 
-private def bracketsOfHeightAtMost : ℕ → Finset (BinaryTree Unit)
-  | 0 => {.nil}
-  | k + 1 => insert .nil
-    (((bracketsOfHeightAtMost k).product (bracketsOfHeightAtMost k)).image
-      (fun p => .node () p.1 p.2))
-
-private theorem mem_bracketsOfHeightAtMost (t : BinaryTree Unit) (k : ℕ) (hk : t.numLeaves ≤ k) :
-    t ∈ bracketsOfHeightAtMost k := by
-  induction t generalizing k with
-  | nil => cases k <;> simp [bracketsOfHeightAtMost]
-  | node _ left right ihLeft ihRight =>
-    have hLeft := BinaryTree.numLeaves_pos left
-    have hRight := BinaryTree.numLeaves_pos right
-    rw [BinaryTree.numLeaves] at hk
-    cases k with
-    | zero => omega
-    | succ k =>
-      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr
-        ⟨(left, right), Finset.mk_mem_product (ihLeft k (by omega))
-          (ihRight k (by omega)), rfl⟩)
-
 private theorem exists_matchesMaxima : ∃ g, MatchesMaxima g := by
   classical
   have h : ∀ n : ℕ, ∃ x, 0 < n → IsGreatest (scoresAt n) x := by
     intro n
     by_cases hn : 0 < n
-    · let candidates := (bracketsOfHeightAtMost n).filter (fun t => t.numLeaves = n)
-      have hcomb : (comb (n - 1)).numLeaves = n := by rw [comb_leaves]; omega
+    · let candidates := BinaryTree.treesOfNumNodesEq (n - 1)
+      have mem_candidates (t : BinaryTree Unit) : t ∈ candidates ↔ t.numLeaves = n := by
+        change t ∈ BinaryTree.treesOfNumNodesEq (n - 1) ↔ t.numLeaves = n
+        rw [BinaryTree.mem_treesOfNumNodesEq, BinaryTree.numLeaves_eq_numNodes_succ]
+        omega
+      have hcomb : (comb (n - 1)).numLeaves = n := by
+        rw [comb_leaves, Nat.sub_add_cancel hn]
       obtain ⟨winner, hw, hmax⟩ := Finset.exists_max_image candidates score
-        ⟨comb (n - 1), Finset.mem_filter.mpr
-          ⟨mem_bracketsOfHeightAtMost _ _ hcomb.le, hcomb⟩⟩
-      refine ⟨score winner, fun _ => ⟨⟨winner, (Finset.mem_filter.mp hw).2, rfl⟩, ?_⟩⟩
+        ⟨comb (n - 1), (mem_candidates _).mpr hcomb⟩
+      refine ⟨score winner, fun _ => ⟨⟨winner, (mem_candidates winner).mp hw, rfl⟩, ?_⟩⟩
       intro value hv
       obtain ⟨t, ht, rfl⟩ := hv
-      exact hmax t (Finset.mem_filter.mpr ⟨mem_bracketsOfHeightAtMost t n ht.le, ht⟩)
+      exact hmax t ((mem_candidates t).mpr ht)
     · exact ⟨0, fun hp => (hn hp).elim⟩
   choose g hg using h
   exact ⟨g, hg⟩
