@@ -26,6 +26,13 @@ computational shelling orders for both seams at $n=5,6$. An exchange order
 valid for arbitrary $n$ establishes shellability at $k=4$. The physical rows
 reuse the model for the three-cut result. [Theorem 1.1 and Section 9.3](https://arxiv.org/html/2612.16996v1) · [Three-cut shellability](agarwal-basak-dubey-ghosh-ladder-cut3-shellability.md)
 
+## Gap
+
+The computations in Section 9.3 leave the uniform $k=4$ case of Question 9.3.
+For every $n\ge5$ and both seams, the exchange criterion requires an earlier
+singleton exchange for every earlier and later pair of disconnected four-sets.
+[Section 9.3](https://arxiv.org/html/2612.16996v1#S9.SS3) · [Exchange criterion](../D5/S3/Combinatorics/Graph/CutComplex/CutShelling.lean)
+
 ## Route
 
 1. Order the physical vertices $a_0,a_1,\ldots,a_{n-1},b_{n-1},\ldots,b_0$.
@@ -68,13 +75,17 @@ criterion to `HexFour.HasCutShelling` for the corresponding physical row graph
 with four deleted vertices. [Lean theorem](../D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Shelling.lean)
 
 The two source registrations cover `LadderBlockedFour.blocked_iff_path_of_degree_le_three`
-and `BipartiteLadder.rowGraph_hasCutShelling_four`. Owner-scoped four-slot evidence
-is still due for 76 helper theorems across `FourSameMinimum` (20),
-`FourCutShelling` (8), `LadderCut3Shelling` (20), `LadderCut4Obstructions` (15),
-and `LadderCut4Order` (13). [Obstruction registration](../Reg/D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Obstructions.lean) · [Shellability registration](../Reg/D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Shelling.lean) · [Issue #43656](https://github.com/the-omega-institute/trureturing/issues/43656)
+and `BipartiteLadder.rowGraph_hasCutShelling_four`. The final combined
+cut-complex audit report records 12 valid registrations and 85 declarations
+pending owner-scoped four-slot evidence. [Obstruction registration](../Reg/D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Obstructions.lean) · [Shellability registration](../Reg/D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Shelling.lean) · [Issue #43776](https://github.com/the-omega-institute/trureturing/issues/43776)
 
 ## Triage
 
 The theorem settles the $k=4$ specialization of Question 9.3 for both seams.
 The specialization at $k=3$ has its own theorem and dossier.
 [Three-cut shellability](agarwal-basak-dubey-ghosh-ladder-cut3-shellability.md)
+
+## ASSUMED-UNVERIFIED
+
+The source comparison is scoped to arXiv:2612.16996v1. Priority in the wider
+literature remains unverified. [Paper note](../Library/TriangleFreeGraphs/agarwalbasakdubeyghosh2026laddercuts.md)

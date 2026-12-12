@@ -38,7 +38,7 @@ The proved result `D5/S3/Combinatorics/Graph/CutComplex/ChandrakarHexFive.hasCut
 
 The equal-neighbor and mixed-neighbor replacements give the common-minimum exchange. For distinct minima, blocked insertion forces a five-cycle through the inserted vertex. In the labelled graph, the two label halves give a bipartite coloring, which precludes an odd closed walk and supplies the five-cycle exclusion. The equal-neighbor partition also reconstructs a set from its minimum, neighbors, contacts and free vertices. This reconstruction proves that the order key is injective. [Issue #43663](https://github.com/the-omega-institute/trureturing/issues/43663)
 
-The five registrations below reconstruct their respective source telescopes and record an unknown residual continuation. The promoted theorem `HexFour.eligibleTail_exchange` and the promoted graph lemmas `ChandrakarHex.adj_iff`, `ChandrakarHex.edge_sides`, `ChandrakarHex.maxDegree_le_three` and `ChandrakarHex.noFourCycle` still need owner-scoped four-slot evidence. [Issue #43663](https://github.com/the-omega-institute/trureturing/issues/43663)
+The five registrations below reconstruct their respective source telescopes and record an unknown residual continuation. The final combined cut-complex audit report records 12 valid registrations and 85 declarations pending owner-scoped four-slot evidence. [Issue #43776](https://github.com/the-omega-institute/trureturing/issues/43776)
 
 | D5 declaration | Selected occurrence | Reg mirror |
 | --- | --- | --- |
