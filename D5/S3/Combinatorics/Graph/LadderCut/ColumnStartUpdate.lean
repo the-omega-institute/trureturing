@@ -23,7 +23,7 @@ private local instance occupiedDecidable (d : Finset (Vertex n)) (i : Fin n) :
   unfold columnOccupied
   infer_instance
 
-private local instance joinedDecidable (twisted : Bool) (hn : 2 ≤ n) (d : Finset (Vertex n))
+local instance joinedDecidable (twisted : Bool) (hn : 2 ≤ n) (d : Finset (Vertex n))
     (i : Fin n) : Decidable (railJoined twisted hn d i) := by
   letI (u v : Vertex n) : Decidable ((rowGraph n twisted hn).Adj u v) := by
     change Decidable
