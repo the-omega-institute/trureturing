@@ -11,6 +11,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Subgroup.Lattice
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
+import Mathlib.Combinatorics.SimpleGraph.Cayley
 import Mathlib.Data.Finset.Sum
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Coset.Card
@@ -1203,14 +1204,36 @@ private theorem no_product_copy {S : Finset H} (hzero : 0 ∉ S)
     rw [← hsteps]
     exact hdeg y hy
 
-#print axioms no_product_copy
-#print axioms external_neighbors
-#print axioms no_contracted_copy
-#print axioms no_five_contraction
-#print axioms no_six_quotient
-#print axioms matching_card_le_six
-#print axioms no_five_matching_readout
-#print axioms no_odd_clique
-#print axioms no_even_hub
+/-- The structural obstruction applies to an induced embedding in the usual
+additive Cayley graph once the host is identified with the cyclic group of order thirty. -/
+private theorem no_cayley_copy {G : Type*} [AddCommGroup G] (cyclic : G ≃+ ZMod 30)
+    (S : Finset G) (hzero : 0 ∉ S) (hneg : ∀ s ∈ S, -s ∈ S) (hS : S.card = 5) :
+    IsEmpty (petersen.bipartiteDoubleCover ↪g SimpleGraph.addCayley (S : Set G)) := by
+  let crt : ZMod 30 ≃+ H := (ZMod.chineseRemainder (m := 2) (n := 15) (by decide)).toAddEquiv
+  let φ := cyclic.trans crt
+  let T := S.map φ.toEquiv.toEmbedding
+  have hmem (s : G) : φ s ∈ T ↔ s ∈ S := by simp [T]
+  have hTzero : 0 ∉ T := by simpa only [map_zero] using mt (hmem 0).mp hzero
+  have hTneg (s : H) (hs : s ∈ T) : -s ∈ T := by
+    obtain ⟨u, hu, rfl⟩ := mem_map.mp hs
+    change -(φ u) ∈ T
+    rw [← map_neg]
+    exact (hmem (-u)).mpr (hneg u hu)
+  refine ⟨fun e => no_product_copy hTzero hTneg (by simpa [T] using hS)
+    (e.toEmbedding.trans φ.toEquiv.toEmbedding) ?_⟩
+  intro u v
+  change petersen.bipartiteDoubleCover.Adj u v ↔ φ (e v) - φ (e u) ∈ T
+  rw [← map_sub, hmem, ← e.map_adj_iff, SimpleGraph.addCayley_adj]
+  simp only [← sub_eq_add_neg, add_comm (-(e u)), add_comm (-(e v))]
+  change (e u ≠ e v ∧ (e v - e u ∈ S ∨ e u - e v ∈ S)) ↔ e v - e u ∈ S
+  refine ⟨fun h => h.2.elim id (fun hs => ?_), fun h => ⟨?_, Or.inl h⟩⟩
+  · simpa only [neg_sub] using hneg _ hs
+  · intro he
+    exact hzero (by simpa only [he, sub_self] using h)
+
+run_cmd do
+  let axioms ← Lean.collectAxioms ``no_cayley_copy
+  unless axioms.size = 3 ∧ axioms.all (#[``propext, ``Classical.choice, ``Quot.sound].contains ·) do
+    throwError "unexpected axiom closure for no_cayley_copy: {axioms}"
 
 end D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
