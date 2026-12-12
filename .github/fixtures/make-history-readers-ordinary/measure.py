@@ -38,17 +38,51 @@ def prepare_native_portion(out, row, plan):
     (dest/'checkpoint.json').write_text(json.dumps(old))
     start=monotonic()
     steps=[]
+    size=1
     while state<len(targets) and monotonic()-start<3*3600:
-        size=4 if not steps else 32
         stop=min(len(targets),state+size)
         selected=targets[state:stop]
         name='LEAN_TARGETS='+' '.join(sorted(selected))
         env=os.environ|dict(FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
+        start_step = monotonic()
+        def record_timing(phase, **extra):
+            record = dict(phase=phase, start=state, end=stop, roots=selected,
+                          elapsed_seconds=round(monotonic()-start_step, 2), **extra)
+            with (out/'native-root-timing.jsonl').open('a') as log:
+                print(json.dumps(record), file=log)
+            print('NATIVE_ROOT_TIMING', json.dumps(record), flush=True)
+        record_timing('start')
+        import signal
         with (out/'darwin-native-prepare.log').open('ab') as stream:
-            result=subprocess.run(['gtimeout','--kill-after=30s','75m','make','lean-report-prepare',name],env=env,stdout=stream,stderr=subprocess.STDOUT)
-        if result.returncode:
-            print('Native preparation stopped at',state,'status',result.returncode,flush=True)
+            child = subprocess.Popen(['make','lean-report-prepare',name], env=env,
+                                     start_new_session=True, stdout=stream, stderr=subprocess.STDOUT)
+            try:
+                status = child.wait(timeout=90*60)
+            except subprocess.TimeoutExpired:
+                # Capture only the executable names and CPU time of this Make invocation.
+                table = subprocess.check_output(['ps', '-axo', 'pid=,ppid=,time=,comm='], text=True)
+                procs = [line.strip().split(None, 3) for line in table.splitlines()]
+                children = {str(child.pid)}
+                for _ in range(len(procs)):
+                    found = {p[0] for p in procs if len(p)==4 and p[1] in children} - children
+                    if not found: break
+                    children.update(found)
+                record_timing('timeout', processes=[p for p in procs if p and p[0] in children])
+                try:
+                    os.killpg(child.pid, signal.SIGTERM)
+                    child.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    child.wait()
+                except ProcessLookupError:
+                    child.wait()
+                status = 124
+        elapsed = monotonic()-start_step
+        record_timing('exit', status=status)
+        if status:
             break
+        # Aim for a ten-minute batch and grow by at most a factor of two.
+        size = max(1, min(32, size*2, int(len(selected)*600/max(1,elapsed))))
         after=inventory()
         paths=(inherited & after.keys())|{n for n,value in after.items() if value!=before.get(n)}
         removed=(original_removed | (before.keys()-after.keys()))-after.keys()
