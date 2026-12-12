@@ -485,6 +485,8 @@ The release-verification tests compile Scribe's embedded manifest verifier. Inst
 make test-project TEST_PROJECT=tools/tests/StrataLint.Scribe.Tests/StrataLint.Scribe.Tests.csproj
 ```
 
+To update the expected digest after intentionally changing the Markdown renderer, check out the Scribe repository at the tag in `Meta/scribe-test-project/mise.toml` and run `make -C tools update-renderer-contract` there. Review the changed digest with the renderer change.
+
 ### Test the ScriptTests project
 
 Run the installed ScriptTests tests from the repository root. The historical suite returns nonzero with eight failing cases. Append `TEST_FILTER=…` to select a case.
@@ -977,6 +979,25 @@ Check Actions for the first applicable `dev` push for that SHA and verify the
 affected entry point. [Actions on dev](https://github.com/the-omega-institute/trureturing/actions?query=branch%3Adev)
 
 Follow the worktree reuse or cleanup instructions.
+
+### Preview temporary run artifacts
+
+From the primary checkout, set `manifest` to the absolute path of a JSON file
+containing `{"paths": [...]}` and `scratch_root` to its temporary root. On Linux x86-64, Linux ARM64 and macOS ARM64, run
+
+```sh
+mise -C Meta/worktree-runlocal exec http:chrono-worktree -- chrono-worktree clean-manifest --host-root "$repo" --root "$scratch_root" --manifest "$manifest"
+```
+
+Set `repo` to the primary checkout's absolute path. Other supported Unix hosts
+can build the same release from its locked Cargo source.
+
+```sh
+mise -C Meta/worktree-runlocal/source exec cargo:chrono-harness/chrono-harness-worktree -- chrono-worktree clean-manifest --host-root "$repo" --root "$scratch_root" --manifest "$manifest"
+```
+
+The JSON result gives the decision for each listed path. Append `--delete` to
+apply the selection. The default age for unregistered entries is 15 minutes.
 [§6.1](../CLAUDE.md#61-reusable-collaborative-worktrees-and-merged-delivery)
 
 The root [LICENSE](../LICENSE) contains Apache-2.0. The repository's
