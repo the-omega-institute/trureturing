@@ -15,21 +15,20 @@ open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit
 
-open private radialCoefficient critical_radial_decomposition
-  critical_radial_quadratic_coefficient P U from
+open private critical_radial_decomposition critical_radial_quadratic_coefficient P U from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
-private theorem cap_radial_coefficient_limit {rho : ℝ} (hr : rho ∈ Ioo 0 1) (hroot : anchorRadialNumerator rho = 0) :
-    Tendsto (fun p : ℝ × ℝ => radialCoefficient p.1 rho p.2) (𝓝 (rho, 1))
+theorem cap_radial_coefficient_limit {rho : ℝ} (hr : rho ∈ Ioo 0 1) (hroot : anchorRadialNumerator rho = 0) :
+    Tendsto (fun p : ℝ × ℝ => FixedCapWeakGap.radialCoefficient p.1 rho p.2) (𝓝 (rho, 1))
       (𝓝 (rho * (76 - 106*rho + 72*rho^2) / (4 * (1-rho)^2))) := by
-  let K : ℝ × ℝ → ℝ := fun p => radialCoefficient p.1 rho p.2
+  let K : ℝ × ℝ → ℝ := fun p => FixedCapWeakGap.radialCoefficient p.1 rho p.2
   have hD : U rho ≠ 0 := by
     unfold U
     exact mul_ne_zero (sub_pos.mpr hr.2).ne' (pow_ne_zero _ hr.1.ne')
   have hV : U ((rho, (1 : ℝ)).1 * (rho, (1 : ℝ)).2) ≠ 0 := by
     simpa only [Prod.fst, Prod.snd, mul_one] using hD
   have hK : ContinuousAt K (rho, 1) := by
-    unfold K radialCoefficient U P
+    unfold K FixedCapWeakGap.radialCoefficient U P
     dsimp only
     fun_prop (disch := first | exact hD | exact hV | positivity |
       simp [hr.1.ne', (sub_pos.mpr hr.2).ne'])
@@ -39,15 +38,15 @@ private theorem cap_radial_coefficient_limit {rho : ℝ} (hr : rho ∈ Ioo 0 1) 
   have hEq := tendsto_nhds_unique (hK.tendsto.comp hMap.tendsto) (by simpa [K, Function.comp_def] using hFixed)
   exact hEq ▸ hK.tendsto
 
-private theorem moving_radial_identity {c rho t m : ℝ} (hc : 0 < c) (hRho : rho ∈ Ioo 0 1)
+theorem moving_radial_identity {c rho t m : ℝ} (hc : 0 < c) (hRho : rho ∈ Ioo 0 1)
     (hroot : anchorRadialNumerator rho = 0) (ht : 0 < t) (hm : 0 < m) (hx : c*m < 1) :
     let mFree := rho / c
     let mBase := min 1 mFree
     let w := (1 - mFree) / t
     let r := (1 - m) / t
     (diagonalCurvature c m - diagonalCurvature c mBase) / t^2 =
-      radialCoefficient c rho m * (r - w)^2 -
-        radialCoefficient c rho mBase * (max 0 (-w))^2 := by
+      FixedCapWeakGap.radialCoefficient c rho m * (r - w)^2 -
+        FixedCapWeakGap.radialCoefficient c rho mBase * (max 0 (-w))^2 := by
   intro mFree mBase w r
   have hF : 0 < mFree := div_pos hRho.1 hc
   have hB : 0 < mBase := lt_min zero_lt_one hF
@@ -77,12 +76,12 @@ private theorem moving_radial_identity {c rho t m : ℝ} (hc : 0 < c) (hRho : rh
       have hw : w ≤ 0 := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hFree.le) ht.le
       simp [mBase, w, min_eq_left hFree.le, max_eq_right (neg_nonneg.mpr hw)]
   calc
-    _ = (((m - mFree)^2 * radialCoefficient c rho m) -
-          ((mBase - mFree)^2 * radialCoefficient c rho mBase)) / t^2 := by
+    _ = (((m - mFree)^2 * FixedCapWeakGap.radialCoefficient c rho m) -
+          ((mBase - mFree)^2 * FixedCapWeakGap.radialCoefficient c rho mBase)) / t^2 := by
         congr 1
         linarith only [hDiff, hBase]
-    _ = radialCoefficient c rho m * ((m - mFree) / t)^2 -
-          radialCoefficient c rho mBase * ((mBase - mFree) / t)^2 := by
+    _ = FixedCapWeakGap.radialCoefficient c rho m * ((m - mFree) / t)^2 -
+          FixedCapWeakGap.radialCoefficient c rho mBase * ((mBase - mFree) / t)^2 := by
         rw [div_pow, div_pow]
         ring
     _ = _ := by rw [hM, hB']; ring
@@ -98,7 +97,7 @@ open private meanDiagonal gapDiagonal gapCoefficient mixedCoefficient D
   anchor_hessian_lower_by_schur from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
-private theorem moving_anchor_schur {rho K : ℝ} (hr : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0)
+theorem moving_anchor_schur {rho K : ℝ} (hr : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0)
     (hK : K < (30*rho^2-33*rho+36)/(1-rho)) :
     ∀ᶠ p : ℝ × ℝ × ℝ in 𝓝 (rho,1,0),
       ∀ d : ℝ × ℝ, euclideanSquare d = 1 →
@@ -157,7 +156,7 @@ open private anchorCompactDirections anchorCompactDirections_compact extendedAnc
 open private tendsto_readout_of_compact_level from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedJointCurvatureLimit
 
-private theorem moving_anchor_localization {I : Type*} {l : Filter I} {rho : ℝ} (hRho : rho ∈ Ioo 0 1)
+theorem moving_anchor_localization {I : Type*} {l : Filter I} {rho : ℝ} (hRho : rho ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator rho = 0) {cap : I → ℝ} (hCap : Tendsto cap l (𝓝 rho))
     {p : I → (ℝ × ℝ) × (ℝ × ℝ)} (hp : ∀ᶠ i in l, p i ∈ cappedUnitDirections)
     (hF : Tendsto (fun i => lineHessian (normalizeCost 1 0 0 (cap i)) (p i).1 (p i).2)

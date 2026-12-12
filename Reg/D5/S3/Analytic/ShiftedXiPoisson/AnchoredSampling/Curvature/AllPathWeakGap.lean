@@ -19,8 +19,7 @@ open private signature actual zeroReadout dependence from
 
 open private centeredMinimum centered_minimum_lower from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.AllPathWeakGap
-open private anchorScaleCoefficient anchorScaleCoefficient_pos leadingGap_pos from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+
 open SaturatedMovingCapWeakGap (fifth_root_balance)
 
 private noncomputable def arena : Arena where

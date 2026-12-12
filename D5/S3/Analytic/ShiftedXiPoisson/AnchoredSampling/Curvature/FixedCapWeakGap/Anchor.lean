@@ -288,7 +288,7 @@ private theorem anchor_trial_exact {c m g : ℝ} (hm : 0 < m) (hcm : c*m < 1) (h
 private noncomputable def P (r : ℝ) := 8-7*r+6*r^2
 private noncomputable def U (r : ℝ) := (1-r)*r^5
 
-private noncomputable def radialCoefficient (c r y : ℝ) : ℝ :=
+noncomputable def radialCoefficient (c r y : ℝ) : ℝ :=
   let h := c*y-r
   c^7 * (6*U r-P r*(10*r^3-15*r^4) +
     P r*h*((20*r^3-10*r^2)+(15*r^2-5*r)*h+(6*r-1)*h^2+h^3)) / (2*U r*U (c*y))

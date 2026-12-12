@@ -22,7 +22,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLi
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureOuterCurvatureLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedCappedCurvature
 
-private theorem fixedCap_inner_hessian_nonneg {β c : ℝ} (hβ : 0 ≤ β) (hc : c ∈ Ioc (0 : ℝ) 1)
+theorem fixedCap_inner_hessian_nonneg {β c : ℝ} (hβ : 0 ≤ β) (hc : c ∈ Ioc (0 : ℝ) 1)
     {p : (ℝ × ℝ) × (ℝ × ℝ)} (hp : p ∈ cappedUnitDirections) :
     0 ≤ lineHessian (normalizeCost 0 β 0 c) p.1 p.2 := by
   rcases eq_or_lt_of_le hβ with hβ | hβ
@@ -42,7 +42,7 @@ private theorem fixedCap_inner_hessian_nonneg {β c : ℝ} (hβ : 0 ≤ β) (hc 
       (mul_nonneg (by norm_num : (0:ℝ) ≤ 32) (pow_nonneg hc.1.le 5)))).trans hBound
 
 
-private theorem fixedCap_outer_hessian_nonneg {γ c : ℝ} (hγ : 0 ≤ γ) (hc : c ∈ Ioc (0 : ℝ) 1)
+theorem fixedCap_outer_hessian_nonneg {γ c : ℝ} (hγ : 0 ≤ γ) (hc : c ∈ Ioc (0 : ℝ) 1)
     {p : (ℝ × ℝ) × (ℝ × ℝ)} (hp : p ∈ cappedUnitDirections) :
     0 ≤ lineHessian (normalizeCost 0 0 γ c) p.1 p.2 := by
   rcases eq_or_lt_of_le hγ with hγ | hγ
@@ -61,7 +61,7 @@ private theorem fixedCap_outer_hessian_nonneg {γ c : ℝ} (hγ : 0 ≤ γ) (hc 
     exact (div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hγ.le)
       (by rw [hp.2]; norm_num)) (by positivity)).trans h
 
-private theorem hessian_add_weights {c α β γ : ℝ} (hc : c ∈ Ioc (0 : ℝ) 1)
+theorem hessian_add_weights {c α β γ : ℝ} (hc : c ∈ Ioc (0 : ℝ) 1)
     {p : (ℝ × ℝ) × (ℝ × ℝ)} (hp : p ∈ cappedUnitDirections) :
     lineHessian (normalizeCost α β γ c) p.1 p.2 =
       lineHessian (normalizeCost α 0 0 c) p.1 p.2 +
@@ -321,7 +321,7 @@ private theorem fixed_cap_weighted_level_localization {ι : Type*} {l : Filter �
     exact (le_add_of_nonneg_right (mul_nonneg hw.1 hI)).trans
       (le_add_of_nonneg_right (mul_nonneg hw.2 hO))
 
-private theorem pure_anchor_glb_image {c rho : ℝ} (hc : c ∈ Ioo 0 1)
+theorem pure_anchor_glb_image {c rho : ℝ} (hc : c ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator rho=0) :
     IsGLB ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
       lineHessian (normalizeCost 1 0 0 c) p.1 p.2) '' cappedUnitDirections)

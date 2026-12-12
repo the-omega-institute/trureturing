@@ -21,34 +21,29 @@ open private diagonalCurvature_unique_minimum from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
 open private anchorCompactDirections from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
-open private fixedCap_inner_hessian_nonneg fixedCap_outer_hessian_nonneg hessian_add_weights
-  pure_anchor_glb_image feasible_nonempty
-  fixed_cap_weighted_infimum_tendsto fixed_cap_weighted_level_localization from
+open private feasible_nonempty fixed_cap_weighted_infimum_tendsto fixed_cap_weighted_level_localization from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Localization
-open private critical_anchor_uniform_lower subcritical_anchor_uniform_lower continuous_quotients_of_entries
-  gapCoefficient gap_coefficient_at_zero subcriticalSlope subcriticalSlope_pos subcritical_slope_limit
-  antiDirection antiDirection_unit antiDirection_sum anchor_trial_exact
-  radialCoefficient critical_radial_decomposition critical_radial_quadratic_coefficient from
+open private critical_anchor_uniform_lower subcritical_anchor_uniform_lower continuous_quotients_of_entries gapCoefficient gap_coefficient_at_zero subcriticalSlope subcriticalSlope_pos subcritical_slope_limit antiDirection antiDirection_unit antiDirection_sum anchor_trial_exact critical_radial_decomposition critical_radial_quadratic_coefficient from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
-open private halfGap fixed_cap_regularized_gap_mixtures from
+open private fixed_cap_regularized_gap_mixtures from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
 open private linear_profile_minimum quadratic_profile_minimum two_term_model_scaled_infimum
   combine_regularized_lower combine_regularized_trial from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Profile
 
-private noncomputable def anchorScaleCoefficient (c m : ℝ) :=
+noncomputable def anchorScaleCoefficient (c m : ℝ) :=
   (30*(c*m)^2-33*c*m+36)/((1-c*m)*m^7)
 
-private noncomputable def radialScaleCoefficient (c m : ℝ) :=
+noncomputable def radialScaleCoefficient (c m : ℝ) :=
   c*(76-106*(c*m)+72*(c*m)^2)/(4*(1-c*m)^2*m^6)
 
-private theorem anchorScaleCoefficient_pos {c m : ℝ} (hm : 0 < m) (hx : c*m < 1) :
+theorem anchorScaleCoefficient_pos {c m : ℝ} (hm : 0 < m) (hx : c*m < 1) :
     0 < anchorScaleCoefficient c m := by
   have hp : 0 < 30*(c*m)^2-33*c*m+36 := by nlinarith only [sq_nonneg (c*m-11/20)]
   have hd : 0 < (1-c*m)*m^7 := by have := sub_pos.mpr hx; positivity
   exact div_pos hp hd
 
-private theorem leadingGap_pos {c m : ℝ} (hm : 0 < m) (hx : c*m < 1) :
+theorem leadingGap_pos {c m : ℝ} (hm : 0 < m) (hx : c*m < 1) :
     0 < leadingGap c m := by
   have hp : 0 < (c*m)^2-2*c*m+4 := by nlinarith only [sq_nonneg (c*m-1)]
   have hd : 0 < 4*m^2*(2-c*m)*(1-c*m) := by

@@ -18,8 +18,7 @@ open private anchorCompactDirections anchorCompactDirections_compact from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
 open private tendsto_readout_of_compact_level from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedJointCurvatureLimit
-open private halfGap singular_line innerResidue outerResidue inner_split outer_split
-  gapDomain residues_at_collision halfGap_sq_of_anti from
+open private singular_line innerResidue outerResidue inner_split outer_split gapDomain residues_at_collision halfGap_sq_of_anti from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
 
 private noncomputable def capRegularizedHessian
@@ -171,7 +170,7 @@ private theorem moving_cap_regularized_gap_limits {ι : Type*} {l : Filter ι} {
   · simpa only [show ∀ c, normalizeCost 0 0 1 c = fun z => outerResidue c z/(z.2-z.1) from
       fun c => funext (outer_split c)] using hGeneric hO ho
 
-private theorem moving_cap_regularized_gap_mixtures {ι : Type*} {l : Filter ι}
+theorem moving_cap_regularized_gap_mixtures {ι : Type*} {l : Filter ι}
     {rho : ℝ} (hRho : rho ∈ Ioo 0 1) {cap : ι → ℝ} (hCap : Tendsto cap l (𝓝 rho))
     {p : ι → (ℝ × ℝ) × (ℝ × ℝ)} (hp : ∀ᶠ i in l, p i ∈ cappedUnitDirections)
     (hLoc : Tendsto (fun i => ((p i).1,(p i).2.1+(p i).2.2)) l (𝓝 (((1 : ℝ),1),0)))

@@ -15,25 +15,16 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SaturatedMo
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit FixedCapWeakGap
-open private anchorScaleCoefficient anchorScaleCoefficient_pos leadingGap_pos from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
-open private antiDirection antiDirection_unit antiDirection_sum anchor_trial_exact
-  gapCoefficient gap_coefficient_at_zero radialCoefficient from
+
+open MovingCapWeakGap
+open private antiDirection antiDirection_unit antiDirection_sum anchor_trial_exact gapCoefficient gap_coefficient_at_zero from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
-open private pure_anchor_glb_image feasible_nonempty fixedCap_inner_hessian_nonneg
-  fixedCap_outer_hessian_nonneg hessian_add_weights from
+open private feasible_nonempty from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Localization
 open private scaled_infimum_of_recovery_and_local_lower quadratic_profile_minimum from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Profile
-open private halfGap from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
-open private moving_cap_regularized_gap_mixtures from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.Gap
-open private cap_radial_coefficient_limit moving_radial_identity moving_anchor_schur
-  moving_anchor_localization from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.Anchor
-open private movingTrial capMean capGap capBaseline cap_baseline_limit chart_limit
-  chart_of_two_depths sInf_sub_const from
+
+open private movingTrial sInf_sub_const from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 
 theorem fifth_root_balance {A b : ℝ} (hA : 0 < A) (hb : 0 < b) :
@@ -284,8 +275,8 @@ private theorem saturated_trial_limit {rho k : ℝ} (hr : rho ∈ Ioo 0 1) (hk :
   have hW : 0 ≤ W t := div_nonneg (sub_nonneg.mpr ((div_lt_one hct.1).mpr hsuper).le) ht.le
   have hRexact := moving_radial_identity hct.1 hr hRoot ht hm hx
   change (diagonalCurvature (cap t) (m t)-capBaseline rho (cap t))/t^2 =
-    radialCoefficient (cap t) rho (m t)*((1-m t)/t-W t)^2 -
-      radialCoefficient (cap t) rho (min 1 (rho/cap t))*(max 0 (-W t))^2 at hRexact
+    FixedCapWeakGap.radialCoefficient (cap t) rho (m t)*((1-m t)/t-W t)^2 -
+      FixedCapWeakGap.radialCoefficient (cap t) rho (min 1 (rho/cap t))*(max 0 (-W t))^2 at hRexact
   rw [hR, max_eq_left (neg_nonpos.mpr hW), zero_pow (by decide : (2 : ℕ) ≠ 0),
     mul_zero, sub_zero] at hRexact
   have hAexact := anchor_trial_exact hm hx hmg
@@ -303,7 +294,7 @@ private theorem saturated_trial_limit {rho k : ℝ} (hr : rho ∈ Ioo 0 1) (hk :
     nth_rw 1 [hGexact]
     field_simp [ht.ne']
   change gapCoefficient (cap t) (m t) (g t)*k^2+B t/k^3 +
-      radialCoefficient (cap t) rho (m t)*(max 0 (k-W t))^2 = _
+      FixedCapWeakGap.radialCoefficient (cap t) rho (m t)*(max 0 (k-W t))^2 = _
   rw [hSplit,hAexact,← hPexact,← hATexact,← hRexact]
   dsimp only [penalty]
   ring
