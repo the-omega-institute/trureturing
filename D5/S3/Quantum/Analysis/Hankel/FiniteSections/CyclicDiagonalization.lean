@@ -116,7 +116,8 @@ theorem cyclicCellCrossing_norm (T : TraceClass E) (m : ℕ) :
     ‖cyclicCellCrossing T N m‖ =
       ∑ j : ZMod N, ‖ZMod.stdAddChar (j*(m : ZMod N)) • T‖ := by
   let A := cyclicCellCrossing T N m
-  obtain ⟨hU, hnorm⟩ := unitary_traceNorm (cyclicCellFourier N) A.val (TraceClass.isTraceClass_coe A)
+  obtain ⟨hU, hnorm⟩ := isometricSandwich_traceNorm (cyclicCellFourier N).toLinearIsometry
+    A.val (TraceClass.isTraceClass_coe A)
   let B := cellDiagonal (fun j : ZMod N => ZMod.stdAddChar (j*(m : ZMod N)) • T)
   have heq : isometricSandwich (cyclicCellFourier N).toLinearIsometry A.val = B.val :=
     cyclicCellCrossing_fourier_diagonal N T m

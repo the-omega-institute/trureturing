@@ -48,7 +48,7 @@ private def cyclicSymbolTerm (m : ℕ) : TraceClass (Blocks (Fin N) (Cell ell)) 
 private def truncatedSymbolTerm (m : ℕ) : TraceClass (Blocks (Fin N) (Cell ell)) :=
   phasePair 1 (truncatedCellCrossing (forwardCellTrace ell (by linarith) m) N (m+1))
 
-theorem phaseSeries_comparison :
+private theorem phaseSeries_comparison :
     (Summable (fun m : ℕ => ‖cyclicSymbolTerm N ell he m‖)) ∧
     (Summable (fun m : ℕ => ‖truncatedSymbolTerm N ell he m‖)) ∧
     ‖(∑' m : ℕ, cyclicSymbolTerm N ell he m) -
@@ -124,7 +124,7 @@ private theorem phaseTerm_cyclic_fourier (m : ℕ) (x : Blocks (ZMod N) (Cell el
   unfold phasedCrossingPair
   rw [sample_phase_char, Nat.cast_add, Nat.cast_one]
 
-theorem cyclicPhaseSeries_traceNorm :
+private theorem cyclicPhaseSeries_traceNorm :
     ‖∑' m : ℕ, cyclicPhaseBlock N ell he m‖ =
       ∑ j : ZMod N, ‖finiteCellSymbol ell he (j.val * ((2*Real.pi)/N))‖ := by
   let X := Blocks (Fin N) (Cell ell)
@@ -161,7 +161,8 @@ theorem cyclicPhaseSeries_traceNorm :
       (ContinuousLinearMap.apply ℂ (Cell ell) (x j)).comp
         QuantumLogEnergy.operatorCLM
     exact (F.map_tsum hs).symm
-  obtain ⟨hU, hn⟩ := D5.S3.Quantum.Analysis.TraceClass.unitary_traceNorm U A.val (TraceClass.isTraceClass_coe A)
+  obtain ⟨hU, hn⟩ := isometricSandwich_traceNorm U.toLinearIsometry A.val
+    (TraceClass.isTraceClass_coe A)
   have h : ‖B‖ = ‖A‖ := (traceNorm_transport heq hU).symm.trans hn
   exact h.symm.trans (cellDiagonal_norm _)
 

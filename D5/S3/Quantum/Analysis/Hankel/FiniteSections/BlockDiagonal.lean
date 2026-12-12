@@ -79,7 +79,7 @@ def cellDiagonal (T : ι → TraceClass E) : TraceClass (Blocks ι E) :=
 
 theorem cellDiagonal_apply (T : ι → TraceClass E) (x : Blocks ι E) (i : ι) :
     (cellDiagonal T).val x i = (T i).val (x i) := by
-  let F := QuantumLogEnergy.operatorCLM (E := Blocks ι E)
+  let F := QuantumLogEnergy.operatorCLM (H := Blocks ι E)
   change coordinate i (F (cellDiagonal T) x) = (T i).val (coordinate i x)
   unfold cellDiagonal
   rw [map_sum, ContinuousLinearMap.sum_apply, map_sum]
