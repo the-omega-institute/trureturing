@@ -36,7 +36,7 @@ open private movingTrial capMean capGap capBaseline cap_baseline_limit chart_lim
   chart_of_two_depths sInf_sub_const from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 
-private theorem fifth_root_balance {A b : ℝ} (hA : 0 < A) (hb : 0 < b) :
+theorem fifth_root_balance {A b : ℝ} (hA : 0 < A) (hb : 0 < b) :
     let k := (3*b/(2*A)) ^ ((5 : ℝ)⁻¹)
     0 < k ∧ 3*b = 2*A*k^5 := by
   have hq : 0 < 3*b/(2*A) := by positivity

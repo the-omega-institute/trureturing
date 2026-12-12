@@ -26,10 +26,11 @@ open private sInf_sub_const from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open private anchorScaleCoefficient anchorScaleCoefficient_pos leadingGap_pos from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
-open private fifth_root_balance offset_cap_eventually_supercritical from
+open SaturatedMovingCapWeakGap (fifth_root_balance)
+open private offset_cap_eventually_supercritical from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SaturatedMovingCapWeakGap
 
-private noncomputable def centeredProfile (A b D w y : ℝ) :=
+noncomputable def centeredProfile (A b D w y : ℝ) :=
   A * y^2 + b / y^3 + D * ((max 0 (y-w))^2 - (max 0 (-w))^2)
 
 private theorem centered_radial_nonnegative {D w y : ℝ} (hD : 0 ≤ D) (hy : 0 ≤ y) :
