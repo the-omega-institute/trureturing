@@ -1,0 +1,61 @@
+name: Check the installed cache contract FILEMAP on four checkout states
+on:
+  push:
+    branches: ['integration-ci-cache-contracts-filemap-8477bda23f']
+permissions:
+  contents: read
+jobs:
+
+  cache-publication-contracts-replay:
+    name: Cache publication replay (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          sparse-checkout: .github/fixtures/installed-cache-facts-filemap
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: baec97749586a73d321023197146a83314049d56
+          fetch-depth: 2
+          path: host
+          persist-credentials: false
+      - name: Install the GNU timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          cache: false
+          env: false
+      - name: Exercise the original xUnit tests through the public Tools and component releases
+        working-directory: host
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_DIR: ${{ runner.temp }}/cache-contract-xunit
+          BASE_SHA: dd4a3fcb55b9e5ceecff046e3e05198f78d6da36
+          CANDIDATE_SHA: baec97749586a73d321023197146a83314049d56
+          PREVIOUS_SHA256: 0efb43362e29e2fc2fbf19cb23d8af7486f3a4a25ccddfa30a84385fe2f0abbb
+          ARCHIVE_SHA256: 608f2479a98dd372b2bb5381ef5908bf3d97f88397ddee4e6ee7aada52b9e2cc
+          RETIRED_PATHS: '["tools/tests/StrataLint.ScriptTests/Fixtures/cache_fixture.py", "tools/tests/StrataLint.ScriptTests/Fixtures/cache_publication_contract.py", "tools/tests/StrataLint.ScriptTests/Fixtures/cache_snapshot_contract.py", "tools/tests/StrataLint.ScriptTests/Fixtures/lean_input_contract.py", "tools/tests/StrataLint.ScriptTests/Fixtures/pr_cache_contract.py"]'
+        run: python3 -I -B ../controller/.github/fixtures/installed-cache-facts-filemap/hosted_pair_filemap.py
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cache-contract-xunit-${{ matrix.runner }}
+          path: ${{ runner.temp }}/cache-contract-xunit
+          if-no-files-found: error
