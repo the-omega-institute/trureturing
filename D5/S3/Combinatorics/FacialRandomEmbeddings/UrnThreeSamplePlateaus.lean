@@ -948,3 +948,33 @@ theorem three_intervening_plateaus :
 #print axioms three_intervening_plateaus
 
 end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus.FourPellRays
+
+namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
+
+/-- The literal three-sample chord slack of a row, after normalizing its mass. -/
+theorem normalized_chord_slack (n l j : ℚ) (hn : c₃ n ≠ 0)
+    (h : n-l ≠ 0) (h' : n-l+1 ≠ 0) (hs : slope n l ≠ 0) :
+    -eval (slope n l) (offset n l) (scaled n j) =
+      j*(j-l)*(j-l+1)*(n-1)*(n-2)/(6*(n-l)*(n-l+1)*(c₃ n)*slope n l) := by
+  have t := supporting_factor n l j h h'
+  unfold eval scaled
+  dsimp
+  field_simp [hn,hs,h,h'] at t ⊢
+  linarith only [t]
+
+/-- For laws matching the first two target coordinates, the third-count chord slack
+is exactly the loss in total variation relative to the supporting law. -/
+theorem exact_chord_tv_gap (S B : ℚ) (x y : Count3)
+    (hx : mass x=1) (hy : mass y=1)
+    (x₀ : x.p₀=target.p₀) (y₀ : y.p₀=target.p₀)
+    (x₁ : x.p₁=target.p₁) (y₁ : y.p₁=target.p₁)
+    (x₃ : 0≤x.p₃) (y₃ : 0≤y.p₃) (hs : 1<S) (hz : eval S B y=0) :
+    tv target x-tv target y = -eval S B x := by
+  rw [tv_match_first S B x hx x₀ x₁ x₃ hs,
+      tv_match_first S B y hy y₀ y₁ y₃ hs, hz]
+  ring
+
+#print axioms normalized_chord_slack
+#print axioms exact_chord_tv_gap
+
+end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
