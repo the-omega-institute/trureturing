@@ -16,6 +16,12 @@ motivation_gids:
 
 This dossier treats the tight pair $(30,6)$ subquestion. The host ranges over all finite abelian groups of order thirty with a symmetric, six-element connection set omitting zero. Proposition 4.11 identifies $D$ with the bipartite Kneser graph $H(5,2)$ by complementing the three-element subsets in the middle layers of the five-cube. [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Library note](../Library/CayleyGrowth/fokamsouopbitjoka2026deficiency.md)
 
+## Motivation
+
+In a putative embedding, the twenty cubic vertices send $20(6-3)=60$ edges to the ten omitted vertices, exhausting their $10\cdot 6=60$ incident edges. Lemma 6.1 uses this equality to make the two parts equitable. Each occupied vertex has three omitted neighbors, and each omitted vertex has all six neighbors in the occupied part. The centered indicator of the omitted set is therefore an adjacency eigenfunction with eigenvalue $-3$. [Lemma 6.1](https://arxiv.org/html/2611.38617v1#S6.Thmtheorem1)
+
+Cayley adjacency is diagonal in the character basis, so this equation restricts the nonzero-frequency Fourier coefficients of the omitted-set indicator to modes with eigenvalue $-3$. The finite-field calculation over $\mathbb{F}_{211}$ sharpens that restriction enough to force the ten omitted vertices to form a coset modulo three, exposing translation symmetry on the two occupied sheets. [Section 6](https://arxiv.org/html/2611.38617v1#S6) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.md)
+
 ## Gap
 
 Theorem 5.1 gives the order exclusion by SAT. Problem 2 asks for a structural exclusion. The degree-five branch at order thirty and the candidates at order thirty-one are separate questions. [Theorem 5.1](https://arxiv.org/html/2611.38617v1#S5.Thmtheorem1) · [Preregistration #43559](https://github.com/the-omega-institute/trureturing/issues/43559)
