@@ -10,7 +10,7 @@ internal sealed class FiveDeletionSupportedShellingDocument : IScribeDocumentDef
         LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/agarwalbasakdubeyghosh2026laddercuts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A finite tree of good vertex splits yields a pure shelling of the supported four-sets in a maximum-label block of the five-deletion ladder complex.",
+        "If the family of supported four-sets in a maximum-label block of the five-deletion ladder complex is nonempty and admits a finite tree of good vertex splits, then its complex has a pure shelling of rank four.",
         H("Shelling supported four-sets by vertex splits"),
         Blocks(
             Node("five-deletion-good-vertex-splits", "GoodVertexSplits",
