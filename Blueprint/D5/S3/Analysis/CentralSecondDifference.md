@@ -1,24 +1,10 @@
-# Central second differences
+# Central second differences of inverse powers
 
 ## Abstract
 
-A tent integral for the central second difference.
+The tent integral for the central second difference of an inverse power.
 
-**Theorem 1.1 (The central second difference is a tent integral).**
-
-Lean statement: `D5/S3/Analysis/CentralSecondDifference.eq_integral_tent`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analysis/CentralSecondDifference.eq_integral_tent` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Take a real function with a continuous second derivative on the closed stencil interval. Its central second difference equals the integral of that derivative times the tent weight. The tent is zero at the outer endpoints and equals the half-width at the center.
-
-Split the interval at the center and integrate by parts on both sides. The center terms involving the first derivative cancel.
-
-**Theorem 1.2 (An inverse power has a tent moment representation).**
+**Theorem 1.1 (An inverse power has a tent moment representation).**
 
 Lean statement: `D5/S3/Analysis/CentralSecondDifference.inverse_pow`
 
@@ -28,11 +14,11 @@ Lean statement: `D5/S3/Analysis/CentralSecondDifference.inverse_pow`
 
 *Commentary.*
 
-For a nonnegative integer n, twice differentiating the inverse power of degree n gives n times n plus one times the inverse power of degree n plus two. Assume the closed stencil interval lies on the positive half-line. Applying the tent identity gives the exact coefficient and includes zero width.
+For a nonnegative integer n, the second derivative of the inverse power of degree n is n(n+1) times the inverse power of degree n+2. On a centered interval with half-width h, the divided-difference tent identity gives the central difference as the weighted integral with weight h − |t−x|. The interval lies on the positive half-line and may have zero width.
 
-For a positive translated mass stencil, push the tent density times the inverse cube through the reciprocal map. Its moment of degree n minus one gives the normalized inverse-power difference for n at least one. [Radiation experiment](https://github.com/the-omega-institute/trureturing-experiments/blob/07f07870d214f84b1680f66f1a7b43f8a1aeb67a/experiments/quantum-geometry/radiation-out-vacuum/README.md)
+For a positive translated mass stencil of strength D, push the tent density times D and the inverse cube through the reciprocal map. Its moment of degree n−1 equals D times the central difference divided by n(n+1) for n at least one. [Radiation experiment](https://github.com/the-omega-institute/trureturing-experiments/blob/d26dde4e98d75aef73fa79b3ade855367103fb23/experiments/quantum-geometry/radiation-out-vacuum/README.md#translated-stencils-cancel-six-orders)
 
 ## References
 
-- Truth anchor: `D5/S3/Analysis/CentralSecondDifference.eq_integral_tent`
 - Truth anchor: `D5/S3/Analysis/CentralSecondDifference.inverse_pow`
+- Dependency: [D5/S3/Analytic/Interpolation/ConcaveKernelDividedDifference](../Analytic/Interpolation/ConcaveKernelDividedDifference.md)
