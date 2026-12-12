@@ -58,6 +58,6 @@ internal sealed class FokamSouopBitjokaDesarguesDocument : IScribeDocumentDefini
                     Seq(Call("Card", a), Sp, Eq, Sp, D(3, 0), Sp, Land, Sp,
                         Call("Card", s), Sp, Eq, Sp, D(6), Sp, Land, Sp,
                         Call("Admissible", s), Sp, Rightarrow, Sp,
-                        Call("IsEmpty", Call("IndEmb", F.Id("D"), Call("Cay", a, s))))));
+                        Call("IsEmpty", Call("IndEmb", F.Id("D"), Call("Cay", a, s)))))));
     }
 }

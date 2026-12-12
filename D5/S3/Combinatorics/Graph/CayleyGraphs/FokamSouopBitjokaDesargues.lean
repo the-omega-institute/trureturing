@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result; premises=D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.residue_table,D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.tenth_mode_counts
    digest: Structural exclusion of the Desargues graph at abelian Cayley order 30 and degree six. -/
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
