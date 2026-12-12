@@ -1,0 +1,17 @@
+# Source 99981c5f84b880ca5dff2890a003493bacdaaf50
+[tools."http:trureturing-generality"]
+version = "0.1.0-alpha.1.pr.310"
+bin = "trureturing-generality"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-generality".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/generality-v0.1.0-alpha.1.pr.310/trureturing-generality-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:4b660389a64bc6077dba56e3b058f5b37b60577ecd5816d859410e08f13e26cb"
+
+[tools."http:trureturing-generality".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/generality-v0.1.0-alpha.1.pr.310/trureturing-generality-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:79130e6b2239c9e96685956629ff03784c1ed007dd1b69ff68dd26085f76efb6"
+
+[tools."http:trureturing-generality".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/generality-v0.1.0-alpha.1.pr.310/trureturing-generality-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:018e6c2e7f98042746a23aa6ac7fd7f15dfb0c3047115d66ef79ff937bb26bfd"

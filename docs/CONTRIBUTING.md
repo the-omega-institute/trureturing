@@ -120,6 +120,8 @@ existing `Preregister: <exact target>` and `Research unit: <exact target>` title
 and the relevant research workflow's body fields.
 [Research workflow](../skills/autonomous-research/SKILL.md#3-preregister-probes-and-choose-one-unit)
 
+When preparing a research assignment, use the brief for the work being assigned. [Probe brief](probe-brief.md) · [Implementation brief](implementation-brief.md) · [Deposit brief](deposit-brief.md)
+
 Start with provenance and identify the affected path, declaration or workflow.
 For a bug, include the commit, environment, smallest reproducing command or input,
 expected behavior and observed output or exit code. For a mathematical mismatch,
@@ -324,7 +326,7 @@ git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
 
 ### Use a tools release in the host
 
-The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
+For a historical host with `Meta/tools-release.json`, run the pin utility from the corresponding Tools checkout. For an independent component, update its own release profile and check the caller and rollback on both host architectures.
 Run `make install-tools` before using `make -C tools`, a script under `tools/`,
 or Lake directly in `Reg/`. For an offline checkout, install a copy of the
 same release asset with `python3 .github/scripts/install-tools.py --archive /path/to/trureturing-tools.tar.gz`.
@@ -510,6 +512,34 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
+### Test the Configuration project
+
+Run the installed Configuration tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
+```
+
+### Test the Runtime project
+
+Run the installed Runtime tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+```
+
+### Test the FileMap project
+
+Run the installed suite from the repository root so its coverage test reads this checkout's `Meta/FILEMAP.toml` and included policies. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj
+```
+
+After changing the admission revision scanner, build the candidate CLI and run `mise -C Meta/judge-surface exec http:trureturing-judge-surface -- /usr/bin/env -C "$PWD" trureturing-judge-surface TREE` on that checkout. To inspect a separately installed candidate, append `--engine PATH/StrataLint.Engine.dll`. The command prints each finding and the number of judge-surface files it scanned.
+
+### Choose focused checks
+
 Use `make help` for host commands and `make tools-help` for the pinned tools
 command reference. The reference lists commands for a checkout of the tools
 repository. Choose focused checks while editing:
@@ -522,7 +552,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests` or `StrataLint.Engineering.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests` or `StrataLint.FileMap.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj

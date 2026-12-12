@@ -1,7 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -29,11 +28,29 @@ const shardedAdoption = process.env['INPUT_SHARDED-ADOPTION'] === 'true';
 const actionPath = dirname(fileURLToPath(import.meta.url));
 const targetArgs = targetsFile ? ['--targets-file', targetsFile] : targets.flatMap(target => ['--target', target]);
 const pythonTool = 'tools/scripts/worktree/lean_actions_shards.py';
-const preparationTool = 'tools/scripts/worktree/lean_pr_cache.py';
 const cacheWriteDenied = /cache write denied:|your cache is now read[ -]only/i;
 
-function preparationCommand(command, args) {
-  execFileSync('python3', ['-B', preparationTool, command, '--repository', workspace, ...args], { stdio: 'inherit' });
+function installedPreparation(operation, args) {
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', operation, workspace, ...args], { stdio: 'inherit' });
+}
+
+function shardIdentity() {
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    'trureturing-compiler-cache', 'actions-shard-identity', workspace, state], { encoding: 'utf8' });
+  return JSON.parse(output);
+}
+
+function restoreCommand(command, extra) {
+  const profile = join(workspace, 'Meta/actions-shard-restore');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-cache', 'actions-shard-' + command, workspace, state, ...extra], {
+    encoding: 'utf8', maxBuffer: 40 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'],
+  }).trimEnd().split('\n');
+  for (const line of output.slice(0, -1)) console.log(line);
+  return JSON.parse(output.at(-1));
 }
 
 function python(command, extra = []) {
@@ -217,7 +234,7 @@ async function visibleMaterial(prefixes, index, cacheVersion) {
 
 async function restorePayloads(cache, cacheVersion, prefixes, index, preparation) {
   const started = performance.now();
-  const needed = python('restore-plan', ['--index', index, ...targetArgs]);
+  const needed = restoreCommand('restore-plan', ['--index', index, ...targetArgs]);
   const digests = [...new Set(Object.values(needed))];
   const bundled = new Set(preparation
     ? await readdir(join(preparation, 'shards')).catch(error => {
@@ -267,7 +284,7 @@ async function restorePayloads(cache, cacheVersion, prefixes, index, preparation
     const installArgs = ['--index', index, ...targetArgs];
     if (preparation) installArgs.push('--preparation', preparation);
     if (requireComplete || preparation) installArgs.push('--require-complete');
-    const result = python('install', installArgs);
+    const result = restoreCommand('install', installArgs);
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({
       operation, requested: digests.length, remote: remote.length, downloaded: downloaded.size,
       restored: result.available, missing: result.missing.length,
@@ -287,7 +304,7 @@ async function restore(cache, cacheVersion, identity) {
   }
   const prefix = identity.legacy_prefix && matched.startsWith(identity.legacy_prefix) ? identity.legacy_prefix : identity.prefix;
   if (operation === 'lookup') {
-    const entries = python('restore-plan', ['--index', indexPath]);
+    const entries = restoreCommand('restore-plan', ['--index', indexPath]);
     const digests = [...new Set(Object.values(entries))];
     const present = digests.filter(await visibleMaterial([prefix], indexPath, cacheVersion)).length;
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({ operation, requested: digests.length, visible: present }));
@@ -326,16 +343,16 @@ function matches(entries, key, version) {
 
 async function packPreparation(directory) {
   if (!anchor) throw new Error('sharded preparation requires a pinned history anchor');
-  const args = ['--directory', directory, '--anchor', anchor];
+  const args = ['--anchor', anchor];
   try {
     const { cache, cacheVersion } = await loadCacheClient();
-    if (await fetchIndex(cache, cacheVersion, python('identity'), true)) {
+    if (await fetchIndex(cache, cacheVersion, shardIdentity(), true)) {
       args.push('--previous-index', indexPath);
     }
   } catch (error) {
     console.log('LEAN_ACTIONS_SHARDS prior layout unavailable: ' + error.message);
   }
-  preparationCommand('pack', args);
+  installedPreparation('pack-preparation', [directory, ...args]);
 }
 
 async function digestFile(path) {
@@ -1085,25 +1102,6 @@ async function main() {
   if (['generation-get', 'generation-put', 'compiler-receipts-put'].includes(operation)) {
     return generationIndex(process.argv[3], process.argv[4]);
   }
-  if (['latest-seed', 'restore-seed', 'migrate-seed'].includes(operation)) {
-    const io = { ...await loadCacheClient(), visibleEntries, restoreIndex, payloadPath, indexPath, digestFile, paced };
-    const directory = join(process.env.RUNNER_TEMP, 'lean-generation-base');
-    if (operation === 'migrate-seed') return migrateSeed(io, directory);
-    if (operation === 'latest-seed') requirePublisher();
-    const seed = await latestSeed(io, directory, operation === 'latest-seed');
-    if (!seed) {
-      if (operation === 'latest-seed') throw new Error('no complete protected dev seed found');
-      console.log('LEAN_GENERATION_SEED no complete seed available');
-      return;
-    }
-    if (operation === 'latest-seed') {
-      await setOutputs({ key: seed.key, producer: seed.commit });
-      return;
-    }
-    const selected = join(directory, 'selected.json');
-    if (selectSeed(join(directory, 'index.json'), selected)) await restorePayloads(io.cache, io.cacheVersion, [seed.prefix], selected);
-    return;
-  }
   if (operation === 'save') requirePublisher();
   if (operation === 'save-continuation' && state === 'resume') return saveContinuation();
   if (resumeAfterAttempt && (operation !== 'restore' || state !== 'resume' || !/^(0|[1-9][0-9]*)$/.test(resumeAfterAttempt))) {
@@ -1115,7 +1113,7 @@ async function main() {
   if (operation === 'adopt-preparation') {
     const args = shardedAdoption ? ['--cache-action', process.execPath, fileURLToPath(import.meta.url)] : [];
     if (process.env['INPUT_REQUIRE-PR-OPT-IN'] === 'true') args.push('--require-pr-opt-in');
-    preparationCommand('adopt', args);
+    installedPreparation('adopt-preparation', args);
     return;
   }
   if (operation === 'pack-preparation') {
@@ -1125,7 +1123,7 @@ async function main() {
   if (operation === 'restore-preparation') {
     const directory = process.argv[3];
     const { cache, cacheVersion } = await loadCacheClient();
-    const identity = python('identity');
+    const identity = shardIdentity();
     const prefixes = [identity.prefix, identity.legacy_prefix].filter(Boolean);
     const result = await restorePayloads(cache, cacheVersion, prefixes, join(directory, 'project.json'), directory);
     if (!result.complete) process.exitCode = 3;
@@ -1136,7 +1134,7 @@ async function main() {
   }
   if (operation === 'save' && !anchor) throw new Error('Actions cache writes require a pinned history anchor');
   const { cache, cacheVersion, packageFile } = await loadCacheClient();
-  const identity = python('identity');
+  const identity = shardIdentity();
   await mkdir(stage, { recursive: true });
   if (operation === 'save') await save(cache, cacheVersion, identity, packageFile);
   else await restore(cache, cacheVersion, identity);
