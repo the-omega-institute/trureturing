@@ -646,6 +646,12 @@ For the time-zero massive scalar field on a line, a compact null set retains onl
 
 For a fixed normal encoding of a d-dimensional logical shell, the limiting optimal entanglement fidelity is at most 1/d for the massive scalar and equals 1/d² for the current. The limits use decreasing intersections of vacuum retained algebras. Request #2007 gives the free-field proofs and the formalization target.
 
+## Sharp coherent energy at a Cantor cutoff
+
+In the vacuum chiral current, fix the angular rotation generator and a Weyl commutator of principal phase θ. The infimum of the two coherent excitation energies is 2π|θ|/s when the smearing derivatives are supported in an open set of angular length s. Periodic Fourier analysis on the compressed circle gives the bound, and smooth circular paths approach it at the same phase. For ordinary smearing support in separated intervals, use the length of the longest interval. This increases the cost by 2ⁿ at binary Cantor stage n.
+
+For prescribed limiting smearings, bounded energy times the stage length is possible exactly when both limiting derivatives have square-integrable densities against the equal-weight Cantor measure. The optimal normalized cost is proportional to the sum of the squared density norms. Request #2008 gives both optimizations and the formalization targets.
+
 ## Sharp local entropy order for products of free fermion primaries
 
 Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy law for a vacuum and a primary on an interval of fraction x>1/2. For a tensor product of m independent single-fermion primaries, restrict each species to normalized bands of its added mode at modular frequencies in [j,j+1). At large j, the vacuum occupation is comparable to e^(−2πj) and the added mode weight is comparable to e^(−2π(1−x)j).
