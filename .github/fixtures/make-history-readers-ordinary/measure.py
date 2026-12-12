@@ -37,11 +37,27 @@ def prepare_native_portion(out, row, plan):
     shutil.copyfile(source/'delta.tar.zst',packed)
     (dest/'checkpoint.json').write_text(json.dumps(old))
     start=monotonic()
+    imports=['D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingLowGapComparison', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapDerivative']
+    assert targets[949]=='Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapCurvature'
+    def local_imports(module):
+        from pathlib import Path
+        text=Path(module.replace('.','/')+'.lean').read_text()
+        return [l.split()[1] for l in text.splitlines() if l.startswith('import D5.')]
+    assert local_imports(targets[949])==[targets[949][4:]]
+    assert local_imports(targets[949][4:])==imports
+    offset=0
+    assert old.get('completed_imports',[])==imports[:offset]
+    completed=imports[:offset]
     steps=[]
     size=1
     while state<len(targets) and monotonic()-start<3*3600:
         stop=min(len(targets),state+size)
-        selected=targets[state:stop]
+        dependency=state==949 and len(completed)<len(imports)
+        if dependency:
+            stop=state
+            selected=[imports[len(completed)]]
+        else:
+            selected=targets[state:stop]
         name='LEAN_TARGETS='+' '.join(sorted(selected))
         env=os.environ|dict(FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
         start_step = monotonic()
@@ -83,14 +99,17 @@ def prepare_native_portion(out, row, plan):
             break
         # Aim for a ten-minute batch and grow by at most a factor of two.
         size = max(1, min(32, size*2, int(len(selected)*600/max(1,elapsed))))
+        if dependency:
+            completed.append(selected[0])
+            size=1
         after=inventory()
         paths=(inherited & after.keys())|{n for n,value in after.items() if value!=before.get(n)}
         removed=(original_removed | (before.keys()-after.keys()))-after.keys()
         next_archive=tmp/'native-next.tar.zst'
         write_delta(next_archive,paths)
         digest=disk_digest(next_archive)
-        steps.append(dict(start=state,end=stop,roots=hashlib.sha256(json.dumps(selected,separators=(',',':')).encode()).hexdigest()))
-        record=dict(identity=identity,target=row['revision'],source=expected['source'],cursor=stop,prior_cursor=expected['cursor'],
+        steps.append(dict(start=state,end=stop,dependency=dependency,roots=hashlib.sha256(json.dumps(selected,separators=(',',':')).encode()).hexdigest()))
+        record=dict(identity=identity,completed_imports=completed,target=row['revision'],source=expected['source'],cursor=stop,prior_cursor=expected['cursor'],
                     steps=steps,files=sorted(paths),removed=sorted(removed),sha256=digest,
                     controller=os.environ['GITHUB_SHA'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'])
         next_record=tmp/'native-next.json'
@@ -99,7 +118,7 @@ def prepare_native_portion(out, row, plan):
         next_archive.replace(packed)
         next_record.replace(dest/'checkpoint.json')
         state=stop
-        (out/'native-status.json').write_text(json.dumps({k:record[k] for k in ('cursor','run','controller','steps','sha256')}))
+        (out/'native-status.json').write_text(json.dumps({k:record[k] for k in ('cursor','run','controller','steps','sha256','completed_imports')}))
         print('Darwin native preparation finished',state,'of',len(targets),'roots;',len(paths),'members',flush=True)
     assert steps, 'no additional native roots finished'
     raise SystemExit(0)
