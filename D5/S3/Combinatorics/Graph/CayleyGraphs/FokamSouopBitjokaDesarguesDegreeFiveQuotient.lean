@@ -452,7 +452,7 @@ private theorem missing_degree_sum (J : Finset Pair) :
       (missingNeighbors J u).card = (J.bipartiteAbove inc u).card := by
     apply card_bij (fun v hv => pair u v (mem_missingNeighbors.mp hv).choose)
     · intro v hv
-      exact mem_bipartiteAbove.mpr ⟨(mem_missingNeighbors.mp hv).choose_spec,
+      exact (mem_bipartiteAbove inc).mpr ⟨(mem_missingNeighbors.mp hv).choose_spec,
         by simp [inc, pair]⟩
     · intro v hv w hw he
       have hvu := (mem_missingNeighbors.mp hv).choose
@@ -460,13 +460,15 @@ private theorem missing_degree_sum (J : Finset Pair) :
       have hm : v ∈ ({u, w} : Finset (Fin 5)) := he' ▸ (by simp)
       simpa [hvu.symm] using hm
     · intro p hp
-      obtain ⟨hpJ, hu⟩ := mem_bipartiteAbove.mp hp
-      obtain ⟨v, w, hne, hp⟩ := card_eq_two.mp p.property
-      have hu' : u = v ∨ u = w := by simpa [inc, hp] using hu
-      rcases hu' with rfl | rfl
-      · have he : pair v w hne = p := Subtype.ext hp.symm
+      obtain ⟨hpJ, hu⟩ := (mem_bipartiteAbove inc).mp hp
+      obtain ⟨v, w, hne, hpair⟩ := card_eq_two.mp p.property
+      have hu' : u = v ∨ u = w := by simpa [inc, hpair] using hu
+      rcases hu' with h | h
+      · subst u
+        have he : pair v w hne = p := Subtype.ext hpair.symm
         exact ⟨w, mem_missingNeighbors.mpr ⟨hne, he ▸ hpJ⟩, he⟩
-      · have he : pair w v hne.symm = p := Subtype.ext (by rw [hp]; exact pair_comm _ _)
+      · subst u
+        have he : pair w v hne.symm = p := Subtype.ext (by rw [hpair]; exact pair_comm _ _)
         exact ⟨v, mem_missingNeighbors.mpr ⟨hne.symm, he ▸ hpJ⟩, he⟩
   have ends (p : Pair) : (univ.bipartiteBelow inc p).card = 2 := by
     have he : univ.bipartiteBelow inc p = p.val := by ext u; simp [inc]
@@ -554,7 +556,7 @@ private theorem missing_triangle {J : Finset Pair} (hJ : J.card = 5) {a : Fin 5}
     exact card_le_card (filter_subset_filter _ (subset_univ _))
   have hn : (J.filter fun p => a ∉ p.val).Nonempty := by
     apply card_pos.mp
-    have := filter_card_add_filter_neg_card_eq_card (s := J) (p := fun p : Pair => a ∈ p.val)
+    have := card_filter_add_card_filter_not (s := J) (fun p : Pair => a ∈ p.val)
     omega
   obtain ⟨p, hp⟩ := hn
   obtain ⟨hpJ, hpa⟩ := mem_filter.mp hp
@@ -596,7 +598,7 @@ private theorem missing_two_neighbors {J : Finset Pair} {a b c : Fin 5}
     (hab : missingAdj J a b) (hac : missingAdj J a c) :
     missingNeighbors J a = {b, c} := by
   apply (eq_of_subset_of_card_le ?_ ?_).symm
-  · simp [mem_missingNeighbors, hab, hac]
+  · simp [insert_subset_iff, mem_missingNeighbors, hab, hac]
   · simp [hdeg, hbc]
 
 private theorem missing_next {J : Finset Pair} {a b : Fin 5}
@@ -644,8 +646,8 @@ private theorem missing_cycle {J : Finset Pair} (hJ : J.card = 5)
         intro z hz
         simp only [haN, mem_insert, mem_singleton] at hz
         rcases hz with rfl | rfl
-        · simp [hbN]
-        · simp [hcN])
+        · simp [hbN, insert_subset_iff]
+        · simp [hcN, insert_subset_iff])
     have hcard := congrArg Finset.card h
     simp [hab.choose, hca.symm, hbc.choose] at hcard
   obtain ⟨e, hec, hde⟩ := missing_next (hdeg d) (missingAdj_symm hcd)
@@ -659,12 +661,12 @@ private theorem missing_cycle {J : Finset Pair} (hJ : J.card = 5)
     have haN := missing_two_neighbors (hdeg a) hdb.symm hab (missingAdj_symm hde)
     have hdN := missing_two_neighbors (hdeg d) hca (missingAdj_symm hcd) hde
     have h := missing_cover hcommon (S := {a, b, c, d}) (a := a) (by simp)
-      (by simp [haN]) (by
+      (by simp [haN, insert_subset_iff]) (by
         intro z hz
         simp only [haN, mem_insert, mem_singleton] at hz
         rcases hz with rfl | rfl
-        · simp [hbN]
-        · simp [hdN])
+        · simp [hbN, insert_subset_iff]
+        · simp [hdN, insert_subset_iff])
     have hcard := congrArg Finset.card h
     simp [hab.choose, hca.symm, hda.symm, hbc.choose, hdb.symm, hcd.choose] at hcard
   have hall : ({a, b, c, d, e} : Finset (Fin 5)) = univ := by
@@ -693,8 +695,8 @@ private theorem missing_cycle {J : Finset Pair} (hJ : J.card = 5)
   have hinj : Function.Injective label := by
     intro i j h
     fin_cases i <;> fin_cases j <;>
-      simp_all [label, hab.choose, hab.choose.symm, hca, hca.symm, hda, hda.symm,
-        hbc.choose, hbc.choose.symm, hdb, hdb.symm, hcd.choose, hcd.choose.symm]
+      simp_all [label, hab.choose, hab.choose.symm, hca.symm, hda.symm,
+        hbc.choose, hbc.choose.symm, hdb.symm, hcd.choose, hcd.choose.symm]
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair label Fin.castSucc hinj (Fin.castSucc_injective _)
   have ha : σ a = 0 := hσ 0
   have hb : σ b = 1 := hσ 1
@@ -732,7 +734,8 @@ private theorem missing_forms {J : Finset Pair} (hJ : J.card = 5)
   · obtain ⟨u, hu⟩ := hleaf
     obtain ⟨a, ha⟩ := missing_leaf_hub hcommon hu
     exact Or.inr (missing_triangle hJ ha)
-  · exact Or.inl (missing_cycle hJ hcommon (fun u hu => hleaf ⟨u, hu⟩ |> False.elim))
+  · exact Or.inl (missing_cycle hJ hcommon
+      (missing_degree_two hJ hcommon (fun u hu => hleaf ⟨u, hu⟩)))
 
 /-- An edge in the normal form has a present left pair and an omitted point
 adjacent in the missing-pair graph to both its left endpoints. -/
@@ -752,6 +755,78 @@ private theorem triangle_pair_check :
       (fun e f => edgeCommon e f % 2 = 0 ∧
         (e.1 = pair 3 4 (by decide) → edgeCommon e f = 2)) e := by
   decide +kernel
+
+private def relabelEdge (σ : Equiv.Perm (Fin 5)) : Edge ≃ Edge :=
+  (relabelPair σ).prodCongr (relabelPair σ)
+
+private theorem relabel_adj (σ : Equiv.Perm (Fin 5)) (p q : Pair) :
+    petersen.Adj (relabelPair σ p) (relabelPair σ q) ↔ petersen.Adj p q := by
+  change Disjoint (p.val.map σ.toEmbedding) (q.val.map σ.toEmbedding) ↔ Disjoint p.val q.val
+  exact disjoint_map σ.toEmbedding
+
+private theorem relabel_sheetCommon (σ : Equiv.Perm (Fin 5)) (p q : Pair) :
+    sheetCommon (relabelPair σ p) (relabelPair σ q) = sheetCommon p q := by
+  symm
+  unfold sheetCommon
+  apply card_equiv (relabelPair σ)
+  intro z
+  simp [relabel_adj]
+
+private theorem relabel_edgeCommon (σ : Equiv.Perm (Fin 5)) (e f : Edge) :
+    edgeCommon (relabelEdge σ e) (relabelEdge σ f) = edgeCommon e f := by
+  simp [edgeCommon, relabelEdge, relabel_sheetCommon]
+
+private theorem relabel_mem_formEdges {M : Finset Edge} (hedge : M ⊆ edges)
+    (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f)
+    {σ : Equiv.Perm (Fin 5)} {J : Finset Pair}
+    (hσ : (missingLeft M).map (relabelPair σ).toEmbedding = J) {e : Edge} (he : e ∈ M) :
+    relabelEdge σ e ∈ formEdges J := by
+  rw [← hσ]
+  refine mem_filter.mpr ⟨?_, ?_, ?_⟩
+  · exact mem_filter.mpr ⟨mem_univ _, (relabel_adj σ _ _).mpr (mem_filter.mp (hedge he)).2⟩
+  · intro hm
+    have hm' : e.1 ∈ missingLeft M := (mem_map' (relabelPair σ).toEmbedding).mp hm
+    exact (mem_sdiff.mp hm').2 (mem_image_of_mem Prod.fst he)
+  · obtain ⟨u, v, _, hleft⟩ := card_eq_two.mp e.1.property
+    obtain ⟨w, hw, huw, hvw⟩ := omitted_point hedge hcross he hleft
+    refine ⟨σ w, ?_, ?_⟩
+    · change σ w ∉ e.2.val.map σ.toEmbedding
+      exact fun h => hw ((mem_map' σ.toEmbedding).mp h)
+    · intro x hx
+      change x ∈ e.1.val.map σ.toEmbedding at hx
+      obtain ⟨y, hy, rfl⟩ := mem_map.mp hx
+      simp only [hleft, mem_insert, mem_singleton] at hy
+      rcases hy with rfl | rfl
+      · exact relabel_missingAdj σ huw
+      · exact relabel_missingAdj σ hvw
+
+private theorem matching_type_of_five {M : Finset Edge} (hM : M.card = 5)
+    (hedge : M ⊆ edges) (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
+    matchingType M := by
+  rcases missing_forms (missingLeft_card hM hedge hcross) (missingLeft_common hedge hcross) with
+    ⟨σ, hσ⟩ | ⟨σ, hσ⟩
+  · left
+    intro e he f hf hne
+    have h := cycle_pair_check _ (relabel_mem_formEdges hedge hcross hσ he)
+      _ (relabel_mem_formEdges hedge hcross hσ hf) ((relabelEdge σ).injective.ne hne)
+    simpa only [relabel_edgeCommon] using h
+  · have hcounts {e f : Edge} (he : e ∈ M) (hf : f ∈ M) (hne : e ≠ f) :=
+      triangle_pair_check _ (relabel_mem_formEdges hedge hcross hσ he)
+        _ (relabel_mem_formEdges hedge hcross hσ hf) ((relabelEdge σ).injective.ne hne)
+    right
+    refine ⟨fun e he f hf hne => ?_, ?_⟩
+    · simpa only [relabel_edgeCommon] using (hcounts he hf hne).1
+    · let p := pair 3 4 (by decide)
+      have hp : p ∉ trianglePairs := by decide
+      have hpre : (relabelPair σ).symm p ∈ M.image Prod.fst := by
+        by_contra hn
+        apply hp
+        rw [← hσ, mem_map_equiv]
+        exact mem_sdiff.mpr ⟨mem_univ _, hn⟩
+      obtain ⟨e, he, hleft⟩ := mem_image.mp hpre
+      have hep : (relabelEdge σ e).1 = p := (relabelPair σ).eq_symm_apply.mp hleft
+      refine ⟨e, he, fun f hf hne => ?_⟩
+      simpa only [relabel_edgeCommon] using (hcounts he hf hne).2 hep
 
 set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
