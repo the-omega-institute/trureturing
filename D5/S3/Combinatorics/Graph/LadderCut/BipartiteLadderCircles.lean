@@ -9,7 +9,8 @@
 /-
 admission_basis: open-problem-resolution
 proof_shape: content
-Preregistration and escape audit: https://github.com/the-omega-institute/trureturing/issues/43565
+Preregistration: https://github.com/the-omega-institute/trureturing/issues/43565
+Unfinished escape audit: https://github.com/the-omega-institute/trureturing/issues/43580
 Source: https://arxiv.org/html/2612.16996v1#S9.SS2
 -/
 

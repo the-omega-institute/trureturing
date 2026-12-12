@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderRows
    generality: G
-   mirror-B: none(waiver:formal-unit-only)
+   mirror-B: D5/B/S3/Combinatorics/Graph/LadderCut/BipartiteLadderRows
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -58,7 +58,7 @@ private theorem rowLabel_involution (i : Fin n) (b : Bool) :
   by_cases h : i.val % 2 = 0 <;> simp [rowLabel, h]
 
 /-- Change from bipartition color to physical rail row. -/
-def rowLabels (n : ℕ) : Vertex n ≃ Vertex n where
+private def rowLabels (n : ℕ) : Vertex n ≃ Vertex n where
   toFun v := (v.1, rowLabel v.1 v.2)
   invFun v := (v.1, rowLabel v.1 v.2)
   left_inv v := Prod.ext rfl (rowLabel_involution v.1 v.2)

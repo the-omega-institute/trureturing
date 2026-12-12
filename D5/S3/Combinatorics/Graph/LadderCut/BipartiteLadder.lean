@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadder
    generality: G
-   mirror-B: none(waiver:formal-unit-only)
+   mirror-B: D5/B/S3/Combinatorics/Graph/LadderCut/BipartiteLadder
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -36,7 +36,7 @@ def prev (i : Fin n) : Fin n := i - 1
 @[simp] theorem next_prev (i : Fin n) : next (prev i) = i := by
   simp [next, prev]
 
-@[simp] theorem prev_next (i : Fin n) : prev (next i) = i := by
+@[simp] private theorem prev_next (i : Fin n) : prev (next i) = i := by
   simp [next, prev]
 
 theorem next_index (i : Fin n) :
@@ -111,7 +111,7 @@ theorem apex_notMem (hn : 3 ≤ n) (v : Vertex n) : (v.1, !v.2) ∉ railPair v :
   simp [railPair, (prev_ne (by omega : 2 ≤ n) v.1).symm,
     (next_ne (by omega : 2 ≤ n) v.1).symm]
 
-theorem triangle_card (hn : 3 ≤ n) (v : Vertex n) : (triangle v).card = 3 := by
+private theorem triangle_card (hn : 3 ≤ n) (v : Vertex n) : (triangle v).card = 3 := by
   have h : (prev v.1, !v.2) ∉ ({(next v.1, !v.2)} : Finset (Vertex n)) := by
     simp [prev_ne_next hn v.1]
   unfold triangle
@@ -139,7 +139,7 @@ def neighborhoodComplex (n : ℕ) [NeZero n] : PreAbstractSimplicialComplex (Ver
     rintro s ⟨hs, v, hsv⟩
     exact ⟨hs, fun _ hts ht => ⟨ht, v, hts.trans hsv⟩⟩
 
-theorem neighborhood_le_cut (hn : 3 ≤ n) : neighborhoodComplex n ≤ cutComplex n := by
+private theorem neighborhood_le_cut (hn : 3 ≤ n) : neighborhoodComplex n ≤ cutComplex n := by
   classical
   rintro s ⟨hs, v, hsv⟩
   have hv : v ∉ triangle v := fun h => (graph n).loopless.irrefl v (mem_triangle.mp h)

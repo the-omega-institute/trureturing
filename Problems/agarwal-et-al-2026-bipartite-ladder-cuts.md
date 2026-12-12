@@ -50,12 +50,24 @@ sequence with the original vertex labels, the cyclic interval homeomorphism,
 and their composition on the geometric realization in physical rail-row
 coordinates. The theorem assumes n ≥ 5 and the seam parity.
 
-The dependent-family audit recovers the full quantified theorem with a
-witness-valued readout. Its output is constant on each target-point fiber,
-which Lean checks violates observational dependence. Registration requires a
-source-bound template for evaluation of the maps or homotopies in the
-existential witness, with a lawful source selection for that observation.
-[Issue #43565](https://github.com/the-omega-institute/trureturing/issues/43565)
+`BipartiteLadder` proves the equality with the neighborhood complex used
+to start `collapseToCycles`. Its adjacency and neighbor lemmas also
+support the free-edge proof and the physical-row and realization bridges.
+`BipartiteLadderRows` supplies the physical graph isomorphism used by
+`result` and preservation of cut-face membership used by the coordinate
+homeomorphism. `BipartiteLadderCollapse` gives the labeled free-pair
+sequence consumed by `result` and the successor edges consumed by
+`cyclesHomeomorph`. Its return-time and orbit statements describe the
+retained labels, and its count theorem identifies all (2n) lower faces
+by their rail-neighbor pairs.
+
+The §3.9 audit is unfinished. Lean proves that the witness-valued readout
+is constant as the target point varies with the source parameters fixed.
+The main theorem needs a lawful source selection and an enrolled
+observation of a map or homotopy in the existential witness, with
+point dependence and a bridge to the entire quantified statement.
+The linked issue identifies the missing evidence for the supporting
+theorems as well. [Escape audit #43580](https://github.com/the-omega-institute/trureturing/issues/43580)
 
 ## Triage
 
@@ -66,5 +78,4 @@ settlement.
 ## ASSUMED-UNVERIFIED
 
 The literature scope is limited to the source version and the search recorded
-in the issue. Independent mirror and proof-shape review remains pending for
-this local implementation. [Issue #43565](https://github.com/the-omega-institute/trureturing/issues/43565)
+in the preregistration. [Issue #43565](https://github.com/the-omega-institute/trureturing/issues/43565)

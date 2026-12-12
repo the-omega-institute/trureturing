@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCollapse
    generality: G
-   mirror-B: none(waiver:formal-unit-only)
+   mirror-B: D5/B/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCollapse
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

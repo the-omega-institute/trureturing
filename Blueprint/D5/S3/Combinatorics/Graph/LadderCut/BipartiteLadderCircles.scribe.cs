@@ -8,7 +8,7 @@ internal sealed class BipartiteLadderCirclesDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCircles.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/agarwalbasakdubeyghosh2026laddercuts");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/agarwalbasakdubeyghosh2026laddercuts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The bipartite codimension-three ladder cut complex has the homotopy type of two circles.",

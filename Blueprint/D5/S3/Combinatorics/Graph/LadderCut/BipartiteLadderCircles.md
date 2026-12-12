@@ -42,3 +42,5 @@ Each neighborhood triangle has a free edge joining its two rail neighbors. Remov
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCircles.cyclesHomeomorph`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCircles.result`
+- Dependency: [D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderCollapse](BipartiteLadderCollapse.md)
+- Dependency: [D5/S3/Combinatorics/Graph/LadderCut/BipartiteLadderRows](BipartiteLadderRows.md)
