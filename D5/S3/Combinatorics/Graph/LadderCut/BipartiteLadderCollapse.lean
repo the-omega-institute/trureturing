@@ -15,6 +15,8 @@ set_option autoImplicit false
 
 namespace BipartiteLadder
 
+open Fin.NatCast
+
 open D5.S3.Geometry.FiniteElementaryCollapse (CollapsePair)
 open D5.S3.Geometry.FiniteRelativeSimplicialCollapse (Sequence)
 
@@ -92,21 +94,74 @@ private theorem filtered_empty :
   change (s ∈ neighborhoodComplex n ∧ ∀ v ∈ (∅ : Finset (Vertex n)), ¬ railPair v ⊆ s) ↔ _
   simp
 
-private noncomputable def collapseSeen (hn : 5 ≤ n) (seen : Finset (Vertex n)) :
-    Sequence (neighborhoodComplex n) (filtered n seen) := by
+private theorem collapseSeen (hn : 5 ≤ n) (seen : Finset (Vertex n)) :
+    ∃ S : Sequence (neighborhoodComplex n) (filtered n seen),
+      S.pairs.length = seen.card ∧
+      (S.pairs.map CollapsePair.lower).toFinset = seen.image railPair := by
   classical
-  apply Classical.choice
   induction seen using Finset.induction_on with
-  | empty => exact ⟨(Sequence.refl _).cast rfl filtered_empty.symm⟩
+  | empty =>
+    refine ⟨(Sequence.refl _).cast rfl filtered_empty.symm, ?_⟩
+    simp [Sequence.pairs]
   | insert v seen hv ih =>
-    obtain ⟨S⟩ := ih
+    obtain ⟨S, hlen, hfaces⟩ := ih
     let P := freePair hn seen v hv
-    exact ⟨S.append ((Sequence.step P (Sequence.refl P.retained)).cast rfl
-      (retained_eq hn seen v hv))⟩
+    let ha : P.ambient = filtered n seen := rfl
+    let step := (Sequence.step P (Sequence.refl P.retained)).cast ha (retained_eq hn seen v hv)
+    have hstep : step.pairs = [P] :=
+      Sequence.pairs_cast (Sequence.step P (Sequence.refl P.retained)) ha _
+    refine ⟨S.append step, ?_, ?_⟩
+    · rw [Sequence.pairs_append_length, hstep, hlen, Finset.card_insert_of_notMem hv]
+      rfl
+    · rw [Sequence.pairs_append, hstep, List.map_append, List.toFinset_append, hfaces]
+      change seen.image railPair ∪ ([railPair v] : List (Finset (Vertex n))).toFinset =
+        (insert v seen).image railPair
+      rw [Finset.image_insert, List.toFinset_cons, List.toFinset_nil, Finset.insert_empty,
+        Finset.union_comm, Finset.singleton_union]
+
+/-- The rail step followed by the rung step, in bipartition coordinates. -/
+def cycleNext (v : Vertex n) : Vertex n :=
+  (next v.1, v.2)
 
 /-- An edge of a labeled cycle. The two colors distinguish its two copies. -/
 def cyclePair (v : Vertex n) : Finset (Vertex n) :=
-  {v, (next v.1, v.2)}
+  {v, cycleNext v}
+
+open scoped Function in
+private theorem cycleNext_iterate (v : Vertex n) (k : ℕ) :
+    cycleNext^[k] v = (v.1 + (Nat.cast k : Fin n), v.2) := by
+  induction k with
+  | zero => simp
+  | succ k ih => simp [Function.iterate_succ_apply', ih, cycleNext, next, Nat.cast_succ, add_assoc]
+
+open scoped Function in
+/-- The first positive return of either labeled cycle is exactly its column count. -/
+theorem cycle_return_iff (v : Vertex n) (k : ℕ) :
+    cycleNext^[k] v = v ↔ n ∣ k := by
+  rw [cycleNext_iterate]
+  constructor
+  · intro h
+    have hcol : v.1 + (Nat.cast k : Fin n) = v.1 := congrArg Prod.fst h
+    exact Fin.natCast_eq_zero.mp (add_left_cancel (hcol.trans (add_zero v.1).symm))
+  · intro h
+    exact Prod.ext (by rw [Fin.natCast_eq_zero.mpr h, add_zero]) rfl
+
+/-- The labels visited by one turn of the cycle are exactly its color class. -/
+def orbitLabels (v : Vertex n) : Fin n ≃ {w : Vertex n // w.2 = v.2} where
+  toFun j := ⟨(v.1 + j, v.2), rfl⟩
+  invFun w := w.val.1 - v.1
+  left_inv j := by simp [add_comm v.1 j]
+  right_inv w := by
+    apply Subtype.ext
+    exact Prod.ext (by simp [add_comm v.1]) w.property.symm
+
+open scoped Function in
+theorem orbitLabels_eq_iterate (v : Vertex n) (j : Fin n) :
+    (orbitLabels v j).val = cycleNext^[j.val] v := by
+  rw [cycleNext_iterate]
+  have hj : (Nat.cast j.val : Fin n) = j := Fin.cast_val_eq_self j
+  rw [hj]
+  rfl
 
 /-- Two labeled cycle complexes with no mixed-color faces. -/
 def cycles (n : ℕ) [NeZero n] : PreAbstractSimplicialComplex (Vertex n) where
@@ -119,7 +174,8 @@ private theorem lower_not_subset_right (hn : 5 ≤ n) (v : Vertex n) :
     ¬ railPair v ⊆ cyclePair (v.1, !v.2) := by
   intro h
   have hr := h (Finset.mem_insert_self (prev v.1, !v.2) {(next v.1, !v.2)})
-  simp [cyclePair, prev_ne (by omega : 2 ≤ n) v.1, prev_ne_next (by omega : 3 ≤ n) v.1] at hr
+  simp [cyclePair, cycleNext, prev_ne (by omega : 2 ≤ n) v.1,
+    prev_ne_next (by omega : 3 ≤ n) v.1] at hr
 
 private theorem final_eq_cycles (hn : 5 ≤ n) :
     filtered n (Finset.univ : Finset (Vertex n)) = cycles n := by
@@ -142,13 +198,13 @@ private theorem final_eq_cycles (hn : 5 ≤ n) :
     · refine ⟨(prev v.1, !v.2), fun a ha' => ?_⟩
       have hw := hsub ha'
       simp only [triangle, railPair, Finset.mem_insert, Finset.mem_singleton] at hw
-      simp only [cyclePair, next_prev, Finset.mem_insert, Finset.mem_singleton]
+      simp only [cyclePair, cycleNext, next_prev, Finset.mem_insert, Finset.mem_singleton]
       exact (hw.elim Or.inl fun hw => Or.inr (hw.resolve_right fun eq => h (eq ▸ ha'))).symm
   · rintro ⟨hs, ⟨i, b⟩, hsub⟩
     let v : Vertex n := (i, !b)
     have htri : cyclePair (i, b) ⊆ triangle v := by
       intro a ha
-      simp only [cyclePair, Finset.mem_insert, Finset.mem_singleton] at ha
+      simp only [cyclePair, cycleNext, Finset.mem_insert, Finset.mem_singleton] at ha
       rcases ha with rfl | rfl <;> simp [triangle, railPair, v]
     refine ⟨⟨hs, v, hsub.trans htri⟩, ?_⟩
     intro w _ h
@@ -157,9 +213,25 @@ private theorem final_eq_cycles (hn : 5 ≤ n) :
     apply lower_not_subset_right hn v
     simpa [v] using h.trans hsub
 
+private theorem collapse_certificate (hn : 5 ≤ n) :
+    ∃ S : Sequence (cutComplex n) (cycles n),
+      S.pairs.length = 2 * n ∧
+      (S.pairs.map CollapsePair.lower).toFinset = Finset.univ.image railPair := by
+  obtain ⟨S, hlen, hfaces⟩ := collapseSeen hn (Finset.univ : Finset (Vertex n))
+  refine ⟨S.cast (cut_eq_neighborhood hn).symm (final_eq_cycles hn), ?_, ?_⟩
+  · simpa [Fintype.card_prod, Nat.mul_comm] using hlen
+  · simpa using hfaces
+
 /-- The elementary collapses delete the rail-neighbor edge of each original
 triangle and end at the two cycles on the actual labels. -/
 noncomputable def collapseToCycles (hn : 5 ≤ n) : Sequence (cutComplex n) (cycles n) :=
-  (collapseSeen hn Finset.univ).cast (cut_eq_neighborhood hn).symm (final_eq_cycles hn)
+  Classical.choose (collapse_certificate hn)
+
+/-- The sequence removes all the prescribed lower faces in exactly `2n` steps. -/
+theorem collapseToCycles_pairs (hn : 5 ≤ n) :
+    (collapseToCycles hn).pairs.length = 2 * n ∧
+    ((collapseToCycles hn).pairs.map CollapsePair.lower).toFinset =
+      Finset.univ.image railPair :=
+  Classical.choose_spec (collapse_certificate hn)
 
 end BipartiteLadder

@@ -67,7 +67,7 @@ private theorem edgeCoord_right (hn : 5 ≤ n) (b : Bool) (p : LinkSectorPoint n
 
 private theorem edgeCoord_zero (b : Bool) (p : LinkSectorPoint n) {v : Vertex n}
     (hv : v ∉ cyclePair (p.1, b)) : edgeCoord b p v = 0 := by
-  simp only [cyclePair, Finset.mem_insert, Finset.mem_singleton, not_or] at hv
+  simp only [cyclePair, cycleNext, Finset.mem_insert, Finset.mem_singleton, not_or] at hv
   simp [edgeCoord, hv.1, hv.2]
 
 private theorem cyclePair_mem (v : Vertex n) : cyclePair v ∈ cycles n :=
@@ -144,7 +144,7 @@ private theorem normalized_edgePoint_eq (hn : 5 ≤ n) {b c : Bool} {p q : LinkS
     have hh := (coord (j, c)).symm
     rw [edgeCoord_left, edgeCoord_zero b ⟨i, t⟩ hmiss] at hh
     exact (ne_of_gt (sub_pos.mpr hq)) hh
-  simp only [cyclePair, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hi hj
+  simp only [cyclePair, cycleNext, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hi hj
   have hbc : b = c := hi.elim And.right And.right
   subst c
   have hij : i = j := by
@@ -205,7 +205,7 @@ private theorem sumPoint_surjective (hn : 5 ≤ n) : Function.Surjective (sumPoi
     · by_cases hr : v = (next i, b)
       · subst v
         rw [edgeCoord_right hn]
-      · have hm : v ∉ cyclePair (i, b) := by simp [cyclePair, hl, hr]
+      · have hm : v ∉ cyclePair (i, b) := by simp [cyclePair, cycleNext, hl, hr]
         rw [edgeCoord_zero b ⟨i, t⟩ hm, zeroOutside _ hm]
   cases b
   · exact ⟨Sum.inl (Quot.mk _ ⟨i, t⟩), he⟩
