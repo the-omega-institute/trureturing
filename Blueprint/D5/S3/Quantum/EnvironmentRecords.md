@@ -640,6 +640,12 @@ The compression theorem reduces the upper bound to a fully connected recovery we
 
 The Chakraborty et al. Library entry gives the proof of Conjecture 4.8 and the analytic assumptions for the interval entropy. The optimal retained length at fixed geometry has order m^(1−1/d), where d=log(2)/log(1+√2). The small-length disk rule gives an additive lower bound on the sum of the d-th powers of the leaf lengths, and the symmetric construction attains the resulting exponent. Request #1984 records the formalization target.
 
+## Free-field limits of Cantor recovery
+
+For the time-zero massive scalar field on a line, a compact null set retains only field smearings in H^(−1/2). The Weyl algebra of these smearings is abelian, and positive Hausdorff dimension gives a nonconstant field observable. The vacuum chiral U(1) current on a circle has scalar outer algebra on a compact null set. At positive Hausdorff dimension its open-complement commutant contains a noncommuting pair of Weyl operators.
+
+For a fixed normal encoding of a d-dimensional logical shell, the limiting optimal entanglement fidelity is at most 1/d for the massive scalar and equals 1/d² for the current. The limits use decreasing intersections of vacuum retained algebras. Request #2007 gives the free-field proofs and the formalization target.
+
 ## Sharp local entropy order for products of free fermion primaries
 
 Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy law for a vacuum and a primary on an interval of fraction x>1/2. For a tensor product of m independent single-fermion primaries, restrict each species to normalized bands of its added mode at modular frequencies in [j,j+1). At large j, the vacuum occupation is comparable to e^(−2πj) and the added mode weight is comparable to e^(−2π(1−x)j).

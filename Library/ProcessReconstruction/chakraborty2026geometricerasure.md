@@ -67,3 +67,35 @@ Fix circumference and temperature, let \(\ell=C-L_1\), and put \(d=\log 2/\log(1
 For any allowed split \((u,x,v)\) of length \(L\), Proposition C.2 permits shrinking the lengths by a common factor tending to zero. The limiting disk inequality is \(uv\ge Lx\). Write \(U=u/L\), \(V=v/L\), and \(f(U)=(1-U)/(1+U)\). Then \(V\ge f(U)\). To show \(U^d+f(U)^d\ge 1\), the involution \(f\) reduces the domain to \(0\le U\le r=\sqrt 2-1\). The endpoint values are both one. In the interior the sign of the derivative is the sign of \(R(U)-1\), where \(R(U)=(U/f(U))^{d-1}(1+U)^2/2\). The logarithmic derivative of \(R\) has numerator \((d-1)+2dU-(d+1)U^2\) over the positive denominator \(U(1-U^2)\). The numerator is negative at zero and positive at \(r\) since \(d>3/4>1/\sqrt 2\). Its unique zero on \((0,r)\) therefore separates a decreasing branch of \(R\) from an increasing one. Because \(R(0^+)=+\infty\) and \(R(r)=1\), the derivative of \(U^d+f(U)^d\) changes sign only from positive to negative in the interior. This proves the endpoint minimum.
 
 It follows that \(u^d+v^d\ge L^d\) at every split. For leaf lengths \(a_j\), induction and concavity give \(\ell^d\le\sum_j a_j^d\le m^{1-d}(\sum_j a_j)^d\). The symmetric construction of Appendix B.2 gives a matching upper bound along powers of two. Adding short gaps extends that bound to every gap budget. The full equality in Conjecture 4.8 transfers the rate to unrestricted geometric erasure. [Proposition C.2 and Appendix B.2](https://arxiv.org/html/2612.15638v1)
+
+
+## Quantum recovery on a limiting Cantor set
+
+Section 5.7 asks whether the microscopic state remains recoverable from
+the observables surviving countably many erasures. For a fixed finite
+logical shell and a common normal encoding, the optimum of a continuous
+logical channel loss on the decreasing intersection equals the limit of
+the stage optima. [Decoder compactness](https://github.com/the-omega-institute/trureturing-requests/issues/1981)
+
+In the vacuum massive scalar field on a spatial line, the intersection
+of the local one-particle spaces over neighborhoods of a compact null
+set consists of its supported \(H^{-1/2}\) field smearings. The
+\(H^{1/2}\) momentum smearings vanish. The Weyl lattice identity gives
+an abelian retained algebra. At positive Hausdorff dimension a
+Frostman measure has finite logarithmic energy and supplies a
+nonconstant field observable.
+
+For the vacuum chiral \(U(1)\) current, the outer retained algebra of
+a compact null set is scalar. In \(H^{1/2}(S^1)\) modulo constants,
+the representatives in the intersection are constant outside every
+neighborhood and hence almost everywhere on the circle. For positive
+Hausdorff dimension, primitives of signed Frostman measures on four
+ordered pieces of the set give a symplectic pair commuting with every
+complement-localized observable. The commutant of the open complement
+is therefore noncommutative in this model.
+
+With a compatible fixed normal encoding of a \(d\)-dimensional
+logical shell, the limiting entanglement fidelity is at most
+\(1/d\) in the massive scalar model and equals \(1/d^2\) in the
+current model. These bounds apply to recovery from the outer retained
+algebra. [Source, §5.7](https://arxiv.org/html/2612.15638v1#S5.SS7) · [Free-field proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/2007) · [Weyl lattices](https://doi.org/10.1063/1.1703912)
