@@ -470,4 +470,325 @@ private theorem actual_rows_traceNorm_sq {r : ℝ} (hr : 0 < r)
   rw [← eq]
   exact cauchy_centered_rows_traceNorm_sq rows hrows q p₁ hr.le
 
+open scoped Topology
+
+private def weight (x : ℝ) : ℝ := (1 + x ^ 2)⁻¹
+
+private def squarePrimitive (x : ℝ) : ℝ := (Real.arctan x + x * weight x) / 2
+private def mixedPrimitive (x : ℝ) : ℝ := (weight x - 1) / 2
+
+private theorem hasDerivAt_weight (x : ℝ) :
+    HasDerivAt weight (-(2 * x) * weight x ^ 2) x := by
+  have hx : (1 + x ^ 2 : ℝ) ≠ 0 := by positivity
+  have h := ((hasDerivAt_const x (1 : ℝ)).add ((hasDerivAt_id x).pow 2)).inv hx
+  convert h using 1
+  all_goals try rfl
+  simp [weight, inv_pow]
+  ring
+
+private theorem hasDerivAt_squarePrimitive (x : ℝ) :
+    HasDerivAt squarePrimitive (weight x ^ 2) x := by
+  have h := ((Real.hasDerivAt_arctan x).add
+    ((hasDerivAt_id x).mul (hasDerivAt_weight x))).div_const 2
+  convert h using 1
+  all_goals try rfl
+  simp only [weight, id_eq, one_mul]
+  field_simp
+  ring
+
+private theorem hasDerivAt_mixedPrimitive (x : ℝ) :
+    HasDerivAt mixedPrimitive (-x * weight x ^ 2) x := by
+  convert ((hasDerivAt_weight x).sub_const 1).div_const 2 using 1
+  · funext y
+    unfold mixedPrimitive
+    ring
+  · ring
+
+private theorem squarePrimitive_trig (x : ℝ) :
+    squarePrimitive x = (Real.arctan x + Real.sin (Real.arctan x) *
+      Real.cos (Real.arctan x)) / 2 := by
+  rw [squarePrimitive, Real.sin_arctan, Real.cos_arctan, div_mul_div_comm, mul_one,
+    ← sq, Real.sq_sqrt (by positivity)]
+  simp only [weight, div_eq_mul_inv]
+
+private theorem mixedPrimitive_trig (x : ℝ) :
+    mixedPrimitive x = -Real.sin (Real.arctan x) ^ 2 / 2 := by
+  rw [mixedPrimitive, Real.sin_arctan, div_pow, Real.sq_sqrt (by positivity), weight]
+  field_simp
+  ring
+
+private theorem cauchy_moment_primitives {J : Set ℝ} {θ : ℝ}
+    (hJ : (∃ s : ℝ, 0 ≤ s ∧ J = Ioo 0 s ∧ θ = Real.arctan s) ∨
+      (J = Ioi 0 ∧ θ = Real.pi / 2)) :
+    (∫ y in J, weight y) = θ ∧
+    (∫ y in J, weight y ^ 2) = (θ + Real.sin θ * Real.cos θ) / 2 ∧
+    (∫ y in J, -y * weight y ^ 2) = -Real.sin θ ^ 2 / 2 := by
+  have hw : Continuous weight := continuous_iff_continuousAt.mpr fun x => (hasDerivAt_weight x).continuousAt
+  have hsq : Continuous (fun x => weight x ^ 2) := hw.pow 2
+  have hm : Continuous (fun x => -x * weight x ^ 2) := continuous_id.neg.mul hsq
+  have hsq₀ : squarePrimitive 0 = 0 := by simp [squarePrimitive, weight]
+  have hm₀ : mixedPrimitive 0 = 0 := by norm_num [mixedPrimitive, weight]
+  rcases hJ with ⟨s, hs, rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · refine ⟨?_, ?_, ?_⟩
+    all_goals rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hs]
+    · rw [show weight = (fun x : ℝ => (1 + x ^ 2)⁻¹) from rfl,
+        integral_inv_one_add_sq, Real.arctan_zero, sub_zero]
+    · rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_squarePrimitive x)
+        (hsq.intervalIntegrable _ _), hsq₀, sub_zero, squarePrimitive_trig]
+    · rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_mixedPrimitive x)
+        (hm.intervalIntegrable _ _), hm₀, sub_zero, mixedPrimitive_trig]
+  · have hθ := Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds
+    have hsin := (Real.continuous_sin.continuousAt.tendsto).comp hθ
+    have hcos := (Real.continuous_cos.continuousAt.tendsto).comp hθ
+    have hsqt : Tendsto squarePrimitive atTop
+        (𝓝 ((Real.pi / 2 + Real.sin (Real.pi / 2) * Real.cos (Real.pi / 2)) / 2)) := by
+      exact ((hθ.add (hsin.mul hcos)).div_const 2).congr fun x => (squarePrimitive_trig x).symm
+    have hmt : Tendsto mixedPrimitive atTop (𝓝 (-Real.sin (Real.pi / 2) ^ 2 / 2)) := by
+      exact (((hsin.pow 2).neg).div_const 2).congr fun x => (mixedPrimitive_trig x).symm
+    refine ⟨?_, ?_, ?_⟩
+    · rw [show weight = (fun x : ℝ => (1 + x ^ 2)⁻¹) from rfl,
+        integral_Ioi_inv_one_add_sq, Real.arctan_zero, sub_zero]
+    · rw [integral_Ioi_of_hasDerivAt_of_nonneg' (fun x _ => hasDerivAt_squarePrimitive x)
+        (fun x _ => sq_nonneg (weight x)) hsqt, hsq₀, sub_zero]
+    · rw [integral_Ioi_of_hasDerivAt_of_nonpos' (fun x _ => hasDerivAt_mixedPrimitive x)
+        (fun x hx => mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (le_of_lt hx)) (sq_nonneg _))
+        hmt, hm₀, sub_zero]
+
+private theorem rank_two_linearization {r a k b : ℝ}
+    (hr : 0 ≤ r) (hr₁ : r ≤ 1 / 2) (ha : 0 ≤ a)
+    (hk : |k| ≤ 1 / 2) (hb : 0 ≤ b) (hb₁ : b ≤ 1 / 3)
+    (hsq : a ^ 2 = 1 + r * k + r ^ 2 * b) :
+    |a - 1 - r * (k / 2)| ≤ r ^ 2 := by
+  have hδ : |a ^ 2 - 1| ≤ 2 / 3 * r := by
+    rw [show a ^ 2 - 1 = r * k + r ^ 2 * b by linarith only [hsq]]
+    calc
+      _ ≤ |r * k| + |r ^ 2 * b| := abs_add_le _ _
+      _ ≤ r * (1 / 2) + r ^ 2 * (1 / 3) := by
+        rw [abs_mul, abs_of_nonneg hr, abs_of_nonneg (mul_nonneg (sq_nonneg r) hb)]
+        exact add_le_add (mul_le_mul_of_nonneg_left hk hr)
+          (mul_le_mul_of_nonneg_left hb₁ (sq_nonneg r))
+      _ ≤ _ := by nlinarith only [mul_nonneg hr (sub_nonneg.mpr hr₁)]
+  have hlin : |a - 1| ≤ 2 / 3 * r := by
+    calc
+      _ ≤ |a ^ 2 - 1| := by
+        rw [show a ^ 2 - 1 = (a - 1) * (a + 1) by ring, abs_mul,
+          abs_of_nonneg (by linarith only [ha] : 0 ≤ a + 1)]
+        exact le_mul_of_one_le_right (abs_nonneg _) (by linarith only [ha])
+      _ ≤ _ := hδ
+  have herr : (a - 1) ^ 2 ≤ (2 / 3 * r) ^ 2 := by
+    rw [← sq_abs (a - 1)]
+    exact pow_le_pow_left₀ (abs_nonneg _) hlin _
+  have hidentity : a - 1 - r * (k / 2) = (r ^ 2 * b - (a - 1) ^ 2) / 2 := by
+    nlinarith only [hsq]
+  rw [hidentity]
+  apply abs_le.mpr
+  constructor <;> nlinarith only [herr, sq_nonneg r, sq_nonneg (a - 1),
+    mul_nonneg (sq_nonneg r) hb, mul_le_mul_of_nonneg_left hb₁ (sq_nonneg r)]
+
+private theorem cauchy_inverse_parts (y : ℝ) :
+    ((denom 1 0 y)⁻¹).re = weight y ∧
+      ((denom 1 0 y)⁻¹).im = y * weight y ∧
+      ‖(denom 1 0 y)⁻¹‖ ^ 2 = weight y := by
+  have hsq : Complex.normSq (denom 1 0 y) = 1 + y ^ 2 := by
+    simp [Complex.normSq_apply, denom, Complex.sub_re, Complex.sub_im,
+      Complex.mul_re, Complex.mul_im, pow_two]
+  constructor
+  · rw [Complex.inv_re, hsq]
+    simp [weight, denom, Complex.sub_re, Complex.mul_re]
+  constructor
+  · rw [Complex.inv_im, hsq]
+    simp [weight, denom, Complex.sub_im, Complex.mul_im,
+      div_eq_mul_inv]
+  · rw [Complex.sq_norm, map_inv₀, hsq, weight]
+
+private theorem cauchy_input_moments {J : Set ℝ} {θ : ℝ}
+    (hJ : (∃ s : ℝ, 0 ≤ s ∧ J = Ioo 0 s ∧ θ = Real.arctan s) ∨
+      (J = Ioi 0 ∧ θ = Real.pi / 2))
+    (hq : MemLp (inputFactor J) 2 vol)
+    (hp : MemLp (fun y => inputFactor J y * (denom 1 0 y)⁻¹) 2 vol) :
+    let q := hq.star.toLp _
+    let p := (-Complex.I) • hp.star.toLp _
+    ‖q‖ ^ 2 = θ ∧ ‖p‖ ^ 2 = (θ + Real.sin θ * Real.cos θ) / 2 ∧
+      (⟪q, p⟫_ℂ).re = -Real.sin θ ^ 2 / 2 ∧ (⟪q, p⟫_ℂ).im = -‖p‖ ^ 2 := by
+  obtain ⟨hB, hD, hZ⟩ := cauchy_moment_primitives hJ
+  have hm : MeasurableSet J := by
+    rcases hJ with ⟨s, _, rfl, _⟩ | ⟨rfl, _⟩
+    · exact measurableSet_Ioo
+    · exact measurableSet_Ioi
+  let b : ℝ → ℂ := fun y => (denom 1 0 y)⁻¹
+  let k : ℝ → ℂ := fun y => inputFactor J y * b y
+  let z : ℝ → ℂ := fun y => (-Complex.I) * (inputFactor J y * star (k y))
+  have hzi : Integrable z vol := (hq.integrable_mul hp.star).const_mul _
+  have hqpoint (y : ℝ) : ‖inputFactor J y‖ ^ 2 = J.indicator weight y := by
+    by_cases hy : y ∈ J
+    · simpa only [inputFactor, indicator_of_mem hy] using (cauchy_inverse_parts y).2.2
+    · simp [inputFactor, hy]
+  have hppoint (y : ℝ) : ‖k y‖ ^ 2 = J.indicator (fun y => weight y ^ 2) y := by
+    by_cases hy : y ∈ J
+    · rw [show k y = inputFactor J y * (denom 1 0 y)⁻¹ from rfl, norm_mul, mul_pow,
+        hqpoint, (cauchy_inverse_parts y).2.2, indicator_of_mem hy, indicator_of_mem hy, pow_two]
+    · simp [k, inputFactor, hy]
+  have hzpoint (y : ℝ) : z y = J.indicator (fun y =>
+      (((-y * weight y ^ 2) : ℝ) : ℂ) - Complex.I * (↑(weight y ^ 2) : ℂ)) y := by
+    by_cases hy : y ∈ J
+    · obtain ⟨hbr, hbi, hbn⟩ := cauchy_inverse_parts y
+      change (b y).re = _ at hbr
+      change (b y).im = _ at hbi
+      have hc : b y * star (b y) = (weight y : ℂ) := by
+        change b y * starRingEnd ℂ (b y) = _
+        rw [Complex.mul_conj, ← Complex.sq_norm]
+        exact_mod_cast hbn
+      have hzz : z y = (-Complex.I) * ((weight y : ℂ) * star (b y)) := by
+        simp only [z, k, inputFactor, indicator_of_mem hy, ← show b y = (denom 1 0 y)⁻¹ from rfl,
+          star_mul]
+        rw [← mul_assoc (b y), hc]
+      rw [hzz, indicator_of_mem hy]
+      apply Complex.ext <;>
+        simp only [Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
+          Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+          Complex.ofReal_im, Complex.star_def, Complex.conj_re, Complex.conj_im, hbr, hbi] <;> ring
+    · simp [z, k, inputFactor, hy]
+  dsimp only
+  have hqn : ‖hq.star.toLp _‖ ^ 2 = θ := by
+    rw [KernelSections.section_norm vol hq]
+    simp_rw [hqpoint]
+    rwa [integral_indicator hm]
+  have hpn : ‖(-Complex.I) • hp.star.toLp _‖ ^ 2 =
+      (θ + Real.sin θ * Real.cos θ) / 2 := by
+    rw [norm_smul, norm_neg, Complex.norm_I, one_mul, KernelSections.section_norm vol hp]
+    change (∫ y, ‖k y‖ ^ 2) = _
+    simp_rw [hppoint]
+    rwa [integral_indicator hm]
+  have hin : ⟪hq.star.toLp _, (-Complex.I) • hp.star.toLp _⟫_ℂ = ∫ y, z y := by
+    rw [inner_smul_right, KernelSections.section_inner vol hq]
+    change (-Complex.I) * (∫ y, inputFactor J y * (hp.star.toLp _) y) = _
+    rw [← integral_const_mul (-Complex.I)]
+    apply integral_congr_ae
+    filter_upwards [hp.star.coeFn_toLp] with y hy
+    change (-Complex.I) * (inputFactor J y * (hp.star.toLp _) y) = _
+    rw [hy]
+    rfl
+  refine ⟨hqn, hpn, ?_, ?_⟩
+  · rw [hin]
+    change RCLike.re (∫ y, z y) = _
+    rw [← integral_re hzi, ← hZ, ← integral_indicator hm]
+    apply integral_congr_ae
+    refine .of_forall fun y => ?_
+    change (z y).re = _
+    rw [hzpoint]
+    by_cases hy : y ∈ J <;>
+      simp [hy, Complex.sub_re, Complex.mul_re, -Complex.ofReal_pow]
+  · rw [hin, hpn, ← hD]
+    change RCLike.im (∫ y, z y) = _
+    rw [← integral_im hzi, ← integral_neg, ← integral_indicator hm]
+    apply integral_congr_ae
+    refine .of_forall fun y => ?_
+    change (z y).im = _
+    rw [hzpoint]
+    by_cases hy : y ∈ J <;>
+      simp [hy, Complex.sub_im, Complex.mul_im, -Complex.ofReal_pow]
+
+private theorem cauchy_gram_discriminant (θ : ℝ) (Z : ℂ)
+    (hre : Z.re = -Real.sin θ ^ 2 / 2)
+    (him : Z.im = -((θ + Real.sin θ * Real.cos θ) / 2)) :
+    θ * ((θ + Real.sin θ * Real.cos θ) / 2) - ‖Z‖ ^ 2 =
+      (θ ^ 2 - Real.sin θ ^ 2) / 4 := by
+  rw [Complex.sq_norm, Complex.normSq_apply, hre, him]
+  linear_combination -(Real.sin θ ^ 2 / 4) * Real.sin_sq_add_cos_sq θ
+
+/-- For a positive thin width at most one half, the full trace norm of the normalized
+Cauchy corner has a uniform first relative correction in both longer-side regimes. -/
+theorem cauchy_corner_thin_correction (r : ℝ) (J : Set ℝ) (θ : ℝ)
+    (hr : 0 < r) (hr₁ : r ≤ 1 / 2)
+    (hJ : (∃ s : ℝ, r ≤ s ∧ J = Ioo 0 s ∧ θ = Real.arctan s) ∨
+      (J = Ioi 0 ∧ θ = Real.pi / 2)) :
+    ∃ (hK : MemLp (tailKernel 1 r J) 2 volPair)
+      (hT : IsTraceClass (integralKernelOp vol (tailKernel 1 r J) hK)),
+      |traceNorm (integralKernelOp vol (tailKernel 1 r J) hK) hT /
+          Real.sqrt (r * θ) - 1 -
+          r * ((-Real.sin θ ^ 2 + Real.sqrt ((θ ^ 2 - Real.sin θ ^ 2) / 3)) / (4 * θ))|
+        ≤ 4 * r ^ 2 := by
+  have hdata : MeasurableSet J ∧ J ⊆ Ioi 0 ∧ 0 < θ ∧ θ ≤ Real.pi / 2 ∧
+      ((∃ s : ℝ, 0 ≤ s ∧ J = Ioo 0 s ∧ θ = Real.arctan s) ∨
+        (J = Ioi 0 ∧ θ = Real.pi / 2)) := by
+    rcases hJ with ⟨s, hrs, rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact ⟨measurableSet_Ioo, fun _ h => h.1, Real.arctan_pos.mpr (hr.trans_le hrs),
+        (Real.arctan_lt_pi_div_two s).le, Or.inl ⟨s, hr.le.trans hrs, rfl, rfl⟩⟩
+    · exact ⟨measurableSet_Ioi, Subset.rfl, by positivity, le_rfl, Or.inr ⟨rfl, rfl⟩⟩
+  obtain ⟨hm, hsub, hθ, hθ₁, hend⟩ := hdata
+  obtain ⟨hK, hT, hu, hw, hq, hp, hrem⟩ := thin_rank_two_remainder hr.le
+    (hr₁.trans_lt (by norm_num)) hm hsub (cauchy_moment_primitives hend).1
+  let q := hq.star.toLp _
+  let p := hp.star.toLp _
+  let F := rankOneTrace (hu.toLp _) q + rankOneTrace (hw.toLp _) p
+  let d := (θ + Real.sin θ * Real.cos θ) / 2
+  let x := Real.sin θ ^ 2
+  let k := (-x + Real.sqrt ((θ ^ 2 - x) / 3)) / (2 * θ)
+  let scale := Real.sqrt (r * θ)
+  have hscale : 0 < scale := Real.sqrt_pos.2 (mul_pos hr hθ)
+  have hscale₂ : scale ^ 2 = r * θ := Real.sq_sqrt (mul_nonneg hr.le hθ.le)
+  obtain ⟨hB, hD, hZre, hZim⟩ := cauchy_input_moments hend hq hp
+  have hnorm := actual_rows_traceNorm_sq hr hu hw q p
+  change ‖F‖ ^ 2 = _ at hnorm
+  rw [hB, hZre, hD, cauchy_gram_discriminant θ _ hZre (hZim.trans (congrArg Neg.neg hD))] at hnorm
+  have hsqrt :
+      Real.sqrt (r ^ 4 / 12 * ((θ ^ 2 - x) / 4)) =
+        r ^ 2 / 4 * Real.sqrt ((θ ^ 2 - x) / 3) := by
+    rw [show r ^ 4 / 12 * ((θ ^ 2 - x) / 4) =
+        (r ^ 2 / 4) ^ 2 * ((θ ^ 2 - x) / 3) by ring,
+      Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
+  have hF : (‖F‖ / scale) ^ 2 = 1 + r * k + r ^ 2 * (d / (3 * θ)) := by
+    rw [div_pow, hscale₂, hnorm, hsqrt]
+    dsimp [k, x, d]
+    field_simp [hr.ne', hθ.ne'] <;> ring
+  have hsin : 0 ≤ Real.sin θ :=
+    Real.sin_nonneg_of_nonneg_of_le_pi hθ.le
+      (hθ₁.trans (by linarith only [Real.pi_pos]))
+  have hsθ : Real.sin θ ≤ θ := (Real.sin_lt hθ).le
+  have hd : 0 ≤ d := by
+    change 0 ≤ (θ + Real.sin θ * Real.cos θ) / 2
+    rw [← hD]
+    exact sq_nonneg _
+  have hd₁ : d ≤ θ := by
+    have hc := mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hsin
+    dsimp [d]
+    linarith only [hc, hsθ]
+  have hx : x ≤ θ := by
+    dsimp [x]
+    exact (pow_two (Real.sin θ) ▸
+      (mul_le_mul_of_nonneg_left (Real.sin_le_one θ) hsin)).trans (by simpa using hsθ)
+  have hs : Real.sqrt ((θ ^ 2 - x) / 3) ≤ θ := by
+    exact Real.sqrt_le_iff.mpr ⟨hθ.le, by nlinarith only [sq_nonneg θ, sq_nonneg (Real.sin θ)]⟩
+  have hk : |k| ≤ 1 / 2 := by
+    rw [abs_le]
+    constructor
+    · apply (le_div_iff₀ (by positivity : 0 < 2 * θ)).2
+      linarith only [hx, Real.sqrt_nonneg ((θ ^ 2 - x) / 3)]
+    · apply (div_le_iff₀ (by positivity : 0 < 2 * θ)).2
+      linarith only [hs, sq_nonneg (Real.sin θ)]
+  have hlin := rank_two_linearization hr.le hr₁
+    (div_nonneg (norm_nonneg F) hscale.le) hk (div_nonneg hd (by positivity))
+    ((div_le_iff₀ (by positivity : 0 < 3 * θ)).2 (by linarith only [hd₁])) hF
+  let T := TraceClass.ofOperator (integralKernelOp vol (tailKernel 1 r J) hK) hT
+  have hdiff : |‖T‖ / scale - ‖F‖ / scale| ≤ 2 * r ^ 2 := by
+    rw [← sub_div, abs_div, abs_of_pos hscale]
+    apply (div_le_iff₀ hscale).2
+    refine (abs_norm_sub_norm_le T F).trans (hrem.trans ?_)
+    have hroot : 1 ≤ Real.sqrt 3 := by
+      rw [← Real.sqrt_one]
+      exact Real.sqrt_le_sqrt (by norm_num)
+    have hden : 1 / 2 ≤ Real.sqrt 3 * (1 - r) := by
+      simpa using mul_le_mul hroot (by linarith only [hr₁] : 1 / 2 ≤ 1 - r)
+        (by norm_num) (Real.sqrt_nonneg _)
+    apply (div_le_iff₀ (lt_of_lt_of_le (by norm_num) hden)).2
+    change scale * r ^ 2 ≤ _
+    nlinarith only [mul_le_mul_of_nonneg_left hden (mul_nonneg (by positivity : 0 ≤ 2 * r ^ 2) hscale.le)]
+  refine ⟨hK, hT, ?_⟩
+  change |‖T‖ / scale - 1 - r * _| ≤ _
+  have hcoef : (-Real.sin θ ^ 2 + Real.sqrt ((θ ^ 2 - Real.sin θ ^ 2) / 3)) / (4 * θ) =
+      k / 2 := by dsimp [k, x]; ring
+  rw [hcoef, show ‖T‖ / scale - 1 - r * (k / 2) =
+      (‖T‖ / scale - ‖F‖ / scale) + (‖F‖ / scale - 1 - r * (k / 2)) by ring]
+  exact (abs_add_le _ _).trans (by linarith only [hdiff, hlin, sq_nonneg r])
+
 end D5.S3.Analytic.Fourier.CauchyCornerThinCorrection
