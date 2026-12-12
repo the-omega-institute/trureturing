@@ -1,4 +1,6 @@
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerClassification
+import Reg.D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerReduction
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -12,51 +14,10 @@ open _root_.CyclePowerClassification
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
+open private CycleParameters countSignature countActual countIntervention count_dependence
+  intervalSeven intervalSeven_count from Reg.D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerReduction
 
 noncomputable section
-
-private abbrev CycleParameters : Type := Σ _ : ℕ, ℕ
-
-private abbrev countSignature : Signature :=
-  signature CycleParameters (fun p => Finset (Fin p.1)) (fun _ => ℕ)
-
-private def countActual : Realization countSignature :=
-  realize countSignature (fun _ p U => edgeCount p.1 p.2 U) (fun e => nomatch e)
-
-private def countIntervention : Realization countSignature :=
-  realize countSignature (fun _ _ _ => 4) (fun e => nomatch e)
-
-private abbrev intervalSeven : Finset (Fin 7) := {0, 1, 2}
-
-private abbrev scatteredSeven : Finset (Fin 7) := {0, 1, 4}
-
-private theorem intervalSeven_isInterval : IsCyclicInterval intervalSeven := by
-  refine Or.inr ⟨0, ?_⟩
-  decide
-
-private theorem intervalSeven_count : edgeCount 7 2 intervalSeven = 3 :=
-  (interior_edgeCount_classification (n := 7) (s := 2) (k := 3)
-    (by decide) (by decide) (by decide) (by decide) intervalSeven (by decide)).2.mpr
-    intervalSeven_isInterval
-
-private theorem scatteredSeven_not_interval : ¬ IsCyclicInterval scatteredSeven := by
-  unfold IsCyclicInterval
-  decide
-
-private theorem scatteredSeven_compl_card : 3 ≤ scatteredSevenᶜ.card := by
-  rw [Finset.card_compl, Fintype.card_fin]
-  decide
-
-private theorem count_dependence : ObservationalDependence countSignature countActual := by
-  intro _
-  refine ⟨⟨7, 2⟩, intervalSeven, scatteredSeven, ?_⟩
-  change edgeCount 7 2 intervalSeven ≠ edgeCount 7 2 scatteredSeven
-  have hbound := edgeCount_le_interval_bound_sub_one (n := 7) (s := 2)
-    (by decide) (by decide) scatteredSeven (by decide) scatteredSeven_compl_card
-    scatteredSeven_not_interval
-  change edgeCount 7 2 scatteredSeven ≤ 2 at hbound
-  rw [intervalSeven_count]
-  omega
 
 private abbrev classificationArena : Arena where
   signature := countSignature
@@ -129,13 +90,13 @@ private def targetIntervention : Realization targetSignature :=
 
 private abbrev attainmentArena : Arena where
   signature := targetSignature
-  Law R := ∀ {n s k : ℕ}, 0 < s → 2 * s + 3 ≤ n → s + 1 ≤ k → s + 1 ≤ n - k →
+  Law R := ∀ {n s k : ℕ}, s + 1 ≤ k → k + s ≤ n →
     ∃ U : Finset (Fin n), U.card = k ∧ edgeCount n s U = R.readout () ⟨n, s⟩ k
 
 private theorem attainment_intervention_fails : ¬ attainmentArena.Law targetIntervention := by
   intro h
   obtain ⟨U, hcard, hedge⟩ := h (n := 7) (s := 2) (k := 3)
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide)
   change edgeCount 7 2 U = 4 at hedge
   have hbound := (interior_edgeCount_classification (n := 7) (s := 2) (k := 3)
     (by decide) (by decide) (by decide) (by decide) U hcard).1
@@ -181,66 +142,9 @@ def attainmentRegistration :
     coordinates := #[0, 1]
     readouts := #[{
       -- Enter the existential body and the right conjunct, then select the equality target.
-      path := #["body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body",
         "arg", "body", "arg", "arg"]
       stateBinder := 2
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-private abbrev strictBoundArena : Arena where
-  signature := countSignature
-  Law R := ∀ {n s : ℕ}, 0 < s → 2 * s + 3 ≤ n →
-    ∀ (U : Finset (Fin n)), s + 1 ≤ U.card → s + 1 ≤ Uᶜ.card → ¬ IsCyclicInterval U →
-      R.readout () ⟨n, s⟩ U ≤ s * U.card - (s + 1).choose 2 - 1
-
-private theorem strict_bound_intervention_fails : ¬ strictBoundArena.Law countIntervention := by
-  intro h
-  have hbound := h (n := 7) (s := 2) (by decide) (by decide) scatteredSeven
-    (by decide) scatteredSeven_compl_card scatteredSeven_not_interval
-  change 4 ≤ 2 at hbound
-  exact (by decide : ¬ (4 : ℕ) ≤ 2) hbound
-
-def strictBoundEvidence :
-    Registration strictBoundArena (type_of% (@edgeCount_le_interval_bound_sub_one)) where
-  actual := countActual
-  bridge := Iff.rfl
-  variation := ⟨@edgeCount_le_interval_bound_sub_one, countIntervention,
-    strict_bound_intervention_fails⟩
-  sensitivity := sensitivity strictBoundArena.Law countActual countIntervention
-    strict_bound_intervention_fails
-  dependence := count_dependence
-
-def strictBoundRegistration :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
-      (@edgeCount_le_interval_bound_sub_one) (Realization countSignature) Unit Unit where
-  unitName := `CyclePowerClassification.edgeCount_le_interval_bound_sub_one.__information_unit
-  realizationName := ``strictBoundEvidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨strictBoundArena⟩
-  objectArena := .source ⟨strictBoundArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source strictBoundArena ⟨strictBoundEvidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize countSignature (fun _ p U => edgeCount p.1 p.2 U) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.PowerGraphs.CyclePowerClassification
-    definition := none
-    coordinates := #[0, 1]
-    readouts := #[{
-      -- The edge count on the left of the strict bound.
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

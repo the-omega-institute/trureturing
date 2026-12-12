@@ -47,12 +47,8 @@ internal sealed class CyclePowerClassificationDocument : IScribeDocumentDefiniti
         var interior = Implies(AtMost(Add(s, D(1)), k), Implies(AtMost(Add(s, D(1)), Sub(n, k)),
             All("U", subsets, Implies(chosenSize,
                 And(AtMost(edges, bound), IffOf(Eq(edges, bound), interval))))));
-        var attainment = Implies(AtMost(Add(s, D(1)), k), Implies(AtMost(Add(s, D(1)), Sub(n, k)),
+        var attainment = Implies(AtMost(Add(s, D(1)), k), Implies(AtMost(Add(k, s), n),
             ExistsIn("U", subsets, And(chosenSize, Eq(edges, bound)))));
-        var strictGap = All("U", subsets,
-            Implies(AtMost(Add(s, D(1)), size), Implies(AtMost(Add(s, D(1)), complementSize),
-                Implies(new Formula.Not(interval),
-                    AtMost(edges, Sub(IntervalBound(s, size), D(1)))))));
         var maximum = Call("maxEdgeCount", n, s, k);
         var maximumSpec = And(
             All("U", subsets, Implies(chosenSize, AtMost(edges, maximum))),
@@ -86,17 +82,6 @@ internal sealed class CyclePowerClassificationDocument : IScribeDocumentDefiniti
                     "The right-hand side is Nat.card of the induced shortest-walk graph power's undirected "
                     + "edge set. The equality uses the two-vertex graph correspondence at n = 2 and the "
                     + "general cyclic distance correspondence at n at least three."),
-                Node("edgeCount_le_interval_bound_sub_one", "A noninterval loses at least one edge",
-                    ForPower(Implies(positivePower, Implies(interiorOrder, strictGap))),
-                    "At order above 2s+3, keep four points alternating in color and remove a surplus "
-                    + "point while preserving at least s+1 in each color. Relabeling the survivors in order "
-                    + "can only shorten cyclic distances. The opposite color keeps its size and all old edges. "
-                    + "Deficit is half the cut count on both colors, so it cannot increase at deletion. "
-                    + "At order 2s+3 the complement graph is an odd cycle with step s+1. A clique of size "
-                    + "s+1 has one gap of three and all other gaps of two in step order. Two steps give "
-                    + "one backward step in the original order, forcing an interval. The coloring at this order "
-                    + "retains the alternating quadruple, with two points of each color. The smaller color "
-                    + "class therefore fails to be an interval and has a strictly larger deficit."),
                 Node("interior_edgeCount_classification", "Sharp interior bound and equality cases",
                     ForPower(All("k", Naturals(), Implies(positivePower, Implies(interiorOrder, interior)))),
                     "The complement has at least s+1 vertices. In forward interval coordinates, "
@@ -104,9 +89,10 @@ internal sealed class CyclePowerClassificationDocument : IScribeDocumentDefiniti
                     + "bound rules out extra edges from the way around the circle across the complement. "
                     + "The same count applies to intervals that wrap in the original coordinates. "
                     + "The strict deficit for a noninterval gives the reverse implication."),
-                Node("exists_interior_edgeCount_eq", "Attainment at every interior size",
-                    ForPower(All("k", Naturals(), Implies(positivePower, Implies(interiorOrder, attainment)))),
-                    "The first k positions form a cyclic interval of cardinality k and attain the bound."),
+                Node("exists_interior_edgeCount_eq", "Attainment by a cyclic interval",
+                    ForPower(All("k", Naturals(), attainment)),
+                    "An interval of size k attains the stated count whenever k is at least s+1 "
+                    + "and its complement has at least s vertices."),
                 Node("isEdgeMaximizer_iff_isCyclicInterval", "Interior maximizers are intervals",
                     ForPower(Implies(positivePower, Implies(interiorOrder, All("U", subsets,
                         Implies(AtMost(Add(s, D(1)), size), Implies(AtMost(Add(s, D(1)), complementSize),
@@ -122,13 +108,6 @@ internal sealed class CyclePowerClassificationDocument : IScribeDocumentDefiniti
                 Node("isEdgeMaximizer_of_cycle_le", "Every set is optimal at short orders",
                     ForPower(Implies(shortOrder, All("U", subsets, maximizer))),
                     "The count in the complete graph depends only on cardinality."),
-                Node("edgeCount_le_choose_two", "The pair-count upper bound",
-                    ForPower(All("U", subsets, AtMost(edges, ChooseTwo(size)))),
-                    "Induced edges are unordered pairs of distinct selected vertices."),
-                Node("edgeCount_eq_choose_two_iff", "Equality in the pair-count bound",
-                    ForPower(All("U", subsets, IffOf(Eq(edges, ChooseTwo(size)), clique))),
-                    "Equality means that every pair of distinct selected vertices is adjacent. "
-                    + "The expression toSet views the finset as a set of vertices."),
                 Node("isClique_of_isCyclicInterval_of_card_le", "Short cyclic intervals are cliques",
                     ForPower(All("U", subsets, Implies(interval, Implies(shortSize, clique)))),
                     "Two forward offsets in an interval of at most s+1 positions differ by at most s."),
@@ -191,6 +170,8 @@ internal sealed class CyclePowerClassificationDocument : IScribeDocumentDefiniti
                     + "hence a clique. Together with the count correspondence this gives interval optimality "
                     + "in the shortest-walk graph power for n at least two.")),
             [
+                DocumentEdge.Dependency.Create(
+                    GidRef.Create("D5/S3/Combinatorics/Graph/PowerGraphs/CyclePowerReduction")),
                 DocumentEdge.Dependency.Create(
                     GidRef.Create("D5/S3/Combinatorics/Graph/Walks/MatchingCliqueCycle")),
                 DocumentEdge.Dependency.Create(
