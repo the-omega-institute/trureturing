@@ -300,6 +300,64 @@ length. An active buffer with an increasing record must have rare
 symbols outside one of those blocks, which controls its error.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1934)
 
+## Binary outputs at the critical logarithmic width
+
+Fix \(\kappa>\log d\), put \(\alpha=(\log d)/\kappa\), and fix
+\(0<\zeta<1\). With binary outputs and the original CMI promise on all
+ordered buffers, including disconnected and empty buffers, the sharp
+order
+\[
+ W(n,k)\asymp_{d,C_0,\kappa,\zeta}
+ \min\{1,\sqrt{(n-k)d^n e^{-\kappa k}}\}
+\]
+holds for \(k\le(2-\zeta)\alpha n\). This includes the logarithmic
+transition at \(k/n\to\alpha\) for every \(\kappa>\log d\).
+[Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640390846)
+
+For \(0<\kappa<\log(d^2+1)\), the same order holds for every width
+under the full ordered-buffer promise. Use an alternating active
+word throughout the chain. Choose bounds \(a\) and \(\lambda\) for
+the probabilities of a usual symbol and a flip with \(a+\lambda>1\),
+\(e^\kappa\lambda\le1\), and \(e^\kappa a<d^2\). The active pair law
+can obey the corresponding product bounds for small parity bias.
+Each nonincreasing word agrees with at most \(\lceil n/2\rceil\)
+usual symbols. Keeping the probability factors for both usual and
+flipped symbols then bounds the ambiguity term by a polynomial in
+\(n\) times \((\sqrt{\max(1,e^\kappa a)}/d)^n\). For
+\(\kappa\ge\log(d^2+1)\), the uniform rate outside the sufficient
+width range above remains open. [Uniform binary construction](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640425743)
+
+The inactive channel outputs a nonincreasing prefix flag for the marked
+input, with a shared Bernoulli seed. If an inactive buffer observes only
+ones, the entire left record is fixed. A zero in the buffer makes the
+flag on the right zero and separates the remaining input references.
+In the active branch the initial prefix stays one. All weak parity
+signals are placed in a suffix of length \(k+M\), with \(M\) disjoint
+pairs at distance \(k\) and \(M\) at least a fixed fraction of \(n-k\).
+The active suffix uses a noisy alternating word with the same one-site
+error marginals in both hypotheses. A buffer that touches the initial
+prefix either certifies inactivity or fixes the left record, giving
+zero CMI.
+
+A buffer wholly in the suffix contributes only the CMI of pairs crossing
+its two sides and the entropy of an ambiguous activation. At most
+\((k-|B|)_+\) pairs cross. Any inactive word on the buffer extends to a
+nonincreasing word on the suffix. Such a word agrees with the alternating
+word on at most half the suffix plus one position. This bounds the
+probability of ambiguous activation by the marked-input probability
+times a geometric noise factor, and does not require the buffer to be
+connected. The equal local pair marginals give exact window equality.
+The marked product input reveals all \(M\) independent parity samples.
+
+For the contiguous-buffer restriction the same sharp order holds
+uniformly over all widths and decay exponents. In a period of six
+sites, two neighboring binary outputs store the opposite flags across
+one cut, and four sites carry the data. A phase of the period preserves
+at least one third of the possible distance-\(k\) edges. Every interval
+of length at least seven contains a complete marker. The total
+correlation handles shorter intervals after a uniform choice of seed
+probability. [Periodic marker proof](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640319349)
+
 ## Trace-distance uncertainty in the windows
 
 Let $\epsilon$ be the maximum half trace distance between the two
