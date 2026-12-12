@@ -21,31 +21,15 @@ open D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
 
 namespace D5.S3.Analytic.Fourier.CauchyCornerTail
 
+open CauchyCornerTrace (rotation rotation_norm rate rate_re denom denom_re rate_add)
+
 local notation "vol" => (volume : Measure ℝ)
 local notation "volPair" => (Measure.prod vol vol)
 local notation "ρ" => ((Real.sqrt 2)⁻¹)
 
-private def rotation : ℂ := ⟨ρ, ρ⟩
-
 private theorem rotation_sq : ρ ^ 2 = 1 / 2 := by
   rw [inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
-
-private theorem rotation_norm : ‖rotation‖ = 1 := by
-  have hsq : ‖rotation‖ ^ 2 = 1 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    change ρ * ρ + ρ * ρ = 1
-    linarith only [rotation_sq]
-  exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp (by simpa using hsq)
-
-private def rate (a x : ℝ) : ℂ :=
-  (a : ℂ) / 2 * rotation + conj rotation * (x : ℂ)
-
-private theorem rate_re (a x : ℝ) : (rate a x).re = ρ * (a / 2 + x) := by
-  simp [rate, rotation, Complex.mul_re]
-  ring
-
-private def denom (a u v : ℝ) : ℂ := (a : ℂ) - Complex.I * (↑u + ↑v)
 
 /-- The Cauchy kernel on the output interval and the measurable input set, extended by zero. -/
 def tailKernel (a m : ℝ) (J : Set ℝ) : ℝ × ℝ → ℂ :=
@@ -121,11 +105,10 @@ private theorem tail_memLp {a m N : ℝ} {J : Set ℝ} (ha : 0 < a) (hN : 0 ≤ 
   by_cases hp : p ∈ Ioo 0 m ×ˢ J
   · have hu : 0 < p.1 := hp.1.1
     have hv : 0 ≤ p.2 := hN.trans (hsub hp.2).le
+    have him : (denom a p.1 p.2).im = -(p.1 + p.2) := by
+      simp [denom, Complex.sub_im, Complex.mul_im]
     simp only [tailKernel, indicator_of_mem hp, norm_inv, inv_pow, Complex.sq_norm,
-      Complex.normSq_apply, denom, Complex.sub_re, Complex.sub_im, Complex.mul_re,
-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.add_re, Complex.add_im,
-      Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero,
-      zero_add, one_mul, zero_sub, f, g, indicator_of_mem hp.1]
+      Complex.normSq_apply, denom_re, him, f, g, indicator_of_mem hp.1, one_mul]
     apply inv_anti₀ (by positivity : 0 < a ^ 2 + p.2 ^ 2)
     nlinarith [mul_nonneg hu.le hv]
   · rw [tailKernel, indicator_of_notMem hp, norm_zero, zero_pow (by decide)]
@@ -275,12 +258,8 @@ private theorem tail_product (a m N : ℝ) (J : Set ℝ) (ha : 0 < a)
   · by_cases hv : p.2 ∈ J
     · let z := rate a (p.1 + N / 2) + rate a (p.2 + -(N / 2))
       have hz : z = rotation * denom a p.1 p.2 := by
-        have hc : conj rotation = -(rotation * Complex.I) := by
-          apply Complex.ext <;> simp [rotation, Complex.mul_re, Complex.mul_im]
-        dsimp [z]
-        simp only [rate, hc, denom, Complex.ofReal_add, Complex.ofReal_neg, Complex.ofReal_div,
-          Complex.ofReal_ofNat]
-        ring
+        have hshift : (p.1 + N / 2) + (p.2 + -(N / 2)) = p.1 + p.2 := by ring
+        simp only [z, rate_add, denom, ← Complex.ofReal_add, hshift]
       have hre : 0 < z.re := by
         simp only [z, Complex.add_re, rate_re]
         have hρ : 0 < ρ := by positivity
