@@ -731,6 +731,14 @@ mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- 
 
 `COLLECT_OK` 表示报告已收集。研究线的处置依据是报告中的席位退出状态、工作树和 PR 状态。缺参数、缺状态文件和无效工作树分别返回 64、65、66。
 
+从主仓根目录查看进行中的研究线时，将 `lane` 设为派发时的名称。若当时指定过 `LANE_WORKTREE` 或 `LANE_BRANCH`，也导出相同的值。
+
+```sh
+mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- trureturing-research-deposit --lane-status "$PWD" "$lane"
+```
+
+报告列出本地提交和工作树状态、远端分支提交，以及开放 PR 的草稿状态和检查结果。工作树已回收时仍可读取远端和 PR。
+
 交接时只有未完成 Make 日志、或只有旧席位的 flight 与 attempt，可以在宿主作业里启动一次对应命令。它订阅文件系统通知，在目标记录出现或到达 `AWAIT_DEADLINE` 时返回。
 
 ```sh
