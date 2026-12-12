@@ -338,6 +338,216 @@ private theorem no_five_matching_readout {a b : R} (hT : (steps a b).card = 4)
       rw [hread _ _ hd]
       exact hh _ (memA _) (edge.injective.ne hd)
 
+/-! ## Six full fibers -/
+
+private def residue : R →+ ZMod 3 := (ZMod.castHom (by decide) (ZMod 3)).toAddMonoidHom
+
+private def residueFiber (i : ZMod 3) : Finset R := univ.filter (fun x => residue x = i)
+
+private theorem mem_residueFiber {x : R} {i : ZMod 3} :
+    x ∈ residueFiber i ↔ residue x = i := by simp [residueFiber]
+
+private theorem residue_size : ∀ i, (residueFiber i).card = 5 := by decide +kernel
+
+private def indicator (A : Finset R) (x : R) : ℕ := if x ∈ A then 1 else 0
+
+private def weight (A : Finset R) (i : ZMod 3) : ℕ :=
+  ∑ x ∈ residueFiber i, indicator A x
+
+private theorem weight_eq_card (A : Finset R) (i : ZMod 3) :
+    weight A i = ((residueFiber i).filter (· ∈ A)).card := by
+  rw [card_filter]
+  rfl
+
+private theorem weight_sum (A : Finset R) :
+    weight A 0 + weight A 1 + weight A 2 = A.card := by
+  have huniv : (univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
+  have h : ∑ i : ZMod 3, weight A i = A.card := by
+    simp only [weight, residueFiber, sum_filter]
+    rw [sum_comm]
+    simp [indicator]
+  rw [huniv, sum_insert (by decide), sum_insert (by decide), sum_singleton] at h
+  omega
+
+private theorem sum_over_steps : ∀ a b : R, (steps a b).card = 4 →
+    a ∉ ({-a, b, -b} : Finset R) ∧ -a ∉ ({b, -b} : Finset R) ∧ b ≠ -b := by
+  decide +kernel
+
+private theorem steps_neg {a b t : R} (h : t ∈ steps a b) : -t ∈ steps a b := by
+  simp only [steps, mem_insert, mem_singleton] at h ⊢
+  rcases h with h | h | h | h <;> simp [h]
+
+private theorem translate_weight (A : Finset R) (i : ZMod 3) (s : R) :
+    (∑ x ∈ residueFiber i, indicator A (x + s)) = weight A (i + residue s) := by
+  symm
+  apply sum_equiv (Equiv.addRight (-s))
+  · intro x
+    change x ∈ residueFiber (i + residue s) ↔ x + -s ∈ residueFiber i
+    rw [mem_residueFiber, mem_residueFiber, map_add, map_neg, ← sub_eq_add_neg,
+      sub_eq_iff_eq_add]
+  · intro x _
+    change indicator A x = indicator A (x + -s + s)
+    simp
+
+private theorem translate_neighbor_inter (T A : Finset R) (x : R) :
+    (neighbors T x ∩ A).card = ∑ s ∈ T, indicator A (x + s) := by
+  unfold indicator
+  rw [← card_filter]
+  unfold neighbors
+  rw [← filter_mem_eq_inter, filter_map, card_map]
+  rfl
+
+private theorem residue_balance (T A : Finset R)
+    (hcounts : ∀ x, (neighbors T x ∩ A).card + 3 * indicator A x +
+      3 * indicator {0} x = 3) (i : ZMod 3) :
+    (∑ s ∈ T, weight A (i + residue s)) +
+      3 * weight A i + 3 * (if i = 0 then 1 else 0) = 15 := by
+  have h := sum_congr (rfl : residueFiber i = residueFiber i) (fun x _ => hcounts x)
+  simp only [translate_neighbor_inter, sum_add_distrib, ← mul_sum,
+    sum_const, smul_eq_mul, residue_size] at h
+  rw [sum_comm] at h
+  have he : ∑ x ∈ residueFiber i, indicator {0} x = if i = 0 then 1 else 0 := by
+    simp [indicator, mem_residueFiber, eq_comm]
+  rw [he, show (∑ x ∈ residueFiber i, indicator A x) = weight A i from rfl,
+    show 5 * 3 = 15 by decide] at h
+  simpa only [translate_weight] using h
+
+/-- The three residue equations force both generators to survive mod 3 and
+force the full-fiber counts to be 0, 3 and 3. -/
+private theorem forced_weights {a b : R} (hT : (steps a b).card = 4)
+    (A : Finset R) (hA : A.card = 6)
+    (hcounts : ∀ x, (neighbors (steps a b) x ∩ A).card + 3 * indicator A x +
+      3 * indicator {0} x = 3) :
+    residue a ≠ 0 ∧ residue b ≠ 0 ∧ weight A 0 = 0 ∧ weight A 1 = 3 ∧ weight A 2 = 3 := by
+  have h₀ := residue_balance _ A hcounts 0
+  have h₁ := residue_balance _ A hcounts 1
+  have h₂ := residue_balance _ A hcounts 2
+  have hs := weight_sum A
+  rw [hA] at hs
+  obtain ⟨ha, hab, hb⟩ := sum_over_steps a b hT
+  simp only [steps, sum_insert ha, sum_insert hab, sum_insert (show b ∉ ({-b} : Finset R) by simpa using hb), sum_singleton,
+    map_neg, zero_add] at h₀ h₁ h₂
+  have htri : ∀ i : ZMod 3, i = 0 ∨ i = 1 ∨ i = 2 := by decide
+  rcases htri (residue a) with ha | ha | ha <;>
+    rcases htri (residue b) with hb | hb | hb <;>
+    simp only [ha, hb, neg_zero, add_zero,
+      show -(1 : ZMod 3) = 2 by decide, show -(2 : ZMod 3) = 1 by decide,
+      show (1 : ZMod 3) + 1 = 2 by decide, show (1 : ZMod 3) + 2 = 0 by decide,
+      show (2 : ZMod 3) + 1 = 0 by decide, show (2 : ZMod 3) + 2 = 1 by decide,
+      ite_true, show (1 : ZMod 3) ≠ 0 by decide, show (2 : ZMod 3) ≠ 0 by decide,
+      ite_false] at h₀ h₁ h₂ <;>
+    simp [ha, hb, show (1 : ZMod 3) ≠ 0 by decide, show (2 : ZMod 3) ≠ 0 by decide] <;>
+    omega
+
+private theorem steps_residue : ∀ a b : R, (steps a b).card = 4 →
+    residue a ≠ 0 → residue b ≠ 0 →
+    (∀ s ∈ steps a b, residue s ≠ 0) ∧
+      ∀ i, i ≠ 0 → ((steps a b).filter (fun s => residue s = i)).card = 2 := by
+  decide +kernel
+
+private theorem no_six_at_zero {a b : R} (hT : (steps a b).card = 4)
+    {A : Finset R} (hA : A.card = 6)
+    (hcounts : ∀ x, (neighbors (steps a b) x ∩ A).card + 3 * indicator A x +
+      3 * indicator {0} x = 3) : False := by
+  obtain ⟨ha, hb, hw₀, hw₁, hw₂⟩ := forced_weights hT A hA hcounts
+  let T := steps a b
+  have hres := steps_residue a b hT ha hb
+  have hzero : neighbors T 0 = T := by
+    ext x
+    rw [mem_neighbors, sub_zero]
+  have hdis (s : R) (hs : s ∈ T) : s ∉ A := by
+    intro his
+    have h := hcounts 0
+    rw [hzero] at h
+    simp only [indicator, mem_singleton, ite_true] at h
+    have hp := card_pos.mpr ⟨s, mem_inter.mpr ⟨hs, his⟩⟩
+    omega
+  have hm (s : R) (hs : residue s ≠ 0) : s ∈ T ↔ s ∉ A := by
+    constructor
+    · exact hdis s
+    · intro hnot
+      let i := residue s
+      have hi : weight A i = 3 := by
+        have ht : ∀ j : ZMod 3, j ≠ 0 → j = 1 ∨ j = 2 := by decide
+        rcases ht i hs with h | h <;> simp [h, hw₁, hw₂]
+      have he : T.filter (fun z => residue z = i) = (residueFiber i).filter (· ∉ A) := by
+        apply eq_of_subset_of_card_le
+        · intro z hz
+          obtain ⟨hzT, hzres⟩ := mem_filter.mp hz
+          exact mem_filter.mpr ⟨mem_residueFiber.mpr hzres, hdis z hzT⟩
+        · rw [hres.2 i hs]
+          have hc := card_filter_add_card_filter_not (s := residueFiber i) (· ∈ A)
+          rw [← weight_eq_card, hi, residue_size] at hc
+          omega
+      exact (mem_filter.mp (he.symm ▸ mem_filter.mpr
+        ⟨mem_residueFiber.mpr rfl, hnot⟩)).1
+  let x : R := 3
+  have hx : residue x = 0 := by decide
+  have hxne : x ≠ 0 := by decide
+  have hnot : x ∉ A := by
+    intro h
+    rw [weight_eq_card] at hw₀
+    have hp : 0 < ((residueFiber 0).filter (· ∈ A)).card :=
+      card_pos.mpr ⟨x, mem_filter.mpr ⟨mem_residueFiber.mpr hx, h⟩⟩
+    exact (Nat.ne_of_gt hp) hw₀
+  have hN : (neighbors T x ∩ A).card = 3 := by
+    simpa [indicator, hnot, hxne] using hcounts x
+  have hNres (s : R) (hs : s ∈ neighbors T x) : residue s ≠ 0 := by
+    have h := hres.1 _ (mem_neighbors.mp hs)
+    rwa [map_sub, hx, sub_zero] at h
+  have hintersection : neighbors T 0 ∩ neighbors T x =
+      (neighbors T x).filter (· ∉ A) := by
+    ext s
+    rw [mem_inter, mem_filter, hzero]
+    constructor
+    · exact fun ⟨hs, hn⟩ => ⟨hn, hdis s hs⟩
+    · exact fun ⟨hn, hs⟩ => ⟨(hm s (hNres s hn)).mpr hs, hn⟩
+  have hone : (neighbors T 0 ∩ neighbors T x).card = 1 := by
+    rw [hintersection]
+    have hc := card_filter_add_card_filter_not (s := neighbors T x) (· ∈ A)
+    rw [filter_mem_eq_inter, hN, neighbors, card_map, hT] at hc
+    exact Nat.add_left_cancel (show 3 + _ = 3 + 1 from hc)
+  obtain ⟨s, hs⟩ := card_pos.mp (show 0 < (neighbors T 0 ∩ neighbors T x).card by omega)
+  have hs' : x - s ∈ neighbors T 0 ∩ neighbors T x := by
+    rw [mem_inter, hzero, mem_neighbors] at hs ⊢
+    constructor
+    · simpa [neg_sub] using steps_neg hs.2
+    · rw [sub_sub_cancel_left]
+      exact steps_neg hs.1
+  have hfixed := card_le_one.mp (show (neighbors T 0 ∩ neighbors T x).card ≤ 1 by omega) s hs _ hs'
+  have hneq := hNres s (mem_inter.mp hs).2
+  have hr := congrArg residue hfixed
+  rw [map_sub, hx, zero_sub] at hr
+  exact (show ∀ r : ZMod 3, r = -r → r = 0 by decide) _ hr |> hneq
+
+private theorem no_six_quotient {a b c : R} (hT : (steps a b).card = 4)
+    {A : Finset R} (hA : A.card = 6)
+    (hcounts : ∀ x, (neighbors (steps a b) x ∩ A).card + 3 * indicator A x +
+      3 * indicator {c} x = 3) : False := by
+  let A' := A.map (Equiv.addRight (-c)).toEmbedding
+  have hmem (x : R) : x ∈ A' ↔ x + c ∈ A := by
+    simp only [A', mem_map, Equiv.toEmbedding_apply]
+    change (∃ y ∈ A, y + -c = x) ↔ _
+    simp [← sub_eq_add_neg, sub_eq_iff_eq_add]
+  apply no_six_at_zero hT (A := A') (by simpa [A'] using hA)
+  intro x
+  have he : (neighbors (steps a b) x ∩ A').card =
+      (neighbors (steps a b) (x + c) ∩ A).card := by
+    apply card_bij' (fun s _ => s + c) (fun s _ => s - c)
+    · intro s hs
+      simp only [mem_inter, mem_neighbors, hmem, add_sub_add_right_eq_sub] at hs ⊢
+      exact hs
+    · intro s hs
+      simp only [mem_inter, mem_neighbors, hmem, sub_add_cancel] at hs ⊢
+      rwa [sub_sub, add_comm c]
+    · intro s _
+      simp
+    · intro s _
+      simp
+  rw [he]
+  simpa [indicator, hmem, add_eq_right] using hcounts (x + c)
+
+#print axioms no_six_quotient
 #print axioms matching_card_le_six
 #print axioms no_five_matching_readout
 #print axioms no_odd_clique
