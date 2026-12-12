@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
 import Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellEndpointProbe
+import Reg.D5.S3.Quantum.Analysis.Hankel.UnitCellModulation
 import Reg.Support.SingleDependentReadout
 
 /-! The signed phase field is observed through the full-cell trace. -/
@@ -326,6 +327,111 @@ def selfAdjointAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+open _root_.Reg.D5.S3.Quantum.Analysis.Hankel.UnitCellModulation
+  (projectionSignature projectionActual projectionZero projection_dependence)
+
+abbrev projectionTraceArena : Arena where
+  signature := projectionSignature
+  Law R := ∀ t : ℝ, TraceClass.tracePairing 1 (R.readout () () t) = 1
+
+private theorem zero_projection_wrong_trace : ¬ projectionTraceArena.Law projectionZero := by
+  intro h
+  have hz : TraceClass.tracePairing 1 (0 : TraceClass (Cell 1)) = 1 := h 0
+  simp at hz
+
+abbrev projectionPairingArena : Arena where
+  signature := projectionSignature
+  Law R := ∀ (A : Cell 1 →L[ℂ] Cell 1) (t : ℝ),
+    TraceClass.tracePairing A (R.readout () () t) = ⟪unitCellWave t, A (unitCellWave t)⟫_ℂ
+
+private theorem zero_projection_wrong_pairing : ¬ projectionPairingArena.Law projectionZero := by
+  intro h
+  apply zero_projection_wrong_trace
+  intro t
+  rw [h 1 t]
+  change ⟪unitCellWave t, unitCellWave t⟫_ℂ = 1
+  rw [inner_self_eq_norm_sq_to_K, unitCellWave_norm]
+  norm_num
+
+def projectionTraceFamily : Registration projectionTraceArena (type_of% @unitCellProjection_trace) where
+  actual := projectionActual
+  bridge := Iff.rfl
+  variation := ⟨@unitCellProjection_trace, projectionZero, zero_projection_wrong_trace⟩
+  sensitivity := SingleDependentReadout.sensitivity projectionTraceArena.Law projectionActual projectionZero zero_projection_wrong_trace
+  dependence := projection_dependence
+
+def projectionTraceAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@unitCellProjection_trace) (Realization projectionSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Analysis.Hankel.CauchyCell.unitCellProjection_trace.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation.projectionTraceFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨projectionTraceArena⟩
+  objectArena := .source ⟨projectionTraceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source projectionTraceArena ⟨projectionTraceFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize projectionSignature (fun _ _ t => unitCellProjection t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def projectionPairingFamily : Registration projectionPairingArena (type_of% @unitCellProjection_pairing) where
+  actual := projectionActual
+  bridge := Iff.rfl
+  variation := ⟨@unitCellProjection_pairing, projectionZero, zero_projection_wrong_pairing⟩
+  sensitivity := SingleDependentReadout.sensitivity projectionPairingArena.Law projectionActual projectionZero zero_projection_wrong_pairing
+  dependence := projection_dependence
+
+def projectionPairingAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@unitCellProjection_pairing) (Realization projectionSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Analysis.Hankel.CauchyCell.unitCellProjection_pairing.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation.projectionPairingFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨projectionPairingArena⟩
+  objectArena := .source ⟨projectionPairingArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source projectionPairingArena ⟨projectionPairingFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize projectionSignature (fun _ _ t => unitCellProjection t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.Hankel.CauchyCellOscillation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 
 end
 
