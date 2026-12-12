@@ -848,3 +848,40 @@ theorem quartic_rolling_bound_attained :
 #print axioms quartic_rolling_bound
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticObstruction
+namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticCancellation
+
+/-- The two conjugate low-to-high tests and the even pair sums force every
+leading odd entry to vanish. Real and imaginary parts make the signs explicit. -/
+theorem two_low_rows_cancel (y₀ y₁ y₂ y₃ : ℂ)
+    (hs₀ : y₀ + y₂ = 0) (hs₁ : y₁ + y₃ = 0)
+    (hk₀ : -Complex.I * y₀ + conj y₃ = 0)
+    (hk₂ : -Complex.I * conj y₁ + y₂ = 0) :
+    y₀ = 0 ∧ y₁ = 0 ∧ y₂ = 0 ∧ y₃ = 0 := by
+  have hre₀ := congrArg Complex.re hs₀
+  have him₀ := congrArg Complex.im hs₀
+  have hre₁ := congrArg Complex.re hs₁
+  have him₁ := congrArg Complex.im hs₁
+  have hreK₀ := congrArg Complex.re hk₀
+  have himK₀ := congrArg Complex.im hk₀
+  have hreK₂ := congrArg Complex.re hk₂
+  have himK₂ := congrArg Complex.im hk₂
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+    Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im, Complex.conj_re,
+    Complex.conj_im, Complex.zero_re, Complex.zero_im, zero_mul, one_mul,
+    neg_mul, zero_sub, neg_neg, zero_add] at hre₀ him₀ hre₁ him₁ hreK₀ himK₀ hreK₂ himK₂
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> apply Complex.ext <;> simp only [Complex.zero_re, Complex.zero_im] <;> linarith
+
+/-- At a localized physical limit, cancellation fixes the tilt exactly and the
+nonnegative low trace forbids a negative quartic leading coefficient. -/
+theorem nonnegative_quartic_limit (E D T : ℝ) (he : 1/4 ≤ E^2)
+    (hcancel : E*(2*D+1)=0) (hlow : 0 ≤ T-3-4*E^2-8*D) : 0 ≤ T := by
+  have hE : E ≠ 0 := by
+    intro h
+    subst E
+    norm_num at he
+  have hD : 2*D+1=0 := (mul_eq_zero.mp hcancel).resolve_left hE
+  linarith
+
+#print axioms two_low_rows_cancel
+#print axioms nonnegative_quartic_limit
+end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticCancellation
