@@ -21,8 +21,6 @@ open Set
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FiniteScaleAnchorComparison FiniteScaleGapComparison FiniteScaleRadialComparison
 open FixedCapAnchorRadial FixedCapWeakGap WeightedCappedLimit
-open private anchor_radial_root anchorRadialNumerator_strictAnti from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
 
 
 private theorem absorb_direction_error {A P H G s kappa eta : ℝ}
@@ -158,11 +156,7 @@ private theorem weighted_pointwise {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot :
     exact absorb_direction_error hL (mul_nonneg heps hJ) hG (sq_nonneg (d.1+d.2))
       hk hCE hAR hGlo hLow
   · have hAnti : dMinus.1+dMinus.2 = 0 := by simp [dMinus]
-    have hUnit : euclideanSquare dMinus = 1 := by
-      unfold euclideanSquare
-      dsimp [dMinus]
-      have hSq : (Real.sqrt 2)^2 = 2 := Real.sq_sqrt (by norm_num)
-      nlinarith only [hSq]
+    have hUnit : euclideanSquare dMinus = 1 := anti_diagonal_unit
     have hGap' : |g^3*J dMinus-b| ≤ Cg*E := by
       simpa only [hAnti,zero_pow (by decide : (2:ℕ) ≠ 0),zero_div,sub_zero,mul_one]
         using hGap dMinus hUnit
@@ -277,9 +271,8 @@ private theorem weighted_recovery {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : 
             diagonalCurvature c z ≤ (1+C*(|c-rho|+t))*t^2*P W := by
   intro A D b F P d
   have hA : 0 < A := by
-    dsimp [A]
-    apply div_pos _ (sub_pos.mpr hrho.2)
-    nlinarith [sq_nonneg (rho-11/20)]
+    simpa [A,anchorScaleCoefficient] using
+      anchorScaleCoefficient_pos (c := rho) (m := 1) zero_lt_one (by simpa using hrho.2)
   have hD : 0 < D := by
     dsimp [D]
     have hDen : 0 < 1-rho := sub_pos.mpr hrho.2
@@ -329,14 +322,9 @@ private theorem weighted_recovery {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : 
     ring
   have hFpos : 0 ≤ P W := by
     rw [← hValue]
-    have hRad : 0 ≤ (max 0 (y W-W))^2-(max 0 (-W))^2 := by
-      apply sub_nonneg.mpr
-      apply pow_le_pow_left₀ (le_max_left _ _)
-      apply max_le_max le_rfl
-      linarith only [hyW]
     change 0 ≤ A*(y W)^2 + b/(y W)^3 +
       D*((max 0 (y W-W))^2-(max 0 (-W))^2)
-    exact add_nonneg (by positivity) (mul_nonneg hD.le hRad)
+    exact add_nonneg (by positivity) (centered_radial_nonnegative hD.le hyW.le)
   rw [hProfile] at h
   apply h.trans
   have hCoef : 1+C*E ≤ 1+(C*L)*(|c-rho|+t) := by
@@ -379,9 +367,8 @@ theorem finite_scale_weighted_comparison :
           readH (c,m,g,t^5,s,dMinus)-diagonalCurvature c z ≤
             (1+C*(|c-rho|+t))*t^2*P W := by
   intro readH rho hRoot
-  obtain ⟨reference,⟨hInterval,hReference⟩,_⟩ := anchor_radial_root
-  have hEq : rho = reference :=
-    anchorRadialNumerator_strictAnti.injective (hRoot.trans hReference.symm)
+  obtain ⟨_,hInterval,_,hUnique,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1
+  have hEq := hUnique rho hRoot
   have hr : rho ∈ Ioo 0 1 := hEq ▸
     ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1,
       hInterval.2.trans (by norm_num)⟩

@@ -11,8 +11,6 @@ open Set LeanInformationAudit
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FiniteScaleWeightedComparison FixedCapAnchorRadial FixedCapWeakGap WeightedCappedLimit AllPathWeakGap
-open private anchor_radial_root from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleWeightedComparison
 
@@ -63,7 +61,7 @@ private noncomputable def arena : Arena where
 
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro law
-  obtain ⟨rho,⟨hInterval,hRoot⟩,_⟩ := anchor_radial_root
+  obtain ⟨rho,hInterval,hRoot,_,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1
   have hRho : rho ∈ Ioo 0 1 := ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1,
     hInterval.2.trans (by norm_num)⟩
   obtain ⟨C,hC,k,hK,eta,hEta,hEstimate⟩ := (law hRoot).1
@@ -90,8 +88,8 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
     hRho hg (by linarith only [hg₁]) (by linarith) (by norm_num) (by norm_num) hNear
     (d := (1,0)) (by norm_num [euclideanSquare]) hLow
   have hA : 0 < (30*rho^2-33*rho+36)/(1-rho) := by
-    apply div_pos _ (sub_pos.mpr hRho.2)
-    nlinarith only [sq_nonneg (rho-11/20)]
+    simpa [anchorScaleCoefficient] using
+      anchorScaleCoefficient_pos (c := rho) (m := 1) zero_lt_one (by simpa using hRho.2)
   have hD : 0 < rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2) := by
     have hh : 0 < 1-rho := sub_pos.mpr hRho.2
     apply div_pos (mul_pos hRho.1 _) (by positivity)
