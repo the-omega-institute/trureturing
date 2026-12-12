@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result; premises=D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.residue_table,D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.tenth_mode_counts
    digest: Structural exclusion of the Desargues graph at abelian Cayley order 30 and degree six. -/
@@ -9,6 +9,7 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Field.ZMod
 import D5.S3.Combinatorics.Graph.Kneser.Distance
+import D5.S3.Combinatorics.Graph.Products.CayleyIndependence
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Cayley
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
@@ -258,7 +259,8 @@ abbrev Pair := D5.S3.Combinatorics.Graph.Kneser.Vertex 5 2
 private instance : Fintype Pair :=
   Fintype.subtype ((univ : Finset (Fin 5)).powersetCard 2) (by simp)
 
-private abbrev Petersen : SimpleGraph Pair :=
+/-- The Kneser graph on the two-element vertex labels. -/
+abbrev Petersen : SimpleGraph Pair :=
   D5.S3.Combinatorics.Graph.Kneser.graph (by decide : 0 < 2)
 
 /-- The bipartite Kneser graph H(5,2), as identified in Proposition 4.11. -/
@@ -270,15 +272,15 @@ private instance : DecidableRel Petersen.Adj := fun a b =>
 private instance : DecidableRel desargues.Adj := inferInstanceAs
   (DecidableRel Petersen.bipartiteDoubleCover.Adj)
 
-private theorem card_pair : Fintype.card Pair = 10 := by decide +kernel
+theorem card_pair : Fintype.card Pair = 10 := by decide +kernel
 
-private theorem desargues_order : Fintype.card (Pair ⊕ Pair) = 20 := by
+theorem desargues_order : Fintype.card (Pair ⊕ Pair) = 20 := by
   rw [Fintype.card_sum, card_pair]
 
-private theorem desargues_degree : ∀ v, (univ.filter (desargues.Adj v)).card = 3 := by
+theorem desargues_degree : ∀ v, (univ.filter (desargues.Adj v)).card = 3 := by
   decide +kernel
 
-private theorem petersen_degree : ∀ v, (univ.filter (Petersen.Adj v)).card = 3 := by
+theorem petersen_degree : ∀ v, (univ.filter (Petersen.Adj v)).card = 3 := by
   decide +kernel
 
 private def shareNeighbor (a b : Pair) : Prop := ∃ z, Petersen.Adj a z ∧ Petersen.Adj b z
@@ -286,29 +288,21 @@ private def shareNeighbor (a b : Pair) : Prop := ∃ z, Petersen.Adj a z ∧ Pet
 private instance (a b : Pair) : Decidable (shareNeighbor a b) :=
   inferInstanceAs (Decidable (∃ z, Petersen.Adj a z ∧ Petersen.Adj b z))
 
-private theorem part_paths : ∀ a b : Pair, ∃ m : Pair, shareNeighbor a m ∧ shareNeighbor m b := by
+/-- Any two vertices on a Kneser sheet can be joined by two shared-neighbor hops. -/
+theorem part_paths : ∀ a b : Pair, ∃ m : Pair,
+    (∃ z, Petersen.Adj a z ∧ Petersen.Adj m z) ∧
+      (∃ w, Petersen.Adj m w ∧ Petersen.Adj b w) := by
   decide +kernel
 
 private theorem petersen_recovered : ∀ a b : Pair, Petersen.Adj a b ↔ a ≠ b ∧
     ¬ shareNeighbor a b := by decide +kernel
 
-private theorem petersen_common_unique : ∀ a b : Pair, a ≠ b → ∀ z w : Pair,
+theorem petersen_common_unique : ∀ a b : Pair, a ≠ b → ∀ z w : Pair,
     Petersen.Adj a z → Petersen.Adj b z → Petersen.Adj a w → Petersen.Adj b w → z = w := by
   decide +kernel
 
-private theorem cayley_adj {A : Type*} [AddCommGroup A] (S : Finset A)
-    (hzero : 0 ∉ S) (hneg : ∀ s ∈ S, -s ∈ S) (x y : A) :
-    (SimpleGraph.addCayley (S : Set A)).Adj x y ↔ y - x ∈ S := by
-  rw [SimpleGraph.addCayley_adj]
-  simp only [← sub_eq_add_neg, add_comm (-x), add_comm (-y)]
-  change (x ≠ y ∧ (y - x ∈ S ∨ x - y ∈ S)) ↔ y - x ∈ S
-  refine ⟨fun h => h.2.elim id (fun hs => ?_), fun h => ⟨?_, Or.inl h⟩⟩
-  · simpa only [neg_sub] using hneg _ hs
-  · rintro rfl
-    exact hzero (by simpa using h)
-
-private theorem cyclic_equiv {A : Type*} [AddCommGroup A] [Finite A]
-    (hA : Nat.card A = 30) : Nonempty (A ≃+ C) := by
+theorem cyclic_equiv {A : Type*} [AddCommGroup A] [Finite A]
+    (hA : Nat.card A = 30) : Nonempty (A ≃+ ZMod 30) := by
   let := Fintype.ofFinite A
   have hcard : Fintype.card A = 30 := (Nat.card_eq_fintype_card).symm.trans hA
   let : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -366,7 +360,8 @@ private theorem omits_neighbors (S : Finset C) (hzero : 0 ∉ S)
       apply card_bij (fun w _ => e w - e v)
       · intro w hw
         have hadj := (mem_filter.mp hw).2
-        refine mem_filter.mpr ⟨(cayley_adj S hzero hneg _ _).mp (e.map_adj_iff.mpr hadj), ?_⟩
+        refine mem_filter.mpr ⟨(CayleySquare.cayley_adj_iff (S : Set C) hzero hneg _ _).mp
+          (e.map_adj_iff.mpr hadj), ?_⟩
         rw [add_sub_cancel]
         exact (mem_occupied _ _).mpr ⟨w, rfl⟩
       · intro a _ b _ hab
@@ -376,7 +371,8 @@ private theorem omits_neighbors (S : Finset C) (hzero : 0 ∉ S)
         change e w = e v + s at hw
         have hdiff : e w - e v = s := by rw [hw, add_comm, add_sub_cancel_right]
         exact ⟨w, mem_filter.mpr ⟨mem_univ _, e.map_adj_iff.mp
-          ((cayley_adj S hzero hneg _ _).mpr (hdiff.symm ▸ (mem_filter.mp hs).1))⟩, hdiff⟩
+          ((CayleySquare.cayley_adj_iff (S : Set C) hzero hneg _ _).mpr
+            (hdiff.symm ▸ (mem_filter.mp hs).1))⟩, hdiff⟩
     have hcount : n (e v) + T.card = S.card := by
       rw [card_eq_sum_ones T, Finset.sum_filter]
       change (∑ s ∈ S, indicator W (e v + s)) +
@@ -487,7 +483,7 @@ private theorem constant_of_steps {B : Type*} [AddGroup B] (q : C →+ B) (S : F
     (e : desargues ↪g SimpleGraph.addCayley (S : Set C)) :
     ∃ r, ∀ v, q (e v) = r := by
   have edge {v w} (h : desargues.Adj v w) : q (e v) = q (e w) := by
-    have key := hkill _ ((cayley_adj S hzero hneg _ _).mp (e.map_adj_iff.mpr h))
+    have key := hkill _ ((CayleySquare.cayley_adj_iff (S : Set C) hzero hneg _ _).mp (e.map_adj_iff.mpr h))
     rw [map_sub, sub_eq_zero] at key
     exact key.symm
   obtain ⟨left, right⟩ := constant_along_parts (fun v => q (e v))
@@ -576,7 +572,7 @@ private theorem occupied_petersen (S : Finset C) (hzero : 0 ∉ S)
     rw [show indicator (occupied e.toEmbedding)ᶜ w = 1 by simp [indicator, (hw w).mpr rfl]] at hw'
     omega
   have diff {a b : Pair ⊕ Pair} (h : desargues.Adj a b) : modThree (e a) ≠ modThree (e b) := by
-    have hs := steps _ ((cayley_adj S hzero hneg _ _).mp (e.map_adj_iff.mpr h))
+    have hs := steps _ ((CayleySquare.cayley_adj_iff (S : Set C) hzero hneg _ _).mp (e.map_adj_iff.mpr h))
     rwa [map_sub, sub_ne_zero, ne_comm] at hs
   have avoid (a : Pair ⊕ Pair) : modThree (e a) ≠ modThree w :=
     (occ _).mp ((mem_occupied _ _).mpr ⟨a, rfl⟩)
@@ -617,7 +613,7 @@ private theorem occupied_petersen (S : Finset C) (hzero : 0 ∉ S)
     rintro ⟨u, hu, hv, hz⟩
     have du (y : C) : u - t - y = u - (y + t) := by ring
     have adj (y : C) (hy : G.Adj (y + t) u) : G.Adj y (u - t) := by
-      rw [cayley_adj S hzero hneg] at hy ⊢
+      rw [CayleySquare.cayley_adj_iff (S : Set C) hzero hneg] at hy ⊢
       rwa [du]
     have hu' : u - t ∈ U := by
       rw [occ, map_sub, ht, sub_zero]
@@ -703,6 +699,8 @@ theorem result (A : Type*) [AddCommGroup A] [Finite A] (hA : Nat.card A = 30)
   refine ⟨e.toEmbedding.trans φ.toEquiv.toEmbedding, ?_⟩
   intro v w
   change (SimpleGraph.addCayley (T : Set C)).Adj (φ (e v)) (φ (e w)) ↔ desargues.Adj v w
-  rw [cayley_adj T hTzero hTneg, ← map_sub, memT, ← cayley_adj S hzero hneg, e.map_adj_iff]
+  rw [CayleySquare.cayley_adj_iff (T : Set C) hTzero hTneg, ← map_sub]
+  exact (memT _).trans
+    ((CayleySquare.cayley_adj_iff (S : Set A) hzero hneg _ _).symm.trans e.map_adj_iff)
 
 end D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesargues
