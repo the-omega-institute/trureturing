@@ -624,6 +624,116 @@ private theorem missing_cover {J : Finset Pair}
   obtain ⟨z, haz, hxz⟩ := hcommon hax hx
   exact hfar z (mem_missingNeighbors.mpr haz) (mem_missingNeighbors.mpr (missingAdj_symm hxz))
 
+private theorem missing_cycle {J : Finset Pair} (hJ : J.card = 5)
+    (hcommon : ∀ {u v}, u ≠ v → ¬ missingAdj J u v →
+      ∃ w, missingAdj J u w ∧ missingAdj J v w)
+    (hdeg : ∀ u, (missingNeighbors J u).card = 2) :
+    ∃ σ : Equiv.Perm (Fin 5), J.map (relabelPair σ).toEmbedding = cyclePairs := by
+  let a : Fin 5 := 0
+  obtain ⟨b, hb⟩ := card_pos.mp (show 0 < (missingNeighbors J a).card by rw [hdeg]; decide)
+  have hab := mem_missingNeighbors.mp hb
+  obtain ⟨c, hca, hbc⟩ := missing_next (hdeg b) (missingAdj_symm hab)
+  obtain ⟨d, hdb, hcd⟩ := missing_next (hdeg c) (missingAdj_symm hbc)
+  have hbN := missing_two_neighbors (hdeg b) hca.symm (missingAdj_symm hab) hbc
+  have hda : d ≠ a := by
+    rintro rfl
+    have haN := missing_two_neighbors (hdeg a) hbc.choose hab (missingAdj_symm hcd)
+    have hcN := missing_two_neighbors (hdeg c) hab.choose.symm (missingAdj_symm hbc) hcd
+    have h := missing_cover hcommon (S := {a, b, c}) (a := a) (by simp)
+      (by simp [haN]) (by
+        intro z hz
+        simp only [haN, mem_insert, mem_singleton] at hz
+        rcases hz with rfl | rfl
+        · simp [hbN]
+        · simp [hcN])
+    have hcard := congrArg Finset.card h
+    simp [hab.choose, hca.symm, hbc.choose] at hcard
+  obtain ⟨e, hec, hde⟩ := missing_next (hdeg d) (missingAdj_symm hcd)
+  have heb : e ≠ b := by
+    rintro rfl
+    have hm := mem_missingNeighbors.mpr (missingAdj_symm hde)
+    simp only [hbN, mem_insert, mem_singleton] at hm
+    exact hm.elim hda hcd.choose.symm
+  have hea : e ≠ a := by
+    rintro rfl
+    have haN := missing_two_neighbors (hdeg a) hdb.symm hab (missingAdj_symm hde)
+    have hdN := missing_two_neighbors (hdeg d) hca (missingAdj_symm hcd) hde
+    have h := missing_cover hcommon (S := {a, b, c, d}) (a := a) (by simp)
+      (by simp [haN]) (by
+        intro z hz
+        simp only [haN, mem_insert, mem_singleton] at hz
+        rcases hz with rfl | rfl
+        · simp [hbN]
+        · simp [hdN])
+    have hcard := congrArg Finset.card h
+    simp [hab.choose, hca.symm, hda.symm, hbc.choose, hdb.symm, hcd.choose] at hcard
+  have hall : ({a, b, c, d, e} : Finset (Fin 5)) = univ := by
+    apply eq_univ_of_card
+    simp [hab.choose, hca.symm, hda.symm, hea.symm, hbc.choose, hdb.symm, heb.symm,
+      hcd.choose, hec.symm, hde.choose]
+  have hae : missingAdj J a e := by
+    obtain ⟨f, hfb, haf⟩ := missing_next (hdeg a) hab
+    have hf : f ∈ ({a, b, c, d, e} : Finset (Fin 5)) := hall ▸ mem_univ _
+    simp only [mem_insert, mem_singleton] at hf
+    have hcN := missing_two_neighbors (hdeg c) hdb.symm (missingAdj_symm hbc) hcd
+    have hdN := missing_two_neighbors (hdeg d) hec.symm (missingAdj_symm hcd) hde
+    rcases hf with rfl | rfl | rfl | rfl | rfl
+    · exact (haf.choose rfl).elim
+    · exact (hfb rfl).elim
+    · have hm := mem_missingNeighbors.mpr (missingAdj_symm haf)
+      rw [hcN] at hm
+      exact (show a = b ∨ a = d by simpa using hm).elim
+        (fun h => (hab.choose h).elim) (fun h => (hda h.symm).elim)
+    · have hm := mem_missingNeighbors.mpr (missingAdj_symm haf)
+      rw [hdN] at hm
+      exact (show a = c ∨ a = e by simpa using hm).elim
+        (fun h => (hca h.symm).elim) (fun h => (hea h.symm).elim)
+    · exact haf
+  let label : Fin 4 → Fin 5 := ![a, b, c, d]
+  have hinj : Function.Injective label := by
+    intro i j h
+    fin_cases i <;> fin_cases j <;>
+      simp_all [label, hab.choose, hab.choose.symm, hca, hca.symm, hda, hda.symm,
+        hbc.choose, hbc.choose.symm, hdb, hdb.symm, hcd.choose, hcd.choose.symm]
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair label Fin.castSucc hinj (Fin.castSucc_injective _)
+  have ha : σ a = 0 := hσ 0
+  have hb : σ b = 1 := hσ 1
+  have hc : σ c = 2 := hσ 2
+  have hd : σ d = 3 := hσ 3
+  have he : σ e = 4 := by
+    have labels : ∀ i : Fin 5, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by decide
+    rcases labels (σ e) with h | h | h | h | h
+    · exact (hea (σ.injective (h.trans ha.symm))).elim
+    · exact (heb (σ.injective (h.trans hb.symm))).elim
+    · exact (hec (σ.injective (h.trans hc.symm))).elim
+    · exact (hde.choose (σ.injective (hd.trans h.symm))).elim
+    · exact h
+  have hmap {u v i j : Fin 5} (hu : σ u = i) (hv : σ v = j) (h : missingAdj J u v) :
+      missingAdj (J.map (relabelPair σ).toEmbedding) i j := by
+    simpa only [hu, hv] using relabel_missingAdj σ h
+  refine ⟨σ, (eq_of_subset_of_card_le ?_ ?_).symm⟩
+  · intro p hp
+    simp only [cyclePairs, mem_insert, mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl
+    · exact (hmap ha hb hab).choose_spec
+    · exact (hmap hb hc hbc).choose_spec
+    · exact (hmap hc hd hcd).choose_spec
+    · exact (hmap hd he hde).choose_spec
+    · exact (hmap ha he hae).choose_spec
+  · rw [card_map, hJ]
+    decide
+
+private theorem missing_forms {J : Finset Pair} (hJ : J.card = 5)
+    (hcommon : ∀ {u v}, u ≠ v → ¬ missingAdj J u v →
+      ∃ w, missingAdj J u w ∧ missingAdj J v w) :
+    (∃ σ : Equiv.Perm (Fin 5), J.map (relabelPair σ).toEmbedding = cyclePairs) ∨
+      (∃ σ : Equiv.Perm (Fin 5), J.map (relabelPair σ).toEmbedding = trianglePairs) := by
+  by_cases hleaf : ∃ u, (missingNeighbors J u).card = 1
+  · obtain ⟨u, hu⟩ := hleaf
+    obtain ⟨a, ha⟩ := missing_leaf_hub hcommon hu
+    exact Or.inr (missing_triangle hJ ha)
+  · exact Or.inl (missing_cycle hJ hcommon (fun u hu => hleaf ⟨u, hu⟩ |> False.elim))
+
 set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
 common-neighbor counts on the Kneser sheets. This suffices to exclude five full fibers. -/
