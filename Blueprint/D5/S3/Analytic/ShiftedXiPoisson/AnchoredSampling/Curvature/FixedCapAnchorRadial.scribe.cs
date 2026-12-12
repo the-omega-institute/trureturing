@@ -54,8 +54,10 @@ internal sealed class FixedCapAnchorRadialDocument : IScribeDocumentDefinition
                         + "where ρ is the unique root of P in the preceding result. Every separated "
                         + "sample has strictly larger curvature.")),
                     Paragraph(Text(
-                        "Use mean depth and half the separation as coordinates, then subtract the "
-                        + "proposed curvature bound from the Hessian. The gap entry is strictly "
+                        "Use mean depth and half the separation as coordinates. The Euclidean squared "
+                        + "length of a direction is twice the sum of its squared increments in these "
+                        + "coordinates, so subtract twice the curvature bound from both Hessian "
+                        + "diagonal entries. The shifted gap entry is strictly "
                         + "positive by comparison with the radial minimum. For the determinant, "
                         + "clear its positive denominators and substitute ratios of nonnegative "
                         + "variables. For c<ρ use c=ρr/(1+r). For c≥ρ split at cm=ρ, with m "

@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Fixe
 
 For every cap 0<c<1, take the pure-anchor Hessian at all depths 0<u<v≤1 and in all Euclidean unit directions. Its infimum is q_c(min(1,ρ/c)), where ρ is the unique root of P in the preceding result. Every separated sample has strictly larger curvature.
 
-Use mean depth and half the separation as coordinates, then subtract the proposed curvature bound from the Hessian. The gap entry is strictly positive by comparison with the radial minimum. For the determinant, clear its positive denominators and substitute ratios of nonnegative variables. For c<ρ use c=ρr/(1+r). For c≥ρ split at cm=ρ, with m the mean depth. Reduction by the cubic for ρ and rational interval bounds certify the coefficient signs. The strict principal minors give the lower bound in every unit direction.
+Use mean depth and half the separation as coordinates. The Euclidean squared length of a direction is twice the sum of its squared increments in these coordinates, so subtract twice the curvature bound from both Hessian diagonal entries. The shifted gap entry is strictly positive by comparison with the radial minimum. For the determinant, clear its positive denominators and substitute ratios of nonnegative variables. For c<ρ use c=ρr/(1+r). For c≥ρ split at cm=ρ, with m the mean depth. Reduction by the cubic for ρ and rational interval bounds certify the coefficient signs. The strict principal minors give the lower bound in every unit direction.
 
 Approach the repeated depth m=min(1,ρ/c) along (m−2h,m−h) with h decreasing to zero, using the unit anti-diagonal direction. Continuity yields the sharp value even when the optimal repeated depth lies at the boundary m=1.
 
