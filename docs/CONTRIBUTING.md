@@ -326,7 +326,7 @@ git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
 
 ### Use a tools release in the host
 
-The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
+For a historical host with `Meta/tools-release.json`, run the pin utility from the corresponding Tools checkout. For an independent component, update its own release profile and check the caller and rollback on both host architectures.
 Run `make install-tools` before using `make -C tools`, a script under `tools/`,
 or Lake directly in `Reg/`. For an offline checkout, install a copy of the
 same release asset with `python3 .github/scripts/install-tools.py --archive /path/to/trureturing-tools.tar.gz`.
