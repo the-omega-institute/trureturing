@@ -7,7 +7,7 @@
    digest: The diagonal anchor curvature changes its minimizing depth at a unique fixed cap. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapSubcriticalDeterminant
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorScaling
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapSupercriticalDeterminant
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
@@ -23,6 +23,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLi
 noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorScaling
 
 private theorem second_quotient {N D : ℝ → ℝ} {x : ℝ}
     (hN : ContDiffAt ℝ 2 N x) (hD : ContDiffAt ℝ 2 D x) (hDx : D x ≠ 0) :
@@ -404,35 +406,17 @@ private theorem normalized_anchor_hessian_gt_of_minors (c m g : ℝ) (d : ℝ ×
     b^2*(gapEntry (c*m) (g/m)-2*q*den) at h
   linarith only [h]
 
-private def scaledMeanEntry (X Y s Z : ℝ) : ℝ :=
-  6*X^4*(s^4*Z^2+6*s^2*Z^4+Z^6)
-  + X^3*Y*(s^6-22*s^4*Z^2-99*s^2*Z^4-24*Z^6)
-  + X^2*Y^2*(18*s^4*Z^2+108*s^2*Z^4+66*Z^6)
-  + X*Y^3*(-s^4*Z^2-74*s^2*Z^4-69*Z^6)
-  + 24*Y^4*(s^2*Z^4+Z^6)
-
 private theorem scaledMeanEntry_identity (X Y s Z : ℝ) (hY : Y ≠ 0) (hZ : Z ≠ 0) :
     meanEntry (X/Y) (s/Z) = 1 * scaledMeanEntry X Y s Z / (Y^4*Z^6) := by
   unfold meanEntry scaledMeanEntry
   field_simp [hY,hZ]
   ring
 
-private def scaledMixedEntry (X Y s Z : ℝ) : ℝ :=
-  24*X^3*(s^3*Z^2+s*Z^4)
-  + X^2*Y*(-s^5-42*s^3*Z^2-53*s*Z^4)
-  + X*Y^2*(20*s^3*Z^2+76*s*Z^4)
-  - Y^3*(8*s^3*Z^2+40*s*Z^4)
-
 private theorem scaledMixedEntry_identity (X Y s Z : ℝ) (hY : Y ≠ 0) (hZ : Z ≠ 0) :
     mixedEntry (X/Y) (s/Z) = (1-X/Y) * scaledMixedEntry X Y s Z / (Y^3*Z^5) := by
   unfold mixedEntry scaledMixedEntry
   field_simp [hY,hZ]
   ring
-
-private def scaledGapEntry (X Y s Z : ℝ) : ℝ :=
-  6*X^2*(s^4+6*s^2*Z^2+Z^4)
-  - X*Y*(3*s^4+38*s^2*Z^2+7*Z^4)
-  + Y^2*(40*s^2*Z^2+8*Z^4)
 
 private theorem scaledGapEntry_identity (X Y s Z : ℝ) (hY : Y ≠ 0) (hZ : Z ≠ 0) :
     gapEntry (X/Y) (s/Z) = (1-X/Y)^2 * scaledGapEntry X Y s Z / (Y^2*Z^4) := by
@@ -884,124 +868,6 @@ private theorem subcritical_hessian_gt (c m g : ℝ) (d : ℝ × ℝ)
   · exact hGap
   · rw [← hSh,← hX,← hT]
     exact scaled_det_positive hK hL hZ hMean hGapIdentity hMixed hDet
-
-private theorem scaleMean (q X Y s Z : ℝ) :
-    scaledMeanEntry (q*X) (q*Y) s Z = q^4*scaledMeanEntry X Y s Z := by
-  unfold scaledMeanEntry; ring
-
-private theorem scaleMixed (q X Y s Z : ℝ) :
-    scaledMixedEntry (q*X) (q*Y) s Z = q^3*scaledMixedEntry X Y s Z := by
-  unfold scaledMixedEntry; ring
-
-private theorem scaleGap (q X Y s Z : ℝ) :
-    scaledGapEntry (q*X) (q*Y) s Z = q^2*scaledGapEntry X Y s Z := by
-  unfold scaledGapEntry; ring
-
-private theorem subcritical_homogeneity (T C s w : ℝ) (hT : T ≠ 0) :
-    let c := C/T
-    let Z := 1+s
-    let a := 1+w
-    let Y := a*(1+2*s)
-    let X := c*Z
-    let L := Y-X
-    let k := (1-c)*a^4
-    let Q := 8-7*c+6*c^2
-    let A := k*scaledMeanEntry X Y s Z-Q*L^3*Z^3
-    let D := k*scaledGapEntry X Y s Z-Q*L*Z
-    let B := k*scaledMixedEntry X Y s Z
-    let U := (T-C)*a^4
-    let V := 8*T^2-7*C*T+6*C^2
-    let A' := U*scaledMeanEntry (C*Z) (T*Y) s Z-V*(T*L)^3*Z^3
-    let D' := U*scaledGapEntry (C*Z) (T*Y) s Z-V*(T*L)*Z
-    let B' := U*scaledMixedEntry (C*Z) (T*Y) s Z
-    T^8*(A*D-B^2) = A'*D'-B'^2 := by
-  intro c Z a Y X L k Q A D B U V A' D' B'
-  have hX : C*Z = T*X := by dsimp only [X,c]; field_simp
-  have hU : U = T*k := by dsimp only [U,k,c]; field_simp
-  have hV : V = T^2*Q := by dsimp only [V,Q,c]; field_simp
-  have hA : A' = T^5*A := by
-    dsimp only [A',A]
-    rw [hX,scaleMean,hU,hV]
-    have fact (T k e Q L Z : ℝ) :
-        T*k*(T^4*e)-(T^2*Q)*(T*L)^3*Z^3 = T^5*(k*e-Q*L^3*Z^3) := by ring
-    exact fact _ _ _ _ _ _
-  have hD : D' = T^3*D := by
-    dsimp only [D',D]
-    rw [hX,scaleGap,hU,hV]
-    have fact (T k e Q L Z : ℝ) :
-        T*k*(T^2*e)-(T^2*Q)*(T*L)*Z = T^3*(k*e-Q*L*Z) := by ring
-    exact fact _ _ _ _ _ _
-  have hB : B' = T^4*B := by
-    dsimp only [B',B]
-    rw [hX,scaleMixed,hU]
-    have fact (T k e : ℝ) : T*k*(T^3*e) = T^4*(k*e) := by ring
-    exact fact _ _ _
-  rw [hA,hD,hB]
-  have fact (T A D B : ℝ) : T^8*(A*D-B^2) = (T^5*A)*(T^3*D)-(T^4*B)^2 := by ring
-  exact fact _ _ _ _
-
-set_option maxHeartbeats 1600000 in
-private theorem subcritical_scaled_det {rho c s w : ℝ}
-    (hRho : rho ∈ Ioo (82224/100000 : ℝ) (82225/100000))
-    (hRoot : anchorRadialNumerator rho = 0) (hc : 0 < c) (hSub : c < rho)
-    (hs : 0 < s) (hw : 0 ≤ w) :
-    let Z := 1+s
-    let a := 1+w
-    let Y := a*(1+2*s)
-    let X := c*Z
-    let L := Y-X
-    let k := (1-c)*a^4
-    let Q := 8-7*c+6*c^2
-    let A := k*scaledMeanEntry X Y s Z-Q*L^3*Z^3
-    let D := k*scaledGapEntry X Y s Z-Q*L*Z
-    let B := k*scaledMixedEntry X Y s Z
-    0 < A*D-B^2 := by
-  let r := c/(rho-c)
-  let z := 24*rho
-  let T := 24*(1+r)
-  let C := z*r
-  have hr : 0 ≤ r := div_nonneg hc.le (sub_nonneg.mpr hSub.le)
-  have hT : 0 < T := by dsimp [T]; positivity
-  have hz : z^3 = 53*z^2 - 1824*z + 23040 := by
-    unfold anchorRadialNumerator at hRoot
-    dsimp only [z]
-    linear_combination -576*hRoot
-  have hlo : 24*(82224/100000) ≤ z :=
-    mul_le_mul_of_nonneg_left hRho.1.le (by norm_num)
-  have hhi : z ≤ 24*(82225/100000) :=
-    mul_le_mul_of_nonneg_left hRho.2.le (by norm_num)
-  have hC : C/T = c := by
-    apply (div_eq_iff hT.ne').mpr
-    dsimp only [C,T,z,r]
-    field_simp [sub_ne_zero.mpr hSub.ne']
-    ring
-  have hCert := FixedCapSubcriticalDeterminant.clearedEntries_pos hz hlo hhi hr hs hw
-  let Z := 1+s
-  let a := 1+w
-  let V := 1+2*s
-  let Y := a*V
-  let X := c*Z
-  let L := Y-X
-  let W := (T-C)*a^4
-  let Q := 8*T^2-7*C*T+6*C^2
-  have hCleared : 0 <
-      (W*scaledMeanEntry (C*Z) (T*a*V) s Z-Q*(T*a*V-C*Z)^3*Z^3)*
-      (W*scaledGapEntry (C*Z) (T*a*V) s Z-Q*(T*a*V-C*Z)*Z)-
-      (W*scaledMixedEntry (C*Z) (T*a*V) s Z)^2 := hCert
-  have hY : T*Y = T*a*V := by simp only [Y,mul_assoc]
-  have hL : T*L = T*a*V-C*Z := by
-    change T*(Y-c*Z) = _
-    rw [mul_sub,hY,← mul_assoc,mul_comm T c, (div_eq_iff hT.ne').mp hC]
-  have h := subcritical_homogeneity T C s w hT.ne'
-  dsimp only at h
-  rw [hC] at h
-  apply pos_of_mul_pos_right _ (pow_nonneg hT.le 8)
-  rw [h]
-  change 0 <
-      (W*scaledMeanEntry (C*Z) (T*Y) s Z-Q*(T*L)^3*Z^3)*
-      (W*scaledGapEntry (C*Z) (T*Y) s Z-Q*(T*L)*Z)-
-      (W*scaledMixedEntry (C*Z) (T*Y) s Z)^2
-  rwa [hY,hL]
 
 private theorem fixedCap_subcritical_strict {rho c m g : ℝ} {d : ℝ × ℝ}
     (hRho : rho ∈ Ioo (82224/100000 : ℝ) (82225/100000))
