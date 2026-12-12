@@ -1,0 +1,17 @@
+# Source de9789599a9eca9754e5ffcc74e2b8be99bcc750
+[tools."http:trureturing-seat-attempt"]
+version = "0.1.0-alpha.1.pr.289"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-seat-attempt".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/postb-readiness-v0.1.0-alpha.1.pr.289/trureturing-postb-ready-macos-aarch64.tar.gz"
+checksum = "sha256:b0f0e22c4f5d16b4303321ee5c3bfc0a8d2ba591e63c52b284e0d216b0d0bf4b"
+
+[tools."http:trureturing-seat-attempt".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/postb-readiness-v0.1.0-alpha.1.pr.289/trureturing-postb-ready-linux-aarch64.tar.gz"
+checksum = "sha256:afa1e577989849045f0f34172e8ae13251b9267eecd5d07797696b87f5244fed"
+
+[tools."http:trureturing-seat-attempt".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/postb-readiness-v0.1.0-alpha.1.pr.289/trureturing-postb-ready-linux-x86_64.tar.gz"
+checksum = "sha256:717e6ad273852478b42f70a79f60626ff997492363a1ce5e9243f83246a81b23"

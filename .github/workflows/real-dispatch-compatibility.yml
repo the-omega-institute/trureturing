@@ -1,0 +1,49 @@
+name: "Run the twelve real dispatch layouts with the ordinary shared profile"
+on:
+  push:
+    branches: ["integration-ci-lane-dispatch-compatibility-79dc61f97ba9"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          sparse-checkout: .github/fixtures/lane-dispatch-compatibility
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "638ac589003fa4dc6550e930e6c1439878712a74"
+          path: normal
+          sparse-checkout: |
+            /Meta/research-seat-attempt/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Replay attempt selection through installed dispatch and direct upstream projection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/lane-dispatch-compatibility/cold.py normal controller/.github/fixtures/lane-dispatch-compatibility normal "$RUNNER_TEMP/research-seat-attempt/normal"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: research-seat-attempt-${{ matrix.runner }}
+          path: ${{ runner.temp }}/research-seat-attempt
+          if-no-files-found: error
