@@ -1,0 +1,17 @@
+# Source 3e528bd58b9b913837b09f946c377dcce2a03549
+[tools."http:trureturing-scribe-seat-recovery"]
+version = "0.1.0-alpha.2.pr.160"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-seat-recovery".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-seat-recovery-v0.1.0-alpha.2.pr.160/trureturing-scribe-seat-recovery-macos-aarch64.tar.gz"
+checksum = "sha256:398532d70b77a6b8e9b2a1db7812c5131acf05bae86472e7216da4a03d68eadd"
+
+[tools."http:trureturing-scribe-seat-recovery".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-seat-recovery-v0.1.0-alpha.2.pr.160/trureturing-scribe-seat-recovery-linux-aarch64.tar.gz"
+checksum = "sha256:4302e818bbc876ad27ff8e08ea8b47ad02fed134f747fb25975ab9c2cbe16c48"
+
+[tools."http:trureturing-scribe-seat-recovery".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-seat-recovery-v0.1.0-alpha.2.pr.160/trureturing-scribe-seat-recovery-linux-x86_64.tar.gz"
+checksum = "sha256:0034399b47fa83b4e27233c22a411d6e7b0f3eba584e114c780152a780bf3bb9"
