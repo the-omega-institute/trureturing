@@ -358,6 +358,85 @@ private theorem matching_card_le_six {M : Finset Edge} (hsub : M ⊆ edges)
   change M.card * 20 ≤ 120 at htotal
   omega
 
+private theorem pair_swap (u v : Fin 5) (h : u ≠ v) :
+    pair u v h = pair v u h.symm :=
+  Subtype.ext (pair_comm _ _)
+
+private def missingLeft (M : Finset Edge) : Finset Pair :=
+  univ \ M.image Prod.fst
+
+/-- An oriented reading of membership in the set of missing left pairs. -/
+private def missingAdj (J : Finset Pair) (u v : Fin 5) : Prop :=
+  ∃ h : u ≠ v, pair u v h ∈ J
+
+private instance (J : Finset Pair) (u v : Fin 5) : Decidable (missingAdj J u v) :=
+  if h : u ≠ v then
+    decidable_of_iff (pair u v h ∈ J) ⟨fun hm => ⟨h, hm⟩, fun ⟨_, hm⟩ => hm⟩
+  else
+    isFalse (fun ⟨hne, _⟩ => h hne)
+
+private theorem missingAdj_symm {J : Finset Pair} {u v : Fin 5}
+    (h : missingAdj J u v) : missingAdj J v u := by
+  obtain ⟨hne, hm⟩ := h
+  exact ⟨hne.symm, pair_swap u v hne ▸ hm⟩
+
+private theorem missingLeft_card {M : Finset Edge} (hM : M.card = 5)
+    (hedge : M ⊆ edges) (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
+    (missingLeft M).card = 5 := by
+  have hinj : Set.InjOn Prod.fst (↑M : Set Edge) := by
+    intro e he f hf hef
+    by_contra hne
+    have hd : petersen.Adj f.1 f.2 := (mem_filter.mp (hedge hf)).2
+    exact (hcross e he f hf hne).1 (hef.symm ▸ hd)
+  rw [missingLeft, card_sdiff_of_subset (subset_univ _), card_image_of_injOn hinj, hM]
+  decide
+
+/-- The omitted point on a matching edge gives two missing left pairs. -/
+private theorem omitted_point {M : Finset Edge} (hedge : M ⊆ edges)
+    (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f)
+    {e : Edge} (he : e ∈ M) {u v : Fin 5} (hleft : e.1.val = {u, v}) :
+    ∃ w ∉ e.2.val, missingAdj (missingLeft M) u w ∧ missingAdj (missingLeft M) v w := by
+  have hd : Disjoint e.1.val e.2.val := (mem_filter.mp (hedge he)).2
+  have hc : (e.1.val ∪ e.2.val).card = 4 := by
+    rw [card_union_of_disjoint hd, e.1.property, e.2.property]
+  have hc' : ((univ : Finset (Fin 5)) \ (e.1.val ∪ e.2.val)).card = 1 := by
+    rw [card_sdiff_of_subset (subset_univ _), hc]
+    decide
+  obtain ⟨w, hw⟩ := card_pos.mp (show 0 < ((univ : Finset (Fin 5)) \
+    (e.1.val ∪ e.2.val)).card by omega)
+  have hw' := not_or.mp (fun h => (mem_sdiff.mp hw).2 (mem_union.mpr h))
+  have missing (x : Fin 5) (hx : x ∈ e.1.val) : missingAdj (missingLeft M) x w := by
+    have hxw : x ≠ w := fun h => hw'.1 (h ▸ hx)
+    refine ⟨hxw, mem_sdiff.mpr ⟨mem_univ _, ?_⟩⟩
+    intro hf
+    obtain ⟨f, hf, hpair⟩ := mem_image.mp hf
+    have hne : e ≠ f := by
+      rintro rfl
+      apply hw'.1
+      rw [hpair]
+      exact mem_insert_of_mem (mem_singleton_self w)
+    apply (hcross e he f hf hne).2
+    change Disjoint f.1.val e.2.val
+    rw [hpair]
+    exact disjoint_left.mpr (by
+      intro z hz hz'
+      simp only [pair, mem_insert, mem_singleton] at hz
+      rcases hz with rfl | rfl
+      · exact disjoint_left.mp hd hx hz'
+      · exact hw'.2 hz')
+  exact ⟨w, hw'.2, missing u (by simp [hleft]), missing v (by simp [hleft])⟩
+
+private theorem missingLeft_common {M : Finset Edge} (hedge : M ⊆ edges)
+    (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f)
+    {u v : Fin 5} (hne : u ≠ v) (h : ¬ missingAdj (missingLeft M) u v) :
+    ∃ w, missingAdj (missingLeft M) u w ∧ missingAdj (missingLeft M) v w := by
+  have hp : pair u v hne ∈ M.image Prod.fst := by
+    by_contra hh
+    exact h ⟨hne, mem_sdiff.mpr ⟨mem_univ _, hh⟩⟩
+  obtain ⟨e, he, hleft⟩ := mem_image.mp hp
+  obtain ⟨w, _, hu, hv⟩ := omitted_point hedge hcross he (congrArg Subtype.val hleft)
+  exact ⟨w, hu, hv⟩
+
 set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
 common-neighbor counts on the Kneser sheets. This suffices to exclude five full fibers. -/
