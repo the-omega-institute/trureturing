@@ -8,7 +8,8 @@ internal sealed class ReferenceFullSupportDocument : IScribeDocumentDefinition
     {
         var theoremId = DescribeId.Create("reference-factorization-of-zero-wrong-sign");
         return DocumentDefinition.Create(ScribeNode.Create(
-            "Three trace readouts identify identity transport on a qubit reference.",
+            "For one fixed selected operation and a full-support spectator, "
+            + "zero summed wrong-sign weight on three probes forces identity transport on the reference.",
             H("Full-support reference calibration"),
             Blocks(Describe.Lean(
                 theoremId,

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Three trace readouts identify identity transport on a qubit reference.
+For one fixed selected operation and a full-support spectator, zero summed wrong-sign weight on three probes forces identity transport on the reference.
 
 <a id="describe-reference-factorization-of-zero-wrong-sign"></a>
 
