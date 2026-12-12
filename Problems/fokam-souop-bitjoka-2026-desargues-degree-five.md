@@ -1,0 +1,53 @@
+---
+slug: fokam-souop-bitjoka-2026-desargues-degree-five
+bibkey: fokamsouopbitjoka2026deficiency
+doi: 10.48550/arXiv.2611.38617
+url: https://arxiv.org/abs/2611.38617v1
+triage: theorem
+motivation_gids:
+  - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid
+---
+
+# Fokam Souop–Bitjoka’s degree-five Desargues candidate
+
+## Problem
+
+> In particular, can Lemma 6.1, possibly combined with interlacing, exclude the tight candidate pair $(30,6)$ for $D$ (Remark 6.7), and which argument excludes the non-tight degree $d=5$ at order $30$?
+
+The candidate in Problem 2 is an induced Desargues embedding in a Cayley graph of a finite abelian group of order $30$. The connection set has five elements, excludes zero, and is closed under negation. [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Definition 2.1](https://arxiv.org/html/2611.38617v1#S2.Thmtheorem1)
+
+## Motivation
+
+The weight-two and weight-three layers of the five-cube give an induced realization at order $32$ and degree $5$. The same degree at order $30$ is outside the equality case of the tight-embedding lemma. Problem 2 asks for a structural explanation of its exclusion. [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Remark 6.7](https://arxiv.org/html/2611.38617v1#S6.Thmtheorem7.2)
+
+The square-grid order bound gives another structural exclusion for induced abelian Cayley hosts. Its incidence estimate uses the grid boundary, while the Desargues argument uses fibers of the host involution. [Square-grid theorem](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.md)
+
+## Gap
+
+The paper proves the minimum host order is $32$ by SAT with checked proofs for the unsatisfiable instances. The quoted question asks for a structural argument for the order-$30$, degree-$5$ instance. [Theorem 5.1](https://arxiv.org/html/2611.38617v1#S5.Thmtheorem1)
+
+## Route
+
+Split the cyclic host as $\mathbb Z/2\mathbb Z \times \mathbb Z/15\mathbb Z$ and project off the involution. Two occupants of a fiber must be adjacent because the connection set has odd size and contains the involution. These edges form an induced matching. The four external neighbors of every full fiber project to distinct single fibers. They exhaust the steps of the quotient.
+
+Write $A$, $B$, and $C$ for the sets of full, single, and empty fibers. The twenty labeled vertices, fifteen fibers, and six-edge bound for compatible matchings give $(|A|,|B|,|C|)=(5,10,0)$ or $(6,8,1)$.
+
+For five full fibers, identifying the common-neighbor counts in the quotient with those on the Kneser sheets gives two configurations. If every pair has one common neighbor, the full fibers are closed under the doubled steps and hence fill the quotient. If every pair has an even count and one has count two with the other four, the latter four occupy the offsets $\pm(a+b)$ and $\pm(a-b)$ from the distinguished fiber. Two of those offsets differ by $2b$, giving an odd count.
+
+For six full fibers, counting $24$ incidences into the eight single fibers forces exactly three full neighbors at each single fiber. Translate the empty fiber to zero. Summing the incidence equation by residue class modulo three gives full-fiber counts $(0,3,3)$ and makes every step nonzero modulo three. Now $0$ and $3$ have exactly one common neighbor, although $z\mapsto 3-z$ pairs their common neighbors without fixed points.
+
+## Falsifier
+
+An induced Desargues embedding into an abelian Cayley host of order $30$ with an inverse-closed connection set of size five omitting zero.
+
+## Evidence
+
+The quotient obstruction is proved by `no_contracted_copy`. The cyclic-host theorem `no_cayley_copy` takes an explicit additive equivalence with `ZMod 30` and excludes induced embeddings of the Kneser double cover. The finite abelian statement also needs the canonical identification of the Desargues graph and the additive equivalence obtained from the order hypothesis. [Quotient proof](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient.lean) · [Cyclic host proof](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.lean)
+
+## Triage
+
+The target is a structural exclusion for the single pair $(30,5)$. The finite matching classification examines edge sets of the Desargues graph. Its output is used in the quotient incidence argument.
+
+## ASSUMED-UNVERIFIED
+
+Historical priority of the structural argument beyond the cited sources remains unverified. [Preregistration #43566](https://github.com/the-omega-institute/trureturing/issues/43566)
