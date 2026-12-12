@@ -1,6 +1,7 @@
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionBoundaryMatrix
 import D5.S3.Geometry.Gluing.DiagonalReducedMappingCone
 import D5.S3.Geometry.Gluing.OrientedTetrahedronBoundary
+import D5.S3.Geometry.Gluing.ReducedMappingCone
 
 /-! # The homotopy type of the four-deletion ladder complex
 
@@ -316,7 +317,7 @@ private theorem treeComplexOn_contractible (G : SimpleGraph V) (S : Finset V)
     ContractibleSpace (Space (treeComplexOn G S))) S ?_ hG
   intro S ih hG
   let H := G.induce (S : Set V)
-  letI : Nonempty ↥(S : Set V) := hG.connected.nonempty
+  let _ : Nonempty ↥(S : Set V) := hG.connected.nonempty
   by_cases hn : Nontrivial ↥(S : Set V)
   · letI := hn
     obtain ⟨a, ha⟩ := hG.exists_vert_degree_one_of_nontrivial
@@ -337,7 +338,7 @@ private theorem treeComplexOn_contractible (G : SimpleGraph V) (S : Finset V)
           · exact hab'.symm
           · exact hab'
           · exact (huv rfl).elim,
-          by simp [Finset.insert_subset_iff, a.property, b.property]⟩
+          by simp [Finset.insert_subset_iff]⟩
         free := by
           intro s hs hsub
           have hsa : a.val ∈ s := hsub.subset (Finset.mem_singleton_self _)
@@ -376,15 +377,15 @@ private theorem treeComplexOn_contractible (G : SimpleGraph V) (S : Finset V)
       e.isTree_iff.mp ⟨hG.connected.induce_compl_singleton_of_degree_eq_one ha,
         hG.isAcyclic.of_comap (Function.Embedding.subtype _)⟩
     have hc := ih _ (Finset.erase_ssubset a.property) htree
-    letI : ContractibleSpace (Space P.retained) := hret ▸ hc
+    let _ : ContractibleSpace (Space P.retained) := hret ▸ hc
     exact P.collapseEquiv.contractibleSpace
   · letI : Subsingleton ↥(S : Set V) := not_nontrivial_iff_subsingleton.mp hn
     let a : ↥(S : Set V) := Classical.choice inferInstance
     have ha : ({a.val} : Finset V) ∈ treeComplexOn G S := ⟨by simp, by simp,
-      by simp, by simpa using a.property⟩
+      by simp, by simp⟩
     let x₀ := FiniteVertexCylinder.vertexPoint _ a.val ha
-    letI : Nonempty (Space (treeComplexOn G S)) := ⟨x₀⟩
-    letI : Subsingleton (Space (treeComplexOn G S)) := ⟨fun x y => by
+    let _ : Nonempty (Space (treeComplexOn G S)) := ⟨x₀⟩
+    let _ : Subsingleton (Space (treeComplexOn G S)) := ⟨fun x y => by
       have coords (z : Space (treeComplexOn G S)) : z.val = Pi.single a.val (1 : ℝ) := by
         obtain ⟨s, hs, hz⟩ := (realization_mem_iff _ _).mp z.property
         have hlo : s ⊆ {a.val} := by
@@ -474,16 +475,18 @@ private def basedHomeomorph {X Y : Type} [TopologicalSpace X] [TopologicalSpace 
   · exact (ContinuousMap.HomotopyRel.refl _ _).cast (by ext z; exact (e.symm_apply_apply z).symm) rfl
   · exact (ContinuousMap.HomotopyRel.refl _ _).cast (by ext z; exact (e.apply_symm_apply z).symm) rfl
 
-variable {V : Type} [Fintype V] [LinearOrder V] {P Q : PreAbstractSimplicialComplex V}
+variable {V : Type} [Fintype V] [LinearOrder V] [DecidableEq V]
+  {P Q : PreAbstractSimplicialComplex V}
 
 private abbrev tetraOrder (i : Tetrahedron P) := (i.val.orderIsoOfFin i.property.2).toEquiv
 
 private abbrev tetraMark (i : Tetrahedron P) : V := (tetraOrder i 0).val
 
+omit [Fintype V] [DecidableEq V] in
 private theorem tetraMark_boundary (i : Tetrahedron P) :
     ({tetraMark i} : Finset V) ∈ boundary i :=
   (FiniteThreeSkeletonQuotient.mem_boundary i _).mpr
-    ⟨Finset.ssubset_iff_subset_ne.mpr ⟨by simp [tetraMark, (tetraOrder i 0).property],
+    ⟨Finset.ssubset_iff_subset_ne.mpr ⟨by simp [tetraMark],
       fun h => by have hh := congrArg Finset.card h; simp [i.property.2] at hh⟩, by simp⟩
 
 private def boundarySphere (i : Tetrahedron P) : Sphere ≃ₜ Space (boundary i) :=
@@ -532,13 +535,15 @@ open FiniteConeUnionWedge (Collapse collapseMap realizationInclusion)
 open CompactWedgeFiniteFactor (base point)
 open FiniteTwoSkeletonQuotient (core twoSkeleton Triangle EvaluatesOnCharts)
 open FiniteThreeSkeletonQuotient (Tetrahedron boundary attaching)
+open FiniteSimplicialSingularHomology (Face)
 open OrientedTetrahedronBoundary (attachmentBand attachmentBandHomotopy)
 
 private def forgetBase {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] {x : X} {y : Y}
     (E : BasedEquivalence x y) : X ≃ₕ Y :=
   ⟨E.forward, E.backward, ⟨E.left.toHomotopy⟩, ⟨E.right.toHomotopy⟩⟩
 
-variable {V : Type} [Fintype V] [LinearOrder V] {P Q : PreAbstractSimplicialComplex V}
+variable {V : Type} [Fintype V] [LinearOrder V] [DecidableEq V]
+  {P Q : PreAbstractSimplicialComplex V}
 
 private def collapseCore (hQP : Q ≤ P) (v : V) (hv : ({v} : Finset V) ∈ Q)
     [ContractibleSpace (Space Q)] :
@@ -637,13 +642,10 @@ private def attachmentClassHomotopy (a : core P Q)
   apply Finset.prod_congr rfl
   intro t _
   rw [projectedBoundaryMatrix_apply, Fin.sum_univ_four]
-  let coeff (j : Fin 4) : ℤ :=
-    if (deletedTriangle P i j).val = t.val then (-1 : ℤ) ^ (j : ℕ) else 0
-  change (summandClass t : HomotopyGroup.Pi 2 _ _) ^
-      (coeff 1 + coeff 0 + (coeff 3 + coeff 2)) =
-    summandClass t ^ (coeff 0 + (coeff 1 + (coeff 2 + coeff 3)))
-  congr 1
-  ac_rfl
+  apply congrArg (fun z : ℤ => summandClass t ^ z)
+  simp only [show bandDeletion 0 = 2 from rfl, show bandDeletion 1 = 3 from rfl,
+    show bandDeletion 2 = 0 from rfl, show bandDeletion 3 = 1 from rfl]
+  split_ifs <;> ring
 
 set_option maxHeartbeats 600000 in
 private def cutComplexToMatrixCone [ContractibleSpace (Space Q)]
@@ -668,15 +670,94 @@ private def cutComplexToMatrixCone [ContractibleSpace (Space Q)]
   let A := projectedBoundaryMatrix P Q
   let p := (collapseCore hQP v₀ hv₀).trans
     (FiniteThreeSkeletonQuotient.homeomorph hDim hQ₂).toHomotopyEquiv
-  let q := (TopCat.homeoOfIso (actualRadialIso tetraMark tetraMark_boundary a hQ))
-    .symm.toHomotopyEquiv
+  let q := (TopCat.homeoOfIso (actualRadialIso tetraMark tetraMark_boundary a hQ)).symm
+  let q := q.toHomotopyEquiv
   let r := forgetBase (radialAttachmentEquivalence boundary tetraMark tetraMark_boundary raw).val
   let s := forgetBase (targetHomotopyEquivalence rbase raw (wedgeBase (Triangle P Q)) E).val
   let t := forgetBase G
   let u := forgetBase (attachingHomotopyEquivalence (wedgeBase _) f (matrixMap A) H)
   exact (((((p.trans q).trans r).trans s).trans t).trans u)
 
-set_option maxHeartbeats 1000000 in
+private abbrev kernelRank (P Q : PreAbstractSimplicialComplex V) :=
+  @Module.finrank ℤ _ _ _ (LinearMap.ker (projectedBoundary P Q)).module
+
+omit [DecidableEq V] in
+private theorem projectedNormalFormCone (c : ℕ)
+    (h : ProjectedBoundaryHasBlockForm P Q c) :
+    Nonempty (ReducedCylinder (wedgeBase (Tetrahedron P)) (matrixMap (projectedBoundaryMatrix P Q))
+      ≃ₕ MixedSphereWedge (Fin (kernelRank P Q)) (Fin c)) := by
+  classical
+  obtain ⟨L, L', S, S', hLL', hL'L, hSS', hS'S, hblock⟩ := h
+  let r := @Module.finrank ℤ _ _ _ (LinearMap.range (projectedBoundary P Q)).module
+  have block_eq : Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) ℤ) 0 0 0 =
+      blockMatrix (Fin r) (Fin (kernelRank P Q)) (Fin c) := by
+    ext (j | j) (i | i) <;> simp [blockMatrix, Matrix.one_apply]
+  let _ : DecidableEq (SurvivingTriangle P Q) := Classical.decEq _
+  let _ : DecidableEq (Face P 3) := Classical.decEq _
+  exact ⟨forgetBase (matrixConeNormalForm (projectedBoundaryMatrix P Q) L L' S S'
+    hLL' hL'L hSS' hS'S (hblock.trans block_eq))⟩
+
+private theorem matrixConeOfComplex [ContractibleSpace (Space Q)]
+    (hQP : Q ≤ P) (hQ₂ : Q ≤ twoSkeleton P) (hDim : ∀ s ∈ P, s.card ≤ 4)
+    (hLow : ∀ s ∈ P, s.card ≤ 2 → s ∈ Q)
+    (v₀ : V) (hv₀ : ({v₀} : Finset V) ∈ Q)
+    (hBands : SignedAttachmentBandClasses P Q) :
+    Nonempty (Space P ≃ₕ
+      ReducedCylinder (wedgeBase (Tetrahedron P)) (matrixMap (projectedBoundaryMatrix P Q))) := by
+  let a : core P Q := ⟨FiniteVertexCylinder.vertexPoint (twoSkeleton P) v₀ (hQ₂ hv₀),
+    (FiniteVertexCylinder.vertexPoint Q v₀ hv₀).property⟩
+  have hQ (i : Tetrahedron P) : ({tetraMark i} : Finset V) ∈ Q := by
+    have hi : ({tetraMark i} : Finset V) ∈ boundary i := tetraMark_boundary i
+    exact hLow _ hi.2.1 (by simp)
+  obtain ⟨e, he⟩ := FiniteTwoSkeletonQuotient.exists_homeomorph hLow ⟨v₀, hQP hv₀⟩
+  exact ⟨cutComplexToMatrixCone hQP hQ₂ hDim v₀ hv₀ a hQ he hBands⟩
+
+private theorem cutComplex_dimension {n : ℕ} [NeZero n] {twisted : Bool} {hn : 5 ≤ n}
+    (s : Finset (Vertex n)) (hs : s ∈ fourDeletionCutComplex twisted hn) : s.card ≤ 4 := by
+  obtain ⟨_, _, hc, _, h⟩ := hs
+  exact (Finset.card_le_card h).trans_eq hc
+
+private theorem treeTriangle_inSkeleton {n : ℕ} [NeZero n] {twisted : Bool} {hn : 5 ≤ n}
+    (T : SimpleGraph (Vertex n)) (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
+    fourDeletionTreeTriangleComplex T ≤ twoSkeleton (fourDeletionCutComplex twisted hn) := by
+  intro s hs
+  refine ⟨fourDeletionTreeTriangleComplex_le twisted hn T hsub hs, ?_⟩
+  rcases hs.2 with hc | ⟨u, v, w, _, _, _, rfl⟩
+  · exact hc.trans (by decide)
+  · calc
+      _ ≤ ({v, w} : Finset (Vertex n)).card + 1 := Finset.card_insert_le _ _
+      _ ≤ 3 := Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp))
+
+private theorem treeTriangle_containsLow {n : ℕ} [NeZero n] {twisted : Bool} {hn : 5 ≤ n}
+    (T : SimpleGraph (Vertex n)) (s : Finset (Vertex n))
+    (hs : s ∈ fourDeletionCutComplex twisted hn) (hc : s.card ≤ 2) :
+    s ∈ fourDeletionTreeTriangleComplex T :=
+  ⟨(fourDeletionCutComplex twisted hn |>.isRelLowerSet_faces hs).1, Or.inl hc⟩
+
+private theorem fourDeletionMatrixCone {n : ℕ} [NeZero n] [LinearOrder (Vertex n)]
+    {twisted : Bool} {hn : 5 ≤ n} (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
+    (hsub : T ≤ fourDeletionAuxGraph twisted hn)
+    (hBands : SignedAttachmentBandClasses (fourDeletionCutComplex twisted hn)
+      (fourDeletionTreeTriangleComplex T)) :
+    let P := fourDeletionCutComplex twisted hn
+    let Q := fourDeletionTreeTriangleComplex T
+    Nonempty (Space P ≃ₕ
+      ReducedCylinder (wedgeBase (Tetrahedron P)) (matrixMap (projectedBoundaryMatrix P Q))) := by
+  let P := fourDeletionCutComplex twisted hn
+  let Q := fourDeletionTreeTriangleComplex T
+  let v₀ : Vertex n := (⟨0, (by decide : 0 < 5).trans_le hn⟩, false)
+  have hv₀ : ({v₀} : Finset (Vertex n)) ∈ Q := ⟨by simp, Or.inl (by simp)⟩
+  have hContractible : ContractibleSpace (Space Q) := treeTriangle_contractible T hT
+  exact @matrixConeOfComplex (Vertex n) _ _ instDecidableEqProd P Q hContractible
+    (fourDeletionTreeTriangleComplex_le twisted hn T hsub)
+    (treeTriangle_inSkeleton T hsub) (cutComplex_dimension (twisted := twisted) (hn := hn))
+    (treeTriangle_containsLow (twisted := twisted) (hn := hn) T) v₀ hv₀ hBands
+
+private theorem transNonempty {X Y Z : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    [TopologicalSpace Z] (e : Nonempty (X ≃ₕ Y)) (f : Nonempty (Y ≃ₕ Z)) :
+    Nonempty (X ≃ₕ Z) :=
+  Nonempty.map2 ContinuousMap.HomotopyEquiv.trans e f
+
 private theorem fourDeletionComposition {n : ℕ} [NeZero n] [LinearOrder (Vertex n)]
     {twisted : Bool} {hn : 5 ≤ n} (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
     (hsub : T ≤ fourDeletionAuxGraph twisted hn)
@@ -688,56 +769,34 @@ private theorem fourDeletionComposition {n : ℕ} [NeZero n] [LinearOrder (Verte
   classical
   let P := fourDeletionCutComplex twisted hn
   let Q := fourDeletionTreeTriangleComplex T
-  have hQP : Q ≤ P := fourDeletionTreeTriangleComplex_le twisted hn T hsub
-  have hDim : ∀ s ∈ P, s.card ≤ 4 := fun _ ⟨_, _, hcard, _, hss⟩ =>
-    (Finset.card_le_card hss).trans_eq hcard
-  have hLow : ∀ s ∈ P, s.card ≤ 2 → s ∈ Q := fun s hs hc =>
-    ⟨(P.isRelLowerSet_faces hs).1, Or.inl hc⟩
-  have hQ₂ : Q ≤ twoSkeleton P := by
-    intro s hs
-    refine ⟨hQP hs, ?_⟩
-    rcases hs.2 with hc | ⟨u, v, w, _, _, _, rfl⟩
-    · omega
-    · calc
-        _ ≤ ({v, w} : Finset (Vertex n)).card + 1 := Finset.card_insert_le _ _
-        _ ≤ 3 := Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp))
-  let v₀ : Vertex n := (⟨0, by omega⟩, false)
-  have hv₀ : ({v₀} : Finset (Vertex n)) ∈ Q := ⟨by simp, Or.inl (by simp)⟩
-  let a : core P Q := ⟨FiniteVertexCylinder.vertexPoint (twoSkeleton P) v₀ (hQ₂ hv₀),
-    (FiniteVertexCylinder.vertexPoint Q v₀ hv₀).property⟩
-  have hQ (i : Tetrahedron P) : ({tetraMark i} : Finset (Vertex n)) ∈ Q := by
-    have hi : ({tetraMark i} : Finset (Vertex n)) ∈ boundary i := tetraMark_boundary i
-    exact hLow _ hi.2.1 (by simp)
-  obtain ⟨e, he⟩ := FiniteTwoSkeletonQuotient.exists_homeomorph hLow ⟨v₀, hQP hv₀⟩
-  letI : ContractibleSpace (Space Q) := treeTriangle_contractible T hT
-  let A := projectedBoundaryMatrix P Q
   let c : ℕ := if Allowed n twisted then 1 else 0
-  obtain ⟨L, L', S, S', hLL', hL'L, hSS', hS'S, hblock⟩ :=
+  have hnormal : ProjectedBoundaryHasBlockForm P Q c :=
     fourDeletionProjectedNormalForm (twisted := twisted) (hn := hn) T hT hsub
-  let B := projectedBoundary P Q
-  let r := @Module.finrank ℤ _ _ _ (LinearMap.range B).module
-  let k := @Module.finrank ℤ _ _ _ (LinearMap.ker B).module
-  have block_eq : Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) ℤ) 0 0 0 =
-      blockMatrix (Fin r) (Fin k) (Fin c) := by
-    ext (j | j) (i | i) <;> simp [blockMatrix, Matrix.one_apply]
-  let M := matrixConeNormalForm A L L' S S' hLL' hL'L hSS' hS'S (hblock.trans block_eq)
-  refine ⟨k, c, (fourDeletionProjectedBlockCounts T hT hsub).2.2, rfl, ⟨?_⟩⟩
-  exact (cutComplexToMatrixCone hQP hQ₂ hDim v₀ hv₀ a hQ he hBands).trans (forgetBase M)
+  have hCone := fourDeletionMatrixCone T hT hsub hBands
+  have hBlock := projectedNormalFormCone c hnormal
+  exact ⟨kernelRank P Q, c, (fourDeletionProjectedBlockCounts T hT hsub).2.2, rfl,
+    transNonempty hCone hBlock⟩
 
-/-- The auxiliary graph supplies a spanning tree. If its four attachment bands
-have the indicated signed classes in every tetrahedron, the cut complex is a
-wedge with one two-sphere on the bipartite seam and `β + c` three-spheres. -/
+/-- A spanning tree of the connected four-deletion auxiliary graph. -/
+def fourDeletionAuxiliaryTree {n : ℕ} [NeZero n] (twisted : Bool) (hn : 5 ≤ n) :
+    {T : SimpleGraph (Vertex n) // T ≤ fourDeletionAuxGraph twisted hn ∧ T.IsTree} :=
+  let h := (fourDeletionAuxGraph_connected twisted hn).exists_isTree_le
+  ⟨h.choose, h.choose_spec⟩
+
+/-- If the four attachment bands have the signed classes for the chosen auxiliary
+tree, the cut complex is a wedge with one two-sphere on the bipartite seam and
+`β + c` three-spheres. -/
 theorem fourDeletionHomotopy_of_signedAttachmentBandClasses {n : ℕ} [NeZero n]
     [LinearOrder (Vertex n)] (twisted : Bool) (hn : 5 ≤ n)
-    (hBands : ∀ T ≤ fourDeletionAuxGraph twisted hn, T.IsTree →
-      SignedAttachmentBandClasses (fourDeletionCutComplex twisted hn)
-        (fourDeletionTreeTriangleComplex T)) :
+    (hBands : SignedAttachmentBandClasses (fourDeletionCutComplex twisted hn)
+      (fourDeletionTreeTriangleComplex (fourDeletionAuxiliaryTree twisted hn).val)) :
     ∃ k c : ℕ, (k : ℤ) = paperBeta (rowGraph n twisted (by omega : 2 ≤ n)) (2 * n - 4) + c ∧
       c = (by classical exact if Allowed n twisted then 1 else 0) ∧
       Nonempty (Space (fourDeletionCutComplex twisted hn) ≃ₕ MixedSphereWedge (Fin k) (Fin c)) := by
-  classical
-  obtain ⟨T, hsub, hT⟩ := (fourDeletionAuxGraph_connected twisted hn).exists_isTree_le
-  exact fourDeletionComposition T hT hsub (hBands T hsub hT)
+  let T := fourDeletionAuxiliaryTree twisted hn
+  exact fourDeletionComposition T.val T.property.2 T.property.1 hBands
+
+#print axioms fourDeletionHomotopy_of_signedAttachmentBandClasses
 
 end Composition
 
