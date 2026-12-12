@@ -1,24 +1,26 @@
-# Central second differences of inverse powers
+# Hankel forms from central inverse-power differences
 
 ## Abstract
 
-The tent integral for the central second difference of an inverse power.
+A positive tent integral for the Hankel form of normalized inverse-power differences.
 
-**Theorem 1.1 (An inverse power has a tent moment representation).**
+**Theorem 1.1 (Central second differences give a nonnegative Hankel form).**
 
-Lean statement: `D5/S3/Analysis/CentralSecondDifference.inverse_pow`
+Lean statement: `D5/S3/Analysis/CentralSecondDifference.hankel_integral`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Analysis/CentralSecondDifference.inverse_pow` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Analysis/CentralSecondDifference.hankel_integral` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For a nonnegative integer n, the second derivative of the inverse power of degree n is n(n+1) times the inverse power of degree n+2. On a centered interval with half-width h, the divided-difference tent identity gives the central difference as the weighted integral with weight h − |t−x|. The interval lies on the positive half-line and may have zero width.
+Take a centered interval with half-width h contained in the positive half-line. For degree k, use the central second difference of the inverse power of degree k+1, divided by (k+1)(k+2). This is the kth moment of the tent weight times the inverse cube under the reciprocal map.
 
-For a positive translated mass stencil of strength D, push the tent density times D and the inverse cube through the reciprocal map. Its moment of degree n−1 equals D times the central difference divided by n(n+1) for n at least one. [Radiation experiment](https://github.com/the-omega-institute/trureturing-experiments/blob/d26dde4e98d75aef73fa79b3ade855367103fb23/experiments/quantum-geometry/radiation-out-vacuum/README.md#translated-stencils-cancel-six-orders)
+For any finite real coefficient family, the quadratic form of these moments equals the integral of the squared polynomial in the reciprocal variable against the same nonnegative weight. The finite sums pass through the integral because all powers are continuous on the closed interval. Zero width gives zero.
+
+The radiation calculation applies this identity at each translated mass stencil, then sums the forms with the positive stencil strengths. [Radiation experiment](https://github.com/the-omega-institute/trureturing-experiments/blob/d26dde4e98d75aef73fa79b3ade855367103fb23/experiments/quantum-geometry/radiation-out-vacuum/README.md#translated-stencils-cancel-six-orders)
 
 ## References
 
-- Truth anchor: `D5/S3/Analysis/CentralSecondDifference.inverse_pow`
+- Truth anchor: `D5/S3/Analysis/CentralSecondDifference.hankel_integral`
 - Dependency: [D5/S3/Analytic/Interpolation/ConcaveKernelDividedDifference](../Analytic/Interpolation/ConcaveKernelDividedDifference.md)
