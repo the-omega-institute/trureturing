@@ -1,0 +1,83 @@
+name: 'Run the bind-only theorem probe on the fixed host'
+on:
+  push:
+    branches: ['integration-ci-bindonly-probe-fixed-6b22d4847660']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_CACHE_WRITES: 'false'
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: control
+          sparse-checkout: .github/fixtures/bindonly-probe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'bc2b54b125dd02acf457078e4722c1883b6cab3b'
+          path: host
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /CLAUDE.md
+            /Makefile
+            /global.json
+            /Directory.*
+            /lakefile.toml
+            /lake-manifest.json
+            /lean-toolchain
+            /.gitignore
+            /.github/actions/
+            /.github/scripts/
+            /.config/
+            /Meta/
+            /Reg/lake*
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Install the worktree's pinned Lean toolchain
+        working-directory: host
+        shell: bash
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+          if [[ "$(uname -s)" == Darwin ]]; then
+            brew list coreutils >/dev/null || brew install coreutils
+            echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+            echo "$(brew --prefix coreutils)/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Restore the pinned Mathlib objects used by the theorem probe
+        working-directory: host
+        shell: bash
+        run: lake exe cache get Mathlib
+      - name: Run the theorem probe from the operator guide and the historical Tools release
+        run: python3 -B control/.github/fixtures/bindonly-probe/consumer.py host "$RUNNER_TEMP/probe-evidence" control/.github/fixtures/bindonly-probe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: probe-${{ matrix.runner }}
+          path: ${{ runner.temp }}/probe-evidence
+          include-hidden-files: true
+          if-no-files-found: warn
+
