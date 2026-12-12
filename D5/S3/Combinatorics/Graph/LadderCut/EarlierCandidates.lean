@@ -21,7 +21,7 @@ variable {n : ℕ} [NeZero n]
 def soleSurvivor (d : Finset (Vertex n)) (i : Fin n) (b : Bool) : Prop :=
   (i, b) ∉ d ∧ (i, !b) ∈ d
 
-private instance (d : Finset (Vertex n)) (i : Fin n) (b : Bool) :
+private local instance (d : Finset (Vertex n)) (i : Fin n) (b : Bool) :
     Decidable (soleSurvivor d i b) := by
   unfold soleSurvivor
   infer_instance
@@ -36,7 +36,7 @@ def earlierCandidate (twisted : Bool) (hn : 3 ≤ n) (d : Finset (Vertex n))
     (soleSurvivor d (prev w.1) (nextRail twisted (prev w.1) w.2) ∨
       soleSurvivor d (next w.1) (nextRail twisted w.1 w.2)))
 
-private instance (twisted : Bool) (hn : 3 ≤ n) (d : Finset (Vertex n))
+private local instance (twisted : Bool) (hn : 3 ≤ n) (d : Finset (Vertex n))
     (w : Vertex n) : Decidable (earlierCandidate twisted hn d w) := by
   letI (i : Fin n) := joinedDecidable twisted (by omega : 2 ≤ n) d i
   unfold earlierCandidate
