@@ -665,4 +665,90 @@ theorem card_eq_card_singleDeletionColumns_add_twice_card_emptyColumns (d : Fins
   rw [card_eq_card_image_add_card_emptyColumns, ← h]
   omega
 
+/-- The three disconnecting column patterns for four deletions. -/
+def fourDeletionPattern (twisted : Bool) (d : Finset (Vertex n)) : Prop :=
+  (∃ a b : Fin n, a ≠ b ∧ emptyColumns d = {a, b} ∧
+    (singleDeletionColumns d).card = 0 ∧ next a ≠ b ∧ next b ≠ a) ∨
+  (∃ e : Fin n, emptyColumns d = {e} ∧ (singleDeletionColumns d).card = 2 ∧
+    ∃ i : Fin n, nonmatchingSurvivors twisted d i) ∨
+  (emptyColumns d = ∅ ∧ (singleDeletionColumns d).card = 4 ∧
+    ∃ i j : Fin n, i ≠ j ∧ nonmatchingSurvivors twisted d i ∧
+      nonmatchingSurvivors twisted d j)
+
+omit [NeZero n] in
+private theorem occupied_of_not_mem_emptyColumns {d : Finset (Vertex n)} {i : Fin n}
+    (hi : i ∉ emptyColumns d) : columnOccupied d i := by
+  classical
+  exact not_not.mp (mt mem_emptyColumns_iff.mpr hi)
+
+private theorem occupied_of_nonmatchingSurvivors {twisted : Bool} {d : Finset (Vertex n)}
+    {i : Fin n} (h : nonmatchingSurvivors twisted d i) :
+    columnOccupied d i ∧ columnOccupied d (next i) := by
+  obtain ⟨b, c, hb, _, hc, _, _⟩ := h
+  exact ⟨⟨b, hb⟩, ⟨c, hc⟩⟩
+
+/-- Exact four-deletion disconnection classification for circular and
+Möbius ladders of size at least five. -/
+theorem row_not_connected_iff_fourDeletionPattern (twisted : Bool) (hn : 5 ≤ n)
+    {d : Finset (Vertex n)} (hd : d.card = 4) :
+    ¬ (rowSurvivorGraph twisted (by omega) d).Connected ↔ fourDeletionPattern twisted d := by
+  classical
+  have hn₃ : 3 ≤ n := by omega
+  have count := card_eq_card_singleDeletionColumns_add_twice_card_emptyColumns d
+  rw [hd] at count
+  have two (a b : Fin n) (hne : a ≠ b) (he : emptyColumns d = {a, b})
+      (hs : (singleDeletionColumns d).card = 0) :
+      ¬ (rowSurvivorGraph twisted (by omega) d).Connected ↔ next a ≠ b ∧ next b ≠ a := by
+    have himage : emptyColumns d = d.image Prod.fst := by
+      apply Finset.eq_of_subset_of_card_le (emptyColumns_subset_image d)
+      have hc := Finset.card_sdiff_add_card_eq_card (emptyColumns_subset_image d)
+      change (singleDeletionColumns d).card + _ = _ at hc
+      omega
+    apply row_not_connected_iff_nonadjacent_of_two_empty twisted hn hne
+    · exact mem_emptyColumns_iff.mp (by simp [he])
+    · exact mem_emptyColumns_iff.mp (by simp [he])
+    · intro i hia hib c hc
+      have hi := Finset.mem_image_of_mem Prod.fst hc
+      change i ∈ d.image Prod.fst at hi
+      rw [← himage, he] at hi
+      simp [hia, hib] at hi
+  have one (e : Fin n) (he : emptyColumns d = {e}) :
+      ¬ (rowSurvivorGraph twisted (by omega) d).Connected ↔
+        ∃ i : Fin n, nonmatchingSurvivors twisted d i := by
+    have hEmpty : ¬ columnOccupied d e := mem_emptyColumns_iff.mp (by simp [he])
+    have hOcc (i : Fin n) (hi : i ≠ e) : columnOccupied d i :=
+      occupied_of_not_mem_emptyColumns (by simpa [he] using hi)
+    rw [row_not_connected_iff_missing_boundary_of_one_empty twisted hn₃ d e hEmpty hOcc]
+    constructor
+    · rintro ⟨i, hi, hj, hmissing⟩
+      exact ⟨i, (not_railJoined_iff_nonmatchingSurvivors twisted hn₃
+        (hOcc i hi) (hOcc (next i) hj)).mp hmissing⟩
+    · rintro ⟨i, hi⟩
+      obtain ⟨hleft, hright⟩ := occupied_of_nonmatchingSurvivors hi
+      exact ⟨i, fun h => hEmpty (h ▸ hleft), fun h => hEmpty (h ▸ hright),
+        (not_railJoined_iff_nonmatchingSurvivors twisted hn₃ hleft hright).mpr hi⟩
+  have zero (he : emptyColumns d = ∅) :
+      ¬ (rowSurvivorGraph twisted (by omega) d).Connected ↔
+        ∃ i j : Fin n, i ≠ j ∧ nonmatchingSurvivors twisted d i ∧
+          nonmatchingSurvivors twisted d j := by
+    have hOcc (i : Fin n) : columnOccupied d i :=
+      occupied_of_not_mem_emptyColumns (by simp [he])
+    rw [row_not_connected_iff_two_missing_boundaries_of_all_occupied _ _ d hOcc]
+    simp only [not_railJoined_iff_nonmatchingSurvivors twisted hn₃ (hOcc _) (hOcc _)]
+  constructor
+  · intro hDis
+    rcases (show (emptyColumns d).card = 0 ∨ (emptyColumns d).card = 1 ∨
+      (emptyColumns d).card = 2 by omega) with h₀ | h₁ | h₂
+    · have he := Finset.card_eq_zero.mp h₀
+      exact Or.inr (Or.inr ⟨he, by omega, (zero he).mp hDis⟩)
+    · obtain ⟨e, he⟩ := Finset.card_eq_one.mp h₁
+      exact Or.inr (Or.inl ⟨e, he, by omega, (one e he).mp hDis⟩)
+    · obtain ⟨a, b, hne, he⟩ := Finset.card_eq_two.mp h₂
+      have hs : (singleDeletionColumns d).card = 0 := by omega
+      exact Or.inl ⟨a, b, hne, he, hs, (two a b hne he hs).mp hDis⟩
+  · rintro (⟨a, b, hne, he, hs, hab⟩ | ⟨e, he, _, h⟩ | ⟨he, _, h⟩)
+    · exact (two a b hne he hs).mpr hab
+    · exact (one e he).mpr h
+    · exact (zero he).mpr h
+
 end BipartiteLadder
