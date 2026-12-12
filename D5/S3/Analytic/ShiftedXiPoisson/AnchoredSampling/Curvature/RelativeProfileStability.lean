@@ -59,7 +59,7 @@ private theorem radial_value_le_tangent {w z : ℝ} :
   simp only [zero_sub] at h
   linarith only [h]
 
-private theorem profile_bounds {A b D w y z : ℝ} (hA : 0 < A) (hb : 0 < b)
+private theorem profile_bounds {A b D w y z : ℝ} (hA : 0 < A)
     (hD : 0 < D) (hy : 0 < y) (hz : 0 < z)
     (hs : 2 * z ^ 4 * (A * z + D * max 0 (z - w)) = 3 * b) :
     centeredProfile A b D w z ≤ 4 * b / z ^ 3 ∧
@@ -145,7 +145,7 @@ theorem sharp_relative_profile_stability :
     refine ⟨hzPos w,hP w,hMin w,?_⟩
     intro y hy r e
     have hr : 0 < r := div_pos hy (hzPos w)
-    obtain ⟨hUpper,hLower⟩ := profile_bounds hA hb hD hy (hzPos w) (hz w).2.1
+    obtain ⟨hUpper,hLower⟩ := profile_bounds hA hD hy (hzPos w) (hz w).2.1
     change F w (z w) ≤ _ at hUpper
     change _ ≤ F w y - F w (z w) at hLower
     rw [hMin] at hUpper hLower

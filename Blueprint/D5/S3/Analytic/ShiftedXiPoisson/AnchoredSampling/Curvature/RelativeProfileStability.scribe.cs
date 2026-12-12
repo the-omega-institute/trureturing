@@ -29,6 +29,13 @@ internal sealed class RelativeProfileStabilityDocument : IScribeDocumentDefiniti
                         + "The other tangent residuals are nonnegative. The stationary "
                         + "equation and the radial value bound give P(w)≤4b/z³.")),
                     Paragraph(Text(
+                        "The quadratic coefficient A supplies coercivity and the positive "
+                        + "reference minimum used to normalize excess. If b=0 at w=0, "
+                        + "the infimum over y>0 is zero and is unattained. The coefficient "
+                        + "D controls the moving radial penalty. At D=0 the profile is "
+                        + "independent of w, and the relative excess at r=2 is 29/20 for "
+                        + "every offset. The subcritical limiting value 17/32 uses D>0.")),
+                    Paragraph(Text(
                         "For each fixed r>0 the relative excess at y=rz(w) tends to "
                         + "(r⁻³+3r−4)/4 as w tends to negative infinity. The quadratic "
                         + "correction divided by b/z³ vanishes. Any fixed r≠1 gives sharpness. "
