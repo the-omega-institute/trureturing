@@ -76,10 +76,23 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.f
 
 In the ordered integer chains, the boundary of the triangle removed at each step contains its free edge with coefficient plus or minus one. Subtracting the other two edge terms expresses the free edge in terms of retained edges modulo tree-triangle boundaries. Iterating expresses each cut-complex edge generator as a tree-supported chain modulo those boundaries.
 
+**Theorem 1.7 (Filling by tree triangles).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionFilling`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionFilling` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For either ladder and every spanning tree of its auxiliary graph, each ordered triangle chain has the same boundary as an integer combination of the tree triangles. Edge reduction expresses the boundary as a tree-triangle boundary plus a tree chain. The tree chain has zero boundary because the ordered boundary squares to zero. For each tree edge, summing the boundary over the component of its lower endpoint after deleting that edge gives the negative of its coefficient. Hence all the tree coefficients vanish.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.exists_fourDeletionTreeTriangleComplex`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionEdgeReduction`
+- Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionFilling`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleCollapse`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleComplex`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleComplex_le`
