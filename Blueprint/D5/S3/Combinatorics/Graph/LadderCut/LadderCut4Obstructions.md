@@ -49,3 +49,5 @@ Order the ladder vertices along the first row, then back along the second row. E
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Obstructions.Blocked`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Obstructions.BlockedPath`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/LadderCut4Obstructions.blocked_iff_path_of_degree_le_three`
+- Dependency: [D5/S3/Combinatorics/Graph/CutComplex/FourCutShelling](../CutComplex/FourCutShelling.md)
+- Dependency: [D5/S3/Combinatorics/Graph/LadderCut/LadderCut3Shelling](LadderCut3Shelling.md)
