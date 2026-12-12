@@ -39,7 +39,7 @@ Theorem 2 assumes a relatively complemented distributive lattice. Both formal st
 
 ## Gap
 
-The Section 8 symmetric-difference question for submodular valuations remains open in this delivery. Neither separation of points nor a full `MetricSpace` instance is asserted. The necessity direction of Theorem 4 is literature-attested, rather than formalized in this module.
+For the second and fourth questions on Eq. (17), separation of points and a full `MetricSpace` instance lie outside the formal result. The necessity direction of Theorem 4 is literature-attested. The [item 3 result](#section-8-item-3-symmetric-difference) treats the separate symmetric-difference formula.
 
 The literature screen recorded in #20617 found no settlement among the arXiv versions, citing-work searches and named formal-conjecture catalogs it checked. OpenAlex and Semantic Scholar citation queries returned HTTP 429. Literature completeness is `ASSUMED-UNVERIFIED`.
 
@@ -75,6 +75,20 @@ The escape audit is unfinished for both public theorems: [#21649](https://github
 
 The consistency check is in [the experiments repository, pinned directory](https://github.com/the-omega-institute/trureturing-experiments/tree/2cfc99876ed22f8f3e4e64efdfb58443745f9091/docs/reports/badica-2026-jaccard-arbitrary-lattices), file `check.py`, SHA-256 `d68ad0712f308c730d0bbb76af6ce2482776e6eba0e448f779e92ec0d147cbb9`. The command `git -C /Users/auric/trureturing-experiments show 2cfc99876ed22f8f3e4e64efdfb58443745f9091:docs/reports/badica-2026-jaccard-arbitrary-lattices/check.py | /opt/homebrew/bin/python3 -` exits 0. It checks every triple on the Boolean lattice $2^3$ for $f(S)=|S|+1$; samples 200,000 positive valuations on each of $N_5$ and $M_3$ for Theorem 4; and samples 400,000 valuations on each lattice for the log-submodular claim. Exactly 1,059 and 1,279 valuations pass the respective triangle tests, with zero failures of the necessary conditions; exactly 1,041 and 977 valuations satisfy the claim's hypotheses, with zero triangle violations. Its role is consistency and source fidelity. The Lean proof establishes the unbounded statements.
 
+### Section 8 item 3 symmetric difference
+
+The paper asks whether the Section 5 symmetric-difference metric extends to arbitrary lattices when the original structural assumptions are dropped. Theorem 3 proves the triangle inequality for sectionally complemented distributive lattices and positive, monotone, submodular valuations vanishing at bottom. A strict reverse triangle in a sectionally complemented nondistributive lattice refutes the metric extension. [Published question](https://arxiv.org/html/2608.18194v1#S8.I1.i3) · [Theorem 3](https://arxiv.org/html/2608.18194v1#Thmtheorem3)
+
+The existential-choice claim of [item 3](badica-2026-jaccard-arbitrary-lattices-item-3.md) ranges over bounded lattices in Lean's `Type`, with sectional complementation and a monotone submodular $f:L\to\mathbb R$. It requires $f$ to be nonnegative, strictly positive away from bottom, and zero at bottom. If there exists a valid upper-bound-independent complement assignment, the claim asks for a valid assignment under which every triangle holds. Each assignment supplies $B'_U$ for all $B\le U$, with $B'_U\le U$, $B\wedge B'_U=\bot$ and $B\vee B'_U=U$. Sectional complementation asserts the corresponding existence in every $[\bot,U]$. For $A\vee B\le U$, Eq. (41) is
+$$A\setminus_U B=A\wedge B'_U,\qquad A\Delta_U B=(A\setminus_U B)\vee(B\setminus_U A).$$
+Upper-bound independence equates each ordered difference for any two allowed $U$. The subscript $U$ makes the ambient bound explicit. Lean uses $\sqcup$ and $\sqcap$ for the same join and meet and allows separate bounds on the three edges. Independence gives the common-bound formulation as well. [Issue #43787](https://github.com/the-omega-institute/trureturing/issues/43787) · [Eqs. (38) and (41)](https://arxiv.org/html/2608.18194v1#S5.E38)
+
+Equation (42) returns $0$ at $(\bot,\bot)$ and otherwise returns the real quotient $f(A\Delta_U B)/f(A\vee B)$. Positivity off bottom gives a positive denominator in the second branch. Lean uses decidable equality for the bottom test, available classically on each carrier. The top assumption restricts the tested class as preregistered and is satisfied by the witness. [Eq. (42)](https://arxiv.org/html/2608.18194v1#S5.E42)
+
+The witness is the six-element lattice with bottom, top and four incomparable atoms. The values at bottom, the atoms and top are $0$, $4,5,6,7$ and $8$, respectively. This valuation is strictly monotone. For distinct atoms the sum of their values is at least $4+5=9$, exceeding the join-plus-meet value $8+0=8$. For comparable pairs the submodular inequality is an equality. Pairing the atoms of values $4,5$ and $6,7$ supplies an admissible involution in the top interval. For any admissible assignment the difference is independent of the upper bound. If one operand is bottom or the operands are equal, the meet and join laws determine that difference. Otherwise the operands are distinct nonbottom elements whose join is top, forcing the bound.
+
+An admissible assignment is determined by its fixed-point-free atom map in the top interval. The four independent choices of one of three other atoms give $3^4=81$ maps, including non-involutive and non-injective maps. For distinct atoms the numerator is the value of the chosen target if exactly one chooses the other, $8$ if both do, and $0$ if neither does. The finite Lean certificate finds a strict reverse triangle for every map on three distinct atoms. The common positive denominator $8$ transfers each comparison to Eq. (42) in $\mathbb R$. This proves `BadicaSymmetricDifferenceRefutation.result : ¬ claim`. [Blueprint](../Blueprint/D5/S3/Combinatorics/Lattices/BadicaSymmetricDifferenceRefutation.md) · [Library source](../Library/FiniteGeometry/badica2026jaccardlattices.md)
+
 ## Triage
 
 | item | status | evidence kind and scope |
@@ -84,7 +98,7 @@ The consistency check is in [the experiments repository, pinned directory](https
 | Decisive mechanism: two supermodularity applications and monotonicity through $B$ | proved | Proved in prose in Route; implemented in `resultSufficiency` and its private scalar helpers |
 | Arbitrary-lattice scope without complements or distributivity | proved | Kernel-checked public statements require only `Lattice L` |
 | Characterization with Theorem 4 | proved | Proved in prose: the literature-attested necessity direction and kernel-checked sufficiency give equivalence for strictly positive valuations; necessity is not kernel-checked here |
-| Symmetric-difference formula under submodular valuations | open | Third Section 8 question; absent from both formal claims |
+| Symmetric-difference formula under submodular valuations | refuted | One six-element lattice defeats every valid complement assignment for Eq. (42) |
 | Separation and full metric structure | open | Neither public theorem asserts separation or a `MetricSpace` instance |
 | Boolean, $N_5$ and $M_3$ fidelity checks | computed | Pinned experiment and exact counts in Evidence; finite samples only |
 | Uniform extension of the experiment | open | No inference from the samples; the two universal triangle claims instead have kernel proofs |
@@ -98,8 +112,10 @@ The consistency check is in [the experiments repository, pinned directory](https
 
 **Proved in prose:** combining the source's Theorem 4 with `resultSufficiency` characterizes the triangle inequality, for strictly positive $f$, by monotonicity and supermodularity of $f$ and $1/f$. This uses a literature-attested necessity theorem; the module proves only sufficiency. No additional theorem from the source is needed to prove either delivered result.
 
-**Open:** the symmetric-difference question, separation, sharpness beyond the stated assumptions and further relaxations of strict positivity are not settled. The source's earlier triangle theorem gains arbitrary-lattice sufficiency; no full metric claim follows from this delivery alone.
+**Open for Eq. (17).** Separation, sharpness beyond the stated assumptions and further relaxations of strict positivity lie outside the two sufficiency theorems.
 
 ## ASSUMED-UNVERIFIED
 
 Literature completeness, the blocked citation-index queries and the source's necessity theorem as Lean evidence remain unverified. Model-family distinctness of producing carriers is not established. The escape registrations remain unfinished under #21649.
+
+The item 3 literature screen in #43787 found no follow-up resolution in its search scope. The Semantic Scholar citation query returned HTTP 429. Literature completeness for item 3 is `ASSUMED-UNVERIFIED`.
