@@ -10,7 +10,7 @@
  admission_basis: open-problem-resolution
  Direct frozen dependencies:
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeFourOdd
-   statement_id: sha256:1f38c7506345be68cd024d46a1ee73599c8addb80cc65c05fce9af672d9b129d
+   statement_id: sha256:1b471456392d1a5988d9fb83d7c05fbc1b1ae314beb006478b883fcd128d3e13
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
    statement_id: sha256:58487ee5203a70926b2827aa43813876104d96feb8a5d42f148fd474498c3b8e
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts
