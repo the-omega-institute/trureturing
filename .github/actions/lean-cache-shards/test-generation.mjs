@@ -956,6 +956,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const env = process.env;
 const args = process.argv.slice(2);
+if (args[3] === 'which') {
+  assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
+    'release-workflow/Meta/module-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
+    'trureturing-compiler-publication']);
+  if (env.REPLAY_CASE === 'lookup-error') process.exit(3);
+  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin', 'plan-reader'));
+  process.exit(0);
+}
 assert.deepEqual(args.slice(0, 10), ['-q', '-C', env.EXPECTED_PROFILE, 'exec', 'http:trureturing-compiler-cache',
   '--', '/usr/bin/env', '-C', env.GITHUB_WORKSPACE, 'trureturing-compiler-publication']);
 if (args[10] === 'promote-module-index') {
@@ -974,6 +982,14 @@ if (args[10] === 'promote-module-index') {
 }
 `, { mode: 0o755 });
   env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
+  await writeFile(join(root, 'bin', 'plan-reader'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+assert.deepEqual(process.argv.slice(2), ['replay-compiler-plan']);
+assert.equal(process.env.INPUT_KIND, 'compiler');
+if (process.env.REPLAY_CASE === 'missing') process.exit(3);
+if (process.env.REPLAY_CASE === 'broken') process.exit(2);
+process.stdout.write('{"shards":{},"lanes":[]}\\n');
+`, { mode: 0o755 });
   env.SHARD_MIB = '32';
   env.MODULE_LANE = '2';
   const source = 'b'.repeat(40);
@@ -987,6 +1003,23 @@ if (args[10] === 'promote-module-index') {
     env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/' + workflow + '@refs/heads/dev';
     if (kind === 'compiler') {
       delete env.LEAN_COMPILER_WORKERS;
+      const planFile = join(root, 'module-plan.json');
+      env.LEAN_COMPILER_PLAN_REPLAY = 'true';
+      const hit = run(event, 'module-plan');
+      assert.equal(hit.status, 0, hit.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), '{"shards":{},"lanes":[]}\n');
+      await rm(planFile);
+      for (const failure of ['broken', 'lookup-error']) {
+        env.REPLAY_CASE = failure;
+        assert.notEqual(run(event, 'module-plan').status, 0);
+        await assert.rejects(readFile(planFile), { code: 'ENOENT' });
+      }
+      env.REPLAY_CASE = 'missing';
+      const miss = run(event, 'module-plan');
+      assert.equal(miss.status, 0, miss.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), 'compiler');
+      delete env.REPLAY_CASE;
+      delete env.LEAN_COMPILER_PLAN_REPLAY;
       const defaultPlan = run(event, 'module-plan');
       assert.equal(defaultPlan.status, 0, defaultPlan.stderr);
       for (const invalid of ['0', '-3', '8.5', '9007199254740992', 'unlimited']) {
