@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/S3/Analytic/Interpolation/ConcaveKernelDividedDifference]
    utility: none
-   digest: Normalized inverse-power differences give a positive Hankel form through a tent integral. -/
+   digest: Normalized inverse-power differences give a nonnegative Hankel form through a tent integral. -/
 
 import Mathlib.Analysis.Calculus.Deriv.ZPow
 import D5.S3.Analytic.Interpolation.ConcaveKernelDividedDifference

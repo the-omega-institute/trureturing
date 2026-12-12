@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analysis;
 internal sealed class CentralSecondDifferenceDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A positive tent integral for the Hankel form of normalized inverse-power differences.",
+        "A nonnegative tent integral for the Hankel form of normalized inverse-power differences.",
         H("Hankel forms from central inverse-power differences"),
         Blocks(
             Describe.Lean(
