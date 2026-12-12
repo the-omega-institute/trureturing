@@ -21,4 +21,6 @@ and is the continuous extension of the Hankel kernel. The Fourier transform
 with phase $e^{-i\xi x}$ therefore takes the value
 $1/(4\cosh^2(\pi\xi))$.
 
+## Verified locator
+
 - [Reviewed proof, Step 2, homogeneous exterior model and logarithmic kernel](https://github.com/the-omega-institute/trureturing-books/issues/9881#issuecomment-7614230672)
