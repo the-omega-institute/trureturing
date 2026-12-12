@@ -147,6 +147,95 @@ def rectangleHomotopy (a b : I^(Fin 2)) (hab : ∀ i, a i < b i)
     rw [GenLoop.boundary p z hz]
     exact GenLoop.boundary (compressRectangle _ _ (edges_lt a b hab t) p) z hz
 
+/-- The value of a family of maps with at most one non-basepoint value at
+each argument. -/
+def disjointValue {J A : Type*} (f : J → A → X) (z : A) : X := by
+  classical
+  exact if h : ∃ j, f j z ≠ x then f h.choose z else x
+
+omit [TopologicalSpace X] in
+theorem disjointValue_eq {J A : Type*} {f : J → A → X}
+    (hd : ∀ z j k, f j z ≠ x → f k z ≠ x → j = k)
+    {z : A} {j : J} (hj : f j z ≠ x) : disjointValue (x := x) f z = f j z := by
+  classical
+  have h : ∃ k, f k z ≠ x := ⟨j, hj⟩
+  rw [disjointValue, dite_eq_left h, hd z h.choose j h.choose_spec hj]
+
+omit [TopologicalSpace X] in
+theorem disjointValue_base {J A : Type*} {f : J → A → X}
+    {z : A} (h : ∀ j, f j z = x) : disjointValue (x := x) f z = x := by
+  classical
+  exact dite_eq_right (fun ⟨j, hj⟩ => hj (h j))
+
+/-- Simultaneous motion of finitely many square loops with disjoint non-basepoint
+sets gives a single homotopy relative to the entire square boundary. The two
+endpoint maps are specified by their values on the pieces and on their common
+basepoint region. -/
+def disjointMotion {J : Type*} [Finite J]
+    {p q : GenLoop (Fin 2) X x} {p₀ p₁ : J → GenLoop (Fin 2) X x}
+    (H : ∀ j, (p₀ j).1.HomotopyRel (p₁ j).1 (Cube.boundary (Fin 2)))
+    (hd : ∀ w j k, H j w ≠ x → H k w ≠ x → j = k)
+    (h₀ : ∀ z, p z = disjointValue (x := x) (fun j u => p₀ j u) z)
+    (h₁ : ∀ z, q z = disjointValue (x := x) (fun j u => p₁ j u) z) :
+    p.1.HomotopyRel q.1 (Cube.boundary (Fin 2)) := by
+  classical
+  let f : J → I × (I^(Fin 2)) → X := fun j w => H j w
+  let F := disjointValue (x := x) f
+  have hF : Continuous F := by
+    refine continuous_def.mpr fun U hU => ?_
+    by_cases hx : x ∈ U
+    · have hpre : F ⁻¹' U = ⋂ j, f j ⁻¹' U := by
+        ext w
+        simp only [mem_preimage, mem_iInter]
+        by_cases hw : ∃ j, f j w ≠ x
+        · rw [show F w = f hw.choose w from disjointValue_eq hd hw.choose_spec]
+          refine ⟨fun h j => ?_, fun h => h hw.choose⟩
+          by_cases hj : f j w = x
+          · rwa [hj]
+          · rwa [hd w j hw.choose hj hw.choose_spec]
+        · have hb : ∀ j, f j w = x := fun j => not_ne_iff.mp (fun hj => hw ⟨j, hj⟩)
+          rw [show F w = x from disjointValue_base hb]
+          simp only [hb]
+          exact ⟨fun _ _ => hx, fun _ => hx⟩
+      rw [hpre]
+      exact isOpen_iInter_of_finite (fun j => hU.preimage (H j).continuous)
+    · have hpre : F ⁻¹' U = ⋃ j, f j ⁻¹' U := by
+        ext w
+        simp only [mem_preimage, mem_iUnion]
+        constructor
+        · intro hw
+          by_cases he : ∃ j, f j w ≠ x
+          · exact ⟨he.choose, by
+              rwa [← show F w = f he.choose w from disjointValue_eq hd he.choose_spec]⟩
+          · have hb : ∀ j, f j w = x := fun j => not_ne_iff.mp
+              (fun hj => he ⟨j, hj⟩)
+            exact (hx (show x ∈ U by
+              rwa [← show F w = x from disjointValue_base hb])).elim
+        · rintro ⟨j, hj⟩
+          have hn : f j w ≠ x := fun he => hx (he ▸ hj)
+          rwa [show F w = f j w from disjointValue_eq hd hn]
+      rw [hpre]
+      exact isOpen_iUnion (fun j => hU.preimage (H j).continuous)
+  refine { toFun := F
+           continuous_toFun := hF
+           map_zero_left := fun z => ?_
+           map_one_left := fun z => ?_
+           prop' := fun t z hz => ?_ }
+  · change F (0, z) = p z
+    rw [h₀]
+    have he : (fun j => f j (0, z)) = fun j => p₀ j z :=
+      funext fun j => (H j).apply_zero z
+    exact congrArg (fun g : J → X => disjointValue (x := x) (fun j (_ : Unit) => g j) ()) he
+  · change F (1, z) = q z
+    rw [h₁]
+    have he : (fun j => f j (1, z)) = fun j => p₁ j z :=
+      funext fun j => (H j).apply_one z
+    exact congrArg (fun g : J → X => disjointValue (x := x) (fun j (_ : Unit) => g j) ()) he
+  · change F (t, z) = p z
+    rw [GenLoop.boundary p _ hz]
+    exact disjointValue_base (fun j => ((H j).eq_fst t hz).trans
+      (GenLoop.boundary (p₀ j) _ hz))
+
 /-- A dyadic subdivision along coordinate zero. A leaf can be empty or carry
 one rectangle, specified in the leaf's rescaled square coordinates. -/
 inductive StripSubdivision (X : Type*) [TopologicalSpace X] (x : X)
@@ -196,5 +285,7 @@ theorem stripSubdivision_class (s : StripSubdivision X x) : loopClass s.loop = s
   | split left right hl hr =>
     rw [loop, factors, List.prod_append, ← hl, ← hr, mul_comm]
     exact (HomotopyGroup.mul_spec (i := (0 : Fin 2))).symm
+
+#print axioms disjointMotion
 
 end D5.S3.Geometry.CubeStripCompression
