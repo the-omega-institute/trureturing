@@ -461,7 +461,7 @@ private abbrev ChildRangeSignature :=
 private abbrev childRangeArena : Arena where
   signature := ChildRangeSignature.{u, v}
   Law R := ∀ {α : Type u} [inst : DecidableEq α] {β : Type v} (cap : α → Nat)
-            (_hcap : ∀ s, 0 < cap s) (before after : List α) (terminal symbol : α)
+            (before after : List α) (terminal symbol : α)
             (mark : β → α) (anchor : Anchor) (offset bound : Nat),
           offset < cap symbol → offset + 1 ≤ bound →
           Set.range (fun p : Nat × β =>
@@ -478,7 +478,7 @@ private def childRangeBad : Realization ChildRangeSignature.{u, v} :=
 
 private theorem childRange_rejected : ¬ childRangeArena.{u, v}.Law childRangeBad := by
   intro h
-  have heq := h (α := Sample.{u}) (β := Sample.{v}) (fun _ => 1) (fun _ => by decide)
+  have heq := h (α := Sample.{u}) (β := Sample.{v}) (fun _ => 1)
     [] [] no no (fun _ => yes) .left 0 1 (by decide) (by decide)
   have hm : ([] : List Sample.{u}) ∈ Set.range (fun p : Nat × Sample.{v} =>
     childRangeBad.readout () ⟨Sample.{u}, inferInstance, Sample.{v}, fun _ => 1, [], [],
@@ -523,11 +523,11 @@ def childRangeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.LadderCut.SaturatedRun
     definition := none
-    coordinates := #[0, 2, 3, 5, 6, 7, 8, 9, 10, 11]
+    coordinates := #[0, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "body"]
-      stateBinder := 15
+        "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "body"]
+      stateBinder := 14
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

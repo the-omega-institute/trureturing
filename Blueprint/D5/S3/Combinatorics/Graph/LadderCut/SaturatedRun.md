@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Anchored splits of a saturated interior run generate an exact finite set of normalized child words.
+Anchored splits of a saturated interior run have a uniform finite extension cutoff for every marker.
 
 **Theorem 1.1 (Clipped length on the growing side).**
 
@@ -52,7 +52,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/SaturatedRun.child_eq_norma
 
 Inserting extra columns before the selected run and overwriting the anchored column gives the same canonical word as inserting the three split chunks between the surrounding chunks and normalizing together. Either side may be empty. The terminal column is appended separately.
 
-**Theorem 1.5 (Exact child range with positive caps).**
+**Theorem 1.5 (Exact child range under extension truncation).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/SaturatedRun.anchored_child_range`
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/SaturatedRun.anchored_child
 
 *Commentary.*
 
-For either anchor and offset d less than the run cap, extensions from zero through d + 1 suffice. Every larger inclusive bound yields the same set of normalized words. The marker choice is carried through unchanged, and the positive cap assumption protects the nonempty chunks during clipping.
+For either anchor and offset d less than the run cap, extensions from zero through d + 1 give all normalized children for each fixed marker. Every larger inclusive extension bound gives the same range, preserving the marker in each witness. The strict offset bound ensures the split run has positive cap. Other symbols, including those in the surrounding context, may have cap zero. Finite marker choices give a finite total child set. With natural numbers as symbols and markers, constant cap one, empty contexts, offset zero, and terminal zero, extension zero gives the distinct children [n, 0] for markers n.
 
 **Theorem 1.6 (Portable saturated branch).**
 

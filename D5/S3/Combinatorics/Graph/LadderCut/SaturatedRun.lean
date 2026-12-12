@@ -4,16 +4,20 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Anchored splits of a saturated interior run have an exact finite child range. -/
+   digest: Saturated run splits have a uniform finite extension cutoff for each marker. -/
 
 import Mathlib.Data.List.Chain
 import Mathlib.Data.Set.Image
 import Lean.Elab.Tactic.Omega
 
-/-! A saturated interior run admits a finite set of normalized children even when
-the underlying run is arbitrarily long. The terminal column is passed separately
-throughout. The portable branch uses the anchor selected by its original offset.
-See <https://github.com/the-omega-institute/trureturing/issues/43678#issuecomment-7658707791>.
+/-! For each marker, a saturated interior run gives finitely many normalized
+children over all extension lengths, with a uniform cutoff for all markers.
+Unrestricted marker choices can give infinitely many children. With natural numbers
+as symbols and markers, constant cap one, empty contexts, offset zero, and
+terminal zero, extension zero gives the distinct children `[n, 0]` for markers `n`.
+The terminal column is passed separately throughout. The portable branch has two
+marker choices and uses the anchor selected by its original offset.
+See <https://github.com/the-omega-institute/trureturing/issues/43678#issuecomment-7659361182>.
 -/
 
 set_option autoImplicit false
@@ -118,17 +122,14 @@ private theorem prependRun_clip_length (cap : α → Nat) (s : α)
         simp [prependRun, hn, hc, min_add_min_left]
       · simp [prependRun, hn, hc, hst]
 
-/-- For positive symbol caps, each input chunk may itself already be capped. -/
-private theorem normalize_clip (cap : α → Nat) (hcap : ∀ s, 0 < cap s)
-    (chunks : List (Run α)) : normalize cap (clip cap chunks) = normalize cap chunks := by
-  induction chunks with
-  | nil => rfl
-  | cons head rest ih =>
-    rcases head with ⟨s, n⟩
-    change prependRun (fun s k => min k (cap s)) s (min n (cap s))
-      (normalize cap (clip cap rest)) =
-      prependRun (fun s k => min k (cap s)) s n (normalize cap rest)
-    rw [ih, prependRun_clip_length cap s (hcap s)]
+/-- Replacing one chunk's length by another with the same clipped value preserves
+normalization when that symbol's cap is positive. -/
+private theorem normalize_eq_of_min_eq (cap : α → Nat) (before after : List (Run α))
+    (s : α) (hcap : 0 < cap s) {n m : Nat} (h : min n (cap s) = min m (cap s)) :
+    normalize cap (before ++ (s, n) :: after) =
+      normalize cap (before ++ (s, m) :: after) := by
+  simp only [normalize, List.foldr_append, List.foldr_cons]
+  rw [← prependRun_clip_length cap s hcap n, ← prependRun_clip_length cap s hcap m, h]
 
 private theorem prependRun_add (s : α) (n m : Nat) (tail : List (Run α)) :
     prependRun (fun _ k => k) s n (prependRun (fun _ k => k) s m tail) =
@@ -289,18 +290,25 @@ theorem child_eq_normalize (cap : α → Nat) (before after : List (Run α))
   congr 1
   simp [childChunks, expand, List.append_assoc]
 
-private theorem normalize_childChunks_truncate (cap : α → Nat) (hcap : ∀ s, 0 < cap s)
+private theorem normalize_childChunks_truncate (cap : α → Nat)
     (before after : List (Run α)) (symbol marked : α) (anchor : Anchor) (offset extra : Nat)
     (h : offset < cap symbol) :
     normalize cap (childChunks cap before after symbol marked anchor offset extra) =
       normalize cap (childChunks cap before after symbol marked anchor offset
         (min extra (offset + 1))) := by
-  rw [← normalize_clip cap hcap (childChunks cap before after symbol marked anchor offset extra),
-    ← normalize_clip cap hcap
-      (childChunks cap before after symbol marked anchor offset (min extra (offset + 1)))]
+  have hcap : 0 < cap symbol := Nat.zero_lt_of_lt h
   have hop := opposite_truncate (cap symbol) offset extra h
   unfold opposite at hop
-  cases anchor <;> simp [childChunks, clip, leftLength, rightLength, hop]
+  cases anchor with
+  | left =>
+    simpa only [childChunks, leftLength, rightLength, List.append_assoc, List.cons_append,
+      List.nil_append] using
+      normalize_eq_of_min_eq cap (before ++ [(symbol, offset), (marked, 1)]) after
+        symbol hcap hop
+  | right =>
+    simpa only [childChunks, leftLength, rightLength, List.append_assoc, List.cons_append,
+      List.nil_append] using
+      normalize_eq_of_min_eq cap before ((marked, 1) :: (symbol, offset) :: after) symbol hcap hop
 
 omit [DecidableEq α] in
 private theorem expand_singletons (word : List α) :
@@ -309,7 +317,7 @@ private theorem expand_singletons (word : List α) :
   | nil => rfl
   | cons s rest ih => simp [expand] at ih ⊢; exact ih
 
-private theorem child_truncate (cap : α → Nat) (hcap : ∀ s, 0 < cap s)
+private theorem child_truncate (cap : α → Nat)
     (before after : List α) (terminal symbol marked : α) (anchor : Anchor) (offset extra : Nat)
     (h : offset < cap symbol) :
     child cap before after terminal symbol marked anchor offset extra =
@@ -319,7 +327,7 @@ private theorem child_truncate (cap : α → Nat) (hcap : ∀ s, 0 < cap s)
   have hb : expand beforeChunks = before := expand_singletons before
   have ha : expand afterChunks = after := expand_singletons after
   rw [← hb, ← ha, child_eq_normalize _ _ _ _ _ _ _ _ _ h,
-    child_eq_normalize _ _ _ _ _ _ _ _ _ h, normalize_childChunks_truncate cap hcap _ _ _ _ _ _ _ h]
+    child_eq_normalize _ _ _ _ _ _ _ _ _ h, normalize_childChunks_truncate cap _ _ _ _ _ _ _ h]
 
 section
 variable {β γ : Type*}
@@ -337,10 +345,11 @@ private theorem range_fin_of_truncate (childAt : Nat → β → γ) (cutoff boun
   · rintro ⟨⟨extra, mark⟩, rfl⟩
     exact ⟨(extra.val, mark), rfl⟩
 
-/-- With either anchor and any positive symbol caps, the normalized children for
-all extensions are exactly those for `extra = 0, …, offset + 1`. A larger finite
-enumeration bound gives the same range. -/
-theorem anchored_child_range (cap : α → Nat) (hcap : ∀ s, 0 < cap s)
+/-- For either anchor and each marker, extensions from zero through `offset + 1`
+give the same children as all extensions. Any larger inclusive extension bound
+gives the same range over an arbitrary marker type. Caps may be zero for symbols
+other than the split run's symbol. -/
+theorem anchored_child_range (cap : α → Nat)
     (before after : List α) (terminal symbol : α) (mark : β → α)
     (anchor : Anchor) (offset bound : Nat) (h : offset < cap symbol)
     (hbound : offset + 1 ≤ bound) :
@@ -349,7 +358,7 @@ theorem anchored_child_range (cap : α → Nat) (hcap : ∀ s, 0 < cap s)
     Set.range (fun p : Fin (bound + 1) × β => child cap before after terminal symbol (mark p.2)
       anchor offset p.1.val) :=
   range_fin_of_truncate _ (offset + 1) bound hbound fun extra marker =>
-    child_truncate cap hcap before after terminal symbol (mark marker) anchor offset extra h
+    child_truncate cap before after terminal symbol (mark marker) anchor offset extra h
 
 end
 
@@ -367,10 +376,6 @@ def side : Nat := 15
 def limit : Nat := 2 * side + 1
 def excluded : Column := (.forbid, .forbid)
 def cap (column : Column) : Nat := if column = excluded then 1 else limit
-
-private theorem cap_pos (column : Column) : 0 < cap column := by
-  unfold cap
-  split <;> decide
 
 /-- The two iterations in `branches` assign forbid and require respectively. -/
 def mark (column : Column) (row : Fin 2) (require : Bool) : Column :=
@@ -431,7 +436,7 @@ theorem saturated_successor_range (before after : List Column) (terminal symbol 
       saturatedSuccessor before after terminal symbol row offset p.1.val p.2) := by
   have hcap : cap symbol = limit := ite_eq_right hsymbol
   simp only [saturatedSuccessor_eq_child _ _ _ _ _ _ _ _ h hsymbol]
-  apply anchored_child_range cap cap_pos
+  apply anchored_child_range cap
   · rw [hcap]
     exact endOffset_lt offset h
   · exact hbound
