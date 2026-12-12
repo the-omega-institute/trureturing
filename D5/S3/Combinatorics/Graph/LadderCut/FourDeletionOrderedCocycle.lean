@@ -306,7 +306,7 @@ private theorem linearMap_eq_of_faceGenerators {p : ℕ} {α β : orderedGroup K
 
 /-- The ordered edge cochain has the specified coboundary if the evaluations
 agree on the increasing triples of the actual triangle faces. -/
-theorem orderedEdgeCochain_comp_d₂ (α : orderedGroup K 2 →ₗ[ℤ] A) (E : V → V → A)
+theorem orderedEdgeCochain_comp_boundary (α : orderedGroup K 2 →ₗ[ℤ] A) (E : V → V → A)
     (hE : ∀ u v w, ({u, v, w} : Finset V).card = 3 → ({u, v, w} : Finset V) ∈ K →
       orderedTriangleEval α u v w = edgeCoboundary E u v w) :
     α = (orderedEdgeCochain E).comp (d₂ K) := by
@@ -350,7 +350,7 @@ theorem exists_orderedEdgeCochain_of_odd
       α = β.comp (d₂ (fourDeletionCutComplex twisted hn)) := by
   obtain ⟨E, _, _, hE⟩ :=
     exists_edge_primitive_on_faces (orderedTriangleCocycle α hα) hOdd
-  refine ⟨orderedEdgeCochain E, orderedEdgeCochain_comp_d₂ α E ?_⟩
+  refine ⟨orderedEdgeCochain E, orderedEdgeCochain_comp_boundary α E ?_⟩
   intro u v w hcard hface
   have hd : (@LinearOrder.toDecidableEq (Vertex n) inferInstance) =
       (instDecidableEqProd : DecidableEq (Vertex n)) := Subsingleton.elim _ _
