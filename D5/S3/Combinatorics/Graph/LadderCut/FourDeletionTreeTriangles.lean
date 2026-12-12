@@ -11,6 +11,7 @@ import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionCokernel
 import D5.S3.Geometry.FiniteRelativeSimplicialCollapse
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-! The first step of the tree path from the smaller endpoint of each
 non-tree edge specifies a triangle in the four-deletion cut complex. -/
@@ -541,5 +542,151 @@ theorem fourDeletionEdgeReduction (twisted : Bool) (hn : 5 ≤ n)
     exact ((collapse.property.2 P.lower).mpr ⟨P, hP, rfl⟩).1
   · exact ⟨(fourDeletionCutComplex twisted hn).isRelLowerSet_faces e.property.1 |>.1,
       Or.inl (by rw [e.property.2])⟩
+
+/-- Extend vertex weights linearly to ordered zero-chains. -/
+private def vertexWeight (f : V → ℤ) : orderedGroup K 0 →ₗ[ℤ] ℤ :=
+  (Sigma.desc fun s : Face K 0 =>
+    ModuleCat.ofHom (LinearMap.toSpanSingleton ℤ ℤ (∑ v ∈ s.val, f v))).hom
+
+omit [Fintype V] [LinearOrder V] in
+private theorem vertexWeight_generator (f : V → ℤ) (s : Face K 0) :
+    vertexWeight K f (faceGenerator K s) = ∑ v ∈ s.val, f v := by
+  change ((faceι K s ≫ _) : Z ⟶ Z).hom 1 = _
+  simp [faceι]
+
+omit [Fintype V] in
+private theorem vertexWeight_boundary (f : V → ℤ) (e : Face K 1)
+    {u v : V} (huv : u < v) (he : e.val = {u, v}) :
+    vertexWeight K f ((orderedBoundary K 0).hom (faceGenerator K e)) = f v - f u := by
+  classical
+  let a : e.val := ⟨u, by simp [he]⟩
+  let b : e.val := ⟨v, by simp [he]⟩
+  have hab : a ≠ b := fun h => huv.ne (congrArg Subtype.val h)
+  have huniv : (Finset.univ : Finset e.val) = {a, b} := by
+    ext x
+    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    have hx : (x : V) = u ∨ (x : V) = v := by simpa [he] using x.property
+    exact hx.imp Subtype.ext Subtype.ext
+  have ha : (eraseFace K e a).val = {v} := by
+    change e.val.erase u = _
+    rw [he]
+    simp [huv.ne]
+  have hb : (eraseFace K e b).val = {u} := by
+    change e.val.erase v = _
+    rw [he, Finset.pair_comm]
+    simp [huv.ne']
+  rw [boundary_generator, map_sum, huniv, Finset.sum_pair hab]
+  simp [a, b, vertexWeight_generator, ha, hb, he, Finset.filter_insert,
+    Finset.filter_singleton, huv, not_lt_of_ge huv.le, sub_eq_add_neg]
+
+omit [Fintype V] in
+private theorem exists_increasing_endpoints (e : Face K 1) :
+    ∃ u v, u < v ∧ e.val = {u, v} := by
+  obtain ⟨u, v, huv, he⟩ := Finset.card_eq_two.mp e.property.2
+  rcases lt_or_gt_of_ne huv with h | h
+  · exact ⟨u, v, h, he⟩
+  · exact ⟨v, u, h, he.trans (Finset.pair_comm _ _)⟩
+
+open scoped Sym2
+
+omit [Fintype V] in
+/-- Each coefficient of a tree chain is recovered by summing its boundary
+over the component of the lower endpoint after deleting that edge. -/
+private theorem forestChain_eq_zero [Finite V] (T : SimpleGraph V) (hT : T.IsAcyclic)
+    (J : PreAbstractSimplicialComplex V)
+    (hJ : ∀ s ∈ J, ∀ {a b}, a ∈ s → b ∈ s → a ≠ b → T.Adj a b)
+    {x : orderedGroup K 1} (hx : x ∈ faceSpan K J 1)
+    (hzero : (orderedBoundary K 0).hom x = 0) : x = 0 := by
+  classical
+  let : Fintype V := Fintype.ofFinite V
+  let E := {e : Face K 1 // e.val ∈ J}
+  let g : E → orderedGroup K 1 := fun e => faceGenerator K e.val
+  have hspan : faceSpan K J 1 = Submodule.span ℤ (Set.range g) := by
+    unfold faceSpan
+    congr 1
+    ext y
+    exact ⟨fun ⟨s, hs, h⟩ => ⟨⟨s, hs⟩, h.symm⟩,
+      fun ⟨s, h⟩ => ⟨s.val, s.property, h.symm⟩⟩
+  rw [hspan] at hx
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).mp hx
+  suffices hc : ∀ e, c e = 0 by
+    change Fintype.linearCombination ℤ g c = 0
+    rw [show c = 0 from funext hc, map_zero]
+  intro e
+  obtain ⟨u, v, huv, he⟩ := exists_increasing_endpoints K e.val
+  have hadj : T.Adj u v := hJ _ e.property (by simp [he]) (by simp [he]) huv.ne
+  let G := T.deleteEdges {s(u, v)}
+  let f (w : V) : ℤ := if G.Reachable u w then 1 else 0
+  have hfu : f u = 1 := ite_eq_left SimpleGraph.Reachable.rfl
+  have hfv : f v = 0 :=
+    ite_eq_right (SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mp hT hadj)
+  have hread : vertexWeight K f
+      ((orderedBoundary K 0).hom (g e)) = -1 := by
+    rw [vertexWeight_boundary K f e.val huv he, hfu, hfv]
+    decide
+  have hother (j : E) (hne : j ≠ e) :
+      vertexWeight K f ((orderedBoundary K 0).hom (g j)) = 0 := by
+    obtain ⟨a, b, hab, hj⟩ := exists_increasing_endpoints K j.val
+    have hne' : s(a, b) ≠ s(u, v) := by
+      intro h
+      apply hne
+      apply Subtype.ext
+      apply Subtype.ext
+      rw [hj, he]
+      simpa only [Sym2.toFinset_mk_eq] using congrArg Sym2.toFinset h
+    have hjadj : G.Adj a b := SimpleGraph.deleteEdges_adj.mpr
+      ⟨hJ _ j.property (by simp [hj]) (by simp [hj]) hab.ne, by simpa using hne'⟩
+    have hf : f a = f b := by
+      have hr : G.Reachable u a ↔ G.Reachable u b :=
+        ⟨fun h => h.trans hjadj.reachable, fun h => h.trans hjadj.symm.reachable⟩
+      simp only [f]
+      rw [hr]
+    rw [vertexWeight_boundary K f j.val hab hj, hf, sub_self]
+  have hs := congrArg (vertexWeight K f) hzero
+  simp only [map_sum, LinearMap.map_smul, map_zero] at hs
+  rw [Finset.sum_eq_single e (fun j _ hne => by rw [hother j hne, smul_zero])
+    (fun h => (h (Finset.mem_univ e)).elim), hread, smul_eq_mul, mul_neg_one,
+    neg_eq_zero] at hs
+  exact hs
+
+omit [Fintype V] [LinearOrder V] in
+private theorem mem_of_all_face_generators {p : ℕ} (M : Submodule ℤ (orderedGroup K p))
+    (hM : ∀ s : Face K p, faceGenerator K s ∈ M) (x : orderedGroup K p) : x ∈ M := by
+  let : Module ℤ (orderedGroup K p ⧸ M) := Submodule.Quotient.module M
+  let Q := ModuleCat.of ℤ (orderedGroup K p ⧸ M)
+  have hq : (ModuleCat.ofHom M.mkQ : orderedGroup K p ⟶ Q) = 0 := by
+    apply Sigma.hom_ext
+    intro s
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext_ring
+    change M.mkQ (faceGenerator K s) = 0
+    exact (Submodule.Quotient.mk_eq_zero M).mpr (hM s)
+  exact (Submodule.Quotient.mk_eq_zero M).mp
+    (congrArg (fun f : orderedGroup K p ⟶ Q => f.hom x) hq)
+
+/-- Every ordered triangle chain in the cut complex has the same boundary
+as a chain in the span of the triangles of the tree collapse. -/
+theorem fourDeletionFilling (twisted : Bool) (hn : 5 ≤ n)
+    [LinearOrder (Vertex n)] (T : SimpleGraph (Vertex n))
+    (hT : T.IsTree) (hsub : T ≤ fourDeletionAuxGraph twisted hn)
+    (c : orderedGroup (fourDeletionCutComplex twisted hn) 2) :
+    ∃ b ∈ faceSpan (fourDeletionCutComplex twisted hn) (fourDeletionTreeTriangleComplex T) 2,
+      d₂ (fourDeletionCutComplex twisted hn) b = d₂ (fourDeletionCutComplex twisted hn) c := by
+  let K := fourDeletionCutComplex twisted hn
+  let B₂ := faceSpan K (fourDeletionTreeTriangleComplex T) 2
+  let E := faceSpan K (fourDeletionSpanningTreeComplex T) 1
+  have h : d₂ K c ∈ B₂.map (d₂ K) ⊔ E :=
+    mem_of_all_face_generators K _ (fourDeletionEdgeReduction twisted hn T hT hsub) _
+  obtain ⟨_, ⟨b, hb, rfl⟩, x, hx, hsum⟩ := Submodule.mem_sup.mp h
+  have hdd (z : orderedGroup K 2) : (orderedBoundary K 0).hom (d₂ K z) = 0 :=
+    congrArg (fun f : orderedGroup K 2 ⟶ orderedGroup K 0 => f.hom z)
+      (orderedBoundary_squared K 0)
+  have hzero := congrArg ((orderedBoundary K 0).hom) hsum
+  simp only [map_add, hdd, zero_add] at hzero
+  have hxzero : x = 0 :=
+    forestChain_eq_zero K T hT.isAcyclic (fourDeletionSpanningTreeComplex T)
+      (fun _ hmem {a b} ha hb hab => hmem.2.2 a ha b hb hab) hx hzero
+  rw [hxzero, add_zero] at hsum
+  exact ⟨b, hb, hsum⟩
 
 end BipartiteLadder.FourDeletionCokernel
