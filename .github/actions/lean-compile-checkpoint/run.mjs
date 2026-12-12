@@ -75,7 +75,7 @@ for (const a of previous) {
   rmSync(dir, {recursive: true});
 }
 const probe = env.LEAN_LAYER_INTERRUPT_PROBE === 'true' && previous.length === 0;
-let seconds = 900;
+let seconds = 300;
 for (let round = 1; ; ++round) {
   const out = join(tmp, 'round-' + round);
   progress('mark', out);
@@ -99,5 +99,5 @@ for (let round = 1; ; ++round) {
     + ' stage=' + stage + ' cut=' + result.cut + ' groups=' + JSON.parse(readFileSync(manifest)).groups);
   rmSync(out, {recursive: true});
   if (probe) throw new Error('Controlled compiler interruption persisted. Rerun failed jobs to verify recovery.');
-  seconds = 900;
+  seconds = 300;
 }

@@ -95,7 +95,7 @@ runs:
       shell: bash
       run: lake -d Reg env true
     - if: inputs.stage != 'common'
-      uses: ./.github/actions/lean-recover-layer
+      uses: ./reg-interface-workflow/.github/actions/lean-recover-layer
       with:
         stage: common
     - if: inputs.stage != 'common'
@@ -106,8 +106,14 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Restore the original exclusive worker checkpoints
+      shell: bash
+      env:
+        STAGE: ${{ inputs.stage }}
+        GH_TOKEN: ${{ github.token }}
+      run: python3 -B reg-interface-workflow/.github/actions/lean-compile-layer/restore-previous-workers.py
     - name: Compile the assigned targets and persist finished outputs
-      uses: ./.github/actions/lean-compile-checkpoint
+      uses: ./reg-interface-workflow/.github/actions/lean-compile-checkpoint
       with:
         supervisor-profile: ${{ inputs.supervisor-profile }}
       env:
