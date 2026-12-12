@@ -51,15 +51,15 @@ theorem chart_limit {ι : Type*} {l : Filter ι} {cap : ι → ℝ}
 
 set_option maxHeartbeats 900000 in
 /-- A common pointwise lower estimate retains both depth coordinates. -/
-theorem moving_cap_pointwise_lower {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
-    (hRoot : anchorRadialNumerator rho = 0) {cap : ℝ → ℝ}
-    (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho))
-    (hw : Tendsto (fun t : ℝ => (1-rho/cap t)/t) (𝓝[>] 0) (𝓝 w))
-    {p : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}
-    (hp : ∀ᶠ t in 𝓝[>] 0, p t ∈ cappedUnitDirections)
-    (hLoc : Tendsto (fun t => ((p t).1,(p t).2.1+(p t).2.2))
-      (𝓝[>] 0) (𝓝 (((1 : ℝ), 1),0)))
-    {share : ℝ → ℝ} (hShare : ∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) :
+theorem pointwise_lower_of_clipped_offset_limit :
+    let hessian (input : ℝ × ℝ × ℝ × ((ℝ × ℝ) × (ℝ × ℝ))) :=
+      lineHessian (normalizeCost 1 input.1 input.2.1 input.2.2.1) input.2.2.2.1 input.2.2.2.2
+    ∀ {rho clippedOffset : ℝ}, rho ∈ Ioo 0 1 → anchorRadialNumerator rho = 0 →
+    ∀ {cap : ℝ → ℝ}, Tendsto cap (𝓝[>] 0) (𝓝 rho) →
+    Tendsto (fun t : ℝ => max 0 (-((1-rho/cap t)/t))) (𝓝[>] 0) (𝓝 clippedOffset) →
+    ∀ {p : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}, (∀ᶠ t in 𝓝[>] 0, p t ∈ cappedUnitDirections) →
+    Tendsto (fun t => ((p t).1,(p t).2.1+(p t).2.2)) (𝓝[>] 0) (𝓝 (((1 : ℝ), 1),0)) →
+    ∀ {share : ℝ → ℝ}, (∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) →
     let A := anchorScaleCoefficient rho 1
     let b := leadingGap rho 1
     let D := radialScaleCoefficient rho 1
@@ -68,13 +68,12 @@ theorem moving_cap_pointwise_lower {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
     let r (t : ℝ) := (1-capMean (p t))/t
     ∃ B D' C : ℝ → ℝ,
       Tendsto B (𝓝[>] 0) (𝓝 b) ∧ Tendsto D' (𝓝[>] 0) (𝓝 D) ∧
-      Tendsto C (𝓝[>] 0) (𝓝 (D*(max 0 (-w))^2)) ∧
+      Tendsto C (𝓝[>] 0) (𝓝 (D*clippedOffset^2)) ∧
       (∀ᶠ t in 𝓝[>] 0, 0 < y t ∧ y t ≤ r t) ∧
       ∀ K < A, ∀ᶠ t in 𝓝[>] 0,
         K*(y t)^2+B t/(y t)^3+D' t*(r t-W t)^2-C t ≤
-          (lineHessian (normalizeCost 1 (t^5*share t) (t^5*(1-share t)) (cap t)) (p t).1 (p t).2 -
-            capBaseline rho (cap t))/t^2 := by
-  intro A b D W y r
+          (hessian (t^5*share t,t^5*(1-share t),cap t,p t) - capBaseline rho (cap t))/t^2 := by
+  intro hessian rho clippedOffset hr hRoot cap hc hClipped p hp hLoc share hShare A b D W y r
   let m (t : ℝ) := capMean (p t)
   let g (t : ℝ) := capGap (p t)
   let mBase (t : ℝ) := min 1 (rho/cap t)
@@ -84,7 +83,7 @@ theorem moving_cap_pointwise_lower {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
   let B (t : ℝ) := (g t)^3 * penalty t
   let D' (t : ℝ) := FixedCapWeakGap.radialCoefficient (cap t) rho (m t)
   let C (t : ℝ) := FixedCapWeakGap.radialCoefficient (cap t) rho (mBase t) * (max 0 (-W t))^2
-  let C0 := D*(max 0 (-w))^2
+  let C0 := D*clippedOffset^2
   have hChart := chart_limit hc hLoc.fst_nhds
   have hJoint : Tendsto (fun q : ℝ × ℝ => FixedCapWeakGap.radialCoefficient q.1 rho q.2)
       (𝓝 (rho,1)) (𝓝 D) := by
@@ -102,9 +101,7 @@ theorem moving_cap_pointwise_lower {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
   have hBaseCoeff : Tendsto (fun t => FixedCapWeakGap.radialCoefficient (cap t) rho (mBase t))
       (𝓝[>] 0) (𝓝 D) := by
     simpa only [Function.comp_def] using hJoint.comp hBasePair
-  have hW0 : Tendsto (fun t => max 0 (-W t)) (𝓝[>] 0) (𝓝 (max 0 (-w))) :=
-    (tendsto_const_nhds (x := (0 : ℝ))).max hw.neg
-  have hC : Tendsto C (𝓝[>] 0) (𝓝 C0) := hBaseCoeff.mul (hW0.pow 2)
+  have hC : Tendsto C (𝓝[>] 0) (𝓝 C0) := hBaseCoeff.mul (hClipped.pow 2)
   have hB : Tendsto B (𝓝[>] 0) (𝓝 b) :=
     moving_cap_regularized_gap_mixtures hr hc hp hLoc share hShare
   refine ⟨B,D',C,hB,hD',hC,?_,?_⟩
@@ -142,6 +139,7 @@ theorem moving_cap_pointwise_lower {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
     field_simp [ht.ne',hg.ne']
   have hSplit := hessian_add_weights (α := 1) (β := t^5*share t) (γ := t^5*(1-share t))
     (show cap t ∈ Ioc 0 1 from ⟨hct.1,hct.2.le⟩) hpt
+  dsimp only [hessian, Prod.fst, Prod.snd]
   rw [hSplit]
   have hAs := div_le_div_of_nonneg_right hAexact (sq_nonneg t)
   rw [add_div,hGexact] at hAs
@@ -159,5 +157,33 @@ theorem moving_cap_pointwise_lower {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
   rw [sub_div] at hRexact
   change K*(g t/t)^2+B t/(g t/t)^3+D' t*((1-m t)/t-W t)^2-C t ≤ _
   linarith only [hRexact,hAs]
+
+theorem moving_cap_pointwise_lower {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
+    (hRoot : anchorRadialNumerator rho = 0) {cap : ℝ → ℝ}
+    (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho))
+    (hw : Tendsto (fun t : ℝ => (1-rho/cap t)/t) (𝓝[>] 0) (𝓝 w))
+    {p : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}
+    (hp : ∀ᶠ t in 𝓝[>] 0, p t ∈ cappedUnitDirections)
+    (hLoc : Tendsto (fun t => ((p t).1,(p t).2.1+(p t).2.2))
+      (𝓝[>] 0) (𝓝 (((1 : ℝ), 1),0)))
+    {share : ℝ → ℝ} (hShare : ∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) :
+    let A := anchorScaleCoefficient rho 1
+    let b := leadingGap rho 1
+    let D := radialScaleCoefficient rho 1
+    let W (t : ℝ) := (1-rho/cap t)/t
+    let y (t : ℝ) := capGap (p t)/t
+    let r (t : ℝ) := (1-capMean (p t))/t
+    ∃ B D' C : ℝ → ℝ,
+      Tendsto B (𝓝[>] 0) (𝓝 b) ∧ Tendsto D' (𝓝[>] 0) (𝓝 D) ∧
+      Tendsto C (𝓝[>] 0) (𝓝 (D*(max 0 (-w))^2)) ∧
+      (∀ᶠ t in 𝓝[>] 0, 0 < y t ∧ y t ≤ r t) ∧
+      ∀ K < A, ∀ᶠ t in 𝓝[>] 0,
+        K*(y t)^2+B t/(y t)^3+D' t*(r t-W t)^2-C t ≤
+          (lineHessian (normalizeCost 1 (t^5*share t) (t^5*(1-share t)) (cap t)) (p t).1 (p t).2 -
+            capBaseline rho (cap t))/t^2 := by
+  have hClipped : Tendsto (fun t : ℝ => max 0 (-((1-rho/cap t)/t)))
+      (𝓝[>] 0) (𝓝 (max 0 (-w))) :=
+    (tendsto_const_nhds (x := (0 : ℝ))).max hw.neg
+  exact pointwise_lower_of_clipped_offset_limit hr hRoot hc hClipped hp hLoc hShare
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
