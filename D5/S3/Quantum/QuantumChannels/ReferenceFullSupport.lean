@@ -1,7 +1,27 @@
+/- GID: D5/S3/Quantum/QuantumChannels/ReferenceFullSupport
+   generality: G
+   mirror-B: D5/B/S3/Quantum/QuantumChannels/ReferenceFullSupport
+   mirror-E: none(waiver:content-registration-pending)
+   anchors: []
+   utility: none
+   digest: Three zero wrong-sign weights on a full-support preparation factor the reference channel. -/
+
 import D5.S3.Quantum.Foundation.FiniteKrausChannel
 import D5.S3.Quantum.QuantumChannels.SparseProbeCoercivity
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Kronecker
+
+/-!
+# Full-support reference calibration
+
+The three absolute wrong-sign trace weights of a fixed selected Kraus family
+identify identity transport on the reference qubit. The proof diagonalizes
+the spectator preparation, applies qubit-block rigidity, and reconstructs
+the canonical matrix map.
+-/
+
+set_option autoImplicit false
+set_option warningAsError true
 
 open scoped BigOperators ComplexConjugate ComplexOrder Kronecker
 open Matrix
