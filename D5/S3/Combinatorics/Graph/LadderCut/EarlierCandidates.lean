@@ -6,7 +6,6 @@
    utility: none
    digest: Local rail alignment gives the exact earlier-candidate filter. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.LadderCut.InteriorSupport
 
 /-! At width at least three, rail alignment at the two incident boundaries
@@ -15,11 +14,6 @@ determines which single deletions increase the column-start count. -/
 set_option autoImplicit false
 
 namespace BipartiteLadder
-
-open private row_adj_next_iff nextRail_involutive railJoined_of_full_left
-  railJoined_of_full_right from D5.S3.Combinatorics.Graph.LadderCut.FourDeletionColumns
-open private joinedDecidable from D5.S3.Combinatorics.Graph.LadderCut.ColumnStartUpdate
-open private card_subset_pair from D5.S3.Combinatorics.Graph.LadderCut.InteriorSupport
 
 variable {n : ℕ} [NeZero n]
 

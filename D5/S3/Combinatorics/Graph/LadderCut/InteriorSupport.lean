@@ -78,7 +78,7 @@ private theorem outgoing_mem_lostBoundaries_iff (twisted : Bool) (hn : 2 ≤ n)
     outgoing_joined_iff twisted hn (insert v d) v.1 hfull', hocc, occupancyLoss]
   by_cases h : columnOccupied (insert v d) v.1 <;> simp [h]
 
-private theorem card_subset_pair {α : Type*} [DecidableEq α]
+theorem card_subset_pair {α : Type*} [DecidableEq α]
     (s : Finset α) {a c : α} (hac : a ≠ c) (hs : s ⊆ {a, c}) :
     s.card = (if a ∈ s then 1 else 0) + (if c ∈ s then 1 else 0) := by
   have heq : s = (if a ∈ s then {a} else ∅) ∪ (if c ∈ s then {c} else ∅) := by

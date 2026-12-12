@@ -411,7 +411,7 @@ def nextRail (twisted : Bool) (i : Fin n) (b : Bool) : Bool :=
   if i.val + 1 = n ∧ twisted = true then !b else b
 
 omit [NeZero n] in
-private theorem nextRail_involutive (twisted : Bool) (i : Fin n) :
+theorem nextRail_involutive (twisted : Bool) (i : Fin n) :
     Function.Involutive (nextRail twisted i) := by
   intro b
   by_cases h : i.val + 1 = n ∧ twisted = true <;> simp [nextRail, h]
@@ -423,21 +423,21 @@ private theorem next_next_ne_self (hn : 3 ≤ n) (i : Fin n) : next (next i) ≠
   rw [h] at h₂
   omega
 
-private theorem row_adj_next_iff (twisted : Bool) (hn : 3 ≤ n) (i : Fin n) (b c : Bool) :
+theorem row_adj_next_iff (twisted : Bool) (hn : 3 ≤ n) (i : Fin n) (b c : Bool) :
     (rowGraph n twisted (by omega)).Adj (i, b) (next i, c) ↔ c = nextRail twisted i b := by
   change (next i = i ∧ c = !b) ∨
     (next i = next i ∧ c = nextRail twisted i b) ∨
     (i = next (next i) ∧ b = nextRail twisted (next i) c) ↔ _
   simp [next_ne (by omega : 2 ≤ n) i, Ne.symm (next_next_ne_self hn i)]
 
-private theorem railJoined_of_full_left (twisted : Bool) (hn : 3 ≤ n)
+theorem railJoined_of_full_left (twisted : Bool) (hn : 3 ≤ n)
     {d : Finset (Vertex n)} {i : Fin n} (hfull : ∀ b : Bool, (i, b) ∉ d)
     (hright : columnOccupied d (next i)) : railJoined twisted (by omega) d i := by
   obtain ⟨c, hc⟩ := hright
   exact ⟨nextRail twisted i c, c, hfull _, hc,
     (row_adj_next_iff twisted hn i _ _).mpr (nextRail_involutive twisted i c).symm⟩
 
-private theorem railJoined_of_full_right (twisted : Bool) (hn : 3 ≤ n)
+theorem railJoined_of_full_right (twisted : Bool) (hn : 3 ≤ n)
     {d : Finset (Vertex n)} {i : Fin n} (hleft : columnOccupied d i)
     (hfull : ∀ c : Bool, (next i, c) ∉ d) : railJoined twisted (by omega) d i := by
   obtain ⟨b, hb⟩ := hleft
