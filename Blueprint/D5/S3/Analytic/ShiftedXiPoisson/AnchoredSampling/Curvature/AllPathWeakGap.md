@@ -22,7 +22,9 @@ The positive scalar coefficient is continuous at each finite offset. It reaches 
 
 From any sequence of positive times tending to zero, extract a subsequence whose offsets converge in the extended real line. Preserve the cap on that subsequence and fill the other times with a cap in the same regime. Apply the finite-offset, interior or subcritical theorem. Their scalar normalizations give the same relative limit in every regime.
 
-The cap itself must approach ρ. The offset may change sign or diverge along different subsequences. The statement uses the pure-anchor infimum at the same cap and keeps the share eventually in [0,1].
+Convergence to the radial threshold fixes the quadratic and pole coefficients at ρ. For a constant cap ρ < c < 1, the fixed-cap law gives the relative limit (c/ρ)⁵. The share condition keeps both gap weights nonnegative. With c = ρ and s(t) = −2/t⁵ the inner weight is −2, making the directional Hessian in direction (1,0) unbounded below as u tends to zero at fixed v = 1/2.
+
+The pure-anchor baseline is evaluated at the same cap. The offset may change sign or diverge along different subsequences, and the gap share may vary throughout [0,1].
 
 ## References
 
