@@ -254,15 +254,15 @@ decay rate of $W(n,k)$ is exactly $(\kappa\alpha-\log d)/2$. For
 $\kappa\alpha<\log d$ the distance stays bounded below, and reaches two
 under the nonempty-buffer promise. If the promise includes the empty
 buffer and the constant $C_0$ is small, a fixed biased initialization
-controls that case at a constant factor in distance. The logarithmic
-window around $k=(\log d)n/\kappa$ for binary outputs remains open.
+controls that case at a constant factor in distance. The logarithmic window for
+binary outputs is treated below.
 The exact-data minimax reconstruction error lies between $W(n,k)/2$
 and $W(n,k)$.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1933)
 
 ## Sharp logarithmic width for short windows
 
-With local output dimension at least four, the sharp order for
+With local output dimension at least three, the sharp order for
 fixed $d\ge2$, $C_0>0$ and $\kappa>0$, uniformly for $1\le k<n$, is
 
 $$
@@ -270,35 +270,32 @@ W(n,k)\asymp\min\{1,\sqrt{(n-k)d^n e^{-\kappa k}}\}.
 $$
 
 The upper bound from the Choi Holevo estimate holds in every output
-dimension. For the lower bound, each site records two flags for the
-prefix and suffix input matches. The three inactive flag pairs each
-have one symbol. The active pair has two symbols carrying a binary
-output. Conditioned on activity, the bits form independent weakly
-correlated pairs on a matching of sites at distance $k$. A $k$-site
-window sees at most one end of each pair. For a nonempty buffer,
-the two flags at any observed site determine activity. They screen
-the two sides in the inactive branch. In the active branch at most
-$(k-|B|)_+$ matched pairs cross the buffer. A fixed initial bias
-keeps the empty-buffer mutual information within the promise.
+dimension. For the lower bound,
+an inactive site outputs its prefix flag, which screens the two sides
+of any nonempty ordered buffer after conditioning on inactivity.
+Conditioned on activity, the output bits form independent weakly
+correlated pairs on a matching of sites at distance (k).
+A (k)-site window sees at most one end of each pair, and at most
+((k-|B|)_+) matched pairs cross an ordered buffer (B).
 
 A marked product input sets the active probability to a fixed
 constant and reveals order $n-k$ independent parity samples. Their
 joint testing distance accounts for the square-root factor. At an
 interior critical fraction the transition is centered at
 $(n\log d+\log n)/\kappa$. The ambiguity tends to zero exactly when
-$\kappa k-n\log d-\log(n-k)$ tends to positive infinity. The matching
-lower bound for binary outputs remains open.
-
-Four symbols suffice by merging the rare active bit value with one
-inactive symbol. The conditional entropy of activity after observing
-the buffer bounds the extra CMI. The probability that an active
-buffer contains only merged symbols is exponentially small in its
-length. Three symbols suffice for $\kappa<3\log d$. The three inactive
-symbols appear in increasing order along the chain. The usual active
-symbols appear in decreasing order over three blocks of balanced
-length. An active buffer with an increasing record must have rare
-symbols outside one of those blocks, which controls its error.
-[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1934)
+$\kappa k-n\log d-\log(n-k)$ tends to positive infinity.
+With three symbols, keep the inactive prefix flag as 0 or 1.
+An active site emits 2 for a usual bit and 1 for a rare bit.
+Any observed 2 certifies activity. If a buffer of size (b)
+misses activity, it sees only rare bits in the active branch.
+Choosing the one-site rare probability at most (lambda) and the
+two-site rare probability on a matched edge at most (lambda^2)
+bounds the missed-activity probability by ((q/d^n)lambda^b),
+where (q) is the seed probability. Take (e^kappalambda<1)
+and use binary entropy to bound the extra CMI due to ambiguity
+about activity. A fixed small (q) also controls the empty buffer.
+This gives the stated order for every fixed decay exponent.
+[Three-symbol proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640574191)
 
 ## Binary outputs at the critical logarithmic width
 
