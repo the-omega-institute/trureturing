@@ -195,13 +195,13 @@ private theorem scale_sq (n : ℝ) (hn : 0 ≤ n) :
     (((Real.sqrt n : ℝ) : ℂ)⁻¹) ^ 2 = (n : ℂ)⁻¹ := by
   rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt hn]
 
-private theorem phase_unit (ω : ℂ) (hw : IsPrimitiveRoot ω 3) (j : Fin 3) :
+theorem phase_unit (ω : ℂ) (hw : IsPrimitiveRoot ω 3) (j : Fin 3) :
     ω ^ j.val * star (ω ^ j.val) = 1 := by
   change ω ^ j.val * (starRingEnd ℂ) (ω ^ j.val) = 1
   rw [Complex.mul_conj', norm_pow, hw.norm'_eq_one (by decide)]
   simp
 
-private theorem mode_entry (ω : ℂ) (i j : Fin 3) :
+theorem mode_entry (ω : ℂ) (i j : Fin 3) :
     outerGram (trineMode ω) i j = (star (ω ^ i.val) * ω ^ j.val) / 3 := by
   simp only [outerGram, vecMulVec_apply, Pi.star_apply, trineMode, star_mul',
     star_inv₀, Complex.star_def, Complex.conj_ofReal, Complex.conj_conj]
@@ -347,7 +347,7 @@ theorem one_dimensional_threshold (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
       exact ((outerGram_psd _).smul (by norm_num [Complex.nonneg_iff])).add
         ((outerGram_psd _).smul (by norm_num [Complex.nonneg_iff]))
 
-private theorem trine_residual_formula (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
+theorem trine_residual_formula (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
     (S : Matrix (Fin 3) (Fin 3) ℂ) :
     gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1 =
       (3 / 4 : ℂ) • (1 + outerGram (trineMode ω)) -
