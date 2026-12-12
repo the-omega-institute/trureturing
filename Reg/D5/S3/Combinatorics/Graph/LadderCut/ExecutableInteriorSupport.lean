@@ -28,28 +28,28 @@ private def rejectAll : Realization ClassifierSignature :=
 
 private abbrev classifierArena : Arena where
   signature := ClassifierSignature
-  Law R := ∀ {n : ℕ} (t : Bool) (hn : 3 ≤ n) (i : Fin n) (s : Bool)
-      (hi : 4 ≤ i.val) (hnext : i.val + 1 < n) (A : Finset (Vertex n)),
+  Law R := ∀ {n : ℕ} (t : Bool) (i : Fin n) (s : Bool)
+      (hi : 3 ≤ i.val) (hnext : i.val + 1 < n) (A : Finset (Vertex n)),
     letI : NeZero n := ⟨by omega⟩
-    R.readout () ⟨n, A⟩ (supportedFourBool t hn (i, s)) = true ↔
+    R.readout () ⟨n, A⟩ (supportedFourBool t (show 3 ≤ n from by omega) (i, s)) = true ↔
       A ∈ supportedFourSets t (by omega) (i, s)
 
-private def separatedGaps : Finset (Vertex 6) :=
+private def separatedGaps : Finset (Vertex 5) :=
   {(0, false), (0, true), (2, false), (2, true)}
 
 private theorem rejectAll_invalid : ¬ classifierArena.Law rejectAll := by
   intro bad
-  have accepted : supportedFourBool false (by decide) ((4 : Fin 6), false) separatedGaps =
+  have accepted : supportedFourBool false (by decide) ((3 : Fin 5), false) separatedGaps =
       true := by decide
-  have literal := (supportedFourBool_eq_true_iff false (by decide) (4 : Fin 6) false
+  have literal := (supportedFourBool_eq_true_iff false (3 : Fin 5) false
     (by decide) (by decide) separatedGaps).mp accepted
-  exact Bool.false_ne_true ((bad false (by decide) (4 : Fin 6) false
+  exact Bool.false_ne_true ((bad false (3 : Fin 5) false
     (by decide) (by decide) separatedGaps).mpr literal)
 
 private theorem classifier_varies : ObservationalDependence ClassifierSignature classify := by
   rintro ⟨⟩
-  refine ⟨⟨6, separatedGaps⟩,
-    supportedFourBool false (by decide) ((4 : Fin 6), false), (fun _ => false), ?_⟩
+  refine ⟨⟨5, separatedGaps⟩,
+    supportedFourBool false (by decide) ((3 : Fin 5), false), (fun _ => false), ?_⟩
   decide
 
 def classifierEvidence :
@@ -63,7 +63,8 @@ def classifierEvidence :
 def classifierRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@supportedFourBool_eq_true_iff) (Realization ClassifierSignature) Unit Unit where
   unitName := `BipartiteLadder.ExecutableInteriorSupport.supportedFourBool_eq_true_iff.audit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.LadderCut.ExecutableInteriorSupport.classifierEvidence
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.LadderCut.ExecutableInteriorSupport.classifierEvidence
   realizationSource := none
   generated := false
   arena := .source ⟨classifierArena⟩
@@ -81,9 +82,9 @@ def classifierRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.LadderCut.ExecutableInteriorSupport
     definition := none
-    coordinates := #[0, 7]
+    coordinates := #[0, 6]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
@@ -107,25 +108,25 @@ private def emptyFamily : Realization FamilySignature :=
 
 private abbrev familyArena : Arena where
   signature := FamilySignature
-  Law R := ∀ {n : ℕ} (t : Bool) (hn : 3 ≤ n) (i : Fin n) (s : Bool)
-      (hi : 4 ≤ i.val) (hnext : i.val + 1 < n),
+  Law R := ∀ {n : ℕ} (t : Bool) (i : Fin n) (s : Bool)
+      (hi : 3 ≤ i.val) (hnext : i.val + 1 < n),
     letI : NeZero n := ⟨by omega⟩
-    R.readout () ⟨n, i, s⟩ (executableSupportedFourSets t hn) =
+    R.readout () ⟨n, i, s⟩ (executableSupportedFourSets t (show 3 ≤ n from by omega)) =
       supportedFourSets t (by omega) (i, s)
 
 private theorem emptyFamily_invalid : ¬ familyArena.Law emptyFamily := by
   intro bad
-  have accepted : supportedFourBool false (by decide) ((4 : Fin 6), false) separatedGaps =
+  have accepted : supportedFourBool false (by decide) ((3 : Fin 5), false) separatedGaps =
       true := by decide
-  have literal := (supportedFourBool_eq_true_iff false (by decide) (4 : Fin 6) false
+  have literal := (supportedFourBool_eq_true_iff false (3 : Fin 5) false
     (by decide) (by decide) separatedGaps).mp accepted
-  have eq : (∅ : Finset (Finset (Vertex 6))) = supportedFourSets false (by decide)
-      ((4 : Fin 6), false) := bad false (by decide) (4 : Fin 6) false (by decide) (by decide)
+  have eq : (∅ : Finset (Finset (Vertex 5))) = supportedFourSets false (by decide)
+      ((3 : Fin 5), false) := bad false (3 : Fin 5) false (by decide) (by decide)
   exact Finset.notMem_empty _ (eq.symm ▸ literal)
 
 private theorem family_varies : ObservationalDependence FamilySignature enumerate := by
   rintro ⟨⟩
-  refine ⟨⟨6, 4, false⟩, executableSupportedFourSets false (by decide), (fun _ => ∅), ?_⟩
+  refine ⟨⟨5, 3, false⟩, executableSupportedFourSets false (by decide), (fun _ => ∅), ?_⟩
   decide
 
 def familyEvidence : Registration familyArena (type_of% @executableSupportedFourSets_eq) where
@@ -138,7 +139,8 @@ def familyEvidence : Registration familyArena (type_of% @executableSupportedFour
 def familyRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@executableSupportedFourSets_eq) (Realization FamilySignature) Unit Unit where
   unitName := `BipartiteLadder.ExecutableInteriorSupport.executableSupportedFourSets_eq.audit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.LadderCut.ExecutableInteriorSupport.familyEvidence
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.LadderCut.ExecutableInteriorSupport.familyEvidence
   realizationSource := none
   generated := false
   arena := .source ⟨familyArena⟩
@@ -157,9 +159,9 @@ def familyRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.LadderCut.ExecutableInteriorSupport
     definition := none
-    coordinates := #[0, 3, 4]
+    coordinates := #[0, 2, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn"]

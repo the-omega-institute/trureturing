@@ -66,7 +66,7 @@ private theorem two_mul_le_card_earlier (i : Fin n) (s : Bool) :
     simp [lower, Finset.card_product, Fin.card_Iio, Nat.mul_comm]
   exact hcard ▸ Finset.card_le_card hsub
 
-private theorem card_earlierSurvivors_ge_two (i : Fin n) (s : Bool) (hi : 4 ≤ i.val)
+private theorem card_earlierSurvivors_ge_two (i : Fin n) (s : Bool) (hi : 3 ≤ i.val)
     {A : Finset (Vertex n)} (hsize : A.card = 4) (hsub : A ⊆ earlierLabels (i, s)) :
     2 ≤ (earlierSurvivors (i, s) A).card := by
   have hcard := two_mul_le_card_earlier i s
@@ -95,7 +95,7 @@ private theorem mem_supportedFourSets_iff [NeZero n] (twisted : Bool) (hn₂ : 2
     exact ⟨hpre, hm, w, hlt, hwA, hw⟩
 
 private theorem supportTest_iff (twisted : Bool) (hn : 3 ≤ n)
-    (i : Fin n) (s : Bool) (hi : 4 ≤ i.val) (hnext : i.val + 1 < n)
+    (i : Fin n) (s : Bool) (hi : 3 ≤ i.val) (hnext : i.val + 1 < n)
     (A : Finset (Vertex n)) (hsize : A.card = 4) (hsub : A ⊆ earlierLabels (i, s)) :
     letI : NeZero n := ⟨by omega⟩
     let hn₂ : 2 ≤ n := by omega
@@ -138,13 +138,14 @@ private theorem supportTest_iff (twisted : Bool) (hn : 3 ≤ n)
   rw [hcandidates, and_assoc]
 
 /-- The Boolean decides literal support on every input set at an interior label. -/
-theorem supportedFourBool_eq_true_iff (twisted : Bool) (hn : 3 ≤ n)
-    (i : Fin n) (s : Bool) (hi : 4 ≤ i.val) (hnext : i.val + 1 < n)
+theorem supportedFourBool_eq_true_iff (twisted : Bool)
+    (i : Fin n) (s : Bool) (hi : 3 ≤ i.val) (hnext : i.val + 1 < n)
     (A : Finset (Vertex n)) :
     letI : NeZero n := ⟨by omega⟩
-    supportedFourBool twisted hn (i, s) A = true ↔
+    supportedFourBool twisted (by omega) (i, s) A = true ↔
       A ∈ supportedFourSets twisted (by omega) (i, s) := by
   let : NeZero n := ⟨by omega⟩
+  have hn : 3 ≤ n := by omega
   rw [mem_supportedFourSets_iff]
   unfold supportedFourBool
   by_cases hsize : A.card = 4
@@ -160,14 +161,14 @@ def executableSupportedFourSets (twisted : Bool) (hn : 3 ≤ n) (m : Vertex n) :
   ((earlierLabels m).powersetCard 4).filter fun A => supportTest twisted hn m A = true
 
 /-- The executable enumeration gives exactly the literal supported family. -/
-theorem executableSupportedFourSets_eq (twisted : Bool) (hn : 3 ≤ n)
-    (i : Fin n) (s : Bool) (hi : 4 ≤ i.val) (hnext : i.val + 1 < n) :
+theorem executableSupportedFourSets_eq (twisted : Bool)
+    (i : Fin n) (s : Bool) (hi : 3 ≤ i.val) (hnext : i.val + 1 < n) :
     letI : NeZero n := ⟨by omega⟩
-    executableSupportedFourSets twisted hn (i, s) =
+    executableSupportedFourSets twisted (by omega) (i, s) =
       supportedFourSets twisted (by omega) (i, s) := by
   let : NeZero n := ⟨by omega⟩
   ext A
-  rw [← supportedFourBool_eq_true_iff twisted hn i s hi hnext A]
+  rw [← supportedFourBool_eq_true_iff twisted i s hi hnext A]
   simp only [executableSupportedFourSets, Finset.mem_filter, Finset.mem_powersetCard]
   unfold supportedFourBool
   by_cases hsize : A.card = 4 <;> by_cases hsub : A ⊆ earlierLabels (i, s) <;>

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A Boolean test and an executable finite family recover literal support at every interior maximum label.
+A Boolean test and an executable finite family recover literal support at interior maximum labels in columns i with 3 ≤ i and i + 1 < n.
 
 **Definition 1.1 (Earlier labels).**
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/ExecutableInteriorSupport.s
 
 *Commentary.*
 
-For either seam, a ladder of width n at least three and a distinguished vertex in column i with 4 ≤ i and i + 1 < n, the classifier accepts a finite set exactly when it belongs to the literal supported family. The label bound leaves the distinguished vertex and its full successor column intact. The preceding i columns supply at least 2i earlier vertices, so deleting four leaves at least two earlier survivors. The interior support criterion then reduces the two disconnection tests to column starts and boundary loss, and the local candidate criterion turns the witness condition into nonemptiness of the filter.
+For either seam, take a distinguished vertex in column i with 3 ≤ i and i + 1 < n, where n is the ladder width. These bounds supply the width premise 3 ≤ n. The classifier accepts a finite set exactly when it belongs to the literal supported family. Every four-set of earlier labels leaves the distinguished vertex and its full successor column intact. The preceding i columns supply at least 2i earlier vertices, so deleting four leaves at least 2i − 4 ≥ 2 earlier survivors. The interior support criterion reduces the two disconnection tests to column starts and boundary loss, and the local candidate criterion turns the witness condition into nonemptiness of the filter.
 
 **Definition 1.6 (Executable family).**
 
