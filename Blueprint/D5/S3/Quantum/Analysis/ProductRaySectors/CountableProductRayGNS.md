@@ -6,9 +6,9 @@ Squared Fubini–Study angles classify the canonical qubit product-ray GNS pair.
 
 **Theorem 1.1 (Equivalence and disjointness).**
 
-Lean statement: `D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS.product_ray_gns_dichotomy`
+Lean statement: `D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS.product_ray_gns_dichotomy`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS.product_ray_gns_dichotomy` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS.product_ray_gns_dichotomy` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Their GNS representations are unitarily equivalent exactly when the squared loca
 
 **Theorem 1.2 (Equivalence from a positive tail).**
 
-Lean statement: `D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos`
+Lean statement: `D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,7 +32,7 @@ The canonical pair is GNS equivalent exactly when some overlap tail has positive
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos`
-- Truth anchor: `D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS.product_ray_gns_dichotomy`
-- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/PureGNSExtensionSectors](PureGNSExtensionSectors.md)
+- Truth anchor: `D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos`
+- Truth anchor: `D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS.product_ray_gns_dichotomy`
+- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/PureGNSExtensionSectors](../NullConeGravity/PureGNSExtensionSectors.md)
 - Dependency: [D5/S3/QuantumBounds/CountableRayTailProducts](../../../QuantumBounds/CountableRayTailProducts.md)

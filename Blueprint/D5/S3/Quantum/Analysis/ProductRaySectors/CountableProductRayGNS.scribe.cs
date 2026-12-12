@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis.NullConeGravity;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis.ProductRaySectors;
 
 internal sealed class CountableProductRayGNSDocument : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS.";
+    private const string Owner = "D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Squared Fubini–Study angles classify the canonical qubit product-ray GNS pair.",

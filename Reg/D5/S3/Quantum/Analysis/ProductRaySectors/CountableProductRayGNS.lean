@@ -1,4 +1,4 @@
-import D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+import D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 
@@ -9,10 +9,10 @@ set_option relaxedAutoImplicit false
 
 noncomputable section
 
-namespace Reg.D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+namespace Reg.D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+open _root_.D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 open _root_.D5.S3.Quantum.Analysis.NullConeGravity.PureGNSExtensionSectors
 open Omega.Analysis.TailProducts
 open Omega.QubitProduct
@@ -129,7 +129,7 @@ def positiveTailFamily :
 def positiveTailRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@product_ray_gnsEquivalent_iff_exists_tailProduct_pos) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos.__information_unit
+  unitName := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS.product_ray_gnsEquivalent_iff_exists_tailProduct_pos.__information_unit
   realizationName := ``positiveTailFamily
   realizationSource := none
   generated := false
@@ -146,7 +146,7 @@ def positiveTailRegistration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+    owner := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
     definition := none
     coordinates := #[0, 1]
     readouts := #[
@@ -162,7 +162,7 @@ def positiveTailRegistration :
 namespace ProjectiveDichotomy
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+open _root_.D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 open _root_.D5.S3.Quantum.Analysis.NullConeGravity.PureGNSExtensionSectors
 open _root_.D5.S3.QuantumBounds.FubiniStudyRecordTime (fsAngle)
 open LeanInformationAudit
@@ -276,7 +276,7 @@ def dichotomyFamily : Registration arena (type_of% @product_ray_gns_dichotomy) w
 def dichotomyRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@product_ray_gns_dichotomy) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS.product_ray_gns_dichotomy.__information_unit
+  unitName := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS.product_ray_gns_dichotomy.__information_unit
   realizationName := ``dichotomyFamily
   realizationSource := none
   generated := false
@@ -293,7 +293,7 @@ def dichotomyRegistration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+    owner := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
     definition := none
     coordinates := #[0, 1]
     readouts := #[
@@ -318,7 +318,7 @@ end ProjectiveDichotomy
 namespace ScalarDichotomy
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+open _root_.D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 open _root_.D5.S3.Quantum.Analysis.NullConeGravity.PureGNSExtensionSectors
 open Omega.QubitProduct
 open LeanInformationAudit
@@ -414,7 +414,7 @@ def dichotomyFamily : Registration arena (type_of% @pure_product_gns_fsAngle_dic
 def dichotomyRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@pure_product_gns_fsAngle_dichotomy) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS.pure_product_gns_fsAngle_dichotomy.__information_unit
+  unitName := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS.pure_product_gns_fsAngle_dichotomy.__information_unit
   realizationName := ``dichotomyFamily
   realizationSource := none
   generated := false
@@ -431,7 +431,7 @@ def dichotomyRegistration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+    owner := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
     definition := none
     coordinates := #[0]
     readouts := #[
@@ -456,7 +456,7 @@ end ScalarDichotomy
 namespace RepresentativeAngle
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+open _root_.D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 open _root_.D5.S3.QuantumBounds.FubiniStudyRecordTime (fsAngle)
 open LeanInformationAudit
 
@@ -535,7 +535,7 @@ def angleFamily :
 def angleRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@rayFsAngle_rayOfUnit) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS.rayFsAngle_rayOfUnit.__information_unit
+  unitName := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS.rayFsAngle_rayOfUnit.__information_unit
   realizationName := ``angleFamily
   realizationSource := none
   generated := false
@@ -552,7 +552,7 @@ def angleRegistration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+    owner := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -572,7 +572,7 @@ end RepresentativeAngle
 namespace RepresentativeOverlap
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+open _root_.D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 open Omega.QubitProduct
 open LeanInformationAudit
 
@@ -656,7 +656,7 @@ def overlapFamily :
 def overlapRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@productRayOverlaps_rayOfUnit_apply) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS.productRayOverlaps_rayOfUnit_apply.__information_unit
+  unitName := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS.productRayOverlaps_rayOfUnit_apply.__information_unit
   realizationName := ``overlapFamily
   realizationSource := none
   generated := false
@@ -673,7 +673,7 @@ def overlapRegistration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+    owner := `D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -688,4 +688,4 @@ def overlapRegistration :
 
 end RepresentativeOverlap
 
-end Reg.D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+end Reg.D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS

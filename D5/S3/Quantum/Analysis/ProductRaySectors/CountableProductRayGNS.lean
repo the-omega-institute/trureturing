@@ -1,4 +1,4 @@
-/- GID: D5/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS
+/- GID: D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS
    generality: I
    mirror-B: D5/B/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 noncomputable section
 
-namespace D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+namespace D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
 
 open Omega.QubitProduct
 
@@ -142,4 +142,4 @@ theorem product_ray_gnsEquivalent_iff_exists_tailProduct_pos (a b : ProductRay) 
   exact (product_ray_gns_dichotomy a b).1.trans
     (exists_tailProduct_pos_iff_summable_arccos_sq (overlaps r) (fun k => (r k).2)).symm
 
-end D5.S3.Quantum.Analysis.NullConeGravity.CountableProductRayGNS
+end D5.S3.Quantum.Analysis.ProductRaySectors.CountableProductRayGNS
