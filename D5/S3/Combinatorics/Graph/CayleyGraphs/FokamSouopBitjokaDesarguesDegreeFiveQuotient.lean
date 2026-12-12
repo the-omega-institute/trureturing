@@ -523,6 +523,107 @@ private theorem missing_leaf_hub {J : Finset Pair}
   rw [ha, mem_singleton] at hw
   exact missingAdj_symm (hw ▸ hvw)
 
+private def relabelPair (σ : Equiv.Perm (Fin 5)) : Pair ≃ Pair :=
+  (Equiv.finsetCongr σ).subtypeEquiv (fun _ => by simp [Equiv.finsetCongr_apply])
+
+private theorem relabel_pair (σ : Equiv.Perm (Fin 5)) (u v : Fin 5) (h : u ≠ v) :
+    relabelPair σ (pair u v h) = pair (σ u) (σ v) (σ.injective.ne h) := by
+  apply Subtype.ext
+  simp [relabelPair, Equiv.finsetCongr_apply, pair]
+
+private theorem relabel_missingAdj (σ : Equiv.Perm (Fin 5)) {J : Finset Pair} {u v : Fin 5}
+    (h : missingAdj J u v) : missingAdj (J.map (relabelPair σ).toEmbedding) (σ u) (σ v) := by
+  obtain ⟨hne, hm⟩ := h
+  exact ⟨σ.injective.ne hne, mem_map.mpr ⟨_, hm, relabel_pair σ u v hne⟩⟩
+
+private def cyclePairs : Finset Pair :=
+  {pair 0 1 (by decide), pair 1 2 (by decide), pair 2 3 (by decide),
+    pair 3 4 (by decide), pair 0 4 (by decide)}
+
+private def trianglePairs : Finset Pair :=
+  {pair 0 1 (by decide), pair 0 2 (by decide), pair 0 3 (by decide),
+    pair 0 4 (by decide), pair 1 2 (by decide)}
+
+private theorem missing_triangle {J : Finset Pair} (hJ : J.card = 5) {a : Fin 5}
+    (hhub : ∀ v, a ≠ v → missingAdj J a v) :
+    ∃ σ : Equiv.Perm (Fin 5), J.map (relabelPair σ).toEmbedding = trianglePairs := by
+  have hinc : (J.filter fun p => a ∈ p.val).card ≤ 4 := by
+    have all : ∀ u : Fin 5, ((univ : Finset Pair).filter fun p => u ∈ p.val).card = 4 := by
+      decide +kernel
+    rw [← all a]
+    exact card_le_card (filter_subset_filter _ (subset_univ _))
+  have hn : (J.filter fun p => a ∉ p.val).Nonempty := by
+    apply card_pos.mp
+    have := filter_card_add_filter_neg_card_eq_card (s := J) (p := fun p : Pair => a ∈ p.val)
+    omega
+  obtain ⟨p, hp⟩ := hn
+  obtain ⟨hpJ, hpa⟩ := mem_filter.mp hp
+  obtain ⟨b, c, hbc, hpair⟩ := card_eq_two.mp p.property
+  have hab : a ≠ b := fun h => hpa (by simp [hpair, h])
+  have hac : a ≠ c := fun h => hpa (by simp [hpair, h])
+  let label : Fin 3 → Fin 5 := ![a, b, c]
+  have hinj : Function.Injective label := by
+    intro i j h
+    fin_cases i <;> fin_cases j <;>
+      simp_all [label, hab.symm, hac.symm, hbc.symm]
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair label
+    (Fin.castLE (by decide : 3 ≤ 5)) hinj (Fin.castLE_injective _)
+  have ha : σ a = 0 := hσ 0
+  have hb : σ b = 1 := hσ 1
+  have hc : σ c = 2 := hσ 2
+  have hstar (v : Fin 5) (hv : 0 ≠ v) :
+      missingAdj (J.map (relabelPair σ).toEmbedding) 0 v := by
+    obtain ⟨w, rfl⟩ := σ.surjective v
+    have haw : a ≠ w := fun h => hv (ha.symm.trans (congrArg σ h))
+    simpa only [ha] using relabel_missingAdj σ (hhub w haw)
+  have hbc' : missingAdj (J.map (relabelPair σ).toEmbedding) 1 2 := by
+    have hp' : pair b c hbc = p := Subtype.ext hpair.symm
+    simpa only [hb, hc] using relabel_missingAdj σ (show missingAdj J b c from ⟨hbc, hp' ▸ hpJ⟩)
+  refine ⟨σ, (eq_of_subset_of_card_le ?_ ?_).symm⟩
+  · intro p hp
+    simp only [trianglePairs, mem_insert, mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl
+    · exact (hstar 1 (by decide)).choose_spec
+    · exact (hstar 2 (by decide)).choose_spec
+    · exact (hstar 3 (by decide)).choose_spec
+    · exact (hstar 4 (by decide)).choose_spec
+    · exact hbc'.choose_spec
+  · rw [card_map, hJ]
+    decide
+
+private theorem missing_two_neighbors {J : Finset Pair} {a b c : Fin 5}
+    (hdeg : (missingNeighbors J a).card = 2) (hbc : b ≠ c)
+    (hab : missingAdj J a b) (hac : missingAdj J a c) :
+    missingNeighbors J a = {b, c} := by
+  apply (eq_of_subset_of_card_le ?_ ?_).symm
+  · simp [mem_missingNeighbors, hab, hac]
+  · simp [hdeg, hbc]
+
+private theorem missing_next {J : Finset Pair} {a b : Fin 5}
+    (hdeg : (missingNeighbors J a).card = 2) (hab : missingAdj J a b) :
+    ∃ c, c ≠ b ∧ missingAdj J a c := by
+  have hc : ((missingNeighbors J a).erase b).card = 1 := by
+    rw [card_erase_of_mem (mem_missingNeighbors.mpr hab), hdeg]
+  obtain ⟨c, hc⟩ := card_pos.mp (show 0 < ((missingNeighbors J a).erase b).card by omega)
+  exact ⟨c, (mem_erase.mp hc).1, mem_missingNeighbors.mp (mem_of_mem_erase hc)⟩
+
+/-- By the common-neighbor property, a vertex reaches all points in at most two steps. -/
+private theorem missing_cover {J : Finset Pair}
+    (hcommon : ∀ {u v}, u ≠ v → ¬ missingAdj J u v →
+      ∃ w, missingAdj J u w ∧ missingAdj J v w)
+    {S : Finset (Fin 5)} {a : Fin 5} (ha : a ∈ S)
+    (hnear : missingNeighbors J a ⊆ S)
+    (hfar : ∀ z ∈ missingNeighbors J a, missingNeighbors J z ⊆ S) :
+    S = univ := by
+  apply eq_univ_of_forall
+  intro x
+  by_cases hax : a = x
+  · exact hax ▸ ha
+  by_cases hx : missingAdj J a x
+  · exact hnear (mem_missingNeighbors.mpr hx)
+  obtain ⟨z, haz, hxz⟩ := hcommon hax hx
+  exact hfar z (mem_missingNeighbors.mpr haz) (mem_missingNeighbors.mpr (missingAdj_symm hxz))
+
 set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
 common-neighbor counts on the Kneser sheets. This suffices to exclude five full fibers. -/
