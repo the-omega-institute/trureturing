@@ -310,7 +310,7 @@ private theorem v_readout (h b : Fin 8 → ℤ) :
     norm_num [vConstant2, Fin.sum_univ_succ, Fin.succ, Fin.ofNat, Fin.instOfNat] <;> ring
   have hs := congrArg (fun f : Fin 8 → ℤ => ∑ j, b j * f j) (funext (v_column h))
   simp only [mul_add, Finset.sum_add_distrib, sum_weighted_mul] at hs
-  simpa only [ht, h0, h1, h2, moment] using hs
+  simpa only [ht, h0, h1, h2, moment, Fin.coe_ofNat_eq_mod] using hs
 private def dD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval dDrem h
 private def d0 (h : Fin 8 → ℤ) : ℤ := peval d0P h - peval d0N h
 private def d1 (h : Fin 8 → ℤ) : ℤ := peval d1P h - peval d1N h
@@ -407,7 +407,7 @@ private theorem d_readout (h b : Fin 8 → ℤ) :
     norm_num [dConstant2, Fin.sum_univ_succ, Fin.succ, Fin.ofNat, Fin.instOfNat] <;> ring
   have hs := congrArg (fun f : Fin 8 → ℤ => ∑ j, b j * f j) (funext (d_column h))
   simp only [mul_add, Finset.sum_add_distrib, sum_weighted_mul] at hs
-  simpa only [ht, h0, h1, h2, moment] using hs
+  simpa only [ht, h0, h1, h2, moment, Fin.coe_ofNat_eq_mod] using hs
 private def zD (h : Fin 8 → ℤ) : ℤ := (∑ i, h i ^ 5) + peval zDrem h
 private def z0 (h : Fin 8 → ℤ) : ℤ := peval z0P h - peval z0N h
 private def z1 (h : Fin 8 → ℤ) : ℤ := peval z1P h - peval z1N h
@@ -505,7 +505,7 @@ private theorem z_readout (h b : Fin 8 → ℤ) :
       Nat.choose_eq_zero_of_lt, Nat.choose_eq_factorial_div_factorial] <;> ring
   have hs := congrArg (fun f : Fin 8 → ℤ => ∑ j, b j * f j) (funext (z_column h))
   simp only [mul_add, Finset.sum_add_distrib, sum_weighted_mul] at hs
-  simpa only [ht, h0, h1, h2, moment] using hs
+  simpa only [ht, h0, h1, h2, moment, Fin.coe_ofNat_eq_mod] using hs
 private theorem v0_sign (h : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i) : 0 ≤ v0 h := by
   have hp := peval_nonneg v0P h hh
   change 0 ≤ peval v0P h - peval (.c 0) h
@@ -620,7 +620,9 @@ private theorem v_allocation (h u : Fin 8 → ℤ) :
     ring_vSlack_eval] at hr
   simp only [ringContext16_get h u 0 (by decide), ringContext16_get h u 1 (by decide), ringContext16_get h u 2 (by decide), ringContext16_get h u 3 (by decide), ringContext16_get h u 4 (by decide), ringContext16_get h u 5 (by decide), ringContext16_get h u 6 (by decide), ringContext16_get h u 7 (by decide), ringContext16_get h u 8 (by decide), ringContext16_get h u 9 (by decide), ringContext16_get h u 10 (by decide), ringContext16_get h u 11 (by decide), ringContext16_get h u 12 (by decide), ringContext16_get h u 13 (by decide), ringContext16_get h u 14 (by decide), ringContext16_get h u 15 (by decide), huEnv,
     Matrix.cons_val_zero, Matrix.cons_val_succ] at hr
-  simpa only [vD, v0, v1, v2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] using hr
+  norm_num only [Matrix.cons_val_zero', Matrix.cons_val_succ'] at hr
+  norm_num only [vD, v0, v1, v2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.Internal.ofNat, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] at hr ⊢
+  exact hr
 private theorem v_bound (h u : Fin 8 → ℤ)
     (hh : ∀ i, 0 ≤ h i) (hu : ∀ i, u i ≤ 255)
     (hc : ∀ i, u i ≤ h i) (ht : ∀ i, h i ≤ 510) :
@@ -680,7 +682,9 @@ private theorem d_allocation (h u : Fin 8 → ℤ) :
     ring_dSlack_eval] at hr
   simp only [ringContext16_get h u 0 (by decide), ringContext16_get h u 1 (by decide), ringContext16_get h u 2 (by decide), ringContext16_get h u 3 (by decide), ringContext16_get h u 4 (by decide), ringContext16_get h u 5 (by decide), ringContext16_get h u 6 (by decide), ringContext16_get h u 7 (by decide), ringContext16_get h u 8 (by decide), ringContext16_get h u 9 (by decide), ringContext16_get h u 10 (by decide), ringContext16_get h u 11 (by decide), ringContext16_get h u 12 (by decide), ringContext16_get h u 13 (by decide), ringContext16_get h u 14 (by decide), ringContext16_get h u 15 (by decide), huEnv,
     Matrix.cons_val_zero, Matrix.cons_val_succ] at hr
-  simpa only [dD, d1, d2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] using hr
+  norm_num only [Matrix.cons_val_zero', Matrix.cons_val_succ'] at hr
+  norm_num only [dD, d1, d2, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Fin.val_last, Fin.succ, Fin.Internal.ofNat, Fin.ofNat, Fin.instOfNat, add_zero, zero_add, zero_sub, add_assoc] at hr ⊢
+  exact hr
 private theorem d_bound (h u : Fin 8 → ℤ)
     (hh : ∀ i, 0 ≤ h i) (hu : ∀ i, u i ≤ 255)
     (hc : ∀ i, u i ≤ h i) (ht : ∀ i, h i ≤ 510) :
@@ -710,11 +714,18 @@ private theorem first_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
   have habs : |v0 h * b 3 + v1 h * b 5 + v2 h * b 7| ≤
       v0 h * |b 3| + -v1 h * |b 5| + v2 h * |b 7| := by
     calc
-      _ ≤ |v0 h * b 3 + v1 h * b 5| + |v2 h * b 7| := abs_add _ _
+      _ ≤ |v0 h * b 3 + v1 h * b 5| + |v2 h * b 7| := abs_add_le _ _
       _ ≤ (|v0 h * b 3| + |v1 h * b 5|) + |v2 h * b 7| :=
-        add_le_add_right (abs_add _ _) _
-      _ = _ := by rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg hs0,
-        abs_of_nonpos hs1, abs_of_nonneg hs2]
+        add_le_add_right (abs_add_le _ _) _
+      _ = _ := by
+        have h0 : |v0 h * b 3| = v0 h * |b 3| := by
+          rw [abs_mul, abs_of_nonneg hs0]
+        have h1 : |v1 h * b 5| = -v1 h * |b 5| := by
+          rw [abs_mul, abs_of_nonpos hs1]
+        have h2 : |v2 h * b 7| = v2 h * |b 7| := by
+          rw [abs_mul, abs_of_nonneg hs2]
+        exact congrArg₂ (fun x y : ℤ => x + y)
+          (congrArg₂ (fun x y : ℤ => x + y) h0 h1) h2
   rw [← hread, abs_mul, abs_of_pos hd] at habs
   have hj : |jet0 b| < 1 := by nlinarith
   exact Int.abs_lt_one_iff.mp hj
@@ -731,7 +742,7 @@ private theorem derivative_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
   have habs : |d1 h * b 4 + d2 h * b 6| ≤
       d1 h * |b 4| + -d2 h * |b 6| := by
     calc
-      _ ≤ |d1 h * b 4| + |d2 h * b 6| := abs_add _ _
+      _ ≤ |d1 h * b 4| + |d2 h * b 6| := abs_add_le _ _
       _ = _ := by rw [abs_mul, abs_mul, abs_of_nonneg hs1, abs_of_nonpos hs2]
   rw [← hread, abs_mul, abs_of_pos hd] at habs
   have hj : |jet1 b| < 2 := by nlinarith
@@ -806,8 +817,18 @@ private theorem gram_kernel (l : Fin 8) (c : Fin 5 → ℤ)
   have h4 := hs 4
   fin_cases l <;> norm_num [Fin.succ, Fin.ofNat, Fin.instOfNat, gterm, grows, Fin.sum_univ_succ] at h0 h1 h2 h3 h4
   all_goals
+    have hc0 : c 0 = 0 := by linarith only [h0, h1, h2, h3, h4]
+    have hc1 : c 1 = 0 := by linarith only [h0, h1, h2, h3, h4]
+    have hc2 : c 2 = 0 := by linarith only [h0, h1, h2, h3, h4]
+    have hc3 : c 3 = 0 := by linarith only [h0, h1, h2, h3, h4]
+    have hc4 : c 4 = 0 := by linarith only [h0, h1, h2, h3, h4]
     funext j
-    fin_cases j <;> simp only [Pi.zero_apply] <;> linarith
+    fin_cases j
+    · exact hc0
+    · exact hc1
+    · exact hc2
+    · exact hc3
+    · exact hc4
 private def quotient (b : Fin 8 → ℤ) : Fin 5 → ℤ :=
   ![-b 0, -3 * b 0 - b 1, -6 * b 0 - 3 * b 1 - b 2,
     -10 * b 0 - 6 * b 1 - 3 * b 2 - b 3,
