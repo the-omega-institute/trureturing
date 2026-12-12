@@ -47,86 +47,6 @@ open ContinuousLinearMap
 namespace D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
-private def extendCellProjection (ell : ℝ) : H →L[ℂ] H :=
-  (cellExtend ell).toContinuousLinearMap.comp (cellRestrict ell)
-
-private def extendCellReflection (ell : ℝ) : H →L[ℂ] H :=
-  (cellExtend ell).toContinuousLinearMap.comp
-    ((cellReflectionLinear ell).toContinuousLinearMap.comp (cellRestrict ell))
-
-private theorem extendCellTrace_identity (ell : ℝ) (T : H →L[ℂ] H) :
-    extendCellReflection ell * T * extendCellProjection ell =
-      isometricSandwich (cellExtend ell) (crossSandwich ell T) := by
-  ext1 u
-  change cellExtend ell (cellReflectionLinear ell (cellRestrict ell
-      (T (cellExtend ell (cellRestrict ell u))))) =
-    cellExtend ell (crossSandwich ell T (cellRestrict ell u))
-  rw [crossSandwich_apply]
-
-private theorem product_le_one {x y : ℝ} (hx : x ≤ 1) (hy : y ≤ 1) (hy0 : 0 ≤ y) : x*y ≤ 1 := by
-  have h := mul_le_mul hx hy hy0 zero_le_one
-  simpa only [one_mul] using h
-
-private theorem cellMaps_norm (ell : ℝ) :
-    ‖extendCellProjection ell‖ ≤ 1 ∧ ‖extendCellReflection ell‖ ≤ 1 := by
-  let E := (cellExtend ell).toContinuousLinearMap
-  let R := cellRestrict ell
-  let J := (cellReflectionLinear ell).toContinuousLinearMap
-  have hE : ‖E‖ ≤ 1 := (cellExtend ell).norm_toContinuousLinearMap_le
-  have hR : ‖R‖ ≤ 1 := by
-    change ‖E.adjoint‖ ≤ 1
-    rw [LinearIsometryEquiv.norm_map]
-    exact hE
-  have hJ : ‖J‖ ≤ 1 := (cellReflectionLinear ell).norm_toContinuousLinearMap_le
-  have hJR : ‖J.comp R‖ ≤ 1 :=
-    (opNorm_comp_le J R).trans (product_le_one hJ hR (norm_nonneg R))
-  exact ⟨(opNorm_comp_le E R).trans (product_le_one hE hR (norm_nonneg R)),
-    (opNorm_comp_le E (J.comp R)).trans (product_le_one hE hJR (norm_nonneg _))⟩
-
-private theorem contractive_trace_sandwich
-    {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
-    {T L R : X →L[ℂ] X} (hT : IsTraceClass T) (h : IsTraceClass (L*T*R))
-    (hl : ‖L‖ ≤ 1) (hr : ‖R‖ ≤ 1) : traceNorm (L*T*R) h ≤ traceNorm T hT := by
-  have hn := traceNorm_nonneg T hT
-  calc
-    _ ≤ ‖L‖ * traceNorm T hT * ‖R‖ := traceNorm_mul_mul_le hT h
-    _ ≤ 1 * traceNorm T hT * 1 :=
-      mul_le_mul (mul_le_mul_of_nonneg_right hl hn) hr (norm_nonneg _)
-        (by simpa only [one_mul] using hn)
-    _ = _ := by rw [one_mul, mul_one]
-
-private theorem traceNorm_of_extending_cell
-    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
-    (J : E →ₗᵢ[ℂ] F) {B : E →L[ℂ] E} {T L R : F →L[ℂ] F}
-    (hB : IsTraceClass B) (hT : IsTraceClass T)
-    (heq : L * T * R = isometricSandwich J B) (hL : ‖L‖ ≤ 1) (hR : ‖R‖ ≤ 1) :
-    traceNorm B hB ≤ traceNorm T hT := by
-  obtain ⟨hEx, hnorm⟩ := isometricSandwich_traceNorm J B hB
-  let hM : IsTraceClass (L * T * R) := heq.symm ▸ hEx
-  calc
-    _ = traceNorm (isometricSandwich J B) hEx := hnorm.symm
-    _ = traceNorm (L * T * R) hM := (traceNorm_transport heq hM).symm
-    _ ≤ _ := contractive_trace_sandwich hT hM hL hR
-
-theorem crossSandwich_traceNorm_le (ell : ℝ) {T : H →L[ℂ] H} (hT : IsTraceClass T)
-    (hC : IsTraceClass (crossSandwich ell T)) :
-    traceNorm (crossSandwich ell T) hC ≤ traceNorm T hT := by
-  obtain ⟨hP,hF⟩ := cellMaps_norm ell
-  exact traceNorm_of_extending_cell (cellExtend ell) hC hT (extendCellTrace_identity ell T) hF hP
-
-end
-end D5.S3.Quantum.Analysis.Hankel
-
-end
-
-section
-
-open ContinuousLinearMap
-
-namespace D5.S3.Quantum.Analysis.Hankel
-noncomputable section
-
 def zeroShiftTrace : TraceClass H :=
   TraceClass.ofOperator (shiftedOperator 0) (shiftedOperator_isTraceClass 0 le_rfl)
 
@@ -221,13 +141,6 @@ private theorem crossing_difference_coe (r : ℝ) (hr : 0 ≤ r) :
     (projectedCrossingTrace r hr).val = _
   rw [forwardZero_coe, projectedCrossing_coe]
   exact (map_sub _ _ _).symm
-
-private theorem crossing_norm_of_halfline (ell : ℝ) (Y : TraceClass (Cell ell))
-    (X : TraceClass H) (hEq : Y.val = crossSandwich ell X.val) : ‖Y‖ ≤ ‖X‖ := by
-  let hY : IsTraceClass (crossSandwich ell X.val) := hEq ▸ TraceClass.isTraceClass_coe Y
-  calc
-    _ = traceNorm (crossSandwich ell X.val) hY := traceNorm_transport hEq (TraceClass.isTraceClass_coe Y)
-    _ ≤ _ := crossSandwich_traceNorm_le ell (TraceClass.isTraceClass_coe X) hY
 
 theorem crossing_difference_norm_le (r : ℝ) (hr : 0 ≤ r) :
     ‖forwardCellTrace (2*r) (by positivity) 0 - projectedCrossingTrace r hr‖ ≤

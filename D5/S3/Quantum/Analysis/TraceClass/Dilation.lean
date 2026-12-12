@@ -25,7 +25,7 @@ open scoped ComplexOrder InnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Taking the adjoint is trace-norm contractive by the polar factorization and the ideal bound. -/
-theorem traceNorm_star_le {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
+private theorem traceNorm_star_le {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
     traceNorm (star Y) (isTraceClass_star hY) ≤ traceNorm Y hY := by
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
   let A := CFC.abs Y
@@ -52,15 +52,19 @@ theorem traceNorm_star_le {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
       exact mul_le_mul (mul_le_mul_of_nonneg_right h₁ hn) hU (norm_nonneg _) (by simpa using hn)
     _ = traceNorm Y hY := by rw [one_mul, mul_one, hnorm]
 
+/-- The adjoint preserves the trace norm. -/
+theorem traceNorm_star_eq {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
+    traceNorm (star Y) (isTraceClass_star hY) = traceNorm Y hY := by
+  apply le_antisymm (traceNorm_star_le hY)
+  simpa only [star_star] using traceNorm_star_le (isTraceClass_star hY)
+
 /-- The self-adjoint dilation on the Hilbert sum of two copies of the space is trace class
 and its trace norm counts both diagonal blocks of its absolute value. -/
 theorem traceClass_dilation {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
     ∃ hD : IsTraceClass (dilation Y), traceNorm (dilation Y) hD = 2 * traceNorm Y hY := by
   classical
   have hYstar : IsTraceClass Y.adjoint := isTraceClass_star hY
-  have hstarNorm : traceNorm Y.adjoint hYstar = traceNorm Y hY := by
-    apply le_antisymm (traceNorm_star_le hY)
-    simpa only [star_star] using traceNorm_star_le (isTraceClass_star hY)
+  have hstarNorm : traceNorm Y.adjoint hYstar = traceNorm Y hY := traceNorm_star_eq hY
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
   let v : w ⊕ w → WithLp 2 (H × H) :=
     Sum.elim (fun i => WithLp.toLp 2 (b i, 0)) (fun i => WithLp.toLp 2 (0, b i))

@@ -22,7 +22,7 @@ internal sealed class LargeSpacingSymbolDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The negative eigenvalues give a strictly positive correction to the "
                     + "trace of one sixteenth. Summing the rank-one trace norm bounds through the half-integer "
-                    + "rates gives the upper bound of one over eight times the square root of two."))),
+                    + "rates gives the upper bound 1/(8√2)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("finite-cell-symbol-uniform-hankel-error"),
@@ -33,7 +33,7 @@ internal sealed class LargeSpacingSymbolDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The distant crossings have a summable exponential bound. Splitting a cell "
                     + "at its midpoint puts the leading crossing and its adjoint in opposite blocks of a "
                     + "self-adjoint dilation. The error between the half-line operator and its compression "
-                    + "then gives a bound with the same constant for every phase."))),
+                    + "then gives a bound by a constant times (1 + ℓ/2) exp(−ℓ/4) for ℓ ≥ 1, uniformly in phase."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("normalized-cell-disturbance-large-spacing"),
@@ -43,6 +43,7 @@ internal sealed class LargeSpacingSymbolDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("Integration over a full period preserves the uniform error. The kernel's "
                     + "continuous value at zero is the reciprocal of four times pi squared. Dividing the phase "
-                    + "mean by that value gives the limit of the spacing times the normalized disturbance."))),
+                    + "mean by that value gives 8π² times the Hankel trace norm as the model limit of the spacing "
+                    + "times the normalized phase mean."))),
                 DescribeRole.Theorem))));
 }

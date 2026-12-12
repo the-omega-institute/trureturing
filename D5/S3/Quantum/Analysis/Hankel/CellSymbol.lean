@@ -83,17 +83,13 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
-private theorem cell_traceNorm_star_eq {T : E →L[ℂ] E} (hT : IsTraceClass T) :
-    traceNorm (star T) (isTraceClass_star hT) = traceNorm T hT := by
-  apply le_antisymm (D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_le hT)
-  simpa only [star_star] using D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_le (isTraceClass_star hT)
-
 private def traceClassStar (T : TraceClass E) : TraceClass E :=
   TraceClass.ofOperator (star T.val) (isTraceClass_star (TraceClass.isTraceClass_coe T))
 
 @[simp] private theorem traceClassStar_norm (T : TraceClass E) :
     ‖traceClassStar T‖ = ‖T‖ := by
-  exact cell_traceNorm_star_eq (TraceClass.isTraceClass_coe T)
+  exact D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_eq
+    (TraceClass.isTraceClass_coe T)
 
 def phasePair (z : ℂ) (T : TraceClass E) : TraceClass E :=
   z • T + star z • traceClassStar T

@@ -126,6 +126,11 @@ theorem cellExtend_ae (ell : ℝ) (u : Cell ell) :
 def cellRestrict (ell : ℝ) : H →L[ℂ] Cell ell :=
   (cellExtend ell).toContinuousLinearMap.adjoint
 
+theorem cellRestrict_opNorm_le (ell : ℝ) : ‖cellRestrict ell‖ ≤ 1 := by
+  unfold cellRestrict
+  rw [LinearIsometryEquiv.norm_map]
+  exact (cellExtend ell).norm_toContinuousLinearMap_le
+
 private theorem restrictedMemLp (ell : ℝ) (u : H) : MemLp (u : ℝ → ℂ) 2 (cellMeasure ell) := by
   rw [← restricted_cell_eq ell]
   exact (Lp.memLp u).restrict _
