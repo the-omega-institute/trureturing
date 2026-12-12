@@ -29,11 +29,6 @@ def HasFiveCycleAt (w : V) : Prop :=
   ∃ a b c d : V, [w, a, b, c, d].Nodup ∧
     G.Adj w a ∧ G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧ G.Adj d w
 
-@[simp] private theorem mem_minimumNeighbors {u x : V} {T : Finset V} :
-    x ∈ minimumNeighbors G u T ↔ x ∈ T ∧ G.Adj u x := by
-  classical
-  simp [minimumNeighbors]
-
 section Connectivity
 
 private theorem reachable_of_edge {W : Finset V} {a b : V}
@@ -51,23 +46,15 @@ private theorem has_neighbor_of_connected {W : Finset V} {a b : V}
   obtain ⟨y, hy⟩ := (hConn a' b').nonempty_neighborSet_left hne
   exact ⟨y.val, y.property, hy⟩
 
-private theorem crosses_of_connected {W : Finset V} {P : V → Prop} {a b : V}
+/-- An induced connected graph has an oriented edge crossing any predicate
+that holds at one vertex and fails at another. -/
+theorem crosses_of_connected {W : Finset V} {P : V → Prop} {a b : V}
     (ha : a ∈ W) (hb : b ∈ W) (hpa : P a) (hpb : ¬ P b)
     (hConn : (G.induce (↑W : Set V)).Connected) :
     ∃ v ∈ W, ∃ w ∈ W, P v ∧ ¬ P w ∧ G.Adj v w := by
   classical
   by_contra! hCross
-  let H := G.induce (↑W : Set V)
-  have stays {v w : (↑W : Set V)} (h : Relation.ReflTransGen H.Adj v w) :
-      P v.val → P w.val := by
-    induction h with
-    | refl => exact id
-    | @tail v w _ hvw ih =>
-      intro hstart
-      by_contra hw
-      exact hCross v.val v.property w.val w.property (ih hstart) hw hvw
-  exact hpb (stays ((SimpleGraph.reachable_iff_reflTransGen (G := H) _ _).mp
-    (hConn ⟨a, ha⟩ ⟨b, hb⟩)) hpa)
+  exact HexFour.disconnected_of_separation G ha hb hpa hpb hCross hConn
 
 variable [DecidableEq V]
 
@@ -199,30 +186,6 @@ section Exchange
 
 variable [LinearOrder V]
 
-@[simp] private theorem mem_minimumTail {u x : V} {T : Finset V} :
-    x ∈ minimumTail G u T ↔ x ∈ T ∧ x ≠ u ∧ ¬ G.Adj u x := by
-  classical
-  simp only [minimumTail, Finset.mem_filter, Finset.mem_erase]
-  tauto
-
-private theorem reconstruct_parts {u : V} {T : Finset V} (hu : u ∈ T) :
-    T = insert u (minimumNeighbors G u T ∪ minimumTail G u T) := by
-  classical
-  ext x
-  by_cases hxu : x = u
-  · simp [hxu, hu]
-  · by_cases hux : G.Adj u x <;> simp [hxu, hux]
-
-private theorem neighbor_tail_cards {u : V} {T : DisconnectedSet G 5} (hu : u ∈ T.val) :
-    (minimumNeighbors G u T.val).card + (minimumTail G u T.val).card + 1 = 5 := by
-  classical
-  have h : minimumNeighbors G u T.val = (T.val.erase u).filter (G.Adj u) := by
-    ext x
-    simp only [mem_minimumNeighbors, Finset.mem_filter, Finset.mem_erase]
-    exact ⟨fun ⟨hx, ha⟩ => ⟨⟨ha.ne.symm, hx⟩, ha⟩, fun ⟨⟨_, hx⟩, ha⟩ => ⟨hx, ha⟩⟩
-  rw [h, minimumTail, Finset.card_filter_add_card_filter_not, Finset.card_erase_add_one hu,
-    T.property.1]
-
 private theorem replacement_parts {u x b : V} {T : Finset V} (hu : u ∈ T)
     (hub : G.Adj u b) :
     insert x (T.erase b) =
@@ -232,7 +195,7 @@ private theorem replacement_parts {u x b : V} {T : Finset V} (hu : u ∈ T)
   calc
     insert x (T.erase b) =
         insert x (insert u ((minimumNeighbors G u T).erase b ∪ minimumTail G u T)) := by
-          conv_lhs => rw [reconstruct_parts G hu]
+          conv_lhs => rw [reconstruct G hu]
           rw [Finset.erase_insert_of_ne hub.ne, Finset.erase_union_distrib,
             Finset.erase_eq_of_notMem hb]
     _ = _ := by rw [Finset.insert_comm x u, Finset.union_insert]
@@ -306,13 +269,13 @@ private theorem exchange_three_neighbors_of_new_tail {u x : V} {S T : Disconnect
   classical
   let C := minimumNeighbors G u T.val
   obtain ⟨hxST, hxu, hux⟩ := new_tail_properties G hx
-  have hSum := neighbor_tail_cards G huT
+  have hSum := (card_neighbors_add_tail G huT).trans T.property.1
   obtain ⟨y, hY⟩ := Finset.card_eq_one.mp (show (minimumTail G u T.val).card = 1 by omega)
   have hAdj : ∀ b ∈ C, G.Adj u b := fun _ hb => ((mem_minimumNeighbors G).mp hb).2
   have hMiss : ∀ b ∈ C, ¬ G.Adj b y := by
     intro b hb hby
     apply T.property.2
-    rw [reconstruct_parts G huT, hY]
+    rw [reconstruct G huT, hY]
     exact connected_of_single_tail_edge G hAdj hb hby
   have replace (b : V) (hb : b ∈ C)
       (hMissX : ∀ c ∈ C.erase b, ¬ G.Adj c x) : SameMinimumExchange G u S T := by
@@ -350,7 +313,7 @@ private theorem exchange_two_neighbors_of_new_tail {u x : V} {S T : Disconnected
   have hTail : ∀ y ∈ Y, y ≠ u ∧ ¬ G.Adj u y := replacement_tail_properties G hxu hux
   have hOld {y : V} (hy : y ∈ Y) (hyx : y ≠ x) : y ∈ T.val :=
     ((mem_minimumTail G).mp ((Finset.mem_insert.mp hy).resolve_left hyx)).1
-  have hSum := neighbor_tail_cards G huT
+  have hSum := (card_neighbors_add_tail G huT).trans T.property.1
   have hCard : Y.card = 3 := by
     dsimp [Y]
     rw [Finset.card_insert_of_notMem (fun h => hxT ((mem_minimumTail G).mp h).1)]
@@ -409,8 +372,8 @@ private theorem same_tail_exchange {u : V} {S T : DisconnectedSet G 5}
   classical
   let C := minimumNeighbors G u S.val
   let D := minimumNeighbors G u T.val
-  have hSumS := neighbor_tail_cards G huS
-  have hSumT := neighbor_tail_cards G huT
+  have hSumS := (card_neighbors_add_tail G huS).trans S.property.1
+  have hSumT := (card_neighbors_add_tail G huT).trans T.property.1
   rw [hTail] at hSumS
   have hCount : C.card = D.card := by dsimp [C, D]; omega
   have hEarlier : SameMinimumBefore G u S.val T.val := Or.inl (Or.inr ⟨hCount, hLex⟩)
@@ -468,8 +431,8 @@ theorem exchange_mixed_neighbors {u : V} {S T : DisconnectedSet G 5}
     hBefore.resolve_right (fun h => hDifferent h.1)
   have hCount : C.card ≤ D.card :=
     hOrdered.elim Nat.le_of_lt (fun h => h.1.le)
-  have hSumS : C.card + P.card + 1 = 5 := neighbor_tail_cards G huS
-  have hSumT : D.card + Q.card + 1 = 5 := neighbor_tail_cards G huT
+  have hSumS : C.card + P.card + 1 = 5 := (card_neighbors_add_tail G huS).trans S.property.1
+  have hSumT : D.card + Q.card + 1 = 5 := (card_neighbors_add_tail G huT).trans T.property.1
   by_cases hSub : P ⊆ Q
   · have hTail : P = Q := Finset.eq_of_subset_of_card_le hSub (by omega)
     have hFirst : FirstDifference id C D :=

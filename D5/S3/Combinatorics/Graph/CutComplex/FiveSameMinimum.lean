@@ -29,23 +29,6 @@ private theorem induced_reach [DecidableEq V] {T : Finset V} {a b : V}
     (G.induce (↑T : Set V)).Reachable ⟨a, ha⟩ ⟨b, hb⟩ :=
   (show (G.induce (↑T : Set V)).Adj ⟨a, ha⟩ ⟨b, hb⟩ from hab).reachable
 
-private theorem disconnected_of_separation [DecidableEq V] {T : Finset V} {p : V → Prop}
-    {a b : V} (ha : a ∈ T) (hb : b ∈ T) (hpa : p a) (hpb : ¬ p b)
-    (hsep : ∀ x ∈ T, ∀ y ∈ T, p x → ¬ p y → ¬ G.Adj x y) :
-    ¬ (G.induce (↑T : Set V)).Connected := by
-  intro hConn
-  let H := G.induce (↑T : Set V)
-  have stays {x y : (↑T : Set V)} (h : Relation.ReflTransGen H.Adj x y) :
-      p x.val → p y.val := by
-    induction h with
-    | refl => exact id
-    | @tail x y _ hxy ih =>
-      intro hstart
-      by_contra hy
-      exact hsep x.val x.property y.val y.property (ih hstart) hy hxy
-  exact hpb (stays ((SimpleGraph.reachable_iff_reflTransGen (G := H) _ _).mp
-    (hConn ⟨a, ha⟩ ⟨b, hb⟩)) hpa)
-
 private theorem connected_insert_pair [DecidableEq V] {B : Finset V} {d x y : V}
     (hd : d ∈ B)
     (hB : (G.induce (↑B : Set V)).Connected)
@@ -125,20 +108,9 @@ private theorem connected_insert_pair_iff_forbidden [DecidableEq V]
       intro b hb hbx
       exact hdx (hAttachX b hb hbx ▸ hbx)
 
-@[simp] private theorem mem_minimumNeighbors {u x : V} {T : Finset V} :
-    x ∈ minimumNeighbors G u T ↔ x ∈ T ∧ G.Adj u x := by
-  classical
-  simp [minimumNeighbors]
-
 section Order
 
 variable [LinearOrder V]
-
-@[simp] private theorem mem_minimumTail {u x : V} {T : Finset V} :
-    x ∈ minimumTail G u T ↔ x ∈ T ∧ x ≠ u ∧ ¬ G.Adj u x := by
-  classical
-  simp only [minimumTail, Finset.mem_filter, Finset.mem_erase]
-  tauto
 
 /-- A tail vertex touches the neighbor set when it has an edge to a member. -/
 def Touches (C : Finset V) (x : V) : Prop :=
@@ -196,23 +168,6 @@ def SameMinimumBefore (u : V) (S T : Finset V) : Prop :=
 def SameMinimumExchange (u : V) (S T : DisconnectedSet G 5) : Prop :=
   ∃ U : DisconnectedSet G 5, u ∈ U.val ∧ U.val ⊆ S.val ∪ T.val ∧
     SameMinimumBefore G u U.val T.val ∧ ∃ x ∈ S.val \ T.val, U.val \ T.val = {x}
-
-private theorem reconstruct {u : V} {T : Finset V} (hu : u ∈ T) :
-    T = insert u (minimumNeighbors G u T ∪ minimumTail G u T) := by
-  classical
-  ext x
-  by_cases hxu : x = u
-  · simp [hxu, hu]
-  · by_cases hux : G.Adj u x <;> simp [hxu, hux]
-
-private theorem card_neighbors_add_tail {u : V} {T : Finset V} (hu : u ∈ T) :
-    (minimumNeighbors G u T).card + (minimumTail G u T).card + 1 = T.card := by
-  classical
-  have h : minimumNeighbors G u T = (T.erase u).filter (G.Adj u) := by
-    ext x
-    simp only [mem_minimumNeighbors, Finset.mem_filter, Finset.mem_erase]
-    exact ⟨fun ⟨hx, ha⟩ => ⟨⟨ha.ne.symm, hx⟩, ha⟩, fun ⟨⟨_, hx⟩, ha⟩ => ⟨hx, ha⟩⟩
-  rw [h, minimumTail, Finset.card_filter_add_card_filter_not, Finset.card_erase_add_one hu]
 
 private theorem card_contacts_add_free (u : V) (T : Finset V) :
     (minimumContacts G u T).card + (minimumFree G u T).card = (minimumTail G u T).card := by
@@ -484,23 +439,6 @@ private theorem disconnected_of_free {u : V} {C F : Finset V}
     · exact (hF w hwF).2.1 hvw
     · exact (hF w hwF).2.2 ⟨v, hv, hvw⟩
 
-private theorem sdiff_insert_erase {T : Finset V} {x v : V} (hx : x ∉ T) :
-    insert x (T.erase v) \ T = {x} := by
-  ext y
-  simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase, Finset.mem_singleton]
-  grind
-
-private theorem lex_of_insert_erase {α : Type*} [LT α] {rank : V → α}
-    {T : Finset V} {x v : V} (hx : x ∉ T) (hlt : rank x < rank v) :
-    FirstDifference rank (insert x (T.erase v)) T := by
-  refine ⟨x, by rw [sdiff_insert_erase hx]; simp, ?_⟩
-  intro y hy
-  have hyv : y = v := by
-    obtain ⟨hyT, hyU⟩ := Finset.mem_sdiff.mp hy
-    by_contra hn
-    exact hyU (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨hn, hyT⟩))
-  rwa [hyv]
-
 /-- All five-set exchanges with the neighbor subset and contact subset fixed. -/
 private theorem exchange_fixed_neighbors_contacts {u : V} {S T : DisconnectedSet G 5}
     (huS : u ∈ S.val) (huT : u ∈ T.val)
@@ -546,7 +484,7 @@ private theorem exchange_fixed_neighbors_contacts {u : V} {S T : DisconnectedSet
       rw [Finset.card_insert_of_notMem (fun h => hxF (Finset.mem_of_mem_erase h)),
         Finset.card_erase_add_one (Finset.mem_sdiff.mp hy).1]
     refine exchange_of_free G huS huT hC hP hR hCardR
-      (lex_of_insert_erase hxF (hEarlier y hy)) hx (sdiff_insert_erase hxF) ?_
+      (firstDifference_insert_erase hxF (hEarlier y hy)) hx (sdiff_insert_erase hxF) ?_
     change ¬ (G.induce (↑(insert u (C ∪ P) ∪ R : Finset V) : Set V)).Connected
     rw [hEmpty, Finset.union_empty]
     refine disconnected_of_free G (fun _ h => ((mem_minimumNeighbors G).mp h).2) ?_

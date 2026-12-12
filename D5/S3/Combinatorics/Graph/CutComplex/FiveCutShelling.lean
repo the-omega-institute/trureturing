@@ -7,7 +7,7 @@
    digest: Five-cut shellability under a subcubic degree bound and exclusion of four- and five-cycles. -/
 
 import D5.S3.Combinatorics.Graph.CutComplex.FiveMixedNeighbors
-import Mathlib.Combinatorics.Colex
+import D5.S3.Combinatorics.Graph.CutComplex.FourCutShelling
 
 /-!
 # Shellability of the five-cut complex
@@ -24,8 +24,8 @@ open Finset OrderDual
 namespace HexFive
 
 open HexFour (DisconnectedSet FirstDifference HasCutShelling NoFourCycle
+  finsetLexKey finsetLexKey_injective finsetLexKey_lt_iff
   hasCutShelling_iff_exists_exchange_order minimumNeighbors)
-
 
 section Insertion
 
@@ -62,23 +62,12 @@ private theorem exists_crossing_of_connected {T A : Finset V}
     (hAT : A ⊆ T) (hA : A.Nonempty) (hB : (T \ A).Nonempty) :
     ∃ a ∈ A, ∃ b ∈ T \ A, G.Adj a b := by
   classical
-  by_contra! hCross
   obtain ⟨a, ha⟩ := hA
   obtain ⟨b, hb⟩ := hB
-  let H := G.induce (↑T : Set V)
-  let a' : (↑T : Set V) := ⟨a, hAT ha⟩
-  let b' : (↑T : Set V) := ⟨b, (Finset.mem_sdiff.mp hb).1⟩
-  have staysOnSide {u v : (↑T : Set V)} (h : Relation.ReflTransGen H.Adj u v) :
-      u.val ∈ A → v.val ∈ A := by
-    induction h with
-    | refl => exact id
-    | @tail x y _ hxy ih =>
-      intro hu
-      by_contra hy
-      exact hCross x.val (ih hu) y.val (Finset.mem_sdiff.mpr ⟨y.property, hy⟩)
-        (show G.Adj x.val y.val from hxy)
-  exact (Finset.mem_sdiff.mp hb).2 (staysOnSide
-    ((SimpleGraph.reachable_iff_reflTransGen (G := H) a' b').mp (hConn a' b')) ha)
+  obtain ⟨x, _, y, hy, hxA, hyA, hxy⟩ :=
+    crosses_of_connected G (P := (· ∈ A)) (hAT ha) (Finset.mem_sdiff.mp hb).1
+      ha (Finset.mem_sdiff.mp hb).2 hConn
+  exact ⟨x, hxA, y, Finset.mem_sdiff.mpr ⟨hy, hyA⟩, hxy⟩
 
 private theorem contact_after_erasing {T A : Finset V} {w v : V}
     (hw : w ∉ T) (hAT : A ⊆ T)
@@ -325,37 +314,6 @@ end Insertion
 
 variable {V : Type*} [LinearOrder V]
 
-/-- Reversing both orders makes colex pick the least differing vertex
-from the earlier set. -/
-private def finsetLexKey {α : Type*} (rank : V ↪ α) (S : Finset V) :
-    (Colex (Finset αᵒᵈ))ᵒᵈ :=
-  toDual (toColex (S.map ⟨fun x => toDual (rank x), rank.injective⟩))
-
-omit [LinearOrder V] in
-private theorem finsetLexKey_injective {α : Type*} (rank : V ↪ α) :
-    Function.Injective (finsetLexKey rank) := by
-  intro S T h
-  exact Finset.map_injective ⟨fun x => toDual (rank x), rank.injective⟩
-    (congrArg (fun k => ofColex (ofDual k)) h)
-
-private theorem finsetLexKey_lt_iff {α : Type*} [LinearOrder α]
-    (rank : V ↪ α) (S T : Finset V) :
-    finsetLexKey rank S < finsetLexKey rank T ↔ FirstDifference rank S T := by
-  let f : V ↪ αᵒᵈ := ⟨fun x => toDual (rank x), rank.injective⟩
-  change toColex (T.map f) < toColex (S.map f) ↔ _
-  rw [Finset.Colex.toColex_lt_toColex_iff_exists_forall_lt]
-  simp only [FirstDifference, ← and_imp, ← and_assoc, ← Finset.mem_sdiff,
-    ← Finset.map_sdiff]
-  constructor
-  · rintro ⟨a, ha, hlt⟩
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp ha
-    exact ⟨x, hx, fun y hy => hlt (f y) (Finset.mem_map_of_mem f hy)⟩
-  · rintro ⟨x, hx, hlt⟩
-    refine ⟨f x, Finset.mem_map_of_mem f hx, ?_⟩
-    intro b hb
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hb
-    exact hlt y hy
-
 private abbrev SetKey (α : Type*) := (Colex (Finset αᵒᵈ))ᵒᵈ
 
 private def sizeLexKey (S : Finset V) : ℕ ×ₗ SetKey V :=
@@ -532,23 +490,10 @@ end HexFive
 
 namespace HexFive
 
-open HexFour (DisconnectedSet HasCutShelling NoFourCycle)
+open HexFour (DisconnectedSet HasCutShelling NoFourCycle
+  finiteVertexOrder orderWithDecidableEq)
 
 variable {V : Type*} [vertexFintype : Fintype V] [vertexDecEq : DecidableEq V]
-
-private abbrev orderWithDecidableEq (order : LinearOrder V) (decEq : DecidableEq V) :
-    LinearOrder V :=
-  { order with
-    toDecidableEq := decEq
-    compare_eq_compareOfLessAndEq := by
-      have hDecEq : decEq = order.toDecidableEq := Subsingleton.elim _ _
-      subst decEq
-      exact order.compare_eq_compareOfLessAndEq }
-
-@[irreducible]
-private noncomputable def finiteVertexOrder (V : Type*) [Fintype V] : LinearOrder V :=
-  let e := Fintype.equivFin V
-  LinearOrder.lift' e e.injective
 
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 

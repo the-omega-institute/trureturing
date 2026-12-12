@@ -233,18 +233,18 @@ variable {V : Type*} [LinearOrder V]
 
 /-- Reversing both orders makes colex pick the least differing vertex
 from the earlier set. -/
-private def finsetLexKey {α : Type*} (rank : V ↪ α) (S : Finset V) :
+def finsetLexKey {α : Type*} (rank : V ↪ α) (S : Finset V) :
     (Colex (Finset αᵒᵈ))ᵒᵈ :=
   toDual (toColex (S.map ⟨fun x => toDual (rank x), rank.injective⟩))
 
 omit [LinearOrder V] in
-private theorem finsetLexKey_injective {α : Type*} (rank : V ↪ α) :
+theorem finsetLexKey_injective {α : Type*} (rank : V ↪ α) :
     Function.Injective (finsetLexKey rank) := by
   intro S T h
   exact Finset.map_injective ⟨fun x => toDual (rank x), rank.injective⟩
     (congrArg (fun k => ofColex (ofDual k)) h)
 
-private theorem finsetLexKey_lt_iff {α : Type*} [LinearOrder α]
+theorem finsetLexKey_lt_iff {α : Type*} [LinearOrder α]
     (rank : V ↪ α) (S T : Finset V) :
     finsetLexKey rank S < finsetLexKey rank T ↔ FirstDifference rank S T := by
   let f : V ↪ αᵒᵈ := ⟨fun x => toDual (rank x), rank.injective⟩
@@ -440,7 +440,7 @@ abbrev orderWithDecidableEq (order : LinearOrder V) (decEq : DecidableEq V) :
       exact order.compare_eq_compareOfLessAndEq }
 
 @[irreducible]
-private noncomputable def finiteVertexOrder (V : Type*) [Fintype V] : LinearOrder V :=
+noncomputable def finiteVertexOrder (V : Type*) [Fintype V] : LinearOrder V :=
   let e := Fintype.equivFin V
   LinearOrder.lift' e e.injective
 
