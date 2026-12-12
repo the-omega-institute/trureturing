@@ -6,7 +6,7 @@
    utility: none
    digest: Full trace norm of the two-row approximation to a thin Cauchy corner. -/
 
-import D5.S3.Quantum.Analysis.Hankel.TraceClassSeries
+import D5.S3.Analytic.Fourier.CauchyCornerThin
 import D5.S3.Quantum.Analysis.TraceClass.IsometricTransport
 import D5.S3.Quantum.Analysis.TraceClass.Dilation
 import D5.S0.Observation.MatrixTracePowerSum
@@ -131,5 +131,345 @@ theorem traceNorm_sq_two_rows (u v : Fin 2 → H) (hu : Orthonormal ℂ u) :
   rw [TraceClass.norm_eq_traceNorm T]
   exact traceNorm_sq_of_two_row_factorization J T.1 (TraceClass.isTraceClass_coe T)
     _ (Matrix.posSemidef_gram ℂ v) hGram
+
+/-- Squared full trace norm after the real triangular change to centered output rows. -/
+private theorem centered_two_row_traceNorm_sq (u : Fin 2 → H) (hu : Orthonormal ℂ u)
+    (q p : H) (a b c : ℝ) :
+    ‖rankOneTrace (u 0) ((a : ℂ) • q + (b : ℂ) • p) +
+        rankOneTrace (u 1) ((c : ℂ) • p)‖ ^ 2 =
+      a ^ 2 * ‖q‖ ^ 2 + 2 * a * b * (⟪q, p⟫_ℂ).re + (b ^ 2 + c ^ 2) * ‖p‖ ^ 2 +
+        2 * Real.sqrt (a ^ 2 * c ^ 2 * (‖q‖ ^ 2 * ‖p‖ ^ 2 - ‖⟪q, p⟫_ℂ‖ ^ 2)) := by
+  let v : Fin 2 → H := ![(a : ℂ) • q + (b : ℂ) • p, (c : ℂ) • p]
+  have h₀ : v 0 = (a : ℂ) • q + (b : ℂ) • p := rfl
+  have h₁ : v 1 = (c : ℂ) • p := rfl
+  rw [← h₀, ← h₁, traceNorm_sq_two_rows u v hu]
+  have hvtrace : (Matrix.gram ℂ v).trace.re =
+      a ^ 2 * ‖q‖ ^ 2 + 2 * a * b * (⟪q, p⟫_ℂ).re + (b ^ 2 + c ^ 2) * ‖p‖ ^ 2 := by
+    simp only [Matrix.trace_fin_two, Matrix.gram_apply, h₀, h₁,
+      inner_add_left, inner_add_right, inner_smul_left, inner_smul_right]
+    simp only [inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal,
+      Complex.conj_ofReal, ← inner_conj_symm p q,
+      pow_two, Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.conj_re, Complex.conj_im]
+    ring
+  have hvdet : (Matrix.gram ℂ v).det.re =
+      a ^ 2 * c ^ 2 * (‖q‖ ^ 2 * ‖p‖ ^ 2 - ‖⟪q, p⟫_ℂ‖ ^ 2) := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp only [Matrix.det_fin_two, Matrix.gram_apply, h₀, h₁,
+      inner_add_left, inner_add_right, inner_smul_left, inner_smul_right]
+    simp only [inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal,
+      Complex.conj_ofReal, ← inner_conj_symm p q,
+      pow_two, Complex.add_re, Complex.add_im,
+      Complex.sub_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.conj_re, Complex.conj_im]
+    ring
+  rw [hvtrace, hvdet]
+
+/-- The squared trace norm with the coefficients of the normalized Cauchy rows. -/
+private theorem cauchy_centered_rows_traceNorm_sq (u : Fin 2 → H) (hu : Orthonormal ℂ u)
+    (q p : H) {r : ℝ} (hr : 0 ≤ r) :
+    ‖rankOneTrace (u 0) ((Real.sqrt r : ℂ) • q +
+        ((Real.sqrt r * r / 2 : ℝ) : ℂ) • p) +
+        rankOneTrace (u 1) (((Real.sqrt r * r / Real.sqrt 12 : ℝ) : ℂ) • p)‖ ^ 2 =
+      r * ‖q‖ ^ 2 + r ^ 2 * (⟪q, p⟫_ℂ).re + r ^ 3 / 3 * ‖p‖ ^ 2 +
+        2 * Real.sqrt (r ^ 4 / 12 * (‖q‖ ^ 2 * ‖p‖ ^ 2 - ‖⟪q, p⟫_ℂ‖ ^ 2)) := by
+  rw [centered_two_row_traceNorm_sq u hu q p]
+  have hroot := Real.sq_sqrt hr
+  have h₁ : 2 * Real.sqrt r * (Real.sqrt r * r / 2) = r ^ 2 := by
+    calc
+      _ = (Real.sqrt r) ^ 2 * r := by ring
+      _ = r ^ 2 := by rw [hroot]; ring
+  have h₂ : (Real.sqrt r * r / 2) ^ 2 = r ^ 3 / 4 := by
+    rw [div_pow, mul_pow, hroot]
+    ring
+  have h₃ : (Real.sqrt r * r / Real.sqrt 12) ^ 2 = r ^ 3 / 12 := by
+    rw [div_pow, mul_pow, hroot, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 12)]
+    ring
+  rw [h₁, h₂, h₃, hroot]
+  congr 1
+  · ring
+  · congr 2
+    ring
+
+open MeasureTheory MeasureTheory.Measure Set Filter NullConeGravity HilbertSchmidt
+open scoped ENNReal
+open CauchyCornerThin.Rows
+open CauchyCornerTrace (denom denom_re)
+open CauchyCornerTail
+open D5.S3.Quantum.Analysis.Hankel (rankOneTrace_norm)
+
+local notation "vol" => (volume : Measure ℝ)
+local notation "volPair" => (Measure.prod vol vol)
+local notation "Line" => (Lp ℂ 2 vol)
+
+private theorem thin_rank_two_remainder {r θ : ℝ} {J : Set ℝ} (hr : 0 ≤ r) (hr₁ : r < 1)
+    (hJ : MeasurableSet J) (hpos : J ⊆ Ioi 0)
+    (hvalue : (∫ y in J, (1 + y ^ 2)⁻¹) = θ) :
+    ∃ (hK : MemLp (tailKernel 1 r J) 2 volPair)
+      (hT : IsTraceClass (integralKernelOp vol (tailKernel 1 r J) hK))
+      (hu : MemLp (rowConstant r) 2 vol) (hw : MemLp (rowCoordinate r) 2 vol)
+      (hq : MemLp (inputFactor J) 2 vol)
+      (hp : MemLp (fun y => inputFactor J y * (denom 1 0 y)⁻¹) 2 vol),
+      ‖TraceClass.ofOperator (integralKernelOp vol (tailKernel 1 r J) hK) hT -
+        (rankOneTrace (hu.toLp _) (hq.star.toLp _) +
+          rankOneTrace (hw.toLp _) (hp.star.toLp _))‖ ≤
+        Real.sqrt (r * θ) * r ^ 2 / (Real.sqrt 3 * (1 - r)) := by
+  obtain ⟨hK, hT, _⟩ := cauchy_corner_tail_trace 1 r 0 J zero_lt_one hr le_rfl hJ hpos
+  obtain ⟨hu, _⟩ := rowConstant_norm hr
+  obtain ⟨hw, hnw⟩ := rowCoordinate_norm hr
+  obtain ⟨hv, hnv⟩ := inputFactor_norm hJ hvalue
+  let T := integralKernelOp vol (tailKernel 1 r J) hK
+  let W := TraceClass.ofOperator T hT
+  let L := rankOneTrace (hu.toLp _) (hv.star.toLp _)
+  let M := rankOneTrace (hw.toLp _) (hv.star.toLp _)
+  let b : ℝ → ℂ := fun y => (denom 1 0 y)⁻¹
+  have hb₁ (y : ℝ) : ‖b y‖ ≤ 1 := by
+    dsimp [b]
+    rw [norm_inv]
+    exact inv_le_one_of_one_le₀ (denom_zero_row_norm y)
+  have ha₁ (x : ℝ) : ‖rowCoordinate r x‖ ≤ r := by
+    by_cases hx : x ∈ Ioo (0 : ℝ) r
+    · simpa [rowCoordinate, hx, norm_mul, Complex.norm_real, Real.norm_of_nonneg hx.1.le]
+        using hx.2.le
+    · simp [rowCoordinate, hx, hr]
+  have ha : MemLp (rowCoordinate r) ∞ vol := by
+    apply memLp_top_of_bound _ r (.of_forall ha₁)
+    apply Measurable.aestronglyMeasurable
+    apply Measurable.indicator _ measurableSet_Ioo
+    fun_prop
+  have hb : MemLp b ∞ vol := by
+    apply memLp_top_of_bound _ 1 (.of_forall hb₁)
+    apply Measurable.aestronglyMeasurable
+    unfold b denom
+    fun_prop
+  let A := mulOp vol (rowCoordinate r) ha
+  let B := mulOp vol b hb
+  have hA : ‖A‖ ≤ r := multiplier_norm hr ha ha₁
+  have hB : ‖B‖ ≤ 1 := multiplier_norm zero_le_one hb hb₁
+  have hAL : A * L.1 = M.1 := by
+    ext1 f
+    apply Lp.ext
+    filter_upwards [mulOp_ae vol (rowCoordinate r) ha (L.1 f),
+      rankOneTrace_ae hu hv f, rankOneTrace_ae hw hv f] with x hx hL hM
+    change (A (L.1 f)) x = (M.1 f) x
+    rw [hx, hL, hM, ← mul_assoc]
+    by_cases h : x ∈ Ioo (0 : ℝ) r <;> simp [rowCoordinate, rowConstant, h]
+  let weighted : ℝ × ℝ → ℂ := fun p =>
+    rowCoordinate r p.1 * tailKernel 1 r J p * b p.2
+  obtain ⟨hWeighted, hATB⟩ : ∃ h : MemLp weighted 2 volPair,
+      A * T * B = integralKernelOp vol weighted h := by
+    change ∃ h : MemLp weighted 2 volPair, A ∘L T ∘L B = integralKernelOp vol weighted h
+    exact ⟨_, integralKernelOp_mulOp_both vol _ hK _ _ ha hb⟩
+  have hpoint (x y : ℝ) :
+      tailKernel 1 r J (x, y) = rowConstant r x * inputFactor J y + weighted (x, y) := by
+    by_cases hx : x ∈ Ioo (0 : ℝ) r <;> by_cases hy : y ∈ J
+    · have hxy : (x, y) ∈ Ioo 0 r ×ˢ J := ⟨hx, hy⟩
+      have hne (u : ℝ) : denom 1 u y ≠ 0 := by
+        intro h
+        have hd := denom_re 1 u y
+        rw [h, Complex.zero_re] at hd
+        norm_num at hd
+      simp only [weighted, tailKernel, rowConstant, inputFactor, rowCoordinate, b,
+        indicator_of_mem hxy, indicator_of_mem hx, indicator_of_mem hy, one_mul]
+      field_simp [hne x, hne 0]
+      simp [denom]
+      ring
+    all_goals simp [weighted, tailKernel, rowConstant, inputFactor, rowCoordinate,
+      indicator_apply, hx, hy]
+  have hTL : T = L.1 + A * T * B := by
+    rw [hATB]
+    ext1 f
+    apply Lp.ext
+    filter_upwards [integralKernelOp_ae vol (tailKernel 1 r J) hK f,
+      integralKernelOp_ae vol weighted hWeighted f, rankOneTrace_ae hu hv f,
+      Lp.coeFn_add (L.1 f) (integralKernelOp vol weighted hWeighted f),
+      KernelSections.kernel_section_memLp vol hWeighted] with x hx hweight hL hadd hsection
+    change (T f) x = (L.1 f + integralKernelOp vol weighted hWeighted f) x
+    rw [hadd, hx]
+    change (∫ y, tailKernel 1 r J (x, y) * f y) =
+      (L.1 f) x + (integralKernelOp vol weighted hWeighted f) x
+    change (L.1 f) x = _ at hL
+    rw [hL, hweight, ← integral_const_mul, ← integral_add]
+    · apply integral_congr_ae
+      refine .of_forall fun y => ?_
+      dsimp only
+      rw [hpoint, add_mul, mul_assoc]
+    · exact (hv.integrable_mul (Lp.memLp f)).const_mul _
+    · exact hsection.integrable_mul (Lp.memLp f)
+  let D := W - L
+  let E := TraceClass.ofOperator (1 * M.1 * B)
+    (isTraceClass_mul_mul (TraceClass.isTraceClass_coe M))
+  let F := TraceClass.ofOperator (A * D.1 * B)
+    (isTraceClass_mul_mul (TraceClass.isTraceClass_coe D))
+  have hD : D = E + F := by
+    apply Subtype.ext
+    change T - L.1 = (1 * M.1 * B) + (A * (T - L.1) * B)
+    rw [one_mul, ← hAL, mul_sub, sub_mul]
+    calc
+      T - L.1 = A * T * B := sub_eq_iff_eq_add'.2 hTL
+      _ = A * L.1 * B + (A * T * B - A * L.1 * B) := by abel
+  have hE : ‖E‖ ≤ ‖M‖ := by
+    rw [TraceClass.norm_eq_traceNorm E]
+    calc
+      _ ≤ ‖(1 : Line →L[ℂ] Line)‖ * ‖M‖ * ‖B‖ := by
+        rw [TraceClass.norm_eq_traceNorm M]
+        exact traceNorm_mul_mul_le (TraceClass.isTraceClass_coe M) _
+      _ ≤ ‖M‖ := by
+        have h₁ : ‖(1 : Line →L[ℂ] Line)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
+        simpa only [one_mul, mul_one] using mul_le_mul
+          (mul_le_mul_of_nonneg_right h₁ (norm_nonneg M)) hB (norm_nonneg B)
+          (by positivity : 0 ≤ (1 : ℝ) * ‖M‖)
+  have hF : ‖F‖ ≤ r * ‖D‖ := by
+    rw [TraceClass.norm_eq_traceNorm F]
+    calc
+      _ ≤ ‖A‖ * ‖D‖ * ‖B‖ := by
+        rw [TraceClass.norm_eq_traceNorm D]
+        exact traceNorm_mul_mul_le (TraceClass.isTraceClass_coe D) _
+      _ ≤ r * ‖D‖ := by
+        simpa using mul_le_mul (mul_le_mul_of_nonneg_right hA (norm_nonneg D))
+          hB (norm_nonneg B) (mul_nonneg hr (norm_nonneg D))
+  have hbound : ‖D‖ ≤ ‖M‖ / (1 - r) := by
+    apply (le_div_iff₀ (sub_pos.mpr hr₁)).2
+    have h := (norm_add_le E F).trans (add_le_add hE hF)
+    rw [← hD] at h
+    linarith only [h]
+  have hMnorm : ‖M‖ = Real.sqrt (r * θ) * r / Real.sqrt 3 := by
+    dsimp [M]
+    rw [rankOneTrace_norm, hnw, hnv, Real.sqrt_mul hr, Real.sqrt_div (by positivity),
+      show r ^ 3 = r * r ^ 2 by ring, Real.sqrt_mul hr, Real.sqrt_sq hr]
+    ring
+  have hp : MemLp (fun y => inputFactor J y * b y) 2 vol := hv.mul hb
+  let R := rankOneTrace (hw.toLp _) (hp.star.toLp _)
+  have hER : E = R := by
+    apply Subtype.ext
+    change 1 * M.1 * B = R.1
+    rw [one_mul]
+    ext1 f
+    apply Lp.ext
+    filter_upwards [rankOneTrace_ae hw hv (B f), rankOneTrace_ae hw hp f] with x hM hR
+    change (M.1 (B f)) x = (R.1 f) x
+    rw [hM, hR]
+    congr 1
+    apply integral_congr_ae
+    filter_upwards [mulOp_ae vol b hb f] with y hy
+    rw [hy, mul_assoc]
+  refine ⟨hK, hT, hu, hw, hv, hp, ?_⟩
+  change ‖W - (L + R)‖ ≤ _
+  have heq : W - (L + R) = F := by
+    rw [← hER]
+    rw [← sub_sub, show W - L = D from rfl, hD, add_sub_cancel_left]
+  rw [heq]
+  calc
+    ‖F‖ ≤ r * ‖D‖ := hF
+    _ ≤ r * (‖M‖ / (1 - r)) := mul_le_mul_of_nonneg_left hbound hr
+    _ = _ := by
+      rw [hMnorm, div_div, ← mul_div_assoc]
+      congr 1
+      ring
+
+private theorem output_row_inner {r : ℝ} (hr : 0 ≤ r)
+    (hu : MemLp (rowConstant r) 2 vol) (hw : MemLp (rowCoordinate r) 2 vol) :
+    ⟪hu.toLp _, hw.toLp _⟫_ℂ = Complex.I * (↑(r ^ 2 / 2 : ℝ) : ℂ) := by
+  rw [L2.inner_def]
+  calc
+    _ = ∫ x, (Ioo 0 r).indicator (fun x : ℝ => Complex.I * (x : ℂ)) x := by
+      apply integral_congr_ae
+      filter_upwards [hu.coeFn_toLp, hw.coeFn_toLp] with x hx hy
+      rw [hx, hy, RCLike.inner_apply]
+      by_cases h : x ∈ Ioo (0 : ℝ) r <;> simp [rowConstant, rowCoordinate, h]
+    _ = _ := by
+      rw [integral_indicator measurableSet_Ioo, integral_const_mul,
+        integral_complex_ofReal, ← integral_Ioc_eq_integral_Ioo,
+        ← intervalIntegral.integral_of_le hr, integral_id, zero_pow (by decide : 2 ≠ 0), sub_zero]
+
+private theorem actual_rows_traceNorm_sq {r : ℝ} (hr : 0 < r)
+    (hu : MemLp (rowConstant r) 2 vol) (hw : MemLp (rowCoordinate r) 2 vol)
+    (q p : Line) :
+    let p₁ := (-Complex.I) • p
+    ‖rankOneTrace (hu.toLp _) q + rankOneTrace (hw.toLp _) p‖ ^ 2 =
+      r * ‖q‖ ^ 2 + r ^ 2 * (⟪q, p₁⟫_ℂ).re + r ^ 3 / 3 * ‖p₁‖ ^ 2 +
+        2 * Real.sqrt (r ^ 4 / 12 * (‖q‖ ^ 2 * ‖p₁‖ ^ 2 - ‖⟪q, p₁⟫_ℂ‖ ^ 2)) := by
+  let u : Line := hu.toLp _
+  let w : Line := hw.toLp _
+  let z : Line := (-Complex.I) • w - (↑(r / 2) : ℂ) • u
+  let a : ℝ := Real.sqrt r
+  let c : ℝ := a * r / Real.sqrt 12
+  have ha : 0 < a := Real.sqrt_pos.2 hr
+  have hc : 0 < c := by dsimp [c]; positivity
+  have ha₂ : a ^ 2 = r := Real.sq_sqrt hr.le
+  have hc₂ : c ^ 2 = r ^ 3 / 12 := by
+    dsimp [c]
+    rw [div_pow, mul_pow, ha₂, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 12)]
+    ring
+  have huu : ⟪u, u⟫_ℂ = (r : ℂ) := by
+    obtain ⟨_, h⟩ := rowConstant_norm hr.le
+    rw [inner_self_eq_norm_sq_to_K]
+    rw [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow]
+    change (↑(‖u‖ ^ 2) : ℂ) = _
+    rw [show ‖u‖ = a from h, ha₂]
+  have hww : ⟪w, w⟫_ℂ = (↑(r ^ 3 / 3 : ℝ) : ℂ) := by
+    obtain ⟨_, h⟩ := rowCoordinate_norm hr.le
+    rw [inner_self_eq_norm_sq_to_K]
+    rw [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow]
+    change (↑(‖w‖ ^ 2) : ℂ) = _
+    rw [show ‖w‖ = Real.sqrt (r ^ 3 / 3) from h, Real.sq_sqrt (by positivity)]
+  have huw : ⟪u, w⟫_ℂ = Complex.I * (↑(r ^ 2 / 2 : ℝ) : ℂ) := output_row_inner hr.le hu hw
+  have hwu : ⟪w, u⟫_ℂ = -(Complex.I * (↑(r ^ 2 / 2 : ℝ) : ℂ)) := by
+    have h := congrArg (starRingEnd ℂ) huw
+    simpa only [inner_conj_symm, map_mul, Complex.conj_I, Complex.conj_ofReal, neg_mul] using h
+  have huz : ⟪u, z⟫_ℂ = 0 := by
+    simp only [z, inner_sub_right, inner_smul_right, huu, huw]
+    push_cast
+    linear_combination -(r : ℂ) ^ 2 / 2 * Complex.I_sq
+  have hzz : ⟪z, z⟫_ℂ = (↑(r ^ 3 / 12 : ℝ) : ℂ) := by
+    simp only [z, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+      huu, hww, huw, hwu, map_neg, Complex.conj_I, Complex.conj_ofReal, neg_neg]
+    push_cast
+    linear_combination (r : ℂ) ^ 3 / 6 * Complex.I_sq
+  let rows : Fin 2 → Line := ![((a : ℂ)⁻¹) • u, ((c : ℂ)⁻¹) • z]
+  have hau : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  have hcu : (c : ℂ) ≠ 0 := by exact_mod_cast hc.ne'
+  have h₀ : rows 0 = ((a : ℂ)⁻¹) • u := rfl
+  have h₁ : rows 1 = ((c : ℂ)⁻¹) • z := rfl
+  have h00 : ⟪rows 0, rows 0⟫_ℂ = 1 := by
+    simp only [h₀, inner_smul_left, inner_smul_right, map_inv₀, Complex.conj_ofReal, huu]
+    rw [← ha₂, Complex.ofReal_pow]
+    field_simp
+  have h11 : ⟪rows 1, rows 1⟫_ℂ = 1 := by
+    simp only [h₁, inner_smul_left, inner_smul_right, map_inv₀, Complex.conj_ofReal, hzz]
+    rw [← hc₂, Complex.ofReal_pow]
+    field_simp
+  have h01 : ⟪rows 0, rows 1⟫_ℂ = 0 := by simp [h₀, h₁, inner_smul_left, inner_smul_right, huz]
+  have h10 : ⟪rows 1, rows 0⟫_ℂ = 0 := by rw [← inner_conj_symm, h01, map_zero]
+  have hrows : Orthonormal ℂ rows := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    fin_cases i <;> fin_cases j <;> first
+      | simpa using h00
+      | simpa using h01
+      | simpa using h10
+      | simpa using h11
+  let p₁ : Line := (-Complex.I) • p
+  have eq :
+      rankOneTrace (rows 0) ((a : ℂ) • q + (↑(a * r / 2) : ℂ) • p₁) +
+        rankOneTrace (rows 1) ((c : ℂ) • p₁) =
+      rankOneTrace u q + rankOneTrace w p := by
+    apply Subtype.ext
+    ext1 f
+    change
+      rankOne ℂ (rows 0) ((a : ℂ) • q + (↑(a * r / 2) : ℂ) • p₁) f +
+        rankOne ℂ (rows 1) ((c : ℂ) • p₁) f = rankOne ℂ u q f + rankOne ℂ w p f
+    simp only [h₀, h₁, rankOne_apply, z, p₁, inner_add_left, inner_smul_left,
+      Complex.conj_ofReal, map_neg, Complex.conj_I, neg_neg]
+    module
+    · have ha' := mul_inv_cancel₀ hau
+      have hc' := mul_inv_cancel₀ hcu
+      push_cast
+      linear_combination (⟪q, f⟫_ℂ + (r : ℂ) * Complex.I * ⟪p, f⟫_ℂ / 2) * ha' -
+        ((r : ℂ) * Complex.I * ⟪p, f⟫_ℂ / 2) * hc'
+    · field_simp [hcu] <;> linear_combination Complex.I_sq * (c : ℂ) * ⟪p, f⟫_ℂ
+  dsimp only
+  rw [← eq]
+  exact cauchy_centered_rows_traceNorm_sq rows hrows q p₁ hr.le
 
 end D5.S3.Analytic.Fourier.CauchyCornerThinCorrection
