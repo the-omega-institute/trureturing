@@ -30,7 +30,21 @@ $$D = \operatorname{BipartiteDoubleCover}\left(\operatorname{KG}\left(5, 2\right
 
 Each sheet consists of the two-element subsets of a five-element set. Edges join disjoint pairs on opposite sheets. In Proposition 4.11, complementing the three-element subsets of the middle layers of the five-cube gives this graph.
 
-**Lemma 1.3 (Cyclicity at order thirty).**
+**Lemma 1.3 (Paths within each sheet).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.part_paths`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.part_paths` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Degree deficiency, rigidity and a spectral obstruction for induced embeddings into abelian Cayley graphs*. DOI: [10.48550/arXiv.2611.38617](https://doi.org/10.48550/arXiv.2611.38617). URL: <https://arxiv.org/abs/2611.38617v1>.
+
+*Commentary.*
+
+For any two labels on a sheet there is an intermediate label that shares a neighbor with each endpoint. This gives a walk of length four in the double cover between the two vertices on that sheet.
+
+**Lemma 1.4 (Cyclicity at order thirty).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.cyclic_equiv`
 
@@ -42,7 +56,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargu
 
 Every finite additive abelian group of cardinality thirty admits an additive equivalence with ZMod 30. Cauchy's theorem gives elements of orders two, three and five. Their sum has order thirty by commutativity and coprimality, so it generates the group.
 
-**Theorem 1.4 (No tight induced Cayley embedding).**
+**Theorem 1.5 (No tight induced Cayley embedding).**
 
 $$\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{Finite}\left(A\right)] \forall S \in \operatorname{Finset}\left(A\right),\; \operatorname{Card}\left(A\right) = 30 \land \operatorname{Card}\left(S\right) = 6 \land \operatorname{Admissible}\left(S\right) \Rightarrow \operatorname{IsEmpty}\left(\operatorname{IndEmb}\left(D, \operatorname{Cay}\left(A, S\right)\right)\right)$$
 
@@ -69,4 +83,6 @@ The other two cosets are the sheets. Distinct vertices on one sheet have Peterse
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Pair`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.cyclic_equiv`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.part_paths`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result`
+- Dependency: [D5/S3/Combinatorics/Graph/Products/CayleyIndependence](../Products/CayleyIndependence.md)

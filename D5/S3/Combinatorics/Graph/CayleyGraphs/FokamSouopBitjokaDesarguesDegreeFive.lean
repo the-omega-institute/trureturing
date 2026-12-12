@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesargues
 import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFiveQuotient
+import D5.S3.Combinatorics.Graph.Products.CayleyIndependence
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Cayley
 import Mathlib.GroupTheory.Coset.Card
@@ -25,7 +26,7 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
 
 open Finset
-open FokamSouopBitjokaDesargues (cyclic_equiv desargues)
+open FokamSouopBitjokaDesargues (cyclic_equiv desargues part_paths)
 
 open scoped BigOperators
 
@@ -297,15 +298,6 @@ private theorem paired_steps {T : Finset R} (hT : T.card = 4) (hzero : 0 ∉ T)
   rw [hUeq]
   rfl
 
-private def shareNeighbor (p q : Pair) : Prop :=
-  ∃ w, petersen.Adj p w ∧ petersen.Adj q w
-
-private instance (p q : Pair) : Decidable (shareNeighbor p q) :=
-  inferInstanceAs (Decidable (∃ w, petersen.Adj p w ∧ petersen.Adj q w))
-
-private theorem sheet_two_hops : ∀ p q : Pair,
-    ∃ m, shareNeighbor p m ∧ shareNeighbor m q := by decide +kernel
-
 private theorem quotient_generates {S : Finset H} (label : V ↪ H)
     (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S) :
     AddSubgroup.closure (↑(projectedSteps S) : Set R) = ⊤ := by
@@ -320,13 +312,13 @@ private theorem quotient_generates {S : Finset H} (label : V ↪ H)
       (h₂ : project label w - project label v ∈ K) : project label w - project label u ∈ K := by
     have h := K.add_mem h₂ h₁
     rwa [sub_add_sub_cancel] at h
-  have hhop (p q : Pair) (h : shareNeighbor p q) :
+  have hhop (p q : Pair) (h : ∃ w, petersen.Adj p w ∧ petersen.Adj q w) :
       project label (.inl q) - project label (.inl p) ∈ K := by
     obtain ⟨w, hp, hq⟩ := h
     exact hcomp (.inl p) (.inr w) (.inl q) (hadj _ _ hp) (hadj _ _ hq.symm)
   let p₀ : Pair := ⟨{0, 1}, by decide⟩
   have hleft (q : Pair) : project label (.inl q) - project label (.inl p₀) ∈ K := by
-    obtain ⟨m, hp, hq⟩ := sheet_two_hops p₀ q
+    obtain ⟨m, hp, hq⟩ := part_paths p₀ q
     exact hcomp _ _ _ (hhop p₀ m hp) (hhop m q hq)
   have hall (v : V) : project label v - project label (.inl p₀) ∈ K := by
     cases v with
@@ -458,13 +450,8 @@ private theorem no_cayley_copy {G : Type*} [AddCommGroup G] (cyclic : G ≃+ ZMo
     (e.toEmbedding.trans φ.toEquiv.toEmbedding) ?_⟩
   intro u v
   change petersen.bipartiteDoubleCover.Adj u v ↔ φ (e v) - φ (e u) ∈ T
-  rw [← map_sub, hmem, ← e.map_adj_iff, SimpleGraph.addCayley_adj]
-  simp only [← sub_eq_add_neg, add_comm (-(e u)), add_comm (-(e v))]
-  change (e u ≠ e v ∧ (e v - e u ∈ S ∨ e u - e v ∈ S)) ↔ e v - e u ∈ S
-  refine ⟨fun h => h.2.elim id (fun hs => ?_), fun h => ⟨?_, Or.inl h⟩⟩
-  · simpa only [neg_sub] using hneg _ hs
-  · intro he
-    exact hzero (by simpa only [he, sub_self] using h)
+  rw [← map_sub, hmem]
+  exact e.map_adj_iff.symm.trans (CayleySquare.cayley_adj_iff (S : Set G) hzero hneg _ _)
 
 /-- No order-30 abelian Cayley graph of degree five contains an induced Desargues graph. -/
 theorem result (A : Type*) [AddCommGroup A] [Finite A] (hA : Nat.card A = 30)

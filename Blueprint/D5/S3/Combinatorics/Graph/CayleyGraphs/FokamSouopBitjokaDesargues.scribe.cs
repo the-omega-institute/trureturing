@@ -29,6 +29,13 @@ internal sealed class FokamSouopBitjokaDesarguesDocument : IScribeDocumentDefini
                     + "Edges join disjoint pairs on opposite sheets. In Proposition 4.11, complementing "
                     + "the three-element subsets of the middle layers of the five-cube gives this graph."))),
                 DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("desargues-sheet-paths"),
+                DeclarationHandle.Create(Prefix + "part_paths"), H("Paths within each sheet"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For any two labels on a sheet there is an intermediate label "
+                    + "that shares a neighbor with each endpoint. This gives a walk of length four "
+                    + "in the double cover between the two vertices on that sheet."))),
+                DescribeRole.Lemma),
             Describe.Lean(DescribeId.Create("desargues-order-thirty-cyclic"),
                 DeclarationHandle.Create(Prefix + "cyclic_equiv"), H("Cyclicity at order thirty"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
