@@ -24,7 +24,7 @@ namespace BipartiteLadder.FourDeletionCokernel
 open FourDeletionCocycle
 
 variable {V : Type} [LinearOrder V] {K : PreAbstractSimplicialComplex V}
-variable {A : Type} [AddCommGroup A]
+variable {A : Type} [AddCommGroup A] [Module ℤ A]
 
 private def orderSign (u v : V) : ℤ :=
   if v < u then -1 else 1
@@ -54,7 +54,7 @@ private theorem orderedTriangleEval_of_lt (α : orderedGroup K 2 →ₗ[ℤ] A)
   have he : (⟨{u, v, w}, h⟩ : Face K 2) = s := Subtype.ext hs.symm
   rw [he]
   simp only [orderSign, huv.asymm, hvw.asymm, (huv.trans hvw).asymm, ite_false, mul_one]
-  exact one_smul ℤ _
+  exact one_zsmul _
 
 private theorem triangleFaceValue_pair (α : orderedGroup K 2 →ₗ[ℤ] A)
     (u v : V) : triangleFaceValue α {u, v} = 0 := by
@@ -65,7 +65,7 @@ private theorem triangleFaceValue_pair (α : orderedGroup K 2 →ₗ[ℤ] A)
 
 private theorem orderedTriangleEval_degenerate (α : orderedGroup K 2 →ₗ[ℤ] A)
     (u v : V) : orderedTriangleEval α u u v = 0 := by
-  rw [orderedTriangleEval, Finset.insert_idem, triangleFaceValue_pair, smul_zero]
+  rw [orderedTriangleEval, Finset.insert_idem, triangleFaceValue_pair, zsmul_zero]
 
 private theorem orderedTriangleEval_swap (α : orderedGroup K 2 →ₗ[ℤ] A)
     (u v w : V) : orderedTriangleEval α v u w = -orderedTriangleEval α u v w := by
@@ -73,7 +73,7 @@ private theorem orderedTriangleEval_swap (α : orderedGroup K 2 →ₗ[ℤ] A)
   · subst v
     simp [orderedTriangleEval_degenerate]
   rw [orderedTriangleEval, orderedTriangleEval, Finset.insert_comm v u, orderSign_flip huv,
-    neg_mul, neg_mul, neg_smul]
+    neg_mul, neg_mul, neg_zsmul]
   congr 1
   ac_rfl
 
@@ -86,11 +86,11 @@ private theorem orderedTriangleEval_cycle (α : orderedGroup K 2 →ₗ[ℤ] A)
   rw [orderedTriangleEval, orderedTriangleEval, hs]
   by_cases huv : u = v
   · subst v
-    rw [Finset.insert_idem, triangleFaceValue_pair, smul_zero, smul_zero]
+    rw [Finset.insert_idem, triangleFaceValue_pair, zsmul_zero, zsmul_zero]
   by_cases huw : u = w
   · subst w
     rw [Finset.insert_comm u v, Finset.insert_eq_of_mem (Finset.mem_singleton_self u),
-      triangleFaceValue_pair, smul_zero, smul_zero]
+      triangleFaceValue_pair, zsmul_zero, zsmul_zero]
   simp only [orderSign_flip huv, orderSign_flip huw, mul_neg, neg_mul, neg_neg]
   congr 1
   ac_rfl
@@ -106,7 +106,7 @@ private theorem orderedEdgeCochain_generator (E : V → V → A) (s : Face K 1) 
       E (s.val.orderEmbOfFin s.property.2 0) (s.val.orderEmbOfFin s.property.2 1) := by
   change ((faceι K s ≫ _) : Z ⟶ ModuleCat.of ℤ A).hom 1 = _
   simp only [faceι, Sigma.ι_comp_desc, ModuleCat.hom_ofHom, LinearMap.toSpanSingleton_apply]
-  exact one_smul ℤ _
+  exact (int_smul_eq_zsmul ‹Module ℤ A› 1 _).trans (one_zsmul _)
 
 private theorem boundary_generator_enumerated {p : ℕ} (s : Face K (p + 1)) :
     (orderedBoundary K p).hom (faceGenerator K s) =
@@ -205,5 +205,173 @@ private theorem orderedTriangleEval_boundary (α : orderedGroup K 2 →ₗ[ℤ] 
     (1 : ℤ) • C (f 0) (f 1) (f 3) + (-1 : ℤ) • C (f 0) (f 1) (f 2) =
       tetraValue C (f 0) (f 1) (f 2) (f 3)
   simp [tetraValue, sub_eq_add_neg]
+
+
+private theorem orderedTriangleEval_swap_last (α : orderedGroup K 2 →ₗ[ℤ] A)
+    (u v w : V) : orderedTriangleEval α u w v = -orderedTriangleEval α u v w := by
+  rw [← orderedTriangleEval_cycle α u w v, orderedTriangleEval_swap α v w u,
+    orderedTriangleEval_cycle α u v w]
+
+private theorem tetraValue_swap₀ (α : orderedGroup K 2 →ₗ[ℤ] A) (u v w x : V) :
+    tetraValue (orderedTriangleEval α) v u w x = -tetraValue (orderedTriangleEval α) u v w x := by
+  unfold tetraValue
+  rw [orderedTriangleEval_swap α u v x, orderedTriangleEval_swap α u v w]
+  abel
+
+private theorem tetraValue_swap₁ (α : orderedGroup K 2 →ₗ[ℤ] A) (u v w x : V) :
+    tetraValue (orderedTriangleEval α) u w v x = -tetraValue (orderedTriangleEval α) u v w x := by
+  unfold tetraValue
+  rw [orderedTriangleEval_swap α v w x, orderedTriangleEval_swap_last α u v w]
+  abel
+
+private theorem tetraValue_swap₂ (α : orderedGroup K 2 →ₗ[ℤ] A) (u v w x : V) :
+    tetraValue (orderedTriangleEval α) u v x w = -tetraValue (orderedTriangleEval α) u v w x := by
+  unfold tetraValue
+  rw [orderedTriangleEval_swap_last α v w x, orderedTriangleEval_swap_last α u w x]
+  abel
+
+private def tetraListValue (α : orderedGroup K 2 →ₗ[ℤ] A) : List V → A
+  | [u, v, w, x] => tetraValue (orderedTriangleEval α) u v w x
+  | _ => 0
+
+private theorem tetraListValue_of_length_ne (α : orderedGroup K 2 →ₗ[ℤ] A)
+    {l : List V} (h : l.length ≠ 4) : tetraListValue α l = 0 := by
+  unfold tetraListValue
+  split
+  · exact (h rfl).elim
+  · rfl
+
+private theorem tetraListValue_zero_of_perm (α : orderedGroup K 2 →ₗ[ℤ] A)
+    {l r : List V} (h : l.Perm r) (pre : List V) :
+    tetraListValue α (pre ++ l) = 0 ↔ tetraListValue α (pre ++ r) = 0 := by
+  induction h generalizing pre with
+  | nil => rfl
+  | cons a _ ih =>
+    simpa only [List.append_assoc, List.singleton_append] using ih (pre ++ [a])
+  | swap a b l =>
+    match pre, l with
+    | [], [w, x] =>
+      change tetraValue (orderedTriangleEval α) b a w x = 0 ↔
+        tetraValue (orderedTriangleEval α) a b w x = 0
+      rw [tetraValue_swap₀ α a b w x, neg_eq_zero]
+    | [u], [x] =>
+      change tetraValue (orderedTriangleEval α) u b a x = 0 ↔
+        tetraValue (orderedTriangleEval α) u a b x = 0
+      rw [tetraValue_swap₁ α u a b x, neg_eq_zero]
+    | [u, v], [] =>
+      change tetraValue (orderedTriangleEval α) u v b a = 0 ↔
+        tetraValue (orderedTriangleEval α) u v a b = 0
+      rw [tetraValue_swap₂ α u v a b, neg_eq_zero]
+    | [], [] | [], [_] | [], _ :: _ :: _ :: _ => rfl
+    | [_], [] | [_], _ :: _ :: _ => rfl
+    | [_, _], _ :: _ => rfl
+    | u :: v :: w :: as, bs =>
+      rw [tetraListValue_of_length_ne, tetraListValue_of_length_ne]
+      all_goals
+        simp only [List.length_append, List.length_cons]
+        omega
+  | trans _ _ ih₁ ih₂ => exact (ih₁ pre).trans (ih₂ pre)
+
+private theorem orderedTriangleEval_closed (α : orderedGroup K 2 →ₗ[ℤ] A)
+    (hα : ∀ z, α (d₃ K z) = 0)
+    (u v w x : V) (hcard : ({u, v, w, x} : Finset V).card = 4)
+    (hface : ({u, v, w, x} : Finset V) ∈ K) :
+    tetraValue (orderedTriangleEval α) u v w x = 0 := by
+  let s : Face K 3 := ⟨{u, v, w, x}, hface, hcard⟩
+  let f := s.val.orderEmbOfFin s.property.2
+  have hzero : tetraValue (orderedTriangleEval α) (f 0) (f 1) (f 2) (f 3) = 0 :=
+    (orderedTriangleEval_boundary α s).symm.trans (hα (faceGenerator K s))
+  have hset : [u, v, w, x].toFinset = [f 0, f 1, f 2, f 3].toFinset := by
+    simpa only [List.toFinset_cons, List.toFinset_nil, Finset.insert_empty] using face_eq_quadruple s
+  have hnodup {a b c d : V} (hc : [a, b, c, d].toFinset.card = 4) :
+      [a, b, c, d].Nodup := by
+    apply List.nodup_iff_length_dedup_eq.mpr
+    exact hc
+  have hl : [u, v, w, x].Nodup := hnodup (by simpa using hcard)
+  have hr : [f 0, f 1, f 2, f 3].Nodup := hnodup (hset ▸ (by simpa using hcard))
+  have hp := List.perm_of_nodup_nodup_toFinset_eq hl hr hset
+  exact (tetraListValue_zero_of_perm α hp []).mpr hzero
+
+omit [LinearOrder V] in
+private theorem linearMap_eq_of_faceGenerators {p : ℕ} {α β : orderedGroup K p →ₗ[ℤ] A}
+    (h : ∀ s, α (faceGenerator K s) = β (faceGenerator K s)) : α = β := by
+  have heq : (ModuleCat.ofHom α : orderedGroup K p ⟶ ModuleCat.of ℤ A) =
+      ModuleCat.ofHom β := by
+    apply Sigma.hom_ext
+    intro s
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext_ring
+    exact h s
+  exact congrArg ModuleCat.Hom.hom heq
+
+/-- The ordered edge cochain has the specified coboundary if the evaluations
+agree on the increasing triples of the actual triangle faces. -/
+theorem orderedEdgeCochain_comp_d₂ (α : orderedGroup K 2 →ₗ[ℤ] A) (E : V → V → A)
+    (hE : ∀ u v w, ({u, v, w} : Finset V).card = 3 → ({u, v, w} : Finset V) ∈ K →
+      orderedTriangleEval α u v w = edgeCoboundary E u v w) :
+    α = (orderedEdgeCochain E).comp (d₂ K) := by
+  apply linearMap_eq_of_faceGenerators
+  intro s
+  let f := s.val.orderEmbOfFin s.property.2
+  have hs : s.val = {f 0, f 1, f 2} := face_eq_triple s
+  have hα := orderedTriangleEval_of_lt α
+    (f.strictMono (by decide : (0 : Fin 3) < 1))
+    (f.strictMono (by decide : (1 : Fin 3) < 2)) s hs
+  change α (faceGenerator K s) = orderedEdgeCochain E (d₂ K (faceGenerator K s))
+  rw [← hα, orderedEdgeCochain_boundary]
+  exact hE _ _ _ (hs ▸ s.property.2) (hs ▸ s.property.1)
+
+variable {n : ℕ} [NeZero n] [LinearOrder (Vertex n)] {twisted : Bool} {hn : 5 ≤ n}
+
+/-- A linear cochain annihilating the actual tetrahedron boundaries gives
+an alternating cocycle on the four-deletion ladder. -/
+def orderedTriangleCocycle
+    (α : orderedGroup (fourDeletionCutComplex twisted hn) 2 →ₗ[ℤ] A)
+    (hα : ∀ z, α (d₃ (fourDeletionCutComplex twisted hn) z) = 0) :
+    Cocycle twisted hn A where
+  eval := orderedTriangleEval α
+  swap := orderedTriangleEval_swap α
+  cycle := orderedTriangleEval_cycle α
+  degenerate := orderedTriangleEval_degenerate α
+  closed u v w x hcard hface := by
+    have hd : (@LinearOrder.toDecidableEq (Vertex n) inferInstance) =
+        (instDecidableEqProd : DecidableEq (Vertex n)) := Subsingleton.elim _ _
+    apply orderedTriangleEval_closed α hα u v w x
+    · rwa [hd]
+    · rwa [hd]
+
+/-- On the odd seam, every ordered triangle cochain annihilating
+tetrahedron boundaries factors through the ordered edge boundary. -/
+theorem exists_orderedEdgeCochain_of_odd
+    (α : orderedGroup (fourDeletionCutComplex twisted hn) 2 →ₗ[ℤ] A)
+    (hα : ∀ z, α (d₃ (fourDeletionCutComplex twisted hn) z) = 0)
+    (hOdd : ¬ Allowed n twisted) :
+    ∃ β : orderedGroup (fourDeletionCutComplex twisted hn) 1 →ₗ[ℤ] A,
+      α = β.comp (d₂ (fourDeletionCutComplex twisted hn)) := by
+  obtain ⟨E, _, _, hE⟩ :=
+    exists_edge_primitive_on_faces (orderedTriangleCocycle α hα) hOdd
+  refine ⟨orderedEdgeCochain E, orderedEdgeCochain_comp_d₂ α E ?_⟩
+  intro u v w hcard hface
+  have hd : (@LinearOrder.toDecidableEq (Vertex n) inferInstance) =
+      (instDecidableEqProd : DecidableEq (Vertex n)) := Subsingleton.elim _ _
+  have h := hE u v w
+  rw [← hd] at h
+  exact h hcard hface
+
+/-- The integral four-deletion cokernel is zero on the odd seam for every
+spanning tree of the auxiliary graph. -/
+def fourDeletionCokernelEquivZero (hOdd : ¬ Allowed n twisted)
+    (T : SimpleGraph (Vertex n)) (hT : T.IsTree) (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
+    Cokernel (fourDeletionCutComplex twisted hn)
+      (faceSpan (fourDeletionCutComplex twisted hn) (fourDeletionTreeTriangleComplex T) 2) ≃ₗ[ℤ]
+        PUnit := by
+  let K := fourDeletionCutComplex twisted hn
+  let B₂ := faceSpan K (fourDeletionTreeTriangleComplex T) 2
+  have hq (z : orderedGroup K 3) : q K B₂ (d₃ K z) = 0 :=
+    (Submodule.Quotient.mk_eq_zero (relations K B₂)).mpr
+      (Submodule.mem_sup_right (LinearMap.mem_range_self _ z))
+  have hex := exists_orderedEdgeCochain_of_odd (hn := hn) (A := Cokernel K B₂) (q K B₂) hq hOdd
+  exact cokernelEquivZero K B₂ (fourDeletionFilling twisted hn T hT hsub)
+    (Classical.choose hex) (Classical.choose_spec hex)
 
 end BipartiteLadder.FourDeletionCokernel
