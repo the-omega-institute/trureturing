@@ -347,11 +347,185 @@ theorem one_dimensional_threshold (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
       exact ((outerGram_psd _).smul (by norm_num [Complex.nonneg_iff])).add
         ((outerGram_psd _).smul (by norm_num [Complex.nonneg_iff]))
 
+private theorem trine_residual_formula (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
+    (S : Matrix (Fin 3) (Fin 3) ℂ) :
+    gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1 =
+      (3 / 4 : ℂ) • (1 + outerGram (trineMode ω)) -
+        (9 / 8 : ℂ) • diagonal S.diag + (1 / 8 : ℂ) • S := by
+  obtain ⟨hA, hB⟩ := trine_copy_grams ω hw
+  rw [hA, hB]
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    simp [gramResidual, outerGram, vecMulVec_apply]
+    ring
+  · simp [gramResidual, outerGram, vecMulVec_apply, one_apply_ne hij, diagonal_apply_ne _ hij]
+
+private theorem trine_projection_trace (ω : ℂ) (hw : IsPrimitiveRoot ω 3) :
+    (outerGram (trineMode ω)).trace = 1 := by
+  rw [outerGram, trace_vecMulVec, dotProduct_comm, flat_unit _ (mode_flat ω hw)]
+
+private theorem trine_trace_gap (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
+    (S : Matrix (Fin 3) (Fin 3) ℂ) :
+    let P := outerGram (trineMode ω)
+    let Q := 1 - P
+    let R := gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1
+    12 - 5 * S.trace = (P * S).trace + 8 * (Q * R).trace := by
+  let P := outerGram (trineMode ω)
+  let Q : Matrix (Fin 3) (Fin 3) ℂ := 1 - P
+  have hPP : P * P = P := outerGram_mul _ (flat_unit _ (mode_flat ω hw))
+  have hQP : Q * P = 0 := by simp [Q, sub_mul, hPP]
+  have hQtrace : Q.trace = 2 := by norm_num [Q, P, trace_sub, trine_projection_trace ω hw]
+  have hQdiag (i : Fin 3) : Q i i = 2 / 3 := by
+    have hi : P i i = 1 / 3 := mode_flat ω hw i
+    norm_num [Q, hi]
+  have hdiag : (Q * diagonal S.diag).trace = (2 / 3 : ℂ) * S.trace := by
+    simp only [trace, diag_apply, mul_diagonal, hQdiag, Finset.mul_sum]
+  have hQS : (Q * S).trace = S.trace - (P * S).trace := by simp [Q, sub_mul, trace_sub]
+  change _ = (P * S).trace + 8 * (Q * gramResidual _ _ S 1).trace
+  rw [trine_residual_formula ω hw, ← show P = outerGram (trineMode ω) from rfl]
+  rw [mul_add, mul_sub, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, mul_add, mul_one,
+    hQP, add_zero, trace_add, trace_sub, trace_smul, trace_smul, trace_smul, hQtrace, hdiag, hQS]
+  simp only [smul_eq_mul]
+  ring
+
+/-- The arithmetic mean of the success diagonals is at most 4/5 for every feasible
+success Gram, including Grams with unequal diagonal entries. -/
+theorem mean_success_bound (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
+    (S : Matrix (Fin 3) (Fin 3) ℂ) (hS : S.PosSemidef)
+    (hR : (gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1).PosSemidef) :
+    S.trace.re / 3 ≤ 4 / 5 := by
+  let P := outerGram (trineMode ω)
+  let Q : Matrix (Fin 3) (Fin 3) ℂ := 1 - P
+  have hP : P.IsHermitian := (outerGram_psd _).isHermitian
+  have hPP : P * P = P := outerGram_mul _ (flat_unit _ (mode_flat ω hw))
+  have hQ : Q.IsHermitian := isHermitian_one.sub hP
+  have hQQ : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPP]
+  have hPS := projection_trace_nonneg hP hPP hS
+  have hQR := projection_trace_nonneg hQ hQQ hR
+  have hgap := congrArg Complex.re (trine_trace_gap ω hw S)
+  change (12 - 5 * S.trace).re =
+    (P * S).trace.re + (8 * (Q * gramResidual _ _ S 1).trace).re at hgap
+  norm_num [Complex.mul_re] at hgap
+  linarith
+
+private theorem mul_projection_eq_zero {Q R : Matrix (Fin 3) (Fin 3) ℂ}
+    (hQ : Q.IsHermitian) (hQQ : Q * Q = Q) (hR : R.PosSemidef)
+    (hzero : (Q * R).trace.re = 0) : R * Q = 0 := by
+  have hQRQ := hR.conjTranspose_mul_mul_same Q
+  have htrace : (Qᴴ * R * Q).trace = (Q * R).trace := by
+    rw [hQ.eq, trace_mul_cycle, hQQ]
+  have hsum : (Qᴴ * R * Q).trace = 0 := by
+    apply Complex.ext
+    · rw [htrace, hzero, Complex.zero_re]
+    · exact (Complex.nonneg_iff.mp hQRQ.trace_nonneg).2.symm
+  have hdiag (j : Fin 3) : (Qᴴ * R * Q) j j = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hQRQ.diag_nonneg (i := i))).mp hsum j
+      (Finset.mem_univ j)
+  ext i j
+  have hj : R *ᵥ (fun k => Q k j) = 0 := by
+    apply hR.dotProduct_mulVec_zero_iff.mp
+    rw [Matrix.mul_assoc] at hdiag
+    exact hdiag j
+  exact congrFun hj i
+
+private theorem trine_mean_attainment (ω : ℂ) (hw : IsPrimitiveRoot ω 3) :
+    let P := outerGram (trineMode ω)
+    let S := (6 / 5 : ℂ) • (1 - P)
+    S.PosSemidef ∧ gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1 = (3 / 5 : ℂ) • P ∧
+      S.trace.re / 3 = 4 / 5 := by
+  let P := outerGram (trineMode ω)
+  let C : Matrix (Fin 3) (Fin 3) ℂ := (3 / 2 : ℂ) • (1 - P)
+  have ⟨hC, _, hres⟩ := unrestricted_attainment ω hw
+  have hscale : (6 / 5 : ℂ) • (1 - P) = (4 / 5 : ℂ) • C := by
+    change _ = (4 / 5 : ℂ) • ((3 / 2 : ℂ) • (1 - P))
+    rw [smul_smul]
+    norm_num
+  change _ ∧ gramResidual _ _ ((6 / 5 : ℂ) • (1 - P)) 1 = _ ∧ _
+  refine ⟨hscale ▸ hC.smul (by norm_num [Complex.nonneg_iff]), ?_, ?_⟩
+  · rw [hscale]
+    change gramResidual _ _ C (4 / 5) = _ at hres
+    simpa [gramResidual, hadamard_smul] using hres
+  · change (((6 / 5 : ℂ) • (1 - P)).trace).re / 3 = _
+    norm_num [P, trace_smul, trace_sub, trine_projection_trace ω hw, smul_eq_mul]
+
+/-- The unique feasible success and failure Grams at mean success 4/5 are the
+scaled complementary Fourier projections. The converse certifies attainment. -/
+theorem mean_success_eq_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
+    (S R : Matrix (Fin 3) (Fin 3) ℂ) :
+    let P := outerGram (trineMode ω)
+    (S.PosSemidef ∧ R.PosSemidef ∧
+      R = gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1 ∧ S.trace.re / 3 = 4 / 5) ↔
+      S = (6 / 5 : ℂ) • (1 - P) ∧ R = (3 / 5 : ℂ) • P := by
+  let v := trineMode ω
+  let P := outerGram v
+  let Q : Matrix (Fin 3) (Fin 3) ℂ := 1 - P
+  have hP : P.IsHermitian := (outerGram_psd v).isHermitian
+  have hPP : P * P = P := outerGram_mul v (flat_unit v (mode_flat ω hw))
+  have hQ : Q.IsHermitian := isHermitian_one.sub hP
+  have hQQ : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPP]
+  have ⟨hSopt, hRopt, hmean⟩ := trine_mean_attainment ω hw
+  change (_ ∧ _ ∧ R = gramResidual _ _ S 1 ∧ _) ↔ S = (6 / 5 : ℂ) • Q ∧ R = (3 / 5 : ℂ) • P
+  constructor
+  · rintro ⟨hS, hR, hres, hmeanS⟩
+    have hgap := trine_trace_gap ω hw S
+    change 12 - 5 * S.trace =
+      (P * S).trace + 8 * (Q * gramResidual _ _ S 1).trace at hgap
+    rw [← hres] at hgap
+    have hre := congrArg Complex.re hgap
+    norm_num [Complex.mul_re] at hre
+    have hzero : (Q * R).trace.re = 0 := by
+      linarith [projection_trace_nonneg hP hPP hS, projection_trace_nonneg hQ hQQ hR]
+    have hRQ := mul_projection_eq_zero hQ hQQ hR hzero
+    have hQR : Q * R = 0 := by
+      simpa only [conjTranspose_mul, hQ.eq, hR.isHermitian.eq, conjTranspose_zero]
+        using congrArg Matrix.conjTranspose hRQ
+    have hRP : R * P = R :=
+      (sub_eq_zero.mp (by simpa only [Q, mul_sub, mul_one] using hRQ)).symm
+    have hPR : P * R = R :=
+      (sub_eq_zero.mp (by simpa only [Q, sub_mul, one_mul] using hQR)).symm
+    have htrS : S.trace = 12 / 5 := by
+      apply Complex.ext
+      · norm_num
+        linarith
+      · simpa using (Complex.nonneg_iff.mp hS.trace_nonneg).2.symm
+    have htrR : R.trace = 3 / 5 := by
+      rw [hres, trine_residual_formula ω hw, trace_add, trace_sub,
+        trace_smul, trace_smul, trace_smul, trace_add, trace_one, trace_diagonal,
+        ← trace, trine_projection_trace ω hw, htrS]
+      norm_num [smul_eq_mul]
+    have hnormal : R = (3 / 5 : ℂ) • P := calc
+      R = P * R * P := by rw [hPR, hRP]
+      _ = (P * R).trace • P := by
+        simp only [P, outerGram, vecMulVec_mul, vecMul_vecMulVec, trace_vecMulVec,
+          vecMulVec_smul, dotProduct_comm v]
+      _ = _ := by rw [hPR, htrR]
+    refine ⟨?_, hnormal⟩
+    have he : gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1 =
+        gramResidual (twoCopyGram ω) (threeCopyGram ω) ((6 / 5 : ℂ) • Q) 1 :=
+      hres.symm.trans (hnormal.trans hRopt.symm)
+    rw [trine_residual_formula ω hw, trine_residual_formula ω hw] at he
+    ext i j
+    simp only [Matrix.smul_apply, smul_eq_mul]
+    have hij := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) he
+    by_cases h : i = j
+    · subst j
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+        diagonal_apply_eq, diag_apply] at hij
+      linear_combination -hij
+    · simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+        diagonal_apply_ne _ h, mul_zero, sub_zero] at hij
+      linear_combination 8 * hij
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨hSopt, (outerGram_psd v).smul (by norm_num [Complex.nonneg_iff]), hRopt.symm, hmean⟩
+
 #print axioms trine_copy_grams
 #print axioms unrestricted_threshold
 #print axioms unrestricted_attainment
 #print axioms one_dimensional_threshold
 #print axioms one_dimensional_attainment
+#print axioms mean_success_bound
+#print axioms mean_success_eq_iff
 
 end
 
