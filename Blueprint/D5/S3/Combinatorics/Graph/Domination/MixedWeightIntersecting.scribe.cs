@@ -25,7 +25,7 @@ internal sealed class MixedWeightIntersectingDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The type family consists of the nonempty proper subsets. Intersecting means any two members meet, including equal members. Maximality is by inclusion within the type family. The Lean ground set is Fin k, relabelled by subtracting one from each original label."))),
                 DescribeRole.Definition),
-            Definition("independentDomination", "Positive real weighted independent domination",
+            Definition("independentDomination", "Weighted independent domination",
                 Equal(Objective, Seq(Min, Underscore,
                     Grp(F.Id("F"), Sp, InMacro, Sp, Call("maximalFamilies", K)), Sp,
                     Call("familyWeight", C, T, F.Id("F")))),
@@ -41,9 +41,10 @@ internal sealed class MixedWeightIntersectingDocument : IScribeDocumentDefinitio
                 StatementSource.FromAuthor(Disp(ResultFormula())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Lemma 4.2 of the paper gives one member of each complementary pair of proper types. Adding the full ground set gives a family on the Boolean cube that selects one member of every complementary pair and is closed under taking supersets.")),
+                    Paragraph(Text("The theorem covers every natural k, every nonnegative real c, and positive real factors with at least one factor strictly below one. It applies to Problem 7.2 because a positive c is nonnegative and the printed mixed domain supplies a factor below one.")),
+                    Paragraph(Text("The low coordinate ensures the ground set is nonempty. Maximality and intersection give one member of each complementary pair of proper types, as in Lemma 4.2 of the paper. Adding the full ground set gives a family on the Boolean cube that selects one member of every complementary pair and is closed under taking supersets.")),
                     Paragraph(Text("Normalize the product weights on the cube by the product of one plus each factor. Set the factors in H to one to form the base weights. Their products have equality in the lattice log-supermodularity condition. The indicator of the extended family and the product tilt restoring the H factors are increasing, so Mathlib's FKG inequality makes the normalized family weight at the base no larger than at the original factors.")),
-                    Paragraph(Text("At the base, each pair contributes at least the cheaper product. Summing over all subsets counts each pair twice. Projection to L gives the same multiplicity for every low-coordinate subset, and the multiplicity cancels in the normalization. Restoring the original scale and removing the full set gives the displayed lower bound.")),
+                    Paragraph(Text("At the base, each pair contributes at least the cheaper product. Summing over all subsets counts each pair twice. Projection to L gives the same multiplicity for every low-coordinate subset, and the multiplicity cancels in the normalization. Multiplication by the nonnegative c preserves the inequality. Subtracting the weight of the full set gives the displayed lower bound.")),
                     Paragraph(Text("On L strict inclusion decreases the product and increases its complementary product. The threshold is therefore increasing and chooses exactly one element of each low-coordinate pair, even in a tie. Its extension to the cube depends only on L, so the sum over H contributes the full product of one plus each H factor. Restricting to proper types gives a maximal intersecting family and attains the bound for every low tie breaker."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
@@ -119,12 +120,11 @@ internal sealed class MixedWeightIntersectingDocument : IScribeDocumentDefinitio
             And(Equal(Objective, Value), attaining));
         var positive = All("j", U, Less(D(0), ProductOn(J)));
         var below = Some("j", U, Less(ProductOn(J), D(1)));
-        var above = Some("j", U, Less(D(1), ProductOn(J)));
         var real = Seq(Mathbb, Grp(F.Id("R")));
         var factors = new Formula.TypeArrow(U, real);
-        var hypotheses = And(Less(D(0), C), And(positive, And(below, above)));
+        var nonnegative = new Formula.Relation(D(0), FormulaRelationOperator.LessThanOrEqual, C);
+        var hypotheses = And(nonnegative, And(positive, below));
         return All("k", Seq(Mathbb, Grp(F.Id("N"))),
-            ImpliesTo(new Formula.Relation(D(2), FormulaRelationOperator.LessThanOrEqual, K),
-                All("c", real, All("t", factors, ImpliesTo(hypotheses, conclusion)))));
+            All("c", real, All("t", factors, ImpliesTo(hypotheses, conclusion))));
     }
 }

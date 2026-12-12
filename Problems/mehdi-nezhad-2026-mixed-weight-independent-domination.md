@@ -105,22 +105,29 @@ weight differs from the expression would refute the attainment clause.
 ## Evidence
 
 The Lean target uses $\operatorname{Fin} k$ with labels shifted by one
-and reuses the existing finite-family intersection predicate. Its
-statement asserts that the collection of maximal families is nonempty,
-the finite minimum equals the displayed expression, and every
+and reuses the existing finite-family intersection predicate. It
+quantifies over every natural $k$, every real $c\ge0$, and every positive
+factor vector with a coordinate strictly below $1$. That coordinate
+implies $k>0$, which suffices to extend a maximal family to the cube
+by adjoining the full set. Multiplication by $c\ge0$ preserves the
+lower bound. The conclusion asserts that the collection of maximal
+families is nonempty, the finite minimum equals the expression, and every
 $\ell\in L$ gives a maximal family of that weight. The existence of a
-maximal family is supplied by the attaining construction. The
-statement models the positive-real objective from Section 4.
+maximal family is supplied by the attaining construction.
 [Lean source](../D5/S3/Combinatorics/Graph/Domination/MixedWeightIntersecting.lean)
 · [Paper citation](../Library/Algebra/mehdinezhad2026comaximaldomination.md)
 
 ## Triage
 
-Theorem. Problem 7.2 asks for a uniform determination over all finite
-ground sets and positive real parameters in the mixed regime. The
-candidate formula separates the contribution of factors at least one
-from the complementary-pair comparisons on strictly subunit factors.
-It gives an attaining family for every choice of a low tie coordinate.
+Problem 7.2 asks for the positive-real objective of Section 4 on
+$k\ge2$ with a factor below $1$ and a factor above $1$. On those inputs,
+$c>0$ implies $c\ge0$ and the low factor supplies the required witness.
+Thus the general result gives the minimum asked for in the mixed case
+and an attaining family for every low tie coordinate. It also applies
+when all factors are at most $1$ and at least one is below $1$, and
+when $c=0$ in its stated factor domain. For $k=1$ and $0<t_1<1$,
+the empty family is the only maximal family of proper types, and
+the formula gives $ct_1-ct_1=0$.
 
 ## ASSUMED-UNVERIFIED
 

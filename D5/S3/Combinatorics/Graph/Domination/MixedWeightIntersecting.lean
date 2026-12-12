@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.DUFStructure
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Combinatorics.SetFamily.FourFunctions
+import Mathlib.Combinatorics.SetFamily.Intersecting
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -58,7 +59,7 @@ noncomputable def maximalFamilies (k : ℕ) : Finset (Finset (Finset (Fin k))) :
 def productOn {k : ℕ} (t : Fin k → ℝ) (A : Finset (Fin k)) : ℝ :=
   ∏ j ∈ A, t j
 
-/-- The positive multiplicative weight w(A) = c product_{j ∈ A} t_j. -/
+/-- The multiplicative weight w(A) = c product_{j ∈ A} t_j. -/
 def weight {k : ℕ} (c : ℝ) (t : Fin k → ℝ) (A : Finset (Fin k)) : ℝ :=
   c * productOn t A
 
@@ -67,8 +68,7 @@ def familyWeight {k : ℕ} (c : ℝ) (t : Fin k → ℝ)
     (F : Finset (Finset (Fin k))) : ℝ :=
   ∑ A ∈ F, weight c t A
 
-/-- i(T_k[w]) for positive real weights: an actual finite minimum.
-The claim supplies the nonemptiness witness; it is not an input hypothesis. -/
+/-- i(T_k[w]) as a finite minimum. The claim supplies the nonemptiness witness. -/
 noncomputable def independentDomination {k : ℕ} (c : ℝ) (t : Fin k → ℝ)
     (h : (maximalFamilies k).Nonempty) : ℝ :=
   (maximalFamilies k).inf' h (familyWeight c t)
@@ -80,7 +80,7 @@ noncomputable def low {k : ℕ} (t : Fin k → ℝ) : Finset (Fin k) :=
 noncomputable def high {k : ℕ} (t : Fin k → ℝ) : Finset (Fin k) :=
   ground k \ low t
 
-/-- The closed value for the mixed regime of Problem 7.2. -/
+/-- The closed value when at least one factor is strictly below 1. -/
 noncomputable def mixedValue {k : ℕ} (c : ℝ) (t : Fin k → ℝ) : ℝ :=
   (c / 2) * (∏ j ∈ high t, (1 + t j)) *
     (∑ B ∈ (low t).powerset, min (productOn t B) (productOn t (low t \ B))) -
@@ -93,13 +93,11 @@ noncomputable def minimizingFamily {k : ℕ} (t : Fin k → ℝ) (ell : Fin k) :
     productOn t (A ∩ low t) < productOn t (low t \ (A ∩ low t)) ∨
       (productOn t (A ∩ low t) = productOn t (low t \ (A ∩ low t)) ∧ ell ∈ A)
 
-/-- The mixed-weight formula and its minimizing families for Problem 7.2.
-Both strict sides of 1 occur; any number of neutral coordinates is allowed.
+/-- The formula and its minimizing families for positive factors with a factor below 1.
 The existential witness asserts that the source's minimum is defined. -/
 def claim : Prop :=
-  ∀ (k : ℕ), 2 ≤ k → ∀ (c : ℝ) (t : Fin k → ℝ),
-    0 < c → (∀ j : Fin k, 0 < t j) →
-    (∃ j : Fin k, t j < 1) → (∃ j : Fin k, 1 < t j) →
+  ∀ (k : ℕ) (c : ℝ) (t : Fin k → ℝ),
+    0 ≤ c → (∀ j : Fin k, 0 < t j) → (∃ j : Fin k, t j < 1) →
     ∃ h : (maximalFamilies k).Nonempty,
       independentDomination c t h = mixedValue c t ∧
       ∀ ell : Fin k, ell ∈ low t →
@@ -350,33 +348,19 @@ private theorem extend_to_cube {k : ℕ} (hk : 0 < k)
   have hproper {A : Finset (Fin k)} : A ∈ properTypes k ↔ A.Nonempty ∧ A ≠ univ := by
     simp [properTypes, ground]
   have hu : (univ : Finset (Fin k)).Nonempty := ⟨⟨0, hk⟩, mem_univ _⟩
+  have hinsert {A : Finset (Fin k)} (hne : A ≠ ∅) (hinter : ∀ B ∈ F, ¬ Disjoint A B) :
+      DUFStructure.Intersecting (insert A F) := by
+    change (↑(insert A F) : Set (Finset (Fin k))).Intersecting
+    rw [Finset.coe_insert]
+    exact Set.Intersecting.insert (s := (F : Set (Finset (Fin k)))) hF.2.1 hne hinter
   have hv : DUFStructure.Intersecting V := by
-    intro A ha B hb
-    have ha' : A = univ ∨ A ∈ F := mem_insert.mp ha
-    have hb' : B = univ ∨ B ∈ F := mem_insert.mp hb
-    rcases ha' with rfl | ha'
-    · rcases hb' with rfl | hb'
-      · exact not_disjoint_iff_nonempty_inter.mpr (by simpa only [inter_self] using hu)
-      · simpa [not_disjoint_iff_nonempty_inter] using (hproper.mp (hF.1 hb')).1
-    · rcases hb' with rfl | hb'
-      · simpa [not_disjoint_iff_nonempty_inter] using (hproper.mp (hF.1 ha')).1
-      · exact hF.2.1 A ha' B hb'
+    refine hinsert hu.ne_empty ?_
+    intro B hB
+    simpa [not_disjoint_iff_nonempty_inter] using (hproper.mp (hF.1 hB)).1
   have hblocked {A : Finset (Fin k)} (ha : A ∈ properTypes k) (hna : A ∉ F) :
       ∃ B ∈ F, Disjoint A B := by
     by_contra! h
-    have he : DUFStructure.Intersecting (insert A F) := by
-      intro B hb C hc
-      rcases mem_insert.mp hb with hBA | hB
-      · subst B
-        rcases mem_insert.mp hc with hCA | hC
-        · subst C
-          exact not_disjoint_iff_nonempty_inter.mpr
-            (by simpa only [inter_self] using (hproper.mp ha).1)
-        · exact h C hC
-      · rcases mem_insert.mp hc with hCA | hC
-        · subst C
-          exact fun hd => h B hB hd.symm
-        · exact hF.2.1 B hB C hC
+    have he : DUFStructure.Intersecting (insert A F) := hinsert (hproper.mp ha).1.ne_empty h
     have heq := hF.2.2 (insert A F) (insert_subset ha hF.1) he (subset_insert _ _)
     exact hna (heq ▸ mem_insert_self _ _)
   have hchoose (A : Finset (Fin k)) : A ∈ V ∨ (univ \ A) ∈ V := by
@@ -413,8 +397,8 @@ private theorem extend_to_cube {k : ℕ} (hk : 0 < k)
   exact hv A ha _ hc (disjoint_sdiff.mono_left hAB)
 
 /-- The lower bound on the weight of a maximal intersecting family of proper types. -/
-private theorem maximal_family_lower_bound {k : ℕ} (hk : 2 ≤ k) (c : ℝ) (t : Fin k → ℝ)
-    (hc : 0 < c) (ht : ∀ j, 0 < t j) (F : Finset (Finset (Fin k)))
+private theorem maximal_family_lower_bound {k : ℕ} (hk : 0 < k) (c : ℝ) (t : Fin k → ℝ)
+    (hc : 0 ≤ c) (ht : ∀ j, 0 < t j) (F : Finset (Finset (Fin k)))
     (hF : MaximalIntersecting F) : mixedValue c t ≤ familyWeight c t F := by
   unfold mixedValue high familyWeight weight
   let L := low t
@@ -422,11 +406,11 @@ private theorem maximal_family_lower_bound {k : ℕ} (hk : 2 ≤ k) (c : ℝ) (t
     intro j hj
     simpa [L, low, ground] using (mem_sdiff.mp hj).2
   have hU : univ ∉ F := fun h => (mem_filter.mp (hF.1 h)).2.2 rfl
-  obtain ⟨hup, hdual⟩ := extend_to_cube (by omega) F hF
+  obtain ⟨hup, hdual⟩ := extend_to_cube hk F hF
   have h := cube_lower_bound t L (insert univ F) ht hH hup hdual
   rw [cubeWeight, sum_insert hU] at h
   rw [← mul_sum]
-  have hscaled := mul_le_mul_of_nonneg_left h hc.le
+  have hscaled := mul_le_mul_of_nonneg_left h hc
   rw [mul_add] at hscaled
   apply sub_le_iff_le_add.mpr
   convert hscaled using 1 <;> dsimp only [L, ground] <;> ring
@@ -597,8 +581,9 @@ private theorem minimizing_family_attains {k : ℕ} (c : ℝ) (t : Fin k → ℝ
   ring
 
 theorem result : claim := by
-  intro k hk c t hc ht hlow _
+  intro k c t hc ht hlow
   obtain ⟨ell, hell⟩ := hlow
+  have hk : 0 < k := lt_of_le_of_lt (Nat.zero_le ell.val) ell.isLt
   have hell' : ell ∈ low t := by simp [low, ground, hell]
   have hattain := minimizing_family_attains c t ht ell hell'
   have hmem : minimizingFamily t ell ∈ maximalFamilies k :=

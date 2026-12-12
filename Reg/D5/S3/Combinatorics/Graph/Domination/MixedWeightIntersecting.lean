@@ -22,9 +22,8 @@ private abbrev signature : Signature :=
 
 private def arena : Arena where
   signature := signature
-  Law R := ∀ (k : ℕ), 2 ≤ k → ∀ (c : ℝ) (t : Fin k → ℝ),
-    0 < c → (∀ j : Fin k, 0 < t j) →
-    (∃ j : Fin k, t j < 1) → (∃ j : Fin k, 1 < t j) →
+  Law R := ∀ (k : ℕ) (c : ℝ) (t : Fin k → ℝ),
+    0 ≤ c → (∀ j : Fin k, 0 < t j) → (∃ j : Fin k, t j < 1) →
     ∃ h : (maximalFamilies k).Nonempty,
       independentDomination c t h = mixedValue c t ∧
       ∀ ell : Fin k, ell ∈ low t →
@@ -41,22 +40,17 @@ private def sampleWeights (j : Fin 2) : ℝ := if j = 0 then 1 / 2 else 2
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  have hk : 2 ≤ (2 : ℕ) := le_rfl
-  have hc : (0 : ℝ) < 1 := zero_lt_one
+  have hc : (0 : ℝ) ≤ 1 := zero_le_one
   have ht (j : Fin 2) : 0 < sampleWeights j := by
     unfold sampleWeights
     split <;> norm_num
   have hzero : sampleWeights 0 < 1 := by norm_num [sampleWeights]
-  have hhigh : ∃ j : Fin 2, 1 < sampleWeights j := by
-    refine ⟨1, ?_⟩
-    have hne : (1 : Fin 2) ≠ 0 := by decide
-    norm_num [sampleWeights, hne]
   have hell : (0 : Fin 2) ∈ low sampleWeights := by
     simp [low, ground, hzero]
   obtain ⟨_, _, actualAttains⟩ :=
-    result 2 hk 1 sampleWeights hc ht ⟨0, hzero⟩ hhigh
+    result 2 1 sampleWeights hc ht ⟨0, hzero⟩
   obtain ⟨_, _, rejectedAttains⟩ :=
-    law 2 hk 1 sampleWeights hc ht ⟨0, hzero⟩ hhigh
+    law 2 1 sampleWeights hc ht ⟨0, hzero⟩
   have hweight := (rejectedAttains 0 hell).2
   change familyWeight 1 sampleWeights (minimizingFamily sampleWeights 0) + 1 =
     mixedValue 1 sampleWeights at hweight
@@ -107,10 +101,10 @@ def registration :
       owner := `D5.S3.Combinatorics.Graph.Domination.MixedWeightIntersecting
       name := `D5.S3.Combinatorics.Graph.Domination.MixedWeightIntersecting.claim
       path := #[] }
-    coordinates := #[0, 2, 3]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       -- Enter the minimizing-family weight on the left of the final equality.
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "body", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false

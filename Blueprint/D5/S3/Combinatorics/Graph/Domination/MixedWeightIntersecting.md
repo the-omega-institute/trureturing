@@ -20,7 +20,7 @@ $$\operatorname{MaximalIntersecting}\left(F\right) \Leftrightarrow \left(F \subs
 
 The type family consists of the nonempty proper subsets. Intersecting means any two members meet, including equal members. Maximality is by inclusion within the type family. The Lean ground set is Fin k, relabelled by subtracting one from each original label.
 
-**Definition 1.2 (Positive real weighted independent domination).**
+**Definition 1.2 (Weighted independent domination).**
 
 $$\operatorname{independentDomination}\left(c, t, h\right) = \min_{F \in \operatorname{maximalFamilies}\left(k\right)} \operatorname{familyWeight}\left(c, t, F\right)$$
 
@@ -64,7 +64,7 @@ Compare the product on the low coordinates of a type with the product on their c
 
 **Theorem 1.5 (Exact minimum and attainment for every low tie breaker).**
 
-$$\forall k \in \mathbb{N},\; 2 \le k \Rightarrow \left(\forall c \in \mathbb{R},\; \forall t \in U \to \mathbb{R},\; \left(0 < c \land \left(\left(\forall j \in U,\; 0 < t_{j}\right) \land \left(\left(\exists j \in U,\; t_{j} < 1\right) \land \left(\exists j \in U,\; 1 < t_{j}\right)\right)\right)\right) \Rightarrow \left(\exists h \in \operatorname{Nonempty}\left(\operatorname{maximalFamilies}\left(k\right)\right),\; \operatorname{independentDomination}\left(c, t, h\right) = \operatorname{mixedValue}\left(c, t\right) \land \left(\forall ell \in L,\; \operatorname{MaximalIntersecting}\left(\operatorname{minimizingFamily}\left(t, ell\right)\right) \land \operatorname{familyWeight}\left(c, t, \operatorname{minimizingFamily}\left(t, ell\right)\right) = \operatorname{mixedValue}\left(c, t\right)\right)\right)\right)$$
+$$\forall k \in \mathbb{N},\; \forall c \in \mathbb{R},\; \forall t \in U \to \mathbb{R},\; \left(0 \le c \land \left(\left(\forall j \in U,\; 0 < t_{j}\right) \land \left(\exists j \in U,\; t_{j} < 1\right)\right)\right) \Rightarrow \left(\exists h \in \operatorname{Nonempty}\left(\operatorname{maximalFamilies}\left(k\right)\right),\; \operatorname{independentDomination}\left(c, t, h\right) = \operatorname{mixedValue}\left(c, t\right) \land \left(\forall ell \in L,\; \operatorname{MaximalIntersecting}\left(\operatorname{minimizingFamily}\left(t, ell\right)\right) \land \operatorname{familyWeight}\left(c, t, \operatorname{minimizingFamily}\left(t, ell\right)\right) = \operatorname{mixedValue}\left(c, t\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/MixedWeightIntersecting.result` (`✓ std3`). ∎
 
@@ -78,11 +78,13 @@ $$\forall k \in \mathbb{N},\; 2 \le k \Rightarrow \left(\forall c \in \mathbb{R}
 
 *Commentary.*
 
-Lemma 4.2 of the paper gives one member of each complementary pair of proper types. Adding the full ground set gives a family on the Boolean cube that selects one member of every complementary pair and is closed under taking supersets.
+The theorem covers every natural k, every nonnegative real c, and positive real factors with at least one factor strictly below one. It applies to Problem 7.2 because a positive c is nonnegative and the printed mixed domain supplies a factor below one.
+
+The low coordinate ensures the ground set is nonempty. Maximality and intersection give one member of each complementary pair of proper types, as in Lemma 4.2 of the paper. Adding the full ground set gives a family on the Boolean cube that selects one member of every complementary pair and is closed under taking supersets.
 
 Normalize the product weights on the cube by the product of one plus each factor. Set the factors in H to one to form the base weights. Their products have equality in the lattice log-supermodularity condition. The indicator of the extended family and the product tilt restoring the H factors are increasing, so Mathlib's FKG inequality makes the normalized family weight at the base no larger than at the original factors.
 
-At the base, each pair contributes at least the cheaper product. Summing over all subsets counts each pair twice. Projection to L gives the same multiplicity for every low-coordinate subset, and the multiplicity cancels in the normalization. Restoring the original scale and removing the full set gives the displayed lower bound.
+At the base, each pair contributes at least the cheaper product. Summing over all subsets counts each pair twice. Projection to L gives the same multiplicity for every low-coordinate subset, and the multiplicity cancels in the normalization. Multiplication by the nonnegative c preserves the inequality. Subtracting the weight of the full set gives the displayed lower bound.
 
 On L strict inclusion decreases the product and increases its complementary product. The threshold is therefore increasing and chooses exactly one element of each low-coordinate pair, even in a tie. Its extension to the cube depends only on L, so the sum over H contributes the full product of one plus each H factor. Restricting to proper types gives a maximal intersecting family and attains the bound for every low tie breaker.
 
