@@ -8,7 +8,7 @@ internal sealed class SignedTreeRatioRefutationDocument : IScribeDocumentDefinit
 {
     private const string Owner = "D5/S3/Combinatorics/UnorderedTrees/SignedTreeRatioRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/UnorderedTrees/cho2021enumeration");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/cho2021enumeration");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A decrease from 3 to 7/3 refutes global monotonicity of the signed rooted-tree ratios.",

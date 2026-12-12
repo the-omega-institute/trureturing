@@ -296,9 +296,6 @@ domains:
   TriangleFreeGraphs:
     stratum: S3
     definition: Triangle-free graphs, their maximal extensions, and structural conditions that characterize these classes.
-  UnorderedTrees:
-    stratum: S3
-    definition: Isomorphism classes and enumeration of finite rooted unordered trees and forests, including edge signs and local sign switches.
   VertexAlgebra:
     stratum: S3
     definition: Vertex-algebra structures, including Heisenberg Fock representations and formal fields.

@@ -8,7 +8,7 @@ internal sealed class SignedTreeClassesDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/UnorderedTrees/SignedTreeClasses.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/UnorderedTrees/cho2021enumeration");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/cho2021enumeration");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Bounded signed rooted trees admit recursive unordered codes that preserve vertex count.",

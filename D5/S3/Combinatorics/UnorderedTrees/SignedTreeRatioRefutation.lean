@@ -27,7 +27,6 @@ Cho–Lee–Masuda–Park, arXiv:2106.12788v1, Sections 3 and 4, Lemma 4.3 and Q
 -/
 
 namespace D5.S3.Combinatorics.UnorderedTrees.SignedTreeRatioRefutation
-
 open D5.S3.Combinatorics.UnorderedTrees.ParentTree
 open D5.S3.Combinatorics.UnorderedTrees.SignedTreeClasses (EdgeSigned)
 
@@ -997,5 +996,4 @@ private theorem ratio_decrease : ratio 2 < ratio 1 := by
 theorem result : ¬ claim :=
   fun increasing => (not_le_of_gt ratio_decrease) (increasing (show 1 ≤ 2 by decide))
 end
-
 end D5.S3.Combinatorics.UnorderedTrees.SignedTreeRatioRefutation
