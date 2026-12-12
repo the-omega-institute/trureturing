@@ -341,7 +341,9 @@ private theorem quotient_generates {S : Finset H} (label : V ↪ H)
     have h₂ := congrArg (fun z : ZMod 2 × K => z.2.val) h
     exact Prod.ext h₁ (sub_left_injective h₂)
   have hcard := Nat.card_le_card_of_injective f hf
-  have hV : Nat.card V = 20 := by rw [Nat.card_eq_fintype_card]; decide +kernel
+  have hV : Nat.card V = 20 := by
+    rw [Nat.card_eq_fintype_card]
+    exact FokamSouopBitjokaDesargues.desargues_order
   have h₂ : Nat.card (ZMod 2) = 2 := by rw [Nat.card_eq_fintype_card]; decide
   have h₁₅ : Nat.card R = 15 := by rw [Nat.card_eq_fintype_card]; decide
   rw [Nat.card_prod, hV, h₂] at hcard

@@ -6,6 +6,7 @@
    utility: none
    digest: Compatible matchings in the two Kneser sheets of the Desargues graph. -/
 
+import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesargues
 import D5.S3.Combinatorics.Graph.Kneser.Distance
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
@@ -155,7 +156,8 @@ private theorem missingLeft_card {M : Finset Edge} (hM : M.card = 5)
     have hd : petersen.Adj f.1 f.2 := hedge f hf
     exact (hcross e he f hf hne).1 (hef.symm ▸ hd)
   rw [missingLeft, card_sdiff_of_subset (subset_univ _), card_image_of_injOn hinj, hM]
-  decide
+  have hPair : (univ : Finset Pair).card = 10 := FokamSouopBitjokaDesargues.card_pair
+  omega
 
 /-- The omitted point on a matching edge gives two missing left pairs. -/
 private theorem omitted_point {M : Finset Edge} (hedge : ∀ e ∈ M, petersen.Adj e.1 e.2)
