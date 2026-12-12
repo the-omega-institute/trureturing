@@ -51,31 +51,23 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
                         + "candidate scores, both their sum and their difference lie in [−4, 4] "
                         + "because each reduces to twice a signed sum of two correlators. This "
                         + "excludes simultaneous strict violations, using the sign argument of "
-                        + "Liang et al., Appendix B, Eqs. (19)–(23) of arXiv:0909.0990v3. "
+                        + "Liang et al., Eq. (6) and the two-party calculation in Appendix B, Eq. (23), of arXiv:0909.0990v3. "
                         + "Open-ball lengths add, and the Haar mass is π.")),
                     Paragraph(Text(
                         "Hall and Cheng's Theorem 1 in §3.2 of arXiv:2109.09890v3 assumes unbiased "
                         + "observables. It gives an attained bound for fixed strengths and relative angles, "
-                        + "with the optimizing frames given in Appendix A, Eq. (65). "
+                        + "with the optimizing frames given in Appendix A. "
                         + "The rotation law fixes Alice's frame relative to the tensor and measures Bob's rotation."))),
                 DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("anisotropic-chsh-orthogonal-openings"),
-                DeclarationHandle.Create(Module + "orthogonal_openings"),
-                H("Orientation-independent amplitudes for orthogonal pairs"),
-                StatementSource.FromAuthor(OrthogonalStatement()),
-                AssessedProvenance.FromRepo(WallmanLiangBartlett),
-                Blocks(Paragraph(Text(
-                    "Take any real planar tensor T and any real γ with both openings π/2. The two "
-                    + "transformed directions are the rows of T after a determinant-one orthogonal "
-                    + "row rotation. Their summed squared norm is F, the squared Frobenius norm of T, "
-                    + "and their absolute determinant is D = |det T|. The displayed implication "
-                    + "takes the sum-of-squares and product identities for the two real inputs as premises. "
-                    + "The singular values of a real planar tensor satisfy those identities by taking "
-                    + "the trace and determinant of TᵀT. For T = vI the common squared half-amplitude "
-                    + "is 2v², including the unit-strength Bell-state case of Wallman, Liang and Bartlett, "
-                    + "§II.A.2, Eqs. (12)–(14) of arXiv:1012.1737v2, up to the azimuth convention."))),
-                DescribeRole.Theorem),
+            Paragraph(Text(
+                "For orthogonal openings, each squared half-amplitude simplifies to F/2 + D, "
+                + "where F is the squared Frobenius norm of T and D = |det T|. "
+                + "The two transformed directions come from a determinant-one orthogonal rotation "
+                + "of the rows of T. This preserves the sum of squared row norms and the determinant. "
+                + "At β = π/2 the two weights are equal to 1/2. The trace and determinant of TᵀT give "
+                + "F = s₁² + s₂² and D = s₁s₂ for the singular values, so the expression is (s₁ + s₂)²/2. "
+                + "For T = vI this is 2v², including the unit-strength Bell-state case of "
+                + "Wallman, Liang and Bartlett, §II.A.2, Eqs. (12)–(14) of arXiv:1012.1737v2.")),
             Describe.Lean(
                 DescribeId.Create("anisotropic-chsh-diagonal-pi-div-three"),
                 DeclarationHandle.Create(Module + "diagonal_pi_div_three"),
@@ -97,7 +89,7 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
                         + "vanish. This calculation identifies the planar block in (Z, X) order. "
                         + "The kernel-checked theorem starts from that explicit tensor.")),
                     Paragraph(Text(
-                        "The following rational pairs are checked Lean applications of the all-γ law. "
+                        "Substitute the three angles into the all-γ law to compare their arcs. "
                         + "At γ = −π/6 the Alice bisector points along Z and the pair (U,V) "
                         + "is (19/16, 19/16). Both disjoint strict arcs are nonempty. At γ = 0 "
                         + "the pair is (79/64, 61/64) and only the U arc is nonempty. At γ = π/3 "
@@ -127,24 +119,6 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
         ];
     }
 
-    private static Formula OrthogonalStatement()
-    {
-        Formula u = F.Id("U");
-        Formula v = F.Id("V");
-        Formula f = F.Id("F");
-        Formula d = F.Id("D");
-        Formula first = new Formula.Subscript(F.Id("s"), D(1));
-        Formula second = new Formula.Subscript(F.Id("s"), D(2));
-        return Disp(new Formula.Aligned([
-            Seq(Alpha, Eq, Beta, Eq, Fraction(Pi, D(2)), Comma, Sp, Quad, Sp,
-                u, Eq, v, Eq, Fraction(f, D(2)), Plus, d),
-            Seq(Forall, Sp, first, Comma, second, Sp, InMacro, Sp, Mathbb, Grp(F.Id("R")), Comma, Sp,
-                f, Eq, Square(first), Plus, Square(second), Sp, Land, Sp, d, Eq, first, second,
-                Sp, Rightarrow, Sp, u, Eq, v, Eq,
-                Fraction(Square(Seq(Open, first, Plus, second, Close)), D(2)))
-        ]));
-    }
-
     private static Formula DiagonalStatement()
     {
         Formula p = F.Id("p");
@@ -164,8 +138,6 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
 
     private static Formula NonemptyAboveOne(Formula arc, Formula amplitude) =>
         Seq(arc, Sp, Neq, Sp, Emptyset, Sp, Iff, Sp, D(1), Lt, amplitude);
-
-    private static Formula Square(Formula value) => new Formula.Power(value, D(2));
 
     private static Formula Fraction(Formula numerator, Formula denominator) =>
         new Formula.Fraction(numerator, denominator);

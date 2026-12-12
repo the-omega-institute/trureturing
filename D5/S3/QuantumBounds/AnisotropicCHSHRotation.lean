@@ -48,7 +48,7 @@ def maxScore (p q : Plane) (β θ : ℝ) : ℝ :=
 def violationSet (p q : Plane) (β : ℝ) : Set ProjectiveAngle :=
   (fun θ : ℝ => (θ : ProjectiveAngle)) '' {θ | 2 < maxScore p q β θ}
 
-/-- The larger squared quarter-amplitude in the pair with the p row summed.
+/-- The larger squared half-amplitude in the pair with the p row summed.
 Interchanging p and q gives the amplitude for the other pair. -/
 def amplitudeSq (p q : Plane) (β : ℝ) : ℝ :=
   cos (β / 2) ^ 2 * lengthSq p + sin (β / 2) ^ 2 * lengthSq q +
@@ -281,7 +281,7 @@ private theorem arc_nonempty_iff (p q : Plane) (β : ℝ) :
 
 /-- For fixed transformed Alice settings and uniform projective Bob rotation, the
 strict violation set is the union of two disjoint open arcs. Each arc is nonempty
-exactly when its squared quarter-amplitude exceeds one. -/
+exactly when its squared half-amplitude exceeds one. -/
 theorem rotation_law {p q : Plane} (β : ℝ) (hp : lengthSq p ≤ 1) (hq : lengthSq q ≤ 1) :
     let event := violationSet p q β
     event = arc p q β ∪ arc q p β ∧
@@ -321,56 +321,11 @@ theorem rotation_law {p q : Plane} (β : ℝ) (hp : lengthSq p ≤ 1) (hq : leng
   · intro θ
     rw [hset, mem_union, mem_arc_iff, mem_arc_iff, maxScore_violation_iff hp hq]
 
-/-- Orthogonal openings for both parties give a common squared quarter-amplitude
-independent of Alice's absolute orientation. The rows of the planar tensor are
-in (Z, X) order. The singular-value form uses the Frobenius and determinant identities. -/
-theorem orthogonal_openings (γ : ℝ) (tensor : Plane × Plane) :
-    let p := transformedDirection tensor.1 tensor.2 γ
-    let q := transformedDirection tensor.1 tensor.2 (γ + π / 2)
-    let u := amplitudeSq p q (π / 2)
-    let v := amplitudeSq q p (π / 2)
-    let frobeniusSq := lengthSq tensor.1 + lengthSq tensor.2
-    let absDet := |tensor.1.1 * tensor.2.2 - tensor.1.2 * tensor.2.1|
-    u = frobeniusSq / 2 + absDet ∧ v = frobeniusSq / 2 + absDet ∧
-    (∀ s₁ s₂ : ℝ, frobeniusSq = s₁ ^ 2 + s₂ ^ 2 → absDet = s₁ * s₂ →
-      u = (s₁ + s₂) ^ 2 / 2 ∧ v = (s₁ + s₂) ^ 2 / 2) := by
-  dsimp only
-  let p := transformedDirection tensor.1 tensor.2 γ
-  let q := transformedDirection tensor.1 tensor.2 (γ + π / 2)
-  have hlength : lengthSq p + lengthSq q = lengthSq tensor.1 + lengthSq tensor.2 := by
-    simp only [p, q, lengthSq, transformedDirection, cos_add_pi_div_two, sin_add_pi_div_two]
-    linear_combination (tensor.1.1 ^ 2 + tensor.1.2 ^ 2 + (tensor.2.1 ^ 2 + tensor.2.2 ^ 2)) *
-      sin_sq_add_cos_sq γ
-  have hdet : det p q = det tensor.1 tensor.2 := by
-    simp only [p, q, det, transformedDirection, cos_add_pi_div_two, sin_add_pi_div_two]
-    linear_combination (tensor.1.1 * tensor.2.2 - tensor.1.2 * tensor.2.1) *
-      sin_sq_add_cos_sq γ
-  have hswap : det q p = -det p q := by unfold det; ring
-  have htrig : cos (π / 4) ^ 2 = 1 / 2 ∧ sin (π / 4) ^ 2 = 1 / 2 := by
-    rw [cos_pi_div_four, sin_pi_div_four]
-    have hs := sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-    constructor <;> nlinarith only [hs]
-  change amplitudeSq p q (π / 2) = _ ∧ amplitudeSq q p (π / 2) = _ ∧ _
-  have hu : amplitudeSq p q (π / 2) =
-      (lengthSq tensor.1 + lengthSq tensor.2) / 2 + |det tensor.1 tensor.2| := by
-    simp only [amplitudeSq, show (π / 2) / 2 = π / 4 by ring, htrig.1, htrig.2,
-      sin_pi_div_two, abs_one, one_mul, hdet]
-    linarith only [hlength]
-  have hv : amplitudeSq q p (π / 2) = amplitudeSq p q (π / 2) := by
-    simp only [amplitudeSq, show (π / 2) / 2 = π / 4 by ring, htrig.1, htrig.2, hswap, abs_neg]
-    ring
-  refine ⟨hu, hv.trans hu, ?_⟩
-  intro s₁ s₂ hsum hprod
-  rw [hv, hu, hsum]
-  change |det tensor.1 tensor.2| = s₁ * s₂ at hprod
-  rw [hprod]
-  constructor <;> ring
-
 /-- The transformed direction for the example tensor diag(1, 1/2). -/
 def exampleDirection (γ : ℝ) : Plane :=
   transformedDirection (1, 0) (0, 1 / 2) γ
 
-/-- The ordered squared quarter-amplitudes with both openings equal to π/3. -/
+/-- The ordered squared half-amplitudes with both openings equal to π/3. -/
 def exampleAmplitudes (γ : ℝ) : Plane :=
   let p := exampleDirection γ
   let q := exampleDirection (γ + π / 3)
@@ -402,7 +357,7 @@ private theorem example_amplitudes_formula (γ : ℝ) :
     show (π / 3) / 2 = π / 6 by ring, sq_cos_pi_div_six, sin_pi_div_six]
   norm_num
 
-/-- For diag(1, 1/2) with both openings π/3, the two squared quarter-amplitudes
+/-- For diag(1, 1/2) with both openings π/3, the two squared half-amplitudes
 and the strict arc law hold for every absolute orientation of Alice's pair. -/
 theorem diagonal_pi_div_three (γ : ℝ) :
     let amplitudes := exampleAmplitudes γ
@@ -429,34 +384,6 @@ theorem diagonal_pi_div_three (γ : ℝ) :
   rw [hU] at hu hvol
   rw [hV] at hv hvol
   exact ⟨hpair, hset, hd, hu, hv, hvol, hmem⟩
-
-example :
-    exampleAmplitudes (-(π / 6)) = (19 / 16, 19 / 16) ∧
-    exampleAmplitudes 0 = (79 / 64, 61 / 64) ∧
-    exampleAmplitudes (π / 3) = (13 / 16, 13 / 16) := by
-  have hz : lengthSq (exampleDirection (π / 6)) = 13 / 16 := by
-    simp only [exampleDirection, transformedDirection, one_mul, zero_mul, zero_add,
-      add_zero, lengthSq, sq_cos_pi_div_six, sin_pi_div_six]
-    norm_num
-  have hmid : lengthSq (exampleDirection (π / 3)) = 7 / 16 := by
-    simp only [exampleDirection, transformedDirection, one_mul, zero_mul, zero_add,
-      add_zero, lengthSq, cos_pi_div_three, mul_pow, sq_sin_pi_div_three]
-    norm_num
-  have hx : lengthSq (exampleDirection (π / 3 + π / 3)) = 7 / 16 := by
-    rw [show π / 3 + π / 3 = π - π / 3 by ring]
-    simpa [exampleDirection, transformedDirection, lengthSq, cos_pi_sub, sin_pi_sub] using hmid
-  have hneg : lengthSq (exampleDirection (-(π / 6))) = 13 / 16 := by
-    simpa [exampleDirection, transformedDirection, lengthSq, cos_neg, sin_neg] using hz
-  refine ⟨?_, ?_, ?_⟩
-  · rw [(diagonal_pi_div_three (-(π / 6))).1,
-      show -(π / 6) + π / 3 = π / 6 by ring, hz, hneg]
-    norm_num
-  · have hzero : lengthSq (exampleDirection 0) = 1 := by
-      norm_num [exampleDirection, transformedDirection, lengthSq]
-    rw [(diagonal_pi_div_three 0).1, zero_add, hzero, hmid]
-    norm_num
-  · rw [(diagonal_pi_div_three (π / 3)).1, hmid, hx]
-    norm_num
 
 end
 

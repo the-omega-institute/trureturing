@@ -12,4 +12,4 @@ license: citation-only
 triage: anchor
 ---
 
-In §3.2, Theorem 1 and Eqs. (11)–(15) fix the two relative angles and four measurement strengths and assume all four observables are unbiased. Appendix A, Eq. (65), gives the orthogonal transformations that attain the bound. The rotation law conditions on Alice's frame and integrates over Bob's angle at the prescribed Bob opening.
+In §3.2, Theorem 1 and Eqs. (11)–(15) fix the two relative angles and four measurement strengths and assume all four observables are unbiased. Appendix A gives the orthogonal transformations that attain the bound. The rotation law conditions on Alice's frame and integrates over Bob's angle at the prescribed Bob opening.
