@@ -307,4 +307,11 @@ theorem cauchy_corner_thin_leading (r : ℝ) (J : Set ℝ) (θ : ℝ)
   rw [mul_comm (r / _), ← mul_div_assoc]
   exact habs
 
+namespace Rows
+
+export CauchyCornerThin (rowConstant rowCoordinate inputFactor rowConstant_norm
+  rowCoordinate_norm inputFactor_norm multiplier_norm denom_zero_row_norm rankOneTrace_ae)
+
+end Rows
+
 end D5.S3.Analytic.Fourier.CauchyCornerThin
