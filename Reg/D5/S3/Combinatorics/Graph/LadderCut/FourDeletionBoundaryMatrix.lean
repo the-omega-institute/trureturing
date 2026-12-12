@@ -124,7 +124,8 @@ private theorem erasedCoefficients_rejected : ¬ matrixArena.Law erasedCoefficie
   have hz := h full ⊥ (row 0) tetrahedron
   have he := projectedBoundaryMatrix_apply full ⊥ (row 0) tetrahedron
   have hs := projectedBoundaryMatrix_deleted full ⊥ tetrahedron 0 (row 0) rfl
-  exact Int.one_ne_zero (by simpa [erasedCoefficients, realize] using (hs.symm.trans he).trans hz.symm)
+  exact Int.one_ne_zero (by
+    simpa [erasedCoefficients, realize] using (hs.symm.trans he).trans hz.symm)
 
 private theorem coefficients_vary : ObservationalDependence MatrixSignature coefficients := by
   rintro ⟨⟩
@@ -135,11 +136,13 @@ private theorem coefficients_vary : ObservationalDependence MatrixSignature coef
     projectedBoundaryMatrix_deleted full ⊥ tetrahedron 1 (row 1) rfl]
   decide
 
-noncomputable def matrixEvidence : Registration matrixArena (type_of% @projectedBoundaryMatrix_apply) where
+noncomputable def matrixEvidence :
+    Registration matrixArena (type_of% @projectedBoundaryMatrix_apply) where
   actual := coefficients
   bridge := Iff.rfl
   variation := ⟨@projectedBoundaryMatrix_apply, erasedCoefficients, erasedCoefficients_rejected⟩
-  sensitivity := sensitivity matrixArena.Law coefficients erasedCoefficients erasedCoefficients_rejected
+  sensitivity :=
+    sensitivity matrixArena.Law coefficients erasedCoefficients erasedCoefficients_rejected
   dependence := coefficients_vary
 
 noncomputable def matrixRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
