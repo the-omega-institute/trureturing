@@ -37,14 +37,16 @@ def prepare_native_portion(out, row, plan):
     shutil.copyfile(source/'delta.tar.zst',packed)
     (dest/'checkpoint.json').write_text(json.dumps(old))
     start=monotonic()
-    imports=['D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingLowGapComparison', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapDerivative']
+    imports=['D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateLow', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateMiddle', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateWide', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingLowGapComparison', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapDerivative']
     assert targets[949]=='Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapCurvature'
     def local_imports(module):
         from pathlib import Path
         text=Path(module.replace('.','/')+'.lean').read_text()
         return [l.split()[1] for l in text.splitlines() if l.startswith('import D5.')]
     assert local_imports(targets[949])==[targets[949][4:]]
-    assert local_imports(targets[949][4:])==imports
+    assert local_imports(targets[949][4:])==imports[4:]
+    assert local_imports(imports[4])==imports[1:4]
+    assert local_imports(imports[1])==[imports[0]]
     offset=0
     assert old.get('completed_imports',[])==imports[:offset]
     completed=imports[:offset]
@@ -83,7 +85,13 @@ def prepare_native_portion(out, row, plan):
                     found = {p[0] for p in procs if len(p)==4 and p[1] in children} - children
                     if not found: break
                     children.update(found)
-                record_timing('timeout', processes=[p for p in procs if p and p[0] in children])
+                import re
+                names=[]
+                for entry in procs:
+                    if entry and entry[0] in children and entry[-1].endswith('/lean'):
+                        argv=subprocess.run(['ps','-p',entry[0],'-o','args='],capture_output=True,text=True)
+                        names.extend(re.findall(r'(?:D5|Reg|Mathlib)/[A-Za-z0-9_/]+[.]lean',argv.stdout))
+                record_timing('timeout', processes=[p for p in procs if p and p[0] in children],lean_files=names)
                 try:
                     os.killpg(child.pid, signal.SIGTERM)
                     child.wait(timeout=30)
