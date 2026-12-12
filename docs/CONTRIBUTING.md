@@ -510,6 +510,14 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
+### Test the Configuration project
+
+Run the installed Configuration tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
+```
+
 Use `make help` for host commands and `make tools-help` for the pinned tools
 command reference. The reference lists commands for a checkout of the tools
 repository. Choose focused checks while editing:
@@ -522,7 +530,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests` or `StrataLint.Engineering.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests` or `StrataLint.Configuration.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
