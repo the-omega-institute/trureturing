@@ -51,7 +51,7 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
                         + "candidate scores, both their sum and their difference lie in [−4, 4] "
                         + "because each reduces to twice a signed sum of two correlators. This "
                         + "excludes simultaneous strict violations, using the sign argument of "
-                        + "Liang et al., Eq. (6) and the two-party calculation in Appendix B, Eq. (23), of arXiv:0909.0990v3. "
+                        + "Liang et al., Eq. (6) and the two-party calculation in Supplementary Materials §I.2, Eq. (23), of arXiv:0909.0990v3. "
                         + "Open-ball lengths add, and the Haar mass is π.")),
                     Paragraph(Text(
                         "Hall and Cheng's Theorem 1 in §3.2 of arXiv:2109.09890v3 assumes unbiased "
