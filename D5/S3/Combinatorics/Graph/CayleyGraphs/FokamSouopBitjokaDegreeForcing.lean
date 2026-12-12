@@ -23,6 +23,7 @@ relations. Unbounded extensions are detected by the infinite passing quotients.
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDegreeForcing
 
 open SimpleGraph
+open scoped DirectSum
 open FokamSouopBitjokaPrescribedOrders (Arc)
 
 universe u
@@ -114,13 +115,27 @@ private theorem map_walkSum {A : Type*} [AddCommGroup A]
 
 end Pattern
 
+/-- A finite host has exact degree `d` when each neighborhood has `d` vertices. -/
+def ExactDegree {A : Type*} [AddCommGroup A] (S : Finset A) (d : ℕ) : Prop :=
+  ∀ a, Nat.card ((addCayley (S : Set A)).neighborSet a) = d
+
+private theorem exactDegree_iff_card {A : Type*} [AddCommGroup A] [Finite A]
+    (S : Finset A) (hzero : 0 ∉ S) (hneg : ∀ s ∈ S, -s ∈ S) :
+    ExactDegree S d ↔ S.card = d := by
+  classical
+  let : Fintype A := Fintype.ofFinite A
+  have degree (a : A) : Nat.card ((addCayley (S : Set A)).neighborSet a) = S.card := by
+    rw [Nat.card_eq_fintype_card, card_neighborSet_eq_degree]
+    exact CayleyGridDegree.cayley_regular S hzero hneg a
+  exact ⟨fun h => (degree 0).symm.trans (h 0), fun h a => (degree a).trans h⟩
+
 /-- A finite connected extension of the given order bound inside a literal finite
 abelian Cayley host, with a symmetric connection set of cardinality exactly `d`. -/
 def HasExtension (F : SimpleGraph V) (d N : ℕ) : Prop :=
   ∃ (W : Type) (_ : Finite W) (G : SimpleGraph W) (_ : G.Connected),
     N ≤ Nat.card W ∧ Nonempty (F ↪g G) ∧
     ∃ (A : Type) (_ : AddCommGroup A) (_ : Finite A) (S : Finset A),
-      0 ∉ S ∧ (∀ s ∈ S, -s ∈ S) ∧ S.card = d ∧
+      0 ∉ S ∧ (∀ s ∈ S, -s ∈ S) ∧ ExactDegree S d ∧
       Nonempty (G ↪g addCayley (S : Set A))
 
 /-- Orders of connected finite extensions in degree-`d` hosts are unbounded. -/
@@ -129,7 +144,8 @@ def Unbounded (F : SimpleGraph V) (d : ℕ) : Prop := ∀ N, HasExtension F d N
 private theorem pattern_of_extension {N : ℕ} (h : HasExtension F d N) :
     ∃ p : Pattern F d, p.Passes ∧ (Finite p.Quotient → N ≤ Nat.card p.Quotient) := by
   classical
-  obtain ⟨W, _, G, hG, hN, ⟨ι⟩, A, _, _, S, hzero, hneg, hcard, ⟨e⟩⟩ := h
+  obtain ⟨W, _, G, hG, hN, ⟨ι⟩, A, _, _, S, hzero, hneg, hdegree, ⟨e⟩⟩ := h
+  have hcard := (exactDegree_iff_card S hzero hneg).mp hdegree
   let s : Fin d ≃ S := (Fintype.equivFinOfCardEq (Fintype.card_coe S |>.trans hcard)).symm
   let g (i : Fin d) : A := s i
   have hgMem (i) : g i ∈ S := (s i).property
@@ -225,6 +241,367 @@ theorem unbounded_requires_infinite [Finite V] (h : Unbounded F d) :
     Finset.le_sup (f := fun p : Pattern F d => Nat.card p.Quotient) (Finset.mem_univ p)
   exact (Nat.not_succ_le_self cap) ((hbound hfinite).trans hle)
 
-#print axioms unbounded_requires_infinite
+/-- Reduce all free coordinates modulo one sufficiently large integer, keeping the
+finite torsion factor. The same quotient preserves every specified nonzero element. -/
+private theorem finite_separation {Q : Type} [AddCommGroup Q] [AddGroup.FG Q] [Infinite Q]
+    (E : Finset Q) (N : ℕ) :
+    ∃ (K : Type) (_ : AddCommGroup K) (_ : Finite K) (f : Q →+ K),
+      Function.Surjective f ∧ N ≤ Nat.card K ∧ ∀ x ∈ E, x ≠ 0 → f x ≠ 0 := by
+  classical
+  obtain ⟨r, I, _, prime, hprime, exponent, ⟨decomp⟩⟩ :=
+    AddCommGroup.equiv_free_prod_directSum_zmod Q
+  let T := ⨁ i : I, ZMod (prime i ^ exponent i)
+  let instPower : (i : I) → NeZero (prime i ^ exponent i) :=
+    fun i => ⟨pow_ne_zero _ (hprime i).ne_zero⟩
+  have hT : Finite T := Finite.of_equiv _ DFinsupp.equivFunOnFintype.symm
+  have hr : 0 < r := by
+    by_contra! hn
+    obtain rfl : r = 0 := Nat.eq_zero_of_le_zero hn
+    have : Finite (Fin 0 →₀ ℤ) := Finite.of_equiv _ Finsupp.equivFunOnFinite.symm
+    exact (not_infinite_iff_finite.mpr (Finite.of_equiv _ decomp.symm.toEquiv)) inferInstance
+  let weight (x : Q) := Finset.univ.sup (fun i : Fin r => ((decomp x).1 i).natAbs)
+  let m := N + E.sup weight + 1
+  let : NeZero m := ⟨by simp [m]⟩
+  let reduce : ((Fin r →₀ ℤ) × T) →+ ((Fin r → ZMod m) × T) :=
+    { toFun := fun x => (fun i => (x.1 i : ZMod m), x.2)
+      map_zero' := by ext i <;> simp
+      map_add' := by intro x y; ext i <;> simp }
+  let K := (Fin r → ZMod m) × T
+  let f : Q →+ K := reduce.comp decomp.toAddMonoidHom
+  refine ⟨K, inferInstance, inferInstance, f, ?_, ?_, ?_⟩
+  · change Function.Surjective (fun x => reduce (decomp x))
+    refine Function.Surjective.comp (show Function.Surjective reduce from ?_) decomp.surjective
+    rintro ⟨z, t⟩
+    choose a ha using fun i => ZMod.intCast_surjective (z i)
+    refine ⟨(Finsupp.equivFunOnFinite.symm a, t), Prod.ext ?_ rfl⟩
+    funext i
+    exact ha i
+  · let embed (z : ZMod m) : K := (fun _ => z, 0)
+    have hinj : Function.Injective embed := fun _ _ he =>
+      congrFun (congrArg Prod.fst he) ⟨0, hr⟩
+    have hcard := Nat.card_le_card_of_injective embed hinj
+    rw [Nat.card_eq_fintype_card, ZMod.card] at hcard
+    exact (show N ≤ m by dsimp [m]; omega).trans hcard
+  · intro x hx hn hfx
+    apply hn
+    apply decomp.injective
+    have hfree (i : Fin r) : (decomp x).1 i = 0 := by
+      have hmod : ((decomp x).1 i : ZMod m) = 0 := congrFun (congrArg Prod.fst hfx) i
+      apply Int.eq_zero_of_dvd_of_natAbs_lt_natAbs
+        ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hmod)
+      rw [Int.natAbs_natCast]
+      have hi : ((decomp x).1 i).natAbs ≤ weight x :=
+        Finset.le_sup (f := fun i : Fin r => ((decomp x).1 i).natAbs) (Finset.mem_univ i)
+      have hE := Finset.le_sup (f := weight) hx
+      dsimp [m]
+      omega
+    rw [map_zero]
+    refine Prod.ext (Finsupp.ext hfree) ?_
+    exact congrArg (fun y : K => y.2) hfx
+
+/-- Translate components one at a time. A prescribed difference between a vertex
+already placed and a vertex of the new component forbids one translation. -/
+private theorem component_translations {C A : Type*} [Finite V] [Finite C]
+    [AddCommGroup A] [Infinite A] (component : V → C) (label : V → A)
+    (S : Finset A) (hsym : ∀ a ∈ S, -a ∈ S) :
+    ∃ t : C → A, ∀ v w, component v ≠ component w →
+      (label w + t (component w)) - (label v + t (component v)) ∉ S := by
+  classical
+  let : Fintype V := Fintype.ofFinite V
+  let : Fintype C := Fintype.ofFinite C
+  suffices h : ∀ s : Finset C, ∃ t : C → A, ∀ v w, component v ∈ s →
+      component w ∈ s → component v ≠ component w →
+      (label w + t (component w)) - (label v + t (component v)) ∉ S by
+    obtain ⟨t, ht⟩ := h Finset.univ
+    exact ⟨t, fun v w => ht v w (Finset.mem_univ _) (Finset.mem_univ _)⟩
+  intro s
+  induction s using Finset.induction_on with
+  | empty => exact ⟨0, by simp⟩
+  | @insert c s hcs ih =>
+    obtain ⟨t, ht⟩ := ih
+    let forbidden (x : V × V × A) := label x.1 + t (component x.1) - label x.2.1 + x.2.2
+    let obstacles := (Finset.univ ×ˢ (Finset.univ ×ˢ S)).image forbidden
+    obtain ⟨a, ha⟩ := Infinite.exists_notMem_finset obstacles
+    let t' := Function.update t c a
+    have hnew {v w : V} (hv : component v ≠ c) (hw : component w = c) :
+        (label w + t' (component w)) - (label v + t' (component v)) ∉ S := by
+      intro h
+      rw [show t' (component v) = t (component v) by simp [t', hv],
+        show t' (component w) = a by simp [t', hw]] at h
+      apply ha
+      refine Finset.mem_image.mpr ⟨(v, w, label w + a - (label v + t (component v))), ?_, ?_⟩
+      · exact Finset.mem_product.mpr ⟨Finset.mem_univ _,
+          Finset.mem_product.mpr ⟨Finset.mem_univ _, h⟩⟩
+      · dsimp [forbidden]
+        abel
+    refine ⟨t', fun v w hv hw hne => ?_⟩
+    rcases Finset.mem_insert.mp hv with hv | hv
+    · intro h
+      apply hnew (v := w) (w := v) (fun he => hne (hv.trans he.symm)) hv
+      simpa only [neg_sub] using hsym _ h
+    · rcases Finset.mem_insert.mp hw with hw | hw
+      · exact hnew (fun he => hcs (he ▸ hv)) hw
+      · have hv' : component v ≠ c := fun he => hcs (he ▸ hv)
+        have hw' : component w ≠ c := fun he => hcs (he ▸ hw)
+        simpa only [t', Function.update_of_ne hv', Function.update_of_ne hw'] using ht v w hv hw hne
+
+private theorem Pattern.slot_inverse (p : Pattern F d) (i : Fin d) :
+    p.slot (p.inverse i) = -p.slot i := by
+  have h := (Submodule.Quotient.mk_eq_zero p.relations).mpr
+    (Submodule.subset_span (R := ℤ) (Or.inl ⟨i, rfl⟩) : p.inverseRelation i ∈ p.relations)
+  change p.relations.mkQ (slotBasis d i + slotBasis d (p.inverse i)) = 0 at h
+  rw [map_add] at h
+  exact eq_neg_of_add_eq_zero_right h
+
+private theorem Pattern.label_edge (p : Pattern F d) (a : Arc F) :
+    p.label a.1.2 - p.label a.1.1 = p.slot (p.color a) := by
+  have h := (Submodule.Quotient.mk_eq_zero p.relations).mpr
+    (Submodule.subset_span (R := ℤ) (Or.inr ⟨a, rfl⟩) : p.edgeRelation a ∈ p.relations)
+  change p.relations.mkQ (_ - _ - _) = 0 at h
+  rw [map_sub, map_sub] at h
+  exact sub_eq_zero.mp h
+
+private theorem Pattern.slot_images_generate (p : Pattern F d) {K : Type*} [AddCommGroup K]
+    (f : p.Quotient →+ K) (hf : Function.Surjective f) :
+    AddSubgroup.closure (Set.range (fun i => f (p.slot i))) = ⊤ := by
+  let h := f.toIntLinearMap.comp p.relations.mkQ
+  have hsurj : Function.Surjective h := hf.comp p.relations.mkQ_surjective
+  have hspan : Submodule.span ℤ (Set.range (fun i => f (p.slot i))) = ⊤ := by
+    change Submodule.span ℤ (Set.range (h ∘ slotBasis d)) = ⊤
+    rw [Set.range_comp, ← Submodule.map_span, (slotBasis d).span_eq,
+      Submodule.map_top, LinearMap.range_eq_top.mpr hsurj]
+  simpa only [Submodule.span_int_eq_addSubgroupClosure, Submodule.top_toAddSubgroup]
+    using congrArg Submodule.toAddSubgroup hspan
+
+private theorem connected_of_generators {A : Type*} [AddCommGroup A]
+    (S : Finset A) (hzero : 0 ∉ S) (hneg : ∀ s ∈ S, -s ∈ S)
+    (hgen : AddSubgroup.closure (S : Set A) = ⊤) : (addCayley (S : Set A)).Connected := by
+  let G := addCayley (S : Set A)
+  change G.Connected
+  let shift (x : A) : G →g G :=
+    { toFun := fun y => y + x
+      map_rel' := by
+        intro v w h
+        change (addCayley (S : Set A)).Adj (v + x) (w + x)
+        apply (CayleySquare.cayley_adj_iff _ hzero hneg _ _).mpr
+        rwa [add_sub_add_right_eq_sub, ← CayleySquare.cayley_adj_iff _ hzero hneg] }
+  rw [connected_iff_exists_forall_reachable]
+  refine ⟨0, fun x => ?_⟩
+  have hx : x ∈ AddSubgroup.closure (S : Set A) := by rw [hgen]; trivial
+  induction hx using AddSubgroup.closure_induction with
+  | mem y hy =>
+    apply Adj.reachable
+    exact (CayleySquare.cayley_adj_iff _ hzero hneg _ _).mpr (by simpa using hy)
+  | zero => exact Reachable.refl _
+  | add y z _ _ hy hz =>
+    exact hy.trans (by simpa [shift, add_comm] using hz.map (shift y))
+  | neg y _ hy =>
+    exact (by simpa [shift] using (hy.map (shift (-y))).symm)
+
+private theorem extension_of_infinite [Finite V] (p : Pattern F d) (hp : p.Passes)
+    [Infinite p.Quotient] (N : ℕ) : HasExtension F d N := by
+  classical
+  let : Fintype V := Fintype.ofFinite V
+  let : AddGroup.FG p.Quotient := Module.Finite.iff_addGroup_fg.mp inferInstance
+  let slots := Finset.univ.image p.slot
+  have memSlots (x : p.Quotient) : x ∈ slots ↔ ∃ i, p.slot i = x := by simp [slots]
+  have symmSlots : ∀ x ∈ slots, -x ∈ slots := by
+    intro x hx
+    obtain ⟨i, rfl⟩ := (memSlots x).mp hx
+    exact (memSlots _).mpr ⟨p.inverse i, p.slot_inverse i⟩
+  let forbidden := insert 0 slots
+  have hsymm : ∀ x ∈ forbidden, -x ∈ forbidden := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · simp [forbidden]
+    · exact Finset.mem_insert_of_mem (symmSlots _ hx)
+  obtain ⟨t, ht⟩ := component_translations F.connectedComponentMk p.label forbidden hsymm
+  let x (v : V) := p.label v + t (F.connectedComponentMk v)
+  have same {v w : V} (h : F.Reachable v w) :
+      x w - x v = p.label w - p.label v := by
+    dsimp [x]
+    rw [ConnectedComponent.sound h, add_sub_add_right_eq_sub]
+  have hsep {v w : V} (hv : v ≠ w) : x w - x v ≠ 0 := by
+    by_cases hr : F.Reachable v w
+    · rw [same hr, sub_ne_zero]
+      exact fun h => hv (hp.label_injective hr h.symm)
+    · intro h
+      exact ht v w (mt ConnectedComponent.exact hr) (h.symm ▸ Finset.mem_insert_self 0 slots)
+  have hnon {v w : V} (hne : v ≠ w) (hna : ¬ F.Adj v w) (i : Fin d) :
+      x w - x v - p.slot i ≠ 0 := by
+    rw [sub_ne_zero]
+    by_cases hr : F.Reachable v w
+    · rw [same hr]
+      exact hp.nonedge hr hne hna i
+    · intro h
+      exact ht v w (mt ConnectedComponent.exact hr)
+        (h.symm ▸ Finset.mem_insert_of_mem ((memSlots _).mpr ⟨i, rfl⟩))
+  let E := slots ∪
+      (Finset.univ : Finset (Fin d × Fin d)).image (fun (i, j) => p.slot j - p.slot i) ∪
+      (Finset.univ : Finset (V × V)).image (fun (v, w) => x w - x v) ∪
+      (Finset.univ : Finset (V × V × Fin d)).image (fun (v, w, i) => x w - x v - p.slot i)
+  obtain ⟨K, _, _, f, hf, hN, hE⟩ := finite_separation E N
+  let g (i : Fin d) := f (p.slot i)
+  let y (v : V) := f (x v)
+  have g_ne (i) : g i ≠ 0 :=
+    hE _ (by simp only [E, Finset.mem_union]; exact Or.inl (Or.inl (Or.inl
+      ((memSlots _).mpr ⟨i, rfl⟩)))) (hp.slot_ne_zero i)
+  have g_inj : Function.Injective g := by
+    intro i j he
+    by_contra hn
+    have hd := hE (p.slot j - p.slot i) (by
+      simp only [E, Finset.mem_union]
+      exact Or.inl (Or.inl (Or.inr (Finset.mem_image.mpr ⟨(i, j), Finset.mem_univ _, rfl⟩))))
+      (sub_ne_zero.mpr (fun h => hn (hp.slot_injective h.symm)))
+    exact hd (by rw [map_sub]; exact sub_eq_zero.mpr he.symm)
+  have y_inj : Function.Injective y := by
+    intro v w he
+    by_contra hn
+    have hd := hE (x w - x v) (by
+      simp only [E, Finset.mem_union]
+      exact Or.inl (Or.inr (Finset.mem_image.mpr ⟨(v, w), Finset.mem_univ _, rfl⟩)))
+      (hsep hn)
+    exact hd (by rw [map_sub]; exact sub_eq_zero.mpr he.symm)
+  let S := Finset.univ.image g
+  have memS (a : K) : a ∈ S ↔ ∃ i, g i = a := by simp [S]
+  have hzero : 0 ∉ S := fun h => by
+    obtain ⟨i, hi⟩ := (memS _).mp h
+    exact g_ne i hi
+  have hneg : ∀ a ∈ S, -a ∈ S := by
+    intro a ha
+    obtain ⟨i, rfl⟩ := (memS _).mp ha
+    exact (memS _).mpr ⟨p.inverse i, by simp [g, p.slot_inverse]⟩
+  have hcard : S.card = d := by
+    rw [Finset.card_image_of_injective _ g_inj, Finset.card_univ, Fintype.card_fin]
+  have hgen : AddSubgroup.closure (S : Set K) = ⊤ := by
+    rw [show (S : Set K) = Set.range g by ext z; exact memS z]
+    exact p.slot_images_generate f hf
+  let G := addCayley (S : Set K)
+  refine ⟨K, inferInstance, G, connected_of_generators S hzero hneg hgen, hN, ?_,
+    K, inferInstance, inferInstance, S, hzero, hneg,
+    (exactDegree_iff_card S hzero hneg).mpr hcard, ⟨SimpleGraph.Embedding.refl⟩⟩
+  refine ⟨{ toEmbedding := ⟨y, y_inj⟩, map_rel_iff' := ?_ }⟩
+  intro v w
+  change G.Adj (y v) (y w) ↔ F.Adj v w
+  rw [CayleySquare.cayley_adj_iff _ hzero hneg]
+  change y w - y v ∈ S ↔ _
+  rw [memS]
+  constructor
+  · rintro ⟨i, hi⟩
+    have hvw : v ≠ w := by
+      rintro rfl
+      exact g_ne i (hi.trans (sub_self _))
+    by_contra hna
+    have hmem : x w - x v - p.slot i ∈ E := by
+      simp only [E, Finset.mem_union]
+      exact Or.inr (Finset.mem_image.mpr ⟨(v, w, i), Finset.mem_univ _, rfl⟩)
+    apply hE _ hmem (hnon hvw hna i)
+    rw [map_sub, map_sub]
+    exact sub_eq_zero.mpr hi.symm
+  · intro ha
+    refine ⟨p.color ⟨(v, w), ha⟩, ?_⟩
+    change f (p.slot _) = f (x w) - f (x v)
+    rw [← map_sub, same ha.reachable, p.label_edge ⟨(v, w), ha⟩]
+
+/-- Connected finite extensions have unbounded orders at exact degree `d` if and only
+if a passing pattern has infinite quotient. -/
+theorem unbounded_iff_exists_infinite [Finite V] :
+    Unbounded F d ↔ ∃ p : Pattern F d, p.Passes ∧ Infinite p.Quotient := by
+  refine ⟨unbounded_requires_infinite, ?_⟩
+  rintro ⟨p, hp, hinfinite⟩ N
+  exact @extension_of_infinite _ _ _ _ p hp hinfinite N
+
+private theorem Pattern.finite_iff_rank (p : Pattern F d) :
+    Finite p.Quotient ↔ Module.finrank ℤ p.relations = d := by
+  rw [Submodule.finiteQuotient_iff, Module.finrank_eq_card_basis (slotBasis d), Fintype.card_fin]
+
+/-- The lattice form of the unboundedness criterion uses rank strictly below the number
+of slots. The tests are finitely many comparisons modulo the relation lattice. -/
+theorem unbounded_iff_exists_rank_lt [Finite V] :
+    Unbounded F d ↔ ∃ p : Pattern F d, p.Passes ∧ Module.finrank ℤ p.relations < d := by
+  rw [unbounded_iff_exists_infinite]
+  refine exists_congr fun p => and_congr_right fun _ => ?_
+  rw [← not_finite_iff_infinite, p.finite_iff_rank]
+  have hle : Module.finrank ℤ p.relations ≤ d :=
+    (Submodule.finrank_le p.relations).trans_eq (by
+      rw [Module.finrank_eq_card_basis (Pattern.slotBasis d), Fintype.card_fin])
+  omega
+
+private theorem extension_succ {N : ℕ} (h : HasExtension F d N) : HasExtension F (d + 1) N := by
+  classical
+  obtain ⟨W, _, G, hG, hN, hF, A, _, _, S, hzero, hneg, hdegree, ⟨e⟩⟩ := h
+  have hcard := (exactDegree_iff_card S hzero hneg).mp hdegree
+  let horizontal : A ↪ A × ZMod 2 :=
+    ⟨fun a => (a, 0), fun _ _ he => congrArg Prod.fst he⟩
+  let layer := S.map horizontal
+  let T := insert (0, 1) layer
+  have memLayer {a : A} {b : ZMod 2} : (a, b) ∈ layer ↔ a ∈ S ∧ b = 0 := by
+    constructor
+    · intro h
+      obtain ⟨c, hc, he⟩ := Finset.mem_map.mp h
+      change (c, (0 : ZMod 2)) = (a, b) at he
+      cases he
+      exact ⟨hc, rfl⟩
+    · rintro ⟨ha, rfl⟩
+      exact Finset.mem_map.mpr ⟨a, ha, rfl⟩
+  have tzero : 0 ∉ T := by
+    change (0, 0) ∉ T
+    simp [T, memLayer, hzero]
+  have tneg : ∀ a ∈ T, -a ∈ T := by
+    rintro ⟨a, b⟩ h
+    rcases Finset.mem_insert.mp h with he | hl
+    · rw [he]
+      exact Finset.mem_insert.mpr (Or.inl (by simp [ZMod.neg_eq_self_mod_two]))
+    · obtain ⟨ha, rfl⟩ := memLayer.mp hl
+      exact Finset.mem_insert_of_mem (memLayer.mpr (by simpa using hneg a ha))
+  have tcard : T.card = d + 1 := by
+    have hv : (0, 1) ∉ layer := by simp [memLayer]
+    rw [show T = insert (0, 1) layer from rfl, Finset.card_insert_of_notMem hv,
+      show layer.card = S.card from Finset.card_map _, hcard]
+  let lift : addCayley (S : Set A) ↪g addCayley (T : Set (A × ZMod 2)) :=
+    { toEmbedding := horizontal
+      map_rel_iff' := by
+        intro v w
+        change (addCayley (T : Set (A × ZMod 2))).Adj (v, 0) (w, 0) ↔
+          (addCayley (S : Set A)).Adj v w
+        rw [CayleySquare.cayley_adj_iff _ tzero tneg, CayleySquare.cayley_adj_iff _ hzero hneg]
+        change (w - v, (0 : ZMod 2) - 0) ∈ T ↔ w - v ∈ S
+        simp [T, memLayer] }
+  exact ⟨W, inferInstance, G, hG, hN, hF, A × ZMod 2, inferInstance, inferInstance,
+    T, tzero, tneg, (exactDegree_iff_card T tzero tneg).mpr tcard, ⟨lift.comp e⟩⟩
+
+private theorem unbounded_mono (F : SimpleGraph V) : Monotone (Unbounded F) :=
+  monotone_nat_of_le_succ (fun _ h N => extension_succ (h N))
+
+/-- Nontrivial degree forcing requires the degree to be at least the maximum degree of
+the pattern graph, and a threshold excluding all connected extensions in those hosts. -/
+def Forces (F : SimpleGraph V) [Fintype V] [DecidableRel F.Adj] (d : ℕ) : Prop :=
+  F.maxDegree ≤ d ∧ ∃ N, ¬ HasExtension F d N
+
+/-- The first question in Problem 3. It suffices to test all passing patterns at the
+single degree `maxDegree + 3`. Forcing occurs above `maxDegree + 2` exactly when every
+passing relation lattice at that degree has full rank. -/
+theorem result [Fintype V] [DecidableRel F.Adj] :
+    (∃ d, F.maxDegree + 2 < d ∧ Forces F d) ↔
+      ∀ p : Pattern F (F.maxDegree + 3), p.Passes →
+        Module.finrank ℤ p.relations = F.maxDegree + 3 := by
+  classical
+  let d₀ := F.maxDegree + 3
+  have at_base : (∀ p : Pattern F d₀, p.Passes → Module.finrank ℤ p.relations = d₀) ↔
+      ¬ Unbounded F d₀ := by
+    rw [unbounded_iff_exists_infinite]
+    simp only [not_exists, not_and, not_infinite_iff_finite, Pattern.finite_iff_rank]
+  rw [at_base]
+  constructor
+  · rintro ⟨d, hd, _, N, hN⟩ h
+    have hle : d₀ ≤ d := by dsimp [d₀]; omega
+    exact hN (unbounded_mono F hle h N)
+  · intro h
+    have hN : ∃ N, ¬ HasExtension F d₀ N := not_forall.mp h
+    exact ⟨d₀, by dsimp [d₀]; omega, by dsimp [d₀]; omega, hN⟩
+
+#print axioms unbounded_iff_exists_infinite
+#print axioms unbounded_iff_exists_rank_lt
+#print axioms result
 
 end D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDegreeForcing
