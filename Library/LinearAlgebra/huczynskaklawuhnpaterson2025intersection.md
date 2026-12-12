@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/ProjectiveGeometry/huczynskaklawuhnpaterson2025intersection -->
+<!-- GID: D5/L/LinearAlgebra/huczynskaklawuhnpaterson2025intersection -->
 
 # The Intersection Distribution: New Results and Perspectives
 
