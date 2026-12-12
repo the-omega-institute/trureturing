@@ -24,6 +24,10 @@ $$\neg (\forall k \in \mathbb{N}, \forall R, A, (3 \le k \land \operatorname{Com
 
 *Proof.* Machine-checked in Lean as `D5/S3/Algebra/OrderedNullPolynomialRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/al-maktry-gunay-2026-question-5-8` (refuted) by `D5/S3/Algebra/OrderedNullPolynomialRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"al-maktry-gunay-2026-question-5-8","declaration_gid":"D5/S3/Algebra/OrderedNullPolynomialRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Amr Ali Abdulkader Al-Maktry and Gülizar Günay (2026). *Scalar polynomial functions of triangular matrices over finite fields*. DOI: [10.48550/arXiv.2612.15468](https://doi.org/10.48550/arXiv.2612.15468). URL: <https://arxiv.org/abs/2612.15468v1>.

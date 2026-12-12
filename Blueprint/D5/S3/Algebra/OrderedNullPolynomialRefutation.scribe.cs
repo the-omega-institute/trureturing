@@ -35,7 +35,10 @@ internal sealed class OrderedNullPolynomialRefutationDocument : IScribeDocumentD
                     Paragraph(Text("Multiplication sums coefficient products over the cuts of each path. The top coordinate uses the interior cuts of both words and one cut at each endpoint. Finite checks establish the associativity and unit laws on the cut lists, and the coefficient identities extend those laws to all algebra elements. The vertex-0 idempotent and the arrow a witness noncommutativity.")),
                     Paragraph(Text("Put p(T) = (T² + T)⁴ and F = p(x₁)p(x₃). For arbitrary s, the vertex coordinates of s² + s vanish, so p(s) starts in degree four. In p(s)p(t) the only possible contributions are the top cuts uuab | uuab and uaba | babu. Each half contributes the product of the three degree-one arrow coefficients of the corresponding quadratic. Repetition of an arrow leaves its coefficient unchanged over the two-element field. The two contributions cancel for every s and t, so F vanishes on every tuple.")),
                     Paragraph(Text("Ordered evaluation of x₂F at (s, e₀, s) is p(s)e₀p(s). With s = u + a + b, insertion of the vertex-0 idempotent keeps the first cut and deletes the second, leaving the nonzero top basis vector. Closure under multiplication by x₂ therefore fails."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("al-maktry-gunay-2026-question-5-8"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] args) =>
