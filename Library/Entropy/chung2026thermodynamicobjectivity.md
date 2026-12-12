@@ -67,6 +67,53 @@ transitions in that step. Chung's continuous-time accounting integrates
 the entropy-production rate and counts microscopic bath jumps.
 [Lee, Lee and Park, Sec. II](https://arxiv.org/html/2406.17966v2#S2).
 
+## A lower bound for an arbitrary number of stages
+
+Fix \(N\ge R\ge2\) registers, with \(R\) designated readout bits. Allow
+event-dependent joint permutations and shared-rate one-bit baths in each
+of the two equiprobable branches. Let \(m\) be the required Bayes contrast
+at every designated bit, \(C\) the product of the branch-averaged
+activity and charge, and \(\alpha_R=\mathbb E|\sum_{i=1}^R Z_i|/\sqrt R\)
+for independent uniform signs \(Z_i\). The weak-recording bound is
+\[
+ \liminf_{m\downarrow0}\inf_{\mathrm{protocols}} C/m^2
+ \ \ge\ \frac{R}{1+\alpha_R^2}.
+\]
+It holds for the finite edge-certificate model and for the scheduled
+continuous bath model with integrated physical activity and entropy
+production. The number of unread ancillary bits is fixed as \(m\) goes
+to zero, and the stage count is unrestricted. For four records
+\(\alpha_4=3/4\), which gives \(64/25\). For individual accessible
+information \(\eta\) in nats the four-record lower coefficient for
+\(C/\eta\) is \(128/25\), by the same near-uniform Jensen–Shannon
+conversion. [Full proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1498#issuecomment-7639226585)
+
+In the normalized RMS inner product, let \(W\) be the signed sum of the
+readout bits divided by \(\sqrt R\). The signs orient the observed
+contrasts. Every transported bath orientation \(s\) is a balanced
+unit sign with \(|\langle W,s\rangle|\le\alpha_R\). For
+\(\Pi=I-ss^{\mathsf T}\) and \(k=(1+\alpha_R^2)/2\), weighted
+Cauchy–Schwarz gives
+\[
+ -kI\le WW^{\mathsf T}-k\Pi\le kI.
+\]
+Let the centered-log displacement of a finite step be
+\(v=us-rQz+e\), with \(Qs=0\), \(Q\) an orthogonal projection,
+\(r\in[0,2]\), and \(\|e\|\le\delta\|v\|\). For \(v_0=us-rQz\),
+the midpoint pairing is
+\[
+ \langle z+v_0/2,\Pi v_0\rangle=-r(1-r/2)\|Qz\|^2\le0.
+\]
+The bound controls the increase of \(\langle W,z\rangle^2\) by
+\(k(1+\delta)^2\) times the increase of squared cumulative path length.
+The continuous calculation uses
+\(\langle z,\Pi\dot z\rangle=-r\|Qz\|^2+\langle z,\Pi e\rangle\)
+and integration. The current certificate bounds the total RMS length
+across both branches by \((1+o(1))\sqrt{8C}\), with \(\delta=o(1)\)
+as the two laws approach uniform at fixed \(N\). The signed final contrast
+has size at least \(2\sqrt R\,m\). Combining these estimates yields the
+bound and identifies where shared bath rates enter the cost calculation.
+
 ## Sharp weak recording with three binary registers
 
 Consider three zero-gap registers, a uniform binary event, and a
