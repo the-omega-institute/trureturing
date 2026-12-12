@@ -29,4 +29,5 @@ Six full fibers leave eight single fibers and one empty fiber. Each full fiber s
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient.no_contracted_copy`
+- Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues](FokamSouopBitjokaDesargues.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveMatching](FokamSouopBitjokaDesarguesDegreeFiveMatching.md)
