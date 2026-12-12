@@ -358,7 +358,7 @@ theorem row_not_connected_iff_missing_boundary_of_one_empty
   let last : OccupiedColumn d := ⟨prev empty, hocc _ (prev_ne hn₂ _)⟩
   have hfirst : (first.val - empty).val = 1 := by
     change (next empty - empty).val = 1
-    simp [next, add_comm empty, Fin.val_one, Nat.mod_eq_of_lt (show 1 < n by omega)]
+    simp [next, add_comm empty, Nat.mod_eq_of_lt (show 1 < n by omega)]
   have hlast : (last.val - empty).val + 1 = n := by
     have hzero : next (prev empty - empty) = 0 := by
       rw [next_sub_origin, next_prev, sub_self]

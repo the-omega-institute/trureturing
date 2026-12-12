@@ -282,7 +282,8 @@ private theorem orderedTriangleEval_closed (α : orderedGroup K 2 →ₗ[ℤ] A)
   have hzero : tetraValue (orderedTriangleEval α) (f 0) (f 1) (f 2) (f 3) = 0 :=
     (orderedTriangleEval_boundary α s).symm.trans (hα (faceGenerator K s))
   have hset : [u, v, w, x].toFinset = [f 0, f 1, f 2, f 3].toFinset := by
-    simpa only [List.toFinset_cons, List.toFinset_nil, Finset.insert_empty] using face_eq_quadruple s
+    simpa only [List.toFinset_cons, List.toFinset_nil, Finset.insert_empty]
+      using face_eq_quadruple s
   have hnodup {a b c d : V} (hc : [a, b, c, d].toFinset.card = 4) :
       [a, b, c, d].Nodup := by
     apply List.nodup_iff_length_dedup_eq.mpr

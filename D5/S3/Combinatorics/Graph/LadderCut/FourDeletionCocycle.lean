@@ -987,6 +987,7 @@ private def majorityBoundary (u v w x : Vertex n) : ℤ :=
   majorityEval v w x - majorityEval u w x + majorityEval u v x - majorityEval u v w
 
 set_option maxHeartbeats 1200000 in
+-- The case split checks every permutation of the four vertices.
 omit [NeZero n] in
 private theorem majorityBoundary_reorder {u v w x a b c d : Vertex n}
     (hcard : ({u, v, w, x} : Finset (Vertex n)).card = 4)
@@ -1008,7 +1009,8 @@ private theorem majorityBoundary_reorder {u v w x a b c d : Vertex n}
     rw [majorityEval_swap_last b c d, majorityEval_swap_last a c d]
     omega
   have mem (y : Vertex n) (hy : y ∈ ({u, v, w, x} : Finset (Vertex n))) :
-      y = a ∨ y = b ∨ y = c ∨ y = d := by simpa only [heq, Finset.mem_insert, Finset.mem_singleton] using hy
+      y = a ∨ y = b ∨ y = c ∨ y = d := by
+    simpa only [heq, Finset.mem_insert, Finset.mem_singleton] using hy
   have hu := mem u (by simp)
   have hv := mem v (by simp)
   have hw := mem w (by simp)
@@ -1172,7 +1174,8 @@ private theorem majorityBoundary_cut (h : Allowed n twisted) (hn : 5 ≤ n)
     obtain ⟨r, s, hr, _, hs, _, _⟩ := hi
     have hl := hne i r hr
     have hrt := hne (next i) s hs
-    exact finish hleft hright hb hc (rung_diagonal_face (twisted := twisted) (hn := hn) i e b hl hrt).1
+    exact finish hleft hright hb hc
+      (rung_diagonal_face (twisted := twisted) (hn := hn) i e b hl hrt).1
       (majorityBoundary_diagonal_rung h i e b hl hrt)
   · by_cases hforward : next i = j
     · subst j

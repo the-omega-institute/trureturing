@@ -125,7 +125,7 @@ private theorem diagonal_nonadj (hn : 3 ≤ n) (twisted : Bool)
       cases b <;> simp [hs, hw, hp, diagonalRow]
     · have hp : i.val % 2 ≠ 0 := by simp [Allowed] at hOdd; omega
       cases b <;> simp [hs, hw, hp, diagonalRow]
-  · simpa only [if_neg hs] using diagonal_nonadj_interior hn twisted i b hs
+  · simpa only [ite_eq_right hs] using diagonal_nonadj_interior hn twisted i b hs
 
 private theorem seam_difference_zero (hn : 3 ≤ n) (F : Fin n → Bool → Fin n → A)
     (hzero : ∀ i b, F i b i = 0 ∧ F i b (next i) = 0)

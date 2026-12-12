@@ -585,7 +585,6 @@ private theorem edgeGenerator_mem_of_collapse
         apply ih hret htail (eraseFace K t v)
         exact ⟨(P.ambient.isRelLowerSet_faces P.upper_mem).2
           (@Finset.erase_subset V LinearOrder.toDecidableEq _ _) (Finset.card_pos.mp (by
-            change 0 < (eraseFace K t v).val.card
             rw [(eraseFace K t v).property.2]
             decide)),
           fun h => (@Finset.notMem_erase V LinearOrder.toDecidableEq _ _) (h hvlow)⟩

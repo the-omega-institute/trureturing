@@ -437,7 +437,8 @@ by the ordered meeting prism, for every spanning tree of the auxiliary graph. -/
 def fourDeletionCokernelEquivInt (hEven : Allowed n twisted)
     (T : SimpleGraph (Vertex n)) (hT : T.IsTree) (hsub : T ≤ fourDeletionAuxGraph twisted hn) :
     Cokernel (fourDeletionCutComplex twisted hn)
-      (faceSpan (fourDeletionCutComplex twisted hn) (fourDeletionTreeTriangleComplex T) 2) ≃ₗ[ℤ] ℤ := by
+      (faceSpan (fourDeletionCutComplex twisted hn) (fourDeletionTreeTriangleComplex T) 2)
+      ≃ₗ[ℤ] ℤ := by
   let K := fourDeletionCutComplex twisted hn
   let B₂ := faceSpan K (fourDeletionTreeTriangleComplex T) 2
   let z := orderedMeetingCycle twisted hn
