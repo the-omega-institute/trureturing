@@ -10,6 +10,7 @@ import D5.S3.Combinatorics.Graph.Kneser.Distance
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Subgroup.Lattice
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Data.Finset.Sum
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
@@ -786,6 +787,204 @@ private theorem no_contracted_copy {a b : R} (hT : (steps a b).card = 4)
     · simpa only [← hb] using hsingle
     · simpa only [← hb] using hdeg
 
+/-! ## Lifting through the involution -/
+
+private abbrev H := ZMod 2 × R
+private abbrev V := Pair ⊕ Pair
+
+private def vertical : H := (1, 0)
+private def project (label : V ↪ H) (v : V) : R := (label v).2
+
+private theorem same_fiber_difference {s t : H} (h : t.2 = s.2) (hne : s ≠ t) :
+    t - s = vertical := by
+  apply Prod.ext
+  · have h₁ : s.1 ≠ t.1 := fun e => hne (Prod.ext e h.symm)
+    exact (show ∀ u v : ZMod 2, u ≠ v → v - u = 1 by decide) _ _ h₁
+  · exact sub_eq_zero.mpr h
+
+private theorem project_cap (label : V ↪ H) (x : R) :
+    (fiber (project label) x).card ≤ 2 := by
+  let f : V → ZMod 2 := fun v => (label v).1
+  have h : Set.InjOn f ↑(fiber (project label) x) := by
+    intro u hu v hv he
+    apply label.injective
+    exact Prod.ext he ((mem_fiber.mp hu).trans (mem_fiber.mp hv).symm)
+  rw [← card_image_of_injOn h]
+  exact (card_le_card (subset_univ _)).trans (by decide)
+
+private theorem pair_degree : ∀ p, (univ.filter (petersen.Adj p)).card = 3 := by
+  decide +kernel
+
+private theorem sheet_common_le_one : ∀ p q, p ≠ q → sheetCommon p q ≤ 1 := by
+  decide +kernel
+
+private theorem opposite_neighbors (p q : Pair) (l r : V) :
+    l = Sum.inl p → r = Sum.inr q →
+    (∀ w : V, w ∈ incident (p, q) ↔
+      petersen.bipartiteDoubleCover.Adj l w ∨ petersen.bipartiteDoubleCover.Adj r w) := by
+  rintro rfl rfl (w | w) <;>
+    simp [incident, SimpleGraph.bipartiteDoubleCover]
+
+private theorem full_fiber_ends {S : Finset H} (hvert : vertical ∈ S)
+    (label : V ↪ H)
+    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
+    (x : (↑(fullFibers (project label)) : Type)) :
+    ∃ e : Edge, petersen.Adj e.1 e.2 ∧
+      fiber (project label) x.val = {Sum.inl e.1, Sum.inr e.2} := by
+  have hx : (fiber (project label) x.val).card = 2 := (mem_filter.mp x.property).2
+  obtain ⟨u, v, huv, heq⟩ := card_eq_two.mp hx
+  have hu : project label u = x.val := mem_fiber.mp (by rw [heq]; simp)
+  have hv : project label v = x.val := mem_fiber.mp (by rw [heq]; simp)
+  have h := (hAdj u v).mpr
+    (same_fiber_difference (hv.trans hu.symm) (label.injective.ne huv) ▸ hvert)
+  cases u with
+  | inl p =>
+    cases v with
+    | inl q => exact False.elim h
+    | inr q => exact ⟨(p, q), h, heq⟩
+  | inr q =>
+    cases v with
+    | inl p => exact ⟨(p, q), h.symm, by simpa [pair_comm] using heq⟩
+    | inr p => exact False.elim h
+
+private theorem full_fibers_compatible {S : Finset H} (label : V ↪ H)
+    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
+    {x y : R} {e f : Edge} (hne : x ≠ y)
+    (hxe : petersen.Adj e.1 e.2) (hyf : petersen.Adj f.1 f.2)
+    (hx : fiber (project label) x = {Sum.inl e.1, Sum.inr e.2})
+    (hy : fiber (project label) y = {Sum.inl f.1, Sum.inr f.2}) :
+    compatible e f := by
+  have hlx : project label (.inl e.1) = x := mem_fiber.mp (by rw [hx]; simp)
+  have hrx : project label (.inr e.2) = x := mem_fiber.mp (by rw [hx]; simp)
+  have hly : project label (.inl f.1) = y := mem_fiber.mp (by rw [hy]; simp)
+  have hry : project label (.inr f.2) = y := mem_fiber.mp (by rw [hy]; simp)
+  have hl : e.1 ≠ f.1 := fun h => hne (hlx.symm.trans (by rw [h, hly]))
+  have hr : e.2 ≠ f.2 := fun h => hne (hrx.symm.trans (by rw [h, hry]))
+  have ht {u v : V} (he : project label u = project label v) (hn : u ≠ v) :
+      label v = label u + vertical := by
+    have h := same_fiber_difference he.symm (label.injective.ne hn)
+    exact (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
+  have hL := ht (hlx.trans hrx.symm) (by simp : (Sum.inl e.1 : V) ≠ Sum.inr e.2)
+  have hR := ht (hry.trans hly.symm) (by simp : (Sum.inr f.2 : V) ≠ Sum.inl f.1)
+  have heq : label (.inl f.1) - label (.inr e.2) =
+      label (.inr f.2) - label (.inl e.1) := by
+    rw [hL, hR, add_sub_add_right_eq_sub]
+  have hc : petersen.Adj e.1 f.2 ↔ petersen.Adj f.1 e.2 := by
+    rw [petersen.adj_comm f.1 e.2]
+    change petersen.bipartiteDoubleCover.Adj (.inl e.1) (.inr f.2) ↔
+      petersen.bipartiteDoubleCover.Adj (.inr e.2) (.inl f.1)
+    rw [hAdj, hAdj, heq]
+  have hn : ¬ petersen.Adj e.1 f.2 := by
+    intro ha
+    have hb := hc.mp ha
+    have hc' := sheet_common_le_one _ _ hl
+    unfold sheetCommon at hc'
+    exact hr (card_le_one.mp hc' _ (mem_filter.mpr ⟨mem_univ _, hxe, hb⟩)
+      _ (mem_filter.mpr ⟨mem_univ _, ha, hyf⟩))
+  exact ⟨hn, mt hc.mpr hn⟩
+
+private def projectedSteps (S : Finset H) : Finset R := (S.erase vertical).image Prod.snd
+
+private theorem zero_not_projected {S : Finset H} (hzero : 0 ∉ S) :
+    0 ∉ projectedSteps S := by
+  intro h
+  obtain ⟨s, hs, hz⟩ := mem_image.mp h
+  obtain ⟨hn, hmem⟩ := mem_erase.mp hs
+  by_cases h : s = 0
+  · exact hzero (h ▸ hmem)
+  · have e := same_fiber_difference (s := (0 : H)) (t := s) hz (Ne.symm h)
+    exact hn (by simpa only [sub_zero] using e)
+
+private theorem mem_projected {S : Finset H} {s : H} (hs : s ∈ S) (hn : s.2 ≠ 0) :
+    s.2 ∈ projectedSteps S := by
+  exact mem_image_of_mem Prod.snd (mem_erase.mpr ⟨fun h => hn (congrArg Prod.snd h), hs⟩)
+
+private theorem external_neighbors {S : Finset H} (hvert : vertical ∈ S)
+    (hS : S.card = 5) (label : V ↪ H)
+    (hAdj : ∀ u v, petersen.bipartiteDoubleCover.Adj u v ↔ label v - label u ∈ S)
+    {x : R} {e : Edge} (hxe : petersen.Adj e.1 e.2)
+    (hx : fiber (project label) x = {Sum.inl e.1, Sum.inr e.2}) :
+    (projectedSteps S).card = 4 ∧
+    neighbors (projectedSteps S) x ⊆ singleFibers (project label) ∧
+    ∀ v, project label v ∈ neighbors (projectedSteps S) x ↔
+      v ∈ incident e ∧ project label v ≠ x := by
+  let T := projectedSteps S
+  let F := (incident e).filter (fun v => project label v ≠ x)
+  have hs {v : V} (hv : v ∈ F) : project label v ∈ singleFibers (project label) := by
+    obtain ⟨hi, hn⟩ := mem_filter.mp hv
+    suffices h : (fiber (project label) (project label v)).card = 1 by
+      exact mem_filter.mpr ⟨mem_univ _, h⟩
+    have hpos : 0 < (fiber (project label) (project label v)).card :=
+      card_pos.mpr ⟨v, mem_fiber.mpr rfl⟩
+    have hcap := project_cap label (project label v)
+    by_contra hne
+    have htwo : (fiber (project label) (project label v)).card = 2 := by omega
+    obtain ⟨f, hf, hfy⟩ := full_fiber_ends hvert label hAdj
+      ⟨project label v, mem_filter.mpr ⟨mem_univ _, htwo⟩⟩
+    have hc := full_fibers_compatible label hAdj hn.symm hxe hf hx hfy
+    have hm : v = Sum.inl f.1 ∨ v = Sum.inr f.2 := by
+      have hm : v ∈ fiber (project label) (project label v) := mem_fiber.mpr rfl
+      rw [hfy] at hm
+      simpa using hm
+    rcases hm with h | h
+    · exact hc.2 (SimpleGraph.Adj.symm (by simpa [h, incident] using hi : petersen.Adj e.2 f.1))
+    · exact hc.1 (by simpa [h, incident] using hi)
+  have hsub : F.image (project label) ⊆ neighbors T x := by
+    intro y hy
+    obtain ⟨v, hv, rfl⟩ := mem_image.mp hy
+    obtain ⟨hi, hn⟩ := mem_filter.mp hv
+    have hl : project label (.inl e.1) = x := mem_fiber.mp (by rw [hx]; simp)
+    have hr : project label (.inr e.2) = x := mem_fiber.mp (by rw [hx]; simp)
+    have step (u : V) (hu : project label u = x) (hadj : petersen.bipartiteDoubleCover.Adj u v) :
+        project label v ∈ neighbors T x := by
+      apply mem_neighbors.mpr
+      rw [← hu]
+      refine mem_projected ((hAdj u v).mp hadj) (sub_ne_zero.mpr ?_)
+      change project label v ≠ project label u
+      rw [hu]
+      exact hn
+    exact ((opposite_neighbors _ _ _ _ rfl rfl v).mp hi).elim (step _ hl) (step _ hr)
+  have hcardI : (incident e).card = 6 := by rw [incident, card_disjSum, pair_degree, pair_degree]
+  have hfiberI : (incident e).filter (fun v => project label v = x) = fiber (project label) x := by
+    ext v
+    rw [mem_filter, mem_fiber]
+    refine ⟨And.right, fun h => ⟨?_, h⟩⟩
+    have hv : v ∈ fiber (project label) x := mem_fiber.mpr h
+    rw [hx] at hv
+    rcases (show v = Sum.inl e.1 ∨ v = Sum.inr e.2 by simpa using hv) with he | he
+    · simpa [he, incident] using hxe.symm
+    · simpa [he, incident] using hxe
+  have hfcard : F.card = 4 := by
+    have h := card_filter_add_card_filter_not (s := incident e) (fun v => project label v = x)
+    rw [hfiberI, hx, card_insert_of_notMem (by simp), card_singleton, hcardI] at h
+    exact Nat.add_left_cancel (show 2 + F.card = 2 + 4 from h)
+  have hinj : Set.InjOn (project label) ↑F := by
+    intro u hu v _ he
+    obtain ⟨w, _, hw⟩ := fiber_single (hs hu)
+    exact (hw u rfl).trans (hw v he.symm).symm
+  have hcard : (F.image (project label)).card = 4 := (card_image_of_injOn hinj).trans hfcard
+  have hTle : T.card ≤ 4 :=
+    card_image_le.trans (by rw [card_erase_of_mem hvert, hS])
+  have hT : T.card = 4 := by
+    have hc := card_le_card hsub
+    rw [hcard, neighbors, card_map] at hc
+    exact le_antisymm hTle hc
+  have heq : F.image (project label) = neighbors T x :=
+    eq_of_subset_of_card_le hsub (by rw [neighbors, card_map, hT, hcard])
+  refine ⟨hT, ?_, ?_⟩
+  · intro y hy
+    rw [← heq] at hy
+    obtain ⟨v, hv, rfl⟩ := mem_image.mp hy
+    exact hs hv
+  · intro v
+    refine ⟨fun hv => ?_, fun hv => hsub (mem_image_of_mem _ (mem_filter.mpr hv))⟩
+    rw [← heq] at hv
+    obtain ⟨w, hw, hwv⟩ := mem_image.mp hv
+    obtain ⟨z, _, hz⟩ := fiber_single (hs hw)
+    have h : v = w := (hz v hwv.symm).trans (hz w rfl).symm
+    exact mem_filter.mp (h.symm ▸ hw)
+
+#print axioms external_neighbors
 #print axioms no_contracted_copy
 #print axioms no_five_contraction
 #print axioms no_six_quotient
