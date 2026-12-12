@@ -42,7 +42,7 @@ The Mathlib axiom closure reported by `#print axioms` for each of the four D5 de
 
 | D5 declaration | Selected source occurrence | Reg mirror |
 | --- | --- | --- |
-| `HexFour.hasCutShelling_iff_exists_exchange_order` | Graph `G` in `HasCutShelling G k`, with `k` retained in both sides of the shelling equivalence | [CutShelling](../Reg/D5/S3/Combinatorics/Graph/CutComplex/CutShelling.lean) |
+| `HexFour.hasCutShelling_iff_exists_exchange_order` | Graph `G` in `HasCutShelling G k` on the left of the equivalence, with existence of an exchange order on the right | [CutShelling](../Reg/D5/S3/Combinatorics/Graph/CutComplex/CutShelling.lean) |
 | `HexFour.exchange_same_minimum` | `S.val` in the `SameMinimumBefore` hypothesis, with the graph and both sets in scope | [FourSameMinimum](../Reg/D5/S3/Combinatorics/Graph/CutComplex/FourSameMinimum.lean) |
 | `HexFour.hasCutShelling_four_of_maxDegree_le_three` | Graph `G` in `HasCutShelling G 4`, with the degree and no-four-cycle hypotheses retained | [FourCutShelling](../Reg/D5/S3/Combinatorics/Graph/CutComplex/FourCutShelling.lean) |
 | `ChandrakarHex.hasCutShelling_four` | `hex m n` with dependent state `hex m` and the two positive dimension hypotheses retained | [ChandrakarHex](../Reg/D5/S3/Combinatorics/Graph/CutComplex/ChandrakarHex.lean) |
