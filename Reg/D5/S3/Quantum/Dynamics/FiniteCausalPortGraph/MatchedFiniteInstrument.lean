@@ -23,11 +23,18 @@ private abbrev Params :=
       Σ (J : @Instrument I O fi di fo) (_ : Matrix I A ℂ),
         Fin J.outcomes → Matrix O B ℂ
 
-private abbrev choiSignature :=
-  signature Params.{i,o,a,b}
-    (fun p => Fin (@Instrument.outcomes p.1 p.2.1 p.2.2.2.2.1
-      p.2.2.2.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2.2.2.2.1))
-    (fun p => Matrix (p.2.2.2.1 × p.2.2.1) (p.2.2.2.1 × p.2.2.1) ℂ)
+private abbrev outcomeCount (p : Params.{i,o,a,b}) : Nat :=
+  let ⟨_, _, _, _, _, _, _, _, _, J, _, _⟩ := p
+  J.outcomes
+
+private abbrev logicalIndices (p : Params.{i,o,a,b}) : Type (max a b) :=
+  let ⟨_, _, A, B, _, _, _, _, _, _, _, _⟩ := p
+  B × A
+
+private abbrev choiSignature :
+    Signature.{max (i+1) (o+1) (a+1) (b+1), 0, 0, max a b, 0} :=
+  signature Params.{i,o,a,b} (fun p => Fin (outcomeCount p))
+    (fun p => Matrix (logicalIndices p) (logicalIndices p) ℂ)
 
 private def actual : Realization choiSignature.{i,o,a,b} :=
   realize choiSignature (fun _ ⟨_, _, _, _, fi, _, fa, _, da, J, U, V⟩ c =>
@@ -132,12 +139,24 @@ private theorem dependence : ObservationalDependence choiSignature.{i,o,a,b} act
   have eq := congrArg (fun M : Matrix (One.{b} × One.{a}) (One.{b} × One.{a}) ℂ => M (⟨0⟩, ⟨0⟩) (⟨0⟩, ⟨0⟩)) h
   exact one_ne_zero eq
 
-def choiEvidence : Registration arena.{i,o,a,b,i',o'}
-    (type_of% @common_normalized_compression_iff.{i,o,a,b,i',o'}) where
+private abbrev sourceStatement : Prop :=
+  type_of% @common_normalized_compression_iff.{i,o,a,b,i',o'}
+
+private theorem actualBridge :
+    sourceStatement.{i,o,a,b,i',o'} ↔ arena.{i,o,a,b,i',o'}.Law actual :=
+  Iff.rfl
+
+private theorem choiVariation : Variation arena.{i,o,a,b,i',o'} actual :=
+  ⟨@common_normalized_compression_iff.{i,o,a,b,i',o'}, bad, badFails⟩
+
+private theorem choiSensitivity : Sensitivity arena.{i,o,a,b,i',o'} actual :=
+  sensitivity arena.Law actual bad badFails
+
+def choiEvidence : Registration arena.{i,o,a,b,i',o'} sourceStatement.{i,o,a,b,i',o'} where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@common_normalized_compression_iff.{i,o,a,b,i',o'}, bad, badFails⟩
-  sensitivity := sensitivity arena.Law actual bad badFails
+  bridge := actualBridge
+  variation := choiVariation
+  sensitivity := choiSensitivity
   dependence := dependence
 
 def choiAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
