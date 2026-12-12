@@ -20,6 +20,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Positivity
+/-! Omega original.
+Five complete arcsine square moments have no three distinct sources in the cap255
+box. Complete source-coupled certificates and positive Gram kernels control jets.
+-/
 namespace D5.S3.Weil.Separator.SourceSquareMomentObstruction
 open scoped BigOperators
 set_option maxRecDepth 65536
@@ -344,30 +348,17 @@ private def dColumnCertificate (j : Fin 8) : Prop :=
     (.sub (ringScale (dTarget j) dDRing) (dColumnRing j)) (.num 0)
 section DerivativeCertificates
 set_option profiler true
-private theorem d_column_check_0 : dColumnCertificate 0 := by
+local macro "check_d_column" : tactic => `(tactic|
   norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem d_column_check_1 : dColumnCertificate 1 := by
-  norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem d_column_check_2 : dColumnCertificate 2 := by
-  norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem d_column_check_3 : dColumnCertificate 3 := by
-  norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem d_column_check_4 : dColumnCertificate 4 := by
-  norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem d_column_check_5 : dColumnCertificate 5 := by
-  norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem d_column_check_6 : dColumnCertificate 6 := by
-  norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem d_column_check_7 : dColumnCertificate 7 := by
-  norm_num only [dColumnCertificate, dTarget, dConstant0, dConstant1, dConstant2,
-    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
+    dColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel)
+private theorem d_column_check_0 : dColumnCertificate 0 := by check_d_column
+private theorem d_column_check_1 : dColumnCertificate 1 := by check_d_column
+private theorem d_column_check_2 : dColumnCertificate 2 := by check_d_column
+private theorem d_column_check_3 : dColumnCertificate 3 := by check_d_column
+private theorem d_column_check_4 : dColumnCertificate 4 := by check_d_column
+private theorem d_column_check_5 : dColumnCertificate 5 := by check_d_column
+private theorem d_column_check_6 : dColumnCertificate 6 := by check_d_column
+private theorem d_column_check_7 : dColumnCertificate 7 := by check_d_column
 end DerivativeCertificates
 private theorem d_column_check (j : Fin 8) :
     Lean.Grind.CommRing.norm_int_cert
@@ -441,30 +432,17 @@ private def zColumnCertificate (j : Fin 8) : Prop :=
     (.sub (ringScale (zTarget j) zDRing) (zColumnRing j)) (.num 0)
 section DoubleJetCertificates
 set_option profiler true
-private theorem z_column_check_0 : zColumnCertificate 0 := by
+local macro "check_z_column" : tactic => `(tactic|
   norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem z_column_check_1 : zColumnCertificate 1 := by
-  norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem z_column_check_2 : zColumnCertificate 2 := by
-  norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem z_column_check_3 : zColumnCertificate 3 := by
-  norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem z_column_check_4 : zColumnCertificate 4 := by
-  norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem z_column_check_5 : zColumnCertificate 5 := by
-  norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem z_column_check_6 : zColumnCertificate 6 := by
-  norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
-private theorem z_column_check_7 : zColumnCertificate 7 := by
-  norm_num only [zColumnCertificate, zTarget, zConstant0, zConstant1, zConstant2,
-    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel
+    zColumnRing, ringScale, Matrix.cons_val_zero, Matrix.cons_val_succ] <;> decide +kernel)
+private theorem z_column_check_0 : zColumnCertificate 0 := by check_z_column
+private theorem z_column_check_1 : zColumnCertificate 1 := by check_z_column
+private theorem z_column_check_2 : zColumnCertificate 2 := by check_z_column
+private theorem z_column_check_3 : zColumnCertificate 3 := by check_z_column
+private theorem z_column_check_4 : zColumnCertificate 4 := by check_z_column
+private theorem z_column_check_5 : zColumnCertificate 5 := by check_z_column
+private theorem z_column_check_6 : zColumnCertificate 6 := by check_z_column
+private theorem z_column_check_7 : zColumnCertificate 7 := by check_z_column
 end DoubleJetCertificates
 private theorem z_column_check (j : Fin 8) :
     Lean.Grind.CommRing.norm_int_cert
@@ -700,6 +678,15 @@ private theorem d_bound (h u : Fin 8 → ℤ)
   have hp := peval_nonneg dSlack (dEnv h u) he
   have hid := d_allocation h u
   linarith
+private theorem abs_three_products (a d c x y z : ℤ)
+    (ha : 0 ≤ a) (hd : d ≤ 0) (hc : 0 ≤ c) :
+    |a * x + d * y + c * z| ≤ a * |x| + -d * |y| + c * |z| := by
+  calc
+    _ ≤ |a * x + d * y| + |c * z| := abs_add_le _ _
+    _ ≤ (|a * x| + |d * y|) + |c * z| :=
+      add_le_add (abs_add_le (a * x) (d * y)) (le_refl |c * z|)
+    _ = _ := by rw [abs_mul, abs_mul, abs_mul,
+      abs_of_nonneg ha, abs_of_nonpos hd, abs_of_nonneg hc]
 private theorem first_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
     (hn : h ≠ 0) (hc : ∀ i, |b i| ≤ h i) (ht : ∀ i, h i ≤ 510)
     (hb : ∀ i, |b i| ≤ 255) (hm : ∀ r, moment h b r = 0) :
@@ -712,20 +699,8 @@ private theorem first_jet (h b : Fin 8 → ℤ) (hh : ∀ i, 0 ≤ h i)
   have hs1 := v1_sign h hh
   have hs2 := v2_sign h hh
   have habs : |v0 h * b 3 + v1 h * b 5 + v2 h * b 7| ≤
-      v0 h * |b 3| + -v1 h * |b 5| + v2 h * |b 7| := by
-    calc
-      _ ≤ |v0 h * b 3 + v1 h * b 5| + |v2 h * b 7| := abs_add_le _ _
-      _ ≤ (|v0 h * b 3| + |v1 h * b 5|) + |v2 h * b 7| :=
-        add_le_add_right (abs_add_le _ _) _
-      _ = _ := by
-        have h0 : |v0 h * b 3| = v0 h * |b 3| := by
-          rw [abs_mul, abs_of_nonneg hs0]
-        have h1 : |v1 h * b 5| = -v1 h * |b 5| := by
-          rw [abs_mul, abs_of_nonpos hs1]
-        have h2 : |v2 h * b 7| = v2 h * |b 7| := by
-          rw [abs_mul, abs_of_nonneg hs2]
-        exact congrArg₂ (fun x y : ℤ => x + y)
-          (congrArg₂ (fun x y : ℤ => x + y) h0 h1) h2
+      v0 h * |b 3| + -v1 h * |b 5| + v2 h * |b 7| :=
+    abs_three_products (v0 h) (v1 h) (v2 h) (b 3) (b 5) (b 7) hs0 hs1 hs2
   rw [← hread, abs_mul, abs_of_pos hd] at habs
   have hj : |jet0 b| < 1 := by nlinarith
   exact Int.abs_lt_one_iff.mp hj
