@@ -6,7 +6,14 @@
    utility: none
    digest: Sharp ground-mass feasibility for two positive geometric heat moments. -/
 
-import D5.S3.VertexAlgebra.TwistedGround.FiniteMode.DiscreteSpectralHeat
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Lean.Elab.Tactic.Omega
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! Nonnegative summable masses on every natural level, without an input cutoff.
 Finite witnesses certify sharpness of the scalar moment problem, not the value
@@ -72,8 +79,8 @@ private lemma bounds {q : ℝ} (hq : 0 < q) (hq1 : q < 1) (n : ℕ) :
 theorem law_of_summable {q m₁ m₂ : ℝ} {p : ℕ → ℝ}
     (hq : 0 < q) (hq1 : q < 1) (hp : Summable p) (hn : ∀ n, 0 ≤ p n)
     (ht : ∑' n, p n = 1)
-    (h₁ : DiscreteSpectralHeat.moment p (fun n => q ^ n) 1 = m₁)
-    (h₂ : DiscreteSpectralHeat.moment p (fun n => q ^ n) 2 = m₂) : Law q m₁ m₂ p := by
+    (h₁ : ∑' k, p k * (q ^ k) ^ 1 = m₁)
+    (h₂ : ∑' k, p k * (q ^ k) ^ 2 = m₂) : Law q m₁ m₂ p := by
   have hs (k : ℕ) : Summable (fun n => p n * (q ^ n) ^ k) :=
     Summable.of_nonneg_of_le (fun n => mul_nonneg (hn n) (pow_nonneg (pow_nonneg hq.le n) k))
       (fun n => mul_le_of_le_one_right (hn n)

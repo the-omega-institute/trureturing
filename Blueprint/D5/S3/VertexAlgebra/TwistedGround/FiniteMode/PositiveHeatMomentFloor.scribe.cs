@@ -37,7 +37,7 @@ internal sealed class PositiveHeatMomentFloorDocument : IScribeDocumentDefinitio
                 DescribeId.Create("sharp-iff"),
                 DeclarationHandle.Create("D5/S3/VertexAlgebra/TwistedGround/FiniteMode/PositiveHeatMomentFloor.sharp_iff"),
                 H("Exact ground-mass set"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For 0 < r < q and d > 0, existence of any nonnegative summable law with the prescribed readings and ground mass w is equivalent to 0 ≤ w ≤ U and L < w, where U is the secant of an adjacent bracket of r and L = (m2−q m1)/(1−q). The reverse implication produces a finite-support witness. Thus U is attained for feasible input, the endpoint L is excluded when L ≥ 0, and zero is attained when L < 0."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For 0 < r < q and d > 0, existence of any nonnegative summable law with the prescribed readings and ground mass w is equivalent to 0 ≤ w ≤ U and L < w, where U is the secant of an adjacent bracket of r and L = (m2−q m1)/(1−q). The reverse implication produces a finite-support witness. Thus, for feasible input, U is attained, the endpoint L is excluded when L ≥ 0, and zero is attained when L < 0."))), DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("two-level-witness"),
                 DeclarationHandle.Create("D5/S3/VertexAlgebra/TwistedGround/FiniteMode/PositiveHeatMomentFloor.two_level_witness"),
