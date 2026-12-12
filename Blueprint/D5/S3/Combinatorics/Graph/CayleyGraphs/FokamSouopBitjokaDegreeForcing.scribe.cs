@@ -91,7 +91,10 @@ internal sealed class FokamSouopBitjokaDegreeForcingDocument : IScribeDocumentDe
                         + "extension available at degree d is still available at degree d + 1.")),
                     Paragraph(Text("Unbounded orders at maximum degree plus three rule out forcing "
                         + "at that degree and every higher degree. With bounded orders at that "
-                        + "degree, the exclusion threshold gives forcing there.")))))));
+                        + "degree, the exclusion threshold gives forcing there."))),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("fokam-souop-bitjoka-2026-degree-forcing-lattice"),
+                    ResolutionKind.Proved)))));
 
     private static readonly Formula Naturals = Seq(Mathbb, Grp(F.Id("N")));
 
@@ -143,8 +146,8 @@ internal sealed class FokamSouopBitjokaDegreeForcingDocument : IScribeDocumentDe
             Blocks(Paragraph(Text(text))), DescribeRole.Definition);
 
     private static DocumentBlock Theorem(string id, string name, string title, Formula statement,
-        BlockSequence prose) =>
+        BlockSequence prose, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
             StatementSource.FromAuthor(Disp(statement)), AssessedProvenance.FromRepo(Source),
-            prose, DescribeRole.Theorem);
+            prose, DescribeRole.Theorem, resolution);
 }
