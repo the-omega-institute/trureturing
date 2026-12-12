@@ -17,7 +17,8 @@ open MeasureTheory Set Filter
 namespace D5.S3.Analytic.Fourier.CauchyWindowSincTrace
 
 open private shifted_energy_ge_symm_band from D5.S3.Analytic.Fourier.CauchyWindowDeficit
-open private density energy from D5.S3.Analytic.Fourier.ExponentialWindowComparison
+open D5.S3.Analytic.Fourier.ExponentialWindowComparison (density)
+open private energy from D5.S3.Analytic.Fourier.ExponentialWindowComparison
 
 private theorem sinc_sq_band_mass {R : ℝ} (hR : 0 < R) :
     Real.pi - 2 / R ≤ ∫ x in Icc (-R) R, Real.sinc x ^ 2 := by

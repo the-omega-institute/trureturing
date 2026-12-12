@@ -1,0 +1,28 @@
+---
+bibkey: loning2026cauchycellstrictdecrease
+authors: loning
+year: 2026
+title: Strict decrease of the exact equal-cell Cauchy profile
+doi: null
+url: https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412
+claim: The equal-trace phase lies inside the open arc, and the alias sum and continuous mixture have distinct kernel values at unit lag there.
+strata_touched:
+  - D5/S3/Quantum/Analysis/Hankel/CauchyCellMass
+license: citation-only
+triage: anchor
+---
+
+# Strict decrease of the exact equal-cell Cauchy profile
+
+The written proof sets the one-sided density to zero at frequency zero.
+It uses the geometric trace formula and phase mean one to find the
+interior crossing. At that phase, every alias contributes the same phase
+factor to the kernel at $(u,v)=(1,0)$, so the alias kernel has modulus one.
+The continuous mixture there has modulus $(1+b^2)^{-1/2}$. The proof
+uses continuous kernel extensions and uniqueness of Hilbert–Schmidt
+kernels to obtain a nonzero trace-zero operator. That operator is then
+used in the argument for strict phase averaging.
+
+## Verified locator
+
+- [Written Appendix H proof, “Rescaling and the phase seam” and “The trace crossing”](https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412)
