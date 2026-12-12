@@ -20,8 +20,8 @@ internal sealed class FiniteScaleWeightedComparisonDocument : IScribeDocumentDef
                 Blocks(
                     Paragraph(Text(
                         "Let ρ be the real root of the anchor cubic. For 0<c<1 and feasible "
-                        + "depths (m−g,m+g) with g>0, center the line Hessian at the repeated-depth "
-                        + "value at z=min(1,ρ/c). Use weights (1,εs,ε(1−s)), ε≥0, s∈[0,1], "
+                        + "depths (m−g,m+g) with g>0, subtract the pure-anchor anti-diagonal "
+                        + "curvature at repeated depth z=min(1,ρ/c). Use weights (1,εs,ε(1−s)), ε≥0, s∈[0,1], "
                         + "and Euclidean unit direction d. Write E=|c−ρ|+1−(m−g) and "
                         + "R=(m−ρ/c)²−(z−ρ/c)². For some C≥0, κ>0 and η>0, if E<η "
                         + "and the centered Hessian H satisfies H≤κ/4, then "

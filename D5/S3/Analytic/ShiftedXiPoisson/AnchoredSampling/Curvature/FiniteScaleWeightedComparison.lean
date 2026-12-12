@@ -44,29 +44,29 @@ private theorem absorb_direction_error {A P H G s kappa eta : ℝ}
 
 set_option maxHeartbeats 500000 in
 -- The three estimates use different local distances and coefficient normalizations.
-private theorem weighted_lower {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) :
+private theorem weighted_pointwise {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) :
     let A := (30*rho^2-33*rho+36)/(1-rho)
     let D := rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2)
     let b := leadingGap rho 1
     ∃ C ≥ 0, ∃ k > 0, ∃ eta > 0,
       ∀ {c m g eps s : ℝ}, c ∈ Ioo 0 1 → 0 < g → g < m → m+g ≤ 1 →
         0 ≤ eps → s ∈ Icc 0 1 → |c-rho|+1-(m-g) < eta →
-        ∀ {d : ℝ × ℝ}, euclideanSquare d = 1 →
         let E := |c-rho|+1-(m-g)
         let z := min 1 (rho/c)
         let R := (m-rho/c)^2-(z-rho/c)^2
-        let H := lineHessian (normalizeCost 1 (eps*s) (eps*(1-s)) c) (m-g,m+g) d -
+        let H d := lineHessian (normalizeCost 1 (eps*s) (eps*(1-s)) c) (m-g,m+g) d -
           diagonalCurvature c z
-        H ≤ k/4 →
-          (1-C*E)*(A*g^2+D*R+eps*b/g^3)+k/2*(d.1+d.2)^2 ≤ H := by
+        let dMinus := (Real.sqrt 2/2,-(Real.sqrt 2/2))
+        (∀ {d : ℝ × ℝ}, euclideanSquare d = 1 → H d ≤ k/4 →
+          (1-C*E)*(A*g^2+D*R+eps*b/g^3)+k/2*(d.1+d.2)^2 ≤ H d) ∧
+        H dMinus ≤ (1+C*E)*(A*g^2+D*R+eps*b/g^3) := by
   intro A D b
   obtain ⟨Ca,hCa,k,hk,ea,hea,hAest⟩ := finite_scale_anchor_comparison hRoot
   obtain ⟨Cr,hCr,er,her,hRest⟩ := finite_scale_radial_comparison hrho hRoot
   obtain ⟨Cg,hCg,eg,heg,hGest⟩ := finite_scale_gap_comparison hrho
   have hA : 0 < A := by
-    dsimp [A]
-    apply div_pos _ (sub_pos.mpr hrho.2)
-    nlinarith [sq_nonneg (rho-11/20)]
+    simpa [A,anchorScaleCoefficient] using
+      anchorScaleCoefficient_pos (c := rho) (m := 1) zero_lt_one (by simpa using hrho.2)
   have hD : 0 < D := by
     dsimp [D]
     have hDen : 0 < 1-rho := sub_pos.mpr hrho.2
@@ -79,10 +79,9 @@ private theorem weighted_lower {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : anc
   have hePos : 0 < 1/(4*(C+1)) := by positivity
   refine ⟨C,hC,k,hk,min ea (min er (min eg (1/(4*(C+1))))),
     lt_min hea (lt_min her (lt_min heg hePos)),?_⟩
-  intro c m g eps s hc hg hgm hmG heps hs hnear d hd E z R H hLow
+  intro c m g eps s hc hg hgm hmG heps hs hnear E z R H dMinus
   have hE : 0 ≤ E := by dsimp [E]; linarith [abs_nonneg (c-rho)]
   have hDepth : |c-rho|+1-m ≤ E := by dsimp [E]; linarith
-  have hDepth0 : 0 ≤ |c-rho|+1-m := by linarith [abs_nonneg (c-rho)]
   have hCa' : Ca ≤ C*A := (div_le_iff₀ hA).mp (le_max_left _ _)
   have hCr' : Cr ≤ C*D :=
     (div_le_iff₀ hD).mp ((le_max_left (Cr/D) (Cg/b)).trans (le_max_right _ _))
@@ -99,187 +98,89 @@ private theorem weighted_lower {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : anc
   have hNearG := hnear.trans_le ((min_le_right ea _).trans
     ((min_le_right er _).trans (min_le_left eg _)))
   have hm : m ∈ Ioc 0 1 := ⟨by linarith, by linarith⟩
-  have hAlo := (hAest hc hg.le hgm hmG hNearA).1 d hd
+  have hAnchor := hAest hc hg.le hgm hmG hNearA
   have ⟨hR,hRerr⟩ := hRest hc hm hNearR
-  have hRlo : D*R-Cr*(|c-rho|+1-m)*R ≤ diagonalCurvature c m-diagonalCurvature c z := by
-    let x := Cr*(|c-rho|+1-m)*R
-    let y := D*R
-    let a := diagonalCurvature c m-diagonalCurvature c z
-    have hAbs : |a-y| ≤ x := hRerr
-    have hLower : -x ≤ a-y := (abs_le.mp hAbs).1
-    change y-x ≤ a
-    linarith only [hLower]
-  let J : ℝ := s * lineHessian (normalizeCost 0 1 0 c) (m-g,m+g) d +
-    (1-s) * lineHessian (normalizeCost 0 0 1 c) (m-g,m+g) d
+  change |diagonalCurvature c m-diagonalCurvature c z-D*R| ≤ Cr*(|c-rho|+1-m)*R at hRerr
+  obtain ⟨hRlo,hRhi⟩ := abs_le.mp hRerr
+  let J (d : ℝ × ℝ) : ℝ := s*lineHessian (normalizeCost 0 1 0 c) (m-g,m+g) d +
+    (1-s)*lineHessian (normalizeCost 0 0 1 c) (m-g,m+g) d
   let G : ℝ := eps*b/g^3
-  let P : ℝ := eps*J
-  let q : ℝ := (d.1+d.2)^2
   have hCap : c ∈ Ioc 0 1 := ⟨hc.1,hc.2.le⟩
   have hu : 0 < m-g := sub_pos.mpr hgm
   have huv : m-g < m+g := by linarith only [hg]
-  have hp : ((m-g,m+g),d) ∈ cappedUnitDirections := by
-    change (0 < m-g ∧ m-g < m+g ∧ m+g ≤ 1) ∧ euclideanSquare d = 1
-    exact ⟨⟨hu,huv,hmG⟩,hd⟩
-  have hI := fixedCap_inner_hessian_nonneg (β := 1) (by norm_num) hCap hp
-  have hO := fixedCap_outer_hessian_nonneg (γ := 1) (by norm_num) hCap hp
-  have hShare : 0 ≤ 1-s := sub_nonneg.mpr hs.2
-  have hJ : 0 ≤ J := by
-    change 0 ≤ s * lineHessian (normalizeCost 0 1 0 c) (m-g,m+g) d +
-      (1-s) * lineHessian (normalizeCost 0 0 1 c) (m-g,m+g) d
-    exact add_nonneg (mul_nonneg hs.1 hI) (mul_nonneg hShare hO)
-  have hSplit : H = lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d -
-      diagonalCurvature c z + P := by
-    dsimp only [H,P,J]
-    rw [hessian_add_weights (α := 1) (β := eps*s) (γ := eps*(1-s)) hCap hp]
+  have hp (d : ℝ × ℝ) (hd : euclideanSquare d = 1) :
+      ((m-g,m+g),d) ∈ cappedUnitDirections := ⟨⟨hu,huv,hmG⟩,hd⟩
+  have hSplit (d : ℝ × ℝ) (hd : euclideanSquare d = 1) :
+      H d = lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d -
+        diagonalCurvature c z + eps*J d := by
+    dsimp only [H,J]
+    rw [hessian_add_weights (α := 1) (β := eps*s) (γ := eps*(1-s)) hCap (hp d hd)]
     ring
   have hgEq : halfGap (m-g,m+g) = g := by unfold halfGap; dsimp; ring
-  have hGap := hGest (u := m-g) (v := m+g) hc (sub_pos.mpr hgm)
-    (by linarith) hmG hs hNearG d hd
-  have hGap' : |g^3*J-b*(1-q/2)| ≤ Cg*E := by
-    simpa only [hgEq] using hGap
-  have hGapCorr : b*(1-C*E-q/2) ≤ g^3*J := by
-    have hMul := mul_le_mul_of_nonneg_right hCg' hE
-    nlinarith only [(abs_le.mp hGap').1,hMul]
-  have hGlo : (1-C*E-q/2)*G ≤ P := by
-    have hTimes := mul_le_mul_of_nonneg_left hGapCorr heps
-    dsimp only [G,P]
-    apply (le_of_mul_le_mul_right _ (pow_pos hg 3))
-    calc
-      (1-C*E-q/2)*(eps*b/g^3)*g^3 = eps*(b*(1-C*E-q/2)) := by
-        field_simp [hg.ne']
-      _ ≤ eps*(g^3*J) := hTimes
-      _ = eps*J*g^3 := by ring
-  have hAR : (1-C*E)*(A*g^2+D*R)+k*q ≤ H-P := by
-    have h1 := mul_le_mul_of_nonneg_right
-      ((mul_le_mul_of_nonneg_left hDepth hCa).trans
-        (mul_le_mul_of_nonneg_right hCa' hE)) (sq_nonneg g)
-    have h2 := mul_le_mul_of_nonneg_right
-      ((mul_le_mul_of_nonneg_left hDepth hCr).trans
-        (mul_le_mul_of_nonneg_right hCr' hE)) hR
-    change diagonalCurvature c m + (A-Ca*(|c-rho|+1-m))*g^2+k*q ≤ _ at hAlo
-    rw [hSplit]
-    nlinarith only [h1,h2,hAlo,hRlo]
-  have hL : 0 ≤ A*g^2+D*R := add_nonneg (mul_nonneg hA.le (sq_nonneg g)) (mul_nonneg hD.le hR)
-  have hG : 0 ≤ G := div_nonneg (mul_nonneg heps hb.le) (pow_nonneg hg.le 3)
-  have h := absorb_direction_error hL (mul_nonneg heps hJ) hG (sq_nonneg (d.1+d.2))
-    hk hCE hAR hGlo hLow
-  exact h
-
-
-set_option maxHeartbeats 500000 in
-private theorem weighted_upper {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) :
-    let A := (30*rho^2-33*rho+36)/(1-rho)
-    let D := rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2)
-    let b := leadingGap rho 1
-    let d := (Real.sqrt 2/2,-(Real.sqrt 2/2))
-    ∃ C ≥ 0, ∃ eta > 0,
-      ∀ {c m g eps s : ℝ}, c ∈ Ioo 0 1 → 0 < g → g < m → m+g ≤ 1 →
-        0 ≤ eps → s ∈ Icc 0 1 → |c-rho|+1-(m-g) < eta →
-        let E := |c-rho|+1-(m-g)
-        let z := min 1 (rho/c)
-        let R := (m-rho/c)^2-(z-rho/c)^2
-        let H := lineHessian (normalizeCost 1 (eps*s) (eps*(1-s)) c) (m-g,m+g) d -
-          diagonalCurvature c z
-        H ≤ (1+C*E)*(A*g^2+D*R+eps*b/g^3) := by
-  intro A D b d
-  obtain ⟨Ca,hCa,k,hk,ea,hea,hAest⟩ := finite_scale_anchor_comparison hRoot
-  obtain ⟨Cr,hCr,er,her,hRest⟩ := finite_scale_radial_comparison hrho hRoot
-  obtain ⟨Cg,hCg,eg,heg,hGest⟩ := finite_scale_gap_comparison hrho
-  have hA : 0 < A := by
-    dsimp [A]
-    apply div_pos _ (sub_pos.mpr hrho.2)
-    nlinarith [sq_nonneg (rho-11/20)]
-  have hD : 0 < D := by
-    dsimp [D]
-    have hDen : 0 < 1-rho := sub_pos.mpr hrho.2
-    apply div_pos (mul_pos hrho.1 _) (by positivity)
-    nlinarith [sq_nonneg (rho-53/72)]
-  have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hrho.2)
-  let C := max (Ca/A) (max (Cr/D) (Cg/b))
-  have hC : 0 ≤ C := (div_nonneg hCa hA.le).trans (le_max_left _ _)
-  have hCePos : 0 < 4*(C+1) := by positivity
-  have hePos : 0 < 1/(4*(C+1)) := by positivity
-  refine ⟨C,hC,min ea (min er (min eg (1/(4*(C+1))))),
-    lt_min hea (lt_min her (lt_min heg hePos)),?_⟩
-  intro c m g eps s hc hg hgm hmG heps hs hnear E z R H
-  have hE : 0 ≤ E := by dsimp [E]; linarith [abs_nonneg (c-rho)]
-  have hDepth : |c-rho|+1-m ≤ E := by dsimp [E]; linarith
-  have hDepth0 : 0 ≤ |c-rho|+1-m := by linarith [abs_nonneg (c-rho)]
-  have hCa' : Ca ≤ C*A := (div_le_iff₀ hA).mp (le_max_left _ _)
-  have hCr' : Cr ≤ C*D :=
-    (div_le_iff₀ hD).mp ((le_max_left (Cr/D) (Cg/b)).trans (le_max_right _ _))
-  have hCg' : Cg ≤ C*b :=
-    (div_le_iff₀ hb).mp ((le_max_right (Cr/D) (Cg/b)).trans (le_max_right _ _))
-  have hCE : C*E ≤ 1/4 := by
-    have hBound := hnear.trans_le ((min_le_right ea _).trans
-      ((min_le_right er _).trans (min_le_right eg _)))
-    have hProd := (lt_div_iff₀ hCePos).mp hBound
-    nlinarith only [hProd,hE]
-  have hNearA := hDepth.trans_lt (hnear.trans_le (min_le_left ea _))
-  have hNearR := hDepth.trans_lt (hnear.trans_le
-    ((min_le_right ea _).trans (min_le_left er _)))
-  have hNearG := hnear.trans_le ((min_le_right ea _).trans
-    ((min_le_right er _).trans (min_le_left eg _)))
-  have hm : m ∈ Ioc 0 1 := ⟨by linarith, by linarith⟩
-  have hAhi := (hAest hc hg.le hgm hmG hNearA).2
-  have ⟨hR,hRerr⟩ := hRest hc hm hNearR
-  have hRhi : diagonalCurvature c m-diagonalCurvature c z ≤ D*R+Cr*(|c-rho|+1-m)*R := by
-    let x := Cr*(|c-rho|+1-m)*R
-    let y := D*R
-    let a := diagonalCurvature c m-diagonalCurvature c z
-    have hAbs : |a-y| ≤ x := hRerr
-    have hUpper : a-y ≤ x := (abs_le.mp hAbs).2
-    change a ≤ y+x
-    linarith only [hUpper]
-  have hAnti : d.1+d.2 = 0 := by simp [d]
-  have hUnit : euclideanSquare d = 1 := by
-    unfold euclideanSquare
-    dsimp [d]
-    have hSq : (Real.sqrt 2)^2 = 2 := Real.sq_sqrt (by norm_num)
-    nlinarith only [hSq]
-  let J : ℝ := s * lineHessian (normalizeCost 0 1 0 c) (m-g,m+g) d +
-    (1-s) * lineHessian (normalizeCost 0 0 1 c) (m-g,m+g) d
-  let G : ℝ := eps*b/g^3
-  let P : ℝ := eps*J
-  have hCap : c ∈ Ioc 0 1 := ⟨hc.1,hc.2.le⟩
-  have hu : 0 < m-g := sub_pos.mpr hgm
-  have huv : m-g < m+g := by linarith only [hg]
-  have hp : ((m-g,m+g),d) ∈ cappedUnitDirections := by
-    change (0 < m-g ∧ m-g < m+g ∧ m+g ≤ 1) ∧ euclideanSquare d = 1
-    exact ⟨⟨hu,huv,hmG⟩,hUnit⟩
-  have hSplit : H = lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d -
-      diagonalCurvature c z + P := by
-    dsimp only [H,P,J]
-    rw [hessian_add_weights (α := 1) (β := eps*s) (γ := eps*(1-s)) hCap hp]
-    ring
-  have hgEq : halfGap (m-g,m+g) = g := by unfold halfGap; dsimp; ring
-  have hGap := hGest (u := m-g) (v := m+g) hc hu huv hmG hs hNearG d hUnit
-  have hGap' : |g^3*J-b| ≤ Cg*E := by
-    simpa only [hgEq,hAnti,zero_pow (by decide : (2:ℕ) ≠ 0),zero_div,sub_zero,mul_one] using hGap
-  have hGapCorr : g^3*J ≤ b*(1+C*E) := by
-    have hMul := mul_le_mul_of_nonneg_right hCg' hE
-    nlinarith only [(abs_le.mp hGap').2,hMul]
-  have hGhi : P ≤ (1+C*E)*G := by
-    have hTimes := mul_le_mul_of_nonneg_left hGapCorr heps
-    dsimp only [G,P]
-    apply (le_of_mul_le_mul_right _ (pow_pos hg 3))
-    calc
-      eps*J*g^3 = eps*(g^3*J) := by ring
-      _ ≤ eps*(b*(1+C*E)) := hTimes
-      _ = (1+C*E)*(eps*b/g^3)*g^3 := by
-        field_simp [hg.ne']
+  have hGap (d : ℝ × ℝ) (hd : euclideanSquare d = 1) :
+      |g^3*J d-b*(1-(d.1+d.2)^2/2)| ≤ Cg*E := by
+    simpa only [hgEq] using hGest hc hu huv hmG hs hNearG d hd
   have h1 := mul_le_mul_of_nonneg_right
     ((mul_le_mul_of_nonneg_left hDepth hCa).trans
       (mul_le_mul_of_nonneg_right hCa' hE)) (sq_nonneg g)
   have h2 := mul_le_mul_of_nonneg_right
     ((mul_le_mul_of_nonneg_left hDepth hCr).trans
       (mul_le_mul_of_nonneg_right hCr' hE)) hR
-  change lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d ≤
-    diagonalCurvature c m+(A+Ca*(|c-rho|+1-m))*g^2 at hAhi
-  have hUpper : H ≤ (1+C*E)*(A*g^2+D*R+G) := by
-    rw [hSplit]
+  have h3 := mul_le_mul_of_nonneg_right hCg' hE
+  constructor
+  · intro d hd hLow
+    let q := (d.1+d.2)^2
+    let P := eps*J d
+    have hI := fixedCap_inner_hessian_nonneg (β := 1) (by norm_num) hCap (hp d hd)
+    have hO := fixedCap_outer_hessian_nonneg (γ := 1) (by norm_num) hCap (hp d hd)
+    have hJ : 0 ≤ J d :=
+      add_nonneg (mul_nonneg hs.1 hI) (mul_nonneg (sub_nonneg.mpr hs.2) hO)
+    have hGap' : |g^3*J d-b*(1-q/2)| ≤ Cg*E := hGap d hd
+    have hGapCorr : b*(1-C*E-q/2) ≤ g^3*J d := by
+      nlinarith only [(abs_le.mp hGap').1,h3]
+    have hGlo : (1-C*E-q/2)*G ≤ P := by
+      have hTimes := mul_le_mul_of_nonneg_left hGapCorr heps
+      dsimp only [G,P]
+      apply le_of_mul_le_mul_right _ (pow_pos hg 3)
+      calc
+        (1-C*E-q/2)*(eps*b/g^3)*g^3 = eps*(b*(1-C*E-q/2)) := by field_simp [hg.ne']
+        _ ≤ eps*(g^3*J d) := hTimes
+        _ = eps*J d*g^3 := by ring
+    have hAR : (1-C*E)*(A*g^2+D*R)+k*q ≤ H d-P := by
+      have hAlo := hAnchor.1 d hd
+      change diagonalCurvature c m+(A-Ca*(|c-rho|+1-m))*g^2+k*q ≤ _ at hAlo
+      rw [hSplit d hd]
+      dsimp only [P]
+      nlinarith only [h1,h2,hAlo,hRlo]
+    have hL : 0 ≤ A*g^2+D*R :=
+      add_nonneg (mul_nonneg hA.le (sq_nonneg g)) (mul_nonneg hD.le hR)
+    have hG : 0 ≤ G := div_nonneg (mul_nonneg heps hb.le) (pow_nonneg hg.le 3)
+    exact absorb_direction_error hL (mul_nonneg heps hJ) hG (sq_nonneg (d.1+d.2))
+      hk hCE hAR hGlo hLow
+  · have hAnti : dMinus.1+dMinus.2 = 0 := by simp [dMinus]
+    have hUnit : euclideanSquare dMinus = 1 := by
+      unfold euclideanSquare
+      dsimp [dMinus]
+      have hSq : (Real.sqrt 2)^2 = 2 := Real.sq_sqrt (by norm_num)
+      nlinarith only [hSq]
+    have hGap' : |g^3*J dMinus-b| ≤ Cg*E := by
+      simpa only [hAnti,zero_pow (by decide : (2:ℕ) ≠ 0),zero_div,sub_zero,mul_one]
+        using hGap dMinus hUnit
+    have hGapCorr : g^3*J dMinus ≤ b*(1+C*E) := by
+      nlinarith only [(abs_le.mp hGap').2,h3]
+    have hGhi : eps*J dMinus ≤ (1+C*E)*G := by
+      have hTimes := mul_le_mul_of_nonneg_left hGapCorr heps
+      dsimp only [G]
+      apply le_of_mul_le_mul_right _ (pow_pos hg 3)
+      calc
+        eps*J dMinus*g^3 = eps*(g^3*J dMinus) := by ring
+        _ ≤ eps*(b*(1+C*E)) := hTimes
+        _ = (1+C*E)*(eps*b/g^3)*g^3 := by field_simp [hg.ne']
+    have hAhi := hAnchor.2
+    change lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) dMinus ≤
+      diagonalCurvature c m+(A+Ca*(|c-rho|+1-m))*g^2 at hAhi
+    rw [hSplit dMinus hUnit]
     nlinarith only [h1,h2,hAhi,hRhi,hGhi]
-  exact hUpper
 
 set_option maxHeartbeats 300000 in
 private theorem recovery_geometry {rho c t y k : ℝ} (hRho : 0 < rho) (hCap : rho/2 ≤ c)
@@ -386,7 +287,7 @@ private theorem weighted_recovery {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : 
     nlinarith [sq_nonneg (rho-53/72)]
   have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hrho.2)
   obtain ⟨y,hy,_,_⟩ := centered_profile_optimizer hA hb hD
-  obtain ⟨C,hC,eta,hEta,hUpper⟩ := weighted_upper hrho hRoot
+  obtain ⟨C,hC,kappa,hKappa,eta,hEta,hPointwise⟩ := weighted_pointwise hrho hRoot
   let k := (3*b/(2*A))^((5:ℝ)⁻¹)
   have hk : 0 < k := (hy 0).1.1.trans_le (hy 0).1.2
   let L := 1+2/rho+2*k
@@ -412,7 +313,7 @@ private theorem weighted_recovery {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : 
     linarith only [hl,abs_nonneg (c-rho)]
   refine ⟨hg,hgm,hmG,?_⟩
   have hNearEta : E < eta := hLocal.trans_le (min_le_right _ _)
-  have h := hUpper hc hg hgm hmG (pow_nonneg ht.le 5) hs hNearEta
+  have h := (hPointwise hc hg hgm hmG (pow_nonneg ht.le 5) hs hNearEta).2
   let R := (m-rho/c)^2-(z-rho/c)^2
   let H : ℝ := lineHessian (normalizeCost 1 (t^5*s) (t^5*(1-s)) c) (m-g,m+g) d -
     diagonalCurvature c z
@@ -484,6 +385,10 @@ theorem finite_scale_weighted_comparison :
   have hr : rho ∈ Ioo 0 1 := hEq ▸
     ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1,
       hInterval.2.trans (by norm_num)⟩
-  exact ⟨weighted_lower hr hRoot, weighted_recovery hr hRoot⟩
+  refine ⟨?_,weighted_recovery hr hRoot⟩
+  obtain ⟨C,hC,k,hK,eta,hEta,hPointwise⟩ := weighted_pointwise hr hRoot
+  refine ⟨C,hC,k,hK,eta,hEta,?_⟩
+  intro c m g eps s hc hg hgm hmG heps hs hNear d hd
+  exact (hPointwise hc hg hgm hmG heps hs hNear).1 hd
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleWeightedComparison
