@@ -1,17 +1,17 @@
-# Source efae785357b0a8487565203328908ac6aaabdd4c
+# Source 68968dee97dd09fc24debfea42be4a57c59c935c
 [tools."http:trureturing-seat-attempt"]
-version = "0.1.0-alpha.1.pr.300"
+version = "0.1.0-alpha.3.pr.406"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-seat-attempt".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-attempt-v0.1.0-alpha.1.pr.300/trureturing-seat-attempt-macos-aarch64.tar.gz"
-checksum = "sha256:6b2138bd86f2ce104e490e6ae63e896e988af7ecdd85a2cefe23b8cc2c46b03f"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-attempt-v0.1.0-alpha.3.pr.406/trureturing-seat-attempt-macos-aarch64.tar.gz"
+checksum = "sha256:b5807907ca149d52a2232f1c156a11060169807bd7fc3b3014cd39abe50fbf68"
 
 [tools."http:trureturing-seat-attempt".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-attempt-v0.1.0-alpha.1.pr.300/trureturing-seat-attempt-linux-aarch64.tar.gz"
-checksum = "sha256:565e8221100d06460c27c4db9284e41b2e869b850c1c0f8958729290dc4daba6"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-attempt-v0.1.0-alpha.3.pr.406/trureturing-seat-attempt-linux-aarch64.tar.gz"
+checksum = "sha256:a5dc3477505145aa3e15b2a770a2c68b0ba872788a94b01c15d81a1cc0b515a3"
 
 [tools."http:trureturing-seat-attempt".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-attempt-v0.1.0-alpha.1.pr.300/trureturing-seat-attempt-linux-x86_64.tar.gz"
-checksum = "sha256:56bc9473aa7578af1d33931542e400ec4688d266688d322fad5e05524c41f8ba"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-seat-attempt-v0.1.0-alpha.3.pr.406/trureturing-seat-attempt-linux-x86_64.tar.gz"
+checksum = "sha256:f4041a77eeed4b99721d6a8a0b19ed22f4d347f4c57fe1861425b9aad44ad1b1"
