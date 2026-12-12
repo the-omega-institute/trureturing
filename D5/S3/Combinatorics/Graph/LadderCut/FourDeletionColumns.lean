@@ -294,7 +294,7 @@ theorem row_not_connected_iff_two_missing_boundaries_of_all_occupied
       by_contra hnoj
       have hsome : ∃ i, ¬ railJoined twisted hn d i := ⟨j, hnoj⟩
       have hnoc : ¬ railJoined twisted hn d cut := by
-        simpa only [cut, dif_pos hsome] using hsome.choose_spec
+        simpa only [cut, dite_eq_left hsome] using hsome.choose_spec
       exact hnopair ⟨j, cut, hj, hnoj, hnoc⟩
     let origin := next cut
     have interval (a b : OccupiedColumn d)
@@ -334,5 +334,83 @@ theorem row_not_connected_iff_two_missing_boundaries_of_all_occupied
       omega
     have hzero : ((col origin).val - origin).val ≤ (j - origin).val := by simp [col]
     exact hj (by simpa only [sub_add_cancel] using hall (j - origin) hzero hjlt)
+
+/-- With one empty column, the remaining path disconnects exactly when an
+interior forward boundary loses both rail edges. -/
+theorem row_not_connected_iff_missing_boundary_of_one_empty
+    (twisted : Bool) (hn : 3 ≤ n) (d : Finset (Vertex n)) (empty : Fin n)
+    (he : ¬ columnOccupied d empty) (hocc : ∀ i, i ≠ empty → columnOccupied d i) :
+    ¬ (rowSurvivorGraph twisted (by omega) d).Connected ↔
+      ∃ i : Fin n, i ≠ empty ∧ next i ≠ empty ∧
+        ¬ railJoined twisted (by omega) d i := by
+  classical
+  rw [row_connected_iff_column_connected]
+  have hn₂ : 2 ≤ n := by omega
+  have hmissing : ¬ railJoined twisted hn₂ d (prev empty) := by
+    rintro ⟨_, c, _, hc, _⟩
+    exact he ⟨c, by simpa only [next_prev] using hc⟩
+  have pos (v : OccupiedColumn d) : 0 < (v.val - empty).val := by
+    have hne : v.val ≠ empty := fun h => he (h ▸ v.property)
+    have hz : v.val - empty ≠ 0 := sub_ne_zero.mpr hne
+    have hnz : (v.val - empty).val ≠ 0 := fun h => hz (Fin.ext (by simpa using h))
+    omega
+  let first : OccupiedColumn d := ⟨next empty, hocc _ (next_ne hn₂ _)⟩
+  let last : OccupiedColumn d := ⟨prev empty, hocc _ (prev_ne hn₂ _)⟩
+  have hfirst : (first.val - empty).val = 1 := by
+    change (next empty - empty).val = 1
+    simp [next, add_comm empty, Fin.val_one, Nat.mod_eq_of_lt (show 1 < n by omega)]
+  have hlast : (last.val - empty).val + 1 = n := by
+    have hzero : next (prev empty - empty) = 0 := by
+      rw [next_sub_origin, next_prev, sub_self]
+    have h := next_index (prev empty - empty)
+    rw [hzero, Fin.val_zero] at h
+    change (prev empty - empty).val + 1 = n
+    omega
+  constructor
+  · intro hdis
+    by_contra hno
+    apply hdis
+    refine (SimpleGraph.connected_iff _).mpr ⟨?_, ⟨first⟩⟩
+    have interval (a b : OccupiedColumn d)
+        (hab : (a.val - empty).val ≤ (b.val - empty).val) :
+        (survivorColumnGraph twisted hn₂ d).Reachable a b := by
+      apply column_reachable_of_interval twisted hn₂ empty a b hab
+      intro j ha hb
+      have hjpos := pos a
+      have hjlt := (b.val - empty).isLt
+      have ne₁ : j + empty ≠ empty := by
+        intro h
+        have hz : j = 0 := eq_sub_of_add_eq h |>.trans (sub_self empty)
+        rw [hz, Fin.val_zero] at ha
+        omega
+      have ne₂ : next (j + empty) ≠ empty := by
+        intro h
+        have hz : next j = 0 := by
+          rw [next_add_origin] at h
+          exact (eq_sub_of_add_eq h).trans (sub_self empty)
+        have hs := next_val_of_step (i := j) (by omega)
+        rw [hz, Fin.val_zero] at hs
+        omega
+      by_contra h
+      exact hno ⟨_, ne₁, ne₂, h⟩
+    intro a b
+    by_cases hab : (a.val - empty).val ≤ (b.val - empty).val
+    · exact interval a b hab
+    · exact (interval b a (by omega)).symm
+  · rintro ⟨i, hi, hni, hj⟩ hconn
+    have hab : (first.val - empty).val ≤ (last.val - empty).val := by omega
+    have hall := (column_reachable_iff_interval_of_missing_boundary twisted hn₂ empty
+      hmissing first last hab).mp (hconn.preconnected first last)
+    have hpos := pos (⟨i, hocc i hi⟩ : OccupiedColumn d)
+    change 0 < (i - empty).val at hpos
+    have hs : (i - empty).val < (last.val - empty).val := by
+      have hb := (i - empty).isLt
+      rcases next_index (i - empty) with hs | ⟨hz, _⟩
+      · have ht := (next (i - empty)).isLt
+        omega
+      · have hz' : next (i - empty) = 0 := Fin.ext (by simpa using hz)
+        rw [next_sub_origin] at hz'
+        exact (hni (sub_eq_zero.mp hz')).elim
+    exact hj (by simpa only [sub_add_cancel] using hall (i - empty) (by omega) hs)
 
 end BipartiteLadder
