@@ -84,7 +84,10 @@ internal sealed class CaroZarbDocument : IScribeDocumentDefinition
                         Paragraph(Text("The conjecture immediately after Problem 35 asks for an absolute multiple "
                             + "of d bounding the gap for every positive d and natural k at all sufficiently large "
                             + "orders. The comparison gives constant 2 at every order n greater than d."))),
-                    DescribeRole.Theorem),
+                    DescribeRole.Theorem,
+                    openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                        ProblemSlugRef.Create("caro-zarb-2026-uniform-additive-conjecture"),
+                        ResolutionKind.Proved)),
                 Describe.Lean(DescribeId.Create("common-normalized-limit"), Handle("exists_normalized_limits"),
                     H("Both normalized optima converge to a common real limit"),
                     StatementSource.FromAuthor(F.Disp(ForParameters(
@@ -108,7 +111,10 @@ internal sealed class CaroZarbDocument : IScribeDocumentDefinition
                         Paragraph(Text("At d = 0 both optima equal n, so both quotients are 1 for n > 0. "
                             + "The common-limit theorem answers Problem 35 for every pair of parameters in its "
                             + "published range, with d positive and k natural."))),
-                    DescribeRole.Theorem))));
+                    DescribeRole.Theorem,
+                    openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                        ProblemSlugRef.Create("caro-zarb-2026-problem-35"),
+                        ResolutionKind.Proved)))));
     }
 
     private static DocumentBlock Node(string id, string title, string name, Formula formula, string prose, DescribeRole role) =>

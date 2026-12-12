@@ -22,7 +22,7 @@ internal sealed class CliqueScheduleDocument : IScribeDocumentDefinition
         var retire = Id("r");
         var positions = Call("Fin", length);
         var retireType = new Formula.TypeArrow(positions, Call("Sum", Call("Fin", d), positions));
-        var reordered = F.Seq(duration, F.Circ, order);
+        var reordered = F.Seq(duration, F.Circ, F.Sp, order);
         var endpoint = Add(i, Call("u", i));
         var last = Subtract(length, Num(1));
         var activeAtCut = Call("activeBefore", retire, cut);
