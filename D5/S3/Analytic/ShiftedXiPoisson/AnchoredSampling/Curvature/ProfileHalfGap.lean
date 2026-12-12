@@ -9,14 +9,17 @@
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.AllPathWeakGap
 import Mathlib.Topology.Order.IntermediateValue
 
+/-! Optimal scalar half-gap and its stability in the moving-cap profile. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.ProfileHalfGap
 open Set Filter Topology
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open SaturatedMovingCapWeakGap (fifth_root_balance)
-open AllPathWeakGap (centeredProfile)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SaturatedMovingCapWeakGap
+  (fifth_root_balance)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.AllPathWeakGap
+  (centeredProfile)
 
 private noncomputable def stationarity (A D w y : ℝ) :=
   2*y^4*(A*y+D*max 0 (y-w))
