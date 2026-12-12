@@ -58,7 +58,7 @@ def evidence : Registration arena (type_of% cauchy_corner_tail_trace) where
   dependence := actual_dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    cauchy_corner_tail_trace (Realization signature) Type Unit where
+    cauchy_corner_tail_trace (Realization signature) Unit Unit where
   unitName := `D5.S3.Analytic.Fourier.CauchyCornerTail.cauchy_corner_tail_trace.audit
   realizationName := `Reg.D5.S3.Analytic.Fourier.CauchyCornerTail.evidence
   realizationSource := none
@@ -75,7 +75,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℝ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Analytic.Fourier.CauchyCornerTail
     definition := none
