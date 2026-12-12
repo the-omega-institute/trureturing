@@ -15,13 +15,12 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Filter Set Topology Polynomial
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
+  (anchorDomain anchorHessian_continuousAt)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-
-open private anchorDomain anchorHessian_continuousAt from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
 
 private theorem second_quotient {N D : ℝ → ℝ} {x : ℝ}
     (hN : ContDiffAt ℝ 2 N x) (hD : ContDiffAt ℝ 2 D x) (hDx : D x ≠ 0) :
