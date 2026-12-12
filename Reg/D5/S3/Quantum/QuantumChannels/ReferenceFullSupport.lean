@@ -144,9 +144,6 @@ private theorem czTR_weight (c : ℂ) :
   simp
   ring
 
-private theorem czTR_readout : threeWrongSignWeights czTR mixedST = 1 / 2 := by
-  rw [czTR, czTR_weight, Complex.normSq_one]
-
 private theorem czTR_fixed00_readout : threeWrongSignWeights czTR fixed00Base = 0 := by
   rw [czTR, fixed00Base, transport_wrongSignWeights, Fintype.sum_prod_type]
   norm_num [Fin.sum_univ_two]
@@ -231,15 +228,31 @@ private def identityTransport.{u,v,w} : signature.{u,v,w}.State replay :=
 private def controlledPhase.{u,v,w} : signature.{u,v,w}.State replay :=
   liftedTransport czTR
 
+private def selectedPhase.{u,v,w} (c : ℂ) : signature.{u,v,w}.State replay :=
+  liftedTransport (transport (fun i => i.2 = 1) c)
+
 private theorem identityUniform.{u,v,w} :
     threeWrongSignWeights identityTransport.{u,v,w} uniformST = 0 :=
   (threeWrongSignWeights_reindex Equiv.ulift.{u} Equiv.ulift.{v} Equiv.ulift.{w}
     identity mixedST).trans identity_readout
 
-private theorem czUniform.{u,v,w} :
-    threeWrongSignWeights controlledPhase.{u,v,w} uniformST = 1 / 2 :=
+private theorem selectedPhaseWeight.{u,v,w} (c : ℂ) :
+    threeWrongSignWeights (selectedPhase.{u,v,w} c) uniformST = normSq c / 2 :=
   (threeWrongSignWeights_reindex Equiv.ulift.{u} Equiv.ulift.{v} Equiv.ulift.{w}
-    czTR mixedST).trans czTR_readout
+    (transport (fun i => i.2 = 1) c) mixedST).trans (czTR_weight c)
+
+/-- Absolute wrong weights for the Bell record and for its joint event with the AB click. -/
+private theorem selectedCalibrationWeights.{u,v,w} :
+    threeWrongSignWeights (selectedPhase.{u,v,w} (1 / 2)) uniformST = 1 / 8 ∧
+    threeWrongSignWeights
+      (selectedPhase.{u,v,w} (Real.sqrt (361 / 2600 : ℝ) : ℂ)) uniformST = 361 / 5200 := by
+  constructor
+  · have hc : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by norm_num
+    rw [selectedPhaseWeight, hc, Complex.normSq_ofReal]
+    norm_num
+  · rw [selectedPhaseWeight, Complex.normSq_ofReal,
+      Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 361 / 2600)]
+    norm_num
 
 private theorem czFixed00.{u,v,w} :
     threeWrongSignWeights controlledPhase.{u,v,w} fixed00 = 0 :=
@@ -315,10 +328,10 @@ private theorem rejectedFails.{u,v,w} :
 private theorem dependence.{u,v,w} :
     ObservationalDependence signature.{u,v,w} actual := by
   rintro ⟨⟩
-  refine ⟨replay, identityTransport, controlledPhase, ?_⟩
+  refine ⟨replay, identityTransport, selectedPhase (1 / 2), ?_⟩
   change threeWrongSignWeights identityTransport.{u,v,w} uniformST ≠
-    threeWrongSignWeights controlledPhase.{u,v,w} uniformST
-  rw [identityUniform.{u,v,w}, czUniform.{u,v,w}]
+    threeWrongSignWeights (selectedPhase.{u,v,w} (1 / 2)) uniformST
+  rw [identityUniform.{u,v,w}, selectedCalibrationWeights.{u,v,w}.1]
   norm_num
 
 /-- The actual full-support readout and the fixed-preparation intervention. -/
