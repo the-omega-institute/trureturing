@@ -1,0 +1,150 @@
+{
+  "archive_entry_sha256": "3a620e4121da37dea2ac1d2389c0a09295bc686e312f9166aa90d011d01c429d",
+  "cases": {
+    "33886": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "bucket": "pass",
+          "completedAt": "2026-11-24T16:04:46Z",
+          "event": "pull_request",
+          "link": "https://github.com/the-omega-institute/trureturing/actions/runs/45426592726/job/138582646790",
+          "name": "required",
+          "startedAt": "2026-11-24T16:04:39Z",
+          "state": "SUCCESS",
+          "workflow": "CI"
+        }
+      ],
+      "original": "green",
+      "selected": "green"
+    },
+    "33872": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "bucket": "pass",
+          "completedAt": "2026-11-24T15:10:56Z",
+          "event": "pull_request",
+          "link": "https://github.com/the-omega-institute/trureturing/actions/runs/45413648614/job/138545363147",
+          "name": "required",
+          "startedAt": "2026-11-24T15:10:49Z",
+          "state": "SUCCESS",
+          "workflow": "CI"
+        }
+      ],
+      "original": "green",
+      "selected": "green"
+    },
+    "delayed": {
+      "required": [
+        "required"
+      ],
+      "checks": [],
+      "original": "incomplete",
+      "selected": "incomplete"
+    },
+    "pending": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "name": "required",
+          "bucket": "pending"
+        }
+      ],
+      "original": "incomplete",
+      "selected": "incomplete"
+    },
+    "wrong name": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "bucket": "pass"
+        }
+      ],
+      "original": "incomplete",
+      "selected": "incomplete"
+    },
+    "red before registration": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "bucket": "fail"
+        }
+      ],
+      "original": "red",
+      "selected": "red"
+    },
+    "cancelled": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "name": "required",
+          "bucket": "cancel"
+        }
+      ],
+      "original": "red",
+      "selected": "red"
+    },
+    "extra": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "name": "required",
+          "bucket": "pass"
+        },
+        {
+          "name": "current",
+          "bucket": "pass"
+        }
+      ],
+      "original": "incomplete",
+      "selected": "incomplete"
+    },
+    "duplicate": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "name": "required",
+          "bucket": "pass"
+        },
+        {
+          "name": "required",
+          "bucket": "pass"
+        }
+      ],
+      "original": "green",
+      "selected": "green"
+    },
+    "skipped": {
+      "required": [
+        "required"
+      ],
+      "checks": [
+        {
+          "name": "required",
+          "bucket": "skipping"
+        }
+      ],
+      "original": "incomplete",
+      "selected": "incomplete"
+    }
+  }
+}
