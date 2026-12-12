@@ -73,9 +73,14 @@ def facetOrder (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) (k : Fi
       rw [hj]
       exact congrArg Subtype.val (order.apply_symm_apply w))
 
+/-- Include one closed face in the actual tetrahedron boundary. -/
+def facetChart (i : Tetrahedron K) (v : FaceIndex V i.val) :
+    C(AmbientFace (facet i v), Subspace (cell i) (boundary i)) :=
+  faceChart i (facet_subset i v) (facet_card i v)
+
 private def cover (i : Tetrahedron K) :
     C((Σ v : FaceIndex V i.val, AmbientFace (facet i v)), Subspace (cell i) (boundary i)) :=
-  ContinuousMap.sigma fun v => faceChart i (facet_subset i v) (facet_card i v)
+  ContinuousMap.sigma (facetChart i)
 
 private theorem cover_surjective (i : Tetrahedron K) : Function.Surjective (cover i) := by
   intro x
@@ -152,7 +157,7 @@ def pinch (i : Tetrahedron K)
 theorem pinch_apply_face (i : Tetrahedron K)
     (order : ∀ v : FaceIndex V i.val, Fin 3 ≃ FaceIndex V (facet i v))
     (v : FaceIndex V i.val) (z : I^(Fin 2)) :
-    pinch i order (cover i ⟨v, squareFace (order v) z⟩) =
+    pinch i order (facetChart i v (squareFace (order v) z)) =
       point (fun _ => CubeSphereWedge.sphereBase) v (sphereQuotient z) := by
   have h := congrArg (fun f : C((Σ w : FaceIndex V i.val, AmbientFace (facet i w)),
     SphereWedge (FaceIndex V i.val)) => f ⟨v, squareFace (order v) z⟩)
@@ -203,6 +208,8 @@ theorem attaching_eq_pinch
     e (attaching K B ⟨i, x⟩) = toTriangleWedge (B := B) i order (pinch i order x) := by
   obtain ⟨⟨v, p⟩, rfl⟩ := cover_surjective i x
   obtain ⟨z, rfl⟩ := (squareFace (order v)).surjective p
+  change e (attaching K B ⟨i, facetChart i v (squareFace (order v) z)⟩) =
+    toTriangleWedge (B := B) i order (pinch i order (facetChart i v (squareFace (order v) z)))
   rw [pinch_apply_face, toTriangleWedge, CubeSphereWedge.descendWedge_point]
   unfold survivingWedgeMap
   split
@@ -214,6 +221,56 @@ theorem attaching_eq_pinch
     rw [squareSphere_apply]
     exact wedge_attaching_triangle he i t (facet_subset i v) _
 
+open CubeSphereWedge (loopClass postcomposeLoop quotientLoop)
+open CubeStripCompression (StripSubdivision stripSubdivision_class)
+
+private abbrev Target (K B : PreAbstractSimplicialComplex V) :=
+  FamilyWedge (sphereBase (K := K) (B := B))
+
+/-- A face restriction of the actual attachment, expressed in its ordered square chart. -/
+def faceLoop (i : Tetrahedron K)
+    (order : ∀ v : FaceIndex V i.val, Fin 3 ≃ FaceIndex V (facet i v))
+    (v : FaceIndex V i.val) : GenLoop (Fin 2) (Target K B) (base sphereBase) :=
+  postcomposeLoop (survivingWedgeMap i order v) (survivingWedgeMap_base i order v) quotientLoop
+
+/-- The square loop evaluates the actual attaching map on the corresponding original face. -/
+theorem faceLoop_apply
+    {e : Collapse (core K B) ≃ₜ Target K B} (he : EvaluatesOnCharts e) (i : Tetrahedron K)
+    (order : ∀ v : FaceIndex V i.val, Fin 3 ≃ FaceIndex V (facet i v))
+    (v : FaceIndex V i.val) (z : I^(Fin 2)) :
+    faceLoop (B := B) i order v z =
+      e (attaching K B ⟨i, facetChart i v (squareFace (order v) z)⟩) := by
+  rw [attaching_eq_pinch he i order, pinch_apply_face, toTriangleWedge,
+    CubeSphereWedge.descendWedge_point]
+  rfl
+
+/-- Each face is ordered by deletion from the ordered tetrahedron. -/
+def orderedFaces (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (v : FaceIndex V i.val) : Fin 3 ≃ FaceIndex V (facet i v) :=
+  (order.apply_symm_apply v) ▸ facetOrder i order (order.symm v)
+
+/-- Place the actual face restrictions in four dyadic strips. Odd deletion indices
+reflect coordinate zero, as in the alternating simplex boundary. -/
+def fourFaceStrips (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (a b : I^(Fin 2)) (hab : ∀ j, a j < b j) :
+    StripSubdivision (Target K B) (base sphereBase) :=
+  let patch (k : Fin 4) (reverse : Bool) :=
+    StripSubdivision.patch a b hab reverse (faceLoop (B := B) i (orderedFaces i order) (order k))
+  .split (.split (patch 0 false) (patch 1 true)) (.split (patch 2 false) (patch 3 true))
+
+/-- The strip representative has the alternating product of the four exact face loops. -/
+theorem fourFaceStrips_class (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (a b : I^(Fin 2)) (hab : ∀ j, a j < b j) :
+    loopClass (fourFaceStrips (B := B) i order a b hab).loop =
+      loopClass (faceLoop (B := B) i (orderedFaces i order) (order 0)) *
+      (loopClass (faceLoop (B := B) i (orderedFaces i order) (order 1)))⁻¹ *
+      loopClass (faceLoop (B := B) i (orderedFaces i order) (order 2)) *
+      (loopClass (faceLoop (B := B) i (orderedFaces i order) (order 3)))⁻¹ := by
+  rw [stripSubdivision_class]
+  simp [fourFaceStrips, StripSubdivision.factors, mul_assoc]
+
+#print axioms squareSphere
 #print axioms attaching_eq_pinch
+#print axioms fourFaceStrips_class
 
 end D5.S3.Geometry.TetrahedronFacePinch
