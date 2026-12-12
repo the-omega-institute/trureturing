@@ -262,7 +262,7 @@ and $W(n,k)$.
 
 ## Sharp logarithmic width for short windows
 
-With local output dimension at least three, the sharp order for
+Even with binary local outputs, the sharp order for
 fixed $d\ge2$, $C_0>0$ and $\kappa>0$, uniformly for $1\le k<n$, is
 
 $$
@@ -270,8 +270,14 @@ W(n,k)\asymp\min\{1,\sqrt{(n-k)d^n e^{-\kappa k}}\}.
 $$
 
 The upper bound from the Choi Holevo estimate holds in every output
-dimension. For the lower bound,
-an inactive site outputs its prefix flag, which screens the two sides
+dimension. For the binary lower bound, an alternating suffix covers
+the critical logarithmic window, and a centered matching with
+directional flags covers wider windows. Both constructions obey the
+CMI promise on arbitrary ordered buffers, including disconnected and
+empty buffers. [All-width binary proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640890400)
+
+A separate three-symbol construction uses an inactive prefix flag,
+which screens the two sides
 of any nonempty ordered buffer after conditioning on inactivity.
 Conditioned on activity, the output bits form independent weakly
 correlated pairs on a matching of sites at distance (k).
@@ -320,9 +326,8 @@ can obey the corresponding product bounds for small parity bias.
 Each nonincreasing word agrees with at most \(\lceil n/2\rceil\)
 usual symbols. Keeping the probability factors for both usual and
 flipped symbols then bounds the ambiguity term by a polynomial in
-\(n\) times \((\sqrt{\max(1,e^\kappa a)}/d)^n\). For
-\(\kappa\ge\log(d^2+1)\), the uniform rate outside the sufficient
-width range above remains open. [Uniform binary construction](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640425743)
+\(n\) times \((\sqrt{\max(1,e^\kappa a)}/d)^n\).
+[Alternating binary construction](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640425743)
 
 The inactive channel outputs a nonincreasing prefix flag for the marked
 input, with a shared Bernoulli seed. If an inactive buffer observes only
@@ -345,6 +350,35 @@ probability of ambiguous activation by the marked-input probability
 times a geometric noise factor, and does not require the buffer to be
 connected. The equal local pair marginals give exact window equality.
 The marked product input reveals all \(M\) independent parity samples.
+
+### Centered pairs for wider binary windows
+
+For \(\kappa>\log d\), fix any \(\beta>(\log d)/\kappa\).
+For \(k\ge\beta n\), put \(m\) disjoint distance-\(k\) pairs in a
+central interval of length \(k+m\), with \(m\) a small fixed fraction
+of \(n-k\). Every other site outputs a deterministic flag, looking
+toward the left end on the left half and toward the right end on the
+right half. The unperturbed data bits are fair and independent.
+The pair perturbations occur only on the marked input when both
+flags survive.
+
+When a buffer observes live flags of both types, the unperturbed tail
+laws are the same in the active and inactive branches. The conditional
+density difference from the product of marginals has a linear term
+for pairs directly joining the tails and a quadratic term for shared
+activation. The corresponding CMI bounds are of order \(t^2\) and
+\(t^4\) in the pair bias. The fourth-order term requires data sites
+on both tails, so the ordered buffer has at most \(k+m-2\) sites.
+This confines the fourth-order cost to a length for which it fits
+the required exponential bound. A buffer that reads flags from only
+one direction either fixes the corresponding tail completely or is
+short enough for the unconditioned relative-entropy bound. Buffers
+with only data sites have low CMI because those sites occupy a
+small central interval.
+
+This width range overlaps the alternating suffix range for every
+fixed \(\kappa>\log d\), giving the uniform binary result stated
+above. [Centered matching proof](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640890400)
 
 For the contiguous-buffer restriction the same sharp order holds
 uniformly over all widths and decay exponents. In a period of six
