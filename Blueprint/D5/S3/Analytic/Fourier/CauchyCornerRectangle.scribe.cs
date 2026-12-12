@@ -121,7 +121,7 @@ internal sealed class CauchyCornerRectangleDocument : IScribeDocumentDefinition
             Exists, Sp, k, Colon, Open, allCutoffs, KernelLp(finiteKernel), Close, Comma, Sp,
             Exists, Sp, u, Colon, Open, allCutoffs, Call("IsTraceClass", finite), Close, Comma, Sp,
             Open, Open, difference, Close, Sp, Land, Sp,
-            Call("Tendsto", Seq(Lambda, Sp, n, Comma, Sp, finiteTrace),
+            Call("Tendsto", Seq(Open, n, Sp, Mapsto, Sp, finiteTrace, Close),
                 F.Id("atTop"), Call("nhds", halfTrace)), Close);
     }
 }
