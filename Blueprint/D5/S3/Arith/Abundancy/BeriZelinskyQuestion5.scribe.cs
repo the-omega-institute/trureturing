@@ -26,7 +26,10 @@ internal sealed class BeriZelinskyQuestion5Document : IScribeDocumentDefinition
                         + "uses the perturbed factor at each prime. The corrected "
                         + "KS(n) is the least positive k for which the product "
                         + "of (P_r/(P_r-1)+1/P_r^2) from r=n through r=n+k-1 "
-                        + "exceeds two.")),
+                        + "exceeds two. Both PDFs give KS(3)=5. Under this "
+                        + "interpretation the first five factors from prime 5 "
+                        + "give 73039188560769/37066020992000 < 2 and six give "
+                        + "4293081194294089/2058589781248000 > 2, so KS(3)=6.")),
                     Paragraph(Text("The Lean statement uses the threshold definitions "
                         + "from BeriZelinskyQuestion6 and proves KS(n)<a(n) for every "
                         + "natural n. Its starting prime prime(n-1) is the source's "

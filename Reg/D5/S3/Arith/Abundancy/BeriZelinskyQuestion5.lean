@@ -13,7 +13,7 @@ noncomputable section
 open LeanInformationAudit
 open scoped BigOperators
 open _root_.D5.S3.Arith.Abundancy.BeriZelinskyQuestion5 (ks_lt_a)
-open _root_.D5.S3.Arith.Abundancy.BeriZelinskyQuestion6 (KS a ksProduct ksFactor)
+open _root_.D5.S3.Arith.Abundancy.BeriZelinskyQuestion6 (KS KS_spec a ksProduct ksFactor)
 open _root_.D5.S3.Arith.OmegaGreedyPermutation (prime)
 open _root_.D5.S3.Arith.Robin.GoldenResidualFive (eulerFactor)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -44,16 +44,12 @@ private theorem ks_one_ne_ks_two : KS 1 ≠ KS 2 := by
     change (2 : ℝ) < ∏ i ∈ Finset.Ico 0 (0 + 1), ksFactor (prime i)
     rw [Nat.Ico_succ_singleton, Finset.prod_singleton, firstPrime]
     norm_num [ksFactor, eulerFactor]
-  have firstNonempty : Set.Nonempty {k : ℕ | 1 ≤ k ∧ 2 < ksProduct 1 k} :=
-    ⟨1, firstCrossing⟩
   have firstLength : KS 1 = 1 :=
-    le_antisymm (Nat.sInf_le firstCrossing) (Nat.sInf_mem firstNonempty).1
+    le_antisymm (Nat.sInf_le firstCrossing) (KS_spec 1).1
   intro h
-  have secondLength : sInf {k : ℕ | 1 ≤ k ∧ 2 < ksProduct 2 k} = 1 :=
-    h.symm.trans firstLength
-  have secondCrossing := Nat.sInf_mem (Nat.nonempty_of_sInf_eq_succ (k := 0) secondLength)
-  rw [secondLength] at secondCrossing
-  have impossible : (2 : ℝ) < ksProduct 2 1 := secondCrossing.2
+  have secondLength : KS 2 = 1 := h.symm.trans firstLength
+  have impossible := (KS_spec 2).2
+  rw [secondLength] at impossible
   have secondPrime : prime 1 = 3 := Nat.nth_prime_one_eq_three
   change (2 : ℝ) < ∏ i ∈ Finset.Ico 1 (1 + 1), ksFactor (prime i) at impossible
   rw [Nat.Ico_succ_singleton, Finset.prod_singleton, secondPrime] at impossible

@@ -40,6 +40,13 @@ KS(n)=\min\left\{k\ge1:2<\prod_{r=n}^{n+k-1}
   \left(\frac{P_r}{P_r-1}+\frac{1}{P_r^2}\right)\right\}.
 $$
 
+Both versions give `KS(3) = 5` on page 8. With the factors above,
+the product from the third prime through the first five factors is
+$73039188560769/37066020992000 < 2$. The sixth factor raises it to
+$4293081194294089/2058589781248000 > 2$. Hence $KS(3)=6$ under this
+interpretation.
+[arXiv PDF v1](https://arxiv.org/pdf/2505.08160v1#page=8) · [arXiv PDF v2](https://arxiv.org/pdf/2505.08160v2#page=8)
+
 The theorem `BeriZelinskyQuestion5.ks_lt_a` states
 `∀ n : ℕ, KS n < a n`. The formal start is `prime (n - 1)` in zero-based
 prime indexing. It matches $P_n$ for every $n\ge1$, and natural
@@ -146,6 +153,10 @@ is conditional on the screen’s reported coverage and accuracy.
   length comparison.
 
 ## ASSUMED-UNVERIFIED
+
+The eight lemmas made public in Question 6 to support this proof await
+four-slot registration in their owning module.
+[Audit issue #43666](https://github.com/the-omega-institute/trureturing/issues/43666)
 
 The author TeX, independent verification of the bounded priority screen,
 and worldwide priority remain unverified. Any priority claim or admission

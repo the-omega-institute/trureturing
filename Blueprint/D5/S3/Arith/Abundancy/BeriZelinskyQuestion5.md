@@ -16,11 +16,11 @@ Lean statement: `D5/S3/Arith/Abundancy/BeriZelinskyQuestion5.ks_lt_a`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Beri and Zelinsky (2025). *arXiv:2505.08160v2, Question 6 on Norton and KS thresholds*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
+*Acknowledgement.* Beri and Zelinsky (2025). *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem*. DOI: [10.48550/arXiv.2505.08160](https://doi.org/10.48550/arXiv.2505.08160). URL: <https://arxiv.org/abs/2505.08160v2>.
 
 *Commentary.*
 
-Question 5 asks whether a(n)>KS(n) at every positive prime index. Equation (11) defines a(n) as the least positive length k for which the product of P_r/(P_r-1) from r=n through r=n+k-1 exceeds two. In the arXiv v2 HTML, equation (12) uses the fixed endpoint n+a(n)-1 and puts 1/P_r^2 outside the product, leaving its r unbound. The preceding proof uses the perturbed factor at each prime. The corrected KS(n) is the least positive k for which the product of (P_r/(P_r-1)+1/P_r^2) from r=n through r=n+k-1 exceeds two.
+Question 5 asks whether a(n)>KS(n) at every positive prime index. Equation (11) defines a(n) as the least positive length k for which the product of P_r/(P_r-1) from r=n through r=n+k-1 exceeds two. In the arXiv v2 HTML, equation (12) uses the fixed endpoint n+a(n)-1 and puts 1/P_r^2 outside the product, leaving its r unbound. The preceding proof uses the perturbed factor at each prime. The corrected KS(n) is the least positive k for which the product of (P_r/(P_r-1)+1/P_r^2) from r=n through r=n+k-1 exceeds two. Both PDFs give KS(3)=5. Under this interpretation the first five factors from prime 5 give 73039188560769/37066020992000 < 2 and six give 4293081194294089/2058589781248000 > 2, so KS(3)=6.
 
 The Lean statement uses the threshold definitions from BeriZelinskyQuestion6 and proves KS(n)<a(n) for every natural n. Its starting prime prime(n-1) is the source's n-th prime when n>=1. Natural subtraction gives the same starting prime 2 and the same products at n=0 and n=1.
 

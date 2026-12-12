@@ -2,7 +2,7 @@
 bibkey: berizelinsky2025norton
 authors: Beri and Zelinsky
 year: 2025
-title: "arXiv:2505.08160v2, Question 6 on Norton and KS thresholds"
+title: "On near superperfect numbers, the Goormaghtigh conjecture, and Mertens’ theorem"
 doi: 10.48550/arXiv.2505.08160
 url: https://arxiv.org/abs/2505.08160v2
 claim: "Page 8, Question 6 asks whether a(n)-KS(n) tends to infinity, where a uses factors p/(p-1) and KS uses factors p/(p-1)+1/p^2 with strict threshold 2."
@@ -34,7 +34,8 @@ $$
 $$
 
 These are strict threshold lengths over consecutive primes. The source
-lists KS(3)=5.
+lists KS(3)=5. With the factors above the fifth product is below 2 and
+the sixth exceeds 2, giving KS(3)=6.
 
 ## Verified locator
 
