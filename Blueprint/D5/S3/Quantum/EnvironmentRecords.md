@@ -428,6 +428,24 @@ Each normalized Choi vector differs from the product shift vector by four comput
 
 Conversely, two pure Choi states with the same proper marginals can differ by phases on branches that are orthogonal at each paired site, by the generalized Schmidt decomposition of Feng, Duan and Ying. On any full nonempty tripartition the conditional mutual information is at least the Shannon entropy of the branch masses. For unitary channels at diamond distance Δ, the numerical range bounds the largest branch mass by 1−(1−√(1−Δ²/4))/D. Thus the conditional mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy in nats. At maximal distance this makes the order (log D)/D necessary. The proof and formalization target are in request #1340.
 
+## Fixed-order realizability of finite spacetime records
+
+The complex correlators of a trace-one event tensor admit a specified order exactly when the ordered shared-ancilla amplification is contractive. A finite test size follows by compressing the shorter coefficient span at each cut. An equivalent history Gram test constructs compatible channels and hidden memory.
+
+A three-event example passes all scalar interferometric tests and has maximally mixed product pair marginals. A shared qubit detects incompatibility even with mixtures of definite orders. The criterion uses the event order and finite correlators. A calibrated clock or energy model enters through additional physical assumptions. Request #2025 gives the proof and Lean targets.
+
+## Input memory witnessed by two-event records
+
+With input memory dimension r and event dimension d, the largest singlet score is the maximum of [x/r+(r−1/r)sqrt(x)+sqrt(r(d−r)(1−x))]/d over 0≤x≤1. Allowing an extra free classical label yields the exact isotropic threshold. For a specified record the minimum total input dimension is an exact rank minimization over compatible extended combs.
+
+A protected copy of the input reduces the memory of a diagonal auxiliary record to the complex positive semidefinite rank of its probability matrix. The trine record requires a qubit or three orthogonal classical labels. This measures hidden state dimension. A physical reset requires a specified register and side information. Request #2027 gives the proofs and Lean targets.
+
+## Completeness bounds for a two-qubit spacetime family
+
+For Lie's one-coherence family a rational trace sum of squares certifies completeness through 0.9026213794. A witness with fourteen local ancillary levels gives the strict upper bound 0.902622827954. With only two distinct Schmidt values, the least threshold is 0.9026796533.
+
+The unrestricted test reduces exactly to bipartite contractions with one isometric block. The comparison preserves the input contraction defect and uses twice the local ancillary dimension. Request #2026 gives the proof, certificates and Lean targets.
+
 ## Hidden process differences under two local observations
 
 A channel family with common output dimension d can hide at most d²−d independent Hermitian output differences under a bipartite isometric encoding. The differences are evaluated at the same input and spanned over all input operators. A maximal matrix-rank code vector gives an injective map into the joint range of the two local observations.
