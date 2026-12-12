@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2611.38617
 url: https://arxiv.org/abs/2611.38617v1
 claim: Section 8 asks for structural exclusions of the Desargues candidates in Problem 2, which graphs are nontrivially degree-forcing above maximum degree plus two in Problem 3, and which prescribed-order edge partitions occur in induced abelian Cayley embeddings in Problem 4.
 strata_touched:
+  - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues
   - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient
   - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive
   - D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaPrescribedOrders
@@ -34,3 +35,5 @@ Definition 2.4 defines the parts by inverse generator class. Lemma 2.5 shows tha
 The related paper's §9 presents the universal abelian group by signed cycle relations in an integer lattice. For the injective quotient labeling of Lemma 27, Proposition 28 gives the distance-one shortcut test for inducedness. [Cycle presentation](https://arxiv.org/html/2609.01486v3#S9) · [Proposition 28](https://arxiv.org/html/2609.01486v3#Thmtheorem28)
 
 In the repository's prescribed-order criterion, the relations are imposed in a finite product of cyclic groups, and the quotient must retain the exact orders and distinct inverse classes. In the degree-forcing criterion, the free rank of a passing quotient tests whether connected extension orders are unbounded at the given degree. [Prescribed generator orders](../../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaPrescribedOrders.md) · [Degree forcing](../../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDegreeForcing.md)
+
+Proposition 4.11 identifies the Desargues graph with the bipartite Kneser graph $H(5,2)$ by complementing the three-element subsets in the middle layers of the five-cube. Lemma 6.1 identifies the equitable partition at equality in the regular degree bound. Problem 2 asks whether a structural argument excludes the tight Desargues candidate of host order thirty and degree six. [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Lemma 6.1](https://arxiv.org/html/2611.38617v1#S6.Thmtheorem1) · [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2)
