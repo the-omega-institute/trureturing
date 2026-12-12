@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 
 open MeasureTheory MeasureTheory.Measure Set Filter NullConeGravity HilbertSchmidt
-open scoped ENNReal
+open scoped ENNReal Topology
 open D5.S3.Analytic.Fourier.CauchyCornerTrace
 open D5.S3.Analytic.Fourier.CauchyCornerSquareComparison
 open D5.S3.Analytic.Fourier.CauchyCornerTail
@@ -151,5 +151,67 @@ theorem cauchy_corner_rectangle_comparison (a m : ℝ) (J : Set ℝ) (ha : 0 < a
     _ = traceNorm S hST - (1 / 2 * Real.log (1 + 2 * m / a)) + traceNorm D hDT :=
       add_sub_right_comm _ _ _
     _ ≤ _ := add_le_add hshi htail
+
+/-- With fixed output interval, the half-line operator minus its input truncation is exactly
+the tail operator. The truncations converge in full trace norm. -/
+theorem cauchy_corner_half_line_convergence (a m : ℝ) (ha : 0 < a) (hm : 0 ≤ m) :
+    ∃ (hHalf : MemLp (tailKernel a m (Ioi 0)) 2 volPair)
+      (hHalfT : IsTraceClass (integralKernelOp vol (tailKernel a m (Ioi 0)) hHalf))
+      (hK : ∀ N : ℝ, MemLp (cornerKernel a m N) 2 volPair)
+      (hT : ∀ N, IsTraceClass (integralKernelOp vol (cornerKernel a m N) (hK N))),
+      (∀ N : ℝ, 0 ≤ N → ∃ hD : MemLp (tailKernel a m (Ioi N)) 2 volPair,
+        integralKernelOp vol (tailKernel a m (Ioi 0)) hHalf -
+          integralKernelOp vol (cornerKernel a m N) (hK N) =
+            integralKernelOp vol (tailKernel a m (Ioi N)) hD ∧
+        ‖TraceClass.ofOperator _ hHalfT - TraceClass.ofOperator _ (hT N)‖ ≤
+          Real.sqrt Real.pi * Real.sqrt (m / (a + N))) ∧
+      Tendsto (fun N => TraceClass.ofOperator _ (hT N)) atTop
+        (𝓝 (TraceClass.ofOperator _ hHalfT)) := by
+  obtain ⟨hHalf, hHalfT, _⟩ := cauchy_corner_tail_trace a m 0 (Ioi 0) ha hm le_rfl
+    measurableSet_Ioi Subset.rfl
+  have hfinite (N : ℝ) :
+      ∃ (hK : MemLp (cornerKernel a m N) 2 volPair)
+        (hT : IsTraceClass (integralKernelOp vol (cornerKernel a m N) hK)),
+        traceNorm _ hT ≤ Real.sqrt Real.pi * Real.sqrt (m / (a + 0)) :=
+    cauchy_corner_tail_trace a m 0 (Ioo 0 N) ha hm le_rfl measurableSet_Ioo (fun _ h => h.1)
+  choose hK hT hboundFinite using hfinite
+  let half := TraceClass.ofOperator _ hHalfT
+  let C (N : ℝ) := TraceClass.ofOperator _ (hT N)
+  have hdiff (N : ℝ) (hN : 0 ≤ N) :
+      ∃ hD : MemLp (tailKernel a m (Ioi N)) 2 volPair,
+        half.1 - (C N).1 = integralKernelOp vol (tailKernel a m (Ioi N)) hD ∧
+        ‖half - C N‖ ≤ Real.sqrt Real.pi * Real.sqrt (m / (a + N)) := by
+    obtain ⟨hD, hDT, hbound⟩ := cauchy_corner_tail_trace a m N (Ioi N) ha hm hN
+      measurableSet_Ioi Subset.rfl
+    have hright : Ioi 0 ∩ Ioi N = Ioi N :=
+      inter_eq_right.mpr (Ioi_subset_Ioi hN)
+    have hD' : MemLp (tailKernel a m (Ioi 0 ∩ Ioi N)) 2 volPair :=
+      by simpa only [hright] using hD
+    have hsplit := split_input Ioi_inter_Iio hHalf (hK N) hD'
+    have he : half.1 - (C N).1 = integralKernelOp vol (tailKernel a m (Ioi N)) hD := by
+      have hrightOp : integralKernelOp vol (tailKernel a m (Ioi 0 ∩ Ioi N)) hD' =
+          integralKernelOp vol (tailKernel a m (Ioi N)) hD :=
+        integralKernelOp_congr_ae vol hD' hD (.of_forall fun p => by rw [hright])
+      change integralKernelOp vol (tailKernel a m (Ioi 0)) hHalf -
+        integralKernelOp vol (cornerKernel a m N) (hK N) = _
+      rw [hsplit, hrightOp, add_sub_cancel_left]
+    have hnorm : half - C N = TraceClass.ofOperator _ hDT := Subtype.ext he
+    refine ⟨hD, he, ?_⟩
+    rw [hnorm]
+    exact hbound
+  refine ⟨hHalf, hHalfT, hK, hT, hdiff, ?_⟩
+  have hdenom : Tendsto (fun N : ℝ => a + N) atTop atTop :=
+    tendsto_atTop_add_const_left atTop a tendsto_id
+  have hdiv : Tendsto (fun N : ℝ => m / (a + N)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop hdenom
+  have hrate : Tendsto (fun N : ℝ => Real.sqrt Real.pi * Real.sqrt (m / (a + N)))
+      atTop (𝓝 0) := by
+    simpa only [Real.sqrt_zero, mul_zero] using hdiv.sqrt.const_mul (Real.sqrt Real.pi)
+  apply tendsto_iff_dist_tendsto_zero.2
+  refine squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ hrate
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with N hN
+  rw [dist_comm, dist_eq_norm]
+  obtain ⟨_, _, hb⟩ := hdiff N hN
+  exact hb
 
 end D5.S3.Analytic.Fourier.CauchyCornerRectangle
