@@ -528,6 +528,16 @@ Run the installed Runtime tests from the repository root. Append `TEST_FILTER=�
 make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
 ```
 
+### Test the Scribe project
+
+The release-verification tests compile Scribe's embedded manifest verifier. Install the pinned compiler with `rustup toolchain install 1.95.0 --profile minimal`. Run the released Scribe renderer tests against the calling checkout. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Scribe.Tests/StrataLint.Scribe.Tests.csproj
+```
+
+To update the expected digest after intentionally changing the Markdown renderer, check out the Scribe repository at the tag in `Meta/scribe-test-project/mise.toml` and run `make -C tools update-renderer-contract` there. Review the changed digest with the renderer change.
+
 ### Test the FileMap project
 
 Run the installed suite from the repository root so its coverage test reads this checkout's `Meta/FILEMAP.toml` and included policies. Append `TEST_FILTER=…` to select individual cases.
