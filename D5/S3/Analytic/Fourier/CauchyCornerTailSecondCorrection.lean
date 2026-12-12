@@ -66,7 +66,8 @@ private theorem outputRow_norm {a m : ℝ} (hm : 0 ≤ m) (j : ℕ) :
       filter_upwards [(outputRow_memLp (a := a) hm j).coeFn_toLp, hu.coeFn_toLp,
         Lp.coeFn_smul (radius a m ^ j) (hu.toLp (rowConstant m))] with u hx hy hs
       simpa only [hx, hs, Pi.smul_apply, hy] using outputRow_bound a m j u
-    _ = _ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by unfold radius; positivity), hnorm]
+    _ = _ := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by unfold radius; positivity), hnorm]
 
 private def termKernel (a m N : ℝ) (j : ℕ) (xy : ℝ × ℝ) : ℂ :=
   outputRow a m j xy.1 * inversePower N (j + 1) xy.2
@@ -130,6 +131,7 @@ private theorem scalar_residual (v z : ℂ) (hv : v ≠ 0) (hd : v + z ≠ 0) :
   ring
 
 set_option maxHeartbeats 1000000 in
+-- The operator congruences elaborate dependent MemLp witnesses.
 private theorem approximation_remainder {a m N : ℝ}
     (ha : 0 < a) (hm : 0 < m) (hN : 0 < N)
     (hδ : radius a m / N < 1)
@@ -303,7 +305,8 @@ private theorem inverse_moment {N : ℝ} (hN : 0 < N) (n : ℕ) :
 private theorem inputVector_inner {N : ℝ} (hN : 0 < N) (i j : Fin 3) :
     ⟪inputVector hN i, inputVector hN j⟫_ℂ =
       Complex.ofReal ((-1) ^ ((i : ℕ) + (j : ℕ)) / ((i : ℝ) + (j : ℝ) + 1)) := by
-  rw [inputVector, inputVector, inner_smul_left, inner_smul_right, inversePower_inner hN (Nat.succ_pos _) (Nat.succ_pos _)]
+  rw [inputVector, inputVector, inner_smul_left, inner_smul_right,
+    inversePower_inner hN (Nat.succ_pos _) (Nat.succ_pos _)]
   simp only [← Complex.ofReal_one, ← Complex.ofReal_neg, ← Complex.ofReal_pow,
     ← Complex.ofReal_mul, Complex.conj_ofReal]
   congr 1
@@ -398,7 +401,13 @@ private def coefficients (r b : ℝ) (i : Fin 3) : Fin 3 → ℂ :=
 private theorem coordinate_pow (r b t : ℝ) (i : Fin 3) :
     coordinate r b t ^ (i : ℕ) = ∑ k : Fin 3, coefficients r b i k * (t : ℂ) ^ (k : ℕ) := by
   fin_cases i <;> simp [coordinate, coefficients, Fin.sum_univ_three, pow_two]
-  linear_combination -(b : ℂ) ^ 2 * Complex.I_sq
+  case «1» => ring
+  case «2» =>
+    have hI : Complex.I * Complex.I = -1 := by simpa only [pow_two] using Complex.I_sq
+    calc
+      _ = (Complex.I * Complex.I) * (b : ℂ) ^ 2 +
+            2 * Complex.I * (↑r * ↑b) * ↑t + ↑r * ↑r * (↑t * ↑t) := by ring
+      _ = _ := by rw [hI]; ring
 
 private theorem unit_power_integral (k : ℕ) :
     (∫ t in (0 : ℝ)..1, (t : ℂ) ^ k) = Complex.ofReal (1 / (k + 1 : ℕ)) := by
@@ -460,6 +469,7 @@ private theorem trace_product (r b : ℝ) :
   ring
 
 set_option maxHeartbeats 2000000 in
+-- The trace of the squared Gram product expands all of its finite matrix entries.
 private theorem secondInvariant_product (r b : ℝ) :
     ((product r b).trace.re ^ 2 - ((product r b) ^ 2).trace.re) / 2 =
       r ^ 2 / 144 * (1 - 2 * r + 179 / 150 * r ^ 2 + 59 / 15 * b ^ 2 -
@@ -665,7 +675,8 @@ private theorem rankThree_invariants (u v : Fin 3 → H)
   have hstar : S.conjTranspose = S :=
     (CFC.sqrt_nonneg (Matrix.gram ℂ u)).isSelfAdjoint.star_eq
   have hG : G.PosSemidef := by
-    simpa only [G, hstar, Matrix.mul_assoc] using (Matrix.posSemidef_gram ℂ v).conjTranspose_mul_mul_same S
+    simpa only [G, hstar, Matrix.mul_assoc] using
+      (Matrix.posSemidef_gram ℂ v).conjTranspose_mul_mul_same S
   obtain ⟨J, hJ⟩ := gram_sqrt_factorization u hdet
   let T : TraceClass H := ∑ j : Fin 3, rankOneTrace (u j) (v j)
   have hSad : (Φ S).adjoint = Φ S := by
@@ -699,6 +710,7 @@ private theorem rankThree_invariants (u v : Fin 3 → H)
 end
 
 set_option maxHeartbeats 1600000 in
+-- The scalar bounds compare all polynomial terms through degree four.
 private theorem second_order_scalar {r b δ p q U V : ℝ}
     (hr : 0 < r) (hb : 0 ≤ b) (hδ : δ ≤ 1 / 8) (hδ₀ : 0 ≤ δ)
     (hδSq : r ^ 2 + b ^ 2 = δ ^ 2)
@@ -761,7 +773,8 @@ private theorem second_order_scalar {r b δ p q U V : ℝ}
   have hw1 : |w - 1| ≤ 5 / 2 * δ := by
     calc
       _ ≤ |w ^ 2 - 1| := by
-        rw [show w ^ 2 - 1 = (w - 1) * (w + 1) by ring, abs_mul, abs_of_nonneg (by linarith : 0 ≤ w + 1)]
+        rw [show w ^ 2 - 1 = (w - 1) * (w + 1) by ring, abs_mul,
+          abs_of_nonneg (by linarith : 0 ≤ w + 1)]
         exact le_mul_of_one_le_right (abs_nonneg _) (by linarith)
       _ ≤ 5 / 2 * δ := by
         rw [abs_le] at hwerr ⊢
@@ -902,7 +915,8 @@ theorem cauchy_corner_far_tail_second_correction (a m N : ℝ) (ha : 0 < a) (hm 
     ring
   have hF : F = (c : ℂ) • A := normalized_approximation hm hN
   have hp : ‖F‖ / c = ‖A‖ := by
-    rw [hF, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hc, mul_div_cancel_left₀ _ hc.ne']
+    rw [hF, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hc,
+      mul_div_cancel_left₀ _ hc.ne']
   have hB : Matrix.gram ℂ v * Matrix.gram ℂ u = B := by
     rw [input_gram hN, output_gram hm hN]
     rfl
