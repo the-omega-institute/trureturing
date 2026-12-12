@@ -1,0 +1,51 @@
+name: "Research review queue qualification"
+on:
+  push:
+    branches: ["integration-ci-research-review-queue-fixed-349a37e620"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "349a37e620689c5c0f62e142ec2468d382c6082d"
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "62ddd35d2f6af8e1472241c5620a72401935c6fa"
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Replay the issued review queue through the original Nyx transport
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/research-review-queue/cold.py normal controller/.github/fixtures/research-review-queue normal "$RUNNER_TEMP/research-review-queue/normal"
+          python3 controller/.github/fixtures/research-review-queue/cold.py joint controller/.github/fixtures/research-review-queue joint "$RUNNER_TEMP/research-review-queue/joint"
+          python3 controller/.github/fixtures/research-review-queue-search/cold.py normal controller/.github/fixtures/research-review-queue-search normal "$RUNNER_TEMP/research-review-queue/search-normal"
+          python3 controller/.github/fixtures/research-review-queue-search/cold.py joint controller/.github/fixtures/research-review-queue-search joint "$RUNNER_TEMP/research-review-queue/search-joint"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: research-review-queue-${{ matrix.runner }}
+          path: ${{ runner.temp }}/research-review-queue
+          if-no-files-found: error

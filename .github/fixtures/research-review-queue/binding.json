@@ -1,0 +1,412 @@
+{
+  "normal": "349a37e620689c5c0f62e142ec2468d382c6082d",
+  "joint": "62ddd35d2f6af8e1472241c5620a72401935c6fa",
+  "base": "940169d0e189a9874fb5205ef4506118131a970f",
+  "joint_base": "e7f9d601b0d31eb2adc27be977a5daaba7c0caaa",
+  "release": {
+    "source": "c0fa9eb07b5951ca3a78d07bdc68983e25139032",
+    "pr": 314,
+    "tag": "review-queue-v0.1.0-alpha.1.pr.314",
+    "assets": {
+      "trureturing-review-queue-linux-x86_64.tar.gz": "877e04fdb8b9d12b1ad042393dd560835ac37f474a94e542f8b5ce34ca997f98",
+      "trureturing-review-queue-linux-aarch64.tar.gz": "d822698eb303af99d617d011ca9372ee9c6fbc6cd984bffefe0c4f40677cf705",
+      "trureturing-review-queue-macos-aarch64.tar.gz": "7851cc1b631a6aa0738fd7dfaa792138b7d76b43608444bc1ba826230894b42b"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/review-queue-v0.1.0-alpha.1.pr.314",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48563557705",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48563834422",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "c5fa67f152cc5089b264b32a85b9655cbf7eeb197a98ec83f10e76954eb1bc9d",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48563557705/job/149212074113",
+        "artifact": 16414650238,
+        "zip_sha256": "sha256:371daa728b984b5f78896df1e8173b2c5451343ffddb1564479599811d77f2d7"
+      },
+      "linux-aarch64": {
+        "binary": "b9b5f7e78ef58da1a7acd6570269192f62c5e348a90e5245c3ae9647fbaab54c",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48563557705/job/149212074119",
+        "artifact": 16413906994,
+        "zip_sha256": "sha256:2db6727cff00ef511a7568fef09331ab9508bd6bde7d3d9324e281a25f4f23de"
+      },
+      "macos-aarch64": {
+        "binary": "16213eda3742cdfd9129f71396622c63cb83b5e24a264fb214b6204a04419076",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48563557705/job/149212073603",
+        "artifact": 16413028723,
+        "zip_sha256": "sha256:0adc46718643a9172ecc009383e81a18df74023f8f976e0f95badc39a2205668"
+      }
+    }
+  },
+  "previous": {
+    "source": "77f6dabbc5ca68f2dffe1666f673aa4c9633e785",
+    "pr": 310,
+    "tag": "research-search-v0.1.0-alpha.1.pr.310",
+    "assets": {
+      "trureturing-research-search-linux-x86_64.tar.gz": "eb6e761f037488825f0bf089bdadbd72e050114f97bfb85cdf0d783fcc7c681d",
+      "trureturing-research-search-linux-aarch64.tar.gz": "9f3b976b32186100898bd69e5b88e9a4093f5d32f5106270e4bd9f51b890abf4",
+      "trureturing-research-search-macos-aarch64.tar.gz": "7ba7ded61523d2acdb06659bf3bd40ea046e9793196567a156470fc60d1c4bcd"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/research-search-v0.1.0-alpha.1.pr.310",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48558289142",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48558288915",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "968014cd417a6ae9e75131e32ec3ca8fa4560a1fc93b280c4fa2d8acecd162e5",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48558289142/job/149193375016",
+        "artifact": 16409904700,
+        "zip_sha256": "sha256:61208587a5fe1674086b0fb548bef45ed6d5a1ea0d74a6ea2b52f6f0cb35ae7b"
+      },
+      "linux-aarch64": {
+        "binary": "ccc46adacb82b47019783d34fadfef5459c4d9506c0d640194576f2f34971bde",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48558289142/job/149193375636",
+        "artifact": 16411137803,
+        "zip_sha256": "sha256:29106c48505713c3bdc7964f18e3e05710f9493e53cfe2204f61f915887cef12"
+      },
+      "macos-aarch64": {
+        "binary": "e78366b0d000abd8c6aba90b31eb15c01699cf88e7fd2391fc1022952e387891",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48558289142/job/149193375722",
+        "artifact": 16411835501,
+        "zip_sha256": "sha256:cc633e4b94b1aa7411e98cf33452c64e2f0dc871f51b4a29f577283e92e22c76"
+      }
+    }
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.362.467.g652507b73f4e",
+    "source_sha": "652507b73f4e5462c71464d2d2e6bac51937b9cd",
+    "sha256": "18aa6d24cf7e72387865d7d65fcdd392fb3cb878559d0f22932c03fb5e532544",
+    "previous_pin": "99bdb42f64f19bfca2d103e12e90f6a450b6bc6d",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.362.467.g652507b73f4e",
+    "ci": {
+      "id": 48973820774,
+      "head_sha": "652507b73f4e5462c71464d2d2e6bac51937b9cd",
+      "run_attempt": 1,
+      "check_suite_id": 132397311842,
+      "conclusion": "success",
+      "html_url": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48973820774"
+    },
+    "publish": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48975035516",
+    "entry_sha256": "a5013cb29e756196fc63db6193688eee53202459eb44bf7121bf1c993cb59183"
+  },
+  "expected": {
+    "two": {
+      "exit": 0,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=0\nNYX_SEAT_OK\nQUEUE_RUN op-fuluo quality 2 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-quality-r2.out.status.json\nQUEUE_DONE op-fuluo quality 2 19277 rc=0\nNYX_SEAT_OK\nQUEUE_EMPTY\n",
+      "stderr": "",
+      "remaining": "",
+      "responses": {
+        "review-op-fuluo-architecture-r1.out": "Hello, world.",
+        "review-op-fuluo-quality-r2.out": "Hello, world."
+      },
+      "requests": {
+        "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d",
+        "review-op-fuluo-quality-r2.out.request.json": "f3a377d775a5edef8e1713790e5fb818150905058b0032b8a6574a21e531e4e0"
+      },
+      "calls": 4,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "unterminated": {
+      "exit": 0,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=0\nNYX_SEAT_OK\nQUEUE_EMPTY\n",
+      "stderr": "",
+      "remaining": "",
+      "responses": {
+        "review-op-fuluo-architecture-r1.out": "Hello, world."
+      },
+      "requests": {
+        "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d"
+      },
+      "calls": 2,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "empty": {
+      "exit": 0,
+      "stdout": "QUEUE_EMPTY\n",
+      "stderr": "",
+      "remaining": "",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "blank-head": {
+      "exit": 0,
+      "stdout": "QUEUE_EMPTY\n",
+      "stderr": "",
+      "remaining": "\nop-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "custom-queue": {
+      "exit": 0,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=0\nNYX_SEAT_OK\nQUEUE_EMPTY\n",
+      "stderr": "",
+      "remaining": "",
+      "responses": {
+        "review-op-fuluo-architecture-r1.out": "Hello, world."
+      },
+      "requests": {
+        "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d"
+      },
+      "calls": 2,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "leading-zero": {
+      "exit": 0,
+      "stdout": "QUEUE_RUN op-fuluo architecture 001 019277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r001.out.status.json\nQUEUE_DONE op-fuluo architecture 001 019277 rc=0\nNYX_SEAT_OK\nQUEUE_EMPTY\n",
+      "stderr": "",
+      "remaining": "",
+      "responses": {
+        "review-op-fuluo-architecture-r001.out": "Hello, world."
+      },
+      "requests": {
+        "review-op-fuluo-architecture-r001.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d"
+      },
+      "calls": 2,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "extra": {
+      "exit": 13,
+      "stdout": "",
+      "stderr": "PIPELINE_INVALID_QUEUE_LINE op-fuluo architecture 1 19277 unexpected\n",
+      "remaining": "op-fuluo architecture 1 19277 unexpected\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "missing-field": {
+      "exit": 13,
+      "stdout": "",
+      "stderr": "PIPELINE_INVALID_QUEUE_LINE op-fuluo quality 2\n",
+      "remaining": "op-fuluo quality 2\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "bad-name": {
+      "exit": 13,
+      "stdout": "",
+      "stderr": "PIPELINE_INVALID_NAME ../lane\n",
+      "remaining": "../lane quality 1 12\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "bad-round": {
+      "exit": 13,
+      "stdout": "",
+      "stderr": "PIPELINE_INVALID_INPUT ROUND must be a nonnegative integer\n",
+      "remaining": "op-fuluo quality xx 12\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "later-malformed": {
+      "exit": 13,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=0\nNYX_SEAT_OK\n",
+      "stderr": "PIPELINE_INVALID_QUEUE_LINE malformed\n",
+      "remaining": "malformed\n",
+      "responses": {
+        "review-op-fuluo-architecture-r1.out": "Hello, world."
+      },
+      "requests": {
+        "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d"
+      },
+      "calls": 2,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "missing-brief": {
+      "exit": 11,
+      "stdout": "",
+      "stderr": "PIPELINE_INPUT_MISSING <scratch>/briefs/review-op-fuluo-architecture.md\n",
+      "remaining": "op-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "prepare": {
+      "exit": 0,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=0\nNYX_SEAT_OK\nQUEUE_EMPTY\n",
+      "stderr": "",
+      "remaining": "",
+      "responses": {
+        "review-op-fuluo-architecture-r1.out": "Hello, world."
+      },
+      "requests": {
+        "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d"
+      },
+      "calls": 2,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": "op-fuluo architecture 1 19277\n"
+    },
+    "prepare-failure": {
+      "exit": 16,
+      "stdout": "",
+      "stderr": "PIPELINE_REVIEW_PREPARE_FAILED op-fuluo architecture\n",
+      "remaining": "op-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": "op-fuluo architecture 1 19277\n"
+    },
+    "prepare-not-executable": {
+      "exit": 11,
+      "stdout": "",
+      "stderr": "PIPELINE_NOT_EXECUTABLE <scratch>/prepare review.sh\n",
+      "remaining": "op-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "broker-fail": {
+      "exit": 1,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=NOT_COMPLETE reason=CARRIER_EXIT_NONZERO pool=selected task=- model=- attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=1\n",
+      "stderr": "",
+      "remaining": "op-fuluo architecture 1 19277\nop-fuluo quality 2 19277\n",
+      "responses": {},
+      "requests": {
+        "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d"
+      },
+      "calls": 2,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "retry-persisted": {
+      "exit": 1,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=NOT_COMPLETE reason=CARRIER_EXIT_NONZERO pool=selected task=- model=- attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=1\n",
+      "stderr": "",
+      "remaining": "op-fuluo architecture 1 19277\nop-fuluo quality 2 19277\n",
+      "responses": {},
+      "requests": {
+        "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d"
+      },
+      "calls": 2,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null,
+      "recovered": {
+        "exit": 0,
+        "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-architecture-r1.out.status.json\nQUEUE_DONE op-fuluo architecture 1 19277 rc=0\nNYX_SEAT_OK\nQUEUE_RUN op-fuluo quality 2 19277\nNYX_RESULT status=COMPLETE reason=COMPLETE pool=selected task=task-0001 model=chatgpt-pro attempts=1 reconnects=0 broker_error=- status_file=<scratch>/results/review-op-fuluo-quality-r2.out.status.json\nQUEUE_DONE op-fuluo quality 2 19277 rc=0\nNYX_SEAT_OK\nQUEUE_EMPTY\n",
+        "stderr": "",
+        "remaining": "",
+        "responses": {
+          "review-op-fuluo-architecture-r1.out": "Hello, world.",
+          "review-op-fuluo-quality-r2.out": "Hello, world."
+        },
+        "requests": {
+          "review-op-fuluo-architecture-r1.out.request.json": "efdf449a0736432dbebec46f3ae880850ed2e1e08889bface5980281ff05be2d",
+          "review-op-fuluo-quality-r2.out.request.json": "f3a377d775a5edef8e1713790e5fb818150905058b0032b8a6574a21e531e4e0"
+        },
+        "calls": 6,
+        "queue_lock": false,
+        "broker_lock": false,
+        "prepare": null
+      }
+    },
+    "queue-locked": {
+      "exit": 15,
+      "stdout": "",
+      "stderr": "PIPELINE_LOCK_TIMEOUT gptpro-queue.lock\n",
+      "remaining": "op-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": true,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "global-locked": {
+      "exit": 15,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nPIPELINE_LOCK_TIMEOUT gptpro.lock\nQUEUE_DONE op-fuluo architecture 1 19277 rc=15\n",
+      "stderr": "",
+      "remaining": "op-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": true,
+      "prepare": null
+    },
+    "busy": {
+      "exit": 15,
+      "stdout": "QUEUE_RUN op-fuluo architecture 1 19277\nPIPELINE_BROKER_BUSY active GPT Pro request\nQUEUE_DONE op-fuluo architecture 1 19277 rc=15\n",
+      "stderr": "",
+      "remaining": "op-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "empty-path": {
+      "exit": 11,
+      "stdout": "",
+      "stderr": "PIPELINE_INPUT_MISSING <scratch>/gptpro-queue.txt\n",
+      "remaining": null,
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    },
+    "invalid-args": {
+      "exit": 10,
+      "stdout": "",
+      "stderr": "PIPELINE_USAGE gptpro-queue.sh\n",
+      "remaining": "op-fuluo architecture 1 19277\n",
+      "responses": {},
+      "requests": {},
+      "calls": 0,
+      "queue_lock": false,
+      "broker_lock": false,
+      "prepare": null
+    }
+  },
+  "profile_sha256": "4987d0303319113546b92f441562782edb615447abb6beae924631bc17fd9adf",
+  "broker_sha256": "7a8fddbd4fa452ba86e99b55417b147fd8669270d5cbb2540114ece2d851b655",
+  "historical_aggregate": {
+    "version": "v0.1.1-pr.353.459.gd4834b4c5178",
+    "sha256": "0efb43362e29e2fc2fbf19cb23d8af7486f3a4a25ccddfa30a84385fe2f0abbb",
+    "source_sha": "d4834b4c517858e165e874b903c678119360a0e4",
+    "previous_pin": "eea5822ea522a504753e9f8e978638a2320884e9"
+  },
+  "original_operator": "e294b19eb02897e69d1fae0c060a5bd165d3dd1c4c2b9d0b9be18f305df3572f"
+}
