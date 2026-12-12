@@ -932,6 +932,121 @@ theorem rowScaledPinch_apply_halfFan (i : Tetrahedron K) (order : Fin 4 ≃ Face
       ha₀ hb₀ ha₁ hb₁ quotientLoop (halfFanReference u) u rfl rfl
   exact compare _ _ hs
 
+private def fraction (n d : ℕ) (h : n ≤ d) : I :=
+  ⟨(n : ℝ) / d, div_nonneg (by positivity) (by positivity),
+    div_le_one_of_le₀ (by exact_mod_cast h) (by positivity)⟩
+
+private def patchLower : I^(Fin 2) := ![fraction 1 4 (by decide), fraction 1 16 (by decide)]
+private def patchUpper : I^(Fin 2) := ![fraction 1 2 (by decide), fraction 1 8 (by decide)]
+private def fanLower : I^(Fin 2) := fun _ => fraction 1 4 (by decide)
+private def fanUpper : I^(Fin 2) := fun _ => fraction 1 2 (by decide)
+
+private theorem patch_lt (k : Fin 2) : patchLower k < patchUpper k := by
+  change (patchLower k : ℝ) < patchUpper k
+  fin_cases k <;> norm_num [patchLower, patchUpper, fraction]
+
+private theorem fan_lt (k : Fin 2) : fanLower k < fanUpper k := by
+  change (fanLower k : ℝ) < fanUpper k
+  norm_num [fanLower, fanUpper, fraction]
+
+private theorem patchLower_pos : 0 < (patchLower 0 : ℝ) := by
+  norm_num [patchLower, fraction]
+
+private theorem patchUpper_le : (patchUpper 1 : ℝ) ≤ patchLower 0 := by
+  norm_num [patchUpper, patchLower, fraction]
+
+private def patchScale (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (v : FaceIndex V i.val) : C(I, ℝ) :=
+  if v = order 0 then ContinuousMap.const _ 1 else triangularRowScale (patchLower 0) patchLower_pos
+
+private theorem patchScale_le (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val)
+    (v : FaceIndex V i.val) (r : I) : (patchUpper 1 : ℝ) ≤ patchScale i order v r := by
+  by_cases h : v = order 0
+  · simpa [patchScale, h] using (patchUpper 1).2.2
+  · simp only [patchScale, ite_eq_right h]
+    exact patchUpper_le.trans (le_triangularRowScale _ patchLower_pos r)
+
+/-- A single representative with the three outer face maps straightened in
+their half-fan squares and with ordinary compression on the opposite face. -/
+def straightenedPinch (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    GenLoop (Fin 2) (FaceWedge i) (faceBase i) := by
+  refine postcomposeLoop (rowScaledWedge i (fun _ => patchLower) (fun _ => patchUpper)
+    (fun _ => patch_lt) (patchScale i order) (patchScale_le i order)) ?_ (chartedPinch i order)
+  exact faceLoopWedge_base i _
+
+/-- The explicit half-fan representative has the boundary-relative class of
+the original charted pinch. -/
+theorem straightenedPinch_class (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    loopClass (chartedPinch i order) = loopClass (straightenedPinch i order) := by
+  apply Quotient.sound
+  exact ⟨(chartedPinchCompression i order _ _ (fun _ => patch_lt)).trans
+    (chartedPinchRowHomotopy i order _ _ (fun _ => patch_lt)
+      (patchScale i order) (patchScale_le i order))⟩
+
+/-- In every outer half-fan the single straightened map is the reference
+quotient loop compressed to the concrete rectangle `[1/4, 1/2]²`. -/
+theorem straightenedPinch_apply_halfFan (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (j : Fin 3) (u : I^(Fin 2)) :
+    straightenedPinch i order (halfFanPatch j u) =
+      point (fun _ => CubeSphereWedge.sphereBase) (order j.succ)
+        (CubeStripCompression.compressRectangle fanLower fanUpper fan_lt quotientLoop u) := by
+  apply rowScaledPinch_apply_halfFan i order _ _ (fun _ => patch_lt) (patchScale i order)
+    (patchScale_le i order) j u _ _ fan_lt patchLower_pos patchUpper_le
+  · simp [patchScale, Fin.succ_ne_zero]
+  · rfl
+  · rfl
+  · norm_num [patchLower, fanLower, fraction]
+  · norm_num [patchUpper, patchLower, fanUpper, fraction]
+
+/-- On the positive opposite patch the same representative still reads the
+original ordered face in its compressed reference rectangle. -/
+theorem straightenedPinch_apply_opposite (i : Tetrahedron K)
+    (order : Fin 4 ≃ FaceIndex V i.val) (u : I^(Fin 2)) :
+    straightenedPinch i order (oppositePatch u) =
+      point (fun _ => CubeSphereWedge.sphereBase) (order 0)
+        (CubeStripCompression.compressRectangle patchLower patchUpper patch_lt quotientLoop u) := by
+  change rowScaledWedge i (fun _ => patchLower) (fun _ => patchUpper) (fun _ => patch_lt)
+    (patchScale i order) (patchScale_le i order) (TetrahedronFacePinch.pinch i (orderedFaces i order)
+      (chart i order (sphereQuotient (oppositePatch u)))) = _
+  rw [chart_oppositePatch, TetrahedronFacePinch.pinch_apply_face]
+  change point (fun _ => CubeSphereWedge.sphereBase) (order 0)
+    (rowScaledRectangle patchLower patchUpper patch_lt (patchScale i order (order 0))
+      (patchScale_le i order (order 0)) quotientLoop u) = _
+  apply congrArg (point (fun _ => CubeSphereWedge.sphereBase) (order 0))
+  have he : patchScale i order (order 0) = ContinuousMap.const _ 1 := by simp [patchScale]
+  have compare (l : C(I, ℝ)) (hl : ∀ r, (patchUpper 1 : ℝ) ≤ l r)
+      (h : l = ContinuousMap.const _ 1) :
+      rowScaledRectangle patchLower patchUpper patch_lt l hl quotientLoop u =
+        CubeStripCompression.compressRectangle patchLower patchUpper patch_lt quotientLoop u := by
+    subst l
+    exact CubeStripCompression.rowScaledRectangle_one _ _ _ _ _ _
+  exact compare _ _ he
+
+/-- The straightened loop after retaining the surviving physical faces. -/
+def straightenedAttachment (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    GenLoop (Fin 2) (Target K B) (base sphereBase) :=
+  postcomposeLoop (TetrahedronFacePinch.toTriangleWedge i (orderedFaces i order))
+    (by simp [TetrahedronFacePinch.toTriangleWedge, faceBase]) (straightenedPinch i order)
+
+/-- The original attaching map in the boundary chart is homotopic relative
+to the square rim to the representative with the three outer rows straightened. -/
+def attachmentStraightening
+    {e : Collapse (core K B) ≃ₜ Target K B} (he : EvaluatesOnCharts e)
+    (i : Tetrahedron K) (order : Fin 4 ≃ FaceIndex V i.val) :
+    (ContinuousMap.comp ⟨e, e.continuous⟩
+      ((FiniteThreeSkeletonQuotient.attaching K B).comp
+        ⟨fun u => ⟨i, chart i order (sphereQuotient u)⟩,
+          continuous_sigmaMk.comp ((chart i order).continuous.comp sphereQuotient.continuous)⟩)).HomotopyRel (straightenedAttachment (B := B) i order).1 (Cube.boundary (Fin 2)) := by
+  let f := TetrahedronFacePinch.toTriangleWedge (B := B) i (orderedFaces i order)
+  let H := (chartedPinchCompression i order _ _ (fun _ => patch_lt)).trans
+    (chartedPinchRowHomotopy i order _ _ (fun _ => patch_lt)
+      (patchScale i order) (patchScale_le i order))
+  apply (H.compContinuousMap f).cast
+  · ext u
+    exact (TetrahedronFacePinch.attaching_eq_pinch he i (orderedFaces i order)
+      (chart i order (sphereQuotient u))).symm
+  · rfl
+
 private def coordinateArea (f g : ℝ → ℝ → ℝ) (s t s' t' : ℝ) : ℝ :=
   (f s' t - f s t) * (g s t' - g s t) - (g s' t - g s t) * (f s t' - f s t)
 
@@ -962,5 +1077,9 @@ theorem fan_orientation (j : Fin 3) (s t s' t' : ℝ) :
 #print axioms fan_orientation
 #print axioms chartedPinchRowHomotopy
 #print axioms rowScaledPinch_apply_halfFan
+#print axioms straightenedPinch_class
+#print axioms straightenedPinch_apply_halfFan
+#print axioms straightenedPinch_apply_opposite
+#print axioms attachmentStraightening
 
 end D5.S3.Geometry.OrientedTetrahedronBoundary

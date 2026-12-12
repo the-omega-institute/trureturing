@@ -200,6 +200,20 @@ def rowScaledRectangle (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
         change 1 * ((b 1 : ℝ) - a 1) ≤ scale (z 0) * 1 - a 1
         simpa only [one_mul, mul_one, sub_le_sub_iff_right] using hscale (z 0)
 
+/-- Unit row scale gives the original compression at every point. -/
+theorem rowScaledRectangle_one (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
+    (h : ∀ r : I, (b 1 : ℝ) ≤ (ContinuousMap.const I (1 : ℝ)) r)
+    (p : GenLoop (Fin 2) X x) (z : I^(Fin 2)) :
+    rowScaledRectangle a b hab (ContinuousMap.const I 1) h p z = compressRectangle a b hab p z := by
+  change p (rowCoordinates a b 1 z) = p (rectangleCoordinates a b z)
+  apply congrArg (fun u : I^(Fin 2) => p u)
+  funext j
+  fin_cases j
+  · rfl
+  · change projIcc 0 1 zero_le_one ((1 * (z 1 : ℝ) - a 1) / ((b 1 : ℝ) - a 1)) = _
+    rw [one_mul]
+    rfl
+
 /-- Interpolate from ordinary compression to row-dependent transverse
 rescaling. Every intermediate map fixes the square boundary. -/
 def rowScaledRectangleHomotopy (a b : I^(Fin 2)) (hab : ∀ j, a j < b j)
