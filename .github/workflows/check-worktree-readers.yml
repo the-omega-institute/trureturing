@@ -1,0 +1,53 @@
+name: 'Verify worktree CLI pending and disk readers'
+on:
+  push:
+    branches: ['integration-ci-reader-a011ed44c4bc']
+permissions:
+  contents: read
+jobs:
+  replay:
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        member: ['468', '470']
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/fixtures/worktree-reader
+            .chrono-harness
+            Meta/worktree-allocator/disk
+            Meta/worktree-pending
+          path: host
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ matrix.member == '468' && '7761e07742a0cfadc07e3d6e37afe5833a1cdf36' || '129a8879712013490f948399e0ef1cdb94f8d4fc' }}
+          path: tools
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the packaged allocator and pending views through the compiled CLI
+        env:
+          MISE_YES: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -Bu host/.github/fixtures/worktree-reader/replay.py ${{ matrix.member }} "$RUNNER_TEMP/receipt.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: reader-${{ matrix.member }}-${{ matrix.runner }}
+          path: ${{ runner.temp }}/receipt.json
+          if-no-files-found: error
