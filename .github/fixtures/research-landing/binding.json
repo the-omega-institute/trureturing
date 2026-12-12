@@ -1,0 +1,38 @@
+{
+  "head": "630a70a68090656667d2a781862f1b07035bc922",
+  "source": "086fa01455e2a4e6f6eaef7f2d4a7d9dc69cfa51",
+  "pin": {
+    "version": "v0.1.1-pr.465.463.ga5eaad0e8cdd",
+    "source_sha": "a5eaad0e8cddbc2dbe8e1bf288c10899cb746286",
+    "sha256": "9f5e69b01cd62c5e59ff4757137c83496ab5608470ddb01a1af372cc6f52cf0d",
+    "previous_pin": "0ddad8e4187efcee87fc6e5822040640394e2c07",
+    "asset": 869288730,
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.465.463.ga5eaad0e8cdd",
+    "ci": {
+      "id": 48952021875,
+      "head_sha": "a5eaad0e8cddbc2dbe8e1bf288c10899cb746286",
+      "run_attempt": 1,
+      "check_suite_id": 132338934285,
+      "conclusion": "success",
+      "html_url": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48952021875"
+    },
+    "publish": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48953253549",
+    "entries_sha256": {
+      "tools/scripts/agent/land.sh": "e7ec9d168b5cc21e92935f378b02ec62c53b493b40d4edfcf3d22cfa597d9ae9"
+    }
+  },
+  "old_release": {
+    "source": "94faeb047a82f62ef157834216cc7767a7b0d3a2",
+    "assets": {
+      "chrono-pr-linux-x86_64": "sha256:af6bd85a48432b96be1f752c315dcac5cc1cc9bf2eacc8c481798ce3bc277990",
+      "chrono-pr-macos-aarch64": "sha256:c738849ef56f1d10962a80f6ce3ad39e4696306ca219092f1ab9ba217b65b3b9",
+      "SHA256SUMS": "sha256:2fb83f00ca2413b21346cbc689c90d81fa44dd070f4ae2a9e3f10660ed58bd5d"
+    }
+  },
+  "tag": "v0.1.32-alpha.404",
+  "digests": {
+    "chrono-pr-linux-x86_64": "sha256:d4225c32062ca5e8c4e35cd5f0ae769210b024e1cea3c5e52d41f4b03c7828ea",
+    "chrono-pr-macos-aarch64": "sha256:e6b9b1cb89043402e2213ffb31d9c5d7cba8f745ba79d6d333a822e330d46e4e",
+    "SHA256SUMS": "sha256:6987ccc190761c4150f96910f6eeaa20b9337a83e820d1922c8b871ee43f9db5"
+  }
+}
