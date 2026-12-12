@@ -30,7 +30,10 @@ internal sealed class FirstClippingDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Each signed pair sum is at most 2b/√2. Adding the three " +
                     "bounds for each face gives containment up to contact. The point with all " +
-                    "three coordinates equal to b/√2 witnesses failure above contact."))),
+                    "three coordinates equal to b/√2 witnesses failure above contact. " +
+                    "The solid depends on b² while the threshold uses b itself. In a symbolic " +
+                    "example, b = −1 satisfies the signed bound and gives the same solid as b = 1, " +
+                    "where containment fails."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cumulative-volume-balance"),
@@ -43,7 +46,11 @@ internal sealed class FirstClippingDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The solid consists of a cube of half-side b/√2 and six " +
                     "disjoint protrusions. The protrusion with x > b/√2 has a transverse square " +
                     "of area 4(b²−x²). Integration gives uncut volume 8(2−√2)b³. Measurable " +
-                    "complementation identifies G with the fraction of T inside the solid."))),
+                    "complementation identifies G with the fraction of T inside the solid. " +
+                    "The nonnegative threshold identifies the solid with the score sublevel " +
+                    "and makes the signed cubic proportional to its volume. At a negative b " +
+                    "the signed cubic minus the nonnegative loss is negative, while G is nonnegative " +
+                    "(symbolic comparison)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cumulative-through-contact"),
@@ -53,7 +60,12 @@ internal sealed class FirstClippingDocument : IScribeDocumentDefinition
                     F.D(0), F.Le, F.Sp, F.Id("b"), F.Le, F.Sp, Contact(), F.Implies, F.Sp,
                     Call("G", "b"), F.Eq, Uncut()))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Containment makes the exterior loss vanish throughout this closed interval."))),
+                Blocks(Paragraph(Text("Containment makes the exterior loss vanish throughout this closed interval. " +
+                    "The signed cubic is negative for b < 0. Above first contact, choose " +
+                    "1/3 < r < b/√2. All cylinder inequalities are strict at (r,r,r), " +
+                    "and its coordinate sum exceeds 1. A small open ball about that point lies " +
+                    "outside T and inside the solid, so the loss is positive and G is strictly " +
+                    "below the cubic (symbolic argument)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("exact-exterior-loss"),
@@ -76,10 +88,23 @@ internal sealed class FirstClippingDocument : IScribeDocumentDefinition
                         "violations require a coordinate of magnitude greater than 1. " +
                         "The four exterior caps are therefore pairwise disjoint on this interval.")),
                     Paragraph(Text("The part of a cap inside the cube has volume (3c−1)³/6. " +
-                        "Each cap meets three positive protrusions after orienting its face normal " +
-                        "to (1,1,1). For c < x ≤ u the transverse square is cut by y+z > 1−x, " +
-                        "leaving a triangle of area 2(s_b(x)−(1−x)/2)². " +
-                        "The first normalized integral equals (3c−1)³/4."))),
+                        "At contact all strict caps are empty and c = u = 1/3. Above contact each " +
+                        "cap meets three positive protrusions after orienting its face normal " +
+                        "to (1,1,1). For c < x < u the cut y+z > 1−x leaves a nondegenerate triangle " +
+                        "of area 2(s_b(x)−(1−x)/2)². At x = u the strict section is empty because " +
+                        "2s_b(u) = 1−u. The first normalized integral equals (3c−1)³/4.")),
+                    Paragraph(Text("For the lower bound, take b = 1/√5 symbolically. Then " +
+                        "u = 1/5 < c = 1/√10 < 1/3. Both integrals run backwards with squared " +
+                        "integrands, and the first is strictly negative. Their sum is negative " +
+                        "while the loss vanishes by containment.")),
+                    Paragraph(Text("Above b = 1, a neighborhood of (r,0,0) with 1 < r < b " +
+                        "lies in two caps, and the transverse cut level 1−x is negative for x > 1. " +
+                        "For 1 < b ≤ √2, a symbolic comparison also rules out extending the formula. " +
+                        "In each positive protrusion the extrapolated triangle area exceeds the true " +
+                        "area by (x−1)² on (1,u], and the extrapolation omits the full square on (u,b]. " +
+                        "With e = u−1, the excess integrates to e³/3 and the omitted area integrates " +
+                        "to at most e²(b−u) = e⁴/[4(b+u)] < e³/3. The extrapolated formula thus exceeds " +
+                        "even the sum of the four normalized cap volumes."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("right-cubic-loss"),
@@ -93,7 +118,9 @@ internal sealed class FirstClippingDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Write δ = 3b/√2−1. Near contact the square-root section " +
                     "is bounded by affine sections with support lengths δ−16δ² and δ. Their " +
                     "normalized integrals bound the protrusion contribution between " +
-                    "3(δ−16δ²)³/4 and 3δ³/4. The cube contribution is δ³/4."))),
+                    "3(δ−16δ²)³/4 and 3δ³/4. The cube contribution is δ³/4. " +
+                    "The right-hand filter is essential. Immediately to the left, containment " +
+                    "gives D(b) = 0 and the quotient is zero (symbolic consequence)."))),
                 DescribeRole.Theorem))));
 
     private static Formula Call(string name, string arg) => F.Seq(F.Id(name), F.Open, F.Id(arg), F.Close);

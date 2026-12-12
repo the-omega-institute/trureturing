@@ -463,11 +463,8 @@ private def squareCap (r k : ℝ) : Set (ℝ × ℝ) :=
 
 private theorem integral_affine (a d : ℝ) :
     (∫ y in a..d, y-a) = (d-a)^2/2 := by
-  refine (intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun y => (y-a)^2/2) ?_ ?_).trans ?_
-  · intro y _
-    convert (((hasDerivAt_id y).sub_const a).pow 2).div_const 2 using 1 <;> norm_num [id]
-  · exact Continuous.intervalIntegrable (by fun_prop) _ _
-  · ring
+  rw [intervalIntegral.integral_comp_sub_right (fun y : ℝ => y) a, integral_id]
+  simp
 
 private theorem volume_squareCap {r k : ℝ} (hk : 0 ≤ k) (hr : k ≤ 2 * r) :
     volume (squareCap r k) = ENNReal.ofReal ((2*r-k)^2/2) := by
@@ -509,11 +506,8 @@ private theorem volume_squareCap {r k : ℝ} (hk : 0 ≤ k) (hr : k ≤ 2 * r) :
 
 private theorem integral_shifted_square (a d : ℝ) :
     (∫ x in a..d, (x-a)^2) = (d-a)^3/3 := by
-  refine (intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x => (x-a)^3/3) ?_ ?_).trans ?_
-  · intro x _
-    convert (((hasDerivAt_id x).sub_const a).pow 3).div_const 3 using 1 <;> norm_num [id]
-  · exact Continuous.intervalIntegrable (by fun_prop) _ _
-  · ring
+  rw [intervalIntegral.integral_comp_sub_right (fun x : ℝ => x ^ 2) a, integral_pow]
+  norm_num
 
 private theorem volume_cube_cap {c : ℝ} (hc : 1 / 3 ≤ c) (hc' : c ≤ 1) :
     volume (cube c ∩ face) = ENNReal.ofReal ((3*c-1)^3/6) := by
@@ -655,13 +649,10 @@ theorem clippingLoss_exact {b : ℝ} (hc : Real.sqrt 2 / 3 ≤ b) (hb : b ≤ 1)
 
 private theorem integral_wedge_sq (a d : ℝ) :
     (∫ x in a..d, (d-x)^2/4) = (d-a)^3/12 := by
-  refine (intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (f := fun x => -(d-x)^3/12) ?_ ?_).trans ?_
-  · intro x _
-    convert (((((hasDerivAt_id x).const_sub d).pow 3).neg).div_const 12) using 1 <;> norm_num [id]
-    ring
-  · exact Continuous.intervalIntegrable (by fun_prop) _ _
-  · ring
+  rw [intervalIntegral.integral_div,
+    intervalIntegral.integral_comp_sub_left (fun x : ℝ => x ^ 2) d, integral_pow]
+  norm_num
+  ring
 
 private theorem capHeight_bounds {b x : ℝ} (hc : 1 / 3 ≤ cutoff b)
     (hx : x ∈ Icc (cutoff b) b) :
