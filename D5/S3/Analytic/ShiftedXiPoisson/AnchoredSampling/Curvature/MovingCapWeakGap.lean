@@ -350,9 +350,8 @@ private theorem moving_cap_trial_limit {rho w y : ℝ} (hr : rho ∈ Ioo 0 1)
 
 set_option maxHeartbeats 1800000 in
 -- The infimum argument binds the full weighted Hessian family to the local estimates.
-theorem moving_cap_weak_gap_asymptotic {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
+theorem moving_cap_weak_gap_asymptotic {rho w : ℝ}
     (hRoot : anchorRadialNumerator rho = 0) {cap : ℝ → ℝ}
-    (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho))
     (hw : Tendsto (fun t : ℝ => (1-rho/cap t)/t) (𝓝[>] 0) (𝓝 w))
     {share : ℝ → ℝ} (hShare : ∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) :
     let Q (t : ℝ) := sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
@@ -370,6 +369,27 @@ theorem moving_cap_weak_gap_asymptotic {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
     simp [radialScaleCoefficient]
   simp (config := { zeta := false }) only [← hAeq, ← hDeq]
   intro Q A b D
+  have hr : rho ∈ Ioo 0 1 := by
+    obtain ⟨r, hBracket, _, hUnique, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+    rw [hUnique rho hRoot]
+    exact ⟨(by norm_num : (0 : ℝ) < 82224/100000).trans hBracket.1,
+      hBracket.2.trans (by norm_num)⟩
+  have hT0 : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+  have hT : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin (s := Ioi (0 : ℝ))
+  have hOffset : Tendsto (fun t => 1-rho/cap t) (𝓝[>] 0) (𝓝 0) := by
+    have h := hT0.mul hw
+    rw [zero_mul] at h
+    refine h.congr' ?_
+    filter_upwards [hT] with t ht
+    rw [← mul_div_assoc, mul_div_cancel_left₀ _ ht.ne']
+  have hRatio : Tendsto (fun t => rho/cap t) (𝓝[>] 0) (𝓝 1) := by
+    simpa only [sub_zero, sub_sub_cancel] using (tendsto_const_nhds (x := (1 : ℝ))).sub hOffset
+  have hc : Tendsto cap (𝓝[>] 0) (𝓝 rho) := by
+    have h := (tendsto_const_nhds (x := rho)).div hRatio one_ne_zero
+    rw [div_one] at h
+    refine h.congr fun t => ?_
+    exact div_div_cancel₀ hr.1.ne'
   let X := (ℝ × ℝ) × (ℝ × ℝ)
   let W (t : ℝ) := (1-rho/cap t)/t
   let H (t : ℝ) (p : X) := lineHessian (normalizeCost 1 0 0 (cap t)) p.1 p.2
@@ -378,10 +398,7 @@ theorem moving_cap_weak_gap_asymptotic {rho w : ℝ} (hr : rho ∈ Ioo 0 1)
   let F (t : ℝ) (p : X) := G t p-capBaseline rho (cap t)
   let C := D*(max 0 (-w))^2
   let L := sInf (crossoverProfile A b D w '' Ioi 0) - C
-  have hT : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin (s := Ioi (0 : ℝ))
   have hCaps := hc.eventually (Ioo_mem_nhds hr.1 hr.2)
-  have hT0 : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
-    tendsto_id.mono_left nhdsWithin_le_nhds
   have hQ := cap_baseline_limit hr hc
   have hBounds : ∀ᶠ t in 𝓝[>] 0, ∀ p ∈ cappedUnitDirections,
       capBaseline rho (cap t) ≤ H t p ∧ H t p ≤ G t p := by

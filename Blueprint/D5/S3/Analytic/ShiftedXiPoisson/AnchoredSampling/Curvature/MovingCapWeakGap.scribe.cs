@@ -19,8 +19,9 @@ internal sealed class MovingCapWeakGapDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let ρ in (0,1) solve 40 − 76ρ + 53ρ² − 24ρ³ = 0. Let t decrease to zero, "
-                        + "c(t) tend to ρ, and (1 − ρ/c(t))/t tend to a finite real w. "
+                        "Let ρ solve 40 − 76ρ + 53ρ² − 24ρ³ = 0 and let t decrease to zero. "
+                        + "The root is unique and lies in (0,1). Suppose (1 − ρ/c(t))/t tends "
+                        + "to a finite real w. This implies c(t) tends to ρ. "
                         + "Use unit anchor weight and split total gap weight t⁵ into shares "
                         + "s(t) and 1 − s(t), with s(t) eventually in [0,1]. "
                         + "Let Q(t) be the infimum of the normalized directional Hessian "

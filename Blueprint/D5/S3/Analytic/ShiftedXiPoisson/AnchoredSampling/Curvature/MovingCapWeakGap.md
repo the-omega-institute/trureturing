@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-Let ρ in (0,1) solve 40 − 76ρ + 53ρ² − 24ρ³ = 0. Let t decrease to zero, c(t) tend to ρ, and (1 − ρ/c(t))/t tend to a finite real w. Use unit anchor weight and split total gap weight t⁵ into shares s(t) and 1 − s(t), with s(t) eventually in [0,1]. Let Q(t) be the infimum of the normalized directional Hessian over 0 < u < v ≤ 1 and Euclidean unit directions.
+Let ρ solve 40 − 76ρ + 53ρ² − 24ρ³ = 0 and let t decrease to zero. The root is unique and lies in (0,1). Suppose (1 − ρ/c(t))/t tends to a finite real w. This implies c(t) tends to ρ. Use unit anchor weight and split total gap weight t⁵ into shares s(t) and 1 − s(t), with s(t) eventually in [0,1]. Let Q(t) be the infimum of the normalized directional Hessian over 0 < u < v ≤ 1 and Euclidean unit directions.
 
 Subtract the pure-anchor infimum at the same cap c(t), attained in the repeated-depth extension at mean min(1, ρ/c(t)). Divide the difference by t². The limit is the infimum over y > 0 of A y² + b/y³ + D((y − w)₊² − (−w)₊²), where A = (30ρ² − 33ρ + 36)/(1 − ρ), b = (ρ² − 2ρ + 4)/(4(2 − ρ)(1 − ρ)), and D = ρ(76 − 106ρ + 72ρ²)/(4(1 − ρ)²).
 
