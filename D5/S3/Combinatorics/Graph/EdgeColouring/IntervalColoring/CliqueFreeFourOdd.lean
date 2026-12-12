@@ -217,6 +217,10 @@ private theorem attachment_card_le {n : ℕ} (u v : Vertex n) : (attachment u v)
     (attachment u v).card ≤ (Finset.univ : Finset (Fin 4)).card := Finset.card_image_le
     _ = 4 := by simp
 
+private def attachmentPair (i : Fin 5) : Pair 4 :=
+  ((![((2, 3), 1), ((0, 2), 2), ((1, 3), 2), ((0, 3), 3), ((1, 2), 3)] :
+    Fin 5 → Pair 4 × ℕ) i).1
+
 /-- Every added edge belongs to the attachment and has a fresh endpoint. -/
 private theorem prependK4_edge_cases {n span : ℕ} (G : Coloring n span) (u v : Vertex n)
     (he : (u, v) ∈ G.edges) (hc : G.color (u, v) = 1)
@@ -235,13 +239,9 @@ private theorem prependK4_edge_cases {n span : ℕ} (G : Coloring n span) (u v :
       exact ⟨(G.ordered p hp).ne, Or.inl hp⟩
     exact ⟨p.1, p.2, hadj, congrArg Prod.fst hpair, congrArg Prod.snd hpair⟩
   · obtain ⟨i, _, hi⟩ := Finset.mem_map.mp hnew
-    let rows : Fin 5 → Pair 4 × ℕ :=
-      ![((2, 3), 1), ((0, 2), 2), ((1, 3), 2), ((0, 3), 3), ((1, 2), 3)]
-    let p := (rows i).1
+    let p := attachmentPair i
     have hpair : (attachmentVertex u v p.1, attachmentVertex u v p.2) = e := hi
-    have hfreshRole : ∀ j : Fin 5, 2 ≤ (rows j).1.2.val := by
-      dsimp only [rows]
-      decide
+    have hfreshRole : ∀ j : Fin 5, 2 ≤ (attachmentPair j).2.val := by decide
     have hrole : 2 ≤ p.2.val := hfreshRole i
     have hfresh : n ≤ (attachmentVertex u v p.2).val := by
       change n ≤ (if p.2.val = 0 then u.val else if p.2.val = 1 then v.val
@@ -254,7 +254,8 @@ private theorem prependK4_edge_cases {n span : ℕ} (G : Coloring n span) (u v :
 
 /-- Attaching a four-clique along a color-one edge preserves freedom from cliques of size
 `k` for `5 ≤ k`. -/
-theorem prependK4_cliqueFree {n span k : ℕ} (G : Coloring n span) (u v : Vertex n)
+private theorem prependK4_preserves_cliqueFree {n span k : ℕ}
+    (G : Coloring n span) (u v : Vertex n)
     (he : (u, v) ∈ G.edges) (hc : G.color (u, v) = 1)
     (hk : 5 ≤ k) (hG : G.toSimpleGraph.CliqueFree k) :
     (G.prependK4 u v he hc).toSimpleGraph.CliqueFree k := by
@@ -303,6 +304,64 @@ theorem prependK4_cliqueFree {n span k : ℕ} (G : Coloring n span) (u v : Verte
     obtain ⟨t, ht, _⟩ := (SimpleGraph.isNClique_map_iff (by omega : 1 < k)).mp hmap
     exact hG t ht
 
+/-- The attached graph is `K_k`-free exactly when `k ≥ 5` and the original graph is
+`K_k`-free. -/
+theorem prependK4_cliqueFree {n span k : ℕ} (G : Coloring n span) (u v : Vertex n)
+    (he : (u, v) ∈ G.edges) (hc : G.color (u, v) = 1) :
+    (G.prependK4 u v he hc).toSimpleGraph.CliqueFree k ↔
+      5 ≤ k ∧ G.toSimpleGraph.CliqueFree k := by
+  refine ⟨?_, fun ⟨hk, hG⟩ => prependK4_preserves_cliqueFree G u v he hc hk hG⟩
+  intro hfree
+  let old : Vertex n ↪ Vertex (n + 2) := Fin.castAddEmb 2
+  have oldMem (e : Pair n) (hm : e ∈ G.edges) :
+      (old.prodMap old) e ∈ (G.prependK4 u v he hc).edges := by
+    unfold Coloring.prependK4
+    exact Finset.mem_union_left _ (Finset.mem_map_of_mem _ hm)
+  have oldAdj {x y : Vertex n} (hxy : G.toSimpleGraph.Adj x y) :
+      (G.prependK4 u v he hc).toSimpleGraph.Adj (old x) (old y) := by
+    change x ≠ y ∧ ((x, y) ∈ G.edges ∨ (y, x) ∈ G.edges) at hxy
+    exact ⟨old.injective.ne hxy.1, hxy.2.imp (oldMem _) (oldMem _)⟩
+  have oldCopy : SimpleGraph.Copy G.toSimpleGraph (G.prependK4 u v he hc).toSimpleGraph :=
+    ⟨⟨old, oldAdj⟩, old.injective⟩
+  refine ⟨?_, hfree.comap oldCopy.isContained⟩
+  have slotMono : StrictMono (attachmentVertex u v) := by
+    intro i j hij
+    change i.val < j.val at hij
+    have huv := G.ordered (u, v) he
+    have hv := v.isLt
+    change (if i.val = 0 then u.val else if i.val = 1 then v.val else n + (i.val - 2)) <
+      (if j.val = 0 then u.val else if j.val = 1 then v.val else n + (j.val - 2))
+    split_ifs <;> omega
+  have rowMem (r : Fin 5) :
+      (attachmentVertex u v (attachmentPair r).1, attachmentVertex u v (attachmentPair r).2) ∈
+        (G.prependK4 u v he hc).edges := by
+    unfold Coloring.prependK4
+    apply Finset.mem_union_right
+    exact Finset.mem_map.mpr ⟨r, Finset.mem_univ _, rfl⟩
+  have slotAdj {i j : Fin 4} (hij : i < j) :
+      (G.prependK4 u v he hc).toSimpleGraph.Adj
+        (attachmentVertex u v i) (attachmentVertex u v j) := by
+    refine ⟨(slotMono hij).ne, Or.inl ?_⟩
+    have pairCases : ∀ i j : Fin 4, i < j →
+        (i, j) = (0, 1) ∨ ∃ r, attachmentPair r = (i, j) := by decide
+    rcases pairCases i j hij with hOld | ⟨r, hr⟩
+    · have hi : i = 0 := congrArg Prod.fst hOld
+      have hj : j = 1 := congrArg Prod.snd hOld
+      subst i j
+      exact oldMem (u, v) he
+    · simpa only [hr] using rowMem r
+  have hfour : (G.prependK4 u v he hc).toSimpleGraph.IsNClique 4 (attachment u v) := by
+    constructor
+    · intro x hx y hy hxy
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hy
+      rcases lt_or_gt_of_ne (fun h => hxy (congrArg (attachmentVertex u v) h)) with h | h
+      · exact slotAdj h
+      · exact (slotAdj h).symm
+    · simp [attachment, Finset.card_image_of_injective _ slotMono.injective]
+  by_contra! hk
+  exact hfour.not_cliqueFree (hfree.mono (by omega))
+
 private def baseEdges : List WitnessEdge := [⟨0, 1, 1⟩, ⟨1, 2, 2⟩]
 
 private def baseColoring : Coloring 3 2 :=
@@ -320,7 +379,7 @@ private theorem exists_cliqueFree_odd (g : ℕ) (hg : 1 ≤ g) :
       show 3 * (g + 1) - 1 = (3 * g - 1) + 3 by omega]
     obtain ⟨G, hG⟩ := ih
     obtain ⟨⟨u, v⟩, he, hc⟩ := G.covers 1 (by decide) (by omega)
-    exact ⟨G.prependK4 u v he hc, prependK4_cliqueFree G u v he hc (by decide : 5 ≤ 5) hG⟩
+    exact ⟨G.prependK4 u v he hc, (prependK4_cliqueFree G u v he hc).2 ⟨le_rfl, hG⟩⟩
 
 /-- For odd order at least three, the greatest span of a K₅-free interval
 edge coloring is (3n - 5) / 2. -/

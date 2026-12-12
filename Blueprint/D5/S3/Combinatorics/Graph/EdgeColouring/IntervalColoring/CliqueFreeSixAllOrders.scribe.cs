@@ -28,7 +28,12 @@ internal sealed class CliqueFreeSixAllOrdersDocument : IScribeDocumentDefinition
                         "IsGreatest asserts attainment and bounds every attainable natural span. The carrier allows span zero for the edge-empty graph. " +
                         "The optimum is positive throughout the stated range, so it agrees with Lin’s M₆(n), which requires an edge.")),
                     Paragraph(Text(
-                        "At a cut with 2b active vertices, counting edges within the active set and applying Turán’s bound gives 3T + 2ρ(b) ≤ 5b² for the triangular weight sum T, where ρ(z) is one when three does not divide z and zero otherwise. " +
+                        "Lin’s Theorem 10.2 gives M₆(n) ≤ ⌊F₆(n)⌋ at every order n ≥ 2. Write ρ(z) for the indicator that three does not divide z. " +
+                        "Equation (25) gives h(n/6) = ρ(n)/9, and 𝒯(1/6) = 1/2. Thus F₆(n) = 5n/3 − 3 + 4ρ(n)/(3n), whose floor is the displayed bound, including n = 2 and n = 4. " +
+                        "The theorem’s equality clause for r = 6 covers the even multiples of three. " +
+                        "[Lin v1, Theorem 10.2](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem2)")),
+                    Paragraph(Text(
+                        "At a cut with 2b active vertices, counting edges within the active set and applying Turán’s bound gives 3T + 2ρ(b) ≤ 5b² for the triangular weight sum T. " +
                         "Compare the normalized cut potential Q with V(x) = nx(n − x) + 4nρ(x) − 4xρ(n). The affine term makes V vanish at both boundaries and has zero second difference. " +
                         "An empty interior cut admits a unit step with zero triangular weight.")),
                     Paragraph(Text(
@@ -36,13 +41,14 @@ internal sealed class CliqueFreeSixAllOrdersDocument : IScribeDocumentDefinition
                         "Reflection swaps the two neighbors and preserves the centered second difference, giving V(1) ≤ Q(n − 1). " +
                         "The endpoint identity yields 3nw ≤ n(5n − 9) + 4ρ(n). Integrality gives the displayed bounds, including 1 and 4 at orders two and four.")),
                     Paragraph(Text(
-                        "The order-3g theorem attains 5g − 3 for g ≥ 1. At order 3g + 1 with g ≥ 2, a pendant edge in the next color extends a palette that contains the old last color and attains 5g − 2. " +
+                        "The order-3g theorem attains 5g − 3 for g ≥ 1. At order 3g + 1 with g ≥ 2, use Lin’s pendant extension from the proof of Corollary 10.6. " +
+                        "A pendant edge in the next color extends a palette that contains the old last color and attains 5g − 2. " +
+                        "[Lin v1, Corollary 10.6](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem6)")),
+                    Paragraph(Text(
                         "At order 3g + 2 with g ≥ 1, a four-clique attached along a color-one edge adds two vertices and three colors, attaining 5g. " +
                         "The old vertices induce the old graph, and every clique meeting a fresh vertex lies in the attachment. The single edge and its four-clique extension attain spans 1 and 4.")),
                     Paragraph(Text(
-                        "Lin’s Theorem 10.2 provides the published upper comparison and an equality clause for even orders satisfying the divisibility condition. " +
-                        "For r = 6, the two remaining residue classes and their small orders complete the cases posed in §11 alongside the order-3g result. " +
-                        "[Lin v1, Theorem 10.2](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem2) · " +
+                        "The new K₇-free attaining families at orders 3g + 1 and 3g + 2, together with the small-order witnesses and the order-3g result, settle the r = 6 question in §11. " +
                         "[Lin v1, §11](https://arxiv.org/html/2612.05310v1#S11)"))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(

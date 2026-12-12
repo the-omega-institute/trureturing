@@ -10,9 +10,9 @@
  admission_basis: open-problem-resolution
  Direct frozen dependencies:
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeFourOdd
-   statement_id: sha256:1b471456392d1a5988d9fb83d7c05fbc1b1ae314beb006478b883fcd128d3e13
+   statement_id: sha256:80a97d530ed723b82562b251f7b6d87e839228dadde888b6f6a3c74d4518e874
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeSixOrderThree
-   statement_id: sha256:ba86872834ec7701957e9b680893bb2e913ab5c84c37238b6a7c51060b9e674d
+   statement_id: sha256:29929bba27eb94810cac7072f48f876559f6e477a03f8cd164cee1ca552049dd
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
    statement_id: sha256:58487ee5203a70926b2827aa43813876104d96feb8a5d42f148fd474498c3b8e
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts
@@ -22,12 +22,15 @@
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/WitnessCertificate
    statement_id: sha256:17ef158ba4c8c6ef692b31a78c3c763257d585498820f0e893c7735f4e0c2487
  proof_shape and live content
- Rounded Turán cut bounds and a reflected discrete comparison yield the upper bound.
- The order-three witness extends by a pendant edge or a four-clique attachment.
+ The shared rounded Turán cut bounds, an affine correction, and a reflected discrete
+ comparison give the r = 6 upper bound of Lin's Theorem 10.2.
+ The order-three witness extends by a pendant edge as in Corollary 10.6
+ or by a four-clique attachment.
  A single edge and its four-clique attachment attain the exceptional spans.
- The result supplies the remaining r = 6 orders in Lin, arXiv:2612.05310v1, §11.
+ These attainments settle the remaining r = 6 orders in Lin, arXiv:2612.05310v1, §11.
 -/
 
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeFourOdd
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeSixOrderThree
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.Coloring
@@ -40,7 +43,7 @@ import Mathlib.Tactic.NormNum
 /-! The greatest span of a K₇-free interval edge coloring at every order at least two.
 
 Yu-Chia Lin, *The Takagi Function and the Maximum Span of Interval Edge-Colorings*,
-[arXiv:2612.05310v1](https://arxiv.org/abs/2612.05310v1), Theorem 10.2 and §11. -/
+[arXiv:2612.05310v1](https://arxiv.org/abs/2612.05310v1), Theorem 10.2, Corollary 10.6, and §11. -/
 
 set_option autoImplicit false
 
@@ -48,23 +51,21 @@ namespace IntervalColoring
 
 open scoped BigOperators
 
+open private exists_seven_cut_profile sixComparator sixComparator_diff from
+  D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.CliqueFreeSixOrderThree
+
 private def upperComparator (n x : ℕ) : ℤ :=
-  (n : ℤ) * (x : ℤ) * ((n : ℤ) - x) + 4 * (n : ℤ) * (nonzeroResidue x : ℤ) -
-    4 * (x : ℤ) * (nonzeroResidue n : ℤ)
+  sixComparator n x - 4 * (x : ℤ) * (nonzeroResidue n : ℤ)
 
 private theorem upperComparator_diff (n x b : ℕ) (hb : b ≤ x) :
     2 * upperComparator n x - upperComparator n (x - b) - upperComparator n (x + b) ≤
       (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ)) := by
   calc
-    _ = (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (2 * (nonzeroResidue x : ℤ) -
-          (nonzeroResidue (x - b) : ℤ) - (nonzeroResidue (x + b) : ℤ))) := by
+    _ = 2 * sixComparator n x - sixComparator n (x - b) - sixComparator n (x + b) := by
       unfold upperComparator
       rw [Nat.cast_sub hb, Nat.cast_add]
       ring
-    _ ≤ _ := by
-      apply Int.mul_le_mul_of_nonneg_left _ (Int.natCast_nonneg n)
-      have hres := nonzeroResidue_diff x b hb
-      omega
+    _ ≤ _ := sixComparator_diff n x b hb
 
 private theorem upper_span_le_of_cuts {n span : ℕ} {coord : Fin span → ℕ}
     (hn : 2 ≤ n) (hcoord : ∀ t, 1 ≤ coord t ∧ coord t < n)
@@ -77,8 +78,8 @@ private theorem upper_span_le_of_cuts {n span : ℕ} {coord : Fin span → ℕ}
   let U := normalized n 6 coord
   have hU0 : U 0 = 0 := by simp [U, normalized, hC0]
   have hUn : U n = 0 := by simp [U, normalized]
-  have hV0 : upperComparator n 0 = 0 := by simp [upperComparator, nonzeroResidue]
-  have hVn : upperComparator n n = 0 := by simp [upperComparator]
+  have hV0 : upperComparator n 0 = 0 := by simp [upperComparator, sixComparator, nonzeroResidue]
+  have hVn : upperComparator n n = 0 := by simp [upperComparator, sixComparator]
   have step (x : ℕ) (hx : 0 < x) (hxn : x < n) :
       ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
         (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ)) ≤
@@ -120,7 +121,7 @@ private theorem upper_span_le_of_cuts {n span : ℕ} {coord : Fin span → ℕ}
       2 * ((n : ℤ) * ((n : ℤ) + 3) - 4 * (nonzeroResidue n : ℤ)) ≤
         (n : ℤ) * (6 * (2 * (n : ℤ) - 2 - (span : ℤ))) := calc
     _ = upperComparator n 1 + upperComparator n 1 := by
-      simp only [upperComparator, hres1, Nat.cast_one]
+      simp only [upperComparator, sixComparator, hres1, Nat.cast_one]
       ring
     _ ≤ U 1 + U (n - 1) :=
       add_le_add (compare 1 (by omega)) (compareReflected 1 (by omega))
@@ -135,25 +136,8 @@ private theorem upper_span_le_of_cuts {n span : ℕ} {coord : Fin span → ℕ}
 private theorem Coloring.span_le_seven_raw {n span : ℕ} (hn : 2 ≤ n)
     (G : Coloring n span) (hG : G.toSimpleGraph.CliqueFree 7) :
     3 * (n : ℤ) * (span : ℤ) ≤ (n : ℤ) * (5 * (n : ℤ) - 9) + 4 * (nonzeroResidue n : ℤ) := by
-  obtain ⟨coord, width, hcoord, hcut⟩ := G.exists_actual_even_cut_profile
-  refine upper_span_le_of_cuts hn hcoord ?_
-  intro x hx hxn
-  obtain ⟨hbl, hbr, hzero, S, hS, hweight⟩ := hcut x hxn.le
-  by_cases hb : width x = 0
-  · refine ⟨1, by decide, by omega, by omega, ?_⟩
-    have hsum : (∑ t, weight x 1 (coord t)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro t _
-      have ht := hzero hb t
-      unfold weight
-      omega
-    rw [hsum]
-    decide
-  · refine ⟨width x, by omega, hbl, hbr, ?_⟩
-    have hcap : 3 * ((inside S G.edges).card : ℤ) + 2 * (nonzeroResidue (width x) : ℤ) ≤
-        5 * (width x : ℤ) ^ 2 := by
-      exact_mod_cast round_cut_capacity _ _ (three_inside_card_le G hG S (width x) hS)
-    omega
+  obtain ⟨coord, hcoord, hstep⟩ := exists_seven_cut_profile G hG
+  exact upper_span_le_of_cuts (coord := coord) hn hcoord hstep
 
 /-- The integral upper bounds, including the exceptional orders two and four. -/
 private theorem Coloring.span_le_seven_all_orders {n span : ℕ} (hn : 2 ≤ n)
@@ -412,7 +396,7 @@ private theorem exists_prependK4 {n span k : ℕ} (hk : 5 ≤ k) (hspan : 1 ≤ 
     ∃ G : Coloring (n + 2) (span + 3), G.toSimpleGraph.CliqueFree k := by
   obtain ⟨G, hG⟩ := h
   obtain ⟨⟨u, v⟩, he, hc⟩ := G.covers 1 (by decide) hspan
-  exact ⟨G.prependK4 u v he hc, IntervalColoring.prependK4_cliqueFree G u v he hc hk hG⟩
+  exact ⟨G.prependK4 u v he hc, (IntervalColoring.prependK4_cliqueFree G u v he hc).2 ⟨hk, hG⟩⟩
 
 private theorem exists_cliqueFree_seven_order_four :
     ∃ G : Coloring 4 4, G.toSimpleGraph.CliqueFree 7 :=

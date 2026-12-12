@@ -10,7 +10,7 @@
  admission_basis: open-problem-resolution
  Direct frozen dependencies:
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeFourOdd
-   statement_id: sha256:1b471456392d1a5988d9fb83d7c05fbc1b1ae314beb006478b883fcd128d3e13
+   statement_id: sha256:80a97d530ed723b82562b251f7b6d87e839228dadde888b6f6a3c74d4518e874
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
    statement_id: sha256:58487ee5203a70926b2827aa43813876104d96feb8a5d42f148fd474498c3b8e
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts
@@ -201,6 +201,33 @@ private theorem sixComparator_diff (n x b : ℕ) (hb : b ≤ x) :
       have hres := nonzeroResidue_diff x b hb
       omega
 
+/-- Interior cuts admit a positive step with the rounded Turán capacity bound. -/
+private theorem exists_seven_cut_profile {n span : ℕ}
+    (G : Coloring n span) (hG : G.toSimpleGraph.CliqueFree 7) :
+    ∃ coord : Fin span → ℕ, (∀ t, 1 ≤ coord t ∧ coord t < n) ∧
+      ∀ x : ℕ, 0 < x → x < n →
+        ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
+          3 * (∑ t, weight x b (coord t)) + 2 * (nonzeroResidue b : ℤ) ≤ 5 * (b : ℤ) ^ 2 := by
+  obtain ⟨coord, width, hcoord, hcut⟩ := G.exists_actual_even_cut_profile
+  refine ⟨coord, hcoord, ?_⟩
+  intro x hx hxn
+  obtain ⟨hbl, hbr, hzero, S, hS, hweight⟩ := hcut x hxn.le
+  by_cases hb : width x = 0
+  · refine ⟨1, by decide, by omega, by omega, ?_⟩
+    have hsum : (∑ t, weight x 1 (coord t)) = 0 := by
+      apply Finset.sum_eq_zero
+      intro t _
+      have ht := hzero hb t
+      unfold weight
+      omega
+    rw [hsum]
+    decide
+  · refine ⟨width x, by omega, hbl, hbr, ?_⟩
+    have hcap : 3 * ((inside S G.edges).card : ℤ) + 2 * (nonzeroResidue (width x) : ℤ) ≤
+        5 * (width x : ℤ) ^ 2 := by
+      exact_mod_cast round_cut_capacity _ _ (three_inside_card_le G hG S (width x) hS)
+    omega
+
 private theorem span_le_of_six_cuts {n span : ℕ} {coord : Fin span → ℕ}
     (hn : 3 ≤ n) (hdiv : 3 ∣ n) (hcoord : ∀ t, 1 ≤ coord t ∧ coord t < n)
     (hstep : ∀ x : ℕ, 0 < x → x < n →
@@ -249,26 +276,9 @@ private theorem span_le_of_six_cuts {n span : ℕ} {coord : Fin span → ℕ}
 private theorem Coloring.span_le_of_cliqueFree_seven {g span : ℕ} (hg : 1 ≤ g)
     (G : Coloring (3 * g) span) (hG : G.toSimpleGraph.CliqueFree 7) :
     span ≤ 5 * g - 3 := by
-  obtain ⟨coord, width, hcoord, hcut⟩ := G.exists_actual_even_cut_profile
-  have hspan : 3 * span + 9 ≤ 5 * (3 * g) := by
-    refine span_le_of_six_cuts (n := 3 * g) (coord := coord) (by omega) ⟨g, rfl⟩ hcoord ?_
-    intro x hx hxn
-    obtain ⟨hbl, hbr, hzero, S, hS, hweight⟩ := hcut x hxn.le
-    by_cases hb : width x = 0
-    · refine ⟨1, by decide, by omega, by omega, ?_⟩
-      have hsum : (∑ t, weight x 1 (coord t)) = 0 := by
-        apply Finset.sum_eq_zero
-        intro t _
-        have ht := hzero hb t
-        unfold weight
-        omega
-      rw [hsum]
-      decide
-    · refine ⟨width x, by omega, hbl, hbr, ?_⟩
-      have hcap : 3 * ((inside S G.edges).card : ℤ) + 2 * (nonzeroResidue (width x) : ℤ) ≤
-          5 * (width x : ℤ) ^ 2 := by
-        exact_mod_cast round_cut_capacity _ _ (three_inside_card_le G hG S (width x) hS)
-      omega
+  obtain ⟨coord, hcoord, hstep⟩ := exists_seven_cut_profile G hG
+  have hspan :=
+    span_le_of_six_cuts (n := 3 * g) (coord := coord) (by omega) ⟨g, rfl⟩ hcoord hstep
   omega
 
 end IntervalColoring

@@ -18,11 +18,15 @@ For $r=6$, determine $M_6(n)$ at orders $n\ge2$ in the two residue classes $n\eq
 
 ## Motivation
 
-Theorem 10.2 gives a published upper comparison and an equality clause for even $n$ with $r\mid 2n$. For $r=6$, this divisibility condition requires $3\mid n$. The order-three theorem supplies $M_6(3g)=5g-3$ for every $g\ge1$. [Lin v1, Theorem 10.2](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem2) · [Order-three dossier](lin-2026-interval-edge-coloring-clique-free-six-order-three.md)
+Lin’s Theorem 10.2 gives $M_6(n)\le\lfloor F_6(n)\rfloor$ for every $n\ge2$. Equation (25) gives $h(n/6)=\mathbf 1_{3\nmid n}/9$, since the fractional parts of $2^{m+1}n/6$ are all zero when $3\mid n$ and alternate between $1/3$ and $2/3$ otherwise. With $\mathcal T(1/6)=1/2$, the specialization is
+$$
+F_6(n)=\frac{5n}{3}-3+\frac{4\mathbf 1_{3\nmid n}}{3n}.
+$$
+Its floor is $1$ at $n=2$, $4$ at $n=4$, and $\lfloor(5n-9)/3\rfloor$ at every other order $n\ge2$. Theorem 10.2 also gives equality at the even multiples of three. The order-three theorem supplies $M_6(3g)=5g-3$ for every $g\ge1$. [Lin v1, Equation (25)](https://arxiv.org/html/2612.05310v1#S10.E25) · [Lin v1, Theorem 10.2](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem2) · [Order-three dossier](lin-2026-interval-edge-coloring-clique-free-six-order-three.md)
 
 ## Gap
 
-The remaining classes require bounds and attainment at $3g+1$ and $3g+2$, with separate values at the smallest orders $4$ and $2$. The result covers every $n\ge2$.
+The remaining classes require $K_7$-free witnesses attaining Lin’s bound at $3g+1$ for $g\ge2$ and at $3g+2$ for $g\ge1$, as well as witnesses at orders $2$ and $4$.
 
 ## Route
 
@@ -50,7 +54,9 @@ At $n=2$ and $n=4$ this gives $w\le1$ and $w\le4$, respectively. At $n=3$ the co
 | $3g+1$, $g\ge2$ | $5g-2$ | The order-three witness with a pendant edge in the next color |
 | $3g+2$, $g\ge1$ | $5g$ | The order-three witness with a four-clique attached along a color-one edge |
 
-For the pendant extension, choose a vertex incident with the last color. The next color extends its interval by one and gives the fresh vertex a singleton palette. A clique containing that leaf has at most two vertices. The four-clique attachment shifts the old colors by three and fills the new lower colors along the chosen edge. It preserves interval palettes, adds two vertices and three colors, and confines any clique meeting a fresh vertex to the four vertices of the attachment. In both constructions the old vertices induce the old graph.
+Lin uses the pendant extension in the proof of Corollary 10.6. Choose a vertex incident with the last color. The next color extends its interval by one and gives the fresh vertex a singleton palette. A clique containing that leaf has at most two vertices. [Lin v1, Corollary 10.6](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem6)
+
+The four-clique attachment shifts the old colors by three and fills the new lower colors along the chosen edge. It preserves interval palettes, adds two vertices and three colors, and confines any clique meeting a fresh vertex to the four vertices of the attachment. In both constructions the old vertices induce the old graph.
 
 ## Falsifier
 
@@ -70,4 +76,8 @@ Here `Coloring` means `IntervalColoring.Coloring` on `Fin n`. The arithmetic is 
 
 ## Triage
 
-The two residue families and the small orders complete the $r=6$ question in §11 when combined with the order-three theorem. [Lin v1, §11](https://arxiv.org/html/2612.05310v1#S11) · [Lin v1, Theorem 10.2](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem2)
+The new attaining families and the small-order witnesses complete the $r=6$ question in §11 when combined with the order-three theorem and Lin’s upper bound. [Lin v1, §11](https://arxiv.org/html/2612.05310v1#S11) · [Lin v1, Theorem 10.2](https://arxiv.org/html/2612.05310v1#S10.Thmtheorem2)
+
+## ASSUMED-UNVERIFIED
+
+Broader literature completeness and historical priority for the two residue families $n\equiv1,2\pmod3$ remain unverified after review of the pinned Lin v1 and a bounded literature search.

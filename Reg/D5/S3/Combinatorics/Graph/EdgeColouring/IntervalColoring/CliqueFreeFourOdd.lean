@@ -93,9 +93,9 @@ private def prependK4Intervention : Realization prependK4Signature :=
 private abbrev prependK4Arena : Arena where
   signature := prependK4Signature
   Law R := ∀ {n span k : ℕ} (G : Coloring n span) (u v : Vertex n)
-    (he : (u, v) ∈ G.edges) (hc : G.color (u, v) = 1)
-    (hk : 5 ≤ k) (hG : G.toSimpleGraph.CliqueFree k),
-    (G.prependK4 u v he hc).toSimpleGraph.CliqueFree (R.readout () () k)
+    (he : (u, v) ∈ G.edges) (hc : G.color (u, v) = 1),
+    (G.prependK4 u v he hc).toSimpleGraph.CliqueFree (R.readout () () k) ↔
+      5 ≤ k ∧ G.toSimpleGraph.CliqueFree k
 
 private theorem prependK4_intervention_fails : ¬ prependK4Arena.Law prependK4Intervention := by
   intro h
@@ -106,7 +106,7 @@ private theorem prependK4_intervention_fails : ¬ prependK4Arena.Law prependK4In
   have hG : G.toSimpleGraph.CliqueFree 5 :=
     SimpleGraph.cliqueFree_of_card_lt (by simp [Vertex])
   have hfree : (G.prependK4 u v he hc).toSimpleGraph.CliqueFree 1 :=
-    @h 2 1 5 G u v he hc (by decide) hG
+    (@h 2 1 5 G u v he hc).2 ⟨by decide, hG⟩
   have hsingleton :
       (G.prependK4 u v he hc).toSimpleGraph.IsNClique 1 {(0 : Vertex 4)} := by
     simp only [SimpleGraph.isNClique_singleton]
@@ -152,7 +152,7 @@ def prependK4_cliqueFreeBinding :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "arg"]
+        "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
