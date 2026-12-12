@@ -11,7 +11,9 @@ import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionSeam
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionPrimitive
 import Mathlib.Tactic.Abel
 
-/-! The odd-seam elimination of a triangle cocycle on four-deletion faces. -/
+/-! Two-column normalization holds for either seam. For the odd seam, the
+normalized diagonal evaluations give a column primitive, and neighborhood
+completion extends its coboundary to every triangle face. -/
 
 set_option autoImplicit false
 
@@ -45,7 +47,8 @@ private theorem zero_outer {c : Cocycle twisted hn A} (hc : RepeatedColumnZero c
     {u v w : Vertex n} (h : u.1 = w.1) : c.eval u v w = 0 :=
   (c.cycle u v w).symm.trans ((c.cycle v w u).symm.trans (hc w u v h.symm))
 
-private def diagonalEnd (twisted : Bool) (i : Fin n) (b : Bool) : Vertex n :=
+/-- The terminal vertex of a forward auxiliary diagonal. -/
+def diagonalEnd (twisted : Bool) (i : Fin n) (b : Bool) : Vertex n :=
   (next i, blockedRail twisted i b)
 
 omit [NeZero n] in
@@ -100,7 +103,6 @@ private theorem rung_diagonal_face (i j : Fin n) (b : Bool)
   rw [hd, hempty, Finset.card_singleton] at hcount
   exact ⟨hd, ((fourDeletionCutComplex_facet_iff twisted hn d).mpr
     ⟨hd, Or.inr (Or.inl ⟨j, hempty, by omega, i, hblocked⟩)⟩).prop⟩
-
 
 private theorem disjoint_diagonals_face (i j : Fin n) (b c : Bool)
     (hij : i ≠ j) (hisj : next i ≠ j) (hjsi : next j ≠ i) :
@@ -188,7 +190,6 @@ theorem diagonalEvaluation_meet (c : Cocycle twisted hn A) (hc : RepeatedColumnZ
     _ = c.eval v w u := (c.cycle u v w).symm
     _ = _ := (diagonalEvaluation_eq c hc (next i) v.2 i b).symm
 
-
 /-- The oriented boundary on two column-disjoint forward diagonals gives the
 skew identity for their cyclic column differences. -/
 theorem diagonalEvaluation_skew_disjoint (c : Cocycle twisted hn A) (hc : RepeatedColumnZero c)
@@ -260,7 +261,6 @@ private theorem diagonalEvaluation_skew_odd (c : Cocycle twisted hn A)
     rw [add_comm]
     exact consecutive j
   exact diagonalEvaluation_skew_disjoint c hc i j hij hf hb false false
-
 
 /-- The simplicial coboundary on an ordered triangle uses the signs
 of the three omitted vertices in order. -/
@@ -348,7 +348,6 @@ theorem exists_column_primitive_on_auxEdge (c : Cocycle twisted hn A)
       abel
   exact ⟨B, hdiag, hanti, fun _ _ _ => eval_zero_of_auxEdge c' edge_zero⟩
 
-
 private theorem eval_zero_of_neighborhood_completion (c : Cocycle twisted hn A)
     (haux : ∀ u v w, fourDeletionHasAuxEdge twisted hn {u, v, w} → c.eval u v w = 0)
     {u v w : Vertex n} (hcard : ({u, v, w} : Finset (Vertex n)).card = 3)
@@ -402,5 +401,259 @@ theorem exists_column_primitive_on_faces (c : Cocycle twisted hn A) (hc : Repeat
     (fun u v => hanti u.1 v.1)
   exact ⟨B, hdiag, hanti, fun _ _ _ hcard hface =>
     sub_eq_zero.mp (eval_zero_of_neighborhood_completion c' haux hcard hface)⟩
+
+/-- The signed evaluation of the four ordered triangle faces of a tetrahedron. -/
+def boundaryValue (c : Cocycle twisted hn A) (u v w x : Vertex n) : A :=
+  c.eval v w x - c.eval u w x + c.eval u v x - c.eval u v w
+
+private theorem boundaryValue_rotate_pairs (c : Cocycle twisted hn A) (u v w x : Vertex n) :
+    boundaryValue c w x u v = boundaryValue c u v w x := by
+  unfold boundaryValue
+  rw [c.cycle x u v, c.cycle w u v, ← c.cycle u w x, ← c.cycle v w x]
+  abel
+
+private theorem boundaryValue_diagonal_rung (c : Cocycle twisted hn A)
+    (i j : Fin n) (b r s : Bool) (hrs : r ≠ s) (hji : j ≠ i) (hjs : j ≠ next i) :
+    boundaryValue c (i, b) (diagonalEnd twisted i b) (j, r) (j, s) = 0 := by
+  obtain ⟨hd, hf⟩ := rung_diagonal_face (twisted := twisted) (hn := hn) i j b hji hjs
+  have he : ({(i, b), diagonalEnd twisted i b, (j, false), (j, true)} : Finset (Vertex n)) =
+      {(i, b), diagonalEnd twisted i b, (j, r), (j, s)} := by
+    ext z
+    cases r <;> cases s <;> simp_all [or_comm]
+  exact c.closed _ _ _ _ (he ▸ hd) (he ▸ hf)
+
+private theorem boundaryValue_rung_diagonal (c : Cocycle twisted hn A)
+    (i j : Fin n) (b r s : Bool) (hrs : r ≠ s) (hji : j ≠ i) (hjs : j ≠ next i) :
+    boundaryValue c (j, r) (j, s) (i, b) (diagonalEnd twisted i b) = 0 := by
+  rw [boundaryValue_rotate_pairs]
+  exact boundaryValue_diagonal_rung c i j b r s hrs hji hjs
+
+private theorem boundaryValue_disjoint_diagonals (c : Cocycle twisted hn A)
+    (i j : Fin n) (b r : Bool) (hij : i ≠ j) (hisj : next i ≠ j) (hjsi : next j ≠ i) :
+    boundaryValue c (i, b) (diagonalEnd twisted i b) (j, r) (diagonalEnd twisted j r) = 0 := by
+  obtain ⟨hd, hf⟩ := disjoint_diagonals_face (twisted := twisted) (hn := hn) i j b r hij hisj hjsi
+  exact c.closed _ _ _ _ hd hf
+
+private theorem boundaryValue_nonadjacent_rungs (c : Cocycle twisted hn A)
+    (i j : Fin n) (b b' r r' : Bool) (hb : b ≠ b') (hr : r ≠ r')
+    (hij : i ≠ j) (hisj : next i ≠ j) (hjsi : next j ≠ i) :
+    boundaryValue c (i, b) (i, b') (j, r) (j, r') = 0 := by
+  let d : Finset (Vertex n) := {(i, b), (i, b'), (j, r), (j, r')}
+  have hd : d.card = 4 := Finset.card_eq_four.mpr
+    ⟨_, _, _, _, by simp [hb], by simp [hij], by simp [hij],
+      by simp [hij], by simp [hij], by simp [hr], rfl⟩
+  have he : emptyColumns d = {i, j} := by
+    ext k
+    rw [empty_iff]
+    cases b <;> cases b' <;> cases r <;> cases r' <;>
+      simp_all [d, Prod.mk.injEq, or_comm]
+  have hcount := card_eq_card_singleDeletionColumns_add_twice_card_emptyColumns d
+  rw [hd, he, Finset.card_pair hij] at hcount
+  have hf := (fourDeletionCutComplex_facet_iff twisted hn d).mpr
+    ⟨hd, Or.inl ⟨i, j, hij, he, by omega, hisj, hjsi⟩⟩
+  exact c.closed _ _ _ _ hd hf.prop
+
+/-- The oriented square traverses the left rung, the second forward
+diagonal, the reversed right rung, and the reversed first diagonal. -/
+private def squareBoundaryValue (c : Cocycle twisted hn A)
+    (a₀ a₁ b₀ b₁ x y : Vertex n) : A :=
+  boundaryValue c a₀ a₁ x y + boundaryValue c a₁ b₁ x y -
+    boundaryValue c b₀ b₁ x y - boundaryValue c a₀ b₀ x y
+
+private theorem square_wedge_boundary (c : Cocycle twisted hn A)
+    (a₀ a₁ b₀ b₁ p₀ p₁ q₀ q₁ : Vertex n) :
+    squareBoundaryValue c a₀ a₁ b₀ b₁ p₀ p₁ +
+      squareBoundaryValue c a₀ a₁ b₀ b₁ p₁ q₁ -
+      squareBoundaryValue c a₀ a₁ b₀ b₁ q₀ q₁ -
+      squareBoundaryValue c a₀ a₁ b₀ b₁ p₀ q₀ = 0 := by
+  unfold squareBoundaryValue boundaryValue
+  abel
+
+private theorem next_steps_distinct (i : Fin n) (h : 5 ≤ n) :
+    let j := next i
+    let k := next j
+    let l := next k
+    (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ i ≠ next l) ∧
+      (j ≠ k ∧ j ≠ l ∧ j ≠ next l) ∧ (k ≠ l ∧ k ≠ next l) := by
+  have hs (p q : ℕ) (hpq : p < q) (hq : q ≤ 4) :
+      i + Fin.ofNat n p ≠ i + Fin.ofNat n q := by
+    intro he
+    have hv := congrArg Fin.val (add_left_cancel he)
+    simp [Nat.mod_eq_of_lt (by omega : p < n), Nat.mod_eq_of_lt (by omega : q < n),
+      Nat.ne_of_lt hpq] at hv
+  have succ (p : ℕ) (hp : p < n) :
+      next (i + Fin.ofNat n p) = i + Fin.ofNat n (p + 1) := by
+    change (i + Fin.ofNat n p) + Fin.ofNat n 1 = i + Fin.ofNat n (p + 1)
+    rw [add_assoc, Fin.add_ofNat]
+    simp [Nat.mod_eq_of_lt hp]
+  have h₀ : i + Fin.ofNat n 0 = i := by simp
+  have h₁ : next i = i + Fin.ofNat n 1 := rfl
+  have h₂ : next (next i) = i + Fin.ofNat n 2 := by rw [h₁, succ 1 (by omega)]
+  have h₃ : next (next (next i)) = i + Fin.ofNat n 3 := by rw [h₂, succ 2 (by omega)]
+  have h₄ : next (next (next (next i))) = i + Fin.ofNat n 4 := by rw [h₃, succ 3 (by omega)]
+  dsimp only
+  rw [h₄, h₃, h₂, h₁]
+  exact ⟨⟨by simpa only [h₀] using hs 0 1 (by decide) (by decide),
+      by simpa only [h₀] using hs 0 2 (by decide) (by decide),
+      by simpa only [h₀] using hs 0 3 (by decide) (by decide),
+      by simpa only [h₀] using hs 0 4 (by decide) (by decide)⟩,
+    ⟨hs 1 2 (by decide) (by decide), hs 1 3 (by decide) (by decide),
+      hs 1 4 (by decide) (by decide)⟩,
+    ⟨hs 2 3 (by decide) (by decide), hs 2 4 (by decide) (by decide)⟩⟩
+
+omit [NeZero n] in
+private theorem blockedRail_apply_twice (i : Fin n) (b : Bool) :
+    blockedRail twisted i (blockedRail twisted i b) = b := by
+  by_cases h : i.val + 1 = n ∧ twisted = true <;> simp [blockedRail, nextRail, h]
+
+/-- Although the two adjacent rungs do not form a cut, closure on the
+fifteen other terms of the two-square wedge forces closure on this boundary. -/
+theorem adjacent_rungs_boundary_zero (c : Cocycle twisted hn A) (j : Fin n) :
+    boundaryValue c (j, false) (j, true) (next j, false) (next j, true) = 0 := by
+  let i := prev j
+  have hij : next i = j := next_prev j
+  let k := next j
+  let l := next k
+  obtain ⟨⟨hij', hik, hil, hilt⟩, ⟨hjk, hjl, hjlt⟩, hkl, _⟩ := next_steps_distinct i hn
+  rw [hij] at hij' hik hil hilt hjk hjl hjlt hkl
+  let a₀ := blockedRail twisted i false
+  let a₁ := blockedRail twisted i true
+  let d₀ := blockedRail twisted k false
+  let d₁ := blockedRail twisted k true
+  have ha : a₀ ≠ a₁ := fun he => by
+    have := congrArg (blockedRail twisted i) he
+    simp [a₀, a₁, blockedRail_apply_twice] at this
+  have hd : d₀ ≠ d₁ := fun he => by
+    have := congrArg (blockedRail twisted k) he
+    simp [d₀, d₁, blockedRail_apply_twice] at this
+  have left (b : Bool) : diagonalEnd twisted i (blockedRail twisted i b) = (j, b) := by
+    simp [diagonalEnd, hij, blockedRail_apply_twice]
+  have aa := boundaryValue_nonadjacent_rungs c i k a₀ a₁ false true ha (by decide)
+    hik (hij ▸ hjk) (Ne.symm hil)
+  have ad := boundaryValue_nonadjacent_rungs c i l a₀ a₁ d₀ d₁ ha hd
+    hil (hij ▸ hjl) (Ne.symm hilt)
+  have bd := boundaryValue_nonadjacent_rungs c j l false true d₀ d₁ (by decide) hd
+    hjl hkl (Ne.symm hjlt)
+  have ak (b : Bool) :=
+    boundaryValue_rung_diagonal c k i b a₀ a₁ ha hik hil
+  have bk (b : Bool) :=
+    boundaryValue_rung_diagonal c k j b false true (by decide) hjk hjl
+  have ik (b r : Bool) := boundaryValue_disjoint_diagonals c i k (blockedRail twisted i b) r
+    hik (by rwa [hij]) (Ne.symm hil)
+  have ic (b : Bool) := boundaryValue_diagonal_rung c i k (blockedRail twisted i b) false true
+    (by decide) hik.symm (by rw [hij]; exact hjk.symm)
+  have id (b : Bool) := boundaryValue_diagonal_rung c i l (blockedRail twisted i b) d₀ d₁
+    hd hil.symm (by rw [hij]; exact hjl.symm)
+  have h := square_wedge_boundary c (i, a₀) (i, a₁) (j, false) (j, true)
+    (k, false) (k, true) (l, d₀) (l, d₁)
+  unfold squareBoundaryValue at h
+  have right (b : Bool) : diagonalEnd twisted k b = (l, blockedRail twisted k b) := rfl
+  simp only [left, right] at ik ic id ak bk
+  rw [aa, ad, bd, ak true, ak false, bk true, bk false, ik true true, ik false true,
+    ik true false, ik false false, ic true, ic false, id true, id false] at h
+  simpa using h
+
+private theorem two_rungs_boundary_zero (c : Cocycle twisted hn A) (i j : Fin n) (hne : i ≠ j) :
+    boundaryValue c (i, false) (i, true) (j, false) (j, true) = 0 := by
+  by_cases h : next i = j
+  · subst j
+    exact adjacent_rungs_boundary_zero c i
+  by_cases h' : next j = i
+  · subst i
+    rw [← boundaryValue_rotate_pairs]
+    exact adjacent_rungs_boundary_zero c j
+  exact boundaryValue_nonadjacent_rungs c i j false true false true
+    (by decide) (by decide) hne h h'
+
+private def coneEdge (c : Cocycle twisted hn A) (i j : Fin n) (b r : Bool) : A :=
+  c.eval (i, false) (i, b) (j, r) -
+    (if r then c.eval (i, false) (j, false) (j, true) else 0)
+
+/-- On each two-column simplex, cone from the false vertex of the lower
+column and add the vertex correction that sets the upper rung to zero.
+The edge evaluations agree on common rungs. -/
+def normalizingEdge (c : Cocycle twisted hn A) (u v : Vertex n) : A :=
+  if u.1 < v.1 then coneEdge c u.1 v.1 u.2 v.2
+  else if v.1 < u.1 then -coneEdge c v.1 u.1 v.2 u.2 else 0
+
+private theorem normalizingEdge_diag (c : Cocycle twisted hn A) (u : Vertex n) :
+    normalizingEdge c u u = 0 := by simp [normalizingEdge]
+
+private theorem normalizingEdge_anti (c : Cocycle twisted hn A) (u v : Vertex n) :
+    normalizingEdge c u v = -normalizingEdge c v u := by
+  rcases lt_trichotomy u.1 v.1 with h | h | h
+  · simp [normalizingEdge, h, h.asymm]
+  · simp [normalizingEdge, h]
+  · simp [normalizingEdge, h, h.asymm]
+
+private theorem normalizingEdge_rung (c : Cocycle twisted hn A) (i j : Fin n) (b : Bool) :
+    c.eval (i, false) (i, true) (j, b) =
+      edgeCoboundary (normalizingEdge c) (i, false) (i, true) (j, b) := by
+  rcases lt_trichotomy i j with h | rfl | h
+  · cases b <;> simp [edgeCoboundary, normalizingEdge, coneEdge, h, c.degenerate]
+  · cases b
+    · rw [c.cycle (i, false) (i, false) (i, true)]
+      simp [edgeCoboundary, normalizingEdge, c.degenerate]
+    · rw [← c.cycle (i, false) (i, true) (i, true)]
+      simp [edgeCoboundary, normalizingEdge, c.degenerate]
+  · rw [c.cycle (j, b) (i, false) (i, true)]
+    cases b
+    · simp [edgeCoboundary, normalizingEdge, coneEdge, h, h.asymm, c.degenerate]
+    · have hb := two_rungs_boundary_zero c j i h.ne
+      simp only [edgeCoboundary, normalizingEdge, h, h.asymm, lt_irrefl, ↓reduceIte,
+        coneEdge, add_zero]
+      calc
+        _ = -(c.eval (j, false) (j, true) (i, true) -
+            c.eval (j, false) (i, false) (i, true)) +
+              c.eval (j, false) (j, true) (i, false) +
+              boundaryValue c (j, false) (j, true) (i, false) (i, true) := by
+          unfold boundaryValue
+          abel
+        _ = _ := by simp [hb, sub_neg_eq_add]
+
+/-- Subtracting the two-column edge primitive normalizes the cocycle on
+every triangle with a repeated column. -/
+theorem repeatedColumnZero_sub_normalizingEdge (c : Cocycle twisted hn A) :
+    RepeatedColumnZero
+      (subCoboundary c (normalizingEdge c) (normalizingEdge_diag c) (normalizingEdge_anti c)) := by
+  let d := subCoboundary c (normalizingEdge c) (normalizingEdge_diag c) (normalizingEdge_anti c)
+  have h (i : Fin n) (w : Vertex n) : d.eval (i, false) (i, true) w = 0 :=
+    sub_eq_zero.mpr (normalizingEdge_rung c i w.1 w.2)
+  rintro ⟨i, b⟩ ⟨j, r⟩ w hij
+  change i = j at hij
+  subst j
+  change d.eval (i, b) (i, r) w = 0
+  cases b <;> cases r
+  · exact d.degenerate _ w
+  · exact h i w
+  · rw [d.swap, h, neg_zero]
+  · exact d.degenerate _ w
+
+/-- In the odd seam, every triangle cocycle on the four-deletion ladder is
+a coboundary on all triangle faces, with coefficients in any additive
+commutative group. -/
+theorem exists_edge_primitive_on_faces (c : Cocycle twisted hn A) (hOdd : ¬ Allowed n twisted) :
+    ∃ E : Vertex n → Vertex n → A, (∀ u, E u u = 0) ∧ (∀ u v, E u v = -E v u) ∧
+      ∀ u v w, ({u, v, w} : Finset (Vertex n)).card = 3 →
+        ({u, v, w} : Finset (Vertex n)) ∈ fourDeletionCutComplex twisted hn →
+        c.eval u v w = edgeCoboundary E u v w := by
+  let d := subCoboundary c (normalizingEdge c) (normalizingEdge_diag c) (normalizingEdge_anti c)
+  obtain ⟨B, hdiag, hanti, hprim⟩ :=
+    exists_column_primitive_on_faces d (repeatedColumnZero_sub_normalizingEdge c) hOdd
+  refine ⟨fun u v => normalizingEdge c u v + B u.1 v.1, ?_, ?_, ?_⟩
+  · intro u
+    simp [normalizingEdge_diag, hdiag]
+  · intro u v
+    change normalizingEdge c u v + B u.1 v.1 = -(normalizingEdge c v u + B v.1 u.1)
+    rw [normalizingEdge_anti c u v, hanti u.1 v.1]
+    abel
+  · intro u v w hcard hf
+    have h := hprim u v w hcard hf
+    change c.eval u v w - edgeCoboundary (normalizingEdge c) u v w =
+      edgeCoboundary B u.1 v.1 w.1 at h
+    rw [sub_eq_iff_eq_add] at h
+    rw [h]
+    simp only [edgeCoboundary]
+    abel
 
 end BipartiteLadder.FourDeletionCocycle
