@@ -1,0 +1,94 @@
+{
+  "conclusion": {
+    "settle_rows": [
+      {
+        "atom_id": "1ee72878cab7493ec0882a731b70db21f5767446b4edc6df77afc54fd86514a7",
+        "justification": "新版明确称“量子接口的状态族模拟缺陷为”，随后仅给共同 CPTP 模拟的最坏历史迹距下确界；没有“因此”式推论，也不声称参考扩张控制，属于纯记号定义。"
+      },
+      {
+        "atom_id": "473de6f4af23e7954c220cc687898df599956eb832dffc3489b99eced5a8669b",
+        "justification": "“所有下标从”零开始及“令”后分别约定无相邻一串和最终全零子载体；本叶不含实际前缀像相等或稠密性，这些断言已分开，两个集合定义未偷渡可实现性。"
+      },
+      {
+        "atom_id": "5142137fc4e6412313aeed0f0b9759c0aa43c5d8f139ff4cf409c6f5dffaa23d",
+        "justification": "“记录的最优风险为”后列出有限动作、先验和损失下的优化表达式；这一叶没有断言决策达到下确界或风险单调，故只是任务风险记号，未以定义方式夹带后续不等式。"
+      },
+      {
+        "atom_id": "542f4b2e36309ec4ac84f92239dd3bbbb552b165f644abe0803caaaea1da7a1e",
+        "justification": "本叶说“允许任意混态，不限于纯态”并规定“任务是任意总函数”，且“起初不假定连续”；正半定单位迹及迹范数只是输出对象和距离公式的约定，未声称紧完备或延拓存在，没有偷渡这些性质。"
+      },
+      {
+        "atom_id": "740356cf2e9a123c0072fea031e90bda15353cf7388b8db4d0de0190cbc5ad90",
+        "justification": "本版本的“惰性的外部参考系统”与“固定槽接线后视为一个 CPTP 通道”明确规定本节对象类别，再用“定义过程缺陷”引入量；这是共同通道与参考的设定，未把自适应过程范数等价或风险界藏入定义。"
+      },
+      {
+        "atom_id": "7f429b2f010ea8d882aacded26f88656aa2245a5a11fb087069722ce0bd9a3bb",
+        "justification": "“输入寄存器”为前缀正交基寄存器，“模拟器遍历所有 CPTP 映射”规定共同接口与可访问资源；末句拒绝预设不相容观测的共同结果，未声称任意混态表已经可实现，定义不承担后续构造。"
+      },
+      {
+        "atom_id": "7ffc2cf9c6c8727d747ffd81c4b24a2e89d9984bce7b52001e77860f90238d7b",
+        "justification": "本叶以“sup”“max”“inf”三个公式算子定义纤维振幅、全层振幅、中心损失及半径；没有等同不同优化域的结论，且紧随其后的“所有上确界”有界性已另拆，未把该数学断言藏入这组记号。"
+      },
+      {
+        "atom_id": "9c2e1ac8ad16a723d1a753851421646bf6b88e8f40670db1c0cfa639d340b759",
+        "justification": "原文“定义从”接口模拟目标的“最坏行总变差缺陷”只引入先取最大值再对模拟核取下确界的量，并说明固定历史行；没有声称复合律、收缩性或最优核存在，不存在暗藏的结论。"
+      },
+      {
+        "atom_id": "ac5e387c24d10c68c94781a530def9d4f078c6672ce2091198477c264bcb6529",
+        "justification": "“取前缀距离”后的分段公式只按首个不同坐标指定函数值；本叶没有断言它满足超度量公理、给出乘积拓扑或与另一距离比较，故不把名称当成度量性质的证明。"
+      },
+      {
+        "atom_id": "b5675cffe7fab33f2ed133f8e7cd143fbba700cd1957e3ff3b6e3ad90aa5b468",
+        "justification": "“设每个历史”产生密度算子后，以“定义”给出同一个 CPTP 映射同时模拟所有历史的关系；开头的“对应”说明所取量子版本的对象，未断言经典量子两范畴等价或预序性质，没有偷渡证明。"
+      },
+      {
+        "atom_id": "c763d54544b9b485bdb9bbc500b1dd8f10dd68be716560d0615480776fde70bf",
+        "justification": "此叶在“定义完整过程的最优 Bayes 风险”中显式把参考系统也列入优化，并写“并以同样方式定义”保留过程风险；只给策略类与记号，不声称最优策略存在或两风险有序，无偷渡的数学结论。"
+      },
+      {
+        "atom_id": "e89e652856fbddfdb3de46f0a112c3c7f4dd07f438786f89236f9001f6190c48",
+        "justification": "“记录接口是条件概率核”给定行归一的输入对象，“定义 Blackwell 预序”用共同随机核存在性命名关系；自反传递另在下一叶，本叶未证明也未偷渡该关系的序性质，只有核复合及关系的定义。"
+      }
+    ],
+    "content_candidates": [
+      {
+        "atom_id": "a6bb060f6595b18f1d7ee541ecbfb3fdacf978647295b754118f27bbd679adaa",
+        "witness": "按每个目标密度的谱分解构造整张表的共同 Kraus 族，验证完备性并得到对全部输入矩阵成立的测量制备公式。"
+      },
+      {
+        "atom_id": "1a9770a7a524c4a8862df1f286b6c493be2f1f7f062bdb3b2170857bc8f93b6a",
+        "witness": "从有限零输入轨道周期构造同观察者状态而后验计数趋向正负无穷的两列历史，推出任何实数读出表的全历史误差地板并由单状态达到。"
+      }
+    ],
+    "cover_rows": [
+      {
+        "atom_id": "16e52ed5acb4ace70b94698932016f03b5717fda962df1d0d32f7d05974f87ac",
+        "clause_text": "取历史最坏值和两个核的下确界，得到\n\n$$\n\\boxed{\n\\delta_B(G\\mid E)\n\\le\n\\delta_B(F\\mid E)+\\delta_B(G\\mid F).\n}\n$$\n\n"
+      },
+      {
+        "atom_id": "5c2e554cedca5d301eedf6a7975df773af275f85801c55b493c184e52b110390",
+        "clause_text": "它是自反且传递的预序：自反性取恒等核；若 $F=K_1E$ 且 $G=K_2F$，则 $G=(K_2K_1)E$。"
+      },
+      {
+        "atom_id": "6562315caca888d7d4bdcb37c510b40568cd5b25b609e82c539e3022309c0954",
+        "clause_text": "指定版本已经有两个直接相关的 Lean 支点。`D5/S3/Quantum/Completion/BoundedInverseLimitReconstruction.lean` 中的 `bounded_inverse_limit_reconstruction` 证明：单调子空间序列的有界、正交投影相容族，与累积闭子空间之间存在规范的线性等距双射；因此在 Hilbert 载体中，“逆极限线程”还必须带有统一有界性。"
+      },
+      {
+        "atom_id": "cbfadf07837786e7e917e3f373548beef094d683721ea9f25da47da592a8b31e",
+        "clause_text": "`D5/S3/Quantum/Completion/CompatibleUnboundedCoordinates.lean` 中的 `compatible_unbounded_coordinates` 给出反例：`partialOnes n` 满足每个有限层的投影相容性，但\n\n$$\n\\|\\mathrm{partialOnes}(n)\\|^2=n,\n$$\n\n故范数无界；它既不是某个 $\\ell^2$ 向量的投影族，也不属于有界逆极限。这个例子把“逐层一致”与“存在一个实际状态”之间缺失的有界性条件具体化了。\n\n"
+      },
+      {
+        "atom_id": "d95b85480420dafebfebaa396c6eaf8ea06623ad668fb14c90b6ef32a1f951f6",
+        "clause_text": "对二元预测分布直接计算\n$$\n\\operatorname{TV}\\bigl((a,1-a),(f,1-f)\\bigr)\n=\\tfrac12\\bigl(|a-f|+|(1-a)-(1-f)|\\bigr)=|a-f|,\n$$\n"
+      },
+      {
+        "atom_id": "dedc8f8e72125eb75472da4e97f91fcf026640da4f7080c0b4661f9b3a901f48",
+        "clause_text": "设有第三个接口 $G$，且记录空间允许复合相应随机核。对任意 $K_1,K_2$，由三角不等式和随机核对总变差距离的收缩性，得到\n\n$$\n\\operatorname{TV}\\bigl(G_h,(K_2K_1E)_h\\bigr)\n\\le\n\\operatorname{TV}\\bigl(G_h,(K_2F)_h\\bigr)\n+\n\\operatorname{TV}\\bigl((K_2F)_h,(K_2K_1E)_h\\bigr)\n\\le\n\\operatorname{TV}\\bigl(G_h,(K_2F)_h\\bigr)\n+\n\\operatorname{TV}\\bigl(F_h,(K_1E)_h\\bigr).\n$$\n\n"
+      },
+      {
+        "atom_id": "eec0586680dc8ef97afa3e3b048298ffb1525c4354dfa5680d9c816ae74b1cc5",
+        "clause_text": "交替串\n\n$$\nz=1010101010\\cdots\n$$\n\n的每个有限前缀都属于某个 $Q_n$，并且每个前缀都可由一个有限 Zeckendorf 整数实现；但不存在 $x\\in X_{\\mathrm{fs}}$ 同时实现全部前缀，因为 $x$ 最终必须全为 $0$。所以 $z$ 是逆极限中的元素，却不在 $\\bar\\iota$ 的像中。\n\n"
+      }
+    ]
+  }
+}

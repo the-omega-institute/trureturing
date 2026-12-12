@@ -1,0 +1,80 @@
+{
+  "head": "13fe55e90adba6a164f3c726309c38f274972376",
+  "base": "5019e7e5695ef13d81ffb7db68657ad7f7da11a9",
+  "release": {
+    "tag": "scan-template-v0.1.0-alpha.1.pr.1191",
+    "source": "4d94059cd55f48c4017d31bcf4ba762840e87713",
+    "pr": 1191,
+    "url": "https://github.com/the-omega-institute/trureturing-source-theories/releases/tag/scan-template-v0.1.0-alpha.1.pr.1191",
+    "files": {
+      "trureturing-scan-template-linux-x86_64.tar.gz": "ddbc631ed829a84a12bd407a1aad5db4d81cab11362de612b731646d95621706",
+      "trureturing-scan-template-linux-aarch64.tar.gz": "3ee429a25c1c086c444c507bcdd9d334e0417acfd543e94e88087d43da23e788",
+      "trureturing-scan-template-macos-aarch64.tar.gz": "61988200d7e1cfecaaa2d7b7a1419d4a1b119833cd6a2acfd5835584521bf358"
+    },
+    "binaries": {
+      "trureturing-scan-template-linux-x86_64": "3a07350a6b176c284bf4c224c87a4d42990558780be3c6db3db3a8204d0b7270",
+      "trureturing-scan-template-linux-aarch64": "2744a7d65ef461d57b22f95bb7652a78dc46a2ab9aed6c7e449240d53c6d6f3c",
+      "trureturing-scan-template-macos-aarch64": "8c7643a4fcf3973259a17d3fce51de0926584038997f7985046f03d341294fe4"
+    },
+    "jobs": {
+      "linux-x86_64": "https://github.com/the-omega-institute/trureturing-source-theories/actions/runs/48688225718/job/149656538000",
+      "linux-aarch64": "https://github.com/the-omega-institute/trureturing-source-theories/actions/runs/48688225718/job/149656537870",
+      "macos-aarch64": "https://github.com/the-omega-institute/trureturing-source-theories/actions/runs/48688225718/job/149656537438"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-source-theories/actions/runs/48688225718"
+  },
+  "preview": {
+    "version": "v0.1.1-pr.458.435.g93fc48910f97",
+    "sha256": "4b2663799a8a30a6d77c951ce47d6532f3be183d5ee7c60503ea34252f185b63",
+    "source_sha": "93fc48910f97863962f7345d3ae412cf181921ba",
+    "previous_pin": "e3abbc724a19d8af73dbea247002cbdd0d3b24b8",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.458.435.g93fc48910f97"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.456.424.g517de6991e9f",
+    "sha256": "2bb9c76df061051e4fba0bfdd5986185dd21f73dc65f1600bc0b5520131d2148",
+    "source_sha": "517de6991e9f7931f4e2ec3bc17293eade0658a8",
+    "previous_pin": "8ac793def0647b22a753f2f396fdaa89328b38e6"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.458.435.g93fc48910f97",
+    "sha256": "4b2663799a8a30a6d77c951ce47d6532f3be183d5ee7c60503ea34252f185b63",
+    "source_sha": "93fc48910f97863962f7345d3ae412cf181921ba",
+    "previous_pin": "e3abbc724a19d8af73dbea247002cbdd0d3b24b8"
+  },
+  "old_asset": 867649300,
+  "new_asset": 868202866,
+  "profile": "d32321fd876ad42d34bebfb9f7c6e58752cada89b1b4260309104bbcd6b6f6aa",
+  "old_sources": {
+    "tools/scripts/agent/scan-template-check.py": "daa653b37e81f825b2535c2f6ff1bc9e7b6733eed09ea8a0421790a66890a706"
+  },
+  "new_sources": {
+    "tools/scripts/agent/scan-template-check.py": "aadcd8e73861f9ea06d4946cad2fdfa044eed5b1c91e55eb62c9b994a56c2db9"
+  },
+  "readings": {
+    "projected-8420": {
+      "exit": 0,
+      "stdout": "da31fa1a5e9404e2b491cc942976c3ca36b9e1406dfb1eca1a7427414b5c7074"
+    },
+    "documented-control": {
+      "exit": 1,
+      "stdout": "e709fe08661abd127f8943fc3bc6742606f93e9a1b93530db626039d861734c7"
+    },
+    "selftest": {
+      "exit": 0,
+      "stdout": "9dbef27694fdd561f53c20a8c7400e5ed785766cf1fda469e38f1c15b20f1eb9"
+    }
+  },
+  "theory": {
+    "head": "f191804d466c9b2f69a0f5cab06da90e42ee8145",
+    "base": "edd91da3b688a63e3819650aac49b68ff1b4402b",
+    "branch": "feature/scan-result-preflight-operator",
+    "changes": [
+      "Makefile",
+      "README.md",
+      "Meta/scan-template/mise.toml"
+    ],
+    "url": "https://github.com/the-omega-institute/trureturing-source-theories/pull/1192",
+    "number": 1192
+  }
+}
