@@ -97,10 +97,10 @@ internal sealed class CauchyCornerThinJointDocument : IScribeDocumentDefinition
         var width = Seq(r, Plus, s);
         var scale = Seq(Sqrt, Grp(Multiply(r, Call("arctan", s))));
         var delta4 = new Formula.Power(delta, D(4));
-        var centered = Abs(Seq(new Formula.Fraction(n, e0), Minus, Grp(Seq(D(1), Minus,
-            new Formula.Fraction(Multiply(r, delta), D(6))))));
+        var centered = Abs(Seq(new Formula.Fraction(n, e0), Minus, Open, D(1), Minus,
+            new Formula.Fraction(Multiply(r, delta), D(6)), Close));
         var geometric = Abs(Seq(new Formula.Fraction(n, Seq(Sqrt, Grp(rs))), Minus,
-            Grp(Seq(D(1), Minus, new Formula.Fraction(Seq(Sq(r), Plus, rs, Plus, Sq(s)), D(6))))));
+            Open, D(1), Minus, new Formula.Fraction(Seq(Sq(r), Plus, rs, Plus, Sq(s)), D(6)), Close));
         return OnRealLine(Seq(Forall, Sp, r, Comma, Sp, s, Colon, Reals, Comma, Sp,
             Open, D(0), Lt, Sp, r, Le, Sp, s, Sp, Land, Sp,
             width, Le, Sp, new Formula.Fraction(D(1), D(2)), Close, Implies, NextRow,
