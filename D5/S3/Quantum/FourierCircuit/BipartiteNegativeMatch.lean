@@ -17,6 +17,8 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.Positivity
 
 open scoped Matrix
 open Matrix
@@ -643,3 +645,191 @@ theorem literal_cross_overlaps_force_internal_degeneracy
 #print axioms literal_cross_overlaps_force_internal_degeneracy
 
 end D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+namespace D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.OddCrossSigns
+
+/-- A same-sign pair contributes its squared modulus and an opposite-sign
+pair contributes its square. Opposed literal triangles are conjugate. -/
+theorem square_and_norm (d C t : ℂ) (hn : C.im ≠ 0)
+    (left : d * (C * star C) = t) (right : d * (C * C) = star t) :
+    d.im^2 * Complex.normSq C = C.im^2 * Complex.normSq d := by
+  have hh : d * C = star d * star C := by
+    have hc : C ≠ 0 := by intro e; exact hn (by simp [e])
+    apply mul_right_cancel₀ hc
+    calc
+      (d*C)*C = star t := by simpa only [mul_assoc] using right
+      _ = (star d * star C)*C := by rw [← left, star_mul, star_mul, star_star, mul_assoc]; ring
+  have he := congrArg Complex.im hh
+  simp only [Complex.mul_im, Complex.star_def, Complex.conj_im, Complex.conj_re] at he
+  have zero : d.re * C.im + d.im * C.re = 0 := by linarith only [he]
+  have eq : d.im*C.re = -(C.im*d.re) := by linarith only [zero, mul_comm C.im d.re]
+  rw [Complex.normSq_apply, Complex.normSq_apply]
+  nlinarith only [congrArg (fun x : ℝ => x^2) eq]
+
+theorem square_and_norm_either (d C t : ℂ) (hn : C.im ≠ 0)
+    (left : d * (C * star C) = t)
+    (right : d * (C*C) = star t ∨ d * (star C * star C) = star t) :
+    d.im^2 * Complex.normSq C = C.im^2 * Complex.normSq d := by
+  rcases right with r|r
+  · exact square_and_norm d C t hn left r
+  · have R := square_and_norm d (star C) t (by simpa [Complex.star_def] using hn)
+      (by simpa [mul_comm] using left) r
+    simpa [Complex.star_def, Complex.normSq_apply] using R
+
+def pick (C : ℂ) (b : Bool) := if b then C else star C
+
+theorem square_and_norm_pairs (d C t : ℂ) (hn : C.im ≠ 0)
+    (u v w x : Bool) (odd : (u ^^ v) ≠ (w ^^ x))
+    (left : d * (pick C v * star (pick C u)) = t)
+    (right : d * (pick C x * star (pick C w)) = star t) :
+    d.im^2 * Complex.normSq C = C.im^2 * Complex.normSq d := by
+  cases u <;> cases v <;> cases w <;> cases x <;> simp_all [pick]
+  all_goals first
+    | exact square_and_norm_either d C t hn (by simpa [mul_comm] using left)
+        (by first | exact Or.inl right | exact Or.inr right)
+    | exact square_and_norm_either d C (star t) hn (by simpa [mul_comm] using right)
+        (by first | exact Or.inl (by simpa using left) | exact Or.inr (by simpa using left))
+
+open scoped BigOperators
+
+/-- Exact proportionality from a common nonzero raw imaginary part.
+The squared norm of a cyclic raw factor is its middle Born coordinate
+times the common product of all three coordinates. -/
+theorem born_profiles_agree
+    (a c : Fin 3 → ℝ) (d z : Fin 3 → ℂ) (I J A C : ℝ)
+    (ha : ∑ i, a i = 3/2) (hc : ∑ i, c i = 3/2)
+    (J0 : J ≠ 0) (A0 : 0 < A)
+    (di : ∀ i, (d i).im = I) (zi : ∀ i, (z i).im = J)
+    (ad : ∀ i, Complex.normSq (d i) = A * a i)
+    (cz : ∀ i, Complex.normSq (z i) = C * c i)
+    (prod : ∀ i, (d i).im^2 * Complex.normSq (z i) =
+                     (z i).im^2 * Complex.normSq (d i)) :
+    a = c := by
+  have at_i (i : Fin 3) : (I^2*C)*c i = (J^2*A)*a i := by
+    have hi := prod i
+    rw [di i, zi i, ad i, cz i] at hi
+    simpa only [mul_assoc] using hi
+  have s := Finset.sum_congr (s₁ := Finset.univ) rfl (fun i _ => at_i i)
+  rw [← Finset.mul_sum, ← Finset.mul_sum, ha, hc] at s
+  have hs : I^2*C = J^2*A := by linarith only [s]
+  funext i
+  have h := at_i i
+  rw [hs] at h
+  exact (mul_left_cancel₀ (by positivity : J^2*A ≠ 0) h).symm
+
+/-- Physical common cross Born, strict interior, and flat mass rule out
+the branch once both within-pair profiles agree with the cross profile. -/
+theorem equal_profiles_impossible (p : Fin 3 → ℝ)
+    (inside : ∀ i, p i < 1) (flat : ∑ i, p i = 3/2)
+    (rank : ∀ i, (2*p i-1)^2 = p i*p i) : False := by
+  have e (i : Fin 3) : p i = 1/3 := by
+    have q : (p i-1)*(3*p i-1)=0 := by nlinarith only [rank i]
+    rcases mul_eq_zero.mp q with l|r
+    · linarith only [inside i,l]
+    · linarith only [r]
+  have h : p = fun _ => 1/3 := funext e
+  norm_num [h, Fin.sum_univ_three] at flat
+
+/-- No number-field or Galois hypothesis in this odd-sign branch.
+The two observed triangle-pair interfaces are used with their actual
+conjugate RHS. Each group contributes its own common internal factor. -/
+theorem odd_orientation_excludes
+    (a b c : Fin 3 → ℝ) (d e z ta tb : Fin 3 → ℂ)
+    (I H J A B C : ℝ)
+    (u v w x : Bool) (odd : (u ^^ v) ≠ (w ^^ x))
+    (inside : ∀ i, c i < 1)
+    (ha : ∑ i, a i = 3/2) (hb : ∑ i, b i = 3/2) (hc : ∑ i, c i = 3/2)
+    (J0 : J ≠ 0) (A0 : 0 < A) (B0 : 0 < B)
+    (di : ∀ i, (d i).im = I) (ei : ∀ i, (e i).im = H) (zi : ∀ i, (z i).im = J)
+    (ad : ∀ i, Complex.normSq (d i) = A*a i) (be : ∀ i, Complex.normSq (e i) = B*b i)
+    (cz : ∀ i, Complex.normSq (z i) = C*c i)
+    (a1 : ∀ i, d i * (pick (z i) v * star (pick (z i) u)) = ta i)
+    (a2 : ∀ i, d i * (pick (z i) x * star (pick (z i) w)) = star (ta i))
+    (b1 : ∀ i, e i * (pick (z i) u * star (pick (z i) w)) = tb i)
+    (b2 : ∀ i, e i * (pick (z i) v * star (pick (z i) x)) = star (tb i))
+    (rank : ∀ i, (2*c i-1)^2=a i*b i) : False := by
+  have od' : (w ^^ u) ≠ (x ^^ v) := by
+    cases u <;> cases v <;> cases w <;> cases x <;> simp_all
+  have ga := born_profiles_agree a c d z I J A C ha hc J0 A0 di zi ad cz
+    (fun i => square_and_norm_pairs (d i) (z i) (ta i) (by rwa [zi i])
+      u v w x odd (a1 i) (a2 i))
+  have gb := born_profiles_agree b c e z H J B C hb hc J0 B0 ei zi be cz
+    (fun i => square_and_norm_pairs (e i) (z i) (tb i) (by rwa [zi i])
+      w u x v od' (b1 i) (b2 i))
+  exact equal_profiles_impossible c inside hc (by simpa only [ga,gb] using rank)
+
+/-- Equal ordered Born profiles supply one consistent sign across
+the three cyclic factors. No square-class nontriviality is required. -/
+theorem actual_pick (z y : Fin 3 → ℂ) (J K : ℝ)
+    (zi : ∀ i, (z i).im = J) (yi : ∀ i, (y i).im = K)
+    (re : ∀ i, (y i).re = (z i).re)
+    (norm : ∀ i, Complex.normSq (y i)=Complex.normSq (z i)) :
+    ∃ b : Bool, ∀ i, y i=pick (z i) b := by
+  have q := norm 0
+  simp only [Complex.normSq_apply,re 0,zi 0,yi 0] at q
+  have q' : (K-J)*(K+J)=0 := by nlinarith only [q]
+  rcases mul_eq_zero.mp q' with h|h
+  · refine ⟨true, fun i => ?_⟩
+    apply Complex.ext (re i)
+    rw [yi i, zi i]; linarith only [h]
+  · refine ⟨false, fun i => ?_⟩
+    apply Complex.ext (by simpa [pick,Complex.star_def] using re i)
+    simp only [pick, Bool.false_eq_true, ite_false, Complex.star_def, Complex.conj_im,zi i,yi i]
+    linarith only [h]
+
+theorem odd_of_imag_product (Z : ℂ) (u v w x : Bool)
+    (h : (pick Z u).im*(pick Z v).im*(pick Z w).im*(pick Z x).im < 0) :
+    (u ^^ v) ≠ (w ^^ x) := by
+  cases u <;> cases v <;> cases w <;> cases x <;> simp_all [pick,Complex.star_def]
+  all_goals nlinarith only [h, sq_nonneg (Z.im^2)]
+
+/-- Literal version: a negative product of the four observed crossing
+imaginary parts rules out the scoped chart, with no chosen signs. -/
+theorem actual_odd_orientation_excludes
+    (a b c : Fin 3 → ℝ) (d e z ta tb : Fin 3 → ℂ)
+    (q₀ q₁ q₂ q₃ : Fin 3 → ℂ) (I H J A B C K₀ K₁ K₂ K₃ : ℝ)
+    (odd : (q₀ 0).im*(q₁ 0).im*(q₂ 0).im*(q₃ 0).im < 0)
+    (inside : ∀ i, c i < 1)
+    (ha : ∑ i, a i = 3/2) (hb : ∑ i, b i = 3/2) (hc : ∑ i, c i = 3/2)
+    (A0 : 0 < A) (B0 : 0 < B)
+    (di : ∀ i, (d i).im = I) (ei : ∀ i, (e i).im = H) (zi : ∀ i, (z i).im = J)
+    (ad : ∀ i, Complex.normSq (d i) = A*a i) (be : ∀ i, Complex.normSq (e i) = B*b i)
+    (cz : ∀ i, Complex.normSq (z i) = C*c i)
+    (q0i : ∀ i, (q₀ i).im = K₀) (q1i : ∀ i, (q₁ i).im = K₁)
+    (q2i : ∀ i, (q₂ i).im = K₂) (q3i : ∀ i, (q₃ i).im = K₃)
+    (q0r : ∀ i, (q₀ i).re = (z i).re) (q1r : ∀ i, (q₁ i).re = (z i).re)
+    (q2r : ∀ i, (q₂ i).re = (z i).re) (q3r : ∀ i, (q₃ i).re = (z i).re)
+    (q0n : ∀ i, Complex.normSq (q₀ i)=Complex.normSq (z i))
+    (q1n : ∀ i, Complex.normSq (q₁ i)=Complex.normSq (z i))
+    (q2n : ∀ i, Complex.normSq (q₂ i)=Complex.normSq (z i))
+    (q3n : ∀ i, Complex.normSq (q₃ i)=Complex.normSq (z i))
+    (a1 : ∀ i, d i * (q₁ i * star (q₀ i)) = ta i)
+    (a2 : ∀ i, d i * (q₃ i * star (q₂ i)) = star (ta i))
+    (b1 : ∀ i, e i * (q₀ i * star (q₂ i)) = tb i)
+    (b2 : ∀ i, e i * (q₁ i * star (q₃ i)) = star (tb i))
+    (rank : ∀ i, (2*c i-1)^2=a i*b i) : False := by
+  obtain ⟨u,hu⟩ := actual_pick z q₀ J K₀ zi q0i q0r q0n
+  obtain ⟨v,hv⟩ := actual_pick z q₁ J K₁ zi q1i q1r q1n
+  obtain ⟨w,hw⟩ := actual_pick z q₂ J K₂ zi q2i q2r q2n
+  obtain ⟨x,hx⟩ := actual_pick z q₃ J K₃ zi q3i q3r q3n
+  have J0 : J ≠ 0 := by
+    intro he
+    have zz : (z 0).im=0 := (zi 0).trans he
+    have pq : (pick (z 0) u).im=0 := by cases u <;> simp [pick,Complex.star_def,zz]
+    rw [hu 0,pq,zero_mul,zero_mul,zero_mul] at odd
+    exact (lt_irrefl 0 odd)
+  have O : (u ^^ v) ≠ (w ^^ x) :=
+    odd_of_imag_product (z 0) u v w x (by simpa only [hu 0,hv 0,hw 0,hx 0] using odd)
+  exact odd_orientation_excludes a b c d e z ta tb I H J A B C u v w x O inside
+    ha hb hc J0 A0 B0 di ei zi ad be cz
+    (fun i => by simpa only [hv i,hu i] using a1 i)
+    (fun i => by simpa only [hx i,hw i] using a2 i)
+    (fun i => by simpa only [hu i,hw i] using b1 i)
+    (fun i => by simpa only [hv i,hx i] using b2 i) rank
+
+#print axioms actual_odd_orientation_excludes
+#print axioms odd_orientation_excludes
+#print axioms square_and_norm_either
+#print axioms born_profiles_agree
+#print axioms equal_profiles_impossible
+end D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.OddCrossSigns
