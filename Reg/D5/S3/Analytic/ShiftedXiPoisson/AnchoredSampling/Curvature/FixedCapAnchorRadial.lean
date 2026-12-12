@@ -109,4 +109,98 @@ noncomputable def fixedCapRadialAudit : Contract.Registration.{_, _, _, 0, 0, 0,
   familyRecord := none
   options := #[]
 
+
+private abbrev curvatureSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => ℝ × ((ℝ × ℝ) × (ℝ × ℝ))) (fun _ => ℝ)
+
+private noncomputable def curvatureModel : Realization curvatureSignature :=
+  realize curvatureSignature
+    (fun _ _ p => lineHessian (normalizeCost 1 0 0 p.1) p.2.1 p.2.2)
+    (fun e => nomatch e)
+
+private noncomputable def zeroCurvature : Realization curvatureSignature :=
+  realize curvatureSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private noncomputable def infimumArena : Arena where
+  signature := curvatureSignature
+  Law model :=
+    let read := model.readout () ()
+    ∀ c ∈ Ioo (0 : ℝ) 1,
+    ∃ rho ∈ Ioo (82224/100000 : ℝ) (82225/100000),
+      anchorRadialNumerator rho = 0 ∧
+      let curvatures := {value | ∃ u v : ℝ, ∃ d : ℝ × ℝ,
+        0 < u ∧ u < v ∧ v ≤ 1 ∧ euclideanSquare d = 1 ∧ value = read (c, (u,v), d)}
+      let q := diagonalCurvature c (min 1 (rho/c))
+      IsGLB curvatures q ∧ q ∉ curvatures
+
+private theorem zero_curvature_rejected : ¬ infimumArena.Law zeroCurvature := by
+  intro h
+  obtain ⟨rho,hRho,_,hGLB,_⟩ := h (1/2) (by norm_num)
+  have hHalf : (1/2 : ℝ) ≤ rho := (by norm_num : (1/2 : ℝ) ≤ 82224/100000).trans hRho.1.le
+  have hMin : min 1 (rho/(1/2)) = 1 :=
+    min_eq_left ((one_le_div (by norm_num : (0 : ℝ) < 1/2)).mpr hHalf)
+  have hNonpos := hGLB.1
+    (show (0 : ℝ) ∈ {value | ∃ u v : ℝ, ∃ d : ℝ × ℝ,
+      0 < u ∧ u < v ∧ v ≤ 1 ∧ euclideanSquare d = 1 ∧
+      value = zeroCurvature.readout () () (1/2, (u,v), d)} from
+      ⟨1/2, 1, (1,0), by norm_num, by norm_num, le_rfl, by norm_num [euclideanSquare], rfl⟩)
+  norm_num [hMin, diagonalCurvature] at hNonpos
+
+private theorem curvature_dependence : ObservationalDependence curvatureSignature curvatureModel := by
+  intro i
+  cases i
+  let d : ℝ × ℝ := (Real.sqrt 2/2,-(Real.sqrt 2/2))
+  refine ⟨(), (0, (1,1),d), (0, (1/2,1/2),d), ?_⟩
+  change lineHessian (normalizeCost 1 0 0 0) (1,1) d ≠
+    lineHessian (normalizeCost 1 0 0 0) (1/2,1/2) d
+  have hOne := (fixed_cap_anchor_radial_threshold.1 0 1 (by norm_num) (by norm_num)).1
+  have hHalf := (fixed_cap_anchor_radial_threshold.1 0 (1/2) (by norm_num) (by norm_num)).1
+  dsimp only at hOne hHalf
+  dsimp only [d]
+  rw [hOne,hHalf]
+  norm_num [diagonalCurvature]
+
+noncomputable def fixedCapInfimumFamily :
+    Registration infimumArena (type_of% fixed_cap_anchor_global_infimum) where
+  actual := curvatureModel
+  bridge := Iff.rfl
+  variation := ⟨fixed_cap_anchor_global_infimum, zeroCurvature, zero_curvature_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity infimumArena.Law
+    curvatureModel zeroCurvature zero_curvature_rejected
+  dependence := curvature_dependence
+
+set_option linter.style.longLine false in
+noncomputable def fixedCapInfimumAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@fixed_cap_anchor_global_infimum) (Realization curvatureSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial.fixed_cap_anchor_global_infimum.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial.fixedCapInfimumFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨infimumArena⟩
+  objectArena := .source ⟨infimumArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source infimumArena ⟨fixedCapInfimumFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize curvatureSignature curvatureModel.readout curvatureModel.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
