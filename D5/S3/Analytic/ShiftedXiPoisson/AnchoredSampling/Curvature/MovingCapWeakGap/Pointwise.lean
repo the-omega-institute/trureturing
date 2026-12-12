@@ -34,6 +34,38 @@ theorem cap_baseline_limit {ι : Type*} {l : Filter ι}
     fun_prop (disch := first | positivity | simp [(sub_pos.mpr hRho.2).ne'])
   exact hC.tendsto.comp (hCap.prodMk_nhds hBase)
 
+/-- Below the radial threshold, the mean-one baseline bounds the pure anchor Hessian,
+which in turn bounds the Hessian with nonnegative gap weights. -/
+theorem subcritical_baseline_and_hessian_bounds :
+    let hessian (input : ℝ × ℝ × ℝ × ((ℝ × ℝ) × (ℝ × ℝ))) :=
+      lineHessian (normalizeCost 1 input.1 input.2.1 input.2.2.1) input.2.2.2.1 input.2.2.2.2
+    ∀ {ι : Type*} {l : Filter ι} {rho : ℝ}, rho ∈ Ioo 0 1 →
+    anchorRadialNumerator rho = 0 →
+    ∀ {cap eps share : ι → ℝ}, Tendsto cap l (𝓝 rho) →
+    (∀ᶠ i in l, cap i ∈ Ioo 0 rho) → (∀ᶠ i in l, 0 ≤ eps i) →
+    (∀ᶠ i in l, share i ∈ Icc 0 1) →
+    Tendsto (fun i => diagonalCurvature (cap i) 1) l (𝓝 (diagonalCurvature rho 1)) ∧
+    (∀ᶠ i in l, ∀ p ∈ cappedUnitDirections,
+      diagonalCurvature (cap i) 1 ≤ hessian (0,0,cap i,p) ∧
+      hessian (0,0,cap i,p) ≤ hessian (eps i*share i,eps i*(1-share i),cap i,p)) := by
+  intro hessian ι l rho hr hRoot cap eps share hc hCap hEps hShare
+  have hMean : ∀ᶠ i in l, min 1 (rho/cap i) = 1 :=
+    hCap.mono fun _ hi => min_eq_left ((one_le_div hi.1).2 hi.2.le)
+  refine ⟨(cap_baseline_limit hr hc).congr' (hMean.mono fun i hi => by
+    simp only [capBaseline, hi]), ?_⟩
+  filter_upwards [hCap, hEps, hShare, hMean] with i hci hei hsi hmi p hp
+  have hci' : cap i ∈ Ioo 0 1 := ⟨hci.1, hci.2.trans hr.2⟩
+  have hci'' : cap i ∈ Ioc 0 1 := ⟨hci.1, hci'.2.le⟩
+  have hAnchor := (pure_anchor_glb_image hci' hRoot).1 ⟨p, hp, rfl⟩
+  rw [hmi] at hAnchor
+  refine ⟨hAnchor, ?_⟩
+  dsimp only [hessian, Prod.fst, Prod.snd]
+  rw [hessian_add_weights (α := 1) (β := eps i*share i) (γ := eps i*(1-share i)) hci'' hp]
+  have hInner := fixedCap_inner_hessian_nonneg (β := 1) zero_le_one hci'' hp
+  have hOuter := fixedCap_outer_hessian_nonneg (γ := 1) zero_le_one hci'' hp
+  exact (le_add_of_nonneg_right (mul_nonneg (mul_nonneg hei hsi.1) hInner)).trans
+    (le_add_of_nonneg_right (mul_nonneg (mul_nonneg hei (sub_nonneg.mpr hsi.2)) hOuter))
+
 theorem chart_of_two_depths (p : (ℝ × ℝ) × (ℝ × ℝ)) :
     (capMean p-capGap p, capMean p+capGap p) = p.1 := by
   apply Prod.ext <;> simp [capMean,capGap,halfGap] <;> ring

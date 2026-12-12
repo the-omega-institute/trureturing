@@ -134,12 +134,12 @@ private theorem subcritical_radial_recovery {ι : Type*} {l : Filter ι}
     radialSlopeFactor rho (cap i) (x i)*(rho/cap i-1+(1-x i))/(rho/cap i-1)
   rw [mul_div_assoc, add_div, div_self hδ]
 
-private noncomputable def quarterRoot (x : ℝ) : ℝ := x ^ ((4 : ℝ)⁻¹)
+noncomputable def quarterRoot (x : ℝ) : ℝ := x ^ ((4 : ℝ)⁻¹)
 
-private theorem quarter_root_pow_four {x : ℝ} (hx : 0 ≤ x) : quarterRoot x ^ 4 = x := by
+theorem quarter_root_pow_four {x : ℝ} (hx : 0 ≤ x) : quarterRoot x ^ 4 = x := by
   exact Real.rpow_inv_natCast_pow hx (by decide : (4 : ℕ) ≠ 0)
 
-private theorem subcritical_scale_exact {eps delta : ℝ} (he : 0 < eps) (hd : 0 < delta) :
+theorem subcritical_scale_exact {eps delta : ℝ} (he : 0 < eps) (hd : 0 < delta) :
     let ell := quarterRoot (eps/delta)
     eps = delta*ell^4 ∧ ell/delta = quarterRoot (eps/delta^5) ∧
       delta*ell = delta^(3/4 : ℝ)*eps^(1/4 : ℝ) := by
@@ -160,7 +160,7 @@ private theorem subcritical_scale_exact {eps delta : ℝ} (he : 0 < eps) (hd : 0
         (delta/delta^((4 : ℝ)⁻¹))*eps^((4 : ℝ)⁻¹) := by ring
     simp only [ell,quarterRoot,Real.div_rpow he.le hd.le,hRewrite,hDelta,one_div]
 
-private theorem subcritical_scale_limits {ι : Type*} {l : Filter ι} {eps delta : ι → ℝ}
+theorem subcritical_scale_limits {ι : Type*} {l : Filter ι} {eps delta : ι → ℝ}
     (hPos : ∀ᶠ i in l, 0 < eps i ∧ 0 < delta i)
     (hDelta : Tendsto delta l (𝓝 0))
     (hSmall : Tendsto (fun i => eps i/(delta i)^5) l (𝓝 0)) :
@@ -236,13 +236,97 @@ open private feasible_nonempty from
 open private linear_profile_minimum from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Profile
 
-private noncomputable def limitSlope (rho : ℝ) :=
+noncomputable def limitSlope (rho : ℝ) :=
   rho*(76-106*rho+72*rho^2)/(2*(1-rho)^2)
 
-private theorem limitSlope_pos {rho : ℝ} (hr : rho ∈ Ioo 0 1) : 0 < limitSlope rho := by
+theorem limitSlope_pos {rho : ℝ} (hr : rho ∈ Ioo 0 1) : 0 < limitSlope rho := by
   have hn : 0 < 76-106*rho+72*rho^2 := by nlinarith only [sq_nonneg (rho-53/72)]
   have hd := sub_pos.mpr hr.2
   exact div_pos (mul_pos hr.1 hn) (by positivity)
+
+set_option maxHeartbeats 1200000 in
+/-- The rescaled Hessian lower bound retains the mean deficit and the inverse-cube gap term. -/
+theorem subcritical_joint_pointwise {ι : Type*} {l : Filter ι} {rho η : ℝ}
+    (hRoot : anchorRadialNumerator rho = 0)
+    (hη : η ∈ Ioo 0 1)
+    {cap share eps : ι → ℝ} (hc : Tendsto cap l (𝓝 rho))
+    (hSub : ∀ᶠ i in l, cap i < rho) (hShare : ∀ᶠ i in l, share i ∈ Icc 0 1)
+    (hEps : ∀ᶠ i in l, 0 < eps i) {p : ι → (ℝ × ℝ) × (ℝ × ℝ)}
+    (hp : ∀ᶠ i in l, p i ∈ cappedUnitDirections)
+    (hLoc : Tendsto (fun i => ((p i).1,(p i).2.1+(p i).2.2)) l (𝓝 (((1 : ℝ),1),0))) :
+    let delta (i : ι) := rho/cap i-1
+    let ell (i : ι) := quarterRoot (eps i/delta i)
+    ∀ᶠ i in l,
+      (1-η)*(limitSlope rho*((1-capMean (p i))/ell i)
+        +leadingGap rho 1/(capGap (p i)/ell i)^3) ≤
+      (lineHessian (normalizeCost 1 (eps i*share i) (eps i*(1-share i)) (cap i)) (p i).1 (p i).2 -
+        diagonalCurvature (cap i) 1)/(delta i*ell i) := by
+  have hr : rho ∈ Ioo 0 1 := by
+    obtain ⟨r, hBracket, _, hUnique, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+    rw [hUnique rho hRoot]
+    exact ⟨(by norm_num : (0 : ℝ) < 82224/100000).trans hBracket.1,
+      hBracket.2.trans (by norm_num)⟩
+  have hCap : ∀ᶠ i in l, cap i ∈ Ioo 0 rho := by
+    filter_upwards [hc.eventually (Ioi_mem_nhds hr.1), hSub] with i hPos hLess
+    exact ⟨hPos, hLess⟩
+  let A := limitSlope rho
+  let b := leadingGap rho 1
+  let delta (i : ι) := rho/cap i-1
+  let ell (i : ι) := quarterRoot (eps i/delta i)
+  let g (i : ι) := capGap (p i)
+  let m (i : ι) := capMean (p i)
+  let H (i : ι) := lineHessian (normalizeCost 1 0 0 (cap i)) (p i).1 (p i).2
+  let penalty (i : ι) :=
+    share i*lineHessian (normalizeCost 0 1 0 (cap i)) (p i).1 (p i).2 +
+    (1-share i)*lineHessian (normalizeCost 0 0 1 (cap i)) (p i).1 (p i).2
+  have hA : 0 < A := limitSlope_pos hr
+  have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hr.2)
+  have hChart := chart_limit hc hLoc.fst_nhds
+  have hm : Tendsto m l (𝓝 1) := hChart.snd_nhds.fst_nhds
+  have hMean : ∀ᶠ i in l, m i ∈ Ioo 0 1 := by
+    filter_upwards [hp] with i hi
+    have hu := hi.1.1
+    have huv := hi.1.2.1
+    have hv := hi.1.2.2
+    exact ⟨by dsimp [m,capMean]; linarith only [hu,huv],by dsimp [m,capMean]; linarith only [huv,hv]⟩
+  have hK : 0 ≤ (1-η)*A := mul_nonneg (sub_nonneg.mpr hη.2.le) hA.le
+  have hKA : (1-η)*A < A := by nlinarith only [mul_pos hη.1 hA]
+  have hRadial := subcritical_radial_lower hr hRoot hc hm hCap hMean hK hKA
+  have hSchur := hChart.eventually (moving_anchor_schur (K := 0) hr hRoot
+    (by simpa [anchorScaleCoefficient] using anchorScaleCoefficient_pos zero_lt_one (by simpa using hr.2)))
+  have hPenalty : Tendsto (fun i => (g i)^3*penalty i) l (𝓝 b) :=
+    moving_cap_regularized_gap_mixtures hr hc hp hLoc share hShare
+  have hηb : (1-η)*b < b := by nlinarith only [mul_pos hη.1 hb]
+  filter_upwards [hCap,hp,hEps,hRadial,hSchur,hPenalty.eventually (Ioi_mem_nhds hηb)] with i hci hpi hei hRi hSi hPi
+  have hδ : 0 < delta i := sub_pos.mpr ((one_lt_div hci.1).2 hci.2)
+  have he : 0 < ell i := Real.rpow_pos_of_pos (div_pos hei hδ) _
+  have huv := hpi.1.2.1
+  have hg : 0 < g i := by dsimp [g,capGap,halfGap]; linarith only [huv]
+  have hAineq := hSi (p i).2 hpi.2
+  rw [show (m i-g i,m i+g i) = (p i).1 from chart_of_two_depths _] at hAineq
+  have hAe : diagonalCurvature (cap i) (m i) ≤ H i := by simpa [H] using hAineq
+  have hR : (1-η)*A*delta i*(1-m i) ≤ H i-diagonalCurvature (cap i) 1 := by
+    linarith only [hRi,hAe]
+  change (1-η)*b < (g i)^3*penalty i at hPi
+  have hP := (div_le_iff₀ (pow_pos hg 3)).2 (by simpa only [mul_comm] using hPi.le :
+    (1-η)*b ≤ penalty i*(g i)^3)
+  have hPS := mul_le_mul_of_nonneg_left hP hei.le
+  have hF := hessian_add_weights (α := 1) (β := eps i*share i) (γ := eps i*(1-share i))
+    (show cap i ∈ Ioc 0 1 from ⟨hci.1,(hci.2.trans hr.2).le⟩) hpi
+  have hSplit : lineHessian (normalizeCost 1 (eps i*share i) (eps i*(1-share i)) (cap i)) (p i).1 (p i).2 =
+      H i+eps i*penalty i := by
+    rw [hF]
+    dsimp only [H,penalty]
+    ring
+  rw [hSplit]
+  have hRescale : (1-η)*(A*((1-m i)/ell i)+b/(g i/ell i)^3)*(delta i*ell i) =
+      (1-η)*A*delta i*(1-m i)+eps i*(((1-η)*b)/(g i)^3) := by
+    rw [div_pow,(subcritical_scale_exact hei hδ).1]
+    field_simp [hg.ne',he.ne']
+    ring
+  apply (le_div_iff₀ (mul_pos hδ he)).2
+  rw [hRescale]
+  linarith only [hR,hPS]
 
 set_option maxHeartbeats 1200000 in
 -- The lower bound rescales the singular and radial terms on the same path.
@@ -259,84 +343,35 @@ private theorem subcritical_joint_lower {ι : Type*} {l : Filter ι} {rho k a : 
       (lineHessian (normalizeCost 1 (eps i*share i) (eps i*(1-share i)) (cap i)) (p i).1 (p i).2 -
         diagonalCurvature (cap i) 1)/((rho/cap i-1)*quarterRoot (eps i/(rho/cap i-1))) := by
   let A := limitSlope rho
-  let b := leadingGap rho 1
   let L := (4/3)*A*k
   let η : ℝ := min (1/2) ((L-a)/(2*L))
   let delta (i : ι) := rho/cap i-1
   let ell (i : ι) := quarterRoot (eps i/delta i)
   let g (i : ι) := capGap (p i)
   let m (i : ι) := capMean (p i)
-  let H (i : ι) := lineHessian (normalizeCost 1 0 0 (cap i)) (p i).1 (p i).2
-  let penalty (i : ι) :=
-    share i*lineHessian (normalizeCost 0 1 0 (cap i)) (p i).1 (p i).2 +
-    (1-share i)*lineHessian (normalizeCost 0 0 1 (cap i)) (p i).1 (p i).2
   have hA : 0 < A := limitSlope_pos hr
-  have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hr.2)
   have hL : 0 < L := by dsimp [L]; positivity
-  have hη : 0 < η := lt_min (by norm_num) (div_pos (sub_pos.mpr ha) (by positivity))
-  have hη1 : η ≤ 1 := (min_le_left _ _).trans (by norm_num)
+  have hη : η ∈ Ioo (0 : ℝ) 1 := by
+    exact ⟨lt_min (by norm_num) (div_pos (sub_pos.mpr ha) (by positivity)),
+      (min_le_left _ _).trans_lt (by norm_num)⟩
   have hEta : a < (1-η)*L := by
-    have hBound := (le_div_iff₀ (show 0 < 2*L by positivity)).1 (min_le_right (1/2) ((L-a)/(2*L)))
+    have hBound := (le_div_iff₀ (show 0 < 2*L by positivity)).1
+      (min_le_right (1/2) ((L-a)/(2*L)))
     change η*(2*L) ≤ L-a at hBound
     change a < L at ha
     nlinarith only [ha,hBound]
-  have hChart := chart_limit hc hLoc.fst_nhds
-  have hm : Tendsto m l (𝓝 1) := hChart.snd_nhds.fst_nhds
-  have hMean : ∀ᶠ i in l, m i ∈ Ioo 0 1 := by
-    filter_upwards [hp] with i hi
-    have hu := hi.1.1
-    have huv := hi.1.2.1
-    have hv := hi.1.2.2
-    exact ⟨by dsimp [m,capMean]; linarith only [hu,huv],by dsimp [m,capMean]; linarith only [huv,hv]⟩
-  have hK : 0 ≤ (1-η)*A := mul_nonneg (sub_nonneg.mpr hη1) hA.le
-  have hKA : (1-η)*A < A := by nlinarith only [mul_pos hη hA]
-  have hRadial := subcritical_radial_lower hr hRoot hc hm hCap hMean hK hKA
-  have hSchur := hChart.eventually (moving_anchor_schur (K := 0) hr hRoot
-    (by simpa [anchorScaleCoefficient] using anchorScaleCoefficient_pos zero_lt_one (by simpa using hr.2)))
-  have hPenalty : Tendsto (fun i => (g i)^3*penalty i) l (𝓝 b) :=
-    moving_cap_regularized_gap_mixtures hr hc hp hLoc share hShare
-  have hηb : (1-η)*b < b := by nlinarith only [mul_pos hη hb]
-  filter_upwards [hCap,hp,hEps,hRadial,hSchur,hPenalty.eventually (Ioi_mem_nhds hηb)] with i hci hpi hei hRi hSi hPi
+  filter_upwards [subcritical_joint_pointwise hRoot hη hc (hCap.mono fun _ hi => hi.2)
+      hShare hEps hp hLoc,
+    hCap,hEps,hp] with i hC hci hei hpi
   have hδ : 0 < delta i := sub_pos.mpr ((one_lt_div hci.1).2 hci.2)
   have he : 0 < ell i := Real.rpow_pos_of_pos (div_pos hei hδ) _
   have huv := hpi.1.2.1
   have hv := hpi.1.2.2
   have hg : 0 < g i := by dsimp [g,capGap,halfGap]; linarith only [huv]
   have hmg : g i ≤ 1-m i := by dsimp [g,m,capGap,capMean,halfGap]; linarith only [hv]
-  have hAineq := hSi (p i).2 hpi.2
-  rw [show (m i-g i,m i+g i) = (p i).1 from chart_of_two_depths _] at hAineq
-  have hAe : diagonalCurvature (cap i) (m i) ≤ H i := by simpa [H] using hAineq
-  have hBase := mul_le_mul_of_nonneg_left hmg (mul_nonneg hK hδ.le)
-  have hR : (1-η)*A*delta i*g i ≤ H i-diagonalCurvature (cap i) 1 := by
-    dsimp only [delta] at hBase
-    linarith only [hBase,hRi,hAe]
-  change (1-η)*b < (g i)^3*penalty i at hPi
-  have hP := (div_le_iff₀ (pow_pos hg 3)).2 (by simpa only [mul_comm] using hPi.le :
-    (1-η)*b ≤ penalty i*(g i)^3)
-  have hPS := mul_le_mul_of_nonneg_left hP hei.le
-  have hF := hessian_add_weights (α := 1) (β := eps i*share i) (γ := eps i*(1-share i))
-    (show cap i ∈ Ioc 0 1 from ⟨hci.1,(hci.2.trans hr.2).le⟩) hpi
-  have hSplit : lineHessian (normalizeCost 1 (eps i*share i) (eps i*(1-share i)) (cap i)) (p i).1 (p i).2 =
-      H i+eps i*penalty i := by
-    rw [hF]
-    dsimp only [H,penalty]
-    ring
-  rw [hSplit]
-  have hRescale : (1-η)*(A*(g i/ell i)+b/(g i/ell i)^3)*(delta i*ell i) =
-      (1-η)*A*delta i*g i+eps i*(((1-η)*b)/(g i)^3) := by
-    rw [div_pow,(subcritical_scale_exact hei hδ).1]
-    field_simp [hg.ne',he.ne']
-    ring
-  have hModel : L ≤ A*(g i/ell i)+b/(g i/ell i)^3 := by
-    exact (linear_profile_minimum hA hk hBalance (g i/ell i) (div_pos hg he)).1
-  apply (lt_div_iff₀ (mul_pos hδ he)).2
-  calc
-    a*(delta i*ell i) < (1-η)*L*(delta i*ell i) := mul_lt_mul_of_pos_right hEta (mul_pos hδ he)
-    _ ≤ (1-η)*(A*(g i/ell i)+b/(g i/ell i)^3)*(delta i*ell i) :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hModel (sub_nonneg.mpr hη1)) (mul_nonneg hδ.le he.le)
-    _ ≤ H i+eps i*penalty i-diagonalCurvature (cap i) 1 := by
-      rw [hRescale]
-      linarith only [hR,hPS]
+  refine hEta.trans_le ((mul_le_mul_of_nonneg_left ?_ (sub_nonneg.mpr hη.2.le)).trans hC)
+  exact (linear_profile_minimum hA hk hBalance (g i/ell i) (div_pos hg he)).1.trans
+    (add_le_add (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hmg he.le) hA.le) le_rfl)
 
 open private weakGapTrial weakGapTrial_geometry weakGapTrial_loc from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
@@ -495,26 +530,8 @@ theorem subcritical_joint_weak_gap_asymptotic :
     (subcritical_scale_limits hPos hDelta hSmall).2.2
   have hRPos : ∀ᶠ e in 𝓝[>] 0, 0 < R e :=
     hPos.mono fun _ h => mul_pos h.2 (Real.rpow_pos_of_pos (div_pos h.1 h.2) _)
-  have hmBase : ∀ᶠ e in 𝓝[>] (0 : ℝ), min 1 (rho/cap e) = 1 :=
-    hCap.mono fun _ he => min_eq_left ((one_le_div he.1).2 he.2.le)
-  have hQ : Tendsto (fun e => diagonalCurvature (cap e) 1) (𝓝[>] 0) (𝓝 (diagonalCurvature rho 1)) := by
-    refine (cap_baseline_limit hr hc).congr' ?_
-    filter_upwards [hmBase] with e hm
-    simp only [capBaseline,hm]
-  have hBounds : ∀ᶠ e in 𝓝[>] 0, ∀ p ∈ cappedUnitDirections,
-      diagonalCurvature (cap e) 1 ≤ H e p ∧ H e p ≤ G e p := by
-    filter_upwards [hT,hCap,hShare,hmBase] with e he hce hs hm p hp
-    have hce0 : cap e ∈ Ioo 0 1 := ⟨hce.1,hce.2.trans hr.2⟩
-    have hce' : cap e ∈ Ioc 0 1 := ⟨hce.1,hce0.2.le⟩
-    have h := (pure_anchor_glb_image hce0 hRoot).1 ⟨p,hp,rfl⟩
-    rw [hm] at h
-    refine ⟨h,?_⟩
-    change H e p ≤ lineHessian (normalizeCost 1 (e*share e) (e*(1-share e)) (cap e)) p.1 p.2
-    rw [hessian_add_weights hce' hp]
-    have hI := fixedCap_inner_hessian_nonneg (β := 1) zero_le_one hce' hp
-    have hO := fixedCap_outer_hessian_nonneg (γ := 1) zero_le_one hce' hp
-    exact (le_add_of_nonneg_right (mul_nonneg (mul_nonneg he.le hs.1) hI)).trans
-      (le_add_of_nonneg_right (mul_nonneg (mul_nonneg he.le (sub_nonneg.mpr hs.2)) hO))
+  obtain ⟨hQ, hBounds⟩ :=
+    subcritical_baseline_and_hessian_bounds hr hRoot hc hCap (hT.mono fun _ he => he.le) hShare
   have hBelow : ∀ᶠ e in 𝓝[>] 0, 0 ∈ lowerBounds (F e '' cappedUnitDirections) := by
     filter_upwards [hBounds] with e he
     rintro _ ⟨p,hp,rfl⟩
