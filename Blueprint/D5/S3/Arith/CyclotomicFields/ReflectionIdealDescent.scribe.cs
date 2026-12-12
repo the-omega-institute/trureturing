@@ -22,5 +22,8 @@ internal sealed class ReflectionIdealDescentDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The arithmetic residue comparison and explicit auxiliary controls are checked. Identifying the anti ray quotient with a global extension uses written class field theory; no golden exceptional prime is claimed."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-fixed-artin-generator-collapse"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.RamifiedPrimeUnitNorm.fixed_hits_quotient"),
                 H("A ramified fixed class that hits the quotient collapses the class chain"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The native nilpotence argument and unique fixed lift are paired with literal opposite-prime Fermat digits. The interpretation as a genus Frobenius and the ambiguous-class norm index are written number-field arguments."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The native nilpotence argument and unique fixed lift are paired with literal opposite-prime Fermat digits. The interpretation as a genus Frobenius and the ambiguous-class norm index are written number-field arguments."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("wss-degree-twenty-five-actual-norm-data"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.HigherAntiNorm.sqrt89_degree25_data"),
+                H("The literal square-root-89 data opens a degree-25 anti layer"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exact norm, square-root lift, principal logarithmic coordinate and wild depth are native. Identifying the degree-25 p-class group and integral unit norm uses the written anti-ray and cyclotomic companion proof."))), DescribeRole.Theorem))));
 }

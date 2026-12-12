@@ -21,6 +21,7 @@ import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.Group.Subgroup.Basic
+import Mathlib.Data.Nat.Sqrt
 
 namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent
 
@@ -527,3 +528,58 @@ theorem realSqrtTwo1546463_opposite_unit :
 #print axioms realSqrtTwo31_opposite_unit
 #print axioms realSqrtTwo1546463_opposite_unit
 end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.RamifiedPrimeUnitNorm
+
+namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.HigherAntiNorm
+
+/-- Norm, split-place lift, wild-unit depth and literal degree-25
+cyclotomic coordinate for Q(sqrt(89)). 6=1+5. -/
+theorem sqrt89_degree25_data :
+    (447:ℤ)^2+447*106-22*106^2 = -1 ∧
+    (17:ℤ)^2+17*4-22*4^2 = 5 ∧
+    (97:ℤ)^2+97*23-22*23^2 = 2 ∧
+    (142:ZMod 625)^2-142-22 = 0 ∧
+    ((447:ZMod 625)+106*142)^4 = 501 ∧
+    ((447:ZMod 625)+106*(1-142))^4 = 126 ∧
+    ((17:ZMod 5)+4*142)=0 ∧
+    ((17:ZMod 625)+4*(1-142))^4 = 56 ∧
+    (6:ZMod 125)^11 = 56 ∧
+    ((-2:ZMod 25)*11)=3 := by decide
+
+/-- Exact positive and negative discriminant square-root brackets. -/
+def sqrtPlus : List ℕ := [9, 18, 28, 37, 47, 56, 66, 75, 84, 94, 103, 113, 122, 132, 141, 150, 160, 169, 179, 188, 198, 207, 216, 226, 235, 245, 254, 264, 273, 283, 292, 301, 311, 320, 330, 339, 349, 358, 367, 377, 386, 396, 405, 415, 424, 433, 443, 452, 462, 471, 481, 490, 500, 509, 518, 528, 537, 547, 556, 566, 575, 584, 594, 603, 613, 622, 632, 641, 650, 660, 669, 679, 688, 698, 707, 716, 726, 735, 745, 754, 764, 773, 783, 792, 801, 811, 820, 830, 839, 849, 858, 867, 877, 886, 896, 905, 915, 924, 933, 943, 952, 962, 971, 981, 990]
+def sqrtMinus : List ℕ := [9, 18, 28, 37, 47, 56, 66, 75, 84, 94, 103, 113, 122, 132, 141, 150, 160, 169, 179, 188, 198, 207, 216, 226, 235, 245, 254, 264, 273, 283, 292, 301, 311, 320, 330, 339, 349, 358, 367, 377, 386, 396, 405, 415, 424, 433, 443, 452, 462, 471, 481, 490, 499, 509, 518, 528, 537, 547, 556, 566, 575, 584, 594, 603, 613, 622, 632, 641, 650, 660, 669, 679, 688, 698, 707, 716, 726, 735, 745, 754, 764, 773, 783, 792, 801, 811, 820, 830, 839, 849, 858, 867, 877, 886, 896, 905, 915, 924, 933, 943, 952, 962, 971, 981, 990]
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 1200000 in
+theorem sqrt89_fundamental_brackets :
+    ∀ i : Fin 105, let b := (i:ℕ)+1
+      let pos := 89*b*b+4
+      let neg := 89*b*b-4
+      let rp := sqrtPlus[i.val]?.getD 0
+      let rm := sqrtMinus[i.val]?.getD 0
+      rp*rp < pos ∧ pos < (rp+1)*(rp+1) ∧
+      rm*rm < neg ∧ neg < (rm+1)*(rm+1) := by
+  decide
+
+theorem sqrt89_fundamental_bound :
+    ∀ i : Fin 105, let b := (i:ℕ)+1
+      let pos := 89*b*b+4
+      let neg := 89*b*b-4
+      pos.sqrt*pos.sqrt ≠ pos ∧ neg.sqrt*neg.sqrt ≠ neg := by
+  intro i b pos neg
+  obtain ⟨h1,h2,h3,h4⟩ := sqrt89_fundamental_brackets i
+  have hp := Nat.eq_sqrt.2 ⟨h1.le,h2⟩
+  have hm := Nat.eq_sqrt.2 ⟨h3.le,h4⟩
+  change sqrtPlus[i.val]?.getD 0 = pos.sqrt at hp
+  change sqrtMinus[i.val]?.getD 0 = neg.sqrt at hm
+  constructor
+  · rw [← hp]
+    exact h1.ne
+  · rw [← hm]
+    exact h3.ne
+
+theorem sqrt89_inert_three : ∀ x:ZMod 3, x^2-x-22≠0 := by decide
+
+#print axioms sqrt89_degree25_data
+#print axioms sqrt89_fundamental_bound
+#print axioms sqrt89_inert_three
+end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.HigherAntiNorm
