@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - registered-filemap-profiles
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'registered-filemap-profiles' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,121 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  registered-filemap-profiles:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'registered-filemap-profiles' && github.ref == 'refs/heads/integration-ci-filemap-registered-d414e68a97-317cfb27-tests'
+    runs-on: macos-26
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'd414e68a97e34dabccf18babf930c61d41337134'
+          fetch-depth: 10
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Provide the command budget timer
+        run: command -v gtimeout || brew install coreutils
+      - name: Measure both FILEMAP commands at the baseline and each individual issued profile
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          set -eu
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+          export MISE_CEILING_PATHS="$(dirname "$GITHUB_WORKSPACE")"
+          export SCRIBE_DOTNET="$(command -v dotnet)"
+          python3 - <<'PY'
+          """Run both original FILEMAP entry points on each actual, pinned commit in order."""
+          import hashlib
+          import json
+          import os
+          import platform
+          import subprocess
+          from pathlib import Path
+
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+
+          def run(rows):
+              assert platform.system() == "Darwin" and platform.machine() == "arm64"
+              out = Path(os.environ["RUNNER_TEMP"]) / "filemap-original"
+              out.mkdir()
+              previous = None
+              for row in rows:
+                  component, head, parent, tree, patterns, paths = row
+                  git("checkout", "--detach", head)
+                  assert git("rev-parse", "HEAD", "HEAD^", "HEAD^{tree}").splitlines() == [head, parent, tree]
+                  assert not Path("tools").exists() and not Path("Meta/tools-release.json").exists()
+                  assert not git("status", "--porcelain")
+                  assert git("diff", "--name-only", parent, head).splitlines() == paths
+                  git("update-ref", "refs/remotes/origin/dev", parent)
+                  dest = out / str(component)
+                  dest.mkdir()
+                  controls=[]
+                  if component in ('admission-gate-authority','admission-cli-root-sources'):
+                      controls.append(('gate',["mise","-C","Meta/current-admission","exec","http:trureturing-admission","--","/usr/bin/env","-C",os.getcwd(),"trureturing-admission","gate-authority","--check"],{},'GATE_AUTHORITY_CHECK roots=6'))
+                  if component=='capability-lock-retirement':
+                      for choice in ['capability-proof','banned-api-proof']:
+                          controls.append((choice,['make','compile-proof','PROOF='+choice],{},'EXPECTED_DIAGNOSTIC '))
+                  if component=='scoped-report-wrapper-retirement':
+                      targets='D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena'
+                      for mode,extra in [('normal',{}),('protected',{'STRATALINT_REPORT_FACT_SELECTION':'current'}),('explicit-driver',{'STRATALINT_REPORT_FACT_SELECTION':'current','STRATALINT_SCOPED_REPORT_DRIVER':'selected'})]:
+                          controls.append((mode,['make','-n','lean-report-scoped','LEAN_TARGETS='+targets],extra,'mise -C Meta/scoped-report-workspace'))
+                  for name,args,env,match in controls:
+                      called=subprocess.run(args,env=os.environ|env,capture_output=True,timeout=1200)
+                      for stream in ('stdout','stderr'):
+                          (dest/('caller-'+name+'.'+stream)).write_bytes(getattr(called,stream))
+                      assert called.returncode==0 and match in called.stdout.decode(),(name,called.returncode,called.stderr[-500:])
+                      if name in ('normal','protected','explicit-driver'):
+                          assert not any(l.lstrip().startswith(b'tools/scripts/report/lean-report-scoped.sh --targets ') for l in called.stdout.splitlines())
+                  results = {}
+                  findings = {}
+                  for name, argv in [("direct", ["make", "filemap-conform"]), ("registered", ["make", "ci-unit", "UNIT=filemap"])]:
+                      attempt = subprocess.run(argv, capture_output=True, timeout=3600)
+                      values = {"argv": argv, "exit": attempt.returncode}
+                      results[name] = values
+                      for stream in ("stdout", "stderr"):
+                          content = getattr(attempt, stream)
+                          (dest / (name + "." + stream)).write_bytes(content)
+                          values[stream] = hashlib.sha256(content).hexdigest()
+                      (dest / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+                      lines = (attempt.stdout + b"\n" + attempt.stderr).decode().splitlines()
+                      assert not any(line.startswith("INFRASTRUCTURE_FAILURE ") for line in lines), (component, name)
+                      findings[name] = {line for line in lines if line.startswith("FILEMAP-")}
+                      assert attempt.returncode == 2 and findings[name], (component, name, attempt.returncode)
+                  assert findings["direct"] == findings["registered"]
+                  actual = findings["direct"]
+                  prefix = "FILEMAP-PATTERN-EMPTY "
+                  expected = {prefix + p + ": non-run-local FILEMAP pattern matches no tracked repository path" for p in patterns}
+                  if previous is None:
+                      assert actual == expected, (len(actual), len(expected), sorted(actual ^ expected)[:3])
+                  else:
+                      assert not actual - previous and previous - actual == expected, (component, sorted(actual - previous)[:3], sorted((previous - actual) ^ expected)[:3])
+                  assert not git("status", "--porcelain")
+                  (dest / "confirmed.json").write_text(json.dumps(dict(head=head, parent=parent, tree=tree, count=len(actual)), indent=2))
+                  print(component, head, len(actual), flush=True)
+                  previous = actual
+
+          run([['6', '84489fd6ebee3651678df887d6f253a3c40a4346', 'c192e5e3f7523f6130238a5c4df87ac1db7fafef', '5e6afefd2174770447b720803e39cfddf33a52fb', ['tools/Makefile', 'tools/StrataLint.Cli/Admission/**/*.cs', 'tools/StrataLint.Cli/Commands/*.cs', 'tools/StrataLint.Cli/Commands/Ledger/**/*.cs', 'tools/StrataLint.Cli/Commands/Worktrees/**/*.cs', 'tools/StrataLint.Cli/Runtime/**/*.cs', 'tools/StrataLint.Cli/StrataLint.Cli.csproj', 'tools/StrataLint.Engine/Admission/**', 'tools/StrataLint.Engine/Coordinates/**', 'tools/StrataLint.Engine/Coverage/**', 'tools/StrataLint.Engine/Rules/Capacity/**', 'tools/StrataLint.Engine/Rules/RepositoryRules.RegManifest.cs', 'tools/StrataLint.Engine/Rules/RuleCatalog.Source.cs', 'tools/StrataLint.Engine/Runtime/**', 'tools/StrataLint.Engineering/*.cs', 'tools/StrataLint.Lean/**', 'tools/StrataLint.sln', 'tools/benchmarks/cgroup_launch.c', 'tools/benchmarks/request_cgroup.py', 'tools/benchmarks/scoped_report.py', 'tools/consumer/*.py', 'tools/lean-inspector/tests/native_workload.py', 'tools/lean-inspector/tests/packages/reg.py', 'tools/lean-inspector/tests/test_guarded_command.py', 'tools/lean-inspector/tests/test_input_discovery_batch.py', 'tools/lean-inspector/tests/test_native.py', 'tools/lean-inspector/tests/test_native_interface.py', 'tools/lean-inspector/tests/test_native_invalidation.py', 'tools/lean-inspector/tests/test_native_packaging.py', 'tools/lean-inspector/tests/test_native_publication.py', 'tools/lean-inspector/tests/test_native_records.py', 'tools/lean-inspector/tests/test_native_recovery.py', 'tools/lean-inspector/tests/test_native_reuse.py', 'tools/lean-inspector/tests/test_native_support.py', 'tools/lean-inspector/tests/test_reuse.py', 'tools/lean-inspector/tests/test_streaming.py', 'tools/lean-inspector/tests/test_typed_capacity.py', 'tools/scripts/**/*.c', 'tools/scripts/**/*.lean', 'tools/scripts/**/*.metal', 'tools/scripts/agent/*/**/*.py', 'tools/scripts/agent/await.sh', 'tools/scripts/agent/batch_pr.sh', 'tools/scripts/agent/bindonly-probe.sh', 'tools/scripts/agent/clean-runlocal.sh', 'tools/scripts/agent/collect_lane.sh', 'tools/scripts/agent/gen-judge-surface-git-options.py', 'tools/scripts/agent/gpu5040/README.md', 'tools/scripts/agent/header-check.sh', 'tools/scripts/agent/inflight_mods.sh', 'tools/scripts/agent/integration-mirror.sh', 'tools/scripts/agent/land.sh', 'tools/scripts/agent/lean-exclusive.sh', 'tools/scripts/agent/merge-gate.sh', 'tools/scripts/agent/oom-guard.sh', 'tools/scripts/agent/openproblem/briefgen/common.sh', 'tools/scripts/agent/openproblem/briefgen/stageb_prep.sh', 'tools/scripts/agent/openproblem/chains/from-mirror.sh', 'tools/scripts/agent/openproblem/chains/postb-reviews.sh', 'tools/scripts/agent/openproblem/chains/prep-and-chain.sh', 'tools/scripts/agent/openproblem/chains/rework.sh', 'tools/scripts/agent/openproblem/chains/stagea.sh', 'tools/scripts/agent/openproblem/lane.sh', 'tools/scripts/agent/openproblem/op-file-pull.sh', 'tools/scripts/agent/openproblem/op-file-push.sh', 'tools/scripts/agent/openproblem/op-governance-pr.sh', 'tools/scripts/agent/openproblem/op-land-amend.sh', 'tools/scripts/agent/openproblem/op-land.sh', 'tools/scripts/agent/openproblem/op-require-base.sh', 'tools/scripts/agent/openproblem/op-resume-seat.sh', 'tools/scripts/agent/openproblem/op-seat-run.sh', 'tools/scripts/agent/openproblem/op-sync-dev.sh', 'tools/scripts/agent/openproblem/pipeline/common.sh', 'tools/scripts/agent/openproblem/pipeline/gptpro-queue.sh', 'tools/scripts/agent/openproblem/pipeline/gptpro-search.sh', 'tools/scripts/agent/openproblem/pipeline/land-watch.sh', 'tools/scripts/agent/openproblem/pipeline/land.sh', 'tools/scripts/agent/openproblem/pipeline/main-warm.sh', 'tools/scripts/agent/openproblem/pipeline/migrate-chain.sh', 'tools/scripts/agent/openproblem/pipeline/prep-lane-tree.sh', 'tools/scripts/agent/openproblem/pipeline/probe-queue.sh', 'tools/scripts/agent/openproblem/pipeline/refresh-if-stale.sh', 'tools/scripts/agent/openproblem/pipeline/resume-after-restart.sh', 'tools/scripts/agent/openproblem/pipeline/seat-wait.sh', 'tools/scripts/agent/openproblem/pipeline/selftest.sh', 'tools/scripts/agent/openproblem/pipeline/supervisor.sh', 'tools/scripts/agent/openproblem/pipeline/sweep-ghost-flights.sh', 'tools/scripts/agent/openproblem/pipeline/watch-jobs.sh', 'tools/scripts/agent/openproblem/templates/*.md', 'tools/scripts/agent/openproblem/templates/blocks/*.md', 'tools/scripts/agent/prime_slab_cpu.py', 'tools/scripts/agent/prime_slab_search.py', 'tools/scripts/agent/prime_slabs/CPU.md', 'tools/scripts/agent/scan-template-check.py', 'tools/scripts/agent/seat/dispatch.sh', 'tools/scripts/agent/seat/sshx-runner-lib.sh', 'tools/scripts/agent/test_prime_slab_search.py', 'tools/scripts/agent/test_xi_quantization.py', 'tools/scripts/agent/xi_quantization.py', 'tools/scripts/clean-lanes.sh', 'tools/scripts/compiled-judge-test.sh', 'tools/scripts/dotnet-build.sh', 'tools/scripts/dotnet-test.sh', 'tools/scripts/host-cleanup.py', 'tools/scripts/lean-fork-contribute/assets/*', 'tools/scripts/lean-fork-contribute/scripts/*.py', 'tools/scripts/lean-report-pair.sh', 'tools/scripts/lib/maintenance-log-lib.sh', 'tools/scripts/local-harness-gate.sh', 'tools/scripts/report/lean-report-input.sh', 'tools/scripts/report/packages.lock.json', 'tools/scripts/report/report-consumer.sh', 'tools/scripts/report/runner-diagnostics.py', 'tools/scripts/scribe-release.sh', 'tools/scripts/scribe.sh', 'tools/scripts/stratalint-selftest.sh', 'tools/scripts/update-renderer-contract.sh', 'tools/scripts/workflow/ci_checks.py', 'tools/scripts/workflow/ci_compute.py', 'tools/scripts/workflow/ci_contract.py', 'tools/scripts/workflow/ci_detect.py', 'tools/scripts/workflow/ci_pr_lean.py', 'tools/scripts/workflow/elan-cache-inventory.sh', 'tools/scripts/workflow/install-lean-toolchain.sh', 'tools/scripts/workflow/judge-lean-producer.sh', 'tools/scripts/workflow/playbook-workflows.sh', 'tools/scripts/workflow/scribe-content-checks.sh', 'tools/scripts/workflow/scribe-scope-paths.sh', 'tools/scripts/worktree-init.sh', 'tools/scripts/worktree/lean_ci_cache_scope.py', 'tools/scripts/worktree/lean_pr_cache.py', 'tools/scripts/worktree/worktree_agent_state.py', 'tools/scripts/worktree/worktree_maintenance.py', 'tools/scripts/worktree/worktree_pool.py', 'tools/scripts/worktree/worktree_preservation.py', 'tools/scripts/worktree/worktree_protocol.py', 'tools/scripts/worktree/worktree_publication.py'], ['.github/actions/lean-cache-produce/action.yml', '.github/workflows/ci-publication-verify.yml', 'Meta/FILEMAP.toml']], ['7', '6451c029717f2e94be482c37f6ff42d47db71acb', '84489fd6ebee3651678df887d6f253a3c40a4346', '4ecc229c90b1332b9b3fe0c79f37f6f7fb4863f4', ['tools/scripts/report/runner-diagnostics.py', 'tools/scripts/workflow/install-lean-toolchain.sh', 'tools/scripts/worktree/lean_pr_cache.py'], ['.github/actions/lean-cache-shards/run.mjs', 'Meta/FILEMAP.toml', 'Meta/actions-shard-identity/mise.toml', 'Meta/actions-shard-restore/mise.toml', 'Meta/filemap-producer/mise.toml']], ['8', 'b95d765448ee2c5fd00000ad63fd0be401d8c4f3', '6451c029717f2e94be482c37f6ff42d47db71acb', '3c5d761e8bb55dfafd87df94d859499b9fb45898', ['tools/benchmarks/cgroup_launch.c', 'tools/benchmarks/request_cgroup.py', 'tools/benchmarks/scoped_report.py'], ['.github/workflows/ci-scoped-report-benchmark.yml', 'Meta/FILEMAP.toml', 'Meta/benchmark-reference-seed/mise.toml']], ['9', 'c0483ff97d1caab17f344a358cce7afae166be0d', 'b95d765448ee2c5fd00000ad63fd0be401d8c4f3', 'ddef2769f813cadad7110497de56b5bc4ac69eef', ['tools/consumer/*.py', 'tools/scripts/compiled-judge-test.sh', 'tools/scripts/dotnet-build.sh', 'tools/scripts/dotnet-test.sh', 'tools/scripts/scribe.sh', 'tools/scripts/stratalint-selftest.sh'], ['Meta/FILEMAP.toml', 'docs/CONTRIBUTING.md', 'docs/develop/spec/golden-ledger-repo-spec.md']], ['10', '382086887c49a2254ee57209cbe0b1bd829c3479', 'c0483ff97d1caab17f344a358cce7afae166be0d', '673c119d2d739fe292d7802c5acc4a81726efc67', ['tools/scripts/workflow/elan-cache-inventory.sh', 'tools/scripts/workflow/playbook-workflows.sh', 'tools/scripts/workflow/scribe-content-checks.sh', 'tools/scripts/workflow/scribe-scope-paths.sh', 'tools/scripts/worktree/lean_ci_cache_scope.py', 'tools/scripts/worktree/worktree_publication.py'], ['Meta/FILEMAP.toml']], ['11', 'b624f3a81724b06cccd0c3c4c34dc254d9929886', '382086887c49a2254ee57209cbe0b1bd829c3479', 'efd923a2973372e4143dc54a8f837f36b5ad86d4', ['tools/lean-inspector/tests/native_workload.py', 'tools/lean-inspector/tests/packages/reg.py', 'tools/lean-inspector/tests/test_guarded_command.py', 'tools/lean-inspector/tests/test_input_discovery_batch.py', 'tools/lean-inspector/tests/test_native.py', 'tools/lean-inspector/tests/test_native_interface.py', 'tools/lean-inspector/tests/test_native_invalidation.py', 'tools/lean-inspector/tests/test_native_packaging.py', 'tools/lean-inspector/tests/test_native_publication.py', 'tools/lean-inspector/tests/test_native_records.py', 'tools/lean-inspector/tests/test_native_recovery.py', 'tools/lean-inspector/tests/test_native_reuse.py', 'tools/lean-inspector/tests/test_native_support.py', 'tools/lean-inspector/tests/test_reuse.py', 'tools/lean-inspector/tests/test_streaming.py', 'tools/lean-inspector/tests/test_typed_capacity.py'], ['Meta/FILEMAP.toml']], ['12', '93168a686bed192a86a920c671844c61b6dfe3b2', 'b624f3a81724b06cccd0c3c4c34dc254d9929886', '6c7c3afa64b77f0d32910ac5e86c1131667a93a2', ['tools/scripts/lean-report-pair.sh', 'tools/scripts/report/lean-report-input.sh', 'tools/scripts/report/packages.lock.json', 'tools/scripts/report/report-consumer.sh'], ['Meta/FILEMAP.toml']], ['13', 'd414e68a97e34dabccf18babf930c61d41337134', '93168a686bed192a86a920c671844c61b6dfe3b2', 'ad258828e402c7a91577e1a39981bf01ed86bf62', ['tools/scripts/lean-fork-contribute/assets/*', 'tools/scripts/lean-fork-contribute/scripts/*.py'], ['Meta/FILEMAP.toml']]])
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: registered-filemap-profiles-macos-26
+          path: ${{ runner.temp }}/filemap-original
           if-no-files-found: error
