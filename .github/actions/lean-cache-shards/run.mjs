@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
-import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -841,42 +841,14 @@ async function runModuleCache() {
       const lane = process.env.MODULE_LANE;
       if (!/^(0|[1-9][0-9]*)$/.test(lane)) throw new Error('invalid module lane');
       args = ['worker', '--plan', plan, '--lane', lane, '--output', join(temp, 'module-worker')];
-    } else if (operation === 'module-stage') {
-      args = ['finish', '--stage-only', '--plan', plan, '--output', join(temp, 'module-index.json')];
     } else {
-      args = ['promote', '--kind', kind, '--version', process.env.INPUT_VERSION];
+      args = ['finish', '--stage-only', '--plan', plan, '--output', join(temp, 'module-index.json')];
     }
   }
   try {
-    const reportPromotion = operation === 'module-promote' && kind === 'compiler';
-    const output = execFileSync('python3', ['-B', tool, ...args], {
-      stdio: reportPromotion ? ['inherit', 'pipe', 'inherit'] : 'inherit',
-      env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+    execFileSync('python3', ['-B', tool, ...args], {
+      stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
     });
-    if (reportPromotion) {
-      process.stdout.write(output);
-      let result;
-      try {
-        result = JSON.parse(output.toString().trim().split('\n').at(-1));
-      } catch {
-        console.warn('No compiler promotion status was reported.');
-        return;
-      }
-      if (result?.version !== process.env.INPUT_VERSION || !['published', 'superseded'].includes(result.status)) {
-        console.warn('Unrecognized compiler promotion status.');
-        return;
-      }
-      const message = result.status === 'published' ? 'Compiler cache release published and verified (100%).'
-        : 'A newer compiler cache release superseded this version.';
-      console.log(message);
-      if (process.env.GITHUB_STEP_SUMMARY) {
-        try {
-          await appendFile(process.env.GITHUB_STEP_SUMMARY, message + '\n');
-        } catch (error) {
-          console.warn('Could not write the compiler cache job summary:', error.message);
-        }
-      }
-    }
   } catch (error) {
     if (operation !== 'restore-published' || error.status !== 3 || process.env.INPUT_VERSION) throw error;
     console.log('No published module cache yet. Continuing with the local Lean build.');
@@ -1094,7 +1066,21 @@ async function main() {
     return;
   }
   if (['compiler-coordinate-prepare', 'compiler-coordinate', 'compiler-assigned'].includes(operation)) return runCompilerDispatch();
-  if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published'].includes(operation)) return runModuleCache();
+  if (operation === 'module-promote') {
+    const profile = resolve(actionPath, '../../../Meta/module-promotion');
+    const publisher = ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+      '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication'];
+    const compiler = process.env.INPUT_KIND === 'compiler';
+    const result = execFileSync('mise', [...publisher, 'promote-module-index',
+      process.env.INPUT_KIND, process.env.INPUT_VERSION], { stdio: compiler ? ['inherit', 'pipe', 'inherit'] : 'inherit' });
+    if (compiler) {
+      execFileSync('mise', [...publisher, 'module-result', operation, '0'], {
+        input: result, stdio: ['pipe', 'inherit', 'inherit'],
+      });
+    }
+    return;
+  }
+  if (['module-plan', 'module-worker', 'module-stage', 'restore-published'].includes(operation)) return runModuleCache();
   if (['compiler-cache-list', 'compiler-cache-lookup', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
     return compilerCheckpoint(...process.argv.slice(3));
   }

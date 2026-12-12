@@ -797,4 +797,10 @@ export CauchyCornerThinCorrection (cauchy_input_moments)
 
 end Moments
 
+namespace Rows
+
+export CauchyCornerThinCorrection (actual_rows_traceNorm_sq)
+
+end Rows
+
 end D5.S3.Analytic.Fourier.CauchyCornerThinCorrection
