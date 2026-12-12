@@ -25,5 +25,8 @@ internal sealed class ReflectionIdealDescentDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The native nilpotence argument and unique fixed lift are paired with literal opposite-prime Fermat digits. The interpretation as a genus Frobenius and the ambiguous-class norm index are written number-field arguments."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-degree-twenty-five-actual-norm-data"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.HigherAntiNorm.sqrt89_degree25_data"),
                 H("The literal square-root-89 data opens a degree-25 anti layer"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The exact norm, square-root lift, principal logarithmic coordinate and wild depth are native. Identifying the degree-25 p-class group and integral unit norm uses the written anti-ray and cyclotomic companion proof."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The exact norm, square-root lift, principal logarithmic coordinate and wild depth are native. Identifying the degree-25 p-class group and integral unit norm uses the written anti-ray and cyclotomic companion proof."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("wss-golden-trace-one-opposite-digit"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionIdealDescent.TraceDefect.trace_one_opposite"),
+                H("Trace-one prime generators have an exact opposite Fermat digit"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The nilpotent quadratic-root correction is native over the residue ring. The golden-prime attachment, class tower termination and equivalent rational Fermat comparator are written; this gives no exceptional prime."))), DescribeRole.Theorem))));
 }

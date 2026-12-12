@@ -6,6 +6,8 @@
    utility: none
    digest: One first-jet-zero reflection candidate computes the golden norm exponent. -/
 import Mathlib.Algebra.Module.LinearMap.Basic
+import Mathlib.Algebra.CharP.Lemmas
+import Lean.Elab.Tactic.Omega
 import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Data.Int.GCD
 import Mathlib.Data.Nat.Prime.Defs
@@ -583,3 +585,88 @@ theorem sqrt89_inert_three : ∀ x:ZMod 3, x^2-x-22≠0 := by decide
 #print axioms sqrt89_fundamental_bound
 #print axioms sqrt89_inert_three
 end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.HigherAntiNorm
+
+namespace D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.TraceDefect
+
+theorem firstOrderPower {R : Type*} [CommRing R] (a z : R) (hz : z*z=0) (n : ℕ) :
+    (a+z)^(n+1)=a^(n+1)+(n+1:R)*a^n*z := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ (a+z),ih,Nat.cast_succ,pow_succ a (n+1),pow_succ a n]
+    have hh : ((↑n:R)+1)*a^n*z*z=0 := by rw [mul_assoc _ z z,hz,mul_zero]
+    linear_combination (norm := ring) hh
+
+/-- The first-order opposite-root correction from literal trace and norm.
+No choice of p-adic root lift occurs in the resulting formula. -/
+theorem opposite_power {R : Type*} [CommRing R] (T u v m : R) (hT : u+v=T)
+    (hN : u*v=m) (hv:v*v=0) (n : ℕ) :
+    u^(n+2)=T^(n+2)-(n+2:R)*T^n*m := by
+  have hx : u=T+(-v) := by rw [← hT]; ring
+  have hh : (-v)*(-v)=0 := by rw [neg_mul_neg,hv]
+  have hpow := firstOrderPower T (-v) hh (n+1)
+  have hm : T*v=m := by rw [← hT,add_mul,hv,add_zero,hN]
+  calc
+    _ = T^(n+2)+(n+2:R)*T^(n+1)*(-v) := by rw [hx]; simp only [Nat.cast_add, Nat.cast_one] at hpow; linear_combination (norm := ring) hpow
+    _ = _ := by rw [pow_succ]; linear_combination (norm := ring) (-(n+2:R)*T^n)*hm
+
+theorem local_unit_power_trace (p : ℕ) (hp : 3≤p) (T u v s : ZMod (p^2))
+    (hT : u+v=T) (hN : u*v=s*(p:ZMod (p^2))) (hv : v*v=0) :
+    u^(p-1)=T^(p-1)+(p:ZMod (p^2))*T^(p-3)*s := by
+  let P := (p : ZMod (p^2))
+  have hp0 : P^2=0 := (Nat.cast_pow p 2).symm.trans (ZMod.natCast_self _)
+  have he : p-3+2=p-1 := by omega
+  have ht := opposite_power T u v _ hT hN hv (p-3)
+  rw [he] at ht
+  have hh : (↑(p-3):ZMod (p^2)) + 2 = P-1 := by
+    have H : (p-3)+(2+1)=p := by omega
+    have H' : (↑(p-3):ZMod (p^2)) + (2+1) = P := by
+      simpa only [Nat.cast_add,Nat.cast_ofNat,Nat.cast_one] using congrArg (fun a:ℕ => (a:ZMod (p^2))) H
+    linear_combination (norm := ring) H'
+  rw [hh] at ht
+  change _ = T^(p-1)- (P-1)*T^(p-3)*(s*P) at ht
+  rw [ht]
+  linear_combination (norm := ring) (-T^(p-3)*s)*hp0
+
+/-- Trace one makes the opposite Fermat quotient exactly the norm sign. -/
+theorem trace_one_opposite (p : ℕ) (hp : 3≤p) (u v s : ZMod (p^2))
+    (hT : u+v=1) (hN : u*v=s*(p:ZMod (p^2))) (hv:v*v=0) :
+    u^(p-1)=1+(p:ZMod (p^2))*s := by
+  rw [local_unit_power_trace p hp 1 u v s hT hN hv]
+  simp
+
+/-- The digit in a first-order principal-unit value is canonical modulo p. -/
+theorem canonical_digit (p : ℕ) (hp : 0<p) (x y : ℤ)
+    (h : (1 : ZMod (p^2)) + (p:ZMod (p^2))*(x:ZMod (p^2)) =
+         1 + (p:ZMod (p^2))*(y:ZMod (p^2))) :
+    (x : ZMod p) = (y : ZMod p) := by
+  have h' : ((↑((p:ℤ)*(x-y))) : ZMod (p^2))=0 := by
+    push_cast
+    linear_combination (norm := ring) h
+  have hd := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h'
+  have hd' : (p:ℤ)*(p:ℤ) ∣ (p:ℤ)*(x-y) := by simpa [pow_two] using hd
+  have hpn : (p:ℤ)≠0 := by exact_mod_cast (Nat.ne_of_gt hp)
+  have hf := (ZMod.intCast_zmod_eq_zero_iff_dvd (x-y) p).mpr
+    ((Int.mul_dvd_mul_iff_left hpn).mp hd')
+  push_cast at hf
+  exact sub_eq_zero.mp hf
+
+/-- Actual lifted Fermat residues, not independent readout parameters,
+give the trace correction as an equality of canonical mod-p digits. -/
+theorem canonical_fermat_trace (p : ℕ) (hp : 3≤p) (T s a b : ℤ)
+    (u v : ZMod (p^2)) (hT : u+v=(T:ZMod (p^2)))
+    (hN : u*v=(s:ZMod (p^2))*(p:ZMod (p^2))) (hv : v*v=0)
+    (ha : u^(p-1) = 1 + (p:ZMod (p^2))*(a:ZMod (p^2)))
+    (hb : (T:ZMod (p^2))^(p-1) = 1 + (p:ZMod (p^2))*(b:ZMod (p^2))) :
+    (a : ZMod p) = (↑(b + s*T^(p-3)) : ZMod p) := by
+  apply canonical_digit p (by omega) a (b+s*T^(p-3))
+  rw [← ha, local_unit_power_trace p hp _ u v _ hT hN hv, hb]
+  push_cast
+  ring
+
+#print axioms canonical_fermat_trace
+#print axioms canonical_digit
+#print axioms firstOrderPower
+#print axioms local_unit_power_trace
+#print axioms trace_one_opposite
+end D5.S3.Arith.CyclotomicFields.ReflectionIdealDescent.TraceDefect
