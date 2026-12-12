@@ -29,3 +29,15 @@ The two other cosets are the sheets. The relation of having no common occupied n
 ## Falsifier
 
 An induced copy of the bipartite Kneser graph in any admissible order-thirty, degree-six abelian Cayley host would contradict the exclusion. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.lean)
+
+## Evidence
+
+The Lean theorem `result` proves that the bipartite double cover of $KG(5,2)$ has no induced embedding into any additive Cayley graph on a finite abelian group of order thirty whose connection set has six elements, omits zero and is closed under negation. The proof uses the equitable complement and finite-field Fourier separation, with kernel-checked finite arithmetic for the residue identities. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.lean) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.md)
+
+## Triage
+
+This settles the structural exclusion of the tight pair $(30,6)$ in Problem 2. The host quantifier includes all finite abelian groups of order thirty, without an extra connectedness assumption. The identification with the paper's Desargues graph uses Proposition 4.11. Degree five at order thirty, the order-thirty-one candidates, and the other requests in Problem 2 remain outside this result's scope. [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11) · [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2)
+
+## ASSUMED-UNVERIFIED
+
+Historical priority beyond the literature checked in the preregistration remains unverified. [Issue #43559](https://github.com/the-omega-institute/trureturing/issues/43559)

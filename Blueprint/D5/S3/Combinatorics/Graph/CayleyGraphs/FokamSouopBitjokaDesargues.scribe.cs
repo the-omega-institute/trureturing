@@ -14,6 +14,12 @@ internal sealed class FokamSouopBitjokaDesarguesDocument : IScribeDocumentDefini
         "Tight degree counting and Fourier separation exclude the Desargues graph at order 30 and degree six.",
         H("Structural exclusion of the tight Desargues candidate"),
         Blocks(
+            Describe.Lean(DescribeId.Create("desargues-pair"),
+                DeclarationHandle.Create(Prefix + "Pair"), H("Two-element vertex labels"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Pair is the subtype of finite subsets of Fin 5 with cardinality two. "
+                    + "These subsets label the vertices on each sheet of the bipartite Kneser graph."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("desargues-graph"),
                 DeclarationHandle.Create(Prefix + "desargues"), H("Desargues graph"),
                 StatementSource.FromAuthor(Disp(Seq(F.Id("D"), Sp, Eq, Sp,
