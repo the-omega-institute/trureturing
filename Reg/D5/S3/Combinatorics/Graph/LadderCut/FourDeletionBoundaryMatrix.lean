@@ -14,7 +14,7 @@ for the public helpers:
   `orderedTriangleEval_swap`, `orderedTriangleEval_cycle`,
   `boundary_generator_enumerated`, `eraseFace_orderEmb`, `face_eq_quadruple`,
   and `linearMap_eq_of_faceGenerators`.
-* `FourDeletionCocycle`: `normalizingEdge_diag` and `normalizingEdge_anti`.
+* `FourDeletionCocyclePrism`: `normalizingEdge_diag` and `normalizingEdge_anti`.
 
 These helpers need source selections and full-law evidence in their respective
 Reg mirrors. The registrations below concern the two matrix-entry theorems. -/
