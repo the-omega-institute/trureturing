@@ -365,5 +365,161 @@ private def outerAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   familyRecord := none
   options := #[]
 
+private def observeSquaredOverlap (p : Params.{u}) (y : p.1) : ℝ :=
+  letI := p.2.1
+  letI := p.2.2.1
+  ⟪p.2.2.2, y⟫ ^ 2
+
+private def overlapActual : Realization arcSignature.{u} :=
+  realize arcSignature (fun _ => observeSquaredOverlap) (fun e => nomatch e)
+
+private abbrev overlapArena : Arena where
+  signature := arcSignature.{u}
+  Law R := ∀ {V : Type u} [group : NormedAddCommGroup V] [space : InnerProductSpace ℝ V]
+    {x y : V}, ‖x‖ = 1 → ‖y‖ = 1 →
+    defect (projectiveAngle x y) = 1 - R.readout () ⟨V, group, space, x⟩ y
+
+private theorem overlapZeroFails : ¬ overlapArena.{u}.Law zeroReadout := by
+  intro law
+  have h := law (norm_basis.{u} 0) (norm_basis 0)
+  change defect (projectiveAngle (basis.{u} 0) (basis 0)) = 1 - 0 at h
+  have hself : projectiveAngle (basis.{u} 0) (basis 0) = 0 := by
+    simpa only [q_zero] using angle_self.{u} 0
+  rw [hself] at h
+  norm_num [defect] at h
+
+private theorem observesSquaredOverlap : ObservationalDependence arcSignature.{u} overlapActual := by
+  intro _
+  refine ⟨⟨Sample.{u}, inferInstance, inferInstance, basis 0⟩, basis 0, basis 1, ?_⟩
+  change ⟪basis.{u} 0, basis 0⟫ ^ 2 ≠ ⟪basis.{u} 0, basis 1⟫ ^ 2
+  rw [real_inner_self_eq_norm_sq, norm_basis, inner_basis (by decide : (0 : Fin 3) ≠ 1)]
+  norm_num
+
+private def overlapEvidence :
+    Registration overlapArena.{u} (type_of% @defect_projectiveAngle.{u}) where
+  actual := overlapActual
+  bridge := Iff.rfl
+  variation := ⟨@defect_projectiveAngle.{u}, zeroReadout, overlapZeroFails⟩
+  sensitivity := sensitivity overlapArena.Law overlapActual zeroReadout overlapZeroFails
+  dependence := observesSquaredOverlap
+
+private def overlapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@defect_projectiveAngle.{u}) (Realization arcSignature.{u}) Unit Unit where
+  unitName := `PositiveWeightComparison.defect_projectiveAngle.__information_unit
+  realizationName := ``overlapEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨overlapArena.{u}⟩
+  objectArena := .source ⟨overlapArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source overlapArena ⟨overlapEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize arcSignature.{u} (fun _ => observeSquaredOverlap) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.ProjectiveArc.PositiveWeightComparison
+    definition := none
+    coordinates := #[0, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev PinArcParams :=
+  Σ V : Type u, Σ group : NormedAddCommGroup V,
+    Σ _ : (letI := group; InnerProductSpace ℝ V), Σ _ : V, V
+
+private abbrev pinArcVectorSignature : Signature.{u+1,0,0,u,0} :=
+  signature PinArcParams.{u} (fun _ => ℝ) (fun p => p.1)
+
+private def observePinArcVector (p : PinArcParams.{u}) (s : ℝ) : p.1 :=
+  letI := p.2.1
+  letI := p.2.2.1
+  pinArc p.2.2.2.1 p.2.2.2.2 s
+
+private def pinArcVectorActual : Realization pinArcVectorSignature.{u} :=
+  realize pinArcVectorSignature (fun _ => observePinArcVector) (fun e => nomatch e)
+
+private def pinArcVectorZero : Realization pinArcVectorSignature.{u} :=
+  realize pinArcVectorSignature (fun _ p _ => letI := p.2.1; (0 : p.1))
+    (fun e => nomatch e)
+
+private abbrev pinArcNormArena : Arena where
+  signature := pinArcVectorSignature.{u}
+  Law R := ∀ {V : Type u} [group : NormedAddCommGroup V] [space : InnerProductSpace ℝ V]
+    {e f : V} (_ : ‖e‖ = 1) (_ : ‖f‖ = 1) (_ : ⟪e, f⟫ = 0) (s : ℝ),
+    ‖R.readout () ⟨V, group, space, e, f⟩ s‖ = 1
+
+private theorem pinArcVectorZeroFails : ¬ pinArcNormArena.{u}.Law pinArcVectorZero := by
+  intro law
+  have h := law (norm_basis.{u} 0) (norm_basis 1)
+    (inner_basis (by decide : (0 : Fin 3) ≠ 1)) 0
+  change ‖(0 : Sample.{u})‖ = 1 at h
+  simp at h
+
+private theorem pinArcVectorDepends :
+    ObservationalDependence pinArcVectorSignature.{u} pinArcVectorActual := by
+  intro _
+  refine ⟨⟨Sample.{u}, inferInstance, inferInstance, basis 0, basis 1⟩,
+    0, Real.pi / 2, ?_⟩
+  change q.{u} 0 ≠ q (Real.pi / 2)
+  rw [q_zero, q_half]
+  intro h
+  have hinner := congrArg (fun v => ⟪basis.{u} 0, v⟫) h
+  change ⟪basis.{u} 0, basis 0⟫ = ⟪basis.{u} 0, basis 1⟫ at hinner
+  rw [real_inner_self_eq_norm_sq, norm_basis, inner_basis (by decide : (0 : Fin 3) ≠ 1)] at hinner
+  norm_num at hinner
+
+private def pinArcNormEvidence :
+    Registration pinArcNormArena.{u} (type_of% @norm_pinArc.{u}) where
+  actual := pinArcVectorActual
+  bridge := Iff.rfl
+  variation := ⟨@norm_pinArc.{u}, pinArcVectorZero, pinArcVectorZeroFails⟩
+  sensitivity := sensitivity pinArcNormArena.Law pinArcVectorActual pinArcVectorZero pinArcVectorZeroFails
+  dependence := pinArcVectorDepends
+
+private def pinArcNormAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@norm_pinArc.{u}) (Realization pinArcVectorSignature.{u}) Unit Unit where
+  unitName := `PositiveWeightComparison.norm_pinArc.__information_unit
+  realizationName := ``pinArcNormEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨pinArcNormArena.{u}⟩
+  objectArena := .source ⟨pinArcNormArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source pinArcNormArena ⟨pinArcNormEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize pinArcVectorSignature.{u} (fun _ => observePinArcVector) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.ProjectiveArc.PositiveWeightComparison
+    definition := none
+    coordinates := #[0, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg"]
+      stateBinder := 8
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Geometry.UnitQuaternions.ProjectiveArc.PositiveWeightComparison
