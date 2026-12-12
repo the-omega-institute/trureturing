@@ -272,6 +272,95 @@ private theorem exists_ordered_edge {e : Finset (Vertex n)} (hc : e.card = 2) :
   · exact ⟨a, b, h, rfl⟩
   · exact ⟨b, a, h, Finset.pair_comm _ _⟩
 
+open scoped Sym2 in
+omit [NeZero n] in
+/-- The ordered first-step triangles are in bijection with the edges outside the tree.
+Each triangle's indexing edge is its unique longest edge in the tree metric. -/
+theorem fourDeletionTreeTriangle_card [LinearOrder (Vertex n)]
+    (T : SimpleGraph (Vertex n)) (hT : T.IsTree) :
+    Fintype.card (D5.S3.Geometry.FiniteSimplicialSingularHomology.Face
+      (fourDeletionTreeTriangleComplex T) 2) = (2 * n - 1).choose 2 := by
+  classical
+  let E := (⊤ : SimpleGraph (Vertex n)) \ T
+  let F := D5.S3.Geometry.FiniteSimplicialSingularHomology.Face
+    (fourDeletionTreeTriangleComplex T) 2
+  have index (f : F) : ∃ e : E.edgeSet, ∃ u v w,
+      fourDeletionVertexRank u < fourDeletionVertexRank v ∧ ¬ T.Adj u v ∧
+        fourDeletionTreeStep T u v w ∧ f.val = {u, v, w} ∧ e.val = s(u, v) := by
+    have hf : f.val.Nonempty ∧ (f.val.card ≤ 2 ∨ fourDeletionTreeTriangle T f.val) :=
+      f.property.1
+    obtain ⟨u, v, w, huv, hn, hw, he⟩ :=
+      hf.2.resolve_left (by rw [f.property.2]; decide)
+    have hne : u ≠ v := fun h => huv.ne (congrArg fourDeletionVertexRank h)
+    refine ⟨⟨s(u, v), ?_⟩, u, v, w, huv, hn, hw, he, rfl⟩
+    change u ≠ v ∧ ¬ T.Adj u v
+    exact ⟨hne, hn⟩
+  choose edge u v w huv hn hw hf he using index
+  have hpair (f : F) : (edge f).val.toFinset = {u f, v f} := by
+    rw [he f, Sym2.toFinset_mk_eq]
+  have hinj : Function.Injective edge := by
+    intro f g h
+    apply Subtype.ext
+    rw [hf f, hf g]
+    apply triangle_eq_of_index_eq T hT (huv f) (huv g) (hw f) (hw g)
+    rw [← hpair f, ← hpair g, h]
+  have hsurj : Function.Surjective edge := by
+    rintro ⟨e, hem⟩
+    have hc := E.card_toFinset_mem_edgeFinset
+      ⟨e, SimpleGraph.mem_edgeFinset.mpr hem⟩
+    obtain ⟨a, b, hab, habp⟩ := exists_ordered_edge hc
+    have heq : e = s(a, b) := by
+      apply Sym2.ext
+      intro x
+      rw [← Sym2.mem_toFinset, habp, ← Sym2.toFinset_mk_eq, Sym2.mem_toFinset]
+    have hnadj : ¬ T.Adj a b := by
+      rw [heq] at hem
+      exact (show a ≠ b ∧ ¬ T.Adj a b from hem).2
+    have hne : a ≠ b := fun h => hab.ne (congrArg fourDeletionVertexRank h)
+    obtain ⟨c, hstep, _⟩ := existsUnique_treeStep T hT hne
+    let f : F := ⟨{a, b, c}, ⟨by simp, Or.inr ⟨a, b, c, hab, hnadj, hstep, rfl⟩⟩,
+      treeStep_card T hab hnadj hstep⟩
+    have hchosen : ({u f, v f} : Finset (Vertex n)) ⊆ {a, b, c} := by
+      change _ ⊆ f.val
+      rw [hf f]
+      simp
+    have hp : ({a, b} : Finset (Vertex n)) ⊆ {u f, v f, w f} := by
+      rw [← hf f]
+      change ({a, b} : Finset (Vertex n)) ⊆ {a, b, c}
+      simp
+    have hcard : ({u f, v f} : Finset (Vertex n)).card = 2 := by
+      have hh : u f ≠ v f := fun h => (huv f).ne (congrArg fourDeletionVertexRank h)
+      simp [hh]
+    have hsame : ({u f, v f} : Finset (Vertex n)) = {a, b} := by
+      rcases triangle_edge_eq_or_shorter T hT hab hnadj hstep hcard hchosen with h | h
+      · exact h
+      rcases triangle_edge_eq_or_shorter T hT (huv f) (hn f) (hw f)
+        (by simp [hne]) hp with h' | h'
+      · exact h'.symm
+      · rw [treeDiameter_pair] at h h'
+        omega
+    refine ⟨f, Subtype.ext ?_⟩
+    apply Sym2.ext
+    intro x
+    rw [← Sym2.mem_toFinset, hpair f, hsame, ← habp, Sym2.mem_toFinset]
+  rw [Fintype.card_congr (Equiv.ofBijective edge ⟨hinj, hsurj⟩), SimpleGraph.card_edgeSet]
+  change ((⊤ : SimpleGraph (Vertex n)) \ T).edgeFinset.card = _
+  rw [SimpleGraph.edgeFinset_sdiff, Finset.card_sdiff_of_subset
+    (SimpleGraph.edgeFinset_mono le_top), SimpleGraph.card_edgeFinset_top_eq_card_choose_two,
+    show T.edgeFinset.card = Fintype.card (Vertex n) - 1 from by
+      have := hT.card_edgeFinset
+      omega]
+  have hv : Fintype.card (Vertex n) = 2 * n := by
+    simp [Vertex, Nat.mul_comm]
+  rw [hv]
+  have hnpos : 2 * n = (2 * n - 1) + 1 := by
+    have := hT.connected.nonempty
+    obtain ⟨x⟩ := this
+    have := x.1.isLt
+    omega
+  conv_lhs => arg 1; rw [hnpos, Nat.choose_succ_succ']
+  simp
+
 private abbrev treeTriangleFreePair (T : SimpleGraph (Vertex n)) (hT : T.IsTree)
     (remaining : Finset (Finset (Vertex n)))
     (hshort : ∀ e ∈ remaining, ∀ f : Finset (Vertex n), f.card = 2 →

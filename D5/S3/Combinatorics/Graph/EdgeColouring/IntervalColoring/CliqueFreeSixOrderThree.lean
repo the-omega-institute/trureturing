@@ -10,7 +10,7 @@
  admission_basis: open-problem-resolution
  Direct frozen dependencies:
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/CliqueFreeFourOdd
-   statement_id: sha256:1f38c7506345be68cd024d46a1ee73599c8addb80cc65c05fce9af672d9b129d
+   statement_id: sha256:80a97d530ed723b82562b251f7b6d87e839228dadde888b6f6a3c74d4518e874
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
    statement_id: sha256:58487ee5203a70926b2827aa43813876104d96feb8a5d42f148fd474498c3b8e
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts
@@ -37,6 +37,8 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Nat.Find
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.SplitIfs
 
 /-! The greatest span of a K₇-free interval edge coloring on 3g vertices.
@@ -94,7 +96,7 @@ private theorem Coloring.cliqueFree_seven_of_matching_card_le_three {n w : ℕ}
 
 end IntervalColoring
 
-/-! The upper bound on the span of a K₇-free interval edge coloring at order 3g.
+/-! The upper bound on the span of a K₇-free interval edge coloring at every order at least two.
 See Lin, arXiv:2612.05310v1, Theorem 10.2 and §11. -/
 
 set_option autoImplicit false
@@ -103,11 +105,11 @@ namespace IntervalColoring
 
 open scoped BigOperators
 
-private def nonzeroResidue (x : ℕ) : ℕ := if x % 3 = 0 then 0 else 1
+def nonzeroResidue (x : ℕ) : ℕ := if x % 3 = 0 then 0 else 1
 
 /-- If the step is nonzero modulo three, the two shifted positions cannot both
 be zero modulo three. Otherwise all three positions have the same residue. -/
-private theorem nonzeroResidue_diff (x b : ℕ) (hb : b ≤ x) :
+theorem nonzeroResidue_diff (x b : ℕ) (hb : b ≤ x) :
     2 * (nonzeroResidue x : ℤ) - (nonzeroResidue (x - b) : ℤ) -
       (nonzeroResidue (x + b) : ℤ) ≤ (nonzeroResidue b : ℤ) := by
   by_cases hbmod : b % 3 = 0
@@ -134,7 +136,7 @@ private theorem nonzeroResidue_diff (x b : ℕ) (hb : b ≤ x) :
       split_ifs <;> decide
 
 /-- For widths nonzero modulo three, the upper bound is two above a multiple of three. -/
-private theorem round_cut_capacity (b T : ℕ) (hT : 3 * T ≤ 5 * b ^ 2) :
+theorem round_cut_capacity (b T : ℕ) (hT : 3 * T ≤ 5 * b ^ 2) :
     3 * T + 2 * nonzeroResidue b ≤ 5 * b ^ 2 := by
   by_cases hb : b % 3 = 0
   · simpa [nonzeroResidue, hb] using hT
@@ -146,7 +148,7 @@ private theorem round_cut_capacity (b T : ℕ) (hT : 3 * T ≤ 5 * b ^ 2) :
     omega
 
 /-- The ordered pairs inside the cut inject into the edges of the induced graph. -/
-private theorem three_inside_card_le {n span : ℕ} (G : Coloring n span)
+theorem three_inside_card_le {n span : ℕ} (G : Coloring n span)
     (hG : G.toSimpleGraph.CliqueFree 7) (S : Finset (Vertex n)) (b : ℕ)
     (hS : S.card = 2 * b) : 3 * (inside S G.edges).card ≤ 5 * b ^ 2 := by
   classical
@@ -201,74 +203,157 @@ private theorem sixComparator_diff (n x b : ℕ) (hb : b ≤ x) :
       have hres := nonzeroResidue_diff x b hb
       omega
 
-private theorem span_le_of_six_cuts {n span : ℕ} {coord : Fin span → ℕ}
-    (hn : 3 ≤ n) (hdiv : 3 ∣ n) (hcoord : ∀ t, 1 ≤ coord t ∧ coord t < n)
+/-- Interior cuts admit a positive step with the rounded Turán capacity bound. -/
+private theorem exists_seven_cut_profile {n span : ℕ}
+    (G : Coloring n span) (hG : G.toSimpleGraph.CliqueFree 7) :
+    ∃ coord : Fin span → ℕ, (∀ t, 1 ≤ coord t ∧ coord t < n) ∧
+      ∀ x : ℕ, 0 < x → x < n →
+        ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
+          3 * (∑ t, weight x b (coord t)) + 2 * (nonzeroResidue b : ℤ) ≤ 5 * (b : ℤ) ^ 2 := by
+  obtain ⟨coord, width, hcoord, hcut⟩ := G.exists_actual_even_cut_profile
+  refine ⟨coord, hcoord, ?_⟩
+  intro x hx hxn
+  obtain ⟨hbl, hbr, hzero, S, hS, hweight⟩ := hcut x hxn.le
+  by_cases hb : width x = 0
+  · refine ⟨1, by decide, by omega, by omega, ?_⟩
+    have hsum : (∑ t, weight x 1 (coord t)) = 0 := by
+      apply Finset.sum_eq_zero
+      intro t _
+      have ht := hzero hb t
+      unfold weight
+      omega
+    rw [hsum]
+    decide
+  · refine ⟨width x, by omega, hbl, hbr, ?_⟩
+    have hcap : 3 * ((inside S G.edges).card : ℤ) + 2 * (nonzeroResidue (width x) : ℤ) ≤
+        5 * (width x : ℤ) ^ 2 := by
+      exact_mod_cast round_cut_capacity _ _ (three_inside_card_le G hG S (width x) hS)
+    omega
+
+private def upperComparator (n x : ℕ) : ℤ :=
+  sixComparator n x - 4 * (x : ℤ) * (nonzeroResidue n : ℤ)
+
+private theorem upperComparator_diff (n x b : ℕ) (hb : b ≤ x) :
+    2 * upperComparator n x - upperComparator n (x - b) - upperComparator n (x + b) ≤
+      (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ)) := by
+  calc
+    _ = 2 * sixComparator n x - sixComparator n (x - b) - sixComparator n (x + b) := by
+      unfold upperComparator
+      rw [Nat.cast_sub hb, Nat.cast_add]
+      ring
+    _ ≤ _ := sixComparator_diff n x b hb
+
+private theorem upper_span_le_of_cuts {n span : ℕ} {coord : Fin span → ℕ}
+    (hn : 2 ≤ n) (hcoord : ∀ t, 1 ≤ coord t ∧ coord t < n)
     (hstep : ∀ x : ℕ, 0 < x → x < n →
       ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
         3 * (∑ t, weight x b (coord t)) + 2 * (nonzeroResidue b : ℤ) ≤ 5 * (b : ℤ) ^ 2) :
-    3 * span + 9 ≤ 5 * n := by
+    3 * (n : ℤ) * (span : ℤ) ≤ (n : ℤ) * (5 * (n : ℤ) - 9) + 4 * (nonzeroResidue n : ℤ) := by
   classical
-  have hnmod : n % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hdiv
-  obtain ⟨hC0, hC1, hend⟩ := potential_endpoints (by omega : 2 ≤ n) hcoord
-  have compare : ∀ x : ℕ, x ≤ n → sixComparator n x ≤ normalized n 6 coord x := by
-    refine comparison_principle n (normalized n 6 coord) (sixComparator n) ?_ ?_ ?_
-    · simp [sixComparator, normalized, hC0, nonzeroResidue]
-    · simp [sixComparator, normalized, nonzeroResidue, hnmod]
+  obtain ⟨hC0, hC1, hend⟩ := potential_endpoints hn hcoord
+  let U := normalized n 6 coord
+  have hU0 : U 0 = 0 := by simp [U, normalized, hC0]
+  have hUn : U n = 0 := by simp [U, normalized]
+  have hV0 : upperComparator n 0 = 0 := by simp [upperComparator, sixComparator, nonzeroResidue]
+  have hVn : upperComparator n n = 0 := by simp [upperComparator, sixComparator]
+  have step (x : ℕ) (hx : 0 < x) (hxn : x < n) :
+      ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
+        (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ)) ≤
+          2 * U x - U (x - b) - U (x + b) := by
+    obtain ⟨b, hb, hbl, hbr, hweight⟩ := hstep x hx hxn
+    refine ⟨b, hb, hbl, hbr, ?_⟩
+    have hcoeff : 2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ) ≤
+        6 * (2 * (b : ℤ) ^ 2 - ∑ t, weight x b (coord t)) := by omega
+    dsimp only [U]
+    rw [normalized_diff n 6 coord x b hbl, mul_comm (6 : ℤ) (n : ℤ), mul_assoc]
+    exact Int.mul_le_mul_of_nonneg_left hcoeff (Int.natCast_nonneg n)
+  have compare : ∀ x : ℕ, x ≤ n → upperComparator n x ≤ U x := by
+    refine comparison_principle n U (upperComparator n) ?_ ?_ ?_
+    · rw [hV0, hU0]
+    · rw [hVn, hUn]
     · intro x hx hxn
-      obtain ⟨b, hb, hbl, hbr, hweight⟩ := hstep x hx hxn
-      have hcoeff : 2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ) ≤
-          6 * (2 * (b : ℤ) ^ 2 - ∑ t, weight x b (coord t)) := by omega
-      have hnorm : (n : ℤ) * (2 * (b : ℤ) ^ 2 + 4 * (nonzeroResidue b : ℤ)) ≤
-          2 * normalized n 6 coord x - normalized n 6 coord (x - b) -
-            normalized n 6 coord (x + b) := by
-        rw [normalized_diff n 6 coord x b hbl, mul_comm (6 : ℤ) (n : ℤ), mul_assoc]
-        exact Int.mul_le_mul_of_nonneg_left hcoeff (Int.natCast_nonneg n)
-      have hdiff := (sixComparator_diff n x b hbl).trans hnorm
+      obtain ⟨b, hb, hbl, hbr, hdiff⟩ := step x hx hxn
+      have hV := (upperComparator_diff n x b hbl).trans hdiff
       exact ⟨b, hb, hbl, hbr, by omega⟩
+  -- Use the original cut at the reflected position. Its neighbors swap sides.
+  have compareReflected : ∀ x : ℕ, x ≤ n → upperComparator n x ≤ U (n - x) := by
+    refine comparison_principle n (fun x => U (n - x)) (upperComparator n) ?_ ?_ ?_
+    · simpa only [Nat.sub_zero, hUn, hV0] using (le_refl (0 : ℤ))
+    · simpa only [Nat.sub_self, hU0, hVn] using (le_refl (0 : ℤ))
+    · intro x hx hxn
+      obtain ⟨b, hb, hbl, hbr, hdiff⟩ :=
+        step (n - x) (by omega) (by omega)
+      have hleft : b ≤ x := by omega
+      have hright : x + b ≤ n := by omega
+      have hl : n - (x - b) = (n - x) + b := by omega
+      have hr : n - (x + b) = (n - x) - b := by omega
+      have hV := (upperComparator_diff n x b hleft).trans hdiff
+      refine ⟨b, hb, hleft, hright, ?_⟩
+      rw [hl, hr]
+      omega
   have hres1 : nonzeroResidue 1 = 1 := by decide
-  have hreslast : nonzeroResidue (n - 1) = 1 := by
-    have hmod : (n - 1) % 3 ≠ 0 := by omega
-    exact ite_eq_right hmod
   have hcast : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := Nat.cast_sub (by omega)
-  have hends : (n : ℤ) * (2 * ((n : ℤ) + 3)) ≤
-      (n : ℤ) * (6 * (2 * (n : ℤ) - 2 - (span : ℤ))) := calc
-    _ = sixComparator n 1 + sixComparator n (n - 1) := by
-      simp only [sixComparator, hres1, hreslast, hcast, Nat.cast_one]
+  have hends :
+      2 * ((n : ℤ) * ((n : ℤ) + 3) - 4 * (nonzeroResidue n : ℤ)) ≤
+        (n : ℤ) * (6 * (2 * (n : ℤ) - 2 - (span : ℤ))) := calc
+    _ = upperComparator n 1 + upperComparator n 1 := by
+      simp only [upperComparator, sixComparator, hres1, Nat.cast_one]
       ring
-    _ ≤ normalized n 6 coord 1 + normalized n 6 coord (n - 1) :=
-      add_le_add (compare 1 (by omega)) (compare (n - 1) (by omega))
+    _ ≤ U 1 + U (n - 1) :=
+      add_le_add (compare 1 (by omega)) (compareReflected 1 (by omega))
     _ = _ := by
-      simp only [normalized, hC1, hcast, Nat.cast_one]
+      simp only [U, normalized, hC1, hcast, Nat.cast_one]
       rw [← hend]
       ring
-  have hn_pos : (0 : ℤ) < (n : ℤ) := by omega
-  have hspan := le_of_mul_le_mul_left hends hn_pos
+  ring_nf at hends ⊢
+  linarith only [hends]
+
+/-- The exact endpoint upper bound at every order of at least two. -/
+private theorem Coloring.span_le_seven_raw {n span : ℕ} (hn : 2 ≤ n)
+    (G : Coloring n span) (hG : G.toSimpleGraph.CliqueFree 7) :
+    3 * (n : ℤ) * (span : ℤ) ≤ (n : ℤ) * (5 * (n : ℤ) - 9) + 4 * (nonzeroResidue n : ℤ) := by
+  obtain ⟨coord, hcoord, hstep⟩ := exists_seven_cut_profile G hG
+  exact upper_span_le_of_cuts (coord := coord) hn hcoord hstep
+
+/-- The integral upper bounds, including the exceptional orders two and four. -/
+theorem Coloring.span_le_seven_all_orders {n span : ℕ} (hn : 2 ≤ n)
+    (G : Coloring n span) (hG : G.toSimpleGraph.CliqueFree 7) :
+    span ≤ if n = 2 then 1 else if n = 4 then 4 else (5 * n - 9) / 3 := by
+  have hraw := Coloring.span_le_seven_raw hn G hG
+  by_cases htwo : n = 2
+  · subst n
+    norm_num [nonzeroResidue] at hraw ⊢
+    omega
+  by_cases hfour : n = 4
+  · subst n
+    norm_num [nonzeroResidue] at hraw ⊢
+    omega
+  simp only [ite_eq_right htwo, ite_eq_right hfour]
+  have hsmall : (nonzeroResidue n : ℤ) ≤ 1 := by
+    unfold nonzeroResidue
+    split_ifs <;> decide
+  have hlarge : 5 ≤ n ∨ n = 3 := by omega
+  have hfactored : (n : ℤ) * (3 * (span : ℤ) + 9 - 5 * (n : ℤ)) ≤
+      4 * (nonzeroResidue n : ℤ) := by
+    ring_nf at hraw ⊢
+    linarith only [hraw]
+  have hspan : 3 * span + 9 ≤ 5 * n := by
+    rcases hlarge with hnlarge | rfl
+    · by_contra! h
+      have hgap : (1 : ℤ) ≤ 3 * (span : ℤ) + 9 - 5 * (n : ℤ) := by omega
+      have hmul := Int.mul_le_mul_of_nonneg_left hgap (Int.natCast_nonneg n)
+      rw [mul_one] at hmul
+      omega
+    · norm_num [nonzeroResidue] at hfactored
+      omega
   omega
 
 /-- A K₇-free interval edge coloring on `3 * g` vertices has span at most `5 * g - 3`. -/
 private theorem Coloring.span_le_of_cliqueFree_seven {g span : ℕ} (hg : 1 ≤ g)
     (G : Coloring (3 * g) span) (hG : G.toSimpleGraph.CliqueFree 7) :
     span ≤ 5 * g - 3 := by
-  obtain ⟨coord, width, hcoord, hcut⟩ := G.exists_actual_even_cut_profile
-  have hspan : 3 * span + 9 ≤ 5 * (3 * g) := by
-    refine span_le_of_six_cuts (n := 3 * g) (coord := coord) (by omega) ⟨g, rfl⟩ hcoord ?_
-    intro x hx hxn
-    obtain ⟨hbl, hbr, hzero, S, hS, hweight⟩ := hcut x hxn.le
-    by_cases hb : width x = 0
-    · refine ⟨1, by decide, by omega, by omega, ?_⟩
-      have hsum : (∑ t, weight x 1 (coord t)) = 0 := by
-        apply Finset.sum_eq_zero
-        intro t _
-        have ht := hzero hb t
-        unfold weight
-        omega
-      rw [hsum]
-      decide
-    · refine ⟨width x, by omega, hbl, hbr, ?_⟩
-      have hcap : 3 * ((inside S G.edges).card : ℤ) + 2 * (nonzeroResidue (width x) : ℤ) ≤
-          5 * (width x : ℤ) ^ 2 := by
-        exact_mod_cast round_cut_capacity _ _ (three_inside_card_le G hG S (width x) hS)
-      omega
+  have hspan := Coloring.span_le_seven_all_orders (by omega : 2 ≤ 3 * g) G hG
+  rw [if_neg (by omega : 3 * g ≠ 2), if_neg (by omega : 3 * g ≠ 4)] at hspan
   omega
 
 end IntervalColoring
