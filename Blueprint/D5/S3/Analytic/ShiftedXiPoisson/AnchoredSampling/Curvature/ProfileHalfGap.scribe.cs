@@ -25,7 +25,8 @@ internal sealed class ProfileHalfGapDocument : IScribeDocumentDefinition
                         + "There is a curve z with 0 < z(w) ≤ k and "
                         + "2z(w)⁴(Az(w)+D(z(w)−w)₊) = 3b. "
                         + "The value F_w(z(w)) is the scalar infimum. For every y > 0, "
-                        + "F_w(y)−F_w(z(w)) ≥ A(y−z(w))².")),
+                        + "F_w(y)−F_w(z(w)) ≥ A(y−z(w))². If y ≤ k, the bound improves "
+                        + "to 5A(y−z(w))².")),
                     Paragraph(Text(
                         "For w ≥ k the minimizer equals k. For w < k it lies "
                         + "strictly between max(0,w) and k. If w₁ ≤ w₂ then "
@@ -37,7 +38,8 @@ internal sealed class ProfileHalfGapDocument : IScribeDocumentDefinition
                         + "on nonnegative half-gaps. Its values at zero and k bracket 3b. "
                         + "Subtract the tangent expressions for the inverse cube and the "
                         + "squared positive part at the root to leave a nonnegative remainder "
-                        + "and the term A(y−z(w))².")),
+                        + "and the term A(y−z(w))². On (0,k], the pole remainder "
+                        + "contributes a further 4A(y−z(w))².")),
                     Paragraph(Text(
                         "For two roots in (0,k], the stationary pole 3b/z⁴ decreases "
                         + "by at least 8A times their separation. The linear term contributes "

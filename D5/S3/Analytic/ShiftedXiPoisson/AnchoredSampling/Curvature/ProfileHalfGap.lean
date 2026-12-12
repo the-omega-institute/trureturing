@@ -58,16 +58,41 @@ private theorem stationarity_exists {A b D w k : ℝ} (hb : 0 < b) (hD : 0 ≤ D
     linarith only [hb,hEq]
   exact ⟨z,⟨lt_of_le_of_ne hZ.1 hz0.symm,hZ.2⟩,hEq⟩
 
+private theorem inv_cube_remainder {b y z : ℝ} (hy : 0 < y) (hz : 0 < z) :
+    (b/y^3-b/z^3+(3*b/z^4)*(y-z)) * (y^3*z^4) =
+      b*(y-z)^2*(3*y^2+2*y*z+z^2) := by
+  field_simp [hy.ne',hz.ne']
+  ring
+
 private theorem inv_cube_tangent {b y z : ℝ} (hb : 0 ≤ b) (hy : 0 < y) (hz : 0 < z) :
     0 ≤ b/y^3-b/z^3+(3*b/z^4)*(y-z) := by
-  have hDen : 0 < y^3*z^4 := by positivity
-  apply nonneg_of_mul_nonneg_left _ hDen
-  have hEq : (b/y^3-b/z^3+(3*b/z^4)*(y-z)) * (y^3*z^4) =
-      b*(y-z)^2*(3*y^2+2*y*z+z^2) := by
-    field_simp [hy.ne',hz.ne']
-    ring
-  rw [hEq]
+  apply nonneg_of_mul_nonneg_left _ (show 0 < y^3*z^4 by positivity)
+  rw [inv_cube_remainder hy hz]
   positivity
+
+private theorem inv_cube_tangent_on_scale {A b k y z : ℝ} (hb : 0 < b)
+    (hy : 0 < y) (hz : 0 < z) (hyk : y ≤ k) (hzk : z ≤ k)
+    (hBal : 3*b = 2*A*k^5) :
+    4*A*(y-z)^2 ≤ b/y^3-b/z^3+(3*b/z^4)*(y-z) := by
+  have hk := hy.trans_le hyk
+  have hPow (i : ℕ) (hi : i ≤ 5) : y^i*z^(5-i) ≤ k^5 := by
+    calc
+      y^i*z^(5-i) ≤ k^i*k^(5-i) := mul_le_mul
+        (pow_le_pow_left₀ hy.le hyk _) (pow_le_pow_left₀ hz.le hzk _)
+        (pow_nonneg hz.le _) (pow_nonneg hk.le _)
+      _ = k^5 := by rw [← pow_add, Nat.add_sub_cancel' hi]
+  have h₁ := mul_le_mul_of_nonneg_right (hPow 1 (by decide)) (sq_nonneg y)
+  have h₂ := mul_le_mul_of_nonneg_right (hPow 2 (by decide)) (mul_nonneg hy.le hz.le)
+  have h₃ := mul_le_mul_of_nonneg_right (hPow 3 (by decide)) (sq_nonneg z)
+  norm_num at h₁ h₂ h₃
+  have hSum : 6*(y^3*z^4) ≤ k^5*(3*y^2+2*y*z+z^2) := by
+    linarith only [h₁,h₂,h₃]
+  have hMul := mul_le_mul_of_nonneg_right hSum (show 0 ≤ b*(y-z)^2 by positivity)
+  apply le_of_mul_le_mul_right _ (show 0 < k^5*(y^3*z^4) by positivity)
+  rw [mul_left_comm (b/y^3-b/z^3+(3*b/z^4)*(y-z)) (k^5),
+    inv_cube_remainder hy hz]
+  have hBalMul := congrArg (fun x : ℝ => x * (y-z)^2 * (y^3*z^4)) hBal
+  linarith only [hMul,hBalMul]
 
 private theorem pos_part_sq_tangent (w y z : ℝ) :
     0 ≤ (max 0 (y-w))^2-(max 0 (z-w))^2-2*(max 0 (z-w))*(y-z) := by
@@ -265,6 +290,7 @@ theorem centered_profile_optimizer :
         2*(z w)^4*(A*z w+D*max 0 (z w-w)) = 3*b ∧
         F w (z w) = sInf (F w '' Ioi 0) ∧
         (∀ y > 0, A*(y-z w)^2 ≤ F w y - F w (z w)) ∧
+        (∀ y ∈ Ioc 0 k, 5*A*(y-z w)^2 ≤ F w y - F w (z w)) ∧
         (k ≤ w → z w = k) ∧
         (w < k → max 0 w < z w ∧ z w < k)) ∧
       (∀ w₁ w₂, w₁ ≤ w₂ → 0 ≤ z w₂-z w₁ ∧ z w₂-z w₁ ≤ D*(w₂-w₁)/(5*A+D)) ∧
@@ -282,7 +308,20 @@ theorem centered_profile_optimizer :
       exact sub_nonneg.mp ((show 0 ≤ A*(y-z w)^2 by positivity).trans (hGap y hy))
     have hMem : F w (z w) ∈ F w '' Ioi 0 := ⟨z w,(hz w).1,rfl⟩
     have hInf := le_antisymm (le_csInf ⟨_,hMem⟩ hLower) (csInf_le ⟨_,hLower⟩ hMem)
-    exact ⟨hz w,hStationary w,hInf,hGap,hPhase.1,hPhase.2⟩
+    have hStrong (y : ℝ) (hy : y ∈ Ioc 0 k) :
+        5*A*(y-z w)^2 ≤ F w y - F w (z w) := by
+      have hPole := inv_cube_tangent_on_scale hb hy.1 (hz w).1 hy.2 (hz w).2 hBal
+      have hRadial := mul_nonneg hD.le (pos_part_sq_tangent w y (z w))
+      have hRoot : 2*A*z w+2*D*max 0 (z w-w) = 3*b/(z w)^4 := by
+        apply (eq_div_iff (pow_ne_zero 4 (hz w).1.ne')).2
+        have h := hStationary w
+        unfold stationarity at h
+        linear_combination h
+      have hCancel := congrArg (fun x : ℝ => x * (y-z w)) hRoot
+      change 5*A*(y-z w)^2 ≤ centeredProfile A b D w y - centeredProfile A b D w (z w)
+      unfold centeredProfile
+      linarith only [hPole,hRadial,hCancel]
+    exact ⟨hz w,hStationary w,hInf,hGap,hStrong,hPhase.1,hPhase.2⟩
   · intro w₁ w₂ hw
     exact stationary_monotone_lipschitz hA hD hk hBal hw (hz w₁) (hz w₂)
       (hStationary w₁) (hStationary w₂)

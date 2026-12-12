@@ -37,6 +37,7 @@ private noncomputable def arena : Arena where
           2*(z w)^4*(A*z w+D*max 0 (z w-w)) = 3*b ∧
           F w (z w) = sInf (F w '' Ioi 0) ∧
           (∀ y > 0, A*(y-z w)^2 ≤ F w y - F w (z w)) ∧
+          (∀ y ∈ Ioc 0 k, 5*A*(y-z w)^2 ≤ F w y - F w (z w)) ∧
           (k ≤ w → z w = k) ∧
           (w < k → max 0 w < z w ∧ z w < k)) ∧
         (∀ w₁ w₂, w₁ ≤ w₂ → 0 ≤ z w₂-z w₁ ∧ z w₂-z w₁ ≤ D*(w₂-w₁)/(5*A+D)) ∧
