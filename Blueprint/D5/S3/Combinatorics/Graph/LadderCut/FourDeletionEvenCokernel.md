@@ -2,7 +2,7 @@
 
 ## Abstract
 
-For n ≥ 5 on the even seam, the ordered meeting prism generates the integral four-deletion cokernel for every spanning tree of the auxiliary graph.
+For n ≥ 5 with n + t even, where t is 0 for the circular seam and 1 for the Möbius seam, the ordered meeting prism generates the integral four-deletion cokernel for every spanning tree of the auxiliary graph.
 
 **Definition 1.1 (Ordered meeting prism).**
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionEvenCokernel.or
 
 *Commentary.*
 
-Send each signed prism triangle to its increasing generator with the sign of the ordering. Its ordered boundary is the signed sum of the oriented edge coboundaries, which cancels.
+Send each signed prism triangle to its increasing generator with the sign of the ordering. In the ordered chain boundary of the meeting prism, the signed oriented edge terms cancel, giving zero.
 
 **Definition 1.2 (Integral majority evaluation).**
 

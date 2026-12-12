@@ -3,7 +3,21 @@ import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionBoundaryMatrix
 import Reg.Support.UniverseSingleReadout
 
 /-! The boundary coefficient varies with the surviving triangle. For a surviving
-deletion its sign varies with the deleted vertex index. -/
+deletion its sign varies with the deleted vertex index.
+
+The component projection theorem `rowComponentEquivColumn_mk` has been removed
+from the four-deletion audit targets. Issue #43629 tracks the pending bindings
+for the public helpers:
+
+* `FourDeletionTreeTriangles`: `boundary_generator`.
+* `FourDeletionOrderedCocycle`: `orderSign_flip`, `orderedTriangleEval_of_lt`,
+  `orderedTriangleEval_swap`, `orderedTriangleEval_cycle`,
+  `boundary_generator_enumerated`, `eraseFace_orderEmb`, `face_eq_quadruple`,
+  and `linearMap_eq_of_faceGenerators`.
+* `FourDeletionCocycle`: `normalizingEdge_diag` and `normalizingEdge_anti`.
+
+These helpers need source selections and full-law evidence in their respective
+Reg mirrors. The registrations below concern the two matrix-entry theorems. -/
 
 set_option autoImplicit false
 

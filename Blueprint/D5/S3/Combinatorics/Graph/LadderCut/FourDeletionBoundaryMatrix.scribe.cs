@@ -26,7 +26,7 @@ internal sealed class FourDeletionBoundaryMatrixDocument : IScribeDocumentDefini
                 "The third isomorphism theorem identifies the cokernel of the projected boundary with the quotient by the sum of the triangle span and the original boundary range.",
                 DescribeRole.Definition),
             Node("blocks", "fourDeletionProjectedNormalForm", "Integral block form",
-                "The odd seam has zero cokernel and the even seam has cokernel isomorphic to the integers. Integral splitting in the four-face and surviving triangle bases gives invertible row and column changes to an identity block. The remaining zero rows number zero on the odd seam and one on the even seam.",
+                "Put t = 0 for the circular seam, which preserves the physical rails, and t = 1 for the Möbius seam, which exchanges them at the wrap. The ladder is bipartite exactly when n + t is even. The odd case has zero cokernel and the even case has cokernel isomorphic to the integers. Integral splitting in the four-face and surviving triangle bases gives invertible row and column changes to an identity block. The remaining zero rows number zero in the odd case and one in the even case.",
                 DescribeRole.Theorem),
             Node("facets", "fourDeletionFacetCount", "Count of cut facets",
                 "The complement of a four-face is a disconnected set of size k = 2n − 4. The remaining complements are the connected sets counted by c_k in equation (1.1) of Agarwal, Basak, Dubey and Ghosh, arXiv:2612.16996v1.",

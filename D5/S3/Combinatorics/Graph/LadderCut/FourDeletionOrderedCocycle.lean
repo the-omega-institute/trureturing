@@ -302,8 +302,8 @@ private theorem orderedTriangleEval_closed (α : orderedGroup K 2 →ₗ[ℤ] A)
   have hp := List.perm_of_nodup_nodup_toFinset_eq hl hr hset
   exact (tetraListValue_zero_of_perm α hp []).mpr hzero
 
-/-- Linear maps out of ordered chains agree if they agree on the face generators. -/
 omit [LinearOrder V] in
+/-- Linear maps out of ordered chains agree if they agree on the face generators. -/
 theorem linearMap_eq_of_faceGenerators {p : ℕ} {α β : orderedGroup K p →ₗ[ℤ] A}
     (h : ∀ s, α (faceGenerator K s) = β (faceGenerator K s)) : α = β := by
   have heq : (ModuleCat.ofHom α : orderedGroup K p ⟶ ModuleCat.of ℤ A) =

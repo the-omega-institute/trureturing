@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionFaces.fourDelet
 
 *Commentary.*
 
-Join opposite rails in the same column and unmatched rails across each column boundary. At a twisted seam the matching exchanges rails.
+In physical rail coordinates, the ladder's rail edges preserve the rail label across every interior column boundary. The seam from column n − 1 to column 0 preserves the label for the circular ladder (t = 0) and exchanges it for the Möbius ladder (t = 1). The auxiliary graph joins opposite rails within a column and uses the complementary rail matching across each boundary.
 
 **Theorem 1.2 (The auxiliary graph is connected).**
 
