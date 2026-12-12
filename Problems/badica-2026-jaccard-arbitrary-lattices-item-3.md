@@ -2,7 +2,7 @@
 slug: badica-2026-jaccard-arbitrary-lattices-item-3
 bibkey: badica2026jaccardlattices
 doi: 10.48550/arXiv.2608.18194
-url: https://arxiv.org/html/2608.18194v1#S8.I1.i3
+url: https://arxiv.org/abs/2608.18194v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Lattices/BadicaSymmetricDifferenceRefutation.result
@@ -12,7 +12,7 @@ motivation_gids:
 
 ## Problem
 
-Does the symmetric-difference Jaccard formula of Eqs. (41)–(42) retain the triangle inequality on arbitrary lattices? The [joint dossier](badica-2026-jaccard-arbitrary-lattices.md#section-8-item-3-symmetric-difference) gives the exact source and formal scopes.
+Does the symmetric-difference Jaccard formula of Eqs. (41)–(42) retain the triangle inequality on arbitrary lattices? The [joint dossier](badica-2026-jaccard-arbitrary-lattices.md#section-8-item-3-symmetric-difference) gives the exact source and formal scopes. [Published question](https://arxiv.org/html/2608.18194v1#S8.I1.i3)
 
 ## Motivation
 
