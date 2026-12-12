@@ -22,7 +22,7 @@ The frozen bipartite-ladder result determines a cut complex’s homotopy type us
 
 ## Gap
 
-Theorem 3.9 gives shellability of the same labelled family at $k=3$. The literature compared in the companion note includes larger cut sizes on two-row rectangular grids and shellability results for complete bipartite graphs. The scope here is uniform in both dimensions of the hexagonal grid at $k=4$. [Theorem 3.9, p. 11](https://arxiv.org/pdf/2512.21755v3#page=11) · [Literature comparison](../Library/Combinatorics/chandrakar2025hexagonalgridcuts.md)
+Theorem 3.9 gives shellability of the same labelled family at $k=3$. The literature compared in the companion note includes larger cut sizes on two-row rectangular grids and shellability results for complete bipartite graphs. The scope here is uniform in both dimensions of the hexagonal grid at $k=4$. [Theorem 3.9, p. 11](https://arxiv.org/pdf/2512.21755v3#page=11) · [Literature comparison](../Library/TriangleFreeGraphs/chandrakar2025hexagonalgridcuts.md)
 
 ## Route
 

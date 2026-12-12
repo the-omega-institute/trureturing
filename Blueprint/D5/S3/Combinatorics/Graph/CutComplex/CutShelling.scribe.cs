@@ -6,7 +6,7 @@ internal sealed class CutShellingDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/CutComplex/CutShelling";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/chandrakar2025hexagonalgridcuts");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/chandrakar2025hexagonalgridcuts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module, "Cut-complex shellability is equivalent to ordered deleted-set exchange.",

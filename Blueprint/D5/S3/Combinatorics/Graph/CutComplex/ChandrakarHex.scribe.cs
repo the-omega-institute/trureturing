@@ -8,7 +8,7 @@ internal sealed class ChandrakarHexDocument : IScribeDocumentDefinition
     private const string CutShelling = "D5/S3/Combinatorics/Graph/CutComplex/CutShelling";
     private const string FourCutShelling = "D5/S3/Combinatorics/Graph/CutComplex/FourCutShelling";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/chandrakar2025hexagonalgridcuts");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/chandrakar2025hexagonalgridcuts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Shellability of the four-cut complexes of Chandrakar's labelled hexagonal grids.",
