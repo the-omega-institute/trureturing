@@ -404,7 +404,8 @@ private theorem omitted_point {M : Finset Edge} (hedge : M ⊆ edges)
     decide
   obtain ⟨w, hw⟩ := card_pos.mp (show 0 < ((univ : Finset (Fin 5)) \
     (e.1.val ∪ e.2.val)).card by omega)
-  have hw' := not_or.mp (fun h => (mem_sdiff.mp hw).2 (mem_union.mpr h))
+  have hw' : w ∉ e.1.val ∧ w ∉ e.2.val :=
+    not_or.mp (fun h => (mem_sdiff.mp hw).2 (mem_union.mpr h))
   have missing (x : Fin 5) (hx : x ∈ e.1.val) : missingAdj (missingLeft M) x w := by
     have hxw : x ≠ w := fun h => hw'.1 (h ▸ hx)
     refine ⟨hxw, mem_sdiff.mpr ⟨mem_univ _, ?_⟩⟩
@@ -436,6 +437,91 @@ private theorem missingLeft_common {M : Finset Edge} (hedge : M ⊆ edges)
   obtain ⟨e, he, hleft⟩ := mem_image.mp hp
   obtain ⟨w, _, hu, hv⟩ := omitted_point hedge hcross he (congrArg Subtype.val hleft)
   exact ⟨w, hu, hv⟩
+
+private def missingNeighbors (J : Finset Pair) (u : Fin 5) : Finset (Fin 5) :=
+  univ.filter (missingAdj J u)
+
+private theorem mem_missingNeighbors {J : Finset Pair} {u v : Fin 5} :
+    v ∈ missingNeighbors J u ↔ missingAdj J u v := by
+  simp [missingNeighbors]
+
+private theorem missing_degree_sum (J : Finset Pair) :
+    (∑ u : Fin 5, (missingNeighbors J u).card) = 2 * J.card := by
+  let inc (u : Fin 5) (p : Pair) := u ∈ p.val
+  have degree (u : Fin 5) :
+      (missingNeighbors J u).card = (J.bipartiteAbove inc u).card := by
+    apply card_bij (fun v hv => pair u v (mem_missingNeighbors.mp hv).choose)
+    · intro v hv
+      exact mem_bipartiteAbove.mpr ⟨(mem_missingNeighbors.mp hv).choose_spec,
+        by simp [inc, pair]⟩
+    · intro v hv w hw he
+      have hvu := (mem_missingNeighbors.mp hv).choose
+      have he' : ({u, v} : Finset (Fin 5)) = {u, w} := congrArg Subtype.val he
+      have hm : v ∈ ({u, w} : Finset (Fin 5)) := he' ▸ (by simp)
+      simpa [hvu.symm] using hm
+    · intro p hp
+      obtain ⟨hpJ, hu⟩ := mem_bipartiteAbove.mp hp
+      obtain ⟨v, w, hne, hp⟩ := card_eq_two.mp p.property
+      have hu' : u = v ∨ u = w := by simpa [inc, hp] using hu
+      rcases hu' with rfl | rfl
+      · have he : pair v w hne = p := Subtype.ext hp.symm
+        exact ⟨w, mem_missingNeighbors.mpr ⟨hne, he ▸ hpJ⟩, he⟩
+      · have he : pair w v hne.symm = p := Subtype.ext (by rw [hp]; exact pair_comm _ _)
+        exact ⟨v, mem_missingNeighbors.mpr ⟨hne.symm, he ▸ hpJ⟩, he⟩
+  have ends (p : Pair) : (univ.bipartiteBelow inc p).card = 2 := by
+    have he : univ.bipartiteBelow inc p = p.val := by ext u; simp [inc]
+    rw [he, p.property]
+  simp_rw [degree]
+  rw [sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow inc, sum_congr rfl (fun p _ => ends p)]
+  simp [Nat.mul_comm]
+
+private theorem missing_positive {J : Finset Pair}
+    (hcommon : ∀ {u v}, u ≠ v → ¬ missingAdj J u v →
+      ∃ w, missingAdj J u w ∧ missingAdj J v w) (u : Fin 5) :
+    0 < (missingNeighbors J u).card := by
+  have other : ∀ u : Fin 5, ∃ v, u ≠ v := by decide
+  obtain ⟨v, hne⟩ := other u
+  apply card_pos.mpr
+  by_cases huv : missingAdj J u v
+  · exact ⟨v, mem_missingNeighbors.mpr huv⟩
+  · obtain ⟨w, huw, _⟩ := hcommon hne huv
+    exact ⟨w, mem_missingNeighbors.mpr huw⟩
+
+private theorem missing_degree_two {J : Finset Pair} (hJ : J.card = 5)
+    (hcommon : ∀ {u v}, u ≠ v → ¬ missingAdj J u v →
+      ∃ w, missingAdj J u w ∧ missingAdj J v w)
+    (hnoleaf : ∀ u, (missingNeighbors J u).card ≠ 1) (u : Fin 5) :
+    (missingNeighbors J u).card = 2 := by
+  have hmin (v : Fin 5) : 2 ≤ (missingNeighbors J v).card := by
+    have := missing_positive hcommon v
+    have := hnoleaf v
+    omega
+  apply le_antisymm _ (hmin u)
+  by_contra! hlt
+  have hsum := sum_lt_sum (s := (univ : Finset (Fin 5))) (fun v _ => hmin v)
+    ⟨u, mem_univ _, hlt⟩
+  rw [missing_degree_sum J, hJ] at hsum
+  simp at hsum
+
+private theorem missing_leaf_hub {J : Finset Pair}
+    (hcommon : ∀ {u v}, u ≠ v → ¬ missingAdj J u v →
+      ∃ w, missingAdj J u w ∧ missingAdj J v w)
+    {u : Fin 5} (hleaf : (missingNeighbors J u).card = 1) :
+    ∃ a, ∀ v, a ≠ v → missingAdj J a v := by
+  obtain ⟨a, ha⟩ := card_eq_one.mp hleaf
+  have hua : missingAdj J u a := mem_missingNeighbors.mp (by simp [ha])
+  refine ⟨a, fun v hav => ?_⟩
+  by_cases huv : u = v
+  · exact huv ▸ missingAdj_symm hua
+  have hn : ¬ missingAdj J u v := by
+    intro h
+    have hv := mem_missingNeighbors.mpr h
+    rw [ha, mem_singleton] at hv
+    exact hav hv.symm
+  obtain ⟨w, huw, hvw⟩ := hcommon huv hn
+  have hw := mem_missingNeighbors.mpr huw
+  rw [ha, mem_singleton] at hw
+  exact missingAdj_symm (hw ▸ hvw)
 
 set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
