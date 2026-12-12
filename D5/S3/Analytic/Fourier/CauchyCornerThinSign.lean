@@ -64,7 +64,7 @@ private theorem arctan_min_bounds {s : ℝ} (hs : 0 ≤ s) :
     intro x hx
     obtain ⟨hx₀, hx₁⟩ := interior_subset hx
     have hx₂ := pow_le_pow_left₀ hx₀ (hx₁.trans (min_le_right s 1)) 2
-    rw [Real.deriv_arctan, inv_eq_one_div]
+    rw [Real.deriv_arctan]
     exact (le_div_iff₀ (by positivity)).2 (by linarith only [hx₂])
   have hhalf := (convex_Icc (0 : ℝ) (min s 1)).mul_sub_le_image_sub_of_le_deriv
     Real.continuous_arctan.continuousOn Real.differentiable_arctan.differentiableOn
