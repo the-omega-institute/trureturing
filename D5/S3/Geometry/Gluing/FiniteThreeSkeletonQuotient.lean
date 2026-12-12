@@ -132,4 +132,160 @@ theorem wedge_attaching_collapsed
     e (attaching K B ⟨i, faceChart i hsi hs x⟩) = CompactWedgeFiniteFactor.base sphereBase :=
   he.apply_core _ ((realization_mem_iff B x.val).mpr ⟨s, hsB, x.property⟩)
 
+private def skeletonChart (K : PreAbstractSimplicialComplex V) :
+    C(Space (twoSkeleton K), Space K) :=
+  realizationInclusion (skeleton_le K)
+
+private def coverChart (K : PreAbstractSimplicialComplex V) :
+    C(Space (twoSkeleton K) ⊕ (Σ i : Tetrahedron K, Space (cell i)), Space K) :=
+  ⟨Sum.elim (skeletonChart K) (fun a => tetrahedronChart a.1 a.2),
+    (skeletonChart K).continuous.sumElim (continuous_sigma fun i =>
+      (tetrahedronChart i).continuous)⟩
+
+private theorem coverChart_quotient (hDim : ∀ s ∈ K, s.card ≤ 4) :
+    IsQuotientMap (coverChart K) := by
+  let := realizationCompactSpace (twoSkeleton K)
+  let (i : Tetrahedron K) := realizationCompactSpace (cell i)
+  refine (coverChart K).continuous.isClosedMap.isQuotientMap (coverChart K).continuous ?_
+  intro x
+  obtain ⟨s, hs, hx⟩ := (realization_mem_iff K x.val).mp x.property
+  by_cases h : s.card ≤ 3
+  · exact ⟨Sum.inl ⟨x.val, (realization_mem_iff _ _).mpr ⟨s, ⟨hs, h⟩, hx⟩⟩,
+      Subtype.ext rfl⟩
+  · have hc := hDim s hs
+    let i : Tetrahedron K := ⟨s, hs, by omega⟩
+    have hi : s ∈ cell i := ⟨Finset.Subset.refl _, (K.isRelLowerSet_faces hs).1⟩
+    exact ⟨Sum.inr ⟨i, ⟨x.val, (realization_mem_iff _ _).mpr ⟨s, hi, hx⟩⟩⟩,
+      Subtype.ext rfl⟩
+
+omit [Fintype V] in
+private theorem cell_overlap [Finite V] {i j : Tetrahedron K} (hij : i ≠ j)
+    {x : V → ℝ} (hi : x ∈ realization (cell i)) (hj : x ∈ realization (cell j)) :
+    x ∈ realization (twoSkeleton K) := by
+  let := Fintype.ofFinite V
+  have hm : x ∈ realization (cell i ⊓ cell j) := by
+    rw [realization_intersection]
+    exact ⟨hi, hj⟩
+  obtain ⟨s, hs, hxs⟩ := (realization_mem_iff _ _).mp hm
+  change s ∈ cell i ∧ s ∈ cell j at hs
+  have hsi : s ⊆ i.val := hs.1.1
+  have hsj : s ⊆ j.val := hs.2.1
+  have hcard : s.card ≤ 3 := by
+    by_contra! h
+    have ei : s = i.val := Finset.eq_of_subset_of_card_le hsi (by rw [i.property.2]; omega)
+    have ej : s = j.val := Finset.eq_of_subset_of_card_le hsj (by rw [j.property.2]; omega)
+    exact hij (Subtype.ext (ei.symm.trans ej))
+  exact (realization_mem_iff _ _).mpr ⟨s, ⟨cell_le i hs.1, hcard⟩, hxs⟩
+
+/-- The ambient quotient by the given subcomplex. -/
+abbrev TotalQuotient (K B : PreAbstractSimplicialComplex V) :=
+  Collapse (Subspace K B)
+
+/-- The ambient quotient map on the quotient two-skeleton. -/
+def quotientSkeleton (K B : PreAbstractSimplicialComplex V) :
+    C(Collapse (core K B), TotalQuotient K B) := by
+  let g := (collapseMap (Subspace K B)).comp (skeletonChart K)
+  have respects (x y : Space (twoSkeleton K))
+      (h : (FiniteConeUnionWedge.subsetSetoid (core K B)).r x y) : g x = g y := by
+    rcases h with he | hcore
+    · exact congrArg g he
+    · exact Quotient.sound (Or.inr hcore)
+  exact ⟨Quotient.lift g respects, continuous_quot_lift _ g.continuous⟩
+
+/-- The characteristic maps of the tetrahedra into the ambient quotient. -/
+def quotientCells (K B : PreAbstractSimplicialComplex V) :
+    C((Σ i : Tetrahedron K, Space (cell i)), TotalQuotient K B) :=
+  ContinuousMap.sigma fun i => (collapseMap (Subspace K B)).comp (tetrahedronChart i)
+
+@[simp]
+theorem quotientSkeleton_collapse (x : Space (twoSkeleton K)) :
+    quotientSkeleton K B (collapseMap (core K B) x) =
+      collapseMap (Subspace K B) (skeletonChart K x) := rfl
+
+private theorem quotient_maps_agree (a : Σ i : Tetrahedron K, Subspace (cell i) (boundary i)) :
+    quotientSkeleton K B (attaching K B a) =
+      quotientCells K B (simplicialInclusion cell boundary a) := by
+  rcases a with ⟨i, x⟩
+  change quotientSkeleton K B (collapseMap (core K B) (boundaryChart i x)) =
+    collapseMap (Subspace K B) (tetrahedronChart i x.val)
+  rw [quotientSkeleton_collapse]
+  rfl
+
+private def quotientCover (K B : PreAbstractSimplicialComplex V) :
+    C(Space (twoSkeleton K) ⊕ (Σ i : Tetrahedron K, Space (cell i)), TotalQuotient K B) :=
+  (collapseMap (Subspace K B)).comp (coverChart K)
+
+private theorem quotientCover_quotient (hDim : ∀ s ∈ K, s.card ≤ 4) :
+    IsQuotientMap (quotientCover K B) :=
+  isQuotientMap_quotient_mk'.comp (coverChart_quotient hDim)
+
+section Descend
+
+variable {Z : Type*} [TopologicalSpace Z]
+variable (b : C(Collapse (core K B), Z)) (d : C((Σ i : Tetrahedron K, Space (cell i)), Z))
+
+private def localMap :
+    C(Space (twoSkeleton K) ⊕ (Σ i : Tetrahedron K, Space (cell i)), Z) :=
+  ⟨Sum.elim (b.comp (collapseMap (core K B))) d,
+    (b.comp (collapseMap (core K B))).continuous.sumElim d.continuous⟩
+
+variable (agree : ∀ a, b (attaching K B a) = d (simplicialInclusion cell boundary a))
+include agree
+
+private theorem localMap_over_skeleton
+    (a : Space (twoSkeleton K) ⊕ (Σ i : Tetrahedron K, Space (cell i)))
+    (x : Space (twoSkeleton K)) (h : (coverChart K a).val = x.val) :
+    localMap b d a = b (collapseMap (core K B) x) := by
+  rcases a with y | ⟨i, y⟩
+  · exact congrArg (b.comp (collapseMap (core K B))) (Subtype.ext h)
+  · have hy : y.val ∈ realization (boundary i) := by
+      change y.val = x.val at h
+      rw [boundary, realization_intersection]
+      exact ⟨y.property, h.symm ▸ x.property⟩
+    let a : Subspace (cell i) (boundary i) := ⟨y, hy⟩
+    have e : boundaryChart i a = x := Subtype.ext h
+    have ha := agree ⟨i, a⟩
+    change b (collapseMap (core K B) (boundaryChart i a)) = d ⟨i, y⟩ at ha
+    rw [e] at ha
+    exact ha.symm
+
+private theorem localMap_factors (hB : B ≤ twoSkeleton K) :
+    Function.FactorsThrough (localMap b d) (quotientCover K B) := by
+  intro a a' h
+  rcases Quotient.exact h with hsame | ⟨ha, ha'⟩
+  · have e := congrArg Subtype.val hsame
+    by_cases hx : (coverChart K a).val ∈ realization (twoSkeleton K)
+    · let x : Space (twoSkeleton K) := ⟨(coverChart K a).val, hx⟩
+      exact (localMap_over_skeleton b d agree a x rfl).trans
+        (localMap_over_skeleton b d agree a' x e.symm).symm
+    · rcases a with x | ⟨i, x⟩
+      · exact (hx x.property).elim
+      rcases a' with y | ⟨j, y⟩
+      · exact (hx (e.symm ▸ y.property)).elim
+      change x.val = y.val at e
+      by_cases hij : i = j
+      · subst j
+        have hxy : x = y := Subtype.ext e
+        subst y
+        rfl
+      · exact (hx (cell_overlap hij x.property (e.symm ▸ y.property))).elim
+  · let x := realizationInclusion hB ⟨(coverChart K a).val, ha⟩
+    let y := realizationInclusion hB ⟨(coverChart K a').val, ha'⟩
+    have e : collapseMap (core K B) x = collapseMap (core K B) y :=
+      Quotient.sound (Or.inr ⟨ha, ha'⟩)
+    exact (localMap_over_skeleton b d agree a x rfl).trans
+      ((congrArg b e).trans (localMap_over_skeleton b d agree a' y rfl).symm)
+
+private def descend (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K) :
+    C(TotalQuotient K B, Z) :=
+  (quotientCover_quotient hDim).lift (localMap b d) (localMap_factors b d agree hB)
+
+private theorem descend_cover (hDim : ∀ s ∈ K, s.card ≤ 4) (hB : B ≤ twoSkeleton K)
+    (a : Space (twoSkeleton K) ⊕ (Σ i : Tetrahedron K, Space (cell i))) :
+    descend b d agree hDim hB (quotientCover K B a) = localMap b d a :=
+  congrArg (fun f : C(Space (twoSkeleton K) ⊕ (Σ i : Tetrahedron K, Space (cell i)), Z) => f a)
+    ((quotientCover_quotient hDim).lift_comp (localMap b d) (localMap_factors b d agree hB))
+
+end Descend
+
 end D5.S3.Geometry.FiniteThreeSkeletonQuotient
