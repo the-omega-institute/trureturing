@@ -50,18 +50,21 @@ private theorem erased_fails : ¬ arena.Law erased := by
     (fun _ => 1) (fun _ => 1) (fun _ _ => one_ne_zero) (fun _ _ => one_ne_zero)
     (fun _ _ => 1) jets (fun _ t => -Real.exp (-t))
     (fun _ j => Fin.elim0 j) (fun _ t _ => by
-      simpa [jets] using (Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg)
+      simpa [jets, Function.comp_def] using
+        (Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg)
     (fun _ t _ => by simp [jets])
-    (fun _ => by simpa [jets] using Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot)
-    trivial 0 1 (by exact zero_lt_one)
+    (fun _ => by simpa only [jets, one_mul, Function.comp_def] using
+      Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot)
+    trivial 0 1 (by norm_num [mem_Ioi])
   exact (Real.exp_pos (-1)).ne' bad
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨0, (fun _ => True), (fun _ => False), ?_⟩
   intro eq
-  have h : (∀ t ∈ Ioi (0 : ℝ), False) := eq ▸ (fun _ _ => trivial)
-  exact h 1 zero_lt_one
+  change (∀ t ∈ Ioi (0 : ℝ), True) = (∀ t ∈ Ioi (0 : ℝ), False) at eq
+  have h : ∀ t ∈ Ioi (0 : ℝ), False := eq.mp (fun _ _ => trivial)
+  exact h 1 (by norm_num [mem_Ioi])
 
 def source : Registration arena (type_of% @separate) where
   actual := actual
