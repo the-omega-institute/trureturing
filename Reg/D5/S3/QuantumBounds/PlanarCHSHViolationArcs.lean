@@ -404,5 +404,64 @@ def volumeRegistration :
   familyRecord := none
   options := #[] }
 
+private abbrev intervalVolumeArena : Arena where
+  signature := setSignature
+  Law r := ∀ α β η start : ℝ,
+    (volume {θ ∈ Ico start (start + π) | 2 < maxScore α β η θ}).toReal / π =
+      (volume (r.readout () ⟨α, β⟩ η)).toReal / π
+
+private theorem interval_volume_rejected : ¬ intervalVolumeArena.Law volumeRejected := by
+  intro bad
+  have h := bad 0 0 0 0
+  have hempty : {θ ∈ Ico (0 : ℝ) (0 + π) | 2 < maxScore 0 0 0 θ} = ∅ := by
+    norm_num [maxScore, singleMinus, correlator]
+  change (volume {θ ∈ Ico (0 : ℝ) (0 + π) | 2 < maxScore 0 0 0 θ}).toReal / π =
+    (volume (Ioo (0 : ℝ) π)).toReal / π at h
+  rw [hempty, measure_empty, ENNReal.toReal_zero, zero_div, volume_Ioo, sub_zero,
+    ENNReal.toReal_ofReal pi_pos.le, div_self pi_ne_zero] at h
+  exact zero_ne_one h
+
+def intervalVolumeEvidence :
+    Registration intervalVolumeArena (type_of% @violationInterval_normalized_volume) where
+  actual := setActual
+  bridge := Iff.rfl
+  variation := ⟨@violationInterval_normalized_volume, volumeRejected, interval_volume_rejected⟩
+  sensitivity := sensitivity intervalVolumeArena.Law setActual volumeRejected interval_volume_rejected
+  dependence := set_dependence
+
+def intervalVolumeRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@violationInterval_normalized_volume) (Realization setSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.QuantumBounds.PlanarCHSHViolationArcs.intervalVolumeUnit
+  realizationName := `Reg.D5.S3.QuantumBounds.PlanarCHSHViolationArcs.intervalVolumeEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨intervalVolumeArena⟩
+  objectArena := .source ⟨intervalVolumeArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source intervalVolumeArena ⟨intervalVolumeEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize setSignature
+    (fun _ p η => violationSet p.1 p.2 η) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.QuantumBounds.PlanarCHSHViolationArcs
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "fn", "arg", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
 end
 end Reg.D5.S3.QuantumBounds.PlanarCHSHViolationArcs

@@ -115,6 +115,24 @@ internal sealed class PlanarCHSHViolationArcsDocument : IScribeDocumentDefinitio
                     + "with Wallman, Liang and Bartlett, Eq. (58), on its stated range "
                     + "0 ≤ ν ≤ 1 − 2^(−1/4). At unit visibility the fraction is one, with "
                     + "the two centered phases 0 and −π/2 excluded by strictness."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("planar-chsh-arbitrary-period-volume"),
+                DeclarationHandle.Create(Module + "violationInterval_normalized_volume"),
+                H("Strict violation probability at any starting angle"),
+                StatementSource.FromAuthor(Disp(Seq(Forall, Sp, F.Id("a"), Comma, Sp,
+                    new Formula.Fraction(Call("vol", new Formula.Subscript(F.Id("V"), F.Id("a"))), Pi),
+                    Eq, Length))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let Vₐ = {θ ∈ [a, a + π) | M(θ) > 2}, with a in Bob's original rotation "
+                    + "coordinate. The half-turn invariance of M makes the measurable strict-event "
+                    + "indicator π-periodic. Its integral over a full period is independent of a. "
+                    + "Translating the reference interval by κ identifies its length of violation "
+                    + "with that of the centered set V. The normalized lengths agree for all real "
+                    + "openings and visibility. Under the angle and visibility bounds above, the "
+                    + "centered formula therefore gives the same projective rotation probability "
+                    + "from every starting angle."))),
                 DescribeRole.Theorem))));
 
     private static Formula Score(Formula angle) => Call("M", angle);

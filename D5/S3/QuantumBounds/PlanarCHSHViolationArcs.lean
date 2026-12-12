@@ -7,6 +7,7 @@
    digest: Exact envelope, attained peak, and strict violation arcs of planar cosine CHSH. -/
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -344,6 +345,37 @@ theorem violationSet_normalized_volume {α β η : ℝ}
     ring
   · rw [ite_eq_right h, violationSet_eq_empty hα hβ hη.1 (le_of_not_gt h)]
     simp
+
+/-- The normalized strict violation measure over any interval of length π equals the
+centered-period measure. The starting angle is in Bob's original rotation coordinate. -/
+theorem violationInterval_normalized_volume (α β η start : ℝ) :
+    (volume {θ ∈ Ico start (start + π) | 2 < maxScore α β η θ}).toReal / π =
+      (volume (violationSet α β η)).toReal / π := by
+  classical
+  let event : Set ℝ := {θ | 2 < maxScore α β η θ}
+  have hscore : Continuous (maxScore α β η) := by
+    unfold maxScore singleMinus correlator
+    simp [Fin.sum_univ_two]
+    fun_prop
+  have hevent : MeasurableSet event := measurableSet_lt continuous_const.measurable hscore.measurable
+  have hperiod : Periodic (event.indicator (1 : ℝ → ℝ)) π := by
+    intro θ
+    simp only [indicator, event, mem_ofPred_eq, maxScore_periodic α β η θ, Pi.one_apply]
+  have hvol (a b : ℝ) (hab : a ≤ b) (shift : ℝ) :
+      (∫ x in a..b, event.indicator (1 : ℝ → ℝ) (x + shift)) =
+        (volume (Ico a b ∩ (fun x => x + shift) ⁻¹' event)).toReal := by
+    rw [intervalIntegral.integral_of_le hab, ← integral_Ico_eq_integral_Ioc]
+    have hshift : MeasurableSet ((fun x => x + shift) ⁻¹' event) :=
+      hevent.preimage (measurable_id.add_const shift)
+    change (∫ x in Ico a b, ((fun x => x + shift) ⁻¹' event).indicator (fun _ => (1 : ℝ)) x) = _
+    rw [setIntegral_indicator hshift, setIntegral_const, smul_eq_mul, mul_one, measureReal_def]
+  have h := hperiod.intervalIntegral_add_eq start (-(π / 2) + center α β)
+  rw [show -(π / 2) + center α β + π = π / 2 + center α β by ring,
+    ← intervalIntegral.integral_comp_add_right (event.indicator (1 : ℝ → ℝ)) (center α β)] at h
+  rw [hvol _ _ (by linarith [pi_pos]) (center α β)] at h
+  have hstart := hvol start (start + π) (le_add_of_nonneg_right pi_pos.le) 0
+  simp only [add_zero, preimage_id'] at hstart
+  exact congrArg (· / π) (hstart.symm.trans h)
 
 end
 

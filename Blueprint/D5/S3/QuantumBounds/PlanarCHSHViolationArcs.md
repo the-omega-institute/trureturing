@@ -88,11 +88,24 @@ $$\frac{\operatorname{vol}\left(V\right)}{\pi}=0 \quad \operatorname{if} vR\leq1
 
 For uniform projective rotation, divide the Lebesgue length by π. The fraction is zero at or below threshold and 4δ/π above threshold, since each of the two disjoint intervals has length 2δ. In the orthogonal case R = √2. For two parties under local dephasing, v = (1 − ν)², and the fraction agrees with Wallman, Liang and Bartlett, Eq. (58), on its stated range 0 ≤ ν ≤ 1 − 2^(−1/4). At unit visibility the fraction is one, with the two centered phases 0 and −π/2 excluded by strictness.
 
+**Theorem 1.7 (Strict violation probability at any starting angle).**
+
+$$\forall a, \frac{\operatorname{vol}\left(V_{a}\right)}{\pi}=\frac{\operatorname{vol}\left(V\right)}{\pi}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.violationInterval_normalized_volume` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let Vₐ = {θ ∈ [a, a + π) | M(θ) > 2}, with a in Bob's original rotation coordinate. The half-turn invariance of M makes the measurable strict-event indicator π-periodic. Its integral over a full period is independent of a. Translating the reference interval by κ identifies its length of violation with that of the centered set V. The normalized lengths agree for all real openings and visibility. Under the angle and visibility bounds above, the centered formula therefore gives the same projective rotation probability from every starting angle.
+
 ## References
 
 - Truth anchor: `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.maxScore_eq_envelope`
 - Truth anchor: `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.maxScore_peak`
 - Truth anchor: `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.maxScore_periodic`
+- Truth anchor: `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.violationInterval_normalized_volume`
 - Truth anchor: `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.violationSet_eq_arcs`
 - Truth anchor: `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.violationSet_eq_empty`
 - Truth anchor: `D5/S3/QuantumBounds/PlanarCHSHViolationArcs.violationSet_normalized_volume`
