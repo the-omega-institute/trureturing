@@ -110,5 +110,6 @@ For either ladder and every spanning tree of its auxiliary graph, each ordered t
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleComplex_le`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangle_card`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionVertexRank_injective`
+- Dependency: [D5/S3/Combinatorics/Graph/LadderCut/FourDeletionCokernel](FourDeletionCokernel.md)
 - Dependency: [D5/S3/Combinatorics/Graph/LadderCut/FourDeletionFaces](FourDeletionFaces.md)
 - Dependency: [D5/S3/Geometry/FiniteRelativeSimplicialCollapse](../../../Geometry/FiniteRelativeSimplicialCollapse.md)
