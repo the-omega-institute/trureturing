@@ -12,6 +12,7 @@ open _root_.D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
+open scoped Quaternion InnerProductSpace
 
 noncomputable section
 
@@ -464,6 +465,90 @@ private def fixedActionEquivalenceAudit :
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+local notation "U" => unitary ℍ[ℝ]
+
+private def observeOrderedLoop (p q : U) : ℝ :=
+  (((q⁻¹ * p : U) : ℍ[ℝ]).re)
+
+private abbrev loopSignature := signature U (fun _ => U) (fun _ => ℝ)
+
+private def loopActual : Realization loopSignature :=
+  realize loopSignature (fun _ => observeOrderedLoop) (fun e => nomatch e)
+
+private def loopZero : Realization loopSignature :=
+  realize loopSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev loopArena : Arena where
+  signature := loopSignature
+  Law R := ∀ p q : U, R.readout () p q = ⟪(p : ℍ[ℝ]), (q : ℍ[ℝ])⟫_ℝ
+
+private def positiveLift : U := planeUnit 1 0 (by norm_num)
+private def negativeLift : U := planeUnit (-1) 0 (by norm_num)
+
+private theorem signedLoopWitness :
+    observeOrderedLoop positiveLift positiveLift = 1 ∧
+    observeOrderedLoop positiveLift negativeLift = -1 := by
+  constructor
+  · rw [observeOrderedLoop, orderedLoop_re, real_inner_self_eq_norm_sq,
+      Omega.Geometry.UnitQuaternion.norm_coe]
+    norm_num
+  · rw [observeOrderedLoop, orderedLoop_re]
+    norm_num [positiveLift, negativeLift, planeUnit, Quaternion.inner_def]
+
+private theorem loopZeroFails : ¬ loopArena.Law loopZero := by
+  intro law
+  have h := (orderedLoop_re positiveLift positiveLift).trans (law positiveLift positiveLift).symm
+  change observeOrderedLoop positiveLift positiveLift = 0 at h
+  rw [signedLoopWitness.1] at h
+  norm_num at h
+
+private theorem loopDepends : ObservationalDependence loopSignature loopActual := by
+  intro _
+  refine ⟨positiveLift, positiveLift, negativeLift, ?_⟩
+  change observeOrderedLoop positiveLift positiveLift ≠ observeOrderedLoop positiveLift negativeLift
+  rw [signedLoopWitness.1, signedLoopWitness.2]
+  norm_num
+
+private def orderedLoopEvidence : Registration loopArena (type_of% @orderedLoop_re) where
+  actual := loopActual
+  bridge := Iff.rfl
+  variation := ⟨orderedLoop_re, loopZero, loopZeroFails⟩
+  sensitivity := sensitivity loopArena.Law loopActual loopZero loopZeroFails
+  dependence := loopDepends
+
+private def orderedLoopAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@orderedLoop_re) (Realization loopSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction.orderedLoop_re.__information_unit
+  realizationName := ``orderedLoopEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨loopArena⟩
+  objectArena := .source ⟨loopArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source loopArena ⟨orderedLoopEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize loopSignature (fun _ => observeOrderedLoop) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.PinnedSpinLinkAction
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
