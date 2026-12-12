@@ -51,7 +51,7 @@ theorem cellReflectionLinear_ae (ell : ℝ) (u : Cell ell) :
     (cellReflectionLinear ell u : ℝ → ℂ) =ᵐ[cellMeasure ell] fun x => u (ell - x) :=
   Lp.coeFn_compMeasurePreserving u (cellReflection_measurePreserving ell)
 
-private theorem cellReflectionLinear_square (ell : ℝ) (u : Cell ell) :
+theorem cellReflectionLinear_square (ell : ℝ) (u : Cell ell) :
     cellReflectionLinear ell (cellReflectionLinear ell u) = u := by
   apply Lp.ext
   filter_upwards [cellReflectionLinear_ae ell (cellReflectionLinear ell u),
@@ -79,7 +79,7 @@ open scoped ENNReal InnerProductSpace
 namespace D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
-private theorem restricted_cell_eq (ell : ℝ) : μ.restrict (Ioo 0 ell) = cellMeasure ell :=
+theorem restricted_cell_eq (ell : ℝ) : μ.restrict (Ioo 0 ell) = cellMeasure ell :=
   Measure.restrict_restrict_of_subset (fun _ h => h.1)
 
 private theorem cellIndicator_memLp (ell : ℝ) (u : Cell ell) :

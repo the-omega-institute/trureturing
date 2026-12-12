@@ -20,16 +20,6 @@ open ContinuousLinearMap
 namespace D5.S3.Quantum.Analysis.Hankel
 noncomputable section
 
-private theorem initialEmbeddingAdjoint (r ell : ℝ) (hre : r ≤ ell) :
-    (initialCellEmbed r ell hre).toContinuousLinearMap.adjoint =
-      (cellRestrict r).comp (cellExtend ell).toContinuousLinearMap := by
-  change (initialCellEmbedCLM r ell).adjoint = _
-  unfold initialCellEmbedCLM
-  rw [adjoint_comp]
-  change _ ∘L ((cellExtend ell).toContinuousLinearMap.adjoint).adjoint = _
-  rw [adjoint_adjoint]
-  rfl
-
 theorem crossingOfWholeCompression (r : ℝ) (hr : 0 ≤ r) (A : TraceClass H) :
     crossSandwich (2*r) (TraceClassCompression.compress (frontProjection r hr) A).val =
       adjacentCrossingBlock r hr
@@ -37,7 +27,7 @@ theorem crossingOfWholeCompression (r : ℝ) (hr : 0 ≤ r) (A : TraceClass H) :
   ext1 u
   rw [crossSandwich_apply]
   unfold adjacentCrossingBlock
-  rw [comp_apply, comp_apply, initialEmbeddingAdjoint, comp_apply]
+  rw [comp_apply, comp_apply, initialCellEmbed_adjoint, comp_apply]
   change cellReflectionLinear (2*r)
       (cellRestrict (2*r) (frontProjection r hr (A.val (frontProjection r hr (cellExtend (2*r) u))))) =
     cellReflectionLinear (2*r)
@@ -82,16 +72,12 @@ private theorem cellMaps_norm (ell : ℝ) :
   let E := (cellExtend ell).toContinuousLinearMap
   let R := cellRestrict ell
   let J := (cellReflectionLinear ell).toContinuousLinearMap
-  have hE : ‖E‖ ≤ 1 := opNorm_le_bound _ zero_le_one (fun u => by
-    change ‖cellExtend ell u‖ ≤ 1 * ‖u‖
-    rw [(cellExtend ell).norm_map, one_mul])
+  have hE : ‖E‖ ≤ 1 := (cellExtend ell).norm_toContinuousLinearMap_le
   have hR : ‖R‖ ≤ 1 := by
     change ‖E.adjoint‖ ≤ 1
     rw [LinearIsometryEquiv.norm_map]
     exact hE
-  have hJ : ‖J‖ ≤ 1 := opNorm_le_bound _ zero_le_one (fun u => by
-    change ‖cellReflectionLinear ell u‖ ≤ 1 * ‖u‖
-    rw [(cellReflectionLinear ell).norm_map, one_mul])
+  have hJ : ‖J‖ ≤ 1 := (cellReflectionLinear ell).norm_toContinuousLinearMap_le
   have hJR : ‖J.comp R‖ ≤ 1 :=
     (opNorm_comp_le J R).trans (product_le_one hJ hR (norm_nonneg R))
   exact ⟨(opNorm_comp_le E R).trans (product_le_one hE hR (norm_nonneg R)),
@@ -144,10 +130,6 @@ noncomputable section
 def zeroShiftTrace : TraceClass H :=
   TraceClass.ofOperator (shiftedOperator 0) (shiftedOperator_isTraceClass 0 le_rfl)
 
-private theorem reflectedCellSquared (ell : ℝ) (u : Cell ell) :
-    cellReflectionLinear ell (cellReflectionLinear ell u) = u :=
-  (cellReflection ell).symm_apply_apply u
-
 theorem shiftedCellCompression_zero_traceClass (r : ℝ) (hr : 0 ≤ r) :
     IsTraceClass (shiftedCellCompression r 0) := by
   let J := (cellReflectionLinear r).toContinuousLinearMap
@@ -160,7 +142,7 @@ theorem shiftedCellCompression_zero_traceClass (r : ℝ) (hr : 0 ≤ r) :
     rw [forwardCellCrossing, crossSandwich_apply]
     have h0 : (0 : ℝ) * r / 2 = 0 := by simp
     rw [Nat.cast_zero, h0]
-    exact reflectedCellSquared r (shiftedCellCompression r 0 u)
+    exact cellReflectionLinear_square r (shiftedCellCompression r 0 u)
   exact heq ▸ isTraceClass_mul_mul ht
 
 def initialHankelTrace (r : ℝ) (hr : 0 ≤ r) : TraceClass (Cell r) :=
@@ -240,17 +222,11 @@ private theorem crossing_difference_coe (r : ℝ) (hr : 0 ≤ r) :
   rw [forwardZero_coe, projectedCrossing_coe]
   exact (map_sub _ _ _).symm
 
-private theorem traceClass_norm_eq
-    {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
-    (S : TraceClass X) {T : X →L[ℂ] X} (heq : S.val = T) (hT : IsTraceClass T) :
-    ‖S‖ = traceNorm T hT :=
-  traceNorm_transport heq (TraceClass.isTraceClass_coe S)
-
 private theorem crossing_norm_of_halfline (ell : ℝ) (Y : TraceClass (Cell ell))
     (X : TraceClass H) (hEq : Y.val = crossSandwich ell X.val) : ‖Y‖ ≤ ‖X‖ := by
   let hY : IsTraceClass (crossSandwich ell X.val) := hEq ▸ TraceClass.isTraceClass_coe Y
   calc
-    _ = traceNorm (crossSandwich ell X.val) hY := traceClass_norm_eq Y hEq hY
+    _ = traceNorm (crossSandwich ell X.val) hY := traceNorm_transport hEq (TraceClass.isTraceClass_coe Y)
     _ ≤ _ := crossSandwich_traceNorm_le ell (TraceClass.isTraceClass_coe X) hY
 
 theorem crossing_difference_norm_le (r : ℝ) (hr : 0 ≤ r) :
@@ -307,19 +283,20 @@ private theorem phasePair_projected_coe (r : ℝ) (hr : 0 ≤ r) (z : ℂ) :
   rw [adjacentBlock_smul, ← star_eq_adjoint, star_smul]
   exact add_comm _ _
 
-private theorem traceClass_norm_of_transport
-    {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
-    (S : TraceClass X) {T : X →L[ℂ] X} (hT : IsTraceClass T) (heq : S.val = T) :
-    ‖S‖ = traceNorm T hT :=
-  traceNorm_transport heq (TraceClass.isTraceClass_coe S)
-
 theorem norm_projectedPhasePair (r : ℝ) (hr : 0 ≤ r) (z : ℂ) (hz : ‖z‖ = 1) :
     ‖phasePair z (projectedCrossingTrace r hr)‖ = 2 * ‖initialHankelTrace r hr‖ := by
   let T := z • initialHankelTrace r hr
-  obtain ⟨h, hh⟩ := adjacentCrossingBlock_traceNorm r hr T.val (TraceClass.isTraceClass_coe T)
+  let S := phasePair z (projectedCrossingTrace r hr)
+  let B := adjacentCrossingBlock r hr T.val
+  have hB : ∃ h : IsTraceClass (B.adjoint + B), traceNorm (B.adjoint + B) h = 2 * ‖T‖ :=
+    adjacentCrossingBlock_traceNorm r hr T.val (TraceClass.isTraceClass_coe T)
+  obtain ⟨h, hh⟩ := hB
+  have hS : S.val = B.adjoint + B := phasePair_projected_coe r hr z
+  let S' : TraceClass (Cell (2*r)) := TraceClass.ofOperator (B.adjoint + B) h
+  have hsame : S = S' := Subtype.ext hS
   calc
-    _ = traceNorm _ h :=
-      traceClass_norm_of_transport _ h (phasePair_projected_coe r hr z)
+    ‖S‖ = ‖S'‖ := congrArg norm hsame
+    _ = traceNorm (B.adjoint + B) h := TraceClass.norm_eq_traceNorm S'
     _ = 2 * ‖T‖ := hh
     _ = _ := by unfold T; rw [norm_smul, hz, one_mul]
 

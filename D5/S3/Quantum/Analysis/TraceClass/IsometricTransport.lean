@@ -6,7 +6,7 @@
    utility: none
    digest: Trace-class norm under isometric embedding. -/
 
-import D5.S3.Quantum.Analysis.TraceClass.Banach
+import D5.S3.Quantum.Analysis.TraceClass.FiniteBlocks
 import D5.S3.Quantum.Analysis.TraceClass.IdealNorm
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
@@ -113,13 +113,10 @@ theorem isometricSandwich_traceNorm (J : E →ₗᵢ[ℂ] F) (T : E →L[ℂ] E)
     change x = 0
     exact congrArg Subtype.val hzero
   let d := HilbertBasis.mkOfOrthogonalEqBot hv htotal
-  let d' : HilbertBasis (Set.range d) ℂ F :=
-    HilbertBasis.mkOfOrthogonalEqBot d.orthonormal.toSubtypeRange (by
-      rw [Subtype.range_val, ← Submodule.orthogonal_closure, d.dense_span,
-        Submodule.top_orthogonal_eq_bot])
+  let d' := TraceClassFiniteBlocks.setBasis d
   let e := Equiv.ofInjective d d.orthonormal.linearIndependent.injective
   have hv' (i : w ⊕ u) : d' (e i) = v i := by
-    rw [congrFun (HilbertBasis.coe_mkOfOrthogonalEqBot _ _)]
+    rw [show d' (e i) = (e i).val from TraceClassFiniteBlocks.setBasis_apply d (e i)]
     exact congrFun (HilbertBasis.coe_mkOfOrthogonalEqBot hv htotal) i
   let g (i : Set.range d) := (⟪d' i, CFC.abs (isometricSandwich J T) (d' i)⟫_ℂ).re
   have hleft : (g ∘ e) ∘ Sum.inl = fun i => (⟪b i, CFC.abs T (b i)⟫_ℂ).re := by

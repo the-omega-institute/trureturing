@@ -9,7 +9,6 @@
 import D5.S3.Quantum.Analysis.Hankel.TailCompression
 import D5.S3.Quantum.Analysis.Hankel.TraceClassSeries
 import D5.S3.Quantum.Analysis.TraceClass.FiniteCompression
-import D5.S3.Quantum.Analysis.TraceClass.LogRegularization
 
 /-! Trace-norm approximation of the half-line Hankel operator by front compressions. -/
 
@@ -331,10 +330,7 @@ theorem originalOperator_frontCompression_error (r : ℝ) (hr : 1/2 ≤ r) :
   let T : TraceClass H := c • ∑' q, f q
   have hs : Summable f := Summable.of_norm_bounded (summable_hankel_tail_trace_majorant 0 le_rfl)
     (fun q => shiftSummandTrace_norm_le 0 le_rfl (rate_pos q))
-  have hT : T.1 = shiftedOperator 0 := by
-    change QuantumLogEnergy.operatorCLM T = _
-    rw [show T = c • ∑' q, f q from rfl, map_smul, QuantumLogEnergy.operatorCLM.map_tsum hs]
-    rfl
+  have hT : T.val = shiftedOperator 0 := shiftedTraceSeries_apply 0 le_rfl
   have hmain : TraceClass.ofOperator (shiftedOperator 0) (shiftedOperator_isTraceClass 0 le_rfl) =
       T := Subtype.ext hT.symm
   have hpoint (q : ℕ) : ‖L (f q)‖ ≤ frontCompressionMajorant r q :=
@@ -359,52 +355,6 @@ theorem originalOperator_frontCompression_error (r : ℝ) (hr : 1/2 ≤ r) :
       have hgap : 0 < 1 - exp (-(1 / 2 : ℝ)) :=
         sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
       field_simp [Real.pi_ne_zero, hgap.ne']
-
-end
-end D5.S3.Quantum.Analysis.Hankel
-
-end
-
-section
-
-open MeasureTheory Set ContinuousLinearMap
-
-namespace D5.S3.Quantum.Analysis.Hankel
-noncomputable section
-
-theorem frontProjection_mul_nested (r ell : ℝ) (hr : 0 ≤ r) (hre : r ≤ ell) :
-    let he : 0 ≤ ell := hr.trans hre
-    frontProjection ell he * frontProjection r hr = frontProjection r hr ∧
-      frontProjection r hr * frontProjection ell he = frontProjection r hr := by
-  let he : 0 ≤ ell := hr.trans hre
-  have hleft : frontProjection ell he * frontProjection r hr = frontProjection r hr := by
-    ext1 u
-    apply Lp.ext
-    filter_upwards [frontProjection_apply_ae ell he (frontProjection r hr u),
-      frontProjection_apply_ae r hr u] with x hx hy
-    change frontProjection ell he (frontProjection r hr u) x = frontProjection r hr u x
-    rw [hx]
-    by_cases hs : x ∈ Iic ell
-    · exact indicator_of_mem hs _
-    · rw [indicator_of_notMem hs, hy]
-      rw [indicator_of_notMem (show x ∉ Iic r from fun ht => hs (ht.trans hre))]
-  refine ⟨hleft, ?_⟩
-  apply (adjoint : (H →L[ℂ] H) ≃ₗᵢ⋆[ℂ] (H →L[ℂ] H)).injective
-  change (frontProjection r hr * frontProjection ell he).adjoint = (frontProjection r hr).adjoint
-  rw [← star_eq_adjoint, ← star_eq_adjoint, star_mul]
-  simp only [star_eq_adjoint, frontProjection_adjoint, hleft]
-
-theorem wholeProjection_absorbs_nested (r ell : ℝ) (hr : 0 ≤ r) (hre : r ≤ ell)
-    (A : TraceClass H) :
-    TraceClassCompression.compress (frontProjection ell (hr.trans hre))
-      (TraceClassCompression.compress (frontProjection r hr) A) =
-        TraceClassCompression.compress (frontProjection r hr) A := by
-  obtain ⟨hleft, hright⟩ := frontProjection_mul_nested r ell hr hre
-  let P := frontProjection ell (hr.trans hre)
-  let Q := frontProjection r hr
-  apply Subtype.ext
-  change P * (Q * A.val * Q) * P = Q * A.val * Q
-  rw [← mul_assoc P (Q * A.val) Q, ← mul_assoc P Q A.val, hleft, mul_assoc (Q * A.val) Q P, hright]
 
 end
 end D5.S3.Quantum.Analysis.Hankel

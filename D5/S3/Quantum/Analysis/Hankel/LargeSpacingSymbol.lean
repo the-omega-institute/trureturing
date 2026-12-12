@@ -41,15 +41,11 @@ theorem originalOperator_traceNorm_bounds :
       convert summable_hankel_tail_trace_majorant 0 le_rfl using 1
       ext q
       simp [g, rate, div_eq_mul_inv, mul_comm]
-    have hf := Summable.of_norm_bounded hgs hg
     have hn : Summable (fun q => ‖f q‖) :=
       hgs.of_nonneg_of_le (fun _ => norm_nonneg _) hg
     let c : ℂ := (1 / (4 * π ^ 2) : ℝ)
     let T : TraceClass H := c • ∑' q, f q
-    have hT : T.1 = shiftedOperator 0 := by
-      change QuantumLogEnergy.operatorCLM T = _
-      rw [show T = c • ∑' q, f q from rfl, map_smul, QuantumLogEnergy.operatorCLM.map_tsum hf]
-      rfl
+    have hT : T.val = shiftedOperator 0 := shiftedTraceSeries_apply 0 le_rfl
     have hnorm : traceNorm (shiftedOperator 0) (shiftedOperator_isTraceClass 0 le_rfl) =
         ‖T‖ := by
       rw [TraceClass.norm_eq_traceNorm]

@@ -113,9 +113,6 @@ def traceClassForget : TraceClass H →L[ℂ] (H →L[ℂ] H) :=
          simpa only [one_mul, TraceClass.norm_eq_traceNorm] using
            opNorm_le_traceNorm (TraceClass.isTraceClass_coe T)
 
-@[simp] private theorem traceClassForget_apply (T : TraceClass H) :
-    traceClassForget T = T.1 := rfl
-
 def shiftSummandTrace (R : ℝ) {α : ℝ} (hα : 0 < α) : TraceClass H :=
   (↑(exp (-(2 * R * α))) : ℂ) •
     ((↑(2 * R) : ℂ) • rankOneTrace (expVector hα) (expVector hα) +
@@ -138,19 +135,21 @@ theorem shiftSummandTrace_norm_le (R : ℝ) (hR : 0 ≤ R) {α : ℝ} (hα : 0 <
       rw [expVector_norm_sq, ← twice_expVector_norm_mul_linearExpVector_norm hα]
       ring_nf
 
-theorem shiftedOperator_isTraceClass (R : ℝ) (hR : 0 ≤ R) :
-    IsTraceClass (shiftedOperator R) := by
+theorem shiftedTraceSeries_apply (R : ℝ) (hR : 0 ≤ R) :
+    ((↑(1 / (4 * Real.pi ^ 2) : ℝ) : ℂ) •
+      ∑' q : ℕ, shiftSummandTrace R (rate_pos q) : TraceClass H).val = shiftedOperator R := by
   have hsum : Summable (fun q : ℕ => shiftSummandTrace R (rate_pos q)) :=
     Summable.of_norm_bounded (summable_hankel_tail_trace_majorant R hR)
       (fun q => shiftSummandTrace_norm_le R hR (rate_pos q))
-  let T : TraceClass H :=
-    (↑(1 / (4 * Real.pi ^ 2) : ℝ) : ℂ) • ∑' q : ℕ, shiftSummandTrace R (rate_pos q)
-  have hforget : traceClassForget T = shiftedOperator R := by
-    change traceClassForget (_ • _) = _
-    rw [map_smul, traceClassForget.map_tsum hsum]
-    rfl
-  rw [← hforget, traceClassForget_apply]
-  exact TraceClass.isTraceClass_coe T
+  change traceClassForget ((↑(1 / (4 * Real.pi ^ 2) : ℝ) : ℂ) •
+    ∑' q : ℕ, shiftSummandTrace R (rate_pos q)) = shiftedOperator R
+  rw [map_smul, traceClassForget.map_tsum hsum]
+  rfl
+
+theorem shiftedOperator_isTraceClass (R : ℝ) (hR : 0 ≤ R) :
+    IsTraceClass (shiftedOperator R) := by
+  rw [← shiftedTraceSeries_apply R hR]
+  exact TraceClass.isTraceClass_coe _
 
 end
 end D5.S3.Quantum.Analysis.Hankel

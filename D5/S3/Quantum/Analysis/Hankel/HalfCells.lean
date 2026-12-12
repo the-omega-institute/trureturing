@@ -37,7 +37,7 @@ private theorem initialCellEmbed_zero_extends (r ell : ℝ) (hre : r ≤ ell) (u
   apply Lp.ext
   let b : Cell ell := initialCellEmbedCLM r ell u
   have hmeasure : μ.restrict (Ioo 0 ell) = cellMeasure ell :=
-    Measure.restrict_restrict_of_subset (fun _ h => h.1)
+    restricted_cell_eq ell
   have hbeq : (b : ℝ → ℂ) =ᵐ[μ.restrict (Ioo 0 ell)]
       (Ioo 0 r).indicator (u : ℝ → ℂ) :=
     (congrArg (fun ν => (b : ℝ → ℂ) =ᵐ[ν] (Ioo 0 r).indicator (u : ℝ → ℂ))
@@ -99,20 +99,22 @@ private theorem cellMeasure_nested (r ell : ℝ) (hre : r ≤ ell) :
     (cellMeasure ell).restrict (Ioo 0 r) = cellMeasure r :=
   Measure.restrict_restrict_of_subset (fun _ h => ⟨h.1, h.2.trans_le hre⟩)
 
+theorem initialCellEmbed_adjoint (r ell : ℝ) (hre : r ≤ ell) :
+    (initialCellEmbed r ell hre).toContinuousLinearMap.adjoint =
+      (cellRestrict r).comp (cellExtend ell).toContinuousLinearMap := by
+  change (initialCellEmbedCLM r ell).adjoint = _
+  unfold initialCellEmbedCLM
+  rw [adjoint_comp]
+  change _ ∘L ((cellExtend ell).toContinuousLinearMap.adjoint).adjoint = _
+  rw [adjoint_adjoint]
+  rfl
+
 theorem initialCellEmbed_adjoint_ae (r ell : ℝ) (hre : r ≤ ell) (u : Cell ell) :
     ((initialCellEmbed r ell hre).toContinuousLinearMap.adjoint u : ℝ → ℂ) =ᵐ[cellMeasure r]
       (u : ℝ → ℂ) := by
-  have hAdj : (initialCellEmbed r ell hre).toContinuousLinearMap.adjoint =
-      (cellRestrict r).comp (cellExtend ell).toContinuousLinearMap := by
-    change (initialCellEmbedCLM r ell).adjoint = _
-    unfold initialCellEmbedCLM
-    rw [adjoint_comp]
-    change _ ∘L ((cellExtend ell).toContinuousLinearMap.adjoint).adjoint = _
-    rw [adjoint_adjoint]
-    rfl
-  rw [hAdj]
-  have hsub : cellMeasure r ≤ μ := Measure.restrict_mono (fun _ hx => hx.1) le_rfl
-  have ha := (cellRestrict_ae r (cellExtend ell u)).trans (ae_mono hsub (cellExtend_ae ell u))
+  rw [initialCellEmbed_adjoint]
+  have ha := (cellRestrict_ae r (cellExtend ell u)).trans
+    (ae_mono (cellMeasure_le_halfline r) (cellExtend_ae ell u))
   filter_upwards [ha, (ae_restrict_mem measurableSet_Ioo :
     ∀ᵐ x ∂cellMeasure r, x ∈ Ioo (0 : ℝ) r)] with x hx h
   change cellRestrict r (cellExtend ell u) x = u x

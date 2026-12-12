@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Analysis.Hankel.FiniteWindow
 import D5.S3.Quantum.Analysis.Hankel.IntegralKernel
+import D5.S3.Quantum.Analysis.TraceClass.LogRegularization
 
 /-! Trace-class crossing operators and their shifted Hankel kernels. -/
 
