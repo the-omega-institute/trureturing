@@ -21,10 +21,10 @@ set_option autoImplicit false
 namespace ChandrakarHex
 
 private abbrev q (m n : ℕ) : ℕ := n + m * n
-private abbrev half (m n : ℕ) : ℕ := m + q m n
+abbrev half (m n : ℕ) : ℕ := m + q m n
 abbrev Vertex (m n : ℕ) := Fin (2 * m + 2 * n + 2 * m * n)
 
-private def label {N : ℕ} (v : Fin N) : ℕ := v.val + 1
+def label {N : ℕ} (v : Fin N) : ℕ := v.val + 1
 
 /-- Definition 2.1 uses the labels from one through the vertex count. -/
 private def labelEquiv (m n : ℕ) :
@@ -35,7 +35,7 @@ private def labelEquiv (m n : ℕ) :
   right_inv i := by apply Subtype.ext; have := i.property; simp only [label]; omega
 
 /-- The four edge families of Definition 2.1, oriented from the smaller label. -/
-private def Forward (m n i j : ℕ) : Prop :=
+def Forward (m n i j : ℕ) : Prop :=
   (1 ≤ i ∧ (i ≤ m ∨ q m n + 1 ≤ i ∧ i ≤ half m n) ∧ j = i + half m n) ∨
   (m + 1 ≤ i ∧ i ≤ half m n ∧ j = i + q m n) ∨
   (1 ≤ i ∧ i ≤ half m n - 1 ∧ j = i + half m n + 1) ∨
@@ -76,7 +76,7 @@ private theorem edge_cases {m n i j : ℕ} (e : Forward m n i j) :
   · obtain ⟨hl, hh⟩ := fourth_bounds hk hlo hhi
     exact Or.inr (Or.inr (Or.inr ⟨hl, hh, rfl⟩))
 
-private theorem edge_sides {m n i j : ℕ} (e : Forward m n i j) :
+theorem edge_sides {m n i j : ℕ} (e : Forward m n i j) :
     i ≤ half m n ∧ half m n < j := by
   have h := edge_cases e
   dsimp [half] at h ⊢
@@ -92,7 +92,7 @@ def hex (m n : ℕ) : SimpleGraph (Vertex m n) where
     have h := edge_sides (e.elim id id)
     omega
 
-private theorem adj_iff {m n : ℕ} (u v : Vertex m n) :
+theorem adj_iff {m n : ℕ} (u v : Vertex m n) :
     (hex m n).Adj u v ↔
       Forward m n (label u) (label v) ∨ Forward m n (label v) (label u) := Iff.rfl
 
@@ -155,7 +155,7 @@ private theorem degree_le_three {m n : ℕ} (u : Vertex m n) : (hex m n).degree 
       have h := edge_cases (forward_of_right (Nat.lt_of_not_ge hu) e)
       omega
 
-private theorem maxDegree_le_three (m n : ℕ) : (hex m n).maxDegree ≤ 3 :=
+theorem maxDegree_le_three (m n : ℕ) : (hex m n).maxDegree ≤ 3 :=
   (hex m n).maxDegree_le_of_forall_degree_le 3 degree_le_three
 
 set_option maxHeartbeats 1000000 in
@@ -184,7 +184,7 @@ private theorem no_rectangle {m n i i' j j' : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
   · exact ordered_no_rectangle hm hn hi hj ei'j ei'j' eij eij'
   · exact ordered_no_rectangle hm hn hi hj ei'j' ei'j eij' eij
 
-private theorem noFourCycle {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
+theorem noFourCycle {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     HexFour.NoFourCycle (hex m n) := by
   intro w x a b hwx hab hwa hxa hwb hxb
   have hwx' : label w ≠ label x := fun h => hwx (by
