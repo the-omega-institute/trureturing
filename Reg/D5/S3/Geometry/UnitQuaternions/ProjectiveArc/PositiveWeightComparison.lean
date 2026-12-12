@@ -178,5 +178,97 @@ private def arcAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   familyRecord := none
   options := #[]
 
+
+private abbrev CalibrationParams :=
+  Σ V : Type u, Σ group : NormedAddCommGroup V,
+    Σ _ : (letI := group; InnerProductSpace ℝ V), Σ _ : V, Σ _ : V, ℝ
+
+private abbrev calibrationSignature : Signature.{u+1,0,0,0,0} :=
+  signature CalibrationParams.{u} (fun _ => ℝ) (fun _ => ℝ)
+
+private def observeCalibration (p : CalibrationParams.{u}) (t : ℝ) : ℝ :=
+  letI := p.2.1
+  letI := p.2.2.1
+  let e := p.2.2.2.1
+  let f := p.2.2.2.2.1
+  let s := p.2.2.2.2.2
+  projectiveAngle (pinArc e f s) (pinArc e f t)
+
+private def calibrationActual : Realization calibrationSignature.{u} :=
+  realize calibrationSignature (fun _ => observeCalibration) (fun e => nomatch e)
+
+private def calibrationZero : Realization calibrationSignature.{u} :=
+  realize calibrationSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev calibrationArena : Arena where
+  signature := calibrationSignature.{u}
+  Law R := ∀ {V : Type u} [group : NormedAddCommGroup V] [space : InnerProductSpace ℝ V]
+    {e f : V}, ‖e‖ = 1 → ‖f‖ = 1 → ⟪e, f⟫ = 0 →
+    ∀ {s t : ℝ}, s ≤ t → t - s ≤ Real.pi / 2 →
+    R.readout () ⟨V, group, space, e, f, s⟩ t = t - s
+
+private theorem calibrationZeroFails : ¬ calibrationArena.{u}.Law calibrationZero := by
+  intro law
+  have hp := Real.pi_pos
+  have ht : 0 ≤ Real.pi / 4 := by positivity
+  have hhalf : Real.pi / 4 - 0 ≤ Real.pi / 2 := by linarith
+  have h := law (norm_basis.{u} 0) (norm_basis 1)
+    (inner_basis (by decide : (0 : Fin 3) ≠ 1)) ht hhalf
+  change 0 = Real.pi / 4 - 0 at h
+  linarith
+
+private theorem observesT :
+    ObservationalDependence calibrationSignature.{u} calibrationActual := by
+  intro _
+  refine ⟨⟨Sample.{u}, inferInstance, inferInstance, basis 0, basis 1, 0⟩,
+    0, Real.pi / 4, ?_⟩
+  change projectiveAngle (q 0) (q 0) ≠ projectiveAngle (q 0) (q (Real.pi / 4))
+  have hp := Real.pi_pos
+  have ht : 0 ≤ Real.pi / 4 := by positivity
+  have hhalf : Real.pi / 4 ≤ Real.pi / 2 := by linarith
+  rw [angle_self, dist le_rfl ht hhalf, sub_zero]
+  exact ne_of_lt (by positivity)
+
+private def calibrationEvidence :
+    Registration calibrationArena.{u} (type_of% @projectiveAngle_pinArc.{u}) where
+  actual := calibrationActual
+  bridge := Iff.rfl
+  variation := ⟨@projectiveAngle_pinArc.{u}, calibrationZero, calibrationZeroFails⟩
+  sensitivity := sensitivity calibrationArena.Law calibrationActual calibrationZero calibrationZeroFails
+  dependence := observesT
+
+private def calibrationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@projectiveAngle_pinArc.{u}) (Realization calibrationSignature.{u}) Unit Unit where
+  unitName := `PositiveWeightComparison.projectiveAngle_pinArc.__information_unit
+  realizationName := ``calibrationEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨calibrationArena.{u}⟩
+  objectArena := .source ⟨calibrationArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source calibrationArena ⟨calibrationEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize calibrationSignature.{u} (fun _ => observeCalibration) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.ProjectiveArc.PositiveWeightComparison
+    definition := none
+    coordinates := #[0, 3, 4, 8]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 9
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Geometry.UnitQuaternions.ProjectiveArc.PositiveWeightComparison
