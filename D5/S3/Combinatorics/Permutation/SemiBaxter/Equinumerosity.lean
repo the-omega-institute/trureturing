@@ -79,31 +79,10 @@ private theorem count_lift (gap : Fin (n + 1)) (P : Fin (n + 1) → Prop) :
     countPositions P =
       countPositions (fun x => P (gap.succAbove x)) + @ite ℕ (P gap) (Classical.propDecidable _) 1 0 := by
   classical
-  let s := (Finset.univ.filter fun x => P (gap.succAbove x)).image gap.succAbove
-  let t := Finset.univ.filter P
-  have hmem (y : Fin (n + 1)) : y ∈ s ↔ P y ∧ y ≠ gap := by
-    simp only [s, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨hx, gap.succAbove_ne x⟩
-    · rintro ⟨hy, hg⟩
-      obtain ⟨x, rfl⟩ := Fin.exists_succAbove_eq hg
-      exact ⟨x, hy, rfl⟩
-  have hcard : s.card = countPositions (fun x => P (gap.succAbove x)) :=
-    Finset.card_image_of_injective _ gap.succAbove_right_injective
-  by_cases h : P gap
-  · have he : t = insert gap s := by
-      ext y
-      simp only [t, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, hmem]
-      by_cases hy : y = gap <;> simp_all
-    change t.card = _
-    rw [he, Finset.card_insert_of_notMem (by simp [hmem]), hcard, ite_eq_left h]
-  · have he : t = s := by
-      ext y
-      simp only [t, Finset.mem_filter, Finset.mem_univ, true_and, hmem]
-      exact ⟨fun hy => ⟨hy, fun he => h (he ▸ hy)⟩, And.left⟩
-    change t.card = _
-    rw [he, hcard, ite_eq_right h, Nat.add_zero]
+  unfold countPositions
+  rw [Fin.univ_succAbove n gap, Finset.filter_cons, apply_ite Finset.card, Finset.card_cons,
+    Finset.filter_map, Finset.card_map]
+  split_ifs <;> simp [Function.comp_def] <;> congr 1
 
 /-- The actual active-entry count of the block ending at r. -/
 private def blockSize (p : Equiv.Perm (Fin n)) (r : Fin n) : ℕ :=
@@ -405,9 +384,6 @@ private def encode (v : List ℕ) : Blocks := v.map Nat.pred
 
 private def blocks (p : Equiv.Perm (Fin n)) : Blocks := encode (composition p)
 
-private theorem encode_cons (k : ℕ) (v : List ℕ) :
-    encode (k :: v) = k.pred :: encode v := rfl
-
 private theorem cuts_cons_split {M : Type} [AddCommMonoid M]
     (f : ℕ → Blocks → M) (a : ℕ) (v : Blocks) :
     cuts f (a :: v) =
@@ -518,7 +494,7 @@ private theorem sum_block {M : Type} [AddCommMonoid M]
           omega
         dsimp only [f]
         rw [ite_eq_right hne, hrank, blocks, composition_insertMax_after_nonterminal hblock hlt]
-        simp only [encode_cons]
+        simp only [encode, List.map_cons]
         change g ((i + 1 + activeThrough p r a).pred ::
           (b - activeThrough p r a).pred :: v) = _
         have hhead : (i + 1 + activeThrough p r a).pred = i + (activeThrough p r a) := by
@@ -530,7 +506,7 @@ private theorem sum_block {M : Type} [AddCommMonoid M]
         rw [hhead, htail]
       · dsimp only [f]
         rw [ite_eq_left (rankIn_terminal hr), blocks, composition_insertMax_after_terminal hr]
-        simp only [encode_cons]
+        simp only [encode, List.map_cons]
         rfl
     _ = _ := by
       have hpos : 0 < b := blockSize_pos hr
@@ -610,7 +586,7 @@ private theorem cuts_rightEnds {M : Type} [AddCommMonoid M]
     have hs' : rightEnds p = (pre ++ [r]) ++ rest := by simpa using hs
     have htail := ih (pre ++ [r]) hs'
     simp only [List.length_append, List.length_singleton] at htail
-    simp only [List.map_cons, List.sum_cons, encode_cons]
+    simp only [List.map_cons, List.sum_cons, encode]
     rw [sum_block p hr, hbefore, hafter, cuts_cons_split]
     simp only [Nat.pred_eq_sub_one, Nat.add_zero]
     rw [add_assoc, htail]
@@ -658,7 +634,7 @@ private theorem sum_legal_gaps {M : Type} [AddCommMonoid M]
   rw [Fintype.sum_unique, ← Finset.sum_subtype (Finset.univ.filter (Active p))
     (by simp) (fun a => g (blocks (insertMax p a.succ))), sum_active_by_block]
   have hfront : blocks (insertMax p 0) = 0 :: blocks p := by
-    simp [blocks, composition_insertMax_front, encode_cons]
+    simp [blocks, composition_insertMax_front, encode, List.map_cons]
   rw [hfront]
   simpa [blocks, composition] using cuts_rightEnds p g [] (rightEnds p) rfl
 

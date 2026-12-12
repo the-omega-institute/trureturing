@@ -6,6 +6,7 @@
    utility: none
    digest: Adjacent-swap normalization equates the counts of 2-41-3 and 2-14-3 avoiders. -/
 
+import D5.S0.Rewriting.NormalizationSystem
 import D5.S3.Combinatorics.WeakAscent.WeakAscentDefs
 import Mathlib.Data.List.Permutation
 import Mathlib.Logic.Relation
@@ -15,6 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Permutation.SemiBaxter.AdjacentSwap
 
+open D5.S0.Rewriting
 open D5.S3.Combinatorics.WeakAscent.WeakAscentDefs
 open Relation
 
@@ -202,68 +204,24 @@ private theorem Step.decreases {up : Bool} {before p q : List ℕ}
 private theorem swap_wf (up : Bool) : WellFounded (fun q p => Step up [] p q) :=
   Subrelation.wf (fun h => Step.decreases h) (measure (pairCount up)).wf
 
-private def Terminal {α : Type} (r : α → α → Prop) (a : α) : Prop :=
-  ∀ b, ¬ r a b
+private def swapSystem (up : Bool) : NormalizationSystem.System (List ℕ) where
+  step := Step up []
+  termination := swap_wf up
+  localConfluence := fun _ _ _ h₁ h₂ => local_join h₁ h₂
 
-private theorem terminal_target {α : Type} {r : α → α → Prop} {a b : α}
-    (ht : Terminal r a) (h : ReflTransGen r a b) : a = b := by
-  rcases h.cases_head with e | ⟨c, hac, _⟩
-  · exact e
-  · exact False.elim (ht c hac)
-
-private theorem terminal_exists {α : Type} {r : α → α → Prop}
-    (wf : WellFounded (fun b a => r a b)) (a : α) :
-    ∃ b, ReflTransGen r a b ∧ Terminal r b := by
-  classical
-  induction a using wf.induction with
-  | h a ih =>
-      by_cases ht : Terminal r a
-      · exact ⟨a, .refl, ht⟩
-      · obtain ⟨b, hab⟩ := not_forall.mp ht
-        obtain ⟨c, hbc, hc⟩ := ih b (not_not.mp hab)
-        exact ⟨c, hbc.head (not_not.mp hab), hc⟩
-
-/-- Well-founded induction joins the two first steps and compares their terminal descendants. -/
-private theorem terminal_unique {α : Type} {r : α → α → Prop}
-    (wf : WellFounded (fun b a => r a b))
-    (join : ∀ {a b c}, r a b → r a c → Join (ReflTransGen r) b c) (a : α) :
-    ∀ {b c}, ReflTransGen r a b → Terminal r b →
-      ReflTransGen r a c → Terminal r c → b = c := by
-  induction a using wf.induction with
-  | h a ih =>
-      intro b c hab hb hac hc
-      rcases hab.cases_head with rfl | ⟨b', h₁, hb'b⟩
-      · exact terminal_target hb hac
-      rcases hac.cases_head with rfl | ⟨c', h₂, hc'c⟩
-      · exact (terminal_target hc hab).symm
-      obtain ⟨d, hbd, hcd⟩ := join h₁ h₂
-      obtain ⟨e, hde, he⟩ := terminal_exists wf d
-      exact (ih b' h₁ hb'b hb (hbd.trans hde) he).trans
-        (ih c' h₂ hc'c hc (hcd.trans hde) he).symm
-
-private noncomputable def normalize (up : Bool) (p : List ℕ) : List ℕ :=
-  (terminal_exists (swap_wf up) p).choose
-
-private theorem normalize_spec (up : Bool) (p : List ℕ) :
-    ReflTransGen (Step up []) p (normalize up p) ∧
-      Terminal (Step up []) (normalize up p) :=
-  (terminal_exists (swap_wf up) p).choose_spec
-
-private theorem normalize_terminal {up : Bool} {p : List ℕ} (h : Terminal (Step up []) p) :
-    normalize up p = p :=
-  terminal_unique (swap_wf up) local_join p (normalize_spec up p).1
-    (normalize_spec up p).2 .refl h
-
-private theorem normalize_edge {up : Bool} {p q : List ℕ} (h : Step up [] p q) :
-    normalize up p = normalize up q :=
-  terminal_unique (swap_wf up) local_join p (normalize_spec up p).1
-    (normalize_spec up p).2 ((normalize_spec up q).1.head h) (normalize_spec up q).2
+private theorem normalForm_terminal {up : Bool} {p : List ℕ}
+    (h : NormalFormConfluence.IsNormalForm (Step up []) p) :
+    (swapSystem up).normalForm p = p :=
+  (Relation.reflTransGen_iff_eq h).mp ((swapSystem up).reaches_normalForm p)
 
 private theorem opposite_normalize_path {up : Bool} {p q : List ℕ}
-    (h : ReflTransGen (Step up []) p q) : normalize (!up) p = normalize (!up) q := by
+    (h : ReflTransGen (Step up []) p q) :
+    (swapSystem (!up)).normalForm p = (swapSystem (!up)).normalForm q := by
   induction h with
   | refl => rfl
-  | tail _ hstep ih => exact ih.trans (normalize_edge hstep.reverse).symm
+  | tail _ hstep ih =>
+      exact ih.trans ((swapSystem (!up)).normalForm_eq_of_eqvGen
+        (.symm _ _ (.rel _ _ hstep.reverse)))
 
 private theorem path_perm {up : Bool} {p q : List ℕ}
     (h : ReflTransGen (Step up []) p q) : p.Perm q := by
@@ -374,26 +332,30 @@ private theorem middle_descending (p : List ℕ) : ContainsMiddle false p ↔ Co
       by rwa [min_eq_right (le_of_lt h)], hxy, by rwa [max_eq_left (le_of_lt h)]⟩
 
 private theorem terminal_ascending (p : List ℕ) :
-    Terminal (Step true []) p ↔ ¬ ContainsV2143 p := by
-  rw [Terminal, ← not_exists, has_step_iff_middle, middle_ascending]
+    NormalFormConfluence.IsNormalForm (Step true []) p ↔ ¬ ContainsV2143 p := by
+  rw [NormalFormConfluence.IsNormalForm, ← not_exists, has_step_iff_middle, middle_ascending]
 
 private theorem terminal_descending (p : List ℕ) :
-    Terminal (Step false []) p ↔ ¬ ContainsV2413 p := by
-  rw [Terminal, ← not_exists, has_step_iff_middle, middle_descending]
+    NormalFormConfluence.IsNormalForm (Step false []) p ↔ ¬ ContainsV2413 p := by
+  rw [NormalFormConfluence.IsNormalForm, ← not_exists, has_step_iff_middle, middle_descending]
 
 /-- The two directed normalizations restrict to inverse maps on the avoiders. -/
 private noncomputable def avoiderEquiv (n : ℕ) :
     (permAvoiders n : Type) ≃ (avoiding ContainsV2143 n : Type) where
-  toFun p := ⟨normalize true p.1, (path_perm (normalize_spec true p.1).1).symm.trans p.2.1,
-    (terminal_ascending _).mp (normalize_spec true p.1).2⟩
-  invFun p := ⟨normalize false p.1, (path_perm (normalize_spec false p.1).1).symm.trans p.2.1,
-    (terminal_descending _).mp (normalize_spec false p.1).2⟩
+  toFun p :=
+    ⟨(swapSystem true).normalForm p.1,
+      (path_perm ((swapSystem true).reaches_normalForm p.1)).symm.trans p.2.1,
+      (terminal_ascending _).mp ((swapSystem true).normalForm_isNormal p.1)⟩
+  invFun p :=
+    ⟨(swapSystem false).normalForm p.1,
+      (path_perm ((swapSystem false).reaches_normalForm p.1)).symm.trans p.2.1,
+      (terminal_descending _).mp ((swapSystem false).normalForm_isNormal p.1)⟩
   left_inv p := Subtype.ext (by
-    have he := opposite_normalize_path (normalize_spec true p.1).1
-    exact he.symm.trans (normalize_terminal ((terminal_descending _).mpr p.2.2)))
+    have he := opposite_normalize_path ((swapSystem true).reaches_normalForm p.1)
+    exact he.symm.trans (normalForm_terminal ((terminal_descending _).mpr p.2.2)))
   right_inv p := Subtype.ext (by
-    have he := opposite_normalize_path (normalize_spec false p.1).1
-    exact he.symm.trans (normalize_terminal ((terminal_ascending _).mpr p.2.2)))
+    have he := opposite_normalize_path ((swapSystem false).reaches_normalForm p.1)
+    exact he.symm.trans (normalForm_terminal ((terminal_ascending _).mpr p.2.2)))
 
 /-- The vincular patterns `2-41-3` and `2-14-3` are Wilf-equivalent in every size. -/
 theorem middle_patterns_ncard (n : ℕ) :
