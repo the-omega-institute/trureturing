@@ -19,26 +19,33 @@ internal sealed class FixedCapWeakGapDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix a cap 0 < c < 1 and unit anchor weight. Write the inner and outer "
-                        + "weights as ε times complementary shares in [0,1]. Over separated "
-                        + "depths and Euclidean unit directions, subtract the pure-anchor "
-                        + "infimum from the weighted infimum. Divide the difference by "
-                        + "ε^(n/(n+3)), with n = 1 for c < ρ and n = 2 for c ≥ ρ. "
-                        + "The quotient tends to the minimum of a x^n + b/x³ over x > 0.")),
+                        "Fix 0 < c < 1 and unit anchor weight. The inner and outer weights "
+                        + "are ε s(ε) and ε (1 − s(ε)) for any share that lies in [0,1] "
+                        + "for sufficiently small ε > 0. Let Q(ε) be the infimum of the "
+                        + "normalized cost Hessian over 0 < u < v ≤ 1 and Euclidean unit "
+                        + "directions. The normalized cost is c³ F(cu, cv).")),
                     Paragraph(Text(
-                        "The pure-anchor theorem gives m = min(1,ρ/c). Both gaps contribute "
-                        + "the same positive inverse-cube coefficient b at this depth. "
-                        + "For c < ρ, a is the inward radial slope at the cap. For c > ρ, "
-                        + "a is the quadratic half-gap coefficient. At c = ρ, add the "
-                        + "quadratic radial coefficient because the mean plus half the "
-                        + "gap is at most one.")),
+                        "Let ρ be the root of P(x) = 40 − 76x + 53x² − 24x³ in "
+                        + "(0.82224, 0.82225). Set m = min(1, ρ/c) and x = cm. The "
+                        + "pure-anchor infimum is q = (8 − 7x + 6x²)/(2(1 − x)m⁵). "
+                        + "Both gaps give b = (x² − 2x + 4)/(4m²(2 − x)(1 − x)). "
+                        + "Write A = (30x² − 33x + 36)/((1 − x)m⁷).")),
+                    Paragraph(Text(
+                        "Below ρ take n = 1 and a = P(c)/(2(1 − c)²). Above ρ take "
+                        + "n = 2 and a = A. At c = ρ take n = 2 and add "
+                        + "c(76 − 106c + 72c²)/(4(1 − c)²) to A. This radial term comes "
+                        + "from the constraint that the mean plus the half-gap is at most one.")),
+                    Paragraph(Text(
+                        "With k = (3b/(na))^(1/(n+3)), the quotient (Q(ε) − q)/ε^(n/(n+3)) "
+                        + "tends to (1 + n/3) a k^n as ε decreases to zero. "
+                        + "This is the minimum of a y^n + b/y³ over y > 0.")),
                     Paragraph(Text(
                         "The anchor floor confines near minimizers away from zero depth. "
                         + "The equality case at repeated depth forces the anti-diagonal "
                         + "direction. At the root, the mixed Hessian entry loses its "
                         + "linear term, so the estimate after optimizing direction retains "
                         + "the quadratic half-gap coefficient. A trial with half-gap "
-                        + "x ε^(1/(n+3)) approaches the scalar minimum. Keep the trial's "
+                        + "k ε^(1/(n+3)) approaches the scalar minimum. Keep the trial's "
                         + "mean fixed at an interior minimizer and lower it by the half-gap "
                         + "at the endpoint."))),
                 DescribeRole.Theorem)),

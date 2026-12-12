@@ -238,7 +238,6 @@ private theorem fixed_cap_regularized_gap_mixtures {ι : Type*} {l : Filter ι}
     simpa using hI.min hO
   have hUpper : Tendsto (fun i => max (I i) (O i)) l (𝓝 (leadingGap c m)) := by
     simpa using hI.max hO
-  have hBlend (a b s : ℝ) : s*a+(1-s)*b = b+s*(a-b) := by ring
   have hId (i : ι) :
       (halfGap (p i).1)^3 *
         (share i*lineHessian (normalizeCost 0 1 0 c) (p i).1 (p i).2 +
