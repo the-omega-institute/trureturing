@@ -15,7 +15,8 @@ open _root_.D5.S3.Quantum.QuantumChannels.ReferenceFullSupport
 
 namespace Reg.D5.S3.Quantum.QuantumChannels.ReferenceFullSupport
 
-open private projector ket0 ket1 plusProbe minusProbe block trace_wrong_sign_eq_sum amp0 amp1 ampX from
+open private projector ket0 ket1 plusProbe minusProbe block
+  trace_wrong_sign_eq_sum amp0 amp1 ampX from
   D5.S3.Quantum.QuantumChannels.ReferenceFullSupport
 
 -- Source coordinates are a, b, κ, and σ. The selector captures the dictionaries in lexical order.
@@ -82,7 +83,8 @@ private def mixedST : Matrix ST ST ℂ :=
 private def fixed00Base : Matrix ST ST ℂ :=
   diagonal fun i => (if i = (0, 0) then (1 : ℝ) else 0 : ℝ)
 
-private theorem transport_block (flips : ST → Prop) [DecidablePred flips] (c : ℂ) (j : Unit) (i o : ST) :
+private theorem transport_block (flips : ST → Prop) [DecidablePred flips]
+    (c : ℂ) (j : Unit) (i o : ST) :
     block (transport flips c j) i o =
       if o = i then !![c, 0; 0, if flips i then -c else c] else 0 := by
   by_cases h : o = i
@@ -92,7 +94,8 @@ private theorem transport_block (flips : ST → Prop) [DecidablePred flips] (c :
   · ext u v
     simp [block, transport, h]
 
-private theorem diagonal_readouts (flips : ST → Prop) [DecidablePred flips] (c : ℂ) (p : ST → ℝ) :
+private theorem diagonal_readouts (flips : ST → Prop) [DecidablePred flips]
+    (c : ℂ) (p : ST → ℝ) :
     let e (v w : Fin 2 → ℂ) :=
       (trace (((1 : Matrix ST ST ℂ) ⊗ₖ projector w) * MatrixMap.of_kraus
         (transport flips c) (transport flips c) (diagonal (fun i => (p i : ℂ)) ⊗ₖ projector v))).re
@@ -154,7 +157,7 @@ private theorem trace_submatrix_equiv {a a' : Type*} [Fintype a] [Fintype a']
   e.sum_comp (fun i => M i i)
 
 private theorem of_kraus_submatrix_equiv
-    {a b κ a' b' κ' : Type*} [Fintype a] [Fintype a'] [DecidableEq a] [DecidableEq a']
+    {a b κ a' b' κ' : Type*} [Fintype a] [Fintype a']
     [Fintype κ] [Fintype κ'] (eIn : a' ≃ a) (eOut : b' ≃ b) (eK : κ' ≃ κ)
     (K : κ → Matrix b a ℂ) (X : Matrix a a ℂ) :
     let L := fun j => (K (eK j)).submatrix eOut eIn

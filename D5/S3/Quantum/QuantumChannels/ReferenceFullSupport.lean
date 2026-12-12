@@ -4,7 +4,7 @@
    mirror-E: none(waiver:content-registration-pending)
    anchors: []
    utility: none
-   digest: Three zero wrong-sign weights on a full-support preparation factor the reference channel. -/
+   digest: Three zero wrong-sign weights factor the reference on full support. -/
 
 import D5.S3.Quantum.Foundation.FiniteKrausChannel
 import D5.S3.Quantum.QuantumChannels.SparseProbeCoercivity
@@ -47,7 +47,7 @@ private theorem kraus_projector {a b : Type*} [Fintype a]
 
 private theorem trace_loss_of_ensemble
     {a b κ ι ο : Type*} [Fintype a] [Fintype b] [Fintype κ] [Fintype ι] [Fintype ο]
-    [DecidableEq a] (K : κ → Matrix b a ℂ) (p : ι → ℝ) (x : ι → a → ℂ)
+    (K : κ → Matrix b a ℂ) (p : ι → ℝ) (x : ι → a → ℂ)
     (y : ο → b → ℂ) :
     (trace ((∑ o, projector (y o)) * MatrixMap.of_kraus K K
       (∑ i, (p i : ℂ) • projector (x i)))).re =
@@ -106,7 +106,7 @@ private theorem slice_amplitude
 /-- The absolute wrong-sign weight in input spectral coordinates. -/
 private theorem trace_wrong_sign_eq_sum
     {a b r κ : Type*} [Fintype a] [Fintype b] [Fintype r] [Fintype κ]
-    [DecidableEq a] [DecidableEq b] [DecidableEq r] (K : κ → Matrix (b × r) (a × r) ℂ)
+    [DecidableEq a] [DecidableEq b] (K : κ → Matrix (b × r) (a × r) ℂ)
     (p : a → ℝ) (v w : r → ℂ) :
     (trace (((1 : Matrix b b ℂ) ⊗ₖ projector w) *
       MatrixMap.of_kraus K K (diagonal (fun i => (p i : ℂ)) ⊗ₖ projector v))).re =
