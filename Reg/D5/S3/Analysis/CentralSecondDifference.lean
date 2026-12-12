@@ -16,68 +16,63 @@ open _root_.D5.S3.Analysis.CentralSecondDifference
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
-universe u
-
 noncomputable section
 
-private abbrev Input := (Σ ι : Type u, Finset ι × (ι → ℕ) × (ι → ℝ)) × ℝ × ℝ
+private abbrev Input := (Finset ℕ × (ℕ → ℝ)) × ℝ × ℝ
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.UniverseSingleReadout.signature Unit (fun _ => Input.{u}) (fun _ => ℝ)
+  _root_.Reg.Support.UniverseSingleReadout.signature Unit (fun _ => Input) (fun _ => ℝ)
 
-private def actual : Realization signature.{u} :=
+private def actual : Realization signature :=
   realize signature (fun _ _ s => ∫ t in s.2.1 - s.2.2..s.2.1 + s.2.2,
     (s.2.2 - |t - s.2.1|) * (t⁻¹)^3 *
-      (∑ i ∈ s.1.2.1, s.1.2.2.2 i * (t⁻¹)^(s.1.2.2.1 i))^2) (fun e => nomatch e)
+      (∑ i ∈ s.1.1, s.1.2 i * (t⁻¹)^i)^2) (fun e => nomatch e)
 
-private def erased : Realization signature.{u} :=
+private def erased : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private abbrev arena : Arena where
-  signature := signature.{u}
+  signature := signature
   Law R := ∀ (x h : ℝ), 0 ≤ h → h < x →
-    ∀ {ι : Type u} (I : Finset ι) (k : ι → ℕ) (c : ι → ℝ),
-      let readout := R.readout () () (⟨ι, I, k, c⟩, x, h)
-      (∑ i ∈ I, ∑ j ∈ I, c i * c j * moment x h (k i + k j)) = readout ∧ 0 ≤ readout
+    ∀ (I : Finset ℕ) (c : ℕ → ℝ),
+      let readout := R.readout () () ((I, c), x, h)
+      (∑ i ∈ I, ∑ j ∈ I, c i * c j * moment x h (i + j)) = readout ∧ 0 ≤ readout
 
-private theorem erased_fails : ¬ arena.{u}.Law erased := by
+private theorem erased_fails : ¬ arena.Law erased := by
   intro law
-  let i : ULift.{u} Unit := ⟨()⟩
-  have bad := (law 2 1 zero_le_one (by norm_num) {i} (fun _ => 0) (fun _ => 1)).1
+  have bad := (law 2 1 zero_le_one (by norm_num) {0} (fun _ => 1)).1
   norm_num [moment, erased, realize, zpow_neg] at bad
 
-private theorem dependence : ObservationalDependence signature.{u} actual := by
+private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  let i : ULift.{u} Unit := ⟨()⟩
-  let data : Σ ι : Type u, Finset ι × (ι → ℕ) × (ι → ℝ) :=
-    ⟨ULift.{u} Unit, {i}, fun _ => 0, fun _ => 1⟩
+  let data : Finset ℕ × (ℕ → ℝ) := ({0}, fun _ => 1)
   refine ⟨(), (data, 2, 1), (data, 2, 0), ?_⟩
   intro heq
   simp only [actual, realize, sub_zero, add_zero, intervalIntegral.integral_same] at heq
   have checked := (hankel_integral 2 1 zero_le_one (by norm_num)
-    {i} (fun _ => 0) (fun _ => 1)).1
+    {0} (fun _ => 1)).1
   rw [heq] at checked
   norm_num [data, moment, zpow_neg] at checked
 
-def source : Registration arena.{u} (type_of% @hankel_integral.{u}) where
+def source : Registration arena (type_of% @hankel_integral) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@hankel_integral.{u}, erased, erased_fails⟩
+  variation := ⟨@hankel_integral, erased, erased_fails⟩
   sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
     arena.Law actual erased erased_fails
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@hankel_integral.{u}) (Realization signature) Unit Unit where
+    (@hankel_integral) (Realization signature) Unit Unit where
   unitName := `D5.S3.Analysis.CentralSecondDifference.hankel_integral.__information_unit
   realizationName := `Reg.D5.S3.Analysis.CentralSecondDifference.source
   realizationSource := none
   generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena.{u} ⟨source⟩
+  realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some actual

@@ -107,13 +107,13 @@ private theorem moment_eq (x h : ℝ) (k : ℕ) (hh : 0 ≤ h) (hx : h < x) :
 /-- The normalized inverse-power Hankel form is the integral of a square
 against a nonnegative reciprocal tent weight. -/
 theorem hankel_integral (x h : ℝ) (hh : 0 ≤ h) (hx : h < x)
-    {ι : Type*} (I : Finset ι) (k : ι → ℕ) (c : ι → ℝ) :
+    (I : Finset ℕ) (c : ℕ → ℝ) :
     let readout := ∫ t in x - h..x + h,
-      (h - |t - x|) * (t⁻¹)^3 * (∑ i ∈ I, c i * (t⁻¹)^(k i))^2
-    (∑ i ∈ I, ∑ j ∈ I, c i * c j * moment x h (k i + k j)) = readout ∧ 0 ≤ readout := by
+      (h - |t - x|) * (t⁻¹)^3 * (∑ i ∈ I, c i * (t⁻¹)^i)^2
+    (∑ i ∈ I, ∑ j ∈ I, c i * c j * moment x h (i + j)) = readout ∧ 0 ≤ readout := by
   dsimp only
   let K (t : ℝ) := (h - |t - x|) * (t⁻¹)^3
-  let F (i j : ι) (t : ℝ) := c i * c j * (K t * (t⁻¹)^(k i + k j))
+  let F (i j : ℕ) (t : ℝ) := c i * c j * (K t * (t⁻¹)^(i + j))
   have hab : x - h ≤ x + h := by linarith
   have hcont : ContinuousOn (fun t : ℝ => t⁻¹) (Icc (x - h) (x + h)) := by
     intro t ht
@@ -122,16 +122,16 @@ theorem hankel_integral (x h : ℝ) (hh : 0 ≤ h) (hx : h < x)
     have hw : Continuous (fun t : ℝ => h - |t - x|) :=
       continuous_const.sub (continuous_id.sub continuous_const).abs
     exact hw.continuousOn.mul (hcont.pow 3)
-  have hint (i j : ι) : IntervalIntegrable (F i j) volume (x - h) (x + h) := by
-    exact (continuousOn_const.mul (hK.mul (hcont.pow (k i + k j)))).intervalIntegrable_of_Icc hab
-  have hrow (i : ι) : IntervalIntegrable (fun t => ∑ j ∈ I, F i j t) volume (x - h) (x + h) := by
+  have hint (i j : ℕ) : IntervalIntegrable (F i j) volume (x - h) (x + h) := by
+    exact (continuousOn_const.mul (hK.mul (hcont.pow (i + j)))).intervalIntegrable_of_Icc hab
+  have hrow (i : ℕ) : IntervalIntegrable (fun t => ∑ j ∈ I, F i j t) volume (x - h) (x + h) := by
     have heq : (fun t => ∑ j ∈ I, F i j t) = ∑ j ∈ I, F i j := by
       funext t
       rw [Finset.sum_apply]
     rw [heq]
     exact IntervalIntegrable.sum I fun j _ => hint i j
-  have hentry (i j : ι) :
-      c i * c j * moment x h (k i + k j) = ∫ t in x - h..x + h, F i j t := by
+  have hentry (i j : ℕ) :
+      c i * c j * moment x h (i + j) = ∫ t in x - h..x + h, F i j t := by
     rw [moment_eq x h _ hh hx, ← intervalIntegral.integral_const_mul]
   refine ⟨?_, ?_⟩
   · simp_rw [hentry, ← intervalIntegral.integral_finsetSum (fun j _ => hint _ j)]
