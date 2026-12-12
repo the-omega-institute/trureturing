@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.Kneser.Distance
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Subgroup.Lattice
+import Mathlib.Data.Finset.Sum
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 
@@ -425,7 +426,8 @@ private theorem forced_weights {a b : R} (hT : (steps a b).card = 4)
   have hs := weight_sum A
   rw [hA] at hs
   obtain ⟨ha, hab, hb⟩ := sum_over_steps a b hT
-  simp only [steps, sum_insert ha, sum_insert hab, sum_insert (show b ∉ ({-b} : Finset R) by simpa using hb), sum_singleton,
+  have hb' : b ∉ ({-b} : Finset R) := by simpa using hb
+  simp only [steps, sum_insert ha, sum_insert hab, sum_insert hb', sum_singleton,
     map_neg, zero_add] at h₀ h₁ h₂
   have htri : ∀ i : ZMod 3, i = 0 ∨ i = 1 ∨ i = 2 := by decide
   rcases htri (residue a) with ha | ha | ha <;>
@@ -547,6 +549,77 @@ private theorem no_six_quotient {a b c : R} (hT : (steps a b).card = 4)
   rw [he]
   simpa [indicator, hmem, add_eq_right] using hcounts (x + c)
 
+/-! ## Contraction of the full fibers -/
+
+private def incident (e : Edge) : Finset (Pair ⊕ Pair) :=
+  (univ.filter (petersen.Adj e.2)).disjSum (univ.filter (petersen.Adj e.1))
+
+private theorem incident_common_card (e f : Edge) :
+    (incident e ∩ incident f).card = edgeCommon e f := by
+  have h : incident e ∩ incident f =
+      (univ.filter fun z => petersen.Adj e.2 z ∧ petersen.Adj f.2 z).disjSum
+        (univ.filter fun z => petersen.Adj e.1 z ∧ petersen.Adj f.1 z) := by
+    ext v
+    cases v <;> simp [incident, inl_mem_disjSum]
+  rw [h, card_disjSum]
+  exact Nat.add_comm _ _
+
+/-- A common quotient neighbor has a unique occupant. Its sheet determines the
+endpoint from which it is adjacent in each full fiber. -/
+private theorem contraction_readout (T : Finset R) (locate : Pair ⊕ Pair → R)
+    {x y : R} {e f : Edge}
+    (hsingle : ∀ z ∈ neighbors T x, ∃! v, locate v = z)
+    (hx : ∀ v, locate v ∈ neighbors T x ↔ v ∈ incident e ∧ locate v ≠ x)
+    (hy : ∀ v, locate v ∈ neighbors T y ↔ v ∈ incident f ∧ locate v ≠ y)
+    (hdis : ∀ v ∈ incident e ∩ incident f, locate v ≠ x ∧ locate v ≠ y) :
+    common T x y = edgeCommon e f := by
+  rw [← incident_common_card, common]
+  symm
+  apply card_bij (fun v _ => locate v)
+  · intro v hv
+    obtain ⟨he, hf⟩ := mem_inter.mp hv
+    exact mem_inter.mpr ⟨(hx v).mpr ⟨he, (hdis v hv).1⟩, (hy v).mpr ⟨hf, (hdis v hv).2⟩⟩
+  · intro v hv w hw he
+    have hv' := (hx v).mpr ⟨(mem_inter.mp hv).1, (hdis v hv).1⟩
+    obtain ⟨u, _, hu⟩ := hsingle _ hv'
+    exact (hu v rfl).trans (hu w he.symm).symm
+  · intro z hz
+    obtain ⟨v, hv, _⟩ := hsingle z (mem_inter.mp hz).1
+    refine ⟨v, mem_inter.mpr ⟨(hx v).mp ?_ |>.1, (hy v).mp ?_ |>.1⟩, hv⟩
+    · simpa only [hv] using (mem_inter.mp hz).1
+    · simpa only [hv] using (mem_inter.mp hz).2
+
+private theorem no_five_contraction {a b : R} (hT : (steps a b).card = 4)
+    (hgen : AddSubgroup.closure (↑(steps a b) : Set R) = ⊤)
+    {A : Finset R} (hA : A.card = 5) (edge : (↑A : Type) ↪ Edge)
+    (locate : Pair ⊕ Pair → R)
+    (hedge : ∀ x, edge x ∈ edges)
+    (hcross : ∀ x y, x ≠ y → compatible (edge x) (edge y))
+    (hsingle : ∀ x : (↑A : Type), ∀ z ∈ neighbors (steps a b) x.val, ∃! v, locate v = z)
+    (hreach : ∀ (x : (↑A : Type)) v,
+      locate v ∈ neighbors (steps a b) x.val ↔ v ∈ incident (edge x) ∧ locate v ≠ x.val)
+    (hfull : ∀ (x : (↑A : Type)) v, locate v = x.val →
+      v = Sum.inl (edge x).1 ∨ v = Sum.inr (edge x).2) :
+    False := by
+  refine no_five_matching_readout hT hgen hA edge hedge hcross (fun x y hne => ?_)
+  apply contraction_readout _ locate (hsingle x) (hreach x) (hreach y)
+  intro v hv
+  have hx := (mem_inter.mp hv).1
+  have hy := (mem_inter.mp hv).2
+  obtain ⟨hl, hr⟩ := hcross x y hne
+  constructor
+  · intro h
+    rcases hfull x v h with h | h
+    · apply hl
+      exact (show petersen.Adj (edge y).2 (edge x).1 by simpa [h, incident] using hy).symm
+    · exact hr (by simpa [h, incident] using hy)
+  · intro h
+    rcases hfull y v h with h | h
+    · apply hr
+      exact (show petersen.Adj (edge x).2 (edge y).1 by simpa [h, incident] using hx).symm
+    · exact hl (by simpa [h, incident] using hx)
+
+#print axioms no_five_contraction
 #print axioms no_six_quotient
 #print axioms matching_card_le_six
 #print axioms no_five_matching_readout
