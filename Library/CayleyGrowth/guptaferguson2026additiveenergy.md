@@ -12,6 +12,12 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2610.31807
+
+Source: https://arxiv.org/abs/2610.31807v1
+
 ## Source correspondence
 
 The authors call a fixed cyclic labeling sharp when its Fourier ratio attains the graph-energy lower bound (Definition 3.12). Theorem 3.15 identifies sharpness with the spectral additive-energy equality
