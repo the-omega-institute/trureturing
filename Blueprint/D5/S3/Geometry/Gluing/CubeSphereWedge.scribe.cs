@@ -13,15 +13,13 @@ internal sealed class CubeSphereWedgeDocument : IScribeDocumentDefinition
             "Based maps and homotopies for wedges of square quotients.",
             "cube-sphere-wedge",
             []),
-        H("Based postcomposition"),
+        H("Based postcomposition and quotient descent"),
         Blocks(
             Node("postcompose", "postcompose", "Action on the second homotopy group",
                 "Postcomposition preserves relative homotopies of square loops and commutes " +
                 "pointwise with concatenation along a coordinate. The product formula uses " +
                 "Mathlib's order, which places the second factor on the first half of the square.",
-                DescribeRole.Definition)),
-        H("Quotient descent"),
-        Blocks(
+                DescribeRole.Definition),
             Node("wedge-maps", "descendWedge", "Maps from the wedge",
                 "Maps that send all summand basepoints to one point descend through the " +
                 "ordinary wedge quotient. Its distinguished class also handles the empty family.",
@@ -34,9 +32,7 @@ internal sealed class CubeSphereWedgeDocument : IScribeDocumentDefinition
             Node("square-classes", "sphereHomotopyOfClass", "Homotopies from equal square classes",
                 "Equality in the second homotopy group supplies a homotopy relative to the " +
                 "square boundary. It descends to the square quotient with its boundary class fixed.",
-                DescribeRole.Definition)),
-        H("Integer matrices"),
-        Blocks(
+                DescribeRole.Definition),
             Node("matrix-map", "matrixMap", "Realizing an integer matrix",
                 "Each column gives a concatenation of summand loops with integer multiplicities. " +
                 "Zero uses a constant, and negative multiplicity uses coordinate reflection. " +
