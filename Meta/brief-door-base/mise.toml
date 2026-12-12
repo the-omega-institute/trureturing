@@ -1,0 +1,17 @@
+# Scribe source f6c7ea1ffd68d0bb934dba29dec9284d375826c1
+[tools."http:trureturing-scribe-brief-door-base"]
+version = "0.1.0-alpha.1.pr.118"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-brief-door-base".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-brief-door-base-v0.1.0-alpha.1.pr.118/trureturing-scribe-brief-door-base-linux-aarch64.tar.gz"
+checksum = "sha256:c6f007a519b7dda46ed4f715b0c7d00df75b94b030ffc182d282de7f3944f0c2"
+
+[tools."http:trureturing-scribe-brief-door-base".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-brief-door-base-v0.1.0-alpha.1.pr.118/trureturing-scribe-brief-door-base-linux-x86_64.tar.gz"
+checksum = "sha256:1f2a50c217747c4af583be151deb54650754f7a2de50e551bc300a3ae90ec7b2"
+
+[tools."http:trureturing-scribe-brief-door-base".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-brief-door-base-v0.1.0-alpha.1.pr.118/trureturing-scribe-brief-door-base-macos-aarch64.tar.gz"
+checksum = "sha256:36da8425f40efc714d9d070670b75476a5c78f583b6a2c8f23736371a46a81c0"

@@ -315,7 +315,7 @@ private theorem col_gram_of_scaled_norm {ρ a : Type*} [Fintype ρ] [Fintype a] 
     rw [Matrix.one_apply_ne hij, mul_zero]
     linarith only [hp, hdiag i, hdiag j, dotProduct_comm (M.col j) (M.col i)]
 
-private theorem productVector_single {a b : Type*} [DecidableEq a] [DecidableEq b] (i : a) (j : b) :
+theorem productVector_single {a b : Type*} [DecidableEq a] [DecidableEq b] (i : a) (j : b) :
     productVector (Pi.single i (1 : ℝ)) (Pi.single j (1 : ℝ)) = Pi.single (i,j) 1 := by
   rw [← Matrix.vec_single j i (1 : ℝ), Matrix.single_eq_single_vecMulVec_single]
   funext ⟨k, l⟩

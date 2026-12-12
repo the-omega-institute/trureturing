@@ -125,7 +125,9 @@ open D5.S3.Quantum.Measurement.AntidistinguishabilityGram
 section
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-private theorem frob_distance_eigenvalues {A B : Matrix ι ι ℂ}
+/-- The squared Euclidean distance of the decreasing Hermitian spectra is
+bounded by the squared Frobenius distance of the two matrices. -/
+theorem frob_distance_eigenvalues {A B : Matrix ι ι ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
     (∑ k, (hA.eigenvalues₀ k - hB.eigenvalues₀ k) ^ 2) ≤
       RHLinalg.frobSq (A - B) := by

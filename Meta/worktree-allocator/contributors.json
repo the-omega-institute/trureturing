@@ -273,7 +273,7 @@
         "--base",
         "{base}",
         "--selection",
-        "{selection}",
+        "first-registered",
         "--allow-low-disk",
         "{allow-low-disk}",
         "--identity-env",

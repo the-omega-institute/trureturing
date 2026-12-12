@@ -6,12 +6,18 @@
    utility: none
    digest: Realized-image factors recover admission and complete local completion sets. -/
 
-import D5.S0.Rewriting.Quotients.SplitSurjectionFactorization
-import Mathlib.Data.Setoid.Basic
-import Mathlib.Data.Set.Image
-import Mathlib.Data.Set.Restrict
-import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-import Mathlib.Topology.Sheaves.SheafOfFunctions
+module
+
+public import D5.S0.Rewriting.Quotients.SplitSurjectionFactorization
+public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Data.Set.Image
+public import Mathlib.Data.Set.Restrict
+public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+public import Mathlib.Topology.Sheaves.SheafOfFunctions
+
+@[expose] public section
+
+set_option backward.privateInPublic true
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

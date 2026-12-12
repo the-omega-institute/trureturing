@@ -1,0 +1,17 @@
+# Scribe source 1ed1fdecf845e239bb9672dd8998f078281e7d61
+[tools."http:trureturing-scribe-mirror-findings"]
+version = "0.1.0-alpha.1.pr.122"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-mirror-findings".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-mirror-findings-v0.1.0-alpha.1.pr.122/trureturing-scribe-mirror-findings-linux-aarch64.tar.gz"
+checksum = "sha256:b1147af7d8a30c33fa8cc4a604b3b4f7776e652f9d8ec60bd720175ea5d36c01"
+
+[tools."http:trureturing-scribe-mirror-findings".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-mirror-findings-v0.1.0-alpha.1.pr.122/trureturing-scribe-mirror-findings-linux-x86_64.tar.gz"
+checksum = "sha256:7db7eb8b2185669490276aee03151ab5a3a00253e79067c2659f9aead9bed8fb"
+
+[tools."http:trureturing-scribe-mirror-findings".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-mirror-findings-v0.1.0-alpha.1.pr.122/trureturing-scribe-mirror-findings-macos-aarch64.tar.gz"
+checksum = "sha256:0285a7ee759c63be8f0add2d2b88f0d5547d6250c90ad5f55cbb48e349d2aaea"

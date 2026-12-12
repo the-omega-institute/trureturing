@@ -246,17 +246,94 @@ private def feasible (support : List ℕ) (ts : List Triangle) : Bool :=
 private def supports (size : ℕ) : List (List ℕ) :=
   (List.range' 1 14).sublistsLen size
 
+-- Consume each cover as soon as it is found. The search keeps a predicate
+-- for the triangles still missing from the cover.
+private def coversAny (allowed : List (ℕ × ℕ)) :
+    ℕ → List ℕ → (List Triangle → Bool) → Bool
+  | 0, unused, accept => unused.isEmpty && accept []
+  | _ + 1, [], _ => false
+  | depth + 1, a :: rest, accept =>
+    allowed.any fun (u, v) =>
+      let b := a + u
+      let c := b + v
+      if rest.contains b && rest.contains c then
+        coversAny allowed depth ((rest.erase b).erase c) fun ts =>
+          accept (⟨a, b, c, true⟩ :: ts) || accept (⟨a, b, c, false⟩ :: ts)
+      else false
+
+private theorem coversAny_eq (allowed : List (ℕ × ℕ)) (depth : ℕ) (unused : List ℕ)
+    (accept : List Triangle → Bool) :
+    coversAny allowed depth unused accept = (covers allowed depth unused).any accept := by
+  induction depth generalizing unused accept with
+  | zero => by_cases h : unused.isEmpty <;> simp [coversAny, covers, h]
+  | succ depth ih =>
+    cases unused with
+    | nil => rfl
+    | cons a rest =>
+      simp only [coversAny, covers, List.any_flatMap]
+      apply List.any_congr rfl
+      rintro ⟨u, v⟩
+      split <;> simp [ih]
+
+private def hasPlacementIn (candidates : List (List ℕ)) : Bool :=
+  candidates.any fun support =>
+    coversAny (gaps support) 5 (List.range 15) (feasible support)
+
 private def hasPlacement (size : ℕ) : Bool :=
-  (supports size).any fun support =>
-    (covers (gaps support) 5 (List.range 15)).any (feasible support)
+  hasPlacementIn (supports size)
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 8000000 in
 private theorem hasPlacement_three_eq_false : hasPlacement 3 = false := by decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
-private theorem hasPlacement_four_eq_false : hasPlacement 4 = false := by decide +kernel
+private theorem hasPlacementIn_split (candidates : List (List ℕ)) (n : ℕ) :
+    hasPlacementIn candidates =
+      (hasPlacementIn (candidates.take n) || hasPlacementIn (candidates.drop n)) := by
+  unfold hasPlacementIn
+  conv_lhs => rw [← List.take_append_drop n candidates, List.any_append]
+
+-- Later supports produce more complete covers. Use shorter slices there
+-- so each closed theorem bounds the work of one kernel reduction.
+section
+set_option maxRecDepth 4096
+set_option maxHeartbeats 8000000
+
+private theorem noPlacementFour0To715 : hasPlacementIn ((supports 4).take 715) = false := by
+  decide +kernel
+
+private theorem noPlacementFour715To890 :
+    hasPlacementIn (((supports 4).drop 715).take 175) = false := by
+  decide +kernel
+
+private theorem noPlacementFour890To975 :
+    hasPlacementIn (((supports 4).drop 890).take 85) = false := by
+  decide +kernel
+
+private theorem noPlacementFour975To989 :
+    hasPlacementIn (((supports 4).drop 975).take 14) = false := by
+  decide +kernel
+
+private theorem noPlacementFour989To999 :
+    hasPlacementIn (((supports 4).drop 989).take 10) = false := by
+  decide +kernel
+
+private theorem noPlacementFour999To1000 :
+    hasPlacementIn (((supports 4).drop 999).take 1) = false := by
+  decide +kernel
+
+private theorem noPlacementFourFrom1000 : hasPlacementIn ((supports 4).drop 1000) = false := by
+  decide +kernel
+
+end
+
+private theorem hasPlacement_four_eq_false : hasPlacement 4 = false := by
+  simp only [hasPlacement, hasPlacementIn_split (supports 4) 715, noPlacementFour0To715,
+    hasPlacementIn_split ((supports 4).drop 715) 175, noPlacementFour715To890,
+    hasPlacementIn_split ((supports 4).drop 890) 85, noPlacementFour890To975,
+    hasPlacementIn_split ((supports 4).drop 975) 14, noPlacementFour975To989,
+    hasPlacementIn_split ((supports 4).drop 989) 10, noPlacementFour989To999,
+    hasPlacementIn_split ((supports 4).drop 999) 1, noPlacementFour999To1000,
+    List.drop_drop, Nat.reduceAdd, Bool.false_or, noPlacementFourFrom1000]
 
 private def allEntries (offset : Fin 5 × Fin 3 ≃ Fin 15) : List (ℕ × ℤ) :=
   List.ofFn fun i : Fin 15 => labeledEntry offset (finProdFinEquiv.symm i)
@@ -443,8 +520,10 @@ private theorem no_placement {size : ℕ} (hcheck : hasPlacement size = false)
       exact ⟨p, hentries'.mem_iff.mpr hp, heq⟩
     · exact fun k hk => fits k ((hsupport k).mp hk)
     · exact fun k hk => contribution_eq_zero offset n k us hentries' balance ((hsupport k).mp hk)
-  have hfound : hasPlacement size = true :=
-    List.any_eq_true.mpr ⟨support, hs, List.any_eq_true.mpr ⟨us, hus, hfeasible⟩⟩
+  have hfound : hasPlacement size = true := by
+    apply List.any_eq_true.mpr
+    exact ⟨support, hs, (coversAny_eq _ _ _ _).trans
+      (List.any_eq_true.mpr ⟨us, hus, hfeasible⟩)⟩
   exact Bool.noConfusion (hcheck.symm.trans hfound)
 
 /-- Under the unshifted weighted sum of Definitions 1.4 and 1.5 of

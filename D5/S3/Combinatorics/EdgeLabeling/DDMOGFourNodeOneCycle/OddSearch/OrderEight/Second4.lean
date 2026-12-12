@@ -30,21 +30,21 @@ set_option maxHeartbeats 16000000 in
 private theorem rejectRow1 :
     hasWitness15WithFirstWeights 8 rows4[0]! signedWeights = false := by
   refine (hasWitness15WithFirstWeightsBits_eq 8 rows4[0]! signedWeights).symm.trans ?_
-  decide +kernel
+  check_first_weights
 
 set_option maxHeartbeats 16000000 in
 -- Replay all signed weights and traces for this cover in the kernel.
 private theorem rejectRow2 :
     hasWitness15WithFirstWeights 8 rows4[1]! signedWeights = false := by
   refine (hasWitness15WithFirstWeightsBits_eq 8 rows4[1]! signedWeights).symm.trans ?_
-  decide +kernel
+  check_first_weights
 
 set_option maxHeartbeats 16000000 in
 -- Replay all signed weights and traces for this cover in the kernel.
 private theorem rejectRow3 :
     hasWitness15WithFirstWeights 8 rows4[2]! signedWeights = false := by
   refine (hasWitness15WithFirstWeightsBits_eq 8 rows4[2]! signedWeights).symm.trans ?_
-  decide +kernel
+  check_first_weights
 
 /-- Reject the size-three first group with second offset 4. -/
 theorem check15_8_size3_second4 : hasWitness15InFirstGroup 8 3 4 = false := by

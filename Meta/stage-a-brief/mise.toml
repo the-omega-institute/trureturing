@@ -1,0 +1,17 @@
+# Scribe source 1ac2051fc55de15a4a67d35f393df1395c3b7c35
+[tools."http:trureturing-scribe-stage-a"]
+version = "0.1.0-alpha.1.pr.112"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-stage-a".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-a-v0.1.0-alpha.1.pr.112/trureturing-scribe-stage-a-linux-aarch64.tar.gz"
+checksum = "sha256:a46e82a8ed1bcc6f13f02e5a4c61715915fccd15dd61695cdfcab640b7229d9a"
+
+[tools."http:trureturing-scribe-stage-a".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-a-v0.1.0-alpha.1.pr.112/trureturing-scribe-stage-a-linux-x86_64.tar.gz"
+checksum = "sha256:0e1244b108450c0bf97adedda607b264adfb95dce4063281c069725f5cedef38"
+
+[tools."http:trureturing-scribe-stage-a".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-a-v0.1.0-alpha.1.pr.112/trureturing-scribe-stage-a-macos-aarch64.tar.gz"
+checksum = "sha256:7cc0b5473e8e3a6832f929d2e4c7255ce15b36cc27e0567aceb22632c46dc9d6"

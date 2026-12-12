@@ -1,0 +1,17 @@
+# Scribe source d6f7c5cdf06580ef99a1d03d3fa68f61b6a0e3dd
+[tools."http:trureturing-scribe-search-exclusions"]
+version = "0.1.0-alpha.1.pr.148"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-search-exclusions".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-search-exclusions-v0.1.0-alpha.1.pr.148/trureturing-scribe-search-exclusions-linux-aarch64.tar.gz"
+checksum = "sha256:4616137e045fec6f8c6526ca4c27f5a1b1fb71bc0e99ae30a8adb5abe4f0d5dd"
+
+[tools."http:trureturing-scribe-search-exclusions".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-search-exclusions-v0.1.0-alpha.1.pr.148/trureturing-scribe-search-exclusions-linux-x86_64.tar.gz"
+checksum = "sha256:1daa0ba9d5c15120eb9cd528ce1e6668952794760fc9aa3d5067971788aae084"
+
+[tools."http:trureturing-scribe-search-exclusions".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-search-exclusions-v0.1.0-alpha.1.pr.148/trureturing-scribe-search-exclusions-macos-aarch64.tar.gz"
+checksum = "sha256:164644f29cf63371739bea9459a534afd5c0d23b199f5a001bf1920e33bf5b02"

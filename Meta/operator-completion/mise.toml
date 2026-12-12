@@ -1,0 +1,17 @@
+# Source 9866b883859951bd629638cb8c9c760df1c649f2
+[tools."http:trureturing-operator-await"]
+version = "0.1.0-alpha.1.pr.401"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-operator-await".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/operator-await-v0.1.0-alpha.1.pr.401/trureturing-operator-await-macos-aarch64.tar.gz"
+checksum = "sha256:b413e375b5550fa4619d60b6125accbe054658635d3d1f0da9adb6fbdc6a60f5"
+
+[tools."http:trureturing-operator-await".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/operator-await-v0.1.0-alpha.1.pr.401/trureturing-operator-await-linux-aarch64.tar.gz"
+checksum = "sha256:fd193ee9b9ffa28e8c63868d1ee11dff5c5f84e95d7c20c96f617de18964178a"
+
+[tools."http:trureturing-operator-await".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/operator-await-v0.1.0-alpha.1.pr.401/trureturing-operator-await-linux-x86_64.tar.gz"
+checksum = "sha256:ba7010c0b30aa00f74de402660dd8a3c1baa6f69295a2a9a79326ddad455d9da"

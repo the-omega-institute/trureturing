@@ -22,6 +22,22 @@
 
 纯 Mathlib 模块直接导入所需的 Mathlib 模块，省略 Omega 导入和后端指令。使用 Omega 数学接口的模块还需要完整的 Mathlib 接口时，导入 `OmegaBuild.Commands`，在全部 import 后、首个数学声明前写 `compile_only_with_mathlib`。之后可直接使用 Mathlib 的类型、定理、实例和 tactics，以及官方端的 OmegaMath 成果。直接或间接导入这个模块的文件自动继承选择，其余入选模块照常双编。[消费示例与上游文档](src/README.md#选择编译后端)
 
+### 在派发证明任务前检查固定 Mathlib 能否闭合定理
+
+把 `worktree` 设为研究工作树的绝对路径，把 `statement` 设为只含 `theorem` 陈述、未附证明的文件的绝对路径。从任意目录运行下列命令。
+
+```sh
+test -f "$worktree/Meta/bindonly-probe/mise.toml" &&
+  probe=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/bindonly-probe" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime) &&
+  MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$worktree/.config/mise" \
+    mise -C "$worktree/.config/mise/conf.d" exec http:trureturing-interface-inventory -- \
+      /bin/sh -c '[ "$#" -ge 2 ] || { printf "%s\n" "Usage: $0 DIRECTORY COMMAND [ARG ...]" >&2; exit 125; }; CDPATH= cd -P -- "$1" || exit 125; shift; exec /usr/bin/env -u MISE_OVERRIDE_CONFIG_FILENAMES -u MISE_CEILING_PATHS "$@"' env-in-directory "$worktree" \
+      "$probe" --host-root "$worktree" bindonly-probe "$statement"
+```
+
+可在文件名后追加 flight 标识和搜索秒数。省略时使用进程专属标识和 600 秒。命令先在该树准备 Mathlib，再用 `exact?` 尝试闭合。读取输出的 `BINDONLY_PROBE`。退出 3 表示已闭合，退出 0 表示这次搜索未闭合或已超时，退出 2 表示应根据 `reason` 检查输入或环境。探针、准备日志和搜索输出保存在该树的 `.lake/bindonly-probe/`。
+
 ## 常用命令速查
 
 在仓库根目录运行；`<…>` 换成实际值。完整参数以 宿主的 `make help`、工具源码仓的命令参考 `make tools-help` 和脚本用法为准；有 make 目标就用目标（第 8.1 条），长任务用宿主后台作业（第 8.6 条）。
@@ -665,14 +681,14 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 ### 8.1 分层 make 入口与器谱
 
-**一器一门,门随层设**:构建/发射/校验/开工走所属层唯一 make 入口。根 `Makefile` 管内容(`make test` 增量数学门,`make help` 活器谱);`tools/Makefile` 管工具(`make -C tools test` 及 build/selftest 目标,在主仓用 `make tools-help` 查看工具源码仓命令)。层内只委托 canonical 实现,跨层零配方复制,哪层坏修哪层。
+**一器一门,门随层设**:构建/发射/校验/开工走所属层唯一 make 入口。根 `Makefile` 管内容(`make test` 增量数学门,`make help` 活器谱);固定工具源码的 `tools/Makefile` 管工具([完整解决方案测试](docs/CONTRIBUTING.md#test-the-full-managed-solution)及 build/selftest 目标,在主仓用 `make tools-help` 查看工具源码仓命令)。层内只委托 canonical 实现,跨层零配方复制,哪层坏修哪层。
 **有 make 目标就走目标,不现搓配方**:`make lean LEAN_TARGETS=…`/`make lean-report-scoped LEAN_TARGETS=…`、`make check-fast`(快速结构测试)、`gate`、`test`、`worktree KIND=x NAME=y DEST=<主检出父目录>/trureturing-<session-id>`、`worktree-clean`、`pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]`、`lean-cache-ensure`、`lean-cache-{to,from}-github-without-mathlib`、`emit/ingest/deposit/cover`。pr 与 pr-open 同义,以消息首行为标题,建 PR、隔离 App token、默认 arm auto-merge 并同步等 required CI;`AUTO_MERGE=0` 关闭自动合并,`DRAFT=1` 创建草稿后直接返回、不 arm、不等 CI;不外套轮询。canonical 器的前置/失败/收据契约受测试约束;需重复三遍先铸器并接 make,不留 scratchpad。〔守护:**软+硬投影**·sleep 可搜而原语可用性不可 lint;完成依赖等待须给原语名或哨兵退出码,不认等了多久〕
 
 ### 8.2 本地早反馈与远端 CI 并行
 
 **本地 Lean 核验默认定向，全量须显式确认。** 需要 Lean 核验时，用非空 `LEAN_TARGETS` 的 `make lean` 或 `make lean-report-scoped`，覆盖受影响的目标及其必要依赖。全量编译及其间接入口仅用于用户明确要求的整库核验或定向检查无法覆盖的具体集成义务。确需全量时，先说明所需范围及原因，再在每条入口命令中显式传入 `FULL_BUILD=1`：`make lean FULL_BUILD=1`、`make lean-cache-prepare FULL_BUILD=1`、`make warm-donor FULL_BUILD=1`；`build`、缓存生产及其他间接入口同样适用。`make gate` / `ci-unit` 先用 `make gate-plan` 判断范围，若选择会触发全量编译的检查，调用时也须显式传入 `FULL_BUILD=1`。直接脚本调用将 `FULL_BUILD=1` 写在该条命令的环境赋值中，不能用空目标、裸 `lake build` 或默认导出变量规避确认。缓存缺失、报告失败、重试和“最终检查”均不自动构成全量理由。Make 全量入口及其直接脚本入口在缺少 `FULL_BUILD=1` 时拒绝执行；CI required checks 保持原有范围，全量 CI 作业须在调用处明确确认，不要求再跑一遍本地全量。〔守护：**硬+软**·入口强制确认参数，必要性由指令与评审核对〕
 
-本地检查使用与 CI 相同的独立程序。器代码迭代用 `make check-fast` 与定向项目测试;数学迭代用非空显式目标的 `make lean LEAN_TARGETS=…`；需机器可读声明、公理与材料时，先用 `make lean-report-prepare LEAN_TARGETS=…` 编译缺少或过期的输入和工具，再用相同目标运行 `make lean-report-scoped LEAN_TARGETS=…` 提取报告。`make deposit GID=…` 按所选 GID 构建报告并执行冻结。`emit` 从所选 Scribe 的类型化声明引用取 Lean 输入；这些本地入口只构建目标、其准入检查点名的 utility 输入及各自 import 闭包。定向报告绑定其输入范围，空范围、解析失败、缺失或陈旧输入非零退出。`make test [BASE=<commit>]` 按变更路径准备定向输入、生成所需局部报告并执行 check-current。`make gate BASE=<commit> [PURPOSE=pull-request|push]` 经 `ci_checks.py` 运行与 CI 相同的适用单元、子检查、测试过滤器及 TRX 校验,只把固定 base 当数据；本地包含 staged/unstaged/untracked 与 rename 两端,不删除 remotes；`make gate-plan` 仅输出选择。定向测试 `StrataLint.TestEvidence.Tests` 或 `StrataLint.Engineering.Tests` 时，用 `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，可附 `TEST_FILTER=…`。其他项目沿用 `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，绝对路径和解决方案也沿用 `make -C tools test`。
+本地检查使用与 CI 相同的独立程序。器代码迭代用 `make check-fast` 与定向项目测试;数学迭代用非空显式目标的 `make lean LEAN_TARGETS=…`；需机器可读声明、公理与材料时，先用 `make lean-report-prepare LEAN_TARGETS=…` 编译缺少或过期的输入和工具，再用相同目标运行 `make lean-report-scoped LEAN_TARGETS=…` 提取报告。`make deposit GID=…` 按所选 GID 构建报告并执行冻结。`emit` 从所选 Scribe 的类型化声明引用取 Lean 输入；这些本地入口只构建目标、其准入检查点名的 utility 输入及各自 import 闭包。定向报告绑定其输入范围，空范围、解析失败、缺失或陈旧输入非零退出。`make test [BASE=<commit>]` 按变更路径准备定向输入、生成所需局部报告并执行 check-current。`make gate BASE=<commit> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate` 运行与 CI 相同的适用单元、子检查、测试过滤器及 TRX 校验,只把固定 base 当数据；本地包含 staged/unstaged/untracked 与 rename 两端,不删除 remotes；`make gate-plan` 仅输出选择。定向测试 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.HeaderScript.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 或 `StrataLint.Lean.Tests` 时，用 `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，可附 `TEST_FILTER=…`。其他项目沿用 `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，显式传入的绝对项目或解决方案路径沿用 `make -C tools test TEST_PROJECT=<绝对路径>`。无参数的完整解决方案从主仓根目录按[全量测试步骤](docs/CONTRIBUTING.md#test-the-full-managed-solution)运行。
 
 本地结果是早反馈,远端 required checks 仍是合并权威。Local WIP checkpoints may remain unpublished; publication requires a complete, currently checked source/projection unit. 本地保存遵守 §6.1 的时点；发布边界完成后及时推送，必要的其余本地核验与 CI 并行，不以完整本地验证作为推送前置。源文件或投影输入变更后，发布前重跑受影响的生产者及检查；连续 WIP checkpoint 以明确的 publication base、publication tip 与两者间的累计 diff 标识同一完整评审单元，不要求压成一个提交，不重写已发布历史。本地绿不替代远端结果,改 CI 自身仍按 §8.12 核验真实事件。
 
@@ -713,11 +729,48 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 ### 8.7 原生同步等待与外部轮询边界
 
+同一研究线的编排者可从主仓根目录查看探针、实现及架构、质量、测试三个评审席的最新判词。导出派发时的 `LANE_FLIGHT_PREFIX`，若当时指定过运行目录，也导出同一 `LANE_RUNS_ROOT`。将 `lane` 设为派发时的研究线名称，然后运行：
+
+```sh
+mise --quiet -C Meta/research-seat-attempt exec http:trureturing-seat-attempt -- trureturing-seat-attempt --lane-verdicts "$lane"
+```
+
+每行给出席位、尝试目录和判词。没有结果文件的席位显示 `none -`。
+
 **等待 PR required checks。** 跨仓操作优先使用目标仓库的 `pr-open`、`pr-watch` 入口。目标仓库没有专用入口时，从当前 PR head 的检查链接取得各条必需 Actions 运行的 run ID，用 `gh run watch <run-id> --interval 300 --exit-status` 等到结束，合并前核对该 head 的全部必需检查。本仓已提供原生入口，按第 8.11 条执行。 同一 PR 的当前 head 只用一个仓库原生 watcher。禁止用 `gh pr checks --watch`、`gh run watch`、API 或自写循环等待这组检查。watcher 不可用时，该 head 的检查结论记为未验证。
 
 **等待单次 GitHub Actions 运行。** 检查 push CI 时，先用 `gh run list --event push --branch <分支> --commit <完整提交 SHA>` 确认此次推送触发的目标 workflow 和 run ID，再在宿主后台作业中执行 `gh run watch <run-id> --interval 300 --exit-status`，每五分钟刷新一次，直至运行结束。其他事件触发的 Release 发布或缓存重建，确认对应 run ID 后执行 `gh run watch <run-id> --exit-status`。同一 run 复用这个 watcher，收到完成通知后读取退出结果。不要在 watcher 外反复调用宿主的 `wait`、`gh run view` 或另起等待循环。
 
 **其他等待有原生同步阻塞原语时就使用它。** 用一个宿主后台作业运行对应原语，如子进程 `wait` 或 make。
+
+**Make 作业。** 将 `make` 作为宿主作业的前台命令，保留作业句柄。作业完成时读取真实退出码。交接使用历史日志时，读取最后一行以 `EXIT=` 开头的记录。例如 `EXIT=2` 表示 Make 失败。日志尚无该行时，通过原作业的完成通知接续，退出值仍待确认。
+
+**sshx 研究席。** 派发时保存载体的作业句柄、flight ID、attempt 和启动回执。收到对应作业的完成通知后，按回执读取这一尝试的状态、结果与 completion sentinel。恢复时可用同一版 `run-codex-worker.sh --project-paths --flight-id <id> --attempt <n>` 还原路径。读取 `status.json` 的 `reason_code` 并核对运行器退出码。缺少 sentinel 时保留运行器的失败结果。
+
+收到终态通知后，负责研究线的编排者可用下列命令一次收集该次尝试的报告。从已安装组件的主仓根目录运行，把 `worktree` 设为受检工作树的绝对路径，`flight` 和 `attempt` 取自启动回执，首次尝试为 1。命令从启动时的临时目录读取 status、结果和完成哨兵，报告工作树的改动、合并结果及匹配的 PR。
+
+```sh
+mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- trureturing-research-deposit --collect-lane "$flight" "$worktree" "$attempt"
+```
+
+`COLLECT_OK` 表示报告已收集。研究线的处置依据是报告中的席位退出状态、工作树和 PR 状态。缺参数、缺状态文件和无效工作树分别返回 64、65、66。
+
+从主仓根目录查看进行中的研究线时，将 `lane` 设为派发时的名称。若当时指定过 `LANE_WORKTREE` 或 `LANE_BRANCH`，也导出相同的值。
+
+```sh
+mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- trureturing-research-deposit --lane-status "$PWD" "$lane"
+```
+
+报告列出本地提交和工作树状态、远端分支提交，以及开放 PR 的草稿状态和检查结果。工作树已回收时仍可读取远端和 PR。
+
+交接时只有未完成 Make 日志、或只有旧席位的 flight 与 attempt，可以在宿主作业里启动一次对应命令。它订阅文件系统通知，在目标记录出现或到达 `AWAIT_DEADLINE` 时返回。
+
+```sh
+mise -C Meta/operator-completion exec http:trureturing-operator-await -- trureturing-operator-await make "$logfile"
+mise -C Meta/operator-completion exec http:trureturing-operator-await -- trureturing-operator-await seat "$flight" "$attempt"
+```
+
+命令返回 0 表示已读到记录，124 表示截止时仍缺记录。收到宿主的完成通知后，按上文读取实际工作结果。
 
 **其他确无原生等待原语的外部状态才可有界轮询。** 间隔对齐实际事件节奏，每轮给时间戳和关键读数，开跑前固定判据。临时读数供判断，按第 2.10 条处理。
 
@@ -805,7 +858,7 @@ CI/权限/门控改动的独立 PR 开前评审归位;交付 PR 开出前完成�
 
 ### 8.16 CI 与判官的显式白名单权威
 
-CI 选工的唯一权威是 `Meta/ci-units.json` 的 `CI_UNITS` 与单元执行声明，本地 gate 和远程 `detect` 共享消费:每个单元一段,段名为其作业 id,`[*]` 段适用于全部单元;`*` 跨 `/`,`?` 匹配一个字符,`!` 排除。`ci_detect.py` 校验完整改动路径列表,不设路径数量截断,一次判定全部单元并输出命中表;单元作业以 `if:` 读取命中表,未命中即跳过。`required` 作业由 `chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 核对检测成功、白名单段与单元作业一一对应、命中者成功、未命中者跳过；另直接核对仅属于已选 current 的 source 前置 phase。该 phase 不增 CI_UNITS 项，未选 current 时跳过；确定性源码拒绝阻止所守护的后继，bootstrap/input 失败与 blocked 保留原分类及有效 fallback，执行和累计预算依 SPEC A22。增删或改名单元须同时改白名单段、作业与 `required` 的 needs,不一致时 `required` 红。白名单不从工程登记、FILEMAP 或调用关系推导;工程依赖或测试读取的文件改变时,同一 PR 修改对应单元的白名单。
+CI 选工的唯一权威是 `Meta/ci-units.json` 的 `CI_UNITS` 与单元执行声明，本地 gate 和远程 `detect` 共享消费:每个单元一段,段名为其作业 id,`[*]` 段适用于全部单元;`*` 跨 `/`,`?` 匹配一个字符,`!` 排除。`detect` 作业用钉版的 `trureturing-ci-detect` 校验完整改动路径列表,不设路径数量截断,一次判定全部单元并输出命中表;单元作业以 `if:` 读取命中表,未命中即跳过。`required` 作业由 `chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 核对检测成功、白名单段与单元作业一一对应、命中者成功、未命中者跳过；另直接核对仅属于已选 current 的 source 前置 phase。该 phase 不增 CI_UNITS 项，未选 current 时跳过；确定性源码拒绝阻止所守护的后继，bootstrap/input 失败与 blocked 保留原分类及有效 fallback，执行和累计预算依 SPEC A22。增删或改名单元须同时改白名单段、作业与 `required` 的 needs,不一致时 `required` 红。白名单不从工程登记、FILEMAP 或调用关系推导;工程依赖或测试读取的文件改变时,同一 PR 修改对应单元的白名单。
 
 FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。工程登记管程序集、项目引用与测试归属;Lean/Lake 按原生依赖执行增量。SL-003/SL-015 的检查材料仍在 `Meta/ci-checks.json` 显式声明。不得重建跨 workflow 的分析、阶段计划、公共执行证据或 transport 体系。
 
@@ -852,7 +905,7 @@ FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。�
 
 **功能/架构判词只依被测输入与注入时间,不依挂钟/机器性能**:时间只能是显式输入、fake clock/virtual time或钉住生产常量;真实等待仅 infrastructure-hang-guard,不承判词。性能实验分离,禁以 elapsed/重试次数/N 秒完成/宿主负载判红绿。
 **符号硬门**:三个 xUnit 判词项目以 `BannedSymbols.Determinism.txt` 的 RS0030 精确禁 DateTime.Now/UtcNow、DateTimeOffset.Now/UtcNow、Environment.TickCount/TickCount64、System.Random、Thread.Sleep(Int32|TimeSpan)、Task.Delay(Int32)、Task.Delay(Int32,CancellationToken)、Task.Delay(TimeSpan)、Task.Delay(TimeSpan,CancellationToken)、Task.Delay(TimeSpan,TimeProvider)、Task.Delay(TimeSpan,TimeProvider,CancellationToken)、System.Diagnostics.Stopwatch;编译失败证明逐 marker 对齐 RS0030。
-**hang guard/TRX**:`TestProcessRunner`/watchdog 行为测试把已路由子进程 guard 钉为 SkipException;`make -C tools test` 构建只引用 Engine 的 `StrataLint.TestEvidence`,经其 `TestResultEvidence.Load` 读 TRX,reason 以 `infrastructure-hang-guard expired` 开头即独立 INFRASTRUCTURE_UNRESOLVED、非零退。`list-test-owner-assemblies`、`verify-trx` 与 `compile-proof` 的实现均由该工具持有,CLI 通过项目引用转发这些命令。
+**hang guard/TRX**:`TestProcessRunner`/watchdog 行为测试把已路由子进程 guard 钉为 SkipException;[完整解决方案测试](docs/CONTRIBUTING.md#test-the-full-managed-solution)在隔离检出的工具源码目录运行 `make test`，构建只引用 Engine 的 `StrataLint.TestEvidence`,经其 `TestResultEvidence.Load` 读 TRX,reason 以 `infrastructure-hang-guard expired` 开头即独立 INFRASTRUCTURE_UNRESOLVED、非零退。`list-test-owner-assemblies`、`verify-trx` 与 `compile-proof` 的实现均由该工具持有,CLI 通过项目引用转发这些命令。
 **能力桥与时长**:`TestScratchRoot.cs` 只放一个具名 TestEnvironmentBridge,架构测试按路径/每能力各一次钉住;是否滥用为性能判词靠评审。tracked tools/tests/**/*.cs 时长集中唯一 TestBudgets.cs,成员各标 pinned-production-constant 或 infrastructure-hang-guard,这是**全软约定**,本地检查 绿不证明来源完备。
 **不造时长语义门**:字面扫描可被别名/静态导入/构造/派生绕过;严格 AST spine 既有 false-known(含 selector 夹带额外读取),又把既有合法多 Where/tuple/Sum 管线从 admit 翻成 unknown,违保守扩展。当前无 D 机器,verify-conservative/base-candidate 对/证书已退役;收紧翻旧真、放宽漏判是当前词汇盲核,撤机器判据,不继续补 matcher。
 **两维反例**:①别名、静态导入、显式/目标类型构造、常量派生、default(TimeSpan)、DateTime 相减、外部 helper、dynamic/反射、source generator、P/Invoke、shell/Make/Python 时间源、未列 timed-wait API,以及具名 budget 被用于性能判词。②pragma disable RS0030、NoWarn/editorconfig、条件假 PackageReference/AdditionalFiles、MSBuild 排除源码/不编 architecture、CI/plan 不执行、未接线新项目。符号门不完备,接线也须审计,不可 lint 不豁免。

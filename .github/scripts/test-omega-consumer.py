@@ -22,8 +22,9 @@ from omega_test_selection import selected_hits
 def release_verifier():
     pins = consumer.ROOT / "Meta/omegamath-verifier"
     return ["mise", "-C", str(pins), "exec", "http:trureturing-omega-release",
-            "http:chrono-distribution", "--", "/usr/bin/env", "-C", str(consumer.ROOT),
-            "trureturing-omega-release"]
+            "http:chrono-distribution", "--",
+            "/bin/sh", "-c", 'CDPATH= cd "$1" && shift && exec /usr/bin/env "$@"', "env-in-directory",
+            str(consumer.ROOT), "trureturing-omega-release"]
 
 
 class ConsumerTests(unittest.TestCase):

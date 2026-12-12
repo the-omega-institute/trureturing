@@ -49,7 +49,7 @@ private theorem up_gt {x : ℕ} (hx : 0 < x) : x < U x := by
   unfold U
   omega
 
-private theorem up_iterate_ge {x : ℕ} (hx : 0 < x) (k : ℕ) : x + k ≤ U^[k] x := by
+theorem up_iterate_ge {x : ℕ} (hx : 0 < x) (k : ℕ) : x + k ≤ U^[k] x := by
   induction k with
   | zero => simp
   | succ k ih =>

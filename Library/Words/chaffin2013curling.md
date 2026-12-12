@@ -97,3 +97,7 @@ curling-number index, and several citing papers including Caveney, Dong and
 Shallit, arXiv:2608.15670v1. None of them records an answer to item 12. Major
 citation-index result pages were not reachable, so this is a bounded negative
 finding and no worldwide priority claim is made.
+
+## Reproduce the finite search in Section 4.3
+
+The [original C program](https://github.com/the-omega-institute/trureturing-experiments/blob/e018a7fc8ff2c74d26b37b616991fe7a4c2e7257/experiments/curling-numbers/author/curling-doubly-rotten.c) takes the word length as its first argument. At length 12 the original search counts 4,096 words, 11 rotten words and zero doubly rotten words. Append a shard index and a positive stride to distribute larger lengths. [Original experiment and sharding convention](https://github.com/the-omega-institute/trureturing/pull/9192)

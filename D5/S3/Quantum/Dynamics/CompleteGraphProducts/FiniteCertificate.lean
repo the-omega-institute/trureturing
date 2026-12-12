@@ -58,7 +58,7 @@ private theorem coeff_le_eval_one (p : ℕ[X]) (i : ℕ) : p.coeff i ≤ p.eval 
   · rw [coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hi)]
     exact Nat.zero_le _
 
-private theorem eval_ofCoeffList (base : ℕ) (p : List ℕ) :
+theorem eval_ofCoeffList (base : ℕ) (p : List ℕ) :
     (ofCoeffList p).eval base = Nat.ofDigits base p := by
   induction p with
   | nil => simp
@@ -73,7 +73,7 @@ private theorem ofCoeffList_coeff_prefix {p : ℕ[X]} {n : ℕ} (hn : p.natDegre
   · have hnone : (List.range n)[i]? = none := List.getElem?_eq_none (by simpa using hi)
     rw [hnone, Option.map_none, Option.getD_none, coeff_eq_zero_of_natDegree_lt (by omega)]
 
-private theorem eq_of_eval_eq {p q : ℕ[X]} {base : ℕ} (hb : 1 < base)
+theorem eq_of_eval_eq {p q : ℕ[X]} {base : ℕ} (hb : 1 < base)
     (hp : p.eval 1 < base) (hq : q.eval 1 < base) (h : p.eval base = q.eval base) :
     p = q := by
   let n := max p.natDegree q.natDegree + 1

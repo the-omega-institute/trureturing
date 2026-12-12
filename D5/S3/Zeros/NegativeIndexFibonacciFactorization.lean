@@ -16,20 +16,29 @@
      D5/S3/Zeros/NegativeIndexTribonacciAttainmentRefutation.F
        statement_id: sha256:5eb2e2fbbe5f3cc992db084d263b52ee2570682c7751977fdc2376e0b8e00dff
    Definitions: claim, A, P, B; proof_shape: not-applicable (definition).
+   P: cross-module consumers: NegativeIndexFibonacciReciprocal.coeff_P_pow,
+     NegativeIndexFibonacciReciprocal.geometric_coeff (via B_coeff).
+   B: shared type dependency of A_trunc, B_coeff, and B_coeff_low;
+     cross-module consumers: NegativeIndexFibonacciReciprocal.a_eq_coeff_sums,
+     NegativeIndexFibonacciReciprocal.geometric_coeff.
    a_zero: proof_shape: bind-only; consumers: a_at_k, A_identity.
    a_small: proof_shape: bind-only; consumers: a_at_k, A_identity.
    a_step: proof_shape: bind-only; consumers: a_short, a_at_k.
    a_short: proof_shape: bind-only; consumer: A_identity.
-   a_at_k: proof_shape: bind-only; consumer: A_identity.
+   a_at_k: proof_shape: bind-only; consumers: A_identity,
+     NegativeIndexFibonacciAmplitudeBound.root_norm_pow_le.
    B_eq: proof_shape: bind-only; consumer: A_identity.
    A_identity: proof_shape: bind-only; consumer: A_trunc.
    P_degree: proof_shape: bind-only; consumer: B_coeff_high.
    B_pow: proof_shape: bind-only; consumers: B_coeff, B_coeff_mid, A_trunc.
-   B_coeff: proof_shape: bind-only; consumers: B_coeff_low, B_coeff_high.
-   B_coeff_low: proof_shape: bind-only; consumer: G_coeff_diag.
+   B_coeff: proof_shape: bind-only; consumers: B_coeff_low, B_coeff_high,
+     NegativeIndexFibonacciReciprocal.geometric_coeff.
+   B_coeff_low: proof_shape: bind-only; consumers: G_coeff_diag,
+     NegativeIndexFibonacciReciprocal.a_eq_binomial_sums.
    B_coeff_high: proof_shape: bind-only; consumer: G_coeff_diag.
    B_coeff_mid: proof_shape: bind-only; consumer: G_coeff_diag.
-   A_trunc: proof_shape: bind-only; consumer: a_factor.
+   A_trunc: proof_shape: bind-only; consumers: a_factor,
+     NegativeIndexFibonacciReciprocal.a_eq_coeff_sums.
    G_coeff_diag: proof_shape: bind-only; consumer: a_factor.
    a_factor: proof_shape: bind-only; consumer: result.
    Utility is none: the identity is universal in k and s, rather than a finite computation.
@@ -102,7 +111,7 @@ private theorem a_short (k m : ℕ) (hk : 2 ≤ k) :
   rw [hind] at h1
   linear_combination h1 - X * h0 - hsum
 
-private theorem a_at_k (k : ℕ) (hk : 2 ≤ k) : a k k = 1 := by
+theorem a_at_k (k : ℕ) (hk : 2 ≤ k) : a k k = 1 := by
   have h := a_step k 0 hk
   have hs : (∑ j ∈ Finset.range (k - 1), X ^ (k - (j + 1)) * a k (0 + j + 1)) = 0 := by
     apply Finset.sum_eq_zero
@@ -113,9 +122,9 @@ private theorem a_at_k (k : ℕ) (hk : 2 ≤ k) : a k k = 1 := by
   simpa using h
 
 private noncomputable def A (k : ℕ) : PowerSeries (Polynomial ℤ) := PowerSeries.mk (a k)
-private noncomputable def P (k : ℕ) : Polynomial (Polynomial ℤ) :=
+noncomputable def P (k : ℕ) : Polynomial (Polynomial ℤ) :=
   C (1 + X ^ k) - C X * X
-private noncomputable def B (k : ℕ) : PowerSeries (Polynomial ℤ) :=
+noncomputable def B (k : ℕ) : PowerSeries (Polynomial ℤ) :=
   PowerSeries.X ^ k * (P k : PowerSeries (Polynomial ℤ))
 
 private theorem B_eq (k : ℕ) : B k =
@@ -164,12 +173,12 @@ private theorem B_pow (k r : ℕ) : B k ^ r =
     PowerSeries.X ^ (k * r) * (((P k) ^ r : Polynomial (Polynomial ℤ)) : PowerSeries (Polynomial ℤ)) := by
   simp only [B, mul_pow, ← pow_mul, Polynomial.coe_pow]
 
-private theorem B_coeff (k r m : ℕ) : PowerSeries.coeff m (B k ^ r) =
+theorem B_coeff (k r m : ℕ) : PowerSeries.coeff m (B k ^ r) =
     if k * r ≤ m then ((P k) ^ r).coeff (m - k * r) else 0 := by
   rw [B_pow, PowerSeries.coeff_X_pow_mul']
   simp only [Polynomial.coeff_coe]
 
-private theorem B_coeff_low (k r m : ℕ) (h : m < k * r) :
+theorem B_coeff_low (k r m : ℕ) (h : m < k * r) :
     PowerSeries.coeff m (B k ^ r) = 0 := by
   rw [B_coeff, if_neg (not_le.mpr h)]
 
@@ -206,7 +215,7 @@ private theorem B_coeff_mid (k s : ℕ) :
   simp only [map_natCast]
   ring
 
-private theorem A_trunc (k L m : ℕ) (hk : 2 ≤ k) (hm : m < k * L) :
+theorem A_trunc (k L m : ℕ) (hk : 2 ≤ k) (hm : m < k * L) :
     a k m = PowerSeries.coeff m
       ((1 - PowerSeries.C (X ^ k) * PowerSeries.X ^ k) *
         ∑ r ∈ Finset.range L, B k ^ r) := by

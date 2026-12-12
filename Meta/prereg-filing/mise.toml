@@ -1,0 +1,17 @@
+# Source 2b51e7273dc3c685f7a46e3588f4da6ee2e9545f
+[tools."http:trureturing-file-prereg"]
+version = "0.1.0-alpha.1.pr.287"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-file-prereg".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/prereg-filing-v0.1.0-alpha.1.pr.287/trureturing-file-prereg-linux-aarch64.tar.gz"
+checksum = "sha256:46bed0bfd8b855e5d5c2508403856a87a747b823a9c8bd5286558849ef7c952a"
+
+[tools."http:trureturing-file-prereg".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/prereg-filing-v0.1.0-alpha.1.pr.287/trureturing-file-prereg-linux-x86_64.tar.gz"
+checksum = "sha256:cdf598300f2b1b55e3106bc409c5cb278672661070170d44a29b020faaa5d181"
+
+[tools."http:trureturing-file-prereg".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/prereg-filing-v0.1.0-alpha.1.pr.287/trureturing-file-prereg-macos-aarch64.tar.gz"
+checksum = "sha256:15daf22b3533fdfab04737880a30d5a95f411f405bf56a6e05767af24e4223d0"

@@ -61,7 +61,7 @@ def SedentaryAt {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (u : V) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 0 < t → C ≤ ‖amplitude G u t‖
 
-private theorem diag_from_projections {V S : Type} [Fintype V] [DecidableEq V] [Fintype S]
+theorem diag_from_projections {V S : Type} [Fintype V] [DecidableEq V] [Fintype S]
     (A : Matrix V V ℂ) (P : S → Matrix V V ℂ) (e : S → ℂ)
     (hs : ∑ s, P s = 1) (hp : ∀ s, A * P s = e s • P s) (u : V) (t : ℝ) :
     hamiltonianPropagator A (-t) u u = ∑ s, phase t (e s) * P s u u := by
@@ -73,7 +73,7 @@ private theorem diag_from_projections {V S : Type} [Fintype V] [DecidableEq V] [
   simpa only [Matrix.mulVec_single_one, Matrix.mulVec_sum, exp_col_of_eigenmatrix _ _ _ (hp _),
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Matrix.col_apply] using h
 
-private theorem tensor_sum {V W S T : Type} [DecidableEq V] [DecidableEq W]
+theorem tensor_sum {V W S T : Type} [DecidableEq V] [DecidableEq W]
     [Fintype S] [Fintype T] (P : S → Matrix V V ℂ) (Q : T → Matrix W W ℂ)
     (hP : ∑ s, P s = 1) (hQ : ∑ r, Q r = 1) :
     ∑ sr : S × T, P sr.1 ⊗ₖ Q sr.2 = 1 := by
@@ -90,14 +90,14 @@ private theorem tensor_sum {V W S T : Type} [DecidableEq V] [DecidableEq W]
     exact (map_sum (B.flip (1 : Matrix W W ℂ)) _ _).symm
   rw [hk, hP, Matrix.one_kronecker_one]
 
-private theorem tensor_eigen {V W : Type} [Fintype V] [Fintype W]
+theorem tensor_eigen {V W : Type} [Fintype V] [Fintype W]
     (A P : Matrix V V ℂ) (B Q : Matrix W W ℂ) (e f : ℂ)
     (hP : A * P = e • P) (hQ : B * Q = f • Q) :
     (A ⊗ₖ B) * (P ⊗ₖ Q) = (e * f) • (P ⊗ₖ Q) := by
   rw [← Matrix.mul_kronecker_mul, hP, hQ,
     Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul]
 
-private theorem box_eigen {V W : Type} [Fintype V] [Fintype W] [DecidableEq V]
+theorem box_eigen {V W : Type} [Fintype V] [Fintype W] [DecidableEq V]
     [DecidableEq W] (A P : Matrix V V ℂ) (B Q : Matrix W W ℂ) (e f : ℂ)
     (hP : A * P = e • P) (hQ : B * Q = f • Q) :
     (A ⊗ₖ (1 : Matrix W W ℂ) + (1 : Matrix V V ℂ) ⊗ₖ B) * (P ⊗ₖ Q) =

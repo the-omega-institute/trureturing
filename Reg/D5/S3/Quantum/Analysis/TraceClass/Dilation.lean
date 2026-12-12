@@ -1,0 +1,91 @@
+import LeanInformationAuditInterface.Contract.Registration
+import D5.S3.Quantum.Analysis.TraceClass.Dilation
+import Reg.Support.SingleDependentReadout
+/-! Source-bound registration of the trace-norm doubling readout. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+noncomputable section
+
+namespace Reg.D5.S3.Quantum.Analysis.TraceClass.Dilation
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Quantum.Analysis.NullConeGravity.CCRAbsoluteValueHS (dilation)
+open _root_.D5.S3.Quantum.Analysis.TraceClass.Dilation (traceClass_dilation)
+open LeanInformationAudit
+
+universe u
+
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ x => 2 * x) (fun a => nomatch a)
+
+def shifted : Realization signature :=
+  realize signature (fun _ _ x => 2 * x + 1) (fun a => nomatch a)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R :=
+    ∀ {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+      {Y : H →L[ℂ] H} (hY : IsTraceClass Y),
+      ∃ hD : IsTraceClass (dilation Y),
+        traceNorm (dilation Y) hD = R.readout () () (traceNorm Y hY)
+
+private theorem shifted_fails : ¬ arena.{u}.Law shifted := by
+  intro law
+  let H := EuclideanSpace ℂ (ULift.{u} Unit)
+  have hY : IsTraceClass (0 : H →L[ℂ] H) := isTraceClass_of_finiteDimensional _
+  obtain ⟨hD, h⟩ := law hY
+  obtain ⟨hD', h'⟩ := traceClass_dilation hY
+  have heq : traceNorm (dilation (0 : H →L[ℂ] H)) hD = 2 * traceNorm 0 hY := h'
+  change traceNorm (dilation (0 : H →L[ℂ] H)) hD = 2 * traceNorm 0 hY + 1 at h
+  linarith
+
+def family : Registration arena.{u} (type_of% (@traceClass_dilation.{u})) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@traceClass_dilation, shifted, shifted_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual shifted shifted_fails
+  dependence := by
+    intro i
+    refine ⟨(), 0, 1, ?_⟩
+    norm_num [actual, realize]
+
+def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@traceClass_dilation.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Analysis.TraceClass.Dilation.traceClass_dilation.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.TraceClass.Dilation.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x => 2 * x) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.TraceClass.Dilation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "arg", "body", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reg.D5.S3.Quantum.Analysis.TraceClass.Dilation

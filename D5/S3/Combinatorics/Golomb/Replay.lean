@@ -256,25 +256,29 @@ def checkBound {n : ℕ} (target : ℤ) (scale : ℕ) (total : Row n) : Bool :=
 def checkFarkas {n : ℕ} (total : Row n) : Bool :=
   (List.finRange n).all (fun i => total.normal i == 0) && decide (0 < total.rhs)
 
-def Tree.check {n : ℕ} (target : ℤ) (rows : Array (Row n))
-    (relations : Array (Fin n → ℤ)) (path : List (Row n)) : Tree → Bool
+def Tree.checkWith {n : ℕ} (target : ℤ) (row : List (Row n) → Ref → Option (Row n))
+    (relation : ℕ → Option (Fin n → ℤ)) (path : List (Row n)) : Tree → Bool
   | .bound _ scale weights =>
-    match aggregate (lookup rows path) weights with
+    match aggregate (row path) weights with
     | none => false
     | some total => checkBound target scale total
   | .farkas _ weights =>
-    match aggregate (lookup rows path) weights with
+    match aggregate (row path) weights with
     | none => false
     | some total => checkFarkas total
   | .branch _ rel negative positive =>
-    match relations[rel]? with
+    match relation rel with
     | none => false
     | some a =>
-      negative.check target rows relations (path ++ [branchRow false a]) &&
-      positive.check target rows relations (path ++ [branchRow true a])
+      negative.checkWith target row relation (path ++ [branchRow false a]) &&
+      positive.checkWith target row relation (path ++ [branchRow true a])
 
 def RelationsValid {n : ℕ} (relations : Array (Fin n → ℤ)) (g : Fin n → ℝ) : Prop :=
   ∀ (i : ℕ) a, relations[i]? = some a → 1 ≤ |eval a g|
+
+def Tree.check {n : ℕ} (target : ℤ) (rows : Array (Row n))
+    (relations : Array (Fin n → ℤ)) (path : List (Row n)) (tree : Tree) : Bool :=
+  tree.checkWith target (lookup rows) (fun i => relations[i]?) path
 
 private theorem checked_bound {n : ℕ} {target : ℤ} {scale : ℕ} {total : Row n} {g : Fin n → ℝ}
     (hc : checkBound target scale total = true) (ht : total.Holds g) :
@@ -346,9 +350,9 @@ theorem Tree.check_sound {n : ℕ} {target : ℤ} {rows : Array (Row n)}
   induction tree generalizing path with
   | bound id scale weights =>
     cases he : aggregate (lookup rows path) weights with
-    | none => simp [Tree.check, he] at hc
+    | none => simp [Tree.check, Tree.checkWith, he] at hc
     | some total =>
-      have hb : checkBound target scale total = true := by simpa [Tree.check, he] using hc
+      have hb : checkBound target scale total = true := by simpa [Tree.check, Tree.checkWith, he] using hc
       have hv := lookup_valid hs hp
       obtain ⟨hl, ht⟩ := checked_bound hb (aggregate_holds hv he)
       refine ⟨hl, fun hlen => ?_⟩
@@ -357,15 +361,15 @@ theorem Tree.check_sound {n : ℕ} {target : ℤ} {rows : Array (Row n)}
         hrhs, aggregate_tight hv he htight⟩
   | farkas id weights =>
     cases he : aggregate (lookup rows path) weights with
-    | none => simp [Tree.check, he] at hc
+    | none => simp [Tree.check, Tree.checkWith, he] at hc
     | some total =>
-      have hf : checkFarkas total = true := by simpa [Tree.check, he] using hc
+      have hf : checkFarkas total = true := by simpa [Tree.check, Tree.checkWith, he] using hc
       exact False.elim (checked_farkas hf (aggregate_holds (lookup_valid hs hp) he))
   | branch id rel neg pos ihneg ihpos =>
     cases ha : relations[rel]? with
-    | none => simp [Tree.check, ha] at hc
+    | none => simp [Tree.check, Tree.checkWith, ha] at hc
     | some a =>
-      simp only [Tree.check, ha, Bool.and_eq_true] at hc
+      simp only [Tree.check, Tree.checkWith, ha, Bool.and_eq_true] at hc
       rcases branch_cover (hr rel a ha) with hn | hp'
       · obtain ⟨hl, ht⟩ := ihneg hc.1 (pathHolds_append hp hn)
         refine ⟨hl, fun hlen => ?_⟩

@@ -61,7 +61,7 @@ private lemma eulerFactor_pos {q : ℕ} (hq : q.Prime) : 0 < eulerFactor q := by
   have hqR : (1 : ℝ) < q := by exact_mod_cast hq.one_lt
   exact div_pos (by linarith) (by linarith)
 
-private lemma eulerFactor_gt_one {q : ℕ} (hq : q.Prime) : 1 < eulerFactor q := by
+lemma eulerFactor_gt_one {q : ℕ} (hq : q.Prime) : 1 < eulerFactor q := by
   have hqR : (1 : ℝ) < q := by exact_mod_cast hq.one_lt
   exact (lt_div_iff₀ (by linarith : 0 < (q : ℝ) - 1)).mpr (by linarith)
 
@@ -78,7 +78,7 @@ private lemma weight_bounds {q : ℕ} (hq : q.Prime) :
   apply (div_le_div_iff₀ hq1 hq0).mpr
   linarith
 
-private lemma ksFactor_log {q : ℕ} (hq : q.Prime) :
+lemma ksFactor_log {q : ℕ} (hq : q.Prime) :
     log (ksFactor q) = weight q + perturbation q := by
   have hqR : (1 : ℝ) < q := by exact_mod_cast hq.one_lt
   have hq0 : (q : ℝ) ≠ 0 := by linarith
@@ -126,12 +126,12 @@ private lemma perturbation_bounds {q : ℕ} (hq : q.Prime) :
     have h := log_le_sub_one_of_pos (by linarith : 0 < 1 + x)
     linarith
 
-private lemma log_nortonProduct (n k : ℕ) :
+lemma log_nortonProduct (n k : ℕ) :
     log (nortonProduct n k) =
       ∑ i ∈ Ico (n - 1) (n - 1 + k), weight (prime i) := by
   exact log_prod (fun i _ => (eulerFactor_pos (nthPrime_prime i)).ne')
 
-private lemma log_ksProduct (n k : ℕ) :
+lemma log_ksProduct (n k : ℕ) :
     log (ksProduct n k) =
       ∑ i ∈ Ico (n - 1) (n - 1 + k),
         (weight (prime i) + perturbation (prime i)) := by
@@ -233,7 +233,7 @@ private lemma weightPrefix_diverges : Tendsto weightPrefix atTop atTop := by
   simp only [Function.comp_apply] at hb
   linarith [(abs_le.mp he).1]
 
-private lemma nortonProduct_pos (n k : ℕ) : 0 < nortonProduct n k :=
+lemma nortonProduct_pos (n k : ℕ) : 0 < nortonProduct n k :=
   prod_pos (fun i _ => eulerFactor_pos (nthPrime_prime i))
 
 private lemma nortonProduct_le_ksProduct (n k : ℕ) :
@@ -266,7 +266,7 @@ private lemma norton_crossing_exists (α : ℝ) (n : ℕ) :
   exact (le_max_left α 1).trans_lt
     ((log_lt_log_iff hm (nortonProduct_pos _ _)).mp h)
 
-private lemma aAlpha_spec (α : ℝ) (n : ℕ) :
+lemma aAlpha_spec (α : ℝ) (n : ℕ) :
     1 ≤ aAlpha α n ∧ α < nortonProduct n (aAlpha α n) :=
   csInf_mem (norton_crossing_exists α n)
 
@@ -287,7 +287,7 @@ private lemma ks_crossing_exists (n : ℕ) :
   obtain ⟨k, hk, hcross⟩ := norton_crossing_exists 2 n
   exact ⟨k, hk, hcross.trans_le (nortonProduct_le_ksProduct n k)⟩
 
-private lemma KS_spec (n : ℕ) : 1 ≤ KS n ∧ 2 < ksProduct n (KS n) :=
+lemma KS_spec (n : ℕ) : 1 ≤ KS n ∧ 2 < ksProduct n (KS n) :=
   csInf_mem (ks_crossing_exists n)
 
 private lemma KS_le_a (n : ℕ) : KS n ≤ a n := by
@@ -717,7 +717,7 @@ private lemma KS_minimal (n k : ℕ) (hk : k < KS n) : ksProduct n k ≤ 2 := by
   have hle : KS n ≤ k := csInf_le' ⟨hk1, hcross⟩
   omega
 
-private lemma ks_crossing_excess (n : ℕ) :
+lemma ks_crossing_excess (n : ℕ) :
     0 < log (ksProduct n (KS n)) - log 2 ∧
       log (ksProduct n (KS n)) - log 2 ≤
         weight (prime (n - 1 + KS n - 1)) +

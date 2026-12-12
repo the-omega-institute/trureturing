@@ -94,7 +94,7 @@ private theorem sum_choose (ρ : StateMatrix) (k l : Slot) :
   unfold combine
   rw [← Finset.sum_add_distrib, Fintype.sum_prod_type]
 
-private theorem sum_sides {C : Type*} [Fintype C]
+theorem sum_sides {C : Type*} [Fintype C]
     (f : (Side × C) → (Side × C) → ℝ) :
     (∑ a : Side × C, ∑ b : Side × C, f a b) =
       (∑ i : C, ∑ j : C, f (0,i) (0,j)) +

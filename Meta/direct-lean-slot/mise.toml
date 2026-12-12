@@ -1,0 +1,17 @@
+# Source ad7dab27af32924fa9f6a1ca65b3a24d52916583
+[tools."http:trureturing-lean-direct"]
+version = "0.1.0-alpha.1.pr.313"
+bin = "trureturing-lean-direct"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-lean-direct".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/direct-lean-slot-v0.1.0-alpha.1.pr.313/trureturing-lean-direct-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:41c80b9c1d6ced981c877620de5507f9ab961db1d0c6dd59b1733e21bc040708"
+
+[tools."http:trureturing-lean-direct".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/direct-lean-slot-v0.1.0-alpha.1.pr.313/trureturing-lean-direct-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:7a139961601d3c5a8dec2034edacbbbc75b58b690b0bac9bff245ced27524ef2"
+
+[tools."http:trureturing-lean-direct".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/direct-lean-slot-v0.1.0-alpha.1.pr.313/trureturing-lean-direct-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:8468b83ed24c2f487640d822c0f415deebb263a29606a896459d67b15d3c59d0"

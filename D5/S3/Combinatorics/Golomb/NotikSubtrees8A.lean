@@ -23,11 +23,11 @@ namespace Group8
 
 theorem certificate1 :
     SubtreeCertificate Archive8.target Archive8.data Archive8.witnesses path1 Archive8.subtree1 leaves1 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate465 :
     SubtreeCertificate Archive8.target Archive8.data Archive8.witnesses path465 Archive8.subtree465 leaves465 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 end Group8
 

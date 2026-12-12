@@ -71,7 +71,28 @@ internal sealed class MatrixDualityDocument : IScribeDocumentDefinition
             DescribeRole.Theorem,
             new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("athanasiadis-chapoton-2026-conjecture-42"),
-                ResolutionKind.Proved)))));
+                ResolutionKind.Proved)),
+            Describe.Lean(DescribeId.Create("transpose-transportation-edge"),
+                DeclarationHandle.Create(Module + ".edgeSwap"),
+                H("Transposing a transportation edge"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source, Postnikov),
+                Blocks(Paragraph(Text(
+                    "`edgeSwap {L R : Type*} (r : L → R → Prop) : Edge r ≃ Edge (fun v u => r u v)`. "
+                    + "Here `Edge r` is the subtype `{p : L × R // r p.1 p.2}`. Both directions of the equivalence send "
+                    + "`e` to `⟨e.val.swap, e.property⟩`. This is the edge equivalence in the repository's "
+                    + "transportation proof of Athanasiadis and Chapoton's matrix duality."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("transpose-transportation-edge-predicate"),
+                DeclarationHandle.Create(Module + ".swapEdges"),
+                H("Transporting an edge predicate under transposition"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source, Postnikov),
+                Blocks(Paragraph(Text(
+                    "`swapEdges {L R : Type*} {r : L → R → Prop} (P : Edge r → Prop) : Edge (fun v u => r u v) → Prop` "
+                    + "is defined by `P ∘ (edgeSwap r).symm`. "
+                    + "A transposed edge is selected precisely when its original edge is selected."))),
+                DescribeRole.Definition))));
 
     private static Formula Statement()
     {

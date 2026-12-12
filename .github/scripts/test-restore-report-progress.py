@@ -614,6 +614,23 @@ class ReportProgressTests(unittest.TestCase):
         self.assertIsNone(index["targets"][name].get("kind"))
         self.assertIn("report_inputs", index["targets"][name])
 
+    def test_compiler_restore_without_lake_seeds_does_not_read_report_inputs(self):
+        import lean_module_cache
+        name = "Demo.Unrelated"
+        modules = {name: Module("trureturing", Path("Demo/Unrelated.lean"), Path("."))}
+        targets = {name: self.targets[name]}
+        remote = Mock()
+        remote.latest.return_value = dict(kind="compiler", source=self.source, targets=targets)
+        with (patch.object(reader, "Remote", return_value=remote),
+              patch.object(lean_module_cache, "checkout_targets", return_value=(modules, targets)) as checkout,
+              patch.object(lean_module_cache, "restore_artifacts", return_value={name}) as restore):
+            stats = reader.restore_compilers(self.root, [name], False)
+        checkout.assert_called_once_with(self.root, kind="compiler", requested=[name],
+                                         restore_only=True, scope_roots={name})
+        self.assertEqual(restore.call_count, 1)
+        self.assertEqual(restore.call_args.args[-1], "compiler")
+        self.assertEqual(stats, {"requested": 1, "source": self.source, "compiler_restored": 1})
+
     def test_one_bad_download_leaves_an_overflow_sibling_available_without_range_reads(self):
         failed = self.stage_group("failed", ["Demo.Root"])
         valid = self.stage_group("valid", ["Demo.Dependency"], overflow=True)

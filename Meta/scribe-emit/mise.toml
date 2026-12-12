@@ -1,8 +1,8 @@
-# Source e1a362c0a7e7b6f9334ef181bd390c34b1230e66
+# Source 40ef0df6d56025c9abe44234855a5a4e75652ce1
 [tools."http:trureturing-scribe"]
-version = "report-consumer-e1a362c0a7e7"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-report-consumer-v0.1.0-alpha.1.pr.88/trureturing-scribe.tar.gz"
-checksum = "sha256:09a0f067825f2bf353d687a53ba20fbcd88caf2d0679130109ceefc9c69e19bf"
+version = "selection-lifetime-40ef0df6d560"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-selection-lifetime-v0.1.0-alpha.2.pr.180/trureturing-scribe.tar.gz"
+checksum = "sha256:d31e2db442e8ecc33986acf792c7bec10165facb1228d592901414ab5ecec223"
 format = "tar.gz"
 strip_components = 1
 bin_path = "bin"

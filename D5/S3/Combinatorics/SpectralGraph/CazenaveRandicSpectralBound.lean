@@ -12,7 +12,8 @@
    adjEig: proof_shape: bind-only; consumers: claim, adjacency_degree_bound, result.
    randic: proof_shape: bind-only; consumers: claim, randic_lower, result.
    claim: proof_shape: bind-only; consumers: result.
-   spectral_upper_of_supersolution: proof_shape: bind-only; consumers: adjacency_degree_bound.
+   spectral_upper_of_supersolution: proof_shape: bind-only; consumers: adjacency_degree_bound,
+     CazenaveRandicRadiusRefutation.tree_adjTop.
    rayleigh_le_second: proof_shape: bind-only; consumers: lap_second_degree.
    lap_second_degree: proof_shape: bind-only; consumers: result.
    adjacency_degree_bound: proof_shape: bind-only; consumers: result.
@@ -61,7 +62,7 @@ noncomputable section
 set_option maxHeartbeats 1000000
 namespace D5.S3.Combinatorics.SpectralGraph.CazenaveRandicSpectralBound
 
-private theorem spectral_upper_of_supersolution {V : Type*} [Fintype V] [DecidableEq V]
+theorem spectral_upper_of_supersolution {V : Type*} [Fintype V] [DecidableEq V]
     (A : Matrix V V ℝ) (hA : A.IsHermitian) (h : V → ℝ) (c : ℝ)
     (hpos : ∀ i, 0 < h i) (hAn : ∀ i j, 0 ≤ A i j)
     (hsup : ∀ i, (A *ᵥ h) i ≤ c * h i) (j : V) : hA.eigenvalues j ≤ c := by

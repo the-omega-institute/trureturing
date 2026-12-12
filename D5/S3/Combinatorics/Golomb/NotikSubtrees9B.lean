@@ -24,35 +24,35 @@ namespace Group9
 
 theorem certificate5201 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path5201 Archive9.subtree5201 leaves5201 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate5203 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path5203 Archive9.subtree5203 leaves5203 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate5205 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path5205 Archive9.subtree5205 leaves5205 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate5206 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path5206 Archive9.subtree5206 leaves5206 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate4474 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path4474 Archive9.subtree4474 leaves4474 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate1637 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path1637 Archive9.subtree1637 leaves1637 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate1638 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path1638 Archive9.subtree1638 leaves1638 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate2 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path2 Archive9.subtree2 leaves2 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 end Group9
 

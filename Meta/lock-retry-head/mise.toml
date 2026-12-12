@@ -1,0 +1,17 @@
+# Scribe source 09a5cec936ab39c8b9d6bbe889a787bcfc426298
+[tools."http:trureturing-scribe-lock-retry-head"]
+version = "0.1.0-alpha.1.pr.144"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-lock-retry-head".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lock-retry-head-v0.1.0-alpha.1.pr.144/trureturing-scribe-lock-retry-head-linux-aarch64.tar.gz"
+checksum = "sha256:2fbd942c83688a6c5209234dfeab17bdd250846317c6067a222de50bfef98d23"
+
+[tools."http:trureturing-scribe-lock-retry-head".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lock-retry-head-v0.1.0-alpha.1.pr.144/trureturing-scribe-lock-retry-head-linux-x86_64.tar.gz"
+checksum = "sha256:c24f262fdac756cfbe0dcb356fb6aa7d6d8fd07fccf3aea4e717642b2d27d764"
+
+[tools."http:trureturing-scribe-lock-retry-head".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lock-retry-head-v0.1.0-alpha.1.pr.144/trureturing-scribe-lock-retry-head-macos-aarch64.tar.gz"
+checksum = "sha256:5d45d7798517a48df16740cb1bb65d2e9e0069fc990fc1ab6254caa03c84158f"

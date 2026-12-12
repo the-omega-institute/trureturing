@@ -1,0 +1,1 @@
+{"statement_id":"sha256:8816561426919fbfc5b614bba6adae40b76bb7ffbd5d420240a8bf592b0f5afa","declarations":[{"declaration_name_key":"ns(ns(n0,15:NullConeGravity),21:integralKernelOp_comp)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

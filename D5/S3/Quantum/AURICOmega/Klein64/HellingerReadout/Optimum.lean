@@ -329,7 +329,8 @@ theorem normal_affinity (p : Matrix ι ι ℝ) (hp : ∀ i j, 0 ≤ p i j)
 
 def Density (Y : Matrix ι ι ℂ) : Prop := Y.PosSemidef ∧ Y.trace = 1
 
-private theorem psd_readout_scale (Y : Matrix ι ι ℂ) (hy : Y.PosSemidef)
+/-- Positive scalar multiplication preserves the normalized squared-entry readout. -/
+theorem physical_readout_scale (Y : Matrix ι ι ℂ) (hy : Y.PosSemidef)
     (c : ℝ) (hc : 0 < c) : physicalReadout (c • Y) = physicalReadout Y := by
   have denA : (Y * Y).trace.re = ‖Y‖ ^ 2 := norm_diagonal_sum Y hy.isHermitian
   have denB : ((c • Y) * (c • Y)).trace.re = ‖c • Y‖ ^ 2 :=
@@ -337,6 +338,10 @@ private theorem psd_readout_scale (Y : Matrix ι ι ℂ) (hy : Y.PosSemidef)
   ext i j
   simp only [physicalReadout, denA, denB, Matrix.smul_apply, norm_smul, Real.norm_of_nonneg hc.le, mul_pow]
   rw [mul_div_mul_left _ _ (pow_ne_zero 2 hc.ne')]
+
+private theorem psd_readout_scale (Y : Matrix ι ι ℂ) (hy : Y.PosSemidef)
+    (c : ℝ) (hc : 0 < c) : physicalReadout (c • Y) = physicalReadout Y :=
+  physical_readout_scale Y hy c hc
 
 theorem psd_to_density (Y : Matrix ι ι ℂ) (hy : Y ∈ psdSphere) :
     ∃ R : Matrix ι ι ℂ, Density R ∧ physicalReadout R = physicalReadout Y := by

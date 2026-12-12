@@ -1,0 +1,1 @@
+{"statement_id":"sha256:5884905b00bf272d4cfcdab410b7fd93f54f330f625b710e1278a088e5b9ee5a","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:LinearAlgebra),6:Matrix),24:IntegralShellGramDivisor),21:gram_divisor_and_size)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

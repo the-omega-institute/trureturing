@@ -10,7 +10,7 @@
  admission_basis: open-problem-resolution
  Direct frozen dependencies:
  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
-   statement_id: sha256:c9478a130bc76690784b237a71c62a0fa0486525b4f80c114104423502217de6
+   statement_id: sha256:58487ee5203a70926b2827aa43813876104d96feb8a5d42f148fd474498c3b8e
  proof_shape and live content
  span_le38 applies noColoring39 to Coloring.truncate at 39.
  exactOptimum23 combines the checked attaining coloring with the universal bound.

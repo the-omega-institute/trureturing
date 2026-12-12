@@ -6,6 +6,7 @@
    utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23; instance=D5/S3/Analytic/Polynomial/DencilEndpointFiniteUpper.degree_21_checked
    digest: Extend the finite Dencil endpoint comparison using separate higher-degree replay. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointFinite
+import D5.S3.Analytic.Polynomial.DencilEndpointStagedBatch
 
 /-! Replay the higher-degree certificate separately from the lower degrees. -/
 
@@ -13,9 +14,9 @@ namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 20000000 in
--- Kernel reduction checks all 41 parameter rows for this degree.
+-- Replay the 41 parameter rows in bounded batches.
 private theorem degree_21_checked : checkEndpointMinimum 21 8 = true := by
-  decide +kernel
+  dencil_staged_check 21 8
 
 /-- Conjecture 24.1 for odd degrees from three through 21 on the full source intervals. -/
 theorem odd_endpoint_minimum_le_21 {n : ℕ} {α x : ℝ}

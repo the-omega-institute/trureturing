@@ -495,7 +495,9 @@ theorem selected_support_eq {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
     linarith
   exact Finset.Subset.antisymm (hsub hw hv) (hsub hv hw)
 
-private theorem det_skew_four (A : Matrix (Fin 4) (Fin 4) ℝ)
+/-- The determinant of a real skew-symmetric matrix of order four is the square
+of its Pfaffian. -/
+theorem det_skew_four (A : Matrix (Fin 4) (Fin 4) ℝ)
     (h : ∀ i j, A j i = -A i j) :
     A.det = (A 0 1 * A 2 3 - A 0 2 * A 1 3 + A 0 3 * A 1 2) ^ 2 := by
   have hd (i : Fin 4) : A i i = 0 := CharZero.eq_neg_self_iff.mp (h i i)

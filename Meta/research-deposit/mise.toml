@@ -1,0 +1,16 @@
+# Source 62f2f995156433f420459a0e7f2477fd8416f9fb
+[tools."http:trureturing-research-deposit"]
+version = "0.1.0-alpha.3.pr.408"
+bin = "trureturing-research-deposit"
+
+[tools."http:trureturing-research-deposit".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.3.pr.408/trureturing-research-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:4a1a3383561e318814447ac8c58d5b1e90bfaab94797dccb93610a89084ea303"
+
+[tools."http:trureturing-research-deposit".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.3.pr.408/trureturing-research-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:fc640426e94dc6bcc72f46cbee1d60914d8e435ecb54f977040670155d931955"
+
+[tools."http:trureturing-research-deposit".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.3.pr.408/trureturing-research-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:b4b734ef2bd604a2dd2d4a80cea6eb89300485671a78e9317ea48dadef8c9a67"

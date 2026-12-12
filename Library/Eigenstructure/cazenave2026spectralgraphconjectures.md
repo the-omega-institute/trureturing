@@ -10,6 +10,8 @@ strata_touched:
   - D5/S3/Combinatorics/SpectralGraph/CazenaveRandicSpectralBound
   - D5/S3/Combinatorics/SpectralGraph/CazenaveLaplacianRankBound
   - D5/S3/Combinatorics/SpectralGraph/CazenaveSecondEigenvalueBound
+  - D5/S3/Combinatorics/SpectralGraph/CazenaveLaplacianRankRadiusRefutation
+  - D5/S3/Combinatorics/SpectralGraph/CazenaveRandicRadiusRefutation
 license: citation-only
 triage: anchor
 ---

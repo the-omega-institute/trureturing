@@ -5,7 +5,7 @@
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23; instance=D5/S3/Analytic/Polynomial/DencilEndpointFinite.degree_5_checked
    digest: Kernel replay of finite odd degrees of Dencil's endpoint conjecture. -/
-import D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
+import D5.S3.Analytic.Polynomial.DencilEndpointStagedBatch
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
@@ -31,13 +31,13 @@ private theorem degree_13_checked : checkEndpointMinimum 13 8 = true := by
   decide +kernel
 
 private theorem degree_15_checked : checkEndpointMinimum 15 8 = true := by
-  decide +kernel
+  dencil_staged_check 15 8
 
 private theorem degree_17_checked : checkEndpointMinimum 17 8 = true := by
-  decide +kernel
+  dencil_staged_check 17 8
 
 private theorem degree_19_checked : checkEndpointMinimum 19 8 = true := by
-  decide +kernel
+  dencil_staged_check 19 8
 
 end Replay
 

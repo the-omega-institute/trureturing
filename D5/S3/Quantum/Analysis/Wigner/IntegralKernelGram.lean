@@ -6,7 +6,7 @@
    utility: none
    digest: Exact Hilbert–Schmidt norms and Gram products of complex integral kernels. -/
 
-import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondKernelHS
+import D5.S3.Quantum.Analysis.NullConeGravity.IntegralKernel.Composition
 
 /-! # Exact Hilbert–Schmidt norms and Gram kernels -/
 
@@ -92,40 +92,8 @@ theorem integralKernelOp_gram (K : X × X → ℂ) (hK : MemLp K 2 (μ.prod μ))
     (hG : MemLp (fun p : X × X => ∫ a, conj (K (a, p.1)) * K (a, p.2) ∂μ)
       2 (μ.prod μ)) :
     integralKernelOp μ _ hG = star (integralKernelOp μ K hK) * integralKernelOp μ K hK := by
-  rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def,
-    integralKernelOp_adjoint]
-  ext1 f
-  apply Lp.ext
-  filter_upwards [integralKernelOp_ae μ _ hG f,
-    integralKernelOp_ae μ _ (KernelSections.memLp_conj_swap μ hK) (integralKernelOp μ K hK f),
-    KernelSections.kernel_section_memLp μ (KernelSections.memLp_conj_swap μ hK)] with x hx hy hsec
-  rw [hx, ContinuousLinearMap.comp_apply, hy]
-  have ha : Integrable (Function.uncurry fun a y =>
-      conj (K (a, x)) * (K (a, y) * f y)) (μ.prod μ) := by
-    have hsep := KernelSections.memLp_separated μ (hsec.star.toLp _) f
-    apply (hK.integrable_mul hsep).congr
-    have hh : ∀ᵐ p : X × X ∂μ.prod μ, (hsec.star.toLp _) p.1 = K (p.1, x) :=
-      (quasiMeasurePreserving_fst (ν := μ)).ae (by
-        filter_upwards [hsec.star.coeFn_toLp] with a ha'
-        simpa using ha')
-    filter_upwards [hh] with p hp
-    change (K p * (conj ((hsec.star.toLp _) p.1) * f p.2)) =
-      conj (K (p.1, x)) * (K p * f p.2)
-    rw [hp]
-    ring
-  calc
-    _ = ∫ y, ∫ a, conj (K (a, x)) * (K (a, y) * f y) ∂μ ∂μ := by
-      apply integral_congr_ae
-      exact Eventually.of_forall fun y => by
-        change (∫ a, conj (K (a, x)) * K (a, y) ∂μ) * f y =
-          ∫ a, conj (K (a, x)) * (K (a, y) * f y) ∂μ
-        rw [← integral_mul_const]
-        simp only [mul_assoc]
-    _ = ∫ a, ∫ y, conj (K (a, x)) * (K (a, y) * f y) ∂μ ∂μ :=
-      (integral_integral_swap ha).symm
-    _ = _ := by
-      apply integral_congr_ae
-      filter_upwards [integralKernelOp_ae μ K hK f] with a ha'
-      rw [ha', integral_const_mul]
+  rw [ContinuousLinearMap.star_eq_adjoint, integralKernelOp_adjoint]
+  exact integralKernelOp_comp μ _ _ K hG (KernelSections.memLp_conj_swap μ hK) hK
+    (Eventually.of_forall fun _ => rfl)
 
 end NullConeGravity

@@ -36,6 +36,7 @@ For each real absolute mass N ≥ 1 and positive squared threshold E, a positive
 
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/MixedState.exact_wigner_mass_state`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/MixedState.thermal_packet_state`
+- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/IntegralKernelLinearity](../NullConeGravity/IntegralKernelLinearity.md)
 - Dependency: [D5/S3/Quantum/Analysis/TraceClass/TraceAlgebra](../TraceClass/TraceAlgebra.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/PacketPureState](PacketPureState.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles](SmallQCSProfiles.md)
