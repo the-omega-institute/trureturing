@@ -602,3 +602,284 @@ theorem mixed_angle_tight_slots :
 #print axioms mixed_angle_tight_slots
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierAngleSlack
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierFlatAngleWitness
+
+open CFMPMixedSplice
+set_option maxRecDepth 20000
+set_option maxHeartbeats 18000000
+
+def flatCells : List (Nat × Nat) := [(1,0),(75,0),(36,1),(154,1),(98,1),(138,1),(106,2),(33,2),(120,2),(134,2)]
+def edgePairs : Array (Nat × Nat) := #[(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]
+def ownerKeys : List (Nat × Nat × Nat) :=
+  orbitRows.map (fun (a,b,r) => (a,b,r.foldl min 80))
+def literalSlot (t j : Nat) : Nat :=
+  let (a,b) := edgePairs[j]!
+  ownerKeys.findIdx (· == key a b t)
+def sectors : Array (Array Nat) := #[#[0,2,6,11,15,20],
+  #[0,2,7,12,15,21],
+  #[0,2,7,12,16,21],
+  #[1,2,6,12,15,21],
+  #[1,2,6,12,16,21],
+  #[1,2,7,12,15,20],
+  #[1,2,7,11,17,20],
+  #[1,2,7,12,15,22],
+  #[1,3,7,12,15,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,11,17,21],
+  #[1,2,7,12,15,21],
+  #[1,2,8,12,15,21],
+  #[1,2,7,12,16,21],
+  #[1,2,8,12,17,21],
+  #[1,3,7,12,15,21],
+  #[1,2,8,12,16,21],
+  #[1,2,7,12,16,22],
+  #[1,3,8,12,15,21],
+  #[1,2,7,11,15,22],
+  #[1,2,7,12,16,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,12,17,22],
+  #[1,2,7,12,15,21],
+  #[1,3,7,12,15,21],
+  #[1,2,8,12,16,21],
+  #[1,2,7,12,17,21],
+  #[1,2,7,12,17,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,11,16,22],
+  #[1,2,7,12,15,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,12,16,21],
+  #[1,2,8,12,16,21],
+  #[1,2,7,12,15,21],
+  #[1,3,7,12,17,21],
+  #[1,2,8,12,17,21],
+  #[1,2,7,12,17,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,11,15,21],
+  #[1,2,9,13,18,23],
+  #[1,2,7,14,18,24],
+  #[1,4,7,14,19,24],
+  #[1,2,9,14,18,24],
+  #[1,4,9,14,19,24],
+  #[1,2,7,14,18,23],
+  #[1,2,7,13,18,23],
+  #[1,2,7,14,18,24],
+  #[1,5,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,13,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,10,14,18,24],
+  #[1,2,7,14,19,24],
+  #[1,2,10,14,18,24],
+  #[1,5,7,14,18,24],
+  #[1,2,10,14,19,24],
+  #[1,2,7,14,19,24],
+  #[1,5,10,14,18,24],
+  #[1,4,7,13,18,24],
+  #[1,2,7,14,19,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,4,7,14,18,24],
+  #[1,5,7,14,18,24],
+  #[1,2,10,14,19,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,13,19,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,19,24],
+  #[1,2,10,14,19,24],
+  #[1,4,7,14,18,24],
+  #[1,5,7,14,18,24],
+  #[1,2,10,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,13,18,24],
+  #[0,2,6,12,16,21],
+  #[0,2,7,11,15,21],
+  #[0,2,7,12,15,21],
+  #[1,2,6,12,15,20],
+  #[1,2,6,12,15,21],
+  #[1,2,7,12,16,22],
+  #[1,2,7,12,15,22],
+  #[1,2,7,12,17,21],
+  #[1,3,7,12,16,21],
+  #[1,2,7,12,16,21],
+  #[1,2,7,12,16,21],
+  #[1,2,7,12,15,21],
+  #[1,2,8,12,15,21],
+  #[1,2,7,12,15,21],
+  #[1,2,8,11,16,21],
+  #[1,3,7,12,15,21],
+  #[1,2,8,12,15,21],
+  #[1,2,7,12,15,21],
+  #[1,3,8,12,16,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,11,17,22],
+  #[1,2,7,12,15,21],
+  #[1,2,7,12,17,21],
+  #[1,2,7,12,15,21],
+  #[1,3,7,12,15,21],
+  #[1,2,8,12,17,21],
+  #[1,2,7,11,15,20],
+  #[1,2,7,12,17,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,12,15,21],
+  #[1,2,7,11,17,20],
+  #[1,2,7,12,15,21],
+  #[1,2,7,12,17,21],
+  #[1,2,8,12,17,21],
+  #[1,2,7,11,15,22],
+  #[1,3,7,12,15,21],
+  #[1,2,8,12,16,21],
+  #[1,2,7,12,16,21],
+  #[1,2,7,12,16,22],
+  #[1,2,7,12,17,21],
+  #[1,2,9,14,19,24],
+  #[1,2,7,13,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,9,14,18,23],
+  #[1,4,9,14,18,24],
+  #[1,2,7,14,19,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,5,7,14,19,24],
+  #[1,2,7,14,19,24],
+  #[1,2,7,14,19,24],
+  #[1,2,7,14,18,24],
+  #[1,2,10,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,10,13,19,24],
+  #[1,5,7,14,18,24],
+  #[1,2,10,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,5,10,14,19,24],
+  #[1,4,7,14,18,24],
+  #[1,2,7,13,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,4,7,14,18,24],
+  #[1,5,7,14,18,24],
+  #[1,2,10,14,18,24],
+  #[1,2,7,13,18,23],
+  #[1,2,7,14,18,24],
+  #[1,4,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,7,13,18,23],
+  #[1,2,7,14,18,24],
+  #[1,2,7,14,18,24],
+  #[1,2,10,14,18,24],
+  #[1,4,7,13,18,24],
+  #[1,5,7,14,18,24],
+  #[1,2,10,14,19,24],
+  #[1,2,7,14,19,24],
+  #[1,2,7,14,19,24],
+  #[1,2,7,14,18,24]]
+def slot (t j : Nat) : Nat := (sectors[t]!)[j]!
+def flatType (t : Nat) : Option Nat := (flatCells.find? (fun p => p.1 == t)).map Prod.snd
+def isFlat (t : Nat) : Bool := (flatType t).isSome
+def isWide (t j : Nat) : Bool :=
+  match flatType t with
+  | none => false
+  | some q => j == q || j == 5-q
+def incidence (u : Nat) : Nat :=
+  ((List.range 160).flatMap (fun t => (List.range 6).map (slot t))).count u
+def rest (u : Nat) : Nat :=
+  (((List.range 160).filter (fun t => !isFlat t)).flatMap
+    (fun t => (List.range 6).map (slot t))).count u
+def marked (u : Nat) : Nat :=
+  (flatCells.flatMap (fun (t,q) => [slot t q,slot t (5-q)])).count u
+def restTable : Array Nat := #[5,145,124,9,9,8,6,116,11,5,12,11,64,10,65,40,18,17,58,17,5,60,10,6,69]
+def markedTable : Array Nat := #[1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1,1,0,1,0,0,1]
+def vertexIndices : Array (Nat × Nat × Nat) := #[(3,4,5),(1,2,5),(0,2,4),(0,1,3)]
+def vertexTriple (t v : Nat) : Nat × Nat × Nat :=
+  let (a,b,c) := vertexIndices[v]!
+  (slot t a,slot t b,slot t c)
+def vertexBound (t v : Nat) : Bool :=
+  if isFlat t then true else
+    let (a,b,c) := vertexTriple t v
+    let (x,y,z) := (restTable[a]!,restTable[b]!,restTable[c]!)
+    let (p,q,r) := (2-markedTable[a]!,2-markedTable[b]!,2-markedTable[c]!)
+    decide (0 < x ∧ 0 < y ∧ 0 < z ∧
+      1860*(p*y*z+q*x*z+r*x*y) ≤ 1379*(x*y*z) ∧
+      (697*p+481)*y*z+(697*q+481)*x*z+(697*r+481)*x*y ≤ 697*(x*y*z))
+def slotAudit (i : Nat) : Bool :=
+  (List.range 10).all (fun t => (List.range 6).all fun j => slot (i+t) j == literalSlot (i+t) j)
+theorem literal_sector_block_0 : slotAudit 0 = true := by decide
+theorem literal_sector_block_1 : slotAudit 10 = true := by decide
+theorem literal_sector_block_2 : slotAudit 20 = true := by decide
+theorem literal_sector_block_3 : slotAudit 30 = true := by decide
+theorem literal_sector_block_4 : slotAudit 40 = true := by decide
+theorem literal_sector_block_5 : slotAudit 50 = true := by decide
+theorem literal_sector_block_6 : slotAudit 60 = true := by decide
+theorem literal_sector_block_7 : slotAudit 70 = true := by decide
+theorem literal_sector_block_8 : slotAudit 80 = true := by decide
+theorem literal_sector_block_9 : slotAudit 90 = true := by decide
+theorem literal_sector_block_10 : slotAudit 100 = true := by decide
+theorem literal_sector_block_11 : slotAudit 110 = true := by decide
+theorem literal_sector_block_12 : slotAudit 120 = true := by decide
+theorem literal_sector_block_13 : slotAudit 130 = true := by decide
+theorem literal_sector_block_14 : slotAudit 140 = true := by decide
+theorem literal_sector_block_15 : slotAudit 150 = true := by decide
+theorem exact_owner_totals :
+    (List.range 25).all (fun u =>
+      decide (rest u = restTable[u]! ∧ 0 < rest u ∧
+        marked u = markedTable[u]! ∧ marked u ≤ 1 ∧
+        incidence u = 2 * (orbitRows[u]!).2.2.length)) = true := by decide
+theorem exact_vertex_slack :
+    (List.range 160).all (fun t => (List.range 4).all (vertexBound t)) = true := by decide
+theorem ten_distinct_flat_cells :
+    flatCells.length = 10 ∧ (flatCells.map Prod.fst).Nodup := by decide
+
+theorem cap_tight_corner :
+    vertexTriple 0 1 = (2,6,20) ∧
+    (restTable[2]!,restTable[6]!,restTable[20]!) = (124,6,5) ∧
+    (markedTable[2]!,markedTable[6]!,markedTable[20]!) = (1,0,0) ∧
+    1860 * (1*6*5+2*124*5+2*124*6) = 1379*(124*6*5) ∧
+    (697+481)*6*5+(697*2+481)*124*5+(697*2+481)*124*6 =
+      697*(124*6*5) := by decide
+
+/-- Angles are expressed in units of pi; the reserved flat contribution and
+remaining equal shares give precisely two at each edge. -/
+theorem residual_equal_share (m d : ℚ) (hd : d ≠ 0) :
+    m + d*((2-m)/d) = 2 := by field_simp; ring
+
+theorem cross_multiply_vertex {x y z p q r : ℚ}
+    (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
+    (h : 1860*(p*y*z+q*x*z+r*x*y) ≤ 1379*(x*y*z)) :
+    p/x+q/y+r/z ≤ 1379/1860 := by
+  have hden : 0 < x*y*z := by positivity
+  apply (mul_le_mul_iff_right₀ hden).mp
+  calc
+    _ = p*y*z+q*x*z+r*x*y := by field_simp
+    _ ≤ (1379/1860)*(x*y*z) := by linarith
+    _ = (x*y*z)*(1379/1860) := by ring
+
+theorem one_flat_share_bound (d r m : ℚ) (hd : 6 ≤ d)
+    (hr : d-1 ≤ r) (hm : 0 ≤ m) (hu : m ≤ 1) :
+    0 < (2-m)/r ∧ (2-m)/r ≤ (6/5)*(2/d) := by
+  have hd0 : 0 < d := by linarith
+  have hr0 : 0 < r := by linarith
+  constructor
+  · exact div_pos (by linarith) hr0
+  · calc
+      _ ≤ 2/r := div_le_div_of_nonneg_right (by linarith) hr0.le
+      _ ≤ (6/5)*(2/d) := by
+        rw [← mul_div_assoc]
+        apply (div_le_div_iff₀ hr0 hd0).mpr
+        linarith only [hd,hr]
+
+theorem one_flat_vertex_slack (x y z a b c : ℚ)
+    (hx : x ≤ (6/5)*a) (hy : y ≤ (6/5)*b) (hz : z ≤ (6/5)*c)
+    (h : a+b+c ≤ 23/30) : x+y+z ≤ 23/25 := by linarith
+
+#print axioms one_flat_share_bound
+#print axioms one_flat_vertex_slack
+#print axioms literal_sector_block_15
+#print axioms exact_owner_totals
+#print axioms exact_vertex_slack
+#print axioms ten_distinct_flat_cells
+#print axioms residual_equal_share
+#print axioms cross_multiply_vertex
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ConicalCuspFirstJet.FixedCarrierFlatAngleWitness
