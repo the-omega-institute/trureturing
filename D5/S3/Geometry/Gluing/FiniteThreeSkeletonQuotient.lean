@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Topology.Category.TopCat.Limits.Basic]
    utility: none
-   digest: The quotient of a finite three-dimensional realization attaches
-     the tetrahedra to its quotient two-skeleton. -/
+   digest: The quotient of a finite three-dimensional realization attaches the tetrahedra to its quotient two-skeleton. -/
 import D5.S3.Geometry.Gluing.FiniteTwoSkeletonQuotient
 import D5.S3.Geometry.Gluing.FiniteAttachmentHomotopy
 

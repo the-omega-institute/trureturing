@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Topology.Homotopy.HomotopyGroup]
    utility: none
-   digest: Relative square homotopies compress loops into rectangles and read signed
-     concatenations in the second homotopy group. -/
+   digest: Relative square homotopies compress loops into rectangles and read signed concatenations in the second homotopy group. -/
 import D5.S3.Geometry.Gluing.CubeSphereWedge
 
 /-! Boundary-relative compression for square loops in dyadic strips. -/

@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Topology.Homotopy.HomotopyGroup]
    utility: none
-   digest: Integer inverse matrices give point-fixed inverse homotopies on wedges of
-     square quotients via the second homotopy group. -/
+   digest: Integer inverse matrices give point-fixed inverse homotopies on wedges of square quotients via the second homotopy group. -/
 import D5.S3.Geometry.CompactWedgeFiniteFactor
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Topology.Homotopy.HomotopyGroup
