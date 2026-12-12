@@ -201,23 +201,11 @@ private def sumWithCross (H : SimpleGraph V) (T : SimpleGraph (Fin r))
     · exact H.irrefl
     · exact T.irrefl
 
-private theorem connected_iff_root {W : Type*} {G : SimpleGraph W} :
-    G.Connected ↔ ∃ v, ∀ w, G.Reachable v w := by
-  constructor
-  · intro h
-    obtain ⟨v⟩ := h.nonempty
-    exact ⟨v, h.preconnected v⟩
-  · rintro ⟨v, h⟩
-    let : Nonempty W := ⟨v⟩
-    exact ⟨fun u w => (h u).symm.trans (h w)⟩
-
 private theorem exists_outside [Fintype V] {B : Finset V}
     (hB : #B < Fintype.card V) : ∃ v, v ∉ B := by
-  classical
-  have h := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ B)
-  rw [Finset.card_univ] at h
-  obtain ⟨v, hv⟩ := Finset.card_pos.mp (show 0 < #(Finset.univ \ B) by omega)
-  exact ⟨v, (Finset.mem_sdiff.mp hv).2⟩
+  have h : #B < #(Finset.univ : Finset V) := by simpa only [Finset.card_univ] using hB
+  obtain ⟨v, _, hv⟩ := Finset.exists_mem_notMem_of_card_lt_card h
+  exact ⟨v, hv⟩
 
 /-- A connected interior with two neighbors at each omitted spoke endpoint
 survives every deletion of at most one vertex per hub. -/
@@ -239,7 +227,7 @@ private theorem connected_induce_after_spokes [Fintype V]
   change G.Connected
   by_cases hHub : ∃ i : Fin r, Sum.inr i ∉ D
   · obtain ⟨i, hi⟩ := hHub
-    apply connected_iff_root.mpr
+    apply G.connected_iff_exists_forall_reachable.mpr
     refine ⟨hub i hi, ?_⟩
     by_cases hOther : ∃ j : Fin r, j ≠ i ∧ Sum.inr j ∉ D
     · obtain ⟨j, hji, hj⟩ := hOther
@@ -313,8 +301,8 @@ private theorem connected_induce_after_spokes [Fintype V]
     let lift : K →g G :=
       { toFun := fun v => left v (hLeft v)
         map_rel' := fun h => h }
-    obtain ⟨v, hReach⟩ := connected_iff_root.mp hK
-    apply connected_iff_root.mpr
+    obtain ⟨v, hReach⟩ := K.connected_iff_exists_forall_reachable.mp hK
+    apply G.connected_iff_exists_forall_reachable.mpr
     refine ⟨lift v, ?_⟩
     rintro ⟨w | i, hw⟩
     · exact (hReach w).map lift
