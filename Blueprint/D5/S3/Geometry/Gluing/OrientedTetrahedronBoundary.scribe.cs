@@ -44,6 +44,25 @@ internal sealed class OrientedTetrahedronBoundaryDocument : IScribeDocumentDefin
                 "The radial parameter is the weight of vertex zero. The angular parameter divides " +
                 "the remaining weight between the two other vertices in their original order.",
                 DescribeRole.Theorem),
+            Node("row-motion", "chartedPinchRowHomotopy", "Simultaneous transverse rescaling",
+                "All face compressions can rescale their rows at once. The resulting homotopy " +
+                "starts at the compressed charted pinch and fixes the full square boundary.",
+                DescribeRole.Definition),
+            Node("straightened-class", "straightenedPinch_class", "Class of the explicit representative",
+                "The original charted pinch and the representative with row-scaled outer compressions " +
+                "have equal boundary-relative classes.",
+                DescribeRole.Theorem),
+            Node("attachment-straightening", "attachmentStraightening", "Straightening the actual attachment",
+                "After retaining the surviving faces, the actual attaching map deforms to the same " +
+                "representative while fixing the full square boundary.",
+                DescribeRole.Definition),
+            Node("half-fan-rectangles", "straightenedPinch_apply_halfFan", "Rectangles in the outer half-fans",
+                "The representative is the corresponding face loop compressed to [1/4, 1/2] squared " +
+                "in each half-fan parameter square.",
+                DescribeRole.Theorem),
+            Node("opposite-rectangle", "straightenedPinch_apply_opposite", "Rectangle on the opposite patch",
+                "The same representative is the compressed reference face loop on the positive opposite patch.",
+                DescribeRole.Theorem),
             Node("outer-orientation", "fan_orientation", "Orientation in deletion order",
                 "The signed areas in the parameter triangle have signs negative, positive and negative " +
                 "on the three outer faces, compared with their ordered barycentric coordinates. " +

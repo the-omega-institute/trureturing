@@ -100,7 +100,67 @@ Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chart_fanPatc
 
 The radial parameter is the weight of vertex zero. The angular parameter divides the remaining weight between the two other vertices in their original order.
 
-**Theorem 1.9 (Orientation in deletion order).**
+**Definition 1.9 (Simultaneous transverse rescaling).**
+
+Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chartedPinchRowHomotopy`
+
+*Formalization.* `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chartedPinchRowHomotopy` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+All face compressions can rescale their rows at once. The resulting homotopy starts at the compressed charted pinch and fixes the full square boundary.
+
+**Theorem 1.10 (Class of the explicit representative).**
+
+Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_class`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_class` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The original charted pinch and the representative with row-scaled outer compressions have equal boundary-relative classes.
+
+**Definition 1.11 (Straightening the actual attachment).**
+
+Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.attachmentStraightening`
+
+*Formalization.* `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.attachmentStraightening` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+After retaining the surviving faces, the actual attaching map deforms to the same representative while fixing the full square boundary.
+
+**Theorem 1.12 (Rectangles in the outer half-fans).**
+
+Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_apply_halfFan`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_apply_halfFan` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The representative is the corresponding face loop compressed to [1/4, 1/2] squared in each half-fan parameter square.
+
+**Theorem 1.13 (Rectangle on the opposite patch).**
+
+Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_apply_opposite`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_apply_opposite` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The same representative is the compressed reference face loop on the positive opposite patch.
+
+**Theorem 1.14 (Orientation in deletion order).**
 
 Lean statement: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.fan_orientation`
 
@@ -114,13 +174,18 @@ The signed areas in the parameter triangle have signs negative, positive and neg
 
 ## References
 
+- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.attachmentStraightening`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chart`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chart_base`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chart_fanPatch`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chart_oppositePatch`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chartedPinch`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chartedPinchCompression`
+- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.chartedPinchRowHomotopy`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.compressedPinch_apply_face`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.fan_orientation`
 - Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.oppositeAttachmentHomotopy`
+- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_apply_halfFan`
+- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_apply_opposite`
+- Truth anchor: `D5/S3/Geometry/Gluing/OrientedTetrahedronBoundary.straightenedPinch_class`
 - Dependency: [D5/S3/Geometry/Gluing/TetrahedronFacePinch](TetrahedronFacePinch.md)

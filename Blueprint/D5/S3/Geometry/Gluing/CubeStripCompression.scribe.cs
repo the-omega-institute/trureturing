@@ -30,6 +30,21 @@ internal sealed class CubeStripCompressionDocument : IScribeDocumentDefinition
                 "rectangle. Each intermediate width stays positive, and the homotopy fixes " +
                 "the entire square boundary.",
                 DescribeRole.Definition),
+            Node("row-rescaling", "rowScaledRectangleHomotopy",
+                "Continuous transverse rescaling",
+                "A continuous factor on each row changes the transverse coordinate. " +
+                "Interpolating with the unit factor preserves the value on the square boundary.",
+                DescribeRole.Definition),
+            Node("triangular-comparison", "rowScaledRectangle_apply_triangular",
+                "Straightening triangular coordinates",
+                "For the coordinate map sending (r, v) to (r, r v), reciprocal row scaling " +
+                "makes the endpoint an exact rectangle in (r, v), including the basepoint region.",
+                DescribeRole.Theorem),
+            Node("disjoint-motions", "disjointMotion",
+                "Simultaneous motion on disjoint supports",
+                "When at most one piece takes a non-basepoint value at each time and point, " +
+                "the moving square maps combine into one homotopy fixing the entire boundary.",
+                DescribeRole.Definition),
             Node("strip-classes", "stripSubdivision_class", "Classes of dyadic strip maps",
                 "Each subdivision splits the current square into its left and right half-cubes. " +
                 "An empty strip contributes the identity. Each patch contributes its original " +
