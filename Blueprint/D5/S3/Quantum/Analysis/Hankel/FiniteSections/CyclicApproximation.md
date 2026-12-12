@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/FiniteSections/CyclicApproximatio
 
 *Commentary.*
 
-For a positive cell count and spacing at least one, the off-diagonal trace norm differs from the cell count times the phase mean by at most one plus pi times the first moment of the crossing norms. Wrapped rows cost at most the first moment. The finite Fourier transform gives regularly spaced phase samples, and Lipschitz continuity bounds the sampling error by pi times the same moment.
+For a positive cell count and spacing at least one, the off-diagonal trace norm differs from the cell count times the phase mean by at most (1 + π) times the first moment of the crossing norms. Wrapped rows cost at most the first moment. The finite Fourier transform gives regularly spaced phase samples, and Lipschitz continuity bounds the sampling error by pi times the same moment.
 
 ## References
 
