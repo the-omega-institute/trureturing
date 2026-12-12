@@ -259,4 +259,11 @@ theorem cauchy_corner_trace (a L R : ℝ) (ha : 0 < a) (hL : 0 ≤ L) (hR : 0 �
       rw [Real.sqrt_mul hρ, Real.sqrt_mul hρ, mul_mul_mul_comm, Real.mul_self_sqrt hρ,
         ← Real.sqrt_mul hlog, one_div]
 
+namespace LaplaceFactors
+
+export CauchyCornerTrace
+  (feature feature_measurable feature_sq feature_section feature_memLp corner_feature)
+
+end LaplaceFactors
+
 end D5.S3.Analytic.Fourier.CauchyCornerTrace
