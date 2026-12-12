@@ -215,46 +215,7 @@ private instance : DecidableRel petersen.Adj := fun _ _ =>
 def compatible (e f : Edge) : Prop :=
   ¬ petersen.Adj e.1 f.2 ∧ ¬ petersen.Adj f.1 e.2
 
-private instance (e f : Edge) : Decidable (compatible e f) :=
-  inferInstanceAs (Decidable (_ ∧ _))
-
-private def pairRank (p : Pair) : ℕ := ∑ i ∈ p.val, 2 ^ i.val
-private def edgeRank (e : Edge) : ℕ := 32 * pairRank e.1 + pairRank e.2
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
--- Kernel reduction checks that ranks distinguish the ten pairs on each sheet.
-private theorem edgeRank_injective : Function.Injective edgeRank := by
-  change ∀ e f : Edge, edgeRank e = edgeRank f → e = f
-  decide +kernel
-
 private def edges : Finset Edge := univ.filter (fun e => petersen.Adj e.1 e.2)
-
-/-- Select the least-ranked edge, then restrict to compatible edges of larger rank. -/
-private def matchingSets : ℕ → Finset Edge → Finset (Finset Edge)
-  | 0, _ => {∅}
-  | n + 1, E => E.biUnion fun e =>
-      (matchingSets n (E.filter fun f => edgeRank e < edgeRank f ∧ compatible e f)).image
-        (insert e)
-
-private theorem mem_matchingSets {M E : Finset Edge} {n : ℕ}
-    (h : M.card = n) (hsub : M ⊆ E)
-    (hcross : ∀ e ∈ M, ∀ f ∈ M, e ≠ f → compatible e f) :
-    M ∈ matchingSets n E := by
-  induction n generalizing M E with
-  | zero => simp [card_eq_zero.mp h, matchingSets]
-  | succ n ih =>
-    obtain ⟨e, he, hmin⟩ := exists_min_image M edgeRank
-      (card_pos.mp (by omega))
-    have hrest : M.erase e ⊆ E.filter (fun f => edgeRank e < edgeRank f ∧ compatible e f) := by
-      intro f hf
-      obtain ⟨hne, hfM⟩ := mem_erase.mp hf
-      refine mem_filter.mpr ⟨hsub hfM, ?_, hcross e he f hfM hne.symm⟩
-      exact lt_of_le_of_ne (hmin f hfM) (fun heq => hne (edgeRank_injective heq).symm)
-    have hm : (M.erase e).card = n := by rw [card_erase_of_mem he, h]; omega
-    have hi := ih hm hrest
-      (fun u hu v hv => hcross u (mem_of_mem_erase hu) v (mem_of_mem_erase hv))
-    exact mem_biUnion.mpr ⟨e, hsub he, mem_image.mpr ⟨M.erase e, hi, insert_erase he⟩⟩
 
 def sheetCommon (p q : Pair) : ℕ :=
   (univ.filter fun z => petersen.Adj p z ∧ petersen.Adj q z).card
@@ -272,26 +233,6 @@ private def matchingType (M : Finset Edge) : Prop :=
   (∀ e ∈ M, allFrom M (fun e f => edgeCommon e f = 1) e) ∨
     ((∀ e ∈ M, allFrom M (fun e f => edgeCommon e f % 2 = 0) e) ∧
       ∃ e ∈ M, allFrom M (fun e f => edgeCommon e f = 2) e)
-
-private instance (M : Finset Edge) : Decidable (matchingType M) := by
-  unfold matchingType
-  refine @instDecidableOr _ _ (@Finset.decidableDforallFinset _ M _ (fun _ _ => ?_)) ?_
-  · infer_instance
-  · refine @instDecidableAnd _ _ (@Finset.decidableDforallFinset _ M _ (fun _ _ => ?_))
-      (@Finset.decidableExistsAndFinset _ M _ (fun _ => ?_))
-    · infer_instance
-    · infer_instance
-
-private def fiveTable : Prop := ∀ M ∈ matchingSets 5 edges, matchingType M
-
-private instance : Decidable fiveTable := Finset.decidableDforallFinset
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
--- The finite checks range over compatible sets of the thirty Kneser edges.
-private theorem matching_table :
-    matchingSets 7 edges = ∅ ∧ fiveTable := by
-  decide +kernel
 
 private def pair (u v : Fin 5) (h : u ≠ v) : Pair :=
   ⟨{u, v}, by simp [h]⟩
@@ -828,7 +769,6 @@ private theorem matching_type_of_five {M : Finset Edge} (hM : M.card = 5)
       refine ⟨e, he, fun f hf hne => ?_⟩
       simpa only [relabel_edgeCommon] using (hcounts he hf hne).2 hep
 
-set_option maxRecDepth 10000 in
 /-- The contraction readout identifies each common quotient-neighbor count with the two
 common-neighbor counts on the Kneser sheets. This suffices to exclude five full fibers. -/
 private theorem no_five_matching_readout {a b : R} (hT : (steps a b).card = 4)
@@ -838,7 +778,7 @@ private theorem no_five_matching_readout {a b : R} (hT : (steps a b).card = 4)
     (hcross : ∀ x y, x ≠ y → compatible (edge x) (edge y))
     (hread : ∀ x y, x ≠ y → common (steps a b) x.val y.val = edgeCommon (edge x) (edge y)) :
     False := by
-  have hM := mem_matchingSets (by simpa using hA : (A.attach.map edge).card = 5)
+  have htype := matching_type_of_five (by simpa using hA : (A.attach.map edge).card = 5)
     (by
       intro e he
       obtain ⟨x, _, rfl⟩ := mem_map.mp he
@@ -850,7 +790,6 @@ private theorem no_five_matching_readout {a b : R} (hT : (steps a b).card = 4)
       exact hcross x y (fun eq => hne (congrArg edge eq)))
   have memA (x : (↑A : Type)) : edge x ∈ A.attach.map edge :=
     mem_map.mpr ⟨x, mem_attach _ _, rfl⟩
-  have htype : matchingType (A.attach.map edge) := matching_table.2 _ hM
   simp only [matchingType, allFrom] at htype
   rcases htype with ho | ⟨he, e, hmem, hh⟩
   · apply no_odd_clique hT hgen hA
