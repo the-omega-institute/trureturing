@@ -18,6 +18,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.LinearCombination
 
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
 
@@ -543,6 +544,212 @@ theorem unbounded_unique_tv_plateaus (bound : ℕ) :
   have e : knotPoly ds.1 ds.2=0 := pell_zero bound
   obtain ⟨x,hx⟩ := plateau_at_knot_strong ds.1 ds.2 hd hs hp hq e
   exact ⟨ds.1+ds.2+2,x,knotAmbient_ge bound,hx⟩
+
+/-- The supporting cubic vanishes at exactly the three exposed rows. -/
+theorem urn_supporting_exact (n k j : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
+    (hsl : (k:ℚ)-2≤(n:ℚ)-k) :
+    eval (slope n k) (offset n k) (scaled n j) = 0 ↔
+      j=0 ∨ j+1=k ∨ j=k := by
+  have hnq : (3:ℚ)≤n := by exact_mod_cast hn
+  have hkq : (2:ℚ)<k := by exact_mod_cast hk
+  have hp : 0<(n:ℚ)-k := sub_pos.mpr (by exact_mod_cast hs)
+  have hp' : 0<(n:ℚ)-k+1 := by linarith
+  have hs0 : 0<slope n k := by have h := (slope_pos_bounds n k hkq hp hsl).1; linarith
+  have hn0 : 0<(n:ℚ) := by linarith
+  have hn1 : 0<(n:ℚ)-1 := by linarith
+  have hn2 : 0<(n:ℚ)-2 := by linarith
+  have hnc : 0<c₃ n := by unfold c₃; positivity
+  have ee := supporting_factor (n:ℚ) (k:ℚ) (j:ℚ) hp.ne' hp'.ne'
+  have hh : eval (slope n k) (offset n k) (scaled n j) =
+      -((1-offset n k)*(raw n j).p₁+(1-slope n k)*(raw n j).p₂+(raw n j).p₃)/
+      (slope n k*c₃ n) := by
+    unfold eval scaled
+    dsimp only
+    field_simp
+    ring
+  constructor
+  · intro h
+    rw [hh,ee] at h
+    have hz : (j:ℚ)*((j:ℚ)-k)*((j:ℚ)-k+1)=0 := by
+      simp only [div_eq_zero_iff,mul_eq_zero, neg_eq_zero,
+        hs0.ne',hnc.ne', hp.ne',hp'.ne',hn1.ne',hn2.ne',show (6:ℚ)≠0 by decide,or_false] at h ⊢
+      exact h
+    rcases mul_eq_zero.mp hz with h|h
+    · rcases mul_eq_zero.mp h with h|h
+      · left; exact_mod_cast h
+      · right; right
+        exact_mod_cast sub_eq_zero.mp h
+    · right; left
+      have ht : (j:ℚ)+1=k := by linarith
+      exact_mod_cast ht
+  · exact (urn_supporting n k j hn hk hs hsl).2
+
+open scoped BigOperators in
+def urnWeighted (n : ℕ) (w : ℕ → ℚ) : Count3 :=
+  let J := Finset.range (n+1)
+  ⟨∑ j ∈ J, w j*(scaled n j).p₀, ∑ j ∈ J, w j*(scaled n j).p₁,
+   ∑ j ∈ J, w j*(scaled n j).p₂, ∑ j ∈ J, w j*(scaled n j).p₃⟩
+
+open scoped BigOperators in
+theorem eval_urnWeighted (n : ℕ) (S B : ℚ) (w : ℕ → ℚ) :
+    eval S B (urnWeighted n w) = ∑ j ∈ Finset.range (n+1), w j*eval S B (scaled n j) := by
+  unfold eval urnWeighted
+  dsimp only
+  simp only [Finset.mul_sum, ←Finset.sum_add_distrib, ←Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  ring
+
+/-- Every ambient mixture touching the exposed face uses only its three
+physical occupancy counts; no hidden positive weights can cancel. -/
+theorem exposed_weights_iff (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
+    (hsl : (k:ℚ)-2≤(n:ℚ)-k) (w : ℕ → ℚ) (hw : ∀ j≤n, 0≤w j) :
+    eval (slope n k) (offset n k) (urnWeighted n w) = 0 ↔
+      ∀ j≤n, ¬(j=0 ∨ j+1=k ∨ j=k) → w j=0 := by
+  rw [eval_urnWeighted]
+  have hnp (j : ℕ) (hj : j∈Finset.range (n+1)) :
+      w j*eval (slope n k) (offset n k) (scaled n j)≤0 := by
+    exact mul_nonpos_of_nonneg_of_nonpos (hw j (by have z := Finset.mem_range.mp hj; omega))
+      (urn_supporting n k j hn hk hs hsl).1
+  rw [Finset.sum_eq_zero_iff_of_nonpos hnp]
+  constructor
+  · intro h j hj hnotsup
+    have he := h j (Finset.mem_range.mpr (by omega))
+    rcases mul_eq_zero.mp he with hzero|hval
+    · exact hzero
+    · exact False.elim (hnotsup ((urn_supporting_exact n k j hn hk hs hsl).mp hval))
+  · intro h j hj
+    by_cases hm : j=0 ∨ j+1=k ∨ j=k
+    · rw [(urn_supporting_exact n k j hn hk hs hsl).mpr hm, mul_zero]
+    · rw [h j (by have z := Finset.mem_range.mp hj; omega) hm,zero_mul]
+
+/-- Exact determinant: the zero row and the two adjacent positive counts
+are affinely independent in the two coordinates measured by the TV dual. -/
+theorem exposed_minor_raw (n k : ℚ) :
+    (raw n (k-1)).p₁ * (c₃ n-(raw n k).p₀) -
+      (raw n k).p₁ * (c₃ n-(raw n (k-1)).p₀) =
+      k*(k-1)*(n-k)*(n-2)*(3*n-k-1)/12 := by
+  unfold raw c₂ c₃
+  dsimp
+  ring
+
+theorem exposed_minor_pos (n k : ℚ) (hn : 3≤n) (hk : 2<k) (hk' : k<n) :
+    (scaled n (k-1)).p₁ * (1-(scaled n k).p₀) -
+      (scaled n k).p₁ * (1-(scaled n (k-1)).p₀) > 0 := by
+  have hn0 : 0<n := by linarith
+  have hn1 : 0<n-1 := by linarith
+  have hn2 : 0<n-2 := by linarith
+  have hnC : 0<c₃ n := by unfold c₃; positivity
+  have hk0 : 0<k := by linarith
+  have hk1 : 0<k-1 := by linarith
+  have hd : 0<n-k := by linarith
+  have hf : 0<3*n-k-1 := by linarith
+  have e := exposed_minor_raw n k
+  have h :
+      (scaled n (k-1)).p₁ * (1-(scaled n k).p₀) -
+        (scaled n k).p₁ * (1-(scaled n (k-1)).p₀) =
+        (k*(k-1)*(n-k)*(n-2)*(3*n-k-1)/12)/(c₃ n)^2 := by
+    unfold scaled
+    dsimp only
+    field_simp [hnC.ne']
+    nlinarith only [e]
+  rw [h]
+  positivity
+
+open scoped BigOperators in
+theorem exposed_sum (n k : ℕ) (hk : 2<k) (hkn : k≤n)
+    (w f : ℕ → ℚ) (hw : ∀ j≤n, ¬(j=0 ∨ j+1=k ∨ j=k) → w j=0) :
+    (∑ j ∈ Finset.range (n+1), w j*f j) =
+      w 0*f 0+w (k-1)*f (k-1)+w k*f k := by
+  let K : Finset ℕ := {0,k-1,k}
+  have hsub : K⊆Finset.range (n+1) := by
+    intro a ha
+    simp only [K,Finset.mem_insert,Finset.mem_singleton] at ha
+    apply Finset.mem_range.mpr
+    rcases ha with (rfl|rfl|rfl) <;> omega
+  have he := Finset.sum_subset (f := fun j => w j*f j) hsub (fun j hj hjn => by
+    have hnr : ¬(j=0 ∨ j+1=k ∨ j=k) := by
+      intro h
+      apply hjn
+      simp only [K,Finset.mem_insert,Finset.mem_singleton]
+      rcases h with (rfl|h|rfl)
+      · exact Or.inl rfl
+      · exact Or.inr (Or.inl (by omega))
+      · exact Or.inr (Or.inr rfl)
+    have hj' := Finset.mem_range.mp hj
+    rw [hw j (by omega) hnr,zero_mul])
+  rw [←he]
+  have h0 : 0≠k-1 := by omega
+  have h1 : 0≠k := by omega
+  have h2 : k-1≠k := by omega
+  simp [K,h0,h1,h2,add_assoc]
+
+open scoped BigOperators in
+/-- A normalized finite mixture on the exposed face is identifiable from
+its actual observed law, not merely up to some choice of ambient weights. -/
+theorem exposed_mixture_identifiable (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
+    (hsl : (k:ℚ)-2≤(n:ℚ)-k) (w v : ℕ → ℚ)
+    (hw : ∀ j≤n, 0≤w j) (hv : ∀ j≤n, 0≤v j)
+    (mw : (∑ j ∈ Finset.range (n+1), w j)=1)
+    (mv : (∑ j ∈ Finset.range (n+1), v j)=1)
+    (hwface : eval (slope n k) (offset n k) (urnWeighted n w)=0)
+    (same : urnWeighted n w=urnWeighted n v) :
+    ∀ j≤n, w j=v j := by
+  have sw := (exposed_weights_iff n k hn hk hs hsl w hw).mp hwface
+  have sv := (exposed_weights_iff n k hn hk hs hsl v hv).mp (same ▸ hwface)
+  have qw := exposed_sum n k hk hs.le w (fun _ => 1) sw
+  have qv := exposed_sum n k hk hs.le v (fun _ => 1) sv
+  simp only [mul_one,mw,mv] at qw qv
+  have hq : (3:ℚ)≤n := by exact_mod_cast hn
+  have hn0 : 0<(n:ℚ) := by linarith
+  have hn1 : 0<(n:ℚ)-1 := by linarith
+  have hn2 : 0<(n:ℚ)-2 := by linarith
+  have hC : 0<c₃ n := by unfold c₃; positivity
+  have hz : scaled (n:ℚ) 0 = ⟨1,0,0,0⟩ := zero_urn _ hC.ne'
+  let q := scaled (n:ℚ) ((k-1:ℕ):ℚ)
+  let r := scaled (n:ℚ) (k:ℚ)
+  have h₀ := congrArg Count3.p₀ same
+  have h₁ := congrArg Count3.p₁ same
+  change (∑ j ∈ Finset.range (n+1), w j*(scaled n j).p₀) =
+    (∑ j ∈ Finset.range (n+1), v j*(scaled n j).p₀) at h₀
+  change (∑ j ∈ Finset.range (n+1), w j*(scaled n j).p₁) =
+    (∑ j ∈ Finset.range (n+1), v j*(scaled n j).p₁) at h₁
+  rw [exposed_sum n k hk hs.le w _ sw,exposed_sum n k hk hs.le v _ sv] at h₀ h₁
+  simp only [Nat.cast_zero,hz,mul_one,mul_zero,zero_add] at h₀ h₁
+  change w 0+w (k-1)*q.p₀+w k*r.p₀=v 0+v (k-1)*q.p₀+v k*r.p₀ at h₀
+  change w (k-1)*q.p₁+w k*r.p₁=v (k-1)*q.p₁+v k*r.p₁ at h₁
+  let A := w (k-1)-v (k-1)
+  let B := w k-v k
+  have e₀ : A*(1-q.p₀)+B*(1-r.p₀)=0 := by dsimp [A,B]; nlinarith only [h₀,qw,qv]
+  have e₁ : A*q.p₁+B*r.p₁=0 := by dsimp [A,B]; linarith only [h₁]
+  let D := q.p₁*(1-r.p₀)-r.p₁*(1-q.p₀)
+  have Dpos : 0<D := by
+    have hh := exposed_minor_pos (n:ℚ) (k:ℚ) hq
+      (by exact_mod_cast hk) (by exact_mod_cast hs)
+    dsimp [D,q,r]
+    rw [Nat.cast_sub (by omega : 1≤k),Nat.cast_one]
+    exact hh
+  have eA : A*D=0 := by
+    dsimp [D]
+    linear_combination (1-r.p₀)*e₁-r.p₁*e₀
+  have eB : B*D=0 := by
+    dsimp [D]
+    linear_combination q.p₁*e₀-(1-q.p₀)*e₁
+  have eqa : w (k-1)=v (k-1) := sub_eq_zero.mp ((mul_eq_zero.mp eA).resolve_right Dpos.ne')
+  have eqb : w k=v k := sub_eq_zero.mp ((mul_eq_zero.mp eB).resolve_right Dpos.ne')
+  have eqz : w 0=v 0 := by linarith
+  intro j hj
+  by_cases hj' : j=0 ∨ j+1=k ∨ j=k
+  · rcases hj' with (rfl|h|rfl)
+    · exact eqz
+    · have e : j=k-1 := by omega
+      rw [e]; exact eqa
+    · exact eqb
+  · rw [sw j hj hj',sv j hj hj']
+
+#print axioms exposed_mixture_identifiable
+
+#print axioms exposed_weights_iff
+#print axioms exposed_minor_pos
 
 #print axioms unbounded_unique_tv_plateaus
 #print axioms literal_scaled
