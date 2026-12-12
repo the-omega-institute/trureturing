@@ -11,6 +11,7 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
+from omega_command import ENV_IN_DIRECTORY
 from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
@@ -22,7 +23,7 @@ SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scri
           ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",
           ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
-          ".github/scripts/omega-consumer.py",
+          ".github/scripts/omega-consumer.py", ".github/scripts/omega_command.py",
           ".github/scripts/omega-audit-results.py"}
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
 RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
@@ -196,7 +197,7 @@ def select(graph, consumers, paths, *, omega_modules=()):
 def classify_manifest(manifest, flags=()):
     result = subprocess.run(
         ["mise", "-C", str(ROOT / "Meta/ci-path-selection"), "exec",
-         "http:trureturing-ci-detect", "http:chrono-ci", "--", "/usr/bin/env", "-C", str(ROOT),
+         "http:trureturing-ci-detect", "http:chrono-ci", "--", *ENV_IN_DIRECTORY, str(ROOT),
          "trureturing-ci-detect", "--omega-activation", *flags],
         input=manifest, stdout=subprocess.PIPE, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
     )
@@ -393,7 +394,7 @@ def main():
             subprocess.run(
                 ["mise", "-C", str(ROOT / "Meta/omegamath-verifier"), "exec",
                  "http:trureturing-omega-release", "http:chrono-distribution", "--",
-                 "/usr/bin/env", "-C", str(ROOT), "trureturing-omega-release"],
+                 *ENV_IN_DIRECTORY, str(ROOT), "trureturing-omega-release"],
                 cwd=ROOT, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
             )
         if scope["consumers"] and adapter is None:
