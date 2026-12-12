@@ -1,0 +1,64 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S1.Words.ReturnWords;
+
+internal sealed class CassaigneFiveBoundDocument : IScribeDocumentDefinition
+{
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Automata/cassaigne2008extremal");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Three flank labels and predecessor survival force a fivefold return gap.",
+        H("The fivefold return-gap bound"),
+        Blocks(
+            Paragraph(Text(
+                "For a one-sided word, the minimum gap is the least positive distance between starts of equal length-n factors. The maximum gap is taken over consecutive occurrences of a length-n factor and then over all factors. Uniform recurrence means that at each length some finite window size suffices to contain every factor of that length. UR denotes uniform recurrence and EP denotes eventual periodicity. The gap and recurrence functions are written for the displayed word u.")),
+            Describe.Lean(
+                DescribeId.Create("cassaigne-unbounded-five-return-gaps"),
+                DeclarationHandle.Create("D5/S1/Words/ReturnWords/CassaigneFiveBound.unbounded_five_mul_minGap_le_maxGap"),
+                H("Five minimum gaps at unbounded lengths"),
+                StatementSource.FromAuthor(Disp(ForWords(Seq(
+                    Call("Finite", Q("A")), Sp, Land, Sp, Call("UR", Q("u")), Sp, Land, Sp,
+                    Neg, Call("EP", Q("u")), Sp, Implies, Sp,
+                    All(Q("N"), Q("Nat"), Seq(
+                        Exists, Sp, Q("n"), Comma, Sp, Q("N"), Sp, Leq, Sp, Q("n"), Sp,
+                        Land, Sp, D(0), Sp, Lt, Sp, Q("n"), Sp, Land, Sp,
+                        D(5), Sp, Cdot, Sp, Call("m", Q("n")), Sp, Leq, Sp,
+                        Call("M", Seq(Q("n"), Sp, Plus, Sp, D(2))))))))),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "For every finite alphabet and every uniformly recurrent word that is not eventually periodic, each threshold has a positive length at or beyond it where the maximum gap at length n + 2 is at least five times the minimum gap at length n. A common continuation admits two distinct preceding letters and has arbitrarily long right-special prefixes. If the strict opposite gap bound held throughout a tail, the first three positive visits to each of ten successive special prefixes would contain two ordinary flanks and one exceptional flank. Each step deletes the exceptional visit. The surviving starts give the merger rows, the lower bound for the skipped third gap, and the consecutive predecessor bounds. For the deletion pattern 212, the same physical predecessor and copy survive both of the last two transitions. The finite obstruction excludes the resulting nine-step rows."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cassaigne-five-source-product"),
+                DeclarationHandle.Create("D5/S1/Words/ReturnWords/CassaigneFiveBound.five_le_source_product"),
+                H("The finite-invariant product is at least five"),
+                StatementSource.FromAuthor(Disp(ForWords(Seq(
+                    Call("Finite", Q("A")), Sp, Land, Sp,
+                    Call("indStar", Q("u")), Sp, Lt, Sp, Infty, Sp, Land, Sp,
+                    Call("rhoStar", Q("u")), Sp, Lt, Sp, Infty, Sp, Implies, Sp,
+                    D(5), Sp, Leq, Sp, InvariantExcess("indStar"), Sp, Cdot, Sp,
+                    InvariantExcess("rhoStar"))))),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "For every one-sided word over a finite alphabet with both asymptotic invariants finite, the product of the two invariants after subtracting one from each is at least five. The asymptotic index uses the least positive period of each actual block, and the recurrence quotient uses the least covering window length. Finiteness of the recurrence quotient gives uniform recurrence. Finiteness of the asymptotic index excludes eventual periodicity. Least-distance repetitions bound the index from below, and longest return gaps determine the recurrence function. The repeat and recurrence estimates use the same arbitrarily large factor length. A positive error absorbs the shift by two and the one-sided recurrence correction before tending to zero. This gives a lower bound for the infimum in Cassaigne's 2008 Open Problem 1. The exact infimum and its attainment remain open."))),
+                DescribeRole.Theorem))));
+
+    private static Formula ForWords(Formula body) =>
+        All(Q("A"), Q("Type"), All(Q("u"), Seq(Q("Nat"), Sp, Rightarrow, Sp, Q("A")), body));
+
+    private static Formula InvariantExcess(string invariant) =>
+        Parenthesized(Seq(Call("toReal", Call(invariant, Q("u"))), Sp, Minus, Sp, D(1)));
+
+    private static Formula Q(string name) => Seq(Operatorname, Grp(F.Id(name)));
+
+    private static Formula Call(string name, params Formula[] arguments) =>
+        new Formula.Apply(Q(name), [.. arguments]);
+
+    private static Formula Parenthesized(Formula body) => Seq(Open, body, Close);
+
+    private static Formula All(Formula variable, Formula type, Formula body) =>
+        Seq(Forall, Sp, variable, Colon, Sp, type, Comma, Sp, body);
+}
