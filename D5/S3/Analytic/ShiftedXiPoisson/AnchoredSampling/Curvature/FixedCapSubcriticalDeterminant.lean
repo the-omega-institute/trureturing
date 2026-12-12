@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapAnchorRadial.fixed_cap_anchor_global_infimum; instance=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapSubcriticalDeterminant.clearedEntries_pos
    digest: Exact determinant positivity for a subcritical cap and separated depths. -/
 
 import Mathlib.Tactic
@@ -36,12 +36,12 @@ def mul (a b : RootCoefficient) : RootCoefficient :=
    a.constant*b.linear + a.linear*b.constant - 1824*cubic - 73632*quartic,
    a.constant*b.quadratic + a.linear*b.linear + a.quadratic*b.constant + 53*cubic + 985*quartic⟩
 
-@[simp] theorem value_add (a b : RootCoefficient) (root : ℝ) :
+@[simp] private theorem value_add (a b : RootCoefficient) (root : ℝ) :
     (add a b).value root = a.value root + b.value root := by
   simp [add, value]
   ring
 
-@[simp] theorem value_neg (a : RootCoefficient) (root : ℝ) :
+@[simp] private theorem value_neg (a : RootCoefficient) (root : ℝ) :
     (neg a).value root = -a.value root := by
   simp [neg, value]
   ring
@@ -82,9 +82,9 @@ private theorem Term.value_mul (a b : Term) {root r s w : ℝ}
 def value (table : List Term) (root r s w : ℝ) : ℝ :=
   (table.map fun term => term.value root r s w).sum
 
-@[simp] theorem value_nil (root r s w : ℝ) : value [] root r s w = 0 := rfl
+@[simp] private theorem value_nil (root r s w : ℝ) : value [] root r s w = 0 := rfl
 
-@[simp] theorem value_cons (term : Term) (terms : List Term) (root r s w : ℝ) :
+@[simp] private theorem value_cons (term : Term) (terms : List Term) (root r s w : ℝ) :
     value (term :: terms) root r s w = term.value root r s w + value terms root r s w := rfl
 
 private def key (term : Term) : ℕ :=
@@ -205,33 +205,33 @@ instance : Pow SparsePolynomial ℕ := ⟨pow⟩
 def value (p : SparsePolynomial) (root r s w : ℝ) : ℝ :=
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapSubcriticalDeterminant.value p.terms root r s w
 
-@[simp] theorem value_ofNat (n : ℕ) (root r s w : ℝ) :
+@[simp] private theorem value_ofNat (n : ℕ) (root r s w : ℝ) :
     (OfNat.ofNat n : SparsePolynomial).value root r s w = n := by
   change D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapSubcriticalDeterminant.value [⟨0,0,0,⟨(n : ℤ),0,0⟩⟩] root r s w = _
   simp [Term.value, RootCoefficient.value]
 
-@[simp] theorem root_value (z r s w : ℝ) : root.value z r s w = z := by
+@[simp] private theorem root_value (z r s w : ℝ) : root.value z r s w = z := by
   simp [root, value, Term.value, RootCoefficient.value]
 
-@[simp] theorem first_value (z r s w : ℝ) : first.value z r s w = r := by
+@[simp] private theorem first_value (z r s w : ℝ) : first.value z r s w = r := by
   simp [first, value, Term.value, RootCoefficient.value]
 
-@[simp] theorem second_value (z r s w : ℝ) : second.value z r s w = s := by
+@[simp] private theorem second_value (z r s w : ℝ) : second.value z r s w = s := by
   simp [second, value, Term.value, RootCoefficient.value]
 
-@[simp] theorem third_value (z r s w : ℝ) : third.value z r s w = w := by
+@[simp] private theorem third_value (z r s w : ℝ) : third.value z r s w = w := by
   simp [third, value, Term.value, RootCoefficient.value]
 
-@[simp] theorem add_value (a b : SparsePolynomial) (z r s w : ℝ) :
+@[simp] private theorem add_value (a b : SparsePolynomial) (z r s w : ℝ) :
     (a + b).value z r s w = a.value z r s w + b.value z r s w :=
   value_add a.terms b.terms z r s w
 
-@[simp] theorem mul_value (a b : SparsePolynomial) {z r s w : ℝ}
+@[simp] private theorem mul_value (a b : SparsePolynomial) {z r s w : ℝ}
     (hz : z^3 = 53*z^2 - 1824*z + 23040) :
     (a * b).value z r s w = a.value z r s w * b.value z r s w :=
   value_mul a.terms b.terms hz
 
-@[simp] theorem neg_value (a : SparsePolynomial) (z r s w : ℝ) :
+@[simp] private theorem neg_value (a : SparsePolynomial) (z r s w : ℝ) :
     (-a).value z r s w = -a.value z r s w := by
   rcases a with ⟨a⟩
   change D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapSubcriticalDeterminant.value
@@ -242,12 +242,12 @@ def value (p : SparsePolynomial) (root r s w : ℝ) : ℝ :=
   | cons head tail ih =>
     simp [ih, Term.value, add_comm]
 
-@[simp] theorem sub_value (a b : SparsePolynomial) (z r s w : ℝ) :
+@[simp] private theorem sub_value (a b : SparsePolynomial) (z r s w : ℝ) :
     (a - b).value z r s w = a.value z r s w - b.value z r s w := by
   change (a + -b).value z r s w = _
   rw [add_value, neg_value, sub_eq_add_neg]
 
-@[simp] theorem pow_value (a : SparsePolynomial) (n : ℕ) {z r s w : ℝ}
+@[simp] private theorem pow_value (a : SparsePolynomial) (n : ℕ) {z r s w : ℝ}
     (hz : z^3 = 53*z^2 - 1824*z + 23040) :
     (a ^ n).value z r s w = a.value z r s w ^ n := by
   induction n with
