@@ -845,4 +845,7 @@ theorem attachment_class
   exact (attachmentBands_class i order).trans
     (TetrahedronFacePinch.fourFaceStrips_class i order fanLower fanUpper fan_lt)
 
+#print axioms attachmentBandHomotopy
+#print axioms attachment_class
+
 end D5.S3.Geometry.OrientedTetrahedronBoundary

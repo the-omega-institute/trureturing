@@ -470,4 +470,14 @@ theorem mem_opposite_or_halfFan (i : Tetrahedron K)
         · change (w 1 : ℝ) / r < (fanUpper 1 : ℝ)
           simpa [fanUpper, fraction] using hh
 
+#print axioms oppositeAttachmentHomotopy
+#print axioms chartedPinchCompression
+#print axioms compressedPinch_apply_face
+#print axioms chartedPinchRowHomotopy
+#print axioms rowScaledPinch_apply_halfFan
+#print axioms straightenedPinch_class
+#print axioms straightenedPinch_apply_halfFan
+#print axioms straightenedPinch_apply_opposite
+#print axioms attachmentStraightening
+
 end D5.S3.Geometry.OrientedTetrahedronBoundary

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Topology.Homotopy.HomotopyGroup]
    utility: none
-   digest: An explicit based chart and oriented face patches for the ordered tetrahedron boundary. -/
+   digest: The based chart and oriented face patches of the ordered tetrahedron boundary. -/
 import D5.S3.Geometry.Gluing.TetrahedronFacePinch
 
 /-! The inner barycentric triangle covers the face opposite vertex zero.
@@ -797,19 +797,8 @@ theorem oppositePatch_signedArea (u : I^(Fin 2)) (r s : I) :
 #print axioms chart
 #print axioms chart_base
 #print axioms chart_oppositePatch
-#print axioms oppositeAttachmentHomotopy
-#print axioms chartedPinchCompression
-#print axioms compressedPinch_apply_face
 #print axioms chart_fanPatch
 #print axioms fan_orientation
-#print axioms chartedPinchRowHomotopy
-#print axioms rowScaledPinch_apply_halfFan
-#print axioms straightenedPinch_class
-#print axioms straightenedPinch_apply_halfFan
-#print axioms straightenedPinch_apply_opposite
-#print axioms attachmentStraightening
-#print axioms attachmentBandHomotopy
-#print axioms attachment_class
 #print axioms halfFanPatch_signedArea
 #print axioms oppositePatch_signedArea
 
