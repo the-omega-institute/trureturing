@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - registered-filemap-profiles
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'registered-filemap-profiles' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,129 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  registered-filemap-profiles:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'registered-filemap-profiles' && github.ref == 'refs/heads/integration-ci-filemap-registered-df82c9353c-88115827-tests'
+    runs-on: macos-26
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'df82c9353c8151d2eba67a20a4558bcfa5e21e39'
+          fetch-depth: 10
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Provide the command budget timer
+        run: command -v gtimeout || brew install coreutils
+      - name: Measure both FILEMAP commands at the baseline and each individual issued profile
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          set -eu
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+          export MISE_CEILING_PATHS="$(dirname "$GITHUB_WORKSPACE")"
+          export SCRIBE_DOTNET="$(command -v dotnet)"
+          python3 - <<'PY'
+          """Run both original FILEMAP entry points on each actual, pinned commit in order."""
+          import hashlib
+          import json
+          import os
+          import platform
+          import subprocess
+          from pathlib import Path
+
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+
+          def run(rows):
+              assert platform.system() == "Darwin" and platform.machine() == "arm64"
+              out = Path(os.environ["RUNNER_TEMP"]) / "filemap-original"
+              out.mkdir()
+              previous = None
+              for row in rows:
+                  component, head, parent, tree, patterns, paths = row
+                  git("checkout", "--detach", head)
+                  assert git("rev-parse", "HEAD", "HEAD^", "HEAD^{tree}").splitlines() == [head, parent, tree]
+                  assert not Path("tools").exists() and not Path("Meta/tools-release.json").exists()
+                  assert not git("status", "--porcelain")
+                  assert git("diff", "--name-only", parent, head).splitlines() == paths
+                  git("update-ref", "refs/remotes/origin/dev", parent)
+                  dest = out / str(component)
+                  dest.mkdir()
+                  controls=[]
+                  if component in ("caller","registration","rollback","restored"):
+                      for args in ([],["FORCE=1"]):
+                          call=subprocess.run(["make","--no-print-directory","-n","clean-lanes",*args],check=True,capture_output=True)
+                          assert b"-C tools" not in call.stdout and b"Meta/clean-lanes" in call.stdout
+                          assert b"chrono-worktree" in call.stdout and b"--legacy" in call.stdout and b"--force" in call.stdout
+                          (dest/("force.txt" if args else "preview.txt")).write_bytes(call.stdout)
+                  if component in ('admission-gate-authority','admission-cli-root-sources'):
+                      controls.append(('gate',["mise","-C","Meta/current-admission","exec","http:trureturing-admission","--","/usr/bin/env","-C",os.getcwd(),"trureturing-admission","gate-authority","--check"],{},'GATE_AUTHORITY_CHECK roots=6'))
+                  if component=='capability-lock-retirement':
+                      for choice in ['capability-proof','banned-api-proof']:
+                          controls.append((choice,['make','compile-proof','PROOF='+choice],{},'EXPECTED_DIAGNOSTIC '))
+                  if component=='scoped-report-wrapper-retirement':
+                      targets='D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena'
+                      for mode,extra in [('normal',{}),('protected',{'STRATALINT_REPORT_FACT_SELECTION':'current'}),('explicit-driver',{'STRATALINT_REPORT_FACT_SELECTION':'current','STRATALINT_SCOPED_REPORT_DRIVER':'selected'})]:
+                          controls.append((mode,['make','-n','lean-report-scoped','LEAN_TARGETS='+targets],extra,'mise -C Meta/scoped-report-workspace'))
+                  for name,args,env,match in controls:
+                      called=subprocess.run(args,env=os.environ|env,capture_output=True,timeout=1200)
+                      for stream in ('stdout','stderr'):
+                          (dest/('caller-'+name+'.'+stream)).write_bytes(getattr(called,stream))
+                      assert called.returncode==0 and match in called.stdout.decode(),(name,called.returncode,called.stderr[-500:])
+                      if name in ('normal','protected','explicit-driver'):
+                          assert not any(l.lstrip().startswith(b'tools/scripts/report/lean-report-scoped.sh --targets ') for l in called.stdout.splitlines())
+                  results = {}
+                  findings = {}
+                  for name, argv in [("direct", ["make", "filemap-conform"]), ("registered", ["make", "ci-unit", "UNIT=filemap"])]:
+                      attempt = subprocess.run(argv, capture_output=True, timeout=3600)
+                      values = {"argv": argv, "exit": attempt.returncode}
+                      results[name] = values
+                      for stream in ("stdout", "stderr"):
+                          content = getattr(attempt, stream)
+                          (dest / (name + "." + stream)).write_bytes(content)
+                          values[stream] = hashlib.sha256(content).hexdigest()
+                      (dest / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+                      lines = (attempt.stdout + b"\n" + attempt.stderr).decode().splitlines()
+                      assert not any(line.startswith("INFRASTRUCTURE_FAILURE ") for line in lines), (component, name)
+                      findings[name] = {line for line in lines if line.startswith("FILEMAP-")}
+                      assert attempt.returncode == 2 and findings[name], (component, name, attempt.returncode)
+                  assert findings["direct"] == findings["registered"]
+                  actual = findings["direct"]
+                  prefix = "FILEMAP-PATTERN-EMPTY "
+                  expected = {prefix + p + ": non-run-local FILEMAP pattern matches no tracked repository path" for p in patterns}
+                  if previous is None:
+                      assert actual == expected, (len(actual), len(expected), sorted(actual ^ expected)[:3])
+                  elif component=="rollback":
+                      assert actual-previous==expected and not previous-actual
+                  else:
+                      assert not actual - previous and previous - actual == expected, (component, sorted(actual - previous)[:3], sorted((previous - actual) ^ expected)[:3])
+                  assert not git("status", "--porcelain")
+                  (dest / "confirmed.json").write_text(json.dumps(dict(head=head, parent=parent, tree=tree, count=len(actual)), indent=2))
+                  print(component, head, len(actual), flush=True)
+                  previous = actual
+
+          run([['operative', '2c2084f78b7627fd724aad5fea4d3e48b0b0fe06', '04ff43e3bc3b0e2793628654802cbfa8a9752de9', '0ee36d57fe8fef6b247ff9a3f73c7e00af98815e', ['tools/Makefile', 'tools/StrataLint.Cli/Admission/**/*.cs', 'tools/StrataLint.Cli/Commands/*.cs', 'tools/StrataLint.Cli/Commands/Ledger/**/*.cs', 'tools/StrataLint.Cli/Commands/Worktrees/**/*.cs', 'tools/StrataLint.Cli/Runtime/**/*.cs', 'tools/StrataLint.Cli/StrataLint.Cli.csproj', 'tools/StrataLint.Engine/Admission/**', 'tools/StrataLint.Engine/Coordinates/**', 'tools/StrataLint.Engine/Coverage/**', 'tools/StrataLint.Engine/Rules/Capacity/**', 'tools/StrataLint.Engine/Rules/RepositoryRules.RegManifest.cs', 'tools/StrataLint.Engine/Rules/RuleCatalog.Source.cs', 'tools/StrataLint.Engine/Runtime/**', 'tools/StrataLint.Engineering/*.cs', 'tools/StrataLint.Lean/**', 'tools/StrataLint.sln', 'tools/scripts/agent/*/**/*.py', 'tools/scripts/agent/integration-mirror.sh', 'tools/scripts/agent/land.sh', 'tools/scripts/agent/merge-gate.sh', 'tools/scripts/agent/oom-guard.sh', 'tools/scripts/agent/openproblem/briefgen/common.sh', 'tools/scripts/agent/openproblem/briefgen/stageb_prep.sh', 'tools/scripts/agent/openproblem/chains/from-mirror.sh', 'tools/scripts/agent/openproblem/chains/postb-reviews.sh', 'tools/scripts/agent/openproblem/chains/prep-and-chain.sh', 'tools/scripts/agent/openproblem/chains/rework.sh', 'tools/scripts/agent/openproblem/chains/stagea.sh', 'tools/scripts/agent/openproblem/lane.sh', 'tools/scripts/agent/openproblem/op-file-pull.sh', 'tools/scripts/agent/openproblem/op-file-push.sh', 'tools/scripts/agent/openproblem/op-governance-pr.sh', 'tools/scripts/agent/openproblem/op-resume-seat.sh', 'tools/scripts/agent/openproblem/op-seat-run.sh', 'tools/scripts/agent/openproblem/op-sync-dev.sh', 'tools/scripts/agent/openproblem/pipeline/common.sh', 'tools/scripts/agent/openproblem/pipeline/gptpro-queue.sh', 'tools/scripts/agent/openproblem/pipeline/gptpro-search.sh', 'tools/scripts/agent/openproblem/pipeline/land-watch.sh', 'tools/scripts/agent/openproblem/pipeline/land.sh', 'tools/scripts/agent/openproblem/pipeline/main-warm.sh', 'tools/scripts/agent/openproblem/pipeline/migrate-chain.sh', 'tools/scripts/agent/openproblem/pipeline/prep-lane-tree.sh', 'tools/scripts/agent/openproblem/pipeline/probe-queue.sh', 'tools/scripts/agent/openproblem/pipeline/refresh-if-stale.sh', 'tools/scripts/agent/openproblem/pipeline/resume-after-restart.sh', 'tools/scripts/agent/openproblem/pipeline/seat-wait.sh', 'tools/scripts/agent/openproblem/pipeline/selftest.sh', 'tools/scripts/agent/openproblem/pipeline/supervisor.sh', 'tools/scripts/agent/openproblem/pipeline/sweep-ghost-flights.sh', 'tools/scripts/agent/openproblem/pipeline/watch-jobs.sh', 'tools/scripts/agent/openproblem/templates/*.md', 'tools/scripts/agent/openproblem/templates/blocks/*.md', 'tools/scripts/agent/seat/dispatch.sh', 'tools/scripts/agent/seat/sshx-runner-lib.sh', 'tools/scripts/clean-lanes.sh', 'tools/scripts/host-cleanup.py', 'tools/scripts/lib/maintenance-log-lib.sh', 'tools/scripts/worktree-init.sh', 'tools/scripts/worktree/worktree_agent_state.py', 'tools/scripts/worktree/worktree_pool.py', 'tools/scripts/worktree/worktree_preservation.py', 'tools/scripts/worktree/worktree_protocol.py'], ['Meta/FILEMAP.toml']], ['caller', '1810bad7bff6aa36390ac687f371a9d10b421e55', '2c2084f78b7627fd724aad5fea4d3e48b0b0fe06', '805d871e8efc9dded4fd97105a19b49c3cfa96f5', [], ['Makefile', 'Meta/clean-lanes/mise.toml', 'docs/develop/spec/golden-ledger-repo-spec.md']], ['registration', 'df82c9353c8151d2eba67a20a4558bcfa5e21e39', '1810bad7bff6aa36390ac687f371a9d10b421e55', 'de6cae926b82fc747e0dd885bc44b941d722c8eb', ['tools/scripts/clean-lanes.sh'], ['Meta/FILEMAP.toml']], ['rollback', '1810bad7bff6aa36390ac687f371a9d10b421e55', '2c2084f78b7627fd724aad5fea4d3e48b0b0fe06', '805d871e8efc9dded4fd97105a19b49c3cfa96f5', ['tools/scripts/clean-lanes.sh'], ['Makefile', 'Meta/clean-lanes/mise.toml', 'docs/develop/spec/golden-ledger-repo-spec.md']], ['restored', 'df82c9353c8151d2eba67a20a4558bcfa5e21e39', '1810bad7bff6aa36390ac687f371a9d10b421e55', 'de6cae926b82fc747e0dd885bc44b941d722c8eb', ['tools/scripts/clean-lanes.sh'], ['Meta/FILEMAP.toml']]])
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: registered-filemap-profiles-macos-26
+          path: ${{ runner.temp }}/filemap-original
           if-no-files-found: error
