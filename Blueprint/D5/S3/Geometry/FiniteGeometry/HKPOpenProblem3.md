@@ -50,10 +50,6 @@ $$\forall \left(I : Type\right), \forall \left(l : \operatorname{Filter}\left(I\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/HKPOpenProblem3.openProblem3` (`✓ std3`). ∎
 
-*Resolves.* `Problems/huczynska-klawuhn-paterson-2025-open-problem-3` (proved) by `D5/S3/Geometry/FiniteGeometry/HKPOpenProblem3.openProblem3`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"huczynska-klawuhn-paterson-2025-open-problem-3","declaration_gid":"D5/S3/Geometry/FiniteGeometry/HKPOpenProblem3.openProblem3","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Sophie Huczynska, Lukas Klawuhn, Maura B. Paterson (2025). *The Intersection Distribution: New Results and Perspectives*. DOI: [10.48550/arXiv.2510.04675](https://doi.org/10.48550/arXiv.2510.04675). URL: <https://arxiv.org/abs/2510.04675v2>.
