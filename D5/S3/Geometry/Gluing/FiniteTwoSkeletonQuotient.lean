@@ -6,6 +6,7 @@
    utility: none
    digest: A two-skeleton modulo its lower faces is a wedge indexed by the surviving triangles. -/
 import D5.S3.Geometry.FiniteAttachmentQuotient
+import D5.S3.Geometry.FiniteCoordinateTruncation
 import D5.S3.Geometry.FiniteSimplexBoundarySphere
 import D5.S3.Geometry.CompactWedgeFiniteFactor
 import D5.S3.Geometry.FiniteVertexCylinder
@@ -58,42 +59,30 @@ private theorem core_closed [Finite V] (K B : PreAbstractSimplicialComplex V) :
   have h : IsCompact (realization B) := isCompact_iff_compactSpace.mpr inferInstance
   exact h.isClosed.preimage continuous_subtype_val
 
-omit [DecidableEq V] in
-private def barycentricSupport (x : V → ℝ) : Finset V :=
-  Finset.univ.filter (fun v => x v ≠ 0)
+open FiniteCoordinateTruncation (support mem_support support_nonempty)
 
 omit [DecidableEq V] in
 private theorem support_subset {x : V → ℝ} {s : Finset V} (hx : x ∈ faceSimplex s) :
-    barycentricSupport x ⊆ s := by
+    support x ⊆ s := by
   classical
   intro v hv
   by_contra h
-  exact (Finset.mem_filter.mp hv).2 (hx.2.2 v h)
+  exact (mem_support x v).mp hv (hx.2.2 v h)
 
 omit [DecidableEq V] in
 private theorem mem_support_simplex {x : V → ℝ} {s : Finset V} (hx : x ∈ faceSimplex s) :
-    x ∈ faceSimplex (barycentricSupport x) := by
+    x ∈ faceSimplex (support x) := by
   classical
   refine ⟨hx.1, hx.2.1, fun v hv => ?_⟩
   by_contra h
-  exact hv (Finset.mem_filter.mpr ⟨Finset.mem_univ v, h⟩)
-
-omit [DecidableEq V] in
-private theorem support_nonempty {x : V → ℝ} {s : Finset V} (hx : x ∈ faceSimplex s) :
-    (barycentricSupport x).Nonempty := by
-  by_contra h
-  rw [Finset.not_nonempty_iff_eq_empty] at h
-  have hz : x = 0 := funext fun v =>
-    (mem_support_simplex hx).2.2 v (by rw [h]; exact Finset.notMem_empty v)
-  have hs := hx.2.1
-  rw [hz] at hs
-  simp at hs
+  exact hv ((mem_support x v).mpr h)
 
 omit [DecidableEq V] in
 private theorem support_mem {K : PreAbstractSimplicialComplex V} {s : Finset V}
     {x : V → ℝ} (hs : s ∈ K) (hx : x ∈ faceSimplex s) :
-    barycentricSupport x ∈ K :=
-  (K.isRelLowerSet_faces hs).2 (support_subset hx) (support_nonempty hx)
+    support x ∈ K := by
+  classical
+  exact (K.isRelLowerSet_faces hs).2 (support_subset hx) (support_nonempty ⟨hx.1, hx.2.1⟩)
 
 private theorem triangle_core_iff {K B : PreAbstractSimplicialComplex V}
     (hLow : ∀ s ∈ K, s.card ≤ 2 → s ∈ B)
@@ -104,20 +93,20 @@ private theorem triangle_core_iff {K B : PreAbstractSimplicialComplex V}
   · intro hx
     obtain ⟨s, hs, hxs⟩ := (realization_mem_iff B x.val).1 hx
     by_contra h
-    have he : barycentricSupport x.val = i.val := by
+    have he : support x.val = i.val := by
       apply Finset.Subset.antisymm (support_subset x.property)
       intro v hv
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ v, fun hz => h ⟨v, hv, hz⟩⟩
+      exact (mem_support x.val v).mpr fun hz => h ⟨v, hv, hz⟩
     exact i.property.2.2 (he ▸ support_mem hs hxs)
   · rintro ⟨v, hv, hz⟩
-    have hstrict : barycentricSupport x.val ⊂ i.val := by
+    have hstrict : support x.val ⊂ i.val := by
       refine Finset.ssubset_iff_subset_ne.mpr ⟨support_subset x.property, ?_⟩
       intro he
-      have hmem : v ∈ barycentricSupport x.val := he.symm ▸ hv
-      exact (Finset.mem_filter.mp hmem).2 hz
+      have hmem : v ∈ support x.val := he.symm ▸ hv
+      exact (mem_support x.val v).mp hmem hz
     have hcard := Finset.card_lt_card hstrict
     rw [i.property.2.1] at hcard
-    exact (realization_mem_iff B x.val).2 ⟨barycentricSupport x.val,
+    exact (realization_mem_iff B x.val).2 ⟨support x.val,
       hLow _ (support_mem i.property.1 x.property) (by omega), mem_support_simplex x.property⟩
 
 private theorem triangle_overlap {K B : PreAbstractSimplicialComplex V}
