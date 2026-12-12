@@ -534,8 +534,9 @@ private theorem generator_mem_faceSpan {J : PreAbstractSimplicialComplex V}
     {p : ℕ} (s : Face K p) (hs : s.val ∈ J) : faceGenerator K s ∈ faceSpan K J p :=
   Submodule.subset_span ⟨s, hs, rfl⟩
 
+/-- The boundary of an increasing face has a sign for each vertex given by its rank in the face. -/
 omit [Fintype V] in
-private theorem boundary_generator {p : ℕ} (s : Face K (p + 1)) :
+theorem boundary_generator {p : ℕ} (s : Face K (p + 1)) :
     (orderedBoundary K p).hom (faceGenerator K s) =
       ∑ v : s.val, ((-1 : ℤ) ^ (s.val.filter (fun w => w < v.val)).card) •
         faceGenerator K (eraseFace K s v) := by

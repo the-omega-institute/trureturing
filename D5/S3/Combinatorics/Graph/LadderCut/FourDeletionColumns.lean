@@ -116,14 +116,6 @@ noncomputable def rowComponentEquivColumn (twisted : Bool) (hn : 2 ≤ n)
       obtain ⟨v, hv⟩ := survivorColumn_surjective d i
       exact ⟨R.connectedComponentMk v, congrArg C.connectedComponentMk hv⟩
 
-/-- The component equivalence sends a vertex component to the component of
-its occupied column. -/
-@[simp] theorem rowComponentEquivColumn_mk (twisted : Bool) (hn : 2 ≤ n)
-    (d : Finset (Vertex n)) (v : RowSurvivor d) :
-    rowComponentEquivColumn twisted hn d ((rowSurvivorGraph twisted hn d).connectedComponentMk v) =
-      (survivorColumnGraph twisted hn d).connectedComponentMk (survivorColumn v) :=
-  rfl
-
 /-- Connectivity, including nonemptiness, is equivalent in the two graphs. -/
 theorem row_connected_iff_column_connected (twisted : Bool) (hn : 2 ≤ n)
     (d : Finset (Vertex n)) :

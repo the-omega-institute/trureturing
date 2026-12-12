@@ -22,9 +22,6 @@ open D5.S3.Geometry.FiniteSimplicialSingularHomology
 
 namespace BipartiteLadder.FourDeletionCokernel
 
-open private boundary_generator_enumerated linearMap_eq_of_faceGenerators from
-  D5.S3.Combinatorics.Graph.LadderCut.FourDeletionOrderedCocycle
-
 variable {V : Type} [LinearOrder V]
 variable (K B : PreAbstractSimplicialComplex V)
 

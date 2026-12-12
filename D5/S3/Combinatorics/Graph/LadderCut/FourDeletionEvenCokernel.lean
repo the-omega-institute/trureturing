@@ -7,7 +7,6 @@
    digest: The integral four-deletion cokernel on the even seam. -/
 
 import D5.S3.Combinatorics.Graph.LadderCut.FourDeletionOrderedCocycle
-import Batteries.Tactic.OpenPrivate
 
 /-! The signed prism detects the integral cokernel. An edge correction
 obtained from the tree collapse makes the majority evaluation descend. -/
@@ -24,16 +23,6 @@ open D5.S3.Geometry.FiniteRelativeSimplicialCollapse (Sequence)
 namespace BipartiteLadder.FourDeletionCokernel
 
 open FourDeletionCocycle
-
-open private orderSign orderSign_flip triangleFaceValue orderedTriangleEval_of_lt
-  orderedTriangleEval_swap orderedTriangleEval_cycle boundary_generator_enumerated
-  eraseFace_orderEmb face_eq_triple face_eq_quadruple tetraValue
-  linearMap_eq_of_faceGenerators from
-    D5.S3.Combinatorics.Graph.LadderCut.FourDeletionOrderedCocycle
-
-open private boundary_generator from D5.S3.Combinatorics.Graph.LadderCut.FourDeletionTreeTriangles
-open private normalizingEdge_diag normalizingEdge_anti from
-  D5.S3.Combinatorics.Graph.LadderCut.FourDeletionCocycle
 
 variable {V : Type} [LinearOrder V] {K : PreAbstractSimplicialComplex V}
 variable {A : Type} [AddCommGroup A] [Module ℤ A]

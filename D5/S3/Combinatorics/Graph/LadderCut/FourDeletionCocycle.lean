@@ -788,10 +788,12 @@ def normalizingEdge (c : Cocycle twisted hn A) (u v : Vertex n) : A :=
   if u.1 < v.1 then coneEdge c u.1 v.1 u.2 v.2
   else if v.1 < u.1 then -coneEdge c v.1 u.1 v.2 u.2 else 0
 
-private theorem normalizingEdge_diag (c : Cocycle twisted hn A) (u : Vertex n) :
+/-- The normalizing edge evaluation vanishes on repeated vertices. -/
+theorem normalizingEdge_diag (c : Cocycle twisted hn A) (u : Vertex n) :
     normalizingEdge c u u = 0 := by simp [normalizingEdge]
 
-private theorem normalizingEdge_anti (c : Cocycle twisted hn A) (u v : Vertex n) :
+/-- Reversing an edge negates its normalizing evaluation. -/
+theorem normalizingEdge_anti (c : Cocycle twisted hn A) (u v : Vertex n) :
     normalizingEdge c u v = -normalizingEdge c v u := by
   rcases lt_trichotomy u.1 v.1 with h | h | h
   · simp [normalizingEdge, h, h.asymm]
