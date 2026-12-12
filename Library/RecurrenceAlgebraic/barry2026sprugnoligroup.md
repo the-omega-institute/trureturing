@@ -17,6 +17,11 @@ triage: anchor
 Paul Barry, *A New Group in the Riordan Family of Matrix Groups: the
 Sprugnoli Group*, Electronic Journal of Combinatorics 33(4), #P4.29 (2026).
 
+## Verified locator
+
+The cited page numbers match the page indices in the 36-page journal PDF.
+[Publisher PDF](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v33i4p29/pdf)
+
 Definition 3 on page 5 gives the even and odd column series of a Sprugnoli
 array. Section 8 on page 20 defines production by \(P=M^{-1}\overline M\),
 where \(\overline M\) deletes row zero, and displays the two stripes in
