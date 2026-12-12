@@ -15,13 +15,13 @@ internal sealed class ColumnStartsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("ladder-column-start"), DeclarationHandle.Create(Owner + "ColumnStart"),
                 H("Starting columns"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For either seam and n ≥ 2, a start is an occupied column whose preceding boundary has no surviving rail. The deletion set is arbitrary."))),
+                    "For either seam and n ≥ 2, a start is an occupied column whose preceding boundary has no surviving rail. A boundary is joined when a vertex in one of its columns is adjacent to a vertex in the other and both survive. For n = 2 the two boundary indices refer to the same pair of columns."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("ladder-column-start-components"),
                 DeclarationHandle.Create(Owner + "columnStartEquivRowComponent"),
                 H("Components at a missing boundary"), StatementSource.FromAuthor(Disp(ComponentEquivalence())),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "Cut at the boundary preceding the chosen origin. The forward map takes a start to its component, using the equivalence from contracting the surviving rungs. The inverse picks the occupied column of least rotated index in the projected component. If a start lay later than this minimum, interval reachability would force a rail into that start."))),
+                    "Cut at the boundary preceding the chosen origin. The forward map takes a start to its component, using the equivalence from contracting the surviving rungs. The inverse picks the occupied column of least rotated index in the projected component. The origin has no incoming rail by the choice of cut. Elsewhere a surviving incoming rail would give an earlier column in the same component. If a start lay later than the minimum, interval reachability would force a rail into that start."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("ladder-column-start-disconnection"),
                 DeclarationHandle.Create(Owner + "row_not_connected_iff_empty_or_two_column_starts"),

@@ -159,7 +159,7 @@ theorem row_not_connected_iff_empty_or_two_column_starts
       · exact Or.inl (not_nonempty_iff.mp hsurv)
     · rintro (he | ⟨a, b, hab⟩) hconn
       · exact empty_not_connected he hconn
-      · haveI := hconn.preconnected.subsingleton_connectedComponent
-        exact hab (e.injective (Subsingleton.elim _ _))
+      · have componentsSubsingleton := hconn.preconnected.subsingleton_connectedComponent
+        exact hab (e.injective (componentsSubsingleton.allEq _ _))
 
 end BipartiteLadder
