@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - indexed-research-amend
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'indexed-research-amend' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,189 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  indexed-research-amend:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'indexed-research-amend' && github.ref == 'refs/heads/integration-ci-amend-4f01e329e4-755c0596-tests'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 330
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: "1"
+      STRATALINT_CACHE_WRITES: "false"
+      FULL_BUILD: "0"
+      LEAN_NUM_THREADS: "2"
+      LAKE_ARTIFACT_CACHE: "true"
+      LAKE_RESTORE_ARTIFACTS: "true"
+      LAKE_CACHE_DIR: ${{ github.workspace }}/subject/.lake/ci-artifact-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: subject
+          ref: 4f01e329e44727799b651dfce712738208bc8b97
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: subject/global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - id: keys
+        working-directory: subject
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache keys --repository "$PWD"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        working-directory: subject
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency_path
+        env:
+          ARCHIVE_PATH: ${{ steps.keys.outputs.dependency_archive_path }}
+        working-directory: subject
+        run: python3 -c 'import os,pathlib;print("path="+str(pathlib.Path(os.environ["ARCHIVE_PATH"]).resolve()))' >> "$GITHUB_OUTPUT"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.dependency_path.outputs.path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        working-directory: subject
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        working-directory: subject
+        run: lake -d Reg env true
+      - name: Test the pinned research amendment and isolated component withdrawal
+        working-directory: subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          python3 -B - <<'PY'
+          """Exercise the Chebyshev amendment on the actual admitted host using its released Make entry."""
+          from hashlib import sha256
+          from pathlib import Path
+          import json,os,re,subprocess
+          def exercise(fixture,out,host,reference,check_rollback):
+              fixture=Path(fixture).resolve();host=Path(host).resolve();out=Path(out).resolve();out.mkdir(exist_ok=True)
+              release=reference["release"];expected=reference["expected"]
+              exe=["make","--no-print-directory","research-amend"]
+              profile=host/"Meta/research-amend/mise.toml";renderer=host/"Meta/research-renderer-corpus/mise.toml"
+              active=profile.read_bytes();renderer_pin=renderer.read_bytes()
+              def git(*args):
+                  return subprocess.check_output(["git","-C",host,*args],text=True).strip()
+              git("config","user.name","Research qualification");git("config","user.email","research-qualification@localhost")
+              base=git("rev-parse","HEAD")
+              scope=Path("Blueprint/D5/S3/Analytic/Chebyshev/PositivityThreshold.scribe.cs")
+              md=Path("Blueprint/D5/S3/Analytic/Chebyshev/PositivityThreshold.md")
+              lean=Path("D5/S3/Analytic/Chebyshev/PositivityThreshold.lean")
+              originals={p:(host/p).read_bytes() for p in (scope,md,lean)}
+              env=os.environ|{"MISE_TRUSTED_CONFIG_PATHS":str(host),"MISE_CEILING_PATHS":str(host.parent),"MISE_YES":"1","MISE_QUIET":"1","PYTHONDONTWRITEBYTECODE":"1",
+                  "DOTNET_CLI_UI_LANGUAGE":"en-US","VSLANG":"1033","BASE":base,"PATHS":str(out/"scope.paths")}
+              (out/"scope.paths").write_bytes(str(scope).encode()+b'\0')
+              assert sha256(originals[scope]).hexdigest()==expected["selected-lean-refused"]["source"]
+              assert sha256(originals[md]).hexdigest()==expected["selected-lean-refused"]["markdown"]
+              previous=b"The question treated here is for which s";corrected=b"The question addressed here is for which s"
+              for p in (scope,md):assert originals[p].count(previous)==1
+              def filehash(path):return sha256((host/path).read_bytes()).hexdigest()
+              def call(name,dirty,goal):
+                  start=git("rev-parse","HEAD");path=lean if dirty else scope
+                  (host/path).write_bytes(originals[path]+b"\n-- guard input\n" if dirty else originals[path].replace(previous,corrected))
+                  p=subprocess.run(exe,cwd=host,env=env,capture_output=True)
+                  for stream in ("stdout","stderr"):(out/(name+"."+stream)).write_bytes(getattr(p,stream))
+                  stages={k.decode():int(v) for k,v in re.findall(rb'^(EMIT1_EXIT|EMIT2_EXIT|SCRIBE_TEST_EXIT|AMEND_EXIT)=(\d+)',p.stdout,flags=re.M)}
+                  intended=expected[goal];assert (p.returncode,stages)==(2 if dirty else 0,intended["stages"]),(name,p.returncode,p.stdout,p.stderr)
+                  if dirty:
+                      assert b"AMEND_REFUSED_LEAN_CHANGED" in p.stdout and git("rev-parse","HEAD")==start
+                  else:
+                      assert set(git("diff","--name-only",start,"HEAD").splitlines())=={str(scope),str(md)}
+                      assert all((host/path).read_bytes()==originals[path].replace(previous,corrected) for path in (scope,md))
+                  result=dict(make_exit=p.returncode,exit=6 if dirty else p.returncode,stages=stages,source=filehash(scope),markdown=filehash(md))
+                  assert {k:result[k] for k in intended}==intended
+                  for rel,data in originals.items():
+                      (host/rel).write_bytes(data)
+                  git("add","--",scope,lean,md)
+                  git("commit","--allow-empty","-qm","Restore the isolated research example")
+                  assert git("rev-parse","HEAD^{tree}")==git("rev-parse",start+"^{tree}")
+                  return result
+              git("commit","--allow-empty","-qm","Controlled prose-only amendment")
+              records={}
+              records["selected-lean-refused"]=call("selected-lean-refused",True,"selected-lean-refused")
+              records["selected"]=call("selected",False,"selected")
+              renderer.write_bytes((fixture/"rollback.toml").read_bytes())
+              git("add","--",renderer);git("commit","-qm","Select previous Scribe renderer")
+              records["rollback"]=call("rollback",False,"rollback")
+              renderer.write_bytes(renderer_pin);git("add","--",renderer);git("commit","-qm","Restore the Scribe renderer")
+              if check_rollback:
+                  profile.unlink();git("add","--",profile);git("commit","-qm","Withdraw only the independent amendment command")
+                  trap=host/"tools/scripts/agent/openproblem/op-land-amend.sh"
+                  assert not trap.exists()
+                  trap.parent.mkdir(parents=True)
+                  trap.write_bytes(b"printf called > legacy-called\nexit 0\n")
+                  failure=subprocess.run(exe,cwd=host,env=env,capture_output=True)
+                  assert failure.returncode==2 and b"Meta/research-amend/mise.toml" in failure.stderr and b"op-land-amend.sh" not in failure.stderr,(failure.stdout,failure.stderr)
+                  assert not (host/"legacy-called").exists()
+                  (out/"missing-pin.stderr").write_bytes(failure.stderr)
+                  trap.unlink()
+                  for directory in trap.parents:
+                      if directory==host:break
+                      directory.rmdir()
+                  profile.write_bytes(active);git("add","--",profile);git("commit","-qm","Restore only the independent amendment command")
+              records["restored"]=call("restored",False,"restored")
+              binary=Path(subprocess.check_output(["mise","--quiet","-C",profile.parent,"which","--tool","http:trureturing-research-amend","trureturing-research-amend"],cwd=host,env=env,text=True).strip())
+              signature=filehash(binary)
+              assert signature in release["binaries"].values()
+              return dict(revision=base,records=records,command=signature,profile=sha256(active).hexdigest(),command_rollback=check_rollback)
+
+          host=Path.cwd()
+          ref={'expected': {'original-lean-refused': {'exit': 6, 'stages': {}, 'source': '1e436019d99da69153b5fde70336086816df8911ed8a2072951617553ecdac1c', 'markdown': '531e1f72a4fc883d83c67a247a53a5ec562d396c1a55e3c5fecee81e7d237a37'}, 'original': {'exit': 0, 'stages': {'EMIT1_EXIT': 0, 'EMIT2_EXIT': 0, 'SCRIBE_TEST_EXIT': 0, 'AMEND_EXIT': 0}, 'source': '24519c60a28ae27c84eb691d3feb76d0bd995edec12989f37b399c95c814a9d0', 'markdown': '22d77509609c9c40ec69b8db71722b27714bc2302483074053e06bb35b5fdc3d'}, 'selected-lean-refused': {'exit': 6, 'stages': {}, 'source': '1e436019d99da69153b5fde70336086816df8911ed8a2072951617553ecdac1c', 'markdown': '531e1f72a4fc883d83c67a247a53a5ec562d396c1a55e3c5fecee81e7d237a37'}, 'selected': {'exit': 0, 'stages': {'EMIT1_EXIT': 0, 'EMIT2_EXIT': 0, 'SCRIBE_TEST_EXIT': 0, 'AMEND_EXIT': 0}, 'source': '24519c60a28ae27c84eb691d3feb76d0bd995edec12989f37b399c95c814a9d0', 'markdown': '22d77509609c9c40ec69b8db71722b27714bc2302483074053e06bb35b5fdc3d'}, 'rollback': {'exit': 0, 'stages': {'EMIT1_EXIT': 0, 'EMIT2_EXIT': 0, 'SCRIBE_TEST_EXIT': 2, 'AMEND_EXIT': 0}, 'source': '24519c60a28ae27c84eb691d3feb76d0bd995edec12989f37b399c95c814a9d0', 'markdown': '22d77509609c9c40ec69b8db71722b27714bc2302483074053e06bb35b5fdc3d'}, 'restored': {'exit': 0, 'stages': {'EMIT1_EXIT': 0, 'EMIT2_EXIT': 0, 'SCRIBE_TEST_EXIT': 0, 'AMEND_EXIT': 0}, 'source': '24519c60a28ae27c84eb691d3feb76d0bd995edec12989f37b399c95c814a9d0', 'markdown': '22d77509609c9c40ec69b8db71722b27714bc2302483074053e06bb35b5fdc3d'}}, 'release': {'tag': 'research-amend-v0.1.0-alpha.1.pr.386', 'source': 'c6b0b88bbebf986ab3fac56eb8c0ff82dc664ae9', 'pr': 386, 'url': 'https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/research-amend-v0.1.0-alpha.1.pr.386', 'files': {'trureturing-research-amend-macos-aarch64.tar.gz': 'fa0de7ce5d233290b9cc880353c46f5dcc344ed4ef048441316c1b93fc4902f8', 'trureturing-research-amend-linux-x86_64.tar.gz': '6236d1d1595efdc77b103dea213d12579ea4204f7291b3ebb2c341786f6e6c73', 'trureturing-research-amend-linux-aarch64.tar.gz': 'fe3d749e88a9932b2d2ae7a66a3887814d1de6136eb44e0b52fcb089549ba44a'}, 'binaries': {'trureturing-research-amend-macos-aarch64': '3c79b4e61ddc23ae38dbcc67a432d56a25d8352d6d5c12b96974ec7b71374f2b', 'trureturing-research-amend-linux-x86_64': '3fd5d27d8035be91b5d8542af12f320f5dd014be75e1ab1e3ca8ac054f0165ac', 'trureturing-research-amend-linux-aarch64': 'df8e87e2f8d7d902ef7546de465efef6b08ca1fff9a315598840652fd8cce622'}, 'build': 'https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48786819233', 'check': 'https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48786819096', 'proof_jobs': ['https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48786819233/job/149989217680', 'https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48786819233/job/149989217875'], 'jobs': ['https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48786819233/job/149989217497', 'https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48786819233/job/149989217680', 'https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48786819233/job/149989217875']}, 'reference': 'https://github.com/the-omega-institute/trureturing/actions/runs/48627704096', 'source': '84c7ab2438eb23174606cc5ccbf57bde99056c3d'}
+          want=['4f01e329e44727799b651dfce712738208bc8b97', 'd414e68a97e34dabccf18babf930c61d41337134', '8690808597530202a36bb1c5333e8f84b4ad2b6c']
+          rollback='# Source e1a362c0a7e7b6f9334ef181bd390c34b1230e66\n[tools."http:trureturing-scribe"]\nversion = "report-consumer-e1a362c0a7e7"\nurl = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-report-consumer-v0.1.0-alpha.1.pr.88/trureturing-scribe.tar.gz"\nchecksum = "sha256:09a0f067825f2bf353d687a53ba20fbcd88caf2d0679130109ceefc9c69e19bf"\nformat = "tar.gz"\nstrip_components = 1\nbin_path = "bin"\n'
+
+          assert subprocess.check_output(["git","rev-parse","HEAD","HEAD^","HEAD^{tree}"],text=True).splitlines()==want
+          assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
+          assert "op-land-amend.sh" not in (host/"Makefile").read_text()
+          folder=Path(os.environ["RUNNER_TEMP"])/"indexed-research-amend"
+          folder.mkdir()
+          (folder/"rollback.toml").write_text(rollback)
+          result=exercise(folder,folder,host,ref,True)
+          assert result["revision"]==want[0] and not (host/"tools").exists()
+          assert result["records"]["restored"]==result["records"]["selected"]
+          assert subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()==want[2]
+          assert not subprocess.check_output(["git","status","--porcelain"])
+          (folder/"verified.json").write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: indexed-research-amend-${{ matrix.runner }}
+          path: ${{ runner.temp }}/indexed-research-amend
           if-no-files-found: error
