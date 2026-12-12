@@ -25,7 +25,7 @@ open scoped ComplexOrder InnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Taking the adjoint is trace-norm contractive by the polar factorization and the ideal bound. -/
-private theorem traceNorm_star_le {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
+theorem traceNorm_star_le {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
     traceNorm (star Y) (isTraceClass_star hY) ≤ traceNorm Y hY := by
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
   let A := CFC.abs Y

@@ -7,6 +7,7 @@
    digest: The continuous phase symbol of the off-diagonal cell operators. -/
 
 import D5.S3.Quantum.Analysis.Hankel.FiniteCellKernel
+import D5.S3.Quantum.Analysis.TraceClass.Dilation
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 
@@ -82,37 +83,10 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
-private theorem traceNorm_star_le {Y : E →L[ℂ] E} (hY : IsTraceClass Y) :
-    traceNorm (star Y) (isTraceClass_star hY) ≤ traceNorm Y hY := by
-  obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ E
-  let A := CFC.abs Y
-  have hpos : 0 ≤ A := CFC.abs_nonneg Y
-  have hA : IsTraceClass A := by
-    exact ⟨w, b, by
-      simpa only [CFC.abs_of_nonneg A hpos] using summable_inner_abs_of_hilbertBasis hY b⟩
-  have hnorm : traceNorm A hA = traceNorm Y hY := by
-    simp only [traceNorm_eq_of_hilbertBasis hA b, traceNorm_eq_of_hilbertBasis hY b,
-      CFC.abs_of_nonneg A hpos, A]
-  let U := Polar.polarFactor Y
-  have heq : 1 * A * star U = star Y := by
-    rw [one_mul, ← Polar.polarFactor_mul_absOperator Y, star_mul]
-    exact congrArg (· * star U) hpos.isSelfAdjoint.star_eq.symm
-  have hAU : IsTraceClass (1 * A * star U) := isTraceClass_mul_mul hA
-  have hU : ‖star U‖ ≤ 1 := by simpa only [norm_star] using Polar.polarFactor_opNorm_le Y
-  rw [← traceNorm_transport heq hAU]
-  calc
-    _ ≤ ‖(1 : E →L[ℂ] E)‖ * traceNorm A hA * ‖star U‖ :=
-      traceNorm_mul_mul_le hA hAU
-    _ ≤ 1 * traceNorm A hA * 1 := by
-      have h₁ : ‖(1 : E →L[ℂ] E)‖ ≤ 1 := norm_id_le
-      have hn := traceNorm_nonneg A hA
-      exact mul_le_mul (mul_le_mul_of_nonneg_right h₁ hn) hU (norm_nonneg _) (by simpa using hn)
-    _ = traceNorm Y hY := by rw [one_mul, mul_one, hnorm]
-
 private theorem cell_traceNorm_star_eq {T : E →L[ℂ] E} (hT : IsTraceClass T) :
     traceNorm (star T) (isTraceClass_star hT) = traceNorm T hT := by
-  apply le_antisymm (traceNorm_star_le hT)
-  simpa only [star_star] using traceNorm_star_le (isTraceClass_star hT)
+  apply le_antisymm (D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_le hT)
+  simpa only [star_star] using D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_le (isTraceClass_star hT)
 
 private def traceClassStar (T : TraceClass E) : TraceClass E :=
   TraceClass.ofOperator (star T.val) (isTraceClass_star (TraceClass.isTraceClass_coe T))

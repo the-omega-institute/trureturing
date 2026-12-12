@@ -22,12 +22,6 @@ abbrev cellMeasure (ell : ℝ) : Measure ℝ := volume.restrict (Ioo 0 ell)
 
 abbrev Cell (ell : ℝ) := Lp ℂ 2 (cellMeasure ell)
 
-theorem cellMeasure_eq_front (ell : ℝ) : cellMeasure ell = μ.restrict (Iic ell) := by
-  rw [show μ.restrict (Iic ell) = volume.restrict (Ioc 0 ell) by
-    change (volume.restrict (Ioi (0 : ℝ))).restrict (Iic ell) = _
-    rw [Measure.restrict_restrict measurableSet_Iic, Iic_inter_Ioi]]
-  exact Measure.restrict_congr_set Ioo_ae_eq_Ioc
-
 theorem cellReflection_measurePreserving (ell : ℝ) :
     MeasurePreserving (fun x : ℝ => ell - x) (cellMeasure ell) (cellMeasure ell) := by
   have h := (volume : Measure ℝ).measurePreserving_sub_left ell
