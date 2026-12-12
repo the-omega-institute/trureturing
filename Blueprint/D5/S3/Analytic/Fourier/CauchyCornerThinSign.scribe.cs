@@ -65,7 +65,7 @@ internal sealed class CauchyCornerThinSignDocument : IScribeDocumentDefinition
             Seq(sinSquare, Minus, Sqrt, Grp(new Formula.Fraction(discriminant, D(3)))),
             Multiply(D(4), theta));
         return Disp(Seq(D(0), Lt, Sp, theta, Sp, Le, Sp, new Formula.Fraction(Pi, D(2)),
-            Implies, Sp, new Formula.Fraction(theta, D(60)), Le, Sp,
+            Implies, Sp, new Formula.Fraction(theta, new Formula.Number(60)), Le, Sp,
             coefficient, Sp, Le, Sp, new Formula.Fraction(theta, D(4))));
     }
 
@@ -91,11 +91,11 @@ internal sealed class CauchyCornerThinSignDocument : IScribeDocumentDefinition
         return Disp(Seq(Forall, Sp, r, Colon, reals, Comma, Sp,
             Forall, Sp, j, Colon, Call("Set", reals), Comma, Sp,
             Forall, Sp, theta, Comma, Sp, ell, Colon, reals, Comma, Sp,
-            D(0), Lt, Sp, r, Implies, Sp, r, Le, Sp, new Formula.Fraction(ell, D(960)), Implies, Sp,
+            D(0), Lt, Sp, r, Implies, Sp, r, Le, Sp, new Formula.Fraction(ell, new Formula.Number(960)), Implies, Sp,
             Open, Open, finite, Close, Sp, Lor, Sp, Open, half, Close, Close, Implies, Sp,
             Exists, Sp, h, Colon, Call("MemLp", kernel, D(2), Seq(Mu, Times, Sp, Mu)), Comma, Sp,
             Exists, Sp, t, Colon, Call("IsTraceClass", op), Comma, Sp,
-            new Formula.Fraction(Multiply(r, ell), D(240)), Le, Sp,
+            new Formula.Fraction(Multiply(r, ell), new Formula.Number(240)), Le, Sp,
             D(1), Minus, new Formula.Fraction(trace, scale), Sp, Le, Sp,
             new Formula.Fraction(Multiply(r, ell), D(2))));
     }
