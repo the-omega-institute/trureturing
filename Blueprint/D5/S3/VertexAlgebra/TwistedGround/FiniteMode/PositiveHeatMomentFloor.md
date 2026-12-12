@@ -125,4 +125,3 @@ Scope: these declarations are scalar moment results for one fixed original colum
 - Truth anchor: `D5/S3/VertexAlgebra/TwistedGround/FiniteMode/PositiveHeatMomentFloor.sharp_iff`
 - Truth anchor: `D5/S3/VertexAlgebra/TwistedGround/FiniteMode/PositiveHeatMomentFloor.sufficient`
 - Truth anchor: `D5/S3/VertexAlgebra/TwistedGround/FiniteMode/PositiveHeatMomentFloor.two_level_witness`
-- Dependency: [D5/S3/VertexAlgebra/TwistedGround/FiniteMode/DiscreteSpectralHeat](DiscreteSpectralHeat.md)
