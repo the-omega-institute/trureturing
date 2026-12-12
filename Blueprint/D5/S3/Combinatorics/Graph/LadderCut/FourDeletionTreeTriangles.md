@@ -52,7 +52,19 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.e
 
 Connectivity supplies the spanning tree. A shortest walk in the tree is a path, and the tree has a unique path between its endpoints. The first step reduces the remaining distance by one.
 
-**Definition 1.5 (Collapse to the spanning tree).**
+**Theorem 1.5 (Number of ordered tree triangles).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangle_card`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangle_card` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The selected edge is the unique longest edge in its triangle. The unique first tree step gives one triangle for each edge outside the tree. Subtracting the 2n − 1 tree edges from the complete graph's edge count gives choose(2n − 1, 2).
+
+**Definition 1.6 (Collapse to the spanning tree).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleCollapse`
 
@@ -64,7 +76,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.f
 
 Remove a remaining non-tree edge of greatest tree distance with its first-step triangle. In each indexed triangle the indexing edge is strictly longer than the other two edges. A different triangle containing the chosen edge would have a longer indexing edge, which has already been removed. Equal distances may be processed in either order. With no non-tree edges remaining, the complex is the spanning tree and the sequence has no further steps.
 
-**Theorem 1.6 (Reduction of ordered edges).**
+**Theorem 1.7 (Reduction of ordered edges).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionEdgeReduction`
 
@@ -76,7 +88,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.f
 
 In the ordered integer chains, the boundary of the triangle removed at each step contains its free edge with coefficient plus or minus one. Subtracting the other two edge terms expresses the free edge in terms of retained edges modulo tree-triangle boundaries. Iterating expresses each cut-complex edge generator as a tree-supported chain modulo those boundaries.
 
-**Theorem 1.7 (Filling by tree triangles).**
+**Theorem 1.8 (Filling by tree triangles).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionFilling`
 
@@ -96,6 +108,7 @@ For either ladder and every spanning tree of its auxiliary graph, each ordered t
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleCollapse`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleComplex`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangleComplex_le`
+- Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionTreeTriangle_card`
 - Truth anchor: `D5/S3/Combinatorics/Graph/LadderCut/FourDeletionTreeTriangles.fourDeletionVertexRank_injective`
 - Dependency: [D5/S3/Combinatorics/Graph/LadderCut/FourDeletionFaces](FourDeletionFaces.md)
 - Dependency: [D5/S3/Geometry/FiniteRelativeSimplicialCollapse](../../../Geometry/FiniteRelativeSimplicialCollapse.md)
