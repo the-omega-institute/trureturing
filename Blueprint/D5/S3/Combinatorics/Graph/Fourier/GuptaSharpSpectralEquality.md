@@ -14,13 +14,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.di
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.directedEdges` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
+*Citation.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
 
 *Commentary.*
 
-For a graph on ZMod N, take the ordered pairs (x,y) such that x and y are adjacent. Both orientations belong to the set.
+In Definition 3.1, take the ordered pairs (x,y) such that x and y are adjacent in the fixed cyclic labeling. Both orientations belong to the set.
 
 **Definition 1.2 (Additive energy of directed edges).**
 
@@ -28,13 +26,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.ed
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.edgeEnergy` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
+*Citation.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
 
 *Commentary.*
 
-The natural-number additive energy counts ordered quadruples of directed edges whose first pair and second pair have the same sum in ZMod N × ZMod N.
+Definition 3.3 counts ordered quadruples of directed edges whose first pair and second pair have the same sum in ZMod N × ZMod N.
 
 **Definition 1.3 (Fourier adjacency).**
 
@@ -42,13 +38,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.fo
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.fourierAdjacency` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
+*Citation.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
 
 *Commentary.*
 
-The matrix F A F* uses the unitary transform with negative character exponent and complex zero-one adjacency.
+Section 4 defines the matrix B = F A F*, using the unitary transform with negative character exponent and complex zero-one adjacency.
 
 **Definition 1.4 (Sharpness in a fixed labeling).**
 
@@ -56,13 +50,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.Sh
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.Sharp` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
+*Citation.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
 
 *Commentary.*
 
-The number of undirected edges is positive. The sum of entry norms of F A F divided by the square root of the sum of squared entry norms equals the sum of absolute adjacency eigenvalues divided by the square root of twice the number of undirected edges.
+Definition 3.12 requires a positive number of undirected edges. The sum of entry norms of F A F divided by the square root of the sum of squared entry norms equals the sum of absolute adjacency eigenvalues divided by the square root of twice the number of undirected edges.
 
 **Theorem 1.5 (The spectral equality criterion).**
 
@@ -84,13 +76,11 @@ $$\forall N \in Nat,\; [\mathrm{NeZero}\left(N\right)] \forall G \in \mathrm{Sim
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpSpectralEquality.sharp_iff_spectralEquality` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
+*Citation.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.
 
 *Commentary.*
 
-Definition 3.12 equates the entrywise Fourier ratio with the sum of absolute adjacency eigenvalues divided by the square root of twice the number of edges. The squared entrywise 2-norm of F A F equals twice that edge count. The common positive denominator cancels. The spectral sign of B gives a unitary matrix whose trace pairing with B is its absolute eigenvalue sum. Equality in the entrywise bound forces every occupied position to match a unit-modulus entry of that unitary matrix, which permits at most one per column. Conversely, for sparse B the positive semidefinite square root of B* B is diagonal with diagonal entries the row sums of the moduli. Its trace is the absolute eigenvalue sum. The trace of A to the fourth can be taken over the natural numbers because the entries of A are zero or one.
+Theorem 3.15 states that equality in the spectral bound is equivalent to sharpness for a fixed labeling of a graph with at least one edge. Definition 3.12 equates the entrywise Fourier ratio with the sum of absolute adjacency eigenvalues divided by the square root of twice the number of edges. The squared entrywise 2-norm of F A F equals twice that edge count. The common positive denominator cancels. The spectral sign of B gives a unitary matrix whose trace pairing with B is its absolute eigenvalue sum. Equality in the entrywise bound forces every occupied position to match a unit-modulus entry of that unitary matrix, which permits at most one per column. Conversely, for sparse B the positive semidefinite square root of B* B is diagonal with diagonal entries the row sums of the moduli. Its trace is the absolute eigenvalue sum. The trace of A to the fourth can be taken over the natural numbers because the entries of A are zero or one.
 
 ## References
 
