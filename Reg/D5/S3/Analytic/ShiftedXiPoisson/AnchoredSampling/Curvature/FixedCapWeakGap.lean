@@ -73,7 +73,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hEqual := tendsto_nhds_unique hConstant tendsto_const_nhds
   norm_num [diagonalCurvature] at hEqual
 
-open private pure_anchor_glb_image feasible_nonempty from
+open private feasible_nonempty from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Localization
 
 private theorem dependence : ObservationalDependence signature actual := by
