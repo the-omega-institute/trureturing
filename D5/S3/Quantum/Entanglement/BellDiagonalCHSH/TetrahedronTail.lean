@@ -121,23 +121,15 @@ private theorem volume_tetrahedron : volume tetrahedron = ENNReal.ofReal (8/3 : 
 private def swapXY (p : Triple) : Triple := (p.2.1,p.1,p.2.2)
 private def swapYZ (p : Triple) : Triple := (p.1,p.2.2,p.2.1)
 
-private theorem preserving_prod {A B C D : Type} [MeasureSpace A] [MeasureSpace B]
-    [MeasureSpace C] [MeasureSpace D] [SFinite (volume : Measure C)]
-    {f : A → B} {g : C → D} (hf : MeasurePreserving f) (hg : MeasurePreserving g) :
-    MeasurePreserving (Prod.map f g) := by
-  refine ⟨hf.measurable.prodMap hg.measurable, ?_⟩
-  change Measure.map (Prod.map f g) (volume.prod volume) = volume.prod volume
-  rw [← Measure.map_prod_map _ _ hf.measurable hg.measurable, hf.map_eq, hg.map_eq]
-
 private theorem preserving_swapXY : MeasurePreserving swapXY := by
   have ha := volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)
-  have hs := preserving_prod (Measure.measurePreserving_swap (μ := (volume : Measure ℝ))
+  have hs := MeasurePreserving.prod (Measure.measurePreserving_swap (μ := (volume : Measure ℝ))
     (ν := (volume : Measure ℝ)))
       (MeasurePreserving.id (volume : Measure ℝ))
   exact ha.comp (hs.comp (ha.symm MeasurableEquiv.prodAssoc))
 
 private theorem preserving_swapYZ : MeasurePreserving swapYZ :=
-  preserving_prod (MeasurePreserving.id (volume : Measure ℝ))
+  MeasurePreserving.prod (MeasurePreserving.id (volume : Measure ℝ))
     (Measure.measurePreserving_swap (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ)))
 
 private theorem tail_swapXY (b : ℝ) (p : Triple) :
@@ -277,12 +269,12 @@ private theorem preserving_neg_real : MeasurePreserving (fun x : ℝ => -x) :=
   Measure.measurePreserving_neg volume
 
 private theorem preserving_flipX : MeasurePreserving flipX :=
-  preserving_prod preserving_neg_real
-    (preserving_prod (MeasurePreserving.id volume) preserving_neg_real)
+  MeasurePreserving.prod preserving_neg_real
+    (MeasurePreserving.prod (MeasurePreserving.id volume) preserving_neg_real)
 
 private theorem preserving_flipY : MeasurePreserving flipY :=
-  preserving_prod (MeasurePreserving.id volume)
-    (preserving_prod preserving_neg_real preserving_neg_real)
+  MeasurePreserving.prod (MeasurePreserving.id volume)
+    (MeasurePreserving.prod preserving_neg_real preserving_neg_real)
 
 private theorem sortedTail_flipX (b : ℝ) (p : Triple) :
     flipX p ∈ sortedTail b ↔ p ∈ sortedTail b := by
@@ -531,13 +523,8 @@ private theorem integral_x_arc {a b r : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb 
   dsimp [J]
   ring
 
-private theorem one_div_sqrt_two : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
-  have h : 0 < Real.sqrt 2 := by positivity
-  field_simp
-  nlinarith [sqrt_two_sq]
-
 private theorem arcsin_one_div_sqrt_two : Real.arcsin (1 / Real.sqrt 2) = Real.pi/4 := by
-  rw [one_div_sqrt_two, ← Real.sin_pi_div_four, Real.arcsin_sin] <;>
+  rw [← Real.sqrt_div_self', ← Real.sin_pi_div_four, Real.arcsin_sin] <;>
     linarith [Real.pi_pos]
 
 private theorem integral_tail_closed {b : ℝ} (hb : 1 ≤ b) (hbr : b ≤ Real.sqrt 2) :
