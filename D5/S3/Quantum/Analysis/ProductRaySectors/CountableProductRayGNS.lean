@@ -1,6 +1,6 @@
 /- GID: D5/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS
    generality: I
-   mirror-B: D5/B/S3/Quantum/Analysis/NullConeGravity/CountableProductRayGNS
+   mirror-B: D5/B/S3/Quantum/Analysis/ProductRaySectors/CountableProductRayGNS
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
