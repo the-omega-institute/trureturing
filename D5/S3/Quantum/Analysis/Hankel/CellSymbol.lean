@@ -94,6 +94,20 @@ private def traceClassStar (T : TraceClass E) : TraceClass E :=
 def phasePair (z : ℂ) (T : TraceClass E) : TraceClass E :=
   z • T + star z • traceClassStar T
 
+theorem phasePair_value (z : ℂ) (T : TraceClass E) :
+    (phasePair z T).val = z • T.val + star z • star T.val := rfl
+
+theorem phasePair_phase_norm_le (z w : ℂ) (T : TraceClass E) :
+    ‖phasePair z T - phasePair w T‖ ≤ 2 * (‖z - w‖ * ‖T‖) := by
+  have heq : phasePair z T - phasePair w T =
+      (z - w) • T + star (z - w) • traceClassStar T := by
+    unfold phasePair
+    rw [star_sub, sub_smul, sub_smul]
+    abel
+  rw [heq]
+  exact (norm_add_le _ _).trans_eq (by
+    rw [norm_smul, norm_smul, norm_star, traceClassStar_norm, two_mul])
+
 private theorem traceClassStar_sub (S T : TraceClass E) :
     traceClassStar (S - T) = traceClassStar S - traceClassStar T := by
   apply Subtype.ext
