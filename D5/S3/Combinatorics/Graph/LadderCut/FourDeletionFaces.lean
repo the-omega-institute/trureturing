@@ -234,7 +234,8 @@ private theorem mem_of_emptyColumn {d : Finset (Vertex n)} {i : Fin n}
     (hi : i ∈ emptyColumns d) (b : Bool) : (i, b) ∈ d :=
   Classical.byContradiction fun hb => mem_emptyColumns_iff.mp hi ⟨b, hb⟩
 
-private theorem blocked_deleted_pair {twisted : Bool} {d : Finset (Vertex n)} {i : Fin n}
+/-- A blocked boundary contributes its two deleted vertices as a forward auxiliary diagonal. -/
+theorem blocked_deleted_pair {twisted : Bool} {d : Finset (Vertex n)} {i : Fin n}
     (h : nonmatchingSurvivors twisted d i) :
     ∃ b, (i, b) ∈ d ∧ (next i, blockedRail twisted i b) ∈ d := by
   obtain ⟨b, c, _, hb, _, hc, hne⟩ := h
