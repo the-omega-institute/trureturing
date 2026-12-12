@@ -51,9 +51,9 @@ abbrev actualResidual : Realization residualSignature :=
 private def negativeResidual : Realization residualSignature :=
   realize residualSignature (fun _ _ _ _ => -1) (fun e => nomatch e)
 
-private def primitivePhase : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
+def primitivePhase : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
 
-private theorem primitivePhase_root : IsPrimitiveRoot primitivePhase 3 := by
+theorem primitivePhase_root : IsPrimitiveRoot primitivePhase 3 := by
   simpa [primitivePhase] using Complex.isPrimitiveRoot_exp 3 (by decide)
 
 private theorem modeScale_ne_zero : ((Real.sqrt 3 : ℝ) : ℂ) ≠ 0 :=
@@ -86,7 +86,7 @@ private theorem residualDependence : ObservationalDependence residualSignature a
   norm_num [gramResidual, outerGram, vecMulVec_apply, Pi.star_apply,
     Matrix.one_apply, Matrix.hadamard_apply] at h
 
-private theorem soleRoleSensitivity {A : Arena} (actual rejected : Realization A.signature)
+theorem soleRoleSensitivity {A : Arena} (actual rejected : Realization A.signature)
     [Subsingleton A.signature.Role] [IsEmpty A.signature.Anchor]
     (sameAnchors : actual.anchor = rejected.anchor) (negative : ¬ A.Law rejected) :
     Sensitivity A actual := by
@@ -137,7 +137,7 @@ private theorem copyGramsRejects : ¬ copyGramsArena.Law zeroMode := by
     simp [outerGram, vecMulVec_apply]
   norm_num [zeroMode, realize, Matrix.one_apply, mode_gram_zero_diag, hzero] at hentry
 
-private theorem negativeResidual_not_psd : ¬ (-1 : GramMatrix).PosSemidef := by
+theorem negativeResidual_not_psd : ¬ (-1 : GramMatrix).PosSemidef := by
   intro h
   have hentry := (Complex.nonneg_iff.mp (h.diag_nonneg (i := 0))).1
   norm_num [Matrix.one_apply] at hentry
@@ -374,6 +374,150 @@ def oneDimensionalAttainmentRegistration : Contract.Registration.{_, _, _, 0, 0,
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+/-- The unnormalized success Gram determines the failure Gram at fixed trine phase. -/
+abbrev meanResidualSignature : Signature where
+  Params := ℂ
+  State _ := GramMatrix
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := GramMatrix
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+abbrev actualMeanResidual : Realization meanResidualSignature :=
+  realize meanResidualSignature
+    (fun _ ω S => gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1) (fun e => nomatch e)
+
+def zeroMeanResidual : Realization meanResidualSignature :=
+  realize meanResidualSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev meanSuccessBoundArena : Arena where
+  signature := meanResidualSignature
+  Law M := ∀ (ω : ℂ) (_hw : IsPrimitiveRoot ω 3) (S : GramMatrix)
+    (_hS : S.PosSemidef) (_hR : (M.readout () ω S).PosSemidef), S.trace.re / 3 ≤ 4 / 5
+
+abbrev meanSuccessEqIffArena : Arena where
+  signature := meanResidualSignature
+  Law M := ∀ (ω : ℂ) (_hw : IsPrimitiveRoot ω 3) (S R : GramMatrix),
+    let P := outerGram (trineMode ω)
+    (S.PosSemidef ∧ R.PosSemidef ∧ R = M.readout () ω S ∧ S.trace.re / 3 = 4 / 5) ↔
+      S = (6 / 5 : ℂ) • (1 - P) ∧ R = (3 / 5 : ℂ) • P
+
+private theorem meanResidualDependence :
+    ObservationalDependence meanResidualSignature actualMeanResidual := by
+  intro role
+  refine ⟨primitivePhase, 0, 1, ?_⟩
+  intro heq
+  have h := congrArg (fun M : GramMatrix => M 0 0) heq
+  change gramResidual (twoCopyGram primitivePhase) (threeCopyGram primitivePhase) 0 1 0 0 =
+    gramResidual (twoCopyGram primitivePhase) (threeCopyGram primitivePhase) 1 1 0 0 at h
+  rw [(trine_copy_grams primitivePhase primitivePhase_root).2] at h
+  norm_num [gramResidual, Matrix.hadamard_apply, outerGram, vecMulVec_apply,
+    Pi.star_apply, Matrix.one_apply] at h
+  have hre := congrArg Complex.re h
+  simp at hre
+  linarith
+
+private theorem meanSuccessBoundRejects : ¬ meanSuccessBoundArena.Law zeroMeanResidual := by
+  intro h
+  have hbad := h primitivePhase primitivePhase_root 1 Matrix.PosSemidef.one Matrix.PosSemidef.zero
+  norm_num [Matrix.trace_one] at hbad
+
+private theorem meanSuccessEqIffRejects : ¬ meanSuccessEqIffArena.Law zeroMeanResidual := by
+  intro h
+  let P := outerGram (trineMode primitivePhase)
+  have hbad := (h primitivePhase primitivePhase_root ((6 / 5 : ℂ) • (1 - P))
+    ((3 / 5 : ℂ) • P)).mpr ⟨rfl, rfl⟩
+  have hentry := congrArg (fun M : GramMatrix => M 0 0) hbad.2.2.1
+  change ((3 / 5 : ℂ) • P) 0 0 = (0 : ℂ) at hentry
+  norm_num [P, mode_gram_zero_diag] at hentry
+
+def meanSuccessBoundEvidence :
+    Registration meanSuccessBoundArena (type_of% (@mean_success_bound)) where
+  actual := actualMeanResidual
+  bridge := Iff.rfl
+  variation := ⟨@mean_success_bound, zeroMeanResidual, meanSuccessBoundRejects⟩
+  sensitivity := soleRoleSensitivity (A := meanSuccessBoundArena) actualMeanResidual
+    zeroMeanResidual rfl meanSuccessBoundRejects
+  dependence := meanResidualDependence
+
+def meanSuccessEqIffEvidence :
+    Registration meanSuccessEqIffArena (type_of% (@mean_success_eq_iff)) where
+  actual := actualMeanResidual
+  bridge := Iff.rfl
+  variation := ⟨@mean_success_eq_iff, zeroMeanResidual, meanSuccessEqIffRejects⟩
+  sensitivity := soleRoleSensitivity (A := meanSuccessEqIffArena) actualMeanResidual
+    zeroMeanResidual rfl meanSuccessEqIffRejects
+  dependence := meanResidualDependence
+
+def meanSuccessBoundRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@mean_success_bound) (Realization meanResidualSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineHeraldedCloning.mean_success_bound.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineHeraldedCloning.meanSuccessBoundEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨meanSuccessBoundArena⟩
+  objectArena := .source ⟨meanSuccessBoundArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source meanSuccessBoundArena ⟨meanSuccessBoundEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize meanResidualSignature
+    (fun _ ω S => gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineHeraldedCloning
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "domain", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def meanSuccessEqIffRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@mean_success_eq_iff) (Realization meanResidualSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineHeraldedCloning.mean_success_eq_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineHeraldedCloning.meanSuccessEqIffEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨meanSuccessEqIffArena⟩
+  objectArena := .source ⟨meanSuccessEqIffArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source meanSuccessEqIffArena ⟨meanSuccessEqIffEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize meanResidualSignature
+    (fun _ ω S => gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineHeraldedCloning
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body",
+        "fn", "arg", "arg", "arg", "fn", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

@@ -1,0 +1,59 @@
+# Structural exclusion of the tight Desargues candidate
+
+## Abstract
+
+Tight degree counting and Fourier separation exclude the Desargues graph at order 30 and degree six.
+
+**Definition 1.1 (Two-element vertex labels).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Pair`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Pair` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Pair is the subtype of finite subsets of Fin 5 with cardinality two. These subsets label the vertices on each sheet of the bipartite Kneser graph.
+
+**Definition 1.2 (Desargues graph).**
+
+$$D = \operatorname{BipartiteDoubleCover}\left(\operatorname{KG}\left(5, 2\right)\right)$$
+
+*Formalization.* `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Degree deficiency, rigidity and a spectral obstruction for induced embeddings into abelian Cayley graphs*. DOI: [10.48550/arXiv.2611.38617](https://doi.org/10.48550/arXiv.2611.38617). URL: <https://arxiv.org/abs/2611.38617v1>.
+
+*Commentary.*
+
+Each sheet consists of the two-element subsets of a five-element set. Edges join disjoint pairs on opposite sheets. In Proposition 4.11, complementing the three-element subsets of the middle layers of the five-cube gives this graph.
+
+**Theorem 1.3 (No tight induced Cayley embedding).**
+
+$$\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{Finite}\left(A\right)] \forall S \in \operatorname{Finset}\left(A\right),\; \operatorname{Card}\left(A\right) = 30 \land \operatorname{Card}\left(S\right) = 6 \land \operatorname{Admissible}\left(S\right) \Rightarrow \operatorname{IsEmpty}\left(\operatorname{IndEmb}\left(D, \operatorname{Cay}\left(A, S\right)\right)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/fokam-souop-bitjoka-2026-desargues-tight-candidate` (proved) by `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-desargues-tight-candidate","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result","resolution_kind":"proved"} -->
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Degree deficiency, rigidity and a spectral obstruction for induced embeddings into abelian Cayley graphs*. DOI: [10.48550/arXiv.2611.38617](https://doi.org/10.48550/arXiv.2611.38617). URL: <https://arxiv.org/abs/2611.38617v1>.
+
+*Commentary.*
+
+The quantifier ranges over all finite additive commutative groups A and finite connection sets S that omit zero and are closed under negation. IndEmb is the type of adjacency-preserving and adjacency-reflecting injections.
+
+The order forces the host group to be cyclic. Tight degree counting makes the ten omitted vertices independent and fixes the number of omitted neighbors at every occupied vertex. Fourier coefficients over the field of order 211, together with the residue identities, force the omitted vertices to form one coset modulo three.
+
+The other two cosets are the sheets. Distinct vertices on one sheet have Petersen adjacency exactly when they have no common neighbor in the occupied image. Translation within the coset preserves this relation. Two of the three steps at a vertex can be chosen from distinct inverse classes. Their commuting square gives two distinct common neighbors to a pair of distinct Petersen vertices, a contradiction.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Pair`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result`

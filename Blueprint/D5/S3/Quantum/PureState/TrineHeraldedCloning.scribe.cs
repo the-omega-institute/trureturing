@@ -9,7 +9,7 @@ internal sealed class TrineHeraldedCloningDocument : IScribeDocumentDefinition
     private const string ModulePath = "D5/S3/Quantum/PureState/TrineHeraldedCloning.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Sharp Gram feasibility thresholds for exact heralded cloning of the trine.",
+        "Sharp Gram feasibility thresholds and equality classification for exact heralded cloning of the trine.",
         H("Two-to-three heralded cloning of the trine"),
         Blocks(
             Paragraph(Text("Let S = {0, 1, 2} index the rows and columns of matrices in "),
@@ -45,7 +45,8 @@ internal sealed class TrineHeraldedCloningDocument : IScribeDocumentDefinition
                 + "of Dunjko and Andersson’s optimization for uniform transformations "
                 + "between symmetric state families. The trace bound applies directly to "
                 + "every success Gram, including noncirculant ones. "
-                + "[Dunjko–Andersson, §3.1, Eqs. (6)–(12)](https://arxiv.org/pdf/1206.5093#page=7)"),
+                + "[Dunjko–Andersson, §3.1, normalized convolution, Eqs. (9)–(12), v1 p. 8]"
+                + "(https://arxiv.org/pdf/1206.5093v1#page=8)"),
             Paragraph(Text("Write "), Math(Equal(EndpointGram,
                 Multiply(Ratio(3, 2), Parenthesized(Subtract(F.Id("I"), F.Id("P")))))),
                 Text(" for the endpoint success Gram.")),
@@ -53,6 +54,39 @@ internal sealed class TrineHeraldedCloningDocument : IScribeDocumentDefinition
                 UnrestrictedAttainment(),
                 "The flag kets (1, ω²ʲ)/√2 have Gram C₀ of rank two. The amplitudes ωʲ/√5 "
                 + "in a separate failure line have Gram (3/5)P."),
+            Paragraph(Text(
+                "For label-dependent success probabilities, let H be the unnormalized success Gram "
+                + "of the success flags scaled by the square roots of their respective probabilities. "
+                + "Its diagonal entries are the individual success probabilities. Let F be the failure "
+                + "Gram, so the Gram decomposition is A = B ∘ H + F. With equal priors, the "
+                + "mean success probability is Re tr(H)/3.")),
+            Theorem("mean-success-bound", "mean_success_bound", "Mean success bound",
+                MeanSuccessBound(),
+                "The copy Gram formulas give F = (3/4)(I + P) − (9/8)diag(H) + H/8, "
+                + "where diag(H) retains only the diagonal of H. Using QP = 0, tr(Q) = 2 "
+                + "and Qⱼⱼ = 2/3 gives 12 − 5 tr(H) = tr(PH) + 8 tr(QF). By cyclicity, "
+                + "the two traces on the right are the traces of PHP and QFQ, respectively. "
+                + "Both compressions are positive semidefinite, so taking real parts gives the bound.",
+                "Under equal priors, uniformization gives a transformation with a common success "
+                + "probability equal to the original mean. The cyclic phase shift acts on both copy "
+                + "families, so Dunjko and Andersson's uniformization lemma and normalized "
+                + "Fourier convolution apply to the optimum value. "
+                + "[Dunjko–Andersson, §3, Lemma 2](https://arxiv.org/pdf/1206.5093v1#page=5) "
+                + "[Dunjko–Andersson, §3.1, Eqs. (9)–(12)](https://arxiv.org/pdf/1206.5093v1#page=8)"),
+            Theorem("mean-success-eq-iff", "mean_success_eq_iff", "Equality at mean success 4/5",
+                MeanSuccessEqIff(),
+                "At equality, the trace identity forces tr(QFQ) = 0. Every diagonal entry "
+                + "of this positive semidefinite compression is nonnegative, so each is zero. "
+                + "For each column q of Q, q∗Fq = 0 implies Fq = 0 by positivity. Thus FQ = 0 "
+                + "and QF = 0 by conjugate transpose, giving F = PFP. The residual equality "
+                + "and the unit diagonal of B give tr(F) = 3 − tr(H) = 3/5. Since P has rank one, "
+                + "this fixes F = (3/5)P.",
+                "Every entry of B is nonzero, with diagonal 1 and off-diagonal −1/8. "
+                + "Recover H entrywise as Hᵢⱼ = (Aᵢⱼ − Fᵢⱼ)/Bᵢⱼ. Scaling the unrestricted "
+                + "endpoint success Gram C₀ by 4/5 produces H = (6/5)Q and the same F. "
+                + "These matrices are positive semidefinite, satisfy the residual equality "
+                + "and give mean success 4/5. The classification applies to the original "
+                + "feasible pair (H, F), before uniformization."),
             Theorem("one-dimensional-threshold", "one_dimensional_threshold",
                 "Threshold for every one-dimensional flag", OneDimensionalThreshold(),
                 "One-dimensional flag amplitudes conj(zⱼ) have Gram zz∗. There is a nonzero "
@@ -105,6 +139,33 @@ internal sealed class TrineHeraldedCloningDocument : IScribeDocumentDefinition
     private static Formula UnrestrictedAttainment() => WithRoot(
         And(Psd(EndpointGram), And(UnitDiagonal(EndpointGram),
             Equal(Residual(Ratio(4, 5), EndpointGram), Multiply(Ratio(3, 5), F.Id("P"))))));
+
+    private static Formula MeanSuccessBound()
+    {
+        Formula success = F.Id("H");
+        return WithRoot(Bind(Forall, success, Matrix,
+            Implies(And(Psd(success), Psd(UnnormalizedResidual(success))),
+                AtMost(MeanSuccess(success), Ratio(4, 5)))));
+    }
+
+    private static Formula MeanSuccessEqIff()
+    {
+        Formula success = F.Id("H");
+        Formula failure = F.Id("F");
+        Formula feasible = And(Psd(success), And(Psd(failure),
+            And(Equal(failure, UnnormalizedResidual(success)), Equal(MeanSuccess(success), Ratio(4, 5)))));
+        Formula normalForm = And(
+            Equal(success, Multiply(Ratio(6, 5), Parenthesized(Subtract(F.Id("I"), F.Id("P"))))),
+            Equal(failure, Multiply(Ratio(3, 5), F.Id("P"))));
+        return WithRoot(Bind(Forall, success, Matrix, Bind(Forall, failure, Matrix, Iff(feasible, normalForm))));
+    }
+
+    private static Formula MeanSuccess(Formula success) =>
+        new Formula.Fraction(Seq(Operatorname, Grp(F.Id("Re")), Sp,
+            Operatorname, Grp(F.Id("tr")), Parenthesized(success)), D(3));
+
+    private static Formula UnnormalizedResidual(Formula success) =>
+        Subtract(F.Id("A"), Seq(F.Id("B"), Sp, Circ, Sp, success));
 
     private static Formula OneDimensionalThreshold() => WithRoot(WithPhases(
         WithNonnegativeProbability(Iff(Psd(Residual(F.Id("p"), PhaseGram)),
