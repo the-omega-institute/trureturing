@@ -1,7 +1,7 @@
 /- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/AllPathSampleLocalization
    generality: I
-   mirror - B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/AllPathSampleLocalization
-   mirror - E: none(waiver:noncomputational-analytic-estimate)
+   mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/AllPathSampleLocalization
+   mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: none
    digest: Relative localization of near-minimizing Hessian samples for arbitrary moving caps. -/
