@@ -29,11 +29,11 @@ local notation "vol" => (volume : Measure ℝ)
 local notation "volPair" => (Measure.prod vol vol)
 local notation "ρ" => ((Real.sqrt 2)⁻¹)
 
-private def rotation : ℂ := ⟨ρ, ρ⟩
+def rotation : ℂ := ⟨ρ, ρ⟩
 
 private theorem rotation_re : rotation.re = ρ := rfl
 
-private theorem rotation_norm : ‖rotation‖ = 1 := by
+theorem rotation_norm : ‖rotation‖ = 1 := by
   have hs : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hρ : ρ ^ 2 = 1 / 2 := by rw [inv_pow, hs]; norm_num
   have hre : rotation.im = ρ := rfl
@@ -42,19 +42,19 @@ private theorem rotation_norm : ‖rotation‖ = 1 := by
     linarith only [hρ]
   exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp (by simpa using hsq)
 
-private def rate (a x : ℝ) : ℂ :=
+def rate (a x : ℝ) : ℂ :=
   (a : ℂ) / 2 * rotation + conj rotation * (x : ℂ)
 
-private theorem rate_re (a x : ℝ) : (rate a x).re = ρ * (a / 2 + x) := by
+theorem rate_re (a x : ℝ) : (rate a x).re = ρ * (a / 2 + x) := by
   simp [rate, Complex.mul_re, rotation_re]
   ring
 
-private def denom (a x y : ℝ) : ℂ := (a : ℂ) - Complex.I * (↑x + ↑y)
+def denom (a x y : ℝ) : ℂ := (a : ℂ) - Complex.I * (↑x + ↑y)
 
-private theorem denom_re (a x y : ℝ) : (denom a x y).re = a := by
+theorem denom_re (a x y : ℝ) : (denom a x y).re = a := by
   simp [denom, Complex.sub_re, Complex.mul_re, Complex.add_im]
 
-private theorem rate_add (a x y : ℝ) : rate a x + rate a y = rotation * denom a x y := by
+theorem rate_add (a x y : ℝ) : rate a x + rate a y = rotation * denom a x y := by
   have hc : conj rotation = -(rotation * Complex.I) := by
     apply Complex.ext <;> simp [rotation, Complex.mul_re, Complex.mul_im]
   rw [rate, rate, hc, denom]
