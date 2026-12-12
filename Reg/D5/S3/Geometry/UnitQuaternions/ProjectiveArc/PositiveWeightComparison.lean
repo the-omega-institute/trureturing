@@ -270,5 +270,100 @@ private def calibrationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _,
   familyRecord := none
   options := #[]
 
+private def observeOuter (p : Params.{u}) (w : p.1) : ℝ :=
+  letI := p.2.1
+  letI := p.2.2.1
+  projectiveAngle w p.2.2.2
+
+private def outerActual : Realization arcSignature.{u} :=
+  realize arcSignature (fun _ => observeOuter) (fun e => nomatch e)
+
+private abbrev outerArena : Arena where
+  signature := arcSignature.{u}
+  Law R := ∀ {V : Type u} [group : NormedAddCommGroup V] [space : InnerProductSpace ℝ V]
+    {A v w B : V} (_ : ‖A‖ = 1) (_ : ‖v‖ = 1) (_ : ‖w‖ = 1) (_ : ‖B‖ = 1)
+    {l r : ℝ} (_ : 0 < l) (_ : 0 < r)
+    (_ : projectiveAngle v w ≤ projectiveAngle A B),
+    let x := projectiveAngle A v
+    let d := projectiveAngle v w
+    let y := R.readout () ⟨V, group, space, B⟩ w
+    let δ := projectiveAngle A B
+    ∃ x' y' : ℝ, 0 ≤ x' ∧ 0 ≤ y' ∧ x' + d + y' = δ ∧
+      l * defect x' + r * defect y' ≤ l * defect x + r * defect y ∧
+      (δ < x + d + y → l * defect x' + r * defect y' < l * defect x + r * defect y)
+
+private theorem outerZeroFails : ¬ outerArena.{u}.Law zeroReadout := by
+  intro law
+  have hself : projectiveAngle (basis.{u} 0) (basis.{u} 0) = 0 := by
+    simpa only [q_zero] using angle_self.{u} 0
+  have hpin := angle_basis.{u} (by decide : (0 : Fin 3) ≠ 1)
+  have hguard : projectiveAngle (basis.{u} 0) (basis.{u} 0) ≤
+      projectiveAngle (basis.{u} 0) (basis.{u} 1) := by
+    rw [hself, hpin]
+    positivity
+  obtain ⟨x', y', _, _, hspan, hcost, _⟩ :=
+    law (norm_basis 0) (norm_basis 0) (norm_basis 0) (norm_basis 1)
+      (l := 1) (r := 1) zero_lt_one zero_lt_one hguard
+  change x' + projectiveAngle (basis 0) (basis 0) + y' =
+    projectiveAngle (basis 0) (basis 1) at hspan
+  change 1 * defect x' + 1 * defect y' ≤ 1 * defect (projectiveAngle (basis 0) (basis 0)) +
+    1 * defect 0 at hcost
+  rw [hself, hpin] at hspan
+  have hy : y' = Real.pi / 2 - x' := by linarith
+  rw [hself, hy] at hcost
+  simp [defect, Real.sin_pi_div_two_sub] at hcost
+  linarith [Real.sin_sq_add_cos_sq x']
+
+private theorem observesOuter : ObservationalDependence arcSignature.{u} outerActual := by
+  intro _
+  refine ⟨⟨Sample.{u}, inferInstance, inferInstance, basis 1⟩, basis 1, basis 2, ?_⟩
+  change projectiveAngle (basis 1) (basis 1) ≠ projectiveAngle (basis 2) (basis 1)
+  have hself : projectiveAngle (basis.{u} 1) (basis.{u} 1) = 0 := by
+    simpa only [q_half] using angle_self.{u} (Real.pi / 2)
+  rw [hself, angle_basis (by decide : (2 : Fin 3) ≠ 1)]
+  exact ne_of_lt (by positivity)
+
+private def outerEvidence :
+    Registration outerArena.{u} (type_of% @outer_face_comparison.{u}) where
+  actual := outerActual
+  bridge := Iff.rfl
+  variation := ⟨@outer_face_comparison.{u}, zeroReadout, outerZeroFails⟩
+  sensitivity := sensitivity outerArena.Law outerActual zeroReadout outerZeroFails
+  dependence := observesOuter
+
+private def outerAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@outer_face_comparison.{u}) (Realization arcSignature.{u}) Unit Unit where
+  unitName := `PositiveWeightComparison.outer_face_comparison.__information_unit
+  realizationName := ``outerEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨outerArena.{u}⟩
+  objectArena := .source ⟨outerArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source outerArena ⟨outerEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize arcSignature.{u} (fun _ => observeOuter) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.ProjectiveArc.PositiveWeightComparison
+    definition := none
+    coordinates := #[0, 6]
+    readouts := #[{
+      path := #[
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Geometry.UnitQuaternions.ProjectiveArc.PositiveWeightComparison
