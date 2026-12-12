@@ -25,7 +25,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScale
 
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private meanEntry gapEntry from
+open private meanEntry gapEntry anchor_radial_root anchorRadialNumerator_strictAnti from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
 open private meanDiagonal gapDiagonal gapCoefficient mixedCoefficient D
   diagonals_at_zero_gap mixed_coefficient_at_root gap_coefficient_at_zero from
@@ -143,7 +143,7 @@ theorem finite_scale_anchor_comparison :
     let readAnchor (sample : ℝ × ℝ × ℝ × (ℝ × ℝ)) :=
       let (c,m,g,d) := sample
       lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d
-    ∀ {rho : ℝ}, rho ∈ Ioo 0 1 → anchorRadialNumerator rho = 0 →
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
     let A := (30*rho^2-33*rho+36)/(1-rho)
     ∃ C ≥ 0, ∃ kappa > 0, ∃ eta > 0,
       ∀ {c m g : ℝ}, c ∈ Ioo 0 1 → 0 ≤ g → g < m → m+g ≤ 1 →
@@ -153,7 +153,12 @@ theorem finite_scale_anchor_comparison :
             readAnchor (c,m,g,d)) ∧
         readAnchor (c,m,g,(Real.sqrt 2/2,-(Real.sqrt 2/2))) ≤
           diagonalCurvature c m + (A+C*(|c-rho|+1-m))*g^2 := by
-  intro readAnchor rho hr hRoot A
+  intro readAnchor rho hRoot A
+  obtain ⟨reference,⟨hInterval,hReference⟩,_⟩ := anchor_radial_root
+  have hEq : rho = reference := anchorRadialNumerator_strictAnti.injective (hRoot.trans hReference.symm)
+  have hr : rho ∈ Ioo 0 1 := hEq ▸
+    ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1,
+      hInterval.2.trans (by norm_num)⟩
   obtain ⟨C,hC,eta,hEta,hBound⟩ := gap_coefficients_lipschitz hr hRoot
   let p₀ : ℝ × ℝ × ℝ := (rho,1,0)
   let margin (p : ℝ × ℝ × ℝ) :=

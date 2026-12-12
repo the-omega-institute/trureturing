@@ -34,7 +34,7 @@ private noncomputable def arena : Arena where
   signature := signature
   Law model :=
     let readAnchor := model.readout () ()
-    ∀ {rho : ℝ}, rho ∈ Ioo 0 1 → anchorRadialNumerator rho = 0 →
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
     let A := (30*rho^2-33*rho+36)/(1-rho)
     ∃ C ≥ 0, ∃ kappa > 0, ∃ eta > 0,
       ∀ {c m g : ℝ}, c ∈ Ioo 0 1 → 0 ≤ g → g < m → m+g ≤ 1 →
@@ -50,7 +50,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   obtain ⟨rho,⟨hInterval,hRoot⟩,_⟩ := anchor_radial_root
   have hRho : rho ∈ Ioo 0 1 := ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1,
     hInterval.2.trans (by norm_num)⟩
-  obtain ⟨C,hC,kappa,hK,eta,hEta,hEstimate⟩ := law hRho hRoot
+  obtain ⟨C,hC,kappa,hK,eta,hEta,hEstimate⟩ := law hRoot
   have hNear : |rho-rho|+1-1 < eta := by
     simpa only [sub_self, abs_zero, zero_add] using hEta
   have hLower := (hEstimate (c := rho) (m := 1) (g := 0) hRho

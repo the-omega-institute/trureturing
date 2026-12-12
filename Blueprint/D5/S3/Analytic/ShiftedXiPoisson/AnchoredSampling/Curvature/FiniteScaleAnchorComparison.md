@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Fini
 
 *Commentary.*
 
-Let ρ in (0,1) be the anchor radial root. There are constants C≥0, κ>0 and η>0 valid for all caps 0<c<1 and mean depths with E=|c−ρ|+1−m<η. Take half-gap g≥0 with g<m and m+g≤1. Put A=(30ρ²−33ρ+36)/(1−ρ). The anchor-only normalized line Hessian at (m−g,m+g) in every Euclidean unit direction d is bounded below by the repeated-depth curvature plus (A−CE)g²+κ(d₁+d₂)², where κ>0. In the unit anti-diagonal direction it is bounded above by the same curvature plus (A+CE)g².
+Let ρ be a real root of the anchor cubic. The isolated root lies in (0,1). There are constants C≥0, κ>0 and η>0 valid for all caps 0<c<1 and mean depths with E=|c−ρ|+1−m<η. Take half-gap g≥0 with g<m and m+g≤1. Put A=(30ρ²−33ρ+36)/(1−ρ). The anchor-only normalized line Hessian at (m−g,m+g) in every Euclidean unit direction d is bounded below by the repeated-depth curvature plus (A−CE)g²+κ(d₁+d₂)², where κ>0. In the unit anti-diagonal direction it is bounded above by the same curvature plus (A+CE)g².
 
 In the orthonormal mean and gap directions, the two diagonal entries have a positive separation at the reference point. Locally the separation is at least half its reference value. Completing the square retains half the local separation on the mean component. The mixed entry is proportional to g. Its coefficient vanishes at the reference point. The two gap coefficients are locally Lipschitz, and feasibility gives g≤1−m.
 

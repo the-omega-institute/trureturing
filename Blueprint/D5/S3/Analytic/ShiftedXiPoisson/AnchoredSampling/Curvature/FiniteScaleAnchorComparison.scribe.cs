@@ -19,7 +19,8 @@ internal sealed class FiniteScaleAnchorComparisonDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let ρ in (0,1) be the anchor radial root. There are constants "
+                        "Let ρ be a real root of the anchor cubic. The isolated root lies "
+                        + "in (0,1). There are constants "
                         + "C≥0, κ>0 and η>0 valid for all caps 0<c<1 and mean depths "
                         + "with E=|c−ρ|+1−m<η. Take half-gap g≥0 with "
                         + "g<m and m+g≤1. Put A=(30ρ²−33ρ+36)/(1−ρ). The anchor-only "
