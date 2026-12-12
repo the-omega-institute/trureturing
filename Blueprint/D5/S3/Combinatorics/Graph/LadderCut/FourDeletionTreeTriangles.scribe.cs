@@ -17,7 +17,11 @@ internal sealed class FourDeletionTreeTrianglesDocument : IScribeDocumentDefinit
             Node("inclusion", "fourDeletionTreeTriangleComplex_le", "Inclusion in the cut complex", DescribeRole.Theorem,
                 "The tree step is an auxiliary edge and hence its triangle is a cut face. Every pair of vertices also extends to a triangle containing a rung."),
             Node("existence", "exists_fourDeletionTreeTriangleComplex", "Spanning tree and unique triangle step", DescribeRole.Theorem,
-                "Connectivity supplies the spanning tree. A shortest walk in the tree is a path, and the tree has a unique path between its endpoints. The first step reduces the remaining distance by one."))));
+                "Connectivity supplies the spanning tree. A shortest walk in the tree is a path, and the tree has a unique path between its endpoints. The first step reduces the remaining distance by one."),
+            Node("collapse", "fourDeletionTreeTriangleCollapse", "Collapse to the spanning tree", DescribeRole.Definition,
+                "Remove a remaining non-tree edge of greatest tree distance with its first-step triangle. In each indexed triangle the indexing edge is strictly longer than the other two edges. A different triangle containing the chosen edge would have a longer indexing edge, which has already been removed. Equal distances may be processed in either order. With no non-tree edges remaining, the complex is the spanning tree and the sequence has no further steps."),
+            Node("edge-reduction", "fourDeletionEdgeReduction", "Reduction of ordered edges", DescribeRole.Theorem,
+                "In the ordered integer chains, the boundary of the triangle removed at each step contains its free edge with coefficient plus or minus one. Subtracting the other two edge terms expresses the free edge in terms of retained edges modulo tree-triangle boundaries. Iterating expresses each cut-complex edge generator as a tree-supported chain modulo those boundaries."))));
 
     private static DocumentBlock Node(string id, string declaration, string title, DescribeRole role, string text) =>
         Describe.Lean(DescribeId.Create("four-deletion-tree-triangles-" + id), DeclarationHandle.Create(Owner + declaration),
