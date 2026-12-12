@@ -57,11 +57,13 @@ internal sealed class FirstClippingDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "volumeCDF_through_contact"),
                 H("Cumulative law through first contact"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.D(0), F.Le, F.Sp, F.Id("b"), F.Le, F.Sp, Contact(), F.Implies, F.Sp,
-                    Call("G", "b"), F.Eq, Uncut()))),
+                    F.D(0), F.Le, F.Sp, F.Id("b"), F.Implies, F.Sp, F.Open,
+                    Call("G", "b"), F.Eq, Uncut(), F.Iff, F.Sp,
+                    F.Id("b"), F.Le, F.Sp, Contact(), F.Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Containment makes the exterior loss vanish throughout this closed interval. " +
-                    "The signed cubic is negative for b < 0. Above first contact, choose " +
+                Blocks(Paragraph(Text("For nonnegative b, the cubic is exact precisely through first contact, " +
+                    "including the contact radius, because containment makes the exterior loss vanish. " +
+                    "The signed cubic is negative for b < 0. At every radius above first contact, choose " +
                     "1/3 < r < b/√2. All cylinder inequalities are strict at (r,r,r), " +
                     "and its coordinate sum exceeds 1. A small open ball about that point lies " +
                     "outside T and inside the solid, so the loss is positive and G is strictly " +

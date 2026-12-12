@@ -340,12 +340,44 @@ theorem volumeCDF_eq_uncut_sub_loss {b : ℝ} (hb : 0 ≤ b) :
   rw [volume_tetrahedron_real]
   linarith
 
-/-- The uncut cumulative cubic holds through and including first contact. -/
-theorem volumeCDF_through_contact {b : ℝ} (hb : 0 ≤ b) (hc : b ≤ Real.sqrt 2 / 3) :
-    volumeCDF b = 3*(2-Real.sqrt 2)*b^3 := by
-  rw [volumeCDF_eq_uncut_sub_loss hb, clippingLoss,
-    sdiff_eq_empty.mpr ((cylinderSolid_subset_tetrahedron_iff hb).2 hc)]
-  simp
+/-- For a nonnegative radius, the cumulative law equals the uncut cubic exactly through contact. -/
+theorem volumeCDF_through_contact {b : ℝ} (hb : 0 ≤ b) :
+    volumeCDF b = 3*(2-Real.sqrt 2)*b^3 ↔ b ≤ Real.sqrt 2 / 3 := by
+  constructor
+  · intro he
+    by_contra! hab
+    have hc : (1/3 : ℝ) < cutoff b := (lt_div_iff₀ sqrt_two_pos).2 (by linarith)
+    obtain ⟨r, hr₁, hr₂⟩ := exists_between hc
+    let U : Set Triple := {p | scoreSq p.1 p.2.1 p.2.2 < b^2 ∧ 1 < p.1 + p.2.1 + p.2.2}
+    have hscore : Continuous (fun p : Triple => scoreSq p.1 p.2.1 p.2.2) := by
+      unfold scoreSq
+      fun_prop
+    have hsum : Continuous (fun p : Triple => p.1 + p.2.1 + p.2.2) := by fun_prop
+    have hU : IsOpen U :=
+      (isOpen_lt hscore continuous_const).inter (isOpen_lt continuous_const hsum)
+    have hpU : (r, r, r) ∈ U := by
+      have hp := mul_pos (sub_pos.mpr hr₂) (show 0 < cutoff b + r by linarith)
+      have hs : r^2 + r^2 < b^2 := by nlinarith [cutoff_sq b]
+      simp [U, scoreSq, hs, show (1 : ℝ) < r+r+r by linarith]
+    have hsub : U ⊆ cylinderSolid b \ tetrahedron := by
+      rintro ⟨x, y, z⟩ ⟨hs, hf⟩
+      exact ⟨hs.le, fun ht => by
+        have hface := ((physical_iff x y z).1 ht).2.2.2
+        linarith⟩
+    have hpos : 0 < volume (cylinderSolid b \ tetrahedron) :=
+      Measure.measure_pos_of_nonempty_interior _ ⟨(r, r, r), interior_maximal hsub hU hpU⟩
+    have hfin : volume (cylinderSolid b \ tetrahedron) ≠ ∞ :=
+      ne_of_lt ((measure_mono sdiff_subset).trans_lt (by
+        rw [volume_solid hb]
+        exact ENNReal.ofReal_lt_top))
+    have hD : 0 < clippingLoss b := by
+      rw [clippingLoss, volume_tetrahedron_real]
+      exact div_pos (ENNReal.toReal_pos hpos.ne' hfin) (by norm_num)
+    linarith [volumeCDF_eq_uncut_sub_loss hb]
+  · intro hc
+    rw [volumeCDF_eq_uncut_sub_loss hb, clippingLoss,
+      sdiff_eq_empty.mpr ((cylinderSolid_subset_tetrahedron_iff hb).2 hc)]
+    simp
 
 private def face : Set Triple := {p | 1 < p.1 + p.2.1 + p.2.2}
 

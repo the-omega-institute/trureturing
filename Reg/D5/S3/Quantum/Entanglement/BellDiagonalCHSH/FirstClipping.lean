@@ -53,7 +53,7 @@ private theorem solid_dependence : ObservationalDependence solidSignature actual
   exact contact_lt_one.not_ge ((cylinderSolid_subset_tetrahedron_iff (by norm_num)).1 h₀)
 
 private theorem cdf_contact_pos : 0 < volumeCDF (Real.sqrt 2 / 3) := by
-  rw [volumeCDF_through_contact contact_pos.le le_rfl]
+  rw [(volumeCDF_through_contact contact_pos.le).2 le_rfl]
   have h : Real.sqrt 2 < 2 := (Real.sqrt_lt (by norm_num) (by norm_num)).2 (by norm_num)
   positivity
 
@@ -63,12 +63,12 @@ private theorem cdf_dependence : ObservationalDependence scalarSignature actualC
   subst i
   refine ⟨(), Real.sqrt 2 / 3, 0, ?_⟩
   change volumeCDF (Real.sqrt 2 / 3) ≠ volumeCDF 0
-  rw [volumeCDF_through_contact le_rfl contact_pos.le]
+  rw [(volumeCDF_through_contact le_rfl).2 contact_pos.le]
   simpa using cdf_contact_pos.ne'
 
 private theorem loss_at_contact : clippingLoss (Real.sqrt 2 / 3) = 0 := by
   linarith [volumeCDF_eq_uncut_sub_loss contact_pos.le,
-    volumeCDF_through_contact contact_pos.le le_rfl]
+    (volumeCDF_through_contact contact_pos.le).2 le_rfl]
 
 private theorem loss_at_one_pos : 0 < clippingLoss 1 := by
   have hs : Real.sqrt 2 < 2 := (Real.sqrt_lt (by norm_num) (by norm_num)).2 (by norm_num)
@@ -117,13 +117,13 @@ private theorem zero_fails_balance : ¬ balanceArena.Law zeroReadout := by
 
 abbrev contactArena : Arena where
   signature := scalarSignature
-  Law R := ∀ {b : ℝ}, 0 ≤ b → b ≤ Real.sqrt 2 / 3 →
-    R.readout () () b = 3*(2-Real.sqrt 2)*b^3
+  Law R := ∀ {b : ℝ}, 0 ≤ b →
+    (R.readout () () b = 3*(2-Real.sqrt 2)*b^3 ↔ b ≤ Real.sqrt 2 / 3)
 
 private theorem zero_fails_contact : ¬ contactArena.Law zeroReadout := by
   intro h
-  exact cdf_contact_pos.ne' ((volumeCDF_through_contact contact_pos.le le_rfl).trans
-    (h contact_pos.le le_rfl).symm)
+  exact cdf_contact_pos.ne' (((volumeCDF_through_contact contact_pos.le).2 le_rfl).trans
+    ((h contact_pos.le).2 le_rfl).symm)
 
 abbrev exactArena : Arena where
   signature := scalarSignature
@@ -259,7 +259,7 @@ def contactAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

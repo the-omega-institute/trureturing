@@ -32,7 +32,7 @@ The solid consists of a cube of half-side b/√2 and six disjoint protrusions. T
 
 **Theorem 1.3 (Cumulative law through first contact).**
 
-$$0\le b\le \frac{\sqrt{2}}{3}\implies G(b)=3(2-\sqrt{2})b^{3}$$
+$$0\le b\implies (G(b)=3(2-\sqrt{2})b^{3}\iff b\le \frac{\sqrt{2}}{3})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/FirstClipping.volumeCDF_through_contact` (`✓ std3`). ∎
 
@@ -40,7 +40,7 @@ $$0\le b\le \frac{\sqrt{2}}{3}\implies G(b)=3(2-\sqrt{2})b^{3}$$
 
 *Commentary.*
 
-Containment makes the exterior loss vanish throughout this closed interval. The signed cubic is negative for b < 0. Above first contact, choose 1/3 < r < b/√2. All cylinder inequalities are strict at (r,r,r), and its coordinate sum exceeds 1. A small open ball about that point lies outside T and inside the solid, so the loss is positive and G is strictly below the cubic (symbolic argument).
+For nonnegative b, the cubic is exact precisely through first contact, including the contact radius, because containment makes the exterior loss vanish. The signed cubic is negative for b < 0. At every radius above first contact, choose 1/3 < r < b/√2. All cylinder inequalities are strict at (r,r,r), and its coordinate sum exceeds 1. A small open ball about that point lies outside T and inside the solid, so the loss is positive and G is strictly below the cubic (symbolic argument).
 
 **Theorem 1.4 (Exact exterior loss through unit radius).**
 
