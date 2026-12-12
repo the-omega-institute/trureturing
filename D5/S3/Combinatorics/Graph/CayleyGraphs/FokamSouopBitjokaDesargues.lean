@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result; premises=D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.residue_table,D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.tenth_mode_counts
    digest: Structural exclusion of the Desargues graph at abelian Cayley order 30 and degree six. -/
@@ -259,7 +259,8 @@ abbrev Pair := D5.S3.Combinatorics.Graph.Kneser.Vertex 5 2
 private instance : Fintype Pair :=
   Fintype.subtype ((univ : Finset (Fin 5)).powersetCard 2) (by simp)
 
-private abbrev Petersen : SimpleGraph Pair :=
+/-- The Kneser graph on the two-element vertex labels. -/
+abbrev Petersen : SimpleGraph Pair :=
   D5.S3.Combinatorics.Graph.Kneser.graph (by decide : 0 < 2)
 
 /-- The bipartite Kneser graph H(5,2), as identified in Proposition 4.11. -/
@@ -271,15 +272,15 @@ private instance : DecidableRel Petersen.Adj := fun a b =>
 private instance : DecidableRel desargues.Adj := inferInstanceAs
   (DecidableRel Petersen.bipartiteDoubleCover.Adj)
 
-private theorem card_pair : Fintype.card Pair = 10 := by decide +kernel
+theorem card_pair : Fintype.card Pair = 10 := by decide +kernel
 
-private theorem desargues_order : Fintype.card (Pair ⊕ Pair) = 20 := by
+theorem desargues_order : Fintype.card (Pair ⊕ Pair) = 20 := by
   rw [Fintype.card_sum, card_pair]
 
-private theorem desargues_degree : ∀ v, (univ.filter (desargues.Adj v)).card = 3 := by
+theorem desargues_degree : ∀ v, (univ.filter (desargues.Adj v)).card = 3 := by
   decide +kernel
 
-private theorem petersen_degree : ∀ v, (univ.filter (Petersen.Adj v)).card = 3 := by
+theorem petersen_degree : ∀ v, (univ.filter (Petersen.Adj v)).card = 3 := by
   decide +kernel
 
 private def shareNeighbor (a b : Pair) : Prop := ∃ z, Petersen.Adj a z ∧ Petersen.Adj b z
@@ -296,7 +297,7 @@ theorem part_paths : ∀ a b : Pair, ∃ m : Pair,
 private theorem petersen_recovered : ∀ a b : Pair, Petersen.Adj a b ↔ a ≠ b ∧
     ¬ shareNeighbor a b := by decide +kernel
 
-private theorem petersen_common_unique : ∀ a b : Pair, a ≠ b → ∀ z w : Pair,
+theorem petersen_common_unique : ∀ a b : Pair, a ≠ b → ∀ z w : Pair,
     Petersen.Adj a z → Petersen.Adj b z → Petersen.Adj a w → Petersen.Adj b w → z = w := by
   decide +kernel
 

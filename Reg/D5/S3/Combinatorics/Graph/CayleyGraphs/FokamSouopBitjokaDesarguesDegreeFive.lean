@@ -6,7 +6,7 @@ import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFi
 namespace Reg.D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
 
 open LeanInformationAudit SimpleGraph
-open _root_.D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesargues (Pair desargues)
+open _root_.D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesargues (Pair card_pair desargues)
 open _root_.D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive (result)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open FokamSouopBitjokaDesargues (signature actual rejected)
@@ -39,9 +39,8 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
     exact Finset.mem_map_of_mem _ (hsteps t ht)
   have hEmb : Nonempty ((Pair ⊕ Pair) ↪ A) := by
     apply Function.Embedding.nonempty_of_card_le
-    rw [Fintype.card_sum, Fintype.card_ulift, ZMod.card]
-    have hp : Fintype.card Pair = 10 := by decide +kernel
-    omega
+    rw [Fintype.card_sum, card_pair, Fintype.card_ulift, ZMod.card]
+    decide
   intro h
   have hempty := h A hA S hzero hneg hS
   change IsEmpty (desargues ↪g (if h' : Nonempty ((Pair ⊕ Pair) ↪ A) then

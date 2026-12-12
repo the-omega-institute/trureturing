@@ -26,7 +26,8 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
 
 open Finset
-open FokamSouopBitjokaDesargues (cyclic_equiv desargues part_paths)
+open FokamSouopBitjokaDesargues
+  (Petersen cyclic_equiv desargues desargues_degree part_paths petersen_common_unique petersen_degree)
 
 open scoped BigOperators
 
@@ -53,11 +54,13 @@ private theorem project_cap (label : V ↪ H) (x : R) :
   rw [← card_image_of_injOn h]
   exact (card_le_card (subset_univ _)).trans (by decide)
 
-private theorem pair_degree : ∀ p, (univ.filter (petersen.Adj p)).card = 3 := by
-  decide +kernel
-
 private theorem sheet_common_le_one : ∀ p q, p ≠ q → sheetCommon p q ≤ 1 := by
-  decide +kernel
+  intro p q hpq
+  apply card_le_one.mpr
+  intro z hz w hw
+  have hz' := (mem_filter.mp hz).2
+  have hw' := (mem_filter.mp hw).2
+  exact petersen_common_unique p q hpq z w hz'.1 hz'.2 hw'.1 hw'.2
 
 private theorem opposite_neighbors (p q : Pair) (l r : V) :
     l = Sum.inl p → r = Sum.inr q →
@@ -185,7 +188,8 @@ private theorem external_neighbors {S : Finset H} (hvert : vertical ∈ S)
       rw [hu]
       exact hn
     exact ((opposite_neighbors _ _ _ _ rfl rfl v).mp hi).elim (step _ hl) (step _ hr)
-  have hcardI : (incident e).card = 6 := by rw [incident, card_disjSum, pair_degree, pair_degree]
+  have hcardI : (incident e).card = 6 := by
+    rw [incident, card_disjSum, petersen_degree, petersen_degree]
   have hfiberI : (incident e).filter (fun v => project label v = x) = fiber (project label) x := by
     ext v
     rw [mem_filter, mem_fiber]
@@ -324,8 +328,8 @@ private theorem quotient_generates {S : Finset H} (label : V ↪ H)
     cases v with
     | inl q => exact hleft q
     | inr q =>
-      obtain ⟨p, hp⟩ := card_pos.mp (show 0 < (univ.filter (petersen.Adj q)).card by
-        rw [pair_degree]; decide)
+      obtain ⟨p, hp⟩ := card_pos.mp (show 0 < (univ.filter (Petersen.Adj q)).card by
+        rw [petersen_degree]; decide)
       exact hcomp (.inl p₀) (.inl p) (.inr q) (hleft p)
         (hadj _ _ ((mem_filter.mp hp).2.symm))
   let f : V → ZMod 2 × K := fun v =>
@@ -396,9 +400,7 @@ private theorem no_product_copy {S : Finset H} (hzero : 0 ∉ S)
       (neighbors (projectedSteps S) y ∩ A).card ≤ 3 := by
     obtain ⟨v, hv, _⟩ := fiber_single hy
     let N := univ.filter (petersen.bipartiteDoubleCover.Adj v)
-    have hfinite : ∀ w : V, (univ.filter (petersen.bipartiteDoubleCover.Adj w)).card = 3 := by
-      decide +kernel
-    have hn : N.card = 3 := hfinite v
+    have hn : N.card = 3 := desargues_degree v
     have hsub : neighbors (projectedSteps S) y ∩ A ⊆ N.image (project label) := by
       intro z hz
       obtain ⟨hzy, hzA⟩ := mem_inter.mp hz

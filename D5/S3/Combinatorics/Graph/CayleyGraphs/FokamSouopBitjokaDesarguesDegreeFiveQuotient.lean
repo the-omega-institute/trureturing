@@ -6,6 +6,7 @@
    utility: none
    digest: The order-fifteen quotient obstruction for the degree-five Desargues candidate. -/
 
+import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesargues
 import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFiveMatching
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Subgroup.Lattice
@@ -27,6 +28,7 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
 
 open Finset
+open FokamSouopBitjokaDesargues (desargues_order)
 
 abbrev R := ZMod 15
 
@@ -596,8 +598,8 @@ theorem fiber_single {locate : Pair ⊕ Pair → R} {x : R}
 theorem fiber_total (locate : Pair ⊕ Pair → R) : (∑ x : R, (fiber locate x).card) = 20 := by
   unfold fiber
   rw [← card_eq_sum_card_fiberwise (f := locate) (s := univ) (t := univ)
-    (fun _ _ => mem_univ _)]
-  decide +kernel
+    (fun _ _ => mem_univ _), card_univ]
+  exact desargues_order
 
 /-- The four projected steps and the incidence data of full involution fibers already
 contradict the entire occupancy pattern of the twenty Kneser-sheet vertices. -/
