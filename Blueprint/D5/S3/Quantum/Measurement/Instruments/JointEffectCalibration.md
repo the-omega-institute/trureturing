@@ -8,7 +8,7 @@ Two calibration inputs with positive sector floors bound the error of one fixed 
 
 $$(E-P)^{2} \leq \operatorname{min}(1, \operatorname{max}(\frac{e_{+}}{\lambda_{+}}, \frac{e_{-}}{\lambda_{-}})) I\quad\land\quad((e_{+}=0 \land e_{-}=0) \Rightarrow E=P)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/JointEffectCalibration.sq_sub_le_of_joint_calibration` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Instruments/JointEffectCalibration.sq_sub_le_of_joint_calibration` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -24,4 +24,4 @@ For a folded Bell application, fix the Bell record and pair-detector setting. A 
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/JointEffectCalibration.sq_sub_le_of_joint_calibration`
+- Truth anchor: `D5/S3/Quantum/Measurement/Instruments/JointEffectCalibration.sq_sub_le_of_joint_calibration`

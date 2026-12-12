@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Measurement.JointEffectCalibration
+import D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration
 import Reg.Support.DependentFamily
 import Mathlib.Tactic.FinCases
 
@@ -10,9 +10,9 @@ open scoped MatrixOrder ComplexOrder
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.D5.S3.Quantum.Measurement.JointEffectCalibration
+namespace Reg.D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration
 
-open _root_.D5.S3.Quantum.Measurement.JointEffectCalibration
+open _root_.D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration
   (sq_sub_le_of_joint_calibration)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
@@ -104,7 +104,7 @@ private def family : Registration arena.{u} (type_of% @sq_sub_le_of_joint_calibr
 private def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@sq_sub_le_of_joint_calibration.{u}) (Realization signature.{u}) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.Measurement.JointEffectCalibration.sq_sub_le_of_joint_calibration.__information_unit
+    `D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration.sq_sub_le_of_joint_calibration.__information_unit
   realizationName := ``family
   realizationSource := none
   generated := false
@@ -126,7 +126,7 @@ private def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   escapeFrom := none
   -- The two let values share the index type and effect. The dictionaries are captured.
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.JointEffectCalibration
+    owner := `D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
@@ -233,4 +233,4 @@ private theorem rotatedLaw :
 end Rotation
 
 end
-end Reg.D5.S3.Quantum.Measurement.JointEffectCalibration
+end Reg.D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration

@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Measurement/JointEffectCalibration
+/- GID: D5/S3/Quantum/Measurement/Instruments/JointEffectCalibration
    generality: G
-   mirror-B: D5/B/S3/Quantum/Measurement/JointEffectCalibration
+   mirror-B: D5/B/S3/Quantum/Measurement/Instruments/JointEffectCalibration
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -14,7 +14,7 @@ open scoped MatrixOrder ComplexOrder
 
 set_option autoImplicit false
 
-namespace D5.S3.Quantum.Measurement.JointEffectCalibration
+namespace D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration
 
 private theorem squareSub_le
     {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -151,4 +151,4 @@ theorem sq_sub_le_of_joint_calibration
 
 #print axioms sq_sub_le_of_joint_calibration
 
-end D5.S3.Quantum.Measurement.JointEffectCalibration
+end D5.S3.Quantum.Measurement.Instruments.JointEffectCalibration

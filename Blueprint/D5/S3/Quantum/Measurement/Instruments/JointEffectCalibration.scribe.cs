@@ -12,7 +12,7 @@ internal sealed class JointEffectCalibrationDocument : IScribeDocumentDefinition
         Blocks(Describe.Lean(
             DescribeId.Create("squared-error-from-joint-calibration"),
             DeclarationHandle.Create(
-                "D5/S3/Quantum/Measurement/JointEffectCalibration.sq_sub_le_of_joint_calibration"),
+                "D5/S3/Quantum/Measurement/Instruments/JointEffectCalibration.sq_sub_le_of_joint_calibration"),
             H("Squared detector error from two wrong-outcome weights"),
             StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(),
