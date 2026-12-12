@@ -36,7 +36,7 @@ all facets. [Versioned PDF](https://arxiv.org/pdf/2512.21755v3#page=6)
 
 Question 5.1 asks whether Δₖ(H₁×ₘ×ₙ) is shellable for all m,n ≥ 1 and k ≥ 4.
 The dossier covers k = 4 for every m,n ≥ 1 on the graph in Definition 2.1.
-The paper proves shellability at k = 3 in Theorem 3.9. [Versioned PDF](https://arxiv.org/pdf/2512.21755v3#page=17)
+The paper proves shellability at k = 3 in Theorem 3.9. [Question 5.1](https://arxiv.org/pdf/2512.21755v3#page=17) · [Theorem 3.9](https://arxiv.org/pdf/2512.21755v3#page=11)
 
 ## Literature scope
 
