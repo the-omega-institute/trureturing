@@ -139,7 +139,7 @@ private abbrev signature : Signature :=
 
 private def arena : Arena where
   signature := signature
-  Law R := ∀ {d n : ℕ}, d ≤ n → ∀ k : ℕ,
+  Law R := ∀ {d n : ℕ} (k : ℕ),
     R.readout () ⟨d, k⟩ n ≤ MD n d k + (2 * d - 1)
 
 private def actual : Realization signature :=
@@ -159,7 +159,7 @@ private def rejected : Realization signature :=
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  have h := law (d := 1) (n := 2) (by decide) 2
+  have h := law (d := 1) (n := 2) 2
   change MD 2 1 2 + (2 * 1 - 1) + 1 ≤ MD 2 1 2 + (2 * 1 - 1) at h
   omega
 
@@ -191,11 +191,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.DegreeSpread.CaroZarb
     definition := none
-    -- The telescope is d, n, hn, k. Read n directly from MT's first operand.
-    coordinates := #[0, 3]
+    -- The telescope is d, n, k. Read n directly from MT's first operand.
+    coordinates := #[0, 2]
     readouts := #[{
       -- The left operand of the upper bound is MT n d k.
-      path := #["body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "fn", "arg"]
@@ -219,7 +219,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hLower := law (d := 1) (n := 2) (by decide) 2
   change MD 2 1 2 ≤ 0 at hLower
   have hUpper : MT 2 1 2 ≤ MD 2 1 2 + 1 :=
-    mt_le_md_add (d := 1) (n := 2) (by decide) 2
+    mt_le_md_add (d := 1) (n := 2) 2
   rw [mt_eq_order_of_wide_window (n := 2) (k := 2) (by decide) (by decide)] at hUpper
   omega
 

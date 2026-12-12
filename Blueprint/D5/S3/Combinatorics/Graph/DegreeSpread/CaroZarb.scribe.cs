@@ -64,8 +64,8 @@ internal sealed class CaroZarbDocument : IScribeDocumentDefinition
                 Describe.Lean(DescribeId.Create("uniform-additive-bound"), Handle("mt_le_md_add"),
                     H("Uniform additive upper bound"),
                     StatementSource.FromAuthor(F.Disp(ForParameters(
-                        Implies(Le(d, n), Le(mt, Add(md,
-                            F.Seq(F.Open, Subtract(Multiply(Num(2), d), Num(1)), F.Close)))),
+                        Le(mt, Add(md,
+                            F.Seq(F.Open, Subtract(Multiply(Num(2), d), Num(1)), F.Close))),
                         "n", "d", "k"))),
                     AssessedProvenance.FromRepo(Source),
                     Blocks(
@@ -77,7 +77,9 @@ internal sealed class CaroZarbDocument : IScribeDocumentDefinition
                             + "matches its original degree, and the wrapped final arrival still has degree d. "
                             + "Only the d seeds and at most d − 1 other wrapped arrivals are unmatched. The same "
                             + "degree-preserving pairing works for every width and every window start.")),
-                        Paragraph(Text("At n = d the complete graph is the unique edge-maximal d-degenerate graph "
+                        Paragraph(Text("For n < d the d-tree class is empty and its natural infimum is zero, "
+                            + "so the upper bound follows from nonnegativity. "
+                            + "At n = d the complete graph is the unique edge-maximal d-degenerate graph "
                             + "and is a d-tree. At d = 0 the edgeless graph is the unique member of both classes "
                             + "and both optima equal n. The subtraction in the bound is natural subtraction, "
                             + "so the additive term is zero at d = 0.")),
@@ -106,7 +108,7 @@ internal sealed class CaroZarbDocument : IScribeDocumentDefinition
                             Ref(Owner + ".md_le_mt"),
                             Text(" and "),
                             Ref(Owner + ".mt_le_md_add"),
-                            Text(" squeeze the normalized MD sequence to the same limit. "
+                            Text(" give the squeeze at every shifted order d + L, including L = 0. "
                                 + "Here n tends to infinity through the natural numbers and each quotient is real.")),
                         Paragraph(Text("At d = 0 both optima equal n, so both quotients are 1 for n > 0. "
                             + "The common-limit theorem answers Problem 35 for every pair of parameters in its "

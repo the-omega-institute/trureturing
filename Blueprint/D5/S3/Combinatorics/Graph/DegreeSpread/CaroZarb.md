@@ -76,7 +76,7 @@ Every d-tree is edge-maximal d-degenerate. Apply that inclusion to a d-tree atta
 
 **Theorem 1.6 (Uniform additive upper bound).**
 
-$$\forall n \in \mathbb{N}, d \in \mathbb{N}, k \in \mathbb{N},\; d \le n \Rightarrow \operatorname{MT}\left(n, d, k\right) \le \operatorname{MD}\left(n, d, k\right) + (2 \cdot d - 1)$$
+$$\forall n \in \mathbb{N}, d \in \mathbb{N}, k \in \mathbb{N},\; \operatorname{MT}\left(n, d, k\right) \le \operatorname{MD}\left(n, d, k\right) + (2 \cdot d - 1)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/DegreeSpread/CaroZarb.mt_le_md_add` (`✓ std3`). ∎
 
@@ -94,7 +94,7 @@ For 0 < d < n, start with a maximal d-degenerate minimizer in a saturated order 
 
 The cyclic ordering keeps the adjusted label last. Each unwrapped arrival matches its original degree, and the wrapped final arrival still has degree d. Only the d seeds and at most d − 1 other wrapped arrivals are unmatched. The same degree-preserving pairing works for every width and every window start.
 
-At n = d the complete graph is the unique edge-maximal d-degenerate graph and is a d-tree. At d = 0 the edgeless graph is the unique member of both classes and both optima equal n. The subtraction in the bound is natural subtraction, so the additive term is zero at d = 0.
+For n < d the d-tree class is empty and its natural infimum is zero, so the upper bound follows from nonnegativity. At n = d the complete graph is the unique edge-maximal d-degenerate graph and is a d-tree. At d = 0 the edgeless graph is the unique member of both classes and both optima equal n. The subtraction in the bound is natural subtraction, so the additive term is zero at d = 0.
 
 The conjecture immediately after Problem 35 asks for an absolute multiple of d bounding the gap for every positive d and natural k at all sufficiently large orders. The comparison gives constant 2 at every order n greater than d.
 
@@ -118,7 +118,7 @@ For positive d, glue two minimizing d-trees along their initial d-clique and con
 
 With d and k fixed, add d to MT at order d + L for positive L and use zero at L = 0. The resulting nonnegative sequence is subadditive, so Fekete's lemma gives convergence after division by L. The factors L/(d + L) and d/(d + L) give the full-order normalization.
 
-The separate theorems `D5/S3/Combinatorics/Graph/DegreeSpread/CaroZarb.md_le_mt` and `D5/S3/Combinatorics/Graph/DegreeSpread/CaroZarb.mt_le_md_add` squeeze the normalized MD sequence to the same limit. Here n tends to infinity through the natural numbers and each quotient is real.
+The separate theorems `D5/S3/Combinatorics/Graph/DegreeSpread/CaroZarb.md_le_mt` and `D5/S3/Combinatorics/Graph/DegreeSpread/CaroZarb.mt_le_md_add` give the squeeze at every shifted order d + L, including L = 0. Here n tends to infinity through the natural numbers and each quotient is real.
 
 At d = 0 both optima equal n, so both quotients are 1 for n > 0. The common-limit theorem answers Problem 35 for every pair of parameters in its published range, with d positive and k natural.
 

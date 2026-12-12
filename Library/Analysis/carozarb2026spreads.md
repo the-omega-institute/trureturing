@@ -83,9 +83,12 @@ unverified.
 
 `CaroZarb.mt_le_md_add` states the uniform upper bound
 $\operatorname{MT}(n,d,k)\le\operatorname{MD}(n,d,k)+\max\{2d-1,0\}$
-for natural $n,d,k$ with $d\le n$, using natural-number subtraction
-in Lean. The separate inclusion bound `CaroZarb.md_le_mt` uses the
-same range and gives $\operatorname{MD}(n,d,k)\le\operatorname{MT}(n,d,k)$.
+for all natural $n,d,k$, using natural-number subtraction in Lean.
+When $n<d$, the $d$-tree class is empty and the natural infimum of the
+empty set is zero, so $\operatorname{MT}(n,d,k)=0$.
+For $d\le n$, both infima are attained and the separate inclusion bound
+`CaroZarb.md_le_mt` gives $\operatorname{MD}(n,d,k)\le\operatorname{MT}(n,d,k)$,
+yielding the two-sided comparison in that range.
 At $n=d$ both classes consist of the complete graph. At $d=0$ both
 optima equal $n$. `CaroZarb.exists_normalized_limits` states existence
 and equality of the normalized limits for every natural $d$ and $k$.

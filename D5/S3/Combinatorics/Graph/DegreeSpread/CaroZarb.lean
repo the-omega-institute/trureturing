@@ -388,9 +388,18 @@ private theorem mt_md_zero (n k : ℕ) : MT n 0 k = n ∧ MD n 0 k = n := by
   · rw [← hMinG, eq_bot hG.isMaximalDegenerate, hSpread]
   · rw [← hMinH, eq_bot hH, hSpread]
 
-/-- The uniform additive comparison whenever a `d`-tree can exist. -/
-theorem mt_le_md_add (hn : d ≤ n) (k : ℕ) :
+/-- The uniform additive comparison. If `n < d`, the `d`-tree infimum is zero. -/
+theorem mt_le_md_add (k : ℕ) :
     MT n d k ≤ MD n d k + (2 * d - 1) := by
+  rcases lt_or_ge n d with hnd | hn
+  · have hEmpty : dTreeSpreads n d k = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro s hs
+      change ∃ G : SimpleGraph (Fin n), IsDTree G d ∧ G.degreeSpread k = s at hs
+      obtain ⟨G, hG, _⟩ := hs
+      exact (Nat.not_le_of_lt hnd) hG.1
+    rw [MT, hEmpty, Nat.sInf_empty]
+    exact Nat.zero_le _
   rcases eq_or_lt_of_le hn with heq | hlt
   · subst n
     exact (mt_eq_md_self d k).le.trans (Nat.le_add_right _ _)
@@ -476,11 +485,11 @@ private theorem exists_normalized_limits_of_gluing {d : ℕ} (hd : 0 < d) (k : �
           (↑(2 * d - 1) : ℝ) / (↑(d + L) : ℝ)) atTop (𝓝 hSub.lim) := by
       simpa only [sub_zero] using hMT.sub (hConstant (↑(2 * d - 1) : ℝ))
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hLower hMT ?_ ?_
-    · filter_upwards [eventually_gt_atTop (0 : ℕ)] with L hL
+    · refine Eventually.of_forall fun L => ?_
       have hCompare : (MT (d + L) d k : ℝ) ≤
           (MD (d + L) d k : ℝ) + (↑(2 * d - 1) : ℝ) := by
         rw [← Nat.cast_add]
-        exact Nat.cast_le.mpr (mt_le_md_add_of_pos hd (n := d + L) (by omega) k)
+        exact Nat.cast_le.mpr (mt_le_md_add (d := d) (n := d + L) k)
       rw [← sub_div]
       exact div_le_div_of_nonneg_right (sub_le_iff_le_add.mpr hCompare) (Nat.cast_nonneg _)
     · exact Eventually.of_forall fun L => div_le_div_of_nonneg_right
