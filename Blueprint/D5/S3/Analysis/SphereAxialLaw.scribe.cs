@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analysis;
 internal sealed class SphereAxialLawDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/marsaglia1972spheresampling");
+        LibraryNoteRef.Create("D5/L/Analysis/marsaglia1972spheresampling");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The axial marginal of the normalized Euclidean surface measure in dimension three.",
