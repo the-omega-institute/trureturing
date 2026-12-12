@@ -24,7 +24,10 @@ internal sealed class FokamSouopBitjokaDesarguesDegreeFiveDocument : IScribeDocu
                     Paragraph(Text("Cyclicity at order thirty identifies A with ZMod 30. Transporting S and "
                         + "the embedding along the additive equivalence preserves the size, zero exclusion, "
                         + "negation closure and induced adjacency. The cyclic host obstruction applies."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("fokam-souop-bitjoka-2026-desargues-degree-five"),
+                    ResolutionKind.Proved)),
             Describe.Lean(DescribeId.Create("desargues-degree-five-cyclic-host"),
                 DeclarationHandle.Create(Prefix + "no_cayley_copy"), H("Cyclic host obstruction"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
