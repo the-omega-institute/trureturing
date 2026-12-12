@@ -27,3 +27,4 @@ The resulting exchange order gives a ridge shelling through `D5/S3/Combinatorics
 - Truth anchor: `D5/S3/Combinatorics/Graph/CutComplex/FiveMixedNeighbors.exchange_mixed_neighbors`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CutComplex/FiveSameMinimum.exchange_same_neighbors`
 - Dependency: [D5/S3/Combinatorics/Graph/CutComplex/FiveMixedNeighbors](FiveMixedNeighbors.md)
+- Dependency: [D5/S3/Combinatorics/Graph/CutComplex/FourCutShelling](FourCutShelling.md)

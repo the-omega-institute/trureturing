@@ -37,22 +37,11 @@ def HasCut (T : Finset V) : Prop :=
 /-- A nontrivial partition with no crossing edge gives a disconnected induced graph. -/
 theorem disconnected_of_hasCut {T : Finset V} :
     HasCut G T → ¬ (G.induce (↑T : Set V)).Connected := by
-  classical
-  let H := G.induce (↑T : Set V)
-  rintro ⟨A, hAT, ⟨a, ha⟩, ⟨b, hb⟩, hCross⟩ hConn
-  let a' : (↑T : Set V) := ⟨a, hAT ha⟩
-  let b' : (↑T : Set V) := ⟨b, (Finset.mem_sdiff.mp hb).1⟩
-  have staysOnSide {u v : (↑T : Set V)} (h : Relation.ReflTransGen H.Adj u v) :
-      u.val ∈ A → v.val ∈ A := by
-    induction h with
-    | refl => exact id
-    | @tail x y _ hxy ih =>
-      intro hu
-      by_contra hy
-      exact hCross x.val (ih hu) y.val (Finset.mem_sdiff.mpr ⟨y.property, hy⟩)
-        (show G.Adj x.val y.val from hxy)
-  exact (Finset.mem_sdiff.mp hb).2 (staysOnSide
-    ((SimpleGraph.reachable_iff_reflTransGen (G := H) a' b').mp (hConn a' b')) ha)
+  rintro ⟨A, hAT, ⟨a, ha⟩, ⟨b, hb⟩, hCross⟩
+  obtain ⟨hbT, hbA⟩ := Finset.mem_sdiff.mp hb
+  refine disconnected_of_separation G (p := (· ∈ A)) (hAT ha) hbT ha hbA ?_
+  intro x _ y hy hxA hyA
+  exact hCross x hxA y (Finset.mem_sdiff.mpr ⟨hy, hyA⟩)
 omit [DecidableEq V] in
 theorem induced_reachable_of_adj {T : Finset V} {u v : V}
     (hu : u ∈ T) (hv : v ∈ T) (h : G.Adj u v) :
