@@ -228,20 +228,11 @@ private theorem scaled_infimum_of_local_estimates {ι X : Type*} {l : Filter ι}
     exact (div_le_div_of_nonneg_right (sub_le_sub_right (csInf_le hb ⟨x,hx,rfl⟩) _) hsi.le).trans_lt hVal
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open FixedCapWeakGap WeightedCappedLimit
-open private capGap capMean capBaseline chart_of_two_depths chart_limit from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
-open private moving_anchor_schur moving_anchor_localization from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.Anchor
-open private moving_cap_regularized_gap_mixtures from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.Gap
-open private halfGap from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
-open private hessian_add_weights pure_anchor_glb_image feasible_nonempty
-  fixedCap_inner_hessian_nonneg fixedCap_outer_hessian_nonneg from
+open FixedCapWeakGap WeightedCappedLimit _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
+
+open private feasible_nonempty from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Localization
-open private leadingGap_pos anchorScaleCoefficient anchorScaleCoefficient_pos from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+
 open private linear_profile_minimum from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Profile
 
@@ -454,7 +445,7 @@ private theorem subcritical_joint_trial {ι : Type*} {l : Filter ι} {rho k : �
   field_simp [hi.2.ne',hei.ne',hk.ne']
   ring
 
-open private cap_baseline_limit sInf_sub_const from
+open private sInf_sub_const from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 
 set_option maxHeartbeats 1700000 in

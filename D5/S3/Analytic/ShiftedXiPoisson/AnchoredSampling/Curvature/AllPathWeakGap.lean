@@ -24,8 +24,7 @@ open private crossoverProfile crossoverProfile_bddBelow crossover_lower from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.Profile
 open private sInf_sub_const from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
-open private anchorScaleCoefficient anchorScaleCoefficient_pos leadingGap_pos from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+
 open SaturatedMovingCapWeakGap (fifth_root_balance)
 open private offset_cap_eventually_supercritical from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SaturatedMovingCapWeakGap

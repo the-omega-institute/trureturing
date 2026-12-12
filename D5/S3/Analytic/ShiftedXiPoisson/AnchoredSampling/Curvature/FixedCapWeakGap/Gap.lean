@@ -48,7 +48,7 @@ private theorem singular_line {J : ℝ → ℝ} {g b : ℝ} (hg : g ≠ 0) (hJ :
 open Set Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 
-private noncomputable def halfGap (z : ℝ × ℝ) := (z.2-z.1)/2
+noncomputable def halfGap (z : ℝ × ℝ) := (z.2-z.1)/2
 
 private noncomputable def regularizedHessian
     (R : (ℝ × ℝ) → ℝ) (z d : ℝ × ℝ) : ℝ :=
