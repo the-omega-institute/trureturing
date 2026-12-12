@@ -28,8 +28,7 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
                 DescribeId.Create("anisotropic-chsh-rotation-law"),
                 DeclarationHandle.Create(Module + "rotation_law"),
                 H("Disjoint strict arcs and their probability"),
-                StatementSource.FromAuthor(Disp(Seq(Call("Pr", Seq(F.Id("M"), Gt, D(2))), Eq,
-                    Fraction(D(2), Pi), Open, Call("H", F.Id("U")), Plus, Call("H", F.Id("V")), Close))),
+                StatementSource.FromAuthor(RotationStatement()),
                 AssessedProvenance.FromRepo(LiangHarriganBartlettRudolph, HallCheng, WallmanLiangBartlett),
                 Blocks(
                     Paragraph(Text(
@@ -40,8 +39,8 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
                         + "opposite determinant terms. The smaller squared amplitude in each pair "
                         + "is at most the mean of the two, which is at most one.")),
                     Paragraph(Text(
-                        "On the projective circle the strict violation set is the union of two "
-                        + "disjoint open balls with half-widths H(U) and H(V). The half-width is "
+                        "Write E for the strict violation set and A and B for the open balls "
+                        + "with half-widths H(U) and H(V), respectively. The half-width is "
                         + "arccos(1/√z) for z > 1 and zero for z ≤ 1. Each arc is nonempty exactly "
                         + "when its squared quarter-amplitude exceeds one. An angle belongs to the "
                         + "union exactly when M(θ) > 2 for any real representative θ. For the two "
@@ -59,8 +58,7 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
                 DescribeId.Create("anisotropic-chsh-three-orientations"),
                 DeclarationHandle.Create(Module + "example_orientations"),
                 H("Two, one, and zero arcs for the same tensor"),
-                StatementSource.FromAuthor(Disp(Seq(F.Id("T"), Eq, Call("diag", Seq(D(1), Comma, Fraction(D(1), D(2)))),
-                    Comma, Sp, Alpha, Eq, Beta, Eq, Fraction(Pi, D(3))))),
+                StatementSource.FromAuthor(ExampleStatement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Take T = diag(1, 1/2) in (Z, X) order and set both openings to π/3. "
@@ -68,8 +66,44 @@ internal sealed class AnisotropicCHSHRotationDocument : IScribeDocumentDefinitio
                     + "is (19/16, 19/16). Both disjoint strict arcs are nonempty. At γ = 0 "
                     + "the pair is (79/64, 61/64) and only the U arc is nonempty. At γ = π/3 "
                     + "the bisector points along X and the pair is (13/16, 13/16), so both arcs "
-                    + "are empty. The respective probabilities are 4H(19/16)/π, 2H(79/64)/π, and zero."))),
+                    + "are empty. In each case E is the disjoint union of A and B, and their "
+                    + "nonemptiness and normalized measure follow the displayed rotation law. "
+                    + "The respective probabilities are 4H(19/16)/π, 2H(79/64)/π, and zero."))),
                 DescribeRole.Theorem))));
+
+    private static Formula RotationStatement()
+    {
+        Formula eventSet = F.Id("E");
+        Formula arcA = F.Id("A");
+        Formula arcB = F.Id("B");
+        Formula u = F.Id("U");
+        Formula v = F.Id("V");
+        return Disp(new Formula.Aligned([
+            Seq(eventSet, Eq, arcA, Sp, Cup, Sp, arcB, Comma, Sp, Quad, Sp,
+                Call("Disjoint", arcA, arcB)),
+            Seq(NonemptyAboveOne(arcA, u), Comma, Sp, Quad, Sp, NonemptyAboveOne(arcB, v)),
+            Seq(Forall, Sp, Theta, Comma, Sp, OpenBracket, Theta, CloseBracket, Sp, InMacro, Sp, eventSet,
+                Sp, Iff, Sp, Call("M", Theta), Gt, D(2)),
+            Seq(Fraction(Call("vol", eventSet), Pi), Eq, Fraction(D(2), Pi),
+                Open, Call("H", u), Plus, Call("H", v), Close)
+        ]));
+    }
+
+    private static Formula ExampleStatement() =>
+        Disp(new Formula.Aligned([
+            Seq(F.Id("T"), Eq, Call("diag", D(1), Fraction(D(1), D(2))), Comma, Sp,
+                Alpha, Eq, Beta, Eq, Fraction(Pi, D(3))),
+            ExampleAmplitudes(Seq(Minus, Fraction(Pi, D(6))), Fraction(D(1, 9), D(1, 6)), Fraction(D(1, 9), D(1, 6))),
+            ExampleAmplitudes(D(0), Fraction(D(7, 9), D(6, 4)), Fraction(D(6, 1), D(6, 4))),
+            ExampleAmplitudes(Fraction(Pi, D(3)), Fraction(D(1, 3), D(1, 6)), Fraction(D(1, 3), D(1, 6)))
+        ]));
+
+    private static Formula NonemptyAboveOne(Formula arc, Formula amplitude) =>
+        Seq(arc, Sp, Neq, Sp, Emptyset, Sp, Iff, Sp, D(1), Lt, amplitude);
+
+    private static Formula ExampleAmplitudes(Formula angle, Formula u, Formula v) =>
+        Seq(GammaLower, Eq, angle, Sp, Rightarrow, Sp, Open, F.Id("U"), Comma, Sp, F.Id("V"), Close,
+            Eq, Open, u, Comma, Sp, v, Close);
 
     private static Formula Fraction(Formula numerator, Formula denominator) =>
         new Formula.Fraction(numerator, denominator);
