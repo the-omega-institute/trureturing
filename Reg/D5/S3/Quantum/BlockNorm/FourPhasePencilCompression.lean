@@ -31,15 +31,16 @@ private abbrev Params :=
 private abbrev Sig :=
   _root_.Reg.Support.UniverseSingleReadout.signature Params.{u, v} (fun p => p.1) (fun _ => ℝ)
 
-private def energy (p : Params.{u, v}) (y : p.1) : ℝ :=
-  letI : NormedAddCommGroup p.1 := p.2.2.1
-  letI : NormedAddCommGroup p.2.1 := p.2.2.2.1
-  letI : InnerProductSpace ℂ p.1 := p.2.2.2.2.1
-  letI : InnerProductSpace ℂ p.2.1 := p.2.2.2.2.2.1
-  let A := p.2.2.2.2.2.2.1
-  let B := p.2.2.2.2.2.2.2.1
-  let x := p.2.2.2.2.2.2.2.2
-  ‖A x‖ ^ 2 + ‖A y + B x‖ ^ 2 + ‖B y‖ ^ 2
+private abbrev domain : Params.{u, v} → Type u :=
+  fun ⟨E, _⟩ => E
+
+private def energy : (p : Params.{u, v}) → domain p → ℝ
+  | ⟨E, F, nE, nF, iE, iF, A, B, x⟩, y =>
+    letI : NormedAddCommGroup E := nE
+    letI : NormedAddCommGroup F := nF
+    letI : InnerProductSpace ℂ E := iE
+    letI : InnerProductSpace ℂ F := iF
+    ‖A x‖ ^ 2 + ‖A y + B x‖ ^ 2 + ‖B y‖ ^ 2
 
 private def actual : Realization Sig.{u, v} :=
   realize Sig (fun _ => energy) (fun e => nomatch e)
