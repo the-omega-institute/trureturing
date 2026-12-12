@@ -7,6 +7,8 @@
    digest: The diagonal anchor curvature changes its minimizing depth at a unique fixed cap. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorScaling
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapSupercriticalDeterminant
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-! The pure-anchor curvature along the colliding depths at a fixed cap. -/
@@ -21,6 +23,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLi
 noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorScaling
 
 private theorem second_quotient {N D : ℝ → ℝ} {x : ℝ}
     (hN : ContDiffAt ℝ 2 N x) (hD : ContDiffAt ℝ 2 D x) (hDx : D x ≠ 0) :
@@ -357,5 +361,597 @@ theorem fixed_cap_anchor_radial_threshold :
       exact hBetter
   · rw [fixed_mean_hessian_value, hRead (1/2) (3/4) (by norm_num) (by norm_num)]
     norm_num [diagonalCurvature]
+
+private theorem strict_quadratic_of_minors {A B D a b : ℝ}
+    (hD : 0 < D) (hDet : 0 < A*D-B^2) (hDirection : 0 < a^2+b^2) :
+    0 < a^2*A + 2*a*b*B + b^2*D := by
+  have hIdentity : (a^2*A + 2*a*b*B + b^2*D)*D =
+      a^2*(A*D-B^2) + (a*B+b*D)^2 := by ring
+  apply pos_of_mul_pos_left _ hD.le
+  rw [hIdentity]
+  by_cases ha : a = 0
+  · have hb : b ≠ 0 := by rintro rfl; simp [ha] at hDirection
+    simpa [ha] using sq_pos_of_ne_zero (mul_ne_zero hb hD.ne')
+  · exact add_pos_of_pos_of_nonneg (mul_pos (sq_pos_of_ne_zero ha) hDet) (sq_nonneg _)
+
+private theorem normalized_anchor_hessian_gt_of_minors (c m g : ℝ) (d : ℝ × ℝ) (q : ℝ)
+    (hm : 0 < m) (hmg : |g| < m) (hcm : c*m < 1) (hd : euclideanSquare d = 1)
+    (hGap : 0 < gapEntry (c*m) (g/m) - 2*q*(m^5*(1-c*m)^3*(1-(g/m)^2)^4))
+    (hDet : 0 < (meanEntry (c*m) (g/m) - 2*q*(m^5*(1-c*m)^3*(1-(g/m)^2)^4)) *
+      (gapEntry (c*m) (g/m) - 2*q*(m^5*(1-c*m)^3*(1-(g/m)^2)^4)) -
+      (mixedEntry (c*m) (g/m))^2) :
+    q < lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d := by
+  let a := (d.1+d.2)/2
+  let b := (d.2-d.1)/2
+  let den := m^5*(1-c*m)^3*(1-(g/m)^2)^4
+  have hab : (a-b,a+b) = d := by apply Prod.ext <;> dsimp [a,b] <;> ring
+  have hUnit : a^2+b^2 = 1/2 := by
+    change d.1^2+d.2^2 = 1 at hd
+    dsimp [a,b]
+    nlinarith only [hd]
+  have hDen : 0 < den := by
+    have hc := sub_pos.mpr hcm
+    have hOne : |g/m| < 1 := by rwa [abs_div, abs_of_pos hm, div_lt_one hm]
+    have hsq := (sq_lt_sq₀ (abs_nonneg (g/m)) zero_le_one).mpr hOne
+    rw [sq_abs, one_pow] at hsq
+    have hg := sub_pos.mpr hsq
+    unfold den
+    positivity
+  rw [← hab, normalized_anchor_hessian_formula c m g a b hm hmg hcm, lt_div_iff₀ hDen]
+  have h := strict_quadratic_of_minors (a := a) (b := b) hGap hDet (hUnit ▸ by norm_num)
+  unfold hessianQuadraticNumerator
+  have hShift : q*den = 2*q*den*(a^2+b^2) := by rw [hUnit]; ring
+  rw [hShift]
+  change 0 < a^2*(meanEntry (c*m) (g/m)-2*q*den)+2*a*b*mixedEntry (c*m) (g/m)+
+    b^2*(gapEntry (c*m) (g/m)-2*q*den) at h
+  linarith only [h]
+
+private theorem scaledMeanEntry_identity (X Y s Z : ℝ) (hY : Y ≠ 0) (hZ : Z ≠ 0) :
+    meanEntry (X/Y) (s/Z) = 1 * scaledMeanEntry X Y s Z / (Y^4*Z^6) := by
+  unfold meanEntry scaledMeanEntry
+  field_simp [hY,hZ]
+  ring
+
+private theorem scaledMixedEntry_identity (X Y s Z : ℝ) (hY : Y ≠ 0) (hZ : Z ≠ 0) :
+    mixedEntry (X/Y) (s/Z) = (1-X/Y) * scaledMixedEntry X Y s Z / (Y^3*Z^5) := by
+  unfold mixedEntry scaledMixedEntry
+  field_simp [hY,hZ]
+  ring
+
+private theorem scaledGapEntry_identity (X Y s Z : ℝ) (hY : Y ≠ 0) (hZ : Z ≠ 0) :
+    gapEntry (X/Y) (s/Z) = (1-X/Y)^2 * scaledGapEntry X Y s Z / (Y^2*Z^4) := by
+  unfold gapEntry scaledGapEntry
+  field_simp [hY,hZ]
+  ring
+
+private theorem supercritical_scaled_det (root r s X : ℝ)
+    (hY : 0 < 24*(1+r)) (hZ : 0 < 1+s) (hX : X < 24*(1+r)) :
+    let Y := 24*(1+r)
+    let Z := 1+s
+    let V := 1+2*s
+    let L := Y-X
+    let x := X/Y
+    let t := s/Z
+    let K := (24-root)*root^5
+    let Q := (8*24^2-7*24*root+6*root^2)*24^4
+    let shift := Q*x^5*(1-x)^3*(1-t^2)^4
+    let a := K*Y^4*Z^2*scaledMeanEntry X Y s Z-Q*X^5*L^3*V^4
+    let d := K*Y^4*Z^4*scaledGapEntry X Y s Z-Q*X^5*L*V^4
+    let b := K*Y^4*Z^3*scaledMixedEntry X Y s Z
+    (Y^8*Z^8)^2 * ((K*meanEntry x t-shift)*(K*gapEntry x t-shift)-(K*mixedEntry x t)^2) =
+      L^2*(a*d-b^2) := by
+  intro Y Z V L x t K Q shift a d b
+  have hY : 0 < Y := hY
+  have hZ : 0 < Z := hZ
+  have hL : 0 < L := sub_pos.mpr hX
+  have hx : 1-x = L/Y := by dsimp [x,L]; rw [sub_div,div_self hY.ne']
+  have ht : 1-t^2 = V/Z^2 := by
+    dsimp only [t]
+    field_simp [hZ.ne']
+    dsimp [V,Z]
+    ring
+  have hShift : Y^8*Z^8*shift = Q*X^5*L^3*V^4 := by
+    dsimp only [shift]
+    rw [ht,hx]
+    dsimp only [x]
+    field_simp [hY.ne',hZ.ne']
+    <;> ring
+  have ha : (Y^8*Z^8)*(K*meanEntry x t-shift) = a := by
+    rw [mul_sub, hShift]
+    dsimp only [x,t,a]
+    rw [scaledMeanEntry_identity X Y s Z hY.ne' hZ.ne']
+    field_simp [hY.ne',hZ.ne']
+    <;> ring
+  have hd : (Y^8*Z^8)*(K*gapEntry x t-shift) = L^2*d := by
+    rw [mul_sub, hShift]
+    dsimp only [x,t,d]
+    rw [scaledGapEntry_identity X Y s Z hY.ne' hZ.ne']
+    field_simp [hY.ne',hZ.ne']
+    <;> ring
+  have hb : (Y^8*Z^8)*(K*mixedEntry x t) = L*b := by
+    dsimp only [x,t,b]
+    rw [scaledMixedEntry_identity X Y s Z hY.ne' hZ.ne']
+    field_simp [hY.ne',hZ.ne']
+    <;> ring
+  have scaleDet (factor A D B : ℝ) :
+      factor^2*(A*D-B^2) = (factor*A)*(factor*D)-(factor*B)^2 := by ring
+  calc
+    _ = ((Y^8*Z^8)*(K*meanEntry x t-shift))*((Y^8*Z^8)*(K*gapEntry x t-shift)) -
+        ((Y^8*Z^8)*(K*mixedEntry x t))^2 := scaleDet _ _ _ _
+    _ = L^2*(a*d-b^2) := by
+      have regroup (l a d b : ℝ) : a*(l^2*d)-(l*b)^2 = l^2*(a*d-b^2) := by ring
+      rw [ha,hd,hb]
+      exact regroup _ _ _ _
+
+private theorem scaled_certificate_form (above : Bool) (root r s : ℝ) :
+    let Y := 24*(1+r)
+    let Z := 1+s
+    let V := 1+2*s
+    let X := if above then root+24*r else root
+    let L := Y-X
+    let K := (24-root)*root^5
+    let Q := (8*24^2-7*24*root+6*root^2)*24^4
+    let a := K*Y^4*Z^2*scaledMeanEntry X Y s Z-Q*X^5*L^3*V^4
+    let d := K*Y^4*Z^4*scaledGapEntry X Y s Z-Q*X^5*L*V^4
+    let b := K*Y^4*Z^3*scaledMixedEntry X Y s Z
+    a*d-b^2 = FixedCapSupercriticalDeterminant.clearedDeterminant above root r s := by
+  rfl
+
+set_option maxHeartbeats 800000 in
+private theorem supercritical_shifted_det {rho x t : ℝ}
+    (hrho : 40-76*rho+53*rho^2-24*rho^3 = 0)
+    (hlo : (1379505617481/1677721600000 : ℝ) ≤ rho)
+    (hhi : rho ≤ (689752808741/838860800000 : ℝ))
+    (hx : x ∈ Ioo (0 : ℝ) 1) (ht : t ∈ Ioo (0 : ℝ) 1) :
+    let K := (1-rho)*rho^5
+    let shift := (8-7*rho+6*rho^2)*x^5*(1-x)^3*(1-t^2)^4
+    0 < (K*meanEntry x t-shift)*(K*gapEntry x t-shift)-(K*mixedEntry x t)^2 := by
+  intro K shift
+  let root := 24*rho
+  have hRoot : root^3 = 53*root^2 - 1824*root + 23040 := by
+    dsimp only [root]
+    linear_combination -576*hrho
+  have hRootLo : (24*(1379505617481/1677721600000) : ℝ) ≤ root := by
+    have := mul_le_mul_of_nonneg_left hlo (by norm_num : (0 : ℝ) ≤ 24)
+    exact this
+  have hRootHi : root ≤ (24*(689752808741/838860800000) : ℝ) := by
+    have := mul_le_mul_of_nonneg_left hhi (by norm_num : (0 : ℝ) ≤ 24)
+    exact this
+  let s := t/(1-t)
+  have hs : 0 < s := div_pos ht.1 (sub_pos.mpr ht.2)
+  have hZ : 0 < 1+s := by positivity
+  have htEq : s/(1+s) = t := by
+    apply (div_eq_iff hZ.ne').mpr
+    dsimp only [s]
+    field_simp [ne_of_gt (sub_pos.mpr ht.2)]
+    ring
+  have shifted_of_certificate (above : Bool) (r : ℝ) (hr : 0 ≤ r)
+      (hX : (if above then root+24*r else root)/(24*(1+r)) = x) :
+      0 < (K*meanEntry x t-shift)*(K*gapEntry x t-shift)-(K*mixedEntry x t)^2 := by
+    let X := if above then root+24*r else root
+    let Y := 24*(1+r)
+    let Z := 1+s
+    let L := Y-X
+    have hY : 0 < Y := by dsimp only [Y]; positivity
+    have hX' : X < Y := by
+      have hMul : x*Y = X := ((div_eq_iff hY.ne').mp hX).symm
+      rw [← hMul]
+      exact mul_lt_of_lt_one_left hY hx.2
+    have hL : 0 < L := sub_pos.mpr hX'
+    have hClear := FixedCapSupercriticalDeterminant.cleared_determinant_pos above hRoot
+      (by
+        change ((24*(1379505617481/1677721600000) : ℚ) : ℝ) ≤ root
+        push_cast
+        exact hRootLo)
+      (by
+        change root ≤ ((24*(689752808741/838860800000) : ℚ) : ℝ)
+        push_cast
+        exact hRootHi) hr hs
+    have hIdentity := supercritical_scaled_det root r s X hY hZ hX'
+    dsimp only at hIdentity
+    have hRepack := scaled_certificate_form above root r s
+    change
+      (Y^8*Z^8)^2 *
+        (((24-root)*root^5*meanEntry (X/Y) (s/Z) -
+          (8*24^2-7*24*root+6*root^2)*24^4*(X/Y)^5*(1-X/Y)^3*(1-(s/Z)^2)^4)*
+         ((24-root)*root^5*gapEntry (X/Y) (s/Z) -
+          (8*24^2-7*24*root+6*root^2)*24^4*(X/Y)^5*(1-X/Y)^3*(1-(s/Z)^2)^4) -
+          ((24-root)*root^5*mixedEntry (X/Y) (s/Z))^2) =
+      L^2 * _ at hIdentity
+    rw [hRepack, hX, htEq] at hIdentity
+    have hK : (24-root)*root^5 = 24^6*K := by dsimp only [root,K]; ring
+    have hQ : (8*24^2-7*24*root+6*root^2)*24^4*x^5*(1-x)^3*(1-t^2)^4 =
+        24^6*shift := by dsimp only [root,shift]; ring
+    rw [hK, hQ] at hIdentity
+    have hFact (f a d b q : ℝ) :
+        (f*a-f*q)*(f*d-f*q)-(f*b)^2 = f^2*((a-q)*(d-q)-b^2) := by ring
+    simp only [mul_assoc] at hIdentity
+    rw [hFact] at hIdentity
+    have hProd : 0 < (Y^8*Z^8)^2 * ((24 : ℝ)^6)^2 *
+        ((K*meanEntry x t-shift)*(K*gapEntry x t-shift)-(K*mixedEntry x t)^2) := by
+      rw [mul_assoc,hIdentity]
+      exact mul_pos (sq_pos_of_pos hL) hClear
+    exact pos_of_mul_pos_right hProd (by positivity)
+  by_cases h : x ≤ rho
+  · let r := rho/x-1
+    have hr : 0 ≤ r := sub_nonneg.mpr ((one_le_div hx.1).mpr h)
+    apply shifted_of_certificate false r hr
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    have hR : 0 < 24*(1+r) := by positivity
+    apply (div_eq_iff hR.ne').mpr
+    dsimp only [root,r]
+    field_simp [hx.1.ne']
+    ring
+  · let r := (x-rho)/(1-x)
+    have hr : 0 ≤ r := div_nonneg (sub_nonneg.mpr (le_of_lt (lt_of_not_ge h))) (sub_nonneg.mpr hx.2.le)
+    apply shifted_of_certificate true r hr
+    simp only [↓reduceIte]
+    have hR : 0 < 24*(1+r) := by positivity
+    apply (div_eq_iff hR.ne').mpr
+    dsimp only [root,r]
+    field_simp [ne_of_gt (sub_pos.mpr hx.2)]
+    ring
+
+private theorem gapEntry_strict_of_diagonal_bound {x t k : ℝ}
+    (hx : 0 < x) (hx1 : x < 1) (ht : 0 < t) (ht1 : t < 1) (hk : 0 ≤ k)
+    (hdiag : k*(1-x) ≤ 6*x^2 - 7*x + 8) :
+    0 < gapEntry x t - k*(1-x)^3*(1-t^2)^4 := by
+  have hB : -3 ≤ 6*x^2 - 3*x := by nlinarith [sq_nonneg x]
+  have hC : 4 ≤ 36*x^2 - 38*x + 40 := by nlinarith [sq_nonneg (1-x)]
+  have hT : t^2 < 1 := by nlinarith
+  have hGain : 0 < (6*x^2 - 3*x)*t^2 + (36*x^2 - 38*x + 40) := by
+    nlinarith [mul_le_mul_of_nonneg_right hB (sq_nonneg t)]
+  have hAtt : (1-t^2)^4 ≤ 1 := by
+    simpa only [one_pow] using pow_le_pow_left₀ (sub_nonneg.mpr hT.le) (show 1-t^2 ≤ 1 by nlinarith) 4
+  have hK : 0 ≤ k*(1-x) := mul_nonneg hk (sub_nonneg.mpr hx1.le)
+  have hMin : k*(1-x)*(1-t^2)^4 ≤ 6*x^2 - 7*x + 8 := by
+    exact (mul_le_of_le_one_right hK hAtt).trans hdiag
+  rw [gapEntry]
+  have hPos : 0 < (1-x)^2*((6*x^2 - 3*x)*t^2 + (36*x^2 - 38*x + 40))*t^2 := by
+    positivity
+  have hLower := mul_le_mul_of_nonneg_left hMin (sq_nonneg (1-x))
+  nlinarith only [hPos, hLower]
+
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (anchorRadialNumerator diagonalCurvature fixed_cap_anchor_radial_threshold)
+
+private theorem root_bracket {rho : ℝ} (hUnique : ∀ r, anchorRadialNumerator r = 0 → r = rho) :
+    (1379505617481/1677721600000 : ℝ) ≤ rho ∧ rho ≤ (689752808741/838860800000 : ℝ) := by
+  let a : ℝ := 1379505617481/1677721600000
+  let b : ℝ := 689752808741/838860800000
+  have hab : a ≤ b := by norm_num [a,b]
+  have ha : 0 ≤ anchorRadialNumerator a := by norm_num [anchorRadialNumerator,a]
+  have hb : anchorRadialNumerator b ≤ 0 := by norm_num [anchorRadialNumerator,b]
+  have hC : Continuous anchorRadialNumerator := by unfold anchorRadialNumerator; fun_prop
+  obtain ⟨r,hr,heq⟩ := intermediate_value_Icc' hab hC.continuousOn ⟨hb,ha⟩
+  simpa only [hUnique r heq, mem_Icc, a, b] using hr
+
+set_option maxHeartbeats 800000 in
+private theorem fixedCap_supercritical_strict {rho c m g : ℝ} {d : ℝ × ℝ}
+    (hRho : rho ∈ Ioo (82224/100000 : ℝ) (82225/100000))
+    (hRoot : anchorRadialNumerator rho = 0)
+    (hUnique : ∀ r, anchorRadialNumerator r = 0 → r = rho)
+    (hc : c ∈ Ioo (0 : ℝ) 1) (hSuper : rho ≤ c)
+    (hm : m ∈ Ioc (0 : ℝ) 1) (hg : 0 < g) (hgm : g < m)
+    (hd : euclideanSquare d = 1) :
+    diagonalCurvature c (rho/c) < lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d := by
+  let x := c*m
+  let t := g/m
+  let q := diagonalCurvature c (rho/c)
+  have hx : x ∈ Ioo (0 : ℝ) 1 :=
+    ⟨mul_pos hc.1 hm.1, (mul_le_of_le_one_right hc.1.le hm.2).trans_lt hc.2⟩
+  have ht : t ∈ Ioo (0 : ℝ) 1 := ⟨div_pos hg hm.1, (div_lt_one hm.1).mpr hgm⟩
+  have h0 : 0 < rho := (by norm_num : (0:ℝ) < 82224/100000).trans hRho.1
+  have h1 : rho < 1 := hRho.2.trans (by norm_num)
+  let K := (1-rho)*rho^5
+  have hK : 0 < K := mul_pos (sub_pos.mpr h1) (pow_pos h0 _)
+  have hc0 := hc.1
+  have hm0 := hm.1
+  have hRhoGap := sub_pos.mpr h1
+  have hDen : 0 < 2*(1-rho)*(rho/c)^5 := by positivity
+  have hCancel : c*(rho/c) = rho := by field_simp [hc.1.ne']
+  have hQ : q = (8-7*rho+6*rho^2)/(2*(1-rho)*(rho/c)^5) := by
+    simp only [q,diagonalCurvature,mul_assoc 7 c (rho/c),hCancel]
+  have hq : 0 < q := by
+    rw [hQ]
+    exact div_pos (by nlinarith [sq_nonneg rho]) hDen
+  have hMin : q ≤ diagonalCurvature c m := by
+    obtain ⟨r,hr,hrRoot,_, hOpt,_⟩ := fixed_cap_anchor_radial_threshold.2.1
+    have hEq := hUnique r hrRoot
+    subst r
+    have hRC : rho/c ≤ 1 := (div_le_one hc.1).mpr hSuper
+    obtain ⟨hm0,hstrict⟩ := hOpt c hc
+    dsimp only at hm0 hstrict
+    rw [min_eq_right hRC] at hm0 hstrict
+    have hRhoEq := (fixed_cap_anchor_radial_threshold.1 c (rho/c) hm0.1
+      ((mul_le_of_le_one_right hc.1.le hm0.2).trans_lt hc.2)).1
+    have hMEq := (fixed_cap_anchor_radial_threshold.1 c m hm.1 hx.2).1
+    by_cases h : m = rho/c
+    · simp [q, h]
+    · specialize hstrict m hm h
+      dsimp only at hRhoEq hMEq
+      rw [hRhoEq, hMEq] at hstrict
+      exact hstrict.le
+  have hD0 : (2*q*m^5)*(1-x) ≤ 6*x^2 - 7*x + 8 := by
+    have hPos : 0 < 2*(1-x)*m^5 := by have h := sub_pos.mpr hx.2; positivity
+    have h := (le_div_iff₀ hPos).mp hMin
+    nlinarith only [h]
+  have hGap := gapEntry_strict_of_diagonal_bound hx.1 hx.2 ht.1 ht.2
+    (show 0 ≤ 2*q*m^5 by positivity) hD0
+  obtain ⟨hlo,hhi⟩ := root_bracket hUnique
+  have hRaw := supercritical_shifted_det (show 40-76*rho+53*rho^2-24*rho^3 = 0 from hRoot)
+    hlo hhi hx ht
+  dsimp only at hRaw
+  let s := 2*q*(m^5*(1-x)^3*(1-t^2)^4)
+  have hScale : K*s = (8-7*rho+6*rho^2)*x^5*(1-x)^3*(1-t^2)^4 := by
+    dsimp only [s]
+    rw [hQ]
+    dsimp only [K,x]
+    field_simp [hc.1.ne',h0.ne', (sub_pos.mpr h1).ne']
+  have hDet : 0 < (meanEntry x t-s)*(gapEntry x t-s)-(mixedEntry x t)^2 := by
+    apply pos_of_mul_pos_right _ (sq_nonneg K)
+    rw [show ∀ K a d b s : ℝ, K^2*((a-s)*(d-s)-b^2) =
+      (K*a-K*s)*(K*d-K*s)-(K*b)^2 from by intros; ring, hScale]
+    exact hRaw
+  apply normalized_anchor_hessian_gt_of_minors c m g d q hm.1
+    (by rwa [abs_of_pos hg]) hx.2 hd
+  · change 0 < gapEntry x t-s
+    dsimp only [s]
+    convert hGap using 1 <;> ring
+  · exact hDet
+
+private theorem separated_approximation {c m target : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1)
+    (hm : m ∈ Ioc (0 : ℝ) 1) (hTarget : diagonalCurvature c m < target) :
+    ∃ u v : ℝ, 0 < u ∧ u < v ∧ v ≤ 1 ∧
+      lineHessian (normalizeCost 1 0 0 c) (u,v) (Real.sqrt 2/2,-(Real.sqrt 2/2)) < target := by
+  let d : ℝ × ℝ := (Real.sqrt 2/2,-(Real.sqrt 2/2))
+  have hcm : c*m < 1 := (mul_le_of_le_one_right hc.1.le hm.2).trans_lt hc.2
+  have hPoint : (c,(m,m)) ∈ anchorDomain := ⟨hm.1, hm.1, by linarith⟩
+  have h := anchorHessian_continuousAt (α := 1) (d := d) hPoint
+  let path := fun r : ℝ => (c, ((m-2*r,m-r), d))
+  have hPath : ContinuousAt path (0 : ℝ) := by dsimp [path]; fun_prop
+  have h' := (show ContinuousAt _ (path 0) from by simpa [path] using h).comp hPath
+  let F := fun r : ℝ => lineHessian (normalizeCost 1 0 0 c) (m-2*r,m-r) d
+  have hF : ContinuousAt F 0 := h'
+  have hDiagonal := (fixed_cap_anchor_radial_threshold.1 c m hm.1 hcm).1
+  have h0 : F 0 < target := by
+    simpa [F, d, hDiagonal] using hTarget
+  have hSmall := hF.eventually (Iio_mem_nhds h0)
+  have hevent : ∀ᶠ r : ℝ in 𝓝[>] 0, 0 < r ∧ r < m/2 ∧ F r < target := by
+    filter_upwards [self_mem_nhdsWithin (s := Ioi (0:ℝ)),
+      nhdsWithin_le_nhds (Iio_mem_nhds (half_pos hm.1)),
+      nhdsWithin_le_nhds hSmall] with r hr hb hF
+    exact ⟨hr,hb,hF⟩
+  obtain ⟨r,hr,hb,hF⟩ := hevent.exists
+  exact ⟨m-2*r,m-r,by linarith,by linarith,by linarith [hm.2],hF⟩
+
+private theorem anti_diagonal_unit :
+    euclideanSquare (Real.sqrt 2/2,-(Real.sqrt 2/2)) = 1 := by
+  unfold euclideanSquare
+  dsimp
+  have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  nlinarith only [hs]
+
+private theorem subcritical_scaled_entries (c s w : ℝ) (hc : c < 1)
+    (hs : 0 ≤ s) (hw : 0 ≤ w) :
+    let Z := 1+s
+    let a := 1+w
+    let b := 1+2*s
+    let Y := a*b
+    let X := c*Z
+    let L := Y-X
+    let K := (1-c)*a^8*b^4*Z^6
+    let sh := (8-7*c+6*c^2)/(1-c)*(Z/Y)^5*(1-X/Y)^3*(1-(s/Z)^2)^4
+    let mean := (1-c)*a^4*scaledMeanEntry X Y s Z - (8-7*c+6*c^2)*L^3*Z^3
+    let mixed := (1-c)*a^4*scaledMixedEntry X Y s Z
+    let gap := (1-c)*a^4*scaledGapEntry X Y s Z - (8-7*c+6*c^2)*L*Z
+    K*(meanEntry (X/Y) (s/Z)-sh) = mean ∧
+      K*mixedEntry (X/Y) (s/Z) = L*Z*mixed ∧
+      K*(gapEntry (X/Y) (s/Z)-sh) = L^2*Z^2*gap := by
+  intro Z a b Y X L K sh mean mixed gap
+  have hZ : 0 < Z := by dsimp [Z]; positivity
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hY : 0 < Y := mul_pos ha hb
+  have hC : 0 < 1-c := sub_pos.mpr hc
+  have hL : 1-X/Y = L/Y := by dsimp only [L]; rw [sub_div, div_self hY.ne']
+  have hB : 1-(s/Z)^2 = b/Z^2 := by
+    field_simp [hZ.ne']
+    dsimp [Z,b]
+    ring
+  have hK : K*sh = (8-7*c+6*c^2)*L^3*Z^3 := by
+    dsimp only [sh]
+    rw [hL,hB]
+    dsimp only [K,Y]
+    field_simp [ha.ne',hb.ne',hZ.ne',hC.ne']
+  have hMean : K * meanEntry (X/Y) (s/Z) = (1-c)*a^4*scaledMeanEntry X Y s Z := by
+    rw [scaledMeanEntry_identity _ _ _ _ hY.ne' hZ.ne']
+    dsimp only [K,Y]
+    field_simp [ha.ne',hb.ne',hZ.ne']
+  have hMixed : K * mixedEntry (X/Y) (s/Z) = L*Z*mixed := by
+    rw [scaledMixedEntry_identity _ _ _ _ hY.ne' hZ.ne',hL]
+    dsimp only [K,mixed,Y]
+    field_simp [ha.ne',hb.ne',hZ.ne']
+  have hGap : K * gapEntry (X/Y) (s/Z) = L^2*Z^2*((1-c)*a^4*scaledGapEntry X Y s Z) := by
+    rw [scaledGapEntry_identity _ _ _ _ hY.ne' hZ.ne',hL]
+    dsimp only [K,Y]
+    field_simp [ha.ne',hb.ne',hZ.ne']
+  refine ⟨?_,hMixed,?_⟩
+  · rw [mul_sub,hMean,hK]
+  · rw [mul_sub,hGap,hK]
+    dsimp only [gap]
+    ring
+
+private theorem scaled_det_positive {K L Z A D B a d b : ℝ}
+    (_hK : 0 < K) (hL : 0 < L) (hZ : 0 < Z)
+    (hA : K*A = a) (hD : K*D = L^2*Z^2*d) (hB : K*B = L*Z*b)
+    (hDet : 0 < a*d-b^2) : 0 < A*D-B^2 := by
+  apply pos_of_mul_pos_right _ (sq_nonneg K)
+  calc
+    0 < L^2*Z^2*(a*d-b^2) := mul_pos (by positivity) hDet
+    _ = a*(L^2*Z^2*d) - (L*Z*b)^2 := by ring
+    _ = (K*A)*(K*D) - (K*B)^2 := by rw [hA,hD,hB]
+    _ = K^2*(A*D-B^2) := by ring
+
+set_option maxHeartbeats 500000 in
+private theorem subcritical_hessian_gt (c m g : ℝ) (d : ℝ × ℝ)
+    (hc : c < 1) (hm : 0 < m) (hg : 0 < g) (hmg : g < m) (hv : m+g ≤ 1) (hcm : c*m < 1)
+    (hd : euclideanSquare d = 1)
+    (hGap : 0 < gapEntry (c*m) (g/m) -
+      2*((8-7*c+6*c^2)/(2*(1-c)))*(m^5*(1-c*m)^3*(1-(g/m)^2)^4))
+    (hCert : ∀ s w : ℝ, 0 < s → 0 ≤ w →
+      let Z := 1+s
+      let a := 1+w
+      let b := 1+2*s
+      let Y := a*b
+      let X := c*Z
+      let L := Y-X
+      let mean := (1-c)*a^4*scaledMeanEntry X Y s Z - (8-7*c+6*c^2)*L^3*Z^3
+      let mixed := (1-c)*a^4*scaledMixedEntry X Y s Z
+      let gap := (1-c)*a^4*scaledGapEntry X Y s Z - (8-7*c+6*c^2)*L*Z
+      0 < mean*gap-mixed^2) :
+    (8-7*c+6*c^2)/(2*(1-c)) < lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d := by
+  let s := g/(m-g)
+  let w := (1-(m+g))/(m+g)
+  let Z := 1+s
+  let a := 1+w
+  let b := 1+2*s
+  let Y := a*b
+  let X := c*Z
+  let L := Y-X
+  let K := (1-c)*a^8*b^4*Z^6
+  let Q := (8-7*c+6*c^2)/(2*(1-c))
+  let sh := (8-7*c+6*c^2)/(1-c)*(Z/Y)^5*(1-X/Y)^3*(1-(s/Z)^2)^4
+  let mean := (1-c)*a^4*scaledMeanEntry X Y s Z - (8-7*c+6*c^2)*L^3*Z^3
+  let mixed := (1-c)*a^4*scaledMixedEntry X Y s Z
+  let gap := (1-c)*a^4*scaledGapEntry X Y s Z - (8-7*c+6*c^2)*L*Z
+  have hLow : 0 < m-g := sub_pos.mpr hmg
+  have hHigh : 0 < m+g := by positivity
+  have hs : 0 < s := div_pos hg hLow
+  have hw : 0 ≤ w := div_nonneg (sub_nonneg.mpr hv) hHigh.le
+  have hZ : 0 < Z := by dsimp [Z]; positivity
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hY : 0 < Y := mul_pos ha hb
+  have hC : 0 < 1-c := sub_pos.mpr hc
+  have hK : 0 < K := by dsimp [K]; positivity
+  have hDepth : Z/Y = m := by
+    apply (div_eq_iff hY.ne').mpr
+    dsimp [Z,Y,a,b,s,w]
+    field_simp [hLow.ne',hHigh.ne']
+    ring
+  have hX : X/Y = c*m := by
+    change c*Z/Y = c*m
+    rw [mul_div_assoc,hDepth]
+  have hT : s/Z = g/m := by
+    apply (div_eq_div_iff hZ.ne' hm.ne').mpr
+    dsimp [s,Z]
+    field_simp [hLow.ne']
+    ring
+  have hSh : sh = 2*Q*(m^5*(1-c*m)^3*(1-(g/m)^2)^4) := by
+    dsimp only [sh,Q]
+    rw [hDepth,hX,hT]
+    field_simp [hC.ne']
+  have hL : 0 < L := by
+    change 0 < Y-X
+    have Z := mul_pos (sub_pos.mpr hcm) hY
+    have h : c*m*Y = X := (div_eq_iff hY.ne').mp hX |>.symm
+    linarith [Z,h]
+  have ⟨hMean,hMixed,hGapIdentity⟩ := subcritical_scaled_entries c s w hc hs.le hw
+  have hDet := hCert s w hs hw
+  change K*(meanEntry (X/Y) (s/Z)-sh) = mean at hMean
+  change K*mixedEntry (X/Y) (s/Z) = L*Z*mixed at hMixed
+  change K*(gapEntry (X/Y) (s/Z)-sh) = L^2*Z^2*gap at hGapIdentity
+  change 0 < mean*gap-mixed^2 at hDet
+  have hAbs : |g| < m := by rwa [abs_of_pos hg]
+  apply normalized_anchor_hessian_gt_of_minors c m g d Q hm hAbs hcm hd
+  · exact hGap
+  · rw [← hSh,← hX,← hT]
+    exact scaled_det_positive hK hL hZ hMean hGapIdentity hMixed hDet
+
+private theorem fixedCap_subcritical_strict {rho c m g : ℝ} {d : ℝ × ℝ}
+    (hRho : rho ∈ Ioo (82224/100000 : ℝ) (82225/100000))
+    (hRoot : anchorRadialNumerator rho = 0)
+    (hUnique : ∀ r, anchorRadialNumerator r = 0 → r = rho)
+    (hc : c ∈ Ioo (0 : ℝ) 1) (hSub : c < rho)
+    (hm : m ∈ Ioc (0 : ℝ) 1) (hg : 0 < g) (hgm : g < m) (hv : m+g ≤ 1)
+    (hd : euclideanSquare d = 1) :
+    diagonalCurvature c 1 < lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) d := by
+  let x := c*m
+  let t := g/m
+  let Q := (8-7*c+6*c^2)/(2*(1-c))
+  have hx : x ∈ Ioo (0 : ℝ) 1 :=
+    ⟨mul_pos hc.1 hm.1, (mul_le_of_le_one_right hc.1.le hm.2).trans_lt hc.2⟩
+  have ht : t ∈ Ioo (0 : ℝ) 1 := ⟨div_pos hg hm.1, (div_lt_one hm.1).mpr hgm⟩
+  have hQ : diagonalCurvature c 1 = Q := by simp [diagonalCurvature,Q]
+  have hNonneg : 0 ≤ Q := by
+    have hN : 0 ≤ 8-7*c+6*c^2 := by nlinarith [sq_nonneg c, hc.2]
+    exact div_nonneg hN (by have := hc.2; positivity)
+  have hMin : Q ≤ diagonalCurvature c m := by
+    obtain ⟨r,_,hrRoot,_,hOpt,_⟩ := fixed_cap_anchor_radial_threshold.2.1
+    have hEq := hUnique r hrRoot
+    subst r
+    obtain ⟨_,hstrict⟩ := hOpt c hc
+    dsimp only at hstrict
+    rw [min_eq_left ((one_le_div hc.1).mpr hSub.le)] at hstrict
+    by_cases h : m = 1
+    · rw [h,hQ]
+    · specialize hstrict m hm h
+      have hOne := (fixed_cap_anchor_radial_threshold.1 c 1 one_pos (by simpa using hc.2)).1
+      have hM := (fixed_cap_anchor_radial_threshold.1 c m hm.1 hx.2).1
+      dsimp only at hOne hM
+      rw [hOne,hM,hQ] at hstrict
+      exact hstrict.le
+  have hD0 : (2*Q*m^5)*(1-x) ≤ 6*x^2 - 7*x + 8 := by
+    have hPos : 0 < 2*(1-x)*m^5 := by exact mul_pos (mul_pos two_pos (sub_pos.mpr hx.2)) (pow_pos hm.1 5)
+    have h := (le_div_iff₀ hPos).mp hMin
+    nlinarith only [h]
+  have hGap := gapEntry_strict_of_diagonal_bound hx.1 hx.2 ht.1 ht.2
+    (mul_nonneg (mul_nonneg two_pos.le hNonneg) (pow_nonneg hm.1.le 5)) hD0
+  rw [hQ]
+  apply subcritical_hessian_gt c m g d hc.2 hm.1 hg hgm hv hx.2 hd
+  · convert hGap using 1 <;> ring
+  · intro s w hs hw
+    exact subcritical_scaled_det hRho hRoot hc.1 hSub hs hw
+
+/-- The infimum of the fixed-cap anchor curvature over separated depths and unit directions. -/
+theorem fixed_cap_anchor_global_infimum :
+    let read := fun p : ℝ × ((ℝ × ℝ) × (ℝ × ℝ)) =>
+      lineHessian (normalizeCost 1 0 0 p.1) p.2.1 p.2.2
+    ∀ c ∈ Ioo (0 : ℝ) 1,
+    ∃ rho ∈ Ioo (82224/100000 : ℝ) (82225/100000),
+      anchorRadialNumerator rho = 0 ∧
+      let curvatures := {value | ∃ u v : ℝ, ∃ d : ℝ × ℝ,
+        0 < u ∧ u < v ∧ v ≤ 1 ∧ euclideanSquare d = 1 ∧ value = read (c, (u,v), d)}
+      let q := diagonalCurvature c (min 1 (rho/c))
+      IsGLB curvatures q ∧ q ∉ curvatures := by
+  intro read c hc
+  obtain ⟨rho,hRho,hRoot,hUnique,hOpt,_⟩ := fixed_cap_anchor_radial_threshold.2.1
+  refine ⟨rho,hRho,hRoot,?_⟩
+  intro curvatures q
+  have hStrict : ∀ value ∈ curvatures, q < value := by
+    rintro value ⟨u,v,d,hu,huv,hv,hd,rfl⟩
+    let m := (u+v)/2
+    let g := (v-u)/2
+    have hm : m ∈ Ioc (0 : ℝ) 1 := ⟨by dsimp [m]; linarith, by dsimp [m]; linarith⟩
+    have hg : 0 < g := by dsimp [g]; linarith
+    have hgm : g < m := by dsimp [g,m]; linarith
+    have hV : m+g ≤ 1 := by dsimp [g,m]; linarith
+    have hPair : (m-g,m+g) = (u,v) := by apply Prod.ext <;> dsimp [m,g] <;> ring
+    change q < lineHessian (normalizeCost 1 0 0 c) (u,v) d
+    rw [← hPair]
+    by_cases hSuper : rho ≤ c
+    · dsimp only [q]
+      rw [min_eq_right ((div_le_one hc.1).mpr hSuper)]
+      exact fixedCap_supercritical_strict hRho hRoot hUnique hc hSuper hm hg hgm hd
+    · dsimp only [q]
+      rw [min_eq_left ((one_le_div hc.1).mpr (le_of_not_ge hSuper))]
+      exact fixedCap_subcritical_strict hRho hRoot hUnique hc (lt_of_not_ge hSuper) hm hg hgm hV hd
+  refine ⟨⟨fun v hv => (hStrict v hv).le, ?_⟩, fun hv => (hStrict q hv).false⟩
+  intro bound hBound
+  by_contra! hb
+  have hm := (hOpt c hc).1
+  obtain ⟨u,v,hu,huv,hv,hBelow⟩ := separated_approximation hc hm hb
+  exact (not_lt_of_ge (hBound ⟨u,v,_,hu,huv,hv,anti_diagonal_unit,rfl⟩)) hBelow
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
