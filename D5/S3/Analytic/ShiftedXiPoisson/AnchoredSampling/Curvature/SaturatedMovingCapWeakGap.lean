@@ -4,7 +4,7 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: none
-   digest: Sharp moving-cap curvature when the offset has the interior half-gap as a lower limit. -/
+   digest: Sharp moving-cap curvature when the offset eventually exceeds every lower bound below the optimal half-gap. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 
@@ -61,7 +61,7 @@ private theorem offset_defect_limit {W : ℝ → ℝ} {k : ℝ}
 private theorem offset_cap_eventually_supercritical {rho k : ℝ} (hr : rho ∈ Ioo 0 1)
     (hk : 0 < k) {cap : ℝ → ℝ}
     (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho))
-    (hSlack : ∀ r < k, ∀ᶠ t in 𝓝[>] 0, r < (1-rho/cap t)/t) :
+    (hSlack : ∀ r < k, ∀ᶠ t in 𝓝[>] 0, r < (1 - rho / cap t) / t) :
     ∀ᶠ t in 𝓝[>] 0, rho < cap t := by
   filter_upwards [hc.eventually (Ioi_mem_nhds hr.1), hSlack 0 hk,
     self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t hct hwt ht
@@ -72,7 +72,7 @@ private theorem offset_cap_eventually_supercritical {rho k : ℝ} (hr : rho ∈ 
 
 private theorem saturated_trial_geometry {rho k : ℝ} (hr : rho ∈ Ioo 0 1) (hk : 0 < k)
     {cap : ℝ → ℝ} (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho)) :
-    let p (t : ℝ) := movingTrial k ((1-rho/cap t)/t) t
+    let p (t : ℝ) := movingTrial k ((1 - rho / cap t) / t) t
     (∀ᶠ t in 𝓝[>] 0, p t ∈ cappedUnitDirections) ∧
       Tendsto (fun t => ((p t).1, (p t).2.1+(p t).2.2))
         (𝓝[>] 0) (𝓝 (((1 : ℝ),1),0)) := by
@@ -91,9 +91,9 @@ private theorem saturated_trial_geometry {rho k : ℝ} (hr : rho ∈ Ioo 0 1) (h
   have hMean : Tendsto (fun t => min (1-t*k) (rho/cap t)) (𝓝[>] 0) (𝓝 1) := by
     simpa using hOne.min hInt
   have hEq : ∀ᶠ t in 𝓝[>] (0 : ℝ),
-      1-t*max k ((1-rho/cap t)/t) = min (1-t*k) (rho/cap t) := by
+      1-t*max k ((1 - rho / cap t) / t) = min (1-t*k) (rho/cap t) := by
     filter_upwards [hT] with t ht
-    rcases le_total k ((1-rho/cap t)/t) with h | h
+    rcases le_total k ((1 - rho / cap t) / t) with h | h
     · rw [max_eq_right h, mul_comm t, div_mul_cancel₀ _ ht.ne']
       have h' := (le_div_iff₀ ht).mp h
       rw [min_eq_right (by linarith only [h'])]
@@ -134,6 +134,7 @@ private theorem radial_baseline_le {rho c m : ℝ} (hRoot : anchorRadialNumerato
     exact hh
 
 set_option maxHeartbeats 1200000 in
+-- The lower comparison normalizes several rational curvature terms.
 private theorem saturated_cap_lower {rho k a : ℝ} (hr : rho ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator rho = 0) {cap : ℝ → ℝ}
     (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho))
@@ -142,8 +143,8 @@ private theorem saturated_cap_lower {rho k a : ℝ} (hr : rho ∈ Ioo 0 1)
     (hLoc : Tendsto (fun t => ((p t).1, (p t).2.1+(p t).2.2))
       (𝓝[>] 0) (𝓝 (((1 : ℝ), 1),0)))
     {share : ℝ → ℝ} (hShare : ∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1)
-    (hk : 0 < k) (hBalance : 3*leadingGap rho 1 = 2*anchorScaleCoefficient rho 1*k^5)
-    (ha : a < (5/3)*anchorScaleCoefficient rho 1*k^2) :
+    (hk : 0 < k) (hBalance : 3 * leadingGap rho 1 = 2 * anchorScaleCoefficient rho 1 * k^5)
+    (ha : a < (5 / 3) * anchorScaleCoefficient rho 1 * k^2) :
     ∀ᶠ t in 𝓝[>] 0, a <
       (lineHessian (normalizeCost 1 (t^5*share t) (t^5*(1-share t)) (cap t)) (p t).1 (p t).2 -
         capBaseline rho (cap t))/t^2 := by
@@ -186,7 +187,8 @@ private theorem saturated_cap_lower {rho k a : ℝ} (hr : rho ∈ Ioo 0 1)
       r*A*(g t/t)^2 ≤
         (lineHessian (normalizeCost 1 0 0 (cap t)) (p t).1 (p t).2 -
           capBaseline rho (cap t))/t^2 := by
-    rw [div_pow, ← mul_div_assoc, le_div_iff₀ (pow_pos ht _), div_mul_cancel₀ _ (pow_ne_zero _ ht.ne')]
+    rw [div_pow, ← mul_div_assoc, le_div_iff₀ (pow_pos ht _),
+      div_mul_cancel₀ _ (pow_ne_zero _ ht.ne')]
     linarith only [hR,hAexact]
   have hPexact : t^5*penalty t/t^2 = B t/(g t/t)^3 := by
     dsimp only [B]
@@ -215,18 +217,19 @@ private theorem saturated_cap_lower {rho k a : ℝ} (hr : rho ∈ Ioo 0 1)
   linarith only [hra,hOpt',hpen,hAnchor]
 
 set_option maxHeartbeats 1200000 in
+-- The recovery estimate rewrites the three weighted Hessian terms.
 private theorem saturated_trial_limit {rho k : ℝ} (hr : rho ∈ Ioo 0 1) (hk : 0 < k)
     (hRoot : anchorRadialNumerator rho = 0) {cap : ℝ → ℝ}
     (hc : Tendsto cap (𝓝[>] 0) (𝓝 rho))
-    (hSlack : ∀ r < k, ∀ᶠ t in 𝓝[>] 0, r < (1-rho/cap t)/t)
+    (hSlack : ∀ r < k, ∀ᶠ t in 𝓝[>] 0, r < (1 - rho / cap t) / t)
     {share : ℝ → ℝ} (hShare : ∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) :
-    let p (t : ℝ) := movingTrial k ((1-rho/cap t)/t) t
+    let p (t : ℝ) := movingTrial k ((1 - rho / cap t) / t) t
     Tendsto (fun t =>
       (lineHessian (normalizeCost 1 (t^5*share t) (t^5*(1-share t)) (cap t)) (p t).1 (p t).2 -
         capBaseline rho (cap t))/t^2)
       (𝓝[>] 0) (𝓝 (anchorScaleCoefficient rho 1*k^2+leadingGap rho 1/k^3)) := by
   intro p
-  let W (t : ℝ) := (1-rho/cap t)/t
+  let W (t : ℝ) := (1 - rho / cap t) / t
   let m (t : ℝ) := capMean (p t)
   let g (t : ℝ) := capGap (p t)
   let penalty (t : ℝ) :=
@@ -306,6 +309,7 @@ private theorem saturated_trial_limit {rho k : ℝ} (hr : rho ∈ Ioo 0 1) (hk :
   ring
 
 set_option maxHeartbeats 1600000 in
+-- The infimum argument connects localization, recovery and the scaled lower bound.
 theorem saturated_moving_cap_weak_gap_asymptotic :
     let readCurvature := fun weights : ℝ × ℝ × ℝ =>
       sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
@@ -316,7 +320,7 @@ theorem saturated_moving_cap_weak_gap_asymptotic :
     let A := (30*rho^2-33*rho+36)/(1-rho)
     let b := leadingGap rho 1
     let k := (3*b/(2*A)) ^ ((5 : ℝ)⁻¹)
-    (∀ r < k, ∀ᶠ t in 𝓝[>] 0, r < (1-rho/cap t)/t) →
+    (∀ r < k, ∀ᶠ t in 𝓝[>] 0, r < (1 - rho / cap t) / t) →
     ∀ {share : ℝ → ℝ}, (∀ᶠ t in 𝓝[>] 0, share t ∈ Icc 0 1) →
     let Q (t : ℝ) := readCurvature (t^5*share t,t^5*(1-share t),cap t)
     Tendsto (fun t => (Q t-diagonalCurvature (cap t) (rho/cap t))/t^2)
@@ -344,7 +348,7 @@ theorem saturated_moving_cap_weak_gap_asymptotic :
     tendsto_id.mono_left nhdsWithin_le_nhds
   have hT : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin (s := Ioi (0 : ℝ))
   let X := (ℝ × ℝ) × (ℝ × ℝ)
-  let p (t : ℝ) := movingTrial k ((1-rho/cap t)/t) t
+  let p (t : ℝ) := movingTrial k ((1 - rho / cap t) / t) t
   let H (t : ℝ) (x : X) := lineHessian (normalizeCost 1 0 0 (cap t)) x.1 x.2
   let G (t : ℝ) (x : X) :=
     lineHessian (normalizeCost 1 (t^5*share t) (t^5*(1-share t)) (cap t)) x.1 x.2
@@ -412,6 +416,5 @@ theorem saturated_moving_cap_weak_gap_asymptotic :
     diagonalCurvature (cap t) (rho/cap t))/t^2
   rw [sub_zero,sInf_sub_const feasible_nonempty hBG,capBaseline,
     min_eq_right ((div_lt_one hct.1).mpr hs).le]
-
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SaturatedMovingCapWeakGap
