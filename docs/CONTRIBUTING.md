@@ -526,6 +526,14 @@ Run the installed Runtime tests from the repository root. Append `TEST_FILTER=â€
 make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
 ```
 
+### Test the FileMap project
+
+Run the installed suite from the repository root so its coverage test reads this checkout's `Meta/FILEMAP.toml` and included policies. Append `TEST_FILTER=â€¦` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj
+```
+
 ### Choose focused checks
 
 Use `make help` for host commands and `make tools-help` for the pinned tools
@@ -540,7 +548,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests` or `StrataLint.Runtime.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests` or `StrataLint.FileMap.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj

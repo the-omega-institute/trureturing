@@ -106,6 +106,12 @@ frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard M
 deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
 $(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
+# Release transport and playbook tests run Make in repositories with their own Reg configuration.
+ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
+ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.Tests/StrataLint.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj,$(value TEST_PROJECT)),)
+test-project: project_test_env := -u TRURETURING_REG_CONFIG_DIR
+endif
+endif
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
 reg_empty :=
@@ -230,7 +236,7 @@ test-project: export TRURETURING_PROJECT_TEST_FILTER := $(value TEST_FILTER)
 test-project:
 	@version=$$(mise --quiet config get --file Meta/admission-test-project/mise.toml 'tools."http:trureturing-admission".version') && \
 	 mise --quiet -C Meta/admission-test-project exec "http:trureturing-admission@$$version" -- \
-	 /usr/bin/env -C "$$PWD" trureturing-admission project-test "$$TRURETURING_PROJECT_TEST_PROJECT" $(if $(value TEST_FILTER),--filter "$$TRURETURING_PROJECT_TEST_FILTER")
+	 /usr/bin/env $(project_test_env) -C "$$PWD" trureturing-admission project-test "$$TRURETURING_PROJECT_TEST_PROJECT" $(if $(value TEST_FILTER),--filter "$$TRURETURING_PROJECT_TEST_FILTER")
 
 test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
 ifeq ($(and $(standalone_test),$(wildcard Meta/local-test-history/mise.toml)),)
