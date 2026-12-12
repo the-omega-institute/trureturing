@@ -18,11 +18,11 @@ namespace D5.S3.Quantum.Entanglement.BellDiagonalCHSH
 open Set MeasureTheory Filter
 open scoped ENNReal Topology
 
-private abbrev Triple := ℝ × ℝ × ℝ
+abbrev Triple := ℝ × ℝ × ℝ
 
-private def tetrahedron : Set Triple := {p | physical p.1 p.2.1 p.2.2}
+def tetrahedron : Set Triple := {p | physical p.1 p.2.1 p.2.2}
 
-private def strictTail (b : ℝ) : Set Triple :=
+def strictTail (b : ℝ) : Set Triple :=
   {p ∈ tetrahedron | b ^ 2 < scoreSq p.1 p.2.1 p.2.2}
 
 /-- The strict upper tail of half the optimized spin CHSH score, with uniform volume on
@@ -30,7 +30,7 @@ the physical Bell-diagonal correlation tetrahedron. -/
 noncomputable def volumeTail (b : ℝ) : ℝ :=
   volume.real (strictTail b) / volume.real tetrahedron
 
-private theorem physical_iff (x y z : ℝ) :
+theorem physical_iff (x y z : ℝ) :
     physical x y z ↔
       0 ≤ 1+x-y+z ∧ 0 ≤ 1-x+y+z ∧ 0 ≤ 1+x+y-z ∧ 0 ≤ 1-x-y-z := by
   constructor
@@ -44,7 +44,7 @@ private theorem physical_iff (x y z : ℝ) :
   · rintro ⟨h0,h1,h2,h3⟩ i
     fin_cases i <;> simp [weights] <;> linarith
 
-private theorem tetrahedron_measurable : MeasurableSet tetrahedron := by
+theorem tetrahedron_measurable : MeasurableSet tetrahedron := by
   simp only [tetrahedron, physical_iff, Set.ofPred_and]
   refine (measurableSet_le measurable_const ?_).inter
     ((measurableSet_le measurable_const ?_).inter
@@ -77,7 +77,7 @@ private theorem physical_section (x : ℝ) :
     change v ≤ 1-x at hv'
     exact ⟨by linarith,by linarith,by linarith,by linarith⟩
 
-private theorem volume_tetrahedron : volume tetrahedron = ENNReal.ofReal (8/3 : ℝ) := by
+theorem volume_tetrahedron : volume tetrahedron = ENNReal.ofReal (8/3 : ℝ) := by
   change ((volume : Measure ℝ).prod (volume : Measure (ℝ × ℝ))) tetrahedron = _
   rw [Measure.prod_apply tetrahedron_measurable]
   have hsec (x : ℝ) :
@@ -118,17 +118,17 @@ private theorem volume_tetrahedron : volume tetrahedron = ENNReal.ofReal (8/3 : 
     change 0 ≤ 2 * (1 - x^2)
     linarith
 
-private def swapXY (p : Triple) : Triple := (p.2.1,p.1,p.2.2)
-private def swapYZ (p : Triple) : Triple := (p.1,p.2.2,p.2.1)
+def swapXY (p : Triple) : Triple := (p.2.1,p.1,p.2.2)
+def swapYZ (p : Triple) : Triple := (p.1,p.2.2,p.2.1)
 
-private theorem preserving_swapXY : MeasurePreserving swapXY := by
+theorem preserving_swapXY : MeasurePreserving swapXY := by
   have ha := volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)
   have hs := MeasurePreserving.prod (Measure.measurePreserving_swap (μ := (volume : Measure ℝ))
     (ν := (volume : Measure ℝ)))
       (MeasurePreserving.id (volume : Measure ℝ))
   exact ha.comp (hs.comp (ha.symm MeasurableEquiv.prodAssoc))
 
-private theorem preserving_swapYZ : MeasurePreserving swapYZ :=
+theorem preserving_swapYZ : MeasurePreserving swapYZ :=
   MeasurePreserving.prod (MeasurePreserving.id (volume : Measure ℝ))
     (Measure.measurePreserving_swap (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ)))
 
@@ -262,13 +262,13 @@ private theorem volume_sortedTail (b : ℝ) : volume (strictTail b) = 6 * volume
   · intro i
     exact ((sortedTail_measurable b).preimage (preserving_perm i).measurable).nullMeasurableSet
 
-private def flipX (p : Triple) : Triple := (-p.1,p.2.1,-p.2.2)
-private def flipY (p : Triple) : Triple := (p.1,-p.2.1,-p.2.2)
+def flipX (p : Triple) : Triple := (-p.1,p.2.1,-p.2.2)
+def flipY (p : Triple) : Triple := (p.1,-p.2.1,-p.2.2)
 
 private theorem preserving_neg_real : MeasurePreserving (fun x : ℝ => -x) :=
   Measure.measurePreserving_neg volume
 
-private theorem preserving_flipX : MeasurePreserving flipX :=
+theorem preserving_flipX : MeasurePreserving flipX :=
   MeasurePreserving.prod preserving_neg_real
     (MeasurePreserving.prod (MeasurePreserving.id volume) preserving_neg_real)
 
@@ -290,10 +290,10 @@ private theorem sortedTail_flipY (b : ℝ) (p : Triple) :
   constructor <;> rintro ⟨⟨⟨h₀,h₁,h₂,h₃⟩,h⟩,hs⟩ <;>
     exact ⟨⟨⟨by linarith,by linarith,by linarith,by linarith⟩,h⟩,hs⟩
 
-private def flip (i : Fin 4) (p : Triple) : Triple :=
+def flip (i : Fin 4) (p : Triple) : Triple :=
   ![p, flipX p, flipY p, flipX (flipY p)] i
 
-private theorem preserving_flip (i : Fin 4) : MeasurePreserving (flip i) := by
+theorem preserving_flip (i : Fin 4) : MeasurePreserving (flip i) := by
   fin_cases i
   · exact MeasurePreserving.id volume
   · exact preserving_flipX
@@ -367,9 +367,9 @@ private theorem volume_chamber_factor {b : ℝ} (hb : 1 ≤ b) :
   · intro i
     exact (chamber_measurable b).preimage (preserving_flip i).measurable
 
-private noncomputable def cutoff (b : ℝ) : ℝ := b / Real.sqrt 2
+noncomputable def cutoff (b : ℝ) : ℝ := b / Real.sqrt 2
 
-private theorem cutoff_sq (b : ℝ) : cutoff b ^ 2 = b^2 / 2 := by
+theorem cutoff_sq (b : ℝ) : cutoff b ^ 2 = b^2 / 2 := by
   rw [cutoff, div_pow, sqrt_two_sq]
 
 private theorem cutoff_le_one {b : ℝ} (hb : b ≤ Real.sqrt 2) : cutoff b ≤ 1 :=
