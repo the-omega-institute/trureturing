@@ -452,4 +452,3 @@ theorem cauchy_corner_finite_part :
     _ ≤ ⨆ r, f r := le_ciSup hb _
 
 end D5.S3.Analytic.Fourier.CauchyCornerFinitePart
-

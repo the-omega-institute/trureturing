@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Fourier;
 
@@ -12,7 +14,7 @@ internal sealed class CauchyCornerFinitePartDocument : IScribeDocumentDefinition
             DeclarationHandle.Create(
                 "D5/S3/Analytic/Fourier/CauchyCornerFinitePart.cauchy_corner_finite_part"),
             H("Integrated increment, strict growth, and convergence"),
-            StatementSource.FromLean(),
+            StatementSource.FromAuthor(Disp(Statement())),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
@@ -46,4 +48,23 @@ internal sealed class CauchyCornerFinitePartDocument : IScribeDocumentDefinition
                 Paragraph(Text("Proof source "
                     + "https://github.com/the-omega-institute/trureturing-books/issues/10092#issuecomment-7647247132"))),
             DescribeRole.Theorem))));
+
+    private static Formula Statement()
+    {
+        var r = F.Id("r");
+        var upper = F.Id("R");
+        var x = F.Id("x");
+        var d = F.Id("d");
+        var f0 = Seq(F.Id("F"), Open, D(0), Close);
+        var fr = Seq(F.Id("F"), Open, r, Close);
+        var fR = Seq(F.Id("F"), Open, upper, Close);
+        var density = Seq(Int, Underscore, Grp(r), Caret, Grp(upper), Sp,
+            F.Id("h"), Open, x, Close, Sp, F.Id("d"), x);
+        return Seq(f0, Eq, D(0), Comma, Quad,
+            D(0), Le, Sp, r, Le, Sp, upper, Implies, Sp, density, Le, Sp, fR, Minus, fr, Comma, Quad,
+            D(0), Le, Sp, r, Lt, upper, Implies, Sp, fr, Lt, fR, Comma, Quad,
+            Exists, Sp, d, InMacro, OpenBracket, D(0), Comma, Sqrt, Grp(D(2)),
+            CloseBracket, Comma, Sp, Seq(F.Id("F"), Open, r, Close), To, Sp, d,
+            Sp, Open, r, To, Infty, Close);
+    }
 }

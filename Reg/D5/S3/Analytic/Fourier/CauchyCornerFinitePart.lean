@@ -47,8 +47,10 @@ def evidence : Registration arena (type_of% cauchy_corner_finite_part) where
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual shifted shifted_fails
   dependence := by
+    change ObservationalDependence signature actual
     intro _
-    refine ⟨(), 0, 1, ?_⟩
+    refine ⟨(), (0 : ℝ), (1 : ℝ), ?_⟩
+    change finitePart 0 ≠ finitePart 1
     exact ((cauchy_corner_finite_part.2.1 0 1 le_rfl zero_le_one).2 zero_lt_one).ne
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
