@@ -114,6 +114,66 @@ as the two laws approach uniform at fixed \(N\). The signed final contrast
 has size at least \(2\sqrt R\,m\). Combining these estimates yields the
 bound and identifies where shared bath rates enter the cost calculation.
 
+## Four-record bounds and the exact continuous two-contact cost
+
+With four designated bits and any fixed number of unread ancillary bits,
+both models admit the stronger unrestricted weak lower bound
+\[
+ \liminf_{m\downarrow0}\inf C/m^2
+ \ \ge\
+ \frac{128}{7}+\frac{2304}{49}\log\frac{18}{25}
+ =2.8393189733965\ldots.
+\]
+The proof retains the evolving RMS norm instead of estimating it by
+cumulative length at every bath step. For the maximum readout support
+\(h\) over permutations of the four-bit sum normalized to unit norm,
+apply the midpoint estimate to \(h(z)^2+b\|z\|^2\) for each \(b\ge0\).
+The controlling operator has norm at most
+\(\mu(b)=(32b+25+\sqrt{1024b^2+704b+625})/64\).
+Interpolating endpoint norms along RMS arclength reduces the estimate
+to a scalar integral. The decreasing dual weight satisfies
+\(b'=-\mu(b)^2/\lambda\) and gives
+\(h(z_f)^2\le L^2/\mathcal J\) in the ideal comparison, with
+\(\mathcal J=\int_0^\infty db/\mu(b)^2\). The centered-log error is
+controlled by actual displacement, so the comparison is uniform over
+the number of bath contacts. The branch-averaged activity and charge
+then give the coefficient \(2\mathcal J\). [Norm bound and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1498#issuecomment-7639727231)
+
+For exactly four registers and at most two scheduled continuous
+contacts per event branch, the weak coefficient is exactly
+\[
+ \frac{8}{F(T_*)^2}=3.4792900205920\ldots,
+ \qquad
+ \frac{13-e^{-T}}8-F(T)
+ =\sqrt{\frac{3T(1-e^{-2T})}{32}}\,\sqrt{F(T)^2-\frac94}.
+\]
+Here \(F(T)\) lies strictly between \(3/2\) and \((13-e^{-T})/8\), and
+\(T_*\) is its unique positive maximizer. The duration \(T\) is the
+integral of the sum of the two rates in the second contact. The first
+contact produces a scalar times a balanced sign. In the second matching
+the odd velocity splits into its mean, a decaying centered component,
+and a correction proportional to the even pair means. These three
+components are orthogonal. The resulting integrated physical action
+reduces the comparison to 25 pairing profiles. Only the profile with
+one positive same-sign pair, one negative same-sign pair and six aligned
+split pairs can beat the one-pump ratio. Linear evolution of the common
+odd component and an optimized first duration attain the scalar optimum.
+An antipodal output assignment within the zero-sum layer equalizes all
+four contrasts. The lower bound permits independent schedules and
+durations in the two event branches. [Exact two-contact theorem](https://github.com/the-omega-institute/trureturing-requests/issues/1498#issuecomment-7639568437)
+
+Additional contacts improve the two-contact coefficients in both models.
+In the finite model three contacts along two alternating matchings give
+the upper coefficient \(20280/5887=3.4448785459\ldots\), below the finite
+two-step optimum \(8/(7-\sqrt{30})^2\). The transition probabilities
+and all four output contrasts have an exact rational certificate at
+nonzero recording strength, with \(C/m^2<3.445\).
+In the continuous model eight scheduled contacts give the upper
+coefficient \(3.448706739523535\) by rational bounds on the flux integral.
+This construction accounts for the integrated entropy produced by
+relaxation and attains equal contrasts on all four bits. The sharp
+unrestricted constants remain open. [Finite protocol and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1498#issuecomment-7639702466) · [Continuous protocol and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1498#issuecomment-7639727282)
+
 ## Sharp weak recording with three binary registers
 
 Consider three zero-gap registers, a uniform binary event, and a
