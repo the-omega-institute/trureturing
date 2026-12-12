@@ -229,7 +229,7 @@ private theorem pattern_of_extension {N : ℕ} (h : HasExtension F d N) :
       (Nat.card_le_card_of_surjective _ hsurj))
 
 /-- Unbounded connected extensions require an infinite quotient among the passing patterns. -/
-theorem unbounded_requires_infinite [Finite V] (h : Unbounded F d) :
+private theorem unbounded_requires_infinite [Finite V] (h : Unbounded F d) :
     ∃ p : Pattern F d, p.Passes ∧ Infinite p.Quotient := by
   classical
   by_contra! hn
@@ -515,6 +515,10 @@ private theorem Pattern.finite_iff_rank (p : Pattern F d) :
     Finite p.Quotient ↔ Module.finrank ℤ p.relations = d := by
   rw [Submodule.finiteQuotient_iff, Module.finrank_eq_card_basis (slotBasis d), Fintype.card_fin]
 
+private theorem Pattern.rank_le (p : Pattern F d) : Module.finrank ℤ p.relations ≤ d :=
+  (Submodule.finrank_le p.relations).trans_eq (by
+    rw [Module.finrank_eq_card_basis (slotBasis d), Fintype.card_fin])
+
 /-- The lattice form of the unboundedness criterion uses rank strictly below the number
 of slots. The tests are finitely many comparisons modulo the relation lattice. -/
 theorem unbounded_iff_exists_rank_lt [Finite V] :
@@ -522,9 +526,7 @@ theorem unbounded_iff_exists_rank_lt [Finite V] :
   rw [unbounded_iff_exists_infinite]
   refine exists_congr fun p => and_congr_right fun _ => ?_
   rw [← not_finite_iff_infinite, p.finite_iff_rank]
-  have hle : Module.finrank ℤ p.relations ≤ d :=
-    (Submodule.finrank_le p.relations).trans_eq (by
-      rw [Module.finrank_eq_card_basis (Pattern.slotBasis d), Fintype.card_fin])
+  have := p.rank_le
   omega
 
 private theorem extension_succ {N : ℕ} (h : HasExtension F d N) : HasExtension F (d + 1) N := by
@@ -589,8 +591,9 @@ theorem result [Fintype V] [DecidableRel F.Adj] :
   let d₀ := F.maxDegree + 3
   have at_base : (∀ p : Pattern F d₀, p.Passes → Module.finrank ℤ p.relations = d₀) ↔
       ¬ Unbounded F d₀ := by
-    rw [unbounded_iff_exists_infinite]
-    simp only [not_exists, not_and, not_infinite_iff_finite, Pattern.finite_iff_rank]
+    rw [unbounded_iff_exists_rank_lt]
+    simp only [not_exists, not_and, not_lt]
+    exact ⟨fun h p hp => (h p hp).ge, fun h p hp => le_antisymm p.rank_le (h p hp)⟩
   rw [at_base]
   constructor
   · rintro ⟨d, hd, _, N, hN⟩ h
