@@ -593,4 +593,76 @@ theorem row_not_connected_iff_nonadjacent_of_two_empty (twisted : Bool) (hn : 5 
     obtain ⟨c, _, hc, _, _⟩ := hlink
     exact hb ⟨c, hc⟩
 
+/-- Columns in which both vertices were deleted. -/
+def emptyColumns (d : Finset (Vertex n)) : Finset (Fin n) :=
+  Finset.univ.filter fun i => (i, false) ∈ d ∧ (i, true) ∈ d
+
+/-- Columns in which exactly one vertex was deleted. -/
+def singleDeletionColumns (d : Finset (Vertex n)) : Finset (Fin n) :=
+  d.image Prod.fst \ emptyColumns d
+
+omit [NeZero n] in
+@[simp] theorem mem_emptyColumns_iff {d : Finset (Vertex n)} {i : Fin n} :
+    i ∈ emptyColumns d ↔ ¬ columnOccupied d i := by
+  constructor
+  · intro h
+    obtain ⟨hf, ht⟩ : (i, false) ∈ d ∧ (i, true) ∈ d := by simpa [emptyColumns] using h
+    rintro ⟨b, hb⟩
+    cases b
+    · exact hb hf
+    · exact hb ht
+  · intro h
+    have hf : (i, false) ∈ d := by by_contra hf; exact h ⟨false, hf⟩
+    have ht : (i, true) ∈ d := by by_contra ht; exact h ⟨true, ht⟩
+    simp [emptyColumns, hf, ht]
+
+omit [NeZero n] in
+private theorem emptyColumns_subset_image (d : Finset (Vertex n)) :
+    emptyColumns d ⊆ d.image Prod.fst := by
+  intro i hi
+  obtain ⟨hf, _⟩ : (i, false) ∈ d ∧ (i, true) ∈ d := by simpa [emptyColumns] using hi
+  exact Finset.mem_image_of_mem Prod.fst hf
+
+omit [NeZero n] in
+open scoped BigOperators in
+private theorem card_eq_card_image_add_card_emptyColumns (d : Finset (Vertex n)) :
+    d.card = (d.image Prod.fst).card + (emptyColumns d).card := by
+  classical
+  have fiber (i : Fin n) (hi : i ∈ d.image Prod.fst) :
+      (d.filter fun v => v.1 = i).card = 1 + (if i ∈ emptyColumns d then 1 else 0) := by
+    have hfilter : (d.filter fun v => v.1 = i) =
+        ({(i, false), (i, true)} : Finset (Vertex n)).filter (· ∈ d) := by
+      ext ⟨j, b⟩
+      cases b <;> simp [and_comm]
+    have hhit : (i, false) ∈ d ∨ (i, true) ∈ d := by
+      obtain ⟨⟨j, b⟩, hv, rfl⟩ := Finset.mem_image.mp hi
+      cases b
+      · exact Or.inl hv
+      · exact Or.inr hv
+    rw [hfilter]
+    rcases hhit with hf | ht
+    · by_cases ht : (i, true) ∈ d <;>
+        simp [emptyColumns, Finset.filter_insert, Finset.filter_singleton, hf, ht]
+    · by_cases hf : (i, false) ∈ d <;>
+        simp [emptyColumns, Finset.filter_insert, Finset.filter_singleton, hf, ht]
+  calc
+    d.card = ∑ i ∈ d.image Prod.fst, (d.filter fun v => v.1 = i).card :=
+      Finset.card_eq_sum_card_image Prod.fst d
+    _ = ∑ i ∈ d.image Prod.fst, (1 + (if i ∈ emptyColumns d then 1 else 0)) :=
+      Finset.sum_congr rfl fiber
+    _ = (d.image Prod.fst).card + (emptyColumns d).card := by
+      rw [Finset.sum_add_distrib, Finset.sum_ite_mem,
+        Finset.inter_eq_right.mpr (emptyColumns_subset_image d)]
+      simp
+
+omit [NeZero n] in
+/-- Every deletion belongs to a column with one deletion or to a pair of
+deletions in an empty column. -/
+theorem card_eq_card_singleDeletionColumns_add_twice_card_emptyColumns (d : Finset (Vertex n)) :
+    d.card = (singleDeletionColumns d).card + 2 * (emptyColumns d).card := by
+  have h := Finset.card_sdiff_add_card_eq_card (emptyColumns_subset_image d)
+  change (singleDeletionColumns d).card + (emptyColumns d).card = (d.image Prod.fst).card at h
+  rw [card_eq_card_image_add_card_emptyColumns, ← h]
+  omega
+
 end BipartiteLadder
