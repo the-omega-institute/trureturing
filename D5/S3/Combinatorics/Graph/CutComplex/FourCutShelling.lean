@@ -24,37 +24,26 @@ namespace HexFour
 variable {V : Type*} [DecidableEq V] (G : SimpleGraph V)
 
 omit [DecidableEq V] in
-private theorem connected_of_root {H : SimpleGraph V} (root : V)
+theorem connected_of_root {H : SimpleGraph V} (root : V)
     (reaches : ∀ v, H.Reachable root v) : H.Connected where
   preconnected u v := (reaches u).symm.trans (reaches v)
   nonempty := ⟨root⟩
 
 /-- A bipartition of `T` into two nonempty sides with no crossing edge. -/
-private def HasCut (T : Finset V) : Prop :=
+def HasCut (T : Finset V) : Prop :=
   ∃ A ⊆ T, A.Nonempty ∧ (T \ A).Nonempty ∧
     ∀ u ∈ A, ∀ v ∈ T \ A, ¬ G.Adj u v
 
 /-- A nontrivial partition with no crossing edge gives a disconnected induced graph. -/
-private theorem disconnected_of_hasCut {T : Finset V} :
+theorem disconnected_of_hasCut {T : Finset V} :
     HasCut G T → ¬ (G.induce (↑T : Set V)).Connected := by
-  classical
-  let H := G.induce (↑T : Set V)
-  rintro ⟨A, hAT, ⟨a, ha⟩, ⟨b, hb⟩, hCross⟩ hConn
-  let a' : (↑T : Set V) := ⟨a, hAT ha⟩
-  let b' : (↑T : Set V) := ⟨b, (Finset.mem_sdiff.mp hb).1⟩
-  have staysOnSide {u v : (↑T : Set V)} (h : Relation.ReflTransGen H.Adj u v) :
-      u.val ∈ A → v.val ∈ A := by
-    induction h with
-    | refl => exact id
-    | @tail x y _ hxy ih =>
-      intro hu
-      by_contra hy
-      exact hCross x.val (ih hu) y.val (Finset.mem_sdiff.mpr ⟨y.property, hy⟩)
-        (show G.Adj x.val y.val from hxy)
-  exact (Finset.mem_sdiff.mp hb).2 (staysOnSide
-    ((SimpleGraph.reachable_iff_reflTransGen (G := H) a' b').mp (hConn a' b')) ha)
+  rintro ⟨A, hAT, ⟨a, ha⟩, ⟨b, hb⟩, hCross⟩
+  obtain ⟨hbT, hbA⟩ := Finset.mem_sdiff.mp hb
+  refine disconnected_of_separation G (p := (· ∈ A)) (hAT ha) hbT ha hbA ?_
+  intro x _ y hy hxA hyA
+  exact hCross x hxA y (Finset.mem_sdiff.mpr ⟨hy, hyA⟩)
 omit [DecidableEq V] in
-private theorem induced_reachable_of_adj {T : Finset V} {u v : V}
+theorem induced_reachable_of_adj {T : Finset V} {u v : V}
     (hu : u ∈ T) (hv : v ∈ T) (h : G.Adj u v) :
     (G.induce (↑T : Set V)).Reachable ⟨u, hu⟩ ⟨v, hv⟩ :=
   (show (G.induce (↑T : Set V)).Adj ⟨u, hu⟩ ⟨v, hv⟩ from h).reachable
@@ -233,18 +222,18 @@ variable {V : Type*} [LinearOrder V]
 
 /-- Reversing both orders makes colex pick the least differing vertex
 from the earlier set. -/
-private def finsetLexKey {α : Type*} (rank : V ↪ α) (S : Finset V) :
+def finsetLexKey {α : Type*} (rank : V ↪ α) (S : Finset V) :
     (Colex (Finset αᵒᵈ))ᵒᵈ :=
   toDual (toColex (S.map ⟨fun x => toDual (rank x), rank.injective⟩))
 
 omit [LinearOrder V] in
-private theorem finsetLexKey_injective {α : Type*} (rank : V ↪ α) :
+theorem finsetLexKey_injective {α : Type*} (rank : V ↪ α) :
     Function.Injective (finsetLexKey rank) := by
   intro S T h
   exact Finset.map_injective ⟨fun x => toDual (rank x), rank.injective⟩
     (congrArg (fun k => ofColex (ofDual k)) h)
 
-private theorem finsetLexKey_lt_iff {α : Type*} [LinearOrder α]
+theorem finsetLexKey_lt_iff {α : Type*} [LinearOrder α]
     (rank : V ↪ α) (S T : Finset V) :
     finsetLexKey rank S < finsetLexKey rank T ↔ FirstDifference rank S T := by
   let f : V ↪ αᵒᵈ := ⟨fun x => toDual (rank x), rank.injective⟩
@@ -286,15 +275,15 @@ private theorem tailKey_lt_iff (C P Q : Finset V) :
       simp [tailRank, hNotSingleton]
     simp [TailBefore, FirstDifference, hC, hNotSingleton, hRank, Prod.Lex.toLex_lt_toLex]
 
-private abbrev BlockKey (V : Type*) :=
+abbrev BlockKey (V : Type*) :=
   ℕ ×ₗ ((Colex (Finset Vᵒᵈ))ᵒᵈ ×ₗ (Colex (Finset (ℕ ×ₗ V)ᵒᵈ))ᵒᵈ)
 
-private noncomputable def blockKey (u : V) (T : Finset V) : BlockKey V :=
+noncomputable def blockKey (u : V) (T : Finset V) : BlockKey V :=
   let C := minimumNeighbors G u T
   toLex (C.card, toLex (finsetLexKey (Function.Embedding.refl V) C,
     finsetLexKey (tailRank G C) (minimumTail G u T)))
 
-private theorem blockKey_lt_iff (u : V) (S T : Finset V) :
+theorem blockKey_lt_iff (u : V) (S T : Finset V) :
     blockKey G u S < blockKey G u T ↔ SameMinimumBefore G u S T := by
   let C := minimumNeighbors G u S
   let D := minimumNeighbors G u T
@@ -312,7 +301,7 @@ private theorem blockKey_lt_iff (u : V) (S T : Finset V) :
   · simp [h, FirstDifference, tailKey_lt_iff]
   · simp [h]
 
-private theorem eq_of_blockKey_eq {u : V} {S T : Finset V}
+theorem eq_of_blockKey_eq {u : V} {S T : Finset V}
     (huS : u ∈ S) (huT : u ∈ T) (h : blockKey G u S = blockKey G u T) : S = T := by
   let C := minimumNeighbors G u S
   let D := minimumNeighbors G u T
@@ -333,19 +322,19 @@ private theorem eq_of_blockKey_eq {u : V} {S T : Finset V}
     · simpa [hxu, hux] using Finset.ext_iff.mp hTail x
 
 omit [LinearOrder V] in
-private theorem fourNonempty {G : SimpleGraph V} (T : DisconnectedSet G 4) :
+theorem fourNonempty {G : SimpleGraph V} (T : DisconnectedSet G 4) :
     T.val.Nonempty :=
   Finset.card_pos.mp (by rw [T.property.1]; decide)
 
 /-- The first key of a disconnected four-set. -/
-private def fourMinimum {G : SimpleGraph V} (T : DisconnectedSet G 4) : V :=
+def fourMinimum {G : SimpleGraph V} (T : DisconnectedSet G 4) : V :=
   T.val.min' (fourNonempty T)
 
-private theorem fourMinimum_mem {G : SimpleGraph V} (T : DisconnectedSet G 4) :
+theorem fourMinimum_mem {G : SimpleGraph V} (T : DisconnectedSet G 4) :
     fourMinimum T ∈ T.val :=
   Finset.min'_mem _ _
 
-private theorem fourMinimum_eq {G : SimpleGraph V} {T : DisconnectedSet G 4} {u : V}
+theorem fourMinimum_eq {G : SimpleGraph V} {T : DisconnectedSet G 4} {u : V}
     (hu : u ∈ T.val) (hLower : ∀ y ∈ T.val, u ≤ y) : fourMinimum T = u :=
   le_antisymm (Finset.min'_le _ _ hu) (hLower _ (fourMinimum_mem T))
 
@@ -430,7 +419,7 @@ namespace HexFour
 
 variable {V : Type*} [vertexFintype : Fintype V]
 
-private abbrev orderWithDecidableEq (order : LinearOrder V) (decEq : DecidableEq V) :
+abbrev orderWithDecidableEq (order : LinearOrder V) (decEq : DecidableEq V) :
     LinearOrder V :=
   { order with
     toDecidableEq := decEq
@@ -440,7 +429,7 @@ private abbrev orderWithDecidableEq (order : LinearOrder V) (decEq : DecidableEq
       exact order.compare_eq_compareOfLessAndEq }
 
 @[irreducible]
-private noncomputable def finiteVertexOrder (V : Type*) [Fintype V] : LinearOrder V :=
+noncomputable def finiteVertexOrder (V : Type*) [Fintype V] : LinearOrder V :=
   let e := Fintype.equivFin V
   LinearOrder.lift' e e.injective
 
