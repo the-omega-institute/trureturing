@@ -6,6 +6,7 @@
    utility: none
    digest: The degree-five Desargues candidate at abelian Cayley order 30. -/
 
+import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesargues
 import D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFiveQuotient
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Cayley
@@ -24,11 +25,12 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive
 
 open Finset
+open FokamSouopBitjokaDesargues (cyclic_equiv desargues)
 
 open scoped BigOperators
 
 private abbrev H := ZMod 2 × R
-private abbrev V := Pair ⊕ Pair
+private abbrev V := FokamSouopBitjokaDesargues.Pair ⊕ FokamSouopBitjokaDesargues.Pair
 
 private def vertical : H := (1, 0)
 private def project (label : V ↪ H) (v : V) : R := (label v).2
@@ -464,9 +466,16 @@ private theorem no_cayley_copy {G : Type*} [AddCommGroup G] (cyclic : G ≃+ ZMo
   · intro he
     exact hzero (by simpa only [he, sub_self] using h)
 
+/-- No order-30 abelian Cayley graph of degree five contains an induced Desargues graph. -/
+theorem result (A : Type*) [AddCommGroup A] [Finite A] (hA : Nat.card A = 30)
+    (S : Finset A) (hzero : 0 ∉ S) (hneg : ∀ s ∈ S, -s ∈ S) (hS : S.card = 5) :
+    IsEmpty (desargues ↪g SimpleGraph.addCayley (S : Set A)) := by
+  obtain ⟨φ⟩ := cyclic_equiv hA
+  exact no_cayley_copy φ S hzero hneg hS
+
 run_cmd do
-  let axioms ← Lean.collectAxioms ``no_cayley_copy
+  let axioms ← Lean.collectAxioms ``result
   unless axioms.size = 3 ∧ axioms.all (#[``propext, ``Classical.choice, ``Quot.sound].contains ·) do
-    throwError "unexpected axiom closure for no_cayley_copy: {axioms}"
+    throwError "unexpected axiom closure for result: {axioms}"
 
 end D5.S3.Combinatorics.Graph.CayleyGraphs.FokamSouopBitjokaDesarguesDegreeFive

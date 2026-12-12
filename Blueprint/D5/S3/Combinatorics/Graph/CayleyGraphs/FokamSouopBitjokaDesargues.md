@@ -30,7 +30,19 @@ $$D = \operatorname{BipartiteDoubleCover}\left(\operatorname{KG}\left(5, 2\right
 
 Each sheet consists of the two-element subsets of a five-element set. Edges join disjoint pairs on opposite sheets. In Proposition 4.11, complementing the three-element subsets of the middle layers of the five-cube gives this graph.
 
-**Theorem 1.3 (No tight induced Cayley embedding).**
+**Lemma 1.3 (Cyclicity at order thirty).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.cyclic_equiv`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.cyclic_equiv` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Every finite additive abelian group of cardinality thirty admits an additive equivalence with ZMod 30. Cauchy's theorem gives elements of orders two, three and five. Their sum has order thirty by commutativity and coprimality, so it generates the group.
+
+**Theorem 1.4 (No tight induced Cayley embedding).**
 
 $$\forall A \in Type,\; [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{Finite}\left(A\right)] \forall S \in \operatorname{Finset}\left(A\right),\; \operatorname{Card}\left(A\right) = 30 \land \operatorname{Card}\left(S\right) = 6 \land \operatorname{Admissible}\left(S\right) \Rightarrow \operatorname{IsEmpty}\left(\operatorname{IndEmb}\left(D, \operatorname{Cay}\left(A, S\right)\right)\right)$$
 
@@ -55,5 +67,6 @@ The other two cosets are the sheets. Distinct vertices on one sheet have Peterse
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.Pair`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.cyclic_equiv`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.desargues`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues.result`

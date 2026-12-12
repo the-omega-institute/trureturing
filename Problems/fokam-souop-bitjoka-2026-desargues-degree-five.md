@@ -28,7 +28,7 @@ The paper proves the minimum host order is $32$ by SAT with checked proofs for t
 
 ## Route
 
-Split the cyclic host as $\mathbb Z/2\mathbb Z \times \mathbb Z/15\mathbb Z$ and project off the involution. Two occupants of a fiber must be adjacent because the connection set has odd size and contains the involution. These edges form an induced matching. The four external neighbors of every full fiber project to distinct single fibers. They exhaust the steps of the quotient.
+The host is cyclic. Cauchy's theorem supplies elements of orders $2$, $3$ and $5$, and their sum has order $30$ by commutativity and coprimality. Split the group as $\mathbb Z/2\mathbb Z \times \mathbb Z/15\mathbb Z$ and project off the involution. Two occupants of a fiber must be adjacent because the connection set has odd size and contains the involution. These edges form an induced matching. The four external neighbors of every full fiber project to distinct single fibers. They exhaust the steps of the quotient, which generate it because the twenty labels lie above a single coset and each fiber holds at most two vertices.
 
 Write $A$, $B$, and $C$ for the sets of full, single, and empty fibers. The twenty labeled vertices, fifteen fibers, and six-edge bound for compatible matchings give $(|A|,|B|,|C|)=(5,10,0)$ or $(6,8,1)$.
 
@@ -42,11 +42,11 @@ An induced Desargues embedding into an abelian Cayley host of order $30$ with an
 
 ## Evidence
 
-The quotient obstruction is proved by `no_contracted_copy`. The cyclic-host theorem `no_cayley_copy` takes an explicit additive equivalence with `ZMod 30` and excludes induced embeddings of the Kneser double cover. The finite abelian statement also needs the canonical identification of the Desargues graph and the additive equivalence obtained from the order hypothesis. [Quotient proof](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient.lean) · [Cyclic host proof](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.lean)
+The Lean theorem `FokamSouopBitjokaDesarguesDegreeFive.result` proves that the type of induced embeddings from the canonical `desargues` into `SimpleGraph.addCayley (S : Set A)` is empty for every finite additive abelian group $A$ of order $30$ and every five-element connection set $S$ omitting zero and closed under negation. It uses `cyclic_equiv` to identify the host and `no_cayley_copy` to transport the embedding to the product group. The host incidences feed the two quotient contradictions in `no_contracted_copy`. Proposition 4.11 identifies the canonical bipartite Kneser graph with the Desargues graph of the paper. [Lean endpoint](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.lean) · [Quotient proof](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient.lean) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11)
 
 ## Triage
 
-The target is a structural exclusion for the single pair $(30,5)$. The finite matching classification examines edge sets of the Desargues graph. Its output is used in the quotient incidence argument.
+The structural exclusion addresses the single pair $(30,5)$ in Problem 2. It applies without a host connectedness assumption. The finite matching classification examines edge sets of the Desargues graph and supplies the bound used in the quotient incidence argument. The five-cube construction still realizes degree five at order $32$. The order-$31$ candidates and the other questions in Problem 2 are outside the scope of this theorem. [Problem 2](https://arxiv.org/html/2611.38617v1#Thmproblem2) · [Proposition 4.11](https://arxiv.org/html/2611.38617v1#S4.Thmtheorem11)
 
 ## ASSUMED-UNVERIFIED
 

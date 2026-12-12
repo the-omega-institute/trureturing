@@ -10,9 +10,21 @@ internal sealed class FokamSouopBitjokaDesarguesDegreeFiveDocument : IScribeDocu
         LibraryNoteRef.Create("D5/L/CayleyGrowth/fokamsouopbitjoka2026deficiency");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A symmetric five-step Cayley graph on the cyclic group of order thirty has no induced Desargues copy.",
-        H("The degree-five Desargues obstruction in a cyclic host"),
+        "An abelian Cayley graph of order thirty and degree five has no induced Desargues copy.",
+        H("The degree-five Desargues obstruction at order thirty"),
         Blocks(
+            Describe.Lean(DescribeId.Create("exclude-degree-five-desargues-candidate"),
+                DeclarationHandle.Create(Prefix + "result"), H("No induced Desargues embedding at degree five"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("Let A be a finite additive abelian group of order thirty and let S be a "
+                        + "five-element subset of A that omits zero and is closed under negation. The type "
+                        + "of induced graph embeddings of Desargues into the additive Cayley graph of S is "
+                        + "empty. The graph is the bipartite double cover identified in Proposition 4.11.")),
+                    Paragraph(Text("Cyclicity at order thirty identifies A with ZMod 30. Transporting S and "
+                        + "the embedding along the additive equivalence preserves the size, zero exclusion, "
+                        + "negation closure and induced adjacency. The cyclic host obstruction applies."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("desargues-degree-five-cyclic-host"),
                 DeclarationHandle.Create(Prefix + "no_cayley_copy"), H("Cyclic host obstruction"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

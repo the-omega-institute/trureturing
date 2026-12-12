@@ -307,8 +307,8 @@ private theorem cayley_adj {A : Type*} [AddCommGroup A] (S : Finset A)
   · rintro rfl
     exact hzero (by simpa using h)
 
-private theorem cyclic_equiv {A : Type*} [AddCommGroup A] [Finite A]
-    (hA : Nat.card A = 30) : Nonempty (A ≃+ C) := by
+theorem cyclic_equiv {A : Type*} [AddCommGroup A] [Finite A]
+    (hA : Nat.card A = 30) : Nonempty (A ≃+ ZMod 30) := by
   let := Fintype.ofFinite A
   have hcard : Fintype.card A = 30 := (Nat.card_eq_fintype_card).symm.trans hA
   let : Fact (Nat.Prime 2) := ⟨by norm_num⟩

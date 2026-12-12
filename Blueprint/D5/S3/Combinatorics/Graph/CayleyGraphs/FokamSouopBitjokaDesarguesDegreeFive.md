@@ -1,10 +1,26 @@
-# The degree-five Desargues obstruction in a cyclic host
+# The degree-five Desargues obstruction at order thirty
 
 ## Abstract
 
-A symmetric five-step Cayley graph on the cyclic group of order thirty has no induced Desargues copy.
+An abelian Cayley graph of order thirty and degree five has no induced Desargues copy.
 
-**Theorem 1.1 (Cyclic host obstruction).**
+**Theorem 1.1 (No induced Desargues embedding at degree five).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.result`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.result` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Degree deficiency, rigidity and a spectral obstruction for induced embeddings into abelian Cayley graphs*. DOI: [10.48550/arXiv.2611.38617](https://doi.org/10.48550/arXiv.2611.38617). URL: <https://arxiv.org/abs/2611.38617v1>.
+
+*Commentary.*
+
+Let A be a finite additive abelian group of order thirty and let S be a five-element subset of A that omits zero and is closed under negation. The type of induced graph embeddings of Desargues into the additive Cayley graph of S is empty. The graph is the bipartite double cover identified in Proposition 4.11.
+
+Cyclicity at order thirty identifies A with ZMod 30. Transporting S and the embedding along the additive equivalence preserves the size, zero exclusion, negation closure and induced adjacency. The cyclic host obstruction applies.
+
+**Theorem 1.2 (Cyclic host obstruction).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.no_cayley_copy`
 
@@ -27,4 +43,6 @@ Paths in the double cover put all projected labels in one coset of the subgroup 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.no_cayley_copy`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFive.result`
+- Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesargues](FokamSouopBitjokaDesargues.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaDesarguesDegreeFiveQuotient](FokamSouopBitjokaDesarguesDegreeFiveQuotient.md)

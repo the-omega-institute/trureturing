@@ -29,6 +29,14 @@ internal sealed class FokamSouopBitjokaDesarguesDocument : IScribeDocumentDefini
                     + "Edges join disjoint pairs on opposite sheets. In Proposition 4.11, complementing "
                     + "the three-element subsets of the middle layers of the five-cube gives this graph."))),
                 DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("desargues-order-thirty-cyclic"),
+                DeclarationHandle.Create(Prefix + "cyclic_equiv"), H("Cyclicity at order thirty"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every finite additive abelian group of cardinality thirty admits an "
+                    + "additive equivalence with ZMod 30. Cauchy's theorem gives elements of orders two, "
+                    + "three and five. Their sum has order thirty by commutativity and coprimality, "
+                    + "so it generates the group."))),
+                DescribeRole.Lemma),
             Describe.Lean(DescribeId.Create("exclude-tight-desargues-candidate"),
                 DeclarationHandle.Create(Prefix + "result"), H("No tight induced Cayley embedding"),
                 StatementSource.FromAuthor(Disp(ResultStatement())), AssessedProvenance.FromRepo(Source),
