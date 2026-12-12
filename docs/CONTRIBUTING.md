@@ -518,6 +518,16 @@ Run the installed Configuration tests from the repository root. Append `TEST_FIL
 make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
 ```
 
+### Test the Runtime project
+
+Run the installed Runtime tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+```
+
+### Choose focused checks
+
 Use `make help` for host commands and `make tools-help` for the pinned tools
 command reference. The reference lists commands for a checkout of the tools
 repository. Choose focused checks while editing:
@@ -530,7 +540,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests` or `StrataLint.Configuration.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests` or `StrataLint.Runtime.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
