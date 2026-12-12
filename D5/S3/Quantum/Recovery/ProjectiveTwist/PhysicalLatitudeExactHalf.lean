@@ -191,5 +191,70 @@ theorem rank_two_exact_half (s : ℝ) (hs2 : s^2≤1/2) : physical ((1-s)/2) (1/
 
 #print axioms rank_one_half_certificate
 #print axioms rank_two_exact_half
+
+private def wA0 : F → ℂ := ![⟨(18715/19373),(-4968/19373)⟩,⟨(959/18085),(-138/18085)⟩,⟨(3763/34325),(-22356/34325)⟩,⟨(1895/2866),(-1035/2866)⟩]
+private def wA1 : F → ℂ := ![⟨(552/19373),(-276/19373)⟩,⟨(-2622/3617),(-2484/3617)⟩,⟨(4416/34325),(-25392/34325)⟩,⟨(-1725/2866),(759/2866)⟩]
+private def LWeight0 : ℝ := (99/200)
+private def LWeight1 : ℝ := (12148122025127493/540111543875626910)
+private def LWeight2 : ℝ := (5788046296312675743736/572519428127664143789925)
+private def LWeight3 : ℝ := (12924600079991014330062327463/8557696368697550544236660330880)
+private def LDL0 : F → ℂ := ![⟨1,0⟩,⟨(-748120469/770793551),(86270710/770793551)⟩,⟨(-1922772121/2633313771),(183331344/292590419)⟩,⟨(210173274/305376599),(-652368125/916129797)⟩]
+private def LDL1 : F → ℂ := ![⟨0,0⟩,⟨1,0⟩,⟨(-80779358978241002917/83396857702500239445),(-41389171650257618429/83396857702500239445)⟩,⟨(34794550281267599143/69633035448030789876),(5911759399714588273/23211011816010263292)⟩]
+private def LDL2 : F → ℂ := ![⟨0,0⟩,⟨0,0⟩,⟨1,0⟩,⟨(-983249814109740648070661/4147135171308032170386844),(220055857846473931072639/1144037288636698529761888)⟩]
+private def LDL3 : F → ℂ := ![⟨0,0⟩,⟨0,0⟩,⟨0,0⟩,⟨1,0⟩]
+
+private def wouter (w : ℝ) (v : F → ℂ) (i j : F) : ℂ := (w:ℂ)*(v i*cc (v j)/2)
+private def witnessLDL : F → F → ℂ := fun i j =>
+  wouter (2*LWeight0) LDL0 i j + wouter (2*LWeight1) LDL1 i j +
+    wouter (2*LWeight2) LDL2 i j + wouter (2*LWeight3) LDL3 i j
+
+private theorem weighted_positive (w : ℝ) (hw : 0≤w) (v : F → ℂ) :
+    Positive (wouter w v) := by
+  intro x
+  have hf : test (wouter w v) x = (w:ℂ)*test (fun i j => v i*cc (v j)/2) x := by
+    unfold test
+    simp only [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    apply Finset.sum_congr rfl
+    intro j hj
+    unfold wouter
+    ring
+  rw [hf]
+  simpa [Complex.mul_re] using mul_nonneg hw (outer_positive v x)
+
+private theorem positive_add' {p q : F → F → ℂ} (hp : Positive p) (hq : Positive q) :
+    Positive (fun i j => p i j+q i j) := by
+  intro x
+  have h : test (fun i j => p i j+q i j) x = test p x+test q x := by
+    simp [test, mul_add, add_mul, Finset.sum_add_distrib]
+  rw [h, Complex.add_re]
+  exact add_nonneg (hp x) (hq x)
+
+set_option maxHeartbeats 3000000 in
+private theorem witness_ldl_eq : calibrated (1/4) (99/200) (comp wA0 wA1) = witnessLDL := by
+  funext i j
+  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    norm_num [calibrated,source,phase,comp,wA0,wA1,witnessLDL,wouter,LWeight0,LWeight1,
+      LWeight2,LWeight3,LDL0,LDL1,LDL2,LDL3,Complex.mul_re,Complex.mul_im,Complex.conj_re,
+      Complex.conj_im,Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im,
+      Complex.div_re,Complex.div_im,Complex.normSq_apply,pow_two]
+
+/-- The large latitude interval has a strictly sub-half feasible point. -/
+theorem quarter_latitude_below_half : physical (1/4) (99/200) := by
+  refine ⟨wA0,wA1, ?_, ?_⟩
+  · intro i
+    fin_cases i <;> apply Complex.ext <;>
+      norm_num [comp,wA0,wA1,Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
+        Complex.add_re,Complex.add_im]
+  · rw [witness_ldl_eq]
+    exact positive_add' (positive_add' (positive_add'
+      (weighted_positive _ (by norm_num [LWeight0]) LDL0)
+      (weighted_positive _ (by norm_num [LWeight1]) LDL1))
+      (weighted_positive _ (by norm_num [LWeight2]) LDL2))
+      (weighted_positive _ (by norm_num [LWeight3]) LDL3)
+
+#print axioms quarter_latitude_below_half
+
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf

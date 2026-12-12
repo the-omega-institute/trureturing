@@ -14,5 +14,10 @@ internal sealed class PhysicalLatitudeExactHalfDocument : IScribeDocumentDefinit
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.rank_two_exact_half"),
                 H("One half is feasible throughout the stated latitude interval"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The rank-one calibrated matrix is positive on every complex test vector, so the original physical feasibility predicate holds at one half without an upper error term. This does not assert optimality, a matching lower bound, or a settlement of general resource recovery."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The rank-one calibrated matrix is positive on every complex test vector, so the original physical feasibility predicate holds at one half without an upper error term. This does not assert optimality, a matching lower bound, or a settlement of general resource recovery."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-quarter-latitude-strictly-below-half"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.quarter_latitude_below_half"),
+                H("The original quarter latitude admits an exact value below one half"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Rational unit spinors and four positive LDL weights prove feasibility of 99/200 at b=1/4 for the literal calibrated source. This is a single point outside the near-balance interval, not an optimality theorem."))), DescribeRole.Theorem))));
 }
