@@ -103,11 +103,11 @@ namespace IntervalColoring
 
 open scoped BigOperators
 
-private def nonzeroResidue (x : ℕ) : ℕ := if x % 3 = 0 then 0 else 1
+def nonzeroResidue (x : ℕ) : ℕ := if x % 3 = 0 then 0 else 1
 
 /-- If the step is nonzero modulo three, the two shifted positions cannot both
 be zero modulo three. Otherwise all three positions have the same residue. -/
-private theorem nonzeroResidue_diff (x b : ℕ) (hb : b ≤ x) :
+theorem nonzeroResidue_diff (x b : ℕ) (hb : b ≤ x) :
     2 * (nonzeroResidue x : ℤ) - (nonzeroResidue (x - b) : ℤ) -
       (nonzeroResidue (x + b) : ℤ) ≤ (nonzeroResidue b : ℤ) := by
   by_cases hbmod : b % 3 = 0
@@ -134,7 +134,7 @@ private theorem nonzeroResidue_diff (x b : ℕ) (hb : b ≤ x) :
       split_ifs <;> decide
 
 /-- For widths nonzero modulo three, the upper bound is two above a multiple of three. -/
-private theorem round_cut_capacity (b T : ℕ) (hT : 3 * T ≤ 5 * b ^ 2) :
+theorem round_cut_capacity (b T : ℕ) (hT : 3 * T ≤ 5 * b ^ 2) :
     3 * T + 2 * nonzeroResidue b ≤ 5 * b ^ 2 := by
   by_cases hb : b % 3 = 0
   · simpa [nonzeroResidue, hb] using hT
@@ -146,7 +146,7 @@ private theorem round_cut_capacity (b T : ℕ) (hT : 3 * T ≤ 5 * b ^ 2) :
     omega
 
 /-- The ordered pairs inside the cut inject into the edges of the induced graph. -/
-private theorem three_inside_card_le {n span : ℕ} (G : Coloring n span)
+theorem three_inside_card_le {n span : ℕ} (G : Coloring n span)
     (hG : G.toSimpleGraph.CliqueFree 7) (S : Finset (Vertex n)) (b : ℕ)
     (hS : S.card = 2 * b) : 3 * (inside S G.edges).card ≤ 5 * b ^ 2 := by
   classical

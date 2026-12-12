@@ -252,10 +252,12 @@ private theorem prependK4_edge_cases {n span : ℕ} (G : Coloring n span) (u v :
     exact Or.inr ⟨Finset.mem_image.mpr ⟨p.1, Finset.mem_univ _, hleft⟩,
       Finset.mem_image.mpr ⟨p.2, Finset.mem_univ _, hright⟩, hright ▸ hfresh⟩
 
-private theorem prependK4_cliqueFree {n span : ℕ} (G : Coloring n span) (u v : Vertex n)
+/-- Attaching a four-clique along a color-one edge preserves freedom from cliques of size
+`k` for `5 ≤ k`. -/
+theorem prependK4_cliqueFree {n span k : ℕ} (G : Coloring n span) (u v : Vertex n)
     (he : (u, v) ∈ G.edges) (hc : G.color (u, v) = 1)
-    (hG : G.toSimpleGraph.CliqueFree 5) :
-    (G.prependK4 u v he hc).toSimpleGraph.CliqueFree 5 := by
+    (hk : 5 ≤ k) (hG : G.toSimpleGraph.CliqueFree k) :
+    (G.prependK4 u v he hc).toSimpleGraph.CliqueFree k := by
   let old : Vertex n ↪ Vertex (n + 2) := Fin.castAddEmb 2
   have adjCases {x y : Vertex (n + 2)}
       (h : (G.prependK4 u v he hc).toSimpleGraph.Adj x y) :
@@ -291,14 +293,14 @@ private theorem prependK4_cliqueFree {n span : ℕ} (G : Coloring n span) (u v :
       · exact (inAttachment hy hzy).2
     have hle := (Finset.card_le_card hsub).trans (attachment_card_le u v)
     omega
-  · have hmap : (G.toSimpleGraph.map old).IsNClique 5 s := by
+  · have hmap : (G.toSimpleGraph.map old).IsNClique k s := by
       refine ⟨?_, hcard⟩
       intro x hx y hy hxy
       rcases adjCases (hs.isClique hx hy hxy) with hold | ⟨_, _, hx' | hy'⟩
       · exact hold
       · exact (hfresh ⟨x, hx, hx'⟩).elim
       · exact (hfresh ⟨y, hy, hy'⟩).elim
-    obtain ⟨t, ht, _⟩ := (SimpleGraph.isNClique_map_iff (by decide : 1 < 5)).mp hmap
+    obtain ⟨t, ht, _⟩ := (SimpleGraph.isNClique_map_iff (by omega : 1 < k)).mp hmap
     exact hG t ht
 
 private def baseEdges : List WitnessEdge := [⟨0, 1, 1⟩, ⟨1, 2, 2⟩]
@@ -318,7 +320,7 @@ private theorem exists_cliqueFree_odd (g : ℕ) (hg : 1 ≤ g) :
       show 3 * (g + 1) - 1 = (3 * g - 1) + 3 by omega]
     obtain ⟨G, hG⟩ := ih
     obtain ⟨⟨u, v⟩, he, hc⟩ := G.covers 1 (by decide) (by omega)
-    exact ⟨G.prependK4 u v he hc, prependK4_cliqueFree G u v he hc hG⟩
+    exact ⟨G.prependK4 u v he hc, prependK4_cliqueFree G u v he hc (by decide : 5 ≤ 5) hG⟩
 
 /-- For odd order at least three, the greatest span of a K₅-free interval
 edge coloring is (3n - 5) / 2. -/
