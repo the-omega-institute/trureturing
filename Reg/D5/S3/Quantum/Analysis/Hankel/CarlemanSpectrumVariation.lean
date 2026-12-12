@@ -8,7 +8,7 @@ namespace Reg.D5.S3.Quantum.Analysis.Hankel.CarlemanSpectrumVariation
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.Analysis.Hankel
-open LeanInformationAudit Real Set
+open LeanInformationAudit MeasureTheory Real Set
 open scoped ENNReal
 
 set_option autoImplicit false
@@ -27,11 +27,15 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ s : Set ℝ, R.readout () () s ≤ ENNReal.ofReal (1/2)
+  Law R := ∀ s : Set ℝ,
+    R.readout () () s ≤ ENNReal.ofReal (1 / 2) ∧
+      (s = univ → R.readout () () s =
+        ENNReal.ofReal (∫ x : ℝ, |deriv carlemanSpectrum x|)) ∧
+      (∫ x : ℝ, |deriv carlemanSpectrum x|) = 1 / 2
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hb := h ∅
+  have hb := (h ∅).1
   change (1 : ℝ≥0∞) ≤ ENNReal.ofReal (1/2) at hb
   have he : ENNReal.ofReal (1/2) < (1 : ℝ≥0∞) := by
     rw [← ENNReal.ofReal_one]
@@ -54,17 +58,17 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
       (by nlinarith [mul_pos (sub_pos.mpr hc) (by linarith : 0 < cosh π + 1)])
   exact hs.ne h.symm
 
-def family : Registration arena (type_of% @carlemanSpectrum_variation_le) where
+def family : Registration arena (type_of% @carlemanSpectrum_variation) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨carlemanSpectrum_variation_le, rejected, rejected_law⟩
+  variation := ⟨carlemanSpectrum_variation, rejected, rejected_law⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual rejected rejected_law
   dependence := actual_dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@carlemanSpectrum_variation_le) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Analysis.Hankel.carlemanSpectrum_variation_le.__information_unit
+    (@carlemanSpectrum_variation) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Analysis.Hankel.carlemanSpectrum_variation.__information_unit
   realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CarlemanSpectrumVariation.family
   realizationSource := none
   generated := false
@@ -86,7 +90,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "fn", "arg"]
+      path := #["body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

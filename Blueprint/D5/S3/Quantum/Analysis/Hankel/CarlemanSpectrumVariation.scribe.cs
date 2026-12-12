@@ -16,24 +16,15 @@ internal sealed class CarlemanSpectrumVariationDocument : IScribeDocumentDefinit
         Blocks(
             Describe.Lean(
                 DescribeId.Create("carleman-spectrum-variation"),
-                DeclarationHandle.Create(Owner + ".carlemanSpectrum_variation_le"),
-                H("The squared Carleman multiplier has total variation at most one half"),
+                DeclarationHandle.Create(Owner + ".carlemanSpectrum_variation"),
+                H("The squared Carleman multiplier has variation at most one half"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The multiplier is even. It increases to a maximum of one "
-                    + "quarter on the negative half-line and decreases on the positive half-line. "
-                    + "Each half-line contributes at most one quarter to the variation. "
-                    + "Restriction to a set of frequencies cannot increase this bound."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("carleman-spectrum-exact-variation"),
-                DeclarationHandle.Create(Owner + ".carlemanSpectrum_variation_eq_abs_deriv_integral"),
-                H("The whole-line variation equals the absolute derivative integral and is one half"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The multiplier tends to zero at infinity. Intervals with "
-                    + "endpoints at zero and at opposite frequencies recover the full variation in "
-                    + "the limit. On each half-line the absolute derivative integrates to one quarter "
-                    + "by the fundamental theorem of calculus and evenness."))),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("The reviewed phase quadrature computes the integral of the "
+                        + "absolute derivative as one half. Evenness, monotonicity on either "
+                        + "side of zero, and decay determine the whole-line variation.")),
+                    Paragraph(Text("The theorem derives that exact variation from the two "
+                        + "half-lines and bounds the variation on any set by restriction."))),
                 DescribeRole.Theorem))));
 }

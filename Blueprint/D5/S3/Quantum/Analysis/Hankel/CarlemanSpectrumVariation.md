@@ -4,32 +4,23 @@
 
 Variation of the squared Carleman multiplier
 
-**Theorem 1.1 (The squared Carleman multiplier has total variation at most one half).**
+**Theorem 1.1 (The squared Carleman multiplier has variation at most one half).**
 
-Lean statement: `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation_le`
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation_le` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation` (`✓ std3`). ∎
 
-*Citation.* loning (2026). *Uniform finite-width comparison at order two for small spacing*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/9957#issuecomment-7627558536>.
+*Source.* Repository-derived.
 
-*Commentary.*
-
-The multiplier is even. It increases to a maximum of one quarter on the negative half-line and decreases on the positive half-line. Each half-line contributes at most one quarter to the variation. Restriction to a set of frequencies cannot increase this bound.
-
-**Theorem 1.2 (The whole-line variation equals the absolute derivative integral and is one half).**
-
-Lean statement: `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation_eq_abs_deriv_integral`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation_eq_abs_deriv_integral` (`✓ std3`). ∎
-
-*Citation.* loning (2026). *Uniform finite-width comparison at order two for small spacing*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/9957#issuecomment-7627558536>.
+*Acknowledgement.* loning (2026). *Uniform finite-width comparison at order two for small spacing*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/9957#issuecomment-7627558536>.
 
 *Commentary.*
 
-The multiplier tends to zero at infinity. Intervals with endpoints at zero and at opposite frequencies recover the full variation in the limit. On each half-line the absolute derivative integrates to one quarter by the fundamental theorem of calculus and evenness.
+The reviewed phase quadrature computes the integral of the absolute derivative as one half. Evenness, monotonicity on either side of zero, and decay determine the whole-line variation.
+
+The theorem derives that exact variation from the two half-lines and bounds the variation on any set by restriction.
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation_eq_abs_deriv_integral`
-- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation_le`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CarlemanSpectrumVariation.carlemanSpectrum_variation`
 - Dependency: [D5/S3/Quantum/Analysis/Hankel/CarlemanFourier](CarlemanFourier.md)
