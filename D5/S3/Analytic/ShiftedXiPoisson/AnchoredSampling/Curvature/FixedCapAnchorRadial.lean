@@ -511,20 +511,6 @@ private theorem scaled_certificate_form (above : Bool) (root r s : ℝ) :
     let d := K*Y^4*Z^4*scaledGapEntry X Y s Z-Q*X^5*L*V^4
     let b := K*Y^4*Z^3*scaledMixedEntry X Y s Z
     a*d-b^2 = FixedCapSupercriticalDeterminant.clearedDeterminant above root r s := by
-  intro Y Z V X L K Q a d b
-  let A := 6*X^4*(s^4*Z^2+6*s^2*Z^4+Z^6)
-    + X^3*Y*(s^6-22*s^4*Z^2-99*s^2*Z^4-24*Z^6)
-    + X^2*Y^2*(18*s^4*Z^2+108*s^2*Z^4+66*Z^6)
-    + X*Y^3*(-s^4*Z^2-74*s^2*Z^4-69*Z^6)
-    + 24*Y^4*(s^2*Z^4+Z^6)
-  let B := 24*X^3*(s^3*Z^2+s*Z^4)
-    + X^2*Y*(-s^5-42*s^3*Z^2-53*s*Z^4)
-    + X*Y^2*(20*s^3*Z^2+76*s*Z^4)
-    - Y^3*(8*s^3*Z^2+40*s*Z^4)
-  let D := 6*X^2*(s^4+6*s^2*Z^2+Z^4)
-    - X*Y*(3*s^4+38*s^2*Z^2+7*Z^4)
-    + Y^2*(40*s^2*Z^2+8*Z^4)
-
   rfl
 
 set_option maxHeartbeats 800000 in
