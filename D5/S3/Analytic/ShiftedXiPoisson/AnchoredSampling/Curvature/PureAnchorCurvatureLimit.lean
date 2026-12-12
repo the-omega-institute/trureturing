@@ -332,7 +332,8 @@ private theorem anchor_limiting_hessian_min :
 private def extendedAnchorTriangle : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 ≤ z.2 ∧ z.2 ≤ 1}
 
-private def anchorDomain : Set (ℝ × (ℝ × ℝ)) :=
+/-- The positive-depth domain on which the pure-anchor normalizing denominator is positive. -/
+def anchorDomain : Set (ℝ × (ℝ × ℝ)) :=
   {p | 0 < p.2.1 ∧ 0 < p.2.2 ∧ 0 < 2 - p.1 * p.2.1 - p.1 * p.2.2}
 
 private theorem anchorDomain_open : IsOpen anchorDomain := by
@@ -357,7 +358,8 @@ private theorem normalizedAnchor_smoothOn (α : ℝ) :
   simp only [pureAnchor_normalize, Pi.add_apply, anchorLeading, anchorTrailing, anchorNumeratorAt]
   fun_prop (disch := positivity)
 
-private theorem anchorHessian_continuousAt {α c : ℝ} {z d : ℝ × ℝ}
+/-- The pure-anchor Hessian is jointly continuous in the cap, depths, and direction. -/
+theorem anchorHessian_continuousAt {α c : ℝ} {z d : ℝ × ℝ}
     (h : (c, z) ∈ anchorDomain) :
     ContinuousAt (fun p : ℝ × ((ℝ × ℝ) × (ℝ × ℝ)) =>
       lineHessian (normalizeCost α 0 0 p.1) p.2.1 p.2.2) (c, z, d) := by
