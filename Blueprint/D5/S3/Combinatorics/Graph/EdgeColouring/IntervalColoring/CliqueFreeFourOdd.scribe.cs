@@ -37,7 +37,10 @@ internal sealed class CliqueFreeFourOddDocument : IScribeDocumentDefinition
                         "The two-edge path attains span two on three vertices. Attaching a four-clique along a color-one edge adds two vertices and three colors while preserving the interval condition. " +
                         "The old vertices induce the old graph, and a clique containing either fresh vertex stays within the attachment. " +
                         "This attains the bound at every odd order n ≥ 3 and fills the r = 4 odd-order part of Lin’s §11 question. Lin’s Theorem 10.2 supplies the even-order case."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lin-2026-interval-edge-coloring-clique-free-four-odd"),
+                    ResolutionKind.Proved)))));
 
     private static Formula OddOptimumStatement()
     {
