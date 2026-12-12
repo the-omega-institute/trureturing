@@ -45,7 +45,10 @@ internal sealed class MixedWeightIntersectingDocument : IScribeDocumentDefinitio
                     Paragraph(Text("Normalize the product weights on the cube by the product of one plus each factor. Set the factors in H to one to form the base weights. Their products have equality in the lattice log-supermodularity condition. The indicator of the extended family and the product tilt restoring the H factors are increasing, so Mathlib's FKG inequality makes the normalized family weight at the base no larger than at the original factors.")),
                     Paragraph(Text("At the base, each pair contributes at least the cheaper product. Summing over all subsets counts each pair twice. Projection to L gives the same multiplicity for every low-coordinate subset, and the multiplicity cancels in the normalization. Restoring the original scale and removing the full set gives the displayed lower bound.")),
                     Paragraph(Text("On L strict inclusion decreases the product and increases its complementary product. The threshold is therefore increasing and chooses exactly one element of each low-coordinate pair, even in a tie. Its extension to the cube depends only on L, so the sum over H contributes the full product of one plus each H factor. Restricting to proper types gives a maximal intersecting family and attains the bound for every low tie breaker."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mehdi-nezhad-2026-mixed-weight-independent-domination"),
+                    ResolutionKind.Proved))), []));
 
     private static DocumentBlock Definition(string selector, string title, Formula formula, string explanation) =>
         Describe.Lean(DescribeId.Create("mixed-weight-" + selector.ToLowerInvariant()),
