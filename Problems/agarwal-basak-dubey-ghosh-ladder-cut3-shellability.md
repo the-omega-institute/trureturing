@@ -53,14 +53,21 @@ Failure of the proposed order would be an exact choice of $n\geq 5$, a seam, and
 
 ## Evidence
 
-The saved Lean check for the delivery sources `LadderCut3Order.lean` and `LadderCut3Shelling.lean` records successful compilation with warnings treated as errors against the pinned dependencies. The checked theorem has axiom closure `propext`, `Classical.choice`, and `Quot.sound`. Lean printed the following signature.
+The canonical scoped Make build passed all four selected modules, the two D5 modules and their two Reg modules. The scoped report at `.lake/research-dec12-continuation-1658/ladder-canonical-report/scoped-lean-report.json` records both source-equivalence registrations as `declared_validated`.
+
+- `LadderCut3Order.exists_ordered_disconnected_triples`. [Reg order module](../Reg/D5/S3/Combinatorics/Graph/LadderCut/LadderCut3Order.lean)
+- `BipartiteLadder.sourceCut3_shellable`. [Reg shelling module](../Reg/D5/S3/Combinatorics/Graph/LadderCut/LadderCut3Shelling.lean)
+
+Both theorems have axiom closure `propext`, `Classical.choice`, and `Quot.sound`. Lean printed the following endpoint signature.
 
 ```lean
 BipartiteLadder.sourceCut3_shellable (n : ℕ) (hn : 5 ≤ n) (twisted : Bool) :
   (BipartiteLadder.sourceCut3 n hn twisted).IsPureShellableOfRank (2 * n - 3)
 ```
 
-`exists_ordered_disconnected_triples` supplies the nonempty enumeration and ordered exchange. The main theorem carries the enumeration to facets by taking complements and supplies their common rank using `sourceCut3_facet_card`. The Scribe draft binds this dossier’s slug with `ResolutionKind.Proved` on `D5/S3/Combinatorics/Graph/LadderCut/LadderCut3Shelling.sourceCut3_shellable`. [Delivery issue #43649](https://github.com/the-omega-institute/trureturing/issues/43649)
+`exists_ordered_disconnected_triples` supplies the nonempty enumeration and ordered exchange. The main theorem carries the enumeration to facets by taking complements and supplies their common rank using `sourceCut3_facet_card`. The Scribe draft binds this dossier’s slug with `ResolutionKind.Proved` on `D5/S3/Combinatorics/Graph/LadderCut/LadderCut3Shelling.sourceCut3_shellable`.
+
+The delivery uses `admission_basis: escape-witness`. The substantive new witness `rowLocalFacts` proves the local adjacency facts for both seams, which `sourceCut3_shellable` consumes through `exists_ordered_disconnected_triples`. Issue #43649 records the source, scope, estimates, and literature check. The tier annotation was added after the probe and is independent of this admission basis. [Delivery issue #43649](https://github.com/the-omega-institute/trureturing/issues/43649)
 
 ## Triage
 
@@ -70,5 +77,5 @@ BipartiteLadder.sourceCut3_shellable (n : ℕ) (hn : 5 ≤ n) (twisted : Bool) :
 
 ## ASSUMED-UNVERIFIED
 
-- The repository declaration report, escape registration, freeze, and Scribe compilation and emission are unverified. The reported Lean compilation and axiom check cover the Lean delivery sources.
-- Source comparison used the cached HTML of arXiv:2612.16996v1. Later versions, the wider literature, and the pre-probe literature check in #43649 remain unverified here.
+- CI, freeze, and Scribe compilation and emission remain pending PR verification.
+- Source comparison used the cached HTML of arXiv:2612.16996v1. arXiv currently lists v1 as the sole version. The literature check recorded in issue #43649 is limited to the sources inspected there. Coverage of the wider literature remains unverified. [arXiv version history](https://arxiv.org/abs/2612.16996) · [Delivery issue #43649](https://github.com/the-omega-institute/trureturing/issues/43649)

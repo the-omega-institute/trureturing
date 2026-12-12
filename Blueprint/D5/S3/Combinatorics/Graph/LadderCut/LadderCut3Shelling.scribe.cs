@@ -21,7 +21,7 @@ internal sealed class LadderCut3ShellingDocument : IScribeDocumentDefinition
                 Forall, Sp, F.Id("t"), Sp, InMacro, Sp, Grp(OpenBrace, D(0), Comma, D(1), CloseBrace), Comma, Esc,
                 D(5), Leq, Sp, F.Id("n"), Sp, Rightarrow, Sp,
                 Operatorname, Grp(F.Id("IsPureShellableOfRank")), Open,
-                DeltaLower, Underscore, Grp(D(3)), Open,
+                Delta, Underscore, Grp(D(3)), Open,
                 F.Id("G"), Underscore, Grp(F.Id("n")), Caret, Grp(F.Id("t")), Close, Comma, Sp,
                 D(2), F.Id("n"), Minus, D(3), Close))),
             AssessedProvenance.FromRepo(Source),
