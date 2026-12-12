@@ -789,3 +789,62 @@ theorem physical_quartic_feasible (s : ℝ) (hs : 0≤s) (hr : s≤1/256) :
 
 #print axioms physical_quartic_feasible
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticBridge
+
+namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticObstruction
+
+noncomputable section
+
+/-- Second-order even mass before the high determinant. -/
+private def eMass (s z p : ℝ) :=
+  1/2+(1-4*z)*s+(3/2-8*z-2*p)*s^2
+
+/-- Exact identity for the high minor with the second-order mass jet. -/
+theorem high_minor_mass_jet (s z p : ℝ) :
+    let a := (1-s)^2/2
+    let b := (1+s)^2/2
+    let q := 1-s^2
+    let u := eMass s z p
+    let e₀ := u-z
+    let e₁ := p*s^2
+    let e₃ := 1-u-e₁
+    let c₁ := b*e₁+q*e₀+a*e₃-1/4
+    let c₃ := b*e₃+q*z+a*e₁-1/4
+    c₁*c₃-(1+6*s^2)*e₀*z =
+      s^2*(p/2-4*z^2+2*z-3/4 +
+        s*((-4*p*z-16*z^2+7*z-1) +
+        s*((-(8*p^2-28*p+136*z^2-132*z+21)/8) +
+        s*((-(4*z-1)*(2*p+17*z-3)) +
+        s*((8*p^2+88*p*z-18*p+144*z^2-74*z+9)/4 +
+        s*((9/2-6*p+28*p*z-45*z+112*z^2) +
+        s*(27/16-9*p/2+24*p*z+3*p^2-18*z+48*z^2))))))) := by
+  dsimp [eMass]
+  ring
+
+/-- For rank-two complex columns in the localized branch, the discarded
+minor contributes E²/2 and the first odd mass contributes E²+1/2. -/
+theorem exceptional_high_coefficient (e : ℝ) :
+    (e+1/2)/2-4*(1/4:ℝ)^2+2*(1/4:ℝ)-3/4+e/2 = e-1/4 := by
+  ring
+
+/-- Optimize the limiting low-trace price over its unrestricted real tilt. -/
+theorem quartic_rolling_bound (e x : ℝ) (he : (1/4:ℝ)≤e) :
+    -8 ≤ 4*e-1+4*x+2*e*x^2 := by
+  have hpos : 0 < e := by linarith
+  have hp : 2/e ≤ 8 := (div_le_iff₀ hpos).2 (by linarith)
+  have hsq : 0 ≤ 2*e*(x+1/e)^2 :=
+    mul_nonneg (by linarith) (sq_nonneg _)
+  have hid : 2*e*(x+1/e)^2 = 2*e*x^2+4*x+2/e := by
+    field_simp [ne_of_gt hpos]
+    ring
+  rw [hid] at hsq
+  linarith
+
+theorem quartic_rolling_bound_attained :
+    (4*(1/4:ℝ)-1+4*(-4:ℝ)+2*(1/4:ℝ)*(-4:ℝ)^2) = -8 := by
+  norm_num
+
+#print axioms high_minor_mass_jet
+#print axioms exceptional_high_coefficient
+#print axioms quartic_rolling_bound
+end
+end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic.QuarticObstruction
