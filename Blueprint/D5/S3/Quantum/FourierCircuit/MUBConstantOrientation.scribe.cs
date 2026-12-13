@@ -13,5 +13,5 @@ internal sealed class MUBConstantOrientationDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The exact reciprocal magnitudes and sign conditions yield two slot orderings; they are not substituted as assumed Born data."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-constant-born-profile-supplier"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.born_profile_supplier"),
                 H("An ordered harmonic pair supplies the one-parameter Born chart"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The two harmonic and flatness constraints plus signed-shift products force the explicit common parameter and all six entries. The physical supplier for the signed collinear sums and full common-C3 classification remain open."))), DescribeRole.Theorem)))));
+                Blocks(Paragraph(Text("The two harmonic and flatness constraints plus signed-shift products force the explicit common parameter and all six entries. The physical supplier for the signed collinear sums and full common-C3 classification remain open."))), DescribeRole.Theorem))));
 }
