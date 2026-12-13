@@ -41,6 +41,7 @@ internal sealed class RestrictedDepthAttainmentDocument : IScribeDocumentDefinit
                         + "which makes the comparison exact. The assertion concerns the fixed anti-diagonal direction."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "BoundaryDepthOptimization")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "QuarticDepthInfima")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "GlobalDirectionGain")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleWeakGapLocalization"))

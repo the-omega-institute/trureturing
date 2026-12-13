@@ -53,6 +53,7 @@ internal sealed class QuarticDepthInfimaDocument : IScribeDocumentDefinition
                         + "to V(z), and the known relative directional gain gives the joint coefficient."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "BoundaryDepthOptimization")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "CubicDepthInfima")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "GlobalDirectionGain")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleWeakGapLocalization")),

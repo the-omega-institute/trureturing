@@ -6,7 +6,7 @@
    utility: none
    digest: Unique global attainment and displacement at small positive scales. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.QuarticDepthInfima
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 
 /-! A uniform sublevel comparison for the restricted weak-gap objective. -/
 
