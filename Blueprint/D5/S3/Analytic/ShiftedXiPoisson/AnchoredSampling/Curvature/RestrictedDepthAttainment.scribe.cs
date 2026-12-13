@@ -42,7 +42,6 @@ internal sealed class RestrictedDepthAttainmentDocument : IScribeDocumentDefinit
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "BoundaryDepthOptimization")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "QuarticDepthInfima")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "GlobalDirectionGain")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleWeakGapLocalization"))
         ]));
