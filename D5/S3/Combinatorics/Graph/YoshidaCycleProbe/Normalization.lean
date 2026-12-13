@@ -49,7 +49,7 @@ def extendColoring {n : ℕ} (c : Coloring n) (link : Fin n → Bool) : Coloring
       induction a using Fin.lastCases <;> induction b using Fin.lastCases <;>
         simp [Sym2.eq_swap]⟩
 
-private theorem extend_relabels {n : ℕ} {c : Coloring (n + 1)} {d : Coloring n}
+theorem extend_relabels {n : ℕ} {c : Coloring (n + 1)} {d : Coloring n}
     (h : Relabels (c ∘ Sym2.map Fin.castSucc) d) :
     ∃ link : Fin n → Bool, Relabels c (extendColoring d link) := by
   obtain ⟨p, swap, hp⟩ := h
@@ -76,7 +76,7 @@ private theorem extend_relabels {n : ℕ} {c : Coloring (n + 1)} {d : Coloring n
       rw [qOld]
       simpa [extendColoring] using hp i j (fun he => hab (congrArg Fin.castSucc he))
 
-private theorem link_bits {n : ℕ} (link : Fin n → Bool) :
+theorem link_bits {n : ℕ} (link : Fin n → Bool) :
     ∃ mask < 2 ^ n, ∀ i : Fin n, mask.testBit i.val = link i := by
   let bits := BitVec.ofBoolListLE (List.ofFn link)
   refine ⟨bits.toNat, ?_, ?_⟩

@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 from email.utils import parsedate_to_datetime
+from functools import lru_cache
 from urllib.parse import urlencode
 import zipfile
 
@@ -703,9 +704,44 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
             time.sleep(30)
 
 
+@lru_cache(maxsize=1)
+def compiler_reader():
+    import tomllib
+
+    # Resolve the controller's pin even when building an older source.
+    profile = Path.cwd() / "release-workflow/Meta/module-plan"
+    tool = "http:trureturing-compiler-cache"
+    with (profile / "mise.toml").open("rb") as manifest:
+        if tomllib.load(manifest)["tools"][tool]["version"] == "0.1.0-alpha.87.pr.417":
+            return None
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    mise = ["mise", "-q", "-C", str(profile)]
+    subprocess.run([*mise, "install", tool], env=env, check=True)
+    reader = subprocess.check_output([*mise, "which", "--tool", tool, "trureturing-compiler-publication"],
+                                     env=env, text=True).strip()
+    if not Path(reader).is_absolute():
+        raise ValueError("invalid compiler reader path")
+    return reader
+
+
 def cache(operation, plan, output, *options):
-    subprocess.run([sys.executable, CACHE_TOOL, operation, "--plan", str(plan),
-                    "--output", str(output), *map(str, options)], check=True)
+    reader = compiler_reader()
+    if reader is None:
+        subprocess.run([sys.executable, CACHE_TOOL, operation, "--plan", str(plan),
+                        "--output", str(output), *map(str, options)], check=True)
+        return
+    command = [reader, operation, str(plan)]
+    if options:
+        option, resume = options
+        if operation != "compiler-pending-shards" or option != "--resume-plan":
+            raise ValueError("unexpected compiler reader options")
+        result = json.loads(subprocess.check_output([*command, "--resume"]))
+        pending, resumed = result["pending"], result["resume_plan"]
+        resume.write_text(json.dumps(resumed, separators=(",", ":")))
+        output.write_text(json.dumps(pending, separators=(",", ":")))
+    else:
+        output.write_bytes(subprocess.check_output(command))
 
 
 def main():
