@@ -12,7 +12,7 @@ internal sealed class AndreiefDocument : IScribeDocumentDefinition
             DeclarationHandle.Create("D5/S3/Analytic/Andreief.integral_det_mul_det"),
             H("Andréief's identity"),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
+            AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Analytic/forrester2019andreief")),
             Blocks(Paragraph(Text(
                 "Integrate the product of two evaluation determinants against a finite product "
                 + "of copies of the same sigma-finite measure. If all mixed products of the scalar "

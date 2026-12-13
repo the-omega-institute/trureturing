@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Combinatorics/Poset/OrderPolytope/CubicalSlice.integral_u
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/OrderPolytope/CubicalSlice.integral_unitCube_fkg` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Samuel Karlin and Yosef Rinott (1980). *Classes of orderings of measures and related correlation inequalities. I. Multivariate totally positive distributions*. DOI: [10.1016/0047-259X(80)90065-2](https://doi.org/10.1016/0047-259X(80)90065-2).
 
 *Commentary.*
 

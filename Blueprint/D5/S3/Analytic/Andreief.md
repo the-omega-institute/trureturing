@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Analytic/Andreief.integral_det_mul_det`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Andreief.integral_det_mul_det` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Peter J. Forrester (2019). *Meet Andréief, Bordeaux 1886, and Andreev, Kharkov 1882–1883*. DOI: [10.1142/S2010326319300018](https://doi.org/10.1142/S2010326319300018). URL: <https://arxiv.org/pdf/1806.10411>.
 
 *Commentary.*
 

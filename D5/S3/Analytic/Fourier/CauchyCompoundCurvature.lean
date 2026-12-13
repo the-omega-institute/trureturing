@@ -478,7 +478,6 @@ theorem continuedCauchyCompound_logCurvature_gap (hk : 0 < k) (hN : 0 < N) (hm :
   convert h using 1
   rw [hbase]
   field_simp [hM.ne', hkden]
-  <;> ring
 
 end Derivatives
 

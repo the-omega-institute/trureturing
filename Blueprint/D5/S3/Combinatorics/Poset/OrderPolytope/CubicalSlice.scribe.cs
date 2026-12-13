@@ -27,7 +27,7 @@ internal sealed class CubicalSliceDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".integral_unitCube_fkg"),
                 H("Continuous FKG on the unit cube"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Analytic/karlinrinott1980mtp2")),
                 Blocks(Paragraph(Text(
                     "Each equal-volume grid represents the weight and the two observables by their "
                     + "values at the left endpoints. This map preserves the coordinatewise meet "
