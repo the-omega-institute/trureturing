@@ -1,14 +1,14 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Dynamics.GroverRandomizedBand
+import D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 import Reg.Support.DependentFamily
 
 /-! Source-bound audits of the angle-band width used in Grover's randomized guarantee. -/
 
-namespace Reg.D5.S3.Quantum.Dynamics.GroverRandomizedBand
+namespace Reg.D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Dynamics.GroverRandomizedBand
+open _root_.D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 
 set_option autoImplicit false
 
@@ -71,8 +71,8 @@ def minimaxEvidence : Registration minimaxArena (type_of% minimax) where
 
 def minimaxRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@minimax) (Realization widthSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.GroverRandomizedBand.minimax.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.GroverRandomizedBand.minimaxEvidence
+  unitName := `D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand.minimax.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand.minimaxEvidence
   realizationSource := none
   generated := false
   arena := .source ⟨minimaxArena⟩
@@ -88,7 +88,7 @@ def minimaxRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.GroverRandomizedBand
+    owner := `D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -103,4 +103,4 @@ def minimaxRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0
 
 end
 
-end Reg.D5.S3.Quantum.Dynamics.GroverRandomizedBand
+end Reg.D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand

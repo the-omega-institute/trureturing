@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Dynamics/GroverRandomizedBand
+/- GID: D5/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand
    generality: G
-   mirror-B: D5/B/S3/Quantum/Dynamics/GroverRandomizedBand
+   mirror-B: D5/B/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
    utility: none
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Lagrange
 
 noncomputable section
 
-namespace D5.S3.Quantum.Dynamics.GroverRandomizedBand
+namespace D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 
 open Finset Polynomial Polynomial.Chebyshev Real Set
 open scoped Polynomial
@@ -518,4 +518,4 @@ theorem minimax (N : ℕ) {h : ℝ} (hh : 0 < h) (hh' : h < π / 4) :
     hbound, hatt, fun u hu => ⟨eq_optimal_of_guarantee N hh hh' hu,
       fun he => he.symm ▸ hbound⟩⟩
 
-end D5.S3.Quantum.Dynamics.GroverRandomizedBand
+end D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand

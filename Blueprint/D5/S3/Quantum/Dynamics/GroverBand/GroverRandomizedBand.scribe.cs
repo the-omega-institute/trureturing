@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.GroverBand;
 
 internal sealed class GroverRandomizedBandDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Dynamics/GroverRandomizedBand.";
+    private const string Module = "D5/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The unique minimax lottery over ordinary Grover iteration counts on a symmetric angle band.",

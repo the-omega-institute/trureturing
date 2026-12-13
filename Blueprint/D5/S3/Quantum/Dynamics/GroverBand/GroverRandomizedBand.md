@@ -6,9 +6,9 @@ The unique minimax lottery over ordinary Grover iteration counts on a symmetric 
 
 **Theorem 1.1 (Chebyshev coefficients give the unique optimal lottery).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax`
+Lean statement: `D5/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand.minimax`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand.minimax` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,5 +20,5 @@ On the band centered at pi/4 with 0<h<pi/4, x=cos(2 theta) ranges over [-a,a] fo
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax`
-- Dependency: [D5/S3/Quantum/Dynamics/GroverBandMinimax](GroverBandMinimax.md)
+- Truth anchor: `D5/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand.minimax`
+- Dependency: [D5/S3/Quantum/Dynamics/GroverBandMinimax](../GroverBandMinimax.md)
