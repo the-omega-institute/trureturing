@@ -69,36 +69,43 @@ private theorem one_le_bundle_product (parts : List ℕ) :
     have hp : 0 ≤ triangular (p : ℚ) := (Nat.cast_nonneg p).trans (mass_le_triangular p)
     exact one_le_mul_of_one_le_of_one_le (by linarith) ih
 
+private theorem bundle_merge_of_factor {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y)
+    (R : ℚ) (parts : List ℕ)
+    (hfactor : 1 < R * (parts.map fun p : ℕ => 1 + triangular (p : ℚ)).prod *
+      (((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1)) :
+    bundleScore R ((x + y) :: parts) < bundleScore R (x :: y :: parts) := by
+  have hdiff :
+      bundleScore R (x :: y :: parts) - bundleScore R ((x + y) :: parts) =
+        ((x : ℚ) * y) * (R * (parts.map fun p : ℕ => 1 + triangular (p : ℚ)).prod *
+          (((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1) - 1) := by
+    simp only [bundleScore, List.map_cons, List.sum_cons, List.prod_cons, Nat.cast_add,
+      triangular]
+    ring
+  have hx0 : 0 < (x : ℚ) := by exact_mod_cast (show 0 < x by omega)
+  have hy0 : 0 < (y : ℚ) := by exact_mod_cast (show 0 < y by omega)
+  apply sub_pos.mp
+  rw [hdiff]
+  exact mul_pos (mul_pos hx0 hy0) (sub_pos.mpr hfactor)
+
 private theorem bundle_merge {x y : ℕ} (hx : 2 ≤ x) (hy : 1 ≤ y)
     {R : ℚ} (hR : 2 < R) (parts : List ℕ) :
     bundleScore R ((x + y) :: parts) < bundleScore R (x :: y :: parts) := by
   have hx' : (2 : ℚ) ≤ x := by exact_mod_cast hx
   have hy' : (1 : ℚ) ≤ y := by exact_mod_cast hy
-  let P := (parts.map fun p : ℕ => 1 + triangular (p : ℚ)).prod
-  have hP : 1 ≤ P := one_le_bundle_product parts
   have hxy : (6 : ℚ) ≤ ((x : ℚ) + 1) * ((y : ℚ) + 1) := by
     have h := mul_le_mul (show (3 : ℚ) ≤ x + 1 by linarith)
       (show (2 : ℚ) ≤ y + 1 by linarith) (by norm_num) (by linarith)
     linarith only [h]
+  let P := (parts.map fun p : ℕ => 1 + triangular (p : ℚ)).prod
+  have hP : 1 ≤ P := one_le_bundle_product parts
   have hRP : 2 < R * P := by
     have h := mul_le_mul_of_nonneg_left hP (show 0 ≤ R by linarith)
     linarith only [h, hR]
-  have hfactor : 0 < R * P * (((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1) - 1 := by
-    have h := mul_le_mul_of_nonneg_left
-      (show (1 : ℚ) / 2 ≤ ((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1 by linarith)
-      (show 0 ≤ R * P by linarith)
-    linarith only [h, hRP]
-  have hdiff :
-      bundleScore R (x :: y :: parts) - bundleScore R ((x + y) :: parts) =
-        ((x : ℚ) * y) * (R * P * (((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1) - 1) := by
-    simp only [bundleScore, List.map_cons, List.sum_cons, List.prod_cons, Nat.cast_add, P,
-      triangular]
-    ring
-  have hx0 : 0 < (x : ℚ) := by linarith
-  have hy0 : 0 < (y : ℚ) := by linarith
-  apply sub_pos.mp
-  rw [hdiff]
-  exact mul_pos (mul_pos hx0 hy0) hfactor
+  apply bundle_merge_of_factor (by omega) hy R parts
+  have h := mul_le_mul_of_nonneg_left
+    (show (1 : ℚ) / 2 ≤ ((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1 by linarith)
+    (show 0 ≤ R * P by linarith)
+  linarith only [h, hRP]
 
 private theorem bundle_singleton_le_of_cons {R : ℚ} (hR : 2 < R)
     (parts : List ℕ) (hparts : ∀ p ∈ parts, 1 ≤ p) (x : ℕ) (hx : 2 ≤ x) :
@@ -270,6 +277,234 @@ private theorem bundle_normalization {R : ℚ} (hR : 3 ≤ R) (parts : List ℕ)
         rw [he, hR3, show m = 3 from hm3]
         norm_num [bundleScore, triangular]
       exact hlarge.ne' heq
+
+/-- The minimizing partitions in the one-cut case of §4. -/
+private def oneCutParts (m : ℕ) : List ℕ :=
+  if m ≤ 4 then List.replicate m 1 else [1, m - 1]
+
+private theorem one_cut_two_part_step {a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) :
+    bundleScore 1 [a - 1, b + 1] < bundleScore 1 [a, b] := by
+  have ha' : (2 : ℚ) ≤ a := by exact_mod_cast ha
+  have hab' : (a : ℚ) ≤ b := by exact_mod_cast hab
+  have hprod := mul_le_mul ha' (show (3 : ℚ) ≤ (b : ℚ) + 1 by linarith)
+    (by norm_num) (by linarith)
+  apply sub_pos.mp
+  have hdiff : bundleScore 1 [a, b] - bundleScore 1 [a - 1, b + 1] =
+      ((b : ℚ) - a + 1) * ((a : ℚ) * (b + 1) / 2 - 2) := by
+    simp [bundleScore, triangular, Nat.cast_sub (show 1 ≤ a by omega)]
+    ring
+  rw [hdiff]
+  exact mul_pos (by linarith) (by linarith)
+
+private theorem one_cut_two_part {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) :
+    bundleScore 1 [1, a + b - 1] ≤ bundleScore 1 [a, b] ∧
+      (1 < a → bundleScore 1 [1, a + b - 1] < bundleScore 1 [a, b]) := by
+  induction a generalizing b with
+  | zero => omega
+  | succ a ih =>
+    by_cases h : a = 0
+    · subst a
+      have he : 1 + b - 1 = b := by omega
+      simp [he]
+    · have hle := (ih (b := b + 1) (by omega) (by omega)).1
+      have he : a + (b + 1) - 1 = a + 1 + b - 1 := by omega
+      rw [he] at hle
+      have hs := one_cut_two_part_step (a := a + 1) (b := b) (by omega) hab
+      rw [Nat.add_sub_cancel] at hs
+      exact ⟨(hle.trans_lt hs).le, fun _ => hle.trans_lt hs⟩
+
+private theorem one_cut_two_part_score (q : ℕ) :
+    bundleScore 1 [1, q] = 3 + 3 * triangular q := by
+  norm_num [bundleScore, triangular]
+  ring
+
+private theorem one_cut_units_gap (m : ℕ) (hm : 5 ≤ m) :
+    bundleScore 1 [1, m - 1] < bundleScore 1 (List.replicate m 1) := by
+  have hpow (k : ℕ) (hk : 5 ≤ k) : 3 * (k : ℚ) ≤ 2 ^ k := by
+    induction k with
+    | zero => omega
+    | succ k ih =>
+      by_cases he : k = 4
+      · subst k
+        norm_num
+      · have h := ih (by omega)
+        have hk' : (5 : ℚ) ≤ k := by exact_mod_cast (show 5 ≤ k by omega)
+        push_cast
+        rw [pow_succ]
+        linarith
+  induction m with
+  | zero => omega
+  | succ m ih =>
+    by_cases he : m = 4
+    · subst m
+      norm_num [one_cut_two_part_score, unit_bundle_score, bundleScore, triangular]
+    · have hm5 : 5 ≤ m := by omega
+      have h := ih hm5
+      have hs : triangular (m : ℚ) - triangular ((m - 1 : ℕ) : ℚ) = m := by
+        rw [Nat.cast_sub (show 1 ≤ m by omega)]
+        simp [triangular]
+        ring
+      rw [one_cut_two_part_score, unit_bundle_score, one_mul] at h ⊢
+      push_cast
+      simp only [pow_succ]
+      linarith only [h, hs, hpow m hm5]
+
+private theorem one_cut_candidate_bounds {m : ℕ} (hm : 2 ≤ m) :
+    (bundleScore 1 (oneCutParts m) ≤ bundleScore 1 (List.replicate m 1) ∧
+      (bundleScore 1 (List.replicate m 1) = bundleScore 1 (oneCutParts m) →
+        List.replicate m 1 = oneCutParts m)) ∧
+    (bundleScore 1 (oneCutParts m) ≤ bundleScore 1 [1, m - 1] ∧
+      (bundleScore 1 [1, m - 1] = bundleScore 1 (oneCutParts m) →
+        [1, m - 1] = oneCutParts m)) := by
+  by_cases h : m ≤ 4
+  · rcases (show m = 2 ∨ m = 3 ∨ m = 4 by omega) with rfl | rfl | rfl <;>
+      norm_num [oneCutParts, bundleScore, triangular]
+  · simp only [oneCutParts, ite_eq_right h]
+    have hs := one_cut_units_gap m (by omega)
+    exact ⟨⟨hs.le, fun e => (hs.ne' e).elim⟩, le_rfl, id⟩
+
+private theorem one_cut_merge {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y)
+    (hxy : 8 ≤ (x + 1) * (y + 1)) {z : ℕ} (hz : 1 ≤ z) (zs : List ℕ) :
+    bundleScore 1 ((x + y) :: z :: zs) < bundleScore 1 (x :: y :: z :: zs) := by
+  apply bundle_merge_of_factor hx hy
+  simp only [one_mul, List.map_cons, List.prod_cons]
+  have hxy' : (8 : ℚ) ≤ ((x : ℚ) + 1) * ((y : ℚ) + 1) := by exact_mod_cast hxy
+  have ht : 2 ≤ 1 + triangular (z : ℚ) := by
+    have h : (1 : ℚ) ≤ z := by exact_mod_cast hz
+    linarith only [h, mass_le_triangular z]
+  have hP := one_le_bundle_product zs
+  have h := one_le_mul_of_one_le_of_one_le hP
+    (show 1 ≤ ((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1 by linarith)
+  rw [mul_assoc]
+  exact lt_of_lt_of_le (by norm_num : (1 : ℚ) < 2)
+    (by simpa only [mul_one] using
+      mul_le_mul ht h (by norm_num : (0 : ℚ) ≤ 1) (by linarith only [ht]))
+
+/-- The partition minimum for the actual flower score at coefficient one.
+The length constraint keeps the unique cut vertex. -/
+private theorem one_cut_bundle_normalization (parts : List ℕ)
+    (hparts : ∀ x ∈ parts, 1 ≤ x) (hlen : 2 ≤ parts.length) :
+    bundleScore 1 (oneCutParts parts.sum) ≤ bundleScore 1 parts ∧
+      (bundleScore 1 parts = bundleScore 1 (oneCutParts parts.sum) ↔
+        parts.Perm (oneCutParts parts.sum)) := by
+  suffices forward :
+      bundleScore 1 (oneCutParts parts.sum) ≤ bundleScore 1 parts ∧
+        (bundleScore 1 parts = bundleScore 1 (oneCutParts parts.sum) →
+          parts.Perm (oneCutParts parts.sum)) from
+    ⟨forward.1, ⟨forward.2, bundleScore_perm⟩⟩
+  induction hs : parts.length using Nat.strong_induction_on generalizing parts with
+  | h size ih =>
+    have hmass : 2 ≤ parts.sum := hlen.trans (by
+      clear hs ih size hlen
+      induction parts with
+      | nil => simp
+      | cons x xs ih =>
+        have hx := hparts x (by simp)
+        have hs := ih (fun y hy => hparts y (by simp [hy]))
+        simp only [List.length_cons, List.sum_cons]
+        omega)
+    have candidates := one_cut_candidate_bounds hmass
+    by_cases htwo : parts.length = 2
+    · obtain ⟨a, b, rfl⟩ : ∃ a b, parts = [a, b] := by
+        rcases parts with _ | ⟨a, _ | ⟨b, _ | ⟨z, zs⟩⟩⟩
+        · simp at htwo
+        · simp at htwo
+        · exact ⟨a, b, rfl⟩
+        · simp at htwo
+      have ha := hparts a (by simp)
+      have hb := hparts b (by simp)
+      have two (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
+          bundleScore 1 (oneCutParts (a + b)) ≤ bundleScore 1 [a, b] ∧
+            (bundleScore 1 [a, b] = bundleScore 1 (oneCutParts (a + b)) →
+              [a, b].Perm (oneCutParts (a + b))) := by
+        have hc := (one_cut_candidate_bounds (m := a + b) (by omega)).2
+        have hp := one_cut_two_part ha hab
+        refine ⟨hc.1.trans hp.1, fun he => ?_⟩
+        have ha1 : a = 1 := by
+          by_contra hn
+          exact (hc.1.trans_lt (hp.2 (by omega))).ne' he
+        subst a
+        have hsum : 1 + b - 1 = b := by omega
+        rw [hsum] at hc
+        rw [hc.2 he]
+      simp only [List.sum_cons, List.sum_nil, Nat.add_zero]
+      by_cases hab : a ≤ b
+      · exact two a b ha hab
+      · have hp : [a, b].Perm [b, a] := List.Perm.swap b a []
+        rw [bundleScore_perm hp, Nat.add_comm a b]
+        exact ⟨(two b a hb (by omega)).1, fun h => hp.trans ((two b a hb (by omega)).2 h)⟩
+    · by_cases hall : ∀ a ∈ parts, a = 1
+      · have hr := List.eq_replicate_length.mpr hall
+        have hsum : parts.sum = parts.length := by
+          calc
+            parts.sum = (List.replicate parts.length 1).sum := congrArg List.sum hr
+            _ = parts.length := by simp
+        have hp : parts = List.replicate parts.sum 1 := hsum ▸ hr
+        rw [hp] at ⊢
+        simp only [List.sum_replicate, smul_eq_mul, mul_one]
+        exact ⟨candidates.1.1, fun he => List.Perm.of_eq (candidates.1.2 he)⟩
+      · push Not at hall
+        obtain ⟨x, hx, hxne⟩ := hall
+        have hx2 : 2 ≤ x := by have := hparts x hx; omega
+        let rest := parts.erase x
+        have hperm : parts.Perm (x :: rest) := List.perm_cons_erase hx
+        have hrest : 2 ≤ rest.length := by
+          have hl := hperm.length_eq
+          simp only [List.length_cons] at hl
+          omega
+        have hrpos (y : ℕ) (hy : y ∈ rest) : 1 ≤ y :=
+          hparts y (hperm.mem_iff.mpr (List.mem_cons_of_mem _ hy))
+        have improve {y : ℕ} {ys : List ℕ} (hp : rest.Perm (y :: ys))
+            (hfactor : 8 ≤ (x + 1) * (y + 1)) :
+            bundleScore 1 (oneCutParts parts.sum) < bundleScore 1 parts := by
+          have hl := hp.length_eq
+          rcases ys with _ | ⟨z, zs⟩
+          · simp at hl
+            omega
+          · have hy := hrpos y (hp.mem_iff.mpr (by simp))
+            have hz := hrpos z (hp.mem_iff.mpr (by simp))
+            have htotal := hperm.trans (hp.cons x)
+            have hsum : parts.sum = ((x + y) :: z :: zs).sum := by
+              simpa [Nat.add_assoc] using htotal.sum_eq
+            have hnext (a : ℕ) (ha : a ∈ (x + y) :: z :: zs) : 1 ≤ a := by
+              rcases List.mem_cons.mp ha with rfl | ht
+              · omega
+              · exact hparts a (htotal.mem_iff.mpr (by simp [ht]))
+            have hlength := htotal.length_eq
+            simp only [List.length_cons] at hlength
+            have hle := ih (((x + y) :: z :: zs).length) (by simp; omega)
+              ((x + y) :: z :: zs) hnext (by simp) rfl
+            rw [hsum, bundleScore_perm htotal]
+            exact hle.1.trans_lt (one_cut_merge (by omega) hy hfactor hz zs)
+        have hstrict : bundleScore 1 (oneCutParts parts.sum) < bundleScore 1 parts := by
+          by_cases hx3 : 3 ≤ x
+          · rcases hr : rest with _ | ⟨y, ys⟩
+            · simp [hr] at hrest
+            · have hy := hrpos y (by simp [hr])
+              apply improve (List.Perm.of_eq hr)
+              exact le_trans (by decide : 8 ≤ 4 * 2) (Nat.mul_le_mul (by omega) (by omega))
+          · by_cases hother : ∃ y ∈ rest, 2 ≤ y
+            · obtain ⟨y, hy, hy2⟩ := hother
+              apply improve (List.perm_cons_erase hy)
+              exact le_trans (by decide : 8 ≤ 3 * 3) (Nat.mul_le_mul (by omega) (by omega))
+            · have hu : ∀ y ∈ rest, y = 1 := fun y hy => by
+                have := hrpos y hy
+                have hn : ¬ 2 ≤ y := fun h => hother ⟨y, hy, h⟩
+                omega
+              have hr := List.eq_replicate_length.mpr hu
+              have hxEq : x = 2 := by omega
+              have hsum : parts.sum = rest.length + 2 := by
+                have he := hperm.sum_eq
+                rw [hr, hxEq] at he
+                simpa [Nat.add_comm] using he
+              have hgap : bundleScore 1 (List.replicate parts.sum 1) <
+                  bundleScore 1 parts := by
+                rw [unit_bundle_score, hsum, bundleScore_perm hperm, hxEq]
+                conv_rhs => rw [hr]
+                norm_num [bundleScore, triangular, pow_add, List.map_replicate, List.prod_replicate]
+                linarith
+              exact candidates.1.1.trans_lt hgap
+        exact ⟨hstrict.le, fun he => (hstrict.ne' he).elim⟩
 
 private theorem three_halves_mass_le_triangular {p : ℕ} (hp : 2 ≤ p) :
     3 * (p : ℚ) / 2 ≤ triangular p := by
@@ -1937,6 +2172,120 @@ private theorem flower_block_eq_cycle {V : Type u} [Finite V] {G : SimpleGraph V
     simpa only [Nat.card_fin] using Nat.card_congr iso.toEquiv
   exact hlen ▸ ⟨iso⟩
 
+private noncomputable def flowerParts {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (r : V) [Fintype {i // D.IsLeafAt r i}] : List ℕ :=
+  (Finset.univ : Finset {i // D.IsLeafAt r i}).toList.map fun i => Nat.card (D.bag i.val) - 1
+
+private noncomputable def flowerScore {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (r : V) (R : ℚ) : ℚ :=
+  let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
+  (connectedSetsCard (G.induce (D.flower r)) (fun S => root ∉ S) : ℚ) +
+    R * (rootedCount (G.induce (D.flower r)) root : ℚ)
+
+private theorem flowerParts_spec {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r) [Fintype {i // D.IsLeafAt r i}] :
+    (flowerParts D r).sum = Nat.card (D.flower r) - 1 ∧
+      ∀ p ∈ flowerParts D r, 1 ≤ p := by
+  have counts := (D.flower_counts hr).1
+  refine ⟨?_, ?_⟩
+  · rw [counts, Nat.add_sub_cancel]
+    exact Finset.sum_map_toList _ _
+  · intro p hp
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hp
+    have := (D.block i.val).card
+    omega
+
+/-- The rooted score dominates its partition score at every positive coefficient. -/
+private theorem induced_flower_bundle {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r)
+    [Fintype {i // D.IsLeafAt r i}] {R : ℚ} (hR : 0 < R) :
+    let I := {i // D.IsLeafAt r i}
+    let blockMass (i : I) := Nat.card (D.bag i.val) - 1
+    let parts := flowerParts D r
+    let score := flowerScore D r R
+    bundleScore R parts ≤ score ∧
+      (score = bundleScore R parts ↔
+        ∀ i : I,
+          (connectedSetsCard (G.induce (D.bag i.val))
+            (fun S => ⟨r, i.property.1⟩ ∉ S) : ℚ) = triangular (blockMass i : ℚ) ∧
+          (rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩ : ℚ) =
+            1 + triangular (blockMass i : ℚ)) ∧
+      (score = bundleScore R parts →
+        ∀ i : I, Nat.card (D.bag i.val) = 2 ∨
+          Nonempty (cycleGraph (Nat.card (D.bag i.val)) ≃g G.induce (D.bag i.val))) := by
+  classical
+  dsimp only
+  let I := {i // D.IsLeafAt r i}
+  let b (i : I) := Nat.card (D.bag i.val) - 1
+  let P := flowerParts D r
+  let t (i : I) := triangular (b i : ℚ)
+  let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
+  let a (i : I) : ℚ := connectedSetsCard (G.induce (D.bag i.val))
+    (fun S => ⟨r, i.property.1⟩ ∉ S)
+  let h (i : I) : ℚ := rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩
+  have c := D.flower_counts hr
+  dsimp only at c
+  have ht (i : I) := flower_block_count_bounds (D.block i.val) ⟨r, i.property.1⟩
+  have htA (i : I) : t i ≤ a i := (ht i).1
+  have htH (i : I) : 1 + t i ≤ h i := (ht i).2
+  have hpos (i : I) : 0 < 1 + t i := by
+    have hh := mass_le_triangular (b i)
+    have hn := Nat.cast_nonneg (α := ℚ) (b i)
+    change 0 < 1 + triangular (b i : ℚ)
+    linarith only [hh, hn]
+  have hsum : ∑ i, t i ≤ ∑ i, a i := Finset.sum_le_sum (fun i _ => htA i)
+  have hprod : ∏ i, (1 + t i) ≤ ∏ i, h i :=
+    Finset.prod_le_prod₀ (fun i _ => (hpos i).le) (fun i _ => htH i)
+  have hscore : bundleScore R P = (∑ i, t i) + R * ∏ i, (1 + t i) := by
+    simp only [P, flowerParts, bundleScore, List.map_map, Finset.sum_map_toList,
+      Finset.prod_map_toList]
+    rfl
+  let score := flowerScore D r R
+  have hscore_eq : score = (∑ i, a i) + R * ∏ i, h i := by
+    change (connectedSetsCard (G.induce (D.flower r)) (fun S => root ∉ S) : ℚ) +
+      R * (rootedCount (G.induce (D.flower r)) root : ℚ) = _
+    rw [c.2.1, c.2.2]
+    push_cast
+    rfl
+  have hbound : bundleScore R P ≤ score := by
+    rw [hscore, hscore_eq]
+    exact add_le_add hsum (mul_le_mul_of_nonneg_left hprod hR.le)
+  have heq : score = bundleScore R P ↔ ∀ i, a i = t i ∧ h i = 1 + t i := by
+    rw [hscore, hscore_eq]
+    constructor
+    · intro he
+      have hsum_eq : ∑ i, a i = ∑ i, t i := by
+        linarith only [hsum, he, mul_le_mul_of_nonneg_left hprod hR.le]
+      have hp_eq : ∏ i, h i = ∏ i, (1 + t i) := by
+        apply le_antisymm _ hprod
+        by_contra hn
+        have hp := mul_lt_mul_of_pos_left (lt_of_not_ge hn) hR
+        linarith only [hp, he, hsum_eq]
+      intro i
+      constructor
+      · apply le_antisymm _ (htA i)
+        by_contra hn
+        have hs := Finset.sum_lt_sum (fun j _ => htA j) ⟨i, Finset.mem_univ _, lt_of_not_ge hn⟩
+        exact hs.ne hsum_eq.symm
+      · apply le_antisymm _ (htH i)
+        by_contra hn
+        have hp := Finset.prod_lt_prod₀ (fun j _ => hpos j) (fun j _ => htH j)
+          ⟨i, Finset.mem_univ _, lt_of_not_ge hn⟩
+        exact hp.ne hp_eq.symm
+    · intro hcounts
+      have ha : a = t := funext fun i => (hcounts i).1
+      have hh : h = fun i => 1 + t i := funext fun i => (hcounts i).2
+      rw [ha, hh]
+  refine ⟨hbound, heq, ?_⟩
+  intro he i
+  have htight := heq.mp he i
+  by_cases hi : Nat.card (D.bag i.val) = 2
+  · exact Or.inl hi
+  · have hs := (D.block i.val).card
+    have hsize : 3 ≤ Nat.card (D.bag i.val) := by omega
+    exact Or.inr (flower_block_eq_cycle (D.block i.val) ⟨r, i.property.1⟩
+      hsize htight.1 htight.2)
+
 /-- Lemma 17 for the induced flower, with exact equality in the block counts
 and partition. The block-count equality is expressed numerically. -/
 private theorem induced_flower_score {V : Type*} [Finite V] {G : SimpleGraph V}
@@ -1960,106 +2309,31 @@ private theorem induced_flower_score {V : Type*} [Finite V] {G : SimpleGraph V}
       (score = armAvoiding 0 m + R * armRooted 0 m →
         ∀ i : I, Nat.card (D.bag i.val) = 2 ∨
           Nonempty (cycleGraph (Nat.card (D.bag i.val)) ≃g G.induce (D.bag i.val))) := by
-  classical
   dsimp only
-  let I := {i // D.IsLeafAt r i}
-  let b (i : I) := Nat.card (D.bag i.val) - 1
-  let P := (Finset.univ : Finset I).toList.map b
+  let P := flowerParts D r
   let m := Nat.card (D.flower r) - 1
-  let t (i : I) := triangular (b i : ℚ)
-  let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
-  let a (i : I) : ℚ := connectedSetsCard (G.induce (D.bag i.val))
-    (fun S => ⟨r, i.property.1⟩ ∉ S)
-  let h (i : I) : ℚ := rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩
-  have c := D.flower_counts hr
-  dsimp only at c
-  have hm : P.sum = m := by
-    change _ = Nat.card (D.flower r) - 1
-    rw [c.1, Nat.add_sub_cancel, Finset.sum_map_toList]
-  have hb (i : I) : 1 ≤ b i := by
-    have hs := (D.block i.val).card
-    change 1 ≤ Nat.card (D.bag i.val) - 1
-    omega
-  have hmpos : 1 ≤ m := by
-    obtain ⟨i, hi⟩ := hleaf
-    rw [← hm, Finset.sum_map_toList]
-    exact (hb ⟨i, hi⟩).trans (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
-  have hparts (p : ℕ) (hp : p ∈ P) : 1 ≤ p := by
-    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hp
-    exact hb i
-  have hbnd := bundle_normalization hR P hparts (hm.symm ▸ hmpos)
-  rw [hm, gadget_bundle_score R m] at hbnd
-  have ht (i : I) := flower_block_count_bounds (D.block i.val) ⟨r, i.property.1⟩
-  have htA (i : I) : t i ≤ a i := (ht i).1
-  have htH (i : I) : 1 + t i ≤ h i := (ht i).2
-  have hpos (i : I) : 0 < 1 + t i := by
-    have hh := mass_le_triangular (b i)
-    have hn := Nat.cast_nonneg (α := ℚ) (b i)
-    change 0 < 1 + triangular (b i : ℚ)
-    linarith only [hh, hn]
-  have hsum : ∑ i, t i ≤ ∑ i, a i := Finset.sum_le_sum (fun i _ => htA i)
-  have hprod : ∏ i, (1 + t i) ≤ ∏ i, h i :=
-    Finset.prod_le_prod₀ (fun i _ => (hpos i).le) (fun i _ => htH i)
-  have hscore : bundleScore R P = (∑ i, t i) + R * ∏ i, (1 + t i) := by
-    simp only [P, bundleScore, List.map_map, Finset.sum_map_toList, Finset.prod_map_toList]
-    rfl
-  let score : ℚ := (connectedSetsCard (G.induce (D.flower r))
-      (fun S => root ∉ S) : ℚ) + R * (rootedCount (G.induce (D.flower r)) root : ℚ)
   let target := armAvoiding 0 m + R * armRooted 0 m
-  have hscore_eq : score = (∑ i, a i) + R * ∏ i, h i := by
-    dsimp only [score]
-    rw [c.2.1, c.2.2]
-    push_cast
-    rfl
-  have hRpos : 0 < R := by linarith only [hR]
-  have hbound : bundleScore R P ≤ (∑ i, a i) + R * ∏ i, h i := by
-    rw [hscore]
-    exact add_le_add hsum (mul_le_mul_of_nonneg_left hprod hRpos.le)
-  have heq :
-      (∑ i, a i) + R * ∏ i, h i = target ↔
-        (P = gadgetParts m ∨ (R = 3 ∧ m = 3 ∧ P = [1, 1, 1])) ∧
-          ∀ i, a i = t i ∧ h i = 1 + t i := by
-    constructor
-    · intro he
-      have hbEq := le_antisymm (hbound.trans_eq he) hbnd.1
-      refine ⟨hbnd.2.mp hbEq, fun i => ?_⟩
-      rw [hscore] at hbEq
-      have hsum_eq : ∑ i, a i = ∑ i, t i := by
-        linarith only [hsum, he, hbEq, mul_le_mul_of_nonneg_left hprod hRpos.le]
-      have hp_eq : ∏ i, h i = ∏ i, (1 + t i) := by
-        apply le_antisymm _ hprod
-        by_contra hn
-        have hp := mul_lt_mul_of_pos_left (lt_of_not_ge hn) hRpos
-        linarith only [hp, he, hbEq, hsum_eq]
-      constructor
-      · apply le_antisymm _ (htA i)
-        by_contra hn
-        have hs := Finset.sum_lt_sum (fun j _ => htA j) ⟨i, Finset.mem_univ _, lt_of_not_ge hn⟩
-        exact hs.ne hsum_eq.symm
-      · apply le_antisymm _ (htH i)
-        by_contra hn
-        have hp := Finset.prod_lt_prod₀ (fun j _ => hpos j) (fun j _ => htH j)
-          ⟨i, Finset.mem_univ _, lt_of_not_ge hn⟩
-        exact hp.ne hp_eq.symm
-    · rintro ⟨hP, hcounts⟩
-      have ha : a = t := funext fun i => (hcounts i).1
-      have hh : h = fun i => 1 + t i := funext fun i => (hcounts i).2
-      rw [ha, hh, ← hscore]
-      exact hbnd.2.mpr hP
-  have hiff : score = target ↔
-      (P = gadgetParts m ∨ (R = 3 ∧ m = 3 ∧ P = [1, 1, 1])) ∧
-        ∀ i, a i = t i ∧ h i = 1 + t i := by
-    rw [hscore_eq]
-    exact heq
-  refine ⟨(hbnd.1.trans hbound).trans_eq hscore_eq.symm, hiff, ?_⟩
-  intro he i
-  have htight := (heq.mp (hscore_eq.symm.trans he)).2 i
-  by_cases hi : Nat.card (D.bag i.val) = 2
-  · exact Or.inl hi
-  · have hs := (D.block i.val).card
-    have hsize : 3 ≤ Nat.card (D.bag i.val) := by omega
-    exact Or.inr (flower_block_eq_cycle (D.block i.val) ⟨r, i.property.1⟩
-      hsize htight.1 htight.2)
+  let score := flowerScore D r R
+  have ⟨hm, hparts⟩ := flowerParts_spec D hr
+  have hmpos : 1 ≤ P.sum := by
+    obtain ⟨i, hi⟩ := hleaf
+    simp only [P, flowerParts, Finset.sum_map_toList]
+    exact (show 1 ≤ Nat.card (D.bag i) - 1 by have := (D.block i).card; omega).trans
+      (Finset.single_le_sum (f := fun j : {i // D.IsLeafAt r i} => Nat.card (D.bag j.val) - 1)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ ⟨i, hi⟩))
+  have hnorm := bundle_normalization hR P hparts hmpos
+  change P.sum = m at hm
+  rw [hm, gadget_bundle_score] at hnorm
+  have hbundle := induced_flower_bundle D hr (show 0 < R by linarith)
+  dsimp only at hbundle
+  have tight (he : score = target) : score = bundleScore R P :=
+    le_antisymm (he.le.trans hnorm.1) hbundle.1
+  refine ⟨hnorm.1.trans hbundle.1, ?_, fun he => hbundle.2.2 (tight he)⟩
+  constructor
+  · intro he
+    exact ⟨hnorm.2.mp ((tight he).symm.trans he), hbundle.2.1.mp (tight he)⟩
+  · rintro ⟨hP, hcounts⟩
+    exact (hbundle.2.1.mpr hcounts).trans (hnorm.2.mpr hP)
 
 private theorem gadget_path_hasArmCounts (p l : ℕ) :
     HasArmCounts (Score.extendPath (gadget p) (gadgetRoot p) l) (Score.tip (gadgetRoot p) l) l p :=
@@ -3710,5 +3984,301 @@ private theorem chain_minimizer_iff_of_no_bad {V W : Type u} [Finite V] [Finite 
   · intro hleastH X _ K hK hk hkc
     rw [hleastH.unique hleast]
     exact hmin X K hK hk hkc
+
+private def oneCutLeft (n : ℕ) : ℕ := if n = 5 then 2 else 1
+
+private def oneCutRight (n : ℕ) : ℕ := n - 1 - oneCutLeft n
+
+private theorem one_cut_chain_parameters {n : ℕ} (hn : 3 ≤ n) :
+    let p := oneCutLeft n
+    let q := oneCutRight n
+    (chain p 0 q).Connected ∧ Nat.card (ChainVertex p 0 q) = n ∧
+      cutCount (chain p 0 q) = 1 ∧
+      (connectedSetCount (chain p 0 q) : ℚ) = bundleScore 1 (oneCutParts (n - 1)) := by
+  dsimp only
+  have hp : 1 ≤ oneCutLeft n := by unfold oneCutLeft; split <;> decide
+  have hq : 1 ≤ oneCutRight n := by unfold oneCutRight oneCutLeft; split <;> omega
+  obtain ⟨hconn, hcard, hcut, hscore⟩ := chain_parameters hp hq 0
+  refine ⟨hconn, hcard.trans ?_, hcut, hscore.trans ?_⟩
+  · unfold oneCutRight oneCutLeft
+    split <;> omega
+  · by_cases hs : n ≤ 5
+    · rcases (show n = 3 ∨ n = 4 ∨ n = 5 by omega) with rfl | rfl | rfl <;>
+        norm_num [oneCutLeft, oneCutRight, oneCutParts, bundleScore, triangular, penalty]
+    · have hL : oneCutLeft n = 1 := by simp [oneCutLeft, show n ≠ 5 by omega]
+      have hR : oneCutRight n = n - 1 - 1 := by simp [oneCutRight, hL]
+      simp only [hL, hR, oneCutParts, ite_eq_right (show ¬ n - 1 ≤ 4 by omega)]
+      rw [one_cut_two_part_score]
+      norm_num [penalty, show n - 1 - 1 ≠ 2 by omega, triangular]
+      ring
+
+private theorem starGraph_of_adj_to_center {V : Type*} {G : SimpleGraph V}
+    (hG : G.Connected) (r : V) (h : ∀ ⦃v w⦄, G.Adj v w → v = r ∨ w = r) :
+    G = starGraph r := by
+  have root_adj (v : V) (hv : v ≠ r) : G.Adj v r := by
+    let : Nontrivial V := ⟨v, r, hv⟩
+    obtain ⟨w, hvw⟩ := hG.preconnected.exists_adj_of_nontrivial v
+    exact (h hvw).resolve_left hv ▸ hvw
+  ext v w
+  rw [starGraph_adj]
+  refine ⟨fun e => ⟨e.ne, h e⟩, ?_⟩
+  rintro ⟨hne, rfl | rfl⟩
+  · exact (root_adj w hne.symm).symm
+  · exact root_adj v hne
+
+private theorem small_gadget_chain_zero_star {p q : ℕ}
+    (hp : 1 ≤ p) (hp' : p ≤ 2) (hq : 1 ≤ q) (hq' : q ≤ 2) :
+    chain p 0 q = starGraph (Sum.inl (gadgetRoot p)) := by
+  let j := joinAt (gadgetRoot p) (gadgetRoot q)
+  change j.graph (gadget p) (gadget q) = _
+  apply starGraph_of_adj_to_center (chain_parameters hp hq 0).1
+  intro v w h
+  change ((gadget p).map j.left).Adj v w ∨ ((gadget q).map j.right).Adj v w at h
+  have hj : j.left j.a = Sum.inl (gadgetRoot p) := rfl
+  rcases h with h | h
+  · obtain ⟨v', w', hvw, rfl, rfl⟩ := (SimpleGraph.map_adj _ _ _ _).mp h
+    rw [gadget_eq_star_of_small hp hp', starGraph_adj] at hvw
+    rcases hvw.2 with h | h
+    · exact Or.inl ((congrArg j.left h).trans hj)
+    · exact Or.inr ((congrArg j.left h).trans hj)
+  · obtain ⟨v', w', hvw, rfl, rfl⟩ := (SimpleGraph.map_adj _ _ _ _).mp h
+    rw [gadget_eq_star_of_small hq hq', starGraph_adj] at hvw
+    have hright : j.right j.b = Sum.inl (gadgetRoot p) := j.root_eq.symm.trans hj
+    rcases hvw.2 with h | h
+    · exact Or.inl ((congrArg j.right h).trans hright)
+    · exact Or.inr ((congrArg j.right h).trans hright)
+
+private theorem one_cut_flower_structure {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) (hc : cutCount G = 1) :
+    ∃ r : V, InTwoBags D.bag r ∧ (∀ i, D.IsLeafAt r i) ∧ D.flower r = Set.univ := by
+  classical
+  let := Fintype.ofFinite (actualCuts D)
+  have hs : Fintype.card (actualCuts D) = 1 := by
+    rw [← Nat.card_eq_fintype_card, show Nat.card (actualCuts D) = cutCount G from
+      Nat.card_congr (Equiv.subtypeEquiv (Equiv.refl _) (fun v => (D.cut_iff v).symm)), hc]
+  obtain ⟨r, hr⟩ := Fintype.card_eq_one_iff.mp hs
+  have hall (i : D.Index) : D.IsLeafAt r.val i := by
+    obtain ⟨v, hv⟩ := block_contains_cut D hG r i
+    refine ⟨hr v ▸ hv, ?_⟩
+    rintro ⟨v, w, hne, _, _, hv, hw⟩
+    exact hne (congrArg Subtype.val ((hr ⟨v, hv⟩).trans (hr ⟨w, hw⟩).symm))
+  refine ⟨r, r.property, hall, Set.eq_univ_of_forall ?_⟩
+  intro v
+  let : Nontrivial V := ⟨by
+    obtain ⟨i, j, hne, hi, hj⟩ := r.property
+    let : Nontrivial (D.bag i) := Finite.one_lt_card_iff_nontrivial.mp (D.block i).card
+    obtain ⟨a, b, hne⟩ := exists_pair_ne (D.bag i)
+    exact ⟨a, b, fun h => hne (Subtype.ext h)⟩⟩
+  obtain ⟨w, hw⟩ := hG.preconnected.exists_adj_of_nontrivial v
+  obtain ⟨i, hv, _⟩ := D.cover_edge hw
+  exact Set.mem_insert_of_mem _ ⟨i, hall i, hv⟩
+
+private theorem one_cut_large_iso {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) (r : V)
+    (hblocks : ∀ i, D.IsLeafAt r i) [Fintype {i // D.IsLeafAt r i}]
+    {q : ℕ} (hq : 4 ≤ q) (hparts : (flowerParts D r).Perm [1, q])
+    (htight : ∀ i : {i // D.IsLeafAt r i}, Nat.card (D.bag i.val) = 2 ∨
+      Nonempty (cycleGraph (Nat.card (D.bag i.val)) ≃g G.induce (D.bag i.val))) :
+    Nonempty (G ≃g chain 1 0 q) := by
+  classical
+  let I := {i // D.IsLeafAt r i}
+  obtain ⟨i, _, hi⟩ := List.mem_map.mp (hparts.mem_iff.mpr (by simp : 1 ∈ [1, q]))
+  obtain ⟨j, _, hj⟩ := List.mem_map.mp (hparts.mem_iff.mpr (by simp : q ∈ [1, q]))
+  change Nat.card (D.bag i.val) - 1 = 1 at hi
+  change Nat.card (D.bag j.val) - 1 = q at hj
+  have hic : Nat.card (D.bag i.val) = 2 := by omega
+  have hjc : Nat.card (D.bag j.val) = q + 1 := by omega
+  have hij : i ≠ j := fun h => by rw [h] at hi; omega
+  have hlen : Nat.card I = 2 := by
+    rw [Nat.card_eq_fintype_card]
+    simpa [flowerParts] using hparts.length_eq
+  have only (k : I) : k = i ∨ k = j := by
+    obtain ⟨b, _, hb⟩ := (Nat.card_eq_two_iff' i).mp hlen
+    by_cases hk : k = i
+    · exact Or.inl hk
+    · exact Or.inr ((hb k hk).trans (hb j hij.symm).symm)
+  let B := D.bag i.val
+  let C := D.bag j.val
+  let a : B := ⟨r, i.property.1⟩
+  let b : C := ⟨r, j.property.1⟩
+  have hC := (htight j).resolve_left (by omega)
+  rw [hjc] at hC
+  obtain ⟨eC, heC⟩ := cycle_iso_gadget_at_root b (by omega : 3 ≤ q) hC
+  have hB : G.induce B = starGraph a := by
+    apply starGraph_of_adj_to_center (D.block i.val).connected a
+    intro x y hxy
+    by_contra hn
+    obtain ⟨_, _, only⟩ := (Nat.card_eq_two_iff' a).mp hic
+    exact hxy.ne ((only x (fun h => hn (Or.inl h))).trans
+      (only y (fun h => hn (Or.inr h))).symm)
+  have hE : Nat.card (GadgetVertex 1) = 2 := gadgetPath_card 1 0
+  obtain ⟨e⟩ := Finite.card_eq.mp (hic.trans hE.symm)
+  let f := e.trans (Equiv.swap (e a) (gadgetRoot 1))
+  have hf : f a = gadgetRoot 1 := by simp [f]
+  let eB : G.induce B ≃g gadget 1 :=
+    { toEquiv := f
+      map_rel_iff' := by
+        intro x y
+        change (gadget 1).Adj (f x) (f y) ↔ (G.induce B).Adj x y
+        rw [gadget_eq_star_of_small (by decide) (by decide), hB, ← hf]
+        simp only [starGraph_adj, f.injective.eq_iff, ne_eq] }
+  let F := eB.symm.toEquiv.toEmbedding.trans (Function.Embedding.subtype B)
+  let H := eC.symm.toEquiv.toEmbedding.trans (Function.Embedding.subtype C)
+  have hF : F (gadgetRoot 1) = r := by
+    change (eB.symm (gadgetRoot 1)).val = r
+    rw [show eB.symm (gadgetRoot 1) = a from eB.symm_apply_eq.mpr hf.symm]
+  have hH : H (gadgetRoot q) = r := by
+    change (eC.symm (gadgetRoot q)).val = r
+    rw [show eC.symm (gadgetRoot q) = b from eC.symm_apply_eq.mpr heC.symm]
+  have in_bag {v w : V} (hvw : G.Adj v w) :
+      (v ∈ B ∧ w ∈ B) ∨ (v ∈ C ∧ w ∈ C) := by
+    obtain ⟨k, hv, hw⟩ := D.cover_edge hvw
+    change (v ∈ D.bag i.val ∧ w ∈ D.bag i.val) ∨
+      (v ∈ D.bag j.val ∧ w ∈ D.bag j.val)
+    rcases only ⟨k, hblocks k⟩ with hk | hk
+    · have he : k = i.val := congrArg Subtype.val hk
+      exact Or.inl ⟨he ▸ hv, he ▸ hw⟩
+    · have he : k = j.val := congrArg Subtype.val hk
+      exact Or.inr ⟨he ▸ hv, he ▸ hw⟩
+  have hcover (v : V) : v ∈ Set.range F ∪ Set.range H := by
+    let : Nontrivial (GadgetVertex 1) := gadgetPath_nontrivial (by decide : 1 ≤ 1) 0
+    let : Nontrivial V := F.injective.nontrivial
+    obtain ⟨w, hw⟩ := hG.preconnected.exists_adj_of_nontrivial v
+    rcases in_bag hw with ⟨hv, _⟩ | ⟨hv, _⟩
+    · exact Or.inl ⟨eB ⟨v, hv⟩, congrArg Subtype.val (eB.symm_apply_apply _)⟩
+    · exact Or.inr ⟨eC ⟨v, hv⟩, congrArg Subtype.val (eC.symm_apply_apply _)⟩
+  have hseam (x : GadgetVertex 1) (y : GadgetVertex q) (hxy : F x = H y) :
+      x = gadgetRoot 1 ∧ y = gadgetRoot q := by
+    have hv : F x = r := by
+      by_contra hn
+      have he := D.eq_index_of_mem_pair hn (eB.symm x).property i.property.1
+        (hxy.symm ▸ (eC.symm y).property) j.property.1
+      exact hij (Subtype.ext he)
+    exact ⟨F.injective (hv.trans hF.symm), H.injective (hxy.symm.trans (hv.trans hH.symm))⟩
+  have hedges : G = (gadget 1).map F ⊔ (gadget q).map H := by
+    ext v w
+    simp only [SimpleGraph.sup_adj, SimpleGraph.map_adj]
+    constructor
+    · intro h
+      rcases in_bag h with ⟨hv, hw⟩ | ⟨hv, hw⟩
+      · exact Or.inl ⟨eB ⟨v, hv⟩, eB ⟨w, hw⟩, eB.map_rel_iff.mpr h,
+          congrArg Subtype.val (eB.symm_apply_apply _), congrArg Subtype.val (eB.symm_apply_apply _)⟩
+      · exact Or.inr ⟨eC ⟨v, hv⟩, eC ⟨w, hw⟩, eC.map_rel_iff.mpr h,
+          congrArg Subtype.val (eC.symm_apply_apply _), congrArg Subtype.val (eC.symm_apply_apply _)⟩
+    · rintro (⟨x, y, h, rfl, rfl⟩ | ⟨x, y, h, rfl, rfl⟩)
+      · exact eB.symm.map_rel_iff.mpr h
+      · exact eC.symm.map_rel_iff.mpr h
+  obtain ⟨eG⟩ := joinAt_iso_of_cover _ _ F H (hF.trans hH.symm) hseam hcover hedges
+  exact ⟨eG.symm⟩
+
+/-- Section 4, one cut. The minimum is attained exactly by the indicated chain. -/
+private theorem one_cut_minimum {V : Type u} [Finite V] {G : SimpleGraph V}
+    (hG : G.Connected) (hn : 3 ≤ Nat.card V) (hc : cutCount G = 1) :
+    let n := Nat.card V
+    bundleScore 1 (oneCutParts (n - 1)) ≤ (connectedSetCount G : ℚ) ∧
+      ((connectedSetCount G : ℚ) = bundleScore 1 (oneCutParts (n - 1)) ↔
+        Nonempty (G ≃g chain (oneCutLeft n) 0 (oneCutRight n))) := by
+  classical
+  dsimp only
+  let n := Nat.card V
+  obtain ⟨D⟩ := BlockIncidence.exists_blockIncidence hG (by omega : 2 ≤ Nat.card V)
+  obtain ⟨r, hr, hblocks, hF⟩ := one_cut_flower_structure D hG hc
+  let : Finite D.Index := D.finiteIndex
+  let I := {i // D.IsLeafAt r i}
+  let := Fintype.ofFinite I
+  let P := flowerParts D r
+  let eF : G.induce (D.flower r) ≃g G := hF.symm ▸ G.induceUnivIso
+  have ⟨hmass, hparts⟩ := flowerParts_spec D hr
+  rw [Nat.card_congr eF.toEquiv] at hmass
+  have hlen : 2 ≤ P.length := by
+    change 2 ≤ (flowerParts D r).length
+    simp only [flowerParts, List.length_map, Finset.length_toList, Finset.card_univ]
+    obtain ⟨i, j, hij, _, _⟩ := hr
+    exact Fintype.one_lt_card_iff.mpr ⟨⟨i, hblocks i⟩, ⟨j, hblocks j⟩,
+      fun h => hij (congrArg Subtype.val h)⟩
+  have hnorm := one_cut_bundle_normalization P hparts hlen
+  change P.sum = n - 1 at hmass
+  rw [hmass] at hnorm
+  have hb := induced_flower_bundle D hr (by norm_num : (0 : ℚ) < 1)
+  dsimp only at hb
+  have hscore : flowerScore D r 1 = (connectedSetCount G : ℚ) := by
+    rw [← connectedSetCount_iso eF, connectedSetCount_split _ ⟨r, Set.mem_insert _ _⟩]
+    push_cast
+    simp [flowerScore, add_comm]
+  rw [hscore] at hb
+  refine ⟨hnorm.1.trans hb.1, ?_⟩
+  constructor
+  · intro he
+    have htight := le_antisymm (he.le.trans hnorm.1) hb.1
+    have hP := hnorm.2.mp (htight.symm.trans he)
+    by_cases hs : n ≤ 5
+    · have hP' : P.Perm (List.replicate (n - 1) 1) := by
+        simpa [oneCutParts, show n - 1 ≤ 4 by omega] using hP
+      have hcards (i : I) : Nat.card (D.bag i.val) = 2 := by
+        have hmem : Nat.card (D.bag i.val) - 1 ∈ P :=
+          List.mem_map.mpr ⟨i, Finset.mem_toList.mpr (Finset.mem_univ _), rfl⟩
+        have := List.eq_of_mem_replicate (hP'.mem_iff.mp hmem)
+        omega
+      have hg : G = starGraph r := by
+        apply starGraph_of_adj_to_center hG r
+        intro v w hvw
+        obtain ⟨i, hv, hw⟩ := D.cover_edge hvw
+        by_contra h
+        have hrv : r ≠ v := fun he => h (Or.inl he.symm)
+        have he := two_vertex_bag_eq_pair D (hcards ⟨i, hblocks i⟩) (hblocks i).1 hv hrv
+        rw [he] at hw
+        exact (Set.mem_insert_iff.mp hw).elim (fun hw => h (Or.inr hw))
+          (fun hw => hvw.ne (Set.mem_singleton_iff.mp hw).symm)
+      have hp : 1 ≤ oneCutLeft n ∧ oneCutLeft n ≤ 2 := by unfold oneCutLeft; split <;> decide
+      have hq : 1 ≤ oneCutRight n ∧ oneCutRight n ≤ 2 := by
+        unfold oneCutRight oneCutLeft
+        split <;> omega
+      have hstar := small_gadget_chain_zero_star hp.1 hp.2 hq.1 hq.2
+      have hcard := (one_cut_chain_parameters hn).2.1
+      obtain ⟨e⟩ := Finite.card_eq.mp hcard.symm
+      let a : ChainVertex (oneCutLeft n) 0 (oneCutRight n) := Sum.inl (gadgetRoot (oneCutLeft n))
+      let f := e.trans (Equiv.swap (e r) a)
+      have hf : f r = a := by simp [f]
+      refine ⟨{ toEquiv := f, map_rel_iff' := ?_ }⟩
+      intro v w
+      change (chain (oneCutLeft n) 0 (oneCutRight n)).Adj (f v) (f w) ↔ G.Adj v w
+      rw [hg, hstar, ← show f r = Sum.inl (gadgetRoot (oneCutLeft n)) from hf]
+      simp only [starGraph_adj, f.injective.eq_iff, ne_eq]
+    · have hL : oneCutLeft n = 1 := by simp [oneCutLeft, show n ≠ 5 by omega]
+      have hR : oneCutRight n = n - 1 - 1 := by simp [oneCutRight, hL]
+      rw [hL, hR]
+      exact one_cut_large_iso D hG r hblocks (by omega)
+        (by simpa [oneCutParts, show ¬ n - 1 ≤ 4 by omega] using hP) (hb.2.2 htight)
+  · rintro ⟨e⟩
+    rw [connectedSetCount_iso e]
+    exact (one_cut_chain_parameters hn).2.2.2
+
+private def oneCutMinimumScore (n : ℕ) : ℕ :=
+  if n = 3 then 6 else if n = 4 then 11 else if n = 5 then 20 else 3 * (n - 1).choose 2 + 3
+
+private theorem one_cut_minimum_score {n : ℕ} (hn : 3 ≤ n) :
+    bundleScore 1 (oneCutParts (n - 1)) = (oneCutMinimumScore n : ℚ) := by
+  by_cases hs : n ≤ 5
+  · rcases (show n = 3 ∨ n = 4 ∨ n = 5 by omega) with rfl | rfl | rfl <;>
+      norm_num [oneCutMinimumScore, oneCutParts, bundleScore, triangular]
+  · simp only [oneCutMinimumScore, ite_eq_right (show n ≠ 3 by omega),
+      ite_eq_right (show n ≠ 4 by omega), ite_eq_right (show n ≠ 5 by omega),
+      oneCutParts, ite_eq_right (show ¬ n - 1 ≤ 4 by omega)]
+    rw [one_cut_two_part_score]
+    push_cast [Nat.cast_choose_two, Nat.cast_sub (show 1 ≤ n - 1 by omega)]
+    unfold triangular
+    ring
+
+/-- The one-cut minimum and all equality cases, using the paper's chain parameters. -/
+private theorem one_cut_classification {V : Type u} [Finite V] {G : SimpleGraph V}
+    (hG : G.Connected) (hn : 3 ≤ Nat.card V) (hc : cutCount G = 1) :
+    let n := Nat.card V
+    oneCutMinimumScore n ≤ connectedSetCount G ∧
+      (connectedSetCount G = oneCutMinimumScore n ↔
+        Nonempty (G ≃g chain (oneCutLeft n) 0 (oneCutRight n))) := by
+  have h := one_cut_minimum hG hn hc
+  dsimp only at h ⊢
+  rw [one_cut_minimum_score hn] at h
+  exact ⟨by exact_mod_cast h.1, by exact_mod_cast h.2⟩
 
 end D5.S3.Combinatorics.Graph.CutVertexChains
