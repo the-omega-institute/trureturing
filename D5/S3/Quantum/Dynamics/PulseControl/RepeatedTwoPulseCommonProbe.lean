@@ -652,6 +652,100 @@ theorem pair_certifies_iff {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure
     exact (common_probe_iff hu hv α β hx).1.mpr ⟨by rw [dot_smul, hd, mul_zero], horth⟩
 
 
+/-- For nonparallel imaginary directions, a horizon is inactive exactly when its
+power is real. In a singular pair, the two inactive tests leave the whole sphere.
+With at least one active test, the two tests cut out the great circle of any
+active normal, and two active normals in such a pair are equal. -/
+theorem singular_pair_probes {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
+    (α β : ℝ) {m n : ℕ} (hmn : m ≤ n) :
+    let P := pulse v β * pulse u α
+    let Q := pulse u α * pulse v β
+    let w (k : ℕ) := (star (P ^ k) * Q ^ k).im
+    let probes : Set ℍ[ℝ] := {x | IsUnitPure x ∧ OptimalAt P Q m x ∧ OptimalAt P Q n x}
+    (P.im * Q.im).im ≠ 0 →
+    (∀ k, w k = 0 ↔ (P ^ k).im = 0) ∧
+    ((P ^ m).im = 0 ∧ (P ^ n).im = 0 → probes = {x | IsUnitPure x}) ∧
+    ((P ^ m).im ≠ 0 → ((P ^ n).im = 0 ∨ (P ^ (n - m)).im = 0) →
+      probes = {x | IsUnitPure x ∧ axisDot (w m) x = 0}) ∧
+    ((P ^ m).im = 0 → (P ^ n).im ≠ 0 →
+      probes = {x | IsUnitPure x ∧ axisDot (w n) x = 0}) ∧
+    ((P ^ (n - m)).im = 0 → w n = w m) := by
+  let P := pulse v β * pulse u α
+  let Q := pulse u α * pulse v β
+  let w := normal P Q
+  let h := (P.im * Q.im).im
+  change h ≠ 0 → _
+  intro hh
+  obtain ⟨hP, hQ, ha⟩ := pulse_products hu hv α β
+  have hp : P.im ≠ 0 := fun he => hh (by simp [h, he])
+  have power_zero (k : ℕ) : (P ^ k).im = 0 ↔ (coeff P.re k).2 = 0 := by
+    rw [power_eq hP, im_add, im_coe, zero_add, im_smul, im_idem, smul_eq_zero]
+    exact or_iff_left hp
+  have horth : axisDot (Q.im - P.im) h = 0 := by
+    rw [dot_sub]
+    change axisDot Q.im (cross P.im Q.im) - axisDot P.im (cross P.im Q.im) = 0
+    rw [dot_cross_left, dot_cross_right, sub_zero]
+  have inactive (k : ℕ) : w k = 0 ↔ (P ^ k).im = 0 := by
+    rw [power_zero]
+    constructor
+    · intro hw
+      have he := dot_normal hP hQ ha k h
+      change axisDot (w k) h = _ at he
+      rw [hw, horth, dot_self (re_im _), mul_zero, zero_sub] at he
+      have hs : (coeff P.re k).2 ^ 2 * normSq h = 0 := by
+        have hz : axisDot 0 h = 0 := by simp [axisDot]
+        linarith
+      have hsq := (mul_eq_zero.mp hs).resolve_right (normSq_pos hh).ne'
+      simpa only [pow_two, mul_eq_zero, or_self] using hsq
+    · intro hs
+      change normal P Q k = 0
+      rw [normal_eq hP hQ ha, hs, mul_zero, zero_smul]
+      simp
+  have equal (hdiff : (P ^ (n - m)).im = 0) : w n = w m := by
+    have hz := (power_zero _).mp hdiff
+    have hcoef := coeff_add P.re m (n - m)
+    rw [Nat.add_sub_of_le hmn, hz, mul_zero, mul_zero, sub_zero, zero_add] at hcoef
+    have hnorm := coeff_norm P.re (n - m)
+    rw [hz, zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero] at hnorm
+    rw [show w n = (let (c,s) := coeff P.re n
+          (c * s) • (Q.im - P.im) - s ^ 2 • h) from normal_eq hP hQ ha n,
+      show w m = (let (c,s) := coeff P.re m
+          (c * s) • (Q.im - P.im) - s ^ 2 • h) from normal_eq hP hQ ha m, hcoef]
+    dsimp only
+    rw [show (coeff P.re m).1 * (coeff P.re (n - m)).1 *
+        ((coeff P.re m).2 * (coeff P.re (n - m)).1) =
+        (coeff P.re m).1 * (coeff P.re m).2 by
+      calc
+        _ = (coeff P.re m).1 * (coeff P.re m).2 * (coeff P.re (n - m)).1 ^ 2 := by ring
+        _ = _ := by rw [hnorm, mul_one],
+      mul_pow, hnorm, mul_one]
+  have tests (x : ℍ[ℝ]) (hx : IsUnitPure x) (k : ℕ) :
+      OptimalAt P Q k x ↔ axisDot (w k) x = 0 := optimal_iff hu hv α β hx k
+  refine ⟨inactive, ?_, ?_, ?_, equal⟩
+  · rintro ⟨hm, hn⟩
+    ext x
+    constructor
+    · exact fun hx => hx.1
+    · intro hx
+      exact ⟨hx, (tests x hx m).mpr (by simp [(inactive m).mpr hm, axisDot]),
+        (tests x hx n).mpr (by simp [(inactive n).mpr hn, axisDot])⟩
+  · intro _ hsing
+    ext x
+    constructor
+    · exact fun hx => ⟨hx.1, (tests x hx.1 m).mp hx.2.1⟩
+    · rintro ⟨hx, hm⟩
+      refine ⟨hx, (tests x hx m).mpr hm, (tests x hx n).mpr ?_⟩
+      rcases hsing with hn | hd
+      · simp [(inactive n).mpr hn, axisDot]
+      · rwa [equal hd]
+  · intro hm _
+    ext x
+    constructor
+    · exact fun hx => ⟨hx.1, (tests x hx.1 n).mp hx.2.2⟩
+    · rintro ⟨hx, hn⟩
+      exact ⟨hx, (tests x hx m).mpr (by simp [(inactive m).mpr hm, axisDot]),
+        (tests x hx n).mpr hn⟩
+
 private theorem pulse_pair_with_inactive_horizon {n : ℕ} (hn : 3 ≤ n) :
     ∃ (u v : ℍ[ℝ]) (α β : ℝ), IsUnitPure u ∧ IsUnitPure v ∧
       let P := pulse v β * pulse u α

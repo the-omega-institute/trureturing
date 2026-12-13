@@ -40,7 +40,19 @@ $$Cert(m, n) \iff \operatorname{Im}(P^{m}) \neq 0 \land \operatorname{Im}(P^{n})
 
 Cert(m, n) means these tests imply all-horizon optimality for any pure unit probe. In the rank-two case, order the horizons m ≤ n and the normal coefficients by the columns d and h. The determinant is −sₘsₙsₙ₋ₘ. A nonzero determinant recovers both orthogonality constraints. If it vanishes, one of the two tests implies the other and single-horizon minimality gives a counterexample to certification. The three factors are nonzero precisely when the corresponding powers of P have nonzero imaginary parts.
 
-**Theorem 1.4 (Only horizons one and two certify every pulse pair).**
+**Theorem 1.4 (Equality sets when two horizon tests are dependent).**
+
+$$w_{k} = 0 \iff \operatorname{Im}(P^{k}) = 0$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.singular_pair_probes` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Assume the imaginary directions p and q have nonzero cross product. A horizon is inactive exactly when the imaginary part of its power of P vanishes. Two inactive horizons permit the entire sphere. If just one is active, the equality set is the great circle perpendicular to its normal. For two active horizons with a vanishing determinant, the power at their difference is real. The coefficient addition law then makes the two normals equal, and the same great-circle description applies.
+
+**Theorem 1.5 (Only horizons one and two certify every pulse pair).**
 
 $$Universal(m, n) \iff m = 1 \land n = 2$$
 
@@ -57,5 +69,6 @@ Universal(m, n) means certification for all choices of pulses, with m < n. For a
 - Truth anchor: `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.common_probe_classification`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.common_probe_iff`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.pair_certifies_iff`
+- Truth anchor: `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.singular_pair_probes`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.universally_certifying_pair_iff`
 - Dependency: [D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseOrder](RepeatedTwoPulseOrder.md)

@@ -79,6 +79,22 @@ internal sealed class RepeatedTwoPulseCommonProbeDocument : IScribeDocumentDefin
                     + "nonzero imaginary parts."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("singular-horizon-pair-probes"),
+                DeclarationHandle.Create(Prefix + "singular_pair_probes"),
+                H("Equality sets when two horizon tests are dependent"),
+                StatementSource.FromAuthor(Disp(Condition(
+                    Seq(At("w", F.Id("k")), Sp, Eq, Sp, D(0)),
+                    Seq(PurePower(F.Id("k")), Sp, Eq, Sp, D(0))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Assume the imaginary directions p and q have nonzero cross product. "
+                    + "A horizon is inactive exactly when the imaginary part of its power of P vanishes. "
+                    + "Two inactive horizons permit the entire sphere. If just one is active, the equality set "
+                    + "is the great circle perpendicular to its normal. For two active horizons with a "
+                    + "vanishing determinant, the power at their difference is real. The coefficient addition "
+                    + "law then makes the two normals equal, and the same great-circle description applies."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("unique-universal-pair-of-horizons"),
                 DeclarationHandle.Create(Prefix + "universally_certifying_pair_iff"),
                 H("Only horizons one and two certify every pulse pair"),
