@@ -29,12 +29,19 @@ endif
 endif
 endif
 endif
-ifneq ($(wildcard Meta/lean-build-workspace/mise.toml),)
+tools_solution_source := $(wildcard .git/trureturing-solution-source)
 ifeq ($(filter lean,$(compiled_judge_without_installer)),)
+# Source-paired checkouts retain the native workspace build selection.
+ifeq ($(tools_solution_source),)
+lean_build_archive := $(wildcard Meta/tools-release.json)
+endif
+ifeq ($(lean_build_archive),)
+ifneq ($(wildcard Meta/lean-build-workspace/mise.toml),)
 lean_build_workspace := lean build
 endif
 endif
-TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer) $(lean_build_workspace),$(TOOLS_TARGETS))
+endif
+TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer) $(lean_build_workspace) $(if $(lean_build_archive),lean build),$(TOOLS_TARGETS))
 ifeq ($(wildcard Meta/tools-release.json),)
 ifneq ($(wildcard Meta/lean-cache-prepare/mise.toml Meta/cache-build-work/mise.toml),)
 lean_cache_prepare_workspace := 1
@@ -99,6 +106,8 @@ endif
 
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
 scoped_prepare_workspace := $(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml))
+# Scoped runtime preparation with a release pin needs the installed archive.
+report_prepare_without_installer := $(or $(report_prepare_workspace),$(and $(scoped_prepare_workspace),$(tools_solution_source)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
 protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
 protected_report_workspace := $(if $(wildcard Meta/tools-release.json),,$(protected_report_inspector))
@@ -106,7 +115,7 @@ current_admission := $(wildcard Meta/current-admission/mise.toml)
 standalone_test := $(if $(wildcard Meta/tools-release.json),,$(current_admission))
 frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml)))
 deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
-$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(or $(scoped_prepare_workspace),$(report_prepare_workspace)),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_without_installer),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 # Release transport and playbook tests run Make in repositories with their own Reg configuration.
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
@@ -336,6 +345,17 @@ lean-cache-from-github-without-mathlib:
 warm-donor: require-full-build
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/warm-donor exec http:trureturing-lean-warm-donor -- $(env_in_directory) "$(CURDIR)" trureturing-lean-warm-donor --repository "$(CURDIR)"
 
+# A full archive build reaches the shared installer only after confirmation.
+ifneq ($(lean_build_archive),)
+ifneq ($(strip $(LEAN_TARGETS)),)
+lean: | install-tools
+else ifeq ($(FULL_BUILD),1)
+lean: | install-tools
+ifneq ($(filter lean build,$(MAKECMDGOALS)),)
+install-tools: | require-full-build
+endif
+endif
+endif
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
