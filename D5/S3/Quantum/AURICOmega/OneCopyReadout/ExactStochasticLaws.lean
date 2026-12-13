@@ -6,18 +6,14 @@
    utility: none
    digest: Exact canonical success branches and stochastic column laws for one input copy. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausDichotomy
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
 
 namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
-open private canonicalCPOfPhyslib
-  from D5.S3.Quantum.Foundation.FiniteKrausChannel
-
-open private canonicalAction from D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausDichotomy
-open private slots slots_smul weighted probabilityColumns identityColumn
-  from D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
+open D5.S3.Quantum.Foundation.FiniteKrausChannel (completelyPositiveMapOfMatrixMap)
+open Dichotomy (canonicalAction)
+open OrderedSlots (slots slots_smul weighted probabilityColumns identityColumn)
 
 noncomputable section
 
@@ -33,20 +29,6 @@ private def fixedPrep (E τ : Matrix I I ℂ) : MatrixMap I I ℂ where
   map_add' X Y := by simp [Matrix.mul_add, Matrix.trace_add, add_smul]
   map_smul' c X := by simp [Matrix.mul_smul, Matrix.trace_smul, smul_smul]
 
-private theorem trace_mul_single (E : Matrix I I ℂ) (i j : I) :
-    (E * Matrix.single i j (1 : ℂ)).trace = E j i := by
-  rw [Matrix.trace_mul_comm]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.single, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single i]
-  · rw [Finset.sum_eq_single j]
-    · simp
-    · intro k _ hk
-      simp [Ne.symm hk]
-    · simp
-  · intro k _ hk
-    simp [Ne.symm hk]
-  · simp
-
 /-- The positive effect and fixed output density define a canonical
 completely positive map with exactly the trace-weighted preparation action. -/
 theorem fixed_preparation_exists (E τ : Matrix I I ℂ) (effect : E.PosSemidef) (state : τ.PosSemidef) :
@@ -57,24 +39,10 @@ theorem fixed_preparation_exists (E τ : Matrix I I ℂ) (effect : E.PosSemidef)
     ext ⟨out₁,in₁⟩ ⟨out₂,in₂⟩
     change ((E * Matrix.single in₁ in₂ (1 : ℂ)).trace • τ) out₁ out₂ =
       τ out₁ out₂ * E in₂ in₁
-    rw [trace_mul_single, Matrix.smul_apply, smul_eq_mul, mul_comm]
+    rw [Matrix.trace_mul_single, MulOpposite.op_one, one_smul, Matrix.smul_apply, smul_eq_mul, mul_comm]
   have cp := (MatrixMap.choi_PSD_iff_CP_map (fixedPrep E τ)).mpr
     (choi ▸ state.kronecker effect.transpose)
-  exact ⟨canonicalCPOfPhyslib _ cp, fun _ => rfl⟩
-
-/-- A positive scaled unitary conjugation is a canonical completely positive map. -/
-theorem scaled_unitary_exists (U : Matrix I I ℂ) (α : ℝ) (positive : 0 ≤ α) :
-    ∃ Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ),
-      ∀ X : Matrix I I ℂ,
-        CStarMatrix.ofMatrix.symm (Φ (CStarMatrix.ofMatrix X)) = (α : ℂ) • (U * X * Uᴴ) := by
-  let K : Unit → Matrix I I ℂ := fun _ => (Real.sqrt α : ℂ) • U
-  have h := MatrixMap.of_kraus_isCompletelyPositive K
-  refine ⟨canonicalCPOfPhyslib _ h, fun X => ?_⟩
-  change (MatrixMap.of_kraus K K) X = _
-  simp only [MatrixMap.of_kraus, LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk,
-    Fintype.sum_unique, K, Matrix.smul_mul, Matrix.conjTranspose_smul, Matrix.mul_smul, smul_smul]
-  congr 1
-  rw [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, ← pow_two, Real.sq_sqrt positive]
+  exact ⟨completelyPositiveMapOfMatrixMap _ cp, fun _ => rfl⟩
 
 end SuccessBranches
 

@@ -6,12 +6,11 @@
    utility: none
    digest: Readout of pure probes and characterization of stochastic ordered columns. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausPurity
 
 namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
-open private matrixPurity matrixPurity_pos from D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausPurity
+open PurityPolynomial (matrixPurity matrixPurity_pos)
 
 
 namespace OrderedSlots
@@ -22,7 +21,7 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 private noncomputable def packet (S : Finset I) : I → ℂ :=
   fun i => if i ∈ S then 1 else 0
 
-private noncomputable def probe (S : Finset I) : Matrix I I ℂ :=
+noncomputable def probe (S : Finset I) : Matrix I I ℂ :=
   ((S.card : ℂ)⁻¹) • Matrix.vecMulVec (packet S) (star (packet S))
 
 private theorem probe_entry (S : Finset I) (i j : I) :
@@ -134,7 +133,7 @@ open scoped BigOperators ComplexOrder
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-private noncomputable def slots (X : Matrix I I ℂ) (a b : I) : ℝ :=
+noncomputable def slots (X : Matrix I I ℂ) (a b : I) : ℝ :=
   Complex.normSq (X a b) / matrixPurity X
 
 private theorem slots_sum_eq_one {X : Matrix I I ℂ} (hne : X ≠ 0) :
@@ -143,7 +142,7 @@ private theorem slots_sum_eq_one {X : Matrix I I ℂ} (hne : X ≠ 0) :
   simp_rw [← Finset.sum_div]
   exact div_self (matrixPurity_pos hne).ne'
 
-private noncomputable def weighted (K : I → I → ℝ) (X : Matrix I I ℂ) : ℝ :=
+noncomputable def weighted (K : I → I → ℝ) (X : Matrix I I ℂ) : ℝ :=
   ∑ a, ∑ b, K a b * slots X a b
 
 private theorem slots_symmetric (X : Matrix I I ℂ) (hermitian : X.IsHermitian) (a b : I) :
@@ -191,7 +190,7 @@ theorem rows_agree_iff (K L : I → I → ℝ) :
 
 variable {O : Type*} [Fintype O] [DecidableEq O]
 
-private def probabilityColumns (K : O → I → I → ℝ) : Prop :=
+def probabilityColumns (K : O → I → I → ℝ) : Prop :=
   (∀ o a b, 0 ≤ K o a b) ∧ ∀ a b, ∑ o, K o a b = 1
 
 /-- A matrix reads every density as the same vector exactly when each diagonal
@@ -216,7 +215,7 @@ theorem constant_column_conditions (K : O → I → I → ℝ) (v : O → ℝ) :
       (fixed o X trace)
     simpa [two_mul] using pairs o a b h
 
-private def identityColumn (o : I × I) (a b : I) : ℝ :=
+def identityColumn (o : I × I) (a b : I) : ℝ :=
   if o = (a,b) then 1 else 0
 
 private theorem identity_reads (o : I × I) (X : Matrix I I ℂ) :
@@ -312,7 +311,7 @@ theorem purity_eq_trace_square (X : Matrix I I ℂ) (h : X.IsHermitian) :
     change conj (X a b) = X b a at adjoint
     rw [← adjoint, Complex.mul_conj]
 
-private theorem slots_smul (c : ℂ) (nonzero : c ≠ 0) (X : Matrix I I ℂ) (i j : I) :
+theorem slots_smul (c : ℂ) (nonzero : c ≠ 0) (X : Matrix I I ℂ) (i j : I) :
     slots (c • X) i j = slots X i j := by
   have val (a b : I) : Complex.normSq ((c • X) a b) = Complex.normSq c * Complex.normSq (X a b) := by
     exact Complex.normSq_mul c (X a b)

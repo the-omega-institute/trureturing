@@ -539,6 +539,14 @@ private def canonicalCPOfPhyslib
     rw [← flatten_intertwines] at hout
     exact map_nonneg (flattenCStar k).symm hout
 
+/-- A completely positive matrix map acts on the canonical C-star matrix spaces. -/
+def completelyPositiveMapOfMatrixMap
+    {a b : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
+    (f : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
+    (hf : PhyslibLeaf.MatrixMap.IsCompletelyPositive f) :
+    CompletelyPositiveMap (CStarMatrix a a ℂ) (CStarMatrix b b ℂ) :=
+  canonicalCPOfPhyslib f hf
+
 /-- A complete finite Kraus family gives a channel in the canonical all-amplification
 interface, with its matrix action equal to the actual Kraus sum. -/
 theorem finite_kraus_quantum_channel

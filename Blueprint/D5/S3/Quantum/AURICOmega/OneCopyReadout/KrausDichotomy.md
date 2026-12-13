@@ -4,7 +4,7 @@
 
 Finite Kraus branches for squared-entry readings
 
-**Theorem 1.1 (Uniform purity scaling gives a scaled monomial conjugation).**
+**Theorem 1.1 (Purity scaling and the exact successful diagonal readout give scaled monomial conjugation).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausDichotomy.scaled_unitary_from_uniform_purity`
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausDichotomy.fixed_st
 
 Adjust the input mixing weights by inverse success probabilities. The resulting convex family of normalized outputs has constant purity and hence consists of one density.
 
-**Theorem 1.3 (The canonical CP map has one of two actions).**
+**Theorem 1.3 (A canonical CP map with exact successful readout has one of two actions).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausDichotomy.completely_positive_readout_dichotomy`
 

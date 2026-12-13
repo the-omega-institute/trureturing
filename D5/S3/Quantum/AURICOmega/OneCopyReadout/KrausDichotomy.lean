@@ -6,17 +6,14 @@
    utility: none
    digest: Classification of finite Kraus branches by their normalized squared-entry readout. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausPurity
 import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
 
 namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
-open private columnMass image measured
-  matrixPurity matrixPurity_pos
-  slotWeight slotRatio
-  matrixPurity_smul positive_translate
-  from D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausPurity
+open KrausAction (columnMass image)
+open GramPurity (measured)
+open PurityPolynomial (matrixPurity matrixPurity_pos slotWeight slotRatio matrixPurity_smul positive_translate)
 
 namespace DiagonalRow
 
@@ -313,41 +310,52 @@ variable {I : Type*} [Fintype I]
 private noncomputable def normalized (A : Matrix I I ℂ) : Matrix I I ℂ :=
   A.trace⁻¹ • A
 
-/-- Reweight the inputs by the other's success probability to obtain the
-midpoint of the normalized outputs. The input retains unit trace and positivity. -/
-theorem normalized_midpoint
+/-- Reweight the inputs to realize any convex mixture of normalized outputs. -/
+theorem normalized_convex_mixture
     (F : Matrix I I ℂ →ₗ[ℂ] Matrix I I ℂ) (A B : Matrix I I ℂ)
     (posA : A.PosSemidef) (posB : B.PosSemidef) (trA : A.trace = 1) (trB : B.trace = 1)
-    (p q : ℝ) (hp : 0 < p) (hq : 0 < q)
+    (p q t : ℝ) (hp : 0 < p) (hq : 0 < q) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1)
     (successA : (F A).trace = p) (successB : (F B).trace = q) :
     ∃ C : Matrix I I ℂ, C.PosSemidef ∧ C.trace = 1 ∧
-      normalized (F C) = (1 / 2 : ℂ) • (normalized (F A) + normalized (F B)) := by
-  let a : ℝ := q / (p + q)
-  let b : ℝ := p / (p + q)
-  have total : 0 < p + q := add_pos hp hq
+      normalized (F C) = (t : ℂ) • normalized (F A) + ((1-t : ℝ) : ℂ) • normalized (F B) := by
+  let w : ℝ := t*q + (1-t)*p
+  let a : ℝ := t*q/w
+  let b : ℝ := (1-t)*p/w
+  have total : 0 < w := by
+    dsimp [w]
+    rcases eq_or_lt_of_le ht₀ with h | h
+    · symm at h
+      simp [h,hp]
+    · exact add_pos_of_pos_of_nonneg (mul_pos h hq) (mul_nonneg (sub_nonneg.mpr ht₁) hp.le)
   have pC : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
   have qC : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
-  have totalC : (p : ℂ) + q ≠ 0 := by exact_mod_cast total.ne'
+  have wC : (w : ℂ) ≠ 0 := by exact_mod_cast total.ne'
+  have ha : (a : ℂ) = (t : ℂ)*q/w := by
+    simp only [a,Complex.ofReal_div,Complex.ofReal_mul]
+  have hb : (b : ℂ) = (1-(t : ℂ))*p/w := by
+    simp only [b,Complex.ofReal_div,Complex.ofReal_mul,Complex.ofReal_sub,Complex.ofReal_one]
+  have hw : (w : ℂ) = (t : ℂ)*q+(1-(t : ℂ))*p := by
+    simp only [w,Complex.ofReal_add,Complex.ofReal_mul,Complex.ofReal_sub,Complex.ofReal_one]
   let C := (a : ℂ) • A + (b : ℂ) • B
-  refine ⟨C, (posA.smul (Complex.zero_le_real.mpr (div_nonneg hq.le total.le))).add
-    (posB.smul (Complex.zero_le_real.mpr (div_nonneg hp.le total.le))), ?_, ?_⟩
+  have ha₀ : 0 ≤ a := div_nonneg (mul_nonneg ht₀ hq.le) total.le
+  have hb₀ : 0 ≤ b := div_nonneg (mul_nonneg (sub_nonneg.mpr ht₁) hp.le) total.le
+  refine ⟨C, (posA.smul (Complex.zero_le_real.mpr ha₀)).add
+    (posB.smul (Complex.zero_le_real.mpr hb₀)), ?_, ?_⟩
   · simp only [C, Matrix.trace_add, Matrix.trace_smul, trA, trB, smul_eq_mul, mul_one]
     change (a : ℂ) + b = 1
-    push_cast [a, b]
-    field_simp
-    all_goals ring
+    rw [ha,hb,← add_div,← hw,div_self wC]
   · have image : F C = (a : ℂ) • F A + (b : ℂ) • F B := by simp [C]
-    have successC : (F C).trace = 2 * (p : ℂ) * q / (p + q) := by
+    have successC : (F C).trace = (p : ℂ)*q/w := by
       simp only [image, Matrix.trace_add, Matrix.trace_smul, successA, successB, smul_eq_mul]
-      push_cast [a, b]
-      field_simp
+      rw [ha,hb]
+      field_simp [wC]
       ring
     simp only [normalized, successC, successA, successB]
     conv_lhs => rw [image]
     ext i j
-    simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
-    push_cast [a, b]
-    field_simp
+    simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, Complex.ofReal_sub, Complex.ofReal_one]
+    rw [ha,hb]
+    field_simp [pC,qC,wC]
 
 end NormalizedMixture
 
@@ -393,8 +401,11 @@ theorem fixed_state_on_density_inputs
     rintro X ⟨A, posA, trA, rfl⟩ Y ⟨B, posB, trB, rfl⟩
     obtain ⟨p, hp, hp'⟩ := success A posA trA
     obtain ⟨q, hq, hq'⟩ := success B posB trB
-    obtain ⟨C, hc, ht, he⟩ := normalized_midpoint F A B posA posB trA trB p q hp hq hp' hq'
-    exact ⟨C, hc, ht, he.symm⟩
+    obtain ⟨C, hc, ht, he⟩ := normalized_convex_mixture F A B posA posB trA trB p q
+      (1/2) hp hq (by norm_num) (by norm_num) hp' hq'
+    refine ⟨C,hc,ht,?_⟩
+    rw [he, smul_add]
+    norm_num
   have same := constant_readout_subsingleton S v midpoint
     (fun X hX i => Complex.le_def.mp ((density X hX).1.diag_nonneg (i := i)) |>.2.symm)
     (fun X hX i => Complex.le_def.mp ((density X hX).1.diag_nonneg (i := i)) |>.1)
@@ -725,7 +736,7 @@ theorem readout_dichotomy (A : K → Matrix I I ℂ)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel (krausRepresentation)
 
 /-- The matrix action of a completely positive map in its canonical basis. -/
-private def canonicalAction
+def canonicalAction
     (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
     (X : Matrix I I ℂ) : Matrix I I ℂ :=
   CStarMatrix.ofMatrix.symm (Φ (CStarMatrix.ofMatrix X))

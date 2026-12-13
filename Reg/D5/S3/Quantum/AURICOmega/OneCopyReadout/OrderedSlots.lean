@@ -1,13 +1,11 @@
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
-import Batteries.Tactic.OpenPrivate
 import LeanInformationAuditInterface.Contract.Registration
 
 namespace Reg.D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
 
-open _root_.D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots (probe_probabilities)
+open _root_.D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots (probe probe_probabilities)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
-open private probe from D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
