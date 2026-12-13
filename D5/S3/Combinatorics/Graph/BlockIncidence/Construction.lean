@@ -473,30 +473,6 @@ theorem eq_index_of_mem_pair {G : SimpleGraph V} (D : BlockIncidence G)
     (via i hvi hwi) (via j hvj hwj)
   exact Sum.inr.inj (congrArg (fun p => p.val.getVert 1) he)
 
-/-- Every edge is covered by a unique block. -/
-theorem existsUnique_block_of_adj {G : SimpleGraph V} (D : BlockIncidence G) {v w : V}
-    (h : G.Adj v w) : ∃! i, v ∈ D.bag i ∧ w ∈ D.bag i := by
-  obtain ⟨i, hvi, hwi⟩ := D.cover_edge h
-  exact ⟨i, ⟨hvi, hwi⟩, fun j hj => D.eq_index_of_mem_pair h.ne hj.1 hj.2 hvi hwi⟩
-
-/-- A vertex is a cut vertex exactly when its node has degree at least two
-in the vertex–block incidence tree. -/
-theorem cut_iff_two_le_degree {G : SimpleGraph V} (D : BlockIncidence G) (v : V)
-    [Fintype ((incidenceGraph D.bag).neighborSet (.inl v))] :
-    (¬ (G.induce ({v}ᶜ : Set V)).Connected) ↔
-      2 ≤ (incidenceGraph D.bag).degree (.inl v) := by
-  change _ ↔ 1 < (incidenceGraph D.bag).degree (.inl v)
-  rw [D.cut_iff, ← card_neighborSet_eq_degree, Fintype.one_lt_card_iff]
-  constructor
-  · rintro ⟨i, j, hij, hi, hj⟩
-    exact ⟨⟨.inr i, hi⟩, ⟨.inr j, hj⟩,
-      fun h => hij (Sum.inr.inj (congrArg Subtype.val h))⟩
-  · rintro ⟨⟨i | i, hi⟩, ⟨j | j, hj⟩, hne⟩
-    · exact hi.elim
-    · exact hi.elim
-    · exact hj.elim
-    · exact ⟨i, j, fun h => hne (Subtype.ext (congrArg Sum.inr h)), hi, hj⟩
-
 end BlockIncidence
 
 end D5.S3.Combinatorics.Graph

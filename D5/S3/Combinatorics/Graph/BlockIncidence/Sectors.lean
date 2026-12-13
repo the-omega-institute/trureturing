@@ -93,14 +93,6 @@ private theorem reachable_vertex_of_mem {a : V ⊕ D.Index} {v : V} {j : D.Index
     D.reachable_bag_of_mem Reachable.rfl hvj h
   exact hj.trans he.symm
 
-private theorem bag_subset_sectorVertices {a : V ⊕ D.Index} {j : D.Index}
-    (hj : (D.deleteIncidenceEdge x i).Reachable a (.inr j)) :
-    D.bag j ⊆ D.sectorVertices x i a := by
-  intro v hv
-  by_cases h : v = x
-  · exact Set.mem_insert_iff.mpr (Or.inl h)
-  · exact Set.mem_insert_iff.mpr (Or.inr (D.reachable_vertex_of_mem hj hv (Or.inl h)))
-
 private theorem exists_cut_mem_bag (hx : InTwoBags D.bag x) (j : D.Index) :
     ∃ v, InTwoBags D.bag v ∧ v ∈ D.bag j := by
   by_contra! h
@@ -388,25 +380,6 @@ theorem outwardCore_terminal {b c : D.coreNodes} {n : ℕ}
 /-- Cut vertices in the projection, including the entry cut. -/
 def sectorCuts (x : V) (i : D.Index) (a : V ⊕ D.Index) : Set V :=
   D.sectorVertices x i a ∩ {v | InTwoBags D.bag v}
-
-/-- The outer separation uses actual induced subgraphs, with the ordered
-side selected by the endpoint from which it is reached. -/
-theorem sectorVertices_onePoint [Finite V] (hG : G.Connected)
-    (hx : InTwoBags D.bag x) (hxi : x ∈ D.bag i)
-    (a : V ⊕ D.Index) (ha : a = .inl x ∨ a = .inr i) :
-    ∃ (S : Set V) (p : OnePoint S (D.sectorVertices x i a) V),
-      (∀ v, p.left v = v.val) ∧ (∀ v, p.right v = v.val) ∧
-      p.right p.b = x ∧ G = p.graph (G.induce S) (G.induce (D.sectorVertices x i a)) ∧
-      ∀ ⦃v w⦄, v ∈ S \ D.sectorVertices x i a →
-        w ∈ D.sectorVertices x i a \ S → ¬ G.Adj v w := by
-  let q := D.edgeSeparation hG hxi ((D.cut_iff x).mpr hx)
-  rcases ha with rfl | rfl
-  · rw [D.sectorVertices_cut_eq_vertexSide]
-    exact ⟨D.blockSide x i, q.onePoint.swap, q.right_apply, q.left_apply, q.root,
-      q.graph_eq.trans (q.onePoint.swap_graph _ _).symm,
-      fun {_ _} hv hw he => q.no_cross hw hv he.symm⟩
-  · exact ⟨D.vertexSide x i, q.onePoint, q.left_apply, q.right_apply,
-      q.onePoint.root_eq.symm.trans q.root, q.graph_eq, q.no_cross⟩
 
 private def inducedSectorOnePoint {A B S : Set V} {t : V}
     (hA : A ⊆ S) (hB : B ⊆ S) (htA : t ∈ A) (htB : t ∈ B)

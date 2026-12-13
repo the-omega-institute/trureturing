@@ -308,28 +308,6 @@ private theorem two_cut_gluing_count
   rw [he, twoFlowerScore, hs]
   ring
 
-/-- With a pendant edge opposite a three-vertex flower mass, the tied
-flower value gives 30. The balanced chain of the same order has score 28. -/
-private theorem two_cut_order_six_flower_tie {V : Type*} [Finite V] {G : SimpleGraph V}
-    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r)
-    (hleaf : ∃ i, D.IsLeafAt r i) (hm : flowerMass D r = 3) :
-    (28 : ℚ) = connectedSetCount (chain 2 1 2) ∧
-      (30 : ℚ) = connectedSetCount (chain 1 1 3) ∧ 30 ≤ 3 + flowerScore D r 3 ∧
-      (3 + flowerScore D r 3 = 30 ↔ flowerScore D r 3 = 27) := by
-  classical
-  let : Finite D.Index := D.finiteIndex
-  let := Fintype.ofFinite {i // D.IsLeafAt r i}
-  have h := (induced_flower_score D hr hleaf (by norm_num : (3 : ℚ) ≤ 3)).1
-  change armAvoiding 0 (flowerMass D r) + 3 * armRooted 0 (flowerMass D r) ≤
-    flowerScore D r 3 at h
-  rw [hm] at h
-  norm_num [armAvoiding, armRooted, penalty, triangular] at h
-  have hbalanced := two_cut_chain_score (by decide : 1 ≤ 2) (by decide : 1 ≤ 2)
-  have hcycle := two_cut_chain_score (by decide : 1 ≤ 1) (by decide : 1 ≤ 3)
-  norm_num [triangular, penalty] at hbalanced hcycle
-  exact ⟨hbalanced.symm, hcycle.symm, by linarith only [h],
-    ⟨fun he => by linarith only [he], fun he => by linarith only [he]⟩⟩
-
 /-- The incidence core of a graph with two cuts has just one inner block.
 Each cut has a leaf block, and the flowers can be ordered by mass. -/
 private theorem two_cut_core {V : Type*} [Finite V] {G : SimpleGraph V}
