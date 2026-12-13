@@ -9,7 +9,20 @@ internal sealed class DilationDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The trace norm of the self-adjoint dilation counts both absolute-value blocks.",
         H("Trace norm of the self-adjoint dilation"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("trace-class-adjoint-norm"),
+                DeclarationHandle.Create("D5/S3/Quantum/Analysis/TraceClass/Dilation.traceClassAdjoint_norm"),
+                H("Taking the trace-class adjoint preserves the norm"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The trace-class adjoint is a continuous real-linear map. "
+                    + "Its norm formula applies the trace-norm equality for bounded operators. "
+                    + "The Cauchy phase-field proof applies this map inside the alias series and the "
+                    + "cell-symbol phase pair uses its pointwise action."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
             DescribeId.Create("trace-class-dilation"),
             DeclarationHandle.Create("D5/S3/Quantum/Analysis/TraceClass/Dilation.traceClass_dilation"),
             H("Trace-class membership and exact doubling"),

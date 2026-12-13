@@ -4,7 +4,19 @@
 
 The trace norm of the self-adjoint dilation counts both absolute-value blocks.
 
-**Theorem 1.1 (Trace-class membership and exact doubling).**
+**Theorem 1.1 (Taking the trace-class adjoint preserves the norm).**
+
+Lean statement: `D5/S3/Quantum/Analysis/TraceClass/Dilation.traceClassAdjoint_norm`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/TraceClass/Dilation.traceClassAdjoint_norm` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The trace-class adjoint is a continuous real-linear map. Its norm formula applies the trace-norm equality for bounded operators. The Cauchy phase-field proof applies this map inside the alias series and the cell-symbol phase pair uses its pointwise action.
+
+**Theorem 1.2 (Trace-class membership and exact doubling).**
 
 $$\forall H: \operatorname{CompleteComplexHilbertSpace}, \forall Y: \operatorname{BoundedComplexOperator}(H), \operatorname{IsTraceClass}(Y) \Rightarrow \exists hD \in \operatorname{IsTraceClass}(\operatorname{dilation}(Y)),\; \left\lVert \operatorname{dilation}(Y) \right\rVert_{1} = 2 \left\lVert Y \right\rVert_{1}.$$
 
@@ -24,6 +36,7 @@ Bandeira, Boedihardjo, and van Handel derive the spectral set symmetry for the s
 
 ## References
 
+- Truth anchor: `D5/S3/Quantum/Analysis/TraceClass/Dilation.traceClassAdjoint_norm`
 - Truth anchor: `D5/S3/Quantum/Analysis/TraceClass/Dilation.traceClass_dilation`
 - Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/CCRAbsoluteValueHS](../NullConeGravity/CCRAbsoluteValueHS.md)
 - Dependency: [D5/S3/Quantum/Analysis/TraceClass/FiniteBlocks](FiniteBlocks.md)
