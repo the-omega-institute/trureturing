@@ -23,7 +23,7 @@ theorem cubeClause_falsified (v : Nat → Bool) (cube : List (Nat × Bool)) :
     cases hb : v i <;> cases b <;> simp [Sat.Valuation.neg, hb]
 
 /-- Graph6 column-major index. Diagonals are ignored by the cycle propositions. -/
-def edgeIndex : Sym2 (Fin 8) → Nat := Sym2.lift ⟨fun a b =>
+def edgeIndex {n : ℕ} : Sym2 (Fin n) → Nat := Sym2.lift ⟨fun a b =>
   let hi := max a.val b.val
   hi * (hi - 1) / 2 + min a.val b.val, fun a b => by
     dsimp only
