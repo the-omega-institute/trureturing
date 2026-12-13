@@ -272,17 +272,6 @@ private theorem tailDetermined {a b c a' b' c' : ℂ} (hc : ‖c‖ = 1) (hc' : 
       simp
 
 omit [FiniteDimensional ℂ E] [CompleteSpace E] in
-private theorem orbit_mem_of_invariant (U : E ≃ₗᵢ[ℂ] E) (v : E)
-    (K : Submodule ℂ E) (hv : v ∈ K) (hU : Set.MapsTo U K K) : cyclicSpace U v ≤ K := by
-  apply Submodule.span_le.2
-  rintro _ ⟨n, rfl⟩
-  induction n with
-  | zero => simpa using hv
-  | succ n ih =>
-      simp only [pow_succ', Module.End.mul_apply]
-      exact hU ih
-
-omit [FiniteDimensional ℂ E] [CompleteSpace E] in
 private theorem norm_add_orth {x y : E} (h : inner ℂ x y = 0) :
     ‖x + y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
   simpa only [pow_two] using norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero x y h
@@ -303,59 +292,22 @@ private theorem terminal_columns
   let e := fun j : ℕ => (U.toLinearMap ^ j) v
   let T := monitoredStep U v
   let C := cyclicSpace U v
-  have e0 : e 0 = v := rfl
-  have es (j : ℕ) : e (j + 1) = U (e j) := by
-    simp [e, pow_succ']
-  have enorm (j : ℕ) : ‖e j‖ = 1 := by
-    induction j with
-    | zero => rwa [e0]
-    | succ j ih => rwa [es, U.norm_map]
-  have emem (j : ℕ) : e j ∈ C := Submodule.subset_span ⟨j, rfl⟩
-  have eip (i k : ℕ) : inner ℂ (e i) (e (i + k)) = inner ℂ v (e k) := by
-    induction i with
-    | zero => rw [Nat.zero_add, e0]
-    | succ i ih => rw [show i + 1 + k = (i + k) + 1 by omega, es, es, U.inner_map_map, ih]
-  have eorth (i j : ℕ) (hi : i < j) (hj : j - i < m) :
-      inner ℂ (e i) (e j) = 0 := by
-    have he := eip i (j - i)
-    rw [show i + (j - i) = j by omega] at he
-    exact he.trans (hvan _ (by omega) hj)
-  let F := Submodule.span ℂ (Set.range fun i : Fin m => e i)
-  have eF {j : ℕ} (hj : j < m) : e j ∈ F := Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩
-  have vF : v ∈ F := e0 ▸ eF (by omega : 0 < m)
-  have hFC : F ≤ C := Submodule.span_le.2 (by rintro _ ⟨i, rfl⟩; exact emem i)
-  have hon : Orthonormal ℂ (fun i : Fin m => e i) := by
-    refine ⟨fun i => enorm i, ?_⟩
-    intro i j hij
-    have hn : i.val ≠ j.val := fun h => hij (Fin.ext h)
-    rcases lt_or_gt_of_ne hn with h | h
-    · exact eorth _ _ h (by have := j.isLt; omega)
-    · exact (inner_eq_zero_symm).mp (eorth _ _ h (by have := i.isLt; omega))
-  have hFd : Module.finrank ℂ F = m := by
-    rw [finrank_span_eq_card hon.linearIndependent, Fintype.card_fin]
-  let L := Fᗮ ⊓ C
-  have hLd : Module.finrank ℂ L = 2 :=
-    Submodule.finrank_add_inf_finrank_orthogonal' hFC (by simpa only [hFd] using hd)
-  have Tapply (x : E) : T x = U x - inner ℂ v (U x) • v := by
-    change U x - (ℂ ∙ v).starProjection (U x) = _
-    simp [Submodule.starProjection_singleton, hv]
-  have Tvorth (x : E) : inner ℂ v (T x) = 0 := by
-    have hvv : inner ℂ v v = 1 := by rw [inner_self_eq_norm_sq_to_K, hv]; norm_num
-    rw [Tapply, inner_sub_right, inner_smul_right, hvv, mul_one, sub_self]
-  have hnext (n : ℕ) :
-      monitoredHistory U v (n + 1) = T (monitoredHistory U v n) := by
-    simp [monitoredHistory, T, pow_succ', mul_apply_eq_comp]
-  have hhead (n : ℕ) (hn : n < m) : monitoredHistory U v n = e n := by
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [hnext, ih (by omega), Tapply, ← es, hvan _ (by omega) hn, zero_smul, sub_zero]
+  let F := orbitHead U v m
+  let L := survivingSpace U v m
   let a := inner ℂ v (e m)
   let w := T (e (m - 1))
+  have hdim : m < Module.finrank ℂ (cyclicSpace U v) := by omega
+  obtain ⟨enorm, eorth, hFC, hFd, Tapply, Tvorth, hmw, hwL, hwnz⟩ :=
+    orbit_head_geometry U v hv m hm hdim hvan
+  have e0 : e 0 = v := rfl
+  have es (j : ℕ) : e (j + 1) = U (e j) := by simp [e, pow_succ']
+  have eF {j : ℕ} (hj : j < m) : e j ∈ F := Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩
+  have vF : v ∈ F := e0 ▸ eF (by omega : 0 < m)
+  have hLd : Module.finrank ℂ L = 2 :=
+    Submodule.finrank_add_inf_finrank_orthogonal' hFC (by simpa only [hFd] using hd)
+  have hhead := history_eq_iterate_before U v hv m hvan
   have heend : e m = U (e (m - 1)) := by rw [← es, Nat.sub_add_cancel hm]
   have hw : w = e m - a • v := by rw [show w = T (e (m - 1)) from rfl, Tapply, ← heend]
-  have hmw : monitoredHistory U v m = w := by
-    rw [← Nat.sub_add_cancel hm, hnext, hhead _ (by omega)]
   have inL {x : E} (hx : x ∈ C) (ho : ∀ j : ℕ, j < m → inner ℂ (e j) x = 0) : x ∈ L := by
     refine ⟨?_, hx⟩
     apply (Submodule.mem_orthogonal F x).2
@@ -365,45 +317,6 @@ private theorem terminal_columns
     | zero => simp
     | add y z _ _ hy hz => simp [inner_add_left, hy, hz]
     | smul b y _ hy => simp [inner_smul_left, hy]
-  have hwL : w ∈ L := by
-    refine inL (((cyclicStep U v) ⟨e (m - 1), emem _⟩).2) ?_
-    intro j hj
-    by_cases hz : j = 0
-    · rw [hz, e0]; exact Tvorth _
-    · have ho : inner ℂ (e j) v = 0 := by
-        rw [← e0]
-        exact (inner_eq_zero_symm).mp (eorth 0 j (by omega) (by omega))
-      rw [hw, inner_sub_right, inner_smul_right, eorth j m hj (by omega), ho]
-      simp
-  have hwnz : w ≠ 0 := by
-    intro hz
-    have hlast : e m ∈ F := by
-      have h := sub_eq_zero.mp (hw.symm.trans hz)
-      rw [h]
-      exact F.smul_mem _ vF
-    have hUF : Set.MapsTo U F F := by
-      intro x hx
-      induction hx using Submodule.span_induction with
-      | mem x hx =>
-        obtain ⟨i, rfl⟩ := hx
-        rw [← es]
-        rcases lt_or_eq_of_le (show i.val + 1 ≤ m by have := i.isLt; omega) with hi | hi
-        · exact eF hi
-        · rw [hi]; exact hlast
-      | zero => simp
-      | add x y _ _ hx hy => simpa using F.add_mem hx hy
-      | smul b x _ hx => simpa using F.smul_mem b hx
-    have hCF : C ≤ F := by
-      apply Submodule.span_le.2
-      rintro _ ⟨n, rfl⟩
-      change e n ∈ F
-      induction n with
-      | zero => rwa [e0]
-      | succ n ih => rw [es]; exact hUF ih
-    have hle := Submodule.finrank_mono hCF
-    change Module.finrank ℂ C ≤ Module.finrank ℂ F at hle
-    rw [show Module.finrank ℂ C = m + 2 from hd.symm, hFd] at hle
-    omega
   have haa : returnAmplitude U v m = a := by
     unfold returnAmplitude
     rw [hhead _ (by omega), ← heend]
@@ -489,8 +402,7 @@ private theorem terminal_columns
     simp only [h, inner_sub_right, inner_smul_right, ho, hfO, mul_zero, sub_self]
   have hshift {x : E} (hx : x ∈ L) {j : ℕ} (hj : j < m) (hj0 : j ≠ 0) :
       inner ℂ (e j) (U x) = 0 := by
-    rw [← Nat.sub_add_cancel (show 1 ≤ j by omega), es, U.inner_map_map]
-    exact (Submodule.mem_orthogonal F x).mp hx.1 _ (eF (by omega))
+    exact shift_inner_eq_zero U v m hx hj hj0
   have hyL : y ∈ L := by
     apply inL hyC
     intro j hj
@@ -530,7 +442,7 @@ private theorem terminal_columns
       obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp hx₂
       rw [map_smul, hUf]
       exact V.smul_mem _ (V.smul_mem _ hhV)
-    have hcV := orbit_mem_of_invariant U v V hvV hUV
+    have hcV := cyclicSpace_le_of_invariant U v V hvV hUV
     have hVd : Module.finrank ℂ V ≤ m + 1 := by
       have h := Submodule.finrank_sup_add_finrank_inf_eq F (ℂ ∙ f)
       have hfs : f ≠ 0 := by intro hh; simp [hh] at hfn
@@ -716,17 +628,7 @@ private theorem early_probe_zero {H : Type*} [NormedAddCommGroup H] [InnerProduc
     (m : ℕ) (W : H ≃ₗᵢ[ℂ] H) (z : H) (hz : ‖z‖ = 1)
     (ho : ∀ j : ℕ, 0 < j → j < m → inner ℂ z ((W.toLinearMap ^ j) z) = 0)
     (n : ℕ) (hn : 0 < n) (hlt : n < m) : returnProbability W z n = 0 := by
-  have hist (k : ℕ) (hk : k < m) : monitoredHistory W z k = (W.toLinearMap ^ k) z := by
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      have hs' : monitoredHistory W z (k + 1) = monitoredStep W z (monitoredHistory W z k) := by
-        simp [monitoredHistory, pow_succ', mul_apply_eq_comp]
-      rw [hs', ih (by omega)]
-      change W ((W.toLinearMap ^ k) z) - (ℂ ∙ z).starProjection (W ((W.toLinearMap ^ k) z)) = _
-      have he : (W.toLinearMap ^ (k + 1)) z = W ((W.toLinearMap ^ k) z) := by simp [pow_succ']
-      rw [← he]
-      simp [Submodule.starProjection_singleton, hz, ho _ (by omega) hk]
+  have hist := history_eq_iterate_before W z hz m ho
   rw [returnProbability, returnAmplitude, hist _ (by omega)]
   have e : n - 1 + 1 = n := by omega
   have he : (W.toLinearMap ^ n) z = W ((W.toLinearMap ^ (n - 1)) z) := by
@@ -785,5 +687,155 @@ theorem three_probes_determine {E' : Type*} [NormedAddCommGroup E']
     rw [ek, hnorm k, hnorm' k, ← hρ, ← hss, tail k]
 
 #print axioms three_probes_determine
+
+private abbrev Space := EuclideanSpace ℂ (Fin 3)
+private def basis : OrthonormalBasis (Fin 3) ℂ Space := EuclideanSpace.basisFun _ _
+private def r : ℂ := (Real.sqrt 3 : ℝ) / 2
+private theorem rstar : star r = r := by rw [show r = ((Real.sqrt 3 / 2 : ℝ) : ℂ) by push_cast; rfl]; exact Complex.conj_ofReal _
+private theorem rsq : r ^ 2 = 3 / 4 := by
+  have h : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  unfold r
+  have hC : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast h
+  rw [div_pow, hC]
+  norm_num
+private def columns (c : ℂ) : Fin 3 → Space :=
+  ![(1 / 2 : ℂ) • basis 0 + r • basis 1,
+    (r / 2) • basis 0 + (-1 / 4 : ℂ) • basis 1 + r • basis 2,
+    (r ^ 2 * c) • basis 0 + (-r / 2 * c) • basis 1 + (-c / 2) • basis 2]
+private theorem baseInner (i j : Fin 3) :
+    inner ℂ (basis i) (basis j) = if i = j then 1 else 0 :=
+  orthonormal_iff_ite.mp basis.orthonormal i j
+private theorem columns_orth (c : ℂ) (hc : c = 1 ∨ c = -1) : Orthonormal ℂ (columns c) := by
+  rcases hc with rfl | rfl <;>
+    apply orthonormal_iff_ite.mpr <;>
+    intro i j <;> fin_cases i <;> fin_cases j <;>
+    simp only [columns] <;>
+    simp [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
+      inner_neg_left, inner_neg_right, baseInner,
+      starRingEnd_apply, rstar, -inner_self_eq_norm_sq_to_K] <;>
+    ring_nf <;>
+    norm_num [rsq, show r ^ 3 = r * (3 / 4) by rw [pow_succ, rsq]; ring,
+      show r ^ 4 = (3 / 4 : ℂ) ^ 2 by rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, rsq]] <;> ring
+private def step (c : ℂ) (hc : c = 1 ∨ c = -1) : Space ≃ₗᵢ[ℂ] Space :=
+  basis.equiv (OrthonormalBasis.mk (columns_orth c hc) (by
+    apply (Submodule.eq_of_le_of_finrank_le le_top ?_).ge
+    rw [finrank_span_eq_card (columns_orth c hc).linearIndependent, Fintype.card_fin,
+      finrank_top, finrank_euclideanSpace, Fintype.card_fin])) (Equiv.refl _)
+private theorem step_basis (c : ℂ) (hc : c = 1 ∨ c = -1) (i : Fin 3) :
+    step c hc (basis i) = columns c i := by
+  simp [step, OrthonormalBasis.coe_mk]
+
+private theorem rne : r ≠ 0 := by
+  intro h
+  have hs := rsq
+  simp [h] at hs
+  norm_num at hs
+
+private theorem witness_cyclic (c : ℂ) (hc : c = 1 ∨ c = -1) :
+    3 = Module.finrank ℂ (cyclicSpace (step c hc) (basis 0)) := by
+  let U := step c hc
+  let C := cyclicSpace U (basis 0)
+  have h0 : basis 0 ∈ C := initial_mem _ _
+  have h1a : U (basis 0) = (1 / 2 : ℂ) • basis 0 + r • basis 1 := by
+    rw [step_basis]; rfl
+  have h1b := C.sub_mem (unitary_mem U (basis 0) h0) (C.smul_mem (1 / 2 : ℂ) h0)
+  rw [h1a, add_sub_cancel_left] at h1b
+  have h1 := C.smul_mem r⁻¹ h1b
+  rw [smul_smul, inv_mul_cancel₀ rne, one_smul] at h1
+  have h2a : U (basis 1) = (r / 2) • basis 0 + (-1 / 4 : ℂ) • basis 1 + r • basis 2 := by
+    rw [step_basis]; rfl
+  have h2b := C.sub_mem (unitary_mem U (basis 0) h1)
+    (C.add_mem (C.smul_mem (r / 2) h0) (C.smul_mem (-1 / 4 : ℂ) h1))
+  rw [h2a, add_sub_cancel_left] at h2b
+  have h2 := C.smul_mem r⁻¹ h2b
+  rw [smul_smul, inv_mul_cancel₀ rne, one_smul] at h2
+  have allBasis (i : Fin 3) : basis i ∈ C := by fin_cases i <;> assumption
+  have htop : C = ⊤ := by
+    apply top_unique
+    rw [← basis.toBasis.span_eq]
+    apply Submodule.span_le.2
+    rintro _ ⟨i, rfl⟩
+    exact allBasis i
+  change 3 = Module.finrank ℂ C
+  rw [htop, finrank_top, finrank_euclideanSpace, Fintype.card_fin]
+
+private theorem witness_amplitudes (c : ℂ) (hc : c = 1 ∨ c = -1) :
+    returnAmplitude (step c hc) (basis 0) 1 = 1 / 2 ∧
+    returnAmplitude (step c hc) (basis 0) 2 = 3 / 8 ∧
+    returnAmplitude (step c hc) (basis 0) 3 = 9 / 16 * c - 3 / 32 := by
+  let U := step c hc
+  let v := basis 0
+  let W := monitoredStep U v
+  have hv : ‖v‖ = 1 := basis.orthonormal.norm_eq_one 0
+  have stepW (x : Space) : W x = U x - inner ℂ v (U x) • v := by
+    change U x - (ℂ ∙ v).starProjection (U x) = _
+    simp [Submodule.starProjection_singleton, hv]
+  have vU0 : U v = (1 / 2 : ℂ) • v + r • basis 1 := by rw [step_basis]; rfl
+  have vU1 : U (basis 1) = (r / 2) • v + (-1 / 4 : ℂ) • basis 1 + r • basis 2 := by
+    rw [step_basis]; rfl
+  have vU2 : U (basis 2) =
+      (r ^ 2 * c) • v + (-r / 2 * c) • basis 1 + (-c / 2) • basis 2 := by
+    rw [step_basis]; rfl
+  have hnext (n : ℕ) : monitoredHistory U v (n + 1) = W (monitoredHistory U v n) := by
+    simp [monitoredHistory, W, pow_succ', mul_apply_eq_comp]
+  have h0 : monitoredHistory U v 0 = v := rfl
+  have a0 : inner ℂ v (U v) = 1 / 2 := by
+    rw [vU0]
+    simp [v, inner_add_right, inner_smul_right]
+  have a1 : inner ℂ v (U (basis 1)) = r / 2 := by
+    rw [vU1]
+    simp [v, inner_add_right, inner_smul_right]
+  have a2 : inner ℂ v (U (basis 2)) = r ^ 2 * c := by
+    rw [vU2]
+    simp [v, inner_add_right, inner_smul_right]
+  have h1 : monitoredHistory U v 1 = r • basis 1 := by
+    rw [show 1 = 0 + 1 by decide, hnext, h0, stepW, vU0]
+    rw [← vU0, a0, vU0]
+    abel
+  have a1' : inner ℂ v (U (r • basis 1)) = 3 / 8 := by
+    rw [map_smul, inner_smul_right, a1, show r * (r / 2) = r ^ 2 / 2 by ring, rsq]
+    norm_num
+  have h2 : monitoredHistory U v 2 = (-r / 4) • basis 1 + r ^ 2 • basis 2 := by
+    rw [hnext 1, h1, stepW, a1']
+    simp only [map_smul, vU1, smul_add, smul_smul]
+    have h : r * (r / 2) = 3 / 8 := by rw [show r * (r / 2) = r ^ 2 / 2 by ring, rsq]; norm_num
+    rw [h]
+    module
+  change returnAmplitude U v 1 = _ ∧ returnAmplitude U v 2 = _ ∧ returnAmplitude U v 3 = _
+  constructor
+  · change inner ℂ v (U (monitoredHistory U v 0)) = _
+    rw [h0, a0]
+  constructor
+  · change inner ℂ v (U (monitoredHistory U v 1)) = _
+    rw [h1, a1']
+  · change inner ℂ v (U (monitoredHistory U v 2)) = _
+    rw [h2, map_add, map_smul, map_smul, inner_add_right, inner_smul_right,
+      inner_smul_right, a1, a2]
+    calc
+      _ = -(r ^ 2 / 8) + (r ^ 2) ^ 2 * c := by ring
+      _ = _ := by rw [rsq]; ring
+
+/-- Two cyclic three-dimensional preparations with the same first two return probabilities
+can have different third probabilities. -/
+theorem two_probes_insufficient :
+    ∃ (U V : Space ≃ₗᵢ[ℂ] Space) (v : Space),
+      ‖v‖ = 1 ∧
+      3 = Module.finrank ℂ (cyclicSpace U v) ∧
+      3 = Module.finrank ℂ (cyclicSpace V v) ∧
+      returnProbability U v 1 = 1 / 4 ∧ returnProbability V v 1 = 1 / 4 ∧
+      returnProbability U v 2 = 9 / 64 ∧ returnProbability V v 2 = 9 / 64 ∧
+      returnProbability U v 3 = 225 / 1024 ∧ returnProbability V v 3 = 441 / 1024 := by
+  let U := step 1 (.inl rfl)
+  let V := step (-1) (.inr rfl)
+  obtain ⟨a, b, c⟩ := witness_amplitudes 1 (.inl rfl)
+  obtain ⟨a', b', c'⟩ := witness_amplitudes (-1) (.inr rfl)
+  refine ⟨U, V, basis 0, basis.orthonormal.norm_eq_one 0,
+    witness_cyclic 1 (.inl rfl), witness_cyclic (-1) (.inr rfl), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    simp only [U, V, returnProbability, a, b, c, a', b', c']
+    norm_num [← Complex.ofReal_div, ← Complex.ofReal_mul, ← Complex.ofReal_sub,
+      Complex.norm_real, Real.norm_eq_abs]
+
+#print axioms two_probes_insufficient
 
 end D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredThreeProbeTail
