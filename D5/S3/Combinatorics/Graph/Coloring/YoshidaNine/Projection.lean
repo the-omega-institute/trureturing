@@ -21,7 +21,7 @@ open YoshidaEdgeColoring YoshidaTargetRamsey YoshidaSeven.ChainWitness
 def targetEdges : Edges 7 := ![(0, 5), (1, 5), (2, 6), (3, 6), (4, 6), (5, 6)]
 
 theorem target_ne : ∀ i, (targetEdges i).1 ≠ (targetEdges i).2 := by decide
-private theorem target_distinct : Function.Injective (ChainWitness.edge targetEdges) := by decide
+private theorem target_distinct : Function.Injective (YoshidaSeven.ChainWitness.edge targetEdges) := by decide
 
 abbrev target := graph targetEdges target_ne
 
