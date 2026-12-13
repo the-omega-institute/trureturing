@@ -51,6 +51,45 @@ test -f "$worktree/Meta/lean-oom-guard/mise.toml" && \
 
 命令调用工作树的 `make lean`，先构建 `ExponentialImplicitParityPeriodThree`，再构建 `VersionBOddCountUnderdetermines`。只构建存在的模块，每次只指定一个文件。退出 0 表示完成，退出 1 表示构建失败并停止，退出 2 表示工作树目录无效。
 
+### Agent 脚本
+
+从主仓工作树执行以下命令，使用 [Agent 脚本仓库](https://github.com/the-omega-institute/trureturing-agent-scripts) 的固定发行。成功后在同一终端以 `"$TRURETURING_AGENT_SCRIPTS_ROOT/tools/scripts/agent/"` 为脚本目录。各命令的输入和示例见组件说明。指针缺失或校验失败时停止。
+
+```sh
+worktree=$(git rev-parse --show-toplevel) &&
+  test -f "$worktree/Meta/agent-scripts/mise.toml" &&
+  agent_root=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/agent-scripts" exec http:trureturing-agent-scripts -- \
+      mise where http:trureturing-agent-scripts) &&
+  test -f "$agent_root/tools/scripts/agent/openproblem/standing-check.py" &&
+  export TRURETURING_AGENT_HOST_ROOT="$worktree" TRURETURING_AGENT_SCRIPTS_ROOT="$agent_root" &&
+  python3 "$agent_root/tools/scripts/agent/openproblem/standing-check.py" --selftest
+```
+
+### 与 Lean 构建机传送单个文件
+
+先把 `worktree` 设为本地工作树的绝对路径，配置好 `nyxid`、`timeout` 或 `gtimeout`，并按已授权的构建机设置并导出 `OP_SSH_SERVICE` 和 `OP_SSH_PRINCIPAL`。在同一终端执行下面的定位命令，成功后按需选择一个方向。
+
+```sh
+test -f "$worktree/Meta/operator-transfer/mise.toml" && \
+  transfer=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/operator-transfer" exec http:trureturing-operator-transfer -- /usr/bin/which trureturing-operator-transfer)
+```
+
+上送简报。把 `brief` 设为本地源文件路径，`remote_brief` 设为构建机上的目标文件绝对路径。
+
+```sh
+"$transfer" push "$brief" "$remote_brief"
+```
+
+取回 Git 包。把 `remote_bundle` 设为构建机上源文件的绝对路径，`bundle` 设为本地目标路径。
+
+```sh
+"$transfer" pull "$remote_bundle" "$bundle"
+```
+
+成功时覆盖目标文件，输出 `PUSH_OK` 或 `PULL_OK` 和 SHA-256。遇到传输错误先核对目标文件摘要，再决定是否重传。
+
 ## 常用命令速查
 
 在仓库根目录运行；`<…>` 换成实际值。完整参数以 宿主的 `make help`、工具源码仓的命令参考 `make tools-help` 和脚本用法为准；有 make 目标就用目标（第 8.1 条），长任务用宿主后台作业（第 8.6 条）。
