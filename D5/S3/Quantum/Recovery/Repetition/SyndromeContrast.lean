@@ -65,19 +65,6 @@ The true bin is the negative sign. -/
 def chiLaw {m : ℕ} (μ : Syndrome m → ℝ) (b : Bool) : ℝ :=
   ∑ s with decide (chi s = -1) = b, μ s
 
-private theorem checks_surjective (m : ℕ) : Function.Surjective (checks (m := m)) := by
-  intro s
-  let bits : Fin (m + 1) → Bool := Fin.induction false (fun j b => b ^^ s j)
-  refine ⟨univ.filter (fun j => bits j = true), ?_⟩
-  funext j
-  have hf (i : Fin (m + 1)) :
-      decide (i ∈ univ.filter (fun j => bits j = true)) = bits i := by simp
-  simp only [checks, hf]
-  have hstep : bits j.succ = (bits j.castSucc ^^ s j) := by
-    simp only [bits, Fin.induction_succ]
-  rw [hstep]
-  cases bits j.castSucc <;> cases s j <;> rfl
-
 private theorem syndrome_fiber {m : ℕ} (E : Finset (Fin (m + 1))) :
     (univ.filter fun F => checks F = checks E) = {E, Eᶜ} := by
   ext F
@@ -90,6 +77,13 @@ private theorem word_ne_compl {m : ℕ} (E : Finset (Fin (m + 1))) :
   have h0 := Finset.ext_iff.mp h (0 : Fin (m + 1))
   simp only [mem_compl] at h0
   tauto
+
+/-- The two physical words in one syndrome together give its baseline mass. -/
+theorem baseline_at_word {m : ℕ} (θ : Fin (m + 1) → ℝ) (E : Finset (Fin (m + 1))) :
+    baseline θ (checks E) =
+      weight (fun j => Real.cos (θ j)) E + weight (fun j => Real.cos (θ j)) Eᶜ := by
+  unfold baseline
+  rw [syndrome_fiber, sum_insert (by simpa using word_ne_compl E), sum_singleton]
 
 private theorem trace_pair (a b : ℂ) (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
     let A : Matrix (Fin 2) (Fin 2) ℂ := !![a, b; b, a]
@@ -140,7 +134,8 @@ private theorem born_at_word {m : ℕ} (θ : Fin (m + 1) → ℝ)
     logicalX, a, b]
   ring
 
-private theorem chi_at_word {m : ℕ} (h : Even (m + 1)) (E : Finset (Fin (m + 1))) :
+/-- At even length the disjoint-check product equals the product of all physical signs. -/
+theorem chi_at_word {m : ℕ} (h : Even (m + 1)) (E : Finset (Fin (m + 1))) :
     chi (checks E) = (-1) ^ E.card := by
   let k := (m + 1) / 2
   have hk : k * 2 = m + 1 := by obtain ⟨l, hl⟩ := h; dsimp [k]; omega

@@ -394,5 +394,163 @@ def signRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
 end Sign
 
+
+namespace WordBaseline
+
+/-- At fixed length and angles, observe the baseline mass at one syndrome. -/
+abbrev signature :=
+  readoutSignature (Σ m : ℕ, Fin (m + 1) → ℝ) (fun p => Syndrome p.1) (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ p s => baseline p.2 s) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {m : ℕ} (θ : Fin (m + 1) → ℝ) (E : Finset (Fin (m + 1))),
+    R.readout () ⟨m, θ⟩ (checks E) =
+      weight (fun j => Real.cos (θ j)) E + weight (fun j => Real.cos (θ j)) Eᶜ
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hz := h (m := 0) (fun _ => 0) ∅
+  norm_num [rejected, realize, weight] at hz
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨⟨1, fun _ => 0⟩, checks ∅, checks {0}, ?_⟩
+  intro h
+  change baseline (fun _ => 0) (checks (m := 1) ∅) =
+    baseline (fun _ => 0) (checks (m := 1) {0}) at h
+  have hfalse : checks (m := 1) ∅ = fun _ => false := by
+    funext j
+    simp [checks]
+  rw [hfalse, baseline_zero, baseline_at_word] at h
+  have zeroWeight (E : Finset (Fin 2)) (hE : E.Nonempty) :
+      weight (fun _ => Real.cos 0) E = 0 := by
+    obtain ⟨j, hj⟩ := hE
+    unfold weight
+    exact prod_eq_zero (mem_univ j) (by simp [hj])
+  rw [zeroWeight {0} (by decide), zeroWeight ({0}ᶜ) (by decide)] at h
+  norm_num at h
+
+def evidence : Registration arena (type_of% (@baseline_at_word)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@baseline_at_word, rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
+
+def baseline_at_wordRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@baseline_at_word) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Recovery.Repetition.SyndromeContrast.baseline_at_word.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.SyndromeContrast.WordBaseline.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p s => baseline p.2 s) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Recovery.Repetition.SyndromeContrast
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms baseline_at_wordRegistration
+
+end WordBaseline
+
+namespace WordSign
+
+/-- At fixed length, observe the product of the disjoint check signs. -/
+abbrev signature := readoutSignature ℕ Syndrome (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ m s => @chi m s) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {m : ℕ} (_h : Even (m + 1)) (E : Finset (Fin (m + 1))),
+    R.readout () m (checks E) = (-1) ^ E.card
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hs := h (m := 1) (by decide) {0}
+  norm_num [rejected, realize] at hs
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨1, checks ∅, checks {0}, ?_⟩
+  intro h
+  change chi (checks (m := 1) ∅) = chi (checks (m := 1) {0}) at h
+  have he : Even (1 + 1) := by decide
+  rw [chi_at_word he, chi_at_word he] at h
+  norm_num at h
+
+def evidence : Registration arena (type_of% (@chi_at_word)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@chi_at_word, rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
+
+def chi_at_wordRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@chi_at_word) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Recovery.Repetition.SyndromeContrast.chi_at_word.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.SyndromeContrast.WordSign.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ m s => @chi m s) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Recovery.Repetition.SyndromeContrast
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms chi_at_wordRegistration
+
+end WordSign
+
 end
 end Reg.D5.S3.Quantum.Recovery.Repetition.SyndromeContrast

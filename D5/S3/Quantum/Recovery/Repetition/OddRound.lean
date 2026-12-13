@@ -140,6 +140,50 @@ theorem mixed_amplitude {n : ℕ} (θ : Fin n → ℝ) (E : Finset (Fin n)) :
   have hE : (univ.filter (· ∈ E)) = E := by ext j; simp
   rw [hE, Complex.ofReal_prod]
 
+/-- Every adjacent parity tuple has a physical representative. -/
+theorem checks_surjective (m : ℕ) : Function.Surjective (checks (m := m)) := by
+  intro s
+  let bits : Fin (m + 1) → Bool := Fin.induction false (fun j b => b ^^ s j)
+  refine ⟨univ.filter (fun j => bits j = true), ?_⟩
+  funext j
+  have hf (i : Fin (m + 1)) :
+      decide (i ∈ univ.filter (fun j => bits j = true)) = bits i := by simp
+  simp only [checks, hf]
+  have hstep : bits j.succ = (bits j.castSucc ^^ s j) := by
+    simp only [bits, Fin.induction_succ]
+  rw [hstep]
+  cases bits j.castSucc <;> cases s j <;> rfl
+
+/-- The physical sign at one site of the error word. -/
+def siteSign {n : ℕ} (E : Finset (Fin n)) (j : Fin n) : ℝ :=
+  if j ∈ E then -1 else 1
+
+/-- The product of signs at the selected endpoints. -/
+def endpointCharacter {n : ℕ} (T E : Finset (Fin n)) : ℝ :=
+  ∏ j ∈ T, siteSign E j
+
+/-- The selected sign moment of the independent product law factors over its sites. -/
+theorem weighted_character {n : ℕ} (x : Fin n → ℝ) (T : Finset (Fin n)) :
+    ∑ E : Finset (Fin n), weight x E * endpointCharacter T E = ∏ j ∈ T, x j := by
+  let f (j : Fin n) := ((1 - x j) / 2) * (if j ∈ T then -1 else 1)
+  let g (j : Fin n) := (1 + x j) / 2
+  have h := Fintype.prod_add f g
+  have hfg (j : Fin n) : f j + g j = if j ∈ T then x j else 1 := by
+    by_cases hj : j ∈ T <;> simp [f, g, hj] <;> ring
+  simp_rw [hfg] at h
+  rw [prod_ite, prod_const_one, mul_one, filter_mem_eq_inter, univ_inter] at h
+  rw [h]
+  apply sum_congr rfl
+  intro E _
+  have hchar : endpointCharacter T E =
+      ∏ j, if j ∈ T then siteSign E j else 1 := by
+    unfold endpointCharacter
+    rw [prod_ite, prod_const_one, mul_one, filter_mem_eq_inter, univ_inter]
+  rw [hchar, weight, ← prod_mul_distrib, ← prod_compl_mul_prod E, mul_comm]
+  congr 1
+  · exact prod_congr rfl fun j hj => by simp [f, siteSign, hj, sub_eq_add_neg]
+  · exact prod_congr rfl fun j hj => by simp [g, siteSign, mem_compl.mp hj]
+
 end D5.S3.Quantum.Recovery.Repetition.Round
 
 namespace D5.S3.Quantum.Recovery.Repetition.OddRound
@@ -321,7 +365,8 @@ private theorem branch_gram {r : ℕ} (θ : Fin (2 * r + 1) → ℝ) (E : Repres
   have hcomm : (branch θ E)ᴴ * branch θ E = branch θ E * (branch θ E)ᴴ := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply, branch_entry] <;> ring
+      norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+        branch_entry] <;> ring
   rw [hcomm]
   rw [show branch θ E * (branch θ E)ᴴ = branch θ E * 1 * (branch θ E)ᴴ by simp]
   rw [branch_expansion]
@@ -333,19 +378,8 @@ private theorem branch_gram {r : ℕ} (θ : Fin (2 * r + 1) → ℝ) (E : Repres
 
 private theorem weight_total {r : ℕ} (x : Fin (2 * r + 1) → ℝ) :
     ∑ E : Word r, weight x E = 1 := by
-  have h := Fintype.prod_add (fun j => (1 + -x j) / 2) (fun j => (1 + x j) / 2)
-  rw [show (fun j => (1 + -x j) / 2 + (1 + x j) / 2) = fun _ => 1 by
-    funext j; ring] at h
-  rw [prod_const_one] at h
-  rw [h]
-  apply sum_congr rfl
-  intro E _
-  unfold weight
-  rw [← prod_compl_mul_prod E (fun j => (1 + if j ∈ E then -x j else x j) / 2)]
-  rw [mul_comm]
-  congr 1
-  · exact prod_congr rfl fun j hj => by simp [hj]
-  · exact prod_congr rfl fun j hj => by simp [(mem_compl.mp hj)]
+  simpa [weight, Round.weight, Round.endpointCharacter, sub_eq_add_neg] using
+    Round.weighted_character x ∅
 
 private theorem paired_total {r : ℕ} (x : Fin (2 * r + 1) → ℝ) :
     ∑ E : Representative r, (weight x E.val + weight x E.valᶜ) = 1 := by
