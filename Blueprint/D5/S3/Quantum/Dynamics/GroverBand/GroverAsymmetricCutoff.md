@@ -21,3 +21,4 @@ For x in [-b,a], the symmetric Grover lottery remains uniquely optimal while all
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/GroverBand/GroverAsymmetricCutoff.clipping_threshold`
+- Dependency: [D5/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand](GroverRandomizedBand.md)
