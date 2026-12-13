@@ -83,16 +83,10 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
-private def traceClassStar (T : TraceClass E) : TraceClass E :=
-  TraceClass.ofOperator (star T.val) (isTraceClass_star (TraceClass.isTraceClass_coe T))
-
-@[simp] private theorem traceClassStar_norm (T : TraceClass E) :
-    ‖traceClassStar T‖ = ‖T‖ := by
-  exact D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_eq
-    (TraceClass.isTraceClass_coe T)
+open D5.S3.Quantum.Analysis.TraceClass.Dilation (traceClassAdjoint traceClassAdjoint_norm)
 
 def phasePair (z : ℂ) (T : TraceClass E) : TraceClass E :=
-  z • T + star z • traceClassStar T
+  z • T + star z • traceClassAdjoint T
 
 theorem phasePair_value (z : ℂ) (T : TraceClass E) :
     (phasePair z T).val = z • T.val + star z • star T.val := rfl
@@ -100,30 +94,24 @@ theorem phasePair_value (z : ℂ) (T : TraceClass E) :
 theorem phasePair_phase_norm_le (z w : ℂ) (T : TraceClass E) :
     ‖phasePair z T - phasePair w T‖ ≤ 2 * (‖z - w‖ * ‖T‖) := by
   have heq : phasePair z T - phasePair w T =
-      (z - w) • T + star (z - w) • traceClassStar T := by
+      (z - w) • T + star (z - w) • traceClassAdjoint T := by
     unfold phasePair
     rw [star_sub, sub_smul, sub_smul]
     abel
   rw [heq]
   exact (norm_add_le _ _).trans_eq (by
-    rw [norm_smul, norm_smul, norm_star, traceClassStar_norm, two_mul])
-
-private theorem traceClassStar_sub (S T : TraceClass E) :
-    traceClassStar (S - T) = traceClassStar S - traceClassStar T := by
-  apply Subtype.ext
-  change star (S.val - T.val) = star S.val - star T.val
-  exact star_sub _ _
+    rw [norm_smul, norm_smul, norm_star, traceClassAdjoint_norm, two_mul])
 
 theorem phasePair_difference_norm_le (z : ℂ) (hz : ‖z‖ = 1) (S T : TraceClass E) :
     ‖phasePair z S - phasePair z T‖ ≤ 2 * ‖S - T‖ := by
   have hstar : ‖star z‖ = 1 := by rw [norm_star, hz]
   have heq : phasePair z S - phasePair z T = phasePair z (S - T) := by
     unfold phasePair
-    rw [traceClassStar_sub, smul_sub, smul_sub]
+    rw [map_sub, smul_sub, smul_sub]
     abel
   rw [heq]
   exact (norm_add_le _ _).trans_eq (by
-    rw [norm_smul, norm_smul, hz, hstar, traceClassStar_norm, one_mul, two_mul])
+    rw [norm_smul, norm_smul, hz, hstar, traceClassAdjoint_norm, one_mul, two_mul])
 
 def phasedCrossingPair (ell : ℝ) (he : 0 ≤ ell) (θ : ℝ) (m : ℕ) : TraceClass (Cell ell) :=
   let z := Complex.exp (((m + 1 : ℝ) * θ : ℝ) * Complex.I)
@@ -135,8 +123,8 @@ private theorem phasedCrossingPair_norm_le (ell : ℝ) (he : 0 ≤ ell) (θ : �
   have hz : ‖z‖ = 1 := Complex.norm_exp_ofReal_mul_I _
   have hstar : ‖star z‖ = 1 := by rw [norm_star, hz]
   let T := forwardCellTrace ell he m
-  change ‖z • T + star z • traceClassStar T‖ ≤ _
-  exact (norm_add_le _ _).trans_eq (by rw [norm_smul, norm_smul, hz, hstar, traceClassStar_norm,
+  change ‖z • T + star z • traceClassAdjoint T‖ ≤ _
+  exact (norm_add_le _ _).trans_eq (by rw [norm_smul, norm_smul, hz, hstar, traceClassAdjoint_norm,
     one_mul, two_mul])
 
 def finiteCellSymbol (ell : ℝ) (he : 1 ≤ ell) (θ : ℝ) : TraceClass (Cell ell) :=

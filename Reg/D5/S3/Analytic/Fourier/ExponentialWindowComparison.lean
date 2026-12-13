@@ -89,5 +89,78 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+abbrev causalSignature : Signature :=
+  SingleDependentReadout.signature ℝ (fun _ => ℝ) (fun _ => ℝ)
+
+private def causalActual : Realization causalSignature :=
+  realize causalSignature (fun _ b t => (Ioi 0).indicator (density b) t) (fun e => nomatch e)
+
+private def causalConstant : Realization causalSignature :=
+  realize causalSignature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private theorem causal_dependence : ObservationalDependence causalSignature causalActual := by
+  intro r
+  cases r
+  refine ⟨1, 0, 1, ?_⟩
+  change (Ioi 0).indicator (density 1) 0 ≠ (Ioi 0).indicator (density 1) 1
+  simp only [indicator_of_mem (show (1 : ℝ) ∈ Ioi 0 from mem_Ioi.mpr zero_lt_one),
+    indicator_of_notMem (show (0 : ℝ) ∉ Ioi 0 from fun h => (lt_irrefl (0 : ℝ)) (mem_Ioi.mp h)), density, one_mul, neg_one_mul]
+  intro h
+  linarith [Real.exp_pos (-1)]
+
+abbrev causalArena : Arena where
+  signature := causalSignature
+  Law R := ∀ {b : ℝ}, 0 < b → MeasureTheory.Integrable (R.readout () b)
+
+private theorem constant_density_not_integrable : ¬ causalArena.Law causalConstant := by
+  intro h
+  have hc : MeasureTheory.Integrable (fun _ : ℝ => (1 : ℝ)) :=
+    h (b := 1) zero_lt_one
+  have : MeasureTheory.IsFiniteMeasure (MeasureTheory.volume : MeasureTheory.Measure ℝ) :=
+    (MeasureTheory.integrable_const_iff_isFiniteMeasure one_ne_zero).1 hc
+  exact (MeasureTheory.measure_lt_top MeasureTheory.volume (Set.univ : Set ℝ)).ne Real.volume_univ
+
+def causalFamily : Registration causalArena (type_of% @causalDensity_integrable) where
+  actual := causalActual
+  bridge := Iff.rfl
+  variation := ⟨@causalDensity_integrable, causalConstant, constant_density_not_integrable⟩
+  sensitivity := SingleDependentReadout.sensitivity
+    causalArena.Law causalActual causalConstant constant_density_not_integrable
+  dependence := causal_dependence
+
+def causalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@causalDensity_integrable) (Realization causalSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.Fourier.ExponentialWindowComparison.causalDensity_integrable.__information_unit
+  realizationName := `Reg.D5.S3.Analytic.Fourier.ExponentialWindowComparison.causalFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨causalArena⟩
+  objectArena := .source ⟨causalArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source causalArena ⟨causalFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize causalSignature (fun _ b t => (Ioi 0).indicator (density b) t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.Fourier.ExponentialWindowComparison
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
 end
 end Reg.D5.S3.Analytic.Fourier.ExponentialWindowComparison
