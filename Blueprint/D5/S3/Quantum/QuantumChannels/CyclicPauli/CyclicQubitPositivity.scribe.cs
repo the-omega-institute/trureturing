@@ -13,7 +13,7 @@ internal sealed class CyclicQubitPositivityDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("sharp-normalized-choi-floor"),
                 DeclarationHandle.Create(Owner + "sharp_normalizedChoi_floor"),
-                H("The lowest unit-norm rank-two Choi pairing"),
+                H("The lowest unit-norm rank-two pairing at nonnegative amplitude"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Compress to the orthogonal complement of the right kernel of the test matrix. " +
