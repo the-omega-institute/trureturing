@@ -9,7 +9,7 @@
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Data.Fin.VecNotation
-import D5.S3.Combinatorics.Graph.Coloring.WellHuedTutteExposure
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaMatchingRobustness
 
 /-! Ramsey chains as in Yoshida, *Target Ramsey Numbers*, Definition 1.1
 (https://arxiv.org/html/2612.02508v2#S1). -/
@@ -19,10 +19,6 @@ namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
 open SimpleGraph Set
 
 variable {U V W : Type*}
-
-/-- A graph on the host vertex set specifies the red edges. Its complement specifies blue. -/
-def colorGraph (R : SimpleGraph V) (red : Bool) : SimpleGraph V :=
-  if red then R else Rᶜ
 
 /-- The links are subgraphs of the host. Containment is by an injective graph homomorphism
 between the abstract link graphs. Only the host edge sets are required to be disjoint. -/
@@ -69,12 +65,6 @@ private theorem ordinary_mono {G : SimpleGraph U} {n p : ℕ} (hn : n ≤ p)
   rw [← colorGraph_comap] at hb
   exact ⟨b, hb.trans ⟨(Embedding.comap f (colorGraph R b)).toCopy⟩⟩
 
-/-- The union of `k` mutually vertex-disjoint edges. -/
-def matchingGraph (k : ℕ) : SimpleGraph (Fin k × Bool) where
-  Adj x y := x.1 = y.1 ∧ x.2 ≠ y.2
-  symm.symm _ _ h := ⟨h.1.symm, h.2.symm⟩
-  loopless.irrefl _ h := h.2 rfl
-
 private theorem matching_adj (k : ℕ) (i : Fin k) :
     (matchingGraph k).Adj (i, false) (i, true) := ⟨rfl, Bool.false_ne_true⟩
 
@@ -97,19 +87,6 @@ private theorem matching_edgeCount (k : ℕ) : (matchingGraph k).edgeSet.ncard =
   rw [Subgraph.verts_top, Subgraph.edgeSet_top, Set.ncard_univ, Nat.card_prod] at hc
   simp only [Nat.card_eq_fintype_card, Fintype.card_fin, Fintype.card_bool] at hc
   omega
-
-private def copyOfPairs {G : SimpleGraph V} {k : ℕ} (f : Fin k × Bool ↪ V)
-    (hf : ∀ i, G.Adj (f (i, false)) (f (i, true))) : Copy (matchingGraph k) G where
-  toHom := ⟨f, by
-    rintro ⟨i, b⟩ ⟨j, c⟩ ⟨hij, hbc⟩
-    dsimp at hij hbc
-    subst j
-    cases b <;> cases c
-    · exact (hbc rfl).elim
-    · exact hf i
-    · exact (hf i).symm
-    · exact (hbc rfl).elim⟩
-  injective' := f.injective
 
 private def matchingPrefix {i j : ℕ} (h : i ≤ j) :
     Copy (matchingGraph i) (matchingGraph j) :=
@@ -147,9 +124,6 @@ private theorem copy_top_degree {G : SimpleGraph U} {H : SimpleGraph V} [Finite 
       rintro _ ⟨a, _, _, ha, _⟩
       exact hv ⟨a, ha⟩
     simp [he]
-
-private def availableColor (R D : SimpleGraph V) (b : Bool) : SimpleGraph V :=
-  colorGraph R b \ D
 
 private theorem availableColor_exists {R D : SimpleGraph V} {x y : V}
     (hne : x ≠ y) (hd : ¬D.Adj x y) : ∃ b, (availableColor R D b).Adj x y := by
@@ -536,12 +510,6 @@ theorem sixMatching_exact :
       (by simp) (by decide)
     exact fun x => ⟨(x.1, !x.2), rfl, by cases x.2 <;> simp⟩
 
-private theorem vertices_in [Finite V] {s : Set V} {k : ℕ} (h : k ≤ s.ncard) :
-    ∃ f : Fin k ↪ V, ∀ i, f i ∈ s := by
-  let e := Finite.equivFinOfCardEq (Nat.card_coe_set_eq (s := s))
-  refine ⟨(Fin.castLEEmb h).trans (e.symm.toEmbedding.trans (Function.Embedding.subtype _)),
-    fun i => (e.symm (Fin.castLE h i)).property⟩
-
 private def pathCopy {H : SimpleGraph V} {p : ℕ} (f : Fin p ↪ V)
     (hf : ∀ i : Fin p, ∀ hi : i.val + 1 < p, H.Adj (f i) (f ⟨i.val + 1, hi⟩)) :
     Copy (pathGraph p) H where
@@ -791,22 +759,29 @@ private def sumMatchingPrefix {p k : ℕ} (hp : 2 ≤ p) :
   refine Fin.cases ?_ (fun j => sum_adj_inr.mpr (matching_adj k j)) i
   exact sum_adj_inl.mpr (pathGraph_adj.mpr (Or.inl rfl))
 
-private theorem pathThreeFourEdges_degree (u : Fin 3 ⊕ (Fin 4 × Bool)) :
-    (pathThreeFourEdges.neighborSet u).ncard ≤ 2 := by
+private theorem path_degree (p : ℕ) (i : Fin p) :
+    ((pathGraph p).neighborSet i).ncard ≤ 2 := by
+  have h := Set.ncard_le_ncard_of_injOn (fun j : Fin p => j.val)
+    (s := (pathGraph p).neighborSet i) (t := {i.val - 1, i.val + 1})
+    (fun j hj => by
+      rcases pathGraph_adj.mp hj with h | h
+      · exact Or.inr h.symm
+      · exact Or.inl (by omega)) Fin.val_injective.injOn
+  exact h.trans (by rw [Set.ncard_pair (by omega)])
+
+private theorem sumPath_degree {p k : ℕ} (u : Fin p ⊕ (Fin k × Bool)) :
+    ((pathGraph p ⊕g matchingGraph k).neighborSet u).ncard ≤ 2 := by
   rcases u with i | x
-  · have he : pathThreeFourEdges.neighborSet (.inl i) =
-        Sum.inl '' ((pathGraph 3).neighborSet i) := by
+  · have he : (pathGraph p ⊕g matchingGraph k).neighborSet (.inl i) =
+        Sum.inl '' ((pathGraph p).neighborSet i) := by
       ext x
-      cases x <;> simp [pathThreeFourEdges, SimpleGraph.sum]
+      cases x <;> simp [SimpleGraph.sum]
     rw [he, Set.ncard_image_of_injective _ Sum.inl_injective]
-    have le := Set.ncard_le_ncard (show (pathGraph 3).neighborSet i ⊆ (Set.univ : Set (Fin 3)) \ {i}
-      from fun _ h => ⟨Set.mem_univ _, ((SimpleGraph.mem_neighborSet _ _ _).mp h).ne.symm⟩)
-    rwa [Set.ncard_sdiff_singleton_of_mem (Set.mem_univ i), Set.ncard_univ,
-      Nat.card_eq_fintype_card, Fintype.card_fin] at le
-  · have he : pathThreeFourEdges.neighborSet (.inr x) =
-        Sum.inr '' ((matchingGraph 4).neighborSet x) := by
+    exact path_degree p i
+  · have he : (pathGraph p ⊕g matchingGraph k).neighborSet (.inr x) =
+        Sum.inr '' ((matchingGraph k).neighborSet x) := by
       ext y
-      cases y <;> simp [pathThreeFourEdges, SimpleGraph.sum]
+      cases y <;> simp [SimpleGraph.sum]
     rw [he, Set.ncard_image_of_injective _ Sum.inr_injective, matching_neighbors]
     simp
 
@@ -855,7 +830,7 @@ theorem pathThreeFourEdges_exact :
     let g := (Copy.ofLE _ _ le_top).comp f
     have hg : g.toSubgraph.spanningCoe ≤ colorGraph R c :=
       copy_edges_in _ (fun _ _ => f.toHom.map_adj)
-    have hd := copy_top_degree g 2 pathThreeFourEdges_degree
+    have hd := copy_top_degree g 2 sumPath_degree
     obtain ⟨b, m, _⟩ := matching_of_available R g.toSubgraph.spanningCoe (s := Set.univ) (b := 3)
       hd (fun _ _ h => available_edge_of_noTriangle (fun _ _ _ => triangleFree_image g
         (fun _ _ _ => pathThreeFourEdges_noTriangle)) h)
@@ -873,270 +848,114 @@ theorem pathThreeFourEdges_exact :
       (sum_path_nonisolated (by decide)) ⟨sumMatchingPrefix (by decide)⟩
       (by simp) (by decide)
 
-private theorem copy_of_matching [Finite V] {H : SimpleGraph V} {M : H.Subgraph}
-    (hm : M.IsMatching) {k : ℕ} (hk : k ≤ M.edgeSet.ncard) :
-    matchingGraph k ⊑ H := by
-  classical
-  obtain ⟨e, he⟩ := vertices_in hk
-  have ends (i : Fin k) : ∃ x y, M.Adj x y ∧ s(x, y) = e i := by
-    have hi := he i
-    generalize e i = edge at hi ⊢
-    obtain ⟨x, y⟩ := edge
-    exact ⟨x, y, hi, rfl⟩
-  choose x y hadj hedge using ends
-  let f : Fin k × Bool ↪ V := ⟨fun p => cond p.2 (y p.1) (x p.1), by
-    rintro ⟨i, b⟩ ⟨j, c⟩ h
-    have hmatch {u v p q : V} (ha : M.Adj u v) (hb : M.Adj p q) (hup : u = p) :
-        s(u, v) = s(p, q) := by
-      subst p
-      rw [hm.eq_of_adj_left ha hb]
-    have hij : i = j := by
-      apply e.injective
-      rw [← hedge i, ← hedge j]
-      cases b <;> cases c
-      · exact hmatch (hadj i) (hadj j) h
-      · exact (hmatch (hadj i) (hadj j).symm h).trans Sym2.eq_swap
-      · exact Sym2.eq_swap.trans (hmatch (hadj i).symm (hadj j) h)
-      · exact Sym2.eq_swap.trans ((hmatch (hadj i).symm (hadj j).symm h).trans Sym2.eq_swap)
-    subst j
-    cases b <;> cases c
-    · rfl
-    · exact ((hadj i).ne h).elim
-    · exact ((hadj i).ne h.symm).elim
-    · rfl⟩
-  exact ⟨copyOfPairs f (fun i => (hadj i).adj_sub)⟩
+private theorem pathFour_of_edges {H : SimpleGraph V} {s : Set V} {a b c d : V}
+    (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s) (hd : d ∈ s)
+    (hac : a ≠ c) (had : a ≠ d) (hbd : b ≠ d)
+    (hab : H.Adj a b) (hbc : H.Adj b c) (hcd : H.Adj c d) :
+    ∃ f : Copy (pathGraph 4) H, ∀ i, f i ∈ s := by
+  let e : Fin 4 ↪ V :=
+    ⟨![a, b, c, d], by
+      intro i j h
+      fin_cases i <;> fin_cases j <;>
+        first
+        | rfl
+        | exact (hab.ne h).elim | exact (hab.ne h.symm).elim
+        | exact (hbc.ne h).elim | exact (hbc.ne h.symm).elim
+        | exact (hcd.ne h).elim | exact (hcd.ne h.symm).elim
+        | exact (hac h).elim | exact (hac h.symm).elim
+        | exact (had h).elim | exact (had h.symm).elim
+        | exact (hbd h).elim | exact (hbd h.symm).elim⟩
+  refine ⟨pathCopy e (fun i hi => ?_), fun i => ?_⟩
+  · fin_cases i
+    · exact hab
+    · exact hbc
+    · exact hcd
+    · exact (by decide : ¬ (3 + 1 < 4)) hi |>.elim
+  · fin_cases i
+    · exact ha
+    · exact hb
+    · exact hc
+    · exact hd
 
-private theorem tight_if_no_matching [Fintype V] (H : SimpleGraph V) {k : ℕ}
-    (h : ¬ matchingGraph k ⊑ H) :
-    ∃ A : Set V, A.ncard + Fintype.card V + 2 ≤
-      (((⊤ : H.Subgraph).deleteVerts A).coe.oddComponents.ncard + 2 * k) := by
-  classical
-  let := Fintype.ofFinite H.Subgraph
-  let S : Finset H.Subgraph := Finset.univ.filter Subgraph.IsMatching
-  have hS : S.Nonempty := ⟨⊥, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [Subgraph.IsMatching]⟩⟩
-  obtain ⟨M, hM, hmax⟩ := Finset.exists_max_image S (fun M => M.edgeSet.ncard) hS
-  have hm := (Finset.mem_filter.mp hM).2
-  have hk : M.edgeSet.ncard < k := Nat.lt_of_not_ge (fun hk => h (copy_of_matching hm hk))
-  obtain ⟨A, hA⟩ := WellHuedTutteExposure.exists_tight_odd_components H M hm rfl
-    (fun N hN => hmax N (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hN⟩))
-  exact ⟨A, by omega⟩
+private theorem otherColor_of_ne (R : SimpleGraph V) (b : Bool) {x y : V}
+    (hxy : x ≠ y) (h : ¬(colorGraph R b).Adj x y) : (colorGraph R (!b)).Adj x y := by
+  cases b
+  · exact Classical.byContradiction fun hr => h ⟨hxy, hr⟩
+  · exact ⟨hxy, h⟩
 
-private abbrev afterDelete (H : SimpleGraph V) (A : Set V) := (⊤ : H.Subgraph).deleteVerts A
+private theorem monoPathFour [Finite V] (R : SimpleGraph V) {s : Set V} (hs : 5 ≤ s.ncard) :
+    ∃ b, ∃ f : Copy (pathGraph 4) (colorGraph R b), ∀ i, f i ∈ s := by
+  obtain ⟨b, f, hf⟩ := monoPathThree R (by omega : 3 ≤ s.ncard)
+  by_cases hmono : ∃ g : Copy (pathGraph 4) (colorGraph R b), ∀ i, g i ∈ s
+  · exact ⟨b, hmono⟩
+  let a := f 0
+  let c := f 2
+  have hab : (colorGraph R b).Adj a (f 1) := f.toHom.map_adj (pathGraph_adj.mpr (Or.inl rfl))
+  have hbc : (colorGraph R b).Adj (f 1) c := f.toHom.map_adj (pathGraph_adj.mpr (Or.inl rfl))
+  have hac : a ≠ c := fun h => (by decide : (0 : Fin 3) ≠ 2) (f.injective h)
+  have hrange : Set.range f ⊆ s := by rintro _ ⟨i, rfl⟩; exact hf i
+  have hcard : (Set.range f).ncard = 3 := by
+    rw [Set.ncard_range_of_injective (show Function.Injective (fun i => f i) from f.injective)]
+    simp
+  have hdiff := Set.ncard_sdiff_add_ncard_of_subset hrange
+  obtain ⟨g, hg⟩ := vertices_in (show 2 ≤ (s \ Set.range f).ncard by omega)
+  let d := g 0
+  let e := g 1
+  have hde : d ≠ e := fun h => (by decide : (0 : Fin 2) ≠ 1) (g.injective h)
+  have hnot (x : V) (hx : x ∈ s \ Set.range f) (i : Fin 3) : x ≠ f i :=
+    fun h => hx.2 ⟨i, h.symm⟩
+  have hleft (x : V) (hx : x ∈ s \ Set.range f) : (colorGraph R (!b)).Adj a x := by
+    apply otherColor_of_ne R b (hnot x hx 0).symm
+    intro hax
+    exact hmono (pathFour_of_edges hx.1 (hf 0) (hf 1) (hf 2)
+      (hnot x hx 1) (hnot x hx 2) hac hax.symm hab hbc)
+  have hright (x : V) (hx : x ∈ s \ Set.range f) : (colorGraph R (!b)).Adj c x := by
+    apply otherColor_of_ne R b (hnot x hx 2).symm
+    intro hcx
+    exact hmono (pathFour_of_edges (hf 0) (hf 1) (hf 2) hx.1
+      hac (hnot x hx 0).symm (hnot x hx 1).symm hab hbc hcx)
+  exact ⟨!b, pathFour_of_edges (hf 0) (hg 0).1 (hf 2) (hg 1).1
+    hac (hnot e (hg 1) 0).symm hde (hleft d (hg 0)) (hright d (hg 0)).symm (hright e (hg 1))⟩
 
-private theorem afterDelete_verts (H : SimpleGraph V) (A : Set V) :
-    (afterDelete H A).verts = Aᶜ := by
-  ext x
-  exact and_iff_right (Set.mem_univ x)
+/-- A path on four vertices and three disjoint edges, with no edges between components. -/
+def pathFourThreeEdges : SimpleGraph (Fin 4 ⊕ (Fin 3 × Bool)) :=
+  pathGraph 4 ⊕g matchingGraph 3
 
-private theorem afterDelete_ncard [Fintype V] (H : SimpleGraph V) (A : Set V) :
-    Nat.card (afterDelete H A).verts + A.ncard = Fintype.card V := by
-  rw [Nat.card_coe_set_eq, afterDelete_verts, add_comm, Set.ncard_add_ncard_compl,
-    Nat.card_eq_fintype_card]
+private theorem pathFourThreeEdges_matching : matchingGraph 5 ⊑ pathFourThreeEdges := by
+  let e : Fin 5 × Bool ↪ Fin 4 ⊕ (Fin 3 × Bool) :=
+    ⟨fun i => if h : i.1.val < 2 then .inl ⟨2 * i.1.val + i.2.toNat, by
+        have := Bool.toNat_le i.2
+        omega⟩ else .inr (⟨i.1.val - 2, by have := i.1.isLt; omega⟩, i.2), by
+      rintro ⟨i, b⟩ ⟨j, c⟩ he
+      fin_cases i <;> fin_cases j <;> cases b <;> cases c <;> simp_all⟩
+  exact ⟨copyOfPairs e (fun i => by
+    fin_cases i <;>
+      first | exact sum_adj_inl.mpr (pathGraph_adj.mpr (Or.inl rfl)) |
+        exact sum_adj_inr.mpr ⟨rfl, Bool.false_ne_true⟩)⟩
 
-private theorem afterDelete_adj {H : SimpleGraph V} {A : Set V} {x y : (afterDelete H A).verts}
-    (h : H.Adj x.val y.val) : (afterDelete H A).coe.Adj x y := by
-  rw [Subgraph.coe_adj, Subgraph.deleteVerts_adj]
-  exact ⟨Set.mem_univ _, x.2.2, Set.mem_univ _, y.2.2, h⟩
-
-private theorem components_count_le [Finite V] (H : SimpleGraph V) (c : H.ConnectedComponent) :
-    H.oddComponents.ncard ≤ c.suppᶜ.ncard + 1 := by
-  classical
-  let f : H.ConnectedComponent → V := fun C => C.nonempty_supp.choose
-  have hf (C : H.ConnectedComponent) : H.connectedComponentMk (f C) = C :=
-    C.nonempty_supp.choose_spec
-  have hinj : Function.Injective f := by
-    intro C C' e
-    rw [← hf C, e, hf]
-  have hcard := Set.ncard_le_ncard_of_injOn f
-    (s := H.oddComponents \ {c}) (t := c.suppᶜ)
-    (fun C hC hc => hC.2 ((hf C).symm.trans hc)) hinj.injOn
-  exact (Set.ncard_le_ncard_sdiff_add_ncard H.oddComponents {c}).trans (by simpa using hcard)
-
-private theorem components_count_le_vertices [Finite V] (H : SimpleGraph V) :
-    H.oddComponents.ncard ≤ Nat.card V := by
-  classical
-  let f : H.oddComponents → V := fun C => C.val.nonempty_supp.choose
-  rw [← Nat.card_coe_set_eq]
-  apply Nat.card_le_card_of_injective f
-  intro C C' he
-  apply Subtype.ext
-  have h₁ : H.connectedComponentMk (f C) = C.val := C.val.nonempty_supp.choose_spec
-  have h₂ : H.connectedComponentMk (f C') = C'.val := C'.val.nonempty_supp.choose_spec
-  rw [← h₁, he, h₂]
-
-private theorem components_count_mul [Finite V] (H : SimpleGraph V) {m : ℕ}
-    (hsize : ∀ c : H.ConnectedComponent, m ≤ c.supp.ncard) :
-    H.oddComponents.ncard * m ≤ Nat.card V := by
-  classical
-  choose f hf using fun c : H.oddComponents => vertices_in (hsize c.val)
-  rw [← Nat.card_coe_set_eq, ← Nat.card_fin (n := m), ← Nat.card_prod]
-  apply Nat.card_le_card_of_injective (fun p : H.oddComponents × Fin m => f p.1 p.2)
-  rintro ⟨c, i⟩ ⟨d, j⟩ e
-  change f c i = f d j at e
-  have hc : c = d := Subtype.ext (c.val.eq_of_common_vertex (hf c i) (e ▸ hf d j))
-  subst d
-  exact Prod.ext rfl ((f c).injective e)
-
-private theorem neighbor_delete_card [Finite V] (H : SimpleGraph V) (A : Set V)
-    (x : (afterDelete H A).verts) :
-    (H.neighborSet x.val).ncard ≤ ((afterDelete H A).coe.neighborSet x).ncard + A.ncard := by
-  have h := Set.ncard_le_ncard_sdiff_add_ncard (H.neighborSet x.val) A
-  have he : (H.neighborSet x.val) \ A =
-      Subtype.val '' ((afterDelete H A).coe.neighborSet x) := by
-    ext y
-    constructor
-    · intro hy
-      exact ⟨⟨y, by simpa [afterDelete_verts] using hy.2⟩, afterDelete_adj hy.1, rfl⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨(afterDelete H A).adj_sub hy, by simpa [afterDelete_verts] using y.2⟩
-  rwa [he, Set.ncard_image_of_injective _ Subtype.val_injective] at h
-
-private theorem fiveMatching_of_minDegree [Fintype V] (H : SimpleGraph V)
-    (hn : 10 ≤ Fintype.card V) (hd : ∀ x, 5 ≤ (H.neighborSet x).ncard) :
-    matchingGraph 5 ⊑ H := by
-  classical
-  by_contra h
-  obtain ⟨A, hA⟩ := tight_if_no_matching H h
-  let G := (afterDelete H A).coe
-  have hnA := afterDelete_ncard H A
-  have hq := components_count_le_vertices G
-  change A.ncard + Fintype.card V + 2 ≤ G.oddComponents.ncard + 2 * 5 at hA
-  have hs : A.ncard ≤ 4 := by omega
-  have hsize (c : G.ConnectedComponent) : 6 - A.ncard ≤ c.supp.ncard := by
-    obtain ⟨x, hx⟩ := c.nonempty_supp
-    have hsd : insert x (G.neighborSet x) ⊆ c.supp := by
-      intro y hy
-      rcases hy with rfl | hy
-      · exact hx
-      · exact (c.mem_supp_congr_adj (show G.Adj x y from hy)).mp hx
-    have hle := Set.ncard_le_ncard hsd
-    rw [Set.ncard_insert_of_notMem (by simp)] at hle
-    have hh := neighbor_delete_card H A x
-    change (H.neighborSet x.val).ncard ≤ (G.neighborSet x).ncard + A.ncard at hh
-    have hh' := hd x.val
-    omega
-  have hmul := components_count_mul G hsize
-  have hcases : A.ncard = 0 ∨ A.ncard = 1 ∨ A.ncard = 2 ∨ A.ncard = 3 ∨ A.ncard = 4 := by omega
-  rcases hcases with hsa | hsa | hsa | hsa | hsa <;>
-    simp only [hsa, Nat.reduceSub] at hmul <;> omega
-
-private theorem matchingAcross [Finite V] (H : SimpleGraph V) {k : ℕ} {s t : Set V}
-    (hst : Disjoint s t) (hs : k ≤ s.ncard)
-    (h : ∀ x ∈ s, k ≤ (t ∩ H.neighborSet x).ncard) :
-    matchingGraph k ⊑ H := by
-  obtain ⟨e, he⟩ := vertices_in hs
-  have aux : ∀ (j : ℕ) (hj : j ≤ k),
-      ∃ f : Fin j ↪ V, (∀ i, f i ∈ t) ∧
-        ∀ i : Fin j, H.Adj (e (Fin.castLE hj i)) (f i) := by
-    intro j
-    induction j with
-    | zero => exact fun _ => ⟨⟨Fin.elim0, fun i => i.elim0⟩, fun i => i.elim0, fun i => i.elim0⟩
-    | succ j ih =>
-      intro hj
-      obtain ⟨f, hft, hfa⟩ := ih (Nat.le_of_succ_le hj)
-      let x := e (Fin.castLE hj (Fin.last j))
-      have hx := h x (he _)
-      have hcard : (Set.range f).ncard = j := by rw [Set.ncard_range_of_injective f.injective]; simp
-      have hn : ¬ t ∩ H.neighborSet x ⊆ Set.range f := fun hsub => by
-        have hle := Set.ncard_le_ncard hsub
-        omega
-      obtain ⟨y, hy, hyf⟩ := Set.not_subset.mp hn
-      let g : Fin (j + 1) ↪ V := ⟨Fin.lastCases y f, by
-        intro i l
-        refine Fin.lastCases ?_ (fun i => ?_) i <;> refine Fin.lastCases ?_ (fun l => ?_) l
-        · exact fun _ => rfl
-        · simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
-          exact fun h => (hyf ⟨l, h.symm⟩).elim
-        · simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
-          exact fun h => (hyf ⟨i, h⟩).elim
-        · simp only [Fin.lastCases_castSucc]
-          exact fun h => congrArg Fin.castSucc (f.injective h)⟩
-      refine ⟨g, fun i => ?_, fun i => ?_⟩
-      · refine Fin.lastCases ?_ (fun i => ?_) i
-        · change Fin.lastCases y f (Fin.last j) ∈ t
-          rw [Fin.lastCases_last]
-          exact hy.1
-        · change Fin.lastCases y f i.castSucc ∈ t
-          rw [Fin.lastCases_castSucc]
-          exact hft i
-      · refine Fin.lastCases ?_ (fun i => ?_) i
-        · change H.Adj x (Fin.lastCases y f (Fin.last j))
-          rw [Fin.lastCases_last]
-          exact hy.2
-        · change H.Adj (e (Fin.castLE (Nat.le_of_succ_le hj) i)) (Fin.lastCases y f i.castSucc)
-          rw [Fin.lastCases_castSucc]
-          exact hfa i
-  obtain ⟨f, hf, hfa⟩ := aux k le_rfl
-  let g : Fin k × Bool ↪ V := ⟨fun p => cond p.2 (f p.1) (e p.1), by
-    rintro ⟨i, b⟩ ⟨j, c⟩ h
-    cases b <;> cases c
-    · exact Prod.ext (e.injective h) rfl
-    · exact (Set.disjoint_left.mp hst (he i) ((show e i = f j from h) ▸ hf j)).elim
-    · exact (Set.disjoint_left.mp hst (he j) ((show f i = e j from h) ▸ hf i)).elim
-    · exact Prod.ext (f.injective h) rfl⟩
-  exact ⟨copyOfPairs g (fun i => hfa i)⟩
-
-private theorem fiveMatching_after_degree_two (R D : SimpleGraph (Fin 14))
-    (hD : ∀ v, (D.neighborSet v).ncard ≤ 2) :
-    ∃ b, matchingGraph 5 ⊑ availableColor R D b := by
-  classical
-  by_cases hr : matchingGraph 5 ⊑ availableColor R D true
-  · exact ⟨true, hr⟩
-  let H := availableColor R D true
-  obtain ⟨A, hA⟩ := tight_if_no_matching H hr
-  let S := (afterDelete H A).verts
-  let G := (afterDelete H A).coe
-  let B := (availableColor R D false).induce S
-  have hn : Nat.card S + A.ncard = 14 := by
-    have h := afterDelete_ncard H A
-    rw [Fintype.card_fin] at h
-    exact h
-  have hq : G.oddComponents.ncard ≤ Nat.card S := components_count_le_vertices G
-  change A.ncard + Fintype.card (Fin 14) + 2 ≤ G.oddComponents.ncard + 2 * 5 at hA
-  rw [Fintype.card_fin] at hA
-  have hs : A.ncard ≤ 4 := by omega
-  have hR (x y : S) (hne : G.connectedComponentMk x ≠ G.connectedComponentMk y)
-      (hd : ¬D.Adj x.val y.val) : ¬R.Adj x.val y.val :=
-    fun h => hne (ConnectedComponent.connectedComponentMk_eq_of_adj (afterDelete_adj ⟨h, hd⟩))
-  have away (x : S) (t : Set S)
-      (ht : ∀ y ∈ t, G.connectedComponentMk x ≠ G.connectedComponentMk y) :
-      t.ncard ≤ (t ∩ B.neighborSet x).ncard + 2 := by
-    let D' := D.induce S
-    have he : (D'.neighborSet x).ncard ≤ 2 := by
-      have hsub : Subtype.val '' D'.neighborSet x ⊆ D.neighborSet x.val := by
-        rintro _ ⟨y, hy, rfl⟩
-        exact hy
-      have hle := Set.ncard_le_ncard hsub
-      rw [Set.ncard_image_of_injective _ Subtype.val_injective] at hle
-      exact hle.trans (hD _)
-    have hsub : t \ D'.neighborSet x ⊆ t ∩ B.neighborSet x := by
-      rintro y ⟨hy, hd⟩
-      have hne : x ≠ y := fun h => ht y hy (congrArg G.connectedComponentMk h)
-      exact ⟨hy, ⟨fun h => hne (Subtype.ext h), hR x y (ht y hy) hd⟩, hd⟩
-    exact (Set.ncard_le_ncard_sdiff_add_ncard t (D'.neighborSet x)).trans
-      (Nat.add_le_add (Set.ncard_le_ncard hsub) he)
-  by_cases hbig : ∃ c : G.ConnectedComponent, Nat.card S < c.supp.ncard + 7
-  · obtain ⟨c, hc⟩ := hbig
-    have hcount := components_count_le G c
-    have hpart : c.supp.ncard + c.suppᶜ.ncard = Nat.card S := Set.ncard_add_ncard_compl _
-    have hc7 : 7 ≤ c.supp.ncard := by omega
-    have ho5 : 5 ≤ c.suppᶜ.ncard := by omega
-    have hb := matchingAcross B (show Disjoint c.suppᶜ c.supp from disjoint_compl_left) ho5 (fun x hx => ?_)
-    · exact ⟨false, hb.trans ⟨Copy.induce _ _⟩⟩
-    · have h := away x c.supp (fun y hy e => hx (by simpa only [ConnectedComponent.mem_supp_iff,
-        e] using hy))
-      omega
-  · have hd (x : S) : 5 ≤ (B.neighborSet x).ncard := by
-      let c := G.connectedComponentMk x
-      have ht : ∀ y ∈ c.suppᶜ, G.connectedComponentMk x ≠ G.connectedComponentMk y :=
-        fun y hy e => hy e.symm
-      have ha := away x c.suppᶜ ht
-      have he := Set.ncard_le_ncard (Set.inter_subset_right (s := c.suppᶜ) (t := B.neighborSet x))
-      have hp : c.supp.ncard + c.suppᶜ.ncard = Nat.card S := Set.ncard_add_ncard_compl _
-      have hc : c.supp.ncard + 7 ≤ Nat.card S := Nat.le_of_not_gt (fun h => hbig ⟨c, h⟩)
-      omega
-    let := Fintype.ofFinite S
-    have hb := fiveMatching_of_minDegree B (by rw [← Nat.card_eq_fintype_card]; omega) hd
-    exact ⟨false, hb.trans ⟨Copy.induce _ _⟩⟩
+/-- The ordinary and target Ramsey numbers of a four-vertex path and three edges are both fourteen. -/
+theorem pathFourThreeEdges_exact :
+    IsLeast {n | 0 < n ∧ OrdinaryForces pathFourThreeEdges n} 14 ∧
+    IsLeast {n | 0 < n ∧ TargetForces pathFourThreeEdges n} 14 := by
+  apply exact_of_bounds (by decide)
+  · intro R
+    obtain ⟨c, f, _⟩ := monoWithMatching (p := 5) R (fun _ => monoPathFour R)
+      (by simp) 3 Set.univ (by simp)
+    let g := (Copy.ofLE _ _ le_top).comp f
+    have hg : g.toSubgraph.spanningCoe ≤ colorGraph R c :=
+      copy_edges_in _ (fun _ _ => f.toHom.map_adj)
+    have hd := copy_top_degree g 2 sumPath_degree
+    obtain ⟨b, ⟨m⟩⟩ := fiveMatching_after_degree_two R g.toSubgraph.spanningCoe hd
+    obtain ⟨m', hm'⟩ := copy_into_top m
+    refine chain_of_matchings_then_target (k := 5) g ?_ ⟨c, hg⟩ pathFourThreeEdges_matching ?_
+    · change ((pathGraph 4) ⊕g (matchingGraph 3)).edgeSet.ncard = 6
+      rw [sum_edgeCount, path_edgeCount, matching_edgeCount]
+    · apply matchingLinks_push m' ⟨b, hm'⟩
+      apply matchingLinks_of_degree R (by decide) (d := 3) (by decide) (by decide)
+      intro v
+      exact (Set.ncard_union_le _ _).trans
+        (Nat.add_le_add (hd v) (copy_top_degree m' 1 (fun x => by rw [matching_neighbors]; simp) v))
+  · exact split_lower (G := pathFourThreeEdges) (k := 5) (a := 9)
+      (sum_path_nonisolated (by decide)) pathFourThreeEdges_matching (by simp) (by decide)
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
