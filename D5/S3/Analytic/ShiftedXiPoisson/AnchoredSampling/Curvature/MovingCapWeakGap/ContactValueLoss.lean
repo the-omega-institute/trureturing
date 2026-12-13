@@ -109,8 +109,8 @@ private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   norm_num at hR
   constructor <;> linarith only [hR,h.1,h.2]
 
-/-- The quadratic cost of the weighted projection onto the upper-depth feasible half-space. -/
-theorem weighted_projection_cost {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (s : ℝ × ℝ) :
+/-- The quadratic cost of the explicit weighted correction. For geometric projection take nonnegative weights with positive sum. -/
+theorem weighted_projection_cost (a b : ℝ) (s : ℝ × ℝ) :
     let d := max 0 (s.1-s.2)
     let P := s+(-b*d/(a+b),a*d/(a+b))
     let R (z : ℝ × ℝ) := a*z.1^2+b*z.2^2
@@ -119,30 +119,40 @@ theorem weighted_projection_cost {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (s : ℝ 
   have h : P-s = (-b*d/(a+b),a*d/(a+b)) := add_sub_cancel_left _ _
   rw [h]
   dsimp [R]
-  field_simp [(add_pos ha hb).ne']
-  ring
+  by_cases hDen : a+b = 0
+  · simp [hDen]
+  · field_simp [hDen]
+    ring
 
-theorem weighted_projection_excess {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    {s x : ℝ × ℝ} (hx : x.1 ≤ x.2) :
-    let d := max 0 (s.1 - s.2)
-    let P := s + (-b*d/(a+b), a*d/(a+b))
-    let F (z : ℝ × ℝ) := a*z.1^2 + b*z.2^2
-    F (P-s) + F (x-P) ≤ F (x-s) := by
+private theorem weighted_projection_expansion (a b : ℝ) (s x : ℝ × ℝ) :
+    let d := max 0 (s.1-s.2)
+    let P := s+(-b*d/(a+b),a*d/(a+b))
+    let F (z : ℝ × ℝ) := a*z.1^2+b*z.2^2
+    F (x-s) = F (P-s) + F (x-P) + 2*a*b*d/(a+b)*(x.2-x.1) := by
   intro d P F
   rcases le_or_gt s.1 s.2 with hs | hs
   · have hd : d = 0 := max_eq_left (sub_nonpos.mpr hs)
     have hP : P = s := by simp [P, hd]
-    simp [hP, F]
+    simp [hP, F, hd]
   · have hd : d = s.1-s.2 := max_eq_right (sub_nonneg.mpr hs.le)
-    have hDen : 0 < a+b := add_pos ha hb
-    have hCross : F (x-s) = F (P-s) + F (x-P) + 2*a*b*d/(a+b)*(x.2-x.1) := by
-      dsimp [F,P]
+    by_cases hDen : a+b = 0
+    · have hP : P = s := by simp [P, hDen]
+      simp [hP, F, hDen]
+    · dsimp [F,P]
       rw [hd]
-      field_simp [hDen.ne']
+      field_simp [hDen]
       ring
-    rw [hCross]
-    exact le_add_of_nonneg_right (mul_nonneg (by positivity : 0 ≤ 2*a*b*d/(a+b))
-      (sub_nonneg.mpr hx))
+
+/-- The weighted quadratic excess dominates the squared distance to the projection. -/
+theorem weighted_projection_excess {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {s x : ℝ × ℝ} (hx : x.1 ≤ x.2) :
+    let d := max 0 (s.1-s.2)
+    let P := s+(-b*d/(a+b),a*d/(a+b))
+    let F (z : ℝ × ℝ) := a*z.1^2+b*z.2^2
+    F (P-s) + F (x-P) ≤ F (x-s) := by
+  intro d P F
+  have h : F (x-s) = F (P-s) + F (x-P) + 2*a*b*d/(a+b)*(x.2-x.1) := weighted_projection_expansion a b s x
+  rw [h]
+  exact le_add_of_nonneg_right (mul_nonneg (by positivity : 0 ≤ 2*a*b*d/(a+b)) (sub_nonneg.mpr hx))
 
 set_option maxHeartbeats 1000000 in
 theorem attained_stationary_profile_comparison {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
@@ -155,7 +165,7 @@ theorem attained_stationary_profile_comparison {rho k : ℝ} (hRoot : anchorRadi
     let F (p x : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,x)
     let A := 5 * anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
-    ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+    ∀ ε > 0, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
       ∀ y ∈ cappedUnitDirections, H p y = Q p →
         let z := scaledDepth p.1 y.1
         let d := max 0 ((s p).1-(s p).2)
@@ -192,7 +202,7 @@ theorem attained_stationary_profile_comparison {rho k : ℝ} (hRoot : anchorRadi
       have h₁ := mul_le_mul_of_nonneg_right (min_le_left (2*A) (2*D)) (sq_nonneg d.1)
       have h₂ := mul_nonneg hb.le (sq_nonneg d.2)
       linarith only [h₁,h₂]
-  have hRel := hessian_relative (moving_hessian_continuous (w := k) (q := k) hρ hk.ne') hm hε.1 hEll
+  have hRel := hessian_relative (moving_hessian_continuous (w := k) (q := k) hρ hk.ne') hm hε hEll
   obtain ⟨η,hη,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
     ((hSmooth.eventually (by norm_num)).and hRel)
   obtain ⟨δ₀,hδ₀,hReduce⟩ := moving_reduced_minimizer hRoot hkDef
@@ -271,7 +281,7 @@ private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialN
   obtain ⟨_,hA,_,hD,_,_⟩ := moving_stationary_branch hRoot hkDef
   have ha : 0 < A := by dsimp [A]; positivity
   have hb : 0 < D := hD
-  have hCompare := attained_stationary_profile_comparison hRoot hkDef hs0 hs hStat ε hε
+  have hCompare := attained_stationary_profile_comparison hRoot hkDef hs0 hs hStat ε hε.1
   filter_upwards [hCompare] with p hP
   intro ht y hy hAtt d
   let z := scaledDepth p.1 y.1
@@ -279,8 +289,8 @@ private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialN
   let R (v : ℝ × ℝ) := A*v.1^2+D*v.2^2
   let F (v : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,v)
   obtain ⟨hz,hVal,hMin,hLo,hHi⟩ := hP ht y hy hAtt
-  have hProjection : R (P-s p) = C*d^2 := weighted_projection_cost ha hb (s p)
-  have hExcess : R (P-s p) + R (z-P) ≤ R (z-s p) := weighted_projection_excess ha hb hz
+  have hProjection : R (P-s p) = C*d^2 := weighted_projection_cost A D (s p)
+  have hExcess : R (P-s p) + R (z-P) ≤ R (z-s p) := weighted_projection_excess ha.le hb.le hz
   have hCost : C*d^2 ≤ R (z-s p) := by
     rw [← hProjection]
     exact (le_add_of_nonneg_right (by dsimp [R]; positivity)).trans hExcess

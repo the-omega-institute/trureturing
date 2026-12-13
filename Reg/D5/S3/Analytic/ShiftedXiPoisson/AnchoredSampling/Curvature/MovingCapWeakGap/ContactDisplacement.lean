@@ -39,10 +39,10 @@ private noncomputable def arena : Arena where
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ s : ℝ × ℝ → ℝ × ℝ, s (0,k) = (k,k) ∧ ContDiffAt ℝ 2 s (0,k) ∧
       (∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2) ∧
-      ∃ W : ℝ → ℝ, W 0 = k ∧ HasDerivAt W M 0 ∧
+      ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ HasDerivAt W M 0 ∧
         (∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
           ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
-            ∀ z ∈ cappedUnitDirections, H p z = Q p → (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
+            ∀ z ∈ cappedUnitDirections, H p z = Q p → z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
         (∀ ε > 0, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
           ∀ y ∈ cappedUnitDirections, H p y = Q p →
             let e := max 0 (W p.1-p.2)
@@ -57,7 +57,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro law
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
   let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
-  obtain ⟨s, _, _, _, W, hW0, hW, _, hBounds, _⟩ := law hRoot
+  obtain ⟨s, _, _, _, W, hW0, _, hW, _, hBounds, _⟩ := law hRoot
   have hT : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
   change W 0 = k at hW0
   have hWT : Tendsto W (𝓝[>] 0) (𝓝 k) :=

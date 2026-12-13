@@ -38,7 +38,7 @@ private theorem projection_error_of_quadratic_comparison {a b ε : ℝ}
     F (x-P) ≤ (2*ε/(1-ε))*F (P-s) := by
   intro d P F hLow hHigh
   have hExcess : F (P-s) + F (x-P) ≤ F (x-s) :=
-    weighted_projection_excess ha hb hx
+    weighted_projection_excess ha.le hb.le hx
   have hPos : 0 < 1-ε := sub_pos.mpr hε
   have hCmp : (1-ε)*(F (P-s) + F (x-P)) ≤ (1+ε)*F (P-s) := by
     exact (mul_le_mul_of_nonneg_left hExcess hPos.le).trans
@@ -71,7 +71,7 @@ private theorem projection_distance_of_quadratic_comparison {a b η : ℝ}
   have hd : 0 ≤ d := le_max_left _ _
   have hErr : F (x-P) ≤ (2*ε/(1-ε))*F (P-s) :=
     projection_error_of_quadratic_comparison ha hb hεOne hx hMin hLo hHi
-  have hProjection : F (P-s) = C*d^2 := weighted_projection_cost ha hb s
+  have hProjection : F (P-s) = C*d^2 := weighted_projection_cost a b s
   have hCoeff : 2*ε/(1-ε)*C ≤ m*η^2 := by
     rw [div_mul_eq_mul_div]
     apply (div_le_iff₀ (sub_pos.mpr hεOne)).2
@@ -119,7 +119,7 @@ private theorem stationary_projection_distance {rho k : ℝ} (hRoot : anchorRadi
   have ha : 0 < A := by dsimp [A]; positivity
   have hb : 0 < D := hD
   obtain ⟨ε,hε,hProjection⟩ := projection_distance_of_quadratic_comparison ha hb hη
-  have hCompare := attained_stationary_profile_comparison hRoot hkDef hs0 hs hStat ε hε
+  have hCompare := attained_stationary_profile_comparison hRoot hkDef hs0 hs hStat ε hε.1
   filter_upwards [hCompare] with p hP
   intro ht y hy hAtt
   obtain ⟨hz,_,hMin,hLo,hHi⟩ := hP ht y hy hAtt
@@ -181,10 +181,10 @@ theorem moving_cap_contact_displacement :
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ s : ℝ × ℝ → ℝ × ℝ, s (0,k) = (k,k) ∧ ContDiffAt ℝ 2 s (0,k) ∧
       (∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2) ∧
-      ∃ W : ℝ → ℝ, W 0 = k ∧ HasDerivAt W M 0 ∧
+      ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ HasDerivAt W M 0 ∧
         (∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
           ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
-            ∀ z ∈ cappedUnitDirections, H p z = Q p → (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
+            ∀ z ∈ cappedUnitDirections, H p z = Q p → z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
         (∀ ε > 0, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
           ∀ y ∈ cappedUnitDirections, H p y = Q p →
             let e := max 0 (W p.1-p.2)
@@ -238,14 +238,13 @@ theorem moving_cap_contact_displacement :
     rw [hShift] at hRes
     exact displacement_of_relative_offset hε (le_max_left _ _) hb hGap hRes
 
-  refine ⟨s,hs0,hs,hUnique,W,hW0,hWM,?_,hBound,?_⟩
+  refine ⟨s,hs0,hs,hUnique,W,hW0,hW,hWM,?_,hBound,?_⟩
   · filter_upwards [hWOpt] with p hOpt
     intro ht
     obtain ⟨x,d,hxd,hValue,hActive,hAll⟩ := hOpt ht
     refine ⟨(x,d),hxd,hValue,?_⟩
     intro z hz hZ
-    rw [((hAll z hz).mp hZ).1]
-    exact hActive
+    exact ⟨((hAll z hz).mp hZ).1, ((hAll z hz).mp hZ).1 ▸ hActive⟩
   intro w L hw y hy
   let e (t : ℝ) := max 0 (W t-w t)
   let Z (t : ℝ) := scaledDepth t (y t).1-s (t,w t)
