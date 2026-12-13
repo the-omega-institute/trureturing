@@ -8,6 +8,10 @@
 -/
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness
 
 variable {K : Type*} [CommRing K]
@@ -97,3 +101,127 @@ theorem even_determinant (x y z : K) :
 #print axioms even_inverse_off_diagonal
 #print axioms odd_inverse_cofactor
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.CuspCoordinates
+
+section Decoration
+variable {K : Type*} [Field K] [CharZero K]
+
+/-- Six edge shifts are endpoint sums exactly when their three opposite sums agree. -/
+theorem opposite_sums_iff_decoration (a b c d e f : K) :
+    (a+f=b+e ∧ a+f=c+d) ↔
+      ∃ p q r s : K, a=p+q ∧ b=p+r ∧ c=p+s ∧ d=q+r ∧ e=q+s ∧ f=r+s := by
+  constructor
+  · rintro ⟨h₁,h₂⟩
+    refine ⟨(a+b-d)/2,(a+d-b)/2,(b+d-a)/2,c-(a+b-d)/2,?_,?_,?_,?_,?_,?_⟩
+    · ring
+    · ring
+    · ring
+    · ring
+    · linear_combination -h₁+h₂
+    · linear_combination h₂
+  · rintro ⟨p,q,r,s,ha,hb,hc,hd,he,hf⟩
+    rw [ha,hb,hc,hd,he,hf]
+    constructor <;> ring
+
+/-- The vertex parameter extracted from a glued triangular face is intrinsic. -/
+theorem face_decoration_recovery (p q r : K) :
+    ((p+q)+(p+r)-(q+r))/2 = p := by ring
+
+end Decoration
+
+section LorentzCut
+
+
+/-- The genuine polar cuts are disjoint whenever the two-vertex Gram block
+has strictly negative determinant. Inputs are nonnegative projective ray weights. -/
+theorem two_cuts_disjoint {d e r x y : ℝ}
+    (he : 0 < e) (hr : 0 < r)
+    (hx : 0 ≤ x) (hxy : x+y > 0)
+    (hm : d*e < r^2) (h₁ : r*y ≤ d*x) (h₂ : r*x ≤ e*y) : False := by
+  have hx' : 0 < x := by
+    by_contra! h
+    have hzero : x = 0 := le_antisymm h hx
+    rw [hzero,mul_zero] at h₁
+    have : y ≤ 0 := nonpos_of_mul_nonpos_right h₁ hr
+    linarith
+  have h₃ := mul_le_mul_of_nonneg_left h₁ he.le
+  have h₄ := mul_le_mul_of_nonneg_left h₂ hr.le
+  have h₅ : r^2*x ≤ (d*e)*x := by
+    calc
+      r^2*x = r*(r*x) := by ring
+      _ ≤ r*(e*y) := h₄
+      _ = e*(r*y) := by ring
+      _ ≤ e*(d*x) := h₃
+      _ = (d*e)*x := by ring
+  exact (not_lt_of_ge h₅) (mul_lt_mul_of_pos_right hm hx')
+
+/-- The polar cut-point on the local axis has strictly negative Lorentz norm. -/
+theorem cut_point_timelike {d e r : ℝ} (hd : 0 < d) (hr : 0 < r)
+    (hm : d*e < r^2) :
+    d - 2*r*(d/r) + e*(d/r)^2 < 0 := by
+  have h : d - 2*r*(d/r) + e*(d/r)^2 = d*(d*e-r^2)/r^2 := by
+    field_simp [hr.ne']
+    ring
+  rw [h]
+  exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hd (sub_neg.mpr hm)) (sq_pos_of_pos hr)
+
+/-- Squared normalized Lorentz pairing gives the exact shared cosh length. -/
+theorem cut_pair_squared_distance {d e r : ℝ} (hr : r ≠ 0) :
+    let X := d-2*r*(d/r)+e*(d/r)^2
+    let Y := e-2*r*(e/r)+d*(e/r)^2
+    let Z := -r+d*(e/r)+e*(d/r)-r*(d/r)*(e/r)
+    d*e*Z^2 = r^2*X*Y := by
+  dsimp
+  field_simp [hr]
+  ring
+
+end LorentzCut
+
+section Jacobi
+variable {K : Type*} [CommRing K]
+
+/-- Write H=[[u,vᵀ],[v,B]]. On the cusp the lower block may be invertible;
+this denominator-free form holds even when B is singular. -/
+def blockDet (u m n p a b c d e f : K) :=
+  u*(a*b*c+2*d*e*f-a*f^2-b*e^2-c*d^2)
+    -(m^2*(b*c-f^2)+n^2*(a*c-e^2)+p^2*(a*b-d^2)
+      +2*m*n*(e*f-c*d)+2*m*p*(d*f-b*e)+2*n*p*(d*e-a*f))
+
+set_option maxHeartbeats 1200000 in
+/-- Jacobi's identity at a general vertex Gram: the complementary 3×3
+adjugate block determinant has the *exact* diagonal vertex factor u. -/
+theorem generic_vertex_jacobi (u m n p a b c d e f : K) :
+    let A := u*(b*c-f^2)-n^2*c-p^2*b+2*n*p*f
+    let B := u*(a*c-e^2)-m^2*c-p^2*a+2*m*p*e
+    let C := u*(a*b-d^2)-m^2*b-n^2*a+2*m*n*d
+    let D := u*(e*f-c*d)+m*n*c+p^2*d-m*p*f-n*p*e
+    let E := u*(d*f-b*e)+m*p*b+n^2*e-m*n*f-n*p*d
+    let F := u*(d*e-a*f)+n*p*a+m^2*f-m*n*e-m*p*d
+    A*B*C+2*D*E*F-A*F^2-B*E^2-C*D^2 = u*(blockDet u m n p a b c d e f)^2 := by
+  dsimp [blockDet]
+  ring
+end Jacobi
+
+section Angular
+open Real
+/-- Factorization of the vertex link principal angular minor.  At a nondegenerate
+ideal vertex only the first factor vanishes. -/
+theorem angular_minor_factor (a b c : ℝ) :
+    1-cos a^2-cos b^2-cos c^2-2*cos a*cos b*cos c =
+      (-cos (a+b)-cos c)*(cos (a-b)+cos c) := by
+  rw [Real.cos_add,Real.cos_sub]
+  linear_combination
+    (cos b^2-1) * (Real.sin_sq_add_cos_sq a) -
+      sin a^2 * (Real.sin_sq_add_cos_sq b)
+end Angular
+
+#print axioms angular_minor_factor
+
+#print axioms opposite_sums_iff_decoration
+#print axioms face_decoration_recovery
+#print axioms two_cuts_disjoint
+#print axioms cut_pair_squared_distance
+#print axioms cut_point_timelike
+#print axioms generic_vertex_jacobi
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.CuspCoordinates
