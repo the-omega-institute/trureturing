@@ -138,9 +138,9 @@ theorem upper_half_cut_level_bounds {n k : ℤ} {p : Pieces4} {r s : Fin 4} {a :
   have axis_bounds {z : Plane} (hz : z ∈ (hex n).region) :
       -(n : ℝ) ≤ a.coord z ∧ a.coord z ≤ (n : ℝ) := by
     cases a
-    · exact hz.1
-    · exact hz.2.1
-    · exact hz.2.2
+    · simpa [hex, Axis.coord, between] using hz.1
+    · simpa [hex, Axis.coord, between] using hz.2.1
+    · simpa [hex, Axis.coord, between] using hz.2.2
   obtain ⟨c,hc⟩ := hp.nonempty r
   obtain ⟨d,hd⟩ := hp.nonempty s
   have hci := center_interior hc
@@ -149,13 +149,15 @@ theorem upper_half_cut_level_bounds {n k : ℤ} {p : Pieces4} {r s : Fin 4} {a :
     hr ▸ interior_subset hci
   have hd' : d.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ a.upper k :=
     hs ▸ interior_subset hdi
-  have hcl : a.coord c.center < (k : ℝ) :=
-    interior_of_side (b := false) (hr ▸ Set.inter_subset_right) hci
-  have hdu : (k : ℝ) < a.coord d.center :=
-    interior_of_side (b := true) (hs ▸ Set.inter_subset_right) hdi
+  have hrl : piece p r ⊆ a.lower k := hr ▸ Set.inter_subset_right
+  have hsu : piece p s ⊆ a.upper k := hs ▸ Set.inter_subset_right
+  have hcl := interior_of_side (b := false) hrl hci
+  have hdu := interior_of_side (b := true) hsu hdi
   constructor
-  · exact_mod_cast (axis_bounds hc'.1.1).1.trans_lt hcl
-  · exact_mod_cast hdu.trans_le (axis_bounds hd'.1.1).2
+  · exact_mod_cast (axis_bounds hc'.1.1).1.trans_lt
+      (show a.coord c.center < (k : ℝ) from hcl)
+  · exact_mod_cast (show (k : ℝ) < a.coord d.center from hdu).trans_le
+      (axis_bounds hd'.1.1).2
 
 /-- A parallel cut of the upper half gives a strictly off-center upper piece. -/
 theorem parallel_upper_half_cut {n k : ℤ} {p : Pieces4} {r s : Fin 4}
@@ -166,11 +168,11 @@ theorem parallel_upper_half_cut {n k : ℤ} {p : Pieces4} {r s : Fin 4}
   obtain ⟨_,hkn⟩ := upper_half_cut_level_bounds hp hr hs
   obtain ⟨c,hc⟩ := hp.nonempty r
   have hci := center_interior hc
-  have hl : c.center.2 < (k : ℝ) :=
-    interior_of_side (b := false) (hr ▸ Set.inter_subset_right) hci
-  have hu : (0 : ℝ) ≤ c.center.2 :=
-    (show c.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .y k
-      from hr ▸ interior_subset hci).1.2
+  have hrl : piece p r ⊆ Axis.lower .y k := hr ▸ Set.inter_subset_right
+  have hl : c.center.2 < (k : ℝ) := interior_of_side (b := false) hrl hci
+  have hmem : c.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .y k :=
+    hr ▸ interior_subset hci
+  have hu : (0 : ℝ) ≤ c.center.2 := by simpa [Axis.upper, Axis.coord] using hmem.1.2
   have hpos : 0 < k := by exact_mod_cast hu.trans_lt hl
   refine ⟨hpos,hkn,?_⟩
   rw [hs]
@@ -193,7 +195,9 @@ theorem mirror_upper_half_sum_cut {n k : ℤ} {p : Pieces4} {r s : Fin 4}
       image_eq_of_mem _ (Symmetry.mirror.mem_hex n)]
     have h₀ : Symmetry.mirror.plane '' Axis.upper .y 0 = Axis.upper .y 0 :=
       image_eq_of_mem _ (Symmetry.mirror.mem_half .y 0 true)
-    rw [h₀, image_eq_of_mem _ (Symmetry.mirror.mem_half .sum k b)]
+    have h₁ : Symmetry.mirror.plane '' side .sum k b = side .x (-k) (!b) :=
+      image_eq_of_mem _ (Symmetry.mirror.mem_half .sum k b)
+    rw [h₀,h₁]
   constructor
   · rw [mapped_piece, hs]
     exact mapHalf true

@@ -6,7 +6,7 @@ A chord-discrepancy lower bound for four-piece triangular-lattice hexagon partit
 
 **Theorem 1.1 (A four-piece analogue of Corollary 5.2).**
 
-$$\operatorname{min}(n, \left\lfloor\frac{2\delta_{4}(n) + 2}{3}\right\rfloor) \le \Delta$$
+$$\forall n \in \mathbb{Z},\quad p \in (\operatorname{Finset}(\mathrm{Cell}))^{\operatorname{Fin}(4)},\quad (2 \le n \land \operatorname{Partitions}(n, p) \land \operatorname{Noncongruent}(p)) \longrightarrow \operatorname{min}(n, \left\lfloor\frac{2\delta_{4}(n) + 2}{3}\right\rfloor) \le \Delta(p)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Polygons/Roldan/FourPiece/LowerBound.four_piece_defect_lower_bound` (`✓ std3`). ∎
 
@@ -16,7 +16,7 @@ $$\operatorname{min}(n, \left\lfloor\frac{2\delta_{4}(n) + 2}{3}\right\rfloor) \
 
 *Commentary.*
 
-Let n ≥ 2 be an integer. Partition the regular side-n triangular-lattice hexagon into four nonempty pieces, assigning each elementary triangle to exactly one piece. The closed realization of each piece is convex, and distinct pieces are noncongruent under plane isometries, including reflections. Area counts elementary triangles, and Δ is the largest area minus the smallest.
+Let n ≥ 2 be an integer. Partition the regular side-n triangular-lattice hexagon into four nonempty pieces, assigning each elementary triangle to exactly one piece. The closed realization of each piece is convex, and distinct pieces are noncongruent under plane isometries, including reflections. In the formula, Partitions(n,p) imposes the cell partition and convexity conditions, and Noncongruent(p) imposes pairwise noncongruence. Area counts elementary triangles, and Δ(p) is the largest area minus the smallest among the pieces of p.
 
 The chord discrepancy δ₄(n) is the minimum of |2x² − 5n²| over integers n < x < 2n. The interval contains n + 1. Lean represents the ceiling of 2δ₄(n)/3 by the integer quotient (2δ₄(n) + 2)/3.
 

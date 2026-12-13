@@ -166,8 +166,9 @@ theorem pinwheel_regions_of_large_triangle_regions {n : ℤ} {p : Pieces4}
     (h : PinwheelTriangleRegions n p) : PinwheelRegions n p := by
   obtain ⟨r,i,j,k,a,b,c,hij,hs,hcorner,ht,hi,hj,hk⟩ := h
   have hn : 0 ≤ n := by
-    have hlo : -(n : ℝ) < (latticePoint (b+c) (-b)).1 := hcorner.1.1
-    have hhi : (latticePoint (b+c) (-b)).1 < (n : ℝ) := hcorner.1.2.1
+    have hlo : -(n : ℝ) < (latticePoint (b + c) (-b)).1 := by
+      simpa only [hex, Int.cast_neg] using hcorner.1.1
+    have hhi : (latticePoint (b + c) (-b)).1 < (n : ℝ) := hcorner.1.2.1
     exact_mod_cast (show (0 : ℝ) ≤ n by linarith)
   obtain ⟨ha,hb,hc,hab,hbc,hca⟩ := pinwheel_offsets_of_large_triangle hn (harea r) hs ht hcorner
   exact ⟨i,j,k,a,b,c,hij,ha.le,hb.le,hc.le,hab,hbc,hca,hi,hj,hk⟩
