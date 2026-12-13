@@ -21,7 +21,10 @@ internal sealed class CutVertexChainsConjecture1Document : IScribeDocumentDefini
                 Paragraph(Text("The objective N counts nonempty vertex sets whose induced graph is connected. The graph score set contains the scores of all finite simple connected graphs of order n with c vertices whose deletion disconnects the graph. The chain score set is formed from the ordered pairs in the statement. The two IsLeast clauses express membership and a lower bound in each score set.")),
                 Paragraph(Text("The paper's endpoint orders are p + 1 and q + 1. The rooted gadget of order two is an edge. At order three it is two edges with the root at their common endpoint. For orders at least four it is a cycle. The roots attach to the ends of the path on c vertices, with one shared root when c = 1. Equation (1) is the score of this graph, with l = c − 1 in the Lean chain parameters formula.")),
                 Paragraph(Text("Every admissible chain belongs to the unrestricted class. The minimum exists by well-ordering the attainable natural scores. For one cut the rooted-block inequalities classify equality. For two cuts the middle block and both end flowers give a direct comparison. With at least three cuts, strict replacements at deepest obstructions leave a path of cuts with flowers only at its endpoints. Rooted flower equality gives the two gadgets. Every equality graph therefore admits an isomorphism to an ordered chain with the least score, and an isomorphism to any such chain preserves the count."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("alghafri-dossou-olory-2026-cut-vertex-chains"),
+                ResolutionKind.Proved)))));
 
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Par(Formula body) => Seq(Open, body, Close);

@@ -10,6 +10,10 @@ $$\forall (n : \mathbb{N}), \forall (c : \mathbb{N}), 3\leq n\implies 1\leq c\im
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.conjecture_one` (`✓ std3`). ∎
 
+*Resolves.* `Problems/alghafri-dossou-olory-2026-cut-vertex-chains` (proved) by `D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.conjecture_one`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alghafri-dossou-olory-2026-cut-vertex-chains","declaration_gid":"D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.conjecture_one","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.

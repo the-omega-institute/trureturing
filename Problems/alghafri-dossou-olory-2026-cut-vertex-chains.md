@@ -32,7 +32,7 @@ A feasible graph of score strictly below $M(n,c)$, or a graph of equal score out
 
 ## Evidence
 
-The intended resolution declaration is `D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.conjecture_one`. Its two least-element statements assert attainment and a lower bound for both score sets. Its equality biconditional uses the literal chain with masses $p=a-1$, $q=b-1$ and path length $c-1$. In the chain score calculation the triangular terms are $\binom{p+1}{2}$ and $\binom{q+1}{2}$. The two order-three penalties and the path contribution $\binom{c-1}{2}+2c-1$ match Eq. (1). [Lean source](../D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.lean) · [Library locator](../Library/Combinatorics/alghafridossouolory2026connectedsets.md)
+The resolution declaration is `D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.conjecture_one`. Its two least-element statements assert attainment and a lower bound for both score sets. Its equality biconditional uses the literal chain with masses $p=a-1$, $q=b-1$ and path length $c-1$. In the chain score calculation the triangular terms are $\binom{p+1}{2}$ and $\binom{q+1}{2}$. The two order-three penalties and the path contribution $\binom{c-1}{2}+2c-1$ match Eq. (1). [Lean source](../D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.lean) · [Library locator](../Library/Combinatorics/alghafridossouolory2026connectedsets.md)
 
 ## Triage
 
