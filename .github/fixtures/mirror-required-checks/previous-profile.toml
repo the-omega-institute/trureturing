@@ -1,0 +1,17 @@
+# Source 32be8f9bf5fc285619000af065d6542f78bc6211
+[tools."http:trureturing-final-ci"]
+version = "0.1.0-alpha.1.pr.285"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-final-ci".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-linux-aarch64.tar.gz"
+checksum = "sha256:5cdca6bf5b9d05e0ad7867d4560822c00c73b5b29f1abd6187e7fdbc90a0ef18"
+
+[tools."http:trureturing-final-ci".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-linux-x86_64.tar.gz"
+checksum = "sha256:df59d6cb6aeb033b5cf70e562c9d87f0fd54239790e8aa60e92d08e38db823b8"
+
+[tools."http:trureturing-final-ci".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-macos-aarch64.tar.gz"
+checksum = "sha256:a70153f353b7455bdc14346a6f2aa37286e32adb15d9ebc1bad6ce9c2d056066"
