@@ -43,5 +43,14 @@ internal sealed class PhysicalLatitudeExactHalfDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text("The rank and compactness arguments are written. They restrict competitive limits to two points rather than an unrestricted semicircle."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rt-latitude-ranktwo-quadratic-closure"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.quadratic_close"),
                 H("A quadratic error budget improves the deficit order"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("This algebraic endpoint closes the scale inequalities in the written asymptotic lower bound for the original rank-two latitude. It does not certify the physical Gram supplier or prove general recovery."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("This algebraic endpoint closes the scale inequalities in the written asymptotic lower bound for the original rank-two latitude. It does not certify the physical Gram supplier or prove general recovery."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-dual-signed-maximal-minors"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.signed_maximal_minors_scaled_stationary"),
+                H("The scaled signed cofactors satisfy the literal stationary rows"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This fraction-free algebra does not infer chart coefficient expansions, Gram factors, or localization."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-dual-schur-sq-gap"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.dual_schur_sq_gap"),
+                H("Shifted leading minors certify a quadratic dual gap"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The proof uses bounded entries, fixed positive first leading minors, and a quadratic determinant lower bound."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-dual-strict-basin"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.strict_basin_consume_localization"),
+                H("The strict quartic exclusion and fifth-order localization force the half-witness"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Physical chart assembly and verification of the localization hypotheses are written separately."))), DescribeRole.Theorem))));
 }

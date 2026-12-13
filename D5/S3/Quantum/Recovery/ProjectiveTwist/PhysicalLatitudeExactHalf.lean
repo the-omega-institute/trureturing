@@ -16,6 +16,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
 open scoped ComplexConjugate BigOperators
 namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf
 open D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeRankTwoCubic
@@ -357,3 +359,186 @@ theorem quadratic_close (s w A B : ℝ)
 #print axioms phase_recovery
 #print axioms quadratic_close
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeRankTwoDescent
+
+namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeDualSchur
+noncomputable section
+
+/-- Determinant of the real symmetric matrix with diagonal `a,b,c` and upper entries `d,e,f`. -/
+def dualDet (a b c d e f : ℝ) : ℝ :=
+  a*b*c + 2*d*e*f - a*f^2 - b*e^2 - c*d^2
+
+/-- Quadratic form of the same symmetric matrix. -/
+def dualForm (a b c d e f x y z : ℝ) : ℝ :=
+  a*x^2 + b*y^2 + c*z^2 + 2*d*x*y + 2*e*x*z + 2*f*y*z
+
+/-- Elimination identity for the first two Schur pivots; there is no square root. -/
+theorem dual_schur_scaled_identity (a b c d e f x y z : ℝ)
+    (ha : a ≠ 0) (hp : a*b-d^2 ≠ 0) :
+    dualForm a b c d e f x y z =
+      (a*x+d*y+e*z)^2/a +
+      ((a*b-d^2)*y+(a*f-d*e)*z)^2/(a*(a*b-d^2)) +
+      dualDet a b c d e f*z^2/(a*b-d^2) := by
+  unfold dualForm dualDet
+  field_simp
+  ring
+
+/-- Strictly positive leading minors give a nonnegative quadratic form. -/
+theorem dual_schur_nonneg (a b c d e f : ℝ)
+    (ha : 0 < a) (hp : 0 < a*b-d^2) (ht : 0 ≤ dualDet a b c d e f) (x y z : ℝ) :
+    0 ≤ dualForm a b c d e f x y z := by
+  rw [dual_schur_scaled_identity a b c d e f x y z ha.ne' hp.ne']
+  positivity
+
+/-- A negative common diagonal shift exposes a certified quadratic gap.
+The trace and second coefficient hypotheses bound the determinant lost to the shift. -/
+theorem dual_shifted_schur_gap (a b c d e f g : ℝ)
+    (ha : g < a)
+    (hp : g*(a+b) < a*b-d^2)
+    (hh : g ≤ a+b+c)
+    (ht : g*(a*b+a*c+b*c-d^2-e^2-f^2) ≤ dualDet a b c d e f)
+    (x y z : ℝ) :
+    g*(x^2+y^2+z^2) ≤ dualForm a b c d e f x y z := by
+  have hminor : 0 < (a-g)*(b-g)-d^2 := by
+    nlinarith [sq_nonneg g]
+  have hdet : 0 ≤ dualDet (a-g) (b-g) (c-g) d e f := by
+    have hrem : 0 ≤ g^2*(a+b+c-g) := mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hh)
+    unfold dualDet at ht ⊢
+    nlinarith only [ht, hrem]
+  have hc := dual_schur_nonneg (a-g) (b-g) (c-g) d e f (sub_pos.mpr ha) hminor hdet x y z
+  unfold dualForm at hc ⊢
+  nlinarith only [hc]
+
+
+/-- A determinant lower of order two and two order-zero pivots yield a squared-scale
+dual gap, with explicit constants and no appeal to spectral perturbation. -/
+theorem dual_schur_sq_gap (a b c d e f s κ A P D B : ℝ)
+    (hs : 0 < s) (hs1 : s ≤ 1) (hκ : 0 < κ) (hB : 0 ≤ B)
+    (ha : A ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (haB : a ≤ B) (hbB : b ≤ B) (hcB : c ≤ B)
+    (hp : P ≤ a*b-d^2) (hd : D*s^2 ≤ dualDet a b c d e f)
+    (hA : 2*κ ≤ A) (hP : 4*κ*B < P) (hD : 3*κ*B^2 ≤ D)
+    (x y z : ℝ) :
+    κ*s^2*(x^2+y^2+z^2) ≤ dualForm a b c d e f x y z := by
+  have hg0 : 0 ≤ κ*s^2 := by positivity
+  have hs2 : s^2 ≤ 1 := by nlinarith only [mul_nonneg (sub_nonneg.mpr hs1) (show 0 ≤ 1+s by positivity)]
+  have hgκ : κ*s^2 ≤ κ := by nlinarith only [mul_le_mul_of_nonneg_left hs2 hκ.le]
+  have hag : κ*s^2 < a := by linarith
+  have ha0 : 0 ≤ a := hg0.trans hag.le
+  have hab : a+b ≤ 2*B := by linarith
+  have hminor : κ*s^2*(a+b) < a*b-d^2 :=
+    lt_of_le_of_lt (show κ*s^2*(a+b) ≤ 4*κ*B by
+      have h := mul_le_mul hgκ hab (add_nonneg ha0 hb) hκ.le
+      nlinarith only [h, mul_nonneg hκ.le hB]) (hP.trans_le hp)
+  have htrace : κ*s^2 ≤ a+b+c := by linarith
+  have hab2 : a*b ≤ B^2 := by
+    nlinarith only [mul_le_mul haB hbB hb hB]
+  have hac2 : a*c ≤ B^2 := by
+    nlinarith only [mul_le_mul haB hcB hc hB]
+  have hbc2 : b*c ≤ B^2 := by
+    nlinarith only [mul_le_mul hbB hcB hc hB]
+  have hcoef : a*b+a*c+b*c-d^2-e^2-f^2 ≤ 3*B^2 := by
+    linarith only [hab2, hac2, hbc2, sq_nonneg d, sq_nonneg e, sq_nonneg f]
+  have hdet := calc
+    κ*s^2*(a*b+a*c+b*c-d^2-e^2-f^2) ≤ κ*s^2*(3*B^2) :=
+      mul_le_mul_of_nonneg_left hcoef hg0
+    _ = (3*κ*B^2)*s^2 := by ring
+    _ ≤ D*s^2 := mul_le_mul_of_nonneg_right hD (sq_nonneg s)
+    _ ≤ dualDet a b c d e f := hd
+  exact dual_shifted_schur_gap a b c d e f (κ*s^2) hag hminor htrace hdet x y z
+
+/-- In the strict-basin proof, the projected signal lower of order two and the inverse
+dual gap of order two combine to a fourth-order excluded distance. Here `R` is a
+nonnegative size for the projected PSD residual, `E` bounds the Taylor remainder,
+and `H` bounds the stationary dual pairing from above by `H * d²`. -/
+theorem strict_basin_quartic_distance (s d k g E H R Q : ℝ)
+    (hs : 0 < s) (hs1 : s ≤ 1) (hg : 0 < g)
+    (hd : 0 < d) (hE : 0 ≤ E)
+    (hproj : k*s^2*d ≤ Q) (htaylor : Q ≤ R+E*d^2)
+    (hdual : g*s^2*R ≤ H*d^2) :
+    k*g*s^4 ≤ (H+g*E)*d := by
+  have hprod : 0 ≤ g*s^2 := by positivity
+  have hh := mul_le_mul_of_nonneg_left (hproj.trans htaylor) hprod
+  have hse : g*s^2*E ≤ g*E := by
+    have hs2 : s^2 ≤ 1 := by
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hs1) (show 0 ≤ 1+s by positivity)]
+    have hw := mul_le_mul_of_nonneg_right hs2 (mul_nonneg hg.le hE)
+    nlinarith only [hw]
+  have hjel := mul_le_mul_of_nonneg_right hse (sq_nonneg d)
+  apply (le_of_mul_le_mul_right _ hd)
+  nlinarith only [hh, hdual, hjel]
+
+/-- Once the localization is of fifth order, any nonzero competitor contradicts
+the fourth-order distance exclusion whenever the explicit linear scale is small. -/
+theorem strict_basin_consume_localization (s d K U B : ℝ)
+    (hs : 0 < s) (hd : 0 ≤ d) (hB : 0 ≤ B)
+    (hsmall : B*U*s < K) (hnear : d ≤ U*s^5)
+    (houtside : 0 < d → K*s^4 ≤ B*d) : d = 0 := by
+  by_contra hn
+  have hpos : 0 < d := lt_of_le_of_ne hd (Ne.symm hn)
+  have ha := (houtside hpos).trans (mul_le_mul_of_nonneg_left hnear hB)
+  have hb := mul_lt_mul_of_pos_right hsmall (pow_pos hs 4)
+  nlinarith only [ha, hb]
+
+
+/-- The signed maximal-minor vector built by the latitude dual replay annihilates
+each of its five literal stationarity equations, before Taylor truncation. -/
+theorem signed_maximal_minors_stationary (m : Matrix (Fin 5) (Fin 6) ℝ)
+    (i : Fin 5) :
+    ∑ j : Fin 6, m i j * ((-1 : ℝ)^(j : ℕ) * (m.submatrix id j.succAbove).det) = 0 := by
+  let z : Matrix (Fin 6) (Fin 6) ℝ := Matrix.of (Matrix.vecCons (m i) m)
+  have z0 : z 0 = m i := rfl
+  have zs (k : Fin 5) : z k.succ = m k := by
+    change Matrix.vecCons (m i) m k.succ = m k
+    exact Matrix.cons_val_succ _ _ _
+  have hz : z.det = 0 := Matrix.det_zero_of_row_eq (i := 0) (j := i.succ)
+    (Fin.succ_ne_zero i).symm (z0.trans (zs i).symm)
+  calc
+    _ = z.det := by
+      rw [Matrix.det_succ_row_zero]
+      apply Finset.sum_congr rfl
+      intro j _
+      have hzj : z.submatrix Fin.succ j.succAbove = m.submatrix id j.succAbove := by
+        ext p q
+        simp [Matrix.submatrix_apply, zs]
+      rw [hzj, z0]
+      ring
+    _ = 0 := hz
+
+/-- Dividing the actual maximal-minor vector by a common nonzero scale keeps every
+literal stationarity equation. The analytic proof uses the scale `s³`. -/
+theorem signed_maximal_minors_scaled_stationary (m : Matrix (Fin 5) (Fin 6) ℝ)
+    (i : Fin 5) (g : ℝ) :
+    ∑ j : Fin 6, m i j * (((-1 : ℝ)^(j : ℕ) * (m.submatrix id j.succAbove).det)/g) = 0 := by
+  calc
+    _ = (∑ j : Fin 6, m i j * ((-1 : ℝ)^(j : ℕ) * (m.submatrix id j.succAbove).det)) * g⁻¹ := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [div_eq_mul_inv, ← mul_assoc]
+    _ = 0 := by rw [signed_maximal_minors_stationary, zero_mul]
+
+/-- Quantitative trace pairing with a projected Hermitian Gram factor, written
+as the sum of the real and imaginary parts of each rank-one contribution. -/
+theorem dual_projected_gram_trace_gap {ι : Type*} [Fintype ι]
+    (a b c d e f g : ℝ) (x y z u v w : ι → ℝ)
+    (hform : ∀ X Y Z, g*(X^2+Y^2+Z^2) ≤ dualForm a b c d e f X Y Z) :
+    g*(∑ j : ι, ((x j)^2+(y j)^2+(z j)^2+(u j)^2+(v j)^2+(w j)^2)) ≤
+      ∑ j : ι, (dualForm a b c d e f (x j) (y j) (z j) +
+             dualForm a b c d e f (u j) (v j) (w j)) := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro j _
+  nlinarith only [hform (x j) (y j) (z j), hform (u j) (v j) (w j)]
+
+#print axioms dual_schur_scaled_identity
+#print axioms dual_schur_nonneg
+#print axioms dual_shifted_schur_gap
+#print axioms dual_schur_sq_gap
+#print axioms strict_basin_quartic_distance
+#print axioms strict_basin_consume_localization
+#print axioms signed_maximal_minors_stationary
+#print axioms signed_maximal_minors_scaled_stationary
+#print axioms dual_projected_gram_trace_gap
+
+end
+end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeDualSchur
