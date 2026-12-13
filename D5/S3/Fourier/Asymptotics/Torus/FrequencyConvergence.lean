@@ -283,4 +283,61 @@ theorem tendsto_firstArc {ι : Type*} {l : Filter ι}
   rw [hm.measure_preimage (eighthArc_measurable b).nullMeasurableSet, haar_eighthArc] at ht
   exact ht
 
+/-- Project each real phase modulo one. -/
+def phaseProjection (x : Fin 2 → ℝ) : UnitAddTorus (Fin 2) :=
+  fun i => (x i : UnitAddCircle)
+
+private theorem continuous_phaseProjection : Continuous phaseProjection :=
+  continuous_pi (fun i => (AddCircle.continuous_mk' (1 : ℝ)).comp (continuous_apply i))
+
+/-- Vanishing modes give the joint law for the two floor labels and the diagonal
+law obtained by reading the first label twice. -/
+theorem tendsto_floor_label_laws {ι : Type*} {l : Filter ι}
+    (ν : ι → ProbabilityMeasure (Fin 2 → ℝ))
+    (hmodes : ∀ k : Fin 2 → ℤ, k ≠ 0 →
+      Tendsto (fun j => ∫ z, mFourier k z ∂((ν j).map phaseProjection).toMeasure) l (𝓝 0))
+    (b c : Fin 8) :
+    Tendsto (fun j => (ν j : Measure (Fin 2 → ℝ))
+      {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ) ∧ ⌊8 * Int.fract (x 1)⌋ = (c.val : ℤ)})
+      l (𝓝 (1/64)) ∧
+    Tendsto (fun j => (ν j : Measure (Fin 2 → ℝ))
+      {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ) ∧ ⌊8 * Int.fract (x 0)⌋ = (c.val : ℤ)})
+      l (𝓝 (if b = c then 1/8 else 0)) := by
+  let μ (j : ι) := (ν j).map phaseProjection
+  have hμ := tendsto_of_fourier μ hmodes
+  have eval_measurable (i : Fin 2) : Measurable (fun z : UnitAddTorus (Fin 2) => z i) :=
+    (continuous_apply i).measurable
+  have pair_measurable : MeasurableSet (pairedArc b c) :=
+    ((eval_measurable 0) (eighthArc_measurable b)).inter
+      ((eval_measurable 1) (eighthArc_measurable c))
+  constructor
+  · refine (tendsto_pairedArc hμ b c).congr fun j => ?_
+    have hpre : phaseProjection ⁻¹' (pairedArc b c) =
+        {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ) ∧
+          ⌊8 * Int.fract (x 1)⌋ = (c.val : ℤ)} := by
+      ext x
+      simp only [pairedArc, mem_preimage, mem_inter_iff, phaseProjection,
+        eighthArc_iff_floor, mem_ofPred_eq]
+    exact ((ν j).map_apply' continuous_phaseProjection.measurable.aemeasurable
+      pair_measurable).trans (congrArg (ν j : Measure (Fin 2 → ℝ)) hpre)
+  · by_cases hbc : b = c
+    · subst c
+      simp only [and_self]
+      refine (tendsto_firstArc hμ b).congr fun j => ?_
+      have hpre : phaseProjection ⁻¹' ((fun z => z 0) ⁻¹' eighthArc b) =
+          {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ)} := by
+        ext x
+        simp only [mem_preimage, phaseProjection, eighthArc_iff_floor, mem_ofPred_eq]
+      exact ((ν j).map_apply' continuous_phaseProjection.measurable.aemeasurable
+        ((eval_measurable 0) (eighthArc_measurable b))).trans
+        (congrArg (ν j : Measure (Fin 2 → ℝ)) hpre)
+    · rw [ite_eq_right hbc]
+      have hempty : {x : Fin 2 → ℝ |
+          ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ) ∧ ⌊8 * Int.fract (x 0)⌋ = (c.val : ℤ)} = ∅ := by
+        apply eq_empty_iff_forall_notMem.mpr
+        rintro x ⟨hb, hc⟩
+        exact hbc (Fin.ext (by exact_mod_cast hb.symm.trans hc))
+      simp only [hempty, measure_empty]
+      exact tendsto_const_nhds
+
 end D5.S3.Fourier.Asymptotics.Torus.FrequencyConvergence
