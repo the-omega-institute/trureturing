@@ -1,0 +1,19 @@
+#!/bin/sh
+if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+    case "${3:-}" in
+        build) target=${4:-} ;;
+        --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+        *) target='' ;;
+    esac
+    case "$target" in
+        @*/+*:olean)
+            printf 'ROW20_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+            printf 'ROW20_BATCH start=%s count=%s first=%s last=%s\n' "$(date -u +%s)" "$#" "$target" "$(printf '%s\n' "$@" | tail -1)" >&2
+            "$ROW20_ORIGINAL_LAKE" --log-level=error "$@"
+            status=$?
+            printf 'ROW20_BATCH end=%s status=%s first=%s\n' "$(date -u +%s)" "$status" "$target" >&2
+            exit "$status"
+            ;;
+    esac
+fi
+exec "$ROW20_ORIGINAL_LAKE" "$@"

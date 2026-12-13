@@ -67,8 +67,38 @@ for (const a of previous) {
   rmSync(dir, {recursive: true});
 }
 const probe = env.LEAN_LAYER_INTERRUPT_PROBE === 'true' && previous.length === 0;
+if (stage !== '3' || checkout !== '1fcef4087f50a810753af1736407a92070ec74b3') throw new Error('Unexpected source');
+if (previous.length === 0) {
+  const module = 'D5.S3.Combinatorics.Graph.Products.CarneroBravoKingRoutes';
+  const file = module.replaceAll('.', '/') + '.lean';
+  const blob = execFileSync('git', ['rev-parse','HEAD:' + file], {encoding:'utf8'}).trim();
+  if (blob !== 'c85c57ebf94cda628496feb84ca225a5e05b4513') throw new Error('Route changed');
+  const out = join(tmp,'route');
+  progress('mark', out);
+  const args = ['-d','tools/lean-inspector-reg'];
+  const target = '@trureturing/+'+module+':olean';
+  console.log('ROW20_BATCH isolated=' + target + ' blob=' + blob);
+  execFileSync('bash', ['tools/scripts/report/report-supervisor.sh','--role','lean-layer-3','--',
+     'lake', ...args, 'build', target], {stdio:'inherit',env:{...env, LEAN_NUM_THREADS:'2',STRATALINT_BUILD_TIMEOUT_SECONDS:'18600'}});
+  execFileSync('lake', [...args, '--no-build', 'build', target], {stdio:'inherit',env});
+  progress('save', out);
+  const manifest = join(out,'manifest.json');
+  const payload = join(out,'outputs.tar.gz');
+  const groups = JSON.parse(readFileSync(manifest)).groups;
+  if (groups < 1) throw new Error('Missing route outputs');
+  const names = execFileSync('tar', ['tzf',payload], {encoding:'utf8',maxBuffer:128*1024*1024}).split('\n');
+  for (const suffix of ['.olean','.trace']) {
+    if (!names.some(p=>p.endsWith('/'+module.replaceAll('.','/')+suffix))) throw new Error('Missing route '+suffix);
+  }
+  const name=prefix+env.GITHUB_RUN_ATTEMPT+'-1';
+  const artifact=await client.uploadArtifact(name,[manifest,payload],out,{compressionLevel:0,retentionDays:7});
+  if (!artifact.id) throw new Error('Missing upload receipt');
+  console.log('LEAN_LAYER_PROGRESS saved='+artifact.id+' bytes='+statSync(payload).size+' stage=3 cut=false groups='+groups);
+  rmSync(out,{recursive:true});
+}
+
 let seconds = 900;
-for (let round = 1; ; ++round) {
+for (let round = 2; ; ++round) {
   const out = join(tmp, 'round-' + round);
   progress('mark', out);
   const result = await compiler(seconds, probe, out);
