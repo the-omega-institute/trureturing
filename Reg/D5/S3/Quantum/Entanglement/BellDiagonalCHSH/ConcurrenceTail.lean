@@ -55,27 +55,6 @@ private theorem survival_one : survival 1 = 0 := by
   rw [concurrenceTail_volume_normalized]
   norm_num
 
-private theorem tailVolume_pos {a : ℝ} (ha : a < 1) :
-    0 < volume.real (concurrenceTail a) := by
-  have h := concurrenceTail_volume_normalized a
-  rw [volume_tetrahedron_real] at h
-  by_cases hn : a < 0
-  · rw [ite_eq_left hn] at h
-    linarith
-  · rw [ite_eq_right hn, ite_eq_left ha] at h
-    have hpos : 0 < (1 - a) ^ 3 / 2 := by positivity
-    linarith
-
-private theorem definedMeanWitnesses :
-    ∃ a b : ℝ, a < 1 ∧ b < 1 ∧ 0 < volume.real (concurrenceTail a) ∧
-      0 < volume.real (concurrenceTail b) ∧ meanQuotient a ≠ meanQuotient b := by
-  have hzero : (0 : ℝ) < 1 := by norm_num
-  have hhalf : (1 / 2 : ℝ) < 1 := by norm_num
-  refine ⟨0, 1 / 2, hzero, hhalf, tailVolume_pos hzero, tailVolume_pos hhalf, ?_⟩
-  unfold meanQuotient
-  rw [concurrenceTail_score_second_moment hzero, concurrenceTail_score_second_moment hhalf]
-  norm_num
-
 private theorem zero_fails_survival : ¬ survivalArena.Law zeroReadout := by
   intro h
   have hzero := h 0
@@ -109,8 +88,12 @@ def meanSource : Registration meanArena (type_of% @concurrenceTail_score_second_
   sensitivity := sensitivity meanArena.Law actualMean zeroReadout zero_fails_mean
   dependence := by
     intro i
-    obtain ⟨a, b, _, _, _, _, hne⟩ := definedMeanWitnesses
-    exact ⟨(), a, b, hne⟩
+    refine ⟨(), 0, 1 / 2, ?_⟩
+    change meanQuotient 0 ≠ meanQuotient (1 / 2)
+    unfold meanQuotient
+    rw [concurrenceTail_score_second_moment (by norm_num : (0 : ℝ) < 1),
+      concurrenceTail_score_second_moment (by norm_num : (1 / 2 : ℝ) < 1)]
+    norm_num
 
 def survivalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@concurrenceTail_volume_normalized) (Realization thresholdSignature) Unit Unit where
