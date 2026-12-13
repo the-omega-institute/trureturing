@@ -253,4 +253,79 @@ theorem count_positive_pair_threshold {ι : Type*} [DecidableEq ι] (x : ι → 
 
 #print axioms count_positive_pair_threshold
 
+
+section DisjointBlockOR
+
+/-- Under exchangeability and support on at most two caps, inclusion-exclusion
+for a block of size a uses only the first two specified-site moments. -/
+def blockOrMean (a p q : ℚ) : ℚ := a * p - a * (a - 1) / 2 * q
+
+/-- Two nonempty disjoint OR blocks are simultaneously active only through
+one selected site in each block. -/
+def blockOrCov (a b p q : ℚ) : ℚ :=
+  a * b * q - blockOrMean a p q * blockOrMean b p q
+
+def pinnedMarginal (m : ℚ) : ℚ := 9 / (2 * m * (m + 2))
+def pinnedPair (m : ℚ) : ℚ := 81 / (32 * m * (m - 1) * (m + 2))
+
+theorem pinned_disjoint_or_formula (m : ℚ) (hm : 3 ≤ m) :
+    blockOrCov 1 2 (pinnedMarginal m) (pinnedPair m) =
+      81 * (4 * (m - 3)^2 + 5) / (64 * m^2 * (m - 1) * (m + 2)^2) := by
+  have hm₀ : m ≠ 0 := by linarith
+  have hm₁ : m-1 ≠ 0 := by linarith
+  have hm₂ : m+2 ≠ 0 := by linarith
+  unfold blockOrCov blockOrMean pinnedMarginal pinnedPair
+  field_simp [hm₀,hm₁,hm₂]
+  ring
+
+theorem pinned_disjoint_or_positive (m : ℚ) (hm : 3 ≤ m) :
+    0 < blockOrCov 1 2 (pinnedMarginal m) (pinnedPair m) := by
+  rw [pinned_disjoint_or_formula m hm]
+  have hm₀ : 0 < m := by linarith
+  have hm₁ : 0 < m-1 := by linarith
+  have hm₂ : 0 < m+2 := by linarith
+  positivity
+
+/-- After division by q squared, the OR covariance for a full partition
+depends just on the product of the block sizes. -/
+def fullOrCoeff (m : ℚ) : ℚ :=
+  32*m*(m-1)*(m+2)/81 - (16*(m-1)/9)^2 +
+    (16*(m-1)/9)*(m-2)/2 + (m-1)/4
+
+def fullOrScore (m t : ℚ) : ℚ := t * (fullOrCoeff m - t/4)
+
+theorem full_or_partition_formula (m a b : ℚ) (hm : 3 ≤ m) (h : a+b=m) :
+    blockOrCov a b (pinnedMarginal m) (pinnedPair m) =
+      (pinnedPair m)^2 * fullOrScore m (a*b) := by
+  have hm₀ : m ≠ 0 := by linarith
+  have hm₁ : m-1 ≠ 0 := by linarith
+  have hm₂ : m+2 ≠ 0 := by linarith
+  unfold blockOrCov blockOrMean pinnedMarginal pinnedPair fullOrScore fullOrCoeff
+  field_simp [hm₀,hm₁,hm₂]
+  rw [show b=m-a by linarith]
+  ring
+
+theorem full_or_score_increases (m u v : ℚ)
+    (hm : 3 ≤ m) (huv : u < v) (hv : v ≤ m^2/4) :
+    fullOrScore m u < fullOrScore m v := by
+  have hz : 0 ≤ m-3 := by linarith
+  have hcoeff : 0 < fullOrCoeff m - m^2/8 := by
+    have he : fullOrCoeff m - m^2/8 =
+        32*(m-3)^3/81 + 1007*(m-3)^2/648 +
+          287*(m-3)/162 + 235/648 := by unfold fullOrCoeff; ring
+    rw [he]
+    positivity
+  have h : 0 < fullOrCoeff m - (u+v)/4 := by linarith
+  have hp := mul_pos (sub_pos.mpr huv) h
+  have he : fullOrScore m v - fullOrScore m u =
+      (v-u) * (fullOrCoeff m - (u+v)/4) := by unfold fullOrScore; ring
+  linarith only [hp,he]
+
+#print axioms pinned_disjoint_or_formula
+#print axioms pinned_disjoint_or_positive
+#print axioms full_or_partition_formula
+#print axioms full_or_score_increases
+
+end DisjointBlockOR
+
 end D5.S3.Combinatorics.FacialRandomEmbeddings.ConditionedCapExternalFields
