@@ -20,8 +20,11 @@ internal sealed class FiniteScaleDirectionSharpnessDocument : IScribeDocumentDef
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix the cap at the anchor radial threshold ρ and use weights (1,0,t⁵). "
-                        + "Let z be a positive minimizer of F₀(y)=(A+D)y²+b/y³ and set P=F₀(z)>0. "
+                        "Let ρ be the unique real root of 40−76ρ+53ρ²−24ρ³=0. "
+                        + "Fix cap ρ and weights (1,0,t⁵). "
+                        + "Set A=(30ρ²−33ρ+36)/(1−ρ), D=ρ(76−106ρ+72ρ²)/(4(1−ρ)²), "
+                        + "and b=(ρ²−2ρ+4)/(4(2−ρ)(1−ρ)). "
+                        + "Let z minimize F₀(y)=(A+D)y²+b/y³ over y>0 and set P=F₀(z)>0. "
                         + "For sufficiently small ε>0 use t=ε³ and the depths (1−2t z,1). "
                         + "There is a Euclidean unit direction d with normalized squared error "
                         + "(d₁+d₂)²/(t²P)=2ε²/P. Let H be the directional Hessian of the "
