@@ -46,11 +46,13 @@ theorem probe_density (S : Finset I) (hne : S.Nonempty) :
       add_zero, Finset.sum_const, filtered_univ, nsmul_eq_mul]
     exact mul_inv_cancel₀ card_nonzero
 
-/-- The normalized ordered-slot probability of a uniform pure probe is uniform
-on the square of its support. -/
-theorem probe_probabilities (S : Finset I) (hne : S.Nonempty) (i j : I) :
+/-- The ordered-slot readout is uniform on the square of the probe's support.
+For empty support the matrix and the readout both vanish. -/
+theorem probe_probabilities (S : Finset I) (i j : I) :
     Complex.normSq (probe S i j) / (∑ a, ∑ b, Complex.normSq (probe S a b)) =
       if i ∈ S ∧ j ∈ S then (S.card : ℝ)⁻¹ ^ 2 else 0 := by
+  rcases S.eq_empty_or_nonempty with rfl | hne
+  · simp [probe_entry]
   let n : ℝ := S.card
   have n_ne : n ≠ 0 := by
     dsimp [n]
@@ -135,6 +137,12 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 private noncomputable def slots (X : Matrix I I ℂ) (a b : I) : ℝ :=
   Complex.normSq (X a b) / matrixPurity X
 
+private theorem slots_sum_eq_one {X : Matrix I I ℂ} (hne : X ≠ 0) :
+    (∑ a, ∑ b, slots X a b) = 1 := by
+  change (∑ a, ∑ b, Complex.normSq (X a b) / matrixPurity X) = 1
+  simp_rw [← Finset.sum_div]
+  exact div_self (matrixPurity_pos hne).ne'
+
 private noncomputable def weighted (K : I → I → ℝ) (X : Matrix I I ℂ) : ℝ :=
   ∑ a, ∑ b, K a b * slots X a b
 
@@ -144,11 +152,11 @@ private theorem slots_symmetric (X : Matrix I I ℂ) (hermitian : X.IsHermitian)
   change star (X b a) = X a b at h
   simp [slots, ← h, Complex.normSq_conj]
 
-private theorem weighted_probe (K : I → I → ℝ) (S : Finset I) (nonempty : S.Nonempty) :
+private theorem weighted_probe (K : I → I → ℝ) (S : Finset I) :
     weighted K (probe S) =
       (∑ a ∈ S, ∑ b ∈ S, K a b) * ((S.card : ℝ)⁻¹ ^ 2) := by
   unfold weighted slots matrixPurity
-  simp_rw [probe_probabilities S nonempty, mul_ite, mul_zero]
+  simp_rw [probe_probabilities S, mul_ite, mul_zero]
   have row (a : I) :
       (∑ b, if a ∈ S ∧ b ∈ S then K a b * ((S.card : ℝ)⁻¹ ^ 2) else 0) =
         if a ∈ S then (∑ b ∈ S, K a b) * ((S.card : ℝ)⁻¹ ^ 2) else 0 := by
@@ -169,13 +177,13 @@ theorem rows_agree_iff (K L : I → I → ℝ) :
       have present : ({a} : Finset I).Nonempty := ⟨a, by simp⟩
       obtain ⟨pos, trace⟩ := probe_density {a} present
       have h := agree (probe {a}) pos trace
-      rw [weighted_probe K _ present, weighted_probe L _ present] at h
+      rw [weighted_probe K _, weighted_probe L _] at h
       simpa using h
     · intro a b ne
       have present : ({a,b} : Finset I).Nonempty := ⟨a, by simp⟩
       obtain ⟨pos, trace⟩ := probe_density {a,b} present
       have h := agree (probe {a,b}) pos trace
-      rw [weighted_probe K _ present, weighted_probe L _ present] at h
+      rw [weighted_probe K _, weighted_probe L _] at h
       simpa [Finset.sum_pair ne, Finset.card_pair ne, add_assoc, div_eq_mul_inv, pow_two] using h
   · rintro ⟨diagonal, pairs⟩ X pos _
     exact SymmetricSlots.symmetric_slot_rows_agree K L (slots X)
@@ -186,25 +194,26 @@ variable {O : Type*} [Fintype O] [DecidableEq O]
 private def probabilityColumns (K : O → I → I → ℝ) : Prop :=
   (∀ o a b, 0 ≤ K o a b) ∧ ∀ a b, ∑ o, K o a b = 1
 
-/-- A column-stochastic matrix agrees with a constant slot reading exactly
-when every diagonal column is the reading and every reverse pair sums to twice it. -/
-theorem constant_column_conditions (K : O → I → I → ℝ) (v : O → ℝ)
-    (probability : ∀ X : Matrix I I ℂ, X.PosSemidef → X.trace = 1 →
-      ∑ a, ∑ b, slots X a b = 1) :
+/-- A matrix reads every density as the same vector exactly when each diagonal
+column is that vector and each pair of reversed columns sums to twice it. -/
+theorem constant_column_conditions (K : O → I → I → ℝ) (v : O → ℝ) :
     (∀ X : Matrix I I ℂ, X.PosSemidef → X.trace = 1 → ∀ o, weighted (K o) X = v o) ↔
       (∀ o a, K o a a = v o) ∧ (∀ o a b, a ≠ b → K o a b + K o b a = 2 * v o) := by
-  have fixed (o : O) (X : Matrix I I ℂ) (pos : X.PosSemidef) (trace : X.trace = 1) :
+  have fixed (o : O) (X : Matrix I I ℂ) (trace : X.trace = 1) :
       weighted (fun _ _ => v o) X = v o := by
-    simp only [weighted, ← Finset.mul_sum, probability X pos trace, mul_one]
+    have nonzero : X ≠ 0 := by
+      rintro rfl
+      simp at trace
+    simp only [weighted, ← Finset.mul_sum, slots_sum_eq_one nonzero, mul_one]
   have pointwise (o : O) := rows_agree_iff (K o) (fun _ _ => v o)
   constructor
   · intro realizes
     have each (o : O) := (pointwise o).mp (fun X pos trace =>
-      (realizes X pos trace o).trans (fixed o X pos trace).symm)
+      (realizes X pos trace o).trans (fixed o X trace).symm)
     exact ⟨fun o a => (each o).1 a, fun o a b h => by simpa [two_mul] using (each o).2 a b h⟩
   · rintro ⟨diags, pairs⟩ X pos trace o
     refine ((pointwise o).mpr ⟨diags o, fun a b h => ?_⟩ X pos trace).trans
-      (fixed o X pos trace)
+      (fixed o X trace)
     simpa [two_mul] using pairs o a b h
 
 private def identityColumn (o : I × I) (a b : I) : ℝ :=
@@ -302,12 +311,6 @@ theorem purity_eq_trace_square (X : Matrix I I ℂ) (h : X.IsHermitian) :
     have adjoint := congrArg (fun M : Matrix I I ℂ => M b a) h
     change conj (X a b) = X b a at adjoint
     rw [← adjoint, Complex.mul_conj]
-
-private theorem slots_sum_eq_one {X : Matrix I I ℂ} (hne : X ≠ 0) :
-    (∑ a, ∑ b, slots X a b) = 1 := by
-  change (∑ a, ∑ b, Complex.normSq (X a b) / matrixPurity X) = 1
-  simp_rw [← Finset.sum_div]
-  exact div_self (matrixPurity_pos hne).ne'
 
 private theorem slots_smul (c : ℂ) (nonzero : c ≠ 0) (X : Matrix I I ℂ) (i j : I) :
     slots (c • X) i j = slots X i j := by

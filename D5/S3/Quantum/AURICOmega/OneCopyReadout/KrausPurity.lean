@@ -479,18 +479,42 @@ private theorem classLine_degree_le (K : I → I → ℝ) (A B : Matrix I I ℂ)
   exact Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => by
     rw [natDegree_le_iff_coeff_eq_zero.mp (weightLine_degree _ _) k hk, mul_zero]
 
-/-- A varying slot in an exact line of the readout identity forces the same purity multiplier
-at both independent input directions. -/
+private def slotWeight (K : I → I → ℝ) (A : Matrix I I ℂ) : ℝ :=
+  ∑ i, ∑ j, K i j * Complex.normSq (A i j)
+
+private theorem slotWeight_smul (K : I → I → ℝ) (a : ℂ) (A : Matrix I I ℂ) :
+    slotWeight K (a • A) = Complex.normSq a * slotWeight K A := by
+  simp only [slotWeight, Matrix.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
+private theorem matrixPurity_smul (a : ℂ) (A : Matrix I I ℂ) :
+    matrixPurity (a • A) = Complex.normSq a * matrixPurity A := by
+  simpa [slotWeight, matrixPurity] using slotWeight_smul (fun _ _ => 1) a A
+
+private theorem varying_slot_independent (K : I → I → ℝ) {A B : Matrix I I ℂ}
+    (varies : slotWeight K A * matrixPurity B ≠ slotWeight K B * matrixPurity A) :
+    ∀ t : ℝ, A + (t : ℂ) • B ≠ 0 := by
+  intro t hz
+  have eq : A = (- (t : ℂ)) • B := by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left hz
+  apply varies
+  rw [eq, slotWeight_smul, matrixPurity_smul]
+  ring
+
+/-- A varying slot in an exact line of the readout identity forces one purity multiplier
+on the real span of the two input matrices. -/
 theorem proportional_purity_for_varying_slot
     (F : Matrix I I ℂ →ₗ[ℂ] Matrix I I ℂ) (K : I → I → ℝ)
     (A B : Matrix I I ℂ) (i j : I)
-    (hB : B ≠ 0) (indep : ∀ t : ℝ, A + (t : ℂ) • B ≠ 0)
-    (varies : (∑ k, ∑ l, K k l * Complex.normSq (A k l)) * matrixPurity B ≠
-      (∑ k, ∑ l, K k l * Complex.normSq (B k l)) * matrixPurity A)
+    (varies : slotWeight K A * matrixPurity B ≠ slotWeight K B * matrixPurity A)
     (readout : ∀ X : Matrix I I ℂ, X ∈ Set.range (fun t : ℝ => A + (t : ℂ) • B) →
-      matrixPurity X * Complex.normSq (F X i j) =
-        matrixPurity (F X) * ∑ k, ∑ l, K k l * Complex.normSq (X k l)) :
-    matrixPurity (F A) * matrixPurity B = matrixPurity (F B) * matrixPurity A := by
+      matrixPurity X * Complex.normSq (F X i j) = matrixPurity (F X) * slotWeight K X) :
+    ∃ c : ℝ, ∀ s t : ℝ,
+      matrixPurity (F ((s : ℂ) • A + (t : ℂ) • B)) =
+        c * matrixPurity ((s : ℂ) • A + (t : ℂ) • B) := by
+  have hB : B ≠ 0 := by
+    rintro rfl
+    simp [slotWeight, matrixPurity] at varies
+  have indep := varying_slot_independent K varies
   have poly :
       purityLine A B * weightLine (F A i j) (F B i j) =
         purityLine (F A) (F B) * classLine K A B := by
@@ -499,19 +523,26 @@ theorem proportional_purity_for_varying_slot
     ext t
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true, eval_mul, purityLine_eval,
       weightLine_eval, classLine_eval]
-    simpa [map_add, map_smul] using readout (A + (t : ℂ) • B) ⟨t, rfl⟩
+    simpa [map_add, map_smul, slotWeight] using readout (A + (t : ℂ) • B) ⟨t, rfl⟩
   obtain ⟨c, hc⟩ := purity_proportional_on_plane _ _ _ _
       (purityLine_degree A B hB)
       (fun t => by rw [purityLine_eval]; exact matrixPurity_pos (indep t))
       (purityLine_degree_le _ _) (classLine_degree_le _ _ _)
       (by simpa [classLine_coeff_zero, classLine_coeff_two, purityLine_coeff_zero,
-        purityLine_coeff_two] using varies) poly
-  have c0 := congrArg (fun p : ℝ[X] => p.coeff 0) hc
-  have c2 := congrArg (fun p : ℝ[X] => p.coeff 2) hc
-  simp only [coeff_mul_C, purityLine_coeff_zero] at c0
-  simp only [coeff_mul_C, purityLine_coeff_two] at c2
-  rw [c0, c2]
-  ring
+        purityLine_coeff_two, slotWeight] using varies) poly
+  refine ⟨c, fun s t => ?_⟩
+  by_cases hs : s = 0
+  · have at_B := congrArg (fun p : ℝ[X] => p.coeff 2) hc
+    simp only [coeff_mul_C, purityLine_coeff_two] at at_B
+    simp only [hs, Complex.ofReal_zero, zero_smul, zero_add, map_smul, matrixPurity_smul, at_B]
+    ring
+  · have line (r : ℝ) : matrixPurity (F (A + (r : ℂ) • B)) =
+        c * matrixPurity (A + (r : ℂ) • B) := by
+      simpa [eval_mul, purityLine_eval, map_add, map_smul, mul_comm] using congrArg (fun p : ℝ[X] => p.eval r) hc
+    have split : (s : ℂ) • A + (t : ℂ) • B = (s : ℂ) • (A + ((t/s : ℝ) : ℂ) • B) := by
+      rw [smul_add, smul_smul, ← Complex.ofReal_mul, show s * (t/s) = t by field_simp]
+    rw [split, map_smul, matrixPurity_smul, matrixPurity_smul, line]
+    ring
 
 open scoped MatrixOrder Matrix.Norms.L2Operator ComplexOrder
 
@@ -557,17 +588,6 @@ theorem cross_readout_on_hermitian [DecidableEq I] [Nonempty I]
   have at_zero := congrArg (fun p : ℝ[X] => p.eval 0) poly
   simpa [purityLine_eval, weightLine_eval, classLine_eval] using at_zero
 
-private def slotWeight (K : I → I → ℝ) (A : Matrix I I ℂ) : ℝ :=
-  ∑ i, ∑ j, K i j * Complex.normSq (A i j)
-
-private theorem slotWeight_smul (K : I → I → ℝ) (a : ℂ) (A : Matrix I I ℂ) :
-    slotWeight K (a • A) = Complex.normSq a * slotWeight K A := by
-  simp only [slotWeight, Matrix.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
-private theorem matrixPurity_smul (a : ℂ) (A : Matrix I I ℂ) :
-    matrixPurity (a • A) = Complex.normSq a * matrixPurity A := by
-  simpa [slotWeight, matrixPurity] using slotWeight_smul (fun _ _ => 1) a A
 
 /-- The cleared ordered-slot identity extends from density inputs to all
 Hermitian matrices by homogeneity and positive-definite translation. -/
@@ -606,15 +626,6 @@ theorem cross_readout_from_density [DecidableEq I] [Nonempty I]
     _ = Complex.normSq X.trace ^ 2 * (matrixPurity B * Complex.normSq (F B i j)) := by ring
     _ = _ := by rw [h]; ring
 
-private theorem varying_slot_independent (K : I → I → ℝ) {A B : Matrix I I ℂ}
-    (varies : slotWeight K A * matrixPurity B ≠ slotWeight K B * matrixPurity A) :
-    ∀ t : ℝ, A + (t : ℂ) • B ≠ 0 := by
-  intro t hz
-  have eq : A = (- (t : ℂ)) • B := by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left hz
-  apply varies
-  rw [eq, slotWeight_smul, matrixPurity_smul]
-  ring
-
 private def slotRatio (K : I → I → ℝ) (A : Matrix I I ℂ) : ℝ :=
   slotWeight K A / matrixPurity A
 
@@ -638,12 +649,15 @@ theorem uniform_purity_from_nonconstant_slot
     have nonzeroY := (matrixPurity_pos nzY).ne'
     have different := fun h => hsep ((div_eq_div_iff nonzeroX nonzeroY).2 h)
     apply (div_eq_div_iff nonzeroX nonzeroY).2
-    apply proportional_purity_for_varying_slot F K X Y i j nzY
-      (varying_slot_independent K different) different
-    intro M hM
-    obtain ⟨t, rfl⟩ := hM
-    apply readout
-    exact hX.add (hY.smul (by simp : star (t : ℂ) = (t : ℂ)))
+    obtain ⟨c, span⟩ := proportional_purity_for_varying_slot F K X Y i j different (by
+      intro M hM
+      obtain ⟨t, rfl⟩ := hM
+      apply readout
+      exact hX.add (hY.smul (by simp : star (t : ℂ) = (t : ℂ))))
+    have h₁ : matrixPurity (F X) = c * matrixPurity X := by simpa using span 1 0
+    have h₂ : matrixPurity (F Y) = c * matrixPurity Y := by simpa using span 0 1
+    rw [h₁,h₂]
+    ring
   refine ⟨purityRatio F A, fun X hX => ?_⟩
   by_cases nzX : X = 0
   · simp [nzX, matrixPurity]

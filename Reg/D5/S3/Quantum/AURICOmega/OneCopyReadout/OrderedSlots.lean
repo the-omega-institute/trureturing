@@ -46,20 +46,20 @@ private def zeroReadout : Realization signature.{u} :=
 abbrev arena : Arena.{u+1,u,0,0,0} where
   signature := signature
   Law r := ∀ {I : Type u} [f : Fintype I] [d : DecidableEq I]
-    (S : Finset I), S.Nonempty → ∀ i j : I,
+    (S : Finset I) (i j : I),
     r.readout () ⟨I,f,d,i,j⟩ S = if i ∈ S ∧ j ∈ S then (S.card : ℝ)⁻¹ ^ 2 else 0
 
 private theorem rejects_zero : ¬ arena.{u}.Law zeroReadout := by
   intro h
   let i : ULift.{u} Bool := ⟨true⟩
-  have impossible := h ({i} : Finset (ULift.{u} Bool)) (by simp) i i
+  have impossible := h ({i} : Finset (ULift.{u} Bool)) i i
   norm_num [zeroReadout, realize] at impossible
 
 private theorem varies (i j : ULift.{u} Bool) (ne : i ≠ j) :
     readProbe ⟨ULift.{u} Bool,inferInstance,inferInstance,i,i⟩ {i} ≠
       readProbe ⟨ULift.{u} Bool,inferInstance,inferInstance,i,i⟩ {j} := by
   unfold readProbe
-  rw [probe_probabilities _ (by simp), probe_probabilities _ (by simp)]
+  rw [probe_probabilities, probe_probabilities]
   norm_num [ne]
 
 noncomputable def source : Registration arena.{u} (type_of% @probe_probabilities.{u}) where
@@ -104,9 +104,9 @@ noncomputable def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
     definition := none
-    coordinates := #[0, 1, 2, 5, 6]
+    coordinates := #[0, 1, 2, 4, 5]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none

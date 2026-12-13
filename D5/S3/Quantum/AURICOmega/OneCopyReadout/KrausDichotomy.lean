@@ -250,12 +250,12 @@ private theorem purity_nonneg (X : Matrix I I ℂ) : 0 ≤ matrixPurity X :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
 
 private theorem sqrt_purity_times_diagonal
-    (X : Matrix I I ℂ) (p : I → I → ℝ)
+    (X : Matrix I I ℂ) (p : I → ℝ)
     (diagonal_real : ∀ i, (X i i).im = 0)
     (diagonal_nonneg : ∀ i, 0 ≤ (X i i).re)
     (trace_one : ∑ i, (X i i).re = 1)
-    (weight : ∀ i j, Complex.normSq (X i j) = matrixPurity X * p i j) :
-    Real.sqrt (matrixPurity X) * (∑ i, Real.sqrt (p i i)) = 1 := by
+    (weight : ∀ i, Complex.normSq (X i i) = matrixPurity X * p i) :
+    Real.sqrt (matrixPurity X) * (∑ i, Real.sqrt (p i)) = 1 := by
   rw [Finset.mul_sum, ← trace_one]
   apply Finset.sum_congr rfl
   intro i _
@@ -270,22 +270,22 @@ private theorem midpoint_purity (X Y : Matrix I I ℂ) :
   simp [Complex.normSq_apply, Complex.mul_re, Complex.mul_im]
   ring
 
-/-- A convex family of density matrices with common squared-modulus readout is a singleton
-whenever it is nonempty. Midpoint closure suffices. -/
+/-- A midpoint-closed family of density matrices with common normalized squared
+diagonal readout has at most one element. -/
 theorem constant_readout_subsingleton
-    (S : Set (Matrix I I ℂ)) (p : I → I → ℝ)
+    (S : Set (Matrix I I ℂ)) (p : I → ℝ)
     (midpoint : ∀ X ∈ S, ∀ Y ∈ S, (1 / 2 : ℂ) • (X + Y) ∈ S)
     (diagonal_real : ∀ X ∈ S, ∀ i, (X i i).im = 0)
     (diagonal_nonneg : ∀ X ∈ S, ∀ i, 0 ≤ (X i i).re)
     (trace_one : ∀ X ∈ S, ∑ i, (X i i).re = 1)
-    (weight : ∀ X ∈ S, ∀ i j, Complex.normSq (X i j) = matrixPurity X * p i j) :
+    (weight : ∀ X ∈ S, ∀ i, Complex.normSq (X i i) = matrixPurity X * p i) :
     S.Subsingleton := by
   intro X hX Y hY
   have sqrt_purity (Z : Matrix I I ℂ) (hZ : Z ∈ S) :
-      Real.sqrt (matrixPurity Z) * (∑ i, Real.sqrt (p i i)) = 1 :=
+      Real.sqrt (matrixPurity Z) * (∑ i, Real.sqrt (p i)) = 1 :=
     sqrt_purity_times_diagonal Z p (diagonal_real Z hZ) (diagonal_nonneg Z hZ)
       (trace_one Z hZ) (weight Z hZ)
-  have nonzero : (∑ i, Real.sqrt (p i i)) ≠ 0 := by
+  have nonzero : (∑ i, Real.sqrt (p i)) ≠ 0 := by
     intro h
     simpa [h] using sqrt_purity X hX
   have eq_purity (Z : Matrix I I ℂ) (hZ : Z ∈ S) : matrixPurity Z = matrixPurity X := by
@@ -395,15 +395,15 @@ theorem fixed_state_on_density_inputs
     obtain ⟨q, hq, hq'⟩ := success B posB trB
     obtain ⟨C, hc, ht, he⟩ := normalized_midpoint F A B posA posB trA trB p q hp hq hp' hq'
     exact ⟨C, hc, ht, he.symm⟩
-  have same := constant_readout_subsingleton S v midpoint
+  have same := constant_readout_subsingleton S (fun i => v i i) midpoint
     (fun X hX i => Complex.le_def.mp ((density X hX).1.diag_nonneg (i := i)) |>.2.symm)
     (fun X hX i => Complex.le_def.mp ((density X hX).1.diag_nonneg (i := i)) |>.1)
     (fun X hX => by
       have h := congrArg Complex.re ((density X hX).2)
       simpa [Matrix.trace, Complex.re_sum] using h)
-    (fun X hX i j => by
+    (fun X hX i => by
       obtain ⟨A, pos, trace, rfl⟩ := hX
-      exact fixed A pos trace i j)
+      exact fixed A pos trace i i)
   refine ⟨τ, (density τ memτ).1, (density τ memτ).2, ?_⟩
   intro A pos trace
   have equality := same (show normalized (F A) ∈ S from ⟨A, pos, trace, rfl⟩) memτ
@@ -520,7 +520,7 @@ theorem trace_mul_pure (M : Matrix I I ℂ) (x : I → ℂ) :
 
 /-- Positive success and trace nonincrease on density states give a strictly
 positive effect bounded by the identity. -/
-theorem effect_bounds [DecidableEq I] (E : Matrix I I ℂ) (positive : E.PosSemidef)
+theorem effect_bounds [DecidableEq I] (E : Matrix I I ℂ)
     (probability : ∀ X : Matrix I I ℂ, X.PosSemidef → X.trace = 1 →
       0 < (E * X).trace ∧ (E * X).trace ≤ 1) :
     E.PosDef ∧ ((1 : Matrix I I ℂ) - E).PosSemidef := by
@@ -571,10 +571,31 @@ theorem effect_bounds [DecidableEq I] (E : Matrix I I ℂ) (positive : E.PosSemi
       rw [Matrix.trace_vecMulVec, dotProduct_comm]
     rw [show (E * B).trace = dotProduct (star x) (E.mulVec x) from trace_mul_pure E x] at upper lower
     exact ⟨lower, idtrace ▸ upper⟩
-  refine ⟨Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨positive.isHermitian, fun x hx =>
+  have realForm (x : I → ℂ) : star (dotProduct (star x) (E.mulVec x)) =
+      dotProduct (star x) (E.mulVec x) := by
+    by_cases hx : x = 0
+    · simp [hx]
+    · have real : dotProduct (star x) (E.mulVec x) =
+          ((dotProduct (star x) (E.mulVec x)).re : ℂ) :=
+        Complex.eq_re_of_ofReal_le (r := 0) (by simpa using (quadratic x hx).1.le)
+      exact (congrArg star real).trans (by simpa using real.symm)
+  have hermitian : E.IsHermitian := by
+    apply Matrix.isSymmetric_toEuclideanLin_iff.mp
+    apply (LinearMap.isSymmetric_iff_inner_map_self_real _).mpr
+    intro v
+    have h := realForm (WithLp.ofLp v)
+    have inner_real : star (inner ℂ v (E.toEuclideanLin v)) = inner ℂ v (E.toEuclideanLin v) := by
+      simpa only [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin, Matrix.toLin'_apply,
+        dotProduct_comm (E.mulVec _)] using h
+    calc
+      star (inner ℂ (E.toEuclideanLin v) v) = inner ℂ v (E.toEuclideanLin v) :=
+        inner_conj_symm v (E.toEuclideanLin v)
+      _ = star (inner ℂ v (E.toEuclideanLin v)) := inner_real.symm
+      _ = inner ℂ (E.toEuclideanLin v) v := inner_conj_symm (E.toEuclideanLin v) v
+  refine ⟨Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨hermitian, fun x hx =>
     (quadratic x hx).1⟩, ?_⟩
   apply Matrix.posSemidef_iff_dotProduct_mulVec.mpr
-  refine ⟨Matrix.isHermitian_one.sub positive.isHermitian, fun x => ?_⟩
+  refine ⟨Matrix.isHermitian_one.sub hermitian, fun x => ?_⟩
   by_cases zero : x = 0
   · simp [zero]
   rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub]
@@ -590,7 +611,7 @@ open ScaledUnitary FixedState
 open NormalizedMixture (normalized)
 open DensitySpan (fixed_effect_on_all_inputs)
 open KrausEffect
-  (effect trace_image_eq_effect effect_positive_semidefinite effect_bounds)
+  (effect trace_image_eq_effect effect_bounds)
 open scoped BigOperators Matrix ComplexOrder
 
 variable {I K : Type*} [Fintype I] [DecidableEq I] [Fintype K] [Nonempty I]
@@ -674,7 +695,7 @@ theorem readout_dichotomy (A : K → Matrix I I ℂ)
       rw [image_eq]
       exact trace_image_eq_effect A X
     obtain ⟨positiveEffect, upperEffect⟩ :=
-      effect_bounds (effect A) (effect_positive_semidefinite A) (by
+      effect_bounds (effect A) (by
         intro X pos trace
         rw [← trace_against, image_eq]
         exact success X pos trace)

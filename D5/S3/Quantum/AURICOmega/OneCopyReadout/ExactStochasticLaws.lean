@@ -16,7 +16,7 @@ open private canonicalCPOfPhyslib
   from D5.S3.Quantum.Foundation.FiniteKrausChannel
 
 open private canonicalAction from D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausDichotomy
-open private slots slots_smul slots_sum_eq_one weighted probabilityColumns identityColumn
+open private slots slots_smul weighted probabilityColumns identityColumn
   from D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
 
 noncomputable section
@@ -206,11 +206,6 @@ private theorem fixed_law
     (bounded : ((1 : Matrix I I ℂ) - E).PosSemidef) (traceτ : τ.trace = 1)
     (action : ∀ X, canonicalAction Φ X = (E * X).trace • τ) :
     SuccessReadout Φ K ↔ FixedColumns K τ := by
-  have total (X : Matrix I I ℂ) (_ : X.PosSemidef) (trace : X.trace = 1) :
-      (∑ a, ∑ b, slots X a b) = 1 := by
-    apply slots_sum_eq_one
-    intro h
-    simp [h] at trace
   have successful (X : Matrix I I ℂ) (pos : X.PosSemidef) (trace : X.trace = 1) :
       0 < (canonicalAction Φ X).trace ∧ (canonicalAction Φ X).trace ≤ 1 := by
     rw [action]
@@ -222,7 +217,7 @@ private theorem fixed_law
     intro zero
     have h := (successful X pos trace).1
     simp [action, zero] at h
-  have columns := constant_column_conditions K (fun o => slots τ o.1 o.2) total
+  have columns := constant_column_conditions K (fun o => slots τ o.1 o.2)
   constructor
   · intro success
     exact columns.mp (fun X pos trace o => ((success X pos trace).2 o).trans (normalized X pos trace o))
