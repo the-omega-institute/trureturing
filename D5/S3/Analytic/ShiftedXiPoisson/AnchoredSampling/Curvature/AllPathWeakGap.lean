@@ -32,7 +32,7 @@ open private offset_cap_eventually_supercritical from
 noncomputable def centeredProfile (A b D w y : ℝ) :=
   A * y^2 + b / y^3 + D * ((max 0 (y-w))^2 - (max 0 (-w))^2)
 
-private theorem centered_radial_nonnegative {D w y : ℝ} (hD : 0 ≤ D) (hy : 0 ≤ y) :
+theorem centered_radial_nonnegative {D w y : ℝ} (hD : 0 ≤ D) (hy : 0 ≤ y) :
     0 ≤ D * ((max 0 (y-w))^2 - (max 0 (-w))^2) := by
   apply mul_nonneg hD
   apply sub_nonneg.mpr
