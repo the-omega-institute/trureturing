@@ -72,3 +72,4 @@ For sampling without replacement, express the subset-count ratio as the product 
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/HKPOpenProblem3.functionMean`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/HKPOpenProblem3.openProblem3`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/HKPOpenProblem3.pointMean`
+- Dependency: [D5/S3/Geometry/FiniteGeometry/CrupiFicarra52](CrupiFicarra52.md)

@@ -7,6 +7,7 @@
    digest: Exact non-hitting means and the common asymptotic constant of HKP Open problem 3. -/
 
 import D5.S3.Arith.Congruence.ConditionalComparison.FiniteProbability
+import D5.S3.Geometry.FiniteGeometry.CrupiFicarra52
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.BigOperators
@@ -36,6 +37,9 @@ open Erdos7 Filter Finset
 open scoped BigOperators LinearAlgebra.Projectivization Topology
 
 namespace D5.S3.Geometry.FiniteGeometry.HKPOpenProblem3
+
+open D5.S3.Geometry.FiniteGeometry.CrupiFicarra52
+  (affine verticalPoint closeLine affine_incidence verticalPoint_not_graph affine_injective)
 
 noncomputable section
 
@@ -223,40 +227,9 @@ private theorem card_avoiding [Fintype K] (l : Line K) :
     Nat.card_eq_fintype_card]
   omega
 
-/-- The affine point `(x,y)` in the chart `z=1`. -/
-private def affinePoint (xy : K × K) : Point K :=
-  Projectivization.mk K ![xy.1, xy.2, 1] (by
-    intro h
-    have e := congrFun h (2 : Fin 3)
-    simp at e)
-
-/-- The point common to the projective closures of all vertical lines. -/
-private def verticalInfinity : Point K :=
-  Projectivization.mk K ![0, 1, 0] (by
-    intro h
-    have e := congrFun h (1 : Fin 3)
-    simp at e)
-
-/-- The projective closure of `y = a*x + b`. -/
-private def affineLine (ab : K × K) : Line K :=
-  Projectivization.mk K ![-ab.1, 1, -ab.2] (by
-    intro h
-    have e := congrFun h (1 : Fin 3)
-    simp at e)
-
-private theorem affinePoint_injective : Function.Injective (affinePoint (K := K)) := by
+private theorem affineLine_injective : Function.Injective (fun ab : K × K ↦ closeLine (.graph ab.1 ab.2)) := by
   intro u v huv
-  unfold affinePoint at huv
-  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' K _ _ _ _).mp huv
-  have h2 := congrFun ha (2 : Fin 3)
-  have ha1 : a = 1 := by simpa using h2
-  rw [ha1, one_smul] at ha
-  exact Prod.ext (by simpa using (congrFun ha (0 : Fin 3)).symm)
-    (by simpa using (congrFun ha (1 : Fin 3)).symm)
-
-private theorem affineLine_injective : Function.Injective (affineLine (K := K)) := by
-  intro u v huv
-  unfold affineLine at huv
+  simp only [closeLine] at huv
   obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' K _ _ _ _).mp huv
   have h1 := congrFun ha (1 : Fin 3)
   have ha1 : a = 1 := by simpa using h1
@@ -264,34 +237,20 @@ private theorem affineLine_injective : Function.Injective (affineLine (K := K)) 
   exact Prod.ext (by simpa using (congrFun ha (0 : Fin 3)).symm)
     (by simpa using (congrFun ha (2 : Fin 3)).symm)
 
-private theorem incident_verticalInfinity_mk (v : Fin 3 → K) (hv : v ≠ 0) :
-    Incident verticalInfinity (Projectivization.mk K v hv) ↔ v 1 = 0 := by
-  unfold verticalInfinity
+private theorem incident_verticalPoint_mk (v : Fin 3 → K) (hv : v ≠ 0) :
+    Incident verticalPoint (Projectivization.mk K v hv) ↔ v 1 = 0 := by
+  unfold verticalPoint
   simp only [Incident, Projectivization.orthogonal_mk]
   simp [dotProduct, Fin.sum_univ_three]
 
-private theorem not_incident_verticalInfinity_affineLine (ab : K × K) :
-    ¬ Incident verticalInfinity (affineLine ab) := by
-  unfold affineLine
-  rw [incident_verticalInfinity_mk]
-  simp
-
-private theorem incident_affine (xy ab : K × K) :
-    Incident (affinePoint xy) (affineLine ab) ↔ xy.2 = ab.1 * xy.1 + ab.2 := by
-  unfold affinePoint affineLine
-  simp only [Incident, Projectivization.orthogonal_mk]
-  rw [dotProduct, Fin.sum_univ_three]
-  change (-ab.1) * xy.1 + (1 : K) * xy.2 + (-ab.2) * 1 = 0 ↔ _
-  simp only [one_mul, mul_one, neg_mul]
-  constructor <;> intro h
-  · linear_combination h
-  · linear_combination h
-
 /-- Every line avoiding `[0:1:0]` has a unique slope and intercept. -/
 private def nonverticalEquiv :
-    (K × K) ≃ {l : Line K // ¬ Incident verticalInfinity l} := by
+    (K × K) ≃ {l : Line K // ¬ Incident verticalPoint l} := by
   refine Equiv.ofBijective
-    (fun ab ↦ ⟨affineLine ab, not_incident_verticalInfinity_affineLine ab⟩) ⟨?_, ?_⟩
+    (fun ab ↦ ⟨closeLine (.graph ab.1 ab.2), fun h ↦
+      verticalPoint_not_graph ab.1 ab.2
+        ((Configuration.ofField.mem_iff _ _).2 (Projectivization.orthogonal_comm.mp h))⟩)
+    ⟨?_, ?_⟩
   · intro a b h
     exact affineLine_injective (congrArg Subtype.val h)
   · intro l
@@ -301,11 +260,11 @@ private def nonverticalEquiv :
       intro hy
       apply l.property
       rw [← Projectivization.mk_rep l.val]
-      exact (incident_verticalInfinity_mk v hv).2 hy
+      exact (incident_verticalPoint_mk v hv).2 hy
     refine ⟨(-(v 0 / v 1), -(v 2 / v 1)), Subtype.ext ?_⟩
-    change affineLine _ = l.val
+    change closeLine (.graph (-(v 0 / v 1)) (-(v 2 / v 1))) = l.val
     rw [← Projectivization.mk_rep l.val]
-    unfold affineLine
+    simp only [closeLine]
     apply (Projectivization.mk_eq_mk_iff' K _ _ _ _).2
     refine ⟨(v 1)⁻¹, ?_⟩
     change (v 1)⁻¹ • v = _
@@ -317,11 +276,12 @@ variable [Fintype K]
 /-- The paper's sample `S_f` consists of the graph and the common point at infinity. -/
 private def graphWithInfinity (f : K → K) : Finset (Point K) := by
   classical
-  exact insert verticalInfinity (Finset.univ.map ⟨fun x ↦ affinePoint (x, f x),
-    fun _ _ h ↦ congrArg Prod.fst (affinePoint_injective h)⟩)
+  exact insert verticalPoint (Finset.univ.map ⟨fun x ↦ affine x (f x),
+    fun x y h ↦ congrArg Prod.fst
+      (show (x, f x) = (y, f y) from affine_injective h)⟩)
 
 private theorem mem_functionSample (f : K → K) (p : Point K) :
-    p ∈ graphWithInfinity f ↔ p = verticalInfinity ∨ ∃ x : K, affinePoint (x, f x) = p := by
+    p ∈ graphWithInfinity f ↔ p = verticalPoint ∨ ∃ x : K, affine x (f x) = p := by
   classical
   unfold graphWithInfinity
   rw [Finset.mem_insert]
@@ -335,8 +295,8 @@ private theorem mem_functionSample (f : K → K) (p : Point K) :
 
 private theorem misses_functionSample_iff (f : K → K) (l : Line K) :
     Misses Incident (graphWithInfinity f) l ↔
-      (¬ Incident verticalInfinity l) ∧
-        ∀ x, ¬ Incident (affinePoint (x, f x)) l := by
+      (¬ Incident verticalPoint l) ∧
+        ∀ x, ¬ Incident (affine x (f x)) l := by
   unfold Misses
   simp only [mem_functionSample]
   constructor
@@ -348,9 +308,17 @@ private theorem misses_functionSample_iff (f : K → K) (l : Line K) :
 
 private theorem misses_functionSample_affineLine
     (f : K → K) (ab : K × K) :
-    Misses Incident (graphWithInfinity f) (affineLine ab) ↔
+    Misses Incident (graphWithInfinity f) (closeLine (.graph ab.1 ab.2)) ↔
       ∀ x, f x ≠ ab.1 * x + ab.2 := by
-  simp [misses_functionSample_iff, incident_affine, not_incident_verticalInfinity_affineLine]
+  have hVertical : ¬ Incident verticalPoint (closeLine (.graph ab.1 ab.2)) :=
+    fun h ↦ verticalPoint_not_graph ab.1 ab.2
+      ((Configuration.ofField.mem_iff _ _).2 (Projectivization.orthogonal_comm.mp h))
+  rw [misses_functionSample_iff, and_iff_right hVertical]
+  apply forall_congr'
+  intro x
+  exact not_congr (Projectivization.orthogonal_comm.trans
+    ((Configuration.ofField.mem_iff _ _).symm.trans
+      (affine_incidence (x, f x) (.graph ab.1 ab.2))))
 
 end ProjectivePlane
 
@@ -553,8 +521,8 @@ private theorem functionMean_eq :
   let r : ℚ := (1 - 1 / (Fintype.card K : ℚ)) ^ Fintype.card K
   have lineProb (l : Line K) :
       (FiniteLaw.uniform (K → K)).prob (fun f ↦ Misses Incident (graphWithInfinity f) l) =
-        if ¬ Incident verticalInfinity l then r else 0 := by
-    by_cases hl : Incident verticalInfinity l
+        if ¬ Incident verticalPoint l then r else 0 := by
+    by_cases hl : Incident verticalPoint l
     · rw [ite_eq_right (not_not_intro hl)]
       calc
         _ = (FiniteLaw.uniform (K → K)).prob (fun _ ↦ False) := by
@@ -563,7 +531,7 @@ private theorem functionMean_eq :
         _ = 0 := by simp [FiniteLaw.prob]
     · rw [ite_eq_left hl]
       let ab := (nonverticalEquiv (K := K)).symm ⟨l, hl⟩
-      have he : affineLine ab = l :=
+      have he : closeLine (.graph ab.1 ab.2) = l :=
         congrArg Subtype.val ((nonverticalEquiv (K := K)).apply_symm_apply ⟨l, hl⟩)
       calc
         _ = (FiniteLaw.uniform (K → K)).prob (fun f ↦ ∀ x, f x ≠ ab.1 * x + ab.2) := by
@@ -574,7 +542,7 @@ private theorem functionMean_eq :
         _ = _ := prob_uniform_function_avoids (fun x ↦ ab.1 * x + ab.2)
   simp_rw [lineProb, ← Finset.sum_filter]
   rw [Finset.sum_const, nsmul_eq_mul, ← Fintype.card_subtype]
-  have hcard : Fintype.card {l : Line K // ¬ Incident verticalInfinity l} = Fintype.card K ^ 2 := by
+  have hcard : Fintype.card {l : Line K // ¬ Incident verticalPoint l} = Fintype.card K ^ 2 := by
     rw [← Fintype.card_congr (nonverticalEquiv (K := K)), Fintype.card_prod, pow_two]
   rw [hcard, Nat.cast_pow]
 
