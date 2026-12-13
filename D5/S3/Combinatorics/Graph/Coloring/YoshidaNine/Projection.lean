@@ -21,7 +21,8 @@ open YoshidaEdgeColoring YoshidaTargetRamsey YoshidaSeven.ChainWitness
 def targetEdges : Edges 7 := ![(0, 5), (1, 5), (2, 6), (3, 6), (4, 6), (5, 6)]
 
 theorem target_ne : ∀ i, (targetEdges i).1 ≠ (targetEdges i).2 := by decide
-private theorem target_distinct : Function.Injective (YoshidaSeven.ChainWitness.edge targetEdges) := by decide
+private theorem target_distinct :
+    Function.Injective (YoshidaSeven.ChainWitness.edge targetEdges) := by decide
 
 abbrev target := graph targetEdges target_ne
 
@@ -109,6 +110,25 @@ private theorem checkWitness_lift {t root link : Nat} {E : Edges t} {r : ChainRo
   exact List.all_eq_true.mp (List.all_eq_true.mp hcolor j hj) _
     (show edgeIndex (placed E (r.place j) e) ∈ used E r j from hi)
 
+/-- Each order-eight representative either has a chain itself or has a chain
+in every extension by one vertex. -/
+theorem forces_of_prefix {t : Nat} {E : Edges t}
+    (hne : ∀ i, (E i).1 ≠ (E i).2) (he : Function.Injective (YoshidaSeven.ChainWitness.edge E))
+    (rootBound : ∀ i < 6178, catalog8 i < 2 ^ 28)
+    (covered : ∀ i < 6178,
+      (∃ r : ChainRow t 8, checkWitness E (catalog8 i) r = true) ∨
+      (∀ link < 256, ∃ r : ChainRow t 9,
+        checkWitness E (extendMask (catalog8 i) link) r = true)) :
+    TargetForces (graph E hne) 9 := by
+  classical
+  intro R
+  obtain ⟨i, hi, h⟩ := cover8 (edgeColoring R ∘ Sym2.map Fin.castSucc)
+  obtain ⟨link, hl, fit⟩ := normalize_extension (rootBound i hi) h
+  rcases covered i hi with ⟨row, checked⟩ | extensions
+  · exact checkWitness_sound E hne he R (checkWitness_lift hne checked) fit
+  · obtain ⟨row, checked⟩ := extensions link hl
+    exact checkWitness_sound E hne he R checked fit
+
 theorem forces_of_checks
     (rootBound : ∀ i < 6178, catalog8 i < 2 ^ 28)
     (ordinaryRows : ∀ i < 6178, i ≠ exceptionalIndex →
@@ -116,18 +136,12 @@ theorem forces_of_checks
     (exceptionalRows : ∀ link < 256,
       ∃ r, checkWitness targetEdges (extendMask (catalog8 exceptionalIndex) link)
         (r : ChainRow 7 9) = true) :
-    TargetForces target 9 := by
-  classical
-  intro R
-  obtain ⟨i, hi, h⟩ := cover8 (edgeColoring R ∘ Sym2.map Fin.castSucc)
-  obtain ⟨link, hl, fit⟩ := normalize_extension (rootBound i hi) h
-  by_cases he : i = exceptionalIndex
-  · subst i
-    obtain ⟨row, check⟩ := exceptionalRows link hl
-    exact checkWitness_sound targetEdges target_ne target_distinct R check fit
-  · obtain ⟨row, check⟩ := ordinaryRows i hi he
-    exact checkWitness_sound targetEdges target_ne target_distinct R
-      (checkWitness_lift target_ne check) fit
+    TargetForces target 9 :=
+  forces_of_prefix target_ne target_distinct rootBound (fun i hi => by
+    by_cases h : i = exceptionalIndex
+    · subst i
+      exact Or.inr exceptionalRows
+    · exact Or.inl (ordinaryRows i hi h))
 
 -- The utility header contains fully qualified declaration addresses.
 set_option linter.style.longLine.maxLineLength 182
