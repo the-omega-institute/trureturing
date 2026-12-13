@@ -36,7 +36,8 @@ theorem canonicalDensity_integrable {b : ℝ} (hb : 0 < b) : Integrable (density
   rw [hd]
   exact h
 
-private theorem integral_canonicalDensity_eq_one {b : ℝ} (hb : 0 < b) :
+/-- The continuous reference weights have total mass one. -/
+theorem integral_canonicalDensity_eq_one {b : ℝ} (hb : 0 < b) :
     (∫ t, density b t) = 1 := by
   have h := integral_density_exp_I hb 0
   simp only [Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, mul_one,

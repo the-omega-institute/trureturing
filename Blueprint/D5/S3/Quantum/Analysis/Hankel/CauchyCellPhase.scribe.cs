@@ -1,0 +1,77 @@
+using StrataLint.Scribe;
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis.Hankel;
+
+internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
+{
+    private const string Owner = "D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase";
+
+    private static readonly LibraryNoteRef BookProof =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/loning2026cauchycrossover");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The equal-cell Cauchy phase mean",
+        H("The equal-cell Cauchy phase mean"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("cauchy-equal-cell-oscillation-periodic"),
+                DeclarationHandle.Create(Owner + ".equalCellOscillation_periodic"),
+                H("The signed trace-class field has period 2π"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("Adding one period shifts every alias index by one. " +
+                        "The continuous reference is independent of phase."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-circle-field-phase"),
+                DeclarationHandle.Create(Owner + ".equalCellCircleField_coe"),
+                H("The circle field recovers the signed field on real representatives"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("The periodic lift agrees with the original field at every " +
+                        "representative. This identity evaluates the integrand in the phase chart."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-circle-field-integrable"),
+                DeclarationHandle.Create(Owner + ".equalCellCircleField_integrable"),
+                H("The circle field is Bochner integrable"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("The sum of the norms of the rank-one terms is the alias mass. " +
+                        "On the half-open phase chart the geometric mass formula bounds this " +
+                        "sum by a constant at each positive cell width."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-cell-phase-profile-positive"),
+                DeclarationHandle.Create(Owner + ".profile_pos"),
+                H("The trace-norm phase mean is positive"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("The signed field is nonzero at every phase, including the " +
+                        "equal-trace phase. The integrable norm has positive integral on the " +
+                        "probability circle."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-cell-phase-profile-upper"),
+                DeclarationHandle.Create(Owner + ".profile_lt_two"),
+                H("The trace-norm phase mean is below two"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("The geometric alias mass has mean one. The continuous " +
+                        "reference also has mass one. A positive alias at each phase overlaps " +
+                        "the reference mixture at nearby frequencies. This gives a strict bound " +
+                        "after integrating."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-cell-phase-profile-small-width"),
+                DeclarationHandle.Create(Owner + ".profile_tendsto_two"),
+                H("The phase mean tends to two at zero width"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("The absolute trace gives a lower bound of two minus twice " +
+                        "the phase mean of the alias mass clipped at one. The clipped mass " +
+                        "is bounded by one and tends to zero at every positive phase, so the " +
+                        "lower bound tends to two by dominated convergence."))),
+                DescribeRole.Theorem))));
+}
