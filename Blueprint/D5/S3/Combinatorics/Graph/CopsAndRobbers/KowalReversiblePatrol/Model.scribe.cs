@@ -1,0 +1,40 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.CopsAndRobbers.KowalReversiblePatrol;
+
+internal sealed class KowalReversiblePatrolModelDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol/Model.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Estimation/kowal2026reversiblepatrol");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Kowal's game uses an announced patrol, a blind cop, and an observable robber policy.",
+        H("The reversible patrol game"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("kowal-sure-capture"),
+                DeclarationHandle.Create(Prefix + "SureAt"),
+                H("Sure capture at a given radius"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("A single legal trace along a fixed walk must capture every legal robber policy from every starting vertex. The robber moves first. Separation is tested on placement and after both moves in each round."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("kowal-almost-sure-capture"),
+                DeclarationHandle.Create(Prefix + "AlmostSureAt"),
+                H("Almost-sure capture at a given radius"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The cop samples a legal trace along one fixed walk. Each robber policy and starting vertex has a probability-one event of eventual capture."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("kowal-triod-parameters"),
+                DeclarationHandle.Create(Prefix + "GraphTriodParameters"),
+                H("Largest triod size and minimum eccentricity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The size is the largest closest-leaf distance among induced triods. The eccentricity is minimized over those attaining that size. Both are zero if no triod exists."))),
+                DescribeRole.Definition)),
+        []));
+}

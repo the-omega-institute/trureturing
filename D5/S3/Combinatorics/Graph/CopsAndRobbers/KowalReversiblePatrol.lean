@@ -1,13 +1,14 @@
 /- GID: D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Acyclic]
-   utility: none
-   digest: A repeated physical patrol segment conceals the next arm on a four-arm tree. -/
+   mirror-E: none(waiver:kernel-checked-refutation)
+   anchors: [D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol/Model]
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.claim; result=D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.result; claim=D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.claim
+   digest: The sure radius is one and the almost-sure radius is zero on the four-arm tree. -/
+
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import D5.S3.Combinatorics.Graph.CopsAndRobbers.KowalReversiblePatrol.Model
 public import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.UniformOn
 import Mathlib.Tactic.FinCases
@@ -44,7 +45,7 @@ private def OnArm (a : Arm) (v : Vertex) : Prop := v = middle a ∨ v = tip a
 private instance (a : Arm) (v : Vertex) : Decidable (OnArm a v) :=
   inferInstanceAs (Decidable (v = middle a ∨ v = tip a))
 
-private def Move (u v : Vertex) : Prop := u = v ∨ tree.Adj u v
+private abbrev Move := GraphMove tree
 
 private instance (u v : Vertex) : Decidable (Move u v) :=
   inferInstanceAs (Decidable (u = v ∨ tree.Adj u v))
@@ -111,25 +112,10 @@ private theorem trial_turns :
       trialCop q 6 = center ∧ trialCop q 7 = middle (lastArm q) ∧
       trialCop q 8 = tip (lastArm q) := by decide
 
-/-- A robber observes the full physical cop history and remembers its own vertices.
-Both lists are newest first. Their lengths also give the turn number. -/
-abbrev Strategy := List Vertex → List Vertex → Vertex
+abbrev Strategy := ObservedStrategy Vertex
 
-private def robberStep (σ : Strategy) (c' : Vertex)
-    (h : List Vertex × List Vertex) : List Vertex × List Vertex :=
-  (c' :: h.1, σ h.1 h.2 :: h.2)
-
-private def history (σ : Strategy) (c : ℕ → Vertex)
-    (h : List Vertex × List Vertex) : ℕ → List Vertex × List Vertex
-  | 0 => h
-  | t + 1 => robberStep σ (c (t + 1)) (history σ c h t)
-
-def robberAt (σ : Strategy) (c : ℕ → Vertex)
-    (h : List Vertex × List Vertex) (t : ℕ) : Vertex :=
-  (history σ c h t).2.headD center
-
-private theorem history_eq (σ : Strategy) (c d : ℕ → Vertex)
-    (h : List Vertex × List Vertex) {n : ℕ} (heq : ∀ t ≤ n, c t = d t) :
+private theorem history_eq {V : Type*} (σ : ObservedStrategy V) (c d : ℕ → V)
+    (h : List V × List V) {n : ℕ} (heq : ∀ t ≤ n, c t = d t) :
     history σ c h n = history σ d h n := by
   induction n with
   | zero => rfl
@@ -147,7 +133,8 @@ private theorem trial_has_capture (σ : Strategy) (h : List Vertex × List Verte
   by_contra! hall
   have hsame (q : Choice) : r q 6 = r 0 6 := by
     unfold r robberAt
-    rw [history_eq _ _ _ _ (fun t ht => trial_prefix q 0 ⟨t, by omega⟩)]
+    rw [history_eq _ _ _ _ (fun t ht => trial_prefix q 0 ⟨t, by omega⟩),
+      show trialCop q 0 = trialCop 0 0 from trial_prefix q 0 0]
   have turns := trial_turns (0 : Choice)
   have h4 := hall 0 4 (by decide)
   have h5 := hall 0 5 (by decide)
@@ -303,10 +290,7 @@ private theorem trials_almostSure (σ : Strategy) (h : List Vertex × List Verte
   by_contra hn
   exact hω ⟨n, hn⟩
 
-/-- A move in the fixed walk may stay or change the index by one. Index zero
-allows a stay or a forward move. -/
-def PatrolStep (i j : ℕ) : Prop :=
-  i ≤ 20 ∧ j ≤ 20 ∧ (j = i ∨ j = i + 1 ∨ i = j + 1)
+def PatrolStep := IndexStep 20
 
 /-- The finite walk is fixed before the robber chooses its initial vertex. -/
 private theorem patrol_walk : ∀ i : Fin 20, tree.Adj (patrol i.val) (patrol (i.val + 1)) := by
@@ -314,7 +298,7 @@ private theorem patrol_walk : ∀ i : Fin 20, tree.Adj (patrol i.val) (patrol (i
 
 private theorem trial_legal :
     ∀ (q : Choice) (t : Fin 16), PatrolStep (trialIndex q t.val) (trialIndex q (t.val + 1)) := by
-  unfold PatrolStep
+  unfold PatrolStep IndexStep
   decide
 
 private theorem trial_endpoints : ∀ q : Choice, trialIndex q 0 = 10 ∧ trialIndex q 16 = 10 := by
@@ -325,9 +309,19 @@ private def initialCop (t : ℕ) : Vertex := patrol t
 
 private def initialHistory (r : Vertex) : List Vertex × List Vertex := ([patrol 0], [r])
 
-/-- A strategy can be extended by any legal moves on histories off its actual plays. -/
-def LegalStrategy (σ : Strategy) : Prop :=
-  ∀ (cs rs : List Vertex) (r : Vertex), Move r (σ cs (r :: rs))
+def LegalStrategy := LegalStrategyFor tree
+
+private theorem patrol_moves {V : Type*} {G : SimpleGraph V} {length : ℕ}
+    {walk : ℕ → V} {indices : ℕ → ℕ}
+    (hw : ∀ i < length, G.Adj (walk i) (walk (i + 1)))
+    (hi : FollowsPatrol length indices) :
+    ∀ t, GraphMove G ((walk ∘ indices) t) ((walk ∘ indices) (t + 1)) := by
+  intro t
+  obtain ⟨hcur, hnext, hstay | hfwd | hbwd⟩ := hi.2 t
+  · exact Or.inl (congrArg walk hstay.symm)
+  · exact Or.inr (by simpa only [Function.comp_apply, hfwd] using hw (indices t) (by omega))
+  · exact Or.inr (by simpa only [Function.comp_apply, hbwd] using
+      (hw (indices (t + 1)) (by omega)).symm)
 
 private theorem robber_moves (σ : Strategy) (hσ : LegalStrategy σ) (c : ℕ → Vertex)
     (h : List Vertex × List Vertex) (hn : h.2 ≠ []) (t : ℕ) :
@@ -445,12 +439,11 @@ private theorem tree_isTree : tree.IsTree := by
   rw [Nat.card_eq_fintype_card (α := Vertex), Nat.card_eq_fintype_card (α := tree.edgeSet),
     ← SimpleGraph.edgeFinset_card, hc, Fintype.card_fin]
 
-private def degreeIn (s : Finset Vertex) (v : Vertex) : ℕ :=
-  (s.filter (tree.Adj v)).card
+private abbrev degreeIn := inducedDegree tree
 
 private theorem degreeIn_eq {s : Finset Vertex} (v : (s : Set Vertex)) :
     (tree.induce (s : Set Vertex)).degree v = degreeIn s v := by
-  unfold SimpleGraph.degree degreeIn
+  unfold SimpleGraph.degree degreeIn inducedDegree
   calc
     _ = (((tree.induce (s : Set Vertex)).neighborFinset v).map
         (Function.Embedding.subtype (· ∈ (s : Set Vertex)))).card := by rw [Finset.card_map]
@@ -500,23 +493,11 @@ private theorem induced_dist_le_two {s : Finset Vertex} (o v : (s : Set Vertex))
       have hwo : (tree.induce (s : Set Vertex)).Adj w o := by simpa [w, ho] using hb
       exact SimpleGraph.dist_le (.cons hwo.symm (.cons hvw.symm .nil))
 
-/-- Kowal's induced triods on this graph, with their chosen degree-three origin. -/
-def IsTriod (s : Finset Vertex) (o : (s : Set Vertex)) : Prop :=
-  (tree.induce (s : Set Vertex)).IsTree ∧ (tree.induce (s : Set Vertex)).degree o = 3 ∧
-  (∀ v : (s : Set Vertex), (tree.induce (s : Set Vertex)).degree v = 3 → v = o) ∧
-  (s.filter (fun v => degreeIn s v = 1)).card = 3
+abbrev IsTriod := GraphTriod tree
 
-/-- The closest leaf is at distance `k` in the triod. -/
-def TriodSize (s : Finset Vertex) (o : (s : Set Vertex)) (k : ℕ) : Prop :=
-  (∀ v : (s : Set Vertex), (tree.induce (s : Set Vertex)).degree v = 1 →
-    k ≤ (tree.induce (s : Set Vertex)).dist o v) ∧
-  ∃ v : (s : Set Vertex), (tree.induce (s : Set Vertex)).degree v = 1 ∧
-    (tree.induce (s : Set Vertex)).dist o v = k
+abbrev TriodSize := GraphTriodSize tree
 
-/-- The greatest distance in the ambient tree to the nearest vertex of `s`. -/
-def TriodEccentricity (s : Finset Vertex) (k : ℕ) : Prop :=
-  (∀ u : Vertex, ∃ v ∈ s, tree.dist u v ≤ k) ∧
-  ∃ u : Vertex, ∀ v ∈ s, k ≤ tree.dist u v
+abbrev TriodEccentricity := GraphTriodEccentricity tree
 
 private theorem missing_arm {s : Finset Vertex} (hd : degreeIn s center = 3) :
     ∃ a : Arm, middle a ∉ s := by
@@ -608,12 +589,7 @@ private theorem three_size_two : TriodSize threeArms threeOrigin 2 := by
     decide
   exact ⟨leaf, hd, le_antisymm (induced_dist_le_two threeOrigin leaf rfl three_connected) (hl _ hd)⟩
 
-/-- A largest-triod size and the minimum eccentricity among the triods of that
-size. Both optimizations range over all induced triods. -/
-def ExactTriodParameters (size ecc : ℕ) : Prop :=
-  (∃ s o, IsTriod s o ∧ TriodSize s o size ∧ TriodEccentricity s ecc) ∧
-  (∀ s o k, IsTriod s o → TriodSize s o k → k ≤ size) ∧
-  (∀ s o k, IsTriod s o → TriodSize s o size → TriodEccentricity s k → ecc ≤ k)
+abbrev ExactTriodParameters := HasTriodParameters tree
 
 private theorem triod_parameters : ExactTriodParameters 2 2 := by
   refine ⟨⟨threeArms, threeOrigin, three_isTriod, three_size_two,
@@ -651,6 +627,7 @@ private theorem survivalMasks_nonempty :
 
 set_option maxRecDepth 5000 in
 set_option maxHeartbeats 1000000 in
+-- Check closure for every adjacent cop pair and each listed subset.
 private theorem survivalMasks_closed :
     ∀ c d : Vertex, Move c d → ∀ s ∈ survivalMasks c,
       ∃ s' ∈ survivalMasks d, s' ⊆ nextSurvivors c d s := by decide
@@ -726,14 +703,266 @@ private theorem infinite_evasion (c : ℕ → Vertex) (hc : ∀ t, Move (c t) (c
     Nat.rec ⟨u, hstart⟩ fun t v => ⟨next t v, (hnext t v).2⟩
   exact ⟨fun t => (r t).val, hne, fun t => (hnext t (r t)).1⟩
 
+/-- Follow the selected evasive path at the appropriate turn. On every other
+history the proposed move is used only if it is legal. -/
+private def replay (r : ℕ → Vertex) : Strategy := fun _ rs =>
+  match rs with
+  | [] => r 0
+  | v :: rest => if Move v (r (rest.length + 1)) then r (rest.length + 1) else v
+
+private theorem replay_legal (r : ℕ → Vertex) : LegalStrategy (replay r) := by
+  intro cs rs v
+  change Move v (if Move v (r (rs.length + 1)) then r (rs.length + 1) else v)
+  split
+  · assumption
+  · exact Or.inl rfl
+
+private theorem replay_positions (c r : ℕ → Vertex)
+    (hr : ∀ t, Move (r t) (r (t + 1))) (t : ℕ) :
+    robberAt (replay r) c ([c 0], [r 0]) t = r t := by
+  have h (t : ℕ) : ∃ rs : List Vertex,
+      (history (replay r) c ([c 0], [r 0]) t).2 = r t :: rs ∧ rs.length = t := by
+    induction t with
+    | zero => exact ⟨[], rfl, rfl⟩
+    | succ t ih =>
+      obtain ⟨rs, hrs, hlen⟩ := ih
+      exact ⟨r t :: rs, by simp [history, robberStep, hrs, replay, hlen, hr t],
+        by simp [hlen]⟩
+  obtain ⟨rs, hrs, _⟩ := h t
+  simp [robberAt, hrs]
+
+private theorem no_sure_zero : ¬ SureAt tree 0 := by
+  rintro ⟨length, walk, indices, hw, hi, hwin⟩
+  let c := walk ∘ indices
+  obtain ⟨r, hzero, hr⟩ := infinite_evasion c (patrol_moves hw hi)
+  obtain ⟨n, hcap⟩ := hwin (replay r) (replay_legal r) (r 0)
+  rcases hcap with h | ⟨t, _, h | h⟩
+  · exact hzero ((tree_connected.dist_eq_zero_iff.mp (Nat.le_zero.mp h)).symm)
+  · exact (hr t).2.1 (by
+      rw [← replay_positions c r (fun t => (hr t).1) (t + 1)]
+      exact (tree_connected.dist_eq_zero_iff.mp (Nat.le_zero.mp h)).symm)
+  · exact (hr t).2.2 (by
+      rw [← replay_positions c r (fun t => (hr t).1) (t + 1)]
+      exact (tree_connected.dist_eq_zero_iff.mp (Nat.le_zero.mp h)).symm)
+
+private def shortPatrol (i : ℕ) : Vertex :=
+  if i % 2 = 0 then center else middle ⟨(i / 2) % 4, Nat.mod_lt _ (by decide)⟩
+
+private theorem shortPatrol_walk :
+    ∀ i : Fin 8, tree.Adj (shortPatrol i.val) (shortPatrol (i.val + 1)) := by decide
+
+private def radiusOneSurvivors : ℕ → Finset Vertex
+  | 0 => Finset.univ.filter (fun v => ¬ Move (shortPatrol 0) v)
+  | t + 1 =>
+    let previous := radiusOneSurvivors t
+    Finset.univ.filter fun v => ¬ Move (shortPatrol t) v ∧
+      ¬ Move (shortPatrol (t + 1)) v ∧ ∃ u ∈ previous, Move u v
+
+private theorem radiusOneSurvivors_empty : radiusOneSurvivors 8 = ∅ := by decide
+
+private theorem dist_le_one_of_move {u v : Vertex} : Move u v → tree.dist u v ≤ 1 := by
+  rintro (rfl | h)
+  · simp
+  · exact tree.dist_le (.cons h .nil)
+
+private theorem sure_one : SureAt tree 1 := by
+  let indices (t : ℕ) := min t 8
+  refine ⟨8, shortPatrol, indices, fun i hi => shortPatrol_walk ⟨i, hi⟩, ⟨rfl, ?_⟩, ?_⟩
+  · intro t
+    unfold IndexStep indices
+    omega
+  intro σ hσ r
+  refine ⟨8, ?_⟩
+  by_contra hn
+  let c := shortPatrol ∘ indices
+  let h : List Vertex × List Vertex := ([c 0], [r])
+  have hc (i : ℕ) (hi : i ≤ 8) : c i = shortPatrol i :=
+    congrArg shortPatrol (min_eq_left hi)
+  have hs (i : ℕ) (hi : i ≤ 8) : robberAt σ c h i ∈ radiusOneSurvivors i := by
+    induction i with
+    | zero =>
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun hm => hn (Or.inl ?_)⟩
+      exact dist_le_one_of_move hm
+    | succ t ih =>
+      have hlt : t < 8 := by omega
+      have hr := robber_moves σ hσ c h (by simp [h]) t
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_, _, ih (by omega), hr⟩
+      · intro hm
+        apply hn
+        exact Or.inr ⟨t, hlt, Or.inl (dist_le_one_of_move (by
+          change Move (c t) (robberAt σ c h (t + 1))
+          rwa [hc t (by omega)]))⟩
+      · intro hm
+        apply hn
+        exact Or.inr ⟨t, hlt, Or.inr (dist_le_one_of_move (by
+          change Move (c (t + 1)) (robberAt σ c h (t + 1))
+          rwa [hc (t + 1) hi]))⟩
+  have hlast := hs 8 le_rfl
+  simp only [radiusOneSurvivors_empty, Finset.notMem_empty] at hlast
+
 /-- The nine-vertex witness has both triod parameters equal to two. Its legal fixed
 patrol captures at radius zero almost surely, with geometric survival bounds. -/
-theorem result :
+private theorem witness_data :
     tree.IsTree ∧ ExactTriodParameters 2 2 ∧ LegalPatrol ∧
     ∀ σ, LegalStrategy σ → ∀ r,
       (∀ᵐ ω ∂law, Captured σ r ω) ∧
       ∀ n, law {ω | ¬ CapturedThrough σ r n ω} ≤ (3 / 4 : ℝ≥0∞) ^ n :=
   ⟨tree_isTree, triod_parameters, legal_fixed_patrol,
     fun σ hσ r => ⟨almostSure_capture σ hσ r, survival_bound σ hσ r⟩⟩
+
+private def copIndex (ω : ℕ → Choice) (t : ℕ) : ℕ :=
+  if t < 10 then t else trialIndex (ω ((t - 10) / 16)) ((t - 10) % 16)
+
+private theorem copIndex_initial (ω : ℕ → Choice) (t : ℕ) (ht : t ≤ 10) :
+    copIndex ω t = t := by
+  rcases lt_or_eq_of_le ht with ht | rfl
+  · simp [copIndex, ht]
+  · simpa [copIndex] using (trial_endpoints (ω 0)).1
+
+private theorem copIndex_block (ω : ℕ → Choice) (n t : ℕ) (ht : t ≤ 16) :
+    copIndex ω (10 + 16 * n + t) = trialIndex (ω n) t := by
+  unfold copIndex
+  rw [ite_eq_right (by omega)]
+  rcases lt_or_eq_of_le ht with ht | rfl
+  · rw [show (10 + 16 * n + t - 10) / 16 = n by omega,
+        show (10 + 16 * n + t - 10) % 16 = t by omega]
+  · rw [show (10 + 16 * n + 16 - 10) / 16 = n + 1 by omega,
+        show (10 + 16 * n + 16 - 10) % 16 = 0 by omega,
+        (trial_endpoints (ω (n + 1))).1, (trial_endpoints (ω n)).2]
+
+private theorem copIndex_legal (ω : ℕ → Choice) : FollowsPatrol 20 (copIndex ω) := by
+  refine ⟨rfl, fun t => ?_⟩
+  by_cases ht : t < 10
+  · rw [copIndex_initial ω t (by omega), copIndex_initial ω (t + 1) (by omega)]
+    exact legal_fixed_patrol.2.1 t ht
+  · let n := (t - 10) / 16
+    let i := (t - 10) % 16
+    have hi : i < 16 := Nat.mod_lt _ (by decide)
+    have he : t = 10 + 16 * n + i := by dsimp [n, i]; omega
+    rw [he, copIndex_block ω n i hi.le, Nat.add_assoc,
+      copIndex_block ω n (i + 1) (by omega)]
+    exact (legal_fixed_patrol.2.2 (ω n)).2.2 i hi
+
+private theorem copIndex_measurable : Measurable copIndex := by
+  refine measurable_pi_iff.mpr fun t => ?_
+  by_cases ht : t < 10
+  · simpa only [copIndex, ite_eq_left ht] using measurable_const (a := t)
+  · simp only [copIndex, ite_eq_right ht]
+    exact (measurable_of_countable (f := fun q : Choice => trialIndex q ((t - 10) % 16))).comp
+      (measurable_pi_apply ((t - 10) / 16))
+
+private theorem history_segment (σ : Strategy) (c d : ℕ → Vertex)
+    (h : List Vertex × List Vertex) (a t : ℕ) (hd : ∀ j ≤ t, c (a + j) = d j) :
+    history σ c h (a + t) = history σ d (history σ c h a) t := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    have hnext : c (a + t + 1) = d (t + 1) := hd (t + 1) le_rfl
+    rw [show a + (t + 1) = (a + t) + 1 from rfl, history, history,
+      hnext, ih (fun j hj => hd j (Nat.le_succ_of_le hj))]
+
+private theorem collision_segment (σ : Strategy) (c d : ℕ → Vertex)
+    (h : List Vertex × List Vertex) (a b n : ℕ)
+    (hd : ∀ j ≤ b, c (a + j) = d j) (hab : a + b ≤ n)
+    (hcol : Collision σ d (history σ c h a) b) : Collision σ c h n := by
+  obtain ⟨t, ht, hcol⟩ := hcol
+  have hpos : robberAt σ c h (a + t + 1) =
+      robberAt σ d (history σ c h a) (t + 1) := by
+    change σ (history σ c h (a + t)).1 (history σ c h (a + t)).2 =
+      σ (history σ d (history σ c h a) t).1 (history σ d (history σ c h a) t).2
+    rw [history_segment σ c d h a t (fun j hj => hd j (hj.trans ht.le))]
+  exact ⟨a + t, by omega, by
+    rw [hpos, hd t ht.le, Nat.add_assoc, hd (t + 1) (by omega)]
+    exact hcol⟩
+
+private theorem collision_trials_global (σ : Strategy) (c : ℕ → Vertex)
+    (h : List Vertex × List Vertex) (a n : ℕ) (qs : Fin n → Choice)
+    (hc : ∀ j : Fin n, ∀ t ≤ 16, c (a + 16 * j.val + t) = trialCop (qs j) t)
+    (hcol : CollisionTrials σ (history σ c h a) n qs) : Collision σ c h (a + 16 * n) := by
+  induction n generalizing a with
+  | zero => exact False.elim hcol
+  | succ n ih =>
+    have hd : ∀ t ≤ 16, c (a + t) = trialCop (qs 0) t := by
+      simpa using hc 0
+    rcases hcol with hf | ht
+    · exact collision_segment σ c _ h a 16 _ hd (by omega) hf
+    · rw [← history_segment σ c _ h a 16 hd] at ht
+      have htail (j : Fin n) (t : ℕ) (ht : t ≤ 16) :
+          c (a + 16 + 16 * j.val + t) = trialCop (Fin.tail qs j) t := by
+        have heq : a + 16 + 16 * j.val + t = a + 16 * j.succ.val + t := by
+          simp only [Fin.val_succ, Nat.mul_succ]
+          omega
+        rw [heq]
+        exact hc j.succ t ht
+      have hresult := ih (a + 16) (Fin.tail qs) htail ht
+      rwa [show a + 16 * (n + 1) = a + 16 + 16 * n by omega]
+
+private theorem captures_of_capturedThrough (σ : Strategy) (r : Vertex)
+    (n : ℕ) (ω : ℕ → Choice) (hcap : CapturedThrough σ r n ω) :
+    CapturesWithin tree 0 σ (patrol ∘ copIndex ω) r (10 + 16 * n) := by
+  let c := patrol ∘ copIndex ω
+  let h : List Vertex × List Vertex := ([c 0], [r])
+  have hp : ∀ t ≤ 10, c (0 + t) = initialCop t := by
+    intro t ht
+    simpa only [Nat.zero_add, c, Function.comp_apply, initialCop] using
+      congrArg patrol (copIndex_initial ω t ht)
+  have hlift : r = patrol 0 ∨ Collision σ c h (10 + 16 * n) := by
+    rcases hcap with hzero | hpref | htrials
+    · exact Or.inl hzero
+    · exact Or.inr (collision_segment σ c initialCop h 0 10 _ hp (by omega) hpref)
+    · apply Or.inr
+      refine collision_trials_global σ c h 10 n (fun i => ω i.val) ?_ ?_
+      · intro j t ht
+        exact congrArg patrol (copIndex_block ω j.val t ht)
+      · rw [history_segment σ c initialCop h 0 10 hp]
+        exact htrials
+  rcases hlift with rfl | hcollision
+  · exact Or.inl (by change tree.dist (patrol 0) (patrol 0) ≤ 0; simp)
+  obtain ⟨t, ht, hcol | hcol⟩ := hcollision
+  · exact Or.inr ⟨t, ht, Or.inl (by
+      change tree.dist (c t) (robberAt σ c h (t + 1)) ≤ 0
+      rw [hcol]
+      simp)⟩
+  · exact Or.inr ⟨t, ht, Or.inr (by
+      change tree.dist (c (t + 1)) (robberAt σ c h (t + 1)) ≤ 0
+      rw [hcol]
+      simp)⟩
+
+private theorem almostSure_zero : AlmostSureAt tree 0 := by
+  refine ⟨20, patrol, witness_data.2.2.1.1, ℕ → Choice, inferInstance, law, copIndex,
+    inferInstance, copIndex_measurable, copIndex_legal, ?_⟩
+  intro σ hσ r
+  filter_upwards [(witness_data.2.2.2 σ hσ r).1] with ω hω
+  obtain ⟨n, hn⟩ := hω
+  exact ⟨10 + 16 * n, captures_of_capturedThrough σ r n ω hn⟩
+
+/-- The witness has equal rounded triod parameters and strict comparisons
+with both the sure radius and the almost-sure upper bound. -/
+private theorem strict_witness :
+    ∃ size ecc sure almostSure : ℕ,
+      GraphTriodParameters tree size ecc ∧ ecc / 2 = size / 2 ∧
+      IsLeast {k | SureAt tree k} sure ∧ IsLeast {k | AlmostSureAt tree k} almostSure ∧
+      almostSure < sure ∧ almostSure < ecc / 2 := by
+  refine ⟨2, 2, 1, 0, Or.inr witness_data.2.1, rfl, ⟨sure_one, ?_⟩,
+    ⟨almostSure_zero, fun _ _ => Nat.zero_le _⟩, by decide, by decide⟩
+  intro k hk
+  by_contra h
+  have hk0 : k = 0 := by omega
+  exact no_sure_zero (hk0 ▸ hk)
+
+/-- On each finite tree where the two rounded triod parameters agree, the sure
+and almost-sure minimum capture radii agree. -/
+def claim : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (size ecc sure almostSure : ℕ),
+    G.IsTree → GraphTriodParameters G size ecc → ecc / 2 = size / 2 →
+    IsLeast {k | SureAt G k} sure → IsLeast {k | AlmostSureAt G k} almostSure →
+    almostSure = sure
+
+/-- The four-arm tree refutes the equality asked about in Kowal's Section 4. -/
+theorem result : ¬ claim := by
+  intro h
+  obtain ⟨size, ecc, sure, almostSure, hparams, hround, hsure, ha, hlt, _⟩ := strict_witness
+  exact hlt.ne (h Vertex tree size ecc sure almostSure witness_data.1 hparams hround hsure ha)
 
 end KowalReversiblePatrol

@@ -25,9 +25,20 @@ leaves the centre for the final sweep. A surviving robber occupies one of the th
 possible destination arms. Sweeping that arm captures the robber. The probability
 of surviving $n$ trials is at most $(3/4)^n$, uniformly over legal robber strategies.
 
-The [Lean witness](../D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.lean)
-proves the exact triod parameters, legality of the patrol and almost-sure capture
-at radius zero. Kowal's Theorem 2 gives the sure radius
-$\lfloor\mathcal L_G/2\rfloor=1$ for this tree. Since radii are natural numbers,
-the almost-sure radius is zero and both comparisons are strict on the same tree.
-[Theorem 2](https://arxiv.org/html/2612.04414v3#Thmtheorem2)
+Lean checks the triod parameters and the full cop trace formed by concatenating
+the trials. Every legal cop trace admits an infinite radius-zero evasion. A
+finite family of nonempty sets certifies that legal evasion histories exist
+at every horizon. Finite branching gives an infinite history, and the robber
+can replay its moves by turn number using a legal observable strategy.
+
+## Triage
+
+At radius one, touring the four middle vertices via the centre guarantees
+capture. The two exact radii on this tree are therefore
+$\tilde\rho_1(G)=0<1=\tilde\rho(G)$. This refutes the universal equality in
+Section 4. On this tree the upper bound in Theorem 3 is also strict, since
+$\tilde\rho_1(G)=0<\lfloor t_G/2\rfloor=1$. The general formula for the
+almost-sure radius and the question of attaining the bound on other trees
+remain open here.
+[Lean refutation](../D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.lean) ·
+[Theorem 3](https://arxiv.org/html/2612.04414v3#Thmtheorem3)
