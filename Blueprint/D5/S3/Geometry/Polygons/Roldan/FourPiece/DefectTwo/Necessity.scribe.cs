@@ -36,10 +36,7 @@ internal sealed class RoldanFourPiecePellNecessityDocument : IScribeDocumentDefi
                     "At n = 2 each area is between five and seven. Convex cell pieces are captured "
                     + "by slabs in the three axial coordinates. A finite exact-cover check on the "
                     + "24 elementary triangles excludes every balanced pairwise noncongruent cover."))),
-            DescribeRole.Theorem,
-            openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("roldan-2026-taeuber-arp-four-piece-defect-two"),
-                ResolutionKind.Proved)))));
+            DescribeRole.Theorem))));
 
     private static Formula NecessityFormula()
     {
@@ -60,6 +57,6 @@ internal sealed class RoldanFourPiecePellNecessityDocument : IScribeDocumentDefi
             Exists, Sp, m, Comma, Sp, x, Sp, InMacro, Sp, integers, Comma, Sp,
             D(0), Sp, Lt, Sp, m, Sp, Land, Sp, D(0), Sp, Lt, Sp, x, Sp, Land, Sp,
             n, Sp, Eq, Sp, D(2), m, Sp, Land, Sp,
-            x, Caret, D(2), Sp, Minus, Sp, D(10), m, Caret, D(2), Sp, Eq, Sp, D(1));
+            x, Caret, D(2), Sp, Minus, Sp, D(1, 0), m, Caret, D(2), Sp, Eq, Sp, D(1));
     }
 }

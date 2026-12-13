@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Geometry/Polygons/Roldan/FourPiece/Main.no_four_piece_defect_one
 ---
 
-# Roldán's four-piece defect-two Pell condition
+# Roldán's four-piece defect-two classification
 
 ## Problem
 
@@ -55,6 +55,13 @@ is recovered by clipping the hexagon by its three integer axial
 coordinate ranges. The finite check verifies the slab enumeration and
 excludes pairwise noncongruent exact covers of the 24 cells.
 
+For the converse, a positive Pell solution gives $4\mid n$ and
+$n<x<2n$. The cuts $u=-(2n-x)$, $u=0$, and $v=-n/4$ in the half
+$u\ge0$ yield areas $3n^2/2+1$, $3n^2/2-1$, $3n^2/2$, $3n^2/2$ in
+the cap, strip, parallelogram and fourth region. Their squared
+Euclidean diameters are $x^2$, $4n^2$, $37n^2/16$ and $25n^2/16$,
+which are distinct by the Pell equation.
+
 ## Falsifier
 
 A partition of the stated kind at any integer side $n\ge2$ outside the
@@ -67,9 +74,16 @@ The Lean theorem is
 [Lean declaration](../D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Necessity.lean)
 · [Blueprint theorem](../Blueprint/D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Necessity.md)
 · [Project issue #44017](https://github.com/the-omega-institute/trureturing/issues/44017)
+· [Lean equivalence](../D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Construction.lean)
+· [Blueprint equivalence](../Blueprint/D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Construction.md)
 · [Library citation](../Library/Convexity/roldan2026taeuberarp.md)
 
 ## Triage
 
-Necessity applies to every integer side $n\ge2$. Corollary 5.5 supplies
-the published construction in the sufficient direction.
+The equivalence applies to every integer side $n\ge2$. Its sufficient
+direction formalizes the construction in Corollary 5.5.
+
+## ASSUMED-UNVERIFIED
+
+The source locator refers to arXiv v1. Publication priority and later
+versions remain unverified.
