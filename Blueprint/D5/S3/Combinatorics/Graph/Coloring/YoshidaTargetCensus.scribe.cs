@@ -33,8 +33,9 @@ internal sealed class YoshidaTargetCensusDocument : IScribeDocumentDefinition
                         "isolate-free graph. Reinsertion joins old vertices, adds a leaf, or adds a " +
                         "disjoint edge. Every extension is identified with a listed representative " +
                         "by a checked permutation. Completeness follows from these permutations and " +
-                        "the deletion argument. The enumeration program supplies data for the checks."))),
-                DescribeRole.Primary),
+                        "the deletion argument. The nauty enumeration supplies input data. The " +
+                        "classification follows from checking that data in Lean."))),
+                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("six-edge-target-distinctness"),
                 DeclarationHandle.Create(Module + "targets_pairwise_nonisomorphic"),

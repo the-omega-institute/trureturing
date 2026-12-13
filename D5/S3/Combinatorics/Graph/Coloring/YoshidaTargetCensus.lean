@@ -243,7 +243,7 @@ private theorem reinsertion [Finite V] {G : SimpleGraph V} (hG : G.support = Set
     (f : r.graph ≃g (G.deleteEdges {s(u, v)}).induce (G.deleteEdges {s(u, v)}).support) :
     ∃ ext ∈ extensions r, Nonempty (ext.graph ≃g G) := by
   classical
-  letI := Fintype.ofFinite V
+  let := Fintype.ofFinite V
   let H := G.deleteEdges {s(u, v)}
   let k := Fintype.card (H.supportᶜ : Set V)
   let c : Fin k ≃ (H.supportᶜ : Set V) := (Fintype.equivFin _).symm
@@ -347,8 +347,9 @@ private theorem covers_succ {m : Nat} {roots out : List Raw} {rows : List (List 
     rw [Nat.card_eq_fintype_card, SimpleGraph.card_edgeSet]
     rw [SimpleGraph.card_edgeFinset_induce_support]
     have hdel : H.edgeFinset = G.edgeFinset.erase s(u, v) := by
-      have h := SimpleGraph.edgeFinset_deleteEdges (G := G) ({s(u, v)} : Finset _)
-      simpa only [H, Finset.coe_singleton, Finset.sdiff_singleton_eq_erase] using h
+      rw [← Finset.sdiff_singleton_eq_erase, ← SimpleGraph.edgeFinset_deleteEdges]
+      ext q
+      simp only [SimpleGraph.mem_edgeFinset, H, Finset.coe_singleton]
     rw [hdel, Finset.card_erase_of_mem he]
     omega
   have hI : (H.induce H.support).support = Set.univ := by
@@ -382,7 +383,8 @@ private theorem censusSignature_eq_of_iso [Fintype V] [Fintype W]
     {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
     (e : G ≃g H) : censusSignature G = censusSignature H := by
   have adj (a b : V) : H.Adj (e a) (e b) ↔ G.Adj a b := e.map_adj_iff
-  have neighborMap (a : V) : (G.neighborFinset a).map e.toEquiv.toEmbedding = H.neighborFinset (e a) := by
+  have neighborMap (a : V) :
+      (G.neighborFinset a).map e.toEquiv.toEmbedding = H.neighborFinset (e a) := by
     ext y
     obtain ⟨y, rfl⟩ := e.toEquiv.surjective y
     rw [Finset.mem_map_equiv, Equiv.symm_apply_apply]
@@ -467,6 +469,7 @@ private theorem covers6 : Covers.{u} 6 roots6 :=
       covers_zero checked1) checked2) checked3) checked4) checked5) checked6
 
 set_option maxHeartbeats 1000000 in
+-- Decode and compare all 62 graph6 records.
 /-- Compare the decoded labelled lists, including their order, with the filtered final roots. -/
 private theorem filtered_roots_eq_targets :
     roots6.filter (fun r => 5 < r.order) = targetLabels.map decodeGraph6 ∧
@@ -514,6 +517,7 @@ theorem six_edge_target_census_iff {V : Type u} [Fintype V] (G : SimpleGraph V) 
       rwa [hcard]
 
 set_option maxHeartbeats 4000000 in
+-- Compare the computed multisets of vertex signatures.
 /-- The vertex signatures separate the representatives at every stage. -/
 private theorem signatures_distinct :
     (roots0.map Raw.signature).Nodup ∧ (roots1.map Raw.signature).Nodup ∧
