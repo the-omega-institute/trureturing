@@ -221,10 +221,9 @@ theorem moving_cap_contact_displacement :
           ‖scaledDepth p.1 y.1-s p-e • b‖ ≤ ε*e := by
     let δ := min (ε/4) (1/4)
     have hδ : 0 < δ := lt_min (by positivity) (by norm_num)
-    have hδ₁ : δ < 1 := (min_le_right _ _).trans_lt (by norm_num)
     have ha : 0 < A := by dsimp [A]; positivity
     have hb : ‖b‖ ≤ 1 := projection_direction_norm ha hD
-    have hGap := reflected_depth_gap hδ hδ₁ hs hZero hU.continuousAt hU0 hRootU
+    have hGap := reflected_depth_gap hδ (hs.of_le (by norm_num)) hZero hU.continuousAt hU0 hRootU
     have hProj := stationary_projection_distance hRoot rfl hs0 hs.continuousAt hStat δ hδ
     filter_upwards [hGap,hProj,(continuous_fst.continuousAt.tendsto (x := (0,k))).eventually hUeqOn]
       with p hGap hProj hEq

@@ -309,8 +309,8 @@ private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialN
   · convert mul_le_mul_of_nonneg_left hUpper (sq_nonneg p.1) using 1
     ring
 
-theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
-    {s : ℝ × ℝ → ℝ × ℝ} (hs : ContDiffAt ℝ 2 s (0,k))
+theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε)
+    {s : ℝ × ℝ → ℝ × ℝ} (hs : ContDiffAt ℝ 1 s (0,k))
     (hZero : ∀ᶠ w in 𝓝 k, s (0,w) = (k,w))
     {U : ℝ → ℝ} (hU : ContinuousAt U 0) (hU0 : U 0 = k)
     (hRoot : ∀ᶠ t in 𝓝 0, (s (t,U t)).2 = (s (t,U t)).1) :
@@ -321,9 +321,9 @@ theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
   let g (p : ℝ × ℝ) := (s (R p)).1-(s (R p)).2
   let V (t : ℝ) := -U t
   have hR0 : R (0,-k) = (0,k) := by simp [R]
-  have hRs : ContDiffAt ℝ 2 R (0,-k) := by unfold R; fun_prop
+  have hRs : ContDiffAt ℝ 1 R (0,-k) := by unfold R; fun_prop
   have hsR := (hR0.symm ▸ hs).comp (0,-k) hRs
-  have hg : ContDiffAt ℝ 1 g (0,-k) := (hsR.fst.sub hsR.snd).of_le (by norm_num)
+  have hg : ContDiffAt ℝ 1 g (0,-k) := hsR.fst.sub hsR.snd
   have hN : Tendsto (fun w : ℝ => -w) (𝓝 (-k)) (𝓝 k) := by
     simpa using continuous_neg.continuousAt.tendsto (x := -k)
   let j (w : ℝ) : ℝ × ℝ := (0,w)
@@ -338,14 +338,23 @@ theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
   have hV0 : V 0 = -k := congrArg Neg.neg hU0
   have hRootV : ∀ᶠ t in 𝓝 0, g (t,V t) = 0 :=
     hRoot.mono fun t ht => by exact sub_eq_zero.mpr (by simpa [g,R,V] using ht.symm)
-  have hBounds := positive_part_bounds hε hε₁ hg hT hV hV0 hRootV
+  let δ := min ε (1/2 : ℝ)
+  have hδ : 0 < δ := lt_min hε (by norm_num)
+  have hδOne : δ < 1 := (min_le_right _ _).trans_lt (by norm_num)
+  have hδε : δ ≤ ε := min_le_left _ _
+  have hBounds := positive_part_bounds hδ hδOne hg hT hV hV0 hRootV
   have hRT : Tendsto R (𝓝 (0,k)) (𝓝 (0,-k)) := by
     have hc : ContinuousAt R (0,k) := by unfold R; fun_prop
     exact hc.tendsto
   apply (hRT.eventually hBounds).mono
   intro p hp
   have he : R (R p) = p := by ext <;> simp [R]
-  simpa only [g,he,R,V,neg_sub_neg] using hp
+  have hb : (1-δ)*max 0 (U p.1-p.2) ≤ max 0 ((s p).1-(s p).2) ∧
+      max 0 ((s p).1-(s p).2) ≤ (1+δ)*max 0 (U p.1-p.2) := by
+    simpa only [g,he,R,V,neg_sub_neg] using hp
+  have hNonneg : 0 ≤ max 0 (U p.1-p.2) := le_max_left _ _
+  exact ⟨(mul_le_mul_of_nonneg_right (by linarith only [hδε]) hNonneg).trans hb.1,
+    hb.2.trans (mul_le_mul_of_nonneg_right (by linarith only [hδε]) hNonneg)⟩
 
 private theorem relative_square {D E C A ε : ℝ}
     (hε : ε ∈ Ioo (0 : ℝ) 1) (hE : 0 ≤ E) (hD : 0 ≤ D) (hC : 0 ≤ C)
@@ -441,7 +450,7 @@ theorem moving_cap_contact_value_loss :
         (1-ε)*p.1^2*C*max 0 (W p.1-p.2)^2 ≤ Q p-Qstat p ∧
           Q p-Qstat p ≤ (1+ε)*p.1^2*C*max 0 (W p.1-p.2)^2 := by
     have hδ : ε/4 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith only [hε.1], by linarith only [hε.2]⟩
-    have hDepth := reflected_depth_gap hδ.1 hδ.2 hs hZero hU.continuousAt hU0 hRootU
+    have hDepth := reflected_depth_gap hδ.1 (hs.of_le (by norm_num)) hZero hU.continuousAt hU0 hRootU
     have hVal := stationary_value_comparison hRoot rfl hs0 hs.continuousAt hStat (ε/4) hδ
     filter_upwards [hDepth,hVal,hUOpt,
       (continuous_fst.continuousAt.tendsto (x := (0,k))).eventually hUeqOn] with p h1 h2 hOpt hEq
