@@ -1722,6 +1722,19 @@ private theorem withMarks_singleton {V : Type*} (G : SimpleGraph V) (v : V) :
   simp only [List.mem_singleton, forall_eq]
   exact ⟨And.right, fun hv => ⟨⟨v, hv⟩, hv⟩⟩
 
+private theorem withMarks_empty {V : Type*} (G : SimpleGraph V) :
+  withMarks G Set.Nonempty [] = (connectedSetCount G : ℚ) := by
+  unfold withMarks
+  rw [connectedSetCount_eq]
+  congr 1
+  apply Nat.card_congr
+  apply Equiv.subtypeEquiv (Equiv.refl _)
+  intro S
+  change ((G.induce S).Connected ∧ S.Nonempty ∧ (∀ v ∈ ([] : List V), v ∈ S)) ↔
+    ((G.induce S).Connected ∧ True)
+  exact ⟨fun h => ⟨h.1, trivial⟩,
+    fun h => ⟨h.1, Set.nonempty_coe_sort.mp h.1.nonempty, by simp⟩⟩
+
 private theorem block_bounds {V : Type*} [Finite V] (G : SimpleGraph V) (n : ℕ)
     (hn : 2 ≤ n) (hcard : Nat.card V = n + 1)
     (hG : G.Connected) (hdel : ∀ v : V, (G.induce ({v}ᶜ : Set V)).Connected) :
@@ -1753,17 +1766,6 @@ private theorem block_bounds {V : Type*} [Finite V] (G : SimpleGraph V) (n : ℕ
         (Nat.add_le_add_left hlower 1).trans h)
   refine ⟨?_, hone, htwo⟩
   obtain ⟨v⟩ := hG.nonempty
-  have htotal : withMarks G Set.Nonempty [] = (connectedSetCount G : ℚ) := by
-    unfold withMarks
-    rw [connectedSetCount_eq]
-    congr 1
-    apply Nat.card_congr
-    apply Equiv.subtypeEquiv (Equiv.refl _)
-    intro S
-    change ((G.induce S).Connected ∧ S.Nonempty ∧ (∀ v ∈ ([] : List V), v ∈ S)) ↔
-      ((G.induce S).Connected ∧ True)
-    exact ⟨fun h => ⟨h.1, trivial⟩,
-      fun h => ⟨h.1, Set.nonempty_coe_sort.mp h.1.nonempty, by simp⟩⟩
   have havoid := connectedSetCount_lower (hdel v)
   have hdcard : Nat.card (({v}ᶜ : Set V) : Type _) = n := by
     have h := Set.ncard_compl_add_ncard ({v} : Set V)
@@ -1772,7 +1774,7 @@ private theorem block_bounds {V : Type*} [Finite V] (G : SimpleGraph V) (n : ℕ
   rw [hdcard, ← connectedSetsCard_avoiding] at havoid
   have h₁ := hone v
   rw [withMarks_singleton] at h₁
-  rw [htotal, connectedSetCount_split G v, Nat.cast_add]
+  rw [withMarks_empty, connectedSetCount_split G v, Nat.cast_add]
   linarith only [h₁, havoid]
 
 /-- The comparison for an actual two-connected block with the specified
@@ -2785,12 +2787,12 @@ private theorem cycle_iso_gadget_at_root {F : Type*} {H : SimpleGraph F} (root :
     exact RelIso.apply_symm_apply e root
   exact ⟨(rot.trans e).symm, (rot.trans e).symm_apply_eq.mpr he.symm⟩
 
-/-- At a coefficient strictly above three, equality identifies the induced
-flower with the standard gadget by an isomorphism carrying its root. -/
+/-- Outside the coefficient-three tie at mass three, equality identifies
+the induced flower with the standard rooted gadget. -/
 private theorem flower_iso_gadget_of_equality {V : Type*} [Finite V] {G : SimpleGraph V}
     (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r)
     (hF : (G.induce (D.flower r)).Connected) (hleaf : ∃ i, D.IsLeafAt r i)
-    {R : ℚ} (hR : 3 < R)
+    {R : ℚ} (hR : 3 ≤ R) (hnoTie : ¬ (R = 3 ∧ Nat.card (D.flower r) - 1 = 3))
     (heq :
       let m := Nat.card (D.flower r) - 1
       let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
@@ -2824,9 +2826,9 @@ private theorem flower_iso_gadget_of_equality {V : Type*} [Finite V] {G : Simple
   have hm : 1 ≤ m := by
     have h := Finite.one_lt_card (α := F)
     omega
-  have hscore := induced_flower_score D hr ⟨j, hj⟩ hR.le
+  have hscore := induced_flower_score D hr ⟨j, hj⟩ hR
   have hP : P = gadgetParts m :=
-    ((hscore.2.1.mp heq).1).resolve_right (fun h => hR.ne h.1.symm)
+    ((hscore.2.1.mp heq).1).resolve_right (fun h => hnoTie ⟨h.1, h.2.1⟩)
   by_cases hm' : m ≤ 2
   · have hcards (k : I) : Nat.card (D.bag k.val) = 2 := by
       have hmem : Nat.card (D.bag k.val) - 1 ∈ P :=
@@ -3002,7 +3004,8 @@ private theorem replace_induced_flower {V : Type*} [Finite V] {G : SimpleGraph V
     · intro hstrict heq
       rw [hrootA] at hstrict
       have hstrictQ : (3 : ℚ) < rootedCount W sep.onePoint.a := by exact_mod_cast hstrict
-      apply flower_iso_gadget_of_equality D hr hK hleaf hstrictQ
+      apply flower_iso_gadget_of_equality D hr hK hleaf hstrictQ.le
+        (fun h => hstrictQ.ne h.1.symm)
       dsimp only
       rw [hrootF]
       have heqQ := congrArg (fun n : ℕ => (n : ℚ)) heq
@@ -4761,5 +4764,289 @@ private theorem two_cut_decomposition {V : Type*} [Finite V] {G : SimpleGraph V}
   · have hg := rightSep.graph_eq
     change G = q.graph (G.induce X) (G.induce R) at hg
     rw [congrArg connectedSetCount hg, first_graph, two_cut_gluing_count _ _ _ p q y hy, hr]
+
+/-- A two-cut core whose unique inner block is an edge has no bad core node. -/
+private theorem two_cut_no_bad {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {a b : actualCuts D} {i : D.Index}
+    (hcuts : ∀ v : actualCuts D, v = a ∨ v = b)
+    (ha : a.val ∈ D.bag i) (hb : b.val ∈ D.bag i)
+    (hinner : ∀ j, D.IsInnerBlock j ↔ j = i)
+    (hcard : Nat.card (D.bag i) = 2) :
+    ∀ x, ¬ badCoreNode D x := by
+  have hi := (hinner i).mpr rfl
+  have degree (c : actualCuts D) :
+      OneJoinedPathTrees.degree (coreGraph D) (coreCut D c.val c.property) = 1 := by
+    have hci : c.val ∈ D.bag i := by
+      rcases hcuts c with rfl | rfl
+      · exact ha
+      · exact hb
+    refine Set.ncard_eq_one.mpr ⟨⟨.inr i, hi⟩, ?_⟩
+    ext x
+    rw [Set.mem_singleton_iff]
+    constructor
+    · intro hx
+      rcases x with ⟨v | j, hj⟩
+      · exact hx.elim
+      · exact Subtype.ext (congrArg Sum.inr ((hinner j).mp hj))
+    · rintro rfl
+      exact hci
+  rintro ⟨v | j, hj⟩
+  · change ¬ (3 ≤ OneJoinedPathTrees.degree (coreGraph D) (coreCut D v hj) ∨
+      (2 ≤ OneJoinedPathTrees.degree (coreGraph D) (coreCut D v hj) ∧ _))
+    rw [degree ⟨v, hj⟩]
+    omega
+  · change ¬ 3 ≤ Nat.card (D.bag j)
+    rw [(hinner j).mp hj, hcard]
+    omega
+
+private theorem two_cut_canonical_chain_le {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
+    let n := p + q + 1
+    connectedSetCount (chain (oneCutLeft n) 1 (oneCutRight n)) ≤
+      connectedSetCount (chain p 1 q) := by
+  by_cases h : p ≤ q
+  · exact (two_cut_ordered_chain_minimum hp h).1
+  · dsimp only
+    have he : connectedSetCount (chain p 1 q) = connectedSetCount (chain q 1 p) := by
+      apply (Nat.cast_inj (R := ℚ)).mp
+      rw [two_cut_chain_score hp hq, two_cut_chain_score hq hp]
+      ring
+    rw [he, Nat.add_comm p q]
+    exact (two_cut_ordered_chain_minimum hq (by omega : q ≤ p)).1
+
+/-- Theorem 25 of Alghafri–Dossou-Olory (arXiv:2612.00029v1).
+At exactly two cuts, the minimum is attained by the unique ordered chain
+with the prescribed optimal masses, and every equality case is that chain. -/
+private theorem two_cut_classification {V : Type u} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) (hc : cutCount G = 2) :
+    let n := Nat.card V - 1
+    let p₀ := oneCutLeft n
+    let q₀ := oneCutRight n
+    1 ≤ p₀ ∧ p₀ ≤ q₀ ∧ p₀ + q₀ + 2 = Nat.card V ∧
+      connectedSetCount (chain p₀ 1 q₀) ≤ connectedSetCount G ∧
+      (connectedSetCount G = connectedSetCount (chain p₀ 1 q₀) ↔
+        Nonempty (G ≃g chain p₀ 1 q₀)) := by
+  classical
+  dsimp only
+  obtain ⟨a, b, i, hab, hcuts, ha, hb, hinner, hla, hlb, hle⟩ := two_cut_core D hc
+  let B := D.bag i
+  let H := G.induce B
+  let x : B := ⟨a.val, ha⟩
+  let y : B := ⟨b.val, hb⟩
+  let L := D.flower a.val
+  let R := D.flower b.val
+  let l : L := ⟨a.val, Set.mem_insert _ _⟩
+  let r : R := ⟨b.val, Set.mem_insert _ _⟩
+  let p := flowerMass D a.val
+  let q := flowerMass D b.val
+  let n := Nat.card V - 1
+  let p₀ := oneCutLeft n
+  let q₀ := oneCutRight n
+  let A : ℚ := connectedSetCount H
+  let Ax : ℚ := rootedCount H x
+  let Ay : ℚ := rootedCount H y
+  let Axy : ℚ := connectedSetsCard H (fun S => y ∈ S ∧ x ∈ S)
+  let target := twoFlowerScore A Ax Ay Axy
+    (armAvoiding 0 p) (armRooted 0 p) (armAvoiding 0 q) (armRooted 0 q)
+  obtain ⟨hLc, hRc, horder, hscore⟩ := two_cut_decomposition D hG hab hcuts ha hb hinner hla hlb
+  have hbcard : 2 ≤ Nat.card B := (D.block i).card
+  have hB := (D.block i).connected
+  have hp : 1 ≤ p := flowerMass_pos_of_leaf D hla.choose_spec
+  have hq : 1 ≤ q := flowerMass_pos_of_leaf D hlb.choose_spec
+  have hpq : p ≤ q := hle
+  change Nat.card V = Nat.card B + p + q at horder
+  have hn : 3 ≤ n := by dsimp only [n]; omega
+  have hp₀ : 1 ≤ p₀ := by dsimp [p₀, oneCutLeft]; split <;> omega
+  have h₀ : p₀ ≤ q₀ ∧ p₀ + q₀ + 2 = Nat.card V := by
+    simp only [q₀, p₀, oneCutRight, oneCutLeft]
+    split <;> dsimp only [n] at * <;> omega
+  have hA : 3 ≤ A := by
+    have ht := connectedSetCount_lower hB
+    have hcard : (2 : ℚ) ≤ Nat.card B := by exact_mod_cast hbcard
+    have hprod := mul_nonneg (sub_nonneg.mpr hcard)
+      (show (0 : ℚ) ≤ (Nat.card B : ℚ) + 3 by linarith)
+    change triangular (Nat.card B : ℚ) ≤ A at ht
+    unfold triangular at ht
+    nlinarith only [ht, hprod]
+  have hAx : 2 ≤ Ax := by
+    change (2 : ℚ) ≤ (rootedCount H x : ℚ)
+    exact_mod_cast hbcard.trans (rootedCount_ge_card hB x)
+  have hAy : 2 ≤ Ay := by
+    change (2 : ℚ) ≤ (rootedCount H y : ℚ)
+    exact_mod_cast hbcard.trans (rootedCount_ge_card hB y)
+  have hAxy : 1 ≤ Axy := by
+    have : Nonempty (ConnectedSets H (fun S => y ∈ S ∧ x ∈ S)) :=
+      ⟨⟨Set.univ, H.induceUnivIso.connected_iff.mpr hB, Set.mem_univ _, Set.mem_univ _⟩⟩
+    change (1 : ℚ) ≤ (connectedSetsCard H (fun S => y ∈ S ∧ x ∈ S) : ℚ)
+    exact_mod_cast (show 1 ≤ connectedSetsCard H (fun S => y ∈ S ∧ x ∈ S) from Nat.card_pos)
+  have hRcount : q + 1 ≤ rootedCount (G.induce R) r := by
+    have h := rootedCount_ge_card hRc r
+    change Nat.card R ≤ rootedCount (G.induce R) r at h
+    change 1 ≤ Nat.card R - 1 at hq
+    change Nat.card R - 1 + 1 ≤ _
+    omega
+  have hnorm := two_cut_normalize_flowers D a.property b.property hla hlb (A := A) hAx hAy hAxy
+    ((show 2 ≤ q + 1 by omega).trans hRcount)
+  have htarget : target ≤ connectedSetCount G := hnorm.1.trans_eq hscore.symm
+  refine ⟨hp₀, h₀.1, h₀.2, ?_⟩
+  by_cases hcard : Nat.card B = 2
+  · have hbnd : (connectedSetCount (chain p 1 q) : ℚ) ≤ target := by
+      rw [← two_cut_bridge_gadget_score hp hq]
+      have hp' : (1 : ℚ) ≤ p := by exact_mod_cast hp
+      have hq' : (1 : ℚ) ≤ q := by exact_mod_cast hq
+      have hx : 0 ≤ triangular (p : ℚ) := by linarith only [hp', mass_le_triangular p]
+      have hy : 0 ≤ triangular (q : ℚ) := by linarith only [hq', mass_le_triangular q]
+      have hl := mul_le_mul_of_nonneg_left hAx hx
+      have hr := mul_le_mul_of_nonneg_left hAy hy
+      have hlr := mul_le_mul_of_nonneg_left hAxy (mul_nonneg hx hy)
+      norm_num [target, twoFlowerScore, armRooted]
+      linarith only [hA, hl, hr, hlr]
+    have hn' : p + q + 1 = n := by dsimp only [n]; omega
+    have hmin := two_cut_ordered_chain_minimum hp hpq
+    dsimp only at hmin
+    rw [hn'] at hmin
+    have hchain : connectedSetCount (chain p 1 q) ≤ connectedSetCount G := by
+      exact_mod_cast hbnd.trans htarget
+    refine ⟨hmin.1.trans hchain, ⟨?_, fun ⟨e⟩ => connectedSetCount_iso e⟩⟩
+    intro he
+    have hcEq : connectedSetCount (chain p 1 q) = connectedSetCount (chain p₀ 1 q₀) :=
+      le_antisymm (hchain.trans_eq he) hmin.1
+    have hparam := hmin.2.mp hcEq
+    have hnoException : ¬ (p = 1 ∧ q = 3) := by
+      rintro ⟨hp1, hq3⟩
+      have h5 : n = 5 := by omega
+      have h2 : p₀ = 2 := by simp [p₀, oneCutLeft, h5]
+      omega
+    have hCT : (connectedSetCount G : ℚ) = connectedSetCount (chain p 1 q) := by
+      exact_mod_cast he.trans hcEq.symm
+    have htEq : (connectedSetCount G : ℚ) = target :=
+      le_antisymm (hCT.le.trans hbnd) htarget
+    obtain ⟨hEqL, hEqR⟩ := hnorm.2.mp (hscore.symm.trans htEq)
+    let R₁ := Ax + ((rootedCount (G.induce R) r : ℚ) - 1) * Axy
+    let R₂ := Ay + (armRooted 0 p - 1) * Axy
+    have hR₁ : 2 + (q : ℚ) ≤ R₁ := by
+      have hq' : (q : ℚ) + 1 ≤ rootedCount (G.induce R) r := by exact_mod_cast hRcount
+      have hle' : (q : ℚ) ≤ (rootedCount (G.induce R) r : ℚ) - 1 := by linarith
+      have ht := mul_le_mul hle' hAxy (by norm_num) ((Nat.cast_nonneg q).trans hle')
+      dsimp only [R₁]
+      linarith only [ht, hAx]
+    have hR₂ : 2 + (p : ℚ) ≤ R₂ := by
+      have hpT := mass_le_triangular p
+      have hT : (p : ℚ) ≤ armRooted 0 p - 1 := by simpa [armRooted] using hpT
+      have ht := mul_le_mul hT hAxy (by norm_num) ((Nat.cast_nonneg p).trans hT)
+      dsimp only [R₂]
+      linarith only [ht, hAy]
+    have hq' : (1 : ℚ) ≤ q := by exact_mod_cast hq
+    have hp' : (1 : ℚ) ≤ p := by exact_mod_cast hp
+    have hLiso := flower_iso_gadget_of_equality D a.property hLc hla
+      (show 3 ≤ R₁ by linarith only [hq', hR₁])
+      (by
+        rintro ⟨hR, hm⟩
+        change p = 3 at hm
+        have hq' : (q : ℚ) ≤ 1 := by linarith only [hR, hR₁]
+        have : q ≤ 1 := by exact_mod_cast hq'
+        omega) hEqL
+    have hRiso := flower_iso_gadget_of_equality D b.property hRc hlb
+      (show 3 ≤ R₂ by linarith only [hp', hR₂])
+      (by
+        rintro ⟨hR, hm⟩
+        change q = 3 at hm
+        have hp' : (p : ℚ) ≤ 1 := by linarith only [hR, hR₂]
+        have : p ≤ 1 := by exact_mod_cast hp'
+        exact hnoException ⟨by omega, hm⟩) hEqR
+    have hgood := two_cut_no_bad D hcuts ha hb hinner hcard
+    have hflowers (c : actualCuts D) : ∃ f : G.induce (D.flower c.val) ≃g
+        gadget (flowerMass D c.val),
+        f ⟨c.val, Set.mem_insert _ _⟩ = gadgetRoot (flowerMass D c.val) := by
+      rcases hcuts c with rfl | rfl
+      · exact hLiso
+      · exact hRiso
+    obtain ⟨e⟩ := actualCut_path_of_no_bad D a hgood
+    have hcover := no_bad_endpoint_cover D hG hc.ge hgood e
+    have extract (c : ℕ) (h₂ : 2 ≤ c)
+        (e' : SimpleGraph.pathGraph c ≃g G.induce (actualCuts D))
+        (hcover' : EndpointFlowerCover D (e' ⟨0, by omega⟩) (e' ⟨c - 1, by omega⟩)) :
+        ∃ j k, 1 ≤ j ∧ j ≤ k ∧ Nonempty (G ≃g chain j (c - 1) k) := by
+      cases c with
+      | zero => omega
+      | succ d =>
+        simpa only [Nat.succ_sub_one] using
+          ordered_chain_of_endpoint_cover D e' hcover' hflowers
+    obtain ⟨j, k, hj, hjk, ⟨f⟩⟩ := extract (cutCount G) hc.ge e hcover
+    have f' : G ≃g chain j 1 k := (show cutCount G - 1 = 1 by omega) ▸ f
+    have hcard' := (Nat.card_congr f'.toEquiv).trans (chain_parameters hj (hj.trans hjk) 1).2.1
+    have hn'' : j + k + 1 = n := by dsimp only [n]; omega
+    have hmin' := two_cut_ordered_chain_minimum hj hjk
+    dsimp only at hmin'
+    rw [hn''] at hmin'
+    obtain ⟨hj', hk'⟩ := hmin'.2.mp ((connectedSetCount_iso f').symm.trans he)
+    exact ⟨hj' ▸ hk' ▸ f'⟩
+  · let t := Nat.card B - 2
+    have ht : 1 ≤ t := by dsimp only [t]; omega
+    have hsize : Nat.card B = 1 + t + 1 := by dsimp only [t]; omega
+    obtain ⟨hzero, hone, htwo⟩ := block_bounds H (1 + t) (by omega) hsize hB
+      (D.block i).delete_connected
+    have hxy : withMarks H Set.Nonempty [y, x] = Axy := by
+      unfold withMarks Axy
+      congr 1
+      apply connectedSetsCard_congr
+      intro S
+      refine ⟨fun hs => ⟨hs.2 y (by simp), hs.2 x (by simp)⟩, ?_⟩
+      intro hs
+      refine ⟨⟨y, hs.1⟩, ?_⟩
+      intro v hv
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+      rcases hv with rfl | rfl
+      · exact hs.1
+      · exact hs.2
+    have hstrict := two_cut_large_block_comparison (A := A) (A₁ := Ax) (A₂ := Ay)
+      (A₁₂ := Axy) hp hpq ht
+      (by rw [withMarks_empty] at hzero; push_cast at hzero; simpa only [add_comm] using hzero)
+      (by have hx := hone x; rw [withMarks_singleton] at hx; push_cast at hx
+          simpa only [add_comm] using hx)
+      (by have hy := hone y; rw [withMarks_singleton] at hy; push_cast at hy
+          simpa only [add_comm] using hy)
+      (by rw [← hxy]; exact htwo y x (fun h => hab (congrArg Subtype.val h).symm))
+    have hn' : p + t + q + 1 = n := by dsimp only [n]; omega
+    have hle' := two_cut_canonical_chain_le (p := p + t) (by omega) hq
+    dsimp only at hle'
+    rw [hn'] at hle'
+    have hlt := hle'.trans_lt (show connectedSetCount (chain (p + t) 1 q) <
+      connectedSetCount G by exact_mod_cast hstrict.trans_le htarget)
+    exact ⟨hlt.le, ⟨fun he => (hlt.ne he.symm).elim, fun ⟨e⟩ => connectedSetCount_iso e⟩⟩
+
+/-- A global minimizer with exactly two cuts is an admissible ordered chain. -/
+private theorem minimizer_chain_of_two_cuts {V : Type u} [Finite V] {G : SimpleGraph V}
+    (hG : G.Connected) (hc : cutCount G = 2)
+    (hmin : ∀ (W : Type u) [Finite W] (H : SimpleGraph W), H.Connected →
+      Nat.card W = Nat.card V → cutCount H = cutCount G →
+      connectedSetCount G ≤ connectedSetCount H) :
+    ∃ p q, 1 ≤ p ∧ p ≤ q ∧ p + q + cutCount G = Nat.card V ∧
+      cutCount (chain p (cutCount G - 1) q) = cutCount G ∧
+      Nonempty (G ≃g chain p (cutCount G - 1) q) := by
+  have horder : cutCount G ≤ Nat.card V :=
+    Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
+  obtain ⟨D⟩ := BlockIncidence.exists_blockIncidence hG (by omega : 2 ≤ Nat.card V)
+  have h := two_cut_classification D hG hc
+  dsimp only at h
+  obtain ⟨hp, hpq, hn, hle, heq⟩ := h
+  let p := oneCutLeft (Nat.card V - 1)
+  let q := oneCutRight (Nat.card V - 1)
+  obtain ⟨hconn, hcard, hcuts, _⟩ := chain_parameters hp (hp.trans hpq) 1
+  let e := SimpleGraph.Iso.comap (Equiv.ulift : ULift.{u} (ChainVertex p 1 q) ≃ _)
+    (chain p 1 q)
+  have hcard' : Nat.card (ULift.{u} (ChainVertex p 1 q)) = Nat.card V := by
+    rw [Nat.card_congr e.toEquiv, hcard]
+    change p + q + 2 = Nat.card V at hn
+    omega
+  have hcuts' : cutCount _ = cutCount G := (Score.cutCount_iso e).trans (hcuts.trans hc.symm)
+  have hle' := hmin _ _ (e.connected_iff.mpr hconn) hcard' hcuts'
+  rw [connectedSetCount_iso e] at hle'
+  obtain ⟨f⟩ := heq.mp (le_antisymm hle' hle)
+  have hl : cutCount G - 1 = 1 := by omega
+  refine ⟨p, q, hp, hpq, by rw [hc]; exact hn, ?_, ?_⟩
+  · rw [hl]
+    exact hcuts.trans hc.symm
+  · rw [hl]
+    exact ⟨f⟩
 
 end D5.S3.Combinatorics.Graph.CutVertexChains
