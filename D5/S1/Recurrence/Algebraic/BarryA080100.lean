@@ -2,13 +2,12 @@
    generality: I
    mirror-B: D5/B/S1/Recurrence/Algebraic/BarryA080100
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [D5/S1/Recurrence/Invariants/CatalanCompositionSquareParity.catalan_equation]
+   anchors: []
    utility: none
    digest: Barry's two printed arrays give A080100 by summing entry residues modulo two. -/
 
 import D5.S1.Recurrence.Invariants.CatalanCompositionSquareParity
 import Mathlib.Data.Nat.Choose.Lucas
-import Mathlib.Data.Nat.Digits.Defs
 
 /-!
 Omega original.

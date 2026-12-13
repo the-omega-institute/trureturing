@@ -28,10 +28,11 @@ internal sealed class BarryA080100Document : IScribeDocumentDefinition
                 + "g(x) = 1/(1 − 4x²), f₂(x) = xC(x²), and f₁(x) = x(1 + f₂(x)). "
                 + "At row 2 and column 0 the vertical half gives 2 and the triple gives 4. "
                 + "Their least nonnegative residues agree in every position 0 ≤ k ≤ n.")),
-            Paragraph(Text("Barry's arXiv:2005.04066v2, §9, p. 31, already states the A080100 "
-                + "row-sum identity for the Riordan triangle of the Rueppel series. OEIS A080100 "
-                + "records the binary-digit formula, the recurrences, and the equivalent "
-                + "sum of binomial parities.")),
+            Paragraph(Text("Barry's arXiv:2005.04066v2, §9, p. 31, identifies A080100 as the "
+                + "row sums of the Rueppel Riordan triangle (1, xr(x)) after entrywise "
+                + "reduction modulo two. The earlier OEIS A080100 entries give the same "
+                + "parity sum as Σ_{k=0}^n (binom(n+k,k) mod 2) (Benoit Cloitre, 2004) "
+                + "and Σ_{k=0}^n (binom(2n−k,n) mod 2) (Paul Barry, 2004).")),
             Node("printed-entry", "Entry from the stated Sprugnoli triple", "printedEntry",
                 All(Seq(n, Comma, k), Equal(Call("printedEntry", n, k),
                     Call("coeff", n, Multiply(Multiply(g, Pow(f1, Mod2(k))),
@@ -66,16 +67,13 @@ internal sealed class BarryA080100Document : IScribeDocumentDefinition
                 + "Here z(n) counts zeros in the binary digits without leading zeros. "
                 + "The digit list at n = 0 is empty. Its zero count and the rules for appending "
                 + "a binary digit give the claimed identity by strong induction.",
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("barry-2026-sprugnoli-a080100-row-sums"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)))));
 
     private static DocumentBlock Node(string id, string title, string name, Formula formula,
-        string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
+        string prose, DescribeRole role, AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
-            StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromLiterature(Source),
-            Blocks(Paragraph(Text(prose))), role, resolution);
+            StatementSource.FromAuthor(Disp(formula)), provenance ?? AssessedProvenance.FromLiterature(Source),
+            Blocks(Paragraph(Text(prose))), role);
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
