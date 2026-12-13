@@ -1,6 +1,6 @@
 /- GID: D5/S3/Quantum/QuantumChannels/CyclicPauli/CyclicQutritPrescribedKernel
-   generality: G
-   mirror-B: D5/B/S3/Quantum/QuantumChannels/CyclicPauli/CyclicQutritPrescribedKernel
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
