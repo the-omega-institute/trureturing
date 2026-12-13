@@ -31,5 +31,14 @@ internal sealed class MUBConstantOrientationDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("A common cube-root phase realizes the literal complex closure, not a shared frame across separate sectors."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-unequal-profile-born-not-reciprocal"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.unequal_slots_have_born_not_signed_reciprocal"),
                 H("An unequal interval has Born closure but no signed reciprocal harmonic"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Strict positivity and exact rational Heron margins quantify the gap between local closure and the signed reciprocal condition."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Strict positivity and exact rational Heron margins quantify the gap between local closure and the signed reciprocal condition."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-born-cross-gauge-or-conj"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.born_cross_gauge_or_conj"),
+                H("A positive ordered Born profile fixes its crossing up to conjugation and discrete clock"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This uses the literal overlap triple and leaves a common phase and a third root of unity."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-born-cross-directed-edge-lock"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.born_cross_fixed_edge_phase"),
+                H("An oriented fixed directed overlap kills the remaining cubic clock"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This identifies what a shared cross-sector frame must supply; it does not assume such a frame exists."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-unequal-sector-literal-born-fixture"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.unequal_sector_profiles_born_not_reciprocal"),
+                H("Distinct sector marginals still do not imply reciprocal harmonics"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exact rational witness has strict Gram data and separate literal Born closure but no signed reciprocal harmonic in either marginal or the geometric mean."))), DescribeRole.Theorem))));
 }

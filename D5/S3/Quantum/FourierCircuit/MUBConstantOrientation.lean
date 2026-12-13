@@ -571,3 +571,224 @@ theorem unequal_slots_have_born_not_signed_reciprocal (a b : ℝ)
 #print axioms unequal_slots_have_born_not_signed_reciprocal
 
 end D5.S3.Quantum.FourierCircuit.MUBConstantOrientation
+
+namespace D5.S3.Quantum.FourierCircuit.MUBConstantOrientation
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+private theorem gauge_unit_star (L : ℂ) (h : Complex.normSq L=1) : L*star L=1 := by
+  simpa [Complex.star_def,h] using L.mul_conj
+
+private theorem gauge_edge_norm (a b : ℂ) : Complex.normSq (crossC a b) =
+    Complex.normSq a * Complex.normSq b := by
+  simp [crossC,Complex.normSq_mul]
+
+private theorem gauge_edge_product (u v w : ℂ) :
+    crossC u v * crossC v w * crossC w u =
+      ((Complex.normSq u * Complex.normSq v * Complex.normSq w : ℝ) : ℂ) := by
+  unfold crossC
+  rw [show u * star v * (v * star w) * (w * star u) =
+      (u * star u) * (v * star v) * (w * star w) by ring]
+  simp only [Complex.star_def,Complex.mul_conj,Complex.ofReal_mul]
+
+/-- For a positive ordered profile the oriented Bargmann coordinate fixes
+all three crossing edges up to the same cube-root clock. -/
+theorem born_cross_same_orientation_clock {x y z : ℝ} (P Q : BornCross x y z)
+    (hx : 0<x) (hy : 0<y) (hz : 0<z) (hf : P.f₀.im=Q.f₀.im) :
+    ∃ L : ℂ, Complex.normSq L=1 ∧ L^3=1 ∧
+      crossC Q.u Q.v = L*crossC P.u P.v ∧
+      crossC Q.v Q.w = L*crossC P.v P.w ∧
+      crossC Q.w Q.u = L*crossC P.w P.u := by
+  let a := crossC P.u P.v
+  let b := crossC P.v P.w
+  let c := crossC P.w P.u
+  let A := crossC Q.u Q.v
+  let B := crossC Q.v Q.w
+  let C := crossC Q.w Q.u
+  have aN : Complex.normSq a=x*y := by dsimp [a]; rw [gauge_edge_norm,P.nx,P.ny]
+  have AN : Complex.normSq A=x*y := by dsimp [A]; rw [gauge_edge_norm,Q.nx,Q.ny]
+  have an : a ≠ 0 := by intro e; rw [e,Complex.normSq_zero] at aN; exact (mul_pos hx hy).ne' aN.symm
+  let L := A/a
+  have Lnorm : Complex.normSq L=1 := by dsimp [L]; rw [Complex.normSq_div,AN,aN]; exact div_self (mul_pos hx hy).ne'
+  have la : A=L*a := by dsimp [L]; field_simp
+  have hD : a*star b=A*star B := by
+    change P.f₀=Q.f₀
+    rw [P.f₀_eq,Q.f₀_eq,hf]
+  have hb : star b=L*star B := by
+    apply mul_left_cancel₀ an
+    rw [hD,la]
+    ring
+  have lb : B=L*b := by
+    have hs := congrArg (star : ℂ → ℂ) hb
+    simp only [star_star,star_mul] at hs
+    calc
+      B = (L*star L)*B := by rw [gauge_unit_star L Lnorm,one_mul]
+      _ = L*(B*star L) := by ring
+      _ = L*b := by rw [← hs]
+  have hp : a+b+c=0 := P.closure
+  have hq : A+B+C=0 := Q.closure
+  have lc : C=L*c := by linear_combination hq-la-lb-L*hp
+  have pprod : a*b*c=((x*y*z:ℝ):ℂ) := by dsimp [a,b,c]; rw [gauge_edge_product,P.nx,P.ny,P.nz]
+  have qprod : A*B*C=((x*y*z:ℝ):ℂ) := by dsimp [A,B,C]; rw [gauge_edge_product,Q.nx,Q.ny,Q.nz]
+  have pn : ((x*y*z:ℝ):ℂ) ≠ 0 := by exact_mod_cast (mul_pos (mul_pos hx hy) hz).ne'
+  have lpow : L^3=1 := by
+    apply mul_right_cancel₀ pn
+    calc
+      L^3*((x*y*z:ℝ):ℂ) = (L*a)*(L*b)*(L*c) := by rw [← pprod]; ring
+      _ = ((x*y*z:ℝ):ℂ) := by rw [← la,← lb,← lc,qprod]
+      _ = 1*((x*y*z:ℝ):ℂ) := by simp
+  exact ⟨L,Lnorm,lpow,la,lb,lc⟩
+
+/-- The same ordered, oriented crossing is a common phase and a cubic
+clock away from the original overlap triple. -/
+theorem born_cross_same_orientation_gauge {x y z : ℝ} (P Q : BornCross x y z)
+    (hx : 0<x) (hy : 0<y) (hz : 0<z) (hf : P.f₀.im=Q.f₀.im) :
+    ∃ D L : ℂ, Complex.normSq D=1 ∧ Complex.normSq L=1 ∧ L^3=1 ∧
+      Q.u=D*P.u ∧ Q.v=D*star L*P.v ∧ Q.w=D*L*P.w := by
+  obtain ⟨L,hL,hpow,ha,_,hc⟩ := born_cross_same_orientation_clock P Q hx hy hz hf
+  have hun : P.u ≠ 0 := by
+    intro he
+    have hp := P.nx
+    rw [he,Complex.normSq_zero] at hp
+    exact hx.ne' hp.symm
+  have hus : star P.u ≠ 0 := by
+    intro h
+    apply hun
+    simpa using congrArg (star : ℂ → ℂ) h
+  let D := Q.u/P.u
+  have hD : Complex.normSq D = 1 := by dsimp [D]; rw [Complex.normSq_div,Q.nx,P.nx]; exact div_self hx.ne'
+  have hDu : Q.u=D*P.u := by dsimp [D]; field_simp
+  have hvs : D*star Q.v=L*star P.v := by
+    apply mul_left_cancel₀ hun
+    unfold crossC at ha
+    rw [hDu] at ha
+    calc
+      P.u*(D*star Q.v) = (D*P.u)*star Q.v := by ring
+      _ = L*(P.u*star P.v) := ha
+      _ = P.u*(L*star P.v) := by ring
+  have hv := congrArg (star : ℂ → ℂ) hvs
+  simp only [star_mul,star_star] at hv
+  have hw : Q.w*star D=L*P.w := by
+    apply mul_right_cancel₀ hus
+    unfold crossC at hc
+    rw [hDu,star_mul] at hc
+    calc
+      (Q.w*star D)*star P.u = Q.w*(star P.u*star D) := by ring
+      _ = L*(P.w*star P.u) := hc
+      _ = (L*P.w)*star P.u := by ring
+  refine ⟨D,L,hD,hL,hpow,hDu,?_,?_⟩
+  · calc
+      Q.v=(D*star D)*Q.v := by rw [gauge_unit_star _ hD,one_mul]
+      _ = D*(Q.v*star D) := by ring
+      _ = D*star L*P.v := by rw [hv]; ring
+  · calc
+      Q.w = (Q.w*star D)*D := by rw [mul_assoc, mul_comm (star D),gauge_unit_star _ hD,mul_one]
+      _ = D*L*P.w := by rw [hw]; ring
+
+/-- Conjugation reverses the directed orientation, but preserves the Born profile. -/
+def bornCrossConj {x y z : ℝ} (P : BornCross x y z) : BornCross x y z where
+  u := star P.u
+  v := star P.v
+  w := star P.w
+  nx := by simpa using P.nx
+  ny := by simpa using P.ny
+  nz := by simpa using P.nz
+  closure := by
+    have h := congrArg (star : ℂ → ℂ) P.closure
+    simpa [Closed,crossC,mul_comm] using h
+
+theorem bornCrossConj_orientation {x y z : ℝ} (P : BornCross x y z) :
+    (bornCrossConj P).f₀.im = -P.f₀.im := by
+  change (crossD (star P.u) (star P.v) (star P.w)).im = _
+  rw [crossD_reverse]
+  rfl
+
+/-- The normalization is complete: the only remaining ambiguity is complex
+conjugation, a common phase, and one common cubic clock. -/
+theorem born_cross_gauge_or_conj {x y z : ℝ} (P Q : BornCross x y z)
+    (hx : 0<x) (hy : 0<y) (hz : 0<z) :
+    ∃ R : BornCross x y z, (R=P ∨ R=bornCrossConj P) ∧
+      ∃ D L : ℂ, Complex.normSq D=1 ∧ Complex.normSq L=1 ∧ L^3=1 ∧
+      Q.u=D*R.u ∧ Q.v=D*star L*R.v ∧ Q.w=D*L*R.w := by
+  have h : (P.f₀.im-Q.f₀.im)*(P.f₀.im+Q.f₀.im)=0 := by
+    nlinarith only [P.f₀_norm,Q.f₀_norm]
+  rcases mul_eq_zero.mp h with h|h
+  · exact ⟨P,Or.inl rfl,born_cross_same_orientation_gauge P Q hx hy hz (sub_eq_zero.mp h)⟩
+  · refine ⟨bornCrossConj P,Or.inr rfl,born_cross_same_orientation_gauge _ Q hx hy hz ?_⟩
+    rw [bornCrossConj_orientation]
+    linarith only [h]
+
+/-- Fixing a single nonzero observed crossing edge kills the clock once
+the orientation is fixed. -/
+theorem born_cross_fixed_edge_phase {x y z : ℝ} (P Q : BornCross x y z)
+    (hx : 0<x) (hy : 0<y) (hz : 0<z) (hf : P.f₀.im=Q.f₀.im)
+    (ha : crossC P.u P.v=crossC Q.u Q.v) :
+    ∃ D : ℂ, Complex.normSq D=1 ∧ Q.u=D*P.u ∧ Q.v=D*P.v ∧ Q.w=D*P.w := by
+  obtain ⟨D,L,hD,hL,_,hu,hv,hw⟩ := born_cross_same_orientation_gauge P Q hx hy hz hf
+  have hn : crossC P.u P.v ≠ 0 := by
+    have h := gauge_edge_norm P.u P.v
+    rw [P.nx,P.ny] at h
+    intro e
+    rw [e,Complex.normSq_zero] at h
+    exact (mul_pos hx hy).ne' h.symm
+  have he : crossC Q.u Q.v=L*crossC P.u P.v := by
+    rw [hu,hv,crossC,crossC]
+    simp only [star_mul,star_star]
+    calc
+      D*P.u*(star P.v*(L*star D)) = (D*star D)*(L*(P.u*star P.v)) := by ring
+      _ = _ := by rw [gauge_unit_star _ hD,one_mul]
+  have hclock : L=1 := by
+    apply mul_right_cancel₀ hn
+    rw [← he,one_mul,ha]
+  exact ⟨D,hD,hu,by simpa [hclock] using hv,by simpa [hclock] using hw⟩
+
+#print axioms born_cross_gauge_or_conj
+#print axioms born_cross_fixed_edge_phase
+#print axioms born_cross_same_orientation_gauge
+#print axioms born_cross_same_orientation_clock
+end D5.S3.Quantum.FourierCircuit.MUBConstantOrientation
+namespace D5.S3.Quantum.FourierCircuit.MUBConstantOrientation
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+private theorem no_harmonic_of_nonzero_heron (a : Fin 3 → ℝ)
+    (h : 4*a 0*a 1*a 2*(a 0+a 1+a 2)-(a 0*a 1+a 1*a 2+a 2*a 0)^2 ≠ 0) :
+    ¬ ∃ v : Fin 3 → ℝ, (∀ j, a j*(v j)^2=1) ∧ (∑ j, v j)=0 := by
+  rintro ⟨v,hv,hs⟩
+  exact h (signed_reciprocal_heron_zero _ _ _ _ _ _ (hv 0) (hv 1) (hv 2)
+    (by simpa [Fin.sum_univ_three,add_assoc] using hs))
+
+/-- Concrete strictly unequal marginals do not repair the local signed-harmonic
+supplier. This fixture does not assemble one common cross-sector frame. -/
+theorem unequal_sector_profiles_born_not_reciprocal :
+    ∃ a b c : Fin 3 → ℝ,
+    (∀ j, 0<a j ∧ a j<1 ∧ 0<b j ∧ b j<1 ∧ a j≠b j ∧ c j^2=a j*b j ∧
+      ∃ A A' B B' : V, BlochBlock (a j) (b j) (c j) A A' B B') ∧
+    (∑ j, a j)=3/2 ∧ (∑ j, b j)=3/2 ∧ (∑ j, c j)=0 ∧
+    (a 0<a 1 ∧ a 1<a 2) ∧ (b 0<b 1 ∧ b 1<b 2) ∧ (c 1<c 0 ∧ c 0<c 2) ∧
+    Nonempty (BornCross ((1+c 0)/2) ((1+c 1)/2) ((1+c 2)/2)) ∧
+    (∀ d ∈ ({a,b,fun j => |c j|} : Finset (Fin 3 → ℝ)),
+      ¬∃ v : Fin 3 → ℝ, (∀ j, d j*(v j)^2=1) ∧ (∑ j, v j)=0) := by
+  classical
+  let a : Fin 3 → ℝ := ![1/4,1/2,3/4]
+  let b : Fin 3 → ℝ := ![(479:ℝ)^2/(4*577^2),2*623^2/(4*577^2),3*575^2/(4*577^2)]
+  let c : Fin 3 → ℝ := ![-479/2308,-1246/2308,1725/2308]
+  refine ⟨a,b,c,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  · intro j
+    have hj : 0<a j ∧ a j<1 ∧ 0<b j ∧ b j<1 ∧ a j≠b j ∧ c j^2=a j*b j := by
+      fin_cases j <;> norm_num [a,b,c]
+    exact ⟨hj.1,hj.2.1,hj.2.2.1,hj.2.2.2.1,hj.2.2.2.2.1,hj.2.2.2.2.2,
+      bloch_block_realization_of_rank hj.1 hj.2.1.le hj.2.2.2.1.le hj.2.2.2.2.2⟩
+  · norm_num [a,Fin.sum_univ_three]
+  · norm_num [b,Fin.sum_univ_three]
+  · norm_num [c,Fin.sum_univ_three]
+  · norm_num [a]
+  · norm_num [b]
+  · norm_num [c]
+  · apply born_cross_of_nonneg_heron <;> norm_num [c]
+  · intro d h
+    simp only [Finset.mem_insert,Finset.mem_singleton] at h
+    rcases h with rfl|rfl|rfl <;> apply no_harmonic_of_nonzero_heron <;> norm_num [a,b,c]
+
+#print axioms unequal_sector_profiles_born_not_reciprocal
+end D5.S3.Quantum.FourierCircuit.MUBConstantOrientation
