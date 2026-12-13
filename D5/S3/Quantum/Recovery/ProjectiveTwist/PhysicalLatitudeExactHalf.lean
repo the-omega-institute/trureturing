@@ -12,6 +12,7 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
@@ -258,3 +259,64 @@ theorem quarter_latitude_below_half : physical (1/4) (99/200) := by
 
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf
+
+namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget
+
+/-- Pullback of the Hadamard-pair cross entries preserves energy up to scale. -/
+theorem cross_energy (s : ℝ) (m d : ℂ) :
+    Complex.normSq ((2*(s:ℂ))*m-Complex.I*(1-(s:ℂ)^2)*d) +
+    Complex.normSq ((2*(s:ℂ))*d-Complex.I*(1-(s:ℂ)^2)*m) =
+      (1+s^2)^2*(Complex.normSq m+Complex.normSq d) := by
+  simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.add_re,
+    Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im,
+    pow_two]
+  norm_num [show (2:ℂ) = (1:ℂ)+1 by norm_num, Complex.add_re, Complex.add_im]
+  <;> ring
+
+/-- Any competitive companion obeys the one-sided phase projection. -/
+theorem competitive_phase (s r δ m d l : ℝ)
+    (hs : s^2 ≤ 1) (hd : d ≤ 1-r) (hl : 1+δ-l ≤ -δ+2*s^2*r)
+    (he : l=2*s*m+(1-s^2)*d) :
+    s^2+2*δ+(1-3*s^2)*r ≤ 2*s*m := by
+  have h := mul_nonneg (sub_nonneg.mpr hs) (sub_nonneg.mpr hd)
+  rw [he] at hl
+  nlinarith only [h,hl]
+
+/-- A cubic, rather than quadratic, deficit bound from the two Gram sectors. -/
+theorem cubic_deficit (s r δ m : ℝ)
+    (hs : 0 ≤ s) (hs' : s ≤ 1/3) (hm : m ≤ 1+r)
+    (hr : δ ≤ 2*s^2*r) (hp : s^2+2*δ+(1-3*s^2)*r ≤ 2*s*m) :
+    (1-s)^2*δ ≤ 2*s^3*(2-s) := by
+  have hmul := mul_nonneg hs (sub_nonneg.mpr hm)
+  have hc : 0 ≤ 1-2*s-3*s^2 := by
+    have hs'' : 0 ≤ (1+s)*(1-3*s) := mul_nonneg (by linarith) (by linarith)
+    nlinarith only [hs'']
+  have h₁ : 2*δ+(1-2*s-3*s^2)*r ≤ 2*s-s^2 := by
+    nlinarith only [hmul,hp]
+  have h₂ := mul_le_mul_of_nonneg_left h₁ (show 0 ≤ 2*s^2 by positivity)
+  have h₃ := mul_le_mul_of_nonneg_left hr hc
+  nlinarith only [h₂,h₃]
+
+/-- Saturation in both rank-one diagonal blocks is impossible away from balance. -/
+theorem unsaturated_cross (s r q : ℝ)
+    (hs : 0 < s) (hs' : s ≤ 1/2) (hr : 0 ≤ r) (hr' : r ≤ 1)
+    (h : (1+s^2)^2*q ≤ 2+8*s^4*r^2) : q < 2 := by
+  by_contra! hq
+  have hg := mul_le_mul_of_nonneg_left hq (sq_nonneg (1+s^2))
+  have hs₂ : 0 < s^2 := by positivity
+  have hs₄ : s^2 ≤ 1/4 := by
+    have hm := mul_nonneg (show 0 ≤ 1/2-s by linarith) (show 0 ≤ 1/2+s by linarith)
+    nlinarith only [hm]
+  have hr₂ : r^2 ≤ 1 := by
+    have hr₃ := mul_nonneg (show 0 ≤ 1-r by linarith) (show 0 ≤ 1+r by linarith)
+    nlinarith only [hr₃]
+  have hx := mul_le_mul_of_nonneg_left hr₂ (show 0 ≤ 8*s^4 by positivity)
+  have hy := mul_le_mul_of_nonneg_left hs₄ (show 0 ≤ s^2 by positivity)
+  nlinarith only [h,hg,hx,hy,hs₂]
+end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget
+
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget.cross_energy
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget.competitive_phase
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget.cubic_deficit
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget.unsaturated_cross
