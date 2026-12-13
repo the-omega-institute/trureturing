@@ -45,7 +45,7 @@ class ReportReaderTest(unittest.TestCase):
         self.current = "lean-modules-" + self.source + "-report"
         self.old = "lean-modules-" + "a" * 40 + "-report"
         self.tag = "truth-release-" + "f" * 64
-        self.release = {"tagName": self.tag, "tagCommit": {"oid": "a" * 40}}
+        self.release = {"tagName": self.tag, "source_commit": "a" * 40}
         self.base = self.root / "truth-base"
         self.destination = self.root / "reports"
         for tag in (self.current, self.old, self.tag):
@@ -56,7 +56,8 @@ class ReportReaderTest(unittest.TestCase):
         old["targets"]["Changed"] = module("Changed", "different-utility-closure", "old")
         self.write_index(self.current, self.index)
         self.write_index(self.old, old)
-        coordinate = json.dumps({"release_digest": "sha256:" + "f" * 64, "source_commit": "a" * 40}).encode()
+        coordinate = json.dumps({"schema": "truth-release-publication.v1", "release_digest": "sha256:" + "f" * 64,
+                                 "source_commit": "a" * 40}).encode()
         (self.root / self.tag / reader.PUBLICATION).write_bytes(coordinate)
         files = dict.fromkeys(reader.BUNDLE_FILES, b"bundle-data")
         self.files = files
@@ -105,7 +106,7 @@ class ReportReaderTest(unittest.TestCase):
         self.assertFalse(any(asset.endswith("-report") and tag != self.tag for tag, asset in calls))
 
     def test_same_source_needs_no_download(self):
-        release = {**self.release, "tagCommit": {"oid": self.source}}
+        release = {**self.release, "source_commit": self.source}
         existing, calls = self.read(release)
         self.assertEqual(existing, self.tag)
         self.assertEqual(calls, [])
@@ -216,7 +217,7 @@ class ReportReaderTest(unittest.TestCase):
 
     def test_selects_latest_published_ancestor_across_pages(self):
         def release(sha, day, **values):
-            return {"tagName": "truth-release-" + sha * 64, "tagCommit": {"oid": sha * 40},
+            return {"tagName": "truth-release-" + sha * 64, "description": sha * 40,
                     "isDraft": False, "isPrerelease": False, "publishedAt": day, **values}
         unrelated = release("b", "2")
         expected = release("a", "1")
@@ -227,34 +228,43 @@ class ReportReaderTest(unittest.TestCase):
                           "pageInfo": {"hasNextPage": False, "endCursor": None}}},
         ]
 
-        def compare(left, right):
-            return {f"r{i}": {"tagCommit": row["tagCommit"], "tag": {"compare": {"status": status}}}
-                    for i, (row, status) in enumerate(zip((unrelated, expected), (left, right)))}
+        def record(base, tag, name, path):
+            self.assertEqual(name, reader.PUBLICATION)
+            path.write_text(json.dumps(dict(schema="truth-release-publication.v1",
+                                            release_digest=reader.release_digest(tag), source_commit=tag[-40:])))
 
-        with patch.object(reader, "history_query", side_effect=pages + [compare("DIVERGED", "AHEAD")]) as query:
+        self.enterContext(patch.object(reader, "download", side_effect=record))
+        compare = self.enterContext(patch.object(reader, "gh_read", side_effect=[
+            b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"ahead"}', b'{"status":"behind"}',
+        ]))
+        with patch.object(reader, "history_query", side_effect=pages) as query:
             self.assertEqual(reader.select_release("owner/repo", "d"*40), (expected, None))
             self.assertEqual(query.call_args_list[1].kwargs, {"endCursor": "p2"})
-        with patch.object(reader, "history_query", side_effect=pages + [compare("AHEAD", "BEHIND")]):
+            self.assertEqual(compare.call_args.args[-1], f"repos/owner/repo/compare/{'a'*40}...{'d'*40}?per_page=1")
+        with patch.object(reader, "history_query", side_effect=pages):
             self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (None, expected))
         with patch.object(reader, "history_query", side_effect=pages):
             self.assertEqual(reader.select_release("owner/repo", "b"*40, retry=True), (None, unrelated))
-        with patch.object(reader, "history_query", side_effect=pages + [compare("DIVERGED", "AHEAD")]):
-            self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (expected, None))
 
-    def test_recheck_fetches_later_batches_only_when_needed(self):
-        source = "f"*40
-        releases = [dict(tagName=f"truth-release-{n:064x}", tagCommit={"oid": f"{n:040x}"}) for n in range(21)]
-        first = {f"r{i}": {"tagCommit": r["tagCommit"], "tag": {"compare": {"status": "AHEAD"}}}
-                 for i, r in enumerate(releases[:20])}
-        second = {"r0": {"tagCommit": releases[-1]["tagCommit"], "tag": {"compare": {"status": "BEHIND"}}}}
-        with patch.object(reader, "published_truth_releases", return_value=releases):
-            with patch.object(reader, "history_query", side_effect=[first]):
-                self.assertEqual(reader.select_release("owner/repo", source), (releases[0], None))
-            with patch.object(reader, "history_query", side_effect=[first, second]):
-                self.assertEqual(reader.select_release("owner/repo", source, retry=True), (None, releases[-1]))
-            with patch.object(reader, "history_query", side_effect=[first, {"r0": None}]):
-                with self.assertRaisesRegex(ValueError, "tag changed"):
-                    reader.select_release("owner/repo", source, retry=True)
+    def test_record_overrides_description_and_tag_target(self):
+        release = dict(tagName=self.tag, description=self.source, tagCommit={"oid": self.source})
+        def record(base, tag, name, path):
+            path.write_bytes(self.files[reader.PUBLICATION])
+        with patch.object(reader, "published_truth_releases", return_value=[release, {"tagName": "unused"}]), \
+                patch.object(reader, "download", side_effect=record) as fetch, \
+                patch.object(reader, "gh_read", return_value=b'{"status":"ahead"}'):
+            previous, covered = reader.select_release("owner/repo", self.source)
+            self.assertIsNone(covered)
+            self.assertEqual(previous["source_commit"], "a" * 40)
+            fetch.assert_called_once()
+
+    def test_rejects_mismatched_record_or_changed_baseline(self):
+        record = json.loads(self.files[reader.PUBLICATION])
+        for change in ({"schema": "other"}, {"release_digest": "sha256:" + "a"*64}, {"source_commit": "dev"}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "record disagrees"):
+                reader.publication_source(self.tag, {**record, **change})
+        with self.assertRaisesRegex(ValueError, "published coordinate"):
+            self.read(dict(self.release, source_commit="d"*40))
 
     def test_comparison_retries_throttling_and_propagates_permission_failure(self):
         ok = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"data":{"repository":{"r0":1}}}', b'')

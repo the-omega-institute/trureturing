@@ -486,7 +486,7 @@ Truth Release 按 A14.2 发布冻结声明最近一次测量的库根与公理�
 
 Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth Release 时直接返回其发布坐标。对新来源，读取最近发布且来源为当前提交祖先的正式 Truth Release，按其发布坐标找到同一来源的独立报告索引。两个索引的报告有效键相同的模块复用上次发布的原始报告行。新增或报告键变化的模块从当前索引指定的物理 Release 分片提取 ZIP，移除的模块退出当前报告。首次发布、旧 Truth Release 尚无独立报告索引或基线格式不兼容时，读取当前完整报告集。下载分片须与当前索引登记的归档长度和 SHA-256 相符，并含全部所选 ZIP。源码钉版的 Inspector 汇总当前模块报告。Scribe 从普通 Actions 缓存恢复由上次构建保留的资源包和输入信息，按当前源码更新资源；支持该缓存的构建成功后以当前来源提交为键保存。工作流独立钉住的 `trureturing-tools` 发布器负责生成 DAG 与 truth bundle。发布阶段无需安装 Lean、恢复编译器产物、重新验证报告或编译 Lean 项目。发布清单的 `required_checks` 为空。归档发布到 GHCR，`truth-release-<digest>` GitHub Release 提供同一归档、发布坐标与 `DAG.md`。
 
-为历史提交创建或更新 Truth Release 时，若目标与默认分支的 workflow 文件不同，GitHub 要求发布身份具有仓库的 `Contents: write` 和 `Workflows: write` 权限。管理员可将仅授权本仓库的细粒度发布令牌配置为 `truth-release` 环境的 secret `TRUTH_RELEASE_WRITE_TOKEN`，并将该环境的部署分支限制为 `dev`。镜像发布和 Latest 更新步骤使用此令牌。未配置时沿用作业令牌，受上述权限限制。[GitHub Release 权限](https://docs.github.com/en/rest/releases/releases#create-a-release)
+GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建。镜像发布和 Latest 更新使用作业自带的 `GITHUB_TOKEN`。源码版本取自 `truth-release-publication.v1.json` 的 `source_commit`，可与标签指向的提交不同。增量构建、重试和 Latest 排序均按发布记录中的源码版本判断。公开镜像仍须核对标签摘要、源码树、归档和 OCI 来源证明。
 
 
 <a id="a22-ci-cache-flow"></a>
