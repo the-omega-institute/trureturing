@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -842,7 +842,18 @@ async function runModuleCache() {
       if (!/^(0|[1-9][0-9]*)$/.test(lane)) throw new Error('invalid module lane');
       args = ['worker', '--plan', plan, '--lane', lane, '--output', join(temp, 'module-worker')];
     } else {
-      args = ['finish', '--stage-only', '--plan', plan, '--output', join(temp, 'module-index.json')];
+      const profile = resolve(actionPath, '../../../Meta/module-stage');
+      const output = join(temp, 'module-index.json');
+      const pending = await open(output + '.partial', 'w');
+      try {
+        execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache',
+          '--', '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', 'stage-module-index', plan], {
+          stdio: ['ignore', pending.fd, 'inherit'], env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+        });
+      } finally {
+        await pending.close();
+      }
+      return rename(output + '.partial', output);
     }
   }
   try {
