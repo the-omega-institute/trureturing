@@ -267,7 +267,6 @@ private theorem moving_cap_deficit_bound {rho : ℝ} (hRoot : anchorRadialNumera
     · simpa only [mul_left_comm, mul_assoc] using mul_le_mul_of_nonneg_left hBounds.2 ht.le
 
 private theorem tendsto_of_relative_error {f g : ℝ → ℝ} {L : Filter ℝ} {a : ℝ} (hg : Tendsto g L (𝓝 a))
-    (hPos : ∀ᶠ t in L, 0 ≤ g t)
     (hBounds : ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ t in L,
       (1-ε)*g t ≤ f t ∧ f t ≤ (1+ε)*g t) : Tendsto f L (𝓝 a) := by
   apply Metric.tendsto_nhds.mpr
@@ -284,7 +283,7 @@ private theorem tendsto_of_relative_error {f g : ℝ → ℝ} {L : Filter ℝ} {
       _ = δ/2 := by field_simp
   have hNear := Metric.tendsto_nhds.mp hg (min 1 (δ/2))
     (lt_min zero_lt_one (div_pos hδ (by norm_num)))
-  filter_upwards [hPos,hBounds ε hε,hNear] with t ht hg' hNear
+  filter_upwards [hBounds ε hε,hNear] with t hg' hNear
   rw [Real.dist_eq] at hNear ⊢
   have hMin₁ : |g t-a| < 1 := hNear.trans_le (min_le_left _ _)
   have hMinδ : |g t-a| < δ/2 := hNear.trans_le (min_le_right _ _)
@@ -356,7 +355,7 @@ theorem moving_cap_contact_deficit :
     ring
   have hApproach := hId.prodMk_nhds hW
   have hLb := tendsto_positive_slope_gap hW0 hWM hw
-  apply tendsto_of_relative_error hLb (Eventually.of_forall (fun _ => le_max_left _ _))
+  apply tendsto_of_relative_error hLb
   intro ε hε
   filter_upwards [hApproach.eventually (hB ε hε), hPositive, hy] with t hBound ht hy
   obtain ⟨hL,hU⟩ := hBound ht (y t) hy.1 hy.2
