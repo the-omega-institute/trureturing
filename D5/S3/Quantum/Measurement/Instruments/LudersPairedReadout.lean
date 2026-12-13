@@ -6,7 +6,18 @@
    utility: none
    digest: Two equatorial readout tables determine the Lüders strength. -/
 
+/-
+proof_shape: maximum_readout_quotient: content.
+escape_witness: a coefficient vector annihilates the hidden longitudinal column.
+The calibrated Gram keeps its denominator positive. The resulting maximum detects
+the first measurement strength even when both observable branch differences vanish.
+admission_basis: escape-witness for Quantum Geometry Chapter 10.2 (#43991).
+direct_frozen_dependencies: LudersEquatorialStrength owns the conditional table and joint law.
+-/
+
 import D5.S3.Quantum.Measurement.Instruments.LudersEquatorialStrength
+
+/-! The strength is the transverse maximum of two calibrated Lüders readout tables. -/
 
 set_option autoImplicit false
 
@@ -34,13 +45,14 @@ def readoutQuotients (P Q : QubitMatrix) (m₁ m₂ : Bool → Bool → ℝ) : S
 private theorem overlap_bloch (u v : Axis) :
     readoutOverlap (blochMatrix 1 u) (blochMatrix 1 v) =
       u 0 * v 0 + u 1 * v 1 + u 2 * v 2 := by
-  simp [readoutOverlap, blochMatrix, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [readoutOverlap, blochMatrix, Matrix.trace, Fin.sum_univ_two]
   ring
 
 private theorem overlap_conjugate (P Q : QubitMatrix) (U : QubitUnitary) :
     readoutOverlap (star (U : QubitMatrix) * P * (U : QubitMatrix))
       (star (U : QubitMatrix) * Q * (U : QubitMatrix)) = readoutOverlap P Q := by
-  have hU := Unitary.coe_mul_star_self U
+  have hU : (U : QubitMatrix) * star (U : QubitMatrix) = 1 :=
+    Unitary.coe_mul_star_self U
   unfold readoutOverlap
   have hprod :
       (star (U : QubitMatrix) * P * (U : QubitMatrix)) *
@@ -66,8 +78,10 @@ private theorem extract_readout (P : QubitMatrix) (hP : RankOneReadout P)
       mean (table P η U) true = Real.sqrt (1 - η ^ 2) * u 1 := by
   obtain ⟨u, hu, hconj, hjoint⟩ := equatorial_joint_law P hP η hη U
   refine ⟨u, axis_norm_sq u hu, hconj, ?_, ?_⟩
-  · simp [mean, table, sign, hjoint 1 0 (by norm_num)] <;> ring
-  · simp [mean, table, sign, hjoint 0 1 (by norm_num)] <;> ring
+  · simp [mean, table, sign, hjoint 1 0 (by norm_num)]
+    ring
+  · simp [mean, table, sign, hjoint 0 1 (by norm_num)]
+    ring
 
 private theorem gram_pos (g k l : ℝ) (hg : |g| < 1) (h : k ≠ 0 ∨ l ≠ 0) :
     0 < k ^ 2 + 2 * g * k * l + l ^ 2 := by
@@ -75,10 +89,11 @@ private theorem gram_pos (g k l : ℝ) (hg : |g| < 1) (h : k ≠ 0 ∨ l ≠ 0) 
   have hg' : 0 < 1 - g ^ 2 := by
     nlinarith [mul_pos (sub_pos.mpr hpos) (show 0 < 1 + g by linarith)]
   by_cases hl : l = 0
-  · simpa [hl] using sq_pos_of_ne_zero (h.resolve_right hl)
+  · simpa [hl] using sq_pos_of_ne_zero (h.resolve_right (not_ne_iff.mpr hl))
   · have hq := add_pos_of_nonneg_of_pos (sq_nonneg (k + g * l))
       (mul_pos hg' (sq_pos_of_ne_zero hl))
-    convert hq using 1 <;> ring
+    convert hq using 1
+    ring
 
 /-- The largest calibrated transverse quotient recovers the squared Lüders strength.
 A common post-unitary is used for both measurement outcomes and both readout settings. -/
@@ -113,10 +128,9 @@ theorem maximum_readout_quotient (P Q : QubitMatrix)
       by_cases h : u 2 = 0 ∧ v 2 = 0
       · exact ⟨1, 0, Or.inl one_ne_zero, by simp [h.1]⟩
       · refine ⟨-(v 2), u 2, ?_, by ring⟩
-        push_neg at h
         rcases ne_or_eq (v 2) 0 with h₂ | h₂
         · exact Or.inl (neg_ne_zero.mpr h₂)
-        · exact Or.inr fun h₁ => h h₁ h₂
+        · exact Or.inr fun h₁ => h ⟨h₁, h₂⟩
     refine ⟨k, l, hkl, ?_⟩
     rw [hnum, hz, zero_pow (by decide : (2 : ℕ) ≠ 0), sub_zero,
       mul_div_cancel_right₀ _ (gram_pos _ _ _ hn hkl).ne']
