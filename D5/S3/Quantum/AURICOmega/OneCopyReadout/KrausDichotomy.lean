@@ -372,13 +372,13 @@ private theorem normalized_density {A : Matrix I I ℂ} (positive : A.PosSemidef
 /-- A positive linear success branch with constant normalized ordered-slot readout
 has one normalized output state on the full set of input states. -/
 theorem fixed_state_on_density_inputs
-    (F : Matrix I I ℂ →ₗ[ℂ] Matrix I I ℂ) (v : I → I → ℝ)
+    (F : Matrix I I ℂ →ₗ[ℂ] Matrix I I ℂ) (v : I → ℝ)
     (A₀ : Matrix I I ℂ) (pos₀ : A₀.PosSemidef) (trace₀ : A₀.trace = 1)
-    (positive : ∀ A : Matrix I I ℂ, A.PosSemidef → (F A).PosSemidef)
+    (positive : ∀ A : Matrix I I ℂ, A.PosSemidef → A.trace = 1 → (F A).PosSemidef)
     (success : ∀ A : Matrix I I ℂ, A.PosSemidef → A.trace = 1 →
       ∃ p : ℝ, 0 < p ∧ (F A).trace = p)
-    (fixed : ∀ A : Matrix I I ℂ, A.PosSemidef → A.trace = 1 → ∀ i j,
-      Complex.normSq (normalized (F A) i j) = matrixPurity (normalized (F A)) * v i j) :
+    (fixed : ∀ A : Matrix I I ℂ, A.PosSemidef → A.trace = 1 → ∀ i,
+      Complex.normSq (normalized (F A) i i) = matrixPurity (normalized (F A)) * v i) :
     ∃ τ : Matrix I I ℂ, τ.PosSemidef ∧ τ.trace = 1 ∧
       ∀ A : Matrix I I ℂ, A.PosSemidef → A.trace = 1 → F A = (F A).trace • τ := by
   let τ := normalized (F A₀)
@@ -388,14 +388,14 @@ theorem fixed_state_on_density_inputs
   have density : ∀ Y ∈ S, Y.PosSemidef ∧ Y.trace = 1 := by
     rintro Y ⟨A, pos, trace, rfl⟩
     obtain ⟨p, hp, hp'⟩ := success A pos trace
-    exact normalized_density (positive A pos) hp hp'
+    exact normalized_density (positive A pos trace) hp hp'
   have midpoint : ∀ X ∈ S, ∀ Y ∈ S, (1/2 : ℂ) • (X+Y) ∈ S := by
     rintro X ⟨A, posA, trA, rfl⟩ Y ⟨B, posB, trB, rfl⟩
     obtain ⟨p, hp, hp'⟩ := success A posA trA
     obtain ⟨q, hq, hq'⟩ := success B posB trB
     obtain ⟨C, hc, ht, he⟩ := normalized_midpoint F A B posA posB trA trB p q hp hq hp' hq'
     exact ⟨C, hc, ht, he.symm⟩
-  have same := constant_readout_subsingleton S (fun i => v i i) midpoint
+  have same := constant_readout_subsingleton S v midpoint
     (fun X hX i => Complex.le_def.mp ((density X hX).1.diag_nonneg (i := i)) |>.2.symm)
     (fun X hX i => Complex.le_def.mp ((density X hX).1.diag_nonneg (i := i)) |>.1)
     (fun X hX => by
@@ -403,7 +403,7 @@ theorem fixed_state_on_density_inputs
       simpa [Matrix.trace, Complex.re_sum] using h)
     (fun X hX i => by
       obtain ⟨A, pos, trace, rfl⟩ := hX
-      exact fixed A pos trace i i)
+      exact fixed A pos trace i)
   refine ⟨τ, (density τ memτ).1, (density τ memτ).2, ?_⟩
   intro A pos trace
   have equality := same (show normalized (F A) ∈ S from ⟨A, pos, trace, rfl⟩) memτ
@@ -506,10 +506,6 @@ theorem trace_image_eq_effect (A : K → Matrix I I ℂ) (X : Matrix I I ℂ) :
   intro k _
   exact Matrix.trace_mul_cycle _ _ _
 
-theorem effect_positive_semidefinite (A : K → Matrix I I ℂ) : (effect A).PosSemidef := by
-  change (∑ k ∈ Finset.univ, (A k)ᴴ * A k).PosSemidef
-  exact Matrix.posSemidef_sum Finset.univ fun k _ => Matrix.posSemidef_conjTranspose_mul_self (A k)
-
 /-- A quadratic form in a vector is the trace of the effect against the
 corresponding unnormalized pure state. -/
 theorem trace_mul_pure (M : Matrix I I ℂ) (x : I → ℂ) :
@@ -518,10 +514,35 @@ theorem trace_mul_pure (M : Matrix I I ℂ) (x : I → ℂ) :
     Matrix.mulVec, dotProduct, Pi.star_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-/-- Positive success and trace nonincrease on density states give a strictly
-positive effect bounded by the identity. -/
+open NormalizedMixture (normalized)
+open FixedState (normalized_density)
+
+private theorem pure_trace_pos {x : I → ℂ} (hx : x ≠ 0) :
+    0 < (Matrix.vecMulVec x (star x)).trace := by
+  have hpos := Matrix.posSemidef_vecMulVec_self_star x
+  have hne : Matrix.vecMulVec x (star x) ≠ 0 := by
+    intro he
+    apply hx
+    ext i
+    have hi := congrArg (fun M : Matrix I I ℂ => M i i) he
+    have hz : x i * star (x i) = 0 := by simpa [Matrix.vecMulVec_apply] using hi
+    rcases mul_eq_zero.mp hz with h | h
+    · exact h
+    · simpa using congrArg star h
+  exact lt_of_le_of_ne hpos.trace_nonneg (fun h => hne (hpos.trace_eq_zero_iff.mp h.symm))
+
+private theorem normalizedPure_density {x : I → ℂ} (hx : x ≠ 0) :
+    (normalized (Matrix.vecMulVec x (star x))).PosSemidef ∧
+      (normalized (Matrix.vecMulVec x (star x))).trace = 1 := by
+  have ht := pure_trace_pos hx
+  exact normalized_density (Matrix.posSemidef_vecMulVec_self_star x) (Complex.lt_def.mp ht).1
+    (Complex.eq_re_of_ofReal_le (r := 0) (by simpa using ht.le))
+
+/-- Positive success and trace nonincrease on normalized pure inputs give a
+strictly positive effect bounded by the identity. -/
 theorem effect_bounds [DecidableEq I] (E : Matrix I I ℂ)
-    (probability : ∀ X : Matrix I I ℂ, X.PosSemidef → X.trace = 1 →
+    (probability : ∀ x : I → ℂ, x ≠ 0 →
+      let X := normalized (Matrix.vecMulVec x (star x))
       0 < (E * X).trace ∧ (E * X).trace ≤ 1) :
     E.PosDef ∧ ((1 : Matrix I I ℂ) - E).PosSemidef := by
   classical
@@ -529,35 +550,12 @@ theorem effect_bounds [DecidableEq I] (E : Matrix I I ℂ)
       0 < dotProduct (star x) (E.mulVec x) ∧
         dotProduct (star x) (E.mulVec x) ≤ dotProduct (star x) x := by
     let B := Matrix.vecMulVec x (star x)
-    have posB : B.PosSemidef := Matrix.posSemidef_vecMulVec_self_star x
-    have nzB : B ≠ 0 := by
-      intro zero
-      apply nx
-      ext i
-      have hii := congrArg (fun M : Matrix I I ℂ => M i i) zero
-      have prod : x i * star (x i) = 0 := by
-        simpa [B, Matrix.vecMulVec_apply] using hii
-      rcases mul_eq_zero.mp prod with h | h
-      · exact h
-      · simpa using congrArg star h
-    have trNZ : B.trace ≠ 0 := fun h => nzB (posB.trace_eq_zero_iff.mp h)
-    have trPos : 0 < B.trace := lt_of_le_of_ne posB.trace_nonneg trNZ.symm
-    have trReal : B.trace = (B.trace.re : ℂ) :=
-      Complex.eq_re_of_ofReal_le (r := 0) (by simpa using trPos.le)
-    let X := B.trace⁻¹ • B
-    have posX : X.PosSemidef := by
-      dsimp [X]
-      apply posB.smul
-      have hRe := (Complex.le_def.mp trPos.le).1
-      rw [← (congrArg Inv.inv trReal.symm), ← Complex.ofReal_inv]
-      exact Complex.zero_le_real.mpr (inv_nonneg.mpr hRe)
-    have trX : X.trace = 1 := by
-      dsimp [X]
-      rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ trNZ]
+    have trPos : 0 < B.trace := pure_trace_pos nx
+    let X := normalized B
     have unscale : B.trace • X = B := by
-      dsimp [X]
-      rw [smul_smul, mul_inv_cancel₀ trNZ, one_smul]
-    have h := probability X posX trX
+      dsimp only [X,normalized]
+      rw [smul_smul, mul_inv_cancel₀ trPos.ne', one_smul]
+    have h := probability x nx
     have relation : (E * B).trace = B.trace * (E * X).trace := by
       calc
         _ = (E * (B.trace • X)).trace := by rw [unscale]
@@ -611,7 +609,7 @@ open ScaledUnitary FixedState
 open NormalizedMixture (normalized)
 open DensitySpan (fixed_effect_on_all_inputs)
 open KrausEffect
-  (effect trace_image_eq_effect effect_bounds)
+  (effect trace_image_eq_effect effect_bounds normalizedPure_density)
 open scoped BigOperators Matrix ComplexOrder
 
 variable {I K : Type*} [Fintype I] [DecidableEq I] [Fintype K] [Nonempty I]
@@ -690,15 +688,18 @@ theorem readout_dichotomy (A : K → Matrix I I ℂ)
       rw [h]
       simp only [v, mul_assoc]
     obtain ⟨τ, positiveτ, traceτ, action⟩ :=
-      fixed_state_on_density_inputs F v X₀ positive₀ trace₀ positive_F success_F fixed_normalized
+      fixed_state_on_density_inputs F (fun i => v i i) X₀ positive₀ trace₀
+        (fun X pos _ => positive_F X pos) success_F (fun X pos trace i => fixed_normalized X pos trace i i)
     have trace_against (X : Matrix I I ℂ) : (F X).trace = (effect A * X).trace := by
       rw [image_eq]
       exact trace_image_eq_effect A X
     obtain ⟨positiveEffect, upperEffect⟩ :=
       effect_bounds (effect A) (by
-        intro X pos trace
+        intro x hx
+        obtain ⟨pos,trace⟩ := normalizedPure_density hx
+        dsimp only
         rw [← trace_against, image_eq]
-        exact success X pos trace)
+        exact success _ pos trace)
     refine ⟨effect A, τ, positiveEffect, upperEffect, positiveτ, traceτ, ?_⟩
     intro X
     rw [← image_eq]
