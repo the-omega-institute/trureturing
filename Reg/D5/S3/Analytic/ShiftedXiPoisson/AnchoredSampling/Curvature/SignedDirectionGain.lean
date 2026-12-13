@@ -18,15 +18,15 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedD
 
 private abbrev Sample := ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Sample) (fun _ => ℝ)
 
-private noncomputable def actual : Realization signature :=
+noncomputable def actual : Realization signature :=
   realize signature (fun _ _ input =>
     let (c,w,x,d) := input
     lineHessian (normalizeCost 1 0 w c) x d) (fun e => nomatch e)
 
-private noncomputable def zeroReadout : Realization signature :=
+noncomputable def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private noncomputable def arena : Arena where
@@ -61,7 +61,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   change (0:ℝ) < 0-0 at hGain
   simpa using hGain
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
   obtain ⟨rho,_,hRoot,_,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1

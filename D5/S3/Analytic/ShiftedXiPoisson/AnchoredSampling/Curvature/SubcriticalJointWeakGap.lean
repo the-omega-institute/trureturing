@@ -375,8 +375,8 @@ private theorem subcritical_joint_lower {ι : Type*} {l : Filter ι} {rho k a : 
 
 open private weakGapTrial weakGapTrial_geometry weakGapTrial_loc from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
-open private antiDirection anchor_trial_exact gapCoefficient from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (antiDirection anchor_trial_exact gapCoefficient)
 
 set_option maxHeartbeats 1500000 in
 -- The trial comparison expands three rational Hessian contributions.

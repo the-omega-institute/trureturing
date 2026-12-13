@@ -17,8 +17,8 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDept
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima
 
-open private signature actual zeroReadout dependence from
-  Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+  (signature actual zeroReadout dependence)
 
 private noncomputable def arena : Arena where
   signature := signature

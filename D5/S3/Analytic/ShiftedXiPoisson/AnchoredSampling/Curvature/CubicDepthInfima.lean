@@ -18,23 +18,22 @@ open Filter Set Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open WeightedCappedLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
-open private outerResidue outer_split residues_at_collision gap_domain_open residues_smooth
-  capped_mem_gap_domain gap_hessian_has_regularization from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
-open private regularizedHessian from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
-open private gapDirection half_sqrt_two_sq from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+  (outerResidue outer_split residues_at_collision gap_domain_open residues_smooth capped_mem_gap_domain
+   gap_hessian_has_regularization)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (regularizedHessian)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+  (gapDirection half_sqrt_two_sq)
 
 open FixedCapWeakGap FixedCapAnchorRadial AllPathWeakGap
-open private antiDirection anchor_trial_exact critical_radial_decomposition
-  critical_radial_quadratic_coefficient from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
-open private recovery_basis_quadratic meanDirection gap_direction_unit from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
-open private gapCoefficient gap_coefficient_at_zero U from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (antiDirection anchor_trial_exact critical_radial_decomposition critical_radial_quadratic_coefficient)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+  (recovery_basis_quadratic meanDirection gap_direction_unit)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (gapCoefficient gap_coefficient_at_zero U)
 
 private theorem moving_derivative {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {r : ℝ → E} {v : E} (hr : Tendsto r (𝓝[>] 0) (𝓝 v)) (a : E) :
@@ -326,8 +325,8 @@ private theorem cubic_along_depth_path {c z : ℝ} (hc : c ∈ Ioo 0 1)
   ring
 
 open ProfileHalfGap FiniteScaleWeakGapLocalization
-open private directional_approximation near_minimizer_ratios from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain
+  (directional_approximation near_minimizer_ratios)
 
 /-- Both depth infima have the same absolute cubic correction at the radial threshold. -/
 theorem cubic_depth_infima :

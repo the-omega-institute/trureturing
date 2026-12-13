@@ -101,8 +101,9 @@ private theorem collision_coefficient_bound
 
 open private cap_regularization_eq from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.Gap
-open private innerResidue outerResidue inner_split outer_split gapDomain residues_at_collision
-  capped_mem_gap_domain from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (outerResidue outer_split gapDomain residues_at_collision capped_mem_gap_domain)
+open private innerResidue inner_split from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
 
 /-- Finite-scale regularized gap bounds for all unit directions and mixtures. -/
