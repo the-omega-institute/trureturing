@@ -2451,6 +2451,165 @@ private theorem retained_rooted_ge_cutCount_add_one {V : Type*} [Finite V] {G : 
       exact G.induceUnivIso.connected_iff.mpr hG
   exact hcard.trans (rootedCount_ge_card hA _)
 
+private theorem gadget_eq_star_of_small {m : ℕ} (hm : 1 ≤ m) (hm' : m ≤ 2) :
+    gadget m = starGraph (gadgetRoot m) := by
+  have h : m = 1 ∨ m = 2 := by omega
+  rcases h with rfl | rfl
+  · change edge = starGraph (none : Option PUnit.{1})
+    ext x y
+    rcases x with _ | ⟨⟩ <;> rcases y with _ | ⟨⟩ <;>
+      simp [edge, Score.addLeaf]
+  · change forkGlue.graph edge edge = starGraph (none : Option Bool)
+    have mappedAdj (b : Bool) (f : Option PUnit.{1} ↪ Option Bool)
+        (hn : f none = none) (hs : f (some PUnit.unit) = some b) (x y : Option Bool) :
+        (edge.map f).Adj x y ↔
+          (x = none ∧ y = some b) ∨ (x = some b ∧ y = none) := by
+      rw [SimpleGraph.map_adj]
+      constructor
+      · rintro ⟨(_ | ⟨⟩), (_ | ⟨⟩), h, hx, hy⟩
+        · exact h.elim
+        · exact Or.inl ⟨hx.symm.trans hn, hy.symm.trans hs⟩
+        · exact Or.inr ⟨hx.symm.trans hs, hy.symm.trans hn⟩
+        · exact h.elim
+      · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+        · exact ⟨none, some PUnit.unit, rfl, hn, hs⟩
+        · exact ⟨some PUnit.unit, none, rfl, hs, hn⟩
+    ext x y
+    change (edge.map forkGlue.left).Adj x y ∨ (edge.map forkGlue.right).Adj x y ↔ _
+    rw [mappedAdj false _ rfl rfl, mappedAdj true _ rfl rfl]
+    rcases x with _ | (_ | _) <;> rcases y with _ | (_ | _) <;> simp
+
+private theorem cycle_iso_gadget_at_root {F : Type*} {H : SimpleGraph F} (root : F)
+    {m : ℕ} (hm : 3 ≤ m) (hcycle : Nonempty (cycleGraph (m + 1) ≃g H)) :
+    ∃ e : H ≃g gadget m, e root = gadgetRoot m := by
+  obtain _ | _ | _ | m := m
+  all_goals try omega
+  obtain ⟨e⟩ := hcycle
+  let a := e.symm root
+  let rot : cycleGraph (m + 4) ≃g cycleGraph (m + 4) :=
+    { toEquiv := Equiv.addRight a
+      map_rel_iff' := by
+        intro x y
+        change (cycleGraph (m + 4)).Adj (x + a) (y + a) ↔ _
+        simp [cycleGraph_adj, add_sub_add_right_eq_sub] }
+  have he : (rot.trans e) 0 = root := by
+    change e (0 + a) = root
+    rw [zero_add]
+    exact RelIso.apply_symm_apply e root
+  exact ⟨(rot.trans e).symm, (rot.trans e).symm_apply_eq.mpr he.symm⟩
+
+/-- At a coefficient strictly above three, equality identifies the induced
+flower with the standard gadget by an isomorphism carrying its root. -/
+private theorem flower_iso_gadget_of_equality {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r)
+    (hF : (G.induce (D.flower r)).Connected) (hleaf : ∃ i, D.IsLeafAt r i)
+    {R : ℚ} (hR : 3 < R)
+    (heq :
+      let m := Nat.card (D.flower r) - 1
+      let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
+      (connectedSetsCard (G.induce (D.flower r)) (fun S => root ∉ S) : ℚ) +
+        R * (rootedCount (G.induce (D.flower r)) root : ℚ) =
+        armAvoiding 0 m + R * armRooted 0 m) :
+    let m := Nat.card (D.flower r) - 1
+    ∃ e : G.induce (D.flower r) ≃g gadget m, e ⟨r, Set.mem_insert _ _⟩ = gadgetRoot m := by
+  classical
+  let : Finite D.Index := D.finiteIndex
+  let I := {i // D.IsLeafAt r i}
+  let := Fintype.ofFinite I
+  let P := (Finset.univ : Finset I).toList.map fun i => Nat.card (D.bag i.val) - 1
+  let F := D.flower r
+  let H := G.induce F
+  let root : F := ⟨r, Set.mem_insert _ _⟩
+  let m := Nat.card F - 1
+  change ∃ e : H ≃g gadget m, e root = gadgetRoot m
+  obtain ⟨j, hj⟩ := hleaf
+  let i : I := ⟨j, hj⟩
+  have hsub (i : I) : D.bag i.val ⊆ F :=
+    fun _ hv => Set.mem_insert_of_mem _ ⟨i.val, i.property, hv⟩
+  have hnt : Nontrivial F := by
+    let : Nontrivial (D.bag i.val) :=
+      Finite.one_lt_card_iff_nontrivial.mp (D.block i.val).card
+    exact (Set.inclusion_injective (hsub i)).nontrivial
+  have hcard : Nat.card F = m + 1 := by
+    have h := Finite.one_lt_card (α := F)
+    dsimp only [m]
+    omega
+  have hm : 1 ≤ m := by
+    have h := Finite.one_lt_card (α := F)
+    omega
+  have hscore := induced_flower_score D hr ⟨j, hj⟩ hR.le
+  have hP : P = gadgetParts m :=
+    ((hscore.2.1.mp heq).1).resolve_right (fun h => hR.ne h.1.symm)
+  by_cases hm' : m ≤ 2
+  · have hcards (k : I) : Nat.card (D.bag k.val) = 2 := by
+      have hmem : Nat.card (D.bag k.val) - 1 ∈ P :=
+        List.mem_map.mpr ⟨k, Finset.mem_toList.mpr (Finset.mem_univ _), rfl⟩
+      rw [hP] at hmem
+      have hcases : m = 1 ∨ m = 2 := by omega
+      have hmass : Nat.card (D.bag k.val) - 1 = 1 := by
+        rcases hcases with h | h <;> simpa [gadgetParts, h] using hmem
+      have hsize := (D.block k.val).card
+      omega
+    have noLeafEdge {x y : F} (hx : x ≠ root) (hy : y ≠ root) : ¬ H.Adj x y := by
+      intro hxy
+      have hxr : x.val ≠ r := fun e => hx (Subtype.ext e)
+      have hyr : y.val ≠ r := fun e => hy (Subtype.ext e)
+      obtain ⟨k, hk, hxk⟩ := (Set.mem_insert_iff.mp x.property).resolve_left hxr
+      obtain ⟨l, hxl, hyl⟩ := D.cover_edge (show G.Adj x.val y.val from hxy)
+      have hlk : l = k := by
+        by_contra h
+        exact flower_mem_not_cut D hr x.property hxr ⟨l, k, h, hxl, hxk⟩
+      obtain ⟨_, _, only⟩ :=
+        (Nat.card_eq_two_iff' (⟨r, hk.1⟩ : D.bag k)).mp (hcards ⟨k, hk⟩)
+      have ex := only ⟨x.val, hxk⟩ (fun e => hxr (congrArg Subtype.val e))
+      have ey := only ⟨y.val, hlk ▸ hyl⟩ (fun e => hyr (congrArg Subtype.val e))
+      exact hxy.ne (Subtype.ext (congrArg (fun v : D.bag k => v.val) (ex.trans ey.symm)))
+    have adjRoot (x : F) (hx : x ≠ root) : H.Adj x root := by
+      obtain ⟨y, hxy⟩ := hF.preconnected.exists_adj_of_nontrivial x
+      by_cases hy : y = root
+      · exact hy ▸ hxy
+      · exact (noLeafEdge hx hy hxy).elim
+    have hstar : H = starGraph root := by
+      ext x y
+      rw [starGraph_adj]
+      refine ⟨fun h => ⟨h.ne, ?_⟩, ?_⟩
+      · by_contra hn
+        exact noLeafEdge (fun hx => hn (Or.inl hx)) (fun hy => hn (Or.inr hy)) h
+      · rintro ⟨hne, hx | hy⟩
+        · exact hx.symm ▸ (adjRoot y (hx ▸ hne.symm)).symm
+        · exact hy.symm ▸ adjRoot x (hy ▸ hne)
+    have hsize : Nat.card (GadgetVertex m) = m + 1 := by
+      simpa only [Nat.add_zero] using gadgetPath_card m 0
+    obtain ⟨e⟩ := Finite.card_eq.mp (hcard.trans hsize.symm)
+    let f := e.trans (Equiv.swap (e root) (gadgetRoot m))
+    have hf : f root = gadgetRoot m := by simp [f]
+    refine ⟨{ toEquiv := f, map_rel_iff' := ?_ }, hf⟩
+    intro x y
+    change (gadget m).Adj (f x) (f y) ↔ H.Adj x y
+    rw [gadget_eq_star_of_small hm hm', hstar, ← hf]
+    simp only [starGraph_adj, f.injective.eq_iff, ne_eq]
+  · have hP' : P = [m] := by simpa [gadgetParts, show m ≠ 2 by omega] using hP
+    have hlen : Fintype.card I = 1 := by
+      simpa [P] using congrArg List.length hP'
+    let : Subsingleton I := Fintype.card_le_one_iff_subsingleton.mp hlen.le
+    have hset : F = D.bag i.val := by
+      ext v
+      refine ⟨fun hv => ?_, fun hv => hsub i hv⟩
+      rcases Set.mem_insert_iff.mp hv with h | ⟨k, hk, hvk⟩
+      · exact h.symm ▸ i.property.1
+      · exact congrArg Subtype.val (Subsingleton.elim (⟨k, hk⟩ : I) i) ▸ hvk
+    have hcycle : Nonempty (cycleGraph (Nat.card F) ≃g H) := by
+      have ht := hscore.2.2 heq i
+      have hne : Nat.card (D.bag i.val) ≠ 2 := by
+        rw [← hset, hcard]
+        omega
+      change Nonempty (cycleGraph (Nat.card F) ≃g G.induce F)
+      rw [hset]
+      exact ht.resolve_left hne
+    have hlarge : 3 ≤ m := by omega
+    have hc : Nonempty (cycleGraph (m + 1) ≃g H) := by rw [← hcard]; exact hcycle
+    exact cycle_iso_gadget_at_root root hlarge hc
+
 /-- Substituting the normalized gadget in the actual graph preserves order
 and cut count and weakly decreases the number of connected sets. -/
 private theorem replace_induced_flower {V : Type*} [Finite V] {G : SimpleGraph V}
