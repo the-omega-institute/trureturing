@@ -23,8 +23,8 @@ internal sealed class CauchyCornerFinitePartResidualDocument : IScribeDocumentDe
                     + "minus ½ log(1 + 2r). The lower bound is "
                     + "B(r) = ½[log 2 − arsinh(2r) + log(1 + 2r)].")),
                 Paragraph(Text(
-                    "The finite-part increment theorem bounds F(R) − F(r) from below by "
-                    + "the integral of 1/√(1 + 4x²) − 1/(1 + 2x) on [r, R]. A primitive "
+                    "For 0 ≤ r ≤ R, the finite-part increment theorem bounds F(R) − F(r) "
+                    + "from below by the integral of 1/√(1 + 4x²) − 1/(1 + 2x) on [r, R]. A primitive "
                     + "is G(r) = ½[arsinh(2r) − log(1 + 2r)]. For every r ≥ 0, "
                     + "√(1 + 4r²) < 2 + 2r, so the quotient inside the logarithm for "
                     + "G(r) is strictly below 2 and B(r) is positive.")),
