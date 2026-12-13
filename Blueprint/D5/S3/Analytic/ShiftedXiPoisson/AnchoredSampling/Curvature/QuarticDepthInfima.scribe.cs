@@ -30,8 +30,9 @@ internal sealed class QuarticDepthInfimaDocument : IScribeDocumentDefinition
                         + "Set L=−z³(a′(1)+d′(1))−b′(1)/z² and K=−2d(1)z². The coefficient K is negative. Define G>0 as the "
                         + "mean minus anti-diagonal Hessian at repeated depth 1 with weights (1,0,0).")),
                     Paragraph(Text(
-                        "Let S be the local C³ extension near (0,z) of the normalized anti-diagonal Hessian "
-                        + "at depths (1−2tr,1), obtained by subtracting f(1) and dividing by t² for t,r>0 and 2tr<1. "
+                        "Let S be the boundary profile, a local C³ extension near each (0,r) with r>0 "
+                        + "of the anti-diagonal Hessian at depths (1−2tr,1) after subtracting f(1) "
+                        + "and dividing by t² for t,r>0 and 2tr<1. "
                         + "Put U(r)=∂ₜS(0,r) and V(r)=½∂ₜₜS(0,r), and M=−3z²(a′(1)+d′(1))+2b′(1)/z³. For every r>0, "
                         + "U(r)=−r³(a′(1)+d′(1))−b′(1)/r², so U(z)=L and U′(z)=M. The limit of "
                         + "(J(t)−f(1)−t²P−t³L)/t⁴ as t decreases to zero is "
@@ -41,7 +42,8 @@ internal sealed class QuarticDepthInfimaDocument : IScribeDocumentDefinition
                         "The root condition cancels the linear radial term. For a cap c with ρ<c<1, a fixed "
                         + "feasible trial lies below diagonalCurvature(c,1) at zero outer weight. Its strict advantage "
                         + "persists for small t. The exact anchor split and the regularized outer residue extend the "
-                        + "normalized Hessian smoothly near the limiting depths. The derivative "
+                        + "normalized Hessian smoothly near the limiting depths. The cubic path limit gives the "
+                        + "time derivative at every positive boundary radius. The derivative "
                         + "in the normalized mean deficit at fixed half-gap is 2zd(1)>0 there. "
                         + "Hence along localized paths moving to the depth boundary cannot increase the "
                         + "restricted objective. On that boundary the smooth stationary branch "

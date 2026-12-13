@@ -562,7 +562,7 @@ private theorem boundary_time_profile {c r : ℝ} (hc : c ∈ Ioo 0 1)
     filter_upwards [hPos, hSmall] with t ht htSmall
     have htr := mul_pos ht hr
     refine ⟨?_, ?_, ?_⟩ <;> dsimp [depths] at * <;> linarith only [htr, htSmall]
-  have hLimit := CubicDepthInfima.cubic_along_depth_path hc hRoot hr
+  have hLimit := CubicDepthInfima.cubic_along_depth_path hRoot hr
     (r := fun _ => r) (q := fun _ => r) tendsto_const_nhds tendsto_const_nhds hFeas
   have hLine : HasDerivAt (fun t : ℝ => (t, r)) (1, 0) 0 :=
     (hasDerivAt_id 0).prodMk (hasDerivAt_const 0 r)

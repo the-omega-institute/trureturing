@@ -258,8 +258,7 @@ theorem cubic_along_depth_path :
     let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       let (c, w, x, d) := input
       lineHessian (normalizeCost 1 0 w c) x d
-    ∀ {c z : ℝ} (hc : c ∈ Ioo 0 1)
-    (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
+    ∀ {c z : ℝ} (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
     {r q : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 z)) (hq : Tendsto q (𝓝[>] 0) (𝓝 z)),
     let x (t : ℝ) := (1-t*q t-t*r t,1-t*q t+t*r t)
     let F (t : ℝ) := anchorScaleCoefficient c 1 * (r t)^2
@@ -269,7 +268,10 @@ theorem cubic_along_depth_path :
       diagonalCurvature c 1 - t^2 * F t) / t^3) (𝓝[>] 0)
       (𝓝 (-z^3 * (deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1)
         - deriv (leadingGap c) 1 / z^2)) := by
-  intro readH c z hc hRoot hz r q hr hq x F hFeas
+  intro readH c z hRoot hz r q hr hq x F hFeas
+  obtain ⟨_, hInterval, _, hUnique, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+  have hc : c ∈ Ioo 0 1 := hUnique c hRoot ▸
+    ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1, hInterval.2.trans (by norm_num)⟩
   dsimp only [readH]
   have hG := (hr.pow 2).mul (gap_correction hc hq hr)
   have hD := (hq.pow 2).mul (radial_correction hc hq)
@@ -435,7 +437,7 @@ theorem cubic_depth_infima :
     rw [hx]
     exact (hApprox t ht).1
   let W (t : ℝ) := A * (r t)^2 + D * (q t)^2 + b/(r t)^3
-  have hPath := cubic_along_depth_path hrho hRoot hz hRatios.1 hRatios.2 hFeas
+  have hPath := cubic_along_depth_path hRoot hz hRatios.1 hRatios.2 hFeas
   have hNear :
       Tendsto (fun t => (H t (x t) gapDirection - diagonalCurvature rho 1 - t^2 * W t)/t^3)
         (𝓝[>] 0) (𝓝 L) := by
@@ -455,7 +457,7 @@ theorem cubic_depth_infima :
     simp only [F,centeredProfile,sub_zero,neg_zero,max_eq_right hu,max_self,zero_pow (by decide : (2:ℕ) ≠ 0)]
     ring
   have hTrial : Tendsto (fun t => err t (H t (trial t) gapDirection)) (𝓝[>] 0) (𝓝 L) := by
-    have h := cubic_along_depth_path hrho hRoot hz tendsto_const_nhds tendsto_const_nhds hTrialFeas
+    have h := cubic_along_depth_path hRoot hz tendsto_const_nhds tendsto_const_nhds hTrialFeas
     change Tendsto (fun t => (H t (trial t) gapDirection - diagonalCurvature rho 1 -
       t^2 * (A*z^2+D*z^2+b/z^3))/t^3) (𝓝[>] 0) (𝓝 L) at h
     rw [← hF0 z hz.le, hzMin] at h

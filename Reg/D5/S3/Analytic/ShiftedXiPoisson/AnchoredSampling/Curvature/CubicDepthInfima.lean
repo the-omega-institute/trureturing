@@ -129,8 +129,7 @@ private noncomputable def pathArena : Arena where
   signature := signature
   Law model :=
     let readH := model.readout () ()
-    ∀ {c z : ℝ} (hc : c ∈ Ioo 0 1)
-    (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
+    ∀ {c z : ℝ} (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
     {r q : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 z)) (hq : Tendsto q (𝓝[>] 0) (𝓝 z)),
     let x (t : ℝ) := (1-t*q t-t*r t,1-t*q t+t*r t)
     let F (t : ℝ) := anchorScaleCoefficient c 1 * (r t)^2
@@ -152,7 +151,7 @@ private theorem zero_path_rejected : ¬ pathArena.Law zeroReadout := by
     filter_upwards [hPos, hT.eventually (Iio_mem_nhds (show (0:ℝ) < 1/2 by norm_num))]
       with t ht hs
     exact ⟨by linarith only [hs], by linarith only [ht], by linarith⟩
-  have hL := law hc hr zero_lt_one (r := fun _ => 1) (q := fun _ => 1)
+  have hL := law hr zero_lt_one (r := fun _ => 1) (q := fun _ => 1)
     tendsto_const_nhds tendsto_const_nhds hFeas
   let P := anchorScaleCoefficient rho 1 * (1:ℝ)^2 + radialCoefficient rho rho 1 * (1:ℝ)^2
     + leadingGap rho 1/(1:ℝ)^3
