@@ -6,6 +6,9 @@
    utility: none
    digest: Reflection-unit product quotient with exact exponent constraint on its Hilbert-Ninety extension coordinate. -/
 import Mathlib.Data.Int.Basic
+import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -410,3 +413,103 @@ theorem critical_trace_residue_product {K : Type*} [Field K]
 #print axioms jump_sign_repeated
 #print axioms critical_trace_residue_product
 end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionTrace
+
+open scoped BigOperators
+open Finset
+namespace D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.CriticalHankel
+
+theorem reversal_sign (n : ℕ) :
+    (Fin.revPerm : Equiv.Perm (Fin n)).sign = (-1 : ℤˣ)^(n*(n-1)/2) := by
+  rw [Equiv.Perm.sign_eq_prod_prod_Iio]
+  have h (j : Fin n) :
+      (∏ i ∈ Iio j, (if Fin.revPerm i < Fin.revPerm j then (1 : ℤˣ) else -1)) =
+        (-1 : ℤˣ)^j.val := by
+    rw [prod_congr rfl (g := fun _ => (-1 : ℤˣ))]
+    · rw [prod_const, Fin.card_Iio]
+    · intro i hi
+      simp [Fin.rev_lt_rev, not_lt_of_ge (mem_Iio.mp hi).le]
+  simp_rw [h, prod_pow_eq_pow_sum]
+  congr 1
+  simpa only [Fin.sum_univ_eq_sum_range (fun i : ℕ => i)] using Finset.sum_range_id n
+
+theorem critical_hankel_det {K : Type*} [CommRing K] (s : ℕ) (T : ℕ → K)
+    (hT : ∀ j, s < j → T j = 0) :
+    Matrix.det ((fun (i j : Fin (s+1)) => T (i.val+j.val)) : Matrix (Fin (s+1)) (Fin (s+1)) K) =
+      (-1 : K)^((s+1)*s/2) * (T s)^(s+1) := by
+  let H : Matrix (Fin (s+1)) (Fin (s+1)) K := fun i j => T (i.val+j.val)
+  let J : Equiv.Perm (Fin (s+1)) := Fin.revPerm
+  have htri : (H.submatrix id J).IsUpperTriangular := by
+    intro i j hji
+    change T (i.val + j.rev.val) = 0
+    apply hT
+    rw [Fin.val_rev]
+    have hj : j.val < i.val := hji
+    have hi := i.isLt
+    omega
+  have hd (i : Fin (s+1)) : H.submatrix id J i i = T s := by
+    change T (i.val+i.rev.val) = T s
+    rw [Fin.val_rev]
+    have hi := i.isLt
+    congr 1
+    omega
+  have hh := Matrix.det_of_isUpperTriangular htri
+  simp_rw [hd, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Matrix.det_permute'] at hh
+  have hs : ((J.sign : ℤ) : K) = (-1 : K)^((s+1)*s/2) := by
+    dsimp [J]
+    rw [reversal_sign, show s+1-1=s by omega]
+    simp
+  change H.det = _
+  change ((J.sign : ℤ) : K) * H.det = _ at hh
+  have hinv : ((J.sign : ℤ) : K) * ((J.sign : ℤ) : K) = 1 := by
+    rw [← Int.cast_mul, ← Units.val_mul]
+    rcases Int.units_eq_one_or J.sign with h | h <;> simp [h]
+  calc
+    H.det = ((J.sign : ℤ) : K) * (((J.sign : ℤ) : K) * H.det) := by rw [← mul_assoc, hinv, one_mul]
+    _ = _ := by rw [hh, hs]
+
+#print axioms reversal_sign
+#print axioms critical_hankel_det
+
+/-- The radical of a truncated trace Hankel form consists exactly of vectors
+whose coefficients through the critical degree vanish. -/
+theorem critical_hankel_radical {K : Type*} [Field K] (s m : ℕ) (hm : s < m)
+    (T v : ℕ → K) (hT : ∀ j, s < j → T j = 0) (hs : T s ≠ 0) :
+    (∀ i < m, ∑ j ∈ range m, T (i+j)*v j = 0) ↔ (∀ j ≤ s, v j = 0) := by
+  constructor
+  · intro h i
+    induction i using Nat.strong_induction_on with
+    | h i ih =>
+      intro hi
+      have hrow := h (s-i) (by omega)
+      have hsum : (∑ j ∈ range m, T (s-i+j)*v j) = T (s-i+i)*v i := by
+        apply sum_eq_single i
+        · intro j _ hj
+          by_cases hj' : j < i
+          · rw [ih j hj' (by omega), mul_zero]
+          · rw [hT (s-i+j) (by omega), zero_mul]
+        · intro hh
+          exact False.elim (hh (mem_range.mpr (by omega)))
+      rw [hsum, Nat.sub_add_cancel hi] at hrow
+      exact (mul_eq_zero.mp hrow).resolve_left hs
+  · intro h i _
+    exact sum_eq_zero fun j _ => by
+      by_cases hj : j ≤ s
+      · rw [h j hj, mul_zero]
+      · rw [hT (i+j) (by omega), zero_mul]
+
+#print axioms critical_hankel_radical
+
+/-- The second Jordan block is obtained by restricting to powers from a onward
+and reducing the trace pairing after division by one more uniformizer. -/
+theorem shifted_hankel_det {K : Type*} [CommRing K] (a s : ℕ) (T : ℕ → K)
+    (hT : ∀ j, 2*a+s < j → T j = 0) :
+    Matrix.det ((fun (i j : Fin (s+1)) => T (2*a+(i.val+j.val))) :
+      Matrix (Fin (s+1)) (Fin (s+1)) K) =
+      (-1 : K)^((s+1)*s/2) * (T (2*a+s))^(s+1) := by
+  apply critical_hankel_det s (fun i => T (2*a+i))
+  intro j hj
+  exact hT _ (Nat.add_lt_add_left hj _)
+
+#print axioms shifted_hankel_det
+
+end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.CriticalHankel

@@ -36,5 +36,14 @@ internal sealed class GoldenReflectionUnitProductDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("The finite-field proof compares the p-power of one nonzero generator with the product along the rational prime-field line. Inert and split attachment to actual local fields is a written argument."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("golden-split-inert-trace-product"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.critical_trace_residue_product"),
                 H("The jump products and norm residue give the normalized trace factor"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The finite product keeps the split or inert residue sign and the local norm-unit contribution separate. This imposes a condition on genuine layers, not their existence."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The finite product keeps the split or inert residue sign and the local norm-unit contribution separate. This imposes a condition on genuine layers, not their existence."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-critical-hankel-first-block"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.critical_hankel_det"),
+                H("The critical trace block has anti-diagonal determinant"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exact finite Hankel determinant follows by reversing columns, before any number-field interpretation."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-critical-hankel-radical"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.critical_hankel_radical"),
+                H("The first trace pairing radical is the coefficient cutoff"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The vanishing condition and the nonzero marked trace characterize which low coefficients survive."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-critical-hankel-shifted-block"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.shifted_hankel_det"),
+                H("The next shifted block has a second anti-diagonal determinant"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The application to the integral trace lattice, including the second marked residue, is a separate written arithmetic bridge."))), DescribeRole.Theorem))));
 }
