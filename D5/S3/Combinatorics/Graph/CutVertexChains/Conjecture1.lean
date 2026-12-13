@@ -1032,8 +1032,10 @@ private theorem outside_rooted_lower_bound {V A X : Type*}
     {r : V} (hr : r ≠ p.a) :
     rootedCount gadget p.b + 1 ≤ rootedCount (p.graph core gadget) (p.left r) := by
   rw [p.rootedCount_left core gadget]
+  obtain ⟨path, _⟩ := hcore.exists_isPath r p.a
   have hboth : 1 ≤ connectedSetsCard core (fun S => r ∈ S ∧ p.a ∈ S) :=
-    card_pos_of_connectedSet (core.induceUnivIso.connected_iff.mpr hcore) (by simp)
+    card_pos_of_connectedSet path.connected_induce_support
+      ⟨path.start_mem_support, path.end_mem_support⟩
   have hsingle : (core.induce ({r} : Set V)).Connected := by
     apply (connected_iff_exists_forall_reachable (G := _)).mpr
     refine ⟨⟨r, rfl⟩, fun ⟨v, hv⟩ => ?_⟩
@@ -3541,6 +3543,8 @@ private theorem outward_sector_gadgetPath {V : Type*} [Finite V] {G : SimpleGrap
     ∃ (t : V) (ht : InTwoBags D.bag t) (l : ℕ),
       OneJoinedPathTrees.degree (coreGraph D) (coreCut D t ht) = 1 ∧
       1 ≤ l ∧ 1 ≤ flowerMass D t ∧
+      Nat.card (D.blockSide x i) = flowerMass D t + l + 1 ∧
+      Nat.card (CutAway (G.induce (D.blockSide x i)) ⟨x, Set.mem_insert _ _⟩) = l ∧
       ∃ e : G.induce (D.blockSide x i) ≃g gadgetPath (flowerMass D t) l,
         e ⟨x, Set.mem_insert _ _⟩ = gadgetPathRoot (flowerMass D t) l := by
   classical
@@ -3609,7 +3613,7 @@ private theorem outward_sector_gadgetPath {V : Type*} [Finite V] {G : SimpleGrap
     exact (hright p.b).symm.trans hpt
   have hpa : f.symm p.a = q.a := by rw [hqa, ← hlast, f.symm_apply_apply]
   let iso := onePointIso p q f.symm g hpa hpb
-  refine ⟨t, ht, l, hdeg, hl, flowerMass_pos_of_leaf D hj, ?_⟩
+  have hm := flowerMass_pos_of_leaf D hj
   let iso' : G.induce (D.blockSide x i) ≃g gadgetPath m l :=
     { toEquiv := iso.toEquiv
       map_rel_iff' := by
@@ -3618,12 +3622,22 @@ private theorem outward_sector_gadgetPath {V : Type*} [Finite V] {G : SimpleGrap
           (G.induce (D.sectorVertices x i c.val)).Adj v w
         rw [← show q.graph (pathGraph (l + 1)) (gadget m) = gadgetPath m l from hq, hgraph]
         exact iso.map_rel_iff }
-  refine ⟨iso', ?_⟩
   have hroot : (⟨x, Set.mem_insert _ _⟩ : D.sectorVertices x i c.val) = p.left (f 0) :=
     Subtype.ext ((hleft _).trans hentry).symm
-  exact (congrArg iso hroot).trans
-    ((onePointIso_left p q f.symm g hpa hpb _).trans
+  let entry : D.blockSide x i := ⟨x, Set.mem_insert _ _⟩
+  have htip : iso' entry = gadgetPathRoot m l :=
+    (congrArg iso hroot).trans ((onePointIso_left p q f.symm g hpa hpb _).trans
       ((congrArg q.left (f.symm_apply_apply _)).trans hzero))
+  have hc : Nat.card (CutAway (G.induce (D.blockSide x i)) entry) =
+      Nat.card (CutAway (gadgetPath m l) (gadgetPathRoot m l)) := by
+    apply Nat.card_congr
+    refine Equiv.subtypeEquiv iso'.toEquiv fun a => ?_
+    change (Score.IsCut (G.induce (D.blockSide x i)) a ∧ a ≠ entry) ↔
+      (Score.IsCut (gadgetPath m l) (iso' a) ∧ iso' a ≠ gadgetPathRoot m l)
+    rw [← htip, iso'.injective.ne_iff]
+    exact and_congr_left' (isCut_congr_iso iso' a)
+  exact ⟨t, ht, l, hdeg, hl, hm, (Nat.card_congr iso'.toEquiv).trans (gadgetPath_card m l),
+    hc.trans (gadgetPath_cutAway hm l), iso', htip⟩
 
 private theorem rootedCount_congr_iso {A B : Type*} {H : SimpleGraph A} {K : SimpleGraph B}
     (e : H ≃g K) (a : A) : rootedCount H a = rootedCount K (e a) := by
@@ -3902,7 +3916,7 @@ private theorem deepest_bad_cut_strict_replacement {V : Type u} [Finite V] {G : 
     have hout := outward_neighbor_of_ne_first hT hpath ha hne
     rcases c with ⟨⟨w | i, hi⟩, hxi⟩
     · exact False.elim hxi
-    obtain ⟨t, ht, l, hdeg', hl, hp, e, he⟩ :=
+    obtain ⟨t, ht, l, hdeg', hl, hp, _, _, e, he⟩ :=
       outward_sector_gadgetPath D hG hx hi hxi
         (deepest_core_sector D hT hmax hxi hout) hFlowers
     exact ⟨i, hi, rfl, hxi, terminal_flower_retained D hG hx hr hi hxi hout, l, flowerMass D t,
@@ -3974,6 +3988,41 @@ private theorem deepest_bad_cut_strict_replacement {V : Type u} [Finite V] {G : 
       hRet hm g hg inner F.onePoint hroot hentry' hg' e f
       ((Subtype.ext hb : inner.b = ⟨x, Set.mem_insert _ _⟩).symm ▸ he)
       hf hl hp (flowerMass_pos_of_leaf D hj) hpm (fun h => (h rfl).elim)
+
+/-- In a minimizer, the deepest obstruction to an endpoint-flower chain
+must be an inner block of order at least three. -/
+private theorem minimizer_core_path_or_deepest_bad_block
+    {V : Type u} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) (hc : 3 ≤ cutCount G)
+    (hmin : ∀ (W : Type u) [Finite W] (H : SimpleGraph W), H.Connected →
+      Nat.card W = Nat.card V → cutCount H = cutCount G →
+      connectedSetCount G ≤ connectedSetCount H) :
+    ∃ r : actualCuts D,
+      let root := coreCut D r.val r.property
+      OneJoinedPathTrees.degree (coreGraph D) root = 1 ∧
+      1 ≤ flowerMass D r.val ∧
+      (∀ v : actualCuts D,
+        OneJoinedPathTrees.degree (coreGraph D) (coreCut D v.val v.property) = 1 →
+        flowerMass D v.val ≤ flowerMass D r.val) ∧
+      (∀ v : actualCuts D, ∃ e : G.induce (D.flower v.val) ≃g gadget (flowerMass D v.val),
+        e ⟨v.val, Set.mem_insert _ _⟩ = gadgetRoot (flowerMass D v.val)) ∧
+      ((∀ x, ¬ badCoreNode D x) ∧
+        (∃ e : pathGraph (cutCount G) ≃g G.induce (actualCuts D),
+          EndpointFlowerCover D (e ⟨0, by omega⟩) (e ⟨cutCount G - 1, by omega⟩)) ∨
+        ∃ (i : D.Index) (hi : D.IsInnerBlock i),
+          let b : D.coreNodes := ⟨.inr i, hi⟩
+          3 ≤ Nat.card (D.bag i) ∧
+          (∀ x, badCoreNode D x → (coreGraph D).dist root x ≤ (coreGraph D).dist root b) ∧
+          ∀ c, (coreGraph D).Adj b c → (coreGraph D).dist root b < (coreGraph D).dist root c →
+            CoreSectorPath D b c) := by
+  obtain ⟨r, hr, hm, hLargest, hFlowers, hgood | ⟨⟨x | i, h⟩, hb, hmax, hout⟩⟩ :=
+    minimizer_rooted_core_dichotomy D hG hc hmin
+  · exact ⟨r, hr, hm, hLargest, hFlowers, Or.inl hgood⟩
+  · obtain ⟨W, hW, H, hH, hn, hk, hlt⟩ :=
+      deepest_bad_cut_strict_replacement D hG (by omega) r.property h hr hm
+        (fun v hv => hLargest ⟨v, hv⟩) hFlowers hb hmax
+    exact False.elim ((hmin W H hH hn hk).not_gt hlt)
+  · exact ⟨r, hr, hm, hLargest, hFlowers, Or.inr ⟨i, h, hb, hmax, hout⟩⟩
 
 private abbrev ChainVertex (p l q : ℕ) :=
   GadgetPathVertex p l ⊕ {v : GadgetVertex q // v ≠ gadgetRoot q}
