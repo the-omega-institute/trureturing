@@ -470,3 +470,216 @@ def evenBoundRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0,
 
 end
 end Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+
+namespace Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+open _root_.Reg.D5.S3.Quantum.PureState.TrineHeraldedCloning (soleRoleSensitivity)
+open LeanInformationAudit
+
+noncomputable section
+
+abbrev sharedScoreSignature (Parameters : Type) : Signature where
+  Params := Parameters
+  State _ := ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def zeroSharedScore (Parameters : Type) : Realization (sharedScoreSignature Parameters) :=
+  realize (sharedScoreSignature Parameters) (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem upperScoreEndpoints :
+    upperScore 0 (6 / 7) < upperScore 0 (2 / 3) := by
+  exact (upper_strictAnti (p := 0) le_rfl (by norm_num))
+    (by constructor <;> norm_num) (by constructor <;> norm_num) (by norm_num)
+
+abbrev scoreUpperArena : Arena where
+  signature := sharedScoreSignature ℝ
+  Law M := ∀ (p : ℝ) {q : ℝ} (_hq : 2 / 3 ≤ q),
+    score p q = M.readout () p q
+
+private theorem scoreUpperRejectsZero :
+    ¬ scoreUpperArena.Law
+      (zeroSharedScore ℝ) := by
+  intro h
+  have heq : score 0 (6 / 7) = 0 := h 0 (q := 6 / 7) (by norm_num)
+  have hpositive : 2 ≤ upperScore 0 (6 / 7) :=
+    (plateau_threshold 0).mpr (by norm_num)
+  rw [← score_upper 0 (q := 6 / 7) (by norm_num), heq] at hpositive
+  norm_num at hpositive
+
+private def scoreUpperActual : Realization (sharedScoreSignature ℝ) :=
+  realize (sharedScoreSignature ℝ) (fun _ p q => upperScore p q) (fun e => nomatch e)
+
+def scoreUpperEvidence : Registration scoreUpperArena (type_of% (@score_upper)) where
+  actual := scoreUpperActual
+  bridge := Iff.rfl
+  variation := ⟨@score_upper, zeroSharedScore ℝ, scoreUpperRejectsZero⟩
+  sensitivity := soleRoleSensitivity (A := scoreUpperArena) scoreUpperActual
+    (zeroSharedScore ℝ) (funext fun e => nomatch e) scoreUpperRejectsZero
+  dependence := by
+    intro i
+    exact ⟨0, 6 / 7, 2 / 3, upperScoreEndpoints.ne⟩
+
+def scoreUpperRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@score_upper) (Realization (sharedScoreSignature ℝ)) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineEqualPairFrontier.score_upper.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier.scoreUpperEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨scoreUpperArena⟩
+  objectArena := .source ⟨scoreUpperArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source scoreUpperArena ⟨scoreUpperEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize (sharedScoreSignature ℝ)
+    (fun _ p q => upperScore p q) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineEqualPairFrontier
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev upperStrictAntiArena : Arena where
+  signature := sharedScoreSignature ℝ
+  Law M := ∀ {p : ℝ} (_hp : 0 ≤ p) (_hp₁ : p < 1),
+    StrictAntiOn (M.readout () p) (Set.Icc (2 / 3) (6 / 7))
+
+private theorem upperStrictAntiRejectsZero :
+    ¬ upperStrictAntiArena.Law
+      (zeroSharedScore ℝ) := by
+  intro h
+  have hlt : (0 : ℝ) < 0 := h (p := 0) le_rfl (by norm_num)
+    (a := 2 / 3) (b := 6 / 7)
+    (by constructor <;> norm_num) (by constructor <;> norm_num) (by norm_num)
+  exact (lt_irrefl 0) hlt
+
+private def upperStrictAntiActual : Realization (sharedScoreSignature ℝ) :=
+  realize (sharedScoreSignature ℝ) (fun _ p => upperScore p) (fun e => nomatch e)
+
+def upperStrictAntiEvidence : Registration upperStrictAntiArena (type_of% (@upper_strictAnti)) where
+  actual := upperStrictAntiActual
+  bridge := Iff.rfl
+  variation := ⟨@upper_strictAnti, zeroSharedScore ℝ, upperStrictAntiRejectsZero⟩
+  sensitivity := soleRoleSensitivity (A := upperStrictAntiArena) upperStrictAntiActual
+    (zeroSharedScore ℝ) (funext fun e => nomatch e) upperStrictAntiRejectsZero
+  dependence := by
+    intro i
+    exact ⟨0, 6 / 7, 2 / 3, upperScoreEndpoints.ne⟩
+
+def upperStrictAntiRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@upper_strictAnti) (Realization (sharedScoreSignature ℝ)) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineEqualPairFrontier.upper_strictAnti.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier.upperStrictAntiEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨upperStrictAntiArena⟩
+  objectArena := .source ⟨upperStrictAntiArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source upperStrictAntiArena ⟨upperStrictAntiEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize (sharedScoreSignature ℝ)
+    (fun _ p => upperScore p) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineEqualPairFrontier
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev plateauThresholdArena : Arena where
+  signature := sharedScoreSignature Unit
+  Law M := ∀ (p : ℝ), 2 ≤ M.readout () () p ↔ p ≤ 9 / 16
+
+private theorem plateauThresholdRejectsZero :
+    ¬ plateauThresholdArena.Law
+      (zeroSharedScore Unit) := by
+  intro h
+  have hzero : (2 : ℝ) ≤ 0 := (h 0).mpr (by norm_num)
+  norm_num at hzero
+
+private def plateauThresholdActual : Realization (sharedScoreSignature Unit) :=
+  realize (sharedScoreSignature Unit) (fun _ _ p => upperScore p (6 / 7)) (fun e => nomatch e)
+
+def plateauThresholdEvidence : Registration plateauThresholdArena (type_of% (@plateau_threshold)) where
+  actual := plateauThresholdActual
+  bridge := Iff.rfl
+  variation := ⟨@plateau_threshold, zeroSharedScore Unit, plateauThresholdRejectsZero⟩
+  sensitivity := soleRoleSensitivity (A := plateauThresholdArena) plateauThresholdActual
+    (zeroSharedScore Unit) (funext fun e => nomatch e) plateauThresholdRejectsZero
+  dependence := by
+    intro i
+    refine ⟨(), 0, 1, ?_⟩
+    change upperScore 0 (6 / 7) ≠ upperScore 1 (6 / 7)
+    intro heq
+    have hzero := (plateau_threshold 0).mpr (by norm_num)
+    have hone := (plateau_threshold 1).mp (heq ▸ hzero)
+    norm_num at hone
+
+def plateauThresholdRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@plateau_threshold) (Realization (sharedScoreSignature Unit)) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineEqualPairFrontier.plateau_threshold.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier.plateauThresholdEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨plateauThresholdArena⟩
+  objectArena := .source ⟨plateauThresholdArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source plateauThresholdArena ⟨plateauThresholdEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize (sharedScoreSignature Unit)
+    (fun _ _ p => upperScore p (6 / 7)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineEqualPairFrontier
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
