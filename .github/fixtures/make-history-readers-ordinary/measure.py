@@ -1,3 +1,29 @@
+"""Prepare an isolated copy of the identical signed Darwin release."""
+import hashlib, json, os, subprocess, sys, tempfile, tomllib
+from pathlib import Path
+
+def prepare_verified_report(root, scratch):
+    profile=(root/"mise.toml").read_text()
+    section=tomllib.loads(profile)["tools"]["http:trureturing-report-prepare"]
+    entry=section["platforms"]["macos-arm64"]
+    original="https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-prepare-v0.1.0-alpha.7.pr.233/trureturing-report-prepare-macos-aarch64"
+    digest="269ebc0e00047aa135b899da74dbfa8d128153debc13106125141501d060130a"
+    assert section["version"]=="0.1.0-alpha.7.pr.233" and entry==dict(url=original,checksum="sha256:"+digest)
+    blob="e4a46c0f75536108ccad3cb3ef0256316771b3a5"
+    cache="https://api.github.com/repos/the-omega-institute/trureturing-harness-lean/git/blobs/"+blob
+    assert profile.count(original)==1
+    config=scratch/"report-byte-cache"
+    config.mkdir()
+    (config/"mise.toml").write_text(profile.replace(original,cache).replace('bin = "trureturing-report-prepare"','bin = "trureturing-report-prepare"\nheaders = { "Accept" = "application/vnd.github.raw+json" }'))
+    env=os.environ|{"MISE_TRUSTED_CONFIG_PATHS":os.pathsep.join([str(config),str(root)]),"MISE_OVERRIDE_CONFIG_FILENAMES":"mise.toml","MISE_CEILING_PATHS":os.pathsep.join([str(scratch),str(root.parent)]),"MISE_HTTP_TIMEOUT":"120s"}
+    key="http:trureturing-report-prepare"
+    subprocess.run(["mise","-C",config,"install",key],env=env,check=True)
+    for where in (config,root):
+        binary=Path(subprocess.check_output(["mise","-C",where,"which","trureturing-report-prepare","--tool",key],text=True,env=env).strip())
+        assert binary.stat().st_size==2639184 and hashlib.sha256(binary.read_bytes()).hexdigest()==digest
+    print("PREPARE_DARWIN_SIGNED_BYTES",digest,blob,flush=True)
+    return binary
+
 def prepare_native_portion(out, row, plan):
     from time import monotonic
     tmp = Path(os.environ['RUNNER_TEMP'])
@@ -21,6 +47,7 @@ def prepare_native_portion(out, row, plan):
     dest=tmp/'native-progress'
     dest.mkdir()
     state=expected['cursor']
+    report_path=prepare_verified_report(Path.cwd()/'Meta/report-prepare',tmp)
     if 'cursor' in old:
         assert state==old['cursor'] and old['target']==row['revision']
     else:
@@ -83,6 +110,7 @@ def prepare_native_portion(out, row, plan):
             break
         # Aim for a ten-minute batch and grow by at most a factor of two.
         size = max(1, min(32, size*2, int(len(selected)*600/max(1,elapsed))))
+        assert hashlib.sha256(report_path.read_bytes()).hexdigest()=='269ebc0e00047aa135b899da74dbfa8d128153debc13106125141501d060130a'
         after=inventory()
         paths=(inherited & after.keys())|{n for n,value in after.items() if value!=before.get(n)}
         removed=(original_removed | (before.keys()-after.keys()))-after.keys()
