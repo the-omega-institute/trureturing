@@ -57,7 +57,10 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
       fs.appendFileSync(trace, key + "\\n");
       const diagnostics = JSON.parse(process.env.CHECKPOINT_RESTORE_REPLAY)[count];
       if (diagnostics) {
-        for (const [level, message] of diagnostics) require("@actions/core")[level](message);
+        for (const [level, message, statusCode] of diagnostics) {
+          if (level === "throw") throw Object.assign(new Error(message), { statusCode });
+          require("@actions/core")[level](message);
+        }
         return undefined;
       }
     }
@@ -580,7 +583,8 @@ test('compiler catalog payload restores recover from a sole bare SDK diagnostic 
   const error = ['error', warning[1]];
   const denied = ['error', 'Failed to restore: HTTP 403 Forbidden'];
   const unavailable = ['warning', 'HTTP 503 Service Unavailable'];
-  const throttled = ['warning', 'HTTP 429 Too Many Requests'];
+  const throttled = ['warning', 'Failed to GetCacheEntryDownloadURL: Rate limited: ' +
+    'Failed request: (429) Too Many Requests: previous response was HTTP 403'];
   const invoke = async (args, replay, overrides = {}) => {
     await writeFile(trace, '');
     const result = spawnSync(process.execPath, [action, ...args], {
@@ -626,6 +630,27 @@ test('compiler catalog payload restores recover from a sole bare SDK diagnostic 
   assert.equal(missedReadback.status, 1, missedReadback.stderr);
   assert.match(missedReadback.stderr, /compiler-cache-put catalog readback: cache miss/);
   assert.deepEqual(missedReadback.keys, [key, key]);
+
+  for (const [args, context] of [[get, 'restore'], [put, 'readback']]) {
+    await t.test(`${args[0]} stops on catalog read denial despite transient diagnostics`, async denialTest => {
+      denialTest.after(() => rm(output, { force: true }));
+      const policyDenial = 'Failed to restore: cache read denied: scope lookup returned 503';
+      const authResponse = 'Failed to restore: Failed to GetCacheEntryDownloadURL: ' +
+        'Received non-retryable error: Failed request: (403) Forbidden: scope lookup returned 503';
+      for (const [replay, detail] of [
+        [[[warning], [['warning', policyDenial]]], policyDenial],
+        [[[unavailable, ['warning', authResponse], throttled]], authResponse],
+        [[[['throw', 'scope lookup returned 503', 401]]], 'HTTP 401: scope lookup returned 503'],
+      ]) {
+        const failed = await invoke(args, replay);
+        assert.equal(failed.status, 1, failed.stderr || failed.stdout);
+        assert.ok(failed.stderr.includes(`${args[0]} catalog ${context}: ${detail}`), failed.stderr);
+        assert.deepEqual(failed.keys, replay.map(() => key));
+        await assert.rejects(readFile(output), { code: 'ENOENT' });
+        assert.equal(await readFile(entry, 'utf8'), bytes);
+      }
+    });
+  }
 
   for (const [replay, diagnostic] of [
     [[[warning], [warning]], /compiler-cache-get catalog restore: Failed to restore: /],

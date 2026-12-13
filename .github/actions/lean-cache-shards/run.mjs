@@ -29,6 +29,9 @@ const actionPath = dirname(fileURLToPath(import.meta.url));
 const targetArgs = targetsFile ? ['--targets-file', targetsFile] : targets.flatMap(target => ['--target', target]);
 const pythonTool = 'tools/scripts/worktree/lean_actions_shards.py';
 const cacheWriteDenied = /cache write denied:|your cache is now read[ -]only/i;
+const cacheReadDenied = /cache read denied:/i;
+const cacheReadDiagnosticPrefix = /^(?:Failed to restore: )?(?:Failed to GetCacheEntryDownloadURL: )?(?:(?:Received non-retryable error|Failed to make request after \d+ attempts): )?/i;
+const cacheReadAuthResponse = /^(?:(?:HTTP(?:\/[\d.]+)? |Cache service responded with |Failed request: \()40[13]\b|401 Unauthorized\b|403 Forbidden\b)/i;
 
 function installedPreparation(operation, args) {
   const profile = join(workspace, 'Meta/actions-shard-identity');
@@ -474,8 +477,18 @@ async function checkpointRequest(core, request, succeeded,
     let retrySeconds;
     let failure;
     let terminalFailure;
+    let readDenial;
     let emptyRestoreLogs = 0;
-    const diagnose = detail => {
+    const diagnose = (detail, message = detail, statusCode) => {
+      if (catalogRestore) {
+        // The SDK may log a permission denial and return the miss sentinel.
+        const authStatus = statusCode === 401 || statusCode === 403;
+        if (authStatus || cacheReadDenied.test(message) ||
+            cacheReadAuthResponse.test(message.replace(cacheReadDiagnosticPrefix, ''))) {
+          readDenial ??= authStatus ? `HTTP ${statusCode}: ${message}` : message;
+          return;
+        }
+      }
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
       else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
@@ -497,12 +510,14 @@ async function checkpointRequest(core, request, succeeded,
       result = await request();
     } catch (error) {
       rejected = true;
-      diagnose([error?.statusCode, error?.code, error?.message ?? error].join(' '));
-      if (retrySeconds === undefined && !emptyRestoreLogs && !retriedEmptyRestore) throw error;
+      const message = String(error?.message ?? error);
+      diagnose([error?.statusCode, error?.code, message].join(' '), message, error?.statusCode);
+      if (readDenial === undefined && retrySeconds === undefined && !emptyRestoreLogs && !retriedEmptyRestore) throw error;
     } finally {
       core.warning = warning;
       core.error = error;
     }
+    if (readDenial !== undefined) throw new Error(catalogRestore + ': ' + readDenial);
     if (emptyRestoreLogs > 0) {
       // The SDK can swallow a restore exception with an empty message.
       const ms = 250 + Math.random() * 250;
