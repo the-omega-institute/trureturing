@@ -33,7 +33,8 @@ Theorem 3 excludes defect zero. Corollary 5.5 gives the even-side
 obstruction to defect one, and Proposition 7.1 gives the four-piece
 forms. Section 10, question (2), leaves the uniform exclusion of defect
 one to be proved, including the remaining odd sides in each form.
-[Corollary 5.5](https://arxiv.org/html/2612.12915v1#S5.Thmtheorem5)
+[Theorem 3](https://arxiv.org/html/2612.12915v1#Thmmainthm3)
+· [Corollary 5.5](https://arxiv.org/html/2612.12915v1#S5.Thmtheorem5)
 · [Proposition 7.1](https://arxiv.org/html/2612.12915v1#S7.Thmtheorem1)
 · [Section 10, question (2)](https://arxiv.org/html/2612.12915v1#S10.I2.i2)
 
@@ -72,6 +73,13 @@ junctions with one internal edge or three junctions with three internal
 edges. These determine the normalized two-Y, Y-and-T, and pinwheel
 regions. Their area and congruence relations contradict defect one.
 
+## Falsifier
+
+A partition at any positive integer side length into four nonempty,
+pairwise Euclidean-noncongruent convex unions of whole triangular cells
+whose largest and smallest cell counts differ by one would contradict
+the theorem.
+
 ## Evidence
 
 The declaration
@@ -82,3 +90,17 @@ elementary triangle. The classification of sides that attain defect two
 is a separate question.
 [Project issue #43989](https://github.com/the-omega-institute/trureturing/issues/43989)
 · [Library citation](../Library/Convexity/roldan2026taeuberarp.md)
+· [Lean declaration](../D5/S3/Geometry/Polygons/Roldan/FourPiece/Main.lean)
+· [Blueprint theorem](../Blueprint/D5/S3/Geometry/Polygons/Roldan/FourPiece/Main.md)
+
+## Triage
+
+The theorem covers the defect-one clause of Section 10, question (2),
+for every positive integer side and every admissible four-piece partition.
+
+## ASSUMED-UNVERIFIED
+
+The literature check covers the pinned v1 source and the bounded search
+recorded in the project issue. Later versions, independent resolutions
+outside that search, and publication priority remain unverified.
+[Project issue #43989](https://github.com/the-omega-institute/trureturing/issues/43989)

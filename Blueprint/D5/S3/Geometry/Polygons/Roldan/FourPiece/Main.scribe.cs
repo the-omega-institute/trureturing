@@ -26,7 +26,8 @@ internal sealed class RoldanFourPieceDocument : IScribeDocumentDefinition
                     + "An admissible partition assigns each triangle to exactly one of four nonempty pieces. "
                     + "The union of the closed triangles in each piece is convex, and the four pieces are pairwise "
                     + "noncongruent under Euclidean plane isometries, including reflections. "
-                    + "In the formula, aᵢ is the number of elementary triangles in piece i.")),
+                    + "In the formula, Partitions(n,p) imposes the cell partition and convexity conditions, "
+                    + "Noncongruent(p) imposes the pairwise isometry condition, and aᵢ counts the cells in piece i.")),
                 Paragraph(Text(
                     "The four areas sum to 6n². For even n the total is divisible by four, which rules out "
                     + "four integer areas taking both of two consecutive values. At n = 1 an admissible "
@@ -55,9 +56,7 @@ internal sealed class RoldanFourPieceDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "This settles the defect-one clause of Section 10, question (2). "
                     + "The characterization of the side lengths attaining defect two is a separate question."))),
-            DescribeRole.Theorem,
-            openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("roldan-2026-taeuber-arp-four-piece-defect-one"), ResolutionKind.Proved)))));
+            DescribeRole.Theorem))));
 
     private static Formula DefectFormula()
     {
@@ -66,12 +65,12 @@ internal sealed class RoldanFourPieceDocument : IScribeDocumentDefinition
         var i = F.Id("i");
         var area = new Formula.Subscript(F.Id("a"), i);
         var labels = Seq(Operatorname, Grp(F.Id("Fin")), Open, D(4), Close);
-        var pieceType = new Formula.Superscript(
-            Seq(Open, Operatorname, Grp(F.Id("Finset")), Open, Mathrm, Grp(F.Id("Cell")), Close, Close),
-            labels);
+        var pieceType = Seq(
+            Open, Operatorname, Grp(F.Id("Finset")), Open, Mathrm, Grp(F.Id("Cell")), Close, Close,
+            Caret, Grp(labels));
         return Seq(
-            Forall, Sp, n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("Z")), Comma, Quad,
-            p, Sp, InMacro, Sp, pieceType, Comma, Quad,
+            Forall, Sp, n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("Z")), Comma, Quad, Sp,
+            p, Sp, InMacro, Sp, pieceType, Comma, Quad, Sp,
             Open, D(0), Sp, Lt, Sp, n, Sp, Land, Sp,
             Operatorname, Grp(F.Id("Partitions")), Open, n, Comma, Sp, p, Close, Sp, Land, Sp,
             Operatorname, Grp(F.Id("Noncongruent")), Open, p, Close, Close, Sp, Longrightarrow, Sp,
