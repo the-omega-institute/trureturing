@@ -6,7 +6,7 @@ The six-edge census graph H?C?HB@ has ordinary and target Ramsey numbers twelve.
 
 **Theorem 1.1 (Exact forcing orders for H?C?HB@).**
 
-$$\operatorname{R}\left(G\right) = 12 \land \operatorname{TR}\left(G\right) = 12$$
+$$\begin{aligned}\text{let}\quad G := (\left\{0, 1, 2, 3, 4, 5, 6, 7, 8\right\}, \left\{\left\{3, 4\right\}, \left\{5, 6\right\}, \left\{2, 7\right\}, \left\{0, 8\right\}, \left\{1, 8\right\}, \left\{7, 8\right\}\right\})\quad\text{in}\\\operatorname{IsLeast}\left(\{n \in \mathbb{N} \mid 0 < n \land \operatorname{OrdinaryForces}\left(G, n\right)\}, 12\right) \land \operatorname{IsLeast}\left(\{n \in \mathbb{N} \mid 0 < n \land \operatorname{TargetForces}\left(G, n\right)\}, 12\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54.exact` (`✓ std3`). ∎
 

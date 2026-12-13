@@ -44,7 +44,7 @@ internal sealed class YoshidaTwelveTarget54Document : IScribeDocumentDefinition
         var edges = new Formula.SetLiteral([Edge(3, 4), Edge(5, 6), Edge(2, 7),
             Edge(0, 8), Edge(1, 8), Edge(7, 8)]);
         return new Formula.Aligned([
-            Seq(FormulaDsl.Text, Grp(FormulaDsl.Id("let")), Quad, graph, Sp, Colon, Eq, Sp,
+            Seq(FormulaDsl.Text, Grp(FormulaDsl.Id("let")), Quad, Sp, graph, Sp, Colon, Eq, Sp,
                 Open, vertices, Comma, Sp, edges, Close, Quad,
                 FormulaDsl.Text, Grp(FormulaDsl.Id("in"))),
             new Formula.Logic(LeastForcingOrder("OrdinaryForces", graph),
