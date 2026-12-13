@@ -306,12 +306,16 @@ private theorem scalar_projection_coefficient {A D d ε δ : ℝ} (hA : 0 < A) (
 
 set_option maxHeartbeats 1000000 in
 /-- The multiplier at attained minimizing depths and the derivative under a fixed-profile relaxation. -/
-theorem moving_cap_contact_multiplier {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+theorem moving_cap_contact_multiplier :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c, w, x, d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
     let A := 5 * anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
+      readH (rho/(1-p.1*p.2),p.1^5,y.1,y.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     let F (p z : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,z)
     ∃ (W : ℝ → ℝ) (R : ℝ), 0 < R ∧ W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
@@ -327,7 +331,7 @@ theorem moving_cap_contact_multiplier {rho : ℝ} (hRoot : anchorRadialNumerator
             {x : ℝ × ℝ | x.1-x.2 ≤ u}))
           0 ≤ μ ∧ μ * (z.1-z.2) = 0 ∧ (movingGradient rho (p,z)).1 = -μ ∧
             |μ - (2*A*D/(A+D))*d| ≤ η*d ∧ V 0 = F p z ∧ HasDerivAt V (-μ) 0 := by
-  intro A D k H Q F
+  intro readH rho hRoot A D k H Q F
   obtain ⟨hrho,hA,_,hD,hk,_,hJac,_,_⟩ := moving_stationary_branch hRoot (k := k) rfl
   have hAp : 0 < A := by dsimp [A]; positivity
   obtain ⟨s, hs0, hs, hUnique, W, hW0, hWD, _, hOpt, hDisp, _⟩ :=

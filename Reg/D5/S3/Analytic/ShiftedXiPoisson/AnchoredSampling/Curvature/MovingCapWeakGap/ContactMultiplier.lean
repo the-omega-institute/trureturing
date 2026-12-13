@@ -32,7 +32,7 @@ private noncomputable def arena : Arena where
     let D := radialCoefficient rho rho 1
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      readH (capAt rho p,p.1^5,y.1,y.2)
+      readH (rho/(1-p.1*p.2),p.1^5,y.1,y.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     let F (p z : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,z)
     ∃ (W : ℝ → ℝ) (R : ℝ), 0 < R ∧ W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
