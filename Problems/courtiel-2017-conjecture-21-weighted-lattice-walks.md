@@ -74,15 +74,41 @@ index the finite sum. Input walks for centrality include an arbitrary
 common start, and legality tests the initial vertex and every subsequent
 vertex. The refutation closes the literal type `result : ¬ claim`.
 [Lean source](../D5/S1/Words/LatticePaths/CourtielConjecture21Refutation.lean) ·
-[Literature note](../Library/Combinatorics/courtielmelczermishnaraschel2017weightedwalks.md)
+[Literature note](../Library/LatticePaths/courtielmelczermishnaraschel2017weightedwalks.md)
 
 ## Triage
 
-Tier 1 named conjecture. The bounded preregistration literature comparison
-identifies a root-system case and later work with restricted model classes.
-The witness uses strictly positive scales. Its three transverse steps
-are invisible to legal origin walks. A condition ensuring that every step
-is usable from the origin would exclude this witness.
+Tier 1 named conjecture. The Lean theorem refutes unrestricted Conjecture
+21 in dimension three with all scales equal to one. Legal origin walks
+stay on the first axis, so their series cannot detect the transverse
+weights. Legal walks from an interior start can use those steps, and the
+two equal-length loops of weights four and one violate centrality.
+
+The root-system case for walks arising from Lie algebras, credited to
+Lecouvey and Tarrago, still holds. Proposition 18 gives the forward
+direction from central weights of the stated exponential form to the
+series rescaling in equation (36). The paper invokes Conjecture 21 to
+justify uniqueness of the kernel for every model. The refutation removes
+that stated justification. The delivered theorem leaves unsettled the
+paper's proposed uniqueness conclusion for the two-dimensional kernel
+equation.
+[Proposition 18](https://arxiv.org/pdf/1609.05839v2#page=29) ·
+[Conjecture 21 and the kernel equation](https://arxiv.org/pdf/1609.05839v2#page=30)
+
+As a separate mathematical consequence outside the Lean endpoint,
+unrestricted Conjecture 22 also fails.
+Proposition 23 gives the implication from Conjecture 22 to Conjecture 21
+for a fixed step set. In this three-dimensional step set, for every
+endpoint $i=(i_1,i_2,i_3)$ in the orthant and every $n\ge 1$, the
+predecessor $i-A=(i_1,i_2+1,i_3-2)$ lies off the first axis. Its
+unweighted origin-walk count is zero, including when it lies outside
+the orthant. Thus $\mu_A=1$ and $\mu_s=0$ for $s\ne A$ give a nonzero
+solution of equation (37) for this step set. The witness addresses
+dimension three and leaves two-dimensional instances of Conjecture 22
+unsettled by this argument.
+[Conjecture 22 and Proposition 23](https://arxiv.org/pdf/1609.05839v2#page=30) ·
+[Proof of Proposition 23, continued](https://arxiv.org/pdf/1609.05839v2#page=31)
+
 [Issue #44012](https://github.com/the-omega-institute/trureturing/issues/44012)
 
 ## ASSUMED-UNVERIFIED
