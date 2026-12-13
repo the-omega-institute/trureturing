@@ -704,9 +704,6 @@ private def sumB (r : ℕ) : Module.Dual ℚ (Fin r → ℚ) :=
 private def bAmplitudes (r : ℕ) : StateSpace r →ₗ[ℚ] (Fin r → ℚ) :=
   LinearMap.pi (fun i => (LinearMap.fst ℚ ℚ ℚ).comp (pairAt (.B i)))
 
-@[simp] private theorem bAmplitudes_apply {r : ℕ} (v : StateSpace r) (i : Fin r) :
-    bAmplitudes r v i = (pairAt (.B i) v).1 := rfl
-
 @[simp] private theorem bAmplitudes_hidden {r : ℕ} (c : Fin r → ℚ) :
     bAmplitudes r (hidden r c) = c := by
   funext i
