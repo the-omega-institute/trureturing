@@ -463,4 +463,148 @@ def mixed_amplitudeRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0,
 
 end Amplitude
 
+
+namespace CheckSurjectivity
+
+abbrev signature := Parity.signature
+def actual : Realization signature := Parity.actual
+def rejected : Realization signature := Parity.rejected
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ m : ℕ, Function.Surjective (R.readout () m)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  obtain ⟨E, hE⟩ := h 1 (fun _ => true)
+  have hbit := congrFun hE (0 : Fin 1)
+  change false = true at hbit
+  exact Bool.noConfusion hbit
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨1, ∅, {0}, ?_⟩
+  intro h
+  have hbit := congrFun h (0 : Fin 1)
+  exact (by decide : Round.checks (m := 1) ∅ 0 ≠ Round.checks (m := 1) {0} 0) hbit
+
+def evidence : Registration arena (type_of% (Round.checks_surjective)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨Round.checks_surjective, rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
+
+def checks_surjectiveRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (Round.checks_surjective) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Recovery.Repetition.Round.checks_surjective.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.CheckSurjectivity.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ m E => Round.checks (m := m) E) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Recovery.Repetition.OddRound
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms checks_surjectiveRegistration
+
+end CheckSurjectivity
+
+namespace WeightedCharacter
+
+open Finset
+
+/-- Observe the word weight in the weighted endpoint-character sum. -/
+abbrev signature :=
+  readoutSignature (Σ n : ℕ, Fin n → ℝ) (fun p => Finset (Fin p.1)) (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ p E => Round.weight p.2 E) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ} (x : Fin n → ℝ) (T : Finset (Fin n)),
+    ∑ E : Finset (Fin n), R.readout () ⟨n, x⟩ E * Round.endpointCharacter T E =
+      ∏ j ∈ T, x j
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hz := h (n := 0) (fun _ => 0) ∅
+  norm_num [rejected, realize] at hz
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨⟨1, fun _ => 1⟩, ∅, {0}, ?_⟩
+  intro h
+  change Round.weight (fun _ : Fin 1 => 1) ∅ =
+    Round.weight (fun _ : Fin 1 => 1) {0} at h
+  norm_num [Round.weight, Fin.prod_univ_one] at h
+
+def evidence : Registration arena (type_of% (@Round.weighted_character)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@Round.weighted_character, rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
+
+def weighted_characterRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@Round.weighted_character) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Recovery.Repetition.Round.weighted_character.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.WeightedCharacter.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p E => Round.weight p.2 E) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Recovery.Repetition.OddRound
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg", "body", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms weighted_characterRegistration
+
+end WeightedCharacter
+
 end Reg.D5.S3.Quantum.Recovery.Repetition.OddRound
