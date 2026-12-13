@@ -508,6 +508,10 @@ structure EdgeSeparation {G : SimpleGraph V} (D : BlockIncidence G) (x : V) (i :
   root : onePoint.left onePoint.a = x
   cover : D.vertexSide x i ∪ D.blockSide x i = Set.univ
   overlap : D.vertexSide x i ∩ D.blockSide x i = {x}
+  vertex_bag_subset : ∀ ⦃j : D.Index⦄,
+    (D.deleteIncidenceEdge x i).Reachable (.inl x) (.inr j) → D.bag j ⊆ D.vertexSide x i
+  block_bag_subset : ∀ ⦃j : D.Index⦄,
+    (D.deleteIncidenceEdge x i).Reachable (.inr i) (.inr j) → D.bag j ⊆ D.blockSide x i
   no_cross : ∀ ⦃v w : V⦄, v ∈ D.vertexSide x i \ D.blockSide x i →
     w ∈ D.blockSide x i \ D.vertexSide x i → ¬ G.Adj v w
   graph_eq : G = onePoint.graph (G.induce (D.vertexSide x i)) (G.induce (D.blockSide x i))
@@ -530,9 +534,9 @@ def edgeSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G
   let B := D.blockSide x i
   have hxA : x ∈ A := split.source
   have hxB : x ∈ B := Set.mem_insert _ _
+  have hsides := BridgeSplit.ofBridge_compl_eq D.isTree.connected he hb
   have memB (v : V) : v ∈ B ↔ v = x ∨ Sum.inl v ∉ split.side := by
-    have hc := BridgeSplit.ofBridge_compl_eq D.isTree.connected he hb
-    have hv := Set.ext_iff.mp hc (Sum.inl v)
+    have hv := Set.ext_iff.mp hsides (Sum.inl v)
     exact Set.mem_insert_iff.trans (or_congr Iff.rfl hv.symm)
   have covers (v : V) : v ∈ A ∨ v ∈ B := by
     by_cases hv : v ∈ A
@@ -587,6 +591,8 @@ def edgeSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G
       root := rfl
       cover := Set.eq_univ_of_forall covers
       overlap := ?_
+      vertex_bag_subset := fun {_} hj => bagLeft hj
+      block_bag_subset := fun {j} hj => bagRight ((Set.ext_iff.mp hsides (.inr j)).mpr hj)
       no_cross := ?_
       graph_eq := graph_eq
       vertex_connected := (G.induce A).induceUnivIso.connected_iff.mp hA
@@ -601,6 +607,63 @@ def edgeSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G
     rcases edgeCover he with h | h
     · exact hw.2 h.2
     · exact hv.2 h.1
+
+/-- An inner block contains at least two cut vertices. -/
+def IsInnerBlock {G : SimpleGraph V} (D : BlockIncidence G) (i : D.Index) : Prop :=
+  ∃ v w, v ≠ w ∧ v ∈ D.bag i ∧ w ∈ D.bag i ∧ InTwoBags D.bag v ∧ InTwoBags D.bag w
+
+/-- The core consists of the cut vertices and the inner blocks. -/
+def coreNodes {G : SimpleGraph V} (D : BlockIncidence G) : Set (V ⊕ D.Index)
+  | .inl v => InTwoBags D.bag v
+  | .inr i => D.IsInnerBlock i
+
+private def cutAndBlockNodes {G : SimpleGraph V} (D : BlockIncidence G) : Set (V ⊕ D.Index)
+  | .inl v => InTwoBags D.bag v
+  | .inr _ => True
+
+/-- Removing the noncut vertices and then the blocks with at most one cut
+preserves the tree on the remaining nodes, provided there is a cut vertex. -/
+theorem core_isTree {G : SimpleGraph V} (D : BlockIncidence G) {x : V}
+    (hx : InTwoBags D.bag x) : ((incidenceGraph D.bag).induce D.coreNodes).IsTree := by
+  classical
+  let T := incidenceGraph D.bag
+  let S := D.cutAndBlockNodes
+  let K : Set S := Subtype.val ⁻¹' D.coreNodes
+  have hS : (T.induce S).Preconnected := by
+    apply D.isTree.connected.preconnected.induce_of_degree_eq_one
+    rintro (v | i) hv
+    · rintro (w | j) hw (z | k) hz
+      · exact hw.elim
+      · exact hw.elim
+      · exact hz.elim
+      · apply congrArg Sum.inr
+        by_contra hne
+        exact hv ⟨j, k, hne, hw, hz⟩
+    · exact (hv trivial).elim
+  have hK : ((T.induce S).induce K).Preconnected := by
+    apply hS.induce_of_degree_eq_one
+    rintro ⟨v | i, hv⟩ hn
+    · exact (hn hv).elim
+    · rintro ⟨v | j, hv⟩ hvAdj ⟨w | k, hw⟩ hwAdj
+      · apply Subtype.ext
+        apply congrArg Sum.inl
+        by_contra hne
+        exact hn ⟨v, w, hne, hvAdj, hwAdj, hv, hw⟩
+      · exact hwAdj.elim
+      · exact hvAdj.elim
+      · exact hvAdj.elim
+  have hsub : D.coreNodes ⊆ S := by
+    rintro (v | i) h
+    · exact h
+    · trivial
+  let e : (T.induce S).induce K ≃g T.induce D.coreNodes :=
+    { toEquiv := Equiv.subtypeSubtypeEquivSubtype (fun {_} h => hsub h)
+      map_rel_iff' := by
+        intro a b
+        rfl }
+  let : Nonempty K := ⟨⟨⟨.inl x, hx⟩, hx⟩⟩
+  have hconn : ((T.induce S).induce K).Connected := ⟨hK⟩
+  exact ⟨e.connected_iff.mp hconn, D.isTree.isAcyclic.induce _⟩
 
 end BlockIncidence
 
