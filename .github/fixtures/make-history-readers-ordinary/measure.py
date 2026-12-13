@@ -2,7 +2,7 @@ def prepare_native_portion(out, row, plan):
     from time import monotonic
     tmp = Path(os.environ['RUNNER_TEMP'])
     source = tmp/'native-input'
-    expected = {'identity': {'case': 'candidate', 'revision': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'f85ffdbf28c0249d6c124b841e3974236971fc9e98f3a69daab354cbdac89637', 'os': 'Darwin', 'arch': 'arm64'}, 'sha256': '1b647436d4d4de498d48d21b36c90f2ad7fd06ed3fdf3735fc3b4d69133db1d8', 'cursor': 949, 'source': 16478818926}
+    expected = {'identity': {'case': 'candidate', 'revision': '734d5b9ea78d7490833dbd1e4c0dcb83f463c415', 'base': '2f945e7926e9d7c2263f3690c56fe4a70d03b8a2', 'pin': {'version': 'v0.1.1-pr.164.391.g96d80f5096c1', 'sha256': 'c11368ef8ac46a73a0f98a72e84e35a8f3561ae8451c3841fe86dfddc13d9191', 'source_sha': '96d80f5096c1b6a360b6e944fea832152b8a0a3f', 'previous_pin': '6a2b7fff58335302f52c53b37d8e9e8e523a782b'}, 'plan': '1af753b289f040bb45d3ed37478c67eaee186af371ea87603bd8fcec97008c77', 'plan_artifact': 16448425872, 'run': '48630913602', 'attempt': '1', 'controller': 'ca6f2d89d5ecc73faefd6784ad4d1fe3dd956d66', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'f85ffdbf28c0249d6c124b841e3974236971fc9e98f3a69daab354cbdac89637', 'os': 'Darwin', 'arch': 'arm64'}, 'sha256': '445d1f2cb091c6e554b852eeb8369859ef308679bcd2500d8ffa6ac4dfbe6d99', 'cursor': 962, 'source': 16478818926}
     old = json.loads((source/'checkpoint.json').read_bytes())
     assert row['platform']=='Darwin' and row['arch']=='arm64' and row['case']=='candidate'
     assert row['revision']=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50' and git('rev-parse','HEAD')=='c9b7ec3c10f66650bf37bde32a5d79c96a0a7b50'
@@ -37,29 +37,11 @@ def prepare_native_portion(out, row, plan):
     shutil.copyfile(source/'delta.tar.zst',packed)
     (dest/'checkpoint.json').write_text(json.dumps(old))
     start=monotonic()
-    imports=['D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateLow', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateMiddle', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateWide', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingLowGapComparison', 'D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapDerivative']
-    assert targets[949]=='Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapCurvature'
-    def local_imports(module):
-        from pathlib import Path
-        text=Path(module.replace('.','/')+'.lean').read_text()
-        return [l.split()[1] for l in text.splitlines() if l.startswith('import D5.')]
-    assert local_imports(targets[949])==[targets[949][4:]]
-    assert local_imports(targets[949][4:])==imports[4:]
-    assert local_imports(imports[4])==imports[1:4]
-    assert local_imports(imports[1])==[imports[0]]
-    offset=2
-    assert old.get('completed_imports',[])==imports[:offset]
-    completed=imports[:offset]
     steps=[]
     size=1
     while state<len(targets) and monotonic()-start<3*3600:
         stop=min(len(targets),state+size)
-        dependency=state==949 and len(completed)<len(imports)
-        if dependency:
-            stop=state
-            selected=[imports[len(completed)]]
-        else:
-            selected=targets[state:stop]
+        selected=targets[state:stop]
         name='LEAN_TARGETS='+' '.join(sorted(selected))
         env=os.environ|dict(FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
         start_step = monotonic()
@@ -69,17 +51,13 @@ def prepare_native_portion(out, row, plan):
             with (out/'native-root-timing.jsonl').open('a') as log:
                 print(json.dumps(record), file=log)
             print('NATIVE_ROOT_TIMING', json.dumps(record), flush=True)
-        record_timing('start',dependency=dependency)
+        record_timing('start')
         import signal
         with (out/'darwin-native-prepare.log').open('ab') as stream:
-            command = ['make','lean-report-prepare',name]
-            if dependency:
-                command=['lake','build','+'+selected[0]+':olean']
-                env['LEAN_NUM_THREADS']='2'
-            child = subprocess.Popen(command, env=env,
+            child = subprocess.Popen(['make','lean-report-prepare',name], env=env,
                                      start_new_session=True, stdout=stream, stderr=subprocess.STDOUT)
             try:
-                status = child.wait(timeout=min(220*60,max(60,245*60-(monotonic()-start))))
+                status = child.wait(timeout=90*60)
             except subprocess.TimeoutExpired:
                 # Capture only the executable names and CPU time of this Make invocation.
                 table = subprocess.check_output(['ps', '-axo', 'pid=,ppid=,time=,comm='], text=True)
@@ -89,13 +67,7 @@ def prepare_native_portion(out, row, plan):
                     found = {p[0] for p in procs if len(p)==4 and p[1] in children} - children
                     if not found: break
                     children.update(found)
-                import re
-                names=[]
-                for entry in procs:
-                    if entry and entry[0] in children and entry[-1].endswith('/lean'):
-                        argv=subprocess.run(['ps','-p',entry[0],'-o','args='],capture_output=True,text=True)
-                        names.extend(re.findall(r'(?:D5|Reg|Mathlib)/[A-Za-z0-9_/]+[.]lean',argv.stdout))
-                record_timing('timeout', processes=[p for p in procs if p and p[0] in children],lean_files=names)
+                record_timing('timeout', processes=[p for p in procs if p and p[0] in children])
                 try:
                     os.killpg(child.pid, signal.SIGTERM)
                     child.wait(timeout=30)
@@ -106,26 +78,19 @@ def prepare_native_portion(out, row, plan):
                     child.wait()
                 status = 124
         elapsed = monotonic()-start_step
-        if status==0 and dependency:
-            with (out/'darwin-native-prepare.log').open('ab') as check:
-                subprocess.run(['lake','--no-build',*command[1:]],env=env,check=True,stdout=check,stderr=subprocess.STDOUT)
-            assert (Path('.lake/build/lib/lean')/(selected[0].replace('.','/')+'.olean')).is_file()
         record_timing('exit', status=status)
         if status:
             break
         # Aim for a ten-minute batch and grow by at most a factor of two.
         size = max(1, min(32, size*2, int(len(selected)*600/max(1,elapsed))))
-        if dependency:
-            completed.append(selected[0])
-            size=1
         after=inventory()
         paths=(inherited & after.keys())|{n for n,value in after.items() if value!=before.get(n)}
         removed=(original_removed | (before.keys()-after.keys()))-after.keys()
         next_archive=tmp/'native-next.tar.zst'
         write_delta(next_archive,paths)
         digest=disk_digest(next_archive)
-        steps.append(dict(start=state,end=stop,dependency=dependency,roots=hashlib.sha256(json.dumps(selected,separators=(',',':')).encode()).hexdigest()))
-        record=dict(identity=identity,completed_imports=completed,target=row['revision'],source=expected['source'],cursor=stop,prior_cursor=expected['cursor'],
+        steps.append(dict(start=state,end=stop,roots=hashlib.sha256(json.dumps(selected,separators=(',',':')).encode()).hexdigest()))
+        record=dict(identity=identity,target=row['revision'],source=expected['source'],cursor=stop,prior_cursor=expected['cursor'],
                     steps=steps,files=sorted(paths),removed=sorted(removed),sha256=digest,
                     controller=os.environ['GITHUB_SHA'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'])
         next_record=tmp/'native-next.json'
@@ -134,7 +99,7 @@ def prepare_native_portion(out, row, plan):
         next_archive.replace(packed)
         next_record.replace(dest/'checkpoint.json')
         state=stop
-        (out/'native-status.json').write_text(json.dumps({k:record[k] for k in ('cursor','run','controller','steps','sha256','completed_imports')}))
+        (out/'native-status.json').write_text(json.dumps({k:record[k] for k in ('cursor','run','controller','steps','sha256')}))
         print('Darwin native preparation finished',state,'of',len(targets),'roots;',len(paths),'members',flush=True)
     assert steps, 'no additional native roots finished'
     raise SystemExit(0)
