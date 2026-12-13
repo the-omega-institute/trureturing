@@ -72,9 +72,9 @@ theorem normalize_eleven (c : Coloring 11) :
   obtain ⟨i, hi, s9, hs9, s10, hs10, h10⟩ :=
     normalize_ten (c ∘ Sym2.map Fin.castSucc)
   have h9bound : appendMask 28 (catalog8 i) s9 < 2 ^ 36 :=
-    appendMask_bound (catalog_bound i) hs9
+    appendMask_bound (n := 8) (catalog_bound i) hs9
   have h10bound : appendMask 36 (appendMask 28 (catalog8 i) s9) s10 < 2 ^ 45 :=
-    appendMask_bound h9bound hs10
+    appendMask_bound (n := 9) h9bound hs10
   obtain ⟨s11, hs11, h11⟩ := normalize_extension (edgePartition 10) h10bound h10
   exact ⟨i, hi, s9, hs9, s10, hs10, s11, hs11, h11⟩
 
