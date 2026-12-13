@@ -43,7 +43,7 @@ def prepare_native_portion(out, row, plan):
         stop=min(len(targets),state+size)
         selected=targets[state:stop]
         name='LEAN_TARGETS='+' '.join(sorted(selected))
-        env=os.environ|dict(FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
+        env=os.environ|dict(FULL_BUILD='0',MISE_HTTP_TIMEOUT='120s',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
         start_step = monotonic()
         def record_timing(phase, **extra):
             record = dict(phase=phase, start=state, end=stop, roots=selected,
@@ -57,7 +57,7 @@ def prepare_native_portion(out, row, plan):
             child = subprocess.Popen(['make','lean-report-prepare',name], env=env,
                                      start_new_session=True, stdout=stream, stderr=subprocess.STDOUT)
             try:
-                status = child.wait(timeout=90*60)
+                status = child.wait(timeout=(220 if not steps else 90)*60)
             except subprocess.TimeoutExpired:
                 # Capture only the executable names and CPU time of this Make invocation.
                 table = subprocess.check_output(['ps', '-axo', 'pid=,ppid=,time=,comm='], text=True)
