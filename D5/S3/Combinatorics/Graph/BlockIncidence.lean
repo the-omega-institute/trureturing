@@ -1727,6 +1727,77 @@ theorem outwardCore_project [Finite V] (hG : G.Connected)
   exact ⟨t, m, fIso, p, Sum.inl.inj ((hf 0).symm.trans entry),
     Subtype.ext (lastVal.trans pa.symm), hpt, congrArg Subtype.val hlast, htf, hpl, hpr, hp⟩
 
+/-- The outward original-graph side of one incident block is on the
+retained side of the cut from a different incident block. -/
+theorem blockSide_subset_vertexSide {j : D.Index}
+    (hxi : x ∈ D.bag i) (hxj : x ∈ D.bag j) (hij : i ≠ j) :
+    D.blockSide x j ⊆ D.vertexSide x i := by
+  let T := incidenceGraph D.bag
+  have ei : T.Adj (.inl x) (.inr i) := hxi
+  have ej : T.Adj (.inl x) (.inr j) := hxj
+  have bi := isAcyclic_iff_forall_adj_isBridge.mp D.isTree.isAcyclic ei
+  have bj := isAcyclic_iff_forall_adj_isBridge.mp D.isTree.isAcyclic ej
+  have hs := BridgeSplit.ofBridge_compl_subset_side D.isTree.connected ei bi ej bj
+    (fun h => hij (Sum.inr.inj h.symm))
+  intro v hv
+  rcases Set.mem_insert_iff.mp hv with rfl | hr
+  · exact Reachable.rfl
+  · exact hs ((Set.ext_iff.mp (BridgeSplit.ofBridge_compl_eq D.isTree.connected ej bj) _).mpr hr)
+
+/-- Two branches at the same cut can be removed in order. The retained
+graph is induced on the intersection of the two retained sides, and
+the two gluing roots have the same image at the specified cut. -/
+theorem two_blockSides_onePoint [Finite V] {j : D.Index}
+    (hG : G.Connected) (hx : InTwoBags D.bag x)
+    (hxi : x ∈ D.bag i) (hxj : x ∈ D.bag j) (hij : i ≠ j) :
+    ∃ (inner : OnePoint (↑(D.vertexSide x i ∩ D.vertexSide x j : Set V))
+        (D.blockSide x i) (D.vertexSide x j))
+      (outer : OnePoint (D.vertexSide x j) (D.blockSide x j) V),
+      outer.a = inner.left inner.a ∧ inner.a.val = x ∧
+      (∀ v, (inner.left v).val = v.val) ∧ (∀ v, (inner.right v).val = v.val) ∧
+      (∀ v, outer.left v = v.val) ∧ (∀ v, outer.right v = v.val) ∧
+      G = outer.graph
+        (inner.graph (G.induce (D.vertexSide x i ∩ D.vertexSide x j)) (G.induce (D.blockSide x i)))
+        (G.induce (D.blockSide x j)) := by
+  let p := D.edgeSeparation hG hxi ((D.cut_iff x).mpr hx)
+  let q := D.edgeSeparation hG hxj ((D.cut_iff x).mpr hx)
+  let R := D.vertexSide x i ∩ D.vertexSide x j
+  let A := D.blockSide x i
+  let S := D.vertexSide x j
+  have hR : R ⊆ S := fun _ hv => hv.2
+  have hA : A ⊆ S := D.blockSide_subset_vertexSide hxj hxi hij.symm
+  have hxR : x ∈ R := ⟨Reachable.rfl, Reachable.rfl⟩
+  have hxA : x ∈ A := Set.mem_insert _ _
+  have cover (v : V) (hv : v ∈ S) : v ∈ R ∨ v ∈ A := by
+    have hv' : v ∈ D.vertexSide x i ∪ A := p.cover.symm ▸ Set.mem_univ v
+    exact hv'.imp (fun h => ⟨h, hv⟩) id
+  have overlap {v : V} (hv : v ∈ R) (hvA : v ∈ A) : v = x := by
+    have he : v ∈ ({x} : Set V) := p.overlap ▸ (show v ∈ D.vertexSide x i ∩ A from ⟨hv.1, hvA⟩)
+    exact Set.mem_singleton_iff.mp he
+  have edges {v w : V} (hv : v ∈ S) (hw : w ∈ S) (ha : G.Adj v w) :
+      (v ∈ R ∧ w ∈ R) ∨ (v ∈ A ∧ w ∈ A) := by
+    by_cases hvR : v ∈ R
+    · by_cases hwR : w ∈ R
+      · exact Or.inl ⟨hvR, hwR⟩
+      · have hwA := (cover w hw).resolve_left hwR
+        have hvA : v ∈ A := by
+          by_contra hn
+          exact p.no_cross ⟨hvR.1, hn⟩ ⟨hwA, fun ht => hwR ⟨ht, hw⟩⟩ ha
+        exact Or.inr ⟨hvA, hwA⟩
+    · have hvA := (cover v hv).resolve_left hvR
+      have hwA : w ∈ A := by
+        by_contra hn
+        exact p.no_cross ⟨((cover w hw).resolve_right hn).1, hn⟩
+          ⟨hvA, fun ht => hvR ⟨ht, hv⟩⟩ ha.symm
+      exact Or.inr ⟨hvA, hwA⟩
+  let inner := inducedSectorOnePoint hR hA hxR hxA cover (fun {_} => overlap)
+  have hinner := inducedSectorOnePoint_graph (G := G) hR hA hxR hxA cover
+    (fun {_} => overlap) (fun {_ _} => edges)
+  refine ⟨inner, q.onePoint, ?_, rfl, fun _ => rfl, fun _ => rfl, q.left_apply, q.right_apply, ?_⟩
+  · exact Subtype.ext ((q.left_apply q.onePoint.a).symm.trans q.root)
+  · rw [← hinner]
+    exact q.graph_eq
+
 end SectorProjection
 
 end BlockIncidence
