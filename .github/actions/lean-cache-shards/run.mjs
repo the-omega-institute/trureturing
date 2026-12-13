@@ -464,22 +464,29 @@ async function moduleCacheEntry(key, digest, file) {
 // The SDK logs throttling and returns the same sentinel as a cache miss or
 // a lost reservation. Respect the reported reset before retrying the operation.
 async function checkpointRequest(core, request, succeeded,
-    { verifyReservation = false, preserveFailedReceipt = false, retryBudget = 75000 } = {}) {
+    { verifyReservation = false, preserveFailedReceipt = false, retryBudget = 75000, catalogRestore } = {}) {
   const { warning, error } = core;
   const deadline = performance.now() + retryBudget;
+  const emptyRestoreDiagnostic = 'Failed to restore: ';
   let attempts = 0;
+  let retriedEmptyRestore = false;
   for (;;) {
     let retrySeconds;
     let failure;
+    let terminalFailure;
+    let emptyRestoreLogs = 0;
     const diagnose = detail => {
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
       else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
       else if (/The server is busy|\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
+      else terminalFailure = detail;
       failure = detail;
     };
     const capture = log => (message, ...args) => {
-      diagnose(String(message));
+      const detail = String(message);
+      if (catalogRestore && detail === emptyRestoreDiagnostic) emptyRestoreLogs++;
+      else diagnose(detail);
       log(message, ...args);
     };
     core.warning = capture(warning);
@@ -491,12 +498,29 @@ async function checkpointRequest(core, request, succeeded,
     } catch (error) {
       rejected = true;
       diagnose([error?.statusCode, error?.code, error?.message ?? error].join(' '));
-      if (retrySeconds === undefined) throw error;
+      if (retrySeconds === undefined && !emptyRestoreLogs && !retriedEmptyRestore) throw error;
     } finally {
       core.warning = warning;
       core.error = error;
     }
     if (succeeded(result)) return result;
+    const failedAfterRetry = retriedEmptyRestore && (result === undefined || failure !== undefined);
+    const emptyRestoreFailure = emptyRestoreLogs > 0 &&
+      (emptyRestoreLogs > 1 || terminalFailure !== undefined || retrySeconds === undefined);
+    if (failedAfterRetry || emptyRestoreFailure) {
+      // The SDK can swallow a restore exception with an empty message.
+      const ms = 250 + Math.random() * 250;
+      if (!retriedEmptyRestore && emptyRestoreLogs === 1 && failure === undefined &&
+          !rejected && result === undefined && performance.now() + ms < deadline) {
+        retriedEmptyRestore = true;
+        console.log('Retrying ' + catalogRestore + ' after an empty Actions Cache restore diagnostic');
+        await delay(ms);
+        continue;
+      }
+      const detail = terminalFailure ?? failure ??
+        (emptyRestoreLogs ? emptyRestoreDiagnostic : 'cache miss after an empty restore diagnostic');
+      throw new Error(catalogRestore + ': ' + detail);
+    }
     const canRestore = preserveFailedReceipt && !rejected;
     if (retrySeconds === undefined) {
       const reservationRace = verifyReservation && /already exists|another job may be (?:creating|finalizing)|already reserv/i.test(failure);
@@ -516,7 +540,8 @@ async function checkpointRequest(core, request, succeeded,
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key, waitForPublication = false, recoverCompiler = false) {
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false,
+    { recoverCompiler = false, catalogRestore } = {}) {
   const prefix = key + '-retry-';
   const restoreKeys = recoverCompiler ? [prefix] : [];
   const matchesKey = candidate => candidate === key || (recoverCompiler && typeof candidate === 'string' &&
@@ -524,7 +549,10 @@ async function restoreCheckpoint(cache, core, path, key, waitForPublication = fa
   // A successful upload or competing reservation can take time to become readable.
   for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
     if (ms) await delay(ms);
-    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, restoreKeys), matchesKey);
+    const matched = await checkpointRequest(core, async () => {
+      if (catalogRestore) await rm(path, { force: true });
+      return cache.restoreCache([path], key, restoreKeys);
+    }, matchesKey, { catalogRestore });
     if (matchesKey(matched)) return true;
     if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
   }
@@ -637,18 +665,22 @@ async function compilerCheckpoint(kind, ...args) {
     }
   };
   const core = createRequire(packageFile)('@actions/core');
+  const put = operation === 'compiler-cache-put';
+  const catalogRestore = kind === 'catalog'
+    ? (put ? 'compiler-cache-put catalog readback' : 'compiler-cache-get catalog restore')
+    : undefined;
   // Concurrent operations in a single runner must not extract over one another.
   const temporary = await mkdtemp(join(process.env.RUNNER_TEMP, 'compiler-checkpoint-'));
   try {
     process.env.GITHUB_WORKSPACE = temporary;
     process.chdir(temporary);
     await mkdir(dirname(path), { recursive: true });
-    if (operation === 'compiler-cache-put') {
+    if (put) {
       await copyFile(file, path);
       await verify(path);
       if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, { verifyReservation: true }) > 0) return;
       await rm(path, { force: true });
-      if (await restoreCheckpoint(cache, core, path, key, true, true)) {
+      if (await restoreCheckpoint(cache, core, path, key, true, { recoverCompiler: true, catalogRestore })) {
         await verify(path);
         return;
       }
@@ -660,13 +692,13 @@ async function compilerCheckpoint(kind, ...args) {
       console.log('Retrying compiler checkpoint under ' + retryKey);
       await checkpointRequest(core, () => cache.saveCache([path], retryKey), id => id > 0, { verifyReservation: true });
       await rm(path, { force: true });
-      if (await restoreCheckpoint(cache, core, path, retryKey, true)) {
+      if (await restoreCheckpoint(cache, core, path, retryKey, true, { catalogRestore })) {
         await verify(path);
         return;
       }
       throw new Error('Actions Cache did not publish compiler checkpoint ' + key);
     }
-    if (!await restoreCheckpoint(cache, core, path, key, false, true)) {
+    if (!await restoreCheckpoint(cache, core, path, key, false, { recoverCompiler: true, catalogRestore })) {
       process.exitCode = 4;
       throw new Error('Actions compiler checkpoint unavailable: ' + key);
     }
