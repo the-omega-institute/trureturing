@@ -152,7 +152,7 @@ theorem canonical_attains_cap {c K : ℕ} (hm : 0 < m) (hK : c ≤ K) :
 private def Packed (c : ℕ) (k : Fin m → ℕ) : Prop :=
   ∀ ⦃i j⦄, i < j → k i = c ∨ k j = 0
 
-private theorem eq_canonical_of_packed {c : ℕ} {k : Fin m → ℕ}
+theorem eq_canonical_of_packed {c : ℕ} {k : Fin m → ℕ}
     (hcap : ∀ i, k i ≤ c) (hpacked : Packed c k) :
     k = canonical c (∑ i, k i) := by
   induction m with

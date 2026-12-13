@@ -74,8 +74,7 @@ Every arithmetic winner is realized by a canonical caterpillar transported to
 `Fin n`. A finite carrier of order $n$ is equivalent to `Fin n`, and the
 graph isomorphism preserves degree, distance and the index.
 `maximizer_iff` gives the classification of all maximizing trees on an
-arbitrary finite carrier of order $n$. `exists_maximizer_with_score` gives an
-actual tree and identifies its index with the score at its diameter.
+arbitrary finite carrier of order $n$.
 
 ## Triage
 

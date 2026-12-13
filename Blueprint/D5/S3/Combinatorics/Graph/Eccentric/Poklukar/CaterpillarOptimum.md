@@ -37,3 +37,4 @@ Under the same allocation hypotheses, additionally assume c is positive and the 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/CaterpillarOptimum.allocation_score_le`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/CaterpillarOptimum.canonical_iso_of_score_eq`
 - Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/CaterpillarModel](CaterpillarModel.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/LeafAllocation](LeafAllocation.md)

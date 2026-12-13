@@ -6,6 +6,7 @@
    utility: none
    digest: Isomorphisms and exact parameters for trees with only leaves off the spine. -/
 
+import D5.S3.Combinatorics.Graph.Distances.TreeGraft
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.LeafTransfer
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.CaterpillarScore
 
@@ -23,18 +24,10 @@ section Invariants
 
 variable {V : Type u} {W : Type v} {G : SimpleGraph V} {H : SimpleGraph W}
 
-private theorem edist_le_map (g : G →g H) (x y : V) : H.edist (g x) (g y) ≤ G.edist x y := by
-  apply le_iInf
-  intro p
-  simpa only [Walk.length_map] using (p.map g).edist_le
-
-private theorem edist_iso (f : G ≃g H) (x y : V) : H.edist (f x) (f y) = G.edist x y := by
-  exact (edist_le_map f.toHom x y).antisymm (by simpa using edist_le_map f.symm.toHom (f x) (f y))
-
 private theorem eccent_iso (f : G ≃g H) (x : V) : H.eccent (f x) = G.eccent x := by
   unfold SimpleGraph.eccent
   rw [← f.toEquiv.iSup_comp (g := H.edist (f x))]
-  exact congrArg iSup (funext (edist_iso f x))
+  exact (congrArg iSup (funext (OmegaMath.TreeGraft.edist_iso f x))).symm
 
 theorem diam_iso (f : G ≃g H) : H.diam = G.diam := by
   unfold SimpleGraph.diam SimpleGraph.ediam

@@ -20,22 +20,9 @@ set_option autoImplicit false
 namespace SimpleGraph.TreeContact
 
 open D5.S3.Combinatorics.Graph.Distances.Transmission
-  (treePath treePath_isPath edge_distance_of_notMem)
+  (treePath treePath_isPath path_length_eq_dist)
 
 variable {V : Type*} {G : SimpleGraph V} {a b : V}
-
-private theorem dist_eq_length_of_isPath (ht : G.IsTree) {x y : V}
-    (q : G.Walk x y) (hq : q.IsPath) : G.dist x y = q.length := by
-  induction q with
-  | nil => simp
-  | @cons u v w huv q ih =>
-    obtain ⟨hq', hnotmem⟩ := (Walk.cons_isPath_iff huv q).mp hq
-    have hpath : treePath ht v w = q :=
-      (ht.existsUnique_path v w).unique (treePath_isPath ht v w) hq'
-    have hfresh : u ∉ (treePath ht v w).support := by
-      rw [hpath]
-      exact hnotmem
-    rw [edge_distance_of_notMem ht huv.symm hfresh, ih hq', Walk.length_cons]
 
 /-- A segment between indexed positions of a path is itself a path within its support. -/
 private theorem exists_path_segment (p : G.Walk a b) (hp : p.IsPath)
@@ -70,7 +57,7 @@ theorem dist_getVert_eq_natDist (ht : G.IsTree) (p : G.Walk a b) (hp : p.IsPath)
     (i j : Fin (p.length + 1)) :
     G.dist (p.getVert i) (p.getVert j) = Nat.dist i j := by
   obtain ⟨q, hq, hlen, _⟩ := exists_path_segment p hp i j
-  exact (dist_eq_length_of_isPath ht q hq).trans hlen
+  exact (path_length_eq_dist ht q hq).symm.trans hlen
 
 /-- The first vertex on the path from `x` to `a` that meets `p` is a contact for every
 position of `p`. The index `k` measures the prefix from `x` to this contact. -/
@@ -112,7 +99,7 @@ theorem exists_first_contact (ht : G.IsTree) (p : G.Walk a b) (hp : p.IsPath) (x
       exact (List.nodup_cons.mp hnodup).1
     exact hfresh (hey ▸ hys)
   have hrs : (r.append s).IsPath := (Walk.isPath_append r s).2 ⟨hr, hs.tail, hdisjoint⟩
-  rw [dist_eq_length_of_isPath ht _ hrs, dist_eq_length_of_isPath ht r hr,
+  rw [← path_length_eq_dist ht _ hrs, ← path_length_eq_dist ht r hr,
     Walk.length_append, hlen]
 
 /-- An injective path-graph homomorphism gives a simple walk in the same index order. -/

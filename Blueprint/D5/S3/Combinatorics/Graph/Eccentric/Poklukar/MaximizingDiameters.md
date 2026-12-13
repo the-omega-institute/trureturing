@@ -36,23 +36,8 @@ $$\operatorname{IsMaximizer}(T)\Leftrightarrow T\sim \operatorname{canonicalCate
 
 Let T be any tree on a finite carrier of order n with exact maximum degree Δ, where 4 ≤ Δ ≤ n−1 and c = Δ−2. The symbol for graph isomorphism denotes existence of an isomorphism. The candidate comparison uses the integer cast of the diameter. The inverse index sums eccentricity divided by degree over all vertices. The strict transfer theorem and the fixed-diameter equality classification give a canonical caterpillar up to graph isomorphism. The candidate comparison then determines exactly which canonical caterpillars maximize the index.
 
-**Theorem 1.3 (Existence and the winning index).**
-
-$$\exists T\in \operatorname{Graph}(\operatorname{Fin}(n)),\operatorname{Tree}(T)\land \operatorname{maxDegree}(T)=\Delta \land \operatorname{IsMaximizer}(T)\land \operatorname{MaximizesScore}(n,c,\operatorname{diam}(T))\land \operatorname{index}(T)=\operatorname{score}(n,c,\operatorname{diam}(T))$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/MaximizingDiameters.exists_maximizer_with_score` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Darja Rupnik Poklukar (2026). *Extremal Trees for Degree-Eccentricity Indices*. DOI: [10.48550/arXiv.2612.16448](https://doi.org/10.48550/arXiv.2612.16448). URL: <https://arxiv.org/abs/2612.16448v1>.
-
-*Commentary.*
-
-For all natural n and Δ with 4 ≤ Δ ≤ n−1, put c = Δ−2. MaximizesScore compares with all feasible diameters. The feasible endpoint yields a tree of the required order and exact maximum degree. A maximum exists in the finite class on Fin n. Its index equals the published score at its diameter.
-
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/MaximizingDiameters.exists_maximizer_with_score`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/MaximizingDiameters.maximizer_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/MaximizingDiameters.maximizing_diameter_iff`
 - Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/CaterpillarOptimum](CaterpillarOptimum.md)

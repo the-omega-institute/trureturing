@@ -7,6 +7,7 @@
    digest: Optimal allocations on a fixed spine up to reversal. -/
 
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.CaterpillarModel
+import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.LeafAllocation
 
 set_option autoImplicit false
 
@@ -138,31 +139,6 @@ private theorem ecc_orient (k : Fin m → ℕ) (i : Fin m) :
   · rw [h]
   · rw [h, internalEcc_rev]
 
-private theorem eq_canonical_of_packed {k : Fin m → ℕ}
-    (hcap : ∀ i, k i ≤ c) (hpacked : ∀ ⦃i j⦄, i < j → k i = c ∨ k j = 0) :
-    k = canonical c (∑ i, k i) := by
-  induction m with
-  | zero =>
-    funext i
-    exact Fin.elim0 i
-  | succ m ih =>
-    have hsum := Fin.sum_univ_succ k
-    have hhead : k 0 = min c (∑ i, k i) := by
-      by_cases hfull : k 0 = c
-      · omega
-      · have htail : ∀ i : Fin m, k i.succ = 0 :=
-          fun i => (hpacked (Fin.succ_pos i)).resolve_left hfull
-        simp only [htail, Finset.sum_const_zero, Nat.add_zero] at hsum
-        rw [hsum, min_eq_right (hcap 0)]
-    have htail : (∑ i : Fin m, k i.succ) = (∑ i, k i) - c := by omega
-    have hind := ih (fun i => hcap i.succ)
-      (fun _ _ hij => hpacked (Fin.succ_lt_succ_iff.mpr hij))
-    funext i
-    refine Fin.cases hhead (fun j => ?_) i
-    have he := congrFun hind j
-    simp only [canonical, Fin.val_succ, Nat.mul_succ, ← Nat.sub_sub, htail] at he ⊢
-    simpa only [Nat.sub_sub, Nat.add_comm] using he
-
 private theorem canonical_orientation {k : Fin m → ℕ} (hcap : ∀ i, k i ≤ c)
     (htotal : (∑ i, k i) = K) (hcon : Concentrated c k)
     (horder : RespectsEccentricity internalEcc k) :
@@ -198,7 +174,7 @@ private theorem canonical_orientation {k : Fin m → ℕ} (hcap : ∀ i, k i ≤
       (show k (e j) < c by have := hlcap i; change l j < c; omega)
     exact hij.ne (e.injective he)
   rw [← hlsum]
-  exact eq_canonical_of_packed hlcap hpack
+  exact Poklukar.Allocation.eq_canonical_of_packed hlcap hpack
 
 private theorem canonical_eq_cap_of_lt {i : Fin m} (hc : 0 < c) (hi : i.val < K / c) :
     canonical c K i = c := by

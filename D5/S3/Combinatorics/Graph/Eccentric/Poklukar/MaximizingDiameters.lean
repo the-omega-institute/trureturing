@@ -159,13 +159,14 @@ private theorem feasible_of_counts {m : ℕ} {k : Fin m → ℕ} (hc : 0 < c)
   exact (feasibleDiameter_iff n c (m + 1)).mpr ((feasible_iff_capacity hc).mpr ⟨hlow, hhi⟩)
 
 set_option maxHeartbeats 2000000 in
-/-- Structural direction of Theorem 4.9 for the inverse index, with the full
-arithmetic maximizing condition at the realized diameter. -/
-private theorem maximizer_has_canonical {T : SimpleGraph V} (hc : 0 < c) (hn : c + 3 ≤ n)
+/-- Compare an optimizing tree with the canonical tree at its own diameter. -/
+private theorem maximizer_model {T : SimpleGraph V} (hc : 0 < c) (hn : c + 3 ≤ n)
     (hV : Fintype.card V = n) (hT : T.IsTree) (hΔ : T.maxDegree = c + 2)
     (hmax : IsMaximizer T) :
-    Nonempty (T ≃g canonicalCaterpillar n c T.diam) ∧
-      Poklukar.MaximizesScore n c (T.diam : ℤ) := by
+    ∃ (m : ℕ) (k : Fin m → ℕ), m + 1 = T.diam ∧
+      Nonempty (Graph (extend k) ≃g T) ∧ (∀ i, k i ≤ c) ∧
+      (∑ i, k i) = n - (m + 2) ∧ FeasibleDiameter n c T.diam ∧
+      index T = index (canonicalCaterpillar n c T.diam) := by
   let : Nonempty V := hT.connected.nonempty
   obtain ⟨a, b, hab⟩ := T.exists_dist_eq_diam
   obtain ⟨p, hp, hpd⟩ := hT.connected.exists_path_of_dist a b
@@ -174,7 +175,7 @@ private theorem maximizer_has_canonical {T : SimpleGraph V} (hc : 0 < c) (hn : c
   obtain ⟨m, k, hm, ⟨e⟩, hcap, hfull, htotal⟩ :=
     exists_caterpillar_model hT p hp (hpd.trans hab) hab hV hΔ hoff
   have hD : FeasibleDiameter n c T.diam := hm ▸ feasible_of_counts hc hcap hfull htotal
-  obtain ⟨hCan, hCanN, hCanΔ, _, hCanScore⟩ := canonical_realizes_arithmetic hc hn hD
+  obtain ⟨hCan, hCanN, hCanΔ, _, _⟩ := canonical_realizes_arithmetic hc hn hD
   have hle₁ : index (canonicalCaterpillar n c T.diam) ≤ index T :=
     le_of_isMaximizer hmax hCan (hCanN.trans hV.symm)
       ((classical_maxDegree_eq _).trans (hCanΔ.trans hΔ.symm))
@@ -187,27 +188,50 @@ private theorem maximizer_has_canonical {T : SimpleGraph V} (hc : 0 < c) (hn : c
     rw [hDsub, hKsub]
     exact allocation_score_le hcap htotal
   have hscore := le_antisymm hle₂ hle₁
+  exact ⟨m, k, hm, ⟨e⟩, hcap, htotal, hD, hscore⟩
+
+/-- Compare a maximizing tree's score with the score at every feasible diameter. -/
+private theorem maximizer_best_score {T : SimpleGraph V} (hc : 0 < c) (hn : c + 3 ≤ n)
+    (hV : Fintype.card V = n) (hT : T.IsTree) (hΔ : T.maxDegree = c + 2)
+    (hmax : IsMaximizer T) :
+    index T = Poklukar.score n c (T.diam : ℤ) ∧ Poklukar.MaximizesScore n c (T.diam : ℤ) := by
+  obtain ⟨_, _, _, _, _, _, hD, hscore⟩ := maximizer_model hc hn hV hT hΔ hmax
+  obtain ⟨_, _, _, _, hCanScore⟩ := canonical_realizes_arithmetic hc hn hD
+  have hvalue := hscore.trans hCanScore
+  refine ⟨hvalue, (feasibleDiameter_int_iff hn).mp hD, ?_⟩
+  intro d hd
+  have hd0 : 0 ≤ d := le_trans (by decide : (0 : ℤ) ≤ 2)
+    (int_feasible_ge_two (by exact_mod_cast hc) hd)
+  let D := d.toNat
+  have he : (D : ℤ) = d := Int.toNat_of_nonneg hd0
+  have hN : FeasibleDiameter n c D := (feasibleDiameter_int_iff hn).mpr (he.symm ▸ hd)
+  obtain ⟨hG, hGN, hGΔ, _, hGscore⟩ := canonical_realizes_arithmetic hc hn hN
+  have hle := le_of_isMaximizer hmax hG (hGN.trans hV.symm)
+    ((classical_maxDegree_eq _).trans (hGΔ.trans hΔ.symm))
+  rw [hGscore, he, hvalue] at hle
+  exact hle
+
+/-- Structural direction of Theorem 4.9 for the inverse index, with the full
+arithmetic maximizing condition at the realized diameter. -/
+private theorem maximizer_has_canonical {T : SimpleGraph V} (hc : 0 < c) (hn : c + 3 ≤ n)
+    (hV : Fintype.card V = n) (hT : T.IsTree) (hΔ : T.maxDegree = c + 2)
+    (hmax : IsMaximizer T) :
+    Nonempty (T ≃g canonicalCaterpillar n c T.diam) ∧
+      Poklukar.MaximizesScore n c (T.diam : ℤ) := by
+  obtain ⟨m, k, hm, ⟨e⟩, hcap, htotal, _, hscore⟩ := maximizer_model hc hn hV hT hΔ hmax
+  have hrepr : index (Graph (extend k)) = index T := inverseIndex_iso e
+  have hDsub : T.diam - 1 = m := by omega
+  have hKsub : n - T.diam - 1 = n - (m + 2) := by omega
   have hEq : Poklukar.Caterpillar.inverseIndex (Graph (extend k)) =
       Poklukar.Caterpillar.inverseIndex (canonicalGraph m c (n - (m + 2))) := by
     rw [← inverseIndex_eq_canonicalScore, ← inverseIndex_eq_canonicalScore, hrepr, hscore]
     unfold canonicalCaterpillar
     rw [hDsub, hKsub]
-  refine ⟨?_, (feasibleDiameter_int_iff hn).mp hD, ?_⟩
-  · obtain ⟨f⟩ := canonical_iso_of_score_eq hc hcap htotal hEq
-    unfold canonicalCaterpillar
-    rw [hDsub, hKsub]
-    exact ⟨e.symm.trans f⟩
-  · intro d hd
-    have hd0 : 0 ≤ d := le_trans (by decide : (0 : ℤ) ≤ 2)
-      (int_feasible_ge_two (by exact_mod_cast hc) hd)
-    let D := d.toNat
-    have he : (D : ℤ) = d := Int.toNat_of_nonneg hd0
-    have hN : FeasibleDiameter n c D := (feasibleDiameter_int_iff hn).mpr (he.symm ▸ hd)
-    obtain ⟨hG, hGN, hGΔ, _, hGscore⟩ := canonical_realizes_arithmetic hc hn hN
-    have hle := le_of_isMaximizer hmax hG (hGN.trans hV.symm)
-      ((classical_maxDegree_eq _).trans (hGΔ.trans hΔ.symm))
-    rw [hGscore, he, hscore, hCanScore] at hle
-    exact hle
+  refine ⟨?_, (maximizer_best_score hc hn hV hT hΔ hmax).2⟩
+  obtain ⟨f⟩ := canonical_iso_of_score_eq hc hcap htotal hEq
+  unfold canonicalCaterpillar
+  rw [hDsub, hKsub]
+  exact ⟨e.symm.trans f⟩
 
 /-- Every canonical graph at an arithmetic optimum globally maximizes the inverse index. -/
 private theorem isMaximizer_of_canonical {T : SimpleGraph V} {D : ℕ} (hc : 0 < c) (hn : c + 3 ≤ n)
@@ -216,13 +240,11 @@ private theorem isMaximizer_of_canonical {T : SimpleGraph V} {D : ℕ} (hc : 0 <
     IsMaximizer T := by
   obtain ⟨H, hH, hHΔ, hmax⟩ := exists_isMaximizer_of_nonempty hT
   have hHΔ' := hHΔ.trans hΔ
-  obtain ⟨⟨f⟩, hopt⟩ := maximizer_has_canonical hc hn hV hH hHΔ' hmax
-  have hfeas_H := (feasibleDiameter_int_iff hn).mpr hopt.1
+  obtain ⟨hscore_H, hopt⟩ := maximizer_best_score hc hn hV hH hHΔ' hmax
   have hfeas_T := (feasibleDiameter_int_iff hn).mpr hD.1
-  obtain ⟨_, _, _, _, hscore_H⟩ := canonical_realizes_arithmetic hc hn hfeas_H
   obtain ⟨_, _, _, _, hscore_T⟩ := canonical_realizes_arithmetic hc hn hfeas_T
   have hle : index H ≤ index T := by
-    rw [inverseIndex_iso f, inverseIndex_iso e, hscore_H, hscore_T]
+    rw [hscore_H, inverseIndex_iso e, hscore_T]
     exact hD.2 _ hopt.1
   exact fun G hG hGΔ => (hmax G hG (hGΔ.trans hHΔ.symm)).trans hle
 
@@ -267,7 +289,7 @@ theorem maximizing_diameter_iff {Δ : ℕ} (h4 : 4 ≤ Δ) (hΔn : Δ ≤ n - 1)
   rw [← Poklukar.maximizesScore_iff hc₂]
   constructor
   · rintro ⟨T, hT, hdegree, rfl, hmax⟩
-    exact (maximizer_has_canonical hc₀ hn (Fintype.card_fin n) hT
+    exact (maximizer_best_score hc₀ hn (Fintype.card_fin n) hT
       (hdegree.trans hΔeq.symm) hmax).2
   · intro hd
     have hd0 : 0 ≤ d := le_trans (by decide : (0 : ℤ) ≤ 2)
@@ -286,35 +308,5 @@ theorem maximizing_diameter_iff {Δ : ℕ} (h4 : 4 ≤ Δ) (hΔn : Δ ≤ n - 1)
     have hDT := (diam_iso iso).symm.trans hGdiam
     exact ⟨S, hT, hΔT.trans hΔeq, (congrArg Int.ofNat hDT).trans he,
       isMaximizer_of_canonical hc₀ hn (Fintype.card_fin n) hT hΔT iso hD⟩
-
-/-- The admissible class has a maximizer and its value is the maximum
-of Equation (8) over the feasible diameters. -/
-theorem exists_maximizer_with_score {Δ : ℕ} (h4 : 4 ≤ Δ) (hΔn : Δ ≤ n - 1) :
-    ∃ T : SimpleGraph (Fin n), T.IsTree ∧ T.maxDegree = Δ ∧ IsMaximizer T ∧
-      Poklukar.MaximizesScore n (Δ - 2 : ℕ) T.diam ∧
-      index T = Poklukar.score n (Δ - 2 : ℕ) T.diam := by
-  let c := Δ - 2
-  have hc : 0 < c := by dsimp [c]; omega
-  have hn : c + 3 ≤ n := by dsimp [c]; omega
-  have hΔeq : c + 2 = Δ := by dsimp [c]; omega
-  let D := n - c - 1
-  have hD' : (D : ℤ) = Poklukar.lastDiameter (n : ℤ) (c : ℤ) := by
-    unfold D Poklukar.lastDiameter
-    omega
-  have hD : FeasibleDiameter n c D := (feasibleDiameter_int_iff hn).mpr
-    (hD'.symm ▸ Poklukar.feasible_last (by exact_mod_cast hc) (by exact_mod_cast hn))
-  obtain ⟨hG, hGN, hGΔ, _, _⟩ := canonical_realizes_arithmetic hc hn hD
-  let e := Fintype.equivOfCardEq ((Fintype.card_fin n).trans hGN.symm)
-  let S : SimpleGraph (Fin n) := (canonicalCaterpillar n c D).comap e
-  let iso : S ≃g canonicalCaterpillar n c D := Iso.comap e _
-  have hS := iso.isTree_iff.mpr hG
-  have hSΔ : @SimpleGraph.maxDegree (Fin n) S _ (Classical.decRel S.Adj) = c + 2 :=
-    (classical_maxDegree_eq S).trans (iso.maxDegree_eq.trans hGΔ)
-  obtain ⟨T, hT, hTΔ, hmax⟩ := exists_isMaximizer_of_nonempty hS
-  have hΔT := hTΔ.trans hSΔ
-  obtain ⟨⟨f⟩, hopt⟩ := maximizer_has_canonical hc hn (Fintype.card_fin n) hT hΔT hmax
-  obtain ⟨_, _, _, _, hscore⟩ :=
-    canonical_realizes_arithmetic hc hn ((feasibleDiameter_int_iff hn).mpr hopt.1)
-  exact ⟨T, hT, hΔT.trans hΔeq, hmax, hopt, (inverseIndex_iso f).trans hscore⟩
 
 end Poklukar.Classification

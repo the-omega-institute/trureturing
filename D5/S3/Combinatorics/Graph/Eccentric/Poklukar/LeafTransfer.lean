@@ -53,30 +53,6 @@ private theorem strict_local_gain {s e D e' D' L' : ℕ}
 
 variable {V : Type*} {T H : SimpleGraph V}
 
-/-- The single-tip graft preserves the tree property at any surviving attachment point. -/
-private theorem graft_tree (hT : T.IsTree) {z x a : V}
-    (hz : ∀ v, T.Adj z v ↔ v = x) (ha : a ≠ z) : (graft T z a).IsTree := by
-  have hSurvive : (surviving T z).Preconnected := by
-    apply hT.connected.preconnected.induce_of_degree_eq_one
-    intro v hv
-    have hvz : v = z := by simpa using hv
-    exact hvz ▸ leaf_subsingleton hz
-  have hreach (v : V) : (graft T z a).Reachable v a := by
-    by_cases hv : v = z
-    · subst v
-      exact ((graft_adj_leaf ha a).2 rfl).reachable
-    · have hs := hSurvive ⟨v, hv⟩ ⟨a, ha⟩
-      rw [← surviving_graft (T := T) (r := a)] at hs
-      exact hs.map (Embedding.induce _).toHom
-  have hno : ¬ (T.deleteIncidenceSet z).Reachable z a := by
-    rintro ⟨q⟩
-    cases q with
-    | nil => exact ha rfl
-    | cons h _ => simp [deleteIncidenceSet_adj] at h
-  let : Nonempty V := ⟨a⟩
-  exact ⟨⟨fun u v => (hreach u).trans (hreach v).symm⟩,
-    (hT.isAcyclic.anti (deleteIncidenceSet_le T z)).sup_edge_of_not_reachable hno⟩
-
 private theorem graft_adj_surviving {z a u v : V} (hu : u ≠ z) (hv : v ≠ z) :
     (graft T z a).Adj u v ↔ T.Adj u v := by
   simp [graft, sup_adj, deleteIncidenceSet_adj, edge_adj, hu, hv]
@@ -105,7 +81,7 @@ theorem exists_leaf_transfer (hT : T.IsTree) {x a : V} (L : Finset V)
         · rw [J.adj_comm, hJ.leaf_adj hv]
           simp [Ne.symm ha.1, show v ≠ x from fun h => hx.2 (h ▸ hv)]
         · exact (hJ.adj_surviving hz hv).trans (hL z (Finset.mem_insert_self _ _) v)
-      refine ⟨graft J z a, graft_tree hJ.isTree hzJ ha.1, ?_, ?_, ?_⟩
+      refine ⟨graft J z a, graft_isTree hJ.isTree (leaf_subsingleton hzJ) ha.1, ?_, ?_, ?_⟩
       · intro u v hu hv
         simp only [Finset.mem_insert, not_or] at hu hv
         exact (graft_adj_surviving hu.1 hv.1).trans (hJ.adj_surviving hu.2 hv.2)

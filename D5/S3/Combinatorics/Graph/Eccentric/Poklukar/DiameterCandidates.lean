@@ -305,17 +305,6 @@ theorem feasible_iff_leaf_budget {n c d : ℤ} (hc : 0 < c) :
   rw [hl]
   omega
 
-theorem feasible_last {n c : ℤ} (hc : 0 < c) (hn : c + 3 ≤ n) :
-    Feasible n c (lastDiameter n c) := by
-  apply (feasible_iff_leaf_budget hc).mpr
-  have hK : n - 1 - lastDiameter n c = c := by unfold lastDiameter; omega
-  rw [hK]
-  refine ⟨le_rfl, ?_⟩
-  calc
-    c = c * 1 := (mul_one c).symm
-    _ ≤ c * (lastDiameter n c - 1) :=
-      mul_le_mul_of_nonneg_left (by unfold lastDiameter; omega) hc.le
-
 /-- Substituting a diameter on the affine lattice preserves the remainder and
 both parity bits used by Equation (8). -/
 private theorem residue_parameters (n c s k : ℤ) (hc : c ≠ 0) :

@@ -23,11 +23,7 @@ internal sealed class PoklukarMaximizingDiametersDocument : IScribeDocumentDefin
             Describe.Lean(DescribeId.Create("poklukar-maximizingdiameters-maximizer-iff"),
                 DeclarationHandle.Create(Prefix + "maximizer_iff"), H("Classification of maximizing trees on any finite carrier"),
                 StatementSource.FromAuthor(Disp(maximizer_iff())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Let T be any tree on a finite carrier of order n with exact maximum degree Δ, where 4 ≤ Δ ≤ n−1 and c = Δ−2. The symbol for graph isomorphism denotes existence of an isomorphism. The candidate comparison uses the integer cast of the diameter. The inverse index sums eccentricity divided by degree over all vertices. The strict transfer theorem and the fixed-diameter equality classification give a canonical caterpillar up to graph isomorphism. The candidate comparison then determines exactly which canonical caterpillars maximize the index."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("poklukar-maximizingdiameters-exists-maximizer-with-score"),
-                DeclarationHandle.Create(Prefix + "exists_maximizer_with_score"), H("Existence and the winning index"),
-                StatementSource.FromAuthor(Disp(exists_maximizer_with_score())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For all natural n and Δ with 4 ≤ Δ ≤ n−1, put c = Δ−2. MaximizesScore compares with all feasible diameters. The feasible endpoint yields a tree of the required order and exact maximum degree. A maximum exists in the finite class on Fin n. Its index equals the published score at its diameter."))), DescribeRole.Theorem)
+                Blocks(Paragraph(Text("Let T be any tree on a finite carrier of order n with exact maximum degree Δ, where 4 ≤ Δ ≤ n−1 and c = Δ−2. The symbol for graph isomorphism denotes existence of an isomorphism. The candidate comparison uses the integer cast of the diameter. The inverse index sums eccentricity divided by degree over all vertices. The strict transfer theorem and the fixed-diameter equality classification give a canonical caterpillar up to graph isomorphism. The candidate comparison then determines exactly which canonical caterpillars maximize the index."))), DescribeRole.Theorem)
         ), []));
 
     private static Formula maximizing_diameter_iff() => Seq(
@@ -60,17 +56,4 @@ internal sealed class PoklukarMaximizingDiametersDocument : IScribeDocumentDefin
         Comma, F.Id("e"), Close, Le, Sp, Seq(Operatorname, Grp(F.Id("score"))),
         Open, F.Id("n"), Comma, F.Id("c"), Comma, Seq(Operatorname, Grp(F.Id("diam"))),
         Open, F.Id("T"), Close, Close, Close);
-
-    private static Formula exists_maximizer_with_score() => Seq(
-        Exists, Sp, F.Id("T"), InMacro, Sp, Seq(Operatorname, Grp(F.Id("Graph"))),
-        Open, Seq(Operatorname, Grp(F.Id("Fin"))), Open, F.Id("n"), Close, Close,
-        Comma, Seq(Operatorname, Grp(F.Id("Tree"))), Open, F.Id("T"), Close, Land,
-        Sp, Seq(Operatorname, Grp(F.Id("maxDegree"))), Open, F.Id("T"), Close, Eq,
-        Delta, Sp, Land, Sp, Seq(Operatorname, Grp(F.Id("IsMaximizer"))), Open,
-        F.Id("T"), Close, Land, Sp, Seq(Operatorname, Grp(F.Id("MaximizesScore"))), Open,
-        F.Id("n"), Comma, F.Id("c"), Comma, Seq(Operatorname, Grp(F.Id("diam"))), Open,
-        F.Id("T"), Close, Close, Land, Sp, Seq(Operatorname, Grp(F.Id("index"))),
-        Open, F.Id("T"), Close, Eq, Seq(Operatorname, Grp(F.Id("score"))), Open,
-        F.Id("n"), Comma, F.Id("c"), Comma, Seq(Operatorname, Grp(F.Id("diam"))), Open,
-        F.Id("T"), Close, Close);
 }
