@@ -1,0 +1,34 @@
+labelled closed supports 13057
+seven-axis projected distance 1 surviving signings by support size {0: 7, 4: 112, 6: 436, 8: 846, 10: 1780, 12: 5272, 14: 8764} distinct seeds 16281
+seven-axis projected distance 1 stabilizer orbits 1039 labelled signed configurations 656571
+seven-axis projected distance 2 surviving signings by support size {0: 21, 4: 336, 6: 1344, 8: 2988, 10: 6138, 12: 18090, 14: 30030} distinct seeds 44475
+seven-axis projected distance 2 stabilizer orbits 3397 labelled signed configurations 752571
+first valid eight-axis marginal 599672304800087949312 73787117032863432960 (0, 0, 1, 2, 0, 2, 1, 0, 1, 1, 1, 1, 2, 1, 1, 1, 0, 1, 2, 0, 2, 1, 0, 2, 1, 1, 1, 1, 1, 0, 1, 1, 1, 2, 1, 0, 1, 0, 1, 2, 1, 1, 1, 1, 1, 1, 0, 1, 2, 0, 0, 2, 0, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 0, 1, 0, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 2, 0, 0, 2, 0, 2, 2, 0, 1, 1, 2, 1, 1, 1, 1, 1, 1, 0, 0, 2, 1, 2, 2, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 2, 2, 1, 2, 0, 0, 1, 1, 1, 0, 1, 1, 1, 2, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 2, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 2, 1, 2, 1, 0, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 2, 1, 2, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 2, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 2)
+Traceback (most recent call last):
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/separated-deficit-eight.py", line 113, in <module>
+    
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/separated-deficit-eight.py", line 100, in run
+    known |= facet_mask
+           ^^^^^^^^^^^^^
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/coincident-phantom-quartic.py", line 25, in tables
+    return tuple(sorted(set(glue(dimension, facets, cap))))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/size130-mixed-six-replay.py", line 58, in glue
+    for options in joins(facets):
+                   ^^^^^^^^^^^^^
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/same-class-high.py", line 39, in joins
+    yield from extend(1)
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/same-class-high.py", line 35, in extend
+    yield from extend(position+1)
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/same-class-high.py", line 35, in extend
+    yield from extend(position+1)
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/same-class-high.py", line 35, in extend
+    yield from extend(position+1)
+  [Previous line repeated 2 more times]
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/same-class-high.py", line 32, in extend
+    if all(project(table, i-(j<i)) == project(picked[i], j-(i<j))
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macstudio/omega/research/group-action-arithmetic-01a15528/group-action-continuation-20261203/q9/parity-layer-constraints/weight36-cycle-core/weight52-reduction/coordinate-stabilizer/orbit-growth-recheck/ambient-shortening-20261207/one-sided-two-groups/same-class-high.py", line 32, in <genexpr>
+    if all(project(table, i-(j<i)) == project(picked[i], j-(i<j))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

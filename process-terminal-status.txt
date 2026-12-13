@@ -1,0 +1,5 @@
+114 sent SIGINT
+56420 sent SIGINT
+114 kernel exit event; exit data 0
+56420 kernel exit event; exit data 0
+ps exit 1; remaining rows none
