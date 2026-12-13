@@ -791,6 +791,76 @@ theorem cauchy_corner_thin_correction (r : ℝ) (J : Set ℝ) (θ : ℝ)
       (‖T‖ / scale - ‖F‖ / scale) + (‖F‖ / scale - 1 - r * (k / 2)) by ring]
   exact (abs_add_le _ _).trans (by linarith only [hdiff, hlin, sq_nonneg r])
 
+/-- The scalar kernel moments in the normalized thin-corner coefficient. -/
+theorem cauchy_thin_book_moments {J : Set ℝ} {θ : ℝ}
+    (hJ : (∃ s : ℝ, 0 ≤ s ∧ J = Ioo 0 s ∧ θ = Real.arctan s) ∨
+      (J = Ioi 0 ∧ θ = Real.pi / 2)) :
+    let q (y : ℝ) := (denom 1 0 y)⁻¹
+    let p (y : ℝ) := Complex.I * q y ^ 2
+    let B := ∫ y in J, ‖q y‖ ^ 2
+    let D := ∫ y in J, ‖p y‖ ^ 2
+    let Z := ∫ y in J, star (q y) * p y
+    B = θ ∧ D = (θ + Real.sin θ * Real.cos θ) / 2 ∧
+      Z.re = -Real.sin θ ^ 2 / 2 ∧ Z.im = D := by
+  let q (y : ℝ) := (denom 1 0 y)⁻¹
+  let p (y : ℝ) := Complex.I * q y ^ 2
+  let z (y : ℝ) := star (q y) * p y
+  have hm : MeasurableSet J := by
+    rcases hJ with ⟨s, _, rfl, _⟩ | ⟨rfl, _⟩
+    · exact measurableSet_Ioo
+    · exact measurableSet_Ioi
+  obtain ⟨hB,hD,hZ⟩ := cauchy_moment_primitives hJ
+  have hqnorm (y : ℝ) : ‖q y‖ ^ 2 = weight y := (cauchy_inverse_parts y).2.2
+  have hpnorm (y : ℝ) : ‖p y‖ ^ 2 = weight y ^ 2 := by
+    dsimp [p]
+    rw [norm_mul, Complex.norm_I, one_mul, norm_pow, hqnorm]
+  have hg : MemLp q 2 ((vol).restrict J) := by
+    have hq : Measurable q := by unfold q denom; fun_prop
+    apply (memLp_two_iff_integrable_sq_norm hq.aestronglyMeasurable).mpr
+    have hw : Integrable weight ((vol).restrict J) :=
+      integrable_inv_one_add_sq.integrableOn
+    exact hw.congr (Filter.Eventually.of_forall fun y => (hqnorm y).symm)
+  have hp : MemLp p 2 ((vol).restrict J) := by
+    have hp : Measurable p := by unfold p q denom; fun_prop
+    apply hg.norm.mono' hp.aestronglyMeasurable
+    filter_upwards with y
+    dsimp [p]
+    rw [norm_mul,Complex.norm_I,one_mul,norm_pow]
+    have hy : ‖q y‖ ≤ 1 := by
+      apply (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp
+      rw [hqnorm, one_pow]
+      exact inv_le_one_of_one_le₀ (le_add_of_nonneg_right (sq_nonneg y))
+    calc
+      ‖q y‖ ^ 2 ≤ ‖q y‖ * 1 := by
+        rw [pow_two]
+        exact mul_le_mul_of_nonneg_left hy (norm_nonneg (q y))
+      _ = ‖q y‖ := mul_one _
+  have hi : Integrable z ((vol).restrict J) := hg.star.integrable_mul hp
+  have hz (y : ℝ) : z y = (weight y : ℂ) * (Complex.I * q y) := by
+    have hk : star (q y) * q y = (weight y : ℂ) := by
+      rw [mul_comm, Complex.star_def, Complex.mul_conj, ← Complex.sq_norm, hqnorm]
+    calc
+      _ = (star (q y) * q y) * (Complex.I * q y) := by dsimp [z,p]; ring
+      _ = _ := by rw [hk]
+  have hre (y : ℝ) : (z y).re = -y * weight y ^ 2 := by
+    rw [hz, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re,
+      Complex.I_re, Complex.I_im, (cauchy_inverse_parts y).2.1]
+    ring
+  have him (y : ℝ) : (z y).im = weight y ^ 2 := by
+    rw [hz, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_im,
+      Complex.I_re, Complex.I_im, (cauchy_inverse_parts y).1]
+    ring
+  refine ⟨(integral_congr_ae (.of_forall hqnorm)).trans hB,
+    (integral_congr_ae (.of_forall hpnorm)).trans hD, ?_, ?_⟩
+  · change RCLike.re (∫ y in J, z y) = _
+    rw [← integral_re hi]
+    exact (integral_congr_ae (.of_forall hre)).trans hZ
+  · change RCLike.im (∫ y in J, z y) = ∫ y in J, ‖p y‖ ^ 2
+    rw [← integral_im hi]
+    exact (integral_congr_ae (.of_forall him)).trans
+      (integral_congr_ae (.of_forall fun y => (hpnorm y).symm))
+
+
 namespace Moments
 
 export CauchyCornerThinCorrection (cauchy_input_moments)
