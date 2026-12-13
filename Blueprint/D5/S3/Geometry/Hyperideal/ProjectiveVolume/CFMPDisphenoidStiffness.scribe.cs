@@ -45,5 +45,11 @@ internal sealed class CFMPDisphenoidStiffnessDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("The displayed rational bounds leave room for every angle offset of absolute value at most one over twice ten to the tenth. Integration with the dyadic derivative and winding replay is written."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cfmp-interval-residual-zero"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.certified_residual_zero"),
                 H("A strict contraction budget on a closed ball certifies a zero of the residual"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The proof consumes an injective preconditioner, an actual Lipschitz certificate on the closed ball, and the center displacement bound. The concrete interval-to-Lipschitz and global hyperbolic geometry steps for the fixed carrier remain written with exact replay."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The proof consumes an injective preconditioner, an actual Lipschitz certificate on the closed ball, and the center displacement bound. The concrete interval-to-Lipschitz and global hyperbolic geometry steps for the fixed carrier remain written with exact replay."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-residual-ray-convex-localization"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.convex_energy_residual_lower_bound"),
+                H("A locally coercive convex energy controls its gradient residual on the full domain"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The line-segment argument does not require a local Hessian away from the certified ball."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-residual-fixed-carrier-numerical-localization"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.full_turn_numerical_localization"),
+                H("Exact rational cube margins give an explicit residual-to-distance test"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The bound is for the fixed carrier once the co-volume, literal root, and Hessian hypotheses have been supplied."))), DescribeRole.Theorem))));
 }

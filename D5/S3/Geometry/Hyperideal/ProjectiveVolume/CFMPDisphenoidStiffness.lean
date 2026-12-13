@@ -15,6 +15,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.InnerProductSpace.LinearMap
+import Mathlib.Tactic.Module
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness
 
 variable {K : Type*} [CommRing K]
@@ -323,3 +327,214 @@ theorem certified_residual_zero {E : Type*}
 #print axioms certified_fixed_point
 #print axioms certified_residual_zero
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.CFMPClosedBall
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.ResidualLocalization
+
+open Set Filter
+open scoped RealInnerProductSpace
+
+variable {f g k : ℝ → ℝ} {d ρ μ : ℝ}
+
+/-- A twice differentiable initial ray with lower second derivative bound supplies
+the convexity after subtracting the quadratic. Only the initial segment needs a Hessian. -/
+theorem ray_shifted_convex
+    (h₁ : ∀ t ∈ Icc 0 ρ, HasDerivAt f (g t) t)
+    (h₂ : ∀ t ∈ Icc 0 ρ, HasDerivAt g (k t) t)
+    (hμ : ∀ t ∈ Icc 0 ρ, μ ≤ k t) :
+    ConvexOn ℝ (Icc 0 ρ) (fun t => f t - μ / 2 * t ^ 2) := by
+  have hshift : ∀ t ∈ Icc 0 ρ,
+      HasDerivAt (fun s => f s - μ / 2 * s ^ 2) (g t - μ * t) t := by
+    intro t ht
+    convert (h₁ t ht).sub (((hasDerivAt_id t).pow 2).const_mul (μ / 2)) using 1
+    · rfl
+    · norm_num [id]
+      ring
+  have hderiv : EqOn (deriv (fun t => f t - μ / 2 * t ^ 2)) (fun t => g t - μ * t) (Icc 0 ρ) :=
+    fun t ht => (hshift t ht).deriv
+  refine convexOn_of_deriv2_nonneg (convex_Icc 0 ρ) ?_ ?_ ?_ ?_
+  · exact fun t ht => (hshift t ht).continuousAt.continuousWithinAt
+  · exact fun t ht => (hshift t (interior_subset ht)).differentiableAt.differentiableWithinAt
+  · refine DifferentiableOn.congr ?_ (hderiv.mono interior_subset)
+    intro t ht
+    exact ((h₂ t (interior_subset ht)).sub ((hasDerivAt_id t).const_mul μ)).differentiableAt.differentiableWithinAt
+  · intro t ht
+    have hderiv' : EqOn (deriv (fun t => f t - μ / 2 * t ^ 2))
+        (fun t => g t - μ * t) (interior (Icc 0 ρ)) := hderiv.mono interior_subset
+    have heq : deriv (fun t => f t - μ / 2 * t ^ 2) =ᶠ[nhds t] (fun t => g t - μ * t) :=
+      Filter.mem_of_superset (isOpen_interior.mem_nhds ht) hderiv'
+    change 0 ≤ deriv (deriv (fun t => f t - μ / 2 * t ^ 2)) t
+    rw [heq.deriv_eq]
+    have hlin : HasDerivAt (fun s => g s - μ * s) (k t - μ) t := by
+      convert ((h₂ t (interior_subset ht)).sub ((hasDerivAt_id t).const_mul μ)) using 1
+      · rfl
+      · simp
+    rw [hlin.deriv]
+    exact sub_nonneg.mpr (hμ t (interior_subset ht))
+
+/-- Positive curvature on the verified initial ray and convexity afterwards certify a
+residual lower bound even when the candidate lies outside the geometric chamber. -/
+theorem ray_derivative_lower_bound
+    (hd : 0 ≤ d) (hρ : 0 ≤ ρ)
+    (hglobal : ConvexOn ℝ (Icc 0 d) f)
+    (hinitial : ConvexOn ℝ (Icc 0 ρ) (fun t => f t - μ / 2 * t ^ 2))
+    (h₁ : ∀ t ∈ Icc 0 (max d ρ), HasDerivAt f (g t) t)
+    (hzero : g 0 = 0) :
+    μ * min d ρ ≤ g d := by
+  let a := min d ρ
+  have ha₀ : 0 ≤ a := le_min hd hρ
+  have haρ : a ≤ ρ := min_le_right .. 
+  have had : a ≤ d := min_le_left ..
+  have hshift : ∀ t ∈ Icc 0 ρ,
+      HasDerivAt (fun s => f s - μ / 2 * s ^ 2) (g t - μ * t) t := by
+    intro t ht
+    convert (h₁ t ⟨ht.1, ht.2.trans (le_max_right d ρ)⟩).sub
+      (((hasDerivAt_id t).pow 2).const_mul (μ / 2)) using 1
+    · rfl
+    · norm_num [id]
+      ring
+  have hstart := hinitial.monotoneOn_deriv
+    (fun t ht => (hshift t ht).differentiableAt)
+    (show 0 ∈ Icc 0 ρ from ⟨le_rfl,hρ⟩)
+    (show a ∈ Icc 0 ρ from ⟨ha₀,haρ⟩) ha₀
+  rw [(hshift 0 ⟨le_rfl,hρ⟩).deriv, (hshift a ⟨ha₀,haρ⟩).deriv, hzero] at hstart
+  have hgrow := hglobal.monotoneOn_deriv
+    (fun t ht => (h₁ t ⟨ht.1, ht.2.trans (le_max_left d ρ)⟩).differentiableAt)
+    (show a ∈ Icc 0 d from ⟨ha₀,had⟩)
+    (show d ∈ Icc 0 d from ⟨hd,le_rfl⟩) had
+  rw [(h₁ a ⟨ha₀,had.trans (le_max_left d ρ)⟩).deriv,
+      (h₁ d ⟨hd, le_max_left d ρ⟩).deriv] at hgrow
+  dsimp [a] at *
+  linarith
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- Turn a directional lower bound along a unit ray into a lower bound on the
+Euclidean norm of the extended owner-angle residual. -/
+theorem ray_residual_norm_lower_bound
+    (hd : 0 ≤ d) (hρ : 0 ≤ ρ) (v R : E) (hv : ‖v‖ = 1)
+    (hglobal : ConvexOn ℝ (Icc 0 d) f)
+    (h₁ : ∀ t ∈ Icc 0 (max d ρ), HasDerivAt f (g t) t)
+    (h₂ : ∀ t ∈ Icc 0 ρ, HasDerivAt g (k t) t)
+    (hμ : ∀ t ∈ Icc 0 ρ, μ ≤ k t)
+    (hzero : g 0 = 0) (hend : g d = @inner ℝ E _ R v) :
+    μ * min d ρ ≤ ‖R‖ := by
+  have hi := ray_shifted_convex (fun t ht => h₁ t ⟨ht.1, ht.2.trans (le_max_right d ρ)⟩) h₂ hμ
+  refine (ray_derivative_lower_bound hd hρ hglobal hi h₁ hzero).trans ?_
+  rw [hend]
+  simpa only [hv, mul_one] using real_inner_le_norm R v
+
+/-- Below the certified residual threshold the candidate lies inside the
+verified ball and its norm distance is bounded by residual divided by curvature. -/
+theorem residual_below_threshold_localizes
+    (hμ : 0 < μ) {R : ℝ} (hlower : μ * min d ρ ≤ R) (hsmall : R < μ * ρ) :
+    d < ρ ∧ d ≤ R / μ := by
+  have hdρ : d < ρ := by
+    by_contra! h
+    rw [min_eq_right h] at hlower
+    linarith
+  constructor
+  · exact hdρ
+  · rw [min_eq_left hdρ.le] at hlower
+    exact (le_div_iff₀ hμ).mpr (by simpa [mul_comm] using hlower)
+
+/-- From a convex extended energy and a Hessian lower bound inside a verified ball,
+obtain an all-domain residual bound without assuming twice differentiability outside it. -/
+theorem convex_energy_residual_lower_bound (U : Set E) (Φ : E → ℝ)
+    (R : E → E) (H : E → E →L[ℝ] E) (x y : E) (hx : x ∈ U) (hy : y ∈ U)
+    (hρ : 0 ≤ ρ) (hΦ : ConvexOn ℝ U Φ)
+    (hG : ∀ z ∈ U, HasFDerivAt Φ (innerSL ℝ (R z)) z)
+    (hH : ∀ z ∈ U, ‖z - x‖ ≤ ρ → HasFDerivAt R (H z) z)
+    (hμ : ∀ z ∈ U, ‖z - x‖ ≤ ρ →
+      ∀ v : E, ‖v‖ = 1 → μ ≤ @inner ℝ E _ (H z v) v)
+    (hzero : R x = 0) :
+    μ * min ‖y - x‖ ρ ≤ ‖R y‖ := by
+  by_cases hxy : y = x
+  · subst y
+    simp [hρ]
+  let d : ℝ := ‖y - x‖
+  have hd : 0 < d := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
+  let v : E := d⁻¹ • (y - x)
+  have hv : ‖v‖ = 1 := by
+    dsimp [v]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hd)]
+    change d⁻¹ * d = 1
+    exact inv_mul_cancel₀ hd.ne'
+  let a : ℝ →ᵃ[ℝ] E := AffineMap.lineMap x (x + v)
+  have ha (t : ℝ) : a t = t • v + x := by
+    simp [a, AffineMap.lineMap_apply_module']
+  have haU : Icc 0 d ⊆ a ⁻¹' U := by
+    intro t ht
+    change a t ∈ U
+    have heq : a t = AffineMap.lineMap x y (t / d) := by
+      rw [ha, AffineMap.lineMap_apply_module']
+      dsimp [v]
+      rw [smul_smul, div_eq_mul_inv]
+    rw [heq, AffineMap.lineMap_apply_module]
+    refine hΦ.1 hx hy (sub_nonneg.mpr ((div_le_iff₀ hd).mpr ?_)) (div_nonneg ht.1 hd.le) ?_
+    · simpa using ht.2
+    · ring
+  have had : a d = y := by
+    rw [ha]
+    dsimp [v]
+    rw [smul_smul, mul_inv_cancel₀ hd.ne', one_smul, sub_add_cancel]
+  have ha₀ : a 0 = x := by simp [ha]
+  have hda (t : ℝ) : HasDerivAt a v t := by
+    have hp : HasDerivAt (fun s : ℝ => s • v + x) v t := by
+      simpa using ((hasDerivAt_id' t).smul_const v).add_const x
+    convert hp using 1
+    exact funext ha
+  let b := min d ρ
+  have hb : 0 ≤ b := le_min hd.le hρ
+  have hbd : b ≤ d := min_le_left ..
+  have hbρ : b ≤ ρ := min_le_right ..
+  have hlocal (t : ℝ) (ht : t ∈ Icc 0 b) : ‖a t - x‖ ≤ ρ := by
+    rw [ha, add_sub_cancel_right, norm_smul, hv, mul_one, Real.norm_eq_abs, abs_of_nonneg ht.1]
+    exact ht.2.trans hbρ
+  let f := Φ ∘ a
+  let g := fun t => @inner ℝ E _ (R (a t)) v
+  let k := fun t => @inner ℝ E _ (H (a t) v) v
+  have hcv : ConvexOn ℝ (Icc 0 d) f :=
+    (hΦ.comp_affineMap a).subset haU (convex_Icc 0 d)
+  have hg (t : ℝ) (ht : t ∈ Icc 0 (max d b)) : HasDerivAt f (g t) t := by
+    rw [max_eq_left hbd] at ht
+    exact (hG (a t) (haU ht)).comp_hasDerivAt t (hda t)
+  have hk (t : ℝ) (ht : t ∈ Icc 0 b) : HasDerivAt g (k t) t := by
+    have hRA := (hH (a t) (haU ⟨ht.1, ht.2.trans hbd⟩) (hlocal t ht)).comp_hasDerivAt t (hda t)
+    have hp := (innerSL ℝ v : E →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t hRA
+    convert hp using 1
+    · funext s
+      exact real_inner_comm _ _
+    · exact real_inner_comm _ _
+  have hkb (t : ℝ) (ht : t ∈ Icc 0 b) : μ ≤ k t :=
+    hμ (a t) (haU ⟨ht.1, ht.2.trans hbd⟩) (hlocal t ht) v hv
+  have hgz : g 0 = 0 := by simp [g, ha₀, hzero]
+  have hgn : g d = @inner ℝ E _ (R y) v := by simp [g, had]
+  have hr := ray_residual_norm_lower_bound hd.le hb v (R y) hv hcv hg hk hkb hgz hgn
+  rwa [min_eq_right hbd] at hr
+
+/-- The literal cosine-cube endpoints certify a lower and an upper sine bound.
+These square comparisons are exact and use no rounded roots. -/
+theorem full_turn_endpoint_square_margins :
+    (1 / 25 : ℝ)^2 <
+      (1000868606929 / 10^12 : ℝ)^2 - 1 ∧
+    (1825464148697 / 10^12 : ℝ)^2 - 1 < (31 / 20 : ℝ)^2 := by
+  constructor <;> norm_num
+
+/-- Sub-threshold residual certifies the concrete fixed-carrier length error
+once the derivative and Hessian data have supplied the all-domain lower bound. -/
+theorem full_turn_numerical_localization
+    {dist res : ℝ} (hres : 0 ≤ res)
+    (hlower : ((1 - 105 / 10^6) / 25) * min dist ((49761 / 10^17) / (31 / 20)) ≤ res)
+    (hsmall : res ≤ 1 / 10^14) :
+    dist < (49761 / 10^17) / (31 / 20) ∧ dist ≤ 26 * res := by
+  have hpos : (0 : ℝ) < (1 - 105 / 10^6) / 25 := by norm_num
+  have hthresh : (1 / 10^14 : ℝ) < ((1 - 105 / 10^6) / 25) * ((49761 / 10^17) / (31 / 20)) := by
+    norm_num
+  have hloc := residual_below_threshold_localizes hpos hlower (hsmall.trans_lt hthresh)
+  refine ⟨hloc.1, hloc.2.trans ?_⟩
+  have hn : (((1 - 105 / 10^6) / 25 : ℝ))⁻¹ ≤ 26 := by norm_num
+  calc
+    res / ((1 - 105 / 10^6) / 25) = (((1 - 105 / 10^6) / 25 : ℝ))⁻¹ * res := by ring
+    _ ≤ 26 * res := mul_le_mul_of_nonneg_right hn hres
+
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.ResidualLocalization
