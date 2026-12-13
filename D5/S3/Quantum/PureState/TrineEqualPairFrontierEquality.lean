@@ -27,84 +27,14 @@ local notation "Fits" => fun (ω : ℂ) (σ : Fin 3 ≃ Fin 3) (p q : ℝ) (S : 
 local notation "Feasible" => fun (ω : ℂ) (σ : Fin 3 ≃ Fin 3) (p : ℝ) =>
   Set.ofPred (fun q : ℝ => ∃ S, Fits ω σ p q S)
 
-private theorem upper_radius (p q : ℝ) (hq : 2 / 3 ≤ q) :
-    let b := min q (6 - 8 * q)
-    Real.sqrt (p * (q + b) / 2) + 2 * Real.sqrt ((1 - p) * (10 - 8 * q + b)) =
-      Real.sqrt (p * (6 - 7 * q) / 2) + 8 * Real.sqrt ((1 - p) * (1 - q)) := by
-  dsimp only
-  rw [min_eq_right (by linarith : 6 - 8 * q ≤ q),
-    show q + (6 - 8 * q) = 6 - 7 * q by ring,
-    show (1 - p) * (10 - 8 * q + (6 - 8 * q)) = 16 * ((1 - p) * (1 - q)) by ring,
-    Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 16),
-    show Real.sqrt 16 = 4 by
-      rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-  ring
-
-private theorem junction_radius (p : ℝ) (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
-    let c := Real.sqrt (p * (6 - 7 * (2 / 3)) / 2) +
-      8 * Real.sqrt ((1 - p) * (1 - 2 / 3))
-    (2 ≤ c ↔ p ≤ 338 / 363) ∧ (c = 2 ↔ p = 338 / 363) := by
-  let s := Real.sqrt (2 * p / 3)
-  let t := Real.sqrt ((1 - p) / 3)
-  have hs : s ^ 2 = 2 * p / 3 := Real.sq_sqrt (by positivity)
-  have ht : t ^ 2 = (1 - p) / 3 := Real.sq_sqrt (by positivity)
-  have hs₀ : 0 ≤ s := Real.sqrt_nonneg _
-  have hs₁ : s ≤ 1 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
-  have ht₀ : 0 ≤ t := Real.sqrt_nonneg _
-  have hc : 0 < 33 * (s + 2 / 3) := by positivity
-  have hf : (2 - s) ^ 2 - (8 * t) ^ 2 = (s - 26 / 33) * (33 * (s + 2 / 3)) := by
-    nlinarith only [hs, ht]
-  have hsrad : s ≤ 26 / 33 ↔ p ≤ 338 / 363 := by
-    rw [← sq_le_sq₀ hs₀ (by norm_num : (0 : ℝ) ≤ 26 / 33), hs]
-    constructor <;> intro h <;> linarith
-  have hsq := sq_le_sq₀ (by linarith : 0 ≤ 2 - s) (by linarith : 0 ≤ 8 * t)
-  have hle : 2 ≤ s + 8 * t ↔ p ≤ 338 / 363 := by
-    rw [← hsrad]
-    constructor
-    · intro h
-      have h' := hsq.mpr (by linarith only [h])
-      have hm : (s - 26 / 33) * (33 * (s + 2 / 3)) ≤ 0 := by linarith only [hf, h']
-      exact sub_nonpos.mp (nonpos_of_mul_nonpos_left hm hc)
-    · intro h
-      have hm := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hc.le
-      have h' := hsq.mp (by linarith only [hf, hm])
-      linarith only [h']
-  have heq : s + 8 * t = 2 ↔ p = 338 / 363 := by
-    constructor
-    · intro h
-      have hm : (s - 26 / 33) * (33 * (s + 2 / 3)) = 0 := by nlinarith only [hf, h]
-      have he := (mul_eq_zero.mp hm).resolve_right hc.ne'
-      nlinarith only [sub_eq_zero.mp he, hs]
-    · intro h
-      have he : s = 26 / 33 := by
-        apply (sq_eq_sq₀ hs₀ (by norm_num)).mp
-        rw [hs, h]
-        norm_num
-      have ht' : t = 5 / 33 := by
-        apply (sq_eq_sq₀ ht₀ (by norm_num)).mp
-        rw [ht, h]
-        norm_num
-      rw [he, ht']
-      norm_num
-  dsimp only
-  rw [show p * (6 - 7 * (2 / 3)) / 2 = 2 * p / 3 by ring,
-    show (1 - p) * (1 - 2 / 3) = (1 - p) / 3 by ring]
-  exact ⟨hle, heq⟩
-
 private theorem score_eq_of_greatest {ω : ℂ} (hw : IsPrimitiveRoot ω 3)
     {σ : Fin 3 ≃ Fin 3} {p q : ℝ} (hQ : IsGreatest (Feasible ω σ p) q)
-    (hq : q < 6 / 7) :
-    let b := min q (6 - 8 * q)
-    Real.sqrt (p * (q + b) / 2) + 2 * Real.sqrt ((1 - p) * (10 - 8 * q + b)) = 2 := by
-  let score : ℝ → ℝ := fun r =>
-    let b := min r (6 - 8 * r)
-    Real.sqrt (p * (r + b) / 2) + 2 * Real.sqrt ((1 - p) * (10 - 8 * r + b))
-  change score q = 2
+    (hq : q < 6 / 7) : score p q = 2 := by
   obtain ⟨hp, hp₁, hq₀, _, hscore⟩ := (equal_pair_success_feasible_iff ω hw σ p q).mp hQ.1
   refine le_antisymm (le_of_not_gt ?_) hscore
   intro h
-  have hcont : Continuous score := by dsimp [score]; fun_prop
-  have hopen : IsOpen {r : ℝ | 2 < score r} := isOpen_lt continuous_const hcont
+  have hcont : Continuous (score p) := by unfold score; fun_prop
+  have hopen : IsOpen {r : ℝ | 2 < score p r} := isOpen_lt continuous_const hcont
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hopen q h
   let r := q + min (ε / 2) ((6 / 7 - q) / 2)
   have hqr : q < r := by dsimp [r]; exact lt_add_of_pos_right _ (lt_min (by positivity) (by linarith))
@@ -116,7 +46,7 @@ private theorem score_eq_of_greatest {ω : ℂ} (hw : IsPrimitiveRoot ω 3)
     have := min_le_right (ε / 2) ((6 / 7 - q) / 2)
     dsimp [r]
     linarith
-  have hs : 2 < score r :=
+  have hs : 2 < score p r :=
     hball (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hqr.le)] using hdist)
   exact hqr.not_ge (hQ.2 ((equal_pair_success_feasible_iff ω hw σ p r).mpr
     ⟨hp, hp₁, hq₀.trans hqr.le, hr, hs.le⟩))
@@ -132,18 +62,9 @@ private theorem greatest_ranges {ω : ℂ} (hw : IsPrimitiveRoot ω 3)
   have he : Q = q := le_antisymm (hQ.2 hgreat.1) (hgreat.2 hQ.1)
   subst Q
   obtain ⟨_, _, _, hqmax, hs⟩ := (equal_pair_success_feasible_iff ω hw σ p q).mp hQ.1
-  dsimp only at hs
-  let upper : ℝ → ℝ := fun r =>
-    Real.sqrt (p * (6 - 7 * r) / 2) + 8 * Real.sqrt ((1 - p) * (1 - r))
-  have hanti : StrictAntiOn upper (Set.Icc (2 / 3) (6 / 7)) := by
-    intro x hx y hy hxy
-    dsimp [upper]
-    apply add_lt_add_of_le_of_lt
-    · exact Real.sqrt_le_sqrt (by gcongr)
-    · exact mul_lt_mul_of_pos_left
-        (Real.sqrt_lt_sqrt (mul_nonneg (by linarith) (by linarith [hy.2])) (by gcongr))
-        (by norm_num)
-  have hJ := junction_radius p hp.1 hp₁.le
+  change 2 ≤ score p q at hs
+  have hanti := upper_strictAnti hp.1 hp₁
+  have hJ := junction_threshold hp.1 hp₁.le
   by_cases hplateau : p ≤ 9 / 16
   · have hq : q = 6 / 7 := by simpa [hplateau] using hbranches
     rw [hq]
@@ -151,23 +72,15 @@ private theorem greatest_ranges {ω : ℂ} (hw : IsPrimitiveRoot ω 3)
   have hqstrict : q < 6 / 7 := by
     apply lt_of_le_of_ne hqmax
     intro h
-    subst q
-    rw [upper_radius p (6 / 7) (by norm_num)] at hs
-    rw [show (6 : ℝ) - 7 * (6 / 7) = 0 by norm_num] at hs
-    have hr : 1 / 4 ≤ Real.sqrt ((1 - p) * (1 - 6 / 7)) := by
-      simp at hs
-      linarith only [hs]
-    have := (Real.le_sqrt' (by norm_num : (0 : ℝ) < 1 / 4)).mp hr
-    exact hplateau (by linarith)
+    rw [h, score_upper p (by norm_num)] at hs
+    exact hplateau ((plateau_threshold p).mp hs)
   have hscore := score_eq_of_greatest hw hQ hqstrict
-  dsimp only at hscore
   have hj : (2 / 3 : ℝ) ∈ Set.Icc (2 / 3) (6 / 7) := ⟨le_rfl, by norm_num⟩
   refine ⟨by simp [hqstrict.ne, hplateau], ?_, ?_⟩
   · constructor
     · intro h
       have hl := hanti hj ⟨h.le, hqmax⟩ h
-      rw [upper_radius p q h.le] at hscore
-      change upper q = 2 at hscore
+      rw [score_upper p h.le] at hscore
       rw [hscore] at hl
       exact lt_of_le_of_ne (hJ.1.mp hl.le) (fun he => hl.ne' (hJ.2.mpr he))
     · intro h
@@ -175,17 +88,17 @@ private theorem greatest_ranges {ω : ℂ} (hw : IsPrimitiveRoot ω 3)
         simp only [ite_eq_right hplateau, ite_eq_left h.le] at hbranches
         exact hbranches.1
       exact lt_of_le_of_ne hm.1 (fun he => by
-        rw [← he, upper_radius p (2 / 3) le_rfl] at hscore
+        rw [← he, score_upper p le_rfl] at hscore
         exact h.ne (hJ.2.mp hscore))
   · constructor
     · intro he
-      rw [he, upper_radius p (2 / 3) le_rfl] at hscore
+      rw [he, score_upper p le_rfl] at hscore
       exact hJ.2.mp hscore
     · intro he
       have hm : q ∈ Set.Icc (2 / 3) (6 / 7) := by
         simp only [ite_eq_right hplateau, ite_eq_left he.le] at hbranches
         exact hbranches.1
-      rw [upper_radius p q hm.1] at hscore
+      rw [score_upper p hm.1] at hscore
       exact (hanti.injOn hm hj (hscore.trans (hJ.2.mpr he).symm))
 
 private theorem odd_form {A : Gram} (hA : A.PosSemidef)
@@ -236,8 +149,7 @@ private theorem curved_entries {X M : Gram} {p q : ℝ}
     (hp : 0 ≤ p) (hp₁ : p < 1) (hX : X.PosSemidef) (hM : M.PosSemidef)
     (h₀ : X 0 0 = ↑p) (h₁ : X 1 1 = ↑q) (h₂ : X 2 2 = ↑q)
     (hres : ∀ i j, M i j = if i = j then 8 - 8 * X i i else 2 + X i j)
-    (hs : let b := min q (6 - 8 * q)
-      Real.sqrt (p * (q + b) / 2) + 2 * Real.sqrt ((1 - p) * (10 - 8 * q + b)) = 2) :
+    (hs : score p q = 2) :
     let b := min q (6 - 8 * q)
     X 1 2 = ↑b ∧ X 0 1 = X 0 2 ∧ X 0 1 = ↑(-Real.sqrt (p * (q + b) / 2)) := by
   let b := min q (6 - 8 * q)

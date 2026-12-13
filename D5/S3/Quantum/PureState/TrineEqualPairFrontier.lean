@@ -244,14 +244,14 @@ theorem equal_pair_success_feasible_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
       (hdiag 1).trans hq₂, (hdiag 2).trans hq₃⟩
 
 
-private def score (p q : ℝ) : ℝ :=
+def score (p q : ℝ) : ℝ :=
   let b := min q (6 - 8 * q)
   Real.sqrt (p * (q + b) / 2) + 2 * Real.sqrt ((1 - p) * (10 - 8 * q + b))
 
-private def upperScore (p q : ℝ) : ℝ :=
+def upperScore (p q : ℝ) : ℝ :=
   Real.sqrt (p * (6 - 7 * q) / 2) + 8 * Real.sqrt ((1 - p) * (1 - q))
 
-private theorem score_upper (p : ℝ) {q : ℝ} (hq : 2 / 3 ≤ q) :
+theorem score_upper (p : ℝ) {q : ℝ} (hq : 2 / 3 ≤ q) :
     score p q = upperScore p q := by
   unfold score upperScore
   dsimp only
@@ -263,7 +263,7 @@ private theorem score_upper (p : ℝ) {q : ℝ} (hq : 2 / 3 ≤ q) :
       rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   ring
 
-private theorem upper_strictAnti {p : ℝ} (hp : 0 ≤ p) (hp₁ : p < 1) :
+theorem upper_strictAnti {p : ℝ} (hp : 0 ≤ p) (hp₁ : p < 1) :
     StrictAntiOn (upperScore p) (Set.Icc (2 / 3) (6 / 7)) := by
   intro q hq r hr hqr
   apply add_lt_add_of_le_of_lt
@@ -271,7 +271,7 @@ private theorem upper_strictAnti {p : ℝ} (hp : 0 ≤ p) (hp₁ : p < 1) :
   · apply mul_lt_mul_of_pos_left _ (by norm_num)
     exact Real.sqrt_lt_sqrt (mul_nonneg (by linarith) (by linarith [hr.2])) (by gcongr)
 
-private theorem plateau_threshold (p : ℝ) :
+theorem plateau_threshold (p : ℝ) :
     2 ≤ upperScore p (6 / 7) ↔ p ≤ 9 / 16 := by
   have h : upperScore p (6 / 7) = 8 * Real.sqrt ((1 - p) / 7) := by
     unfold upperScore
@@ -288,8 +288,9 @@ private theorem plateau_threshold (p : ℝ) :
     have hs := h'.mpr (by linarith)
     linarith only [hs]
 
-private theorem junction_threshold {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
-    2 ≤ upperScore p (2 / 3) ↔ p ≤ 338 / 363 := by
+theorem junction_threshold {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
+    (2 ≤ upperScore p (2 / 3) ↔ p ≤ 338 / 363) ∧
+      (upperScore p (2 / 3) = 2 ↔ p = 338 / 363) := by
   let s := Real.sqrt (2 * p / 3)
   let t := Real.sqrt ((1 - p) / 3)
   have hS : upperScore p (2 / 3) = s + 8 * t := by
@@ -302,22 +303,39 @@ private theorem junction_threshold {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
   have ht₀ : 0 ≤ t := Real.sqrt_nonneg _
   have ht₂ : t ^ 2 = (1 - p) / 3 := Real.sq_sqrt (by positivity)
   have hfactor : (2 - s) ^ 2 - (8 * t) ^ 2 =
-      33 * (s - 26 / 33) * (s + 2 / 3) := by nlinarith only [hs₂, ht₂]
+      (s - 26 / 33) * (33 * (s + 2 / 3)) := by nlinarith only [hs₂, ht₂]
   have hpcon : s ≤ 26 / 33 ↔ p ≤ 338 / 363 := by
     rw [sq_le_sq₀ hs₀ (by norm_num : (0 : ℝ) ≤ 26 / 33) |>.symm, hs₂]
     constructor <;> intro h <;> linarith
   rw [hS, ← hpcon]
-  have hsq := sq_le_sq₀ (by linarith : 0 ≤ 2 - s) (by positivity : 0 ≤ 8 * t)
+  have hleft : 0 ≤ 2 - s := by linarith
+  have hright : 0 ≤ 8 * t := mul_nonneg (by norm_num) ht₀
+  have hsq := sq_le_sq₀ hleft hright
   have hmul : 0 < 33 * (s + 2 / 3) := by positivity
-  constructor
-  · intro h
-    have hh := hsq.mpr (by linarith only [h])
-    have hx : (s - 26 / 33) * (33 * (s + 2 / 3)) ≤ 0 := by nlinarith only [hh, hfactor]
-    linarith only [(nonpos_of_mul_nonpos_left hx hmul)]
-  · intro h
-    have hx := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hmul.le
-    have hh := hsq.mp (by nlinarith only [hx, hfactor])
-    linarith only [hh]
+  refine ⟨?_, ?_⟩
+  · constructor
+    · intro h
+      have hh := hsq.mpr (by linarith only [h])
+      have hx : (s - 26 / 33) * (33 * (s + 2 / 3)) ≤ 0 := by linarith only [hh, hfactor]
+      exact sub_nonpos.mp (nonpos_of_mul_nonpos_left hx hmul)
+    · intro h
+      have hx := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hmul.le
+      have hh := hsq.mp (by linarith only [hx, hfactor])
+      linarith only [hh]
+  · have hs_eq : s = 26 / 33 ↔ p = 338 / 363 := by
+      rw [← sq_eq_sq₀ hs₀ (by norm_num : (0 : ℝ) ≤ 26 / 33), hs₂]
+      constructor <;> intro h <;> linarith
+    rw [← hs_eq]
+    constructor
+    · intro h
+      have hx : (s - 26 / 33) * (33 * (s + 2 / 3)) = 0 := by nlinarith only [h, hfactor]
+      exact sub_eq_zero.mp ((mul_eq_zero.mp hx).resolve_right hmul.ne')
+    · intro h
+      have hx : (2 - s) ^ 2 = (8 * t) ^ 2 := by
+        apply sub_eq_zero.mp
+        rw [hfactor, h, sub_self, zero_mul]
+      have hh := (sq_eq_sq₀ hleft hright).mp hx
+      linarith only [hh]
 
 private theorem lower_score_iff {p q : ℝ} (hp : 0 < p) (hp₁ : p ≤ 1)
     (hq : 0 ≤ q) (hq₁ : q ≤ 2 / 3) :
@@ -376,7 +394,7 @@ private theorem lower_maximum {p : ℝ} (hp : 338 / 363 < p) (hp₁ : p ≤ 14 /
   have hs : C * s = 2 * p + Real.sqrt D := by
     rw [mul_comm, div_mul_cancel₀ _ hC.ne']
   have hJ : ¬ 2 ≤ upperScore p (2 / 3) := fun h =>
-    hp.not_ge ((junction_threshold hp₀.le hp₁'.le).mp h)
+    hp.not_ge ((junction_threshold hp₀.le hp₁'.le).1.mp h)
   have hJ' : D < (C * Real.sqrt (p * (2 / 3)) - 2 * p) ^ 2 := by
     apply lt_of_not_ge
     intro h
@@ -473,7 +491,7 @@ theorem equal_pair_success_maximum_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
     obtain ⟨Q, hQ, hQeq⟩ := intermediate_value_Icc' hI hcontinuous.continuousOn
       (show (2 : ℝ) ∈ Set.Icc (upperScore p (6 / 7)) (upperScore p (2 / 3)) from
         ⟨(lt_of_not_ge (fun h => hplateau ((plateau_threshold p).mp h))).le,
-          (junction_threshold hp hp₁'.le).mpr hjunction⟩)
+          (junction_threshold hp hp₁'.le).1.mpr hjunction⟩)
     refine ⟨Q, ⟨⟨by linarith [hQ.1], hQ.2, ?_⟩, ?_⟩, hQ, hQeq, ?_⟩
     · rw [score_upper p hQ.1, hQeq]
     · intro q hq
