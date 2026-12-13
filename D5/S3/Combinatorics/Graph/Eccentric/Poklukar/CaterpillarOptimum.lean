@@ -92,14 +92,14 @@ private theorem depth_of_reflection (i : Fin m) :
   unfold rankedEcc at he
   exact_mod_cast (sub_right_inj.mp he)
 
-private def swaps (k : Fin m → ℕ) (i : Fin m) : Prop :=
+private abbrev swaps (k : Fin m → ℕ) (i : Fin m) : Prop :=
   (i < i.rev ∧ k i < k i.rev) ∨ (i.rev < i ∧ k i.rev < k i)
 
 private theorem swaps_rev (k : Fin m → ℕ) (i : Fin m) : swaps k i.rev ↔ swaps k i := by
   simp only [swaps, Fin.rev_rev, or_comm]
 
 private def orient (k : Fin m → ℕ) (i : Fin m) : Fin m :=
-  if (i < i.rev ∧ k i < k i.rev) ∨ (i.rev < i ∧ k i.rev < k i) then i.rev else i
+  if swaps k i then i.rev else i
 
 private theorem orient_apply (k : Fin m → ℕ) (i : Fin m) :
     orient k i = i ∨ orient k i = i.rev := by
@@ -176,38 +176,28 @@ private theorem canonical_orientation {k : Fin m → ℕ} (hcap : ∀ i, k i ≤
   rw [← hlsum]
   exact Poklukar.Allocation.eq_canonical_of_packed hlcap hpack
 
-private theorem canonical_eq_cap_of_lt {i : Fin m} (hc : 0 < c) (hi : i.val < K / c) :
-    canonical c K i = c := by
-  have hm := (Nat.le_div_iff_mul_le hc).mp (Nat.succ_le_of_lt hi)
-  rw [Nat.succ_mul, mul_comm i.val c] at hm
-  exact min_eq_left (by omega)
-
-private theorem canonical_eq_zero_of_gt {i : Fin m} (hc : 0 < c) (hi : K / c < i.val) :
-    canonical c K i = 0 := by
-  have hm := (Nat.div_lt_iff_lt_mul hc).mp hi
-  unfold canonical
-  rw [Nat.sub_eq_zero_of_le (by simpa only [mul_comm] using hm.le), Nat.min_zero]
-
 private theorem canonical_pair_depth (hc : 0 < c) {i j : Fin m}
     (he : rankDepth i = rankDepth j) (hne : canonical c K i ≠ canonical c K j) :
     rankDepth i = rankDepth (K / c) := by
   have hi : i ≠ j := fun h => hne (congrArg _ h)
   have hod : i.val ≠ j.val := fun h => hi (Fin.ext h)
   have hdepth : (i.val + 2) / 2 = (j.val + 2) / 2 := he
+  have hcount (t : Fin m) :
+      canonical c K t = if t.val < K / c then c else if t.val = K / c then K % c else 0 :=
+    count_at_rank hc t.val
   rcases lt_trichotomy i.val (K / c) with hlt | heq | hgt
   · have hj : j.val ≤ K / c := by omega
     by_cases hj' : j.val = K / c
     · simpa only [← hj'] using he
     have h' : j.val < K / c := lt_of_le_of_ne hj hj'
-    exact (hne ((canonical_eq_cap_of_lt hc hlt).trans
-      (canonical_eq_cap_of_lt hc h').symm)).elim
+    exact (hne (by rw [hcount i, hcount j, if_pos hlt, if_pos h'])).elim
   · exact congrArg rankDepth heq
   · have hj : K / c ≤ j.val := by omega
     by_cases hj' : j.val = K / c
     · simpa only [← hj'] using he
     have h' : K / c < j.val := lt_of_le_of_ne hj (Ne.symm hj')
-    exact (hne ((canonical_eq_zero_of_gt hc hgt).trans
-      (canonical_eq_zero_of_gt hc h').symm)).elim
+    exact (hne (by rw [hcount i, hcount j, if_neg (not_lt_of_ge hgt.le),
+      if_neg (not_lt_of_ge h'.le), if_neg hgt.ne', if_neg h'.ne'])).elim
 
 private theorem two_ranks_per_depth {x y z : Fin m} (hxy : rankDepth x = rankDepth y)
     (hxz : rankDepth x = rankDepth z) (hne : x ≠ y) : z = x ∨ z = y := by

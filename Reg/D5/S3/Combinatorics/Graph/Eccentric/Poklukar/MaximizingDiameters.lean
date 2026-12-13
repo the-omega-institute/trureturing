@@ -21,9 +21,11 @@ private abbrev scoreSignature : Signature where
   Anchor := Empty
   finiteAnchor := inferInstance
 
-private def actual : Realization scoreSignature :=
+local notation "scoreReadout" =>
   realize scoreSignature (fun _ ⟨n, Δ⟩ => fun d : ℤ => _root_.Poklukar.score n (Δ - 2 : ℕ) d)
-    (fun e => nomatch e)
+    (fun e => Empty.elim e)
+
+private def actual : Realization scoreSignature := scoreReadout
 
 private def perturbed (role : Bool) : Realization scoreSignature :=
   realize scoreSignature (fun side p d =>
@@ -90,8 +92,7 @@ def scoreRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   realization := .source arena ⟨scoreFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize scoreSignature
-    (fun _ ⟨n, Δ⟩ => fun d : ℤ => _root_.Poklukar.score n (Δ - 2 : ℕ) d) (fun e => nomatch e))
+  readout := some scoreReadout
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace SimpleGraph.TreeContact
 
 open D5.S3.Combinatorics.Graph.Distances.Transmission
-  (treePath treePath_isPath path_length_eq_dist)
+  (treePath treePath_isPath path_length_eq_dist edge_distance_of_notMem)
 
 variable {V : Type*} {G : SimpleGraph V} {a b : V}
 
@@ -147,5 +147,29 @@ theorem eccent_eq_max_edist_of_diametral [Finite V] (ht : G.IsTree)
         omega
       exact (show (G.dist v w : ℕ∞) ≤ G.dist v b by exact_mod_cast hle).trans (le_max_right ..)
   · exact max_le edist_le_eccent edist_le_eccent
+
+/-- The natural-valued eccentricity of a finite tree is the larger distance to
+the endpoints of a diametral path. -/
+theorem eccent_toNat_eq_max_dist_of_diametral [Finite V] (ht : G.IsTree)
+    (hab : G.dist a b = G.diam) (v : V) :
+    (G.eccent v).toNat = max (G.dist v a) (G.dist v b) := by
+  rw [eccent_eq_max_edist_of_diametral ht hab,
+    ← (ht.connected v a).coe_dist_eq_edist, ← (ht.connected v b).coe_dist_eq_edist]
+  rcases le_total (G.dist v a) (G.dist v b) with h | h
+  · rw [max_eq_right h, max_eq_right (ENat.natCast_le_natCast.mpr h), ENat.toNat_natCast]
+  · rw [max_eq_left h, max_eq_left (ENat.natCast_le_natCast.mpr h), ENat.toNat_natCast]
+
+/-- Every neighbor of a diametral path's starting vertex lies on the path. -/
+theorem mem_support_of_adj_diametral_start [Finite V] (ht : G.IsTree)
+    (p : G.Walk a b) (hp : p.IsPath) (hab : G.dist a b = G.diam)
+    {x : V} (hx : G.Adj a x) : x ∈ p.support := by
+  let : Nonempty V := ⟨a⟩
+  have he : treePath ht a b = p :=
+    (ht.existsUnique_path a b).unique (treePath_isPath ht a b) hp
+  by_contra h
+  have hd := edge_distance_of_notMem ht (x := b) hx (by simpa only [he] using h)
+  have hbound : G.dist x b ≤ G.diam :=
+    dist_le_diam (connected_iff_ediam_ne_top.mp ht.connected)
+  omega
 
 end SimpleGraph.TreeContact

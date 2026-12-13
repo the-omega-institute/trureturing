@@ -6,6 +6,7 @@
    utility: none
    digest: All rational score winners from rounded residue-class vertices. -/
 
+import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.LeafAllocation
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Rat.Floor
@@ -160,9 +161,6 @@ namespace Poklukar
 
 /-- The parity bit in Equation (7). -/
 def parity (d : ℤ) : ℚ := (d % 2 : ℤ)
-
-/-- The attachment coefficient in Proposition 5.1. -/
-def attachment (k : ℚ) : ℚ := k + 1 / (k + 2) - 1 / 2
 
 /-- Equation (8) with the Equation (7) path term substituted. At remainder zero
 the last term vanishes because `attachment 0 = 0`. -/

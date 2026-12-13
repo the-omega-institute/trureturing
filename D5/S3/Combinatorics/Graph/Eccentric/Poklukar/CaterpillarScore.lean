@@ -10,6 +10,7 @@ import D5.S3.Combinatorics.Graph.PrincipalSpecialization.BinghamCaterpillarPs3Fa
 import D5.S3.Combinatorics.Graph.Distances.GraphDistance
 import D5.S3.Combinatorics.Graph.Distances.TreeContact
 import D5.S3.Combinatorics.Graph.Distances.TreeGraft
+import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.LeafTransfer
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.ScoreSums
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Rat.Floor
@@ -246,20 +247,11 @@ private theorem dist_leaf_root (i j : Fin (D + 1)) (r : Fin (k i)) :
 
 def spineEcc (i : Fin (D + 1)) : ℕ := max i.val (D - i.val)
 
-private theorem eccent_toNat_of_diametral {V : Type*} [Finite V] {G : SimpleGraph V}
-    (ht : G.IsTree) {a b : V} (hd : G.dist a b = G.diam) (v : V) :
-    (G.eccent v).toNat = max (G.dist v a) (G.dist v b) := by
-  rw [TreeContact.eccent_eq_max_edist_of_diametral ht hd,
-    ← (ht.connected v a).coe_dist_eq_edist, ← (ht.connected v b).coe_dist_eq_edist]
-  rcases le_total (G.dist v a) (G.dist v b) with h | h
-  · rw [max_eq_right h, max_eq_right (by exact_mod_cast h), ENat.toNat_natCast]
-  · rw [max_eq_left h, max_eq_left (by exact_mod_cast h), ENat.toNat_natCast]
-
 private theorem eccent_toNat (hzero : k 0 = 0) (hlast : k (Fin.last D) = 0)
     (v : Vertex (parts k)) :
     ((Graph k).eccent v).toNat =
       max ((Graph k).dist v (root k 0)) ((Graph k).dist v (root k (Fin.last D))) := by
-  apply eccent_toNat_of_diametral (isTree k)
+  apply TreeContact.eccent_toNat_eq_max_dist_of_diametral (isTree k)
   rw [diameter k hzero hlast, spine_dist]
   simp [Nat.dist]
 
@@ -321,14 +313,14 @@ theorem path_degree_internal (i : Fin (D + 1)) (hleft : 0 < i.val)
 
 /-- The inverse connective eccentricity index over exact rationals. -/
 noncomputable def inverseIndex {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℚ :=
-  ∑ v, ((G.eccent v).toNat : ℚ) / (G.degree v : ℚ)
+  SimpleGraph.Poklukar.inverseIndexWithAdj G
 
 private theorem index_by_fiber (hzero : k 0 = 0) (hlast : k (Fin.last D) = 0) :
     inverseIndex (Graph k) =
       ∑ i : Fin (D + 1),
         ((spineEcc i : ℚ) / (((pathGraph (D + 1)).degree i + k i : ℕ) : ℚ) +
           (k i : ℚ) * ((spineEcc i : ℚ) + 1)) := by
-  unfold inverseIndex
+  unfold inverseIndex SimpleGraph.Poklukar.inverseIndexWithAdj SimpleGraph.Poklukar.eccentricity
   rw [sum_fibers]
   apply Finset.sum_congr rfl
   intro i _
@@ -446,13 +438,13 @@ private theorem path_eccent (i : Fin (D + 1)) :
   have hge : (pathGraph (D + 1)).dist 0 (Fin.last D) ≤ (pathGraph (D + 1)).diam :=
     dist_le_diam (connected_iff_ediam_ne_top.mp (connected_pathGraph_add_one D))
   have hdiam : (pathGraph (D + 1)).dist 0 (Fin.last D) = (pathGraph (D + 1)).diam := by omega
-  rw [eccent_toNat_of_diametral (isTree_pathGraph_add_one D) hdiam, dist_formula, dist_formula]
+  rw [TreeContact.eccent_toNat_eq_max_dist_of_diametral (isTree_pathGraph_add_one D) hdiam, dist_formula, dist_formula]
   simp [spineEcc, Nat.dist_zero_right, Nat.dist_eq_sub_of_le (Nat.le_of_lt_succ i.isLt)]
 
 /-- Equation (7) for the actual path graph. -/
 private theorem inverseIndex_path (m : ℕ) :
     inverseIndex (pathGraph (m + 2)) = pathValue (m + 1) := by
-  unfold inverseIndex
+  unfold inverseIndex SimpleGraph.Poklukar.inverseIndexWithAdj SimpleGraph.Poklukar.eccentricity
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc]
   have hi (i : Fin m) : (pathGraph (m + 2)).degree i.castSucc.succ = 2 :=
     path_degree_internal _ (by simp) (by simp)
@@ -514,31 +506,48 @@ private theorem degree_internal (counts : Fin m → ℕ) (i : Fin m) :
     (Graph (extend counts)).degree (root (extend counts) (internal i)) = 2 + counts i := by
   rw [degree_root, extend_internal, path_degree_internal _ (by simp [internal]) (by simp [internal])]
 
-private theorem maxDegree_extend (counts : Fin m → ℕ) {c : ℕ}
-    (hcap : ∀ i, counts i ≤ c) (hfull : ∃ i, counts i = c) :
-    (Graph (extend counts)).maxDegree = c + 2 := by
-  obtain ⟨i, hi⟩ := hfull
-  apply le_antisymm
-  · apply maxDegree_le_of_forall_degree_le
-    rintro ⟨j, r⟩
+/-- A caterpillar with empty endpoint fibers has maximum degree `c + 2`
+exactly when its internal leaf counts are bounded by `c` and attain it. -/
+theorem maxDegree_extend_iff (counts : Fin m → ℕ) {c : ℕ} :
+    (Graph (extend counts)).maxDegree = c + 2 ↔
+      (∀ i, counts i ≤ c) ∧ ∃ i, counts i = c := by
+  have degree_cases (v : Vertex (parts (extend counts))) :
+      (Graph (extend counts)).degree v = 1 ∨
+        ∃ i, (Graph (extend counts)).degree v = 2 + counts i := by
+    obtain ⟨j, r⟩ := v
     refine Fin.cases ?_ (fun t => ?_) r
-    · change (Graph (extend counts)).degree (root (extend counts) j) ≤ c + 2
-      refine Fin.cases ?_ (Fin.lastCases ?_ (fun s => ?_)) j
-      · rw [degree_root, extend_zero, path_degree_zero (Nat.succ_pos m)]
-        omega
-      · change (Graph (extend counts)).degree (root (extend counts) (Fin.last (m + 1))) ≤ c + 2
-        rw [degree_root, extend_last, path_degree_last (Nat.succ_pos m)]
-        omega
-      · change (Graph (extend counts)).degree (root (extend counts) (internal s)) ≤ c + 2
-        rw [degree_internal]
-        have hs := hcap s
-        omega
-    · change (Graph (extend counts)).degree (leaf (extend counts) j t) ≤ c + 2
-      rw [degree_leaf]
+    · change (Graph (extend counts)).degree (root (extend counts) j) = 1 ∨ _
+      refine Fin.cases ?_ (Fin.lastCases ?_ (fun i => ?_)) j
+      · left
+        rw [degree_root, extend_zero, path_degree_zero (Nat.succ_pos m), Nat.add_zero]
+      · left
+        change (Graph (extend counts)).degree (root (extend counts) (Fin.last (m + 1))) = 1
+        rw [degree_root, extend_last, path_degree_last (Nat.succ_pos m), Nat.add_zero]
+      · exact Or.inr ⟨i, degree_internal counts i⟩
+    · exact Or.inl (degree_leaf _ j t)
+  constructor
+  · intro hd
+    refine ⟨fun i => ?_, ?_⟩
+    · have hi := (Graph (extend counts)).degree_le_maxDegree (root (extend counts) (internal i))
+      rw [degree_internal, hd] at hi
       omega
-  · have hd := (Graph (extend counts)).degree_le_maxDegree (root (extend counts) (internal i))
-    rw [degree_internal, hi] at hd
-    omega
+    · let : Nonempty (Vertex (parts (extend counts))) := ⟨root (extend counts) 0⟩
+      obtain ⟨v, hv⟩ := (Graph (extend counts)).exists_maximal_degree_vertex
+      rw [hd] at hv
+      rcases degree_cases v with h | ⟨i, hi⟩
+      · omega
+      · exact ⟨i, by omega⟩
+  · rintro ⟨hcap, i, hi⟩
+    apply le_antisymm
+    · apply maxDegree_le_of_forall_degree_le
+      intro v
+      rcases degree_cases v with h | ⟨j, hj⟩
+      · omega
+      · have := hcap j
+        omega
+    · have h := (Graph (extend counts)).degree_le_maxDegree (root (extend counts) (internal i))
+      rw [degree_internal, hi] at h
+      omega
 
 /-- The capacity constraints realize a tree of the prescribed order, exact maximum degree
 and diameter. The diameter is m + 1, so the order is m + 2 + K. -/
@@ -554,8 +563,8 @@ private theorem canonical_realization {m c K : ℕ} (hc : 0 < c) (hfull : c ≤ 
     omega
   obtain ⟨t, ht⟩ := Poklukar.Allocation.canonical_attains_cap (m := m) hm hfull
   exact ⟨isTree _, card_canonicalGraph hK,
-    maxDegree_extend _ (fun i => Poklukar.Allocation.canonical_le_cap c K _)
-      ⟨alternatingOrder m t, by simpa [canonicalCounts] using ht⟩,
+    (maxDegree_extend_iff _).mpr ⟨fun i => Poklukar.Allocation.canonical_le_cap c K _,
+      ⟨alternatingOrder m t, by simpa [canonicalCounts] using ht⟩⟩,
     diameter _ (extend_zero _) (extend_last _)⟩
 
 /-- Clearing the ceiling in (4) gives the left inequality, with diameter m + 1

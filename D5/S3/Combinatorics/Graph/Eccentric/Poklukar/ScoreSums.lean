@@ -14,7 +14,7 @@ open scoped BigOperators
 
 namespace Poklukar.Caterpillar
 
-open Poklukar.Allocation (canonical contribution score)
+open Poklukar.Allocation (canonical contribution count_at_rank score)
 
 /-- Half the one-based rank, rounded up, at zero-based rank t. -/
 def rankDepth (t : ℕ) : ℕ := (t + 2) / 2
@@ -89,33 +89,14 @@ theorem pathValue_eq_rankedSum {D : ℕ} (hD : 0 < D) :
     ring
 
 /-- The affine coefficient A(k) in Proposition 5.1. -/
-def attachmentCoeff (k : ℕ) : ℚ := (k : ℚ) + 1 / ((k : ℚ) + 2) - 1 / 2
+def attachmentCoeff (k : ℕ) : ℚ := Poklukar.attachment k
 
-@[simp] private theorem attachmentCoeff_zero : attachmentCoeff 0 = 0 := by norm_num [attachmentCoeff]
+@[simp] private theorem attachmentCoeff_zero : attachmentCoeff 0 = 0 := by norm_num [attachmentCoeff, Poklukar.attachment]
 
 private theorem contribution_split (e : ℚ) (k : ℕ) :
     contribution e k = e / 2 + attachmentCoeff k * e + k := by
-  unfold contribution attachmentCoeff
+  unfold contribution attachmentCoeff Poklukar.attachment
   ring
-
-private theorem count_at_rank {c K : ℕ} (hc : 0 < c) (i : ℕ) :
-    min c (K - c * i) =
-      if i < K / c then c else if i = K / c then K % c else 0 := by
-  have hmod := Nat.mod_lt K hc
-  have hsum := Nat.mod_add_div K c
-  by_cases hi : i < K / c
-  · rw [ite_eq_left hi, min_eq_left]
-    have hm := Nat.mul_le_mul_left c (show i + 1 ≤ K / c by omega)
-    rw [Nat.mul_succ] at hm
-    omega
-  · rw [ite_eq_right hi]
-    by_cases he : i = K / c
-    · rw [ite_eq_left he, he]
-      have hs : K - c * (K / c) = K % c := by omega
-      rw [hs, min_eq_right hmod.le]
-    · have hm := Nat.mul_le_mul_left c (show K / c + 1 ≤ i by omega)
-      rw [Nat.mul_succ] at hm
-      rw [ite_eq_right he, show K - c * i = 0 by omega, min_zero]
 
 private theorem weighted_rank_sum {D c K m : ℕ} (hc : 0 < c) (hK : K ≤ m * c) :
     (∑ i : Fin m, attachmentCoeff (canonical c K i) * rankedEcc D i) =

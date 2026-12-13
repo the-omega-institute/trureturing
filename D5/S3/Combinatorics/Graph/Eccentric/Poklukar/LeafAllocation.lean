@@ -26,6 +26,9 @@ The two fixed endpoint contributions can be added to both sides of the allocatio
 
 open scoped BigOperators
 
+/-- The attachment coefficient in Proposition 5.1. -/
+def Poklukar.attachment (k : ℚ) : ℚ := k + 1 / (k + 2) - 1 / 2
+
 namespace Poklukar.Allocation
 
 /-- An internal root and its attached leaves contribute this rational score. -/
@@ -121,6 +124,27 @@ def RespectsEccentricity (e : Fin m → ℚ) (k : Fin m → ℕ) : Prop :=
 /-- Fill each root to capacity before proceeding to the next in eccentricity order. -/
 def canonical (c K : ℕ) (i : Fin m) : ℕ :=
   min c (K - c * i.val)
+
+/-- A greedy allocation fills the ranks before the quotient, assigns the
+remainder to that rank and leaves all later ranks empty. -/
+theorem count_at_rank {c K : ℕ} (hc : 0 < c) (i : ℕ) :
+    min c (K - c * i) =
+      if i < K / c then c else if i = K / c then K % c else 0 := by
+  have hmod := Nat.mod_lt K hc
+  have hsum := Nat.mod_add_div K c
+  by_cases hi : i < K / c
+  · rw [ite_eq_left hi, min_eq_left]
+    have hm := Nat.mul_le_mul_left c (show i + 1 ≤ K / c by omega)
+    rw [Nat.mul_succ] at hm
+    omega
+  · rw [ite_eq_right hi]
+    by_cases he : i = K / c
+    · rw [ite_eq_left he, he]
+      have hs : K - c * (K / c) = K % c := by omega
+      rw [hs, min_eq_right hmod.le]
+    · have hm := Nat.mul_le_mul_left c (show K / c + 1 ≤ i by omega)
+      rw [Nat.mul_succ] at hm
+      rw [ite_eq_right he, show K - c * i = 0 by omega, min_zero]
 
 theorem canonical_le_cap (c K : ℕ) (i : Fin m) : canonical c K i ≤ c :=
   min_le_left _ _

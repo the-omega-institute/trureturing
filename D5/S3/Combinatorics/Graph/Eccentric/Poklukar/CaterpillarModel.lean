@@ -44,7 +44,7 @@ theorem inverseIndex_eq_canonicalScore [Fintype V] (G : SimpleGraph V)
 open scoped Classical in
 theorem inverseIndex_iso [Fintype V] [Fintype W] (f : G ≃g H) :
     SimpleGraph.Poklukar.inverseIndex G = SimpleGraph.Poklukar.inverseIndex H := by
-  unfold SimpleGraph.Poklukar.inverseIndex SimpleGraph.Poklukar.inverseContribution
+  unfold SimpleGraph.Poklukar.inverseIndex SimpleGraph.Poklukar.inverseIndexWithAdj
     SimpleGraph.Poklukar.eccentricity
   apply Finset.sum_equiv f.toEquiv (by simp)
   intro x _
@@ -185,8 +185,6 @@ set_option autoImplicit false
 
 open SimpleGraph
 open Poklukar.Caterpillar
-open D5.S3.Combinatorics.Graph.Distances.Transmission
-  (treePath treePath_isPath edge_distance_of_notMem)
 
 namespace Poklukar.Classification
 
@@ -195,9 +193,6 @@ universe u
 section Parameters
 
 variable {m c : ℕ}
-
-private theorem path_degree_internal (i : Fin m) : (pathGraph (m + 2)).degree (internal i) = 2 :=
-  Caterpillar.path_degree_internal (internal i) (Nat.succ_pos _) (Nat.succ_lt_succ i.isLt)
 
 private theorem extend_eq_of_endpoints (k : Fin (m + 2) → ℕ) (h0 : k 0 = 0)
     (hl : k (Fin.last (m + 1)) = 0) : extend (k ∘ internal) = k := by
@@ -210,45 +205,6 @@ private theorem extend_eq_of_endpoints (k : Fin (m + 2) → ℕ) (h0 : k 0 = 0)
     · have hi : s.castSucc.succ = internal s := Fin.ext rfl
       rw [hi, extend_internal, Function.comp_apply]
 
-private theorem maxDegree_counts {k : Fin m → ℕ} (hd : (Graph (extend k)).maxDegree = c + 2) :
-    (∀ i, k i ≤ c) ∧ ∃ i, k i = c := by
-  have degInternal (i : Fin m) :
-      (Graph (extend k)).degree (root (extend k) (internal i)) = 2 + k i := by
-    rw [degree_root, path_degree_internal, extend_internal]
-  have hcap (i) : k i ≤ c := by
-    have h := (Graph (extend k)).degree_le_maxDegree (root (extend k) (internal i))
-    rw [degInternal, hd] at h
-    omega
-  refine ⟨hcap, ?_⟩
-  let : Nonempty (Trureturing.OpenProblems.BinghamCaterpillarPs3Family.Vertex (parts (extend k))) :=
-    ⟨root (extend k) 0⟩
-  obtain ⟨v, hv⟩ := (Graph (extend k)).exists_maximal_degree_vertex
-  rw [hd] at hv
-  obtain ⟨i, j⟩ := v
-  refine Fin.cases (motive := fun j : Fin (extend k i + 1) =>
-    c + 2 = (Graph (extend k)).degree ⟨i, j⟩ → ∃ i, k i = c) ?_ ?_ j hv
-  · change _ = (Graph (extend k)).degree (root (extend k) i) → _
-    refine Fin.cases (motive := fun i : Fin (m + 2) =>
-      c + 2 = (Graph (extend k)).degree (root (extend k) i) → ∃ i, k i = c) ?_ (fun t => ?_) i
-    · rw [degree_root, extend_zero, Nat.add_zero]
-      change c + 2 = (pathGraph (m + 2)).degree 0 → _
-      have h : (pathGraph (m + 2)).degree 0 ≤ 1 := (path_degree_zero (Nat.succ_pos m)).le
-      omega
-    · refine Fin.lastCases ?_ (fun s => ?_) t
-      · have hlast : (Fin.last m).succ = Fin.last (m + 1) := Fin.ext rfl
-        rw [hlast, degree_root, extend_last, Nat.add_zero]
-        change c + 2 = (pathGraph (m + 2)).degree (Fin.last (m + 1)) → _
-        have h : (pathGraph (m + 2)).degree (Fin.last (m + 1)) ≤ 1 :=
-          (path_degree_last (Nat.succ_pos m)).le
-        omega
-      · have hi : s.castSucc.succ = internal s := Fin.ext rfl
-        rw [hi, degInternal]
-        exact fun h => ⟨s, by omega⟩
-  · intro l h
-    change c + 2 = (Graph (extend k)).degree (leaf (extend k) i l) at h
-    rw [degree_leaf] at h
-    omega
-
 end Parameters
 
 section Tree
@@ -256,25 +212,13 @@ section Tree
 variable {V : Type u} [Fintype V] {T : SimpleGraph V}
 
 open scoped Classical in
-private theorem no_off_path_adj_start {a b x : V} (hT : T.IsTree)
-    (p : T.Walk a b) (hp : p.IsPath) (hab : T.dist a b = T.diam)
-    (hx : x ∉ p.support) (h : T.Adj a x) : False := by
-  let : Nonempty V := ⟨a⟩
-  have he : treePath hT a b = p :=
-    (hT.existsUnique_path a b).unique (treePath_isPath hT a b) hp
-  have hdist := edge_distance_of_notMem hT (x := b) h (by simpa only [he] using hx)
-  have hbound : T.dist x b ≤ T.diam :=
-    dist_le_diam (connected_iff_ediam_ne_top.mp hT.connected)
-  omega
-
-open scoped Classical in
 private theorem attachmentCounts_eq_zero_of_start {a b : V} {D : ℕ}
     (hT : T.IsTree) (p : T.Walk a b) (hp : p.IsPath) (hab : T.dist a b = T.diam)
     (P : Fin (D + 1) → V) (hs : ∀ x ∈ p.support, x ∈ Set.range P)
     (i : Fin (D + 1)) (hi : P i = a) : attachmentCounts T P i = 0 := by
   let : IsEmpty (LeafFiber T P i) := ⟨fun x =>
-    no_off_path_adj_start hT p hp hab (fun hx => x.property.1 (hs x hx))
-      (hi ▸ x.property.2.symm)⟩
+    x.property.1 (hs x (TreeContact.mem_support_of_adj_diametral_start hT p hp hab
+      (hi ▸ x.property.2.symm)))⟩
   exact Fintype.card_of_isEmpty
 
 open scoped Classical in
@@ -329,7 +273,7 @@ theorem exists_caterpillar_model {a b : V} {n c : ℕ} (hT : T.IsTree)
   have hk : extend l = k := extend_eq_of_endpoints k h0 hl
   have e' : Graph (extend l) ≃g T := hk ▸ e
   have hd : (Graph (extend l)).maxDegree = c + 2 := e'.maxDegree_eq.trans hc
-  obtain ⟨hcap, hfull⟩ := maxDegree_counts hd
+  obtain ⟨hcap, hfull⟩ := (maxDegree_extend_iff _).mp hd
   have hcard := (Fintype.card_congr e'.toEquiv).trans hn
   rw [card_vertices, Caterpillar.sum_extend] at hcard
   exact ⟨m, l, hm, ⟨e'⟩, hcap, hfull, by omega⟩

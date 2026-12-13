@@ -117,15 +117,6 @@ private theorem eccentricity_le_diam [Finite V] (hT : T.Connected) (v : V) :
   let : Nonempty V := hT.nonempty
   exact ENat.toNat_le_toNat eccent_le_ediam (connected_iff_ediam_ne_top.mp hT)
 
-private theorem eccentricity_eq_max_dist [Finite V] (hT : T.IsTree) {a b : V}
-    (hab : T.dist a b = T.diam) (v : V) :
-    eccentricity T v = max (T.dist v a) (T.dist v b) := by
-  rw [eccentricity, TreeContact.eccent_eq_max_edist_of_diametral hT hab,
-    ← (hT.connected v a).coe_dist_eq_edist, ← (hT.connected v b).coe_dist_eq_edist]
-  rcases le_total (T.dist v a) (T.dist v b) with h | h
-  · rw [max_eq_right h, max_eq_right (ENat.natCast_le_natCast.mpr h), ENat.toNat_natCast]
-  · rw [max_eq_left h, max_eq_left (ENat.natCast_le_natCast.mpr h), ENat.toNat_natCast]
-
 private theorem dist_of_leaf (hT : T.Connected) {z x v : V}
     (hz : ∀ w, T.Adj z w ↔ w = x) (hv : v ≠ z) :
     T.dist z v = 1 + T.dist x v := by
@@ -149,7 +140,7 @@ private theorem IsLeafTransfer.eccentricity_bounds [Finite V] {L : Finset V} {a 
       ∀ z ∈ L, H.dist z b = T.diam + 1 ∧ eccentricity H z = T.diam + 1 := by
   constructor
   · intro v hv
-    rw [eccentricity_eq_max_dist hT hab, ← h.dist_surviving hv ha, ← h.dist_surviving hv hb]
+    rw [eccentricity, TreeContact.eccent_toNat_eq_max_dist_of_diametral hT hab, ← h.dist_surviving hv ha, ← h.dist_surviving hv hb]
     exact max_le (dist_le_eccentricity_of_connected h.isTree.connected v a)
       (dist_le_eccentricity_of_connected h.isTree.connected v b)
   · intro z hz
@@ -229,9 +220,14 @@ private theorem IsLeafTransfer.degrees [Fintype V] {L : Finset V} {x a p : V}
 noncomputable def inverseContribution [Fintype V] (T : SimpleGraph V) (v : V) : ℚ :=
   (eccentricity T v : ℚ) / (T.degree v : ℚ)
 
+/-- The inverse connective eccentricity index with a given adjacency decider. -/
+noncomputable def inverseIndexWithAdj [Fintype V] (T : SimpleGraph V)
+    [DecidableRel T.Adj] : ℚ :=
+  ∑ v, (eccentricity T v : ℚ) / (T.degree v : ℚ)
+
 /-- The rational inverse connective eccentricity index on a finite carrier. -/
 noncomputable def inverseIndex [Fintype V] (T : SimpleGraph V) : ℚ :=
-  ∑ v, inverseContribution T v
+  inverseIndexWithAdj T
 
 /-- Transfer all pendant neighbors of `x` other than its retained neighbor `p`
 to a diametral endpoint. This preserves the maximum degree exactly and gives
@@ -254,7 +250,8 @@ private theorem exists_leaf_transfer_with_gain [Fintype V] {x a b p : V} (hT : T
   have hOldL (z : V) (hz : z ∈ L) : eccentricity T z = eccentricity T x + 1 := by
     have haz : a ≠ z := fun he => ha (he.symm ▸ hz)
     have hbz : b ≠ z := fun he => hb (he.symm ▸ hz)
-    rw [eccentricity_eq_max_dist hT hab z, eccentricity_eq_max_dist hT hab x,
+    rw [eccentricity, eccentricity, TreeContact.eccent_toNat_eq_max_dist_of_diametral hT hab z,
+      TreeContact.eccent_toNat_eq_max_dist_of_diametral hT hab x,
       dist_of_leaf hT.connected (hL z hz) haz, dist_of_leaf hT.connected (hL z hz) hbz]
     omega
   have hs := Finset.card_pos.mpr hNonempty
@@ -320,7 +317,7 @@ private theorem exists_leaf_transfer_with_gain [Fintype V] {x a b p : V} (hT : T
       inverseIndex J = inverseContribution J x + inverseContribution J a +
         (∑ v ∈ L, inverseContribution J v) +
         (∑ v ∈ Finset.univ \ changed, inverseContribution J v) := by
-    unfold inverseIndex
+    change (∑ v, inverseContribution J v) = _
     rw [← Finset.sum_sdiff (Finset.subset_univ changed)]
     simp only [changed, Finset.sum_insert hxchanged, Finset.sum_insert ha]
     ring
@@ -342,12 +339,8 @@ private theorem degree_one_of_diametral_end [Fintype V] {a b : V} (hT : T.IsTree
   intro v
   refine ⟨?_, fun he => he.symm ▸ hAdj⟩
   intro hv
-  by_cases hvq : v ∈ q.support
-  · exact hT.isAcyclic.eq_snd_of_adj_start hq hv hvq
-  · have hDist := edge_distance_of_notMem hT hv hvq
-    have hBound : T.dist v b ≤ T.diam :=
-      dist_le_diam (connected_iff_ediam_ne_top.mp hT.connected)
-    omega
+  exact hT.isAcyclic.eq_snd_of_adj_start hq hv
+    (TreeContact.mem_support_of_adj_diametral_start hT q hq hab hv)
 
 /-- A nonleaf outside any diametral path gives a strict improvement on the same
 vertex carrier, at exactly the same maximum degree. -/

@@ -51,3 +51,4 @@ Let n, c and d be integers with c at least two. MaximizesScore means d is feasib
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/DiameterCandidates.maximizesScore_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/DiameterCandidates.residue_argmax_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/DiameterCandidates.score_on_residue`
+- Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/LeafAllocation](LeafAllocation.md)

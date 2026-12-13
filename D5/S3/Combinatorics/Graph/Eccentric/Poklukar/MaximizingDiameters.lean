@@ -21,22 +21,6 @@ namespace Poklukar.Classification
 
 open Poklukar.Caterpillar
 
-private theorem floor_nat_div (a b : ℕ) (hb : 0 < b) :
-    ⌊(a : ℚ) / (b : ℚ)⌋ = (a / b : ℕ) := by
-  have hb' : (0 : ℚ) < b := by exact_mod_cast hb
-  apply Int.floor_eq_iff.mpr
-  push_cast
-  constructor
-  · rw [le_div_iff₀ hb']
-    exact_mod_cast Nat.div_mul_le_self a b
-  · rw [div_lt_iff₀ hb', add_mul]
-    simp only [one_mul]
-    exact_mod_cast (show a < a / b * b + b by
-      have := Nat.mod_add_div a b
-      have := Nat.mod_lt a hb
-      rw [mul_comm]
-      omega)
-
 private theorem ceil_half_succ (q : ℕ) :
     ⌈((q : ℚ) + 1) / 2⌉ = ((q + 2) / 2 : ℕ) := by
   apply Int.ceil_eq_iff.mpr
@@ -80,8 +64,9 @@ private theorem publishedScore_eq_arithmetic {n c D : ℕ} (hn : c + 3 ≤ n)
     rw [Int.ofNat_sub hsub₂, Int.ofNat_sub hsub₁]
     omega
   have hf : ⌊((q : ℚ) + 1) ^ 2 / 4⌋ = (((q + 1) ^ 2 / 4 : ℕ) : ℤ) := by
-    have h := floor_nat_div ((q + 1) ^ 2) 4 (by decide)
-    push_cast at h
+    have h := (Rat.floor_natCast_div_natCast ((q + 1) ^ 2) 4).trans
+      (Int.natCast_ediv ((q + 1) ^ 2) 4).symm
+    rw [Nat.cast_pow, Nat.cast_add, Nat.cast_one] at h
     exact h
   unfold publishedScore Poklukar.score
   dsimp only
@@ -91,7 +76,7 @@ private theorem publishedScore_eq_arithmetic {n c D : ℕ} (hn : c + 3 ≤ n)
     Poklukar.attachment c * ((q : ℚ) * D - (⌊((q : ℚ) + 1)^2 / 4⌋ : ℤ)) +
     Poklukar.attachment r * (D - (⌈((q : ℚ) + 1) / 2⌉ : ℤ))
   rw [hf, ceil_half_succ]
-  unfold Poklukar.parity Poklukar.attachment attachmentCoeff rankedEcc rankDepth
+  unfold Poklukar.parity attachmentCoeff rankedEcc rankDepth
   have hpar : (D : ℤ) % 2 = ((D % 2 : ℕ) : ℤ) := (Int.natCast_emod D 2).symm
   rw [hpar]
   have hKR : (K : ℚ) = (n : ℚ) - D - 1 := by
