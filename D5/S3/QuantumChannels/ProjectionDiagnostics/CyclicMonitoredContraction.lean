@@ -170,6 +170,7 @@ def orbitHead (U : E ≃ₗᵢ[ℂ] E) (v : E) (m : ℕ) : Submodule ℂ E :=
 def survivingSpace (U : E ≃ₗᵢ[ℂ] E) (v : E) (m : ℕ) : Submodule ℂ E :=
   (orbitHead U v m)ᗮ ⊓ cyclicSpace U v
 
+omit [FiniteDimensional ℂ E] in
 /-- The cyclic space is contained in every invariant subspace containing the preparation. -/
 theorem cyclicSpace_le_of_invariant (U : E ≃ₗᵢ[ℂ] E) (v : E)
     (K : Submodule ℂ E) (hv : v ∈ K) (hU : Set.MapsTo U K K) : cyclicSpace U v ≤ K := by
@@ -311,6 +312,7 @@ theorem orbit_head_geometry (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : ‖v‖ = 1)
     exact (not_lt_of_ge hle) hd
   exact ⟨enorm, eorth, hFC, hFd, Tapply, Tvorth, hmw, hwL, hwnz⟩
 
+omit [FiniteDimensional ℂ E] in
 /-- A surviving vector stays orthogonal to every shifted orbit vector after the next unitary step. -/
 theorem shift_inner_eq_zero (U : E ≃ₗᵢ[ℂ] E) (v : E) (m : ℕ)
     {x : E} (hx : x ∈ survivingSpace U v m) {j : ℕ} (hj : j < m) (hj0 : j ≠ 0) :

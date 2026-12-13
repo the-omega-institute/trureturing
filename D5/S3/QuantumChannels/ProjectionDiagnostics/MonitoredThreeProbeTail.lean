@@ -3,13 +3,14 @@
    mirror-B: D5/B/S3/QuantumChannels/ProjectionDiagnostics/MonitoredThreeProbeTail
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
-   utility: none
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/QuantumChannels/ProjectionDiagnostics/MonitoredThreeProbeTail.two_probes_determine_claim; result=D5/S3/QuantumChannels/ProjectionDiagnostics/MonitoredThreeProbeTail.two_probes_insufficient; claim=D5/S3/QuantumChannels/ProjectionDiagnostics/MonitoredThreeProbeTail.two_probes_determine_claim
    digest: Three probabilities identify delayed monitored return with a two-dimensional surviving space. -/
 
 /-
-proof_shape: three_probes_determine: content.
+proof_shape: three_probes_determine and two_probes_insufficient: content.
 escape_witness: probe probabilities lose phase but determine the remaining phase up to conjugation.
-admission_basis: research issue #44003 and Quantum Geometry Chapter 7.3.
+admission_basis: escape-witness, research issue #44003 and Quantum Geometry Chapter 7.3.
+The exact three-dimensional unitary construction refutes the two-probe sufficiency claim.
 direct_frozen_dependencies: CyclicMonitoredContraction and MonitoredReturnConservation.
 -/
 
@@ -639,6 +640,11 @@ private theorem early_probe_zero {H : Type*} [NormedAddCommGroup H] [InnerProduc
   rw [← he, ho _ hn hlt]
   simp
 
+local instance finiteComplexComplete {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] : CompleteSpace H :=
+  FiniteDimensional.complete ℂ H
+
+omit [CompleteSpace E] in
 /-- If the first free overlaps vanish until two cyclic directions remain, three probes
 determine the full monitored first-return law. A zero in either of the first two
 potentially nonzero probabilities makes the third probe redundant. -/
@@ -656,7 +662,6 @@ theorem three_probes_determine {E' : Type*} [NormedAddCommGroup E']
     (h₂ : 0 < returnProbability U v m → 0 < returnProbability U v (m + 1) →
       returnProbability U v (m + 2) = returnProbability V v' (m + 2)) :
     ∀ n : ℕ, 0 < n → returnProbability U v n = returnProbability V v' n := by
-  let _ : CompleteSpace E' := FiniteDimensional.complete ℂ E'
   let a := returnAmplitude U v m
   let a' := returnAmplitude V v' m
   obtain ⟨f, g, b, c, ρ, s, hp, hs, hp2, hs2, hc, hvf, hvg, hw, hf, hg⟩ :=
@@ -827,26 +832,32 @@ private theorem witness_amplitudes (c : ℂ) (hc : c = 1 ∨ c = -1) :
       _ = -(r ^ 2 / 8) + (r ^ 2) ^ 2 * c := by ring
       _ = _ := by rw [rsq]; ring
 
-/-- Two cyclic three-dimensional preparations with the same first two return probabilities
-can have different third probabilities. -/
-theorem two_probes_insufficient :
-    ∃ (U V : Space ≃ₗᵢ[ℂ] Space) (v : Space),
-      ‖v‖ = 1 ∧
-      3 = Module.finrank ℂ (cyclicSpace U v) ∧
-      3 = Module.finrank ℂ (cyclicSpace V v) ∧
-      returnProbability U v 1 = 1 / 4 ∧ returnProbability V v 1 = 1 / 4 ∧
-      returnProbability U v 2 = 9 / 64 ∧ returnProbability V v 2 = 9 / 64 ∧
-      returnProbability U v 3 = 225 / 1024 ∧ returnProbability V v 3 = 441 / 1024 := by
+/-- In cyclic dimension three, equality at the first two probes would identify every
+positive monitored first-return probability. -/
+def two_probes_determine_claim : Prop :=
+  ∀ (U V : Space ≃ₗᵢ[ℂ] Space) (v : Space), ‖v‖ = 1 →
+    3 = Module.finrank ℂ (cyclicSpace U v) →
+    3 = Module.finrank ℂ (cyclicSpace V v) →
+    returnProbability U v 1 = returnProbability V v 1 →
+    returnProbability U v 2 = returnProbability V v 2 →
+    ∀ n : ℕ, 0 < n → returnProbability U v n = returnProbability V v n
+
+/-- Two cyclic three-dimensional systems can match both early probes and differ at the third. -/
+theorem two_probes_insufficient : ¬ two_probes_determine_claim := by
+  intro h
   let U := step 1 (.inl rfl)
   let V := step (-1) (.inr rfl)
   obtain ⟨a, b, c⟩ := witness_amplitudes 1 (.inl rfl)
   obtain ⟨a', b', c'⟩ := witness_amplitudes (-1) (.inr rfl)
-  refine ⟨U, V, basis 0, basis.orthonormal.norm_eq_one 0,
-    witness_cyclic 1 (.inl rfl), witness_cyclic (-1) (.inr rfl), ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    simp only [U, V, returnProbability, a, b, c, a', b', c']
-    norm_num [← Complex.ofReal_div, ← Complex.ofReal_mul, ← Complex.ofReal_sub,
-      Complex.norm_real, Real.norm_eq_abs]
+  have h₁ : returnProbability U (basis 0) 1 = returnProbability V (basis 0) 1 := by
+    simp only [U, V, returnProbability, a, a']
+  have h₂ : returnProbability U (basis 0) 2 = returnProbability V (basis 0) 2 := by
+    simp only [U, V, returnProbability, b, b']
+  have h₃ := h U V (basis 0) (basis.orthonormal.norm_eq_one 0)
+    (witness_cyclic 1 (.inl rfl)) (witness_cyclic (-1) (.inr rfl)) h₁ h₂ 3 (by decide)
+  simp only [U, V, returnProbability, c, c'] at h₃
+  norm_num [← Complex.ofReal_div, ← Complex.ofReal_mul, ← Complex.ofReal_sub,
+    Complex.norm_real, Real.norm_eq_abs] at h₃
 
 #print axioms two_probes_insufficient
 

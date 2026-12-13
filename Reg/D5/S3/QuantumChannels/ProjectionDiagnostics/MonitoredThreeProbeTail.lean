@@ -16,87 +16,13 @@ universe u w
 
 namespace Reg.D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredThreeProbeTail
 
-private abbrev Space := EuclideanSpace ℂ (Fin 3)
-private abbrev Step := Space ≃ₗᵢ[ℂ] Space
-
-private abbrev signature :=
-  Reg.Support.UniverseSingleReadout.signature (Step × Space) (fun _ => ℕ) (fun _ => ℝ)
-
-private def actual : Realization signature :=
-  realize signature (fun _ p n => returnProbability p.1 p.2 n) (fun e => nomatch e)
-
-private def zeroReadout : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
-
-abbrev witnessArena : Arena where
-  signature := signature
-  Law R := ∃ (U V : Step) (v : Space), ‖v‖ = 1 ∧
-    3 = Module.finrank ℂ (cyclicSpace U v) ∧
-    3 = Module.finrank ℂ (cyclicSpace V v) ∧
-    R.readout () (U, v) 1 = 1 / 4 ∧ returnProbability V v 1 = 1 / 4 ∧
-    returnProbability U v 2 = 9 / 64 ∧ returnProbability V v 2 = 9 / 64 ∧
-    returnProbability U v 3 = 225 / 1024 ∧ returnProbability V v 3 = 441 / 1024
-
-private theorem zero_readout_fails : ¬ witnessArena.Law zeroReadout := by
-  rintro ⟨U, V, v, _, _, _, h, _⟩
-  change (0 : ℝ) = 1 / 4 at h
-  norm_num at h
-
-private theorem dependence : ObservationalDependence signature actual := by
-  intro i
-  obtain ⟨U, V, v, _, _, _, ha, _, hb, _⟩ := two_probes_insufficient
-  refine ⟨(U, v), 1, 2, ?_⟩
-  change returnProbability U v 1 ≠ returnProbability U v 2
-  rw [ha, hb]
-  norm_num
-
-def witnessFamily : Registration witnessArena (type_of% two_probes_insufficient) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨two_probes_insufficient, zeroReadout, zero_readout_fails⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity
-    witnessArena.Law actual zeroReadout zero_readout_fails
-  dependence := dependence
-
-def witnessAudit : Contract.Registration
-    two_probes_insufficient (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredThreeProbeTail.witnessUnit
-  realizationName := `Reg.D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredThreeProbeTail.witnessFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨witnessArena⟩
-  objectArena := .source ⟨witnessArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source witnessArena ⟨witnessFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ p n => returnProbability p.1 p.2 n)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredThreeProbeTail
-    definition := none
-    coordinates := #[0, 2]
-    readouts := #[{
-      path := #["arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg",
-        "fn", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      booleanPredicate := false
-      stateOperand := some #["arg"] }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-#print axioms witnessAudit
-
 open Reg.Support.ProjectionDiagnostics.MonitoredSurvival (Scope)
 
 private abbrev returnSignature := Reg.Support.ProjectionDiagnostics.MonitoredSurvival.signature.{u}
+
+local instance finiteComplexComplete {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] : CompleteSpace H :=
+  FiniteDimensional.complete ℂ H
 
 private def probabilities : Realization returnSignature.{u} :=
   realize returnSignature.{u} (fun _ p n => returnProbability p.U p.v n) (fun e => nomatch e)
@@ -107,7 +33,7 @@ private def negativeProbability : Realization returnSignature.{u} :=
 private abbrev identificationArena : Arena where
   signature := returnSignature.{u}
   Law R := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
-      [CompleteSpace E] {F : Type w} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+      {F : Type w} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
       [FiniteDimensional ℂ F] (U : E ≃ₗᵢ[ℂ] E) (v : E) (_hv : ‖v‖ = 1)
       (V : F ≃ₗᵢ[ℂ] F) (z : F) (_hz : ‖z‖ = 1) (m : ℕ) (_hm : 1 ≤ m)
       (_hd : m + 2 = Module.finrank ℂ (cyclicSpace U v))
@@ -184,7 +110,7 @@ private theorem negative_probability_fails : ¬ identificationArena.{u,w}.Law ne
   have h₂ := hp₂.trans hq₂.symm
   have hthird : 0 < returnProbability p.U p.v 1 → 0 < returnProbability p.U p.v 2 →
       returnProbability p.U p.v 3 = returnProbability q.U q.v 3 := by simp [hp₁]
-  have hz := @h p.E _ _ hpF hpC q.E _ _ hqF p.U p.v hp q.U q.v hq 1 (by decide)
+  have hz := @h p.E _ _ hpF q.E _ _ hqF p.U p.v hp q.U q.v hq 1 (by decide)
     hpd hqd (by omega) (by omega) h₁ h₂ hthird 1 (by decide)
   change (-1 : ℝ) = returnProbability q.U q.v 1 at hz
   rw [hq₁] at hz
@@ -229,9 +155,12 @@ def identificationAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.QuantumChannels.ProjectionDiagnostics.MonitoredThreeProbeTail
     definition := none
-    coordinates := #[0, 9, 10]
+    coordinates := #[0, 8, 9]
     readouts := #[{
-      path := Array.replicate 26 "body" ++ #["fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       booleanPredicate := false
