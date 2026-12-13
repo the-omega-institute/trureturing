@@ -36,6 +36,14 @@ internal sealed class ExponentialWindowComparisonDocument : IScribeDocumentDefin
                     "on the whole line."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("causal-density-convolution"),
+                DeclarationHandle.Create(Prefix + "causalDensity_convolution"),
+                H("The causal exponential densities have an explicit convolution"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The existing half-line calculation integrates the joint density over the interval between the endpoints. The scale-mixture proof uses this same convolution in inverse-width coordinates."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("operator-action"),
                 DeclarationHandle.Create(Prefix + "windowOperator_apply"),
                 H("Cauchy integral on the unit window"),

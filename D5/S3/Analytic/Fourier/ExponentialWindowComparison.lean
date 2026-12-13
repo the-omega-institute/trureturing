@@ -245,6 +245,12 @@ private theorem density_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : 
 private def forwardAverage (r : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ v, causalDensity r v * g (v + t)
 
+/-- The convolution of two causal exponential densities with distinct positive rates. -/
+theorem causalDensity_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
+    let ρ (q : ℝ) := (Ioi 0).indicator (density q)
+    (∫ v, ρ r v * ρ s (t - v)) = (r * ρ s t - s * ρ r t) / (r - s) :=
+  density_convolution hs hrs t
+
 private theorem causalDensity_nonneg {r : ℝ} (hr : 0 < r) (t : ℝ) :
     0 ≤ causalDensity r t :=
   indicator_nonneg (fun v _ => (density_pos hr v).le) t
