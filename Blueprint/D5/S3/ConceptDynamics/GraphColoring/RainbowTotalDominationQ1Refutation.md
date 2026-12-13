@@ -24,6 +24,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/GraphColoring/RainbowTotalDominationQ1Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/erves-2026-rainbow-total-domination-q1` (refuted) by `D5/S3/ConceptDynamics/GraphColoring/RainbowTotalDominationQ1Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"erves-2026-rainbow-total-domination-q1","declaration_gid":"D5/S3/ConceptDynamics/GraphColoring/RainbowTotalDominationQ1Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rija Erveš, Tadeja Kraner Šumenjak and Aleksandra Tepeh (2026). *On k-Rainbow Total Domination and a Related Conjecture*. DOI: [10.1007/s40840-026-02060-2](https://doi.org/10.1007/s40840-026-02060-2). URL: <https://link.springer.com/article/10.1007/s40840-026-02060-2>.

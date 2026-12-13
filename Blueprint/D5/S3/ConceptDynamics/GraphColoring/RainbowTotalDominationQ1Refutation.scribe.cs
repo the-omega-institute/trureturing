@@ -66,7 +66,10 @@ internal sealed class RainbowTotalDominationQ1RefutationDocument : IScribeDocume
                     Paragraph(Text(
                         "Thus the five-color minimum is at most 62, while twice the domination "
                             + "number is at least 64."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("erves-2026-rainbow-total-domination-q1"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimFormula()
     {
