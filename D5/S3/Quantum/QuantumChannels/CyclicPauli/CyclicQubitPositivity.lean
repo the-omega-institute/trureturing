@@ -31,21 +31,12 @@ noncomputable def R : Mat := T - F
 noncomputable def H (P : Mat) : Mat := P * F * P
 noncomputable def overlap (P : Mat) : ℝ := (P 0 0).re
 
-private theorem F_hermitian : Fᴴ = F := by
-  rw [F, diagonal_conjTranspose]
-  congr 1
-  funext i
-  by_cases hi : i = 0 <;> simp [hi]
-
 private theorem F_mul_F : F * F = F := by
   unfold F
   rw [diagonal_mul_diagonal]
   congr 1
   funext i
   by_cases hi : i = 0 <;> simp [hi]
-
-private theorem T_hermitian : Tᴴ = T := by
-  simp [T, F_hermitian]
 
 private theorem F_mul_T : F * T = 0 := by
   simp [T, mul_sub, F_mul_F]
@@ -546,8 +537,6 @@ open scoped InnerProductSpace
 set_option autoImplicit false
 
 namespace D5.S3.Quantum.QuantumChannels.CyclicPauli.ProjectionNormal
-
-abbrev SectorSpace := EuclideanSpace ℂ Site
 
 /-- The matrix of the orthogonal projection onto the complement of the right kernel. -/
 noncomputable def rightSupport (A : Mat) : Mat :=
