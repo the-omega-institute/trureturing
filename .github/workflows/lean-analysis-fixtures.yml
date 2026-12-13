@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - module-cold-417-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'module-cold-417-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,55 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+# Compiler plan qualification
+  module-cold-417-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'module-cold-417-fixed' && github.ref == 'refs/heads/integration-ci-module-cold-417-fixed-c998a62907-30e44b7f'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controls
+          sparse-checkout: .github/fixtures/module-cold-417-fixed
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'c998a62907f7bca5ffa83b5e075cca91919fc3b6'
+          path: tested
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/module-plan/mise.toml
+            /Meta/analysis-toolchain/mise.toml
+            /lean-toolchain
+            /Meta/module-report-plan/mise.toml
+            /.github/actions/lean-cache-shards/
+            /.github/actions/lean-publication-plan/action.yml
+            /.github/workflows/ci-compiler-release-writer.yml
+            /.github/workflows/ci-lean-module-publication.yml
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/tested/Meta/analysis-toolchain
+        run: |
+          mise -C tested/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$GITHUB_WORKSPACE/tested" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Exercise compiler plan replay, downgrade and restoration
+        run: node controls/.github/fixtures/module-cold-417-fixed/qualified.cjs tested
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: module-cold-417-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/accepted.json
           if-no-files-found: error
