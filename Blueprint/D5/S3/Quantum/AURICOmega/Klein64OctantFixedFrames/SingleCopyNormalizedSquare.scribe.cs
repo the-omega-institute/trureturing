@@ -8,7 +8,7 @@ internal sealed class SingleCopyNormalizedSquareDocument : IScribeDocumentDefini
         "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/SingleCopyNormalizedSquare.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A fixed success operation calibrated on two basis states and a balanced input preserves the first population of the normalized (2,1) seed. At dephasing strength η = 1/2, the normalized square changes that population.\n",
+        "A fixed success operation calibrated on two basis states and a balanced input preserves the first population of the normalized (2,1) seed. At dephasing strength η = 1/2, the normalized square changes that population.",
         H("A single-copy obstruction at half dephasing strength"),
         Blocks(
             Describe.Lean(
