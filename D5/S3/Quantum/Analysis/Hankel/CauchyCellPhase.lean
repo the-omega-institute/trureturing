@@ -7,6 +7,8 @@
    digest: The trace-norm Cauchy phase mean and its zero-width limit. -/
 
 import D5.S3.Quantum.Analysis.Hankel.CauchyCellEndpointProbe
+import D5.S3.Quantum.Analysis.Hankel.CauchyCellDensityVariation
+import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -464,6 +466,176 @@ theorem profile_tendsto_two : Tendsto profile (𝓝[>] (0 : ℝ)) (𝓝 2) := by
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds
     (hpos.mono fun _ hb => integral_min_alias_lower hb)
     (hpos.mono fun _ hb => (profile_lt_two hb).le)
+
+
+section
+open scoped ENNReal
+
+private theorem lintegral_periodized_eq {P : ℝ} (hP : 0 < P) {f : ℝ → ℝ≥0∞}
+    (hf : Measurable f) :
+    (∫⁻ θ in Ioc (0 : ℝ) P, ∑' j : ℤ, f (θ + P * j)) = ∫⁻ x, f x := by
+  let e := (AddSubgroup.zmultiplesEquivInt hP.ne').symm
+  have hfund : IsAddFundamentalDomain (AddSubgroup.zmultiples P) (Ioc (0 : ℝ) P)
+      volume := by
+    simpa only [zero_add] using isAddFundamentalDomain_Ioc hP 0 (volume : Measure ℝ)
+  have hmeas (j : ℤ) : Measurable (fun θ : ℝ => f (θ + P * j)) :=
+    hf.comp (by fun_prop)
+  rw [hfund.lintegral_eq_tsum'' f, lintegral_tsum (fun j => (hmeas j).aemeasurable)]
+  rw [← e.toEquiv.tsum_eq]
+  apply tsum_congr
+  intro j
+  apply lintegral_congr
+  intro x
+  change f (x + P * (j : ℝ)) = f ((e j : ℝ) + x)
+  rw [show (e j : ℝ) = j • P from AddSubgroup.coe_zmultiplesEquivInt_symm_apply hP.ne' j,
+    zsmul_eq_mul]
+  congr 1
+  ring
+
+private theorem oscillation_sub_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (θ : ℝ) :
+    equalCellOscillation b θ - equalCellOscillation a θ =
+      phasePeriod • (∑' j : ℤ,
+        (density b (θ + phasePeriod * j) - density a (θ + phasePeriod * j)) •
+          unitCellProjection (θ + phasePeriod * j)) -
+        ∫ t, (density b t - density a t) • unitCellProjection t := by
+  simp only [sub_smul]
+  change _ = phasePeriod • (∑' j : ℤ,
+    (component b (θ + phasePeriod * j) - component a (θ + phasePeriod * j))) -
+      (∫ t, (component b t - component a t))
+  rw [Summable.tsum_sub (aliasComponent_summable hb θ) (aliasComponent_summable ha θ),
+    integral_sub (component_integrable hb) (component_integrable ha), smul_sub]
+  exact sub_sub_sub_comm _ _ _ _
+
+private theorem lintegral_oscillation_sub_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (∫⁻ θ in Ioc 0 phasePeriod, ‖equalCellOscillation b θ - equalCellOscillation a θ‖ₑ) ≤
+      (2 : ℝ≥0∞) * ENNReal.ofReal phasePeriod * ∫⁻ t : ℝ, ‖density b t - density a t‖ₑ := by
+  let f (t : ℝ) := density b t - density a t
+  let M := ∫⁻ t : ℝ, ‖f t‖ₑ
+  let A (θ : ℝ) := ∑' j : ℤ, ‖f (θ + phasePeriod * j)‖ₑ
+  have hP : 0 < phasePeriod := Fact.out
+  have hf : Measurable f := (density_measurable b).sub (density_measurable a)
+  have hi : Integrable f := (canonicalDensity_integrable hb).sub (canonicalDensity_integrable ha)
+  have hA : Measurable A := .tsum fun j => (hf.comp (by fun_prop)).enorm
+  have hmass : (∫⁻ θ in Ioc 0 phasePeriod, A θ) = M :=
+    lintegral_periodized_eq hP hf.enorm
+  have hnorm (t : ℝ) : ‖f t • unitCellProjection t‖ = ‖f t‖ := by
+    rw [norm_smul, unitCellProjection_norm, mul_one]
+  have henorm (t : ℝ) : ‖f t • unitCellProjection t‖ₑ = ‖f t‖ₑ := by
+    rw [← ofReal_norm, ← ofReal_norm, hnorm]
+  have hcomp : ‖∫ t, f t • unitCellProjection t‖ₑ ≤ M := by
+    have h := ENNReal.ofReal_mono
+      (norm_integral_le_of_norm_le hi.norm (ae_of_all _ fun t => (hnorm t).le))
+    rwa [ofReal_integral_norm_eq_lintegral_enorm hi, ofReal_norm] at h
+  have halias (θ : ℝ) :
+      ‖phasePeriod • (∑' j : ℤ,
+        f (θ + phasePeriod * j) • unitCellProjection (θ + phasePeriod * j))‖ₑ
+        ≤ ENNReal.ofReal phasePeriod * A θ := by
+    have he : ‖phasePeriod‖ₑ = ENNReal.ofReal phasePeriod := by
+      rw [Real.enorm_eq_ofReal_abs, abs_of_pos hP]
+    apply enorm_smul_le.trans
+    rw [he]
+    gcongr
+    simpa only [A, henorm] using
+      (enorm_tsum_le_tsum_enorm (f := fun j : ℤ =>
+        f (θ + phasePeriod * j) • unitCellProjection (θ + phasePeriod * j)))
+  calc
+    _ ≤ ∫⁻ θ in Ioc 0 phasePeriod, ENNReal.ofReal phasePeriod * A θ + M := by
+      apply lintegral_mono
+      intro θ
+      change ‖equalCellOscillation b θ - equalCellOscillation a θ‖ₑ ≤
+        ENNReal.ofReal phasePeriod * A θ + M
+      rw [oscillation_sub_eq ha hb]
+      exact enorm_sub_le.trans (add_le_add (halias θ) hcomp)
+    _ = (2 : ℝ≥0∞) * ENNReal.ofReal phasePeriod * M := by
+      rw [lintegral_add_right' (fun θ => ENNReal.ofReal phasePeriod * A θ)
+        (aemeasurable_const (b := M)), lintegral_const_mul _ hA, hmass,
+        setLIntegral_const, Real.volume_Ioc, sub_zero, two_mul, add_mul]
+      ac_rfl
+
+/-- The phase-averaged trace distance is at most twice the real-line L¹ density distance. -/
+theorem circleField_density_dist_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (∫ θ, ‖equalCellCircleField b θ - equalCellCircleField a θ‖ ∂ν) ≤
+      2 * ∫ t : ℝ, |density b t - density a t| := by
+  let f (t : ℝ) := density b t - density a t
+  have hi : Integrable f := (canonicalDensity_integrable hb).sub (canonicalDensity_integrable ha)
+  have hfield : Integrable
+      (fun θ => ‖equalCellCircleField b θ - equalCellCircleField a θ‖) ν :=
+    ((equalCellCircleField_integrable hb).sub (equalCellCircleField_integrable ha)).norm
+  have hP : 0 < phasePeriod := Fact.out
+  apply (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by norm_num)
+    (integral_nonneg fun _ => abs_nonneg _))).mp
+  rw [ofReal_integral_eq_lintegral_ofReal hfield (ae_of_all _ fun θ => norm_nonneg _)]
+  have hν : ν = (ENNReal.ofReal phasePeriod)⁻¹ • (volume : Measure PhaseCircle) := by
+    rw [AddCircle.volume_eq_smul_haarAddCircle, smul_smul,
+      ENNReal.inv_mul_cancel (by positivity) ENNReal.ofReal_ne_top, one_smul]
+  rw [hν, lintegral_smul_measure, smul_eq_mul, ← AddCircle.lintegral_preimage phasePeriod 0]
+  simp only [zero_add, equalCellCircleField_coe, ofReal_norm]
+  have hmass : ENNReal.ofReal (2 * ∫ t : ℝ, |f t|) = 2 * ∫⁻ t, ‖f t‖ₑ := by
+    rw [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat,
+      ← show (∫ t : ℝ, ‖f t‖) = (∫ t : ℝ, |f t|) by simp only [Real.norm_eq_abs],
+      ofReal_integral_norm_eq_lintegral_enorm hi]
+  rw [hmass]
+  let period : ℝ≥0∞ := ENNReal.ofReal phasePeriod
+  let mass := ∫⁻ t : ℝ, ‖f t‖ₑ
+  calc
+    _ ≤ period⁻¹ * (2 * period * mass) := by
+      gcongr
+      exact lintegral_oscillation_sub_le ha hb
+    _ = 2 * mass := by
+      rw [← mul_assoc, mul_comm (2 : ℝ≥0∞), ← mul_assoc,
+        ENNReal.inv_mul_cancel (by dsimp [period]; positivity)
+          (by exact ENNReal.ofReal_ne_top), one_mul]
+
+end
+
+/-- The Cauchy phase mean obeys the same logarithmic modulus. -/
+theorem profile_log_dist_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    |profile b - profile a| ≤ 4 * exp (-1) * log (b / a) := by
+  have hA := (equalCellCircleField_integrable ha).norm
+  have hB := (equalCellCircleField_integrable (ha.trans_le hab)).norm
+  have hdiff := ((equalCellCircleField_integrable (ha.trans_le hab)).sub
+    (equalCellCircleField_integrable ha)).norm
+  unfold profile
+  rw [← integral_sub hB hA, ← Real.norm_eq_abs]
+  calc
+    _ ≤ ∫ θ, ‖equalCellCircleField b θ - equalCellCircleField a θ‖ ∂ν := by
+      refine (norm_integral_le_integral_norm _).trans ?_
+      refine integral_mono (hB.sub hA).norm hdiff fun θ => ?_
+      simp only [Pi.sub_apply, Real.norm_eq_abs]
+      exact abs_norm_sub_norm_le (equalCellCircleField b θ) (equalCellCircleField a θ)
+    _ ≤ 2 * ∫ t : ℝ, |density b t - density a t| :=
+      circleField_density_dist_le ha (ha.trans_le hab)
+    _ ≤ 2 * (2 * exp (-1) * log (b / a)) :=
+      mul_le_mul_of_nonneg_left (density_L1_scale_bound ha hab) (by norm_num)
+    _ = _ := by ring
+
+/-- The logarithmic bound holds for any pair of positive widths. -/
+theorem profile_log_dist_le_abs {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    |profile b - profile a| ≤ 4 * exp (-1) * |log (b / a)| := by
+  rcases le_total a b with hab | hba
+  · exact (profile_log_dist_le ha hab).trans
+      (mul_le_mul_of_nonneg_left (le_abs_self _) (by positivity))
+  · rw [abs_sub_comm]
+    have hlog_swap : log (a / b) = -log (b / a) := by
+      rw [log_div ha.ne' hb.ne', log_div hb.ne' ha.ne', neg_sub]
+    refine (profile_log_dist_le hb hba).trans ?_
+    rw [hlog_swap]
+    exact mul_le_mul_of_nonneg_left (neg_le_abs _) (by positivity)
+
+/-- The trace-norm Cauchy phase mean is continuous at every positive width. -/
+theorem profile_continuousAt {a : ℝ} (ha : 0 < a) : ContinuousAt profile a := by
+  apply tendsto_iff_dist_tendsto_zero.mpr
+  have hquot : ContinuousAt (fun b : ℝ => b / a) a := continuousAt_id.div_const _
+  have hlog : ContinuousAt (fun b : ℝ => log (b / a)) a :=
+    (continuousAt_log (div_ne_zero ha.ne' ha.ne')).comp (f := fun b : ℝ => b / a) hquot
+  have hlim : Tendsto (fun b : ℝ => 4 * exp (-1) * |log (b / a)|) (𝓝 a) (𝓝 0) := by
+    simpa only [div_self ha.ne', log_one, abs_zero, mul_zero] using
+      hlog.abs.tendsto.const_mul (4 * exp (-1))
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+    (Eventually.of_forall fun _ => dist_nonneg) ?_
+  filter_upwards [lt_mem_nhds ha] with b hb
+  rw [Real.dist_eq]
+  exact profile_log_dist_le_abs ha hb
 
 end
 end D5.S3.Quantum.Analysis.Hankel.CauchyCell
