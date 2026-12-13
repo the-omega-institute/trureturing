@@ -1509,6 +1509,224 @@ private theorem path_nodeParity {n : ℕ} (q : Fin (n + 1) → V ⊕ D.Index)
     change D.nodeParity (q ⟨j + 1, hj⟩) = (D.nodeParity (q 0) + (j + 1)) % 2
     omega
 
+/-- Contract the two-vertex blocks on an outward core path and glue its
+terminal flower onto the resulting path of actual cuts. Both orientations
+of the deleted incidence edge are allowed. -/
+theorem outwardCore_project [Finite V] (hG : G.Connected)
+    (hx : InTwoBags D.bag x) (hi : D.IsInnerBlock i) (hxi : x ∈ D.bag i)
+    {b c : D.coreNodes} {n : ℕ}
+    (hends : (b.val = .inl x ∧ c.val = .inr i) ∨ (b.val = .inr i ∧ c.val = .inl x))
+    (e : pathGraph (n + 1) ≃g ((incidenceGraph D.bag).induce D.coreNodes).induce
+      (D.outwardCore b c)) (he : (e 0).val = c)
+    (hbridges : ∀ j (hj : D.IsInnerBlock j),
+      (⟨.inr j, hj⟩ : D.coreNodes) ∈ D.outwardCore b c →
+      ∃ v w, InTwoBags D.bag v ∧ InTwoBags D.bag w ∧ D.bag j = {v, w} ∧ G.Adj v w)
+    (hleaf : ∀ ⦃v : V⦄ (hv : InTwoBags D.bag v),
+      (⟨.inl v, hv⟩ : D.coreNodes) ∈ D.outwardCore b c →
+      ∀ ⦃a a' : D.coreNodes⦄, a ≠ a' →
+        ((incidenceGraph D.bag).induce D.coreNodes).Adj ⟨.inl v, hv⟩ a →
+        ((incidenceGraph D.bag).induce D.coreNodes).Adj ⟨.inl v, hv⟩ a' →
+        ∀ j, ¬ D.IsLeafAt v j) :
+    ∃ (t : V) (m : ℕ)
+      (f : pathGraph (m + 1) ≃g G.induce (D.sectorCuts x i c.val))
+      (p : OnePoint (D.sectorCuts x i c.val) (D.flower t) (D.sectorVertices x i c.val)),
+      (f 0).val = x ∧ f (Fin.last m) = p.a ∧ (p.right p.b).val = t ∧
+      (e (Fin.last n)).val.val = .inl t ∧ (∃ j, D.IsLeafAt t j) ∧
+      (∀ v, (p.left v).val = v.val) ∧ (∀ v, (p.right v).val = v.val) ∧
+      G.induce (D.sectorVertices x i c.val) =
+        p.graph (G.induce (D.sectorCuts x i c.val)) (G.induce (D.flower t)) := by
+  classical
+  let H := (incidenceGraph D.bag).induce D.coreNodes
+  let A := D.sectorCuts x i c.val
+  have hT := D.core_isTree hx
+  have hbc : H.Adj b c := by
+    change (incidenceGraph D.bag).Adj b.val c.val
+    rcases hends with ⟨hb, hc⟩ | ⟨hb, hc⟩ <;> rw [hb, hc] <;> exact hxi
+  have hreach := D.outwardCore_mem_iff hx hi hxi hends
+  obtain ⟨t, ht, hlast, htf, hl⟩ := D.outwardCore_terminal hT hbc e he hleaf
+  have htmem : (⟨.inl t, ht⟩ : D.coreNodes) ∈ D.outwardCore b c := hlast ▸ (e (Fin.last n)).property
+  have hl' (v : V) (j : D.Index) (hv : InTwoBags D.bag v) (hj : D.IsLeafAt v j)
+      (hr : (D.deleteIncidenceEdge x i).Reachable c.val (.inl v)) : v = t :=
+    hl v hv j hj ((hreach ⟨.inl v, hv⟩).mpr hr)
+  have pair (j : D.Index) (hj : (D.deleteIncidenceEdge x i).Reachable c.val (.inr j))
+      (hji : D.IsInnerBlock j) :
+      ∃ v w, InTwoBags D.bag v ∧ InTwoBags D.bag w ∧ D.bag j = {v, w} ∧ G.Adj v w :=
+    hbridges j hji ((hreach ⟨.inr j, hji⟩).mpr hj)
+  have hbcut (j : D.Index) (hj : (D.deleteIncidenceEdge x i).Reachable c.val (.inr j))
+      (hji : D.IsInnerBlock j) (v : V) (hv : v ∈ D.bag j) : InTwoBags D.bag v := by
+    obtain ⟨a, a', ha, ha', hb, _⟩ := pair j hj hji
+    rw [hb, Set.mem_insert_iff, Set.mem_singleton_iff] at hv
+    exact hv.elim (fun h => h.symm ▸ ha) (fun h => h.symm ▸ ha')
+  have hbadj (j : D.Index) (hj : (D.deleteIncidenceEdge x i).Reachable c.val (.inr j))
+      (hji : D.IsInnerBlock j) (v w : V) (hv : v ∈ D.bag j) (hw : w ∈ D.bag j) (hne : v ≠ w) :
+      G.Adj v w := by
+    obtain ⟨a, a', _, _, hb, ha⟩ := pair j hj hji
+    rw [hb, Set.mem_insert_iff, Set.mem_singleton_iff] at hv hw
+    rcases hv with rfl | rfl <;> rcases hw with rfl | rfl
+    · exact (hne rfl).elim
+    · exact ha
+    · exact ha.symm
+    · exact (hne rfl).elim
+  obtain ⟨p, hpl, hpr, hpt, hp⟩ :=
+    D.sectorVertices_spine_onePoint hG hx hi ht ((hreach _).mp htmem) hbcut hl'
+  let q := D.prependCore hT hbc e
+  have hq (j k : Fin (n + 2)) : H.Adj (q j) (q k) ↔ (pathGraph (n + 2)).Adj j k :=
+    D.prependCore_adj_iff hT hbc e he j k
+  have hqend : (q (Fin.last (n + 1))).val = .inl t :=
+    congrArg Subtype.val hlast
+  let phase := D.nodeParity (q 0).val
+  have hphase : phase < 2 := by
+    change D.nodeParity b.val < 2
+    rcases hends with ⟨hb, _⟩ | ⟨hb, _⟩ <;> simp [hb, nodeParity]
+  have parity (j : Fin (n + 2)) : D.nodeParity (q j).val = (phase + j.val) % 2 :=
+    D.path_nodeParity (fun j => (q j).val)
+      (fun _ _ => (hq _ _).mpr (pathGraph_adj.mpr (Or.inl rfl))) j
+  have hendParity : (n + 1) % 2 = phase := by
+    have hh := parity (Fin.last (n + 1))
+    rw [hqend] at hh
+    change 0 = (phase + (n + 1)) % 2 at hh
+    omega
+  have locate (v : V) : v ∈ A ↔ ∃ j, (q j).val = .inl v := by
+    constructor
+    · rintro ⟨hv, hcut⟩
+      rcases Set.mem_insert_iff.mp hv with rfl | hr
+      · rcases hends with ⟨hb, hc⟩ | ⟨hb, hc⟩
+        · exact ⟨0, hb⟩
+        · exact ⟨(0 : Fin (n + 1)).succ, (congrArg Subtype.val he).trans hc⟩
+      · let z : D.outwardCore b c := ⟨⟨.inl v, hcut⟩, (hreach _).mpr hr⟩
+        refine ⟨(e.symm z).succ, ?_⟩
+        change (e (e.symm z)).val.val = .inl v
+        rw [e.apply_symm_apply]
+    · rintro ⟨j, hj⟩
+      have hv : InTwoBags D.bag v := by
+        have hh := (q j).property
+        rw [hj] at hh
+        exact hh
+      refine ⟨?_, hv⟩
+      revert hj
+      refine Fin.cases ?_ (fun k => ?_) j
+      · intro hj
+        change b.val = .inl v at hj
+        rcases hends with ⟨hb, _⟩ | ⟨hb, _⟩
+        · exact Set.mem_insert_iff.mpr (Or.inl (Sum.inl.inj (hj.symm.trans hb)))
+        · exact (Sum.inr_ne_inl (hb.symm.trans hj)).elim
+      · intro hj
+        have hh := (hreach (e k).val).mp (e k).property
+        change (e k).val.val = .inl v at hj
+        rw [hj] at hh
+        exact Set.mem_insert_iff.mpr (Or.inr hh)
+  let m := (n + 1) / 2
+  let ix (k : Fin (m + 1)) : Fin (n + 2) :=
+    ⟨2 * k.val + phase, by have hk := k.isLt; dsimp [m] at hk; omega⟩
+  have atCut (k : Fin (m + 1)) : ∃ v, (q (ix k)).val = .inl v := by
+    have hh := parity (ix k)
+    have hzero : D.nodeParity (q (ix k)).val = 0 := by
+      change _ = (phase + (2 * k.val + phase)) % 2 at hh
+      omega
+    rcases h : (q (ix k)).val with v | j
+    · exact ⟨v, rfl⟩
+    · rw [h] at hzero
+      exact (show (1 : ℕ) ≠ 0 by decide) hzero |>.elim
+  let f (k : Fin (m + 1)) : A :=
+    ⟨(atCut k).choose, (locate _).mpr ⟨ix k, (atCut k).choose_spec⟩⟩
+  have hf (k : Fin (m + 1)) : (q (ix k)).val = .inl (f k).val := (atCut k).choose_spec
+  have hinj : Function.Injective f := by
+    intro j k hj
+    have heq := congrArg Fin.val (q.injective (Subtype.ext
+      ((hf j).trans ((congrArg (fun v : A => Sum.inl v.val) hj).trans (hf k).symm))))
+    change 2 * j.val + phase = 2 * k.val + phase at heq
+    exact Fin.ext (by omega)
+  have hsurj : Function.Surjective f := by
+    intro v
+    obtain ⟨j, hj⟩ := (locate v.val).mp v.property
+    have hh := parity j
+    rw [hj] at hh
+    change 0 = (phase + j.val) % 2 at hh
+    let k : Fin (m + 1) := ⟨j.val / 2, by have := j.isLt; dsimp [m]; omega⟩
+    have heq : ix k = j := Fin.ext (by change 2 * (j.val / 2) + phase = j.val; omega)
+    exact ⟨k, Subtype.ext (Sum.inl.inj ((hf k).symm.trans (heq.symm ▸ hj)))⟩
+  have hfadj (k l : Fin (m + 1)) :
+      G.Adj (f k).val (f l).val ↔ (pathGraph (m + 1)).Adj k l := by
+    have incidence j (hj : D.IsInnerBlock j)
+        (hr : (D.deleteIncidenceEdge x i).Reachable c.val (.inr j)) :
+        ∃ r : Fin (n + 2), (q r).val = .inr j := by
+      let z : D.outwardCore b c := ⟨⟨.inr j, hj⟩, (hreach _).mpr hr⟩
+      refine ⟨(e.symm z).succ, ?_⟩
+      change (e (e.symm z)).val.val = .inr j
+      rw [e.apply_symm_apply]
+    have step (k l : Fin (m + 1)) (hkl : k.val + 1 = l.val) :
+        G.Adj (f k).val (f l).val := by
+      let r : Fin (n + 1) := ⟨(ix k).val, by
+        have hh := (ix l).isLt
+        change 2 * l.val + phase < n + 2 at hh
+        change 2 * k.val + phase < n + 1
+        omega⟩
+      have hkr : H.Adj (q (ix k)) (q r.succ) :=
+        (hq _ _).mpr (pathGraph_adj.mpr (Or.inl rfl))
+      have hrl : H.Adj (q r.succ) (q (ix l)) :=
+        (hq _ _).mpr (pathGraph_adj.mpr (Or.inl (by
+          change 2 * k.val + phase + 1 + 1 = 2 * l.val + phase
+          omega)))
+      change (incidenceGraph D.bag).Adj (q (ix k)).val (q r.succ).val at hkr
+      change (incidenceGraph D.bag).Adj (q r.succ).val (q (ix l)).val at hrl
+      rw [hf k] at hkr
+      rw [hf l] at hrl
+      rcases hrj : (q r.succ).val with v | j
+      · rw [hrj] at hkr
+        exact hkr.elim
+      · have hj := (q r.succ).property
+        rw [hrj] at hj hkr hrl
+        change (e r).val.val = .inr j at hrj
+        have hr := (hreach (e r).val).mp (e r).property
+        exact hbadj j (hrj ▸ hr) hj _ _ hkr hrl (fun heq =>
+          (show k ≠ l from fun h => by
+            have hv := congrArg Fin.val h
+            omega) (hinj (Subtype.ext heq)))
+    constructor
+    · intro ha
+      rcases (D.sector_adj_iff hx hi (f k).property.1 (f l).property.1 hbadj hl').mp ha with
+        ⟨_, hk, hl⟩ | ⟨hne, j, hr, hj, hkj, hlj⟩
+      · have ht' (v : A) (hv : v.val ∈ D.flower t) : (p.right ⟨v.val, hv⟩).val = v.val :=
+          hpr _
+        have isRoot (v : A) (hv : v.val ∈ D.flower t) : v = p.a :=
+          ((p.identify v ⟨v.val, hv⟩).mp (Subtype.ext ((hpl v).trans (ht' v hv).symm))).1
+        exact (ha.ne (congrArg Subtype.val ((isRoot (f k) hk).trans (isRoot (f l) hl).symm))).elim
+      · obtain ⟨r, hr'⟩ := incidence j hj hr
+        have near (k : Fin (m + 1)) (hk : (f k).val ∈ D.bag j) :=
+          pathGraph_adj.mp ((hq (ix k) r).mp (by
+            change (incidenceGraph D.bag).Adj (q (ix k)).val (q r).val
+            rw [hf k, hr']
+            exact hk))
+        have hkl : k.val ≠ l.val := fun h => hne (congrArg Subtype.val (congrArg f (Fin.ext h)))
+        apply pathGraph_adj.mpr
+        have hk := near k hkj
+        have hl := near l hlj
+        change 2 * k.val + phase + 1 = r.val ∨ r.val + 1 = 2 * k.val + phase at hk
+        change 2 * l.val + phase + 1 = r.val ∨ r.val + 1 = 2 * l.val + phase at hl
+        omega
+    · intro ha
+      exact (pathGraph_adj.mp ha).elim (step k l) (fun h => (step l k h).symm)
+  let fIso : pathGraph (m + 1) ≃g G.induce A :=
+    { toEquiv := Equiv.ofBijective f ⟨hinj, hsurj⟩
+      map_rel_iff' := fun {k l} => hfadj k l }
+  have entry : (q (ix 0)).val = .inl x := by
+    rcases hends with ⟨hb, hc⟩ | ⟨hb, hc⟩
+    · have hz : phase = 0 := by change D.nodeParity b.val = 0; rw [hb]; rfl
+      rw [show ix 0 = 0 from Fin.ext (by simpa [ix] using hz)]
+      exact hb
+    · have ho : phase = 1 := by change D.nodeParity b.val = 1; rw [hb]; rfl
+      rw [show ix 0 = (0 : Fin (n + 1)).succ from Fin.ext (by simpa [ix] using ho)]
+      exact (congrArg Subtype.val he).trans hc
+  have lastIx : ix (Fin.last m) = Fin.last (n + 1) :=
+    Fin.ext (by change 2 * ((n + 1) / 2) + phase = n + 1; omega)
+  have lastVal : (f (Fin.last m)).val = t := Sum.inl.inj ((hf _).symm.trans (lastIx.symm ▸ hqend))
+  have pa : p.a.val = t := by
+    have hh := congrArg Subtype.val p.root_eq
+    rw [hpl, hpt] at hh
+    exact hh
+  exact ⟨t, m, fIso, p, Sum.inl.inj ((hf 0).symm.trans entry),
+    Subtype.ext (lastVal.trans pa.symm), hpt, congrArg Subtype.val hlast, htf, hpl, hpr, hp⟩
+
 end SectorProjection
 
 end BlockIncidence
