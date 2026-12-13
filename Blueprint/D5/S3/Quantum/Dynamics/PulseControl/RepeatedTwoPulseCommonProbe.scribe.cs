@@ -63,14 +63,18 @@ internal sealed class RepeatedTwoPulseCommonProbeDocument : IScribeDocumentDefin
                 DescribeId.Create("chosen-pair-certifies-common-optimality"),
                 DeclarationHandle.Create(Prefix + "pair_certifies_iff"),
                 H("Which chosen horizon pairs certify optimality"),
-                StatementSource.FromAuthor(Disp(Condition(
-                    App("Cert", Seq(F.Id("m"), Comma, Sp, F.Id("n"))),
-                    Seq(PurePower(F.Id("m")), Sp, Neq, Sp, D(0), Sp, Land, Sp,
-                        PurePower(F.Id("n")), Sp, Neq, Sp, D(0), Sp, Land, Sp,
-                        PurePower(Seq(F.Id("n"), Minus, F.Id("m"))), Sp, Neq, Sp, D(0))))),
+                StatementSource.FromAuthor(Disp(new Formula.Aligned([
+                    Seq(F.Id("m"), Sp, Leq, Sp, F.Id("n"), Comma, Quad, Sp,
+                        F.Id("a"), Sp, Neq, Sp, D(0), Comma, Quad, Sp, F.Id("h"), Sp, Neq, Sp, D(0)),
+                    Condition(
+                        App("Cert", Seq(F.Id("m"), Comma, Sp, F.Id("n"))),
+                        Seq(PurePower(F.Id("m")), Sp, Neq, Sp, D(0), Sp, Land, Sp,
+                            PurePower(F.Id("n")), Sp, Neq, Sp, D(0), Sp, Land, Sp,
+                            PurePower(Seq(F.Id("n"), Minus, F.Id("m"))), Sp, Neq, Sp, D(0)))
+                ]))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Cert(m, n) means these tests imply all-horizon optimality for any pure unit probe. In the rank-two case, order the horizons m ≤ n and the normal coefficients "
+                    "For natural horizons, Cert(m, n) means these tests imply all-horizon optimality for any pure unit probe. In the rank-two case, order the normal coefficients "
                     + "by the columns d and h. The determinant is −sₘsₙsₙ₋ₘ. "
                     + "A nonzero determinant recovers both orthogonality constraints. If it "
                     + "vanishes, one of the two tests implies the other and single-horizon "
@@ -115,9 +119,12 @@ internal sealed class RepeatedTwoPulseCommonProbeDocument : IScribeDocumentDefin
                 DescribeId.Create("unique-universal-pair-of-horizons"),
                 DeclarationHandle.Create(Prefix + "universally_certifying_pair_iff"),
                 H("Only horizons one and two certify every pulse pair"),
-                StatementSource.FromAuthor(Disp(Condition(
-                    App("Universal", Seq(F.Id("m"), Comma, Sp, F.Id("n"))),
-                    Seq(F.Id("m"), Sp, Eq, Sp, D(1), Sp, Land, Sp, F.Id("n"), Sp, Eq, Sp, D(2))))),
+                StatementSource.FromAuthor(Disp(new Formula.Aligned([
+                    Seq(F.Id("m"), Sp, Lt, Sp, F.Id("n")),
+                    Condition(
+                        App("Universal", Seq(F.Id("m"), Comma, Sp, F.Id("n"))),
+                        Seq(F.Id("m"), Sp, Eq, Sp, D(1), Sp, Land, Sp, F.Id("n"), Sp, Eq, Sp, D(2)))
+                ]))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Universal(m, n) means certification for all choices of pulses, with m < n. For a candidate with largest horizon N ≥ 3, set a = cos(π/N). "

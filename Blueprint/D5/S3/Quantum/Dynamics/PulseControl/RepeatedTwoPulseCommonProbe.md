@@ -30,7 +30,7 @@ Write C for the common equality set, G(w₁) for the great circle perpendicular 
 
 **Theorem 1.3 (Which chosen horizon pairs certify optimality).**
 
-$$Cert(m, n) \iff \operatorname{Im}(P^{m}) \neq 0 \land \operatorname{Im}(P^{n}) \neq 0 \land \operatorname{Im}(P^{n-m}) \neq 0$$
+$$\begin{aligned}m \leq n,\quad a \neq 0,\quad h \neq 0\\Cert(m, n) \iff \operatorname{Im}(P^{m}) \neq 0 \land \operatorname{Im}(P^{n}) \neq 0 \land \operatorname{Im}(P^{n-m}) \neq 0\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.pair_certifies_iff` (`✓ std3`). ∎
 
@@ -38,7 +38,7 @@ $$Cert(m, n) \iff \operatorname{Im}(P^{m}) \neq 0 \land \operatorname{Im}(P^{n})
 
 *Commentary.*
 
-Cert(m, n) means these tests imply all-horizon optimality for any pure unit probe. In the rank-two case, order the horizons m ≤ n and the normal coefficients by the columns d and h. The determinant is −sₘsₙsₙ₋ₘ. A nonzero determinant recovers both orthogonality constraints. If it vanishes, one of the two tests implies the other and single-horizon minimality gives a counterexample to certification. The three factors are nonzero precisely when the corresponding powers of P have nonzero imaginary parts.
+For natural horizons, Cert(m, n) means these tests imply all-horizon optimality for any pure unit probe. In the rank-two case, order the normal coefficients by the columns d and h. The determinant is −sₘsₙsₙ₋ₘ. A nonzero determinant recovers both orthogonality constraints. If it vanishes, one of the two tests implies the other and single-horizon minimality gives a counterexample to certification. The three factors are nonzero precisely when the corresponding powers of P have nonzero imaginary parts.
 
 **Theorem 1.4 (Equality sets when two horizon tests are dependent).**
 
@@ -54,7 +54,7 @@ Here h = Im(pq), C is the set of pure unit probes optimal at m and n, and G(w) c
 
 **Theorem 1.5 (Only horizons one and two certify every pulse pair).**
 
-$$Universal(m, n) \iff m = 1 \land n = 2$$
+$$\begin{aligned}m < n\\Universal(m, n) \iff m = 1 \land n = 2\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.universally_certifying_pair_iff` (`✓ std3`). ∎
 
