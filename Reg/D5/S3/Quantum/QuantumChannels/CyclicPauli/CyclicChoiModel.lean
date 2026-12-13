@@ -115,7 +115,11 @@ def sourceRegistration : Registration arena (type_of% (@sharpWitness_unit)) wher
   sensitivity := by
     constructor
     · intro i
-      exact ⟨rejected, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejectedFails⟩
+      refine ⟨rejected, ?_, ?_, rejectedFails⟩
+      · intro j hj
+        exact (hj (Subsingleton.elim j i)).elim
+      · funext a
+        exact nomatch a
     · intro a
       exact nomatch a
   dependence := dependence
@@ -447,7 +451,11 @@ def sourceRegistration : Registration arena (type_of% (@amplify_psd_iff_rank_tes
   sensitivity := by
     constructor
     · intro i
-      exact ⟨rejected, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejectedFails⟩
+      refine ⟨rejected, ?_, ?_, rejectedFails⟩
+      · intro j hj
+        exact (hj (Subsingleton.elim j i)).elim
+      · funext a
+        exact nomatch a
     · intro a
       exact nomatch a
   dependence := dependence
@@ -563,7 +571,11 @@ def sourceRegistration : Registration arena (type_of% (@amplify_two_requires_cut
   sensitivity := by
     constructor
     · intro i
-      exact ⟨rejected, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejectedFails⟩
+      refine ⟨rejected, ?_, ?_, rejectedFails⟩
+      · intro j hj
+        exact (hj (Subsingleton.elim j i)).elim
+      · funext a
+        exact nomatch a
     · intro a
       exact nomatch a
   dependence := by
@@ -656,7 +668,11 @@ def sourceRegistration : Registration arena (type_of% (@sharpChoiValue_nonneg_if
   sensitivity := by
     constructor
     · intro i
-      exact ⟨rejected, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejectedFails⟩
+      refine ⟨rejected, ?_, ?_, rejectedFails⟩
+      · intro j hj
+        exact (hj (Subsingleton.elim j i)).elim
+      · funext a
+        exact nomatch a
     · intro a
       exact nomatch a
   dependence := by

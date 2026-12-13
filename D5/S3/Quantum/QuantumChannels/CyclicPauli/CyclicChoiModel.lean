@@ -1,11 +1,12 @@
 /- GID: D5/S3/Quantum/QuantumChannels/CyclicPauli/CyclicChoiModel
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/QuantumChannels/CyclicPauli/CyclicChoiModel
    mirror-E: none(waiver:kernel-checked-inner-product-proof)
    anchors: []
    utility: none
    digest: A calibrated Bell frame reduces the normalized double-commutator Choi operator and transports rank tests. -/
 
+import D5.S3.Quantum.Entanglement.EntanglementBreaking.ChoiCongruences
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Complex.Order
 import Mathlib.Analysis.InnerProductSpace.Positive
@@ -23,21 +24,6 @@ open Matrix
 set_option autoImplicit false
 
 namespace D5.S3.Quantum.QuantumChannels.CyclicPauli.Internal
-
-/-- Matrix-unit Choi entries for a two-sided multiplication, in reference-first order. -/
-private theorem sandwich_choi_entries {n : Type*} [Fintype n] [DecidableEq n]
-    (B C : Matrix n n ℂ) :
-    (fun (p q : n × n) => (B * Matrix.single p.1 q.1 (1 : ℂ) * C : Matrix n n ℂ) p.2 q.2) =
-      Matrix.vecMulVec B.vec (star Cᴴ.vec) := by
-  ext ⟨r, a⟩ ⟨s, b⟩
-  change (B * Matrix.single r s (1 : ℂ) * C : Matrix n n ℂ) a b = B a r * star (star (C s b))
-  rw [star_star, Matrix.mul_assoc, Matrix.mul_apply]
-  have h (j : n) : (Matrix.single r s (1 : ℂ) * C : Matrix n n ℂ) j b = if j = r then C s b else 0 := by
-    by_cases hj : j = r
-    · subst j
-      simp
-    · rw [Matrix.single_mul_apply_of_ne _ _ _ _ _ hj, ite_eq_right hj]
-  simp [h, mul_ite]
 
 /-- Matrix-unit Choi entries of a scalar multiple of trace times identity. -/
 private theorem depolarizing_choi_entries {n : Type*} [Fintype n] [DecidableEq n]
@@ -708,7 +694,7 @@ private theorem commutator_smul (z : ℂ) (B M : Matrix Site Site ℂ) :
     commutator B (z • M) = z • commutator B M := by
   simp only [commutator, Matrix.mul_smul, Matrix.smul_mul, smul_sub]
 
-/-- The R408 map acts complex-linearly on all matrices, before any positivity test. -/
+/-- The Pauli double commutator is complex-linear on all physical matrices. -/
 noncomputable def lambdaLinear (c : Bool) (t : ℝ) :
     Matrix Site Site ℂ →ₗ[ℂ] Matrix Site Site ℂ where
   toFun := lambda c t
@@ -721,60 +707,27 @@ noncomputable def lambdaLinear (c : Bool) (t : ℝ) :
       ← Finset.smul_sum, smul_sub, smul_smul, RingHom.id_apply]
     congr 1 <;> congr 1 <;> ring
 
-private def block {k : ℕ} (M : Matrix (Fin k × Site) (Fin k × Site) ℂ)
-    (p q : Fin k) : Matrix Site Site ℂ :=
-  M.submatrix (fun u => (p, u)) (fun v => (q, v))
-
-/-- Entrywise action of the identity on the reference and λ on each physical block. -/
+/-- The reference factor acts identically and the physical factor uses the Pauli map. -/
 noncomputable def amplify (k : ℕ) (c : Bool) (t : ℝ) :
     Matrix (Fin k × Site) (Fin k × Site) ℂ →ₗ[ℂ]
-      Matrix (Fin k × Site) (Fin k × Site) ℂ where
-  toFun M := Matrix.of fun p q => lambdaLinear c t (block M p.1 q.1) p.2 q.2
-  map_add' M N := by
-    ext p q
-    change lambdaLinear c t (block M p.1 q.1 + block N p.1 q.1) p.2 q.2 = _
-    rw [map_add]
-    rfl
-  map_smul' z M := by
-    ext p q
-    change lambdaLinear c t (z • block M p.1 q.1) p.2 q.2 = _
-    rw [map_smul]
-    rfl
+      Matrix (Fin k × Site) (Fin k × Site) ℂ :=
+  D5.S3.Quantum.Entanglement.EntanglementBreaking.amplify k (lambdaLinear c t)
 
-private theorem lambda_matrixUnits (c : Bool) (t : ℝ) (M : Matrix Site Site ℂ) :
-    lambda c t M = ∑ i : Site, ∑ j : Site, M i j • lambda c t (Matrix.single i j 1) := by
-  have hm : (∑ i : Site, ∑ j : Site, M i j • Matrix.single i j (1 : ℂ)) = M := by
-    ext p q
-    simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
-  change lambdaLinear c t M = ∑ i : Site, ∑ j : Site, M i j •
-    lambdaLinear c t (Matrix.single i j 1)
-  conv_lhs => rw [← hm]
-  simp only [map_sum, map_smul]
+private theorem inputChoi_normalized (c : Bool) (t : ℝ) :
+    D5.S3.Quantum.Entanglement.EntanglementBreaking.inputChoi (lambdaLinear c t) =
+      (4 : ℂ) • normalizedChoi c t := by
+  ext ⟨p, a⟩ ⟨q, b⟩
+  change lambda c t (Matrix.single p q 1) a b =
+    4 * ((1/4) * lambda c t (Matrix.single p q 1) a b)
+  ring
 
 /-- The pure-input congruence uses four times the normalized reference-first Choi matrix. -/
 private theorem amplify_pure (k : ℕ) (c : Bool) (t : ℝ) (X : Matrix (Fin k) Site ℂ) :
     amplify k c t (vecMulVec (fun p => X p.1 p.2) (star (fun p => X p.1 p.2))) =
       (4 : ℂ) • ((X ⊗ₖ (1 : Matrix Site Site ℂ)) * normalizedChoi c t *
         (X ⊗ₖ (1 : Matrix Site Site ℂ))ᴴ) := by
-  let J : Matrix ChoiIndex ChoiIndex ℂ :=
-    Matrix.of fun p q => lambda c t (Matrix.single p.1 q.1 1) p.2 q.2
-  have hscale : (4 : ℂ) • normalizedChoi c t = J := by
-    change (4 : ℂ) • ((1/4 : ℂ) • J) = J
-    rw [smul_smul]
-    norm_num
-  rw [← Matrix.smul_mul, ← Matrix.mul_smul, hscale]
-  ext ⟨p, u⟩ ⟨q, v⟩
-  change lambda c t (Matrix.of fun i j => X p i * star (X q j)) u v = _
-  rw [lambda_matrixUnits]
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
-    Fintype.sum_prod_type, conjTranspose_kronecker, conjTranspose_one, kronecker_apply,
-    one_apply, conjTranspose_apply, Matrix.of_apply, J]
-  simp only [mul_ite, ite_mul, mul_one, zero_mul, mul_zero, Finset.sum_ite_eq,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
-  ring
+  rw [amplify, D5.S3.Quantum.Entanglement.EntanglementBreaking.amplify_vecMulVec,
+    inputChoi_normalized, Matrix.mul_smul, Matrix.smul_mul]
 
 private theorem sector2_hermitian : (sector2 : Matrix ChoiIndex ChoiIndex ℂ).IsHermitian := by
   have h (A : Matrix Site Site ℂ) : (vecMulVec A.vec (star A.vec)).IsHermitian := by

@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/QuantumChannels/CyclicPauli/CyclicQubitPositivity
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/QuantumChannels/CyclicPauli/CyclicQubitPositivity
    mirror-E: none(waiver:kernel-checked-inner-product-proof)
    anchors: []
@@ -87,9 +87,6 @@ private theorem trace_H {P : Mat} (hP : Pᴴ = P) (hPP : P * P = P) :
     trace (H P) = (overlap P : ℂ) := by
   rw [H, trace_mul_comm (P * F) P, ← mul_assoc, hPP, trace_mul_comm P F,
     trace_F_mul_projection hP]
-
-private theorem H_hermitian {P : Mat} (hP : Pᴴ = P) : (H P)ᴴ = H P := by
-  simp [H, conjTranspose_mul, hP, F_hermitian, mul_assoc]
 
 private theorem projection_mul_H {P : Mat} (hPP : P * P = P) :
     P * H P = H P := by
@@ -195,96 +192,10 @@ private theorem normal_denominators_pos (x : ℝ) {P : Mat} (hP : Pᴴ = P)
   unfold alpha beta
   exact ⟨by linarith, by linarith, by linarith⟩
 
-/-- The R410 weighted Hermitian form, linear in its second matrix argument. -/
-noncomputable def weightedForm (x : ℝ) (P M N : Mat) : ℂ :=
-  trace ((F * M)ᴴ * (F * N) * singletWeight x P) +
-  trace ((T * M)ᴴ * (T * N) * tripletWeight x P)
-
 private theorem trace_R_mul (M : Mat) : trace (R * M) = signedTrace M := by
   simp only [R, T, sub_mul, one_mul, trace_sub, trace_F_mul]
   simp [trace, signedTrace, Fin.sum_univ_four]
   ring
-
-private theorem weightedForm_Z (x : ℝ) {P M : Mat} (hP : Pᴴ = P) (hPP : P * P = P)
-    (hM : M * P = M) (hx : x ≠ 0) (ha : alpha x P ≠ 0) (hb : beta x P ≠ 0) :
-    weightedForm x P M (Z x P) = star (signedTrace M) := by
-  have hPM : P * Mᴴ = Mᴴ := by
-    simpa only [conjTranspose_mul, hP] using congrArg Matrix.conjTranspose hM
-  have hR : Rᴴ = R := by simp [R, T_hermitian, F_hermitian]
-  rw [weightedForm, mul_assoc _ (F * Z x P), mul_assoc _ (T * Z x P),
-    singlet_normal x hP hPP ha, triplet_normal x hP hPP hx hb,
-    conjTranspose_mul, conjTranspose_mul, F_hermitian, T_hermitian,
-    mul_neg, trace_neg, mul_assoc (Mᴴ) F, ← mul_assoc F F, F_mul_F,
-    mul_assoc (Mᴴ) T, ← mul_assoc T T, T_mul_T, add_comm _ _, ← sub_eq_add_neg,
-    ← trace_sub]
-  rw [← mul_sub, ← sub_mul, ← R, ← mul_assoc, trace_mul_comm _ P, ← mul_assoc, hPM,
-    ← hR, ← conjTranspose_mul, trace_conjTranspose, trace_R_mul]
-
-/-- The normal equations give the signed-trace representer throughout the closed overlap interval. -/
-private theorem weightedForm_Z_of_one_lt (x : ℝ) {P M : Mat} (hP : Pᴴ = P)
-    (hPP : P * P = P) (hM : M * P = M) (hx : 1 < x) :
-    weightedForm x P M (Z x P) = star (signedTrace M) := by
-  obtain ⟨hx', ha, hb⟩ := normal_denominators_pos x hP hPP hx
-  exact weightedForm_Z x hP hPP hM hx'.ne' ha.ne' hb.ne'
-
-private theorem trace_self_weights {P M : Mat} (hP : Pᴴ = P) (hM : M * P = M) :
-    trace (Mᴴ * M * P) = trace (Mᴴ * M) ∧
-      trace (Mᴴ * M * H P) = trace (Mᴴ * M * F) := by
-  have hPM : P * Mᴴ = Mᴴ := by
-    simpa only [conjTranspose_mul, hP] using congrArg Matrix.conjTranspose hM
-  constructor
-  · rw [mul_assoc, hM]
-  · calc
-      trace (Mᴴ * M * H P) = trace ((Mᴴ * (M * P) * F) * P) := by simp [H, mul_assoc]
-      _ = trace (Mᴴ * M * F) := by
-        rw [hM, trace_mul_comm _ P, ← mul_assoc, ← mul_assoc, hPM]
-
-private theorem trace_self (M : Mat) : trace (Mᴴ * M) = (frobSq M : ℂ) := by
-  change trace (Mᴴ * M) = Complex.ofRealHom (frobSq M)
-  simp only [trace, diag, mul_apply, conjTranspose_apply, ← starRingEnd_apply,
-    ← Complex.normSq_eq_conj_mul_self, frobSq, map_sum]
-  exact Finset.sum_comm
-
-private theorem trace_self_F (M : Mat) :
-    trace (Mᴴ * M * F) = (∑ k, Complex.normSq (M k 0) : ℝ) := by
-  change trace (Mᴴ * M * F) = Complex.ofRealHom (∑ k, Complex.normSq (M k 0))
-  rw [trace_mul_comm _ F, trace_F_mul]
-  simp only [mul_apply, conjTranspose_apply, ← starRingEnd_apply,
-    ← Complex.normSq_eq_conj_mul_self, map_sum]
-  rfl
-
-/-- On the right support, the R410 form has exactly the diagonal energy from R409. -/
-private theorem weightedForm_self (x : ℝ) {P M : Mat} (hP : Pᴴ = P) (hM : M * P = M) :
-    weightedForm x P M M = (weightedFrobSq x M : ℂ) := by
-  have hFM : (F * M) * P = F * M := by rw [mul_assoc, hM]
-  have hTM : (T * M) * P = T * M := by rw [mul_assoc, hM]
-  obtain ⟨hFP, hFH⟩ := trace_self_weights hP hFM
-  obtain ⟨hTP, hTH⟩ := trace_self_weights hP hTM
-  rw [weightedForm, singletWeight, tripletWeight, mul_add, mul_sub, Matrix.mul_smul,
-    Matrix.mul_smul, Matrix.mul_smul, trace_add, trace_sub, trace_smul, trace_smul,
-    trace_smul, hFP, hFH, hTP, hTH, trace_self, trace_self, trace_self_F, trace_self_F]
-  apply Complex.ext
-  · norm_num [frobSq, weightedFrobSq, mixedSq, tripletSq, F, T, sub_mul, diagonal_mul,
-      Matrix.sub_apply, Fin.sum_univ_four, Fin.sum_univ_three, Complex.mul_re, Complex.add_re,
-      Complex.sub_re]
-    ring
-  · simp [Complex.add_im, Complex.sub_im, Complex.mul_im]
-
-private theorem weightedFrobSq_Z (x : ℝ) {P : Mat} (hP : Pᴴ = P)
-    (hPP : P * P = P) (hx : 1 < x) :
-    signedTrace (Z x P) = (weightedFrobSq x (Z x P) : ℂ) := by
-  have hZ := Z_mul_projection x hPP
-  have h := (weightedForm_Z_of_one_lt x hP hPP hZ hx).symm.trans (weightedForm_self x hP hZ)
-  rw [← star_star (signedTrace (Z x P)), h, Complex.star_def, Complex.conj_ofReal]
-
-private theorem weightedForm_Z_at_sharpSlope {P M : Mat} (hP : Pᴴ = P)
-    (hPP : P * P = P) (hM : M * P = M) :
-    weightedForm sharpSlope P M (Z sharpSlope P) = star (signedTrace M) := by
-  apply weightedForm_Z_of_one_lt sharpSlope hP hPP hM
-  have hs : (3 : ℝ) < Real.sqrt 17 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
-  unfold sharpSlope
-  linarith
-
 
 end D5.S3.Quantum.QuantumChannels.CyclicPauli.ProjectionNormal
 
@@ -699,32 +610,6 @@ private theorem trace_idempotent_eq_rank {P : Mat} (hPP : P * P = P) :
   have hp := (LinearMap.isProj_range_iff_isIdempotentElem P.toEuclideanLin).mpr hidem
   rw [rank_eq_finrank_range_euclidean, ← hp.trace, Matrix.toEuclideanLin_eq_toLin_orthonormal,
     Matrix.trace_toLin_eq]
-
-private theorem trace_rightSupport (A : Mat) : trace (rightSupport A) = (A.rank : ℂ) := by
-  rw [trace_idempotent_eq_rank (rightSupport_idempotent A), rightSupport_rank]
-
-/-- The unit coordinate vector of the singlet in the fixed sector frame. -/
-noncomputable def e0 : SectorSpace := EuclideanSpace.single 0 1
-
-private theorem overlap_eq_norm_sq {P : Mat} (hP : Pᴴ = P) (hPP : P * P = P) :
-    overlap P = ‖P.toEuclideanLin e0‖ ^ 2 := by
-  have hcol (k : Site) : (P.toEuclideanLin e0) k = P k 0 := by
-    rw [Matrix.toLpLin_apply]
-    simp [e0, mulVec, dotProduct, PiLp.single_apply]
-  rw [EuclideanSpace.norm_sq_eq]
-  simp only [hcol, Complex.sq_norm]
-  have hdiag : P 0 0 = ∑ k, (Complex.normSq (P k 0) : ℂ) := by
-    calc
-      P 0 0 = (Pᴴ * P) 0 0 := by rw [hP, hPP]
-      _ = _ := by simp only [Matrix.mul_apply, conjTranspose_apply,
-        ← starRingEnd_apply, ← Complex.normSq_eq_conj_mul_self]
-  have hre := congrArg Complex.reAddGroupHom hdiag
-  rw [map_sum] at hre
-  exact hre
-
-private theorem trace_H_eq_norm_sq {P : Mat} (hP : Pᴴ = P) (hPP : P * P = P) :
-    trace (P * F * P) = (↑(‖P.toEuclideanLin e0‖ ^ 2) : ℂ) := by
-  rw [← H, trace_H hP hPP, overlap_eq_norm_sq hP hPP]
 
 private theorem R_mul_F : R * F = -F := by
   have hFF : F * F = F := by

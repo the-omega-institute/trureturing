@@ -79,7 +79,11 @@ def sourceRegistration : Registration arena (type_of% (@cyclic_qubit_amplificati
   sensitivity := by
     constructor
     · intro i
-      exact ⟨rejected, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejectedFails⟩
+      refine ⟨rejected, ?_, ?_, rejectedFails⟩
+      · intro j hj
+        exact (hj (Subsingleton.elim j i)).elim
+      · funext a
+        exact nomatch a
     · intro a
       exact nomatch a
   dependence := dependence
