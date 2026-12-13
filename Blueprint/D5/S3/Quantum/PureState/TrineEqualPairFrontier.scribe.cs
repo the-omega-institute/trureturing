@@ -82,7 +82,7 @@ internal sealed class TrineEqualPairFrontierDocument : IScribeDocumentDefinition
                                         Seq(Open, D(1, 4), Minus, D(1, 5), p, Close))),
                                     Seq(D(2, 8), Minus, D(2, 7), p)), D(2)),
                                 p))),
-                        Paragraph(Text("For q at least 2/3 the score decreases strictly with q. Evaluating "
+                        Paragraph(Text("For 0 ≤ p ≤ 14/15, the score decreases strictly on 2/3 ≤ q ≤ 6/7. Evaluating "
                             + "it at 6/7 and 2/3 gives the breakpoints 9/16 and 338/363. In the last range only "
                             + "q below 2/3 is feasible. There the score inequality becomes a quadratic "
                             + "inequality in √(pq), and the larger root gives the greatest q. The designated "

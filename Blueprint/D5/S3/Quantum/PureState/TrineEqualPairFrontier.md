@@ -38,7 +38,7 @@ $$
 Q=\frac{\frac{2p+\sqrt{72p(1-p)(14-15p)}}{28-27p}^{2}}{p}
 $$
 
-For q at least 2/3 the score decreases strictly with q. Evaluating it at 6/7 and 2/3 gives the breakpoints 9/16 and 338/363. In the last range only q below 2/3 is feasible. There the score inequality becomes a quadratic inequality in √(pq), and the larger root gives the greatest q. The designated label bound excludes p above 14/15.
+For 0 ≤ p ≤ 14/15, the score decreases strictly on 2/3 ≤ q ≤ 6/7. Evaluating it at 6/7 and 2/3 gives the breakpoints 9/16 and 338/363. In the last range only q below 2/3 is feasible. There the score inequality becomes a quadratic inequality in √(pq), and the larger root gives the greatest q. The designated label bound excludes p above 14/15.
 
 ## References
 
