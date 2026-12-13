@@ -1,0 +1,68 @@
+name: 'Validate sequential high-memory builds in the ordinary host'
+on:
+  push:
+    branches: ['integration-ci-lean-oom-guard-ordinary-aa988854ccac']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_CACHE_WRITES: 'false'
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: control
+          sparse-checkout: .github/fixtures/lean-oom-guard
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '44a3cebcf39b38a20fb44c6689d4c43111a06d2f'
+          path: host
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /CLAUDE.md
+            /AGENTS.md
+            /D5/S1/Recurrence/Parity/ExponentialImplicitParityPeriodThree.lean
+            /D5/S0/Certificates/Games/VersionBOddCountUnderdetermines.lean
+            /Makefile
+            /global.json
+            /Directory.*
+            /lakefile.toml
+            /lake-manifest.json
+            /lean-toolchain
+            /.gitignore
+            /.github/actions/
+            /.github/scripts/
+            /.config/
+            /Meta/
+            /Reg/lake*
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Exercise the installed sequential build pointer and compare with the original
+        run: python3 -B control/.github/fixtures/lean-oom-guard/consumer.py host "$RUNNER_TEMP/guard-evidence" control/.github/fixtures/lean-oom-guard
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: guard-${{ matrix.runner }}
+          path: ${{ runner.temp }}/guard-evidence
+          include-hidden-files: true
+          if-no-files-found: warn
