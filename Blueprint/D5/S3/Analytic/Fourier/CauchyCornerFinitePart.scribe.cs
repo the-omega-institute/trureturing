@@ -47,7 +47,27 @@ internal sealed class CauchyCornerFinitePartDocument : IScribeDocumentDefinition
                     + "and violates the registered law.")),
                 Paragraph(Text("Proof source "
                     + "https://github.com/the-omega-institute/trureturing-books/issues/10092#issuecomment-7647247132"))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-corner-finite-part-improved"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/Fourier/CauchyCornerFinitePart.cauchy_corner_finite_part_improved"),
+                H("Improved upper endpoint of the centered limit"),
+                StatementSource.FromAuthor(Disp(ImprovedStatement())),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "At regularizer a = 1 the absolute logarithmic error bound "
+                        + "applies to F(r) for every r ≥ 0. As r tends to infinity, "
+                        + "the existing finite-part convergence transfers this uniform "
+                        + "upper bound to the same limit d. The finite-part convergence "
+                        + "theorem supplies the lower endpoint 0.")),
+                    Paragraph(Text(
+                        "The elementary upper-bound note is associated with "
+                        + "https://github.com/the-omega-institute/trureturing-requests/issues/2022. "
+                        + "See the finite-part proof in the book source at "
+                        + "https://github.com/the-omega-institute/trureturing-books/issues/10092#issuecomment-7647247132"))),
+                DescribeRole.Theorem))));
 
     private static Formula Statement()
     {
@@ -65,6 +85,17 @@ internal sealed class CauchyCornerFinitePartDocument : IScribeDocumentDefinition
             D(0), Le, Sp, r, Lt, upper, Implies, Sp, fr, Lt, fR, Comma, Quad,
             Exists, Sp, d, InMacro, OpenBracket, D(0), Comma, Sqrt, Grp(D(2)),
             CloseBracket, Comma, Sp, Seq(F.Id("F"), Open, r, Close), To, Sp, d,
+            Sp, Open, r, To, Infty, Close);
+    }
+
+    private static Formula ImprovedStatement()
+    {
+        var d = F.Id("d");
+        var r = F.Id("r");
+        var bound = Multiply(Seq(Sqrt, Grp(D(2))), Seq(Open, D(1), Minus,
+            new Formula.Fraction(Call("exp", Seq(Minus, D(2))), D(2)), Close));
+        return Seq(Exists, Sp, d, InMacro, OpenBracket, D(0), Comma, bound,
+            CloseBracket, Comma, Sp, Call("finitePart", r), To, Sp, d,
             Sp, Open, r, To, Infty, Close);
     }
 }
