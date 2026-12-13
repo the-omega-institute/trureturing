@@ -18,6 +18,7 @@ direct_frozen_dependencies: D5/S3/Quantum/Dynamics/GroverBandMinimax owns pointS
 import D5.S3.Quantum.Dynamics.GroverBandMinimax
 import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.LinearAlgebra.Lagrange
 
@@ -334,9 +335,7 @@ private theorem success_eq {N : ℕ} {w : Fin (N + 1) → ℝ} (hw : IsLottery w
   intro i _
   push_cast
   rw [show (oddIndex i : ℝ) * (2 * θ) = 2 * ((oddIndex i : ℝ) * θ) by ring,
-    Real.cos_two_mul]
-  rw [show Real.cos ((oddIndex i : ℝ) * θ) ^ 2 =
-    1 - Real.sin ((oddIndex i : ℝ) * θ) ^ 2 by linarith [Real.sin_sq_add_cos_sq ((oddIndex i : ℝ) * θ)]]
+    Real.cos_two_mul_eq_one_sub]
   ring
 
 private theorem halfWidth_pos {h : ℝ} (hh : 0 < h) (hh' : h < π / 4) :
@@ -377,11 +376,6 @@ private theorem interval_to_angle {h x : ℝ} (hh : 0 < h) (hh' : h < π / 4)
     Real.arcsin x by ring]
   exact Real.sin_arcsin (by linarith [hx.1, Real.sin_le_one (2 * h)])
     (hx.2.trans (Real.sin_le_one _))
-
-private theorem chebyshev_abs_le_one (d : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1) 1) :
-    |(T ℝ (d : ℤ)).eval x| ≤ 1 := by
-  rw [← Real.cos_arccos hx.1 hx.2, T_real_cos]
-  exact Real.abs_cos_le_one _
 
 private theorem chebyshev_eval_inv_pos (d : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
     0 < (T ℝ (d : ℤ)).eval a⁻¹ := by
@@ -449,7 +443,7 @@ private theorem optimal_attains (N : ℕ) {h : ℝ} (hh : 0 < h) (hh' : h < π /
       · calc
           _ ≤ a⁻¹ * a := mul_le_mul_of_nonneg_left hx.2 (inv_nonneg.mpr ha.le)
           _ = 1 := inv_mul_cancel₀ ha.ne'
-    have hb := (abs_le.mp (chebyshev_abs_le_one d hs)).2
+    have hb := (eval_T_real_mem_Icc (d : ℤ) hs).2
     rw [hexp]
     linarith [mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr hD.le)]
   · obtain ⟨θ, hθ, hcos⟩ := interval_to_angle hh hh' (x := a) ⟨by linarith, le_rfl⟩
