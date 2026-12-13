@@ -6,6 +6,7 @@
    utility: none
    digest: Exact polynomial certificates for nonregular antipodal hyperideal stiffness.
 -/
+import D5.S3.Geometry.Hyperideal.CFMPConnectedMixedCapObstruction
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Data.Rat.Lemmas
@@ -703,3 +704,97 @@ end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrenc
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrenceRestriction_multi_cover
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrence_hessian_coercive
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrence_normal_diagonal
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence
+
+/-- Direct readout from the protected face-pair/orbit ledger. A local edge
+has the complementary endpoints of its omitted face pair. -/
+def literalOwnerRaw (p : Fin 160 × Fin 6) : Nat :=
+  CFMPMixedSplice.orbitRows.findIdx (fun (a,b,row) =>
+    let k := if a == 0 then 6-b else if a == 1 then 4-b else 0
+    k == p.2.val && (if p.1.val < 80 then row.contains p.1.val
+      else row.any (fun r => 80 + (CFMPMixedSplice.p[a]!)[r]! == p.1.val)))
+
+def literalOwner (p : Fin 160 × Fin 6) : Fin 25 :=
+  Fin.ofNat 25 (literalOwnerRaw p)
+
+private def witnessRows : Array (Array ℕ) := #[
+  #[5, 11, 17, 485, 491, 497], #[23, 29, 35, 41, 47, 53], #[4, 10, 16, 22, 28, 34], #[52, 94, 112, 148, 214, 532],
+  #[256, 268, 358, 382, 448, 748], #[292, 334, 352, 388, 454, 772], #[3, 21, 27, 483, 501, 507], #[9, 15, 33, 39, 45, 51],
+  #[75, 87, 99, 111, 153, 201], #[243, 261, 267, 723, 741, 747], #[315, 327, 339, 351, 393, 441], #[2, 38, 62, 116, 176, 236],
+  #[8, 14, 20, 26, 32, 44], #[242, 278, 302, 356, 416, 476], #[248, 254, 260, 266, 272, 284], #[1, 7, 19, 31, 43, 49],
+  #[13, 25, 79, 97, 103, 121], #[37, 61, 85, 133, 157, 163], #[241, 247, 259, 271, 277, 283], #[253, 265, 319, 337, 343, 361],
+  #[0, 30, 36, 498, 636, 660], #[6, 12, 18, 24, 48, 54], #[42, 102, 114, 132, 174, 510], #[240, 270, 276, 738, 876, 900],
+  #[246, 252, 258, 264, 282, 288]
+]
+
+def witnessCode (e : Fin 25) (i : Fin 6) := (witnessRows[e.val]!)[i.val]!
+
+def witnessSlot (p : Fin 25 × Fin 6) : Fin 160 × Fin 6 :=
+  (Fin.ofNat 160 (witnessCode p.1 p.2 / 6), Fin.ofNat 6 (witnessCode p.1 p.2 % 6))
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1200000 in
+theorem witnessSlot_owner_raw (p : Fin 25 × Fin 6) :
+    literalOwnerRaw (witnessSlot p) = p.1.val := by
+  rcases p with ⟨e,i⟩
+  revert i
+  fin_cases e <;> decide
+
+theorem witnessSlot_owner (p : Fin 25 × Fin 6) : literalOwner (witnessSlot p) = p.1 := by
+  apply Fin.ext
+  simp [literalOwner, witnessSlot_owner_raw]
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1200000 in
+theorem witnessSlot_injective_row (e : Fin 25) :
+    Function.Injective (fun i : Fin 6 => witnessSlot (e,i)) := by
+  fin_cases e <;> decide
+
+def literalMultiCover : Fin 25 × Fin 6 ↪ Fin 160 × Fin 6 where
+  toFun := witnessSlot
+  inj' := by
+    rintro ⟨e,i⟩ ⟨f,j⟩ h
+    have he : e = f := by
+      change (e,i).1 = (f,j).1
+      rw [← witnessSlot_owner (e,i), ← witnessSlot_owner (f,j), h]
+    subst f
+    exact Prod.ext rfl (witnessSlot_injective_row e h)
+
+
+
+open scoped BigOperators RealInnerProductSpace
+
+noncomputable def carrierRestrict := occurrenceRestriction literalOwner
+noncomputable def carrierScatter := occurrenceScatter literalOwner
+
+/-- All 25 physical edge owners occur at least six times in the literal
+carrier. No independence assumption on the six coordinates within a cell. -/
+theorem literal_carrier_sixfold_cover (v : EuclideanSpace ℝ (Fin 25)) :
+    6 * ‖v‖^2 ≤ ∑ t : Fin 160, ‖carrierRestrict t v‖^2 := by
+  simpa only [Nat.cast_ofNat, carrierRestrict] using
+    occurrenceRestriction_multi_cover 6 literalOwner literalMultiCover witnessSlot_owner v
+
+/-- The physical incidence maps turn a common local co-volume Hessian bound
+into a global bound six times as large. The local geometric Hessians are inputs. -/
+theorem literal_carrier_hessian_bound
+    (H : Fin 160 → EuclideanSpace ℝ (Fin 6) →L[ℝ] EuclideanSpace ℝ (Fin 6))
+    (α : ℝ) (hα : 0 ≤ α)
+    (hLocal : ∀ t z, α * ‖z‖^2 ≤ ⟪H t z, z⟫)
+    (v : EuclideanSpace ℝ (Fin 25)) :
+    (6*α) * ‖v‖^2 ≤ ⟪(∑ t, ((carrierScatter t).comp (H t)).comp (carrierRestrict t)) v, v⟫ := by
+  have hh := mul_le_mul_of_nonneg_left (literal_carrier_sixfold_cover v) hα
+  calc
+    _ = α * (6 * ‖v‖^2) := by ring
+    _ ≤ α * ∑ t, ‖carrierRestrict t v‖^2 := hh
+    _ = ∑ t, α * ‖carrierRestrict t v‖^2 := Finset.mul_sum ..
+    _ ≤ ∑ t, ⟪H t (carrierRestrict t v), carrierRestrict t v⟫ :=
+      Finset.sum_le_sum fun t _ => hLocal t _
+    _ = _ := by
+      simp [carrierRestrict, carrierScatter, sum_inner, occurrenceScatter_adjoint]
+
+#print axioms witnessSlot_owner_raw
+#print axioms literal_carrier_sixfold_cover
+#print axioms literal_carrier_hessian_bound
+
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence

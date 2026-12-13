@@ -63,5 +63,11 @@ internal sealed class CFMPDisphenoidStiffnessDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("The diagonal cardinality counts all local slots mapping to each shared edge."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cfmp-occurrence-hessian-coercive"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.occurrence_hessian_coercive"),
                 H("Incidence coverage carries local coercivity to the global carrier"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The general theorem uses an explicit squared-norm coverage bound and local Hessian inputs."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The general theorem uses an explicit squared-norm coverage bound and local Hessian inputs."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-actual-ledger-sixfold-coverage"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.literal_carrier_sixfold_cover"),
+                H("The protected carrier gives six distinct occurrences for every owner"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exact source reads protected complementary face pairs and checks the 150 selected witnesses without duplicating the ledger."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-actual-ledger-hessian-pullback"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.literal_carrier_hessian_bound"),
+                H("Local Hessian coercivity lifts through the literal carrier occurrences"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The operator now uses the actual ledger; the local geometric Hessian inequality is still an explicit input."))), DescribeRole.Theorem))));
 }
