@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Riordan/Exponential/HeQuestionSixTwo.questi
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Riordan/Exponential/HeQuestionSixTwo.question6_2` (`✓ std3`). ∎
 
+*Resolves.* `Problems/he-2026-exponential-multiple-riordan-question-6-2` (proved) by `D5/S3/Combinatorics/Riordan/Exponential/HeQuestionSixTwo.question6_2`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"he-2026-exponential-multiple-riordan-question-6-2","declaration_gid":"D5/S3/Combinatorics/Riordan/Exponential/HeQuestionSixTwo.question6_2","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tian-Xiao He (2026). *Exponential Double and Multiple Riordan Arrays as Fiber Products*. DOI: [10.48550/arXiv.2611.17748](https://doi.org/10.48550/arXiv.2611.17748). URL: <https://arxiv.org/abs/2611.17748v1>.

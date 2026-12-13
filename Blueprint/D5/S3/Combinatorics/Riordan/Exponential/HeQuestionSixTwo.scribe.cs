@@ -36,6 +36,9 @@ internal sealed class HeQuestionSixTwoDocument : IScribeDocumentDefinition
                         "A family of finite-order classes of the generalized Riordan compression groups lifts to a finite-order class of the multiple group exactly when all the block slopes agree. Each block supplies its own multiplier constant. The statement concerns conjugacy classes. Interleaving the given matrices themselves requires agreement of their full substitutions in the fiber product.")),
                     Paragraph(Text(
                         "A finite group embeds exactly when it is abelian and its generator rank is at most ℓ+1. The averaging construction gives a faithful complex-unit parameter representation of an embedded finite group. The finite-group rank criterion supplies the converse."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("he-2026-exponential-multiple-riordan-question-6-2"),
+                    ResolutionKind.Proved))),
         []));
 }
