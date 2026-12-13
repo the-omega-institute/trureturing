@@ -8,7 +8,7 @@ internal sealed class YoshidaFiveMatchingTargetsDocument : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Coloring/YoshidaFiveMatchingTargets.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/yoshida2026targetramsey");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/yoshida2026targetramsey");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Among isolate-free six-edge graphs that contain a five-edge matching, the order determines both Ramsey numbers.",

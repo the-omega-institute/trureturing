@@ -7,7 +7,7 @@ internal sealed class YoshidaTargetRamseyDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/yoshida2026targetramsey");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/yoshida2026targetramsey");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The ordinary and target Ramsey numbers agree for the six-edge targets with a five-edge matching.",
