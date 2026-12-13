@@ -17,11 +17,11 @@ open scoped ComplexOrder
 
 noncomputable section
 
-private def gauge (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
+def gauge (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
     (M : Matrix (Fin 3) (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   fun i j => d i * M (σ i) (σ j) * star (d j)
 
-private theorem gauge_psd (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
+theorem gauge_psd (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
     {M : Matrix (Fin 3) (Fin 3) ℂ} (hM : M.PosSemidef) :
     (gauge d σ M).PosSemidef := by
   have h := (hM.submatrix σ).mul_mul_conjTranspose_same (diagonal d)
@@ -29,7 +29,7 @@ private theorem gauge_psd (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
   ext i j
   simp [gauge, diagonal_conjTranspose, diagonal_mul, mul_diagonal]
 
-private theorem gauge_diag (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
+theorem gauge_diag (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
     (hd : ∀ i, d i * star (d i) = 1) (M : Matrix (Fin 3) (Fin 3) ℂ) (i : Fin 3) :
     gauge d σ M i i = M (σ i) (σ i) := by
   unfold gauge
@@ -38,7 +38,7 @@ private theorem gauge_diag (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
     _ = _ := by rw [hd, one_mul]
 
 -- In the reordered phase gauge every off-diagonal input overlap is 1/4.
-private theorem gauge_residual (ω : ℂ) (hw : IsPrimitiveRoot ω 3) (σ : Fin 3 ≃ Fin 3)
+theorem gauge_residual (ω : ℂ) (hw : IsPrimitiveRoot ω 3) (σ : Fin 3 ≃ Fin 3)
     (S : Matrix (Fin 3) (Fin 3) ℂ) :
     let d := fun i => ω ^ (σ i).val
     let X := gauge d σ S
@@ -79,7 +79,7 @@ private theorem gauge_outer_sum (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
         (c * (a i * star (a j)) + f * (b i * star (b j))) := by ring
     _ = _ := by rw [hd, hd, one_mul, one_mul]
 
-private theorem gauge_injective (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
+theorem gauge_injective (d : Fin 3 → ℂ) (σ : Fin 3 ≃ Fin 3)
     (hd : ∀ i, d i * star (d i) = 1) : Function.Injective (gauge d σ) := by
   intro M N h
   ext i j
