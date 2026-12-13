@@ -24,7 +24,7 @@ variable {m n ι : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n
 def chsh (A₀ A₁ : Matrix m m ℂ) (B₀ B₁ : Matrix n n ℂ) : Matrix (m × n) (m × n) ℂ :=
   A₀ ⊗ₖ B₀ + A₀ ⊗ₖ B₁ + A₁ ⊗ₖ B₀ - A₁ ⊗ₖ B₁
 
-private def commutator (A₀ A₁ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
+def commutator (A₀ A₁ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   A₀ * A₁ - A₁ * A₀
 
 /-- The negative tensor product of the two local commutators. -/
@@ -69,7 +69,7 @@ local notation "Q" => (1 : Matrix m m ℂ) ⊗ₖ commutator B₀ B₁
 local notation "T" => A₀ ⊗ₖ (1 : Matrix n n ℂ)
 
 include hA₀ hA₁ in
-private theorem left_anticommute : S * P = -(P * S) := by
+theorem left_anticommute : S * P = -(P * S) := by
   simp only [chsh, sub_mul, add_mul, mul_sub, mul_add, ← Matrix.mul_kronecker_mul,
     mul_one, one_mul, (local_anticommute A₀ A₁ hA₀.2).1,
     (local_anticommute A₁ A₀ hA₁.2).2, kron_neg_left]
@@ -82,7 +82,7 @@ private theorem right_anticommute : S * Q = -(Q * S) := by
     (local_anticommute B₁ B₀ hB₁.2).2, kron_neg_right]
   abel
 
-private theorem lifted_products : P * Q = -C ∧ Q * P = -C := by
+theorem lifted_products : P * Q = -C ∧ Q * P = -C := by
   simp [area, ← Matrix.mul_kronecker_mul]
 
 private theorem area_flip_algebra (hA₀sq : A₀ ^ 2 = 1) :
