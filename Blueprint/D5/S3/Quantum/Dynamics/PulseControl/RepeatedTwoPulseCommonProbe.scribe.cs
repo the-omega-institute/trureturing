@@ -82,17 +82,34 @@ internal sealed class RepeatedTwoPulseCommonProbeDocument : IScribeDocumentDefin
                 DescribeId.Create("singular-horizon-pair-probes"),
                 DeclarationHandle.Create(Prefix + "singular_pair_probes"),
                 H("Equality sets when two horizon tests are dependent"),
-                StatementSource.FromAuthor(Disp(Condition(
-                    Seq(At("w", F.Id("k")), Sp, Eq, Sp, D(0)),
-                    Seq(PurePower(F.Id("k")), Sp, Eq, Sp, D(0))))),
+                StatementSource.FromAuthor(Disp(new Formula.Aligned([
+                    Seq(F.Id("m"), Sp, Leq, Sp, F.Id("n"), Comma, Quad, Sp,
+                        F.Id("h"), Sp, Neq, Sp, D(0)),
+                    Seq(Forall, Sp, F.Id("k"), Comma, Sp, Condition(
+                        Seq(At("w", F.Id("k")), Sp, Eq, Sp, D(0)),
+                        Seq(PurePower(F.Id("k")), Sp, Eq, Sp, D(0)))),
+                    Seq(PurePower(F.Id("m")), Sp, Eq, Sp, D(0), Sp, Land, Sp,
+                        PurePower(F.Id("n")), Sp, Eq, Sp, D(0), Quad, Sp, Implies, Sp, Quad, Sp,
+                        F.Id("C"), Sp, Eq, Sp, PureSphere),
+                    Seq(PurePower(F.Id("n")), Sp, Eq, Sp, D(0), Quad, Sp, Implies, Sp, Quad, Sp,
+                        F.Id("C"), Sp, Eq, Sp, App("G", At("w", F.Id("m")))),
+                    Seq(PurePower(F.Id("m")), Sp, Eq, Sp, D(0), Quad, Sp, Implies, Sp, Quad, Sp,
+                        F.Id("C"), Sp, Eq, Sp, App("G", At("w", F.Id("n")))),
+                    Seq(PurePower(Seq(F.Id("n"), Minus, F.Id("m"))), Sp, Eq, Sp, D(0),
+                        Quad, Sp, Implies, Sp, Quad, Sp, At("w", F.Id("n")), Sp, Eq, Sp,
+                        At("w", F.Id("m")), Comma, Quad, Sp, F.Id("C"), Sp, Eq, Sp,
+                        App("G", At("w", F.Id("m"))))
+                ]))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Assume the imaginary directions p and q have nonzero cross product. "
-                    + "A horizon is inactive exactly when the imaginary part of its power of P vanishes. "
-                    + "Two inactive horizons permit the entire sphere. If just one is active, the equality set "
-                    + "is the great circle perpendicular to its normal. For two active horizons with a "
-                    + "vanishing determinant, the power at their difference is real. The coefficient addition "
-                    + "law then makes the two normals equal, and the same great-circle description applies."))),
+                    "Here h = Im(pq), C is the set of pure unit probes optimal at m and n, and G(w) consists "
+                    + "of all pure unit vectors perpendicular to w. For a nonzero normal this is a great circle. "
+                    + "The cross component of the normal has the negative square of the imaginary coefficient. "
+                    + "It detects inactivity because p × q is nonzero and perpendicular to q − p. "
+                    + "This nonparallel condition is needed. Opposite imaginary directions can give a scalar "
+                    + "relative lift even when the individual powers still have imaginary parts. "
+                    + "When the separation power is real, the coefficient addition law multiplies both "
+                    + "coefficients by the same sign. The natural subtraction n − m denotes this separation because m ≤ n."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("unique-universal-pair-of-horizons"),

@@ -665,9 +665,9 @@ theorem singular_pair_probes {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPu
     (P.im * Q.im).im ≠ 0 →
     (∀ k, w k = 0 ↔ (P ^ k).im = 0) ∧
     ((P ^ m).im = 0 ∧ (P ^ n).im = 0 → probes = {x | IsUnitPure x}) ∧
-    ((P ^ m).im ≠ 0 → ((P ^ n).im = 0 ∨ (P ^ (n - m)).im = 0) →
+    (((P ^ n).im = 0 ∨ (P ^ (n - m)).im = 0) →
       probes = {x | IsUnitPure x ∧ axisDot (w m) x = 0}) ∧
-    ((P ^ m).im = 0 → (P ^ n).im ≠ 0 →
+    ((P ^ m).im = 0 →
       probes = {x | IsUnitPure x ∧ axisDot (w n) x = 0}) ∧
     ((P ^ (n - m)).im = 0 → w n = w m) := by
   let P := pulse v β * pulse u α
@@ -729,7 +729,7 @@ theorem singular_pair_probes {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPu
     · intro hx
       exact ⟨hx, (tests x hx m).mpr (by simp [(inactive m).mpr hm, axisDot]),
         (tests x hx n).mpr (by simp [(inactive n).mpr hn, axisDot])⟩
-  · intro _ hsing
+  · intro hsing
     ext x
     constructor
     · exact fun hx => ⟨hx.1, (tests x hx.1 m).mp hx.2.1⟩
@@ -738,7 +738,7 @@ theorem singular_pair_probes {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPu
       rcases hsing with hn | hd
       · simp [(inactive n).mpr hn, axisDot]
       · rwa [equal hd]
-  · intro hm _
+  · intro hm
     ext x
     constructor
     · exact fun hx => ⟨hx.1, (tests x hx.1 n).mp hx.2.2⟩

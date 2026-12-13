@@ -42,7 +42,7 @@ Cert(m, n) means these tests imply all-horizon optimality for any pure unit prob
 
 **Theorem 1.4 (Equality sets when two horizon tests are dependent).**
 
-$$w_{k} = 0 \iff \operatorname{Im}(P^{k}) = 0$$
+$$\begin{aligned}m \leq n,\quad h \neq 0\\\forall k, w_{k} = 0 \iff \operatorname{Im}(P^{k}) = 0\\\operatorname{Im}(P^{m}) = 0 \land \operatorname{Im}(P^{n}) = 0\quad \implies \quad C = \mathbb{S}^{2}\\\operatorname{Im}(P^{n}) = 0\quad \implies \quad C = G(w_{m})\\\operatorname{Im}(P^{m}) = 0\quad \implies \quad C = G(w_{n})\\\operatorname{Im}(P^{n-m}) = 0\quad \implies \quad w_{n} = w_{m},\quad C = G(w_{m})\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PulseControl/RepeatedTwoPulseCommonProbe.singular_pair_probes` (`✓ std3`). ∎
 
@@ -50,7 +50,7 @@ $$w_{k} = 0 \iff \operatorname{Im}(P^{k}) = 0$$
 
 *Commentary.*
 
-Assume the imaginary directions p and q have nonzero cross product. A horizon is inactive exactly when the imaginary part of its power of P vanishes. Two inactive horizons permit the entire sphere. If just one is active, the equality set is the great circle perpendicular to its normal. For two active horizons with a vanishing determinant, the power at their difference is real. The coefficient addition law then makes the two normals equal, and the same great-circle description applies.
+Here h = Im(pq), C is the set of pure unit probes optimal at m and n, and G(w) consists of all pure unit vectors perpendicular to w. For a nonzero normal this is a great circle. The cross component of the normal has the negative square of the imaginary coefficient. It detects inactivity because p × q is nonzero and perpendicular to q − p. This nonparallel condition is needed. Opposite imaginary directions can give a scalar relative lift even when the individual powers still have imaginary parts. When the separation power is real, the coefficient addition law multiplies both coefficients by the same sign. The natural subtraction n − m denotes this separation because m ≤ n.
 
 **Theorem 1.5 (Only horizons one and two certify every pulse pair).**
 
