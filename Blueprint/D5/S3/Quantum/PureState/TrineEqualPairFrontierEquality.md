@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/PureState/TrineEqualPairFrontierEquality.equal_pa
 
 In success and residual order the ranks are (1,2) at p = 0, (2,2) at 0 < p < 9/16, (2,1) at 9/16 ≤ p < 338/363, (1,1) at p = 338/363, and (1,2) at 338/363 < p ≤ 14/15.
 
-The sum and difference of the equal-label coordinates give the even blocks and the antisymmetric entries q−b and 6−8q−b. The even success block has rank one for positive p and vanishes at zero. The residual even determinant is zero on the curved branches and equals (128/7)(9/16−p) on the plateau for the scaled matrix. At the second junction both antisymmetric entries vanish.
+The normalized sum and difference of the equal-label coordinates give the even blocks and the antisymmetric entries q−b and 6−8q−b. The even success block has rank one for positive p and vanishes at zero. The residual even determinant is zero on the curved branches and equals (128/7)(9/16−p) on the plateau for the scaled matrix. At the second junction both antisymmetric entries vanish.
 
 ## References
 

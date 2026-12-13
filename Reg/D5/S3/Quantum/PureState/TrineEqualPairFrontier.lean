@@ -153,3 +153,91 @@ def maximumRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0
 
 end
 end Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+
+namespace Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+open LeanInformationAudit
+open _root_.Reg.D5.S3.Quantum.PureState.TrineHeraldedCloning (soleRoleSensitivity)
+
+noncomputable section
+
+abbrev junctionSignature : Signature where
+  Params := Unit
+  State _ := ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def actualJunction : Realization junctionSignature :=
+  realize junctionSignature (fun _ _ p => upperScore p (2 / 3)) (fun e => nomatch e)
+
+private def zeroJunction : Realization junctionSignature :=
+  realize junctionSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev junctionArena : Arena where
+  signature := junctionSignature
+  Law M := ∀ {p : ℝ} (_hp : 0 ≤ p) (_hp₁ : p ≤ 1),
+    (2 ≤ M.readout () () p ↔ p ≤ 338 / 363) ∧
+      (M.readout () () p = 2 ↔ p = 338 / 363)
+
+private theorem junctionLawRejectsZero : ¬ junctionArena.Law zeroJunction := by
+  intro h
+  have hzero : (2 : ℝ) ≤ 0 :=
+    (h (p := 0) le_rfl (by norm_num)).1.mpr (by norm_num)
+  norm_num at hzero
+
+def junctionEvidence : Registration junctionArena (type_of% (@junction_threshold)) where
+  actual := actualJunction
+  bridge := Iff.rfl
+  variation := ⟨@junction_threshold, zeroJunction, junctionLawRejectsZero⟩
+  sensitivity := soleRoleSensitivity (A := junctionArena) actualJunction zeroJunction
+    rfl junctionLawRejectsZero
+  dependence := by
+    intro i
+    refine ⟨(), 338 / 363, 1, ?_⟩
+    change upperScore (338 / 363) (2 / 3) ≠ upperScore 1 (2 / 3)
+    have hcritical : upperScore (338 / 363) (2 / 3) = 2 :=
+      (junction_threshold (p := 338 / 363) (by norm_num) (by norm_num)).2.mpr rfl
+    intro h
+    have hone := (junction_threshold (p := 1) (by norm_num) le_rfl).2.mp (h.symm.trans hcritical)
+    norm_num at hone
+
+def junctionRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@junction_threshold) (Realization junctionSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineEqualPairFrontier.junction_threshold.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier.junctionEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨junctionArena⟩
+  objectArena := .source ⟨junctionArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source junctionArena ⟨junctionEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize junctionSignature (fun _ _ p => upperScore p (2 / 3)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineEqualPairFrontier
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
