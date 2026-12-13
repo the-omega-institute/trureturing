@@ -19,5 +19,11 @@ internal sealed class MUBConstantOrientationDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The product of three cyclic expressions is the product of three cubed real norms. Nonzero loops allow cancellation, so three independent raw reality inputs are unnecessary."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-constant-raw-loop-exclusion"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.signed_constant_physical_loop_exclusion"),
                 H("Both signed constant profile orderings contradict the raw loop equations"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The exact signed harmonic adapter gives the ordered reciprocal profile. The additional raw Gram real parts, norms and two cyclic reality inputs then normalize to the existing exact exclusion. An arbitrary common-C3 configuration is not known to supply all these hypotheses."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The exact signed harmonic adapter gives the ordered reciprocal profile. The additional raw Gram real parts, norms and two cyclic reality inputs then normalize to the existing exact exclusion. An arbitrary common-C3 configuration is not known to supply all these hypotheses."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-literal-bloch-block-rank-realization"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.bloch_block_realization_of_rank"),
+                H("Strict Bloch coordinates can be realized from the literal rank equality"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The proof constructs unit vectors whose Gram slots give the stated rank and correlation identities."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-strict-gram-blocks-not-signed-reciprocal"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.strict_three_sector_gram_not_reciprocal"),
+                H("Strict flat physical Gram profiles do not imply a signed reciprocal harmonic"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A three-sector exact example retains the per-sector rank, vector, and flux conditions but has no such harmonic. It does not supply common cyclic transport, which remains an essential independent hypothesis."))), DescribeRole.Theorem))));
 }

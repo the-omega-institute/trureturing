@@ -279,4 +279,88 @@ theorem signed_constant_physical_loop_exclusion
 #print axioms signed_constant_physical_loop_exclusion
 
 
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch
+open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
+
+/-- Exact rank equality is sufficient for a strictly interior local Bloch block.
+Different sectors can realize their data independently in a fixed frame. -/
+theorem bloch_block_realization_of_rank
+    {a b c : ℝ} (ha : 0 < a) (ha' : a ≤ 1) (hb' : b ≤ 1) (hr : c^2 = a*b) :
+    ∃ A A' B B' : V, BlochBlock a b c A A' B B' := by
+  let p := Real.sqrt a
+  let q := c/p
+  let x := Real.sqrt (1-a)
+  let y := Real.sqrt (1-b)
+  have hp : p^2=a := Real.sq_sqrt ha.le
+  have hpn : p≠0 := (Real.sqrt_pos.2 ha).ne'
+  have hq : q^2=b := by
+    dsimp [q]
+    rw [div_pow, hr, hp]
+    exact mul_div_cancel_left₀ b ha.ne'
+  have hx : x^2=1-a := Real.sq_sqrt (by linarith)
+  have hy : y^2=1-b := Real.sq_sqrt (by linarith)
+  have hpq : p*q=c := by dsimp [q]; field_simp
+  refine ⟨![x,0,p], ![-x,0,p], ![0,y,q], ![0,-y,q], ?_⟩
+  constructor <;> simp [dot] <;> nlinarith only [hp,hq,hx,hy,hpq]
+
+private theorem bad_equal_slots {x y z : ℝ}
+    (hx : ((Real.sqrt (3/8))*x)^2=1) (hy : ((Real.sqrt (3/8))*y)^2=1)
+    (hz : ((Real.sqrt (3/4))*z)^2=1) (s : x+y+z=0) : False := by
+  have h1 : (Real.sqrt (3/8))^2=3/8 := Real.sq_sqrt (by norm_num)
+  have h2 : (Real.sqrt (3/4))^2=3/4 := Real.sq_sqrt (by norm_num)
+  rw [mul_pow,h1] at hx hy
+  rw [mul_pow,h2] at hz
+  have hf : (x-y)*(x+y)=0 := by nlinarith only [hx,hy]
+  rcases mul_eq_zero.mp hf with h|h
+  · have hz' : z = -2*x := by linarith only [s,h]
+    rw [hz'] at hz
+    nlinarith only [hx,hz]
+  · have hz' : z=0 := by linarith only [s,h]
+    norm_num [hz'] at hz
+
+/-- Two equal crossing Born slots admit an explicit closed overlap triple
+whenever the third Born slot is at least one quarter as large. -/
+noncomputable def equal_born_cross (x z : ℝ) (hx : 0 ≤ x) (hz : x/4 ≤ z) :
+    BornCross x x z := by
+  let a := Real.sqrt x
+  let b := Real.sqrt (z-x/4)
+  have ha : a^2=x := Real.sq_sqrt hx
+  have hb : b^2=z-x/4 := Real.sq_sqrt (by linarith)
+  refine ⟨(a : ℂ), (a : ℂ), ⟨a*(-1/2),b⟩, ?_, ?_, ?_, ?_⟩
+  · simpa [Complex.normSq_apply, pow_two] using ha
+  · simpa [Complex.normSq_apply, pow_two] using ha
+  · simp only [Complex.normSq_apply]
+    nlinarith only [ha,hb]
+  · apply Complex.ext <;> simp [crossC,Complex.star_def,Complex.mul_re,Complex.mul_im] <;> ring
+
+/-- Local strict 2+2 qubit Gram realizability, the literal rank equalities,
+both flatness sums and crossing flux do not imply a signed harmonic
+profile. This claims no common-C3 cross-sector phase compatibility. -/
+theorem strict_three_sector_gram_not_reciprocal :
+    ∃ (a b c : Fin 3 → ℝ),
+    (∀ j, 0<a j ∧ a j<1 ∧ 0<b j ∧ b j<1 ∧ c j≠0 ∧ c j^2=a j*b j ∧
+      ∃ A A' B B' : V, BlochBlock (a j) (b j) (c j) A A' B B') ∧
+    (∑ j, a j)=3/2 ∧ (∑ j, b j)=3/2 ∧ (∑ j, c j)=0 ∧
+    Nonempty (BornCross ((1+c 0)/2) ((1+c 1)/2) ((1+c 2)/2)) ∧
+    ¬ (∃ u : Fin 3 → ℝ, (∀ j, (Real.sqrt (a j)*u j)^2=1) ∧ (∑ j, u j)=0) := by
+  let a : Fin 3 → ℝ := ![3/8,3/8,3/4]
+  let c : Fin 3 → ℝ := ![-3/8,-3/8,3/4]
+  refine ⟨a,a,c,?_,?_,?_,?_,?_,?_⟩
+  · intro j
+    have hj : 0<a j ∧ a j<1 ∧ c j≠0 ∧ c j^2=a j*a j := by
+      fin_cases j <;> norm_num [a,c]
+    exact ⟨hj.1,hj.2.1,hj.1,hj.2.1,hj.2.2.1,hj.2.2.2,
+      bloch_block_realization_of_rank hj.1 hj.2.1.le hj.2.1.le hj.2.2.2⟩
+  · norm_num [a,Fin.sum_univ_three]
+  · norm_num [a,Fin.sum_univ_three]
+  · norm_num [c,Fin.sum_univ_three]
+  · refine ⟨?_⟩
+    convert equal_born_cross (5/16) (7/8) (by norm_num) (by norm_num) using 1 <;> norm_num [c]
+  · rintro ⟨u,hu,hs⟩
+    exact bad_equal_slots (by simpa [a] using hu 0) (by simpa [a] using hu 1)
+      (by simpa [a] using hu 2) (by simpa [Fin.sum_univ_three,add_assoc] using hs)
+
+#print axioms bloch_block_realization_of_rank
+#print axioms strict_three_sector_gram_not_reciprocal
+
 end D5.S3.Quantum.FourierCircuit.MUBConstantOrientation
