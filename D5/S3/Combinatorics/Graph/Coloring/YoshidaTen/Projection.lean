@@ -17,7 +17,7 @@ open YoshidaSeven.ChainWitness
 
 def appendMask (width root link : Nat) : Nat := root ||| (link <<< width)
 
-private theorem appendMask_bound {width n root link : Nat}
+theorem appendMask_bound {width n root link : Nat}
     (hr : root < 2 ^ width) (hl : link < 2 ^ n) :
     appendMask width root link < 2 ^ (width + n) := by
   rw [appendMask]
@@ -26,11 +26,11 @@ private theorem appendMask_bound {width n root link : Nat}
   · rw [Nat.shiftLeft_eq, Nat.mul_comm link]
     exact Nat.mul_lt_mul_of_pos_left hl (Nat.two_pow_pos _)
 
-private theorem oldBit {width root link i : Nat} (hi : i < width) :
+theorem oldBit {width root link i : Nat} (hi : i < width) :
     (appendMask width root link).testBit i = root.testBit i := by
   simp [appendMask, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.not_le_of_lt hi]
 
-private theorem newBit {width root link i : Nat} (hr : root < 2 ^ width) :
+theorem newBit {width root link i : Nat} (hr : root < 2 ^ width) :
     (appendMask width root link).testBit (width + i) = link.testBit i := by
   have h : root.testBit (width + i) = false :=
     Nat.testBit_lt_two_pow (hr.trans_le (Nat.pow_le_pow_right (by decide) (by omega)))
@@ -46,7 +46,7 @@ private theorem packed_bound (table : PackedTable) (width i : Nat) :
     · exact ihl _
     · exact ihr _
 
-private theorem catalog_bound (i : Nat) : catalog8 i < 2 ^ 28 :=
+theorem catalog_bound (i : Nat) : catalog8 i < 2 ^ 28 :=
   packed_bound _ _ _
 
 /-- The old and incident edges occupy disjoint intervals in graph6 bit order. -/
@@ -57,7 +57,7 @@ structure EdgePartition (n width : Nat) : Prop where
 theorem partition8 : EdgePartition 8 28 := ⟨by decide, by decide⟩
 theorem partition9 : EdgePartition 9 36 := ⟨by decide, by decide⟩
 
-private theorem normalize_extension {n width root : Nat} {c : Coloring (n + 1)}
+theorem normalize_extension {n width root : Nat} {c : Coloring (n + 1)}
     (partition : EdgePartition n width) (hr : root < 2 ^ width)
     (h : Relabels (c ∘ Sym2.map Fin.castSucc) (packedColoring n root)) :
     ∃ link < 2 ^ n, Relabels c (packedColoring (n + 1) (appendMask width root link)) := by
