@@ -59,7 +59,10 @@ internal sealed class RoldanFourPieceLowerBoundDocument : IScribeDocumentDefinit
                     + "x² − n² with x = 2n − k for the cap level 0 < k < n. The area difference estimate "
                     + "gives 2|2x² − 5n²| ≤ 3Δ and hence 2δ₄(n) ≤ 3Δ. When Δ ≥ n the side length gives "
                     + "the bound directly."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("roldan-2026-taeuber-arp-four-piece-defect-bound"),
+                ResolutionKind.Proved)))));
 
     private static Formula BoundFormula()
     {
