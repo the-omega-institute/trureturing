@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-yoshida-threshold-blueprints)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaTen/Census/SevenVertices/Target33/Lower.lower_bound; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaTen/Census/SevenVertices/Target33/Lower.lower_bound
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaTen/Census/EightVertices/Target38/Lower.lower_bound; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaTen/Census/EightVertices/Target38/Lower.lower_bound
    digest: Avoidance in a host follows from exclusion of all capacity-respecting class placements. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaRamseyBounds
