@@ -24,7 +24,7 @@ theorem forces_eleven_of_trees {t : Nat} {E : Edges t}
   intro R
   obtain ⟨i, hi, s9, hs9, s10, hs10, s11, hs11, relabel⟩ :=
     normalize_eleven (edgeColoring R)
-  have covered := checkTree_sound hne patterns (catalog8_bound i) (checked i hi)
+  have covered := checkTree_sound hne patterns (catalog_bound i) (checked i hi)
   obtain ⟨row, hrow⟩ := covered s9 hs9 s10 hs10 s11 hs11
   exact checkWitness_sound E hne he R hrow relabel
 

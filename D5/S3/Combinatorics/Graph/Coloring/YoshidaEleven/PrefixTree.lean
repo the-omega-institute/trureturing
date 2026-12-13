@@ -16,16 +16,6 @@ open YoshidaCycleProbe YoshidaTen
 open D5.S3.Combinatorics.Graph.Coloring
 open YoshidaSeven.ChainWitness YoshidaChainProjection
 
-private theorem append_old {n host s i : Nat} (hi : i < edgeWidth n) :
-    (appendMask (edgeWidth n) host s).testBit i = host.testBit i := by
-  simp [appendMask, Nat.testBit_or, Nat.not_le_of_lt hi]
-
-private theorem append_new {n host s i : Nat} (hhost : host < 2 ^ edgeWidth n) :
-    (appendMask (edgeWidth n) host s).testBit (edgeWidth n + i) = s.testBit i := by
-  have h : host.testBit (edgeWidth n + i) = false :=
-    Nat.testBit_lt_two_pow (hhost.trans_le (Nat.pow_le_pow_right (by decide) (by omega)))
-  simp [appendMask, Nat.testBit_or, h]
-
 /-- The fit verified at an anchor transfers to its entire incident cube. -/
 theorem fits_sibling {p : Pattern} {n host anchor s : Nat}
     (hhost : host < 2 ^ edgeWidth n) (ha : anchor < 2 ^ n)
@@ -46,11 +36,11 @@ theorem fits_sibling {p : Pattern} {n host anchor s : Nat}
     simp only [occ, Bool.and_true] at fitBit
     rw [Bool.and_true]
     by_cases hi : i < edgeWidth n
-    · rw [append_old hi] at fitBit ⊢
+    · rw [oldBit hi] at fitBit ⊢
       exact fitBit
     · let k := i - edgeWidth n
       have hk : edgeWidth n + k = i := by dsimp [k]; omega
-      rw [← hk, append_new hhost]
+      rw [← hk, newBit hhost]
       by_cases hkn : k < n
       · have hset : (p.edges >>> edgeWidth n).testBit k = true := by simpa [hk] using occ
         simpa only [Nat.testBit_shiftRight] using hagree k hkn hset
@@ -58,7 +48,7 @@ theorem fits_sibling {p : Pattern} {n host anchor s : Nat}
           fun x hx => Nat.testBit_lt_two_pow
             (hx.trans_le (Nat.pow_le_pow_right (by decide) (by omega)))
         rw [hnone s hs]
-        rw [← hk, append_new hhost, hnone anchor ha] at fitBit
+        rw [← hk, newBit hhost, hnone anchor ha] at fitBit
         simpa only [hk] using fitBit
 
 /-- Each record must be the least outstanding suffix. A branch donates its
@@ -197,7 +187,7 @@ theorem checkTree_sound {t : Nat} {E : Edges t} (hne : ∀ i, (E i).1 ≠ (E i).
         subst anchor
         apply ih _ hcheck
         rw [edgeWidth_succ]
-        exact append_width_bound hhost hs
+        exact appendMask_bound hhost hs
       | some id =>
         have hc := (checkTree_leaf kind).symm.trans hcheck
         simp only [donation, kind] at hd
