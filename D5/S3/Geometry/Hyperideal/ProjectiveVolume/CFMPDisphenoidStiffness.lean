@@ -7,6 +7,9 @@
    digest: Exact polynomial certificates for nonregular antipodal hyperideal stiffness.
 -/
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -225,3 +228,98 @@ end Angular
 #print axioms cut_point_timelike
 #print axioms generic_vertex_jacobi
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.CuspCoordinates
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.FullTurnIntervalArithmetic
+
+/-- Sign of every physical three-vertex principal minor. -/
+theorem principal_three_negative (a b c : ℝ)
+    (ha : 1 < a) (hb : 1 < b) (hc : 1 < c) :
+    1-a^2-b^2-c^2-2*a*b*c < 0 := by
+  have hA : 0 < (a-1)*(a+1) := mul_pos (by linarith) (by linarith)
+  have hB : 0 ≤ b^2 := sq_nonneg b
+  have hC : 0 ≤ c^2 := sq_nonneg c
+  have hP : 0 < a*b*c := mul_pos (mul_pos (by linarith) (by linarith)) (by linarith)
+  nlinarith only [hA,hB,hC,hP]
+
+/-- Lorentz norm and pairing of the two retained endpoints in normalized
+vertex-ray coordinates. The normalized negative pairing has hyperbolic
+cosine c, independently of the embedding of this two-plane. -/
+theorem cut_point_pairing (c : ℝ) (hc : 1<c) :
+    1 - 2*c*(1/c) + (1/c)^2 = -(1-1/c^2) ∧
+    -(2/c-c-c*(1/c)^2) = c*(1-1/c^2) := by
+  have hn : c ≠ 0 := by linarith
+  constructor
+  · field_simp [hn]
+    ring
+  · field_simp [hn]
+    ring
+
+theorem native_contraction_budget :
+    let scale : ℚ := 1237940039285380274899124224
+    let displacement : ℚ := 607622422332489/scale
+    let slope : ℚ := 129973673854765401670315/scale
+    let radius : ℚ := 1/10^10
+    slope < 1 ∧ displacement + slope*radius < radius := by
+  norm_num
+
+/-- Reserve a uniform half-radius target change and 10^5 Jacobian bound
+for the phase-rotated residual. The geometric derivative comparison is separate. -/
+theorem native_uniform_perturbation_budget :
+    let scale : ℚ := 1237940039285380274899124224
+    let displacement : ℚ := 607622422332489/scale
+    let slope : ℚ := 129973673854765401670315/scale
+    let radius : ℚ := 1/10^10
+    let eta : ℚ := radius/2
+    slope + 100000*eta < 1 ∧
+      displacement + eta + (slope+100000*eta)*radius < radius := by
+  norm_num
+
+#print axioms principal_three_negative
+#print axioms cut_point_pairing
+#print axioms native_contraction_budget
+#print axioms native_uniform_perturbation_budget
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.FullTurnIntervalArithmetic
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.CFMPClosedBall
+
+open Set Metric
+
+theorem certified_fixed_point {E : Type*} [MetricSpace E] [CompleteSpace E]
+    (T : E → E) (c : E) (r : ℝ) (q : NNReal) (hr : 0 ≤ r) (hq : q < 1)
+    (hLip : LipschitzOnWith q T (closedBall c r))
+    (hbudget : dist (T c) c + (q : ℝ)*r ≤ r) :
+    ∃ x ∈ closedBall c r, Function.IsFixedPt T x := by
+  have hc : c ∈ closedBall c r := mem_closedBall_self hr
+  have hm : MapsTo T (closedBall c r) (closedBall c r) := by
+    intro x hx
+    apply mem_closedBall.mpr
+    calc
+      dist (T x) c ≤ dist (T x) (T c) + dist (T c) c := dist_triangle _ _ _
+      _ ≤ (q : ℝ) * dist x c + dist (T c) c :=
+        add_le_add (hLip.dist_le_mul x hx c hc) le_rfl
+      _ ≤ r := by
+        have h := mul_le_mul_of_nonneg_left (mem_closedBall.mp hx) q.coe_nonneg
+        linarith only [h,hbudget]
+  have hcon : ContractingWith q (hm.restrict T (closedBall c r) (closedBall c r)) := by
+    refine ⟨hq,LipschitzWith.of_dist_le_mul ?_⟩
+    intro x y
+    exact hLip.dist_le_mul x x.property y y.property
+  obtain ⟨x,hx,hfix,_,_⟩ :=
+    ContractingWith.exists_fixedPoint' isClosed_closedBall.isComplete hm hcon hc (edist_ne_top _ _)
+  exact ⟨x,hx,hfix⟩
+
+theorem certified_residual_zero {E : Type*}
+    [AddGroup E] [MetricSpace E] [CompleteSpace E]
+    (F Y : E → E) (Y0 : Y 0 = 0) (Yinj : Function.Injective Y)
+    (c : E) (r : ℝ) (q : NNReal) (hr : 0 ≤ r) (hq : q < 1)
+    (hLip : LipschitzOnWith q (fun x => x - Y (F x)) (closedBall c r))
+    (hbudget : dist (c - Y (F c)) c + (q : ℝ)*r ≤ r) :
+    ∃ x ∈ closedBall c r, F x = 0 := by
+  obtain ⟨x,hx,he⟩ := certified_fixed_point _ _ _ _ hr hq hLip hbudget
+  refine ⟨x,hx,Yinj ?_⟩
+  rw [Y0]
+  exact (sub_eq_self.mp he.eq)
+
+#print axioms certified_fixed_point
+#print axioms certified_residual_zero
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.CFMPClosedBall
