@@ -9,3 +9,4 @@ Decimating the weighted path gives a matrix whose reversed characteristic polyno
 ## References
 
 - Dependency: [D5/S3/Combinatorics/SpectralGraph/Blattner/BlattnerContinuants](BlattnerContinuants.md)
+- Dependency: [D5/S3/Quantum/FockSpace/ForbiddenNeighbourDeterminant](../../../Quantum/FockSpace/ForbiddenNeighbourDeterminant.md)
