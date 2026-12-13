@@ -6,7 +6,7 @@ internal sealed class YaqubiMirzavaziriV1Document : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/GraphicalStirling/YaqubiMirzavaziriV1.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/CyclePartitions/yaqubi2026graphicalstirling");
+        LibraryNoteRef.Create("D5/L/Algebra/yaqubi2026graphicalstirling");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The marked and ordinary graphical Stirling counts agree throughout the declared range exactly when no sufficiently short supported cycle contains two marks.",
@@ -55,6 +55,9 @@ internal sealed class YaqubiMirzavaziriV1Document : IScribeDocumentDefinition
                         "Let n be a natural number and G a simple graph on Fin n. Fix a marked set R of size r with r at least one. The marked and ordinary counts are equal for every natural k with r ≤ k ≤ n if and only if no supported nontrivial cycle of length at most n − r + 1 contains two distinct vertices of R.")),
                     Paragraph(Text(
                         "Equality at a given k means that every supported permutation with k cycles passes the mark-separation filter. If one of its cycles contains two marks and has length m, the other k − 1 cycles take at least one vertex each, so m + k − 1 ≤ n and m ≤ n − r + 1. Conversely, a supported cycle of length m through two marks gives a supported permutation by fixing all other vertices. It has n − m + 1 cycles, a value in the declared range, and fails the filter."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("yaqubi-mirzavaziri-2026-graphical-stirling-problem-6-4"),
+                    ResolutionKind.Proved))),
         []));
 }
