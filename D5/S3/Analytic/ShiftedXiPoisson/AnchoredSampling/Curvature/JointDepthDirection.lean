@@ -98,7 +98,7 @@ private theorem radialD_jet_unchanged {S E : ℝ × ℝ → ℝ} {z : ℝ}
     change fderiv ℝ (gapDerivative S - (fun p : ℝ × ℝ => p.1 ^ 2) * gapDerivative E) (0, z) = _
     rw [fderiv_sub hSd hZero.differentiableAt, hZero.fderiv, sub_zero]
 
-open private normalized_smooth normalized_deficit_derivative radial_threshold_data
+open private normalized_smooth normalized_deficit_derivative
   local_boundary_strict_monotonicity scalar_stationary_path positive_second_derivative_minimum
   boundary_slice_derivative boundary_mixed_derivative from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization

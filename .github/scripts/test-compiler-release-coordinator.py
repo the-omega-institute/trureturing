@@ -142,6 +142,40 @@ class MatrixActions:
 
 
 
+class CompilerReaderTests(unittest.TestCase):
+    def test_read_and_resume_with_installed_compiler(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(controller, "compiler_reader", return_value="/pin/reader"):
+            root = Path(work)
+            plan, output, resume = root / "plan", root / "pending", root / "resumed"
+            pair = {"pending": {"lanes": [0]}, "resume_plan": {"source": "a" * 40}}
+            with patch.object(subprocess, "check_output", return_value=json.dumps(pair).encode()) as run:
+                controller.cache("compiler-pending-shards", plan, output, "--resume-plan", resume)
+                run.assert_called_once_with(["/pin/reader", "compiler-pending-shards", str(plan), "--resume"])
+                self.assertEqual(controller.read(resume), pair["resume_plan"])
+                self.assertEqual(controller.read(output), pair["pending"])
+            for command in ("compiler-receipts", "compiler-pending-shards"):
+                with patch.object(subprocess, "check_output", return_value=b'{"x":1}') as run:
+                    controller.cache(command, plan, output)
+                    run.assert_called_once_with(["/pin/reader", command, str(plan)])
+                    self.assertEqual(controller.read(output), {"x": 1})
+
+    def test_reader_failure_does_not_invoke_tools(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(controller, "compiler_reader", return_value="/pin/reader"):
+            output = Path(work) / "result"
+            error = subprocess.CalledProcessError(1, "compiler-receipts")
+            with patch.object(subprocess, "check_output", side_effect=error), patch.object(subprocess, "run") as fallback:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    controller.cache("compiler-receipts", Path("plan"), output)
+                fallback.assert_not_called()
+                self.assertFalse(output.exists())
+
+    def test_prior_compiler_pin_preserves_source_command(self):
+        with patch.object(controller, "compiler_reader", return_value=None), patch.object(subprocess, "run") as run:
+            controller.cache("compiler-pending-shards", Path("plan"), Path("pending"), "--resume-plan", Path("resume"))
+            run.assert_called_once_with([controller.sys.executable, controller.CACHE_TOOL, "compiler-pending-shards",
+                                         "--plan", "plan", "--output", "pending", "--resume-plan", "resume"], check=True)
+
+
 class ScheduleTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_prepared_inputs_cross_the_first_attempt_job_boundary(self):

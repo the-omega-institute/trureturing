@@ -87,10 +87,14 @@ private theorem moving_normalized_exact {rho c t w r q : ℝ}
 
 
 
-private theorem regularizedHessian_smooth_in_cap {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
+theorem regularizedHessian_smooth_in_cap {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
     (d : ℝ × ℝ) :
     ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) => regularizedHessian (outerResidue p.1) p.2 d)
-      (rho, (1, 1)) := by
+      (rho, (1, 1)) ∧
+    ContDiffAt ℝ 5 (fun p : ℝ × (ℝ × ℝ) => outerResidue p.1 p.2) (rho, (1,1)) ∧
+    ContDiffAt ℝ 4 (fun p : ℝ × (ℝ × ℝ) => fderiv ℝ (outerResidue p.1) p.2 d) (rho, (1,1)) ∧
+    ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) =>
+      iteratedFDeriv ℝ 2 (outerResidue p.1) p.2 (fun _ => d)) (rho, (1,1)) := by
   let p₀ : ℝ × (ℝ × ℝ) := (rho, (1,1))
   let pull (p : (ℝ × (ℝ × ℝ)) × (ℝ × ℝ)) : ℝ × (ℝ × ℝ) := (p.1.1,p.2)
   let R (p : ℝ × (ℝ × ℝ)) := outerResidue p.1 p.2
@@ -129,6 +133,7 @@ private theorem regularizedHessian_smooth_in_cap {rho : ℝ} (hrho : rho ∈ Ioo
   have h2 := hD2.congr_of_eventuallyEq hEq.symm
   have h1 := hP.of_le (m := 3) (by norm_num)
   have h0 := hR.of_le (m := 3) (by norm_num)
+  refine ⟨?_,hR,hP,h2⟩
   change ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) => regularizedHessian (outerResidue p.1) p.2 d) p₀
   unfold regularizedHessian
   have hg : ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) => halfGap p.2) p₀ := by
@@ -172,7 +177,7 @@ private theorem moving_profile_smooth {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1)
   have hg₀ : g p₀ = 0 := by simp [g,p₀]
   have hx₀ : x p₀ = (1,1) := by simp [x,depths,p₀]
   let R (p : ℝ × (ℝ × ℝ)) := regularizedHessian (outerResidue p.1) p.2 gapDirection
-  have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := regularizedHessian_smooth_in_cap hrho gapDirection
+  have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := (regularizedHessian_smooth_in_cap hrho gapDirection).1
   have hR' : ContDiffAt ℝ 3 R (c p₀,x p₀) := by rwa [hC₀,hx₀]
   have hRComp : ContDiffAt ℝ 3 (fun p => R (c p,x p)) p₀ :=
     (show ContDiffAt ℝ 3 (R ∘ fun p => (c p,x p)) p₀ from hR'.comp p₀ (hc.prodMk hx))
@@ -240,7 +245,7 @@ open private outerScaledMixed outerScaledMixed_exact jointSeparation_exact
   pointwise_direction_minimum scaledGain_factor from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
 
-private def movingJointMixed (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def movingJointMixed (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   movingScaledMixed rho c p.1 w p.2.1 p.2.2 + outerScaledMixed c p
 
 private theorem moving_joint_mixed_exact {rho c t w r q : ℝ} (hc : c ∈ Ioo 0 1)
@@ -277,17 +282,17 @@ private theorem moving_joint_mixed_exact {rho c t w r q : ℝ} (hc : c ∈ Ioo 0
   rw [show t ^ 5 = t ^ 2 * t ^ 3 by ring, mul_assoc, hOuter, movingJointMixed, mul_add]
 
 
-private def reducedMovingProfile (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def reducedMovingProfile (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   movingNormalized rho c p.1 w p.2.1 p.2.2 -
     p.1^2 * scaledGain (movingJointMixed rho c w) (jointSeparation c) p
 
-private def movingJointDirection (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
+def movingJointDirection (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
   let B := p.1^2 * movingJointMixed rho c w p
   let T := jointSeparation c p + p.1^4 * scaledGain (movingJointMixed rho c w) (jointSeparation c) p
   let s := Real.sqrt (B^2+T^2)
   (-B/s) • meanDirection + (T/s) • gapDirection
 
-private theorem reduced_moving_exact :
+theorem reduced_moving_exact :
     let readH (p : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 p.2.1 p.1) p.2.2.1 p.2.2.2
     ∀ {rho c t w r q : ℝ}, c ∈ Ioo 0 1 → 0 < t →
@@ -353,24 +358,20 @@ open private meanDiagonal gapDiagonal D from
 def movingJointProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   reducedMovingProfile rho (movingCap rho p) p.2.1 (p.1, p.2.2)
 
-private theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) :
+theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) :
     movingJointProfile rho (0,w,r,q) = r^2*anchorScaleCoefficient rho 1 +
       (q-w)^2*radialCoefficient rho rho 1 + leadingGap rho 1/r^3 := by
   have := moving_profile_zero (r := r) hrho w q
   simpa [movingJointProfile, reducedMovingProfile, movingProfile, movingCap] using this
 
-/-- The reduced moving-cap profile extends smoothly at zero scale. -/
-theorem moving_joint_profile_extension :
-    let readProfile (input : ℝ × ℝ × ℝ × ℝ × ℝ) :=
-      let (rho, t, w, r, q) := input
-      movingJointProfile rho (t,w,r,q)
-    ∀ {rho r w q : ℝ}, rho ∈ Ioo 0 1 → r ≠ 0 →
-    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => readProfile (rho,p)) (0,w,r,q) ∧
+theorem moving_joint_profile_smooth {rho r w q : ℝ}
+    (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
+    ContDiffAt ℝ 3 (movingJointProfile rho) (0,w,r,q) ∧
     ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p) (p.1,p.2.2))
       (0,w,r,q) ∧ 0 < jointSeparation (movingCap rho (0,w,r,q)) (0,r,q) ∧
-    readProfile (rho,0,w,r,q) = r^2*anchorScaleCoefficient rho 1 +
-      (q-w)^2*radialCoefficient rho rho 1 + leadingGap rho 1/r^3 := by
-  intro readProfile rho r w q hrho hr
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ =>
+      scaledGain (movingJointMixed rho (movingCap rho p) p.2.1)
+        (jointSeparation (movingCap rho p)) (p.1,p.2.2)) (0,w,r,q) := by
   let p₀ : ℝ × ℝ × ℝ × ℝ := (0,w,r,q)
   let c := movingCap rho
   let lift (p : ℝ × ℝ × ℝ × ℝ) := (p.1,p.2.2)
@@ -385,7 +386,7 @@ theorem moving_joint_profile_extension :
   have hOuter (d : ℝ × ℝ) : ContDiffAt ℝ 3
       (fun p => outerScaledDiagonal (c p) d (lift p)) p₀ := by
     let R (p : ℝ × (ℝ × ℝ)) := regularizedHessian (outerResidue p.1) p.2 d
-    have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := regularizedHessian_smooth_in_cap hrho d
+    have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := (regularizedHessian_smooth_in_cap hrho d).1
     have hR' : ContDiffAt ℝ 3 R (c p₀,x p₀) := by rwa [hc₀,hx₀]
     have hRC : ContDiffAt ℝ 3 (fun p => R (c p,x p)) p₀ :=
       (show ContDiffAt ℝ 3 (R ∘ fun p => (c p,x p)) p₀ from hR'.comp p₀ (hc.prodMk hx))
@@ -431,11 +432,22 @@ theorem moving_joint_profile_extension :
     exact hN.div hD (ne_of_gt (add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) hSepPos))
   exact ⟨(moving_profile_smooth hrho hr).sub
     ((by fun_prop : ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => p.1^2) p₀).mul hGain),
-    hSep,hSepPos,moving_joint_profile_zero hrho⟩
+    hSep,hSepPos,hGain⟩
 
-private theorem moving_joint_profile_smooth {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
-    ContDiffAt ℝ 3 (movingJointProfile rho) (0,w,r,q) :=
-  (moving_joint_profile_extension hrho hr).1
+/-- The reduced moving-cap profile extends smoothly at zero scale. -/
+theorem moving_joint_profile_extension :
+    let readProfile (input : ℝ × ℝ × ℝ × ℝ × ℝ) :=
+      let (rho, t, w, r, q) := input
+      movingJointProfile rho (t,w,r,q)
+    ∀ {rho r w q : ℝ}, rho ∈ Ioo 0 1 → r ≠ 0 →
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => readProfile (rho,p)) (0,w,r,q) ∧
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p) (p.1,p.2.2))
+      (0,w,r,q) ∧ 0 < jointSeparation (movingCap rho (0,w,r,q)) (0,r,q) ∧
+    readProfile (rho,0,w,r,q) = r^2*anchorScaleCoefficient rho 1 +
+      (q-w)^2*radialCoefficient rho rho 1 + leadingGap rho 1/r^3 := by
+  intro readProfile rho r w q hrho hr
+  obtain ⟨hProfile,hSep,hSepPos,_⟩ := moving_joint_profile_smooth hrho hr (w := w) (q := q)
+  exact ⟨hProfile,hSep,hSepPos,moving_joint_profile_zero hrho⟩
 
 end
 

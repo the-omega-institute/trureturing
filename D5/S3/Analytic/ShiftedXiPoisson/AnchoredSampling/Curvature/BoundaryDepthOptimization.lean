@@ -121,7 +121,7 @@ private theorem normalized_deficit_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1) (
     norm_num
   exact hv.deriv
 
-private theorem radial_threshold_data {c : ℝ} (hRoot : anchorRadialNumerator c = 0) :
+theorem radial_threshold_data {c : ℝ} (hRoot : anchorRadialNumerator c = 0) :
     c ∈ Ioo 0 1 ∧ 0 < radialCoefficient c c 1 := by
   obtain ⟨_, hInterval, _, hUnique, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
   have hc : c ∈ Ioo 0 1 := hUnique c hRoot ▸
