@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/SpectralGraph/Blattner/BlattnerConjecture.r
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/Blattner/BlattnerConjecture.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/blattner-quadratic-cubic-continuants` (proved) by `D5/S3/Combinatorics/SpectralGraph/Blattner/BlattnerConjecture.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"blattner-quadratic-cubic-continuants","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/Blattner/BlattnerConjecture.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Marcel Blattner (2026). *Nilpotent tridiagonal matrices with entries in {-1,0,1}*. DOI: [10.48550/arXiv.2611.28952](https://doi.org/10.48550/arXiv.2611.28952). URL: <https://arxiv.org/pdf/2611.28952v1>.
