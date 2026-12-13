@@ -199,11 +199,11 @@ private theorem pinwheel_min_first_close {n a b c : ℤ} (hn : 1 ≤ n)
   by_cases hbc : c ≤ b
   · have hmono := outer_mono_second hbc ham
     by_cases h : a < b
-    · have hgap := outer_first_gap (by omega) hc h
+    · have hgap := outer_first_gap (n := n) (by omega) hc h
       omega
     · omega
   · have hmono := outer_mono_second hab ham
-    have hgap := outer_first_gap (by omega) ha (show a < c by omega)
+    have hgap := outer_first_gap (n := n) (by omega) ha (show a < c by omega)
     omega
 
 theorem pinwheel_alignment_of_close_areas {n a b c : ℤ} (hn : 1 ≤ n)
