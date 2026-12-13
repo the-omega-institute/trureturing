@@ -45,6 +45,14 @@ internal sealed class TrinePairedSuccessDocument : IScribeDocumentDefinition
                 Paragraph(Text("Let v, w and e be the column vectors obtained from (1,−1,0), (1,1,7/4) "
                     + "and (0,0,1), respectively. To obtain any of the three vectors in the original "
                     + "coordinates, take the coordinate at σ inverse of i and multiply it by the conjugate of ω to the power i.")),
+                Paragraph(Text("The primitive root keeps the input rays distinct. At ω = 1, identical inputs admit "
+                    + "the all-ones success Gram and zero residual, giving a pair sum of two. Distinct labels matter too. "
+                    + "In the phase coordinates the success Gram with diagonal (9/10, 0, 0) and no cross entries is feasible. "
+                    + "Counting its first label twice would give 9/5. Both positivity conditions matter. Under the exact "
+                    + "residual relation, the success Gram 3I − 2J gives zero residual and pair sum two when success "
+                    + "positivity is dropped, where J is the all-ones matrix. The success Gram I gives an indefinite "
+                    + "residual and pair sum two when residual positivity is dropped. Without the residual relation, "
+                    + "S = I and R = 0 also give two. These examples are checked by direct substitution.")),
                 Describe.Lean(DescribeId.Create("paired-success-optimum"),
                     DeclarationHandle.Create("D5/S3/Quantum/PureState/TrinePairedSuccess.paired_success_optimum"),
                     H("Sharp pair sum and complete third-label interval"),
