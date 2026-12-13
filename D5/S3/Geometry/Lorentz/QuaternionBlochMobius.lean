@@ -52,7 +52,6 @@ theorem ordered_quotients (w₁ w₂ : ℍ[ℝ]) (h₁ : w₁.re = 0) (h₂ : w�
       simp [pure, xyz, EuclideanSpace.real_norm_sq_eq, PiLp.inner_apply,
         Fin.sum_univ_three, h₁, h₂, hc] <;> ring
 
-#print axioms ordered_quotients
 
 end
 

@@ -249,3 +249,77 @@ def axisRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
 end
 
 end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochEinstein
+
+namespace Reg.D5.S3.Geometry.Lorentz.QuaternionBlochEinstein
+
+open scoped InnerProductSpace
+open _root_.D5.S3.Geometry.Lorentz.QuaternionBlochEinstein (spinFilter_einstein)
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+noncomputable section
+
+private abbrev vectorArena : Arena where
+  signature := signature
+  Law O := ∀ (w : ℍ[ℝ]) (x : EuclideanSpace ℝ (Fin 3))
+      (_hw : w.re = 0) (_hs : Quaternion.normSq w < 1) (_hx : ‖x‖ ≤ 1),
+    let u := (2 / (1 + Quaternion.normSq w) : ℝ) • xyz w
+    let H := Real.sqrt (1 - ‖u‖ ^ 2)
+    0 < (Matrix.trace (spinFilter w * blochMatrix 1 x * (spinFilter w)ᴴ)).re ∧
+      O.readout () w x =
+        (1 + ⟪u, x⟫_ℝ)⁻¹ • (H • x + (1 + ⟪u, x⟫_ℝ / (1 + H)) • u)
+
+private theorem vectorIdentityRejected : ¬ vectorArena.Law identity := by
+  intro law
+  have actualLaw : vectorArena.Law actual := @spinFilter_einstein
+  have same := (law witnessParameter 0 rfl witnessStrict (by simp)).2.trans
+    (actualLaw witnessParameter 0 rfl witnessStrict (by simp)).2.symm
+  have coordinate := congrArg (fun (x : EuclideanSpace ℝ (Fin 3)) => x 0) same
+  change (0 : ℝ) = (actual.readout () witnessParameter 0) 0 at coordinate
+  rw [firstCoordinateAtZero actual (@spinFilter_einstein_coordinates)] at coordinate
+  norm_num at coordinate
+
+def vectorSource : Registration vectorArena (type_of% (@spinFilter_einstein)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@spinFilter_einstein, identity, vectorIdentityRejected⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    vectorArena.Law actual identity vectorIdentityRejected
+  dependence := coordinateDepends
+
+def vectorRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@spinFilter_einstein) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.Lorentz.QuaternionBlochEinstein.spinFilter_einstein.__information_unit
+  realizationName := ``vectorSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨vectorArena⟩
+  objectArena := .source ⟨vectorArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source vectorArena ⟨vectorSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ w x => blochFilter (spinFilter w) x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Lorentz.QuaternionBlochEinstein
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
+end Reg.D5.S3.Geometry.Lorentz.QuaternionBlochEinstein

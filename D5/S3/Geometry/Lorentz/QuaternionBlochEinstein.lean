@@ -176,7 +176,4 @@ theorem spinFilter_einstein_coordinates (w : ℍ[ℝ]) (x : EuclideanSpace ℝ (
   simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, div_eq_mul_inv]
   exact mul_comm _ _
 
-#print axioms spinFilter_einstein
-#print axioms axis_bridge
-#print axioms spinFilter_einstein_coordinates
 end D5.S3.Geometry.Lorentz.QuaternionBlochEinstein
