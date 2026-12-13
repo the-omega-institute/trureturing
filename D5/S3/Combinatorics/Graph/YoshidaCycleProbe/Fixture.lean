@@ -38,6 +38,13 @@ theorem k8_fixture (v : Nat → Bool) (hv : ∀ e ∈ pins, v e.1 = e.2) :
   simp only [testRows, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl <;> decide +kernel
 
+example : pins.length = 20 ∧ (pins.map Prod.fst).Nodup := by
+  decide +kernel
+
+/--
+info: 'YoshidaCycleProbe.k8_fixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms k8_fixture
 
 end YoshidaCycleProbe

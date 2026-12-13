@@ -14,15 +14,14 @@ def Monochromatic {n : ℕ} (c : Coloring n) (G : SimpleGraph (Fin n)) : Prop :=
 def HasCycle {n : ℕ} (c : Coloring n) : Prop :=
   ∃ f : Fin 6 ↪ Fin n, Monochromatic c ((SimpleGraph.cycleGraph 6).map f)
 
-/-- Subgraphs are specified on their six placed vertices. Ordinary copies between the
-link graphs induce ordinary embeddings between these subgraphs of the host. -/
+/-- Yoshida's chain with the links represented by subgraphs of the complete host. -/
 def HasChain {n : ℕ} (c : Coloring n) : Prop :=
-  ∃ (L : Fin 6 → SimpleGraph (Fin 6)) (f : Fin 6 → Fin 6 ↪ Fin n),
+  ∃ L : Fin 6 → (⊤ : SimpleGraph (Fin n)).Subgraph,
     (∀ i, Nat.card (L i).edgeSet = i.val + 1) ∧
-    (∀ i, Monochromatic c ((L i).map (f i))) ∧
-    (∀ i j, i ≠ j → Disjoint ((L i).map (f i)).edgeSet ((L j).map (f j)).edgeSet) ∧
-    (∀ i : Fin 5, Nonempty ((L i.castSucc).Copy (L i.succ))) ∧
-    Nonempty (L 5 ≃g SimpleGraph.cycleGraph 6)
+    (∀ i, Monochromatic c (L i).spanningCoe) ∧
+    (∀ i j, i ≠ j → Disjoint (L i).edgeSet (L j).edgeSet) ∧
+    (∀ i : Fin 5, Nonempty ((L i.castSucc).coe.Copy (L i.succ).coe)) ∧
+    Nonempty ((L 5).coe ≃g SimpleGraph.cycleGraph 6)
 
 def cycleEdge (i : Fin 6) : Sym2 (Fin 6) := s(i, i + 1)
 
@@ -109,37 +108,59 @@ instance (c : Coloring 8) (r : Row) : Decidable (Fits c r) := by
   unfold Fits
   infer_instance
 
+private def placeCopy {n : ℕ} (G : SimpleGraph (Fin 6)) (f : Fin 6 ↪ Fin n) :
+    G.Copy (⊤ : SimpleGraph (Fin n)) :=
+  ⟨⟨f, fun h => (show f _ ≠ f _ from f.injective.ne h.ne)⟩, f.injective⟩
+
+private theorem placeCopy_edges {n : ℕ} (G : SimpleGraph (Fin 6)) (f : Fin 6 ↪ Fin n) :
+    (placeCopy G f).toSubgraph.edgeSet = (G.map f).edgeSet := by
+  rw [SimpleGraph.Copy.toSubgraph, SimpleGraph.Subgraph.edgeSet_map,
+    SimpleGraph.Subgraph.edgeSet_top, SimpleGraph.edgeSet_map]
+  rfl
+
 theorem row_sound {c : Coloring 8} {r : Row} (h : Valid r) (hc : Fits c r) :
     HasChain c := by
   let f : Fin 6 → Fin 6 ↪ Fin 8 := fun j => ⟨r.place j, h.2.2.1 j⟩
-  refine ⟨fun j => slice (r.masks j), f, ?_, ?_, ?_, ?_, ?_⟩
+  let G := fun j => slice (r.masks j)
+  let g := fun j => placeCopy (G j) (f j)
+  have hedges (j : Fin 6) : (g j).toSubgraph.edgeSet = ((G j).map (f j)).edgeSet :=
+    placeCopy_edges _ _
+  refine ⟨fun j => (g j).toSubgraph, ?_, ?_, ?_, ?_, ?_⟩
   · intro j
-    exact (slice_card _).trans (h.1 j)
+    rw [hedges j, SimpleGraph.edgeSet_map]
+    have hcard := Nat.card_congr (Equiv.Set.image (f j).sym2Map (G j).edgeSet
+      (f j).sym2Map.injective).symm
+    exact hcard.trans ((slice_card _).trans (h.1 j))
   · intro j
     refine ⟨r.color j, fun e he => ?_⟩
+    rw [SimpleGraph.Subgraph.edgeSet_spanningCoe, hedges j] at he
     rcases (placed_mem_edge _ _ _).mp he with ⟨i, hi, rfl⟩
     exact hc j i hi
   · intro j k hjk
+    rw [hedges j, hedges k]
     refine Set.disjoint_left.mpr (fun e he hf => ?_)
     rcases (placed_mem_edge _ _ _).mp he with ⟨i, hi, rfl⟩
     rcases (placed_mem_edge _ _ _).mp hf with ⟨x, hx, hEq⟩
     exact h.2.2.2 j k hjk i hi x hx hEq.symm
   · intro j
-    exact ⟨⟨SimpleGraph.Hom.ofLE (slice_le (h.2.1 j)), Function.injective_id⟩⟩
-  · have hs : r.masks 5 = Finset.univ :=
-      Finset.eq_univ_of_card _ (by simpa using h.1 5)
-    change Nonempty (slice (r.masks 5) ≃g SimpleGraph.cycleGraph 6)
-    rw [hs, slice_univ]
-    exact ⟨SimpleGraph.Iso.refl⟩
+    have next := SimpleGraph.Copy.ofLE (G j.castSucc) (G j.succ) (slice_le (h.2.1 j))
+    exact ⟨(g j.succ).isoToSubgraph.toCopy.comp
+      (next.comp (g j.castSucc).isoToSubgraph.symm.toCopy)⟩
+  · have hs : G 5 = SimpleGraph.cycleGraph 6 := by
+      have := Finset.eq_univ_of_card (r.masks 5) (by simpa using h.1 5)
+      change slice (r.masks 5) = SimpleGraph.cycleGraph 6
+      rw [this, slice_univ]
+    exact ⟨(g 5).isoToSubgraph.symm.trans (hs ▸ SimpleGraph.Iso.refl)⟩
 
 theorem chain_has_cycle {n : ℕ} {c : Coloring n} (h : HasChain c) : HasCycle c := by
-  rcases h with ⟨L, f, _, hm, _, _, ⟨iso⟩⟩
-  let g := iso.symm.toEmbedding.toEmbedding.trans (f 5)
+  rcases h with ⟨L, _, hm, _, _, ⟨iso⟩⟩
+  let g := iso.symm.toEmbedding.toEmbedding.trans ⟨Subtype.val, Subtype.val_injective⟩
   refine ⟨g, ?_⟩
   rcases hm 5 with ⟨b, hb⟩
   refine ⟨b, fun e he => hb e ?_⟩
-  rw [SimpleGraph.edgeSet_map] at he ⊢
+  rw [SimpleGraph.edgeSet_map] at he
   rcases he with ⟨e, he, rfl⟩
+  rw [SimpleGraph.Subgraph.edgeSet_spanningCoe, ← (L 5).image_coe_edgeSet_coe]
   refine ⟨Sym2.map iso.symm e, ?_, ?_⟩
   · induction e using Sym2.inductionOn with
     | hf u v => exact iso.symm.toCopy.toHom.map_adj he
@@ -210,8 +231,22 @@ theorem k7_avoids_cycle : ¬ HasCycle avoider := by
   rw [← slice_univ]
   exact (placed_mem_edge _ _ _).mpr ⟨i, Finset.mem_univ _, rfl⟩
 
+/--
+info: 'YoshidaCycleProbe.row_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms row_sound
+
+/--
+info: 'YoshidaCycleProbe.chain_has_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms chain_has_cycle
+
+/--
+info: 'YoshidaCycleProbe.k7_avoids_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms k7_avoids_cycle
 
 end YoshidaCycleProbe

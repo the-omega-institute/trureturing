@@ -94,20 +94,40 @@ theorem all_colorings_of_indexed
     (h : ∀ v : Nat → Bool, HasChain (indexedColoring v)) :
     ∀ c : Coloring 8, HasChain c := by
   intro c
-  obtain ⟨L, f, hn, hm, hd, he, ht⟩ := h (c ∘ edgeAt)
-  refine ⟨L, f, hn, ?_, hd, he, ht⟩
+  obtain ⟨L, hn, hm, hd, he, ht⟩ := h (c ∘ edgeAt)
+  refine ⟨L, hn, ?_, hd, he, ht⟩
   intro i
   obtain ⟨b, hb⟩ := hm i
   refine ⟨b, fun e he' => ?_⟩
   have hfit := hb e he'
-  have hediag : ¬ e.IsDiag := ((L i).map (f i)).not_isDiag_of_mem_edgeSet he'
+  have hediag : ¬ e.IsDiag := (L i).spanningCoe.not_isDiag_of_mem_edgeSet he'
   change c (edgeAt (edgeIndex e)) = b at hfit
   rw [edgeAt_index e hediag] at hfit
   exact hfit
 
+/-- A checked refutation covering all graph6 assignments gives the literal K8 chain bound. -/
+theorem k8_of_lrat_cover (rows : List Row) (hr : ∀ r ∈ rows, Valid r)
+    (proof : D5.S0.Certificates.LRATUnsatisfiable.Refutation
+      (rows.map (cubeClause ∘ rowCube))) :
+    ∀ c : Coloring 8, HasChain c :=
+  all_colorings_of_indexed (lrat_cover_sound rows hr proof)
+
+/--
+info: 'YoshidaCycleProbe.row_cube_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms row_cube_sound
+
+/--
+info: 'YoshidaCycleProbe.lrat_cover_sound_under' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms lrat_cover_sound_under
-#print axioms lrat_cover_sound
-#print axioms all_colorings_of_indexed
+
+/--
+info: 'YoshidaCycleProbe.k8_of_lrat_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms k8_of_lrat_cover
 
 end YoshidaCycleProbe
