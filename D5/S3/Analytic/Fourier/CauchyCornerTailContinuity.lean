@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-open MeasureTheory Set NullConeGravity HilbertSchmidt
+open MeasureTheory MeasureTheory.Measure Set NullConeGravity HilbertSchmidt
 open scoped ENNReal
 open D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
 
@@ -26,12 +26,12 @@ open CauchyCornerTail (tailKernel cauchy_corner_tail_trace)
 open CauchyCornerTrace (denom denom_re)
 
 local notation "vol" => (volume : Measure ℝ)
-local notation "volPair" => (vol.prod vol)
-local notation "K" a m N => tailKernel a m (Ioi N)
+local notation "volPair" => (Measure.prod vol vol)
+local notation "tailK(" a "," m "," N ")" => tailKernel a m (Ioi N)
 
 private theorem kernel_memLp (a m : ℝ) {N : ℝ} (hN : 0 < N) :
-    MemLp (K a m N) 2 volPair := by
-  have hmeas : Measurable (K a m N) := by
+    MemLp (tailK(a, m, N)) 2 volPair := by
+  have hmeas : Measurable (tailK(a, m, N)) := by
     apply Measurable.indicator _ (measurableSet_Ioo.prod measurableSet_Ioi)
     unfold denom
     fun_prop
@@ -41,14 +41,14 @@ private theorem kernel_memLp (a m : ℝ) {N : ℝ} (hN : 0 < N) :
     (integrableOn_const (by simp [Real.volume_Ioo]))
   have hg : Integrable g vol := by
     apply (integrable_indicator_iff measurableSet_Ioi).2
-    simpa only [Real.rpow_neg (abs_nonneg _), Real.rpow_natCast] using
-      (integrableOn_Ioi_rpow_of_lt (a := -2) (by norm_num) hN).congr_fun
-        (fun v hv => by rw [Real.rpow_neg (hN.le.trans (mem_Ioi.mp hv).le)]; norm_cast)
-        measurableSet_Ioi
+    refine (integrableOn_Ioi_rpow_of_lt (a := -2) (by norm_num) hN).congr_fun ?_ measurableSet_Ioi
+    intro v hv
+    rw [Real.rpow_neg (hN.le.trans (mem_Ioi.mp hv).le)]
+    norm_cast
   rw [memLp_two_iff_integrable_sq_norm hmeas.aestronglyMeasurable]
   refine (hf.smul_prod hg).mono' (hmeas.norm.pow_const 2).aestronglyMeasurable
     (.of_forall fun p => ?_)
-  change ‖‖K a m N p‖ ^ 2‖ ≤ f p.1 * g p.2
+  change ‖‖tailK(a, m, N) p‖ ^ 2‖ ≤ f p.1 * g p.2
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   by_cases hp : p ∈ Ioo 0 m ×ˢ Ioi N
   · have hu : 0 < p.1 := hp.1.1
@@ -74,20 +74,19 @@ private theorem feature_measurable (s : ℝ) {S : Set ℝ} (hS : MeasurableSet S
   apply Measurable.indicator _ (measurableSet_Ioi.prod hS)
   fun_prop
 
-private theorem feature_section (s t : ℝ) {S : Set ℝ} (hS : MeasurableSet S)
-    (ht : 0 < t) :
+private theorem feature_section (s t : ℝ) {S : Set ℝ} (ht : 0 < t) :
     (fun x => ‖feature s S (t, x)‖ ^ 2) =
       S.indicator (fun x => (t * Real.exp (-(2 * t) * s)) * Real.exp (-(2 * t) * x)) := by
   funext x
   by_cases hx : x ∈ S
   · rw [feature, indicator_of_mem (show (t, x) ∈ Ioi 0 ×ˢ S from ⟨ht, hx⟩),
       indicator_of_mem hx, Complex.norm_real, Real.norm_of_nonneg (by positivity),
-      mul_pow, Real.sq_sqrt ht.le, ← Real.exp_nat_mul, ← mul_assoc, mul_right_comm t,
-      mul_assoc, ← Real.exp_add]
+      mul_pow, Real.sq_sqrt ht.le, ← Real.exp_nat_mul, mul_assoc, ← Real.exp_add]
+    dsimp only
     congr 2
     push_cast
     ring
-  · simp [feature, indicator_apply, hx]
+  · simp [feature, hx]
 
 private theorem feature_energy (s : ℝ) {S : Set ℝ} (hS : MeasurableSet S)
     {energy : ℝ → ℝ} (he : IntegrableOn energy (Ioi 0))
@@ -100,11 +99,11 @@ private theorem feature_energy (s : ℝ) {S : Set ℝ} (hS : MeasurableSet S)
   have hsec (t : ℝ) : Integrable (fun x => ‖feature s S (t, x)‖ ^ 2) vol ∧
       (∫ x, ‖feature s S (t, x)‖ ^ 2) = (Ioi 0).indicator energy t := by
     by_cases ht : t ∈ Ioi (0 : ℝ)
-    · rw [feature_section s t hS ht, indicator_of_mem ht, integral_indicator hS,
+    · rw [feature_section s t ht, indicator_of_mem ht, integral_indicator hS,
         integral_const_mul]
       exact ⟨(integrable_indicator_iff hS).2 ((hsection t ht).1.const_mul _),
         (hsection t ht).2⟩
-    · simp [feature, indicator_apply, ht]
+    · simp [feature, ht]
   have hI : Integrable (fun p => ‖feature s S p‖ ^ 2) volPair := by
     refine (integrable_prod_iff (hm.norm.pow_const 2).aestronglyMeasurable).2
       ⟨.of_forall fun t => (hsec t).1, ?_⟩
@@ -123,7 +122,9 @@ private theorem output_energy {m N : ℝ} (hm : 0 ≤ m) (hN : 0 < N) :
   obtain ⟨hF, hEF⟩ := feature_energy (N / 2) measurableSet_Ioo
     ((h₁.sub h₂).div_const (2 : ℝ)) (fun t ht => ?_)
   · refine ⟨hF, ?_⟩
-    rw [hEF, integral_div, integral_sub h₁ h₂,
+    rw [hEF, integral_div]
+    simp only [Pi.sub_apply]
+    rw [integral_sub h₁ h₂,
       integral_exp_mul_Ioi (neg_lt_zero.mpr hN), integral_exp_mul_Ioi (neg_lt_zero.mpr hNm)]
     simp only [mul_zero, Real.exp_zero, neg_div_neg_eq]
     field_simp
@@ -179,8 +180,8 @@ private theorem multiplier_bound (a c : ℝ) {t : ℝ} (ht : 0 < t) :
     phase, Complex.norm_exp_I_mul_ofReal, one_mul, Complex.norm_real, Real.norm_of_nonneg ht.le]
   apply (div_le_iff₀ ht).2
   calc
-    _ ≤ ‖x‖ := norm_exp_I_mul_ofReal_sub_one_le
-    _ = |a - c| * t := by simp [x, Real.norm_eq_abs, abs_mul, abs_of_pos ht]
+    _ ≤ ‖x‖ := Real.norm_exp_I_mul_ofReal_sub_one_le
+    _ = |a - c| * t := by simp [x, Real.norm_eq_abs, abs_of_pos ht]
 
 private theorem laplace (a u v : ℝ) (h : 0 < u + v) :
     IntegrableOn (fun t : ℝ => Complex.I * Complex.exp
@@ -188,7 +189,10 @@ private theorem laplace (a u v : ℝ) (h : 0 < u + v) :
     (∫ t in Ioi (0 : ℝ), Complex.I * Complex.exp
       (-(↑(u + v) + Complex.I * (a : ℂ)) * (t : ℂ))) = (denom a u v)⁻¹ := by
   let z := -(↑(u + v) + Complex.I * (a : ℂ))
-  have hz : z.re < 0 := by simpa [z, Complex.mul_re] using h
+  have hz : z.re < 0 := by
+    simp only [z, Complex.neg_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+      Complex.I_re, Complex.I_im, Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
+    exact neg_lt_zero.mpr h
   have hz0 : z ≠ 0 := fun he => by simp [he] at hz
   refine ⟨(integrableOn_exp_mul_complex_Ioi hz 0).const_mul _, ?_⟩
   change (∫ t in Ioi (0 : ℝ), Complex.I * Complex.exp (z * (t : ℂ))) = _
@@ -198,12 +202,12 @@ private theorem laplace (a u v : ℝ) (h : 0 < u + v) :
     dsimp [z, denom]
     push_cast
     linear_combination -(↑u + ↑v) * Complex.I_mul_I
-  rw [he, mul_div_assoc, mul_neg, mul_one, neg_mul, neg_div_neg_eq]
+  rw [he]
   have hden : denom a u v ≠ 0 := fun hd => hz0 (by simp [he, hd])
   field_simp [Complex.I_ne_zero]
 
 private theorem kernel_product (a c m N : ℝ) (hN : 0 < N) (p : ℝ × ℝ) :
-    (K a m N - K c m N) p = ∫ t, feature (N / 2) (Ioo 0 m) (t, p.1) *
+    (tailK(a, m, N) - tailK(c, m, N)) p = ∫ t, feature (N / 2) (Ioo 0 m) (t, p.1) *
       (multiplier a c t * feature (-(N / 2)) (Ioi N) (t, p.2)) := by
   by_cases hu : p.1 ∈ Ioo (0 : ℝ) m
   · by_cases hv : p.2 ∈ Ioi N
@@ -239,7 +243,7 @@ private theorem kernel_product (a c m N : ℝ) (hN : 0 < N) (p : ℝ × ℝ) :
             Complex.I * (phase a t - phase c t) *
               (↑(Real.exp (-(p.1 + N / 2) * t)) : ℂ) *
               (↑(Real.exp (-(p.2 + -(N / 2)) * t)) : ℂ) * hsqrt
-        · simp [feature, indicator_apply, ht]
+        · simp [feature, ht]
       simp_rw [he]
       rw [integral_indicator measurableSet_Ioi, integral_sub ha hc, hia, hic]
       simp [tailKernel, indicator_of_mem (show p ∈ Ioo 0 m ×ˢ Ioi N from ⟨hu, hv⟩)]
@@ -265,11 +269,11 @@ private theorem kernel_op_sub {A B : ℝ × ℝ → ℂ}
   simp [Fin.sum_univ_two, kernels, weights, sub_eq_add_neg]
 
 private theorem difference_bound (a c : ℝ) {m N : ℝ} (hm : 0 ≤ m) (hN : 0 < N)
-    (hA : MemLp (K a m N) 2 volPair) (hC : MemLp (K c m N) 2 volPair) :
-    ∃ hD : IsTraceClass (integralKernelOp vol (K a m N) hA -
-        integralKernelOp vol (K c m N) hC),
-      traceNorm (integralKernelOp vol (K a m N) hA -
-        integralKernelOp vol (K c m N) hC) hD ≤
+    (hA : MemLp (tailK(a, m, N)) 2 volPair) (hC : MemLp (tailK(c, m, N)) 2 volPair) :
+    ∃ hD : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA -
+        integralKernelOp vol (tailK(c, m, N)) hC),
+      traceNorm (integralKernelOp vol (tailK(a, m, N)) hA -
+        integralKernelOp vol (tailK(c, m, N)) hC) hD ≤
           |a - c| / (2 * N) * Real.sqrt (2 * m / (N + 2 * m)) := by
   let F : ℝ × ℝ → ℂ := fun p => feature (N / 2) (Ioo 0 m) p.swap
   let G : ℝ × ℝ → ℂ := fun p => multiplier a c p.1 * feature (-(N / 2)) (Ioi N) p
@@ -335,20 +339,20 @@ private theorem difference_bound (a c : ℝ) {m N : ℝ} (hm : 0 ≤ m) (hN : 0 
 /-- The zero-extended Cauchy operators with input `Ioi N` and output `Ioo 0 m` are
 trace class for every real regularizer. Their difference satisfies a full trace-norm bound. -/
 theorem cauchy_corner_tail_regularizer_trace_norm (a c m N : ℝ) (hm : 0 ≤ m) (hN : 0 < N) :
-    ∃ (hA : MemLp (K a m N) 2 volPair) (hC : MemLp (K c m N) 2 volPair)
-      (_ : IsTraceClass (integralKernelOp vol (K a m N) hA))
-      (_ : IsTraceClass (integralKernelOp vol (K c m N) hC))
-      (hD : IsTraceClass (integralKernelOp vol (K a m N) hA -
-        integralKernelOp vol (K c m N) hC)),
-      traceNorm (integralKernelOp vol (K a m N) hA -
-        integralKernelOp vol (K c m N) hC) hD ≤
+    ∃ (hA : MemLp (tailK(a, m, N)) 2 volPair) (hC : MemLp (tailK(c, m, N)) 2 volPair)
+      (_ : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA))
+      (_ : IsTraceClass (integralKernelOp vol (tailK(c, m, N)) hC))
+      (hD : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA -
+        integralKernelOp vol (tailK(c, m, N)) hC)),
+      traceNorm (integralKernelOp vol (tailK(a, m, N)) hA -
+        integralKernelOp vol (tailK(c, m, N)) hC) hD ≤
           |a - c| / (2 * N) * Real.sqrt (2 * m / (N + 2 * m)) := by
   have hA := kernel_memLp a m hN
   have hC := kernel_memLp c m hN
   obtain ⟨hOne, hTOne, _⟩ :=
     cauchy_corner_tail_trace 1 m N (Ioi N) zero_lt_one hm hN.le measurableSet_Ioi Subset.rfl
-  have individual (r : ℝ) (hr : MemLp (K r m N) 2 volPair) :
-      IsTraceClass (integralKernelOp vol (K r m N) hr) := by
+  have individual (r : ℝ) (hr : MemLp (tailK(r, m, N)) 2 volPair) :
+      IsTraceClass (integralKernelOp vol (tailK(r, m, N)) hr) := by
     obtain ⟨hD, _⟩ := difference_bound r 1 hm hN hr hOne
     simpa only [sub_add_cancel] using isTraceClass_add hD hTOne
   obtain ⟨hD, hbound⟩ := difference_bound a c hm hN hA hC
