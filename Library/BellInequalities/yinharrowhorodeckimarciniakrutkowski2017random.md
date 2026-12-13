@@ -14,8 +14,11 @@ triage: anchor
 
 ## Verified locator
 
-- [Author manuscript, Section III, equations (7) and (8)](https://arxiv.org/pdf/1512.00223v3#page=3).
-- DOI 10.1103/PhysRevA.95.032101, *Physical Review A* 95, 032101.
+DOI: 10.1103/PhysRevA.95.032101
+
+Source: https://arxiv.org/abs/1512.00223v3
+
+[Section III, equations (7) and (8)](https://arxiv.org/pdf/1512.00223v3#page=3).
 
 Equation (7) defines the normalized trace on matrices of a fixed positive
 dimension. Equation (8) expands the trace of the corresponding power of the
