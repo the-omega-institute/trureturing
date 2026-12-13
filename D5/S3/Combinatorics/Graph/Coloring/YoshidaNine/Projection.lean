@@ -21,7 +21,8 @@ open YoshidaEdgeColoring YoshidaTargetRamsey YoshidaSeven.ChainWitness
 def targetEdges : Edges 7 := ![(0, 5), (1, 5), (2, 6), (3, 6), (4, 6), (5, 6)]
 
 theorem target_ne : ∀ i, (targetEdges i).1 ≠ (targetEdges i).2 := by decide
-private theorem target_distinct : Function.Injective (YoshidaSeven.ChainWitness.edge targetEdges) := by decide
+private theorem target_distinct :
+    Function.Injective (YoshidaSeven.ChainWitness.edge targetEdges) := by decide
 
 abbrev target := graph targetEdges target_ne
 
@@ -112,7 +113,7 @@ private theorem checkWitness_lift {t root link : Nat} {E : Edges t} {r : ChainRo
 /-- Each order-eight representative either has a chain itself or has a chain
 in every extension by one vertex. -/
 theorem forces_of_prefix {t : Nat} {E : Edges t}
-    (hne : ∀ i, (E i).1 ≠ (E i).2) (he : Function.Injective (edge E))
+    (hne : ∀ i, (E i).1 ≠ (E i).2) (he : Function.Injective (YoshidaSeven.ChainWitness.edge E))
     (rootBound : ∀ i < 6178, catalog8 i < 2 ^ 28)
     (covered : ∀ i < 6178,
       (∃ r : ChainRow t 8, checkWitness E (catalog8 i) r = true) ∨
