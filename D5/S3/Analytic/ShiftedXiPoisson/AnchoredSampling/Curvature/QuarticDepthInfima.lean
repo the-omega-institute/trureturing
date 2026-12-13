@@ -318,15 +318,14 @@ theorem quartic_depth_infima :
     rw [hx]
     exact (hApprox t ht).1
   let S := boundaryProfile rho
-  have hSmooth : ContDiffAt ℝ 3 S (0, z) := boundary_smooth hrho hz
-  have hSecond : gapDerivative (gapDerivative S) (0, z) = 2*(A+D)+12*b/z^5 :=
-    (boundary_slice_derivative hrho hz).2
   let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
     + 2*deriv (leadingGap rho) 1/z^3
-  have hMixed : fderiv ℝ (gapDerivative S) (0, z) (1, 0) = M :=
-    boundary_mixed_derivative hrho hRoot hz
-  obtain ⟨m, hm0, hm, hmStat, hmDerivExplicit, ε, hε, hMin⟩ :=
+  obtain ⟨hSmooth, hBase, hSecond, hTime, hMixed, m, hm0, hm, hmStat, hmDerivExplicit, ε, hε, hMin⟩ :=
     radial_stationary_branch hRoot hz hBalance
+  change S (0, z) = (A + D) * z ^ 2 + b / z ^ 3 at hBase
+  change gapDerivative (gapDerivative S) (0, z) = 2 * (A + D) + 12 * b / z ^ 5 at hSecond
+  change fderiv ℝ (gapDerivative S) (0, z) (1, 0) = M at hMixed
+  change HasDerivAt m (-M / (2 * (A + D) + 12 * b / z ^ 5)) 0 at hmDerivExplicit
   have hmDeriv : HasDerivAt m (-fderiv ℝ (gapDerivative S) (0,z) (1,0) /
       gapDerivative (gapDerivative S) (0,z)) 0 := by
     simpa only [hMixed, hSecond] using hmDerivExplicit
@@ -347,8 +346,8 @@ theorem quartic_depth_infima :
   let W (t : ℝ) := S (t, m t)
   obtain ⟨hW, hW₁, hW₂⟩ := reduced_value_derivatives hSmooth hm0 hm hmStat hmDeriv
   have hW₀ : W 0 = P := by
-    dsimp only [W, S, boundaryProfile]
-    rw [hm0, normalized_zero_time hrho, ← hzMin]
+    dsimp only [W]
+    rw [hm0, hBase, ← hzMin]
     simp only [F, A, D, b, centeredProfile, sub_zero, neg_zero, max_eq_right hz.le, max_self,
       zero_pow (by decide : (2 : ℕ) ≠ 0)]
     ring
@@ -387,14 +386,14 @@ theorem quartic_depth_infima :
     rw [htN]
     field_simp [ht.ne']
     ring
-  have hWL : deriv W 0 = L := hW₁.trans (boundary_time_profile hrho hRoot hz)
+  have hWL : deriv W 0 = L := hW₁.trans (hTime z hz)
   rw [hWL] at hAnti
   have hKneg : K < 0 := by
     dsimp [K]
     exact mul_neg_of_neg_of_pos (by linarith only [hD₀]) (pow_pos hz 2)
   have hPosGain : 0 < K^2/G := div_pos (sq_pos_of_ne_zero hKneg.ne) hG
   refine ⟨hG, z, hz, hzMin, fun r hr hP => (hUniqueMin r hr hP).trans hzEq.symm,
-    hBalance, fun r hr => boundary_time_profile hrho hRoot hr, hMixed, hKneg, sub_lt_self _ hPosGain, hAnti, ?_⟩
+    hBalance, hTime, hMixed, hKneg, sub_lt_self _ hPosGain, hAnti, ?_⟩
   apply (hAnti.sub hRelative).congr'
   filter_upwards [] with t
   ring

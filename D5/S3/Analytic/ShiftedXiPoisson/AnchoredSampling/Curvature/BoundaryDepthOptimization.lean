@@ -31,7 +31,7 @@ noncomputable def normalizedHessian (c : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   p.2.1^2*CubicDepthInfima.gapSquareCoefficient c (m, g^2) + p.2.2^2*radialCoefficient c c m +
     regularizedHessian (outerResidue c) (depths p) gapDirection / p.2.1^3
 
-theorem normalized_zero_time {c : ℝ} (hc : c ∈ Ioo 0 1) (r q : ℝ) :
+private theorem normalized_zero_time {c : ℝ} (hc : c ∈ Ioo 0 1) (r q : ℝ) :
     normalizedHessian c (0, r, q) =
       r^2*anchorScaleCoefficient c 1 + q^2*radialCoefficient c c 1 + leadingGap c 1/r^3 := by
   have hHalf : halfGap gapDirection ^ 2 = 1/2 := by
@@ -388,14 +388,14 @@ noncomputable def timeDerivative (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :=
 noncomputable def boundaryProfile (c : ℝ) (p : ℝ × ℝ) : ℝ :=
   normalizedHessian c (p.1, p.2, p.2)
 
-theorem boundary_smooth {c z : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z) :
+private theorem boundary_smooth {c z : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z) :
     ContDiffAt ℝ 3 (boundaryProfile c) (0, z) := by
   have h := normalized_smooth hc hz
   let path (p : ℝ × ℝ) : ℝ × ℝ × ℝ := (p.1, p.2, p.2)
   have hPath : ContDiffAt ℝ 3 path (0, z) := by dsimp [path]; fun_prop
   exact h.comp (0, z) hPath
 
-theorem boundary_slice_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z) :
+private theorem boundary_slice_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z) :
     let A := anchorScaleCoefficient c 1 + radialCoefficient c c 1
     let b := leadingGap c 1
     gapDerivative (boundaryProfile c) (0, z) = 2*A*z - 3*b/z^4 ∧
@@ -443,7 +443,7 @@ theorem boundary_slice_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z) 
   have hh := h.congr_of_eventuallyEq hEq.symm
   exact hh.deriv.symm.trans hSecond.deriv
 
-theorem boundary_time_profile {c r : ℝ} (hc : c ∈ Ioo 0 1)
+private theorem boundary_time_profile {c r : ℝ} (hc : c ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator c = 0) (hr : 0 < r) :
     timeDerivative (boundaryProfile c) (0, r) =
       -r^3*(deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1) -
@@ -474,7 +474,7 @@ theorem boundary_time_profile {c r : ℝ} (hc : c ∈ Ioo 0 1)
   unfold depths
   field_simp [ht.ne', hr.ne']
 
-theorem boundary_mixed_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1)
+private theorem boundary_mixed_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z) :
     fderiv ℝ (gapDerivative (boundaryProfile c)) (0, z) (1, 0) =
       -3*z^2*(deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1) +
@@ -513,19 +513,25 @@ theorem radial_stationary_branch :
     ∀ {rho z : ℝ}, anchorRadialNumerator rho = 0 → 0 < z →
     2*(anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)*z^5 = 3*leadingGap rho 1 →
     let S (p : ℝ × ℝ) := readS (rho,p)
+    let A := anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let b := leadingGap rho 1
+    let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
+      + 2*deriv (leadingGap rho) 1/z^3
+    ContDiffAt ℝ 3 S (0, z) ∧
+    S (0,z) = (A+D)*z^2+b/z^3 ∧
+    gapDerivative (gapDerivative S) (0,z) = 2*(A+D)+12*b/z^5 ∧
+    (∀ r > 0, timeDerivative S (0,r) =
+      -r^3*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1) -
+        deriv (leadingGap rho) 1/r^2) ∧
+    fderiv ℝ (gapDerivative S) (0,z) (1,0) = M ∧
     ∃ m : ℝ → ℝ,
       m 0 = z ∧ ContDiffAt ℝ 2 m 0 ∧
       (∀ᶠ t in 𝓝 0, gapDerivative S (t, m t) = 0) ∧
-      let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
-        + 2*deriv (leadingGap rho) 1/z^3
-      HasDerivAt m (-M / (2*(anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)
-        +12*leadingGap rho 1/z^5)) 0 ∧
+      HasDerivAt m (-M / (2*(A+D)+12*b/z^5)) 0 ∧
       ∃ ε > 0, ∀ᶠ t in 𝓝 0, ∀ r ∈ Ioo (z-ε) (z+ε), r ≠ m t → S (t, m t) < S (t,r) := by
-  intro readS rho z hRoot hz hBalance S
+  intro readS rho z hRoot hz hBalance S A D b M
   obtain ⟨hrho, hD⟩ := radial_threshold_data hRoot
-  let A := anchorScaleCoefficient rho 1
-  let D := radialCoefficient rho rho 1
-  let b := leadingGap rho 1
   have hApos : 0 < A := anchorScaleCoefficient_pos zero_lt_one (by simpa using hrho.2)
   have hbpos : 0 < b := leadingGap_pos zero_lt_one (by simpa using hrho.2)
   have hD₀ : 0 < D := hD
@@ -548,7 +554,13 @@ theorem radial_stationary_branch :
   obtain ⟨ε, hε, hMin⟩ := positive_second_derivative_minimum hSmooth hmT hmStat hSecondPos
   have hMixed := boundary_mixed_derivative hrho hRoot hz
   rw [hMixed, hSecond] at hmDeriv
-  exact ⟨m, hm0, hm, hmStat, hmDeriv, ε, hε, hMin⟩
+  have hBase : S (0,z) = (A+D)*z^2+b/z^3 := by
+    change normalizedHessian rho (0,z,z) = _
+    rw [normalized_zero_time hrho]
+    dsimp [A,D,b]
+    ring
+  exact ⟨hSmooth, hBase, hSecond, fun r hr => boundary_time_profile hrho hRoot hr, hMixed,
+    m, hm0, hm, hmStat, hmDeriv, ε, hε, hMin⟩
 
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.QuarticDepthInfima

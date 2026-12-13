@@ -187,20 +187,29 @@ private noncomputable def stationaryArena : Arena where
     ∀ {rho z : ℝ}, anchorRadialNumerator rho = 0 → 0 < z →
     2*(anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)*z^5 = 3*leadingGap rho 1 →
     let S (p : ℝ × ℝ) := readS (rho,p)
+    let A := anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let b := leadingGap rho 1
+    let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
+      + 2*deriv (leadingGap rho) 1/z^3
+    ContDiffAt ℝ 3 S (0, z) ∧
+    S (0,z) = (A+D)*z^2+b/z^3 ∧
+    gapDerivative (gapDerivative S) (0,z) = 2*(A+D)+12*b/z^5 ∧
+    (∀ r > 0, timeDerivative S (0,r) =
+      -r^3*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1) -
+        deriv (leadingGap rho) 1/r^2) ∧
+    fderiv ℝ (gapDerivative S) (0,z) (1,0) = M ∧
     ∃ m : ℝ → ℝ,
       m 0 = z ∧ ContDiffAt ℝ 2 m 0 ∧
-      (∀ᶠ t in 𝓝 0, fderiv ℝ S (t, m t) (0,1) = 0) ∧
-      let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
-        + 2*deriv (leadingGap rho) 1/z^3
-      HasDerivAt m (-M / (2*(anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)
-        +12*leadingGap rho 1/z^5)) 0 ∧
+      (∀ᶠ t in 𝓝 0, gapDerivative S (t, m t) = 0) ∧
+      HasDerivAt m (-M / (2*(A+D)+12*b/z^5)) 0 ∧
       ∃ ε > 0, ∀ᶠ t in 𝓝 0, ∀ r ∈ Ioo (z-ε) (z+ε), r ≠ m t → S (t, m t) < S (t,r)
 
 private theorem stationary_zero_rejected : ¬ stationaryArena.Law zeroBoundary := by
   intro law
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
   obtain ⟨_, z, hz, _, _, hBal, _⟩ := quartic_depth_infima hRoot
-  obtain ⟨m, _, _, _, _, ε, hε, hMin⟩ := law hRoot hz hBal
+  obtain ⟨_, _, _, _, _, m, _, _, _, _, ε, hε, hMin⟩ := law hRoot hz hBal
   obtain ⟨t, ht⟩ := hMin.exists
   have hzmem : z ∈ Ioo (z-ε) (z+ε) := ⟨by linarith, by linarith⟩
   have hplus : z+ε/2 ∈ Ioo (z-ε) (z+ε) := ⟨by linarith, by linarith⟩
@@ -216,7 +225,7 @@ private theorem boundaryDependence : ObservationalDependence boundarySignature a
   cases i
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
   obtain ⟨_, z, hz, _, _, hBal, _⟩ := quartic_depth_infima hRoot
-  obtain ⟨m, _, _, _, _, ε, hε, hMin⟩ := radial_stationary_branch hRoot hz hBal
+  obtain ⟨_, _, _, _, _, m, _, _, _, _, ε, hε, hMin⟩ := radial_stationary_branch hRoot hz hBal
   obtain ⟨t, ht⟩ := hMin.exists
   have hzmem : z ∈ Ioo (z-ε) (z+ε) := ⟨by linarith, by linarith⟩
   have hplus : z+ε/2 ∈ Ioo (z-ε) (z+ε) := ⟨by linarith, by linarith⟩

@@ -169,7 +169,7 @@ theorem restricted_depth_attainment :
     simp only [div_self hrho.1.ne', sub_self, zero_div, abs_zero, zero_add,
       max_eq_right (hy 0).1.le, mul_zero, sub_zero, mul_one] at h
     simpa only [P, F, hA, hD, b, A₀, D₀, z, H, I] using (fun hn => (h hn).1)
-  obtain ⟨m, hm0, hm, hmStationary, hmDeriv, ε, hε, hMin⟩ :=
+  obtain ⟨_, _, _, _, _, m, hm0, hm, hmStationary, hmDeriv, ε, hε, hMin⟩ :=
     radial_stationary_branch hRoot hz hBalance
   have hmT : Tendsto m (𝓝 0) (𝓝 z) := by
     rw [← hm0]
