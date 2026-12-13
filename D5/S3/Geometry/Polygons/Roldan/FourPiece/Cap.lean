@@ -53,43 +53,14 @@ private theorem split_upper_half {n : ℤ} {p : Pieces4} {i j : Fin 4}
     HasCap n p ∨
       ∃ t : Fin 4, (t = i ∨ t = j) ∧ ∃ k : ℤ, -n ≤ k ∧ k ≤ 0 ∧
         area p t = 2*n*(n+k) ∧ Congruent (piece p t) (halfParallelogram n k).region := by
-  have hconv : Convex ℝ ((hex n).region ∩ Axis.upper .y 0) := by
-    rw [upper_cap_region (show -n ≤ 0 by omega)]
-    exact Bounds.convex _
-  obtain ⟨a,k,b,hi,hj⟩ := two_cell_pieces_split hconv hcover (hp.nonempty i)
-    (hp.nonempty j) (hp.disjoint hne) (hp.convex i) (hp.convex j)
-  have below {q : Pieces4} (hq : Partitions n q) (a : Axis) (k : ℤ)
-      (t : Fin 4) (ht : piece q t ⊆ a.lower k) : -n < k := by
-    obtain ⟨c,hc⟩ := hq.nonempty t
-    have hzc := center_interior hc
-    have hzl := interior_of_side (b := false) ht hzc
-    have hzhex := hq.piece_subset_hex (by omega) t (interior_subset hzc)
-    have hl : -(n : ℝ) ≤ a.coord c.center := by
-      cases a
-      · simpa [hex, Axis.coord] using hzhex.1.1
-      · simpa [hex, Axis.coord] using hzhex.2.1.1
-      · simpa [hex, Axis.coord] using hzhex.2.2.1
-    exact_mod_cast hl.trans_lt (show a.coord c.center < (k : ℝ) from hzl)
-  have above {q : Pieces4} (hq : Partitions n q) (a : Axis) (k : ℤ)
-      (t : Fin 4) (ht : piece q t ⊆ a.upper k) : k < n := by
-    obtain ⟨c,hc⟩ := hq.nonempty t
-    have hzc := center_interior hc
-    have hzu := interior_of_side (b := true) ht hzc
-    have hzhex := hq.piece_subset_hex (by omega) t (interior_subset hzc)
-    have hu : a.coord c.center ≤ (n : ℝ) := by
-      cases a
-      · exact hzhex.1.2
-      · exact hzhex.2.1.2
-      · exact hzhex.2.2.2
-    exact_mod_cast (show (k : ℝ) < a.coord c.center from hzu).trans_le hu
+  obtain ⟨a,k,b,hi,hj⟩ := hp.split_upper_half_by_cut (by omega) hne hcover
   have transverse {q : Pieces4} (hq : Partitions n q) (hdq : defect q < n)
       {r s : Fin 4} (k : ℤ)
       (hr : piece q r = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .x k)
       (hs : piece q s = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.upper .x k) :
       -n ≤ k ∧ k ≤ 0 ∧ area q r = 2*n*(n+k) ∧
         piece q r = (halfParallelogram n k).region := by
-    have hlo := below hq .x k r (hr ▸ Set.inter_subset_right)
-    have hhi := above hq .x k s (hs ▸ Set.inter_subset_right)
+    obtain ⟨hlo,hhi⟩ := upper_half_cut_level_bounds hq hr hs
     have hk : k ≤ 0 := by
       by_contra! hpos
       have htri := area_of_region (hs.trans (upper_half_triangle hpos.le hhi.le).symm)
@@ -108,43 +79,13 @@ private theorem split_upper_half {n : ℤ} {p : Pieces4} {i j : Fin 4}
     cases a with
     | y =>
       left
-      have hkn := above hp .y k s (hs ▸ Set.inter_subset_right)
-      have hpos : 0 < k := by
-        obtain ⟨c,hc⟩ := hp.nonempty r
-        have hci := center_interior hc
-        have hl := interior_of_side (b := false) (hr ▸ Set.inter_subset_right) hci
-        have hu := (show c.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .y k
-          from hr ▸ interior_subset hci).1.2
-        have hh : (0 : ℝ) < k :=
-          (show (0 : ℝ) ≤ c.center.2 by simpa [Axis.upper, Axis.coord] using hu).trans_lt
-            (show c.center.2 < (k : ℝ) from hl)
-        exact_mod_cast hh
-      have hs' : piece p s = (hex n).region ∩ Axis.upper .y k := by
-        rw [hs]
-        ext z
-        refine ⟨fun hz => ⟨hz.1.1,hz.2⟩, fun hz => ⟨⟨hz.1,?_⟩,hz.2⟩⟩
-        change ((0 : ℤ) : ℝ) ≤ z.2
-        exact (show ((0 : ℤ) : ℝ) ≤ k by exact_mod_cast hpos.le).trans hz.2
-      exact cap_of_upper_piece hpos.le hkn (hp.small_defect_area_bounds hn hd s).2 hs'
+      obtain ⟨hpos,hkn,hcap⟩ := parallel_upper_half_cut hp hr hs
+      exact cap_of_upper_piece hpos.le hkn (hp.small_defect_area_bounds hn hd s).2 hcap
     | x =>
       obtain ⟨hlo,hk,ha,he⟩ := transverse hp hd k hr hs
       exact Or.inr ⟨r,hrLabel,k,hlo,hk,ha,⟨Equiv.refl _, by simpa, fun _ _ => rfl⟩⟩
     | sum =>
-      have mapHalf (b : Bool) : Symmetry.mirror.plane ''
-            ((hex n).region ∩ Axis.upper .y 0 ∩ side .sum k b) =
-          (hex n).region ∩ Axis.upper .y 0 ∩ side .x (-k) (!b) := by
-        rw [Set.image_inter Symmetry.mirror.plane.injective,
-          Set.image_inter Symmetry.mirror.plane.injective,
-          image_eq_of_mem _ (Symmetry.mirror.mem_hex n)]
-        have h₀ : Symmetry.mirror.plane '' Axis.upper .y 0 = Axis.upper .y 0 :=
-          image_eq_of_mem _ (Symmetry.mirror.mem_half .y 0 true)
-        have h₁ : Symmetry.mirror.plane '' side .sum k b = side .x (-k) (!b) :=
-          image_eq_of_mem _ (Symmetry.mirror.mem_half .sum k b)
-        rw [h₀,h₁]
-      have hmr := (mapped_piece .mirror p r).trans (congrArg (Set.image _) hr)
-      have hms := (mapped_piece .mirror p s).trans (congrArg (Set.image _) hs)
-      rw [show Axis.lower .sum k = side .sum k false by rfl, mapHalf] at hmr
-      rw [show Axis.upper .sum k = side .sum k true by rfl, mapHalf] at hms
+      obtain ⟨hms,hmr⟩ := mirror_upper_half_sum_cut hr hs
       obtain ⟨hlo,hk,ha,he⟩ := transverse (hp.mapped .mirror)
         ((mapped_defect .mirror p).trans_lt hd) (-k) hms hmr
       rw [mapped_area] at ha
@@ -320,13 +261,13 @@ private theorem Partitions.full_chord_of_small_defect {n : ℤ} {p : Pieces4}
       ((oriented_defect p g).trans_lt hd) i).1
   rcases hp.graph_counts_without_chord hn' hC with ⟨_,h3,h4,he⟩ | ⟨_,h3,h4,he⟩
   · obtain ⟨g,h | h⟩ := hp.two_junction_region_geometry hn' hC h3 h4 he
-    · exact no_close_two_y_regions (by omega) (oriented_noncongruent hnc g) h
+    · exact no_close_two_y_regions (oriented_noncongruent hnc g) h
         (Or.inr ⟨(oriented_defect p g).trans_lt hd, oriented_area_bounds g⟩)
-    · exact no_close_yt_regions (by omega) (oriented_noncongruent hnc g) h
+    · exact no_close_yt_regions (oriented_noncongruent hnc g) h
         (((oriented_defect p g).trans_lt hd).trans_le (le_max_right 2 n))
   · obtain ⟨g,h⟩ := hp.pinwheel_of_three_junctions hn' hC h3 h4 he
-    exact no_close_pinwheel_regions (by omega) (oriented_noncongruent hnc g)
-      (pinwheel_regions_of_large_triangle_regions (by omega) (oriented_area_bounds g) h)
+    exact no_close_pinwheel_regions (oriented_noncongruent hnc g)
+      (pinwheel_regions_of_large_triangle_regions (oriented_area_bounds g) h)
       (((oriented_defect p g).trans_lt hd).trans_le (by omega))
 
 /-- If the defect is smaller than the side, a piece is an off-center cap

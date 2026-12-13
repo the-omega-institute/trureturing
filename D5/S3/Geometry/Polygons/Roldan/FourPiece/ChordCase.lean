@@ -116,84 +116,113 @@ theorem realization_union (s t : Finset Cell) :
     · exact ⟨c,Or.inl h,hc⟩
     · exact ⟨c,Or.inr h,hc⟩
 
+/-- Two pieces covering the upper half are separated by a lattice cut. -/
+theorem Partitions.split_upper_half_by_cut {n : ℤ} {p : Pieces4} {i j : Fin 4}
+    (hp : Partitions n p) (hn : 0 ≤ n) (hne : i ≠ j)
+    (hcover : piece p i ∪ piece p j = (hex n).region ∩ Axis.upper .y 0) :
+    ∃ (a : Axis) (k : ℤ) (b : Bool),
+      piece p i = (hex n).region ∩ Axis.upper .y 0 ∩ side a k b ∧
+      piece p j = (hex n).region ∩ Axis.upper .y 0 ∩ side a k (!b) := by
+  have hconv : Convex ℝ ((hex n).region ∩ Axis.upper .y 0) := by
+    rw [upper_cap_region (show -n ≤ 0 by omega)]
+    exact Bounds.convex _
+  exact two_cell_pieces_split hconv hcover (hp.nonempty i)
+    (hp.nonempty j) (hp.disjoint hne) (hp.convex i) (hp.convex j)
+
+/-- A cut with a nonempty piece on each side has a level strictly between the supports. -/
+theorem upper_half_cut_level_bounds {n k : ℤ} {p : Pieces4} {r s : Fin 4} {a : Axis}
+    (hp : Partitions n p)
+    (hr : piece p r = (hex n).region ∩ Axis.upper .y 0 ∩ a.lower k)
+    (hs : piece p s = (hex n).region ∩ Axis.upper .y 0 ∩ a.upper k) :
+    -n < k ∧ k < n := by
+  have axis_bounds {z : Plane} (hz : z ∈ (hex n).region) :
+      -(n : ℝ) ≤ a.coord z ∧ a.coord z ≤ (n : ℝ) := by
+    cases a
+    · exact hz.1
+    · exact hz.2.1
+    · exact hz.2.2
+  obtain ⟨c,hc⟩ := hp.nonempty r
+  obtain ⟨d,hd⟩ := hp.nonempty s
+  have hci := center_interior hc
+  have hdi := center_interior hd
+  have hc' : c.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ a.lower k :=
+    hr ▸ interior_subset hci
+  have hd' : d.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ a.upper k :=
+    hs ▸ interior_subset hdi
+  have hcl : a.coord c.center < (k : ℝ) :=
+    interior_of_side (b := false) (hr ▸ Set.inter_subset_right) hci
+  have hdu : (k : ℝ) < a.coord d.center :=
+    interior_of_side (b := true) (hs ▸ Set.inter_subset_right) hdi
+  constructor
+  · exact_mod_cast (axis_bounds hc'.1.1).1.trans_lt hcl
+  · exact_mod_cast hdu.trans_le (axis_bounds hd'.1.1).2
+
+/-- A parallel cut of the upper half gives a strictly off-center upper piece. -/
+theorem parallel_upper_half_cut {n k : ℤ} {p : Pieces4} {r s : Fin 4}
+    (hp : Partitions n p)
+    (hr : piece p r = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .y k)
+    (hs : piece p s = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.upper .y k) :
+    0 < k ∧ k < n ∧ piece p s = (hex n).region ∩ Axis.upper .y k := by
+  obtain ⟨_,hkn⟩ := upper_half_cut_level_bounds hp hr hs
+  obtain ⟨c,hc⟩ := hp.nonempty r
+  have hci := center_interior hc
+  have hl : c.center.2 < (k : ℝ) :=
+    interior_of_side (b := false) (hr ▸ Set.inter_subset_right) hci
+  have hu : (0 : ℝ) ≤ c.center.2 :=
+    (show c.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .y k
+      from hr ▸ interior_subset hci).1.2
+  have hpos : 0 < k := by exact_mod_cast hu.trans_lt hl
+  refine ⟨hpos,hkn,?_⟩
+  rw [hs]
+  ext z
+  refine ⟨fun hz => ⟨hz.1.1,hz.2⟩, fun hz => ⟨⟨hz.1,?_⟩,hz.2⟩⟩
+  change ((0 : ℤ) : ℝ) ≤ z.2
+  exact (show ((0 : ℤ) : ℝ) ≤ k by exact_mod_cast hpos.le).trans hz.2
+
+/-- The mirror fixes the upper half and sends a sum-axis cut to an x-axis cut. -/
+theorem mirror_upper_half_sum_cut {n k : ℤ} {p : Pieces4} {r s : Fin 4}
+    (hr : piece p r = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .sum k)
+    (hs : piece p s = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.upper .sum k) :
+    piece (mapped .mirror p) s = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .x (-k) ∧
+    piece (mapped .mirror p) r = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.upper .x (-k) := by
+  have mapHalf (b : Bool) : Symmetry.mirror.plane ''
+        ((hex n).region ∩ Axis.upper .y 0 ∩ side .sum k b) =
+      (hex n).region ∩ Axis.upper .y 0 ∩ side .x (-k) (!b) := by
+    rw [Set.image_inter Symmetry.mirror.plane.injective,
+      Set.image_inter Symmetry.mirror.plane.injective,
+      image_eq_of_mem _ (Symmetry.mirror.mem_hex n)]
+    have h₀ : Symmetry.mirror.plane '' Axis.upper .y 0 = Axis.upper .y 0 :=
+      image_eq_of_mem _ (Symmetry.mirror.mem_half .y 0 true)
+    rw [h₀, image_eq_of_mem _ (Symmetry.mirror.mem_half .sum k b)]
+  constructor
+  · rw [mapped_piece, hs]
+    exact mapHalf true
+  · rw [mapped_piece, hr]
+    exact mapHalf false
+
 private theorem odd_no_split_upper_half {n : ℤ} {p : Pieces4} {i j : Fin 4}
     (hn : 2 ≤ n) (ho : Odd n) (hp : Partitions n p) (hd : defect p = 1)
     (hne : i ≠ j)
     (hcover : piece p i ∪ piece p j = (hex n).region ∩ Axis.upper .y 0) : False := by
-  have hconv : Convex ℝ ((hex n).region ∩ Axis.upper .y 0) := by
-    rw [upper_cap_region (show -n ≤ 0 by omega)]
-    exact Bounds.convex _
-  obtain ⟨a,k,b,hi,hj⟩ := two_cell_pieces_split hconv hcover (hp.nonempty i)
-    (hp.nonempty j) (hp.disjoint hne) (hp.convex i) (hp.convex j)
+  obtain ⟨a,k,b,hi,hj⟩ := hp.split_upper_half_by_cut (by omega) hne hcover
+  have no_transverse {q : Pieces4} (hq : Partitions n q) (hdq : defect q = 1)
+      {r s : Fin 4} (k : ℤ)
+      (hr : piece q r = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .x k)
+      (hs : piece q s = (hex n).region ∩ Axis.upper .y 0 ∩ Axis.upper .x k) : False := by
+    obtain ⟨hlo,hhi⟩ := upper_half_cut_level_bounds hq hr hs
+    exact odd_defect_one_no_transverse_split hn ho hq hdq hlo.le hhi.le hr hs
   have no_split {r s : Fin 4} (a : Axis) (k : ℤ)
       (hr : piece p r = (hex n).region ∩ Axis.upper .y 0 ∩ a.lower k)
       (hs : piece p s = (hex n).region ∩ Axis.upper .y 0 ∩ a.upper k) : False := by
-    have below (t : Fin 4) (ht : piece p t ⊆ a.lower k) : -n < k := by
-      obtain ⟨c,hc⟩ := hp.nonempty t
-      have hzc := center_interior hc
-      have hzl := interior_of_side (b := false) ht hzc
-      have hzhex := hp.piece_subset_hex (by omega) t (interior_subset hzc)
-      have hl : -(n : ℝ) ≤ a.coord c.center := by
-        cases a
-        · have h := hzhex.1.1
-          simpa [hex, Axis.coord] using h
-        · have h := hzhex.2.1.1
-          simpa [hex, Axis.coord] using h
-        · have h := hzhex.2.2.1
-          simpa [hex, Axis.coord] using h
-      exact_mod_cast hl.trans_lt (show a.coord c.center < (k : ℝ) from hzl)
-    have above (t : Fin 4) (ht : piece p t ⊆ a.upper k) : k < n := by
-      obtain ⟨c,hc⟩ := hp.nonempty t
-      have hzc := center_interior hc
-      have hzu := interior_of_side (b := true) ht hzc
-      have hzhex := hp.piece_subset_hex (by omega) t (interior_subset hzc)
-      have hu : a.coord c.center ≤ (n : ℝ) := by
-        cases a
-        · exact hzhex.1.2
-        · exact hzhex.2.1.2
-        · exact hzhex.2.2.2
-      exact_mod_cast (show (k : ℝ) < a.coord c.center from hzu).trans_le hu
-    have hlo := below r (hr ▸ Set.inter_subset_right)
-    have hhi := above s (hs ▸ Set.inter_subset_right)
     cases a with
     | y =>
-      have hpos : 0 < k := by
-        obtain ⟨c,hc⟩ := hp.nonempty r
-        have hci := center_interior hc
-        have hl := interior_of_side (b := false) (hr ▸ Set.inter_subset_right) hci
-        have hu := (show c.center ∈ (hex n).region ∩ Axis.upper .y 0 ∩ Axis.lower .y k
-          from hr ▸ interior_subset hci).1.2
-        have hh : (0 : ℝ) < k :=
-          (show (0 : ℝ) ≤ c.center.2 by simpa [Axis.upper, Axis.coord] using hu).trans_lt
-            (show c.center.2 < (k : ℝ) from hl)
-        exact_mod_cast hh
-      have hs' : piece p s = (hex n).region ∩ Axis.upper .y k := by
-        rw [hs]
-        ext z
-        refine ⟨fun hz => ⟨hz.1.1,hz.2⟩, fun hz => ⟨⟨hz.1,?_⟩,hz.2⟩⟩
-        change ((0 : ℤ) : ℝ) ≤ z.2
-        exact (show ((0 : ℤ) : ℝ) ≤ k by exact_mod_cast hpos.le).trans hz.2
-      exact odd_defect_one_no_upper_cap (by omega) ho hp hd hpos.le hhi.le hs'
+      obtain ⟨hpos,hhi,hcap⟩ := parallel_upper_half_cut hp hr hs
+      exact odd_defect_one_no_upper_cap (by omega) ho hp hd hpos.le hhi.le hcap
     | x =>
-      exact odd_defect_one_no_transverse_split hn ho hp hd hlo.le hhi.le hr hs
+      exact no_transverse hp hd k hr hs
     | sum =>
-      have mapHalf (b : Bool) : Symmetry.mirror.plane ''
-            ((hex n).region ∩ Axis.upper .y 0 ∩ side .sum k b) =
-          (hex n).region ∩ Axis.upper .y 0 ∩ side .x (-k) (!b) := by
-        rw [Set.image_inter Symmetry.mirror.plane.injective,
-          Set.image_inter Symmetry.mirror.plane.injective,
-          image_eq_of_mem _ (Symmetry.mirror.mem_hex n)]
-        have h₀ : Symmetry.mirror.plane '' Axis.upper .y 0 = Axis.upper .y 0 :=
-          image_eq_of_mem _ (Symmetry.mirror.mem_half .y 0 true)
-        have h₁ : Symmetry.mirror.plane '' side .sum k b = side .x (-k) (!b) :=
-          image_eq_of_mem _ (Symmetry.mirror.mem_half .sum k b)
-        rw [h₀,h₁]
-      have hmr := (mapped_piece .mirror p r).trans (congrArg (Set.image _) hr)
-      have hms := (mapped_piece .mirror p s).trans (congrArg (Set.image _) hs)
-      rw [show Axis.lower .sum k = side .sum k false by rfl, mapHalf] at hmr
-      rw [show Axis.upper .sum k = side .sum k true by rfl, mapHalf] at hms
-      exact odd_defect_one_no_transverse_split hn ho (hp.mapped .mirror)
-        ((mapped_defect .mirror p).trans hd) (by omega) (by omega) hms hmr
+      obtain ⟨hms,hmr⟩ := mirror_upper_half_sum_cut hr hs
+      exact no_transverse (hp.mapped .mirror) ((mapped_defect .mirror p).trans hd) (-k) hms hmr
   cases b
   · exact no_split a k hi hj
   · exact no_split a k hj hi

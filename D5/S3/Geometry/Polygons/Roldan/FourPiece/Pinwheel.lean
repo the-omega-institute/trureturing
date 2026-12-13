@@ -162,16 +162,20 @@ def PinwheelTriangleRegions (n : ℤ) (p : Pieces4) : Prop :=
     piece p i = wheelSector n a b ∧ piece p j = wheelSecond n b c ∧ piece p k = wheelThird n c a
 
 theorem pinwheel_regions_of_large_triangle_regions {n : ℤ} {p : Pieces4}
-    (hn : 0 ≤ n) (harea : ∀ i, n^2 < area p i)
+    (harea : ∀ i, n^2 < area p i)
     (h : PinwheelTriangleRegions n p) : PinwheelRegions n p := by
   obtain ⟨r,i,j,k,a,b,c,hij,hs,hcorner,ht,hi,hj,hk⟩ := h
+  have hn : 0 ≤ n := by
+    have hlo : -(n : ℝ) < (latticePoint (b+c) (-b)).1 := hcorner.1.1
+    have hhi : (latticePoint (b+c) (-b)).1 < (n : ℝ) := hcorner.1.2.1
+    exact_mod_cast (show (0 : ℝ) ≤ n by linarith)
   obtain ⟨ha,hb,hc,hab,hbc,hca⟩ := pinwheel_offsets_of_large_triangle hn (harea r) hs ht hcorner
   exact ⟨i,j,k,a,b,c,hij,ha.le,hb.le,hc.le,hab,hbc,hca,hi,hj,hk⟩
 
 theorem pinwheel_regions_of_triangle_regions {n : ℤ} {p : Pieces4}
     (hn : 2 ≤ n) (ho : Odd n) (hp : Partitions n p) (hd : defect p = 1)
     (h : PinwheelTriangleRegions n p) : PinwheelRegions n p :=
-  pinwheel_regions_of_large_triangle_regions (by omega)
+  pinwheel_regions_of_large_triangle_regions
     (fun i => (odd_defect_one_area_bounds hn ho hp hd i).1) h
 
 theorem oriented_partitions {n : ℤ} {p : Pieces4} (hp : Partitions n p)

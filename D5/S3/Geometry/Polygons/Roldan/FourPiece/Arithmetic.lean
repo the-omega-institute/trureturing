@@ -143,7 +143,7 @@ theorem two_y_small_defect_alignment {n u v u' v' : ℤ}
     rw [show v'+(u-v') = u by omega, show u'+(u-v') = v by omega] at hg
     omega
 
-theorem y_gaps_ge {n p q : ℤ} (hn : 1 ≤ n) (hp : 0 ≤ p) (hq : 0 ≤ q)
+theorem y_gaps_ge {n p q : ℤ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     (hd : p+q < n) :
     (q*(6*n-4*p-3*q) = 0 ∨ max 2 n ≤ q*(6*n-4*p-3*q)) ∧
     (2*p*(3*n+q) = 0 ∨ max 2 n ≤ 2*p*(3*n+q)) := by
@@ -164,11 +164,11 @@ theorem y_gaps_ge {n p q : ℤ} (hn : 1 ≤ n) (hp : 0 ≤ p) (hq : 0 ≤ q)
           simpa only [one_mul] using
             mul_le_mul_of_nonneg_right (show 1 ≤ 2*p by omega) (show 0 ≤ 3*n+q by omega)
 
-theorem y_gaps {n p q : ℤ} (hn : 1 ≤ n) (hp : 0 ≤ p) (hq : 0 ≤ q)
+theorem y_gaps {n p q : ℤ} (_hn : 1 ≤ n) (hp : 0 ≤ p) (hq : 0 ≤ q)
     (hd : p+q < n) :
     (q*(6*n-4*p-3*q) = 0 ∨ 1 < q*(6*n-4*p-3*q)) ∧
     (2*p*(3*n+q) = 0 ∨ 1 < 2*p*(3*n+q)) := by
-  obtain ⟨h₁, h₂⟩ := y_gaps_ge hn hp hq hd
+  obtain ⟨h₁, h₂⟩ := y_gaps_ge hp hq hd
   have htwo : (2 : ℤ) ≤ max 2 n := le_max_left _ _
   exact ⟨h₁.imp_right (by omega), h₂.imp_right (by omega)⟩
 
@@ -206,7 +206,7 @@ private theorem pinwheel_min_first_close {n a b c : ℤ} (hn : 1 ≤ n)
     have hgap := outer_first_gap (n := n) (by omega) ha (show a < c by omega)
     omega
 
-theorem pinwheel_alignment_of_close_areas {n a b c : ℤ} (hn : 1 ≤ n)
+theorem pinwheel_alignment_of_close_areas {n a b c : ℤ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hab : a+b ≤ n) (hbc : b+c ≤ n) (hca : c+a ≤ n)
     (h₁₂ : outer n a b < outer n b c + 2*n)
@@ -216,6 +216,8 @@ theorem pinwheel_alignment_of_close_areas {n a b c : ℤ} (hn : 1 ≤ n)
     (h₃₁ : outer n c a < outer n a b + 2*n)
     (h₃₂ : outer n c a < outer n b c + 2*n) :
     a = b ∧ b = c := by
+  by_cases hn : 1 ≤ n
+  case neg => exact ⟨by omega, by omega⟩
   by_cases ab : a ≤ b
   · by_cases ac : a ≤ c
     · exact pinwheel_min_first_close hn ha hc ab ac hab h₁₂ h₁₃
@@ -237,7 +239,7 @@ theorem pinwheel_close_forces_symmetry {n a b c : ℤ} (hn : 2 ≤ n)
     (h₃₁ : outer n c a ≤ outer n a b + 2)
     (h₃₂ : outer n c a ≤ outer n b c + 2) :
     a = b ∧ b = c := by
-  exact pinwheel_alignment_of_close_areas (by omega) ha hb hc hab hbc hca
+  exact pinwheel_alignment_of_close_areas ha hb hc hab hbc hca
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 theorem pinwheel_sign_transition {x y z : ℝ}

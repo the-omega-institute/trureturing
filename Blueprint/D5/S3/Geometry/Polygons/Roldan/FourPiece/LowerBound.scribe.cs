@@ -25,8 +25,10 @@ internal sealed class RoldanFourPieceLowerBoundDocument : IScribeDocumentDefinit
                     "Let n ≥ 2 be an integer. Partition the regular side-n triangular-lattice hexagon "
                     + "into four nonempty pieces, assigning each elementary triangle to exactly one piece. "
                     + "The closed realization of each piece is convex, and distinct pieces are noncongruent "
-                    + "under plane isometries, including reflections. Area counts elementary triangles, "
-                    + "and Δ is the largest area minus the smallest.")),
+                    + "under plane isometries, including reflections. In the formula, Partitions(n,p) imposes "
+                    + "the cell partition and convexity conditions, and Noncongruent(p) imposes pairwise "
+                    + "noncongruence. Area counts elementary triangles, and Δ(p) is the largest area minus "
+                    + "the smallest among the pieces of p.")),
                 Paragraph(Text(
                     "The chord discrepancy δ₄(n) is the minimum of |2x² − 5n²| over integers n < x < 2n. "
                     + "The interval contains n + 1. Lean represents the ceiling of 2δ₄(n)/3 by "
@@ -62,10 +64,21 @@ internal sealed class RoldanFourPieceLowerBoundDocument : IScribeDocumentDefinit
     private static Formula BoundFormula()
     {
         var n = F.Id("n");
+        var p = F.Id("p");
+        var labels = Seq(Operatorname, Grp(F.Id("Fin")), Open, D(4), Close);
+        var pieceType = Seq(
+            Open, Operatorname, Grp(F.Id("Finset")), Open, Mathrm, Grp(F.Id("Cell")), Close, Close,
+            Caret, Grp(labels));
         var discrepancy = Seq(new Formula.Subscript(DeltaLower, D(4)), Open, n, Close);
         var quotient = new Formula.Floor(
             new Formula.Fraction(Seq(D(2), discrepancy, Sp, Plus, Sp, D(2)), D(3)));
-        return Seq(Operatorname, Grp(F.Id("min")), Open, n, Comma, Sp, quotient, Close,
-            Sp, Le, Sp, Delta);
+        return Seq(
+            Forall, Sp, n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("Z")), Comma, Quad, Sp,
+            p, Sp, InMacro, Sp, pieceType, Comma, Quad, Sp,
+            Open, D(2), Sp, Le, Sp, n, Sp, Land, Sp,
+            Operatorname, Grp(F.Id("Partitions")), Open, n, Comma, Sp, p, Close, Sp, Land, Sp,
+            Operatorname, Grp(F.Id("Noncongruent")), Open, p, Close, Close, Sp, Longrightarrow, Sp,
+            Operatorname, Grp(F.Id("min")), Open, n, Comma, Sp, quotient, Close, Sp, Le, Sp,
+            Delta, Open, p, Close);
     }
 }

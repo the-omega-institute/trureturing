@@ -59,7 +59,7 @@ private theorem Partitions.two_delta4_le_three_defect {n : ℤ} {p : Pieces4}
     (hn : 2 ≤ n) (hp : Partitions n p) (hnc : Noncongruent p) (hd : defect p < n) :
     2 * delta4 n hn ≤ 3 * defect p := by
   obtain ⟨i,x,hlo,hhi,ha⟩ := hp.cap_area_of_small_defect hn hnc hd
-  have hmean := hp.area_mean_bound (by omega) i
+  have hmean := hp.area_mean_bound i
   rw [ha, show 4 * (x^2 - n^2) - 6 * n^2 = 2 * (2*x^2 - 5*n^2) by ring,
     abs_mul, abs_of_nonneg (by decide : (0 : ℤ) ≤ 2)] at hmean
   have hmin := (delta4_spec n hn).2 x hlo hhi
