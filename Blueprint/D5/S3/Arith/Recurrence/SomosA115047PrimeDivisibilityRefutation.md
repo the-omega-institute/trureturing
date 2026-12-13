@@ -34,6 +34,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/somos-a115047-prime-divisibility` (refuted) by `D5/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"somos-a115047-prime-divisibility","declaration_gid":"D5/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Michael Somos (2014). *OEIS A115047, Zograf's recurrence and the prime divisibility conjecture*. URL: <https://oeis.org/A115047>.

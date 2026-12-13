@@ -31,12 +31,14 @@ internal sealed class SomosA115047PrimeDivisibilityRefutationDocument : IScribeD
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
                 "The index 3 is prime and a(3) = 1 by the base clause. The conjecture would give "
                     + "1 = 3k for some integer k, but 1 has remainder 1 modulo 3. "
-                    + "The same counterexample lies outside the domain of a claim restricted to primes above 3."))));
+                    + "The same counterexample lies outside the domain of a claim restricted to primes above 3.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("somos-a115047-prime-divisibility"), ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, DescribeRole role,
-        AssessedProvenance provenance, string prose) => Describe.Lean(
+        AssessedProvenance provenance, string prose, OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
         DescribeId.Create("somos-a115047-" + name), DeclarationHandle.Create(Gid + "." + name),
-        H(title), StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(prose))), role);
+        H(title), StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Recurrence()
     {
