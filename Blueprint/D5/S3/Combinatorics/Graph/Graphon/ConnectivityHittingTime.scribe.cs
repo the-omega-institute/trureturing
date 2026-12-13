@@ -21,6 +21,7 @@ internal sealed class GraphonConnectivityHittingTimeDocument : IScribeDocumentDe
             ]))),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Combinatorics/gacituakiwipavez2026graphonhittingtimes")),
                 Blocks(Paragraph(DefinitionDsl.Text("For every fixed connected Lebesgue-measurable symmetric graphon with the lower degree tail ratio tending to zero from above, and every fixed integer K at least two, the probability of equality of the vertex-connectivity and minimum-degree hitting indices tends to one. A symmetric measurable representative preserves all relevant degree, cut and distinct-pair sampling quantities almost everywhere. The proof gives a common finite hit with probability tending to one."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("gacitua-kiwi-pavez-2026-graphon-connectivity-hitting-time"), ResolutionKind.Proved))),
         []));
 }

@@ -12,6 +12,10 @@ $$\begin{aligned}W : I^2\to I, Symmetric(W), LebesgueMeasurable(W), Connected(W)
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Graphon/ConnectivityHittingTime.graphon_conjecture_5_1` (`✓ std3`). ∎
 
+*Resolves.* `Problems/gacitua-kiwi-pavez-2026-graphon-connectivity-hitting-time` (proved) by `D5/S3/Combinatorics/Graph/Graphon/ConnectivityHittingTime.graphon_conjecture_5_1`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gacitua-kiwi-pavez-2026-graphon-connectivity-hitting-time","declaration_gid":"D5/S3/Combinatorics/Graph/Graphon/ConnectivityHittingTime.graphon_conjecture_5_1","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Constanza Gacitúa Fuentes, Marcos Kiwi, Matías Pavez-Signé (2026). *Graphon hitting times: connectivity and minimum degree*. DOI: [10.48550/arXiv.2611.33540](https://doi.org/10.48550/arXiv.2611.33540). URL: <https://arxiv.org/abs/2611.33540v1>.

@@ -21,4 +21,5 @@ A spanning tree certificate controls the probability that the early graph on the
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Graphon/SmallCuts.induced_connected_prob_le`
+- Dependency: [D5/S3/Combinatorics/Graph/CayleyColoring/CayleyCode](../CayleyColoring/CayleyCode.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Graphon/PairArrivals](PairArrivals.md)
