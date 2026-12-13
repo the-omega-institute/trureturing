@@ -6,13 +6,15 @@
    utility: none
    digest: Partial-transpose spectral rigidity on the doubled-spectrum qubit-bath orbit. -/
 
-import D5.S3.Quantum.Decoherence.ExactQubitBathErasure
+import D5.S3.Quantum.Decoherence.QubitBathHeatOptimality
 import D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite
+import D5.S3.Quantum.Information.PartialTrace.Isometries
 import D5.S3.QuantumBounds.NegativityReductionInclusionRefutation
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-The partial-transpose spectrum and negativity on the doubled thermal orbit used by
-QubitBathHeatOptimality, with a prescribed system marginal.
+The partial-transpose spectrum and negativity on the doubled thermal orbit with a prescribed
+system marginal, and the attainable bath radii and negativities at fixed heat.
 -/
 
 set_option autoImplicit false
@@ -22,11 +24,14 @@ noncomputable section
 
 namespace QubitBathPartialTransposeSpectrum
 
-open Matrix Complex
+open Matrix Complex Unitary
 open scoped Kronecker MatrixOrder
 
-open ExactQubitBathErasure (Qubit TwoQubits IsRankTwoProjection biasedQubit thermalSpectrumState)
+open ExactQubitBathErasure (Qubit TwoQubits IsRankTwoProjection biasedQubit thermalSpectrumState
+  supportedInput supported_unitary_orbit_iff bathHeat)
+open QubitBathHeatOptimality (signed_bias_witness unitary_heat_iff)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
+open D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance (partialTrace_isometries)
 open D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
 open D5.S3.Quantum.Entanglement.StructuredNegativityCoincidenceRefutation (eigenvalues)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
@@ -528,5 +533,238 @@ theorem negativity_eq {r s : ℝ} {P : TwoQubits} (hP : IsRankTwoProjection P)
   · rw [abs_of_nonpos (by linarith [lt_of_not_ge h] : (1 - p) / 4 ≤ 0),
       max_eq_right (by linarith [lt_of_not_ge h])]
     ring
+
+private def bathUnitary (V : unitary M₂) : unitary TwoQubits :=
+  ⟨(1 : M₂) ⊗ₖ V.val, Matrix.kronecker_mem_unitary (1 : unitary M₂).property V.property⟩
+
+private lemma bathUnitary_system (V : unitary M₂) (ρ : TwoQubits) :
+    partialTraceRight (conjStarAlgAut ℂ _ (bathUnitary V) ρ) = partialTraceRight ρ := by
+  simpa [conjStarAlgAut_apply, bathUnitary, star_eq_conjTranspose] using
+    partialTrace_isometries (1 : M₂) V.val (coe_star_mul_self V) ρ
+
+private lemma bathUnitary_bath (V : unitary M₂) (ρ : TwoQubits) :
+    partialTraceLeft (conjStarAlgAut ℂ _ (bathUnitary V) ρ) =
+      conjStarAlgAut ℂ _ V (partialTraceLeft ρ) := by
+  let e := Equiv.prodComm Qubit Qubit
+  let K : TwoQubits := (1 : M₂) ⊗ₖ V.val
+  have hK : K.submatrix e e = V.val ⊗ₖ (1 : M₂) := by
+    ext i j
+    change (1 : M₂) i.2 j.2 * V.val i.1 j.1 = V.val i.1 j.1 * (1 : M₂) i.2 j.2
+    exact mul_comm _ _
+  change partialTraceRight ((K * ρ * Kᴴ).submatrix e e) =
+    V.val * partialTraceRight (ρ.submatrix e e) * V.valᴴ
+  rw [← Matrix.submatrix_mul_equiv _ _ e e e, ← Matrix.submatrix_mul_equiv _ _ e e e,
+    ← Matrix.conjTranspose_submatrix, hK]
+  exact partialTrace_isometries V.val (1 : M₂) (by simp) _
+
+private lemma centeredBath_conjugate (V : unitary M₂) (ρ : TwoQubits) :
+    centeredBath (conjStarAlgAut ℂ _ (bathUnitary V) ρ) =
+      conjStarAlgAut ℂ _ V (centeredBath ρ) := by
+  rw [centeredBath, centeredBath, bathUnitary_bath, map_sub, map_smul, map_one]
+
+private lemma centeredBath_of_bias {ρ : TwoQubits} {b : ℝ}
+    (h : partialTraceLeft ρ = biasedQubit b) : centeredBath ρ = (b : ℂ) • pauliZ := by
+  rw [centeredBath, h]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [biasedQubit, pauliZ, Matrix.one_apply] <;> ring
+
+private lemma heat_centeredBath (Δ r : ℝ) (ρ : TwoQubits) :
+    bathHeat Δ r ρ = Δ * (r + (centeredBath ρ 1 1).re) / 2 := by
+  norm_num [bathHeat, centeredBath, Matrix.one_apply, Complex.mul_re]
+  ring
+
+private lemma centeredBath_aligned {ρ : TwoQubits} (hρ : ρ.IsHermitian)
+    (htrace : (centered ρ).trace = 0) :
+    ∃ V : unitary M₂, ∃ y : ℝ, |y| = bathBlochRadius ρ ∧
+      centeredBath (conjStarAlgAut ℂ _ (bathUnitary V) ρ) = (y : ℂ) • pauliZ := by
+  let Y := centeredBath ρ
+  have hY : Y.IsHermitian := centeredBath_hermitian hρ
+  have ht : Y.trace = 0 := trace_centeredBath htrace
+  let V := star hY.eigenvectorUnitary
+  let F := conjStarAlgAut ℂ M₂ V
+  have hd : F Y = diagonal (Complex.ofReal ∘ hY.eigenvalues) :=
+    hY.conjStarAlgAut_star_eigenvectorUnitary
+  have hsum : hY.eigenvalues 0 + hY.eigenvalues 1 = 0 := by
+    have ht' : (F Y).trace = 0 := by
+      rw [show F Y = V.val * Y * star V.val from rfl,
+        trace_mul_cycle, coe_star_mul_self, one_mul, ht]
+    rw [hd, trace_diagonal, Fin.sum_univ_two] at ht'
+    simpa [Function.comp_def] using congrArg Complex.re ht'
+  have hsq := congrArg F (centeredBath_sq ht hY)
+  change F (Y * Y) = _ at hsq
+  rw [map_mul, hd, diagonal_mul_diagonal, map_smul, map_one] at hsq
+  have hy : hY.eigenvalues 0 ^ 2 = bathBlochRadius ρ ^ 2 := by
+    simpa [Function.comp_def, Complex.mul_re, pow_two] using
+      congrArg (fun M : M₂ => (M 0 0).re) hsq
+  have hb : 0 ≤ bathBlochRadius ρ := Real.sqrt_nonneg _
+  refine ⟨V, hY.eigenvalues 0, ?_, ?_⟩
+  · exact ((sq_eq_sq_iff_abs_eq_abs _ _).mp hy).trans (abs_of_nonneg hb)
+  · rw [centeredBath_conjugate, show conjStarAlgAut ℂ _ V (centeredBath ρ) = F Y from rfl, hd]
+    have hneg : hY.eigenvalues 1 = -hY.eigenvalues 0 := by linarith
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [pauliZ, hneg]
+
+private lemma bath_rotation {b t : ℝ} (hb : 0 < b) (ht : |t| ≤ b) :
+    ∃ V : unitary M₂, ∃ z : ℝ, t ^ 2 + z ^ 2 = b ^ 2 ∧
+      conjStarAlgAut ℂ _ V ((b : ℂ) • pauliZ) = !![(t : ℂ), (z : ℂ); (z : ℂ), -(t : ℂ)] := by
+  let w := (b + t) / (2 * b)
+  let c := Real.sqrt w
+  let d := Real.sqrt (1 - w)
+  let z := 2 * b * d * c
+  have hd : 0 < 2 * b := by positivity
+  obtain ⟨hlo, hhi⟩ := abs_le.mp ht
+  have hw₀ : 0 ≤ w := div_nonneg (by linarith) hd.le
+  have hw₁ : w ≤ 1 := (div_le_iff₀ hd).2 (by linarith)
+  have hc₂ : c ^ 2 = w := Real.sq_sqrt hw₀
+  have hd₂ : d ^ 2 = 1 - w := Real.sq_sqrt (sub_nonneg.mpr hw₁)
+  let M : M₂ := !![(c : ℂ), -(d : ℂ); (d : ℂ), (c : ℂ)]
+  have hsum : (c : ℂ) ^ 2 + (d : ℂ) ^ 2 = 1 := by
+    exact_mod_cast (show c ^ 2 + d ^ 2 = 1 by rw [hc₂, hd₂]; ring)
+  have hM : Mᴴ * M = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [M, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply, Fin.sum_univ_two]
+    · linear_combination hsum
+    · ring
+    · ring
+    · linear_combination hsum
+  refine ⟨⟨M, Matrix.mem_unitaryGroup_iff'.2 hM⟩, z, ?_, ?_⟩
+  · simp only [z, mul_pow, hc₂, hd₂]
+    dsimp [w]
+    field_simp
+    ring
+  · have hdiff : (b : ℂ) * (c : ℂ) ^ 2 - (b : ℂ) * (d : ℂ) ^ 2 = t := by
+      exact_mod_cast (show b * c ^ 2 - b * d ^ 2 = t by
+        rw [hc₂, hd₂]
+        dsimp [w]
+        field_simp
+        ring)
+    change M * ((b : ℂ) • pauliZ) * Mᴴ = _
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [M, z, pauliZ, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.vecMul_diagonal,
+        Fin.sum_univ_two]
+    · linear_combination hdiff
+    · ring
+    · ring
+    · linear_combination -hdiff
+
+/-- At fixed heat and system bias, the bath Bloch radii on the unitary orbit fill the
+closed interval from the absolute heat bias to the compatibility bound. -/
+theorem bathBlochRadius_heat_iff {r s Δ Q b : ℝ} (hs₀ : 0 ≤ s) (hsr : s ≤ r)
+    (hΔ : 0 < Δ) :
+    (∃ ρ : TwoQubits, (∃ U : unitary TwoQubits, conjStarAlgAut ℂ _ U (supportedInput r) = ρ) ∧
+      partialTraceRight ρ = biasedQubit s ∧ bathHeat Δ r ρ = Q ∧ bathBlochRadius ρ = b) ↔
+    b ∈ Set.Icc |r - 2 * Q / Δ| (r - s) := by
+  have hr₀ := hs₀.trans hsr
+  let t := r - 2 * Q / Δ
+  have ht : Δ * t = Δ * r - 2 * Q := by dsimp [t]; field_simp
+  constructor
+  · rintro ⟨ρ, ⟨U, hU⟩, hS, hQ, rfl⟩
+    obtain ⟨P, hP, rfl⟩ := (supported_unitary_orbit_iff r ρ).1 ⟨U, hU⟩
+    let ρ := thermalSpectrumState r P
+    have htrace := centered_trace hP r
+    have hdiag : (centeredBath ρ 1 1).re = -t := by
+      have h := (heat_centeredBath Δ r ρ).symm.trans hQ
+      apply (mul_right_inj' hΔ.ne').1
+      linarith
+    refine ⟨?_, ?_⟩
+    · change |t| ≤ bathBlochRadius ρ
+      have hsum := congrArg Complex.re (trace_centeredBath htrace)
+      simp [Matrix.trace, Fin.sum_univ_two] at hsum
+      have h00 : (centeredBath ρ 0 0).re = t := by linarith
+      rw [bathBlochRadius, h00, ← Real.sqrt_sq_eq_abs]
+      exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (Complex.normSq_nonneg _))
+    · obtain ⟨V, y, hy, hY⟩ := centeredBath_aligned (thermal_hermitian hP r) htrace
+      let ρ' := conjStarAlgAut ℂ _ (bathUnitary V) ρ
+      have hU' : conjStarAlgAut ℂ _ (bathUnitary V * U) (supportedInput r) = ρ' := by
+        rw [conjStarAlgAut_mul_apply, hU]
+      obtain ⟨hlo, hhi⟩ := (unitary_heat_iff hr₀ hΔ (bathHeat Δ r ρ')).1
+        ⟨bathUnitary V * U, by rw [hU', bathUnitary_system, hS], hU' ▸ rfl⟩
+      have hheat : bathHeat Δ r ρ' = Δ * (r - y) / 2 := by
+        rw [heat_centeredBath, hY]
+        simp [pauliZ, sub_eq_add_neg]
+      rw [hheat, abs_of_nonneg hs₀] at hlo hhi
+      rw [← hy, abs_le]
+      constructor
+      · apply (mul_le_mul_iff_right₀ hΔ).1
+        linarith
+      · apply (mul_le_mul_iff_right₀ hΔ).1
+        linarith
+  · intro hb
+    have htb : |t| ≤ b := hb.1
+    have hb₀ : 0 ≤ b := (abs_nonneg t).trans htb
+    have hcompat : |s| + |b| ≤ r := by
+      rw [abs_of_nonneg hs₀, abs_of_nonneg hb₀]
+      linarith [hb.2]
+    obtain ⟨P, hP, hS, hB⟩ := signed_bias_witness hr₀ hcompat
+    let ρ := thermalSpectrumState r P
+    obtain ⟨U, hU⟩ := (supported_unitary_orbit_iff r ρ).2 ⟨P, hP, rfl⟩
+    have hY : centeredBath ρ = (b : ℂ) • pauliZ := centeredBath_of_bias hB
+    by_cases hbzero : b = 0
+    · have htzero : t = 0 := abs_eq_zero.mp (le_antisymm (htb.trans_eq hbzero) (abs_nonneg t))
+      refine ⟨ρ, ⟨U, hU⟩, hS, ?_, ?_⟩
+      · rw [heat_centeredBath, hY, hbzero]
+        simp at ht ⊢
+        rw [htzero, mul_zero] at ht
+        linarith
+      · simp [bathBlochRadius, hY, hbzero]
+    · obtain ⟨V, z, hz, hV⟩ := bath_rotation (lt_of_le_of_ne hb₀ (Ne.symm hbzero)) htb
+      let ρ' := conjStarAlgAut ℂ _ (bathUnitary V) ρ
+      have hY' : centeredBath ρ' = !![(t : ℂ), (z : ℂ); (z : ℂ), -(t : ℂ)] := by
+        rw [centeredBath_conjugate, hY, hV]
+      refine ⟨ρ', ⟨bathUnitary V * U, by rw [conjStarAlgAut_mul_apply, hU]⟩,
+        (bathUnitary_system V ρ).trans hS, ?_, ?_⟩
+      · rw [heat_centeredBath, hY']
+        simp
+        linarith
+      · rw [bathBlochRadius, hY']
+        simp [Complex.normSq_ofReal, ← pow_two, hz, Real.sqrt_sq hb₀]
+
+private lemma negativity_image_Icc {r s lo hi : ℝ} (hs : 0 ≤ s) (hends : lo ≤ hi) :
+    let f := fun b : ℝ => max 0 (Real.sqrt (r ^ 2 + 4 * s * b) - 1) / 4
+    f '' Set.Icc lo hi = Set.Icc (f lo) (f hi) := by
+  dsimp
+  apply ContinuousOn.image_Icc_of_monotoneOn hends
+  · fun_prop
+  · intro a _ b _ hab
+    exact div_le_div_of_nonneg_right
+      (max_le_max_left _ (sub_le_sub_right (Real.sqrt_le_sqrt (by gcongr)) _)) (by norm_num)
+
+/-- At each feasible heat, every negativity between the values at the two radius endpoints is
+attained on the physical orbit with the prescribed system marginal. -/
+theorem negativity_heat_range {r s Δ Q : ℝ} (hs₀ : 0 ≤ s) (hsr : s ≤ r) (hr₁ : r ≤ 1)
+    (hΔ : 0 < Δ) (hlo : Δ * s / 2 ≤ Q) (hhi : Q ≤ Δ * (r - s / 2)) :
+    let f := fun b : ℝ => max 0 (Real.sqrt (r ^ 2 + 4 * s * b) - 1) / 4
+    {n : ℝ | ∃ ρ : TwoQubits, (∃ U : unitary TwoQubits, conjStarAlgAut ℂ _ U (supportedInput r) = ρ) ∧
+      partialTraceRight ρ = biasedQubit s ∧ bathHeat Δ r ρ = Q ∧ negativity ρ = n} =
+    Set.Icc (f |r - 2 * Q / Δ|) (f (r - s)) := by
+  dsimp
+  let f := fun b : ℝ => max 0 (Real.sqrt (r ^ 2 + 4 * s * b) - 1) / 4
+  have hr₀ := hs₀.trans hsr
+  have hends : |r - 2 * Q / Δ| ≤ r - s := by
+    have hfeasible : Δ * |s| / 2 ≤ Q ∧ Q ≤ Δ * (r - |s| / 2) := by
+      rw [abs_of_nonneg hs₀]
+      exact ⟨hlo, hhi⟩
+    obtain ⟨U, hS, hQ⟩ := (unitary_heat_iff hr₀ hΔ Q).2 hfeasible
+    let ρ := conjStarAlgAut ℂ _ U (supportedInput r)
+    have hb := (bathBlochRadius_heat_iff hs₀ hsr hΔ).1 ⟨ρ, ⟨U, rfl⟩, hS, hQ, rfl⟩
+    exact hb.1.trans hb.2
+  have hneg {ρ : TwoQubits} (hU : ∃ U : unitary TwoQubits,
+      conjStarAlgAut ℂ _ U (supportedInput r) = ρ) (hS : partialTraceRight ρ = biasedQubit s) :
+      negativity ρ = f (bathBlochRadius ρ) := by
+    obtain ⟨P, hP, rfl⟩ := (supported_unitary_orbit_iff r ρ).1 hU
+    exact negativity_eq hP hs₀ hr₀ hr₁ hS
+  change _ = Set.Icc (f |r - 2 * Q / Δ|) (f (r - s))
+  rw [← negativity_image_Icc hs₀ hends]
+  ext n
+  constructor
+  · rintro ⟨ρ, hU, hS, hQ, hn⟩
+    exact ⟨bathBlochRadius ρ, (bathBlochRadius_heat_iff hs₀ hsr hΔ).1 ⟨ρ, hU, hS, hQ, rfl⟩,
+      (hneg hU hS).symm.trans hn⟩
+  · rintro ⟨b, hb, rfl⟩
+    obtain ⟨ρ, hU, hS, hQ, hB⟩ := (bathBlochRadius_heat_iff hs₀ hsr hΔ).2 hb
+    exact ⟨ρ, hU, hS, hQ, (hneg hU hS).trans (congrArg f hB)⟩
 
 end QubitBathPartialTransposeSpectrum
