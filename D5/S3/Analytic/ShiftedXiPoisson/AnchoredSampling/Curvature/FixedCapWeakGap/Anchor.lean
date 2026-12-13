@@ -27,7 +27,7 @@ private noncomputable def D (c m g : ℝ) :=
 private noncomputable def meanDiagonal (c m g : ℝ) := meanEntry (c*m) (g/m) / (2 * D c m g)
 private noncomputable def gapDiagonal (c m g : ℝ) := gapEntry (c*m) (g/m) / (2 * D c m g)
 
-private noncomputable def gapCoefficient (c m g : ℝ) : ℝ :=
+noncomputable def gapCoefficient (c m g : ℝ) : ℝ :=
   let x := c*m
   let t := g/m
   let p := 6*x^2-7*x+8
@@ -57,7 +57,7 @@ private theorem mixed_decomposition {c m g : ℝ} (hm : 0 < m)
   field_simp [hm.ne', (sub_pos.mpr hcm).ne', (sub_pos.mpr _hg).ne']
   ring
 
-private theorem gap_coefficient_at_zero {c m : ℝ} (hm : 0 < m) (hcm : c*m < 1) :
+theorem gap_coefficient_at_zero {c m : ℝ} (hm : 0 < m) (hcm : c*m < 1) :
     gapCoefficient c m 0 = (30*(c*m)^2-33*c*m+36)/((1-c*m)*m^7) := by
   unfold gapCoefficient
   simp only [zero_div,zero_pow (by decide : (2:ℕ) ≠ 0),zero_pow (by decide : (4:ℕ) ≠ 0),
@@ -259,7 +259,7 @@ private theorem subcritical_anchor_uniform_lower {c rho a : ℝ} (hc : c ∈ Ioo
   nlinarith only [hR,hGrad,hComp,hAnchor]
 
 
-private noncomputable def antiDirection : ℝ × ℝ := (Real.sqrt 2/2,-(Real.sqrt 2/2))
+noncomputable def antiDirection : ℝ × ℝ := (Real.sqrt 2/2,-(Real.sqrt 2/2))
 
 private theorem antiDirection_unit : euclideanSquare antiDirection = 1 := by
   have hk := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
@@ -268,7 +268,7 @@ private theorem antiDirection_unit : euclideanSquare antiDirection = 1 := by
 
 private theorem antiDirection_sum : antiDirection.1+antiDirection.2=0 := by simp [antiDirection]
 
-private theorem anchor_trial_exact {c m g : ℝ} (hm : 0 < m) (hcm : c*m < 1) (hmg : |g| < m) :
+theorem anchor_trial_exact {c m g : ℝ} (hm : 0 < m) (hcm : c*m < 1) (hmg : |g| < m) :
     lineHessian (normalizeCost 1 0 0 c) (m-g,m+g) antiDirection =
       diagonalCurvature c m+g^2*gapCoefficient c m g := by
   let k := Real.sqrt 2/2
@@ -286,7 +286,7 @@ private theorem anchor_trial_exact {c m g : ℝ} (hm : 0 < m) (hcm : c*m < 1) (h
   rw [show ∀ x : ℝ, 1/2*x = x/2 from fun x => by ring, div_div]
 
 private noncomputable def P (r : ℝ) := 8-7*r+6*r^2
-private noncomputable def U (r : ℝ) := (1-r)*r^5
+noncomputable def U (r : ℝ) := (1-r)*r^5
 
 noncomputable def radialCoefficient (c r y : ℝ) : ℝ :=
   let h := c*y-r
@@ -306,7 +306,7 @@ private theorem radial_numerator_split (r h : ℝ) :
   unfold P U anchorRadialNumerator
   ring
 
-private theorem critical_radial_decomposition {c m y : ℝ} (hc : 0 < c) (hm : 0 < m)
+theorem critical_radial_decomposition {c m y : ℝ} (hc : 0 < c) (hm : 0 < m)
     (hy : 0 < y) (hx : c*m < 1) (hx' : c*y < 1) (hRoot : anchorRadialNumerator (c*m)=0) :
     diagonalCurvature c y - diagonalCurvature c m =
       (y-m)^2*radialCoefficient c (c*m) y := by
@@ -321,7 +321,7 @@ private theorem critical_radial_decomposition {c m y : ℝ} (hc : 0 < c) (hm : 0
   field_simp [hUm,hUy]
   linear_combination h
 
-private theorem critical_radial_quadratic_coefficient {c m : ℝ} (hc : 0 < c) (hm : 0 < m)
+theorem critical_radial_quadratic_coefficient {c m : ℝ} (hc : 0 < c) (hm : 0 < m)
     (hx : c*m < 1) (hRoot : anchorRadialNumerator (c*m)=0) :
     let R := c*(76-106*(c*m)+72*(c*m)^2)/(4*(1-c*m)^2*m^6)
     0 < R ∧ Tendsto (radialCoefficient c (c*m)) (𝓝 m) (𝓝 R) := by

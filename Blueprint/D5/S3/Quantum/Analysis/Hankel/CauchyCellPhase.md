@@ -82,12 +82,65 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_tendsto_t
 
 The absolute trace gives a lower bound of two minus twice the phase mean of the alias mass clipped at one. The clipped mass is bounded by one and tends to zero at every positive phase, so the lower bound tends to two by dominated convergence.
 
+**Theorem 1.7 (The phase-averaged trace distance is bounded by twice the density distance).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_density_dist_le`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_density_dist_le` (`✓ std3`). ∎
+
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+
+*Commentary.*
+
+The positive-frequency aliases tile the real line when integrated over one period. The alias and continuous terms each consume one copy of the density distance.
+
+**Theorem 1.8 (The phase mean obeys the ordered logarithmic bound).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_log_dist_le`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_log_dist_le` (`✓ std3`). ∎
+
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+
+*Commentary.*
+
+The reverse triangle inequality bounds the difference of the means by the averaged trace distance. Combining the field estimate with the density modulus gives the logarithmic bound.
+
+**Theorem 1.9 (The logarithmic bound holds in either order of widths).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_log_dist_le_abs`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_log_dist_le_abs` (`✓ std3`). ∎
+
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+
+*Commentary.*
+
+Reversing the widths changes the sign of the logarithm and leaves its absolute value fixed.
+
+**Theorem 1.10 (The phase mean is continuous at every positive width).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_continuousAt`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_continuousAt` (`✓ std3`). ∎
+
+*Citation.* loning (2026). *Finite-product crossover for the order-two Cauchy contrast*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/9998#issuecomment-7633126011>.
+
+*Commentary.*
+
+The absolute logarithm of the width ratio tends to zero as one width tends to the other.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_density_dist_le`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.equalCellCircleField_coe`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.equalCellCircleField_integrable`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.equalCellOscillation_periodic`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_continuousAt`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_log_dist_le`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_log_dist_le_abs`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_lt_two`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_pos`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_tendsto_two`
+- Dependency: [D5/S3/Quantum/Analysis/Hankel/CauchyCellDensityVariation](CauchyCellDensityVariation.md)
 - Dependency: [D5/S3/Quantum/Analysis/Hankel/CauchyCellEndpointProbe](CauchyCellEndpointProbe.md)

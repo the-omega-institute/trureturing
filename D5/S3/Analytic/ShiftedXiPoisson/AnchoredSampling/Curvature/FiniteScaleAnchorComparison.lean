@@ -27,8 +27,9 @@ open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
 open private meanEntry gapEntry anchor_radial_root anchorRadialNumerator_strictAnti from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private meanDiagonal gapDiagonal gapCoefficient mixedCoefficient D
-  diagonals_at_zero_gap mixed_coefficient_at_root gap_coefficient_at_zero from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (gapCoefficient gap_coefficient_at_zero)
+open private meanDiagonal gapDiagonal mixedCoefficient D diagonals_at_zero_gap mixed_coefficient_at_root from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
 private theorem gap_coefficients_lipschitz {rho : ℝ} (hr : rho ∈ Ioo 0 1)
@@ -86,7 +87,9 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open PureAnchorCurvatureLimit WeightedCappedLimit
 open private mixedEntry normalized_anchor_hessian_formula hessianQuadraticNumerator from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private mixed_decomposition gap_decomposition antiDirection antiDirection_unit anchor_trial_exact from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (antiDirection anchor_trial_exact)
+open private mixed_decomposition gap_decomposition antiDirection_unit from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
 private theorem anchor_with_mean_penalty {c m g : ℝ} {d : ℝ × ℝ} (hm : 0 < m)

@@ -17,7 +17,9 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit FixedCapWeakGap
 
 open MovingCapWeakGap
-open private antiDirection antiDirection_unit antiDirection_sum anchor_trial_exact gapCoefficient gap_coefficient_at_zero from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (antiDirection anchor_trial_exact gapCoefficient gap_coefficient_at_zero)
+open private antiDirection_unit antiDirection_sum from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 open private feasible_nonempty from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Localization
