@@ -109,7 +109,7 @@ def pairedArcAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[4,5]
     readouts := #[{
       path := #["body","body","body","body","body","body","fn","fn","arg","body"]
-      stateBinder := 2
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn","arg","arg"]
       booleanPredicate := false }]
