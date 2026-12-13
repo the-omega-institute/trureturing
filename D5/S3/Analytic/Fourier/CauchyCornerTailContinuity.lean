@@ -43,6 +43,7 @@ private theorem kernel_memLp (a m : ℝ) {N : ℝ} (hN : 0 < N) :
     apply (integrable_indicator_iff measurableSet_Ioi).2
     refine (integrableOn_Ioi_rpow_of_lt (a := -2) (by norm_num) hN).congr_fun ?_ measurableSet_Ioi
     intro v hv
+    change v ^ (-(2 : ℝ)) = (v ^ 2)⁻¹
     rw [Real.rpow_neg (hN.le.trans (mem_Ioi.mp hv).le)]
     norm_cast
   rw [memLp_two_iff_integrable_sq_norm hmeas.aestronglyMeasurable]
@@ -60,8 +61,7 @@ private theorem kernel_memLp (a m : ℝ) {N : ℝ} (hN : 0 < N) :
       indicator_of_mem hp.2, one_mul]
     apply inv_anti₀ (sq_pos_of_pos hv)
     nlinarith [mul_nonneg hu.le hv.le]
-  · simp only [tailKernel, indicator_of_notMem hp, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-      not_false_eq_true, zero_pow]
+  · rw [tailKernel, indicator_of_notMem hp, norm_zero, zero_pow (by decide)]
     exact mul_nonneg (indicator_nonneg (fun _ _ => zero_le_one) _)
       (indicator_nonneg (fun _ _ => by positivity) _)
 
@@ -119,47 +119,53 @@ private theorem output_energy {m N : ℝ} (hm : 0 ≤ m) (hN : 0 < N) :
   have hNm : 0 < N + 2 * m := by linarith
   have h₁ := integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hN) 0
   have h₂ := integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hNm) 0
-  obtain ⟨hF, hEF⟩ := feature_energy (N / 2) measurableSet_Ioo
-    ((h₁.sub h₂).div_const (2 : ℝ)) (fun t ht => ?_)
-  · refine ⟨hF, ?_⟩
-    rw [hEF, integral_div]
-    simp only [Pi.sub_apply]
-    rw [integral_sub h₁ h₂,
-      integral_exp_mul_Ioi (neg_lt_zero.mpr hN), integral_exp_mul_Ioi (neg_lt_zero.mpr hNm)]
-    simp only [mul_zero, Real.exp_zero, neg_div_neg_eq]
-    field_simp
-    ring
-  · have hb : -(2 * t) < 0 := by linarith
+  have hsection (t : ℝ) (ht : 0 < t) :
+      IntegrableOn (fun x => Real.exp (-(2 * t) * x)) (Ioo 0 m) ∧
+      (t * Real.exp (-(2 * t) * (N / 2))) * (∫ x in Ioo 0 m, Real.exp (-(2 * t) * x)) =
+        (Real.exp (-N * t) - Real.exp (-(N + 2 * m) * t)) / 2 := by
+    have hb : -(2 * t) < 0 := by linarith
     have hi := integrableOn_exp_mul_Ioi hb 0
     refine ⟨hi.mono_set (fun _ hx => hx.1), ?_⟩
-    change _ = (Real.exp (-N * t) - Real.exp (-(N + 2 * m) * t)) / 2
     rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hm,
       ← intervalIntegral.integral_Ioi_sub_Ioi hi hm, integral_exp_mul_Ioi hb,
-      integral_exp_mul_Ioi hb, mul_zero, Real.exp_zero, neg_div_neg_eq, neg_div_neg_eq]
+      integral_exp_mul_Ioi hb, mul_zero, Real.exp_zero, neg_div_neg_eq]
     rw [show -(2 * t) * (N / 2) = -N * t by ring]
     have hexp : Real.exp (-N * t) * Real.exp (-(2 * t) * m) =
         Real.exp (-(N + 2 * m) * t) := by rw [← Real.exp_add]; congr 1; ring
     rw [← hexp]
     field_simp
     ring
+  obtain ⟨hF, hEF⟩ := feature_energy (N / 2) measurableSet_Ioo
+    ((h₁.sub h₂).div_const (2 : ℝ)) hsection
+  refine ⟨hF, ?_⟩
+  rw [hEF, integral_div]
+  simp only [Pi.sub_apply]
+  rw [integral_sub h₁ h₂,
+    integral_exp_mul_Ioi (neg_lt_zero.mpr hN), integral_exp_mul_Ioi (neg_lt_zero.mpr hNm)]
+  simp only [mul_zero, Real.exp_zero, neg_div_neg_eq]
+  field_simp
+  ring
 
 private theorem input_energy {N : ℝ} (hN : 0 < N) :
     MemLp (feature (-(N / 2)) (Ioi N)) 2 volPair ∧
       (∫ p, ‖feature (-(N / 2)) (Ioi N) p‖ ^ 2 ∂volPair) = 1 / (2 * N) := by
-  obtain ⟨hG, hEG⟩ := feature_energy (-(N / 2)) measurableSet_Ioi
-    ((integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hN) 0).div_const (2 : ℝ)) (fun t ht => ?_)
-  · refine ⟨hG, ?_⟩
-    rw [hEG, integral_div, integral_exp_mul_Ioi (neg_lt_zero.mpr hN)]
-    simp only [mul_zero, Real.exp_zero, neg_div_neg_eq]
-    ring
-  · have hb : -(2 * t) < 0 := by linarith
+  have hsection (t : ℝ) (ht : 0 < t) :
+      IntegrableOn (fun x => Real.exp (-(2 * t) * x)) (Ioi N) ∧
+      (t * Real.exp (-(2 * t) * (-(N / 2)))) * (∫ x in Ioi N, Real.exp (-(2 * t) * x)) =
+        Real.exp (-N * t) / 2 := by
+    have hb : -(2 * t) < 0 := by linarith
     refine ⟨integrableOn_exp_mul_Ioi hb N, ?_⟩
-    change _ = Real.exp (-N * t) / 2
     rw [integral_exp_mul_Ioi hb, neg_div_neg_eq]
     have hexp : Real.exp (-(2 * t) * (-(N / 2))) * Real.exp (-(2 * t) * N) =
         Real.exp (-N * t) := by rw [← Real.exp_add]; congr 1; ring
     rw [← hexp]
     field_simp
+  obtain ⟨hG, hEG⟩ := feature_energy (-(N / 2)) measurableSet_Ioi
+    ((integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hN) 0).div_const (2 : ℝ)) hsection
+  refine ⟨hG, ?_⟩
+  rw [hEG, integral_div, integral_exp_mul_Ioi (neg_lt_zero.mpr hN)]
+  simp only [mul_zero, Real.exp_zero, neg_div_neg_eq]
+  ring
 
 private def phase (a t : ℝ) : ℂ := Complex.exp (Complex.I * (↑(-a * t) : ℂ))
 
@@ -236,13 +242,19 @@ private theorem kernel_product (a c m N : ℝ) (hN : 0 < N) (p : ℝ × ℝ) :
             congr 2
             push_cast
             ring
+          let f : ℂ := ↑(Real.exp (-(p.1 + N / 2) * t))
+          let g : ℂ := ↑(Real.exp (-(p.2 + -(N / 2)) * t))
           rw [hE a, hE c, multiplier]
-          push_cast
-          field_simp
-          linear_combination
-            Complex.I * (phase a t - phase c t) *
-              (↑(Real.exp (-(p.1 + N / 2) * t)) : ℂ) *
-              (↑(Real.exp (-(p.2 + -(N / 2)) * t)) : ℂ) * hsqrt
+          simp only [Complex.ofReal_mul]
+          change (↑(Real.sqrt t) * f) *
+              (Complex.I * (phase a t - phase c t) / (t : ℂ) * (↑(Real.sqrt t) * g)) =
+            Complex.I * phase a t * f * g - Complex.I * phase c t * f * g
+          calc
+            _ = (↑(Real.sqrt t) : ℂ) ^ 2 *
+                (Complex.I * (phase a t - phase c t) / (t : ℂ)) * f * g := by ring
+            _ = _ := by
+              rw [hsqrt]
+              field_simp
         · simp [feature, ht]
       simp_rw [he]
       rw [integral_indicator measurableSet_Ioi, integral_sub ha hc, hia, hic]
@@ -289,10 +301,13 @@ private theorem difference_bound (a c : ℝ) {m N : ℝ} (hm : 0 ≤ m) (hN : 0 
   have hpoint (p : ℝ × ℝ) :
       ‖G p‖ ^ 2 ≤ |a - c| ^ 2 * ‖feature (-(N / 2)) (Ioi N) p‖ ^ 2 := by
     by_cases ht : p.1 ∈ Ioi (0 : ℝ)
-    · rw [G, norm_mul, mul_pow]
+    · dsimp only [G]
+      rw [norm_mul, mul_pow]
       exact mul_le_mul_of_nonneg_right
         (pow_le_pow_left₀ (norm_nonneg _) (multiplier_bound a c ht) 2) (sq_nonneg _)
-    · simp [G, feature, indicator_apply, ht]
+    · have hz : feature (-(N / 2)) (Ioi N) p = 0 :=
+        indicator_of_notMem (fun hp => ht hp.1) _
+      simp [G, hz]
   have hmajor := (KernelSections.kernel_sq_integrable vol hG').const_mul (|a - c| ^ 2)
   have hGint := hmajor.mono' (hGm.norm.pow_const 2).aestronglyMeasurable
     (.of_forall fun p => (Real.norm_of_nonneg (sq_nonneg _)).trans_le (hpoint p))
@@ -327,7 +342,6 @@ private theorem difference_bound (a c : ℝ) {m N : ℝ} (hm : 0 ≤ m) (hN : 0 
           (1 / (2 * N)) ^ 2 * (2 * m / (N + 2 * m)) := by
         have : 0 < N + 2 * m := by linarith
         field_simp
-        <;> ring
       calc
         _ = |a - c| * Real.sqrt ((m / (N * (N + 2 * m))) * (1 / (2 * N))) := by
           rw [Real.sqrt_mul (by positivity)]
