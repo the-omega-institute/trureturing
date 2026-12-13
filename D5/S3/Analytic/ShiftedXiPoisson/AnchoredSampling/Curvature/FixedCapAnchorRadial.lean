@@ -725,7 +725,7 @@ private theorem separated_approximation {c m target : ℝ} (hc : c ∈ Ioo (0 : 
   obtain ⟨r,hr,hb,hF⟩ := hevent.exists
   exact ⟨m-2*r,m-r,by linarith,by linarith,by linarith [hm.2],hF⟩
 
-private theorem anti_diagonal_unit :
+theorem anti_diagonal_unit :
     euclideanSquare (Real.sqrt 2/2,-(Real.sqrt 2/2)) = 1 := by
   unfold euclideanSquare
   dsimp
