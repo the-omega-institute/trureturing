@@ -184,4 +184,7 @@ theorem checkWitness_sound {t n : Nat} (E : Edges t) (hne : ∀ i, (E i).1 ≠ (
     have hG : G 5 = graph E hne := by simp [G, graph, full]
     exact ⟨(g 5).isoToSubgraph.symm.trans (hG ▸ SimpleGraph.Iso.refl)⟩
 
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 196
+
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaSeven.ChainWitness

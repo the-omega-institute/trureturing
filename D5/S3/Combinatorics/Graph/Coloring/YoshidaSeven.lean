@@ -19,13 +19,15 @@ private def avoidMask : Nat := 31744
 private theorem avoidMask_isStar : ∀ (a b : Fin 6), a ≠ b →
     (packedColoring 6 avoidMask s(a, b) = true ↔ a = 5 ∨ b = 5) := by decide
 
-private theorem ero_incident : ∀ v : Fin 6, ∃ i : Fin 6, v = (eroEdges i).1 ∨ v = (eroEdges i).2 := by decide
+private theorem ero_incident :
+    ∀ v : Fin 6, ∃ i : Fin 6, v = (eroEdges i).1 ∨ v = (eroEdges i).2 := by decide
 
 private theorem avoidMask_noMono (f : Fin 6 ↪ Fin 6) (b : Bool) :
     ¬ (∀ i, avoidMask.testBit (edgeIndex (placed eroEdges f i)) = b) := by
   intro hm
-  have adj (i : Fin 6) : f (eroEdges i).1 ≠ f (eroEdges i).2 := f.injective.ne (show ero.Adj (eroEdges i).1 (eroEdges i).2 from
-      ⟨i, Finset.mem_univ _, rfl⟩).ne
+  have adj (i : Fin 6) : f (eroEdges i).1 ≠ f (eroEdges i).2 := by
+    have hEdge : ero.Adj (eroEdges i).1 (eroEdges i).2 := ⟨i, Finset.mem_univ _, rfl⟩
+    exact f.injective.ne hEdge.ne
   cases b with
   | false =>
     obtain ⟨v, hv⟩ := Finite.surjective_of_injective f.injective (5 : Fin 6)
@@ -84,8 +86,8 @@ private theorem relabel_involutive : Function.Involutive relabel := by
   decide
 private theorem relabel_adj (a b : Fin 6) :
     eno.Adj (relabel a) (relabel b) ↔ ero.Adj a b := by
-  change (∃ i ∈ Finset.univ, edge enoEdges i = s(relabel a, relabel b)) ↔
-    (∃ i ∈ Finset.univ, edge eroEdges i = s(a, b))
+  change (∃ i ∈ Finset.univ, ChainWitness.edge enoEdges i = s(relabel a, relabel b)) ↔
+    (∃ i ∈ Finset.univ, ChainWitness.edge eroEdges i = s(a, b))
   decide +revert
 
 /-- Swapping vertices 0 and 2, and 1 and 3, gives the other graph6 labeling. -/
