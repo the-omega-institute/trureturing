@@ -18,7 +18,7 @@ internal sealed class KowalReversiblePatrolModelDocument : IScribeDocumentDefini
                 H("Sure capture at a given radius"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("On a finite connected graph, a single legal trace along the announced walk must capture every legal robber policy from every starting vertex. The cop starts at index zero. Each cop move stays at the current index or moves one index along the walk. At index zero, the cop can only stay or move forward. The robber moves first. Graph distance is checked on placement and after each individual move, including the intermediate state after the robber moves and before the cop moves."))),
+                Blocks(Paragraph(Text("On a finite connected graph, a single legal trace along the announced walk must capture every legal robber policy from every starting vertex. The cop starts at index zero. Each cop move stays at the current index or moves one index along the walk. At index zero, the cop can only stay or move forward. The robber moves first. Capture occurs when the graph distance is at most the given radius on placement or after either individual move, including the intermediate state after the robber moves and before the cop moves."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("kowal-almost-sure-capture"),
@@ -26,7 +26,7 @@ internal sealed class KowalReversiblePatrolModelDocument : IScribeDocumentDefini
                 H("Almost-sure capture at a given radius"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The cop samples a legal trace along one fixed walk. Each robber policy and starting vertex has a probability-one event of eventual capture."))),
+                Blocks(Paragraph(Text("On a finite connected graph, the cop samples a legal trace along one fixed walk. For each legal robber policy and starting vertex, eventual capture at the given radius has probability one."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("kowal-triod-parameters"),

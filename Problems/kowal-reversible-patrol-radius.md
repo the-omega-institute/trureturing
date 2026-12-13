@@ -21,10 +21,10 @@ $\tilde\rho_1(G) \le \lfloor t_G/2\rfloor$ is tight.
 
 ## Motivation
 
-Strictness on a tree with equal rounded triod parameters shows that the
-parameters in Theorems 2 and 3 cannot by themselves force the two radii to
-agree. Concealing the patrol index can affect the almost-sure radius even
-in this equality class.
+The unequal radii on a tree with equal rounded triod parameters show that
+the parameters in Theorems 2 and 3 cannot by themselves force agreement.
+On the witness tree, a randomized patrol with a hidden index attains a
+smaller radius than any sure strategy.
 
 ## Gap
 

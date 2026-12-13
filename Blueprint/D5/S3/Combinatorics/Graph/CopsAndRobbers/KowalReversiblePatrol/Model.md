@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Kowal's game uses an announced patrol, a blind cop, and an observable robber policy.
+On a finite connected graph, Kowal's game uses an announced patrol, a blind cop, and a robber policy based on observed play.
 
 **Definition 1.1 (Sure capture at a given radius).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol/
 
 *Commentary.*
 
-A single legal trace along a fixed walk must capture every legal robber policy from every starting vertex. The robber moves first. Separation is tested on placement and after both moves in each round.
+On a finite connected graph, a single legal trace along the announced walk must capture every legal robber policy from every starting vertex. The cop starts at index zero. Each cop move stays at the current index or moves one index along the walk. At index zero, the cop can only stay or move forward. The robber moves first. Capture occurs when the graph distance is at most the given radius on placement or after either individual move, including the intermediate state after the robber moves and before the cop moves.
 
 **Definition 1.2 (Almost-sure capture at a given radius).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol/
 
 *Commentary.*
 
-The cop samples a legal trace along one fixed walk. Each robber policy and starting vertex has a probability-one event of eventual capture.
+On a finite connected graph, the cop samples a legal trace along one fixed walk. For each legal robber policy and starting vertex, eventual capture at the given radius has probability one.
 
 **Definition 1.3 (Largest triod size and minimum eccentricity).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol/
 
 *Commentary.*
 
-The size is the largest closest-leaf distance among induced triods. The eccentricity is minimized over those attaining that size. Both are zero if no triod exists.
+On a finite connected graph, the size is the largest closest-leaf distance among induced triods. The eccentricity uses distances in the connected ambient graph and is minimized over triods attaining that size. Both are zero if no triod exists.
 
 ## References
 
