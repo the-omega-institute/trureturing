@@ -10,12 +10,12 @@ set_option relaxedAutoImplicit false
 open Set LeanInformationAudit
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open FiniteScaleWeakGapInfimum FixedCapAnchorRadial FixedCapWeakGap WeightedCappedLimit AllPathWeakGap
+open FixedCapAnchorRadial FixedCapWeakGap WeightedCappedLimit AllPathWeakGap
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleWeakGapLocalization
 
 open Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleWeakGapInfimum
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleWeakGapLocalization
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleWeakGapLocalization
 
 private noncomputable def localizationArena : Arena where
   signature := signature
