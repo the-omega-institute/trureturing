@@ -614,12 +614,11 @@ private theorem sharpWitness_physical (c : Bool) (t : ℝ) :
     push_cast
     ring
 
-/-- The explicit attainer gives the exact normalized Rayleigh value on both rays. -/
-theorem sharpWitness_unit (c : Bool) (t : ℝ) :
-    ∃ A : Matrix Site Site ℂ, A.rank = 2 ∧ frobSq A = 1 ∧
-      pairing (normalizedChoi c t) A = (((1 - 4 * t * sharpSlope) / 16 : ℝ) : ℂ) := by
-  obtain ⟨A, hr, hn, hp⟩ := sharpWitness_physical c t
-  have hnpos : 0 < frobSq A := by rw [hn]; positivity
+/-- Normalize a nonzero test with a real quadratic value, preserving its rank. -/
+theorem exists_unit_rank_test_of_pos (J : Matrix ChoiIndex ChoiIndex ℂ)
+    (A : Matrix Site Site ℂ) (v : ℝ) (hnpos : 0 < frobSq A)
+    (hp : pairing J A = ((frobSq A * v : ℝ) : ℂ)) :
+    ∃ B : Matrix Site Site ℂ, B.rank = A.rank ∧ frobSq B = 1 ∧ pairing J B = (v : ℂ) := by
   let r := (Real.sqrt (frobSq A))⁻¹
   have hrpos : 0 < r := inv_pos.mpr (Real.sqrt_pos.mpr hnpos)
   have hunit : r^2 * frobSq A = 1 := by
@@ -627,8 +626,17 @@ theorem sharpWitness_unit (c : Bool) (t : ℝ) :
     exact inv_mul_cancel₀ hnpos.ne'
   refine ⟨(r : ℂ) • A, ?_, (frobSq_smul_real r A).trans hunit, ?_⟩
   · rw [Matrix.rank_smul_of_mem_nonZeroDivisors A
-      (mem_nonZeroDivisors_of_ne_zero (Complex.ofReal_ne_zero.mpr hrpos.ne')), hr]
+      (mem_nonZeroDivisors_of_ne_zero (Complex.ofReal_ne_zero.mpr hrpos.ne'))]
   · rw [pairing_smul_test_real, hp, ← Complex.ofReal_mul, ← mul_assoc, hunit, one_mul]
+
+/-- The explicit attainer gives the exact normalized Rayleigh value on both rays. -/
+theorem sharpWitness_unit (c : Bool) (t : ℝ) :
+    ∃ A : Matrix Site Site ℂ, A.rank = 2 ∧ frobSq A = 1 ∧
+      pairing (normalizedChoi c t) A = (((1 - 4 * t * sharpSlope) / 16 : ℝ) : ℂ) := by
+  obtain ⟨A, hr, hn, hp⟩ := sharpWitness_physical c t
+  have hnpos : 0 < frobSq A := by rw [hn]; positivity
+  obtain ⟨B, hB, hunit, hvalue⟩ := exists_unit_rank_test_of_pos _ A _ hnpos hp
+  exact ⟨B, hB.trans hr, hunit, hvalue⟩
 
 private theorem negative_rank_two_above_cutoff (c : Bool) (t : ℝ) (ht : sharpCutoff < t) :
     ∃ A : Matrix Site Site ℂ, A.rank ≤ 2 ∧ pairing (normalizedChoi c t) A < 0 := by
@@ -816,25 +824,46 @@ end D5.S3.Quantum.QuantumChannels.CyclicPauli
 
 namespace D5.S3.Quantum.QuantumChannels.CyclicPauli
 
+/-- Conjugating a sector test into the physical frame preserves its rank and norm
+and gives the calibrated normalized Choi pairing at any real scale. -/
+theorem normalized_rank_test_transport (c : Bool) (t : ℝ) (B : Matrix Site Site ℂ) :
+    let A := unitFrame c * B * (unitFrame c)ᴴ
+    A.rank = B.rank ∧ frobSq A = frobSq B ∧
+      pairing (normalizedChoi c t) A =
+        ((frobSq B / 16 - t * (pairing sector2 B).re / 8 : ℝ) : ℂ) := by
+  let H := unitFrame c
+  let A := H * B * Hᴴ
+  have hH : Hᴴ * H = 1 := unitFrame_gram c
+  have hBack : Hᴴ * A * H = B := by
+    dsimp only [A]
+    simp only [← Matrix.mul_assoc, hH, Matrix.one_mul]
+    rw [Matrix.mul_assoc, hH, Matrix.mul_one]
+  change A.rank = B.rank ∧ frobSq A = frobSq B ∧ _
+  refine ⟨le_antisymm ?_ ?_, ?_, ?_⟩
+  · exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
+  · rw [← hBack]
+    exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
+  · change frobSq (unitFrame c * B * (unitFrame c)ᴴ) = frobSq B
+    apply Complex.ofReal_injective
+    rw [← pairing_one, ← pairing_one, pairing_transport, Matrix.mul_one, lift_gram _ hH]
+  · rw [pairing_transport, normalizedChoi_sector, pairing_sub, pairing_smul,
+      pairing_smul, pairing_one, pairing_sector2, Complex.ofReal_re]
+    push_cast
+    ring
+
 /-- Unitary transport preserves the norm and rank of the physical Choi test. -/
 theorem normalized_rank_test (c : Bool) (t : ℝ) (A : Matrix Site Site ℂ) :
     ∃ B : Matrix Site Site ℂ, B.rank ≤ A.rank ∧ frobSq A = frobSq B ∧
       pairing (normalizedChoi c t) A =
         ((frobSq B / 16 - t * (pairing sector2 B).re / 8 : ℝ) : ℂ) := by
   let B := (unitFrame c)ᴴ * A * unitFrame c
-  have hB : B.rank ≤ A.rank :=
-    (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
   have hA : unitFrame c * B * (unitFrame c)ᴴ = A := by
     dsimp only [B]
     simp only [← Matrix.mul_assoc, unitFrame_gram', Matrix.one_mul]
     rw [Matrix.mul_assoc, unitFrame_gram', Matrix.mul_one]
-  refine ⟨B, hB, ?_, ?_⟩
-  · apply Complex.ofReal_injective
-    rw [← pairing_one, ← pairing_one, ← hA, pairing_transport, Matrix.mul_one,
-      lift_gram _ (unitFrame_gram c)]
-  · rw [← hA, pairing_transport, normalizedChoi_sector, pairing_sub, pairing_smul,
-      pairing_smul, pairing_one, pairing_sector2, Complex.ofReal_re]
-    push_cast
-    ring
+  have h := normalized_rank_test_transport c t B
+  dsimp only at h
+  rw [hA] at h
+  exact ⟨B, h.1.ge, h.2.1, h.2.2⟩
 
 end D5.S3.Quantum.QuantumChannels.CyclicPauli

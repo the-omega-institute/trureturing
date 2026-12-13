@@ -956,7 +956,8 @@ if (args[3] === 'which' && env.INPUT_KIND === 'report') {
     'release-workflow/Meta/module-report-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
     'trureturing-compiler-publication']);
   if (env.REPORT_CASE === 'lookup-error') process.exit(3);
-  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin', 'report-plan-writer'));
+  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin',
+    env.LEAN_REPORT_PLAN_CHECKOUT === 'true' ? 'report-plan-writer' : 'plan-reader'));
   process.exit(0);
 }
 if (args[3] === 'which') {
@@ -994,6 +995,26 @@ if (args[10] === 'stage-module-index') {
   env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
   await writeFile(join(root, 'bin', 'plan-reader'), `#!/usr/bin/env node
 const assert = require('node:assert/strict');
+const env = process.env;
+if (process.argv[2] === 'module-request') {
+  assert.deepEqual(process.argv.slice(2), ['module-request', 'module-plan']);
+  if (env.REPLAY_CASE === 'denied') process.exit(3);
+  const compiler = env.INPUT_KIND === 'compiler';
+  if (env.GITHUB_EVENT_NAME === 'pull_request' ||
+      !env.GITHUB_WORKFLOW_REF.includes(compiler ? '/cache-release-' : '/report-release-')) process.exit(2);
+  const args = ['plan', '--kind', env.INPUT_KIND, '--capacity', '33554432', '--output',
+    require('node:path').join(env.RUNNER_TEMP, 'module-plan.json'), '--prepare-release'];
+  if (compiler) {
+    const workers = Number(env.LEAN_COMPILER_WORKERS || 500);
+    if (!Number.isSafeInteger(workers) || workers < 1) {
+      console.error('LEAN_COMPILER_WORKERS must be a positive safe integer');
+      process.exit(2);
+    }
+    args.push('--compiler-dag', '--legacy-checkpoints', '--workers', String(workers));
+  }
+  console.log(JSON.stringify({ args }));
+  process.exit(0);
+}
 assert.deepEqual(process.argv.slice(2), ['replay-compiler-plan']);
 assert.equal(process.env.INPUT_KIND, 'compiler');
 if (process.env.REPLAY_CASE === 'missing') process.exit(3);
@@ -1022,12 +1043,12 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
     if (kind === 'compiler') {
       delete env.LEAN_COMPILER_WORKERS;
       const planFile = join(root, 'module-plan.json');
-      env.LEAN_COMPILER_PLAN_REPLAY = 'true';
+      env.REPLAY_CASE = 'hit';
       const hit = run(event, 'module-plan');
       assert.equal(hit.status, 0, hit.stderr);
       assert.equal(await readFile(planFile, 'utf8'), '{"shards":{},"lanes":[]}\n');
       await rm(planFile);
-      for (const failure of ['broken', 'lookup-error']) {
+      for (const failure of ['broken', 'lookup-error', 'denied']) {
         env.REPLAY_CASE = failure;
         assert.notEqual(run(event, 'module-plan').status, 0);
         await assert.rejects(readFile(planFile), { code: 'ENOENT' });
@@ -1036,8 +1057,6 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
       const miss = run(event, 'module-plan');
       assert.equal(miss.status, 0, miss.stderr);
       assert.equal(await readFile(planFile, 'utf8'), 'compiler');
-      delete env.REPLAY_CASE;
-      delete env.LEAN_COMPILER_PLAN_REPLAY;
       const defaultPlan = run(event, 'module-plan');
       assert.equal(defaultPlan.status, 0, defaultPlan.stderr);
       for (const invalid of ['0', '-3', '8.5', '9007199254740992', 'unlimited']) {
@@ -1049,6 +1068,11 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
         const planned = run(event, 'module-plan');
         assert.equal(planned.status, 0, planned.stderr);
       }
+    }
+    if (kind === 'report') {
+      env.REPLAY_CASE = 'denied';
+      assert.notEqual(run(event, 'module-plan').status, 0);
+      delete env.REPLAY_CASE;
     }
     env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-stage', import.meta.url));
     if (kind === 'report') {

@@ -797,13 +797,17 @@ async function runCompilerDispatch() {
   }
 }
 
-async function replayCompilerPlan(plan) {
-  const profile = join(workspace, 'release-workflow/Meta/module-plan');
+function planPublisher(kind) {
+  const profile = join(workspace, 'release-workflow/Meta', kind === 'report' ? 'module-report-plan' : 'module-plan');
   const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
     'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
     encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
   }).trim();
-  if (!isAbsolute(tool)) throw new Error('missing controller compiler plan reader');
+  if (!isAbsolute(tool)) throw new Error('missing controller publication planner');
+  return tool;
+}
+
+async function replayCompilerPlan(tool, plan) {
   let data;
   try {
     data = execFileSync(tool, ['replay-compiler-plan'], {
@@ -846,33 +850,18 @@ async function runModuleCache() {
     if (targetsFile) args.push('--targets-file', targetsFile);
     else if (targets.length) args.push('--targets', ...targets);
   } else if (operation === 'module-plan') {
-    requirePublisher(kind || 'compiler');
-    const capacity = Number(process.env.SHARD_MIB || 256);
-    if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity >= 2048) {
-      throw new Error('shard_mib must be between 1 and 2047');
-    }
-    const publicationKind = kind || 'compiler';
-    if (publicationKind === 'report' && process.env.LEAN_REPORT_PLAN_CHECKOUT === 'true') {
-      const profile = join(workspace, 'release-workflow/Meta/module-report-plan');
-      const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
-        'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
-        encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
-      }).trim();
-      if (!isAbsolute(tool)) throw new Error('missing controller report plan writer');
-      return execFileSync(tool, ['plan-report-checkout'], {
+    const publisher = planPublisher(kind);
+    if (kind === 'report' && process.env.LEAN_REPORT_PLAN_CHECKOUT === 'true') {
+      return execFileSync(publisher, ['plan-report-checkout'], {
         stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
       });
     }
-    args = ['plan', '--kind', publicationKind, '--capacity', String(capacity * 1024 ** 2),
-      '--output', plan, '--prepare-release'];
-    if (publicationKind === 'compiler') {
-      const workers = Number(process.env.LEAN_COMPILER_WORKERS || 500);
-      if (!Number.isSafeInteger(workers) || workers < 1) {
-        throw new Error('LEAN_COMPILER_WORKERS must be a positive safe integer');
-      }
-      if (process.env.LEAN_COMPILER_PLAN_REPLAY === 'true' && await replayCompilerPlan(plan)) return;
-      args.push('--compiler-dag', '--legacy-checkpoints', '--workers', String(workers));
-    }
+    const request = execFileSync(publisher, ['module-request', operation], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    args = JSON.parse(request).args;
+    if (!Array.isArray(args) || args[0] !== 'plan') throw new Error('invalid module plan request');
+    if (kind !== 'report' && await replayCompilerPlan(publisher, plan)) return;
   } else {
     requirePublisher(kind || 'compiler');
     if (operation === 'module-worker') {
