@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCornerThinCorrection.cauchy_thin_b
 
 *Commentary.*
 
-For J = (0,s) or the positive half-line, use q(y) = (1 − iy)⁻¹ and p(y) = iq(y)². Integrating |q|² gives the angle θ. Integrating |p|² gives D = (θ + sin θ cos θ)/2. The integral of the conjugate of q times p has real part −sin² θ/2 and imaginary part D. This is the moment convention in the unequal-side Cauchy theorem.
+For J = (0,s) or the positive half-line, use q(y) = (1 − iy)⁻¹ and p(y) = iq(y)². Integrating |q|² gives the angle θ. Integrating |p|² gives D = (θ + sin θ cos θ)/2. The integral of the conjugate of q times p has real part −sin² θ/2 and imaginary part D. Both functions are square integrable on J, their conjugated product is integrable, and the Gram determinant is (θ² − sin² θ)/4.
 
 ## References
 

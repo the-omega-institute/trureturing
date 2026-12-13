@@ -14,10 +14,11 @@ Lean statement: `D5/S3/Quantum/Analysis/TraceClass/IntegralKernelTranspose.integ
 
 *Commentary.*
 
-On complex L² over an s-finite measure, suppose a square-integrable kernel defines a trace-class operator. Its transposed kernel is square integrable and defines a trace-class operator with the same full trace norm. Pointwise conjugation of the adjoint implements the transposition. The antiunitary carries the positive square root and each Hilbert basis vector to the corresponding square root and vector in the trace sum.
+On complex L² over an s-finite measure, a square-integrable kernel and its transpose define bounded operators. Pointwise conjugation of the adjoint implements the transposition. Each operator is trace class if and only if the other is, and then their full trace norms coincide. The antiunitary carries the positive square root and each Hilbert basis vector to the corresponding square root and vector in the trace sum.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Analysis/TraceClass/IntegralKernelTranspose.integralKernelOp_transpose_traceNorm`
+- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/CCRConjugation](../NullConeGravity/CCRConjugation.md)
 - Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/NullDiamondKernelHS](../NullConeGravity/NullDiamondKernelHS.md)
 - Dependency: [D5/S3/Quantum/Analysis/TraceClass/Dilation](Dilation.md)

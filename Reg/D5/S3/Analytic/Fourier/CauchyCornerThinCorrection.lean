@@ -210,12 +210,11 @@ private def arena : Arena where
     let q (y : ℝ) := (denom 1 0 y)⁻¹
     let p (y : ℝ) := Complex.I * q y ^ 2
     let B := ∫ y in r.readout () () J, ‖q y‖ ^ 2
-    let gramMass := ∫ y in J, ‖q y‖ ^ 2
     let D := ∫ y in J, ‖p y‖ ^ 2
     let Z := ∫ y in J, star (q y) * p y
     B = θ ∧ D = (θ + Real.sin θ * Real.cos θ) / 2 ∧
       Z.re = -Real.sin θ ^ 2 / 2 ∧ Z.im = D ∧
-      gramMass * D - ‖Z‖ ^ 2 = (θ ^ 2 - Real.sin θ ^ 2) / 4 ∧
+      B * D - ‖Z‖ ^ 2 = (θ ^ 2 - Real.sin θ ^ 2) / 4 ∧
       MemLp q 2 (volume.restrict J) ∧ MemLp p 2 (volume.restrict J) ∧
       Integrable (fun y => star (q y) * p y) (volume.restrict J)
 
