@@ -40,7 +40,20 @@ internal sealed class ContactDeficitDocument : IScribeDocumentDefinition
                         + "the normalized deficit (1−v)/t² tends to max(0,λ−W⋆′(0)). "
                         + "This applies to any selection of global minimizers along the path. "
                         + "The uniform estimate also covers W−W⋆(t)=o(t)."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("moving-reduced-minimizer"),
+                DeclarationHandle.Create(
+                    Curvature + "MovingCapWeakGap/ContactDeficit.moving_reduced_minimizer"),
+                H("Local reduction of every global minimizer"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "On each sufficiently small ball around (k,k), the scaled depths of every "
+                    + "global Hessian minimizer lie in the part satisfying r≤q and minimize the "
+                    + "reduced profile there. Adding the diagonal baseline to the reduced value "
+                    + "multiplied by t² gives the attained global minimum."))),
+                DescribeRole.Lemma)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "MovingCapWeakGap/ContactCurve")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "MovingCapWeakGap/ContactProfile")),
