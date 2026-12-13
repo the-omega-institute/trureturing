@@ -41,8 +41,7 @@ private theorem top_has_root : ∃ root : Two.{u}, ∀ x y, ∃! m,
   refine ⟨⟨false⟩, ?_⟩
   rintro ⟨x⟩ ⟨y⟩
   cases x <;> cases y <;>
-    simp [Median, Between, dist_top, ExistsUnique, ULift.ext_iff,
-      Bool.forall_bool, ← ULift.forall]
+    simp [Median, Between, dist_top, ExistsUnique, Bool.forall_bool, Bool.exists_bool]
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro law
