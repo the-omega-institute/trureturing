@@ -26,8 +26,7 @@ private def axisOf : Fin 3 → Axis := ![.x,.y,.sum]
 private def level (x y : ℤ) : Fin 3 → ℤ := ![x,y,x+y]
 
 private def incidentCell (x y : ℤ) : Fin 6 → Cell :=
-  ![⟨x,y,false⟩, ⟨x-1,y,true⟩, ⟨x-1,y,false⟩, ⟨x-1,y-1,true⟩,
-    ⟨x,y-1,false⟩, ⟨x,y-1,true⟩]
+  Lattice.incidentCell x y
 
 private noncomputable def rayMidpoint (x y : ℤ) : Fin 6 → Plane :=
   ![(↑x+1/2,↑y), (↑x,↑y+1/2), (↑x-1/2,↑y+1/2),
@@ -36,13 +35,13 @@ private noncomputable def rayMidpoint (x y : ℤ) : Fin 6 → Plane :=
 private theorem vertex_mem_cell (x y : ℤ) (j : Fin 6) :
     latticePoint x y ∈ (incidentCell x y j).region := by
   fin_cases j <;>
-    norm_num [latticePoint, incidentCell, Cell.region, Cell.bounds, Bounds.region,
+    norm_num [latticePoint, incidentCell, Lattice.incidentCell, Cell.region, Cell.bounds, Bounds.region,
       between, Cell.bit] <;> (repeat' constructor) <;> linarith
 
 private theorem midpoint_mem_cells (x y : ℤ) (j : Fin 6) :
     rayMidpoint x y j ∈ (incidentCell x y j).region ∩ (incidentCell x y (previous j)).region := by
   fin_cases j <;>
-    norm_num [rayMidpoint, incidentCell, previous, Cell.region, Cell.bounds, Bounds.region,
+    norm_num [rayMidpoint, incidentCell, Lattice.incidentCell, previous, Cell.region, Cell.bounds, Bounds.region,
       between, Cell.bit] <;> (repeat' constructor) <;> linarith
 
 private theorem cell_incident {x y : ℤ} {c : Cell} (hc : latticePoint x y ∈ c.region) :
@@ -112,7 +111,7 @@ private theorem axis_level_of_ray {x y : ℤ} {j : Fin 6} {a : Axis} {k : ℤ}
 private theorem center_has_side (x y : ℤ) (j : Fin 6) (a : Fin 3) :
     (incidentCell x y j).center ∈ strictSide (axisOf a) (level x y a) (triangleSide j a) := by
   fin_cases j <;> fin_cases a <;>
-    norm_num [incidentCell, axisOf, level, triangleSide, strictSide, Axis.coord, Cell.center,
+    norm_num [incidentCell, Lattice.incidentCell, axisOf, level, triangleSide, strictSide, Axis.coord, Cell.center,
       Cell.bit] <;> linarith
 
 private theorem distinct_side (a : Axis) (k : ℤ) {u v : Bool} {z : Plane}
