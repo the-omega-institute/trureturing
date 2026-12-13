@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo.Data
 
+/-! Replay a range of catalog assignments for ECXo. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo
 
 open YoshidaCycleProbe
@@ -158,5 +160,8 @@ theorem CatalogRange2304To3072 : ∀ i, 2304 ≤ i → i < 3072 → checkCatalog
 
 theorem CatalogShard1 : ∀ i, 1536 ≤ i → i < 3072 → checkCatalogAt i = true :=
   replay_split CatalogRange1536To2304 CatalogRange2304To3072
+
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 220
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo

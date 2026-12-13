@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW.Data
 
+/-! Replay a range of catalog assignments for E@hW. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW
 
 open YoshidaCycleProbe
@@ -158,5 +160,8 @@ theorem CatalogRange768To1536 : ∀ i, 768 ≤ i → i < 1536 → checkCatalogAt
 
 theorem CatalogShard0 : ∀ i, 0 ≤ i → i < 1536 → checkCatalogAt i = true :=
   replay_split CatalogRange0To768 CatalogRange768To1536
+
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 215
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW

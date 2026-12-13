@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaSeven.ChainWitness
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.CatalogCover
 
+/-! Check projected colors on the occupied edges of six-link chain witnesses. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaChainProjection
 
 open YoshidaCycleProbe
@@ -158,5 +160,7 @@ theorem forces_of_catalog {E : Edges 6} (hne : ∀ i, (E i).1 ≠ (E i).2)
   obtain ⟨i, hi, hr⟩ := cover8 (edgeColoring R)
   exact checkWitness_sound E hne he R (checked i hi) hr
 
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 200
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaChainProjection

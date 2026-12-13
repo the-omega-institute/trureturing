@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW.Data
 
+/-! Replay a range of distinct chain patterns for E@hW. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW
 
 open YoshidaCycleProbe
@@ -206,5 +208,8 @@ theorem PatternsRange432To576 : ∀ i, 432 ≤ i → i < 576 → checkPatternAt 
 
 theorem PatternsShard1 : ∀ i, 288 ≤ i → i < 576 → checkPatternAt i = true :=
   replay_split PatternsRange288To432 PatternsRange432To576
+
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 218
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW

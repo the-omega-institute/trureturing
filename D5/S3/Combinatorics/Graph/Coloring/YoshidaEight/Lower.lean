@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Targets
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaRamseyBounds
 
+/-! Check that the seven-vertex partition colorings avoid the three threshold-eight targets. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight
 
 open SimpleGraph YoshidaCycleProbe
@@ -88,5 +90,7 @@ theorem rLower {n : Nat} (hn : n ≤ 7) : ¬ OrdinaryForces rTarget n :=
 theorem cLower {n : Nat} (hn : n ≤ 7) : ¬ OrdinaryForces cTarget n :=
   lower_of_partition c_ne _ rcSide rcRed rcAvoider_partition cAvoider_pattern hn
 
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 169
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight

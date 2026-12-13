@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo.Data
 
+/-! Replay a range of distinct chain patterns for ECXo. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo
 
 open YoshidaCycleProbe
@@ -206,5 +208,8 @@ theorem PatternsRange1008To1152 : ∀ i, 1008 ≤ i → i < 1152 → checkPatter
 
 theorem PatternsShard3 : ∀ i, 864 ≤ i → i < 1152 → checkPatternAt i = true :=
   replay_split PatternsRange864To1008 PatternsRange1008To1152
+
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 220
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo

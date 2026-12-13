@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW.Data
 
+/-! Replay a range of catalog assignments for E@hW. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW
 
 open YoshidaCycleProbe
@@ -22,5 +24,8 @@ private theorem CatalogBlock6144 : ∀ i, 6144 ≤ i → i < 6178 → checkCatal
   checkBlock_sound (start := 6144) (count := 34) rfl
 
 theorem CatalogShard4 : ∀ i, 6144 ≤ i → i < 6178 → checkCatalogAt i = true := CatalogBlock6144
+
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 209
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.EhW

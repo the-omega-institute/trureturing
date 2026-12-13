@@ -16,6 +16,8 @@ import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo.Catalog02
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo.Catalog03
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo.Catalog04
 
+/-! Prove the chain upper bound of eight for the graph E?lo. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo
 
 open YoshidaCycleProbe
@@ -53,5 +55,7 @@ theorem catalogWitness_checked (i : Nat) (hi : i < 6178) :
 theorem forces : TargetForces zTarget 8 :=
   forces_of_catalog z_ne z_distinct witness catalogWitness_checked
 
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 191
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo

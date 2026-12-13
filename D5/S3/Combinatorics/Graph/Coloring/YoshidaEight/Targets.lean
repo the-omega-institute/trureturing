@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaSeven.ChainWitness
 
+/-! Give the threshold-eight targets and the isomorphisms from the witness labels to their census labels. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight
 
 open SimpleGraph YoshidaCycleProbe

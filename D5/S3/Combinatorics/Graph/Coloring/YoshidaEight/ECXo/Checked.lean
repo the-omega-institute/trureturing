@@ -17,6 +17,8 @@ import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo.Catalog02
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo.Catalog03
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo.Catalog04
 
+/-! Prove the chain upper bound of eight for the graph ECXo. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo
 
 open YoshidaCycleProbe
@@ -57,5 +59,7 @@ theorem catalogWitness_checked (i : Nat) (hi : i < 6178) :
 theorem forces : TargetForces cTarget 8 :=
   forces_of_catalog c_ne c_distinct witness catalogWitness_checked
 
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 193
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.ECXo

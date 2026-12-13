@@ -51,4 +51,7 @@ theorem ecxo_exact :
   exact_congr cCensusIso
     (exact_of_bounds (by decide) ECXo.forces (fun _ hn => cLower (Nat.le_of_lt_succ hn)))
 
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 261
+
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight

@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo.Data
 
+/-! Replay a range of distinct chain patterns for E?lo. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo
 
 open YoshidaCycleProbe
@@ -206,5 +208,8 @@ theorem PatternsRange144To288 : ∀ i, 144 ≤ i → i < 288 → checkPatternAt 
 
 theorem PatternsShard0 : ∀ i, 0 ≤ i → i < 288 → checkPatternAt i = true :=
   replay_split PatternsRange0To144 PatternsRange144To288
+
+-- The utility header contains fully qualified declaration addresses.
+set_option linter.style.longLine.maxLineLength 215
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo
