@@ -8,10 +8,17 @@
 
 import D5.S3.ConceptDynamics.GraphColoring.GraphCoverDomination
 
+/-!
+# Rainbow total domination
+
+The paired internal prefixes of a full binary tree give a feasible depth coloring.
+At depth five its weight is 62, and the selected-leaf branch count forces every
+dominating set to have at least 32 vertices. This refutes the universal inequality
+in Section 4, Question 1 of the source.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option warningAsError true
-set_option maxHeartbeats 800000
 
 namespace D5.S3.ConceptDynamics.GraphColoring.RainbowTotalDominationQ1Refutation
 
@@ -121,17 +128,17 @@ private theorem avoiding {n : Nat} (choose : Prefix n → Bool) :
       · exact False.elim h
 
 /-- Every empty label sees every color, and every singleton label sees its own color. -/
-def IsRainbowTotal {V : Type*} (G : SimpleGraph V) {k : Nat}
+private def IsRainbowTotal {V : Type*} (G : SimpleGraph V) {k : Nat}
     (f : V → Finset (Fin k)) : Prop :=
   (∀ v, f v = ∅ → ∀ i : Fin k, ∃ u, G.Adj v u ∧ i ∈ f u) ∧
   (∀ v (i : Fin k), f v = {i} → ∃ u, G.Adj v u ∧ i ∈ f u)
 
 /-- The weight of a labeling is the sum of the sizes of its color sets. -/
-def weight {V : Type*} [Fintype V] {k : Nat} (f : V → Finset (Fin k)) : Nat :=
+private def weight {V : Type*} [Fintype V] {k : Nat} (f : V → Finset (Fin k)) : Nat :=
   ∑ v, (f v).card
 
 /-- The minimum weight of a feasible labeling. For at least two colors it is always attained. -/
-noncomputable def rainbowTotalNumber {V : Type*} [Fintype V]
+private noncomputable def rainbowTotalNumber {V : Type*} [Fintype V]
     (G : SimpleGraph V) (k : Nat) : Nat :=
   sInf {w | ∃ f : V → Finset (Fin k), IsRainbowTotal G f ∧ weight f = w}
 
@@ -200,7 +207,8 @@ private noncomputable def branches : {n : Nat} → Finset (Word n) → Finset (P
   | 0, _ => ∅
   | n + 1, S => by
     classical
-    exact Finset.disjSum (if S.toLeft.Nonempty ∧ S.toRight.Nonempty then ({()} : Finset Unit) else ∅)
+    exact Finset.disjSum
+      (if S.toLeft.Nonempty ∧ S.toRight.Nonempty then ({()} : Finset Unit) else ∅)
       ((branches (n := n) S.toLeft).disjSum (branches (n := n) S.toRight))
 
 private theorem mem_branches {n : Nat} (S : Finset (Word n)) (p : Prefix n) :
@@ -369,7 +377,8 @@ private theorem rainbow_le : rainbowTotalNumber (graph 5) 5 ≤ 62 := by
   rw [← coloring_weight]
   exact (rainbowTotalNumber_isLeast (graph 5) (by decide)).2 ⟨coloring, coloring_valid 5, rfl⟩
 
-private theorem counterexample : rainbowTotalNumber (graph 5) 5 < 2 * (graph 5).dominationNumber := by
+private theorem counterexample :
+    rainbowTotalNumber (graph 5) 5 < 2 * (graph 5).dominationNumber := by
   have hγ := domination_ge
   have hrt := rainbow_le
   omega

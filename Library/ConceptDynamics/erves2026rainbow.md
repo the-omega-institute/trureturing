@@ -24,8 +24,10 @@ Source: https://link.springer.com/article/10.1007/s40840-026-02060-2
 
 *Bulletin of the Malaysian Mathematical Sciences Society* 49, article 62.
 [Section 4, Concluding Remarks, Question 1](https://link.springer.com/article/10.1007/s40840-026-02060-2#FPar17)
-asks whether every graph \(G\) and every integer \(k \ge 5\) satisfy
-\(\gamma_{k\mathrm{rt}}(G) \ge 2\gamma(G)\).
+asks:
+
+> Is it true that for every graph \(G\) and every integer \(k \ge 5\) we
+> have \(\gamma_{k\mathrm{rt}}(G) \ge 2\gamma(G)\)?
 
 Section 1 defines \(\gamma(G)\) as the minimum cardinality of a dominating
 set. It defines \(\gamma_{k\mathrm{rt}}(G)\) as the minimum sum of label

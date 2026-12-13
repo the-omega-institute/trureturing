@@ -23,9 +23,10 @@ internal sealed class RainbowTotalDominationQ1RefutationDocument : IScribeDocume
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(
                     Paragraph(Text(
-                        "For every finite simple graph and every integer k at least five, "
-                            + "the question asks whether twice the domination number is at most "
-                            + "the minimum weight of a k-rainbow total dominating labeling.")),
+                        "“Is it true that for every graph G and every integer k ≥ 5 "
+                            + "we have γₖᵣₜ(G) ≥ 2γ(G)?” Here G is a finite simple graph. "
+                            + "The formula uses the natural number k.toNat for the number of colors, "
+                            + "which agrees with k when k ≥ 5.")),
                     Paragraph(Text(
                         "The domination number is the least size of a vertex set that has "
                             + "a neighbor at every vertex outside it. The weight of a labeling "
@@ -53,8 +54,8 @@ internal sealed class RainbowTotalDominationQ1RefutationDocument : IScribeDocume
                             + "singleton sees its color at its partner. The 31 pairs give total "
                             + "weight 62.")),
                     Paragraph(Text(
-                        "If a dominating set selects t positive leaves, each pair with neither "
-                            + "endpoint selected needs a selected leaf in each child subtree. "
+                        "If a dominating set selects a positive number t of leaves, each pair "
+                            + "with neither endpoint selected needs a selected leaf in each child subtree. "
                             + "The trie of the selected leaves has at most t minus one such "
                             + "branch nodes, so the set has at least 32 vertices. If it selects "
                             + "no leaves and has size at most 31, it must select one endpoint per "
@@ -71,7 +72,7 @@ internal sealed class RainbowTotalDominationQ1RefutationDocument : IScribeDocume
         var g = F.Id("G");
         var k = F.Id("k");
         var bound = new Formula.Relation(
-            Seq(D(2), Sp, Star, Sp, Call("dominationNumber", g)),
+            Seq(D(2), Sp, Cdot, Sp, Call("dominationNumber", g)),
             FormulaRelationOperator.LessThanOrEqual,
             Call("rainbowTotalNumber", g, Call("toNat", k)));
         return Disp(Seq(
