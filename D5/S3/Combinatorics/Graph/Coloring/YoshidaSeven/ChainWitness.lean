@@ -1,11 +1,12 @@
 /- GID: D5/S3/Combinatorics/Graph/Coloring/YoshidaSeven/ChainWitness
-   generality: G
+   generality: I
    mirror-B: none(waiver:covered-by-yoshida-seven-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaSeven/Catalog.ero_forces; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaSeven/Catalog.catalogWitness_checked
    digest: Check and transport packed chain witnesses for six-edge targets. -/
 
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEdgeColoring
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Normalization
 
@@ -13,7 +14,7 @@ import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Normalization
 
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaSeven.ChainWitness
 
-open SimpleGraph Set YoshidaCycleProbe YoshidaTargetRamsey
+open SimpleGraph Set YoshidaCycleProbe YoshidaEdgeColoring YoshidaTargetRamsey
 
 /-- A labeling of the six edges by pairs of vertices, with
 looplessness and injectivity supplied as hypotheses when used. -/
@@ -98,15 +99,6 @@ private theorem checked_disjoint {t n : Nat} {E : Edges t} {r : ChainRow t n}
   · exact before j k hlt _ h₁ _ h₂ he
   · exact before k j hgt _ h₂ _ h₁ he.symm
 
-def edgeColoring {n : Nat} (R : SimpleGraph (Fin n)) [DecidableRel R.Adj] : Coloring n :=
-  Sym2.lift ⟨fun a b => decide (R.Adj a b), fun a b =>
-    Bool.eq_iff_iff.mpr (by simpa only [decide_eq_true_eq] using R.adj_comm a b)⟩
-
-private theorem color_iff {n : Nat} (R : SimpleGraph (Fin n)) [DecidableRel R.Adj]
-    {a b : Fin n} {k : Bool} (hne : a ≠ b) :
-    (colorGraph R k).Adj a b ↔ edgeColoring R s(a, b) = k := by
-  cases k <;> simp [edgeColoring, colorGraph, hne]
-
 private def placeCopy {t n : Nat} (G : SimpleGraph (Fin t)) (f : Fin t ↪ Fin n) :
     G.Copy (⊤ : SimpleGraph (Fin n)) :=
   ⟨⟨f, fun h => (show f _ ≠ f _ from f.injective.ne h.ne)⟩, f.injective⟩
@@ -149,7 +141,7 @@ theorem checkWitness_sound {t n : Nat} (E : Edges t) (hne : ∀ i, (E i).1 ≠ (
   · intro j
     exact (copy_edgeCount (g j)).trans ((slice_card E hne he _).trans (hcard j))
   · intro j
-    refine ⟨r.color j ^^ swap, fun a b hab => (color_iff R hab.ne).mpr ?_⟩
+    refine ⟨r.color j ^^ swap, fun a b hab => (colorGraph_edge_iff R hab.ne).mpr ?_⟩
     have eab : s(a, b) ∈ (g j).toSubgraph.edgeSet := by
       rw [← SimpleGraph.Subgraph.edgeSet_spanningCoe]
       exact hab
