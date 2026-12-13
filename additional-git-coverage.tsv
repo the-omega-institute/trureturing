@@ -1,0 +1,65 @@
+kind	local_ref	local_sha	coverage	remote_ref	remote_sha
+head	refs/heads/lane/math/binary-cube-shell-weight	b0577a9fe21e48c509bddcf40835fce011a155dd	exact	refs/heads/lane/math/binary-cube-shell-weight	b0577a9fe21e48c509bddcf40835fce011a155dd
+head	refs/heads/lane/math/group-action-arithmetic-15528	02e0dc21f4294e9da532298e9c1953c32ae81613	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+head	refs/heads/lane/math/hermitian-graph-shortening	401a22d3f86164522ccece0f05f96416b1618c28	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+head	refs/heads/lane/math/huang-incidence-cancellation	0c9011ff320f837f0b169512a096393288ff63d1	exact	refs/heads/lane/math/huang-incidence-cancellation	0c9011ff320f837f0b169512a096393288ff63d1
+head	refs/heads/lane/math/huang-vacant-triangle-bound	82ee60f62257e87400b1d643bb628ec17167b084	exact	refs/heads/lane/math/huang-vacant-triangle-bound	82ee60f62257e87400b1d643bb628ec17167b084
+head	refs/heads/lane/math/hypercube-hermitian-graph-code	2fd9a30a2cd4c8365732978084ca04bb6ef4dac1	exact	refs/heads/lane/math/hypercube-hermitian-graph-code	2fd9a30a2cd4c8365732978084ca04bb6ef4dac1
+head	refs/heads/lane/math/positive-weight-cone-criterion	515a13ae668422f0ab5bb09f51732afc6c96ad26	exact	refs/heads/lane/math/positive-weight-cone-criterion	515a13ae668422f0ab5bb09f51732afc6c96ad26
+head	refs/heads/lane/math/q8-binary-kernel-minimum	212c0713989631fceb95c8176a79b58d77eea49f	exact	refs/heads/lane/math/q8-binary-kernel-minimum	212c0713989631fceb95c8176a79b58d77eea49f
+head	refs/heads/lane/math/q9-axial-singleton-balance	5bac3552f666e9c1d9638c1437fd92d43078c47f	exact	refs/heads/lane/math/q9-axial-singleton-balance	5bac3552f666e9c1d9638c1437fd92d43078c47f
+head	refs/heads/lane/math/q9-boundary-factor-total	215f6b5195aebffee5bdf80dbd83e45c021ca5e8	exact	refs/heads/lane/math/q9-boundary-factor-total	215f6b5195aebffee5bdf80dbd83e45c021ca5e8
+head	refs/heads/lane/math/q9-closed-kernel-leaf	8a1f51af8f35565915bfa8900561ebe7a116de86	exact	refs/heads/lane/math/q9-closed-kernel-leaf	8a1f51af8f35565915bfa8900561ebe7a116de86
+head	refs/heads/lane/math/q9-contact	9a84f7c474963bffbb7b9f03f48c9d7151a41c69	exact	refs/heads/lane/math/q9-contact	9a84f7c474963bffbb7b9f03f48c9d7151a41c69
+head	refs/heads/lane/math/q9-dominant-contact-matching	5eee6614154c8f991ff0c6ae28e8811a147f0da2	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+head	refs/heads/lane/math/q9-fold-balance	3fea202685b577eaa3bc2e4807080bcb3f83b08e	exact	refs/heads/lane/math/q9-fold-balance	3fea202685b577eaa3bc2e4807080bcb3f83b08e
+head	refs/heads/lane/math/q9-gram-minor-divisibility	0193ee708ddceefb453dec2360e70ff5a83d08b8	exact	refs/heads/lane/math/q9-gram-minor-divisibility	0193ee708ddceefb453dec2360e70ff5a83d08b8
+head	refs/heads/lane/math/q9-hierarchy-matching	ff86df966868f91022c7b79a69af58b2f0b40487	exact	refs/heads/lane/math/q9-hierarchy-matching	ff86df966868f91022c7b79a69af58b2f0b40487
+head	refs/heads/lane/math/q9-huang-shifted-half-proof	d46ed66ed20663b32f30d7f611dc823dba3af77b	exact	refs/heads/lane/math/q9-huang-shifted-half-proof	d46ed66ed20663b32f30d7f611dc823dba3af77b
+head	refs/heads/lane/math/q9-integral-half-extraction	313141e8af17f79bf9f3fddd2a9a5fea686ff316	exact	refs/heads/lane/math/q9-integral-half-extraction	313141e8af17f79bf9f3fddd2a9a5fea686ff316
+head	refs/heads/lane/math/q9-johnson-boundary-packing	5e43b48635f0535da65042352b8ff39500370901	exact	refs/heads/lane/math/q9-johnson-boundary-packing	5e43b48635f0535da65042352b8ff39500370901
+head	refs/heads/lane/math/q9-johnson-clique-packing-delivery	a10a213cd335d15e9f719dfe4db65c194b4f4fce	exact	refs/heads/lane/math/q9-johnson-clique-packing-delivery	a10a213cd335d15e9f719dfe4db65c194b4f4fce
+head	refs/heads/lane/math/q9-level-three-four	f05d35f3fe835cb42e6b9f5ef25091801ac3f2b6	exact	refs/heads/lane/math/q9-level-three-four	f05d35f3fe835cb42e6b9f5ef25091801ac3f2b6
+head	refs/heads/lane/math/q9-marked-axis-cycle	e5f68a85163a1ddcbded9ee77e98d0fe3633b892	exact	refs/heads/lane/math/q9-marked-axis-cycle	e5f68a85163a1ddcbded9ee77e98d0fe3633b892
+head	refs/heads/lane/math/q9-odd-binary-kernel-minimum	95a41c48081d3e532820975a0c23177d3a60d87e	exact	refs/heads/lane/math/q9-odd-binary-kernel-minimum	95a41c48081d3e532820975a0c23177d3a60d87e
+head	refs/heads/lane/math/q9-paired-stars-action	b4efe1d75e470802a51c67d48caf8e1792afa879	exact	refs/heads/lane/math/q9-paired-stars-action	b4efe1d75e470802a51c67d48caf8e1792afa879
+head	refs/heads/lane/math/q9-rooted102-extension	80ed566698350811cc0b61d86ea60b29a84b9d35	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+head	refs/heads/lane/math/q9-signed-cover	ad60a8b04b5ed7923aec2d4424b2d9a4ae27b3a9	exact	refs/heads/lane/math/q9-signed-cover	ad60a8b04b5ed7923aec2d4424b2d9a4ae27b3a9
+head	refs/heads/lane/math/q9-signed-rank-capacity	80c24e8ec3e04e1897772857549e6bd5263c628f	exact	refs/heads/lane/math/q9-signed-rank-capacity	80c24e8ec3e04e1897772857549e6bd5263c628f
+head	refs/heads/lane/math/q9-three-corner-columns	f1462363fdb04d4d688787b222fae74009e79bde	exact	refs/heads/lane/math/q9-three-corner-columns	f1462363fdb04d4d688787b222fae74009e79bde
+head	refs/heads/lane/math/q9-three-corner-resume	b6351ba1fe59e55901116339dcb2382fbea7fa26	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/binary-cube-shell-weight	6d19378cedff91693c1ca10428360230ee8ff242	needs_archive		
+reflog	refs/heads/lane/math/binary-cube-shell-weight	ce19f823aac32857838b11b7d19498951bbd95c2	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/huang-vacant-triangle-bound	2397901d8eb61ecada6a78df9c0192ed2fb439f3	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/huang-vacant-triangle-bound	9a7ad4a9774f7d1b7c62c873ee58b79aa02dc8f7	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/huang-vacant-triangle-bound	dc9001b2035981d4c61c9f3fb3548ed2de46282e	needs_archive		
+reflog	refs/heads/lane/math/hypercube-hermitian-graph-code	1525cba5e6aaee8a4a4fffbd7e993c3380c986a8	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/hypercube-hermitian-graph-code	4e1bd8d69f17e8132ed9341e265e63d2310cafb1	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/positive-weight-cone-criterion	83bee730a7a7655de58939c29b90222ac3677025	ancestor	refs/heads/lane/math/positive-weight-cone-criterion	515a13ae668422f0ab5bb09f51732afc6c96ad26
+reflog	refs/heads/lane/math/q8-binary-kernel-minimum	2fcade86876ace85442242220b9a3e008291a6f9	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-axial-singleton-balance	fad4bbc8e6835823c7b41a16be09ed734fec0c19	needs_archive		
+reflog	refs/heads/lane/math/q9-boundary-factor-total	89a50f47fc7d76ee0c7d187635de77b2062270b0	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-boundary-factor-total	a049cdd76b1ec939f6590c2a073f16d24a79863e	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-boundary-factor-total	ab681c54557e3cab4c6e44e76e7aeec9bb4e5044	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-contact	06747f02e2fc697523b08b8fc67b83f78eb0e6a1	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-contact	168fbe9c3bb322d4f51b72162a20df5a155296c0	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-contact	3358298e8abe8d4d0c7a226eff22af81615ccc0a	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-contact	58a04b23aed396905aaeed5092b5e4772668c88f	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-contact	69de9b2f7505f007a78aa0578cb5dc2bfc4f1fe4	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-contact	e0a24bcbe0ff081d3166572a8b3429a205a8b590	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-fold-balance	21c4985e4e5d1eac45825fa9f3d2be821032ce5b	needs_archive		
+reflog	refs/heads/lane/math/q9-fold-balance	4848e65c0440aca7589048acabcc16d8b34ebfc4	needs_archive		
+reflog	refs/heads/lane/math/q9-fold-balance	9f4792a2187da82b96d32811e6c6c12d71be2f0b	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-fold-balance	f9cd4abd6d78d1d76192d3f35acf38ad2cec470f	needs_archive		
+reflog	refs/heads/lane/math/q9-huang-shifted-half-proof	2e9e1436d58b4e26399c8e1bb282978e0193db0e	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-huang-shifted-half-proof	7ffdd21e03f83602ac5e83dfe323a87034855607	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-huang-shifted-half-proof	af4f60ea909d21f8c5adc03253eb1215b8955b3a	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-johnson-clique-packing-delivery	1a0f75f2171a775cf26fa42780beebe23b12a6da	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-level-three-four	224657c1f6d23c3a559b6ac3972ce1a1df417639	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-marked-axis-cycle	93ed19e4fda382c2cdbe7cb06a18207c397b54a9	needs_archive		
+reflog	refs/heads/lane/math/q9-paired-stars-action	01ddfb2165f2b1ecad0df909fff7633dc7815982	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-signed-cover	de22a48707da1c7a48d032909e821bd481947b45	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-three-corner-columns	29bc778d8bb681e7d0718b99c34dadb98c4e413b	needs_archive		
+reflog	refs/heads/lane/math/q9-three-corner-columns	552e95f89851611369b99023b672b02ae4d230fb	needs_archive		
+reflog	refs/heads/lane/math/q9-three-corner-columns	abeae6887c5840f7969d3444623b75b30dccd443	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
+reflog	refs/heads/lane/math/q9-three-corner-columns	c83a33c786bc2b20c7a7c803180d4c434d628ec3	ancestor	refs/heads/dev	419cce7d7cd4f8d65b1123e43969447b73401567
