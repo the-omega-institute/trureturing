@@ -122,7 +122,7 @@ private theorem stationary_projection_distance {rho k : ℝ} (hRoot : anchorRadi
   have hCompare := attained_stationary_profile_comparison hRoot hkDef hs0 hs hStat ε hε.1
   filter_upwards [hCompare] with p hP
   intro ht y hy hAtt
-  obtain ⟨hz,_,hMin,hLo,hHi⟩ := hP ht y hy hAtt
+  obtain ⟨hz,_,hMin,⟨hLo,_⟩,⟨_,hHi⟩⟩ := hP ht y hy hAtt
   exact hProjection hz (f := fun x => movingJointProfile rho (p.1,p.2,x)) hMin hLo hHi
 
 private theorem displacement_of_relative_offset {z s b : ℝ × ℝ} {d e ε : ℝ}

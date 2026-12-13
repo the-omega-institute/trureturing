@@ -172,8 +172,11 @@ theorem attained_stationary_profile_comparison {rho k : ℝ} (hRoot : anchorRadi
         let P := s p+(-D*d/(A+D), A*d/(A+D))
         let R (v : ℝ × ℝ) := A*v.1^2+D*v.2^2
         z.1 ≤ z.2 ∧ Q p = diagonalCurvature (capAt rho p) (1-p.1*p.2) + p.1^2*F p z ∧
-          F p z ≤ F p P ∧ (1-ε)*R (z-s p) ≤ F p z-F p (s p) ∧
-            F p P-F p (s p) ≤ (1+ε)*R (P-s p) := by
+          F p z ≤ F p P ∧
+          ((1-ε)*R (z-s p) ≤ F p z-F p (s p) ∧
+            F p z-F p (s p) ≤ (1+ε)*R (z-s p)) ∧
+          ((1-ε)*R (P-s p) ≤ F p P-F p (s p) ∧
+            F p P-F p (s p) ≤ (1+ε)*R (P-s p)) := by
   intro H Q F A D ε hε
   obtain ⟨hρ,hA,_,hD,hk,hScale,_,_,_⟩ := moving_stationary_branch hRoot hkDef
   have ha : 0 < A := by dsimp [A]; positivity
@@ -258,7 +261,7 @@ theorem attained_stationary_profile_comparison {rho k : ℝ} (hRoot : anchorRadi
       field_simp [(add_pos ha hb).ne']
       ring
     linarith only [hD,hp]
-  exact ⟨hzFeas.2,hVal,hMin ⟨hPB,hPFeas⟩,(hQuadratic z hzFeas.1).1,(hQuadratic _ hPB).2⟩
+  exact ⟨hzFeas.2,hVal,hMin ⟨hPB,hPFeas⟩,hQuadratic z hzFeas.1,hQuadratic _ hPB⟩
 
 set_option maxHeartbeats 1000000 in
 private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
@@ -288,7 +291,7 @@ private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialN
   let P := s p+(-D*d/(A+D), A*d/(A+D))
   let R (v : ℝ × ℝ) := A*v.1^2+D*v.2^2
   let F (v : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,v)
-  obtain ⟨hz,hVal,hMin,hLo,hHi⟩ := hP ht y hy hAtt
+  obtain ⟨hz,hVal,hMin,⟨hLo,_⟩,⟨_,hHi⟩⟩ := hP ht y hy hAtt
   have hProjection : R (P-s p) = C*d^2 := weighted_projection_cost A D (s p)
   have hExcess : R (P-s p) + R (z-P) ≤ R (z-s p) := weighted_projection_excess ha.le hb.le hz
   have hCost : C*d^2 ≤ R (z-s p) := by
