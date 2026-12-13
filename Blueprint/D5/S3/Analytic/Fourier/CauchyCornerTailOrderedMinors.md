@@ -6,7 +6,7 @@ Strict ordered minors of the continued half-line Cauchy kernel.
 
 **Theorem 1.1 (Strict positivity in every finite order).**
 
-$$\forall (m,N,\delta: \mathbb{R}), 0< m\implies 0< N\implies 0\le \delta\implies \delta< N\implies \forall (k: \mathbb{N}), \forall (U,X: \operatorname{Fin}\left(k\right) \to \mathbb{R}), \operatorname{StrictMono}\left(U\right)\implies \operatorname{StrictMono}\left(X\right)\implies (\forall (i: \operatorname{Fin}\left(k\right)), 0< \operatorname{U}\left(i\right)< m)\implies (\forall (j: \operatorname{Fin}\left(k\right)), 0< \operatorname{X}\left(j\right)< m)\implies 0< \operatorname{det}\left([\int_{0}^{\infty} \frac{1}{(\operatorname{U}\left(i\right)+w+\delta) \cdot (2 \cdot N+\operatorname{X}\left(j\right)+w-\delta)} dw]_{i,j \in \operatorname{Fin}\left(k\right)}\right)$$
+$$\forall (k: \mathbb{N}), \forall (A,C: \operatorname{Fin}\left(k\right) \to \mathbb{R}), \operatorname{StrictMono}\left(A\right)\implies \operatorname{StrictMono}\left(C\right)\implies (\forall (i: \operatorname{Fin}\left(k\right)), 0< \operatorname{A}\left(i\right))\implies (\forall (j: \operatorname{Fin}\left(k\right)), 0< \operatorname{C}\left(j\right))\implies 0< \operatorname{det}\left([\int_{0}^{\infty} \frac{1}{(\operatorname{A}\left(i\right)+w) \cdot (\operatorname{C}\left(j\right)+w)} dw]_{i,j \in \operatorname{Fin}\left(k\right)}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCornerTailOrderedMinors.cauchy_corner_tail_ordered_minors_pos` (`✓ std3`). ∎
 
@@ -14,9 +14,17 @@ $$\forall (m,N,\delta: \mathbb{R}), 0< m\implies 0< N\implies 0\le \delta\implie
 
 *Commentary.*
 
-The matrix is indexed by Fin(k) on both axes, and its entry is the Lebesgue integral over w > 0. In the physical half-line composition, write v = N + w and continue the shift to a = i(N−δ), with δ real. Then u + v + ia = u + w + δ and x + v − ia = 2N + x + w − δ. The coordinate bounds are strict for both tuples. The boundary value δ = 0 is included, and at k = 0 the empty determinant is 1. https://github.com/the-omega-institute/trureturing-books/issues/10057#issuecomment-7674053114 https://github.com/the-omega-institute/trureturing-requests/issues/2053
+The entries are Lebesgue integrals over w > 0. The empty determinant at k = 0 is 1. Among nondecreasing arrays, a repeated offset in A gives equal rows and a repeated offset in C gives equal columns. Either repetition forces determinant zero.
 
-Set Aᵢ = U(i) + δ and Cⱼ = 2N + X(j) − δ. Both arrays are positive and strictly increasing. For every pair of indices the integrand is bounded above by (w + min(Aᵢ, Cⱼ))⁻² on w > 0. This translated reciprocal square is integrable, including at δ = 0 since U(i) > 0.
+For each entry the positive offsets bound the integrand above by (w + min(Aᵢ, Cⱼ))⁻², which is integrable on the half-line. A zero offset produces a pole at the lower endpoint, and a negative offset produces a pole inside the integration domain. The other reciprocal factor has a finite nonzero limit at a simple pole. The absolute integrand therefore grows like the reciprocal distance to the pole, or the inverse square of that distance for coincident poles. Both bounds give divergent local integrals.
+
+For the physical half-line composition, write v = N + w and set a = i(N−δ), with δ real and i the imaginary unit. Then u + v + ia = u + w + δ and x + v − ia = 2N + x + w − δ. For strictly increasing arrays U and X, substitute Aᵢ = U(i) + δ and Cⱼ = 2N + X(j) − δ. These shifts preserve strict increase. Whenever both shifted arrays are positive, the physical minor satisfies
+
+$$
+0< \operatorname{det}\left([\int_{0}^{\infty} \frac{1}{(\operatorname{U}\left(i\right)+w+\delta) \cdot (2 \cdot N+\operatorname{X}\left(j\right)+w-\delta)} dw]_{i,j \in \operatorname{Fin}\left(k\right)}\right)
+$$
+
+In the source geometry, m,N > 0, 0 ≤ δ < N and all coordinates lie in (0,m). More generally, if N > 0, 0 ≤ δ ≤ N, U(i) > 0 and X(j) ≥ 0, then Aᵢ ≥ U(i) > 0 and Cⱼ ≥ N > 0. This covers δ = 0, the first column X₁ = 0 when k ≥ 1, and the center δ = N, including X₁ = 0 at the center. https://github.com/the-omega-institute/trureturing-books/issues/10057#issuecomment-7674053114 https://github.com/the-omega-institute/trureturing-requests/issues/2053#issuecomment-7674640418
 
 Transpose the second finite Cauchy matrix so both determinants use the integration coordinates as columns. Expand both determinants on the full product of positive half-lines. Each term is absolutely integrable by the product of the one-coordinate bounds. Product integration sends the term indexed by σ and τ to the product of integrated entries at row σ(a) and column τ(a), with the two signs. Reindex a by i = τ(a). The resulting row permutation σ τ⁻¹ has sign equal to the product of the two signs. Summing over σ gives the integrated determinant for each τ, producing the factor k!. This proves the full-cube form of the classical continuous composition identity (Karlin, Lemma 0.1, equation (0.4), p. 34). https://www.ams.org/tran/1964-111-01/S0002-9947-1964-0168010-2/S0002-9947-1964-0168010-2.pdf#page=2
 

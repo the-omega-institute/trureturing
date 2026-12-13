@@ -20,19 +20,35 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "The matrix is indexed by Fin(k) on both axes, and its entry is the "
-                    + "Lebesgue integral over w > 0. In the physical half-line composition, "
-                    + "write v = N + w and continue the shift to a = i(N−δ), with δ real. "
-                    + "Then u + v + ia = u + w + δ and x + v − ia = 2N + x + w − δ. "
-                    + "The coordinate bounds are strict for both tuples. The boundary value "
-                    + "δ = 0 is included, and at k = 0 the empty determinant is 1. "
-                    + "https://github.com/the-omega-institute/trureturing-books/issues/10057#issuecomment-7674053114 "
-                    + "https://github.com/the-omega-institute/trureturing-requests/issues/2053")),
+                    "The entries are Lebesgue integrals over w > 0. The empty determinant "
+                    + "at k = 0 is 1. Among nondecreasing arrays, a repeated offset in A "
+                    + "gives equal rows and a repeated offset in C gives equal columns. "
+                    + "Either repetition forces determinant zero.")),
                 Paragraph(Text(
-                    "Set Aᵢ = U(i) + δ and Cⱼ = 2N + X(j) − δ. Both arrays are positive "
-                    + "and strictly increasing. For every pair of indices the integrand is "
-                    + "bounded above by (w + min(Aᵢ, Cⱼ))⁻² on w > 0. This translated "
-                    + "reciprocal square is integrable, including at δ = 0 since U(i) > 0.")),
+                    "For each entry the positive offsets bound the integrand above by "
+                    + "(w + min(Aᵢ, Cⱼ))⁻², which is integrable on the half-line. A zero "
+                    + "offset produces a pole at the lower endpoint, and a negative "
+                    + "offset produces a pole inside the integration domain. The other "
+                    + "reciprocal factor has a finite nonzero limit at a simple pole. "
+                    + "The absolute integrand therefore grows like the reciprocal "
+                    + "distance to the pole, or the inverse square of that distance "
+                    + "for coincident poles. Both bounds give divergent local integrals.")),
+                Paragraph(Text(
+                    "For the physical half-line composition, write v = N + w and set "
+                    + "a = i(N−δ), with δ real and i the imaginary unit. Then "
+                    + "u + v + ia = u + w + δ and x + v − ia = 2N + x + w − δ. "
+                    + "For strictly increasing arrays U and X, substitute Aᵢ = U(i) + δ "
+                    + "and Cⱼ = 2N + X(j) − δ. These shifts preserve strict increase. "
+                    + "Whenever both shifted arrays are positive, the physical minor satisfies")),
+                new DocumentBlock.DisplayFormula(Disp(PhysicalMinor())),
+                Paragraph(Text(
+                    "In the source geometry, m,N > 0, 0 ≤ δ < N and all coordinates "
+                    + "lie in (0,m). More generally, if N > 0, 0 ≤ δ ≤ N, U(i) > 0 "
+                    + "and X(j) ≥ 0, then Aᵢ ≥ U(i) > 0 and Cⱼ ≥ N > 0. This covers "
+                    + "δ = 0, the first column X₁ = 0 when k ≥ 1, and the center δ = N, "
+                    + "including X₁ = 0 at the center. "
+                    + "https://github.com/the-omega-institute/trureturing-books/issues/10057#issuecomment-7674053114 "
+                    + "https://github.com/the-omega-institute/trureturing-requests/issues/2053#issuecomment-7674640418")),
                 Paragraph(Text(
                     "Transpose the second finite Cauchy matrix so both determinants use "
                     + "the integration coordinates as columns. Expand both determinants "
@@ -69,36 +85,47 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
 
     private static Formula Statement()
     {
-        var m = F.Id("m");
-        var n = F.Id("N");
-        var delta = DeltaLower;
         var k = F.Id("k");
-        var u = F.Id("U");
-        var x = F.Id("X");
+        var a = F.Id("A");
+        var c = F.Id("C");
         var i = F.Id("i");
         var j = F.Id("j");
         var w = F.Id("w");
-        var ui = Call("U", i);
-        var xj = Call("X", j);
+        var ai = Call("A", i);
+        var cj = Call("C", j);
         var reals = Seq(Mathbb, Grp(F.Id("R")));
         var naturals = Seq(Mathbb, Grp(F.Id("N")));
         var indices = Call("Fin", k);
         var tuple = new Formula.TypeArrow(indices, reals);
+        var positiveA = All(i, indices, Seq(D(0), Lt, Sp, ai));
+        var positiveC = All(j, indices, Seq(D(0), Lt, Sp, cj));
+        return All(k, naturals, All(Seq(a, Comma, c), tuple,
+            Seq(Call("StrictMono", a), Implies, Sp, Call("StrictMono", c), Implies, Sp,
+                Open, positiveA, Close, Implies, Sp, Open, positiveC, Close, Implies, Sp,
+                PositiveMinor(i, j, w, indices, Seq(ai, Plus, w), Seq(cj, Plus, w)))));
+    }
+
+    private static Formula PhysicalMinor()
+    {
+        var i = F.Id("i");
+        var j = F.Id("j");
+        var w = F.Id("w");
+        var n = F.Id("N");
+        var delta = DeltaLower;
+        return PositiveMinor(i, j, w, Call("Fin", F.Id("k")),
+            Seq(Call("U", i), Plus, w, Plus, delta),
+            Seq(Multiply(D(2), n), Plus, Call("X", j), Plus, w, Minus, delta));
+    }
+
+    private static Formula PositiveMinor(Formula i, Formula j, Formula w, Formula indices,
+        Formula left, Formula right)
+    {
         var denominator = Multiply(
-            Seq(Open, ui, Plus, w, Plus, delta, Close),
-            Seq(Open, Multiply(D(2), n), Plus, xj, Plus, w, Minus, delta, Close));
+            Seq(Open, left, Close), Seq(Open, right, Close));
         var entry = Seq(Int, Underscore, Grp(D(0)), Caret, Grp(Infty), Sp,
             new Formula.Fraction(D(1), denominator), Sp, F.Id("d"), w);
         var matrix = Seq(OpenBracket, entry, CloseBracket, Underscore,
             Grp(i, Comma, j, Sp, InMacro, Sp, indices));
-        var boundsU = All(i, indices, Seq(D(0), Lt, Sp, ui, Lt, Sp, m));
-        var boundsX = All(j, indices, Seq(D(0), Lt, Sp, xj, Lt, Sp, m));
-        return All(Seq(m, Comma, n, Comma, delta), reals,
-            Seq(D(0), Lt, Sp, m, Implies, Sp, D(0), Lt, Sp, n, Implies, Sp,
-                D(0), Le, Sp, delta, Implies, Sp, delta, Lt, Sp, n, Implies, Sp,
-                All(k, naturals, All(Seq(u, Comma, x), tuple,
-                    Seq(Call("StrictMono", u), Implies, Sp, Call("StrictMono", x), Implies, Sp,
-                        Open, boundsU, Close, Implies, Sp, Open, boundsX, Close, Implies, Sp,
-                        D(0), Lt, Sp, Call("det", matrix))))));
+        return Seq(D(0), Lt, Sp, Call("det", matrix));
     }
 }

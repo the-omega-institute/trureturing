@@ -137,24 +137,28 @@ private theorem cauchyDenominator_pos {k : ℕ} {a w : Fin k → ℝ}
   unfold cauchyDenominator
   exact Finset.prod_pos fun i _ => Finset.prod_pos fun j _ => add_pos (ha i) (hw j)
 
-private theorem composedMatrix_det_pos {k : ℕ} {a c : Fin k → ℝ}
-    (ha : ∀ i, 0 < a i) (hc : ∀ i, 0 < c i)
-    (haMono : StrictMono a) (hcMono : StrictMono c) : 0 < (composedMatrix a c).det := by
-  obtain ⟨hint, hidentity⟩ := integral_determinantProduct ha hc
+/-- Every ordered minor of the integrated half-line Cauchy kernel with positive offsets
+is strictly positive, including the empty minor. -/
+theorem cauchy_corner_tail_ordered_minors_pos
+    (k : ℕ) (A C : Fin k → ℝ) (hA : StrictMono A) (hC : StrictMono C)
+    (hApos : ∀ i, 0 < A i) (hCpos : ∀ j, 0 < C j) :
+    0 < Matrix.det (fun i j => ∫ w in Ioi (0 : ℝ),
+      (A i + w)⁻¹ * (C j + w)⁻¹ : Matrix (Fin k) (Fin k) ℝ) := by
+  obtain ⟨hint, hidentity⟩ := integral_determinantProduct hApos hCpos
   have hden {w : Fin k → ℝ} (hw : ∀ i, 0 < w i) :
-      0 < cauchyDenominator a w * cauchyDenominator c w :=
-    mul_pos (cauchyDenominator_pos ha hw) (cauchyDenominator_pos hc hw)
-  have hab : 0 < orderedDifferences a * orderedDifferences c :=
-    mul_pos (orderedDifferences_pos haMono) (orderedDifferences_pos hcMono)
+      0 < cauchyDenominator A w * cauchyDenominator C w :=
+    mul_pos (cauchyDenominator_pos hApos hw) (cauchyDenominator_pos hCpos hw)
+  have hAC : 0 < orderedDifferences A * orderedDifferences C :=
+    mul_pos (orderedDifferences_pos hA) (orderedDifferences_pos hC)
   have hcoords : ∀ᵐ w ∂cube k, ∀ i, 0 < w i := by
     refine ae_all_iff.mpr fun i => ?_
     exact (Measure.tendsto_eval_ae_ae (i := i)).eventually
       (ae_restrict_mem (μ := volume) measurableSet_Ioi)
-  have hnonneg : 0 ≤ᵐ[cube k] determinantProduct a c := by
+  have hnonneg : 0 ≤ᵐ[cube k] determinantProduct A C := by
     filter_upwards [hcoords] with w hw
-    rw [determinantProduct_formula ha hc hw]
-    exact div_nonneg (mul_nonneg hab.le (sq_nonneg _)) (hden hw).le
-  have hpos : 0 < ∫ w, determinantProduct a c w ∂cube k := by
+    rw [determinantProduct_formula hApos hCpos hw]
+    exact div_nonneg (mul_nonneg hAC.le (sq_nonneg _)) (hden hw).le
+  have hpos : 0 < ∫ w, determinantProduct A C w ∂cube k := by
     rw [integral_pos_iff_support_of_nonneg_ae hnonneg hint]
     let cell (i : Fin k) := Ioo (2 * (i.val : ℝ) + 1) (2 * (i.val : ℝ) + 2)
     let box := Set.pi Set.univ cell
@@ -171,7 +175,7 @@ private theorem composedMatrix_det_pos {k : ℕ} {a c : Fin k → ℝ}
         measurableSet_Ioo), Set.inter_eq_left.mpr (hcell i), Real.volume_Ioo]
       rw [show 2 * (i.val : ℝ) + 2 - (2 * (i.val : ℝ) + 1) = 1 by ring,
         ENNReal.ofReal_one]
-    have hsubset : box ⊆ Function.support (determinantProduct a c) := by
+    have hsubset : box ⊆ Function.support (determinantProduct A C) := by
       intro w hw
       have hwcell (i : Fin k) : w i ∈ cell i := hw i (Set.mem_univ i)
       have hwpos (i : Fin k) : 0 < w i := hcell i (hwcell i)
@@ -180,8 +184,8 @@ private theorem composedMatrix_det_pos {k : ℕ} {a c : Fin k → ℝ}
         have hij' : (i.val : ℝ) + 1 ≤ (j.val : ℝ) := by
           exact_mod_cast (show i.val + 1 ≤ j.val from hij)
         exact (hwcell i).2.trans_le (by linarith [(hwcell j).1])
-      rw [Function.mem_support, determinantProduct_formula ha hc hwpos]
-      exact (div_pos (mul_pos hab (pow_pos (orderedDifferences_pos hwMono) 2))
+      rw [Function.mem_support, determinantProduct_formula hApos hCpos hwpos]
+      exact (div_pos (mul_pos hAC (pow_pos (orderedDifferences_pos hwMono) 2))
         (hden hwpos)).ne'
     calc
       0 < (1 : ℝ≥0∞) := zero_lt_one
@@ -189,32 +193,5 @@ private theorem composedMatrix_det_pos {k : ℕ} {a c : Fin k → ℝ}
       _ ≤ _ := measure_mono hsubset
   rw [hidentity] at hpos
   exact pos_of_mul_pos_right hpos (Nat.cast_nonneg k.factorial)
-
-/-- Every finite ordered minor of the continued real half-line Cauchy tail is strictly positive. -/
-theorem cauchy_corner_tail_ordered_minors_pos
-    (m N delta : ℝ) (_hm : 0 < m) (hN : 0 < N) (hdelta : 0 ≤ delta) (hdeltaN : delta < N)
-    (k : ℕ) (U X : Fin k → ℝ) (hU : StrictMono U) (hX : StrictMono X)
-    (hUm : ∀ i, U i ∈ Ioo 0 m) (hXm : ∀ i, X i ∈ Ioo 0 m) :
-    0 < Matrix.det (fun i j => ∫ w in Ioi (0 : ℝ),
-      (U i + w + delta)⁻¹ * (2 * N + X j + w - delta)⁻¹ : Matrix (Fin k) (Fin k) ℝ) := by
-  let a (i : Fin k) := U i + delta
-  let c (j : Fin k) := 2 * N + X j - delta
-  have hpos := composedMatrix_det_pos (a := a) (c := c)
-    (fun i => add_pos_of_pos_of_nonneg (hUm i).1 hdelta)
-    (fun j => by dsimp [c]; linarith [(hXm j).1])
-    (fun i j hij => by dsimp [a]; linarith [hU hij])
-    (fun i j hij => by dsimp [c]; linarith [hX hij])
-  have hentry : (fun i j => ∫ w in Ioi (0 : ℝ),
-      (U i + w + delta)⁻¹ * (2 * N + X j + w - delta)⁻¹ : Matrix (Fin k) (Fin k) ℝ) =
-      composedMatrix a c := by
-    apply Matrix.ext
-    intro i j
-    unfold composedMatrix
-    congr 1
-    funext w
-    dsimp [a, c]
-    rw [show U i + w + delta = U i + delta + w by ring,
-      show 2 * N + X j + w - delta = 2 * N + X j - delta + w by ring]
-  rwa [hentry]
 
 end D5.S3.Analytic.Fourier.CauchyCornerTailOrderedMinors
