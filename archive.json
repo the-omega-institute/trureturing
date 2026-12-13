@@ -1,0 +1,931 @@
+{
+  "already_reachable_remote_count": 534,
+  "checked_dev": "419cce7d7cd4f8d65b1123e43969447b73401567",
+  "commits": {
+    "00b93d9d3e381891002b537c066fdf6ec346bd20": [
+      "refs/heads/lane/math/leech-extension-c2-comparison-01a124be",
+      "refs/heads/lane/math/leech-oscillator-fock-forms-01a124be"
+    ],
+    "017fc4f86db41276d55161f0adb7adc4e1a5e15c": [
+      "refs/heads/lane/math/q134-bounded-stress-dec08"
+    ],
+    "01f92519521a509caa32590e55fb1c02281b6e9d": [
+      "refs/heads/lane/math/p48q-moving-01a124be"
+    ],
+    "021243edba488146fd68ac4d154c2cb33387b1bc": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "023478ab7c44dfaa5975c995182397476555f57c": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "0377b73d01fc3567f9fceb278dd62f57803c2d07": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "03cb278613af370c0004a2f4309e0ecc65ced8dc": [
+      "refs/heads/lane/math/leech-extension-c2-comparison-relocated-01a124be",
+      "refs/heads/lane/math/leech-oscillator-fock-forms-relocated-01a124be"
+    ],
+    "04e724279bfe3b1772105d8943563a9882ed86d9": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "058ad506178c2c8be52e2139d27f50fbd8787c68": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "067d85b624ff2ae536f09f1616f6fe73e6bcf99f": [
+      "refs/heads/lane/math/lattice-theta-grade-01a124be-20261031"
+    ],
+    "08565b79ec8947d664c6751d5b79b5bb96a8b1b7": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "0867795c072bbda54cc6b3cd7ed14c356f5c9a32": [
+      "refs/heads/lane/math/leech-fixed-ising-energy-relocated-01a124be",
+      "refs/heads/lane/math/leech-twisted-hermitian-adjoints-relocated-01a124be"
+    ],
+    "08c1241f2e1ef5c17eb8645560afb0e8426720a5": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "0970415a41ec64e5b4f5e279da0e6406cb5511ac": [
+      "refs/heads/lane/math/half-left-current-01a124be-20261021"
+    ],
+    "09fbecd7cc10b350ef17ba1904d3150e873172dd": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "0a5049356bf47b88809e1ca12a99acf4aabbd81b": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "0c24c90a423e2b5711905c13b954ebf4091f701a": [
+      "refs/heads/lane/math/discriminant-theta-S-01a124be-20261103"
+    ],
+    "0cdc46cffbb970cb6b91b934c7c1e337b29e653b": [
+      "refs/heads/lane/math/orbifold-odd-fixed-mode-irreducibility-01a124be"
+    ],
+    "0d512ded224928f001bdb0bdddf6db4ad4e9b9d0": [
+      "refs/heads/lane/math/scalar-normal-convergence-01a124be-20261028"
+    ],
+    "0e4e690164799faebca91423b864fe2c0e12acf7": [
+      "refs/heads/lane/math/bc-hermitian-01a124be-20261102"
+    ],
+    "0ee8a9c5a3e17f796a99a64ec48ddce9581eee5d": [
+      "refs/heads/lane/math/threefield-01a124be-20261026"
+    ],
+    "0fa9713012522a5557f42d0696a23ce71107447a": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "114d10e7f50454ee6397a1da7f1fd3ed77f6c373": [
+      "refs/heads/lane/math/leech-ising-vacuum-pairing-01a124be"
+    ],
+    "12dfa3c98d1814eb38ee199d54fc260daa36a9c7": [
+      "refs/heads/lane/math/original-source-coeval-01a124be-20261031"
+    ],
+    "132b631d2ef8d0bd0705ba7e78885c33f6261aad": [
+      "refs/heads/lane/math/leech-ising-vacuum-pairing-01a124be"
+    ],
+    "143d3d3d95729bfff831ebe0eb48e1bd9b75da9d": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "14be63bd2c0bbb549f556e135afea9e207eb1612": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "16430a16ae4372b27e8e505fd5192da365b8c548": [
+      "refs/heads/lane/math/laurent-collision-01a124be-20261023"
+    ],
+    "18464558c43b53275d2fe3b69d3ad817e5e72147": [
+      "refs/heads/lane/math/c48-weight-twelve-design-sharpness-01a124be"
+    ],
+    "19898b0384a4ad0f5d3623dee7989325888cdba9": [
+      "refs/heads/lane/math/leech-ising-vacuum-pairing-01a124be"
+    ],
+    "1a0a41a7efa957afcaf6a84d3d528d6415313f66": [
+      "refs/heads/lane/math/leech-extension-c2-cofinite-01a124be"
+    ],
+    "1a8328716c8c5e3f9ef62d93840b9b153be7c2fb": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "1ca25df07bd990bfb599e4ee0ac99e2a99b540b5": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "1cf56e5971e2de86c5d5c1353fceb4924e2c16c4": [
+      "refs/heads/lane/math/actual-parity-halffock-01a124be-20261025"
+    ],
+    "1d5bf9f3926ac69f1910e379182de207ed3d0b2d": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "1e73da3d4c38d1988dea1e32259179e4c8c35631": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "1f55634f560fbeda0966d56604baa764a42dc9ee": [
+      "refs/heads/checkpoint/voa-native-word-bpz-01a124be-20261015"
+    ],
+    "208acea193c5734eea50147ed3bc744003f2fb45": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "20f655230d3df16c25e120420511f7deec8a3d35": [
+      "refs/heads/lane/math/four-point-physical-coefficient-01a124be"
+    ],
+    "21398587f3b340df1b167c9d3c993130a59ea0c3": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "232772f9459773dc598bd1117ad2a3a5bbe08413": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "2420de0991a9cf610f005a4ae89ec9e643e7b00e": [
+      "refs/heads/lane/math/leech-cubic-probe-rank-dec08"
+    ],
+    "242efc5bbd8bd248ab86999a22b5a7c56a9ba55b": [
+      "refs/heads/lane/math/moonshine-weyl-projections-1206"
+    ],
+    "2465e137f7acb08975e8356499e1e9ec055372b7": [
+      "refs/heads/lane/math/voa-reversal-01a124be-20261110"
+    ],
+    "24aa2d4c7dcf311e390cf80728a086f0ec709834": [
+      "refs/heads/lane/math/complete-middle-01a124be-20261023"
+    ],
+    "2555047b8e6b86d7cd624ff3d7c9b5e03570fc8b": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "25ee2257e0ef8f0ec07c4cf27b07c44840f0b0ee": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "26a6f74d4ff88e0421fdb0a9792c18cc70eae994": [
+      "refs/heads/lane/math/voa-ordered-products-01a124be-20261016"
+    ],
+    "279d3276f1a8bb1460fad833c0b7c7efe5923279": [
+      "refs/heads/lane/math/lattice-theta-trace-split-01a124be-20261031"
+    ],
+    "297e360c52dc3b7e70d2da7b6ae48f57b27d2ada": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "2bd7ddb8bf044ff26511e8f49d2b6837e586bdf9": [
+      "refs/heads/lane/math/first-middle-unified-01a124be-20261023"
+    ],
+    "2de8b9cb1e697e50c579cd39f15c4ed39d90ae6b": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "2efd6eb1a62d22e1195e163c49fa5a8ef382ee1d": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "2f0ef858d223207588156009b9af8f096485bdd7": [
+      "refs/heads/lane/math/negative-word-native-01a124be-20261023"
+    ],
+    "2fc8432c9a77f68d69e99f9078a2787eca4b0519": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "305d10e34a59ecea1c7f7cdb50f3558995d9fda1": [
+      "refs/heads/lane/math/leech-extension-c2-cofinite-01a124be",
+      "refs/heads/lane/math/leech-joint-relative-c2-01a124be"
+    ],
+    "309349057495a1a2b7059c7832aa4156a74272c6": [
+      "refs/heads/lane/math/charged-taylor-corr-01a124be-20261020"
+    ],
+    "30a912fb445ce9098118950f12d44b3196530508": [
+      "refs/heads/lane/math/actual-sector-transport-01a124be-20261026"
+    ],
+    "30b708ef489ff219d8bdc42b9c28091381c48256": [
+      "refs/heads/lane/math/01a124be-source-inverse-20261114"
+    ],
+    "340786c9520fcfc8a7da9165dc50100af6e694d2": [
+      "refs/heads/lane/math/01a124be-source-inverse-20261114"
+    ],
+    "34376de0934161985c33a148643ca108f4fbdf48": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "34a90339bb642083a809cdfd23966f9b44b63cae": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "35f51ae84ca64c3a6001463459715b1bf4102ee2": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "366db926a4fb19fb0ed3ddb497ea6aa3e64e096a": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "386b348e449bbc6bac4c1c5a3fe5e76525f98ec7": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "3a4ac2bf9243322a2c3291bcc8c417032395378a": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "3a8bcb64c27fa4e5feb92c6fc6a4489d2efdde00": [
+      "refs/heads/checkpoint/voa-native-bpz-closure-01a124be-20261015"
+    ],
+    "3c50b9044129b8d654d13e08f94abdbce11663aa": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "3cb8c73b0091f3f245756dc87363e46ae0d5fabb": [
+      "refs/heads/lane/math/01a124be-native-affine-successor-20261115"
+    ],
+    "3e79bcfd46d60769243825e34792624044dac195": [
+      "refs/heads/lane/math/scalar-normal-convergence-01a124be-20261028"
+    ],
+    "3e8152049de0922e2636f29e9f83a52aea4c350f": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "3e905f5c5789a9b4247257ff54c2e2029dc03c47": [
+      "refs/heads/lane/math/original-fused-01a124be-20261023"
+    ],
+    "3ec192aefff911eec526ccfbc2a424db0925f729": [
+      "refs/heads/lane/math/discriminant-theta-S-01a124be-20261103"
+    ],
+    "3ec51136396057562bd1b81b10f84890dc5843e9": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "3fb8f52ee9c0d2ae2bc8ade2b54c0b643e60db69": [
+      "refs/heads/lane/math/normal-review-01a124be-20261025"
+    ],
+    "403e9e0419b6164009130ea2681367f9483ca097": [
+      "refs/heads/lane/math/moonshine-weyl-projections-1206"
+    ],
+    "4045471b66e5d986dd82355aad52d8be9928c2a0": [
+      "refs/heads/lane/math/full-inversion-01a124be-20261025"
+    ],
+    "412ac61b7bc0bdd8b417349b4fb2716e19c84f34": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "41e6ac52339ff67bd2daeb0e0fe4f46b572a2a6e": [
+      "refs/heads/lane/math/bc-hermitian-01a124be-20261102"
+    ],
+    "4228467ea3e9fbf43c7075abc208dda98605d032": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "4280258d69823bf1dc42032e19be3e3708b57b42": [
+      "refs/heads/lane/math/p48q-cubic-lift-standard-01a124be"
+    ],
+    "439d030572020f6f97a792142beba763127d453e": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "43bedee8b3f21db3bd859d883cecb4dd4d784a22": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "43d92f02f8bc13fb3a6ae5aa28f3774f67f964ea": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "44baec8a537178f8625eeaf8e003f21c11af7649": [
+      "refs/heads/lane/math/c48-mixed-primary-ope-01a124be"
+    ],
+    "44e580bb8c2b3c805059ce51884ad8ba27d2f302": [
+      "refs/heads/lane/math/actual-parity-sector-irreducibility-01a124be-6adf8502"
+    ],
+    "45332345014bfea090ae657aab7baac4caba7ff8": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "45476f6831495b7081cbc40027b550fb068b56bf": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "45f78b0ef64edb3191548b1bb07c98c07f1081d7": [
+      "refs/heads/lane/math/nested-q-native-01a124be-20261022"
+    ],
+    "46dfbf88a3ff85ea6c07a410f13d18bc1cd8e39a": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "475ee0cac721541ceab5eeee81905d89811c603b": [
+      "refs/heads/lane/math/charged-ward-01a124be-20261018"
+    ],
+    "488e78f51b8e7985a45e03a169e3c1e7998e513f": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "495d39fbc18414f23758a1a5a14f6a7f042527e4": [
+      "refs/heads/checkpoint/voa-original-iterate-resource-01a124be-20261015"
+    ],
+    "497fe464f635e52242b410eaf2055361582e9542": [
+      "refs/heads/lane/math/01a124be-original-jt-20261116"
+    ],
+    "49a3c01fd438850a56b06f5d6c0e66a3bc71740b": [
+      "refs/heads/lane/math/bc-hermitian-01a124be-20261102"
+    ],
+    "4b9f983ca749386dabb71315a373c140162980c1": [
+      "refs/heads/lane/math/first-middle-capacity-repair-01a124be-20261023",
+      "refs/heads/lane/math/first-placement-review-01a124be-20261023"
+    ],
+    "4e62ffdb399024176dc2fa0dc0e2fa9ff2a12760": [
+      "refs/heads/checkpoint/voa-native-bpz-source-01a124be-20261015"
+    ],
+    "4fb13f04084b08a8480a50bec46607788dfeaa0c": [
+      "refs/heads/lane/math/brst-cohomology-first-three-01a124be-20261104"
+    ],
+    "5039106091de5571c1a9fb0e2ebf8c66fabe99bb": [
+      "refs/heads/lane/math/half-fock-parity-t-01a124be-20261022"
+    ],
+    "509ae6b559d2b8f3fc194fe8490ecc610e3b3dcb": [
+      "refs/heads/lane/math/four-field-channel-coherence-01a124be-20261110"
+    ],
+    "5112ebcb5042751af610b7061f8488424df5da38": [
+      "refs/heads/lane/math/01a124be-gaussian-entire-20261116"
+    ],
+    "53100a584cc97fc9ac3e174443ae20416bd381eb": [
+      "refs/heads/lane/math/lattice-theta-eigenspace-01a124be-20261031"
+    ],
+    "55021cf7bdde810b555ac66b7e79ca06a163d903": [
+      "refs/heads/lane/math/scalar-radial-01a124be-20261028"
+    ],
+    "55129b91be077370311259462ca453f9c204c434": [
+      "refs/heads/lane/math/source-recombination-01a124be-20261023"
+    ],
+    "567a4dc0110a2790e6065947666e1ce1cafca9ba": [
+      "refs/heads/lane/math/01a124be-original-orbifold-faithfulness-20261119"
+    ],
+    "56f37884ef9d10f2dee479c0e08f9fca45dcaa70": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "57a63516736b777aa6d09ad753495e9b5dfb129e": [
+      "refs/heads/lane/math/lattice-theta-z2-invariants-01a124be-20261031"
+    ],
+    "594c223b9838def95943330da83028c94de111cd": [
+      "refs/heads/lane/math/scalar-normal-convergence-01a124be-20261028"
+    ],
+    "5964e590e256c4b7ce62af3d6475904ac4a88f3e": [
+      "refs/heads/lane/math/scalar-radial-01a124be-20261028"
+    ],
+    "5a4b5bb14076c5590d0a9cfc081a6842c2954fe3": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "5a7479629809a1906cb7258ff45f2cde6070b9f6": [
+      "refs/heads/lane/math/orbifold-odd-fixed-mode-irreducibility-01a124be"
+    ],
+    "5c602c5c7cbfae0524459fd82c2d67b9e6d262f2": [
+      "refs/heads/lane/math/complete-middle-native-preparation-01a124be-20261023"
+    ],
+    "60d6876d44187f463f295da41af841527f781933": [
+      "refs/heads/lane/math/p48q-moving-01a124be"
+    ],
+    "60defe95f13cdfbc4135500485981b8b8e1ee35c": [
+      "refs/heads/lane/math/leech-joint-ising-generation-01a124be",
+      "refs/heads/lane/math/leech-joint-relative-c2-01a124be"
+    ],
+    "618dc9d5073990dfc565faf620b594025bfd680b": [
+      "refs/heads/lane/math/moonshine-weyl-projections-1206"
+    ],
+    "61b5e674065d8fc9a5d824cc39d88fc93a68132c": [
+      "refs/heads/lane/math/binary-tetrahedral-trace"
+    ],
+    "61c426bda2ba21bf19e31c28693e2ec8673e5494": [
+      "refs/heads/lane/math/01a124be-original-all-index-resolvent"
+    ],
+    "62470a34edc4e0da1fc4c3ebc0efd812aaae2405": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "63f3eb93006bd83cc86afd6792ec7ff3891dfc12": [
+      "refs/heads/lane/math/leech-oscillator-fock-forms-relocated-01a124be"
+    ],
+    "656724d7742b21c1397ab25b12abe28e19cb0ecb": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "65ce19c4d9b47d47e9ae5b48e6b2da5dc4741082": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "68da1616696843ec2478ffc6beda5d1897750570": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "68e9f86799a1466a9bae4713e638e45b8ca0e1ff": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "6a2af8ded204b91d5b088772ed5956b763983879": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "6cfe447a9dc1f624761650194bd1a68d4afb9b6e": [
+      "refs/heads/lane/math/voa-counting-presync-01a124be-20261017"
+    ],
+    "6d0643db7ce535c6b544a09ca522d6b22f9e89c2": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "6df3585c4fc3693e8a16296a8c09863dab0147ef": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "6f24da82b5cb396c4210cccb5553ac2f8813938d": [
+      "refs/heads/lane/math/leech-extension-c2-cofinite-relocated-01a124be",
+      "refs/heads/lane/math/leech-joint-relative-c2-relocated-01a124be"
+    ],
+    "6f7b236773da0a107786fa2a79aa33d561a279da": [
+      "refs/heads/lane/math/leech-fixed-c2-neutral-01a124be"
+    ],
+    "713968b972db9ba9aabe9534636cfe94c46b2530": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "73a2ebc515eb3797b404ade1fba19aaf1adccc49": [
+      "refs/heads/lane/math/voa-positive-indecomposable-lie-quotient"
+    ],
+    "73ddd43501cf80e46b13f726746b076c18e2701f": [
+      "refs/heads/lane/math/four-point-physical-product-01a124be"
+    ],
+    "754d354d105cfa6c6b437d69a2ea14e3517697d9": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "755cea8a3a50cd6a152e68b52fd3d0a2680be0ec": [
+      "refs/heads/lane/math/charged-monodromy-01a124be-20261018"
+    ],
+    "7570c5fe6363bc0dded49fff5f9679203b34c8ea": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "75b229f10021d2de61b0426d1b48c1bb501261d2": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "760709cfe333885d86bcad646ef2a29f35eb3dfb": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "76933236fc48150fef07d7252aa04aa6d50057a4": [
+      "refs/heads/lane/math/leech-fixed-ising-energy-01a124be",
+      "refs/heads/lane/math/leech-joint-ising-generation-01a124be"
+    ],
+    "76a3db638a88d72ba32764f5044032f39b59b94b": [
+      "refs/heads/lane/math/actual-normal-transpose-01a124be-20261025"
+    ],
+    "76dea418c2c4f90e6ae314a7e8c4af703104368a": [
+      "refs/heads/lane/math/scalar-radial-01a124be-20261028"
+    ],
+    "77988e28705a30e4ed4f1f492818d31497288f4f": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "79dd7293019eead4fe5393bcc9ef0a865f1cfc5d": [
+      "refs/heads/lane/math/charged-canonical-01a124be-20261025"
+    ],
+    "7a75b15c8029aba5fbdcd16b0a13d894ceb9630f": [
+      "refs/heads/lane/math/chosen-symmetry-01a124be-20261025"
+    ],
+    "7ad9bd436604a5137fb6dd7ab0a88f18cbc943a3": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "7adbd7f8fbe33ecc6432d3168fbf1f17c766964d": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "7b8b244ed69ee76248d3a20ba96ee8f10e688eb7": [
+      "refs/heads/lane/math/neutral-three-leg-coefficient-01a124be-20261101"
+    ],
+    "7bf7e4eaac5ce58a614a65add2e5be9734f8dbb7": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "7d621362b06bd3ba24b3648238c1dd5036c39bf5": [
+      "refs/heads/lane/math/original-source-coeval-01a124be-20261031"
+    ],
+    "7d811096d2dfb348ccac2397a22ad3503980e373": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "81c0063e18db9ad4ef4727e6367c1f359bc526d4": [
+      "refs/heads/lane/math/leech-fixed-c2-neutral-finite-01a124be"
+    ],
+    "83eae421b2480d5a2c36250eddc9fe851932e209": [
+      "refs/heads/lane/math/moonshine-weyl-projections-1206"
+    ],
+    "84d6f1886a9c38df2e393f485760ab41aedd9e4a": [
+      "refs/heads/lane/math/leech-joint-ising-generation-relocated-01a124be",
+      "refs/heads/lane/math/leech-joint-relative-c2-relocated-01a124be"
+    ],
+    "862072127c4c1515d064141a2d9ccee40d57b2e1": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "86804eb131fb917cb407c814d7b49eb62f6c7fe5": [
+      "refs/heads/lane/math/leech-four-point-occupation-crossing-01a124be"
+    ],
+    "8788f130b9fcdf5fbc9543000ccdb2cd620eda8b": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "87b08b6e2663d47c5f386955b7280deb1ced0ea6": [
+      "refs/heads/lane/math/leech-fixed-ising-energy-01a124be",
+      "refs/heads/lane/math/leech-twisted-hermitian-adjoints-01a124be"
+    ],
+    "87f364780939571ac96658a940f441a91ece25d9": [
+      "refs/heads/lane/math/c48-casimir-offset-interpolation-01a124be"
+    ],
+    "8829bafc1fa0d775bbca85823fedbcfd1ffd96ae": [
+      "refs/heads/lane/math/moonshine-quaternion-bar-1392"
+    ],
+    "88544a2ab95a7a4bb1b7b572a53b03d2d114cc9a": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "89a0daf5003e162b51dbd2628b365fa6955e8c41": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "89c8174d5858eba63116fed2cef7bc2eac40f201": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "8a8490beaf189589e51e008fe8e9f41283cef61a": [
+      "refs/heads/lane/math/lattice-theta-trace-split-01a124be-20261031"
+    ],
+    "8bcbd7d6b0c7ec2db8991fd53810113fb7c49f01": [
+      "refs/heads/lane/math/leech-oscillator-fock-forms-relocated-01a124be",
+      "refs/heads/lane/math/leech-twisted-hermitian-adjoints-relocated-01a124be"
+    ],
+    "8bfda188bebb47e8445ed923cd47649a860a065d": [
+      "refs/heads/lane/math/charged-anchor-01a124be-20261025"
+    ],
+    "8c2e228fb9ed51a64005e867e041b83e2f0cc974": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "8efa8212a52a663366d258e26e2e3b488d7c6067": [
+      "refs/heads/lane/math/orbifold-odd-cyclic-extraction-01a124be"
+    ],
+    "9016c99ac975ee362cec574fb3575547a919a630": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "906c9d37f25e2183962e59389260882c08ac2241": [
+      "refs/heads/lane/math/actual-charged-adjoint-01a124be-20261025"
+    ],
+    "91af28234044b932fe269f8de7da2122aec4e27d": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "91c24c71c3ecef046eae872a71e4ee8ee3180824": [
+      "refs/heads/lane/math/four-point-physical-source-transport-01a124be"
+    ],
+    "9210d70f99ad2429129becba224f68bf5dca7b7a": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "928f2bb241159fa7d13e862e85ff437d6ff726c3": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "9380a2ee1928dbecb9fbddd2e0eeb757d2640a8d": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "942c7dd18dc00bbce54afd77ff92e37ec43f1580": [
+      "refs/heads/lane/math/first-canonical-preparation-01a124be-20261023"
+    ],
+    "95506e53f5bff46471fecb92ae1aca40ad95b3fe": [
+      "refs/heads/lane/math/voa-joint-mode-support-01a124be-20261016"
+    ],
+    "958daaad6f48adb8bcca50bee2f93229a02cc6ad": [
+      "refs/heads/lane/math/p48q-projected-dual-01a124be"
+    ],
+    "984b92c767359c37c43f4ef21b34fb8df9fe8157": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "98b553d1856d8574e2c1ce427d88e027288c6add": [
+      "refs/heads/lane/math/p48q-moving-01a124be"
+    ],
+    "99d8ac3fd8f0bef060b98febfd83d32a7ac1d046": [
+      "refs/heads/lane/math/four-point-physical-covariance-01a124be"
+    ],
+    "9ab349e0b4dc63c1ce877125caf19d441c378dac": [
+      "refs/heads/lane/math/original-source-coeval-01a124be-20261031"
+    ],
+    "9cb064babfdfcc1bef0d439d4edc299cebf8b43c": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "9e86be2d5de4452cf26c9706835c0696332c9425": [
+      "refs/heads/lane/math/c48-mixed-rung-gram-01a124be"
+    ],
+    "9f43dc0f0dd1351b00f0a8224177fc7c74c7ffc6": [
+      "refs/heads/lane/math/nested-ab-local-01a124be-20261023"
+    ],
+    "9f6e32044da8357fa3b5580c5039d544aa4b2c75": [
+      "refs/heads/lane/math/lattice-theta-z2-invariants-01a124be-20261031"
+    ],
+    "9fcc1b81c0c2e9a7b6ff8d594399f4a022db15cf": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "9ffe0f5abfe24b5f596aeb8054232b35e8fc06ea": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "a11946771d1dca5c59281c575124a05f8a529de7": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "a21f63e26b5315ab9bce0d8170a5b71b422597bd": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "a222423794c335cc1fb7ea4f744b300ab31d9c28": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "a23804203afe7fb48f372a8649ab0d8c5bd47d78": [
+      "refs/heads/lane/math/four-field-channel-coherence-01a124be-20261110"
+    ],
+    "a2d4ed111b2fbc3c59c9c5280c99198c1bfcf04e": [
+      "refs/heads/lane/math/ground-first-sector-01a124be-20261022"
+    ],
+    "a3b70b4435dded0c5126e3dca7b7c78fdd75748d": [
+      "refs/heads/lane/math/leech-native-current-visibility-01a124be"
+    ],
+    "a52e230ac6a729dbc5bdb6cdfbe4a2dd581a13d4": [
+      "refs/heads/lane/math/leech-extension-c2-cofinite-relocated-01a124be"
+    ],
+    "a74a02d8354cf072f152765fd0ef9a28215d5164": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "a89c6daaf2ab73c1509466a003801ca1b9796a14": [
+      "refs/heads/lane/math/orbifold-odd-fixed-mode-irreducibility-01a124be"
+    ],
+    "a8a5d285fe1762425ce370df2d53d1774e9307a2": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "a986b5349f67374adc91c7fc5e6e853d30ac5749": [
+      "refs/heads/lane/math/leech-four-point-compact-lowering-01a124be"
+    ],
+    "aaab79108c451afbda5ea863588bf7d929aa9623": [
+      "refs/heads/lane/math/binary-tetrahedral-trace"
+    ],
+    "ab8eda41516d8203030d566722de1913ef44c490": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "ac22cc1ab3050fefed9cc18b14e52734672b9496": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "add741725e3b8e46f0734eadfd1faf1e242b5921": [
+      "refs/heads/lane/math/c48-ordinary-generation-01a124be"
+    ],
+    "aec0c8b40eb13fc36b7561c086a3620b855fd105": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "af639f1f6be99ca4593cf4001c2f181ceceb9958": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "af812168bfe1becf831198ebfe7c5289e7bcc8dc": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "af8402bf94abca60e562931a9aa50474d796bea1": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b0105f192fbc2cdb1f875afcbd00ee4563cb461f": [
+      "refs/heads/lane/math/leech-fixed-ising-energy-relocated-01a124be",
+      "refs/heads/lane/math/leech-joint-ising-generation-relocated-01a124be"
+    ],
+    "b09a4cca0c8b14036434d19c7b5a67370889b41c": [
+      "refs/heads/lane/math/actual-ground-pairing-01a124be-20261024"
+    ],
+    "b278b0af9fca6101058bca89058d9ddec569d2df": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b2e39e02c335851eb1a2d2ea7d5d856d925b5b35": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b40c7ea7a705637443f5ad82a175eff2e259b9cd": [
+      "refs/heads/lane/math/actual-zhu-algebra-01a124be-20261110"
+    ],
+    "b4922f2720a5c29eb09f6ed477dd19ddac77084a": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b528703da631402bd0cb23fc376dd99c3a2ce2d5": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b55f17ccb61337a63d90d598da138ed962421e17": [
+      "refs/heads/lane/math/actual-mobius-L1-01a124be-20261025"
+    ],
+    "b58c2d3abe9b210a5eceaec8d8a99c5f2200928c": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b5d27efad4b27f37f70264f85cd90dfb98bbbaf8": [
+      "refs/heads/lane/math/moonshine-cyclic-classification-1401"
+    ],
+    "b6787e2e5e2628c0ed411c7cc1cab2cd523af9d5": [
+      "refs/heads/checkpoint/voa-native-pair-reflection-01a124be-20261015"
+    ],
+    "b792435a9344f751e518c5279b035682ed4915ff": [
+      "refs/heads/lane/math/01a124be-original-jt-20261116"
+    ],
+    "b7e4ad75e9f111a57ce9e4ad5fa7ee10f73593f8": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b82063f71aba37ba38f2741d00c97dc80bc8735f": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "b92b05fe4a55d39e7d88dbf1ee96348e8e921bb0": [
+      "refs/heads/lane/math/leech-ising-vacuum-pairing-01a124be"
+    ],
+    "bb4b4e1a22bc60f63496ce6f741c051ae68d1395": [
+      "refs/heads/lane/math/c48-weight-nine-primary-01a124be"
+    ],
+    "bbd8f642ec77a943368132231aa3f4aa7f71a97e": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "bbda71d7b9e227a9891e7db76d81d80e69975255": [
+      "refs/heads/lane/math/p48q-lift-rigidity-01a124be"
+    ],
+    "bbddfab8cd0d013615aa5a4acc1b2da48e9cb81e": [
+      "refs/heads/lane/math/leech-ising-vacuum-pairing-01a124be"
+    ],
+    "bc8c72e81c2c79c4baaeff4a20309ce52ca411ef": [
+      "refs/heads/lane/math/original-source-coeval-01a124be-20261031"
+    ],
+    "bcd21c9c2b625de7221f2e0c608d27b111f572d6": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "bce7bc58dd2686deaaff93061b23ddb1f206e4a2": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "bce9761e0d5ba7053b7389e4cb09cdb54b22f1da": [
+      "refs/heads/lane/math/voa-gaussian-resummation-01a124be-20261016"
+    ],
+    "bec556f183a1e0da03b7ee8db02e1d8060f835e3": [
+      "refs/heads/lane/math/original-source-coeval-01a124be-20261031"
+    ],
+    "bf4ec3666fa7efec75fffa718bfc4f00c6369762": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c05f3fa5d51aff05f64c5a1d95f7563626271ccb": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c06c5588046a69540eb295ad8b9294695a28e34e": [
+      "refs/heads/lane/math/four-point-physical-coefficient-01a124be"
+    ],
+    "c47b283a7b5a02fad42996a6330d67fd029e5928": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c4d8810e5faac0a4be4e1e555fb50c209db31fb9": [
+      "refs/heads/lane/math/actual-parity-field-01a124be-20261024"
+    ],
+    "c4f90bb0a488a2bcb20285c39fb093c7105f6764": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c5e55b2f68c03fc4cbf7ec25b63b24052c437ab5": [
+      "refs/heads/lane/math/leech-fixed-source-ising-01a124be"
+    ],
+    "c5f99dbcd9f507c958d784d38307414193f1d0a0": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c5fed7c56cb6bff9056348b0f0b5f15699a987ba": [
+      "refs/heads/lane/math/coset-compression-delivery-01a124be-20261110"
+    ],
+    "c6d2b029ed68f5840fa01bb0c15d75d9889aeef8": [
+      "refs/heads/lane/math/orbifold-faithfulness-01a124be-current-dev"
+    ],
+    "c787d3daebd5a7423cf861afa4397129cfbc3e67": [
+      "refs/heads/lane/math/nested-q-all3-integration-01a124be-20261023"
+    ],
+    "c8506d60073ddeabb8e8e5916cb2c686bbb3f53e": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c8872c167238a63de257095628317395f53fabef": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c8bcba47cee1525143ecd58616c7390c00d7b566": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "c93c561371e7e3b4565b8f04cd259b9d8837ce32": [
+      "refs/heads/lane/math/p48q-moving-01a124be"
+    ],
+    "c9a210ffc07f15051517efdc5b9d9a6c82b38093": [
+      "refs/heads/lane/math/original-source-coeval-01a124be-20261031"
+    ],
+    "cab7a21002e67d16483bccc137f656b3cc093cab": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "cae1ebd76f9f48e72d4809398e818eb8ad051bce": [
+      "refs/heads/lane/math/scalar-normal-convergence-01a124be-20261028"
+    ],
+    "cb3a43117a8558c07dcd94730921492e3e7726c6": [
+      "refs/heads/lane/math/scalar-radial-01a124be-20261028"
+    ],
+    "cba0cb356b9ee1eeca734cff68c4e83942b242db": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "cc7739484356956720465d121102ead81c1518b3": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "ce99c2766f9a7c1d76ff9291a607775582cd72f6": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "cf724cb277e3b483c61cb5e7a52d6ed774d18d25": [
+      "refs/heads/lane/math/discriminant-theta-S-01a124be-20261103"
+    ],
+    "d2c262b231e8e04d31707a69c5a6c3bd8cd149ea": [
+      "refs/heads/lane/math/lattice-theta-character-01a124be-20261031"
+    ],
+    "d3a5b300456817bc5ebab53c872f7e125255648d": [
+      "refs/heads/lane/math/actual-zhu-algebra-01a124be-20261110"
+    ],
+    "d4847ad1f944db9007fa0d3eb4da6192ac749e45": [
+      "refs/heads/lane/math/leech-oscillator-fock-forms-relocated-01a124be"
+    ],
+    "d4d49c66df8b898ab2497f8a069e8b1f55779cd3": [
+      "refs/heads/lane/math/leech-ising-vacuum-pairing-01a124be"
+    ],
+    "d4f21f3844ff067bed5d5b99b5a39d40a39867c7": [
+      "refs/heads/lane/math/voa-string-01a124be"
+    ],
+    "d7d3daa4c552e99f59fec3b3f53e86de3f8c8988": [
+      "refs/heads/lane/math/quotient-original-api-01a124be-20261023"
+    ],
+    "d888c753953ec0ad9ba9af5f6f93c0c969e46dab": [
+      "refs/heads/lane/math/scalar-normal-convergence-01a124be-20261028"
+    ],
+    "d9b18af991315354c2c7093744457d4792d0fd41": [
+      "refs/heads/lane/math/original-source-coeval-01a124be-20261031"
+    ],
+    "da300827feb72d1a9d0886f361b6491edadb302f": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "db35fedf25cb2f72b1802de82e126b4e30e9bfa4": [
+      "refs/heads/lane/math/lattice-theta-character-01a124be-20261031"
+    ],
+    "db4ce9a88a6648163febd7cdcf9ea83606fd081a": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "dbb2d17d6d000960e661ba97dd3d95905b916671": [
+      "refs/heads/lane/math/lattice-theta-character-01a124be-20261031"
+    ],
+    "dbd65f8a5fd15b9299d6105c46e9643f8ce13045": [
+      "refs/heads/lane/math/first-source-01a124be-20261025"
+    ],
+    "dd18ebcab627fb63803f5c30b5afb85c9d571f26": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "dd6265fbfa691062e561ac93e54d7be741196cb7": [
+      "refs/heads/lane/math/cyclic-center-monodromy-01a124be"
+    ],
+    "de09aefebf688cba5fb32c133ea040b2a1c65b8b": [
+      "refs/heads/lane/math/leech-ising-vacuum-pairing-01a124be"
+    ],
+    "e127ceb95d70f8e517bd5e811ca9b6c3b0dc88cd": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "e16ab7ddb54e462a47624891732aa5de3336e916": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "e1a7791afce325160b93295967282b12340984b6": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "e61dad7190988443a26a123eb338f9c4d394e19a": [
+      "refs/heads/lane/math/all-source-finite-residue-01a124be-20261021"
+    ],
+    "e6d1b0d3fc4f474969bdf9cb4e2a7eef6507088b": [
+      "refs/heads/lane/math/01a124be-original-energy-coefficient-c"
+    ],
+    "ea7c732ea3c0e5e4360834b6d31b541beec1960a": [
+      "refs/heads/lane/math/leech-oscillator-fock-forms-01a124be",
+      "refs/heads/lane/math/leech-twisted-hermitian-adjoints-01a124be"
+    ],
+    "ec3d74fc67e428b2a3cd33dbedbf6b0aee5140c3": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "ecd194fd2e37d62b5c7a9913ae0bf883c5bee10f": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "ed9decf9d376d3431b499cb762c8f5386b5cd38a": [
+      "refs/heads/lane/math/brst-cohomology-first-three-01a124be-20261104",
+      "refs/heads/lane/math/brst-cohomology-first-three-pre-dev-01a124be-20261104"
+    ],
+    "ee57da928220f79eae30ad7fa5de9ba42670b1e1": [
+      "refs/heads/lane/math/lattice-theta-character-01a124be-20261031"
+    ],
+    "ef55e2a4c130fdef9b6fd64e14435037bdbec117": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "ef9e93d0cb7d77ab646de7ae024ebf60624dc49c": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "f058b71e8372d89e4ee08630558cb0fa4257ce49": [
+      "refs/heads/lane/math/actual-dual-completion-01a124be-20261025"
+    ],
+    "f0eea9249f7640329591db4ee94ef6204d94849a": [
+      "refs/heads/lane/math/moonshine-cubic-coinvariant-gate-dec07"
+    ],
+    "f10640e78b5693124820eb19c29553d65c7589e5": [
+      "refs/heads/lane/math/c48-ordinary-generation-01a124be"
+    ],
+    "f2b1e02819e1df74929e6d35247e64f932aa7fae": [
+      "refs/heads/lane/math/lattice-theta-trace-split-01a124be-20261031"
+    ],
+    "f2fdbc75d9133694ca00fde69e7e8fbcfa2ef6c8": [
+      "refs/heads/lane/math/c48-weight-twelve-design-sharpness-01a124be"
+    ],
+    "f31b7acba96f28d5af2bef6d09b4108d182224b7": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "f34ff983bc7d31bd82daf40a73e9333efd2f5623": [
+      "refs/heads/lane/math/01a124be-uniform-logdet"
+    ],
+    "f375880a385f0fdec52cb7e8c7c044a83756ee47": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "f48c8b8a3c5b8fd9e9436b2131572feb1d1a27d0": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "f757397cc098baa778313234f0aead743e24c0fb": [
+      "refs/heads/lane/math/orbifold-odd-fixed-mode-irreducibility-01a124be"
+    ],
+    "f8241088eff0070494e35863d1b6c6b3d22973c5": [
+      "refs/heads/lane/math/scalar-normal-convergence-01a124be-20261028"
+    ],
+    "fb42256db69725f193a6f246a55e46efb9a2e972": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "fb7c5191802df47e3ad88ae7aa4de05a79c01940": [
+      "refs/heads/lane/math/brst-cohomology-first-three-01a124be-20261104"
+    ],
+    "fce7ed1dae38172749b7235a5a66c1b7c8f25511": [
+      "refs/heads/lane/math/scalar-radial-01a124be-20261028"
+    ],
+    "fd9893eb7b97653d4a492fa70efdebfc24a83f29": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "ff0f2bfdf5b7357c8f9eac7aa54945817a378520": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ],
+    "ffaa12f6a9d753f87842c1b31f1cd25801bbbf78": [
+      "refs/heads/lane/math/p48q-third-pairing-01a124be"
+    ],
+    "ffafdbb4cc1052c944e97e9ceb6d934d76ef60e0": [
+      "refs/heads/lane/math/leech-mixed-a-iterate-inversion-germ-01a124be"
+    ]
+  },
+  "owner": "01a124be",
+  "p48q_process": "Original search interrupted. The included certificate was produced by the successful focused computation.",
+  "purpose": "Preserve stopped research and exact commit history for recovery",
+  "refs": {
+    "refs/heads/archive/01a124be/20261213-history-01": "6178a515bf00961eb9a547fddccde09e1453306a",
+    "refs/heads/archive/01a124be/20261213-history-02": "8445e0cdae9c679b408f074bbad674894658189f",
+    "refs/heads/archive/01a124be/20261213-history-03": "cdfd91185b52ccf60a6f3d414e0f31ce0b6623c6",
+    "refs/heads/archive/01a124be/20261213-history-04": "f2f04f618d7ba05321ccbe6fd72b19bc0d1205e1",
+    "refs/heads/archive/01a124be/20261213-history-05": "356290e591318d385d6425dbe26185705bd380ac",
+    "refs/heads/archive/01a124be/20261213-history-06": "7068afa91fc92282aec9a97c6d95d861835b757b"
+  },
+  "stash_source_scope": "VertexAlgebra paths within the three identified mixed stashes. Their original stash objects remain local.",
+  "stash_sources": [
+    "16e531ccde0da3967df6d86c42d9fbaa1f0ad441",
+    "4701a5c717bf608d8b01026b70529060631098d8",
+    "5c2c0d5c02878520b06648fddb8e04010032ceb1"
+  ]
+}
