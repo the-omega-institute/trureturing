@@ -98,4 +98,72 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+local notation "B₀" => (Real.sqrt 2 * (1 - Real.exp (-2) / 2))
+
+def improvedArena : Arena where
+  signature := signature
+  Law V := ∀ (a m : ℝ), 0 < a → 0 ≤ m →
+    ∃ (hS : MemLp (cornerKernel a m m) 2 ((volume : Measure ℝ).prod volume))
+      (hB : MemLp (carlemanKernel a m) 2 ((volume : Measure ℝ).prod volume))
+      (hST : IsTraceClass (integralKernelOp volume (cornerKernel a m m) hS))
+      (hDT : IsTraceClass (integralKernelOp volume (cornerKernel a m m) hS -
+        Complex.I • integralKernelOp volume (carlemanKernel a m) hB)),
+      traceNorm (integralKernelOp volume (cornerKernel a m m) hS -
+          Complex.I • integralKernelOp volume (carlemanKernel a m) hB) hDT ≤ B₀ ∧
+        |traceNorm (integralKernelOp volume (cornerKernel a m m) hS) hST -
+          V.readout () a m| ≤ B₀ ∧ B₀ < Real.sqrt 2
+
+private theorem improved_rejected_fails : ¬ improvedArena.Law rejected := by
+  intro h
+  obtain ⟨hS, _, hST, _, _, hbad, hlt⟩ := h 1 0 zero_lt_one le_rfl
+  change |traceNorm (integralKernelOp volume (cornerKernel 1 0 0) hS) hST - (-3)| ≤
+    B₀ at hbad
+  have hn := traceNorm_nonneg _ hST
+  have hs : Real.sqrt 2 ≤ 2 := Real.sqrt_le_iff.mpr (by norm_num)
+  linarith only [hn, (le_abs_self _).trans hbad, hlt, hs]
+
+def improvedEvidence : Registration improvedArena
+    (type_of% cauchy_corner_square_comparison_improved) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨cauchy_corner_square_comparison_improved, rejected, improved_rejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    improvedArena.Law actual rejected improved_rejected_fails
+  dependence := actual_dependence
+
+def improvedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    cauchy_corner_square_comparison_improved (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.Fourier.CauchyCornerSquareComparison.cauchy_corner_square_comparison_improved.audit
+  realizationName := `Reg.D5.S3.Analytic.Fourier.CauchyCornerSquareComparison.improvedEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨improvedArena⟩
+  objectArena := .source ⟨improvedArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source improvedArena ⟨improvedEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ a m => 1 / 2 * Real.log (1 + 2 * m / a))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.Fourier.CauchyCornerSquareComparison
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "body", "arg", "body", "arg",
+        "body", "arg", "body", "arg", "fn", "arg", "fn", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg", "arg", "arg", "fn", "arg", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.Fourier.CauchyCornerSquareComparison
