@@ -40,8 +40,8 @@ internal sealed class ExponentialWindowComparisonDocument : IScribeDocumentDefin
                 DeclarationHandle.Create(Prefix + "causalDensity_convolution"),
                 H("The causal exponential densities have an explicit convolution"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The existing half-line calculation integrates the joint density over the interval between the endpoints. The scale-mixture proof uses this same convolution in inverse-width coordinates."))),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Fourier/levy2022exponential")),
+                Blocks(Paragraph(Text("The two-rate case of Levy’s formula gives the half-line convolution. The Lean proof integrates between the two endpoints and retains the exact value zero at the origin. The scale identity uses inverse-width rates."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("operator-action"),

@@ -4,19 +4,17 @@
 
 Scale mixture for the equal-cell Cauchy field
 
-**Theorem 1.1 (A wider causal density is a weighted mixture).**
+**Theorem 1.1 (The signed scale identity holds at all positive widths).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.density_scale_mixture`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.density_scale_mixture` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
-The two-rate convolution from the existing Fourier owner gives the delayed component. The equal-width case has unit atom weight.
+Appendix H gives the mixture for increasing widths. Commuting the convolution and solving the identity gives the reversed ordering. Equal widths give an atom weight of one. The two-rate Fourier owner supplies the scalar convolution.
 
 **Theorem 1.2 (Positive exponential widths define probability measures).**
 
@@ -66,27 +64,23 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.modulatedP
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.modulatedPhaseSample_exponential_integrable` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
-The geometric bound controls the one-sided alias series and the compressed projection integral gives the other part. Circle representatives transport the bound to all phases.
+In the Appendix H argument, the geometric bound controls the one-sided alias series and the compressed projection integral gives the other part. Circle representatives transport the bound to all phases.
 
-**Theorem 1.6 (The physical circle field satisfies the scale mixture).**
+**Theorem 1.6 (The physical circle field satisfies the signed scale identity at positive widths).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.equalCellCircleField_scale_mixture`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.equalCellCircleField_scale_mixture` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
-The causal density identity transfers to both the alias sum and the continuous compression. The atom and modulated delay integral give the exact field.
+In the Appendix H argument, the causal density identity transfers to both the alias sum and the continuous compression. The atom and modulated delay integral give the exact field for either ordering. Increasing widths give the convex mixture used to compare the profiles.
 
 **Theorem 1.7 (The equal-cell Cauchy mean is antitone for positive widths).**
 

@@ -34,11 +34,11 @@ Lean statement: `D5/S3/Analytic/Fourier/ExponentialWindowComparison.causalDensit
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/ExponentialWindowComparison.causalDensity_convolution` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Edmond Levy (2022). *On the density for sums of independent exponential, Erlang and gamma variates*. DOI: [10.1007/s00362-021-01256-x](https://doi.org/10.1007/s00362-021-01256-x). URL: <https://link.springer.com/article/10.1007/s00362-021-01256-x>.
 
 *Commentary.*
 
-The existing half-line calculation integrates the joint density over the interval between the endpoints. The scale-mixture proof uses this same convolution in inverse-width coordinates.
+The two-rate case of Levy’s formula gives the half-line convolution. The Lean proof integrates between the two endpoints and retains the exact value zero at the origin. The scale identity uses inverse-width rates.
 
 **Theorem 1.4 (Cauchy integral on the unit window).**
 

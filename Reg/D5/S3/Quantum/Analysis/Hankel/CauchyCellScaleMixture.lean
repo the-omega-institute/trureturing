@@ -29,13 +29,13 @@ namespace DensityWeight
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {a b : ℝ}, 0 < a → a ≤ b → ∀ x : ℝ,
+  Law R := ∀ {a b : ℝ}, 0 < a → 0 < b → ∀ x : ℝ,
     density b x = (R.readout () () a / b) * density a x +
       (1 - a / b) * (∫ t, density b t * density a (x - t))
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro hlaw
-  have h := hlaw (a := 1) (b := 1) one_pos le_rfl 1
+  have h := hlaw (a := 1) (b := 1) one_pos one_pos 1
   change density 1 1 = ((0 : ℝ) / 1) * density 1 1 +
     (1 - 1 / 1) * (∫ t, density 1 t * density 1 (1 - t)) at h
   have hzero : density 1 1 = 0 := by simpa using h
@@ -93,14 +93,14 @@ namespace FieldWeight
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {a b : ℝ}, 0 < a → a ≤ b → ∀ θ : PhaseCircle,
+  Law R := ∀ {a b : ℝ}, 0 < a → 0 < b → ∀ θ : PhaseCircle,
     equalCellCircleField b θ = (R.readout () () a / b) • equalCellCircleField a θ +
       (1 - a / b) • (∫ t, modulatedPhaseSample a (t, θ) ∂exponentialMeasure b)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro hlaw
   let θ : PhaseCircle := (0 : ℝ)
-  have h := hlaw (a := 1) (b := 1) one_pos le_rfl θ
+  have h := hlaw (a := 1) (b := 1) one_pos one_pos θ
   change equalCellCircleField 1 θ = ((0 : ℝ) / 1) • equalCellCircleField 1 θ +
     (1 - 1 / 1) • (∫ t, modulatedPhaseSample 1 (t, θ) ∂exponentialMeasure 1) at h
   have hzero : equalCellCircleField 1 θ = 0 := by simpa using h

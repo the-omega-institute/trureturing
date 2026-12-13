@@ -20,7 +20,7 @@ noncomputable section
 
 /-- A wider one-sided exponential density is a mixture of the narrower density
 and its convolution with the wider one. -/
-theorem density_scale_mixture {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (x : ℝ) :
+private theorem density_scale_mixture_ordered {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (x : ℝ) :
     density b x = (a / b) * density a x +
       (1 - a / b) * (∫ t, density b t * density a (x - t)) := by
   rcases hab.eq_or_lt with rfl | hab
@@ -54,6 +54,23 @@ theorem density_scale_mixture {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (x : ℝ)
   rw [hproduct]
   simp only [mul_sub, ← mul_assoc a, mul_inv_cancel₀ ha.ne', one_mul, div_eq_mul_inv]
   ring
+
+/-- The signed scale identity holds at every real time for either ordering
+of two positive widths. It is a convex mixture when a ≤ b. -/
+theorem density_scale_mixture {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : ℝ) :
+    density b x = (a / b) * density a x +
+      (1 - a / b) * (∫ t, density b t * density a (x - t)) := by
+  by_cases hab : a ≤ b
+  · exact density_scale_mixture_ordered ha hab x
+  have hs := density_scale_mixture_ordered hb (le_of_not_ge hab) x
+  have hswap :
+      (∫ t, density a t * density b (x - t)) = ∫ t, density b t * density a (x - t) := by
+    rw [← integral_sub_left_eq_self (fun t => density a t * density b (x-t)) volume x]
+    simp [mul_comm]
+  rw [hswap] at hs
+  field_simp [ha.ne'] at hs
+  field_simp [hb.ne']
+  linear_combination -hs
 
 /-- The distribution of positive modulation times at cell width `b`. -/
 noncomputable def exponentialMeasure (b : ℝ) : Measure ℝ :=
@@ -304,13 +321,12 @@ private theorem cauchyField_convolution {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (�
     simp only [hF]
     rw [integral_sub (Integrable.fun_smul phasePeriod hiA) hiB, integral_smul]
 
-private theorem equalCellOscillation_scale_mixture_of_density {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+private theorem equalCellOscillation_scale_mixture_of_density {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hscale : ∀ x, density b x = (a / b) * density a x +
       (1 - a / b) * cauchyDensityConvolution a b x) (θ : ℝ) :
     equalCellOscillation b θ =
       (a / b) • equalCellOscillation a θ +
       (1 - a / b) • (∫ t, modulation t (equalCellOscillation a (θ - t)) ∂exponentialMeasure b) := by
-  have hb := ha.trans_le hab
   rcases eq_or_ne a b with rfl | hab
   · simp [hb.ne']
   let α := a / b
@@ -366,7 +382,7 @@ theorem modulatedPhaseSample_exponential_integrable {a b : ℝ} (ha : 0 < a) (hb
 
 /-- At positive widths the broader signed phase field is the exact dilation
 mixture of the narrower field and its exponential time average. -/
-theorem equalCellCircleField_scale_mixture {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+theorem equalCellCircleField_scale_mixture {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (θ : PhaseCircle) :
     equalCellCircleField b θ = (a / b) • equalCellCircleField a θ +
       (1 - a / b) • (∫ t, modulatedPhaseSample a (t, θ) ∂exponentialMeasure b) := by
@@ -378,8 +394,8 @@ theorem equalCellCircleField_scale_mixture {a b : ℝ} (ha : 0 < a) (hab : a ≤
     change modulation t (equalCellCircleField a ((φ : PhaseCircle) - (t : PhaseCircle))) = _
     rw [← QuotientAddGroup.mk_sub, equalCellCircleField_coe]
   simp_rw [h]
-  exact equalCellOscillation_scale_mixture_of_density ha hab
-    (fun x => density_scale_mixture ha hab x) φ
+  exact equalCellOscillation_scale_mixture_of_density ha hb
+    (density_scale_mixture ha hb) φ
 
 theorem profile_antitoneOn : AntitoneOn profile (Ioi (0 : ℝ)) := by
   intro a ha b hb hab
@@ -396,7 +412,7 @@ theorem profile_antitoneOn : AntitoneOn profile (Ioi (0 : ℝ)) := by
   have hf : Integrable f ν := (equalCellCircleField_integrable hpa).norm
   have hnorm (θ : PhaseCircle) :
       ‖equalCellCircleField b θ‖ ≤ (a / b) * f θ + (1 - a / b) * g θ := by
-    rw [equalCellCircleField_scale_mixture hpa hab θ]
+    rw [equalCellCircleField_scale_mixture hpa hpb θ]
     have h := norm_add_le
       ((a / b) • equalCellCircleField a θ)
       ((1 - a / b) • (∫ t, modulatedPhaseSample a (t, θ) ∂μ))
