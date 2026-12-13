@@ -1,0 +1,61 @@
+#!/bin/sh
+if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+    case "${3:-}" in
+        build) target=${4:-} ;;
+        --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+        *) target='' ;;
+    esac
+    case "$target" in
+        @*/+*:olean)
+            printf 'ROW20_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+            printf 'ROW20_BATCH start=%s count=%s first=%s last=%s\n' "$(date -u +%s)" "$#" "$target" "$(printf '%s\n' "$@" | tail -1)" >&2
+            if [ "$target" = '@trureturing/+D5.S3.CompletionDynamics.DynamicReal.CompletionThreadNonreconstruction:olean' ] && [ "$3" = build ]; then
+                python3 -B - "$@" <<'SPLIT_ROW20'
+"""Record ordered partitions of the second original 512-target Lake invocation."""
+import json, os, re, signal, subprocess, sys, time
+from pathlib import Path
+
+args=sys.argv[1:4]
+targets=sys.argv[4:]
+assert args==["-d","tools/lean-inspector-reg","build"] and len(targets)==len(set(targets))==512
+assert targets[-1]=="@trureturing/+D5.S3.Quantum.QuantumChannels.FockAttenuator.BalancedAttainment:olean"
+assert all(re.fullmatch(r"@[a-zA-Z0-9_-]+/\+.+:olean",t) for t in targets)
+def emit(**data):
+    print("ROW20_BATCH slice="+json.dumps(data),file=sys.stderr,flush=True)
+for first in range(0,len(targets),32):
+    group=targets[first:first+32]
+    start=time.monotonic()
+    emit(offset=first,n=len(group),first=group[0],last=group[-1])
+    child=subprocess.Popen([os.environ["ROW20_ORIGINAL_LAKE"],"--log-level=error",*args,*group],stdin=subprocess.DEVNULL)
+    def expired(sig,frame):
+        raise TimeoutError
+    signal.signal(signal.SIGALRM,expired)
+    signal.alarm(1800)
+    try:
+        status=child.wait()
+    except TimeoutError:
+        names=[]
+        for proc in Path("/proc").glob("[0-9]*/cmdline"):
+            try:argv=proc.read_bytes().split(b"\0")
+            except OSError:continue
+            if argv and argv[0].split(b"/")[-1]==b"lean":
+                names.extend(os.fsdecode(v) for v in argv if v.endswith(b".lean"))
+        emit(offset=first,timeout=1800,compiling=names)
+        child.terminate()
+        child.wait()
+        sys.exit(89)
+    finally:
+        signal.alarm(0)
+    emit(offset=first,status=status,elapsed=round(time.monotonic()-start,2))
+    if status:sys.exit(status)
+SPLIT_ROW20
+            else
+                "$ROW20_ORIGINAL_LAKE" --log-level=error "$@"
+            fi
+            status=$?
+            printf 'ROW20_BATCH end=%s status=%s first=%s\n' "$(date -u +%s)" "$status" "$target" >&2
+            exit "$status"
+            ;;
+    esac
+fi
+exec "$ROW20_ORIGINAL_LAKE" "$@"

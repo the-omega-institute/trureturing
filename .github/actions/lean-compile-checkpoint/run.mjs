@@ -67,7 +67,7 @@ for (const a of previous) {
   rmSync(dir, {recursive: true});
 }
 const probe = env.LEAN_LAYER_INTERRUPT_PROBE === 'true' && previous.length === 0;
-let seconds = 900;
+let seconds = 12600;
 for (let round = 1; ; ++round) {
   const out = join(tmp, 'round-' + round);
   progress('mark', out);
@@ -80,7 +80,7 @@ for (let round = 1; ; ++round) {
   progress('save', out);
   const manifest = join(out, 'manifest.json');
   if (!existsSync(manifest)) {
-    seconds = Math.min(21600, seconds * 2);
+    throw new Error("No completed module in the diagnostic window");
     continue;
   }
   const payload = join(out, 'outputs.tar.gz');

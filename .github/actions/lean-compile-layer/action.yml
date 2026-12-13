@@ -78,7 +78,7 @@ runs:
       shell: bash
       run: lake -d Reg env true
     - if: inputs.stage != 'common'
-      uses: ./.github/actions/lean-recover-layer
+      uses: ./reg-interface-workflow/.github/actions/lean-recover-layer
       with:
         stage: common
     - if: inputs.stage != 'common'
@@ -97,7 +97,7 @@ runs:
         test -x "$original"
         bin="$RUNNER_TEMP/row20-lake"
         mkdir -p "$bin"
-        install -m 755 .github/actions/lean-compile-layer/row20-lake "$bin/lake"
+        install -m 755 reg-interface-workflow/.github/actions/lean-compile-layer/row20-timed-lake "$bin/lake"
         printf 'ROW20_ORIGINAL_LAKE=%s\n' "$original" >> "$GITHUB_ENV"
         printf '%s\n' "$bin" >> "$GITHUB_PATH"
     - name: Download the authenticated row 20 shared compiler layer
@@ -137,8 +137,14 @@ runs:
         rm "$directory/common.tar.gz"
         python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$directory"
         echo "ROW20_ORIGINAL_COMMON source=$issuer controller=$candidate run=48105691345 artifact=16373226918"
+    - name: Verify the source and resume the original compiler checkpoints
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        STAGE: '3'
+      run: python3 -B reg-interface-workflow/.github/actions/lean-compile-layer/restore-previous-workers.py
     - name: Compile the assigned targets and persist finished outputs
-      uses: ./.github/actions/lean-compile-checkpoint
+      uses: ./reg-interface-workflow/.github/actions/lean-compile-checkpoint
       env:
         GH_TOKEN: ${{ github.token }}
         STAGE: ${{ inputs.stage }}
