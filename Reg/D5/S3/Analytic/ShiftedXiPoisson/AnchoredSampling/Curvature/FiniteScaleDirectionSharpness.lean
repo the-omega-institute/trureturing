@@ -41,12 +41,15 @@ private noncomputable def arena : Arena where
 private noncomputable def negativeDirectionSquare : Realization signature :=
   realize signature (fun _ _ input =>
     let d := input.2.2.2.2
-    -((d.1+d.2)^2)) (fun e => nomatch e)
+    Neg.neg ((d.1+d.2)^2)) (fun e => nomatch e)
 
 private theorem negative_direction_square_rejected : ¬ arena.Law negativeDirectionSquare := by
   intro law
   obtain ⟨rho,_,hRoot,_,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1
   obtain ⟨hP,z,hz,hMin,C,hC,eta,hEta,h⟩ := law hRoot
+  let A := (30*rho^2-33*rho+36)/(1-rho)
+  let D := rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2)
+  let P := sInf (centeredProfile A (leadingGap rho 1) D 0 '' Ioi 0)
   let ε := min (eta/2) (min (1/2) (min (1/(2*(P+1))) (1/(2*(C+1)))))
   have he : 0 < ε := lt_min (half_pos hEta) (lt_min (by norm_num)
     (lt_min (by positivity) (by positivity)))
@@ -86,9 +89,6 @@ private theorem negative_direction_square_rejected : ¬ arena.Law negativeDirect
     (csInf_le hBound ⟨p0,hp0,rfl⟩).trans_eq hF0
   obtain ⟨d,_,_,hSample,hDirection⟩ := h ε ⟨he,heEta⟩
   let t := ε^3
-  let A := (30*rho^2-33*rho+36)/(1-rho)
-  let D := rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2)
-  let P := sInf (centeredProfile A (leadingGap rho 1) D 0 '' Ioi 0)
   change t+(-((d.1+d.2)^2)-sInf (f '' cappedUnitDirections))/(t^2*P) ≤ C*ε^2 at hSample
   change (d.1+d.2)^2/(t^2*P) = 2*ε^2/P at hDirection
   have hDen : 0 < t^2*P := by dsimp [t]; positivity
@@ -98,10 +98,11 @@ private theorem negative_direction_square_rejected : ¬ arena.Law negativeDirect
     field_simp [show P ≠ 0 from hP.ne']
     <;> ring
   have hScale : t^2 ≤ 1 := by
-    have hE := pow_le_pow_left₀ he.le heOne 6
-    simpa [t,pow_mul] using hE
-  have heSq : ε^2 ≤ 1/4 := by
-    simpa using pow_le_pow_left₀ he.le heHalf 2
+    have ht : 0 ≤ t := pow_nonneg he.le 3
+    have htOne : t ≤ 1 := by
+      simpa only [one_pow] using pow_le_pow_left₀ he.le heOne 3
+    simpa only [one_pow] using pow_le_pow_left₀ ht htOne 2
+  have heSq : ε^2 ≤ 1/4 := (pow_le_pow_left₀ he.le heHalf 2).trans_eq (by norm_num)
   have hdSmall : (d.1+d.2)^2 ≤ 1/2 := by
     rw [hSquare]
     nlinarith only [heSq,mul_le_of_le_one_right (show 0 ≤ 2*ε^2 by positivity) hScale]

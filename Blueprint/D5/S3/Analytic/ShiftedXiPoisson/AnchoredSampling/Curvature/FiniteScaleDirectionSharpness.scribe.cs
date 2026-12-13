@@ -24,9 +24,10 @@ internal sealed class FiniteScaleDirectionSharpnessDocument : IScribeDocumentDef
                         + "Let z be a positive minimizer of F₀(y)=(A+D)y²+b/y³ and set P=F₀(z)>0. "
                         + "For sufficiently small ε>0 use t=ε³ and the depths (1−2t z,1). "
                         + "There is a Euclidean unit direction d with normalized squared error "
-                        + "(d₁+d₂)²/(t²P)=2ε²/P. If Q is the Hessian infimum at these cap and "
-                        + "weights and H is the Hessian at the selected sample, then "
-                        + "0<Δ=t+(H−Q)/(t²P)≤Cε² for a common finite C.")),
+                        + "(d₁+d₂)²/(t²P)=2ε²/P. Let H be the directional Hessian of the "
+                        + "cap-normalized cost at the selected sample. Let Q be its infimum over "
+                        + "all depth pairs 0<u<v≤1 and all Euclidean unit directions at the same "
+                        + "cap and weights. Then 0<Δ=t+(H−Q)/(t²P)≤Cε² for a common finite C.")),
                     Paragraph(Text(
                         "Mix the anti-diagonal and mean unit directions with coefficients "
                         + "√(1−a²) and ±a, where a=tε, and choose the sign with smaller Hessian. "

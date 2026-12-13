@@ -114,8 +114,8 @@ private theorem mean_direction_bound {rho z : ℝ} (hRho : rho ∈ Ioo 0 1) (hz 
         _ = (t*z)^3 * lineHessian (normalizeCost 0 0 1 rho) x v := by ring
         _ ≤ _ := hUpper.trans_eq (by ring)
     calc
-      _ ≤ t^5*((2*C)/(t*z)^2) := mul_le_mul_of_nonneg_left hOuter (by positivity)
-      _ = _ := by field_simp [ht.1.ne', hz.ne']; ring
+      _ ≤ t^5*((2*C)/(t*z)^2) := mul_le_mul_of_nonneg_left hOuter (pow_nonneg ht.1.le 5)
+      _ = _ := by field_simp [ht.1.ne', hz.ne'] <;> ring
   have htCube : t^3 ≤ 1 := by simpa using pow_le_pow_left₀ ht.1.le htOne 3
   rw [hessian_add_weights (show rho ∈ Ioc 0 1 from ⟨hRho.1,hRho.2.le⟩)
     (show (x,v) ∈ cappedUnitDirections from ⟨hx,hv⟩),zero_mul,add_zero]
@@ -274,8 +274,9 @@ theorem finite_scale_direction_exponent_witness :
     linarith only [hV,hQ,neg_le_abs B]
   let a := t*ε
   have ha : a^2 ≤ 1 := by
-    have ha0 : 0 ≤ a := by positivity
-    have ha1 : a ≤ 1 := mul_le_one₀ (htε.trans hεOne) hε.1.le hεOne
+    have ha0 : 0 ≤ a := mul_nonneg ht.le hε.1.le
+    have ha1 : a ≤ 1 :=
+      (mul_le_of_le_one_right ht.le hεOne).trans (htε.trans hεOne)
     simpa using pow_le_pow_left₀ ha0 ha1 2
   obtain ⟨d,hd,hdSum,hdUpper⟩ := choose_direction (w := t^5) hCap ha hx
   change lineHessian (normalizeCost 1 0 (t^5) rho) x d ≤
