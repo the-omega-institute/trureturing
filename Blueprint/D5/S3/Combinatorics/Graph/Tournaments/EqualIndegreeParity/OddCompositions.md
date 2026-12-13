@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Tournaments/EqualIndegreeParity/OddCo
 
 *Commentary.*
 
-For positive m, any finite family containing every boundary set of an odd composition of m has size at least F(m). The recurrence splits on whether the first part is one. The increasing boundaries recover the parts by consecutive differences.
+For every natural m, any finite family containing every boundary set of an odd composition of m has size at least F(m). At m = 0 the lower bound is zero. For positive totals, the recurrence splits on whether the first part is one. The increasing boundaries recover the parts by consecutive differences.
 
 ## References
 
