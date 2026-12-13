@@ -16,15 +16,15 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteS
 
 private abbrev Sample := ℝ × ℝ × ℝ × ((ℝ × ℝ) × (ℝ × ℝ))
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Sample) (fun _ => ℝ)
 
-private noncomputable def actual : Realization signature :=
+noncomputable def actual : Realization signature :=
   realize signature (fun _ _ input =>
     let (c,t,s,p) := input
     lineHessian (normalizeCost 1 (t^5*s) (t^5*(1-s)) c) p.1 p.2) (fun e => nomatch e)
 
-private noncomputable def zeroReadout : Realization signature :=
+noncomputable def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private noncomputable def arena : Arena where
@@ -84,7 +84,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
     div_neg_of_neg_of_pos (by linarith only [hBase]) (mul_pos (pow_pos ht 2) hProfile)
   linarith only [hNegative,(abs_le.mp hBound).1,hCtl']
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro i
   cases i
   by_contra hn

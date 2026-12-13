@@ -41,6 +41,7 @@ internal sealed class FiniteScaleWeakGapInfimumDocument : IScribeDocumentDefinit
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleWeightedComparison")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FixedCapAnchorRadial")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "ProfileHalfGap"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "ProfileHalfGap")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleWeakGapLocalization"))
         ]));
 }
