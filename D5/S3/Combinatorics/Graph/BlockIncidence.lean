@@ -1744,6 +1744,80 @@ theorem blockSide_subset_vertexSide {j : D.Index}
   · exact Reachable.rfl
   · exact hs ((Set.ext_iff.mp (BridgeSplit.ofBridge_compl_eq D.isTree.connected ej bj) _).mpr hr)
 
+/-- A branch at one vertex of a block lies on the block side of the edge
+at any other vertex, excluding the other vertex itself. -/
+theorem vertexSide_subset_blockSide_diff {y : V}
+    (hxi : x ∈ D.bag i) (hyi : y ∈ D.bag i) (hxy : x ≠ y) :
+    D.vertexSide y i ⊆ D.blockSide x i \ {x} := by
+  let T := incidenceGraph D.bag
+  have ex : T.Adj (.inr i) (.inl x) := hxi
+  have ey : T.Adj (.inr i) (.inl y) := hyi
+  have bx := isAcyclic_iff_forall_adj_isBridge.mp D.isTree.isAcyclic ex
+  have by' := isAcyclic_iff_forall_adj_isBridge.mp D.isTree.isAcyclic ey
+  have hs := BridgeSplit.ofBridge_compl_subset_side D.isTree.connected ex bx ey by'
+    (fun h => hxy (Sum.inl.inj h.symm))
+  intro v hv
+  have hv' : Sum.inl v ∈ (BridgeSplit.ofBridge ey by').sideᶜ := by
+    rw [BridgeSplit.ofBridge_compl_eq D.isTree.connected ey by']
+    change (T.deleteEdges {s(Sum.inr i, Sum.inl y)}).Reachable (.inl y) (.inl v)
+    rw [Sym2.eq_swap]
+    exact hv
+  have hv'' := hs hv'
+  change (T.deleteEdges {s(Sum.inr i, Sum.inl x)}).Reachable (.inr i) (.inl v) at hv''
+  refine ⟨Set.mem_insert_of_mem _ ?_, fun he => ?_⟩
+  · rw [Sym2.eq_swap] at hv''
+    exact hv''
+  · obtain rfl := Set.mem_singleton_iff.mp he
+    exact (BridgeSplit.ofBridge ex bx).target hv''
+
+/-- The block side of an incidence edge is the central bag together with
+the branches at its other cut vertices. -/
+theorem blockSide_eq_bag_union_vertexSides [Finite V]
+    (hG : G.Connected) (hx : InTwoBags D.bag x) (hxi : x ∈ D.bag i) :
+    D.blockSide x i = D.bag i ∪
+      {v | ∃ y ∈ D.bag i, InTwoBags D.bag y ∧ y ≠ x ∧ v ∈ D.vertexSide y i} := by
+  let T := incidenceGraph D.bag
+  let p := D.edgeSeparation hG hxi ((D.cut_iff x).mpr hx)
+  have branches {z : V ⊕ D.Index} (hz : T.Reachable (.inr i) z) :
+      z = .inr i ∨ ∃ y ∈ D.bag i, (D.deleteIncidenceEdge y i).Reachable (.inl y) z := by
+    have hw := (reachable_iff_reflTransGen _ _).mp hz
+    clear hz
+    induction hw with
+    | refl => exact Or.inl rfl
+    | @tail a b _ hab ih =>
+      rcases ih with rfl | ⟨y, hy, hr⟩
+      · rcases b with v | j
+        · exact Or.inr ⟨v, hab, Reachable.rfl⟩
+        · exact hab.elim
+      · by_cases he : s(a, b) = s(Sum.inl y, Sum.inr i)
+        · rcases Sym2.eq_iff.mp he with ⟨_, hb⟩ | ⟨ha, _⟩
+          · exact Or.inl hb
+          · have hiy : T.Adj (.inl y) (.inr i) := hy
+            have hb := isAcyclic_iff_forall_adj_isBridge.mp D.isTree.isAcyclic hiy
+            rw [ha] at hr
+            exact ((isBridge_iff.mp hb) hr).elim
+        · exact Or.inr ⟨y, hy, hr.trans (deleteEdges_adj.mpr ⟨hab, he⟩).reachable⟩
+  refine Set.Subset.antisymm ?_ ?_
+  · intro v hv
+    by_cases hvi : v ∈ D.bag i
+    · exact Or.inl hvi
+    obtain ⟨y, hy, hr⟩ := (branches (D.isTree.connected (.inr i) (.inl v))).resolve_left
+      Sum.inl_ne_inr
+    have hyx : y ≠ x := by
+      intro he
+      subst y
+      have he := p.overlap ▸ (show v ∈ D.vertexSide x i ∩ D.blockSide x i from ⟨hr, hv⟩)
+      exact hvi (Set.mem_singleton_iff.mp he ▸ hxi)
+    have hyv : y ≠ v := fun he => hvi (he ▸ hy)
+    obtain ⟨z, hz⟩ := hr.nonempty_neighborSet_left (fun he => hyv (Sum.inl.inj he))
+    have hd := deleteEdges_adj.mp hz
+    rcases z with w | j
+    · exact hd.1.elim
+    · exact Or.inr ⟨y, hy, ⟨i, j, fun h => hd.2 (by simp [h]), hy, hd.1⟩, hyx, hr⟩
+  · rintro v (hv | ⟨y, hy, _, hyx, hv⟩)
+    · exact p.block_bag_subset Reachable.rfl hv
+    · exact (D.vertexSide_subset_blockSide_diff hxi hy hyx.symm hv).1
+
 /-- Two branches at the same cut can be removed in order. The retained
 graph is induced on the intersection of the two retained sides, and
 the two gluing roots have the same image at the specified cut. -/
