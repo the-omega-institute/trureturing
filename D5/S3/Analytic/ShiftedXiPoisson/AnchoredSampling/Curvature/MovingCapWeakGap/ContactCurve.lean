@@ -22,7 +22,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 open JointDirectionReduction ContactProfile
 
-open private reduced_moving_exact movingJointDirection moving_joint_profile_zero moving_joint_profile_smooth from
+open private reduced_moving_exact movingJointDirection from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
 noncomputable section
@@ -33,7 +33,7 @@ private def depthGradient (F : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ × �
 private def leadingProfile (A b D w : ℝ) (x : ℝ × ℝ) : ℝ :=
   A*x.1^2 + b/x.1^3 + D*(x.2-w)^2
 
-private def diagonalMap (a d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
+def diagonalMap (a d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   (a • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (d • ContinuousLinearMap.snd ℝ ℝ ℝ)
 
 private theorem leading_gradient (A b D w : ℝ) {x : ℝ × ℝ} (hx : x.1 ≠ 0) :
@@ -125,16 +125,16 @@ private theorem diagonalMap_invertible {a d : ℝ} (ha : a ≠ 0) (hd : d ≠ 0)
       fun_prop }
   exact ⟨e,rfl⟩
 
-private def movingGradient (rho : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ :=
+def movingGradient (rho : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ :=
   depthGradient (fun x => movingJointProfile rho (p.1.1,p.1.2,x)) p.2
 
-private theorem moving_gradient_smooth {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
+theorem moving_gradient_smooth {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     ContDiffAt ℝ 2 (movingGradient rho) ((0,w),(r,q)) := by
   let p₀ : (ℝ × ℝ) × (ℝ × ℝ) := ((0,w),(r,q))
   let lift (v : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ :=
     (v.1.1.1,v.1.1.2,v.2)
   have hLift : ContDiffAt ℝ 3 lift (p₀,p₀.2) := by unfold lift; fun_prop
-  have hF := moving_joint_profile_smooth (w := w) (q := q) hrho hr
+  have hF := (moving_joint_profile_smooth (w := w) (q := q) hrho hr).1
   have hF' : ContDiffAt ℝ 3
       (Function.uncurry (fun (p : (ℝ × ℝ) × (ℝ × ℝ)) x => movingJointProfile rho (p.1.1,p.1.2,x)))
       (p₀,p₀.2) :=
@@ -142,16 +142,26 @@ private theorem moving_gradient_smooth {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1
   have hGrad := hF'.fderiv (m := 2) contDiffAt_snd (by norm_num)
   exact (hGrad.clm_apply contDiffAt_const).prodMk (hGrad.clm_apply contDiffAt_const)
 
-private theorem moving_stationary_branch {rho k : ℝ} (hrho : rho ∈ Ioo 0 1) (hk : 0 < k)
-    (hA : 0 < anchorScaleCoefficient rho 1) (hD : 0 < radialCoefficient rho rho 1)
-    (hScale : 2*anchorScaleCoefficient rho 1*k^5 = 3*leadingGap rho 1) :
+theorem moving_stationary_branch {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
+    let A := anchorScaleCoefficient rho 1
+    let b := leadingGap rho 1
+    let D := radialCoefficient rho rho 1
+    rho ∈ Ioo 0 1 ∧ 0 < A ∧ 0 < b ∧ 0 < D ∧ 0 < k ∧ 2*A*k^5 = 3*b ∧
+    (fderiv ℝ (movingGradient rho) ((0,k),(k,k)) ∘L
+        ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ) = diagonalMap (10*A) (2*D)) ∧
+    (∀ w : ℝ, movingGradient rho ((0,w),(k,k)) = (2*A*k-3*b/k^4,2*D*(k-w))) ∧
     ∃ s : ℝ × ℝ → ℝ × ℝ, s (0,k) = (k,k) ∧ ContDiffAt ℝ 2 s (0,k) ∧
       (∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,s p) = 0) ∧
       (∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2) ∧
       (∀ᶠ w in 𝓝 k, s (0,w) = (k,w)) := by
-  let A := anchorScaleCoefficient rho 1
-  let b := leadingGap rho 1
-  let D := radialCoefficient rho rho 1
+  intro A b D
+  obtain ⟨hrho,hD⟩ := radial_threshold_data hRoot
+  have hA : 0 < A := anchorScaleCoefficient_pos zero_lt_one (by simpa using hrho.2)
+  have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hrho.2)
+  obtain ⟨hkPos,hkBal⟩ := SaturatedMovingCapWeakGap.fifth_root_balance hA hb
+  have hk : 0 < k := hkDef ▸ hkPos
+  have hScale : 2*A*k^5 = 3*b := hkDef ▸ hkBal.symm
   have hAt (w : ℝ) : (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) =
       depthGradient (leadingProfile A b D w) := by
     have hF : (fun x : ℝ × ℝ => movingJointProfile rho (0,w,x)) = leadingProfile A b D w := by
@@ -196,93 +206,19 @@ private theorem moving_stationary_branch {rho k : ℝ} (hrho : rho ∈ Ioo 0 1) 
   have hzT : Tendsto z (𝓝 k) (𝓝 u) := by
     have hzC : ContinuousAt z k := by unfold z; fun_prop
     exact hzC.tendsto
-  refine ⟨s,hG'.implicitFunction_apply_self (by norm_num) hInv,
+  refine ⟨hrho,hA,hb,hD,hk,hScale,hDeriv,?_,s,
+    hG'.implicitFunction_apply_self (by norm_num) hInv,
     hG'.contDiffAt_implicitFunction (by norm_num) hInv,
     hS.mono (fun _ h => h.trans h0),hU',?_⟩
-  filter_upwards [hzT.eventually hU'] with w hw
-  apply hw.mp
-  change (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) (k,w) = 0
-  rw [hAt]
-  exact leading_stationary hk hScale
-
-private theorem moving_contact_curve {k : ℝ} {s : ℝ × ℝ → ℝ × ℝ}
-    (hs : ContDiffAt ℝ 2 s (0,k)) (hZero : ∀ᶠ w in 𝓝 k, s (0,w) = (k,w)) :
-    ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
-      (∀ᶠ t in 𝓝 0, (s (t,W t)).2 = (s (t,W t)).1) ∧
-      (∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), (s p).2 = (s p).1 ↔ W p.1 = p.2) ∧
-      (∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), (s p).1 < (s p).2 ↔ W p.1 < p.2) := by
-  let g (p : ℝ × ℝ) := (s p).2-(s p).1
-  let j (w : ℝ) : ℝ × ℝ := (0,w)
-  let i := ContinuousLinearMap.inr ℝ ℝ ℝ
-  have hg : ContDiffAt ℝ 2 g (0,k) := hs.snd.sub hs.fst
-  have hj : HasFDerivAt j i k := by
-    exact (hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) k).prodMk (hasFDerivAt_id k)
-  have hForm : g ∘ j =ᶠ[𝓝 k] fun w => w-k :=
-    hZero.mono (fun w h => by simp [g,j,h])
-  have hg0 : g (0,k) = 0 := by
-    simpa [j] using hForm.eq_of_nhds
-  have hLin : HasFDerivAt (fun w : ℝ => w-k) (ContinuousLinearMap.id ℝ ℝ) k := by
-    simpa using (hasFDerivAt_id (𝕜 := ℝ) k).sub_const k
-  have hDeriv : fderiv ℝ g (0,k) ∘L i = ContinuousLinearMap.id ℝ ℝ :=
-    ((hg.differentiableAt (by norm_num)).hasFDerivAt.comp k hj).unique
-      (hLin.congr_of_eventuallyEq hForm)
-  have hInv : (fderiv ℝ g (0,k) ∘L i).IsInvertible := by
-    rw [hDeriv]
-    exact ⟨ContinuousLinearEquiv.refl ℝ ℝ,rfl⟩
-  let W := hg.implicitFunction (by norm_num) hInv
-  have hE := hg.eventually_apply_implicitFunction (by norm_num) hInv
-  have hU := hg.eventually_apply_eq_iff_implicitFunction (by norm_num) hInv
-  have hW₀ : W 0 = k := hg.implicitFunction_apply_self (by norm_num) hInv
-  have hW : ContDiffAt ℝ 2 W 0 := hg.contDiffAt_implicitFunction (by norm_num) hInv
-  refine ⟨W,hW₀,hW,hE.mono (fun _ h => sub_eq_zero.mp (h.trans hg0)),
-    hU.mono (fun _ h => by rwa [hg0, sub_eq_zero] at h),?_⟩
-  let derivative (p : ℝ × ℝ) : ℝ := fderiv ℝ g p (0,1)
-  have hD₀ : derivative (0,k) = 1 := by
-    have hh := congrArg (fun f : ℝ →L[ℝ] ℝ => f 1) hDeriv
-    exact hh
-  have hDerivPos : ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < derivative p := by
-    have hCont : ContinuousAt derivative (0,k) :=
-      (hg.continuousAt_fderiv (by norm_num)).clm_apply continuousAt_const
-    exact hCont.eventually (Ioi_mem_nhds (hD₀.symm ▸ zero_lt_one))
-  obtain ⟨ε,hε,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
-    (hDerivPos.and ((hg.eventually (by norm_num)).mono
-      (fun _ h => h.differentiableAt (by norm_num))))
-  have hWt : Tendsto W (𝓝 0) (𝓝 k) := hW₀ ▸ hW.continuousAt.tendsto
-  have hWnear : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), W p.1 ∈ Metric.ball k ε :=
-    (hWt.comp continuous_fst.continuousAt.tendsto).eventually (Metric.ball_mem_nhds k hε)
-  have hAt : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), g (p.1,W p.1) = 0 :=
-    (continuous_fst.continuousAt.tendsto (x := (0,k))).eventually
-      (hE.mono fun _ h => h.trans hg0)
-  filter_upwards [Metric.ball_mem_nhds ((0,k) : ℝ × ℝ) hε,hWnear,hAt] with p hp hwp ht
-  have hp' : p.2 ∈ Metric.ball k ε := (Metric.mem_ball.mp hp).trans_le' (by
-    rw [Prod.dist_eq]
-    exact le_max_right _ _)
-  let f (w : ℝ) := g (p.1,w)
-  have hf (w : ℝ) (hw : w ∈ Metric.ball k ε) : HasDerivAt f (derivative (p.1,w)) w ∧
-      0 < derivative (p.1,w) := by
-    have hh : (p.1,w) ∈ Metric.ball ((0,k) : ℝ × ℝ) ε := by
-      have hpFirst : dist p.1 0 < ε := (le_max_left (dist p.1 0) (dist p.2 k)).trans_lt
-        (by simpa only [Metric.mem_ball, Prod.dist_eq] using hp)
-      simpa only [Metric.mem_ball, Prod.dist_eq, max_lt_iff] using And.intro hpFirst (Metric.mem_ball.mp hw)
-    have hLine : HasDerivAt (fun w : ℝ => (p.1,w)) (0,1) w :=
-      (hasDerivAt_const w p.1).prodMk (hasDerivAt_id w)
-    exact ⟨(hBox (p.1,w) hh).2.hasFDerivAt.comp_hasDerivAt_of_eq w hLine rfl,
-      (hBox (p.1,w) hh).1⟩
-  have hMono : StrictMonoOn f (Metric.ball k ε) := by
-    apply strictMonoOn_of_deriv_pos (convex_ball k ε)
-    · exact fun w hw => (hf w hw).1.continuousAt.continuousWithinAt
-    · intro w hw
-      have hv := interior_subset hw
-      rw [(hf w hv).1.deriv]
-      exact (hf w hv).2
-  have hlt := hMono.lt_iff_lt hwp hp'
-  change f (W p.1) < f p.2 ↔ W p.1 < p.2 at hlt
-  change f (W p.1) = 0 at ht
-  rw [ht] at hlt
-  have hh : 0 < (s p).2-(s p).1 ↔ W p.1 < p.2 := by
-    simpa [f,g] using hlt
-  exact sub_pos.symm.trans hh
-
+  · intro w
+    change (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) (k,k) = _
+    rw [hAt]
+    exact leading_gradient A b D w hk.ne'
+  · filter_upwards [hzT.eventually hU'] with w hw
+    apply hw.mp
+    change (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) (k,w) = 0
+    rw [hAt]
+    exact leading_stationary hk hScale
 
 private theorem strictConvexOn_of_pos_second {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : E → ℝ} {s : Set E}
@@ -374,7 +310,7 @@ private theorem moving_hessian_continuous {rho w r q : ℝ} (hrho : rho ∈ Ioo 
   have hl : ContDiffAt ℝ 3 lift (p₀,p₀.2) := by unfold lift; fun_prop
   have hS : ContDiffAt ℝ 3 (Function.uncurry S) (p₀,p₀.2) :=
     (show ContDiffAt ℝ 3 (movingJointProfile rho ∘ lift) (p₀,p₀.2) from
-      (moving_joint_profile_smooth (w := w) (q := q) hrho hr).comp (p₀,p₀.2) hl)
+      (moving_joint_profile_smooth (w := w) (q := q) hrho hr).1.comp (p₀,p₀.2) hl)
   let P (p : (ℝ × ℝ) × (ℝ × ℝ)) := fderiv ℝ (S p) p.2
   have hP : ContDiffAt ℝ 2 P p₀ := hS.fderiv contDiffAt_snd (by norm_num)
   let lift' (v : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) : (ℝ × ℝ) × (ℝ × ℝ) := (v.1.1,v.2)
@@ -520,11 +456,10 @@ private theorem compact_sublevel_reduction {X P : Type*} [TopologicalSpace X]
 
 open AllPathWeakGap FiniteScaleWeakGapLocalization ProfileHalfGap
 
-open private radial_threshold_data from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 
 
-private def capAt (rho : ℝ) (p : ℝ × ℝ) := rho / (1 - p.1 * p.2)
+
+def capAt (rho : ℝ) (p : ℝ × ℝ) := rho / (1 - p.1 * p.2)
 
 private def scaledDepth (t : ℝ) (d : ℝ × ℝ) : ℝ × ℝ :=
   ((d.2 - d.1) / 2 / t, (1 - (d.1 + d.2) / 2) / t)
@@ -727,28 +662,99 @@ private theorem hessian_bddBelow {rho c t : ℝ} (hRoot : anchorRadialNumerator 
 
 set_option maxHeartbeats 900000 in
 /-- Exact upper-depth contact and joint attainment near the critical cap offset. -/
-theorem moving_cap_contact_curve :
-    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
-      let (c, w, x, d) := input
-      lineHessian (normalizeCost 1 0 w c) x d
-    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
-    let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
+theorem moving_contact_curve {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+    (hkPos : 0 < k) (hA : 0 < anchorScaleCoefficient rho 1)
+    (hScale : 2 * anchorScaleCoefficient rho 1 * k^5 = 3 * leadingGap rho 1)
+    (hkDef : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹))
+    {s : ℝ × ℝ → ℝ × ℝ} (hs₀ : s (0,k) = (k,k)) (hs : ContDiffAt ℝ 2 s (0,k))
+    (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,s p) = 0)
+    (hUnique : ∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2)
+    (hZero : ∀ᶠ w in 𝓝 k, s (0,w) = (k,w)) :
     let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      readH (rho/(1-p.1*p.2),p.1^5,x.1,x.2)
+      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) x.1 x.2
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
+      (∀ᶠ t in 𝓝 0, (s (t,W t)).2 = (s (t,W t)).1) ∧
       ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
         ∃ x d : ℝ × ℝ, (x,d) ∈ cappedUnitDirections ∧ H p (x,d) = Q p ∧
           (x.2 = 1 ↔ p.2 ≤ W p.1) ∧
           ∀ y ∈ cappedUnitDirections, H p y = Q p ↔ y.1 = x ∧ (y.2 = d ∨ y.2 = -d) := by
-  intro readH rho hRoot k H Q
+  intro H Q
   obtain ⟨hρ,hD⟩ := radial_threshold_data hRoot
-  have hA := anchorScaleCoefficient_pos (c := rho) (m := 1) zero_lt_one (by simpa using hρ.2)
-  have hb := leadingGap_pos (c := rho) (m := 1) zero_lt_one (by simpa using hρ.2)
-  obtain ⟨hk,hScale⟩ := SaturatedMovingCapWeakGap.fifth_root_balance hA hb
-  have hkPos : 0 < k := hk
-  obtain ⟨s,hs₀,hs,hStat,hUnique,hZero⟩ := moving_stationary_branch hρ hkPos hA hD hScale.symm
-  obtain ⟨W,hW₀,hW,_,_,hSign⟩ := moving_contact_curve hs hZero
+  have hLocal :
+    ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
+      (∀ᶠ t in 𝓝 0, (s (t,W t)).2 = (s (t,W t)).1) ∧
+      (∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), (s p).1 < (s p).2 ↔ W p.1 < p.2) := by
+    let g (p : ℝ × ℝ) := (s p).2-(s p).1
+    let j (w : ℝ) : ℝ × ℝ := (0,w)
+    let i := ContinuousLinearMap.inr ℝ ℝ ℝ
+    have hg : ContDiffAt ℝ 2 g (0,k) := hs.snd.sub hs.fst
+    have hj : HasFDerivAt j i k := by
+      exact (hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) k).prodMk (hasFDerivAt_id k)
+    have hForm : g ∘ j =ᶠ[𝓝 k] fun w => w-k :=
+      hZero.mono (fun w h => by simp [g,j,h])
+    have hg0 : g (0,k) = 0 := by
+      simpa [j] using hForm.eq_of_nhds
+    have hLin : HasFDerivAt (fun w : ℝ => w-k) (ContinuousLinearMap.id ℝ ℝ) k := by
+      simpa using (hasFDerivAt_id (𝕜 := ℝ) k).sub_const k
+    have hDeriv : fderiv ℝ g (0,k) ∘L i = ContinuousLinearMap.id ℝ ℝ :=
+      ((hg.differentiableAt (by norm_num)).hasFDerivAt.comp k hj).unique
+        (hLin.congr_of_eventuallyEq hForm)
+    have hInv : (fderiv ℝ g (0,k) ∘L i).IsInvertible := by
+      rw [hDeriv]
+      exact ⟨ContinuousLinearEquiv.refl ℝ ℝ,rfl⟩
+    let W := hg.implicitFunction (by norm_num) hInv
+    have hE := hg.eventually_apply_implicitFunction (by norm_num) hInv
+    have hW₀ : W 0 = k := hg.implicitFunction_apply_self (by norm_num) hInv
+    have hW : ContDiffAt ℝ 2 W 0 := hg.contDiffAt_implicitFunction (by norm_num) hInv
+    refine ⟨W,hW₀,hW,hE.mono (fun _ h => sub_eq_zero.mp (h.trans hg0)),?_⟩
+    let derivative (p : ℝ × ℝ) : ℝ := fderiv ℝ g p (0,1)
+    have hD₀ : derivative (0,k) = 1 := by
+      have hh := congrArg (fun f : ℝ →L[ℝ] ℝ => f 1) hDeriv
+      exact hh
+    have hDerivPos : ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < derivative p := by
+      have hCont : ContinuousAt derivative (0,k) :=
+        (hg.continuousAt_fderiv (by norm_num)).clm_apply continuousAt_const
+      exact hCont.eventually (Ioi_mem_nhds (hD₀.symm ▸ zero_lt_one))
+    obtain ⟨ε,hε,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
+      (hDerivPos.and ((hg.eventually (by norm_num)).mono
+        (fun _ h => h.differentiableAt (by norm_num))))
+    have hWt : Tendsto W (𝓝 0) (𝓝 k) := hW₀ ▸ hW.continuousAt.tendsto
+    have hWnear : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), W p.1 ∈ Metric.ball k ε :=
+      (hWt.comp continuous_fst.continuousAt.tendsto).eventually (Metric.ball_mem_nhds k hε)
+    have hAt : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), g (p.1,W p.1) = 0 :=
+      (continuous_fst.continuousAt.tendsto (x := (0,k))).eventually
+        (hE.mono fun _ h => h.trans hg0)
+    filter_upwards [Metric.ball_mem_nhds ((0,k) : ℝ × ℝ) hε,hWnear,hAt] with p hp hwp ht
+    have hp' : p.2 ∈ Metric.ball k ε := (Metric.mem_ball.mp hp).trans_le' (by
+      rw [Prod.dist_eq]
+      exact le_max_right _ _)
+    let f (w : ℝ) := g (p.1,w)
+    have hf (w : ℝ) (hw : w ∈ Metric.ball k ε) : HasDerivAt f (derivative (p.1,w)) w ∧
+        0 < derivative (p.1,w) := by
+      have hh : (p.1,w) ∈ Metric.ball ((0,k) : ℝ × ℝ) ε := by
+        have hpFirst : dist p.1 0 < ε := (le_max_left (dist p.1 0) (dist p.2 k)).trans_lt
+          (by simpa only [Metric.mem_ball, Prod.dist_eq] using hp)
+        simpa only [Metric.mem_ball, Prod.dist_eq, max_lt_iff] using And.intro hpFirst (Metric.mem_ball.mp hw)
+      have hLine : HasDerivAt (fun w : ℝ => (p.1,w)) (0,1) w :=
+        (hasDerivAt_const w p.1).prodMk (hasDerivAt_id w)
+      exact ⟨(hBox (p.1,w) hh).2.hasFDerivAt.comp_hasDerivAt_of_eq w hLine rfl,
+        (hBox (p.1,w) hh).1⟩
+    have hMono : StrictMonoOn f (Metric.ball k ε) := by
+      apply strictMonoOn_of_deriv_pos (convex_ball k ε)
+      · exact fun w hw => (hf w hw).1.continuousAt.continuousWithinAt
+      · intro w hw
+        have hv := interior_subset hw
+        rw [(hf w hv).1.deriv]
+        exact (hf w hv).2
+    have hlt := hMono.lt_iff_lt hwp hp'
+    change f (W p.1) < f p.2 ↔ W p.1 < p.2 at hlt
+    change f (W p.1) = 0 at ht
+    rw [ht] at hlt
+    have hh : 0 < (s p).2-(s p).1 ↔ W p.1 < p.2 := by
+      simpa [f,g] using hlt
+    exact sub_pos.symm.trans hh
+  obtain ⟨W,hW₀,hW,hContactZero,hSign⟩ := hLocal
   let F (p x : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,x)
   let S (p x : ℝ × ℝ) := jointSeparation (capAt rho p) (p.1,x)
   let u : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
@@ -766,7 +772,7 @@ theorem moving_cap_contact_curve :
     have hc : ContinuousAt (fun v : (ℝ × ℝ) × (ℝ × ℝ) => v.1.1*(v.2.1+v.2.2)) u := by fun_prop
     exact ((continuous_fst.comp continuous_snd).continuousAt.eventually (Ioi_mem_nhds hkPos)).and
       (hc.eventually (Iio_mem_nhds (show u.1.1*(u.2.1+u.2.2)<1 by simp [u])))
-  have hHess := moving_hessian_eventually_positive hρ hkPos hScale.symm hA hD
+  have hHess := moving_hessian_eventually_positive hρ hkPos hScale hA hD
   obtain ⟨ε,hε,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
     (hR.and ((hSmooth₀.eventually (by norm_num)).and
       ((hSep₀.eventually (Ioi_mem_nhds hSepPos)).and (hHess.and hUnique))))
@@ -784,7 +790,8 @@ theorem moving_cap_contact_curve :
     exact add_le_add (mul_le_mul_of_nonneg_left ha h₁) (mul_le_mul_of_nonneg_left hb h₂)
   have hsT : Tendsto s (𝓝 (0,k)) (𝓝 (k,k)) := hs₀ ▸ hs.continuousAt.tendsto
   have hSub := moving_sublevels_localize hRoot (ε/2) hε₂
-  refine ⟨W,hW₀,hW,?_⟩
+  rw [← hkDef] at hSub
+  refine ⟨W,hW₀,hW,hContactZero,?_⟩
   filter_upwards [Metric.ball_mem_nhds (0,k) hε,capAt_admissible (k := k) hρ,
     hsT.eventually (Metric.ball_mem_nhds (k,k) hε),hStat,hSign,hSub] with
     p hp hCap hsIn hsStat hSgn hpSub
@@ -887,6 +894,27 @@ theorem moving_cap_contact_curve :
     change lineHessian (normalizeCost 1 0 (t^5) c) a.1 a.2 = Q p
     rw [hDepth]
     exact ((hDirection _ ha.2).2.mpr hDir).trans hValue
+
+theorem moving_cap_contact_curve :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c, w, x, d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
+    let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
+    let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      readH (rho/(1-p.1*p.2),p.1^5,x.1,x.2)
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
+      ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
+        ∃ x d : ℝ × ℝ, (x,d) ∈ cappedUnitDirections ∧ H p (x,d) = Q p ∧
+          (x.2 = 1 ↔ p.2 ≤ W p.1) ∧
+          ∀ y ∈ cappedUnitDirections, H p y = Q p ↔ y.1 = x ∧ (y.2 = d ∨ y.2 = -d) := by
+  intro readH rho hRoot k H Q
+  obtain ⟨_,hA,_,_,hk,hScale,_,_,s,hs₀,hs,hStat,hUnique,hZero⟩ :=
+    moving_stationary_branch hRoot (k := k) rfl
+  obtain ⟨W,hW₀,hW,_,hOpt⟩ :=
+    moving_contact_curve hRoot hk hA hScale rfl hs₀ hs hStat hUnique hZero
+  exact ⟨W,hW₀,hW,hOpt⟩
 
 end
 
