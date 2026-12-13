@@ -46,14 +46,13 @@ def centralCorners (n a b c : ℤ) : Prop :=
   latticePoint (-a) (a+c) ∈ (hex n).strict ∧
   latticePoint (-a) (-b) ∈ (hex n).strict
 
-theorem pinwheel_offsets_of_triangle {n a b c : ℤ} {p : Pieces4} {r : Fin 4}
-    (hn : 2 ≤ n) (ho : Odd n) (hp : Partitions n p) (hd : defect p = 1)
+private theorem pinwheel_offsets_of_large_triangle {n a b c : ℤ} {p : Pieces4} {r : Fin 4}
+    (hn : 0 ≤ n) (hbig : n^2 < area p r)
     (hs : 0 < a+b+c) (htri : piece p r = (centralTriangle a b c).region)
     (hcorner : centralCorners n a b c) :
     0 < a ∧ 0 < b ∧ 0 < c ∧ a+b < n ∧ b+c < n ∧ c+a < n := by
   have ha := area_of_region htri
   rw [central_triangle_area hs.le] at ha
-  have hbig := (odd_defect_one_area_bounds hn ho hp hd r).1
   have hs' : n < a+b+c := by
     by_contra! h
     have hmul : 0 ≤ (n-(a+b+c))*(n+(a+b+c)) := mul_nonneg (by omega) (by omega)
@@ -69,6 +68,14 @@ theorem pinwheel_offsets_of_triangle {n a b c : ℤ} {p : Pieces4} {r : Fin 4}
       simpa [hex, latticePoint, sub_eq_add_neg] using hx
     exact_mod_cast (show (a:ℝ)+b < n by linarith)
   omega
+
+theorem pinwheel_offsets_of_triangle {n a b c : ℤ} {p : Pieces4} {r : Fin 4}
+    (hn : 2 ≤ n) (ho : Odd n) (hp : Partitions n p) (hd : defect p = 1)
+    (hs : 0 < a+b+c) (htri : piece p r = (centralTriangle a b c).region)
+    (hcorner : centralCorners n a b c) :
+    0 < a ∧ 0 < b ∧ 0 < c ∧ a+b < n ∧ b+c < n ∧ c+a < n :=
+  pinwheel_offsets_of_large_triangle (by omega) (odd_defect_one_area_bounds hn ho hp hd r).1
+    hs htri hcorner
 
 /-- These are the possible counts if the network has no chord, once the
 angle identity and the simple-graph incidence relation have been proved. -/
@@ -154,12 +161,18 @@ def PinwheelTriangleRegions (n : ℤ) (p : Pieces4) : Prop :=
     piece p r = (centralTriangle a b c).region ∧
     piece p i = wheelSector n a b ∧ piece p j = wheelSecond n b c ∧ piece p k = wheelThird n c a
 
-theorem pinwheel_regions_of_triangle_regions {n : ℤ} {p : Pieces4}
-    (hn : 2 ≤ n) (ho : Odd n) (hp : Partitions n p) (hd : defect p = 1)
+theorem pinwheel_regions_of_large_triangle_regions {n : ℤ} {p : Pieces4}
+    (hn : 0 ≤ n) (harea : ∀ i, n^2 < area p i)
     (h : PinwheelTriangleRegions n p) : PinwheelRegions n p := by
   obtain ⟨r,i,j,k,a,b,c,hij,hs,hcorner,ht,hi,hj,hk⟩ := h
-  obtain ⟨ha,hb,hc,hab,hbc,hca⟩ := pinwheel_offsets_of_triangle hn ho hp hd hs ht hcorner
+  obtain ⟨ha,hb,hc,hab,hbc,hca⟩ := pinwheel_offsets_of_large_triangle hn (harea r) hs ht hcorner
   exact ⟨i,j,k,a,b,c,hij,ha.le,hb.le,hc.le,hab,hbc,hca,hi,hj,hk⟩
+
+theorem pinwheel_regions_of_triangle_regions {n : ℤ} {p : Pieces4}
+    (hn : 2 ≤ n) (ho : Odd n) (hp : Partitions n p) (hd : defect p = 1)
+    (h : PinwheelTriangleRegions n p) : PinwheelRegions n p :=
+  pinwheel_regions_of_large_triangle_regions (by omega)
+    (fun i => (odd_defect_one_area_bounds hn ho hp hd i).1) h
 
 theorem oriented_partitions {n : ℤ} {p : Pieces4} (hp : Partitions n p)
     (g : List D5.S3.Geometry.Polygons.Roldan.TwoChord.Symmetry) : Partitions n (oriented p g) := by

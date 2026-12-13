@@ -37,7 +37,7 @@ private theorem cycle_mem (n : ℤ) (z : Plane) :
       z ∈ (hex n).region := by
   rw [Equiv.trans_apply, Symmetry.mirror.mem_hex, Symmetry.swap.mem_hex]
 
-private theorem piece_congruent_mapped (g : Symmetry) (p : Pieces4) (i : Fin 4) :
+theorem piece_congruent_mapped (g : Symmetry) (p : Pieces4) (i : Fin 4) :
     Congruent (piece p i) (piece (mapped g p) i) := by
   rw [mapped_piece]
   exact g.congruent_image _
@@ -110,9 +110,9 @@ def TwoYRegions (n : ℤ) (p : Pieces4) : Prop :=
     piece p i = (secondWedge n a (a+b)).region ∧
     piece (mapped .negate p) j = (secondWedge n (-a-k) (-a-k-b)).region
 
-theorem no_defect_one_two_y_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
-    (hnc : Noncongruent p) (h : TwoYRegions n p) : defect p ≠ 1 := by
-  intro hd
+theorem no_close_two_y_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
+    (hnc : Noncongruent p) (h : TwoYRegions n p)
+    (hd : defect p = 1 ∨ (defect p < n ∧ ∀ i, n^2 < area p i)) : False := by
   obtain ⟨i,j,a,b,k,hij,_,h₁,h₂,hi,hj⟩ := h
   have h₂' : InteriorApex n (-a-k) (-b) := by
     rcases h₂ with ⟨h₁,h₂,h₃,h₄,h₅,h₆⟩
@@ -130,12 +130,17 @@ theorem no_defect_one_two_y_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
     ring_nf
   have hle := area_le_area_add_defect p i j
   have hge := area_le_area_add_defect p j i
-  rw [hd, ei, ej] at hle hge
-  obtain ⟨ea,eb⟩ := two_y_close_forces_alignment hn
-    (by rcases h₁ with ⟨h₁,_,_,_,_,_⟩; omega)
-    (by rcases h₁ with ⟨_,_,_,_,h₁,_⟩; omega)
-    (by rcases h₂ with ⟨_,h₂,_,_,_,_⟩; omega)
-    (by rcases h₂ with ⟨_,_,_,_,_,h₂⟩; omega) (by ring) hle hge
+  rw [ei, ej] at hle hge
+  have hu : 1 ≤ n+a := by rcases h₁ with ⟨h₁,_,_,_,_,_⟩; omega
+  have hv : 1 ≤ n+a+b := by rcases h₁ with ⟨_,_,_,_,h₁,_⟩; omega
+  have hu' : 1 ≤ n-a-k := by rcases h₂ with ⟨_,h₂,_,_,_,_⟩; omega
+  have hv' : 1 ≤ n-a-b-k := by rcases h₂ with ⟨_,_,_,_,_,h₂⟩; omega
+  have hcross : (n+a)+(n-a-k) = (n+a+b)+(n-a-b-k) := by ring
+  have ⟨ea, eb⟩ : n+a = n-a-b-k ∧ n+a+b = n-a-k := by
+    rcases hd with hd | ⟨hd, harea⟩
+    · exact two_y_close_forces_alignment hn hu hv hu' hv' hcross (by omega) (by omega)
+    · exact two_y_small_defect_alignment hn hu hv hu' hv' hcross
+        (ei ▸ harea i) (ej ▸ harea j) (by omega) (by omega)
   have hc : Congruent (piece p i) (piece (mapped .negate p) j) := by
     rw [hi,hj]
     let g := Symmetry.mirror.plane.trans Symmetry.negate.plane
@@ -159,6 +164,10 @@ theorem no_defect_one_two_y_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
     simp [g, Symmetry.plane, normSq]
     ring
   exact hnc hij (congruent_trans hc (congruent_symm (piece_congruent_mapped .negate p j)))
+
+theorem no_defect_one_two_y_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
+    (hnc : Noncongruent p) (h : TwoYRegions n p) : defect p ≠ 1 :=
+  fun hd => no_close_two_y_regions hn hnc h (Or.inl hd)
 
 def wheelSector (n a b : ℤ) : Set Plane :=
   (hex n).region ∩ {z | z.1 ≤ a * (-1 : ℝ) ∧ -(b : ℝ) ≤ z.2}
@@ -253,9 +262,8 @@ def PinwheelRegions (n : ℤ) (p : Pieces4) : Prop :=
     piece p i = wheelSector n a b ∧ piece p j = wheelSecond n b c ∧
     piece p k = wheelThird n c a
 
-theorem no_defect_one_pinwheel_regions {n : ℤ} {p : Pieces4} (hn : 2 ≤ n)
-    (hnc : Noncongruent p) (h : PinwheelRegions n p) : defect p ≠ 1 := by
-  intro hd
+theorem no_close_pinwheel_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
+    (hnc : Noncongruent p) (h : PinwheelRegions n p) (hd : defect p < 2*n) : False := by
   obtain ⟨i,j,k,a,b,c,hij,ha,hb,hc,hab,hbc,hca,hi,hj,hk⟩ := h
   have ai := wheel_area ha hb hab hi
   have aj : area p j = outer n b c := by
@@ -268,10 +276,10 @@ theorem no_defect_one_pinwheel_regions {n : ℤ} {p : Pieces4} (hn : 2 ≤ n)
       rw [cycle_piece,hk,wheel_cycle_third]
     rw [← cycle_area p k]
     exact wheel_area hc ha hca hm
-  have near (i j : Fin 4) : area p i ≤ area p j + 2 := by
+  have near (i j : Fin 4) : area p i < area p j + 2*n := by
     have h := area_le_area_add_defect p i j
     omega
-  obtain ⟨rfl,rfl⟩ := pinwheel_close_forces_symmetry hn ha hb hc hab.le hbc.le hca.le
+  obtain ⟨rfl,rfl⟩ := pinwheel_alignment_of_close_areas hn ha hb hc hab.le hbc.le hca.le
     (ai ▸ aj ▸ near i j) (ai ▸ ak ▸ near i k) (aj ▸ ak ▸ near j k)
     (aj ▸ ai ▸ near j i) (ak ▸ ai ▸ near k i) (ak ▸ aj ▸ near k j)
   have hm : piece (cycle p) i = piece p j := by
@@ -280,6 +288,10 @@ theorem no_defect_one_pinwheel_regions {n : ℤ} {p : Pieces4} (hn : 2 ≤ n)
     congruent_trans (piece_congruent_mapped .swap p i)
       (piece_congruent_mapped .mirror (mapped .swap p) i)
   exact hnc hij (hm ▸ hg)
+
+theorem no_defect_one_pinwheel_regions {n : ℤ} {p : Pieces4} (hn : 2 ≤ n)
+    (hnc : Noncongruent p) (h : PinwheelRegions n p) : defect p ≠ 1 :=
+  fun hd => no_close_pinwheel_regions (by omega) hnc h (by omega)
 
 private theorem reflect_y_wedges (n a : ℤ) :
     Congruent (firstWedge n 0 a).region (thirdWedge n a 0).region := by
@@ -331,9 +343,8 @@ def YTRegions (n : ℤ) (p : Pieces4) : Prop :=
       (piece p i = (secondWedge n a (a+b)).region ∧ piece p j = (thirdWedge n a b).region) ∨
       (piece p i = (firstWedge n b (a+b)).region ∧ piece p j = (secondWedge n a (a+b)).region))
 
-theorem no_defect_one_yt_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
-    (hnc : Noncongruent p) (h : YTRegions n p) : defect p ≠ 1 := by
-  intro hd
+theorem no_close_yt_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
+    (hnc : Noncongruent p) (h : YTRegions n p) (hd : defect p < max 2 n) : False := by
   obtain ⟨i,j,a,b,hij,ha,hb,hdist,hpair⟩ := h
   have hap : InteriorApex n a b := ⟨by omega,by omega,by omega,by omega,by omega,hdist⟩
   let f₁ := wedgeArea n b (-a-b)
@@ -356,12 +367,11 @@ theorem no_defect_one_yt_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
     rcases mul_eq_zero.mp h with h | h
     · omega
     · omega
-  obtain ⟨g₁,g₂⟩ := y_gaps hn ha hb hdist
+  obtain ⟨g₁,g₂⟩ := y_gaps_ge hn ha hb hdist
   rw [← he₁] at g₁
   rw [← he₂] at g₂
   have hij' := area_le_area_add_defect p i j
   have hji' := area_le_area_add_defect p j i
-  rw [hd] at hij' hji'
   rcases hpair with ⟨hi,hj⟩ | ⟨hi,hj⟩ | ⟨hi,hj⟩
   · have ai : area p i = f₁ := first_piece_area hi hap
     have aj : area p j = f₃ := wedge_piece_area hj hap
@@ -380,6 +390,10 @@ theorem no_defect_one_yt_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
     subst a
     subst b
     exact hnc hij (by simpa [hi,hj] using reflect_origin_wedges n)
+
+theorem no_defect_one_yt_regions {n : ℤ} {p : Pieces4} (hn : 1 ≤ n)
+    (hnc : Noncongruent p) (h : YTRegions n p) : defect p ≠ 1 :=
+  fun hd => no_close_yt_regions hn hnc h (hd ▸ lt_of_lt_of_le (by decide) (le_max_left 2 n))
 
 def oriented (p : Pieces4) (g : List Symmetry) : Pieces4 :=
   g.foldl (fun q s => mapped s q) p

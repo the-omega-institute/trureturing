@@ -22,7 +22,7 @@ open _root_.D5.S3.Geometry.Polygons.Roldan.Classification
 open _root_.D5.S3.Geometry.Polygons.Roldan.TwoChord (Symmetry image_eq_of_mem half)
 open Set
 
-private theorem side_union {p : Pieces4} {n k : ℤ} {a : Axis} {b : Bool}
+theorem side_union {p : Pieces4} {n k : ℤ} {a : Axis} {b : Bool}
     (hn : 0 < n) (hp : Partitions n p)
     (hsep : ∀ i, piece p i ⊆ side a k b ∨ piece p i ⊆ side a k (!b))
     (hstrict : ((hex n).region ∩ strictSide a k b).Nonempty) :
@@ -45,7 +45,7 @@ private theorem side_union {p : Pieces4} {n k : ℤ} {a : Axis} {b : Bool}
     · exact Set.mem_iUnion.mpr ⟨⟨i,hs⟩,hi⟩
     · exact (Set.disjoint_left.mp (strictSide_excludes a k b) hwb (hs hi)).elim
 
-private theorem sideBounds_nonempty {n k : ℤ} (hlo : -n < k) (hhi : k < n) (b : Bool) :
+theorem sideBounds_nonempty {n k : ℤ} (hlo : -n < k) (hhi : k < n) (b : Bool) :
     ((hex n).region ∩ strictSide .y k b).Nonempty := by
   have hlo' : -(n : ℝ) < k := by exact_mod_cast hlo
   have hhi' : (k : ℝ) < n := by exact_mod_cast hhi
@@ -61,7 +61,7 @@ private theorem sideBounds_nonempty {n k : ℤ} (hlo : -n < k) (hhi : k < n) (b 
     simp only [hex, Bounds.region, between, Set.mem_ofPred_eq, Int.cast_neg, zero_add]
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
-private theorem side_opposite_excluded {p : Pieces4} {n : ℤ} {a : Axis} {k : ℤ}
+theorem side_opposite_excluded {p : Pieces4} {n : ℤ} {a : Axis} {k : ℤ}
     (hp : Partitions n p) (i : Fin 4) (b : Bool)
     (hi : piece p i ⊆ side a k b) : ¬ piece p i ⊆ side a k (!b) := by
   obtain ⟨c,hc⟩ := hp.nonempty i
@@ -70,7 +70,7 @@ private theorem side_opposite_excluded {p : Pieces4} {n : ℤ} {a : Axis} {k : �
   exact Set.disjoint_left.mp (strictSide_excludes a k b) (interior_of_side hi hz)
     (h (interior_subset hz))
 
-private theorem lower_half_area_ge {p : Pieces4} {n k : ℤ} {i : Fin 4} (hn : 0 < n)
+theorem lower_half_area_ge {p : Pieces4} {n k : ℤ} {i : Fin 4} (hn : 0 < n)
     (hk : 0 ≤ k) (h : piece p i = (hex n).region ∩ Axis.lower .y k) :
     3*n^2 ≤ area p i := by
   have hm := mapped_piece .negate p i
@@ -104,7 +104,7 @@ private theorem lower_half_area_ge {p : Pieces4} {n k : ℤ} {i : Fin 4} (hn : 0
     linarith
   omega
 
-private theorem realization_union (s t : Finset Cell) :
+theorem realization_union (s t : Finset Cell) :
     realization (s ∪ t) = realization s ∪ realization t := by
   ext z
   simp only [mem_real, Set.mem_union, Finset.mem_union]
