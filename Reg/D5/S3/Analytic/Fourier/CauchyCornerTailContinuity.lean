@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-open LeanInformationAudit MeasureTheory NullConeGravity HilbertSchmidt Set
+open LeanInformationAudit MeasureTheory MeasureTheory.Measure NullConeGravity HilbertSchmidt Set
 open _root_.D5.S3.Analytic.Fourier.CauchyCornerTail (tailKernel)
 open _root_.D5.S3.Analytic.Fourier.CauchyCornerTailContinuity
   (cauchy_corner_tail_regularizer_trace_norm)
@@ -34,7 +34,8 @@ private def rejected : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := ∀ (a c m N : ℝ), 0 ≤ m → 0 < N →
-    ∃ (hA : MemLp (tailK(a,m,N)) 2 (vol.prod vol)) (hC : MemLp (tailK(c,m,N)) 2 (vol.prod vol))
+    ∃ (hA : MemLp (tailK(a,m,N)) 2 (Measure.prod vol vol))
+      (hC : MemLp (tailK(c,m,N)) 2 (Measure.prod vol vol))
       (_ : IsTraceClass (integralKernelOp vol (tailK(a,m,N)) hA))
       (_ : IsTraceClass (integralKernelOp vol (tailK(c,m,N)) hC))
       (hD : IsTraceClass (integralKernelOp vol (tailK(a,m,N)) hA -
@@ -75,7 +76,7 @@ def family : Registration arena (type_of% cauchy_corner_tail_regularizer_trace_n
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     cauchy_corner_tail_regularizer_trace_norm (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Analytic.Fourier.CauchyCornerTailContinuity.cauchy_corner_tail_regularizer_trace_norm.audit
+    `D5.S3.Analytic.Fourier.CauchyCornerTailContinuity.regularizerTraceNorm.audit
   realizationName := `Reg.D5.S3.Analytic.Fourier.CauchyCornerTailContinuity.family
   realizationSource := none
   generated := false
