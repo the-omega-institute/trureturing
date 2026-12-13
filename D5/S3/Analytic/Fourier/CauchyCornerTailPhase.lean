@@ -187,4 +187,140 @@ private theorem alternating_sum (k : ℕ) (b x y L H : ℝ) :
     nsmul_eq_mul] at hsum
   exact hsum
 
+private def chart (b N w r : ℝ) : ℝ :=
+  Real.arctan (b * r / (N + w * r))
+
+private theorem chart_eq {b N w r : ℝ} (hr : 0 < r) (hN : 0 < N) (hw : 0 ≤ w) :
+    chart b N w r = Real.arctan (b / (N / r + w)) := by
+  have hd : 0 < N + w * r := add_pos_of_pos_of_nonneg hN (mul_nonneg hw hr.le)
+  have hd' : 0 < N / r + w := add_pos_of_pos_of_nonneg (div_pos hN hr) hw
+  unfold chart
+  congr 1
+  apply (div_eq_div_iff hd.ne' hd'.ne').mpr
+  field_simp [hr.ne']
+
+private theorem continuousOn_chart (b N : ℝ) (hN : 0 < N) {w r : ℝ → ℝ}
+    (hw : ContinuousOn w (Set.Icc 0 1)) (hr : ContinuousOn r (Set.Icc 0 1))
+    (hw₀ : ∀ t ∈ Set.Icc 0 1, 0 ≤ w t) (hr₀ : ∀ t ∈ Set.Icc 0 1, 0 ≤ r t) :
+    ContinuousOn (fun t => chart b N (w t) (r t)) (Set.Icc 0 1) :=
+  Real.continuous_arctan.comp_continuousOn <|
+    (continuousOn_const.mul hr).div (continuousOn_const.add (hw.mul hr)) fun t ht =>
+      (add_pos_of_pos_of_nonneg hN (mul_nonneg (hw₀ t ht) (hr₀ t ht))).ne'
+
+private theorem arctan_recip_lt {b h h' : ℝ} (hb : 0 < b) (hh : 0 < h) (hlt : h < h') :
+    Real.arctan (b / h') < Real.arctan (b / h) :=
+  Real.arctan_strictMono (div_lt_div_of_pos_left hb hh hlt)
+
+/-- The physical half-line support realizes exactly the open cyclic phase interval
+with radius equal to the natural half-degree times the endpoint arctangent difference. -/
+theorem cauchy_corner_tail_phase_range (m N b : ℝ) (k : ℕ)
+    (hm : 0 < m) (hN : 0 < N) (hb : 0 < b) (hk : 2 ≤ k) (z : ℝ) :
+    (∃ p : (Fin k → ℝ) × (Fin k → ℝ),
+      (∀ i, 0 < p.1 i ∧ p.1 i < m) ∧ (∀ i, N < p.2 i) ∧
+        (∑ i, (Real.arctan (b / (p.2 i + p.1 i)) -
+          Real.arctan (b / (p.2 i + p.1 (finRotate k i))))) = z) ↔
+      -((k / 2 : ℕ) : ℝ) * (Real.arctan (b / N) - Real.arctan (b / (N + m))) < z ∧
+      z < ((k / 2 : ℕ) : ℝ) * (Real.arctan (b / N) - Real.arctan (b / (N + m))) := by
+  let R := Real.arctan (b / N) - Real.arctan (b / (N + m))
+  let q : ℝ := ((k / 2 : ℕ) : ℝ)
+  have hR : 0 < R := sub_pos.mpr (arctan_recip_lt hb hN (by linarith))
+  constructor
+  · rintro ⟨⟨u, v⟩, hu, hv, hz⟩
+    let F := fun i : Fin k => edge b N (u i) (u (finRotate k i))
+    let E := fun i : Fin k => edge b (v i) (u i) (u (finRotate k i))
+    change (∑ i, E i) = z at hz
+    rw [← hz]
+    apply balanced_variation F E (sum_edge_const b N u) hR hk
+    · intro i
+      have hends (j : Fin k) :
+          Real.arctan (b / (N + m)) ≤ Real.arctan (b / (N + u j)) ∧
+          Real.arctan (b / (N + u j)) ≤ Real.arctan (b / N) :=
+        ⟨(arctan_recip_lt hb (by linarith [(hu j).1]) (by linarith [(hu j).2])).le,
+          (arctan_recip_lt hb hN (by linarith [(hu j).1])).le⟩
+      dsimp [F, edge, R]
+      constructor <;> linarith [(hends i).1, (hends i).2,
+        (hends (finRotate k i)).1, (hends (finRotate k i)).2]
+    · intro i
+      rcases lt_trichotomy (u i) (u (finRotate k i)) with hlt | heq | hgt
+      · obtain ⟨he, hef⟩ := edge_pos_lt hb (by linarith [(hu i).1]) hlt (hv i)
+        change 0 < E i at he
+        change E i < F i at hef
+        have hf := he.trans hef
+        exact Or.inr ⟨by rwa [min_eq_left hf.le], by rwa [max_eq_right hf.le]⟩
+      · exact Or.inl (by simp [F, E, edge, heq])
+      · obtain ⟨he, hef⟩ := edge_pos_lt hb (by linarith [(hu (finRotate k i)).1]) hgt (hv i)
+        have he' : E i < 0 := by dsimp [E, edge]; unfold edge at he; linarith
+        have hef' : F i < E i := by dsimp [F, E, edge]; unfold edge at hef; linarith
+        have hf := hef'.trans he'
+        exact Or.inr ⟨by rwa [min_eq_right hf.le], by rwa [max_eq_left hf.le]⟩
+  · rintro ⟨hlo, hhi⟩
+    let x := fun t : ℝ => m / 2 * t * (1 - t)
+    let y := fun t : ℝ => m - x t
+    have hxc : Continuous x :=
+      (continuous_const.mul continuous_id).mul (continuous_const.sub continuous_id)
+    have hyc : Continuous y := continuous_const.sub hxc
+    have hx₀ (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : 0 ≤ x t :=
+      mul_nonneg (mul_nonneg (by positivity) ht.1) (sub_nonneg.mpr ht.2)
+    have hxlt (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : x t < m := by
+      calc
+        x t ≤ m / 2 * t * 1 :=
+          mul_le_mul_of_nonneg_left (by linarith [ht.1]) (mul_nonneg (by positivity) ht.1)
+        _ ≤ m / 2 := by rw [mul_one]; exact mul_le_of_le_one_right (by positivity) ht.2
+        _ < m := by linarith
+    have hy₀ (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : 0 ≤ y t :=
+      sub_nonneg.mpr (hxlt t ht).le
+    let D := fun t r => chart b N (x t) r - chart b N (y t) r
+    let Φ := fun t => q * (D t t - D t (1 - t))
+    have hΦ : ContinuousOn Φ (Set.Icc 0 1) := by
+      have hD {r : ℝ → ℝ} (hr : Continuous r) (hr₀ : ∀ t ∈ Set.Icc 0 1, 0 ≤ r t) :
+          ContinuousOn (fun t => D t (r t)) (Set.Icc 0 1) :=
+        (continuousOn_chart b N hN hxc.continuousOn hr.continuousOn hx₀ hr₀).sub
+          (continuousOn_chart b N hN hyc.continuousOn hr.continuousOn hy₀ hr₀)
+      exact continuousOn_const.mul ((hD continuous_id fun _ ht => ht.1).sub
+        (hD (continuous_const.sub continuous_id) fun _ ht => sub_nonneg.mpr ht.2))
+    have hΦ₀ : Φ 0 = -(q * R) := by
+      simp [Φ, D, x, y, chart, R]
+      ring
+    have hΦ₁ : Φ 1 = q * R := by simp [Φ, D, x, y, chart, R]
+    have hz : z ∈ Set.Icc (Φ 0) (Φ 1) := by
+      rw [hΦ₀, hΦ₁]
+      exact ⟨le_of_lt (by simpa only [neg_mul] using hlo), hhi.le⟩
+    obtain ⟨t, ht, htΦ⟩ := intermediate_value_Icc zero_le_one hΦ hz
+    have ht₀ : 0 < t := by
+      refine lt_of_le_of_ne ht.1 ?_
+      rintro rfl
+      rw [hΦ₀] at htΦ
+      linarith
+    have ht₁ : t < 1 := by
+      refine lt_of_le_of_ne ht.2 ?_
+      rintro rfl
+      rw [hΦ₁] at htΦ
+      exact (lt_irrefl _ (htΦ ▸ hhi))
+    have hxt : 0 < x t := mul_pos (mul_pos (by positivity) ht₀) (sub_pos.mpr ht₁)
+    have hyt : 0 < y t := sub_pos.mpr (hxlt t ht)
+    have hyt' : y t < m := sub_lt_self _ hxt
+    have hinput (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) : N < N / r :=
+      (lt_div_iff₀ hr₀).mpr (by nlinarith)
+    refine ⟨⟨alternatingOutput (x t) (y t), alternatingInput (N / t) (N / (1 - t))⟩,
+      ?_, ?_, ?_⟩
+    · intro i
+      change 0 < alternatingOutput (x t) (y t) i ∧ alternatingOutput (x t) (y t) i < m
+      unfold alternatingOutput
+      split_ifs
+      · exact ⟨hxt, hxlt t ht⟩
+      · exact ⟨hyt, hyt'⟩
+    · intro i
+      change N < alternatingInput (N / t) (N / (1 - t)) i
+      unfold alternatingInput
+      split_ifs
+      · exact hinput t ht₀ ht₁
+      · exact hinput (1 - t) (by linarith) (by linarith)
+    · change (∑ i : Fin k, edge b (alternatingInput (N / t) (N / (1 - t)) i)
+        (alternatingOutput (x t) (y t) i) (alternatingOutput (x t) (y t) (finRotate k i))) = z
+      rw [alternating_sum]
+      have hD (r : ℝ) (hr : 0 < r) : D t r = edge b (N / r) (x t) (y t) := by
+        simp only [D, chart_eq hr hN hxt.le, chart_eq hr hN hyt.le, edge]
+      rw [← hD t ht₀, ← hD (1 - t) (sub_pos.mpr ht₁)]
+      exact htΦ
+
 end D5.S3.Analytic.Fourier.CauchyCornerTailPhase
