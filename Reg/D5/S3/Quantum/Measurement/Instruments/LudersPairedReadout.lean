@@ -111,7 +111,7 @@ def recoveryRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 2
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
