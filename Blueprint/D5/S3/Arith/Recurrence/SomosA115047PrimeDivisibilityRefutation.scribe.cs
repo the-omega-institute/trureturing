@@ -9,7 +9,7 @@ internal sealed class SomosA115047PrimeDivisibilityRefutationDocument : IScribeD
     private const string Gid = "D5/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation";
     private const string Digest =
         "The initial term of OEIS A115047 refutes Somos's prime divisibility conjecture.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Arith/somos2014a115047");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/somos2014a115047");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         Digest,

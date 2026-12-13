@@ -2,12 +2,11 @@
    generality: I
    mirror-B: D5/B/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Group.Finset.Defs, mathlib/module/Mathlib.Data.Nat.Choose.Basic, mathlib/module/Mathlib.Data.Nat.Prime.Defs, mathlib/module/Mathlib.Data.Rat.Cast.CharZero, mathlib/module/Mathlib.Order.Interval.Finset.Nat]
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Group.Finset.Defs, mathlib/module/Mathlib.Data.Nat.Prime.Defs, mathlib/module/Mathlib.Data.Rat.Cast.CharZero, mathlib/module/Mathlib.Order.Interval.Finset.Nat]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation.claim; result=D5/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation.result; claim=D5/S3/Arith/Recurrence/SomosA115047PrimeDivisibilityRefutation.claim
    digest: The initial term of OEIS A115047 refutes Somos's prime divisibility conjecture. -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Data.Rat.Cast.CharZero
 import Mathlib.Order.Interval.Finset.Nat
