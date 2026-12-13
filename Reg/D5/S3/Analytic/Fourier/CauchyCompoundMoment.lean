@@ -111,7 +111,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 private abbrev compoundSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature
-    (Σ k : ℕ, ℝ × ℝ × (Fin k → ℝ)) (fun p => Fin p.1 → ℝ) (fun _ => ℝ)
+    (Σ k : ℕ, Σ _ : ℝ, Σ _ : ℝ, Fin k → ℝ) (fun p => Fin p.1 → ℝ) (fun _ => ℝ)
 
 private def compoundActual : Realization compoundSignature :=
   realize compoundSignature (fun _ p U => continuedCauchyCompound p.2.1 p.2.2.1 U p.2.2.2)
@@ -225,9 +225,9 @@ def compoundAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 8
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
