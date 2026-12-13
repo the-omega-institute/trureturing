@@ -16,7 +16,7 @@ $$claim \iff (\forall V: Type, [\operatorname{Fintype}\left(V\right)], G: \opera
 
 “Is it true that for every graph G and every integer k ≥ 5 we have γₖᵣₜ(G) ≥ 2γ(G)?” Here G is a finite simple graph. The formula uses the natural number k.toNat for the number of colors, which agrees with k when k ≥ 5.
 
-The domination number is the least size of a vertex set that has a neighbor at every vertex outside it. The weight of a labeling is the sum of its label sizes. An empty label must see every color on a neighbor, and a singleton label must see its color on a neighbor. Labels of size at least two impose no further constraint. Assigning the same two colors to every vertex ensures the minimum is attained.
+The domination number is the least size of a vertex set that has a neighbor at every vertex outside it. The weight of a labeling is the sum of its label sizes. An empty label must see every color on a neighbor, and a singleton label must see its color on a neighbor. Labels of size at least two impose no further constraint. When k ≥ 5, assigning both colors 0 and 1 to every vertex gives a feasible labeling. The set of feasible weights is therefore a nonempty set of natural numbers, so its infimum is attained and equals the minimum.
 
 **Theorem 1.2 (Question 1 is false).**
 
