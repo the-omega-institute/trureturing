@@ -213,7 +213,7 @@ private theorem arctan_recip_lt {b h h' : ℝ} (hb : 0 < b) (hh : 0 < h) (hlt : 
 
 /-- The physical half-line support realizes exactly the open cyclic phase interval
 with radius equal to the natural half-degree times the endpoint arctangent difference. -/
-theorem cauchy_corner_tail_phase_range (m N b : ℝ) (k : ℕ)
+theorem cauchy_corner_tail_phase_range (m N : ℝ) (k : ℕ) (b : ℝ)
     (hm : 0 < m) (hN : 0 < N) (hb : 0 < b) (hk : 2 ≤ k) (z : ℝ) :
     (∃ p : (Fin k → ℝ) × (Fin k → ℝ),
       (∀ i, 0 < p.1 i ∧ p.1 i < m) ∧ (∀ i, N < p.2 i) ∧
