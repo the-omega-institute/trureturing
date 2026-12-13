@@ -1012,7 +1012,16 @@ if (process.argv[2] === 'module-request') {
     }
     args.push('--compiler-dag', '--legacy-checkpoints', '--workers', String(workers));
   }
-  console.log(JSON.stringify({ args }));
+  const checkout = compiler && env.NATIVE_CHECKOUT === 'true' ? true : undefined;
+  console.log(JSON.stringify({ args, checkout }));
+  process.exit(0);
+}
+if (process.argv[2] === 'plan-compiler-checkout') {
+  assert.deepEqual(process.argv.slice(2), ['plan-compiler-checkout']);
+  assert.equal(env.INPUT_KIND, 'compiler');
+  assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  if (env.FAIL_CHECKOUT) process.exit(3);
+  require('node:fs').writeFileSync(require('node:path').join(env.RUNNER_TEMP, 'module-plan.json'), 'native-compiler');
   process.exit(0);
 }
 assert.deepEqual(process.argv.slice(2), ['replay-compiler-plan']);
@@ -1044,6 +1053,7 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
       delete env.LEAN_COMPILER_WORKERS;
       const planFile = join(root, 'module-plan.json');
       env.REPLAY_CASE = 'hit';
+      env.NATIVE_CHECKOUT = 'true';
       const hit = run(event, 'module-plan');
       assert.equal(hit.status, 0, hit.stderr);
       assert.equal(await readFile(planFile, 'utf8'), '{"shards":{},"lanes":[]}\n');
@@ -1054,6 +1064,15 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
         await assert.rejects(readFile(planFile), { code: 'ENOENT' });
       }
       env.REPLAY_CASE = 'missing';
+      env.FAIL_CHECKOUT = 'true';
+      assert.notEqual(run(event, 'module-plan').status, 0);
+      await assert.rejects(readFile(planFile), { code: 'ENOENT' });
+      delete env.FAIL_CHECKOUT;
+      const cold = run(event, 'module-plan');
+      assert.equal(cold.status, 0, cold.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), 'native-compiler');
+      await rm(planFile);
+      delete env.NATIVE_CHECKOUT;
       const miss = run(event, 'module-plan');
       assert.equal(miss.status, 0, miss.stderr);
       assert.equal(await readFile(planFile, 'utf8'), 'compiler');
