@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Coloring/YoshidaSeven/ChainWitness
-   generality: G
+   generality: I
    mirror-B: none(waiver:covered-by-yoshida-seven-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
