@@ -251,6 +251,9 @@ domains:
   RecurrenceComposition:
     stratum: S1
     definition: Composition, iteration, and functional equations of recurrence generating series.
+  RegularSequences:
+    stratum: S1
+    definition: Digit-decimated kernels of regular sequences, their finite-dimensional spans, and linear representations of the sequences.
   RenyiDivergence:
     stratum: S3
     definition: Finite Renyi divergences of order alpha, their pinning identities against the Bhattacharyya coefficient and the classical divergence, and their monotonicity in the order.
