@@ -50,12 +50,24 @@ function throttleOnce(storage, op) {
 exports.restoreCache = async function(paths, key, prefixes, options) {
   if (key.startsWith("lean-compiler-")) {
     const storage = checkpointStorage(paths, key);
+    assert.deepEqual(prefixes, options?.lookupOnly ? [key] : key.includes("-retry-") ? [] : [key + "-retry-"]);
+    const trace = process.env.CHECKPOINT_RESTORE_TRACE;
+    if (trace) {
+      const count = fs.readFileSync(trace, "utf8").split("\\n").length - 1;
+      fs.appendFileSync(trace, key + "\\n");
+      const diagnostics = JSON.parse(process.env.CHECKPOINT_RESTORE_REPLAY)[count];
+      if (diagnostics) {
+        for (const [level, message, statusCode] of diagnostics) {
+          if (level === "throw") throw Object.assign(new Error(message), { statusCode });
+          require("@actions/core")[level](message);
+        }
+        return undefined;
+      }
+    }
     if (options?.lookupOnly) {
-      assert.deepEqual(prefixes, [key]);
       if (process.env.LOOKUP_SERVICE_FAILURE) throw new Error('HTTP 503 Service Unavailable');
       return process.env.LOOKUP_RESULT || fs.readdirSync(process.env.CHECKPOINT_STORE).find(candidate => !candidate.includes(".") && candidate.startsWith(key));
     }
-    assert.deepEqual(prefixes, key.includes("-retry-") ? [] : [key + "-retry-"]);
     if (throttleOnce(storage, "get")) return undefined;
     if (process.env.RESTORE_DIAGNOSTIC) {
       require("@actions/core")[process.env.RESTORE_DIAGNOSTIC]("cache service failure");
@@ -554,6 +566,149 @@ esac
   }
   const invalidCatalog = invoke(publisher, ['compiler-cache-put', 'catalog', 'a'.repeat(64), digest, String(size), input]);
   assert.match(invalidCatalog.stderr, /invalid compiler checkpoint address/);
+});
+
+test('compiler catalog payload restores recover from a sole bare SDK diagnostic and verify the bytes', async t => {
+  const { root, env } = await fixture(t);
+  const storage = join(root, 'cache');
+  await mkdir(storage);
+  const size = String(Buffer.byteLength(bytes));
+  const address = ['catalog', digest, digest, size];
+  const key = ['lean-compiler', 'catalog', 'v1', digest, digest, size].join('-');
+  const entry = join(storage, key);
+  const input = join(root, 'input.json');
+  const output = join(root, 'restored');
+  const trace = join(root, 'requests');
+  const warning = ['warning', 'Failed to restore: '];
+  const error = ['error', warning[1]];
+  const denied = ['error', 'Failed to restore: HTTP 403 Forbidden'];
+  const unavailable = ['warning', 'HTTP 503 Service Unavailable'];
+  const throttled = ['warning', 'Failed to GetCacheEntryDownloadURL: Rate limited: ' +
+    'Failed request: (429) Too Many Requests: previous response was HTTP 403'];
+  const invoke = async (args, replay, overrides = {}) => {
+    await writeFile(trace, '');
+    const result = spawnSync(process.execPath, [action, ...args], {
+      cwd: root, encoding: 'utf8', timeout: 40000, env: {
+        ...env, GITHUB_EVENT_NAME: 'push', CHECKPOINT_STORE: storage,
+        CHECKPOINT_RESTORE_TRACE: trace, CHECKPOINT_RESTORE_REPLAY: JSON.stringify(replay), ...overrides,
+      },
+    });
+    assert.ifError(result.error);
+    return { ...result, keys: (await readFile(trace, 'utf8')).trim().split('\n').filter(Boolean) };
+  };
+  const get = ['compiler-cache-get', ...address, output];
+  const put = ['compiler-cache-put', ...address, input];
+  await writeFile(entry, bytes);
+  const restored = await invoke(get, [[warning]]);
+  assert.equal(restored.status, 0, restored.stderr);
+  assert.deepEqual(restored.keys, [key, key]);
+  assert.equal(await readFile(output, 'utf8'), bytes);
+  await rm(output);
+
+  await t.test('named transient backoff continues after the bare retry', async () => {
+    const recovered = await invoke(get, [[warning], [unavailable], [throttled]]);
+    assert.equal(recovered.status, 0, recovered.stderr);
+    assert.deepEqual(recovered.keys, [key, key, key, key]);
+    assert.equal(recovered.stdout.match(/Retrying Actions Cache request in/g)?.length, 2);
+    assert.equal(await readFile(output, 'utf8'), bytes);
+    await rm(output);
+  });
+
+  await t.test('bare and named diagnostics in one request fail before a later hit', async () => {
+    const mixed = await invoke(get, [[warning, unavailable]]);
+    assert.equal(mixed.status, 1, mixed.stderr);
+    assert.match(mixed.stderr, /compiler-cache-get catalog restore: HTTP 503 Service Unavailable/);
+    assert.deepEqual(mixed.keys, [key]);
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  });
+
+  const readback = await invoke(put, [[error]]);
+  assert.equal(readback.status, 0, readback.stderr);
+  assert.deepEqual(readback.keys, [key, key]);
+  assert.equal(await readFile(entry, 'utf8'), bytes);
+  const missedReadback = await invoke(put, [[warning], []]);
+  assert.equal(missedReadback.status, 1, missedReadback.stderr);
+  assert.match(missedReadback.stderr, /compiler-cache-put catalog readback: cache miss/);
+  assert.deepEqual(missedReadback.keys, [key, key]);
+
+  for (const [args, context] of [[get, 'restore'], [put, 'readback']]) {
+    await t.test(`${args[0]} stops on catalog read denial despite transient diagnostics`, async denialTest => {
+      denialTest.after(() => rm(output, { force: true }));
+      const policyDenial = 'Failed to restore: cache read denied: scope lookup returned 503';
+      const authResponse = 'Failed to restore: Failed to GetCacheEntryDownloadURL: ' +
+        'Received non-retryable error: Failed request: (403) Forbidden: scope lookup returned 503';
+      for (const [replay, detail] of [
+        [[[warning], [['warning', policyDenial]]], policyDenial],
+        [[[unavailable, ['warning', authResponse], throttled]], authResponse],
+        [[[['throw', 'scope lookup returned 503', 401]]], 'HTTP 401: scope lookup returned 503'],
+      ]) {
+        const failed = await invoke(args, replay);
+        assert.equal(failed.status, 1, failed.stderr || failed.stdout);
+        assert.ok(failed.stderr.includes(`${args[0]} catalog ${context}: ${detail}`), failed.stderr);
+        assert.deepEqual(failed.keys, replay.map(() => key));
+        await assert.rejects(readFile(output), { code: 'ENOENT' });
+        assert.equal(await readFile(entry, 'utf8'), bytes);
+      }
+    });
+  }
+
+  for (const [replay, diagnostic] of [
+    [[[warning], [warning]], /compiler-cache-get catalog restore: Failed to restore: /],
+    [[[warning], []], /compiler-cache-get catalog restore: cache miss/],
+    [[[error], [unavailable], []], /compiler-cache-get catalog restore: cache miss/],
+    [[[error], [unavailable], [warning]], /compiler-cache-get catalog restore: Failed to restore: /],
+    [[[denied, warning]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning, denied, unavailable]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning], [denied, unavailable]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning, error]], /compiler-cache-get catalog restore: Failed to restore: /],
+    [[[['warning', 'Failed to restore:']]], /Failed to restore:/],
+  ]) {
+    const failed = await invoke(get, replay);
+    assert.equal(failed.status, 1, failed.stderr);
+    assert.match(failed.stderr, diagnostic);
+    assert.deepEqual(failed.keys, replay.map(() => key));
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  }
+
+  await writeFile(entry, 'x'.repeat(Number(size)));
+  const corrupt = await invoke(get, [[warning]]);
+  assert.equal(corrupt.status, 1, corrupt.stderr);
+  assert.match(corrupt.stderr, /checksum or length mismatch/);
+  assert.deepEqual(corrupt.keys, [key, key]);
+  await assert.rejects(readFile(output), { code: 'ENOENT' });
+  await rm(entry);
+  await t.test('bare and named diagnostics in one request fail before a later miss', async () => {
+    const mixed = await invoke(get, [[unavailable, error]]);
+    assert.equal(mixed.status, 1, mixed.stderr);
+    assert.match(mixed.stderr, /compiler-cache-get catalog restore: HTTP 503 Service Unavailable/);
+    assert.deepEqual(mixed.keys, [key]);
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  });
+  const miss = await invoke(get, []);
+  assert.equal(miss.status, 4, miss.stderr);
+  assert.deepEqual(miss.keys, [key]);
+
+  const unitKey = key.replace('-catalog-', '-unit-');
+  const unit = await invoke(['compiler-cache-get', 'unit', ...address.slice(1), output], [[warning]]);
+  assert.equal(unit.status, 1, unit.stderr);
+  assert.deepEqual(unit.keys, [unitKey]);
+  const event = join(root, 'event.json');
+  await writeFile(event, JSON.stringify({ repository: { default_branch: 'dev' } }));
+  const lookup = await invoke(['compiler-cache-lookup', 'unit', digest, output], [[warning]], { GITHUB_EVENT_PATH: event });
+  assert.equal(lookup.status, 1, lookup.stderr);
+  assert.match(lookup.stderr, /Failed to restore: /);
+  assert.deepEqual(lookup.keys, ['lean-compiler-unit-v1-' + digest + '-']);
+
+  await writeFile(entry + '.reserved', bytes);
+  // The original reservation stays invisible for the existing publication window.
+  const fallback = await invoke(put, [[], [], [], [], [], [], [warning]]);
+  assert.equal(fallback.status, 0, fallback.stderr);
+  assert.deepEqual(fallback.keys.slice(0, 6), Array(6).fill(key));
+  const retryKey = fallback.keys[6];
+  assert.equal(retryKey.slice(0, key.length), key);
+  assert.match(retryKey.slice(key.length), /^-retry-[0-9a-f]{16}$/);
+  assert.deepEqual(fallback.keys.slice(6), [retryKey, retryKey]);
+  assert.equal(await readFile(join(storage, retryKey), 'utf8'), bytes);
 });
 
 test('publisher pins dev directly and recovers the original source on retry', async t => {
