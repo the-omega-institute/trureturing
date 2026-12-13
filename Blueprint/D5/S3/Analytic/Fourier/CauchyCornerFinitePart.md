@@ -24,8 +24,23 @@ The source-equivalence registration observes the centered norm as a function of 
 
 Proof source https://github.com/the-omega-institute/trureturing-books/issues/10092#issuecomment-7647247132
 
+**Theorem 1.2 (Improved upper endpoint of the centered limit).**
+
+$$\exists d\in[0,\sqrt{2} \cdot (1-\frac{\operatorname{exp}\left(-2\right)}{2})], \operatorname{finitePart}\left(r\right)\to d (r\to\infty)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCornerFinitePart.cauchy_corner_finite_part_improved` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At regularizer a = 1 the absolute logarithmic error bound applies to F(r) for every r ≥ 0. As r tends to infinity, the existing finite-part convergence transfers this uniform upper bound to the same limit d. The finite-part convergence theorem supplies the lower endpoint 0.
+
+The elementary upper-bound note is associated with https://github.com/the-omega-institute/trureturing-requests/issues/2022. See the finite-part proof in the book source at https://github.com/the-omega-institute/trureturing-books/issues/10092#issuecomment-7647247132
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCornerFinitePart.cauchy_corner_finite_part`
+- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCornerFinitePart.cauchy_corner_finite_part_improved`
 - Dependency: [D5/S3/Analytic/Fourier/CauchyCornerSquareComparison](CauchyCornerSquareComparison.md)
 - Dependency: [D5/S3/Quantum/Analysis/TraceClass/FinitePinching](../../Quantum/Analysis/TraceClass/FinitePinching.md)

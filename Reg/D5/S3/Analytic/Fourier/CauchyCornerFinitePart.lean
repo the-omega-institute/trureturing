@@ -85,4 +85,61 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+local notation "B₀" => (Real.sqrt 2 * (1 - Real.exp (-2) / 2))
+
+def improvedArena : Arena where
+  signature := signature
+  Law V := ∃ d ∈ Icc (0 : ℝ) B₀, Tendsto (V.readout () ()) atTop (𝓝 d)
+
+private theorem improved_shifted_fails : ¬ improvedArena.Law shifted := by
+  rintro ⟨d, hd, ht⟩
+  obtain ⟨e, he, hlim⟩ := cauchy_corner_finite_part_improved
+  change Tendsto (fun r => finitePart r + 3) atTop (𝓝 d) at ht
+  have heq := tendsto_nhds_unique ht (hlim.add_const 3)
+  have hroot : Real.sqrt 2 ≤ 2 := Real.sqrt_le_iff.mpr (by norm_num)
+  have hB : B₀ ≤ Real.sqrt 2 := mul_le_of_le_one_right (Real.sqrt_nonneg _)
+    (by linarith [Real.exp_pos (-2)])
+  exact (not_le_of_gt (by linarith only [heq, he.1] : 2 < d)) ((hd.2.trans hB).trans hroot)
+
+def improvedEvidence : Registration improvedArena (type_of% cauchy_corner_finite_part_improved)
+    where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨cauchy_corner_finite_part_improved, shifted, improved_shifted_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    improvedArena.Law actual shifted improved_shifted_fails
+  dependence := evidence.dependence
+
+def improvedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    cauchy_corner_finite_part_improved (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.Fourier.CauchyCornerFinitePart.cauchy_corner_finite_part_improved.audit
+  realizationName := `Reg.D5.S3.Analytic.Fourier.CauchyCornerFinitePart.improvedEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨improvedArena⟩
+  objectArena := .source ⟨improvedArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source improvedArena ⟨improvedEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ r => finitePart r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.Fourier.CauchyCornerFinitePart
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["arg", "body", "arg", "fn", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.Fourier.CauchyCornerFinitePart

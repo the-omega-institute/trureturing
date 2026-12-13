@@ -21,7 +21,8 @@ noncomputable section
 
 local notation "μ₁" => (cellMeasure 1)
 
-private theorem cauchyDensity_measurable (b : ℝ) : Measurable (density b) := by
+/-- The one-sided Cauchy density is measurable across its seam. -/
+theorem density_measurable (b : ℝ) : Measurable (density b) := by
   unfold density
   exact Measurable.ite (measurableSet_lt measurable_const measurable_id)
     (by fun_prop) measurable_const
@@ -204,7 +205,8 @@ private theorem endpointProbe_projection_tendsto (t : ℝ) :
   have h := (continuous_star.tendsto (1 : ℂ)).comp (lowerEndpoint_mean_tendsto t)
   simpa only [Function.comp_def, star_one, mul_one] using (upperEndpoint_mean_tendsto t).mul h
 
-private theorem density_nonneg' {b : ℝ} (hb : 0 < b) (t : ℝ) : 0 ≤ density b t := by
+/-- The one-sided Cauchy density is nonnegative at positive widths. -/
+theorem density_nonneg {b : ℝ} (hb : 0 < b) (t : ℝ) : 0 ≤ density b t := by
   unfold density
   split
   · positivity
@@ -236,11 +238,11 @@ private theorem equalCellOscillation_ne_zero_of_equal_mass {b θ : ℝ} (hb : 0 
     tendsto_const_nhds.mul (hp t)
   have hbound (n : ℕ) (t : ℝ) : ‖g n t‖ ≤ density b t := by
     change ‖(density b t : ℂ) * p n t‖ ≤ density b t
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (density_nonneg' hb t)]
-    exact mul_le_of_le_one_right (density_nonneg' hb t) (endpointProbe_projection_norm_le n t)
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (density_nonneg hb t)]
+    exact mul_le_of_le_one_right (density_nonneg hb t) (endpointProbe_projection_norm_le n t)
   have hmeas (n : ℕ) : AEStronglyMeasurable (g n) volume := by
     have hd : Measurable (fun t => (density b t : ℂ)) :=
-      Complex.continuous_ofReal.measurable.comp (cauchyDensity_measurable b)
+      Complex.continuous_ofReal.measurable.comp (density_measurable b)
     have hp' : Continuous (p n) :=
       (endpointProbe n).continuous.comp unitCellProjection_lipschitz.continuous
     exact (hd.stronglyMeasurable.mul hp'.stronglyMeasurable).aestronglyMeasurable
