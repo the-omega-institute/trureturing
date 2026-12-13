@@ -5,7 +5,7 @@ doi: null
 url: https://arxiv.org/abs/2612.12915v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Geometry/Polygons/Roldan/FourPiece/LowerBound.four_piece_defect_lower_bound
+  - D5/S3/Geometry/Polygons/Roldan/FourPiece/Main.no_four_piece_defect_one
 ---
 
 # Roldán's four-piece chord-defect lower bound
@@ -30,7 +30,10 @@ $$
 Corollary 5.2 uses chord areas to bound the three-piece defect. In the
 four-piece case an off-center cap has area $x^2-n^2$, and twice its
 deviation from the mean $3n^2/2$ gives the discrepancy in the minimum.
+The defect-one theorem established the interface geometry used to
+classify the four-piece configurations.
 [Corollary 5.2](https://arxiv.org/html/2612.12915v1#S5.Thmtheorem2)
+· [Defect-one dossier](roldan-2026-taeuber-arp-four-piece-defect-one.md)
 
 ## Gap
 
