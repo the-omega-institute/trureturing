@@ -109,92 +109,79 @@ private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   norm_num at hR
   constructor <;> linarith only [hR,h.1,h.2]
 
-private theorem weighted_gap_lower_bound {a b u v d : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hd : 0 ≤ d) (hGap : d ≤ v-u) :
-    a*b/(a+b)*d^2 ≤ a*u^2+b*v^2 := by
-  have hsum := add_pos ha hb
-  have hc : 0 ≤ a*b/(a+b) := by positivity
-  have hSquare : d^2 ≤ (v-u)^2 := pow_le_pow_left₀ hd hGap 2
-  have hWeighted : a*b/(a+b)*(v-u)^2 ≤ a*u^2+b*v^2 := by
-    apply le_of_mul_le_mul_right _ hsum
-    have hEq : (a*b/(a+b)*(v-u)^2)*(a+b) = (a*b)*(v-u)^2 := by
-      field_simp
-    rw [hEq]
-    nlinarith only [sq_nonneg (a*u+b*v)]
-  exact (mul_le_mul_of_nonneg_left hSquare hc).trans hWeighted
+/-- The quadratic cost of the explicit weighted correction. For geometric projection take nonnegative weights with positive sum. -/
+theorem weighted_projection_cost (a b : ℝ) (s : ℝ × ℝ) :
+    let d := max 0 (s.1-s.2)
+    let P := s+(-b*d/(a+b),a*d/(a+b))
+    let R (z : ℝ × ℝ) := a*z.1^2+b*z.2^2
+    R (P-s) = a*b/(a+b)*d^2 := by
+  intro d P R
+  have h : P-s = (-b*d/(a+b),a*d/(a+b)) := add_sub_cancel_left _ _
+  rw [h]
+  dsimp [R]
+  by_cases hDen : a+b = 0
+  · simp [hDen]
+  · field_simp [hDen]
+    ring
 
-/-- An attained local minimum inherits the affine penalty from a two-sided quadratic estimate. -/
-private theorem local_min_projection {F : ℝ × ℝ → ℝ} {C : Set (ℝ × ℝ)} {s x : ℝ × ℝ} {a b ε : ℝ}
-    (ha : 0 < a) (hb : 0 < b) (hε : ε < 1)
-    (hx : x ∈ C ∩ {v | v.1 ≤ v.2})
-    (hMin : IsMinOn F (C ∩ {v | v.1 ≤ v.2}) x)
-    (hQuadratic : ∀ z ∈ C, let e := z-s
-      (1-ε)*(a*e.1^2+b*e.2^2) ≤ F z-F s ∧ F z-F s ≤ (1+ε)*(a*e.1^2+b*e.2^2))
-    (hProj : let d := max 0 (s.1-s.2)
-      s + (-b*d/(a+b),a*d/(a+b)) ∈ C) :
-    let value := a*b/(a+b)*max 0 (s.1-s.2)^2
-    (1-ε)*value ≤ F x-F s ∧ F x-F s ≤ (1+ε)*value := by
-  intro value
-  let d : ℝ := max 0 (s.1-s.2)
-  let u : ℝ := -b*d/(a+b)
-  let v : ℝ := a*d/(a+b)
-  let y : ℝ × ℝ := s+(u,v)
-  have hd : 0 ≤ d := le_max_left _ _
-  have hsum := add_pos ha hb
-  have hGap : v-u = d := by
-    dsimp [v,u]
-    field_simp
-    ring
-  have hyFeasible : y.1 ≤ y.2 := by
-    have hs : s.1-s.2 ≤ d := le_max_right _ _
-    change s.1+u ≤ s.2+v
-    linarith only [hs,hGap]
-  have hy : y ∈ C ∩ {v | v.1 ≤ v.2} := ⟨hProj,hyFeasible⟩
-  have hyQ : a*(y-s).1^2+b*(y-s).2^2 = value := by
-    have hY : y-s = (u,v) := add_sub_cancel_left s (u,v)
-    rw [hY]
-    dsimp [u,v,value,d]
-    field_simp
-    ring
-  have hxQ : value ≤ a*(x-s).1^2+b*(x-s).2^2 := by
-    by_cases hs : s.2 < s.1
-    · have hX : d ≤ (x-s).2-(x-s).1 := by
-        change d ≤ (x.2-s.2)-(x.1-s.1)
-        have hFeasible : x.1 ≤ x.2 := hx.2
-        rw [show d = s.1-s.2 from max_eq_right (sub_nonneg.mpr hs.le)]
-        linarith only [hFeasible]
-      exact weighted_gap_lower_bound ha hb hd hX
-    · have hD : d = 0 := max_eq_left (sub_nonpos.mpr (le_of_not_gt hs))
-      change a*b/(a+b)*d^2 ≤ _
-      rw [hD]
-      simpa using (show 0 ≤ a*(x-s).1^2+b*(x-s).2^2 by positivity)
-  refine ⟨(mul_le_mul_of_nonneg_left hxQ (sub_nonneg.mpr hε.le)).trans (hQuadratic x hx.1).1,?_⟩
-  have hUpper := (sub_le_sub_right (hMin hy) (F s)).trans (hQuadratic y hy.1).2
-  rwa [hyQ] at hUpper
+private theorem weighted_projection_expansion (a b : ℝ) (s x : ℝ × ℝ) :
+    let d := max 0 (s.1-s.2)
+    let P := s+(-b*d/(a+b),a*d/(a+b))
+    let F (z : ℝ × ℝ) := a*z.1^2+b*z.2^2
+    F (x-s) = F (P-s) + F (x-P) + 2*a*b*d/(a+b)*(x.2-x.1) := by
+  intro d P F
+  rcases le_or_gt s.1 s.2 with hs | hs
+  · have hd : d = 0 := max_eq_left (sub_nonpos.mpr hs)
+    have hP : P = s := by simp [P, hd]
+    simp [hP, F, hd]
+  · have hd : d = s.1-s.2 := max_eq_right (sub_nonneg.mpr hs.le)
+    by_cases hDen : a+b = 0
+    · have hP : P = s := by simp [P, hDen]
+      simp [hP, F, hDen]
+    · dsimp [F,P]
+      rw [hd]
+      field_simp [hDen]
+      ring
+
+/-- The weighted quadratic excess dominates the squared distance to the projection. -/
+theorem weighted_projection_excess {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {s x : ℝ × ℝ} (hx : x.1 ≤ x.2) :
+    let d := max 0 (s.1-s.2)
+    let P := s+(-b*d/(a+b),a*d/(a+b))
+    let F (z : ℝ × ℝ) := a*z.1^2+b*z.2^2
+    F (P-s) + F (x-P) ≤ F (x-s) := by
+  intro d P F
+  have h : F (x-s) = F (P-s) + F (x-P) + 2*a*b*d/(a+b)*(x.2-x.1) := weighted_projection_expansion a b s x
+  rw [h]
+  exact le_add_of_nonneg_right (mul_nonneg (by positivity : 0 ≤ 2*a*b*d/(a+b)) (sub_nonneg.mpr hx))
 
 set_option maxHeartbeats 1000000 in
-private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem attained_stationary_profile_comparison {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     {s : ℝ × ℝ → ℝ × ℝ} (hs0 : s (0,k) = (k,k)) (hs : ContinuousAt s (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,s p) = 0) :
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
-    let Qstat (p : ℝ × ℝ) := diagonalCurvature (capAt rho p) (1-p.1*p.2) +
-      p.1^2 * movingJointProfile rho (p.1,p.2,s p)
+    let F (p x : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,x)
     let A := 5 * anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
-    let C := A*D/(A+D)
-    ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+    ∀ ε > 0, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
       ∀ y ∈ cappedUnitDirections, H p y = Q p →
+        let z := scaledDepth p.1 y.1
         let d := max 0 ((s p).1-(s p).2)
-        (1-ε)*p.1^2*C*d^2 ≤ Q p-Qstat p ∧ Q p-Qstat p ≤ (1+ε)*p.1^2*C*d^2 := by
-  intro H Q Qstat A D C ε hε
+        let P := s p+(-D*d/(A+D), A*d/(A+D))
+        let R (v : ℝ × ℝ) := A*v.1^2+D*v.2^2
+        z.1 ≤ z.2 ∧ Q p = diagonalCurvature (capAt rho p) (1-p.1*p.2) + p.1^2*F p z ∧
+          F p z ≤ F p P ∧
+          ((1-ε)*R (z-s p) ≤ F p z-F p (s p) ∧
+            F p z-F p (s p) ≤ (1+ε)*R (z-s p)) ∧
+          ((1-ε)*R (P-s p) ≤ F p P-F p (s p) ∧
+            F p P-F p (s p) ≤ (1+ε)*R (P-s p)) := by
+  intro H Q F A D ε hε
   obtain ⟨hρ,hA,_,hD,hk,hScale,_,_,_⟩ := moving_stationary_branch hRoot hkDef
   have ha : 0 < A := by dsimp [A]; positivity
   have hb : 0 < D := hD
   let o : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
-  let F (v x : ℝ × ℝ) := movingJointProfile rho (v.1,v.2,x)
   let lift (v : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ := (v.1.1,v.1.2,v.2)
   have hLift : ContDiffAt ℝ 3 lift o := by unfold lift; fun_prop
   have hSmooth : ContDiffAt ℝ 3 (fun v => F v.1 v.2) o :=
@@ -218,7 +205,7 @@ private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialN
       have h₁ := mul_le_mul_of_nonneg_right (min_le_left (2*A) (2*D)) (sq_nonneg d.1)
       have h₂ := mul_nonneg hb.le (sq_nonneg d.2)
       linarith only [h₁,h₂]
-  have hRel := hessian_relative (moving_hessian_continuous (w := k) (q := k) hρ hk.ne') hm hε.1 hEll
+  have hRel := hessian_relative (moving_hessian_continuous (w := k) (q := k) hρ hk.ne') hm hε hEll
   obtain ⟨η,hη,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
     ((hSmooth.eventually (by norm_num)).and hRel)
   obtain ⟨δ₀,hδ₀,hReduce⟩ := moving_reduced_minimizer hRoot hkDef
@@ -265,21 +252,68 @@ private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialN
     have he : s p+d = x := by dsimp [d]; abel
     rw [he] at hTaylor
     constructor <;> linarith only [hTaylor.1,hTaylor.2]
-  have hBounds := local_min_projection ha hb hε.2 hzFeas hMin hQuadratic hPB
-  change Q p = diagonalCurvature (capAt rho p) (1-p.1*p.2) + p.1^2*F p z at hVal
-  have hGap : Q p-Qstat p = p.1^2*(F p z-F p (s p)) := by
-    rw [hVal]
-    dsimp [Qstat,F]
-    ring
+  let d := max 0 ((s p).1-(s p).2)
+  have hPFeas : (P (s p)).1 ≤ (P (s p)).2 := by
+    have hD := le_max_right (0 : ℝ) ((s p).1-(s p).2)
+    change _ ≤ d at hD
+    change (s p).1+(-D*d/(A+D)) ≤ (s p).2+(A*d/(A+D))
+    have hp : A*d/(A+D) - (-D*d/(A+D)) = d := by
+      field_simp [(add_pos ha hb).ne']
+      ring
+    linarith only [hD,hp]
+  exact ⟨hzFeas.2,hVal,hMin ⟨hPB,hPFeas⟩,hQuadratic z hzFeas.1,hQuadratic _ hPB⟩
+
+set_option maxHeartbeats 1000000 in
+private theorem stationary_value_comparison {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
+    {s : ℝ × ℝ → ℝ × ℝ} (hs0 : s (0,k) = (k,k)) (hs : ContinuousAt s (0,k))
+    (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,s p) = 0) :
+    let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    let Qstat (p : ℝ × ℝ) := diagonalCurvature (capAt rho p) (1-p.1*p.2) +
+      p.1^2 * movingJointProfile rho (p.1,p.2,s p)
+    let A := 5 * anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let C := A*D/(A+D)
+    ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+      ∀ y ∈ cappedUnitDirections, H p y = Q p →
+        let d := max 0 ((s p).1-(s p).2)
+        (1-ε)*p.1^2*C*d^2 ≤ Q p-Qstat p ∧ Q p-Qstat p ≤ (1+ε)*p.1^2*C*d^2 := by
+  intro H Q Qstat A D C ε hε
+  obtain ⟨_,hA,_,hD,_,_⟩ := moving_stationary_branch hRoot hkDef
+  have ha : 0 < A := by dsimp [A]; positivity
+  have hb : 0 < D := hD
+  have hCompare := attained_stationary_profile_comparison hRoot hkDef hs0 hs hStat ε hε.1
+  filter_upwards [hCompare] with p hP
+  intro ht y hy hAtt d
+  let z := scaledDepth p.1 y.1
+  let P := s p+(-D*d/(A+D), A*d/(A+D))
+  let R (v : ℝ × ℝ) := A*v.1^2+D*v.2^2
+  let F (v : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,v)
+  obtain ⟨hz,hVal,hMin,⟨hLo,_⟩,⟨_,hHi⟩⟩ := hP ht y hy hAtt
+  have hProjection : R (P-s p) = C*d^2 := weighted_projection_cost A D (s p)
+  have hExcess : R (P-s p) + R (z-P) ≤ R (z-s p) := weighted_projection_excess ha.le hb.le hz
+  have hCost : C*d^2 ≤ R (z-s p) := by
+    rw [← hProjection]
+    exact (le_add_of_nonneg_right (by dsimp [R]; positivity)).trans hExcess
+  change (1-ε)*R (z-s p) ≤ F z-F (s p) at hLo
+  change F z ≤ F P at hMin
+  change F P-F (s p) ≤ (1+ε)*R (P-s p) at hHi
+  have hLower := (mul_le_mul_of_nonneg_left hCost (sub_nonneg.mpr hε.2.le)).trans hLo
+  have hUpper := (sub_le_sub_right hMin (F (s p))).trans hHi
+  rw [hProjection] at hUpper
+  change Q p = diagonalCurvature (capAt rho p) (1-p.1*p.2) + p.1^2*F z at hVal
+  have hGap : Q p-Qstat p = p.1^2*(F z-F (s p)) := by rw [hVal]; dsimp [Qstat,F]; ring
   rw [hGap]
   constructor
-  · convert mul_le_mul_of_nonneg_left hBounds.1 (sq_nonneg p.1) using 1
+  · convert mul_le_mul_of_nonneg_left hLower (sq_nonneg p.1) using 1
     ring
-  · convert mul_le_mul_of_nonneg_left hBounds.2 (sq_nonneg p.1) using 1
+  · convert mul_le_mul_of_nonneg_left hUpper (sq_nonneg p.1) using 1
     ring
 
-private theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
-    {s : ℝ × ℝ → ℝ × ℝ} (hs : ContDiffAt ℝ 2 s (0,k))
+theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε)
+    {s : ℝ × ℝ → ℝ × ℝ} (hs : ContDiffAt ℝ 1 s (0,k))
     (hZero : ∀ᶠ w in 𝓝 k, s (0,w) = (k,w))
     {U : ℝ → ℝ} (hU : ContinuousAt U 0) (hU0 : U 0 = k)
     (hRoot : ∀ᶠ t in 𝓝 0, (s (t,U t)).2 = (s (t,U t)).1) :
@@ -290,9 +324,9 @@ private theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1
   let g (p : ℝ × ℝ) := (s (R p)).1-(s (R p)).2
   let V (t : ℝ) := -U t
   have hR0 : R (0,-k) = (0,k) := by simp [R]
-  have hRs : ContDiffAt ℝ 2 R (0,-k) := by unfold R; fun_prop
+  have hRs : ContDiffAt ℝ 1 R (0,-k) := by unfold R; fun_prop
   have hsR := (hR0.symm ▸ hs).comp (0,-k) hRs
-  have hg : ContDiffAt ℝ 1 g (0,-k) := (hsR.fst.sub hsR.snd).of_le (by norm_num)
+  have hg : ContDiffAt ℝ 1 g (0,-k) := hsR.fst.sub hsR.snd
   have hN : Tendsto (fun w : ℝ => -w) (𝓝 (-k)) (𝓝 k) := by
     simpa using continuous_neg.continuousAt.tendsto (x := -k)
   let j (w : ℝ) : ℝ × ℝ := (0,w)
@@ -307,14 +341,23 @@ private theorem reflected_depth_gap {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1
   have hV0 : V 0 = -k := congrArg Neg.neg hU0
   have hRootV : ∀ᶠ t in 𝓝 0, g (t,V t) = 0 :=
     hRoot.mono fun t ht => by exact sub_eq_zero.mpr (by simpa [g,R,V] using ht.symm)
-  have hBounds := positive_part_bounds hε hε₁ hg hT hV hV0 hRootV
+  let δ := min ε (1/2 : ℝ)
+  have hδ : 0 < δ := lt_min hε (by norm_num)
+  have hδOne : δ < 1 := (min_le_right _ _).trans_lt (by norm_num)
+  have hδε : δ ≤ ε := min_le_left _ _
+  have hBounds := positive_part_bounds hδ hδOne hg hT hV hV0 hRootV
   have hRT : Tendsto R (𝓝 (0,k)) (𝓝 (0,-k)) := by
     have hc : ContinuousAt R (0,k) := by unfold R; fun_prop
     exact hc.tendsto
   apply (hRT.eventually hBounds).mono
   intro p hp
   have he : R (R p) = p := by ext <;> simp [R]
-  simpa only [g,he,R,V,neg_sub_neg] using hp
+  have hb : (1-δ)*max 0 (U p.1-p.2) ≤ max 0 ((s p).1-(s p).2) ∧
+      max 0 ((s p).1-(s p).2) ≤ (1+δ)*max 0 (U p.1-p.2) := by
+    simpa only [g,he,R,V,neg_sub_neg] using hp
+  have hNonneg : 0 ≤ max 0 (U p.1-p.2) := le_max_left _ _
+  exact ⟨(mul_le_mul_of_nonneg_right (by linarith only [hδε]) hNonneg).trans hb.1,
+    hb.2.trans (mul_le_mul_of_nonneg_right (by linarith only [hδε]) hNonneg)⟩
 
 private theorem relative_square {D E C A ε : ℝ}
     (hε : ε ∈ Ioo (0 : ℝ) 1) (hE : 0 ≤ E) (hD : 0 ≤ D) (hC : 0 ≤ C)
@@ -410,7 +453,7 @@ theorem moving_cap_contact_value_loss :
         (1-ε)*p.1^2*C*max 0 (W p.1-p.2)^2 ≤ Q p-Qstat p ∧
           Q p-Qstat p ≤ (1+ε)*p.1^2*C*max 0 (W p.1-p.2)^2 := by
     have hδ : ε/4 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith only [hε.1], by linarith only [hε.2]⟩
-    have hDepth := reflected_depth_gap hδ.1 hδ.2 hs hZero hU.continuousAt hU0 hRootU
+    have hDepth := reflected_depth_gap hδ.1 (hs.of_le (by norm_num)) hZero hU.continuousAt hU0 hRootU
     have hVal := stationary_value_comparison hRoot rfl hs0 hs.continuousAt hStat (ε/4) hδ
     filter_upwards [hDepth,hVal,hUOpt,
       (continuous_fst.continuousAt.tendsto (x := (0,k))).eventually hUeqOn] with p h1 h2 hOpt hEq
