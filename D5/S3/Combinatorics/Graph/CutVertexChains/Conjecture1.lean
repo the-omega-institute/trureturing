@@ -4593,4 +4593,173 @@ private theorem two_cut_order_six_flower_tie {V : Type*} [Finite V] {G : SimpleG
   exact ⟨hbalanced.symm, hcycle.symm, by linarith only [h],
     ⟨fun he => by linarith only [he], fun he => by linarith only [he]⟩⟩
 
+/-- The incidence core of a graph with two cuts has just one inner block.
+Each cut has a leaf block, and the flowers can be ordered by mass. -/
+private theorem two_cut_core {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hc : cutCount G = 2) :
+    ∃ (a b : actualCuts D) (i : D.Index), a.val ≠ b.val ∧
+      (∀ v : actualCuts D, v = a ∨ v = b) ∧
+      a.val ∈ D.bag i ∧ b.val ∈ D.bag i ∧
+      (∀ j, D.IsInnerBlock j ↔ j = i) ∧
+      (∃ j, D.IsLeafAt a.val j) ∧ (∃ j, D.IsLeafAt b.val j) ∧
+      flowerMass D a.val ≤ flowerMass D b.val := by
+  let e : actualCuts D ≃ {v : V // Score.IsCut G v} :=
+    Equiv.subtypeEquivRight fun v => (D.cut_iff v).symm
+  have hcard : Nat.card (actualCuts D) = 2 := (Nat.card_congr e).trans hc
+  obtain ⟨a, b, hab, hall⟩ := Nat.card_eq_two_iff.mp hcard
+  have cuts (v : actualCuts D) : v = a ∨ v = b := by
+    have hv : v ∈ ({a, b} : Set (actualCuts D)) := hall.symm ▸ Set.mem_univ v
+    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hv
+  have both (j : D.Index) (hj : D.IsInnerBlock j) : a.val ∈ D.bag j ∧ b.val ∈ D.bag j := by
+    obtain ⟨v, w, hvw, hv, hw, hvc, hwc⟩ := hj
+    rcases cuts ⟨v, hvc⟩ with h | h <;> rcases cuts ⟨w, hwc⟩ with h' | h'
+    · exact (hvw ((congrArg Subtype.val h).trans (congrArg Subtype.val h').symm)).elim
+    · exact ⟨congrArg Subtype.val h ▸ hv, congrArg Subtype.val h' ▸ hw⟩
+    · exact ⟨congrArg Subtype.val h' ▸ hw, congrArg Subtype.val h ▸ hv⟩
+    · exact (hvw ((congrArg Subtype.val h).trans (congrArg Subtype.val h').symm)).elim
+  obtain ⟨i, _, hi⟩ := (core_flowers D a.property hc.ge).1 a.val a.property
+  obtain ⟨ha, hb⟩ := both i hi
+  have hne : a.val ≠ b.val := fun h => hab (Subtype.ext h)
+  have unique (j : D.Index) : D.IsInnerBlock j ↔ j = i :=
+    ⟨fun hj => D.eq_index_of_mem_pair hne (both j hj).1 (both j hj).2 ha hb,
+      fun h => h.symm ▸ hi⟩
+  have leaf (v : actualCuts D) : ∃ j, D.IsLeafAt v.val j := by
+    obtain ⟨j, k, hjk, hvj, hvk⟩ := v.property
+    by_cases hj : D.IsInnerBlock j
+    · exact ⟨k, hvk, fun hk => hjk (((unique j).mp hj).trans ((unique k).mp hk).symm)⟩
+    · exact ⟨j, hvj, hj⟩
+  by_cases hle : flowerMass D a.val ≤ flowerMass D b.val
+  · exact ⟨a, b, i, hne, cuts, ha, hb, unique, leaf a, leaf b, hle⟩
+  · exact ⟨b, a, i, hne.symm, fun v => (cuts v).symm, hb, ha, unique, leaf b, leaf a,
+      Nat.le_of_lt (Nat.lt_of_not_ge hle)⟩
+
+/-- The unique inner block and the two endpoint flowers give the exact
+order and connected-set count by two one-point gluings. -/
+private theorem two_cut_decomposition {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) {a b : actualCuts D} {i : D.Index}
+    (hab : a.val ≠ b.val) (hcuts : ∀ v : actualCuts D, v = a ∨ v = b)
+    (ha : a.val ∈ D.bag i) (hb : b.val ∈ D.bag i)
+    (hinner : ∀ j, D.IsInnerBlock j ↔ j = i)
+    (hla : ∃ j, D.IsLeafAt a.val j) (hlb : ∃ j, D.IsLeafAt b.val j) :
+    let B := D.bag i
+    let L := D.flower a.val
+    let R := D.flower b.val
+    let x : B := ⟨a.val, ha⟩
+    let y : B := ⟨b.val, hb⟩
+    let l : L := ⟨a.val, Set.mem_insert _ _⟩
+    let r : R := ⟨b.val, Set.mem_insert _ _⟩
+    (G.induce L).Connected ∧ (G.induce R).Connected ∧
+      Nat.card V = Nat.card B + flowerMass D a.val + flowerMass D b.val ∧
+      (connectedSetCount G : ℚ) =
+        twoFlowerScore (connectedSetCount (G.induce B)) (rootedCount (G.induce B) x)
+          (rootedCount (G.induce B) y)
+          (connectedSetsCard (G.induce B) (fun S => y ∈ S ∧ x ∈ S))
+          (connectedSetsCard (G.induce L) (fun S => l ∉ S)) (rootedCount (G.induce L) l)
+          (connectedSetsCard (G.induce R) (fun S => r ∉ S)) (rootedCount (G.induce R) r) := by
+  let B := D.bag i
+  let L := D.flower a.val
+  let R := D.flower b.val
+  let X := D.flowerOutside b.val
+  have hi := (hinner i).mpr rfl
+  let leftSep := D.flowerSeparation hG a.property ⟨i, ha, hi⟩ hla
+  let rightSep := D.flowerSeparation hG b.property ⟨i, hb, hi⟩ hlb
+  have blockSeam (c : actualCuts D) {v : V} (hvB : v ∈ B) (hvF : v ∈ D.flower c.val) :
+      v = c.val := by
+    by_contra hne
+    obtain ⟨j, hj, hvj⟩ := (Set.mem_insert_iff.mp hvF).resolve_left hne
+    exact flower_mem_not_cut D c.property hvF hne
+      ⟨i, j, fun e => hj.2 (e ▸ hi), hvB, hvj⟩
+  have hdis : Disjoint L R := by
+    rw [Set.disjoint_left]
+    intro v hvL hvR
+    have hna : v ≠ a.val := fun e =>
+      flower_mem_not_cut D b.property hvR (e.trans_ne hab) (e.symm ▸ a.property)
+    have hnb : v ≠ b.val := fun e =>
+      flower_mem_not_cut D a.property hvL (e.trans_ne hab.symm) (e.symm ▸ b.property)
+    obtain ⟨j, hj, hvj⟩ := (Set.mem_insert_iff.mp hvL).resolve_left hna
+    obtain ⟨k, hk, hvk⟩ := (Set.mem_insert_iff.mp hvR).resolve_left hnb
+    have he : j = k := by
+      by_contra h
+      exact flower_mem_not_cut D a.property hvL hna ⟨j, k, h, hvj, hvk⟩
+    exact hj.2 ⟨a.val, b.val, hab, hj.1, he ▸ hk.1, a.property, b.property⟩
+  have Bsub : B ⊆ X := by
+    intro v hv
+    by_cases h : v ∈ R
+    · exact Set.mem_insert_iff.mpr (Or.inl (blockSeam b hv h))
+    · exact Set.mem_insert_of_mem _ h
+  have Lsub : L ⊆ X := fun _ hv => Set.mem_insert_of_mem _ (Set.disjoint_left.mp hdis hv)
+  have edge_cover {v w : V} (h : G.Adj v w) :
+      (v ∈ B ∧ w ∈ B) ∨ (v ∈ L ∧ w ∈ L) ∨ (v ∈ R ∧ w ∈ R) := by
+    obtain ⟨j, hv, hw⟩ := D.cover_edge h
+    by_cases hj : j = i
+    · subst j
+      exact Or.inl ⟨hv, hw⟩
+    · obtain ⟨c, hc⟩ := block_contains_cut D hG a j
+      have hleaf : D.IsLeafAt c.val j := ⟨hc, fun h => hj ((hinner j).mp h)⟩
+      have hsub : D.bag j ⊆ D.flower c.val :=
+        fun _ hz => Set.mem_insert_of_mem _ ⟨j, hleaf, hz⟩
+      rcases hcuts c with rfl | rfl
+      · exact Or.inr (Or.inl ⟨hsub hv, hsub hw⟩)
+      · exact Or.inr (Or.inr ⟨hsub hv, hsub hw⟩)
+  have outsideSeam {v : V} (hvX : v ∈ X) (hvR : v ∈ R) : v = b.val :=
+    (Set.mem_insert_iff.mp hvX).resolve_right (not_not_intro hvR)
+  have edge_X {v w : X} (h : (G.induce X).Adj v w) :
+      (v.val ∈ B ∧ w.val ∈ B) ∨ (v.val ∈ L ∧ w.val ∈ L) := by
+    rcases edge_cover h with hB | hL | hR
+    · exact Or.inl hB
+    · exact Or.inr hL
+    · exact (h.ne (Subtype.ext ((outsideSeam v.property hR.1).trans
+        (outsideSeam w.property hR.2).symm))).elim
+  let p : OnePoint B L X :=
+    { left := ⟨Set.inclusion Bsub, Set.inclusion_injective Bsub⟩
+      right := ⟨Set.inclusion Lsub, Set.inclusion_injective Lsub⟩
+      a := ⟨a.val, ha⟩
+      b := ⟨a.val, Set.mem_insert _ _⟩
+      identify := by
+        intro x l
+        constructor
+        · intro h
+          have hx : x.val = l.val := congrArg Subtype.val h
+          have he := blockSeam a x.property (hx.symm ▸ l.property)
+          exact ⟨Subtype.ext he, Subtype.ext (hx.symm.trans he)⟩
+        · rintro ⟨rfl, rfl⟩
+          exact Subtype.ext rfl
+      cover := by
+        intro v
+        let : Nontrivial V := ⟨⟨a.val, b.val, hab⟩⟩
+        obtain ⟨w, hw⟩ := hG.preconnected.exists_adj_of_nontrivial v.val
+        rcases edge_cover hw with hB | hL | hR
+        · exact Or.inl ⟨⟨v.val, hB.1⟩, Subtype.ext rfl⟩
+        · exact Or.inr ⟨⟨v.val, hL.1⟩, Subtype.ext rfl⟩
+        · have he := outsideSeam v.property hR.1
+          exact Or.inl ⟨⟨v.val, he.symm ▸ hb⟩, Subtype.ext rfl⟩ }
+  have first_graph : G.induce X = p.graph (G.induce B) (G.induce L) := by
+    ext v w
+    change G.Adj v.val w.val ↔ ((G.induce B).map p.left).Adj v w ∨
+      ((G.induce L).map p.right).Adj v w
+    rw [SimpleGraph.map_adj, SimpleGraph.map_adj]
+    constructor
+    · intro h
+      rcases edge_X h with ⟨hv, hw⟩ | ⟨hv, hw⟩
+      · exact Or.inl ⟨⟨v.val, hv⟩, ⟨w.val, hw⟩, h, Subtype.ext rfl, Subtype.ext rfl⟩
+      · exact Or.inr ⟨⟨v.val, hv⟩, ⟨w.val, hw⟩, h, Subtype.ext rfl, Subtype.ext rfl⟩
+    · rintro (⟨x, y, h, rfl, rfl⟩ | ⟨x, y, h, rfl, rfl⟩) <;> exact h
+  let q := rightSep.onePoint
+  let y : B := ⟨b.val, hb⟩
+  have hy : q.a = p.left y := Subtype.ext rightSep.root
+  have hr : q.b = ⟨b.val, Set.mem_insert _ _⟩ := Subtype.ext rightSep.flowerRoot
+  have hL := flowerMass_pos_of_leaf D hla.choose_spec
+  have hR := flowerMass_pos_of_leaf D hlb.choose_spec
+  refine ⟨leftSep.flower_connected, rightSep.flower_connected, ?_, ?_⟩
+  · have h₁ := onePoint_card p
+    have h₂ := onePoint_card q
+    change Nat.card V + 1 = Nat.card X + Nat.card R at h₂
+    change 1 ≤ Nat.card L - 1 at hL
+    change 1 ≤ Nat.card R - 1 at hR
+    change Nat.card V = Nat.card B + (Nat.card L - 1) + (Nat.card R - 1)
+    omega
+  · have hg := rightSep.graph_eq
+    change G = q.graph (G.induce X) (G.induce R) at hg
+    rw [congrArg connectedSetCount hg, first_graph, two_cut_gluing_count _ _ _ p q y hy, hr]
+
 end D5.S3.Combinatorics.Graph.CutVertexChains
