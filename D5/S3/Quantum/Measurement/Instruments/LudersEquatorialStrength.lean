@@ -222,7 +222,8 @@ private theorem strength_roots (r s : ℝ) (hr : 0 ≤ r) (hs : 0 ≤ s) (h : r 
 private theorem radius_sq (a x : ℝ) : radius a x ^ 2 = a ^ 2 + x ^ 2 :=
   Real.sq_sqrt (add_nonneg (sq_nonneg a) (sq_nonneg x))
 
-private theorem axis_norm (n : Axis) :
+/-- Three Bloch coordinates form a unit axis exactly when their squares sum to one. -/
+theorem axis_norm (n : Axis) :
     ‖n‖ = 1 ↔ n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by
   have h := EuclideanSpace.real_norm_sq_eq n
   rw [Fin.sum_univ_three] at h

@@ -52,7 +52,8 @@ theorem vertices_in [Finite V] {s : Set V} {k : ℕ} (h : k ≤ s.ncard) :
   refine ⟨(Fin.castLEEmb h).trans (e.symm.toEmbedding.trans (Function.Embedding.subtype _)),
     fun i => (e.symm (Fin.castLE h i)).property⟩
 
-private theorem copy_of_matching [Finite V] {H : SimpleGraph V} {M : H.Subgraph}
+/-- A matching subgraph with at least `k` edges contains a labeled `k`-edge matching. -/
+theorem copy_of_matching [Finite V] {H : SimpleGraph V} {M : H.Subgraph}
     (hm : M.IsMatching) {k : ℕ} (hk : k ≤ M.edgeSet.ncard) :
     matchingGraph k ⊑ H := by
   classical
