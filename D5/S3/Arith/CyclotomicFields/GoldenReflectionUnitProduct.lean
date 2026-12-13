@@ -256,3 +256,86 @@ end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionReg
 #print axioms D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionRegulator.cyclic_derivative_image
 #print axioms D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionRegulator.two_reflection_lattice_image
 #print axioms D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionRegulator.two_reflection_mark_surjective
+
+namespace D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionTrace
+
+def geom (p : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n+1 => geom p n + p^n
+
+def differentSum (p : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n+1 => differentSum p n + (p^(n+1)-p^n)*(n+2)
+
+theorem geom_identity (p n : ℕ) (hp : 1 ≤ p) :
+    geom p n * (p-1) + 1 = p^n := by
+  induction n with
+  | zero => simp [geom]
+  | succ n ih =>
+      rw [geom, Nat.add_mul, pow_succ]
+      have hh : p-1+1=p := by omega
+      calc
+        geom p n*(p-1) + p^n*(p-1)+1
+            = (geom p n*(p-1)+1)+p^n*(p-1) := by ring
+        _ = p^n*(p-1+1) := by rw [ih]; ring
+        _ = p^n*p := by rw [hh]
+
+theorem different_identity (p n : ℕ) (hp : 1 ≤ p) :
+    differentSum p n + geom p n + 1 = (n+1)*p^n := by
+  induction n with
+  | zero => simp [differentSum,geom]
+  | succ n ih =>
+      have hh : p^n ≤ p^(n+1) := by
+        rw [pow_succ]
+        exact Nat.le_mul_of_pos_right _ (by omega)
+      have he : p^(n+1)-p^n+p^n=p^(n+1) := Nat.sub_add_cancel hh
+      have hmul := congrArg (fun t : ℕ => t*(n+2)) he
+      rw [Nat.add_mul] at hmul
+      rw [differentSum, geom]
+      calc
+        differentSum p n + (p^(n+1)-p^n)*(n+2) +
+              (geom p n+p^n) + 1
+            = (differentSum p n+geom p n+1) +
+                 p^n + (p^(n+1)-p^n)*(n+2) := by ring
+        _ = p^n*(n+2)+(p^(n+1)-p^n)*(n+2) := by rw [ih]; ring
+        _ = (n+1+1)*p^(n+1) := by rw [Nat.add_comm (p^n*(n+2)), hmul]; ring
+
+theorem trace_floor_below (d s n m i : ℕ) (hs : s<m)
+    (hd : d+s+1=(n+1)*m) (hi : i≤s) :
+    (d+i)/m=n := by
+  have hh : (n+1)*m=n*m+m := by ring
+  rw [hh] at hd
+  exact Nat.div_eq_of_lt_le (by omega) (by rw [hh]; omega)
+
+theorem trace_floor_critical_after (d s n m : ℕ)
+    (hs : s<m) (hd : d+s+1=(n+1)*m) :
+    (d+(s+1))/m=n+1 := by
+  have h : d+(s+1)=(n+1)*m := by omega
+  rw [h]
+  exact Nat.mul_div_cancel _ (by omega)
+
+theorem derivative_residues_distinct (m i j u v : ℕ) (hi : i<m) (hj : j<m)
+    (he : u*m+i=v*m+j) : i=j := by
+  have hz := congrArg (fun t : ℕ => t % m) he
+  simpa [Nat.add_comm _ i, Nat.add_comm _ j, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] using hz
+
+theorem critical_derivative_slot (d s n m j v : ℕ) (hs : s<m)
+    (hd : d+s+1=(n+1)*m)
+    (hj : 1≤j) (hjm : j≤m) (he : d=v*m+(j-1)) :
+    v=n ∧ j+s=m := by
+  have hv := trace_floor_below d s n m 0 hs hd (Nat.zero_le _)
+  rw [Nat.add_zero, he] at hv
+  have hdiv : (v*m+(j-1))/m=v := Nat.div_eq_of_lt_le (by omega) (by
+    rw [show (v+1)*m=v*m+m by ring]; omega)
+  rw [hdiv] at hv
+  subst v
+  rw [show (n+1)*m=n*m+m by ring] at hd
+  exact ⟨rfl, by omega⟩
+
+#print axioms geom_identity
+#print axioms different_identity
+#print axioms trace_floor_below
+#print axioms trace_floor_critical_after
+#print axioms derivative_residues_distinct
+#print axioms critical_derivative_slot
+end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionTrace
