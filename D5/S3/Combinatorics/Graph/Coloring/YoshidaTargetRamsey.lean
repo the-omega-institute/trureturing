@@ -680,24 +680,8 @@ def pathThreeFourEdges : SimpleGraph (Fin 3 ⊕ (Fin 4 × Bool)) :=
 /-- Disjoint union adds edge counts. -/
 theorem sum_edgeCount [Finite U] [Finite W] (G : SimpleGraph U) (H : SimpleGraph W) :
     (G ⊕g H).edgeSet.ncard = G.edgeSet.ncard + H.edgeSet.ncard := by
-  have h : (G ⊕g H).edgeSet =
-      Sym2.map Sum.inl '' G.edgeSet ∪ Sym2.map Sum.inr '' H.edgeSet := by
-    ext e
-    obtain ⟨u, v⟩ := e
-    rcases u with (u | u) <;> rcases v with (v | v) <;>
-      simp [Sym2.exists, Sym2.eq, SimpleGraph.sum]
-    · exact ⟨fun h => ⟨u, v, h, Or.inl ⟨rfl, rfl⟩⟩,
-        by rintro ⟨x, y, h, (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)⟩; exacts [h, h.symm]⟩
-    · exact ⟨fun h => ⟨u, v, h, Or.inl ⟨rfl, rfl⟩⟩,
-        by rintro ⟨x, y, h, (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)⟩; exacts [h, h.symm]⟩
-  have hd : Disjoint (Sym2.map (Sum.inl : U → U ⊕ W) '' G.edgeSet)
-      (Sym2.map (Sum.inr : W → U ⊕ W) '' H.edgeSet) := by
-    apply Set.disjoint_left.mpr
-    rintro _ ⟨⟨a, b⟩, _, rfl⟩ ⟨⟨c, d⟩, _, he⟩
-    simp [Sym2.eq] at he
-  rw [h, Set.ncard_union_eq hd,
-    Set.ncard_image_of_injective _ (Sym2.map.injective Sum.inl_injective),
-    Set.ncard_image_of_injective _ (Sym2.map.injective Sum.inr_injective)]
+  simpa only [Nat.card_sum, Nat.card_coe_set_eq] using
+    Nat.card_congr (SimpleGraph.edgeSetSumEquiv (G := G) (H := H))
 
 /-- A path on `p` vertices has `p - 1` edges. -/
 theorem path_edgeCount (p : ℕ) : (pathGraph p).edgeSet.ncard = p - 1 := by

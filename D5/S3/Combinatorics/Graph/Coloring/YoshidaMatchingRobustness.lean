@@ -52,9 +52,6 @@ theorem vertices_in [Finite V] {s : Set V} {k : ℕ} (h : k ≤ s.ncard) :
   refine ⟨(Fin.castLEEmb h).trans (e.symm.toEmbedding.trans (Function.Embedding.subtype _)),
     fun i => (e.symm (Fin.castLE h i)).property⟩
 
-private theorem matching_adj (k : ℕ) (i : Fin k) :
-    (matchingGraph k).Adj (i, false) (i, true) := ⟨rfl, Bool.false_ne_true⟩
-
 private theorem copy_of_matching [Finite V] {H : SimpleGraph V} {M : H.Subgraph}
     (hm : M.IsMatching) {k : ℕ} (hk : k ≤ M.edgeSet.ncard) :
     matchingGraph k ⊑ H := by
