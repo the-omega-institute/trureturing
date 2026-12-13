@@ -852,6 +852,17 @@ async function runModuleCache() {
       throw new Error('shard_mib must be between 1 and 2047');
     }
     const publicationKind = kind || 'compiler';
+    if (publicationKind === 'report' && process.env.LEAN_REPORT_PLAN_CHECKOUT === 'true') {
+      const profile = join(workspace, 'release-workflow/Meta/module-report-plan');
+      const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
+        'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
+        encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
+      }).trim();
+      if (!isAbsolute(tool)) throw new Error('missing controller report plan writer');
+      return execFileSync(tool, ['plan-report-checkout'], {
+        stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+      });
+    }
     args = ['plan', '--kind', publicationKind, '--capacity', String(capacity * 1024 ** 2),
       '--output', plan, '--prepare-release'];
     if (publicationKind === 'compiler') {
