@@ -451,4 +451,18 @@ theorem cauchy_corner_finite_part :
     0 = f ⟨0, mem_Ici.2 le_rfl⟩ := finitePart_zero.symm
     _ ≤ ⨆ r, f r := le_ciSup hb _
 
+/-- The centered trace norm converges to a value in the interval with the improved square
+comparison as its upper endpoint. -/
+theorem cauchy_corner_finite_part_improved :
+    ∃ d ∈ Icc (0 : ℝ) (Real.sqrt 2 * (1 - Real.exp (-2) / 2)),
+      Tendsto finitePart atTop (𝓝 d) := by
+  obtain ⟨d, hd, hlim⟩ := cauchy_corner_finite_part.2.2
+  refine ⟨d, ⟨hd.1, le_of_tendsto hlim ?_⟩, hlim⟩
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with r hr
+  obtain ⟨hK, _, hT, _, _, hb, _⟩ :=
+    cauchy_corner_square_comparison_improved 1 r zero_lt_one hr
+  have hn : square r = ofOperator _ hT := Subtype.ext (square_coe hr hK)
+  rw [finitePart, hn, norm_eq_traceNorm]
+  simpa only [div_one, ofOperator_coe] using (le_abs_self _).trans hb
+
 end D5.S3.Analytic.Fourier.CauchyCornerFinitePart
