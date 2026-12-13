@@ -320,3 +320,40 @@ end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBud
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget.competitive_phase
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget.cubic_deficit
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeBudget.unsaturated_cross
+
+namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeRankTwoDescent
+open scoped ComplexConjugate
+
+theorem gram_schur (a b : ℝ) (k M Y : ℂ) :
+    a*(b*Complex.normSq M+a*Complex.normSq Y-2*(conj M*k*Y).re) -
+      (a*b-Complex.normSq k)*Complex.normSq M =
+      Complex.normSq ((a:ℂ)*Y-conj k*M) := by
+  simp only [Complex.normSq_apply, Complex.mul_re, Complex.mul_im,
+    Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.conj_re, Complex.conj_im]
+  ring
+
+theorem mixed_rank_real (M k D : ℂ) (hk : k.re=0) :
+    (conj M*k*D).re = -k.im*(conj M*D).im := by
+  simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im, hk]
+  ring
+
+theorem phase_recovery (s : ℝ) (M D : ℂ) :
+    (conj M*((2*(s:ℂ))*M-Complex.I*(1-(s:ℂ)^2)*D)).re =
+      2*s*Complex.normSq M+(1-s^2)*(conj M*D).im := by
+  simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.conj_re, Complex.conj_im, Complex.I_re, Complex.I_im,
+    Complex.one_re, Complex.one_im, pow_two]
+  norm_num [show (2:ℂ) = (1:ℂ)+1 by norm_num, Complex.add_re, Complex.add_im]
+  ring
+
+theorem quadratic_close (s w A B : ℝ)
+    (h : w^2 ≤ A*s^2+B*s*w) : w^2 ≤ (2*A+B^2)*s^2 := by
+  nlinarith only [h, sq_nonneg (w-B*s)]
+
+#print axioms gram_schur
+#print axioms mixed_rank_real
+#print axioms phase_recovery
+#print axioms quadratic_close
+end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf.LatitudeRankTwoDescent

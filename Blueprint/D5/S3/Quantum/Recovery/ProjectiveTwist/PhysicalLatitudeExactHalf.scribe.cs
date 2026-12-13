@@ -31,5 +31,17 @@ internal sealed class PhysicalLatitudeExactHalfDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text("For 0<s<=1/3, the written original-matrix adapter gives t >= 1/2 - s^3(2-s)/(1-s)^2. Lean checks the scalar conclusion from the listed sector inequalities, not the adapter, nor sharpness or general RT."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rt-latitude-cross-unsaturation"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.unsaturated_cross"),
                 H("Both cross blocks cannot simultaneously saturate"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The native conclusion uses a scalar squared-norm bound. The written application excludes a block-diagonal competitive rank-two companion for 0<s<=1/8 after ruling out a zero diagonal sector."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The native conclusion uses a scalar squared-norm bound. The written application excludes a block-diagonal competitive rank-two companion for 0<s<=1/8 after ruling out a zero diagonal sector."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-ranktwo-schur-deficit"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.gram_schur"),
+                H("Rank-two block reduction factors the diagonal defect as a squared norm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This exact scalar identity is the numerator used in the written Gram and positive-semidefinite reduction."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-ranktwo-mixed-real"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.mixed_rank_real"),
+                H("An imaginary same-sector entry extracts the mixed phase error"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This is the real-part cancellation used in the written competitive rank-two analysis."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-ranktwo-phase-recovery"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.phase_recovery"),
+                H("The plus-sector equation recovers the real phase numerator"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The rank and compactness arguments are written. They restrict competitive limits to two points rather than an unrestricted semicircle."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-ranktwo-quadratic-closure"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.quadratic_close"),
+                H("A quadratic error budget improves the deficit order"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("This algebraic endpoint closes the scale inequalities in the written asymptotic lower bound for the original rank-two latitude. It does not certify the physical Gram supplier or prove general recovery."))), DescribeRole.Theorem))));
 }
