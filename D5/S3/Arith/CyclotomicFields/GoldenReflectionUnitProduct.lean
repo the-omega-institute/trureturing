@@ -697,3 +697,103 @@ theorem critical_digit_staircase
 #print axioms lower_critical_digit_transfer
 #print axioms penultimate_coefficient_digit
 end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.ReflectionTower
+
+namespace D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.RelativeNormPrecision
+/-- The minimum term of the degree-p relative different fixes the first
+nonleading coefficient, and constrains all other positive-degree coefficients. -/
+theorem relative_derivative_box (p B r v : ℤ)
+    (hr : 1 ≤ r ∧ r < p)
+    (h : p*B+p-2 ≤ p*v+r-1) :
+    B ≤ v ∧ (r < p-1 → B+1 ≤ v) ∧
+      (p*v+r-1 = p*B+p-2 ↔ r=p-1 ∧ v=B) := by
+  have hp : 0 ≤ p := by omega
+  have hB : B ≤ v := by
+    by_contra! hh
+    have hle := mul_le_mul_of_nonneg_left (show v+1 ≤ B by omega) hp
+    nlinarith only [hle,h,hr.1,hr.2]
+  have hnext : r < p-1 → B+1 ≤ v := by
+    intro hlt
+    by_contra! hn
+    have he : v=B := by omega
+    subst v
+    linarith
+  refine ⟨hB,hnext,?_⟩
+  constructor
+  · intro he
+    have huv : v ≤ B := by
+      by_contra! hgt
+      have hle := mul_le_mul_of_nonneg_left (show B+1 ≤ v by omega) hp
+      nlinarith only [hle,he,hr.1]
+    have hev : v=B := le_antisymm huv hB
+    subst v
+    exact ⟨by linarith,rfl⟩
+  · rintro ⟨rfl,rfl⟩
+    ring
+/-- Norm evaluation shifts every nonconstant coefficient by one relative
+valuation unit compared with its derivative. The distinguished term occurs
+at r=p−1; all others have strictly greater evaluation valuation. -/
+theorem relative_norm_eval_slot (p B r v : ℤ)
+    (hr : 1 ≤ r ∧ r < p)
+    (h : p*B+p-2 ≤ p*v+r-1) :
+    p*B+p-1 ≤ p*v+r ∧
+      (p*v+r = p*B+p-1 ↔ r=p-1 ∧ v=B) := by
+  refine ⟨by linarith,?_⟩
+  have he := (relative_derivative_box p B r v hr h).2.2
+  constructor
+  · intro h'
+    exact he.mp (by linarith)
+  · intro h'
+    have hm := he.mpr h'
+    linarith
+/-- Raising two elements in the pth ideal power to a positive power retains
+all extra ideal precision already present in their difference. -/
+theorem ideal_power_difference {R : Type*} [CommRing R] (P : Ideal R)
+    (p r : ℕ) (a b : R) (ha : a ∈ P^p) (hb : b ∈ P^p)
+    (hab : a-b ∈ P^r) (k : ℕ) :
+    a^(k+1)-b^(k+1) ∈ P^(r+p*k) := by
+  induction k with
+  | zero => simpa using hab
+  | succ k ih =>
+    have hp : b^(k+1) ∈ P^(p*(k+1)) := by
+      rw [pow_mul]
+      exact Ideal.pow_mem_pow hb _
+    have hv : a*(a^(k+1)-b^(k+1)) ∈ P^(r+p*(k+1)) := by
+      have hh := Ideal.mul_mem_mul ha ih
+      rw [← pow_add] at hh
+      convert hh using 2
+      rw [Nat.mul_succ]; omega
+    have hw : (a-b)*b^(k+1) ∈ P^(r+p*(k+1)) := by
+      have hh := Ideal.mul_mem_mul hab hp
+      simpa only [← pow_add] using hh
+    have he : a^(k+1+1)-b^(k+1+1)=a*(a^(k+1)-b^(k+1))+(a-b)*b^(k+1) := by
+      rw [pow_succ, pow_succ]
+      ring
+    rw [he]
+    exact Ideal.add_mem _ hv hw
+/-- The relative norm correction crosses the *second* absolute trace cutoff
+at every index strictly beyond the preceding critical slot. -/
+theorem second_digit_cutoff (p s k m r : ℕ)
+    (hp : 3 ≤ p) (hs : p*s+1 = r) (hk : s < k) :
+    m+r+1 ≤ m-1+p*k := by
+  have he : p*s+p ≤ p*k := by
+    rw [← Nat.mul_succ]
+    exact Nat.mul_le_mul_left p (by omega)
+  omega
+/-- Exact two-digit trace transfer from the relative-norm precision and the
+absolute trace-ideal divisor. The genuine conductor supplies both inputs. -/
+theorem second_digit_norm_trace {R : Type*} [CommRing R] (P : Ideal R)
+    (p m s j : ℕ) (a b : R) (ha : a ∈ P^p) (hb : b ∈ P^p)
+    (hab : a-b ∈ P^(m+p-1)) (hcut : m+s+1 ≤ m+p-1+p*j)
+    (T : R →+ ℤ) (d : ℤ) (hT : ∀ y ∈ P^(m+s+1), d ∣ T y) :
+    Int.ModEq d (T (b^(j+1))) (T (a^(j+1))) := by
+  have he := ideal_power_difference P p (m+p-1) a b ha hb hab j
+  have hin : a^(j+1)-b^(j+1) ∈ P^(m+s+1) :=
+    Ideal.pow_le_pow_right hcut he
+  rw [Int.modEq_iff_dvd, ← map_sub]
+  exact hT _ hin
+
+#print axioms relative_derivative_box
+#print axioms relative_norm_eval_slot
+#print axioms second_digit_cutoff
+#print axioms second_digit_norm_trace
+end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.RelativeNormPrecision
