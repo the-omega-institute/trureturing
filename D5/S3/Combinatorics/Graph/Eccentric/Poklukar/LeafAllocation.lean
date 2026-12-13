@@ -212,19 +212,14 @@ private theorem sum_replacePair {R : Type*} [AddCommMonoid R] (f : Fin m → ℕ
     (k : Fin m → ℕ) {i j : Fin m} (hij : i ≠ j) (a b : ℕ) :
     (∑ t, f t (replacePair k i j a b t)) + (f i (k i) + f j (k j)) =
       (∑ t, f t (k t)) + (f i a + f j b) := by
-  let rest := (Finset.univ.erase i).erase j
   have hj : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ _⟩
-  have hsplit (g : Fin m → R) :
-      (∑ t, g t) = (∑ t ∈ rest, g t) + g j + g i := by
+  have hbase : (∑ t, f t (k t)) =
+      (∑ t ∈ (Finset.univ.erase i).erase j, f t (k t)) + f j (k j) + f i (k i) := by
     rw [Finset.sum_erase_add _ _ hj, Finset.sum_erase_add _ _ (Finset.mem_univ i)]
-  have hrest : (∑ t ∈ rest, f t (replacePair k i j a b t)) = ∑ t ∈ rest, f t (k t) := by
-    apply Finset.sum_congr rfl
-    intro t ht
-    have htj := (Finset.mem_erase.mp ht).1
-    have hti := (Finset.mem_erase.mp (Finset.mem_erase.mp ht).2).1
-    simp [replacePair, Function.update_of_ne, hti, htj]
-  rw [hsplit (fun t => f t (replacePair k i j a b t)), hrest, hsplit (fun t => f t (k t))]
-  simp only [replacePair, Function.update_self, Function.update_of_ne hij.symm]
+  simp_rw [replacePair, Function.apply_update]
+  rw [Finset.sum_update_of_mem (Finset.mem_univ i),
+    Finset.sum_update_of_mem (by simpa only [Finset.sdiff_singleton_eq_erase] using hj),
+    Finset.sdiff_singleton_eq_erase, Finset.sdiff_singleton_eq_erase, hbase]
   ac_rfl
 
 private theorem replacePair_le_cap {c : ℕ} {k : Fin m → ℕ} (hk : ∀ i, k i ≤ c)

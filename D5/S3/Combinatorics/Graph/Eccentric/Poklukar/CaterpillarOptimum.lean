@@ -258,15 +258,6 @@ private theorem counts_eq_canonical_or_reverse {k : Fin m → ℕ} (hc : 0 < c)
     · rw [(alternatingOrder m).symm.injective hp, Fin.rev_rev]
       exact hflip.2
 
-private theorem inverseIndex_eq_ranked (k : Fin m → ℕ) :
-    Poklukar.Caterpillar.inverseIndex (Graph (extend k)) =
-      2 * (m + 1 : ℚ) + score (fun t : Fin m => rankedEcc (m + 1) t) (k ∘ alternatingOrder m) := by
-  rw [inverseIndex_eq_score]
-  congr 1
-  unfold score
-  rw [← (alternatingOrder m).sum_comp]
-  simp only [Function.comp_apply, spineEcc_alternating]
-
 theorem allocation_score_le {k : Fin m → ℕ} (hcap : ∀ i, k i ≤ c)
     (htotal : (∑ i, k i) = K) :
     Poklukar.Caterpillar.inverseIndex (Graph (extend k)) ≤

@@ -117,7 +117,7 @@ private theorem eccentricity_le_diam [Finite V] (hT : T.Connected) (v : V) :
   let : Nonempty V := hT.nonempty
   exact ENat.toNat_le_toNat eccent_le_ediam (connected_iff_ediam_ne_top.mp hT)
 
-private theorem dist_of_leaf (hT : T.Connected) {z x v : V}
+theorem dist_of_leaf (hT : T.Connected) {z x v : V}
     (hz : ∀ w, T.Adj z w ↔ w = x) (hv : v ≠ z) :
     T.dist z v = 1 + T.dist x v := by
   have hx : x ≠ z := ((hz x).2 rfl).ne'
@@ -168,7 +168,8 @@ private theorem IsLeafTransfer.eccentricity_bounds [Finite V] {L : Finset V} {a 
       have hle : T.dist a v ≤ T.diam := dist_bound
       omega
 
-private theorem degree_of_leaf [Fintype V] {z x : V} (hz : ∀ v, T.Adj z v ↔ v = x) :
+theorem degree_of_leaf [Fintype V] [DecidableRel T.Adj] {z x : V}
+    (hz : ∀ v, T.Adj z v ↔ v = x) :
     T.degree z = 1 :=
   degree_eq_one_iff_existsUnique_adj.mpr ⟨x, (hz x).2 rfl, fun v hv => (hz v).1 hv⟩
 
@@ -217,17 +218,43 @@ private theorem IsLeafTransfer.degrees [Fintype V] {L : Finset V} {x a p : V}
     rw [← card_neighborFinset_eq_degree, hneigh, card_neighborFinset_eq_degree]
 
 /-- Each vertex contributes eccentricity divided by degree for `a = -1, b = 1`. -/
-noncomputable def inverseContribution [Fintype V] (T : SimpleGraph V) (v : V) : ℚ :=
+noncomputable def inverseContributionWithAdj [Fintype V] (T : SimpleGraph V)
+    [DecidableRel T.Adj] (v : V) : ℚ :=
   (eccentricity T v : ℚ) / (T.degree v : ℚ)
+
+/-- The vertex contribution using the classical adjacency decider. -/
+noncomputable def inverseContribution [Fintype V] (T : SimpleGraph V) (v : V) : ℚ :=
+  inverseContributionWithAdj T v
 
 /-- The inverse connective eccentricity index with a given adjacency decider. -/
 noncomputable def inverseIndexWithAdj [Fintype V] (T : SimpleGraph V)
     [DecidableRel T.Adj] : ℚ :=
-  ∑ v, (eccentricity T v : ℚ) / (T.degree v : ℚ)
+  ∑ v, inverseContributionWithAdj T v
 
 /-- The rational inverse connective eccentricity index on a finite carrier. -/
 noncomputable def inverseIndex [Fintype V] (T : SimpleGraph V) : ℚ :=
   inverseIndexWithAdj T
+
+section Isomorphism
+
+variable {W : Type*} {G : SimpleGraph V} {J : SimpleGraph W}
+
+theorem eccent_iso (f : G ≃g J) (x : V) : J.eccent (f x) = G.eccent x := by
+  unfold SimpleGraph.eccent
+  rw [← f.toEquiv.iSup_comp (g := J.edist (f x))]
+  exact (congrArg iSup (funext (OmegaMath.TreeGraft.edist_iso f x))).symm
+
+/-- The index is invariant under graph isomorphism with either adjacency decider. -/
+theorem inverseIndexWithAdj_iso [Fintype V] [Fintype W] [DecidableRel G.Adj] [DecidableRel J.Adj]
+    (f : G ≃g J) : inverseIndexWithAdj G = inverseIndexWithAdj J := by
+  unfold inverseIndexWithAdj
+  apply Finset.sum_equiv f.toEquiv (by simp)
+  intro x _
+  rw [inverseContributionWithAdj, inverseContributionWithAdj, eccentricity, eccentricity]
+  change _ = ((J.eccent (f x)).toNat : ℚ) / (J.degree (f x) : ℚ)
+  rw [eccent_iso f x, f.degree_eq x]
+
+end Isomorphism
 
 /-- Transfer all pendant neighbors of `x` other than its retained neighbor `p`
 to a diametral endpoint. This preserves the maximum degree exactly and gives
@@ -294,7 +321,7 @@ private theorem exists_leaf_transfer_with_gain [Fintype V] {x a b p : V} (hT : T
     intro v hv
     have hv' : v ∉ changed := (Finset.mem_sdiff.mp hv).2
     simp only [changed, Finset.mem_insert, not_or] at hv'
-    unfold inverseContribution
+    unfold inverseContribution inverseContributionWithAdj
     rw [hDegree v hv'.1 hv'.2.1]
     apply div_le_div_of_nonneg_right _ (by positivity)
     exact_mod_cast hKeep v hv'.2.2
@@ -304,14 +331,14 @@ private theorem exists_leaf_transfer_with_gain [Fintype V] {x a b p : V} (hT : T
       _ = ∑ _v ∈ L, ((eccentricity T x : ℚ) + 1) := by
         apply Finset.sum_congr rfl
         intro v hv
-        simp [inverseContribution, degree_of_leaf (hL v hv), hOldL v hv]
+        simp [inverseContribution, inverseContributionWithAdj, degree_of_leaf (hL v hv), hOldL v hv]
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
   have hNewSum : (L.card : ℚ) * ((T.diam : ℚ) + 1) ≤
       ∑ v ∈ L, inverseContribution H v := by
     rw [← nsmul_eq_mul, ← Finset.sum_const]
     apply Finset.sum_le_sum
     intro v hv
-    simp only [inverseContribution, degree_of_leaf (hH.leaf_adj hv), Nat.cast_one, div_one]
+    simp only [inverseContribution, inverseContributionWithAdj, degree_of_leaf (hH.leaf_adj hv), Nat.cast_one, div_one]
     exact_mod_cast (hMove v hv).2.ge
   have hSplit (J : SimpleGraph V) :
       inverseIndex J = inverseContribution J x + inverseContribution J a +
@@ -325,7 +352,7 @@ private theorem exists_leaf_transfer_with_gain [Fintype V] {x a b p : V} (hT : T
     (hKeep x hx) (hOldA ▸ hKeep a ha) (L' := T.diam + 1) le_rfl
   refine ⟨H, hH, hNewMaximum, hPos, hGain.trans ?_⟩
   rw [hSplit H, hSplit T, hOldSum]
-  simp only [inverseContribution, hOldX, hNewX, hda, hNewA, hOldA,
+  simp only [inverseContribution, inverseContributionWithAdj, hOldX, hNewX, hda, hNewA, hOldA,
     Nat.cast_one, Nat.cast_add, div_one] at hNewSum hRest ⊢
   linarith only [hNewSum, hRest]
 

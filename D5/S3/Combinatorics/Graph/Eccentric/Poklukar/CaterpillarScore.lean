@@ -12,6 +12,7 @@ import D5.S3.Combinatorics.Graph.Distances.TreeContact
 import D5.S3.Combinatorics.Graph.Distances.TreeGraft
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.LeafTransfer
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.ScoreSums
+import D5.S3.Combinatorics.Graph.Domination.LeeLiuThreeRowIntegerDomination
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Rat.Floor
 
@@ -94,9 +95,9 @@ instance graphAdjDecidable {l : ℕ} (counts : Fin l → ℕ) :
   infer_instance
 
 theorem degree_leaf (i : Fin (D + 1)) (j : Fin (k i)) :
-    (Graph k).degree (leaf k i j) = 1 := by
-  exact degree_eq_one_iff_existsUnique_adj.mpr
-    ⟨root k i, (adj_leaf_iff k i j _).2 rfl, fun v => (adj_leaf_iff k i j v).1⟩
+    (Graph k).degree (leaf k i j) = 1 :=
+  SimpleGraph.Poklukar.degree_of_leaf (T := Graph k) (z := leaf k i j) (x := root k i)
+    (adj_leaf_iff k i j)
 
 private def rootNeighbors (i : Fin (D + 1)) :
     ((pathGraph (D + 1)).neighborSet i ⊕ Fin (k i)) ≃ (Graph k).neighborSet (root k i) := by
@@ -232,18 +233,12 @@ theorem diameter (hzero : k 0 = 0) (hlast : k (Fin.last D) = 0) :
 
 private theorem dist_leaf_root (i j : Fin (D + 1)) (r : Fin (k i)) :
     (Graph k).dist (leaf k i r) (root k j) = 1 + Nat.dist i.val j.val := by
-  rw [← spine_dist k i j]
-  have conn := connected k
-  apply le_antisymm
-  · have h := conn.dist_triangle (u := leaf k i r) (v := root k i) (w := root k j)
-    rwa [dist_eq_one_iff_adj.mpr ((adj_leaf_iff k i r _).2 rfl)] at h
-  · obtain ⟨p, hp⟩ := conn.exists_walk_length_eq_dist (leaf k i r) (root k j)
-    cases p with
-    | @cons _ w _ hadj tail =>
-      have hw := (adj_leaf_iff k i r w).1 hadj
-      subst w
-      rw [← hp, Walk.length_cons]
-      simpa [Nat.add_comm] using Nat.add_le_add_left (dist_le tail) 1
+  have hne : root k j ≠ leaf k i r := by
+    intro h
+    have hv := congrArg (fun v : Vertex (parts k) => v.2.val) h
+    simp [root, leaf] at hv
+  rw [SimpleGraph.Poklukar.dist_of_leaf (connected k) (adj_leaf_iff k i r) hne, spine_dist]
+
 
 def spineEcc (i : Fin (D + 1)) : ℕ := max i.val (D - i.val)
 
@@ -269,47 +264,22 @@ private theorem eccent_leaf (hzero : k 0 = 0) (hlast : k (Fin.last D) = 0)
     Fin.val_zero, Fin.val_last, Nat.dist_zero_right, Nat.dist_eq_sub_of_le hi, spineEcc]
   omega
 
+open D5.S3.Combinatorics.Graph.Domination.LeeLiuThreeRowIntegerDomination (path_neighbor_sum)
+
 theorem path_degree_zero (hD : 0 < D) : (pathGraph (D + 1)).degree 0 = 1 := by
-  apply degree_eq_one_iff_existsUnique_adj.mpr
-  let one : Fin (D + 1) := ⟨1, by omega⟩
-  refine ⟨one, pathGraph_adj.mpr (.inl rfl), fun i hi => Fin.ext ?_⟩
-  have h := pathGraph_adj.mp hi
-  change i.val = 1
-  change 0 + 1 = i.val ∨ i.val + 1 = 0 at h
-  omega
+  simpa [hD, ← card_neighborFinset_eq_degree] using
+    (path_neighbor_sum (fun _ : Fin (D + 1) => 1) 0)
 
 theorem path_degree_last (hD : 0 < D) :
     (pathGraph (D + 1)).degree (Fin.last D) = 1 := by
-  apply degree_eq_one_iff_existsUnique_adj.mpr
-  let prev : Fin (D + 1) := ⟨D - 1, by omega⟩
-  refine ⟨prev, pathGraph_adj.mpr (.inr (show D - 1 + 1 = D by omega)), fun i hi => Fin.ext ?_⟩
-  have h := pathGraph_adj.mp hi
-  have hi' := i.isLt
-  change i.val = D - 1
-  change D + 1 = i.val ∨ i.val + 1 = D at h
-  omega
+  simpa [hD, ← card_neighborFinset_eq_degree] using
+    (path_neighbor_sum (fun _ : Fin (D + 1) => 1) (Fin.last D))
 
 theorem path_degree_internal (i : Fin (D + 1)) (hleft : 0 < i.val)
     (hright : i.val < D) : (pathGraph (D + 1)).degree i = 2 := by
-  let prev : Fin (D + 1) := ⟨i.val - 1, by omega⟩
-  let next : Fin (D + 1) := ⟨i.val + 1, by omega⟩
-  have hne : prev ≠ next := by
-    intro h
-    have hval := congrArg Fin.val h
-    change i.val - 1 = i.val + 1 at hval
-    omega
-  have hset : (pathGraph (D + 1)).neighborFinset i = {prev, next} := by
-    ext j
-    rw [mem_neighborFinset, pathGraph_adj, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro (h | h)
-      · exact Or.inr (Fin.ext h.symm)
-      · exact Or.inl (Fin.ext (show j.val = i.val - 1 by omega))
-    · rintro (rfl | rfl)
-      · exact Or.inr (show i.val - 1 + 1 = i.val by omega)
-      · exact Or.inl rfl
-  rw [← card_neighborFinset_eq_degree, hset]
-  simp [hne]
+  have hnext : i.val + 1 < D + 1 := by omega
+  simpa [hleft, hnext, ← card_neighborFinset_eq_degree] using
+    (path_neighbor_sum (fun _ : Fin (D + 1) => 1) i)
 
 /-- The inverse connective eccentricity index over exact rationals. -/
 noncomputable def inverseIndex {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℚ :=
@@ -320,7 +290,9 @@ private theorem index_by_fiber (hzero : k 0 = 0) (hlast : k (Fin.last D) = 0) :
       ∑ i : Fin (D + 1),
         ((spineEcc i : ℚ) / (((pathGraph (D + 1)).degree i + k i : ℕ) : ℚ) +
           (k i : ℚ) * ((spineEcc i : ℚ) + 1)) := by
-  unfold inverseIndex SimpleGraph.Poklukar.inverseIndexWithAdj SimpleGraph.Poklukar.eccentricity
+  unfold inverseIndex SimpleGraph.Poklukar.inverseIndexWithAdj
+    SimpleGraph.Poklukar.inverseContributionWithAdj
+    SimpleGraph.Poklukar.eccentricity
   rw [sum_fibers]
   apply Finset.sum_congr rfl
   intro i _
@@ -413,65 +385,56 @@ def canonicalCounts (m c K : ℕ) : Fin m → ℕ :=
 /-- Poklukar's canonical caterpillar, with m internal vertices and K attached leaves. -/
 abbrev canonicalGraph (m c K : ℕ) := Graph (extend (canonicalCounts m c K))
 
+theorem inverseIndex_eq_ranked (k : Fin m → ℕ) :
+    inverseIndex (Graph (extend k)) =
+      2 * (m + 1 : ℚ) + score (fun t : Fin m => rankedEcc (m + 1) t) (k ∘ alternatingOrder m) := by
+  rw [inverseIndex_eq_score]
+  congr 1
+  unfold score
+  rw [← (alternatingOrder m).sum_comp]
+  simp only [Function.comp_apply, spineEcc_alternating]
+
 theorem inverseIndex_canonical_eq_rankedScore (m c K : ℕ) :
     inverseIndex (canonicalGraph m c K) =
       2 * (m + 1 : ℚ) + score (fun t : Fin m => rankedEcc (m + 1) t) (canonical c K) := by
-  rw [inverseIndex_eq_score, score, score]
-  congr 1
-  apply Fintype.sum_equiv (alternatingOrder m).symm
-  intro i
-  rw [← spineEcc_alternating ((alternatingOrder m).symm i)]
-  simp [canonicalCounts]
+  simpa only [canonicalGraph, canonicalCounts, Function.comp_def, Equiv.symm_apply_apply] using
+    inverseIndex_eq_ranked (canonicalCounts m c K)
 
-private theorem path_eccent (i : Fin (D + 1)) :
-    ((pathGraph (D + 1)).eccent i).toNat = spineEcc i := by
-  have dist_formula := @OmegaMath.Combinatorics.Graph.GraphDistance.pathGraph_dist (D + 1)
-  have hle : (pathGraph (D + 1)).diam ≤ D := by
-    obtain ⟨v, w, hw⟩ := (pathGraph (D + 1)).exists_dist_eq_diam
-    rw [← hw, dist_formula, Nat.dist]
-    have hv := v.isLt
-    have ht := w.isLt
+private def zeroAttachmentIso (m : ℕ) :
+    pathGraph (m + 2) ≃g canonicalGraph m 1 0 where
+  toFun := root _
+  invFun := Sigma.fst
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨i, j⟩
+    have hzero : ∀ i : Fin (m + 2), extend (canonicalCounts m 1 0) i = 0 := by
+      refine Fin.cases rfl (Fin.lastCases ?_ ?_)
+      · exact extend_last _
+      · intro t
+        change extend (canonicalCounts m 1 0) (internal t) = 0
+        rw [extend_internal]
+        simp [canonicalCounts, canonical]
+    have hj := j.isLt
+    change j.val < extend (canonicalCounts m 1 0) i + 1 at hj
+    rw [hzero i] at hj
+    change (⟨i, 0⟩ : Vertex (parts (extend (canonicalCounts m 1 0)))) = ⟨i, j⟩
+    apply congrArg (Sigma.mk i)
+    apply Fin.ext
+    change 0 = j.val
     omega
-  have he : (pathGraph (D + 1)).dist 0 (Fin.last D) = D := by
-    rw [dist_formula]
-    simp [Nat.dist_zero_left]
-  have hge : (pathGraph (D + 1)).dist 0 (Fin.last D) ≤ (pathGraph (D + 1)).diam :=
-    dist_le_diam (connected_iff_ediam_ne_top.mp (connected_pathGraph_add_one D))
-  have hdiam : (pathGraph (D + 1)).dist 0 (Fin.last D) = (pathGraph (D + 1)).diam := by omega
-  rw [TreeContact.eccent_toNat_eq_max_dist_of_diametral (isTree_pathGraph_add_one D) hdiam, dist_formula, dist_formula]
-  simp [spineEcc, Nat.dist_zero_right, Nat.dist_eq_sub_of_le (Nat.le_of_lt_succ i.isLt)]
+  map_rel_iff' := adj_root_root _
 
 /-- Equation (7) for the actual path graph. -/
 private theorem inverseIndex_path (m : ℕ) :
     inverseIndex (pathGraph (m + 2)) = pathValue (m + 1) := by
-  unfold inverseIndex SimpleGraph.Poklukar.inverseIndexWithAdj SimpleGraph.Poklukar.eccentricity
-  rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc]
-  have hi (i : Fin m) : (pathGraph (m + 2)).degree i.castSucc.succ = 2 :=
-    path_degree_internal _ (by simp) (by simp)
-  have hLast : (Fin.last m).succ = Fin.last (m + 1) := Fin.ext rfl
-  have hdeg : (pathGraph (m + 2)).degree (Fin.last m).succ = 1 := by
-    rw [hLast]
-    exact path_degree_last (Nat.succ_pos m)
-  have hzero : spineEcc (0 : Fin (m + 2)) = m + 1 := by simp [spineEcc]
-  have hlast : spineEcc (Fin.last (m + 1)) = m + 1 := by simp [spineEcc]
-  simp only [path_eccent, hi, hdeg, hLast, path_degree_zero (Nat.succ_pos m), Nat.cast_one,
-    div_one, Nat.cast_ofNat, hzero, hlast]
-  have hsum : (∑ i : Fin m, (spineEcc (i.castSucc.succ) : ℚ) / 2) =
-      (∑ t ∈ Finset.range m, rankedEcc (m + 1) t) / 2 := by
-    calc
-      _ = ∑ t : Fin m, rankedEcc (m + 1) t / 2 := by
-        apply Fintype.sum_equiv (alternatingOrder m).symm
-        intro i
-        rw [← spineEcc_alternating ((alternatingOrder m).symm i)]
-        simp only [Equiv.apply_symm_apply]
-        rfl
-      _ = _ := by
-        simp_rw [div_eq_mul_inv _ (2 : ℚ)]
-        rw [Fin.sum_univ_eq_sum_range (f := fun t => rankedEcc (m + 1) t * (2 : ℚ)⁻¹),
-          Finset.sum_mul]
-  rw [hsum, ← pathValue_eq_rankedSum (Nat.succ_pos m)]
-  simp only [Nat.succ_sub_one, Nat.cast_succ]
-  ring
+  calc
+    _ = inverseIndex (canonicalGraph m 1 0) :=
+      SimpleGraph.Poklukar.inverseIndexWithAdj_iso (zeroAttachmentIso m)
+    _ = _ := by
+      rw [inverseIndex_canonical_eq_rankedScore,
+        canonical_score_sum (by decide : 0 < 1) (Nat.zero_le (m * 1))]
+      have h := pathValue_eq_rankedSum (D := m + 1) (Nat.succ_pos m)
+      simpa [attachmentCoeff, Poklukar.attachment, Nat.cast_add] using h
 
 /-- Equation (8) with K leaves, cap c, and diameter m + 1. The remainder term
 vanishes automatically when K is divisible by c. -/

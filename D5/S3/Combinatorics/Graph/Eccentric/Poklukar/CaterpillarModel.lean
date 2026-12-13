@@ -24,15 +24,10 @@ section Invariants
 
 variable {V : Type u} {W : Type v} {G : SimpleGraph V} {H : SimpleGraph W}
 
-private theorem eccent_iso (f : G ≃g H) (x : V) : H.eccent (f x) = G.eccent x := by
-  unfold SimpleGraph.eccent
-  rw [← f.toEquiv.iSup_comp (g := H.edist (f x))]
-  exact (congrArg iSup (funext (OmegaMath.TreeGraft.edist_iso f x))).symm
-
 theorem diam_iso (f : G ≃g H) : H.diam = G.diam := by
   unfold SimpleGraph.diam SimpleGraph.ediam
   rw [← f.toEquiv.iSup_comp (g := H.eccent)]
-  exact congrArg (fun g : V → ℕ∞ => (iSup g).toNat) (funext (eccent_iso f))
+  exact congrArg (fun g : V → ℕ∞ => (iSup g).toNat) (funext (SimpleGraph.Poklukar.eccent_iso f))
 
 open scoped Classical in
 theorem inverseIndex_eq_canonicalScore [Fintype V] (G : SimpleGraph V)
@@ -43,13 +38,8 @@ theorem inverseIndex_eq_canonicalScore [Fintype V] (G : SimpleGraph V)
 
 open scoped Classical in
 theorem inverseIndex_iso [Fintype V] [Fintype W] (f : G ≃g H) :
-    SimpleGraph.Poklukar.inverseIndex G = SimpleGraph.Poklukar.inverseIndex H := by
-  unfold SimpleGraph.Poklukar.inverseIndex SimpleGraph.Poklukar.inverseIndexWithAdj
-    SimpleGraph.Poklukar.eccentricity
-  apply Finset.sum_equiv f.toEquiv (by simp)
-  intro x _
-  change _ = ((H.eccent (f x)).toNat : ℚ) / (H.degree (f x) : ℚ)
-  rw [eccent_iso f x, f.degree_eq x]
+    SimpleGraph.Poklukar.inverseIndex G = SimpleGraph.Poklukar.inverseIndex H :=
+  SimpleGraph.Poklukar.inverseIndexWithAdj_iso f
 
 end Invariants
 
