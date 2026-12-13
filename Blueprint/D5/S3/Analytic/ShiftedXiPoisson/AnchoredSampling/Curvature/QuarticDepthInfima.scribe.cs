@@ -26,21 +26,23 @@ internal sealed class QuarticDepthInfimaDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Let a(m)=anchorScaleCoefficient(ρ,m), d(m)=radialCoefficient(ρ,ρ,m), "
                         + "b(m)=leadingGap(ρ,m), and f(m)=diagonalCurvature(ρ,m). The scalar profile "
-                        + "F(r)=(a(1)+d(1))r²+b(1)/r³ has a positive minimizer z and minimum P. "
-                        + "Set L=−z³(a′(1)+d′(1))−b′(1)/z² and K=−2d(1)z². Define G as the "
+                        + "F(r)=(a(1)+d(1))r²+b(1)/r³ has a unique positive minimizer z and minimum P, with 2(a(1)+d(1))z⁵=3b(1). "
+                        + "Set L=−z³(a′(1)+d′(1))−b′(1)/z² and K=−2d(1)z². The coefficient K is negative. Define G>0 as the "
                         + "mean minus anti-diagonal Hessian at repeated depth 1 with weights (1,0,0).")),
                     Paragraph(Text(
-                        "Let S(t,r) be the smooth extension of the normalized anti-diagonal Hessian "
-                        + "at depths (1−2tr,1), obtained by subtracting f(1) and dividing by t². "
+                        "Let S be the local C³ extension near (0,z) of the normalized anti-diagonal Hessian "
+                        + "at depths (1−2tr,1), obtained by subtracting f(1) and dividing by t² for t,r>0 and 2tr<1. "
                         + "Put U(r)=∂ₜS(0,r) and V(r)=½∂ₜₜS(0,r). The limit of "
                         + "(J(t)−f(1)−t²P−t³L)/t⁴ as t decreases to zero is "
-                        + "Q=V(z)−U′(z)²/(2F″(z)) for J=I_g and Q−K²/G for J=I. "
+                        + "Q=V(z)−U′(z)²/(2F″(z)) for J=I_g and Q−K²/G<Q for J=I. "
                         + "Here F″(z)=2(a(1)+d(1))+12b(1)/z⁵.")),
                     Paragraph(Text(
-                        "The exact anchor split and the regularized outer residue extend the "
+                        "The root condition cancels the linear radial term. Above the threshold, a fixed "
+                        + "feasible trial already beats f(1) at zero outer weight, and its strict advantage "
+                        + "persists for small t. The exact anchor split and the regularized outer residue extend the "
                         + "normalized Hessian smoothly near the limiting depths. The derivative "
                         + "in the normalized mean deficit at fixed half-gap is 2zd(1)>0 there. "
-                        + "Hence along localized paths moving to the depth boundary lowers the "
+                        + "Hence along localized paths moving to the depth boundary cannot increase the "
                         + "restricted objective. On that boundary the smooth stationary branch "
                         + "through z locally minimizes because F″(z)>0. Comparing it with t⁵-approximate "
                         + "minimizers of the full restricted infimum bounds the value error by t⁵. "

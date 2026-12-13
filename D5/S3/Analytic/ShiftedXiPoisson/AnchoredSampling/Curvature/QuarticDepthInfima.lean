@@ -569,7 +569,8 @@ theorem quartic_depth_infima :
     let I (t : ℝ) := sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) => H t p.1 p.2) '' cappedUnitDirections)
     let IAnti (t : ℝ) := sInf ((fun x => H t x gapDirection) '' depthTriangle 1)
     let G := H 0 (1, 1) meanDirection - H 0 (1, 1) gapDirection
-    ∃ z > 0, F z = P ∧
+    0 < G ∧ ∃ z > 0, F z = P ∧
+      (∀ r > 0, F r = P → r = z) ∧ 2*(A+D)*z^5 = 3*b ∧
       let L := -z^3 * (deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
         - deriv (leadingGap rho) 1 / z^2
       let K := -2*D*z^2
@@ -577,6 +578,7 @@ theorem quartic_depth_infima :
       let Q := (fderiv ℝ (timeDerivative S) (0, z) (1, 0) -
         (fderiv ℝ (gapDerivative S) (0, z) (1, 0))^2 /
           (2*(A+D)+12*b/z^5))/2
+      K < 0 ∧ Q-K^2/G < Q ∧
       Tendsto (fun t => (IAnti t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
         (𝓝[>] 0) (𝓝 Q) ∧
       Tendsto (fun t => (I t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
@@ -623,14 +625,13 @@ theorem quartic_depth_infima :
     change 2*(u 0)^4*(A*u 0+D*max 0 (u 0-0)) = 3*b at hBal
     rw [← hzEq, sub_zero, max_eq_right hz.le] at hBal
     linear_combination hBal
-  refine ⟨z, hz, hzMin, ?_⟩
   let L := -z^3 * (deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
     - deriv (leadingGap rho) 1 / z^2
   let err (t v : ℝ) := (v - diagonalCurvature rho 1 - t^2 * P)/t^3
   obtain ⟨hJointBdd, hAntiBdd, x, _, hApprox⟩ := directional_approximation hrho hRoot
   have hT : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
   have hPos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
-  obtain ⟨_, zGain, hzGain, hzGainMin, _, hRel⟩ := GlobalDirectionGain.global_directional_gain hRoot
+  obtain ⟨hG, zGain, hzGain, hzGainMin, _, hRel⟩ := GlobalDirectionGain.global_directional_gain hRoot
   have hzGainMin' : F zGain = P := by
     simpa only [F, P, hA, hD, A₀, D₀, b] using hzGainMin
   have hGainEq := (hUniqueMin zGain hzGain hzGainMin').trans hzEq.symm
@@ -772,7 +773,12 @@ theorem quartic_depth_infima :
   have hCubicL : Tendsto (fun t => err t (IAnti t)) (𝓝[>] 0) (𝓝 L) := hCL
   have hWL := tendsto_nhds_unique hCubicW hCubicL
   rw [hWL] at hAnti
-  refine ⟨hAnti, ?_⟩
+  have hKneg : K < 0 := by
+    dsimp [K]
+    exact mul_neg_of_neg_of_pos (by linarith only [hD₀]) (pow_pos hz 2)
+  have hPosGain : 0 < K^2/G := div_pos (sq_pos_of_ne_zero hKneg.ne) hG
+  refine ⟨hG, z, hz, hzMin, fun r hr hP => (hUniqueMin r hr hP).trans hzEq.symm,
+    hBalance, hKneg, sub_lt_self _ hPosGain, hAnti, ?_⟩
   apply (hAnti.sub hRelative).congr'
   filter_upwards [] with t
   ring

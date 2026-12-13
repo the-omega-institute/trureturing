@@ -34,7 +34,8 @@ private noncomputable def arena : Arena where
     let I (t : ℝ) := sInf ((fun p : (ℝ × ℝ) × (ℝ × ℝ) => H t p.1 p.2) '' cappedUnitDirections)
     let IAnti (t : ℝ) := sInf ((fun x => H t x gapDirection) '' depthTriangle 1)
     let G := H 0 (1, 1) meanDirection - H 0 (1, 1) gapDirection
-    ∃ z > 0, F z = P ∧
+    0 < G ∧ ∃ z > 0, F z = P ∧
+      (∀ r > 0, F r = P → r = z) ∧ 2*(A+D)*z^5 = 3*b ∧
       let L := -z^3 * (deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
         - deriv (leadingGap rho) 1 / z^2
       let K := -2*D*z^2
@@ -42,6 +43,7 @@ private noncomputable def arena : Arena where
       let Q := (fderiv ℝ ((fun p => fderiv ℝ S p (1, 0))) (0, z) (1, 0) -
         (fderiv ℝ ((fun p => fderiv ℝ S p (0, 1))) (0, z) (1, 0))^2 /
           (2*(A+D)+12*b/z^5))/2
+      K < 0 ∧ Q-K^2/G < Q ∧
       Tendsto (fun t => (IAnti t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
         (𝓝[>] 0) (𝓝 Q) ∧
       Tendsto (fun t => (I t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
@@ -49,48 +51,10 @@ private noncomputable def arena : Arena where
 
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro law
-  obtain ⟨rho, hInterval, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
-  obtain ⟨z, _, _, hLim, _⟩ := law hRoot
-  let F := centeredProfile (anchorScaleCoefficient rho 1) (leadingGap rho 1)
-    (radialCoefficient rho rho 1) 0
-  let P := sInf (F '' Ioi 0)
-  let d := diagonalCurvature rho 1
-  let L := -z^3 * (deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
-    - deriv (leadingGap rho) 1 / z^2
-  obtain ⟨Q, hZero⟩ : ∃ Q : ℝ,
-      Tendsto (fun t : ℝ => (0 - d - t^2 * P - t^3 * L)/t^4) (𝓝[>] 0) (𝓝 Q) := by
-    have hImage : ((fun _ : ℝ × ℝ => (0 : ℝ)) '' depthTriangle 1) = {0} := by
-      ext k
-      simp only [mem_image, mem_singleton_iff]
-      constructor
-      · rintro ⟨_, _, rfl⟩
-        rfl
-      · rintro rfl
-        exact ⟨(1/2, 1), ⟨by norm_num, by norm_num, le_rfl⟩, rfl⟩
-    change Tendsto (fun t : ℝ =>
-      (sInf ((fun _ : ℝ × ℝ => (0 : ℝ)) '' depthTriangle 1) - d - t^2 * P - t^3 * L)/t^4) _ _ at hLim
-    rw [hImage, csInf_singleton] at hLim
-    exact ⟨_, hLim⟩
-  have hT : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-  have hNum : Tendsto (fun t : ℝ => 0 - d - t^2 * P - t^3 * L) (𝓝[>] 0) (𝓝 0) := by
-    have h := hZero.mul (hT.pow 4)
-    rw [zero_pow (by decide : (4 : ℕ) ≠ 0), mul_zero] at h
-    apply h.congr'
-    filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with t ht
-    exact div_mul_cancel₀ _ (pow_ne_zero _ (ne_of_gt (show 0 < t from ht)))
-  have hAt : Tendsto (fun t : ℝ => 0 - d - t^2 * P - t^3 * L) (𝓝[>] 0) (𝓝 (-d)) := by
-    have h := ((tendsto_const_nhds (x := (0 : ℝ) - d)).sub ((hT.pow 2).mul_const P)).sub
-      ((hT.pow 3).mul_const L)
-    simpa using h
-  have hd : d = 0 := by
-    have hh := tendsto_nhds_unique hAt hNum
-    linarith only [hh]
-  have hrho : rho < 1 := hInterval.2.trans (by norm_num)
-  have hPos : 0 < d := by
-    unfold d diagonalCurvature
-    exact div_pos (by nlinarith only [sq_nonneg (rho-7/12)])
-      (by simpa using mul_pos (by norm_num : (0 : ℝ) < 2) (sub_pos.mpr hrho))
-  exact hPos.ne' hd
+  obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+  have hG := (law hRoot).1
+  change (0 : ℝ) < 0 - 0 at hG
+  simpa using hG
 
 noncomputable def quarticInfimaFamily :
     Registration arena (type_of% @quartic_depth_infima) where

@@ -123,4 +123,76 @@ noncomputable def cubicInfimaAudit : Contract.Registration.{_, _, _, 0, 0, 0, _,
   familyRecord := none
   options := #[]
 
+
+private abbrev gapSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ)
+    (fun _ => ℝ × ℝ → ℝ)
+
+private noncomputable def gapActual : Realization gapSignature :=
+  realize gapSignature (fun _ _ => gapSquareCoefficient) (fun e => nomatch e)
+
+private noncomputable def gapZero : Realization gapSignature :=
+  realize gapSignature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+private noncomputable def gapArena : Arena where
+  signature := gapSignature
+  Law model := ∀ c m g : ℝ, model.readout () () c (m, g^2) = gapCoefficient c m g
+
+private theorem gapZeroRejected : ¬ gapArena.Law gapZero := by
+  intro h
+  have hAt := h 0 1 0
+  change (0 : ℝ) = gapCoefficient 0 1 0 at hAt
+  norm_num [gapCoefficient] at hAt
+
+private theorem gapDependence : ObservationalDependence gapSignature gapActual := by
+  intro i
+  cases i
+  refine ⟨(), (0 : ℝ), (1 : ℝ), ?_⟩
+  intro h
+  have hAt := congrFun h ((1, 0) : ℝ × ℝ)
+  change gapSquareCoefficient 0 (1, 0) = gapSquareCoefficient 1 (1, 0) at hAt
+  norm_num [gapSquareCoefficient] at hAt
+
+noncomputable def gapSquareFamily :
+    Registration gapArena (type_of% @gap_square_coefficient_eq) where
+  actual := gapActual
+  bridge := Iff.rfl
+  variation := ⟨@gap_square_coefficient_eq, gapZero, gapZeroRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity gapArena.Law
+    gapActual gapZero gapZeroRejected
+  dependence := gapDependence
+
+set_option linter.style.longLine false in
+noncomputable def gapSquareAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@gap_square_coefficient_eq) (Realization gapSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima.gap_square_coefficient_eq.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima.gapSquareFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨gapArena⟩
+  objectArena := .source ⟨gapArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source gapArena ⟨gapSquareFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize gapSignature gapActual.readout gapActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima
