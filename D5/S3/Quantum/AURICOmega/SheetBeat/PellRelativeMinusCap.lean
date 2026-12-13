@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: One comoving Pell pinch and square preserves the positive chart with a row-dependent cap. -/
+   digest: The comoving Pell step preserves the positive chart with a row-dependent cap. -/
 
 import D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
 import Mathlib.Tactic.FieldSimp
@@ -109,7 +109,7 @@ private def sidePinch (e sign : ℚ) (p : Chart) : Chart :=
   ⟨(1 - e) * p.u / (1 + e * p.t), (1 + e * (sign * p.h)) * p.v / (1 + e * p.t),
     mobius e p.t, sign * mobius e (sign * p.h)⟩
 
-/-- The center pinch scales the plus difference coordinate and preserves its relative minus coordinate. -/
+/-- The center pinch scales the plus difference and preserves its relative minus. -/
 private def pinch (c : ℚ) (r : Fin 3) (p : Chart) : Chart :=
   if r = 2 then ⟨p.u, c * p.v, p.t, p.h⟩ else sidePinch (retentionParameter c) (sideSign r) p
 
@@ -202,6 +202,7 @@ def step (c : ℚ) (r : Fin 3) (p : Coefficients) : Coefficients :=
   q.scale (4 * q.w)⁻¹
 
 set_option maxHeartbeats 2000000 in
+-- Expanding the three pinches into matrix entries requires repeated ring normalization.
 private theorem frameDephase_payload (c : ℚ) (r : Fin 3) (p : Coefficients) :
     frameDephase c r p.payload = (p.pinch c r).payload := by
   rw [frameDephase_eq]
@@ -211,6 +212,7 @@ private theorem frameDephase_payload (c : ℚ) (r : Fin 3) (p : Coefficients) :
       Fin.sum_univ_three, Fin.sum_univ_four, Matrix.one_apply] <;> ring
 
 set_option maxHeartbeats 2000000 in
+-- The entrywise matrix square normalizes a polynomial in each of the sixteen entries.
 private theorem payload_sq (p : Coefficients) : p.payload * p.payload = p.squared.payload := by
   ext i j
   fin_cases i <;> fin_cases j <;>
