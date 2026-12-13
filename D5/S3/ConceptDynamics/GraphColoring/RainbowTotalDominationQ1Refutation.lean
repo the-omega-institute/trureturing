@@ -142,37 +142,6 @@ private noncomputable def rainbowTotalNumber {V : Type*} [Fintype V]
     (G : SimpleGraph V) (k : Nat) : Nat :=
   sInf {w | ∃ f : V → Finset (Fin k), IsRainbowTotal G f ∧ weight f = w}
 
-private theorem rainbowTotalNumber_attained {V : Type*} [Fintype V]
-    (G : SimpleGraph V) {k : Nat} (hk : 2 ≤ k) :
-    ∃ f : V → Finset (Fin k), IsRainbowTotal G f ∧ weight f = rainbowTotalNumber G k := by
-  have hne : {w | ∃ f : V → Finset (Fin k), IsRainbowTotal G f ∧ weight f = w}.Nonempty := by
-    let a : Fin k := ⟨0, by omega⟩
-    let b : Fin k := ⟨1, by omega⟩
-    let f : V → Finset (Fin k) := fun _ => {a, b}
-    have hab : a ≠ b := by
-      intro h
-      have hv := congrArg Fin.val h
-      change 0 = 1 at hv
-      omega
-    have hc (v : V) : (f v).card = 2 := by
-      simp [f, Finset.card_insert_of_notMem, hab]
-    refine ⟨weight f, f, ⟨?_, ?_⟩, rfl⟩
-    · intro v hv
-      have h := hc v
-      rw [hv, Finset.card_empty] at h
-      omega
-    · intro v i hv
-      have h := hc v
-      rw [hv, Finset.card_singleton] at h
-      omega
-  exact Nat.sInf_mem hne
-
-private theorem rainbowTotalNumber_isLeast {V : Type*} [Fintype V] (G : SimpleGraph V)
-    {k : Nat} (hk : 2 ≤ k) :
-    IsLeast {w | ∃ f : V → Finset (Fin k), IsRainbowTotal G f ∧ weight f = w}
-      (rainbowTotalNumber G k) :=
-  ⟨rainbowTotalNumber_attained G hk, fun _ hw => Nat.sInf_le hw⟩
-
 private def coloring {n : Nat} : Vertex n → Finset (Fin n)
   | .inl (p, _) => {depth p}
   | .inr _ => ∅
@@ -375,7 +344,7 @@ private theorem domination_ge : 32 ≤ (graph 5).dominationNumber := by
 
 private theorem rainbow_le : rainbowTotalNumber (graph 5) 5 ≤ 62 := by
   rw [← coloring_weight]
-  exact (rainbowTotalNumber_isLeast (graph 5) (by decide)).2 ⟨coloring, coloring_valid 5, rfl⟩
+  exact Nat.sInf_le ⟨coloring, coloring_valid 5, rfl⟩
 
 private theorem counterexample :
     rainbowTotalNumber (graph 5) 5 < 2 * (graph 5).dominationNumber := by

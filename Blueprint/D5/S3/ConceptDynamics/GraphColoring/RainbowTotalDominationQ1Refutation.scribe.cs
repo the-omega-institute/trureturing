@@ -32,8 +32,10 @@ internal sealed class RainbowTotalDominationQ1RefutationDocument : IScribeDocume
                             + "a neighbor at every vertex outside it. The weight of a labeling "
                             + "is the sum of its label sizes. An empty label must see every color "
                             + "on a neighbor, and a singleton label must see its color on a neighbor. "
-                            + "Labels of size at least two impose no further constraint. Assigning "
-                            + "the same two colors to every vertex ensures the minimum is attained."))),
+                            + "Labels of size at least two impose no further constraint. When k ≥ 5, "
+                            + "assigning both colors 0 and 1 to every vertex gives a feasible labeling. "
+                            + "The set of feasible weights is therefore a nonempty set of natural "
+                            + "numbers, so its infimum is attained and equals the minimum."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("rainbow-total-domination-question-one-refuted"),
