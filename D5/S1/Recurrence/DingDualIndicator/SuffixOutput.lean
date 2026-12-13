@@ -74,8 +74,6 @@ private def shear : (ℚ × ℚ) →ₗ[ℚ] (ℚ × ℚ) :=
 private def doubleFirst : (ℚ × ℚ) →ₗ[ℚ] (ℚ × ℚ) :=
   ((2 : ℚ) • LinearMap.fst ℚ ℚ ℚ).prod (LinearMap.snd ℚ ℚ ℚ)
 
-private theorem pair_zero : (0 : ℚ × ℚ) = (0, 0) := rfl
-
 @[simp] private theorem shear_apply (p : ℚ × ℚ) : shear p = (p.1 + p.2, p.2) := rfl
 @[simp] private theorem doubleFirst_apply (p : ℚ × ℚ) : doubleFirst p = (2 * p.1, p.2) := rfl
 
@@ -149,14 +147,14 @@ private theorem right_C_nonterminal {r : ℕ} (j : Fin r) (v : StateSpace r) :
         simp at hh
         omega
       by_cases hk : k.val < r
-      · simp [Block.nextRight, hk, pair_zero]
-      · simp [Block.nextRight, hk, hn (by omega : k.val = r), pair_zero]
+      · simp [Block.nextRight, hk] <;> rfl
+      · simp [Block.nextRight, hk, hn (by omega : k.val = r)] <;> rfl
     | A k l hkl =>
       have hs : k.val + 1 < r ↔ k ≠ i := by
         simp only [Ne, Fin.ext_iff, i]
         omega
       by_cases hk : k.val + 1 < r
-      · simp [Block.nextRight, hk, hs.mp hk, pair_zero]
+      · simp [Block.nextRight, hk, hs.mp hk] <;> rfl
       · have he : k = i := by
           apply Fin.ext
           change k.val = r - 1
@@ -168,7 +166,7 @@ private theorem right_C_nonterminal {r : ℕ} (j : Fin r) (v : StateSpace r) :
           simp [Block.nextRight, hk, he, Block.rightLinear, Block.oddLinear]
         · have hn : (⟨l.val, by omega⟩ : Fin (r + 1)) ≠ j.castSucc :=
             fun h => hl (Fin.ext (congrArg (fun i : Fin (r + 1) => i.val) h))
-          simp [Block.nextRight, hk, hl, hn, pair_zero]
+          simp [Block.nextRight, hk, hl, hn] <;> rfl
     | B k =>
       have hn : (⟨r, by omega⟩ : Fin (r + 1)) ≠ j.castSucc := by
         intro he
@@ -176,8 +174,8 @@ private theorem right_C_nonterminal {r : ℕ} (j : Fin r) (v : StateSpace r) :
         simp at hh
         omega
       by_cases hk : k.val + 1 < r
-      · simp [Block.nextRight, hk, pair_zero]
-      · simp [Block.nextRight, hk, hn, pair_zero]
+      · simp [Block.nextRight, hk] <;> rfl
+      · simp [Block.nextRight, hk, hn] <;> rfl
   exact congrArg (fun f : StateSpace r →ₗ[ℚ] ℚ × ℚ => f v) h
 
 private theorem right_A_offDiagonal {r : ℕ} (i j : Fin r) (hi : i.val + 1 < r)
@@ -202,24 +200,23 @@ private theorem right_A_offDiagonal {r : ℕ} (i j : Fin r) (hi : i.val + 1 < r)
       by_cases hk : k.val < r
       · let d : Fin r := ⟨k.val, hk⟩
         have hh : ¬ (d = i' ∧ d = j) := fun ⟨ha, hb⟩ => hne (ha.symm.trans hb)
-        simp [Block.nextRight, hk, ← show d = ⟨k.val, hk⟩ from rfl, hh, pair_zero]
-      · simp [Block.nextRight, hk, pair_zero]
+        simp [Block.nextRight, hk, ← show d = ⟨k.val, hk⟩ from rfl, hh] <;> rfl
+      · simp [Block.nextRight, hk] <;> rfl
     | A k l hkl =>
       by_cases hk : k.val + 1 < r
       · have he : (⟨k.val + 1, hk⟩ : Fin r) = i' ↔ k = i := by
           simp only [Fin.ext_iff, i']
           omega
         by_cases hki : k = i <;> by_cases hlj : l = j <;>
-          simp [Block.nextRight, hk, hi, he, hki, hlj, i', Block.rightLinear, Block.oddLinear,
-            pair_zero]
+          simp [Block.nextRight, hk, hi, he, hki, hlj, i', Block.rightLinear, Block.oddLinear] <;> rfl
       · have hki : k ≠ i := fun he => hk (he.symm ▸ hi)
-        simp [Block.nextRight, hk, hki, pair_zero]
+        simp [Block.nextRight, hk, hki] <;> rfl
     | B k =>
       by_cases hk : k.val + 1 < r
       · let d : Fin r := ⟨k.val + 1, hk⟩
         have hh : ¬ (d = i' ∧ d = j) := fun ⟨ha, hb⟩ => hne (ha.symm.trans hb)
-        simp [Block.nextRight, hk, ← show d = ⟨k.val + 1, hk⟩ from rfl, hh, pair_zero]
-      · simp [Block.nextRight, hk, pair_zero]
+        simp [Block.nextRight, hk, ← show d = ⟨k.val + 1, hk⟩ from rfl, hh] <;> rfl
+      · simp [Block.nextRight, hk] <;> rfl
   exact congrArg (fun f : StateSpace r →ₗ[ℚ] ℚ × ℚ => f v) h
 
 private theorem right_A_diagonal {r : ℕ} (j : Fin r) {v : StateSpace r}
@@ -237,12 +234,12 @@ private theorem right_A_diagonal {r : ℕ} (j : Fin r) {v : StateSpace r}
       · have he : (⟨k.val, hk⟩ : Fin r) = j ↔ k = j.castSucc := by
           simp only [Fin.ext_iff, Fin.val_castSucc]
         by_cases hkj : k = j.castSucc <;>
-          simp [Block.nextRight, hk, he, hkj, Block.rightLinear, Block.oddLinear, pair_zero]
+          simp [Block.nextRight, hk, he, hkj, Block.rightLinear, Block.oddLinear] <;> rfl
       · have hkj : k ≠ j.castSucc := by
           intro he
           subst k
           exact hk j.isLt
-        simp [Block.nextRight, hk, hkj, pair_zero]
+        simp [Block.nextRight, hk, hkj] <;> rfl
     | A i k hki =>
       simp only [keepPairs_injectBlock, right_pairAt_injectBlock, pairAt_injectBlock]
       by_cases hi : i.val + 1 < r
@@ -252,9 +249,9 @@ private theorem right_A_diagonal {r : ℕ} (j : Fin r) {v : StateSpace r}
           change i.val + 1 = k.val at h₁
           change k.val ≤ i.val at hki
           omega
-        simp [Block.nextRight, hi, hn, pair_zero]
-      · simp [Block.nextRight, hi, pair_zero]
-    | B _ => simp [pair_zero]
+        simp [Block.nextRight, hi, hn] <;> rfl
+      · simp [Block.nextRight, hi] <;> rfl
+    | B _ => simp <;> rfl
   simpa only [LinearMap.comp_apply, keepPairs_eq_self hv] using
     congrArg (fun f : StateSpace r →ₗ[ℚ] ℚ × ℚ => f v) h
 
@@ -273,7 +270,7 @@ private theorem right_C_terminal {r : ℕ} {v : StateSpace r} (hv : ∀ i, pairA
           intro he
           subst k
           exact (Nat.lt_irrefl r) hk
-        simp [Block.nextRight, hk, hne, pair_zero]
+        simp [Block.nextRight, hk, hne] <;> rfl
       · have he : k = Fin.last r := Fin.ext (by simpa using (show k.val = r by omega))
         subst k
         simp [Block.nextRight, Block.rightLinear, Block.oddLinear]
@@ -284,8 +281,8 @@ private theorem right_C_terminal {r : ℕ} {v : StateSpace r} (hv : ∀ i, pairA
         simp at hh
         omega
       simp only [keepPairs_injectBlock, right_pairAt_injectBlock, pairAt_injectBlock]
-      by_cases hi : i.val + 1 < r <;> simp [Block.nextRight, hi, hn, pair_zero]
-    | B _ => simp [pair_zero]
+      by_cases hi : i.val + 1 < r <;> simp [Block.nextRight, hi, hn] <;> rfl
+    | B _ => simp <;> rfl
   simpa only [LinearMap.comp_apply, keepPairs_eq_self hv] using
     congrArg (fun f : StateSpace r →ₗ[ℚ] ℚ × ℚ => f v) h
 
@@ -688,10 +685,6 @@ private def sumB (r : ℕ) : Module.Dual ℚ (Fin r → ℚ) :=
   change readState r (injectBlock (.B i) ⟨(1, 2 * 1), _⟩) -
     readState r (injectBlock (.C i.succ) ⟨(0, 2), _⟩) = 1
   simp
-
-@[simp] private theorem left_hidden {r : ℕ} (c : Fin r → ℚ) :
-    stepLeft r (hidden r c) = hidden r c := by
-  simp [map_sum]
 
 @[simp] private theorem right_hidden {r : ℕ} (c : Fin r → ℚ) :
     stepRight r (hidden r c) = 0 := by
