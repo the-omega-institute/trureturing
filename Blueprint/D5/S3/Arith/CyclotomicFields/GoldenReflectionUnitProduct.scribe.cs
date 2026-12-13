@@ -51,5 +51,17 @@ internal sealed class GoldenReflectionUnitProductDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("The finite index calculation isolates the unique possible equality and does not compute derivative roots."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("golden-single-newton-critical-digit"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.normalized_critical_trace_digit"),
                 H("One Newton identity determines the normalized critical trace digit"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The lemma consumes explicit Eisenstein and prior trace divisibility; its local-field supplier remains written."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The lemma consumes explicit Eisenstein and prior trace divisibility; its local-field supplier remains written."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-ramification-norm-trace-transport"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.norm_power_trace_congruence"),
+                H("Congruent normalized conjugates transport a trace digit through the norm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A finite ideal-quotient calculation shows that a product of conjugates congruent after division by the uniformizer retains the required trace congruence. The last ramification break and absolute trace-ideal divisor for a genuine local field are separate written suppliers."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-lower-layer-critical-digit-transfer"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.lower_critical_digit_transfer"),
+                H("The trace congruence descends after cancelling the common prime power"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Cancelling the shared prime power gives equality of the normalized residue modulo the prime. Identifying the second trace with the lower-layer trace via transitivity is part of the written field attachment."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-tower-penultimate-coefficient-digit"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.penultimate_coefficient_digit"),
+                H("A lower-layer critical trace digit constrains the upper coefficient"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A Newton identity converts the supplied normalized trace congruence into the normalized coefficient congruence. The adjacent-index specialization and its nonzero golden residue use the written conductor tower, not an existence claim."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-tower-critical-digit-staircase"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.critical_digit_staircase"),
+                H("The cross-layer congruence iterates along the entire prime-power staircase"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The arithmetic induction transports every supplied first-digit congruence through successive norm layers. The numerical lower break, trace ideal, norm residue transitivity, and split or inert golden critical residue remain written arithmetic suppliers."))), DescribeRole.Theorem))));
 }

@@ -6,6 +6,8 @@
    utility: none
    digest: Reflection-unit product quotient with exact exponent constraint on its Hilbert-Ninety extension coordinate. -/
 import Mathlib.Data.Int.Basic
+import Mathlib.RingTheory.Ideal.Quotient.Basic
+import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Algebra.BigOperators.Intervals
@@ -621,3 +623,77 @@ theorem normalized_critical_trace_digit
 #print axioms derivative_minimum_iff_coefficient_box
 #print axioms normalized_critical_trace_digit
 end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.ReflectionCoefficientFilter
+
+namespace D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.ReflectionTower
+
+/-- A norm with all normalized conjugate factors congruent to one preserves
+one extra digit after multiplication by a positive power of the uniformizer. -/
+theorem norm_power_trace_congruence
+    {R : Type*} [CommRing R] {ι : Type*} (F : Finset ι)
+    (I J : Ideal R) (x : R) (u : ι → R) (j : ℕ)
+    (hu : ∀ k ∈ F, u k - 1 ∈ I) (hx : x^(F.card*j) ∈ J)
+    (T : R →+ ℤ) (d : ℤ) (hT : ∀ y ∈ J * I, d ∣ T y) :
+    Int.ModEq d (T (x^(F.card*j))) (T ((∏ k ∈ F, x * u k)^j)) := by
+  have hu' : ∀ k ∈ F, Ideal.Quotient.mk I (u k) = 1 := by
+    intro k hk
+    rw [← map_one (Ideal.Quotient.mk I), Ideal.Quotient.eq]
+    exact hu k hk
+  have hq : Ideal.Quotient.mk I ((∏ k ∈ F, u k)^j) = Ideal.Quotient.mk I (1 : R) := by
+    rw [map_pow, map_prod, Finset.prod_congr rfl hu']
+    simp
+  have hv := (Ideal.Quotient.eq.mp hq)
+  have hp : (∏ k ∈ F, x * u k)^j - x^(F.card*j) =
+      x^(F.card*j) * ((∏ k ∈ F, u k)^j - 1) := by
+    rw [Finset.prod_mul_distrib, Finset.prod_const, mul_pow, ← pow_mul, mul_sub, mul_one]
+  rw [Int.modEq_iff_dvd, ← map_sub]
+  rw [hp]
+  exact hT _ (Ideal.mul_mem_mul hx hv)
+
+/-- The neighboring first trace digit is the previous tower critical digit.
+Trace transitivity contributes the factor p. -/
+theorem lower_critical_digit_transfer
+    (p : ℤ) (n : ℕ) (a b : ℤ) (hp : p ≠ 0)
+    (h : Int.ModEq (p^(n+1)) (p^n*a) (p^n*b)) :
+    Int.ModEq p a b := by
+  rw [Int.modEq_iff_dvd, pow_succ, ← mul_sub] at h
+  rw [Int.modEq_iff_dvd]
+  obtain ⟨q,hq⟩ := h
+  refine ⟨q, mul_left_cancel₀ (pow_ne_zero n hp) ?_⟩
+  rwa [← mul_assoc]
+
+/-- In a genuine tower, the penultimate first-block coefficient retains the
+previous critical digit. This is stronger than the derivative minimum. -/
+theorem penultimate_coefficient_digit
+    (p : ℤ) (n j : ℕ) (c T : ℕ → ℤ) (b e : ℤ)
+    (hp : p ≠ 0)
+    (htrace : Int.ModEq (p^(n+1)) (T j) (p^n*b))
+    (hcoeff : (j:ℤ)*c j = p^n*e)
+    (hc : ∀ i ∈ Finset.Ioo 0 j, p ∣ c i)
+    (ht : ∀ i ∈ Finset.Ioo 0 j, p^n ∣ T (j-i))
+    (hNewton : T j+(j:ℤ)*c j = -(∑ i ∈ Finset.Ioo 0 j, c i*T (j-i))) :
+    Int.ModEq p (-e) b := by
+  have hnew := ReflectionCoefficientFilter.newton_next_digit p n j c T hc ht hNewton
+  have he : -(j:ℤ)*c j = p^n*(-e) := by
+    rw [neg_mul, hcoeff, mul_neg]
+  rw [he] at hnew
+  exact lower_critical_digit_transfer p n (-e) b hp (hnew.symm.trans htrace)
+
+/-- Whole diagonal of earlier critical digits, at the p-power shifted indices
+in one coherent norm tower. The digit transport supplier is the ramification
+and trace-ideal computation. -/
+theorem critical_digit_staircase
+    (p d : ℕ) (q : ℕ → ℕ → ℤ) (i : ℕ)
+    (H : ∀ k x : ℕ, Int.ModEq (p:ℤ) (q (d+k+1) (p*x)) (q (d+k) x)) :
+    ∀ k : ℕ, Int.ModEq (p:ℤ) (q (d+k) (p^k*i)) (q d i) := by
+  intro k
+  induction k with
+  | zero => simp
+  | succ k hk =>
+    rw [Nat.add_succ, pow_succ, mul_comm (p^k) p, mul_assoc]
+    exact (H k (p^k*i)).trans hk
+
+#print axioms critical_digit_staircase
+#print axioms norm_power_trace_congruence
+#print axioms lower_critical_digit_transfer
+#print axioms penultimate_coefficient_digit
+end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.ReflectionTower
