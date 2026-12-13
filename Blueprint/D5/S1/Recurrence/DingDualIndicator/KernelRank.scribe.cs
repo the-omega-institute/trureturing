@@ -54,7 +54,10 @@ internal sealed class DingDualIndicatorKernelRankDocument : IScribeDocumentDefin
                         + "injective on the span of the suffix functionals.")),
                     Paragraph(Text("The suffix-output kernel calculation gives nullity r − 1. "
                         + "Rank-nullity subtracts this from the lifted state's dimension r² + 4r + 2."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ding-2026-dual-indicator-kernel-rank"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string name, string title, DescribeRole role,
         AssessedProvenance provenance, string prose) =>

@@ -48,6 +48,10 @@ $$\forall r \in \mathbb{N},\; 1 \le r \Rightarrow \left(\forall a \in IntegerSeq
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingDualIndicator/KernelRank.ding_q4_arxiv` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ding-2026-dual-indicator-kernel-rank` (proved) by `D5/S1/Recurrence/DingDualIndicator/KernelRank.ding_q4_arxiv`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ding-2026-dual-indicator-kernel-rank","declaration_gid":"D5/S1/Recurrence/DingDualIndicator/KernelRank.ding_q4_arxiv","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yubo Ding (2026). *Structure, Complexity, and Sharp Boundaries of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v1>.
