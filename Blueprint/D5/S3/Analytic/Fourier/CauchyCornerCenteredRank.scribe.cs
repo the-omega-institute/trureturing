@@ -84,7 +84,7 @@ internal sealed class CauchyCornerCenteredRankDocument : IScribeDocumentDefiniti
             Exists, Sp, t, Colon, Call("IsTraceClass", op), Comma, Sp,
             Exists, Sp, approximation, Colon, Call("TraceClass", Seq(Square(F.Id("L")), Open, reals, Comma, Mu, Comma,
                 Mathbb, Grp(F.Id("C")), Close)), Comma, nextRow,
-            Call("rank", approximation), Le, k, Sp, Land, Sp, traceError, Le, error,
+            Call("rank", approximation), Le, Sp, k, Sp, Land, Sp, traceError, Le, error,
             End, Grp(F.Id("gathered")));
     }
 }

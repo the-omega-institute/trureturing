@@ -28,9 +28,8 @@ private def actual : Realization signature :=
 private def negative : Realization signature :=
   realize signature (fun _ _ _ => (-1 : ℝ)) (fun e => nomatch e)
 
-private abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ (a m N : ℝ), 0 < a → 0 < m → 0 < N → ∀ k : ℕ,
+private def law (R : Realization signature) : Prop :=
+  ∀ (a m N : ℝ), 0 < a → 0 < m → 0 < N → ∀ k : ℕ,
     let S := N + m / 2
     let q := m / (2 * Real.sqrt (a ^ 2 + S ^ 2))
     let θ := Real.arctan (a / S)
@@ -42,6 +41,10 @@ private abbrev arena : Arena where
           ‖TraceClass.ofOperator _ hT - Q‖ ≤
             R.readout () () (m / a * θ) * q ^ k /
               (Real.sqrt (2 * (k : ℝ) + 1) * (1 - q))
+
+private def arena : Arena where
+  signature := signature
+  Law := law
 
 private theorem negative_fails : ¬ arena.Law negative := by
   intro h
@@ -64,13 +67,15 @@ def family : Registration arena (type_of% cauchy_corner_centered_rank_approximat
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual negative negative_fails
   dependence := by
+    change ObservationalDependence signature actual
     intro _
-    refine ⟨(), 0, 1, ?_⟩
+    refine ⟨(), (0 : ℝ), (1 : ℝ), ?_⟩
     norm_num [actual, realize]
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     cauchy_corner_centered_rank_approximation (Realization signature) Unit Unit where
-  unitName := `D5.S3.Analytic.Fourier.CauchyCornerCenteredRank.cauchy_corner_centered_rank_approximation.audit
+  unitName :=
+    `D5.S3.Analytic.Fourier.CauchyCornerCenteredRank.cauchy_corner_centered_rank_approximation.audit
   realizationName := `Reg.D5.S3.Analytic.Fourier.CauchyCornerCenteredRank.family
   realizationSource := none
   generated := false
@@ -92,7 +97,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "fn", "arg", "fn", "arg", "fn"]
+        "arg", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "fn",
+        "arg", "fn", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
