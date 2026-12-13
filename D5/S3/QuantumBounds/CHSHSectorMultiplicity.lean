@@ -36,7 +36,7 @@ private abbrev endOf (M : Matrix ι ι ℂ) := M.toLinAlgEquiv'
 /-- The complex eigenspace of a square matrix acting by multiplication on columns. -/
 abbrev sector (M : Matrix ι ι ℂ) (s : ℂ) := eigenspace M.toLin' s
 
-private theorem local_anticommute (X Y : Matrix ι ι ℂ) (hX : X ^ 2 = 1) :
+theorem local_anticommute (X Y : Matrix ι ι ℂ) (hX : X ^ 2 = 1) :
     X * commutator X Y = -(commutator X Y * X) ∧
     X * commutator Y X = -(commutator Y X * X) := by
   simp only [commutator, mul_sub, sub_mul, ← mul_assoc, ← pow_two, hX, one_mul]
@@ -69,7 +69,7 @@ local notation "Q" => (1 : Matrix m m ℂ) ⊗ₖ commutator B₀ B₁
 local notation "T" => A₀ ⊗ₖ (1 : Matrix n n ℂ)
 
 include hA₀ hA₁ in
-theorem left_anticommute : S * P = -(P * S) := by
+private theorem left_anticommute : S * P = -(P * S) := by
   simp only [chsh, sub_mul, add_mul, mul_sub, mul_add, ← Matrix.mul_kronecker_mul,
     mul_one, one_mul, (local_anticommute A₀ A₁ hA₀.2).1,
     (local_anticommute A₁ A₀ hA₁.2).2, kron_neg_left]

@@ -16,7 +16,7 @@ $$\operatorname{Tr}(S^{2r+1}C^{k+1})=0$$
 
 *Commentary.*
 
-Assume Alice's two matrices are Hermitian involutions. Bob's matrices are arbitrary. For natural r and k, let R be the odd CHSH power and let P and Q be K and L acting on their own tensor factors. P anticommutes with S and therefore with R. P and Q commute, their product is minus C, and P commutes with C. For T equal to R Q C to the kth power, the two products P T and T P are opposites. Their traces agree by cyclicity.
+Assume Alice's two matrices square to the identity. Bob's matrices are arbitrary. For natural r and k, let R be the odd CHSH power and let P and Q be K and L acting on their own tensor factors. P anticommutes with S and therefore with R. P and Q commute, their product is minus C, and P commutes with C. For T equal to R Q C to the kth power, the two products P T and T P are opposites. Their traces agree by cyclicity.
 
 **Theorem 1.2 (Every odd CHSH trace is determined by the first trace).**
 
@@ -28,10 +28,11 @@ $$\operatorname{Tr}(S^{2r+1})=4^{r}\,\operatorname{Tr}(S)$$
 
 *Commentary.*
 
-Now assume all four matrices are Hermitian involutions. For each natural r, substitute the Landau square identity into the next odd power. The mixed trace with one copy of C vanishes, so the next odd trace is four times the previous one. The recurrence starts at the trace of S.
+Now assume all four matrices square to the identity. For each natural r, substitute the Landau square identity into the next odd power. The mixed trace with one copy of C vanishes, so the next odd trace is four times the previous one. The recurrence starts at the trace of S.
 
 ## References
 
 - Truth anchor: `D5/S3/QuantumBounds/CHSHTraceMoments.trace_odd_pow`
 - Truth anchor: `D5/S3/QuantumBounds/CHSHTraceMoments.trace_odd_pow_mul_area_pow`
 - Dependency: [D5/S3/QuantumBounds/CHSHSectorMultiplicity](CHSHSectorMultiplicity.md)
+- Dependency: [D5/S3/QuantumBounds/LandauIdentity/Involutions](LandauIdentity/Involutions.md)

@@ -42,8 +42,7 @@ private abbrev singletonIndices : TraceIndices.{u, v} :=
 private abbrev singletonIdentity.{w} : Matrix PUnit.{w+1} PUnit.{w+1} ℂ := 1
 
 private theorem identityInvolution {i : Type u} [Fintype i] [DecidableEq i] :
-    (1 : Matrix i i ℂ).IsHermitian ∧ (1 : Matrix i i ℂ) ^ 2 = 1 :=
-  ⟨Matrix.isHermitian_one, one_pow _⟩
+    (1 : Matrix i i ℂ) ^ 2 = 1 := one_pow _
 
 private theorem traceDependence :
     ObservationalDependence traceSignature.{u, v} actual.{u, v} := by
@@ -53,8 +52,6 @@ private theorem traceDependence :
     (1 : Matrix (PUnit.{u+1} × PUnit.{v+1}) (PUnit.{u+1} × PUnit.{v+1}) ℂ).trace
   simp [Matrix.trace_one]
 
-local notation "Involution(" A ")" => (Matrix.IsHermitian A ∧ A ^ 2 = 1)
-
 namespace Mixed
 
 abbrev arena : Arena where
@@ -62,7 +59,7 @@ abbrev arena : Arena where
   Law R := ∀ {m : Type u} {n : Type v}
     [fm : Fintype m] [fn : Fintype n] [dm : DecidableEq m] [dn : DecidableEq n]
     (A₀ A₁ : Matrix m m ℂ) (B₀ B₁ : Matrix n n ℂ),
-    Involution(A₀) → Involution(A₁) → ∀ (r k : ℕ),
+    A₀ ^ 2 = 1 → A₁ ^ 2 = 1 → ∀ (r k : ℕ),
       R.readout () ⟨m, n, fm, fn, dm, dn⟩
         (chsh A₀ A₁ B₀ B₁ ^ (2 * r + 1) * area A₀ A₁ B₀ B₁ ^ (k + 1)) = 0
 
@@ -121,7 +118,7 @@ abbrev arena : Arena where
   Law R := ∀ {m : Type u} {n : Type v}
     [fm : Fintype m] [fn : Fintype n] [dm : DecidableEq m] [dn : DecidableEq n]
     (A₀ A₁ : Matrix m m ℂ) (B₀ B₁ : Matrix n n ℂ),
-    Involution(A₀) → Involution(A₁) → Involution(B₀) → Involution(B₁) → ∀ (r : ℕ),
+    A₀ ^ 2 = 1 → A₁ ^ 2 = 1 → B₀ ^ 2 = 1 → B₁ ^ 2 = 1 → ∀ (r : ℕ),
       R.readout () ⟨m, n, fm, fn, dm, dn⟩ (chsh A₀ A₁ B₀ B₁ ^ (2 * r + 1)) =
         (4 : ℂ) ^ r * (chsh A₀ A₁ B₀ B₁).trace
 

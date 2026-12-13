@@ -31,7 +31,7 @@ internal sealed class CHSHTraceMomentsDocument : IScribeDocumentDefinition
                     Trace(OddPower(), F.Id("C"), F.Caret, F.Grp(F.Id("k"), F.Plus, F.D(1))),
                     F.Eq, F.D(0)))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Assume Alice's two matrices are Hermitian involutions. " +
+                Blocks(Paragraph(Text("Assume Alice's two matrices square to the identity. " +
                     "Bob's matrices are arbitrary. For natural r and k, let R be the odd CHSH power " +
                     "and let P and Q be K and L acting on their own tensor factors. P anticommutes " +
                     "with S and therefore with R. P and Q commute, their product is minus C, and " +
@@ -46,7 +46,7 @@ internal sealed class CHSHTraceMomentsDocument : IScribeDocumentDefinition
                     Trace(OddPower()), F.Eq, F.D(4), F.Caret, F.Grp(F.Id("r")),
                     F.Thin, Trace(F.Id("S"))))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Now assume all four matrices are Hermitian involutions. " +
+                Blocks(Paragraph(Text("Now assume all four matrices square to the identity. " +
                     "For each natural r, substitute the Landau square identity into the next odd " +
                     "power. The mixed trace with one copy of C vanishes, so the next odd trace " +
                     "is four times the previous one. The recurrence starts at the trace of S."))),
