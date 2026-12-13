@@ -8,7 +8,7 @@
 
 import D5.S3.Quantum.PureState.TrineDesignatedSuccess
 import D5.S3.Quantum.PureState.TrinePairedSuccess
-import Mathlib.Algebra.QuadraticDiscriminant
+import Mathlib.Analysis.Matrix.PosDef
 
 set_option autoImplicit false
 
@@ -19,38 +19,73 @@ open scoped ComplexOrder
 
 noncomputable section
 
+local notation "Gram" => Matrix (Fin 3) (Fin 3) ℂ
+
+theorem odd_form {A : Gram} (hA : A.PosSemidef)
+    {d : ℝ} (h₁ : A 1 1 = ↑d) (h₂ : A 2 2 = ↑d) :
+    (star (![0, 1, -1] : Fin 3 → ℂ) ⬝ᵥ (A *ᵥ ![0, 1, -1])) =
+      ↑(2 * (d - (A 1 2).re) : ℝ) := by
+  have h₃ := hA.isHermitian.apply 1 2
+  norm_num [dotProduct, mulVec, Fin.sum_univ_succ, Pi.star_apply, h₁, h₂]
+  rw [← h₃]
+  apply Complex.ext
+  · simp
+    ring
+  · simp
+
+theorem odd_bound {A : Gram} (hA : A.PosSemidef)
+    {d : ℝ} (h₁ : A 1 1 = ↑d) (h₂ : A 2 2 = ↑d) : (A 1 2).re ≤ d := by
+  have h := hA.dotProduct_mulVec_nonneg (![0, 1, -1] : Fin 3 → ℂ)
+  rw [odd_form hA h₁ h₂, Complex.zero_le_real] at h
+  linarith
+
+theorem even_bound {A : Gram} (hA : A.PosSemidef)
+    {a d : ℝ} (h₀ : A 0 0 = ↑a) (h₁ : A 1 1 = ↑d) (h₂ : A 2 2 = ↑d) :
+    ‖(A 0 1 + A 0 2) / 2‖ ^ 2 ≤ a * (d + (A 1 2).re) / 2 := by
+  let E : Matrix (Fin 3) (Fin 2) ℂ := !![1, 0; 0, 1 / 2; 0, 1 / 2]
+  have hdet := (Complex.nonneg_iff.mp (hA.conjTranspose_mul_mul_same E).det_nonneg).1
+  have h₁₂ := hA.isHermitian.apply 2 1
+  have h₀₁ := hA.isHermitian.apply 1 0
+  have h₀₂ := hA.isHermitian.apply 2 0
+  rw [Matrix.det_fin_two] at hdet
+  norm_num [E, Matrix.mul_apply, Fin.sum_univ_succ, conjTranspose_apply, h₀, h₁, h₂,
+    ← h₁₂, ← h₀₁, ← h₀₂, Complex.star_def, Complex.sub_re, Complex.add_re,
+    Complex.mul_re, Complex.mul_im, Complex.div_re, Complex.div_im, Complex.normSq_apply] at hdet
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  norm_num [Complex.add_re, Complex.add_im, Complex.div_re, Complex.div_im,
+    Complex.normSq_apply]
+  nlinarith only [hdet]
+
 private theorem compression {A : Matrix (Fin 3) (Fin 3) ℂ} (hA : A.PosSemidef)
     {p q : ℝ} (hp : (A 0 0).re = p) (hq₁ : (A 1 1).re = q) (hq₂ : (A 2 2).re = q) :
     let x := ((A 0 1).re + (A 0 2).re) / 2
     let z := (A 1 2).re
     0 ≤ p ∧ 0 ≤ q ∧ 0 ≤ q - z ∧ 0 ≤ q + z ∧ x ^ 2 ≤ p * (q + z) / 2 := by
   dsimp only
-  have hre (i j : Fin 3) : (A j i).re = (A i j).re := by
-    rw [← hA.isHermitian.apply i j]
-    simp
-  have hodd := (Complex.nonneg_iff.mp
-    (hA.dotProduct_mulVec_nonneg (![0, 1, -1] : Fin 3 → ℂ))).1
-  norm_num [dotProduct, mulVec, Fin.sum_univ_succ, Pi.star_apply, Complex.star_def,
-    Complex.add_re, Complex.neg_re, hq₁, hq₂, hre 1 2] at hodd
-  have heven (u : ℝ) :
-      0 ≤ p * (u * u) + ((A 0 1).re + (A 0 2).re) * u + (q + (A 1 2).re) / 2 := by
+  have hdiag (i : Fin 3) : ((A i i).re : ℂ) = A i i :=
+    Complex.conj_eq_iff_re.mp (hA.isHermitian.apply i i)
+  have h₀ : A 0 0 = ↑p := (hdiag 0).symm.trans (congrArg Complex.ofReal hp)
+  have h₁ : A 1 1 = ↑q := (hdiag 1).symm.trans (congrArg Complex.ofReal hq₁)
+  have h₂ : A 2 2 = ↑q := (hdiag 2).symm.trans (congrArg Complex.ofReal hq₂)
+  have heven : 0 ≤ q + (A 1 2).re := by
+    have hre : (A 2 1).re = (A 1 2).re := by
+      rw [← hA.isHermitian.apply 1 2]
+      simp
     have h := (Complex.nonneg_iff.mp
-      (hA.dotProduct_mulVec_nonneg (![↑u, ↑(1 / 2 : ℝ), ↑(1 / 2 : ℝ)] : Fin 3 → ℂ))).1
-    norm_num [dotProduct, mulVec, Fin.sum_univ_succ, Pi.star_apply, Complex.star_def,
-      Complex.mul_re, Complex.mul_im, hp, hq₁, hq₂, hre 0 1, hre 0 2, hre 1 2] at h
-    convert h using 1
-    ring
-  have hdet := discrim_le_zero heven
-  rw [discrim] at hdet
-  refine ⟨hp ▸ (Complex.nonneg_iff.mp (hA.diag_nonneg (i := 0))).1,
-    hq₁ ▸ (Complex.nonneg_iff.mp (hA.diag_nonneg (i := 1))).1, by linarith, ?_, ?_⟩
-  · have h := heven 0
-    norm_num at h
+      (hA.dotProduct_mulVec_nonneg (![0, 1, 1] : Fin 3 → ℂ))).1
+    norm_num [dotProduct, mulVec, Fin.sum_univ_succ, Pi.star_apply, hq₁, hq₂, hre] at h
     linarith only [h]
-  · nlinarith only [hdet]
+  refine ⟨hp ▸ (Complex.nonneg_iff.mp (hA.diag_nonneg (i := 0))).1,
+    hq₁ ▸ (Complex.nonneg_iff.mp (hA.diag_nonneg (i := 1))).1,
+    sub_nonneg.mpr (odd_bound hA h₁ h₂), heven, ?_⟩
+  have h := (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).2
+    (Complex.abs_re_le_norm ((A 0 1 + A 0 2) / 2))
+  rw [sq_abs] at h
+  rw [Complex.div_ofNat_re, Complex.add_re] at h
+  exact h.trans (even_bound hA h₀ h₁ h₂)
 
 -- This entrywise relation uses M = 8 times the failure Gram.
-private def scaledResidual (X M : Matrix (Fin 3) (Fin 3) ℂ) : Prop :=
+def scaledResidual (X M : Matrix (Fin 3) (Fin 3) ℂ) : Prop :=
   ∀ i j, M i j = if i = j then 8 - 8 * X i i else 2 + X i j
 
 private theorem necessary {X M : Matrix (Fin 3) (Fin 3) ℂ} (hX : X.PosSemidef)
@@ -173,11 +208,9 @@ private theorem sufficient {p q : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
       norm_num [Complex.star_def, Complex.mul_re, Complex.mul_im, Complex.add_re,
         Complex.add_im, Complex.neg_re, Complex.neg_im, a] <;>
       dsimp [t, b] at ht ⊢ <;> nlinarith only [hr, ht]
-  have hMentries : M =
-      !![↑(8 * (1 - p)), ↑(2 - a), ↑(2 - a);
-         ↑(2 - a), ↑(8 * (1 - q)), ↑(2 + b);
-         ↑(2 - a), ↑(2 + b), ↑(8 * (1 - q))] := by
-    ext i j
+  refine ⟨X, M, hX, hM, ?_, ?_, ?_, ?_⟩
+  · intro i j
+    rw [hXentries]
     fin_cases i <;> fin_cases j <;>
       simp only [M, v, d, e, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
         outerGram, vecMulVec_apply, Pi.star_apply] <;>
@@ -185,10 +218,6 @@ private theorem sufficient {p q : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
       norm_num [Complex.star_def, Complex.mul_re, Complex.mul_im, Complex.add_re,
         Complex.add_im, Complex.neg_re, Complex.neg_im, pow_two] <;>
       dsimp [h, b] at hk ⊢ <;> nlinarith only [hmk, hk]
-  refine ⟨X, M, hX, hM, ?_, ?_, ?_, ?_⟩
-  · intro i j
-    rw [hXentries, hMentries]
-    fin_cases i <;> fin_cases j <;> norm_num <;> ring
   · simp [hXentries]
   · simp [hXentries]
   · simp [hXentries]
@@ -244,14 +273,14 @@ theorem equal_pair_success_feasible_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
       (hdiag 1).trans hq₂, (hdiag 2).trans hq₃⟩
 
 
-private def score (p q : ℝ) : ℝ :=
+def score (p q : ℝ) : ℝ :=
   let b := min q (6 - 8 * q)
   Real.sqrt (p * (q + b) / 2) + 2 * Real.sqrt ((1 - p) * (10 - 8 * q + b))
 
-private def upperScore (p q : ℝ) : ℝ :=
+def upperScore (p q : ℝ) : ℝ :=
   Real.sqrt (p * (6 - 7 * q) / 2) + 8 * Real.sqrt ((1 - p) * (1 - q))
 
-private theorem score_upper (p : ℝ) {q : ℝ} (hq : 2 / 3 ≤ q) :
+theorem score_upper (p : ℝ) {q : ℝ} (hq : 2 / 3 ≤ q) :
     score p q = upperScore p q := by
   unfold score upperScore
   dsimp only
@@ -263,7 +292,7 @@ private theorem score_upper (p : ℝ) {q : ℝ} (hq : 2 / 3 ≤ q) :
       rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   ring
 
-private theorem upper_strictAnti {p : ℝ} (hp : 0 ≤ p) (hp₁ : p < 1) :
+theorem upper_strictAnti {p : ℝ} (hp : 0 ≤ p) (hp₁ : p < 1) :
     StrictAntiOn (upperScore p) (Set.Icc (2 / 3) (6 / 7)) := by
   intro q hq r hr hqr
   apply add_lt_add_of_le_of_lt
@@ -271,7 +300,7 @@ private theorem upper_strictAnti {p : ℝ} (hp : 0 ≤ p) (hp₁ : p < 1) :
   · apply mul_lt_mul_of_pos_left _ (by norm_num)
     exact Real.sqrt_lt_sqrt (mul_nonneg (by linarith) (by linarith [hr.2])) (by gcongr)
 
-private theorem plateau_threshold (p : ℝ) :
+theorem plateau_threshold (p : ℝ) :
     2 ≤ upperScore p (6 / 7) ↔ p ≤ 9 / 16 := by
   have h : upperScore p (6 / 7) = 8 * Real.sqrt ((1 - p) / 7) := by
     unfold upperScore
@@ -288,8 +317,9 @@ private theorem plateau_threshold (p : ℝ) :
     have hs := h'.mpr (by linarith)
     linarith only [hs]
 
-private theorem junction_threshold {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
-    2 ≤ upperScore p (2 / 3) ↔ p ≤ 338 / 363 := by
+theorem junction_threshold {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
+    (2 ≤ upperScore p (2 / 3) ↔ p ≤ 338 / 363) ∧
+      (upperScore p (2 / 3) = 2 ↔ p = 338 / 363) := by
   let s := Real.sqrt (2 * p / 3)
   let t := Real.sqrt ((1 - p) / 3)
   have hS : upperScore p (2 / 3) = s + 8 * t := by
@@ -302,22 +332,39 @@ private theorem junction_threshold {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
   have ht₀ : 0 ≤ t := Real.sqrt_nonneg _
   have ht₂ : t ^ 2 = (1 - p) / 3 := Real.sq_sqrt (by positivity)
   have hfactor : (2 - s) ^ 2 - (8 * t) ^ 2 =
-      33 * (s - 26 / 33) * (s + 2 / 3) := by nlinarith only [hs₂, ht₂]
+      (s - 26 / 33) * (33 * (s + 2 / 3)) := by nlinarith only [hs₂, ht₂]
   have hpcon : s ≤ 26 / 33 ↔ p ≤ 338 / 363 := by
     rw [sq_le_sq₀ hs₀ (by norm_num : (0 : ℝ) ≤ 26 / 33) |>.symm, hs₂]
     constructor <;> intro h <;> linarith
   rw [hS, ← hpcon]
-  have hsq := sq_le_sq₀ (by linarith : 0 ≤ 2 - s) (by positivity : 0 ≤ 8 * t)
+  have hleft : 0 ≤ 2 - s := by linarith
+  have hright : 0 ≤ 8 * t := mul_nonneg (by norm_num) ht₀
+  have hsq := sq_le_sq₀ hleft hright
   have hmul : 0 < 33 * (s + 2 / 3) := by positivity
-  constructor
-  · intro h
-    have hh := hsq.mpr (by linarith only [h])
-    have hx : (s - 26 / 33) * (33 * (s + 2 / 3)) ≤ 0 := by nlinarith only [hh, hfactor]
-    linarith only [(nonpos_of_mul_nonpos_left hx hmul)]
-  · intro h
-    have hx := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hmul.le
-    have hh := hsq.mp (by nlinarith only [hx, hfactor])
-    linarith only [hh]
+  refine ⟨?_, ?_⟩
+  · constructor
+    · intro h
+      have hh := hsq.mpr (by linarith only [h])
+      have hx : (s - 26 / 33) * (33 * (s + 2 / 3)) ≤ 0 := by linarith only [hh, hfactor]
+      exact sub_nonpos.mp (nonpos_of_mul_nonpos_left hx hmul)
+    · intro h
+      have hx := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hmul.le
+      have hh := hsq.mp (by linarith only [hx, hfactor])
+      linarith only [hh]
+  · have hs_eq : s = 26 / 33 ↔ p = 338 / 363 := by
+      rw [← sq_eq_sq₀ hs₀ (by norm_num : (0 : ℝ) ≤ 26 / 33), hs₂]
+      constructor <;> intro h <;> linarith
+    rw [← hs_eq]
+    constructor
+    · intro h
+      have hx : (s - 26 / 33) * (33 * (s + 2 / 3)) = 0 := by nlinarith only [h, hfactor]
+      exact sub_eq_zero.mp ((mul_eq_zero.mp hx).resolve_right hmul.ne')
+    · intro h
+      have hx : (2 - s) ^ 2 = (8 * t) ^ 2 := by
+        apply sub_eq_zero.mp
+        rw [hfactor, h, sub_self, zero_mul]
+      have hh := (sq_eq_sq₀ hleft hright).mp hx
+      linarith only [hh]
 
 private theorem lower_score_iff {p q : ℝ} (hp : 0 < p) (hp₁ : p ≤ 1)
     (hq : 0 ≤ q) (hq₁ : q ≤ 2 / 3) :
@@ -376,7 +423,7 @@ private theorem lower_maximum {p : ℝ} (hp : 338 / 363 < p) (hp₁ : p ≤ 14 /
   have hs : C * s = 2 * p + Real.sqrt D := by
     rw [mul_comm, div_mul_cancel₀ _ hC.ne']
   have hJ : ¬ 2 ≤ upperScore p (2 / 3) := fun h =>
-    hp.not_ge ((junction_threshold hp₀.le hp₁'.le).mp h)
+    hp.not_ge ((junction_threshold hp₀.le hp₁'.le).1.mp h)
   have hJ' : D < (C * Real.sqrt (p * (2 / 3)) - 2 * p) ^ 2 := by
     apply lt_of_not_ge
     intro h
@@ -473,7 +520,7 @@ theorem equal_pair_success_maximum_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
     obtain ⟨Q, hQ, hQeq⟩ := intermediate_value_Icc' hI hcontinuous.continuousOn
       (show (2 : ℝ) ∈ Set.Icc (upperScore p (6 / 7)) (upperScore p (2 / 3)) from
         ⟨(lt_of_not_ge (fun h => hplateau ((plateau_threshold p).mp h))).le,
-          (junction_threshold hp hp₁'.le).mpr hjunction⟩)
+          (junction_threshold hp hp₁'.le).1.mpr hjunction⟩)
     refine ⟨Q, ⟨⟨by linarith [hQ.1], hQ.2, ?_⟩, ?_⟩, hQ, hQeq, ?_⟩
     · rw [score_upper p hQ.1, hQeq]
     · intro q hq
