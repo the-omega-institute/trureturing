@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Quantum/Analysis/Hankel/CauchyCellMass
   - D5/S3/Quantum/Analysis/Hankel/CauchyCellDensityVariation
   - D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase
+  - D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging
 license: citation-only
 triage: anchor
 ---
@@ -30,7 +31,14 @@ distance once through the aliases and once through the continuous
 mixture. The $L^1$ norm of the width derivative is $2/(eb)$, giving the
 logarithmic modulus for the signed field and its mean.
 
+The written proof gives the rank-one projection shift under modulation.
+It uses unitary trace-norm invariance, joint continuity, Haar translation
+invariance and Bochner Fubini to establish contraction for the exponential
+probability measure. The formal development adds quantitative modulation
+estimates and tracks the total mass for any finite frequency measure.
+
 ## Verified locator
 
 - [Written Appendix H proof, “Rescaling and the phase seam” and “The trace crossing”](https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412)
 - [Written Appendix H proof, density variation and the logarithmic upper bound](https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412)
+- [Written Appendix H proof, “Phase and Modulation Averaging”](https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412)
