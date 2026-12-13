@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Analysis/Hankel/CauchyCellPhase
    mirror-E: none(waiver:analytic-inequality)
    anchors: []
