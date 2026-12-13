@@ -4,11 +4,11 @@
 
 Cyclicity of the ordinary matrix trace cancels positive commutator powers in odd CHSH moments and reduces every odd trace moment to the trace of the CHSH matrix.
 
-Let S be the four-term CHSH matrix on the product of two finite complex index spaces. Write K and L for Alice's and Bob's setting commutators. The area term C is minus their Kronecker product. All traces are ordinary complex matrix traces, and either index space may be empty.
+Let S be the four-term CHSH matrix on the product of two finite complex index spaces. Write K and L for Alice's and Bob's setting commutators. The area term C is minus their Kronecker product. All traces are ordinary complex matrix traces. The exponents r and k are natural numbers. Either index space may be empty.
 
 **Theorem 1.1 (Mixed odd CHSH traces vanish).**
 
-$$\operatorname{Tr}(S^{2r+1}C^{k+1})=0$$
+$$A_{0}^{2}=I \land A_{1}^{2}=I\quad\Rightarrow\quad\operatorname{Tr}(S^{2r+1}C^{k+1})=0$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/CHSHTraceMoments.trace_odd_pow_mul_area_pow` (`✓ std3`). ∎
 
@@ -20,7 +20,7 @@ Assume Alice's two matrices square to the identity. Bob's matrices are arbitrary
 
 **Theorem 1.2 (Every odd CHSH trace is determined by the first trace).**
 
-$$\operatorname{Tr}(S^{2r+1})=4^{r}\,\operatorname{Tr}(S)$$
+$$A_{0}^{2}=I \land A_{1}^{2}=I \land B_{0}^{2}=I \land B_{1}^{2}=I\quad\Rightarrow\quad\operatorname{Tr}(S^{2r+1})=4^{r}\,\operatorname{Tr}(S)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/CHSHTraceMoments.trace_odd_pow` (`✓ std3`). ∎
 

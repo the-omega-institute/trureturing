@@ -14,6 +14,9 @@ internal sealed class CHSHTraceMomentsDocument : IScribeDocumentDefinition
     private static Formula OddPower() => F.Seq(
         F.Id("S"), F.Caret, F.Grp(F.D(2), F.Id("r"), F.Plus, F.D(1)));
 
+    private static Formula SquareOne(string setting, byte index) => F.Seq(
+        F.Id(setting), F.Underscore, F.Grp(F.D(index)), F.Caret, F.Grp(F.D(2)), F.Eq, F.Id("I"));
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Cyclicity of the ordinary matrix trace cancels positive commutator powers in odd " +
         "CHSH moments and reduces every odd trace moment to the trace of the CHSH matrix.",
@@ -22,13 +25,14 @@ internal sealed class CHSHTraceMomentsDocument : IScribeDocumentDefinition
             Paragraph(Text("Let S be the four-term CHSH matrix on the product of two finite " +
                 "complex index spaces. Write K and L for Alice's and Bob's setting commutators. " +
                 "The area term C is minus their Kronecker product. All traces are ordinary " +
-                "complex matrix traces, and either index space may be empty.")),
+                "complex matrix traces. The exponents r and k are natural numbers. Either index space may be empty.")),
             Describe.Lean(
                 DescribeId.Create("odd-mixed-chsh-trace-vanishes"),
                 DeclarationHandle.Create(Owner + "trace_odd_pow_mul_area_pow"),
                 H("Mixed odd CHSH traces vanish"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    Trace(OddPower(), F.Id("C"), F.Caret, F.Grp(F.Id("k"), F.Plus, F.D(1))),
+                    SquareOne("A", 0), F.Sp, F.Land, F.Sp, SquareOne("A", 1), F.Quad,
+                    F.Rightarrow, F.Quad, Trace(OddPower(), F.Id("C"), F.Caret, F.Grp(F.Id("k"), F.Plus, F.D(1))),
                     F.Eq, F.D(0)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Assume Alice's two matrices square to the identity. " +
@@ -43,7 +47,9 @@ internal sealed class CHSHTraceMomentsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "trace_odd_pow"),
                 H("Every odd CHSH trace is determined by the first trace"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    Trace(OddPower()), F.Eq, F.D(4), F.Caret, F.Grp(F.Id("r")),
+                    SquareOne("A", 0), F.Sp, F.Land, F.Sp, SquareOne("A", 1), F.Sp, F.Land, F.Sp,
+                    SquareOne("B", 0), F.Sp, F.Land, F.Sp, SquareOne("B", 1), F.Quad,
+                    F.Rightarrow, F.Quad, Trace(OddPower()), F.Eq, F.D(4), F.Caret, F.Grp(F.Id("r")),
                     F.Thin, Trace(F.Id("S"))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Now assume all four matrices square to the identity. " +

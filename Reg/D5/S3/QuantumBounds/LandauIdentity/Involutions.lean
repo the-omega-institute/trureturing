@@ -115,5 +115,96 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
+namespace EvenMoment
+
+open _root_.D5.S3.QuantumBounds.LandauIdentity (trace_even_pow_of_sq_eq_one)
+open scoped Kronecker
+
+abbrev traceSignature := signature SquareIndices.{u, v} JointMatrix (fun _ => ℂ)
+
+private def observeTrace (_ : Unit) (p : SquareIndices.{u, v}) (M : JointMatrix p) : ℂ :=
+  haveI : Fintype p.1 := p.2.2.1
+  haveI : Fintype p.2.1 := p.2.2.2.2.1
+  M.trace
+
+def actual : Realization traceSignature.{u, v} :=
+  realize traceSignature observeTrace (fun e => nomatch e)
+
+def rejected : Realization traceSignature.{u, v} :=
+  realize traceSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := traceSignature.{u, v}
+  Law R := ∀ {m : Type u} {n : Type v}
+    [fm : Fintype m] [dm : DecidableEq m] [fn : Fintype n] [dn : DecidableEq n]
+    (A₀ A₁ : Matrix m m ℂ) (B₀ B₁ : Matrix n n ℂ)
+    (_hA₀ : A₀ ^ 2 = 1) (_hA₁ : A₁ ^ 2 = 1)
+    (_hB₀ : B₀ ^ 2 = 1) (_hB₁ : B₁ ^ 2 = 1) (r : ℕ),
+    let S := A₀ ⊗ₖ B₀ + A₀ ⊗ₖ B₁ + A₁ ⊗ₖ B₀ - A₁ ⊗ₖ B₁
+    let K := A₀ * A₁ - A₁ * A₀
+    let L := B₀ * B₁ - B₁ * B₀
+    R.readout () ⟨m, n, fm, dm, fn, dn⟩ (S ^ (2 * r)) =
+      ∑ j ∈ (Finset.range (r + 1)).filter Even,
+        (r.choose j : ℂ) * (4 : ℂ) ^ (r - j) * (K ^ j).trace * (L ^ j).trace
+
+private theorem rejectedLaw : ¬ arena.{u, v}.Law rejected.{u, v} := by
+  intro law
+  let A : Matrix PUnit.{u+1} PUnit.{u+1} ℂ := 1
+  let B : Matrix PUnit.{v+1} PUnit.{v+1} ℂ := 1
+  have h := law A A B B (one_pow 2) (one_pow 2) (one_pow 2) (one_pow 2) 0
+  change (0 : ℂ) = _ at h
+  simp [Finset.range_one, Finset.filter_singleton, Matrix.trace_one] at h
+
+private theorem traceDependence :
+    ObservationalDependence traceSignature.{u, v} actual.{u, v} := by
+  intro role
+  refine ⟨singletonIndices, 0, 1, ?_⟩
+  change (0 : JointMatrix singletonIndices.{u, v}).trace ≠
+    (1 : JointMatrix singletonIndices.{u, v}).trace
+  simp [Matrix.trace_one]
+
+def evidence : Registration arena.{u, v} (type_of% @trace_even_pow_of_sq_eq_one.{u, v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@trace_even_pow_of_sq_eq_one.{u, v}, rejected, rejectedLaw⟩
+  sensitivity := sensitivity _ actual rejected rejectedLaw
+  dependence := traceDependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@trace_even_pow_of_sq_eq_one.{u, v}) (Realization traceSignature.{u, v}) Unit Unit where
+  unitName := `Reg.D5.S3.QuantumBounds.LandauIdentity.Involutions.EvenMoment.unit
+  realizationName := `Reg.D5.S3.QuantumBounds.LandauIdentity.Involutions.EvenMoment.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u, v}⟩
+  objectArena := .source ⟨arena.{u, v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u, v} ⟨evidence.{u, v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize traceSignature.{u, v} observeTrace (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.QuantumBounds.LandauIdentity.Involutions
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      -- The left-hand trace follows the fifteen binders and the lets for S, K and L.
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end EvenMoment
+
 end
 end Reg.D5.S3.QuantumBounds.LandauIdentity.Involutions
