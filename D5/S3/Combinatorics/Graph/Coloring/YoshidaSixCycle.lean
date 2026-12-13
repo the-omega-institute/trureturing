@@ -6,6 +6,7 @@
    utility: none
    digest: Eight is the ordinary and target Ramsey number of the six-cycle. -/
 
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaEdgeColoring
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Threshold
 
@@ -13,17 +14,7 @@ import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Threshold
 
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaSixCycle
 
-open SimpleGraph Set YoshidaCycleProbe YoshidaTargetRamsey
-
-private def edgeColoring {n : ℕ} (R : SimpleGraph (Fin n)) [DecidableRel R.Adj] :
-    Coloring n :=
-  Sym2.lift ⟨fun a b => decide (R.Adj a b), fun a b =>
-    Bool.eq_iff_iff.mpr (by simpa only [decide_eq_true_eq] using R.adj_comm a b)⟩
-
-private theorem colorGraph_edge_iff {n : ℕ} (R : SimpleGraph (Fin n))
-    [DecidableRel R.Adj] {b : Bool} {a w : Fin n} (hne : a ≠ w) :
-    (colorGraph R b).Adj a w ↔ edgeColoring R s(a, w) = b := by
-  cases b <;> simp [edgeColoring, colorGraph, hne]
+open SimpleGraph Set YoshidaCycleProbe YoshidaEdgeColoring YoshidaTargetRamsey
 
 private theorem cycle_edge_count : (cycleGraph 6).edgeSet.ncard = 6 := by
   rw [← Nat.card_coe_set_eq]

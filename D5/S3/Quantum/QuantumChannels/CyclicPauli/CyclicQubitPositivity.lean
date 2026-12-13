@@ -476,58 +476,36 @@ private theorem sharpSlope_normalization : 4 / (4 * sharpSlope - 1) + 1 / sharpS
   field_simp [h.ne', sharpSlope_pos.ne']
   nlinarith only [sharpSlope_polynomial]
 
-private theorem sharpProjection_denominators_pos {τ : ℝ} (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1) :
-    0 < sharpSlope - 1 + 3 * τ ∧ 0 < sharpSlope - τ ∧ 0 < 4 * sharpSlope - 1 := by
-  refine ⟨?_, ?_, ?_⟩ <;> linarith [one_lt_sharpSlope]
-
 /-- The dual weight obtained by taking the trace against the right-support projection.
 The rank contributes through its real cast, so the formula also applies to rank zero. -/
 noncomputable def sharpProjectionDualWeight (r : ℕ) (τ : ℝ) : ℝ :=
   τ / (sharpSlope - 1 + 3 * τ) + ((r : ℝ) - τ) / sharpSlope +
     (τ - τ ^ 2) / (sharpSlope * (sharpSlope - τ))
 
-private theorem sharpProjectionDualWeight_eq (r : ℕ) {τ : ℝ} (hτ₁ : τ ≤ 1) :
-    sharpProjectionDualWeight r τ =
-      τ / (sharpSlope - 1 + 3 * τ) + ((r : ℝ) - 1) / sharpSlope +
-        (1 - τ) / (sharpSlope - τ) := by
-  have hb : 0 < sharpSlope - τ := by linarith [one_lt_sharpSlope]
-  unfold sharpProjectionDualWeight
-  rw [add_assoc, add_assoc]
-  congr 1
-  field_simp [sharpSlope_pos.ne', hb.ne']
-  ring
+private noncomputable def projectionDualWeight (x : ℝ) (r : ℕ) (τ : ℝ) : ℝ :=
+  τ / (x - 1 + 3 * τ) + ((r : ℝ) - τ) / x + (τ - τ ^ 2) / (x * (x - τ))
 
-/-- The exact scalar remainder in the R410 projection square completion. -/
-private theorem sharpProjection_gap (r : ℕ) {τ : ℝ} (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1) :
-    2 - sharpProjectionDualWeight r τ =
-      (2 - (r : ℝ)) / sharpSlope +
-        (sharpSlope - 1) * (1 - 4 * τ) ^ 2 /
-          ((sharpSlope - 1 + 3 * τ) * (sharpSlope - τ) * (4 * sharpSlope - 1)) := by
-  rw [sharpProjectionDualWeight_eq r hτ₁]
-  linarith only [sharpSlope_normalization,
-    D5.S3.Quantum.QuantumChannels.CyclicPauli.Internal.dual_weight_gap sharpSlope τ one_lt_sharpSlope hτ₀ hτ₁,
-    show (1 : ℝ) / sharpSlope - ((r : ℝ) - 1) / sharpSlope =
-      (2 - (r : ℝ)) / sharpSlope by ring]
-
-private theorem sharpProjection_rank_gap_le (r : ℕ) {τ : ℝ} (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1) :
-    (2 - (r : ℝ)) / sharpSlope ≤ 2 - sharpProjectionDualWeight r τ := by
-  obtain ⟨ha, hb, hc⟩ := sharpProjection_denominators_pos hτ₀ hτ₁
-  rw [sharpProjection_gap r hτ₀ hτ₁]
-  exact le_add_of_nonneg_right (div_nonneg
-    (mul_nonneg (sub_nonneg.mpr one_lt_sharpSlope.le) (sq_nonneg _))
-    (mul_nonneg (mul_nonneg ha.le hb.le) hc.le))
-
-private theorem sharpProjection_gap_nonneg {r : ℕ} (hr : r ≤ 2) {τ : ℝ}
-    (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1) :
-    0 ≤ 2 - sharpProjectionDualWeight r τ := by
-  have hr' : (r : ℝ) ≤ 2 := by exact_mod_cast hr
-  exact (div_nonneg (sub_nonneg.mpr hr') sharpSlope_pos.le).trans
-    (sharpProjection_rank_gap_le r hτ₀ hτ₁)
-
-private theorem sharpProjectionDualWeight_le_two {r : ℕ} (hr : r ≤ 2) {τ : ℝ}
-    (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1) :
-    sharpProjectionDualWeight r τ ≤ 2 :=
-  sub_nonneg.mp (sharpProjection_gap_nonneg hr hτ₀ hτ₁)
+private theorem projectionDualWeight_le_two (x : ℝ) (r k : ℕ) (τ : ℝ)
+    (hx : 1 < x) (hr : r ≤ k) (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1)
+    (hweight : 4 / (4 * x - 1) + ((k : ℝ) - 1) / x = 2) :
+    projectionDualWeight x r τ ≤ 2 := by
+  have hx₀ : 0 < x := by linarith
+  have ha : 0 < x - 1 + 3 * τ := by linarith
+  have hb : 0 < x - τ := by linarith
+  have hc : 0 < 4 * x - 1 := by linarith
+  have hform : projectionDualWeight x r τ =
+      τ / (x - 1 + 3 * τ) + ((r : ℝ) - 1) / x + (1 - τ) / (x - τ) := by
+    unfold projectionDualWeight
+    field_simp [hx₀.ne', ha.ne', hb.ne']
+    ring
+  have hgap := Internal.dual_weight_gap x τ hx hτ₀ hτ₁
+  have hoverlap : 0 ≤
+      (x - 1) * (1 - 4 * τ) ^ 2 / ((x - 1 + 3 * τ) * (x - τ) * (4 * x - 1)) :=
+    div_nonneg (mul_nonneg (sub_nonneg.mpr hx.le) (sq_nonneg _))
+      (mul_nonneg (mul_nonneg ha.le hb.le) hc.le)
+  have hr' : (r : ℝ) ≤ (k : ℝ) := by exact_mod_cast hr
+  have hrank := div_le_div_of_nonneg_right (sub_le_sub_right hr' 1) hx₀.le
+  linarith only [hform, hgap, hoverlap, hrank, hweight]
 
 end D5.S3.Quantum.QuantumChannels.CyclicPauli
 
@@ -632,16 +610,8 @@ private theorem signedTrace_Z (x : ℝ) {P : Mat} (hP : Pᴴ = P) (hPP : P * P =
 
 private theorem signedTrace_Z_rightSupport (x : ℝ) (A : Mat) :
     signedTrace (Z x (rightSupport A)) =
-      (↑(overlap (rightSupport A) / alpha x (rightSupport A) +
-        ((A.rank : ℝ) - overlap (rightSupport A)) / x +
-        (overlap (rightSupport A) - overlap (rightSupport A) ^ 2) /
-          (x * beta x (rightSupport A))) : ℂ) := by
+      (projectionDualWeight x A.rank (overlap (rightSupport A)) : ℂ) := by
   rw [signedTrace_Z x (rightSupport_hermitian A) (rightSupport_idempotent A), rightSupport_rank]
-
-private theorem signedTrace_Z_sharp (A : Mat) :
-    signedTrace (Z sharpSlope (rightSupport A)) =
-      (sharpProjectionDualWeight A.rank (overlap (rightSupport A)) : ℂ) := by
-  rw [signedTrace_Z_rightSupport]
   rfl
 
 end D5.S3.Quantum.QuantumChannels.CyclicPauli.ProjectionNormal
@@ -663,24 +633,31 @@ private theorem tripletProjection_eq_T : tripletProjection = T := by
     by_cases hi : i = 0 <;> simp [tripletProjection, T, F, hi]
   · simp [tripletProjection, T, F, hij]
 
-/-- The trace bridge supplies the concrete support and scalar premises of R411's
-weighted completion for every matrix of complex rank at most two. -/
-private theorem sharp_sector_deficit_nonneg {A : Mat} (hr : A.rank ≤ 2) :
-    0 ≤ sharpSlope * frobSq A - (pairing sector2 A).re / 2 := by
+/-- The right-support argument for both positive rank cutoffs. -/
+private theorem rank_bounded_sector_deficit_nonneg (x : ℝ) (k : ℕ) {A : Mat}
+    (hx : 1 < x) (hr : A.rank ≤ k)
+    (hweight : 4 / (4 * x - 1) + ((k : ℝ) - 1) / x = 2) :
+    0 ≤ x * frobSq A - (pairing sector2 A).re / 2 := by
   let P := rightSupport A
   have hP : Pᴴ = P := rightSupport_hermitian A
   have hPP : P * P = P := rightSupport_idempotent A
-  obtain ⟨hx, ha, hb⟩ := normal_denominators_pos sharpSlope hP hPP one_lt_sharpSlope
+  obtain ⟨hx₀, ha, hb⟩ := normal_denominators_pos x hP hPP hx
   obtain ⟨hlo, hhi⟩ := overlap_mem_unitInterval hP hPP
-  refine sector_deficit_nonneg_of_row_multipliers sharpSlope
-    (sharpProjectionDualWeight A.rank (overlap P)) A (Z sharpSlope P) P
-    one_lt_sharpSlope.le hP (mul_rightSupport A) (Z_mul_projection sharpSlope hPP)
-    ?_ ?_ (signedTrace_Z_sharp A) (sharpProjectionDualWeight_le_two hr hlo hhi)
+  refine sector_deficit_nonneg_of_row_multipliers x
+    (projectionDualWeight x A.rank (overlap P)) A (Z x P) P
+    hx.le hP (mul_rightSupport A) (Z_mul_projection x hPP)
+    ?_ ?_ (signedTrace_Z_rightSupport x A)
+    (projectionDualWeight_le_two x A.rank k (overlap P) hx hr hlo hhi hweight)
   · simpa only [singletProjection_eq_F, singletWeight, H, Complex.ofReal_sub,
-      Complex.ofReal_one] using
-      singlet_normal sharpSlope hP hPP ha.ne'
+      Complex.ofReal_one] using singlet_normal x hP hPP ha.ne'
   · simpa only [singletProjection_eq_F, tripletProjection_eq_T, tripletWeight, H] using
-      triplet_normal sharpSlope hP hPP hx.ne' hb.ne'
+      triplet_normal x hP hPP hx₀.ne' hb.ne'
+
+private theorem sharp_sector_deficit_nonneg {A : Mat} (hr : A.rank ≤ 2) :
+    0 ≤ sharpSlope * frobSq A - (pairing sector2 A).re / 2 :=
+  rank_bounded_sector_deficit_nonneg sharpSlope 2 one_lt_sharpSlope hr
+    (by simpa only [Nat.cast_ofNat, show (2 : ℝ) - 1 = 1 by norm_num] using
+      sharpSlope_normalization)
 
 
 end D5.S3.Quantum.QuantumChannels.CyclicPauli
@@ -723,3 +700,26 @@ theorem cyclic_qubit_amplification_iff (t : ℝ) (ht : 0 ≤ t) :
 
 
 end D5.S3.Quantum.QuantumChannels.CyclicPauli
+
+namespace D5.S3.Quantum.QuantumChannels.CyclicPauli.Internal
+
+/-- The positive sector slope bounds every complex rank-at-most-three test. -/
+theorem positive_qutrit_sector_bound (A : Matrix Site Site ℂ) (hr : A.rank ≤ 3) :
+    (pairing sector2 A).re / 2 ≤ ((7 + Real.sqrt 33) / 8) * frobSq A := by
+  let x : ℝ := (7 + Real.sqrt 33) / 8
+  change (pairing sector2 A).re / 2 ≤ x * frobSq A
+  have hs : 1 < Real.sqrt 33 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hx : 1 < x := by dsimp [x]; linarith
+  have hpoly : 8 * x ^ 2 - 14 * x + 2 = 0 := by
+    have hs_sq : (Real.sqrt 33) ^ 2 = 33 := Real.sq_sqrt (by norm_num)
+    dsimp [x]
+    nlinarith only [hs_sq]
+  have hx₀ : 0 < x := by linarith
+  have hx₁ : 0 < 4 * x - 1 := by linarith
+  have hweight : 4 / (4 * x - 1) + (3 - 1 : ℝ) / x = 2 := by
+    norm_num only [show (3 - 1 : ℝ) = 2 by norm_num]
+    field_simp [hx₀.ne', hx₁.ne']
+    nlinarith only [hpoly]
+  exact sub_nonneg.mp (rank_bounded_sector_deficit_nonneg x 3 hx hr (by exact_mod_cast hweight))
+
+end D5.S3.Quantum.QuantumChannels.CyclicPauli.Internal
