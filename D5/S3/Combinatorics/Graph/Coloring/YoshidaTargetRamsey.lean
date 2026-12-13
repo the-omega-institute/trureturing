@@ -48,6 +48,22 @@ theorem TargetForces.ordinary {G : SimpleGraph U} {n : ℕ}
   exact ⟨b, ⟨(Copy.ofLE _ _ hb).comp
     ((links (Fin.last m)).coeEmbeddingSpanningCoe.toCopy.comp e.symm.toCopy)⟩⟩
 
+private theorem hasRamseyChain_of_iso {R : SimpleGraph V} {G : SimpleGraph U} {H : SimpleGraph W}
+    (e : G ≃g H) (h : HasRamseyChain R G) : HasRamseyChain R H := by
+  obtain ⟨m, links, hcount, hsize, hmono, hdis, hsub, ⟨last⟩⟩ := h
+  have he : G.edgeSet.ncard = H.edgeSet.ncard := by
+    simpa only [Nat.card_coe_set_eq] using Nat.card_congr e.mapEdgeSet
+  exact ⟨m, links, hcount.trans he, hsize, hmono, hdis, hsub, ⟨last.trans e⟩⟩
+
+/-- Relabeling a target preserves both forcing predicates at every host order. -/
+theorem forces_congr {G : SimpleGraph U} {H : SimpleGraph W} (e : G ≃g H) (n : ℕ) :
+    (OrdinaryForces G n ↔ OrdinaryForces H n) ∧ (TargetForces G n ↔ TargetForces H n) := by
+  constructor
+  · constructor <;> intro h R <;> obtain ⟨b, hb⟩ := h R
+    · exact ⟨b, (show H ⊑ G from ⟨e.symm.toCopy⟩).trans hb⟩
+    · exact ⟨b, (show G ⊑ H from ⟨e.toCopy⟩).trans hb⟩
+  · exact ⟨fun h R => hasRamseyChain_of_iso e (h R), fun h R => hasRamseyChain_of_iso e.symm (h R)⟩
+
 private theorem colorGraph_comap (R : SimpleGraph V) (f : W ↪ V) (b : Bool) :
     (colorGraph R b).comap f = colorGraph (R.comap f) b := by
   cases b with
@@ -75,7 +91,8 @@ private theorem matching_neighbors (k : ℕ) (x : Fin k × Bool) :
   rcases y with ⟨j, c⟩
   cases b <;> cases c <;> simp [matchingGraph, eq_comm]
 
-private theorem matching_edgeCount (k : ℕ) : (matchingGraph k).edgeSet.ncard = k := by
+/-- The labeled matching graph has one unordered edge per pair. -/
+theorem matching_edgeCount (k : ℕ) : (matchingGraph k).edgeSet.ncard = k := by
   have hm : (⊤ : (matchingGraph k).Subgraph).IsMatching := by
     intro x _
     have h := matching_neighbors k x
@@ -96,7 +113,8 @@ private def matchingPrefix {i j : ℕ} (h : i ≤ j) :
         (congrArg (fun z : Fin j × Bool => z.2) e) }
     (fun k => matching_adj j (Fin.castLE h k))
 
-private theorem copy_edgeCount {G : SimpleGraph U} {H : SimpleGraph V} (f : Copy G H) :
+/-- Taking the image subgraph of an ordinary copy preserves the edge count. -/
+theorem copy_edgeCount {G : SimpleGraph U} {H : SimpleGraph V} (f : Copy G H) :
     f.toSubgraph.edgeSet.ncard = G.edgeSet.ncard := by
   rw [Subgraph.edgeSet_map, Subgraph.edgeSet_top, Set.ncard_image_of_injective _]
   exact Sym2.map.injective f.injective
@@ -197,7 +215,8 @@ private theorem available_edge_of_degree [Finite V] {D : SimpleGraph V} {s : Set
   rw [Set.ncard_sdiff_singleton_of_mem hx] at hle
   omega
 
-private def prependPair {k : ℕ} (f : Fin k × Bool ↪ V) {x y : V} (hxy : x ≠ y)
+/-- Extend an embedding of labeled pairs by a new pair disjoint from its range. -/
+def prependPair {k : ℕ} (f : Fin k × Bool ↪ V) {x y : V} (hxy : x ≠ y)
     (hx : ∀ i, f i ≠ x) (hy : ∀ i, f i ≠ y) : Fin (k + 1) × Bool ↪ V where
   toFun z := Fin.cases (cond z.2 y x) (fun i => f (i, z.2)) z.1
   inj' := by
@@ -658,7 +677,8 @@ private theorem monoWithMatching [Finite U] [Finite V] {P : SimpleGraph U} {p : 
 def pathThreeFourEdges : SimpleGraph (Fin 3 ⊕ (Fin 4 × Bool)) :=
   pathGraph 3 ⊕g matchingGraph 4
 
-private theorem sum_edgeCount [Finite U] [Finite W] (G : SimpleGraph U) (H : SimpleGraph W) :
+/-- Disjoint union adds edge counts. -/
+theorem sum_edgeCount [Finite U] [Finite W] (G : SimpleGraph U) (H : SimpleGraph W) :
     (G ⊕g H).edgeSet.ncard = G.edgeSet.ncard + H.edgeSet.ncard := by
   have h : (G ⊕g H).edgeSet =
       Sym2.map Sum.inl '' G.edgeSet ∪ Sym2.map Sum.inr '' H.edgeSet := by
@@ -679,7 +699,8 @@ private theorem sum_edgeCount [Finite U] [Finite W] (G : SimpleGraph U) (H : Sim
     Set.ncard_image_of_injective _ (Sym2.map.injective Sum.inl_injective),
     Set.ncard_image_of_injective _ (Sym2.map.injective Sum.inr_injective)]
 
-private theorem path_edgeCount (p : ℕ) : (pathGraph p).edgeSet.ncard = p - 1 := by
+/-- A path on `p` vertices has `p - 1` edges. -/
+theorem path_edgeCount (p : ℕ) : (pathGraph p).edgeSet.ncard = p - 1 := by
   let e : Fin (p - 1) → Sym2 (Fin p) := fun i =>
     s(⟨i.val, by have := i.isLt; omega⟩, ⟨i.val + 1, by have := i.isLt; omega⟩)
   have he : Function.Injective e := by
