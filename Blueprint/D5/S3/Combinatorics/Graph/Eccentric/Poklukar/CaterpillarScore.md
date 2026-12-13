@@ -20,6 +20,7 @@ Let n, c and D be natural numbers with c positive, n at least c+3, and D a feasi
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/CaterpillarScore.canonical_at_feasible_diameter`
 - Dependency: [D5/S3/Combinatorics/Graph/Distances/TreeContact](../../Distances/TreeContact.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Domination/LeeLiuThreeRowIntegerDomination](../../Domination/LeeLiuThreeRowIntegerDomination.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/LeafTransfer](LeafTransfer.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/ScoreSums](ScoreSums.md)
 - Dependency: [D5/S3/Combinatorics/Graph/PrincipalSpecialization/BinghamCaterpillarPs3Family](../../PrincipalSpecialization/BinghamCaterpillarPs3Family.md)
