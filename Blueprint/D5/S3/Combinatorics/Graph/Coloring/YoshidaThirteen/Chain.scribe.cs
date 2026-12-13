@@ -15,7 +15,7 @@ internal sealed class ChainDocument : IScribeDocumentDefinition
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text("Let G be a simple graph on ten vertices with six edges and maximum degree " +
-                    "at most three, containing a three-vertex path and three disjoint edges. If every " +
+                    "at most three, containing a copy of the disjoint union of a three-vertex path and three single edges. If every " +
                     "two-coloring on thirteen vertices contains a monochromatic copy of G, every " +
                     "such coloring contains a Ramsey chain ending at G.")),
                 Paragraph(Text("Reserve the six-edge terminal copy and then find an available " +
