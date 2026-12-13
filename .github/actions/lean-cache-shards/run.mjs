@@ -859,9 +859,17 @@ async function runModuleCache() {
     const request = execFileSync(publisher, ['module-request', operation], {
       encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
     });
-    args = JSON.parse(request).args;
+    const planned = JSON.parse(request);
+    args = planned.args;
     if (!Array.isArray(args) || args[0] !== 'plan') throw new Error('invalid module plan request');
-    if (kind !== 'report' && await replayCompilerPlan(publisher, plan)) return;
+    if (kind !== 'report') {
+      if (await replayCompilerPlan(publisher, plan)) return;
+      if (planned.checkout === true) {
+        return execFileSync(publisher, ['plan-compiler-checkout'], {
+          stdio: 'inherit', env: { ...process.env, INPUT_KIND: 'compiler', LEAN_MODULE_ACTIONS_CACHE: '1' },
+        });
+      }
+    }
   } else {
     requirePublisher(kind || 'compiler');
     if (operation === 'module-worker') {
