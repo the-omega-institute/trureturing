@@ -10,9 +10,10 @@ import D5.S3.Combinatorics.Graph.BlockIncidence
 import D5.S3.Combinatorics.Graph.Brooks.General
 import D5.S3.Combinatorics.Graph.LinearForests.TreePathCuts
 import D5.S3.Combinatorics.Graph.MarkedConnected.Conjecture51
-import D5.S3.Combinatorics.Graph.UnicyclicMinimization.GluingCounts
 import D5.S3.Combinatorics.Graph.UnicyclicMinimization.AttachmentCoordinates
 import D5.S3.Combinatorics.Graph.UnicyclicMinimization.CycleCount
+import D5.S3.Combinatorics.Graph.UnicyclicMinimization.GluingCounts
+import D5.S3.Combinatorics.Graph.UnicyclicMinimization.PathConcentration
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Basic.Finite.Sum
 import Mathlib.Combinatorics.SimpleGraph.Star
@@ -3635,6 +3636,7 @@ private theorem minimizer_chain_of_no_bad {V : Type u} [Finite V] {G : SimpleGra
       connectedSetCount G ≤ connectedSetCount H)
     (hgood : ∀ x, ¬ badCoreNode D x) :
     ∃ p q, 1 ≤ p ∧ p ≤ q ∧ p + q + cutCount G = Nat.card V ∧
+      cutCount (chain p (cutCount G - 1) q) = cutCount G ∧
       Nonempty (G ≃g chain p (cutCount G - 1) q) := by
   obtain ⟨_, _, _, _, hflowers, hcore⟩ := minimizer_rooted_core_dichotomy D hG hc hmin
   obtain ⟨_, e, hcover⟩ | ⟨b, hb, _⟩ := hcore
@@ -3649,9 +3651,13 @@ private theorem minimizer_chain_of_no_bad {V : Type u} [Finite V] {G : SimpleGra
     obtain ⟨p, q, hp, hpq, ⟨i⟩⟩ := glue (cutCount G) (by omega) e hcover
     have horder := (chain_parameters hp (hp.trans hpq) (cutCount G - 1)).2.1
     have hcard := Nat.card_congr i.toEquiv
-    exact ⟨p, q, hp, hpq, by omega, ⟨i⟩⟩
+    exact ⟨p, q, hp, hpq, by omega, (Score.cutCount_iso i).symm, ⟨i⟩⟩
   · exact (hgood b hb).elim
 
+/-- Scores of the paper's ordered chains, with gadget orders `p + 1` and `q + 1`. -/
+private def orderedChainScores (n c : ℕ) : Set ℕ :=
+  {m | ∃ p q, 1 ≤ p ∧ p ≤ q ∧ p + q + c = n ∧
+    connectedSetCount (chain p (c - 1) q) = m}
 
 /-- For a minimizer with an obstruction-free core, the global minimum is the
 least score among the ordered chains of the prescribed order and cut count. -/
@@ -3661,9 +3667,8 @@ private theorem chain_minimum_of_no_bad {V : Type u} [Finite V] {G : SimpleGraph
       Nat.card W = Nat.card V → cutCount H = cutCount G →
       connectedSetCount G ≤ connectedSetCount H)
     (hgood : ∀ x, ¬ badCoreNode D x) :
-    IsLeast {m : ℕ | ∃ p q, 1 ≤ p ∧ p ≤ q ∧ p + q + cutCount G = Nat.card V ∧
-      connectedSetCount (chain p (cutCount G - 1) q) = m} (connectedSetCount G) := by
-  obtain ⟨p, q, hp, hpq, hn, ⟨e⟩⟩ := minimizer_chain_of_no_bad D hG hc hmin hgood
+    IsLeast (orderedChainScores (Nat.card V) (cutCount G)) (connectedSetCount G) := by
+  obtain ⟨p, q, hp, hpq, hn, _, ⟨e⟩⟩ := minimizer_chain_of_no_bad D hG hc hmin hgood
   refine ⟨⟨p, q, hp, hpq, hn, (connectedSetCount_iso e).symm⟩, ?_⟩
   rintro _ ⟨a, b, ha, hab, hord, rfl⟩
   let l := cutCount G - 1
@@ -3675,16 +3680,35 @@ private theorem chain_minimum_of_no_bad {V : Type u} [Finite V] {G : SimpleGraph
   · rw [Nat.card_congr e.toEquiv, hcard]
     dsimp [l]
     omega
-  · have hcutIso : cutCount (SimpleGraph.comap (Equiv.ulift : ULift.{u} (ChainVertex a l b) ≃ _)
-        (chain a l b)) = cutCount (chain a l b) := by
-      apply Nat.card_congr
-      refine Equiv.subtypeEquiv e.toEquiv ?_
-      intro v
-      have hs : Set.BijOn e ({v} : Set (ULift.{u} (ChainVertex a l b))) {e v} :=
-        ⟨by simp [Set.MapsTo], e.injective.injOn, by simp [Set.SurjOn]⟩
-      exact not_congr (e.induce (hs.compl e.bijective)).connected_iff
-    rw [hcutIso, hcuts]
+  · rw [Score.cutCount_iso e, hcuts]
     dsimp [l]
     omega
+
+/-- Once a global minimum has a core free of bad nodes, the ordered chains
+achieving the least chain score are exactly the globally minimizing chains. -/
+private theorem chain_minimizer_iff_of_no_bad {V W : Type u} [Finite V] [Finite W]
+    {G : SimpleGraph V} (D : BlockIncidence G) (hG : G.Connected) (hc : 3 ≤ cutCount G)
+    (hmin : ∀ (X : Type u) [Finite X] (K : SimpleGraph X), K.Connected →
+      Nat.card X = Nat.card V → cutCount K = cutCount G →
+      connectedSetCount G ≤ connectedSetCount K)
+    (hgood : ∀ x, ¬ badCoreNode D x)
+    {H : SimpleGraph W} {p q : ℕ} (hp : 1 ≤ p) (hpq : p ≤ q)
+    (horder : p + q + cutCount G = Nat.card V) (e : H ≃g chain p (cutCount G - 1) q) :
+    (∀ (X : Type u) [Finite X] (K : SimpleGraph X), K.Connected →
+      Nat.card X = Nat.card V → cutCount K = cutCount G →
+      connectedSetCount H ≤ connectedSetCount K) ↔
+    IsLeast (orderedChainScores (Nat.card V) (cutCount G)) (connectedSetCount H) := by
+  have hleast := chain_minimum_of_no_bad D hG hc hmin hgood
+  obtain ⟨hconn, hcard, hcuts, _⟩ := chain_parameters hp (hp.trans hpq) (cutCount G - 1)
+  have hn := (Nat.card_congr e.toEquiv).trans hcard
+  have hcut := (Score.cutCount_iso e).trans hcuts
+  constructor
+  · intro hminH
+    have heq := le_antisymm (hminH V G hG rfl rfl)
+      (hmin W H (e.connected_iff.mpr hconn) (by omega) (by omega))
+    exact heq.symm ▸ hleast
+  · intro hleastH X _ K hK hk hkc
+    rw [hleastH.unique hleast]
+    exact hmin X K hK hk hkc
 
 end D5.S3.Combinatorics.Graph.CutVertexChains
