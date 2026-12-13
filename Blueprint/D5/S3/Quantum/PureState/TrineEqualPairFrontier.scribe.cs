@@ -8,7 +8,8 @@ internal sealed class TrineEqualPairFrontierDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/PureState/TrineEqualPairFrontier.";
 
-    private static Formula Ratio(int n, int d) => new Formula.Fraction(D(n), D(d));
+    private static Formula Ratio(int n, int d) =>
+        new Formula.Fraction(new Formula.Number(n), new Formula.Number(d));
 
     private static Formula Call(string name, params Formula[] terms) =>
         new Formula.Apply(F.Id(name), [.. terms]);
@@ -19,7 +20,7 @@ internal sealed class TrineEqualPairFrontierDocument : IScribeDocumentDefinition
         Formula q = F.Id("q");
         Formula maximum = F.Id("Q");
         Formula feasible = Call("F", p, q);
-        Formula interval = Seq(D(0), Le, p, Le, Ratio(14, 15));
+        Formula interval = Seq(D(0), Le, Sp, p, Le, Ratio(14, 15));
         Formula score = Call("G", p, q);
         Formula greatest = Call("Greatest", Call("F", p), maximum);
 
@@ -39,8 +40,8 @@ internal sealed class TrineEqualPairFrontierDocument : IScribeDocumentDefinition
                     DeclarationHandle.Create(Module + "equal_pair_success_feasible_iff"),
                     H("Exact feasibility for two equal success probabilities"),
                     StatementSource.FromAuthor(Disp(Seq(
-                        feasible, Sp, Leftrightarrow, Sp, D(0), Le, p, Le, D(1), Sp, Land, Sp,
-                        D(0), Le, q, Le, Ratio(6, 7), Sp, Land, Sp, D(2), Le, score))),
+                        feasible, Sp, Leftrightarrow, Sp, D(0), Le, Sp, p, Le, D(1), Sp, Land, Sp,
+                        D(0), Le, Sp, q, Le, Ratio(6, 7), Sp, Land, Sp, D(2), Le, Sp, score))),
                     AssessedProvenance.FromRepo(),
                     Blocks(
                         Paragraph(Text("Conjugate both Grams by the diagonal phase matrix with entries ω to "
@@ -87,6 +88,7 @@ internal sealed class TrineEqualPairFrontierDocument : IScribeDocumentDefinition
                             + "inequality in √(pq), and the larger root gives the greatest q. The designated "
                             + "label bound excludes p above 14/15."))),
                     DescribeRole.Theorem))));
+    }
 
     private static Formula GroupOneMinus(Formula term) => Seq(Open, D(1), Minus, term, Close);
 }
