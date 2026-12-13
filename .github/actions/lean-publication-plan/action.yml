@@ -112,7 +112,7 @@ runs:
       with:
         global-json-file: global.json
         cache: false
-    - name: Install the controller's pinned compiler plan reader
+    - name: Install the controller's pinned compiler planner
       if: inputs.kind == 'compiler'
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
@@ -140,7 +140,6 @@ runs:
         STRATALINT_CACHE_WRITES: 'true'
         GH_TOKEN: ${{ github.token }}
         SHARD_MIB: ${{ inputs.shard-mib }}
-        LEAN_COMPILER_PLAN_REPLAY: ${{ inputs.kind == 'compiler' }}
         LEAN_REPORT_PLAN_CHECKOUT: ${{ inputs.kind == 'report' }}
       uses: ./.github/actions/lean-cache-shards
       with:
