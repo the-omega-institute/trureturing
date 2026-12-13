@@ -27,8 +27,8 @@ private theorem checked8_16 : ∀ i, 8 ≤ i → i < 16 →
     checkPatternAt edges 12 (table.read 12 i) = true :=
   checkBlock_sound (start := 8) (count := 8) rfl
 
-theorem checked0_16 : ∀ i, 0 ≤ i → i < 16 →
+theorem checked0_16 (i : Nat) (hi : i < 16) :
     checkPatternAt edges 12 (table.read 12 i) = true :=
-  replay_split checked0_8 checked8_16
+  replay_split checked0_8 checked8_16 i (Nat.zero_le i) hi
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.Patterns120000

@@ -297,8 +297,8 @@ private theorem checked128_256 : ∀ i, 128 ≤ i → i < 256 →
     checkPatternAt edges 10 (table.read 10 i) = true :=
   replay_split checked128_192 checked192_256
 
-theorem checked0_256 : ∀ i, 0 ≤ i → i < 256 →
+theorem checked0_256 (i : Nat) (hi : i < 256) :
     checkPatternAt edges 10 (table.read 10 i) = true :=
-  replay_split checked0_128 checked128_256
+  replay_split checked0_128 checked128_256 i (Nat.zero_le i) hi
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.Patterns100000

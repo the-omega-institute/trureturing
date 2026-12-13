@@ -7,7 +7,6 @@
    digest: Check target forcing on twelve vertices for H?C?HB@. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing
-import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.Patterns
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.RootChecks.Block0.Roots0000
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.RootChecks.Block0.Roots0128
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.RootChecks.Block0.Roots0256
@@ -74,41 +73,45 @@ private theorem splitCover {P : Nat → Prop} {start mid stop : Nat}
 
 /-- Every order-eight catalog root covers all four successive extensions. -/
 theorem prefixes_covered (i : Nat) (hi : i < 6178) :
-    AllExtensions (HasWitness edges) 8 (catalog8 i) 4 :=
-  (splitCover (splitCover (splitCover (splitCover (splitCover (Roots0000.covered
-    patterns_checked) (splitCover (Roots0128.covered patterns_checked) (Roots0256.covered
-    patterns_checked))) (splitCover (Roots0384.covered patterns_checked) (splitCover
-    (Roots0512.covered patterns_checked) (Roots0640.covered patterns_checked)))) (splitCover
-    (splitCover (Roots0768.covered patterns_checked) (splitCover (Roots0896.covered
-    patterns_checked) (Roots1024.covered patterns_checked))) (splitCover (Roots1152.covered
-    patterns_checked) (splitCover (Roots1280.covered patterns_checked) (Roots1408.covered
-    patterns_checked))))) (splitCover (splitCover (splitCover (Roots1536.covered
-    patterns_checked) (splitCover (Roots1664.covered patterns_checked) (Roots1792.covered
-    patterns_checked))) (splitCover (Roots1920.covered patterns_checked) (splitCover
-    (Roots2048.covered patterns_checked) (Roots2176.covered patterns_checked)))) (splitCover
-    (splitCover (Roots2304.covered patterns_checked) (splitCover (Roots2432.covered
-    patterns_checked) (Roots2560.covered patterns_checked))) (splitCover (Roots2688.covered
-    patterns_checked) (splitCover (Roots2816.covered patterns_checked) (Roots2944.covered
-    patterns_checked)))))) (splitCover (splitCover (splitCover (splitCover
-    (Roots3072.covered patterns_checked) (splitCover (Roots3200.covered patterns_checked)
-    (Roots3328.covered patterns_checked))) (splitCover (Roots3456.covered patterns_checked)
-    (splitCover (Roots3584.covered patterns_checked) (Roots3712.covered patterns_checked))))
-    (splitCover (splitCover (Roots3840.covered patterns_checked) (splitCover
-    (Roots3968.covered patterns_checked) (Roots4096.covered patterns_checked))) (splitCover
-    (Roots4224.covered patterns_checked) (splitCover (Roots4352.covered patterns_checked)
-    (Roots4480.covered patterns_checked))))) (splitCover (splitCover (splitCover
-    (Roots4608.covered patterns_checked) (splitCover (Roots4736.covered patterns_checked)
-    (Roots4864.covered patterns_checked))) (splitCover (Roots4992.covered patterns_checked)
-    (splitCover (Roots5120.covered patterns_checked) (Roots5248.covered patterns_checked))))
-    (splitCover (splitCover (Roots5376.covered patterns_checked) (splitCover
-    (Roots5504.covered patterns_checked) (Roots5632.covered patterns_checked))) (splitCover
-    (splitCover (Roots5760.covered patterns_checked) (Roots5888.covered patterns_checked))
-    (splitCover (Roots6016.covered patterns_checked) (Roots6144.covered patterns_checked))))))) i
-    (Nat.zero_le i) hi
+    AllExtensions (HasWitness edges) 8 (catalog8 i) 4 := by
+  by_cases hfirst : i < 128
+  · exact Roots0000.covered i hfirst
+  · exact
+      (splitCover
+        (splitCover
+          (splitCover
+            (splitCover
+              (splitCover Roots0128.covered (splitCover Roots0256.covered Roots0384.covered))
+              (splitCover Roots0512.covered (splitCover Roots0640.covered Roots0768.covered)))
+            (splitCover
+              (splitCover Roots0896.covered (splitCover Roots1024.covered Roots1152.covered))
+              (splitCover Roots1280.covered (splitCover Roots1408.covered Roots1536.covered))))
+          (splitCover
+            (splitCover
+              (splitCover Roots1664.covered (splitCover Roots1792.covered Roots1920.covered))
+              (splitCover Roots2048.covered (splitCover Roots2176.covered Roots2304.covered)))
+            (splitCover
+              (splitCover Roots2432.covered (splitCover Roots2560.covered Roots2688.covered))
+              (splitCover Roots2816.covered (splitCover Roots2944.covered Roots3072.covered)))))
+        (splitCover
+          (splitCover
+            (splitCover
+              (splitCover Roots3200.covered (splitCover Roots3328.covered Roots3456.covered))
+              (splitCover Roots3584.covered (splitCover Roots3712.covered Roots3840.covered)))
+            (splitCover
+              (splitCover Roots3968.covered (splitCover Roots4096.covered Roots4224.covered))
+              (splitCover Roots4352.covered (splitCover Roots4480.covered Roots4608.covered))))
+          (splitCover
+            (splitCover
+              (splitCover Roots4736.covered (splitCover Roots4864.covered Roots4992.covered))
+              (splitCover Roots5120.covered (splitCover Roots5248.covered Roots5376.covered)))
+            (splitCover
+              (splitCover Roots5504.covered (splitCover Roots5632.covered Roots5760.covered))
+              (splitCover Roots5888.covered (splitCover Roots6016.covered Roots6144.covered)))))) i (Nat.le_of_not_gt hfirst) hi
 
 /-- Every red-blue coloring on twelve vertices contains a chain ending in the witness graph. -/
 theorem forces_twelve : TargetForces target 12 :=
-  forces_twelve_of_prefixes edges_ne edges_distinct prefixes_covered
+  forces_twelve_of_prefixes edges_ne prefixes_covered
 
 set_option linter.style.longLine.maxLineLength 112
 

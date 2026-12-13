@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-yoshida-threshold-blueprints)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54/Upper.prefixes_covered; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54/Patterns.patterns_checked
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54/RootChecks/Block0/Roots0000.covered; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54/Patterns.patterns_checked
    digest: Check the chain pattern table for H?C?HB@. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.PatternChecks.Order10.Patterns100000
@@ -52,7 +52,8 @@ open YoshidaCycleProbe YoshidaEleven
 
 private theorem checked9 (i : Nat) (hi : i < 7310) :
     checkPatternAt edges 9 (table.read 9 i) = true :=
-  (replay_split (replay_split (replay_split (replay_split Patterns90000.checked0_256 (replay_split
+  (replay_split (replay_split (replay_split (replay_split
+    (fun j _ hj => Patterns90000.checked0_256 j hj) (replay_split
     Patterns90256.checked256_512 Patterns90512.checked512_768)) (replay_split (replay_split
     Patterns90768.checked768_1024 Patterns91024.checked1024_1280) (replay_split
     Patterns91280.checked1280_1536 Patterns91536.checked1536_1792))) (replay_split (replay_split
@@ -71,17 +72,19 @@ private theorem checked9 (i : Nat) (hi : i < 7310) :
 
 private theorem checked10 (i : Nat) (hi : i < 1178) :
     checkPatternAt edges 10 (table.read 10 i) = true :=
-  (replay_split (replay_split Patterns100000.checked0_256 Patterns100256.checked256_512)
+  (replay_split (replay_split (fun j _ hj => Patterns100000.checked0_256 j hj)
+    Patterns100256.checked256_512)
     (replay_split Patterns100512.checked512_768 (replay_split Patterns100768.checked768_1024
     Patterns101024.checked1024_1178))) i (Nat.zero_le i) hi
 
 private theorem checked11 (i : Nat) (hi : i < 293) :
     checkPatternAt edges 11 (table.read 11 i) = true :=
-  (replay_split Patterns110000.checked0_256 Patterns110256.checked256_293) i (Nat.zero_le i) hi
+  (replay_split (fun j _ hj => Patterns110000.checked0_256 j hj) Patterns110256.checked256_293)
+    i (Nat.zero_le i) hi
 
 private theorem checked12 (i : Nat) (hi : i < 16) :
     checkPatternAt edges 12 (table.read 12 i) = true :=
-  Patterns120000.checked0_16 i (Nat.zero_le i) hi
+  Patterns120000.checked0_16 i hi
 
 /-- Every pattern referenced by the checker passes its placement and edge checks. -/
 theorem patterns_checked : PatternsChecked edges table := by

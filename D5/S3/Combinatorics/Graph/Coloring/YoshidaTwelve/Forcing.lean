@@ -35,7 +35,7 @@ private theorem normalize_twelve (c : Coloring 12) :
 
 /-- A depth-four cover over the order-eight catalog forces a chain in every order-twelve coloring. -/
 theorem forces_twelve_of_prefixes {t : Nat} {E : Edges t}
-    (hne : ∀ i, (E i).1 ≠ (E i).2) (he : Function.Injective (edge E))
+    (hne : ∀ i, (E i).1 ≠ (E i).2)
     (covered : ∀ i < 6178, AllExtensions (HasWitness E) 8 (catalog8 i) 4) :
     TargetForces (graph E hne) 12 := by
   classical
@@ -43,7 +43,8 @@ theorem forces_twelve_of_prefixes {t : Nat} {E : Edges t}
   obtain ⟨i, hi, s9, hs9, s10, hs10, s11, hs11, s12, hs12, relabel⟩ :=
     normalize_twelve (edgeColoring R)
   obtain ⟨row, hrow⟩ := covered i hi s9 hs9 s10 hs10 s11 hs11 s12 hs12
-  exact checkWitness_sound E hne he R hrow relabel
+  obtain ⟨_, zeroRow⟩ := covered i hi 0 (by decide) 0 (by decide) 0 (by decide) 0 (by decide)
+  exact checkWitness_sound E hne (edge_injective_of_checkWitness zeroRow) R hrow relabel
 
 set_option linter.style.longLine.maxLineLength 106
 

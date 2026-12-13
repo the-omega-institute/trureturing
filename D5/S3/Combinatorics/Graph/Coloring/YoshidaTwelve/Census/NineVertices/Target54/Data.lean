@@ -22,8 +22,6 @@ def edges : Edges 9 := ![(0, 5), (1, 6), (2, 7), (0, 8), (3, 8), (4, 8)]
 
 theorem edges_ne : ∀ i, (edges i).1 ≠ (edges i).2 := by decide
 
-theorem edges_distinct : Function.Injective (edge edges) := by decide
-
 abbrev target := graph edges edges_ne
 
 /-- Pattern IDs are local to the host order. -/

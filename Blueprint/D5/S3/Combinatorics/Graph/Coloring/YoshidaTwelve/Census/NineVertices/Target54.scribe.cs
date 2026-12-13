@@ -15,8 +15,7 @@ internal sealed class YoshidaTwelveTarget54Document : IScribeDocumentDefinition
             DescribeId.Create("target54-exact"),
             DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54.exact"),
             H("Exact forcing orders for H?C?HB@"),
-            StatementSource.FromAuthor(Disp(new Formula.Logic(
-                RamseyNumber("R"), FormulaLogicOperator.And, RamseyNumber("TR")))),
+            StatementSource.FromAuthor(Disp(ExactForcingOrders())),
             AssessedProvenance.FromRepo(Source),
             Blocks(
                 Paragraph(Text(
@@ -38,9 +37,30 @@ internal sealed class YoshidaTwelveTarget54Document : IScribeDocumentDefinition
                     "rules out ordinary forcing at every smaller positive order."))),
             DescribeRole.Theorem))));
 
-    private static Formula RamseyNumber(string name) =>
-        new Formula.Relation(
-            new Formula.FunctionCall(FormulaIdentifier.Create(name), [FormulaDsl.Id("G")]),
-            FormulaRelationOperator.Equal,
-            D(1, 2));
+    private static Formula ExactForcingOrders()
+    {
+        var graph = FormulaDsl.Id("G");
+        var vertices = new Formula.SetLiteral([D(0), D(1), D(2), D(3), D(4), D(5), D(6), D(7), D(8)]);
+        var edges = new Formula.SetLiteral([Edge(3, 4), Edge(5, 6), Edge(2, 7),
+            Edge(0, 8), Edge(1, 8), Edge(7, 8)]);
+        return new Formula.Aligned([
+            Seq(FormulaDsl.Text, Grp(FormulaDsl.Id("let")), Quad, graph, Sp, Colon, Eq, Sp,
+                Open, vertices, Comma, Sp, edges, Close, Quad,
+                FormulaDsl.Text, Grp(FormulaDsl.Id("in"))),
+            new Formula.Logic(LeastForcingOrder("OrdinaryForces", graph),
+                FormulaLogicOperator.And, LeastForcingOrder("TargetForces", graph))
+        ]);
+    }
+
+    private static Formula LeastForcingOrder(string predicate, Formula graph)
+    {
+        var order = FormulaDsl.Id("n");
+        var forces = new Formula.FunctionCall(FormulaIdentifier.Create(predicate), [graph, order]);
+        var positive = new Formula.Relation(D(0), FormulaRelationOperator.LessThan, order);
+        var orders = Seq(OpenBrace, order, Sp, InMacro, Sp, Mathbb, Grp(FormulaDsl.Id("N")),
+            Sp, Mid, Sp, new Formula.Logic(positive, FormulaLogicOperator.And, forces), CloseBrace);
+        return new Formula.FunctionCall(FormulaIdentifier.Create("IsLeast"), [orders, D(1, 2)]);
+    }
+
+    private static Formula Edge(byte first, byte second) => new Formula.SetLiteral([D(first), D(second)]);
 }

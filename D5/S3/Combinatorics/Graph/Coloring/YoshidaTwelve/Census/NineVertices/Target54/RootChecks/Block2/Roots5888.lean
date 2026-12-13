@@ -6,7 +6,7 @@
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54/Upper.prefixes_covered; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target54/RootChecks/Block2/Roots5888.covered
    digest: Check the depth-four prefix trees for a block of catalog roots. -/
 
-import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.Data
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.Patterns
 
 /-! Check the depth-four prefix trees for a block of catalog roots. -/
 
@@ -342,8 +342,8 @@ private theorem checked5888_6016 (i : Nat) (hl : 5888 ≤ i) (hh : i < 6016) :
     checkRoot i = true :=
   replay_split checked5888_5952 checked5952_6016 i hl hh
 
-theorem covered (patterns : PatternsChecked edges table) (i : Nat) (hl : 5888 ≤ i)
+theorem covered (i : Nat) (hl : 5888 ≤ i)
     (hh : i < 6016) : AllExtensions (HasWitness edges) 8 (catalog8 i) 4 :=
-  checkTree_sound edges_ne patterns (YoshidaTen.catalog_bound i) (checked5888_6016 i hl hh)
+  checkTree_sound edges_ne patterns_checked (YoshidaTen.catalog_bound i) (checked5888_6016 i hl hh)
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target54.Roots5888
