@@ -32,15 +32,6 @@ local notation "ν" => (@AddCircle.haarAddCircle phasePeriod positivePhasePeriod
 
 private abbrev CellTrace := TraceClass (Cell 1)
 
-private theorem density_nonneg {b : ℝ} (hb : 0 < b) (t : ℝ) : 0 ≤ density b t := by
-  unfold density
-  split <;> positivity
-
-private theorem density_measurable (b : ℝ) : Measurable (density b) := by
-  unfold density
-  exact Measurable.ite (measurableSet_lt measurable_const measurable_id)
-    (by fun_prop) measurable_const
-
 private def component (b t : ℝ) : CellTrace := density b t • unitCellProjection t
 
 private theorem component_norm {b : ℝ} (hb : 0 < b) (t : ℝ) :
