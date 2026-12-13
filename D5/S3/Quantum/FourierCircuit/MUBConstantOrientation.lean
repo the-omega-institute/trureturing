@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Ordered harmonic and Born profile consequences in the constant crossing transport branch. -/
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination
 
 namespace D5.S3.Quantum.FourierCircuit.MUBConstantOrientation
@@ -331,7 +332,7 @@ noncomputable def equal_born_cross (x z : ℝ) (hx : 0 ≤ x) (hz : x/4 ≤ z) :
   · simpa [Complex.normSq_apply, pow_two] using ha
   · simp only [Complex.normSq_apply]
     nlinarith only [ha,hb]
-  · apply Complex.ext <;> simp [crossC,Complex.star_def,Complex.mul_re,Complex.mul_im] <;> ring
+  · apply Complex.ext <;> simp [crossC,Complex.mul_re,Complex.mul_im] <;> ring
 
 /-- Local strict 2+2 qubit Gram realizability, the literal rank equalities,
 both flatness sums and crossing flux do not imply a signed harmonic
@@ -362,5 +363,211 @@ theorem strict_three_sector_gram_not_reciprocal :
 
 #print axioms bloch_block_realization_of_rank
 #print axioms strict_three_sector_gram_not_reciprocal
+
+
+/-- Multiplication by the squared positive denominators removes all radicals:
+the signed harmonic can exist only on the Heron zero locus. -/
+theorem signed_reciprocal_heron_zero (a b c x y z : ℝ)
+    (hx : a*x^2=1) (hy : b*y^2=1) (hz : c*z^2=1)
+    (hs : x+y+z=0) :
+    4*a*b*c*(a+b+c)-(a*b+b*c+c*a)^2=0 := by
+  have ha : a*b*c*x^2 = b*c := by linear_combination b*c*hx
+  have hb : a*b*c*y^2 = c*a := by linear_combination c*a*hy
+  have hc : a*b*c*z^2 = a*b := by linear_combination a*b*hz
+  have he : b*c+c*a-a*b = -(2*(a*b*c)*(x*y)) := by
+    calc
+      _ = a*b*c*x^2 + a*b*c*y^2 - a*b*c*z^2 := by rw [ha,hb,hc]
+      _ = _ := by rw [show z = -(x+y) by linarith]; ring
+  have he' : (b*c+c*a-a*b)^2 = 4*(b*c)*(c*a) := by
+    calc
+      _ = (-(2*(a*b*c)*(x*y)))^2 := congrArg (fun t : ℝ => t^2) he
+      _ = 4*((a*b*c)*x^2)*((a*b*c)*y^2) := by ring
+      _ = _ := by rw [ha,hb]
+  linear_combination -he'
+
+/-- For unequal interior slots, the Born margin stays strictly positive and
+the distinct harmonic Heron margin also stays strictly positive. -/
+theorem unequal_born_and_reciprocal_margins (a b : ℝ)
+    (ha : 1/4 ≤ a) (ha' : a ≤ 1/2) (hb : a+b=3/4) :
+    23/256 ≤ 4*a*b*(3/4)*(a+b+3/4)-(a*b+b*(3/4)+(3/4)*a)^2 ∧
+    335/4096 ≤
+      4*((1-a)/2)*((1-b)/2)*(7/8)*((1-a)/2+(1-b)/2+7/8) -
+      (((1-a)/2)*((1-b)/2)+((1-b)/2)*(7/8)+(7/8)*((1-a)/2))^2 := by
+  let t := a*b
+  have hb' : b=3/4-a := by linarith
+  have ht₀ : 1/8 ≤ t := by
+    dsimp [t]
+    rw [hb']
+    nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr ha')]
+  have ht₁ : t ≤ 9/64 := by
+    dsimp [t]
+    rw [hb']
+    nlinarith [sq_nonneg (a-3/8)]
+  have hh : 23/256 ≤ (9/2)*t-(t+9/16)^2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ht₀) (show 0 ≤ 13/4-t by linarith)]
+  have hq : 335/4096 ≤ (21/4)*((1+4*t)/16)-((1+4*t)/16+35/64)^2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ht₀) (show 0 ≤ 16-t by linarith)]
+  constructor
+  · convert hh using 1
+    dsimp [t]
+    rw [hb']
+    ring
+  · convert hq using 1
+    dsimp [t]
+    rw [hb']
+    ring
+
+theorem unequal_slots_no_signed_reciprocal (a b x y z : ℝ)
+    (ha : 1/4 ≤ a) (ha' : a ≤ 1/2) (hb : a+b=3/4)
+    (hx : a*x^2=1) (hy : b*y^2=1) (hz : (3/4)*z^2=1) :
+    x+y+z ≠ 0 := by
+  intro hs
+  have h := signed_reciprocal_heron_zero a b (3/4) x y z hx hy hz hs
+  have hp := (unequal_born_and_reciprocal_margins a b ha ha' hb).1
+  linarith
+
+#print axioms signed_reciprocal_heron_zero
+#print axioms unequal_born_and_reciprocal_margins
+#print axioms unequal_slots_no_signed_reciprocal
+
+
+private theorem equal_norm_rotate_three (P : ℂ) :
+    ∃ L : ℂ, Complex.normSq L = 1 ∧ L^3 * P = (‖P‖ : ℂ) := by
+  let w : ℂ := (Complex.arg P : ℂ)*Complex.I
+  let L := Complex.exp (-w/3)
+  have hpow : L^3 = Complex.exp (-w) := by
+    dsimp [L]
+    rw [← Complex.exp_nat_mul]
+    congr 1
+    push_cast
+    ring
+  refine ⟨L,?_,?_⟩
+  · rw [Complex.normSq_eq_norm_sq]
+    have hre : (-w/3).re = 0 := by simp [w,div_eq_mul_inv,Complex.mul_re]
+    simp [L,Complex.norm_exp,hre]
+  · rw [hpow,← Complex.norm_mul_exp_arg_mul_I P, ← mul_assoc]
+    rw [mul_comm (Complex.exp (-w)) ↑‖P‖, mul_assoc]
+    change (↑‖P‖ : ℂ)* (Complex.exp (-w)*Complex.exp w) = _
+    rw [← Complex.exp_add]
+    simp
+
+private theorem born_from_edge_product (x y z : ℝ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
+    (A B C : ℂ) (ha : Complex.normSq A=x*y) (hb : Complex.normSq B=y*z)
+    (hc : Complex.normSq C=z*x) (hclose : A+B+C=0) (hprod : A*B*C = ((x*y*z : ℝ):ℂ)) :
+    Nonempty (BornCross x y z) := by
+  let u : ℂ := (Real.sqrt x : ℂ)
+  let v : ℂ := star A/u
+  let w : ℂ := C/u
+  have hu : Complex.normSq u = x := by simpa [u,Complex.normSq_apply,pow_two] using Real.sq_sqrt hx.le
+  have hun : u ≠ 0 := by
+    have hr : Real.sqrt x ≠ 0 := (Real.sqrt_pos.2 hx).ne'
+    dsimp [u]
+    exact_mod_cast hr
+  have huS : star u = u := by simp [u]
+  have hsq : u^2 = (x : ℂ) := by
+    dsimp [u]
+    exact_mod_cast Real.sq_sqrt hx.le
+  have hcrossA : crossC u v = A := by
+    rw [crossC,show star v = A/u by simp [v,huS]]
+    field_simp
+  have hcrossC : crossC w u = C := by
+    rw [crossC,huS]
+    dsimp [w]
+    field_simp
+  have hcrossB : crossC v w = B := by
+    have hnorm : B * star B = ((y*z : ℝ):ℂ) := by
+      simpa [Complex.star_def,hb] using B.mul_conj
+    have hstarn : star B ≠ 0 := by
+      intro h
+      have hc' : (y*z : ℂ) = 0 := by simpa [h] using hnorm.symm
+      exact (mul_pos hy hz).ne' (by exact_mod_cast hc')
+    have he' : (star A * star C) * star B = ((x*y*z : ℝ):ℂ) := by
+      have ht := congrArg (star : ℂ → ℂ) hprod
+      simpa [Complex.star_def,mul_comm,mul_left_comm,mul_assoc] using ht
+    have he : star A * star C = (x : ℂ)*B := by
+      apply mul_right_cancel₀ hstarn
+      rw [he',mul_assoc (x : ℂ) B,hnorm]
+      push_cast
+      ring
+    rw [crossC,show star w = star C/u by simp [w,huS]]
+    dsimp [v]
+    rw [div_mul_div_comm,← pow_two, hsq]
+    change (star A * star C)/(x : ℂ) = B
+    rw [he]
+    have hxn : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+    field_simp
+  refine ⟨⟨u,v,w,hu,?_,?_,?_⟩⟩
+  · simp [v,ha,hu,hx.ne']
+  · simp [w,hc,hu,hx.ne']
+  · rw [show Closed u v w = (crossC u v + crossC v w + crossC w u = 0) by rfl,
+      hcrossA,hcrossB,hcrossC]
+    exact hclose
+
+/-- Positive crossing squared norms with nonnegative Heron determinant have an actual
+closed Born crossing in the literal directed-edge convention. -/
+theorem born_cross_of_nonneg_heron (x y z : ℝ) (hx : 0<x) (hy : 0<y) (hz : 0<z)
+    (h : 0 ≤ 4*x*y*z*(x+y+z)-(x*y+y*z+z*x)^2) :
+    Nonempty (BornCross x y z) := by
+  let a := Real.sqrt (x*y)
+  have ha : a^2=x*y := Real.sq_sqrt (mul_pos hx hy).le
+  have hap : 0<a := Real.sqrt_pos.2 (mul_pos hx hy)
+  let t := (z*x-x*y-y*z)/(2*a)
+  have ht : 2*a*t = z*x-x*y-y*z := by dsimp [t]; field_simp
+  have hs : 0 ≤ y*z-t^2 := by
+    apply nonneg_of_mul_nonneg_left ?_ (show 0<4*a^2 by positivity)
+    nlinarith only [h, show 4*a^2*(y*z-t^2) =
+      4*x*y*z*(x+y+z)-(x*y+y*z+z*x)^2 by
+        linear_combination (4*y*z)*ha - (2*a*t+(z*x-x*y-y*z))*ht]
+  let b := Real.sqrt (y*z-t^2)
+  have hb : b^2=y*z-t^2 := Real.sq_sqrt hs
+  let A : ℂ := a
+  let B : ℂ := ⟨t,b⟩
+  let C : ℂ := -A-B
+  have hA : Complex.normSq A=x*y := by simpa [A,Complex.normSq_apply,pow_two] using ha
+  have hB : Complex.normSq B=y*z := by dsimp [B,Complex.normSq_apply]; nlinarith [hb]
+  have hC : Complex.normSq C=z*x := by
+    simp only [C,A,B,Complex.normSq_apply,Complex.sub_re,Complex.sub_im,
+      Complex.neg_re,Complex.neg_im,Complex.ofReal_re,Complex.ofReal_im]
+    nlinarith only [ha,hb,ht]
+  obtain ⟨L,hLn,hL⟩ := equal_norm_rotate_three (A*B*C)
+  have hp : ‖A*B*C‖ = x*y*z := by
+    have hn := show Complex.normSq (A*B*C) = (x*y*z)^2 by
+      rw [Complex.normSq_mul,Complex.normSq_mul,hA,hB,hC]
+      ring
+    rw [Complex.normSq_eq_norm_sq] at hn
+    nlinarith only [hn,norm_nonneg (A*B*C),mul_pos (mul_pos hx hy) hz,
+      mul_pos (show 0<‖A*B*C‖+x*y*z by positivity) (show 0<x*y*z by positivity)]
+  apply born_from_edge_product x y z hx hy hz (L*A) (L*B) (L*C)
+  · simp [Complex.normSq_mul,hLn,hA]
+  · simp [Complex.normSq_mul,hLn,hB]
+  · simp [Complex.normSq_mul,hLn,hC]
+  · dsimp [C]; ring
+  · rw [show (L*A)*(L*B)*(L*C) = L^3*(A*B*C) by ring,hL,hp]
+
+#print axioms born_cross_of_nonneg_heron
+
+
+theorem born_cross_iff_nonneg_heron (x y z : ℝ) (hx : 0<x) (hy : 0<y) (hz : 0<z) :
+    Nonempty (BornCross x y z) ↔ 0 ≤ 4*x*y*z*(x+y+z)-(x*y+y*z+z*x)^2 := by
+  constructor
+  · rintro ⟨B⟩
+    have hb := B.f₀_norm
+    unfold H at hb
+    nlinarith only [hb,sq_nonneg B.f₀.im]
+  · exact born_cross_of_nonneg_heron x y z hx hy hz
+
+theorem unequal_slots_have_born_not_signed_reciprocal (a b : ℝ)
+    (ha : 1/4 ≤ a) (ha' : a ≤ 1/2) (hb : a+b=3/4) :
+    Nonempty (BornCross ((1-a)/2) ((1-b)/2) (7/8)) ∧
+      ¬ ∃ x y z : ℝ, a*x^2=1 ∧ b*y^2=1 ∧ (3/4)*z^2=1 ∧ x+y+z=0 := by
+  constructor
+  · apply born_cross_of_nonneg_heron _ _ _ (by linarith) (by linarith) (by norm_num)
+    have h := (unequal_born_and_reciprocal_margins a b ha ha' hb).2
+    linarith only [h]
+  · rintro ⟨x,y,z,hx,hy,hz,hs⟩
+    exact unequal_slots_no_signed_reciprocal a b x y z ha ha' hb hx hy hz hs
+
+#print axioms born_cross_iff_nonneg_heron
+#print axioms unequal_slots_have_born_not_signed_reciprocal
 
 end D5.S3.Quantum.FourierCircuit.MUBConstantOrientation

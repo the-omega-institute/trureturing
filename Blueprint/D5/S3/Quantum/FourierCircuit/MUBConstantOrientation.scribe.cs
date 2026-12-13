@@ -25,5 +25,11 @@ internal sealed class MUBConstantOrientationDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The proof constructs unit vectors whose Gram slots give the stated rank and correlation identities."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-strict-gram-blocks-not-signed-reciprocal"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.strict_three_sector_gram_not_reciprocal"),
                 H("Strict flat physical Gram profiles do not imply a signed reciprocal harmonic"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A three-sector exact example retains the per-sector rank, vector, and flux conditions but has no such harmonic. It does not supply common cyclic transport, which remains an essential independent hypothesis."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("A three-sector exact example retains the per-sector rank, vector, and flux conditions but has no such harmonic. It does not supply common cyclic transport, which remains an essential independent hypothesis."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-born-crossing-heron-equivalence"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.born_cross_iff_nonneg_heron"),
+                H("Crossing Born closure is exactly an exact triangle condition"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A common cube-root phase realizes the literal complex closure, not a shared frame across separate sectors."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-unequal-profile-born-not-reciprocal"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.unequal_slots_have_born_not_signed_reciprocal"),
+                H("An unequal interval has Born closure but no signed reciprocal harmonic"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Strict positivity and exact rational Heron margins quantify the gap between local closure and the signed reciprocal condition."))), DescribeRole.Theorem))));
 }
