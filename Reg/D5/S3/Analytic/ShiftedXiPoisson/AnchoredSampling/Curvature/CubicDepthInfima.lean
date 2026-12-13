@@ -12,6 +12,7 @@ open Set Filter Topology LeanInformationAudit
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
+open SignedDirectionGain (gapDirection)
 open FixedCapAnchorRadial FixedCapWeakGap AllPathWeakGap WeightedCappedLimit
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima
 
@@ -102,6 +103,96 @@ noncomputable def cubicInfimaAudit : Contract.Registration.{_, _, _, 0, 0, 0, _,
   catalog := Lean.Name.anonymous
   localNames := false
   realization := .source arena ⟨cubicInfimaFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+private noncomputable def pathArena : Arena where
+  signature := signature
+  Law model :=
+    let readH := model.readout () ()
+    ∀ {c z : ℝ} (hc : c ∈ Ioo 0 1)
+    (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
+    {r q : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 z)) (hq : Tendsto q (𝓝[>] 0) (𝓝 z)),
+    let x (t : ℝ) := (1-t*q t-t*r t,1-t*q t+t*r t)
+    let F (t : ℝ) := anchorScaleCoefficient c 1 * (r t)^2
+      + radialCoefficient c c 1 * (q t)^2 + leadingGap c 1 / (r t)^3
+    (∀ᶠ t in 𝓝[>] 0, x t ∈ depthTriangle 1) →
+    Tendsto (fun t => (readH (c, t^5, x t, gapDirection) -
+      diagonalCurvature c 1 - t^2 * F t) / t^3) (𝓝[>] 0)
+      (𝓝 (-z^3 * (deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1)
+        - deriv (leadingGap c) 1 / z^2))
+
+private theorem zero_path_rejected : ¬ pathArena.Law zeroReadout := by
+  intro law
+  obtain ⟨rho, hi, hr, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+  have hc : rho ∈ Ioo 0 1 := ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hi.1,
+    hi.2.trans (by norm_num)⟩
+  have hT : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+  have hPos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
+  have hFeas : ∀ᶠ t : ℝ in 𝓝[>] 0, (1-t*1-t*1,1-t*1+t*1) ∈ depthTriangle 1 := by
+    filter_upwards [hPos, hT.eventually (Iio_mem_nhds (show (0:ℝ) < 1/2 by norm_num))]
+      with t ht hs
+    exact ⟨by linarith only [hs], by linarith only [ht], by linarith⟩
+  have hL := law hc hr zero_lt_one (r := fun _ => 1) (q := fun _ => 1)
+    tendsto_const_nhds tendsto_const_nhds hFeas
+  let P := anchorScaleCoefficient rho 1 * (1:ℝ)^2 + radialCoefficient rho rho 1 * (1:ℝ)^2
+    + leadingGap rho 1/(1:ℝ)^3
+  let d := diagonalCurvature rho 1
+  have hZero := hL.mul (hT.pow 3)
+  simp only [zero_pow (by decide : (3:ℕ) ≠ 0), mul_zero] at hZero
+  have hNum : Tendsto (fun t : ℝ => 0-d-t^2*P) (𝓝[>] 0) (𝓝 0) := by
+    apply hZero.congr'
+    filter_upwards [hPos] with t ht
+    exact div_mul_cancel₀ _ (pow_ne_zero _ ht.ne')
+  have hAt : Tendsto (fun t : ℝ => 0-d-t^2*P) (𝓝[>] 0) (𝓝 (-d)) := by
+    simpa using (tendsto_const_nhds (x := (0:ℝ)-d)).sub ((hT.pow 2).mul_const P)
+  have hd := tendsto_nhds_unique hAt hNum
+  have hD : 0 < d := by
+    unfold d diagonalCurvature
+    exact div_pos (by nlinarith only [sq_nonneg (rho-7/12)])
+      (by simpa using mul_pos (by norm_num : (0:ℝ) < 2) (sub_pos.mpr hc.2))
+  linarith only [hd,hD]
+
+noncomputable def cubicPathFamily :
+    Registration pathArena (type_of% @cubic_along_depth_path) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@cubic_along_depth_path, zeroReadout, zero_path_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity pathArena.Law
+    actual zeroReadout zero_path_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+noncomputable def cubicPathAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@cubic_along_depth_path) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima.cubic_along_depth_path.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CubicDepthInfima.cubicPathFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨pathArena⟩
+  objectArena := .source ⟨pathArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source pathArena ⟨cubicPathFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature actual.readout actual.anchor)

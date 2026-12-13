@@ -32,9 +32,10 @@ internal sealed class QuarticDepthInfimaDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Let S be the local C³ extension near (0,z) of the normalized anti-diagonal Hessian "
                         + "at depths (1−2tr,1), obtained by subtracting f(1) and dividing by t² for t,r>0 and 2tr<1. "
-                        + "Put U(r)=∂ₜS(0,r) and V(r)=½∂ₜₜS(0,r), so U(z)=L. The limit of "
+                        + "Put U(r)=∂ₜS(0,r) and V(r)=½∂ₜₜS(0,r), and M=−3z²(a′(1)+d′(1))+2b′(1)/z³. For every r>0, "
+                        + "U(r)=−r³(a′(1)+d′(1))−b′(1)/r², so U(z)=L and U′(z)=M. The limit of "
                         + "(J(t)−f(1)−t²P−t³L)/t⁴ as t decreases to zero is "
-                        + "Q=V(z)−U′(z)²/(2F″(z)) for J=I_g and Q−K²/G<Q for J=I. "
+                        + "Q=V(z)−M²/(2F″(z)) for J=I_g and Q−K²/G<Q for J=I. "
                         + "Here F″(z)=2(a(1)+d(1))+12b(1)/z⁵.")),
                     Paragraph(Text(
                         "The root condition cancels the linear radial term. For a cap c with ρ<c<1, a fixed "

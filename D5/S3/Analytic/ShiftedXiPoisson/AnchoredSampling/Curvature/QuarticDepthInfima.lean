@@ -550,6 +550,71 @@ private theorem boundary_slice_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1) (hz :
   have hh := h.congr_of_eventuallyEq hEq.symm
   exact hh.deriv.symm.trans hSecond.deriv
 
+private theorem boundary_time_profile {c r : ℝ} (hc : c ∈ Ioo 0 1)
+    (hRoot : anchorRadialNumerator c = 0) (hr : 0 < r) :
+    timeDerivative (boundaryProfile c) (0, r) =
+      -r^3*(deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1) -
+        deriv (leadingGap c) 1/r^2 := by
+  have hT : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+  have hPos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
+  have hFeas : ∀ᶠ t in 𝓝[>] 0, depths (t, r, r) ∈ depthTriangle 1 := by
+    have hSmall := (hT.mul_const r).eventually (Iio_mem_nhds (show 0*r < 1/2 by norm_num))
+    filter_upwards [hPos, hSmall] with t ht htSmall
+    have htr := mul_pos ht hr
+    refine ⟨?_, ?_, ?_⟩ <;> dsimp [depths] at * <;> linarith only [htr, htSmall]
+  have hLimit := CubicDepthInfima.cubic_along_depth_path hc hRoot hr
+    (r := fun _ => r) (q := fun _ => r) tendsto_const_nhds tendsto_const_nhds hFeas
+  have hLine : HasDerivAt (fun t : ℝ => (t, r)) (1, 0) 0 :=
+    (hasDerivAt_id 0).prodMk (hasDerivAt_const 0 r)
+  have hDeriv : HasDerivAt (fun t : ℝ => boundaryProfile c (t, r))
+      (timeDerivative (boundaryProfile c) (0, r)) 0 :=
+    ((boundary_smooth hc hr).differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt_of_eq
+      0 hLine rfl
+  have hSlope := (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi 0) (by simp)).mp
+    hDeriv.hasDerivWithinAt
+  apply tendsto_nhds_unique hSlope
+  apply hLimit.congr'
+  filter_upwards [hPos, hFeas] with t ht hx
+  simp only [slope_fun_def_field, sub_zero]
+  change _ = (normalizedHessian c (t, r, r)-normalizedHessian c (0, r, r))/t
+  rw [normalized_matches_hessian hc hRoot ht hx, normalized_zero_time hc]
+  unfold depths
+  field_simp [ht.ne', hr.ne']
+
+private theorem boundary_mixed_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1)
+    (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z) :
+    fderiv ℝ (gapDerivative (boundaryProfile c)) (0, z) (1, 0) =
+      -3*z^2*(deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1) +
+        2*deriv (leadingGap c) 1/z^3 := by
+  let S := boundaryProfile c
+  let A := deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1
+  let B := deriv (leadingGap c) 1
+  have hSmooth := boundary_smooth hc hz
+  have hDiff := (hSmooth.fderiv_right (m := 2) (by norm_num)).differentiableAt (by norm_num)
+  have hMixed :
+      fderiv ℝ (gapDerivative S) (0, z) (1, 0) = fderiv ℝ (timeDerivative S) (0, z) (0, 1) := by
+    unfold gapDerivative timeDerivative
+    rw [fderiv_clm_apply hDiff (differentiableAt_const _),
+      fderiv_clm_apply hDiff (differentiableAt_const _)]
+    simpa using hSmooth.isSymmSndFDerivAt (by norm_num [minSmoothness]) (1, 0) (0, 1)
+  have hLine : HasDerivAt (fun r : ℝ => ((0 : ℝ), r)) (0, 1) z :=
+    (hasDerivAt_const z 0).prodMk (hasDerivAt_id z)
+  have hT : DifferentiableAt ℝ (timeDerivative S) (0, z) := hDiff.clm_apply (differentiableAt_const _)
+  have hDeriv := hT.hasFDerivAt.comp_hasDerivAt_of_eq z hLine rfl
+  have hEq : (fun r => timeDerivative S (0, r)) =ᶠ[𝓝 z] fun r => -r^3*A-B/r^2 := by
+    filter_upwards [show ∀ᶠ r : ℝ in 𝓝 z, 0 < r from Ioi_mem_nhds hz] with r hr
+    exact boundary_time_profile hc hRoot hr
+  have hExplicit : HasDerivAt (fun r : ℝ => -r^3*A - B/r^2) (-3*z^2*A+2*B/z^3) z := by
+    have hh := ((hasDerivAt_pow 3 z).neg.mul_const A).sub
+      ((hasDerivAt_const z B).div (hasDerivAt_pow 2 z) (pow_ne_zero _ hz.ne'))
+    have hFun : HasDerivAt (fun r : ℝ => -r^3*A-B/r^2) _ z := hh
+    convert hFun using 1
+    norm_num
+    field_simp [hz.ne']
+    ring
+  rw [hMixed]
+  exact (hDeriv.congr_of_eventuallyEq hEq.symm).deriv.symm.trans hExplicit.deriv
+
 open AllPathWeakGap ProfileHalfGap FiniteScaleWeakGapLocalization
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain
   (directional_approximation near_minimizer_ratios)
@@ -575,10 +640,14 @@ theorem quartic_depth_infima :
         - deriv (leadingGap rho) 1 / z^2
       let K := -2*D*z^2
       let S := boundaryProfile rho
+      let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
+        + 2*deriv (leadingGap rho) 1/z^3
       let Q := (fderiv ℝ (timeDerivative S) (0, z) (1, 0) -
-        (fderiv ℝ (gapDerivative S) (0, z) (1, 0))^2 /
-          (2*(A+D)+12*b/z^5))/2
-      timeDerivative S (0, z) = L ∧ K < 0 ∧ Q-K^2/G < Q ∧
+        M^2 / (2*(A+D)+12*b/z^5))/2
+      (∀ r > 0, timeDerivative S (0, r) =
+        -r^3*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1) -
+          deriv (leadingGap rho) 1/r^2) ∧
+      fderiv ℝ (gapDerivative S) (0, z) (1, 0) = M ∧ K < 0 ∧ Q-K^2/G < Q ∧
       Tendsto (fun t => (IAnti t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
         (𝓝[>] 0) (𝓝 Q) ∧
       Tendsto (fun t => (I t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
@@ -627,7 +696,6 @@ theorem quartic_depth_infima :
     linear_combination hBal
   let L := -z^3 * (deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
     - deriv (leadingGap rho) 1 / z^2
-  let err (t v : ℝ) := (v - diagonalCurvature rho 1 - t^2 * P)/t^3
   obtain ⟨hJointBdd, hAntiBdd, x, _, hApprox⟩ := directional_approximation hrho hRoot
   have hT : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
   have hPos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
@@ -741,13 +809,15 @@ theorem quartic_depth_infima :
     · filter_upwards [hPos, hValue] with t ht hv
       apply (div_le_iff₀ (pow_pos ht 4)).2
       exact hv.2.trans_eq (by ring)
-  let Q := (fderiv ℝ (timeDerivative S) (0, z) (1, 0) -
-        (fderiv ℝ (gapDerivative S) (0, z) (1, 0))^2 /
-          (2*(A+D)+12*b/z^5))/2
+  let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
+    + 2*deriv (leadingGap rho) 1/z^3
+  have hMixed : fderiv ℝ (gapDerivative S) (0, z) (1, 0) = M :=
+    boundary_mixed_derivative hrho hRoot hz
+  let Q := (fderiv ℝ (timeDerivative S) (0, z) (1, 0) - M^2 / (2*(A+D)+12*b/z^5))/2
   have hTaylor : Tendsto (fun t => (W t - P - t * deriv W 0)/t^2) (𝓝[>] 0) (𝓝 Q) := by
     have h := quadratic_value_limit (W := W) hW
     change iteratedDeriv 2 W 0 = _ at hW₂
-    rw [hW₀, hW₂, hSecond] at h
+    rw [hW₀, hW₂, hSecond, hMixed] at h
     exact h
   have hAnti : Tendsto (fun t => (IAnti t - diagonalCurvature rho 1 - t^2*P -
       t^3 * deriv W 0)/t^4) (𝓝[>] 0) (𝓝 Q) := by
@@ -758,27 +828,14 @@ theorem quartic_depth_infima :
     rw [htN]
     field_simp [ht.ne']
     ring
-  have hCubicW : Tendsto (fun t => err t (IAnti t)) (𝓝[>] 0) (𝓝 (deriv W 0)) := by
-    have h := (hAnti.mul hT).add (tendsto_const_nhds (x := deriv W 0))
-    rw [mul_zero, zero_add] at h
-    apply h.congr'
-    filter_upwards [hPos] with t ht
-    dsimp only [err]
-    field_simp [ht.ne']
-    ring
-  obtain ⟨zC, hzC, hzCP, hCL, _⟩ := CubicDepthInfima.cubic_depth_infima hRoot
-  have hzCMin : F zC = P := hzCP
-  have hCEq := (hUniqueMin zC hzC hzCMin).trans hzEq.symm
-  rw [hCEq] at hCL
-  have hCubicL : Tendsto (fun t => err t (IAnti t)) (𝓝[>] 0) (𝓝 L) := hCL
-  have hWL := tendsto_nhds_unique hCubicW hCubicL
+  have hWL : deriv W 0 = L := hW₁.trans (boundary_time_profile hrho hRoot hz)
   rw [hWL] at hAnti
   have hKneg : K < 0 := by
     dsimp [K]
     exact mul_neg_of_neg_of_pos (by linarith only [hD₀]) (pow_pos hz 2)
   have hPosGain : 0 < K^2/G := div_pos (sq_pos_of_ne_zero hKneg.ne) hG
   refine ⟨hG, z, hz, hzMin, fun r hr hP => (hUniqueMin r hr hP).trans hzEq.symm,
-    hBalance, hW₁.symm.trans hWL, hKneg, sub_lt_self _ hPosGain, hAnti, ?_⟩
+    hBalance, fun r hr => boundary_time_profile hrho hRoot hr, hMixed, hKneg, sub_lt_self _ hPosGain, hAnti, ?_⟩
   apply (hAnti.sub hRelative).congr'
   filter_upwards [] with t
   ring

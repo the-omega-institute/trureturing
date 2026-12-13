@@ -253,18 +253,24 @@ private theorem outer_correction {c z k : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z)
   field_simp [ne_of_gt (show 0 < t from ht), hrPos.ne']
   ring
 
-private theorem cubic_along_depth_path {c z : ℝ} (hc : c ∈ Ioo 0 1)
+/-- Cubic correction along feasible depth paths localized at a common positive ratio. -/
+theorem cubic_along_depth_path :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c, w, x, d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
+    ∀ {c z : ℝ} (hc : c ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
-    {r q : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 z)) (hq : Tendsto q (𝓝[>] 0) (𝓝 z)) :
+    {r q : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 z)) (hq : Tendsto q (𝓝[>] 0) (𝓝 z)),
     let x (t : ℝ) := (1-t*q t-t*r t,1-t*q t+t*r t)
     let F (t : ℝ) := anchorScaleCoefficient c 1 * (r t)^2
       + radialCoefficient c c 1 * (q t)^2 + leadingGap c 1 / (r t)^3
     (∀ᶠ t in 𝓝[>] 0, x t ∈ depthTriangle 1) →
-    Tendsto (fun t => (lineHessian (normalizeCost 1 0 (t^5) c) (x t) gapDirection -
+    Tendsto (fun t => (readH (c, t^5, x t, gapDirection) -
       diagonalCurvature c 1 - t^2 * F t) / t^3) (𝓝[>] 0)
       (𝓝 (-z^3 * (deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1)
         - deriv (leadingGap c) 1 / z^2)) := by
-  intro x F hFeas
+  intro readH c z hc hRoot hz r q hr hq x F hFeas
+  dsimp only [readH]
   have hG := (hr.pow 2).mul (gap_correction hc hq hr)
   have hD := (hq.pow 2).mul (radial_correction hc hq)
   have hPole := outer_correction hc hz hr hq hFeas

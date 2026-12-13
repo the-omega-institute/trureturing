@@ -40,10 +40,14 @@ private noncomputable def arena : Arena where
         - deriv (leadingGap rho) 1 / z^2
       let K := -2*D*z^2
       let S := boundaryProfile rho
+      let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
+        + 2*deriv (leadingGap rho) 1/z^3
       let Q := (fderiv ℝ ((fun p => fderiv ℝ S p (1, 0))) (0, z) (1, 0) -
-        (fderiv ℝ ((fun p => fderiv ℝ S p (0, 1))) (0, z) (1, 0))^2 /
-          (2*(A+D)+12*b/z^5))/2
-      fderiv ℝ S (0, z) (1, 0) = L ∧ K < 0 ∧ Q-K^2/G < Q ∧
+        M^2 / (2*(A+D)+12*b/z^5))/2
+      (∀ r > 0, fderiv ℝ S (0, r) (1, 0) =
+        -r^3*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1) -
+          deriv (leadingGap rho) 1/r^2) ∧
+      fderiv ℝ (fun p => fderiv ℝ S p (0, 1)) (0, z) (1, 0) = M ∧ K < 0 ∧ Q-K^2/G < Q ∧
       Tendsto (fun t => (IAnti t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
         (𝓝[>] 0) (𝓝 Q) ∧
       Tendsto (fun t => (I t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
