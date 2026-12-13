@@ -17,7 +17,7 @@ direct_frozen_dependencies: LudersEquatorialStrength owns the conditional table 
 
 import D5.S3.Quantum.Measurement.Instruments.LudersEquatorialStrength
 
-/-! The strength is the transverse maximum of two calibrated Lüders readout tables. -/
+/-! The transverse maximum of two calibrated Lüders readout tables equals one minus the squared strength. -/
 
 set_option autoImplicit false
 
@@ -64,12 +64,6 @@ private theorem overlap_conjugate (P Q : QubitMatrix) (U : QubitUnitary) :
       _ = _ := by rw [hU, mul_one, mul_assoc (star (U : QubitMatrix))]
   rw [hprod, Matrix.trace_mul_cycle, hU, one_mul]
 
-private theorem axis_norm_sq (u : Axis) (hu : ‖u‖ = 1) :
-    u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 = 1 := by
-  have h := congrArg (fun t : ℝ => t ^ 2) hu
-  rw [EuclideanSpace.norm_sq_eq] at h
-  simpa [Fin.sum_univ_succ, Real.norm_eq_abs, sq_abs, add_assoc] using h
-
 private theorem extract_readout (P : QubitMatrix) (hP : RankOneReadout P)
     (η : ℝ) (hη : η ∈ Set.Icc (0 : ℝ) 1) (U : QubitUnitary) :
     ∃ u : Axis, (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 = 1) ∧
@@ -77,7 +71,7 @@ private theorem extract_readout (P : QubitMatrix) (hP : RankOneReadout P)
       mean (table P η U) false = Real.sqrt (1 - η ^ 2) * u 0 ∧
       mean (table P η U) true = Real.sqrt (1 - η ^ 2) * u 1 := by
   obtain ⟨u, hu, hconj, hjoint⟩ := equatorial_joint_law P hP η hη U
-  refine ⟨u, axis_norm_sq u hu, hconj, ?_, ?_⟩
+  refine ⟨u, (axis_norm u).mp hu, hconj, ?_, ?_⟩
   · simp [mean, table, sign, hjoint 1 0 (by norm_num)]
     ring
   · simp [mean, table, sign, hjoint 0 1 (by norm_num)]
@@ -95,7 +89,7 @@ private theorem gram_pos (g k l : ℝ) (hg : |g| < 1) (h : k ≠ 0 ∨ l ≠ 0) 
     convert hq using 1
     ring
 
-/-- The largest calibrated transverse quotient recovers the squared Lüders strength.
+/-- The largest calibrated transverse quotient equals one minus the squared Lüders strength.
 A common post-unitary is used for both measurement outcomes and both readout settings. -/
 theorem maximum_readout_quotient (P Q : QubitMatrix)
     (hP : RankOneReadout P) (hQ : RankOneReadout Q) (hn : |readoutOverlap P Q| < 1)
