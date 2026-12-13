@@ -920,7 +920,6 @@ parser.add_argument("command")
 for option in ["kind", "capacity", "workers", "output", "plan", "lane", "version", "targets-file"]:
     parser.add_argument("--" + option)
 parser.add_argument("--prepare-release", action="store_true")
-parser.add_argument("--stage-only", action="store_true")
 parser.add_argument("--staged", action="store_true")
 parser.add_argument("--legacy-checkpoints", action="store_true")
 parser.add_argument("--compiler-dag", action="store_true")
@@ -935,10 +934,6 @@ if args.command == "plan":
 elif args.command == "worker":
     assert Path(args.plan).read_text() == kind and args.lane == "2"
     Path("shard").write_text(kind)
-elif args.command == "finish":
-    assert args.stage_only
-    assert Path(args.plan).read_text() == Path("shard").read_text() == kind
-    Path(args.output).write_text(kind)
 elif args.command == "restore":
     assert args.staged == (os.environ.get("INPUT_STAGED") == "true")
     assert Path(args.targets_file).read_text() == "D5.A\\n"
@@ -958,7 +953,14 @@ const env = process.env;
 const args = process.argv.slice(2);
 assert.deepEqual(args.slice(0, 10), ['-q', '-C', env.EXPECTED_PROFILE, 'exec', 'http:trureturing-compiler-cache',
   '--', '/usr/bin/env', '-C', env.GITHUB_WORKSPACE, 'trureturing-compiler-publication']);
-if (args[10] === 'promote-module-index') {
+if (args[10] === 'stage-module-index') {
+  assert.deepEqual(args.slice(11), [require('node:path').join(env.RUNNER_TEMP, 'module-plan.json')]);
+  assert.equal(env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  assert.equal(fs.readFileSync(args[11], 'utf8'), env.INPUT_KIND);
+  assert.equal(fs.readFileSync('shard', 'utf8'), env.INPUT_KIND);
+  process.stdout.write(env.INPUT_KIND);
+  if (env.FAIL_TRANSFER) process.exit(1);
+} else if (args[10] === 'promote-module-index') {
   assert.deepEqual(args.slice(11), [env.INPUT_KIND, env.INPUT_VERSION]);
   if (env.GITHUB_EVENT_NAME === 'pull_request' || env.FAIL_TRANSFER) process.exit(1);
   console.log(JSON.stringify({ version: env.INPUT_VERSION, status: env.PROMOTION_STATUS || 'published' }));
@@ -999,11 +1001,20 @@ if (args[10] === 'promote-module-index') {
         assert.equal(planned.status, 0, planned.stderr);
       }
     }
+    env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-stage', import.meta.url));
     for (const operation of ['module-plan', 'module-worker', 'module-stage']) {
       const result = run(event, operation);
       assert.equal(result.status, 0, result.stderr);
     }
-    assert.equal(await readFile(join(root, 'module-index.json'), 'utf8'), kind);
+    const output = join(root, 'module-index.json');
+    assert.equal(await readFile(output, 'utf8'), kind);
+    await rm(output);
+    env.FAIL_TRANSFER = '1';
+    assert.notEqual(run(event, 'module-stage').status, 0);
+    delete env.FAIL_TRANSFER;
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+    assert.notEqual(run('pull_request', 'module-stage').status, 0);
+    env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-promotion', import.meta.url));
     assert.equal(run('pull_request', 'module-plan').status, 1);
     env.INPUT_KIND = kind === 'compiler' ? 'report' : 'compiler';
     assert.equal(run('schedule', 'module-plan').status, 1);
