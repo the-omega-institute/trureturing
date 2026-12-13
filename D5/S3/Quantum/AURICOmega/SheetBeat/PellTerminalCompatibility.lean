@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/AURICOmega/SheetBeat/PellTerminalCompatibility
+   generality: G
+   mirror-B: D5/B/S3/Quantum/AURICOmega/SheetBeat/PellTerminalCompatibility
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: A native gate word preserving the signed center axis restricts the final comoving pinch to two rows. -/
+
 import D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
 
 namespace D5.S3.Quantum.AURICOmega.SheetBeat.PellTerminalCompatibility

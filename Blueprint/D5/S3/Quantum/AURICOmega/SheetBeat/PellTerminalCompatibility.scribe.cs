@@ -11,7 +11,7 @@ internal sealed class PellTerminalCompatibilityDocument : IScribeDocumentDefinit
             DescribeId.Create("pell-terminal-compatible-row-of-center-axis"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellTerminalCompatibility.pellTerminalCompatibleRow_of_centerAxis"),
             H("A signed center axis rules out the third terminal row"),
-            StatementSource.FromLean(),
+            StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(
                 "Let Q be the third row's center axis and Γ the product of a native gate word. "
