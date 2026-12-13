@@ -92,7 +92,7 @@ runs:
       shell: bash
       run: lake -d Reg env true
     - if: inputs.stage != 'common'
-      uses: ./.github/actions/lean-recover-layer
+      uses: ./reg-interface-workflow/.github/actions/lean-recover-layer
       with:
         stage: common
     - if: inputs.stage != 'common'
@@ -103,8 +103,166 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Restore the original exclusive worker checkpoints
+      shell: bash
+      env:
+        STAGE: ${{ inputs.stage }}
+        GH_TOKEN: ${{ github.token }}
+      run: python3 -B reg-interface-workflow/.github/actions/lean-compile-layer/restore-previous-workers.py
+    - name: Download validated compiler layer 0
+      if: inputs.stage == '0' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        repository: the-omega-institute/trureturing
+        artifact-ids: 16650378347
+        run-id: 48568882065
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/row20-validated-layer
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify layer 0 on its original inputs and the selected candidate
+      if: inputs.stage == '0' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "7d4b38821aaec1050060d6f10d8aa48e0600fa34"
+        test "$(git -C reg-interface-workflow rev-parse HEAD)" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16650378347" |
+          jq -e '.id == 16650378347 and .expired == false and .workflow_run.id == 48568882065 and .workflow_run.head_sha == "1fcef4087f50a810753af1736407a92070ec74b3" and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024 and .name == "lean-compile-48568882065-0" and .size_in_bytes == 7538403554 and .digest == "sha256:5d10a71da7de74a41a0918e62bb2fc22e46090e3d57021c1336b7930cc613ebd"'
+        issuer=1fcef4087f50a810753af1736407a92070ec74b3
+        git fetch --no-tags --depth=1 origin "$issuer"
+        git diff --exit-code --quiet "$issuer" "$candidate" -- '*.lean' 'lean-toolchain' '*lakefile.toml' '*lake-manifest.json' Meta/tools-release.json lean-report-inputs.json src/D5Checks src/OmegaChecks
+        test "$(git rev-parse "$issuer:D5")" = "$(git rev-parse "$candidate:D5")"
+        test "$(git rev-parse "$issuer:Reg")" = "$(git rev-parse "$candidate:Reg")"
+        directory="$RUNNER_TEMP/row20-validated-layer"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 0 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/0.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage 0 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=0 issuer=$issuer controller=$candidate artifact=16650378347 digest=sha256:5d10a71da7de74a41a0918e62bb2fc22e46090e3d57021c1336b7930cc613ebd"
+    - name: Download validated compiler layer 1
+      if: inputs.stage == '1' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        repository: the-omega-institute/trureturing
+        artifact-ids: 16663082978
+        run-id: 48568882065
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/row20-validated-layer
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify layer 1 on its original inputs and the selected candidate
+      if: inputs.stage == '1' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "7d4b38821aaec1050060d6f10d8aa48e0600fa34"
+        test "$(git -C reg-interface-workflow rev-parse HEAD)" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16663082978" |
+          jq -e '.id == 16663082978 and .expired == false and .workflow_run.id == 48568882065 and .workflow_run.head_sha == "1fcef4087f50a810753af1736407a92070ec74b3" and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024 and .name == "lean-compile-48568882065-1" and .size_in_bytes == 4972422306 and .digest == "sha256:57aa0c0ad495a723d7212135fa5c53204c623e954ba645aee39571c922adc531"'
+        issuer=1fcef4087f50a810753af1736407a92070ec74b3
+        git fetch --no-tags --depth=1 origin "$issuer"
+        git diff --exit-code --quiet "$issuer" "$candidate" -- '*.lean' 'lean-toolchain' '*lakefile.toml' '*lake-manifest.json' Meta/tools-release.json lean-report-inputs.json src/D5Checks src/OmegaChecks
+        test "$(git rev-parse "$issuer:D5")" = "$(git rev-parse "$candidate:D5")"
+        test "$(git rev-parse "$issuer:Reg")" = "$(git rev-parse "$candidate:Reg")"
+        directory="$RUNNER_TEMP/row20-validated-layer"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 1 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/1.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage 1 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=1 issuer=$issuer controller=$candidate artifact=16663082978 digest=sha256:57aa0c0ad495a723d7212135fa5c53204c623e954ba645aee39571c922adc531"
+    - name: Download validated compiler layer 2
+      if: inputs.stage == '2' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        repository: the-omega-institute/trureturing
+        artifact-ids: 16640361597
+        run-id: 48568882065
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/row20-validated-layer
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify layer 2 on its original inputs and the selected candidate
+      if: inputs.stage == '2' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "7d4b38821aaec1050060d6f10d8aa48e0600fa34"
+        test "$(git -C reg-interface-workflow rev-parse HEAD)" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16640361597" |
+          jq -e '.id == 16640361597 and .expired == false and .workflow_run.id == 48568882065 and .workflow_run.head_sha == "1fcef4087f50a810753af1736407a92070ec74b3" and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024 and .name == "lean-compile-48568882065-2" and .size_in_bytes == 2436469048 and .digest == "sha256:20706ece5dcc3e0fa36692e0cde3032973592835f67bf025708a8e8b5da7b1cc"'
+        issuer=1fcef4087f50a810753af1736407a92070ec74b3
+        git fetch --no-tags --depth=1 origin "$issuer"
+        git diff --exit-code --quiet "$issuer" "$candidate" -- '*.lean' 'lean-toolchain' '*lakefile.toml' '*lake-manifest.json' Meta/tools-release.json lean-report-inputs.json src/D5Checks src/OmegaChecks
+        test "$(git rev-parse "$issuer:D5")" = "$(git rev-parse "$candidate:D5")"
+        test "$(git rev-parse "$issuer:Reg")" = "$(git rev-parse "$candidate:Reg")"
+        directory="$RUNNER_TEMP/row20-validated-layer"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 2 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/2.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage 2 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=2 issuer=$issuer controller=$candidate artifact=16640361597 digest=sha256:20706ece5dcc3e0fa36692e0cde3032973592835f67bf025708a8e8b5da7b1cc"
+    - name: Download validated compiler layer 3
+      if: inputs.stage == '3' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        repository: the-omega-institute/trureturing
+        artifact-ids: 16701258576
+        run-id: 49049456041
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/row20-validated-layer
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify layer 3 on its original inputs and the selected candidate
+      if: inputs.stage == '3' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "7d4b38821aaec1050060d6f10d8aa48e0600fa34"
+        test "$(git -C reg-interface-workflow rev-parse HEAD)" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16701258576" |
+          jq -e '.id == 16701258576 and .expired == false and .workflow_run.id == 49049456041 and .workflow_run.head_sha == "dec73c0eeebc45bdf0fca9fddae2557c5afa778e" and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024 and .name == "lean-compile-49049456041-3" and .size_in_bytes == 3397724862 and .digest == "sha256:bde9fcadfb6036e7fd7b70e4dffdb0adaf261040f9d0b5f397880da0a398322a"'
+        issuer=1fcef4087f50a810753af1736407a92070ec74b3
+        git fetch --no-tags --depth=1 origin "$issuer"
+        git diff --exit-code --quiet "$issuer" "$candidate" -- '*.lean' 'lean-toolchain' '*lakefile.toml' '*lake-manifest.json' Meta/tools-release.json lean-report-inputs.json src/D5Checks src/OmegaChecks
+        test "$(git rev-parse "$issuer:D5")" = "$(git rev-parse "$candidate:D5")"
+        test "$(git rev-parse "$issuer:Reg")" = "$(git rev-parse "$candidate:Reg")"
+        directory="$RUNNER_TEMP/row20-validated-layer"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 3 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/3.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage 3 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=3 issuer=$issuer controller=$candidate artifact=16701258576 digest=sha256:bde9fcadfb6036e7fd7b70e4dffdb0adaf261040f9d0b5f397880da0a398322a"
     - name: Compile the assigned targets and persist finished outputs
-      uses: ./.github/actions/lean-compile-checkpoint
+      uses: ./reg-interface-workflow/.github/actions/lean-compile-checkpoint
       env:
         GH_TOKEN: ${{ github.token }}
         STAGE: ${{ inputs.stage }}

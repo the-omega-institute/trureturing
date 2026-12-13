@@ -9,7 +9,11 @@ runs:
   steps:
     - uses: actions/download-artifact@v8
       with:
-        name: lean-compile-${{ github.run_id }}-${{ inputs.stage }}
+        artifact-ids: 16518308084
+        run-id: 48485892262
+        repository: the-omega-institute/trureturing
+        github-token: ${{ github.token }}
+        merge-multiple: true
         path: ${{ runner.temp }}/lean-compile
         digest-mismatch: error
     - shell: bash
