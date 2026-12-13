@@ -10,6 +10,10 @@ $$\forall n \in \mathbb{Z},\quad p \in (\operatorname{Finset}(\mathrm{Cell}))^{\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Polygons/Roldan/FourPiece/Main.no_four_piece_defect_one` (`✓ std3`). ∎
 
+*Resolves.* `Problems/roldan-2026-taeuber-arp-four-piece-defect-one` (proved) by `D5/S3/Geometry/Polygons/Roldan/FourPiece/Main.no_four_piece_defect_one`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"roldan-2026-taeuber-arp-four-piece-defect-one","declaration_gid":"D5/S3/Geometry/Polygons/Roldan/FourPiece/Main.no_four_piece_defect_one","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Érika Roldán (2026). *The Sophie Taeuber-Arp Problem: Partitioning Hexagons into Non-Congruent Convex Polyiamonds*. URL: <https://arxiv.org/abs/2612.12915v1>.

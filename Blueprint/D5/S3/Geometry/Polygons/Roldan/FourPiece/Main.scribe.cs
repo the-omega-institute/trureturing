@@ -56,7 +56,10 @@ internal sealed class RoldanFourPieceDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "This settles the defect-one clause of Section 10, question (2). "
                     + "The characterization of the side lengths attaining defect two is a separate question."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("roldan-2026-taeuber-arp-four-piece-defect-one"),
+                ResolutionKind.Proved)))));
 
     private static Formula DefectFormula()
     {

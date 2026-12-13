@@ -1,0 +1,1 @@
+{"statement_id":"sha256:dabe3dd734bd74218aae653bf8bacc5d33987f1a79c0e9265113b7fac217915a","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),8:Polygons),6:Roldan),24:no_four_piece_defect_one)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
