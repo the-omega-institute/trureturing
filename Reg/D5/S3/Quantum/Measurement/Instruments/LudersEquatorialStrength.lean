@@ -533,5 +533,77 @@ def positiveZRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0,
   familyRecord := none
   options := #[]
 
+
+private abbrev axisSignature : Signature where
+  Params := Unit
+  State _ := Axis
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def actualAxis : Realization axisSignature :=
+  realize axisSignature (fun _ _ n => ‖n‖) (fun e => nomatch e)
+
+private def zeroAxis : Realization axisSignature :=
+  realize axisSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev axisArena : Arena where
+  signature := axisSignature
+  Law R := ∀ n : Axis, R.readout () () n = 1 ↔ n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1
+
+private theorem zeroAxisFails : ¬ axisArena.Law zeroAxis := by
+  intro h
+  have hunit : ‖(EuclideanSpace.single (0 : Fin 3) (1 : ℝ) : Axis)‖ = 1 := by simp
+  have hs := (axis_norm _).mp hunit
+  have impossible := (h (EuclideanSpace.single 0 1)).mpr hs
+  exact zero_ne_one impossible
+
+def axisNormEvidence : Registration axisArena (type_of% axis_norm) where
+  actual := actualAxis
+  bridge := Iff.rfl
+  variation := ⟨axis_norm, zeroAxis, zeroAxisFails⟩
+  sensitivity := soleRoleSensitivity (A := axisArena)
+    actualAxis zeroAxis inferInstance inferInstance rfl zeroAxisFails
+  dependence := by
+    intro _
+    refine ⟨(), 0, EuclideanSpace.single 0 1, ?_⟩
+    change ‖(0 : Axis)‖ ≠ ‖(EuclideanSpace.single 0 1 : Axis)‖
+    simp
+
+def axisNormRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@axis_norm) (Realization axisSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Measurement.Instruments.LudersEquatorialStrength.axis_norm.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Instruments.LudersEquatorialStrength.axisNormEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨axisArena⟩
+  objectArena := .source ⟨axisArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source axisArena ⟨axisNormEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize axisSignature (fun _ _ n => ‖n‖) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Measurement.Instruments.LudersEquatorialStrength
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Quantum.Measurement.Instruments.LudersEquatorialStrength
