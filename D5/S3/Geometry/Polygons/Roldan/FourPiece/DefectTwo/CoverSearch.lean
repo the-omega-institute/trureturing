@@ -3,7 +3,7 @@
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.no_balanced_four_cover; instance=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.sideTwoBranches
    digest: Sound pruning for noncongruent exact covers of the side-two hexagon. -/
 
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.CellGeometry
@@ -138,5 +138,28 @@ theorem coverSearch_complete {p : Pieces4} (hp : Partitions 2 p) (hnc : Noncongr
       apply List.any_eq_true.mpr
       refine ⟨q,hQ,Bool.and_eq_true_iff.mpr ⟨he,?_⟩⟩
       exact ih (unused.erase i) _ _ (by rw [Finset.card_erase_of_mem hi]; omega) nextMem nextChosen
+
+
+/-- Checked initial branches of an exact-cover search. -/
+structure CoverBranches (candidates : List (List Cell)) (depth : ℕ)
+    (first : Cell) (rest : List Cell) where
+  choices : List (List Cell)
+  firstChecked : candidates.all (fun q =>
+    !(decide (first ∈ q)) || decide (q ∈ choices)) = true
+  exhausted : ∀ q ∈ choices,
+    coverSearch candidates depth (remainingAfter (first :: rest) q) [q] = false
+
+theorem CoverBranches.search_eq_false {candidates : List (List Cell)} {depth : ℕ}
+    {first : Cell} {rest : List Cell} (certificate : CoverBranches candidates depth first rest) :
+    coverSearch candidates (depth+1) (first :: rest) [] = false := by
+  rw [coverSearch]
+  apply List.any_eq_false.mpr
+  intro q hq
+  by_cases h : first ∈ q
+  · have hF := List.all_eq_true.mp certificate.firstChecked q hq
+    simp only [h,decide_true,Bool.not_true,Bool.false_or] at hF
+    rw [certificate.exhausted q (of_decide_eq_true hF)]
+    simp
+  · simp [eligible,h]
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece.Slab

@@ -3,7 +3,7 @@
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.no_balanced_four_cover; instance=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.sideTwoEnumeration
    digest: The candidate cell sets for a balanced side-two cover. -/
 
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabFinite
@@ -109,17 +109,24 @@ def candidates : List (List Cell) := [
 
 def firstChoices : List (List Cell) := [shape_0, shape_1, shape_2, shape_3, shape_4, shape_5, shape_6, shape_7, shape_8, shape_9, shape_10]
 
-def rowCheck (X Y : ℤ × ℤ) : Bool :=
+def rowCheck (table : List (List Cell)) (X Y : ℤ × ℤ) : Bool :=
   intervalList.all fun S =>
     let cs := slabCells (box X Y S)
-    connectedCheck cs && decide (5 ≤ cs.length ∧ cs.length ≤ 7 → cs ∈ candidates)
+    connectedCheck cs && decide (5 ≤ cs.length ∧ cs.length ≤ 7 → cs ∈ table)
 
-theorem rowCheck_sound {X Y S : ℤ × ℤ} (h : rowCheck X Y = true) (hS : S ∈ intervalList) :
+theorem rowCheck_sound {table : List (List Cell)} {X Y S : ℤ × ℤ}
+    (h : rowCheck table X Y = true) (hS : S ∈ intervalList) :
     connectedCheck (slabCells (box X Y S)) = true ∧
       (5 ≤ (slabCells (box X Y S)).length ∧ (slabCells (box X Y S)).length ≤ 7 →
-        slabCells (box X Y S) ∈ candidates) := by
+        slabCells (box X Y S) ∈ table) := by
   unfold rowCheck at h
   have hS := Bool.and_eq_true_iff.mp (List.all_eq_true.mp h S hS)
   exact ⟨hS.1, of_decide_eq_true hS.2⟩
+
+
+/-- A slab table checked for each pair of axial intervals. -/
+structure SlabEnumeration where
+  table : List (List Cell)
+  checked : ∀ X ∈ intervalList, ∀ Y ∈ intervalList, rowCheck table X Y = true
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece.Slab

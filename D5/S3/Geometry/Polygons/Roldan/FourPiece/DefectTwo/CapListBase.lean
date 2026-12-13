@@ -53,15 +53,4 @@ theorem eq_capRoot {n x : ℤ} (hn : 3 ≤ n) (hx : n < x) (hd : CapDev n x) :
   · have hP := mul_nonneg (show 0 ≤ x-r-1 by omega) (show 0 ≤ x+r+1 by omega)
     nlinarith only [hP, hx₁, hr₂]
 
-def capTable : List (ℤ × ℤ) :=
-  [(5,2),(7,3),(31,13),(43,18),(74,31),(191,80),(265,111),(1177,493)]
-
-def capCheck (v : ℕ) : Bool :=
-  let n : ℤ := v
-  let r := capRoot n
-  decide (CapDev n r → (n,2*n-r) ∈ capTable)
-
-def capBlock (b : ℕ) : Bool :=
-  (List.range' (3+32*b) 32).all capCheck
-
 end D5.S3.Geometry.Polygons.Roldan.FourPiece.Lower

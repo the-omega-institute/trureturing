@@ -3,7 +3,7 @@
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.convex_piece_is_slab; instance=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.sideTwoEnumeration
    digest: Connected-cell checks for axial slabs in the side-two hexagon. -/
 
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabGeometry

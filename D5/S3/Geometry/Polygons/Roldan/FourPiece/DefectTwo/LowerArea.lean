@@ -3,7 +3,7 @@
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/LowerGeometry.pell_of_complement_chord; premises=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/LowerArea.fastArea_eq
    digest: Clipped area computations for bounded sides. -/
 
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.BoundsArea
@@ -108,24 +108,5 @@ theorem clip_area_mono (B : Bounds) (a : Axis) (u : Bool) {t₁ t₂ : ℤ}
     simp only [Bool.false_eq_true, ↓reduceIte] at h <;>
     obtain ⟨h₁,h₂,h₃,h₄,h₅,h₆⟩ := hc <;>
     exact ⟨by omega,by omega,by omega,by omega,by omega,by omega⟩
-
-theorem noNear_of_jump (n : ℤ) (B : Bounds) (a : Axis) (u : Bool) (s : ℤ)
-    (lo : 2*fastArea (clip B a (if u then s+1 else s-1) u) - 3*n^2 < -3)
-    (hi : 3 < 2*fastArea (clip B a s u) - 3*n^2)
-    (t : ℤ) : ¬nearAt n B a t u := by
-  rintro ⟨h₁,h₂⟩
-  cases u
-  · by_cases h : t ≤ s-1
-    · have hM := clip_area_mono B a false h
-      simp only [Bool.false_eq_true, ↓reduceIte] at lo
-      omega
-    · have hM := clip_area_mono B a false (show s ≤ t by omega)
-      omega
-  · by_cases h : s+1 ≤ t
-    · have hM := clip_area_mono B a true h
-      simp only [↓reduceIte] at lo
-      omega
-    · have hM := clip_area_mono B a true (show t ≤ s by omega)
-      omega
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece.Lower

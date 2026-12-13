@@ -3,21 +3,11 @@
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Necessity.pell_of_defect_two; premises=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.sideTwoEnumeration,D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/SideTwo.sideTwoBranches
    digest: Exclusion of defect two on side two by finite exact covers. -/
 
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.LowerArea
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CoverDecisions
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows0
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows1
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows2
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows3
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows4
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows5
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows6
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows7
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows8
-import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabRows9
+import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.SlabData
 
 /-! Exclusion of defect two on side two by finite exact covers. -/
 
@@ -27,25 +17,32 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Geometry.Polygons.Roldan.FourPiece.Slab
 open D5.S3.Geometry.Polygons.Roldan.Lattice
 
-private theorem checked_rows {X Y : ℤ × ℤ} (hX : X ∈ intervalList) (hY : Y ∈ intervalList) :
-    rowCheck X Y = true := by
-  simp only [intervalList,List.mem_cons,List.not_mem_nil,or_false] at hX
-  rcases hX with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact rows_0 Y hY
-  · exact rows_1 Y hY
-  · exact rows_2 Y hY
-  · exact rows_3 Y hY
-  · exact rows_4 Y hY
-  · exact rows_5 Y hY
-  · exact rows_6 Y hY
-  · exact rows_7 Y hY
-  · exact rows_8 Y hY
-  · exact rows_9 Y hY
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 12000000 in
+def sideTwoEnumeration : SlabEnumeration where
+  table := candidates
+  checked := by
+    intro X hX Y hY
+    simp only [intervalList,List.mem_cons,List.not_mem_nil,or_false] at hX hY
+    rcases hX with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+      rcases hY with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide +kernel
+
+def firstCell : Cell := ⟨-2,-1,true⟩
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 12000000 in
+def sideTwoBranches : CoverBranches sideTwoEnumeration.table 3 firstCell baseCells.tail where
+  choices := firstChoices
+  firstChecked := by decide +kernel
+  exhausted := by
+    intro q hq
+    simp only [firstChoices,List.mem_cons,List.not_mem_nil,or_false] at hq
+    rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide +kernel
 
 private theorem all_slabs_connected :
     ∀ X ∈ intervalList, ∀ Y ∈ intervalList, ∀ S ∈ intervalList,
       connectedCheck (slabCells (box X Y S)) = true :=
-  fun _ hX _ hY _ hS => (rowCheck_sound (checked_rows hX hY) hS).1
+  fun _ hX _ hY _ hS => (rowCheck_sound (sideTwoEnumeration.checked _ hX _ hY) hS).1
 
 theorem convex_piece_is_slab {s : Finset Cell} (hs : s.Nonempty)
     (hsub : s ⊆ (hex 2).cells) (hv : Convex ℝ (realization s)) :
@@ -61,21 +58,22 @@ theorem no_balanced_four_cover {p : Pieces4} (hp : Partitions 2 p) (hnc : Noncon
     intro c hc
     rw [← hp.cover]
     exact Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hc⟩
-  have hcand (i : Fin 4) : ∃ q ∈ candidates, q.toFinset = p i := by
+  have hcand (i : Fin 4) : ∃ q ∈ sideTwoEnumeration.table, q.toFinset = p i := by
     obtain ⟨X,hX,Y,hY,S,hS,hEq⟩ := convex_piece_is_slab (hp.nonempty i) (inHex i) (hp.convex i)
     let q := slabCells (box X Y S)
     have hN : q.Nodup := baseCells_nodup.filter _
     have hlen : (p i).card = q.length := by
       rw [← hEq]
       exact List.toFinset_card_of_nodup hN
-    refine ⟨q, (rowCheck_sound (checked_rows hX hY) hS).2 ?_, hEq⟩
+    refine ⟨q, (rowCheck_sound (sideTwoEnumeration.checked _ hX _ hY) hS).2 ?_, hEq⟩
     rw [← hlen]
     exact ha i
   have hrem (c : Cell) : c ∈ baseCells ↔ ∃ i ∈ (Finset.univ : Finset (Fin 4)), c ∈ p i := by
     rw [mem_baseCells, ← hp.cover, Finset.mem_biUnion]
-  have h := coverSearch_complete hp hnc candidates hcand 4 Finset.univ baseCells []
+  have h := coverSearch_complete hp hnc sideTwoEnumeration.table hcand 4 Finset.univ baseCells []
     (by decide) hrem (by simp)
-  rw [no_cover] at h
+  have head : baseCells = firstCell :: baseCells.tail := by decide +kernel
+  rw [head, sideTwoBranches.search_eq_false] at h
   contradiction
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece.Slab

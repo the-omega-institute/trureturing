@@ -3,7 +3,7 @@
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/LowerPell.pell_of_lower_sides; instance=D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/CutCertificates.smallCuts5
    digest: Sound finite tests for the cuts on bounded sides. -/
 
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.LowerArea
@@ -73,5 +73,26 @@ theorem smallYCheck_sound (n k : ℤ) (o : Bool)
   unfold smallYCheck at h
   have h₁ := List.all_eq_true.mp (List.all_eq_true.mp h y hy) x hx
   simp [hA,hB,hC] at h₁
+
+
+/-- Checked first-cut and Y-junction inputs for one cap complement. -/
+structure SmallCuts (n k : ℤ) where
+  vertical : ∀ u : Bool, smallCutCheck n k .x u = true
+  diagonal : ∀ u : Bool, smallCutCheck n k .sum u = true
+  junction : ∀ o : Bool, smallYCheck n k o = true
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+def smallCuts5 : SmallCuts 5 2 where
+  vertical := by intro u; cases u <;> decide +kernel
+  diagonal := by intro u; cases u <;> decide +kernel
+  junction := by intro u; cases u <;> decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+def smallCuts7 : SmallCuts 7 3 where
+  vertical := by intro u; cases u <;> decide +kernel
+  diagonal := by intro u; cases u <;> decide +kernel
+  junction := by intro u; cases u <;> decide +kernel
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece.Lower

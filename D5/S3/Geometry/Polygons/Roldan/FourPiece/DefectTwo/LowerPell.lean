@@ -23,12 +23,12 @@ private theorem reject_5 : RejectCut 5 2 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact smallCutCheck_sound 5 2 .x false check_cut_5_x_false t l b ht hl hA hB hC
-    · exact smallCutCheck_sound 5 2 .x true check_cut_5_x_true t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 5 2 .x false (smallCuts5.vertical false) t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 5 2 .x true (smallCuts5.vertical true) t l b ht hl hA hB hC
   · exact ha rfl
   · cases u
-    · exact smallCutCheck_sound 5 2 .sum false check_cut_5_sum_false t l b ht hl hA hB hC
-    · exact smallCutCheck_sound 5 2 .sum true check_cut_5_sum_true t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 5 2 .sum false (smallCuts5.diagonal false) t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 5 2 .sum true (smallCuts5.diagonal true) t l b ht hl hA hB hC
 
 private theorem cap_case_5 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 5 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -38,19 +38,18 @@ private theorem cap_case_5 {p : Pieces4} {i : Fin 4}
     ∃ m x : ℤ, 0 < m ∧ 0 < x ∧ (5 : ℤ) = 2*m ∧ x^2-10*m^2 = 1 := by
   rcases hshape with hT | hY
   · exact pell_of_complement_chord (by decide) (by decide) (by decide) hp hnc hd hcap reject_5 hT
-  · exact (no_small_y (by decide) (by decide) hp hd (by
-      intro o; cases o; exact check_y_5_false; exact check_y_5_true) hY).elim
+  · exact (no_small_y (by decide) (by decide) hp hd smallCuts5.junction hY).elim
 
 private theorem reject_7 : RejectCut 7 3 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact smallCutCheck_sound 7 3 .x false check_cut_7_x_false t l b ht hl hA hB hC
-    · exact smallCutCheck_sound 7 3 .x true check_cut_7_x_true t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 7 3 .x false (smallCuts7.vertical false) t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 7 3 .x true (smallCuts7.vertical true) t l b ht hl hA hB hC
   · exact ha rfl
   · cases u
-    · exact smallCutCheck_sound 7 3 .sum false check_cut_7_sum_false t l b ht hl hA hB hC
-    · exact smallCutCheck_sound 7 3 .sum true check_cut_7_sum_true t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 7 3 .sum false (smallCuts7.diagonal false) t l b ht hl hA hB hC
+    · exact smallCutCheck_sound 7 3 .sum true (smallCuts7.diagonal true) t l b ht hl hA hB hC
 
 private theorem cap_case_7 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 7 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -60,19 +59,18 @@ private theorem cap_case_7 {p : Pieces4} {i : Fin 4}
     ∃ m x : ℤ, 0 < m ∧ 0 < x ∧ (7 : ℤ) = 2*m ∧ x^2-10*m^2 = 1 := by
   rcases hshape with hT | hY
   · exact pell_of_complement_chord (by decide) (by decide) (by decide) hp hnc hd hcap reject_7 hT
-  · exact (no_small_y (by decide) (by decide) hp hd (by
-      intro o; cases o; exact check_y_7_false; exact check_y_7_true) hY).elim
+  · exact (no_small_y (by decide) (by decide) hp hd smallCuts7.junction hY).elim
 
 private theorem reject_31 : RejectCut 31 13 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact no_near_31_x_false t hA
-    · exact no_near_31_x_true t hA
+    · exact capJumps31.xLower.excludes t hA
+    · exact capJumps31.xUpper.excludes t hA
   · exact ha rfl
   · cases u
-    · exact no_near_31_sum_false t hA
-    · exact no_near_31_sum_true t hA
+    · exact capJumps31.sumLower.excludes t hA
+    · exact capJumps31.sumUpper.excludes t hA
 
 private theorem cap_case_31 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 31 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -88,12 +86,12 @@ private theorem reject_43 : RejectCut 43 18 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact no_near_43_x_false t hA
-    · exact no_near_43_x_true t hA
+    · exact capJumps43.xLower.excludes t hA
+    · exact capJumps43.xUpper.excludes t hA
   · exact ha rfl
   · cases u
-    · exact no_near_43_sum_false t hA
-    · exact no_near_43_sum_true t hA
+    · exact capJumps43.sumLower.excludes t hA
+    · exact capJumps43.sumUpper.excludes t hA
 
 private theorem cap_case_43 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 43 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -109,12 +107,12 @@ private theorem reject_74 : RejectCut 74 31 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact no_near_74_x_false t hA
-    · exact no_near_74_x_true t hA
+    · exact capJumps74.xLower.excludes t hA
+    · exact capJumps74.xUpper.excludes t hA
   · exact ha rfl
   · cases u
-    · exact no_near_74_sum_false t hA
-    · exact no_near_74_sum_true t hA
+    · exact capJumps74.sumLower.excludes t hA
+    · exact capJumps74.sumUpper.excludes t hA
 
 private theorem cap_case_74 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 74 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -130,12 +128,12 @@ private theorem reject_191 : RejectCut 191 80 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact no_near_191_x_false t hA
-    · exact no_near_191_x_true t hA
+    · exact capJumps191.xLower.excludes t hA
+    · exact capJumps191.xUpper.excludes t hA
   · exact ha rfl
   · cases u
-    · exact no_near_191_sum_false t hA
-    · exact no_near_191_sum_true t hA
+    · exact capJumps191.sumLower.excludes t hA
+    · exact capJumps191.sumUpper.excludes t hA
 
 private theorem cap_case_191 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 191 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -151,12 +149,12 @@ private theorem reject_265 : RejectCut 265 111 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact no_near_265_x_false t hA
-    · exact no_near_265_x_true t hA
+    · exact capJumps265.xLower.excludes t hA
+    · exact capJumps265.xUpper.excludes t hA
   · exact ha rfl
   · cases u
-    · exact no_near_265_sum_false t hA
-    · exact no_near_265_sum_true t hA
+    · exact capJumps265.sumLower.excludes t hA
+    · exact capJumps265.sumUpper.excludes t hA
 
 private theorem cap_case_265 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 265 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -172,12 +170,12 @@ private theorem reject_1177 : RejectCut 1177 493 := by
   intro a ha u t l b ht hl hA hB hC
   cases a
   · cases u
-    · exact no_near_1177_x_false t hA
-    · exact no_near_1177_x_true t hA
+    · exact capJumps1177.xLower.excludes t hA
+    · exact capJumps1177.xUpper.excludes t hA
   · exact ha rfl
   · cases u
-    · exact no_near_1177_sum_false t hA
-    · exact no_near_1177_sum_true t hA
+    · exact capJumps1177.sumLower.excludes t hA
+    · exact capJumps1177.sumUpper.excludes t hA
 
 private theorem cap_case_1177 {p : Pieces4} {i : Fin 4}
     (hp : Partitions 1177 p) (hnc : Noncongruent p) (hd : defect p = 2)
@@ -201,7 +199,8 @@ theorem Partitions.pell_of_lower_sides {n : ℤ} {p : Pieces4}
     ∃ m x : ℤ, 0 < m ∧ 0 < x ∧ n = 2*m ∧ x^2-10*m^2 = 1 := by
   rcases hp.pell_or_classified_cap_complement hn hnc hd with h | ⟨i,k,g,hk,hkn,hcap,hD,hshape⟩
   · exact h
-  have hc := cap_candidates hn hN hkn hD
+  have hc := smallCapEnumeration.mem_of_cap_dev hn (by change n < 3 + 32 * (45 : ℤ); omega) hkn hD
+  change (n,k) ∈ capTable at hc
   have hq := oriented_partitions hp g
   have hqc := oriented_noncongruent hnc g
   have hdq := (oriented_defect p g).trans hd

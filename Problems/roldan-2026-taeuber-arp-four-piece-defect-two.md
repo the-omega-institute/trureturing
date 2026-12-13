@@ -28,9 +28,9 @@ sides. [Corollary 5.5](https://arxiv.org/html/2612.12915v1#S5.Thmtheorem5)
 
 The cap discrepancy bound restricts a possible defect-two cap to four
 discrepancies, only one of which directly gives the positive Pell
-equation. The other discrepancies require information about the pieces
-in the complement. Side two requires a separate argument because its
-defect equals its side length.
+equation. The proof resolves the other discrepancies using the geometry of the
+complement. At side two, where the defect equals the side length, the
+proof excludes balanced covers directly.
 
 ## Route
 
