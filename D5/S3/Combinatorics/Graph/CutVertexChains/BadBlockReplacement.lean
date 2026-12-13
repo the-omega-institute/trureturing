@@ -230,7 +230,7 @@ private theorem deepest_bad_block_strict_replacement {V : Type u} [Finite V]
       exact fun h => v.property.2 (Subtype.ext (Sum.inl.inj (congrArg Subtype.val h)))
     have hout := outward_neighbor_of_ne_first hT hpath hadj hne
     have hsector := deepest_core_sector D hT hmax hadj hout
-    obtain ⟨t, ht, l, hdeg, _, hp, _, _, e, he⟩ :=
+    obtain ⟨t, ht, l, hdeg, _, hp, e, he⟩ :=
       outward_sector_gadgetPath_aux D hG v.property.1 hi v.val.property
         (b := b) (c := c) (Or.inr ⟨rfl, rfl⟩) hsector hFlowers
     have hIso : ∃ f : G.induce (D.sectorVertices v.val.val i (.inl v.val.val)) ≃g

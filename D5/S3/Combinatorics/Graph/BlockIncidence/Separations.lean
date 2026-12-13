@@ -52,12 +52,11 @@ structure EdgeSeparation {G : SimpleGraph V} (D : BlockIncidence G) (x : V) (i :
     w ∈ D.blockSide x i \ D.vertexSide x i → ¬ G.Adj v w
   graph_eq : G = onePoint.graph (G.induce (D.vertexSide x i)) (G.induce (D.blockSide x i))
   vertex_connected : (G.induce (D.vertexSide x i)).Connected
-  block_connected : (G.induce (D.blockSide x i)).Connected
   vertex_nontrivial : Nontrivial (D.vertexSide x i)
   block_nontrivial : Nontrivial (D.blockSide x i)
 
-/-- Cutting an incidence edge at a cut vertex gives two nontrivial connected induced
-subgraphs on the original vertices, glued by the subtype inclusions at that vertex. -/
+/-- Cutting an incidence edge at a cut vertex gives two nontrivial induced subgraphs
+glued at that vertex, with the vertex side connected. -/
 def edgeSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G.Connected)
     {x : V} {i : D.Index} (hxi : x ∈ D.bag i)
     (hx : ¬ (G.induce ({x}ᶜ : Set V)).Connected) : D.EdgeSeparation x i := by
@@ -103,8 +102,7 @@ def edgeSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G
     inducedOnePoint_graph hxA hxB covers (fun {_} => onlyRoot) (fun {_ _} => edgeCover)
   have hfull := (p.graph (G.induce A) (G.induce B)).induceUnivIso.connected_iff.mpr (graph_eq ▸ hG)
   have hA := p.connected_left (G.induce A) (G.induce B) hfull ⟨p.a, Set.mem_univ _⟩
-  have hB := p.connected_right (G.induce A) (G.induce B) hfull ⟨p.b, Set.mem_univ _⟩
-  rw [Set.preimage_univ] at hA hB
+  rw [Set.preimage_univ] at hA
   have nontrivialSide {S : Set V} {j : D.Index} (hsub : D.bag j ⊆ S) : Nontrivial S := by
     let := nontrivial_of_two_le (D.block j).card
     exact (Set.inclusion_injective hsub).nontrivial
@@ -132,7 +130,6 @@ def edgeSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G
       no_cross := ?_
       graph_eq := graph_eq
       vertex_connected := (G.induce A).induceUnivIso.connected_iff.mp hA
-      block_connected := (G.induce B).induceUnivIso.connected_iff.mp hB
       vertex_nontrivial := vertexNontrivial
       block_nontrivial := nontrivialSide (bagRight split.target) }
   · ext v

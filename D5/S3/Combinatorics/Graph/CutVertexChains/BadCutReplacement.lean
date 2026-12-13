@@ -232,8 +232,6 @@ theorem outward_sector_gadgetPath_aux {V : Type*} [Finite V] {G : SimpleGraph V}
     ∃ (t : V) (ht : InTwoBags D.bag t) (l : ℕ),
       OneJoinedPathTrees.degree (coreGraph D) (coreCut D t ht) = 1 ∧
       (c.val = .inr i → 1 ≤ l) ∧ 1 ≤ flowerMass D t ∧
-      Nat.card (D.sectorVertices x i c.val) = flowerMass D t + l + 1 ∧
-      Nat.card (CutAway (G.induce (D.sectorVertices x i c.val)) ⟨x, Set.mem_insert _ _⟩) = l ∧
       ∃ e : G.induce (D.sectorVertices x i c.val) ≃g gadgetPath (flowerMass D t) l,
         e ⟨x, Set.mem_insert _ _⟩ = gadgetPathRoot (flowerMass D t) l := by
   classical
@@ -314,20 +312,9 @@ theorem outward_sector_gadgetPath_aux {V : Type*} [Finite V] {G : SimpleGraph V}
         exact iso.map_rel_iff }
   have hroot : (⟨x, Set.mem_insert _ _⟩ : D.sectorVertices x i c.val) = p.left (f 0) :=
     Subtype.ext ((hleft _).trans hentry).symm
-  let entry : D.sectorVertices x i c.val := ⟨x, Set.mem_insert _ _⟩
-  have htip : iso' entry = gadgetPathRoot m l :=
-    (congrArg iso hroot).trans ((onePointIso_left p q f.symm g hpa hpb _).trans
-      ((congrArg q.left (f.symm_apply_apply _)).trans hzero))
-  have hc : Nat.card (CutAway (G.induce (D.sectorVertices x i c.val)) entry) =
-      Nat.card (CutAway (gadgetPath m l) (gadgetPathRoot m l)) := by
-    apply Nat.card_congr
-    refine Equiv.subtypeEquiv iso'.toEquiv fun a => ?_
-    change (Score.IsCut (G.induce (D.sectorVertices x i c.val)) a ∧ a ≠ entry) ↔
-      (Score.IsCut (gadgetPath m l) (iso' a) ∧ iso' a ≠ gadgetPathRoot m l)
-    rw [← htip, iso'.injective.ne_iff]
-    exact and_congr_left' (isCut_congr_iso iso' a)
-  exact ⟨t, ht, l, hdeg, hl, hm, (Nat.card_congr iso'.toEquiv).trans (gadgetPath_card m l),
-    hc.trans (gadgetPath_cutAway hm l), iso', htip⟩
+  refine ⟨t, ht, l, hdeg, hl, hm, iso', ?_⟩
+  exact (congrArg iso hroot).trans ((onePointIso_left p q f.symm g hpa hpb _).trans
+    ((congrArg q.left (f.symm_apply_apply _)).trans hzero))
 
 /-- An outward sector at a deepest bad cut consists of the actual cut path
 and the normalized flower of its terminal cut. The entry cut stays at the tip. -/
@@ -341,13 +328,11 @@ private theorem outward_sector_gadgetPath {V : Type*} [Finite V] {G : SimpleGrap
     ∃ (t : V) (ht : InTwoBags D.bag t) (l : ℕ),
       OneJoinedPathTrees.degree (coreGraph D) (coreCut D t ht) = 1 ∧
       1 ≤ l ∧ 1 ≤ flowerMass D t ∧
-      Nat.card (D.blockSide x i) = flowerMass D t + l + 1 ∧
-      Nat.card (CutAway (G.induce (D.blockSide x i)) ⟨x, Set.mem_insert _ _⟩) = l ∧
       ∃ e : G.induce (D.blockSide x i) ≃g gadgetPath (flowerMass D t) l,
         e ⟨x, Set.mem_insert _ _⟩ = gadgetPathRoot (flowerMass D t) l := by
-  obtain ⟨t, ht, l, hdeg, hl, hm, hcard, hcut, e, he⟩ :=
+  obtain ⟨t, ht, l, hdeg, hl, hm, e, he⟩ :=
     outward_sector_gadgetPath_aux D hG hx hi hxi (Or.inl ⟨rfl, rfl⟩) hsector hFlowers
-  exact ⟨t, ht, l, hdeg, hl rfl, hm, hcard, hcut, e, he⟩
+  exact ⟨t, ht, l, hdeg, hl rfl, hm, e, he⟩
 
 theorem rootedCount_congr_iso {A B : Type*} {H : SimpleGraph A} {K : SimpleGraph B}
     (e : H ≃g K) (a : A) : rootedCount H a = rootedCount K (e a) := by
@@ -626,7 +611,7 @@ private theorem deepest_bad_cut_strict_replacement {V : Type u} [Finite V] {G : 
     have hout := outward_neighbor_of_ne_first hT hpath ha hne
     rcases c with ⟨⟨w | i, hi⟩, hxi⟩
     · exact False.elim hxi
-    obtain ⟨t, ht, l, hdeg', hl, hp, _, _, e, he⟩ :=
+    obtain ⟨t, ht, l, hdeg', hl, hp, e, he⟩ :=
       outward_sector_gadgetPath D hG hx hi hxi
         (deepest_core_sector D hT hmax hxi hout) hFlowers
     exact ⟨i, hi, rfl, hxi, terminal_flower_retained D hG hx hr hi hxi hout, l, flowerMass D t,
