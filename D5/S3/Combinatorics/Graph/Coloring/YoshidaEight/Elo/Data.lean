@@ -347,7 +347,7 @@ private def groupData : PackedTable :=
 
 def pattern (i : Nat) : Pattern := decodePattern (patternData.read 206 i)
 def group : Nat → Nat := groupData.read 11
-def checkPatternAt (i : Nat) : Bool := checkPattern zEdges (pattern i)
+def checkPatternAt (i : Nat) : Bool := (pattern i).check zEdges 8 3
 def checkCatalogAt : Nat → Bool := checkCatalogRow 1027 pattern group
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEight.Elo

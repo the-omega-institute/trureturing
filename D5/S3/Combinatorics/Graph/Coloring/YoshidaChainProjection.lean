@@ -11,8 +11,7 @@ import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.CatalogCover
 
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaChainProjection
 
-open SimpleGraph Set YoshidaCycleProbe
-open D5.S3.Combinatorics.Graph.Coloring
+open YoshidaCycleProbe
 open YoshidaEdgeColoring YoshidaTargetRamsey YoshidaSeven.ChainWitness
 
 private def occupied {t n : Nat} (E : Edges t) (r : ChainRow t n) : List Nat :=
@@ -116,27 +115,39 @@ structure Pattern where
 def decodePattern (encoded : Nat) : Pattern :=
   ⟨encoded % 2^150, (encoded >>> 150) % 2^28, (encoded >>> 178) % 2^28⟩
 
-def checkPattern (E : Edges 6) (p : Pattern) : Bool :=
-  let r := decodeChain (n := 8) 3 p.word
+/-- Decode a projected pattern at the specified host order and vertex width. -/
+def Pattern.row {t : Nat} (n width : Nat) [NeZero n] (p : Pattern) : ChainRow t n :=
+  decodeChain width p.word
+
+/-- Check the placements, nested link masks, colors and occupied edge positions. -/
+def Pattern.check {t : Nat} (E : Edges t) (n width : Nat) [NeZero n] (p : Pattern) : Bool :=
+  let r := p.row n width
   checkFast E p.red r && (p.edges == bitMask (occupied E r))
+
+/-- Test whether the host has the required colors on every occupied edge. -/
+def Pattern.fits (p : Pattern) (host : Nat) : Bool :=
+  (host &&& p.edges) == p.red
+
+theorem Pattern.sound {t n width host : Nat} [NeZero n] {E : Edges t} {p : Pattern}
+    (checked : p.check E n width = true) (fit : p.fits host = true) :
+    checkWitness E host (p.row n width) = true := by
+  obtain ⟨hfast, hmask⟩ := Bool.and_eq_true_iff.mp checked
+  apply checkFast_and_projection_sound hfast
+  rw [← beq_iff_eq.mp hmask]
+  exact beq_iff_eq.mp fit
 
 def checkCatalogRow (count : Nat) (patterns : Nat → Pattern) (group : Nat → Nat)
     (i : Nat) : Bool :=
   let g := group i
-  let p := patterns g
-  (g < count : Bool) && (catalog8 i &&& p.edges == p.red)
+  (g < count : Bool) && (patterns g).fits (catalog8 i)
 
 theorem checkCatalogRow_sound {E : Edges 6} {count : Nat}
     {patterns : Nat → Pattern} {group : Nat → Nat}
-    (patterns_checked : ∀ g < count, checkPattern E (patterns g) = true) {i : Nat}
+    (patterns_checked : ∀ g < count, (patterns g).check E 8 3 = true) {i : Nat}
     (row_checked : checkCatalogRow count patterns group i = true) :
-    checkWitness E (catalog8 i) (decodeChain (n := 8) 3 (patterns (group i)).word) = true := by
+    checkWitness E (catalog8 i) ((patterns (group i)).row 8 3) = true := by
   obtain ⟨hgroup, hfits⟩ := Bool.and_eq_true_iff.mp row_checked
-  obtain ⟨hfast, hmask⟩ := Bool.and_eq_true_iff.mp
-    (patterns_checked (group i) (of_decide_eq_true hgroup))
-  apply checkFast_and_projection_sound hfast
-  rw [← beq_iff_eq.mp hmask]
-  exact beq_iff_eq.mp hfits
+  exact Pattern.sound (patterns_checked _ (of_decide_eq_true hgroup)) hfits
 
 theorem forces_of_catalog {E : Edges 6} (hne : ∀ i, (E i).1 ≠ (E i).2)
     (he : Function.Injective (YoshidaSeven.ChainWitness.edge E)) (witness : Nat → ChainRow 6 8)
