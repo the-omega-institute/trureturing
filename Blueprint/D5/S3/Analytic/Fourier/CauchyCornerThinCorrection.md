@@ -34,9 +34,22 @@ The rank-two approximation uses the constant and linear terms of the kernel in x
 
 The moment determinant is (θ² − sin² θ)/4. The two-row trace formula and square-root linearization give the first-order coefficient. The trace-ideal remainder controls the difference between the truncation and the zero-extended Cauchy operator.
 
+**Theorem 1.3 (Moments of the constant and linear kernel terms).**
+
+Lean statement: `D5/S3/Analytic/Fourier/CauchyCornerThinCorrection.cauchy_thin_book_moments`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCornerThinCorrection.cauchy_thin_book_moments` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For J = (0,s) or the positive half-line, use q(y) = (1 − iy)⁻¹ and p(y) = iq(y)². Integrating |q|² gives the angle θ. Integrating |p|² gives D = (θ + sin θ cos θ)/2. The integral of the conjugate of q times p has real part −sin² θ/2 and imaginary part D. This is the moment convention in the unequal-side Cauchy theorem.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCornerThinCorrection.cauchy_corner_thin_correction`
+- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCornerThinCorrection.cauchy_thin_book_moments`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCornerThinCorrection.traceNorm_sq_two_rows`
 - Dependency: [D5/S0/Observation/MatrixTracePowerSum](../../../S0/Observation/MatrixTracePowerSum.md)
 - Dependency: [D5/S3/Analytic/Fourier/CauchyCornerThin](CauchyCornerThin.md)
