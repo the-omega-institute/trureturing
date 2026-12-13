@@ -21,18 +21,6 @@ namespace Poklukar.Classification
 
 open Poklukar.Caterpillar
 
-private theorem ceil_half_succ (q : ℕ) :
-    ⌈((q : ℚ) + 1) / 2⌉ = ((q + 2) / 2 : ℕ) := by
-  apply Int.ceil_eq_iff.mpr
-  simp only [Int.cast_natCast]
-  constructor
-  · rw [lt_div_iff₀ (by norm_num : (0 : ℚ) < 2)]
-    have h : (q + 2) / 2 * 2 < q + 3 := by omega
-    have hc : (((q + 2) / 2 : ℕ) : ℚ) * 2 < (q : ℚ) + 3 := by exact_mod_cast h
-    linarith
-  · rw [div_le_iff₀ (by norm_num : (0 : ℚ) < 2)]
-    exact_mod_cast (show q + 1 ≤ (q + 2) / 2 * 2 by omega)
-
 private theorem feasibleDiameter_int_iff {n c D : ℕ} (hn : c + 3 ≤ n) :
     FeasibleDiameter n c D ↔ Poklukar.Feasible n c D := by
   have hs : 1 ≤ n + c := by omega
@@ -49,36 +37,24 @@ private theorem int_feasible_ge_two {n c d : ℤ} (hc : 0 < c) (hd : Poklukar.Fe
   have hnonpos := mul_nonpos_of_nonneg_of_nonpos hc.le (show d - 1 ≤ 0 by omega)
   omega
 
-/-- The natural graph-score formula and the integer residue formula agree at
-every feasible diameter, including full capacity and zero remainder. -/
+/-- At a feasible diameter the budgets agree, so both scores add the same
+correction to equal base terms. -/
 private theorem publishedScore_eq_arithmetic {n c D : ℕ} (hn : c + 3 ≤ n)
     (hD : FeasibleDiameter n c D) : publishedScore n c D = Poklukar.score n c D := by
   have hi := ((feasibleDiameter_iff n c D).mp hD).2
   have hsub₁ : D ≤ n := by omega
   have hsub₂ : 1 ≤ n - D := by omega
   let K := n - D - 1
-  let q := K / c
-  let r := K % c
   have hK : (n : ℤ) - 1 - D = (K : ℤ) := by
     dsimp [K]
     rw [Int.ofNat_sub hsub₂, Int.ofNat_sub hsub₁]
     omega
-  have hf : ⌊((q : ℚ) + 1) ^ 2 / 4⌋ = (((q + 1) ^ 2 / 4 : ℕ) : ℤ) := by
-    have h := (Rat.floor_natCast_div_natCast ((q + 1) ^ 2) 4).trans
-      (Int.natCast_ediv ((q + 1) ^ 2) 4).symm
-    rw [Nat.cast_pow, Nat.cast_add, Nat.cast_one] at h
-    exact h
   unfold publishedScore Poklukar.score
   dsimp only
   rw [hK, ← Int.natCast_ediv, ← Int.natCast_emod]
-  simp only [Int.cast_natCast]
-  change _ = 3 * (D : ℚ)^2 / 8 + 3 * D / 2 + Poklukar.parity D / 8 + (K : ℚ) +
-    Poklukar.attachment c * ((q : ℚ) * D - (⌊((q : ℚ) + 1)^2 / 4⌋ : ℤ)) +
-    Poklukar.attachment r * (D - (⌈((q : ℚ) + 1) / 2⌉ : ℤ))
-  rw [hf, ceil_half_succ]
-  unfold Poklukar.parity attachmentCoeff rankedEcc rankDepth
+  apply congrArg (fun base => base + Poklukar.scoreCorrection c (K / c : ℕ) (K % c : ℕ) D)
   have hpar : (D : ℤ) % 2 = ((D % 2 : ℕ) : ℤ) := (Int.natCast_emod D 2).symm
-  rw [hpar]
+  rw [Poklukar.parity, hpar]
   have hKR : (K : ℚ) = (n : ℚ) - D - 1 := by
     dsimp [K]
     rw [Nat.cast_sub hsub₂, Nat.cast_sub hsub₁, Nat.cast_one]

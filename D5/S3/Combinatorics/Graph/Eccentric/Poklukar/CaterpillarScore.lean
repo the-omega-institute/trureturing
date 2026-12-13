@@ -540,14 +540,35 @@ theorem feasible_iff_capacity {n m c : ℕ} (hc : 0 < c) :
   omega
 
 /-- The rational score as a function of order, leaf cap and diameter, with
-the path contribution expanded using equation (7). -/
+the path contribution expanded using equation (7) and a saturated natural budget. -/
 def publishedScore (n c D : ℕ) : ℚ :=
   let K := n - D - 1
-  let q := K / c
-  let r := K % c
   3 * (D : ℚ)^2 / 8 + (D : ℚ) / 2 + n - 1 + (D % 2 : ℕ) / (8 : ℚ) +
-    attachmentCoeff c * ((q : ℚ) * D - ((q + 1)^2 / 4 : ℕ)) +
-    attachmentCoeff r * rankedEcc D q
+    Poklukar.scoreCorrection c (K / c : ℕ) (K % c : ℕ) D
+
+private theorem ceil_half_succ (q : ℕ) :
+    ⌈((q : ℚ) + 1) / 2⌉ = ((q + 2) / 2 : ℕ) := by
+  apply Int.ceil_eq_iff.mpr
+  simp only [Int.cast_natCast]
+  constructor
+  · rw [lt_div_iff₀ (by norm_num : (0 : ℚ) < 2)]
+    have h : (q + 2) / 2 * 2 < q + 3 := by omega
+    have hc : (((q + 2) / 2 : ℕ) : ℚ) * 2 < (q : ℚ) + 3 := by exact_mod_cast h
+    linarith
+  · rw [div_le_iff₀ (by norm_num : (0 : ℚ) < 2)]
+    exact_mod_cast (show q + 1 ≤ (q + 2) / 2 * 2 by omega)
+
+private theorem scoreCorrection_natCast (c q r D : ℕ) :
+    Poklukar.scoreCorrection c q r D =
+      attachmentCoeff c * ((q : ℚ) * D - ((q + 1)^2 / 4 : ℕ)) +
+        attachmentCoeff r * rankedEcc D q := by
+  have hf : ⌊((q : ℚ) + 1)^2 / 4⌋ = (((q + 1)^2 / 4 : ℕ) : ℤ) := by
+    have h := (Rat.floor_natCast_div_natCast ((q + 1)^2) 4).trans
+      (Int.natCast_ediv ((q + 1)^2) 4).symm
+    rw [Nat.cast_pow, Nat.cast_add, Nat.cast_one] at h
+    exact h
+  simp only [Poklukar.scoreCorrection, Int.cast_natCast, hf, ceil_half_succ,
+    attachmentCoeff, rankedEcc, rankDepth]
 
 /-- The canonical graph at every diameter in (4) has the published score. -/
 private theorem inverseIndex_canonical_eq_published {n m c : ℕ} (hc : 0 < c)
@@ -557,7 +578,7 @@ private theorem inverseIndex_canonical_eq_published {n m c : ℕ} (hc : 0 < c)
   have hn : m + 2 ≤ n := by omega
   have hdiff : n - (m + 1) - 1 = n - (m + 2) := by omega
   rw [inverseIndex_canonical_eq_eight hc hK, inverseIndex_path, pathValue, publishedScore, hdiff,
-    Nat.cast_sub hn]
+    scoreCorrection_natCast, Nat.cast_sub hn]
   push_cast
   ring
 

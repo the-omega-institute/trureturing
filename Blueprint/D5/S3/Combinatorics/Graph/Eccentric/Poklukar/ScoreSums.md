@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Pairing the positions at each depth from the spine ends gives an exact rational formula for the sum of the top ranked eccentricities.
+Pairing the positions at each depth from the spine ends gives an exact rational formula for the sum of the top ranked eccentricities. The shared scoreCorrection takes the integral cap, quotient, remainder and diameter and gives the full groups and remainder contributions using the rational floor and ceiling in Equation (8).
 
 **Theorem 1.1 (Closed form of the canonical score sum).**
 

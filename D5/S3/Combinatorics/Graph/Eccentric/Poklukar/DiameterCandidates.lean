@@ -6,7 +6,7 @@
    utility: none
    digest: All rational score winners from rounded residue-class vertices. -/
 
-import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.LeafAllocation
+import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.ScoreSums
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Rat.Floor
@@ -162,14 +162,11 @@ namespace Poklukar
 /-- The parity bit in Equation (7). -/
 def parity (d : ℤ) : ℚ := (d % 2 : ℤ)
 
-/-- Equation (8) with the Equation (7) path term substituted. At remainder zero
-the last term vanishes because `attachment 0 = 0`. -/
+/-- Equation (8) with the Equation (7) path term substituted and a signed leaf budget. -/
 def score (n c d : ℤ) : ℚ :=
-  let q := (n - 1 - d) / c
-  let r := (n - 1 - d) % c
-  3 * (d : ℚ)^2 / 8 + 3 * d / 2 + parity d / 8 + ((n - 1 - d : ℤ) : ℚ) +
-    attachment c * ((q : ℚ) * d - (⌊((q : ℚ) + 1)^2 / 4⌋ : ℤ)) +
-    attachment r * (d - (⌈((q : ℚ) + 1) / 2⌉ : ℤ))
+  let K := n - 1 - d
+  3 * (d : ℚ)^2 / 8 + 3 * d / 2 + parity d / 8 + (K : ℚ) +
+    scoreCorrection c (K / c) (K % c) d
 
 private theorem quotient_parity (q : ℤ) :
     ((⌊((q : ℚ) + 1)^2 / 4⌋ : ℤ) : ℚ) =
@@ -244,8 +241,8 @@ private theorem score_quadratic (n c d : ℤ) (hc : c ≠ 0) :
     linarith
   rcases quotient_parity q with ⟨hfloor, hceil⟩
   change 3 * (d : ℚ)^2 / 8 + 3 * d / 2 + parity d / 8 + ((n - 1 - d : ℤ) : ℚ) +
-    attachment c * ((q : ℚ) * d - (⌊((q : ℚ) + 1)^2 / 4⌋ : ℤ)) +
-    attachment r * (d - (⌈((q : ℚ) + 1) / 2⌉ : ℤ)) = _
+    scoreCorrection c q r d = _
+  unfold scoreCorrection
   rw [hfloor, hceil, hq]
   push_cast
   unfold leading linear offset

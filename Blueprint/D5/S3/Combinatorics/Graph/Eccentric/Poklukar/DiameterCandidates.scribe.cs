@@ -10,7 +10,7 @@ internal sealed class PoklukarDiameterCandidatesDocument : IScribeDocumentDefini
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphMetrics/poklukar2026extremaltrees");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Each nonempty residue class modulo twice the leaf cap contributes at most two diameters.",
+        "Each nonempty residue class modulo twice the leaf cap contributes at most two diameters. The score uses the signed budget n−1−d and the full groups and remainder correction from ScoreSums.",
         H("Explicit candidates for all maximizing diameters"),
         Blocks(
             Describe.Lean(DescribeId.Create("poklukar-diametercandidates-score-on-residue"),

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Each nonempty residue class modulo twice the leaf cap contributes at most two diameters.
+Each nonempty residue class modulo twice the leaf cap contributes at most two diameters. The score uses the signed budget n−1−d and the full groups and remainder correction from ScoreSums.
 
 **Theorem 1.1 (The residue-class quadratic).**
 
@@ -51,4 +51,4 @@ Let n, c and d be integers with c at least two. MaximizesScore means d is feasib
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/DiameterCandidates.maximizesScore_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/DiameterCandidates.residue_argmax_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/DiameterCandidates.score_on_residue`
-- Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/LeafAllocation](LeafAllocation.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Eccentric/Poklukar/ScoreSums](ScoreSums.md)

@@ -10,7 +10,7 @@ internal sealed class PoklukarScoreSumsDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphMetrics/poklukar2026extremaltrees");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Pairing the positions at each depth from the spine ends gives an exact rational formula for the sum of the top ranked eccentricities.",
+        "Pairing the positions at each depth from the spine ends gives an exact rational formula for the sum of the top ranked eccentricities. The shared scoreCorrection takes the integral cap, quotient, remainder and diameter and gives the full groups and remainder contributions using the rational floor and ceiling in Equation (8).",
         H("Eccentricity sums for the end-alternating order"),
         Blocks(
             Describe.Lean(DescribeId.Create("poklukar-scoresums-canonical-score-sum"),

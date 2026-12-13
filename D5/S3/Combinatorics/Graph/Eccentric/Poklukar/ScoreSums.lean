@@ -7,10 +7,17 @@
    digest: Closed sums for the eccentricities on an end-alternating spine. -/
 
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.LeafAllocation
+import Mathlib.Data.Rat.Floor
 
 /-! Finite sums in the canonical caterpillar score of arXiv:2612.16448v1. -/
 
 open scoped BigOperators
+
+/-- Equation (8)'s correction for `q` full groups of size `c` and remainder `r`
+at diameter `d`. The score supplies its own budget and path contribution. -/
+def Poklukar.scoreCorrection (c q r d : ℤ) : ℚ :=
+  Poklukar.attachment c * ((q : ℚ) * d - (⌊((q : ℚ) + 1)^2 / 4⌋ : ℤ)) +
+    Poklukar.attachment r * (d - (⌈((q : ℚ) + 1) / 2⌉ : ℤ))
 
 namespace Poklukar.Caterpillar
 
