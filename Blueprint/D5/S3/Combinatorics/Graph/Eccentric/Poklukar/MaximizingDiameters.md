@@ -10,6 +10,10 @@ $$(\exists T\in \operatorname{Graph}(\operatorname{Fin}(n)),\operatorname{Tree}(
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/MaximizingDiameters.maximizing_diameter_iff` (`✓ std3`). ∎
 
+*Resolves.* `Problems/poklukar-2026-inverse-eccentricity-maximizing-diameters` (proved) by `D5/S3/Combinatorics/Graph/Eccentric/Poklukar/MaximizingDiameters.maximizing_diameter_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"poklukar-2026-inverse-eccentricity-maximizing-diameters","declaration_gid":"D5/S3/Combinatorics/Graph/Eccentric/Poklukar/MaximizingDiameters.maximizing_diameter_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Darja Rupnik Poklukar (2026). *Extremal Trees for Degree-Eccentricity Indices*. DOI: [10.48550/arXiv.2612.16448](https://doi.org/10.48550/arXiv.2612.16448). URL: <https://arxiv.org/abs/2612.16448v1>.
