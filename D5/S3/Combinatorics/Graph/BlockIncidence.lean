@@ -612,6 +612,111 @@ def edgeSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G
 def IsInnerBlock {G : SimpleGraph V} (D : BlockIncidence G) (i : D.Index) : Prop :=
   ∃ v w, v ≠ w ∧ v ∈ D.bag i ∧ w ∈ D.bag i ∧ InTwoBags D.bag v ∧ InTwoBags D.bag w
 
+/-- A leaf block attached at the specified cut vertex. -/
+def IsLeafAt {G : SimpleGraph V} (D : BlockIncidence G) (r : V) (i : D.Index) : Prop :=
+  r ∈ D.bag i ∧ ¬ D.IsInnerBlock i
+
+private theorem IsLeafAt.not_cut_other {G : SimpleGraph V} {D : BlockIncidence G}
+    {r v : V} {i : D.Index} (hi : D.IsLeafAt r i) (hr : InTwoBags D.bag r)
+    (hv : v ∈ D.bag i) (hne : v ≠ r) : ¬ InTwoBags D.bag v :=
+  fun hc => hi.2 ⟨r, v, hne.symm, hi.1, hv, hr, hc⟩
+
+private theorem IsLeafAt.unique_bag_other {G : SimpleGraph V} {D : BlockIncidence G}
+    {r v : V} {i j : D.Index} (hi : D.IsLeafAt r i) (hr : InTwoBags D.bag r)
+    (hv : v ∈ D.bag i) (hne : v ≠ r) (hvj : v ∈ D.bag j) : j = i := by
+  by_contra hij
+  exact hi.not_cut_other hr hv hne ⟨j, i, hij, hvj, hv⟩
+
+/-- The union of the leaf blocks at a cut vertex, with the root included even
+when there are no such blocks. -/
+def flower {G : SimpleGraph V} (D : BlockIncidence G) (r : V) : Set V :=
+  insert r {v | ∃ i, D.IsLeafAt r i ∧ v ∈ D.bag i}
+
+/-- The graph left after removing the nonroot vertices of the flower. -/
+def flowerOutside {G : SimpleGraph V} (D : BlockIncidence G) (r : V) : Set V :=
+  insert r (D.flower r)ᶜ
+
+/-- The induced flower and its complement, joined at the cut vertex. -/
+structure FlowerSeparation {G : SimpleGraph V} (D : BlockIncidence G) (r : V) where
+  onePoint : OnePoint (D.flowerOutside r) (D.flower r) V
+  root : onePoint.left onePoint.a = r
+  flowerRoot : onePoint.b.val = r
+  graph_eq : G = onePoint.graph (G.induce (D.flowerOutside r)) (G.induce (D.flower r))
+  outside_connected : (G.induce (D.flowerOutside r)).Connected
+  flower_connected : (G.induce (D.flower r)).Connected
+  outside_nontrivial : Nontrivial (D.flowerOutside r)
+  flower_nontrivial : Nontrivial (D.flower r)
+  delete_flower_other : ∀ v : D.flower r, v ≠ onePoint.b →
+    ((G.induce (D.flower r)).induce ({v}ᶜ : Set (D.flower r))).Connected
+
+/-- A cut incident to both an inner block and a leaf block splits off its full
+flower. Every nonroot vertex in the removed piece has connected deletion. -/
+def flowerSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG : G.Connected)
+    {r : V} (hr : InTwoBags D.bag r)
+    (hinner : ∃ i, r ∈ D.bag i ∧ D.IsInnerBlock i) (hleaf : ∃ i, D.IsLeafAt r i) :
+    D.FlowerSeparation r := by
+  classical
+  let A := D.flowerOutside r
+  let B := D.flower r
+  have hrA : r ∈ A := Set.mem_insert _ _
+  have hrB : r ∈ B := Set.mem_insert _ _
+  have covers (v : V) : v ∈ A ∨ v ∈ B := by
+    by_cases hv : v ∈ B
+    · exact Or.inr hv
+    · exact Or.inl (Set.mem_insert_of_mem _ hv)
+  have onlyRoot {v : V} (hvA : v ∈ A) (hvB : v ∈ B) : v = r :=
+    (Set.mem_insert_iff.mp hvA).resolve_right (not_not_intro hvB)
+  have adjB {v w : V} (hv : v ∈ B) (hne : v ≠ r) (h : G.Adj v w) : w ∈ B := by
+    obtain ⟨i, hi, hv⟩ := (Set.mem_insert_iff.mp hv).resolve_left hne
+    obtain ⟨j, hvj, hwj⟩ := D.cover_edge h
+    have hji := hi.unique_bag_other hr hv hne hvj
+    exact Set.mem_insert_of_mem _ ⟨i, hi, hji ▸ hwj⟩
+  have edgeCover {v w : V} (h : G.Adj v w) :
+      (v ∈ A ∧ w ∈ A) ∨ (v ∈ B ∧ w ∈ B) := by
+    by_cases hv : v ∈ A
+    · by_cases hw : w ∈ A
+      · exact Or.inl ⟨hv, hw⟩
+      · have hwB := (covers w).resolve_left hw
+        exact Or.inr ⟨adjB hwB (fun he => hw (he.symm ▸ hrA)) h.symm, hwB⟩
+    · have hvB := (covers v).resolve_left hv
+      exact Or.inr ⟨hvB, adjB hvB (fun he => hv (he.symm ▸ hrA)) h⟩
+  let seam := inducedOnePoint hrA hrB covers (fun {_} => onlyRoot)
+  have hgraph : G = seam.graph (G.induce A) (G.induce B) :=
+    inducedOnePoint_graph hrA hrB covers (fun {_} => onlyRoot) (fun {_ _} => edgeCover)
+  have hfull := (seam.graph (G.induce A) (G.induce B)).induceUnivIso.connected_iff.mpr
+    (hgraph ▸ hG)
+  have hA := seam.connected_left (G.induce A) (G.induce B) hfull ⟨seam.a, Set.mem_univ _⟩
+  have hB := seam.connected_right (G.induce A) (G.induce B) hfull ⟨seam.b, Set.mem_univ _⟩
+  rw [Set.preimage_univ] at hA hB
+  have hAc := (G.induce A).induceUnivIso.connected_iff.mp hA
+  have hBc := (G.induce B).induceUnivIso.connected_iff.mp hB
+  have nontrivial_of_bag {S : Set V} {i : D.Index} (hsub : D.bag i ⊆ S) : Nontrivial S := by
+    let := nontrivial_of_two_le (D.block i).card
+    exact (Set.inclusion_injective hsub).nontrivial
+  have hAnt : Nontrivial A := by
+    obtain ⟨i, _, hi⟩ := hinner
+    apply nontrivial_of_bag (i := i)
+    intro v hv
+    by_cases he : v = r
+    · exact he.symm ▸ hrA
+    · apply Set.mem_insert_of_mem
+      intro hvB
+      obtain ⟨j, hj, hvj⟩ := (Set.mem_insert_iff.mp hvB).resolve_left he
+      exact hj.2 ((hj.unique_bag_other hr hvj he hv) ▸ hi)
+  have hBnt : Nontrivial B := by
+    obtain ⟨i, hi⟩ := hleaf
+    exact nontrivial_of_bag (i := i) (fun _ hv => Set.mem_insert_of_mem _ ⟨i, hi, hv⟩)
+  refine ⟨seam, rfl, rfl, hgraph, hAc, hBc, hAnt, hBnt, ?_⟩
+  let := hAnt
+  let := hBnt
+  intro v hv
+  have hv' : v.val ≠ r := fun he => hv (Subtype.ext he)
+  obtain ⟨i, hi, hvi⟩ := (Set.mem_insert_iff.mp v.property).resolve_left hv'
+  have hnot := mt (D.cut_iff v.val).mp (hi.not_cut_other hr hvi hv')
+  have hcut := seam.swap.cut_left_iff (G.induce B) (G.induce A) hAc v
+  rw [seam.swap_graph, ← hgraph] at hcut
+  exact not_not.mp (fun hd => hnot (hcut.mpr (Or.inl hd)))
+
 /-- The core consists of the cut vertices and the inner blocks. -/
 def coreNodes {G : SimpleGraph V} (D : BlockIncidence G) : Set (V ⊕ D.Index)
   | .inl v => InTwoBags D.bag v

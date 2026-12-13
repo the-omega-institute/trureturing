@@ -39,6 +39,229 @@ private theorem mass_le_triangular (p : ℕ) : (p : ℚ) ≤ triangular p := by
     have h : (0 : ℚ) ≤ p := Nat.cast_nonneg _
     nlinarith only [mul_nonneg h h, h]
 
+/-- Lemma 17 of Alghafri–Dossou-Olory (arXiv:2612.00029v1).
+The parts are block orders minus one. -/
+private def bundleScore (R : ℚ) (parts : List ℕ) : ℚ :=
+  (parts.map fun p : ℕ => triangular (p : ℚ)).sum +
+    R * (parts.map fun p : ℕ => 1 + triangular (p : ℚ)).prod
+
+private theorem bundleScore_perm {R : ℚ} {xs ys : List ℕ} (h : xs.Perm ys) :
+    bundleScore R xs = bundleScore R ys := by
+  unfold bundleScore
+  rw [(h.map (fun p : ℕ => triangular (p : ℚ))).sum_eq,
+    (h.map (fun p : ℕ => 1 + triangular (p : ℚ))).prod_eq]
+
+private theorem one_le_bundle_product (parts : List ℕ) :
+    1 ≤ (parts.map fun p : ℕ => 1 + triangular (p : ℚ)).prod := by
+  induction parts with
+  | nil => simp
+  | cons p parts ih =>
+    simp only [List.map_cons, List.prod_cons]
+    have hp : 0 ≤ triangular (p : ℚ) := (Nat.cast_nonneg p).trans (mass_le_triangular p)
+    exact one_le_mul_of_one_le_of_one_le (by linarith) ih
+
+private theorem bundle_merge {x y : ℕ} (hx : 2 ≤ x) (hy : 1 ≤ y)
+    {R : ℚ} (hR : 2 < R) (parts : List ℕ) :
+    bundleScore R ((x + y) :: parts) < bundleScore R (x :: y :: parts) := by
+  have hx' : (2 : ℚ) ≤ x := by exact_mod_cast hx
+  have hy' : (1 : ℚ) ≤ y := by exact_mod_cast hy
+  let P := (parts.map fun p : ℕ => 1 + triangular (p : ℚ)).prod
+  have hP : 1 ≤ P := one_le_bundle_product parts
+  have hxy : (6 : ℚ) ≤ ((x : ℚ) + 1) * ((y : ℚ) + 1) := by
+    have h := mul_le_mul (show (3 : ℚ) ≤ x + 1 by linarith)
+      (show (2 : ℚ) ≤ y + 1 by linarith) (by norm_num) (by linarith)
+    linarith only [h]
+  have hRP : 2 < R * P := by
+    have h := mul_le_mul_of_nonneg_left hP (show 0 ≤ R by linarith)
+    linarith only [h, hR]
+  have hfactor : 0 < R * P * (((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1) - 1 := by
+    have h := mul_le_mul_of_nonneg_left
+      (show (1 : ℚ) / 2 ≤ ((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1 by linarith)
+      (show 0 ≤ R * P by linarith)
+    linarith only [h, hRP]
+  have hdiff :
+      bundleScore R (x :: y :: parts) - bundleScore R ((x + y) :: parts) =
+        ((x : ℚ) * y) * (R * P * (((x : ℚ) + 1) * ((y : ℚ) + 1) / 4 - 1) - 1) := by
+    simp only [bundleScore, List.map_cons, List.sum_cons, List.prod_cons, Nat.cast_add, P,
+      triangular]
+    ring
+  have hx0 : 0 < (x : ℚ) := by linarith
+  have hy0 : 0 < (y : ℚ) := by linarith
+  apply sub_pos.mp
+  rw [hdiff]
+  exact mul_pos (mul_pos hx0 hy0) hfactor
+
+private theorem bundle_singleton_le_of_cons {R : ℚ} (hR : 2 < R)
+    (parts : List ℕ) (hparts : ∀ p ∈ parts, 1 ≤ p) (x : ℕ) (hx : 2 ≤ x) :
+    bundleScore R [x + parts.sum] ≤ bundleScore R (x :: parts) ∧
+      (parts ≠ [] → bundleScore R [x + parts.sum] < bundleScore R (x :: parts)) := by
+  induction parts generalizing x with
+  | nil => simp
+  | cons y parts ih =>
+    have hy := hparts y (by simp)
+    have htail (p : ℕ) (hp : p ∈ parts) := hparts p (List.mem_cons_of_mem _ hp)
+    have hle := (ih htail (x + y) (by omega)).1
+    have hs := hle.trans_lt (bundle_merge hx hy hR parts)
+    rw [List.sum_cons, ← Nat.add_assoc]
+    exact ⟨hs.le, fun _ => hs⟩
+
+private theorem unit_bundle_score (R : ℚ) (m : ℕ) :
+    bundleScore R (List.replicate m 1) = m + R * 2 ^ m := by
+  norm_num [bundleScore, triangular, List.map_replicate, List.prod_replicate]
+
+private theorem bundle_partition_cases {R : ℚ} (hR : 2 < R) (parts : List ℕ)
+    (hparts : ∀ p ∈ parts, 1 ≤ p) :
+    parts = List.replicate parts.sum 1 ∨ parts = [parts.sum] ∨
+      bundleScore R [parts.sum] < bundleScore R parts := by
+  by_cases hall : ∀ p ∈ parts, p = 1
+  · left
+    have hrep := List.eq_replicate_length.mpr hall
+    have hsum : parts.sum = parts.length := by
+      calc
+        parts.sum = (List.replicate parts.length 1).sum := congrArg List.sum hrep
+        _ = parts.length := by simp
+    exact hsum ▸ hrep
+  · push Not at hall
+    obtain ⟨x, hx, hx1⟩ := hall
+    have hx2 : 2 ≤ x := by have := hparts x hx; omega
+    let rest := parts.erase x
+    have hperm : parts.Perm (x :: rest) := List.perm_cons_erase hx
+    have hsum : parts.sum = x + rest.sum := hperm.sum_eq
+    have htail (p : ℕ) (hp : p ∈ rest) :=
+      hparts p (hperm.mem_iff.mpr (List.mem_cons_of_mem _ hp))
+    by_cases he : rest = []
+    · right
+      left
+      rw [he, List.sum_nil, Nat.add_zero] at hsum
+      exact hsum ▸ List.perm_singleton.mp (he ▸ hperm)
+    · right
+      right
+      rw [hsum, bundleScore_perm hperm]
+      exact (bundle_singleton_le_of_cons hR rest htail x hx2).2 he
+
+private theorem two_mul_le_two_pow (m : ℕ) (hm : 1 ≤ m) : 2 * (m : ℚ) ≤ 2 ^ m := by
+  induction m with
+  | zero => omega
+  | succ m ih =>
+    by_cases hz : m = 0
+    · subst m
+      norm_num
+    · have h := ih (by omega)
+      have hm' : (1 : ℚ) ≤ m := by exact_mod_cast (show 1 ≤ m by omega)
+      push_cast
+      rw [pow_succ]
+      linarith only [h, hm']
+
+private theorem bundle_unit_gap {R : ℚ} (hR : 3 ≤ R) (m : ℕ) (hm : 3 ≤ m) :
+    (R - 3 ≤ R * (2 ^ m - 1 - triangular m) - (triangular m - m)) ∧
+    (4 ≤ m → R - 3 < R * (2 ^ m - 1 - triangular m) - (triangular m - m)) := by
+  induction m with
+  | zero => omega
+  | succ m ih =>
+    by_cases he : m = 2
+    · subst m
+      constructor
+      · norm_num [triangular]
+      · omega
+    · have hm3 : 3 ≤ m := by omega
+      have hm' : (3 : ℚ) ≤ m := by exact_mod_cast hm3
+      have hpow := two_mul_le_two_pow m (by omega)
+      have hstep : (m : ℚ) < R * (2 ^ m - (m + 1)) := by
+        have hmono := mul_le_mul_of_nonneg_left
+          (show (m : ℚ) - 1 ≤ 2 ^ m - (m + 1) by linarith only [hpow])
+          (show 0 ≤ R by linarith only [hR])
+        have hpos := mul_nonneg (show 0 ≤ R - 3 by linarith only [hR])
+          (show 0 ≤ (m : ℚ) - 1 by linarith only [hm'])
+        linarith only [hmono, hpos, hm']
+      have hdiff : R * (2 ^ (m + 1) - 1 - triangular (m + 1 : ℕ)) -
+          (triangular (m + 1 : ℕ) - (m + 1 : ℕ)) =
+          (R * (2 ^ m - 1 - triangular m) - (triangular m - m)) +
+            (R * (2 ^ m - (m + 1)) - m) := by
+        simp only [pow_succ, Nat.cast_add, Nat.cast_one, triangular]
+        ring
+      have hbase := (ih hm3).1
+      rw [hdiff]
+      have hgt : R - 3 < _ := lt_add_of_le_of_pos hbase (sub_pos.mpr hstep)
+      exact ⟨hgt.le, fun _ => hgt⟩
+
+/-- The normalized block sizes of the flower of mass `m`. -/
+private def gadgetParts (m : ℕ) : List ℕ := if m = 2 then [1, 1] else [m]
+
+/-- Exact partition minimum in Lemma 17(c), including the tie at radius
+three and mass three. -/
+private theorem bundle_normalization {R : ℚ} (hR : 3 ≤ R) (parts : List ℕ)
+    (hparts : ∀ p ∈ parts, 1 ≤ p) (hm : 1 ≤ parts.sum) :
+    bundleScore R (gadgetParts parts.sum) ≤ bundleScore R parts ∧
+      (bundleScore R parts = bundleScore R (gadgetParts parts.sum) ↔
+        parts = gadgetParts parts.sum ∨
+          (R = 3 ∧ parts.sum = 3 ∧ parts = [1, 1, 1])) := by
+  let m := parts.sum
+  have hunits : bundleScore R (List.replicate m 1) -
+      bundleScore R [m] = R * (2 ^ m - 1 - triangular m) - (triangular m - m) := by
+    rw [unit_bundle_score]
+    simp only [bundleScore, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+      List.prod_cons, List.prod_nil]
+    ring
+  have hmin : bundleScore R (gadgetParts m) ≤ bundleScore R [m] := by
+    by_cases h2 : m = 2
+    · rw [h2]
+      norm_num [gadgetParts, bundleScore, triangular]
+    · simp [gadgetParts, h2]
+  rcases bundle_partition_cases (show 2 < R by linarith) parts hparts with hu | hs | hlarge
+  · change parts = List.replicate m 1 at hu
+    have hnorm (hm3 : 3 ≤ m) : gadgetParts m = [m] := by
+      simp [gadgetParts, show m ≠ 2 by omega]
+    have hneq (hm3 : 3 ≤ m) : parts ≠ gadgetParts m := by
+      rw [hu, hnorm hm3]
+      intro h
+      have := congrArg List.length h
+      simp at this
+      omega
+    change 1 ≤ m at hm
+    change bundleScore R (gadgetParts m) ≤ bundleScore R parts ∧
+      (bundleScore R parts = bundleScore R (gadgetParts m) ↔ parts = gadgetParts m ∨
+      (R = 3 ∧ m = 3 ∧ parts = [1, 1, 1]))
+    by_cases hsmall : m ≤ 2
+    · have he : parts = gadgetParts m := by
+        rw [hu]
+        rcases (show m = 1 ∨ m = 2 by omega) with h | h <;> rw [h] <;> rfl
+      exact ⟨le_of_eq (congrArg (bundleScore R) he).symm, by simp [he]⟩
+    · have hm3 : 3 ≤ m := by omega
+      have hbound := bundle_unit_gap hR m hm3
+      have hdiff : bundleScore R parts - bundleScore R (gadgetParts m) =
+          R * (2 ^ m - 1 - triangular m) - (triangular m - m) := by
+        rw [hnorm hm3, hu, hunits]
+      refine ⟨sub_nonneg.mp (by rw [hdiff]; linarith only [hbound.1, hR]), ?_⟩
+      rw [← sub_eq_zero, hdiff, or_iff_right (hneq hm3)]
+      constructor
+      · intro he
+        have hR3 : R = 3 := by linarith only [he, hbound.1, hR]
+        have hmEq : m = 3 := by
+          by_contra hne
+          have h := hbound.2 (by omega)
+          linarith only [h, he, hR]
+        exact ⟨hR3, hmEq, by simpa [hmEq] using hu⟩
+      · rintro ⟨rfl, hmEq, _⟩
+        norm_num [hmEq, triangular]
+  · change parts = [m] at hs
+    change bundleScore R (gadgetParts m) ≤ bundleScore R parts ∧
+      (bundleScore R parts = bundleScore R (gadgetParts m) ↔ parts = gadgetParts m ∨
+      (R = 3 ∧ m = 3 ∧ parts = [1, 1, 1]))
+    rw [hs]
+    refine ⟨hmin, ?_⟩
+    by_cases h2 : m = 2
+    · rw [h2]
+      norm_num [bundleScore, gadgetParts, triangular]
+    · simp [gadgetParts, h2]
+  · have hstrict := hmin.trans_lt hlarge
+    refine ⟨hstrict.le, iff_of_false hstrict.ne' ?_⟩
+    rintro (he | ⟨hR3, hm3, he⟩)
+    · exact hstrict.ne' (congrArg (bundleScore R) he)
+    · have heq : bundleScore R parts = bundleScore R [m] := by
+        rw [he, hR3, show m = 3 from hm3]
+        norm_num [bundleScore, triangular]
+      exact hlarge.ne' heq
+
 private theorem three_halves_mass_le_triangular {p : ℕ} (hp : 2 ≤ p) :
     3 * (p : ℚ) / 2 ≤ triangular p := by
   have hp' : (2 : ℚ) ≤ p := by exact_mod_cast hp
