@@ -14,7 +14,7 @@ $$\operatorname{HasRamseyChain}\left(R, G\right)$$
 
 *Commentary.*
 
-The red graph R and its complement give the two colors on the complete host. For a target G of positive size m, link i has i edges, lies in one color, and shares no host edge with any other link. The chosen color may vary with i. An injective graph homomorphism from link i to link i + 1 witnesses ordinary subgraph containment. The final link is isomorphic to G.
+This predicate expresses Yoshida’s Definition 1.1 for finite complete hosts and finite isolate-free targets with at least one edge. The red graph R and its complement give the two colors on the complete host. For a target G of positive size m, link i has i edges, lies in one color, and shares no host edge with any other link. The chosen color may vary with i. An injective graph homomorphism from link i to link i + 1 witnesses ordinary subgraph containment. The final link is isomorphic to G.
 
 **Theorem 1.2 (Four-vertex path and three edges).**
 

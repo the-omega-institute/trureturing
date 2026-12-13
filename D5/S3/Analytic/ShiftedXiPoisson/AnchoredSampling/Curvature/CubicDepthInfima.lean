@@ -53,14 +53,16 @@ private theorem first_correction {E : Type*} [NormedAddCommGroup E] [NormedSpace
   simpa only [slope_fun_def_field,sub_zero,Function.comp_apply] using
     (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi 0) (by simp)).mp h
 
-private noncomputable def gapSquareCoefficient (c : ℝ) (p : ℝ × ℝ) : ℝ :=
+/-- The exact anchor gap coefficient in the squared half-gap coordinate. -/
+noncomputable def gapSquareCoefficient (c : ℝ) (p : ℝ × ℝ) : ℝ :=
   let x := c * p.1
   let s := p.2 / p.1 ^ 2
   let q := 6 * x^2 - 7 * x + 8
   (60*x^2 - 66*x + 72 + (6*x^2 - 3*x - 6*q)*s + 4*q*s^2 - q*s^3) /
     (2*p.1^7*(1-x)*(1-s)^4)
 
-private theorem gap_square_coefficient_eq (c m g : ℝ) :
+/-- Recover the anchor gap coefficient by substituting the squared half-gap. -/
+theorem gap_square_coefficient_eq (c m g : ℝ) :
     gapSquareCoefficient c (m, g^2) = gapCoefficient c m g := by
   unfold gapSquareCoefficient gapCoefficient
   dsimp only
@@ -251,18 +253,26 @@ private theorem outer_correction {c z k : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z)
   field_simp [ne_of_gt (show 0 < t from ht), hrPos.ne']
   ring
 
-private theorem cubic_along_depth_path {c z : ℝ} (hc : c ∈ Ioo 0 1)
-    (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
-    {r q : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 z)) (hq : Tendsto q (𝓝[>] 0) (𝓝 z)) :
+/-- Cubic correction along feasible depth paths localized at a common positive ratio. -/
+theorem cubic_along_depth_path :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c, w, x, d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
+    ∀ {c z : ℝ} (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
+    {r q : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 z)) (hq : Tendsto q (𝓝[>] 0) (𝓝 z)),
     let x (t : ℝ) := (1-t*q t-t*r t,1-t*q t+t*r t)
     let F (t : ℝ) := anchorScaleCoefficient c 1 * (r t)^2
       + radialCoefficient c c 1 * (q t)^2 + leadingGap c 1 / (r t)^3
     (∀ᶠ t in 𝓝[>] 0, x t ∈ depthTriangle 1) →
-    Tendsto (fun t => (lineHessian (normalizeCost 1 0 (t^5) c) (x t) gapDirection -
+    Tendsto (fun t => (readH (c, t^5, x t, gapDirection) -
       diagonalCurvature c 1 - t^2 * F t) / t^3) (𝓝[>] 0)
       (𝓝 (-z^3 * (deriv (anchorScaleCoefficient c) 1 + deriv (radialCoefficient c c) 1)
         - deriv (leadingGap c) 1 / z^2)) := by
-  intro x F hFeas
+  intro readH c z hRoot hz r q hr hq x F hFeas
+  obtain ⟨_, hInterval, _, hUnique, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+  have hc : c ∈ Ioo 0 1 := hUnique c hRoot ▸
+    ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1, hInterval.2.trans (by norm_num)⟩
+  dsimp only [readH]
   have hG := (hr.pow 2).mul (gap_correction hc hq hr)
   have hD := (hq.pow 2).mul (radial_correction hc hq)
   have hPole := outer_correction hc hz hr hq hFeas
@@ -427,7 +437,7 @@ theorem cubic_depth_infima :
     rw [hx]
     exact (hApprox t ht).1
   let W (t : ℝ) := A * (r t)^2 + D * (q t)^2 + b/(r t)^3
-  have hPath := cubic_along_depth_path hrho hRoot hz hRatios.1 hRatios.2 hFeas
+  have hPath := cubic_along_depth_path hRoot hz hRatios.1 hRatios.2 hFeas
   have hNear :
       Tendsto (fun t => (H t (x t) gapDirection - diagonalCurvature rho 1 - t^2 * W t)/t^3)
         (𝓝[>] 0) (𝓝 L) := by
@@ -447,7 +457,7 @@ theorem cubic_depth_infima :
     simp only [F,centeredProfile,sub_zero,neg_zero,max_eq_right hu,max_self,zero_pow (by decide : (2:ℕ) ≠ 0)]
     ring
   have hTrial : Tendsto (fun t => err t (H t (trial t) gapDirection)) (𝓝[>] 0) (𝓝 L) := by
-    have h := cubic_along_depth_path hrho hRoot hz tendsto_const_nhds tendsto_const_nhds hTrialFeas
+    have h := cubic_along_depth_path hRoot hz tendsto_const_nhds tendsto_const_nhds hTrialFeas
     change Tendsto (fun t => (H t (trial t) gapDirection - diagonalCurvature rho 1 -
       t^2 * (A*z^2+D*z^2+b/z^3))/t^3) (𝓝[>] 0) (𝓝 L) at h
     rw [← hF0 z hz.le, hzMin] at h

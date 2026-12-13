@@ -13,11 +13,7 @@ internal sealed class YoshidaMatchingRobustnessDocument : IScribeDocumentDefinit
         Blocks(Describe.Lean(DescribeId.Create("five-matching-after-degree-two"),
             DeclarationHandle.Create(Prefix + "fiveMatching_after_degree_two"),
             H("A five-edge matching in one of the remaining colors"),
-            StatementSource.FromAuthor(Disp(new Formula.Logic(
-                new Formula.Relation(Call("maxDegree", FormulaDsl.Id("D")), FormulaRelationOperator.LessThanOrEqual, D(2)),
-                FormulaLogicOperator.Implies,
-                new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("b"), FormulaDsl.Id("Bool"),
-                    Call("IsContained", Call("matchingGraph", D(5)), Call("availableColor", FormulaDsl.Id("R"), FormulaDsl.Id("D"), FormulaDsl.Id("b"))))))),
+            StatementSource.FromAuthor(Disp(MatchingBound())),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(
                 "Suppose the remaining red graph has no five-edge matching. The tight Tutte deletion " +
@@ -30,6 +26,25 @@ internal sealed class YoshidaMatchingRobustnessDocument : IScribeDocumentDefinit
                 "and at least five outside it. Five outside vertices can then choose distinct blue " +
                 "neighbors in that component."))),
             DescribeRole.Theorem))));
+
+    private static Formula MatchingBound()
+    {
+        var vertices = Call("Fin", D(1, 4));
+        var graphs = Call("SimpleGraph", vertices);
+        var red = FormulaDsl.Id("R");
+        var deleted = FormulaDsl.Id("D");
+        var neighbors = Call("neighborSet", deleted, FormulaDsl.Id("v"));
+        var degreeBound = All("v", vertices,
+            new Formula.Relation(Call("ncard", neighbors), FormulaRelationOperator.LessThanOrEqual, D(2)));
+        var matching = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("b"),
+            FormulaDsl.Id("Bool"), Call("IsContained", Call("matchingGraph", D(5)),
+                Call("availableColor", red, deleted, FormulaDsl.Id("b"))));
+        return All("R", graphs, All("D", graphs,
+            new Formula.Logic(degreeBound, FormulaLogicOperator.Implies, matching)));
+    }
+
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
