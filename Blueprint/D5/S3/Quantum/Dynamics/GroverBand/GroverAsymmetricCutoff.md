@@ -6,9 +6,9 @@ The sharp cutoff for the symmetric Grover lottery on an asymmetric interval.
 
 **Theorem 1.1 (Clipping an angle band has an exact threshold).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/GroverAsymmetricCutoff.clipping_threshold`
+Lean statement: `D5/S3/Quantum/Dynamics/GroverBand/GroverAsymmetricCutoff.clipping_threshold`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/GroverAsymmetricCutoff.clipping_threshold` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/GroverBand/GroverAsymmetricCutoff.clipping_threshold` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,4 +20,4 @@ For x in [-b,a], the symmetric Grover lottery remains uniquely optimal while all
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Dynamics/GroverAsymmetricCutoff.clipping_threshold`
+- Truth anchor: `D5/S3/Quantum/Dynamics/GroverBand/GroverAsymmetricCutoff.clipping_threshold`

@@ -1,15 +1,15 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff
+import D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff
 import Reg.Support.DependentFamily
 
 /-! Source-bound audit of the iteration-dependent clipping factor. -/
 
-namespace Reg.D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff
+namespace Reg.D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff
-open _root_.D5.S3.Quantum.Dynamics.GroverRandomizedBand
+open _root_.D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff
+open _root_.D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 open Polynomial Polynomial.Chebyshev
 
 set_option autoImplicit false
@@ -86,8 +86,8 @@ def clippingEvidence : Registration clippingArena (type_of% clipping_threshold) 
 
 def clippingRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@clipping_threshold) (Realization clippingSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff.clipping_threshold.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff.clippingEvidence
+  unitName := `D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff.clipping_threshold.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff.clippingEvidence
   realizationSource := none
   generated := false
   arena := .source ⟨clippingArena⟩
@@ -103,7 +103,7 @@ def clippingRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff
+    owner := `D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -119,4 +119,4 @@ def clippingRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 
 
 end
 
-end Reg.D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff
+end Reg.D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff

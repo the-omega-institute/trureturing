@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Dynamics/GroverRandomizedBand
+/- GID: D5/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand
    generality: G
-   mirror-B: D5/B/S3/Quantum/Dynamics/GroverRandomizedBand
+   mirror-B: D5/B/S3/Quantum/Dynamics/GroverBand/GroverRandomizedBand
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
    utility: none
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Lagrange
 
 noncomputable section
 
-namespace D5.S3.Quantum.Dynamics.GroverRandomizedBand
+namespace D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 
 open Finset Polynomial Polynomial.Chebyshev Real Set
 open scoped Polynomial
@@ -602,4 +602,4 @@ theorem lottery_weights_pos (N : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1)
   have ht : 0 < a⁻¹ - 1 := sub_pos.mpr ((one_lt_inv₀ ha).2 ha')
   simpa only [show 1 + (a⁻¹ - 1) = a⁻¹ by ring] using odd_dilation_coeff_pos N ht i
 
-end D5.S3.Quantum.Dynamics.GroverRandomizedBand
+end D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand

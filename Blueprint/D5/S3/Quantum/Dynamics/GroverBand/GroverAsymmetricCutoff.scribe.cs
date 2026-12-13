@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.GroverBand;
 
 internal sealed class GroverAsymmetricCutoffDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Dynamics/GroverAsymmetricCutoff.";
+    private const string Module = "D5/S3/Quantum/Dynamics/GroverBand/GroverAsymmetricCutoff.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The sharp cutoff for the symmetric Grover lottery on an asymmetric interval.",

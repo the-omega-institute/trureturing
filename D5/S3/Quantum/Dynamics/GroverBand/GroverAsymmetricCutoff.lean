@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Dynamics/GroverAsymmetricCutoff
+/- GID: D5/S3/Quantum/Dynamics/GroverBand/GroverAsymmetricCutoff
    generality: G
-   mirror-B: D5/B/S3/Quantum/Dynamics/GroverAsymmetricCutoff
+   mirror-B: D5/B/S3/Quantum/Dynamics/GroverBand/GroverAsymmetricCutoff
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
    utility: none
@@ -15,7 +15,7 @@ admission_basis: escape-witness for Quantum Geometry Chapter 15.1 (#43978).
 direct_frozen_dependencies: GroverRandomizedBand owns the ordinary-iteration lottery.
 -/
 
-import D5.S3.Quantum.Dynamics.GroverRandomizedBand
+import D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
@@ -27,11 +27,11 @@ import Mathlib.Topology.Algebra.Polynomial
 
 noncomputable section
 
-namespace D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff
+namespace D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff
 
 open Finset Polynomial Polynomial.Chebyshev Real Set
 open scoped Polynomial
-open D5.S3.Quantum.Dynamics.GroverRandomizedBand
+open D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand
 
 private theorem coeff_reflect (P : ℝ[X]) (n : ℕ) :
     (P.comp (-X)).coeff n = (-1 : ℝ) ^ n * P.coeff n := by
@@ -580,4 +580,4 @@ theorem clipping_threshold (N : ℕ) (hN : 1 ≤ N) {a b : ℝ} (ha : 0 < a) (ha
       have hle : (lotteryPolynomial u).eval x ≤ (lotteryPolynomial u).eval y := hymax hx
       linarith
 
-end D5.S3.Quantum.Dynamics.GroverAsymmetricCutoff
+end D5.S3.Quantum.Dynamics.GroverBand.GroverAsymmetricCutoff
