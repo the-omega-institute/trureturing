@@ -210,8 +210,8 @@ private def arena : Arena where
     let q (y : ℝ) := (denom 1 0 y)⁻¹
     let p (y : ℝ) := Complex.I * q y ^ 2
     let B := ∫ y in r.readout () () J, ‖q y‖ ^ 2
-    let D := ∫ y in r.readout () () J, ‖p y‖ ^ 2
-    let Z := ∫ y in r.readout () () J, star (q y) * p y
+    let D := ∫ y in J, ‖p y‖ ^ 2
+    let Z := ∫ y in J, star (q y) * p y
     B = θ ∧ D = (θ + Real.sin θ * Real.cos θ) / 2 ∧
       Z.re = -Real.sin θ ^ 2 / 2 ∧ Z.im = D
 
@@ -264,12 +264,12 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     owner := `D5.S3.Analytic.Fourier.CauchyCornerThinCorrection
     definition := none
     coordinates := #[]
-    readouts := #[{ path := #["body","body","body","body","body","value","fn","arg","arg"],
-                    stateBinder := 0, functionOperand := false, stateOperand := none, booleanPredicate := false },
-                  { path := #["body","body","body","body","body","body","value","fn","arg","arg"],
-                    stateBinder := 0, functionOperand := false, stateOperand := none, booleanPredicate := false },
-                  { path := #["body","body","body","body","body","body","body","value","fn","arg","arg"],
-                    stateBinder := 0, functionOperand := false, stateOperand := none, booleanPredicate := false }]
+    readouts := #[{
+      path := #["body","body","body","body","body","value","fn","arg","arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }]
   }
   continuation := .unknown
   familyRecord := none
