@@ -125,4 +125,66 @@ private theorem balanced_variation {k : ℕ} (F E : Fin k → ℝ) {R : ℝ}
   rw [hneg] at hlo
   exact ⟨by linarith, hhi.trans_le hT⟩
 
+private def selected {k : ℕ} (i : Fin k) : Prop :=
+  i.val % 2 = 0 ∧ i.val + 1 < k
+
+private instance {k : ℕ} (i : Fin k) : Decidable (selected i) :=
+  inferInstanceAs (Decidable (i.val % 2 = 0 ∧ i.val + 1 < k))
+
+private def alternatingOutput {k : ℕ} (x y : ℝ) (i : Fin k) : ℝ :=
+  if i.val % 2 = 0 then x else y
+
+private def alternatingInput {k : ℕ} (L H : ℝ) (i : Fin k) : ℝ :=
+  if selected i then L else H
+
+private theorem selected_card (k : ℕ) :
+    (Finset.univ.filter (selected (k := k))).card = k / 2 := by
+  let evenIndex : Fin (k / 2) ↪ Fin k :=
+    ⟨fun j => ⟨2 * j.val, by have := j.isLt; omega⟩, by
+      intro i j h
+      apply Fin.ext
+      have hv := congrArg Fin.val h
+      change 2 * i.val = 2 * j.val at hv
+      omega⟩
+  have hmap : Finset.univ.map evenIndex = Finset.univ.filter selected := by
+    ext i
+    simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_filter, selected]
+    constructor
+    · rintro ⟨j, rfl⟩
+      change (2 * j.val) % 2 = 0 ∧ 2 * j.val + 1 < k
+      have := j.isLt
+      omega
+    · rintro ⟨heven, hnext⟩
+      refine ⟨⟨i.val / 2, by omega⟩, Fin.ext ?_⟩
+      change 2 * (i.val / 2) = i.val
+      omega
+  rw [← hmap, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+
+private theorem alternating_sum (k : ℕ) (b x y L H : ℝ) :
+    (∑ i : Fin k, edge b (alternatingInput L H i)
+      (alternatingOutput x y i) (alternatingOutput x y (finRotate k i))) =
+        ((k / 2 : ℕ) : ℝ) * (edge b L x y - edge b H x y) := by
+  classical
+  let u : Fin k → ℝ := alternatingOutput x y
+  have hsum :
+      (∑ i : Fin k, (edge b (alternatingInput L H i) (u i) (u (finRotate k i)) -
+        edge b H (u i) (u (finRotate k i)))) =
+          ∑ i ∈ Finset.univ.filter (selected (k := k)), (edge b L x y - edge b H x y) := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro i _
+    by_cases hi : selected i
+    · have hi' : i.val % 2 = 0 ∧ i.val + 1 < k := hi
+      have hrot : (finRotate k i).val = i.val + 1 := by
+        let := i.neZero
+        rw [finRotate_apply, Fin.val_add]
+        change (i.val + 1 % k) % k = i.val + 1
+        rw [Nat.mod_eq_of_lt (show 1 < k by omega), Nat.mod_eq_of_lt hi'.2]
+      have hodd : (finRotate k i).val % 2 ≠ 0 := by omega
+      simp only [alternatingInput, hi, ite_true, u, alternatingOutput, hi'.1, hodd, ite_false]
+    · simp [alternatingInput, hi]
+  rw [Finset.sum_sub_distrib, sum_edge_const, sub_zero, Finset.sum_const, selected_card,
+    nsmul_eq_mul] at hsum
+  exact hsum
+
 end D5.S3.Analytic.Fourier.CauchyCornerTailPhase
