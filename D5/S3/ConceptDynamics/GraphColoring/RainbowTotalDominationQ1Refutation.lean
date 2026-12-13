@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/ConceptDynamics/GraphColoring/RainbowTotalDominationQ1Refutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [lit/erves2026rainbow]
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/ConceptDynamics/GraphColoring/RainbowTotalDominationQ1Refutation.claim; result=D5/S3/ConceptDynamics/GraphColoring/RainbowTotalDominationQ1Refutation.result; claim=D5/S3/ConceptDynamics/GraphColoring/RainbowTotalDominationQ1Refutation.claim
    digest: A depth-five binary prefix graph refutes Question 1 on rainbow total domination. -/
 
