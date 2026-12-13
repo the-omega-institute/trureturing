@@ -129,4 +129,154 @@ theorem signed_harmonics (a b c A B C x y z X Y Z : ℝ)
 #print axioms majority_alignment
 #print axioms signed_harmonics
 #print axioms born_profile_supplier
+open D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination.LiteralTransportField
+
+private theorem born_normal_re (t : ℂ) (a k : ℝ) (ha : 0<a)
+    (h : t.re=(a^2+k)/2) :
+    (normalize t (a*((1+k)/2))).re=(a+k/a)/(1+k) := by
+  change t.re/(a*((1+k)/2))=_
+  rw [h]
+  by_cases hK : 1+k=0
+  · rw [hK]; simp
+  · field_simp [ha.ne',hK]
+
+/-- Oriented scalar constant-chart endpoint. The genuine triangles still
+supply their harmonic sums and unnormalized cyclic reality. -/
+theorem constant_physical_loop_exclusion
+    (a b c A B C m : ℝ) (T₀ T₁ T₂ : ℂ)
+    (ha : 0<a) (hb : 0<b) (hc : 0<c) (hA : 0<A) (hB : 0<B) (hC : 0<C)
+    (hm : m=1 ∨ m=(-1))
+    (hs : 1/a=1/b+1/c) (hS : 1/B=1/A+1/C)
+    (hf : a^2+b^2+c^2=3/2) (hF : A^2+B^2+C^2=3/2)
+    (flux : m*(a*A)+m*(b*B)-m*(c*C)=0)
+    (g₀ : 0<1+m*(a*A)) (g₁ : 0<1+m*(b*B)) (g₂ : 0<1-m*(c*C))
+    (h₀ : T₀.re=(a^2+m*(a*A))/2) (h₁ : T₁.re=(b^2+m*(b*B))/2)
+    (h₂ : T₂.re=(c^2-(m*(c*C)))/2)
+    (e₀ : Complex.normSq T₀=(a*((1+m*(a*A))/2))^2)
+    (e₁ : Complex.normSq T₁=(b*((1+m*(b*B))/2))^2)
+    (e₂ : Complex.normSq T₂=(c*((1-m*(c*C))/2))^2)
+    (l₀ : ((T₁*T₂)*(starRingEnd ℂ T₀)^2).im=0)
+    (l₁ : ((T₀*T₂)*(starRingEnd ℂ T₁)^2).im=0)
+    (l₂ : ((T₀*T₁)*(starRingEnd ℂ T₂)^2).im=0) : False := by
+  obtain ⟨r,hr,ra,rb,rA,rB,rC,rF⟩ :=
+    born_profile_supplier a b c A B C m ha hb hc hA hB hC hm hs hS hf hF flux
+  let d₀ := a*((1+m*(a*A))/2)
+  let d₁ := b*((1+m*(b*B))/2)
+  let d₂ := c*((1-m*(c*C))/2)
+  have p₀ : 0<d₀ := by dsimp [d₀]; positivity
+  have p₁ : 0<d₁ := by dsimp [d₁]; positivity
+  have p₂ : 0<d₂ := by dsimp [d₂]; positivity
+  let u₀ := normalize T₀ d₀
+  let u₁ := normalize T₁ d₁
+  let u₂ := normalize T₂ d₂
+  have q₀ : m*(a*A)=m*c^2*r/(1+r) := by rw [ra,rA]; ring
+  have q₁ : m*(b*B)=m*c^2*r^2/(1+r) := by rw [rb,rB]; ring
+  have q₂ : m*(c*C)=m*c^2*r := by rw [rC]; ring
+  have v₀ : u₀.re=(c*(r/(r+1))+m*c)/(1+m*c^2*r/(r+1)) := by
+    have e := born_normal_re T₀ a (m*(a*A)) ha h₀
+    change u₀.re=_ at e
+    have t : m*(a*A)/a=m*A := by field_simp [ha.ne']
+    rw [t,q₀,ra,rA,add_comm 1 r] at e
+    exact e
+  have v₁ : u₁.re=(c*r+m*c*(r/(r+1)))/(1+m*c^2*r^2/(r+1)) := by
+    have e := born_normal_re T₁ b (m*(b*B)) hb h₁
+    change u₁.re=_ at e
+    have t : m*(b*B)/b=m*B := by field_simp [hb.ne']
+    rw [t,q₁,rb,rB,add_comm 1 r] at e
+    convert e using 2
+    ring
+  have v₂ : u₂.re=(c-m*c*r)/(1-m*c^2*r) := by
+    have e := born_normal_re T₂ c (-(m*(c*C))) hc (by simpa [sub_eq_add_neg] using h₂)
+    change u₂.re=_ at e
+    have t : -(m*(c*C))/c=-(m*C) := by field_simp [hc.ne']
+    rw [t,q₂,rC] at e
+    convert e using 2
+    ring
+  rw [q₀,add_comm 1 r] at g₀
+  rw [q₁,add_comm 1 r] at g₁
+  rw [q₂] at g₂
+  refine real_loops_exclude_strict_residual m r c u₀ u₁ u₂ hm hr rF g₀.ne' g₁.ne' g₂.ne'
+    (normalized_unit T₀ p₀ e₀) (normalized_unit T₁ p₁ e₁) (normalized_unit T₂ p₂ e₂)
+    v₀ v₁ v₂ ?_ ?_ ?_
+  · exact (cyclic_normalize_real p₁ p₀ p₂).2 l₀
+  · exact (cyclic_normalize_real p₀ p₁ p₂).2 l₁
+  · exact (cyclic_normalize_real p₀ p₂ p₁).2 l₂
+
+
+
+
+/-- Two raw cyclic reality equalities force the third, without fixing any
+of the three arbitrary positive Gram scales. -/
+theorem two_cyclic_reality (u v w : ℂ)
+    (hu : u ≠ 0) (hv : v ≠ 0) (hw : w ≠ 0)
+    (h₀ : ((v*w)*(starRingEnd ℂ u)^2).im=0)
+    (h₁ : ((u*w)*(starRingEnd ℂ v)^2).im=0) :
+    ((u*v)*(starRingEnd ℂ w)^2).im=0 := by
+  let U := (v*w)*(starRingEnd ℂ u)^2
+  let V := (u*w)*(starRingEnd ℂ v)^2
+  let W := (u*v)*(starRingEnd ℂ w)^2
+  have e : U*V*W = (u*starRingEnd ℂ u)^2*(v*starRingEnd ℂ v)^2*(w*starRingEnd ℂ w)^2 := by
+    dsimp [U,V,W]
+    ring
+  have zero (z : ℂ) : (z*starRingEnd ℂ z).im=0 := by
+    simp [Complex.mul_im]
+    ring
+  have square (z : ℂ) (h : z.im=0) : (z^2).im=0 := by
+    rw [pow_two, Complex.mul_im, h]
+    ring
+  have e₀ : (U*V).im=0 := by
+    rw [Complex.mul_im, h₀, h₁]
+    ring
+  have e₁ : (U*V).re ≠ 0 := by
+    have e₁' : U*V ≠ 0 := by
+      dsimp [U,V]
+      simp [hu,hv,hw]
+    intro h
+    apply e₁'
+    exact Complex.ext (by simpa using h) (by simpa using e₀)
+  have hi : (U*V*W).im=0 := by
+    rw [e]
+    simp only [Complex.mul_im, square _ (zero _), mul_zero, zero_mul, add_zero]
+  rw [Complex.mul_im, e₀, zero_mul, add_zero] at hi
+  exact (mul_eq_zero.mp hi).resolve_left e₁
+#print axioms two_cyclic_reality
+/-- Both possible majority-slot orders of the oriented scalar constant
+chart are covered. The input signed equations and physical Gram data are
+still hypotheses; this does not extract them from common-C3. -/
+theorem signed_constant_physical_loop_exclusion
+    (a b c A B C m x y z X Y Z : ℝ) (T₀ T₁ T₂ : ℂ)
+    (ha : 0<a) (hb : 0<b) (hc : 0<c) (hA : 0<A) (hB : 0<B) (hC : 0<C)
+    (hm : m=1 ∨ m=(-1))
+    (hx : (a*x)^2=1) (hy : (b*y)^2=1) (hz : (c*z)^2=1)
+    (hX : (A*X)^2=1) (hY : (B*Y)^2=1) (hZ : (C*Z)^2=1)
+    (s : x+y+z=0) (S : X+Y+Z=0) (ori : 0<x*y*z)
+    (p : x*X<0) (q : y*Y<0) (r : 0<z*Z)
+    (hf : a^2+b^2+c^2=3/2) (hF : A^2+B^2+C^2=3/2)
+    (flux : m*(a*A)+m*(b*B)-m*(c*C)=0)
+    (g₀ : 0<1+m*(a*A)) (g₁ : 0<1+m*(b*B)) (g₂ : 0<1-m*(c*C))
+    (h₀ : T₀.re=(a^2+m*(a*A))/2) (h₁ : T₁.re=(b^2+m*(b*B))/2)
+    (h₂ : T₂.re=(c^2-(m*(c*C)))/2)
+    (e₀ : Complex.normSq T₀=(a*((1+m*(a*A))/2))^2)
+    (e₁ : Complex.normSq T₁=(b*((1+m*(b*B))/2))^2)
+    (e₂ : Complex.normSq T₂=(c*((1-m*(c*C))/2))^2)
+    (l₀ : ((T₁*T₂)*(starRingEnd ℂ T₀)^2).im=0)
+    (l₁ : ((T₀*T₂)*(starRingEnd ℂ T₁)^2).im=0) : False := by
+  have hp₀ : 0 < (a*((1+m*(a*A))/2))^2 := by positivity
+  have hp₁ : 0 < (b*((1+m*(b*B))/2))^2 := by positivity
+  have hp₂ : 0 < (c*((1-m*(c*C))/2))^2 := by positivity
+  have nz₀ : T₀ ≠ 0 := by intro h; rw [h, Complex.normSq_zero] at e₀; linarith only [e₀,hp₀]
+  have nz₁ : T₁ ≠ 0 := by intro h; rw [h, Complex.normSq_zero] at e₁; linarith only [e₁,hp₁]
+  have nz₂ : T₂ ≠ 0 := by intro h; rw [h, Complex.normSq_zero] at e₂; linarith only [e₂,hp₂]
+  have l₂ := two_cyclic_reality T₀ T₁ T₂ nz₀ nz₁ nz₂ l₀ l₁
+  obtain ⟨hs,hS⟩|⟨hs,hS⟩ := signed_harmonics a b c A B C x y z X Y Z
+    ha hb hc hA hB hC hx hy hz hX hY hZ s S ori p q r
+  · exact constant_physical_loop_exclusion a b c A B C m T₀ T₁ T₂
+      ha hb hc hA hB hC hm hs hS hf hF flux g₀ g₁ g₂ h₀ h₁ h₂ e₀ e₁ e₂ l₀ l₁ l₂
+  · exact constant_physical_loop_exclusion b a c B A C m T₁ T₀ T₂
+      hb ha hc hB hA hC hm hs hS (by linarith only [hf])
+      (by linarith only [hF]) (by linarith only [flux]) g₁ g₀ g₂ h₁ h₀ h₂ e₁ e₀ e₂
+      l₁ l₀ (by rwa [mul_comm T₁ T₀])
+#print axioms signed_constant_physical_loop_exclusion
+
+
 end D5.S3.Quantum.FourierCircuit.MUBConstantOrientation

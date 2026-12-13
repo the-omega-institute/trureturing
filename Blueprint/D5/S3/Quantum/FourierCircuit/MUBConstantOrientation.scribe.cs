@@ -13,5 +13,11 @@ internal sealed class MUBConstantOrientationDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The exact reciprocal magnitudes and sign conditions yield two slot orderings; they are not substituted as assumed Born data."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-constant-born-profile-supplier"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.born_profile_supplier"),
                 H("An ordered harmonic pair supplies the one-parameter Born chart"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The two harmonic and flatness constraints plus signed-shift products force the explicit common parameter and all six entries. The physical supplier for the signed collinear sums and full common-C3 classification remain open."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The two harmonic and flatness constraints plus signed-shift products force the explicit common parameter and all six entries. The physical supplier for the signed collinear sums and full common-C3 classification remain open."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-constant-two-cyclic-realities"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.two_cyclic_reality"),
+                H("Two nonzero cyclic loop reality constraints force the third"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The product of three cyclic expressions is the product of three cubed real norms. Nonzero loops allow cancellation, so three independent raw reality inputs are unnecessary."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-constant-raw-loop-exclusion"), DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBConstantOrientation.signed_constant_physical_loop_exclusion"),
+                H("Both signed constant profile orderings contradict the raw loop equations"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The exact signed harmonic adapter gives the ordered reciprocal profile. The additional raw Gram real parts, norms and two cyclic reality inputs then normalize to the existing exact exclusion. An arbitrary common-C3 configuration is not known to supply all these hypotheses."))), DescribeRole.Theorem))));
 }
