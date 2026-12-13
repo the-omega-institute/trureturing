@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/HopfTransport/NativeMomentDisks
    mirror-E: none(waiver:kernel-checked-exact-moment-region)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: Sharp centered disks characterize balanced native phase laws. -/
 
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
