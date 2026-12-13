@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-On each sufficiently small ball around (k,k), the scaled depths of every global Hessian minimizer lie in the part satisfying r≤q and minimize the reduced profile there. Adding the diagonal baseline to the reduced value multiplied by t² gives the attained global minimum.
+For each sufficiently small ball around (k,k), take parameters in a neighborhood of (0,k) that can depend on the radius, with t>0. The scaled depths of every global Hessian minimizer lie in the feasible part r≤q and minimize the reduced profile there. Adding the diagonal baseline to the reduced value multiplied by t² gives the attained global minimum.
 
 ## References
 

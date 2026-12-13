@@ -26,11 +26,12 @@ internal sealed class ContactValueLossDocument : IScribeDocumentDefinition
                         + "This evaluation uses the smooth extension even where the stationary "
                         + "depths violate the upper cap.")),
                     Paragraph(Text(
-                          "Every global minimizer has upper depth one exactly when W≤W⋆(t). "
-                        + "For every ε∈(0,1), in a sufficiently small neighborhood of (0,k) "
-                        + "with t>0, Q−Qstat lies between (1−ε) and (1+ε) times "
-                        + "Ct² max(0,W⋆(t)−W)², where C=5AD/(5A+D), "
-                        + "A is the anchor scale coefficient, and D is the radial coefficient.")),
+                          "The contact threshold satisfies W⋆(0)=k. Near (0,k) with t>0, "
+                        + "every global minimizer has upper depth one exactly when W≤W⋆(t). "
+                        + "For every ε∈(0,1), in a sufficiently small such neighborhood, "
+                        + "Q−Qstat lies between (1−ε) and (1+ε) times Ct² max(0,W⋆(t)−W)², "
+                        + "where C=5AD/(5A+D), A=A(ρ,1) is the anchor scale coefficient, "
+                        + "and D=D(ρ,ρ,1) is the radial coefficient.")),
                     Paragraph(Text(
                           "Exact direction reduction transfers the global minimum to the local "
                         + "profile with feasible depths r≤q. At (t,W,r,q)=(0,k,k,k), the "
