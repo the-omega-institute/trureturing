@@ -16,22 +16,9 @@ Lean statement: `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax`
 
 *Commentary.*
 
-On the band centered at pi/4, x=cos(2 theta) ranges over [-a,a] for a=sin(2h). An angle-independent lottery has an odd Chebyshev polynomial whose value at one is one. Interpolation at the alternating nodes bounds the uniform success. The nonzero exterior Lagrange weights force equality at every node. A finite Taylor expansion of the dilated Chebyshev polynomial gives nonnegative Chebyshev coefficients, so the equality case is realized by a probability distribution.
-
-**Theorem 1.2 (The zero-iteration boundary).**
-
-Lean statement: `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax_zero`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax_zero` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-A single allowed count gets weight one. The first Chebyshev polynomial is the identity, and the guaranteed success is (1-a)/2.
+On the band centered at pi/4 with 0<h<pi/4, x=cos(2 theta) ranges over [-a,a] for a=sin(2h). An angle-independent lottery has an odd Chebyshev polynomial whose value at one is one. Interpolation at the alternating nodes bounds the uniform success. The nonzero exterior Lagrange weights force equality at every node. A finite Taylor expansion of the dilated Chebyshev polynomial gives nonnegative Chebyshev coefficients, so the equality case is realized by a probability distribution.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax`
-- Truth anchor: `D5/S3/Quantum/Dynamics/GroverRandomizedBand.minimax_zero`
 - Dependency: [D5/S3/Quantum/Dynamics/GroverBandMinimax](GroverBandMinimax.md)

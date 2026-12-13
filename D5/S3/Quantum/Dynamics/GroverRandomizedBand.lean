@@ -8,7 +8,6 @@
 
 /-
 proof_shape: minimax: content.
-proof_shape: minimax_zero: bind-only, by the singleton lottery and the degree-one case of T.
 escape_witness: the alternating Lagrange nodes give nonzero positive signed weights at 1/a.
 Equality in their weighted bound fixes the entire polynomial. A finite dilation expansion
 gives nonnegative weights in the ordinary odd Chebyshev basis.
@@ -526,13 +525,5 @@ theorem minimax (N : ℕ) {h : ℝ} (hh : 0 < h) (hh' : h < π / 4) :
   exact ⟨optimal_isLottery N (halfWidth_pos hh hh') (halfWidth_lt_one hh hh'),
     hbound, hatt, fun u hu => ⟨eq_optimal_of_guarantee N hh hh' hu,
       fun he => he.symm ▸ hbound⟩⟩
-
-/-- With zero allowed iterations the lottery is deterministic and the guarantee is the endpoint value. -/
-theorem minimax_zero {h : ℝ} (hh : 0 < h) (hh' : h < π / 4) :
-    optimalWeights 0 (Real.sin (2 * h)) 0 = 1 ∧
-      guarantee 0 h = (1 - Real.sin (2 * h)) / 2 := by
-  constructor
-  · simpa [IsLottery] using (minimax 0 hh hh').1.2
-  · simp [guarantee]
 
 end D5.S3.Quantum.Dynamics.GroverRandomizedBand

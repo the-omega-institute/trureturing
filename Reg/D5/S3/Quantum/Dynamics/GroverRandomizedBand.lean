@@ -101,67 +101,6 @@ def minimaxRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0
   familyRecord := none
   options := #[]
 
-abbrev minimaxZeroArena : Arena where
-  signature := widthSignature
-  Law R := ∀ {h : ℝ}, 0 < h → h < Real.pi / 4 →
-    optimalWeights 0 (Real.sin (2 * h)) 0 = 1 ∧
-      guarantee 0 h = (1 - R.readout () () h) / 2
-
-private theorem zeroWidth_minimax_zero : ¬ minimaxZeroArena.Law zeroWidth := by
-  intro h
-  have hh : 0 < Real.pi / 8 := by positivity
-  have hl : Real.pi / 8 < Real.pi / 4 := by linarith [Real.pi_pos]
-  have ht := (minimax_zero hh hl).2
-  have hz := (h hh hl).2
-  change guarantee 0 (Real.pi / 8) = (1 - 0) / 2 at hz
-  have hp : 0 < Real.sin (2 * (Real.pi / 8)) :=
-    Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
-  linarith
-
-def minimaxZeroEvidence : Registration minimaxZeroArena (type_of% (@minimax_zero)) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨minimax_zero, zeroWidth, zeroWidth_minimax_zero⟩
-  sensitivity := by
-    constructor
-    · intro i
-      exact ⟨zeroWidth, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, zeroWidth_minimax_zero⟩
-    · intro e
-      exact nomatch e
-  dependence := dependence
-
-def minimaxZeroRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-    (@minimax_zero) (Realization widthSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.GroverRandomizedBand.minimax_zero.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.GroverRandomizedBand.minimaxZeroEvidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨minimaxZeroArena⟩
-  objectArena := .source ⟨minimaxZeroArena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source minimaxZeroArena ⟨minimaxZeroEvidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize widthSignature (fun _ _ h => Real.sin (2 * h)) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.GroverRandomizedBand
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "arg", "arg", "fn", "arg", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
 end
 
 end Reg.D5.S3.Quantum.Dynamics.GroverRandomizedBand
