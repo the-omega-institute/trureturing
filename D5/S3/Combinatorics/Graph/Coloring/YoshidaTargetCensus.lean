@@ -4,7 +4,7 @@
    mirror-E: none(waiver:in-source-census-certificate)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.DeleteEdges]
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus.six_edge_target_census_iff; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensusData.targetLabels
-   digest: Classify the isolate-free six-edge graphs above order five by pairwise nonisomorphic graph6 representatives. -/
+   digest: Classify the isolate-free six-edge graphs above order five. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensusData
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Normalization
@@ -30,7 +30,6 @@ universe u
 variable {V W : Type*}
 
 set_option maxRecDepth 4096
-set_option maxHeartbeats 4000000
 
 private def Raw.adj (r : Raw) (a b : Nat) : Bool :=
   decide (a ≠ b) && (r.edges.contains (a, b) || r.edges.contains (b, a))
@@ -239,11 +238,12 @@ private theorem extension_mem_of_fresh (r : Raw) {k : Nat} {a b : Fin (r.order +
     simpa [ha, hb] using disjoint_extension_mem r
 
 /-- An isomorphism of the reduced graph extends to a legal one-edge extension. -/
-private theorem reinsertion [Fintype V] {G : SimpleGraph V} (hG : G.support = Set.univ)
+private theorem reinsertion [Finite V] {G : SimpleGraph V} (hG : G.support = Set.univ)
     {u v : V} (huv : G.Adj u v) {r : Raw} (hr : r.Bounded)
     (f : r.graph ≃g (G.deleteEdges {s(u, v)}).induce (G.deleteEdges {s(u, v)}).support) :
     ∃ ext ∈ extensions r, Nonempty (ext.graph ≃g G) := by
   classical
+  letI := Fintype.ofFinite V
   let H := G.deleteEdges {s(u, v)}
   let k := Fintype.card (H.supportᶜ : Set V)
   let c : Fin k ≃ (H.supportᶜ : Set V) := (Fintype.equivFin _).symm
@@ -326,7 +326,7 @@ private theorem covers_zero : Covers.{u} 0 [⟨0, []⟩] := by
     exact Finset.card_eq_zero.mp (by rwa [Nat.card_eq_fintype_card, SimpleGraph.card_edgeSet] at h)
   have noVerts (v : V) : False := by
     have hv : v ∈ G.support := by rw [hG]; exact Set.mem_univ v
-    simpa [hz] using hv
+    simp [hz] at hv
   have : IsEmpty V := ⟨noVerts⟩
   refine ⟨⟨0, []⟩, List.mem_singleton_self _, ⟨?_⟩⟩
   exact { toEquiv := Equiv.equivOfIsEmpty V (Fin 0), map_rel_iff' := fun {a} => isEmptyElim a }
@@ -348,7 +348,7 @@ private theorem covers_succ {m : Nat} {roots out : List Raw} {rows : List (List 
     rw [SimpleGraph.card_edgeFinset_induce_support]
     have hdel : H.edgeFinset = G.edgeFinset.erase s(u, v) := by
       have h := SimpleGraph.edgeFinset_deleteEdges (G := G) ({s(u, v)} : Finset _)
-      simpa only [Finset.coe_singleton, Finset.sdiff_singleton_eq_erase] using h
+      simpa only [H, Finset.coe_singleton, Finset.sdiff_singleton_eq_erase] using h
     rw [hdel, Finset.card_erase_of_mem he]
     omega
   have hI : (H.induce H.support).support = Set.univ := by
@@ -386,8 +386,8 @@ private theorem censusSignature_eq_of_iso [Fintype V] [Fintype W]
     ext y
     obtain ⟨y, rfl⟩ := e.toEquiv.surjective y
     rw [Finset.mem_map_equiv, Equiv.symm_apply_apply]
-    change y ∈ G.neighborFinset a ↔ e.toEquiv y ∈ H.neighborFinset (e.toEquiv a)
-    simp only [SimpleGraph.mem_neighborFinset, adj]
+    rw [SimpleGraph.mem_neighborFinset, SimpleGraph.mem_neighborFinset]
+    exact (adj a y).symm
   let p := e.toEquiv.prodCongr e.toEquiv
   have triangleMap (a : V) : (trianglePairs G a).map p.toEmbedding = trianglePairs H (e a) := by
     ext z
@@ -397,7 +397,9 @@ private theorem censusSignature_eq_of_iso [Fintype V] [Fintype W]
       (e.toEquiv x, e.toEquiv y) ∈ trianglePairs H (e.toEquiv a)
     simp [trianglePairs, adj, SimpleGraph.mem_neighborFinset]
   have tag (a : V) : vertexTag G a = vertexTag H (e a) := by
-    exact Prod.ext (e.degree_eq a).symm (by rw [← triangleMap, Finset.card_map])
+    refine Prod.ext (e.degree_eq a).symm ?_
+    change (trianglePairs G a).card = (trianglePairs H (e a)).card
+    rw [← triangleMap, Finset.card_map]
   have tagNeighbors (a : V) : (G.neighborFinset a).val.map (vertexTag G) =
       (H.neighborFinset (e a)).val.map (vertexTag H) := by
     rw [← neighborMap, Finset.map_val, Multiset.map_map]
@@ -446,7 +448,11 @@ private theorem checked1 : checkCensusStage 0 roots0 roots1 rows1 1 1 1 = true :
 private theorem checked2 : checkCensusStage 1 roots1 roots2 rows2 1 2 3 = true := by decide
 private theorem checked3 : checkCensusStage 2 roots2 roots3 rows3 2 5 14 = true := by decide
 private theorem checked4 : checkCensusStage 3 roots3 roots4 rows4 5 11 52 = true := by decide
+set_option maxHeartbeats 1000000 in
+-- This stage checks 174 permutations.
 private theorem checked5 : checkCensusStage 4 roots4 roots5 rows5 11 26 174 = true := by decide
+set_option maxHeartbeats 4000000 in
+-- This stage checks 546 permutations and the final 68 roots.
 private theorem checked6 : checkCensusStage 5 roots5 roots6 rows6 26 68 546 = true := by decide
 
 private theorem covers_checked_stage {m : Nat} {roots next : List Raw} {rows : List (List Witness)}
@@ -460,6 +466,7 @@ private theorem covers6 : Covers.{u} 6 roots6 :=
     (covers_checked_stage (covers_checked_stage (covers_checked_stage
       covers_zero checked1) checked2) checked3) checked4) checked5) checked6
 
+set_option maxHeartbeats 1000000 in
 /-- Compare the decoded labelled lists, including their order, with the filtered final roots. -/
 private theorem filtered_roots_eq_targets :
     roots6.filter (fun r => 5 < r.order) = targetLabels.map decodeGraph6 ∧
@@ -479,7 +486,7 @@ private theorem target_properties {label : String} (h : label ∈ targetLabels) 
   have hvalid := checked6
   simp only [checkCensusStage, Bool.and_eq_true] at hvalid
   obtain ⟨hfree, hedge⟩ := root_of_check (List.all_eq_true.mp hvalid.1.1.2 _ hroot)
-  exact ⟨hfree, hedge, by simpa [decodeGraph6] using horder⟩
+  exact ⟨hfree, hedge, by simpa [decodeGraph6] using of_decide_eq_true horder⟩
 
 /-- The finite simple graphs with full support, six edges, and order above five are precisely
 those isomorphic to a decoded representative from the graph6 census. -/
@@ -506,13 +513,14 @@ theorem six_edge_target_census_iff {V : Type u} [Fintype V] (G : SimpleGraph V) 
         simpa using Fintype.card_congr e.toEquiv
       rwa [hcard]
 
+set_option maxHeartbeats 4000000 in
 /-- The vertex signatures separate the representatives at every stage. -/
 private theorem signatures_distinct :
     (roots0.map Raw.signature).Nodup ∧ (roots1.map Raw.signature).Nodup ∧
     (roots2.map Raw.signature).Nodup ∧ (roots3.map Raw.signature).Nodup ∧
     (roots4.map Raw.signature).Nodup ∧ (roots5.map Raw.signature).Nodup ∧
-    (roots6.map Raw.signature).Nodup := by
-  decide
+    (roots6.map Raw.signature).Nodup :=
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- The list of graph6 census representatives is pairwise nonisomorphic. -/
 theorem targets_pairwise_nonisomorphic :
