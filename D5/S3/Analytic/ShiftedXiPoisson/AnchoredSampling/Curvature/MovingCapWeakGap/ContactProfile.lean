@@ -358,7 +358,7 @@ open private meanDiagonal gapDiagonal D from
 def movingJointProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   reducedMovingProfile rho (movingCap rho p) p.2.1 (p.1, p.2.2)
 
-private theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) :
+theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) :
     movingJointProfile rho (0,w,r,q) = r^2*anchorScaleCoefficient rho 1 +
       (q-w)^2*radialCoefficient rho rho 1 + leadingGap rho 1/r^3 := by
   have := moving_profile_zero (r := r) hrho w q

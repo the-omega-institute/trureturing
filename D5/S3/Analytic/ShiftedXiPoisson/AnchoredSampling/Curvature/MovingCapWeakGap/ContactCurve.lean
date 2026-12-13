@@ -22,7 +22,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 open JointDirectionReduction ContactProfile
 
-open private reduced_moving_exact movingJointDirection moving_joint_profile_zero from
+open private reduced_moving_exact movingJointDirection from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
 noncomputable section
@@ -141,9 +141,6 @@ theorem moving_gradient_smooth {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : 
     (show ContDiffAt ℝ 3 (movingJointProfile rho ∘ lift) (p₀,p₀.2) from hF.comp (p₀,p₀.2) hLift)
   have hGrad := hF'.fderiv (m := 2) contDiffAt_snd (by norm_num)
   exact (hGrad.clm_apply contDiffAt_const).prodMk (hGrad.clm_apply contDiffAt_const)
-
-open private radial_threshold_data from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 
 theorem moving_stationary_branch {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
@@ -462,7 +459,7 @@ open AllPathWeakGap FiniteScaleWeakGapLocalization ProfileHalfGap
 
 
 
-private def capAt (rho : ℝ) (p : ℝ × ℝ) := rho / (1 - p.1 * p.2)
+def capAt (rho : ℝ) (p : ℝ × ℝ) := rho / (1 - p.1 * p.2)
 
 private def scaledDepth (t : ℝ) (d : ℝ × ℝ) : ℝ × ℝ :=
   ((d.2 - d.1) / 2 / t, (1 - (d.1 + d.2) / 2) / t)
