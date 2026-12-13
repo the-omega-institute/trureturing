@@ -23,7 +23,7 @@ open Set MeasureTheory Filter Function
 open scoped ENNReal
 open D5.S3.Quantum.Information.EntanglementDistanceBellDiagonalRefutation (concurrence)
 
-private def squaredScore (p : Triple) : ℝ := scoreSq p.1 p.2.1 p.2.2
+def squaredScore (p : Triple) : ℝ := scoreSq p.1 p.2.1 p.2.2
 
 private theorem continuous_squaredScore : Continuous squaredScore := by
   unfold squaredScore scoreSq
@@ -35,7 +35,7 @@ private theorem score_chart (c : ℝ) (p : ℝ × ℝ) :
   rw [Real.sq_sqrt (by unfold scoreSq; positivity)]
   simp [scoreSq]
 
-private theorem raw_chart_moment {c : ℝ} (hc : 0 ≤ c) (hc' : c < 1) :
+theorem raw_chart_moment {c : ℝ} (hc : 0 ≤ c) (hc' : c < 1) :
     (∫ p in slice c, squaredScore (p.1, p.2, third c p) ∂volume) =
       ((1 - c) ^ 2 / 2) * ((19 * c ^ 2 + 22 * c + 13) / 27) := by
   simp_rw [score_chart]
@@ -44,9 +44,9 @@ private theorem raw_chart_moment {c : ℝ} (hc : 0 ≤ c) (hc' : c < 1) :
   have harea : 0 < (1 - c) ^ 2 / 2 := by positivity
   rw [(div_eq_iff harea.ne').mp h, mul_comm]
 
-private def sumChart (p : Triple) : Triple := (p.2.1, p.2.2, p.1 - p.2.1 - p.2.2)
+def sumChart (p : Triple) : Triple := (p.2.1, p.2.2, p.1 - p.2.1 - p.2.2)
 
-private theorem preserving_sumChart : MeasurePreserving sumChart := by
+theorem preserving_sumChart : MeasurePreserving sumChart := by
   have hassoc := volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)
   have hswap := Measure.measurePreserving_swap (μ := (volume : Measure ℝ))
     (ν := (volume : Measure (ℝ × ℝ)))
@@ -61,7 +61,7 @@ private theorem preserving_sumChart : MeasurePreserving sumChart := by
         exact map_add_right_eq_self volume _
   exact hassoc.comp (hskew.comp hswap)
 
-private theorem integral_via_sumChart {A : Set Triple} {I : Set ℝ}
+theorem integral_via_sumChart {A : Set Triple} {I : Set ℝ}
     (hA : MeasurableSet A) (hI : MeasurableSet I)
     (hf : IntegrableOn squaredScore A volume)
     (hs : ∀ s q, sumChart (s, q) ∈ A → s ∈ I) :
@@ -107,7 +107,7 @@ private theorem measurable_positiveOctant : MeasurableSet positiveOctant := by
       ((measurableSet_le measurable_const (by fun_prop)).inter
         (measurableSet_le (by fun_prop) measurable_const)))
 
-private theorem integrableOn_box {A : Set Triple}
+theorem integrableOn_box {A : Set Triple}
     (hs : A ⊆ Icc ((-1, -1, -1) : Triple) (1, 1, 1)) :
     IntegrableOn squaredScore A volume :=
   (continuous_squaredScore.continuousOn.integrableOn_compact isCompact_Icc).mono_set hs
@@ -222,19 +222,19 @@ private theorem preserving_flipCoord (b : Bool) : MeasurePreserving (flipCoord b
 private theorem flipCoord_sq (b : Bool) (x : ℝ) : flipCoord b x ^ 2 = x ^ 2 := by
   cases b <;> simp [flipCoord]
 
-private def reflectTriple (i : Bool × Bool × Bool) (p : Triple) : Triple :=
+def reflectTriple (i : Bool × Bool × Bool) (p : Triple) : Triple :=
   (flipCoord i.1 p.1, flipCoord i.2.1 p.2.1, flipCoord i.2.2 p.2.2)
 
-private theorem preserving_reflectTriple (i : Bool × Bool × Bool) :
+theorem preserving_reflectTriple (i : Bool × Bool × Bool) :
     MeasurePreserving (reflectTriple i) :=
   (preserving_flipCoord i.1).prod ((preserving_flipCoord i.2.1).prod
     (preserving_flipCoord i.2.2))
 
-private theorem score_reflectTriple (i : Bool × Bool × Bool) (p : Triple) :
+theorem score_reflectTriple (i : Bool × Bool × Bool) (p : Triple) :
     squaredScore (reflectTriple i p) = squaredScore p := by
   simp only [reflectTriple, squaredScore, scoreSq, flipCoord_sq]
 
-private theorem integral_reflection (i : Bool × Bool × Bool) {A : Set Triple}
+theorem integral_reflection (i : Bool × Bool × Bool) {A : Set Triple}
     (hA : MeasurableSet A) :
     (∫ p in (reflectTriple i) ⁻¹' A, squaredScore p ∂volume) =
       ∫ p in A, squaredScore p ∂volume := by
@@ -338,13 +338,13 @@ theorem octahedron_score_second_moment :
     ENNReal.toReal_ofReal (by norm_num)]
   norm_num
 
-private noncomputable def bellWeight (p : Triple) : Fin 4 → ℝ := weights p.1 p.2.1 p.2.2
+noncomputable def bellWeight (p : Triple) : Fin 4 → ℝ := weights p.1 p.2.1 p.2.2
 
-private theorem bellWeight_sum (p : Triple) : ∑ i, bellWeight p i = 1 := by
+theorem bellWeight_sum (p : Triple) : ∑ i, bellWeight p i = 1 := by
   simp [bellWeight, weights, Fin.sum_univ_succ]
   ring
 
-private theorem bellWeight_pair_le_one {p : Triple} (hp : p ∈ tetrahedron)
+theorem bellWeight_pair_le_one {p : Triple} (hp : p ∈ tetrahedron)
     {i j : Fin 4} (hij : i ≠ j) : bellWeight p i + bellWeight p j ≤ 1 := by
   rw [← bellWeight_sum p]
   simpa [hij] using (Finset.sum_le_sum_of_subset_of_nonneg
@@ -388,7 +388,7 @@ private theorem concurrence_zero_iff (p : Triple) :
       Finset.sup'_le _ _ (fun j _ => h j)
     linarith
 
-private def bellCorner (j : Fin 4) : Set Triple :=
+def bellCorner (j : Fin 4) : Set Triple :=
   {p ∈ tetrahedron | 1 / 2 < bellWeight p j}
 
 private theorem measurable_bellCorner (j : Fin 4) : MeasurableSet (bellCorner j) := by
@@ -423,22 +423,22 @@ private theorem octahedron_disjoint_corners : Disjoint octahedron (⋃ j, bellCo
   obtain ⟨j, hj⟩ := mem_iUnion.mp hc
   exact (not_lt_of_ge (((octahedron_iff_weights p).1 hp).2 j)) hj.2
 
-private theorem tetrahedron_subset_box :
+theorem tetrahedron_subset_box :
     tetrahedron ⊆ Icc ((-1, -1, -1) : Triple) (1, 1, 1) := by
   rintro ⟨x, y, z⟩ h
   obtain ⟨h0, h1, h2, h3⟩ := (physical_iff x y z).1 h
   exact ⟨⟨by linarith, by linarith, by linarith⟩,
     ⟨by linarith, by linarith, by linarith⟩⟩
 
-private def cornerSigns (j : Fin 4) : Bool × Bool × Bool :=
+def cornerSigns (j : Fin 4) : Bool × Bool × Bool :=
   ![(false, true, false), (true, false, false), (false, false, true), (true, true, true)] j
 
-private theorem reflect_cornerSigns (j : Fin 4) (x y z : ℝ) :
+theorem reflect_cornerSigns (j : Fin 4) (x y z : ℝ) :
     reflectTriple (cornerSigns j) (x, y, z) =
       ((sign j).1 * x, (sign j).2.1 * y, (sign j).2.2 * z) := by
   fin_cases j <;> norm_num [reflectTriple, cornerSigns, flipCoord, sign]
 
-private theorem corner_section_iff (j : Fin 4) (s : ℝ) (q : ℝ × ℝ) :
+theorem corner_section_iff (j : Fin 4) (s : ℝ) (q : ℝ × ℝ) :
     reflectTriple (cornerSigns j) (sumChart (s, q)) ∈ bellCorner j ↔
       s ∈ Ioc 1 3 ∧ q ∈ slice ((s - 1) / 2) := by
   let p := reflectTriple (cornerSigns j) (sumChart (s, q))
