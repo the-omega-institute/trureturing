@@ -549,5 +549,140 @@ def twoPointAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
+abbrev LocalMatrixIndices := Σ ι : Type u, Fintype ι
+
+abbrev localAnticommuteSignature :=
+  EqualitySignature (fun p : LocalMatrixIndices.{u} => Matrix p.1 p.1 ℂ)
+
+def localAnticommuteRejected : Realization localAnticommuteSignature.{u} :=
+  realize localAnticommuteSignature (fun _ _ _ M => (fun _ _ => (1 : ℂ)) = M)
+    (fun e => nomatch e)
+
+abbrev localAnticommuteArena : Arena where
+  signature := localAnticommuteSignature.{u}
+  Law R := ∀ {ι : Type u} [fi : Fintype ι] [DecidableEq ι]
+    (X Y : Matrix ι ι ℂ), X ^ 2 = 1 →
+    R.readout () ⟨ι, fi⟩ (X * commutator X Y) (-(commutator X Y * X)) ∧
+    X * commutator Y X = -(commutator Y X * X)
+
+private theorem localAnticommuteRejectedLaw :
+    ¬ localAnticommuteArena.{u}.Law localAnticommuteRejected.{u} := by
+  intro h
+  have he : (fun _ _ => (1 : ℂ)) = (0 : Matrix PUnit.{u+1} PUnit.{u+1} ℂ) := by
+    simpa [localAnticommuteRejected, realize,
+      _root_.D5.S3.QuantumBounds.CHSHSectorMultiplicity.commutator] using
+      (h unitMatrix.{u} 0 (one_pow 2)).1
+  exact one_ne_zero (congrFun (congrFun he PUnit.unit) PUnit.unit)
+
+def localAnticommuteFamily :
+    Registration localAnticommuteArena.{u} (type_of% (@local_anticommute.{u})) where
+  actual := equalityActual
+  bridge := Iff.rfl
+  variation := ⟨@local_anticommute.{u}, localAnticommuteRejected, localAnticommuteRejectedLaw⟩
+  sensitivity := sensitivity _ equalityActual localAnticommuteRejected localAnticommuteRejectedLaw
+  dependence := equalityDependence (⟨PUnit.{u+1}, inferInstance⟩ : LocalMatrixIndices.{u})
+    (x := 0) (y := unitMatrix.{u}) zero_ne_one
+
+def localAnticommuteAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@local_anticommute.{u}) (Realization localAnticommuteSignature.{u}) Unit Unit where
+  unitName := `Reg.D5.S3.QuantumBounds.CHSHSectorMultiplicity.localAnticommuteUnit
+  realizationName := `Reg.D5.S3.QuantumBounds.CHSHSectorMultiplicity.localAnticommuteFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨localAnticommuteArena.{u}⟩
+  objectArena := .source ⟨localAnticommuteArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source localAnticommuteArena.{u} ⟨localAnticommuteFamily.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize localAnticommuteSignature.{u}
+    (fun _ _ M N => M = N) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.QuantumBounds.CHSHSectorMultiplicity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      -- Select the partially applied equality in the first conjunct and abstract its LHS.
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev liftedProductsSignature :=
+  EqualitySignature (fun p : ObservableIndices.{u,v} => ProductMatrix ⟨p.1, p.2.1⟩)
+
+def liftedProductsRejected : Realization liftedProductsSignature.{u,v} :=
+  realize liftedProductsSignature (fun _ _ _ M => (fun _ _ => (1 : ℂ)) = M)
+    (fun e => nomatch e)
+
+abbrev liftedProductsArena : Arena where
+  signature := liftedProductsSignature.{u,v}
+  Law R := ∀ {m : Type u} {n : Type v}
+    [fm : Fintype m] [fn : Fintype n] [dm : DecidableEq m] [dn : DecidableEq n]
+    (A₀ A₁ : Matrix m m ℂ) (B₀ B₁ : Matrix n n ℂ),
+    R.readout () ⟨m, n, fm, fn, dm, dn⟩
+      ((commutator A₀ A₁ ⊗ₖ (1 : Matrix n n ℂ)) * ((1 : Matrix m m ℂ) ⊗ₖ commutator B₀ B₁))
+      (-(area A₀ A₁ B₀ B₁)) ∧
+    ((1 : Matrix m m ℂ) ⊗ₖ commutator B₀ B₁) * (commutator A₀ A₁ ⊗ₖ (1 : Matrix n n ℂ)) =
+      -(area A₀ A₁ B₀ B₁)
+
+private theorem liftedProductsRejectedLaw :
+    ¬ liftedProductsArena.{u,v}.Law liftedProductsRejected.{u,v} := by
+  intro h
+  have he := (h unitMatrix.{u} unitMatrix.{u} unitMatrix.{v} unitMatrix.{v}).1
+  rw [areaOnes, neg_zero] at he
+  exact one_ne_zero (congrFun (congrFun he (PUnit.unit, PUnit.unit)) (PUnit.unit, PUnit.unit))
+
+def liftedProductsFamily :
+    Registration liftedProductsArena.{u,v} (type_of% (@lifted_products.{u,v})) where
+  actual := equalityActual
+  bridge := Iff.rfl
+  variation := ⟨@lifted_products.{u,v}, liftedProductsRejected, liftedProductsRejectedLaw⟩
+  sensitivity := sensitivity _ equalityActual liftedProductsRejected liftedProductsRejectedLaw
+  dependence := equalityDependence observablePoint.{u,v} (x := 0) (y := 1) zero_ne_one
+
+def liftedProductsAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@lifted_products.{u,v}) (Realization liftedProductsSignature.{u,v}) Unit Unit where
+  unitName := `Reg.D5.S3.QuantumBounds.CHSHSectorMultiplicity.liftedProductsUnit
+  realizationName := `Reg.D5.S3.QuantumBounds.CHSHSectorMultiplicity.liftedProductsFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨liftedProductsArena.{u,v}⟩
+  objectArena := .source ⟨liftedProductsArena.{u,v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source liftedProductsArena.{u,v} ⟨liftedProductsFamily.{u,v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize liftedProductsSignature.{u,v}
+    (fun _ _ M N => M = N) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.QuantumBounds.CHSHSectorMultiplicity
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.QuantumBounds.CHSHSectorMultiplicity
