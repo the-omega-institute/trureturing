@@ -1,0 +1,48 @@
+name: Open-problem membership qualification
+on:
+  push:
+    branches: ['integration-ci-op-land-membership-fixed-5e1fc976d-0954846']
+permissions:
+  contents: read
+jobs:
+  membership:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '5e1fc976d62744da373cb6ecf023105088252a6d'
+          path: host
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: '2026.11.12'
+          working_directory: host
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: host/global.json
+      - name: Compare the research ledger queries on the same frozen state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B controller/.github/fixtures/open-problem-membership/hosted.py host controller/.github/fixtures/open-problem-membership
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: research-membership-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/research-membership/result.json
+            ${{ runner.temp }}/research-membership/*.stdout
+            ${{ runner.temp }}/research-membership/*.stderr
+          if-no-files-found: error
