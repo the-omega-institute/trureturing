@@ -6,7 +6,6 @@
    utility: none
    digest: The Y-junction case of the three-piece complement of a cap. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CapChambers
 
 /-! The Y-junction case of the three-piece complement of a cap. -/
@@ -22,9 +21,7 @@ open D5.S3.Geometry.Polygons.Roldan.TwoChord
   (Symmetry image_eq_of_mem)
 open Finset
 
-open private dev_parity from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CapArithmetic
-
-private theorem rest_sum {n : ℤ} {p : Pieces4} {i : Fin 4} (hn : 0 ≤ n)
+theorem rest_sum {n : ℤ} {p : Pieces4} {i : Fin 4} (hn : 0 ≤ n)
     (hp : Partitions n p) (σ : Equiv.Perm (Fin 3)) :
     area p i + area p (i.succAbove (σ 0)) +
       area p (i.succAbove (σ 1)) + area p (i.succAbove (σ 2)) = 6*n^2 := by
@@ -36,7 +33,7 @@ private theorem rest_sum {n : ℤ} {p : Pieces4} {i : Fin 4} (hn : 0 ≤ n)
   rw [← hσ, Fin.sum_univ_three] at ha
   linarith only [ha]
 
-private theorem complement_region (p : Pieces4) (i : Fin 4) (j : Fin 3) :
+theorem complement_region (p : Pieces4) (i : Fin 4) (j : Fin 3) :
     Interfaces.piece (complementPieces p i) j =
       piece p (i.succAbove j) := by
   fin_cases j <;> rfl

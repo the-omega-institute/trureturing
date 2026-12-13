@@ -6,7 +6,6 @@
    utility: none
    digest: Two-chord partitions of a convex lattice box into three pieces. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.ChordCase
 import D5.S3.Geometry.Polygons.Roldan.NoInteriorTriple
 
@@ -24,13 +23,6 @@ open D5.S3.Geometry.Polygons.Roldan.Lattice
 open D5.S3.Geometry.Polygons.Roldan.Interfaces
 open D5.S3.Geometry.Polygons.Roldan.Classification
 open Set
-
-open private center_exclusive
-  from D5.S3.Geometry.Polygons.Roldan.NoInteriorTriple
-open private strict_side_of_interior from D5.S3.Geometry.Polygons.Roldan.NoInteriorTriple
-open private exists_along_sides line_in_interface_of_open_cover Axis.onLine Axis.onLine_mem
-  Axis.continuous_onLine Axis.along Axis.along_onLine Axis.onLine_along Axis.coord_combo
-  from D5.S3.Geometry.Polygons.Roldan.Interfaces
 
 /-- Three nonempty pairwise cell-disjoint convex pieces in a common lattice box. -/
 def Partitions (B : Bounds) (p : Pieces) : Prop :=
@@ -294,12 +286,12 @@ private theorem bounds_interface_endpoint {B : Bounds} {s t u : Finset Cell}
   rcases le_total (f p) (f q) with hpq | hqp
   · obtain ⟨b, c, _, hc, hbc, rfl⟩ := hz
     change (Axis.along a).coord (b • p + c • q) < f p at hlt
-    rw [Axis.coord_combo (Axis.along a)] at hlt
+    rw [Classification.coord_combo (Axis.along a)] at hlt
     exact (not_lt_of_ge (show f p ≤ b * f p + c * f q by
       nlinarith [mul_nonneg hc (sub_nonneg.mpr hpq), congrArg (fun v : ℝ => v * f p) hbc])) hlt
   · obtain ⟨b, c, _, hc, hbc, rfl⟩ := hw
     change f p < (Axis.along a).coord (b • p + c • q) at hgt
-    rw [Axis.coord_combo (Axis.along a)] at hgt
+    rw [Classification.coord_combo (Axis.along a)] at hgt
     exact (not_lt_of_ge (show b * f p + c * f q ≤ f p by
       nlinarith [mul_nonneg hc (sub_nonneg.mpr hqp), congrArg (fun v : ℝ => v * f p) hbc])) hgt
 

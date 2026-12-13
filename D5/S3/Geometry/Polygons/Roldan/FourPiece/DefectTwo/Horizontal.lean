@@ -6,7 +6,6 @@
    utility: none
    digest: Pell necessity for horizontal isolation in the cap complement. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.LargeReduction
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CentralChord
 
@@ -22,8 +21,6 @@ open D5.S3.Geometry.Polygons.Roldan.Interfaces (Axis)
 open D5.S3.Geometry.Polygons.Roldan.Classification
 open D5.S3.Geometry.Polygons.Roldan.TwoChord (Symmetry image_eq_of_mem congruent_symm)
 open Set
-
-open private cut_lower_limit cut_upper_limit from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.LargeReduction
 
 set_option linter.unusedSimpArgs false
 

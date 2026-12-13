@@ -6,7 +6,6 @@
    utility: none
    digest: Three-piece lattice-box partitions with an interior Y-junction. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.ThreeBounds
 import D5.S3.Geometry.Polygons.Roldan.InteriorTriple
 
@@ -25,10 +24,6 @@ open D5.S3.Geometry.Polygons.Roldan.Interfaces
 open D5.S3.Geometry.Polygons.Roldan.Classification
 open D5.S3.Geometry.Polygons.Roldan.TripleIncidence
 open Set
-
-open private vertex_mem_cell midpoint_mem_cells cell_incident midpoint_nonlattice
-  axis_level_of_ray center_has_side distinct_side perm_of_triple axisOf level
-  from D5.S3.Geometry.Polygons.Roldan.InteriorTriple
 
 private theorem ray_support {B : Bounds} {x y : ℤ} {p : Pieces} {f : Fin 6 → Fin 3}
     (hp : Partitions B p) (hc : ∀ t : Fin 6, incidentCell x y t ∈ cells p (f t))
@@ -202,7 +197,6 @@ theorem classify_of_interiorTriple {B : Bounds} {p : Pieces}
     · exact hsupp (e₁.symm ▸ hj.2)
     · exact hsupp (e₂.symm ▸ hk.1)
     · exact hsupp (e₂.symm ▸ hk.2)
-
 
 theorem classify {B : Bounds} {p : Pieces} (hp : Partitions B p) :
     TwoChordForm B p ∨ YForm B p := by

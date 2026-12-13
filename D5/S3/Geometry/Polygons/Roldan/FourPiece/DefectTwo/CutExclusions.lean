@@ -6,7 +6,6 @@
    utility: none
    digest: Arithmetic exclusions for cuts in the complement of a cap. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.YExclusion
 
 /-! Arithmetic exclusions for cuts in the complement of a cap. -/
@@ -20,9 +19,6 @@ open D5.S3.Geometry.Polygons.Roldan.Lattice
 open D5.S3.Geometry.Polygons.Roldan.Interfaces (Axis)
 open D5.S3.Geometry.Polygons.Roldan.TwoChord (Symmetry)
 
-open private rest_sum complement_region from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.YExclusion
-open private dev_parity from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CapArithmetic
-
 private theorem right_region {n k t : ℤ} (ht : -n ≤ t) :
     (capComplement n k).region ∩ Axis.upper .x t = (right n (n-k) t).region := by
   have ht' : -(n : ℝ) ≤ t := by exact_mod_cast ht
@@ -35,7 +31,7 @@ private theorem right_region {n k t : ℤ} (ht : -n ≤ t) :
   · rintro ⟨hx,hy,hs⟩
     exact ⟨⟨⟨ht'.trans hx.1,hx.2⟩,hy,hs⟩,hx.1⟩
 
-private theorem left_region {n k t : ℤ} (ht : t ≤ n) :
+theorem left_region {n k t : ℤ} (ht : t ≤ n) :
     (capComplement n k).region ∩ Axis.lower .x t = (left n (n-k) t).region := by
   have ht' : (t : ℝ) ≤ n := by exact_mod_cast ht
   ext z
@@ -86,7 +82,7 @@ theorem Partitions.pell_of_right_isolating_cut {n k t : ℤ} {p : Pieces4} {i j 
       (by rw [eq])
   · exact hPell
 
-private theorem remainder_y_region {n k t h : ℤ} (hk : h ≤ k) (ht : -n ≤ t) :
+theorem remainder_y_region {n k t h : ℤ} (hk : h ≤ k) (ht : -n ≤ t) :
     (capComplement n k).region ∩ Axis.upper .x t ∩ Axis.lower .y h =
       (⟨t,n,-n,h,-n,n⟩ : Bounds).region := by
   have hk' : (h : ℝ) ≤ k := by exact_mod_cast hk
@@ -100,7 +96,7 @@ private theorem remainder_y_region {n k t h : ℤ} (hk : h ≤ k) (ht : -n ≤ t
   · rintro ⟨hx,hy,hs⟩
     exact ⟨⟨⟨⟨ht'.trans hx.1,hx.2⟩,⟨hy.1,hy.2.trans hk'⟩,hs⟩,hx.1⟩,hy.2⟩
 
-private theorem remainder_sum_region {n k t h : ℤ} (hh : h ≤ n) (ht : -n ≤ t) :
+theorem remainder_sum_region {n k t h : ℤ} (hh : h ≤ n) (ht : -n ≤ t) :
     (capComplement n k).region ∩ Axis.upper .x t ∩ Axis.lower .sum h =
       (⟨t,n,-n,k,-n,h⟩ : Bounds).region := by
   have hh' : (h : ℝ) ≤ n := by exact_mod_cast hh

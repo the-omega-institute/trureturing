@@ -6,7 +6,6 @@
    utility: none
    digest: Transverse two-cut configurations in the complement of a cap. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CutExclusions
 
 /-! Transverse two-cut configurations in the complement of a cap. -/
@@ -18,7 +17,6 @@ namespace D5.S3.Geometry.Polygons.Roldan.FourPiece
 
 open D5.S3.Geometry.Polygons.Roldan.Lattice
 open D5.S3.Geometry.Polygons.Roldan.Interfaces (Axis)
-open private left_region remainder_y_region remainder_sum_region from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CutExclusions
 
 set_option maxHeartbeats 2000000
 

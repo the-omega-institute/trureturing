@@ -6,7 +6,6 @@
    utility: none
    digest: A corner-counting formula for clipped axial rectangles. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.Lattice
 
 /-! A corner-counting formula for clipped axial rectangles. -/
@@ -17,7 +16,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Geometry.Polygons.Roldan.FourPiece
 
 open D5.S3.Geometry.Polygons.Roldan.Lattice
-open private sum_difference_of_le from D5.S3.Geometry.Polygons.Roldan.Lattice
 
 def cornerArea (q : ℤ) : ℤ := (max 0 q)^2
 

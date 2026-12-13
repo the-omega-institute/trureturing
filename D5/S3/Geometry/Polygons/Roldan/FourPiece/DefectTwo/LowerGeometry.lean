@@ -6,7 +6,6 @@
    utility: none
    digest: Geometric reduction to bounded cut certificates. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CutCertificates
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.Horizontal
 
@@ -20,8 +19,6 @@ namespace D5.S3.Geometry.Polygons.Roldan.FourPiece.Lower
 open D5.S3.Geometry.Polygons.Roldan.Lattice
 open D5.S3.Geometry.Polygons.Roldan.Interfaces (Axis latticePoint)
 open D5.S3.Geometry.Polygons.Roldan.Classification (side)
-open private complement_region from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.YExclusion
-open private cut_lower_limit cut_upper_limit from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.LargeReduction
 
 def RejectCut (n k : ℤ) : Prop :=
   ∀ (a : Axis), a ≠ .y → ∀ (u : Bool) (t l : ℤ) (b : Axis),

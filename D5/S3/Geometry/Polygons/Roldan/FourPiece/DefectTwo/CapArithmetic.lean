@@ -54,7 +54,7 @@ private theorem cap_discrepancy_ne_zero {n x : ℤ} (hn : 0 < n) :
     rw [hcast] at he'
     nlinarith only [he']
 
-private theorem dev_parity (n A : ℤ) :
+theorem dev_parity (n A : ℤ) :
     (2*A-3*n^2) % 2 = n % 2 := by
   have h : n^2 % 2 = (n % 2)^2 % 2 := by simp [pow_two, Int.mul_emod]
   have hb : 0 ≤ n % 2 := by omega

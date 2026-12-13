@@ -6,7 +6,6 @@
    utility: none
    digest: The defect-two Pell condition for sides at least 1425. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.Horizontal
 
 /-! The defect-two Pell condition for sides at least 1425. -/
@@ -21,9 +20,6 @@ open D5.S3.Geometry.Polygons.Roldan.Interfaces (Axis)
 open D5.S3.Geometry.Polygons.Roldan.Classification (side)
 open D5.S3.Geometry.Polygons.Roldan.TwoChord (Symmetry image_eq_of_mem)
 open Set
-
-open private complement_region from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.YExclusion
-open private pell_first_x cut_lower_limit cut_upper_limit from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.LargeReduction
 
 set_option maxHeartbeats 2000000
 set_option linter.unusedSimpArgs false

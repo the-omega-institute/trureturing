@@ -6,7 +6,6 @@
    utility: none
    digest: The three pieces remaining after removal of a cap. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.ThreeBoundsY
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CapArithmetic
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.Cap
@@ -24,7 +23,6 @@ open D5.S3.Geometry.Polygons.Roldan.Classification
 open D5.S3.Geometry.Polygons.Roldan.TwoChord (Symmetry center_mem_iff cells_eq_of_region_eq)
 open Set
 
-
 def capComplement (n k : ℤ) : Bounds := {hex n with yhi := k}
 
 theorem capComplement_region {n k : ℤ} (hk : k ≤ n) :
@@ -41,10 +39,6 @@ theorem capComplement_region {n k : ℤ} (hk : k ≤ n) :
 
 def complementPieces (p : Pieces4) (i : Fin 4) : Pieces :=
   ⟨p (i.succAbove 0),p (i.succAbove 1),p (i.succAbove 2)⟩
-
-@[simp] theorem complementPieces_cell (p : Pieces4) (i : Fin 4) (j : Fin 3) :
-    cells (complementPieces p i) j = p (i.succAbove j) := by
-  fin_cases j <;> rfl
 
 private theorem cap_forces_chord {n k : ℤ} {p : Pieces4} {i : Fin 4}
     (hn : 0 < n) (hk : -n < k) (hkn : k < n) (hp : Partitions n p)

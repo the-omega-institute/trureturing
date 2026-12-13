@@ -26,10 +26,6 @@ def fits (n k A : ℤ) : Prop :=
 
 instance (n k A : ℤ) : Decidable (fits n k A) := by unfold fits; infer_instance
 
-def both : List Bool := [false,true]
-
-theorem mem_both (u : Bool) : u ∈ both := by cases u <;> decide
-
 def smallCutCheck (n k : ℤ) (a : Axis) (u : Bool) : Bool :=
   let B := capComplement n k
   (levelRange n).all fun t =>

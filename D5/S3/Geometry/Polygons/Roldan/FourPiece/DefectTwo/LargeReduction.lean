@@ -6,7 +6,6 @@
    utility: none
    digest: Reduction of the two-chord complement to horizontal isolation. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.CutRanges
 
 /-! Reduction of the two-chord complement to horizontal isolation. -/
@@ -22,9 +21,7 @@ open D5.S3.Geometry.Polygons.Roldan.Classification (center_interior interior_of_
 open D5.S3.Geometry.Polygons.Roldan.TwoChord (Symmetry image_eq_of_mem)
 open Set
 
-open private complement_region from D5.S3.Geometry.Polygons.Roldan.FourPiece.DefectTwo.YExclusion
-
-private theorem cut_lower_limit {n k h : ℤ} {p : Pieces4} {j : Fin 4}
+theorem cut_lower_limit {n k h : ℤ} {p : Pieces4} {j : Fin 4}
     (hp : Partitions n p) (a : Axis)
     (hpiece : piece p j ⊆ (capComplement n k).region ∩ a.lower h) :
     -n < h := by
@@ -39,7 +36,7 @@ private theorem cut_lower_limit {n k h : ℤ} {p : Pieces4} {j : Fin 4}
   have hcut := interior_of_side (b := false) (hpiece.trans Set.inter_subset_right) hi
   exact_mod_cast hcoord.trans_lt (show a.coord c.center < (h : ℝ) from hcut)
 
-private theorem cut_upper_limit {n k h : ℤ} {p : Pieces4} {j : Fin 4}
+theorem cut_upper_limit {n k h : ℤ} {p : Pieces4} {j : Fin 4}
     (hp : Partitions n p) (a : Axis)
     (hpiece : piece p j ⊆ (capComplement n k).region ∩ a.upper h) :
     h < (if a = .y then k else n) := by
@@ -54,7 +51,7 @@ private theorem cut_upper_limit {n k h : ℤ} {p : Pieces4} {j : Fin 4}
   have hcut := interior_of_side (b := true) (hpiece.trans Set.inter_subset_right) hi
   exact_mod_cast (show (h : ℝ) < a.coord c.center from hcut).trans_le hcoord
 
-private theorem pell_first_x {n k t h : ℤ} {p : Pieces4} {i : Fin 4}
+theorem pell_first_x {n k t h : ℤ} {p : Pieces4} {i : Fin 4}
     (hn : 1425 ≤ n) (hk : 0 < k) (hkn : k < n)
     (hp : Partitions n p) (hd : defect p = 2)
     (hcap : piece p i = (top n (n-k)).region)
@@ -99,25 +96,5 @@ private theorem pell_first_x {n k t h : ℤ} {p : Pieces4} {i : Fin 4}
   · simp only [↓reduceIte] at h₀ h₁
     have hlo := cut_lower_limit (j := i.succAbove (σ 1)) hp .x (by rw [h₁]; exact Set.inter_subset_left)
     exact hp.pell_of_right_isolating_cut (by omega) hk hkn (by omega) hlo.le hd hcap h₀
-
-/-- The horizontal direction must isolate one of the three remaining pieces
-in any non-Pell partition at side at least 1425 whose complement's first
-cut has already been oriented to the x or y axis. -/
-theorem Partitions.pell_or_horizontal_first {n k : ℤ} {p : Pieces4} {i : Fin 4}
-    (hn : 1425 ≤ n) (hk : 0 < k) (hkn : k < n)
-    (hp : Partitions n p) (hd : defect p = 2)
-    (hcap : piece p i = (top n (n-k)).region)
-    (σ : Equiv.Perm (Fin 3)) (a b : Axis) (t h : ℤ) (u : Bool) (ha : a ≠ .sum)
-    (h₀ : piece p (i.succAbove (σ 0)) = (capComplement n k).region ∩
-      (if u then Axis.upper else Axis.lower) a t)
-    (h₁ : piece p (i.succAbove (σ 1)) = (capComplement n k).region ∩
-      (if u then Axis.lower else Axis.upper) a t ∩ b.lower h)
-    (h₂ : piece p (i.succAbove (σ 2)) = (capComplement n k).region ∩
-      (if u then Axis.lower else Axis.upper) a t ∩ b.upper h) :
-    (∃ m x : ℤ, 0 < m ∧ 0 < x ∧ n = 2*m ∧ x^2-10*m^2 = 1) ∨ a = .y := by
-  cases a
-  · exact Or.inl (pell_first_x hn hk hkn hp hd hcap σ b u h₀ h₁ h₂)
-  · exact Or.inr rfl
-  · exact (ha rfl).elim
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece
