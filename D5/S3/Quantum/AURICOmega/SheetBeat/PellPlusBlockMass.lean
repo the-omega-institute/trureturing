@@ -4,11 +4,18 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Trace weights and one-sided purity bounds control the normalized plus-block mass after squaring and its square. -/
+   digest: Trace and purity bounds control normalized plus-block mass after squaring. -/
 
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+
+/-!
+# Pell plus-block mass
+
+Trace weights and one-sided purity bounds give upper bounds for the
+normalized plus-block mass after squaring and for its square.
+-/
 
 set_option warningAsError true
 
