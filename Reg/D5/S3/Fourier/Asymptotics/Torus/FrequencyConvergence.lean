@@ -22,26 +22,26 @@ private def observe (b c : Fin 8) (v : Law) : ℝ≥0∞ :=
   (v : Measure Torus) (pairedArc b c)
 
 private abbrev signature : Signature where
-  Params := Type u × Fin 8 × Fin 8
-  State p := p.1 → Law
+  Params := Fin 8 × Fin 8
+  State _ := Law
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ p := p.1 → ℝ≥0∞
+  Output _ _ := ℝ≥0∞
   Anchor := Empty
   finiteAnchor := inferInstance
 
-private def actual : Realization signature.{u} :=
-  realize signature (fun _ p v j => observe p.2.1 p.2.2 (v j)) (fun e => nomatch e)
+private def actual : Realization signature :=
+  realize signature (fun _ p v => observe p.1 p.2 v) (fun e => nomatch e)
 
-private def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private def arena : Arena where
-  signature := signature.{u}
+  signature := signature
   Law r := ∀ {ι : Type u} {l : Filter ι} {μ : ι → Law},
     Tendsto μ l (𝓝 (uniformTorus (Fin 2))) → ∀ b c : Fin 8,
-      Tendsto (r.readout () (ι,b,c) μ) l (𝓝 (1/64))
+      Tendsto ((fun j => r.readout () (b,c) (μ j))) l (𝓝 (1/64))
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
@@ -78,16 +78,15 @@ def family : Registration arena.{u} (type_of% @tendsto_pairedArc.{u}) where
     · intro i; exact nomatch i
   dependence := by
     intro i
-    refine ⟨⟨ULift.{u} Unit,1,1⟩, (fun _ => pointLaw), (fun _ => uniformTorus (Fin 2)), ?_⟩
-    intro he
-    have h := congrFun he ⟨()⟩
+    refine ⟨(1,1),pointLaw,uniformTorus (Fin 2),?_⟩
+    intro h
     change observe 1 1 pointLaw = observe 1 1 (uniformTorus (Fin 2)) at h
     rw [observe_pointLaw,show observe 1 1 (uniformTorus (Fin 2)) = 1/64 from uniformTorus_pairedArc 1 1] at h
     exact (ENNReal.div_ne_zero.mpr ⟨one_ne_zero, by simp⟩) h.symm
 
 /-- Registration of the actual paired-arc evaluation operator. -/
 def pairedArcAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@tendsto_pairedArc.{u}) (type_of% actual.{u}) Unit Unit where
+    (@tendsto_pairedArc.{u}) (type_of% actual) Unit Unit where
   unitName := `D5.S3.Fourier.Asymptotics.Torus.FrequencyConvergence.tendsto_pairedArc.audit
   realizationName := `Reg.D5.S3.Fourier.Asymptotics.Torus.FrequencyConvergence.family
   realizationSource := none
@@ -99,7 +98,7 @@ def pairedArcAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature.{u} (fun _ p v j => observe p.2.1 p.2.2 (v j)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ p v => observe p.1 p.2 v) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -107,12 +106,12 @@ def pairedArcAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Fourier.Asymptotics.Torus.FrequencyConvergence
     definition := none
-    coordinates := #[0,4,5]
+    coordinates := #[4,5]
     readouts := #[{
-      path := #["body","body","body","body","body","body","fn","fn","arg"]
+      path := #["body","body","body","body","body","body","fn","fn","arg","body"]
       stateBinder := 2
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["fn","arg","arg"]
       booleanPredicate := false }]
   }
   continuation := .unknown
