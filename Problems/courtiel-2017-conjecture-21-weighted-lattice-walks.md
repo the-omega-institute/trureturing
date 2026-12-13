@@ -74,7 +74,7 @@ index the finite sum. Input walks for centrality include an arbitrary
 common start, and legality tests the initial vertex and every subsequent
 vertex. The refutation closes the literal type `result : ¬ claim`.
 [Lean source](../D5/S1/Words/LatticePaths/CourtielConjecture21Refutation.lean) ·
-[Literature note](../Library/LatticePaths/courtielmelczermishnaraschel2017weightedwalks.md)
+[Literature note](../Library/RecurrenceAlgebraic/courtielmelczermishnaraschel2017weightedwalks.md)
 
 ## Triage
 
