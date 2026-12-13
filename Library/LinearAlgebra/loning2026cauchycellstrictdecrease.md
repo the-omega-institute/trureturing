@@ -8,6 +8,8 @@ url: https://github.com/the-omega-institute/trureturing-books/issues/10047#issue
 claim: The equal-trace phase lies inside the open arc, and the alias sum and continuous mixture have distinct kernel values at unit lag there.
 strata_touched:
   - D5/S3/Quantum/Analysis/Hankel/CauchyCellMass
+  - D5/S3/Quantum/Analysis/Hankel/CauchyCellDensityVariation
+  - D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase
 license: citation-only
 triage: anchor
 ---
@@ -23,6 +25,12 @@ uses continuous kernel extensions and uniqueness of Hilbert–Schmidt
 kernels to obtain a nonzero trace-zero operator. That operator is then
 used in the argument for strict phase averaging.
 
+For variation in the width, the signed phase field consumes the density
+distance once through the aliases and once through the continuous
+mixture. The $L^1$ norm of the width derivative is $2/(eb)$, giving the
+logarithmic modulus for the signed field and its mean.
+
 ## Verified locator
 
 - [Written Appendix H proof, “Rescaling and the phase seam” and “The trace crossing”](https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412)
+- [Written Appendix H proof, density variation and the logarithmic upper bound](https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412)

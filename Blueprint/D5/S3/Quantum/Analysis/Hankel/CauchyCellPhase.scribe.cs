@@ -10,6 +10,9 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef BookProof =
         LibraryNoteRef.Create("D5/L/LinearAlgebra/loning2026cauchycrossover");
 
+    private static readonly LibraryNoteRef StrictDecrease =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/loning2026cauchycellstrictdecrease");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The equal-cell Cauchy phase mean",
         H("The equal-cell Cauchy phase mean"),
@@ -73,5 +76,37 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
                         "the phase mean of the alias mass clipped at one. The clipped mass " +
                         "is bounded by one and tends to zero at every positive phase, so the " +
                         "lower bound tends to two by dominated convergence."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-phase-field-log-distance"),
+                DeclarationHandle.Create(Owner + ".circleField_log_dist_le"),
+                H("The phase field varies logarithmically with the width"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(StrictDecrease),
+                Blocks(Paragraph(Text("The positive-frequency aliases tile the real line when integrated over one period. The alias and continuous terms each consume one copy of the density distance."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-phase-profile-log-distance"),
+                DeclarationHandle.Create(Owner + ".profile_log_dist_le"),
+                H("The phase mean obeys the ordered logarithmic bound"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(StrictDecrease),
+                Blocks(Paragraph(Text("The reverse triangle inequality bounds the difference of the two phase means by the averaged trace-norm distance."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-phase-profile-log-distance-absolute"),
+                DeclarationHandle.Create(Owner + ".profile_log_dist_le_abs"),
+                H("The logarithmic bound holds in either order of widths"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(StrictDecrease),
+                Blocks(Paragraph(Text("Reversing the widths changes the sign of the logarithm and leaves its absolute value fixed."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-phase-profile-continuous-width"),
+                DeclarationHandle.Create(Owner + ".profile_continuousAt"),
+                H("The phase mean is continuous at every positive width"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(BookProof),
+                Blocks(Paragraph(Text("The absolute logarithm of the width ratio tends to zero as one width tends to the other."))),
                 DescribeRole.Theorem))));
 }
