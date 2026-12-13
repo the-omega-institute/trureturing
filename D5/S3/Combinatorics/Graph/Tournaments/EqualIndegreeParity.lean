@@ -72,20 +72,17 @@ theorem fib_sub_one_le_card_equalParitySubsets (N : ℕ) (hodd : Odd N) :
   | zero => simp at hodd
   | succ m =>
     change Nat.fib m ≤ (equalParitySubsets (m + 1)).card
-    by_cases hm : 0 < m
-    · exact OddComposition.fib_le_card_of_mem hm _
-        (fun c => boundaries_mem_equalParitySubsets c (by omega))
-    · have hm0 : m = 0 := by omega
-      simp [hm0]
+    exact OddComposition.fib_le_card_of_mem _
+      (fun c => boundaries_mem_equalParitySubsets c (by omega))
 
 /-- For any positive base below the golden ratio and any real coefficient,
 an explicit odd-order parity tournament exceeds the proposed exponential bound. -/
 theorem exists_odd_card_equalParitySubsets_gt_mul_pow {b : ℝ} (hb : 0 < b)
     (hba : b < φ) (C : ℝ) :
     ∃ N : ℕ, 3 ≤ N ∧ Odd N ∧ C * b ^ N < ((equalParitySubsets N).card : ℝ) := by
-  obtain ⟨N, hN, hodd, hgrowth⟩ :=
-    FibGrowth.exists_odd_mul_pow_lt_fib_sub_one hb hba C
-  refine ⟨N, hN, hodd, hgrowth.trans_le ?_⟩
-  exact_mod_cast fib_sub_one_le_card_equalParitySubsets N hodd
+  obtain ⟨M, hM3, hM⟩ := FibGrowth.eventually_mul_pow_lt_fib_sub_one hb hba C
+  have hodd : Odd (2 * M + 1) := ⟨M, rfl⟩
+  refine ⟨2 * M + 1, by omega, hodd, (hM _ (by omega)).trans_le ?_⟩
+  exact_mod_cast fib_sub_one_le_card_equalParitySubsets _ hodd
 
 end EqualIndegreeParity

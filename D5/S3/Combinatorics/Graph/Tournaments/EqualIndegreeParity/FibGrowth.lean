@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The shifted Fibonacci count exceeds smaller-base exponentials at an odd order. -/
+   digest: The shifted Fibonacci sequence eventually exceeds any fixed multiple of a smaller-base exponential. -/
 
 import Mathlib.NumberTheory.Real.GoldenRatio
 
@@ -40,7 +40,7 @@ private theorem goldenRatio_pow_le_fib_add_two (n : ℕ) : φ ^ n ≤ (Nat.fib (
 
 /-- The shifted Fibonacci sequence eventually exceeds any fixed multiple of the
 powers of a positive base below the golden ratio. -/
-private theorem eventually_mul_pow_lt_fib_sub_one {b : ℝ} (hb : 0 < b) (hba : b < φ) (C : ℝ) :
+theorem eventually_mul_pow_lt_fib_sub_one {b : ℝ} (hb : 0 < b) (hba : b < φ) (C : ℝ) :
     ∃ M : ℕ, 3 ≤ M ∧ ∀ N : ℕ, M ≤ N → C * b ^ N < (Nat.fib (N - 1) : ℝ) := by
   have hφ : 0 < φ ^ 3 := pow_pos Real.goldenRatio_pos 3
   obtain ⟨M, hM⟩ := exists_forall_ge_mul_pow_lt_mul_pow hb hba C (inv_pos.mpr hφ)
@@ -52,12 +52,5 @@ private theorem eventually_mul_pow_lt_fib_sub_one {b : ℝ} (hb : 0 < b) (hba : 
       rw [inv_mul_eq_div, div_eq_iff hφ.ne', ← pow_add, Nat.sub_add_cancel hN3]
     _ ≤ (Nat.fib (N - 1) : ℝ) := by
       simpa only [show N - 3 + 2 = N - 1 by omega] using goldenRatio_pow_le_fib_add_two (N - 3)
-
-/-- There is an odd order at least three where the shifted Fibonacci number
-exceeds the proposed exponential bound. -/
-theorem exists_odd_mul_pow_lt_fib_sub_one {b : ℝ} (hb : 0 < b) (hba : b < φ) (C : ℝ) :
-    ∃ N : ℕ, 3 ≤ N ∧ Odd N ∧ C * b ^ N < (Nat.fib (N - 1) : ℝ) := by
-  obtain ⟨M, hM3, hM⟩ := eventually_mul_pow_lt_fib_sub_one hb hba C
-  exact ⟨2 * M + 1, by omega, ⟨M, rfl⟩, hM _ (by omega)⟩
 
 end EqualIndegreeParity.FibGrowth

@@ -24,7 +24,7 @@ internal sealed class EqualIndegreeParityOddCompositionsDocument : IScribeDocume
                 H("Fibonacci lower bound for families containing all boundary sets"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For positive m, any finite family containing every boundary set of an odd composition of m has size at least F(m). The recurrence splits on whether the first part is one. The increasing boundaries recover the parts by consecutive differences."))),
+                Blocks(Paragraph(Text("For every natural m, any finite family containing every boundary set of an odd composition of m has size at least F(m). At m = 0 the lower bound is zero. For positive totals, the recurrence splits on whether the first part is one. The increasing boundaries recover the parts by consecutive differences."))),
                 DescribeRole.Theorem)),
         []));
 }

@@ -192,12 +192,15 @@ theorem orderEmbOfFin_mod_two (c : OddComposition m) (i : Fin c.boundaries.card)
   exact h
 
 /-- Any finite family containing these boundary sets has at least Fibonacci size. -/
-theorem fib_le_card_of_mem (hm : 0 < m) (family : Finset (Finset (Fin (m + 1))))
+theorem fib_le_card_of_mem (family : Finset (Finset (Fin (m + 1))))
     (hmem : ∀ c : OddComposition m, c.boundaries ∈ family) :
     Nat.fib m ≤ family.card := by
-  rw [← card_eq_fib m hm, ← Finset.card_univ]
-  exact Finset.card_le_card_of_injOn boundaries (fun c _ => hmem c)
-    boundaries_injective.injOn
+  cases m with
+  | zero => simp
+  | succ m =>
+    rw [← card_eq_fib (m + 1) (Nat.succ_pos m), ← Finset.card_univ]
+    exact Finset.card_le_card_of_injOn boundaries (fun c _ => hmem c)
+      boundaries_injective.injOn
 
 end OddComposition
 end EqualIndegreeParity
