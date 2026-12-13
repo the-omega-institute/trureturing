@@ -1,6 +1,7 @@
 import D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicQubitPositivity
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
+import Reg.Support.SingleDependentReadout
 import Mathlib.Tactic.Linarith
 import Batteries.Tactic.OpenPrivate
 
@@ -298,6 +299,90 @@ def sharpNormalizedChoiFloorAudit :
 #print axioms positiveInput_crosses_cutoff
 #print axioms sourceRegistration
 #print axioms cyclicAudit
+
+namespace QutritSupport
+
+private abbrev TestMatrix := Matrix Site Site ℂ
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => TestMatrix) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ A => (pairing sector2 A).re / 2) (fun a => nomatch a)
+
+private def frozen : Realization signature :=
+  realize signature (fun _ _ _ => (pairing sector2 sharpWitness).re / 2)
+    (fun a => nomatch a)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (A : TestMatrix) (_hr : A.rank ≤ 3),
+    R.readout () () A ≤ ((7 + Real.sqrt 33) / 8) * frobSq A
+
+private theorem sharpWitness_readout_pos : 0 < (pairing sector2 sharpWitness).re / 2 := by
+  rw [sharpWitness_sector, Complex.ofReal_re, sharpWitness_frobSq, sharpSlope]
+  positivity
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨(), 0, sharpWitness, ?_⟩
+  change (pairing sector2 (0 : TestMatrix)).re / 2 ≠ (pairing sector2 sharpWitness).re / 2
+  have hzero : pairing sector2 (0 : TestMatrix) = 0 := by simp [pairing]
+  rw [hzero, Complex.zero_re, zero_div]
+  exact sharpWitness_readout_pos.ne
+
+private theorem frozenFails : ¬ arena.Law frozen := by
+  intro h
+  have hzero := h 0 (by norm_num [Matrix.rank_zero])
+  change (pairing sector2 sharpWitness).re / 2 ≤ ((7 + Real.sqrt 33) / 8) * frobSq 0 at hzero
+  exact sharpWitness_readout_pos.not_ge (by simpa [frobSq] using hzero)
+
+def sourceRegistration : Registration arena
+    (type_of% (@Internal.positive_qutrit_sector_bound)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨Internal.positive_qutrit_sector_bound, frozen, frozenFails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual frozen frozenFails
+  dependence := dependence
+
+def positiveQutritSectorBoundAudit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@Internal.positive_qutrit_sector_bound) (Realization signature) Unit Unit where
+  unitName := .str ``sourceRegistration "unit"
+  realizationName := ``sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ A => (pairing sector2 A).re / 2) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicQubitPositivity
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms sourceRegistration
+#print axioms positiveQutritSectorBoundAudit
+
+end QutritSupport
 
 end
 end Reg.D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicQubitPositivity
