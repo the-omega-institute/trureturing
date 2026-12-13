@@ -15,7 +15,8 @@ import Mathlib.Combinatorics.SimpleGraph.Star
 -/
 
 open SimpleGraph
-open D5.S3.Combinatorics.Graph.UnicyclicMinimization (BridgeSplit OnePoint)
+open D5.S3.Combinatorics.Graph.UnicyclicMinimization
+  (BridgeSplit OnePoint connectedSetCount connectedSetsCard rootedCount)
 
 namespace D5.S3.Combinatorics.Graph
 
@@ -716,6 +717,180 @@ def flowerSeparation [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) (hG :
   have hcut := seam.swap.cut_left_iff (G.induce B) (G.induce A) hAc v
   rw [seam.swap_graph, ← hgraph] at hcut
   exact not_not.mp (fun hd => hnot (hcut.mpr (Or.inl hd)))
+
+private def flowerUnion {G : SimpleGraph V} (D : BlockIncidence G) (r : V)
+    (I : Finset {i // D.IsLeafAt r i}) : Set V :=
+  insert r {v | ∃ i ∈ I, v ∈ D.bag i.val}
+
+private theorem flowerUnion_counts [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r)
+    (I : Finset {i // D.IsLeafAt r i}) :
+    let F := D.flowerUnion r I
+    let root : F := ⟨r, Set.mem_insert _ _⟩
+    Nat.card F = (∑ i ∈ I, (Nat.card (D.bag i.val) - 1)) + 1 ∧
+      rootedCount (G.induce F) root =
+        ∏ i ∈ I, rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩ ∧
+      connectedSetsCard (G.induce F) (fun S => root ∉ S) =
+        ∑ i ∈ I, connectedSetsCard (G.induce (D.bag i.val)) (fun S => ⟨r, i.property.1⟩ ∉ S) := by
+  classical
+  induction I using Finset.induction_on with
+  | empty =>
+    let F := D.flowerUnion r ∅
+    let root : F := ⟨r, Set.mem_insert _ _⟩
+    have hsub : Subsingleton F := by
+      refine ⟨fun v w => Subtype.ext ?_⟩
+      have hv : v.val = r := by simpa [F, flowerUnion] using v.property
+      have hw : w.val = r := by simpa [F, flowerUnion] using w.property
+      exact hv.trans hw.symm
+    let := hsub
+    let : Nonempty F := ⟨root⟩
+    change Nat.card F = _ ∧ rootedCount (G.induce F) root = _ ∧
+      connectedSetsCard (G.induce F) (fun S => root ∉ S) = _
+    rw [Finset.sum_empty, Finset.prod_empty, Finset.sum_empty, zero_add]
+    refine ⟨Nat.card_unique, ?_, ?_⟩
+    · unfold rootedCount connectedSetsCard
+      have hsets : Unique (UnicyclicMinimization.ConnectedSets (G.induce F)
+          (fun S => root ∈ S)) := by
+        refine ⟨⟨⟨Set.univ, ?_, Set.mem_univ _⟩⟩, ?_⟩
+        · exact ⟨fun x y => (Subsingleton.elim x y) ▸ Reachable.rfl⟩
+        · intro S
+          apply Subtype.ext
+          exact Set.eq_univ_of_forall fun v => (Subsingleton.elim root v) ▸ S.property.2
+      let := hsets
+      exact Nat.card_unique
+    · unfold connectedSetsCard
+      apply Nat.card_eq_zero.mpr
+      refine Or.inl ⟨fun ⟨S, hconn, hroot⟩ => ?_⟩
+      obtain ⟨⟨v, hv⟩⟩ := hconn.nonempty
+      exact hroot ((Subsingleton.elim v root) ▸ hv)
+  | @insert i I hi ih =>
+    dsimp only at ih ⊢
+    rw [Finset.sum_insert hi, Finset.prod_insert hi, Finset.sum_insert hi]
+    let A := D.flowerUnion r I
+    let B := D.bag i.val
+    let X := D.flowerUnion r (insert i I)
+    have hA : A ⊆ X := by
+      intro v hv
+      rcases Set.mem_insert_iff.mp hv with he | ⟨j, hj, hvj⟩
+      · exact he.symm ▸ Set.mem_insert _ _
+      · exact Set.mem_insert_of_mem _ ⟨j, Finset.mem_insert_of_mem hj, hvj⟩
+    have hB : B ⊆ X := fun _ h => Set.mem_insert_of_mem _ ⟨i, Finset.mem_insert_self _ _, h⟩
+    have cover (v : X) : v.val ∈ A ∨ v.val ∈ B := by
+      rcases Set.mem_insert_iff.mp v.property with he | ⟨j, hj, hvj⟩
+      · exact Or.inl (he.symm ▸ Set.mem_insert _ _)
+      · rcases Finset.mem_insert.mp hj with rfl | hj
+        · exact Or.inr hvj
+        · exact Or.inl (Set.mem_insert_of_mem _ ⟨j, hj, hvj⟩)
+    have onlyRoot {v : V} (hvA : v ∈ A) (hvB : v ∈ B) : v = r := by
+      by_contra hne
+      obtain ⟨j, hj, hvj⟩ := (Set.mem_insert_iff.mp hvA).resolve_left hne
+      have hji := i.property.unique_bag_other hr hvB hne hvj
+      exact hi (Subtype.ext hji ▸ hj)
+    let seam : OnePoint A B X :=
+      { left := ⟨Set.inclusion hA, Set.inclusion_injective hA⟩
+        right := ⟨Set.inclusion hB, Set.inclusion_injective hB⟩
+        a := ⟨r, Set.mem_insert _ _⟩
+        b := ⟨r, i.property.1⟩
+        identify := by
+          intro a b
+          constructor
+          · intro he
+            have he' := congrArg Subtype.val he
+            have ha := onlyRoot a.property (he'.symm ▸ b.property)
+            exact ⟨Subtype.ext ha, Subtype.ext (he'.symm.trans ha)⟩
+          · rintro ⟨rfl, rfl⟩
+            rfl
+        cover := fun v => (cover v).imp (fun hv => ⟨⟨v.val, hv⟩, rfl⟩)
+          (fun hv => ⟨⟨v.val, hv⟩, rfl⟩) }
+    have adjB {v w : X} (hv : v.val ∈ B) (hne : v.val ≠ r) (hadj : G.Adj v.val w.val) :
+        w.val ∈ B := by
+      obtain ⟨j, hvj, hwj⟩ := D.cover_edge hadj
+      change w.val ∈ D.bag i.val
+      exact (i.property.unique_bag_other hr hv hne hvj) ▸ hwj
+    have hgraph : G.induce X = seam.graph (G.induce A) (G.induce B) := by
+      ext v w
+      change G.Adj v.val w.val ↔ ((G.induce A).map seam.left).Adj v w ∨
+        ((G.induce B).map seam.right).Adj v w
+      rw [map_adj, map_adj]
+      constructor
+      · intro h
+        by_cases hv : v.val ∈ A
+        · by_cases hw : w.val ∈ A
+          · exact Or.inl ⟨⟨v.val, hv⟩, ⟨w.val, hw⟩, h, rfl, rfl⟩
+          · have hwB := (cover w).resolve_left hw
+            have hne : w.val ≠ r := fun he => hw (he.symm ▸ Set.mem_insert _ _)
+            exact Or.inr ⟨⟨v.val, adjB hwB hne h.symm⟩, ⟨w.val, hwB⟩, h, rfl, rfl⟩
+        · have hvB := (cover v).resolve_left hv
+          have hne : v.val ≠ r := fun he => hv (he.symm ▸ Set.mem_insert _ _)
+          exact Or.inr ⟨⟨v.val, hvB⟩, ⟨w.val, adjB hvB hne h⟩, h, rfl, rfl⟩
+      · rintro (⟨a, b, hab, rfl, rfl⟩ | ⟨a, b, hab, rfl, rfl⟩)
+        · exact hab
+        · exact hab
+    have hc := onePoint_card seam
+    have hsize : 2 ≤ Nat.card B := (D.block i.val).card
+    have hmass := ih.1
+    change Nat.card A = _ at hmass
+    change _ + 1 = Nat.card A + Nat.card B at hc
+    have hroot := seam.rootedCount_root (G.induce A) (G.induce B)
+    have htotal := seam.connectedSetCount_graph (G.induce A) (G.induce B)
+    rw [← hgraph] at hroot htotal
+    change Nat.card X = _ ∧ rootedCount (G.induce X) (seam.left seam.a) = _ ∧
+      connectedSetsCard (G.induce X) (fun S => seam.left seam.a ∉ S) = _
+    refine ⟨?_, ?_, ?_⟩
+    · change Nat.card X = (Nat.card B - 1) +
+        (∑ k ∈ I, (Nat.card (D.bag k.val) - 1)) + 1
+      rw [hmass] at hc
+      omega
+    · rw [hroot]
+      exact (congrArg (· * _) ih.2.1).trans (Nat.mul_comm _ _)
+    · rw [UnicyclicMinimization.connectedSetCount_eq,
+        UnicyclicMinimization.connectedSetsCard_partition _ _ (fun S => seam.left seam.a ∈ S)]
+        at htotal
+      have h₁ := UnicyclicMinimization.connectedSetsCard_congr (G := G.induce X)
+        (P := fun S => True ∧ seam.left seam.a ∈ S) (Q := fun S => seam.left seam.a ∈ S)
+        (fun _ => ⟨And.right, fun h => ⟨trivial, h⟩⟩)
+      have h₂ := UnicyclicMinimization.connectedSetsCard_congr (G := G.induce X)
+        (P := fun S => True ∧ seam.left seam.a ∉ S) (Q := fun S => seam.left seam.a ∉ S)
+        (fun _ => ⟨And.right, fun h => ⟨trivial, h⟩⟩)
+      rw [h₁, h₂, ← rootedCount, hroot] at htotal
+      change _ + connectedSetsCard (G.induce X) _ =
+        _ + connectedSetsCard (G.induce A) _ + connectedSetsCard (G.induce B) _ at htotal
+      have havoid := Nat.add_left_cancel (htotal.trans (Nat.add_assoc _ _ _))
+      rw [havoid]
+      exact (congrArg (· + _) ih.2.2).trans (Nat.add_comm _ _)
+
+/-- The mass, rooted count and root-avoiding count of the actual induced flower
+are the sum of masses, product of rooted counts and sum of avoiding counts
+of its incident leaf blocks. -/
+theorem flower_counts [Finite V] {G : SimpleGraph V} (D : BlockIncidence G) {r : V}
+    (hr : InTwoBags D.bag r) [Fintype {i // D.IsLeafAt r i}] :
+    let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
+    Nat.card (D.flower r) =
+        (∑ i : {i // D.IsLeafAt r i}, (Nat.card (D.bag i.val) - 1)) + 1 ∧
+      rootedCount (G.induce (D.flower r)) root =
+        ∏ i : {i // D.IsLeafAt r i}, rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩ ∧
+      connectedSetsCard (G.induce (D.flower r)) (fun S => root ∉ S) =
+        ∑ i : {i // D.IsLeafAt r i},
+          connectedSetsCard (G.induce (D.bag i.val)) (fun S => ⟨r, i.property.1⟩ ∉ S) := by
+  classical
+  have he : D.flowerUnion r Finset.univ = D.flower r := by
+    apply congrArg (insert r)
+    ext v
+    exact ⟨fun ⟨i, _, hv⟩ => ⟨i.val, i.property, hv⟩,
+      fun ⟨i, hi, hv⟩ => ⟨⟨i, hi⟩, Finset.mem_univ _, hv⟩⟩
+  have counts (S : Set V) (hS : r ∈ S) (heS : D.flowerUnion r Finset.univ = S) :
+      let root : S := ⟨r, hS⟩
+      Nat.card S =
+          (∑ i : {i // D.IsLeafAt r i}, (Nat.card (D.bag i.val) - 1)) + 1 ∧
+        rootedCount (G.induce S) root =
+          ∏ i : {i // D.IsLeafAt r i},
+            rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩ ∧
+        connectedSetsCard (G.induce S) (fun T => root ∉ T) =
+          ∑ i : {i // D.IsLeafAt r i},
+            connectedSetsCard (G.induce (D.bag i.val)) (fun T => ⟨r, i.property.1⟩ ∉ T) := by
+    subst S
+    exact D.flowerUnion_counts hr Finset.univ
+  exact counts _ _ he
 
 /-- The core consists of the cut vertices and the inner blocks. -/
 def coreNodes {G : SimpleGraph V} (D : BlockIncidence G) : Set (V ⊕ D.Index)

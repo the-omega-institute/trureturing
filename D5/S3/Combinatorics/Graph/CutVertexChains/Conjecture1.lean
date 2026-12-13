@@ -6,9 +6,11 @@
    utility: none
    digest: Rooted count comparisons for the chain replacement in Conjecture 1. -/
 
+import D5.S3.Combinatorics.Graph.BlockIncidence
 import D5.S3.Combinatorics.Graph.MarkedConnected.Conjecture51
 import D5.S3.Combinatorics.Graph.UnicyclicMinimization.GluingCounts
 import D5.S3.Combinatorics.Graph.UnicyclicMinimization.CycleCount
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -1469,6 +1471,15 @@ private theorem gapMinimum_two_lower (n : ℕ) :
   change (n + 1) * (n + 1) / 4 ≤ (a + 1).choose 2 + (b + 1).choose 2
   omega
 
+private theorem withMarks_singleton {V : Type*} (G : SimpleGraph V) (v : V) :
+    withMarks G Set.Nonempty [v] = (rootedCount G v : ℚ) := by
+  unfold withMarks rootedCount
+  congr 1
+  apply connectedSetsCard_congr
+  intro S
+  simp only [List.mem_singleton, forall_eq]
+  exact ⟨And.right, fun hv => ⟨⟨v, hv⟩, hv⟩⟩
+
 private theorem block_bounds {V : Type*} [Finite V] (G : SimpleGraph V) (n : ℕ)
     (hn : 2 ≤ n) (hcard : Nat.card V = n + 1)
     (hG : G.Connected) (hdel : ∀ v : V, (G.induce ({v}ᶜ : Set V)).Connected) :
@@ -1500,13 +1511,6 @@ private theorem block_bounds {V : Type*} [Finite V] (G : SimpleGraph V) (n : ℕ
         (Nat.add_le_add_left hlower 1).trans h)
   refine ⟨?_, hone, htwo⟩
   obtain ⟨v⟩ := hG.nonempty
-  have hroot : withMarks G Set.Nonempty [v] = (rootedCount G v : ℚ) := by
-    unfold withMarks rootedCount
-    congr 1
-    apply connectedSetsCard_congr
-    intro S
-    simp only [List.mem_singleton, forall_eq]
-    exact ⟨And.right, fun hv => ⟨⟨v, hv⟩, hv⟩⟩
   have htotal : withMarks G Set.Nonempty [] = (connectedSetCount G : ℚ) := by
     unfold withMarks
     rw [connectedSetCount_eq]
@@ -1525,7 +1529,7 @@ private theorem block_bounds {V : Type*} [Finite V] (G : SimpleGraph V) (n : ℕ
     exact Nat.add_right_cancel h
   rw [hdcard, ← connectedSetsCard_avoiding] at havoid
   have h₁ := hone v
-  rw [hroot] at h₁
+  rw [withMarks_singleton] at h₁
   rw [htotal, connectedSetCount_split G v, Nat.cast_add]
   linarith only [h₁, havoid]
 
@@ -1738,6 +1742,144 @@ private theorem gadget_hasArmCounts : ∀ p, HasArmCounts (gadget p) (gadgetRoot
   | 1 => count_edge_hasArmCounts
   | 2 => count_fork_hasArmCounts
   | n + 3 => count_cycle_hasArmCounts n
+
+private theorem gadget_bundle_score (R : ℚ) (m : ℕ) :
+    bundleScore R (gadgetParts m) = armAvoiding 0 m + R * armRooted 0 m := by
+  by_cases h2 : m = 2
+  · subst m
+    norm_num [gadgetParts, bundleScore, armAvoiding, armRooted, penalty, triangular]
+  · simp [gadgetParts, h2, bundleScore, armAvoiding, armRooted, penalty, triangular]
+
+private theorem flower_block_count_bounds {V : Type*} [Finite V] {G : SimpleGraph V}
+    {B : Set V} (hB : IsInducedBlock G B) (r : B) :
+    let m := Nat.card B - 1
+    triangular (m : ℚ) ≤ (connectedSetsCard (G.induce B) (fun S => r ∉ S) : ℚ) ∧
+      1 + triangular (m : ℚ) ≤ (rootedCount (G.induce B) r : ℚ) := by
+  dsimp only
+  let m := Nat.card B - 1
+  have hsize := hB.card
+  have hcard : Nat.card B = m + 1 := (Nat.sub_add_cancel (by omega)).symm
+  have hdel : Nat.card (({r}ᶜ : Set B) : Type _) = m := by
+    have h := Set.ncard_compl_add_ncard ({r} : Set B)
+    simp only [Set.ncard_singleton, hcard] at h
+    exact Nat.add_right_cancel h
+  constructor
+  · rw [connectedSetsCard_avoiding]
+    simpa only [hdel] using connectedSetCount_lower (hB.delete_connected r)
+  · by_cases hm : 2 ≤ m
+    · have h := (block_bounds (G.induce B) m hm hcard hB.connected hB.delete_connected).2.1 r
+      rwa [withMarks_singleton] at h
+    · have hm1 : m = 1 := by omega
+      have h := rootedCount_ge_card hB.connected r
+      rw [hcard, hm1] at h
+      change 1 + triangular (m : ℚ) ≤ _
+      rw [hm1]
+      norm_num [triangular]
+      exact_mod_cast h
+
+/-- Lemma 17 for the induced flower, with exact equality in the block counts
+and partition. The block-count equality is expressed numerically. -/
+private theorem induced_flower_score {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r)
+    [Fintype {i // D.IsLeafAt r i}] (hleaf : ∃ i, D.IsLeafAt r i) {R : ℚ} (hR : 3 ≤ R) :
+    let I := {i // D.IsLeafAt r i}
+    let blockMass (i : I) := Nat.card (D.bag i.val) - 1
+    let parts := (Finset.univ : Finset I).toList.map blockMass
+    let m := Nat.card (D.flower r) - 1
+    let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
+    let score := (connectedSetsCard (G.induce (D.flower r)) (fun S => root ∉ S) : ℚ) +
+      R * (rootedCount (G.induce (D.flower r)) root : ℚ)
+    armAvoiding 0 m + R * armRooted 0 m ≤ score ∧
+      (score = armAvoiding 0 m + R * armRooted 0 m ↔
+        (parts = gadgetParts m ∨ (R = 3 ∧ m = 3 ∧ parts = [1, 1, 1])) ∧
+          ∀ i : I,
+            (connectedSetsCard (G.induce (D.bag i.val))
+              (fun S => ⟨r, i.property.1⟩ ∉ S) : ℚ) = triangular (blockMass i : ℚ) ∧
+            (rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩ : ℚ) =
+              1 + triangular (blockMass i : ℚ)) := by
+  classical
+  dsimp only
+  let I := {i // D.IsLeafAt r i}
+  let b (i : I) := Nat.card (D.bag i.val) - 1
+  let P := (Finset.univ : Finset I).toList.map b
+  let m := Nat.card (D.flower r) - 1
+  let t (i : I) := triangular (b i : ℚ)
+  let root : D.flower r := ⟨r, Set.mem_insert _ _⟩
+  let a (i : I) : ℚ := connectedSetsCard (G.induce (D.bag i.val))
+    (fun S => ⟨r, i.property.1⟩ ∉ S)
+  let h (i : I) : ℚ := rootedCount (G.induce (D.bag i.val)) ⟨r, i.property.1⟩
+  have c := D.flower_counts hr
+  dsimp only at c
+  have hm : P.sum = m := by
+    change _ = Nat.card (D.flower r) - 1
+    rw [c.1, Nat.add_sub_cancel, Finset.sum_map_toList]
+  have hb (i : I) : 1 ≤ b i := by
+    have hs := (D.block i.val).card
+    change 1 ≤ Nat.card (D.bag i.val) - 1
+    omega
+  have hmpos : 1 ≤ m := by
+    obtain ⟨i, hi⟩ := hleaf
+    rw [← hm, Finset.sum_map_toList]
+    exact (hb ⟨i, hi⟩).trans (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
+  have hparts (p : ℕ) (hp : p ∈ P) : 1 ≤ p := by
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hp
+    exact hb i
+  have hbnd := bundle_normalization hR P hparts (hm.symm ▸ hmpos)
+  rw [hm, gadget_bundle_score R m] at hbnd
+  have ht (i : I) := flower_block_count_bounds (D.block i.val) ⟨r, i.property.1⟩
+  have htA (i : I) : t i ≤ a i := (ht i).1
+  have htH (i : I) : 1 + t i ≤ h i := (ht i).2
+  have hpos (i : I) : 0 < 1 + t i := by
+    have hh := mass_le_triangular (b i)
+    have hn := Nat.cast_nonneg (α := ℚ) (b i)
+    change 0 < 1 + triangular (b i : ℚ)
+    linarith only [hh, hn]
+  have hsum : ∑ i, t i ≤ ∑ i, a i := Finset.sum_le_sum (fun i _ => htA i)
+  have hprod : ∏ i, (1 + t i) ≤ ∏ i, h i :=
+    Finset.prod_le_prod₀ (fun i _ => (hpos i).le) (fun i _ => htH i)
+  have hscore : bundleScore R P = (∑ i, t i) + R * ∏ i, (1 + t i) := by
+    simp only [P, bundleScore, List.map_map, Finset.sum_map_toList, Finset.prod_map_toList]
+    rfl
+  change _ ≤ (connectedSetsCard (G.induce (D.flower r)) (fun S => root ∉ S) : ℚ) +
+      R * (rootedCount (G.induce (D.flower r)) root : ℚ) ∧ (_ ↔
+        (P = gadgetParts m ∨ (R = 3 ∧ m = 3 ∧ P = [1, 1, 1])) ∧
+          ∀ i, a i = t i ∧ h i = 1 + t i)
+  rw [c.2.1, c.2.2]
+  push_cast
+  change _ ≤ (∑ i, a i) + R * ∏ i, h i ∧
+    ((∑ i, a i) + R * ∏ i, h i = _ ↔ _)
+  have hRpos : 0 < R := by linarith only [hR]
+  have hbound : bundleScore R P ≤ (∑ i, a i) + R * ∏ i, h i := by
+    rw [hscore]
+    exact add_le_add hsum (mul_le_mul_of_nonneg_left hprod hRpos.le)
+  refine ⟨hbnd.1.trans hbound, ?_⟩
+  constructor
+  · intro he
+    have hbEq := le_antisymm (hbound.trans_eq he) hbnd.1
+    refine ⟨hbnd.2.mp hbEq, fun i => ?_⟩
+    rw [hscore] at hbEq
+    have hsum_eq : ∑ i, a i = ∑ i, t i := by
+      linarith only [hsum, he, hbEq, mul_le_mul_of_nonneg_left hprod hRpos.le]
+    have hp_eq : ∏ i, h i = ∏ i, (1 + t i) := by
+      apply le_antisymm _ hprod
+      by_contra hn
+      have hp := mul_lt_mul_of_pos_left (lt_of_not_ge hn) hRpos
+      linarith only [hp, he, hbEq, hsum_eq]
+    constructor
+    · apply le_antisymm _ (htA i)
+      by_contra hn
+      have hs := Finset.sum_lt_sum (fun j _ => htA j) ⟨i, Finset.mem_univ _, lt_of_not_ge hn⟩
+      exact hs.ne hsum_eq.symm
+    · apply le_antisymm _ (htH i)
+      by_contra hn
+      have hp := Finset.prod_lt_prod₀ (fun j _ => hpos j) (fun j _ => htH j)
+        ⟨i, Finset.mem_univ _, lt_of_not_ge hn⟩
+      exact hp.ne hp_eq.symm
+  · rintro ⟨hP, hcounts⟩
+    have ha : a = t := funext fun i => (hcounts i).1
+    have hh : h = fun i => 1 + t i := funext fun i => (hcounts i).2
+    rw [ha, hh, ← hscore]
+    exact hbnd.2.mpr hP
 
 private theorem gadget_path_hasArmCounts (p l : ℕ) :
     HasArmCounts (Score.extendPath (gadget p) (gadgetRoot p) l) (Score.tip (gadgetRoot p) l) l p :=
@@ -2017,6 +2159,97 @@ private noncomputable def joinAt {A B : Type*} (a : A) (b : B) :
   · rintro (x | ⟨y, hy⟩)
     · exact Or.inl ⟨x, rfl⟩
     · exact Or.inr ⟨y, by simp [f, hy]⟩
+
+/-- Substituting the normalized gadget in the actual graph preserves order
+and cut count and weakly decreases the number of connected sets. -/
+private theorem replace_induced_flower {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) {r : V} (hr : InTwoBags D.bag r)
+    (hinner : ∃ i, r ∈ D.bag i ∧ D.IsInnerBlock i) (hleaf : ∃ i, D.IsLeafAt r i)
+    (hR : 3 ≤ rootedCount (G.induce (D.flowerOutside r)) ⟨r, Set.mem_insert _ _⟩) :
+    let sep := D.flowerSeparation hG hr hinner hleaf
+    let m := Nat.card (D.flower r) - 1
+    let Q := D.flowerOutside r ⊕ {v : GadgetVertex m // v ≠ gadgetRoot m}
+    let H : SimpleGraph Q := (joinAt sep.onePoint.a (gadgetRoot m)).graph
+      (G.induce (D.flowerOutside r)) (gadget m)
+    H.Connected ∧ Nat.card Q = Nat.card V ∧ cutCount H = cutCount G ∧
+      connectedSetCount H ≤ connectedSetCount G := by
+  classical
+  dsimp only
+  let sep := D.flowerSeparation hG hr hinner hleaf
+  let A := D.flowerOutside r
+  let F := D.flower r
+  let W := G.induce A
+  let K := G.induce F
+  let m := Nat.card F - 1
+  let Q := A ⊕ {v : GadgetVertex m // v ≠ gadgetRoot m}
+  let seam := joinAt sep.onePoint.a (gadgetRoot m)
+  let H : SimpleGraph Q := seam.graph W (gadget m)
+  let : Finite D.Index := D.finiteIndex
+  let := Fintype.ofFinite {i // D.IsLeafAt r i}
+  let := Fintype.ofFinite A
+  let := Fintype.ofFinite {v : GadgetVertex m // v ≠ gadgetRoot m}
+  let : Finite Q := Finite.of_fintype _
+  let : Nontrivial A := sep.outside_nontrivial
+  let : Nontrivial F := sep.flower_nontrivial
+  have hFcard : 2 ≤ Nat.card F := Finite.one_lt_card
+  have hm : 1 ≤ m := by
+    change 1 ≤ Nat.card F - 1
+    omega
+  have hFmass : m + 1 = Nat.card F := Nat.sub_add_cancel (by omega)
+  let : Nontrivial (GadgetVertex m) := gadgetPath_nontrivial hm 0
+  have hsize : Nat.card (GadgetVertex m) = m + 1 := by
+    simpa only [Nat.add_zero] using gadgetPath_card m 0
+  have hK : K.Connected := sep.flower_connected
+  have hW : W.Connected := sep.outside_connected
+  change H.Connected ∧ Nat.card Q = Nat.card V ∧ cutCount H = cutCount G ∧ _
+  refine ⟨seam.connected W (gadget m) hW (gadget_connected m), ?_, ?_, ?_⟩
+  · have hOld := onePoint_card sep.onePoint
+    have hNew := onePoint_card seam
+    change Nat.card V + 1 = Nat.card A + Nat.card F at hOld
+    change Nat.card Q + 1 = Nat.card A + Nat.card (GadgetVertex m) at hNew
+    rw [hsize, hFmass] at hNew
+    omega
+  · have hOld : cutCount G = Nat.card (CutAway W sep.onePoint.a) +
+        Nat.card (CutAway K sep.onePoint.b) + 1 := by
+      refine (congrArg cutCount sep.graph_eq).trans ?_
+      rw [cutCount_eq_away_add_one _ _
+        (sep.onePoint.not_connected_delete_root _ _), onePoint_cutAway sep.onePoint hW hK]
+    have hnew : cutCount H = Nat.card (CutAway W sep.onePoint.a) +
+        Nat.card (CutAway (gadget m) (gadgetRoot m)) + 1 := by
+      change cutCount (seam.graph W (gadget m)) = _
+      rw [cutCount_eq_away_add_one _ _ (seam.not_connected_delete_root _ _),
+        onePoint_cutAway seam hW (gadget_connected m)]
+      rfl
+    have hOldZero : Nat.card (CutAway K sep.onePoint.b) = 0 := by
+      apply Nat.card_eq_zero.mpr
+      exact Or.inl ⟨fun v => v.property.1 (sep.delete_flower_other v.val v.property.2)⟩
+    have hNewZero : Nat.card (CutAway (gadget m) (gadgetRoot m)) = 0 :=
+      gadgetPath_cutAway hm 0
+    rw [hOld, hnew, hOldZero, hNewZero]
+  · have hrootA : (⟨r, Set.mem_insert _ _⟩ : A) = sep.onePoint.a := by
+      apply Subtype.ext
+      exact sep.root.symm
+    have hrootF : (⟨r, Set.mem_insert _ _⟩ : F) = sep.onePoint.b :=
+      Subtype.ext sep.flowerRoot.symm
+    rw [hrootA] at hR
+    have hR' : (3 : ℚ) ≤ rootedCount W sep.onePoint.a := by exact_mod_cast hR
+    have h := (induced_flower_score D hr hleaf hR').1
+    change armAvoiding 0 m + (rootedCount W sep.onePoint.a : ℚ) * armRooted 0 m ≤
+      (connectedSetsCard K (fun S => (⟨r, Set.mem_insert _ _⟩ : F) ∉ S) : ℚ) +
+        (rootedCount W sep.onePoint.a : ℚ) *
+          (rootedCount K (⟨r, Set.mem_insert _ _⟩ : F) : ℚ) at h
+    rw [hrootF] at h
+    have hg := gadget_hasArmCounts m
+    change connectedSetCount (seam.graph W (gadget m)) ≤ connectedSetCount G
+    refine le_trans ?_ (congrArg connectedSetCount sep.graph_eq).symm.le
+    rw [seam.connectedSetCount_graph, sep.onePoint.connectedSetCount_graph]
+    apply (Nat.cast_le (α := ℚ)).mp
+    push_cast
+    change (rootedCount W sep.onePoint.a : ℚ) * (rootedCount (gadget m) (gadgetRoot m) : ℚ) +
+        (connectedSetsCard W (fun S => sep.onePoint.a ∉ S) : ℚ) +
+        (connectedSetsCard (gadget m) (fun S => gadgetRoot m ∉ S) : ℚ) ≤ _
+    rw [hg.rooted, hg.avoiding]
+    linarith only [h]
 
 private abbrev ChainVertex (p l q : ℕ) :=
   GadgetPathVertex p l ⊕ {v : GadgetVertex q // v ≠ gadgetRoot q}
