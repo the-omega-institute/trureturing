@@ -282,17 +282,17 @@ private theorem moving_joint_mixed_exact {rho c t w r q : ℝ} (hc : c ∈ Ioo 0
   rw [show t ^ 5 = t ^ 2 * t ^ 3 by ring, mul_assoc, hOuter, movingJointMixed, mul_add]
 
 
-private def reducedMovingProfile (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def reducedMovingProfile (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   movingNormalized rho c p.1 w p.2.1 p.2.2 -
     p.1^2 * scaledGain (movingJointMixed rho c w) (jointSeparation c) p
 
-private def movingJointDirection (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
+def movingJointDirection (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
   let B := p.1^2 * movingJointMixed rho c w p
   let T := jointSeparation c p + p.1^4 * scaledGain (movingJointMixed rho c w) (jointSeparation c) p
   let s := Real.sqrt (B^2+T^2)
   (-B/s) • meanDirection + (T/s) • gapDirection
 
-private theorem reduced_moving_exact :
+theorem reduced_moving_exact :
     let readH (p : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 p.2.1 p.1) p.2.2.1 p.2.2.2
     ∀ {rho c t w r q : ℝ}, c ∈ Ioo 0 1 → 0 < t →
