@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Tournaments;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Tournaments.EqualIndegreeParity;
 
 internal sealed class EqualIndegreeParityOddCompositionsDocument : IScribeDocumentDefinition
 {
