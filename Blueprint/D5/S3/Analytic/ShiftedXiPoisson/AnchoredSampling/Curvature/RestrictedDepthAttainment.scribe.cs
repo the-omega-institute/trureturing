@@ -27,15 +27,17 @@ internal sealed class RestrictedDepthAttainmentDocument : IScribeDocumentDefinit
                     Paragraph(Text(
                         "There is a positive minimizer z of F and a depth ratio y with y(0)=z "
                         + "that is C² at zero and solves ∂ᵣS(t,y(t))=0 near t=0, where S is the "
-                        + "normalized boundary profile. It satisfies y′(0)=−M/F″(z), where "
+                        + "smooth boundary profile given by (H_t(1−2tr,1)−diagonalCurvature(ρ,1))/t² "
+                        + "at feasible positive scales. The branch satisfies y′(0)=−M/F″(z), where "
                         + "M=−3z²(a′(1)+d′(1))+2b′(1)/z³ and F″(z)=2(a(1)+d(1))+12b(1)/z⁵. "
                         + "For every sufficiently small t>0, x_t=(1−2ty(t),1) is feasible. "
                         + "Its value attains the infimum, and every other feasible depth pair has strictly larger value.")),
                     Paragraph(Text(
                         "The finite-scale bounds place every point below the restricted infimum plus t⁵ "
-                        + "in the same neighborhood of the limiting depth ratios. At fixed half-gap, "
-                        + "reducing the normalized mean deficit to its feasible boundary value strictly "
-                        + "lowers the Hessian for interior depths. On the boundary, the stationary branch "
+                        + "in the same neighborhood of the limiting depth ratios. For interior depths "
+                        + "in this sublevel set, reducing the normalized mean deficit to its feasible "
+                        + "boundary value at fixed half-gap strictly lowers the Hessian. In the same "
+                        + "neighborhood on the boundary, the stationary branch "
                         + "is a strict minimum by the positive second derivative in the half-gap ratio. "
                         + "Points arbitrarily close to the infimum belong to the same sublevel set, "
                         + "which makes the comparison exact. The assertion concerns the fixed anti-diagonal direction."))),

@@ -1,4 +1,4 @@
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.QuarticDepthInfima
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 import Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
@@ -14,6 +14,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap AllPathWeakGap WeightedCappedLimit SignedDirectionGain
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.QuarticDepthInfima
+open private radial_threshold_data from
+  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 
@@ -205,10 +207,19 @@ private noncomputable def stationaryArena : Arena where
       HasDerivAt m (-M / (2*(A+D)+12*b/z^5)) 0 ∧
       ∃ ε > 0, ∀ᶠ t in 𝓝 0, ∀ r ∈ Ioo (z-ε) (z+ε), r ≠ m t → S (t, m t) < S (t,r)
 
+private theorem positive_balanced_radius {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+    ∃ z > 0, 2 * (anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1) * z ^ 5 =
+      3 * leadingGap rho 1 := by
+  obtain ⟨hrho, hRadial⟩ := radial_threshold_data hRoot
+  have hAnchor := anchorScaleCoefficient_pos zero_lt_one (by simpa using hrho.2)
+  have hGap := leadingGap_pos zero_lt_one (by simpa using hrho.2)
+  have hBalance := SaturatedMovingCapWeakGap.fifth_root_balance (add_pos hAnchor hRadial) hGap
+  exact ⟨_, hBalance.1, hBalance.2.symm⟩
+
 private theorem stationary_zero_rejected : ¬ stationaryArena.Law zeroBoundary := by
   intro law
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
-  obtain ⟨_, z, hz, _, _, hBal, _⟩ := quartic_depth_infima hRoot
+  obtain ⟨z, hz, hBal⟩ := positive_balanced_radius hRoot
   obtain ⟨_, _, _, _, _, m, _, _, _, _, ε, hε, hMin⟩ := law hRoot hz hBal
   obtain ⟨t, ht⟩ := hMin.exists
   have hzmem : z ∈ Ioo (z-ε) (z+ε) := ⟨by linarith, by linarith⟩
@@ -224,7 +235,7 @@ private theorem boundaryDependence : ObservationalDependence boundarySignature a
   intro i
   cases i
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
-  obtain ⟨_, z, hz, _, _, hBal, _⟩ := quartic_depth_infima hRoot
+  obtain ⟨z, hz, hBal⟩ := positive_balanced_radius hRoot
   obtain ⟨_, _, _, _, _, m, _, _, _, _, ε, hε, hMin⟩ := radial_stationary_branch hRoot hz hBal
   obtain ⟨t, ht⟩ := hMin.exists
   have hzmem : z ∈ Ioo (z-ε) (z+ε) := ⟨by linarith, by linarith⟩
