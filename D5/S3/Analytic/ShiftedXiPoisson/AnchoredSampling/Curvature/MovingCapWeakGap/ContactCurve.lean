@@ -295,11 +295,11 @@ private theorem eventually_positive_bilinear {X E : Type*} [TopologicalSpace X]
     simpa only [neg_mul] using (abs_lt.mp hErr).1
   linarith only [hErr',hLower d]
 
-private def movingHessian (rho : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) :
+def movingHessian (rho : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) :
     (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ :=
   fderiv ℝ (fderiv ℝ (fun x => movingJointProfile rho (p.1.1,p.1.2,x))) p.2
 
-private theorem moving_hessian_continuous {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
+theorem moving_hessian_continuous {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     ContinuousAt (movingHessian rho) ((0,w),(r,q)) := by
   let p₀ : (ℝ × ℝ) × (ℝ × ℝ) := ((0,w),(r,q))
   let lift (v : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ := (v.1.1.1,v.1.1.2,v.2)
@@ -317,7 +317,7 @@ private theorem moving_hessian_continuous {rho w r q : ℝ} (hrho : rho ∈ Ioo 
   have hD := hP'.fderiv (m := 1) contDiffAt_snd (by norm_num)
   exact hD.continuousAt
 
-private theorem moving_hessian_base {rho k : ℝ} (hrho : rho ∈ Ioo 0 1)
+theorem moving_hessian_base {rho k : ℝ} (hrho : rho ∈ Ioo 0 1)
     (hk : 0 < k) (hScale : 2*anchorScaleCoefficient rho 1*k^5 = 3*leadingGap rho 1)
     (d : ℝ × ℝ) :
     movingHessian rho ((0,k),(k,k)) d d =
@@ -605,7 +605,7 @@ theorem scaledDepth_inverse {t : ℝ} (ht : t ≠ 0) (d : ℝ × ℝ) :
     depths (t,scaledDepth t d) = d := by
   apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [ht] <;> ring
 
-private theorem scaledDepth_feasible {t : ℝ} (ht : 0 < t) {d : ℝ × ℝ}
+theorem scaledDepth_feasible {t : ℝ} (ht : 0 < t) {d : ℝ × ℝ}
     (hd : d ∈ depthTriangle 1) : (scaledDepth t d).1 ≤ (scaledDepth t d).2 := by
   apply div_le_div_of_nonneg_right _ ht.le
   linarith only [hd.2.2]
