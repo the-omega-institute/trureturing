@@ -52,6 +52,10 @@ Lean statement: `D5/S3/Quantum/Schatten/ProchnoStrzeleckiConjecture.conjecture_o
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Schatten/ProchnoStrzeleckiConjecture.conjecture_one_five` (`✓ std3`). ∎
 
+*Resolves.* `Problems/prochno-strzelecki-2021-schatten-conjecture-1-5` (proved) by `D5/S3/Quantum/Schatten/ProchnoStrzeleckiConjecture.conjecture_one_five`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"prochno-strzelecki-2021-schatten-conjecture-1-5","declaration_gid":"D5/S3/Quantum/Schatten/ProchnoStrzeleckiConjecture.conjecture_one_five","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Joscha Prochno and Michał Strzelecki (2021). *Approximation, Gelfand, and Kolmogorov numbers of Schatten class embeddings*. DOI: [10.1016/j.jat.2022.105736](https://doi.org/10.1016/j.jat.2022.105736). URL: <https://arxiv.org/abs/2103.13050v1>.

@@ -34,5 +34,7 @@ internal sealed class ProchnoStrzeleckiConjectureDocument : IScribeDocumentDefin
                 H("The original lower bound"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For each 0<q≤1 and q≤p≤∞ there is a single positive constant depending only on p and q. It works for every real N by N matrix size and every 1≤n≤N². The paper states this lower bound in Conjecture 1.5. Its Proposition 4.1 and Section 2.2 supply the matching upper estimate through d_n≤a_n."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("prochno-strzelecki-2021-schatten-conjecture-1-5"), ResolutionKind.Proved)))));
 }
