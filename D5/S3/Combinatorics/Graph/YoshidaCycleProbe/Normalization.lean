@@ -1,9 +1,16 @@
-import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Cubes
+import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Readout
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! A certificate for completeness of a catalog of edge colorings. -/
 
 namespace YoshidaCycleProbe
+
+/-- Graph6 column-major index. Diagonals are ignored by the cycle propositions. -/
+def edgeIndex {n : ℕ} : Sym2 (Fin n) → Nat := Sym2.lift ⟨fun a b =>
+  let hi := max a.val b.val
+  hi * (hi - 1) / 2 + min a.val b.val, fun a b => by
+    dsimp only
+    rw [max_comm a.val b.val, min_comm a.val b.val]⟩
 
 /-- Equality on actual edges, allowing a vertex permutation and a global color swap. -/
 def Relabels {n : ℕ} (c d : Coloring n) : Prop :=

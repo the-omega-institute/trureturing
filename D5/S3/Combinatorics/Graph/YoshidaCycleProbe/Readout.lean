@@ -152,21 +152,6 @@ theorem row_sound {c : Coloring 8} {r : Row} (h : Valid r) (hc : Fits c r) :
       rw [this, slice_univ]
     exact ⟨(g 5).isoToSubgraph.symm.trans (hs ▸ SimpleGraph.Iso.refl)⟩
 
-theorem chain_has_cycle {n : ℕ} {c : Coloring n} (h : HasChain c) : HasCycle c := by
-  rcases h with ⟨L, _, hm, _, _, ⟨iso⟩⟩
-  let g := iso.symm.toEmbedding.toEmbedding.trans ⟨Subtype.val, Subtype.val_injective⟩
-  refine ⟨g, ?_⟩
-  rcases hm 5 with ⟨b, hb⟩
-  refine ⟨b, fun e he => hb e ?_⟩
-  rw [SimpleGraph.edgeSet_map] at he
-  rcases he with ⟨e, he, rfl⟩
-  rw [SimpleGraph.Subgraph.edgeSet_spanningCoe, ← (L 5).image_coe_edgeSet_coe]
-  refine ⟨Sym2.map iso.symm e, ?_, ?_⟩
-  · induction e using Sym2.inductionOn with
-    | hf u v => exact iso.symm.toCopy.toHom.map_adj he
-  · induction e using Sym2.inductionOn with
-    | hf u v => rfl
-
 def avoider : Coloring 7 := Sym2.lift ⟨fun a b =>
   (a.val < 5) == (b.val < 5), fun a b => by simp [BEq.comm]⟩
 
@@ -236,12 +221,6 @@ info: 'YoshidaCycleProbe.row_sound' depends on axioms: [propext, Classical.choic
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms row_sound
-
-/--
-info: 'YoshidaCycleProbe.chain_has_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms chain_has_cycle
 
 /--
 info: 'YoshidaCycleProbe.k7_avoids_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

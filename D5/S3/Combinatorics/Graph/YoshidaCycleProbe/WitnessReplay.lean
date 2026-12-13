@@ -44,6 +44,19 @@ private theorem checkShape_sound {r : Row} (h : checkShape r = true) : Valid r :
 def decodeWitness (w : Nat) : Row :=
   decode (w % 2 ^ 36) (w / 2 ^ 36 % 2 ^ 108) (w / 2 ^ 144)
 
+private def rowCube (r : Row) : List (Nat × Bool) :=
+  (List.finRange 6).flatMap fun j =>
+    ((List.finRange 6).filter fun i => i ∈ r.masks j).map fun i =>
+      (edgeIndex (placedEdge (r.place j) i), r.color j)
+
+private theorem fits_of_cube {r : Row} {v : Nat → Bool}
+    (h : ∀ entry ∈ rowCube r, v entry.1 = entry.2) :
+    Fits (v ∘ edgeIndex) r := by
+  intro j i hi
+  apply h (edgeIndex (placedEdge (r.place j) i), r.color j)
+  exact List.mem_flatMap.mpr ⟨j, List.mem_finRange _, List.mem_map.mpr
+    ⟨i, List.mem_filter.mpr ⟨List.mem_finRange _, decide_eq_true hi⟩, rfl⟩⟩
+
 def checkWitness (mask word : Nat) : Bool :=
   let r := decodeWitness word
   checkShape r && (rowCube r).all (fun (i, b) => mask.testBit i == b)
