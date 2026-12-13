@@ -16,13 +16,17 @@ namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaNine.Census.Target24
 open YoshidaTargetRamsey YoshidaTargetCensus YoshidaRamseyBounds Replay
 
 private def toCensus : Fin 7 → Fin 7 := ![4, 1, 2, 3, 0, 6, 5]
+private def fromCensus : Fin 7 → Fin 7 := ![4, 1, 2, 3, 0, 6, 5]
 
 private noncomputable def relabel :
     YoshidaSeven.ChainWitness.graph edges edges_ne ≃g graph6Graph "F?_ZG" := by
-  letI : DecidableRel (graph6Graph "F?_ZG").Adj := by
-    unfold graph6Graph
-    infer_instance
-  exact censusIso edges_ne toCensus (by decide) rfl (by decide)
+  refine censusIso edges_ne toCensus ?_ rfl ?_
+  · apply Function.LeftInverse.injective (g := fromCensus)
+    intro a
+    fin_cases a <;> rfl
+  · intro a b
+    change (_ = true) ↔ (_ = true)
+    fin_cases a <;> fin_cases b <;> decide
 
 /-- The ordinary and target Ramsey thresholds of census target `F?_ZG` are nine. -/
 theorem exact :
