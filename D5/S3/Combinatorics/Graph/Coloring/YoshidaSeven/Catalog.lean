@@ -14,7 +14,7 @@ import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.PrefixCover
 
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaSeven
 
-open SimpleGraph YoshidaCycleProbe YoshidaTargetRamsey ChainWitness
+open SimpleGraph YoshidaCycleProbe YoshidaEdgeColoring YoshidaTargetRamsey ChainWitness
 
 /-- The edges of the graph6 word `E?ro`, in graph6 order. -/
 def eroEdges : Edges 6 := ![(0, 4), (1, 4), (0, 5), (1, 5), (2, 5), (3, 5)]
