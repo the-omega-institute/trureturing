@@ -17,7 +17,7 @@ set_option autoImplicit false
 noncomputable section
 
 open MeasureTheory MeasureTheory.Measure Set NullConeGravity HilbertSchmidt
-open scoped ENNReal ComplexConjugate
+open scoped ENNReal ComplexConjugate ComplexOrder InnerProductSpace
 open D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
 
 namespace D5.S3.Analytic.Fourier.CauchyCornerTailZero
@@ -42,7 +42,9 @@ private theorem chart_integral {c d e : ℝ} (hc : 0 < c) {S : Set ℝ}
       HasDerivWithinAt (rate c d e) (-(c / (x + d) ^ 2)) S x := by
     apply HasDerivAt.hasDerivWithinAt
     convert (((hasDerivAt_const x c).div ((hasDerivAt_id x).add_const d)
-      (hden x hx).ne').add_const e) using 1 <;> simp [rate, neg_div]
+      (hden x hx).ne').add_const e) using 1
+    · rfl
+    · simp [neg_div]
   have hi : InjOn (rate c d e) S := by
     intro x hx y hy h
     have he : c / (x + d) = c / (y + d) := add_right_cancel h
@@ -173,7 +175,7 @@ private theorem middle_memLp {b : ℝ} (hb : 1 < b) : MemLp (middle b) 2 volPair
         _ ≤ ∫ _ in Ioo 1 b, Real.exp (-(p.1 + p.2)) :=
           setIntegral_mono_on hI (integrableOn_const (by simp [Real.volume_Ioo]))
             measurableSet_Ioo fun r hr => Real.exp_le_exp.mpr (by nlinarith [hr.1])
-        _ = _ := by simp [Real.volume_Ioo, ENNReal.toReal_ofReal (sub_nonneg.mpr hb.le), mul_comm]
+        _ = _ := by simp [hb.le]
     rw [middle, indicator_of_mem hp, Complex.norm_real, Real.norm_of_nonneg
       (integral_nonneg fun _ => Real.exp_nonneg _)]
     change _ ≤ (b - 1) ^ 2 * (f p.1 * f p.2)
@@ -211,7 +213,7 @@ private theorem middle_gram {c d e b : ℝ} (hc : 0 < c) {S : Set ℝ}
         congr 2
         ring
       · simp [feature, hx]
-    have h := (chart_integral hc hS hden (fun r => Real.exp (-(p.1 + p.2) * r))).2
+    have h := (chart_integral (e := e) hc hS hden (fun r => Real.exp (-(p.1 + p.2) * r))).2
     rw [himage] at h
     simp_rw [heq]
     rw [middle, indicator_of_mem hp, integral_indicator hS, integral_complex_ofReal, h]
@@ -230,8 +232,7 @@ private theorem cross_kernel {m N c k : ℝ} (hc : 0 < c) (hk : 0 < k) (hkN : k 
       have huv : 0 < p.1 + p.2 := by linarith
       let a := rate c k (-1) p.1 + rate c (-k) 1 p.2
       have ha : a = c * (p.1 + p.2) / ((p.1 + k) * (p.2 - k)) := by
-        dsimp [a, rate]
-        rw [← sub_eq_add_neg]
+        change c / (p.1 + k) + (-1) + (c / (p.2 - k) + 1) = _
         field_simp [hx.ne', hy.ne']
         ring
       have hap : 0 < a := by rw [ha]; positivity
@@ -241,8 +242,8 @@ private theorem cross_kernel {m N c k : ℝ} (hc : 0 < c) (hk : 0 < k) (hkN : k 
           (Ioi 0).indicator (fun t => (↑(weight c k p.1 * weight c (-k) p.2 *
             Real.exp (-a * t)) : ℂ)) t := by
         by_cases ht : t ∈ Ioi (0 : ℝ)
-        · rw [feature,
-            indicator_of_mem (show (t, p.1) ∈ Ioi 0 ×ˢ Ioo 0 m from ⟨ht, hu⟩),
+        · unfold feature
+          rw [indicator_of_mem (show (t, p.1) ∈ Ioi 0 ×ˢ Ioo 0 m from ⟨ht, hu⟩),
             indicator_of_mem (show (t, p.2) ∈ Ioi 0 ×ˢ Ioi N from ⟨ht, hv⟩),
             indicator_of_mem ht, Complex.conj_ofReal, ← Complex.ofReal_mul]
           congr 1
@@ -259,30 +260,38 @@ private theorem cross_kernel {m N c k : ℝ} (hc : 0 < c) (hk : 0 < k) (hkN : k 
         rw [div_mul_div_comm, ← sq, Real.sq_sqrt hc.le]
         field_simp
       rw [hquot, tailKernel, indicator_of_mem (show p ∈ Ioo 0 m ×ˢ Ioi N from ⟨hu, hv⟩)]
-      simp only [CauchyCornerTrace.denom, Complex.ofReal_zero, zero_sub, neg_inv, mul_inv,
-        Complex.inv_I, neg_mul, neg_neg, Complex.ofReal_inv, Complex.ofReal_add]
+      simp only [CauchyCornerTrace.denom, Complex.ofReal_zero, zero_sub, inv_neg,
+        mul_inv_rev, Complex.inv_I, mul_neg, neg_neg, Complex.ofReal_inv, Complex.ofReal_add]
+      exact mul_comm _ _
     · simp [tailKernel, feature, indicator_apply, hv]
   · simp [tailKernel, feature, indicator_apply, hu]
 
+private theorem abs_cross {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] {A B : E →L[ℂ] E} (hGram : A * star A = B * star B) :
+    CFC.abs (star A * B) = star B * B := by
+  change CFC.sqrt (star (star A * B) * (star A * B)) = star B * B
+  apply CFC.sqrt_unique _ (star_mul_self_nonneg B)
+  simp only [star_mul, star_star]
+  calc
+    _ = star B * (B * star B) * B := by simp only [mul_assoc]
+    _ = star B * (A * star A) * B := by rw [hGram]
+    _ = _ := by simp only [mul_assoc]
+
 private theorem traceNorm_cross {F G : ℝ × ℝ → ℂ}
     (hF : MemLp F 2 volPair) (hG : MemLp G 2 volPair)
-    (A := integralKernelOp vol F hF) (B := integralKernelOp vol G hG)
-    (hGram : A * star A = B * star B) :
+    (hGram : integralKernelOp vol F hF * star (integralKernelOp vol F hF) =
+      integralKernelOp vol G hG * star (integralKernelOp vol G hG)) :
+    let A := integralKernelOp vol F hF
+    let B := integralKernelOp vol G hG
     ∃ h : IsTraceClass (star A * B),
       traceNorm (star A * B) h = ∫ p, ‖G p‖ ^ 2 ∂volPair := by
-  have hA := integralKernelOp_hilbertSchmidt vol F hF
-  have hB := integralKernelOp_hilbertSchmidt vol G hG
+  intro A B
+  change A * star A = B * star B at hGram
+  have hA : IsHilbertSchmidt A := integralKernelOp_hilbertSchmidt vol F hF
+  have hB : IsHilbertSchmidt B := integralKernelOp_hilbertSchmidt vol G hG
   have hT : IsTraceClass (star A * B) :=
-    isTraceClass_mul_of_isHilbertSchmidt hA.star hB
+    isTraceClass_mul_of_isHilbertSchmidt (isHilbertSchmidt_star hA) hB
   have hS : IsTraceClass (star B * B) := isTraceClass_star_mul_self_of_isHilbertSchmidt hB
-  have habs : CFC.abs (star A * B) = star B * B := by
-    change CFC.sqrt (star (star A * B) * (star A * B)) = star B * B
-    apply CFC.sqrt_unique _ (star_mul_self_nonneg B)
-    simp only [star_mul, star_star]
-    calc
-      _ = star B * (B * star B) * B := by simp only [mul_assoc]
-      _ = star B * (A * star A) * B := by rw [hGram]
-      _ = _ := by simp only [mul_assoc]
   let Line := Lp ℂ 2 vol
   let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by simp⟩
   let : SecondCountableTopology Line := Lp.SecondCountableTopology
@@ -292,7 +301,8 @@ private theorem traceNorm_cross {F G : ℝ × ℝ → ℂ}
   have htrace := integralKernelOp_trace_star_mul vol basis G hG
   change trace (star B * B) hS = _ at htrace
   refine ⟨hT, ?_⟩
-  rw [traceNorm_eq_of_hilbertBasis hT basis, habs, ← Complex.re_tsum,
+  rw [traceNorm_eq_of_hilbertBasis hT basis, abs_cross hGram,
+    ← Complex.re_tsum (summable_trace_diagonal_of_isTraceClass hS basis),
     ← trace_eq_of_hilbertBasis_of_nonneg (star_mul_self_nonneg B) hS basis, htrace,
     Complex.ofReal_re]
 
@@ -311,7 +321,7 @@ private theorem log_chart {m N H k b : ℝ} (hm : 0 < m) (hN : 0 < N) (hH : 0 �
     have he : 2 * Real.sqrt (N + m) * Real.sqrt m = 2 * H := by
       rw [mul_assoc, mul_comm (Real.sqrt (N + m)), hprod]
     rw [he]
-    field_simp
+    field_simp [hN.ne', show H - m ≠ 0 from hkdef ▸ hk.ne']
     nlinarith only [hsq]
   rw [hb, Real.log_pow]
   push_cast
@@ -350,8 +360,10 @@ theorem cauchy_corner_tail_zero_trace_norm (m N : ℝ) (hm : 0 ≤ m) (hN : 0 < 
   let c := 2 * H
   have hc : 0 < c := by dsimp [c, k] at hk ⊢; linarith
   have hc0 : c / k = b + 1 := by
-    dsimp [c, b, k]
-    field_simp <;> ring
+    dsimp only [c, b]
+    field_simp [hk.ne']
+    dsimp [k]
+    ring
   have hcm : c / (m + k) = 2 := by
     rw [show m + k = H by dsimp [k]; ring]
     exact mul_div_cancel_right₀ 2 (show H ≠ 0 by dsimp [c] at hc; positivity)
@@ -398,23 +410,25 @@ theorem cauchy_corner_tail_zero_trace_norm (m N : ℝ) (hm : 0 ≤ m) (hN : 0 < 
   have hGram : F * star F = G * star G :=
     (middle_gram hc measurableSet_Ioo hUden hUi hF hM).symm.trans
       (middle_gram hc measurableSet_Ioi hVden hVi hG hM)
-  obtain ⟨hT, hn⟩ := traceNorm_cross hF hG F G hGram
+  obtain ⟨hT, hn⟩ := traceNorm_cross hF hG hGram
   have hscaled (K : ℝ × ℝ → ℂ) (h : MemLp K 2 volPair) :
-      integralKernelOp vol (Complex.I • K) (h.const_smul Complex.I) =
+      integralKernelOp vol (fun p => Complex.I * K p) (h.const_smul Complex.I) =
         Complex.I • integralKernelOp vol K h := by
     have hsum := kernelOp_weighted_sum (fun _ : Fin 1 => K) (fun _ => h)
-      (fun _ => Complex.I) (by simpa [Fin.sum_univ_one, Pi.smul_apply, smul_eq_mul]
-        using h.const_smul Complex.I)
-    simpa [Fin.sum_univ_one, Pi.smul_apply, smul_eq_mul] using hsum
+      (fun _ => Complex.I) (by
+        simp only [Fin.sum_univ_one]
+        exact h.const_smul Complex.I)
+    simpa only [Fin.sum_univ_one] using hsum
+  change traceNorm (star F * G) hT = _ at hn
   have hop : integralKernelOp vol (tailKernel 0 m (Ioi N)) hK = Complex.I • (star F * G) := by
     dsimp only [F, G]
-    rw [ContinuousLinearMap.star_eq_adjoint, integralKernelOp_adjoint, smul_mul_assoc, ← hscaled]
+    rw [ContinuousLinearMap.star_eq_adjoint, integralKernelOp_adjoint, ← smul_mul_assoc, ← hscaled]
     exact integralKernelOp_comp vol _ _ _ hK _ hG (.of_forall (fun p => by
       rw [cross_kernel hc hk hkn, ← integral_const_mul]
-      simp only [Pi.smul_apply, smul_eq_mul, mul_assoc]))
+      simp only [mul_assoc]))
   calc
     _ = traceNorm (Complex.I • (star F * G)) (isTraceClass_smul Complex.I hT) := by congr 1
-    _ = Real.log b / 2 := by rw [traceNorm_smul, Complex.norm_I, one_mul, hn, hEG]
+    _ = Real.log b / 2 := by rw [traceNorm_smul Complex.I hT, Complex.norm_I, one_mul, hn, hEG]
     _ = _ := log_chart hm hN hH hsq hk rfl rfl
 
 end D5.S3.Analytic.Fourier.CauchyCornerTailZero
