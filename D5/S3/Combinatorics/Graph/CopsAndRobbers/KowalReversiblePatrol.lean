@@ -626,6 +626,106 @@ private theorem triod_parameters : ExactTriodParameters 2 2 := by
     obtain ⟨v, hv, hle⟩ := he.1 u
     exact (hu v hv).trans hle
 
+/-- Each row lists sufficient subsets of reachable robber positions. The robber
+uses only the centre and the first three arms, while the cop can use all four. -/
+private def survivalMasks (c : Vertex) : List (Finset Vertex) :=
+  ![[{1, 2, 4}, {1, 2, 6}, {2, 3, 4}, {2, 5, 6}, {3, 4, 6}, {4, 5, 6}],
+    [{0, 3, 4, 5}, {0, 3, 5, 6}, {2, 3, 4}, {2, 5, 6}, {3, 4, 5, 6}],
+    [{0, 3, 4}, {0, 5, 6}],
+    [{0, 1, 2, 5}, {0, 1, 5, 6}, {1, 2, 4}, {1, 2, 5, 6}, {4, 5, 6}],
+    [{0, 1, 2}, {0, 5, 6}],
+    [{0, 1, 2, 3}, {0, 1, 3, 4}, {1, 2, 3, 4}, {1, 2, 6}, {3, 4, 6}],
+    [{0, 1, 2}, {0, 3, 4}],
+    [{1, 2, 3, 4}, {1, 2, 5, 6}, {3, 4, 5, 6}],
+    [{0, 1, 2, 3, 4}, {0, 1, 2, 5, 6}, {0, 3, 4, 5, 6}]] c
+
+private def nextSurvivors (c d : Vertex) (s : Finset Vertex) : Finset Vertex :=
+  Finset.univ.filter fun v => ∃ u ∈ s, SurvivesRound c d u v
+
+private theorem survivalMasks_initial :
+    ∀ c : Vertex, ∃ s ∈ survivalMasks c, s ⊆ Finset.univ.erase c := by decide
+
+set_option maxRecDepth 5000 in
+private theorem survivalMasks_nonempty :
+    ∀ c : Vertex, ∀ s ∈ survivalMasks c, s.Nonempty := by decide
+
+set_option maxRecDepth 5000 in
+set_option maxHeartbeats 1000000 in
+private theorem survivalMasks_closed :
+    ∀ c d : Vertex, Move c d → ∀ s ∈ survivalMasks c,
+      ∃ s' ∈ survivalMasks d, s' ⊆ nextSurvivors c d s := by decide
+
+private def FiniteEvasion (c r : ℕ → Vertex) (n : ℕ) : Prop :=
+  r 0 ≠ c 0 ∧ ∀ t < n, SurvivesRound (c t) (c (t + 1)) (r t) (r (t + 1))
+
+private theorem finite_evasion (c : ℕ → Vertex) (hc : ∀ t, Move (c t) (c (t + 1))) :
+    ∀ n, ∃ r, FiniteEvasion c r n := by
+  have hall (n : ℕ) :
+      ∃ s ∈ survivalMasks (c n), ∀ v ∈ s, ∃ r, FiniteEvasion c r n ∧ r n = v := by
+    induction n with
+    | zero =>
+      obtain ⟨s, hs, hsub⟩ := survivalMasks_initial (c 0)
+      exact ⟨s, hs, fun v hv => ⟨fun _ => v, ⟨(Finset.mem_erase.mp (hsub hv)).1,
+        fun t ht => (Nat.not_lt_zero t ht).elim⟩, rfl⟩⟩
+    | succ n ih =>
+      obtain ⟨s, hs, hr⟩ := ih
+      obtain ⟨s', hs', hsub⟩ := survivalMasks_closed _ _ (hc n) s hs
+      refine ⟨s', hs', fun v hv => ?_⟩
+      obtain ⟨u, hu, huv⟩ := (Finset.mem_filter.mp (hsub hv)).2
+      obtain ⟨r, ⟨hzero, hr⟩, heq⟩ := hr u hu
+      refine ⟨Function.update r (n + 1) v, ⟨?_, ?_⟩, by simp⟩
+      · simpa [Function.update] using hzero
+      · intro t ht
+        by_cases htn : t = n
+        · subst t
+          simpa [Function.update, heq] using huv
+        · have hlt : t < n := by omega
+          simpa [Function.update, show t ≠ n + 1 by omega,
+            htn] using hr t hlt
+  intro n
+  obtain ⟨s, hs, h⟩ := hall n
+  obtain ⟨v, hv⟩ := survivalMasks_nonempty _ _ hs
+  exact (h v hv).imp fun _ => And.left
+
+private def Extendible (c : ℕ → Vertex) (t : ℕ) (u : Vertex) : Prop :=
+  ∃ᶠ n : ℕ in atTop, ∃ r : ℕ → Vertex, r t = u ∧
+    ∀ k, t ≤ k → k < n → SurvivesRound (c k) (c (k + 1)) (r k) (r (k + 1))
+
+private theorem extendible_step {c : ℕ → Vertex} {t : ℕ} {u : Vertex}
+    (hu : Extendible c t u) :
+    ∃ v, SurvivesRound (c t) (c (t + 1)) u v ∧ Extendible c (t + 1) v := by
+  have hn : ∃ᶠ n : ℕ in atTop, ∃ v : Vertex,
+      SurvivesRound (c t) (c (t + 1)) u v ∧
+      ∃ r : ℕ → Vertex, r (t + 1) = v ∧
+        ∀ k, t + 1 ≤ k → k < n → SurvivesRound (c k) (c (k + 1)) (r k) (r (k + 1)) := by
+    apply (hu.and_eventually (eventually_gt_atTop t)).mono
+    intro n hn
+    obtain ⟨⟨r, heq, hr⟩, hlt⟩ := hn
+    exact ⟨r (t + 1), (by simpa only [heq] using hr t le_rfl hlt), r, rfl,
+      fun k hk => hr k (Nat.le_of_succ_le hk)⟩
+  obtain ⟨v, hv⟩ := frequently_exists.mp hn
+  exact ⟨v, (hv.mono fun _ h => h.1).exists.choose_spec, hv.mono fun _ h => h.2⟩
+
+private theorem infinite_evasion (c : ℕ → Vertex) (hc : ∀ t, Move (c t) (c (t + 1))) :
+    ∃ r : ℕ → Vertex, r 0 ≠ c 0 ∧
+      ∀ t, SurvivesRound (c t) (c (t + 1)) (r t) (r (t + 1)) := by
+  have hn : ∃ᶠ n : ℕ in atTop, ∃ u : Vertex, u ≠ c 0 ∧
+      ∃ r, FiniteEvasion c r n ∧ r 0 = u :=
+    Frequently.of_forall fun n => by
+      obtain ⟨r, hr⟩ := finite_evasion c hc n
+      exact ⟨r 0, hr.1, r, hr, rfl⟩
+  obtain ⟨u, hu⟩ := frequently_exists.mp hn
+  have hne : u ≠ c 0 := (hu.mono fun _ h => h.1).exists.choose_spec
+  have hstart : Extendible c 0 u := hu.mono fun _ ⟨_, r, hr, heq⟩ =>
+    ⟨r, heq, fun k _ hk => hr.2 k hk⟩
+  let next (t : ℕ) (v : {v // Extendible c t v}) :=
+    Classical.choose (extendible_step v.property)
+  have hnext (t : ℕ) (v : {v // Extendible c t v}) :=
+    Classical.choose_spec (extendible_step v.property)
+  let r : (t : ℕ) → {v // Extendible c t v} :=
+    Nat.rec ⟨u, hstart⟩ fun t v => ⟨next t v, (hnext t v).2⟩
+  exact ⟨fun t => (r t).val, hne, fun t => (hnext t (r t)).1⟩
+
 /-- The nine-vertex witness has both triod parameters equal to two. Its legal fixed
 patrol captures at radius zero almost surely, with geometric survival bounds. -/
 theorem result :
