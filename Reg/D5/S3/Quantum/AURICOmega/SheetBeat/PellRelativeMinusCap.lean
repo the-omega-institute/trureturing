@@ -67,14 +67,18 @@ private theorem actualDepends : ObservationalDependence signature actual := by
 def source : Registration arena (type_of% @frameDephase_normalizedSquare_relativeMinusCap) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@frameDephase_normalizedSquare_relativeMinusCap, withoutPinch, withoutPinchFails⟩
+  variation := ⟨@frameDephase_normalizedSquare_relativeMinusCap, withoutPinch,
+    withoutPinchFails⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual
     withoutPinch withoutPinchFails
   dependence := actualDepends
 
 def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@frameDephase_normalizedSquare_relativeMinusCap) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.SheetBeat.PellRelativeMinusCap.frameDephase_normalizedSquare_relativeMinusCap.__information_unit
+  unitName := .str
+    (.str `D5.S3.Quantum.AURICOmega.SheetBeat.PellRelativeMinusCap
+      "frameDephase_normalizedSquare_relativeMinusCap")
+    "__information_unit"
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellRelativeMinusCap.source
   realizationSource := none
   generated := false
@@ -85,8 +89,8 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ q p => normalizedSquare (frameDephase q.2 q.1 p.payload))
-    (fun e => nomatch e))
+  readout := some (realize signature
+    (fun _ q p => normalizedSquare (frameDephase q.2 q.1 p.payload)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
