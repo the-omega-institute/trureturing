@@ -8,6 +8,9 @@
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.DiamondLocalMarkTransfer
 
 /-- The signed-rotation reference corner involution on the actual 24 flags. -/
@@ -156,4 +159,124 @@ theorem through_series (p : Mode) (l : List (Mode × Bool)) :
 #print axioms literal_pairing_table
 #print axioms literal_local_transfer_inventories
 #print axioms fair_connector_parity
+
+/-- A single local mean is computed from the raw mark word, not supplied by the
+weighted model. Dividing by twice the mask count includes the connector bit. -/
+def weightedCount : Nat → List Nat → Nat
+  | _,[] => 0
+  | i,h::t => i*h + weightedCount (i+1) t
+
+def wordMean (l : List Nat) : ℚ :=
+  let h := hist l
+  (weightedCount 0 h : ℚ) / (h.sum : ℚ)
+
+def meanT := wordMean (throughMasks.flatMap (fun m => List.replicate 2 (1+bad m dead)))
+def meanP := wordMean (throughMasks.flatMap (fun m => List.replicate 2 (markAllButOne m)))
+def meanO := wordMean (throughMasks.flatMap (fun m => List.replicate 2 (markOther m)))
+def meanB := wordMean (deadMasks.flatMap (fun m => List.replicate 2 (1+bad m dead)))
+def meanC := wordMean (deadMasks.flatMap (fun m => [1+bad m through0,1+bad m through1]))
+
+theorem literal_mark_word_means :
+    meanT=63/23 ∧ meanP=20/23 ∧ meanO=45/23 ∧ meanB=1 ∧ meanC=43/18 := by
+  obtain ⟨hT,hP,hO,hB,hC⟩ := literal_local_transfer_inventories
+  unfold meanT meanP meanO meanB meanC wordMean
+  rw [hT,hP,hO,hB,hC]
+  norm_num [weightedCount, List.sum_cons, List.sum_nil]
+
+def throughProb : ℚ := 23/32
+def capProb : ℚ := 9/32
+def independentMean : ℚ := throughProb*meanT + capProb*meanB
+
+/-- First moment of the position-marked three-regime transfer law for k+1
+blocks. The all-through term replaces one T marginal by the fair P/O mixture;
+the single-cap term changes a marginal only when that cap is observed. -/
+def transferFirstMoment (k : Nat) : ℚ :=
+  independentMean +
+    throughProb^k * (throughProb * ((meanP+meanO)/2 - meanT) + capProb*(meanC-meanB))
+
+/-- Mixed moment at distinct positions in the same transfer law (k+1 blocks,
+k ≥ 1). A lone cap at either observed site modifies one factor; at other sites
+it modifies neither. Conditional on no caps, the two sites share the same
+even/odd topology choice, so the replacement is a mean of squares. -/
+def transferPairMoment (k : Nat) : ℚ :=
+  independentMean^2 +
+    throughProb^k * (throughProb * ((meanP^2+meanO^2)/2 - meanT^2) +
+      2*capProb*(meanC-meanB)*meanT)
+
+theorem transfer_first_moment_formula (k : Nat) :
+    transferFirstMoment k = 9/4 - (9/16)*throughProb^k := by
+  obtain ⟨hT,hP,hO,hB,hC⟩ := literal_mark_word_means
+  unfold transferFirstMoment independentMean
+  rw [hT,hP,hO,hB,hC]
+  unfold capProb
+  generalize throughProb^k = t
+  unfold throughProb
+  ring
+
+/-- The exact pair covariance predicted by the three-regime law. The scope is
+the position-marked transfer law, not an arbitrary weighted cap model. -/
+theorem transfer_pair_covariance_formula (k : Nat) :
+    transferPairMoment k - transferFirstMoment k ^ 2 =
+      throughProb^k * (1363/1472 - (81/256)*throughProb^k) := by
+  rw [transfer_first_moment_formula]
+  obtain ⟨hT,hP,hO,hB,hC⟩ := literal_mark_word_means
+  unfold transferPairMoment independentMean
+  rw [hT,hP,hO,hB,hC]
+  unfold capProb
+  generalize throughProb^k = t
+  unfold throughProb
+  ring
+
+theorem transfer_pair_covariance_positive (k : Nat) :
+    0 < transferPairMoment k - transferFirstMoment k ^ 2 := by
+  rw [transfer_pair_covariance_formula]
+  have hp : 0 < throughProb := by norm_num [throughProb]
+  have hlo : 0 < throughProb ^ k := pow_pos hp _
+  have hhi : throughProb ^ k ≤ 1 :=
+    pow_le_one₀ hp.le (by norm_num [throughProb])
+  apply mul_pos hlo
+  linarith
+
+
+/-- The omitted seam pairs the left and right ports of a chain. Starting from
+each boundary flag, the compressed closed face step follows the seam then the
+first-return matching. -/
+def seamReturn (q : Mode) (b : Bool) (x : Nat) : Nat :=
+  let close := if b then through1 else through0
+  q.flags[close[x]!]!
+
+def seamReach (q : Mode) (b : Bool) (target : Nat) : Nat → Nat → Bool
+  | 0, _ => false
+  | n+1, x => (x == target) || seamReach q b target n (seamReturn q b x)
+
+/-- When the right port 2 is turned, its orbit is represented by the left
+port paired to it across the seam. -/
+def seamMarked (q : Mode) (b : Bool) : Bool :=
+  !(seamReach q b 3 4 2) && seamReach q b 3 4 (if b then 1 else 0)
+
+theorem seam_marked_iff_chain_caps (q : Mode) (b : Bool) :
+    seamMarked q b = !throughMode q := by
+  cases q with
+  | cap => cases b <;> decide
+  | through q => cases q <;> cases b <;> decide
+
+/-- Exterior parity accumulates by xor while every block is through. This
+holds for any nonempty chain and does not enumerate its sign words. -/
+def accumulatedTransport (p : Bool) : List (Bool × Bool) → Bool
+  | [] => p
+  | (q,b)::rs => accumulatedTransport (xor (xor p b) q) rs
+
+theorem chain_all_through_xor (p : Bool) (l : List (Bool × Bool)) :
+    series (.through p) (l.map (fun x => (.through x.1,x.2))) =
+      .through (accumulatedTransport p l) := by
+  induction l generalizing p with
+  | nil => rfl
+  | cons z rs ih => exact ih (xor (xor p z.2) z.1)
+
+#print axioms seam_marked_iff_chain_caps
+#print axioms chain_all_through_xor
+
+#print axioms literal_mark_word_means
+#print axioms transfer_pair_covariance_formula
+#print axioms transfer_pair_covariance_positive
 end D5.S3.Combinatorics.FacialRandomEmbeddings.DiamondLocalMarkTransfer
