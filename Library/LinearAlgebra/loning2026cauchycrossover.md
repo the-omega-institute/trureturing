@@ -21,4 +21,4 @@ of two minus twice the phase integral of the alias mass clipped at one.
 
 ## Verified locator
 
-- [Written Appendix H proof, “Bloch Coefficients and Trace-Norm Finite Sections” and “Uniform Reference Bounds and the Cell Limits”](https://github.com/the-omega-institute/trureturing-books/issues/9998#issuecomment-7633126011)
+- [Written Appendix H proof, “Exact alias coefficients and trace-norm finite sections” and “Uniform physical reference bounds and the local cell endpoints”](https://github.com/the-omega-institute/trureturing-books/issues/9998#issuecomment-7633126011)

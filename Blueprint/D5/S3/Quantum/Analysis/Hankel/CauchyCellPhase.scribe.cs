@@ -35,7 +35,7 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("cauchy-circle-field-integrable"),
                 DeclarationHandle.Create(Owner + ".equalCellCircleField_integrable"),
-                H("The circle field is Bochner integrable"),
+                H("The circle field is Bochner integrable for positive cell widths"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(BookProof),
                 Blocks(Paragraph(Text("The sum of the norms of the rank-one terms is the alias mass. " +
@@ -45,9 +45,9 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("cauchy-cell-phase-profile-positive"),
                 DeclarationHandle.Create(Owner + ".profile_pos"),
-                H("The trace-norm phase mean is positive"),
+                H("The trace-norm phase mean is positive for positive cell widths"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(BookProof),
+                AssessedProvenance.FromLiterature(BookProof),
                 Blocks(Paragraph(Text("The signed field is nonzero at every phase, including the " +
                         "equal-trace phase. The integrable norm has positive integral on the " +
                         "probability circle."))),
@@ -55,9 +55,9 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("cauchy-cell-phase-profile-upper"),
                 DeclarationHandle.Create(Owner + ".profile_lt_two"),
-                H("The trace-norm phase mean is below two"),
+                H("The trace-norm phase mean is below two for positive cell widths"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(BookProof),
+                AssessedProvenance.FromLiterature(BookProof),
                 Blocks(Paragraph(Text("The geometric alias mass has mean one. The continuous " +
                         "reference also has mass one. A positive alias at each phase overlaps " +
                         "the reference mixture at nearby frequencies. This gives a strict bound " +
@@ -66,9 +66,9 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("cauchy-cell-phase-profile-small-width"),
                 DeclarationHandle.Create(Owner + ".profile_tendsto_two"),
-                H("The phase mean tends to two at zero width"),
+                H("The phase mean tends to two as the cell width decreases to zero"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(BookProof),
+                AssessedProvenance.FromLiterature(BookProof),
                 Blocks(Paragraph(Text("The absolute trace gives a lower bound of two minus twice " +
                         "the phase mean of the alias mass clipped at one. The clipped mass " +
                         "is bounded by one and tends to zero at every positive phase, so the " +
