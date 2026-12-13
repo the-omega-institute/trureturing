@@ -157,3 +157,4 @@ The radius is 6 (4H)^(1/q) min(1,N/m)^(1/q) for q>0 and 1≤m≤N². The operato
 - Truth anchor: `D5/S3/Quantum/Schatten/ReverseEntropy.singularValue_nonneg`
 - Truth anchor: `D5/S3/Quantum/Schatten/ReverseEntropy.singularValue_zero_index`
 - Dependency: [D5/S3/HilbertOperators/Approximation/FiniteSpectralTruncation](../../HilbertOperators/Approximation/FiniteSpectralTruncation.md)
+- Dependency: [D5/S3/Quantum/Entanglement/EntanglementBreaking/BallNet](../Entanglement/EntanglementBreaking/BallNet.md)
