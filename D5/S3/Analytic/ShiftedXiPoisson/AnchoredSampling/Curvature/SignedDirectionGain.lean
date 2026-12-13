@@ -361,10 +361,10 @@ open private rationalDomain isOpen_rationalDomain normalizeCost_slice_smoothOn f
 open private meanDiagonal gapDiagonal diagonals_at_zero_gap from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
-private noncomputable def meanDirection : ℝ × ℝ := (Real.sqrt 2/2,Real.sqrt 2/2)
-private noncomputable def gapDirection : ℝ × ℝ := (-(Real.sqrt 2/2),Real.sqrt 2/2)
+noncomputable def meanDirection : ℝ × ℝ := (Real.sqrt 2/2,Real.sqrt 2/2)
+noncomputable def gapDirection : ℝ × ℝ := (-(Real.sqrt 2/2),Real.sqrt 2/2)
 
-private theorem half_sqrt_two_sq : (Real.sqrt 2/2)^2 = (1:ℝ)/2 := by
+theorem half_sqrt_two_sq : (Real.sqrt 2/2)^2 = (1:ℝ)/2 := by
   rw [div_pow, Real.sq_sqrt (by norm_num)]
   norm_num
 
@@ -372,11 +372,11 @@ private theorem mean_direction_unit : euclideanSquare meanDirection = 1 := by
   simp [euclideanSquare,meanDirection,half_sqrt_two_sq]
   norm_num
 
-private theorem gap_direction_unit : euclideanSquare gapDirection = 1 := by
+theorem gap_direction_unit : euclideanSquare gapDirection = 1 := by
   simp [euclideanSquare,gapDirection,half_sqrt_two_sq]
   norm_num
 
-private theorem recovery_basis_quadratic {c w : ℝ} (hc : c ∈ Icc 0 1)
+theorem recovery_basis_quadratic {c w : ℝ} (hc : c ∈ Icc 0 1)
     {x : ℝ × ℝ} (hx : x ∈ depthTriangle 1) (a b : ℝ) :
     let f := normalizeCost 1 0 w c
     let H := lineHessian f x

@@ -23,9 +23,10 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit FixedCapWeakGap FiniteScaleGapComparison
 open AllPathWeakGap ProfileHalfGap FiniteScaleWeightedComparison FiniteScaleWeakGapInfimum
 open FiniteScaleWeakGapLocalization
-open private coordinateMixed anchor_mixed radial_numerator_slope exact_directional_minimum
-  recovery_basis_quadratic meanDirection gapDirection half_sqrt_two_sq mean_direction_unit
-  gap_direction_unit positive_collision_separation from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+  (recovery_basis_quadratic meanDirection gapDirection half_sqrt_two_sq gap_direction_unit)
+open private coordinateMixed anchor_mixed radial_numerator_slope exact_directional_minimum mean_direction_unit
+  positive_collision_separation from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 open private mixedCoefficient from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
@@ -471,7 +472,7 @@ private theorem ratios_of_localization {x : ℝ → ℝ × ℝ} {delta : ℝ →
       field_simp [ht.ne', hz.ne']] at hh
     exact hh
 
-private theorem near_minimizer_ratios {rho z P C eta : ℝ}
+theorem near_minimizer_ratios {rho z P C eta : ℝ}
     {p : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}
     (hz : 0 < z) (hEta : 0 < eta)
     (hFeas : ∀ᶠ t in 𝓝[>] (0 : ℝ), p t ∈ cappedUnitDirections)
@@ -547,7 +548,7 @@ private theorem restricted_trial_bound {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
   rw [← hH] at hUpper
   exact ⟨hx, by nlinarith only [hUpper, hInfLower]⟩
 
-private theorem directional_approximation {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
+theorem directional_approximation {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator rho = 0) :
     let H (t : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 (t ^ 5) rho) p.1 p.2

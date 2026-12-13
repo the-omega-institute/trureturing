@@ -50,7 +50,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLi
 
 noncomputable def halfGap (z : ℝ × ℝ) := (z.2-z.1)/2
 
-private noncomputable def regularizedHessian
+noncomputable def regularizedHessian
     (R : (ℝ × ℝ) → ℝ) (z d : ℝ × ℝ) : ℝ :=
   (halfGap z)^2/2 * (iteratedFDeriv ℝ 2 R z (fun _ => d)) -
     halfGap z * halfGap d * (fderiv ℝ R z d) + (halfGap d)^2 * R z
@@ -68,7 +68,7 @@ private theorem regularizedHessian_continuous {R : (ℝ × ℝ) → ℝ} {z d : 
   unfold regularizedHessian halfGap
   fun_prop
 
-private theorem gap_hessian_has_regularization {R : (ℝ × ℝ) → ℝ}
+theorem gap_hessian_has_regularization {R : (ℝ × ℝ) → ℝ}
     {domain : Set (ℝ × ℝ)} (hOpen : IsOpen domain) (hR : ContDiffOn ℝ 2 R domain)
     {z d : ℝ × ℝ} (hz : z ∈ domain) (hg : halfGap z ≠ 0) :
     (halfGap z)^3*lineHessian (fun p => R p / (p.2-p.1)) z d =
@@ -111,21 +111,21 @@ open private tendsto_readout_of_compact_level
 private noncomputable def innerResidue (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   ((1-c*z.2)^2+3)/(z.1^2*(2-c*z.1)*(2-c*z.1-c*z.2))
 
-private noncomputable def outerResidue (c : ℝ) (z : ℝ × ℝ) : ℝ :=
+noncomputable def outerResidue (c : ℝ) (z : ℝ × ℝ) : ℝ :=
   ((1-c*z.1)^2+3)/(z.2^2*(2-c*z.2)*(2-c*z.1-c*z.2))
 
 private theorem inner_split (c : ℝ) (z : ℝ × ℝ) :
     normalizeCost 0 1 0 c z = innerResidue c z / (z.2-z.1) := by
   simp [normalizeCost, innerResidue, div_div, mul_left_comm, mul_comm, mul_assoc]
 
-private theorem outer_split (c : ℝ) (z : ℝ × ℝ) :
+theorem outer_split (c : ℝ) (z : ℝ × ℝ) :
     normalizeCost 0 0 1 c z = outerResidue c z / (z.2-z.1) := by
   simp [normalizeCost, outerResidue, div_div, mul_left_comm, mul_comm, mul_assoc]
 
-private def gapDomain (c : ℝ) : Set (ℝ × ℝ) := { z |
+def gapDomain (c : ℝ) : Set (ℝ × ℝ) := { z |
   0 < z.1 ∧ 0 < z.2 ∧ 0 < 2-c*z.1 ∧ 0 < 2-c*z.2 ∧ 0 < 2-c*z.1-c*z.2 }
 
-private theorem gap_domain_open (c : ℝ) : IsOpen (gapDomain c) := by
+theorem gap_domain_open (c : ℝ) : IsOpen (gapDomain c) := by
   change IsOpen (({z : ℝ × ℝ | 0 < z.1}) ∩ (({z | 0 < z.2}) ∩
     (({z | 0 < 2-c*z.1}) ∩ (({z | 0 < 2-c*z.2}) ∩ ({z | 0 < 2-c*z.1-c*z.2})))))
   exact (isOpen_lt continuous_const continuous_fst).inter
@@ -133,7 +133,7 @@ private theorem gap_domain_open (c : ℝ) : IsOpen (gapDomain c) := by
       ((isOpen_lt continuous_const (by fun_prop)).inter
         ((isOpen_lt continuous_const (by fun_prop)).inter (isOpen_lt continuous_const (by fun_prop)))))
 
-private theorem residues_smooth (c : ℝ) :
+theorem residues_smooth (c : ℝ) :
     ContDiffOn ℝ 2 (innerResidue c) (gapDomain c) ∧ ContDiffOn ℝ 2 (outerResidue c) (gapDomain c) := by
   constructor <;> intro z hz <;> apply ContDiffAt.contDiffWithinAt
   · obtain ⟨hU,hV,hCU,hCV,hS⟩ := hz
@@ -143,7 +143,7 @@ private theorem residues_smooth (c : ℝ) :
     unfold outerResidue
     fun_prop (disch := positivity)
 
-private theorem capped_mem_gap_domain {z : ℝ × ℝ} {c : ℝ} (hc : c ∈ Ioo 0 1)
+theorem capped_mem_gap_domain {z : ℝ × ℝ} {c : ℝ} (hc : c ∈ Ioo 0 1)
     (hu : 0 < z.1) (huv : z.1 ≤ z.2) (hv : z.2 ≤ 1) :
     z ∈ gapDomain c := by
   have hcu := mul_le_of_le_one_right hc.1.le (huv.trans hv)
@@ -153,7 +153,7 @@ private theorem capped_mem_gap_domain {z : ℝ × ℝ} {c : ℝ} (hc : c ∈ Ioo
 noncomputable def leadingGap (c m : ℝ) : ℝ :=
   ((c*m)^2-2*c*m+4)/(4*m^2*(2-c*m)*(1-c*m))
 
-private theorem residues_at_collision {c m : ℝ} (hm : 0 < m) (hx : c*m < 1) :
+theorem residues_at_collision {c m : ℝ} (hm : 0 < m) (hx : c*m < 1) :
     innerResidue c (m,m)/2 = leadingGap c m ∧ outerResidue c (m,m)/2 = leadingGap c m := by
   have hX : 2-c*m ≠ 0 := by linarith
   have hY : 2-c*m-c*m ≠ 0 := by linarith

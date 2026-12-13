@@ -18,7 +18,9 @@ open private anchorCompactDirections anchorCompactDirections_compact from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit
 open private tendsto_readout_of_compact_level from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedJointCurvatureLimit
-open private singular_line innerResidue outerResidue inner_split outer_split gapDomain residues_at_collision halfGap_sq_of_anti from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (outerResidue outer_split gapDomain residues_at_collision)
+open private singular_line innerResidue inner_split halfGap_sq_of_anti from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Gap
 
 private noncomputable def capRegularizedHessian

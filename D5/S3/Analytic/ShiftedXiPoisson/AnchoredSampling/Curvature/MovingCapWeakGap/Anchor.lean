@@ -15,7 +15,9 @@ open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit
 
-open private critical_radial_decomposition critical_radial_quadratic_coefficient P U from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (critical_radial_decomposition critical_radial_quadratic_coefficient U)
+open private P from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
 theorem cap_radial_coefficient_limit {rho : ℝ} (hr : rho ∈ Ioo 0 1) (hroot : anchorRadialNumerator rho = 0) :
@@ -92,8 +94,9 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit
 open private meanEntry gapEntry from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private meanDiagonal gapDiagonal gapCoefficient mixedCoefficient D
-  diagonals_at_zero_gap mixed_coefficient_at_root gap_coefficient_at_zero
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (gapCoefficient gap_coefficient_at_zero)
+open private meanDiagonal gapDiagonal mixedCoefficient D diagonals_at_zero_gap mixed_coefficient_at_root
   anchor_hessian_lower_by_schur from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
