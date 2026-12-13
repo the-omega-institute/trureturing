@@ -12,7 +12,10 @@ import D5.S3.Combinatorics.Graph.MarkedConnected.Conjecture51
 import D5.S3.Combinatorics.Graph.UnicyclicMinimization.GluingCounts
 import D5.S3.Combinatorics.Graph.UnicyclicMinimization.CycleCount
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Basic.Finite.Sum
+import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -2333,6 +2336,120 @@ private noncomputable def joinAt {A B : Type*} (a : A) (b : B) :
   · rintro (x | ⟨y, hy⟩)
     · exact Or.inl ⟨x, rfl⟩
     · exact Or.inr ⟨y, by simp [f, hy]⟩
+
+private theorem flower_mem_not_cut {V : Type*} {G : SimpleGraph V}
+    (D : BlockIncidence G) {r v : V} (hr : InTwoBags D.bag r)
+    (hv : v ∈ D.flower r) (hne : v ≠ r) : ¬ InTwoBags D.bag v := by
+  obtain ⟨i, hi, hvi⟩ := (Set.mem_insert_iff.mp hv).resolve_left hne
+  exact fun hc => hi.2 ⟨r, v, hne.symm, hi.1, hvi, hr, hc⟩
+
+private theorem core_flowers {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {r s : V} (hr : InTwoBags D.bag r)
+    (hs : InTwoBags D.bag s) (hrs : r ≠ s) :
+    (∀ v, InTwoBags D.bag v → ∃ i, v ∈ D.bag i ∧ D.IsInnerBlock i) ∧
+      ∃ z, z ≠ r ∧ InTwoBags D.bag z ∧ ∃ i, D.IsLeafAt z i := by
+  classical
+  let : Finite D.Index := D.finiteIndex
+  let T := (incidenceGraph D.bag).induce D.coreNodes
+  let := Fintype.ofFinite D.coreNodes
+  let : DecidableRel T.Adj := Classical.decRel _
+  let : Finite T.edgeSet := Subtype.finite
+  let vNode (v : V) (hv : InTwoBags D.bag v) : D.coreNodes := ⟨Sum.inl v, hv⟩
+  let iNode (i : D.Index) (hi : D.IsInnerBlock i) : D.coreNodes := ⟨Sum.inr i, hi⟩
+  have htree : T.IsTree := D.core_isTree hr
+  let : Nontrivial D.coreNodes :=
+    ⟨⟨vNode r hr, vNode s hs, fun e => hrs (Sum.inl.inj (congrArg Subtype.val e))⟩⟩
+  refine ⟨fun v hv => ?_, ?_⟩
+  · obtain ⟨⟨w | i, hi⟩, ha⟩ := htree.connected.preconnected.exists_adj_of_nontrivial (vNode v hv)
+    · exact ha.elim
+    · exact ⟨i, ha, hi⟩
+  · have leaf (x : D.coreNodes) (hx : T.degree x = 1) :
+        ∃ z, x.val = Sum.inl z ∧ InTwoBags D.bag z ∧ ∃ i, D.IsLeafAt z i := by
+      obtain ⟨y, hxy, huniq⟩ := (degree_eq_one_iff_existsUnique_adj (G := T) (v := x)).mp hx
+      rcases x with ⟨z | i, hz⟩
+      · refine ⟨z, rfl, hz, ?_⟩
+        obtain ⟨j, k, hjk, hzj, hzk⟩ := hz
+        by_cases hj : D.IsInnerBlock j
+        · have hk : ¬ D.IsInnerBlock k := by
+            intro hk
+            exact hjk (Sum.inr.inj (congrArg Subtype.val
+              ((huniq (iNode j hj) hzj).trans (huniq (iNode k hk) hzk).symm)))
+          exact ⟨k, hzk, hk⟩
+        · exact ⟨j, hzj, hj⟩
+      · obtain ⟨v, w, hvw, hvi, hwi, hv, hw⟩ := hz
+        exact False.elim (hvw (Sum.inl.inj (congrArg Subtype.val
+          ((huniq (vNode v hv) hvi).trans (huniq (vNode w hw) hwi).symm))))
+    obtain ⟨x, y, hxy, hx, hy⟩ := htree.exists_ne_and_degree_eq_one
+    obtain ⟨v, hv, hvc, hvf⟩ := leaf x hx
+    obtain ⟨w, hw, hwc, hwf⟩ := leaf y hy
+    by_cases hvr : v = r
+    · exact ⟨w, fun hwr => hxy (Subtype.ext (hv.trans
+        ((congrArg Sum.inl (hvr.trans hwr.symm)).trans hw.symm))), hwc, hwf⟩
+    · exact ⟨v, hvr, hvc, hvf⟩
+
+/-- The actual retained graph contains every cut vertex and a noncut vertex in
+a flower at a different core leaf. Its rooted count is at least its order. -/
+private theorem retained_rooted_ge_cutCount_add_one {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) {r : V}
+    (hr : InTwoBags D.bag r) (hc : 2 ≤ cutCount G) :
+    cutCount G + 1 ≤ rootedCount (G.induce (D.flowerOutside r)) ⟨r, Set.mem_insert _ _⟩ := by
+  classical
+  let C := {v : V // Score.IsCut G v}
+  let rC : C := ⟨r, (D.cut_iff r).mpr hr⟩
+  let : Nontrivial C := Finite.one_lt_card_iff_nontrivial.mp (show 1 < Nat.card C from hc)
+  obtain ⟨s, hs⟩ := exists_ne rC
+  have hsr : r ≠ s.val := fun e => hs (Subtype.ext e.symm)
+  obtain ⟨hinner, z, hzr, hz, hzf⟩ := core_flowers D hr ((D.cut_iff _).mp s.property) hsr
+  let zSep := D.flowerSeparation hG hz (hinner z hz) hzf
+  let : Nontrivial (D.flower z) := zSep.flower_nontrivial
+  obtain ⟨a, ha⟩ := exists_ne (⟨z, Set.mem_insert _ _⟩ : D.flower z)
+  have haz : a.val ≠ z := fun e => ha (Subtype.ext e)
+  have hanc := flower_mem_not_cut D hz a.property haz
+  have har : a.val ≠ r := fun e => hanc (e.symm ▸ hr)
+  have houtside : a.val ∈ D.flowerOutside r := by
+    apply Set.mem_insert_of_mem
+    intro haf
+    obtain ⟨i, hi, hai⟩ := (Set.mem_insert_iff.mp haf).resolve_left har
+    obtain ⟨j, hj, haj⟩ := (Set.mem_insert_iff.mp a.property).resolve_left haz
+    have hij : i = j := by
+      by_contra h
+      exact hanc ⟨i, j, h, hai, haj⟩
+    exact hi.2 ⟨r, z, hzr.symm, hi.1, hij ▸ hj.1, hr, hz⟩
+  let A := D.flowerOutside r
+  let f : Option C → A
+    | none => ⟨a.val, houtside⟩
+    | some v => ⟨v.val, by
+        by_cases e : v.val = r
+        · exact e.symm ▸ Set.mem_insert _ _
+        · exact Set.mem_insert_of_mem _ (fun hv =>
+            flower_mem_not_cut D hr hv e ((D.cut_iff _).mp v.property))⟩
+  have hf : Function.Injective f := by
+    intro x y he
+    cases x with
+    | none =>
+      cases y with
+      | none => rfl
+      | some y => exact (hanc ((congrArg Subtype.val he).symm ▸ (D.cut_iff _).mp y.property)).elim
+    | some x =>
+      cases y with
+      | none => exact (hanc ((congrArg Subtype.val he) ▸ (D.cut_iff _).mp x.property)).elim
+      | some y => exact congrArg some (Subtype.ext (congrArg (fun a : A => a.val) he))
+  have hcard := Nat.card_le_card_of_injective f hf
+  rw [Finite.card_option] at hcard
+  have hA : (G.induce A).Connected := by
+    by_cases hleaf : ∃ i, D.IsLeafAt r i
+    · exact (D.flowerSeparation hG hr (hinner r hr) hleaf).outside_connected
+    · have he : A = Set.univ := by
+        ext v
+        refine ⟨fun _ => Set.mem_univ _, fun _ => ?_⟩
+        by_cases hvr : v = r
+        · exact hvr.symm ▸ Set.mem_insert _ _
+        · exact Set.mem_insert_of_mem _ (fun hv => by
+            obtain ⟨i, hi, _⟩ := (Set.mem_insert_iff.mp hv).resolve_left hvr
+            exact hleaf ⟨i, hi⟩)
+      rw [he]
+      exact G.induceUnivIso.connected_iff.mpr hG
+  exact hcard.trans (rootedCount_ge_card hA _)
 
 /-- Substituting the normalized gadget in the actual graph preserves order
 and cut count and weakly decreases the number of connected sets. -/
