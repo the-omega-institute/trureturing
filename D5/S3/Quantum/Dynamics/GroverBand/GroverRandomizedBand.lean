@@ -195,35 +195,35 @@ private theorem sum_chebyshev_repr {P : ℝ[X]} {s : Finset ℕ}
     Finsupp.linearCombination_onFinset]
   simp only [chebyshevBasis_apply]
 
-private theorem repr_even_eq_zero {P : ℝ[X]} (hn : HasNonnegativeCoefficients P)
-    (hodd : P.eval (-1) = -P.eval 1) {i : ℕ} (hi : Even i) :
+private theorem repr_even_eq_zero_of_odd {P : ℝ[X]} {i : ℕ}
+    (hodd : ∀ x, P.eval (-x) = -P.eval x) (hi : Even i) :
     chebyshevBasis.repr P i = 0 := by
-  by_cases hdeg : P.natDegree < i
-  · exact repr_zero_of_natDegree_lt hdeg
-  let s := Finset.range (P.natDegree + 1)
-  have hm : i ∈ s := Finset.mem_range_succ_iff.mpr (le_of_not_gt hdeg)
-  have hs := sum_chebyshev_repr (P := P) (s := s) fun j hj =>
+  let E := C (-1 : ℝ) * X
+  have hreflect : P.comp E = -P := by
+    apply Polynomial.funext
+    intro x
+    simpa [E, eval_comp] using hodd x
+  let s := range (P.natDegree + 1)
+  have hsum := sum_chebyshev_repr (P := P) (s := s) fun j hj =>
     repr_zero_of_natDegree_lt (by simpa [s, Nat.lt_succ_iff] using hj)
-  have hsum : ∑ j ∈ s, chebyshevBasis.repr P j * (1 + (-1 : ℝ) ^ j) = 0 := by
-    have hp : P.eval 1 + P.eval (-1) = 0 := by linarith
-    rw [← hs] at hp
-    simp only [eval_finsetSum, eval_smul, T_eval_neg, T_eval_one,
-      Int.cast_negOnePow_natCast, smul_eq_mul, mul_one, ← Finset.sum_add_distrib] at hp
-    rw [← hp]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  have terms : ∀ j ∈ s, 0 ≤ chebyshevBasis.repr P j * (1 + (-1 : ℝ) ^ j) := by
-    intro j _
-    refine mul_nonneg (hn j) ?_
-    rcases Nat.even_or_odd j with he | ho
-    · rw [he.neg_one_pow]
-      norm_num
-    · rw [ho.neg_one_pow]
-      norm_num
-  have hterm := (Finset.sum_eq_zero_iff_of_nonneg terms).mp hsum i hm
-  rw [hi.neg_one_pow] at hterm
-  linarith
+  have hT (j : ℕ) : (T ℝ (j : ℤ)).comp E = (-1 : ℝ) ^ j • T ℝ (j : ℤ) := by
+    apply Polynomial.funext
+    intro x
+    simp only [E, eval_comp, eval_mul, eval_C, eval_X, neg_one_mul, T_eval_neg,
+      Int.cast_negOnePow_natCast, eval_smul, smul_eq_mul]
+  have he : P.comp E = ∑ j ∈ s, (chebyshevBasis.repr P j * (-1 : ℝ) ^ j) • T ℝ (j : ℤ) := by
+    conv_lhs => rw [← hsum]
+    rw [Polynomial.sum_comp]
+    simp_rw [smul_comp, hT, smul_smul]
+  have hc := congrArg (fun p => chebyshevBasis.repr p i) (hreflect.symm.trans he)
+  simp only [map_neg, Finsupp.neg_apply, map_sum, Finsupp.finsetSum_apply, map_smul,
+    Finsupp.smul_apply, ← chebyshevBasis_apply, Module.Basis.repr_self, Finsupp.single_apply,
+    smul_eq_mul] at hc
+  by_cases hs : i ∈ s
+  · rw [sum_eq_single_of_mem i hs (fun j _ hj => by simp [hj]), ite_eq_left rfl,
+      hi.neg_one_pow, mul_one, mul_one] at hc
+    linarith
+  · exact repr_zero_of_natDegree_lt (by simpa [s, Nat.lt_succ_iff] using hs)
 
 private def oddIndex {N : ℕ} (i : Fin (N + 1)) : ℕ := 2 * i.val + 1
 
@@ -248,14 +248,16 @@ private theorem lotteryPolynomial_repr {N : ℕ} (w : Fin (N + 1) → ℝ) (i : 
     simp [(oddIndex_injective N).ne hj]
   · simp
 
-private theorem lotteryPolynomial_injective (N : ℕ) :
+/-- The odd Chebyshev coefficients identify a lottery. -/
+theorem lotteryPolynomial_injective (N : ℕ) :
     Function.Injective (@lotteryPolynomial N) := by
   intro w u h
   funext i
   simpa only [lotteryPolynomial_repr] using
     congrArg (fun P => chebyshevBasis.repr P (oddIndex i)) h
 
-private theorem lotteryPolynomial_neg {N : ℕ} (w : Fin (N + 1) → ℝ) (x : ℝ) :
+/-- The polynomial of a lottery is odd even before imposing normalization. -/
+theorem lotteryPolynomial_neg {N : ℕ} (w : Fin (N + 1) → ℝ) (x : ℝ) :
     (lotteryPolynomial w).eval (-x) = -(lotteryPolynomial w).eval x := by
   simp only [lotteryPolynomial, eval_finsetSum, eval_smul, T_eval_neg,
     Int.cast_negOnePow_natCast, smul_eq_mul]
@@ -266,7 +268,8 @@ private theorem lotteryPolynomial_neg {N : ℕ} (w : Fin (N + 1) → ℝ) (x : �
   rw [hi.neg_one_pow]
   ring
 
-private theorem lotteryPolynomial_natDegree {N : ℕ} (w : Fin (N + 1) → ℝ) :
+/-- The iteration cap bounds the polynomial degree. -/
+theorem lotteryPolynomial_natDegree {N : ℕ} (w : Fin (N + 1) → ℝ) :
     (lotteryPolynomial w).natDegree ≤ 2 * N + 1 := by
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro i _
@@ -275,7 +278,8 @@ private theorem lotteryPolynomial_natDegree {N : ℕ} (w : Fin (N + 1) → ℝ) 
   unfold oddIndex
   omega
 
-private def dilated (d : ℕ) (a : ℝ) : ℝ[X] :=
+/-- Dilation of the Chebyshev polynomial by the band radius. -/
+def dilated (d : ℕ) (a : ℝ) : ℝ[X] :=
   (T ℝ (d : ℤ)).comp (Polynomial.C a⁻¹ * X)
 
 /-- The optimal weights are the odd Chebyshev coefficients after exterior normalization. -/
@@ -283,36 +287,39 @@ def optimalWeights (N : ℕ) (a : ℝ) (i : Fin (N + 1)) : ℝ :=
   chebyshevBasis.repr (dilated (2 * N + 1) a) (oddIndex i) /
     (T ℝ ((2 * N + 1 : ℕ) : ℤ)).eval a⁻¹
 
-private theorem dilated_repr (N : ℕ) {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
-    lotteryPolynomial
-      (fun (i : Fin (N + 1)) => chebyshevBasis.repr (dilated (2 * N + 1) a) (oddIndex i)) =
-      dilated (2 * N + 1) a := by
-  let P := dilated (2 * N + 1) a
-  have hd : P.natDegree ≤ 2 * N + 1 := by
-    dsimp only [P, dilated]
-    refine natDegree_comp_le.trans ?_
-    rw [natDegree_C_mul_X _ (inv_ne_zero ha.ne'), natDegree_T, Int.natAbs_natCast, mul_one]
-  have hnn : HasNonnegativeCoefficients P := by
-    have hinv : 1 ≤ a⁻¹ := (one_le_inv₀ ha).2 ha1.le
-    simpa [P, dilated, show 1 + (a⁻¹ - 1) = a⁻¹ by ring] using
-      nonnegative_dilation (2 * N + 1) (t := a⁻¹ - 1) (sub_nonneg.mpr hinv)
-  have ho : P.eval (-1) = -P.eval 1 := by
-    simp [P, dilated, eval_comp, T_eval_neg]
+private theorem odd_repr (N : ℕ) {P : ℝ[X]}
+    (ho : ∀ x, P.eval (-x) = -P.eval x) (hd : P.natDegree ≤ 2 * N + 1) :
+    lotteryPolynomial (fun i : Fin (N + 1) => chebyshevBasis.repr P (oddIndex i)) = P := by
   unfold lotteryPolynomial
   let f (j : ℕ) := chebyshevBasis.repr P j • T ℝ (j : ℤ)
   change ∑ i ∈ (Finset.univ : Finset (Fin (N + 1))), f (oddIndex i) = P
   rw [← Finset.sum_image (f := f) (fun _ _ _ _ h => oddIndex_injective N h)]
   refine sum_chebyshev_repr fun j hj => ?_
   by_cases he : Even j
-  · exact repr_even_eq_zero hnn ho he
+  · exact repr_even_eq_zero_of_odd ho he
   · apply repr_zero_of_natDegree_lt
-    have hg : 2 * N + 1 < j := by
-      by_contra! h
-      obtain ⟨k, hk⟩ := (Nat.even_or_odd j).resolve_left he
-      have hb : k < N + 1 := by omega
-      exact hj (Finset.mem_image.mpr ⟨⟨k, hb⟩, Finset.mem_univ _, by
-        dsimp [oddIndex]; omega⟩)
-    exact hd.trans_lt hg
+    apply hd.trans_lt
+    by_contra! h
+    obtain ⟨k, hk⟩ := (Nat.even_or_odd j).resolve_left he
+    have hb : k < N + 1 := by omega
+    exact hj (mem_image.mpr ⟨⟨k, hb⟩, mem_univ _, by dsimp [oddIndex]; omega⟩)
+
+/-- Every odd polynomial of the allowed degree is represented by real signed weights. -/
+theorem eq_lotteryPolynomial_of_odd (N : ℕ) {P : ℝ[X]}
+    (ho : ∀ x, P.eval (-x) = -P.eval x) (hd : P.natDegree ≤ 2 * N + 1) :
+    ∃ v : Fin (N + 1) → ℝ, lotteryPolynomial v = P :=
+  ⟨_, odd_repr N ho hd⟩
+
+private theorem dilated_repr (N : ℕ) {a : ℝ} (ha : 0 < a) :
+    lotteryPolynomial
+      (fun (i : Fin (N + 1)) => chebyshevBasis.repr (dilated (2 * N + 1) a) (oddIndex i)) =
+      dilated (2 * N + 1) a := by
+  apply odd_repr
+  · intro x
+    simp [dilated, eval_comp, T_eval_neg]
+  · unfold dilated
+    refine natDegree_comp_le.trans ?_
+    rw [natDegree_C_mul_X _ (inv_ne_zero ha.ne'), natDegree_T, Int.natAbs_natCast, mul_one]
 
 /-- A probability distribution over zero through N ordinary iterations. -/
 def IsLottery {N : ℕ} (w : Fin (N + 1) → ℝ) : Prop :=
@@ -322,11 +329,13 @@ def IsLottery {N : ℕ} (w : Fin (N + 1) → ℝ) : Prop :=
 def success {N : ℕ} (w : Fin (N + 1) → ℝ) (θ : ℝ) : ℝ :=
   ∑ i, w i * GroverBandMinimax.pointSuccess (oddIndex i) θ
 
-private theorem lotteryPolynomial_eval_one {N : ℕ} (w : Fin (N + 1) → ℝ) :
+/-- Evaluating at one sums the weights. -/
+theorem lotteryPolynomial_eval_one {N : ℕ} (w : Fin (N + 1) → ℝ) :
     (lotteryPolynomial w).eval 1 = ∑ i, w i := by
   simp [lotteryPolynomial, eval_finsetSum, eval_smul]
 
-private theorem success_eq {N : ℕ} {w : Fin (N + 1) → ℝ} (hw : IsLottery w) (θ : ℝ) :
+/-- The double-angle formula gives continued Grover success from the lottery polynomial. -/
+theorem success_eq {N : ℕ} {w : Fin (N + 1) → ℝ} (hw : IsLottery w) (θ : ℝ) :
     success w θ = (1 - (lotteryPolynomial w).eval (Real.cos (2 * θ))) / 2 := by
   simp only [success, lotteryPolynomial, eval_finsetSum, eval_smul, smul_eq_mul,
     GroverBandMinimax.pointSuccess, T_real_cos]
@@ -377,7 +386,8 @@ private theorem interval_to_angle {h x : ℝ} (hh : 0 < h) (hh' : h < π / 4)
   exact Real.sin_arcsin (by linarith [hx.1, Real.sin_le_one (2 * h)])
     (hx.2.trans (Real.sin_le_one _))
 
-private theorem chebyshev_eval_inv_pos (d : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
+/-- The normalization value outside the Chebyshev interval is positive. -/
+theorem chebyshev_eval_inv_pos (d : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
     0 < (T ℝ (d : ℤ)).eval a⁻¹ := by
   have hz : 1 < a⁻¹ := (one_lt_inv₀ ha).2 ha'
   have e := eval_iterate_derivative_le_of_forall_abs_le_one
@@ -388,10 +398,11 @@ private theorem dilated_at_one (d : ℕ) (a : ℝ) :
     (dilated d a).eval 1 = (T ℝ (d : ℤ)).eval a⁻¹ := by
   simp [dilated, eval_comp]
 
-private theorem optimalPolynomial (N : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
+/-- The optimal lottery polynomial is the normalized dilation. -/
+theorem optimalPolynomial (N : ℕ) {a : ℝ} (ha : 0 < a) (_ha' : a < 1) :
     lotteryPolynomial (optimalWeights N a) =
       ((T ℝ ((2 * N + 1 : ℕ) : ℤ)).eval a⁻¹)⁻¹ • dilated (2 * N + 1) a := by
-  rw [← dilated_repr N ha ha']
+  rw [← dilated_repr N ha]
   unfold lotteryPolynomial
   rw [Finset.smul_sum]
   apply Finset.sum_congr rfl
@@ -400,7 +411,8 @@ private theorem optimalPolynomial (N : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1)
   congr 1
   simp [optimalWeights, div_eq_mul_inv, mul_comm]
 
-private theorem optimal_isLottery (N : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
+/-- The normalized Chebyshev coefficients form a probability distribution. -/
+theorem optimal_isLottery (N : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
     IsLottery (optimalWeights N a) := by
   have hd := chebyshev_eval_inv_pos (2 * N + 1) ha ha'
   have hn : HasNonnegativeCoefficients (dilated (2 * N + 1) a) := by
@@ -517,5 +529,77 @@ theorem minimax (N : ℕ) {h : ℝ} (hh : 0 < h) (hh' : h < π / 4) :
   exact ⟨optimal_isLottery N (halfWidth_pos hh hh') (halfWidth_lt_one hh hh'),
     hbound, hatt, fun u hu => ⟨eq_optimal_of_guarantee N hh hh' hu,
       fun he => he.symm ▸ hbound⟩⟩
+
+private theorem X_mul_U_even_expansion (N : ℕ) :
+    X * U ℝ (↑(2 * N : ℕ) : ℤ) =
+      T ℝ (↑(2 * N + 1 : ℕ) : ℤ) +
+        ∑ i ∈ range N, 2 • T ℝ (↑(2 * i + 1 : ℕ) : ℤ) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [show (↑(2 * (N + 1) : ℕ) : ℤ) = (↑(2 * N : ℕ) : ℤ) + 2 by push_cast; ring,
+      U_eq_two_mul_T_add_U, mul_add, ← mul_assoc, mul_comm (X : ℝ[X]) 2, mul_assoc, ih,
+      sum_range_succ, ← T_one, ← mul_assoc 2, T_mul_T]
+    push_cast
+    have h₁ : 1 - (2 * (N : ℤ) + 2) = -(2 * (N : ℤ) + 1) := by ring
+    have h₂ : 1 + (2 * (N : ℤ) + 2) = 2 * ((N : ℤ) + 1) + 1 := by ring
+    rw [h₁, T_neg, h₂]
+    simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    ring
+
+private theorem first_dilation_term_pos (N : ℕ) (j : Fin (N + 1)) :
+    0 < chebyshevBasis.repr (X * derivative (T ℝ (↑(2 * N + 1 : ℕ) : ℤ))) (oddIndex j) := by
+  rw [T_derivative_eq_U, show (↑(2 * N + 1 : ℕ) : ℤ) - 1 = (↑(2 * N : ℕ) : ℤ) by push_cast; ring]
+  have hd : (↑(↑(2 * N + 1 : ℕ) : ℤ) : ℝ[X]) = C (↑(2 * N + 1 : ℕ) : ℝ) := by
+    rw [← C_eq_intCast, Int.cast_natCast]
+  rw [hd, mul_left_comm, ← Polynomial.smul_eq_C_mul, map_smul, Finsupp.smul_apply, smul_eq_mul]
+  apply mul_pos (by positivity)
+  rw [X_mul_U_even_expansion]
+  simp only [map_add, map_sum, map_nsmul, Finsupp.add_apply, Finsupp.finsetSum_apply,
+    Finsupp.nsmul_apply, ← chebyshevBasis_apply, Module.Basis.repr_self, Finsupp.single_apply]
+  by_cases hj : j.val = N
+  · have ht : oddIndex j = 2 * N + 1 := by simp [oddIndex, hj]
+    rw [ht, ite_eq_left rfl]
+    exact add_pos_of_pos_of_nonneg zero_lt_one
+      (Finset.sum_nonneg fun i _ => nsmul_nonneg (by split <;> norm_num : 0 ≤ if 2 * i + 1 = 2 * N + 1 then (1 : ℝ) else 0) _)
+  · have hm : j.val ∈ range N := mem_range.mpr (by omega)
+    have hpos : 0 < ∑ i ∈ range N, 2 • (if 2 * i + 1 = oddIndex j then (1 : ℝ) else 0) := by
+      apply Finset.sum_pos'
+      · intro i hi
+        exact nsmul_nonneg (by split <;> norm_num) _
+      · exact ⟨j.val, hm, by simp [oddIndex]⟩
+    exact add_pos_of_nonneg_of_pos (by split <;> norm_num) hpos
+
+private theorem odd_dilation_coeff_pos (N : ℕ) {t : ℝ} (ht : 0 < t) (j : Fin (N + 1)) :
+    0 < chebyshevBasis.repr ((T ℝ (↑(2 * N + 1 : ℕ) : ℤ)).comp (C (1 + t) * X))
+      (oddIndex j) := by
+  rw [dilation_eq_taylor]
+  simp only [map_sum, Finsupp.finsetSum_apply]
+  apply Finset.sum_pos'
+  · intro r _
+    exact nonnegative_smul (by positivity)
+      (nonnegative_X_pow_mul (nonnegative_iterate_derivative (2 * N + 1) r) r) _
+  · refine ⟨1, mem_range.mpr ?_, ?_⟩
+    · rw [natDegree_T, Int.natAbs_natCast]
+      omega
+    · simp only [pow_one, Nat.factorial_one, Nat.cast_one, div_one, Function.iterate_one,
+        map_smul, Finsupp.smul_apply, smul_eq_mul]
+      exact mul_pos ht (first_dilation_term_pos N j)
+
+
+
+/-- An affine change of weights gives the corresponding affine change of polynomials. -/
+theorem lotteryPolynomial_add_smul (N : ℕ) (w v : Fin (N + 1) → ℝ) (ε : ℝ) :
+    lotteryPolynomial (fun i => w i + ε * v i) =
+      lotteryPolynomial w + ε • lotteryPolynomial v := by
+  simp [lotteryPolynomial, add_smul, sum_add_distrib, Finset.smul_sum, mul_smul]
+
+/-- A strict dilation gives positive weights at every allowed iteration count. -/
+theorem lottery_weights_pos (N : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1)
+    (i : Fin (N + 1)) : 0 < optimalWeights N a i := by
+  unfold optimalWeights dilated
+  apply div_pos _ (chebyshev_eval_inv_pos (2 * N + 1) ha ha')
+  have ht : 0 < a⁻¹ - 1 := sub_pos.mpr ((one_lt_inv₀ ha).2 ha')
+  simpa only [show 1 + (a⁻¹ - 1) = a⁻¹ by ring] using odd_dilation_coeff_pos N ht i
 
 end D5.S3.Quantum.Dynamics.GroverBand.GroverRandomizedBand

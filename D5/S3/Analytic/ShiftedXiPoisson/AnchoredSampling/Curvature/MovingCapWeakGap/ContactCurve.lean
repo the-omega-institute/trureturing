@@ -22,12 +22,9 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 open JointDirectionReduction ContactProfile
 
-open private reduced_moving_exact movingJointDirection from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-
 noncomputable section
 
-private def depthGradient (F : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
+def depthGradient (F : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (fderiv ℝ F x (1,0), fderiv ℝ F x (0,1))
 
 private def leadingProfile (A b D w : ℝ) (x : ℝ × ℝ) : ℝ :=
@@ -461,7 +458,7 @@ open AllPathWeakGap FiniteScaleWeakGapLocalization ProfileHalfGap
 
 def capAt (rho : ℝ) (p : ℝ × ℝ) := rho / (1 - p.1 * p.2)
 
-private def scaledDepth (t : ℝ) (d : ℝ × ℝ) : ℝ × ℝ :=
+def scaledDepth (t : ℝ) (d : ℝ × ℝ) : ℝ × ℝ :=
   ((d.2 - d.1) / 2 / t, (1 - (d.1 + d.2) / 2) / t)
 
 private theorem capAt_continuousAt (rho k : ℝ) : ContinuousAt (capAt rho) (0,k) := by
@@ -475,7 +472,7 @@ private theorem capAt_offset {rho t w : ℝ} (hρ : rho ≠ 0) (ht : t ≠ 0) : 
   rw [sub_sub_cancel, mul_comm t w, mul_div_cancel_right₀ _ ht]
 
 set_option maxHeartbeats 600000 in
-private theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
     let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) x.1 x.2
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
@@ -604,7 +601,7 @@ private theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumer
 
 open MovingCapWeakGap
 
-private theorem scaledDepth_inverse {t : ℝ} (ht : t ≠ 0) (d : ℝ × ℝ) :
+theorem scaledDepth_inverse {t : ℝ} (ht : t ≠ 0) (d : ℝ × ℝ) :
     depths (t,scaledDepth t d) = d := by
   apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [ht] <;> ring
 
@@ -613,7 +610,7 @@ private theorem scaledDepth_feasible {t : ℝ} (ht : 0 < t) {d : ℝ × ℝ}
   apply div_le_div_of_nonneg_right _ ht.le
   linarith only [hd.2.2]
 
-private theorem depthTriangle_of_scaled {t : ℝ} {x : ℝ × ℝ} (ht : 0 < t)
+theorem depthTriangle_of_scaled {t : ℝ} {x : ℝ × ℝ} (ht : 0 < t)
     (hr : 0 < x.1) (hq : x.1 ≤ x.2) (hx : t*(x.1+x.2) < 1) :
     depths (t,x) ∈ depthTriangle 1 := by
   have hGap := mul_pos ht hr
@@ -621,7 +618,7 @@ private theorem depthTriangle_of_scaled {t : ℝ} {x : ℝ × ℝ} (ht : 0 < t)
   refine ⟨?_, ?_, ?_⟩ <;> dsimp [depths] <;>
     linarith only [hGap,hFeas,mul_add t x.1 x.2 ▸ hx]
 
-private theorem depthGradient_eq_zero_iff {F : (ℝ × ℝ) → ℝ} {x : ℝ × ℝ} :
+theorem depthGradient_eq_zero_iff {F : (ℝ × ℝ) → ℝ} {x : ℝ × ℝ} :
     depthGradient F x = 0 ↔ fderiv ℝ F x = 0 := by
   constructor
   · intro h
@@ -637,7 +634,7 @@ private theorem depthGradient_eq_zero_iff {F : (ℝ × ℝ) → ℝ} {x : ℝ ×
   · intro h
     simp [depthGradient,h]
 
-private theorem capAt_admissible {rho k : ℝ} (hρ : rho ∈ Ioo 0 1) :
+theorem capAt_admissible {rho k : ℝ} (hρ : rho ∈ Ioo 0 1) :
     ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), capAt rho p ∈ Ioo 0 1 ∧ 0 < 1-p.1*p.2 := by
   have hC : Tendsto (capAt rho) (𝓝 (0,k)) (𝓝 rho) := by
     simpa [capAt] using (capAt_continuousAt rho k).tendsto
@@ -646,7 +643,7 @@ private theorem capAt_admissible {rho k : ℝ} (hρ : rho ∈ Ioo 0 1) :
     simpa using h.tendsto
   exact (hC.eventually (Ioo_mem_nhds hρ.1 hρ.2)).and (hD.eventually (Ioi_mem_nhds zero_lt_one))
 
-private theorem hessian_bddBelow {rho c t : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem hessian_bddBelow {rho c t : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hc : c ∈ Ioo 0 1) (ht : 0 < t) :
     BddBelow ((fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
       lineHessian (normalizeCost 1 0 (t^5) c) p.1 p.2) '' cappedUnitDirections) := by
