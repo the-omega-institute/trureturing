@@ -187,7 +187,7 @@ namespace ThinMomentsAudit
 open _root_.D5.S3.Analytic.Fourier.CauchyCornerThinCorrection (cauchy_thin_book_moments)
 
 private abbrev signature : Signature where
-  Params := ℝ
+  Params := Unit
   State _ := Set ℝ
   Role := Unit
   finiteRole := inferInstance
@@ -209,9 +209,9 @@ private def arena : Arena where
       (J = Ioi 0 ∧ θ = Real.pi / 2)) →
     let q (y : ℝ) := (denom 1 0 y)⁻¹
     let p (y : ℝ) := Complex.I * q y ^ 2
-    let B := ∫ y in r.readout () θ J, ‖q y‖ ^ 2
-    let D := ∫ y in r.readout () θ J, ‖p y‖ ^ 2
-    let Z := ∫ y in r.readout () θ J, star (q y) * p y
+    let B := ∫ y in r.readout () () J, ‖q y‖ ^ 2
+    let D := ∫ y in r.readout () () J, ‖p y‖ ^ 2
+    let Z := ∫ y in r.readout () () J, star (q y) * p y
     B = θ ∧ D = (θ + Real.sin θ * Real.cos θ) / 2 ∧
       Z.re = -Real.sin θ ^ 2 / 2 ∧ Z.im = D
 
@@ -236,7 +236,7 @@ def family : Registration arena (type_of% @cauchy_thin_book_moments) where
     · intro i; exact nomatch i
   dependence := by
     intro _
-    refine ⟨Real.pi/2,(∅ : Set ℝ),Ioi 0,?_⟩
+    refine ⟨(),(∅ : Set ℝ),Ioi 0,?_⟩
     intro he
     change (∅ : Set ℝ) = Ioi 0 at he
     have hne : (1 : ℝ) ∉ (∅ : Set ℝ) := notMem_empty _
@@ -263,7 +263,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.Fourier.CauchyCornerThinCorrection
     definition := none
-    coordinates := #[1]
+    coordinates := #[]
     readouts := #[{ path := #["body","body","body","body","body","value","fn","arg","arg"],
                     stateBinder := 0, functionOperand := false, stateOperand := none, booleanPredicate := false },
                   { path := #["body","body","body","body","body","body","value","fn","arg","arg"],
