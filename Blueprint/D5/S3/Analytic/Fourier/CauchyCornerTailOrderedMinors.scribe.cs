@@ -7,23 +7,25 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Fourier;
 internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDefinition
 {
     private const string Declaration =
-        "D5/S3/Analytic/Fourier/CauchyCornerTailOrderedMinors.cauchy_corner_tail_ordered_minors_pos";
+        "D5/S3/Analytic/Fourier/CauchyCornerTailOrderedMinors.cauchy_corner_tail_minor_factorization";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Strict ordered minors of the continued half-line Cauchy kernel.",
-        H("Strict ordered minors of the continued Cauchy tail"),
+        "Vandermonde factorization of the continued half-line Cauchy kernel minors.",
+        H("Vandermonde factorization of half-line Cauchy minors"),
         Blocks(Describe.Lean(
-            DescribeId.Create("cauchy-corner-tail-ordered-minors-pos"),
+            DescribeId.Create("cauchy-corner-tail-minor-factorization"),
             DeclarationHandle.Create(Declaration),
-            H("Strict positivity in every finite order"),
+            H("Exact factorization in every finite order"),
             StatementSource.FromAuthor(Disp(Statement())),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "The entries are Lebesgue integrals over w > 0. The empty determinant "
-                    + "at k = 0 is 1. Among nondecreasing arrays, a repeated offset in A "
-                    + "gives equal rows and a repeated offset in C gives equal columns. "
-                    + "Either repetition forces determinant zero.")),
+                    "The entries are Lebesgue integrals over w > 0. Here V(Y) is "
+                    + "orderedDifferences, the product of Y(j) − Y(i) over i < j. "
+                    + "The determinant has the same sign as V(A)V(C) in every ordering, "
+                    + "so it is positive exactly when V(A)V(C) > 0. A repeated offset "
+                    + "in either array makes the determinant zero. At k = 0 the empty "
+                    + "determinant and the coefficient J are both 1.")),
                 Paragraph(Text(
                     "For each entry the positive offsets bound the integrand above by "
                     + "(w + min(Aᵢ, Cⱼ))⁻², which is integrable on the half-line. A zero "
@@ -38,7 +40,8 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
                     + "a = i(N−δ), with δ real and i the imaginary unit. Then "
                     + "u + v + ia = u + w + δ and x + v − ia = 2N + x + w − δ. "
                     + "For strictly increasing arrays U and X, substitute Aᵢ = U(i) + δ "
-                    + "and Cⱼ = 2N + X(j) − δ. These shifts preserve strict increase. "
+                    + "and Cⱼ = 2N + X(j) − δ. These shifts preserve strict increase, "
+                    + "so both Vandermonde factors are positive. "
                     + "Whenever both shifted arrays are positive, the physical minor satisfies")),
                 new DocumentBlock.DisplayFormula(Disp(PhysicalMinor())),
                 Paragraph(Text(
@@ -48,7 +51,7 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
                     + "δ = 0, the first column X₁ = 0 when k ≥ 1, and the center δ = N, "
                     + "including X₁ = 0 at the center. "
                     + "https://github.com/the-omega-institute/trureturing-books/issues/10057#issuecomment-7674053114 "
-                    + "https://github.com/the-omega-institute/trureturing-requests/issues/2053#issuecomment-7674640418")),
+                    + "https://github.com/the-omega-institute/trureturing-requests/issues/2053#issuecomment-7675609700")),
                 Paragraph(Text(
                     "Transpose the second finite Cauchy matrix so both determinants use "
                     + "the integration coordinates as columns. Expand both determinants "
@@ -63,18 +66,24 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
                     + "identity (Karlin, Lemma 0.1, equation (0.4), p. 34). "
                     + "https://www.ams.org/tran/1964-111-01/S0002-9947-1964-0168010-2/S0002-9947-1964-0168010-2.pdf#page=2")),
                 Paragraph(Text(
-                    "Apply the finite algebraic Cauchy determinant formula to the two "
-                    + "factors. Their product has positive denominator and numerator "
-                    + "V(A)V(C)V(W)², where V is the product of the differences at "
-                    + "increasing pairs of indices. This gives nonnegativity on the full "
-                    + "product domain, including coincident integration coordinates. On "
-                    + "the box 2i + 1 < wᵢ < 2i + 2 for the zero-based indices i, W is "
-                    + "strictly increasing, so the integrand is strictly positive. Every "
-                    + "interval has length one, and the product box has mass one. Hence "
-                    + "the integral is positive, and the factorial identity yields strict "
-                    + "positivity of the integrated kernel minor. The theorem supplies "
-                    + "the ordered-minor input to the source's exterior operator argument. "
-                    + "https://github.com/the-omega-institute/trureturing/blob/a466eb97b730abe70c418674680c60dae7be5d1f/D5/S3/Arith/Lattices/HilbertSmith/CauchyDeterminant.lean#L85"))),
+                    "Apply the finite Cauchy determinant formula to both factors to "
+                    + "extract the constant V(A)V(C). The remaining integrand is "
+                    + "nonnegative even when W has coincident coordinates. To bound it, "
+                    + "take both reference arrays equal to (i + 1)ε with zero-based i, "
+                    + "where ε is obtained by taking the minimum of 1 and all offsets, "
+                    + "then dividing by k + 1. "
+                    + "The reference offsets are positive, strictly increasing and no "
+                    + "larger than the original offsets. Their smaller denominator gives "
+                    + "an integrable majorant by the composition formula, since the "
+                    + "reference Vandermonde product is positive. This comparison also "
+                    + "proves absolute integrability when the original offsets repeat. "
+                    + "https://github.com/the-omega-institute/trureturing/blob/a466eb97b730abe70c418674680c60dae7be5d1f/D5/S3/Arith/Lattices/HilbertSmith/CauchyDeterminant.lean#L85")),
+                Paragraph(Text(
+                    "On the box 2i + 1 < wᵢ < 2i + 2 the coordinates W are strictly "
+                    + "increasing and the reduced integrand is strictly positive. The "
+                    + "box has mass one, so its contribution to the normalized integral "
+                    + "is strictly positive. Integrating the product formula and dividing "
+                    + "by k! gives the determinant identity."))),
             DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] args) =>
@@ -99,10 +108,27 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
         var tuple = new Formula.TypeArrow(indices, reals);
         var positiveA = All(i, indices, Seq(D(0), Lt, Sp, ai));
         var positiveC = All(j, indices, Seq(D(0), Lt, Sp, cj));
+        var coefficient = Call("J", a, c);
+        var minor = Minor(i, j, w, indices, Seq(ai, Plus, w), Seq(cj, Plus, w));
         return All(k, naturals, All(Seq(a, Comma, c), tuple,
-            Seq(Call("StrictMono", a), Implies, Sp, Call("StrictMono", c), Implies, Sp,
-                Open, positiveA, Close, Implies, Sp, Open, positiveC, Close, Implies, Sp,
-                PositiveMinor(i, j, w, indices, Seq(ai, Plus, w), Seq(cj, Plus, w)))));
+            Seq(Open, positiveA, Close, Implies, Sp, Open, positiveC, Close, Implies, Sp,
+                Open, D(0), Lt, Sp, coefficient, Sp, Land, Sp, minor, Sp, Eq, Sp,
+                Multiply(Multiply(Call("V", a), Call("V", c)), coefficient), Close,
+                Comma, Quad, F.Text, Grp(F.Id("where")), Sp,
+                coefficient, Sp, Eq, Sp, Coefficient(k, i, j))));
+    }
+
+    private static Formula Coefficient(Formula k, Formula i, Formula j)
+    {
+        var W = F.Id("W");
+        var wj = Call("W", j);
+        var domain = Seq(Open, D(0), Comma, Infty, Close, Caret, Grp(k));
+        var denominator = Seq(Prod, Underscore, Grp(i, Comma, j, InMacro, Call("Fin", k)), Sp,
+            Multiply(Seq(Open, Call("A", i), Plus, wj, Close),
+                Seq(Open, Call("C", i), Plus, wj, Close)));
+        return Seq(new Formula.Fraction(D(1), Seq(k, Bang)), Sp, Int, Underscore, Grp(domain),
+            Sp, new Formula.Fraction(Seq(Call("V", W), Caret, Grp(D(2))), denominator),
+            Sp, F.Id("d"), W);
     }
 
     private static Formula PhysicalMinor()
@@ -112,12 +138,12 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
         var w = F.Id("w");
         var n = F.Id("N");
         var delta = DeltaLower;
-        return PositiveMinor(i, j, w, Call("Fin", F.Id("k")),
+        return Seq(D(0), Lt, Sp, Minor(i, j, w, Call("Fin", F.Id("k")),
             Seq(Call("U", i), Plus, w, Plus, delta),
-            Seq(Multiply(D(2), n), Plus, Call("X", j), Plus, w, Minus, delta));
+            Seq(Multiply(D(2), n), Plus, Call("X", j), Plus, w, Minus, delta)));
     }
 
-    private static Formula PositiveMinor(Formula i, Formula j, Formula w, Formula indices,
+    private static Formula Minor(Formula i, Formula j, Formula w, Formula indices,
         Formula left, Formula right)
     {
         var denominator = Multiply(
@@ -126,6 +152,6 @@ internal sealed class CauchyCornerTailOrderedMinorsDocument : IScribeDocumentDef
             new Formula.Fraction(D(1), denominator), Sp, F.Id("d"), w);
         var matrix = Seq(OpenBracket, entry, CloseBracket, Underscore,
             Grp(i, Comma, j, Sp, InMacro, Sp, indices));
-        return Seq(D(0), Lt, Sp, Call("det", matrix));
+        return Call("det", matrix);
     }
 }

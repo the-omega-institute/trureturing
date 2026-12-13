@@ -4,13 +4,13 @@
    mirror-E: none(waiver:symbolic-proof-no-numeric-artifact)
    anchors: []
    utility: none
-   digest: The continued half-line Cauchy kernel has strictly positive ordered minors. -/
+   digest: Half-line Cauchy minors factor into two Vandermonde products and a positive integral. -/
 
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import D5.S3.Arith.Lattices.HilbertSmith.CauchyDeterminant
 
-/-! # Strict ordered minors of the continued half-line Cauchy tail -/
+/-! # Vandermonde factorization of half-line Cauchy minors -/
 
 set_option autoImplicit false
 
@@ -137,29 +137,96 @@ private theorem cauchyDenominator_pos {k : ℕ} {a w : Fin k → ℝ}
   unfold cauchyDenominator
   exact Finset.prod_pos fun i _ => Finset.prod_pos fun j _ => add_pos (ha i) (hw j)
 
-/-- Every ordered minor of the integrated half-line Cauchy kernel with positive offsets
-is strictly positive, including the empty minor. -/
-theorem cauchy_corner_tail_ordered_minors_pos
-    (k : ℕ) (A C : Fin k → ℝ) (hA : StrictMono A) (hC : StrictMono C)
-    (hApos : ∀ i, 0 < A i) (hCpos : ∀ j, 0 < C j) :
-    0 < Matrix.det (fun i j => ∫ w in Ioi (0 : ℝ),
-      (A i + w)⁻¹ * (C j + w)⁻¹ : Matrix (Fin k) (Fin k) ℝ) := by
-  obtain ⟨hint, hidentity⟩ := integral_determinantProduct hApos hCpos
+private def reducedIntegrand {k : ℕ} (a c w : Fin k → ℝ) : ℝ :=
+  orderedDifferences w ^ 2 / (cauchyDenominator a w * cauchyDenominator c w)
+
+private theorem ae_positive_coordinates (k : ℕ) : ∀ᵐ w ∂cube k, ∀ i, 0 < w i :=
+  ae_all_iff.mpr fun i => (Measure.tendsto_eval_ae_ae (i := i)).eventually
+    (ae_restrict_mem (μ := volume) measurableSet_Ioi)
+
+private theorem ae_determinantProduct_factor {k : ℕ} {a c : Fin k → ℝ}
+    (ha : ∀ i, 0 < a i) (hc : ∀ i, 0 < c i) :
+    determinantProduct a c =ᵐ[cube k]
+      fun w => (orderedDifferences a * orderedDifferences c) * reducedIntegrand a c w := by
+  filter_upwards [ae_positive_coordinates k] with w hw
+  rw [determinantProduct_formula ha hc hw, reducedIntegrand, mul_div_assoc]
+
+private theorem reducedIntegrand_integrable {k : ℕ} {a c : Fin k → ℝ}
+    (ha : ∀ i, 0 < a i) (hc : ∀ i, 0 < c i) :
+    Integrable (reducedIntegrand a c) (cube k) := by
+  let offsets : Finset ℝ := insert 1 (Finset.univ.image fun i => min (a i) (c i))
+  have hoffsets : offsets.Nonempty := ⟨1, Finset.mem_insert_self _ _⟩
+  let b := offsets.min' hoffsets
+  have hb : 0 < b := by
+    have hmem : b ∈ offsets := offsets.min'_mem hoffsets
+    rcases Finset.mem_insert.mp hmem with heq | hmem
+    · rw [heq]
+      exact zero_lt_one
+    · obtain ⟨i, _, hi⟩ := mem_image.mp hmem
+      rw [← hi]
+      exact lt_min (ha i) (hc i)
+  let ε := b / ((k : ℝ) + 1)
+  have hε : 0 < ε := div_pos hb (by positivity)
+  let ref (i : Fin k) : ℝ := ((i.val : ℝ) + 1) * ε
+  have href i : 0 < ref i := mul_pos (by positivity) hε
+  have hrefMono : StrictMono ref := by
+    intro i j hij
+    exact mul_lt_mul_of_pos_right
+      (add_lt_add_left (by exact_mod_cast (show i.val < j.val from hij)) 1) hε
+  have href_le i : ref i ≤ min (a i) (c i) := by
+    calc
+      ref i ≤ ((k : ℝ) + 1) * ε :=
+        mul_le_mul_of_nonneg_right (add_le_add_left (by exact_mod_cast i.isLt.le) 1) hε.le
+      _ = b := mul_div_cancel₀ _ (by positivity)
+      _ ≤ _ := offsets.min'_le _ (Finset.mem_insert_of_mem (mem_image_of_mem _ (Finset.mem_univ i)))
+  have hv := mul_pos (orderedDifferences_pos hrefMono) (orderedDifferences_pos hrefMono)
+  have hrefInt : Integrable (reducedIntegrand ref ref) (cube k) := by
+    have hscaled := (integral_determinantProduct href href).1.const_mul
+      (orderedDifferences ref * orderedDifferences ref)⁻¹
+    refine hscaled.congr ?_
+    filter_upwards [ae_determinantProduct_factor href href] with w hw
+    rw [hw, ← mul_assoc, inv_mul_cancel₀ hv.ne', one_mul]
+  refine hrefInt.mono' ?_ ?_
+  · unfold reducedIntegrand orderedDifferences cauchyDenominator
+    exact AEMeasurable.aestronglyMeasurable (by fun_prop)
+  filter_upwards [ae_positive_coordinates k] with w hw
+  have hden_le {x : Fin k → ℝ} (hx : ∀ i, ref i ≤ x i) :
+      cauchyDenominator ref w ≤ cauchyDenominator x w := by
+    unfold cauchyDenominator
+    exact Finset.prod_le_prod₀
+      (fun i _ => Finset.prod_nonneg fun j _ => (add_pos (href i) (hw j)).le)
+      (fun i _ => Finset.prod_le_prod₀ (fun j _ => (add_pos (href i) (hw j)).le)
+        fun j _ => add_le_add_left (hx i) (w j))
+  have hdena := cauchyDenominator_pos ha hw
+  have hdenc := cauchyDenominator_pos hc hw
+  have hdenref := cauchyDenominator_pos href hw
+  have hden := mul_le_mul (hden_le fun i => (href_le i).trans (min_le_left _ _))
+    (hden_le fun i => (href_le i).trans (min_le_right _ _)) hdenref.le hdena.le
+  unfold reducedIntegrand
+  rw [Real.norm_of_nonneg (div_nonneg (sq_nonneg _) (mul_pos hdena hdenc).le)]
+  exact div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos hdenref hdenref) hden
+
+/-- The half-line Cauchy minor is the product of the two offset Vandermondes and
+a strictly positive normalized integral, for all positive offsets. -/
+theorem cauchy_corner_tail_minor_factorization
+    (k : ℕ) (A C : Fin k → ℝ) (hA : ∀ i, 0 < A i) (hC : ∀ j, 0 < C j) :
+    let J := (∫ W, orderedDifferences W ^ 2 / (cauchyDenominator A W * cauchyDenominator C W)
+      ∂Measure.pi (fun _ : Fin k => volume.restrict (Ioi (0 : ℝ)))) / (k.factorial : ℝ)
+    0 < J ∧ Matrix.det (fun i j => ∫ w in Ioi (0 : ℝ),
+      (A i + w)⁻¹ * (C j + w)⁻¹ : Matrix (Fin k) (Fin k) ℝ) =
+      orderedDifferences A * orderedDifferences C * J := by
+  change 0 < (∫ w, reducedIntegrand A C w ∂cube k) / (k.factorial : ℝ) ∧
+    (composedMatrix A C).det =
+      orderedDifferences A * orderedDifferences C *
+        ((∫ w, reducedIntegrand A C w ∂cube k) / (k.factorial : ℝ))
   have hden {w : Fin k → ℝ} (hw : ∀ i, 0 < w i) :
       0 < cauchyDenominator A w * cauchyDenominator C w :=
-    mul_pos (cauchyDenominator_pos hApos hw) (cauchyDenominator_pos hCpos hw)
-  have hAC : 0 < orderedDifferences A * orderedDifferences C :=
-    mul_pos (orderedDifferences_pos hA) (orderedDifferences_pos hC)
-  have hcoords : ∀ᵐ w ∂cube k, ∀ i, 0 < w i := by
-    refine ae_all_iff.mpr fun i => ?_
-    exact (Measure.tendsto_eval_ae_ae (i := i)).eventually
-      (ae_restrict_mem (μ := volume) measurableSet_Ioi)
-  have hnonneg : 0 ≤ᵐ[cube k] determinantProduct A C := by
-    filter_upwards [hcoords] with w hw
-    rw [determinantProduct_formula hApos hCpos hw]
-    exact div_nonneg (mul_nonneg hAC.le (sq_nonneg _)) (hden hw).le
-  have hpos : 0 < ∫ w, determinantProduct A C w ∂cube k := by
-    rw [integral_pos_iff_support_of_nonneg_ae hnonneg hint]
+    mul_pos (cauchyDenominator_pos hA hw) (cauchyDenominator_pos hC hw)
+  have hnonneg : 0 ≤ᵐ[cube k] reducedIntegrand A C := by
+    filter_upwards [ae_positive_coordinates k] with w hw
+    exact div_nonneg (sq_nonneg _) (hden hw).le
+  have hpos : 0 < ∫ w, reducedIntegrand A C w ∂cube k := by
+    rw [integral_pos_iff_support_of_nonneg_ae hnonneg (reducedIntegrand_integrable hA hC)]
     let cell (i : Fin k) := Ioo (2 * (i.val : ℝ) + 1) (2 * (i.val : ℝ) + 2)
     let box := Set.pi Set.univ cell
     have hcell (i : Fin k) : cell i ⊆ Ioi (0 : ℝ) := by
@@ -175,7 +242,7 @@ theorem cauchy_corner_tail_ordered_minors_pos
         measurableSet_Ioo), Set.inter_eq_left.mpr (hcell i), Real.volume_Ioo]
       rw [show 2 * (i.val : ℝ) + 2 - (2 * (i.val : ℝ) + 1) = 1 by ring,
         ENNReal.ofReal_one]
-    have hsubset : box ⊆ Function.support (determinantProduct A C) := by
+    have hsubset : box ⊆ Function.support (reducedIntegrand A C) := by
       intro w hw
       have hwcell (i : Fin k) : w i ∈ cell i := hw i (Set.mem_univ i)
       have hwpos (i : Fin k) : 0 < w i := hcell i (hwcell i)
@@ -184,14 +251,16 @@ theorem cauchy_corner_tail_ordered_minors_pos
         have hij' : (i.val : ℝ) + 1 ≤ (j.val : ℝ) := by
           exact_mod_cast (show i.val + 1 ≤ j.val from hij)
         exact (hwcell i).2.trans_le (by linarith [(hwcell j).1])
-      rw [Function.mem_support, determinantProduct_formula hApos hCpos hwpos]
-      exact (div_pos (mul_pos hAC (pow_pos (orderedDifferences_pos hwMono) 2))
-        (hden hwpos)).ne'
+      exact (div_pos (pow_pos (orderedDifferences_pos hwMono) 2) (hden hwpos)).ne'
     calc
       0 < (1 : ℝ≥0∞) := zero_lt_one
       _ = cube k box := hmass.symm
       _ ≤ _ := measure_mono hsubset
-  rw [hidentity] at hpos
-  exact pos_of_mul_pos_right hpos (Nat.cast_nonneg k.factorial)
+  have hfact : 0 < (k.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos k)
+  refine ⟨div_pos hpos hfact, ?_⟩
+  have hidentity := (integral_determinantProduct hA hC).2
+  rw [integral_congr_ae (ae_determinantProduct_factor hA hC), integral_const_mul] at hidentity
+  rw [← mul_div_assoc, eq_div_iff hfact.ne', mul_comm (composedMatrix A C).det]
+  exact hidentity.symm
 
 end D5.S3.Analytic.Fourier.CauchyCornerTailOrderedMinors
