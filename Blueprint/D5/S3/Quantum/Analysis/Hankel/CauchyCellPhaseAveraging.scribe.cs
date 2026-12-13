@@ -19,7 +19,7 @@ internal sealed class CauchyCellPhaseAveragingDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Owner + ".modulation_rankOne"),
                 H("Modulation adds its frequency to a unit-cell rank-one projection"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("Multiplication by the phase exponential shifts the unit wave. " +
                     "Conjugating the resulting rank-one operator applies the same shift to both vectors."))),
                 DescribeRole.Theorem),
@@ -28,38 +28,55 @@ internal sealed class CauchyCellPhaseAveragingDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Owner + ".modulation_norm"),
                 H("Modulation preserves the full trace norm"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The physical unit-cell modulation is an isometry. " +
                     "The trace-norm sandwich identity applies to the entire trace-class space."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("cauchy-phase-modulation-joint-continuity"),
-                DeclarationHandle.Create(Owner + ".modulation_continuous"),
-                H("Modulation is jointly continuous in frequency and trace-class input"),
+                DescribeId.Create("cauchy-phase-modulation-operator-norm-lipschitz"),
+                DeclarationHandle.Create(Owner + ".modulation_lipschitz"),
+                H("Frequency modulation is 2-Lipschitz in operator norm"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The operator-norm Lipschitz estimate for unit-cell modulations " +
-                    "controls the two terms from changing the left and right factors. " +
-                    "The isometry controls a change of the trace-class input."))),
+                Blocks(Paragraph(Text("Changing the modulation alters the two factors in the conjugation. " +
+                    "Each alteration contributes at most the frequency difference times the input trace norm."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("cauchy-phase-averaging-probability-integrable"),
+                DescribeId.Create("cauchy-phase-modulation-joint-trace-norm"),
+                DeclarationHandle.Create(Owner + ".modulation_joint_sub_norm_le"),
+                H("Changing the frequency and input admits a joint trace-norm bound"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Changing the input costs its trace-norm distance by isometry. " +
+                    "One may change the frequency on the smaller of the two inputs."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-phase-averaging-finite-measure-integrable"),
                 DeclarationHandle.Create(Owner + ".modulatedPhaseSample_integrable"),
-                H("The translated modulated field is integrable on the product probability space"),
+                H("The modulated field is integrable for any finite frequency measure"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Phase translation preserves the normalized Haar measure at " +
-                    "each frequency. Modulation leaves the trace norm equal to the norm of the " +
-                    "unmodulated field at that translated phase."))),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("The written proof uses the exponential probability distribution. " +
+                    "For a finite measure the shear preserves the whole product measure. Modulation leaves " +
+                    "the norm equal to the norm of the field at the translated phase."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("cauchy-phase-probability-averaging-contraction"),
+                DescribeId.Create("cauchy-phase-averaging-exact-integrated-norm"),
+                DeclarationHandle.Create(Owner + ".phaseAverage_integral_norm"),
+                H("The integrated sample norm equals mass times the phase mean"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("Fubini and Haar invariance give the original phase mean at each " +
+                    "frequency. Integrating that constant gives the finite-measure form of the written identity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cauchy-phase-averaging-finite-measure-bound"),
                 DeclarationHandle.Create(Owner + ".phaseAverage_norm_le_profile"),
-                H("Probability averaging contracts the phase-averaged trace norm"),
+                H("Averaging bounds the phase mean by mass times the original mean"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The norm of a Bochner integral is at most the integral of the norm. " +
-                    "Fubini, the modulation isometry, and translation invariance then recover the original " +
-                    "phase mean. The argument applies to any probability distribution of frequencies."))),
+                    "The sample norm identity supplies the bound for a finite measure. For the exponential " +
+                    "probability measure this recovers the contraction in the written proof."))),
                 DescribeRole.Theorem))));
 }

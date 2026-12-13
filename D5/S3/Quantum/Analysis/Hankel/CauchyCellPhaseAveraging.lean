@@ -11,11 +11,10 @@ import D5.S3.Quantum.Analysis.TraceClass.IsometricTransport
 import Mathlib.MeasureTheory.Group.Prod
 
 /-!
-Omega original.
-
-Simultaneous modulation and translation of the signed unit-cell field
-preserve its phase mean. Averaging these samples over any probability
-on the real line contracts the trace-norm mean.
+The unit-cell modulation and phase averaging argument are due to loning.
+The quantitative modulation estimates use operator-norm control of the two
+factors. The phase calculation extends to finite frequency measures and
+keeps the total mass explicit.
 -/
 
 open ContinuousLinearMap Function InnerProductSpace MeasureTheory Set
@@ -121,7 +120,32 @@ private theorem modulation_sub_norm_le (s t : ℝ) (A : TraceClass (Cell 1)) :
   rw [he]
   exact (norm_add_le L R).trans ((add_le_add hL hR).trans_eq (by ring))
 
-theorem modulation_continuous : Continuous fun p : ℝ × TraceClass (Cell 1) =>
+/-- Frequency modulation is 2-Lipschitz in the norm on trace-class maps. -/
+theorem modulation_lipschitz : LipschitzWith 2 modulation := by
+  apply LipschitzWith.of_dist_le_mul
+  intro s t
+  rw [dist_eq_norm, Real.dist_eq]
+  apply (modulation s - modulation t).opNorm_le_bound (by positivity)
+  intro A
+  change ‖modulation s A - modulation t A‖ ≤ _
+  exact modulation_sub_norm_le s t A
+
+/-- In the joint estimate, the frequency error can use either input norm. -/
+theorem modulation_joint_sub_norm_le (s t : ℝ) (A B : TraceClass (Cell 1)) :
+    ‖modulation s A - modulation t B‖ ≤ ‖A - B‖ + 2 * |s - t| * min ‖A‖ ‖B‖ := by
+  have hchange (r : ℝ) : ‖modulation r A - modulation r B‖ = ‖A - B‖ := by
+    rw [← map_sub, modulation_norm]
+  rcases le_total ‖A‖ ‖B‖ with h | h
+  · have htri := dist_triangle (modulation s A) (modulation t A) (modulation t B)
+    simp only [dist_eq_norm, hchange] at htri
+    rw [min_eq_left h]
+    linarith [modulation_sub_norm_le s t A]
+  · have htri := dist_triangle (modulation s A) (modulation s B) (modulation t B)
+    simp only [dist_eq_norm, hchange] at htri
+    rw [min_eq_right h]
+    linarith [modulation_sub_norm_le s t B]
+
+private theorem modulation_continuous : Continuous fun p : ℝ × TraceClass (Cell 1) =>
     modulation p.1 p.2 := by
   apply continuous_prod_of_continuous_lipschitzWith' _ 1
   · intro t
@@ -139,73 +163,73 @@ local notation "ν" => (@AddCircle.haarAddCircle phasePeriod positivePhasePeriod
 
 private def phaseSubtract (z : ℝ × PhaseCircle) : PhaseCircle := z.2 - (z.1 : PhaseCircle)
 
-private theorem phaseSubtract_measurePreserving (μ : Measure ℝ) [IsProbabilityMeasure μ] :
-    MeasurePreserving phaseSubtract (μ.prod ν) ν := by
-  have hm : Measurable phaseSubtract := by unfold phaseSubtract; fun_prop
-  refine ⟨hm, ?_⟩
-  ext s hs
-  rw [Measure.map_apply hm hs, Measure.prod_apply (hm hs)]
-  have h (t : ℝ) : ν (Prod.mk t ⁻¹' (phaseSubtract ⁻¹' s)) = ν s := by
-    change ν ((fun φ : PhaseCircle => φ - (t : PhaseCircle)) ⁻¹' s) = ν s
-    have hp : MeasurePreserving (fun φ : PhaseCircle => φ - (t : PhaseCircle)) ν ν := by
-      simpa only [sub_eq_add_neg] using measurePreserving_add_right ν (-(t : PhaseCircle))
-    rw [← Measure.map_apply hp.measurable hs, hp.map_eq]
-  simp only [h, lintegral_const, measure_univ, mul_one]
+private theorem phaseShear_measurePreserving (μ : Measure ℝ) [IsFiniteMeasure μ] :
+    MeasurePreserving (fun z : ℝ × PhaseCircle => (z.1, phaseSubtract z))
+      (μ.prod ν) (μ.prod ν) := by
+  have hm : Measurable (Function.uncurry fun (t : ℝ) (θ : PhaseCircle) =>
+      θ - (t : PhaseCircle)) := by fun_prop
+  refine (MeasurePreserving.id μ).skew_product hm (ae_of_all _ fun t => ?_)
+  have ht : MeasurePreserving (fun θ : PhaseCircle => θ - (t : PhaseCircle)) ν ν := by
+    simpa only [sub_eq_add_neg] using measurePreserving_add_right ν (-(t : PhaseCircle))
+  exact ht.map_eq
 
 /-- The conjugated phase sample obtained after translating the phase on the circle. -/
 def modulatedPhaseSample (b : ℝ) (z : ℝ × PhaseCircle) : TraceClass (Cell 1) :=
   modulation z.1 (equalCellCircleField b (phaseSubtract z))
 
-private theorem translatedField_aestronglyMeasurable {b : ℝ} (hb : 0 < b)
-    (μ : Measure ℝ) [IsProbabilityMeasure μ] :
-    AEStronglyMeasurable (equalCellCircleField b ∘ phaseSubtract) (μ.prod ν) := by
-  let hfield : AEStronglyMeasurable (equalCellCircleField b) ν :=
-    (equalCellCircleField_integrable hb).aestronglyMeasurable
-  exact hfield.comp_measurePreserving (phaseSubtract_measurePreserving μ)
+private theorem translatedField_integrable {b : ℝ} (hb : 0 < b) (μ : Measure ℝ)
+    [IsFiniteMeasure μ] : Integrable (equalCellCircleField b ∘ phaseSubtract) (μ.prod ν) :=
+  (phaseShear_measurePreserving μ).integrable_comp_of_integrable
+    ((equalCellCircleField_integrable hb).comp_snd μ)
 
 private theorem modulatedPhaseSample_aestronglyMeasurable {b : ℝ} (hb : 0 < b) (μ : Measure ℝ)
-    [IsProbabilityMeasure μ] : AEStronglyMeasurable (modulatedPhaseSample b) (μ.prod ν) := by
+    [IsFiniteMeasure μ] : AEStronglyMeasurable (modulatedPhaseSample b) (μ.prod ν) := by
   let μν : Measure (ℝ × PhaseCircle) := μ.prod ν
   let F : ℝ × TraceClass (Cell 1) → TraceClass (Cell 1) := fun z => modulation z.1 z.2
   let signal : ℝ × PhaseCircle → TraceClass (Cell 1) := equalCellCircleField b ∘ phaseSubtract
   let input : ℝ × PhaseCircle → ℝ × TraceClass (Cell 1) := fun z => (z.1, signal z)
   have hx : AEStronglyMeasurable (Prod.fst : ℝ × PhaseCircle → ℝ) μν :=
     continuous_fst.aestronglyMeasurable
-  have hy : AEStronglyMeasurable signal μν := translatedField_aestronglyMeasurable hb μ
+  have hy : AEStronglyMeasurable signal μν := (translatedField_integrable hb μ).aestronglyMeasurable
   have hpair : AEStronglyMeasurable input μν := hx.prodMk hy
   have hm : Continuous F := modulation_continuous
   change AEStronglyMeasurable (F ∘ input) μν
   exact hm.comp_aestronglyMeasurable hpair
 
 theorem modulatedPhaseSample_integrable {b : ℝ} (hb : 0 < b) (μ : Measure ℝ)
-    [IsProbabilityMeasure μ] : Integrable (modulatedPhaseSample b) (μ.prod ν) := by
+    [IsFiniteMeasure μ] : Integrable (modulatedPhaseSample b) (μ.prod ν) := by
   refine (integrable_norm_iff (modulatedPhaseSample_aestronglyMeasurable hb μ)).mp ?_
   have hnorm (z : ℝ × PhaseCircle) :
       ‖modulatedPhaseSample b z‖ = ‖equalCellCircleField b (phaseSubtract z)‖ :=
     modulation_norm z.1 (equalCellCircleField b (phaseSubtract z))
   simp only [hnorm]
-  exact (phaseSubtract_measurePreserving μ).integrable_comp_of_integrable
-    (equalCellCircleField_integrable hb).norm
+  exact (translatedField_integrable hb μ).norm
 
-/-- Averaging over any probability distribution of translations and their matching
-unitary modulations does not increase the phase-averaged trace norm. -/
+/-- The integrated norm of the samples is the original phase mean times the
+frequency measure's mass. -/
+theorem phaseAverage_integral_norm {b : ℝ} (hb : 0 < b) (μ : Measure ℝ)
+    [IsFiniteMeasure μ] :
+    (∫ θ, ∫ t, ‖modulatedPhaseSample b (t, θ)‖ ∂μ ∂ν) = μ.real univ * profile b := by
+  rw [← integral_integral_swap (modulatedPhaseSample_integrable hb μ).norm]
+  have hinner (t : ℝ) : (∫ θ, ‖modulatedPhaseSample b (t, θ)‖ ∂ν) = profile b := by
+    simp only [modulatedPhaseSample, modulation_norm, profile]
+    let shift : PhaseCircle ≃ᵐ PhaseCircle := MeasurableEquiv.addRight (-(t : PhaseCircle))
+    have hshift : MeasurePreserving shift ν ν := measurePreserving_add_right ν _
+    change (∫ θ, ‖equalCellCircleField b (shift θ)‖ ∂ν) = _
+    exact hshift.integral_comp' (fun θ => ‖equalCellCircleField b θ‖)
+  simp only [hinner, integral_const, smul_eq_mul]
+
+/-- A finite frequency measure averages the translated modulated field with
+phase-averaged trace norm at most its total mass times the original mean. -/
 theorem phaseAverage_norm_le_profile {b : ℝ} (hb : 0 < b) (μ : Measure ℝ)
-    [IsProbabilityMeasure μ] :
-    (∫ θ, ‖∫ t, modulatedPhaseSample b (t, θ) ∂μ‖ ∂ν) ≤ profile b := by
+    [IsFiniteMeasure μ] :
+    (∫ θ, ‖∫ t, modulatedPhaseSample b (t, θ) ∂μ‖ ∂ν) ≤ μ.real univ * profile b := by
   have h := modulatedPhaseSample_integrable hb μ
   calc
     _ ≤ ∫ θ, ∫ t, ‖modulatedPhaseSample b (t, θ)‖ ∂μ ∂ν :=
       integral_mono_ae h.integral_prod_right.norm h.norm.integral_prod_right
         (ae_of_all _ fun θ => norm_integral_le_integral_norm _)
-    _ = profile b := by
-      rw [← integral_integral_swap h.norm]
-      have hinner (t : ℝ) : (∫ θ, ‖modulatedPhaseSample b (t, θ)‖ ∂ν) = profile b := by
-        simp only [modulatedPhaseSample, modulation_norm, profile]
-        let shift : PhaseCircle ≃ᵐ PhaseCircle := MeasurableEquiv.addRight (-(t : PhaseCircle))
-        have hshift : MeasurePreserving shift ν ν := measurePreserving_add_right ν _
-        change (∫ θ, ‖equalCellCircleField b (shift θ)‖ ∂ν) = _
-        exact hshift.integral_comp' (fun θ => ‖equalCellCircleField b θ‖)
-      simp only [hinner, integral_const, Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
+    _ = μ.real univ * profile b := phaseAverage_integral_norm hb μ
 
 end
 end D5.S3.Quantum.Analysis.Hankel.CauchyCell

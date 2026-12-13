@@ -31,11 +31,11 @@ distance once through the aliases and once through the continuous
 mixture. The $L^1$ norm of the width derivative is $2/(eb)$, giving the
 logarithmic modulus for the signed field and its mean.
 
-Phase translation preserves Haar measure and conjugation by a unit-cell
-modulation preserves the trace norm. The written proof combines these
-facts with Bochner Fubini to bound the mean trace norm after averaging
-against the exponential density. The same bound for the canonical
-Cauchy phase field holds for any probability measure on frequencies.
+The written proof gives the rank-one projection shift under modulation.
+It uses unitary trace-norm invariance, joint continuity, Haar translation
+invariance and Bochner Fubini to establish contraction for the exponential
+probability measure. The formal development adds quantitative modulation
+estimates and tracks the total mass for any finite frequency measure.
 
 ## Verified locator
 

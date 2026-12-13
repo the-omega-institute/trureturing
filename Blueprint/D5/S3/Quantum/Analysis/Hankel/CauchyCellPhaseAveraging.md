@@ -10,9 +10,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_rankOne` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
@@ -24,19 +22,17 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_norm` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
 The physical unit-cell modulation is an isometry. The trace-norm sandwich identity applies to the entire trace-class space.
 
-**Theorem 1.3 (Modulation is jointly continuous in frequency and trace-class input).**
+**Theorem 1.3 (Frequency modulation is 2-Lipschitz in operator norm).**
 
-Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_continuous`
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_lipschitz`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_continuous` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_lipschitz` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,23 +40,47 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulati
 
 *Commentary.*
 
-The operator-norm Lipschitz estimate for unit-cell modulations controls the two terms from changing the left and right factors. The isometry controls a change of the trace-class input.
+Changing the modulation alters the two factors in the conjugation. Each alteration contributes at most the frequency difference times the input trace norm.
 
-**Theorem 1.4 (The translated modulated field is integrable on the product probability space).**
+**Theorem 1.4 (Changing the frequency and input admits a joint trace-norm bound).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_joint_sub_norm_le`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_joint_sub_norm_le` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+
+*Commentary.*
+
+Changing the input costs its trace-norm distance by isometry. One may change the frequency on the smaller of the two inputs.
+
+**Theorem 1.5 (The modulated field is integrable for any finite frequency measure).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulatedPhaseSample_integrable`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulatedPhaseSample_integrable` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
-Phase translation preserves the normalized Haar measure at each frequency. Modulation leaves the trace norm equal to the norm of the unmodulated field at that translated phase.
+The written proof uses the exponential probability distribution. For a finite measure the shear preserves the whole product measure. Modulation leaves the norm equal to the norm of the field at the translated phase.
 
-**Theorem 1.5 (Probability averaging contracts the phase-averaged trace norm).**
+**Theorem 1.6 (The integrated sample norm equals mass times the phase mean).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAverage_integral_norm`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAverage_integral_norm` (`✓ std3`). ∎
+
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+
+*Commentary.*
+
+Fubini and Haar invariance give the original phase mean at each frequency. Integrating that constant gives the finite-measure form of the written identity.
+
+**Theorem 1.7 (Averaging bounds the phase mean by mass times the original mean).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAverage_norm_le_profile`
 
@@ -70,13 +90,15 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAve
 
 *Commentary.*
 
-The norm of a Bochner integral is at most the integral of the norm. Fubini, the modulation isometry, and translation invariance then recover the original phase mean. The argument applies to any probability distribution of frequencies.
+The norm of a Bochner integral is at most the integral of the norm. The sample norm identity supplies the bound for a finite measure. For the exponential probability measure this recovers the contraction in the written proof.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulatedPhaseSample_integrable`
-- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_continuous`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_joint_sub_norm_le`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_lipschitz`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_norm`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_rankOne`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAverage_integral_norm`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAverage_norm_le_profile`
 - Dependency: [D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase](CauchyCellPhase.md)
