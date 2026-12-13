@@ -14,6 +14,12 @@ triage: anchor
 
 # Sikora and Kuc, *A parity identity for tournaments and the inducibility of carousels*
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2612.14000
+
+Source: https://arxiv.org/abs/2612.14000v1
+
 Corollary 1.2 gives the universal bound $2\varphi^n-1$ at order $n$ for vertex sets with equal induced indegree parity. The count includes the empty set and $\varphi=(1+\sqrt{5})/2$. [Corollary 1.2](https://arxiv.org/html/2612.14000v1#S1.Thmtheorem2)
 
 Question 9.2(c) asks, “Is the base φ in Corollary 1.2 optimal?” The repository’s explicit tournament and unconditional lower bound supply the affirmative direction. [Question 9.2(c)](https://arxiv.org/html/2612.14000v1#S9.I2.ix3.p1.1)
