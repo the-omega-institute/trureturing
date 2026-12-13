@@ -20,70 +20,89 @@ open _root_.D5.S3.Geometry.Polygons.Roldan.Lattice
 open _root_.D5.S3.Geometry.Polygons.Roldan.Interfaces
 open _root_.D5.S3.Geometry.Polygons.Roldan.TwoChord
 
-abbrev Pieces4 := Fin 4 → Finset Cell
+/-- A family of whole-cell pieces indexed by its labels. -/
+abbrev IndexedPieces (ι : Type*) := ι → Finset Cell
 
-def piece (p : Pieces4) (i : Fin 4) : Set Plane := realization (p i)
+/-- The four labelled pieces in Roldán's question. -/
+abbrev Pieces4 := IndexedPieces (Fin 4)
 
-/-- Four nonempty convex unions of distinct unit triangles covering the hexagon.
+variable {ι : Type*}
+
+def piece (p : IndexedPieces ι) (i : ι) : Set Plane := realization (p i)
+
+/-- Nonempty convex unions of disjoint elementary triangles covering the hexagon.
 Shared edges and vertices are allowed. -/
-structure Partitions (n : ℤ) (p : Pieces4) : Prop where
+structure Partitions [Fintype ι] (n : ℤ) (p : IndexedPieces ι) : Prop where
   cover : Finset.univ.biUnion p = (hex n).cells
   disjoint : Pairwise (fun i j => Disjoint (p i) (p j))
   nonempty : ∀ i, (p i).Nonempty
   convex : ∀ i, Convex ℝ (piece p i)
 
-def Noncongruent (p : Pieces4) : Prop :=
+def Noncongruent (p : IndexedPieces ι) : Prop :=
   Pairwise (fun i j => ¬ Congruent (piece p i) (piece p j))
 
-def area (p : Pieces4) (i : Fin 4) : ℤ := (p i).card
+def area (p : IndexedPieces ι) (i : ι) : ℤ := (p i).card
 
-noncomputable def areas (p : Pieces4) : Finset ℤ := Finset.univ.image (area p)
+section
 
-theorem area_mem (p : Pieces4) (i : Fin 4) : area p i ∈ areas p :=
+variable [Fintype ι]
+
+noncomputable def areas (p : IndexedPieces ι) : Finset ℤ := Finset.univ.image (area p)
+
+theorem area_mem (p : IndexedPieces ι) (i : ι) : area p i ∈ areas p :=
   Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩
 
-theorem areas_nonempty (p : Pieces4) : (areas p).Nonempty := ⟨_, area_mem p 0⟩
+variable [Nonempty ι]
 
-noncomputable def leastArea (p : Pieces4) : ℤ := (areas p).min' (areas_nonempty p)
+theorem areas_nonempty (p : IndexedPieces ι) : (areas p).Nonempty :=
+  Finset.univ_nonempty.image _
 
-noncomputable def greatestArea (p : Pieces4) : ℤ := (areas p).max' (areas_nonempty p)
+noncomputable def leastArea (p : IndexedPieces ι) : ℤ := (areas p).min' (areas_nonempty p)
 
-noncomputable def defect (p : Pieces4) : ℤ := greatestArea p - leastArea p
+noncomputable def greatestArea (p : IndexedPieces ι) : ℤ := (areas p).max' (areas_nonempty p)
 
-theorem least_le_area (p : Pieces4) (i : Fin 4) : leastArea p ≤ area p i :=
+noncomputable def defect (p : IndexedPieces ι) : ℤ := greatestArea p - leastArea p
+
+theorem least_le_area (p : IndexedPieces ι) (i : ι) : leastArea p ≤ area p i :=
   Finset.min'_le _ _ (area_mem p i)
 
-theorem area_le_greatest (p : Pieces4) (i : Fin 4) : area p i ≤ greatestArea p :=
+theorem area_le_greatest (p : IndexedPieces ι) (i : ι) : area p i ≤ greatestArea p :=
   Finset.le_max' _ _ (area_mem p i)
 
-theorem area_le_area_add_defect (p : Pieces4) (i j : Fin 4) :
+theorem area_le_area_add_defect (p : IndexedPieces ι) (i j : ι) :
     area p i ≤ area p j + defect p := by
   have h₁ := area_le_greatest p i
   have h₂ := least_le_area p j
   unfold defect
   omega
 
-theorem leastArea_attained (p : Pieces4) : ∃ i, area p i = leastArea p := by
+theorem leastArea_attained (p : IndexedPieces ι) : ∃ i, area p i = leastArea p := by
   obtain ⟨i, _, hi⟩ := Finset.mem_image.mp (Finset.min'_mem (areas p) (areas_nonempty p))
   exact ⟨i, hi⟩
 
-theorem greatestArea_attained (p : Pieces4) : ∃ i, area p i = greatestArea p := by
+theorem greatestArea_attained (p : IndexedPieces ι) : ∃ i, area p i = greatestArea p := by
   obtain ⟨i, _, hi⟩ := Finset.mem_image.mp (Finset.max'_mem (areas p) (areas_nonempty p))
   exact ⟨i, hi⟩
 
-theorem Partitions.area_pos {n : ℤ} {p : Pieces4} (hp : Partitions n p) (i : Fin 4) :
+end
+
+section
+
+variable [Fintype ι]
+
+theorem Partitions.area_pos {n : ℤ} {p : IndexedPieces ι} (hp : Partitions n p) (i : ι) :
     0 < area p i := by
   unfold area
   exact_mod_cast Finset.card_pos.mpr (hp.nonempty i)
 
-theorem Partitions.area_sum {n : ℤ} {p : Pieces4} (hn : 0 ≤ n) (hp : Partitions n p) :
+theorem Partitions.area_sum {n : ℤ} {p : IndexedPieces ι} (hn : 0 ≤ n) (hp : Partitions n p) :
     ∑ i, area p i = 6*n^2 := by
   rw [← hex_area hn]
   change (∑ i, ((p i).card : ℤ)) = (((hex n).cells).card : ℤ)
   exact_mod_cast (Finset.card_biUnion (s := Finset.univ)
     (fun i _ j _ hij => hp.disjoint hij)).symm.trans (congrArg Finset.card hp.cover)
 
-theorem Partitions.realization_cover {n : ℤ} {p : Pieces4} (hn : 0 < n)
+theorem Partitions.realization_cover {n : ℤ} {p : IndexedPieces ι} (hn : 0 < n)
     (hp : Partitions n p) : (⋃ i, piece p i) = (hex n).region := by
   have hstrict : (hex n).strict.Nonempty := by
     refine ⟨(0,0), ?_⟩
@@ -99,8 +118,8 @@ theorem Partitions.realization_cover {n : ℤ} {p : Pieces4} (hn : 0 < n)
   · rintro ⟨c, ⟨i, hc⟩, hz⟩
     exact ⟨i, c, hc, hz⟩
 
-theorem Partitions.flat_interfaces {n : ℤ} {p : Pieces4} (hp : Partitions n p)
-    {i j : Fin 4} (hij : i ≠ j) :
+theorem Partitions.flat_interfaces {n : ℤ} {p : IndexedPieces ι} (hp : Partitions n p)
+    {i j : ι} (hij : i ≠ j) :
     let S := piece p i ∩ piece p j
     S = ∅ ∨ (∃ z : Plane, IsLatticePoint z ∧ S = {z}) ∨
       ∃ (a : Axis) (k : ℤ) (x y : Plane),
@@ -109,6 +128,8 @@ theorem Partitions.flat_interfaces {n : ℤ} {p : Pieces4} (hp : Partitions n p)
         ((piece p i ⊆ a.lower k ∧ piece p j ⊆ a.upper k) ∨
          (piece p i ⊆ a.upper k ∧ piece p j ⊆ a.lower k)) :=
   flat_interface (hp.disjoint hij) (hp.convex i) (hp.convex j)
+
+end
 
 private theorem sum_between {p : Pieces4} (hd : defect p = 1) :
     4*leastArea p < ∑ i, area p i ∧ ∑ i, area p i < 4*(leastArea p+1) := by
@@ -237,9 +258,5 @@ theorem no_pairwise_noncongruent_unit {p : Pieces4} (hp : Partitions 1 p)
   have h13 := h 1 3 (by decide)
   have h23 := h 2 3 (by decide)
   omega
-
-theorem no_defect_one_unit {p : Pieces4} (hp : Partitions 1 p)
-    (hnc : Noncongruent p) : defect p ≠ 1 :=
-  (no_pairwise_noncongruent_unit hp hnc).elim
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece

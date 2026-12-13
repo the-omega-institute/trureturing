@@ -17,7 +17,7 @@ namespace D5.S3.Geometry.Polygons.Roldan.FourPiece
 
 open _root_.D5.S3.Geometry.Polygons.Roldan.Lattice
 open _root_.D5.S3.Geometry.Polygons.Roldan.Interfaces
-open _root_.D5.S3.Geometry.Polygons.Roldan.Classification (mem_real closed_real)
+open _root_.D5.S3.Geometry.Polygons.Roldan.Classification (mem_real closed_real coord_combo)
 open Set
 open scoped BigOperators
 
@@ -39,18 +39,13 @@ theorem point_add_ray_ne (v : Vertex) (a : Fin 6) :
   intro h
   exact ray_nonzero a (add_left_cancel (Vertex.point_injective h |>.trans (add_zero v).symm))
 
-private theorem coord_vertex_combo (a : Axis) (u v : ℝ) (p q : Plane) :
-    a.coord (u • p + v • q) = u * a.coord p + v * a.coord q := by
-  cases a <;> simp [Axis.coord, smul_eq_mul]
-  ring
-
 theorem segment_subset_line {a : Axis} {k : ℤ} {x y : Plane}
     (hx : x ∈ a.line k) (hy : y ∈ a.line k) : segment ℝ x y ⊆ a.line k := by
   rintro _ ⟨u,v,_,_,huv,rfl⟩
   change a.coord x = (k : ℝ) at hx
   change a.coord y = (k : ℝ) at hy
   change a.coord (u • x + v • y) = (k : ℝ)
-  rw [coord_vertex_combo, hx, hy, ← add_mul, huv, one_mul]
+  rw [coord_combo, hx, hy, ← add_mul, huv, one_mul]
 
 theorem line_gradient_iff (a : Axis) (k : ℤ) (v w : Vertex) :
     v.point ∈ a.line k → w.point ∈ a.line k →

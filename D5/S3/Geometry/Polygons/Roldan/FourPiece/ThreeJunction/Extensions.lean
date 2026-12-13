@@ -69,7 +69,7 @@ theorem third_edge (hn : 0 < n) (h4 : (junctionVertices n p 4).card = 0)
   have heK : e ≠ T.side k := by intro h; exact he (by simp [h])
   let E := hp.flatEdge e.property
   have hv : E.endpoint (T.corner i) := (Finset.mem_filter.mp hei).2
-  obtain ⟨w,hw,hwi,hs⟩ := other_endpoint E hv
+  obtain ⟨w,hw,hwi,hs⟩ := FlatEdge.other_endpoint E hv
   refine ⟨e,w,heJ,heK,⟨hv,hw,hwi.symm⟩,?_⟩
   intro hstrict
   have hIn : e ∈ innerEdges hp := by
@@ -186,8 +186,8 @@ theorem exists_extension (hn : 0 < n) (h4 : (junctionVertices n p 4).card = 0)
     · exact ⟨1,rfl⟩
     · exact ⟨2,rfl⟩
   obtain ⟨a,ha⟩ := haxis
-  have hvL := support_on_line E (E.endpoint_mem hjoin.1)
-  have hwL := support_on_line E (E.endpoint_mem hjoin.2.1)
+  have hvL := FlatEdge.support_on_line E (E.endpoint_mem hjoin.1)
+  have hwL := FlatEdge.support_on_line E (E.endpoint_mem hjoin.2.1)
   have hsimilar {a : Fin 3} (h : E.axis = triangleAxis a) :
       T.gap a w.point = T.gap a (T.corner i).point := by
     rw [h] at hvL hwL

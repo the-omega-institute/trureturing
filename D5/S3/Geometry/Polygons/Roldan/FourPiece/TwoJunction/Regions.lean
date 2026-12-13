@@ -110,7 +110,7 @@ private theorem TwoIntactYWedges.turn_into_sector {n : ℤ} {p : Pieces4} {v : V
     · rwa [turnY₂_coords]
 
 /-- The class-A rotation and reflection move the apex into the sector
-prescribed by the existing YTRegions predicate and permute whole wedges. -/
+with nonnegative axial coordinates and permute whole wedges. -/
 theorem TwoIntactYWedges.normalize_yt {n : ℤ} {p : Pieces4} {v : Vertex}
     (h : TwoIntactYWedges n p v) (hv : InteriorApex n v.1 v.2) :
     ∃ g : List Symmetry, YTRegions n (oriented p g) := by
@@ -137,19 +137,5 @@ theorem Partitions.two_junction_region_geometry {n : ℤ} {p : Pieces4}
   · exact ⟨g,Or.inl (h.two_y_regions hq hn ht)⟩
   · obtain ⟨g',hg'⟩ := (h.yt_intact_wedges hq hn h₀ h₃ ht).normalize_yt h.apex_left
     exact ⟨g ++ g',Or.inr (by rw [oriented_append]; exact hg')⟩
-
-/-- The verified geometry feeds the prior arithmetic and congruence analysis,
-excluding defect one in this graph case. -/
-theorem no_defect_one_two_junctions {n : ℤ} {p : Pieces4}
-    (hn : 0 < n) (hp : Partitions n p) (hnc : Noncongruent p)
-    (hc : ¬ HasFullChord n p)
-    (h3 : (junctionVertices n p 3).card = 2)
-    (h4 : (junctionVertices n p 4).card = 0) (he : (innerEdges hp).card = 1) :
-    defect p ≠ 1 := by
-  obtain ⟨g,h | h⟩ := hp.two_junction_region_geometry hn hc h3 h4 he
-  · rw [← oriented_defect p g]
-    exact no_defect_one_two_y_regions (by omega) (oriented_noncongruent hnc g) h
-  · rw [← oriented_defect p g]
-    exact no_defect_one_yt_regions (by omega) (oriented_noncongruent hnc g) h
 
 end D5.S3.Geometry.Polygons.Roldan.FourPiece

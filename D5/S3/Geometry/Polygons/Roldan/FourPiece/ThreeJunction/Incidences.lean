@@ -1,6 +1,6 @@
 /- GID: D5/S3/Geometry/Polygons/Roldan/FourPiece/ThreeJunction/Incidences
    generality: G
-   mirror-B: none(waiver:proof-helper-in-main-import-closure)
+   mirror-B: none(waiver:standalone-pinwheel-incidence-lemmas)
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
    utility: none
@@ -57,8 +57,8 @@ theorem Extension.opposite_rays (L : Labels T) {i j k : Fin 3}
   have hJ := T.joins j i k hji.symm hjk.symm hki.symm
   obtain ⟨d,hd,_⟩ := E.endpoint_direction hJ.1
   obtain ⟨e,he,_⟩ := F.endpoint_direction A.joins.1
-  have hdL := parallel_ray_of_segment (hd.trans (support_on_line E))
-  have heL := parallel_ray_of_segment (he.trans (support_on_line F))
+  have hdL := parallel_ray_of_segment (hd.trans (FlatEdge.support_on_line E))
+  have heL := parallel_ray_of_segment (he.trans (FlatEdge.support_on_line F))
   change ParallelRay F.axis e at heL
   rw [A.axis] at heL
   have transOf {f : FlatEdgeIndex p} {t : Fin 6}

@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Geometry.Polygons.Roldan.FourPiece
 
-open _root_.D5.S3.Geometry.Polygons.Roldan.TwoChord (center_mem_iff cells_eq_of_region_eq)
+open _root_.D5.S3.Geometry.Polygons.Roldan.TwoChord (center_mem_iff)
 open _root_.D5.S3.Geometry.Polygons.Roldan.Lattice
 open _root_.D5.S3.Geometry.Polygons.Roldan.Interfaces (latticePoint)
 open _root_.D5.S3.Geometry.Polygons.Roldan.Classification (mem_real)

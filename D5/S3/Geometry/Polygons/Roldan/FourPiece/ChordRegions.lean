@@ -20,8 +20,8 @@ namespace D5.S3.Geometry.Polygons.Roldan.FourPiece
 open _root_.D5.S3.Geometry.Polygons.Roldan.Lattice
 open _root_.D5.S3.Geometry.Polygons.Roldan.Interfaces
 open _root_.D5.S3.Geometry.Polygons.Roldan.Classification
-open _root_.D5.S3.Geometry.Polygons.Roldan.TwoChord (center_mem_iff cells_eq_of_region_eq)
-open _root_.D5.S3.Geometry.Polygons.Roldan.TwoChord (Symmetry image_eq_of_mem)
+open _root_.D5.S3.Geometry.Polygons.Roldan.TwoChord
+  (Symmetry image_eq_of_mem center_mem_iff cells_eq_of_region_eq)
 open Set
 
 theorem cell_subset_of_region_subset {s t : Finset Cell}
