@@ -503,11 +503,7 @@ async function checkpointRequest(core, request, succeeded,
       core.warning = warning;
       core.error = error;
     }
-    if (succeeded(result)) return result;
-    const failedAfterRetry = retriedEmptyRestore && (result === undefined || failure !== undefined);
-    const emptyRestoreFailure = emptyRestoreLogs > 0 &&
-      (emptyRestoreLogs > 1 || terminalFailure !== undefined || retrySeconds === undefined);
-    if (failedAfterRetry || emptyRestoreFailure) {
+    if (emptyRestoreLogs > 0) {
       // The SDK can swallow a restore exception with an empty message.
       const ms = 250 + Math.random() * 250;
       if (!retriedEmptyRestore && emptyRestoreLogs === 1 && failure === undefined &&
@@ -517,9 +513,12 @@ async function checkpointRequest(core, request, succeeded,
         await delay(ms);
         continue;
       }
-      const detail = terminalFailure ?? failure ??
-        (emptyRestoreLogs ? emptyRestoreDiagnostic : 'cache miss after an empty restore diagnostic');
-      throw new Error(catalogRestore + ': ' + detail);
+      throw new Error(catalogRestore + ': ' + (terminalFailure ?? failure ?? emptyRestoreDiagnostic));
+    }
+    if (succeeded(result)) return result;
+    if (retriedEmptyRestore && (terminalFailure !== undefined ||
+        (result === undefined && retrySeconds === undefined))) {
+      throw new Error(catalogRestore + ': ' + (terminalFailure ?? 'cache miss after an empty restore diagnostic'));
     }
     const canRestore = preserveFailedReceipt && !rejected;
     if (retrySeconds === undefined) {

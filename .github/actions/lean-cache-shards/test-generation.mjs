@@ -565,7 +565,7 @@ esac
   assert.match(invalidCatalog.stderr, /invalid compiler checkpoint address/);
 });
 
-test('compiler catalog payload restores retry only the bare SDK diagnostic and verify the bytes', async t => {
+test('compiler catalog payload restores recover from a sole bare SDK diagnostic and verify the bytes', async t => {
   const { root, env } = await fixture(t);
   const storage = join(root, 'cache');
   await mkdir(storage);
@@ -579,6 +579,8 @@ test('compiler catalog payload restores retry only the bare SDK diagnostic and v
   const warning = ['warning', 'Failed to restore: '];
   const error = ['error', warning[1]];
   const denied = ['error', 'Failed to restore: HTTP 403 Forbidden'];
+  const unavailable = ['warning', 'HTTP 503 Service Unavailable'];
+  const throttled = ['warning', 'HTTP 429 Too Many Requests'];
   const invoke = async (args, replay, overrides = {}) => {
     await writeFile(trace, '');
     const result = spawnSync(process.execPath, [action, ...args], {
@@ -599,6 +601,23 @@ test('compiler catalog payload restores retry only the bare SDK diagnostic and v
   assert.equal(await readFile(output, 'utf8'), bytes);
   await rm(output);
 
+  await t.test('named transient backoff continues after the bare retry', async () => {
+    const recovered = await invoke(get, [[warning], [unavailable], [throttled]]);
+    assert.equal(recovered.status, 0, recovered.stderr);
+    assert.deepEqual(recovered.keys, [key, key, key, key]);
+    assert.equal(recovered.stdout.match(/Retrying Actions Cache request in/g)?.length, 2);
+    assert.equal(await readFile(output, 'utf8'), bytes);
+    await rm(output);
+  });
+
+  await t.test('bare and named diagnostics in one request fail before a later hit', async () => {
+    const mixed = await invoke(get, [[warning, unavailable]]);
+    assert.equal(mixed.status, 1, mixed.stderr);
+    assert.match(mixed.stderr, /compiler-cache-get catalog restore: HTTP 503 Service Unavailable/);
+    assert.deepEqual(mixed.keys, [key]);
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  });
+
   const readback = await invoke(put, [[error]]);
   assert.equal(readback.status, 0, readback.stderr);
   assert.deepEqual(readback.keys, [key, key]);
@@ -611,9 +630,11 @@ test('compiler catalog payload restores retry only the bare SDK diagnostic and v
   for (const [replay, diagnostic] of [
     [[[warning], [warning]], /compiler-cache-get catalog restore: Failed to restore: /],
     [[[warning], []], /compiler-cache-get catalog restore: cache miss/],
+    [[[error], [unavailable], []], /compiler-cache-get catalog restore: cache miss/],
+    [[[error], [unavailable], [warning]], /compiler-cache-get catalog restore: Failed to restore: /],
     [[[denied, warning]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
-    [[[warning, denied, ['warning', 'HTTP 503 Service Unavailable']]],
-      /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning, denied, unavailable]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
+    [[[warning], [denied, unavailable]], /compiler-cache-get catalog restore: Failed to restore: HTTP 403 Forbidden/],
     [[[warning, error]], /compiler-cache-get catalog restore: Failed to restore: /],
     [[[['warning', 'Failed to restore:']]], /Failed to restore:/],
   ]) {
@@ -631,6 +652,13 @@ test('compiler catalog payload restores retry only the bare SDK diagnostic and v
   assert.deepEqual(corrupt.keys, [key, key]);
   await assert.rejects(readFile(output), { code: 'ENOENT' });
   await rm(entry);
+  await t.test('bare and named diagnostics in one request fail before a later miss', async () => {
+    const mixed = await invoke(get, [[unavailable, error]]);
+    assert.equal(mixed.status, 1, mixed.stderr);
+    assert.match(mixed.stderr, /compiler-cache-get catalog restore: HTTP 503 Service Unavailable/);
+    assert.deepEqual(mixed.keys, [key]);
+    await assert.rejects(readFile(output), { code: 'ENOENT' });
+  });
   const miss = await invoke(get, []);
   assert.equal(miss.status, 4, miss.stderr);
   assert.deepEqual(miss.keys, [key]);
