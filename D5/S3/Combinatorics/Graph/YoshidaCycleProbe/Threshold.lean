@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Threshold
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Transfer the catalog chains to every coloring of the complete graph at order eight. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.CatalogCover
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.CatalogReadout
 

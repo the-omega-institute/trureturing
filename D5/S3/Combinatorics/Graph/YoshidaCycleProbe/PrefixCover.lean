@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/PrefixCover
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Derive catalog completeness through order seven from checked extensions. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Prefix.Order2
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Prefix.Order3
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Prefix.Order4

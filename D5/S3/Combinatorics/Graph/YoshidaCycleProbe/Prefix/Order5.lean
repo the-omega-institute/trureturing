@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Prefix/Order5
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/PrefixCover.cover7; instance=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Prefix/Order5.step5_checked
+   digest: Replay the checked one-vertex extension rows for host order 5. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Catalogs
 
 namespace YoshidaCycleProbe

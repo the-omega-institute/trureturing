@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/FinalSteps/Part11
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/CatalogCover.cover8; instance=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/FinalSteps/Part11.step8Part11_checked
+   digest: Replay the order-eight extension rows 33792 through 36863. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Catalogs
 
 namespace YoshidaCycleProbe

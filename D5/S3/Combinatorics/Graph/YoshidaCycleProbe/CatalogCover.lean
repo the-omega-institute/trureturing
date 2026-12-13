@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/CatalogCover
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Combine checked extensions to prove completeness of the order-eight catalog. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.PrefixCover
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.FinalSteps.Part00
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.FinalSteps.Part01

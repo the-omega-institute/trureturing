@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/FinalWitnesses/Part02
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/CatalogReadout.catalog8_hasChain; instance=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/FinalWitnesses/Part02.witnessPart02
+   digest: Replay chain witnesses for order-eight catalog indices 1280 through 1919. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Catalogs
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.WitnessReplay
 

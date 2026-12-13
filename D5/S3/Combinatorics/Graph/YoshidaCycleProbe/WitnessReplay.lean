@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/WitnessReplay
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/FinalWitnesses/Part00.witnessPart00; instance=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/FinalWitnesses/Part00.witnessPart00
+   digest: Check packed chain witnesses and transport them along catalog relabelings. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Replay
 
 /-! Kernel checks for the literal witnesses attached to the eight-vertex catalog. -/

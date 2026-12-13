@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/CatalogReadout
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Combine the checked witness ranges across the order-eight catalog. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.FinalWitnesses.Part00
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.FinalWitnesses.Part01
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.FinalWitnesses.Part02

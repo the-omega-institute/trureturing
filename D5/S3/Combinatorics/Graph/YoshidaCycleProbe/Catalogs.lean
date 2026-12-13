@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Catalogs
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Packed edge-color masks for the catalogs at host orders one through eight. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Replay
 
 namespace YoshidaCycleProbe

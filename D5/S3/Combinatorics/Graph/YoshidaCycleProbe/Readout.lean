@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Readout
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Copy, mathlib/module/Mathlib.Combinatorics.SimpleGraph.CycleGraph]
+   utility: none
+   digest: Read out six-cycle chains and prove the seven-vertex lower bound. -/
+
 import Mathlib.Combinatorics.SimpleGraph.Copy
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
@@ -97,16 +105,8 @@ def Valid (r : Row) : Prop :=
   (∀ j k, j ≠ k → ∀ i ∈ r.masks j, ∀ x ∈ r.masks k,
     placedEdge (r.place j) i ≠ placedEdge (r.place k) x)
 
-instance (r : Row) : Decidable (Valid r) := by
-  unfold Valid
-  infer_instance
-
 def Fits (c : Coloring 8) (r : Row) : Prop :=
   ∀ j i, i ∈ r.masks j → c (placedEdge (r.place j) i) = r.color j
-
-instance (c : Coloring 8) (r : Row) : Decidable (Fits c r) := by
-  unfold Fits
-  infer_instance
 
 private def placeCopy {n : ℕ} (G : SimpleGraph (Fin 6)) (f : Fin 6 ↪ Fin n) :
     G.Copy (⊤ : SimpleGraph (Fin n)) :=

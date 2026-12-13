@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Normalization
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-six-cycle-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: [mathlib/module/Mathlib.Logic.Equiv.Fin.Basic]
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Replay.covers_of_replay; instance=D5/S3/Combinatorics/Graph/YoshidaCycleProbe/Prefix/Order2.step2_checked
+   digest: Check one-vertex extensions and lift catalog coverage to the next host order. -/
+
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.Readout
 import Mathlib.Logic.Equiv.Fin.Basic
 
