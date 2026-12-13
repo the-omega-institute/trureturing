@@ -241,3 +241,232 @@ def junctionRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 
 
 end
 end Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+
+namespace Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Quantum.PureState.TrineEqualPairFrontier
+open _root_.Reg.D5.S3.Quantum.PureState.TrineHeraldedCloning (soleRoleSensitivity)
+open LeanInformationAudit Matrix
+open scoped ComplexOrder
+
+noncomputable section
+
+local notation "CompressionGram" => Matrix (Fin 3) (Fin 3) ℂ
+
+abbrev compressionSignature (OutputType : Type) : Signature where
+  Params := Unit
+  State _ := CompressionGram
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := OutputType
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def oddFormLaw (R : Realization (compressionSignature ℂ)) : Prop :=
+  ∀ {A : CompressionGram} (_hA : A.PosSemidef)
+    {d : ℝ} (_h₁ : A 1 1 = ↑d) (_h₂ : A 2 2 = ↑d),
+    R.readout () () A = ↑(2 * (d - (A 1 2).re) : ℝ)
+
+abbrev oddFormArena : Arena where
+  signature := compressionSignature ℂ
+  Law := oddFormLaw
+
+private def oddFormActual : Realization (compressionSignature ℂ) :=
+  realize (compressionSignature ℂ) (fun _ _ A => (star (![0, 1, -1] : Fin 3 → ℂ) ⬝ᵥ (A *ᵥ ![0, 1, -1]))) (fun e => nomatch e)
+
+private def oddFormIntervention : Realization (compressionSignature ℂ) :=
+  realize (compressionSignature ℂ) (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem oddFormRejectsIntervention : ¬ oddFormLaw oddFormIntervention := by
+  intro h
+  have hbad := h (A := (1 : CompressionGram)) Matrix.PosSemidef.one
+    (d := 1) (by simp) (by simp)
+  norm_num [oddFormIntervention, realize, compressionSignature] at hbad
+
+def oddFormEvidence : Registration oddFormArena (type_of% (@odd_form)) where
+  actual := oddFormActual
+  bridge := Iff.rfl
+  variation := ⟨@odd_form, oddFormIntervention, oddFormRejectsIntervention⟩
+  sensitivity := soleRoleSensitivity (A := oddFormArena) oddFormActual oddFormIntervention
+    rfl oddFormRejectsIntervention
+  dependence := by
+    intro i
+    refine ⟨(), 0, 1, ?_⟩
+    change (star (![0, 1, -1] : Fin 3 → ℂ) ⬝ᵥ
+      ((0 : CompressionGram) *ᵥ ![0, 1, -1])) ≠
+      (star (![0, 1, -1] : Fin 3 → ℂ) ⬝ᵥ
+      ((1 : CompressionGram) *ᵥ ![0, 1, -1]))
+    norm_num [dotProduct, Fin.sum_univ_succ, Pi.star_apply]
+
+def oddFormRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@odd_form) (Realization (compressionSignature ℂ)) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineEqualPairFrontier.odd_form.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier.oddFormEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨oddFormArena⟩
+  objectArena := .source ⟨oddFormArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source oddFormArena ⟨oddFormEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize (compressionSignature ℂ)
+    (fun _ _ A => (star (![0, 1, -1] : Fin 3 → ℂ) ⬝ᵥ (A *ᵥ ![0, 1, -1]))) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineEqualPairFrontier
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def oddBoundLaw (R : Realization (compressionSignature ℝ)) : Prop :=
+  ∀ {A : CompressionGram} (_hA : A.PosSemidef)
+    {d : ℝ} (_h₁ : A 1 1 = ↑d) (_h₂ : A 2 2 = ↑d),
+    R.readout () () A ≤ d
+
+abbrev oddBoundArena : Arena where
+  signature := compressionSignature ℝ
+  Law := oddBoundLaw
+
+private def oddBoundActual : Realization (compressionSignature ℝ) :=
+  realize (compressionSignature ℝ) (fun _ _ A => (A 1 2).re) (fun e => nomatch e)
+
+private def oddBoundIntervention : Realization (compressionSignature ℝ) :=
+  realize (compressionSignature ℝ) (fun _ _ _ => 1) (fun e => nomatch e)
+
+private theorem oddBoundRejectsIntervention : ¬ oddBoundLaw oddBoundIntervention := by
+  intro h
+  have hbad := h (A := (0 : CompressionGram)) Matrix.PosSemidef.zero
+    (d := 0) (by simp) (by simp)
+  norm_num [oddBoundIntervention, realize, compressionSignature] at hbad
+
+def oddBoundEvidence : Registration oddBoundArena (type_of% (@odd_bound)) where
+  actual := oddBoundActual
+  bridge := Iff.rfl
+  variation := ⟨@odd_bound, oddBoundIntervention, oddBoundRejectsIntervention⟩
+  sensitivity := soleRoleSensitivity (A := oddBoundArena) oddBoundActual oddBoundIntervention
+    rfl oddBoundRejectsIntervention
+  dependence := by
+    intro i
+    refine ⟨(), 0, fun _ _ => 1, ?_⟩
+    change ((0 : CompressionGram) 1 2).re ≠ (1 : ℂ).re
+    norm_num
+
+def oddBoundRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@odd_bound) (Realization (compressionSignature ℝ)) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineEqualPairFrontier.odd_bound.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier.oddBoundEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨oddBoundArena⟩
+  objectArena := .source ⟨oddBoundArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source oddBoundArena ⟨oddBoundEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize (compressionSignature ℝ)
+    (fun _ _ A => (A 1 2).re) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineEqualPairFrontier
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def evenBoundLaw (R : Realization (compressionSignature ℝ)) : Prop :=
+  ∀ {A : CompressionGram} (_hA : A.PosSemidef)
+    {a d : ℝ} (_h₀ : A 0 0 = ↑a) (_h₁ : A 1 1 = ↑d) (_h₂ : A 2 2 = ↑d),
+    R.readout () () A ^ 2 ≤ a * (d + (A 1 2).re) / 2
+
+abbrev evenBoundArena : Arena where
+  signature := compressionSignature ℝ
+  Law := evenBoundLaw
+
+private def evenBoundActual : Realization (compressionSignature ℝ) :=
+  realize (compressionSignature ℝ) (fun _ _ A => ‖(A 0 1 + A 0 2) / 2‖) (fun e => nomatch e)
+
+private def evenBoundIntervention : Realization (compressionSignature ℝ) :=
+  realize (compressionSignature ℝ) (fun _ _ _ => 1) (fun e => nomatch e)
+
+private theorem evenBoundRejectsIntervention : ¬ evenBoundLaw evenBoundIntervention := by
+  intro h
+  have hbad := h (A := (0 : CompressionGram)) Matrix.PosSemidef.zero
+    (a := 0) (d := 0) (by simp) (by simp) (by simp)
+  norm_num [evenBoundIntervention, realize, compressionSignature] at hbad
+
+def evenBoundEvidence : Registration evenBoundArena (type_of% (@even_bound)) where
+  actual := evenBoundActual
+  bridge := Iff.rfl
+  variation := ⟨@even_bound, evenBoundIntervention, evenBoundRejectsIntervention⟩
+  sensitivity := soleRoleSensitivity (A := evenBoundArena) evenBoundActual evenBoundIntervention
+    rfl evenBoundRejectsIntervention
+  dependence := by
+    intro i
+    refine ⟨(), 0, fun _ _ => 1, ?_⟩
+    change ‖((0 : CompressionGram) 0 1 + (0 : CompressionGram) 0 2) / 2‖ ≠
+      ‖((1 : ℂ) + 1) / 2‖
+    have hone : ((1 : ℂ) + 1) / 2 = 1 := by norm_num
+    rw [hone]
+    simp
+
+def evenBoundRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+    (@even_bound) (Realization (compressionSignature ℝ)) Unit Unit where
+  unitName := `D5.S3.Quantum.PureState.TrineEqualPairFrontier.even_bound.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier.evenBoundEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨evenBoundArena⟩
+  objectArena := .source ⟨evenBoundArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source evenBoundArena ⟨evenBoundEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize (compressionSignature ℝ)
+    (fun _ _ A => ‖(A 0 1 + A 0 2) / 2‖) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.PureState.TrineEqualPairFrontier
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Quantum.PureState.TrineEqualPairFrontier
