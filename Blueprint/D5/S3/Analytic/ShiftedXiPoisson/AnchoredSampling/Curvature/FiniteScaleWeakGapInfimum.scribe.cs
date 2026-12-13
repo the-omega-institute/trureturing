@@ -37,37 +37,11 @@ internal sealed class FiniteScaleWeakGapInfimumDocument : IScribeDocumentDefinit
                         + "dominates the scalar profile term at the same half-gap. Taking the "
                         + "infimum gives the lower comparison, and the feasible optimal-profile "
                         + "trial gives the upper comparison."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("finite-scale-weak-gap-localization"),
-                DeclarationHandle.Create(
-                    Curvature + "FiniteScaleWeakGapInfimum.finite_scale_weak_gap_localization"),
-                H("Finite-scale localization of near-minimizing samples"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "Use the same cap, weights, and sampling domain as for the infimum. Let "
-                        + "H be the actual Hessian at depths u<v and unit direction d. Let y(W)>0 "
-                        + "minimize the centered profile and put g=(v−u)/2, m=(u+v)/2, "
-                        + "m*=1−t max(W,y(W)), and Δ=|c−ρ|+t+(H−Q)/(t²P(W)). "
-                        + "For Δ sufficiently small, uniformly in the offset and weight split, "
-                        + "|g/(t y(W))−1|+|m−m*|/(t y(W))≤C√Δ and "
-                        + "(d₁+d₂)²/(t²P(W))≤CΔ.")),
-                    Paragraph(Text(
-                        "The local lower estimate retains the scalar profile excess, the radial "
-                        + "loss from projecting ρ/c onto m≤1−g, and the direction penalty. "
-                        + "The finite-scale infimum bound budgets their sum. Scalar stability "
-                        + "controls the relative half-gap. The radial loss has both a squared "
-                        + "displacement term and a linear term proportional to the distance of ρ/c "
-                        + "above the cap. This linear term controls the mean when the optimizer "
-                        + "tends to zero far below the threshold. The projection varies at most "
-                        + "by the change in half-gap, which transfers the bound to m*."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleWeightedComparison")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FixedCapAnchorRadial")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "ProfileHalfGap")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "RelativeProfileStability"))
+            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleWeakGapLocalization"))
         ]));
 }
