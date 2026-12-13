@@ -6,7 +6,9 @@
    utility: none
    digest: Directional gain at fixed weak-gap recovery depths. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleDirectionSharpness
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScaleGapComparison
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Localization
 
 /-! The optimizing direction of the actual Hessian at fixed weak-gap recovery depths. -/
 

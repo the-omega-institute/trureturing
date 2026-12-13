@@ -43,7 +43,6 @@ internal sealed class SignedDirectionGainDocument : IScribeDocumentDefinition
                         + "λₜ=Qₜ−Eₜ at the same depths."))),
                 DescribeRole.Theorem)),
         [
-            DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleDirectionSharpness")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FiniteScaleGapComparison")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "FixedCapAnchorRadial")),
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "PureAnchorCurvatureLimit"))
