@@ -4162,9 +4162,11 @@ private theorem one_cut_large_iso {V : Type*} [Finite V] {G : SimpleGraph V}
     · intro h
       rcases in_bag h with ⟨hv, hw⟩ | ⟨hv, hw⟩
       · exact Or.inl ⟨eB ⟨v, hv⟩, eB ⟨w, hw⟩, eB.map_rel_iff.mpr h,
-          congrArg Subtype.val (eB.symm_apply_apply _), congrArg Subtype.val (eB.symm_apply_apply _)⟩
+          congrArg Subtype.val (eB.symm_apply_apply _),
+          congrArg Subtype.val (eB.symm_apply_apply _)⟩
       · exact Or.inr ⟨eC ⟨v, hv⟩, eC ⟨w, hw⟩, eC.map_rel_iff.mpr h,
-          congrArg Subtype.val (eC.symm_apply_apply _), congrArg Subtype.val (eC.symm_apply_apply _)⟩
+          congrArg Subtype.val (eC.symm_apply_apply _),
+          congrArg Subtype.val (eC.symm_apply_apply _)⟩
     · rintro (⟨x, y, h, rfl, rfl⟩ | ⟨x, y, h, rfl, rfl⟩)
       · exact eB.symm.map_rel_iff.mpr h
       · exact eC.symm.map_rel_iff.mpr h
@@ -4280,5 +4282,315 @@ private theorem one_cut_classification {V : Type u} [Finite V] {G : SimpleGraph 
   dsimp only at h ⊢
   rw [one_cut_minimum_score hn] at h
   exact ⟨by exact_mod_cast h.1, by exact_mod_cast h.2⟩
+
+private theorem two_cut_chain_score {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
+    (connectedSetCount (chain p 1 q) : ℚ) =
+      3 + 3 * (triangular p + triangular q) + triangular p * triangular q -
+        penalty p - penalty q := by
+  have h := (chain_parameters hp hq 1).2.2.2
+  norm_num at h
+  exact h
+
+private theorem two_cut_chain_step {p q : ℕ} (hp : 2 ≤ p) (hpq : p ≤ q)
+    (hm : 5 ≤ p + q) :
+    connectedSetCount (chain (p - 1) 1 (q + 1)) < connectedSetCount (chain p 1 q) := by
+  have hp' : (2 : ℚ) ≤ p := by exact_mod_cast hp
+  have hpq' : (p : ℚ) ≤ q := by exact_mod_cast hpq
+  have hq' : (3 : ℚ) ≤ q := by exact_mod_cast (show 3 ≤ q by omega)
+  apply (Nat.cast_lt (α := ℚ)).mp
+  rw [two_cut_chain_score (by omega) (by omega), two_cut_chain_score (by omega) (by omega)]
+  apply sub_pos.mp
+  have hdiff :
+      (3 + 3 * (triangular (p : ℚ) + triangular (q : ℚ)) +
+        triangular (p : ℚ) * triangular (q : ℚ) - penalty p - penalty q) -
+      (3 + 3 * (triangular ((p - 1 : ℕ) : ℚ) + triangular ((q + 1 : ℕ) : ℚ)) +
+        triangular ((p - 1 : ℕ) : ℚ) * triangular ((q + 1 : ℕ) : ℚ) -
+        penalty (p - 1) - penalty (q + 1)) =
+      ((q : ℚ) - p + 1) * ((p : ℚ) * (q + 1) / 2 - 3) -
+        penalty p + penalty (p - 1) := by
+    simp only [penalty, ite_eq_right (show q ≠ 2 by omega),
+      ite_eq_right (show q + 1 ≠ 2 by omega), sub_zero,
+      Nat.cast_sub (show 1 ≤ p by omega), Nat.cast_one, Nat.cast_add, triangular]
+    ring
+  rw [hdiff]
+  have hprod : (2 : ℚ) ≤ ((q : ℚ) - p + 1) * ((p : ℚ) * (q + 1) / 2 - 3) := by
+    by_cases hp2 : p = 2
+    · subst p
+      norm_num
+      have h := mul_le_mul (show (2 : ℚ) ≤ (q : ℚ) - 2 + 1 by linarith)
+        (show (1 : ℚ) ≤ 2 * ((q : ℚ) + 1) / 2 - 3 by linarith) (by norm_num) (by linarith)
+      linarith only [h]
+    · have hp3 : (3 : ℚ) ≤ p := by exact_mod_cast (show 3 ≤ p by omega)
+      have h := mul_le_mul hp3 (show (4 : ℚ) ≤ (q : ℚ) + 1 by linarith)
+        (by norm_num) (by linarith)
+      have h' := mul_le_mul (show (1 : ℚ) ≤ (q : ℚ) - p + 1 by linarith)
+        (show (3 : ℚ) ≤ (p : ℚ) * (q + 1) / 2 - 3 by linarith) (by norm_num) (by linarith)
+      linarith only [h']
+  linarith only [hprod, (penalty_bounds p).2, (penalty_bounds (p - 1)).1]
+
+private theorem two_cut_chain_tadpole {p q : ℕ} (hp : 1 ≤ p) (hpq : p ≤ q)
+    (hm : 5 ≤ p + q) :
+    connectedSetCount (chain 1 1 (p + q - 1)) ≤ connectedSetCount (chain p 1 q) ∧
+      (1 < p → connectedSetCount (chain 1 1 (p + q - 1)) < connectedSetCount (chain p 1 q)) := by
+  induction p generalizing q with
+  | zero => omega
+  | succ p ih =>
+    by_cases h : p = 0
+    · subst p
+      rw [show 0 + 1 + q - 1 = q by omega]
+      simp
+    · have hle := (ih (q := q + 1) (by omega) (by omega) (by omega)).1
+      have he : p + (q + 1) - 1 = p + 1 + q - 1 := by omega
+      rw [he] at hle
+      have hs := two_cut_chain_step (p := p + 1) (q := q) (by omega) hpq hm
+      rw [Nat.add_sub_cancel] at hs
+      exact ⟨(hle.trans_lt hs).le, fun _ => hle.trans_lt hs⟩
+
+/-- The unique ordered chain minimum for two cuts, including orders four through six. -/
+private theorem two_cut_ordered_chain_minimum {p q : ℕ} (hp : 1 ≤ p) (hpq : p ≤ q) :
+    let n := p + q + 1
+    let a := oneCutLeft n
+    let b := oneCutRight n
+    connectedSetCount (chain a 1 b) ≤ connectedSetCount (chain p 1 q) ∧
+      (connectedSetCount (chain p 1 q) = connectedSetCount (chain a 1 b) ↔ p = a ∧ q = b) := by
+  dsimp only
+  by_cases hm : 5 ≤ p + q
+  · have ha : oneCutLeft (p + q + 1) = 1 := by
+      simp [oneCutLeft, show p + q + 1 ≠ 5 by omega]
+    have hb : oneCutRight (p + q + 1) = p + q - 1 := by simp [oneCutRight, ha]
+    rw [ha, hb]
+    have h := two_cut_chain_tadpole hp hpq hm
+    refine ⟨h.1, ⟨fun he => ?_, fun ⟨he, he'⟩ => ?_⟩⟩
+    · have hpa : p = 1 := by
+        by_contra hn
+        exact (h.2 (by omega)).ne' he
+      exact ⟨hpa, by omega⟩
+    · have hmass : p + q - 1 = q := by omega
+      rw [hmass, he]
+  · have hs : (p = 1 ∧ q = 1) ∨ (p = 1 ∧ q = 2) ∨ (p = 1 ∧ q = 3) ∨
+        (p = 2 ∧ q = 2) := by omega
+    rcases hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [show oneCutLeft (1 + 1 + 1) = 1 by decide,
+        show oneCutRight (1 + 1 + 1) = 1 by decide]
+      simp
+    · rw [show oneCutLeft (1 + 2 + 1) = 1 by decide,
+        show oneCutRight (1 + 2 + 1) = 2 by decide]
+      simp
+    · rw [show oneCutLeft (1 + 3 + 1) = 2 by decide,
+        show oneCutRight (1 + 3 + 1) = 2 by decide]
+      have h₁ := two_cut_chain_score (by decide : 1 ≤ 1) (by decide : 1 ≤ 3)
+      have h₂ := two_cut_chain_score (by decide : 1 ≤ 2) (by decide : 1 ≤ 2)
+      have h : connectedSetCount (chain 2 1 2) < connectedSetCount (chain 1 1 3) := by
+        apply (Nat.cast_lt (α := ℚ)).mp
+        rw [h₁, h₂]
+        norm_num [triangular, penalty]
+      exact ⟨h.le, iff_of_false h.ne' (by decide)⟩
+    · rw [show oneCutLeft (2 + 2 + 1) = 2 by decide,
+        show oneCutRight (2 + 2 + 1) = 2 by decide]
+      simp
+
+/-- The two-mark expansion with the root-avoiding and rooted counts of each flower. -/
+private def twoFlowerScore (A A₁ A₂ A₁₂ s₁ h₁ s₂ h₂ : ℚ) : ℚ :=
+  s₁ + s₂ + A + (h₁ - 1) * A₁ + (h₂ - 1) * A₂ + (h₁ - 1) * (h₂ - 1) * A₁₂
+
+/-- At two marked cuts the flowers can be normalized in succession. The
+two conditional equality tests use their actual coefficients. -/
+private theorem two_cut_normalize_flowers {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {u v : V} (hu : InTwoBags D.bag u) (hv : InTwoBags D.bag v)
+    (hLu : ∃ i, D.IsLeafAt u i) (hLv : ∃ i, D.IsLeafAt v i)
+    {A A₁ A₂ A₁₂ : ℚ} (hA₁ : 2 ≤ A₁) (hA₂ : 2 ≤ A₂) (hA₁₂ : 1 ≤ A₁₂)
+    (hHv : 2 ≤ rootedCount (G.induce (D.flower v)) ⟨v, Set.mem_insert _ _⟩) :
+    let p := flowerMass D u
+    let q := flowerMass D v
+    let U := (⟨u, Set.mem_insert _ _⟩ : D.flower u)
+    let V' := (⟨v, Set.mem_insert _ _⟩ : D.flower v)
+    let s₁ : ℚ := connectedSetsCard (G.induce (D.flower u)) (fun S => U ∉ S)
+    let h₁ : ℚ := rootedCount (G.induce (D.flower u)) U
+    let s₂ : ℚ := connectedSetsCard (G.induce (D.flower v)) (fun S => V' ∉ S)
+    let h₂ : ℚ := rootedCount (G.induce (D.flower v)) V'
+    let R₁ := A₁ + (h₂ - 1) * A₁₂
+    let R₂ := A₂ + (armRooted 0 p - 1) * A₁₂
+    let target := twoFlowerScore A A₁ A₂ A₁₂
+      (armAvoiding 0 p) (armRooted 0 p) (armAvoiding 0 q) (armRooted 0 q)
+    let original := twoFlowerScore A A₁ A₂ A₁₂ s₁ h₁ s₂ h₂
+    target ≤ original ∧ (original = target ↔
+      flowerScore D u R₁ = armAvoiding 0 p + R₁ * armRooted 0 p ∧
+      flowerScore D v R₂ = armAvoiding 0 q + R₂ * armRooted 0 q) := by
+  classical
+  dsimp only
+  let : Finite D.Index := D.finiteIndex
+  let := Fintype.ofFinite {i // D.IsLeafAt u i}
+  let := Fintype.ofFinite {i // D.IsLeafAt v i}
+  let p := flowerMass D u
+  let q := flowerMass D v
+  let U : D.flower u := ⟨u, Set.mem_insert _ _⟩
+  let V' : D.flower v := ⟨v, Set.mem_insert _ _⟩
+  let h₂ : ℚ := rootedCount (G.induce (D.flower v)) V'
+  let R₁ := A₁ + (h₂ - 1) * A₁₂
+  let R₂ := A₂ + (armRooted 0 p - 1) * A₁₂
+  have hp : (1 : ℚ) ≤ p := by
+    obtain ⟨i, hi⟩ := hLu
+    exact_mod_cast flowerMass_pos_of_leaf D hi
+  have hv' : (2 : ℚ) ≤ h₂ := by
+    change (2 : ℚ) ≤ (rootedCount (G.induce (D.flower v)) V' : ℚ)
+    exact_mod_cast hHv
+  have hR₁ : 3 ≤ R₁ := by
+    have h := mul_le_mul (show (1 : ℚ) ≤ h₂ - 1 by linarith) hA₁₂
+      (by norm_num) (by linarith)
+    dsimp [R₁]
+    linarith only [h, hA₁]
+  have hR₂ : 3 ≤ R₂ := by
+    have hT : 1 ≤ triangular (p : ℚ) := hp.trans (mass_le_triangular p)
+    have h := mul_le_mul hT hA₁₂ (by norm_num) (by linarith)
+    simp only [R₂, armRooted, Nat.cast_zero, zero_add, add_sub_cancel_left]
+    linarith only [h, hA₂]
+  have hL := (induced_flower_score D hu hLu hR₁).1
+  have hR := (induced_flower_score D hv hLv hR₂).1
+  change armAvoiding 0 p + R₁ * armRooted 0 p ≤ flowerScore D u R₁ at hL
+  change armAvoiding 0 q + R₂ * armRooted 0 q ≤ flowerScore D v R₂ at hR
+  have hdiff :
+      twoFlowerScore A A₁ A₂ A₁₂
+          (connectedSetsCard (G.induce (D.flower u)) (fun S => U ∉ S))
+          (rootedCount (G.induce (D.flower u)) U)
+          (connectedSetsCard (G.induce (D.flower v)) (fun S => V' ∉ S)) h₂ -
+        twoFlowerScore A A₁ A₂ A₁₂
+          (armAvoiding 0 p) (armRooted 0 p) (armAvoiding 0 q) (armRooted 0 q) =
+        (flowerScore D u R₁ - (armAvoiding 0 p + R₁ * armRooted 0 p)) +
+        (flowerScore D v R₂ - (armAvoiding 0 q + R₂ * armRooted 0 q)) := by
+    simp only [twoFlowerScore, flowerScore, U, V', R₁, R₂, h₂]
+    ring
+  refine ⟨sub_nonneg.mp ?_, ?_⟩
+  · rw [hdiff]
+    exact add_nonneg (sub_nonneg.mpr hL) (sub_nonneg.mpr hR)
+  · change _ = _ ↔
+      flowerScore D u R₁ = armAvoiding 0 p + R₁ * armRooted 0 p ∧
+      flowerScore D v R₂ = armAvoiding 0 q + R₂ * armRooted 0 q
+    rw [← sub_eq_zero, hdiff]
+    constructor
+    · intro he
+      have h₁ := (le_add_of_nonneg_right (a := flowerScore D u R₁ -
+        (armAvoiding 0 p + R₁ * armRooted 0 p)) (sub_nonneg.mpr hR)).trans_eq he
+      have h₂ := (le_add_of_nonneg_left (a := flowerScore D v R₂ -
+        (armAvoiding 0 q + R₂ * armRooted 0 q)) (sub_nonneg.mpr hL)).trans_eq he
+      exact ⟨le_antisymm (sub_nonpos.mp h₁) hL, le_antisymm (sub_nonpos.mp h₂) hR⟩
+    · rintro ⟨h₁, h₂⟩
+      rw [h₁, h₂, sub_self, sub_self, add_zero]
+
+private theorem two_cut_bridge_gadget_score {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
+    twoFlowerScore 3 2 2 1 (armAvoiding 0 p) (armRooted 0 p) (armAvoiding 0 q) (armRooted 0 q) =
+      (connectedSetCount (chain p 1 q) : ℚ) := by
+  rw [two_cut_chain_score hp hq]
+  simp only [twoFlowerScore, armAvoiding, armRooted, Nat.cast_zero, zero_add]
+  unfold triangular
+  ring
+
+/-- Moving the noncut vertices of a larger central block into the smaller
+end gadget strictly improves the normalized two-flower lower bound. -/
+private theorem two_cut_large_block_comparison {p q t : ℕ}
+    (hp : 1 ≤ p) (hpq : p ≤ q) (ht : 1 ≤ t) {A A₁ A₂ A₁₂ : ℚ}
+    (hA : 1 + 2 * triangular ((t : ℚ) + 1) ≤ A)
+    (hA₁ : 1 + triangular ((t : ℚ) + 1) ≤ A₁)
+    (hA₂ : 1 + triangular ((t : ℚ) + 1) ≤ A₂)
+    (hA₁₂ : (twoMarkBound (1 + t) : ℚ) ≤ A₁₂) :
+    (connectedSetCount (chain (p + t) 1 q) : ℚ) <
+      twoFlowerScore A A₁ A₂ A₁₂
+        (armAvoiding 0 p) (armRooted 0 p) (armAvoiding 0 q) (armRooted 0 q) := by
+  let R := armRooted 0 q
+  let Q : ℚ := twoMarkBound (1 + t)
+  have hp' : (1 : ℚ) ≤ p := by exact_mod_cast hp
+  have hq' : (1 : ℚ) ≤ q := by exact_mod_cast hp.trans hpq
+  have hTq := mass_le_triangular q
+  have hR : 2 ≤ R := by
+    simp only [R, armRooted, Nat.cast_zero, zero_add]
+    linarith only [hq', hTq]
+  have hTpq : triangular (p : ℚ) ≤ triangular (q : ℚ) := by
+    have h : (p : ℚ) ≤ q := by exact_mod_cast hpq
+    unfold triangular
+    nlinarith only [mul_nonneg (sub_nonneg.mpr h)
+      (show 0 ≤ (q : ℚ) + p + 1 by linarith)]
+  have hQ : ([(0, p)] : List Arm).length + (t : ℚ) ≤ Q := by
+    have h := (Nat.cast_le (α := ℚ)).mpr (le_twoMarkBound (1 + t))
+    push_cast at h ⊢
+    exact h
+  have hh := block_comparison (t := t) (R := R) (Q := Q) [(0, p)]
+    (by simp) (by simp; omega) hQ hR (by
+      intro a ha
+      simp only [List.mem_singleton] at ha
+      subst a
+      refine ⟨hp, ?_⟩
+      simp only [R, armRooted, Nat.cast_zero, zero_add, add_sub_cancel_left]
+      exact hTpq)
+  have hscore :
+      blockReplacement 1 t R [(0, p)] + armAvoiding 0 q =
+        (connectedSetCount (chain (p + t) 1 q) : ℚ) := by
+    rw [two_cut_chain_score (by omega) (hp.trans hpq)]
+    simp only [blockReplacement, totalMass, List.map_cons, List.map_nil, List.sum_cons,
+      List.sum_nil, Nat.add_zero, Nat.add_comm t p, R]
+    norm_num [total, armLength, armMass, armRooted, armAvoiding, triangular]
+    ring
+  have hbound :
+      blockLower 1 t R Q [(0, p)] + armAvoiding 0 q ≤
+        twoFlowerScore A A₁ A₂ A₁₂
+          (armAvoiding 0 p) (armRooted 0 p) (armAvoiding 0 q) (armRooted 0 q) := by
+    let x := triangular (p : ℚ)
+    let y := triangular (q : ℚ)
+    have hx : 0 ≤ x := by linarith only [hp', mass_le_triangular p]
+    have hy : 0 ≤ y := by linarith only [hq', hTq]
+    have h₁ := mul_le_mul_of_nonneg_left hA₁ hx
+    have h₂ := mul_le_mul_of_nonneg_left hA₂ hy
+    have h₁₂ := mul_le_mul_of_nonneg_left hA₁₂ (mul_nonneg hx hy)
+    norm_num [blockLower, total, pairs, higher, subsets, R, armRooted, twoFlowerScore,
+      armExcess, armTriangle, armMass, armLength, Q] at ⊢
+    dsimp [x, y] at h₁ h₂ h₁₂
+    nlinarith only [hA, h₁, h₂, h₁₂]
+  rw [← hscore]
+  exact (add_lt_add_of_lt_of_le hh le_rfl).trans_le hbound
+
+/-- The exact score of successive one-point attachments at the two marks. -/
+private theorem two_cut_gluing_count
+    {B F K X Y : Type*} [Finite B] [Finite F] [Finite K] [Finite X] [Finite Y]
+    (H : SimpleGraph B) (L : SimpleGraph F) (R : SimpleGraph K)
+    (p : OnePoint B F X) (q : OnePoint X K Y) (v : B) (hv : q.a = p.left v) :
+    (connectedSetCount (q.graph (p.graph H L) R) : ℚ) =
+      twoFlowerScore (connectedSetCount H) (rootedCount H p.a) (rootedCount H v)
+        (connectedSetsCard H (fun S => v ∈ S ∧ p.a ∈ S))
+        (connectedSetsCard L (fun S => p.b ∉ S)) (rootedCount L p.b)
+        (connectedSetsCard R (fun S => q.b ∉ S)) (rootedCount R q.b) := by
+  have hsplit := connectedSetsCard_partition H (fun S => v ∈ S) (fun S => p.a ∈ S)
+  change rootedCount H v = _ at hsplit
+  have hroot := p.rootedCount_left H L v
+  have hfirst := p.connectedSetCount_attach H L
+  have hsecond := q.connectedSetCount_attach (p.graph H L) R
+  rw [hv, hroot, hfirst] at hsecond
+  have hl : 1 ≤ rootedCount L p.b := rootedCount_pos L p.b
+  have hr : 1 ≤ rootedCount R q.b := rootedCount_pos R q.b
+  have he := congrArg (fun n : ℕ => (n : ℚ)) hsecond
+  have hs := congrArg (fun n : ℕ => (n : ℚ)) hsplit
+  push_cast [Nat.cast_sub hl, Nat.cast_sub hr] at he
+  push_cast at hs
+  rw [he, twoFlowerScore, hs]
+  ring
+
+/-- With a pendant edge opposite a three-vertex flower mass, the tied
+flower value gives 30. The balanced chain of the same order has score 28. -/
+private theorem two_cut_order_six_flower_tie {V : Type*} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r)
+    (hleaf : ∃ i, D.IsLeafAt r i) (hm : flowerMass D r = 3) :
+    (28 : ℚ) = connectedSetCount (chain 2 1 2) ∧
+      (30 : ℚ) = connectedSetCount (chain 1 1 3) ∧ 30 ≤ 3 + flowerScore D r 3 ∧
+      (3 + flowerScore D r 3 = 30 ↔ flowerScore D r 3 = 27) := by
+  classical
+  let : Finite D.Index := D.finiteIndex
+  let := Fintype.ofFinite {i // D.IsLeafAt r i}
+  have h := (induced_flower_score D hr hleaf (by norm_num : (3 : ℚ) ≤ 3)).1
+  change armAvoiding 0 (flowerMass D r) + 3 * armRooted 0 (flowerMass D r) ≤
+    flowerScore D r 3 at h
+  rw [hm] at h
+  norm_num [armAvoiding, armRooted, penalty, triangular] at h
+  have hbalanced := two_cut_chain_score (by decide : 1 ≤ 2) (by decide : 1 ≤ 2)
+  have hcycle := two_cut_chain_score (by decide : 1 ≤ 1) (by decide : 1 ≤ 3)
+  norm_num [triangular, penalty] at hbalanced hcycle
+  exact ⟨hbalanced.symm, hcycle.symm, by linarith only [h],
+    ⟨fun he => by linarith only [he], fun he => by linarith only [he]⟩⟩
 
 end D5.S3.Combinatorics.Graph.CutVertexChains
