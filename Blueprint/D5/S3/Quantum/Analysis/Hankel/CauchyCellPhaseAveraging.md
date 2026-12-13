@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulati
 
 The physical unit-cell modulation is an isometry. The trace-norm sandwich identity applies to the entire trace-class space.
 
-**Theorem 1.3 (Frequency modulation is 2-Lipschitz in operator norm).**
+**Theorem 1.3 (Frequency modulation is 1-Lipschitz in operator norm).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulation_lipschitz`
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulati
 
 *Commentary.*
 
-Changing the modulation alters the two factors in the conjugation. Each alteration contributes at most the frequency difference times the input trace norm.
+Centering the phase on the unit cell leaves conjugation unchanged. Each operator factor then varies by at most half the frequency difference.
 
 **Theorem 1.4 (Changing the frequency and input admits a joint trace-norm bound).**
 
@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulati
 
 *Commentary.*
 
-Changing the input costs its trace-norm distance by isometry. One may change the frequency on the smaller of the two inputs.
+Changing the input costs its trace-norm distance by isometry. The frequency term uses the smaller input norm. The two isometries also cap the operator-norm difference at two.
 
 **Theorem 1.5 (The modulated field is integrable for any finite frequency measure).**
 
@@ -62,7 +62,9 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulate
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.modulatedPhaseSample_integrable` (`✓ std3`). ∎
 
-*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
@@ -74,7 +76,9 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAve
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAverage_integral_norm` (`✓ std3`). ∎
 
-*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
@@ -86,7 +90,9 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAve
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging.phaseAverage_norm_le_profile` (`✓ std3`). ∎
 
-*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 

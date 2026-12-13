@@ -78,15 +78,76 @@ theorem modulation_rankOne (t s : ℝ) :
 theorem modulation_norm (t : ℝ) (A : TraceClass (Cell 1)) : ‖modulation t A‖ = ‖A‖ :=
   (traceClassSandwich (rotationUnitary 1 t).toLinearIsometry).norm_map A
 
+private abbrev rotationOperator (r : ℝ) : Cell 1 →L[ℂ] Cell 1 :=
+  (rotationUnitary 1 r).toLinearIsometry.toContinuousLinearMap
+
+private def centerPhase (r : ℝ) : ℂ := Complex.exp (((-r / 2 : ℝ) : ℂ) * Complex.I)
+
+private def centeredRotation (r : ℝ) : Cell 1 →L[ℂ] Cell 1 := centerPhase r • rotationOperator r
+
+private theorem centerPhase_norm (r : ℝ) : ‖centerPhase r‖ = 1 :=
+  Complex.norm_exp_ofReal_mul_I _
+
+private theorem centeredRotation_ae (r : ℝ) (u : Cell 1) :
+    (centeredRotation r u : ℝ → ℂ) =ᵐ[cellMeasure 1] fun x =>
+      Complex.exp (((r * (x - 1 / 2) : ℝ) : ℂ) * Complex.I) * u x := by
+  change ((centerPhase r • rotationUnitary 1 r u : Cell 1) : ℝ → ℂ) =ᵐ[cellMeasure 1] _
+  filter_upwards [Lp.coeFn_smul (centerPhase r) (rotationUnitary 1 r u), rotationUnitary_ae 1 r u]
+    with x hsmul hrot
+  rw [hsmul, Pi.smul_apply, smul_eq_mul, hrot, ← mul_assoc, centerPhase, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
+private theorem centeredRotation_sub_norm_le (s t : ℝ) :
+    ‖centeredRotation s - centeredRotation t‖ ≤ |s - t| / 2 := by
+  apply opNorm_le_bound _ (by positivity)
+  intro u
+  change ‖centeredRotation s u - centeredRotation t u‖ ≤ _
+  apply Lp.norm_le_mul_norm_of_ae_le_mul
+  filter_upwards [centeredRotation_ae s u, centeredRotation_ae t u,
+    Lp.coeFn_sub (centeredRotation s u) (centeredRotation t u),
+    ae_restrict_mem (μ := volume) measurableSet_Ioo] with x hs ht hsub hx
+  rw [hsub, Pi.sub_apply, hs, ht, ← sub_mul, norm_mul]
+  let y := x - 1 / 2
+  have hy : |y| ≤ 1 / 2 := abs_le.mpr ⟨by dsimp [y]; linarith [hx.1], by dsimp [y]; linarith [hx.2]⟩
+  have he : Complex.exp (((s * y : ℝ) : ℂ) * Complex.I) -
+      Complex.exp (((t * y : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (((t * y : ℝ) : ℂ) * Complex.I) *
+        (Complex.exp (Complex.I * ((((s - t) * y : ℝ)) : ℂ)) - 1) := by
+    simp only [mul_sub, mul_one]
+    rw [← Complex.exp_add]
+    congr 2
+    push_cast
+    ring
+  change ‖Complex.exp (((s * y : ℝ) : ℂ) * Complex.I) -
+    Complex.exp (((t * y : ℝ) : ℂ) * Complex.I)‖ * ‖u x‖ ≤ _
+  rw [he, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+  apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+  calc
+    _ ≤ |(s - t) * y| := by simpa only [Real.norm_eq_abs] using Real.norm_exp_I_mul_ofReal_sub_one_le
+    _ ≤ |s - t| / 2 := by
+      rw [abs_mul, div_eq_mul_inv]
+      exact mul_le_mul_of_nonneg_left (by simpa only [one_div] using hy) (abs_nonneg _)
+
+private theorem modulation_eq_centered (r : ℝ) (A : TraceClass (Cell 1)) :
+    (modulation r A).1 = centeredRotation r * A.1 * (centeredRotation r).adjoint := by
+  have hphase : centerPhase r * star (centerPhase r) = 1 := by
+    change centerPhase r * (starRingEnd ℂ) (centerPhase r) = 1
+    rw [Complex.mul_conj', centerPhase_norm]
+    norm_num
+  change rotationOperator r * A.1 * (rotationOperator r).adjoint = _
+  simp only [centeredRotation, ← star_eq_adjoint, star_smul, mul_smul_comm, smul_mul_assoc,
+    smul_smul, ← mul_comm (centerPhase r), hphase, one_smul]
+
 private theorem modulation_sub_norm_le (s t : ℝ) (A : TraceClass (Cell 1)) :
-    ‖modulation s A - modulation t A‖ ≤ 2 * |s - t| * ‖A‖ := by
-  let J (r : ℝ) : Cell 1 →L[ℂ] Cell 1 := (rotationUnitary 1 r).toLinearIsometry.toContinuousLinearMap
-  have hJ (r : ℝ) : ‖J r‖ ≤ 1 :=
-    (rotationUnitary 1 r).toLinearIsometry.norm_toContinuousLinearMap_le
-  have hD : ‖J s - J t‖ ≤ |s - t| := by
-    have h := unit_modulation_lipschitz.dist_le_mul s t
-    simpa only [dist_eq_norm, NNReal.coe_one, one_mul, Real.norm_eq_abs, J] using h
-  have hDstar : ‖(J s).adjoint - (J t).adjoint‖ ≤ |s - t| := by
+    ‖modulation s A - modulation t A‖ ≤ |s - t| * ‖A‖ := by
+  let J := centeredRotation
+  have hJ (r : ℝ) : ‖J r‖ ≤ 1 := by
+    rw [show J r = centerPhase r • rotationOperator r from rfl, norm_smul, centerPhase_norm, one_mul]
+    exact (rotationUnitary 1 r).toLinearIsometry.norm_toContinuousLinearMap_le
+  have hD : ‖J s - J t‖ ≤ |s - t| / 2 := centeredRotation_sub_norm_le s t
+  have hDstar : ‖(J s).adjoint - (J t).adjoint‖ ≤ |s - t| / 2 := by
     simpa only [← star_eq_adjoint, ← star_sub, norm_star] using hD
   let L : TraceClass (Cell 1) :=
     TraceClass.ofOperator ((J s - J t) * A.1 * (J s).adjoint) (isTraceClass_mul_mul A.2)
@@ -94,37 +155,39 @@ private theorem modulation_sub_norm_le (s t : ℝ) (A : TraceClass (Cell 1)) :
     TraceClass.ofOperator (J t * A.1 * ((J s).adjoint - (J t).adjoint)) (isTraceClass_mul_mul A.2)
   have he : modulation s A - modulation t A = L + R := by
     apply Subtype.ext
+    change (modulation s A).1 - (modulation t A).1 = _
+    rw [modulation_eq_centered, modulation_eq_centered]
     change J s * A.1 * (J s).adjoint - J t * A.1 * (J t).adjoint =
       (J s - J t) * A.1 * (J s).adjoint + J t * A.1 * ((J s).adjoint - (J t).adjoint)
     rw [sub_mul, sub_mul, mul_sub]
     abel
-  have hL : ‖L‖ ≤ |s - t| * ‖A‖ := by
+  have hL : ‖L‖ ≤ (|s - t| / 2) * ‖A‖ := by
     have h := traceNorm_mul_mul_le (A := J s - J t) (B := (J s).adjoint) A.2 L.2
     have hstar : ‖(J s).adjoint‖ ≤ 1 := by simpa only [← star_eq_adjoint, norm_star] using hJ s
     rw [← TraceClass.norm_eq_traceNorm] at h
     refine h.trans ?_
     calc
-      _ ≤ |s - t| * ‖A‖ * 1 := by
+      _ ≤ (|s - t| / 2) * ‖A‖ * 1 := by
         exact mul_le_mul (mul_le_mul_of_nonneg_right hD (norm_nonneg A)) hstar
-          (norm_nonneg _) (mul_nonneg (abs_nonneg _) (norm_nonneg A))
+          (norm_nonneg _) (mul_nonneg (by positivity) (norm_nonneg A))
       _ = _ := mul_one _
-  have hR : ‖R‖ ≤ |s - t| * ‖A‖ := by
+  have hR : ‖R‖ ≤ (|s - t| / 2) * ‖A‖ := by
     have h := traceNorm_mul_mul_le (A := J t) (B := (J s).adjoint - (J t).adjoint) A.2 R.2
     rw [← TraceClass.norm_eq_traceNorm] at h
     refine h.trans ?_
     calc
-      _ ≤ 1 * ‖A‖ * |s - t| := by
+      _ ≤ 1 * ‖A‖ * (|s - t| / 2) := by
         exact mul_le_mul (mul_le_mul_of_nonneg_right (hJ t) (norm_nonneg A)) hDstar
           (norm_nonneg _) (mul_nonneg zero_le_one (norm_nonneg A))
       _ = _ := by ring
   rw [he]
   exact (norm_add_le L R).trans ((add_le_add hL hR).trans_eq (by ring))
 
-/-- Frequency modulation is 2-Lipschitz in the norm on trace-class maps. -/
-theorem modulation_lipschitz : LipschitzWith 2 modulation := by
+/-- Frequency modulation is 1-Lipschitz in the norm on trace-class maps. -/
+theorem modulation_lipschitz : LipschitzWith 1 modulation := by
   apply LipschitzWith.of_dist_le_mul
   intro s t
-  rw [dist_eq_norm, Real.dist_eq]
+  rw [dist_eq_norm, Real.dist_eq, NNReal.coe_one, one_mul]
   apply (modulation s - modulation t).opNorm_le_bound (by positivity)
   intro A
   change ‖modulation s A - modulation t A‖ ≤ _
@@ -132,32 +195,29 @@ theorem modulation_lipschitz : LipschitzWith 2 modulation := by
 
 /-- In the joint estimate, the frequency error can use either input norm. -/
 theorem modulation_joint_sub_norm_le (s t : ℝ) (A B : TraceClass (Cell 1)) :
-    ‖modulation s A - modulation t B‖ ≤ ‖A - B‖ + 2 * |s - t| * min ‖A‖ ‖B‖ := by
+    ‖modulation s A - modulation t B‖ ≤ ‖A - B‖ + min 2 |s - t| * min ‖A‖ ‖B‖ := by
   have hchange (r : ℝ) : ‖modulation r A - modulation r B‖ = ‖A - B‖ := by
     rw [← map_sub, modulation_norm]
+  have hwidth (C : TraceClass (Cell 1)) :
+      ‖modulation s C - modulation t C‖ ≤ min 2 |s - t| * ‖C‖ := by
+    rcases le_total (2 : ℝ) |s - t| with h | h
+    · rw [min_eq_left h]
+      exact (norm_sub_le _ _).trans_eq (by rw [modulation_norm, modulation_norm, two_mul])
+    · rw [min_eq_right h]
+      exact modulation_sub_norm_le s t C
   rcases le_total ‖A‖ ‖B‖ with h | h
   · have htri := dist_triangle (modulation s A) (modulation t A) (modulation t B)
     simp only [dist_eq_norm, hchange] at htri
     rw [min_eq_left h]
-    linarith [modulation_sub_norm_le s t A]
+    linarith [hwidth A]
   · have htri := dist_triangle (modulation s A) (modulation s B) (modulation t B)
     simp only [dist_eq_norm, hchange] at htri
     rw [min_eq_right h]
-    linarith [modulation_sub_norm_le s t B]
+    linarith [hwidth B]
 
 private theorem modulation_continuous : Continuous fun p : ℝ × TraceClass (Cell 1) =>
-    modulation p.1 p.2 := by
-  apply continuous_prod_of_continuous_lipschitzWith' _ 1
-  · intro t
-    exact (traceClassSandwich (rotationUnitary 1 t).toLinearIsometry).isometry.lipschitzWith
-  · intro A
-    have h : LipschitzWith ⟨2 * ‖A‖, by positivity⟩ (fun t => modulation t A) := by
-      apply LipschitzWith.of_dist_le_mul
-      intro s t
-      change dist (modulation s A) (modulation t A) ≤ (2 * ‖A‖) * dist s t
-      rw [dist_eq_norm, dist_eq_norm, Real.norm_eq_abs]
-      exact (modulation_sub_norm_le s t A).trans_eq (by ring)
-    exact h.continuous
+    modulation p.1 p.2 :=
+  (modulation_lipschitz.continuous.comp continuous_fst).clm_apply continuous_snd
 
 local notation "ν" => (@AddCircle.haarAddCircle phasePeriod positivePhasePeriod)
 

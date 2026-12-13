@@ -35,11 +35,11 @@ internal sealed class CauchyCellPhaseAveragingDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("cauchy-phase-modulation-operator-norm-lipschitz"),
                 DeclarationHandle.Create(Owner + ".modulation_lipschitz"),
-                H("Frequency modulation is 2-Lipschitz in operator norm"),
+                H("Frequency modulation is 1-Lipschitz in operator norm"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Changing the modulation alters the two factors in the conjugation. " +
-                    "Each alteration contributes at most the frequency difference times the input trace norm."))),
+                Blocks(Paragraph(Text("Centering the phase on the unit cell leaves conjugation unchanged. " +
+                    "Each operator factor then varies by at most half the frequency difference."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cauchy-phase-modulation-joint-trace-norm"),
@@ -48,14 +48,15 @@ internal sealed class CauchyCellPhaseAveragingDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Changing the input costs its trace-norm distance by isometry. " +
-                    "One may change the frequency on the smaller of the two inputs."))),
+                    "The frequency term uses the smaller input norm. The two isometries also cap the " +
+                    "operator-norm difference at two."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cauchy-phase-averaging-finite-measure-integrable"),
                 DeclarationHandle.Create(Owner + ".modulatedPhaseSample_integrable"),
                 H("The modulated field is integrable for any finite frequency measure"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("The written proof uses the exponential probability distribution. " +
                     "For a finite measure the shear preserves the whole product measure. Modulation leaves " +
                     "the norm equal to the norm of the field at the translated phase."))),
@@ -65,7 +66,7 @@ internal sealed class CauchyCellPhaseAveragingDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Owner + ".phaseAverage_integral_norm"),
                 H("The integrated sample norm equals mass times the phase mean"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Fubini and Haar invariance give the original phase mean at each " +
                     "frequency. Integrating that constant gives the finite-measure form of the written identity."))),
                 DescribeRole.Theorem),
@@ -74,7 +75,7 @@ internal sealed class CauchyCellPhaseAveragingDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Owner + ".phaseAverage_norm_le_profile"),
                 H("Averaging bounds the phase mean by mass times the original mean"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("The norm of a Bochner integral is at most the integral of the norm. " +
                     "The sample norm identity supplies the bound for a finite measure. For the exponential " +
                     "probability measure this recovers the contraction in the written proof."))),
