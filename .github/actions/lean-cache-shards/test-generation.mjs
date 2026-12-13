@@ -951,6 +951,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const env = process.env;
 const args = process.argv.slice(2);
+if (args[3] === 'which' && env.INPUT_KIND === 'report') {
+  assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
+    'release-workflow/Meta/module-report-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
+    'trureturing-compiler-publication']);
+  if (env.REPORT_CASE === 'lookup-error') process.exit(3);
+  console.log(require('node:path').join(env.GITHUB_WORKSPACE, 'bin',
+    env.LEAN_REPORT_PLAN_CHECKOUT === 'true' ? 'report-plan-writer' : 'plan-reader'));
+  process.exit(0);
+}
 if (args[3] === 'which') {
   assert.deepEqual(args, ['-q', '-C', require('node:path').join(env.GITHUB_WORKSPACE,
     'release-workflow/Meta/module-plan'), 'which', '--tool', 'http:trureturing-compiler-cache',
@@ -1012,6 +1021,14 @@ if (process.env.REPLAY_CASE === 'missing') process.exit(3);
 if (process.env.REPLAY_CASE === 'broken') process.exit(2);
 process.stdout.write('{"shards":{},"lanes":[]}\\n');
 `, { mode: 0o755 });
+  await writeFile(join(root, 'bin', 'report-plan-writer'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+assert.deepEqual(process.argv.slice(2), ['plan-report-checkout']);
+assert.equal(process.env.INPUT_KIND, 'report');
+assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
+if (process.env.REPORT_CASE === 'rejected') process.exit(3);
+require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TEMP,'module-plan.json'), 'native-report');
+`, { mode: 0o755 });
   env.SHARD_MIB = '32';
   env.MODULE_LANE = '2';
   const source = 'b'.repeat(40);
@@ -1058,6 +1075,21 @@ process.stdout.write('{"shards":{},"lanes":[]}\\n');
       delete env.REPLAY_CASE;
     }
     env.EXPECTED_PROFILE = fileURLToPath(new URL('../../../Meta/module-stage', import.meta.url));
+    if (kind === 'report') {
+      const planFile = join(root, 'module-plan.json');
+      env.LEAN_REPORT_PLAN_CHECKOUT = 'true';
+      const planned = run(event, 'module-plan');
+      assert.equal(planned.status, 0, planned.stderr);
+      assert.equal(await readFile(planFile, 'utf8'), 'native-report');
+      await rm(planFile);
+      for (const failure of ['lookup-error', 'rejected']) {
+        env.REPORT_CASE = failure;
+        assert.notEqual(run(event, 'module-plan').status, 0);
+        await assert.rejects(readFile(planFile), { code: 'ENOENT' });
+      }
+      delete env.REPORT_CASE;
+      delete env.LEAN_REPORT_PLAN_CHECKOUT;
+    }
     for (const operation of ['module-plan', 'module-worker', 'module-stage']) {
       const result = run(event, operation);
       assert.equal(result.status, 0, result.stderr);

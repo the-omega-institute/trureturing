@@ -797,13 +797,13 @@ async function runCompilerDispatch() {
   }
 }
 
-function planPublisher() {
-  const profile = join(workspace, 'release-workflow/Meta/module-plan');
+function planPublisher(kind) {
+  const profile = join(workspace, 'release-workflow/Meta', kind === 'report' ? 'module-report-plan' : 'module-plan');
   const tool = execFileSync('mise', ['-q', '-C', profile, 'which', '--tool',
     'http:trureturing-compiler-cache', 'trureturing-compiler-publication'], {
     encoding: 'utf8', env: { ...process.env, MISE_CEILING_PATHS: dirname(profile) },
   }).trim();
-  if (!isAbsolute(tool)) throw new Error('missing controller compiler plan reader');
+  if (!isAbsolute(tool)) throw new Error('missing controller publication planner');
   return tool;
 }
 
@@ -850,7 +850,12 @@ async function runModuleCache() {
     if (targetsFile) args.push('--targets-file', targetsFile);
     else if (targets.length) args.push('--targets', ...targets);
   } else if (operation === 'module-plan') {
-    const publisher = planPublisher();
+    const publisher = planPublisher(kind);
+    if (kind === 'report' && process.env.LEAN_REPORT_PLAN_CHECKOUT === 'true') {
+      return execFileSync(publisher, ['plan-report-checkout'], {
+        stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+      });
+    }
     const request = execFileSync(publisher, ['module-request', operation], {
       encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
     });
