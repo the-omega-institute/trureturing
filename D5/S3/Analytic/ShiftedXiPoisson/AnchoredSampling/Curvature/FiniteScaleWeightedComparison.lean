@@ -42,7 +42,7 @@ private theorem absorb_direction_error {A P H G s kappa eta : ℝ}
 
 set_option maxHeartbeats 500000 in
 -- The three estimates use different local distances and coefficient normalizations.
-private theorem weighted_pointwise {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) :
+theorem weighted_pointwise {rho : ℝ} (hrho : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) :
     let A := (30*rho^2-33*rho+36)/(1-rho)
     let D := rho*(76-106*rho+72*rho^2)/(4*(1-rho)^2)
     let b := leadingGap rho 1
