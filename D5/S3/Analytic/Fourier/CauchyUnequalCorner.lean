@@ -164,10 +164,11 @@ private theorem ordered_corner_trace_bounds {a m θ : ℝ} (ha : 0 < a) (hm : 0 
       (hT : IsTraceClass (integralKernelOp vol _ hK)),
       let n := traceNorm (integralKernelOp vol _ hK) hT
       let r := m / a
-      |n - 1/2 * log (1+2*r)| ≤ sqrt 2 + sqrt π ∧
-      (m = 0 → n = 0) ∧
+      (-sqrt 2 ≤ n - 1/2 * log (1+2*r) ∧
+        n - 1/2 * log (1+2*r) ≤ sqrt 2 + sqrt π * sqrt (m/(a+m))) ∧
+      (r < 1 → |n - sqrt (r*θ)| ≤ sqrt (r*θ) * r / (sqrt 3 * (1-r)) ∧
+        (0 < r → |n / sqrt (r*θ) - 1| ≤ r / (sqrt 3 * (1-r)))) ∧
       (0 < r → r ≤ 1/2 →
-        |n / sqrt (r*θ) - 1| ≤ r / (sqrt 3 * (1-r)) ∧
         |n / sqrt (r*θ) - 1 - r * thinCoefficient θ| ≤ 4*r^2) := by
   have he : MeasurableSet J ∧ Ioo 0 m ⊆ J ∧ J ⊆ Ioi 0 := by
     rcases hJ with ⟨L,hL,rfl,_⟩ | ⟨rfl,_⟩
@@ -176,32 +177,7 @@ private theorem ordered_corner_trace_bounds {a m θ : ℝ} (ha : 0 < a) (hm : 0 
   obtain ⟨hK,hT,hlo,hhi⟩ := cauchy_corner_rectangle_comparison a m J ha hm he.1 he.2.1 he.2.2
   refine ⟨hK,hT,?_⟩
   dsimp only
-  constructor
-  · rw [← mul_div_assoc]
-    apply abs_le.mpr
-    constructor
-    · exact (by linarith only [sqrt_nonneg π] :
-        -(sqrt 2 + sqrt π) ≤ -sqrt 2).trans hlo
-    · refine hhi.trans (add_le_add_right ?_ _)
-      have hs : sqrt (m/(a+m)) ≤ 1 := by
-        apply sqrt_le_one.mpr
-        exact (div_le_iff₀ (by positivity)).mpr (by linarith)
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hs (sqrt_nonneg π)
-  constructor
-  · intro hzero
-    have hzeroK : tailKernel a m J = 0 := by
-      subst m
-      funext p
-      simp [tailKernel]
-    have hzeroOp : integralKernelOp vol _ hK = 0 := by
-      ext1 f
-      apply Lp.ext
-      filter_upwards [integralKernelOp_ae vol _ hK f, Lp.coeFn_zero ℂ 2 vol] with x hx h0
-      change (integralKernelOp vol _ hK f : ℝ → ℂ) x = (0 : Lp ℂ 2 vol) x
-      rw [hx,h0]
-      simp [hzeroK]
-    exact (traceNorm_transport hzeroOp hT).trans (by rw [traceNorm_zero])
-  intro hr hrh
+  refine ⟨by simpa only [mul_div_assoc] using (And.intro hlo hhi), ?_⟩
   let r := m/a
   let J₁ := (fun u : ℝ => a*u) ⁻¹' J
   have hnorm : (∃ s : ℝ, r ≤ s ∧ J₁ = Ioo 0 s ∧ θ = arctan s) ∨
@@ -210,12 +186,15 @@ private theorem ordered_corner_trace_bounds {a m θ : ℝ} (ha : 0 < a) (hm : 0 
     · exact Or.inl ⟨L/a,div_le_div_of_nonneg_right hL ha.le,ioo_preimage_dilation ha,hθ⟩
     · exact Or.inr ⟨ioi_preimage_dilation ha,hθ⟩
   obtain ⟨hK',hT',hL',hS',hEq⟩ := corner_traceNorm_dilation ha hm he.1 he.2.2
-  obtain ⟨hL,hS,_,hLead⟩ := cauchy_corner_thin_leading r J₁ θ hr.le
-    (hrh.trans_lt (by norm_num)) hnorm
-  obtain ⟨hL₂,hS₂,hThin⟩ := cauchy_corner_thin_correction r J₁ θ hr hrh hnorm
-  change traceNorm (integralKernelOp vol _ hK) hT = traceNorm (integralKernelOp vol _ hL) hS at hEq
   rw [hEq]
-  exact ⟨hLead hr,hThin⟩
+  constructor
+  · intro hr
+    obtain ⟨_,_,hAbs,hRel⟩ := cauchy_corner_thin_leading r J₁ θ
+      (div_nonneg hm ha.le) hr hnorm
+    exact ⟨hAbs,hRel⟩
+  · intro hr hrh
+    obtain ⟨_,_,hThin⟩ := cauchy_corner_thin_correction r J₁ θ hr hrh hnorm
+    exact hThin
 
 
 /-- The exact rectangular Cauchy kernel supported on the designated output and input sets. -/
@@ -240,32 +219,30 @@ private theorem unequal_corner_trace_bounds {a m θ : ℝ} (ha : 0 < a) (hm : 0 
       (hT : IsTraceClass (integralKernelOp vol _ hK)),
       let n := traceNorm (integralKernelOp vol _ hK) hT
       let r := m/a
-      |n - 1/2 * log (1+2*r)| ≤ sqrt 2 + sqrt π ∧
-      (m = 0 → n = 0) ∧
+      (-sqrt 2 ≤ n - 1/2 * log (1+2*r) ∧
+        n - 1/2 * log (1+2*r) ≤ sqrt 2 + sqrt π * sqrt (m/(a+m))) ∧
+      (r < 1 → |n - sqrt (r*θ)| ≤ sqrt (r*θ) * r / (sqrt 3 * (1-r)) ∧
+        (0 < r → |n / sqrt (r*θ) - 1| ≤ r / (sqrt 3 * (1-r)))) ∧
       (0 < r → r ≤ 1/2 →
-        |n / sqrt (r*θ) - 1| ≤ r / (sqrt 3 * (1-r)) ∧
         |n / sqrt (r*θ) - 1 - r * thinCoefficient θ| ≤ 4*r^2) := by
   rcases hsides with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   · exact ordered_corner_trace_bounds ha hm hJ
   · rw [swapped_cornerKernel]
     obtain ⟨hK,hT,hbounds⟩ := ordered_corner_trace_bounds ha hm hJ
-    obtain ⟨hKt,hTt,hEq⟩ := integralKernelOp_transpose_traceNorm vol hK hT
+    obtain ⟨hKt,_,traceClassEquiv,normEq⟩ := integralKernelOp_transpose_traceNorm vol hK
+    have hTt := traceClassEquiv.mpr hT
     refine ⟨hKt,hTt,?_⟩
     dsimp only
-    rw [hEq]
+    rw [normEq hT hTt]
     exact hbounds
 
 
 private theorem thinCoefficient_moment_formula {θ D : ℝ} {Z : ℂ}
     (hθ : 0 < θ) (hθπ : θ ≤ π/2)
     (hRe : Z.re = -sin θ ^ 2 / 2)
-    (hD : D = (θ + sin θ * cos θ) / 2)
-    (hIm : Z.im = D) :
+    (hdisc : θ * D - ‖Z‖ ^ 2 = (θ ^ 2 - sin θ ^ 2) / 4) :
     (1/2 : ℝ) * (Z.re / θ + (1 / sqrt 3) * sqrt (D/θ - ‖Z‖^2/θ^2)) =
       (-sin θ ^ 2 + sqrt ((θ ^ 2 - sin θ ^ 2) / 3)) / (4 * θ) := by
-  have hdisc : θ * D - ‖Z‖ ^ 2 = (θ ^ 2 - sin θ ^ 2) / 4 := by
-    rw [Complex.sq_norm, Complex.normSq_apply, hRe, hIm, hD]
-    linear_combination -(sin θ ^ 2 / 4) * sin_sq_add_cos_sq θ
   have hδ : 0 ≤ θ ^ 2 - sin θ ^ 2 := by
     have hsin : 0 ≤ sin θ :=
       sin_nonneg_of_nonneg_of_le_pi hθ.le (by linarith [pi_pos])
@@ -295,20 +272,21 @@ private theorem cornerMomentCoefficient_eq_and_le {J : Set ℝ} {θ : ℝ}
     (hθ : 0 < θ)
     (hJ : (∃ s : ℝ, 0 ≤ s ∧ J = Ioo 0 s ∧ θ = arctan s) ∨
       (J = Ioi 0 ∧ θ = π / 2)) :
-    cornerMomentCoefficient J = thinCoefficient θ ∧ cornerMomentCoefficient J ≤ -θ/60 := by
+    cornerMomentCoefficient J = thinCoefficient θ ∧
+      -θ/4 ≤ cornerMomentCoefficient J ∧ cornerMomentCoefficient J ≤ -θ/60 := by
   have hθπ : θ ≤ π/2 := by
     rcases hJ with ⟨s, _, _, rfl⟩ | ⟨_, rfl⟩
     · exact (arctan_lt_pi_div_two s).le
     · rfl
-  obtain ⟨hB,hD,hRe,hIm⟩ := cauchy_thin_book_moments hJ
+  obtain ⟨hB,_,hRe,_,hdisc,_,_,_⟩ := cauchy_thin_book_moments hJ
   have hcoef : cornerMomentCoefficient J = thinCoefficient θ := by
     unfold cornerMomentCoefficient thinCoefficient
-    dsimp only at hB hD hRe hIm ⊢
-    rw [hB]
-    exact thinCoefficient_moment_formula hθ hθπ hRe hD hIm
+    dsimp only at hB hRe hdisc ⊢
+    rw [hB] at hdisc ⊢
+    exact thinCoefficient_moment_formula hθ hθπ hRe hdisc
   refine ⟨hcoef, ?_⟩
   rw [hcoef]
-  have hbound := (cauchy_corner_thin_coefficient_bounds θ hθ hθπ).1
+  obtain ⟨hmin,hmax⟩ := cauchy_corner_thin_coefficient_bounds θ hθ hθπ
   have hneg : thinCoefficient θ =
       -((sin θ ^ 2 - sqrt ((θ ^ 2 - sin θ ^ 2) / 3)) / (4 * θ)) := by
     unfold thinCoefficient
@@ -316,7 +294,7 @@ private theorem cornerMomentCoefficient_eq_and_le {J : Set ℝ} {θ : ℝ}
     congr 1
     ring
   rw [hneg]
-  linarith only [hbound]
+  constructor <;> linarith only [hmin,hmax]
 
 /-- The rectangular physical corner is trace class. The logarithmic and first-order
 bounds hold in either orientation, with a uniform quadratic remainder. At a fixed
@@ -328,19 +306,35 @@ theorem unequal_corner_trace_moment_bounds {a m θ : ℝ} (ha : 0 < a) (hm : 0 �
     (hsides : (output = Ioo 0 m ∧ input = J) ∨ (output = J ∧ input = Ioo 0 m)) :
     ∃ (hK : MemLp (rectangularCornerKernel a output input) 2 (vol.prod vol))
       (hT : IsTraceClass (integralKernelOp vol _ hK)),
-      let n := traceNorm (integralKernelOp vol _ hK) hT
+      let T := integralKernelOp vol _ hK
+      let n := traceNorm T hT
       let r := m/a
       let J₁ := (fun u : ℝ => a*u) ⁻¹' J
-      |n - 1/2 * log (1+2*r)| ≤ sqrt 2 + sqrt π ∧
-      (m = 0 → n = 0) ∧
+      (-sqrt 2 ≤ n - 1/2 * log (1+2*r) ∧
+        n - 1/2 * log (1+2*r) ≤ sqrt 2 + sqrt π * sqrt (m/(a+m))) ∧
+      (m = 0 → T = 0 ∧ n = 0) ∧
+      (r < 1 → |n - sqrt (r*θ)| ≤ sqrt (r*θ) * r / (sqrt 3 * (1-r)) ∧
+        (0 < r → |n / sqrt (r*θ) - 1| ≤ r / (sqrt 3 * (1-r)))) ∧
       (0 < r → r ≤ 1/2 →
-        |n / sqrt (r*θ) - 1| ≤ r / (sqrt 3 * (1-r)) ∧
         |n / sqrt (r*θ) - 1 - r * cornerMomentCoefficient J₁| ≤ 4*r^2 ∧
         (∫ y in J₁, ‖(denom 1 0 y)⁻¹‖ ^ 2) = θ ∧
+        -θ/4 ≤ cornerMomentCoefficient J₁ ∧
         cornerMomentCoefficient J₁ ≤ -θ/60 ∧
-        (r ≤ θ/480 → θ*r/120 ≤ |n / sqrt (r*θ) - 1|)) := by
-  obtain ⟨hK,hT,hlog,hzero,hthin⟩ := unequal_corner_trace_bounds ha hm hJ hsides
-  refine ⟨hK,hT,hlog,hzero,?_⟩
+        (r ≤ θ/480 → θ*r/120 ≤ 1 - n / sqrt (r*θ))) := by
+  obtain ⟨hK,hT,hlog,hleading,hthin⟩ := unequal_corner_trace_bounds ha hm hJ hsides
+  refine ⟨hK,hT,hlog,?_,hleading,?_⟩
+  · intro hm0
+    have hzeroK : rectangularCornerKernel a output input = 0 := by
+      rcases hsides with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;>
+        funext p <;> simp [rectangularCornerKernel, hm0]
+    have hzeroOp : integralKernelOp vol _ hK = 0 := by
+      ext1 f
+      apply Lp.ext
+      filter_upwards [integralKernelOp_ae vol _ hK f, Lp.coeFn_zero ℂ 2 vol] with x hx h0
+      change (integralKernelOp vol _ hK f : ℝ → ℂ) x = (0 : Lp ℂ 2 vol) x
+      rw [hx,h0]
+      simp [hzeroK]
+    exact ⟨hzeroOp, (traceNorm_transport hzeroOp hT).trans (by rw [traceNorm_zero])⟩
   intro hr hrh
   let r := m/a
   let J₁ := (fun u : ℝ => a*u) ⁻¹' J
@@ -348,27 +342,20 @@ theorem unequal_corner_trace_moment_bounds {a m θ : ℝ} (ha : 0 < a) (hm : 0 �
       (J₁ = Ioi 0 ∧ θ = π / 2)) := by
     rcases hJ with ⟨L,hL,rfl,rfl⟩ | ⟨rfl,rfl⟩
     · have hs : r ≤ L/a := div_le_div_of_nonneg_right hL ha.le
-      refine ⟨arctan_pos.mpr (hr.trans_le hs), Or.inl ⟨L/a, (hr.trans_le hs).le, ?_, rfl⟩⟩
-      ext u
-      change (0 < a*u ∧ a*u < L) ↔ (0 < u ∧ u < L/a)
-      rw [mul_pos_iff_of_pos_left ha, lt_div_iff₀ ha, mul_comm a u]
-    · refine ⟨by positivity, Or.inr ⟨?_, rfl⟩⟩
-      ext u
-      exact mul_pos_iff_of_pos_left ha
-  obtain ⟨hEq,hcoef⟩ := cornerMomentCoefficient_eq_and_le hθJ₁.1 hθJ₁.2
-  obtain ⟨hLead,hSecond⟩ := hthin hr hrh
+      exact ⟨arctan_pos.mpr (hr.trans_le hs),
+        Or.inl ⟨L/a, (hr.trans_le hs).le, ioo_preimage_dilation ha, rfl⟩⟩
+    · exact ⟨by positivity, Or.inr ⟨ioi_preimage_dilation ha, rfl⟩⟩
+  obtain ⟨hEq,hcoefMin,hcoefMax⟩ := cornerMomentCoefficient_eq_and_le hθJ₁.1 hθJ₁.2
+  have hSecond := hthin hr hrh
   rw [← hEq] at hSecond
   have hB := (cauchy_thin_book_moments hθJ₁.2).1
-  refine ⟨hLead,hSecond,hB,hcoef,?_⟩
+  refine ⟨hSecond,hB,hcoefMin,hcoefMax,?_⟩
   intro hsmall
   have h1 := (abs_le.mp hSecond).2
-  have h2 := mul_le_mul_of_nonneg_left hcoef hr.le
+  have h2 := mul_le_mul_of_nonneg_left hcoefMax hr.le
   have h3 := mul_le_mul_of_nonneg_left hsmall hr.le
   change θ * r / 120 ≤ _
-  calc
-    θ * r / 120 ≤ -(traceNorm (integralKernelOp vol _ hK) hT / sqrt (r*θ) - 1) := by
-      linarith only [h1,h2,h3]
-    _ ≤ _ := neg_le_abs _
+  linarith only [h1,h2,h3]
 
 
 end

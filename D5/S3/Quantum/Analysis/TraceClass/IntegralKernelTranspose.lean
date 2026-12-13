@@ -9,6 +9,7 @@
 import D5.S3.Quantum.Analysis.TraceClass.IsometricTransport
 import D5.S3.Quantum.Analysis.TraceClass.Dilation
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondKernelHS
+import D5.S3.Quantum.Analysis.NullConeGravity.CCRConjugation
 
 /-!
 Omega original.
@@ -27,7 +28,6 @@ noncomputable section
 section Antiunitary
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (J : H ≃ₗᵢ⋆[ℂ] H) (hJ : Function.Involutive J)
-variable (hInner : ∀ x y : H, ⟪J x, J y⟫_ℂ = star ⟪x,y⟫_ℂ)
 
 private def conjugateBasis {ι : Type*} (b : HilbertBasis ι ℂ H) : HilbertBasis ι ℂ H :=
   HilbertBasis.ofRepr {
@@ -55,80 +55,50 @@ private theorem conjugateBasis_apply {ι : Type*} (b : HilbertBasis ι ℂ H) (i
   change J (b.repr.symm (star (lp.single 2 i (1 : ℂ) (E := fun _ : ι => ℂ)))) = _
   rw [hsingle]
 
-/-- Conjugate a bounded operator by an antiunitary involution. -/
-private def conjugateOperator (T : H →L[ℂ] H) : H →L[ℂ] H :=
-  J.toContinuousLinearEquiv.toContinuousLinearMap.comp
-    (T.comp J.toContinuousLinearEquiv.toContinuousLinearMap)
+private def realConjugation : RealConjugation H where
+  toLinearIsometryEquiv :=
+    { toFun := J
+      invFun := J
+      left_inv := hJ
+      right_inv := hJ
+      map_add' := map_add J
+      map_smul' := by
+        intro r x
+        change J ((r : ℂ) • x) = (r : ℂ) • J x
+        rw [map_smulₛₗ]
+        simp
+      norm_map' := J.norm_map }
+  involutive := hJ
+  map_complex_smul := by
+    intro c x
+    exact map_smulₛₗ J c x
 
-omit [CompleteSpace H] in
-private theorem conjugateOperator_apply (T : H →L[ℂ] H) (x : H) :
-    conjugateOperator J T x = J (T (J x)) := rfl
+private theorem conjOp_abs (Γ : RealConjugation H) (T : H →L[ℂ] H) :
+    CFC.abs (conjOp Γ T) = conjOp Γ (CFC.abs T) := by
+  change CFC.sqrt (star (conjOp Γ T) * conjOp Γ T) = _
+  apply CFC.sqrt_unique _ (conjOp_nonneg Γ _ (CFC.abs_nonneg T))
+  rw [ContinuousLinearMap.mul_def, ← conjOp_comp, ← ContinuousLinearMap.mul_def,
+    CFC.abs_mul_abs]
+  change conjOp Γ (T.adjoint.comp T) = (conjOp Γ T).adjoint.comp (conjOp Γ T)
+  rw [conjOp_comp, conjOp_adjoint]
 
-include hJ in
-omit [CompleteSpace H] in
-private theorem conjugateOperator_mul (T S : H →L[ℂ] H) :
-    conjugateOperator J (T*S) = conjugateOperator J T * conjugateOperator J S := by
-  ext1 x
-  change J (T (S (J x))) =
-    J (T (J (J (S (J x)))))
-  rw [hJ]
-
-include hJ hInner in
-private theorem conjugateOperator_star (T : H →L[ℂ] H) :
-    conjugateOperator J (star T) = star (conjugateOperator J T) := by
-  ext1 x
-  apply ext_inner_left ℂ
-  intro y
-  rw [conjugateOperator_apply, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
-    conjugateOperator_apply]
-  calc
-    _ = star ⟪J y, T.adjoint (J x)⟫_ℂ := by
-      rw [← hInner, hJ y]
-    _ = star ⟪T (J y), J x⟫_ℂ := by rw [ContinuousLinearMap.adjoint_inner_right]
-    _ = _ := by rw [← hInner, hJ x]
-
-include hJ hInner in
-omit [CompleteSpace H] in
-private theorem conjugateOperator_nonneg {T : H →L[ℂ] H} (hT : 0 ≤ T) :
-    0 ≤ conjugateOperator J T := by
-  apply ContinuousLinearMap.nonneg_iff_isPositive.mpr
-  have hp := (ContinuousLinearMap.isPositive_iff_complex T).mp
-    (ContinuousLinearMap.nonneg_iff_isPositive.mp hT)
-  apply (ContinuousLinearMap.isPositive_iff_complex _).mpr
-  intro x
-  rw [conjugateOperator_apply, show x = J (J x) from (hJ x).symm,
-    hInner, hJ x]
-  obtain ⟨hreal, hnon⟩ := hp (J x)
-  have hr : (star ⟪T (J x), J x⟫_ℂ).re =
-      (⟪T (J x), J x⟫_ℂ).re := Complex.conj_re _
-  change (((star ⟪T (J x), J x⟫_ℂ).re : ℝ) : ℂ) =
-    star ⟪T (J x), J x⟫_ℂ ∧
-    0 ≤ (star ⟪T (J x), J x⟫_ℂ).re
-  rw [hr]
-  exact ⟨by rw [← hreal]; simp, hnon⟩
-
-include hJ hInner in
-private theorem conjugateOperator_abs (T : H →L[ℂ] H) :
-    CFC.abs (conjugateOperator J T) = conjugateOperator J (CFC.abs T) := by
-  change CFC.sqrt (star (conjugateOperator J T) * conjugateOperator J T) = _
-  apply CFC.sqrt_unique _ (conjugateOperator_nonneg J hJ hInner (CFC.abs_nonneg T))
-  rw [← conjugateOperator_mul J hJ, CFC.abs_mul_abs, conjugateOperator_mul J hJ, conjugateOperator_star J hJ hInner]
-
-include hJ hInner in
 /-- Complex conjugation of the operator preserves its trace class and trace norm. -/
-private theorem conjugateOperator_traceNorm {T : H →L[ℂ] H} (hT : IsTraceClass T) :
-    ∃ h : IsTraceClass (conjugateOperator J T),
-      traceNorm (conjugateOperator J T) h = traceNorm T hT := by
+private theorem conjOp_traceNorm {T : H →L[ℂ] H} (hT : IsTraceClass T) :
+    ∃ h : IsTraceClass (conjOp (realConjugation J hJ) T),
+      traceNorm (conjOp (realConjugation J hJ) T) h = traceNorm T hT := by
   have hCopy := hT
   obtain ⟨w, b, hb⟩ := hCopy
   let b' := conjugateBasis J hJ b
-  have hs (i : w) : (⟪b' i, CFC.abs (conjugateOperator J T) (b' i)⟫_ℂ).re =
+  let Γ := realConjugation J hJ
+  have hs (i : w) : (⟪b' i, CFC.abs (conjOp Γ T) (b' i)⟫_ℂ).re =
       (⟪b i, CFC.abs T (b i)⟫_ℂ).re := by
     rw [show b' i = J (b i) from conjugateBasis_apply J hJ b i,
-      conjugateOperator_abs J hJ hInner, conjugateOperator_apply, hJ,
-      hInner, Complex.star_def, Complex.conj_re]
-  have hs' : IsTraceClass (conjugateOperator J T) := ⟨w, b', by simpa only [hs] using hb⟩
+      conjOp_abs, conjOp_apply]
+    change (⟪J (b i), J (CFC.abs T (J (J (b i))))⟫_ℂ).re = _
+    rw [hJ]
+    have h := conj_inner Γ (b i) (CFC.abs T (b i))
+    exact (congrArg Complex.re h).trans (Complex.conj_re _)
+  have hs' : IsTraceClass (conjOp Γ T) := ⟨w, b', by simpa only [hs] using hb⟩
   refine ⟨hs', ?_⟩
   rw [traceNorm_eq_of_hilbertBasis hs' b', traceNorm_eq_of_hilbertBasis hT b]
   simp only [hs]
@@ -173,28 +143,23 @@ private theorem lpConj_ae (f : Lp ℂ 2 μ) :
 
 private theorem lpConj_involution : Function.Involutive (lpConj μ) := lpConjLinear_involution μ
 
-private theorem lpConj_inner (f g : Lp ℂ 2 μ) : ⟪lpConj μ f, lpConj μ g⟫_ℂ = star ⟪f,g⟫_ℂ := by
-  rw [L2.inner_def, L2.inner_def]
-  change _ = conj (∫ x : X, ⟪f x, g x⟫_ℂ ∂μ)
-  rw [← integral_conj]
-  apply integral_congr_ae
-  filter_upwards [lpConj_ae μ f, lpConj_ae μ g] with x hf hg
-  rw [hf,hg]
-  simp [RCLike.inner_apply, mul_comm]
+/-- The real conjugation structure given by pointwise conjugation on complex L². -/
+def lpConjugation : RealConjugation (Lp ℂ 2 μ) :=
+  realConjugation (lpConj μ) (lpConj_involution μ)
 
 variable [SFinite μ]
 
 private theorem transpose_kernel_eq_conjugate_adjoint {K : X × X → ℂ}
     (hK : MemLp K 2 (μ.prod μ))
     (hKt : MemLp (K ∘ Prod.swap) 2 (μ.prod μ)) :
-    conjugateOperator (lpConj μ) (star (integralKernelOp μ K hK)) =
+    conjOp (lpConjugation μ) (star (integralKernelOp μ K hK)) =
       integralKernelOp μ (K ∘ Prod.swap) hKt := by
   let K' (p : X × X) := conj (K p.swap)
   let T := integralKernelOp μ K hK
   have hK' : MemLp K' 2 (μ.prod μ) := KernelSections.memLp_conj_swap μ hK
   have hstar : star T = integralKernelOp μ K' hK' :=
     integralKernelOp_adjoint μ K hK
-  change conjugateOperator (lpConj μ) (star T) = _
+  change conjOp (lpConjugation μ) (star T) = _
   rw [hstar]
   ext1 f
   apply Lp.ext
@@ -209,8 +174,7 @@ private theorem transpose_kernel_eq_conjugate_adjoint {K : X × X → ℂ}
   rw [hy]
   simp [K']
 
-/-- Transposition of a square-integrable kernel preserves the full trace norm. -/
-theorem integralKernelOp_transpose_traceNorm {K : X × X → ℂ}
+private theorem transpose_traceNorm_of_traceClass {K : X × X → ℂ}
     (hK : MemLp K 2 (μ.prod μ))
     (hT : IsTraceClass (integralKernelOp μ K hK)) :
     ∃ (hKt : MemLp (K ∘ Prod.swap) 2 (μ.prod μ))
@@ -221,12 +185,35 @@ theorem integralKernelOp_transpose_traceNorm {K : X × X → ℂ}
   have hKt : MemLp (K ∘ Prod.swap) 2 (μ.prod μ) := hK.comp_measurePreserving measurePreserving_swap
   let S := integralKernelOp μ (K ∘ Prod.swap) hKt
   have hstar : IsTraceClass (star T) := isTraceClass_star hT
-  obtain ⟨hC,hEq⟩ := conjugateOperator_traceNorm (lpConj μ) (lpConj_involution μ) (lpConj_inner μ) hstar
-  have htransport : conjugateOperator (lpConj μ) (star T) = S :=
+  obtain ⟨hC,hEq⟩ := conjOp_traceNorm (lpConj μ) (lpConj_involution μ) hstar
+  have htransport : conjOp (lpConjugation μ) (star T) = S :=
     transpose_kernel_eq_conjugate_adjoint μ hK hKt
   have hS : IsTraceClass S := htransport ▸ hC
   refine ⟨hKt, hS, ?_⟩
   exact ((traceNorm_transport htransport hC).symm.trans hEq).trans (D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_eq hT)
+
+
+/-- Transposition is the conjugated adjoint. It preserves trace class in both
+directions and preserves the full trace norm when the operators are trace class. -/
+theorem integralKernelOp_transpose_traceNorm {K : X × X → ℂ}
+    (hK : MemLp K 2 (μ.prod μ)) :
+    ∃ hKt : MemLp (K ∘ Prod.swap) 2 (μ.prod μ),
+      let T := integralKernelOp μ K hK
+      let S := integralKernelOp μ (K ∘ Prod.swap) hKt
+      S = conjOp (lpConjugation μ) (star T) ∧
+        (IsTraceClass S ↔ IsTraceClass T) ∧
+        ∀ (hT : IsTraceClass T) (hS : IsTraceClass S), traceNorm S hS = traceNorm T hT := by
+  have hKt := hK.comp_measurePreserving measurePreserving_swap
+  refine ⟨hKt, (transpose_kernel_eq_conjugate_adjoint μ hK hKt).symm, ⟨?_, ?_⟩, ?_⟩
+  · intro hS
+    obtain ⟨_, hT, _⟩ := transpose_traceNorm_of_traceClass μ hKt hS
+    simpa only [Function.comp_def, Prod.swap_swap] using hT
+  · intro hT
+    obtain ⟨_, hS, _⟩ := transpose_traceNorm_of_traceClass μ hK hT
+    exact hS
+  · intro hT _
+    obtain ⟨_, _, hEq⟩ := transpose_traceNorm_of_traceClass μ hK hT
+    exact hEq
 
 
 end

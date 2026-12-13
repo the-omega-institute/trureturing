@@ -801,7 +801,10 @@ theorem cauchy_thin_book_moments {J : Set ℝ} {θ : ℝ}
     let D := ∫ y in J, ‖p y‖ ^ 2
     let Z := ∫ y in J, star (q y) * p y
     B = θ ∧ D = (θ + Real.sin θ * Real.cos θ) / 2 ∧
-      Z.re = -Real.sin θ ^ 2 / 2 ∧ Z.im = D := by
+      Z.re = -Real.sin θ ^ 2 / 2 ∧ Z.im = D ∧
+      B * D - ‖Z‖ ^ 2 = (θ ^ 2 - Real.sin θ ^ 2) / 4 ∧
+      MemLp q 2 ((vol).restrict J) ∧ MemLp p 2 ((vol).restrict J) ∧
+      Integrable (fun y => star (q y) * p y) ((vol).restrict J) := by
   let q (y : ℝ) := (denom 1 0 y)⁻¹
   let p (y : ℝ) := Complex.I * q y ^ 2
   let z (y : ℝ) := star (q y) * p y
@@ -850,15 +853,23 @@ theorem cauchy_thin_book_moments {J : Set ℝ} {θ : ℝ}
     rw [hz, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_im,
       Complex.I_re, Complex.I_im, (cauchy_inverse_parts y).1]
     ring
-  refine ⟨(integral_congr_ae (.of_forall hqnorm)).trans hB,
-    (integral_congr_ae (.of_forall hpnorm)).trans hD, ?_, ?_⟩
-  · change RCLike.re (∫ y in J, z y) = _
+  have hB' : (∫ y in J, ‖q y‖ ^ 2) = θ := (integral_congr_ae (.of_forall hqnorm)).trans hB
+  have hD' : (∫ y in J, ‖p y‖ ^ 2) = (θ + Real.sin θ * Real.cos θ) / 2 :=
+    (integral_congr_ae (.of_forall hpnorm)).trans hD
+  let Z := ∫ y in J, z y
+  have hRe : Z.re = -Real.sin θ ^ 2 / 2 := by
+    change RCLike.re (∫ y in J, z y) = _
     rw [← integral_re hi]
     exact (integral_congr_ae (.of_forall hre)).trans hZ
-  · change RCLike.im (∫ y in J, z y) = ∫ y in J, ‖p y‖ ^ 2
+  have hIm : Z.im = ∫ y in J, ‖p y‖ ^ 2 := by
+    change RCLike.im (∫ y in J, z y) = ∫ y in J, ‖p y‖ ^ 2
     rw [← integral_im hi]
     exact (integral_congr_ae (.of_forall him)).trans
       (integral_congr_ae (.of_forall fun y => (hpnorm y).symm))
+  refine ⟨hB', hD', hRe, hIm, ?_, hg, hp, hi⟩
+  rw [hB', hD']
+  simpa only [Complex.norm_conj] using cauchy_gram_discriminant θ (starRingEnd ℂ Z)
+    ((Complex.conj_re Z).trans hRe) (by rw [Complex.conj_im, hIm, hD'])
 
 
 namespace Moments

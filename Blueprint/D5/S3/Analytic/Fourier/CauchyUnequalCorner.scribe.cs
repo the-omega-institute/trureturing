@@ -22,12 +22,13 @@ internal sealed class CauchyUnequalCornerDocument : IScribeDocumentDefinition
                     + "kernel 1/(a − i(x + y)) defines a trace-class operator in either "
                     + "orientation. The operator is zero when m is zero.")),
                 Paragraph(Text(
-                    "The trace norm lies within √2 + √π of log(1 + 2r)/2. For 0 < r ≤ 1/2, "
-                    + "its ratio to √(rθ) differs from one by at most r/(√3(1 − r)). "
-                    + "Subtracting r times the coefficient defined by the normalized kernel "
-                    + "moments B, D and Z leaves absolute error at most 4r². The first moment "
-                    + "B equals θ, and the coefficient is at most −θ/60. For r ≤ θ/480, "
-                    + "the relative error of the leading term is at least θr/120.")),
+                    "The trace norm minus log(1 + 2r)/2 lies between −√2 and "
+                    + "√2 + √π√(m/(a + m)). For 0 < r < 1, its ratio to √(rθ) differs from "
+                    + "one by at most r/(√3(1 − r)). For 0 < r ≤ 1/2, subtracting r times the "
+                    + "coefficient defined by the normalized kernel moments B, D and Z leaves "
+                    + "absolute error at most 4r². The first moment B equals θ, and the "
+                    + "coefficient lies in [−θ/4, −θ/60]. For 0 < r ≤ θ/480 the ratio is "
+                    + "below one by at least θr/120 whenever r ≤ 1/2.")),
                 Paragraph(Text(
                     "Positive affine dilation removes the regularizer. Transposing the "
                     + "kernel handles the reverse orientation. The normalized moment formula "
