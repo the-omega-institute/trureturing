@@ -428,8 +428,8 @@ theorem equal_pair_success_maximum_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
     let feasible : Set ℝ := {q : ℝ | ∃ S : Matrix (Fin 3) (Fin 3) ℂ, S.PosSemidef ∧
       (gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1).PosSemidef ∧
       S (σ 0) (σ 0) = (p : ℂ) ∧ S (σ 1) (σ 1) = (q : ℂ) ∧ S (σ 2) (σ 2) = (q : ℂ)}
-    feasible.Nonempty ↔
-      0 ≤ p ∧ p ≤ 14 / 15 ∧ ∃ Q : ℝ, IsGreatest feasible Q ∧
+    (feasible.Nonempty ↔ 0 ≤ p ∧ p ≤ 14 / 15) ∧
+      (0 ≤ p ∧ p ≤ 14 / 15 → ∃ Q : ℝ, IsGreatest feasible Q ∧
         (if p ≤ 9 / 16 then Q = 6 / 7
          else if p ≤ 338 / 363 then
            Q ∈ Set.Icc (2 / 3) (6 / 7) ∧
@@ -437,19 +437,22 @@ theorem equal_pair_success_maximum_iff (ω : ℂ) (hw : IsPrimitiveRoot ω 3)
              ∀ q ∈ Set.Icc (2 / 3) (6 / 7),
                Real.sqrt (p * (6 - 7 * q) / 2) + 8 * Real.sqrt ((1 - p) * (1 - q)) = 2 → q = Q
          else Q = ((2 * p + Real.sqrt (72 * p * (1 - p) * (14 - 15 * p))) /
-           (28 - 27 * p)) ^ 2 / p) := by
+           (28 - 27 * p)) ^ 2 / p)) := by
+  have assemble {F : Set ℝ} {P : Prop} {C : ℝ → Prop} (bound : F.Nonempty → P)
+      (attain : P → ∃ Q, IsGreatest F Q ∧ C Q) : (F.Nonempty ↔ P) ∧
+        (P → ∃ Q, IsGreatest F Q ∧ C Q) :=
+    ⟨⟨bound, fun hp => by
+      obtain ⟨Q, hQ, _⟩ := attain hp
+      exact ⟨Q, hQ.1⟩⟩, attain⟩
   dsimp only
-  constructor
-  swap
-  · rintro ⟨_, _, Q, hQ, _⟩
-    exact ⟨Q, hQ.1⟩
-  rintro ⟨q, hq⟩
-  have hp := ((equal_pair_success_feasible_iff ω hw σ p q).mp hq).1
-  obtain ⟨S, hS, hR, hSp, _, _⟩ := hq
-  have hpMax : p ≤ 14 / 15 := by
+  apply assemble
+  · rintro ⟨q, hq⟩
+    have hp := ((equal_pair_success_feasible_iff ω hw σ p q).mp hq).1
+    obtain ⟨S, hS, hR, hSp, _, _⟩ := hq
+    refine ⟨hp, ?_⟩
     simpa only [hSp, Complex.ofReal_re] using
       TrineDesignatedSuccess.designated_success_bound ω hw (σ 0) S hS hR
-  refine ⟨hp, hpMax, ?_⟩
+  rintro ⟨hp, hpMax⟩
   have hp₁' : p < 1 := by linarith
   have hset :
       {q : ℝ | ∃ S : Matrix (Fin 3) (Fin 3) ℂ, S.PosSemidef ∧
