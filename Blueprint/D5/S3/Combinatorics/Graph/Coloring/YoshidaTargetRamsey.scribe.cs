@@ -18,6 +18,8 @@ internal sealed class YoshidaTargetRamseyDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Disp(Call("HasRamseyChain", FormulaDsl.Id("R"), FormulaDsl.Id("G")))),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
+                    "This predicate expresses Yoshida’s Definition 1.1 for finite complete hosts and " +
+                    "finite isolate-free targets with at least one edge. " +
                     "The red graph R and its complement give the two colors on the complete host. " +
                     "For a target G of positive size m, link i has i edges, lies in one color, and " +
                     "shares no host edge with any other link. The chosen color may vary with i. " +

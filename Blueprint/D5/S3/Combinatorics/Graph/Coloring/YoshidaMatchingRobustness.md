@@ -6,7 +6,7 @@ A monochromatic five-edge matching survives deletions of maximum degree two on f
 
 **Theorem 1.1 (A five-edge matching in one of the remaining colors).**
 
-$$\operatorname{maxDegree}\left(D\right) \le 2 \Rightarrow \left(\exists b \in Bool,\; \operatorname{IsContained}\left(\operatorname{matchingGraph}\left(5\right), \operatorname{availableColor}\left(R, D, b\right)\right)\right)$$
+$$\forall R \in \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(14\right)\right),\; \forall D \in \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(14\right)\right),\; \left(\forall v \in \operatorname{Fin}\left(14\right),\; \operatorname{ncard}\left(\operatorname{neighborSet}\left(D, v\right)\right) \le 2\right) \Rightarrow \left(\exists b \in Bool,\; \operatorname{IsContained}\left(\operatorname{matchingGraph}\left(5\right), \operatorname{availableColor}\left(R, D, b\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/YoshidaMatchingRobustness.fiveMatching_after_degree_two` (`✓ std3`). ∎
 
