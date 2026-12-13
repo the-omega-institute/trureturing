@@ -30,8 +30,8 @@ local notation "volPair" => (Measure.prod vol vol)
 local notation "tailK(" a "," m "," N ")" => tailKernel a m (Ioi N)
 
 private theorem kernel_memLp (a m : ℝ) {N : ℝ} (hN : 0 < N) :
-    MemLp (tailK(a, m, N)) 2 volPair := by
-  have hmeas : Measurable (tailK(a, m, N)) := by
+    MemLp (tailK(a,m,N)) 2 volPair := by
+  have hmeas : Measurable (tailK(a,m,N)) := by
     apply Measurable.indicator _ (measurableSet_Ioo.prod measurableSet_Ioi)
     unfold denom
     fun_prop
@@ -49,7 +49,7 @@ private theorem kernel_memLp (a m : ℝ) {N : ℝ} (hN : 0 < N) :
   rw [memLp_two_iff_integrable_sq_norm hmeas.aestronglyMeasurable]
   refine (hf.smul_prod hg).mono' (hmeas.norm.pow_const 2).aestronglyMeasurable
     (.of_forall fun p => ?_)
-  change ‖‖tailK(a, m, N) p‖ ^ 2‖ ≤ f p.1 * g p.2
+  change ‖‖tailK(a,m,N) p‖ ^ 2‖ ≤ f p.1 * g p.2
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   by_cases hp : p ∈ Ioo 0 m ×ˢ Ioi N
   · have hu : 0 < p.1 := hp.1.1
@@ -134,7 +134,6 @@ private theorem output_energy {m N : ℝ} (hm : 0 ≤ m) (hN : 0 < N) :
         Real.exp (-(N + 2 * m) * t) := by rw [← Real.exp_add]; congr 1; ring
     rw [← hexp]
     field_simp
-    ring
   obtain ⟨hF, hEF⟩ := feature_energy (N / 2) measurableSet_Ioo
     ((h₁.sub h₂).div_const (2 : ℝ)) hsection
   refine ⟨hF, ?_⟩
@@ -213,7 +212,7 @@ private theorem laplace (a u v : ℝ) (h : 0 < u + v) :
   field_simp [Complex.I_ne_zero]
 
 private theorem kernel_product (a c m N : ℝ) (hN : 0 < N) (p : ℝ × ℝ) :
-    (tailK(a, m, N) - tailK(c, m, N)) p = ∫ t, feature (N / 2) (Ioo 0 m) (t, p.1) *
+    (tailK(a,m,N) - tailK(c,m,N)) p = ∫ t, feature (N / 2) (Ioo 0 m) (t, p.1) *
       (multiplier a c t * feature (-(N / 2)) (Ioi N) (t, p.2)) := by
   by_cases hu : p.1 ∈ Ioo (0 : ℝ) m
   · by_cases hv : p.2 ∈ Ioi N
@@ -281,11 +280,11 @@ private theorem kernel_op_sub {A B : ℝ × ℝ → ℂ}
   simp [Fin.sum_univ_two, kernels, weights, sub_eq_add_neg]
 
 private theorem difference_bound (a c : ℝ) {m N : ℝ} (hm : 0 ≤ m) (hN : 0 < N)
-    (hA : MemLp (tailK(a, m, N)) 2 volPair) (hC : MemLp (tailK(c, m, N)) 2 volPair) :
-    ∃ hD : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA -
-        integralKernelOp vol (tailK(c, m, N)) hC),
-      traceNorm (integralKernelOp vol (tailK(a, m, N)) hA -
-        integralKernelOp vol (tailK(c, m, N)) hC) hD ≤
+    (hA : MemLp (tailK(a,m,N)) 2 volPair) (hC : MemLp (tailK(c,m,N)) 2 volPair) :
+    ∃ hD : IsTraceClass (integralKernelOp vol (tailK(a,m,N)) hA -
+        integralKernelOp vol (tailK(c,m,N)) hC),
+      traceNorm (integralKernelOp vol (tailK(a,m,N)) hA -
+        integralKernelOp vol (tailK(c,m,N)) hC) hD ≤
           |a - c| / (2 * N) * Real.sqrt (2 * m / (N + 2 * m)) := by
   let F : ℝ × ℝ → ℂ := fun p => feature (N / 2) (Ioo 0 m) p.swap
   let G : ℝ × ℝ → ℂ := fun p => multiplier a c p.1 * feature (-(N / 2)) (Ioi N) p
@@ -353,20 +352,20 @@ private theorem difference_bound (a c : ℝ) {m N : ℝ} (hm : 0 ≤ m) (hN : 0 
 /-- The zero-extended Cauchy operators with input `Ioi N` and output `Ioo 0 m` are
 trace class for every real regularizer. Their difference satisfies a full trace-norm bound. -/
 theorem cauchy_corner_tail_regularizer_trace_norm (a c m N : ℝ) (hm : 0 ≤ m) (hN : 0 < N) :
-    ∃ (hA : MemLp (tailK(a, m, N)) 2 volPair) (hC : MemLp (tailK(c, m, N)) 2 volPair)
-      (_ : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA))
-      (_ : IsTraceClass (integralKernelOp vol (tailK(c, m, N)) hC))
-      (hD : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA -
-        integralKernelOp vol (tailK(c, m, N)) hC)),
-      traceNorm (integralKernelOp vol (tailK(a, m, N)) hA -
-        integralKernelOp vol (tailK(c, m, N)) hC) hD ≤
+    ∃ (hA : MemLp (tailK(a,m,N)) 2 volPair) (hC : MemLp (tailK(c,m,N)) 2 volPair)
+      (_ : IsTraceClass (integralKernelOp vol (tailK(a,m,N)) hA))
+      (_ : IsTraceClass (integralKernelOp vol (tailK(c,m,N)) hC))
+      (hD : IsTraceClass (integralKernelOp vol (tailK(a,m,N)) hA -
+        integralKernelOp vol (tailK(c,m,N)) hC)),
+      traceNorm (integralKernelOp vol (tailK(a,m,N)) hA -
+        integralKernelOp vol (tailK(c,m,N)) hC) hD ≤
           |a - c| / (2 * N) * Real.sqrt (2 * m / (N + 2 * m)) := by
   have hA := kernel_memLp a m hN
   have hC := kernel_memLp c m hN
   obtain ⟨hOne, hTOne, _⟩ :=
     cauchy_corner_tail_trace 1 m N (Ioi N) zero_lt_one hm hN.le measurableSet_Ioi Subset.rfl
-  have individual (r : ℝ) (hr : MemLp (tailK(r, m, N)) 2 volPair) :
-      IsTraceClass (integralKernelOp vol (tailK(r, m, N)) hr) := by
+  have individual (r : ℝ) (hr : MemLp (tailK(r,m,N)) 2 volPair) :
+      IsTraceClass (integralKernelOp vol (tailK(r,m,N)) hr) := by
     obtain ⟨hD, _⟩ := difference_bound r 1 hm hN hr hOne
     simpa only [sub_add_cancel] using isTraceClass_add hD hTOne
   obtain ⟨hD, hbound⟩ := difference_bound a c hm hN hA hC

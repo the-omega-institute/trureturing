@@ -34,13 +34,13 @@ private def rejected : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := ∀ (a c m N : ℝ), 0 ≤ m → 0 < N →
-    ∃ (hA : MemLp (tailK(a, m, N)) 2 (vol.prod vol)) (hC : MemLp (tailK(c, m, N)) 2 (vol.prod vol))
-      (_ : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA))
-      (_ : IsTraceClass (integralKernelOp vol (tailK(c, m, N)) hC))
-      (hD : IsTraceClass (integralKernelOp vol (tailK(a, m, N)) hA -
-        integralKernelOp vol (tailK(c, m, N)) hC)),
-      traceNorm (integralKernelOp vol (tailK(a, m, N)) hA -
-        integralKernelOp vol (tailK(c, m, N)) hC) hD ≤ R.readout () ⟨a, c, m⟩ N
+    ∃ (hA : MemLp (tailK(a,m,N)) 2 (vol.prod vol)) (hC : MemLp (tailK(c,m,N)) 2 (vol.prod vol))
+      (_ : IsTraceClass (integralKernelOp vol (tailK(a,m,N)) hA))
+      (_ : IsTraceClass (integralKernelOp vol (tailK(c,m,N)) hC))
+      (hD : IsTraceClass (integralKernelOp vol (tailK(a,m,N)) hA -
+        integralKernelOp vol (tailK(c,m,N)) hC)),
+      traceNorm (integralKernelOp vol (tailK(a,m,N)) hA -
+        integralKernelOp vol (tailK(c,m,N)) hC) hD ≤ R.readout () ⟨a, c, m⟩ N
 
 private theorem source_equivalence :
     (type_of% cauchy_corner_tail_regularizer_trace_norm) ↔ arena.Law actual := Iff.rfl
@@ -48,8 +48,8 @@ private theorem source_equivalence :
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
   obtain ⟨hA, hC, _, _, hD, hbad⟩ := h 0 0 0 1 le_rfl zero_lt_one
-  change traceNorm (integralKernelOp vol (tailK(0, 0, 1)) hA -
-    integralKernelOp vol (tailK(0, 0, 1)) hC) hD ≤ -1 at hbad
+  change traceNorm (integralKernelOp vol (tailK(0,0,1)) hA -
+    integralKernelOp vol (tailK(0,0,1)) hC) hD ≤ -1 at hbad
   linarith only [traceNorm_nonneg _ hD, hbad]
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
