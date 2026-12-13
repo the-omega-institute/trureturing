@@ -22,7 +22,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 open JointDirectionReduction ContactProfile
 
-open private reduced_moving_exact movingJointDirection moving_joint_profile_zero moving_joint_profile_smooth from
+open private reduced_moving_exact movingJointDirection moving_joint_profile_zero from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
 noncomputable section
@@ -33,7 +33,7 @@ private def depthGradient (F : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ × �
 private def leadingProfile (A b D w : ℝ) (x : ℝ × ℝ) : ℝ :=
   A*x.1^2 + b/x.1^3 + D*(x.2-w)^2
 
-private def diagonalMap (a d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
+def diagonalMap (a d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   (a • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (d • ContinuousLinearMap.snd ℝ ℝ ℝ)
 
 private theorem leading_gradient (A b D w : ℝ) {x : ℝ × ℝ} (hx : x.1 ≠ 0) :
@@ -125,10 +125,10 @@ private theorem diagonalMap_invertible {a d : ℝ} (ha : a ≠ 0) (hd : d ≠ 0)
       fun_prop }
   exact ⟨e,rfl⟩
 
-private def movingGradient (rho : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ :=
+def movingGradient (rho : ℝ) (p : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ :=
   depthGradient (fun x => movingJointProfile rho (p.1.1,p.1.2,x)) p.2
 
-private theorem moving_gradient_smooth {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
+theorem moving_gradient_smooth {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     ContDiffAt ℝ 2 (movingGradient rho) ((0,w),(r,q)) := by
   let p₀ : (ℝ × ℝ) × (ℝ × ℝ) := ((0,w),(r,q))
   let lift (v : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ :=
@@ -142,16 +142,29 @@ private theorem moving_gradient_smooth {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1
   have hGrad := hF'.fderiv (m := 2) contDiffAt_snd (by norm_num)
   exact (hGrad.clm_apply contDiffAt_const).prodMk (hGrad.clm_apply contDiffAt_const)
 
-private theorem moving_stationary_branch {rho k : ℝ} (hrho : rho ∈ Ioo 0 1) (hk : 0 < k)
-    (hA : 0 < anchorScaleCoefficient rho 1) (hD : 0 < radialCoefficient rho rho 1)
-    (hScale : 2*anchorScaleCoefficient rho 1*k^5 = 3*leadingGap rho 1) :
+open private radial_threshold_data from
+  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
+
+theorem moving_stationary_branch {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
+    let A := anchorScaleCoefficient rho 1
+    let b := leadingGap rho 1
+    let D := radialCoefficient rho rho 1
+    rho ∈ Ioo 0 1 ∧ 0 < A ∧ 0 < b ∧ 0 < D ∧ 0 < k ∧ 2*A*k^5 = 3*b ∧
+    (fderiv ℝ (movingGradient rho) ((0,k),(k,k)) ∘L
+        ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ) = diagonalMap (10*A) (2*D)) ∧
+    (∀ w : ℝ, movingGradient rho ((0,w),(k,k)) = (2*A*k-3*b/k^4,2*D*(k-w))) ∧
     ∃ s : ℝ × ℝ → ℝ × ℝ, s (0,k) = (k,k) ∧ ContDiffAt ℝ 2 s (0,k) ∧
       (∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,s p) = 0) ∧
       (∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2) ∧
       (∀ᶠ w in 𝓝 k, s (0,w) = (k,w)) := by
-  let A := anchorScaleCoefficient rho 1
-  let b := leadingGap rho 1
-  let D := radialCoefficient rho rho 1
+  intro A b D
+  obtain ⟨hrho,hD⟩ := radial_threshold_data hRoot
+  have hA : 0 < A := anchorScaleCoefficient_pos zero_lt_one (by simpa using hrho.2)
+  have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hrho.2)
+  obtain ⟨hkPos,hkBal⟩ := SaturatedMovingCapWeakGap.fifth_root_balance hA hb
+  have hk : 0 < k := hkDef ▸ hkPos
+  have hScale : 2*A*k^5 = 3*b := hkDef ▸ hkBal.symm
   have hAt (w : ℝ) : (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) =
       depthGradient (leadingProfile A b D w) := by
     have hF : (fun x : ℝ × ℝ => movingJointProfile rho (0,w,x)) = leadingProfile A b D w := by
@@ -196,14 +209,19 @@ private theorem moving_stationary_branch {rho k : ℝ} (hrho : rho ∈ Ioo 0 1) 
   have hzT : Tendsto z (𝓝 k) (𝓝 u) := by
     have hzC : ContinuousAt z k := by unfold z; fun_prop
     exact hzC.tendsto
-  refine ⟨s,hG'.implicitFunction_apply_self (by norm_num) hInv,
+  refine ⟨hrho,hA,hb,hD,hk,hScale,hDeriv,?_,s,
+    hG'.implicitFunction_apply_self (by norm_num) hInv,
     hG'.contDiffAt_implicitFunction (by norm_num) hInv,
     hS.mono (fun _ h => h.trans h0),hU',?_⟩
-  filter_upwards [hzT.eventually hU'] with w hw
-  apply hw.mp
-  change (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) (k,w) = 0
-  rw [hAt]
-  exact leading_stationary hk hScale
+  · intro w
+    change (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) (k,k) = _
+    rw [hAt]
+    exact leading_gradient A b D w hk.ne'
+  · filter_upwards [hzT.eventually hU'] with w hw
+    apply hw.mp
+    change (fun x : ℝ × ℝ => movingGradient rho ((0,w),x)) (k,w) = 0
+    rw [hAt]
+    exact leading_stationary hk hScale
 
 private theorem strictConvexOn_of_pos_second {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : E → ℝ} {s : Set E}
@@ -441,8 +459,7 @@ private theorem compact_sublevel_reduction {X P : Type*} [TopologicalSpace X]
 
 open AllPathWeakGap FiniteScaleWeakGapLocalization ProfileHalfGap
 
-open private radial_threshold_data from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
+
 
 
 private def capAt (rho : ℝ) (p : ℝ × ℝ) := rho / (1 - p.1 * p.2)
@@ -648,7 +665,7 @@ private theorem hessian_bddBelow {rho c t : ℝ} (hRoot : anchorRadialNumerator 
 
 set_option maxHeartbeats 900000 in
 /-- Exact upper-depth contact and joint attainment near the critical cap offset. -/
-private theorem moving_contact_curve {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem moving_contact_curve {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkPos : 0 < k) (hA : 0 < anchorScaleCoefficient rho 1)
     (hScale : 2 * anchorScaleCoefficient rho 1 * k^5 = 3 * leadingGap rho 1)
     (hkDef : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹))
@@ -896,14 +913,10 @@ theorem moving_cap_contact_curve :
           (x.2 = 1 ↔ p.2 ≤ W p.1) ∧
           ∀ y ∈ cappedUnitDirections, H p y = Q p ↔ y.1 = x ∧ (y.2 = d ∨ y.2 = -d) := by
   intro readH rho hRoot k H Q
-  obtain ⟨hρ,hD⟩ := radial_threshold_data hRoot
-  have hA := anchorScaleCoefficient_pos (c := rho) (m := 1) zero_lt_one (by simpa using hρ.2)
-  have hb := leadingGap_pos (c := rho) (m := 1) zero_lt_one (by simpa using hρ.2)
-  obtain ⟨hk,hScale⟩ := SaturatedMovingCapWeakGap.fifth_root_balance hA hb
-  have hkPos : 0 < k := hk
-  obtain ⟨s,hs₀,hs,hStat,hUnique,hZero⟩ := moving_stationary_branch hρ hkPos hA hD hScale.symm
+  obtain ⟨_,hA,_,_,hk,hScale,_,_,s,hs₀,hs,hStat,hUnique,hZero⟩ :=
+    moving_stationary_branch hRoot (k := k) rfl
   obtain ⟨W,hW₀,hW,_,hOpt⟩ :=
-    moving_contact_curve hRoot hkPos hA hScale.symm rfl hs₀ hs hStat hUnique hZero
+    moving_contact_curve hRoot hk hA hScale rfl hs₀ hs hStat hUnique hZero
   exact ⟨W,hW₀,hW,hOpt⟩
 
 end

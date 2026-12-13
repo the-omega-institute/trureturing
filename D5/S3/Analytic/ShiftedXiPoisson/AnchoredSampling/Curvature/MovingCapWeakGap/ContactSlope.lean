@@ -21,8 +21,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapAnchorRadial FixedCapWeakGap SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 open JointDirectionReduction MovingCapWeakGap MovingCapWeakGap.ContactProfile
 
-open private regularizedHessian_smooth_in_cap moving_joint_profile_smooth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
+open MovingCapWeakGap.ContactCurve
 
 noncomputable section
 
@@ -209,9 +208,6 @@ private theorem moving_collision_coefficient_derivatives {rho w r q : ℝ} (hrho
     · simp only [Function.comp_apply, Pi.mul_apply, Pi.pow_apply, hc₀, hm₀, mul_one, one_pow]
       ring
 
-open private movingNormalized movingJointMixed reducedMovingProfile from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-
 private theorem moving_profile_time_derivative {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     let A (z : ℝ) := anchorScaleCoefficient z 1
     let b (z : ℝ) := leadingGap z 1
@@ -295,25 +291,12 @@ private theorem swap_time_and_depth_derivatives {E : Type*}
   rw [hEq', ← hSym]
   simpa [R] using hV.congr_of_eventuallyEq hvEq
 
-open private movingGradient moving_stationary_branch moving_contact_curve moving_gradient_smooth
-  leadingProfile leading_gradient leading_gradient_derivative depthGradient diagonalMap
-  capAt from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCurve
-
-open private moving_joint_profile_zero from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-
-open private radial_threshold_data from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
-
 private theorem moving_slope_from_gradient {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
-    (hk : 0 < k) (hA : 0 < anchorScaleCoefficient rho 1) (hD : 0 < radialCoefficient rho rho 1)
-    (hScale : 2*anchorScaleCoefficient rho 1*k^5 = 3*leadingGap rho 1)
+    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     {M : ℝ × ℝ}
-    (hkDef : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹))
     (hTime : HasDerivAt (fun t : ℝ => movingGradient rho ((t,k),(k,k))) M 0) :
     let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) x.1 x.2
+      lineHessian (normalizeCost 1 0 (p.1^5) (rho/(1-p.1*p.2))) x.1 x.2
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
       HasDerivAt W (-M.1/(10*anchorScaleCoefficient rho 1)+M.2/(2*radialCoefficient rho rho 1)) 0 ∧
@@ -322,7 +305,8 @@ private theorem moving_slope_from_gradient {rho k : ℝ} (hRoot : anchorRadialNu
           (x.2 = 1 ↔ p.2 ≤ W p.1) ∧
           ∀ y ∈ cappedUnitDirections, H p y = Q p ↔ y.1 = x ∧ (y.2 = d ∨ y.2 = -d) := by
   intro H Q
-  obtain ⟨hrho,_⟩ := radial_threshold_data hRoot
+  obtain ⟨hrho,hA,_,hD,hk,hScale,hJacobian,hEq,s,hs0,hs,hStat,hUnique,hZero⟩ :=
+    moving_stationary_branch hRoot hkDef
   let G := movingGradient rho
   let u : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
   let A := anchorScaleCoefficient rho 1
@@ -330,15 +314,6 @@ private theorem moving_slope_from_gradient {rho k : ℝ} (hRoot : anchorRadialNu
   let b := leadingGap rho 1
   let L := fderiv ℝ G u
   have hG := moving_gradient_smooth (w := k) (q := k) hrho hk.ne'
-  have hAt (w : ℝ) : (fun x : ℝ × ℝ => G ((0,w),x)) = depthGradient (leadingProfile A b D w) := by
-    have hF : (fun x : ℝ × ℝ => movingJointProfile rho (0,w,x)) = leadingProfile A b D w := by
-      funext x
-      rw [moving_joint_profile_zero hrho]
-      unfold A b D leadingProfile
-      ring
-    funext x
-    unfold G movingGradient
-    rw [hF]
   have hT : L ((1,0),(0,0)) = M := by
     have hPath : HasDerivAt (fun t : ℝ => ((t,k),(k,k))) ((1,0),(0,0)) 0 :=
       ((hasDerivAt_id (0:ℝ)).prodMk (hasDerivAt_const 0 k)).prodMk (hasDerivAt_const 0 (k,k))
@@ -349,23 +324,12 @@ private theorem moving_slope_from_gradient {rho k : ℝ} (hRoot : anchorRadialNu
       ((hasDerivAt_const k (0:ℝ)).prodMk (hasDerivAt_id k)).prodMk (hasDerivAt_const k (k,k))
     have hG' : HasFDerivAt G L u := (hG.differentiableAt (by norm_num)).hasFDerivAt
     apply (hG'.comp_hasDerivAt_of_eq k hPath rfl).unique
-    have hEq (w : ℝ) : G ((0,w),(k,k)) = (2*A*k-3*b/k^4,2*D*(k-w)) := by
-      change (fun x : ℝ × ℝ => G ((0,w),x)) (k,k) = _
-      rw [hAt]
-      exact leading_gradient A b D w hk.ne'
+    have hEval (w : ℝ) : G ((0,w),(k,k)) = (2*A*k-3*b/k^4,2*D*(k-w)) := hEq w
     have h := (hasDerivAt_const k (2*A*k-3*b/k^4)).prodMk
       (((hasDerivAt_id k).const_sub k).const_mul (2*D))
-    simpa only [Function.comp_def, hEq, id_eq, mul_neg, mul_one, neg_mul] using h
-  have hDepth (x : ℝ × ℝ) : L ((0,0),x) = diagonalMap (10*A) (2*D) x := by
-    have hInc : HasFDerivAt (fun x : ℝ × ℝ => ((0,k),x))
-        (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) (k,k) :=
-      (hasFDerivAt_const (𝕜 := ℝ) ((0:ℝ),k) (k,k)).prodMk (hasFDerivAt_id (k,k))
-    have hG' : HasFDerivAt G L u := (hG.differentiableAt (by norm_num)).hasFDerivAt
-    have hCompare := leading_gradient_derivative (D := D) (w := k) hk hScale
-    rw [← hAt] at hCompare
-    have hEq := (hG'.comp (k,k) hInc).unique hCompare
-    exact congrArg (fun f : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) => f x) hEq
-  obtain ⟨s, hs0, hs, hStat, hUnique, hZero⟩ := moving_stationary_branch hrho hk hA hD hScale
+    simpa only [Function.comp_def, hEval, id_eq, mul_neg, mul_one, neg_mul] using h
+  have hDepth (x : ℝ × ℝ) : L ((0,0),x) = diagonalMap (10*A) (2*D) x :=
+    congrArg (fun f : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) => f x) hJacobian
   obtain ⟨W,hW₀,hW,hContact,hOpt⟩ :=
     moving_contact_curve hRoot hk hA hScale hkDef hs0 hs hStat hUnique hZero
   let P (t : ℝ) := (t,W t)
@@ -647,12 +611,9 @@ theorem moving_cap_contact_slope :
           ∀ y ∈ cappedUnitDirections, H p y = Q p ↔ y.1 = x ∧ (y.2 = d ∨ y.2 = -d)) ∧
       (∀ᶠ t in 𝓝[>] 0, W t < k) := by
   intro readH rho hRoot A b D k M H Q
-  obtain ⟨hr,hD⟩ := radial_threshold_data hRoot
-  have hD' : 0 < D := hD
-  have hA : 0 < A := anchorScaleCoefficient_pos zero_lt_one (by simpa using hr.2)
-  have hb : 0 < b := leadingGap_pos zero_lt_one (by simpa using hr.2)
-  obtain ⟨hk,hkBal⟩ := SaturatedMovingCapWeakGap.fifth_root_balance hA hb
-  have hk' : 0 < k := hk
+  obtain ⟨hr,hA₀,_,hD₀,hk',hkBal,_,_,_⟩ := moving_stationary_branch hRoot (k := k) rfl
+  have hA : 0 < A := hA₀
+  have hD' : 0 < D := hD₀
   let Ap := deriv (fun x => anchorScaleCoefficient x 1) rho
   let bp := deriv (fun x => leadingGap x 1) rho
   have hCoe := coefficients_cap_derivative hr
@@ -728,7 +689,7 @@ theorem moving_cap_contact_slope :
       ring
     have hBal : b/k^3 = 2*A*k^2/3 := by
       apply (div_eq_iff (pow_ne_zero 3 hk'.ne')).2
-      have hkB : 3*b = 2*A*k^5 := hkBal
+      have hkB : 3*b = 2*A*k^5 := hkBal.symm
       linarith only [show 3*b = (2*A*k^2/3)*k^3*3 by linear_combination hkB]
     have hM : M = -k^2*(1+(a+(2*A/3)*g)/(2*D)) := by
       unfold M
@@ -738,8 +699,7 @@ theorem moving_cap_contact_slope :
     rw [hM,ha,hD₀,hAeq]
     exact contact_slope_candidate_negative hSmall hk'
   obtain ⟨W,hW₀,hW,hSlope,hOpt⟩ :=
-    moving_slope_from_gradient hRoot hk' hA hD' hkBal.symm rfl
-      (moving_gradient_time_derivative hr hk' hkBal.symm)
+    moving_slope_from_gradient hRoot rfl (moving_gradient_time_derivative hr hk' hkBal)
   rw [← hFormula] at hSlope
   refine ⟨hMneg,W,hW₀,hW,hSlope,hOpt,?_⟩
   have hSecant := (hasDerivAt_iff_tendsto_slope_left_right.mp hSlope).2

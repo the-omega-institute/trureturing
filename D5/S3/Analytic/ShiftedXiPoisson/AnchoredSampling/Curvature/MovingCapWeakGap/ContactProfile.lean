@@ -87,7 +87,7 @@ private theorem moving_normalized_exact {rho c t w r q : ℝ}
 
 
 
-private theorem regularizedHessian_smooth_in_cap {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
+theorem regularizedHessian_smooth_in_cap {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
     (d : ℝ × ℝ) :
     ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) => regularizedHessian (outerResidue p.1) p.2 d)
       (rho, (1, 1)) ∧
@@ -245,7 +245,7 @@ open private outerScaledMixed outerScaledMixed_exact jointSeparation_exact
   pointwise_direction_minimum scaledGain_factor from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
 
-private def movingJointMixed (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def movingJointMixed (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   movingScaledMixed rho c p.1 w p.2.1 p.2.2 + outerScaledMixed c p
 
 private theorem moving_joint_mixed_exact {rho c t w r q : ℝ} (hc : c ∈ Ioo 0 1)
@@ -364,7 +364,7 @@ private theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 
   have := moving_profile_zero (r := r) hrho w q
   simpa [movingJointProfile, reducedMovingProfile, movingProfile, movingCap] using this
 
-private theorem moving_joint_profile_smooth {rho r w q : ℝ}
+theorem moving_joint_profile_smooth {rho r w q : ℝ}
     (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     ContDiffAt ℝ 3 (movingJointProfile rho) (0,w,r,q) ∧
     ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p) (p.1,p.2.2))
