@@ -19,6 +19,9 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.Tactic.Module
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.InnerProductSpace.PiL2
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness
 
 variable {K : Type*} [CommRing K]
@@ -538,3 +541,165 @@ theorem full_turn_numerical_localization
     _ ≤ 26 * res := mul_le_mul_of_nonneg_right hn hres
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.ResidualLocalization
+
+open scoped BigOperators RealInnerProductSpace
+open Set
+
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence
+
+variable {E F T : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [Fintype T]
+
+theorem occurrence_energy_convex (Φ : T → F → ℝ) (S : T → E →L[ℝ] F)
+    (U : Set E) (V : T → Set F) (hU : Convex ℝ U)
+    (hs : ∀ t x, x ∈ U → S t x ∈ V t) (hΦ : ∀ t, ConvexOn ℝ (V t) (Φ t)) :
+    ConvexOn ℝ U (fun x => ∑ t, Φ t (S t x)) := by
+  refine ⟨hU, ?_⟩
+  intro x hx y hy a b ha hb hab
+  simp only [map_add, map_smul, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun t _ => (hΦ t).2 (hs t _ hx) (hs t _ hy) ha hb hab
+
+theorem occurrence_gradient (Φ : T → F → ℝ) (S : T → E →L[ℝ] F)
+    (P : T → F →L[ℝ] E) (R : T → F → F) (κ x : E)
+    (hAdj : ∀ t z v, ⟪P t z, v⟫ = ⟪z, S t v⟫)
+    (hΦ : ∀ t, HasFDerivAt (Φ t) (innerSL ℝ (R t (S t x))) (S t x)) :
+    HasFDerivAt (fun y => (∑ t, Φ t (S t y)) - ⟪κ, y⟫)
+      (innerSL ℝ ((∑ t, P t (R t (S t x))) - κ)) x := by
+  have hs := HasFDerivAt.sum (u := (Finset.univ : Finset T))
+    (fun t _ => (hΦ t).comp x (S t).hasFDerivAt)
+  have hD : innerSL ℝ ((∑ t, P t (R t (S t x))) - κ) =
+      (∑ t, (innerSL ℝ (R t (S t x))).comp (S t)) - innerSL ℝ κ := by
+    apply ContinuousLinearMap.ext
+    intro v
+    simp [hAdj]
+  rw [hD]
+  convert hs.sub (innerSL ℝ κ).hasFDerivAt using 1
+  funext y
+  simp
+
+theorem occurrence_hessian (S : T → E →L[ℝ] F) (P : T → F →L[ℝ] E)
+    (R : T → F → F) (H : T → F →L[ℝ] F) (κ x : E)
+    (hR : ∀ t, HasFDerivAt (R t) (H t) (S t x)) :
+    HasFDerivAt (fun y => (∑ t, P t (R t (S t y))) - κ)
+      (∑ t, ((P t).comp (H t)).comp (S t)) x := by
+  have hs := HasFDerivAt.sum (u := (Finset.univ : Finset T))
+    (fun t _ => (P t).hasFDerivAt.comp x ((hR t).comp x (S t).hasFDerivAt))
+  have he : (∑ t, ((P t).comp (H t)).comp (S t)) =
+      (∑ t, (P t).comp ((H t).comp (S t))) := by
+    apply ContinuousLinearMap.ext
+    intro v
+    simp
+  rw [he]
+  convert hs.sub_const κ using 1
+  funext y
+  simp
+
+theorem occurrence_hessian_coercive (S : T → E →L[ℝ] F)
+    (P : T → F →L[ℝ] E) (H : T → F →L[ℝ] F) (α : ℝ) (hα : 0 ≤ α)
+    (hAdj : ∀ t z v, ⟪P t z, v⟫ = ⟪z, S t v⟫)
+    (hLocal : ∀ t z, α * ‖z‖^2 ≤ ⟪H t z, z⟫)
+    (hCover : ∀ v, ‖v‖^2 ≤ ∑ t, ‖S t v‖^2) (v : E) :
+    α * ‖v‖^2 ≤ ⟪(∑ t, ((P t).comp (H t)).comp (S t)) v, v⟫ := by
+  calc
+    _ ≤ α * ∑ t, ‖S t v‖^2 := mul_le_mul_of_nonneg_left (hCover v) hα
+    _ = ∑ t, α * ‖S t v‖^2 := Finset.mul_sum ..
+    _ ≤ ∑ t, ⟪H t (S t v), S t v⟫ := Finset.sum_le_sum fun t _ => hLocal t _
+    _ = _ := by simp [hAdj, sum_inner]
+
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence
+
+open scoped BigOperators
+namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence
+
+variable {A T J : Type*} [Fintype A] [Fintype T] [Fintype J]
+
+/-- If each owner has k distinct occurrences, the occurrence restriction preserves at
+least k times the squared Euclidean norm. Repeated owners in one tetrahedron are allowed. -/
+theorem occurrence_norm_multi_cover (k : ℕ) (owner : T × J → A)
+    (w : A × Fin k ↪ T × J) (hw : ∀ p, owner (w p) = p.1)
+    (v : EuclideanSpace ℝ A) :
+    (k : ℝ) * ‖v‖^2 ≤ ∑ t : T, ∑ j : J, (v (owner (t,j)))^2 := by
+  classical
+  rw [EuclideanSpace.real_norm_sq_eq]
+  let f : T × J → ℝ := fun p => (v (owner p))^2
+  have hsmall : (∑ p ∈ Finset.univ.map w, f p) ≤ ∑ p : T × J, f p :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ => sq_nonneg _
+  rw [Finset.sum_map] at hsmall
+  have he : (∑ p : A × Fin k, f (w p)) = (k : ℝ) * ∑ a : A, (v a)^2 := by
+    simp only [f, hw, ← Finset.univ_product_univ, Finset.sum_product, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.mul_sum]
+  rw [he, ← Finset.univ_product_univ, Finset.sum_product] at hsmall
+  exact hsmall
+
+noncomputable def occurrenceRestriction (owner : T × J → A) (t : T) :
+    EuclideanSpace ℝ A →L[ℝ] EuclideanSpace ℝ J :=
+  (PiLp.continuousLinearEquiv 2 ℝ (fun _ : J => ℝ)).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.pi (fun j => PiLp.proj 2 (fun _ : A => ℝ) (owner (t,j))))
+
+omit [Fintype A] [Fintype T] [Fintype J] in
+theorem occurrenceRestriction_apply (owner : T × J → A) (t : T) (v : EuclideanSpace ℝ A)
+    (j : J) : occurrenceRestriction owner t v j = v (owner (t,j)) := rfl
+
+theorem occurrenceRestriction_multi_cover (k : ℕ) (owner : T × J → A)
+    (w : A × Fin k ↪ T × J) (hw : ∀ p, owner (w p) = p.1)
+    (v : EuclideanSpace ℝ A) :
+    (k : ℝ) * ‖v‖^2 ≤ ∑ t : T, ‖occurrenceRestriction owner t v‖^2 := by
+  simp_rw [EuclideanSpace.real_norm_sq_eq (occurrenceRestriction owner _ v), occurrenceRestriction_apply]
+  exact occurrence_norm_multi_cover k owner w hw v
+
+
+open scoped RealInnerProductSpace
+
+/-- The adjoint scatters each local coordinate back to its owner, summing over
+every occurrence if a tetrahedron repeats the same global edge. -/
+noncomputable def occurrenceScatter [DecidableEq A] (owner : T × J → A) (t : T) :
+    EuclideanSpace ℝ J →L[ℝ] EuclideanSpace ℝ A :=
+  (PiLp.continuousLinearEquiv 2 ℝ (fun _ : A => ℝ)).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.pi (fun a => ∑ j : J with owner (t,j) = a,
+      PiLp.proj 2 (fun _ : J => ℝ) j))
+
+omit [Fintype A] [Fintype T] in
+theorem occurrenceScatter_apply [DecidableEq A] (owner : T × J → A) (t : T)
+    (z : EuclideanSpace ℝ J) (a : A) :
+    occurrenceScatter owner t z a = ∑ j : J with owner (t,j) = a, z j := by
+  change (∑ j : J with owner (t,j) = a, PiLp.proj 2 (fun _ : J => ℝ) j) z = _
+  rw [sum_apply]
+  rfl
+
+omit [Fintype T] in
+theorem occurrenceScatter_adjoint [DecidableEq A] (owner : T × J → A) (t : T)
+    (z : EuclideanSpace ℝ J) (v : EuclideanSpace ℝ A) :
+    ⟪occurrenceScatter owner t z, v⟫ = ⟪z, occurrenceRestriction owner t v⟫ := by
+  simp only [PiLp.inner_apply, RCLike.inner_apply', conj_trivial, occurrenceScatter_apply,
+    occurrenceRestriction_apply, Finset.sum_mul]
+  have h := Finset.sum_fiberwise (Finset.univ : Finset J) (fun j => owner (t,j))
+    (fun j => z j * v (owner (t,j)))
+  rw [← h]
+  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun j hj => by
+    rw [(Finset.mem_filter.mp hj).2]
+
+/-- The normal operator of the whole occurrence map is exactly diagonal in
+owner coordinates, with the physical occurrence counts as diagonal entries. -/
+theorem occurrence_normal_diagonal [DecidableEq A]
+    (owner : T × J → A) (v : EuclideanSpace ℝ A) (a : A) :
+    ((∑ t : T, (occurrenceScatter owner t).comp (occurrenceRestriction owner t)) v) a =
+      (∑ t : T, ((Finset.univ.filter (fun j : J => owner (t,j) = a)).card : ℝ)) * v a := by
+  simp only [sum_apply, ContinuousLinearMap.comp_apply, WithLp.ofLp_sum, Finset.sum_apply,
+    occurrenceScatter_apply, occurrenceRestriction_apply, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro t ht
+  have hh : (∑ j : J with owner (t,j) = a, v (owner (t,j))) =
+      ∑ j : J with owner (t,j) = a, v a := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [(Finset.mem_filter.mp hj).2]
+  rw [hh, Finset.sum_const, nsmul_eq_mul]
+
+end D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrence_energy_convex
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrence_gradient
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrence_hessian
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrenceScatter_adjoint
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrenceRestriction_multi_cover
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrence_hessian_coercive
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.CFMPDisphenoidStiffness.Occurrence.occurrence_normal_diagonal

@@ -51,5 +51,17 @@ internal sealed class CFMPDisphenoidStiffnessDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("The line-segment argument does not require a local Hessian away from the certified ball."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cfmp-residual-fixed-carrier-numerical-localization"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.full_turn_numerical_localization"),
                 H("Exact rational cube margins give an explicit residual-to-distance test"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The bound is for the fixed carrier once the co-volume, literal root, and Hessian hypotheses have been supplied."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The bound is for the fixed carrier once the co-volume, literal root, and Hessian hypotheses have been supplied."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-occurrence-energy-gradient"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.occurrence_gradient"),
+                H("The occurrence energy gradient is the lifted sum of local gradients"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The formal chain rule uses actual continuous linear pullbacks with their adjoint relationship."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-occurrence-energy-hessian"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.occurrence_hessian"),
+                H("The occurrence energy Hessian is the sum of local pullbacks"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Repeated incidences are counted rather than dropped, and no geometric Hessian is assumed implicitly."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-occurrence-normal-operator-diagonal"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.occurrence_normal_diagonal"),
+                H("The occurrence normal operator is exactly diagonal by owner multiplicity"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The diagonal cardinality counts all local slots mapping to each shared edge."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cfmp-occurrence-hessian-coercive"), DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CFMPDisphenoidStiffness.occurrence_hessian_coercive"),
+                H("Incidence coverage carries local coercivity to the global carrier"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The general theorem uses an explicit squared-norm coverage bound and local Hessian inputs."))), DescribeRole.Theorem))));
 }
