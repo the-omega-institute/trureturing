@@ -164,19 +164,10 @@ theorem trace_equalCellOscillation_eq {b : ℝ} (hb : 0 < b) (θ : ℝ) :
 
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
-private def traceAdjoint : TraceClass K →L[ℝ] TraceClass K :=
-  let L : TraceClass K →ₗ[ℝ] TraceClass K :=
-    { toFun := fun T => TraceClass.ofOperator (star T.1) (isTraceClass_star T.2)
-      map_add' := fun T S => Subtype.ext (star_add T.1 S.1)
-      map_smul' := fun c T => Subtype.ext (by
-        change star (c • T.1) = c • star T.1
-        simp) }
-  L.mkContinuous 1 (fun T => by
-    rw [one_mul, TraceClass.norm_eq_traceNorm, TraceClass.norm_eq_traceNorm]
-    exact (D5.S3.Quantum.Analysis.TraceClass.Dilation.traceNorm_star_eq T.2).le)
+open D5.S3.Quantum.Analysis.TraceClass.Dilation (traceClassAdjoint)
 
 private theorem traceAdjoint_fixed {T : TraceClass K} (hT : IsSelfAdjoint T.1) :
-    traceAdjoint T = T := Subtype.ext hT.star_eq
+    traceClassAdjoint T = T := Subtype.ext hT.star_eq
 
 private theorem unitCellProjection_selfAdjoint (t : ℝ) : IsSelfAdjoint (unitCellProjection t).1 := by
   apply isSelfAdjoint_iff.mpr
@@ -187,9 +178,9 @@ private theorem unitCellProjection_selfAdjoint (t : ℝ) : IsSelfAdjoint (unitCe
 /-- The phase field consists of self-adjoint trace-class operators at every phase. -/
 theorem equalCellOscillation_selfAdjoint {b : ℝ} (hb : 0 < b) (θ : ℝ) :
     IsSelfAdjoint (equalCellOscillation b θ).1 := by
-  have hfix (t : ℝ) : traceAdjoint (unitCellProjection t) = unitCellProjection t :=
+  have hfix (t : ℝ) : traceClassAdjoint (unitCellProjection t) = unitCellProjection t :=
     traceAdjoint_fixed (unitCellProjection_selfAdjoint t)
-  have hself : traceAdjoint (equalCellOscillation b θ) = equalCellOscillation b θ := by
+  have hself : traceClassAdjoint (equalCellOscillation b θ) = equalCellOscillation b θ := by
     rw [map_equalCellOscillation hb]
     simp_rw [hfix]
     rfl
