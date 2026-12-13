@@ -8,7 +8,7 @@ internal sealed class CourtielConjecture21RefutationDocument : IScribeDocumentDe
 {
     private const string Prefix = "D5/S1/Words/LatticePaths/CourtielConjecture21Refutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/courtielmelczermishnaraschel2017weightedwalks");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/courtielmelczermishnaraschel2017weightedwalks");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The coefficientwise converse for weighted lattice walks in the nonnegative orthant.",
