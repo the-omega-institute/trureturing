@@ -30,5 +30,11 @@ internal sealed class GoldenReflectionUnitProductDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("The displayed integer floor separates s from s+1. The local trace-ideal identity and conductor identification are written."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("golden-inert-critical-derivative-slot"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.critical_derivative_slot"),
                 H("The critical derivative term has a forced slot and valuation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Distinct residues isolate the derivative term. The written Newton and inertia proof gives normalized trace residue one for a norm-p uniformizer in a genuine inert golden layer; existence of such a layer is not asserted."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Distinct residues isolate the derivative term. The written Newton and inertia proof gives normalized trace residue one for a norm-p uniformizer in a genuine inert golden layer; existence of such a layer is not asserted."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-split-inert-jump-line-sign"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.jump_line_product"),
+                H("The ramification jump-line product is minus the Frobenius sign"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The finite-field proof compares the p-power of one nonzero generator with the product along the rational prime-field line. Inert and split attachment to actual local fields is a written argument."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-split-inert-trace-product"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.critical_trace_residue_product"),
+                H("The jump products and norm residue give the normalized trace factor"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The finite product keeps the split or inert residue sign and the local norm-unit contribution separate. This imposes a condition on genuine layers, not their existence."))), DescribeRole.Theorem))));
 }

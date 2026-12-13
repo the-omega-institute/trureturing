@@ -6,6 +6,7 @@
    utility: none
    digest: Reflection-unit product quotient with exact exponent constraint on its Hilbert-Ninety extension coordinate. -/
 import Mathlib.Data.Int.Basic
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -338,4 +339,74 @@ theorem critical_derivative_slot (d s n m j v : ℕ) (hs : s<m)
 #print axioms trace_floor_critical_after
 #print axioms derivative_residues_distinct
 #print axioms critical_derivative_slot
+end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionTrace
+
+open scoped BigOperators
+open Finset
+
+namespace D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionTrace
+
+private theorem unit_product_eq_neg_one (A : Type*) [Field A] [Fintype Aˣ] :
+    ∏ x : Aˣ, x = (-1 : Aˣ) := by
+  classical
+  have h : (∏ x ∈ (@univ Aˣ _).erase (-1), x) = 1 :=
+    prod_involution (fun x _ => x⁻¹) (by simp)
+      (fun a => by simp +contextual [Units.inv_eq_self_iff])
+      (fun a => by simp [@inv_eq_iff_eq_inv _ _ a]) (by simp)
+  rw [← insert_erase (mem_univ (-1 : Aˣ)), prod_insert (notMem_erase _ _), h, mul_one]
+
+/-- Exact residue contributed by one nontrivial lower jump. For a split prime the
+coefficient line is Frobenius-fixed; in the inert case it is Frobenius-odd. -/
+theorem jump_line_product {A K : Type*} [Field A] [Fintype A]
+    [Fintype Aˣ] [Field K] (f : A →+* K) (p : ℕ) (hp : 0 < p)
+    (hodd : Odd p) (hcard : Fintype.card A = p)
+    (c χ : K) (hc : c ≠ 0) (hf : c^p = χ*c) :
+    ∏ a : Aˣ, (-(f (a : A)*c)) = -χ := by
+  classical
+  have hcardU : Fintype.card Aˣ = p-1 := by
+    have h := Fintype.card_units A
+    rw [hcard] at h
+    -- The supplied Fintype on units need not be definitionally the chosen one.
+    exact (@Fintype.card_congr Aˣ Aˣ _ (@instFintypeUnitsOfDecidableEq A _ _ _)
+      (Equiv.refl _)).trans h
+  have hχ : c^(p-1)=χ := by
+    apply mul_right_cancel₀ hc
+    rwa [← pow_succ, show p-1+1=p by omega]
+  have heven : Even (p-1) := by
+    rw [Nat.even_iff]
+    rw [Nat.odd_iff] at hodd
+    omega
+  have hu : (∏ a : Aˣ, f (a : A)) = -1 := by
+    let F : Aˣ →* K := f.toMonoidHom.comp (Units.coeHom A)
+    change (∏ a : Aˣ, F a) = -1
+    rw [← map_prod, unit_product_eq_neg_one]
+    change f (-1) = -1
+    simp
+  simp_rw [show ∀ a : Aˣ, -(f (a : A)*c) = f (a : A)*(-c) by intro a; ring]
+  rw [Finset.prod_mul_distrib, hu, Finset.prod_const, Finset.card_univ, hcardU,
+    heven.neg_pow, hχ]
+  ring
+
+/-- In a cyclic odd-p wild group each of the nontrivial lower jumps contributes
+the same sign, because each nonzero element of the quotient has odd multiplicity. -/
+theorem jump_sign_repeated {K : Type*} [Field K] (χ : K)
+    (hχ : χ = 1 ∨ χ = -1) (k : ℕ) (hk : Odd k) :
+    (-χ)^k = -χ := by
+  rcases hχ with rfl | rfl
+  · exact hk.neg_one_pow
+  · simp
+
+/-- Multiply the residue factors, including the norm-unit correction. -/
+theorem critical_trace_residue_product {K : Type*} [Field K]
+    (χ u : K) (hχ : χ = 1 ∨ χ = -1) (n : ℕ)
+    (multiplicity : Fin n → ℕ) (hm : ∀ i, Odd (multiplicity i)) :
+    (∏ i : Fin n, (-χ)^(multiplicity i)) * u^n = ((-χ)*u)^n := by
+  have hprod : (∏ i : Fin n, (-χ)^(multiplicity i)) = (-χ)^n := by
+    simp only [jump_sign_repeated χ hχ _ (hm _), Finset.prod_const, card_univ,
+      Fintype.card_fin]
+  rw [hprod, mul_pow]
+
+#print axioms jump_line_product
+#print axioms jump_sign_repeated
+#print axioms critical_trace_residue_product
 end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.GoldenReflectionTrace
