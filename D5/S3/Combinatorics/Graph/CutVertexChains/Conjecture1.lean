@@ -2344,11 +2344,14 @@ private theorem flower_mem_not_cut {V : Type*} {G : SimpleGraph V}
   exact fun hc => hi.2 ⟨r, v, hne.symm, hi.1, hvi, hr, hc⟩
 
 private theorem core_flowers {V : Type*} [Finite V] {G : SimpleGraph V}
-    (D : BlockIncidence G) {r s : V} (hr : InTwoBags D.bag r)
-    (hs : InTwoBags D.bag s) (hrs : r ≠ s) :
+    (D : BlockIncidence G) {r : V} (hr : InTwoBags D.bag r) (hc : 2 ≤ cutCount G) :
     (∀ v, InTwoBags D.bag v → ∃ i, v ∈ D.bag i ∧ D.IsInnerBlock i) ∧
       ∃ z, z ≠ r ∧ InTwoBags D.bag z ∧ ∃ i, D.IsLeafAt z i := by
   classical
+  let C := {v : V // Score.IsCut G v}
+  let rC : C := ⟨r, (D.cut_iff r).mpr hr⟩
+  let : Nontrivial C := Finite.one_lt_card_iff_nontrivial.mp (show 1 < Nat.card C from hc)
+  obtain ⟨s, hs⟩ := exists_ne rC
   let : Finite D.Index := D.finiteIndex
   let T := (incidenceGraph D.bag).induce D.coreNodes
   let := Fintype.ofFinite D.coreNodes
@@ -2358,7 +2361,8 @@ private theorem core_flowers {V : Type*} [Finite V] {G : SimpleGraph V}
   let iNode (i : D.Index) (hi : D.IsInnerBlock i) : D.coreNodes := ⟨Sum.inr i, hi⟩
   have htree : T.IsTree := D.core_isTree hr
   let : Nontrivial D.coreNodes :=
-    ⟨⟨vNode r hr, vNode s hs, fun e => hrs (Sum.inl.inj (congrArg Subtype.val e))⟩⟩
+    ⟨⟨vNode r hr, vNode s.val ((D.cut_iff _).mp s.property),
+      fun e => hs (Subtype.ext (Sum.inl.inj (congrArg Subtype.val e)).symm)⟩⟩
   refine ⟨fun v hv => ?_, ?_⟩
   · obtain ⟨⟨w | i, hi⟩, ha⟩ := htree.connected.preconnected.exists_adj_of_nontrivial (vNode v hv)
     · exact ha.elim
@@ -2395,11 +2399,7 @@ private theorem retained_rooted_ge_cutCount_add_one {V : Type*} [Finite V] {G : 
     cutCount G + 1 ≤ rootedCount (G.induce (D.flowerOutside r)) ⟨r, Set.mem_insert _ _⟩ := by
   classical
   let C := {v : V // Score.IsCut G v}
-  let rC : C := ⟨r, (D.cut_iff r).mpr hr⟩
-  let : Nontrivial C := Finite.one_lt_card_iff_nontrivial.mp (show 1 < Nat.card C from hc)
-  obtain ⟨s, hs⟩ := exists_ne rC
-  have hsr : r ≠ s.val := fun e => hs (Subtype.ext e.symm)
-  obtain ⟨hinner, z, hzr, hz, hzf⟩ := core_flowers D hr ((D.cut_iff _).mp s.property) hsr
+  obtain ⟨hinner, z, hzr, hz, hzf⟩ := core_flowers D hr hc
   let zSep := D.flowerSeparation hG hz (hinner z hz) hzf
   let : Nontrivial (D.flower z) := zSep.flower_nontrivial
   obtain ⟨a, ha⟩ := exists_ne (⟨z, Set.mem_insert _ _⟩ : D.flower z)
@@ -2610,8 +2610,9 @@ private theorem flower_iso_gadget_of_equality {V : Type*} [Finite V] {G : Simple
     have hc : Nonempty (cycleGraph (m + 1) ≃g H) := by rw [← hcard]; exact hcycle
     exact cycle_iso_gadget_at_root root hlarge hc
 
-/-- Substituting the normalized gadget in the actual graph preserves order
-and cut count and weakly decreases the number of connected sets. -/
+/-- Substituting the normalized gadget preserves order and cut count and weakly
+decreases the number of connected sets. Above coefficient three, a tie
+forces a rooted isomorphism to the original flower. -/
 private theorem replace_induced_flower {V : Type*} [Finite V] {G : SimpleGraph V}
     (D : BlockIncidence G) (hG : G.Connected) {r : V} (hr : InTwoBags D.bag r)
     (hinner : ∃ i, r ∈ D.bag i ∧ D.IsInnerBlock i) (hleaf : ∃ i, D.IsLeafAt r i)
@@ -2622,7 +2623,11 @@ private theorem replace_induced_flower {V : Type*} [Finite V] {G : SimpleGraph V
     let H : SimpleGraph Q := (joinAt sep.onePoint.a (gadgetRoot m)).graph
       (G.induce (D.flowerOutside r)) (gadget m)
     H.Connected ∧ Nat.card Q = Nat.card V ∧ cutCount H = cutCount G ∧
-      connectedSetCount H ≤ connectedSetCount G := by
+      connectedSetCount H ≤ connectedSetCount G ∧
+      (3 < rootedCount (G.induce (D.flowerOutside r)) ⟨r, Set.mem_insert _ _⟩ →
+        connectedSetCount H = connectedSetCount G →
+        ∃ e : G.induce (D.flower r) ≃g gadget m,
+          e ⟨r, Set.mem_insert _ _⟩ = gadgetRoot m) := by
   classical
   dsimp only
   let sep := D.flowerSeparation hG hr hinner hleaf
@@ -2690,16 +2695,74 @@ private theorem replace_induced_flower {V : Type*} [Finite V] {G : SimpleGraph V
           (rootedCount K (⟨r, Set.mem_insert _ _⟩ : F) : ℚ) at h
     rw [hrootF] at h
     have hg := gadget_hasArmCounts m
-    change connectedSetCount (seam.graph W (gadget m)) ≤ connectedSetCount G
-    refine le_trans ?_ (congrArg connectedSetCount sep.graph_eq).symm.le
-    rw [seam.connectedSetCount_graph, sep.onePoint.connectedSetCount_graph]
-    apply (Nat.cast_le (α := ℚ)).mp
-    push_cast
-    change (rootedCount W sep.onePoint.a : ℚ) * (rootedCount (gadget m) (gadgetRoot m) : ℚ) +
-        (connectedSetsCard W (fun S => sep.onePoint.a ∉ S) : ℚ) +
-        (connectedSetsCard (gadget m) (fun S => gadgetRoot m ∉ S) : ℚ) ≤ _
-    rw [hg.rooted, hg.avoiding]
-    linarith only [h]
+    have hdiff : (connectedSetCount G : ℚ) - (connectedSetCount H : ℚ) =
+        ((connectedSetsCard K (fun S => sep.onePoint.b ∉ S) : ℚ) +
+          (rootedCount W sep.onePoint.a : ℚ) * (rootedCount K sep.onePoint.b : ℚ)) -
+        (armAvoiding 0 m + (rootedCount W sep.onePoint.a : ℚ) * armRooted 0 m) := by
+      have hnew : connectedSetCount H = _ := seam.connectedSetCount_graph W (gadget m)
+      rw [congrArg connectedSetCount sep.graph_eq, sep.onePoint.connectedSetCount_graph, hnew]
+      push_cast
+      change _ - ((rootedCount W sep.onePoint.a : ℚ) *
+          (rootedCount (gadget m) (gadgetRoot m) : ℚ) +
+          (connectedSetsCard W (fun S => sep.onePoint.a ∉ S) : ℚ) +
+          (connectedSetsCard (gadget m) (fun S => gadgetRoot m ∉ S) : ℚ)) = _
+      rw [hg.rooted, hg.avoiding]
+      ring
+    constructor
+    · apply (Nat.cast_le (α := ℚ)).mp
+      change (connectedSetCount H : ℚ) ≤ (connectedSetCount G : ℚ)
+      linarith only [h, hdiff]
+    · intro hstrict heq
+      rw [hrootA] at hstrict
+      have hstrictQ : (3 : ℚ) < rootedCount W sep.onePoint.a := by exact_mod_cast hstrict
+      apply flower_iso_gadget_of_equality D hr hK hleaf hstrictQ
+      dsimp only
+      rw [hrootF]
+      have heqQ := congrArg (fun n : ℕ => (n : ℚ)) heq
+      change (connectedSetCount H : ℚ) = (connectedSetCount G : ℚ) at heqQ
+      linarith only [heqQ, hdiff]
+
+/-- Every flower of a minimizer with at least three cut vertices is the
+normalized gadget of its mass, with the cut vertex identified as its root. -/
+private theorem minimizer_flower_iso {V : Type u} [Finite V] {G : SimpleGraph V}
+    (D : BlockIncidence G) (hG : G.Connected) (hc : 3 ≤ cutCount G)
+    (hmin : ∀ (W : Type u) [Finite W] (H : SimpleGraph W), H.Connected →
+      Nat.card W = Nat.card V → cutCount H = cutCount G →
+      connectedSetCount G ≤ connectedSetCount H)
+    {r : V} (hr : Score.IsCut G r) :
+    let m := Nat.card (D.flower r) - 1
+    ∃ e : G.induce (D.flower r) ≃g gadget m,
+      e ⟨r, Set.mem_insert _ _⟩ = gadgetRoot m := by
+  classical
+  have hr' := (D.cut_iff r).mp hr
+  by_cases hleaf : ∃ i, D.IsLeafAt r i
+  · have hc' : 2 ≤ cutCount G := by omega
+    have hinner := (core_flowers D hr' hc').1 r hr'
+    have hbound := retained_rooted_ge_cutCount_add_one D hG hr' hc'
+    have hstrict : 3 < rootedCount (G.induce (D.flowerOutside r))
+        ⟨r, Set.mem_insert _ _⟩ := by omega
+    have h := replace_induced_flower D hG hr' hinner hleaf hstrict.le
+    exact h.2.2.2.2 hstrict (le_antisymm h.2.2.2.1 (hmin _ _ h.1 h.2.1 h.2.2.1))
+  · let F := D.flower r
+    let root : F := ⟨r, Set.mem_insert _ _⟩
+    have hall (v : F) : v = root := by
+      apply Subtype.ext
+      rcases Set.mem_insert_iff.mp v.property with h | ⟨i, hi, _⟩
+      · exact h
+      · exact (hleaf ⟨i, hi⟩).elim
+    let : Subsingleton F := ⟨fun a b => (hall a).trans (hall b).symm⟩
+    let : Nonempty F := ⟨root⟩
+    have hm : Nat.card F - 1 = 0 := by rw [Nat.card_unique]
+    change ∃ e : G.induce F ≃g gadget (Nat.card F - 1), e root = gadgetRoot _
+    rw [hm]
+    let e : F ≃ PUnit.{1} :=
+      { toFun := fun _ => PUnit.unit
+        invFun := fun _ => root
+        left_inv := fun x => (hall x).symm
+        right_inv := fun x => Subsingleton.elim _ x }
+    exact ⟨{ toEquiv := e
+             map_rel_iff' := fun {x y} => ⟨False.elim, fun h => h.ne (Subsingleton.elim x y)⟩ },
+      rfl⟩
 
 private abbrev ChainVertex (p l q : ℕ) :=
   GadgetPathVertex p l ⊕ {v : GadgetVertex q // v ≠ gadgetRoot q}
