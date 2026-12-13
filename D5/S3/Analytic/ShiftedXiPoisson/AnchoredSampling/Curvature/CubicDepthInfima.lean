@@ -53,14 +53,16 @@ private theorem first_correction {E : Type*} [NormedAddCommGroup E] [NormedSpace
   simpa only [slope_fun_def_field,sub_zero,Function.comp_apply] using
     (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi 0) (by simp)).mp h
 
-private noncomputable def gapSquareCoefficient (c : ℝ) (p : ℝ × ℝ) : ℝ :=
+/-- The exact anchor gap coefficient in the squared half-gap coordinate. -/
+noncomputable def gapSquareCoefficient (c : ℝ) (p : ℝ × ℝ) : ℝ :=
   let x := c * p.1
   let s := p.2 / p.1 ^ 2
   let q := 6 * x^2 - 7 * x + 8
   (60*x^2 - 66*x + 72 + (6*x^2 - 3*x - 6*q)*s + 4*q*s^2 - q*s^3) /
     (2*p.1^7*(1-x)*(1-s)^4)
 
-private theorem gap_square_coefficient_eq (c m g : ℝ) :
+/-- Recover the anchor gap coefficient by substituting the squared half-gap. -/
+theorem gap_square_coefficient_eq (c m g : ℝ) :
     gapSquareCoefficient c (m, g^2) = gapCoefficient c m g := by
   unfold gapSquareCoefficient gapCoefficient
   dsimp only
