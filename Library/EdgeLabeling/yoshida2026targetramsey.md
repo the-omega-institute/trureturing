@@ -25,4 +25,7 @@ The open question stated after Theorem 1.2 concerns isolate-free targets with si
 than five vertices. The three targets treated here are (P_4\sqcup 3K_2), (P_3\sqcup 4K_2), and
 (6K_2). Each admits a five-edge matching.
 
-[Definition 1.1 and Theorem 1.2](https://arxiv.org/html/2612.02508v2#S1)
+## Verified locator
+
+- [DOI](https://doi.org/10.48550/arXiv.2612.02508)
+- [Definition 1.1, Theorem 1.2, and the question following it in Section 1](https://arxiv.org/html/2612.02508v2#S1)
