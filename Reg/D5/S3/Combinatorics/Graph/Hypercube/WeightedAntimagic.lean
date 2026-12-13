@@ -2,13 +2,14 @@ import D5.S3.Combinatorics.Graph.Hypercube.WeightedAntimagic
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 
+/-! Source registration for the real-weighted Deng–Yu cube theorem. -/
+
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
 open D5.S3.Combinatorics.Graph.Hypercube.WeightedAntimagic (deng_yu_cube)
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 namespace Reg.D5.S3.Combinatorics.Graph.Hypercube.WeightedAntimagic
 
-open scoped Classical
 noncomputable section
 
 abbrev Vertex := Fin 3 → Bool
@@ -26,6 +27,7 @@ abbrev signature : Signature where
   Anchor := Empty
   finiteAnchor := inferInstance
 
+open Classical in
 def readScore (_ : Unit) (p : Parameters) (state : ℝ) : ℝ :=
   state + ((∑ e : (hypercube 3).edgeSet,
     if p.2.2 ∈ (e : Sym2 Vertex) then (p.2.1 e : ℕ) else 0 : ℕ) : ℝ)
@@ -94,10 +96,14 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Hypercube.WeightedAntimagic
+    definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "arg", "body", "arg", "body"]
-      stateOperand := some #["fn", "arg"] }] }
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
