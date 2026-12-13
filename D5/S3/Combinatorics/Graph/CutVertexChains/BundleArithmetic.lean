@@ -7,6 +7,7 @@
    digest: Bundle scores and normalization of end masses. -/
 
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.CutVertexChains.FlowerNormalization
 import D5.S3.Combinatorics.Graph.BlockIncidence.Sectors
-import D5.S3.Combinatorics.Graph.LinearForests.TreePathCuts
 
 /-! # Deepest obstructions and endpoint covers of the incidence core -/
 

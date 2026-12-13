@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.Graph.CutVertexChains.Gadgets
 import D5.S3.Combinatorics.Graph.BlockIncidence.Separations
+import D5.S3.Combinatorics.Graph.LinearForests.TreePathCuts
 
 /-! # Flower counts and normalization of minimizers -/
 

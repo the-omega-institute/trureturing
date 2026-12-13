@@ -497,4 +497,6 @@ theorem cut_iff_two_le_degree {G : SimpleGraph V} (D : BlockIncidence G) (v : V)
     · exact hj.elim
     · exact ⟨i, j, fun h => hne (Subtype.ext (congrArg Sum.inr h)), hi, hj⟩
 
+end BlockIncidence
+
 end D5.S3.Combinatorics.Graph

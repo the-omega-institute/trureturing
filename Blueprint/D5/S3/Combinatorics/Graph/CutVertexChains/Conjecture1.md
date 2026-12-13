@@ -25,6 +25,3 @@ Every admissible chain belongs to the unrestricted class. The minimum exists by 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1.conjecture_one`
-- Dependency: [D5/S3/Combinatorics/Graph/Brooks/General](../Brooks/General.md)
-- Dependency: [D5/S3/Combinatorics/Graph/LinearForests/TreePathCuts](../LinearForests/TreePathCuts.md)
-- Dependency: [D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51](../MarkedConnected/Conjecture51.md)
