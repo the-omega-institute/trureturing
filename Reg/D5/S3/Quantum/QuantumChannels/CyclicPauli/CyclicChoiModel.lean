@@ -725,3 +725,200 @@ def sharpChoiValueAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0
 
 end
 end Reg.D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicChoiModel.Sign
+
+
+namespace Reg.D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicChoiModel.FrameTransport
+
+open _root_.D5.S3.Quantum.QuantumChannels.CyclicPauli
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.Reg.Support.SingleDependentReadout (sensitivity)
+open Matrix
+
+noncomputable section
+
+private abbrev Input := Matrix Site Site ℂ
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : Bool, Input)
+    (fun _ => ℝ) (fun _ => ℂ)
+
+private abbrev transportReadout : Unit → (Σ _ : Bool, Input) → ℝ → ℂ :=
+  fun _ p t => pairing (normalizedChoi p.1 t) (unitFrame p.1 * p.2 * (unitFrame p.1)ᴴ)
+
+private def actual : Realization signature :=
+  realize signature transportReadout (fun a => nomatch a)
+
+private def frozenAtZero : Realization signature :=
+  realize signature (fun role p _ => transportReadout role p 0) (fun a => nomatch a)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (c : Bool) (t : ℝ) (B : Input),
+    let A := unitFrame c * B * (unitFrame c)ᴴ
+    A.rank = B.rank ∧ frobSq A = frobSq B ∧
+      R.readout () ⟨c, B⟩ t =
+        ((frobSq B / 16 - t * (pairing sector2 B).re / 8 : ℝ) : ℂ)
+
+private def fixture : Input := Matrix.single 0 0 1
+
+private theorem fixture_sector_pairing : (pairing sector2 fixture).re = -3 := by
+  have h := sector_square_completion 0 fixture
+  norm_num [fixture, weightedFrobSq, mixedSq, signedTrace, mixedSkewSq, tripletSkewSq,
+    Matrix.single_apply] at h
+  unfold fixture
+  linarith only [h]
+
+private theorem fixture_separates :
+    transportReadout () ⟨false, fixture⟩ 0 ≠ transportReadout () ⟨false, fixture⟩ 1 := by
+  change pairing (normalizedChoi false 0) (unitFrame false * fixture * (unitFrame false)ᴴ) ≠
+    pairing (normalizedChoi false 1) (unitFrame false * fixture * (unitFrame false)ᴴ)
+  rw [(normalized_rank_test_transport false 0 fixture).2.2,
+    (normalized_rank_test_transport false 1 fixture).2.2, fixture_sector_pairing]
+  intro heq
+  linarith only [Complex.ofReal_injective heq]
+
+private theorem frozenAtZeroFails : ¬ arena.Law frozenAtZero := by
+  intro h
+  apply fixture_separates
+  exact (h false 1 fixture).2.2.trans
+    (normalized_rank_test_transport false 1 fixture).2.2.symm
+
+def sourceRegistration : Registration arena (type_of% (@normalized_rank_test_transport)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨normalized_rank_test_transport, frozenAtZero, frozenAtZeroFails⟩
+  sensitivity := sensitivity arena.Law actual frozenAtZero frozenAtZeroFails
+  dependence := fun _ => ⟨⟨false, fixture⟩, 0, 1, fixture_separates⟩
+
+def normalizedRankTransportAudit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@normalized_rank_test_transport) (Realization signature) Unit Unit where
+  unitName := .str ``sourceRegistration "unit"
+  realizationName := ``sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature transportReadout (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicChoiModel
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      -- Enter the let body and select the pairing on the left of the final equality.
+      path := #["body", "body", "body", "body", "arg", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicChoiModel.FrameTransport
+
+
+namespace Reg.D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicChoiModel.UnitRankTest
+
+open _root_.D5.S3.Quantum.QuantumChannels.CyclicPauli
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+
+noncomputable section
+
+private abbrev ChoiMatrix := Matrix ChoiIndex ChoiIndex ℂ
+private abbrev TestMatrix := Matrix Site Site ℂ
+
+private abbrev signature := Reg.Support.SingleDependentReadout.signature ChoiMatrix
+  (fun _ => TestMatrix) (fun _ => ℂ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ J B => pairing J B) (fun a => nomatch a)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun a => nomatch a)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (J : ChoiMatrix) (A : TestMatrix) (v : ℝ) (_hnpos : 0 < frobSq A)
+    (_hp : pairing J A = ((frobSq A * v : ℝ) : ℂ)),
+    ∃ B : TestMatrix, B.rank = A.rank ∧ frobSq B = 1 ∧ R.readout () J B = (v : ℂ)
+
+private theorem identity_norm : frobSq (1 : TestMatrix) = 4 := by
+  norm_num [frobSq, Fin.sum_univ_four, Matrix.one_apply, Complex.normSq_apply]
+
+private theorem rejectedFails : ¬ arena.Law rejected := by
+  intro h
+  have hpos : 0 < frobSq (1 : TestMatrix) := by rw [identity_norm]; norm_num
+  have hp : pairing (normalizedChoi true 0) (1 : TestMatrix) =
+      ((frobSq (1 : TestMatrix) * (1 / 16) : ℝ) : ℂ) := by
+    rw [Attainment.pairing_zero, div_eq_mul_inv, one_div]
+  obtain ⟨_, _, _, heq⟩ := h (normalizedChoi true 0) 1 (1 / 16) hpos hp
+  have hzero : (0 : ℂ) = ((1 / 16 : ℝ) : ℂ) := heq
+  exact (by norm_num : (0 : ℝ) ≠ 1 / 16) (Complex.ofReal_injective hzero)
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨normalizedChoi true 0, (0 : TestMatrix), (1 : TestMatrix), ?_⟩
+  change pairing (normalizedChoi true 0) 0 ≠ pairing (normalizedChoi true 0) 1
+  rw [Attainment.pairing_zero, Attainment.pairing_zero, identity_norm]
+  have hzero : frobSq (0 : TestMatrix) = 0 := by simp [frobSq]
+  rw [hzero]
+  intro h
+  have h' := Complex.ofReal_injective h
+  norm_num at h'
+
+def sourceRegistration : Registration arena (type_of% (@exists_unit_rank_test_of_pos)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨exists_unit_rank_test_of_pos, rejected, rejectedFails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejectedFails
+  dependence := dependence
+
+def unitRankTestAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@exists_unit_rank_test_of_pos) (Realization signature) Unit Unit where
+  unitName := .str ``sourceRegistration "unit"
+  realizationName := ``sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ J B => pairing J B) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicChoiModel
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "fn", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms exists_unit_rank_test_of_pos
+#print axioms sourceRegistration
+#print axioms unitRankTestAudit
+
+end
+end Reg.D5.S3.Quantum.QuantumChannels.CyclicPauli.CyclicChoiModel.UnitRankTest
