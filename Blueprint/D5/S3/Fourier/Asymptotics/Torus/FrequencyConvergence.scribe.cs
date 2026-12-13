@@ -11,13 +11,13 @@ internal sealed class TorusFrequencyConvergenceDocument : IScribeDocumentDefinit
         H("From Fourier coefficients to phase frequencies"),
         Blocks(
             Describe.Lean(DescribeId.Create("torus-weak-convergence-from-fourier"),
-                DeclarationHandle.Create(Owner + ".tendsto_of_fourier"),
-                H("Vanishing frequencies give the Haar limit"), StatementSource.WithoutFormula(),
+                DeclarationHandle.Create(Owner + ".tendsto_iff_fourier"),
+                H("The Fourier criterion for the Haar limit"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
                     "A family of probability measures on a finite-dimensional unit torus "
-                    + "converges weakly to Haar probability when every nonconstant character "
+                    + "converges weakly to Haar probability exactly when every nonconstant character "
                     + "integral tends to zero. Trigonometric polynomials are dense in continuous "
-                    + "observables. Integrals against probability measures have operator norm at most one. "
+                    + "observables. The probability integrals are uniformly bounded. Weak convergence tests the continuous characters directly. "
                     + "This is the classical Weyl argument used in the [book's phase calibration]"
                     + "(https://github.com/the-omega-institute/trureturing-books/blob/"
                     + "8d58c18025a3d00244cc01287ca124d46f75f2d6/books/omega-unification/en/"
@@ -41,15 +41,15 @@ internal sealed class TorusFrequencyConvergenceDocument : IScribeDocumentDefinit
                 DeclarationHandle.Create(Owner + ".tendsto_firstArc"),
                 H("First-clock marginal frequencies"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "Measuring only the first coordinate gives the eight marginal frequencies 1/8."))),
+                    "Under weak convergence to uniform Haar, the first coordinate has limiting bin mass 1/8 in each of the eight half-open arcs."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("torus-floor-label-laws"),
                 DeclarationHandle.Create(Owner + ".tendsto_floor_label_laws"),
                 H("Limits for floor labels on real phase samples"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "Project a law of real phases modulo one and apply the Weyl criterion. "
+                    "Project the real phase law modulo one. Suppose each nonconstant Fourier mode of the projected laws has integral limit zero. "
                     + "The floor labels of the two coordinates tend to the uniform law on 64 bins. "
-                    + "Reading the first label twice gives probability 1/8 on each of the eight diagonal pairs. "
+                    + "Reading the first label twice gives limiting probability 1/8 on each diagonal pair and zero on every off-diagonal pair. "
                     + "See the [author's phase-calibration argument]"
                     + "(https://github.com/the-omega-institute/trureturing-books/"
                     + "issues/6142#issuecomment-7437976266)."))),

@@ -13,9 +13,14 @@ import Mathlib.Topology.UniformSpace.Equicontinuity
 /-!
 Omega original.
 
-Normalized Haar measure is the weak limit when all nonconstant modes vanish.
-The half-open eighth-circle arcs have null boundary. They give the exact
-joint and marginal limits for the floor readouts of the two prime clocks.
+Weak convergence to normalized Haar is equivalent to vanishing integrals of
+all nonconstant Fourier characters. The half-open eighth-circle arcs have null
+boundary. This gives joint, marginal and repeated-label limits for real phase
+laws whose torus projections satisfy that condition. The prime-clock
+application also requires its spectral estimates.
+
+[Pinned manuscript](https://github.com/the-omega-institute/trureturing-books/blob/8d58c18025a3d00244cc01287ca124d46f75f2d6/books/omega-unification/en/appendix-g-octant-path-clock-readouts.md#L324-L339).
+[Phase-calibration proof](https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7437976266).
 -/
 
 open Filter MeasureTheory Set TopologicalSpace Topology UnitAddTorus
@@ -60,8 +65,7 @@ private theorem mFourier_integral_eq_zero {d : Type*} [Fintype d] {k : d → ℤ
   simpa only [ContinuousMap.inner_toLp, ← mFourier_neg, neg_zero, mFourier_zero,
     ContinuousMap.one_apply, map_one, mul_one, ite_eq_right (Ne.symm hk)] using h
 
-/-- Vanishing nonconstant Fourier modes imply weak convergence to normalized Haar measure. -/
-theorem tendsto_of_fourier {d ι : Type*} [Fintype d] {l : Filter ι}
+private theorem tendsto_of_fourier {d ι : Type*} [Fintype d] {l : Filter ι}
     (μ : ι → ProbabilityMeasure (UnitAddTorus d))
     (hmodes : ∀ k : d → ℤ, k ≠ 0 →
       Tendsto (fun j => ∫ z, mFourier k z ∂(μ j : Measure (UnitAddTorus d))) l (𝓝 0)) :
@@ -111,6 +115,22 @@ theorem tendsto_of_fourier {d ι : Type*} [Fintype d] {l : Filter ι}
   have h := htop (Submodule.mem_top : g.toContinuousMap ∈ (⊤ : Submodule ℂ C(UnitAddTorus d, ℂ)))
   change Tendsto (fun j => A j g.toContinuousMap) l (𝓝 (J g.toContinuousMap)) at h
   simpa only [A, J, expectation_eq_integral, BoundedContinuousFunction.coe_toContinuousMap] using h
+
+
+/-- For probability laws on the compact torus, convergence to normalized
+Haar is equivalent to vanishing limits for every nonconstant Fourier mode. -/
+theorem tendsto_iff_fourier {d ι : Type*} [Fintype d] {l : Filter ι}
+    (μ : ι → ProbabilityMeasure (UnitAddTorus d)) :
+    Tendsto μ l (𝓝 (uniformTorus d)) ↔
+      ∀ k : d → ℤ, k ≠ 0 →
+        Tendsto (fun j => ∫ z, mFourier k z ∂(μ j : Measure (UnitAddTorus d))) l (𝓝 0) := by
+  refine ⟨?_, tendsto_of_fourier μ⟩
+  intro hμ k hk
+  let character := BoundedContinuousFunction.mkOfCompact (mFourier k)
+  have h := (ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ).mp hμ character
+  change Tendsto (fun j => ∫ z, mFourier k z ∂(μ j : Measure (UnitAddTorus d))) l
+    (𝓝 (∫ z, mFourier k z ∂(volume : Measure (UnitAddTorus d)))) at h
+  rwa [mFourier_integral_eq_zero hk] at h
 
 end UniformTorus
 
@@ -304,7 +324,7 @@ theorem tendsto_floor_label_laws {ι : Type*} {l : Filter ι}
       {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ) ∧ ⌊8 * Int.fract (x 0)⌋ = (c.val : ℤ)})
       l (𝓝 (if b = c then 1/8 else 0)) := by
   let μ (j : ι) := (ν j).map phaseProjection
-  have hμ := tendsto_of_fourier μ hmodes
+  have hμ := (tendsto_iff_fourier μ).mpr hmodes
   have eval_measurable (i : Fin 2) : Measurable (fun z : UnitAddTorus (Fin 2) => z i) :=
     (continuous_apply i).measurable
   have pair_measurable : MeasurableSet (pairedArc b c) :=
