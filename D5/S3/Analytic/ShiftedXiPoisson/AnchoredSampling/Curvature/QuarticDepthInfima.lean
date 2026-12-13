@@ -23,10 +23,10 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit
 
-private noncomputable def depths (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
+noncomputable def depths (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
   (1-p.1*p.2.2-p.1*p.2.1, 1-p.1*p.2.2+p.1*p.2.1)
 
-private noncomputable def normalizedHessian (c : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+noncomputable def normalizedHessian (c : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   let m := 1-p.1*p.2.2
   let g := p.1*p.2.1
   p.2.1^2*CubicDepthInfima.gapSquareCoefficient c (m, g^2) + p.2.2^2*radialCoefficient c c m +
@@ -122,12 +122,31 @@ private theorem normalized_deficit_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1) (
     norm_num
   exact hv.deriv
 
-private theorem normalized_matches_hessian {c t r q : ℝ}
-    (hc : c ∈ Ioo 0 1) (hRoot : anchorRadialNumerator c = 0) (ht : 0 < t)
-    (hx : depths (t, r, q) ∈ depthTriangle 1) :
+private theorem radial_threshold_data {c : ℝ} (hRoot : anchorRadialNumerator c = 0) :
+    c ∈ Ioo 0 1 ∧ 0 < radialCoefficient c c 1 := by
+  obtain ⟨_, hInterval, _, hUnique, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
+  have hc : c ∈ Ioo 0 1 := hUnique c hRoot ▸
+    ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1, hInterval.2.trans (by norm_num)⟩
+  obtain ⟨hPos, hLimit⟩ := critical_radial_quadratic_coefficient (m := 1) hc.1 zero_lt_one
+    (by simpa using hc.2) (by simpa using hRoot)
+  have hCont : ContinuousAt (radialCoefficient c c) 1 := by
+    have hDen : 0 < 1-c := sub_pos.mpr hc.2
+    unfold radialCoefficient U
+    fun_prop (disch := simp [hDen.ne', hc.1.ne'])
+  have hEq := tendsto_nhds_unique hCont.tendsto (by simpa only [mul_one, one_pow] using hLimit)
+  exact ⟨hc, hEq.symm ▸ (by simpa only [mul_one, one_pow] using hPos)⟩
+
+theorem normalized_matches_hessian :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c,w,x,d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
+    ∀ {c t r q : ℝ}, anchorRadialNumerator c = 0 → 0 < t →
+    depths (t, r, q) ∈ depthTriangle 1 →
     normalizedHessian c (t, r, q) =
-      (lineHessian (normalizeCost 1 0 (t^5) c) (depths (t, r, q)) gapDirection
-        - diagonalCurvature c 1) / t^2 := by
+      (readH (c, t^5, depths (t, r, q), gapDirection) - diagonalCurvature c 1) / t^2 := by
+  intro readH c t r q hRoot ht hx
+  have hc := (radial_threshold_data hRoot).1
+  dsimp only [readH]
   let x := depths (t, r, q)
   let m := 1-t*q
   let g := t*r
@@ -171,17 +190,17 @@ private theorem normalized_matches_hessian {c t r q : ℝ}
   ring
 
 
-private theorem local_boundary_monotonicity {F : ℝ × ℝ × ℝ → ℝ} {z : ℝ}
+private theorem local_boundary_strict_monotonicity {F : ℝ × ℝ × ℝ → ℝ} {z : ℝ}
     (hDiff : ∀ᶠ x in 𝓝 ((0, z, z) : ℝ × ℝ × ℝ), DifferentiableAt ℝ F x)
     (hSlope : ContinuousAt (fun x => fderiv ℝ F x (0, 0, 1)) (0, z, z))
     (hPos : 0 < fderiv ℝ F (0, z, z) (0, 0, 1)) :
     ∀ᶠ x in 𝓝 ((0, z, z) : ℝ × ℝ × ℝ),
-      x.2.1 ≤ x.2.2 → F (x.1, x.2.1, x.2.1) ≤ F x := by
+      x.2.1 < x.2.2 → F (x.1, x.2.1, x.2.1) < F x := by
   have hAll := hDiff.and (hSlope.eventually (Ioi_mem_nhds hPos))
   obtain ⟨ε, hε, hBall⟩ := Metric.eventually_nhds_iff_ball.mp hAll
   filter_upwards [Metric.ball_mem_nhds ((0, z, z) : ℝ × ℝ × ℝ) hε] with x hx hxOrd
   rcases x with ⟨t, r, q⟩
-  change r ≤ q at hxOrd
+  change r < q at hxOrd
   have hSlice (v : ℝ) (hv : v ∈ Icc r q) :
       DifferentiableAt ℝ F (t, r, v) ∧ 0 < fderiv ℝ F (t, r, v) (0, 0, 1) := by
     have hBounds : |t| < ε ∧ |r-z| < ε ∧ |q-z| < ε := by
@@ -204,17 +223,22 @@ private theorem local_boundary_monotonicity {F : ℝ × ℝ × ℝ → ℝ} {z :
       have hv' := interior_subset hv
       rw [(hf v hv').deriv]
       exact (hSlice v hv').2
-  exact hMono.monotoneOn ⟨le_rfl, hxOrd⟩ ⟨hxOrd, le_rfl⟩ hxOrd
+  exact hMono ⟨le_rfl, hxOrd.le⟩ ⟨hxOrd.le, le_rfl⟩ hxOrd
 
-private theorem actual_boundary_comparison {c z : ℝ}
-    (hc : c ∈ Ioo 0 1) (hRoot : anchorRadialNumerator c = 0) (hz : 0 < z)
-    (hRadial : 0 < radialCoefficient c c 1) :
+theorem actual_boundary_comparison :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c,w,x,d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
+    ∀ {c z : ℝ}, anchorRadialNumerator c = 0 → 0 < z →
     ∀ᶠ p in 𝓝 ((0, z, z) : ℝ × ℝ × ℝ),
       0 < p.1 → depths p ∈ depthTriangle 1 →
       let b := (p.1, p.2.1, p.2.1)
-      depths b ∈ depthTriangle 1 ∧
-        lineHessian (normalizeCost 1 0 (p.1^5) c) (depths b) gapDirection ≤
-        lineHessian (normalizeCost 1 0 (p.1^5) c) (depths p) gapDirection := by
+      depths b ∈ depthTriangle 1 ∧ (p.2.1 < p.2.2 →
+        readH (c,p.1^5,depths b,gapDirection) <
+        readH (c,p.1^5,depths p,gapDirection)) := by
+  intro readH c z hRoot hz
+  dsimp only [readH]
+  obtain ⟨hc, hRadial⟩ := radial_threshold_data hRoot
   let N := normalizedHessian c
   let center : ℝ × ℝ × ℝ := (0, z, z)
   have hSmooth := normalized_smooth hc hz
@@ -226,7 +250,7 @@ private theorem actual_boundary_comparison {c z : ℝ}
     change 0 < fderiv ℝ (normalizedHessian c) (0, z, z) (0, 0, 1)
     rw [normalized_deficit_derivative hc hz]
     positivity
-  filter_upwards [local_boundary_monotonicity hDiff hDeriv hPos] with p hMono ht hx
+  filter_upwards [local_boundary_strict_monotonicity hDiff hDeriv hPos] with p hMono ht hx
   rcases p with ⟨t, r, q⟩
   have hLt : 1-t*q-t*r < 1-t*q+t*r := hx.2.1
   have hUpper : 1-t*q+t*r ≤ 1 := hx.2.2
@@ -244,10 +268,11 @@ private theorem actual_boundary_comparison {c z : ℝ}
     · change 1-t*r+t*r ≤ 1
       linarith
   refine ⟨hBoundary, ?_⟩
-  have h := hMono hqr
-  change normalizedHessian c (t, r, r) ≤ normalizedHessian c (t, r, q) at h
-  rw [normalized_matches_hessian hc hRoot ht hBoundary, normalized_matches_hessian hc hRoot ht hx] at h
-  have hh := (div_le_div_iff_of_pos_right (pow_pos ht 2)).mp h
+  intro hlt
+  have h := hMono hlt
+  change normalizedHessian c (t, r, r) < normalizedHessian c (t, r, q) at h
+  rw [normalized_matches_hessian hRoot ht hBoundary, normalized_matches_hessian hRoot ht hx] at h
+  have hh := (div_lt_div_iff_of_pos_right (pow_pos ht 2)).mp h
   linarith only [hh]
 
 private noncomputable def gapDerivative (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :=
@@ -292,7 +317,7 @@ private theorem positive_second_derivative_minimum {f : ℝ × ℝ → ℝ} {z :
     (hf : ContDiffAt ℝ 3 f (0, z)) (hy : Tendsto y (𝓝 0) (𝓝 z))
     (hStationary : ∀ᶠ t in 𝓝 0, gapDerivative f (t, y t) = 0)
     (hPos : 0 < gapDerivative (gapDerivative f) (0, z)) :
-    ∃ ε > 0, ∀ᶠ t in 𝓝 (0 : ℝ), ∀ r ∈ Ioo (z-ε) (z+ε), f (t, y t) ≤ f (t, r) := by
+    ∃ ε > 0, ∀ᶠ t in 𝓝 (0 : ℝ), ∀ r ∈ Ioo (z-ε) (z+ε), r ≠ y t → f (t, y t) < f (t, r) := by
   let D := gapDerivative f
   have hD : ContDiffAt ℝ 2 D (0, z) :=
     (hf.fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
@@ -323,27 +348,40 @@ private theorem positive_second_derivative_minimum {f : ℝ × ℝ → ℝ} {z :
     have hLine : HasDerivAt (fun u : ℝ => (t, u)) (0, 1) r :=
       (hasDerivAt_const r t).prodMk (hasDerivAt_id r)
     exact ((hAt r hr).1.2.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt_of_eq r hLine rfl
-  have hMono : MonotoneOn (fun u => D (t, u)) (Ioo (z-ε) (z+ε)) := by
-    apply StrictMonoOn.monotoneOn
+  have hMono : StrictMonoOn (fun u => D (t, u)) (Ioo (z-ε) (z+ε)) := by
     apply strictMonoOn_of_deriv_pos (convex_Ioo _ _)
     · exact fun r hr => (hD' r hr).continuousAt.continuousWithinAt
     · intro r hr
       have hr' := interior_subset hr
       rw [(hD' r hr').deriv]
       exact (hAt r hr').2
-  have hLeft (r : ℝ) (hr : r ∈ Ioo (z-ε) (y t)) : r ∈ Ioo (z-ε) (z+ε) :=
-    ⟨hr.1, hr.2.trans hYmem.2⟩
-  have hRight (r : ℝ) (hr : r ∈ Ioo (y t) (z+ε)) : r ∈ Ioo (z-ε) (z+ε) :=
-    ⟨hYmem.1.trans hr.1, hr.2⟩
-  have hMin := isMinOn_Ioo_of_deriv (f := fun u => f (t, u))
-    (a := z-ε) (b := y t) (c := z+ε) (hF' (y t) hYmem).continuousAt
-    (fun r hr => (hF' r (hLeft r hr)).differentiableAt.differentiableWithinAt)
-    (fun r hr => (hF' r (hRight r hr)).differentiableAt.differentiableWithinAt)
-    (fun r hr => (hF' r (hLeft r hr)).deriv.trans_le
-      ((hMono (hLeft r hr) hYmem hr.2.le).trans_eq hY))
-    (fun r hr => (hF' r (hRight r hr)).deriv ▸
-      (hY.symm.trans_le (hMono hYmem (hRight r hr) hr.1.le)))
-  exact fun r hr => hMin hr
+  intro r hr hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hInterval : Icc r (y t) ⊆ Ioo (z-ε) (z+ε) :=
+      fun _ hv => ⟨hr.1.trans_le hv.1, hv.2.trans_lt hYmem.2⟩
+    have hAnti : StrictAntiOn (fun u => f (t, u)) (Icc r (y t)) := by
+      apply strictAntiOn_of_deriv_neg (convex_Icc _ _)
+      · exact fun v hv => (hF' v (hInterval hv)).continuousAt.continuousWithinAt
+      · intro v hv
+        have hv' := interior_subset hv
+        rw [interior_Icc] at hv
+        have hvlt := hv.2
+        rw [(hF' v (hInterval hv')).deriv, ← hY]
+        exact hMono (hInterval hv') hYmem hvlt
+    exact hAnti ⟨le_rfl, hlt.le⟩ ⟨hlt.le, le_rfl⟩ hlt
+  · have hInterval : Icc (y t) r ⊆ Ioo (z-ε) (z+ε) :=
+      fun _ hv => ⟨hYmem.1.trans_le hv.1, hv.2.trans_lt hr.2⟩
+    have hIncreasing : StrictMonoOn (fun u => f (t, u)) (Icc (y t) r) := by
+      apply strictMonoOn_of_deriv_pos (convex_Icc _ _)
+      · exact fun v hv => (hF' v (hInterval hv)).continuousAt.continuousWithinAt
+      · intro v hv
+        have hv' := interior_subset hv
+        rw [interior_Icc] at hv
+        have hvgt := hv.1
+        rw [(hF' v (hInterval hv')).deriv, ← hY]
+        exact hMono hYmem (hInterval hv') hvgt
+    exact hIncreasing ⟨le_rfl, hgt.le⟩ ⟨hgt.le, le_rfl⟩ hgt
+
 
 private noncomputable def timeDerivative (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :=
   fderiv ℝ f p (1, 0)
@@ -464,7 +502,7 @@ private theorem boundary_smooth {c z : ℝ} (hc : c ∈ Ioo 0 1) (hz : 0 < z) :
   exact h.comp (0, z) hPath
 
 private theorem transfer_local_minimum {c z : ℝ} (hc : c ∈ Ioo 0 1) (hRoot : anchorRadialNumerator c = 0)
-    (hz : 0 < z) (hRad : 0 < radialCoefficient c c 1)
+    (hz : 0 < z)
     {y r q : ℝ → ℝ} (hy : Tendsto y (𝓝 0) (𝓝 z))
     {ε : ℝ} (hε : 0 < ε)
     (hMin : ∀ᶠ t in 𝓝 0, ∀ a ∈ Ioo (z-ε) (z+ε), boundaryProfile c (t, y t) ≤ boundaryProfile c (t, a))
@@ -488,17 +526,25 @@ private theorem transfer_local_minimum {c z : ℝ} (hc : c ∈ Ioo 0 1) (hRoot :
     have hty := mul_pos ht hyPos
     refine ⟨?_, ?_, ?_⟩ <;> dsimp [depths] <;> linarith only [hty, hs]
   have hDepthPath := hT.prodMk_nhds (hr.prodMk_nhds hq)
-  have hModel := hDepthPath.eventually (actual_boundary_comparison hc hRoot hz hRad)
+  have hModel := hDepthPath.eventually (actual_boundary_comparison hRoot hz)
   have hRL := hr.eventually (Ioo_mem_nhds (show z-ε < z by linarith) (show z < z+ε by linarith))
   obtain ⟨_, hBdd, _, _, _⟩ := GlobalDirectionGain.directional_approximation hc hRoot
   filter_upwards [hPos, hTrial, hFeas, hModel, hRL, hApprox, hMin.filter_mono nhdsWithin_le_nhds]
     with t ht htTrial htFeas htModel htRL htApprox htMin
   have hYle : IAnti t ≤ H t (depths (t, y t, y t)) :=
     csInf_le (hBdd t ht) ⟨_, htTrial, rfl⟩
-  have ⟨hEdge, hCompare⟩ := htModel ht htFeas
+  have ⟨hEdge, hStrict⟩ := htModel ht htFeas
+  have hqr : r t ≤ q t := by
+    have hUpper := htFeas.2.2
+    change 1-t*q t+t*r t ≤ 1 at hUpper
+    exact le_of_mul_le_mul_left (by linarith only [hUpper] : t*r t ≤ t*q t) ht
+  have hCompare : H t (depths (t, r t, r t)) ≤ H t (depths (t, r t, q t)) := by
+    rcases lt_or_eq_of_le hqr with hlt | heq
+    · exact (hStrict hlt).le
+    · rw [← heq]
   have hMinEdge := htMin (r t) htRL
   change normalizedHessian c (t, y t, y t) ≤ normalizedHessian c (t, r t, r t) at hMinEdge
-  rw [normalized_matches_hessian hc hRoot ht htTrial, normalized_matches_hessian hc hRoot ht hEdge] at hMinEdge
+  rw [normalized_matches_hessian hRoot ht htTrial, normalized_matches_hessian hRoot ht hEdge] at hMinEdge
   have hK := (div_le_div_iff_of_pos_right (pow_pos ht 2)).mp hMinEdge
   exact ⟨sub_nonneg.mpr hYle, by dsimp [H] at *; linarith only [hK, hCompare, htApprox]⟩
 
@@ -577,7 +623,7 @@ private theorem boundary_time_profile {c r : ℝ} (hc : c ∈ Ioo 0 1)
   filter_upwards [hPos, hFeas] with t ht hx
   simp only [slope_fun_def_field, sub_zero]
   change _ = (normalizedHessian c (t, r, r)-normalizedHessian c (0, r, r))/t
-  rw [normalized_matches_hessian hc hRoot ht hx, normalized_zero_time hc]
+  rw [normalized_matches_hessian hRoot ht hx, normalized_zero_time hc]
   unfold depths
   field_simp [ht.ne', hr.ne']
 
@@ -618,6 +664,48 @@ private theorem boundary_mixed_derivative {c z : ℝ} (hc : c ∈ Ioo 0 1)
 open AllPathWeakGap ProfileHalfGap FiniteScaleWeakGapLocalization
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain
   (directional_approximation near_minimizer_ratios)
+
+theorem radial_stationary_branch :
+    let readS (input : ℝ × (ℝ × ℝ)) := boundaryProfile input.1 input.2
+    ∀ {rho z : ℝ}, anchorRadialNumerator rho = 0 → 0 < z →
+    2*(anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)*z^5 = 3*leadingGap rho 1 →
+    let S (p : ℝ × ℝ) := readS (rho,p)
+    ∃ m : ℝ → ℝ,
+      m 0 = z ∧ ContDiffAt ℝ 2 m 0 ∧
+      (∀ᶠ t in 𝓝 0, gapDerivative S (t, m t) = 0) ∧
+      let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
+        + 2*deriv (leadingGap rho) 1/z^3
+      HasDerivAt m (-M / (2*(anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)
+        +12*leadingGap rho 1/z^5)) 0 ∧
+      ∃ ε > 0, ∀ᶠ t in 𝓝 0, ∀ r ∈ Ioo (z-ε) (z+ε), r ≠ m t → S (t, m t) < S (t,r) := by
+  intro readS rho z hRoot hz hBalance S
+  obtain ⟨hrho, hD⟩ := radial_threshold_data hRoot
+  let A := anchorScaleCoefficient rho 1
+  let D := radialCoefficient rho rho 1
+  let b := leadingGap rho 1
+  have hApos : 0 < A := anchorScaleCoefficient_pos zero_lt_one (by simpa using hrho.2)
+  have hbpos : 0 < b := leadingGap_pos zero_lt_one (by simpa using hrho.2)
+  have hD₀ : 0 < D := hD
+  have hDerivs := boundary_slice_derivative hrho hz
+  have hSecond : gapDerivative (gapDerivative S) (0, z) = 2*(A+D)+12*b/z^5 := hDerivs.2
+  have hSecondPos : 0 < gapDerivative (gapDerivative S) (0, z) := by
+    rw [hSecond]
+    positivity
+  have hFirst : gapDerivative S (0, z) = 0 := by
+    rw [hDerivs.1]
+    change 2*(A+D)*z-3*b/z^4 = 0
+    apply (sub_eq_zero.mpr ?_)
+    apply (eq_div_iff (pow_ne_zero 4 hz.ne')).2
+    linear_combination hBalance
+  have hSmooth := boundary_smooth hrho hz
+  obtain ⟨m, hm0, hm, hmStat, hmDeriv⟩ := scalar_stationary_path hSmooth hFirst hSecondPos.ne'
+  have hmT : Tendsto m (𝓝 0) (𝓝 z) := by
+    rw [← hm0]
+    exact hm.continuousAt.tendsto
+  obtain ⟨ε, hε, hMin⟩ := positive_second_derivative_minimum hSmooth hmT hmStat hSecondPos
+  have hMixed := boundary_mixed_derivative hrho hRoot hz
+  rw [hMixed, hSecond] at hmDeriv
+  exact ⟨m, hm0, hm, hmStat, hmDeriv, ε, hε, hMin⟩
 
 /-- Absolute fourth-order coefficients for the anti-diagonal and joint depth infima. -/
 theorem quartic_depth_infima :
@@ -758,28 +846,31 @@ theorem quartic_depth_infima :
     rw [hx]
     exact (hApprox t ht).1
   let S := boundaryProfile rho
-  have hDerivs := boundary_slice_derivative hrho hz
-  have hSecond : gapDerivative (gapDerivative S) (0, z) = 2*(A+D)+12*b/z^5 := hDerivs.2
-  have hSecondPos : 0 < gapDerivative (gapDerivative S) (0, z) := by
-    rw [hSecond]
-    positivity
-  have hFirst : gapDerivative S (0, z) = 0 := by
-    rw [hDerivs.1]
-    change 2*(A+D)*z-3*b/z^4 = 0
-    apply (sub_eq_zero.mpr ?_)
-    apply (eq_div_iff (pow_ne_zero 4 hz.ne')).2
-    linear_combination hBalance
-  have hSmooth := boundary_smooth hrho hz
-  obtain ⟨m, hm0, hm, hmStat, hmDeriv⟩ := scalar_stationary_path hSmooth hFirst hSecondPos.ne'
+  have hSmooth : ContDiffAt ℝ 3 S (0, z) := boundary_smooth hrho hz
+  have hSecond : gapDerivative (gapDerivative S) (0, z) = 2*(A+D)+12*b/z^5 :=
+    (boundary_slice_derivative hrho hz).2
+  let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
+    + 2*deriv (leadingGap rho) 1/z^3
+  have hMixed : fderiv ℝ (gapDerivative S) (0, z) (1, 0) = M :=
+    boundary_mixed_derivative hrho hRoot hz
+  obtain ⟨m, hm0, hm, hmStat, hmDerivExplicit, ε, hε, hMin⟩ :=
+    radial_stationary_branch hRoot hz hBalance
+  have hmDeriv : HasDerivAt m (-fderiv ℝ (gapDerivative S) (0,z) (1,0) /
+      gapDerivative (gapDerivative S) (0,z)) 0 := by
+    simpa only [hMixed, hSecond] using hmDerivExplicit
   have hmT : Tendsto m (𝓝 0) (𝓝 z) := by
     rw [← hm0]
     exact hm.continuousAt.tendsto
-  obtain ⟨ε, hε, hMin⟩ := positive_second_derivative_minimum hSmooth hmT hmStat hSecondPos
   have hApproximates : ∀ᶠ t in 𝓝[>] 0, H t (depths (t, r t, q t)) gapDirection < IAnti t + t^5 := by
     filter_upwards [hPos, hDepths] with t ht hx
     rw [hx]
     exact (hApprox t ht).2.2.1
-  have hValue := transfer_local_minimum hrho hRoot hz hD₀ hmT hε hMin
+  have hWeakMin : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ a ∈ Ioo (z-ε) (z+ε),
+      S (t, m t) ≤ S (t, a) := hMin.mono fun t ht a ha => by
+        by_cases hn : a = m t
+        · rw [hn]
+        · exact (ht a ha hn).le
+  have hValue := transfer_local_minimum hrho hRoot hz hmT hε hWeakMin
     hRatios.1 hRatios.2 hFeas hApproximates
   let W (t : ℝ) := S (t, m t)
   obtain ⟨hW, hW₁, hW₂⟩ := reduced_value_derivatives hSmooth hm0 hm hmStat hmDeriv
@@ -797,7 +888,7 @@ theorem quartic_depth_infima :
     have htM := mul_pos ht (show 0 < m t from hMt)
     have hFeasM : depths (t, m t, m t) ∈ depthTriangle 1 := by
       refine ⟨?_, ?_, ?_⟩ <;> dsimp [depths] at * <;> linarith only [htM, hLt]
-    have hEq := normalized_matches_hessian hrho hRoot ht hFeasM
+    have hEq := normalized_matches_hessian hRoot ht hFeasM
     change W t = (H t (depths (t, m t, m t)) gapDirection-diagonalCurvature rho 1)/t^2 at hEq
     field_simp [ht.ne'] at hEq
     linarith only [hEq]
@@ -809,10 +900,6 @@ theorem quartic_depth_infima :
     · filter_upwards [hPos, hValue] with t ht hv
       apply (div_le_iff₀ (pow_pos ht 4)).2
       exact hv.2.trans_eq (by ring)
-  let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
-    + 2*deriv (leadingGap rho) 1/z^3
-  have hMixed : fderiv ℝ (gapDerivative S) (0, z) (1, 0) = M :=
-    boundary_mixed_derivative hrho hRoot hz
   let Q := (fderiv ℝ (timeDerivative S) (0, z) (1, 0) - M^2 / (2*(A+D)+12*b/z^5))/2
   have hTaylor : Tendsto (fun t => (W t - P - t * deriv W 0)/t^2) (𝓝[>] 0) (𝓝 Q) := by
     have h := quadratic_value_limit (W := W) hW
