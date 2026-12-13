@@ -846,3 +846,12 @@ research-deposit: export RESEARCH_TITLE := $(value RESEARCH_TITLE)
 research-deposit: export RESEARCH_TRAILER := $(value RESEARCH_TRAILER)
 research-deposit:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-research-deposit "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
+
+# Re-emit a prose-only correction and amend the unpublished research deposit.
+.PHONY: research-amend
+research-amend:
+ifneq ($(wildcard Meta/research-amend/mise.toml),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-amend exec http:trureturing-research-amend -- /usr/bin/env -C "$(CURDIR)" trureturing-research-amend "$(CURDIR)"
+else
+	@bash tools/scripts/agent/openproblem/op-land-amend.sh "$(CURDIR)"
+endif
