@@ -154,10 +154,10 @@ private theorem local_sector_count (X Y : Matrix ι ι ℂ)
   -- The first involution exchanges the positive and negative commutator sectors.
   have hxx : X * X = 1 := by simpa only [pow_two] using hX.2
   have hflip : H * X = X * (-H) := by
-    change (Complex.I • (X * Y - Y * X)) * X = X * (-(Complex.I • (X * Y - Y * X)))
-    rw [smul_mul_assoc, ← smul_neg, mul_smul_comm, neg_sub, sub_mul, mul_sub,
-      mul_assoc Y, hxx, mul_one, ← mul_assoc X X, hxx, one_mul]
-    rw [mul_assoc]
+    have hcomm : commutator X Y * X = -(X * commutator X Y) := by
+      rw [(local_anticommute X Y hX.2).1, neg_neg]
+    change (Complex.I • commutator X Y) * X = X * (-(Complex.I • commutator X Y))
+    rw [smul_mul_assoc, hcomm, ← smul_neg, mul_smul_comm, mul_neg]
   have hneg : sector (-H) (2 : ℂ) = sector H (-2) := by
     ext v
     rw [mem_eigenspace_iff, mem_eigenspace_iff]

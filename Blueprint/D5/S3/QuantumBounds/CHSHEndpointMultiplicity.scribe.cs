@@ -19,6 +19,14 @@ internal sealed class CHSHEndpointMultiplicityDocument : IScribeDocumentDefiniti
                 "empty. Write S for the CHSH matrix and m(s) for the complex dimension of its " +
                 "eigenspace at s. The letters a and b denote the complex kernel dimensions of " +
                 "the two local anticommutators.")),
+            Paragraph(Text("Both conditions on the local observables matter. Replacing one observable by zero, "
+                + "leaving Z as its partner and using the Pauli pair Z and X at the other site, gives both "
+                + "local nullities two but CHSH square equal to twice the identity. For Hermiticity, "
+                + "take A₀ = B₀ = Z, A₁ = (3iZ + 5X)/4 and B₁ = (3Z + 4X)/5. All four square to the identity. "
+                + "Both anticommutators are invertible, while the local commutators multiplied by i "
+                + "have spectra ±5/2 and ±8/5, so their tensor product has eigenvalue four. The sign "
+                + "exchange gives both CHSH endpoints in that sector. Swapping the settings or the parties "
+                + "gives examples for the other assumptions. These examples follow by exact algebra.")),
             Describe.Lean(
                 DescribeId.Create("signed-endpoint-multiplicities"),
                 DeclarationHandle.Create("D5/S3/QuantumBounds/CHSHEndpointMultiplicity.endpointMultiplicity"),
