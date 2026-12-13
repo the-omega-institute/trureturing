@@ -22,8 +22,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 open JointDirectionReduction ContactProfile
 
-open private movingJointProfile movingCap moving_joint_profile_zero moving_joint_profile_smooth
-  moving_joint_profile_smooth_and_separation from
+open private reduced_moving_exact movingJointDirection moving_joint_profile_zero moving_joint_profile_smooth from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
 noncomputable section
@@ -729,8 +728,9 @@ private theorem hessian_bddBelow {rho c t : ℝ} (hRoot : anchorRadialNumerator 
 set_option maxHeartbeats 900000 in
 /-- Exact upper-depth contact and joint attainment near the critical cap offset. -/
 theorem moving_cap_contact_curve :
-    let readH (p : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 p.2.1 p.1) p.2.2.1 p.2.2.2
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c, w, x, d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
     ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
@@ -754,8 +754,8 @@ theorem moving_cap_contact_curve :
   let u : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
   let lift (v : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ := (v.1.1,v.1.2,v.2)
   have hLift : ContDiffAt ℝ 3 lift u := by unfold lift; fun_prop
-  obtain ⟨hBaseSmooth,hBaseSep,hBasePos⟩ :=
-    moving_joint_profile_smooth_and_separation (w := k) (q := k) hρ hkPos.ne'
+  obtain ⟨hBaseSmooth,hBaseSep,hBasePos,_⟩ :=
+    moving_joint_profile_extension (w := k) (q := k) hρ hkPos.ne'
   have hSmooth₀ : ContDiffAt ℝ 3 (fun v : (ℝ × ℝ) × (ℝ × ℝ) => F v.1 v.2) u :=
     (show ContDiffAt ℝ 3 (movingJointProfile rho ∘ lift) u from hBaseSmooth.comp u hLift)
   have hSep₀ : ContinuousAt (fun v : (ℝ × ℝ) × (ℝ × ℝ) => S v.1 v.2) u :=

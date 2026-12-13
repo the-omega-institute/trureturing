@@ -1,105 +1,85 @@
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-import Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
-/-! Source registration for the moving-cap Hessian. -/
+/-! Source registration for the smooth moving-cap profile. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-open Set Filter Topology LeanInformationAudit
+open Set LeanInformationAudit
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open FixedCapAnchorRadial FixedCapWeakGap AllPathWeakGap WeightedCappedLimit SignedDirectionGain
-open ProfileHalfGap
+open FixedCapWeakGap SignedDirectionGain JointDirectionReduction
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.QuarticDepthInfima
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
-open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
-  (signature actual zeroReadout dependence)
+private abbrev Sample := ℝ × ℝ × ℝ × ℝ × ℝ
 
-open JointDirectionReduction
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Sample) (fun _ => ℝ)
 
-open private jointSeparation_smooth_pos from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+private noncomputable def actual : Realization signature :=
+  realize signature (fun _ _ input =>
+    let (rho, t, w, r, q) := input
+    movingJointProfile rho (t,w,r,q)) (fun e => nomatch e)
+
+private noncomputable def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private noncomputable def arena : Arena where
   signature := signature
   Law model :=
-    let readH := model.readout () ()
-    ∀ {rho c t w r q : ℝ}, c ∈ Ioo 0 1 → 0 < t →
-    0 < 1-t*w → rho < 1 → c*(1-t*w) = rho →
-    anchorRadialNumerator rho = 0 → 0 < r →
-    depths (t,r,q) ∈ depthTriangle 1 → 0 < jointSeparation c (t,r,q) →
-    let H (d : ℝ × ℝ) := readH (c,t^5,depths (t,r,q),d)
-    let V := diagonalCurvature c (1-t*w) + t^2*reducedMovingProfile rho c w (t,r,q)
-    let dStar := movingJointDirection rho c w (t,r,q)
-    euclideanSquare dStar = 1 ∧ H dStar = V ∧
-      ∀ d : ℝ × ℝ, euclideanSquare d = 1 →
-        V ≤ H d ∧ (H d = V ↔ d = dStar ∨ d = -dStar)
+    let readProfile := model.readout () ()
+    ∀ {rho r w q : ℝ}, rho ∈ Ioo 0 1 → r ≠ 0 →
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => readProfile (rho,p)) (0,w,r,q) ∧
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p) (p.1,p.2.2))
+      (0,w,r,q) ∧ 0 < jointSeparation (movingCap rho (0,w,r,q)) (0,r,q) ∧
+    readProfile (rho,0,w,r,q) = r^2*anchorScaleCoefficient rho 1 +
+      (q-w)^2*radialCoefficient rho rho 1 + leadingGap rho 1/r^3
 
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro law
-  obtain ⟨rho, hInterval, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
-  have hρ : rho ∈ Ioo (0 : ℝ) 1 :=
-    ⟨(by norm_num : 0 < (82224/100000 : ℝ)).trans hInterval.1,
-      hInterval.2.trans (by norm_num)⟩
-  obtain ⟨hs, hp⟩ := jointSeparation_smooth_pos (r := 1) (q := 1) hρ zero_lt_one
-  have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-  have hPair : Tendsto (fun t : ℝ => (t, (1 : ℝ), (1 : ℝ))) (𝓝[>] 0) (𝓝 (0,1,1)) :=
-    ht.prodMk_nhds tendsto_const_nhds
-  have hSep := (hs.continuousAt.tendsto.comp hPair).eventually (Ioi_mem_nhds hp)
-  have hPos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
-  have hSmall := ht.eventually (Iio_mem_nhds (show (0:ℝ) < 1/2 by norm_num))
-  obtain ⟨t, ht, hSmall, hSep⟩ := (hPos.and (hSmall.and hSep)).exists
-  have hx : depths (t,1,1) ∈ depthTriangle 1 := by
-    refine ⟨?_,?_,?_⟩ <;> dsimp [depths] <;> linarith
-  have hc : 0 < 1-t*(0:ℝ) := by simp
-  have hProduct : rho*(1-t*(0:ℝ)) = rho := by simp
-  obtain ⟨_, hValue, hDirections⟩ :=
-    law hρ ht hc hρ.2 hProduct hRoot zero_lt_one hx hSep
-  let e := movingJointDirection rho rho 0 (t,1,1)
-  have hU : euclideanSquare ((1,0) : ℝ × ℝ) = 1 := by norm_num [euclideanSquare]
-  have hV : euclideanSquare ((0,1) : ℝ × ℝ) = 1 := by norm_num [euclideanSquare]
-  have hEq₁ : ((1,0) : ℝ × ℝ) = e ∨ ((1,0) : ℝ × ℝ) = -e :=
-    (hDirections _ hU).2.mp hValue
-  have hEq₂ : ((0,1) : ℝ × ℝ) = e ∨ ((0,1) : ℝ × ℝ) = -e :=
-    (hDirections _ hV).2.mp hValue
-  have h₁ : (1:ℝ) = e.1^2 := by
-    rcases hEq₁ with h|h <;>
-      simpa only [Prod.fst_neg, neg_sq, one_pow, zero_pow (by decide : (2 : ℕ) ≠ 0)] using
-        congrArg (fun x : ℝ × ℝ => x.1 ^ 2) h
-  have h₂ : (0:ℝ) = e.1^2 := by
-    rcases hEq₂ with h|h <;>
-      simpa only [Prod.fst_neg, neg_sq, one_pow, zero_pow (by decide : (2 : ℕ) ≠ 0)] using
-        congrArg (fun x : ℝ × ℝ => x.1 ^ 2) h
-  linarith
+  have h := (law (rho := 1/2) (r := 1) (w := 0) (q := 0)
+    ⟨by norm_num, by norm_num⟩ one_ne_zero).2.2.2
+  change (0 : ℝ) = _ at h
+  norm_num [anchorScaleCoefficient, leadingGap] at h
 
-noncomputable def movingDirectionFamily :
-    Registration arena (type_of% @reduced_moving_exact) where
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨(), (1/2,0,0,1,0), (1/2,0,0,2,0), ?_⟩
+  change movingJointProfile (1/2) (0,0,1,0) ≠ movingJointProfile (1/2) (0,0,2,0)
+  have hρ : (1/2 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
+  have h0 := (moving_joint_profile_extension (w := 0) (q := 0) hρ one_ne_zero).2.2.2
+  have h1 := (moving_joint_profile_extension (w := 0) (q := 0) hρ (by norm_num : (2 : ℝ) ≠ 0)).2.2.2
+  change movingJointProfile (1/2) (0,0,1,0) = _ at h0
+  change movingJointProfile (1/2) (0,0,2,0) = _ at h1
+  rw [h0, h1]
+  norm_num [anchorScaleCoefficient, leadingGap]
+
+noncomputable def movingProfileFamily :
+    Registration arena (type_of% @moving_joint_profile_extension) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@reduced_moving_exact, zeroReadout, zero_rejected⟩
+  variation := ⟨@moving_joint_profile_extension, zeroReadout, zero_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
     actual zeroReadout zero_rejected
   dependence := dependence
 
 set_option linter.style.longLine false in
-noncomputable def movingDirectionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@reduced_moving_exact) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile.reduced_moving_exact.audit
-  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile.movingDirectionFamily
+noncomputable def movingProfileAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@moving_joint_profile_extension) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile.moving_joint_profile_extension.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile.movingProfileFamily
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
   objectArena := .source ⟨arena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena ⟨movingDirectionFamily⟩
+  realization := .source arena ⟨movingProfileFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature actual.readout actual.anchor)

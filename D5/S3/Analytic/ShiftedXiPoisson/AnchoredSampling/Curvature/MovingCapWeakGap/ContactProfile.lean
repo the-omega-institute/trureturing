@@ -140,7 +140,7 @@ private theorem regularizedHessian_smooth_in_cap {rho : ℝ} (hrho : rho ∈ Ioo
 open private normalized_zero_time from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 
-private def movingCap (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ := rho / (1 - p.1 * p.2.1)
+def movingCap (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ := rho / (1 - p.1 * p.2.1)
 
 private def movingProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   movingNormalized rho (movingCap rho p) p.1 p.2.1 p.2.2.1 p.2.2.2
@@ -277,18 +277,17 @@ private theorem moving_joint_mixed_exact {rho c t w r q : ℝ} (hc : c ∈ Ioo 0
   rw [show t ^ 5 = t ^ 2 * t ^ 3 by ring, mul_assoc, hOuter, movingJointMixed, mul_add]
 
 
-def reducedMovingProfile (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+private def reducedMovingProfile (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   movingNormalized rho c p.1 w p.2.1 p.2.2 -
     p.1^2 * scaledGain (movingJointMixed rho c w) (jointSeparation c) p
 
-def movingJointDirection (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
+private def movingJointDirection (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ :=
   let B := p.1^2 * movingJointMixed rho c w p
   let T := jointSeparation c p + p.1^4 * scaledGain (movingJointMixed rho c w) (jointSeparation c) p
   let s := Real.sqrt (B^2+T^2)
   (-B/s) • meanDirection + (T/s) • gapDirection
 
-/-- Exact minimization over unit directions with an independent moving cap. -/
-theorem reduced_moving_exact :
+private theorem reduced_moving_exact :
     let readH (p : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 p.2.1 p.1) p.2.2.1 p.2.2.2
     ∀ {rho c t w r q : ℝ}, c ∈ Ioo 0 1 → 0 < t →
@@ -351,7 +350,7 @@ open private meanEntry gapEntry from
 open private meanDiagonal gapDiagonal D from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
-private def movingJointProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
+def movingJointProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   reducedMovingProfile rho (movingCap rho p) p.2.1 (p.1, p.2.2)
 
 private theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) :
@@ -360,10 +359,18 @@ private theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 
   have := moving_profile_zero (r := r) hrho w q
   simpa [movingJointProfile, reducedMovingProfile, movingProfile, movingCap] using this
 
-private theorem moving_joint_profile_smooth_and_separation {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
-    ContDiffAt ℝ 3 (movingJointProfile rho) (0,w,r,q) ∧
+/-- The reduced moving-cap profile extends smoothly at zero scale. -/
+theorem moving_joint_profile_extension :
+    let readProfile (input : ℝ × ℝ × ℝ × ℝ × ℝ) :=
+      let (rho, t, w, r, q) := input
+      movingJointProfile rho (t,w,r,q)
+    ∀ {rho r w q : ℝ}, rho ∈ Ioo 0 1 → r ≠ 0 →
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => readProfile (rho,p)) (0,w,r,q) ∧
     ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p) (p.1,p.2.2))
-      (0,w,r,q) ∧ 0 < jointSeparation (movingCap rho (0,w,r,q)) (0,r,q) := by
+      (0,w,r,q) ∧ 0 < jointSeparation (movingCap rho (0,w,r,q)) (0,r,q) ∧
+    readProfile (rho,0,w,r,q) = r^2*anchorScaleCoefficient rho 1 +
+      (q-w)^2*radialCoefficient rho rho 1 + leadingGap rho 1/r^3 := by
+  intro readProfile rho r w q hrho hr
   let p₀ : ℝ × ℝ × ℝ × ℝ := (0,w,r,q)
   let c := movingCap rho
   let lift (p : ℝ × ℝ × ℝ × ℝ) := (p.1,p.2.2)
@@ -424,11 +431,11 @@ private theorem moving_joint_profile_smooth_and_separation {rho r w q : ℝ} (hr
     exact hN.div hD (ne_of_gt (add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) hSepPos))
   exact ⟨(moving_profile_smooth hrho hr).sub
     ((by fun_prop : ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ => p.1^2) p₀).mul hGain),
-    hSep,hSepPos⟩
+    hSep,hSepPos,moving_joint_profile_zero hrho⟩
 
 private theorem moving_joint_profile_smooth {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     ContDiffAt ℝ 3 (movingJointProfile rho) (0,w,r,q) :=
-  (moving_joint_profile_smooth_and_separation hrho hr).1
+  (moving_joint_profile_extension hrho hr).1
 
 end
 

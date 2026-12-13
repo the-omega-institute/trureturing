@@ -8,33 +8,31 @@ internal sealed class ContactProfileDocument : IScribeDocumentDefinition
         "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Directional minimization at a moving cap",
-        H("Exact reduction on the unit circle"),
+        "Smooth normalized objective for a moving cap",
+        H("Extension across zero scale"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("reduced-moving-exact"),
-                DeclarationHandle.Create(Curvature + "MovingCapWeakGap/ContactProfile.reduced_moving_exact"),
-                H("Exact moving-cap directional minimum"),
+                DescribeId.Create("moving-joint-profile-extension"),
+                DeclarationHandle.Create(Curvature + "MovingCapWeakGap/ContactProfile.moving_joint_profile_extension"),
+                H("The smooth moving-cap profile and its zero-scale value"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                          "Let c∈(0,1), t>0, and r>0. Let ρ<1 be a root of the radial numerator, with "
-                        + "1−tW>0 and c(1−tW)=ρ. Use weights (1,0,t⁵) at the feasible depths "
-                        + "(1−tq−tr,1−tq+tr) in the cap-one triangle. Assume the mean Hessian "
-                        + "entry exceeds the gap entry.")),
+                        "Let 0<ρ<1 and r≠0. Use time, offset, scaled half-gap, and mean deficit "
+                        + "coordinates (t,W,r,q), with cap c=ρ/(1−tW). The reduced profile "
+                        + "movingJointProfile and the mean-minus-gap separation are both C³ at "
+                        + "(0,W,r,q). The separation is positive there.")),
                     Paragraph(Text(
-                          "The minimum over Euclidean unit directions equals the collision curvature "
-                        + "at 1−tW plus t² times the reduced profile. The specified direction "
-                        + "has unit norm and attains this value. The only other equality direction "
-                        + "is its negative.")),
-                    Paragraph(Text(
-                          "Subtract the collision baseline at 1−tW before dividing by t². "
-                        + "The critical radial identity factors the mixed entry by t². Minimization "
-                        + "on the unit circle then subtracts a directional gain divisible by t⁴. "
-                        + "The leading normalized depth profile is Ar²+b/r³+D(q−W)², with "
+                        "At zero scale the profile is Ar²+b/r³+D(q−W)², where "
                         + "A=anchorScaleCoefficient(ρ,1), b=leadingGap(ρ,1), and "
-                        + "D=radialCoefficient(ρ,ρ,1)."))),
+                        + "D=radialCoefficient(ρ,ρ,1).")),
+                    Paragraph(Text(
+                        "At a radial root and feasible positive scale, subtract the collision "
+                        + "curvature at 1−tW before dividing by t². The rational anchor formula "
+                        + "and the regularized outer residue extend jointly in cap and depths. "
+                        + "The mixed entry is divisible by t², so the directional gain divided "
+                        + "by t² extends with another factor of t²."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Curvature + "JointDirectionReduction")),

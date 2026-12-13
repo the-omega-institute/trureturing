@@ -33,8 +33,8 @@ internal sealed class ContactCurveDocument : IScribeDocumentDefinition
                         + "constraint is q≥r. The reduced depth Hessian at the limiting "
                         + "stationary point (k,k) is diagonal with entries 10A and 2D, where "
                         + "D=radialCoefficient(ρ,ρ,1). The implicit function theorem gives a "
-                        + "stationary point that equals (k,W) at t=0. The W derivative of its "
-                        + "deficit minus half-gap equals one at the transition, giving W⋆.")),
+                        + "stationary point that equals (k,W) at t=0 for W near k. The W derivative of its "
+                        + "deficit minus half-gap equals one at (0,k), giving W⋆.")),
                     Paragraph(Text(
                           "Positive curvature persists locally. Uniform localization puts "
                         + "the entire sublevel of width t⁵ inside a compact feasible region "
