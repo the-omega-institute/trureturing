@@ -8,9 +8,7 @@
 
 import D5.S3.Combinatorics.Graph.Distances.TreeTransmission
 import Mathlib.Combinatorics.SimpleGraph.Diam
-import Mathlib.Data.List.ChainOfFn
 import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.OfFn
 import Mathlib.Data.Nat.Dist
 
 /-! # The path metric and first contact in a tree -/
@@ -101,42 +99,6 @@ theorem exists_first_contact (ht : G.IsTree) (p : G.Walk a b) (hp : p.IsPath) (x
   have hrs : (r.append s).IsPath := (Walk.isPath_append r s).2 ⟨hr, hs.tail, hdisjoint⟩
   rw [← path_length_eq_dist ht _ hrs, ← path_length_eq_dist ht r hr,
     Walk.length_append, hlen]
-
-/-- An injective path-graph homomorphism gives a simple walk in the same index order. -/
-private theorem exists_path_of_pathGraphHom {D : ℕ} (P : pathGraph (D + 1) →g G)
-    (hP : Function.Injective P) :
-    ∃ p : G.Walk (P 0) (P (Fin.last D)),
-      p.IsPath ∧ p.length = D ∧ ∀ i : Fin (D + 1), p.getVert i = P i := by
-  let vertices := List.ofFn P
-  have hne : vertices ≠ [] :=
-    mt List.ofFn_eq_nil_iff.mp (Nat.succ_ne_zero D)
-  have hchain : vertices.IsChain G.Adj := List.isChain_ofFn.mpr fun i hi =>
-    P.map_adj (pathGraph_adj.mpr (Or.inl rfl))
-  let q := Walk.ofSupport vertices hne hchain
-  have hfirst : vertices.head hne = P 0 := by simp [vertices]
-  have hlast : vertices.getLast hne = P (Fin.last D) := List.getLast_ofFn_succ P
-  let p := q.copy hfirst hlast
-  have hs : p.support = vertices := by simp [p, q]
-  have hlen : p.length = D := by simp [p, q, vertices]
-  refine ⟨p, Walk.IsPath.mk' (by rw [hs]; exact List.nodup_ofFn.mpr hP), hlen, ?_⟩
-  intro i
-  have hi : i.val ≤ p.length := by
-    rw [hlen]
-    exact Nat.le_of_lt_succ i.isLt
-  rw [p.getVert_eq_support_getElem hi]
-  simp only [hs, vertices, List.getElem_ofFn, Fin.eta]
-
-/-- Contact distances for a spine specified by an injective path-graph homomorphism. -/
-theorem exists_contact_of_pathGraphHom {D : ℕ} (ht : G.IsTree)
-    (P : pathGraph (D + 1) →g G) (hP : Function.Injective P) (x : V) :
-    ∃ i : Fin (D + 1), ∀ j : Fin (D + 1),
-      G.dist x (P j) = G.dist x (P i) + Nat.dist i j := by
-  obtain ⟨p, hp, hlen, hpos⟩ := exists_path_of_pathGraphHom P hP
-  obtain ⟨i, _, _, _, _, hcontact⟩ := exists_first_contact ht p hp x
-  let i' : Fin (D + 1) := ⟨i.val, by simpa [hlen] using i.isLt⟩
-  refine ⟨i', fun j => ?_⟩
-  let j' : Fin (p.length + 1) := ⟨j.val, by simpa [hlen] using j.isLt⟩
-  simpa only [← hpos i', ← hpos j] using hcontact j'
 
 /-- A finite tree's eccentricity is the larger distance to the endpoints of any
 diametral path. -/

@@ -106,12 +106,6 @@ noncomputable def attachmentCounts (T : SimpleGraph V) (P : Fin (D + 1) → V) :
     Fin (D + 1) → ℕ := fun i => Fintype.card (LeafFiber T P i)
 
 open scoped Classical in
-private theorem leaf_adj_unique {x a : V} (hx : T.degree x = 1) (ha : T.Adj x a) (y : V) :
-    T.Adj x y ↔ y = a := by
-  obtain ⟨_, _, hu⟩ := degree_eq_one_iff_existsUnique_adj.mp hx
-  exact ⟨fun hy => (hu _ hy).trans (hu _ ha).symm, fun h => h.symm ▸ ha⟩
-
-open scoped Classical in
 private theorem off_spine_has_parent (hT : T.IsTree) (P : Fin (D + 1) → V)
     (hoff : ∀ x ∉ Set.range P, T.degree x = 1) {x : V} (hx : x ∉ Set.range P) :
     ∃ i, T.Adj x (P i) := by
@@ -128,7 +122,7 @@ private theorem off_spine_has_parent (hT : T.IsTree) (P : Fin (D + 1) → V)
     have he : q.length = 1 := by omega
     exact hy ⟨0, by simpa only [he] using q.getVert_length.symm⟩
   have hsecond := q.adj_getVert_succ hq1
-  have he : q.getVert 2 = x := (leaf_adj_unique (hoff _ hy) hfirst.symm _).mp hsecond
+  have he : q.getVert 2 = x := (OmegaMath.TreeGraft.adj_iff_of_degree_one (hoff _ hy) hfirst.symm _).mp hsecond
   have hz : (2 : ℕ) = 0 := hq.getVert_injOn (by simp; omega) (by simp) (by simpa using he)
   omega
 
@@ -166,7 +160,7 @@ noncomputable def isoOfSpineLeaves (hT : T.IsTree) (P : Fin (D + 1) → V)
           intro h
           rw [gl, gl] at h
           have hh : T.Adj (e i l).val (P j) := h ▸ (e j s).property.2
-          have hij := hinj ((leaf_adj_unique (hoff _ (e i l).property.1)
+          have hij := hinj ((OmegaMath.TreeGraft.adj_iff_of_degree_one (hoff _ (e i l).property.1)
             (e i l).property.2 _).mp hh)
           subst j
           exact congrArg (leaf k i) ((e i).injective (Subtype.ext h))
@@ -180,26 +174,7 @@ noncomputable def isoOfSpineLeaves (hT : T.IsTree) (P : Fin (D + 1) → V)
   apply iso_of_root_and_leaf k (Equiv.ofBijective g hg)
   · exact hadj
   · intro i j z
-    exact leaf_adj_unique (hoff _ (e i j).property.1) (e i j).property.2 z
-
-open scoped Classical in
-/-- The graph isomorphism for a spine specified by a simple walk. -/
-noncomputable def isoOfPathLeaves {a b : V} (hT : T.IsTree) (p : T.Walk a b)
-    (hp : p.IsPath) (hoff : ∀ x ∉ p.support, T.degree x = 1) :
-    Graph (attachmentCounts T (fun i : Fin (p.length + 1) => p.getVert i)) ≃g T := by
-  apply isoOfSpineLeaves hT
-  · intro i j he
-    exact Fin.ext (hp.getVert_injOn (by simpa using Nat.le_of_lt_succ i.isLt)
-      (by simpa using Nat.le_of_lt_succ j.isLt) he)
-  · intro i j
-    rw [← dist_eq_one_iff_adj, TreeContact.dist_getVert_eq_natDist hT p hp, pathGraph_adj]
-    simp only [Nat.dist]
-    omega
-  · intro x hx
-    apply hoff x
-    intro h
-    obtain ⟨i, hi, hlen⟩ := Walk.mem_support_iff_exists_getVert.mp h
-    exact hx ⟨⟨i, Nat.lt_succ_of_le hlen⟩, hi⟩
+    exact OmegaMath.TreeGraft.adj_iff_of_degree_one (hoff _ (e i j).property.1) (e i j).property.2 z
 
 end Spine
 
@@ -234,12 +209,6 @@ private theorem extend_eq_of_endpoints (k : Fin (m + 2) → ℕ) (h0 : k 0 = 0)
       rw [hlast, extend_last, hl]
     · have hi : s.castSucc.succ = internal s := Fin.ext rfl
       rw [hi, extend_internal, Function.comp_apply]
-
-private theorem sum_extend (k : Fin m → ℕ) : (∑ i, extend k i) = ∑ i, k i := by
-  rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc, extend_zero]
-  have hlast : (Fin.last m).succ = Fin.last (m + 1) := Fin.ext rfl
-  have hi (s : Fin m) : s.castSucc.succ = internal s := Fin.ext rfl
-  simp only [hlast, hi, extend_last, extend_internal, Nat.add_zero, Nat.zero_add]
 
 private theorem maxDegree_counts {k : Fin m → ℕ} (hd : (Graph (extend k)).maxDegree = c + 2) :
     (∀ i, k i ≤ c) ∧ ∃ i, k i = c := by
@@ -362,7 +331,7 @@ theorem exists_caterpillar_model {a b : V} {n c : ℕ} (hT : T.IsTree)
   have hd : (Graph (extend l)).maxDegree = c + 2 := e'.maxDegree_eq.trans hc
   obtain ⟨hcap, hfull⟩ := maxDegree_counts hd
   have hcard := (Fintype.card_congr e'.toEquiv).trans hn
-  rw [card_vertices, sum_extend] at hcard
+  rw [card_vertices, Caterpillar.sum_extend] at hcard
   exact ⟨m, l, hm, ⟨e'⟩, hcap, hfull, by omega⟩
 
 end Tree

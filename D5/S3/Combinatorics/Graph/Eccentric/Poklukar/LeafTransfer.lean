@@ -53,10 +53,6 @@ private theorem strict_local_gain {s e D e' D' L' : ℕ}
 
 variable {V : Type*} {T H : SimpleGraph V}
 
-private theorem graft_adj_surviving {z a u v : V} (hu : u ≠ z) (hv : v ≠ z) :
-    (graft T z a).Adj u v ↔ T.Adj u v := by
-  simp [graft, sup_adj, deleteIncidenceSet_adj, edge_adj, hu, hv]
-
 /-- A simultaneous transfer of leaves preserves adjacency and distances between all
 surviving vertices, and attaches exactly the specified leaves to the new parent. -/
 structure IsLeafTransfer (T H : SimpleGraph V) (L : Finset V) (a : V) : Prop where
@@ -81,10 +77,14 @@ theorem exists_leaf_transfer (hT : T.IsTree) {x a : V} (L : Finset V)
         · rw [J.adj_comm, hJ.leaf_adj hv]
           simp [Ne.symm ha.1, show v ≠ x from fun h => hx.2 (h ▸ hv)]
         · exact (hJ.adj_surviving hz hv).trans (hL z (Finset.mem_insert_self _ _) v)
+      have hadj {u v : V} (hu : u ≠ z) (hv : v ≠ z) :
+          (graft J z a).Adj u v ↔ J.Adj u v :=
+        Iff.of_eq (congrArg (fun K : SimpleGraph (Surviving z) => K.Adj ⟨u, hu⟩ ⟨v, hv⟩)
+          (surviving_graft (T := J) (z := z) (r := a)))
       refine ⟨graft J z a, graft_isTree hJ.isTree (leaf_subsingleton hzJ) ha.1, ?_, ?_, ?_⟩
       · intro u v hu hv
         simp only [Finset.mem_insert, not_or] at hu hv
-        exact (graft_adj_surviving hu.1 hv.1).trans (hJ.adj_surviving hu.2 hv.2)
+        exact (hadj hu.1 hv.1).trans (hJ.adj_surviving hu.2 hv.2)
       · intro u v hu hv
         simp only [Finset.mem_insert, not_or] at hu hv
         obtain ⟨hnew, hold⟩ := graft_dist_surviving hJ.isTree hzJ
@@ -98,7 +98,7 @@ theorem exists_leaf_transfer (hT : T.IsTree) {x a : V} (L : Finset V)
             rw [adj_comm, graft_adj_leaf ha.1]
             simp [show w ≠ a from fun h => ha.2 (h ▸ hw'), Ne.symm ha.1]
           · have hwz : w ≠ z := fun he => hz (he ▸ hw')
-            exact (graft_adj_surviving hwz hv).trans (hJ.leaf_adj hw' v)
+            exact (hadj hwz hv).trans (hJ.leaf_adj hw' v)
 
 /-- Natural-number eccentricity, used only for finite connected graphs below. -/
 noncomputable def eccentricity (T : SimpleGraph V) (v : V) : ℕ :=

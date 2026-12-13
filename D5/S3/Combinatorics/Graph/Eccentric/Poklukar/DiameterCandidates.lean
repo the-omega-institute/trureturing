@@ -53,12 +53,6 @@ theorem eval_lt_eval_iff {a b t x y : ℚ} (ha : a < 0) :
   rw [← sub_lt_zero, eval_sub_eval ha.ne, mul_sub, sub_lt_zero,
     mul_lt_mul_left_of_neg ha, sq_lt_sq]
 
-/-- The weak score comparison is the reversed weak comparison of vertex distances. -/
-theorem eval_le_eval_iff {a b t x y : ℚ} (ha : a < 0) :
-    eval a b t x ≤ eval a b t y ↔ |y - vertex a b| ≤ |x - vertex a b| := by
-  simpa only [not_lt] using
-    not_congr (eval_lt_eval_iff (b := b) (t := t) (x := y) (y := x) ha)
-
 /-- Clamp an integer to the closed interval with endpoints `lo` and `hi`. -/
 def clamp (lo hi k : ℤ) : ℤ :=
   max lo (min hi k)
@@ -418,31 +412,6 @@ theorem residue_argmax_iff {n c s k : ℤ} (hc : 2 ≤ c)
   rw [hf]
   simpa only [hv, floorIndex, ceilIndex] using
     (Quadratic.argmaxOn_iff (k := k) (b := step * (2 * a * s + b)) (t := Quadratic.eval a b t s) hleading h)
-
-/-- A feasible diameter maximizes the score on its class exactly when it is
-nearest to the diameter-space vertex. Equal distances allow equal maxima. -/
-theorem residue_argmax_iff_nearest {n c s k : ℤ} (hc : 2 ≤ c) :
-    let v := diameterVertex n c s
-    Quadratic.ArgmaxOn (fun j => score n c (diameterAt c s j))
-      (firstIndex n c s) (lastIndex n c s) k ↔
-      firstIndex n c s ≤ k ∧ k ≤ lastIndex n c s ∧
-        ∀ j : ℤ, firstIndex n c s ≤ j → j ≤ lastIndex n c s →
-          |(diameterAt c s k : ℚ) - v| ≤ |(diameterAt c s j : ℚ) - v| := by
-  have hcRat : (2 : ℚ) ≤ c := by exact_mod_cast hc
-  have ha := leading_neg hcRat
-  have hcNe : c ≠ 0 := by omega
-  have hcompare (j : ℤ) :
-      score n c (diameterAt c s j) ≤ score n c (diameterAt c s k) ↔
-        |(diameterAt c s k : ℚ) - diameterVertex n c s| ≤
-          |(diameterAt c s j : ℚ) - diameterVertex n c s| := by
-    unfold diameterAt
-    rw [score_on_residue n c s j hcNe, score_on_residue n c s k hcNe]
-    exact Quadratic.eval_le_eval_iff ha
-  constructor
-  · rintro ⟨hl, hu, hmax⟩
-    exact ⟨hl, hu, fun j hjl hju => (hcompare j).mp (hmax j hjl hju)⟩
-  · rintro ⟨hl, hu, hnearest⟩
-    exact ⟨hl, hu, fun j hjl hju => (hcompare j).mpr (hnearest j hjl hju)⟩
 
 /-- Representatives in `[0,2c)` whose classes contain feasible diameters. -/
 private def nonemptyClasses (n c : ℤ) : Finset ℕ :=

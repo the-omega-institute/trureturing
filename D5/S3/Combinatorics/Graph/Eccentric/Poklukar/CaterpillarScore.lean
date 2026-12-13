@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.PrincipalSpecialization.BinghamCaterpillarPs3Family
 import D5.S3.Combinatorics.Graph.Distances.GraphDistance
 import D5.S3.Combinatorics.Graph.Distances.TreeContact
+import D5.S3.Combinatorics.Graph.Distances.TreeGraft
 import D5.S3.Combinatorics.Graph.Eccentric.Poklukar.ScoreSums
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Rat.Floor
@@ -163,16 +164,9 @@ theorem isTree : (Graph k).IsTree := by
 
 private theorem spine_dist (i j : Fin (D + 1)) :
     (Graph k).dist (root k i) (root k j) = Nat.dist i.val j.val := by
-  obtain ⟨p, hp⟩ := TreeContact.exists_contact_of_pathGraphHom (isTree k) (spineHom k)
-    (fun _ _ h => congrArg Sigma.fst h) (root k i)
-  have hi := hp i
-  change (Graph k).dist (root k i) (root k i) =
-    (Graph k).dist (root k i) (root k p) + Nat.dist p.val i.val at hi
-  rw [dist_self] at hi
-  have hzero : Nat.dist p.val i.val = 0 := by omega
-  have hpi : p = i := Fin.ext (Nat.eq_of_dist_eq_zero hzero)
-  subst p
-  simpa [spineHom] using hp j
+  simpa [Nat.dist_eq_max_sub_min, spineHom] using
+    (OmegaMath.TreeGraft.tree_dist_of_pathHom (isTree k) (spineHom k)
+      (fun _ _ h => congrArg Sigma.fst h) i j)
 
 private def depth (v : Vertex (parts k)) : ℕ := min v.2.val 1
 
@@ -499,7 +493,8 @@ private theorem inverseIndex_canonical_eq_eight {m c K : ℕ} (hc : 0 < c) (hK :
   simp only [Nat.succ_sub_one, Nat.cast_succ]
   ring
 
-private theorem sum_extend (counts : Fin m → ℕ) :
+/-- The endpoint-zero extension preserves the total number of attached leaves. -/
+theorem sum_extend (counts : Fin m → ℕ) :
     (∑ i, extend counts i) = ∑ i, counts i := by
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc]
   have hLast : (Fin.last m).succ = Fin.last (m + 1) := Fin.ext rfl
