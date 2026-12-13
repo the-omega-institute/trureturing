@@ -14,9 +14,11 @@ triage: anchor
 
 # Weighted Lattice Walks and Universality Classes
 
+## Verified locator
+
 Journal of Combinatorial Theory, Series A 152 (2017), pp. 255–302. The
 page and equation references below follow arXiv v2.
-[Journal record](https://doi.org/10.1016/j.jcta.2017.06.008) · [Author manuscript](https://hal.science/hal-01368786v2/document)
+[Journal record](https://doi.org/10.1016/j.jcta.2017.06.008) · [Author manuscript](https://hal.science/hal-01368786v2/document) · [arXiv v2](https://arxiv.org/abs/1609.05839v2)
 
 The model uses a finite step set of integer vectors. Definition 12 on p. 23
 defines centrality by equal length, equal start, and equal end. Equations
@@ -32,12 +34,14 @@ states no interior reachability condition. Theorem 13 on p. 23 separately
 invokes geometric non-singularity. The conjecture credits Lecouvey and
 Tarrago with the root-system case.
 
-The candidate formalization uses an axis on which all origin paths have
-weight one. Two legal loops from an interior vertex have equal length
-and distinct weights. This distinguishes the starting-point scopes of
-the series and centrality. See the [problem dossier](../../Problems/courtiel-2017-conjecture-21-weighted-lattice-walks.md).
-
 [Primary PDF, Definition 12](https://arxiv.org/pdf/1609.05839v2#page=23) ·
 [Equations (34)–(35)](https://arxiv.org/pdf/1609.05839v2#page=28) ·
 [Proposition 18 and Equation (36)](https://arxiv.org/pdf/1609.05839v2#page=29) ·
 [Conjecture 21](https://arxiv.org/pdf/1609.05839v2#page=30)
+
+## Candidate formalization
+
+The candidate formalization uses an axis on which all origin paths have
+weight one. Two legal loops from an interior vertex have equal length
+and distinct weights. This distinguishes the starting-point scopes of
+the series and centrality. See the [problem dossier](../../Problems/courtiel-2017-conjecture-21-weighted-lattice-walks.md).
