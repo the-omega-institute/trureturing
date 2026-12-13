@@ -17,9 +17,9 @@ namespace D5.S3.Quantum.Information.GramGeometry.CenteredGramColumnBound
 
 /-- The diagonal spread and the two orientations of the distinguished column
 give a lower bound for the centered Frobenius norm of a Hermitian matrix. -/
-theorem centered_first_column_bound {n : ℕ} (hn : 0 < n)
+theorem centered_first_column_bound {n : ℕ} (hn : 0 < n) (m : ℝ)
     (G : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
-    (hG : G.IsHermitian) (m : ℝ)
+    (hG : G.IsHermitian)
     (htrace : (∑ i, (G i i).re) = ((n + 1 : ℕ) : ℝ) * m) :
     (1 + 1 / (n : ℝ)) * ((G 0 0).re - m)^2 +
       2 * (∑ i : Fin n, Complex.normSq (G i.succ 0)) ≤
