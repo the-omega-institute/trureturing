@@ -21,7 +21,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapAnchorRadial FixedCapWeakGap SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 open JointDirectionReduction MovingCapWeakGap MovingCapWeakGap.ContactProfile
 
-open private regularizedHessian_smooth_in_cap from
+open private regularizedHessian_smooth_in_cap moving_joint_profile_smooth from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
 noncomputable section
@@ -99,11 +99,8 @@ private theorem outer_residue_moving_time {rho w r q : ℝ} (hrho : rho ∈ Ioo 
   have hx₀ : x 0 = (1,1) := by simp [x,depths]
   have hm₀ : m 0 = 1 := by simp [m]
   have hg₀ : g 0 = 0 := by simp [g]
-  have hR : ContDiffAt ℝ 5 R p₀ := by
-    unfold R outerResidue
-    have h₂ : 2-rho ≠ 0 := ne_of_gt (by linarith only [hrho.2])
-    have h₃ : 2-rho-rho ≠ 0 := ne_of_gt (by linarith only [hrho.2])
-    fun_prop (disch := norm_num [p₀,h₂,h₃])
+  obtain ⟨_,hResidue,hFirstDerivative,hSecondDerivative⟩ := regularizedHessian_smooth_in_cap hrho d
+  have hR : ContDiffAt ℝ 5 R p₀ := hResidue
   have hR' := (hR.differentiableAt (by norm_num)).hasFDerivAt
   have hDiffP := hR'.comp_hasDerivAt_of_eq 0 hP (by simp [p₀,hc₀,hx₀])
   have hDiffQ := hR'.comp_hasDerivAt_of_eq 0 hQ (by simp [p₀,hc₀,hm₀])
@@ -123,37 +120,8 @@ private theorem outer_residue_moving_time {rho w r q : ℝ} (hrho : rho ∈ Ioo 
   let F (p : ℝ × (ℝ × ℝ)) := fderiv ℝ (outerResidue p.1) p.2 d
   let S (p : ℝ × (ℝ × ℝ)) :=
     iteratedFDeriv ℝ 2 (outerResidue p.1) p.2 (fun _ => d)
-  have hF : ContDiffAt ℝ 1 F p₀ := by
-    let lift (v : (ℝ × (ℝ × ℝ)) × (ℝ × ℝ)) := (v.1.1,v.2)
-    have hLift : ContDiffAt ℝ 5 lift (p₀,p₀.2) := by unfold lift; fun_prop
-    have hComp : ContDiffAt ℝ 5 (R ∘ lift) (p₀,p₀.2) := hR.comp (p₀,p₀.2) hLift
-    exact (hComp.fderiv (m := 1) contDiffAt_snd (by norm_num)).clm_apply contDiffAt_const
-  have hS : ContDiffAt ℝ 1 S p₀ := by
-    let lift (v : (ℝ × (ℝ × ℝ)) × (ℝ × ℝ)) := (v.1.1,v.2)
-    have hLift : ContDiffAt ℝ 5 lift (p₀,p₀.2) := by unfold lift; fun_prop
-    have hComp : ContDiffAt ℝ 5 (R ∘ lift) (p₀,p₀.2) := hR.comp (p₀,p₀.2) hLift
-    have hFp : ContDiffAt ℝ 4 F p₀ :=
-      (hComp.fderiv contDiffAt_snd (by norm_num)).clm_apply contDiffAt_const
-    have hF' : ContDiffAt ℝ 4 (Function.uncurry
-        (fun (p : ℝ × (ℝ × ℝ)) z => F (p.1,z))) (p₀,p₀.2) :=
-      hFp.comp (p₀,p₀.2) (hLift.of_le (by norm_num))
-    have hD2 : ContDiffAt ℝ 1
-        (fun p : ℝ × (ℝ × ℝ) => fderiv ℝ (fun z => F (p.1,z)) p.2 d) p₀ :=
-      (hF'.fderiv contDiffAt_snd (by norm_num)).clm_apply contDiffAt_const
-    apply hD2.congr_of_eventuallyEq
-    filter_upwards [hR.eventually (by norm_num)] with p hp
-    have hL : ContDiffAt ℝ 5 (fun z : ℝ × ℝ => (p.1,z)) p.2 := by fun_prop
-    have hLocal : ContDiffAt ℝ 5 (outerResidue p.1) p.2 :=
-      (show ContDiffAt ℝ 5 (R ∘ fun z : ℝ × ℝ => (p.1,z)) p.2 from
-        (show ContDiffAt ℝ 5 R (p.1,p.2) from hp).comp p.2 hL)
-    have hDiff := hLocal.fderiv_right (m := 4) (by norm_num)
-    have hD := hDiff.differentiableAt (by norm_num)
-    have hd := hD.hasFDerivAt.clm_apply (hasFDerivAt_const d p.2)
-    unfold S
-    rw [iteratedFDeriv_two_apply]
-    change _ = fderiv ℝ (fun z => fderiv ℝ (outerResidue p.1) z d) p.2 d
-    rw [hd.fderiv]
-    try simp
+  have hF : ContDiffAt ℝ 1 F p₀ := hFirstDerivative.of_le (by norm_num)
+  have hS : ContDiffAt ℝ 1 S p₀ := hSecondDerivative.of_le (by norm_num)
   have hCX : (c 0,x 0) = p₀ := by simp [p₀,hc₀,hx₀]
   have hf := (hF.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt_of_eq 0 hP hCX.symm
   have hs := (hS.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt_of_eq 0 hP hCX.symm
@@ -241,10 +209,8 @@ private theorem moving_collision_coefficient_derivatives {rho w r q : ℝ} (hrho
     · simp only [Function.comp_apply, Pi.mul_apply, Pi.pow_apply, hc₀, hm₀, mul_one, one_pow]
       ring
 
-open private movingNormalized movingJointMixed movingScaledMixed reducedMovingProfile from
+open private movingNormalized movingJointMixed reducedMovingProfile from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-open private outerScaledMixed outerScaledDiagonal from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
 
 private theorem moving_profile_time_derivative {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     let A (z : ℝ) := anchorScaleCoefficient z 1
@@ -272,52 +238,14 @@ private theorem moving_profile_time_derivative {rho w r q : ℝ} (hrho : rho ∈
   have hh := outer_residue_moving_time (w := w) (r := r) (q := q) hrho
   rw [hA.deriv] at ha
   rw [hb.deriv] at hh
-  let d (t : ℝ) := jointSeparation (c t) (t,r,q)
-  let mix (t : ℝ) := movingJointMixed rho (c t) w (t,r,q)
-  let p₀ : ℝ × ℝ × ℝ × ℝ := (0,w,r,q)
-  have hPath : ContDiffAt ℝ 3 (fun t : ℝ => (t,w,r,q)) 0 := by fun_prop
-  obtain ⟨_,hSep,hPos,_⟩ := moving_joint_profile_extension hrho hr (w := w) (q := q)
-  have hDC : ContDiffAt ℝ 3 d 0 := by
-    change ContDiffAt ℝ 3 ((fun p : ℝ × ℝ × ℝ × ℝ =>
-      jointSeparation (movingCap rho p) (p.1,p.2.2)) ∘ (fun t : ℝ => (t,w,r,q))) 0
-    exact hSep.comp 0 hPath
-  have hDPos : 0 < d 0 := hPos
-  have hG (e : ℝ × ℝ) : ContDiffAt ℝ 3
-      (fun t => outerScaledDiagonal (c t) e (t,r,q)) 0 := by
-    let R (p : ℝ × (ℝ × ℝ)) := regularizedHessian (outerResidue p.1) p.2 e
-    let x (t : ℝ) := depths (t,r,q)
-    have hC : ContDiffAt ℝ 3 (fun t => (c t,x t)) 0 := by
-      unfold c movingCap x depths
-      fun_prop (disch := norm_num)
-    have hx0 : x 0 = (1,1) := by simp [x,depths]
-    have hR : ContDiffAt ℝ 3 R (c 0,x 0) := by
-      rw [hc0,hx0]
-      exact regularizedHessian_smooth_in_cap hrho e
-    unfold outerScaledDiagonal
-    exact ((show ContDiffAt ℝ 3 (R ∘ fun t => (c t,x t)) 0 from hR.comp 0 hC).div_const (r^3))
-  have hAnchorMix : ContDiffAt ℝ 3 (fun t => movingScaledMixed rho (c t) t w r q) 0 := by
-    have hC : ContDiffAt ℝ 3 c 0 := by unfold c movingCap; fun_prop (disch := norm_num)
-    unfold movingScaledMixed
-    fun_prop (disch := norm_num [hc0,(sub_pos.mpr hrho.2).ne'])
-  have hOuterMixEq : (fun t => outerScaledMixed (c t) (t,r,q)) =
-      fun t => (outerScaledDiagonal (c t) (0,1) (t,r,q) -
-        outerScaledDiagonal (c t) (1,0) (t,r,q))/2 := by
-    funext t
-    unfold outerScaledMixed outerScaledDiagonal
-    ring
-  have hOuterMix : ContDiffAt ℝ 3 (fun t => outerScaledMixed (c t) (t,r,q)) 0 := by
-    rw [hOuterMixEq]
-    exact ((hG (0,1)).sub (hG (1,0))).div_const 2
-  have hMixed : ContDiffAt ℝ 3 mix 0 := hAnchorMix.add hOuterMix
   let gain (t : ℝ) := scaledGain (movingJointMixed rho (c t) w) (jointSeparation (c t)) (t,r,q)
-  have hSquare : ContDiffAt ℝ 3 (fun t : ℝ => t^2) 0 := by fun_prop
-  have hRad : ContDiffAt ℝ 3 (fun t => d t^2+4*(t^2*mix t)^2) 0 := by fun_prop
-  have hRadPos : 0 < d 0^2+4*(0^2*mix 0)^2 := by positivity
+  have hPath : ContDiffAt ℝ 3 (fun t : ℝ => (t,w,r,q)) 0 := by fun_prop
+  obtain ⟨_,_,_,hGain₀⟩ := moving_joint_profile_smooth hrho hr (w := w) (q := q)
   have hGain : ContDiffAt ℝ 3 gain 0 := by
-    have he := ((contDiffAt_const (c := (2:ℝ))).mul (hMixed.pow 2)).div
-      ((hRad.sqrt hRadPos.ne').add hDC)
-      (ne_of_gt (add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) hDPos))
-    exact he
+    change ContDiffAt ℝ 3 ((fun p : ℝ × ℝ × ℝ × ℝ =>
+      scaledGain (movingJointMixed rho (movingCap rho p) p.2.1)
+        (jointSeparation (movingCap rho p)) (p.1,p.2.2)) ∘ (fun t => (t,w,r,q))) 0
+    exact hGain₀.comp 0 hPath
   have hT₂ : HasDerivAt (fun t : ℝ => t^2) 0 0 := by
     convert (hasDerivAt_id (𝕜 := ℝ) 0).pow 2 using 1 <;> first | rfl | norm_num
   have hG₂ : HasDerivAt (fun t : ℝ => t^2*gain t) 0 0 := by
@@ -369,25 +297,32 @@ private theorem swap_time_and_depth_derivatives {E : Type*}
 
 open private movingGradient moving_stationary_branch moving_contact_curve moving_gradient_smooth
   leadingProfile leading_gradient leading_gradient_derivative depthGradient diagonalMap
-  capAt capAt_admissible moving_sublevels_localize scaledDepth scaledDepth_inverse scaledDepth_feasible
-  depthTriangle_of_scaled depthGradient_eq_zero_iff moving_hessian_eventually_positive
-  strictConvexOn_of_pos_second cap_contact_of_has_unique_stationary hessian_bddBelow from
+  capAt from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCurve
 
-open private moving_joint_profile_zero reduced_moving_exact movingJointDirection from
+open private moving_joint_profile_zero from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
-private theorem moving_slope_from_gradient {rho k : ℝ} (hrho : rho ∈ Ioo 0 1)
+open private radial_threshold_data from
+  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
+
+private theorem moving_slope_from_gradient {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : 0 < k) (hA : 0 < anchorScaleCoefficient rho 1) (hD : 0 < radialCoefficient rho rho 1)
     (hScale : 2*anchorScaleCoefficient rho 1*k^5 = 3*leadingGap rho 1)
     {M : ℝ × ℝ}
+    (hkDef : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹))
     (hTime : HasDerivAt (fun t : ℝ => movingGradient rho ((t,k),(k,k))) M 0) :
+    let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) x.1 x.2
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
       HasDerivAt W (-M.1/(10*anchorScaleCoefficient rho 1)+M.2/(2*radialCoefficient rho rho 1)) 0 ∧
-      ∃ s : ℝ × ℝ → ℝ × ℝ, s (0,k) = (k,k) ∧ ContDiffAt ℝ 2 s (0,k) ∧
-        (∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,s p) = 0) ∧
-        (∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2) ∧
-        (∀ᶠ p in 𝓝 (0,k), (s p).1 < (s p).2 ↔ W p.1 < p.2) := by
+      ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+        ∃ x d : ℝ × ℝ, (x,d) ∈ cappedUnitDirections ∧ H p (x,d) = Q p ∧
+          (x.2 = 1 ↔ p.2 ≤ W p.1) ∧
+          ∀ y ∈ cappedUnitDirections, H p y = Q p ↔ y.1 = x ∧ (y.2 = d ∨ y.2 = -d) := by
+  intro H Q
+  obtain ⟨hrho,_⟩ := radial_threshold_data hRoot
   let G := movingGradient rho
   let u : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
   let A := anchorScaleCoefficient rho 1
@@ -431,7 +366,8 @@ private theorem moving_slope_from_gradient {rho k : ℝ} (hrho : rho ∈ Ioo 0 1
     have hEq := (hG'.comp (k,k) hInc).unique hCompare
     exact congrArg (fun f : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) => f x) hEq
   obtain ⟨s, hs0, hs, hStat, hUnique, hZero⟩ := moving_stationary_branch hrho hk hA hD hScale
-  obtain ⟨W,hW₀,hW,hContact,_,hSign⟩ := moving_contact_curve hs hZero
+  obtain ⟨W,hW₀,hW,hContact,hOpt⟩ :=
+    moving_contact_curve hRoot hk hA hScale hkDef hs0 hs hStat hUnique hZero
   let P (t : ℝ) := (t,W t)
   let R (t : ℝ) := (s (P t)).1
   have hP0 : P 0 = (0,k) := by simp [P,hW₀]
@@ -479,7 +415,7 @@ private theorem moving_slope_from_gradient {rho k : ℝ} (hrho : rho ∈ Ioo 0 1
       linarith only [hSecond]
     linarith only [h]
   rw [hrEq] at hwEq
-  exact ⟨W,hW₀,hW,hwEq ▸ hW',s,hs0,hs,hStat,hUnique,hSign⟩
+  exact ⟨W,hW₀,hW,hwEq ▸ hW',hOpt⟩
 
 set_option maxHeartbeats 600000 in
 private theorem moving_gradient_time_derivative {rho k : ℝ} (hrho : rho ∈ Ioo 0 1)
@@ -687,112 +623,7 @@ private theorem coefficients_cap_derivative {rho : ℝ} (hρ : rho ∈ Ioo 0 1) 
         ring
     exact h₂.deriv
 
-open private radial_threshold_data from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
 
-private theorem contact_of_stationary_branch {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
-    (hk : 0 < k) (hA : 0 < anchorScaleCoefficient rho 1)
-    (hScale : 2 * anchorScaleCoefficient rho 1 * k^5 = 3 * leadingGap rho 1)
-    (hkDef : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹))
-    {s : ℝ × ℝ → ℝ × ℝ} {W : ℝ → ℝ}
-    (hs0 : s (0,k) = (k,k)) (hs : ContDiffAt ℝ 2 s (0,k))
-    (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,s p) = 0)
-    (hUnique : ∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2)
-    (hSign : ∀ᶠ p in 𝓝 (0,k), (s p).1 < (s p).2 ↔ W p.1 < p.2) :
-    let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) x.1 x.2
-    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
-    ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
-      ∀ a ∈ cappedUnitDirections, H p a = Q p → (a.1.2 = 1 ↔ p.2 ≤ W p.1) := by
-  intro H Q
-  obtain ⟨hρ,hD⟩ := radial_threshold_data hRoot
-  let F (p x : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,x)
-  let S (p x : ℝ × ℝ) := jointSeparation (capAt rho p) (p.1,x)
-  let u : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
-  let lift (v : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ := (v.1.1,v.1.2,v.2)
-  have hLift : ContDiffAt ℝ 3 lift u := by unfold lift; fun_prop
-  obtain ⟨hBaseSmooth,hBaseSep,hBasePos,_⟩ :=
-    moving_joint_profile_extension (w := k) (q := k) hρ hk.ne'
-  have hSmooth : ContDiffAt ℝ 3 (fun v : (ℝ × ℝ) × (ℝ × ℝ) => F v.1 v.2) u :=
-    (show ContDiffAt ℝ 3 (movingJointProfile rho ∘ lift) u from hBaseSmooth.comp u hLift)
-  have hSep : ContinuousAt (fun v : (ℝ × ℝ) × (ℝ × ℝ) => S v.1 v.2) u :=
-    (show ContinuousAt ((fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p)
-      (p.1,p.2.2)) ∘ lift) u from hBaseSep.continuousAt.comp_of_eq hLift.continuousAt rfl)
-  have hSepPos : 0 < S u.1 u.2 := hBasePos
-  have hR : ∀ᶠ v : (ℝ × ℝ) × (ℝ × ℝ) in 𝓝 u,
-      0 < v.2.1 ∧ v.1.1 * (v.2.1 + v.2.2) < 1 := by
-    have hc : ContinuousAt (fun v : (ℝ × ℝ) × (ℝ × ℝ) =>
-        v.1.1 * (v.2.1 + v.2.2)) u := by fun_prop
-    exact ((continuous_fst.comp continuous_snd).continuousAt.eventually (Ioi_mem_nhds hk)).and
-      (hc.eventually (Iio_mem_nhds (show u.1.1 * (u.2.1 + u.2.2) < 1 by simp [u])))
-  have hHess := moving_hessian_eventually_positive hρ hk hScale hA hD
-  obtain ⟨ε,hε,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
-    (hR.and ((hSmooth.eventually (by norm_num)).and
-      ((hSep.eventually (Ioi_mem_nhds hSepPos)).and (hHess.and hUnique))))
-  let C := Metric.ball ((k,k) : ℝ × ℝ) ε
-  let B := {x : ℝ × ℝ | x.1 ≤ x.2}
-  have hsT : Tendsto s (𝓝 (0,k)) (𝓝 (k,k)) := hs0 ▸ hs.continuousAt.tendsto
-  have hSub := moving_sublevels_localize hRoot ε hε
-  rw [← hkDef] at hSub
-  filter_upwards [Metric.ball_mem_nhds (0,k) hε, capAt_admissible (k := k) hρ,
-    hsT.eventually (Metric.ball_mem_nhds (k,k) hε), hStat, hSign, hSub] with
-    p hp hCap hsIn hsStat hSgn hpSub
-  intro ht a ha haOpt
-  let c := capAt rho p
-  let t := p.1
-  let w := p.2
-  let base := diagonalCurvature c (1-t*w)
-  let V (x : ℝ × ℝ) := base + t^2 * F p x
-  let x := scaledDepth t a.1
-  have hClose : x ∈ C := hpSub ht a ha (haOpt.trans_lt (lt_add_of_pos_right _ (pow_pos ht 5)))
-  have hxFeas : x ∈ B := scaledDepth_feasible ht ha.1
-  have hProd : c * (1-t*w) = rho := div_mul_cancel₀ _ hCap.2.ne'
-  have hProperties (y : ℝ × ℝ) (hy : y ∈ C) :
-      (0 < y.1 ∧ t * (y.1+y.2) < 1) ∧
-        ContDiffAt ℝ 2 (F p) y ∧ 0 < S p y ∧
-        (∀ d : ℝ × ℝ, d ≠ 0 → 0 < fderiv ℝ (fderiv ℝ (F p)) y d d) ∧
-        (movingGradient rho (p,y) = 0 ↔ s p = y) := by
-    have he := hBox (p,y) (by
-      rw [Metric.mem_ball, Prod.dist_eq]
-      exact max_lt (Metric.mem_ball.mp hp) (Metric.mem_ball.mp hy))
-    refine ⟨he.1,?_,he.2.2.1,he.2.2.2.1,he.2.2.2.2⟩
-    exact (he.2.1.comp y (by fun_prop : ContDiffAt ℝ 3 (fun z => (p,z)) y)).of_le (by norm_num)
-  have hStrict : StrictConvexOn ℝ C (F p) :=
-    strictConvexOn_of_pos_second (convex_ball _ _) (fun y hy => (hProperties y hy).2.1)
-      (fun y hy => (hProperties y hy).2.2.2.1)
-  have hExact (y : ℝ × ℝ) (hy : y ∈ C ∩ B) :
-      ∃ d : ℝ × ℝ, (depths (t,y),d) ∈ cappedUnitDirections ∧ H p (depths (t,y),d) = V y ∧
-      ∀ e : ℝ × ℝ, euclideanSquare e = 1 → V y ≤ H p (depths (t,y),e) := by
-    obtain ⟨hR,_,hS,_,_⟩ := hProperties y hy.1
-    have hDepth := depthTriangle_of_scaled ht hR.1 hy.2 hR.2
-    obtain ⟨hUnit,hValue,hDir⟩ := reduced_moving_exact hCap.1 ht hCap.2 hρ.2 hProd hRoot
-      hR.1 hDepth hS
-    exact ⟨_,⟨hDepth,hUnit⟩,hValue,fun e he => (hDir e he).1⟩
-  have hMin : IsMinOn (F p) (C ∩ B) x := by
-    intro y hy
-    obtain ⟨_,_,_,hBelow⟩ := hExact x ⟨hClose,hxFeas⟩
-    have hxV := hBelow a.2 ha.2
-    rw [show depths (t,x) = a.1 from scaledDepth_inverse ht.ne' a.1,haOpt] at hxV
-    obtain ⟨d,hd,hValue,_⟩ := hExact y hy
-    have hBdd : BddBelow (H p '' cappedUnitDirections) := hessian_bddBelow hRoot hCap.1 ht
-    have hLe : Q p ≤ V y := hValue ▸ csInf_le hBdd ⟨(depths (t,y),d),hd,rfl⟩
-    exact le_of_mul_le_mul_left (le_of_add_le_add_left (hxV.trans hLe)) (pow_pos ht 2)
-  have hStationary : fderiv ℝ (F p) (s p) = 0 := depthGradient_eq_zero_iff.mp hsStat
-  have hContact := cap_contact_of_has_unique_stationary Metric.isOpen_ball hStrict
-    hClose hxFeas hMin hsIn ((hProperties _ hsIn).2.1.differentiableAt (by norm_num)) hStationary
-    (fun y hy hDer => ((hProperties y hy).2.2.2.2.mp (depthGradient_eq_zero_iff.mpr hDer)).symm)
-  have hDepth : a.1.2 = 1 ↔ x.1 = x.2 := by
-    rw [← show depths (t,x) = a.1 from scaledDepth_inverse ht.ne' a.1]
-    change 1-t*x.2+t*x.1 = 1 ↔ x.1 = x.2
-    constructor
-    · intro he
-      exact mul_left_cancel₀ ht.ne' (by linarith only [he])
-    · intro he
-      rw [he]
-      ring
-  have hEq : x.1 = x.2 ↔ ¬ x.1 < x.2 :=
-    ⟨fun h => h ▸ lt_irrefl _,fun h => le_antisymm hxFeas (le_of_not_gt h)⟩
-  exact hDepth.trans (hEq.trans ((not_congr (hContact.trans hSgn)).trans not_lt))
 
 /-- The exact contact threshold has a negative slope at zero scale. -/
 theorem moving_cap_contact_slope :
@@ -906,23 +737,18 @@ theorem moving_cap_contact_slope :
       ring
     rw [hM,ha,hD₀,hAeq]
     exact contact_slope_candidate_negative hSmall hk'
-  obtain ⟨W,hW₀,hW,hSlope,s,hs₀,hs,hStat,hUnique,hSign⟩ :=
-    moving_slope_from_gradient hr hk' hA hD' hkBal.symm (moving_gradient_time_derivative hr hk' hkBal.symm)
+  obtain ⟨W,hW₀,hW,hSlope,hOpt⟩ :=
+    moving_slope_from_gradient hRoot hk' hA hD' hkBal.symm rfl
+      (moving_gradient_time_derivative hr hk' hkBal.symm)
   rw [← hFormula] at hSlope
-  have hContact := contact_of_stationary_branch hRoot hk' hA hkBal.symm rfl hs₀ hs hStat hUnique hSign
-  obtain ⟨_,_,_,hOpt⟩ := MovingCapWeakGap.ContactCurve.moving_cap_contact_curve hRoot
-  refine ⟨hMneg,W,hW₀,hW,hSlope,?_,?_⟩
-  · filter_upwards [hContact,hOpt] with p hp hOpt
-    intro ht
-    obtain ⟨x,d,hx,hVal,_,hUniqueOpt⟩ := hOpt ht
-    exact ⟨x,d,hx,hVal,hp ht (x,d) hx hVal,hUniqueOpt⟩
-  · have hSecant := (hasDerivAt_iff_tendsto_slope_left_right.mp hSlope).2
-    have hNeg := hSecant.eventually (Iio_mem_nhds hMneg)
-    filter_upwards [self_mem_nhdsWithin, hNeg] with t ht hneg
-    rw [slope_def_field, sub_zero, hW₀] at hneg
-    rcases div_neg_iff.mp hneg with h | h
-    · exact (lt_asymm (show 0 < t from ht) h.2).elim
-    · exact sub_neg.mp h.1
+  refine ⟨hMneg,W,hW₀,hW,hSlope,hOpt,?_⟩
+  have hSecant := (hasDerivAt_iff_tendsto_slope_left_right.mp hSlope).2
+  have hNeg := hSecant.eventually (Iio_mem_nhds hMneg)
+  filter_upwards [self_mem_nhdsWithin, hNeg] with t ht hneg
+  rw [slope_def_field, sub_zero, hW₀] at hneg
+  rcases div_neg_iff.mp hneg with h | h
+  · exact (lt_asymm (show 0 < t from ht) h.2).elim
+  · exact sub_neg.mp h.1
 
 end
 
