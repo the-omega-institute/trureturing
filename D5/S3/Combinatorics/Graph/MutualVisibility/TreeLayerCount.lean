@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Graph/MutualVisibility/TreeLayerCount
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/MutualVisibility/TreeLayerCount
-   mirror-E: none(waiver:no-computational-evidence)
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: The number of components of a tree visibility layer is a binomial polynomial coefficient. -/
+   digest: A binomial polynomial counts the connected components of each tree visibility layer. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.TreeLayerCoreChoices
 import Mathlib.Algebra.Polynomial.Coeff
@@ -127,7 +127,7 @@ private theorem layer_two_component_count {H : SimpleGraph V} (hH : H.Connected)
       rw [← g.support_dropLast_concat hn, List.nodup_append'] at hd
       intro v hv h
       exact hd.2.2 hv (by simp [h])
-    let f : Delete H r →g Layer H 2 :=
+    let f : (H.induce {v : V | v ≠ r}) →g Layer H 2 :=
       ⟨fun v => pairVertex hH v.val r v.property,
         fun {v w} h => pair_slide hH h v.property w.property⟩
     have hmove : (Layer H 2).Reachable (pairVertex hH z r hrz.symm) (pairVertex hH s r hsr.ne) := by
@@ -164,7 +164,7 @@ section
 /-! ## The component-count polynomial -/
 
 open Polynomial
-open scoped BigOperators Classical
+open scoped BigOperators
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
@@ -208,6 +208,8 @@ private theorem familyOutside {H : SimpleGraph V} (F : CoreFamilies H) :
   have h := (F.2 v).property.1 hx
   simpa [outsideNeighbors] using h
 
+open scoped Classical in
+omit [DecidableEq V] in
 private theorem coreFactor_sum {H : SimpleGraph V} {K : Set V} (v : K)
     [Fintype (LocalChoices H v)] :
     coreFactor H v = ∑ A : LocalChoices H v, X ^ A.val.card := by
@@ -223,7 +225,8 @@ private theorem coreFactor_sum {H : SimpleGraph V} {K : Set V} (v : K)
   apply Finset.sum_congr rfl
   intro j hj
   have haj := (Finset.mem_filter.mp hj).2
-  have hcard : (Finset.univ.filter (fun A : LocalChoices H v => A.val.card = j)).card = m.choose j := by
+  have hcard : (Finset.univ.filter (fun A : LocalChoices H v => A.val.card = j)).card =
+      m.choose j := by
     let F := Finset.univ.filter (fun A : LocalChoices H v => A.val.card = j)
     have he : F.image Subtype.val = (outsideNeighbors H v).powersetCard j := by
       ext B
@@ -243,8 +246,8 @@ private theorem coreFactor_sum {H : SimpleGraph V} {K : Set V} (v : K)
       rfl
     _ = _ := Finset.sum_congr rfl fun A hA => by rw [(Finset.mem_filter.mp hA).2]
 
-private theorem corePolynomial_sum {H : SimpleGraph V} (hH : H.IsTree)
-    :
+open scoped Classical in
+private theorem corePolynomial_sum {H : SimpleGraph V} (hH : H.IsTree) :
     corePolynomial H = ∑ F : CoreFamilies H, X ^ (familyTokens F).card := by
   classical
   unfold corePolynomial
@@ -259,9 +262,9 @@ private theorem corePolynomial_sum {H : SimpleGraph V} (hH : H.IsTree)
   have hc := card_chosenNeighbors_eq_sum hH K.property.1 K.property.2 (familyOutside ⟨K, A⟩)
   congr 1
   convert hc.symm using 1
-  exact congrArg (fun s : Finset K.val => ∑ v ∈ s, (A v).val.card)
-    (congrArg (@Finset.univ K.val) (Subsingleton.elim _ _))
-  rfl
+  · exact congrArg (fun s : Finset K.val => ∑ v ∈ s, (A v).val.card)
+      (congrArg (@Finset.univ K.val) (Subsingleton.elim _ _))
+  · rfl
 
 private def familyEquiv (H : SimpleGraph V) (k : ℕ) :
     {F : CoreFamilies H // (familyTokens F).card = k} ≃ CoreChoice H k where

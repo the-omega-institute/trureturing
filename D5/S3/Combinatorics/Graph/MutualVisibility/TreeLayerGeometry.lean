@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/MutualVisibility/TreeLayerGeometry
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/MutualVisibility/TreeLayerGeometry
-   mirror-E: none(waiver:no-computational-evidence)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Branch hull and occupied outside components in tree visibility layers. -/
@@ -53,7 +53,7 @@ private theorem delete_reachable_iff_path_avoids {H : SimpleGraph V} (hH : H.IsT
 
 variable [Fintype V]
 
-private noncomputable def occupied (H : SimpleGraph V) (S : Finset V) (v : V) :
+noncomputable def occupied (H : SimpleGraph V) (S : Finset V) (v : V) :
     Finset (Delete H v).ConnectedComponent := by
   classical
   exact (Finset.univ.filter fun w : {z : V // z ≠ v} => w.val ∈ S).image
@@ -320,7 +320,6 @@ private theorem path_edge_iff_separates_token_endpoints {H : SimpleGraph V} (hH 
   simp [Walk.edges_reverse]
 
 /-- The graph of edges on simple token-to-token paths, with isolated vertices off the hull. -/
-/-- Edges of the union of paths joining pairs of tokens. -/
 def steiner (H : SimpleGraph V) (S : Finset V) : SimpleGraph V where
   Adj v n := ∃ a ∈ S, ∃ b ∈ S, ∃ p : H.Walk a b, p.IsPath ∧ s(v, n) ∈ p.edges
   symm := ⟨by
@@ -559,8 +558,8 @@ private theorem branchHull_outsideOccupancy_eq_of_mixedMove {H : SimpleGraph V} 
       (ht.symm ▸ Finset.mem_insert_self _ _)
   simpa only [← hs, ← ht] using outsideOccupancy_eq_of_slide hxy hx hy hxR hyR c
 
-/-- The induced layer on visible configurations of cardinality `k`. -/
 omit [Fintype V] in
+/-- The induced layer on visible configurations of cardinality `k`. -/
 abbrev Layer (H : SimpleGraph V) (k : ℕ) :=
   (reconfiguration H).induce {S | S.val.card = k}
 

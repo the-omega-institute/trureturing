@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/MutualVisibility/TreeLayerCoreChoices
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/MutualVisibility/TreeLayerCoreChoices
-   mirror-E: none(waiver:no-computational-evidence)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Canonical representatives and outside-neighbor choices for tree visibility layers. -/
