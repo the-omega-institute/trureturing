@@ -52,5 +52,11 @@ internal sealed class PhysicalLatitudeExactHalfDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text("The proof uses bounded entries, fixed positive first leading minors, and a quadratic determinant lower bound."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rt-latitude-dual-strict-basin"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.strict_basin_consume_localization"),
                 H("The strict quartic exclusion and fifth-order localization force the half-witness"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Physical chart assembly and verification of the localization hypotheses are written separately."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Physical chart assembly and verification of the localization hypotheses are written separately."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-fixed-gram-wide-bernstein-interval"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.wide_latitude_interval"),
+                H("The original rational companion is feasible at 99/200 throughout a wider interval"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Three exact polarized coefficient matrices give a positive decomposition for the actual four-site witness throughout the closed interval. This is an upper feasibility bound."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-fixed-gram-low-bernstein-interval"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeExactHalf.low_latitude_interval"),
+                H("The same companion is feasible at 618/1250 on a smaller interval"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The witness uses the same fixed Gram and smaller threshold. This does not claim optimality or the entire RT frontier."))), DescribeRole.Theorem))));
 }
