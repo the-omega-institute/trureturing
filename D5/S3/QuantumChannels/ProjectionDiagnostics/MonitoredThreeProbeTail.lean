@@ -640,7 +640,7 @@ private theorem early_probe_zero {H : Type*} [NormedAddCommGroup H] [InnerProduc
   rw [← he, ho _ hn hlt]
   simp
 
-local instance finiteComplexComplete {H : Type*} [NormedAddCommGroup H]
+private local instance finiteComplexComplete {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] : CompleteSpace H :=
   FiniteDimensional.complete ℂ H
 
