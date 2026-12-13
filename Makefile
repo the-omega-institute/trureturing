@@ -118,7 +118,7 @@ override TRURETURING_REG_CONFIG_DIR := $(CURDIR)/$(TRURETURING_REG_CONFIG_DIR)
 endif
 export TRURETURING_REG_CONFIG_DIR
 REG_INTERFACE_MISE = MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$(TRURETURING_REG_CONFIG_DIR)/.." mise -C "$(TRURETURING_REG_CONFIG_DIR)"
-REG_TARGETS := test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
+REG_TARGETS := research-ledger-add test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
 $(REG_TARGETS): | install-reg-interface
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell $(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell $(REG_INTERFACE_MISE) which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
@@ -331,6 +331,15 @@ else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif
 
+define resolve_lean_producer
+  if [ -f Meta/tools-release.json ] && [ -f Meta/scoped-report-workspace/mise.toml ] && \
+     [ -z "$${STRATALINT_LEAN_PRODUCER_DLL:-}" ] && \
+     [ ! -f tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll ]; then \
+    workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+    export STRATALINT_LEAN_PRODUCER_DLL="$${workspace%/*}/managed/StrataLint.Lean.dll"; \
+  fi;
+endef
+
 ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
 lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-slot run
 endif
@@ -343,7 +352,7 @@ ifneq ($(or $(protected_report_workspace),$(report_workspace)),)
 else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
 	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
-	@$(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
+	@$(if $(strip $(STRATALINT_REPORT_FACT_SELECTION)),,set -e; $(resolve_lean_producer) )$(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
 		$(if $(protected_report_inspector),"$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector exec http:trureturing-lean-report -- /usr/bin/which trureturing-lean-report)",trureturing-lean-report) produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
@@ -379,7 +388,16 @@ endif
 build: lean
 
 emit:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
+	@set -e; \
+	  if [ -z "$${SCRIBE_DOTNET+x}" ] && [ -z "$${DOTNET_HOST_PATH+x}" ] && [ -z "$${DOTNET_ROOT:-}" ] && \
+	     sdk_host="$$(command -v dotnet)" && [ -f "$$sdk_host" ] && [ -x "$$sdk_host" ]; then \
+	    if [[ "$$sdk_host" != /* ]]; then \
+	      sdk_host="$$PWD/$$sdk_host"; \
+	    fi; \
+	    export SCRIBE_DOTNET="$$sdk_host"; \
+	  fi; \
+	  $(resolve_lean_producer) \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
@@ -423,6 +441,17 @@ scribe-release-publish scribe-release-verify-publish scribe-release-fetch: expor
 scribe-release-publish: export TARGET ?=
 scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
+
+.PHONY: research-ledger-add
+research-ledger-add: export RESEARCH_MODULE := $(value RESEARCH_MODULE)
+research-ledger-add: export RESEARCH_REPORT := $(value RESEARCH_REPORT)
+research-ledger-add:
+	@set -e; version="$$(mise --quiet config get --file Meta/research-deposit-ledger/mise.toml 'tools."http:trureturing-lean-deposit".version')"; \
+	  measurer="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-membership exec http:trureturing-frozen-refresh -- /usr/bin/which trureturing-frozen-refresh)"; \
+	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$TRURETURING_INTERFACE_INVENTORY" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer"; \
+	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit-ledger exec "http:trureturing-lean-deposit@$$version" -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit ledger-align --add "$$RESEARCH_MODULE" --candidate-lean-report "$$RESEARCH_REPORT"
 
 deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
 deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
