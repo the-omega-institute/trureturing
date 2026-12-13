@@ -21,8 +21,10 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDi
 open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
   (signature actual zeroReadout dependence)
 
-open private jointSeparation_smooth_pos from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
-open private mean_direction_unit from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open private jointSeparation_smooth_pos from
+  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+open private mean_direction_unit from
+  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 
 private noncomputable def arena : Arena where
   signature := signature
@@ -49,7 +51,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hp : Tendsto (fun t : ℝ => (t, (1 : ℝ), (1 : ℝ))) (𝓝[>] 0) (𝓝 (0, 1, 1)) :=
     hT.prodMk_nhds tendsto_const_nhds
   have hD := (hSmooth.continuousAt.tendsto.comp hp).eventually (Ioi_mem_nhds hPos)
-  have ht := self_mem_nhdsWithin (s := Ioi (0 : ℝ))
+  have ht : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
   have hSmall := hT.eventually (Iio_mem_nhds (show (0 : ℝ) < 1/2 by norm_num))
   obtain ⟨t, ht, htSmall, hPositive⟩ := (ht.and (hSmall.and hD)).exists
   have htPos : 0 < t := ht
@@ -62,8 +64,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hGapZero : f gapDirection = 0 := by simp [f, gapDirection]
   have hMeanPos : 0 < f meanDirection := by
     have hSqrt := Real.sqrt_pos.2 (show (0 : ℝ) < 2 by norm_num)
-    simp [f, meanDirection]
-    positivity
+    simpa [f, meanDirection] using hSqrt
   have hNeg (d : ℝ × ℝ) : f (-d) = -f d := by simp [f]; ring
   have hZero : f (jointDirection rho (t, 1, 1)) = 0 := by
     rcases hGap with h | h
