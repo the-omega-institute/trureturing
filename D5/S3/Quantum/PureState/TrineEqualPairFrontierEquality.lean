@@ -7,7 +7,6 @@
    digest: Complex Gram rigidity and the exact ranks along the equal-pair trine frontier. -/
 
 import D5.S3.Quantum.PureState.TrineEqualPairFrontier
-import Mathlib.Analysis.Matrix.PosDef
 
 set_option autoImplicit false
 
@@ -101,24 +100,6 @@ private theorem greatest_ranges {ω : ℂ} (hw : IsPrimitiveRoot ω 3)
       rw [score_upper p hm.1] at hscore
       exact (hanti.injOn hm hj (hscore.trans (hJ.2.mpr he).symm))
 
-private theorem odd_form {A : Gram} (hA : A.PosSemidef)
-    {d : ℝ} (h₁ : A 1 1 = ↑d) (h₂ : A 2 2 = ↑d) :
-    (star (![0, 1, -1] : Fin 3 → ℂ) ⬝ᵥ (A *ᵥ ![0, 1, -1])) =
-      ↑(2 * (d - (A 1 2).re) : ℝ) := by
-  have h₃ := hA.isHermitian.apply 1 2
-  norm_num [dotProduct, mulVec, Fin.sum_univ_succ, Pi.star_apply, h₁, h₂]
-  rw [← h₃]
-  apply Complex.ext
-  · simp
-    ring
-  · simp
-
-private theorem odd_bound {A : Gram} (hA : A.PosSemidef)
-    {d : ℝ} (h₁ : A 1 1 = ↑d) (h₂ : A 2 2 = ↑d) : (A 1 2).re ≤ d := by
-  have h := hA.dotProduct_mulVec_nonneg (![0, 1, -1] : Fin 3 → ℂ)
-  rw [odd_form hA h₁ h₂, Complex.zero_le_real] at h
-  linarith
-
 private theorem odd_entries {A : Gram} (hA : A.PosSemidef)
     {d : ℝ} (h₁ : A 1 1 = ↑d) (h₂ : A 2 2 = ↑d) (he : (A 1 2).re = d) :
     A 1 2 = ↑d ∧ A 0 1 = A 0 2 := by
@@ -128,27 +109,10 @@ private theorem odd_entries {A : Gram} (hA : A.PosSemidef)
     simpa [mulVec, dotProduct, Fin.sum_univ_succ, sub_eq_add_neg] using congrFun hn i
   exact ⟨(hc 1).symm.trans h₁, hc 0⟩
 
-private theorem even_bound {A : Gram} (hA : A.PosSemidef)
-    {a d : ℝ} (h₀ : A 0 0 = ↑a) (h₁ : A 1 1 = ↑d) (h₂ : A 2 2 = ↑d) :
-    ‖(A 0 1 + A 0 2) / 2‖ ^ 2 ≤ a * (d + (A 1 2).re) / 2 := by
-  let E : Matrix (Fin 3) (Fin 2) ℂ := !![1, 0; 0, 1 / 2; 0, 1 / 2]
-  have hdet := (Complex.nonneg_iff.mp (hA.conjTranspose_mul_mul_same E).det_nonneg).1
-  have h₁₂ := hA.isHermitian.apply 2 1
-  have h₀₁ := hA.isHermitian.apply 1 0
-  have h₀₂ := hA.isHermitian.apply 2 0
-  rw [Matrix.det_fin_two] at hdet
-  norm_num [E, Matrix.mul_apply, Fin.sum_univ_succ, conjTranspose_apply, h₀, h₁, h₂,
-    ← h₁₂, ← h₀₁, ← h₀₂, Complex.star_def, Complex.sub_re, Complex.add_re,
-    Complex.mul_re, Complex.mul_im, Complex.div_re, Complex.div_im, Complex.normSq_apply] at hdet
-  rw [Complex.sq_norm, Complex.normSq_apply]
-  norm_num [Complex.add_re, Complex.add_im, Complex.div_re, Complex.div_im,
-    Complex.normSq_apply]
-  nlinarith only [hdet]
-
 private theorem curved_entries {X M : Gram} {p q : ℝ}
     (hp : 0 ≤ p) (hp₁ : p < 1) (hX : X.PosSemidef) (hM : M.PosSemidef)
     (h₀ : X 0 0 = ↑p) (h₁ : X 1 1 = ↑q) (h₂ : X 2 2 = ↑q)
-    (hres : ∀ i j, M i j = if i = j then 8 - 8 * X i i else 2 + X i j)
+    (hres : scaledResidual X M)
     (hs : score p q = 2) :
     let b := min q (6 - 8 * q)
     X 1 2 = ↑b ∧ X 0 1 = X 0 2 ∧ X 0 1 = ↑(-Real.sqrt (p * (q + b) / 2)) := by
@@ -159,8 +123,9 @@ private theorem curved_entries {X M : Gram} {p q : ℝ}
   let B := fun r : ℝ => 2 * Real.sqrt ((1 - p) * (10 - 8 * q + r))
   change A b + B b = 2 at hs
   have hMd (i : Fin 3) (t : ℝ) (ht : X i i = ↑t) : M i i = ↑(8 - 8 * t : ℝ) := by
-    simp [hres, ht]
-  have hMo (i j : Fin 3) (hij : i ≠ j) : M i j = 2 + X i j := by simp [hres, hij]
+    simpa [ht] using hres i i
+  have hMo (i j : Fin 3) (hij : i ≠ j) : M i j = 2 + X i j := by
+    simpa [hij] using hres i j
   have hm := hMd 0 p h₀
   have hm₁ := hMd 1 q h₁
   have hm₂ := hMd 2 q h₂
@@ -296,7 +261,7 @@ theorem equal_pair_success_maximum_rigidity (ω : ℂ) (hw : IsPrimitiveRoot ω 
     dsimp only
     let X := gauge d σ S
     let M := (8 : ℂ) • gauge d σ (gramResidual (twoCopyGram ω) (threeCopyGram ω) S 1)
-    have hres : ∀ i j, M i j = if i = j then 8 - 8 * X i i else 2 + X i j :=
+    have hres : scaledResidual X M :=
       gauge_residual ω hw σ S
     have hX : X = !![↑p, ↑(-a), ↑(-a); ↑(-a), ↑q, ↑b; ↑(-a), ↑b, ↑q] := by
       rcases eq_or_lt_of_le hqmax with hq | hq
