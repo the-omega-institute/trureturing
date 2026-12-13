@@ -12,7 +12,7 @@ import D5.S3.Combinatorics.Graph.Coloring.YoshidaSeven.Catalog
 
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaSeven
 
-open SimpleGraph Set YoshidaCycleProbe YoshidaTargetRamsey ChainWitness
+open SimpleGraph Set YoshidaCycleProbe YoshidaEdgeColoring YoshidaTargetRamsey ChainWitness
 
 private def avoidMask : Nat := 31744
 
@@ -43,15 +43,6 @@ private theorem avoidMask_noMono (f : Fin 6 ↪ Fin 6) (b : Bool) :
     have h₃ : f 1 = 5 ∨ f 5 = 5 := (avoidMask_isStar _ _ (adj 3)).mp (hm 3)
     rcases h₀ with h | h <;> rcases h₃ with k | k <;>
       exact absurd (f.injective (h.trans k.symm)) (by decide)
-
-private def redGraph {n : Nat} (c : Coloring n) : SimpleGraph (Fin n) where
-  Adj a b := a ≠ b ∧ c s(a, b) = true
-  symm.symm _ _ h := ⟨h.1.symm, by rw [Sym2.eq_swap]; exact h.2⟩
-  loopless.irrefl _ h := h.1 rfl
-
-private theorem redGraph_color {n : Nat} (c : Coloring n) {b : Bool} {a d : Fin n} (hne : a ≠ d) :
-    (colorGraph (redGraph c) b).Adj a d ↔ c s(a, d) = b := by
-  cases b <;> simp [colorGraph, redGraph, hne]
 
 private theorem ero_not_forces {n : Nat} (hn : n ≤ 6) : ¬ OrdinaryForces ero n := by
   let f : Fin n ↪ Fin 6 := Fin.castLEEmb hn

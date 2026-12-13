@@ -62,14 +62,14 @@ def decodeChain {t n : Nat} [NeZero n] (width word : Nat) : ChainRow t n where
 def placed {t n : Nat} (E : Edges t) (f : Fin t → Fin n) (i : Fin 6) :
     Sym2 (Fin n) := s(f (E i).1, f (E i).2)
 
-private def active {t n : Nat} (r : ChainRow t n) (j : Fin 6) : List (Fin 6) :=
+def active {t n : Nat} (r : ChainRow t n) (j : Fin 6) : List (Fin 6) :=
   (List.finRange 6).filter fun i => i ∈ r.masks j
 
-private theorem mem_active {t n : Nat} (r : ChainRow t n) (j i : Fin 6) :
+theorem mem_active {t n : Nat} (r : ChainRow t n) (j i : Fin 6) :
     i ∈ active r j ↔ i ∈ r.masks j := by
   simp [active]
 
-private def used {t n : Nat} (E : Edges t) (r : ChainRow t n) (j : Fin 6) : List Nat :=
+def used {t n : Nat} (E : Edges t) (r : ChainRow t n) (j : Fin 6) : List Nat :=
   (active r j).map fun i => edgeIndex (placed E (r.place j) i)
 
 private def checkShape {t n : Nat} (E : Edges t) (r : ChainRow t n) : Bool :=
