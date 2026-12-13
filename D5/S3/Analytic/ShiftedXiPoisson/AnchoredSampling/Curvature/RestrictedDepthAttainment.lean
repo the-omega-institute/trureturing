@@ -97,6 +97,7 @@ theorem restricted_depth_attainment :
     let H (t : ℝ) (x : ℝ × ℝ) := readH (rho, t^5, x, gapDirection)
     ∃ z > 0, F z = P ∧ ∃ m : ℝ → ℝ,
       m 0 = z ∧ ContDiffAt ℝ 2 m 0 ∧
+      (∀ᶠ t in 𝓝 0, fderiv ℝ (boundaryProfile rho) (t, m t) (0, 1) = 0) ∧
       let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
         + 2*deriv (leadingGap rho) 1/z^3
       HasDerivAt m (-M / (2*(A+D)+12*b/z^5)) 0 ∧
@@ -168,7 +169,7 @@ theorem restricted_depth_attainment :
     simp only [div_self hrho.1.ne', sub_self, zero_div, abs_zero, zero_add,
       max_eq_right (hy 0).1.le, mul_zero, sub_zero, mul_one] at h
     simpa only [P, F, hA, hD, b, A₀, D₀, z, H, I] using (fun hn => (h hn).1)
-  obtain ⟨m, hm0, hm, _, hmDeriv, ε, hε, hMin⟩ :=
+  obtain ⟨m, hm0, hm, hmStationary, hmDeriv, ε, hε, hMin⟩ :=
     radial_stationary_branch hRoot hz hBalance
   have hmT : Tendsto m (𝓝 0) (𝓝 z) := by
     rw [← hm0]
@@ -196,7 +197,7 @@ theorem restricted_depth_attainment :
       (Iio_mem_nhds (by simpa using hθ)))
   have hM : Tendsto m (𝓝[>] 0) (𝓝 z) := hmT.mono_left nhdsWithin_le_nhds
   have hSmallTrial := (hT.mul hM).eventually (Iio_mem_nhds (show 0*z < 1/2 by norm_num))
-  refine ⟨z,hz,hzMin,m,hm0,hm,hmDeriv,?_⟩
+  refine ⟨z,hz,hzMin,m,hm0,hm,hmStationary,hmDeriv,?_⟩
   filter_upwards [hPos,hUnif (min θ ε) (lt_min hθ hε),hΘ,
     hMin.filter_mono nhdsWithin_le_nhds,hM.eventually (Ioi_mem_nhds hz),hSmallTrial]
     with t ht hUnifT htθ hMinT hmPos htSmall

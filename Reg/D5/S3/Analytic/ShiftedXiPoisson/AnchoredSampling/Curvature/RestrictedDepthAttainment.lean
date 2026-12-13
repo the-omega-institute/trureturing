@@ -34,6 +34,7 @@ private noncomputable def arena : Arena where
     let H (t : ℝ) (x : ℝ × ℝ) := readH (rho, t^5, x, gapDirection)
     ∃ z > 0, F z = P ∧ ∃ m : ℝ → ℝ,
       m 0 = z ∧ ContDiffAt ℝ 2 m 0 ∧
+      (∀ᶠ t in 𝓝 0, fderiv ℝ (boundaryProfile rho) (t, m t) (0, 1) = 0) ∧
       let M := -3*z^2*(deriv (anchorScaleCoefficient rho) 1 + deriv (radialCoefficient rho rho) 1)
         + 2*deriv (leadingGap rho) 1/z^3
       HasDerivAt m (-M / (2*(A+D)+12*b/z^5)) 0 ∧
@@ -44,7 +45,7 @@ private noncomputable def arena : Arena where
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro law
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
-  obtain ⟨z, hz, hMin, m, hm0, hm, hmDeriv, hAttains⟩ := law hRoot
+  obtain ⟨z, hz, hMin, m, hm0, hm, hmStationary, hmDeriv, hAttains⟩ := law hRoot
   obtain ⟨t, ht⟩ := hAttains.exists
   let x := depths (t, m t, m t)
   let u : ℝ × ℝ := (1/2, 1)
