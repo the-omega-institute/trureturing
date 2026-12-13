@@ -350,10 +350,8 @@ private theorem shift_unit (F : PowerSeries ℂ) (h : F.coeff 1 ≠ 0) :
 
 private theorem X_mul_shift (F : PowerSeries ℂ) (h : F.constantCoeff = 0) :
     X * shift F = F := by
-  ext n
-  cases n with
-  | zero => simpa [coeff_zero_eq_constantCoeff] using h.symm
-  | succ n => rw [coeff_succ_X_mul, shift, coeff_mk]
+  simpa only [shift, h, map_zero, add_zero] using
+    (PowerSeries.eq_X_mul_shift_add_const F).symm
 
 private noncomputable def extendedMultiplier (x : RiordanAverage.Coordinates ℓ) (j : ℕ) :
     PowerSeries ℂ :=
