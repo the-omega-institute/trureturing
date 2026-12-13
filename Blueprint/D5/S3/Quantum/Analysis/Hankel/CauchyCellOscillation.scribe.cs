@@ -24,6 +24,15 @@ internal sealed class CauchyCellOscillationDocument : IScribeDocumentDefinition
                         "including its zero value at the seam."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("cauchy-canonical-density-mass-one"),
+                DeclarationHandle.Create(Owner + ".integral_canonicalDensity_eq_one"),
+                H("The reference density has mass one"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(BookProof),
+                Blocks(Paragraph(Text("Evaluate the Fourier transform of the density at zero. " +
+                        "The same normalization enters the signed trace and the phase mean."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("cauchy-alias-density-summable"),
                 DeclarationHandle.Create(Owner + ".aliasDensity_summable"),
                 H("The sampled Cauchy weights are summable"),
