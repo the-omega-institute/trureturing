@@ -43,7 +43,7 @@ private noncomputable def arena : Arena where
       let Q := (fderiv ℝ ((fun p => fderiv ℝ S p (1, 0))) (0, z) (1, 0) -
         (fderiv ℝ ((fun p => fderiv ℝ S p (0, 1))) (0, z) (1, 0))^2 /
           (2*(A+D)+12*b/z^5))/2
-      K < 0 ∧ Q-K^2/G < Q ∧
+      fderiv ℝ S (0, z) (1, 0) = L ∧ K < 0 ∧ Q-K^2/G < Q ∧
       Tendsto (fun t => (IAnti t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
         (𝓝[>] 0) (𝓝 Q) ∧
       Tendsto (fun t => (I t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)

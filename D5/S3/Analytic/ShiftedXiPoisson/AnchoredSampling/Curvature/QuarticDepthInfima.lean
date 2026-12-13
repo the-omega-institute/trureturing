@@ -578,7 +578,7 @@ theorem quartic_depth_infima :
       let Q := (fderiv ℝ (timeDerivative S) (0, z) (1, 0) -
         (fderiv ℝ (gapDerivative S) (0, z) (1, 0))^2 /
           (2*(A+D)+12*b/z^5))/2
-      K < 0 ∧ Q-K^2/G < Q ∧
+      timeDerivative S (0, z) = L ∧ K < 0 ∧ Q-K^2/G < Q ∧
       Tendsto (fun t => (IAnti t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
         (𝓝[>] 0) (𝓝 Q) ∧
       Tendsto (fun t => (I t - diagonalCurvature rho 1 - t^2*P - t^3*L)/t^4)
@@ -714,7 +714,7 @@ theorem quartic_depth_infima :
   have hValue := transfer_local_minimum hrho hRoot hz hD₀ hmT hε hMin
     hRatios.1 hRatios.2 hFeas hApproximates
   let W (t : ℝ) := S (t, m t)
-  obtain ⟨hW, _, hW₂⟩ := reduced_value_derivatives hSmooth hm0 hm hmStat hmDeriv
+  obtain ⟨hW, hW₁, hW₂⟩ := reduced_value_derivatives hSmooth hm0 hm hmStat hmDeriv
   have hW₀ : W 0 = P := by
     dsimp only [W, S, boundaryProfile]
     rw [hm0, normalized_zero_time hrho, ← hzMin]
@@ -778,7 +778,7 @@ theorem quartic_depth_infima :
     exact mul_neg_of_neg_of_pos (by linarith only [hD₀]) (pow_pos hz 2)
   have hPosGain : 0 < K^2/G := div_pos (sq_pos_of_ne_zero hKneg.ne) hG
   refine ⟨hG, z, hz, hzMin, fun r hr hP => (hUniqueMin r hr hP).trans hzEq.symm,
-    hBalance, hKneg, sub_lt_self _ hPosGain, hAnti, ?_⟩
+    hBalance, hW₁.symm.trans hWL, hKneg, sub_lt_self _ hPosGain, hAnti, ?_⟩
   apply (hAnti.sub hRelative).congr'
   filter_upwards [] with t
   ring
