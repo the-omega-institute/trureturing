@@ -95,6 +95,9 @@ domains:
   Digit:
     stratum: S1
     definition: Raw and canonical W-digit representations and local value-preserving carry rules.
+  DirectedGraphs:
+    stratum: S3
+    definition: Structural properties of directed graphs, including tournaments, orientations of undirected graphs, and constraints on in-degrees and out-degrees.
   Divergence:
     stratum: S3
     definition: Classical and quantum relative-entropy and data-processing identities of the cone program.
@@ -140,6 +143,9 @@ domains:
   GraphInvariants:
     stratum: S3
     definition: Polynomial and simplicial invariants of finite simple graphs, such as chromatic polynomials, independence complexes and their acyclic Morse matchings, and whether these invariants distinguish graphs.
+  GraphMetrics:
+    stratum: S3
+    definition: Shortest-path distances in graphs and invariants defined from them, including vertex eccentricity, graph radius and diameter, and eccentricity-based indices.
   Hamming:
     stratum: S3
     definition: Mixed-alphabet Hamming graph partitions, coordinate-line cliques, and their maximality and direction-completeness.
@@ -245,6 +251,9 @@ domains:
   RecurrenceComposition:
     stratum: S1
     definition: Composition, iteration, and functional equations of recurrence generating series.
+  RegularSequences:
+    stratum: S1
+    definition: Digit-decimated kernels of regular sequences, their finite-dimensional spans, and linear representations of the sequences.
   RenyiDivergence:
     stratum: S3
     definition: Finite Renyi divergences of order alpha, their pinning identities against the Bhattacharyya coefficient and the classical divergence, and their monotonicity in the order.
