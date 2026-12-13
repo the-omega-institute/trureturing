@@ -6,7 +6,7 @@ internal sealed class EqualIndegreeParityDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Tournaments/EqualIndegreeParity.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/sikorakuc2026parity");
+        LibraryNoteRef.Create("D5/L/DirectedGraphs/sikorakuc2026parity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The explicit parity tournament rules out every smaller positive exponential base in Sikora and Kuc’s Question 9.2(c).",
