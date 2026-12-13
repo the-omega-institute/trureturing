@@ -100,26 +100,77 @@ theorem two_y_close_forces_alignment {n u v u' v' : ℤ}
     rw [show v'+(u-v') = u by omega, show u'+(u-v') = v by omega] at hg
     omega
 
-theorem y_gaps {n p q : ℤ} (hn : 1 ≤ n) (hp : 0 ≤ p) (hq : 0 ≤ q)
+private theorem profile_step_large {n u v : ℤ} (hn : 1 ≤ n)
+    (hu : 1 ≤ u) (hv : 1 ≤ v) (harea : n^2 < profile n u v) :
+    profile n u v + n < profile n (u+1) (v+1) := by
+  have hstep := profile_step n u v
+  by_cases hun : u < n <;> by_cases hvn : v < n <;> simp only [hun, hvn, ite_true, ite_false] at hstep
+  · rw [profile, max_eq_right (by omega : u-n ≤ 0),
+      max_eq_right (by omega : v-n ≤ 0)] at harea
+    simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), sub_zero] at harea
+    have hsum : n < u+v := by
+      by_contra! h
+      have hmul := mul_nonneg (show 0 ≤ n-(u+v) by omega)
+        (show 0 ≤ n+(u+v) by omega)
+      nlinarith only [harea, hmul, sq_nonneg (u-v)]
+    omega
+  · omega
+  · omega
+  · omega
+
+private theorem profile_shift_large {n u v w : ℤ} (hn : 1 ≤ n)
+    (hu : 1 ≤ u) (hv : 1 ≤ v) (harea : n^2 < profile n u v) (hw : 1 ≤ w) :
+    profile n u v + n < profile n (u+w) (v+w) := by
+  have hm := profile_nat_mono hn (u := u+1) (v := v+1) (by omega) (by omega) (w-1).toNat
+  rw [Int.toNat_of_nonneg (show 0 ≤ w-1 by omega),
+    show u+1+(w-1) = u+w by omega, show v+1+(w-1) = v+w by omega] at hm
+  exact lt_of_lt_of_le (profile_step_large hn hu hv harea) hm
+
+theorem two_y_small_defect_alignment {n u v u' v' : ℤ}
+    (hn : 1 ≤ n) (hu : 1 ≤ u) (hv : 1 ≤ v) (hu' : 1 ≤ u') (hv' : 1 ≤ v')
+    (hcross : u+u' = v+v')
+    (harea : n^2 < profile n u v) (harea' : n^2 < profile n u' v')
+    (h₁ : profile n u v < profile n u' v' + n)
+    (h₂ : profile n u' v' < profile n u v + n) :
+    u = v' ∧ v = u' := by
+  rw [profile_swap n u' v'] at h₁ h₂ harea'
+  rcases lt_trichotomy u v' with h | h | h
+  · have hg := profile_shift_large hn hu hv harea (w := v'-u) (by omega)
+    rw [show u+(v'-u) = v' by omega, show v+(v'-u) = u' by omega] at hg
+    omega
+  · omega
+  · have hg := profile_shift_large hn hv' hu' harea' (w := u-v') (by omega)
+    rw [show v'+(u-v') = u by omega, show u'+(u-v') = v by omega] at hg
+    omega
+
+theorem y_gaps_ge {n p q : ℤ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     (hd : p+q < n) :
-    (q*(6*n-4*p-3*q) = 0 ∨ 1 < q*(6*n-4*p-3*q)) ∧
-    (2*p*(3*n+q) = 0 ∨ 1 < 2*p*(3*n+q)) := by
+    (q*(6*n-4*p-3*q) = 0 ∨ max 2 n ≤ q*(6*n-4*p-3*q)) ∧
+    (2*p*(3*n+q) = 0 ∨ max 2 n ≤ 2*p*(3*n+q)) := by
   constructor
   · by_cases h : q = 0
     · simp [h]
     · right
-      have hpos : 2 ≤ 6*n-4*p-3*q := by omega
       calc
-        1 < 2 := by decide
-        _ ≤ 1*(6*n-4*p-3*q) := by omega
+        max 2 n ≤ 6*n-4*p-3*q := max_le (by omega) (by omega)
+        _ = 1*(6*n-4*p-3*q) := (one_mul _).symm
         _ ≤ q*(6*n-4*p-3*q) := mul_le_mul_of_nonneg_right (by omega) (by omega)
   · by_cases h : p = 0
     · simp [h]
     · right
       calc
-        1 < 2 := by decide
-        _ ≤ (2*p)*1 := by omega
-        _ ≤ (2*p)*(3*n+q) := mul_le_mul_of_nonneg_left (by omega) (by omega)
+        max 2 n ≤ 3*n+q := max_le (by omega) (by omega)
+        _ ≤ (2*p)*(3*n+q) := by
+          simpa only [one_mul] using
+            mul_le_mul_of_nonneg_right (show 1 ≤ 2*p by omega) (show 0 ≤ 3*n+q by omega)
+
+theorem y_gaps {n p q : ℤ} (_hn : 1 ≤ n) (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (hd : p+q < n) :
+    (q*(6*n-4*p-3*q) = 0 ∨ 1 < q*(6*n-4*p-3*q)) ∧
+    (2*p*(3*n+q) = 0 ∨ 1 < 2*p*(3*n+q)) := by
+  obtain ⟨h₁, h₂⟩ := y_gaps_ge hp hq hd
+  have htwo : (2 : ℤ) ≤ max 2 n := le_max_left _ _
+  exact ⟨h₁.imp_right (by omega), h₂.imp_right (by omega)⟩
 
 def outer (n a b : ℤ) : ℤ := 2 * (n + b) * (n - a) - b^2
 
@@ -131,29 +182,52 @@ private theorem outer_mono_second {n a b c : ℤ} (hbc : b ≤ c) (h : a + c ≤
   have hp : 0 ≤ (c-b) * (2*(n-a)-c-b) := mul_nonneg (by omega) (by omega)
   omega
 
-private theorem outer_first_gap {n a b c : ℤ} (hn : 2 ≤ n) (hc : 0 ≤ c) (hab : a < b) :
-    outer n b c + 2 < outer n a c := by
+private theorem outer_first_gap {n a b c : ℤ} (hn : 0 ≤ n) (hc : 0 ≤ c) (hab : a < b) :
+    outer n b c + 2*n ≤ outer n a c := by
   have he : outer n a c - outer n b c = 2 * (b-a) * (n+c) := by
     unfold outer
     ring
   have hp : 0 ≤ (b-a-1) * (n+c) := mul_nonneg (by omega) (by omega)
   nlinarith only [he, hp, hn, hc]
 
-private theorem pinwheel_min_first {n a b c : ℤ} (hn : 2 ≤ n)
+private theorem pinwheel_min_first_close {n a b c : ℤ} (hn : 1 ≤ n)
     (ha : 0 ≤ a) (hc : 0 ≤ c)
     (hab : a ≤ b) (hac : a ≤ c) (ham : a+b ≤ n)
-    (h₁ : outer n a b ≤ outer n b c + 2)
-    (h₂ : outer n a b ≤ outer n c a + 2) :
+    (h₁ : outer n a b < outer n b c + 2*n)
+    (h₂ : outer n a b < outer n c a + 2*n) :
     a = b ∧ b = c := by
   by_cases hbc : c ≤ b
   · have hmono := outer_mono_second hbc ham
     by_cases h : a < b
-    · have hgap := outer_first_gap hn hc h
+    · have hgap := outer_first_gap (n := n) (by omega) hc h
       omega
     · omega
   · have hmono := outer_mono_second hab ham
-    have hgap := outer_first_gap hn ha (show a < c by omega)
+    have hgap := outer_first_gap (n := n) (by omega) ha (show a < c by omega)
     omega
+
+theorem pinwheel_alignment_of_close_areas {n a b c : ℤ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hab : a+b ≤ n) (hbc : b+c ≤ n) (hca : c+a ≤ n)
+    (h₁₂ : outer n a b < outer n b c + 2*n)
+    (h₁₃ : outer n a b < outer n c a + 2*n)
+    (h₂₃ : outer n b c < outer n c a + 2*n)
+    (h₂₁ : outer n b c < outer n a b + 2*n)
+    (h₃₁ : outer n c a < outer n a b + 2*n)
+    (h₃₂ : outer n c a < outer n b c + 2*n) :
+    a = b ∧ b = c := by
+  by_cases hn : 1 ≤ n
+  case neg => exact ⟨by omega, by omega⟩
+  by_cases ab : a ≤ b
+  · by_cases ac : a ≤ c
+    · exact pinwheel_min_first_close hn ha hc ab ac hab h₁₂ h₁₃
+    · obtain ⟨h₁, h₂⟩ := pinwheel_min_first_close hn hc hb (by omega) (by omega) hca h₃₁ h₃₂
+      omega
+  · by_cases bc : b ≤ c
+    · obtain ⟨h₁, h₂⟩ := pinwheel_min_first_close hn hb ha bc (by omega) hbc h₂₃ h₂₁
+      omega
+    · obtain ⟨h₁, h₂⟩ := pinwheel_min_first_close hn hc hb (by omega) (by omega) hca h₃₁ h₃₂
+      omega
 
 theorem pinwheel_close_forces_symmetry {n a b c : ℤ} (hn : 2 ≤ n)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
@@ -165,16 +239,8 @@ theorem pinwheel_close_forces_symmetry {n a b c : ℤ} (hn : 2 ≤ n)
     (h₃₁ : outer n c a ≤ outer n a b + 2)
     (h₃₂ : outer n c a ≤ outer n b c + 2) :
     a = b ∧ b = c := by
-  by_cases ab : a ≤ b
-  · by_cases ac : a ≤ c
-    · exact pinwheel_min_first hn ha hc ab ac hab h₁₂ h₁₃
-    · obtain ⟨h₁, h₂⟩ := pinwheel_min_first hn hc hb (by omega) (by omega) hca h₃₁ h₃₂
-      omega
-  · by_cases bc : b ≤ c
-    · obtain ⟨h₁, h₂⟩ := pinwheel_min_first hn hb ha bc (by omega) hbc h₂₃ h₂₁
-      omega
-    · obtain ⟨h₁, h₂⟩ := pinwheel_min_first hn hc hb (by omega) (by omega) hca h₃₁ h₃₂
-      omega
+  exact pinwheel_alignment_of_close_areas ha hb hc hab hbc hca
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 theorem pinwheel_sign_transition {x y z : ℝ}
     (h : ¬ (0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z)) (hpos : 0 < x+y+z) :

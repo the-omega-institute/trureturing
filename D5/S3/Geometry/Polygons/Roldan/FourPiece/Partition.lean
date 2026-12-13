@@ -102,6 +102,46 @@ theorem Partitions.area_sum {n : ℤ} {p : IndexedPieces ι} (hn : 0 ≤ n) (hp 
   exact_mod_cast (Finset.card_biUnion (s := Finset.univ)
     (fun i _ j _ hij => hp.disjoint hij)).symm.trans (congrArg Finset.card hp.cover)
 
+/-- Sum the three pairwise area differences from the given piece. -/
+theorem Partitions.area_mean_bound {n : ℤ} {p : Pieces4}
+    (hp : Partitions n p) (i : Fin 4) :
+    |4 * area p i - 6 * n^2| ≤ 3 * defect p := by
+  have hn : 0 < n := by
+    obtain ⟨c,hc⟩ := hp.nonempty i
+    have hmem : c ∈ (hex n).cells :=
+      hp.cover ▸ Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ i,hc⟩
+    have hw := ((hex n).mem_cells c).mp hmem
+    have hlo : -n ≤ c.x := hw.1
+    have hhi : c.x + 1 ≤ n := hw.2.1
+    omega
+  let others : Finset (Fin 4) := Finset.univ.erase i
+  have hcard : others.card = 3 := by
+    simp [others, Finset.card_erase_of_mem (Finset.mem_univ i)]
+  have hsplit : (∑ j ∈ others, area p j) + area p i = 6*n^2 :=
+    (Finset.sum_erase_add Finset.univ (area p) (Finset.mem_univ i)).trans (hp.area_sum hn.le)
+  have hupper : (∑ j ∈ others, (area p i - area p j)) ≤ ∑ _ ∈ others, defect p := by
+    apply Finset.sum_le_sum
+    intro j _
+    have h := area_le_area_add_defect p i j
+    omega
+  have hlower : (∑ _ ∈ others, -defect p) ≤ ∑ j ∈ others, (area p i - area p j) := by
+    apply Finset.sum_le_sum
+    intro j _
+    have h := area_le_area_add_defect p j i
+    omega
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, hcard, nsmul_eq_mul,
+    Nat.cast_ofNat] at hupper hlower
+  rw [abs_le]
+  omega
+
+theorem Partitions.small_defect_area_bounds {n : ℤ} {p : Pieces4} (hn : 2 ≤ n)
+    (hp : Partitions n p) (hd : defect p < n) (i : Fin 4) :
+    n^2 < area p i ∧ area p i < 3 * n^2 := by
+  have h := abs_le.mp (hp.area_mean_bound i)
+  have hn₂ : 2 * n ≤ n^2 := by
+    nlinarith only [mul_nonneg (show 0 ≤ n by omega) (show 0 ≤ n - 2 by omega)]
+  omega
+
 theorem Partitions.realization_cover {n : ℤ} {p : IndexedPieces ι} (hn : 0 < n)
     (hp : Partitions n p) : (⋃ i, piece p i) = (hex n).region := by
   have hstrict : (hex n).strict.Nonempty := by
