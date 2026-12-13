@@ -78,9 +78,9 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
                         "lower bound tends to two by dominated convergence."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("cauchy-phase-field-log-distance"),
-                DeclarationHandle.Create(Owner + ".circleField_log_dist_le"),
-                H("The phase field varies logarithmically with the width"),
+                DescribeId.Create("cauchy-phase-field-density-distance"),
+                DeclarationHandle.Create(Owner + ".circleField_density_dist_le"),
+                H("The phase-averaged trace distance is bounded by twice the density distance"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(StrictDecrease),
                 Blocks(Paragraph(Text("The positive-frequency aliases tile the real line when integrated over one period. The alias and continuous terms each consume one copy of the density distance."))),
@@ -91,7 +91,7 @@ internal sealed class CauchyCellPhaseDocument : IScribeDocumentDefinition
                 H("The phase mean obeys the ordered logarithmic bound"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(StrictDecrease),
-                Blocks(Paragraph(Text("The reverse triangle inequality bounds the difference of the two phase means by the averaged trace-norm distance."))),
+                Blocks(Paragraph(Text("The reverse triangle inequality bounds the difference of the means by the averaged trace distance. Combining the field estimate with the density modulus gives the logarithmic bound."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cauchy-phase-profile-log-distance-absolute"),

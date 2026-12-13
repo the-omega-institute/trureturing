@@ -82,11 +82,11 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_tendsto_t
 
 The absolute trace gives a lower bound of two minus twice the phase mean of the alias mass clipped at one. The clipped mass is bounded by one and tends to zero at every positive phase, so the lower bound tends to two by dominated convergence.
 
-**Theorem 1.7 (The phase field varies logarithmically with the width).**
+**Theorem 1.7 (The phase-averaged trace distance is bounded by twice the density distance).**
 
-Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_log_dist_le`
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_density_dist_le`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_log_dist_le` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_density_dist_le` (`✓ std3`). ∎
 
 *Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
@@ -104,7 +104,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.profile_log_dist_
 
 *Commentary.*
 
-The reverse triangle inequality bounds the difference of the two phase means by the averaged trace-norm distance.
+The reverse triangle inequality bounds the difference of the means by the averaged trace distance. Combining the field estimate with the density modulus gives the logarithmic bound.
 
 **Theorem 1.9 (The logarithmic bound holds in either order of widths).**
 
@@ -132,7 +132,7 @@ The absolute logarithm of the width ratio tends to zero as one width tends to th
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_log_dist_le`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.circleField_density_dist_le`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.equalCellCircleField_coe`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.equalCellCircleField_integrable`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhase.equalCellOscillation_periodic`

@@ -552,8 +552,8 @@ private theorem lintegral_oscillation_sub_le {a b : ℝ} (ha : 0 < a) (hb : 0 < 
         setLIntegral_const, Real.volume_Ioc, sub_zero, two_mul, add_mul]
       ac_rfl
 
-/-- The integrated trace distance is at most twice the real-line (L^1) density distance. -/
-private theorem circleField_density_dist_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+/-- The phase-averaged trace distance is at most twice the real-line L¹ density distance. -/
+theorem circleField_density_dist_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (∫ θ, ‖equalCellCircleField b θ - equalCellCircleField a θ‖ ∂ν) ≤
       2 * ∫ t : ℝ, |density b t - density a t| := by
   let f (t : ℝ) := density b t - density a t
@@ -588,17 +588,6 @@ private theorem circleField_density_dist_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b
 
 end
 
-/-- The phase-averaged trace distance obeys the logarithmic modulus in the width. -/
-theorem circleField_log_dist_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    (∫ θ, ‖equalCellCircleField b θ - equalCellCircleField a θ‖ ∂ν) ≤
-      4 * exp (-1) * log (b / a) := by
-  calc
-    _ ≤ 2 * ∫ t : ℝ, |density b t - density a t| :=
-      circleField_density_dist_le ha (ha.trans_le hab)
-    _ ≤ 2 * (2 * exp (-1) * log (b / a)) :=
-      mul_le_mul_of_nonneg_left (density_L1_scale_bound ha hab) (by norm_num)
-    _ = _ := by ring
-
 /-- The Cauchy phase mean obeys the same logarithmic modulus. -/
 theorem profile_log_dist_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     |profile b - profile a| ≤ 4 * exp (-1) * log (b / a) := by
@@ -608,11 +597,17 @@ theorem profile_log_dist_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     (equalCellCircleField_integrable ha)).norm
   unfold profile
   rw [← integral_sub hB hA, ← Real.norm_eq_abs]
-  refine (norm_integral_le_integral_norm _).trans ?_
-  refine (integral_mono (hB.sub hA).norm hdiff ?_).trans (circleField_log_dist_le ha hab)
-  intro θ
-  simp only [Pi.sub_apply, Real.norm_eq_abs]
-  exact abs_norm_sub_norm_le (equalCellCircleField b θ) (equalCellCircleField a θ)
+  calc
+    _ ≤ ∫ θ, ‖equalCellCircleField b θ - equalCellCircleField a θ‖ ∂ν := by
+      refine (norm_integral_le_integral_norm _).trans ?_
+      refine integral_mono (hB.sub hA).norm hdiff fun θ => ?_
+      simp only [Pi.sub_apply, Real.norm_eq_abs]
+      exact abs_norm_sub_norm_le (equalCellCircleField b θ) (equalCellCircleField a θ)
+    _ ≤ 2 * ∫ t : ℝ, |density b t - density a t| :=
+      circleField_density_dist_le ha (ha.trans_le hab)
+    _ ≤ 2 * (2 * exp (-1) * log (b / a)) :=
+      mul_le_mul_of_nonneg_left (density_L1_scale_bound ha hab) (by norm_num)
+    _ = _ := by ring
 
 /-- The logarithmic bound holds for any pair of positive widths. -/
 theorem profile_log_dist_le_abs {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
