@@ -15,7 +15,7 @@ motivation_gids:
 Kowal asks whether the sure and almost-sure capture radii agree on every tree with
 $\lfloor t_G/2\rfloor = \lfloor\mathcal L_G/2\rfloor$. Here $\mathcal L_G$ is the
 largest induced-triod size and $t_G$ is the minimum eccentricity among triods of that
-size. The conclusions also ask whether the pointwise upper bound
+size. Section 6 separately asks whether the upper bound
 $\tilde\rho_1(G) \le \lfloor t_G/2\rfloor$ is tight.
 [Section 4](https://arxiv.org/html/2612.04414v3#S4) · [Section 6](https://arxiv.org/html/2612.04414v3#S6)
 
@@ -37,10 +37,12 @@ the literature search and its coverage limits.
 The nine-vertex tree with four arms of length two has $\mathcal L_G=t_G=2$.
 The fixed patrol takes the excursions D, B, A, B, C. Two independent fair bits
 select a way to go from A through B and then to D, A, A or C, respectively.
-The robber's complete observations agree on these four choices until the cop
-leaves the centre for the final sweep. A surviving robber occupies one of the three
-possible destination arms. Sweeping that arm captures the robber. The probability
-of surviving $n$ trials is at most $(3/4)^n$, uniformly over legal robber strategies.
+The robber's complete observations agree on these four choices through the return
+to the centre after the B excursion. A surviving robber occupies one of the three
+possible destination arms. Sweeping that arm captures the robber. Each trial
+returns to the original patrol index at the A tip by move sixteen, with waits
+there as needed. The probability of surviving $n$ trials is at most $(3/4)^n$
+for every legal robber strategy.
 
 Lean checks the triod parameters and the full cop trace formed by concatenating
 the trials. Every legal cop trace admits an infinite radius-zero evasion. A

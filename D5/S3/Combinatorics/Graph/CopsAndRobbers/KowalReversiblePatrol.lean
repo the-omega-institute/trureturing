@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol/Model]
+   anchors: [lake/module/D5.S3.Combinatorics.Graph.CopsAndRobbers.KowalReversiblePatrol.Model]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.claim; result=D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.result; claim=D5/S3/Combinatorics/Graph/CopsAndRobbers/KowalReversiblePatrol.claim
    digest: The sure radius is one and the almost-sure radius is zero on the four-arm tree. -/
 
@@ -388,12 +388,6 @@ private theorem capturedThrough_of_failure (σ : Strategy) (hσ : LegalStrategy 
     (hn : ω ∉ TrialSurvivalEvent σ (history σ initialCop (initialHistory r) 10) n) :
     CapturedThrough σ r n ω :=
   Or.inr (Or.inr ((collisionTrials_iff σ hσ _ (by simp [history, robberStep]) n _).mpr hn))
-
-private theorem survival_bound (σ : Strategy) (hσ : LegalStrategy σ) (r : Vertex) (n : ℕ) :
-    law {ω | ¬ CapturedThrough σ r n ω} ≤ (3 / 4 : ℝ≥0∞) ^ n :=
-  (measure_mono fun ω hω => by
-    by_contra hn
-    exact hω (capturedThrough_of_failure σ hσ r n ω hn)).trans (survival_probability σ _ n)
 
 private theorem almostSure_capture (σ : Strategy) (hσ : LegalStrategy σ) (r : Vertex) :
     ∀ᵐ ω ∂law, Captured σ r ω := by
@@ -800,16 +794,6 @@ private theorem sure_one : SureAt tree 1 := by
   have hlast := hs 8 le_rfl
   simp only [radiusOneSurvivors_empty, Finset.notMem_empty] at hlast
 
-/-- The nine-vertex witness has both triod parameters equal to two. Its legal fixed
-patrol captures at radius zero almost surely, with geometric survival bounds. -/
-private theorem witness_data :
-    tree.IsTree ∧ ExactTriodParameters 2 2 ∧ LegalPatrol ∧
-    ∀ σ, LegalStrategy σ → ∀ r,
-      (∀ᵐ ω ∂law, Captured σ r ω) ∧
-      ∀ n, law {ω | ¬ CapturedThrough σ r n ω} ≤ (3 / 4 : ℝ≥0∞) ^ n :=
-  ⟨tree_isTree, triod_parameters, legal_fixed_patrol,
-    fun σ hσ r => ⟨almostSure_capture σ hσ r, survival_bound σ hσ r⟩⟩
-
 private def copIndex (ω : ℕ → Choice) (t : ℕ) : ℕ :=
   if t < 10 then t else trialIndex (ω ((t - 10) / 16)) ((t - 10) % 16)
 
@@ -929,26 +913,12 @@ private theorem captures_of_capturedThrough (σ : Strategy) (r : Vertex)
       simp)⟩
 
 private theorem almostSure_zero : AlmostSureAt tree 0 := by
-  refine ⟨20, patrol, witness_data.2.2.1.1, ℕ → Choice, inferInstance, law, copIndex,
+  refine ⟨20, patrol, legal_fixed_patrol.1, ℕ → Choice, inferInstance, law, copIndex,
     inferInstance, copIndex_measurable, copIndex_legal, ?_⟩
   intro σ hσ r
-  filter_upwards [(witness_data.2.2.2 σ hσ r).1] with ω hω
+  filter_upwards [almostSure_capture σ hσ r] with ω hω
   obtain ⟨n, hn⟩ := hω
   exact ⟨10 + 16 * n, captures_of_capturedThrough σ r n ω hn⟩
-
-/-- The witness has equal rounded triod parameters and strict comparisons
-with both the sure radius and the almost-sure upper bound. -/
-private theorem strict_witness :
-    ∃ size ecc sure almostSure : ℕ,
-      GraphTriodParameters tree size ecc ∧ ecc / 2 = size / 2 ∧
-      IsLeast {k | SureAt tree k} sure ∧ IsLeast {k | AlmostSureAt tree k} almostSure ∧
-      almostSure < sure ∧ almostSure < ecc / 2 := by
-  refine ⟨2, 2, 1, 0, Or.inr witness_data.2.1, rfl, ⟨sure_one, ?_⟩,
-    ⟨almostSure_zero, fun _ _ => Nat.zero_le _⟩, by decide, by decide⟩
-  intro k hk
-  by_contra h
-  have hk0 : k = 0 := by omega
-  exact no_sure_zero (hk0 ▸ hk)
 
 /-- On each finite tree where the two rounded triod parameters agree, the sure
 and almost-sure minimum capture radii agree. -/
@@ -962,7 +932,15 @@ def claim : Prop :=
 /-- The four-arm tree refutes the equality asked about in Kowal's Section 4. -/
 theorem result : ¬ claim := by
   intro h
-  obtain ⟨size, ecc, sure, almostSure, hparams, hround, hsure, ha, hlt, _⟩ := strict_witness
-  exact hlt.ne (h Vertex tree size ecc sure almostSure witness_data.1 hparams hround hsure ha)
+  have hsure : IsLeast {k | SureAt tree k} 1 := by
+    refine ⟨sure_one, ?_⟩
+    intro k hk
+    by_contra h
+    have hk0 : k = 0 := by omega
+    exact no_sure_zero (hk0 ▸ hk)
+  have halmostSure : IsLeast {k | AlmostSureAt tree k} 0 :=
+    ⟨almostSure_zero, fun _ _ => Nat.zero_le _⟩
+  exact Nat.zero_ne_one (h Vertex tree 2 2 1 0 tree_isTree (Or.inr triod_parameters) rfl
+    hsure halmostSure)
 
 end KowalReversiblePatrol

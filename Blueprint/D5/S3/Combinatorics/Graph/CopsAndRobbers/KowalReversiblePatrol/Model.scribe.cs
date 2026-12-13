@@ -9,7 +9,7 @@ internal sealed class KowalReversiblePatrolModelDocument : IScribeDocumentDefini
         LibraryNoteRef.Create("D5/L/Estimation/kowal2026reversiblepatrol");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Kowal's game uses an announced patrol, a blind cop, and an observable robber policy.",
+        "On a finite connected graph, Kowal's game uses an announced patrol, a blind cop, and a robber policy based on observed play.",
         H("The reversible patrol game"),
         Blocks(
             Describe.Lean(
@@ -18,7 +18,7 @@ internal sealed class KowalReversiblePatrolModelDocument : IScribeDocumentDefini
                 H("Sure capture at a given radius"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("A single legal trace along a fixed walk must capture every legal robber policy from every starting vertex. The robber moves first. Separation is tested on placement and after both moves in each round."))),
+                Blocks(Paragraph(Text("On a finite connected graph, a single legal trace along the announced walk must capture every legal robber policy from every starting vertex. The cop starts at index zero. Each cop move stays at the current index or moves one index along the walk. At index zero, the cop can only stay or move forward. The robber moves first. Graph distance is checked on placement and after each individual move, including the intermediate state after the robber moves and before the cop moves."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("kowal-almost-sure-capture"),
@@ -34,7 +34,7 @@ internal sealed class KowalReversiblePatrolModelDocument : IScribeDocumentDefini
                 H("Largest triod size and minimum eccentricity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The size is the largest closest-leaf distance among induced triods. The eccentricity is minimized over those attaining that size. Both are zero if no triod exists."))),
+                Blocks(Paragraph(Text("On a finite connected graph, the size is the largest closest-leaf distance among induced triods. The eccentricity uses distances in the connected ambient graph and is minimized over triods attaining that size. Both are zero if no triod exists."))),
                 DescribeRole.Definition)),
         []));
 }
