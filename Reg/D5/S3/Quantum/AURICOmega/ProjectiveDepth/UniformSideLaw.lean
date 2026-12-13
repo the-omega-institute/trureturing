@@ -41,7 +41,7 @@ def source : Registration arena (type_of% @zeroResidueMass_formula) where
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@zeroResidueMass_formula) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.ProjectiveDepth.UniformSideLaw.zeroResidueMass_formula.audit
+  unitName := `D5.S3.Quantum.AURICOmega.ProjectiveDepth.UniformSideLaw.zeroResidueMass_formula.__information_unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.ProjectiveDepth.UniformSideLaw.source
   realizationSource := none
   generated := false
@@ -52,7 +52,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some observed
+  readout := some (realize signature observed.readout observed.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
