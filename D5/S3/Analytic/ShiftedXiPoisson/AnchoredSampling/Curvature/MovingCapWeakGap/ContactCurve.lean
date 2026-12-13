@@ -217,7 +217,7 @@ theorem moving_stationary_branch {rho k : ℝ} (hRoot : anchorRadialNumerator rh
     rw [hAt]
     exact leading_stationary hk hScale
 
-private theorem strictConvexOn_of_pos_second {E : Type*} [NormedAddCommGroup E]
+theorem strictConvexOn_of_pos_second {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : E → ℝ} {s : Set E}
     (hConv : Convex ℝ s) (hSmooth : ∀ x ∈ s, ContDiffAt ℝ 2 f x)
     (hPos : ∀ x ∈ s, ∀ d : E, d ≠ 0 → 0 < fderiv ℝ (fderiv ℝ f) x d d) :
@@ -353,7 +353,7 @@ theorem moving_hessian_base {rho k : ℝ} (hrho : rho ∈ Ioo 0 1)
   rw [h1,h2]
   ring
 
-private theorem moving_hessian_eventually_positive {rho k : ℝ} (hrho : rho ∈ Ioo 0 1)
+theorem moving_hessian_eventually_positive {rho k : ℝ} (hrho : rho ∈ Ioo 0 1)
     (hk : 0 < k) (hScale : 2*anchorScaleCoefficient rho 1*k^5 = 3*leadingGap rho 1)
     (hA : 0 < anchorScaleCoefficient rho 1) (hD : 0 < radialCoefficient rho rho 1) :
     ∀ᶠ p in 𝓝 (((0,k),(k,k)) : (ℝ × ℝ) × (ℝ × ℝ)),
