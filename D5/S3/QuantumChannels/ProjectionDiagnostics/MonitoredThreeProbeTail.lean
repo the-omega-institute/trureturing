@@ -231,7 +231,8 @@ private theorem readoutOne (a b c : ℂ) (s : ℝ) :
 
 private theorem tailDetermined {a b c a' b' c' : ℂ} (hc : ‖c‖ = 1) (hc' : ‖c'‖ = 1)
     (ha : ‖a‖ = ‖a'‖) (hb : ‖b‖ = ‖b'‖) (s : ℝ) (hs : 0 < s)
-    (h₁ : ‖tailReadout a b c s 1‖ ^ 2 = ‖tailReadout a' b' c' s 1‖ ^ 2) (n : ℕ) :
+    (h₁ : a ≠ 0 → b ≠ 0 →
+      ‖tailReadout a b c s 1‖ ^ 2 = ‖tailReadout a' b' c' s 1‖ ^ 2) (n : ℕ) :
     ‖tailReadout a b c s n‖ = ‖tailReadout a' b' c' s n‖ := by
   by_cases hz : a = 0 ∨ b = 0
   · have hz' : a' = 0 ∨ b' = 0 := by
@@ -252,14 +253,15 @@ private theorem tailDetermined {a b c a' b' c' : ℂ} (hc : ‖c‖ = 1) (hc' : 
   let z' := u' * v' ^ 2 * c'
   have hzn : ‖z‖ = 1 := by simp [z, hu, hv, hc]
   have hzn' : ‖z'‖ = 1 := by simp [z', hu', hv', hc']
+  have hthird := h₁ an bn
   rw [← gaugeNorm a b c u v s hu hv 1, ← gaugeNorm a' b' c' u' v' s hu' hv' 1,
-    hua, hvb, hua', hvb', ← ha, ← hb] at h₁
+    hua, hvb, hua', hvb', ← ha, ← hb] at hthird
   change ‖tailReadout (‖a‖ : ℂ) (‖b‖ : ℂ) z s 1‖ ^ 2 =
-    ‖tailReadout (‖a‖ : ℂ) (‖b‖ : ℂ) z' s 1‖ ^ 2 at h₁
+    ‖tailReadout (‖a‖ : ℂ) (‖b‖ : ℂ) z' s 1‖ ^ 2 at hthird
   simp only [readoutOne, Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_pow,
-    ← Complex.ofReal_mul] at h₁
+    ← Complex.ofReal_mul] at hthird
   have hre := phaseReadoutRe hzn hzn' (pow_pos hs 2)
-    (mul_pos (norm_pos_iff.mpr an) (pow_pos (norm_pos_iff.mpr bn) 2)) h₁
+    (mul_pos (norm_pos_iff.mpr an) (pow_pos (norm_pos_iff.mpr bn) 2)) hthird
   rw [← gaugeNorm a b c u v s hu hv n, ← gaugeNorm a' b' c' u' v' s hu' hv' n,
     hua, hvb, hua', hvb', ← ha, ← hb]
   change ‖tailReadout (‖a‖ : ℂ) (‖b‖ : ℂ) z s n‖ =
@@ -638,7 +640,8 @@ private theorem early_probe_zero {H : Type*} [NormedAddCommGroup H] [InnerProduc
   simp
 
 /-- If the first free overlaps vanish until two cyclic directions remain, three probes
-determine the full monitored first-return law. -/
+determine the full monitored first-return law. A zero in either of the first two
+potentially nonzero probabilities makes the third probe redundant. -/
 theorem three_probes_determine {E' : Type*} [NormedAddCommGroup E']
     [InnerProductSpace ℂ E'] [FiniteDimensional ℂ E']
     (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : ‖v‖ = 1)
@@ -650,7 +653,8 @@ theorem three_probes_determine {E' : Type*} [NormedAddCommGroup E']
     (hvan' : ∀ j : ℕ, 0 < j → j < m → inner ℂ v' ((V.toLinearMap ^ j) v') = 0)
     (h₀ : returnProbability U v m = returnProbability V v' m)
     (h₁ : returnProbability U v (m + 1) = returnProbability V v' (m + 1))
-    (h₂ : returnProbability U v (m + 2) = returnProbability V v' (m + 2)) :
+    (h₂ : 0 < returnProbability U v m → 0 < returnProbability U v (m + 1) →
+      returnProbability U v (m + 2) = returnProbability V v' (m + 2)) :
     ∀ n : ℕ, 0 < n → returnProbability U v n = returnProbability V v' n := by
   let _ : CompleteSpace E' := FiniteDimensional.complete ℂ E'
   let a := returnAmplitude U v m
@@ -676,8 +680,16 @@ theorem three_probes_determine {E' : Type*} [NormedAddCommGroup E']
   have hb : ‖b‖ = ‖b'‖ :=
     same_norm_sq (norm_nonneg _) (norm_nonneg _) (mul_left_cancel₀ hρ4 h₁)
   have hss : s = s' := same_norm_sq hs.le hs'.le (by rw [hs2, hs2', hb])
-  rw [hnorm 1, hnorm' 1, ← hρ, ← hss] at h₂
-  have tail := tailDetermined hc hc' ha hb s hs (mul_left_cancel₀ hρ4 h₂)
+  have hthird (an : a ≠ 0) (bn : b ≠ 0) :
+      ‖tailReadout a b c s 1‖ ^ 2 = ‖tailReadout a' b' c' s 1‖ ^ 2 := by
+    have hpos₀ : 0 < returnProbability U v m := pow_pos (norm_pos_iff.mpr an) 2
+    have hpos₁ : 0 < returnProbability U v (m + 1) := by
+      rw [hnorm 0, readoutZero]
+      exact mul_pos (pow_pos hp 4) (pow_pos (norm_pos_iff.mpr bn) 2)
+    have h := h₂ hpos₀ hpos₁
+    rw [hnorm 1, hnorm' 1, ← hρ, ← hss] at h
+    exact mul_left_cancel₀ hρ4 h
+  have tail := tailDetermined hc hc' ha hb s hs hthird
   intro n hn
   rcases lt_trichotomy n m with h | h | h
   · rw [early_probe_zero m U v hv hvan n hn h, early_probe_zero m V v' hv' hvan' n hn h]
