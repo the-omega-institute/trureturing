@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Combinatorics.Graph.BlockIncidence
+import D5.S3.Combinatorics.Graph.BlockIncidence.Construction
 import Reg.Support.DependentFamily
 
 /-! The incidence existence theorem observes the order of the graph's carrier. -/
@@ -8,7 +8,7 @@ open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Combinatorics.Graph
 
-namespace Reg.D5.S3.Combinatorics.Graph.BlockIncidence
+namespace Reg.D5.S3.Combinatorics.Graph.BlockIncidence.Construction
 
 open _root_.D5.S3.Combinatorics.Graph.BlockIncidence (exists_blockIncidence)
 
@@ -78,7 +78,7 @@ noncomputable def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (type_of% (realize signature.{u} (fun _ _ V => Nat.card V) (fun e => nomatch e)))
     Unit Unit := {
   unitName := `D5.S3.Combinatorics.Graph.BlockIncidence.exists_blockIncidence.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BlockIncidence.sourceRecord
+  realizationName := `Reg.D5.S3.Combinatorics.Graph.BlockIncidence.Construction.sourceRecord
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -94,7 +94,7 @@ noncomputable def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.BlockIncidence
+    owner := `D5.S3.Combinatorics.Graph.BlockIncidence.Construction
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -110,4 +110,4 @@ noncomputable def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     { name := `relaxedAutoImplicit, value := .bool false }]
 }
 
-end Reg.D5.S3.Combinatorics.Graph.BlockIncidence
+end Reg.D5.S3.Combinatorics.Graph.BlockIncidence.Construction
