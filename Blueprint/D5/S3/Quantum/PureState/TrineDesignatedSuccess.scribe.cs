@@ -44,14 +44,20 @@ internal sealed class TrineDesignatedSuccessDocument : IScribeDocumentDefinition
                     "to the original label, to both Grams, then swap label j with coordinate zero. " +
                     "Write X and Y for the resulting Grams. In that order put u = (7, −5, −5), " +
                     "w = (2, 5, 5), and d = (0, 1, −1), as column vectors.")),
+                Paragraph(Text("The primitivity and the two positive semidefiniteness assumptions matter. "
+                    + "For ω = 1 the three states coincide, so the all-ones success Gram has zero residual "
+                    + "and designated probability one. In the primitive-root phase coordinates, "
+                    + "dropping success positivity permits X = 3I − 2J and Y = 0, where J is the all-ones matrix. "
+                    + "Dropping residual positivity permits X = I. Both choices give designated diagonal one. "
+                    + "These examples follow by direct substitution.")),
                 Describe.Lean(DescribeId.Create("designated-success-bound"),
                     DeclarationHandle.Create(Owner + "designated_success_bound"),
                     H("Sharp bound for the success probability of a designated label"),
                     StatementSource.FromAuthor(Disp(Seq(feasible, Sp, Rightarrow, Sp,
                         probability, Le, cap))),
                     AssessedProvenance.FromRepo(),
-                    Blocks(Paragraph(Text("The quadratic form of the residual on (5, −1, −1) " +
-                        "and the two success quadratic forms on (10, 7, 7) and (0, 1, −1) " +
+                    Blocks(Paragraph(Text("The quadratic form of Y on (5, −1, −1) " +
+                        "and the quadratic forms of X on (10, 7, 7) and (0, 1, −1) " +
                         "give the gap to 14/15 as a nonnegative sum."))),
                     DescribeRole.Theorem),
                 Describe.Lean(DescribeId.Create("designated-success-equality"),

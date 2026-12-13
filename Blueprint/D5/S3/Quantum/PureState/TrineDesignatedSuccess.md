@@ -8,6 +8,8 @@ Let ω be a primitive cube root of unity and j any of the three input labels. Le
 
 Apply the same diagonal change of phase, with entries ω raised to the original label, to both Grams, then swap label j with coordinate zero. Write X and Y for the resulting Grams. In that order put u = (7, −5, −5), w = (2, 5, 5), and d = (0, 1, −1), as column vectors.
 
+The primitivity and the two positive semidefiniteness assumptions matter. For ω = 1 the three states coincide, so the all-ones success Gram has zero residual and designated probability one. In the primitive-root phase coordinates, dropping success positivity permits X = 3I − 2J and Y = 0, where J is the all-ones matrix. Dropping residual positivity permits X = I. Both choices give designated diagonal one. These examples follow by direct substitution.
+
 **Theorem 1.1 (Sharp bound for the success probability of a designated label).**
 
 $$PSD\left(S\right) \land PSD\left(R\right) \Rightarrow \operatorname{Re} S_{jj}\le\frac{14}{15}$$
@@ -18,7 +20,7 @@ $$PSD\left(S\right) \land PSD\left(R\right) \Rightarrow \operatorname{Re} S_{jj}
 
 *Commentary.*
 
-The quadratic form of the residual on (5, −1, −1) and the two success quadratic forms on (10, 7, 7) and (0, 1, −1) give the gap to 14/15 as a nonnegative sum.
+The quadratic form of Y on (5, −1, −1) and the quadratic forms of X on (10, 7, 7) and (0, 1, −1) give the gap to 14/15 as a nonnegative sum.
 
 **Theorem 1.2 (The attaining pair of Grams and its ranks).**
 
