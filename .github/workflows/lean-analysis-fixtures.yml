@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - compiler-coordinate-43980-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'compiler-coordinate-43980-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,52 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+# Compiler coordinator qualification
+  compiler-coordinate-43980-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'compiler-coordinate-43980-fixed' && github.ref == 'refs/heads/integration-ci-compiler-coordinate-43980-fixed-1ab3db8869-7e092751'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controls
+          sparse-checkout: .github/fixtures/compiler-coordinate-43980-fixed
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '1ab3db8869840fc96fe82a3744de4de4a4f2483e'
+          path: tested
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/module-plan/mise.toml
+            /Meta/module-report-plan/mise.toml
+            /.github/actions/lean-cache-shards/run.mjs
+            /.github/scripts/compiler-release-coordinator.py
+            /.github/workflows/ci-compiler-release-writer.yml
+            /Meta/tools-release.json
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - name: Exercise coordinator prepare, retry, refresh, downgrade and restoration
+        run: |
+          curl --retry 2 -fLsS -o "$RUNNER_TEMP/tools.tar.gz" https://github.com/the-omega-institute/trureturing-tools/releases/download/v0.1.1-pr.423.469.ge68b645aef28/trureturing-tools.tar.gz
+          python3 -B controls/.github/fixtures/compiler-coordinate-43980-fixed/qualify.py tested "$RUNNER_TEMP/tools.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compiler-coordinate-43980-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/accepted.json
           if-no-files-found: error
