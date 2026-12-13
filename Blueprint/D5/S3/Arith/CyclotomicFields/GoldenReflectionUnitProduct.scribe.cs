@@ -45,5 +45,11 @@ internal sealed class GoldenReflectionUnitProductDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("The vanishing condition and the nonzero marked trace characterize which low coefficients survive."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("golden-critical-hankel-shifted-block"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.shifted_hankel_det"),
                 H("The next shifted block has a second anti-diagonal determinant"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The application to the integral trace lattice, including the second marked residue, is a separate written arithmetic bridge."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The application to the integral trace lattice, including the second marked residue, is a separate written arithmetic bridge."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-derivative-valuation-box"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.derivative_minimum_iff_coefficient_box"),
+                H("The critical weighted derivative minimum is equivalent to the coefficient valuation box"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The finite index calculation isolates the unique possible equality and does not compute derivative roots."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("golden-single-newton-critical-digit"), DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/GoldenReflectionUnitProduct.normalized_critical_trace_digit"),
+                H("One Newton identity determines the normalized critical trace digit"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The lemma consumes explicit Eisenstein and prior trace divisibility; its local-field supplier remains written."))), DescribeRole.Theorem))));
 }

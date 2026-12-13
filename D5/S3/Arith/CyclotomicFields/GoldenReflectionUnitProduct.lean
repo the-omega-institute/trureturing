@@ -513,3 +513,111 @@ theorem shifted_hankel_det {K : Type*} [CommRing K] (a s : ℕ) (T : ℕ → K)
 #print axioms shifted_hankel_det
 
 end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.CriticalHankel
+
+
+open scoped BigOperators
+
+namespace D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.ReflectionCoefficientFilter
+
+def derivativeWeight (m j v : ℤ) : ℤ := (v+1)*m-j-1
+
+theorem derivative_weight_ge_iff (m s j n v : ℤ)
+    (hs : 0 ≤ s ∧ s < m) (hj : 0 ≤ j ∧ j < m) :
+    derivativeWeight m s n ≤ derivativeWeight m j v ↔
+      n + (if s < j then 1 else 0) ≤ v := by
+  unfold derivativeWeight
+  split_ifs with h
+  · constructor
+    · intro hv
+      by_contra! hn
+      have hmul := mul_le_mul_of_nonneg_right (show v+1 ≤ n+1 by omega)
+        (show 0 ≤ m by omega)
+      omega
+    · intro hv
+      have hmul := mul_le_mul_of_nonneg_right (show n+2 ≤ v+1 by omega)
+        (show 0 ≤ m by omega)
+      nlinarith only [hmul, hs.1, hj.2]
+  · constructor
+    · intro hv
+      by_contra! hn
+      have hmul := mul_le_mul_of_nonneg_right (show v+1 ≤ n by omega)
+        (show 0 ≤ m by omega)
+      nlinarith only [hv, hmul, hs.2, hj.1]
+    · intro hv
+      have hmul := mul_le_mul_of_nonneg_right (show n+1 ≤ v+1 by omega)
+        (show 0 ≤ m by omega)
+      omega
+
+theorem derivative_weight_eq_iff (m s j n v : ℤ)
+    (hs : 0 ≤ s ∧ s < m) (hj : 0 ≤ j ∧ j < m) :
+    derivativeWeight m j v = derivativeWeight m s n ↔ j=s ∧ v=n := by
+  constructor
+  · intro he
+    have h₁ := (derivative_weight_ge_iff m s j n v hs hj).mp (ge_of_eq he)
+    have h₂ := (derivative_weight_ge_iff m j s v n hj hs).mp (le_of_eq he)
+    rcases lt_trichotomy s j with h|h|h
+    · simp [h,not_lt_of_ge h.le] at h₁ h₂
+      omega
+    · subst j
+      simp only [lt_irrefl, ite_false, add_zero] at h₁ h₂
+      exact ⟨rfl,le_antisymm h₂ h₁⟩
+    · simp [h,not_lt_of_ge h.le] at h₁ h₂
+      omega
+  · rintro ⟨rfl,rfl⟩
+    rfl
+
+/-- The coefficient valuation box is equivalent to an attained minimum
+over the finite set of nonzero derivative terms. -/
+theorem derivative_minimum_iff_coefficient_box
+    (I : Finset ℤ) (m s n : ℤ) (v : ℤ → ℤ)
+    (hs : 0 ≤ s ∧ s < m) (hI : ∀ j ∈ I, 0 ≤ j ∧ j < m) :
+    ((∀ j ∈ I, derivativeWeight m s n ≤ derivativeWeight m j (v j)) ∧
+      ∃ j ∈ I, derivativeWeight m j (v j) = derivativeWeight m s n) ↔
+    s ∈ I ∧ v s = n ∧ ∀ j ∈ I, n + (if s < j then 1 else 0) ≤ v j := by
+  constructor
+  · rintro ⟨hl, j, hj, he⟩
+    obtain ⟨heq,hv⟩ := (derivative_weight_eq_iff m s j n (v j) hs (hI j hj)).mp he
+    subst j
+    exact ⟨hj,hv,fun k hk => (derivative_weight_ge_iff m s k n (v k) hs (hI k hk)).mp (hl k hk)⟩
+  · rintro ⟨hm, hv, hb⟩
+    refine ⟨fun j hj => (derivative_weight_ge_iff m s j n (v j) hs (hI j hj)).mpr (hb j hj), s, hm, ?_⟩
+    rw [hv]
+
+/-- A Newton identity with Eisenstein coefficients collapses modulo one more
+prime digit. The divisibility of previous traces comes from the trace ideal. -/
+theorem newton_next_digit
+    (p : ℤ) (n j : ℕ) (c T : ℕ → ℤ)
+    (hc : ∀ i ∈ Finset.Ioo 0 j, p ∣ c i)
+    (ht : ∀ i ∈ Finset.Ioo 0 j, p^n ∣ T (j-i))
+    (hNewton : T j+(j:ℤ)*c j = -(∑ i ∈ Finset.Ioo 0 j, c i*T (j-i))) :
+    Int.ModEq (p^(n+1)) (T j) (-(j:ℤ)*c j) := by
+  have hsum : p^(n+1) ∣ ∑ i ∈ Finset.Ioo 0 j, c i*T (j-i) := by
+    apply Finset.dvd_sum
+    intro i hi
+    rw [pow_succ, mul_comm (p^n) p]
+    exact mul_dvd_mul (hc i hi) (ht i hi)
+  rw [Int.modEq_iff_dvd]
+  have he : -(j:ℤ)*c j - T j = ∑ i ∈ Finset.Ioo 0 j, c i*T (j-i) := by linarith
+  rwa [he]
+
+/-- The actual critical digit without calculating a Newton table. -/
+theorem normalized_critical_trace_digit
+    (p : ℤ) (n j : ℕ) (c T : ℕ → ℤ) (a b : ℤ) (hp : p ≠ 0)
+    (ha : T j = p^n*a) (hb : c j = p^n*b)
+    (hc : ∀ i ∈ Finset.Ioo 0 j, p ∣ c i)
+    (ht : ∀ i ∈ Finset.Ioo 0 j, p^n ∣ T (j-i))
+    (hNewton : T j+(j:ℤ)*c j = -(∑ i ∈ Finset.Ioo 0 j, c i*T (j-i))) :
+    Int.ModEq p a (-(j:ℤ)*b) := by
+  have h := newton_next_digit p n j c T hc ht hNewton
+  rw [Int.modEq_iff_dvd, ha, hb, pow_succ] at h
+  rw [Int.modEq_iff_dvd]
+  have he : -(j:ℤ)*(p^n*b) - p^n*a = p^n*(-(j:ℤ)*b-a) := by ring
+  rw [he] at h
+  obtain ⟨q,hq⟩ := h
+  refine ⟨q, mul_left_cancel₀ (pow_ne_zero n hp) ?_⟩
+  rw [← mul_assoc]
+  exact hq
+
+#print axioms derivative_minimum_iff_coefficient_box
+#print axioms normalized_critical_trace_digit
+end D5.S3.Arith.CyclotomicFields.GoldenReflectionUnitProduct.ReflectionCoefficientFilter
