@@ -285,23 +285,24 @@ theorem eighthArc_iff_floor {x : ℝ} {b : Fin 8} :
   norm_num only [mem_Ico, arcStart, Int.cast_natCast]
   constructor <;> rintro ⟨hl,hu⟩ <;> constructor <;> linarith
 
-/-- Marginal frequency for the first clock, obtained from the same paired sample law. -/
+/-- Normalized Haar probability on the circle. -/
+def uniformCircle : ProbabilityMeasure UnitAddCircle :=
+  ⟨circleProbability, inferInstance⟩
+
+/-- First-coordinate bin frequencies follow from convergence of the first-coordinate law. -/
 theorem tendsto_firstArc {ι : Type*} {l : Filter ι}
     {μ : ι → ProbabilityMeasure (UnitAddTorus (Fin 2))}
-    (h : Tendsto μ l (𝓝 (uniformTorus (Fin 2)))) (b : Fin 8) :
+    (h : Tendsto (fun j => (μ j).map (fun z => z (0 : Fin 2))) l (𝓝 uniformCircle))
+    (b : Fin 8) :
     Tendsto (fun j => (μ j : Measure (UnitAddTorus (Fin 2))) ((fun z => z 0) ⁻¹' eighthArc b))
       l (𝓝 (1/8)) := by
-  let v := Measure.pi fun _ : Fin 2 => circleProbability
-  have hm := measurePreserving_eval (fun _ : Fin 2 => circleProbability) 0
-  have hbd : v (frontier ((fun z => z 0) ⁻¹' eighthArc b)) = 0 := by
-    apply measure_mono_null ((continuous_apply 0).frontier_preimage_subset _)
-    rw [hm.measure_preimage (isClosed_frontier.measurableSet).nullMeasurableSet,
-      haar_frontier_eighthArc]
-  have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h hbd
-  change Tendsto (fun j => (μ j : Measure (UnitAddTorus (Fin 2))) ((fun z => z 0) ⁻¹' eighthArc b))
-    l (𝓝 (v ((fun z => z 0) ⁻¹' eighthArc b))) at ht
-  rw [hm.measure_preimage (eighthArc_measurable b).nullMeasurableSet, haar_eighthArc] at ht
-  exact ht
+  have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h
+    (haar_frontier_eighthArc b)
+  change Tendsto (fun j => ((μ j).map (fun z => z (0 : Fin 2))).toMeasure (eighthArc b))
+    l (𝓝 (circleProbability (eighthArc b))) at ht
+  rw [haar_eighthArc] at ht
+  exact ht.congr (fun j => (μ j).map_apply'
+    (continuous_apply (0 : Fin 2)).measurable.aemeasurable (eighthArc_measurable b))
 
 /-- Project each real phase modulo one. -/
 def phaseProjection (x : Fin 2 → ℝ) : UnitAddTorus (Fin 2) :=
@@ -343,7 +344,13 @@ theorem tendsto_floor_label_laws {ι : Type*} {l : Filter ι}
   · by_cases hbc : b = c
     · subst c
       simp only [and_self]
-      refine (tendsto_firstArc hμ b).congr fun j => ?_
+      have hmarg := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous
+        μ (uniformTorus (Fin 2)) hμ (continuous_apply (0 : Fin 2))
+      have hHaar : (uniformTorus (Fin 2)).map (fun z => z (0 : Fin 2)) = uniformCircle := by
+        apply Subtype.ext
+        exact (measurePreserving_eval (fun _ : Fin 2 => circleProbability) 0).map_eq
+      rw [hHaar] at hmarg
+      refine (tendsto_firstArc hmarg b).congr fun j => ?_
       have hpre : phaseProjection ⁻¹' ((fun z => z 0) ⁻¹' eighthArc b) =
           {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ)} := by
         ext x

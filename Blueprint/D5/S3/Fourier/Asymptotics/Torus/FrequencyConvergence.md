@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Fourier/Asymptotics/Torus/FrequencyConvergence.tendsto_fi
 
 *Commentary.*
 
-Under weak convergence to uniform Haar, the first coordinate has limiting bin mass 1/8 in each of the eight half-open arcs.
+If the first-coordinate probability laws converge weakly to circle Haar, the first coordinate has limiting bin mass 1/8 in each half-open arc.
 
 **Theorem 1.5 (Limits for floor labels on real phase samples).**
 

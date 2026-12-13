@@ -41,7 +41,7 @@ internal sealed class TorusFrequencyConvergenceDocument : IScribeDocumentDefinit
                 DeclarationHandle.Create(Owner + ".tendsto_firstArc"),
                 H("First-clock marginal frequencies"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "Under weak convergence to uniform Haar, the first coordinate has limiting bin mass 1/8 in each of the eight half-open arcs."))),
+                    "If the first-coordinate probability laws converge weakly to circle Haar, the first coordinate has limiting bin mass 1/8 in each half-open arc."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("torus-floor-label-laws"),
                 DeclarationHandle.Create(Owner + ".tendsto_floor_label_laws"),
