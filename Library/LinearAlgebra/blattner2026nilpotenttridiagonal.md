@@ -17,3 +17,7 @@ triage: anchor
 Section 5 defines the ordered sign word, its integer matching polynomial and the relation between its degree and the algebraic multiplicity of zero. [arXiv v1, p. 11](https://arxiv.org/pdf/2611.28952v1#page=11)
 
 Conjecture 5.3 concerns each path with $m=2^K-1$ vertices and $K\ge4$. It specifies the quadratic count $3\cdot2^{K-1}$, excludes cubic degree and consequently excludes algebraic multiplicity $m-6$ at zero. Remark 5.4 treats two of the eight possible residues for degree at most three. [arXiv v1, p. 13](https://arxiv.org/pdf/2611.28952v1#page=13)
+
+## Verified locator
+
+[DOI](https://doi.org/10.48550/arXiv.2611.28952) · [arXiv v1 PDF](https://arxiv.org/pdf/2611.28952v1)

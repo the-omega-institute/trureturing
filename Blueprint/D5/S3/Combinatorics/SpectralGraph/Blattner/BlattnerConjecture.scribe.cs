@@ -13,7 +13,7 @@ internal sealed class BlattnerConjectureDocument : IScribeDocumentDefinition
                 H("The count, the cubic exclusion and zero multiplicity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create(
-                    "D5/L/GraphInvariants/blattner2026nilpotenttridiagonal")),
+                    "D5/L/LinearAlgebra/blattner2026nilpotenttridiagonal")),
                 Blocks(
                     Paragraph(Text("For each natural K at least four, put m = 2^K - 1. Count ordered sign words of length m - 1. The integer matching polynomial starts at 1 on zero and one vertices and adds the last edge weight times X times the two-vertex deletion at each step.")),
                     Paragraph(Text("Exactly 3 times 2^(K - 1) words have degree two, and every word avoids degree three. Edge signs 1 and -1 correspond to matrix entries 1 and i. The matrix has zero diagonal and opposite off-diagonals. Its zero eigenvalue has algebraic multiplicity m minus twice the degree of the matching polynomial. Therefore multiplicity m - 6 is excluded.")),
