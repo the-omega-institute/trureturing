@@ -52,17 +52,14 @@ private theorem sumNodes_exteriorWeight {d : ℕ} {P : ℝ[X]} (hP : P.degree �
   simpa [sumNodes, exteriorWeight, Lagrange.interpolate_apply, eval_finsetSum,
     Nat.range_succ_eq_Iic, s] using heq.symm
 
-private theorem exterior_bound {d : ℕ} {P : ℝ[X]} {z : ℝ} (hz : 1 < z)
+private theorem exterior_eq_iff {d : ℕ} {P : ℝ[X]} {z : ℝ} (hz : 1 < z)
     (hP : P.degree ≤ d) (hb : ∀ x ∈ Set.Icc (-1) 1, |P.eval x| ≤ 1) :
-    P.eval z ≤ (T ℝ d).eval z ∧ (P.eval z = (T ℝ d).eval z ↔ P = T ℝ d) := by
+    P.eval z = (T ℝ d).eval z ↔ P = T ℝ d := by
   have hc : ∀ i ≤ d, 0 < (-1) ^ i * exteriorWeight d z i :=
     fun _ hi => exteriorWeight_sign hi hz
   have ht : (T ℝ d).degree ≤ d := by simp
-  constructor
-  · simpa only [sumNodes_exteriorWeight hP, sumNodes_exteriorWeight ht] using
-      sumNodes_le_sumNodes_T (fun i hi => (hc i hi).le) hb
-  · simpa only [sumNodes_exteriorWeight hP, sumNodes_exteriorWeight ht] using
-      sumNodes_eq_sumNodes_T_iff hc hP hb
+  simpa only [sumNodes_exteriorWeight hP, sumNodes_exteriorWeight ht] using
+    sumNodes_eq_sumNodes_T_iff hc hP hb
 
 private theorem chebyshevLeadingUnit (i : ℕ) :
     IsUnit ((chebyshevTSequence ℝ) i).leadingCoeff := by
@@ -389,7 +386,8 @@ private theorem chebyshev_abs_le_one (d : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1
 private theorem chebyshev_eval_inv_pos (d : ℕ) {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
     0 < (T ℝ (d : ℤ)).eval a⁻¹ := by
   have hz : 1 < a⁻¹ := (one_lt_inv₀ ha).2 ha'
-  have e := (exterior_bound (d := d) (P := 1) hz (by simp) (by simp)).1
+  have e := eval_iterate_derivative_le_of_forall_abs_le_one
+    (n := d) (P := 1) (k := 0) hz.le (by simp) (by simp)
   exact zero_lt_one.trans_le (by simpa using e)
 
 private theorem dilated_at_one (d : ℕ) (a : ℝ) :
@@ -501,7 +499,7 @@ private theorem eq_optimal_of_guarantee (N : ℕ) {h : ℝ} (hh : 0 < h) (hh' : 
   have hPext : P.eval a⁻¹ = D := by
     rw [hPeval, mul_inv_cancel₀ ha.ne', lotteryPolynomial_eval_one, hw.2, mul_one]
   have hPT : P = T ℝ (d : ℤ) :=
-    (exterior_bound ((one_lt_inv₀ ha).2 ha') hP hPb).2.mp hPext
+    (exterior_eq_iff ((one_lt_inv₀ ha).2 ha') hP hPb).mp hPext
   apply lotteryPolynomial_injective N
   rw [optimalPolynomial N ha ha']
   apply Polynomial.funext
