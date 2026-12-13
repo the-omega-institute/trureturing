@@ -26,8 +26,7 @@ internal sealed class WeightedAntimagicDocument : IScribeDocumentDefinition
                     + "bijection from the twelve unordered cube edges to the integers 1 through 12. "
                     + "The weight at a vertex plus the sum of the labels of its incident edges is "
                     + "pairwise distinct across the vertices. This is the cube specialization of "
-                    + "Deng–Yu Conjecture 1.3 in arXiv v1, page 3, "
-                    + "as posed in [issue #43913](https://github.com/the-omega-institute/trureturing/issues/43913).")),
+                    + "Deng–Yu Conjecture 1.3 in arXiv v1, page 3.")),
                 Paragraph(Text(
                     "The three bits of each vertex index identify it with a vertex of the Boolean "
                     + "hypercube. The indexed edge table maps bijectively to the unordered one-bit "
