@@ -76,8 +76,7 @@ theorem survival_of_vanishing_overlaps (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : �
         rw [← e0]
         exact (inner_eq_zero_symm).mp (eorth 0 j (by omega) (by omega))
       rw [Tapply, inner_sub_right, inner_smul_right, ho, mul_zero, sub_zero]
-      rw [← Nat.sub_add_cancel (show 1 ≤ j by omega), es, U.inner_map_map]
-      exact (Submodule.mem_orthogonal F w).mp hwL.1 _ (eF (by omega))
+      exact shift_inner_eq_zero U v m hwL hj hz
   have hline : (ℂ ∙ w) = L :=
     Submodule.eq_of_le_of_finrank_le ((Submodule.span_singleton_le_iff_mem w L).2 hwL)
       (by rw [hLd, finrank_span_singleton hwnz])
