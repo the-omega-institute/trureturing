@@ -60,11 +60,11 @@ theorem hex_sectors_full_iff (n : ℤ) (v : Vertex) :
   · intro h
     have h0 : (0 : Fin 6) ∈ sectors (hex n).cells (x,y) := by simp [h]
     have h3 : (3 : Fin 6) ∈ sectors (hex n).cells (x,y) := by simp [h]
-    simp [sectorCell, hex, Bounds.whole, Cell.bit] at h0 h3
+    simp [sectorCell, Lattice.incidentCell, hex, Bounds.whole, Cell.bit] at h0 h3
     omega
   · intro h
     ext i
-    fin_cases i <;> simp [sectorCell, hex, Bounds.whole, Cell.bit] <;> omega
+    fin_cases i <;> simp [sectorCell, Lattice.incidentCell, hex, Bounds.whole, Cell.bit] <;> omega
 
 theorem Partitions.sectors_union {n : ℤ} {p : Pieces4} (hp : Partitions n p) (v : Vertex) :
     Finset.univ.biUnion (fun i => sectors (p i) v) = sectors (hex n).cells v := by

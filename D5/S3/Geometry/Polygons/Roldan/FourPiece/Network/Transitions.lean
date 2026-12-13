@@ -174,7 +174,7 @@ theorem rayMidpoint_mem_iff (v : Vertex) (a : Fin 6) (c : Cell) :
   rcases v with ⟨x,y⟩
   rcases c with ⟨u,w,b⟩
   fin_cases a <;> cases b <;>
-    simp [ray, sectorCell, Cell.bit, Cell.mk.injEq, Fin.reduceSub] <;> omega
+    simp [ray, sectorCell, Lattice.incidentCell, Cell.bit, Cell.mk.injEq, Fin.reduceSub] <;> omega
 
 /-- A transition occurs precisely when the midpoint of that elementary ray
 is in the actual interface of two distinct pieces. -/

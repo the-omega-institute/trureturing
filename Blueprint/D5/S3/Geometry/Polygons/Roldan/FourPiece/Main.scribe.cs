@@ -33,9 +33,22 @@ internal sealed class RoldanFourPieceDocument : IScribeDocumentDefinition
                     + "partition would contain two congruent unit triangles. For odd n ≥ 3, defect one "
                     + "forces two pieces at each of the neighboring areas (3n² − 1)/2 and (3n² + 1)/2.")),
                 Paragraph(Text(
-                    "The full-chord case uses the chord-cap area x² − n² and the residues of 2x² modulo five. "
-                    + "For a central chord with transverse cuts on both sides, near equality of area would force "
-                    + "congruent parallelograms. Without a full chord, total turn and incidence counts force "
+                    "For odd n ≥ 3, assume defect one and a full interior lattice chord, each point of which "
+                    + "belongs to two distinct pieces. By lattice symmetry the chord lies on y = k with 0 ≤ k < n. "
+                    + "The pieces on each side cover that side. A single upper piece would be a cap of area x² − n² "
+                    + "with x = 2n − k, excluded by the residues of 2x² modulo five. A single lower piece would "
+                    + "have area at least 3n², above either allowed area. Thus each side contains two pieces. "
+                    + "The upper pair needs total area at least 3n² − 1, and the cap area forces k = 0.")),
+                Paragraph(Text(
+                    "The two nonempty, cell-disjoint convex pieces covering the closed upper half are the regions "
+                    + "on either side of a lattice line. A parallel cut gives another forbidden upper cap. "
+                    + "After reflection if needed, a transverse cut lies on x = t with −n < t < n. "
+                    + "For t ≤ 0 the lower-x piece is a parallelogram of area 2n(n + t), but defect one excludes "
+                    + "areas divisible by n. For t > 0 the upper-x piece is a triangle of area (n − t)² ≤ n², "
+                    + "but defect one requires each piece to have area greater than n². The chord contradiction "
+                    + "uses the partition and area premises alone.")),
+                Paragraph(Text(
+                    "Without a full chord, total turn and incidence counts force "
                     + "either two interior junctions joined by one edge or three interior junctions joined in a triangle. "
                     + "The actual cells yield the two-Y or Y-and-T regions in the first case and a pinwheel in the second. "
                     + "The area and congruence constraints exclude defect one in each form.")),
@@ -48,9 +61,20 @@ internal sealed class RoldanFourPieceDocument : IScribeDocumentDefinition
 
     private static Formula DefectFormula()
     {
+        var n = F.Id("n");
+        var p = F.Id("p");
         var i = F.Id("i");
         var area = new Formula.Subscript(F.Id("a"), i);
+        var labels = Seq(Operatorname, Grp(F.Id("Fin")), Open, D(4), Close);
+        var pieceType = new Formula.Superscript(
+            Seq(Open, Operatorname, Grp(F.Id("Finset")), Open, Mathrm, Grp(F.Id("Cell")), Close, Close),
+            labels);
         return Seq(
+            Forall, Sp, n, Sp, InMacro, Sp, Mathbb, Grp(F.Id("Z")), Comma, Quad,
+            p, Sp, InMacro, Sp, pieceType, Comma, Quad,
+            Open, D(0), Sp, Lt, Sp, n, Sp, Land, Sp,
+            Operatorname, Grp(F.Id("Partitions")), Open, n, Comma, Sp, p, Close, Sp, Land, Sp,
+            Operatorname, Grp(F.Id("Noncongruent")), Open, p, Close, Close, Sp, Longrightarrow, Sp,
             new Formula.Subscript(Seq(Operatorname, Grp(F.Id("max"))), i), area,
             Sp, Minus, Sp, new Formula.Subscript(Seq(Operatorname, Grp(F.Id("min"))), i), area,
             Sp, Neq, Sp, D(1));

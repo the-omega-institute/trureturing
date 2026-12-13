@@ -29,8 +29,7 @@ def ray (i : Fin 6) : Vertex :=
   ![(1,0), (0,1), (-1,1), (-1,0), (0,-1), (1,-1)] i
 
 def sectorCell (v : Vertex) (i : Fin 6) : Cell :=
-  ![⟨v.1,v.2,false⟩, ⟨v.1-1,v.2,true⟩, ⟨v.1-1,v.2,false⟩,
-    ⟨v.1-1,v.2-1,true⟩, ⟨v.1,v.2-1,false⟩, ⟨v.1,v.2-1,true⟩] i
+  Lattice.incidentCell v.1 v.2 i
 
 def sectors (s : Finset Cell) (v : Vertex) : Finset (Fin 6) :=
   Finset.univ.filter fun i => sectorCell v i ∈ s
@@ -54,12 +53,12 @@ theorem vertices_sectorCell (v : Vertex) (i : Fin 6) :
     cellVertices (sectorCell v i) = {v, v + ray i, v + ray (i+1)} := by
   rcases v with ⟨x,y⟩
   fin_cases i <;> ext ⟨a,b⟩ <;>
-    simp [ray, sectorCell, cellVertices, Prod.ext_iff, Fin.reduceAdd] <;> omega
+    simp [ray, sectorCell, Lattice.incidentCell, cellVertices, Prod.ext_iff, Fin.reduceAdd] <;> omega
 
 theorem sectorCell_injective (v : Vertex) : Function.Injective (sectorCell v) := by
   intro i j h
   fin_cases i <;> fin_cases j <;>
-    simp [sectorCell, Cell.mk.injEq] at h ⊢ <;> omega
+    simp [sectorCell, Lattice.incidentCell, Cell.mk.injEq] at h ⊢ <;> omega
 
 theorem vertex_mem_region_iff_sector (v : Vertex) (c : Cell) :
     v.point ∈ c.region ↔ ∃ i, c = sectorCell v i := by
@@ -70,14 +69,14 @@ theorem vertex_mem_region_iff_sector (v : Vertex) (c : Cell) :
     cases upper
     · simp [cellVertices, Prod.ext_iff]
       rintro (⟨hx,hy⟩ | ⟨hx,hy⟩ | ⟨hx,hy⟩)
-      · exact ⟨0, by simp [sectorCell, hx, hy]⟩
-      · exact ⟨2, by simp [sectorCell, Cell.mk.injEq]; omega⟩
-      · exact ⟨4, by simp [sectorCell, Cell.mk.injEq]; omega⟩
+      · exact ⟨0, by simp [sectorCell, Lattice.incidentCell, hx, hy]⟩
+      · exact ⟨2, by simp [sectorCell, Lattice.incidentCell, Cell.mk.injEq]; omega⟩
+      · exact ⟨4, by simp [sectorCell, Lattice.incidentCell, Cell.mk.injEq]; omega⟩
     · simp [cellVertices, Prod.ext_iff]
       rintro (⟨hx,hy⟩ | ⟨hx,hy⟩ | ⟨hx,hy⟩)
-      · exact ⟨1, by simp [sectorCell, Cell.mk.injEq]; omega⟩
-      · exact ⟨5, by simp [sectorCell, Cell.mk.injEq]; omega⟩
-      · exact ⟨3, by simp [sectorCell, Cell.mk.injEq]; omega⟩
+      · exact ⟨1, by simp [sectorCell, Lattice.incidentCell, Cell.mk.injEq]; omega⟩
+      · exact ⟨5, by simp [sectorCell, Lattice.incidentCell, Cell.mk.injEq]; omega⟩
+      · exact ⟨3, by simp [sectorCell, Lattice.incidentCell, Cell.mk.injEq]; omega⟩
   · rintro ⟨i,rfl⟩
     simp [vertices_sectorCell]
 
@@ -96,7 +95,7 @@ private theorem center_as_average (v : Vertex) (i : Fin 6) :
       (1/3 : ℝ) • (v + ray (i+1)).point := by
   rcases v with ⟨x,y⟩
   fin_cases i <;> apply Prod.ext <;>
-    norm_num [sectorCell, Cell.center, Cell.bit, Vertex.point, latticePoint,
+    norm_num [sectorCell, Lattice.incidentCell, Cell.center, Cell.bit, Vertex.point, latticePoint,
       ray, Fin.reduceAdd] <;> ring
 
 private theorem center_as_ray_combo (v : Vertex) (i : Fin 6) :
@@ -106,7 +105,7 @@ private theorem center_as_ray_combo (v : Vertex) (i : Fin 6) :
       (1/3 : ℝ) • (v + ray i).point + (2/3 : ℝ) • (v + ray (i+2)).point := by
   rcases v with ⟨x,y⟩
   fin_cases i <;> constructor <;> apply Prod.ext <;>
-    norm_num [sectorCell, Cell.center, Cell.bit, Vertex.point, latticePoint,
+    norm_num [sectorCell, Lattice.incidentCell, Cell.center, Cell.bit, Vertex.point, latticePoint,
       ray, Fin.reduceAdd] <;> ring
 
 def occupiedRay (S : Finset (Fin 6)) (i : Fin 6) : Prop :=
