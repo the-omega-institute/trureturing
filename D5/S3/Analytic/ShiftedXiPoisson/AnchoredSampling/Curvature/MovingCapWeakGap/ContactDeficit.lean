@@ -24,6 +24,76 @@ open JointDirectionReduction ContactProfile ContactCurve ContactSlope
 noncomputable section
 
 set_option maxHeartbeats 1000000 in
+/-- Every actual minimizing Hessian pair gives an attained minimum of the local reduced profile. -/
+theorem moving_reduced_minimizer {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
+    let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    let F (p x : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,x)
+    ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
+      ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+        ∀ y ∈ cappedUnitDirections, H p y = Q p →
+          let z := scaledDepth p.1 y.1
+          let B := Metric.ball (k,k) δ ∩ {x : ℝ × ℝ | x.1 ≤ x.2}
+          z ∈ B ∧ Q p = diagonalCurvature (capAt rho p) (1-p.1*p.2) + p.1^2*F p z ∧
+            IsMinOn (F p) B z := by
+  intro H Q F
+  obtain ⟨hρ,_,_,_,hk,_⟩ := moving_stationary_branch hRoot hkDef
+  let o : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
+  let sep (v : (ℝ × ℝ) × (ℝ × ℝ)) := jointSeparation (capAt rho v.1) (v.1.1,v.2)
+  obtain ⟨_,hSepC,hSepPos,_⟩ := moving_joint_profile_extension (w := k) (q := k) hρ hk.ne'
+  let lift (v : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ := (v.1.1,v.1.2,v.2)
+  have hLift : ContinuousAt lift o := by unfold lift; fun_prop
+  have hSep : ContinuousAt sep o :=
+    (show ContinuousAt ((fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p)
+      (p.1,p.2.2)) ∘ lift) o from hSepC.continuousAt.comp_of_eq hLift rfl)
+  have hR : ∀ᶠ v : (ℝ × ℝ) × (ℝ × ℝ) in 𝓝 o,
+      0 < v.2.1 ∧ v.1.1*(v.2.1+v.2.2) < 1 := by
+    have h : ContinuousAt (fun v : (ℝ × ℝ) × (ℝ × ℝ) => v.1.1*(v.2.1+v.2.2)) o := by
+      fun_prop
+    exact ((continuous_fst.comp continuous_snd).continuousAt.eventually (Ioi_mem_nhds hk)).and
+      (h.eventually (Iio_mem_nhds (show o.1.1*(o.2.1+o.2.2)<1 by simp [o])))
+  obtain ⟨δ₀,hδ₀,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
+    (hR.and (hSep.eventually (Ioi_mem_nhds (show 0 < sep o from hSepPos))))
+  refine ⟨δ₀,hδ₀,?_⟩
+  intro δ hδ
+  have hSub := moving_sublevels_localize hRoot δ hδ.1
+  rw [← hkDef] at hSub
+  filter_upwards [Metric.ball_mem_nhds (0,k) hδ₀,capAt_admissible (k := k) hρ,hSub] with
+    p hp hCap hLoc
+  intro ht y hy hValue
+  let z := scaledDepth p.1 y.1
+  let c := capAt rho p
+  let B := Metric.ball (k,k) δ ∩ {x : ℝ × ℝ | x.1 ≤ x.2}
+  let V (x : ℝ × ℝ) := diagonalCurvature c (1-p.1*p.2) + p.1^2*F p x
+  have hz : z ∈ B := ⟨hLoc ht y hy (by
+    change H p y < Q p + p.1^5
+    rw [hValue]
+    exact lt_add_of_pos_right _ (pow_pos ht 5)), scaledDepth_feasible ht hy.1⟩
+  have hProd : c*(1-p.1*p.2) = rho := div_mul_cancel₀ _ hCap.2.ne'
+  have hReduced (x : ℝ × ℝ) (hx : x ∈ B) :=
+    let h := hBox (p,x) (by
+      rw [Metric.mem_ball,Prod.dist_eq]
+      exact max_lt (Metric.mem_ball.mp hp) ((Metric.mem_ball.mp hx.1).trans_le hδ.2))
+    let hDepth := depthTriangle_of_scaled ht h.1.1 hx.2 h.1.2
+    And.intro hDepth (reduced_moving_exact hCap.1 ht hCap.2 hρ.2 hProd hRoot h.1.1 hDepth h.2)
+  have hBdd : BddBelow (H p '' cappedUnitDirections) := hessian_bddBelow hRoot hCap.1 ht
+  have hQle (x : ℝ × ℝ) (hx : x ∈ B) : Q p ≤ V x := by
+    obtain ⟨hDepth,hUnit,hCost,_⟩ := hReduced x hx
+    let d := movingJointDirection rho c p.2 (p.1,x)
+    have hPoint : (depths (p.1,x),d) ∈ cappedUnitDirections := ⟨hDepth,hUnit⟩
+    exact (csInf_le hBdd ⟨(depths (p.1,x),d),hPoint,rfl⟩).trans hCost.le
+  have hZle : V z ≤ Q p := by
+    rw [← hValue]
+    change V z ≤ lineHessian (normalizeCost 1 0 (p.1^5) c) y.1 y.2
+    rw [← scaledDepth_inverse ht.ne' y.1]
+    exact ((hReduced z hz).2.2.2 y.2 hy.2).1
+  refine ⟨hz,le_antisymm (hQle z hz) hZle,?_⟩
+  intro x hx
+  exact le_of_mul_le_mul_left (le_of_add_le_add_left (hZle.trans (hQle x hx))) (pow_pos ht 2)
+
+set_option maxHeartbeats 1000000 in
 private theorem interior_optimizer_depth {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     {s : ℝ × ℝ → ℝ × ℝ}
@@ -34,74 +104,33 @@ private theorem interior_optimizer_depth {rho k : ℝ} (hRoot : anchorRadialNume
     ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
       ∀ y ∈ cappedUnitDirections, H p y = Q p → y.1.2 < 1 → y.1 = depths (p.1,s p) := by
   intro H Q
-  obtain ⟨hρ,_,_,_,hk,_⟩ := moving_stationary_branch hRoot hkDef
-  let u : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
-  let sep (v : (ℝ × ℝ) × (ℝ × ℝ)) := jointSeparation (capAt rho v.1) (v.1.1,v.2)
-  obtain ⟨_,hSepC,hSepPos,_⟩ := moving_joint_profile_extension (w := k) (q := k) hρ hk.ne'
-  let lift (v : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ := (v.1.1,v.1.2,v.2)
-  have hLift : ContinuousAt lift u := by unfold lift; fun_prop
-  have hSep : ContinuousAt sep u :=
-    (show ContinuousAt ((fun p : ℝ × ℝ × ℝ × ℝ => jointSeparation (movingCap rho p)
-      (p.1,p.2.2)) ∘ lift) u from hSepC.continuousAt.comp_of_eq hLift rfl)
-  have hR : ∀ᶠ v : (ℝ × ℝ) × (ℝ × ℝ) in 𝓝 u,
-      0 < v.2.1 ∧ v.1.1 * (v.2.1 + v.2.2) < 1 := by
-    have h : ContinuousAt (fun v : (ℝ × ℝ) × (ℝ × ℝ) => v.1.1*(v.2.1+v.2.2)) u := by
-      fun_prop
-    exact ((continuous_fst.comp continuous_snd).continuousAt.eventually (Ioi_mem_nhds hk)).and
-      (h.eventually (Iio_mem_nhds (show u.1.1*(u.2.1+u.2.2)<1 by simp [u])))
-  obtain ⟨δ,hδ,hBall⟩ := Metric.eventually_nhds_iff_ball.mp
-    (hR.and ((hSep.eventually (Ioi_mem_nhds (show 0 < sep u from hSepPos))).and hUnique))
-  have hSub := moving_sublevels_localize hRoot δ hδ
-  rw [← hkDef] at hSub
-  filter_upwards [Metric.ball_mem_nhds (0,k) hδ,capAt_admissible (k := k) hρ,hSub] with
-    p hp hCap hLoc
+  obtain ⟨δ₀,hδ₀,hReduce⟩ := moving_reduced_minimizer hRoot hkDef
+  obtain ⟨η,hη,hUniqueBall⟩ := Metric.eventually_nhds_iff_ball.mp hUnique
+  let δ := min δ₀ η
+  have hδ : δ ∈ Ioc 0 δ₀ := ⟨lt_min hδ₀ hη, min_le_left _ _⟩
+  filter_upwards [Metric.ball_mem_nhds (0,k) hη,hReduce δ hδ] with p hp hLocal
   intro ht y hy hValue hFree
   let z := scaledDepth p.1 y.1
-  let c := capAt rho p
   let F (x : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,x)
-  have hz : z ∈ Metric.ball (k,k) δ := hLoc ht y hy
-    (by change H p y < Q p + p.1^5; rw [hValue]; exact lt_add_of_pos_right _ (pow_pos ht 5))
-  have hProd : c*(1-p.1*p.2) = rho := div_mul_cancel₀ _ hCap.2.ne'
-  have hEval (x : ℝ × ℝ) (hx : x ∈ Metric.ball (k,k) δ) :=
-    hBall (p,x) (by
-      rw [Metric.mem_ball,Prod.dist_eq]
-      exact max_lt (Metric.mem_ball.mp hp) (Metric.mem_ball.mp hx))
-  have hReduced (x : ℝ × ℝ) (hx : x ∈ Metric.ball (k,k) δ) (hOrder : x.1 ≤ x.2) :=
-    let h := hEval x hx
-    let hDepth := depthTriangle_of_scaled ht h.1.1 hOrder h.1.2
-    reduced_moving_exact hCap.1 ht hCap.2 hρ.2 hProd hRoot h.1.1 hDepth h.2.1
+  obtain ⟨hz,_,hMin⟩ := hLocal ht y hy hValue
   have hGap : z.1 < z.2 := by
     change (y.1.2-y.1.1)/2/p.1 < (1-(y.1.1+y.1.2)/2)/p.1
     apply div_lt_div_of_pos_right _ ht
     linarith only [hFree]
   let K : Set (ℝ × ℝ) := Metric.ball (k,k) δ ∩ {x | x.1 < x.2}
-  have hNear : K ∈ 𝓝 z := inter_mem (Metric.isOpen_ball.mem_nhds hz)
+  have hNear : K ∈ 𝓝 z := inter_mem (Metric.isOpen_ball.mem_nhds hz.1)
     ((isOpen_lt continuous_fst continuous_snd).mem_nhds hGap)
-  have hBdd : BddBelow (H p '' cappedUnitDirections) := hessian_bddBelow hRoot hCap.1 ht
-  have hMin : IsMinOn F K z := by
-    intro a ha
-    obtain ⟨hUnit,hCost,_⟩ := hReduced a ha.1 ha.2.le
-    have hDepth := depthTriangle_of_scaled ht (hEval a ha.1).1.1 ha.2.le (hEval a ha.1).1.2
-    let d := movingJointDirection rho c p.2 (p.1,a)
-    have hPoint : (depths (p.1,a),d) ∈ cappedUnitDirections := ⟨hDepth,hUnit⟩
-    have hVal : Q p ≤ H p (depths (p.1,a),d) :=
-      csInf_le hBdd ⟨(depths (p.1,a),d), hPoint, rfl⟩
-    rw [← hValue] at hVal
-    have hLo := (hReduced z hz hGap.le).2.2 y.2 hy.2 |>.1
-    have hInverse := scaledDepth_inverse ht.ne' y.1
-    have hLo' : diagonalCurvature c (1-p.1*p.2)+p.1^2*F z ≤ H p y := by
-      change _ ≤ lineHessian (normalizeCost 1 0 (p.1^5) c) y.1 y.2
-      rw [← hInverse]
-      exact hLo
-    have hHi : H p y ≤ diagonalCurvature c (1-p.1*p.2)+p.1^2*F a :=
-      hVal.trans hCost.le
-    exact le_of_mul_le_mul_left (le_of_add_le_add_left (hLo'.trans hHi)) (pow_pos ht 2)
+  have hMin : IsMinOn F K z := hMin.of_subset fun x hx =>
+    ⟨hx.1, (show x.1 < x.2 from hx.2).le⟩
+  have hPair : (p,z) ∈ Metric.ball ((0,k),(k,k)) η := by
+    rw [Metric.mem_ball,Prod.dist_eq]
+    exact max_lt (Metric.mem_ball.mp hp) ((Metric.mem_ball.mp hz.1).trans_le (min_le_right _ _))
   have hZero : movingGradient rho (p,z) = 0 :=
     depthGradient_eq_zero_iff.mpr (hMin.isLocalMin hNear).fderiv_eq_zero
-  rw [(hEval z hz).2.2.mp hZero]
+  rw [(hUniqueBall _ hPair).mp hZero]
   exact (scaledDepth_inverse ht.ne' y.1).symm
 
-private theorem nearby_lower_cuts_eq {k : ℝ} {U V : ℝ → ℝ} (hU : Tendsto U (𝓝[>] 0) (𝓝 k))
+theorem nearby_lower_cuts_eq {k : ℝ} {U V : ℝ → ℝ} (hU : Tendsto U (𝓝[>] 0) (𝓝 k))
     (hV : Tendsto V (𝓝[>] 0) (𝓝 k))
     (hCut : ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
       (p.2 ≤ U p.1 ↔ p.2 ≤ V p.1)) : U =ᶠ[𝓝[>] 0] V := by
@@ -111,7 +140,7 @@ private theorem nearby_lower_cuts_eq {k : ℝ} {U V : ℝ → ℝ} (hU : Tendsto
   filter_upwards [hLeft,hRight,self_mem_nhdsWithin] with t hL hR ht'
   exact le_antisymm ((hL ht').mp le_rfl) ((hR ht').mpr le_rfl)
 
-private theorem positive_part_bounds {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
+theorem positive_part_bounds {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
     {g : ℝ × ℝ → ℝ} (hg : ContDiffAt ℝ 1 g (0,k))
     (hTransverse : fderiv ℝ g (0,k) (0,1) = 1)
     {W : ℝ → ℝ} (hW : ContinuousAt W 0) (hW₀ : W 0 = k)
@@ -266,7 +295,7 @@ private theorem moving_cap_deficit_bound {rho : ℝ} (hRoot : anchorRadialNumera
     · simpa only [mul_left_comm, mul_assoc] using mul_le_mul_of_nonneg_left hBounds.1 ht.le
     · simpa only [mul_left_comm, mul_assoc] using mul_le_mul_of_nonneg_left hBounds.2 ht.le
 
-private theorem tendsto_of_relative_error {f g : ℝ → ℝ} {L : Filter ℝ} {a : ℝ} (hg : Tendsto g L (𝓝 a))
+theorem tendsto_of_relative_error {f g : ℝ → ℝ} {L : Filter ℝ} {a : ℝ} (hg : Tendsto g L (𝓝 a))
     (hBounds : ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ t in L,
       (1-ε)*g t ≤ f t ∧ f t ≤ (1+ε)*g t) : Tendsto f L (𝓝 a) := by
   apply Metric.tendsto_nhds.mpr
