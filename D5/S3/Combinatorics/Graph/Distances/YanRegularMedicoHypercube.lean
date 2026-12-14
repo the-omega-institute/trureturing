@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Distances/YanRegularMedicoHypercube
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/L/Convexity/yanxiehuangxu2026median]
+   anchors: []
    utility: none
    digest: Every finite connected regular graph with a medico vertex is isomorphic to the Hamming hypercube. -/
 
