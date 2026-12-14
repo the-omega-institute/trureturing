@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy.St
 internal sealed class StrictReunionOrthogonalTransportDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef RoundTransport =
-        LibraryNoteRef.Create("D5/L/Geometry/shifrin2021differential");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/shifrin2021differential");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Round transport along an orthogonal quarter arc.",

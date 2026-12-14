@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy.St
 internal sealed class StrictReunionFrameGeometryDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/Geometry/auriclexa2026strictreunion");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/auriclexa2026strictreunion");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The two tangent rotations at a strict native reunion.",
