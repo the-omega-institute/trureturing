@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/BalancedDoubleStars/SmallLeafCases
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling]
    utility: none
    digest: The spanning color-omitting double star exists with one or two leaves per center. -/
 

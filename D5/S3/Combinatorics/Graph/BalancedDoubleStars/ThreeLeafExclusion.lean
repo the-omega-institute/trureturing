@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/BalancedDoubleStars/ThreeLeafExclusion
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/BalancedDoubleStars/ColoringCertificates]
+   anchors: [mathlib/module/Mathlib.Tactic.Sat.FromLRAT]
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Graph/BalancedDoubleStars/ThreeLeafExclusion.claim; result=D5/S3/Combinatorics/Graph/BalancedDoubleStars/ThreeLeafExclusion.result; claim=D5/S3/Combinatorics/Graph/BalancedDoubleStars/ThreeLeafExclusion.claim
    digest: Every three-coloring of K8 has a spanning double star omitting a color. -/
 
