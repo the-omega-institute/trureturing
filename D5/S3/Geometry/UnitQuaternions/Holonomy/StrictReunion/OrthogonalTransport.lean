@@ -57,10 +57,6 @@ theorem pairing_comm (u v : Q) : pairing u v = pairing v u := by
 @[simp] theorem pairing_neg_right (u v : Q) : pairing u (-v) = -pairing u v := by
   rw [← neg_one_smul ℝ v,pairing_smul_right,neg_one_mul]
 
-@[simp] theorem pairing_sub_left (u v w : Q) :
-    pairing (u-v) w = pairing u w - pairing v w := by
-  rw [sub_eq_add_neg,pairing_add_left,pairing_comm (-v) w,pairing_neg_right,pairing_comm w v,sub_eq_add_neg]
-
 def arcEnd (p q v : Q) : Q := v - pairing q v • (p+q)
 
 def loopTransport (p q r v : Q) : Q := arcEnd r p (arcEnd q r (arcEnd p q v))
@@ -102,10 +98,6 @@ def roundVelocity (p q : Q) (t : ℝ) : Q := (-Real.sin t) • p + Real.cos t �
 
 def parallelField (p q v : Q) (t : ℝ) : Q :=
   v - pairing q v • q + pairing q v • roundVelocity p q t
-
-theorem round_arc_has_velocity (p q : Q) (t : ℝ) :
-    HasDerivAt (roundArc p q) (roundVelocity p q t) t :=
-  ((Real.hasDerivAt_cos t).smul_const p).add ((Real.hasDerivAt_sin t).smul_const q)
 
 theorem round_orthogonal_arc_transport {p q v : Q}
     (hp : Quaternion.normSq p = 1) (hq : Quaternion.normSq q = 1)

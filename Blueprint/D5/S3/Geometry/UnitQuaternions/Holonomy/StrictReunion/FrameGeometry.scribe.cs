@@ -4,6 +4,9 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy.St
 
 internal sealed class StrictReunionFrameGeometryDocument : IScribeDocumentDefinition
 {
+    private static readonly LibraryNoteRef Manuscript =
+        LibraryNoteRef.Create("D5/L/Geometry/auriclexa2026strictreunion");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The two tangent rotations at a strict native reunion.",
         H("Tangent frames at a strict native reunion"),
@@ -13,7 +16,7 @@ internal sealed class StrictReunionFrameGeometryDocument : IScribeDocumentDefini
                 "D5/S3/Geometry/UnitQuaternions/Holonomy/StrictReunion/FrameGeometry.strict_reunion_frames"),
             H("Angles, cube rotations and sharp tangent loss"),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
+            AssessedProvenance.FromLiterature(Manuscript),
             Blocks(
                 Paragraph(Text(
                     "Take three unit native rotors with real part one half. Assume the direct and "
@@ -26,9 +29,11 @@ internal sealed class StrictReunionFrameGeometryDocument : IScribeDocumentDefini
                     + "the 24 proper signed axis permutations. The sum of the two squared chords is "
                     + "at least one for every unit tangent, with a unit tangent attaining equality. "
                     + "In the adapted frame equality holds exactly when −x = s y and z = 2x, "
-                    + "where s is the sign of the cycle.")),
+                    + "with s = +1 for (x,y,z) ↦ (z,−x,−y) and s = −1 for (x,y,z) ↦ (y,z,x).")),
                 Paragraph(Text(
-                    "The frame comes from the relative imaginary quaternions along the two "
+                    "Auric and Lexa’s manuscript gives the proposition, with the written tangent "
+                    + "calculation by loning. In the Lean proof the frame comes from the relative "
+                    + "imaginary quaternions along the two "
                     + "outgoing arcs. The quaternion basis carries the exact reunited gate into "
                     + "this frame. The chord loss reduces to two squares in its coordinates. "
                     + "[Written calculation](https://github.com/the-omega-institute/trureturing-books/"
