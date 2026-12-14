@@ -57,7 +57,10 @@ internal sealed class BlowupLowerBoundDocument : IScribeDocumentDefinition
                 + "whose edges omit any one of the three colors. Restriction to smaller complete hosts "
                 + "preserves avoidance, so the Ramsey number is at least N+1. The inequality "
                 + "28a < 13(N+1) gives δ = 2/13. The limit and the other questions in Problem 9.2 remain open here.",
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("khamseh-safareh-2026-problem-9-2-linear-excess"),
+                    ResolutionKind.Proved)))));
 
     private static Formula A => F.Id("a");
     private static Formula N => F.Id("n");
@@ -88,8 +91,8 @@ internal sealed class BlowupLowerBoundDocument : IScribeDocumentDefinition
         new Formula.Bind(quantifier, FormulaIdentifier.Create(name), type, body);
 
     private static DocumentBlock Node(string id, string declaration, string title, Formula statement,
-        string prose, DescribeRole role) =>
+        string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(Disp(statement)), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 }
