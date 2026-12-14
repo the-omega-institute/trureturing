@@ -350,24 +350,6 @@ private theorem listColorable_of_no_surplus_obstruction [DecidableEq V]
   dsimp only [deficiency] at hstrict
   omega
 
-/-- Five triangles on consecutive triples, with one shared endpoint per neighboring pair. -/
-def fiveTriangleChain : SimpleGraph (Fin 11) where
-  Adj u v := u ≠ v ∧ ∃ i : Fin 5,
-    2 * i.val ≤ u.val ∧ u.val ≤ 2 * i.val + 2 ∧
-    2 * i.val ≤ v.val ∧ v.val ≤ 2 * i.val + 2
-  symm := ⟨by
-    intro u v h
-    rcases h with ⟨hne, i, hu, hu', hv, hv'⟩
-    exact ⟨hne.symm, i, hv, hv', hu, hu'⟩⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
-
-/-- The ambient graphs in the clique-number-three case of Santra's question. -/
-def SantraTriangleClass (G : SimpleGraph V) : Prop :=
-  G.cliqueNum = 3 ∧
-    ¬ (SimpleGraph.cycleGraph 4).IsIndContained G ∧
-    ¬ ((⊤ : SimpleGraph (Fin 4)) \ SimpleGraph.edge 0 1).IsIndContained G ∧
-    ¬ fiveTriangleChain.IsIndContained G
-
 /-- A fixed two-list assignment is colorable if and only if each equal-list layer is
 two-colorable and each strict-surplus subfamily is colorable from those same lists. -/
 theorem listColorable_iff_layers_and_strictSurplus [DecidableEq V]

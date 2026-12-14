@@ -14,11 +14,15 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.listColorabl
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Danila Cherkashin, Alexey Gordeev (2022). *On list chromatic numbers of 2-colorable hypergraphs*. DOI: [10.48550/arXiv.2102.02746](https://doi.org/10.48550/arXiv.2102.02746). URL: <https://arxiv.org/abs/2102.02746>.
+*Acknowledgement.* Danila Cherkashin, Alexey Gordeev (2022). *On list chromatic numbers of 2-colorable hypergraphs*. DOI: [10.53815/20726759_2022_14_1_49](https://doi.org/10.53815/20726759_2022_14_1_49). URL: <https://doi.org/10.53815/20726759_2022_14_1_49>.
 
 *Commentary.*
 
 For any edge family and any assignment of lists of cardinality two, assume an injective map from the edges to vertices which sends each edge to a vertex it contains. A list coloring of the family exists if and only if every equal-list layer has an ordinary two-coloring.
+
+Theorem 5 in §2 of Cherkashin and Gordeev's 2021 preprint assumes an ordinary two-coloring of the whole hypergraph and an orientation choosing one vertex per edge. It proves choosability with list size 1 + dφ(v), where dφ(v) counts the edges oriented to v. The preprint has DOI 10.48550/arXiv.2102.02746. <https://arxiv.org/abs/2102.02746> <https://arxiv.org/html/2102.02746#Thmtheorem5>
+
+Santra's reference 8 confirms the separate 2022 journal citation in the Proceedings of the Moscow Institute of Physics and Technology 14(1), 49–57, DOI 10.53815/20726759_2022_14_1_49. The journal DOI returned HTTP 404. <https://arxiv.org/html/2612.04413v1#bib.bib8>
 
 Each representative points to another vertex of its edge. For an edge with constant list, choose a vertex with opposite Boolean color in that layer. For an edge with different lists, choose a vertex with a different list from the representative. Stop an orbit at the first representative with different lists on its arc, or at a prescribed vertex in the extension version. At a stop with different lists, choose a color absent from the successor's list. On earlier equal-list arcs, flip both Boolean labels if the orbit stop requires it. Orbits without a stop use their original labels.
 

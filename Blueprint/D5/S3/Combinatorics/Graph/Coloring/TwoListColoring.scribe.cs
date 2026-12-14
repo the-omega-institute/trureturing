@@ -31,6 +31,17 @@ internal sealed class TwoListColoringDocument : IScribeDocumentDefinition
                         + "to a vertex it contains. A list coloring of the family exists if and "
                         + "only if every equal-list layer has an ordinary two-coloring.")),
                     Paragraph(Text(
+                        "Theorem 5 in §2 of Cherkashin and Gordeev's 2021 preprint assumes an ordinary "
+                        + "two-coloring of the whole hypergraph and an orientation choosing one vertex "
+                        + "per edge. It proves choosability with list size 1 + dφ(v), where dφ(v) "
+                        + "counts the edges oriented to v. The preprint has DOI 10.48550/arXiv.2102.02746. "
+                        + "<https://arxiv.org/abs/2102.02746> <https://arxiv.org/html/2102.02746#Thmtheorem5>")),
+                    Paragraph(Text(
+                        "Santra's reference 8 confirms the separate 2022 journal citation in the "
+                        + "Proceedings of the Moscow Institute of Physics and Technology 14(1), 49–57, "
+                        + "DOI 10.53815/20726759_2022_14_1_49. The journal DOI returned HTTP 404. "
+                        + "<https://arxiv.org/html/2612.04413v1#bib.bib8>")),
+                    Paragraph(Text(
                         "Each representative points to another vertex of its edge. For an edge "
                         + "with constant list, choose a vertex with opposite Boolean color in "
                         + "that layer. For an edge with different lists, choose a vertex with a "
