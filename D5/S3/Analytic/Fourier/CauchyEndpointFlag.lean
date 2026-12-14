@@ -2,11 +2,12 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/Fourier/CauchyEndpointFlag
    mirror-E: none(waiver:symbolic-proof-no-numeric-artifact)
-   anchors: [D5/S3/Analytic/ShiftedJacobi]
+   anchors: [D5/S3/Analytic/ShiftedJacobi, D5/S3/Analytic/PolynomialL2Derivative]
    utility: none
-   digest: The shifted Jacobi formula constructs the normalized Cauchy endpoint flag direction. -/
+   digest: Shifted Jacobi polynomials give the normalized Cauchy endpoint flag and its signed top-mode overlap. -/
 
 import D5.S3.Analytic.ShiftedJacobi
+import D5.S3.Analytic.PolynomialL2Derivative
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Analysis.Real.Sqrt
@@ -16,6 +17,7 @@ namespace D5.S3.Analytic.Fourier.CauchyEndpointFlag
 
 open Polynomial intervalIntegral
 open D5.S3.Analytic.ShiftedJacobi
+open D5.S3.Analytic.PolynomialL2Derivative
 
 noncomputable section
 
@@ -122,38 +124,124 @@ private theorem ambient_norm (ell a : ℕ) :
   apply (eq_div_iff (by positivity : (a + 1 : ℝ) ≠ 0)).2
   simpa [mul_comm] using h
 
+private theorem top_moment (d : ℕ) (p : ℝ[X]) (hp : p.degree ≤ d) :
+    (∫ x in (0 : ℝ)..1,
+      (Polynomial.shiftedLegendre d |>.map (Int.castRingHom ℝ)).eval x * p.eval x) =
+        (-1 : ℝ) ^ d * p.coeff d / ((2 * d + 1 : ℝ) * ((2 * d).choose d : ℝ)) := by
+  let pc := p.map Complex.ofRealHom
+  have hpc : pc.natDegree ≤ d := natDegree_map_le.trans (natDegree_le_iff_degree_le.mpr hp)
+  have hm := moment_legendreC_top d pc hpc
+  rw [integral_rod] at hm
+  have hfac : ((2 * d + 1).factorial : ℂ) =
+      ((2 * d + 1 : ℝ) : ℂ) *
+        ((2 * d).choose d : ℂ) * (d.factorial : ℂ) * (d.factorial : ℂ) := by
+    have h := Nat.add_choose_mul_factorial_mul_factorial d d
+    rw [← two_mul d] at h
+    rw [Nat.factorial_succ, ← h]
+    push_cast
+    ring
+  rw [hfac] at hm
+  have hcoef : (pc.coeff d) = (p.coeff d : ℂ) := coeff_map _ _
+  rw [hcoef, show ((d.factorial : ℂ) * (d.factorial : ℂ) /
+          (↑(2 * (d : ℝ) + 1) * (↑((2 * d).choose d) : ℂ) * ↑d.factorial * ↑d.factorial)) =
+        1 / (↑(2 * (d : ℝ) + 1) * (↑((2 * d).choose d) : ℂ)) by
+      field_simp [show (d.factorial : ℂ) ≠ 0 by exact_mod_cast d.factorial_ne_zero]] at hm
+  have hmap : ((Polynomial.shiftedLegendre d).map (Int.castRingHom ℝ)).map
+      Complex.ofRealHom = legendreC d := by
+    rw [Polynomial.map_map]
+    congr 1
+  have he₁ (x : ℝ) : (legendreC d).eval (x : ℂ) =
+      Complex.ofReal (((Polynomial.shiftedLegendre d).map (Int.castRingHom ℝ)).eval x) := by
+    rw [← hmap]
+    exact eval_map_apply Complex.ofRealHom x
+  have he₂ (x : ℝ) : pc.eval (x : ℂ) = Complex.ofReal (p.eval x) := by
+    exact eval_map_apply Complex.ofRealHom x
+  simp_rw [moment, he₁, he₂, ← Complex.ofReal_mul, intervalIntegral.integral_ofReal] at hm
+  apply Complex.ofReal_injective
+  push_cast
+  simpa [div_eq_mul_inv, mul_assoc] using hm
+
 /-- The positive endpoint flag direction in dimension `ell + n + 1`
 at order `n`. -/
 def endpointFlagVector (ell n : ℕ) : ℝ[X] :=
   C (Real.sqrt (2 * n + 1)) * (X ^ n * jacobi ell (2 * n + 1))
 
-/-- Membership, normalization, and orthogonality for the positive endpoint flag
-direction in dimension `ell + n + 1`. Every vector of the next flag has the
-form `X ^ (n + 1) * p` with `p.degree < ell`. -/
+/-- The positive-leading top shifted Legendre direction in dimension `d+1`. -/
+def topLegendreVector (d : ℕ) : ℝ[X] :=
+  C ((-1 : ℝ) ^ d * Real.sqrt (2 * d + 1)) *
+    (Polynomial.shiftedLegendre d).map (Int.castRingHom ℝ)
+
+private theorem endpoint_overlap (ell n : ℕ)
+    (hdegree : (endpointFlagVector ell n).degree ≤ (ell + n : ℕ)) :
+    (∫ x in (0 : ℝ)..1, (topLegendreVector (ell + n)).eval x *
+      (endpointFlagVector ell n).eval x) =
+        (-1 : ℝ) ^ ell * Real.sqrt (2 * n + 1) / Real.sqrt (2 * (ell + n : ℕ) + 1) *
+          (((2 * (ell + n) + 1).choose ell : ℝ) / ((2 * (ell + n)).choose (ell + n) : ℝ)) := by
+  let d : ℕ := ell + n
+  let e := endpointFlagVector ell n
+  have hcoeff : e.coeff d =
+      (-1 : ℝ) ^ ell * Real.sqrt (2 * n + 1) * ((2 * d + 1).choose ell : ℝ) := by
+    unfold e endpointFlagVector
+    rw [coeff_C_mul, coeff_X_pow_mul', ite_eq_left (by dsimp [d]; omega),
+      show d - n = ell by dsimp [d]; omega, coeff_jacobi, Nat.choose_self, Nat.cast_one, mul_one,
+      show ell + (2 * n + 1) + ell = 2 * d + 1 by dsimp [d]; omega]
+    ring
+  have h := top_moment d e hdegree
+  have hsign : (-1 : ℝ) ^ d * (-1) ^ d = 1 := by rw [← mul_pow]; norm_num
+  have hpos : (0 : ℝ) < 2 * d + 1 := by positivity
+  have hs := Real.sq_sqrt hpos.le
+  change (∫ x in (0 : ℝ)..1, (topLegendreVector d).eval x * e.eval x) = _
+  simp only [topLegendreVector, eval_mul, eval_C, mul_assoc, integral_const_mul]
+  rw [h, hcoeff]
+  change (-1 : ℝ) ^ d * (Real.sqrt (2 * d + 1) *
+    ((-1 : ℝ) ^ d * ((-1 : ℝ) ^ ell * Real.sqrt (2 * n + 1) * ↑((2 * d + 1).choose ell)) /
+      ((2 * d + 1) * ↑((2 * d).choose d)))) = _
+  have hcancel : Real.sqrt (2 * (d : ℝ) + 1) / (2 * d + 1) =
+      1 / Real.sqrt (2 * d + 1) := by
+    apply (div_eq_div_iff hpos.ne' (Real.sqrt_pos.2 hpos).ne').2
+    nlinarith [hs]
+  change _ = (-1 : ℝ) ^ ell * Real.sqrt (2 * n + 1) / Real.sqrt (2 * d + 1) *
+    (↑((2 * d + 1).choose ell) / ↑((2 * d).choose d))
+  calc
+    _ = ((-1 : ℝ) ^ d * (-1) ^ d) * ((-1) ^ ell * Real.sqrt (2 * n + 1)) *
+        (Real.sqrt (2 * d + 1) / (2 * d + 1)) *
+          (↑((2 * d + 1).choose ell) / ↑((2 * d).choose d)) := by
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring
+    _ = _ := by rw [hsign, one_mul, hcancel]; ring
+
+/-- The positive endpoint flag direction in dimension `ell + n + 1`, with
+its overlap against the top shifted Legendre direction. Every vector of the
+next flag has the form `X ^ (n + 1) * p` with `p.degree < ell`. -/
 def IsEndpointFlagVector (ell n : ℕ) (e : ℝ[X]) : Prop :=
     X ^ n ∣ e ∧ e.degree ≤ (ell + n : ℕ) ∧
     e.coeff n = Real.sqrt (2 * n + 1) * ((ell + 2 * n + 1).choose ell : ℝ) ∧
     (∫ x in (0 : ℝ)..1, e.eval x ^ 2) = 1 ∧
-    ∀ p : ℝ[X], p.degree < ell →
-      (∫ x in (0 : ℝ)..1, e.eval x * (X ^ (n + 1) * p).eval x) = 0
+    (∀ p : ℝ[X], p.degree < ell →
+      (∫ x in (0 : ℝ)..1, e.eval x * (X ^ (n + 1) * p).eval x) = 0) ∧
+    (∫ x in (0 : ℝ)..1, (topLegendreVector (ell + n)).eval x * e.eval x) =
+      (-1 : ℝ) ^ ell * Real.sqrt (2 * n + 1) / Real.sqrt (2 * (ell + n : ℕ) + 1) *
+        (((2 * (ell + n) + 1).choose ell : ℝ) / ((2 * (ell + n)).choose (ell + n) : ℝ)) ∧
+    0 < (∫ x in (0 : ℝ)..1, (topLegendreVector (ell + n)).eval x * e.eval x) ^ 2
 
-/-- The normalized flag direction and the order-`n` coefficient in Books (8). -/
+/-- The normalized flag direction in Books (8) and its signed top-mode overlap
+whose square is the coupling in Books (9)–(10). -/
 theorem endpointFlagVector_spec (ell n : ℕ) :
     IsEndpointFlagVector ell n (endpointFlagVector ell n) := by
   unfold IsEndpointFlagVector
   constructor
   · exact ⟨C (Real.sqrt (2 * n + 1)) * jacobi ell (2 * n + 1), by unfold endpointFlagVector; ring⟩
-  constructor
-  · calc
+  have hdegree : (endpointFlagVector ell n).degree ≤ (ell + n : ℕ) := by
+    calc
       _ ≤ (C (Real.sqrt (2 * n + 1))).degree + ((X : ℝ[X]) ^ n * jacobi ell (2 * n + 1)).degree :=
         degree_mul_le _ _
       _ ≤ (ell + n : ℕ) := by
         refine (add_le_add degree_C_le ((degree_mul_le _ _).trans (add_le_add (degree_X_pow_le n)
           (degree_jacobi_le _ _)))).trans ?_
         simp [Nat.cast_add, add_comm]
-  constructor
+  have hoverlap := endpoint_overlap ell n hdegree
+  refine ⟨hdegree, ?_, ?_, ?_, hoverlap, ?_⟩
   · simp [endpointFlagVector, coeff_X_pow_mul', coeff_jacobi, add_assoc]
-  constructor
   · have he : ∀ x : ℝ, (endpointFlagVector ell n).eval x ^ 2 =
         (2 * n + 1 : ℝ) * (x ^ (2 * n) * (jacobi ell (2 * n + 1)).eval x ^ 2) := by
       intro x
@@ -172,6 +260,15 @@ theorem endpointFlagVector_spec (ell n : ℕ) :
       ring
     simp_rw [he]
     rw [integral_const_mul, weighted_orthogonal _ _ _ hp, mul_zero]
+  · rw [hoverlap]
+    have hnum : 0 < ((2 * (ell + n) + 1).choose ell : ℝ) := by
+      exact_mod_cast Nat.choose_pos (by omega : ell ≤ 2 * (ell + n) + 1)
+    have hden : 0 < ((2 * (ell + n)).choose (ell + n) : ℝ) := by
+      exact_mod_cast Nat.choose_pos (by omega : ell + n ≤ 2 * (ell + n))
+    apply sq_pos_of_ne_zero
+    exact mul_ne_zero (div_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num))
+      (Real.sqrt_pos.2 (by positivity)).ne') (Real.sqrt_pos.2 (by positivity)).ne')
+      (div_ne_zero hnum.ne' hden.ne')
 
 end
 
