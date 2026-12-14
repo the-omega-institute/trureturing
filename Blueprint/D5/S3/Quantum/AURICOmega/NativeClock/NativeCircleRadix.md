@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/NativeCircleRadix.prime_dv
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/NativeCircleRadix.prime_dvd_population_gcd_iff` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 
@@ -24,7 +24,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/NativeCircleRadix.exact_na
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/NativeCircleRadix.exact_native_circle_radix` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 

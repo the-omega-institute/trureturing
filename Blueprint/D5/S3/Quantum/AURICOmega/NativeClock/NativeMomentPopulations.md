@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations.tw
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations.two_onset` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 
@@ -24,7 +24,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations.th
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations.three_onset` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 
@@ -36,7 +36,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations.ra
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations.radix_iff` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 

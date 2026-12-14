@@ -6,6 +6,9 @@ internal sealed class NativeMomentSplitOnsetDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentSplitOnset";
 
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Arith/loning2026nativecircle");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Split primes and native-circle quadrature.",
         H("Split primes and native-circle quadrature"),
@@ -14,6 +17,6 @@ internal sealed class NativeMomentSplitOnsetDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("native-circle-split-prime-population"),
                 DeclarationHandle.Create(Owner + ".split_prime_population"),
                 H("Split primes can be avoided at every finite order"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text("Finite lifts of a square root of minus one give native speeds of arbitrary negative p-adic valuation near prescribed real nodes. Their distinct valuations give prime-local interpolatory weights. Clearing the denominators produces a strictly positive population whose count avoids the chosen prime."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("Finite lifts of a square root of minus one give native speeds of arbitrary negative p-adic valuation near prescribed real nodes. Their distinct valuations give prime-local interpolatory weights. Clearing the denominators produces a strictly positive population whose count avoids the chosen prime."))),
                 DescribeRole.Theorem))));
 }

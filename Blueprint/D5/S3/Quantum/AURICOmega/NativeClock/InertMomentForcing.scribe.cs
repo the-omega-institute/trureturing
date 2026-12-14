@@ -6,6 +6,9 @@ internal sealed class InertMomentForcingDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/InertMomentForcing";
 
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Arith/loning2026nativecircle");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Divisibility at the inert-prime moment threshold.",
         H("Divisibility at the inert-prime moment threshold"),
@@ -14,6 +17,6 @@ internal sealed class InertMomentForcingDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("circle-inert-prime-forcing"),
                 DeclarationHandle.Create(Owner + ".inert_dvd_of_address_count"),
                 H("The inert-prime forcing theorem"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text(
                     "For each prime p at least seven with p congruent to three modulo four, matching through degree (p + 3) / 2 forces p to divide the number of addresses. The obstruction polynomial vanishes on every reduced native speed. Its target average is nonzero by the four Frobenius cases and the six exact exceptional evaluations. The lower-order positive construction is a further part of the manuscript result."))), DescribeRole.Theorem))));
 }

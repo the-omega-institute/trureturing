@@ -6,6 +6,9 @@ internal sealed class NativeCircleRadixDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/NativeCircleRadix";
 
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Arith/loning2026nativecircle");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact native-circle moments by address base.",
         H("Exact native-circle moments by address base"),
@@ -14,11 +17,11 @@ internal sealed class NativeCircleRadixDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("native-circle-prime-onset-gcd"),
                 DeclarationHandle.Create(Owner + ".prime_dvd_population_gcd_iff"),
                 H("Prime divisors of the population gcd"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text("The population gcd has prime factors exactly at the prescribed onsets. The onset is one for two, two for three, and (p + 3) / 2 for inert primes at least seven. Split primes never divide every positive feasible count."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("The population gcd has prime factors exactly at the prescribed onsets. The onset is one for two, two for three, and (p + 3) / 2 for inert primes at least seven. Split primes never divide every positive feasible count."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("native-circle-address-base-classification"),
                 DeclarationHandle.Create(Owner + ".exact_native_circle_radix"),
                 H("Exact native-circle moments by address base"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text("A positive power of an integral base is feasible exactly when the base contains every prime forced at the specified order. Under that condition each sufficiently large power is feasible. The exact populations are finite lists of strictly supported native speeds with the prescribed raw power sums."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("A positive power of an integral base is feasible exactly when the base contains every prime forced at the specified order. Under that condition each sufficiently large power is feasible. The exact populations are finite lists of strictly supported native speeds with the prescribed raw power sums."))),
                 DescribeRole.Theorem))));
 }

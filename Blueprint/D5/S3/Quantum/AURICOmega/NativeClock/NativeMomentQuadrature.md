@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentQuadrature.raw
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentQuadrature.raw_moment_integral` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 

@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeLocalCircle.inert_red
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/PrimeLocalCircle.inert_reduced_aperture` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 
@@ -24,7 +24,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeLocalCircle.nativeTar
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/PrimeLocalCircle.nativeTargetMoment_prime_local` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 
@@ -36,7 +36,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeLocalCircle.reduce_of
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/PrimeLocalCircle.reduce_of_ratio` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Exact native-circle moments by address base*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7432558528>.
 
 *Commentary.*
 

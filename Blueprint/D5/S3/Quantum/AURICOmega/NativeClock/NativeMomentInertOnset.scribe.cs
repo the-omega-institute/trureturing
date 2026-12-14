@@ -6,6 +6,9 @@ internal sealed class NativeMomentInertOnsetDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentInertOnset";
 
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Arith/loning2026nativecircle");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Sharp inert-prime thresholds.",
         H("Sharp inert-prime thresholds"),
@@ -14,6 +17,6 @@ internal sealed class NativeMomentInertOnsetDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("native-circle-sharp-inert-primes"),
                 DeclarationHandle.Create(Owner + ".sharp_inert_onset"),
                 H("The sharp first forcing degree at each inert prime"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text("For every inert prime at least seven, the first order at which all positive native address counts are divisible by the prime is (p + 3) / 2. Below that threshold, the positive Gaussian rule can be perturbed to native nodes with distinct reductions. Its rational weights are integral at p and give a count prime to p."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("For every inert prime at least seven, the first order at which all positive native address counts are divisible by the prime is (p + 3) / 2. Below that threshold, the positive Gaussian rule can be perturbed to native nodes with distinct reductions. Its rational weights are integral at p and give a count prime to p."))),
                 DescribeRole.Theorem))));
 }

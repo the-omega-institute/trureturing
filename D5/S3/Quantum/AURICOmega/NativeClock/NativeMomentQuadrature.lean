@@ -759,7 +759,7 @@ theorem approximate_mod_class (M : ℕ) (hM : 0 < M) (a₀ b₀ : ℕ)
   have hh' := (div_lt_iff₀ hMR).mp hh
   have hA_le : (A : ℝ) ≤ (b : ℝ)*x := by
     rw [hAval]
-    dsimp only [z] at hl' 
+    dsimp only [z] at hl'
     linarith only [hl']
   have hA_gt : (b : ℝ)*x-M < (A : ℝ) := by
     rw [hAval]
