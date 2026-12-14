@@ -22,5 +22,13 @@ internal sealed class PellLaboratoryBellGapDocument : IScribeDocumentDefinition
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text("With full retention, the absolute score has a rational value. The Bell spectral endpoint is irrational. Each finite history therefore has strict inequality at full retention as well."))),
+            DescribeRole.Theorem),
+        Describe.Lean(
+            DescribeId.Create("full-retention-score-bound"),
+            DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.full_retention_score_bound"),
+            H("Sharp laboratory bound at full retention"),
+            StatementSource.WithoutFormula(),
+            AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text("At full retention, every native history stays in a finite orbit of trace-one rank-one projectors. Their Bell scores have absolute value at most 14/5. The empty history attains that value."))),
             DescribeRole.Theorem))));
 }

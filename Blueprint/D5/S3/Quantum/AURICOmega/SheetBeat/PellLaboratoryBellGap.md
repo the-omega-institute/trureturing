@@ -28,8 +28,21 @@ Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.score_
 
 With full retention, the absolute score has a rational value. The Bell spectral endpoint is irrational. Each finite history therefore has strict inequality at full retention as well.
 
+**Theorem 1.3 (Sharp laboratory bound at full retention).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.full_retention_score_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.full_retention_score_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At full retention, every native history stays in a finite orbit of trace-one rank-one projectors. Their Bell scores have absolute value at most 14/5. The empty history attains that value.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.full_retention_score_bound`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.score_gap`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.score_lt_endpoint`
 - Dependency: [D5/S3/Quantum/AURICOmega/LabelledQubit/LaboratoryFrame](../LabelledQubit/LaboratoryFrame.md)
