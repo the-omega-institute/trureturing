@@ -40,23 +40,88 @@ private def shortCheck (a b c x y z d : ℕ) : Prop :=
   (fold (twice a b x y c) z (twice a b x y d) - 1) * densityDen a b c +
       prefixNum a b c x y z * d < thresholdNum a b c * d
 
+/-- A natural affine expression on the allowed interval is bounded by its endpoints. -/
+private theorem affine_endpoint_check {c z base p q bound : Nat}
+    (hz : 1 ≤ z) (hzc : z < c)
+    (atLower : base + (p * (c - 1) + q * 1) ≤ bound)
+    (atUpper : base + (p * (c - (c - 1)) + q * (c - 1)) ≤ bound) :
+    base + (p * (c - z) + q * z) ≤ bound := by
+  by_cases hpq : p ≤ q
+  · obtain ⟨gap, rfl⟩ := Nat.exists_eq_add_of_le hpq
+    have expand (i : Nat) (hi : i ≤ c) :
+        p * (c - i) + (p + gap) * i = p * c + gap * i := by
+      rw [Nat.add_mul, ← Nat.add_assoc, ← Nat.mul_add, Nat.sub_add_cancel hi]
+    rw [expand (c - 1) (by omega)] at atUpper
+    rw [expand z (by omega)]
+    exact Nat.le_trans (Nat.add_le_add_left
+      (Nat.add_le_add_left (Nat.mul_le_mul_left gap (by omega)) (p * c)) base) atUpper
+  · obtain ⟨gap, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_ge hpq)
+    have expand (i : Nat) (hi : i ≤ c) :
+        (q + gap) * (c - i) + q * i = q * c + gap * (c - i) := by
+      rw [Nat.add_mul, Nat.add_right_comm, ← Nat.mul_add, Nat.sub_add_cancel hi]
+    rw [expand 1 (by omega)] at atLower
+    rw [expand z (by omega)]
+    exact Nat.le_trans (Nat.add_le_add_left
+      (Nat.add_le_add_left (Nat.mul_le_mul_left gap (by omega)) (q * c)) base) atLower
+
+/-- Regroup the cleared inequality so the dependence on the last multiplicity is explicit. -/
+private theorem affine_regroup (a b c B C x y z k : Nat) :
+    let A := 120 * a * b * c
+    let D := a * B * C
+    let s := (a - x) * (B - y)
+    let e := (a - 1) * (B - y) + a * (B - 1)
+    A * ((s * (C - z)) * k + e * (C - z)) +
+        (120 * (x * b * c + y * a * c + z * a * b)) * D * k =
+      ((120 * (x * b * c + y * a * c)) * D * k) +
+        ((A * (s * k + e)) * (C - z) + (120 * a * b * D * k) * z) := by
+  dsimp only
+  simp only [Nat.mul_add, Nat.add_mul]
+  ac_rfl
+
+private theorem affineCheck_of_endpoints {a b c x y z k : ℕ}
+    (hz : 1 ≤ z) (hzc : z < twice a b x y c)
+    (h1 : affineCheck a b c x y 1 k)
+    (h2 : affineCheck a b c x y (twice a b x y c - 1) k) :
+    affineCheck a b c x y z k := by
+  unfold affineCheck at h1 h2 ⊢
+  dsimp only [densityDen, slopeNum, errorNum, prefixNum] at h1 h2 ⊢
+  rw [affine_regroup] at h1 h2 ⊢
+  exact affine_endpoint_check hz hzc h1 h2
+
+private abbrev smallPrefixCheck (a b c x y : ℕ) : Prop :=
+  ∀ z : Fin (twice a b x y c), 0 < z.val →
+    (a, b, c, x, y, z.val) = (3, 5, 7, 1, 3, 1) ∨
+    (a, b, c, x, y, z.val) = (2, 3, 5, 1, 1, 1) ∨
+    affineCheck a b c x y z.val (c + 1) ∨
+    (affineCheck a b c x y z.val (max 33 (c + 1)) ∧
+      ∀ d : Fin 33, c < d.val → shortCheck a b c x y z.val d.val)
+
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 0 in
+-- The bounded check elaborates decidability across several nested finite ranges.
 set_option synthInstance.maxSize 1024 in
+private theorem small_prefix_endpoints (b : Fin 15) :
+    ∀ (a : Fin b.val) (c : Fin 35), 2 ≤ a.val → b.val < c.val →
+    ∀ (x : Fin a.val), 0 < x.val →
+    ∀ (y : Fin (fold a.val x.val b.val)), 0 < y.val →
+      (affineCheck a.val b.val c.val x.val y.val 1 (c.val + 1) ∧
+        affineCheck a.val b.val c.val x.val y.val
+          (twice a.val b.val x.val y.val c.val - 1) (c.val + 1)) ∨
+      smallPrefixCheck a.val b.val c.val x.val y.val := by
+  fin_cases b <;>
+    dsimp only [smallPrefixCheck, affineCheck, shortCheck] <;>
+    decide +kernel
 
 private theorem small_prefix_check (b : Fin 15) :
     ∀ (a : Fin b.val) (c : Fin 35), 2 ≤ a.val → b.val < c.val →
     ∀ (x : Fin a.val), 0 < x.val →
     ∀ (y : Fin (fold a.val x.val b.val)), 0 < y.val →
-    ∀ (z : Fin (twice a.val b.val x.val y.val c.val)), 0 < z.val →
-      (a.val, b.val, c.val, x.val, y.val, z.val) = (3, 5, 7, 1, 3, 1) ∨
-      (a.val, b.val, c.val, x.val, y.val, z.val) = (2, 3, 5, 1, 1, 1) ∨
-      affineCheck a.val b.val c.val x.val y.val z.val (c.val + 1) ∨
-      (affineCheck a.val b.val c.val x.val y.val z.val (max 33 (c.val + 1)) ∧
-        ∀ d : Fin 33, c.val < d.val → shortCheck a.val b.val c.val x.val y.val z.val d.val) := by
-  fin_cases b <;>
-    dsimp only [affineCheck, shortCheck] <;>
-    decide +kernel
+      smallPrefixCheck a.val b.val c.val x.val y.val := by
+  intro a c ha hc x hx y hy
+  rcases small_prefix_endpoints b a c ha hc x hx y hy with ⟨h1, h2⟩ | h
+  · intro z hz
+    exact Or.inr (Or.inr (Or.inl (affineCheck_of_endpoints hz z.isLt h1 h2)))
+  · exact h
 
 private theorem cleared_density {a b c d x y z m : ℕ}
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
