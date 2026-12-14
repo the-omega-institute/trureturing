@@ -120,7 +120,7 @@ namespace EndpointAudit
 
 open _root_.D5.S3.Quantum.AURICOmega.NativeClock.ProjectiveDepthTwo
 open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.EndpointObservation (realEndpoint)
-open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.FullEndpointOptimum (observeResetPair)
+open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.FullEndpointOptimum (observeResetPair decodeResetPair)
 open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.BayesDecision (successProbability)
 open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth
 
@@ -149,7 +149,11 @@ private abbrev arena : Arena.{0,0,0,0,0} where
     Tendsto (fun H => optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
       (fun i => realEndpoint (i,i))) atTop (𝓝 (3/4)) ∧
     Tendsto (fun H => optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
-      (fun i => observeResetPair (realEndpoint (i,i)))) atTop (𝓝 (3/4))
+      (fun i => observeResetPair (realEndpoint (i,i)))) atTop (𝓝 (3/4)) ∧
+    Tendsto (fun H => successProbability (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H))
+      (observeResetPair ∘ realEndpoint) decodeResetPair) atTop (𝓝 (7/8)) ∧
+    Tendsto (fun H => successProbability (sideOnce (w₂ H)) (sideTwice (w₂ H))
+      (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair) atTop (𝓝 (3/4))
 
 private theorem erased_rejected : ¬ arena.Law erased := by
   intro h

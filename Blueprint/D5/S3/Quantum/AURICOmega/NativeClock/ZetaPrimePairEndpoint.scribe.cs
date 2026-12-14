@@ -10,8 +10,8 @@ internal sealed class ZetaPrimePairEndpointSourceDocument : IScribeDocumentDefin
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Bilateral depth readout from actual zeta-zero occurrences", H("Bilateral depth readout from actual zeta-zero occurrences"), Blocks(
-            Result("actual-paired-labels", "zeta_sameOrdinate_label_limits", "The label limits for the positive zero sample", "The frozen cutoff phase limit and positive zero-count asymptotic apply to the multiplicity-weighted sample."),
-            Result("actual-endpoint-optima", "zeta_sameOrdinate_endpoint_limits", "The full and reset observations attain both limits", "At equal depth priors the full projective operator and the two reset readings share the limits seven eighths and three quarters for the two protocols."))));
+            Result("actual-paired-labels", "zeta_sameOrdinate_label_limits", "The label limits for the positive zero sample", "The frozen D5.S3.Zeros.GRH.riemannHypothesis supplies the critical-line reduction. The fixed-base phase and zero-count limits make the normalized nonconstant character integrals tend to zero for the multiplicity-weighted sample."),
+            Result("actual-endpoint-optima", "zeta_sameOrdinate_endpoint_limits", "The full and reset observations attain both limits", "The routes have equal prior probabilities and draw independently with replacement between steps. The two reset inputs read the same sampled word. The full operator optimum, two-reset optimum, and fixed reset decision tend to seven eighths for distinct clocks and three quarters for a repeated clock."))));
 
     private static DocumentBlock Result(string id, string declaration, string title, string explanation) =>
         Describe.Lean(

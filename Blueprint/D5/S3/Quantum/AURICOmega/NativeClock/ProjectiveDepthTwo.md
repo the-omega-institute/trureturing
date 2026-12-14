@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ProjectiveDepthTwo.distinc
 
 *Commentary.*
 
-When the joint label weights approach the uniform pair law, the optimal success tends to seven eighths. The uniform two-step law and the endpoint decoder come from the frozen projective-depth results.
+The joint label weights tend to the uniform pair law. The two routes have equal prior probabilities, and successive steps draw independently from the label law. For an observer that recovers whether either side lies in an axial projective class, both optimal success and the success of this decision tend to seven eighths.
 
 **Theorem 1.2 (Repeated-side depth discrimination).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ProjectiveDepthTwo.repeate
 
 *Commentary.*
 
-When a shared label approaches the uniform side law, the optimal success tends to three quarters. The two preparations read the projective lines of the identity and the unit quaternion i.
+The repeated clock supplies one shared label per step. Successive steps draw independently. At equal depth priors, any observer that recovers the axial class predicate gives an optimum tending to three quarters. The fixed decision using that predicate has the same limit.
 
 ## References
 

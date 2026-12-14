@@ -128,39 +128,91 @@ private theorem successes_bdd (short long : ι → ℝ) (observe : ι → β) :
   have h := (abs_le.mp (success_distance_le short long 0 0 observe decision)).2
   simpa [successProbability] using h
 
-/-- Componentwise convergence of the two route laws gives convergence of the optimal success.
-The error bound is uniform over decision rules, even when the observation space is infinite. -/
+private theorem discrepancy_tendsto {κ : Type*} {l : Filter κ}
+    {short long : κ → ι → ℝ} {short' long' : ι → ℝ}
+    (hs : ∀ i, Tendsto (fun n => short n i) l (𝓝 (short' i)))
+    (hl : ∀ i, Tendsto (fun n => long n i) l (𝓝 (long' i))) :
+    Tendsto (fun n => discrepancy (short n) (long n) short' long') l (𝓝 0) := by
+  have hterm (i : ι) : Tendsto (fun n => |short n i - short' i| + |long n i - long' i|) l (𝓝 0) := by
+    simpa using (((hs i).sub (tendsto_const_nhds (x := short' i))).abs.add
+      ((hl i).sub (tendsto_const_nhds (x := long' i))).abs)
+  simpa [discrepancy] using (tendsto_finsetSum (s := univ)
+    (fun i _ => hterm i)).div_const (2 : ℝ)
+
+/-- Componentwise convergence of the route laws gives convergence to the ideal optimum.
+The error bound is uniform over decisions, including on an infinite observation space. -/
 theorem optimalSuccess_tendsto {κ : Type*} {l : Filter κ}
+    {short long : κ → ι → ℝ} {short' long' : ι → ℝ}
+    (hs : ∀ i, Tendsto (fun n => short n i) l (𝓝 (short' i)))
+    (hl : ∀ i, Tendsto (fun n => long n i) l (𝓝 (long' i)))
+    (observe : ι → β) :
+    Tendsto (fun n => optimalSuccess (short n) (long n) observe)
+      l (𝓝 (optimalSuccess short' long' observe)) := by
+  let e n := discrepancy (short n) (long n) short' long'
+  let a := optimalSuccess short' long' observe
+  have he : Tendsto e l (𝓝 0) := discrepancy_tendsto hs hl
+  have hub (n : κ) : optimalSuccess (short n) (long n) observe ≤ a + e n := by
+    apply csSup_le (range_nonempty _)
+    rintro _ ⟨d,rfl⟩
+    have h := (abs_le.mp (success_distance_le (short n) (long n) short' long' observe d)).2
+    have hmax : successProbability short' long' observe d ≤ a :=
+      le_csSup (successes_bdd _ _ _) ⟨d, rfl⟩
+    dsimp only [e]
+    linarith only [h, hmax]
+  have hlb (n : κ) : a - e n ≤ optimalSuccess (short n) (long n) observe := by
+    apply sub_le_iff_le_add.mpr
+    apply csSup_le (range_nonempty _)
+    rintro _ ⟨d,rfl⟩
+    have h := (abs_le.mp (success_distance_le (short n) (long n) short' long' observe d)).1
+    have hmax : successProbability (short n) (long n) observe d ≤
+        optimalSuccess (short n) (long n) observe := le_csSup (successes_bdd _ _ _) ⟨d, rfl⟩
+    dsimp only [e]
+    linarith only [h, hmax]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le
+    (by simpa using (tendsto_const_nhds (x := a)).sub he)
+    (by simpa using (tendsto_const_nhds (x := a)).add he) hlb hub
+
+private theorem successProbability_tendsto {κ : Type*} {l : Filter κ}
+    {short long : κ → ι → ℝ} {short' long' : ι → ℝ}
+    (hs : ∀ i, Tendsto (fun n => short n i) l (𝓝 (short' i)))
+    (hl : ∀ i, Tendsto (fun n => long n i) l (𝓝 (long' i)))
+    (observe : ι → β) (decision : β → Bool) :
+    Tendsto (fun n => successProbability (short n) (long n) observe decision)
+      l (𝓝 (successProbability short' long' observe decision)) := by
+  let a := successProbability short' long' observe decision
+  let e n := discrepancy (short n) (long n) short' long'
+  have he : Tendsto e l (𝓝 0) := discrepancy_tendsto hs hl
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le
+    (g := fun n => a - e n) (h := fun n => a + e n)
+  · simpa using (tendsto_const_nhds (x := a)).sub he
+  · simpa using (tendsto_const_nhds (x := a)).add he
+  · intro n
+    have h := (abs_le.mp (success_distance_le (short n) (long n) short' long' observe decision)).1
+    dsimp only [a, e]
+    linarith only [h]
+  · intro n
+    have h := (abs_le.mp (success_distance_le (short n) (long n) short' long' observe decision)).2
+    dsimp only [a, e]
+    linarith only [h]
+
+private theorem endpoint_success_limits {κ : Type*} {l : Filter κ}
     {short long : κ → ι → ℝ} {short' long' : ι → ℝ} {a : ℝ}
     (hs : ∀ i, Tendsto (fun n => short n i) l (𝓝 (short' i)))
     (hl : ∀ i, Tendsto (fun n => long n i) l (𝓝 (long' i)))
     (observe : ι → β) (decision : β → Bool)
     (hmax : ∀ d : β → Bool, successProbability short' long' observe d ≤ a)
     (hattain : successProbability short' long' observe decision = a) :
-    Tendsto (fun n => optimalSuccess (short n) (long n) observe) l (𝓝 a) := by
-  let e n := discrepancy (short n) (long n) short' long'
-  have he : Tendsto e l (𝓝 0) := by
-    have hterm (i : ι) : Tendsto (fun n => |short n i - short' i| + |long n i - long' i|) l (𝓝 0) := by
-      simpa using (((hs i).sub (tendsto_const_nhds (x := short' i))).abs.add
-        ((hl i).sub (tendsto_const_nhds (x := long' i))).abs)
-    simpa [e, discrepancy] using (tendsto_finsetSum (s := univ)
-      (fun i _ => hterm i)).div_const (2 : ℝ)
-  have hub (n : κ) : optimalSuccess (short n) (long n) observe ≤ a + e n := by
-    apply csSup_le (range_nonempty _)
-    rintro _ ⟨d,rfl⟩
-    have h := (abs_le.mp (success_distance_le (short n) (long n) short' long' observe d)).2
-    dsimp only [e]
-    linarith only [h, hmax d]
-  have hlb (n : κ) : a - e n ≤ optimalSuccess (short n) (long n) observe := by
-    have h := (abs_le.mp (success_distance_le (short n) (long n) short' long' observe decision)).1
-    calc
-      _ ≤ successProbability (short n) (long n) observe decision := by
-        dsimp only [e]
-        linarith only [h, hattain]
-      _ ≤ _ := le_csSup (successes_bdd _ _ _) ⟨decision,rfl⟩
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le
-    (by simpa using (tendsto_const_nhds (x := a)).sub he)
-    (by simpa using (tendsto_const_nhds (x := a)).add he) hlb hub
+    Tendsto (fun n => optimalSuccess (short n) (long n) observe) l (𝓝 a) ∧
+    Tendsto (fun n => successProbability (short n) (long n) observe decision) l (𝓝 a) := by
+  have hopt : optimalSuccess short' long' observe = a := by
+    apply le_antisymm
+    · apply csSup_le (range_nonempty _)
+      rintro _ ⟨d, rfl⟩
+      exact hmax d
+    · rw [← hattain]
+      exact le_csSup (successes_bdd _ _ _) ⟨decision, rfl⟩
+  exact ⟨hopt ▸ optimalSuccess_tendsto hs hl observe,
+    hattain ▸ successProbability_tendsto hs hl observe decision⟩
 
 end Continuity
 
@@ -233,7 +285,9 @@ theorem distinctClock_endpoint_success {κ β : Type*} {l : Filter κ}
     (h : ∀ b, Tendsto (fun n => w n b) l (𝓝 (1/64)))
     (observe : Side × Side → β) (decision : β → Bool)
     (hdecision : ∀ p, decision (observe p) = (isAxisClass p.1 || isAxisClass p.2)) :
-    Tendsto (fun n => optimalSuccess (pairOnce (w n)) (pairTwice (w n)) observe) l (𝓝 (7/8)) := by
+    Tendsto (fun n => optimalSuccess (pairOnce (w n)) (pairTwice (w n)) observe) l (𝓝 (7/8)) ∧
+    Tendsto (fun n => successProbability (pairOnce (w n)) (pairTwice (w n)) observe decision)
+      l (𝓝 (7/8)) := by
   have hattain : successProbability (independentLaw oneStepSideLaw) (independentLaw twoStepSideLaw)
       observe decision = 7/8 := by
     calc
@@ -245,7 +299,7 @@ theorem distinctClock_endpoint_success {κ β : Type*} {l : Filter κ}
         intro p _
         rw [hdecision p, decodeFullRealEndpoint_eq p]
       _ = _ := (independent_depth_success realEndpoint decodeFullRealEndpoint).2
-  refine optimalSuccess_tendsto (short' := independentLaw oneStepSideLaw)
+  refine endpoint_success_limits (short' := independentLaw oneStepSideLaw)
     (long' := independentLaw twoStepSideLaw) ?_ ?_ observe decision
     (fun d => (independent_depth_success observe d).1) hattain
   · intro j
@@ -268,13 +322,15 @@ theorem repeatedClock_endpoint_success {κ β : Type*} {l : Filter κ} {w : κ �
     (h : ∀ b, Tendsto (fun n => w n b) l (𝓝 (1/8)))
     (observe : Side → β) (decision : β → Bool)
     (hdecision : ∀ p, decision (observe p) = isAxisClass p) :
-    Tendsto (fun n => optimalSuccess (sideOnce (w n)) (sideTwice (w n)) observe) l (𝓝 (3/4)) := by
+    Tendsto (fun n => optimalSuccess (sideOnce (w n)) (sideTwice (w n)) observe) l (𝓝 (3/4)) ∧
+    Tendsto (fun n => successProbability (sideOnce (w n)) (sideTwice (w n)) observe decision)
+      l (𝓝 (3/4)) := by
   have hattain : successProbability oneStepSideLaw twoStepSideLaw observe decision = 3/4 := by
     have hcanonical (i : Side) : decodeFullRealEndpoint (realEndpoint (i,i)) = isAxisClass i := by
       rw [decodeFullRealEndpoint_eq, Bool.or_self]
     simpa only [successProbability, hdecision, hcanonical] using
       (repeated_depth_success (fun j => realEndpoint (j,j)) decodeFullRealEndpoint).2
-  refine optimalSuccess_tendsto (short' := oneStepSideLaw) (long' := twoStepSideLaw)
+  refine endpoint_success_limits (short' := oneStepSideLaw) (long' := twoStepSideLaw)
     ?_ ?_ observe decision (fun d => (repeated_depth_success observe d).1) hattain
   · intro j
     cases j

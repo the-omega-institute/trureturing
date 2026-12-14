@@ -201,22 +201,15 @@ private theorem cutoffPhaseSum_inv (cut : ℝ → Finset α) (w : α → ℕ) (o
   congr 2
   ring
 
-/-- A fixed-base phase limit and a multiplicity counting asymptotic give the limiting
-paired label law for the two clocks read on the same occurrence. -/
-theorem sampleMeasure_tendsto {cut : ℝ → Finset α} {w : α → ℕ} {ordinate : α → ℝ}
+private theorem sampleMode_tendsto {cut : ℝ → Finset α} {w : α → ℕ} {ordinate : α → ℝ}
     {C : ℝ} (hC : 0 < C)
     (hcount : Tendsto (fun H : ℝ => ((∑ j ∈ cut H, w j : ℕ) : ℝ) / (H * Real.log H))
       atTop (𝓝 C))
     (hfixed : ∀ x : ℝ, 1 < x → ∃ A : ℂ,
-      Tendsto (fun H : ℝ => cutoffPhaseSum cut w ordinate x H / (H : ℂ)) atTop (𝓝 A)) :
-    Tendsto (fun H => (countingMeasure (cut H) w (primePairPhase ∘ ordinate)).normalize)
-      atTop (𝓝 (uniformTorus (Fin 2))) := by
-  have hpositive : ∀ᶠ H : ℝ in atTop, (∑ j ∈ cut H, w j) ≠ 0 := by
-    filter_upwards [hcount.eventually (lt_mem_nhds hC)] with H hp
-    intro hz
-    simp [hz] at hp
-  apply (tendsto_iff_fourier _).mpr
-  intro k hk
+      Tendsto (fun H : ℝ => cutoffPhaseSum cut w ordinate x H / (H : ℂ)) atTop (𝓝 A))
+    (k : Fin 2 → ℤ) (hk : k ≠ 0) :
+    Tendsto (fun H => cutoffPhaseSum cut w ordinate (primePairMode k) H /
+      ((∑ j ∈ cut H, w j : ℕ) : ℂ)) atTop (𝓝 0) := by
   let x := primePairMode k
   have hx : 0 < x := primePairMode_pos k
   have hne : x ≠ 1 := primePairMode_ne_one hk
@@ -229,10 +222,7 @@ theorem sampleMeasure_tendsto {cut : ℝ → Finset α} {w : α → ℕ} {ordina
       rw [map_div₀, conj_ofReal, ← cutoffPhaseSum_inv]
     · exact hfixed x hlarge
   obtain ⟨A,hA⟩ := hphase
-  refine (tendsto_frequency_div_count hC hcount hA).congr' ?_
-  filter_upwards [hpositive] with H hn
-  rw [integral_countingMeasure_normalize (cut H) w (primePairPhase ∘ ordinate) _ hn]
-  simp only [Function.comp_apply, cutoffPhaseSum, x, mFourier_primePairPhase, ofReal_natCast]
+  exact tendsto_frequency_div_count hC hcount hA
 
 end PairedSample
 
@@ -269,45 +259,40 @@ theorem sameOccurrence_label_limits {cut : ℝ → Finset α} {w : α → ℕ} {
         then (w j : ℝ≥0∞) else 0) / ((∑ j ∈ cut H, w j : ℕ) : ℝ≥0∞)) atTop
       (𝓝 (if b = c then 1/8 else 0)) := by
   classical
-  have hμ := sampleMeasure_tendsto hC hcount hfixed
+  let raw (t : ℝ) : Fin 2 → ℝ :=
+    ![t * Real.log 2 / (2 * Real.pi), t * Real.log 3 / (2 * Real.pi)]
+  let ν (H : ℝ) := (countingMeasure (cut H) w (raw ∘ ordinate)).normalize
+  have hproj (t : ℝ) : phaseProjection (raw t) = primePairPhase t := by
+    funext i
+    fin_cases i <;> rfl
+  have hprojM : Measurable phaseProjection :=
+    (continuous_pi (fun i => (AddCircle.continuous_mk' (1 : ℝ)).comp (continuous_apply i))).measurable
   have hpositive := eventually_weighted_count_ne_zero hC hcount
-  constructor
-  · refine (tendsto_pairedArc hμ b c).congr' ?_
+  have hmodes (k : Fin 2 → ℤ) (hk : k ≠ 0) :
+      Tendsto (fun H => ∫ z, UnitAddTorus.mFourier k z ∂((ν H).map phaseProjection).toMeasure)
+        atTop (𝓝 0) := by
+    refine (sampleMode_tendsto hC hcount hfixed k hk).congr' ?_
     filter_upwards [hpositive] with H hn
-    rw [countingMeasure_normalize_apply (cut H) w (primePairPhase ∘ ordinate) (pairedArc b c) hn]
+    rw [ProbabilityMeasure.toMeasure_map,
+      integral_map hprojM.aemeasurable (UnitAddTorus.mFourier k).continuous.aestronglyMeasurable]
+    change _ = ∫ x, UnitAddTorus.mFourier k (phaseProjection x)
+      ∂((countingMeasure (cut H) w (raw ∘ ordinate)).normalize : Measure (Fin 2 → ℝ))
+    rw [integral_countingMeasure_normalize (cut H) w (raw ∘ ordinate) _ hn]
+    simp only [Function.comp_apply, hproj, cutoffPhaseSum, mFourier_primePairPhase]
+  obtain ⟨hjoint, hdiagonal⟩ := tendsto_floor_label_laws ν hmodes b c
+  constructor
+  · refine hjoint.congr' ?_
+    filter_upwards [hpositive] with H hn
+    change ((countingMeasure (cut H) w (raw ∘ ordinate)).normalize : Measure (Fin 2 → ℝ))
+      {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ) ∧ ⌊8 * Int.fract (x 1)⌋ = (c.val : ℤ)} = _
+    rw [countingMeasure_normalize_apply _ _ _ _ hn]
     congr 1
-    apply Finset.sum_congr rfl
-    intro j _
-    have hmem : primePairPhase (ordinate j) ∈ pairedArc b c ↔
-        phaseLabel 2 (ordinate j) = b.val ∧ phaseLabel 3 (ordinate j) = c.val := by
-      simp only [pairedArc, mem_inter_iff, mem_preimage, primePairPhase, Matrix.cons_val_zero,
-        Matrix.cons_val_one, eighthArc_iff_floor, phaseLabel]
-    simp only [Function.comp_apply, hmem]
-  · by_cases hbc : b = c
-    · subst c
-      simp only [and_self]
-      have hmarg := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous
-        _ (uniformTorus (Fin 2)) hμ (continuous_apply (0 : Fin 2))
-      have hHaar : (uniformTorus (Fin 2)).map (fun z => z (0 : Fin 2)) = uniformCircle := by
-        apply Subtype.ext
-        exact (measurePreserving_eval (fun _ : Fin 2 => (uniformCircle : Measure UnitAddCircle)) 0).map_eq
-      rw [hHaar] at hmarg
-      refine (tendsto_firstArc hmarg b).congr' ?_
-      filter_upwards [hpositive] with H hn
-      rw [countingMeasure_normalize_apply (cut H) w (primePairPhase ∘ ordinate) _ hn]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j _
-      have hmem : primePairPhase (ordinate j) ∈ (fun z => z 0) ⁻¹' eighthArc b ↔
-          phaseLabel 2 (ordinate j) = b.val := by
-        simp only [mem_preimage, primePairPhase, Matrix.cons_val_zero, eighthArc_iff_floor, phaseLabel]
-      simp only [Function.comp_apply, hmem]
-    · simp only [ite_eq_right hbc]
-      refine (tendsto_const_nhds (x := (0 : ℝ≥0∞))).congr' (Eventually.of_forall fun H => ?_)
-      have hz (j : α) : ¬(phaseLabel 2 (ordinate j) = b.val ∧ phaseLabel 2 (ordinate j) = c.val) := by
-        intro ⟨hb,hc⟩
-        exact hbc (Fin.ext (by exact_mod_cast hb.symm.trans hc))
-      simp [hz]
+  · refine hdiagonal.congr' ?_
+    filter_upwards [hpositive] with H hn
+    change ((countingMeasure (cut H) w (raw ∘ ordinate)).normalize : Measure (Fin 2 → ℝ))
+      {x | ⌊8 * Int.fract (x 0)⌋ = (b.val : ℤ) ∧ ⌊8 * Int.fract (x 0)⌋ = (c.val : ℤ)} = _
+    rw [countingMeasure_normalize_apply _ _ _ _ hn]
+    congr 1
 
 end GateLabels
 
@@ -362,19 +347,27 @@ theorem sameOrdinate_endpoint_limits {cut : ℝ → Finset α} {w : α → ℕ} 
     Tendsto (fun H => optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
       (fun i => realEndpoint (i,i))) atTop (𝓝 (3/4)) ∧
     Tendsto (fun H => optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
-      (fun i => observeResetPair (realEndpoint (i,i)))) atTop (𝓝 (3/4)) := by
-  refine ⟨distinctClock_endpoint_success (empiricalPairLaw_distinct hC hcount hfixed)
-      realEndpoint decodeFullRealEndpoint (decodeFullRealEndpoint_eq),
-    distinctClock_endpoint_success (empiricalPairLaw_distinct hC hcount hfixed)
-      (observeResetPair ∘ realEndpoint) decodeResetPair (fun i => by
-        change decodeFullRealEndpoint (realEndpoint i) = _
-        exact decodeFullRealEndpoint_eq i),
-    repeatedClock_endpoint_success (empiricalPairLaw_repeated hC hcount hfixed)
-      (fun i => realEndpoint (i,i)) decodeFullRealEndpoint (fun i => by simpa only [Bool.or_self] using decodeFullRealEndpoint_eq (i,i)),
-    repeatedClock_endpoint_success (empiricalPairLaw_repeated hC hcount hfixed)
-      (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair (fun i => by
-        change decodeFullRealEndpoint (realEndpoint (i,i)) = _
-        simpa only [Bool.or_self] using decodeFullRealEndpoint_eq (i,i))⟩
+      (fun i => observeResetPair (realEndpoint (i,i)))) atTop (𝓝 (3/4)) ∧
+    Tendsto (fun H => successProbability (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H))
+      (observeResetPair ∘ realEndpoint) decodeResetPair) atTop (𝓝 (7/8)) ∧
+    Tendsto (fun H => successProbability (sideOnce (w₂ H)) (sideTwice (w₂ H))
+      (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair) atTop (𝓝 (3/4)) := by
+  have hdistinct := empiricalPairLaw_distinct hC hcount hfixed
+  have hrepeated := empiricalPairLaw_repeated hC hcount hfixed
+  have hfullPair := distinctClock_endpoint_success hdistinct
+    realEndpoint decodeFullRealEndpoint decodeFullRealEndpoint_eq
+  have hresetPair := distinctClock_endpoint_success hdistinct
+    (observeResetPair ∘ realEndpoint) decodeResetPair (fun i => by
+      change decodeFullRealEndpoint (realEndpoint i) = _
+      exact decodeFullRealEndpoint_eq i)
+  have hfullSide := repeatedClock_endpoint_success hrepeated
+    (fun i => realEndpoint (i,i)) decodeFullRealEndpoint (fun i => by
+      simpa only [Bool.or_self] using decodeFullRealEndpoint_eq (i,i))
+  have hresetSide := repeatedClock_endpoint_success hrepeated
+    (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair (fun i => by
+      change decodeFullRealEndpoint (realEndpoint (i,i)) = _
+      simpa only [Bool.or_self] using decodeFullRealEndpoint_eq (i,i))
+  exact ⟨hfullPair.1, hresetPair.1, hfullSide.1, hresetSide.1, hresetPair.2, hresetSide.2⟩
 
 end RouteLimits
 

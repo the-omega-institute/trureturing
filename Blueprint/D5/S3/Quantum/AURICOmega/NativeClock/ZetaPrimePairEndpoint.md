@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ZetaPrimePairEndpoint.zeta
 
 *Commentary.*
 
-The frozen cutoff phase limit and positive zero-count asymptotic apply to the multiplicity-weighted sample.
+The frozen D5.S3.Zeros.GRH.riemannHypothesis supplies the critical-line reduction. The fixed-base phase and zero-count limits make the normalized nonconstant character integrals tend to zero for the multiplicity-weighted sample.
 
 **Theorem 1.2 (The full and reset observations attain both limits).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ZetaPrimePairEndpoint.zeta
 
 *Commentary.*
 
-At equal depth priors the full projective operator and the two reset readings share the limits seven eighths and three quarters for the two protocols.
+The routes have equal prior probabilities and draw independently with replacement between steps. The two reset inputs read the same sampled word. The full operator optimum, two-reset optimum, and fixed reset decision tend to seven eighths for distinct clocks and three quarters for a repeated clock.
 
 ## References
 

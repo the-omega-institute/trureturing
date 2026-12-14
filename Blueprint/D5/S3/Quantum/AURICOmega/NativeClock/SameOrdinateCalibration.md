@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SameOrdinateCalibration.sa
 
 *Commentary.*
 
-The nonzero torus characters vanish by applying the fixed-frequency phase estimate to the positive base 2^m 3^n or its reciprocal, whichever is greater than one. Continuity sets give the discrete label limits.
+The normalized nonconstant character integrals tend to zero by the fixed-frequency estimate for the base 2^m 3^n or its reciprocal, whichever exceeds one. Apply the frozen joint and repeated-first floor-label law to the multiplicity-weighted real phases.
 
 **Theorem 1.2 (Full projective and reset endpoint limits).**
 

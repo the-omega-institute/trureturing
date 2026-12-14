@@ -73,7 +73,11 @@ theorem zeta_sameOrdinate_endpoint_limits :
     Tendsto (fun H => optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
       (fun i => realEndpoint (i,i))) atTop (𝓝 (3/4)) ∧
     Tendsto (fun H => optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
-      (fun i => observeResetPair (realEndpoint (i,i)))) atTop (𝓝 (3/4)) :=
+      (fun i => observeResetPair (realEndpoint (i,i)))) atTop (𝓝 (3/4)) ∧
+    Tendsto (fun H => successProbability (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H))
+      (observeResetPair ∘ realEndpoint) decodeResetPair) atTop (𝓝 (7/8)) ∧
+    Tendsto (fun H => successProbability (sideOnce (w₂ H)) (sideTwice (w₂ H))
+      (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair) atTop (𝓝 (3/4)) :=
   sameOrdinate_endpoint_limits (by positivity) zero_count_limit zero_phase_limit
 
 end D5.S3.Quantum.AURICOmega.NativeClock.ZetaPrimePairEndpoint
