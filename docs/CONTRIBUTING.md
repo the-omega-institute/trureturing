@@ -658,13 +658,16 @@ make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../truretur
 cd ../trureturing-SESSION-ID
 ```
 
-This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+This creates `lane/governance/first-docs` and restores the locked .NET dependencies
+when the selected checkout contains `Meta/tools-release.json`.
 The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
 With `DEST`, selection is limited to that path. Without `DEST`, a compatible
 registered worktree can be selected elsewhere. A matching task branch can
 resume with existing changes. Reassigning a different branch requires a clean
 tree and the HEAD-age or stale-marker condition from §6.1. Set
-`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the contributor
+routes. When no route accepts the request, the pinned Chrono allocator handles
+it with the same destination, base and disk policy.
 
 Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
 commit the current changes. Run `make worktree-publish HEAD=<task-branch>`

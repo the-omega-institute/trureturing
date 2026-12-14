@@ -548,8 +548,8 @@ worktree: export WORKTREE_FRESH_PROFILE := Meta/worktree-allocator/fresh$(WORKTR
 worktree: export WORKTREE_POOL_PROFILE := Meta/worktree-allocator/pool$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_FIRST_PROFILE := Meta/worktree-allocator/first$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_FALLBACK_PROFILE := Meta/worktree-allocator/initialization$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
-worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
 	@case "$$(uname -s)/$$(uname -m)" in \
@@ -564,10 +564,6 @@ worktree:
 	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
 	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
 
-.PHONY: worktree-legacy-allocate
-worktree-legacy-allocate: worktree-legacy-backend-tools
-	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
-
 .PHONY: worktree-resume-manifest
 worktree-resume-manifest:
 	@test ! -e tools && test ! -L tools
@@ -575,8 +571,6 @@ worktree-resume-manifest:
 	@jq -n --rawfile root_manifest lake-manifest.json --rawfile reg_manifest Reg/lake-manifest.json \
 	  --rawfile reg_lakefile Reg/lakefile.toml '$$ARGS.named' | "$$WORKTREE_REG_VERIFIER"
 
-.PHONY: worktree-legacy-backend-tools
-worktree-legacy-backend-tools: | install-tools
 endif
 
 .PHONY: deposit-evidence-table
