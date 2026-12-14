@@ -12,7 +12,9 @@ license: citation-only
 triage: anchor
 ---
 
-## Verified locators
+## Verified locator
+
+[DLMF Chapter 18, Orthogonal Polynomials](https://dlmf.nist.gov/18).
 
 Set the DLMF degree to ℓ, the parameters to α = a and β = 0, and
 q = (1 − x)/2. Expanding the terminating hypergeometric representation in
