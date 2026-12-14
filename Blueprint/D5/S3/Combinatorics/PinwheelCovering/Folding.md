@@ -52,9 +52,48 @@ Lean statement: `D5/S3/Combinatorics/PinwheelCovering/Folding.cover_kernel_fourt
 
 Add z agents of a common positive period p to the three fixed teams. If the total density is at least 139/120, the fourth team contributes at least 23/280. This gives 23p ≤ 280z, so p ≤ floor(280z/23) ≤ 13z. Thus ceil(p/13) ≤ z, and the z agents cycle through all residual slots. The conclusion concerns these fixed first three teams with an arbitrary fourth team.
 
+**Definition 1.5 (Integer Residue Cycling).**
+
+Lean statement: `D5/S3/Combinatorics/PinwheelCovering/Folding.roundRobin`
+
+*Formalization.* `D5/S3/Combinatorics/PinwheelCovering/Folding.roundRobin` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The assigned index is the Euclidean remainder of the slot number modulo the positive team size.
+
+**Theorem 1.6 (Repeated Residues and Team Size).**
+
+Lean statement: `D5/S3/Combinatorics/PinwheelCovering/Folding.roundRobin_gap`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PinwheelCovering/Folding.roundRobin_gap` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Two increasing integer slots with equal residue indices differ by a positive multiple of the team size.
+
+**Theorem 1.7 (Filling a Calendar).**
+
+Lean statement: `D5/S3/Combinatorics/PinwheelCovering/Folding.splice`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PinwheelCovering/Folding.splice` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A partial calendar with valid gaps combines with a residual schedule when the residual ranking is strictly increasing and takes each required residual gap back to a valid original gap.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/Folding.IsSchedule`
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/Folding.cover_kernel`
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/Folding.cover_kernel_fourth`
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/Folding.fold_team`
+- Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/Folding.roundRobin`
+- Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/Folding.roundRobin_gap`
+- Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/Folding.splice`

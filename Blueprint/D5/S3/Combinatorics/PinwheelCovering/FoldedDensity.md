@@ -64,6 +64,42 @@ Lean statement: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.ceilDiv_thre
 
 For fixed successive fold ratios r/a, s/c and t/f with positive denominators, the result of three ceiling folds on a period n is at most the ceiling of (n r s t + (a − 1) s t + a (c − 1) t)/(a c f). The first two rounding errors are bounded by the corresponding denominator minus one after scaling. The third rounding is retained as a ceiling.
 
+**Theorem 1.6 (Ceiling Rounding Error).**
+
+Lean statement: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.mul_ceilDiv_le_add_pred`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.mul_ceilDiv_le_add_pred` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Scaling the ceiling quotient back by its positive denominator adds at most the denominator minus one.
+
+**Theorem 1.7 (Positive Folded Periods).**
+
+Lean statement: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.foldPeriod_pos`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.foldPeriod_pos` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A positive original period stays positive after a balanced fold with positive remaining capacity.
+
+**Theorem 1.8 (Affine Bound for Two Rounded Folds).**
+
+Lean statement: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.mul_two_folds_le`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.mul_two_folds_le` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+After multiplying the twice-folded period by the two denominators, its value is bounded by the unrounded product plus the two scaled rounding allowances.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.ThreePeriodThreshold`
@@ -71,4 +107,7 @@ For fixed successive fold ratios r/a, s/c and t/f with positive denominators, th
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.cover_of_second_period_ge_fifteen`
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.density`
 - Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.density_le_folded`
+- Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.foldPeriod_pos`
+- Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.mul_ceilDiv_le_add_pred`
+- Truth anchor: `D5/S3/Combinatorics/PinwheelCovering/FoldedDensity.mul_two_folds_le`
 - Dependency: [D5/S3/Combinatorics/PinwheelCovering/Folding](Folding.md)
