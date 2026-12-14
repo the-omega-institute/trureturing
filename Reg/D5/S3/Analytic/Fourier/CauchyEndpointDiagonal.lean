@@ -32,14 +32,14 @@ private theorem endpoint_dependence : diagonalIntegral 1 0 0 ≠ diagonalIntegra
   have hp : 0 < log 2 := log_pos (by norm_num)
   positivity
 
-private abbrev shiftedSignature := ScalarObservation (ℝ × ℝ)
+private abbrev shiftedSignature := ScalarObservation (Σ _ : ℝ, ℝ)
 
-private def kernel (p : ℝ × ℝ) (u : ℝ) : ℝ := continuedCauchy p.1 (p.1 - p.2) u u
+private def kernel (p : Σ _ : ℝ, ℝ) (u : ℝ) : ℝ := continuedCauchy p.1 (p.1 - p.2) u u
 
 def kernelArena : Arena where
   signature := shiftedSignature
   Law V := ∀ {N δ u : ℝ}, 0 ≤ δ → δ < N → 0 < u →
-    V.readout () (N, δ) u = log ((2 * N + u - δ) / (u + δ)) / (2 * N - 2 * δ)
+    V.readout () ⟨N, δ⟩ u = log ((2 * N + u - δ) / (u + δ)) / (2 * N - 2 * δ)
 
 private theorem kernel_shift_fails : ¬ kernelArena.Law (observe fun p u => kernel p u + 1) := by
   intro h
@@ -56,7 +56,7 @@ def kernelEvidence : Registration kernelArena (type_of% @continuedCauchy_diag_eq
     kernelArena.Law (observe kernel) (observe fun p u => kernel p u + 1) kernel_shift_fails
   dependence := by
     intro _
-    refine ⟨(1, 0), (2 : ℝ), (4 : ℝ), ?_⟩
+    refine ⟨⟨1, 0⟩, (2 : ℝ), (4 : ℝ), ?_⟩
     change continuedCauchy 1 (1 - 0) 2 2 ≠ continuedCauchy 1 (1 - 0) 4 4
     rw [continuedCauchy_diag_eq_log (by norm_num : (0 : ℝ) ≤ 0) (by norm_num) (by norm_num),
       continuedCauchy_diag_eq_log (by norm_num : (0 : ℝ) ≤ 0) (by norm_num) (by norm_num)]
@@ -97,12 +97,12 @@ def kernelAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-private def integral (p : ℝ × ℝ) (m : ℝ) : ℝ := diagonalIntegral p.1 m p.2
+private def integral (p : Σ _ : ℝ, ℝ) (m : ℝ) : ℝ := diagonalIntegral p.1 m p.2
 
 def integralArena : Arena where
   signature := shiftedSignature
   Law V := ∀ {N δ m : ℝ}, 0 < m → 0 ≤ δ → δ < N →
-    V.readout () (N, δ) m =
+    V.readout () ⟨N, δ⟩ m =
       ((m + (2 * N - δ)) * log (m + (2 * N - δ)) -
         (2 * N - δ) * log (2 * N - δ) - ((m + δ) * log (m + δ) - δ * log δ)) /
           (2 * N - 2 * δ)
@@ -120,7 +120,7 @@ def integralEvidence : Registration integralArena (type_of% @diagonalIntegral_eq
   variation := ⟨@diagonalIntegral_eq, observe fun p m => integral p m + 1, integral_shift_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     integralArena.Law (observe integral) (observe fun p m => integral p m + 1) integral_shift_fails
-  dependence := fun _ => ⟨(1, 0), (0 : ℝ), (2 : ℝ), endpoint_dependence⟩
+  dependence := fun _ => ⟨⟨1, 0⟩, (0 : ℝ), (2 : ℝ), endpoint_dependence⟩
 
 def integralAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@diagonalIntegral_eq) (Realization shiftedSignature) Unit Unit where
