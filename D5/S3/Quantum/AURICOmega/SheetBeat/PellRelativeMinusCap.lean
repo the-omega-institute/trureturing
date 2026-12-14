@@ -744,19 +744,19 @@ private theorem step_chart {c : ℚ} (r : Fin 3) {p : Coefficients}
   unfold step PellRelativeMinusCap.step
   rw [chart_scale _ (inv_ne_zero hTrace.ne'), chart_squared hP hS, chart_pinch r hc hw hz ha hb]
 
-private theorem step_zero_positive {c : ℚ} {p : Coefficients}
-    (hc : 0 < c) (hw : 0 < p.w) (hx : 0 < p.x) (ha : 0 < p.a)
-    (hb : 0 < p.b) (hz : 0 ≤ p.z) :
-    0 < (p.step c 0).w ∧ 0 ≤ (p.step c 0).z ∧
-      0 < (p.step c 0).a ∧ 0 < (p.step c 0).b := by
-  norm_num [step, pinch, squared, scale]
-  exact ⟨by positivity, by positivity, by positivity, by positivity⟩
+/-- The coefficient step preserves the positive homogeneous chart. -/
+theorem step_positive (r : Fin 3) {c : ℚ} {p : Coefficients}
+    (hc : 0 < c) (hw : 0 < p.w) (hx : 0 < p.x) (ha : 0 < p.a) (hb : 0 < p.b) (hz : 0 ≤ p.z) :
+    0 < (p.step c r).w ∧ 0 ≤ (p.step c r).z ∧ 0 < (p.step c r).a ∧ 0 < (p.step c r).b := by
+  fin_cases r <;> norm_num [step, pinch, squared, scale] <;>
+    exact ⟨by positivity, by positivity, by positivity, by positivity⟩
 
 end Coefficients
 
 open Coefficients
 
-private theorem positiveSideCoefficients {M : ℚ} {p : Coefficients}
+/-- The positive chart cap below one forces both side coefficients to be positive. -/
+theorem positiveSideCoefficients {M : ℚ} {p : Coefficients}
     (hM : M < 1) (hPlus : 0 < p.w + p.z) (hp : HasCap M p.chart) :
     0 < p.a ∧ 0 < p.b := by
   have hSum : 0 < p.a + p.b := (div_pos_iff_of_pos_right hPlus).mp hp.2.1
@@ -791,7 +791,7 @@ theorem ordered_side_pair_bound {c M : ℚ} {p : Coefficients}
     change 0 < 2 * p.x at h
     linarith only [h]
   obtain ⟨ha, hb⟩ := positiveSideCoefficients hM1 hPlus hp
-  obtain ⟨hw1, hz1, ha1, hb1⟩ := step_zero_positive hc hw hx ha hb hz
+  obtain ⟨hw1, hz1, ha1, hb1⟩ := step_positive 0 hc hw hx ha hb hz
   have ht0 := hp.2.2.1
   have htM := hp.2.2.2.1
   have hh := abs_le.mp hp.2.2.2.2
@@ -890,7 +890,7 @@ theorem ordered_side_pair_endpoint_witness {c M r : ℚ}
     rw [hChart']
     exact ⟨hU,hV,hM,le_rfl,by simp [abs_of_nonneg hM]⟩
   refine ⟨p,hw,hz,hp,?_⟩
-  obtain ⟨hw1,hz1,ha1,hb1⟩ := step_zero_positive hc hw hx ha hb hz
+  obtain ⟨hw1,hz1,ha1,hb1⟩ := step_positive 0 hc hw hx ha hb hz
   have hPinch : sidePinch e 1 p.chart = ⟨r,r,P,L⟩ := by
     rw [hChart']
     simp only [sidePinch, one_mul, P, L]
