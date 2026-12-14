@@ -17,7 +17,7 @@ internal sealed class PathDegreeSumDocument : IScribeDocumentDefinition
                     "If the induced graph on a finite set S contains no ordinary path on m vertices, " +
                     "where m is five, six, or seven, the sum of degrees within S is at most (m − 2)|S|. " +
                     "A vertex of degree at most the floor of (m − 2)/2 can be deleted at that cost. " +
-                    "If no such vertex exists, the ends of a longest path have a pair of adjacent indices " +
+                    "If no such vertex exists, the ends of a longest path have a common index in their two neighbor index sets " +
                     "that close the path into a cycle. Any edge to a vertex outside the cycle would extend " +
                     "the longest path, so the cycle's vertex set can be removed as an isolated set."))),
                 DescribeRole.Theorem),
