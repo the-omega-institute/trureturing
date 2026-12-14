@@ -12,7 +12,7 @@ internal sealed class FrasserFlagConnectivityDocument : IScribeDocumentDefinitio
     private static readonly Formula Graph = Call("graph", F.Id("I"), F.Id("K"));
     private static readonly Formula Kappa = Equal(Call("vertexConnectivity", Graph), F.Id("k"));
     private static readonly Formula Girth = Equal(Call("girth", Graph), D(3));
-    private static readonly Formula Lambda = Equal(F.Id("lambda"), Call("min",
+    private static readonly Formula Lambda = Equal(Call("edgeConnectivity", Graph), Call("min",
         Seq(F.Id("k"), Sp, Plus, Sp, F.Id("K"), Sp, Minus, Sp, D(1)),
         Seq(F.Id("k"), Sp, Left, Open, F.Id("k"), Sp, Minus, Sp, D(1), Right, Close)));
 
@@ -54,13 +54,7 @@ internal sealed class FrasserFlagConnectivityDocument : IScribeDocumentDefinitio
                     Paragraph(Text("Problem 4 in §6.5 asks for vertex connectivity, edge connectivity, girth, and other structural properties. These formulas give the three named invariants for Definition 3.1, with the graph constructed directly from its finite symmetric design. The hypotheses express nonempty points, equally many points and blocks, k points per block, a unique joining block for each distinct pair, k at least three, and K positive.")),
                     Paragraph(Text("The blocks through a point partition the other points into sets of size k−1. Hence every pencil has the same size. Counting flags by points and by blocks and using symmetry gives k blocks through each point. For a point outside a block, joining it to the k points of that block gives k distinct blocks through it, exhausting the pencil. Applying this to a point on a second block gives the needed intersection. Three distinct points of any block give the triangle.")),
                     Paragraph(Text("For K equal to one the edge connectivity is k. The two edge-cut sizes first coincide at K equal to (k−1)², and the edge connectivity stays at k(k−1) from that value onward."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("frasser-2026-expanded-flag-graph-connectivity"),
-                    ResolutionKind.Proved,
-                    [DeclarationHandle.Create(Prefix + "girth_eq_three_of_block"),
-                     DeclarationHandle.Create(Prefix + "vertexConnectivity_eq"),
-                     DeclarationHandle.Create(Prefix + "edgeConnectivity_eq")])))));
+                DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);

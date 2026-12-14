@@ -38,7 +38,7 @@ Within each block, the options consisting of a flag and a designated clone at it
 
 **Theorem 1.3 (The minimum of two edge cuts).**
 
-$$lambda = \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)$$
+$$\operatorname{edgeConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.edgeConnectivity_eq` (`✓ std3`). ∎
 
@@ -60,19 +60,9 @@ When split blocks agree with their points, assign min(K,k−1) copies to each cr
 
 **Theorem 1.4 (The three invariants of a symmetric design).**
 
-$$\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k \land \left(lambda = \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right) \land \operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3\right)$$
+$$\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k \land \left(\operatorname{edgeConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right) \land \operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity` (`✓ std3`). ∎
-
-*Resolves.* `Problems/frasser-2026-expanded-flag-graph-connectivity` (proved) by `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity` and `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.edgeConnectivity_eq` and `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.girth_eq_three_of_block` and `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.vertexConnectivity_eq`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"frasser-2026-expanded-flag-graph-connectivity","declaration_gid":"D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity","resolution_kind":"proved"} -->
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"frasser-2026-expanded-flag-graph-connectivity","declaration_gid":"D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.edgeConnectivity_eq","resolution_kind":"proved"} -->
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"frasser-2026-expanded-flag-graph-connectivity","declaration_gid":"D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.girth_eq_three_of_block","resolution_kind":"proved"} -->
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"frasser-2026-expanded-flag-graph-connectivity","declaration_gid":"D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.vertexConnectivity_eq","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
