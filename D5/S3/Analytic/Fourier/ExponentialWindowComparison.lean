@@ -195,9 +195,12 @@ private theorem energy_eq_whole (r : ℝ) (g : ℝ → ℝ) :
   ext t
   by_cases ht : t ∈ Ioi (0 : ℝ) <;> simp [causalDensity, ht]
 
-private theorem density_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
-    (∫ v, causalDensity r v * causalDensity s (t - v)) =
-      (r * causalDensity s t - s * causalDensity r t) / (r - s) := by
+/-- The convolution of two causal exponential densities with distinct positive rates. -/
+theorem causalDensity_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
+    let ρ (q : ℝ) := (Ioi 0).indicator (density q)
+    (∫ v, ρ r v * ρ s (t - v)) = (r * ρ s t - s * ρ r t) / (r - s) := by
+  change (∫ v, causalDensity r v * causalDensity s (t - v)) =
+    (r * causalDensity s t - s * causalDensity r t) / (r - s)
   have hr := hs.trans hrs
   have hd := sub_pos.mpr hrs
   by_cases ht : 0 < t
@@ -242,14 +245,14 @@ private theorem density_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : 
     simp_rw [hzero]
     simp [causalDensity, ht]
 
+-- Retain the protected private declaration identity in the frozen module.
+private theorem density_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
+    (∫ v, causalDensity r v * causalDensity s (t - v)) =
+      (r * causalDensity s t - s * causalDensity r t) / (r - s) :=
+  causalDensity_convolution hs hrs t
+
 private def forwardAverage (r : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ v, causalDensity r v * g (v + t)
-
-/-- The convolution of two causal exponential densities with distinct positive rates. -/
-theorem causalDensity_convolution {r s : ℝ} (hs : 0 < s) (hrs : s < r) (t : ℝ) :
-    let ρ (q : ℝ) := (Ioi 0).indicator (density q)
-    (∫ v, ρ r v * ρ s (t - v)) = (r * ρ s t - s * ρ r t) / (r - s) :=
-  density_convolution hs hrs t
 
 private theorem causalDensity_nonneg {r : ℝ} (hr : 0 < r) (t : ℝ) :
     0 ≤ causalDensity r t :=
@@ -311,7 +314,11 @@ private theorem energy_mix {r s : ℝ} (hs : 0 < s) (hrs : s < r)
         volume t]
       simp [mul_comm]
     dsimp only [f]
-    rw [integral_mul_const, hswap, density_convolution hs hrs]
+    have hconvolution :
+        (∫ v, causalDensity r v * causalDensity s (t - v)) =
+          (r * causalDensity s t - s * causalDensity r t) / (r - s) :=
+      causalDensity_convolution hs hrs t
+    rw [integral_mul_const, hswap, hconvolution]
     ring
   simp_rw [energy_eq_whole] at *
   simp_rw [hright]
