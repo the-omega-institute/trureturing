@@ -17,7 +17,7 @@ universe u v
 -- The point and block carriers have independent source universes.
 set_option linter.checkUnivs false in
 abbrev signature : Signature where
-  Params := Σ P : Type u, Σ B : Type v, (P → B → Prop) × ℕ
+  Params := Σ P : Type u, Σ B : Type v, Σ _ : P → B → Prop, ℕ
   State p := AutomorphismData p.2.2.1 p.2.2.2
   Role := Unit
   finiteRole := inferInstance
@@ -114,7 +114,7 @@ def classificationRegistration :
   sourceSelection := some {
     owner := `D5.S3.Geometry.FiniteGeometry.FrasserFlagAutomorphisms
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 1, 2, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "fn", "arg"]
@@ -177,7 +177,7 @@ def compositionRegistration :
   sourceSelection := some {
     owner := `D5.S3.Geometry.FiniteGeometry.FrasserFlagAutomorphisms
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 1, 2, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
       stateBinder := 4
