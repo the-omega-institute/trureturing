@@ -116,9 +116,9 @@ open private mixed_at_zero separation_at_zero from
 
 noncomputable section
 
-private abbrev Param := ℝ × ℝ × ℝ × ℝ
+abbrev Param := ℝ × ℝ × ℝ × ℝ
 
-private def capSep (rho : ℝ) (p : Param) : ℝ :=
+def capSep (rho : ℝ) (p : Param) : ℝ :=
   jointSeparation (movingCap rho p) (p.1,p.2.2)
 
 private def capMix (rho : ℝ) (p : Param) : ℝ :=
@@ -175,16 +175,16 @@ private theorem axis_coordinates {rho k : ℝ}
   · simp [axisScaledMean,hM0]
   · simp [axisGapCoord,hL0,hT0pos.ne']
 
-private abbrev MixedParam := ℝ × (ℝ × ℝ) × (ℝ × ℝ)
+abbrev MixedParam := ℝ × (ℝ × ℝ) × (ℝ × ℝ)
 
-private def scaledRotatedMixed (rho k : ℝ) (p : MixedParam) : ℝ :=
+def scaledRotatedMixed (rho k : ℝ) (p : MixedParam) : ℝ :=
   let ref : Param := (p.1,k,p.2.1)
   let sample : Param := (p.1,k,p.2.2)
   let u := axisScaledMean rho ref
   let v := axisGapCoord rho ref
   (-(capSep rho sample)) * u * v + capMix rho sample * ((p.1^2*u)^2-v^2)
 
-private theorem scaled_rotation_extension {rho k r q : ℝ}
+theorem scaled_rotation_extension {rho k r q : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) (hr : r ≠ 0) :
     let o : MixedParam := (0,(k,k),(r,q))
     ContinuousAt (scaledRotatedMixed rho k) o ∧
@@ -221,7 +221,7 @@ open private moving_joint_mixed_exact from
 open private jointSeparation_exact from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
 
-private def rotatedSeparation (rho k : ℝ) (p : MixedParam) : ℝ :=
+def rotatedSeparation (rho k : ℝ) (p : MixedParam) : ℝ :=
   let ref : Param := (p.1,k,p.2.1)
   let sample : Param := (p.1,k,p.2.2)
   let u := p.1^2*axisScaledMean rho ref
@@ -280,7 +280,7 @@ open private directionDet directionDet_basis moving_pointwise_direction_excess f
 private def eigenvalueGap (rho : ℝ) (p : Param) : ℝ :=
   Real.sqrt ((capSep rho p)^2 + 4*(p.1^2*capMix rho p)^2)
 
-private def normalizedReferenceExcess (rho k : ℝ) (p : MixedParam) : ℝ :=
+def normalizedReferenceExcess (rho k : ℝ) (p : MixedParam) : ℝ :=
   let ref : Param := (p.1,k,p.2.1)
   let sample : Param := (p.1,k,p.2.2)
   let contrast := axisScaledMean rho sample*axisGapCoord rho ref -
@@ -357,7 +357,7 @@ private theorem axis_coordinate_continuous_at_zero {rho k r q : ℝ}
   have hDen : axisLength rho p₀ ≠ 0 := hLen0.symm ▸ hTpos.ne'
   exact ⟨hM.continuousAt.neg.div hLen hDen,hT.div hLen hDen⟩
 
-private theorem normalized_excess_extension {rho k r q : ℝ}
+theorem normalized_excess_extension {rho k r q : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) (hr : r ≠ 0) :
     let o : MixedParam := (0,(k,k),(r,q))
     ContinuousAt (normalizedReferenceExcess rho k) o ∧
@@ -394,7 +394,7 @@ private theorem normalized_excess_extension {rho k r q : ℝ}
     rw [moving_joint_profile_zero hRho,moving_joint_profile_zero hRho]
     ring
 
-private theorem rotated_separation_extension {rho k r q : ℝ}
+theorem rotated_separation_extension {rho k r q : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) (hr : r ≠ 0) :
     let o : MixedParam := (0,(k,k),(r,q))
     ContinuousAt (rotatedSeparation rho k) o ∧
@@ -422,10 +422,8 @@ private theorem rotated_separation_extension {rho k r q : ℝ}
 
 open MeasureTheory
 open MovingCapWeakGap.ContactSignedDensity
-open private restoredDepth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSignedDensity
 
-private theorem raw_slice_matches_quadratic
+theorem raw_slice_matches_quadratic
     {rho k t ε : ℝ} {x z : ℝ × ℝ}
     (hRho : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) (ht : 0 < t)
     (hCap : capAt rho (t,k) ∈ Ioo 0 1) (hDen : 0 < 1-t*k)
@@ -658,7 +656,7 @@ private theorem uniform_slice_lower {ε G m : ℝ} (hε : 0 < ε) (hG : 0 < G) (
     rw [abs_of_pos hc0]
     exact mul_le_mul_of_nonneg_right hRatioLo ht0.le)).trans hL
 
-private theorem nearby_scaled_depth_geometry {rho k r q : ℝ}
+theorem nearby_scaled_depth_geometry {rho k r q : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hr : 0 < r) :
     ∀ᶠ p : ℝ × (ℝ × ℝ) in 𝓝 (0,(r,q)),
       0 < p.2.1 ∧ p.1*(p.2.1+p.2.2) < 1 ∧ 0 < capSep rho (p.1,k,p.2) := by
@@ -674,7 +672,7 @@ private theorem nearby_scaled_depth_geometry {rho k r q : ℝ}
     ((ht.eventually (Iio_mem_nhds (by simp : (0:ℝ)*(r+q) < 1))).and
       (hc.eventually (Ioi_mem_nhds hSPos)))
 
-private theorem central_coefficient_window {rho k : ℝ}
+theorem central_coefficient_window {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
     let G := jointSeparation rho (0,k,k)
     ∃ R > 0, ∀ t : ℝ, |t| < R →
@@ -700,7 +698,7 @@ private theorem central_coefficient_window {rho k : ℝ}
       (max_lt (Metric.mem_ball.mp hx) (Metric.mem_ball.mp hz))
   exact hBox (t,x,z) hIn
 
-private theorem scaledDepth_of_restored {t : ℝ} (ht : t ≠ 0) (z : ℝ × ℝ) :
+theorem scaledDepth_of_restored {t : ℝ} (ht : t ≠ 0) (z : ℝ × ℝ) :
     scaledDepth t (restoredDepth t z) = z := by
   apply Prod.ext <;> dsimp [restoredDepth,scaledDepth] <;> field_simp [ht] <;> ring
 
@@ -709,7 +707,7 @@ open private contactSamples_measurable measure_branch_gate from
 open private angleDirection_unit from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
 
-private theorem measured_scaled_gate_support
+theorem measured_scaled_gate_support
     {rho k t ε α R : ℝ} {x : ℝ × ℝ}
     (ht : 0 < t) (hCap : capAt rho (t,k) ∈ Icc 0 1)
     (hd : euclideanSquare (movingJointDirection rho (capAt rho (t,k)) k (t,x)) = 1)
@@ -940,8 +938,6 @@ private theorem quantitative_contact_disagreement {rho : ℝ} (hRoot : anchorRad
   exact ⟨hL,hU⟩
 
 open MovingCapWeakGap.ContactOptimizerInvariantLaw
-open private contactSamples_neg from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactOptimizerInvariantLaw
 
 theorem moving_cap_contact_branch_disagreement_volume :
     let read (input : (ℝ × ℝ) × ℝ) := angleDirection input.1 input.2
