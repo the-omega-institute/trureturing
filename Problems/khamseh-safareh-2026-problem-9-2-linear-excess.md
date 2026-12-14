@@ -82,8 +82,7 @@ For every integer $a\geq13$, the avoiding host has order $N>2a+2$.
 Restriction to smaller complete hosts preserves avoidance, so
 $R^3_2(D(a,a))\geq N+1>28a/13$. This gives $\delta=2/13$ and
 $\liminf_{a\to\infty} R^3_2(D(a,a))/a\geq28/13$.
-Determining the exact limit remains open. A candidate proof of convergence
-is tracked separately. [Issue #44353](https://github.com/the-omega-institute/trureturing/issues/44353)
+Determining the exact limit remains open.
 
 ## Triage
 
@@ -92,3 +91,8 @@ limit, and the questions about $t\geq4$ and the unbalanced cases of
 Question 1.2 in Problem 9.2, remain open here. The first sentence of
 Problem 9.1 and its full equality classification remain open pending the
 lower-leaf cases. [Issue #44255](https://github.com/the-omega-institute/trureturing/issues/44255)
+
+## ASSUMED-UNVERIFIED
+
+The proposed scaling inequality for convergence awaits independent
+verification. [Issue #44353](https://github.com/the-omega-institute/trureturing/issues/44353)
