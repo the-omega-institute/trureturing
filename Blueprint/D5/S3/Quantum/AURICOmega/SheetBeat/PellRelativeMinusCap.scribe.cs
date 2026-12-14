@@ -24,7 +24,7 @@ internal sealed class PellRelativeMinusCapDocument : IScribeDocumentDefinition
             DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ordered-side-pair-bound"),
-                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.Coefficients.ordered_side_pair_bound"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.ordered_side_pair_bound"),
                 H("Opposite side rows preserve the correlation of the pinched chart coordinates"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
@@ -39,7 +39,7 @@ internal sealed class PellRelativeMinusCapDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ordered-side-pair-threshold-is-lub"),
-                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.Coefficients.ordered_side_pair_threshold_isLUB"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.ordered_side_pair_threshold_isLUB"),
                 H("The native parameter interval has a sharp ordered side-pair cap"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),

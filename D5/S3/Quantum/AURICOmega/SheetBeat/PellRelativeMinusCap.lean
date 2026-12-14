@@ -416,11 +416,6 @@ private theorem ordered_pair_square_le {e M A B U V : ℚ}
 private def score (e A B U V : ℚ) : ℚ :=
   mobius e ((A ^ 2 + B ^ 2 * V ^ 2) / (1 + U ^ 2 + V ^ 2)) * |mobius e (-(A * B))|
 
-/-- The rational scalar chart from the registered inlet reduction. -/
-private def chartScores (e M : ℚ) : Set ℚ :=
-  {s | ∃ A B U V : ℚ, e ≤ A ∧ A ≤ mobius e M ∧ mobius e (-M) ≤ B ∧ B ≤ mobius e M ∧
-    0 < U ∧ 0 < V ∧ s = score e A B U V}
-
 private theorem endpoint_range {e M : ℚ}
     (he : 0 < e) (he1 : e < 1) (hM : 0 ≤ M) (hM1 : M < 1) :
     let P := mobius e M
@@ -452,7 +447,6 @@ private theorem endpoint_gap {e M r : ℚ}
     (he : 0 < e) (he1 : e < 1) (hM : 0 ≤ M) (hM1 : M < 1) (hr : 0 < r) :
     let P := mobius e M
     let L := mobius e (-M)
-    0 < mobius e (P ^ 2) * mobius e (-(P * L)) - score e P L r r ∧
     mobius e (P ^ 2) * mobius e (-(P * L)) - score e P L r r ≤ 2 * r ^ 2 := by
   let P := mobius e M
   let L := mobius e (-M)
@@ -509,11 +503,8 @@ private theorem endpoint_gap {e M r : ℚ}
     unfold mobius
     field_simp [hdenP.ne', hdenT.ne']
     ring
-  have hphiPos : 0 < mobius e (P ^ 2) - mobius e T := by
-    rw [hphi]
-    exact div_pos
-      (mul_pos (by nlinarith only [mul_pos (sub_pos.mpr he1) (show 0 < 1 + e by positivity)])
-        hdiffpos) (mul_pos hdenP hdenT)
+  have hphiNonneg : 0 ≤ mobius e (P ^ 2) - mobius e T :=
+    sub_nonneg.mpr (mobius_mono he he1 (by linarith only [hT]) (sub_pos.mp hdiffpos).le)
   have hphiLe : mobius e (P ^ 2) - mobius e T ≤ P ^ 2 - T := by
     rw [hphi]
     apply (div_le_iff₀ (mul_pos hdenP hdenT)).mpr
@@ -523,11 +514,10 @@ private theorem endpoint_gap {e M r : ℚ}
     have hfactor : 1 - e ^ 2 ≤ (1 + e * P ^ 2) * (1 + e * T) := by
       linarith only [sq_nonneg e, hprod]
     simpa only [mul_comm] using mul_le_mul_of_nonneg_right hfactor hdiffpos.le
-  change 0 < mobius e (P ^ 2) * mobius e (-(P * L)) - mobius e T * |mobius e (-(P * L))| ∧
-    mobius e (P ^ 2) * mobius e (-(P * L)) - mobius e T * |mobius e (-(P * L))| ≤ 2 * r ^ 2
+  change mobius e (P ^ 2) * mobius e (-(P * L)) -
+      mobius e T * |mobius e (-(P * L))| ≤ 2 * r ^ 2
   rw [abs_of_pos hFpos, ← sub_mul]
-  exact ⟨mul_pos hphiPos hFpos,
-    (mul_le_of_le_one_right hphiPos.le hFlt.le).trans (hphiLe.trans hdiffle)⟩
+  exact (mul_le_of_le_one_right hphiNonneg hFlt.le).trans (hphiLe.trans hdiffle)
 
 /-- The sequence realizes the endpoint value to every positive rational tolerance. -/
 private theorem endpoint_epsilon_sharp {e M ε : ℚ}
@@ -535,10 +525,7 @@ private theorem endpoint_epsilon_sharp {e M ε : ℚ}
     let P := mobius e M
     let L := mobius e (-M)
     let bound := mobius e (P ^ 2) * mobius e (-(P * L))
-    ∃ n : ℕ, 0 < n ∧
-      score e P L (1 / (n : ℚ)) (1 / (n : ℚ)) ∈ chartScores e M ∧
-      bound - ε < score e P L (1 / (n : ℚ)) (1 / (n : ℚ)) ∧
-      score e P L (1 / (n : ℚ)) (1 / (n : ℚ)) < bound := by
+    ∃ n : ℕ, 0 < n ∧ bound - ε < score e P L (1 / (n : ℚ)) (1 / (n : ℚ)) := by
   dsimp only
   obtain ⟨n, hn⟩ := exists_nat_gt (max 1 (2 / ε))
   have hn1 : (1 : ℚ) < n := (le_max_left _ _).trans_lt hn
@@ -554,26 +541,8 @@ private theorem endpoint_epsilon_sharp {e M ε : ℚ}
     rw [div_pow, one_pow, mul_one_div]
     exact (div_lt_iff₀ (sq_pos_of_pos hnpos)).mpr
       (hnε.trans_le (mul_le_mul_of_nonneg_left hsq hε.le))
-  obtain ⟨hlo, hhi⟩ := endpoint_gap he he1 hM hM1 hinv
-  obtain ⟨heP, _, hLe, _⟩ := endpoint_range he he1 hM hM1
-  refine ⟨n, hnNat, ⟨_, _, _, _, heP, le_rfl, le_rfl, hLe.trans heP, hinv, hinv, rfl⟩, ?_, ?_⟩
-  · linarith only [hhi.trans_lt herror]
-  · exact sub_pos.mp hlo
-
-/-- For the nonpositive lower endpoint, the imported scalar bound and the
-endpoint sequence identify the least upper bound of the whole rational chart. -/
-private theorem endpoint_isLUB_of_nonpos {e M : ℚ}
-    (he : 0 < e) (he1 : e < 1) (hM : 0 ≤ M) (hM1 : M < 1) (hL : mobius e (-M) ≤ 0) :
-    IsLUB (chartScores e M) (mobius e ((mobius e M) ^ 2) * mobius e (-(mobius e M * mobius e (-M)))) := by
-  constructor
-  · rintro s ⟨A, B, U, V, hAlo, hAhi, hBlo, hBhi, _, _, rfl⟩
-    simpa only [score, firstRadius, ite_eq_left hL] using
-      (ordered_pair_square_le (U := U) (V := V) he he1 hM hM1 hAlo hAhi hBlo hBhi)
-  · intro b hb
-    by_contra! h
-    obtain ⟨_, _, hmem, hnear, _⟩ := endpoint_epsilon_sharp he he1 hM hM1 (sub_pos.mpr h)
-    have hupper := hb hmem
-    linarith only [hnear, hupper]
+  have hgap := (endpoint_gap he he1 hM hM1 hinv).trans_lt herror
+  exact ⟨n, hnNat, by linarith only [hgap]⟩
 
 /-- The native parameter box suffices for monotonicity without calculus. -/
 private theorem native_endpoint_mono {e L s t : ℚ} (heLo : 1 / 10 ≤ e) (heHi : e ≤ 11 / 100)
@@ -627,62 +596,6 @@ private theorem native_endpoint_mono {e L s t : ℚ} (heLo : 1 / 10 ≤ e) (heHi
     (e+t^2)*(e-t*L)*((1+e*s^2)*(1-e*(s*L))) -
       (e+s^2)*(e-s*L)*((1+e*t^2)*(1-e*(t*L))) =
     (t-s)*((1-e^2)*((s+t)*(e-L*t)*(1-e*L*s)-L*(e+s^2)*(1+e*t^2))) by ring]
-
-/-- The right endpoint is the rational least upper bound on the native box. -/
-private theorem endpoint_isLUB_of_native_box {e M : ℚ}
-    (heLo : 1 / 10 ≤ e) (heHi : e ≤ 11 / 100) (hM : 0 ≤ M) (hM1 : M < 1)
-    (hL : 0 ≤ mobius e (-M)) (hP : mobius e M ≤ 1 / 8) :
-    IsLUB (chartScores e M) (mobius e ((mobius e M) ^ 2) * mobius e (-(mobius e M * mobius e (-M)))) := by
-  have he : 0 < e := by linarith only [heLo]
-  have he1 : e < 1 := by linarith only [heHi]
-  rcases hL.eq_or_lt with hzero | hpos
-  · exact endpoint_isLUB_of_nonpos he he1 hM hM1 hzero.ge
-  have hLe : mobius e (-M) ≤ e := by
-    unfold mobius
-    have hd : 0 < 1 + e * -M := by
-      have hm := mul_lt_mul_of_pos_right hM1 he
-      linarith only [hm, he1]
-    apply (div_le_iff₀ hd).mpr
-    nlinarith only [mul_nonneg hM (show 0 ≤ 1-e^2 by
-      nlinarith only [heHi, mul_nonneg (show 0 ≤ 1-e by linarith only [heHi])
-        (show 0 ≤ 1+e by positivity)])]
-  constructor
-  · rintro s ⟨A, B, U, V, hAlo, hAhi, hBlo, hBhi, _, _, rfl⟩
-    have h := (ordered_pair_square_le (U := U) (V := V) he he1 hM hM1 hAlo hAhi hBlo hBhi)
-    simp only [firstRadius, ite_eq_right (not_le.mpr hpos)] at h
-    exact h.trans (native_endpoint_mono heLo heHi hL hLe (hAlo.trans (le_max_left _ _))
-      (max_le hAhi hBhi) hP)
-  · intro b hb
-    by_contra! h
-    obtain ⟨_, _, hmem, hnear, _⟩ := endpoint_epsilon_sharp he he1 hM hM1 (sub_pos.mpr h)
-    have hupper := hb hmem
-    linarith only [hnear, hupper]
-
-/-- The exact threshold parameter interval satisfies the separate native box assumptions. -/
-private theorem threshold_isLUB_rat {e : ℚ}
-    (heLo : 46767 / 453233 ≤ e) (heHi : e ≤ 3743 / 36257) :
-    let M : ℚ := 137 / 10000
-    IsLUB (chartScores e M) (mobius e (mobius e M ^ 2) * mobius e (-(mobius e M * mobius e (-M)))) := by
-  let M : ℚ := 137 / 10000
-  have hlo : 1 / 10 ≤ e := (by norm_num : (1 : ℚ) / 10 ≤ 46767 / 453233).trans heLo
-  have hhi : e ≤ 11 / 100 := heHi.trans (by norm_num)
-  have hM : 0 ≤ M := by norm_num [M]
-  have hE : 0 ≤ e := (by norm_num : (0 : ℚ) ≤ 1 / 10).trans hlo
-  have hLower : 0 ≤ mobius e (-M) := by
-    unfold mobius
-    apply div_nonneg
-    · have h := (by norm_num [M] : M ≤ (1 : ℚ) / 10).trans hlo
-      linarith only [h]
-    · have h := mul_le_mul_of_nonneg_right hhi hM
-      norm_num [M] at h ⊢
-      linarith only [h]
-  have hUpper : mobius e M ≤ 1 / 8 := by
-    unfold mobius
-    apply (div_le_iff₀ (by positivity : 0 < 1 + e * M)).mpr
-    have hP := mul_nonneg hE hM
-    norm_num [M] at heHi hP ⊢
-    linarith only [heHi,hP]
-  exact endpoint_isLUB_of_native_box hlo hhi hM (by norm_num [M]) hLower hUpper
 
 /-- Square a payload and divide the result by its trace. -/
 def normalizedSquare (Y : Matrix (Fin 4) (Fin 4) ℚ) : Matrix (Fin 4) (Fin 4) ℚ :=
@@ -838,6 +751,19 @@ private theorem step_zero_positive {c : ℚ} {p : Coefficients}
   norm_num [step, pinch, squared, scale]
   exact ⟨by positivity, by positivity, by positivity, by positivity⟩
 
+end Coefficients
+
+open Coefficients
+
+private theorem positiveSideCoefficients {M : ℚ} {p : Coefficients}
+    (hM : M < 1) (hPlus : 0 < p.w + p.z) (hp : HasCap M p.chart) :
+    0 < p.a ∧ 0 < p.b := by
+  have hSum : 0 < p.a + p.b := (div_pos_iff_of_pos_right hPlus).mp hp.2.1
+  have hRel : |(p.a - p.b) / (p.a + p.b)| < 1 := hp.2.2.2.2.trans_lt hM
+  refine ⟨?_, ?_⟩
+  · linarith only [(lt_div_iff₀ hSum).mp (abs_lt.mp hRel).1]
+  · linarith only [(div_lt_iff₀ hSum).mp (abs_lt.mp hRel).2]
+
 /-- The opposite side rows preserve the correlation between the first
 pinched minus coordinates. The resulting bound uses a shared retention. -/
 theorem ordered_side_pair_bound {c M : ℚ} {p : Coefficients}
@@ -850,7 +776,8 @@ theorem ordered_side_pair_bound {c M : ℚ} {p : Coefficients}
     let m := firstRadius e M A B
     let q := (p.step c 0).step c 1
     normalizedSquare (frameDephase c 1 (normalizedSquare (frameDephase c 0 p.payload))) =
-        q.payload ∧ |q.chart.h| ≤ mobius e (m ^ 2) * mobius e (-(m * L)) := by
+        q.payload ∧ |q.chart.h| ≤ mobius e (m ^ 2) * mobius e (-(m * L)) ∧
+        e ≤ m ∧ m ≤ mobius e M := by
   let e := retentionParameter c
   let A := mobius e p.chart.t
   let B := mobius e p.chart.h
@@ -862,34 +789,27 @@ theorem ordered_side_pair_bound {c M : ℚ} {p : Coefficients}
     have h := (div_pos_iff_of_pos_right hPlus).mp hp.1
     change 0 < 2 * p.x at h
     linarith only [h]
-  have hSum : 0 < p.a + p.b := (div_pos_iff_of_pos_right hPlus).mp hp.2.1
-  have hRel : |(p.a - p.b) / (p.a + p.b)| < 1 := hp.2.2.2.2.trans_lt hM1
-  have ha : 0 < p.a := by
-    have h := (lt_div_iff₀ hSum).mp (abs_lt.mp hRel).1
-    linarith only [h]
-  have hb : 0 < p.b := by
-    have h := (div_lt_iff₀ hSum).mp (abs_lt.mp hRel).2
-    linarith only [h]
+  obtain ⟨ha, hb⟩ := positiveSideCoefficients hM1 hPlus hp
   obtain ⟨hw1, hz1, ha1, hb1⟩ := step_zero_positive hc hw hx ha hb hz
-  refine ⟨?_, ?_⟩
+  have ht0 := hp.2.2.1
+  have htM := hp.2.2.2.1
+  have hh := abs_le.mp hp.2.2.2.2
+  have hM := ht0.trans htM
+  have he : 0 < e := div_pos (sub_pos.mpr hc1) (by positivity)
+  have he1 : e < 1 := (div_lt_one (show 0 < 1 + c by positivity)).mpr (by linarith only [hc])
+  have hlo : -1 < -M := by linarith only [hM1]
+  have hAlo : e ≤ A := by
+    calc
+      e = mobius e 0 := by simp [mobius]
+      _ ≤ A := mobius_mono he he1 (by decide) ht0
+  have hAhi : A ≤ mobius e M :=
+    mobius_mono he he1 (by linarith only [ht0]) htM
+  have hBlo : mobius e (-M) ≤ B := mobius_mono he he1 hlo hh.1
+  have hBhi : B ≤ mobius e M := mobius_mono he he1 (hlo.trans_le hh.1) hh.2
+  refine ⟨?_, ?_, ?_⟩
   · rw [normalizedSquare_frameDephase_payload c 0 p,
       normalizedSquare_frameDephase_payload c 1 (p.step c 0)]
   · rw [step_chart 1 hc hw1 hz1 ha1 hb1, step_chart 0 hc hw hz ha hb]
-    have ht0 := hp.2.2.1
-    have htM := hp.2.2.2.1
-    have hh := abs_le.mp hp.2.2.2.2
-    have hM := ht0.trans htM
-    have he : 0 < e := div_pos (sub_pos.mpr hc1) (by positivity)
-    have he1 : e < 1 := (div_lt_one (show 0 < 1 + c by positivity)).mpr (by linarith only [hc])
-    have hlo : -1 < -M := by linarith only [hM1]
-    have hAlo : e ≤ A := by
-      calc
-        e = mobius e 0 := by simp [mobius]
-        _ ≤ A := mobius_mono he he1 (by decide) ht0
-    have hAhi : A ≤ mobius e M :=
-      mobius_mono he he1 (by linarith only [ht0]) htM
-    have hBlo : mobius e (-M) ≤ B := mobius_mono he he1 hlo hh.1
-    have hBhi : B ≤ mobius e M := mobius_mono he he1 (hlo.trans_le hh.1) hh.2
     have hT : 0 ≤ T := by dsimp [T]; positivity
     have hPositive : 0 ≤ mobius e T := by unfold mobius; positivity
     have hMap : (PellRelativeMinusCap.step c 1 (PellRelativeMinusCap.step c 0 p.chart)).h =
@@ -898,6 +818,12 @@ theorem ordered_side_pair_bound {c M : ℚ} {p : Coefficients}
         sidePinch, sideSign, squareChart, e, A, B, U, V, T]
     rw [hMap, abs_neg, abs_mul, abs_of_nonneg hPositive]
     exact ordered_pair_square_le (U := U) (V := V) he he1 hM hM1 hAlo hAhi hBlo hBhi
+  ·
+    change e ≤ firstRadius e M A B ∧ firstRadius e M A B ≤ mobius e M
+    unfold firstRadius
+    split
+    · exact ⟨hAlo.trans hAhi, le_rfl⟩
+    · exact ⟨hAlo.trans (le_max_left _ _), max_le hAhi hBhi⟩
 
 
 private def endpointInlet (e M r : ℚ) : Coefficients :=
@@ -993,58 +919,6 @@ def orderedSidePairScores (c M : ℚ) : Set ℚ :=
   {s | ∃ p : Coefficients, 0 < p.w ∧ 0 ≤ p.z ∧ HasCap M p.chart ∧
     s = |((p.step c 0).step c 1).chart.h|}
 
-private theorem ordered_side_pair_chart_mem {c M : ℚ} {p : Coefficients}
-    (hc : 0 < c) (hc1 : c < 1) (hM1 : M < 1)
-    (hw : 0 < p.w) (hz : 0 ≤ p.z) (hp : HasCap M p.chart) :
-    |((p.step c 0).step c 1).chart.h| ∈ chartScores (retentionParameter c) M := by
-  let e := retentionParameter c
-  let A := mobius e p.chart.t
-  let B := mobius e p.chart.h
-  let U := (1 - e) * p.chart.u / (1 + e * p.chart.t)
-  let V := (1 + e * p.chart.h) * p.chart.v / (1 + e * p.chart.t)
-  let T := (A ^ 2 + B ^ 2 * V ^ 2) / (1 + U ^ 2 + V ^ 2)
-  have hPlus : 0 < p.w + p.z := by positivity
-  have hx : 0 < p.x := by
-    have h := (div_pos_iff_of_pos_right hPlus).mp hp.1
-    change 0 < 2 * p.x at h
-    linarith only [h]
-  have hSum : 0 < p.a + p.b := (div_pos_iff_of_pos_right hPlus).mp hp.2.1
-  have hRel : |(p.a - p.b) / (p.a + p.b)| < 1 := hp.2.2.2.2.trans_lt hM1
-  have ha : 0 < p.a := by
-    have h := (lt_div_iff₀ hSum).mp (abs_lt.mp hRel).1
-    linarith only [h]
-  have hb : 0 < p.b := by
-    have h := (div_lt_iff₀ hSum).mp (abs_lt.mp hRel).2
-    linarith only [h]
-  obtain ⟨hw1, hz1, ha1, hb1⟩ := step_zero_positive hc hw hx ha hb hz
-  have ht0 := hp.2.2.1
-  have htM := hp.2.2.2.1
-  have hh := abs_le.mp hp.2.2.2.2
-  have he : 0 < e := div_pos (sub_pos.mpr hc1) (by positivity)
-  have he1 : e < 1 := (div_lt_one (show 0 < 1 + c by positivity)).mpr (by linarith only [hc])
-  have hlo : -1 < -M := by linarith only [hM1]
-  have hAlo : e ≤ A := by
-    calc
-      e = mobius e 0 := by simp [mobius]
-      _ ≤ A := mobius_mono he he1 (by decide) ht0
-  have hAhi : A ≤ mobius e M := mobius_mono he he1 (by linarith only [ht0]) htM
-  have hBlo : mobius e (-M) ≤ B := mobius_mono he he1 hlo hh.1
-  have hBhi : B ≤ mobius e M := mobius_mono he he1 (hlo.trans_le hh.1) hh.2
-  have hD : 0 < 1 + e * p.chart.t := by positivity
-  have hH := mobius_den_pos he.le he1 (hlo.trans_le hh.1)
-  have hU : 0 < U := div_pos (mul_pos (sub_pos.mpr he1) hp.1) hD
-  have hV : 0 < V := div_pos (mul_pos hH hp.2.1) hD
-  refine ⟨A,B,U,V,hAlo,hAhi,hBlo,hBhi,hU,hV,?_⟩
-  change |((p.step c 0).step c 1).chart.h| = mobius e T * |mobius e (-(A * B))|
-  rw [step_chart 1 hc hw1 hz1 ha1 hb1, step_chart 0 hc hw hz ha hb]
-  have hT : 0 ≤ T := by dsimp [T]; positivity
-  have hPositive : 0 ≤ mobius e T := by unfold mobius; positivity
-  have hMap : (PellRelativeMinusCap.step c 1 (PellRelativeMinusCap.step c 0 p.chart)).h =
-      -(mobius e T * mobius e (-(A * B))) := by
-    norm_num [PellRelativeMinusCap.step, PellRelativeMinusCap.pinch,
-      sidePinch, sideSign, squareChart, e, A, B, U, V, T]
-  rw [hMap, abs_neg, abs_mul, abs_of_nonneg hPositive]
-
 /-- The sharp threshold-native cap is a real least upper bound over actual
 admissible rational coefficients under the shared retention. -/
 theorem ordered_side_pair_threshold_isLUB {c : ℚ}
@@ -1066,20 +940,29 @@ theorem ordered_side_pair_threshold_isLUB {c : ℚ}
   have he1 : e < 1 := (div_lt_one (show 0 < 1 + c by positivity)).mpr (by linarith only [hc])
   have hM : 0 ≤ M := by norm_num [M]
   have hM1 : M < 1 := by norm_num [M]
-  have hRat := threshold_isLUB_rat heLo heHi
-  change IsLUB (chartScores e M) bound at hRat
+  have hlo : 1 / 10 ≤ e := (by norm_num : (1 : ℚ) / 10 ≤ 46767 / 453233).trans heLo
+  have hhi : e ≤ 11 / 100 := heHi.trans (by norm_num)
+  obtain ⟨_, _, hLe, _⟩ := endpoint_range he he1 hM hM1
+  have heM : M ≤ e := (by norm_num [M] : M ≤ (1 : ℚ) / 10).trans hlo
+  have hL : 0 ≤ L :=
+    div_nonneg (by linarith only [heM]) (mobius_den_pos he.le he1 (by norm_num [M])).le
+  have hP : P ≤ 1 / 8 := by
+    apply (div_le_iff₀ (by positivity : 0 < 1 + e * M)).mpr
+    have h := mul_nonneg he.le hM
+    norm_num [M] at heHi h ⊢
+    linarith only [heHi,h]
   change IsLUB ((fun s : ℚ => (s : ℝ)) '' orderedSidePairScores c M) (bound : ℝ)
   constructor
   · rintro x ⟨q,⟨p,hw,hz,hcap,rfl⟩,rfl⟩
-    have hm := ordered_side_pair_chart_mem hc hc1 hM1 hw hz hcap
-    have hq := hRat.1 hm
+    obtain ⟨_,hBound,hmLo,hmHi⟩ := ordered_side_pair_bound hc hc1 hM1 hw hz hcap
+    have hUpper := hBound.trans (native_endpoint_mono hlo hhi hL hLe hmLo hmHi hP)
     change ((|((p.step c 0).step c 1).chart.h| : ℚ) : ℝ) ≤ (bound : ℝ)
-    exact_mod_cast hq
+    exact_mod_cast hUpper
   · intro b hb
     by_contra! hlt
     obtain ⟨q,hbq,hqb⟩ := exists_rat_btwn hlt
     have hq : q < bound := by exact_mod_cast hqb
-    obtain ⟨n,hn,_,hnear,_⟩ :=
+    obtain ⟨n,hn,hnear⟩ :=
       endpoint_epsilon_sharp he he1 hM hM1 (sub_pos.mpr hq)
     let r : ℚ := 1 / (n : ℚ)
     have hr : 0 < r := by dsimp [r]; positivity
@@ -1094,7 +977,6 @@ theorem ordered_side_pair_threshold_isLUB {c : ℚ}
       hb ⟨_, ⟨p,hw,hz,hcap,rfl⟩,rfl⟩
     exact (hbq.trans hc').not_ge hb'
 
-end Coefficients
 
 /-- The row-dependent cap holds on the coefficients representing the actual
 normalized matrix step. The input cap supplies positivity of both side coefficients. -/
@@ -1104,14 +986,7 @@ theorem frameDephase_normalizedSquare_relativeMinusCap (r : Fin 3) {c M : ℚ}
     normalizedSquare (frameDephase c r p.payload) = (p.step c r).payload ∧
       HasCap (rowCap c r M) (p.step c r).chart := by
   have hP : 0 < p.w + p.z := by positivity
-  have hS : 0 < p.a + p.b := (div_pos_iff_of_pos_right hP).mp hp.2.1
-  have hRel : |(p.a - p.b) / (p.a + p.b)| < 1 := hp.2.2.2.2.trans_lt hM
-  have ha : 0 < p.a := by
-    have h := (lt_div_iff₀ hS).mp (abs_lt.mp hRel).1
-    linarith only [h]
-  have hb : 0 < p.b := by
-    have h := (div_lt_iff₀ hS).mp (abs_lt.mp hRel).2
-    linarith only [h]
+  obtain ⟨ha, hb⟩ := positiveSideCoefficients hM hP hp
   refine ⟨Coefficients.normalizedSquare_frameDephase_payload c r p, ?_⟩
   rw [Coefficients.step_chart r hc hw hz ha hb]
   exact PellRelativeMinusCap.step_relativeMinusCap r hc hc₁ hM hp
