@@ -924,15 +924,18 @@ private theorem centered_model_slice_measure {A D G μ : ℝ} (hA : 0 < A) (hD :
 
 set_option maxHeartbeats 800000 in
 /-- A two-sided relative volume law at the attained moving-cap Hessian minimum. -/
-theorem moving_cap_sublevel_volume {rho : ℝ}
-    (hRoot : anchorRadialNumerator rho = 0) (η : ℝ) (hη : 0 < η) :
+theorem moving_cap_sublevel_volume :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (c, w, x, d) := input
+      lineHessian (normalizeCost 1 0 w c) x d
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 → ∀ η > 0,
     let A := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
     let a := A*D/(A+D)
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let G := jointSeparation rho (0,k,k)
     let H (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) sample.1 sample.2
+      readH (capAt rho p,p.1^5,sample.1,sample.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
       ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
@@ -949,7 +952,7 @@ theorem moving_cap_sublevel_volume {rho : ℝ}
             NNReal.pi * ∫⁻ v in Ioi (-s/w), ENNReal.ofReal (1-v^2-(μ*w/ε)*v)
           ENNReal.ofReal (1-η) * reference ≤ sampleMeasure (samples ε) ∧
           sampleMeasure (samples ε) ≤ ENNReal.ofReal (1+η) * reference := by
-  intro A D a k G H Q
+  intro readH rho hRoot η hη A D a k G H Q
   obtain ⟨hρ,hBaseA,_,hD,hk,_⟩ := moving_stationary_branch hRoot (k := k) rfl
   have hA : 0 < A := by dsimp [A]; positivity
   have ha : 0 < a := by dsimp [a]; positivity
@@ -984,7 +987,7 @@ theorem moving_cap_sublevel_volume {rho : ℝ}
   have ht3 : 0 ≤ 4*p.1^3 := by positivity
   dsimp only [w,s,μ,x] at hLo hHi
   unfold physicalMeasure contactSamples contactInfimum contactHessian at hLo hHi
-  dsimp only [H,Q]
+  dsimp only [H,Q,readH]
   constructor
   · simp only [ENNReal.ofReal_mul ht3] at hLo ⊢
     convert hLo using 1
@@ -994,5 +997,4 @@ theorem moving_cap_sublevel_volume {rho : ℝ}
     first | rfl | ac_rfl
 
 end
-
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
