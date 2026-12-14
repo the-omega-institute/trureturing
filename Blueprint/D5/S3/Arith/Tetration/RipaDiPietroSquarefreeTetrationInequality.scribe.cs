@@ -8,7 +8,7 @@ internal sealed class RipaDiPietroSquarefreeTetrationInequalityDocument : IScrib
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Digit/ripa2026tetration");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The eventual tetration speed in a composite squarefree radix bounds the minimum of the prime-factor speeds.",
+        "For every composite squarefree radix r > 1 and base a > 1 with r ∤ a, the eventual tetration speed of a is at least the minimum of its prime-factor speeds.",
         H("Ripà–Di Pietro’s squarefree radix inequality"),
         Blocks(
             Definition("ripa-speed-at-height", "IsSpeedAt", "Exact speed at a positive height",

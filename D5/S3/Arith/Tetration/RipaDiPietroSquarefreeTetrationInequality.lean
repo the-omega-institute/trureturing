@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: In every composite squarefree radix, the eventual tetration speed bounds the minimum prime-factor speed. -/
+   digest: For every composite squarefree radix r > 1 and base a > 1 with r ∤ a, the eventual tetration speed of a is at least the minimum of its prime-factor speeds. -/
 
 /-
 admission_basis: open-problem-resolution (#24512; candidate Proved)

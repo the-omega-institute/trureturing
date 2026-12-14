@@ -44,12 +44,14 @@ An admissible pair with no eventual speed for the base or one of its prime divis
 
 ## Evidence
 
-The source bindings give separate existence and universal inequality conjuncts. The proof identifies the unbounded tails via valuation recurrences and a finite-minimum argument, then uses tail uniqueness to cover every source-compatible assignment. The five input probes have successful compilation logs, including `RipaExactQuestionProbe-checked-2.log` for the exact result. [Integrated Lean source](../D5/S3/Arith/Tetration/RipaDiPietroSquarefreeTetrationInequality.lean)
+The frozen Lean theorem `result : claim` proves existence of the source speeds and the inequality for every source-compatible assignment. Its recorded axiom closure is `Classical.choice`, `Quot.sound`, and `propext`. [Lean source](../D5/S3/Arith/Tetration/RipaDiPietroSquarefreeTetrationInequality.lean) · [Frozen state](../Golden/Frozen/state/D5/S3/Arith/Tetration/RipaDiPietroSquarefreeTetrationInequality.lean.json)
+
+The Reg source-equivalence binding is `declared_validated` for the natural-valued readout `w p`, the speed of the prime divisor attaining the minimum and the left operand of the final bound `w p ≤ v`. [Reg source](../Reg/D5/S3/Arith/Tetration/RipaDiPietroSquarefreeTetrationInequality.lean)
 
 ## Triage
 
-The candidate resolves the composite squarefree branch. The proof applies when $a$ and $r$ share some prime factors as long as $r\nmid a$.
+The composite squarefree branch is resolved for every $a>1$ with $r\nmid a$, including bases that share prime factors with $r$.
 
 ## ASSUMED-UNVERIFIED
 
-The integrated source and its axiom closure await scoped verification. The Reg axis is a proposed source audit. Compiled registration and binding evidence are pending. The bounded source check leaves publication priority unverified.
+Publication priority remains unverified.
