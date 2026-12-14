@@ -215,30 +215,40 @@ private theorem crossing_from {N κ d : ℕ} (hκ : κ ≤ N) (hHigh : d < 1 + m
 termination_by S.sum (fun j => j)
 decreasing_by exact hDecrease
 
-/-- Every consecutive pair in the feasible depth interval is realized by a single exchange,
-oriented from the lower depth to the higher depth. -/
-theorem exists_adjacentExchange_depth_succ (N κ d : ℕ) (hκ : κ ≤ N)
-    (hLow : 1 + N / (min κ (N - κ) + 1) ≤ d) (hHigh : d < 1 + max κ (N - κ)) :
-    ∃ S T : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ T ⊆ Finset.Icc 1 N ∧
+/-- A feasible exchange from depth `d` to `d + 1` exists exactly when the sign count
+fits the chain and `d` lies in the feasible depth interval below its upper endpoint. -/
+theorem exists_adjacentExchange_depth_succ (N κ d : ℕ) :
+    (∃ S T : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ T ⊆ Finset.Icc 1 N ∧
       S.card = κ ∧ T.card = κ ∧ AdjacentExchange N S T ∧
-      depth N (circuit N S) = d ∧ depth N (circuit N T) = d + 1 := by
-  obtain ⟨S, hS, hCard, hDepth⟩ := min_depth_attained hκ
-  exact crossing_from hκ hHigh S hS hCard (hDepth ▸ hLow)
+      depth N (circuit N S) = d ∧ depth N (circuit N T) = d + 1) ↔
+      κ ≤ N ∧ 1 + N / (min κ (N - κ) + 1) ≤ d ∧ d < 1 + max κ (N - κ) := by
+  constructor
+  · rintro ⟨S, T, hS, hT, hCardS, hCardT, _, hDepthS, hDepthT⟩
+    have hκ : κ ≤ N := by simpa only [hCardS, card_prefix] using Finset.card_le_card hS
+    have hMin : minDepth N κ ≤ d := Nat.sInf_le ⟨S, hS, hCardS, hDepthS⟩
+    rw [minDepth_all N κ hκ, Nat.add_comm] at hMin
+    have hMax := depth_le_grouped N T hT
+    rw [hDepthT, hCardT] at hMax
+    exact ⟨hκ, hMin, Nat.lt_of_succ_le hMax⟩
+  · rintro ⟨hκ, hLow, hHigh⟩
+    obtain ⟨S, hS, hCard, hDepth⟩ := min_depth_attained hκ
+    exact crossing_from hκ hHigh S hS hCard (hDepth ▸ hLow)
 
-/-- The feasible depth values are exactly the integers from the known minimum to one plus
-the size of the larger sign fiber. -/
-theorem exists_depth_iff (N κ d : ℕ) (hκ : κ ≤ N) :
+/-- When the sign count fits the chain, the feasible depths run from the known minimum
+through one plus the size of the larger sign fiber. -/
+theorem exists_depth_iff (N κ d : ℕ) :
     (∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ S.card = κ ∧ depth N (circuit N S) = d) ↔
-      1 + N / (min κ (N - κ) + 1) ≤ d ∧ d ≤ 1 + max κ (N - κ) := by
+      κ ≤ N ∧ 1 + N / (min κ (N - κ) + 1) ≤ d ∧ d ≤ 1 + max κ (N - κ) := by
   constructor
   · rintro ⟨S, hS, hCard, rfl⟩
+    have hκ : κ ≤ N := by simpa only [hCard, card_prefix] using Finset.card_le_card hS
     have hMin : minDepth N κ ≤ depth N (circuit N S) := Nat.sInf_le ⟨S, hS, hCard, rfl⟩
     rw [minDepth_all N κ hκ, Nat.add_comm] at hMin
-    exact ⟨hMin, hCard ▸ depth_le_grouped N S hS⟩
-  · rintro ⟨hLow, hHigh⟩
+    exact ⟨hκ, hMin, hCard ▸ depth_le_grouped N S hS⟩
+  · rintro ⟨hκ, hLow, hHigh⟩
     rcases lt_or_eq_of_le hHigh with h | rfl
     · obtain ⟨S, _, hS, _, hCard, _, _, hDepth, _⟩ :=
-        exists_adjacentExchange_depth_succ N κ d hκ hLow h
+        (exists_adjacentExchange_depth_succ N κ d).mpr ⟨hκ, hLow, h⟩
       exact ⟨S, hS, hCard, hDepth⟩
     · refine ⟨Finset.Icc 1 κ, ?_, card_prefix κ, depth_grouped hκ⟩
       intro j hj
@@ -340,7 +350,8 @@ theorem exists_adjacentExchange_iff (N κ : ℕ) :
     obtain ⟨he, hS, hT, hcS, hcT, _, _⟩ := grouped_boundary_exchange N κ hκ hκN
     exact ⟨_, _, hS, hT, hcS, hcT, he⟩
 
-/-- An exchange changes depth exactly in mixed-sign chains of length at least three.
+/-- There exists a feasible exchange that changes depth exactly when the chain has both
+signs and length at least three.
 The mixed length-two chain admits exchanges, all with depth two. -/
 theorem exists_adjacentExchange_depth_ne_iff (N κ : ℕ) :
     (∃ S T : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ T ⊆ Finset.Icc 1 N ∧
@@ -356,8 +367,8 @@ theorem exists_adjacentExchange_depth_ne_iff (N κ : ℕ) :
     have hk1 : κ = 1 := by omega
     subst hN2
     subst hk1
-    obtain ⟨hSlo, hShi⟩ := (exists_depth_iff 2 1 _ (by decide)).mp ⟨S, hS, hcS, rfl⟩
-    obtain ⟨hTlo, hThi⟩ := (exists_depth_iff 2 1 _ (by decide)).mp ⟨T, hT, hcT, rfl⟩
+    obtain ⟨_, hSlo, hShi⟩ := (exists_depth_iff 2 1 _).mp ⟨S, hS, hcS, rfl⟩
+    obtain ⟨_, hTlo, hThi⟩ := (exists_depth_iff 2 1 _).mp ⟨T, hT, hcT, rfl⟩
     exact hne (le_antisymm (hShi.trans hTlo) (hThi.trans hSlo))
   · rintro ⟨hκ, hκN, hN⟩
     obtain ⟨he, hS, hT, hcS, hcT, hdS, hdT⟩ := grouped_boundary_exchange N κ hκ hκN

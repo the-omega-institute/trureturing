@@ -2,9 +2,9 @@
 
 ## Abstract
 
-For fixed sign counts, open integrable circuit depths form an integer interval. A single exchange of adjacent opposite signs changes the depth by at most one, and every consecutive pair in the interval occurs across such an exchange.
+When kappa is at most N, the open integrable circuit depths form an integer interval. A single exchange of adjacent opposite signs changes the depth by at most one, and every consecutive pair in the interval occurs across such an exchange.
 
-Write D(N,S) for depth(N,circuit(N,S)), F for the finite subsets of the natural numbers, and I(a,b) for the inclusive interval of natural numbers from a to b. A placement is feasible when S is contained in I(1,N) and its cardinality is kappa. The sign at site j is determined by membership in S.
+Write D(N,S) for depth(N,circuit(N,S)), F for the finite subsets of the natural numbers, and I(a,b) for the inclusive interval of natural numbers from a to b. A placement is feasible when S is contained in I(1,N) and its cardinality is kappa. The sign at site j is determined by membership in S. Subtraction of natural numbers is truncated at zero.
 
 **Definition 1.1 (Adjacent exchange).**
 
@@ -32,7 +32,7 @@ In the new placement a constant interval contains at most one exchanged site. If
 
 **Theorem 1.3 (Exact depth interval).**
 
-$$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; \forall d \in \mathbb{N},\; (kappa \le N) \Rightarrow ((\exists S \in F,\; (S \subseteq I\left(1, N\right) \land card\left(S\right) = kappa) \land D\left(N, S\right) = d) \Leftrightarrow (1 + \left\lfloor\frac{N}{min\left(kappa, N - kappa\right) + 1}\right\rfloor \le d \land d \le 1 + max\left(kappa, N - kappa\right)))$$
+$$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; \forall d \in \mathbb{N},\; (\exists S \in F,\; (S \subseteq I\left(1, N\right) \land card\left(S\right) = kappa) \land D\left(N, S\right) = d) \Leftrightarrow (kappa \le N \land \left(1 + \left\lfloor\frac{N}{min\left(kappa, N - kappa\right) + 1}\right\rfloor \le d \land d \le 1 + max\left(kappa, N - kappa\right)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/OpenIntegrableCircuit/AdjacentExchange.exists_depth_iff` (`✓ std3`). ∎
 
@@ -40,11 +40,11 @@ $$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; \forall d \in \mat
 
 *Commentary.*
 
-The feasible depth set is nonempty even for N=0. Its infimum is attained and minDepth_all supplies the lower endpoint. Any constant interval injects into its sign fiber, giving the upper endpoint, which the placement I(1,kappa) attains. The consecutive-depth theorem supplies all values below that endpoint. For N=0 the sole depth is one.
+A feasible placement has at most N marked sites. For kappa at most N, the depth set is nonempty, its infimum is attained, and minDepth_all supplies the lower endpoint. Any constant interval injects into its sign fiber, giving the upper endpoint, which the placement I(1,kappa) attains. The consecutive-depth theorem supplies all values below that endpoint. For N=0 and kappa=0 the sole depth is one.
 
-**Theorem 1.4 (Every consecutive depth pair).**
+**Theorem 1.4 (When a consecutive depth pair occurs).**
 
-$$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; \forall d \in \mathbb{N},\; (kappa \le N \land \left(1 + \left\lfloor\frac{N}{min\left(kappa, N - kappa\right) + 1}\right\rfloor \le d \land d < 1 + max\left(kappa, N - kappa\right)\right)) \Rightarrow (\exists S \in F,\; \exists T \in F,\; (S \subseteq I\left(1, N\right) \land card\left(S\right) = kappa) \land \left((T \subseteq I\left(1, N\right) \land card\left(T\right) = kappa) \land \left(AdjacentExchange\left(N, S, T\right) \land \left(D\left(N, S\right) = d \land D\left(N, T\right) = d + 1\right)\right)\right))$$
+$$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; \forall d \in \mathbb{N},\; (\exists S \in F,\; \exists T \in F,\; (S \subseteq I\left(1, N\right) \land card\left(S\right) = kappa) \land \left((T \subseteq I\left(1, N\right) \land card\left(T\right) = kappa) \land \left(AdjacentExchange\left(N, S, T\right) \land \left(D\left(N, S\right) = d \land D\left(N, T\right) = d + 1\right)\right)\right)) \Leftrightarrow (kappa \le N \land \left(1 + \left\lfloor\frac{N}{min\left(kappa, N - kappa\right) + 1}\right\rfloor \le d \land d < 1 + max\left(kappa, N - kappa\right)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/OpenIntegrableCircuit/AdjacentExchange.exists_adjacentExchange_depth_succ` (`✓ std3`). ∎
 
@@ -52,7 +52,7 @@ $$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; \forall d \in \mat
 
 *Commentary.*
 
-Start at a minimizing placement and move marked sites left across unmarked neighbors. Each move decreases the sum of the marked positions by one. If there is no available leftward move, downward closure follows by induction on the sites, and the marked set is I(1,kappa) by its cardinality. The grouped depth is greater than d, so there is a first move from depth at most d to depth greater than d. The unit bounds force those two depths to be d and d+1.
+A feasible source placement gives kappa at most N and bounds d below by the minimum. The grouped upper bound applied to the destination bounds d+1 above. Conversely, start at a minimizing placement and move marked sites left across unmarked neighbors. Each move decreases the sum of the marked positions by one. If there is no available leftward move, downward closure follows by induction on the sites, and the marked set is I(1,kappa) by its cardinality. The grouped depth is greater than d, so there is a first move from depth at most d to depth greater than d. The unit bounds force those two depths to be d and d+1.
 
 **Theorem 1.5 (Exact depths before and after the block boundary exchange).**
 
@@ -78,7 +78,7 @@ $$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; (\exists S \in F,\
 
 An exchange requires both sign fibers to be nonempty. When both are nonempty, the grouped placement has a boundary exchange. Empty and monochromatic chains have no exchange.
 
-**Theorem 1.7 (When an exchange changes depth).**
+**Theorem 1.7 (When a depth-changing exchange exists).**
 
 $$\forall N \in \mathbb{N},\; \forall kappa \in \mathbb{N},\; (\exists S \in F,\; \exists T \in F,\; (S \subseteq I\left(1, N\right) \land card\left(S\right) = kappa) \land \left((T \subseteq I\left(1, N\right) \land card\left(T\right) = kappa) \land \left(AdjacentExchange\left(N, S, T\right) \land D\left(N, S\right) \ne D\left(N, T\right)\right)\right)) \Leftrightarrow (\left(0 < kappa \land kappa < N\right) \land 3 \le N)$$
 
