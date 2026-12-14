@@ -24,22 +24,22 @@ set_option exponentiation.threshold 4096
 
 set_option maxHeartbeats 2000000 in
 private theorem checked0_8 : ∀ i, 0 ≤ i → i < 8 → checkPatternAt edges 13 (table.read 13 i) = true :=
-  checkBlock_sound (start := 0) (count := 8) rfl
+  checkBlock_sound (start := 0) (count := 8) (by decide +kernel)
 
 set_option maxHeartbeats 2000000 in
 private theorem checked8_16 : ∀ i, 8 ≤ i → i < 16 → checkPatternAt edges 13 (table.read 13 i) = true :=
-  checkBlock_sound (start := 8) (count := 8) rfl
+  checkBlock_sound (start := 8) (count := 8) (by decide +kernel)
 
 private theorem checked0_16 : ∀ i, 0 ≤ i → i < 16 → checkPatternAt edges 13 (table.read 13 i) = true :=
   replay_split checked0_8 checked8_16
 
 set_option maxHeartbeats 2000000 in
 private theorem checked16_24 : ∀ i, 16 ≤ i → i < 24 → checkPatternAt edges 13 (table.read 13 i) = true :=
-  checkBlock_sound (start := 16) (count := 8) rfl
+  checkBlock_sound (start := 16) (count := 8) (by decide +kernel)
 
 set_option maxHeartbeats 2000000 in
 private theorem checked24_32 : ∀ i, 24 ≤ i → i < 32 → checkPatternAt edges 13 (table.read 13 i) = true :=
-  checkBlock_sound (start := 24) (count := 8) rfl
+  checkBlock_sound (start := 24) (count := 8) (by decide +kernel)
 
 private theorem checked16_32 : ∀ i, 16 ≤ i → i < 32 → checkPatternAt edges 13 (table.read 13 i) = true :=
   replay_split checked16_24 checked24_32

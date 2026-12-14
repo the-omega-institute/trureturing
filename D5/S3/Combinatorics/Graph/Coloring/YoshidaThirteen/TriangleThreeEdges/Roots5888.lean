@@ -156,19 +156,19 @@ private def checkRoot (i : Nat) : Bool :=
 
 private theorem checked5888_5892 (i : Nat) (hl : 5888 ≤ i) (hh : i < 5892) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5888) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5888) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5892_5896 (i : Nat) (hl : 5892 ≤ i) (hh : i < 5896) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5892) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5892) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5888_5896 (i : Nat) (hl : 5888 ≤ i) (hh : i < 5896) :
     checkRoot i = true :=
   replay_split checked5888_5892 checked5892_5896 i hl hh
 private theorem checked5896_5900 (i : Nat) (hl : 5896 ≤ i) (hh : i < 5900) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5896) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5896) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5900_5904 (i : Nat) (hl : 5900 ≤ i) (hh : i < 5904) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5900) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5900) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5896_5904 (i : Nat) (hl : 5896 ≤ i) (hh : i < 5904) :
     checkRoot i = true :=
   replay_split checked5896_5900 checked5900_5904 i hl hh
@@ -177,19 +177,19 @@ private theorem checked5888_5904 (i : Nat) (hl : 5888 ≤ i) (hh : i < 5904) :
   replay_split checked5888_5896 checked5896_5904 i hl hh
 private theorem checked5904_5908 (i : Nat) (hl : 5904 ≤ i) (hh : i < 5908) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5904) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5904) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5908_5912 (i : Nat) (hl : 5908 ≤ i) (hh : i < 5912) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5908) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5908) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5904_5912 (i : Nat) (hl : 5904 ≤ i) (hh : i < 5912) :
     checkRoot i = true :=
   replay_split checked5904_5908 checked5908_5912 i hl hh
 private theorem checked5912_5916 (i : Nat) (hl : 5912 ≤ i) (hh : i < 5916) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5912) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5912) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5916_5920 (i : Nat) (hl : 5916 ≤ i) (hh : i < 5920) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5916) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5916) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5912_5920 (i : Nat) (hl : 5912 ≤ i) (hh : i < 5920) :
     checkRoot i = true :=
   replay_split checked5912_5916 checked5916_5920 i hl hh
@@ -201,19 +201,19 @@ private theorem checked5888_5920 (i : Nat) (hl : 5888 ≤ i) (hh : i < 5920) :
   replay_split checked5888_5904 checked5904_5920 i hl hh
 private theorem checked5920_5924 (i : Nat) (hl : 5920 ≤ i) (hh : i < 5924) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5920) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5920) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5924_5928 (i : Nat) (hl : 5924 ≤ i) (hh : i < 5928) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5924) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5924) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5920_5928 (i : Nat) (hl : 5920 ≤ i) (hh : i < 5928) :
     checkRoot i = true :=
   replay_split checked5920_5924 checked5924_5928 i hl hh
 private theorem checked5928_5932 (i : Nat) (hl : 5928 ≤ i) (hh : i < 5932) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5928) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5928) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5932_5936 (i : Nat) (hl : 5932 ≤ i) (hh : i < 5936) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5932) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5932) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5928_5936 (i : Nat) (hl : 5928 ≤ i) (hh : i < 5936) :
     checkRoot i = true :=
   replay_split checked5928_5932 checked5932_5936 i hl hh
@@ -222,19 +222,19 @@ private theorem checked5920_5936 (i : Nat) (hl : 5920 ≤ i) (hh : i < 5936) :
   replay_split checked5920_5928 checked5928_5936 i hl hh
 private theorem checked5936_5940 (i : Nat) (hl : 5936 ≤ i) (hh : i < 5940) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5936) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5936) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5940_5944 (i : Nat) (hl : 5940 ≤ i) (hh : i < 5944) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5940) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5940) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5936_5944 (i : Nat) (hl : 5936 ≤ i) (hh : i < 5944) :
     checkRoot i = true :=
   replay_split checked5936_5940 checked5940_5944 i hl hh
 private theorem checked5944_5948 (i : Nat) (hl : 5944 ≤ i) (hh : i < 5948) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5944) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5944) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5948_5952 (i : Nat) (hl : 5948 ≤ i) (hh : i < 5952) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5948) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5948) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5944_5952 (i : Nat) (hl : 5944 ≤ i) (hh : i < 5952) :
     checkRoot i = true :=
   replay_split checked5944_5948 checked5948_5952 i hl hh
@@ -249,19 +249,19 @@ private theorem checked5888_5952 (i : Nat) (hl : 5888 ≤ i) (hh : i < 5952) :
   replay_split checked5888_5920 checked5920_5952 i hl hh
 private theorem checked5952_5956 (i : Nat) (hl : 5952 ≤ i) (hh : i < 5956) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5952) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5952) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5956_5960 (i : Nat) (hl : 5956 ≤ i) (hh : i < 5960) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5956) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5956) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5952_5960 (i : Nat) (hl : 5952 ≤ i) (hh : i < 5960) :
     checkRoot i = true :=
   replay_split checked5952_5956 checked5956_5960 i hl hh
 private theorem checked5960_5964 (i : Nat) (hl : 5960 ≤ i) (hh : i < 5964) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5960) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5960) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5964_5968 (i : Nat) (hl : 5964 ≤ i) (hh : i < 5968) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5964) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5964) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5960_5968 (i : Nat) (hl : 5960 ≤ i) (hh : i < 5968) :
     checkRoot i = true :=
   replay_split checked5960_5964 checked5964_5968 i hl hh
@@ -270,19 +270,19 @@ private theorem checked5952_5968 (i : Nat) (hl : 5952 ≤ i) (hh : i < 5968) :
   replay_split checked5952_5960 checked5960_5968 i hl hh
 private theorem checked5968_5972 (i : Nat) (hl : 5968 ≤ i) (hh : i < 5972) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5968) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5968) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5972_5976 (i : Nat) (hl : 5972 ≤ i) (hh : i < 5976) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5972) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5972) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5968_5976 (i : Nat) (hl : 5968 ≤ i) (hh : i < 5976) :
     checkRoot i = true :=
   replay_split checked5968_5972 checked5972_5976 i hl hh
 private theorem checked5976_5980 (i : Nat) (hl : 5976 ≤ i) (hh : i < 5980) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5976) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5976) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5980_5984 (i : Nat) (hl : 5980 ≤ i) (hh : i < 5984) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5980) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5980) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5976_5984 (i : Nat) (hl : 5976 ≤ i) (hh : i < 5984) :
     checkRoot i = true :=
   replay_split checked5976_5980 checked5980_5984 i hl hh
@@ -294,19 +294,19 @@ private theorem checked5952_5984 (i : Nat) (hl : 5952 ≤ i) (hh : i < 5984) :
   replay_split checked5952_5968 checked5968_5984 i hl hh
 private theorem checked5984_5988 (i : Nat) (hl : 5984 ≤ i) (hh : i < 5988) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5984) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5984) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5988_5992 (i : Nat) (hl : 5988 ≤ i) (hh : i < 5992) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5988) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5988) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5984_5992 (i : Nat) (hl : 5984 ≤ i) (hh : i < 5992) :
     checkRoot i = true :=
   replay_split checked5984_5988 checked5988_5992 i hl hh
 private theorem checked5992_5996 (i : Nat) (hl : 5992 ≤ i) (hh : i < 5996) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5992) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5992) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5996_6000 (i : Nat) (hl : 5996 ≤ i) (hh : i < 6000) :
     checkRoot i = true :=
-  checkBlock_sound (start := 5996) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 5996) (count := 4) (by decide +kernel) i hl hh
 private theorem checked5992_6000 (i : Nat) (hl : 5992 ≤ i) (hh : i < 6000) :
     checkRoot i = true :=
   replay_split checked5992_5996 checked5996_6000 i hl hh
@@ -315,19 +315,19 @@ private theorem checked5984_6000 (i : Nat) (hl : 5984 ≤ i) (hh : i < 6000) :
   replay_split checked5984_5992 checked5992_6000 i hl hh
 private theorem checked6000_6004 (i : Nat) (hl : 6000 ≤ i) (hh : i < 6004) :
     checkRoot i = true :=
-  checkBlock_sound (start := 6000) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 6000) (count := 4) (by decide +kernel) i hl hh
 private theorem checked6004_6008 (i : Nat) (hl : 6004 ≤ i) (hh : i < 6008) :
     checkRoot i = true :=
-  checkBlock_sound (start := 6004) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 6004) (count := 4) (by decide +kernel) i hl hh
 private theorem checked6000_6008 (i : Nat) (hl : 6000 ≤ i) (hh : i < 6008) :
     checkRoot i = true :=
   replay_split checked6000_6004 checked6004_6008 i hl hh
 private theorem checked6008_6012 (i : Nat) (hl : 6008 ≤ i) (hh : i < 6012) :
     checkRoot i = true :=
-  checkBlock_sound (start := 6008) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 6008) (count := 4) (by decide +kernel) i hl hh
 private theorem checked6012_6016 (i : Nat) (hl : 6012 ≤ i) (hh : i < 6016) :
     checkRoot i = true :=
-  checkBlock_sound (start := 6012) (count := 4) rfl i hl hh
+  checkBlock_sound (start := 6012) (count := 4) (by decide +kernel) i hl hh
 private theorem checked6008_6016 (i : Nat) (hl : 6008 ≤ i) (hh : i < 6016) :
     checkRoot i = true :=
   replay_split checked6008_6012 checked6012_6016 i hl hh
