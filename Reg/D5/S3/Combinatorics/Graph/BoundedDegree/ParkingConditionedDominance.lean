@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-universe u i r t s o
+universe u t s o
 
 private abbrev oneReadout (P : Type t) (X : P → Type s) (Y : P → Type o) : Signature where
   Params := P
@@ -414,89 +414,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end jammedThrough_card_pos
 
-namespace firstChoice_density
-
-private abbrev signature :=
-  oneReadout GraphParams.{u} (fun p => Finset p.1) (fun _ => ℚ)
-
-private def actual : Realization signature.{u} :=
-  realize _ (fun _ p I => @firstChoiceMass p.1 p.2.1 p.2.2.1 p.2.2.2 I) (fun e => nomatch e)
-
-private def rejected : Realization signature.{u} :=
-  realize _ (fun _ _ _ => 0) (fun e => nomatch e)
-
-private abbrev arena : Arena where
-  signature := signature.{u}
-  Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [Nonempty V] {I : Finset V}, I ∈ jammedSets G →
-    R.readout () ⟨V, inferInstance, inferInstance, G⟩ I / ((1 : ℚ) / ((jammedSets G).card : ℚ)) =
-      ((jammedSets G).card : ℚ) / (Fintype.card V : ℚ) * firstChoiceWeight G I
-
-private theorem bad : ¬ arena.{u}.Law rejected := by
-  intro h
-  have hI : ({onlyVertex} : Finset Single.{u}) ∈ jammedSets singletonGraph := by
-    simp [singleton_jammedSets]
-  have he := h singletonGraph.{u} hI
-  have hactual := Parking.firstChoice_density singletonGraph.{u} hI
-  change (0 : ℚ) / _ = _ at he
-  rw [singleton_mass_one, singleton_jammedSets] at hactual
-  rw [singleton_jammedSets] at he
-  norm_num at he hactual
-  exact zero_ne_one (he.trans hactual.symm)
-
-private theorem dependence : ObservationalDependence signature.{u} actual := by
-  intro _
-  refine ⟨⟨Single.{u}, inferInstance, inferInstance, singletonGraph⟩, ∅, {onlyVertex}, ?_⟩
-  have h : firstChoiceMass singletonGraph.{u} ∅ = 0 := by
-    rw [firstChoiceMass, ite_eq_right Finset.univ_nonempty.ne_empty]
-    simp [jammedThrough]
-  change firstChoiceMass singletonGraph.{u} ∅ ≠ firstChoiceMass singletonGraph.{u} {onlyVertex}
-  rw [h, singleton_mass_one]
-  norm_num
-
-def family : Registration arena.{u} (type_of% @Parking.firstChoice_density.{u}) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@Parking.firstChoice_density.{u}, rejected, bad⟩
-  sensitivity := singleSensitivity arena.{u}.Law actual rejected bad
-  dependence := dependence
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@Parking.firstChoice_density.{u}) (Realization arena.{u}.signature) Unit Unit where
-  unitName := `Parking.firstChoice_density.__information_unit
-  realizationName := ``family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨family.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u}
-    (fun _ p I => @firstChoiceMass p.1 p.2.1 p.2.2.1 p.2.2.2 I) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance
-    definition := none
-    coordinates := #[0, 3]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 5
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end firstChoice_density
-
-
 namespace jammedThrough_eq_map
 
 private abbrev signature :=
@@ -581,106 +498,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end jammedThrough_eq_map
-
-
-namespace lowerTail_le_of_monotone_fiber_expect
-
-set_option linter.checkUnivs false in
-private abbrev Params := Σ α : Type u, Σ R : Type r, Σ _ : Field R, Finset α
-
-private abbrev signature :=
-  oneReadout Params.{u, r} (fun p => p.1 → p.2.1) (fun p => p.2.1)
-
-private def actual : Realization signature.{u, r} :=
-  realize _ (fun _ p weight =>
-    letI := p.2.2.1
-    ∑ x ∈ p.2.2.2, weight x) (fun e => nomatch e)
-
-private def rejected : Realization signature.{u, r} :=
-  realize _ (fun _ p _ =>
-    letI := p.2.2.1
-    (1 : p.2.1) / 2) (fun e => nomatch e)
-
-private abbrev arena : Arena where
-  signature := signature.{u, r}
-  Law R := ∀ {α : Type u} {ι : Type i} {K : Type r}
-    [LinearOrder ι] [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-    (s : Finset α) (rank : α → ι) (weight : α → K),
-    0 < ∑ x ∈ s, weight x →
-    MonotoneOn (fun n => (s.filter fun x => rank x = n).expect weight)
-      ((s.image rank : Finset ι) : Set ι) → ∀ k : ι,
-    (∑ x ∈ s.filter (fun x => rank x ≤ k), weight x) /
-        R.readout () ⟨α, K, inferInstance, s⟩ weight ≤
-      ((s.filter fun x => rank x ≤ k).card : K) / (s.card : K)
-
-private instance liftOrdered : IsStrictOrderedRing (ULift.{r} ℚ) :=
-  Function.Injective.isStrictOrderedRing
-    ULift.down rfl rfl (fun _ _ => rfl) (fun _ _ => rfl) .rfl .rfl
-
-private theorem bad : ¬ arena.{u, i, r}.Law rejected := by
-  intro h
-  have hpos : 0 < ∑ _x ∈ ({onlyVertex} : Finset Single.{u}), (1 : ULift.{r} ℚ) := by
-    rw [sum_singleton]
-    exact zero_lt_one
-  have he := @h Single.{u} Single.{i} (ULift.{r} ℚ) _ _ _ _
-    {onlyVertex} (fun _ => onlyVertex.{i}) (fun _ => 1) hpos
-    (by intro a _ b _ _; rw [Subsingleton.elim a b]) onlyVertex.{i}
-  simp [rejected, realize, filter_singleton] at he
-
-private theorem dependence : ObservationalDependence signature.{u, r} actual := by
-  intro _
-  refine ⟨⟨Single.{u}, ULift.{r} ℚ, inferInstance, {onlyVertex}⟩,
-    (fun _ => 0), (fun _ => 1), ?_⟩
-  change (∑ _x ∈ ({onlyVertex} : Finset Single.{u}), (0 : ULift.{r} ℚ)) ≠
-    (∑ _x ∈ ({onlyVertex} : Finset Single.{u}), (1 : ULift.{r} ℚ))
-  simpa only [sum_singleton] using (zero_ne_one : (0 : ULift.{r} ℚ) ≠ 1)
-
-def family :
-    Registration arena.{u, i, r} (type_of% @Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r})
-    where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r}, rejected, bad⟩
-  sensitivity := singleSensitivity arena.{u, i, r}.Law actual rejected bad
-  dependence := dependence
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r})
-    (Realization arena.{u, i, r}.signature) Unit Unit where
-  unitName := `Finset.lowerTail_le_of_monotone_fiber_expect.__information_unit
-  realizationName := ``family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u, i, r}⟩
-  objectArena := .source ⟨arena.{u, i, r}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u, i, r} ⟨family.{u, i, r}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u, r} (fun _ p weight =>
-    letI := p.2.2.1
-    ∑ x ∈ p.2.2.2, weight x) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance
-    definition := none
-    coordinates := #[0, 2, 7]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "fn", "arg", "arg", "fn"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end lowerTail_le_of_monotone_fiber_expect
 
 end
 

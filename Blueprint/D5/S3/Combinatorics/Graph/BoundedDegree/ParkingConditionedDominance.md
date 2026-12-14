@@ -4,19 +4,7 @@
 
 Uniform static completion after a uniformly chosen first vertex connects conditional size means to the sequential parking comparison.
 
-**Theorem 1.1 (Conditional means and the lower tail).**
-
-$$\left(0 < \operatorname{W}\left(S\right) \land \operatorname{MonotoneOn}\left(mean, attained\right)\right) \Rightarrow \left(\forall k \in R,\; \frac{\operatorname{W}\left(\operatorname{L}\left(k\right)\right)}{\operatorname{W}\left(S\right)} \le \frac{\operatorname{card}\left(\operatorname{L}\left(k\right)\right)}{\operatorname{card}\left(S\right)}\right)$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.lowerTail_le_of_monotone_fiber_expect` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Let S be a finite family, let rank map its members to a linearly ordered type R, and take weights in a linearly ordered field. W(A) is the sum of weights on A and L(k) consists of members of S with rank at most k. Assume W(S) is positive and the uniform mean of the weight on each attained rank is nondecreasing on the set of attained ranks. The bound holds at every cutoff. Positive total weight implies S is nonempty. Nonnegative weights make the normalized sums probabilities.
-
-**Theorem 1.2 (Every first vertex has a static completion).**
+**Theorem 1.1 (Every first vertex has a static completion).**
 
 $$\forall v \in V,\; 0 < C_{v}$$
 
@@ -28,19 +16,9 @@ $$\forall v \in V,\; 0 < C_{v}$$
 
 For every vertex v of a finite simple graph G, C_v counts maximal independent sets containing v. Extend the independent singleton {v} to a maximal independent set.
 
-**Theorem 1.3 (Pointwise density of the first-choice law).**
+On a nonempty finite simple graph, let M count all maximal independent sets. For each maximal independent set I, firstChoiceWeight(G, I) is the sum of 1/C_v over the vertices v in I. Choosing the first vertex uniformly and then completing uniformly gives I mass firstChoiceWeight(G, I) / card(V). Dividing by the uniform mass 1/M gives the density (M / card(V)) × firstChoiceWeight(G, I). Both denominators are positive. On the empty vertex type the first-choice law gives mass one to the empty configuration.
 
-$$\left(0 < \operatorname{card}\left(V\right) \land I \in \operatorname{jammedSets}\left(G\right)\right) \Rightarrow \frac{\operatorname{firstChoiceMass}\left(G, I\right)}{\frac{1}{M}} = \frac{M}{\operatorname{card}\left(V\right)} \operatorname{firstChoiceWeight}\left(G, I\right)$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.firstChoice_density` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-On a nonempty finite simple graph, M counts all maximal independent sets. Choose the first vertex uniformly, then choose uniformly among the maximal independent sets containing it. For each maximal independent set I, firstChoiceWeight is the sum of 1/C_v over vertices v in I. The ratio is relative to the uniform mass 1/M, with both denominators positive. On the empty vertex type the first-choice law gives mass one to the empty configuration.
-
-**Theorem 1.4 (First-choice dominance from conditional rank means).**
+**Theorem 1.2 (First-choice dominance from conditional rank means).**
 
 $$\operatorname{FirstChoiceRankMonotone}\left(G\right) \Rightarrow \left(\forall k \in Nat,\; \operatorname{firstChoiceCDF}\left(G, k\right) \le \operatorname{static}\left(G, k\right)\right)$$
 
@@ -50,9 +28,9 @@ $$\operatorname{FirstChoiceRankMonotone}\left(G\right) \Rightarrow \left(\forall
 
 *Commentary.*
 
-Assume the uniform mean of firstChoiceWeight within each attained size class of maximal independent sets is nondecreasing with size. The lower-tail comparison holds at every natural cutoff of a finite simple graph. The total reciprocal-incidence weight is the vertex count. On the empty graph both CDFs equal one.
+Assume the uniform mean of firstChoiceWeight within each attained size class of maximal independent sets is nondecreasing with size. The lower-tail comparison holds at every natural cutoff of a finite simple graph. Apply Mathlib's AntivaryOn.card_mul_sum_le_sum_mul_sum on the family of maximal independent sets to the conditional mean at each set's size and the lower-tail indicator at that size. Summing over size classes and using Finset.card_mul_expect recovers the original weights in the total and lower-tail sums. The total reciprocal-incidence weight is the vertex count. On the empty graph both CDFs equal one.
 
-**Theorem 1.5 (Maximal independent sets after the first choice).**
+**Theorem 1.3 (Maximal independent sets after the first choice).**
 
 $$\forall v \in V,\; \operatorname{jammedThrough}\left(G, v\right) = \operatorname{map}\left(\operatorname{completeFirstChoice}\left(G, v\right), \operatorname{jammedSets}\left(\operatorname{residualGraph}\left(G, v\right)\right)\right)$$
 
@@ -64,7 +42,7 @@ $$\forall v \in V,\; \operatorname{jammedThrough}\left(G, v\right) = \operatorna
 
 For every vertex v of a finite simple graph, residualGraph is the induced graph on vertices outside the closed neighborhood of v. The embedding completeFirstChoice reinstates v. Its image on maximal independent sets is exactly the maximal independent sets of G containing v. The inverse removes v. Completion adds one to the set size, including when the residual graph is empty.
 
-**Theorem 1.6 (First-choice CDF as an average over residual graphs).**
+**Theorem 1.4 (First-choice CDF as an average over residual graphs).**
 
 $$0 < \operatorname{card}\left(V\right) \Rightarrow \left(\forall k \in Nat,\; \operatorname{firstChoiceCDF}\left(G, k + 1\right) = \frac{\sum_{v \in V} \operatorname{static}\left(\operatorname{residualGraph}\left(G, v\right), k\right)}{\operatorname{card}\left(V\right)}\right)$$
 
@@ -76,7 +54,7 @@ $$0 < \operatorname{card}\left(V\right) \Rightarrow \left(\forall k \in Nat,\; \
 
 For a nonempty finite simple graph and every natural k, condition on the chosen first vertex. Uniform static completion given v is carried by the insertion bijection from the residual static law. The shift in set size moves the residual cutoff from k+1 to k.
 
-**Theorem 1.7 (Sequential comparison by the first-step recurrence).**
+**Theorem 1.5 (Sequential comparison by the first-step recurrence).**
 
 $$\left(\operatorname{FirstChoiceRankMonotone}\left(G\right) \land \left(\forall v \in V,\; \forall j \in Nat,\; \operatorname{seq}\left(\operatorname{residualGraph}\left(G, v\right), j, univ\right) \le \operatorname{static}\left(\operatorname{residualGraph}\left(G, v\right), j\right)\right)\right) \Rightarrow \left(\forall k \in Nat,\; \operatorname{seq}\left(G, k, univ\right) \le \operatorname{static}\left(G, k\right)\right)$$
 
@@ -92,9 +70,7 @@ For a finite simple graph, assume conditional rank-mean monotonicity and the seq
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.firstChoiceCDF_le_static`
 - Truth anchor: `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.firstChoiceCDF_succ`
-- Truth anchor: `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.firstChoice_density`
 - Truth anchor: `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.jammedThrough_card_pos`
 - Truth anchor: `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.jammedThrough_eq_map`
-- Truth anchor: `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.lowerTail_le_of_monotone_fiber_expect`
 - Truth anchor: `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.seq_le_static_of_residual`
 - Dependency: [D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConjecture52](ParkingConjecture52.md)

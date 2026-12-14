@@ -6,15 +6,15 @@ internal sealed class LadderJammedDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/higuitadiazlopezroldancorrea2026parking");
+        LibraryNoteRef.Create("D5/L/Certificates/higuitadiazlopezroldancorrea2026ladderquestions");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Local column transitions count maximal independent sets of a two-row strip at every occupancy.",
         H("Jammed configurations of open ladders"),
         Blocks(
-            Paragraph(Text("The static occupancy question for open ladders is posed in "
-                + "[Section 5.5 of arXiv:2611.14718v3](https://arxiv.org/html/2611.14718v3#S5.SS5.p2). "
-                + "A jammed configuration is a maximal independent vertex set.")),
+            Paragraph(Text("Higuita-Diaz, López and Roldán-Correa identify two-row ladders as an open family for the sequential-versus-static occupancy comparison. "
+                + "A jammed configuration is a maximal independent vertex set. "
+                + "[arXiv:2611.14718v3, §5.5](https://arxiv.org/html/2611.14718v3#S5.SS5.p2)")),
             Node("columns", "columns", "Full columns and singleton ends",
                 "Take m copies of the two-row column. Prepend the left singleton column when supplied and append the right singleton column when supplied.", DescribeRole.Definition),
             Node("strip-graph", "graph", "Graph of a column profile",

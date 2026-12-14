@@ -4,7 +4,7 @@
 
 Local column transitions count maximal independent sets of a two-row strip at every occupancy.
 
-The static occupancy question for open ladders is posed in [Section 5.5 of arXiv:2611.14718v3](https://arxiv.org/html/2611.14718v3#S5.SS5.p2). A jammed configuration is a maximal independent vertex set.
+Higuita-Diaz, López and Roldán-Correa identify two-row ladders as an open family for the sequential-versus-static occupancy comparison. A jammed configuration is a maximal independent vertex set. [arXiv:2611.14718v3, §5.5](https://arxiv.org/html/2611.14718v3#S5.SS5.p2)
 
 **Definition 1.1 (Full columns and singleton ends).**
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.columns`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.graph`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.graphWithE
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -56,7 +56,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.Step`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -70,7 +70,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.ValidFrom`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -84,7 +84,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.jammedEqui
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -98,7 +98,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.rank`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -112,7 +112,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.jammedEqui
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -126,7 +126,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.transfer`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -140,7 +140,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.jammedRank
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 
@@ -154,7 +154,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.jammedRank
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/abs/2611.14718v2>.
+*Acknowledgement.* Robinson Higuita-Diaz, Lykos López, Alejandro Roldán-Correa (2026). *Random Sequential Adsorption versus the Uniform Ensemble of Jammed Configurations: Stochastic Dominance on Graphs*. URL: <https://arxiv.org/html/2611.14718v3#S5.SS5.p2>.
 
 *Commentary.*
 

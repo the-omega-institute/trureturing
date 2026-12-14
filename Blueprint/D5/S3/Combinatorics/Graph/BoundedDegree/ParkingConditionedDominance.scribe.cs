@@ -10,11 +10,9 @@ internal sealed class ParkingConditionedDominanceDocument : IScribeDocumentDefin
     private const string Parking = "D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConjecture52";
 
     private static readonly Formula G = F.Id("G");
-    private static readonly Formula I = F.Id("I");
     private static readonly Formula K = F.Id("k");
     private static readonly Formula V = F.Id("V");
     private static readonly Formula Vertex = F.Id("v");
-    private static readonly Formula M = F.Id("M");
     private static readonly Formula C = Sub(F.Id("C"), Vertex);
     private static readonly Formula J = F.Id("j");
     private static readonly Formula Nat = F.Id("Nat");
@@ -25,24 +23,18 @@ internal sealed class ParkingConditionedDominanceDocument : IScribeDocumentDefin
         "Uniform static completion after a uniformly chosen first vertex connects conditional size means to the sequential parking comparison.",
         H("Conditional first-choice comparison in discrete parking"),
         Blocks(
-            Theorem("lowerTail_le_of_monotone_fiber_expect", "Conditional means and the lower tail",
-                Implies(And(Lt(D(0), Call("W", F.Id("S"))),
-                        Call("MonotoneOn", F.Id("mean"), F.Id("attained"))),
-                    All("k", F.Id("R"), Le(Frac(Call("W", Call("L", K)), Call("W", F.Id("S"))),
-                        Frac(Card(Call("L", K)), Card(F.Id("S")))))),
-                "Let S be a finite family, let rank map its members to a linearly ordered type R, and take weights in a linearly ordered field. W(A) is the sum of weights on A and L(k) consists of members of S with rank at most k. Assume W(S) is positive and the uniform mean of the weight on each attained rank is nondecreasing on the set of attained ranks. The bound holds at every cutoff. Positive total weight implies S is nonempty. Nonnegative weights make the normalized sums probabilities."),
             Theorem("jammedThrough_card_pos", "Every first vertex has a static completion",
                 All("v", V, Lt(D(0), C)),
                 "For every vertex v of a finite simple graph G, C_v counts maximal independent sets containing v. Extend the independent singleton {v} to a maximal independent set."),
-            Theorem("firstChoice_density", "Pointwise density of the first-choice law",
-                Implies(And(Lt(D(0), Card(V)), Seq(I, Sp, InMacro, Sp, Call("jammedSets", G))),
-                    Eqn(Frac(Call("firstChoiceMass", G, I), Frac(D(1), M)),
-                        Seq(Frac(M, Card(V)), Sp, Call("firstChoiceWeight", G, I)))),
-                "On a nonempty finite simple graph, M counts all maximal independent sets. Choose the first vertex uniformly, then choose uniformly among the maximal independent sets containing it. For each maximal independent set I, firstChoiceWeight is the sum of 1/C_v over vertices v in I. The ratio is relative to the uniform mass 1/M, with both denominators positive. On the empty vertex type the first-choice law gives mass one to the empty configuration."),
+            Paragraph(Text("On a nonempty finite simple graph, let M count all maximal independent sets. "
+                + "For each maximal independent set I, firstChoiceWeight(G, I) is the sum of 1/C_v over the vertices v in I. "
+                + "Choosing the first vertex uniformly and then completing uniformly gives I mass firstChoiceWeight(G, I) / card(V). "
+                + "Dividing by the uniform mass 1/M gives the density (M / card(V)) × firstChoiceWeight(G, I). "
+                + "Both denominators are positive. On the empty vertex type the first-choice law gives mass one to the empty configuration.")),
             Theorem("firstChoiceCDF_le_static", "First-choice dominance from conditional rank means",
                 Implies(RankMonotone, All("k", Nat,
                     Le(Call("firstChoiceCDF", G, K), Call("static", G, K)))),
-                "Assume the uniform mean of firstChoiceWeight within each attained size class of maximal independent sets is nondecreasing with size. The lower-tail comparison holds at every natural cutoff of a finite simple graph. The total reciprocal-incidence weight is the vertex count. On the empty graph both CDFs equal one."),
+                "Assume the uniform mean of firstChoiceWeight within each attained size class of maximal independent sets is nondecreasing with size. The lower-tail comparison holds at every natural cutoff of a finite simple graph. Apply Mathlib's AntivaryOn.card_mul_sum_le_sum_mul_sum on the family of maximal independent sets to the conditional mean at each set's size and the lower-tail indicator at that size. Summing over size classes and using Finset.card_mul_expect recovers the original weights in the total and lower-tail sums. The total reciprocal-incidence weight is the vertex count. On the empty graph both CDFs equal one."),
             Theorem("jammedThrough_eq_map", "Maximal independent sets after the first choice",
                 All("v", V, Eqn(Call("jammedThrough", G, Vertex),
                     Call("map", Call("completeFirstChoice", G, Vertex),
