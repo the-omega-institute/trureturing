@@ -111,9 +111,14 @@ class ProgressTest(unittest.TestCase):
 
     def test_release_tag_metadata_retries_are_bounded_and_preserve_errors(self):
         tag = "releases/tags/lean-modules-" + "a"*40
+        inventory = ("actions/caches?ref=refs%2Fheads%2Fdev&key=lean-report-unit-v1-"
+                     "&sort=created_at&direction=desc&per_page=100&page=2")
         disconnect = RemoteDisconnected("Remote end closed connection without response")
         for path, method, status, cause, count in (
+            (tag, "GET", 500, None, 4),
+            (tag, "GET", 502, None, 4),
             (tag, "GET", 503, None, 4),
+            (tag, "GET", 504, None, 4),
             (tag, "GET", 404, None, 1),
             (tag, "GET", 403, None, 1),
             (tag, "GET", 429, None, 1),
@@ -124,6 +129,10 @@ class ProgressTest(unittest.TestCase):
             (tag, "POST", 502, None, 1),
             ("releases", "POST", 502, None, 1),
             ("actions/caches", "GET", 502, None, 1),
+            (inventory, "GET", None, disconnect, 1),
+            (inventory, "POST", 502, None, 1),
+            (inventory.replace("unit-v1-", "unit-v1-extra"), "GET", None, disconnect, 1),
+            (checkpoints.ENDPOINT + "2", "GET", None, disconnect, 1),
             (tag, "GET", None, disconnect, 4),
             (tag, "POST", None, disconnect, 1),
             ("releases/assets/91", "GET", None, disconnect, 1),
@@ -744,10 +753,58 @@ class ProgressTest(unittest.TestCase):
         def row(n, **changes):
             return dict(dict(key=f"lean-report-facet-v1-{keys[n]}-{'a'*64}-123-{'b'*40}",
                              version=version, ref="refs/heads/dev", size_in_bytes=123, created_at="2026-01-01T00:00:00Z"), **changes)
-        remote = Mock(spec=progress.Remote)
+        remote = Mock(spec=["api"])
         remote.api.return_value = {"actions_caches": [row("D5.M1"), row("D5.M2", size_in_bytes=122),
                                    row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
         self.assertEqual(progress.cached_report_addresses(remote, keys), {"D5.M1": row("D5.M1")["key"]})
+
+    def test_cache_listing_retries_only_the_failed_page_and_preserves_previous_state_on_failure(self):
+        keys = dict(first="1" * 64, second="2" * 64, previous="3" * 64)
+        for kind, format_name, state in (
+            ("unit", "raw-unit-tar.gz", "_report_unit_listing"),
+            ("facet", "raw-singleton-tar.gz", "_report_cache_listing"),
+        ):
+            stem = f"lean-report-{kind}-v1"
+            version = hashlib.sha256(f"{stem}/{format_name}".encode()).hexdigest()
+            first, second, previous = [
+                dict(key=f"{stem}-{key}-{'a' * 64}-123-{'b' * 40}", version=version,
+                     ref="refs/heads/dev", size_in_bytes=123, created_at=str(created))
+                for key, created in zip(keys.values(), (300, 200, 100), strict=True)
+            ]
+            url = (f"https://api.github.com/repos/{progress.host.REPO}/actions/caches?"
+                   f"ref=refs%2Fheads%2Fdev&key={stem}-&sort=created_at&direction=desc&per_page=100&page=")
+            for refresh_at, disconnects in ((0, 1), (0, 4), (200, 4)):
+                with self.subTest(kind=kind, refresh_at=refresh_at, disconnects=disconnects):
+                    remote = progress.Remote(self.root, kind="report", deadline=120)
+                    remote.http.token = "test-token"
+                    prior_entries = {keys["previous"]: previous["key"]}
+                    prior_state = (refresh_at, previous["created_at"], prior_entries.copy())
+                    setattr(remote, state, prior_state)
+
+                    failures = [RemoteDisconnected("Remote end closed connection without response")
+                                for _ in range(disconnects)]
+                    first_response = io.BytesIO(json.dumps({"actions_caches": [first] * 100}).encode())
+                    second_response = io.BytesIO(json.dumps({"actions_caches": [second]}).encode())
+                    def listing():
+                        return progress.cached_report_addresses(remote, keys, units=kind == "unit",
+                                                                read_page=remote.retry_metadata_get)
+                    with (patch.object(remote.http.opener, "open",
+                                       side_effect=[first_response, *failures, second_response]) as request,
+                          patch.object(checkpoints.time, "monotonic", return_value=100),
+                          patch.object(checkpoints.time, "sleep") as sleep):
+                        if disconnects == 1:
+                            self.assertEqual(listing(),
+                                             {"first": first["key"], "second": second["key"]})
+                        else:
+                            with self.assertRaises(progress.host.GitHubCommandError) as raised:
+                                listing()
+                            self.assertIs(raised.exception.__cause__, failures[-1])
+                            self.assertIs(getattr(remote, state), prior_state)
+                            self.assertEqual(prior_state[2], prior_entries)
+                    attempts = [url + "1"] + [url + "2"] * min(4, disconnects + 1)
+                    self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in request.call_args_list],
+                                     [("GET", address) for address in attempts])
+                    self.assertEqual([c.args[0] for c in sleep.call_args_list], [1] if disconnects == 1 else [1, 2, 4])
 
     def test_slow_catalog_refresh_reuses_complete_snapshot_and_reconciles_evictions(self):
         keys = {str(i): f"{i:064x}" for i in range(702)}
