@@ -10,6 +10,10 @@ $$\forall n \in \mathbb{Z}, 2 \le n \longrightarrow ((\exists p \in (\operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Construction.exists_partition_defect_two_iff_pell` (`✓ std3`). ∎
 
+*Resolves.* `Problems/roldan-2026-taeuber-arp-four-piece-defect-two` (proved) by `D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Construction.exists_partition_defect_two_iff_pell`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"roldan-2026-taeuber-arp-four-piece-defect-two","declaration_gid":"D5/S3/Geometry/Polygons/Roldan/FourPiece/DefectTwo/Construction.exists_partition_defect_two_iff_pell","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Érika Roldán (2026). *The Sophie Taeuber-Arp Problem: Partitioning Hexagons into Non-Congruent Convex Polyiamonds*. URL: <https://arxiv.org/abs/2612.12915v1>.

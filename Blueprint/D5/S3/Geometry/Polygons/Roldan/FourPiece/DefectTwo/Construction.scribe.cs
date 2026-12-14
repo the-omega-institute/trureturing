@@ -41,7 +41,10 @@ internal sealed class RoldanFourPiecePellClassificationDocument : IScribeDocumen
                     + "bounds the squared distance, and an axial edge attains the maximum. The parallelogram "
                     + "attains its maximum on the diagonal with same-sign axial displacements. "
                     + "The Pell equation makes the four squared diameters distinct."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("roldan-2026-taeuber-arp-four-piece-defect-two"),
+                ResolutionKind.Proved)))));
 
     private static Formula ClassificationFormula()
     {
