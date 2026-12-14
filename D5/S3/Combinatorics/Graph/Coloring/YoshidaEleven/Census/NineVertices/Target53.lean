@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target53.Upper
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target53.Lower
-import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.ForcingExtension
 
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target53
 
@@ -50,15 +49,5 @@ theorem exact :
     IsLeast {m | 0 < m ∧ TargetForces (graph6Graph "H??G?Fo") m} 11 :=
   exact_of_bounds (by decide) ((forces_congr relabel 11).2.mp forces_eleven)
     (fun m hm h => lower_bound (Nat.le_of_lt_succ hm) ((forces_congr relabel m).1.mpr h))
-
-/-- Every host of order at least eleven forces a chain for the certificate graph. -/
-theorem evidence_forces_of_le {m : Nat} (hm : 11 ≤ m) :
-    TargetForces (graph6Graph "H??CA?{") m :=
-  targetForces_of_le hm evidence_exact.2.1.2
-
-/-- Every host of order at least eleven forces a chain for the census graph. -/
-theorem forces_of_le {m : Nat} (hm : 11 ≤ m) :
-    TargetForces (graph6Graph "H??G?Fo") m :=
-  targetForces_of_le hm exact.2.1.2
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target53

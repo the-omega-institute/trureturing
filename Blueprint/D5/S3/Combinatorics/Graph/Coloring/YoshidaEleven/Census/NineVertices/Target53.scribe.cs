@@ -36,8 +36,11 @@ internal sealed class YoshidaElevenTarget53Document : IScribeDocumentDefinition
                     "the lower bound at every smaller positive order.")),
                 Paragraph(Text(
                     "The two least positive forcing orders also equal eleven under the certificate label. " +
-                    "Restricting any larger host to eleven vertices and including the resulting chain proves " +
-                    "target forcing at every order at least eleven for both labels.")),
+                    "The order-eleven target-forcing claims come from `Target53.evidence_exact` for `H??CA?{` " +
+                    "and `Target53.exact` for `H??G?Fo`. For every host of order at least eleven, " +
+                    "`YoshidaEleven.targetForces_of_le` from `ForcingExtension.lean` gives target forcing for " +
+                    "both labels by restricting the coloring to eleven vertices and lifting the resulting chain " +
+                    "along the inclusion.")),
                 Paragraph(Text(
                     "Certificate source " +
                     "https://github.com/the-omega-institute/trureturing/issues/43919#issuecomment-7676037028"))),
