@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/BlockRadius.continuedCauc
 
 *Commentary.*
 
-On an assignment, each selected eigenline contributes its eigenvalue raised to the power of the iterate. Each residual slot contributes the norm of the same power of the scalar residual restriction, with fixed projection and inclusion norms. The coordinate actions compose on pure products and then on the whole product space by density. Assignments with repeated line labels vanish in the signed sector. Summing the remaining terms and applying Gelfand's formula gives the product of the selected moduli times the residual radius raised to the number of residual slots.
+On an assignment, each selected eigenline contributes its eigenvalue raised to the power of the iterate. Each residual slot contributes the norm of the same power of the scalar residual restriction, with fixed projection and inclusion norms. The coordinate actions compose on pure products and then on the whole product space by density. Assignments with repeated line labels vanish in the signed sector. Summing the remaining terms and applying Gelfand's formula bounds the block radius above by the product of the selected moduli times the residual radius raised to the number of residual slots.
 
 **Theorem 1.2 (The scalar residual has positive spectral radius).**
 

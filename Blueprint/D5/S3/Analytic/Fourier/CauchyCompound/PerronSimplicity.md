@@ -36,21 +36,8 @@ Let T be a compact operator on a complex Banach space with positive radius r. Su
 
 The restriction is compact by composition with the subtype inclusion and restriction of the codomain to the closed kernel. If the kernel is trivial or the restricted radius is zero, the gap follows from r > 0. Otherwise the restricted radius is attained at a nonzero spectral value. Compact Fredholm theory gives a corresponding eigenvector, which lifts to an eigenvector of T. Its eigenvalue has modulus at most r. Equality forces the lifted vector onto the line of u, where only zero belongs to the kernel of φ.
 
-**Theorem 1.3 (The continued Cauchy compound has a strict gap on the left pairing kernel).**
-
-Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/PerronSimplicity.continuedCauchyCompoundOp_perronGap`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/PerronSimplicity.continuedCauchyCompoundOp_perronGap` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For each positive degree and positive N and m, take the actual continued Cauchy compound on complex L² of the ordered chamber at any signed parameter in [−N, N]. Its right and left Perron functions u and ℓ are strictly positive almost everywhere and have nonzero inner product. The normalized functional φ(x) = ⟨ℓ, x⟩ / ⟨ℓ, u⟩ has the same kernel as the unnormalized pairing. The adjoint equation makes φ a left eigenfunctional at r. Peripheral uniqueness and the first-power eigenspace classification give the continuous block splitting and a compact kernel restriction with radius strictly below r. Both endpoints are included.
-
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/PerronSimplicity.compact_split_of_simple_peripheral`
-- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/PerronSimplicity.continuedCauchyCompoundOp_perronGap`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/PerronSimplicity.continuedCauchyCompoundOp_perronSimple`
 - Dependency: [D5/S3/Analytic/Fourier/CauchyCompoundOperator](../CauchyCompoundOperator.md)

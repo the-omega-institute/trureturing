@@ -52,19 +52,7 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_pure
 
 For fixed remaining coordinates, the section is a scalar multiple of its one-coordinate factor. Complex linearity preserves that scalar and applies the operator to the chosen factor.
 
-**Theorem 1.5 (Same-coordinate actions compose).**
-
-Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_mul`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_mul` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The two compositions agree on every simple product by successive replacement in the same slot. Their boundedness extends the equality to the entire product space.
-
-**Theorem 1.6 (Distinct-coordinate actions commute).**
+**Theorem 1.5 (Distinct-coordinate actions commute).**
 
 Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_commute`
 
@@ -76,7 +64,7 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_comm
 
 On a simple product, updates in distinct slots commute. The dense linear span then gives equality of the two bounded compositions.
 
-**Theorem 1.7 (Selected actions apply their operators to the selected factors).**
+**Theorem 1.6 (Selected actions apply their operators to the selected factors).**
 
 Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.actOn_pure`
 
@@ -88,25 +76,11 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.actOn_pu
 
 The commuting product over a finite set of slots acts on a simple product by applying the assigned operator at each selected slot.
 
-**Theorem 1.8 (Permutations transport coordinate actions).**
-
-Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.permuteLp_act`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.permuteLp_act` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Pullback along the inverse coordinate permutation sends a simple product to the product with the factors permuted. An action in slot j is carried to the action in the image of j, with equality as bounded operators.
-
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.actOn_pure`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_commute`
-- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_mul`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.act_pure`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.denseSpan_pure`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.norm_act_le`
-- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.permuteLp_act`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/CoordinateAction.pure`
