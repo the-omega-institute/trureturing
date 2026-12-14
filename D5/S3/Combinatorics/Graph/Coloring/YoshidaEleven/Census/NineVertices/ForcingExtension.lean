@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-yoshida-threshold-blueprints)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaEleven/Census/NineVertices/Target52.forces_of_le; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaEleven/Census/NineVertices/ForcingExtension.targetForces_of_le
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaEleven/Census/NineVertices/Target51.forces_of_le; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaEleven/Census/NineVertices/Target51.forces_of_le
    digest: Lift forcing chains through an injective inclusion of the host. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
