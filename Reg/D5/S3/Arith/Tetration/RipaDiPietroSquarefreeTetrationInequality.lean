@@ -16,15 +16,15 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Bool
+  Output _ _ := Prop
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ v speed => decide (speed ≤ v)) (fun e => nomatch e)
+  realize signature (fun _ v speed => speed ≤ v) (fun e => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => false) (fun e => nomatch e)
+  realize signature (fun _ _ _ => False) (fun e => nomatch e)
 
 /-- Reify the final comparison in the full source claim. -/
 abbrev arena : Arena where
@@ -36,10 +36,9 @@ abbrev arena : Arena where
         ∀ (v : ℕ) (w : ℕ → ℕ), IsSourceSpeeds r a v w →
           ∃ p : ℕ, p ∈ a.primeFactors ∧
             (∀ q : ℕ, q ∈ a.primeFactors → w p ≤ w q) ∧
-            R.readout () v (w p) = true
+            R.readout () v (w p)
 
-private theorem claim_iff_law : claim ↔ arena.Law actual := by
-  simp only [claim, arena, actual, realize, decide_eq_true_eq]
+private theorem claim_iff_law : claim ↔ arena.Law actual := Iff.rfl
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro hLaw
@@ -54,8 +53,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hra : ¬ (6 : ℕ) ∣ 5 := by decide
   obtain ⟨v, w, hSpeeds⟩ := (result 6 hr hs hc 5 ha hra).1
   obtain ⟨p, _, _, hBound⟩ := (hLaw 6 hr hs hc 5 ha hra).2 v w hSpeeds
-  change false = true at hBound
-  exact Bool.false_ne_true hBound
+  change False at hBound
+  exact hBound
 
 def sourceRegistration : Registration arena claim where
   actual := actual
@@ -73,8 +72,11 @@ def sourceRegistration : Registration arena claim where
     intro i
     cases i
     refine ⟨0, 0, 1, ?_⟩
-    change decide (0 ≤ (0 : ℕ)) ≠ decide (1 ≤ (0 : ℕ))
-    decide
+    change (0 ≤ (0 : ℕ)) ≠ (1 ≤ (0 : ℕ))
+    intro h
+    have hZero : 0 ≤ (0 : ℕ) := Nat.le_refl 0
+    have hOne : ¬ (1 ≤ (0 : ℕ)) := not_le_of_gt Nat.zero_lt_one
+    exact hOne (Eq.mp h hZero)
 
 noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@result) (Realization signature) Unit Unit where
@@ -89,7 +91,7 @@ noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ v speed => decide (speed ≤ v)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ v speed => speed ≤ v) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -108,7 +110,7 @@ noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
-      booleanPredicate := true }] }
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
