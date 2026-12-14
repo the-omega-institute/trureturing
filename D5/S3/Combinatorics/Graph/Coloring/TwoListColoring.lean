@@ -6,11 +6,13 @@
    utility: none
    digest: Equal-list layers and Hall deficiency reduce fixed two-list coloring. -/
 
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.Copy
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.SimpleGraph.Operations
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Logic.Function.Iterate
@@ -385,5 +387,183 @@ theorem santra_triangle_question_iff [Fintype V] :
   · intro h G lists hG hL
     obtain ⟨hlayers, hsurplus⟩ := h G lists hG hL
     exact listColorable_of_no_surplus_obstruction (G.cliqueFinset 3) lists hL hlayers hsurplus
+
+private theorem unique_middle [Finite V] {G : SimpleGraph V} (hG : SantraTriangleClass G)
+    {a b x y : V} (hab : a ≠ b) (hax : G.Adj a x) (hbx : G.Adj b x)
+    (hay : G.Adj a y) (hby : G.Adj b y) : x = y := by
+  classical
+  by_contra hxy
+  have injective_four {p q r s : V} (hpq : p ≠ q) (hpr : p ≠ r) (hps : p ≠ s)
+      (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s) :
+      Function.Injective (![p, q, r, s] : Fin 4 → V) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all
+  have diamond {p q r s : V} (hpq : ¬ G.Adj p q) (hrs : G.Adj r s)
+      (hpr : G.Adj p r) (hps : G.Adj p s) (hqr : G.Adj q r) (hqs : G.Adj q s)
+      (hne : p ≠ q) : False := by
+    let f : Fin 4 → V := ![p, q, r, s]
+    apply hG.2.2.1
+    refine ⟨{ toFun := f
+              inj' := injective_four hne hpr.ne hps.ne hqr.ne hqs.ne hrs.ne
+              map_rel_iff' := ?_ }⟩
+    have hd : ∀ i j : Fin 4,
+        ((⊤ : SimpleGraph (Fin 4)) \ SimpleGraph.edge 0 1).Adj i j ↔
+        i ≠ j ∧ ¬ ((i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0)) := by
+      simp only [SimpleGraph.sdiff_adj, SimpleGraph.top_adj, SimpleGraph.edge_adj]
+      decide
+    intro i j
+    rw [hd]
+    fin_cases i <;> fin_cases j <;>
+      simp [f, hpq, show ¬ G.Adj q p from fun h => hpq h.symm, hpr, hpr.symm, hps, hps.symm, hqr, hqr.symm,
+        hqs, hqs.symm, hrs, hrs.symm]
+  by_cases hdiag : G.Adj a b
+  · by_cases hother : G.Adj x y
+    · have hc : G.IsClique (↑({a, b, x, y} : Finset V) : Set V) := by
+        intro u hu v hv huv
+        simp only [mem_coe, mem_insert, mem_singleton] at hu hv
+        rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>
+          first | assumption | exact (G.adj_symm (by assumption)) | exact (huv rfl).elim
+      have h := hc.card_le_cliqueNum
+      rw [hG.1] at h
+      simp [hab, hax.ne, hay.ne, hbx.ne, hby.ne, hxy] at h
+    · exact diamond hother hdiag hax.symm hbx.symm hay.symm hby.symm hxy
+  · by_cases hother : G.Adj x y
+    · exact diamond hdiag hother hax hay hbx hby hab
+    · let f : Fin 4 → V := ![a, x, b, y]
+      apply hG.2.1
+      refine ⟨{ toFun := f
+                inj' := injective_four hax.ne hab hay.ne hbx.ne.symm hxy hby.ne
+                map_rel_iff' := ?_ }⟩
+      have hs : ∀ i j : Fin 4, (SimpleGraph.cycleGraph 4).Adj i j ↔
+          i.val % 2 ≠ j.val % 2 := by decide
+      intro i j
+      rw [hs]
+      fin_cases i <;> fin_cases j <;>
+        simp [f, hax, hax.symm, hbx, hbx.symm, hay, hay.symm, hby, hby.symm,
+          hdiag, hother, show ¬ G.Adj b a from fun h => hdiag h.symm,
+          show ¬ G.Adj y x from fun h => hother h.symm]
+
+open Classical in
+/-- A nonempty strict-surplus family in the Santra triangle class uses at least 13 vertices. -/
+theorem strictSurplus_support_card_ge_thirteen [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} (hG : SantraTriangleClass G)
+    {F : Finset (Finset V)} (hF : F ⊆ G.cliqueFinset 3) (hne : F.Nonempty)
+    (hstrict : StrictSurplus F) : 13 ≤ (support F).card := by
+  classical
+  let S := support F
+  have adj_of_mem {e : Finset V} (he : e ∈ F) {v w : V} (hv : v ∈ e) (hw : w ∈ e)
+      (hd : v ≠ w) : G.Adj v w :=
+    (SimpleGraph.mem_cliqueFinset_iff.mp (hF he)).1 hv hw hd
+  have card_three {e : Finset V} (he : e ∈ F) : e.card = 3 :=
+    (SimpleGraph.mem_cliqueFinset_iff.mp (hF he)).2
+  let N (v : V) := S.filter (G.Adj v)
+  have N_spec {v w : V} : w ∈ N v ↔ w ∈ S ∧ G.Adj v w := mem_filter
+  have degree {v : V} (hv : v ∈ S) : 4 ≤ (N v).card := by
+    obtain ⟨e, he, hve⟩ := mem_biUnion.mp hv
+    change v ∈ e at hve
+    have other : ∃ f ∈ F, v ∈ f ∧ f ≠ e := by
+      by_contra! hn
+      have hsub : F.erase e ⊂ F := erase_ssubset he
+      have hout : v ∈ support F \ support (F.erase e) := by
+        refine mem_sdiff.mpr ⟨hv, ?_⟩
+        intro hm
+        obtain ⟨f, hf, hvf⟩ := mem_biUnion.mp hm
+        exact (mem_erase.mp hf).1 (hn f (mem_erase.mp hf).2 hvf)
+      have hc := hstrict _ hsub
+      have hcard : (F \ F.erase e).card = 1 := by
+        rw [card_sdiff_of_subset (erase_subset _ _), card_erase_of_mem he]
+        have := card_pos.mpr hne
+        omega
+      rw [hcard] at hc
+      have := card_pos.mpr ⟨v, hout⟩
+      omega
+    obtain ⟨f, hf, hvf, hfe⟩ := other
+    have hd : Disjoint (e.erase v) (f.erase v) := by
+      apply disjoint_left.mpr
+      intro w hwe hwf
+      obtain ⟨hwv, hwe⟩ := mem_erase.mp hwe
+      have hwf := (mem_erase.mp hwf).2
+      have extend (t : Finset V) (ht : t ∈ F) (hvt : v ∈ t) (hwt : w ∈ t) :
+          ∃ z ∈ t, z ≠ v ∧ z ≠ w ∧ t = {v, w, z} := by
+        have htwo : ({v, w} : Finset V) ⊆ t := insert_subset hvt (singleton_subset_iff.mpr hwt)
+        have hproper : ({v, w} : Finset V) ⊂ t := by
+          apply ssubset_of_subset_of_ne htwo
+          intro heq
+          have := card_three ht
+          rw [← heq] at this
+          simp [hwv.symm] at this
+        obtain ⟨z, hzt, hz⟩ := exists_of_ssubset hproper
+        have hz' : z ≠ v ∧ z ≠ w := by simpa using hz
+        refine ⟨z, hzt, hz'.1, hz'.2, (eq_of_subset_of_card_le ?_ ?_).symm⟩
+        · exact insert_subset hvt (insert_subset hwt (singleton_subset_iff.mpr hzt))
+        · simp [card_three ht, hwv.symm, hz'.1.symm, hz'.2.symm]
+      obtain ⟨x, hxe, hxv, hxw, heq⟩ := extend e he hve hwe
+      obtain ⟨y, hyf, hyv, hyw, hfeq⟩ := extend f hf hvf hwf
+      have hxy := unique_middle hG hwv.symm (adj_of_mem he hve hxe hxv.symm)
+        (adj_of_mem he hwe hxe hxw.symm) (adj_of_mem hf hvf hyf hyv.symm)
+        (adj_of_mem hf hwf hyf hyw.symm)
+      exact hfe (by rw [heq, hfeq, hxy])
+    have hsub : e.erase v ∪ f.erase v ⊆ N v := by
+      have aux {t : Finset V} (ht : t ∈ F) (hvt : v ∈ t) : t.erase v ⊆ N v := by
+        intro w hw
+        obtain ⟨hwv, hwt⟩ := mem_erase.mp hw
+        exact N_spec.mpr ⟨mem_biUnion.mpr ⟨t, ht, hwt⟩, adj_of_mem ht hvt hwt hwv.symm⟩
+      exact union_subset (aux he hve) (aux hf hvf)
+    have hbound := card_le_card hsub
+    rwa [card_union_of_disjoint hd, card_erase_of_mem hve, card_erase_of_mem hvf,
+      card_three he, card_three hf] at hbound
+  obtain ⟨e, he⟩ := hne
+  have hepos : 0 < e.card := by simp [card_three he]
+  obtain ⟨v, hv⟩ := card_pos.mp hepos
+  have hvS : v ∈ S := mem_biUnion.mpr ⟨e, he, hv⟩
+  let outside := S \ insert v (N v)
+  let B (w : V) := N w ∩ outside
+  have branch {w : V} (hw : w ∈ N v) : 2 ≤ (B w).card := by
+    obtain ⟨hwS, hvw⟩ := N_spec.mp hw
+    let M := N w ∩ N v
+    have hM : M.card ≤ 1 := by
+      apply card_le_one.mpr
+      intro x hx y hy
+      obtain ⟨hxw, hxv⟩ := mem_inter.mp hx
+      obtain ⟨hyw, hyv⟩ := mem_inter.mp hy
+      exact unique_middle hG hvw.ne (N_spec.mp hxv).2 (N_spec.mp hxw).2
+        (N_spec.mp hyv).2 (N_spec.mp hyw).2
+    have hcover : N w ⊆ insert v M ∪ B w := by
+      intro x hx
+      by_cases hxv : x = v ∨ x ∈ N v
+      · exact mem_union_left _ (hxv.elim
+          (fun h => h ▸ mem_insert_self _ _) (fun h => mem_insert_of_mem (mem_inter.mpr ⟨hx,h⟩)))
+      · exact mem_union_right _ (mem_inter.mpr ⟨hx, mem_sdiff.mpr ⟨(N_spec.mp hx).1,
+          fun h => hxv (mem_insert.mp h)⟩⟩)
+    have hbound := (card_le_card hcover).trans (card_union_le _ _)
+    have hins := card_insert_le v M
+    have hdeg := degree hwS
+    omega
+  have disj : ((N v : Finset V) : Set V).PairwiseDisjoint B := by
+    intro a ha b hb hab
+    apply disjoint_left.mpr
+    intro x hx hx'
+    have hvx : v ≠ x := by
+      intro h
+      exact (mem_sdiff.mp (mem_inter.mp hx).2).2 (h ▸ mem_insert_self _ _)
+    exact hab (unique_middle hG hvx (N_spec.mp ha).2 ((N_spec.mp (mem_inter.mp hx).1).2).symm
+      (N_spec.mp hb).2 ((N_spec.mp (mem_inter.mp hx').1).2).symm)
+  have hcount : (N v).card * 2 ≤ outside.card := by
+    have hsub : (N v).biUnion B ⊆ outside := fun _ hx =>
+      (mem_inter.mp ((mem_biUnion.mp hx).choose_spec.2)).2
+    have hbound := card_le_card hsub
+    rw [card_biUnion disj] at hbound
+    calc
+      (N v).card * 2 = ∑ _w ∈ N v, 2 := by simp
+      _ ≤ ∑ w ∈ N v, (B w).card := Finset.sum_le_sum (fun _ hw => branch hw)
+      _ ≤ outside.card := hbound
+  have hS : insert v (N v) ⊆ S :=
+    insert_subset hvS fun _ hw => (N_spec.mp hw).1
+  have htot := card_sdiff_add_card_eq_card hS
+  change outside.card + (insert v (N v)).card = S.card at htot
+  rw [card_insert_of_notMem (fun h => (N_spec.mp h).2.ne rfl)] at htot
+  have hdeg := degree hvS
+  change 13 ≤ S.card
+  omega
 
 end D5.S3.Combinatorics.Graph.Coloring.TwoListColoring

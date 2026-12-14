@@ -40,7 +40,26 @@ Every equal-list layer of the triangle family has an ordinary two-coloring. Ever
 
 In a minimal uncolorable family, maximize the number of edges minus the number of support vertices over subfamilies D. Hall's theorem provides representatives outside the support of D for the remaining edges. A proper maximizer could be colored by minimality, then extended without recoloring its support using the layer colorings. Thus, when every layer is two-colorable, a minimal obstruction must have strictly larger deficiency than each proper subfamily.
 
+**Theorem 1.3 (Support bound for strict-surplus triangle families).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.strictSurplus_support_card_ge_thirteen`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.strictSurplus_support_card_ge_thirteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Kamal Santra (2026). *Clique-free partitions of square-free and diamond-free graphs*. URL: <https://arxiv.org/html/2612.04413v1>.
+
+*Commentary.*
+
+In a graph of the Santra triangle class on a finite vertex type with decidable equality, every nonempty strict-surplus subfamily of its triangles has at least thirteen vertices in its support.
+
+Two distinct vertices cannot have two distinct common neighbors. The four vertices would induce a square, a diamond, or a four-clique, according to which diagonals are present. Strict surplus gives each support vertex at least two selected triangles, since removing its only triangle would lose a vertex. These triangles share only that vertex, so it has at least four neighbors in the support.
+
+Each neighbor of a fixed support vertex has at least two support neighbors outside the fixed vertex and its neighborhood. Those sets of length-two endpoints are pairwise disjoint by uniqueness of the common neighbor. Counting the fixed vertex, its neighbors, and these endpoints gives the bound.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.listColorable_iff_layers`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.santra_triangle_question_iff`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.strictSurplus_support_card_ge_thirteen`

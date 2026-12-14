@@ -70,5 +70,28 @@ internal sealed class TwoListColoringDocument : IScribeDocumentDefinition
                         + "extended without recoloring its support using the layer colorings. "
                         + "Thus, when every layer is two-colorable, a minimal obstruction must "
                         + "have strictly larger deficiency than each proper subfamily."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("strict-surplus-support"),
+                DeclarationHandle.Create(Prefix + "strictSurplus_support_card_ge_thirteen"),
+                H("Support bound for strict-surplus triangle families"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Santra),
+                Blocks(
+                    Paragraph(Text(
+                        "In a graph of the Santra triangle class on a finite vertex type "
+                        + "with decidable equality, every nonempty strict-surplus subfamily of "
+                        + "its triangles has at least thirteen vertices in its support.")),
+                    Paragraph(Text(
+                        "Two distinct vertices cannot have two distinct common neighbors. The "
+                        + "four vertices would induce a square, a diamond, or a four-clique, "
+                        + "according to which diagonals are present. Strict surplus gives each "
+                        + "support vertex at least two selected triangles, since removing its "
+                        + "only triangle would lose a vertex. These triangles share only that "
+                        + "vertex, so it has at least four neighbors in the support.")),
+                    Paragraph(Text(
+                        "Each neighbor of a fixed support vertex has at least two support "
+                        + "neighbors outside the fixed vertex and its neighborhood. Those "
+                        + "sets of length-two endpoints are pairwise disjoint by uniqueness "
+                        + "of the common neighbor. Counting the fixed vertex, its neighbors, "
+                        + "and these endpoints gives the bound."))),
                 DescribeRole.Theorem))));
 }
