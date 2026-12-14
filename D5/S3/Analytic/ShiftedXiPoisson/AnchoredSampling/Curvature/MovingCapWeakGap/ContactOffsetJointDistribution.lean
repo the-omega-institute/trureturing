@@ -135,11 +135,6 @@ private theorem region_measurable (ℓ δ : ℝ) : MeasurableSet (region ℓ δ)
 
 private def law (ℓ δ : ℝ) : Measure (ℝ × ℝ × ℝ) := volume.restrict (region ℓ δ)
 
-private theorem law_finite {ℓ δ : ℝ} (hℓ : 0 ≤ ℓ) (hδ : 0 ≤ δ) : IsFiniteMeasure (law ℓ δ) :=
-  ⟨by
-    rw [law, Measure.restrict_apply_univ, region_volume hℓ hδ]
-    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.coe_lt_top⟩
-
 private theorem law_mass_active {ℓ : ℝ} (hℓ : 0 ≤ ℓ) :
     (law ℓ 0).real univ = Real.pi * (upperRoot ℓ) * (3+(upperRoot ℓ)^2)/6 := by
   obtain ⟨hPos, hRoot⟩ := upper_spec ℓ
@@ -250,7 +245,7 @@ private def mass (c : ℝ) : ℝ := volume.real (contactOffsetRegion c)
 def contactOffsetProbability (c : ℝ) (E : Set (ℝ × ℝ × ℝ)) : ℝ :=
   (volume.restrict (contactOffsetRegion c)).real E / mass c
 
-private theorem family_measurable (c : ℝ) : MeasurableSet (contactOffsetRegion c) := region_measurable .. 
+private theorem family_measurable (c : ℝ) : MeasurableSet (contactOffsetRegion c) := region_measurable ..
 
 private theorem mass_formula (c : ℝ) :
     mass c = Real.pi * max 0
@@ -628,7 +623,8 @@ private theorem optimizer_shape {rho : ℝ} (hRoot : anchorRadialNumerator rho =
   simpa only [mul_right_comm] using hs
 
 set_option maxHeartbeats 1600000 in
-/-- Along a finite scaled cap offset, the signed sample probabilities approach the corresponding uniform law. -/
+/-- At a finite limiting cap offset, for every tolerance a late path point has an
+attaining minimizer whose law meets that tolerance on all measurable events. -/
 theorem moving_cap_contact_offset_joint_distribution :
     let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       let (cap,weight,depth,dir) := input
