@@ -120,6 +120,66 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end RadiusIterate
 
+namespace RadiusStep
+
+open RadialReadout
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {p x : E},
+    ‖p‖ = 1 → ‖x‖ = 1 → ∀ {η : ℝ}, 0 ≤ η →
+    radius p (step p η x) = R.readout () η (radius p x)
+
+private theorem erased_fails : ¬ arena.{u}.Law erased := by
+  intro h
+  have hf := (step_fixed_iff north_unit north_unit 0).2 (Or.inl rfl)
+  have hh := h north_unit north_unit (η := 0) (by norm_num)
+  change radius north.{u} (step north 0 north) = 0 at hh
+  rw [hf] at hh
+  have : radius north.{u} north = π := by simp [radius, north_unit]
+  exact pi_pos.ne' (this.symm.trans hh)
+
+def source : Registration arena.{u} (type_of% @radius_step.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@radius_step.{u}, erased, erased_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@radius_step.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.Riemannian.SphericalHeightBasin.radius_step.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin.RadiusStep.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ η r => radialStep η r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Riemannian.SphericalHeightBasin
+    definition := none
+    coordinates := #[7]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end RadiusStep
+
 namespace TailMeridian
 
 open RadialReadout
