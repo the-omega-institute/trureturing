@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.Fourier.CauchyCornerSquareComparison
 import D5.S3.Analytic.Fourier.CauchyCornerTail
+import D5.S3.Analytic.Fourier.CauchyCornerFinitePart
 
 /-! # Rectangular Cauchy corners -/
 
@@ -15,11 +16,12 @@ set_option autoImplicit false
 
 noncomputable section
 
-open MeasureTheory MeasureTheory.Measure Set Filter NullConeGravity HilbertSchmidt
+open MeasureTheory MeasureTheory.Measure Set Filter NullConeGravity HilbertSchmidt TraceClass Real
 open scoped ENNReal Topology
 open D5.S3.Analytic.Fourier.CauchyCornerTrace
 open D5.S3.Analytic.Fourier.CauchyCornerSquareComparison
 open D5.S3.Analytic.Fourier.CauchyCornerTail
+open D5.S3.Analytic.Fourier.CauchyCornerFinitePart (square finitePart cauchy_corner_finite_part)
 
 namespace D5.S3.Analytic.Fourier.CauchyCornerRectangle
 
@@ -116,6 +118,52 @@ private theorem traceNorm_split_le {C S D : Line →L[ℂ] Line}
     (hC : IsTraceClass C) (hS : IsTraceClass S) (hD : IsTraceClass D) (he : C = S + D) :
     traceNorm C hC ≤ traceNorm S hS + traceNorm D hD :=
   (traceNorm_transport he hC).le.trans (traceNorm_add_le hS hD (he ▸ hC))
+
+private theorem unit_square_centered_nonneg {r : ℝ} (hr : 0 ≤ r)
+    (hK : MemLp (cornerKernel 1 r r) 2 volPair)
+    (hT : IsTraceClass (integralKernelOp vol (cornerKernel 1 r r) hK)) :
+    0 ≤ traceNorm _ hT - 1 / 2 * log (1 + 2 * r) := by
+  have hs : square r = TraceClass.ofOperator _ hT := by
+    rw [square, dite_eq_left hr]
+  have hstart := cauchy_corner_finite_part.1
+  have hnonneg : 0 ≤ finitePart r := by
+    rcases hr.eq_or_lt with rfl | hpos
+    · rw [hstart]
+    · rw [← hstart]
+      exact ((cauchy_corner_finite_part.2.1 0 r le_rfl hr).2 hpos).le
+  rwa [finitePart, hs, norm_eq_traceNorm] at hnonneg
+
+/-- After the regularizer is scaled to one, the short square bounds the
+centered trace norm below and its longer-input tail bounds the increment. -/
+theorem cauchy_corner_unit_rectangle_centered_bounds {r : ℝ} (hr : 0 ≤ r)
+    {J : Set ℝ} (hJ : MeasurableSet J) (hshort : Ioo 0 r ⊆ J) (hpos : J ⊆ Ioi 0)
+    (hC : MemLp (tailKernel 1 r J) 2 volPair)
+    (hCT : IsTraceClass (integralKernelOp vol (tailKernel 1 r J) hC)) :
+    let n := traceNorm (integralKernelOp vol (tailKernel 1 r J) hC) hCT
+    0 ≤ n - 1 / 2 * log (1 + 2 * r) ∧
+      n - 1 / 2 * log (1 + 2 * r) ≤
+        sqrt 2 * (1 - exp (-2) / 2) + sqrt π * sqrt (r / (1 + r)) := by
+  obtain ⟨hS, _, hST, _, _, hsabs, _⟩ :=
+    cauchy_corner_square_comparison_improved 1 r one_pos hr
+  obtain ⟨P, hP, hSP⟩ := right_compression hshort hC hS
+  let C := integralKernelOp vol (tailKernel 1 r J) hC
+  let S := integralKernelOp vol (cornerKernel 1 r r) hS
+  have hlo : traceNorm S hST ≤ traceNorm C hCT :=
+    traceNorm_right_compression hCT hST hP hSP
+  have hSquareLow := unit_square_centered_nonneg hr hS hST
+  refine ⟨hSquareLow.trans (sub_le_sub_right hlo _), ?_⟩
+  obtain ⟨hD, hDT, htail⟩ := cauchy_corner_tail_trace 1 r r (J ∩ Ioi r) one_pos hr hr
+    (hJ.inter measurableSet_Ioi) inter_subset_right
+  let D := integralKernelOp vol (tailKernel 1 r (J ∩ Ioi r)) hD
+  have hleft : J ∩ Iio r = Ioo 0 r :=
+    Subset.antisymm (fun _ hx => ⟨hpos hx.1, hx.2⟩) (fun _ hx => ⟨hshort hx, hx.2⟩)
+  have he : C = S + D := split_input hleft hC hS hD
+  have hi : traceNorm C hCT ≤ traceNorm S hST + traceNorm D hDT :=
+    traceNorm_split_le hCT hST hDT he
+  have hSquareHigh := (le_abs_self _).trans hsabs
+  simp only [div_one] at hSquareHigh
+  change traceNorm C hCT - 1 / 2 * log (1 + 2 * r) ≤ _
+  linarith only [hi, htail, hSquareHigh]
 
 /-- The signed logarithmic comparison for a measurable longer input containing the short side. -/
 theorem cauchy_corner_rectangle_comparison (a m : ℝ) (J : Set ℝ) (ha : 0 < a) (hm : 0 ≤ m)

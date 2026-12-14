@@ -34,6 +34,18 @@ internal sealed class CauchyCornerRectangleDocument : IScribeDocumentDefinition
                     Paragraph(Text("See the square and compression subsection of " + Source))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("cauchy-corner-unit-rectangle-centered-bounds"),
+                DeclarationHandle.Create(Module + "cauchy_corner_unit_rectangle_centered_bounds"),
+                H("Centered trace norm at unit regularizer"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let r ≥ 0 and take a measurable input set J between (0, r) and (0, ∞). "
+                    + "The trace norm minus log(1 + 2r)/2 lies between zero and "
+                    + "√2(1 − exp(−2)/2) + √π√(r/(1 + r)). The short square gives the lower "
+                    + "bound and the remaining input contributes at most the tail bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("cauchy-corner-half-line-convergence"),
                 DeclarationHandle.Create(Module + "cauchy_corner_half_line_convergence"),
                 H("Half-line limit in trace norm"),
