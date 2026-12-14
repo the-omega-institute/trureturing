@@ -29,19 +29,18 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.Graph.BalancedDoubleStars
 
 open Finset SimpleGraph
-open scoped Classical
 
 /-- The available leaves for the center `x`, excluding the opposite center `y`. -/
-noncomputable def availableLeaves {V : Type} [Fintype V]
+@[expose] def availableLeaves {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (x y : V) : Finset V :=
   (G.neighborFinset x).erase y
 
-private theorem mem_availableLeaves {V : Type} [Fintype V]
+private theorem mem_availableLeaves {V : Type} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {x y z : V} :
     z ∈ availableLeaves G x y ↔ z ≠ y ∧ G.Adj x z := by
   simp [availableLeaves]
 
-private theorem availableLeaves_card {V : Type} [Fintype V]
+private theorem availableLeaves_card {V : Type} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {x y : V} (h : G.Adj x y) :
     #(availableLeaves G x y) = G.degree x - 1 :=
   card_erase_of_mem ((G.mem_neighborFinset x y).mpr h)
@@ -171,7 +170,8 @@ private theorem leaf_counts_of_embedding {V : Type} [Fintype V] [DecidableEq V] 
   have hYa : #Y = a := by simp [Y]
   have hU := card_le_card (union_subset_union hX hY)
   rw [card_union_of_disjoint hXY, hXa, hYa] at hU
-  exact ⟨hom Bool.false_ne_true, hXa.ge.trans (card_le_card hX), hYa.ge.trans (card_le_card hY), by omega⟩
+  exact ⟨hom Bool.false_ne_true, hXa.ge.trans (card_le_card hX),
+    hYa.ge.trans (card_le_card hY), by omega⟩
 
 /-- At any host order, two eligible centers support the copy exactly when the
 individual leaf counts and the union count meet their respective demands. -/
@@ -194,6 +194,7 @@ private theorem dense_contains_doubleStar (a : Nat) (k : Nat) :
   induction k using Nat.strong_induction_on with
   | h k ih =>
     intro V _ G _ hk he
+    classical
     by_cases hlow : ∃ x, G.degree x ≤ a
     · obtain ⟨x, hx⟩ := hlow
       let S : Set V := {x}ᶜ
@@ -255,7 +256,6 @@ private theorem sum_omitted_degrees {n : Nat} (χ : TopEdgeLabeling (Fin n) (Fin
       rfl
     _ = 2 * (n - 1) := by simp [U, Nat.mul_comm]
 
-set_option maxHeartbeats 800000 in
 private theorem forcing_at_linear_order (a : Nat) :
     ∀ χ : TopEdgeLabeling (Fin (3 * a + 2)) (Fin 3), HasCopy a χ := by
   intro χ
@@ -280,6 +280,7 @@ private theorem forcing_at_linear_order (a : Nat) :
   obtain ⟨f, hf⟩ := dense_contains_doubleStar a n (χ.labelGraph c)ᶜ (Fintype.card_fin n) hc
   exact ⟨c, f, hf⟩
 
+open scoped Classical in
 /-- The least complete host order forcing a balanced copy omitting a color. -/
 noncomputable def ramsey (a : Nat) : Nat :=
   Nat.find (p := fun n => ∀ χ : TopEdgeLabeling (Fin n) (Fin 3), HasCopy a χ)
@@ -287,11 +288,13 @@ noncomputable def ramsey (a : Nat) : Nat :=
 
 private theorem ramsey_forces (a : Nat) :
     ∀ χ : TopEdgeLabeling (Fin (ramsey a)) (Fin 3), HasCopy a χ := by
+  classical
   unfold ramsey
   exact Nat.find_spec (p := fun n => ∀ χ : TopEdgeLabeling (Fin n) (Fin 3), HasCopy a χ) _
 
 private theorem ramsey_le_of_forces {a n : Nat}
     (h : ∀ χ : TopEdgeLabeling (Fin n) (Fin 3), HasCopy a χ) : ramsey a ≤ n := by
+  classical
   unfold ramsey
   exact Nat.find_min' (p := fun n => ∀ χ : TopEdgeLabeling (Fin n) (Fin 3), HasCopy a χ) _ h
 
@@ -316,10 +319,15 @@ private theorem forces_above_ramsey {a n : Nat} (h : ramsey a ≤ n)
     (χ : TopEdgeLabeling (Fin n) (Fin 3)) : HasCopy a χ :=
   copy_pullback (ramsey_forces a (χ.pullback (Fin.castLEEmb h)))
 
+/-- A host order forces the copy in every coloring exactly when it reaches the threshold. -/
+theorem ramsey_le_iff_forces {a n : Nat} :
+    ramsey a ≤ n ↔ ∀ χ : TopEdgeLabeling (Fin n) (Fin 3), HasCopy a χ :=
+  ⟨forces_above_ramsey, ramsey_le_of_forces⟩
+
 private theorem le_ramsey_of_avoiding {a n : Nat}
     {χ : TopEdgeLabeling (Fin n) (Fin 3)} (h : ¬ HasCopy a χ) : n + 1 ≤ ramsey a := by
   by_contra! hn
-  exact h (forces_above_ramsey (by omega) χ)
+  exact h (ramsey_le_iff_forces.mp (by omega) χ)
 
 /-- The threshold is at least the number of vertices in the tree. -/
 theorem spanning_order_le_ramsey (a : Nat) : 2 * a + 2 ≤ ramsey a := by
@@ -473,6 +481,7 @@ private theorem cloned_avoids {a n q : Nat} (hq : 0 < q)
     ∃ χ' : TopEdgeLabeling (Fin n × Fin q) (Fin 3),
       ¬ ∃ (c : Fin 3) (f : DoubleStarVertices (q * (a + 1) - 1) ↪ Fin n × Fin q),
         (doubleStar (q * (a + 1) - 1)).map f ≤ (χ'.labelGraph c)ᶜ := by
+  classical
   let P := fun c : Fin 3 => ∃ x, 2 * a < ((χ.labelGraph c)ᶜ).degree x
   let inside : Fin 3 := if h : ∃ c, P c then h.choose else 0
   have hchoice {c : Fin 3} (hc : P c) : inside = c := by
