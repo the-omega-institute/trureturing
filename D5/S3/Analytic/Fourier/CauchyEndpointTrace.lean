@@ -259,7 +259,8 @@ private theorem mixed_gram_trace {F G : ℝ × ℝ → ℂ}
         nlinarith [sq_nonneg (‖A (b i) w‖ - ‖B (b i) w‖),
           mul_nonneg (norm_nonneg (A (b i) w)) (norm_nonneg (B (b i) w))]
       _ = _ := by
-        rw [integral_add hA hB, KernelSections.lp_norm_sq_integral, KernelSections.lp_norm_sq_integral]
+        rw [integral_add hA hB, KernelSections.lp_norm_sq_integral,
+          KernelSections.lp_norm_sq_integral]
   have hs := (summable_norm_sq_apply_of_hilbertBasis s b
     (integralKernelOp_hilbertSchmidt μ F hF)).add (summable_norm_sq_apply_of_hilbertBasis s b
       (integralKernelOp_hilbertSchmidt μ G hG))
