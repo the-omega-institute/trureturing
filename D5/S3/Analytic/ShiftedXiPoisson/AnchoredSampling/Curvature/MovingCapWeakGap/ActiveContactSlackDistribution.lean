@@ -348,10 +348,14 @@ theorem moving_cap_active_slack_distribution :
             (fun u => multiplier * ((1-u.1.2)/p.1) / ε)
           let reference := ((volume : Measure ℝ).restrict (Ioc 0 1)).withDensity
             (fun z => ENNReal.ofReal (1-z))
-          ε ≤ a*d^2 → 0 < scaled.real univ ∧ reference.real univ = 1/2 ∧
+          let lambda := multiplier * Real.sqrt (ε/a) / ε
+          (ε ≤ a*d^2 → 1 ≤ lambda) ∧
+          (1 ≤ lambda → 0 < scaled.real univ ∧ reference.real univ = 1/2 ∧
             ∀ E : Set ℝ, MeasurableSet E →
-              |scaled.real E / scaled.real univ - reference.real E / reference.real univ| ≤
-                η + 2 * (ε / (a*d^2)) / 3 := by
+              let error := |scaled.real E / scaled.real univ -
+                reference.real E / reference.real univ|
+              error ≤ η + 2 * lambda⁻¹ ^ 2 / 3 ∧
+              (ε ≤ a*d^2 → error ≤ η + 2 * (ε / (a*d^2)) / 3)) := by
   intro _ rho hRoot A D a k _ _
   obtain ⟨_, hA, _, hD, _, _⟩ := moving_stationary_branch hRoot (k := k) rfl
   have ha : 0 < a := by dsimp [a,A,D]; positivity
@@ -377,10 +381,13 @@ theorem moving_cap_active_slack_distribution :
   have hSlack : (scaledDepth p.1 y.1).2 - (scaledDepth p.1 y.1).1 = 0 :=
     Or.resolve_left (mul_eq_zero.mp hComp) hμPos.ne'
   refine ⟨y, hy, hMin, hMu, hSlack, ?_⟩
-  intro ε hε samples angles sampleMeasure scaled reference hSmall
+  intro ε hε samples angles sampleMeasure scaled reference lambda
+  have hScaleBounds (hSmall : ε ≤ a*d^2) :
+      1 ≤ lambda ∧ lambda⁻¹ ^ 2 ≤ ε / (a*d^2) :=
+    active_scale_bounds ha hd hε.1 hSmall hMu
+  refine ⟨fun hSmall => (hScaleBounds hSmall).1, ?_⟩
+  intro hOne
   let width := Real.sqrt (ε/a)
-  let lambda := μ*width/ε
-  obtain ⟨hOne,hRatio⟩ := active_scale_bounds ha hd hε.1 hSmall hMu
   have hWidth : 0 < width := Real.sqrt_pos.2 (div_pos hε.1 ha)
   let physical := sampleMeasure.restrict samples
   let normRead (u : (ℝ × ℝ) × ℝ) := ((1-u.1.2)/p.1 -
@@ -392,7 +399,8 @@ theorem moving_cap_active_slack_distribution :
     rw [Measure.map_map hScale hNorm]
     congr 1
     funext u
-    dsimp only [Function.comp_apply, scale, lambda, normRead]
+    dsimp only [Function.comp_apply, scale, normRead]
+    change (μ * width / ε) * _ = _
     rw [hSlack, sub_zero]
     field_simp [hWidth.ne', hε.1.ne']
     exact mul_comm μ _
@@ -406,17 +414,16 @@ theorem moving_cap_active_slack_distribution :
     rw [zero_mul, sub_zero, ENNReal.ofReal_max, ENNReal.ofReal_zero]
     exact (max_eq_left (show (0 : ℝ≥0∞) ≤ ENNReal.ofReal (1-z) from bot_le)).symm
   refine ⟨hPos, by rw [hReference, activeMeasure_real]; exact (active_mass_deficit 0).1, ?_⟩
-  intro E hE
-  have hError : η + 2 * lambda⁻¹ ^ 2 / 3 ≤ η + 2 * (ε / (a*d^2)) / 3 :=
-    add_le_add_right
-      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hRatio (by norm_num : (0 : ℝ) ≤ 2))
-        (by norm_num : (0 : ℝ) ≤ 3)) η
+  intro E hE error
   have hEvent := hEvents E hE
   change |((physical.map normRead).map scale).real E /
       ((physical.map normRead).map scale).real univ -
       (activeMeasure 0).real E / (activeMeasure 0).real univ| ≤ η + 2 * lambda⁻¹ ^ 2 / 3 at hEvent
   rw [hMap, ← hReference] at hEvent
-  exact hEvent.trans hError
+  refine ⟨hEvent, fun hSmall => hEvent.trans ?_⟩
+  exact add_le_add_right (div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (hScaleBounds hSmall).2 (by norm_num : (0 : ℝ) ≤ 2))
+    (by norm_num : (0 : ℝ) ≤ 3)) η
 
 end
 

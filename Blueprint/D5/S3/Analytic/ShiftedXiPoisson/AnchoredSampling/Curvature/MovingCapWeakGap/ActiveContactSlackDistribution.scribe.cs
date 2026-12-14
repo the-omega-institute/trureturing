@@ -30,15 +30,17 @@ internal sealed class ActiveContactSlackDistributionDocument : IScribeDocumentDe
                         + "depth pair. Its slack is zero, and μ≥ad.")),
                     Paragraph(Text(
                           "Use Lebesgue measure on the original ordered depths and full-circle arc length. "
-                        + "Condition on the samples with H<Q+εt², where 0<ε<β and ε≤ad². For sample "
-                        + "upper depth u₂, observe z=μ(1−u₂)/(tε). The conditional law and the reference "
-                        + "law both have positive finite normalization masses. On every Borel event, "
+                        + "Condition on the samples with H<Q+εt², where 0<ε<β. For sample "
+                        + "upper depth u₂, observe z=μ(1−u₂)/(tε). Put λ=μ/√(aε). For λ≥1, "
+                        + "the conditioning mass is finite and positive. On every Borel event, "
                         + "the probability difference from the density 2(1−z) on 0<z<1 is at most "
-                        + "η+2ε/(3ad²).")),
+                        + "η+2/(3λ²). The condition ε≤ad² guarantees λ≥1 and bounds the error "
+                        + "by η+2ε/(3ad²).")),
                     Paragraph(Text(
                           "Use the multiplier estimate at the same attaining depth pair that appears in "
-                        + "the conditional law. For λ=μ/√(aε), dilation sends the reference density "
-                        + "to the normalized positive part of 1−z−z²/λ² on the positive half-line. "
+                        + "the conditional law. The prelimit law for v has density proportional to "
+                        + "the positive part of 1−v²−λv on v>0. Under z=λv its density is proportional "
+                        + "to the positive part of 1−z−z²/λ² on z>0. "
                         + "Its mass deficit against the triangular height before normalization is "
                         + "at most 1/(3λ²). The common lower measure gives the event bound after "
                         + "normalization, and the multiplier estimate gives λ⁻²≤ε/(ad²)."))),

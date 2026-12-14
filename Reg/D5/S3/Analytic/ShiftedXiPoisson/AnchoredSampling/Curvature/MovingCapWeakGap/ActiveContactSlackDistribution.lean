@@ -57,10 +57,14 @@ private noncomputable def activeArena : Arena where
             (fun u => multiplier * ((1-u.1.2)/p.1) / ε)
           let reference := ((volume : Measure ℝ).restrict (Ioc 0 1)).withDensity
             (fun z => ENNReal.ofReal (1-z))
-          ε ≤ a*d^2 → 0 < scaled.real univ ∧ reference.real univ = 1/2 ∧
+          let lambda := multiplier * Real.sqrt (ε/a) / ε
+          (ε ≤ a*d^2 → 1 ≤ lambda) ∧
+          (1 ≤ lambda → 0 < scaled.real univ ∧ reference.real univ = 1/2 ∧
             ∀ E : Set ℝ, MeasurableSet E →
-              |scaled.real E / scaled.real univ - reference.real E / reference.real univ| ≤
-                η + 2 * (ε / (a*d^2)) / 3
+              let error := |scaled.real E / scaled.real univ -
+                reference.real E / reference.real univ|
+              error ≤ η + 2 * lambda⁻¹ ^ 2 / 3 ∧
+              (ε ≤ a*d^2 → error ≤ η + 2 * (ε / (a*d^2)) / 3))
 private theorem active_zero_rejected : ¬ activeArena.Law zeroReadout := by
   intro law
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
@@ -115,10 +119,11 @@ private theorem active_zero_rejected : ¬ activeArena.Law zeroReadout := by
       exact fun z hz => not_lt_of_ge hz.2.2 hz.1
     rw [Measure.real, withDensity_apply _ hE, Measure.restrict_restrict hE, hEmpty]
     simp
-  obtain ⟨hAct, hRef, hEvents⟩ := hBound ε ⟨hε,hεβ⟩ hSmall
+  obtain ⟨hThreshold, hDistribution⟩ := hBound ε ⟨hε,hεβ⟩
+  obtain ⟨hAct, hRef, hEvents⟩ := hDistribution (hThreshold hSmall)
   have hLawEvent : |actual.real E / actual.real univ - reference.real E / reference.real univ| ≤
       1/256 + 2 * (ε/(a*d^2))/3 := by
-    have h := hEvents E hE
+    have h := (hEvents E hE).2 hSmall
     change |((ν.restrict raw).map obs).real E / ((ν.restrict raw).map obs).real univ -
       reference.real E / reference.real univ| ≤ _ at h
     rwa [hRaw] at h
