@@ -232,7 +232,7 @@ def jammed (G : SimpleGraph V) (s : Finset V) : Prop :=
   Maximal G.IsIndepSet (s : Set V)
 
 omit [DecidableEq V] in
-theorem jammed_iff (G : SimpleGraph V) (s : Finset V) :
+private theorem jammed_iff (G : SimpleGraph V) (s : Finset V) :
     jammed G s ↔
       (∀ v ∈ s, ∀ w ∈ s, ¬G.Adj v w) ∧
       (∀ w : V, ∃ v ∈ s, v = w ∨ G.Adj v w) := by

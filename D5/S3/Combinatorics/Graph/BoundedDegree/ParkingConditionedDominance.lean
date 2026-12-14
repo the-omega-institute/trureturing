@@ -376,13 +376,15 @@ private theorem seq_after_eq_residual (v : V) (k : ℕ) :
   exact (congrArg (seq G k) hmap).symm.trans
     (seq_induce G (after G univ v) k univ).symm
 
-/-- The exact one-step induction transfer. Sequential-to-static lower-tail bounds
-on the induced residual graphs and conditional rank-mean monotonicity on the original
-graph give the sequential-to-static bound at every cutoff. -/
-theorem seq_le_static_of_residual
+/-- At cutoff `j + 1`, residual lower-tail bounds at cutoff `j` combine with
+conditional rank-mean monotonicity on the original graph. The cutoff zero
+comparison uses neither hypothesis. -/
+theorem seq_le_static_of_residual (k : ℕ)
     (hmono : FirstChoiceRankMonotone G)
-    (hres : ∀ v : V, ∀ j : ℕ, seq (residualGraph G v) j univ ≤ static (residualGraph G v) j)
-    (k : ℕ) : seq G k univ ≤ static G k := by
+    (hres : match k with
+      | 0 => True
+      | j + 1 => ∀ v : V, seq (residualGraph G v) j univ ≤ static (residualGraph G v) j) :
+    seq G k univ ≤ static G k := by
   by_cases hv : (univ : Finset V).Nonempty
   · cases k with
     | zero =>
@@ -392,7 +394,7 @@ theorem seq_le_static_of_residual
       refine le_trans ?_ (firstChoiceCDF_le_static G hmono (k + 1))
       rw [seq, ite_eq_right hv.ne_empty, firstChoiceCDF_succ G hv]
       apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-      exact sum_le_sum fun v _ => (seq_after_eq_residual G v k).trans_le (hres v k)
+      exact sum_le_sum fun v _ => (seq_after_eq_residual G v k).trans_le (hres v)
   · have hempty := not_nonempty_iff_eq_empty.mp hv
     let : IsEmpty V := ⟨fun v => by simpa [hempty] using (mem_univ v)⟩
     rw [static_eq_jammedSets, jammedSets_eq_singleton_empty, filter_singleton_empty, hempty]

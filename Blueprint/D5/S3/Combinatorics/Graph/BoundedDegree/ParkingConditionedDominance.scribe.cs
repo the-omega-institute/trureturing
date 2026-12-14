@@ -47,10 +47,11 @@ internal sealed class ParkingConditionedDominanceDocument : IScribeDocumentDefin
                             Call("static", Call("residualGraph", G, Vertex), K)), Card(V))))),
                 "For a nonempty finite simple graph and every natural k, condition on the chosen first vertex. Uniform static completion given v is carried by the insertion bijection from the residual static law. The shift in set size moves the residual cutoff from k+1 to k."),
             Theorem("seq_le_static_of_residual", "Sequential comparison by the first-step recurrence",
-                Implies(And(RankMonotone, All("v", V, All("j", Nat,
-                        Compare(Call("residualGraph", G, Vertex), J)))),
-                    All("k", Nat, Compare(G, K))),
-                "For a finite simple graph, assume conditional rank-mean monotonicity and the sequential-to-static lower-tail inequality at every natural cutoff in every graph obtained by deleting the closed neighborhood of a vertex. At positive cutoffs, apply the residual inequalities to the first-step average. At cutoff zero a nonempty graph must choose a vertex. The empty graph has both CDFs equal to one.")),
+                All("k", Nat, Implies(And(RankMonotone, All("j", Nat,
+                        Implies(Eqn(K, Seq(J, Sp, Plus, Sp, D(1))),
+                            All("v", V, Compare(Call("residualGraph", G, Vertex), J))))),
+                    Compare(G, K))),
+                "Fix a cutoff k on a finite simple graph with conditional rank-mean monotonicity. When k=j+1, require the sequential-to-static lower-tail inequality at j in each graph obtained by deleting the closed neighborhood of a vertex. Average those inequalities over the first vertex. At cutoff zero the residual premise is vacuous and the proof uses no rank-mean hypothesis. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one.")),
         [DocumentEdge.Dependency.Create(GidRef.Create(Parking))]));
 
     private static DocumentBlock Theorem(string name, string title, Formula formula, string prose) =>

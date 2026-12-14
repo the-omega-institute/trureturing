@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConjecture52
+import all D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConjecture52
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Fintype.Pi

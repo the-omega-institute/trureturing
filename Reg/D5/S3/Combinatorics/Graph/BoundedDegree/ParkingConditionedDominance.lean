@@ -278,14 +278,16 @@ private def rejected : Realization signature.{u} :=
 private abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj], FirstChoiceRankMonotone G →
-      (∀ v : V, ∀ j : ℕ, seq (residualGraph G v) j univ ≤ static (residualGraph G v) j) →
-      ∀ k : ℕ, R.readout () ⟨V, inferInstance, inferInstance, G, inferInstance⟩ k ≤ static G k
+    [DecidableRel G.Adj] (k : ℕ), FirstChoiceRankMonotone G →
+      (match k with
+      | 0 => True
+      | j + 1 => ∀ v : V, seq (residualGraph G v) j univ ≤ static (residualGraph G v) j) →
+      R.readout () ⟨V, inferInstance, inferInstance, G, inferInstance⟩ k ≤ static G k
 
 private theorem bad : ¬ arena.{u}.Law rejected := by
   intro h
-  have he := h singletonGraph.{u} singleton_rankMono
-    (fun v j => Subsingleton.elim onlyVertex v ▸ (singleton_residual_empty j).le) 1
+  have he := h singletonGraph.{u} 1 singleton_rankMono
+    (fun v => Subsingleton.elim onlyVertex v ▸ (singleton_residual_empty 0).le)
   change (2 : ℚ) ≤ static singletonGraph.{u} 1 at he
   rw [singleton_static_one] at he
   norm_num at he
