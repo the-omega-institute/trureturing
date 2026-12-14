@@ -16,7 +16,7 @@ triage: anchor
 
 # On list chromatic numbers of 2-colorable hypergraphs
 
-## Verified preprint theorem
+## Verified locator
 
 Theorem 5 in §2 of the 2021 preprint assumes a single ordinary
 two-coloring of the whole hypergraph and an orientation choosing one
@@ -29,11 +29,11 @@ the opposite side of the ordinary two-coloring.
 [arXiv permalink](https://arxiv.org/abs/2102.02746)
 [Preprint DOI 10.48550/arXiv.2102.02746](https://doi.org/10.48550/arXiv.2102.02746)
 
-## Journal publication
+### Journal publication
 
 Danila Cherkashin and Alexey Gordeev (2022), “On list chromatic numbers of
 2-colorable hypergraphs,” *Proceedings of the Moscow Institute of Physics and
-Technology* 14(1), 49–57, DOI 10.53815/20726759_2022_14_1_49.
+Technology* 14(1), 49–57. [DOI 10.53815/20726759_2022_14_1_49](https://doi.org/10.53815/20726759_2022_14_1_49).
 Santra’s reference 8 confirms these bibliographic details. The journal
 DOI returned HTTP 404, so the theorem attribution above is based on the
 preprint. [Santra, reference 8](https://arxiv.org/html/2612.04413v1#bib.bib8)
