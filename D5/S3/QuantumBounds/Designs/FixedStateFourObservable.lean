@@ -26,7 +26,7 @@ namespace D5.S3.QuantumBounds.Designs.FixedStateFourObservable
 
 open D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveSkewCanonical
 open SkewBlock (Four skewCanonical)
-open FixedStateWeightedCoordinates (LivePair diagonalMean diagonalState)
+open FixedStateWeightedCoordinates (LivePair Support diagonalMean diagonalState)
 open FixedStateObservableGram (pairing covariance alternating)
 open D5.S3.Quantum.Divergence.QuantumRelativeEntropyDefectComposition (DensityState)
 
@@ -139,6 +139,42 @@ def secondSpeed (p : d → ℝ) : ℝ≥0 := by
   classical
   exact if h : Nonempty (LivePair p) then (rest p h).sup (pairSpeed p) else 0
 
+private theorem rank_one_pair_speed {p : d → ℝ} (hp : ∀ i, 0 ≤ p i)
+    (hr : Fintype.card (Support p) = 1) (i : LivePair p) : pairSpeed p i = 1 := by
+  have : Subsingleton (Support p) := Fintype.card_le_one_iff_subsingleton.mp hr.le
+  have hz : p i.1.1.1 = 0 ∨ p i.1.1.2 = 0 := by
+    by_contra! hn
+    have h : (⟨i.1.1.1, lt_of_le_of_ne (hp _) (Ne.symm hn.1)⟩ : Support p) =
+        ⟨i.1.1.2, lt_of_le_of_ne (hp _) (Ne.symm hn.2)⟩ := Subsingleton.elim _ _
+    exact (ne_of_lt i.1.2) (congrArg Subtype.val h)
+  have hi := i.2
+  apply NNReal.eq
+  change |signedWeight p i| = 1
+  rcases hz with hl | hr
+  · simp only [hl, zero_add] at hi
+    rw [signedWeight, hl, sub_zero, zero_add, div_self hi.ne', abs_one]
+  · simp only [hr, add_zero] at hi
+    rw [signedWeight, hr, zero_sub, add_zero, neg_div, div_self hi.ne', abs_neg, abs_one]
+
+private theorem rest_nonempty (p : d → ℝ) (h : Nonempty (LivePair p))
+    (hc : 2 ≤ Fintype.card (LivePair p)) : (rest p h).Nonempty := by
+  apply Finset.card_pos.mp
+  have he := Finset.card_erase_of_mem (Finset.mem_univ (firstPair p h))
+  rw [Finset.card_univ] at he
+  change 0 < (Finset.univ.erase (firstPair p h)).card
+  omega
+
+/-- With one positive weight and at least two live pairs, both leading speeds are one. -/
+theorem speeds_eq_one_of_rank_one {p : d → ℝ} (hp : ∀ i, 0 ≤ p i)
+    (hr : Fintype.card (Support p) = 1)
+    (hc : 2 ≤ Fintype.card (LivePair p)) : firstSpeed p = 1 ∧ secondSpeed p = 1 := by
+  classical
+  have h : Nonempty (LivePair p) := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨i, hi⟩ := exists_firstPair p h
+  obtain ⟨j, _, hj⟩ := Finset.exists_mem_eq_sup (rest p h) (rest_nonempty p h hc) (pairSpeed p)
+  refine ⟨hi.trans (rank_one_pair_speed hp hr i), ?_⟩
+  rw [secondSpeed, dite_eq_left h, hj, rank_one_pair_speed hp hr]
+
 private theorem pairSpeed_le_first (p : d → ℝ) (ij : LivePair p) :
     pairSpeed p ij ≤ firstSpeed p := Finset.le_sup (Finset.mem_univ _)
 
@@ -200,15 +236,6 @@ private abbrev fourBasis := EuclideanSpace.basisFun Four ℝ
 section Whitening
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- The matrix of the pullback of a real bilinear form by four columns. -/
-def pullbackMatrix (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) : Matrix Four Four ℝ :=
-  LinearMap.toMatrixOrthonormal fourBasis (M.adjoint ∘ₗ T ∘ₗ M)
-
-theorem pullbackMatrix_apply (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) (i j : Four) :
-    pullbackMatrix T M i j = ⟪M (fourBasis i), T (M (fourBasis j))⟫_ℝ := by
-  rw [pullbackMatrix, LinearMap.toMatrixOrthonormal_apply_apply]
-  exact M.adjoint_inner_right _ _
 
 private theorem gram_posDef_iff (M : Coordinates →ₗ[ℝ] E) :
     (pullbackMatrix LinearMap.id M).PosDef ↔ Function.Injective M := by
@@ -282,7 +309,7 @@ theorem whiten_pullback (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E)
     rw [pullbackMatrix, hMS, LinearMap.adjoint_comp]
     congr 1
   have hid : compression LinearMap.id Q = 1 := by
-    rw [compression, LinearMap.id_comp, Q.adjoint_comp_self']
+    rw [compression, pullbackMatrix, LinearMap.id_comp, Q.adjoint_comp_self']
     exact map_one (LinearMap.toMatrixOrthonormal fourBasis)
   let s := (LinearMap.toMatrixOrthonormal fourBasis S.toLinearMap).det
   have hg : (pullbackMatrix LinearMap.id M).det = s ^ 2 := by
@@ -347,7 +374,7 @@ private theorem diagonal_range_bridge (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (h
     · rw [hG, hW]
       change (compression T Q).det / (compression LinearMap.id Q).det = _
       have hid : compression LinearMap.id Q = 1 := by
-        rw [compression, LinearMap.id_comp, Q.adjoint_comp_self']
+        rw [compression, pullbackMatrix, LinearMap.id_comp, Q.adjoint_comp_self']
         exact map_one (LinearMap.toMatrixOrthonormal fourBasis)
       rw [hid, Matrix.det_one, div_one]
 
@@ -525,12 +552,7 @@ def leadingPlanes (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
   have h : Nonempty (LivePair p) := Fintype.card_pos_iff.mp (by omega)
   let i := firstPair p h
   have hi : firstSpeed p = pairSpeed p i := (exists_firstPair p h).choose_spec
-  have hrest : (rest p h).Nonempty := by
-    apply Finset.card_pos.mp
-    have hh := Finset.card_erase_of_mem (Finset.mem_univ i)
-    rw [Finset.card_univ] at hh
-    change 0 < (Finset.univ.erase i).card
-    omega
+  have hrest := rest_nonempty p h hc
   let j := (Finset.exists_mem_eq_sup (rest p h) hrest (pairSpeed p)).choose
   have hj := (Finset.exists_mem_eq_sup (rest p h) hrest (pairSpeed p)).choose_spec
   have hij : i ≠ j := Ne.symm ((Finset.mem_erase.mp hj.1).1)
@@ -598,37 +620,7 @@ private theorem speeds_eq_one_of_dim_four (p : d → ℝ) (hp : ∀ i, 0 ≤ p i
   have htwo := two_pairs_of_dim p hp ht hd.ge
   have hc : Fintype.card (LivePair p) = 2 := by omega
   have hs : Fintype.card (FixedStateWeightedCoordinates.Support p) = 1 := by omega
-  have : Subsingleton (FixedStateWeightedCoordinates.Support p) :=
-    Fintype.card_le_one_iff_subsingleton.mp hs.le
-  have hspeed (i : LivePair p) : pairSpeed p i = 1 := by
-    have hn : p i.1.1.1 = 0 ∨ p i.1.1.2 = 0 := by
-      by_contra hn
-      push Not at hn
-      have e : (⟨i.1.1.1, lt_of_le_of_ne (hp _) (Ne.symm hn.1)⟩ :
-          FixedStateWeightedCoordinates.Support p) =
-          ⟨i.1.1.2, lt_of_le_of_ne (hp _) (Ne.symm hn.2)⟩ := Subsingleton.elim _ _
-      exact (ne_of_lt i.1.2) (congrArg Subtype.val e)
-    have hs := i.2
-    apply NNReal.eq
-    change |signedWeight p i| = 1
-    rcases hn with hl | hr
-    · simp only [hl, zero_add] at hs
-      rw [signedWeight, hl, sub_zero, zero_add, div_self (ne_of_gt hs), abs_one]
-    · simp only [hr, add_zero] at hs
-      rw [signedWeight, hr, zero_sub, add_zero, neg_div, div_self (ne_of_gt hs), abs_neg, abs_one]
-  have h : Nonempty (LivePair p) := Fintype.card_pos_iff.mp (by omega)
-  let i := firstPair p h
-  have hi : firstSpeed p = pairSpeed p i := (exists_firstPair p h).choose_spec
-  have hrest : (rest p h).Nonempty := by
-    apply Finset.card_pos.mp
-    have he := Finset.card_erase_of_mem (Finset.mem_univ i)
-    rw [Finset.card_univ, hc] at he
-    change 0 < (Finset.univ.erase i).card
-    omega
-  obtain ⟨j, _, hj⟩ := Finset.exists_mem_eq_sup (rest p h) hrest (pairSpeed p)
-  refine ⟨hi.trans (hspeed i), ?_⟩
-  unfold secondSpeed
-  rw [dite_eq_left h, hj, hspeed]
+  exact speeds_eq_one_of_rank_one hp hs (by omega)
 
 /-- The exact range of the four-observable determinant ratio at a fixed state.
 The two speeds count distinct eigenbasis pairs, including multiplicities. -/

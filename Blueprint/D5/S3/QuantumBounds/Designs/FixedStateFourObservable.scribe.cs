@@ -50,7 +50,7 @@ internal sealed class FixedStateFourObservableDocument : IScribeDocumentDefiniti
                 SharpRange(),
                 "The set is empty for dimension D below four and equals the singleton {1} "
                 + "in dimension four. Above dimension four every value from zero to "
-                + "the square of c1 times c2 is attained. Here c1 and c2 are the first two "
+                + "the square of the product c1c2 is attained. Here c1 and c2 are the first two "
                 + "absolute pair weights in decreasing order. Each live pair contributes "
                 + "once, and empty slots contribute zero. Whenever D is at least four, "
                 + "there are at least two live pair labels. A live pair of weight zero "

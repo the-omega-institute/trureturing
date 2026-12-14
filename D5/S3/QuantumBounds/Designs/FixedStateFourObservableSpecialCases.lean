@@ -123,23 +123,6 @@ theorem maximally_mixed_four_observable_range (ρ : DensityState d)
   · have hs : 3 * 3 ≤ n * n := Nat.mul_le_mul (by omega) (by omega)
     simp [h, show ¬n * n - 1 < 4 by omega, show n * n - 1 ≠ 4 by omega]
 
-private theorem rank_one_pair_speed {p : d → ℝ} (hp : ∀ i, 0 ≤ p i)
-    (hr : Fintype.card (Support p) = 1) (i : LivePair p) : pairSpeed p i = 1 := by
-  have : Subsingleton (Support p) := Fintype.card_le_one_iff_subsingleton.mp hr.le
-  have hz : p i.1.1.1 = 0 ∨ p i.1.1.2 = 0 := by
-    by_contra! hn
-    have h : (⟨i.1.1.1, lt_of_le_of_ne (hp _) (Ne.symm hn.1)⟩ : Support p) =
-        ⟨i.1.1.2, lt_of_le_of_ne (hp _) (Ne.symm hn.2)⟩ := Subsingleton.elim _ _
-    exact (ne_of_lt i.1.2) (congrArg Subtype.val h)
-  have hi := i.2
-  apply NNReal.eq
-  change |signedWeight p i| = 1
-  rcases hz with hl | hr
-  · simp only [hl, zero_add] at hi
-    rw [signedWeight, hl, sub_zero, zero_add, div_self hi.ne', abs_one]
-  · simp only [hr, add_zero] at hi
-    rw [signedWeight, hr, zero_sub, add_zero, neg_div, div_self hi.ne', abs_neg, abs_one]
-
 /-- The attained set at a rank-one density matrix, including the pure qutrit endpoint. -/
 theorem pure_four_observable_range (ρ : DensityState d) (hρ : (densityMatrix ρ).rank = 1) :
     attainedRatios ρ =
@@ -168,20 +151,7 @@ theorem pure_four_observable_range (ρ : DensityState d) (hρ : (densityMatrix �
       dsimp only [FixedStateWeightedCoordinates.Coordinates] at hd
       rw [Module.finrank_prod, Module.finrank_prod, finrank_euclideanSpace] at hd
       have hpair : 2 ≤ Fintype.card (LivePair p) := by omega
-      have hnon : Nonempty (LivePair p) := Fintype.card_pos_iff.mp (by omega)
-      have hrest : (rest p hnon).Nonempty := by
-        apply Finset.card_pos.mp
-        have he := Finset.card_erase_of_mem (Finset.mem_univ (firstPair p hnon))
-        rw [Finset.card_univ] at he
-        change 0 < (Finset.univ.erase (firstPair p hnon)).card
-        omega
-      have hone : ∀ i, pairSpeed p i = 1 := rank_one_pair_speed hp hs
-      have ha : firstSpeed p = 1 := (exists_firstPair p hnon).choose_spec.trans (hone _)
-      have hb : secondSpeed p = 1 := by
-        unfold secondSpeed
-        rw [dite_eq_left hnon]
-        obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup (rest p hnon) hrest (pairSpeed p)
-        exact hi.trans (hone i)
+      obtain ⟨ha, hb⟩ := speeds_eq_one_of_rank_one hp hs hpair
       rw [ite_eq_right hsmall, ite_eq_right hthree, ite_eq_right (not_lt_of_ge hpos.le),
         ite_eq_right hpos.ne', ha, hb]
       norm_num

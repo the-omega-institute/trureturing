@@ -19,18 +19,43 @@ open scoped BigOperators InnerProductSpace
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.QuantumBounds.Designs.FourObservableCompression
+namespace D5.S3.QuantumBounds.Designs
 
 open D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveSkewCanonical
 open SkewBlock (Four skewCanonical)
 
+namespace FourObservableCompression
+
 abbrev Coordinates := EuclideanSpace ℝ Four
+
+abbrev Frame (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :=
+  Coordinates →ₗᵢ[ℝ] E
+
+end FourObservableCompression
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
-abbrev Frame (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :=
-  Coordinates →ₗᵢ[ℝ] E
+namespace FixedStateFourObservable
+
+open FourObservableCompression (Coordinates)
+
+private abbrev fourBasis := EuclideanSpace.basisFun Four ℝ
+
+/-- The matrix of the pullback of a real bilinear form by four columns. -/
+def pullbackMatrix (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) : Matrix Four Four ℝ :=
+  LinearMap.toMatrixOrthonormal fourBasis (M.adjoint ∘ₗ T ∘ₗ M)
+
+theorem pullbackMatrix_apply (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) (i j : Four) :
+    pullbackMatrix T M i j = ⟪M (fourBasis i), T (M (fourBasis j))⟫_ℝ := by
+  rw [pullbackMatrix, LinearMap.toMatrixOrthonormal_apply_apply]
+  exact M.adjoint_inner_right _ _
+
+end FixedStateFourObservable
+
+namespace FourObservableCompression
+
+open FixedStateFourObservable (pullbackMatrix pullbackMatrix_apply)
 
 private abbrev basis := EuclideanSpace.basisFun Four ℝ
 
@@ -39,16 +64,15 @@ private abbrev right (i : Fin 2) : Four := Sum.inr i
 
 /-- The matrix of the compressed skew form in the supplied orthonormal frame. -/
 def compression (T : E →ₗ[ℝ] E) (Q : Frame E) : Matrix Four Four ℝ :=
-  LinearMap.toMatrixOrthonormal basis (Q.adjoint ∘ₗ T ∘ₗ Q.toLinearMap)
+  pullbackMatrix T Q.toLinearMap
 
 @[simp] private theorem compression_apply (T : E →ₗ[ℝ] E) (Q : Frame E) (i j : Four) :
-    compression T Q i j = ⟪Q (basis i), T (Q (basis j))⟫_ℝ := by
-  rw [compression, LinearMap.toMatrixOrthonormal_apply_apply]
-  exact Q.toLinearMap.adjoint_inner_right _ _
+    compression T Q i j = ⟪Q (basis i), T (Q (basis j))⟫_ℝ :=
+  pullbackMatrix_apply T Q.toLinearMap i j
 
 @[simp] private theorem compression_toEuclideanLin (T : E →ₗ[ℝ] E) (Q : Frame E) :
     (compression T Q).toEuclideanLin = Q.adjoint ∘ₗ T ∘ₗ Q.toLinearMap := by
-  rw [compression, Matrix.toEuclideanLin_eq_toLin_orthonormal]
+  rw [compression, pullbackMatrix, Matrix.toEuclideanLin_eq_toLin_orthonormal]
   exact Matrix.toLin_toMatrix _ _ _
 
 private theorem pull_remainder (Q : Frame E) (y : E) :
@@ -668,4 +692,6 @@ theorem compression_maximum_iff {T : E →ₗ[ℝ] E} {a b : ℝ}
       exact DFunLike.congr_fun Q.adjoint_comp_self' _
     exact (SkewBlock.frobSq_det_of_canonical _ _ _ _ hU hC).2
 
-end D5.S3.QuantumBounds.Designs.FourObservableCompression
+end FourObservableCompression
+
+end D5.S3.QuantumBounds.Designs
