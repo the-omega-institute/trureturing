@@ -22,9 +22,6 @@ internal sealed class CaroDegreeMonotoneExtremalRefutationDocument : IScribeDocu
             Node("ValidParts", "Distinct positive part sizes",
                 "An admissible list has length r, sum n, strictly increasing entries and a positive first entry whenever the list is nonempty.",
                 AssessedProvenance.FromLiterature(CaroTuza)),
-            Node("crossEdges", "Cross-part edge sum",
-                "Caro, Lauri, and Zarb, Proposition 3.4, sum the products of the sizes over every pair of distinct parts, counted once.",
-                AssessedProvenance.FromLiterature(CaroLauriZarb)),
             Node("totalMinusWithin", "Edge count by subtraction",
                 "Caro and Tuza count all unordered pairs of vertices and subtract the sum of the unordered pairs within each part.",
                 AssessedProvenance.FromLiterature(CaroTuza)),
@@ -38,7 +35,7 @@ internal sealed class CaroDegreeMonotoneExtremalRefutationDocument : IScribeDocu
                 "For each r at least two and each n at or above the triangular threshold, the greatest edge count over graphs with path order at most r is proposed to equal the greatest benchmark count. Their notation is g for the graph extremum and f for the benchmark.",
                 AssessedProvenance.FromLiterature(CaroTuza), ClaimBody(false)),
             Node("caroLauriZarbClaim", "Caro, Lauri, and Zarb, Section 5",
-                "For each k at least three and each n at or above (k−1)(k+2)/2, the greatest edge count over connected graphs with path order less than k is proposed to equal the greatest benchmark count. Their notation is f for the graph extremum and g for the benchmark.",
+                "For each k at least three and each n at or above (k−1)(k+2)/2, the greatest edge count over connected graphs with path order less than k is proposed to equal the greatest benchmark count. Their notation is f for the graph extremum and g for the benchmark. Proposition 3.4 sums the products of part sizes over unordered pairs of distinct parts, using the same recursion as StarDecompositions.Finite.edgeCount.",
                 AssessedProvenance.FromLiterature(CaroLauriZarb), ClaimBody(true)),
             Node("claim", "The two universal assertions",
                 "The disjunction holds if at least one of the two universal equalities holds.",
@@ -90,7 +87,7 @@ internal sealed class CaroDegreeMonotoneExtremalRefutationDocument : IScribeDocu
             ? new Formula.Fraction(Seq(Par(parts), Par(Add(p, D(2)))), D(2))
             : Call("binom", Add(p, D(1)), D(2));
         Formula condition = F.Id(connected ? "Connected" : "TrueCondition");
-        Formula score = connected ? F.Id("crossEdges") : Call("totalMinusWithin", n);
+        Formula score = connected ? F.Id("edgeCount") : Call("totalMinusWithin", n);
         Formula maxima = And(Call("IsGreatest", Call("graphEdgeCounts", n, parts, condition), m),
             Call("IsGreatest", Call("distinctPartEdgeCounts", n, parts, score), m));
         Formula common = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("m"), N, maxima);

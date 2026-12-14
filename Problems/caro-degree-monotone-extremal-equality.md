@@ -2,7 +2,7 @@
 slug: caro-degree-monotone-extremal-equality
 bibkey: carotuza2026degreemonotone
 doi: 10.48550/arXiv.2612.16388
-url: https://arxiv.org/pdf/2612.16388v1#page=11
+url: https://arxiv.org/abs/2612.16388v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation.result
@@ -29,7 +29,7 @@ The scope and literature screen are recorded in the tier-one preregistration.
 | Caro–Tuza's graph maximum, with `mp(G) ≤ r` | `IsGreatest` on `graphEdgeCounts n r (fun _ => True)`. |
 | Caro–Lauri–Zarb's graph maximum, with `mp(G) < k` | `IsGreatest` on `graphEdgeCounts n (k - 1) SimpleGraph.Connected`, using the connected domain from their introduction. |
 | The ordered distinct positive part sizes with sum \(n\) | `ValidParts n r`, with `r = k - 1` in the older formulation. |
-| The two benchmark formulas | `totalMinusWithin n` and `crossEdges`, respectively. |
+| The two benchmark formulas | `totalMinusWithin n` and `StarDecompositions.Finite.edgeCount`, respectively. |
 | The universal equalities | `caroTuzaClaim` and `caroLauriZarbClaim` each require a common greatest element of the corresponding edge-count sets at every eligible parameter pair. |
 | Negative answers | `result` negates the disjunction of the two universal equalities. |
 

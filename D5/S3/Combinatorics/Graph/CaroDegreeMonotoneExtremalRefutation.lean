@@ -13,10 +13,10 @@ construction and the exhaustive bounded recursion for the two benchmark scores.
 Direct frozen dependencies: none. The proof uses pinned Mathlib.
 -/
 
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import D5.S3.Combinatorics.Graph.StarDecompositions.ScoreChecker
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.List.Chain
 
 /-! A counterexample to both proposed universal equalities for degree-monotone paths. -/
@@ -24,11 +24,10 @@ import Mathlib.Data.List.Chain
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-@[expose] public section
-
 namespace D5.S3.Combinatorics.Graph.CaroDegreeMonotoneExtremalRefutation
 
 open SimpleGraph
+open StarDecompositions.Finite (edgeCount)
 
 /-- The papers count the vertices of a simple path. Their inequalities use ambient degrees. -/
 def HasDegreeMonotonePathBound {n : ℕ} (G : SimpleGraph (Fin n))
@@ -122,11 +121,6 @@ def ValidParts (n r : ℕ) (sizes : List ℕ) : Prop :=
   sizes.length = r ∧ sizes.sum = n ∧ sizes.Pairwise (· < ·) ∧
     ∀ a ∈ sizes, 1 ≤ a
 
-/-- Caro–Lauri–Zarb, Proposition 3.4: sum `aᵢ * aⱼ` over `i < j`. -/
-def crossEdges : List ℕ → ℕ
-  | [] => 0
-  | a :: rest => a * rest.sum + crossEdges rest
-
 /-- Caro–Tuza: subtract the within-part pairs from all vertex pairs. -/
 def totalMinusWithin (n : ℕ) (sizes : List ℕ) : ℕ :=
   n.choose 2 - (sizes.map (fun a => a.choose 2)).sum
@@ -147,11 +141,11 @@ def caroTuzaClaim : Prop :=
     IsGreatest (graphEdgeCounts n r (fun _ => True)) m ∧
     IsGreatest (distinctPartEdgeCounts n r (totalMinusWithin n)) m
 
-/-- Caro–Lauri–Zarb §5, the universal equality between their `f` and `g`. -/
+/-- Caro–Lauri–Zarb §5, using the cross-part edge sum from Proposition 3.4. -/
 def caroLauriZarbClaim : Prop :=
   ∀ k n : ℕ, 3 ≤ k → (k - 1) * (k + 2) / 2 ≤ n → ∃ m,
     IsGreatest (graphEdgeCounts n (k - 1) SimpleGraph.Connected) m ∧
-    IsGreatest (distinctPartEdgeCounts n (k - 1) crossEdges) m
+    IsGreatest (distinctPartEdgeCounts n (k - 1) edgeCount) m
 
 /-- The refutation of this disjunction refutes each published assertion. -/
 def claim : Prop := caroTuzaClaim ∨ caroLauriZarbClaim
@@ -162,16 +156,6 @@ private def tuples : ℕ → ℕ → ℕ → List (List ℕ)
   | count + 1, lower, total =>
       ((List.range (total / (count + 1) + 1)).filter (fun a => decide (lower ≤ a))).flatMap
         fun a => (tuples count (a + 1) (total - a)).map (a :: ·)
-
-private theorem length_mul_le_sum (xs : List ℕ) (a : ℕ) (h : ∀ x ∈ xs, a ≤ x) :
-    xs.length * a ≤ xs.sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    have hx := h x (by simp)
-    have hxs := ih (fun y hy => h y (by simp [hy]))
-    simp only [List.length_cons, Nat.add_mul, Nat.one_mul, List.sum_cons]
-    omega
 
 private theorem mem_tuples (count lower total : ℕ) (xs : List ℕ) :
     xs ∈ tuples count lower total ↔
@@ -198,14 +182,11 @@ private theorem mem_tuples (count lower total : ℕ) (xs : List ℕ) :
       | cons a rest =>
         obtain ⟨haRest, hpairRest⟩ := List.pairwise_cons.mp hpair
         have haLower := hmin a (by simp)
-        have hm := length_mul_le_sum (a :: rest) a (by
-          intro x hx
-          rcases List.mem_cons.mp hx with rfl | hx
-          · exact le_rfl
-          · exact (haRest x hx).le)
-        rw [hlen, hsum] at hm
+        have hm := List.length_nsmul_le_sum (a :: rest) a
+          (List.forall_mem_cons.mpr ⟨le_rfl, fun b hb => (haRest b hb).le⟩)
         have haUpper : a ≤ total / (count + 1) :=
-          (Nat.le_div_iff_mul_le (by omega)).2 (by simpa [Nat.mul_comm] using hm)
+          (Nat.le_div_iff_mul_le (by omega)).2
+            (by simpa only [Nat.nsmul_eq_mul, hlen, hsum, Nat.mul_comm] using hm)
         have hrest : rest ∈ tuples count (a + 1) (total - a) := by
           apply (ih _ _ _).mpr
           simp only [List.length_cons, List.sum_cons] at hlen hsum
@@ -223,18 +204,18 @@ private def squareSum (sizes : List ℕ) : ℕ := (sizes.map (fun a => a ^ 2)).s
 private theorem benchmark_values :
     benchmarkParts.toFinset.card = 89 ∧ attainer ∈ benchmarkParts ∧
       squareSum attainer = 359 ∧ totalMinusWithin 49 attainer = 1021 ∧
-      crossEdges attainer = 1021 ∧
+      edgeCount attainer = 1021 ∧
       benchmarkParts.all (fun sizes => decide (359 ≤ squareSum sizes ∧
-        totalMinusWithin 49 sizes ≤ 1021 ∧ crossEdges sizes ≤ 1021)) = true := by
+        totalMinusWithin 49 sizes ≤ 1021 ∧ edgeCount sizes ≤ 1021)) = true := by
   decide +kernel
 
 private theorem benchmark_maxima :
     IsGreatest (distinctPartEdgeCounts 49 8 (totalMinusWithin 49)) 1021 ∧
-    IsGreatest (distinctPartEdgeCounts 49 8 crossEdges) 1021 := by
+    IsGreatest (distinctPartEdgeCounts 49 8 edgeCount) 1021 := by
   obtain ⟨_, hatt, _, hnew, hold, hall⟩ := benchmark_values
   have attValid : ValidParts 49 8 attainer := (mem_tuples 8 1 49 attainer).mp hatt
   have bounds : ∀ sizes, ValidParts 49 8 sizes →
-      totalMinusWithin 49 sizes ≤ 1021 ∧ crossEdges sizes ≤ 1021 := by
+      totalMinusWithin 49 sizes ≤ 1021 ∧ edgeCount sizes ≤ 1021 := by
     intro sizes hsizes
     have hmem : sizes ∈ benchmarkParts := (mem_tuples 8 1 49 sizes).mpr hsizes
     exact (decide_eq_true_eq.mp (List.all_eq_true.mp hall sizes hmem)).2
