@@ -471,14 +471,14 @@ private theorem capAt_offset {rho t w : ℝ} (hρ : rho ≠ 0) (ht : t ≠ 0) : 
   rw [div_div_eq_mul_div, mul_div_cancel_left₀ _ hρ]
   rw [sub_sub_cancel, mul_comm t w, mul_div_cancel_right₀ _ ht]
 
-set_option maxHeartbeats 600000 in
-theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+set_option maxHeartbeats 1000000 in
+theorem moving_sublevels_localize_proportional {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
     let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) x.1 x.2
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
-    ∀ ε > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ),
-      0 < p.1 → ∀ x ∈ cappedUnitDirections, H p x < Q p + p.1^5 →
+    ∀ ε > 0, ∃ α > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ),
+      0 < p.1 → ∀ x ∈ cappedUnitDirections, H p x < Q p + α*p.1^2 →
         scaledDepth p.1 x.1 ∈ Metric.ball (k,k) ε := by
   intro H Q k ε hε
   obtain ⟨hρ,_⟩ := radial_threshold_data hRoot
@@ -531,36 +531,64 @@ theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho
     rw [hEqY] at hEq
     rw [← hEq]
     exact (hF.tendsto.comp (tendsto_id.prodMk_nhds hyT)).congr (fun w => (hy w).2.2)
-  let L : Filter (ℝ × ℝ) := 𝓝 (0,k)
-  have htT : Tendsto Prod.fst L (𝓝 (0 : ℝ)) := continuous_fst.continuousAt.tendsto
-  have hwT : Tendsto Prod.snd L (𝓝 k) := continuous_snd.continuousAt.tendsto
-  have hcT : Tendsto (capAt rho) L (𝓝 rho) := by simpa [capAt] using (capAt_continuousAt rho k).tendsto
-  let δ (p : ℝ × ℝ) := |capAt rho p - rho| + p.1 + p.1^3/P p.2
+  let o : (ℝ × ℝ) × ℝ := ((0,k),0)
+  let L : Filter ((ℝ × ℝ) × ℝ) := 𝓝 o
+  have htT : Tendsto (fun v : (ℝ × ℝ) × ℝ => v.1.1) L (𝓝 (0 : ℝ)) := by
+    exact (continuous_fst.comp continuous_fst).continuousAt.tendsto
+  have hwT : Tendsto (fun v : (ℝ × ℝ) × ℝ => v.1.2) L (𝓝 k) := by
+    exact (continuous_snd.comp continuous_fst).continuousAt.tendsto
+  have hc : ContinuousAt (fun v : (ℝ × ℝ) × ℝ => capAt rho v.1) o := by
+    unfold capAt
+    fun_prop (disch := norm_num [o])
+  have hcT : Tendsto (fun v : (ℝ × ℝ) × ℝ => capAt rho v.1) L (𝓝 rho) := by
+    simpa [o,capAt] using hc.tendsto
+  have hαT : Tendsto (fun v : (ℝ × ℝ) × ℝ => v.2) L (𝓝 (0 : ℝ)) :=
+    continuous_snd.continuousAt.tendsto
+  let δ (v : (ℝ × ℝ) × ℝ) := |capAt rho v.1 - rho| + v.1.1 + v.2/P v.1.2
   have hδ : Tendsto δ L (𝓝 0) := by
-    simpa [δ] using ((hcT.sub_const rho).abs.add htT).add ((htT.pow 3).div (hP.comp hwT) hP₀.ne')
+    simpa [δ] using ((hcT.sub_const rho).abs.add htT).add (hαT.div (hP.comp hwT) hP₀.ne')
   have hyT' := hyT.comp hwT
-  have hMaxT : Tendsto (fun p : ℝ × ℝ => max p.2 (y p.2)) L (𝓝 k) := by
+  have hMaxT : Tendsto (fun v : (ℝ × ℝ) × ℝ => max v.1.2 (y v.1.2)) L (𝓝 k) := by
     simpa only [max_self, Function.comp_apply] using hwT.max hyT'
-  have hErr : Tendsto (fun p : ℝ × ℝ => y p.2 * (C * Real.sqrt (δ p))) L (𝓝 0) := by
+  have hErr : Tendsto (fun v : (ℝ × ℝ) × ℝ => y v.1.2 * (C * Real.sqrt (δ v))) L (𝓝 0) := by
     simpa using hyT'.mul ((hδ.sqrt).const_mul C)
-  filter_upwards [hcT.eventually (Ioo_mem_nhds hρ.1 hρ.2),hδ.eventually (Iio_mem_nhds hη),
-    hErr.eventually (Iio_mem_nhds (show 0 < ε/2 by positivity)),
-    hyT'.eventually (Metric.ball_mem_nhds k (show 0 < ε/2 by positivity)),
-    hMaxT.eventually (Metric.ball_mem_nhds k (show 0 < ε/2 by positivity))] with
-      p hc hSmall hErrP hyP hMaxP
+  have hWindow : ∀ᶠ v : (ℝ × ℝ) × ℝ in L, capAt rho v.1 ∈ Ioo 0 1 ∧ δ v < η ∧
+      y v.1.2*(C*Real.sqrt (δ v)) < ε/2 ∧ y v.1.2 ∈ Metric.ball k (ε/2) ∧
+      max v.1.2 (y v.1.2) ∈ Metric.ball k (ε/2) := by
+    filter_upwards [hcT.eventually (Ioo_mem_nhds hρ.1 hρ.2),hδ.eventually (Iio_mem_nhds hη),
+      hErr.eventually (Iio_mem_nhds (show 0 < ε/2 by positivity)),
+      hyT'.eventually (Metric.ball_mem_nhds k (show 0 < ε/2 by positivity)),
+      hMaxT.eventually (Metric.ball_mem_nhds k (show 0 < ε/2 by positivity))] with
+        v hc hSmall hErrP hyP hMaxP
+    exact ⟨hc,hSmall,hErrP,hyP,hMaxP⟩
+  obtain ⟨R,hR,hBox⟩ := Metric.eventually_nhds_iff_ball.mp hWindow
+  let α := R/2
+  have hα : 0 < α := half_pos hR
+  refine ⟨α,hα,?_⟩
+  filter_upwards [Metric.ball_mem_nhds ((0,k) : ℝ × ℝ) hR] with p hp
+  have hV : (p,α) ∈ Metric.ball o R := by
+    rw [Metric.mem_ball,Prod.dist_eq]
+    refine max_lt (Metric.mem_ball.mp hp) ?_
+    change dist α (0 : ℝ) < R
+    rw [Real.dist_eq,sub_zero,abs_of_pos hα]
+    exact half_lt_self hR
+  obtain ⟨hc,hSmall,hErrP,hyP,hMaxP⟩ := hBox (p,α) hV
   intro ht x hx hxNear
   let t := p.1
   let w := p.2
   let c := capAt rho p
-  have hW : (1-rho/capAt rho p)/p.1 = p.2 := capAt_offset hρ.1.ne' ht.ne'
+  have hW : (1-rho/capAt rho p)/p.1 = p.2 := by
+    obtain ⟨a,b⟩ := p
+    exact capAt_offset hρ.1.ne' ht.ne'
   let e := (H p x-Q p)/(t^2*P w)
   have hPpos : 0 < P w := (hy w).2.1
-  have hE : e ≤ t^3/P w := by
-    have hEq : t^3/P w = t^5/(t^2*P w) := by field_simp [ht.ne',hPpos.ne']
+  have hE : e ≤ α/P w := by
+    have ht0 : t ≠ 0 := ht.ne'
+    have hEq : α/P w = (α*t^2)/(t^2*P w) := by field_simp [ht0,hPpos.ne']
     rw [hEq]
     exact div_le_div_of_nonneg_right (by linarith only [hxNear]) (by positivity)
   let ηx := |c-rho|+t+e
-  have hLe : ηx ≤ δ p := add_le_add_right hE _
+  have hLe : ηx ≤ δ (p,α) := add_le_add_right hE _
   have hM := hLoc hc ht (show (0:ℝ) ∈ Icc 0 1 by norm_num) x hx
   dsimp only at hM
   simp only [hW, mul_zero, sub_zero, mul_one] at hM
@@ -569,7 +597,7 @@ theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho
   let m := (x.1.1+x.1.2)/2
   have hyPos := (hy w).1
   have hProd := mul_pos ht hyPos
-  have hEst : |g/(t*y w)-1|+|m-(1-t*max w (y w))|/(t*y w) ≤ C*Real.sqrt (δ p) :=
+  have hEst : |g/(t*y w)-1|+|m-(1-t*max w (y w))|/(t*y w) ≤ C*Real.sqrt (δ (p,α)) :=
     (hM hSmall').1.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hLe) hC)
   have hrEq : (g/t-y w)/(y w) = g/(t*y w)-1 := by
     field_simp [ht.ne',hyPos.ne']
@@ -578,15 +606,15 @@ theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho
   have hqEq : (1-m)/t-max w (y w) = -(m-(1-t*max w (y w)))/t := by
     field_simp [ht₀]
     ring
-  have hr : |g/t-y w| ≤ y w*(C*Real.sqrt (δ p)) := by
+  have hr : |g/t-y w| ≤ y w*(C*Real.sqrt (δ (p,α))) := by
     have hh := (le_add_of_nonneg_right (div_nonneg (abs_nonneg _) hProd.le)).trans hEst
     rw [← hrEq,abs_div,abs_of_pos hyPos] at hh
-    simpa only [mul_comm (C*Real.sqrt (δ p)) (y w)] using (div_le_iff₀ hyPos).mp hh
-  have hq : |(1-m)/t-max w (y w)| ≤ y w*(C*Real.sqrt (δ p)) := by
+    simpa only [mul_comm (C*Real.sqrt (δ (p,α))) (y w)] using (div_le_iff₀ hyPos).mp hh
+  have hq : |(1-m)/t-max w (y w)| ≤ y w*(C*Real.sqrt (δ (p,α))) := by
     rw [hqEq,abs_div,abs_neg,abs_of_pos htPos]
     have h := (le_add_of_nonneg_left (abs_nonneg _)).trans hEst
     rw [← div_div] at h
-    simpa only [mul_comm (C*Real.sqrt (δ p)) (y w)] using (div_le_iff₀ hyPos).mp h
+    simpa only [mul_comm (C*Real.sqrt (δ (p,α))) (y w)] using (div_le_iff₀ hyPos).mp h
   have hrNear : |g/t-k| < ε := by
     have h := abs_sub_le (g/t) (y w) k
     have h' : |y w-k| < ε/2 := by simpa [Metric.mem_ball,Real.dist_eq,w] using hyP
@@ -598,6 +626,31 @@ theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho
   simpa only [scaledDepth, Metric.mem_ball,Prod.dist_eq,max_lt_iff,Real.dist_eq] using
     And.intro hrNear hqNear
 
+set_option maxHeartbeats 600000 in
+theorem moving_sublevels_localize {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+    let H (p : ℝ × ℝ) (x : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) x.1 x.2
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
+    ∀ ε > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ),
+      0 < p.1 → ∀ x ∈ cappedUnitDirections, H p x < Q p + p.1^5 →
+        scaledDepth p.1 x.1 ∈ Metric.ball (k,k) ε := by
+  intro H Q k ε hε
+  obtain ⟨α,hα,hLoc⟩ := moving_sublevels_localize_proportional hRoot ε hε
+  have hCube : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), p.1^3 < α := by
+    have hT : Tendsto (fun p : ℝ × ℝ => p.1^3) (𝓝 (0,k)) (𝓝 (0 : ℝ)) := by
+      have hF : Tendsto (Prod.fst : ℝ × ℝ → ℝ) (𝓝 (0,k)) (𝓝 (0 : ℝ)) :=
+        continuous_fst.continuousAt.tendsto
+      simpa only [zero_pow (by decide : 3 ≠ 0)] using hF.pow 3
+    exact hT.eventually (Iio_mem_nhds hα)
+  filter_upwards [hLoc,hCube] with p hLocP hCubeP
+  intro ht x hx hNear
+  apply hLocP ht x hx
+  have hScale := mul_lt_mul_of_pos_right hCubeP (pow_pos ht 2)
+  have hFive : p.1^5 = p.1^3*p.1^2 := by ring
+  change H p x < Q p + α*p.1^2
+  rw [← hFive] at hScale
+  exact hNear.trans (add_lt_add_right hScale (Q p))
 
 open MovingCapWeakGap
 
