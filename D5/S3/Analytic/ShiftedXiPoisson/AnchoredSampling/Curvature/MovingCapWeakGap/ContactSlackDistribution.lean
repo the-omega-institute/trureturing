@@ -20,6 +20,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWe
 
 noncomputable section
 
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
 open Set MeasureTheory
 
 variable {α : Type*} [MeasurableSpace α]
@@ -112,9 +113,6 @@ private theorem restrict_chart_to_event (t slack width : ℝ) (ht : t ≠ 0)
   change restore t '' (unroll t ⁻¹' model ∩ restore t ⁻¹' (normalSample t slack width ⁻¹' event)) = _
   rw [image_inter_preimage]
 
-open private physical_chart_volume from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
-
 private def physicalVolume : Measure ((ℝ × ℝ) × ℝ) :=
   (volume : Measure (ℝ × ℝ)).prod
     ((volume : Measure ℝ).restrict (Ioc (-(Real.pi/2)) (3*Real.pi/2)))
@@ -158,9 +156,6 @@ private theorem chart_observation_brackets (t δ slack width : ℝ)
 open Set MeasureTheory
 open scoped ENNReal
 
-
-open private centeredSublevel centered_coordinates_preserving model_slice_volume normalized_model_slice from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
 
 private theorem centered_slack_tail {A D G multiplier : ℝ} {x : ℝ × ℝ}
     (hA : 0 < A) (hD : 0 < D) (hG : 0 < G) (hComp : multiplier*(x.1-x.2) = 0)
@@ -232,9 +227,6 @@ private theorem centered_slack_tail {A D G multiplier : ℝ} {x : ℝ × ℝ}
     rw [show wall = max (-slack) (width*cutoff) from rfl,
       ← max_div_div_right hWidth.le, mul_comm width, mul_div_cancel_right₀ _ hWidth.ne']]
 
-open private centered_model_slice_measure from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
-
 private def slackMap (x : ℝ × ℝ) (width : ℝ) (u : (ℝ × ℝ) × ℝ) : ℝ :=
   (u.1.2-u.1.1-(x.2-x.1))/width
 
@@ -265,10 +257,6 @@ private theorem slack_map_density {A D G multiplier : ℝ} {x : ℝ × ℝ}
 
 
 
-
-open private centeredSublevel centered_model_slice_measure normalized_model_slice
-  centered_model_contraction modelSublevel_support from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
 
 private theorem centered_model_volume_pos_finite {A D G multiplier : ℝ} {x : ℝ × ℝ}
     (hA : 0 < A) (hD : 0 < D) (hG : 0 < G) (hMult : 0 ≤ multiplier)
@@ -432,15 +420,11 @@ private theorem compare_normal_observations
   exact h
 
 
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap WeightedCappedLimit JointDirectionReduction QuarticDepthInfima
 open MovingCapWeakGap.ContactProfile MovingCapWeakGap.ContactCurve
 open MovingCapWeakGap.ContactJointDirection
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
-
-open private capSublevel_angle_sets contactHessian contactInfimum contactSamples angleDirection from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
 
 private theorem actual_slack_distribution_at_fixed_tolerance {rho : ℝ}
     (hRoot : anchorRadialNumerator rho = 0) (δ : ℝ) (hδ : 0 < δ) (hδOne : δ < 1) :
