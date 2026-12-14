@@ -6,6 +6,9 @@ internal sealed class TorusFrequencyConvergenceDocument : IScribeDocumentDefinit
 {
     private const string Owner = "D5/S3/Fourier/Asymptotics/Torus/FrequencyConvergence";
 
+    private static readonly LibraryNoteRef LevyCriterion =
+        LibraryNoteRef.Create("D5/L/Fourier/sobothnik2020schrodinger");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Weak convergence of torus sampling laws and phase bins.",
         H("From Fourier coefficients to phase frequencies"),
@@ -13,15 +16,17 @@ internal sealed class TorusFrequencyConvergenceDocument : IScribeDocumentDefinit
             Describe.Lean(DescribeId.Create("torus-weak-convergence-from-fourier"),
                 DeclarationHandle.Create(Owner + ".tendsto_iff_fourier"),
                 H("The Fourier criterion for the Haar limit"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                AssessedProvenance.FromLiterature(LevyCriterion), Blocks(Paragraph(Text(
                     "A family of probability measures on a finite-dimensional unit torus "
                     + "converges weakly to Haar probability exactly when every nonconstant character "
                     + "integral tends to zero. Trigonometric polynomials are dense in continuous "
                     + "observables. The probability integrals are uniformly bounded. Weak convergence tests the continuous characters directly. "
-                    + "This is the classical Weyl argument used in the [book's phase calibration]"
+                    + "The source states the sequence criterion for compact abelian groups. "
+                    + "The Lean proof gives its finite-torus form along arbitrary filters. "
+                    + "The [book's phase calibration]"
                     + "(https://github.com/the-omega-institute/trureturing-books/blob/"
                     + "8d58c18025a3d00244cc01287ca124d46f75f2d6/books/omega-unification/en/"
-                    + "appendix-g-octant-path-clock-readouts.md#L324-L339)."))),
+                    + "appendix-g-octant-path-clock-readouts.md#L324-L339) uses these limits."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("torus-eighth-arc-floor-label"),
                 DeclarationHandle.Create(Owner + ".eighthArc_iff_floor"),

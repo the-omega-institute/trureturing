@@ -11,7 +11,7 @@ import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mathlib.Topology.UniformSpace.Equicontinuity
 
 /-!
-Omega original.
+The classical Fourier criterion is used here for the phase-label limits.
 
 Weak convergence to normalized Haar is equivalent to vanishing integrals of
 all nonconstant Fourier characters. The half-open eighth-circle arcs have null
