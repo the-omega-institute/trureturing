@@ -80,17 +80,17 @@ def inherited_unit_upgrades(root, bridge, compiler, plan, targets, fact_keys, *,
         if name not in reader.native and seed.get("assembly") and tag and not tag[2] and tag[1] != plan["source"]:
             by_origin.setdefault(tag[1], {})[name] = address
     inherited = {}
-    raw = {}
-    for origin, sources in sorted(by_origin.items()):
-        catalog = progress.report_units.read_catalog(root, bridge, plan["mathlib"], source=origin, for_publication=True)
-        if not catalog or not catalog["units"]:
+    raw_by_origin = {}
+    for origin, catalog in progress.report_units.read_historical_catalogs(root, bridge, plan["mathlib"], sorted(by_origin)):
+        if not catalog["units"]:
             continue
+        sources = by_origin[origin]
         owner = reader.plan(origin)
         if owner is None:
             continue
         bound = {n: {"key": value} for n, value in catalog["keys"].items()}
         origins = {}
-        upgraded = {}
+        upgraded, raw = {}, {}
         for key, prior in catalog["units"].items():
             unit = owner["compiler_dag"]["units"].get(key)
             if unit is None or key in plan["compiler_dag"]["units"]:
@@ -116,9 +116,12 @@ def inherited_unit_upgrades(root, bridge, compiler, plan, targets, fact_keys, *,
             raw[prior["id"]] = prior
         if upgraded:
             inherited[origin] = upgraded
+            raw_by_origin[origin] = raw
         print(f"Inherited Report source {origin}: {len(upgraded)} matching whole units, "
               f"{len(origins)} compiler assembly manifests.", flush=True)
-    return inherited, raw
+    # Preserve origin precedence when the modern catalogs arrive before the legacy catalogs.
+    raw = {key: row for origin in sorted(raw_by_origin) for key, row in raw_by_origin[origin].items()}
+    return dict(sorted(inherited.items())), raw
 
 
 def recovery_catalog(root, bridge, source, reports, mathlib):

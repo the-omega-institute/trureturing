@@ -224,11 +224,17 @@ def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
     identities = [digest([CATALOG_SCHEMA, mathlib])]
     if source is not None:
         identities.insert(0, digest([CATALOG_SCHEMA, mathlib, source]))
+    return _read_catalog(root, bridge, mathlib, ([identity] for identity in identities),
+                         source=source, for_publication=for_publication)
+
+
+def _read_catalog(root, bridge, mathlib, requests, *, source, for_publication):
     with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
         directory = Path(temporary)
         operation = "get-catalog-base" if for_publication else "get-catalog"
-        for identity in identities:
-            hits = read_entries(root, bridge, operation, [identity], directory, source=source)
+        for inputs in requests:
+            identity, = inputs
+            hits = read_entries(root, bridge, operation, inputs, directory, source=source)
             if identity in hits:
                 break
         else:
@@ -243,6 +249,37 @@ def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
         selected = dict(source=catalog["source"], key_sha256=identity, content_sha256=hits[identity]["sha256"])
         print("Report selected protected catalog " + json.dumps(selected, separators=(",", ":")), flush=True)
     return catalog
+
+
+def read_historical_catalogs(root, bridge, mathlib, sources):
+    """Read immutable origins one payload at a time and share the legacy inventory walk."""
+    missing = []
+    for source in sources:
+        identity = digest([CATALOG_SCHEMA, mathlib, source])
+        catalog = _read_catalog(root, bridge, mathlib, ([identity],), source=source, for_publication=True)
+        if catalog is None:
+            missing.append(source)
+        else:
+            yield source, catalog
+    if not missing:
+        return
+    identity = digest([CATALOG_SCHEMA, mathlib])
+    with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
+        directory = Path(temporary)
+        request, result = directory / "requested.json", directory / "keys.json"
+        write(request, {"id": identity, "sources": missing})
+        subprocess.run(["node", bridge, "list-catalog-sources", str(request), str(result)],
+                       cwd=root, timeout=120, check=True)
+        keys = json.loads(result.read_bytes())
+    if not isinstance(keys, dict) or keys.keys() - set(missing):
+        raise ValueError("unexpected historical Report catalog keys")
+    for source in missing:
+        if source in keys:
+            catalog = _read_catalog(root, bridge, mathlib, ({identity: keys[source]},),
+                                    source=source, for_publication=True)
+            if catalog is None:
+                raise ValueError("Listed protected catalog unavailable")
+            yield source, catalog
 
 
 def catalog_groups(catalog, *, source=None):
