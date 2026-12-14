@@ -18,7 +18,7 @@ internal sealed class FreemanFibonacciDensityDocument : IScribeDocumentDefinitio
                 DeclarationHandle.Create(
                     "D5/S1/Depth/ContinuedFractions/FreemanFibonacciDensity.goldenDigit_density"),
                 H("The Fibonacci equality in Conjecture 7.1"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
@@ -57,8 +57,8 @@ internal sealed class FreemanFibonacciDensityDocument : IScribeDocumentDefinitio
                     ProblemSlugRef.Create("freeman-fibonacci-palindromic-density"),
                     ResolutionKind.Proved)))));
 
-    private static Formula CoreLength(int offset) => Seq(
+    private static Formula CoreLength(byte offset) => Seq(
         Operatorname, Grp(F.Id("Fib")), Open, F.Id("j"), Plus, D(offset), Close, Minus, D(2));
 
-    private static Formula EvenLength(int offset) => Seq(D(2), Open, CoreLength(offset), Close);
+    private static Formula EvenLength(byte offset) => Seq(D(2), Open, CoreLength(offset), Close);
 }
