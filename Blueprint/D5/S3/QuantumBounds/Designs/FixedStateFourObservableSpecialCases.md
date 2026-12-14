@@ -4,9 +4,13 @@
 
 Dimension four and the attained four-observable ranges at scalar and rank-one density states.
 
+Let I be the finite linearly ordered matrix index set and F the four indices in the frame domain. Density(I) consists of positive semidefinite trace-one matrices and Mat(I,C) consists of complex square matrices on I. G and W are the entrywise real and imaginary parts of the trace pairing Tr(ρ(A−Tr(ρA)Id)(B−Tr(ρB)Id)) of two family members A and B. G > 0 means positive definiteness.
+
+Write n for the cardinality of I and r for the rank of the state matrix. The formula for the covariance quotient dimension is evaluated in the natural numbers.
+
 **Theorem 1.1 (The four-dimensional quotient).**
 
-$$\operatorname{D}\left(\rho\right)=4 \Leftrightarrow \left(\operatorname{rank}\left(\rho\right)=1 \land d=3\right)$$
+$$\forall \rho\in \operatorname{Density}\left(I\right), r(2n-r)-1=4\Leftrightarrow r=1\land n=3$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/FixedStateFourObservableSpecialCases.quotient_dimension_four_iff` (`✓ std3`). ∎
 
@@ -18,7 +22,7 @@ The real covariance quotient has dimension four exactly when the density matrix 
 
 **Theorem 1.2 (The maximally mixed range).**
 
-$$\operatorname{ratios}\left(\rho\right)=\operatorname{scalarStateRange}\left(d\right)$$
+$$\begin{aligned}\forall \rho\in \operatorname{Density}\left(I\right),\\\rho=\frac{1}{n}Id\implies\\\{t\in \mathbb{R}\mid \exists A:F\to \operatorname{Mat}\left(I, \mathbb{C}\right), (\forall k\in F, \operatorname{Hermitian}\left(\operatorname{A}\left(k\right)\right))\land \operatorname{G}\left(\rho, A\right)>0\land \frac{\operatorname{det}\left(\operatorname{W}\left(\rho, A\right)\right)}{\operatorname{det}\left(\operatorname{G}\left(\rho, A\right)\right)}=t\}=\begin{cases}\emptyset&n<3\\\{0\}&n\ge 3\end{cases}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/FixedStateFourObservableSpecialCases.maximally_mixed_four_observable_range` (`✓ std3`). ∎
 
@@ -30,7 +34,7 @@ For the density matrix I/d, the attainable ratio set is empty for d below three 
 
 **Theorem 1.3 (The pure-state range).**
 
-$$\operatorname{ratios}\left(\rho\right)=\operatorname{pureStateRange}\left(d\right)$$
+$$\begin{aligned}\forall \rho\in \operatorname{Density}\left(I\right),\\\operatorname{rank}\left(\rho\right)=1\implies\\\{t\in \mathbb{R}\mid \exists A:F\to \operatorname{Mat}\left(I, \mathbb{C}\right), (\forall k\in F, \operatorname{Hermitian}\left(\operatorname{A}\left(k\right)\right))\land \operatorname{G}\left(\rho, A\right)>0\land \frac{\operatorname{det}\left(\operatorname{W}\left(\rho, A\right)\right)}{\operatorname{det}\left(\operatorname{G}\left(\rho, A\right)\right)}=t\}=\begin{cases}\emptyset&n<3\\\{1\}&n=3\\{}[0,1]&n>3\end{cases}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/FixedStateFourObservableSpecialCases.pure_four_observable_range` (`✓ std3`). ∎
 

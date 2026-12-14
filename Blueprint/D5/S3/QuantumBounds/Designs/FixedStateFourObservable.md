@@ -4,9 +4,13 @@
 
 Four-observable determinant ratios at a fixed density state through orthogonal skew compression.
 
+Let I be the finite linearly ordered matrix index set and F the four indices in the frame domain. Density(I) consists of positive semidefinite trace-one matrices and Mat(I,C) consists of complex square matrices on I. G and W are the entrywise real and imaginary parts of the trace pairing Tr(ρ(A−Tr(ρA)Id)(B−Tr(ρB)Id)) of two family members A and B. G > 0 means positive definiteness. Unitary denotes the unitary group of the indicated matrix algebra. Write n for the cardinality of I, r for the rank of the state matrix, and D for r(2n−r)−1.
+
+For normalized weights p, Space(p) is the orthogonal covariance coordinate space and x maps Hermitian matrices to their centered coordinates in it. A frame is a linear isometry from the real Euclidean space on F. The signed skew map T on the pair coordinates has coefficient (p(j)−p(i))/(p(i)+p(j)) on the pair i < j of positive total weight.
+
 **Theorem 1.1 (The alternating form in orthogonal coordinates).**
 
-$$\begin{aligned}\operatorname{Re}\left(z\right)=\operatorname{inner}\left(x, y\right)\\\operatorname{Im}\left(z\right)=\operatorname{inner}\left(x, \operatorname{T}\left(y\right)\right)\end{aligned}$$
+$$\begin{aligned}\forall p\in \mathbb{R}^{I}, (\forall i\in I, 0\le \operatorname{p}\left(i\right))\land \sum_{i\in I} \operatorname{p}\left(i\right)=1\implies\\\forall A,B\in \operatorname{Mat}\left(I, \mathbb{C}\right), \operatorname{Hermitian}\left(A\right)\land \operatorname{Hermitian}\left(B\right)\implies\\\operatorname{Re}\left(\operatorname{pairing}\left(\operatorname{diag}\left(p\right), A, B\right)\right)=\operatorname{inner}\left(\operatorname{x}\left(A\right), \operatorname{x}\left(B\right)\right)\land\\\operatorname{Im}\left(\operatorname{pairing}\left(\operatorname{diag}\left(p\right), A, B\right)\right)=\operatorname{inner}\left(\operatorname{x}\left(A\right), T_{p}(\operatorname{x}\left(B\right))\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/FixedStateFourObservable.pairing_orthogonal_coordinates` (`✓ std3`). ∎
 
@@ -18,7 +22,7 @@ For a diagonal density matrix, x and y are the weighted covariance coordinates o
 
 **Theorem 1.2 (Reduction of the attained ratio set to four-frame determinants).**
 
-$$\operatorname{ratios}\left(\rho\right)=\operatorname{range}\left(\operatorname{detCompression}\left(T\right)\right)$$
+$$\begin{aligned}\forall \rho\in \operatorname{Density}\left(I\right),\\\exists p\in \mathbb{R}^{I}, (\forall i\in I, 0\le \operatorname{p}\left(i\right))\land \sum_{i\in I} \operatorname{p}\left(i\right)=1\land\\\exists U\in \operatorname{Unitary}\left(\operatorname{Mat}\left(I, \mathbb{C}\right)\right), \operatorname{diag}\left(p\right)=U^{*}\rho U\land\\\operatorname{dim}\left(\operatorname{Space}\left(p\right)\right)=r(2n-r)-1\land\\\{t\in \mathbb{R}\mid \exists A:F\to \operatorname{Mat}\left(I, \mathbb{C}\right), (\forall k\in F, \operatorname{Hermitian}\left(\operatorname{A}\left(k\right)\right))\land \operatorname{G}\left(\rho, A\right)>0\land \frac{\operatorname{det}\left(\operatorname{W}\left(\rho, A\right)\right)}{\operatorname{det}\left(\operatorname{G}\left(\rho, A\right)\right)}=t\}=\\\{\operatorname{det}\left(Q^{*}T_{p}Q\right)\mid Q\in \operatorname{Frame}\left(\operatorname{Space}\left(p\right)\right)\}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/FixedStateFourObservable.fixed_state_range_bridge` (`✓ std3`). ∎
 
@@ -30,7 +34,7 @@ For a fixed density matrix, a unitary eigenbasis supplies the diagonal weights a
 
 **Theorem 1.3 (The exact attained range).**
 
-$$\operatorname{ratios}\left(\rho\right)=\operatorname{fixedStateRange}\left(D, c1, c2\right)$$
+$$\begin{aligned}\forall \rho\in \operatorname{Density}\left(I\right),\\\exists p\in \mathbb{R}^{I}, (\forall i\in I, 0\le \operatorname{p}\left(i\right))\land \sum_{i\in I} \operatorname{p}\left(i\right)=1\land\\\exists U\in \operatorname{Unitary}\left(\operatorname{Mat}\left(I, \mathbb{C}\right)\right), \operatorname{diag}\left(p\right)=U^{*}\rho U\land\\\{t\in \mathbb{R}\mid \exists A:F\to \operatorname{Mat}\left(I, \mathbb{C}\right), (\forall k\in F, \operatorname{Hermitian}\left(\operatorname{A}\left(k\right)\right))\land \operatorname{G}\left(\rho, A\right)>0\land \frac{\operatorname{det}\left(\operatorname{W}\left(\rho, A\right)\right)}{\operatorname{det}\left(\operatorname{G}\left(\rho, A\right)\right)}=t\}=\begin{cases}\emptyset&D<4\\\{1\}&D=4\\{}[0,c_{1}^{2}c_{2}^{2}]&D>4\end{cases}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/FixedStateFourObservable.fixed_state_sharp_range` (`✓ std3`). ∎
 
