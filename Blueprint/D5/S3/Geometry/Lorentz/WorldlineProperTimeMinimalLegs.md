@@ -64,7 +64,7 @@ For admissible data the minimum is one when V = 0, two when V > 0 and h ≥ H, a
 
 In Quantum Geometry §17.4 the velocities ±3/5 give a = 0 and s = 9/25. Here L = 16/25, H = sqrt((16/25)/(34/25)) = 4/sqrt(34), and U = 4/5. For T = 10 the two-leg proper times run from 40/sqrt(34) to 8. The lower proper time 32/5 requires three legs and is realized by rest and opposite null legs with durations 32/5, 9/5 and 9/5.
 
-The exact threshold and the signed-speed constructions are the accepted result of trureturing issue #44272, comment 7703863517. The causal length model and the unconditional moment interval are inherited from WorldlineProperTimeMoments.
+The causal leg model and its unconditional moment interval come from WorldlineProperTimeMoments.
 
 ## References
 
