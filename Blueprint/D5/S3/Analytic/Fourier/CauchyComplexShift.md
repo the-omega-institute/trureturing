@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyComplexShift.shiftedCauchy_banks_a
 
 *Commentary.*
 
-For N,t > 0 and x ≥ 0, the scalar kernel has upper and lower limits at δ = −t for almost every u in (0,m). For u < t, the logarithm of u + δ has respective arguments +π and −π. Its negative sign in the numerator gives the upper-minus-lower jump −2πi/(2N + x − u + 2t) on (0,t). For u > t both limits equal the real continued kernel. The value zero assigned to each bank at u = t is valid for the almost-everywhere statement because the singleton has Lebesgue measure zero. https://github.com/the-omega-institute/trureturing-books/issues/10388#issuecomment-7683879136
+If 2N + x + t > 0, the scalar kernel has upper and lower limits at δ = −t for almost every u in (0,m). The second offset tends to this positive real number, where the principal logarithm is continuous. For u < t, the logarithm of u + δ has respective arguments +π and −π. Its negative sign in the numerator gives the upper-minus-lower jump −2πi/(2N + x − u + 2t) on (0,t). For u > t both limits equal the real continued kernel. The value zero assigned to each bank at u = t is valid for the almost-everywhere statement because the singleton has Lebesgue measure zero. In the physical window, N > 0, t > 0 and x ∈ [0,m] imply the positive second offset, so the same formula applies directly. https://github.com/the-omega-institute/trureturing-books/issues/10388#issuecomment-7683879136
 
 ## References
 
