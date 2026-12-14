@@ -117,18 +117,36 @@ private theorem radius_tendsto {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : �
       ⟨lt_of_le_of_ne hL0 (Ne.symm h), hLπ⟩).ne hfix
   simpa [hz] using hlim
 
-/-- All nonnorth unit starts converge to the south pole, and finite arrivals persist. -/
+/-- A unit start converges to the south pole exactly when it differs from the north pole.
+Any finite arrival at the south pole persists. -/
 theorem south_basin {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
-    (hn : x ≠ p) (hc : 0 ≤ c) (hN : c < N) :
-    Tendsto (orbit p x c N) atTop (𝓝 (-p)) ∧
+    (hc : 0 ≤ c) (hN : c < N) :
+    (Tendsto (orbit p x c N) atTop (𝓝 (-p)) ↔ x ≠ p) ∧
       ∀ k, orbit p x c N k = -p → ∀ m, orbit p x c N (k + m) = -p := by
   constructor
-  · rw [tendsto_iff_dist_tendsto_zero]
-    have hcos := continuous_cos.continuousAt.tendsto.comp (radius_tendsto hp hx hn hc hN)
-    have h := (tendsto_const_nhds (x := (2 : ℝ))).sub (hcos.const_mul 2)
-    have h' := continuous_sqrt.continuousAt.tendsto.comp h
-    simpa only [Function.comp_def, ← error_sq hp (unit_orbit hx c N _), sqrt_sq (norm_nonneg _),
-      dist_eq_norm, sub_neg_eq_add, cos_zero, mul_one, sub_self, sqrt_zero] using h'
+  · constructor
+    · intro hs he
+      subst x
+      have hnorth : orbit p p c N = fun _ => p := by
+        funext n
+        induction n with
+        | zero => rfl
+        | succ n ih =>
+          rw [orbit, ih]
+          exact (step_fixed_iff hp hp _).2 (Or.inr (Or.inl rfl))
+      rw [hnorth] at hs
+      have hpneg : p = -p := tendsto_nhds_unique tendsto_const_nhds hs
+      have hzero : (2 : ℝ) • p = 0 := by
+        simpa only [two_smul, neg_add_cancel] using congrArg (· + p) hpneg
+      have hnorm := congrArg norm hzero
+      norm_num [norm_smul, hp] at hnorm
+    · intro hn
+      rw [tendsto_iff_dist_tendsto_zero]
+      have hcos := continuous_cos.continuousAt.tendsto.comp (radius_tendsto hp hx hn hc hN)
+      have h := (tendsto_const_nhds (x := (2 : ℝ))).sub (hcos.const_mul 2)
+      have h' := continuous_sqrt.continuousAt.tendsto.comp h
+      simpa only [Function.comp_def, ← error_sq hp (unit_orbit hx c N _), sqrt_sq (norm_nonneg _),
+        dist_eq_norm, sub_neg_eq_add, cos_zero, mul_one, sub_self, sqrt_zero] using h'
   · intro k hk m
     induction m with
     | zero => simpa using hk

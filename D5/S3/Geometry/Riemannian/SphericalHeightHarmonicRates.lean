@@ -145,7 +145,7 @@ private theorem reciprocal_error_increment {p x : E} {c N : ℝ} (hp : ‖p‖ =
   let F := fun n => η n ^ 2 * (2 - h n) * (1 + B n / (D n + 1)) - 1 + η n * (2 - h n)
   let G := fun n => -(A n) ^ 2 - 4 * A n * η n +
     (2 * η n ^ 2 + 2 * A n * η n) * h n - η n ^ 2 * h n ^ 2
-  have hs := (south_basin hp hx hn hc hN).1
+  have hs := (south_basin hp hx hc hN).1.mpr hn
   have hh : Tendsto h atTop (𝓝 0) := by
     have ht := (tendsto_const_nhds (x := (1 : ℝ))).add
       ((tendsto_const_nhds (x := p)).inner hs)
