@@ -47,3 +47,33 @@ Hu and Sha count exceptional units $u$ with $u$ and $1-u$ units.
 The substitution $u=-A$ identifies their objects with the
 admissible slopes.
 [Hu and Sha, Corollary 1.4](https://arxiv.org/pdf/1612.04539v4)
+
+## Literature search
+
+The Tier 1 preregistration for #44271 records a bounded check for a
+prior resolution of the printed Conjecture 19. The arXiv version
+comparison found the same mathematical text in v1 and v2. The
+submission history consulted lists v1 and v2. Theorem 16,
+Proposition 17, Remark 2, and Programme-2 establish which coefficients
+each count includes.
+[Issue #44271](https://github.com/the-omega-institute/trureturing/issues/44271)
+[Submission history](https://arxiv.org/abs/2608.09136)
+[Verified paper](https://arxiv.org/pdf/2608.09136v2)
+
+The recorded searches used the author, title, arXiv identifier, and
+the terms “T-quaternion”, “complete permutation”, and “twin units” or
+“exceptional units” across the arXiv and bibliographic lookups and the
+repository source, issue, and PR searches. The bibliographic lookups
+included Crossref title results and the OpenAlex DOI record. The
+Semantic Scholar citation lookup was rate-limited. The repository
+searches found no earlier duplicate, and the literature lookups located
+no publication explicitly correcting the printed full count. Priority
+and coverage beyond the searched scope remain unverified.
+[Repository identifier search](https://github.com/the-omega-institute/trureturing/issues?q=2608.09136)
+
+Hu and Sha’s general exceptional-unit count gives the slope count via
+$u=-A$. Combining it with the independent choices of $B$ from
+Theorem 16 gives the full count at positive exponents and hence the
+discrepancy with the printed scaling.
+[Hu and Sha, Corollary 1.4](https://arxiv.org/pdf/1612.04539v4)
+[Telveenus, Theorem 16](https://arxiv.org/pdf/2608.09136v2#page=5)

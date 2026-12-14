@@ -83,9 +83,12 @@ modulo output translation would change the claim being tested.
 ## Evidence
 
 The Lean owner states `claim : Prop` and `result : ¬ claim`.
-Its finite certificates use moduli 5 and 25. The general
-positive-exponent formula above is a mathematical derivation.
+The frozen `result` uses finite certificates at moduli 5 and 25. The
+Blueprint records the typed `Refuted` resolution for this dossier.
+The general positive-exponent formula above is a mathematical derivation.
 [Issue #44271](https://github.com/the-omega-institute/trureturing/issues/44271)
+[Frozen record](../Golden/Frozen/state/D5/S3/Algebra/FiniteRings/TelveenusAffineCountRefutation.lean.json)
+[Blueprint](../Blueprint/D5/S3/Algebra/FiniteRings/TelveenusAffineCountRefutation.md)
 
 ## Triage
 
@@ -94,5 +97,9 @@ the full-count conjecture restricted to positive exponents.
 
 ## ASSUMED-UNVERIFIED
 
-The original probe compiled. The canonical owner, its axiom
-closure and the typed Scribe resolution await build-time checks.
+The bounded search recorded for #44271 found a general formula for the
+normalized slope count and located no publication explicitly correcting
+the printed full-polynomial count in Conjecture 19. Priority for that
+explicit correction and coverage of corrections or follow-ups beyond the
+searched versions and indexes remain unverified.
+[Literature search](../Library/Algebra/telveenus2026permutationpolynomials.md#literature-search)
