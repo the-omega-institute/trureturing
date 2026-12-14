@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCornerRectangle.cauchy_corner_unit
 
 *Commentary.*
 
-Let r ≥ 0 and take a measurable input set J between (0, r) and (0, ∞). The trace norm minus log(1 + 2r)/2 lies between zero and √2(1 − exp(−2)/2) + √π√(r/(1 + r)). The short square gives the lower bound and the remaining input contributes at most the tail bound.
+The lower logarithmic deviation is strictly positive at every positive short width. Let r ≥ 0 and take a measurable input set J between (0, r) and (0, ∞). The trace norm minus log(1 + 2r)/2 lies between zero and √2(1 − exp(−2)/2) + √π√(r/(1 + r)). The short square gives the lower bound and the remaining input contributes at most the tail bound.
 
 **Theorem 1.3 (Half-line limit in trace norm).**
 

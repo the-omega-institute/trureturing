@@ -23,7 +23,9 @@ internal sealed class CauchyUnequalCornerDocument : IScribeDocumentDefinition
                     + "orientation. The operator is zero when m is zero.")),
                 Paragraph(Text(
                     "The trace norm minus log(1 + 2r)/2 lies between zero and "
-                    + "√2(1 − exp(−2)/2) + √π√(m/(a + m)). For 0 < r < 1, its ratio to √(rθ) differs from "
+                    + "√2(1 − exp(−2)/2) + √π√(m/(a + m)). That deviation is strictly positive "
+                    + "for positive short width and zero at width zero. For 0 < r < 1, the trace norm "
+                    + "divided by √(rθ) differs from "
                     + "one by at most r/(√3(1 − r)). For 0 < r ≤ 1/2, subtracting r times the "
                     + "coefficient defined by the normalized kernel moments B, D and Z leaves "
                     + "absolute error at most 4r². The first moment B equals θ, and the "

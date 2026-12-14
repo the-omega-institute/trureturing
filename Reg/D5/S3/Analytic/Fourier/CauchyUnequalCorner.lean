@@ -31,6 +31,7 @@ private abbrev arena : Arena where
       let r := m/a
       let J₁ := (fun u : ℝ => a*u) ⁻¹' J
       (0 ≤ n - 1/2 * log (1+2*r) ∧
+        (0 < r → 0 < n - 1/2 * log (1+2*r)) ∧
         n - 1/2 * log (1+2*r) ≤
           sqrt 2 * (1 - exp (-2) / 2) + sqrt π * sqrt (m/(a+m))) ∧
       (m = 0 → T = 0 ∧ n = 0) ∧

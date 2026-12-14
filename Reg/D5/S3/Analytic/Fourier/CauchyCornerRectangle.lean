@@ -212,6 +212,7 @@ private abbrev arena : Arena where
       (hCT : IsTraceClass (integralKernelOp vol (tailKernel 1 r J) hC)),
       let n := traceNorm (integralKernelOp vol (tailKernel 1 r J) hC) hCT
       0 ≤ n - 1 / 2 * log (1 + 2 * R.readout () () r) ∧
+        (0 < r → 0 < n - 1 / 2 * log (1 + 2 * r)) ∧
         n - 1 / 2 * log (1 + 2 * r) ≤
           sqrt 2 * (1 - exp (-2) / 2) + sqrt π * sqrt (r / (1 + r))
 
