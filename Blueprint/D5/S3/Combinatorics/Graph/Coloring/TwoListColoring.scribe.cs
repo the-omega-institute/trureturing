@@ -6,9 +6,9 @@ internal sealed class TwoListColoringDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.";
     private static readonly LibraryNoteRef Orientation =
-        LibraryNoteRef.Create("D5/L/Combinatorics/cherkashingordeev2022listcolor");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/cherkashingordeev2022listcolor");
     private static readonly LibraryNoteRef Santra =
-        LibraryNoteRef.Create("D5/L/Combinatorics/santra2026cliquefree");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/santra2026cliquefree");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Equal-list layers and Hall deficiency reduce fixed two-list coloring.",

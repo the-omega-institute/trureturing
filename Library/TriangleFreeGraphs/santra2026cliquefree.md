@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/santra2026cliquefree -->
+<!-- GID: D5/L/TriangleFreeGraphs/santra2026cliquefree -->
 
 # Clique-free partitions of square-free and diamond-free graphs
 

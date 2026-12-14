@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/cherkashingordeev2022listcolor -->
+<!-- GID: D5/L/TriangleFreeGraphs/cherkashingordeev2022listcolor -->
 
 # On list chromatic numbers of 2-colorable hypergraphs
 
