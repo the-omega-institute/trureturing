@@ -155,12 +155,7 @@ import time
 def stage_report_candidates(binary, plan, provenance, sample=None):
     root = Path.cwd()
     issuer = binary.resolve().parent.parent / 'lib/lake-seed/3965a19507e1736dfd1a6239cd9b0d0b4c12df32/tools/scripts/worktree'
-    source_hashes = {
-        'lean_module_cache.py': '83aee85c57129828df0c0e2ec28cea220e78379325a4d56a25adcb5d6442fd90',
-        'lean_module_shards.py': '9355bf26a58cd40a7c4aa275e34adb0512f1de0c0df5bf07ef7120c10cfd19db',
-        'lean_module_remote.py': 'e355aaf0143a0d730563e55634996b344a4268758faf04c00db17b8c54174796',
-        'lean_artifact_inventory.py': '0f42eec918128ecefceaf20ab3eb16ca5fae428c0bff153968c0568aafe30487',
-    }
+    source_hashes = {'lean_module_cache.py': '64e6b83d9cc98a44ac51ebfbdb176c19c4fac0e297412bdc5366dc26859e21b0', 'lean_module_shards.py': '9355bf26a58cd40a7c4aa275e34adb0512f1de0c0df5bf07ef7120c10cfd19db', 'lean_module_remote.py': 'e355aaf0143a0d730563e55634996b344a4268758faf04c00db17b8c54174796', 'lean_artifact_inventory.py': '0f42eec918128ecefceaf20ab3eb16ca5fae428c0bff153968c0568aafe30487'}
     for name, digest in source_hashes.items():
         assert hashlib.sha256((issuer / name).read_bytes()).hexdigest() == digest
     sys.path.insert(0, str(issuer))
@@ -448,13 +443,13 @@ def prepare(out, row, save):
     profile.mkdir()
     mise = profile / 'mise.toml'
     mise.write_bytes((tmp / 'project-cache-profile.toml').read_bytes())
-    assert sha(mise.read_bytes()) == 'c7279cb752fddebad628fc454706a68b3dba8a0c1de311f6acc7251e163e8190'
+    assert sha(mise.read_bytes()) == 'ab8b23bd4f26cfc438d747afbce87ef6b0cf42b9cd76d87135d9112b3ec2e84b'
     env = os.environ | {'MISE_TRUSTED_CONFIG_PATHS': str(profile), 'MISE_CEILING_PATHS': str(tmp)}
     tool = 'http:trureturing-compiler-cache'
     subprocess.run(['mise', '-C', profile, 'install', tool], env=env, check=True)
     binary = Path(subprocess.check_output(['mise', '-C', profile, 'which', 'trureturing-compiler-publication', '--tool', tool], text=True, env=env).strip())
     assert binary.is_absolute() and os.access(binary, os.X_OK)
-    assert sha(binary.read_bytes()) == {'Linux': 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5', 'Darwin': 'f85ffdbf28c0249d6c124b841e3974236971fc9e98f3a69daab354cbdac89637'}[os.uname().sysname]
+    assert sha(binary.read_bytes()) == {'Linux': '77ed0d76a119060abc9543ba7a54bf6ea87f32d0849d7c772cf2bd570f8184cc', 'Darwin': 'b64fd2d5ff91e0d139913fcfe9d6f4d6a3e3568c642bf89526c04d9ed594831e'}[os.uname().sysname]
     subprocess.run(['make', 'install-reg-interface'], check=True)
     # The default root Lake manifest does not include Reg's separate git dependency.
     reg_manifest = json.loads(Path('Reg/lake-manifest.json').read_bytes())
@@ -478,15 +473,19 @@ def prepare(out, row, save):
 
     provenance = {
         'plan_run': int(os.environ['GITHUB_RUN_ID']), 'plan_artifact': artifact_id, 'plan_archive_sha256': archive_sha, 'plan_sha256': selected_plan,
-        'component': 'compiler-cache-v0.1.0-alpha.25.pr.235', 'component_sha256': sha(binary.read_bytes()),
+        'component': 'compiler-cache-v0.1.0-alpha.98.pr.442', 'component_sha256': sha(binary.read_bytes()),
         'reg_interface': {'revision': interface['rev'], 'url': interface['url']}, 'reader_sha256': sha(reader.read_bytes()), 'index_digest': selection['index_digest'],
         'producer': selection['producer'], 'tag': selection['tag'], 'roots': len(roots),
         'free_before': shutil.disk_usage('.').free, 'transfers': 0, 'bytes': 0,
     }
     row['project_cache'] = provenance
     save()
+    workspace = Path(subprocess.check_output(['mise','-C','Meta/scoped-report-workspace','exec','http:trureturing-compiled-judge-runtime','--','/usr/bin/which','trureturing-compiled-judge-runtime'], text=True,env=os.environ|{'MISE_ACTIVATE_AGGRESSIVE':'1'}).strip())
+    assert workspace.is_absolute() and workspace.is_file()
+    assert not os.path.lexists('Meta/tools-release.json') and not os.path.lexists('tools')
+    provenance['workspace_sha256']=sha(workspace.read_bytes())
     command = [binary, 'restore-lake-seed', '--repository', Path.cwd(), '--targets-file', targets,
-               '--utility-reader', reader, '--version', selection['tag']]
+               '--utility-reader', reader, '--report-workspace', workspace, '--version', selection['tag']]
     child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     stats = None
@@ -513,6 +512,7 @@ def prepare(out, row, save):
     save()
     assert status == 0 and stats and stats['source'] == selection['producer']
     assert provenance['transfers'] > 0 and provenance['project_oleans'] > 0, provenance
+    assert not stats.get('report_error'), stats
     provenance['report_candidates'] = stage_report_candidates(binary,plan,provenance)
     save()
     if 'HISTORY_PREPARE_PHASE' in os.environ:
