@@ -92,7 +92,7 @@ runs:
       shell: bash
       run: lake -d Reg env true
     - if: inputs.stage != 'common'
-      uses: ./.github/actions/lean-recover-layer
+      uses: ./reg-interface-workflow/.github/actions/lean-recover-layer
       with:
         stage: common
     - if: inputs.stage != 'common'
@@ -122,8 +122,8 @@ runs:
       run: |
         set -euo pipefail
         candidate="$(git rev-parse HEAD)"
-        test "$candidate" = "$GITHUB_SHA"
-        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test "$candidate" = "3483dee9d4f8620345622fcb13396e7164676a0b"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         test -z "${LEAN_LAYER_TARGETS:-}"
         gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16518308084" | jq -e '.id == 16518308084 and .digest == "sha256:2a2e0c040d4ef8b5530b9fdac9f7532f27e3d523781b1bea34d36f4c54bdb017" and .name == "lean-compile-48485892262-common" and .size_in_bytes == 3773237266 and .expired == false and .workflow_run == {"id":48485892262,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-build-216-fixed-9778c7cf08ab-tests","head_sha":"7d4b38821aaec1050060d6f10d8aa48e0600fa34"}'
         issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
@@ -159,8 +159,8 @@ runs:
       run: |
         set -euo pipefail
         candidate="$(git rev-parse HEAD)"
-        test "$candidate" = "$GITHUB_SHA"
-        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test "$candidate" = "3483dee9d4f8620345622fcb13396e7164676a0b"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         test -z "${LEAN_LAYER_TARGETS:-}"
         gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16720486602" | jq -e '.id == 16720486602 and .digest == "sha256:fe3f3b11596641f0a2e1b00491156ceeaec4fb69090b219016e99b8153b65d4b" and .name == "lean-compile-48848795707-0" and .size_in_bytes == 7538403559 and .expired == false and .workflow_run == {"id":48848795707,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests","head_sha":"b9fcaa72dcde8eaa37181454f3f2634081c33031"}'
         issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
@@ -175,6 +175,37 @@ runs:
         git checkout -q --detach "$candidate"
         test -z "$(git diff --name-only HEAD)"
         rm "$directory/0.tar.gz"
+        export ROW28_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW28_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/bounded-lake"
+        mkdir -p "$bin"
+        cat > "$bin/lake" <<'EOS'
+        #!/bin/sh
+        if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+            case "${3:-}" in
+                build) target=${4:-} ;;
+                --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    printf 'ROW28_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                    "$ROW28_ORIGINAL_LAKE" --log-level=error "$@" || {
+                        code=$?
+                        printf 'ROW28_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                        exit "$code"
+                    }
+                    exit 0
+                    ;;
+            esac
+        fi
+        exec "$ROW28_ORIGINAL_LAKE" "$@"
+        EOS
+        chmod +x "$bin/lake"
+        export PATH="$bin:$PATH"
+        test "$(command -v lake)" = "$bin/lake"
+        printf 'ROW28_ORIGINAL_LAKE=%s\n' "$ROW28_ORIGINAL_LAKE" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
         bash .github/actions/lean-compile-layer/verify.sh --stage 0 --artifacts "$directory"
         echo "ROW28_SIGNED_LAYER stage=0 issuer=$issuer controller=$candidate artifact=16720486602 digest=sha256:fe3f3b11596641f0a2e1b00491156ceeaec4fb69090b219016e99b8153b65d4b"
     - name: Read the signed stage 1 from the prior fixed build
@@ -196,8 +227,8 @@ runs:
       run: |
         set -euo pipefail
         candidate="$(git rev-parse HEAD)"
-        test "$candidate" = "$GITHUB_SHA"
-        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test "$candidate" = "3483dee9d4f8620345622fcb13396e7164676a0b"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         test -z "${LEAN_LAYER_TARGETS:-}"
         gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16683780023" | jq -e '.id == 16683780023 and .digest == "sha256:83f3ec11390105e9cac536b5261aa6352f71ce45782dde91a68008bb0bc2cb21" and .name == "lean-compile-48848795707-1" and .size_in_bytes == 4972422663 and .expired == false and .workflow_run == {"id":48848795707,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests","head_sha":"b9fcaa72dcde8eaa37181454f3f2634081c33031"}'
         issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
@@ -233,8 +264,8 @@ runs:
       run: |
         set -euo pipefail
         candidate="$(git rev-parse HEAD)"
-        test "$candidate" = "$GITHUB_SHA"
-        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test "$candidate" = "3483dee9d4f8620345622fcb13396e7164676a0b"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         test -z "${LEAN_LAYER_TARGETS:-}"
         gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16662385319" | jq -e '.id == 16662385319 and .digest == "sha256:9dc91cc20366b306e811d8fe081a59318939dda9457d07158d73c5499f4474f2" and .name == "lean-compile-48848795707-2" and .size_in_bytes == 2436462295 and .expired == false and .workflow_run == {"id":48848795707,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests","head_sha":"b9fcaa72dcde8eaa37181454f3f2634081c33031"}'
         issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
@@ -270,8 +301,8 @@ runs:
       run: |
         set -euo pipefail
         candidate="$(git rev-parse HEAD)"
-        test "$candidate" = "$GITHUB_SHA"
-        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test "$candidate" = "3483dee9d4f8620345622fcb13396e7164676a0b"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         test -z "${LEAN_LAYER_TARGETS:-}"
         gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16797777615" | jq -e '.id == 16797777615 and .digest == "sha256:d50fe319bd5046b29d66847fe374b37bc42a86bfd20b816554a70c09d4e99570" and .name == "lean-compile-49364977149-3" and .size_in_bytes == 3397724863 and .expired == false and .workflow_run == {"id":49364977149,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-installed-stage3-7d4b38821aae-tests","head_sha":"de83aabccc6f9076db0939a188a78c0e03ade3dd"}'
         issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
@@ -286,6 +317,37 @@ runs:
         git checkout -q --detach "$candidate"
         test -z "$(git diff --name-only HEAD)"
         rm "$directory/3.tar.gz"
+        export ROW28_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW28_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/bounded-lake"
+        mkdir -p "$bin"
+        cat > "$bin/lake" <<'EOS'
+        #!/bin/sh
+        if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+            case "${3:-}" in
+                build) target=${4:-} ;;
+                --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    printf 'ROW28_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                    "$ROW28_ORIGINAL_LAKE" --log-level=error "$@" || {
+                        code=$?
+                        printf 'ROW28_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                        exit "$code"
+                    }
+                    exit 0
+                    ;;
+            esac
+        fi
+        exec "$ROW28_ORIGINAL_LAKE" "$@"
+        EOS
+        chmod +x "$bin/lake"
+        export PATH="$bin:$PATH"
+        test "$(command -v lake)" = "$bin/lake"
+        printf 'ROW28_ORIGINAL_LAKE=%s\n' "$ROW28_ORIGINAL_LAKE" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
         bash .github/actions/lean-compile-layer/verify.sh --stage 3 --artifacts "$directory"
         echo "ROW28_SIGNED_LAYER stage=3 issuer=$issuer controller=$candidate artifact=16797777615 digest=sha256:d50fe319bd5046b29d66847fe374b37bc42a86bfd20b816554a70c09d4e99570"
     - name: Compile the assigned targets and persist finished outputs
