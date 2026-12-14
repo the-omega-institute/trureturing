@@ -68,7 +68,11 @@ any admissible common covector, surjectivity of each pencil, evaluation
 on projective points, the exact criteria for a factor to equal $1$ and
 for the four points to be distinct, and
 preservation of values and retained indices under simultaneous
-transport. [Lean source](../D5/S3/Geometry/Projective/CevaCrossRatio.lean)
+transport. The Lean theorem is frozen, and Reg value-dependence is
+verified with source equivalence.
+[Lean source](../D5/S3/Geometry/Projective/CevaCrossRatio.lean)
+[Frozen record](../Golden/Frozen/state/D5/S3/Geometry/Projective/CevaCrossRatio.lean.json)
+[Reg source](../Reg/D5/S3/Geometry/Projective/CevaCrossRatio.lean)
 
 ## Triage
 
@@ -91,6 +95,5 @@ filtered products are $-2$.
 ## ASSUMED-UNVERIFIED
 
 Publication priority beyond the issue's literature screen remains
-unverified. The resolution binding requires canonical compilation
-and first freeze. The Reg audit is pending under issue #44352.
+unverified.
 [Issue #44352](https://github.com/the-omega-institute/trureturing/issues/44352)
