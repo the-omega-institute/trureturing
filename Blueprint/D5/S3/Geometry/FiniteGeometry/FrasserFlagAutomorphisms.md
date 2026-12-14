@@ -44,6 +44,10 @@ Among flags, equality or adjacency recovers the block classes. An edge between a
 
 Conversely, applying the incidence permutations to the point and block coordinates of flags and the chosen coordinate permutations to clones preserves and reflects all three types of adjacency. Each incidence automorphism lifts by taking identity coordinate permutations.
 
+With K = 1 and complete incidence on two points p0, p1 and two blocks b0, b1, the graph is the six-cycle in the order p0, (p0, b0), (p1, b0), p1, (p1, b1), (p0, b1). A one-step rotation sends p0 to a flag and lies outside the image of lift, which preserves the two vertex sorts. Thus allowing blocks with only two points can break the classification even for positive K.
+
+With K = 0 and complete incidence on three points and two blocks, there are no point vertices and the flags form two disjoint block triangles. Swapping two flags in the first triangle and fixing the second is an automorphism. Fixing every flag of the second block forces the common point permutation of any lift to be the identity, which rules out the swap. Thus the classification can fail at K = 0 even with three points per block. Both examples are verified by finite adjacency enumeration.
+
 **Theorem 1.3 (Composition in the classification).**
 
 $$\forall d : \operatorname{AutomorphismData}\left(I, K\right), \forall e : \operatorname{AutomorphismData}\left(I, K\right), \operatorname{lift}\left(\operatorname{comp}\left(d, e\right)\right) = \operatorname{lift}\left(d\right) \circ \operatorname{lift}\left(e\right)$$
