@@ -276,7 +276,8 @@ private theorem abs_mobius_neg_sq_le_mobius_mul (e M m : ℚ)
         2 * e * (1 - m ^ 3 * K) - (m ^ 2 - m * K) * (1 + e ^ 2) by ring]
   have hdifference :=
     mul_nonneg (mul_nonneg hm.le (show 0 ≤ K + m by linarith only [hmK]))
-      (show 0 ≤ 1 - e ^ 2 by nlinarith only [mul_pos (sub_pos.mpr he1) (show 0 < 1 + e by positivity)])
+      (show 0 ≤ 1 - e ^ 2 by
+        nlinarith only [mul_pos (sub_pos.mpr he1) (show 0 < 1 + e by positivity)])
   unfold mobius
   refine abs_le.mpr ⟨?_, ?_⟩
   · rw [← neg_div]
@@ -818,8 +819,7 @@ theorem ordered_side_pair_bound {c M : ℚ} {p : Coefficients}
         sidePinch, sideSign, squareChart, e, A, B, U, V, T]
     rw [hMap, abs_neg, abs_mul, abs_of_nonneg hPositive]
     exact ordered_pair_square_le (U := U) (V := V) he he1 hM hM1 hAlo hAhi hBlo hBhi
-  ·
-    change e ≤ firstRadius e M A B ∧ firstRadius e M A B ≤ mobius e M
+  · change e ≤ firstRadius e M A B ∧ firstRadius e M A B ≤ mobius e M
     unfold firstRadius
     split
     · exact ⟨hAlo.trans hAhi, le_rfl⟩
