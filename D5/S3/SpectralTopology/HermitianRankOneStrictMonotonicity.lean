@@ -105,9 +105,7 @@ private theorem exists_eigenvector_in_ker_of_eigenvalues_eq
       by_cases hi : i ∈ I
       · exact Or.inr (hT.eigenvalues_antitone hn (Finset.mem_Iic.mp hi))
       · left
-        have hs := b.toBasis.repr_support_subset_of_mem_span (I : Set (Fin n)) (by simpa using hx)
-        have hz : i ∉ (b.toBasis.repr x).support := fun h => hi (hs h)
-        simpa [b] using Finsupp.notMem_support_iff.mp hz
+        exact repr_zero_of_mem_span b hx (show i ∉ (I : Set (Fin n)) from hi)
     · rw [hnx, one_pow, mul_one]
       linarith
 

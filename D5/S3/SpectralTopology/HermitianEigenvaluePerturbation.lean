@@ -70,7 +70,7 @@ theorem finrank_span_image (b : OrthonormalBasis (Fin n) ℂ E) (s : Finset (Fin
   rw [Set.image_eq_range]
   simpa [Function.comp_def] using h
 
-private theorem repr_zero_of_mem_span (b : OrthonormalBasis (Fin n) ℂ E)
+theorem repr_zero_of_mem_span (b : OrthonormalBasis (Fin n) ℂ E)
     {s : Set (Fin n)} {x : E} (hx : x ∈ Submodule.span ℂ (b '' s))
     {i : Fin n} (hi : i ∉ s) : b.repr x i = 0 := by
   have hs := b.toBasis.repr_support_subset_of_mem_span s (by simpa using hx)
