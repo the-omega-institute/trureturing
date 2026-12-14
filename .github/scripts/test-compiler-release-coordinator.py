@@ -643,10 +643,80 @@ class GitHubTransportTests(unittest.TestCase):
         self.sleep = self.enterContext(patch.object(controller.time, "sleep"))
         self.enterContext(patch.object(controller.time, "time", return_value=100))
         self.run = self.enterContext(patch.object(controller.subprocess, "run"))
+        self.github = object.__new__(controller.GitHub)
+        self.github.repo = "owner/repo"
 
     def rejected(self, status, headers):
         return subprocess.CompletedProcess([], 1, f"HTTP/2.0 {status}\r\n{headers}\r\n{{}}".encode(),
                                            f"gh: request refused (HTTP {status})".encode())
+
+    def jobs_page(self, rows, total, link=""):
+        headers = f"Link: {link}\r\n" if link else ""
+        body = json.dumps({"total_count": total, "jobs": rows}).encode()
+        return subprocess.CompletedProcess([], 0, f"HTTP/2.0 200 OK\r\n{headers}\r\n".encode() + body, b"")
+
+    def test_matrix_jobs_retry_a_later_page_using_quota_headers(self):
+        rows = [{"id": n} for n in range(1, 257)]
+        endpoint = "repos/owner/repo/actions/runs/91/attempts/1/jobs?per_page=100"
+        other = "https://foreign.example/repos/other/repo/actions/runs/92/attempts/2/jobs"
+        for status, headers, delay in (
+            (403, "X-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 701\r\n", 602),
+            (429, "Retry-After: 480\r\n", 480),
+        ):
+            with self.subTest(status=status), contextlib.redirect_stderr(io.StringIO()):
+                self.run.reset_mock()
+                self.sleep.reset_mock()
+                responses = iter([
+                    self.jobs_page(rows[:100], 256, f'<{other}?page=2>; rel="next", <{other}?page=3>; rel="last"'),
+                    self.rejected(status, headers),
+                    self.jobs_page(rows[100:200], 256, f'<{other}?page=3>; rel="next"'),
+                    self.jobs_page(rows[200:], 256, f'<{other}?page=2>; rel="prev"'),
+                ])
+
+                def fetch(command, **options):
+                    if "--include" not in command:
+                        return subprocess.CompletedProcess([], 1, b"[]", b"gh: API rate limit exceeded (HTTP 403)")
+                    if self.run.call_count == 3:
+                        self.sleep.assert_called_once_with(delay)
+                    return next(responses)
+
+                self.run.side_effect = fetch
+                self.assertEqual(self.github.jobs(91), rows)
+                self.sleep.assert_called_once_with(delay)
+                commands = [call.args[0] for call in self.run.call_args_list]
+                self.assertEqual([command[-1] for command in commands],
+                                 [endpoint, f"{endpoint}&page=2", f"{endpoint}&page=2", f"{endpoint}&page=3"])
+                self.assertEqual(commands[1], commands[2])
+
+    def test_matrix_jobs_permission_denial_fails_without_returning_partial_jobs(self):
+        endpoint = "repos/owner/repo/actions/runs/91/attempts/1/jobs?per_page=100"
+        denial = self.rejected(403, "X-RateLimit-Remaining: 900\r\n")
+
+        def fetch(command, **options):
+            if "--include" not in command:
+                return subprocess.CompletedProcess([], 1, b"[]", denial.stderr)
+            if command[-1] == endpoint:
+                return self.jobs_page([{"id": 1}], 2, f'<https://api.github.com/{endpoint}&page=2>; rel="next"')
+            return denial
+
+        self.run.side_effect = fetch
+        with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
+            self.github.jobs(91)
+        self.sleep.assert_not_called()
+        self.assertEqual([call.args[0][-1] for call in self.run.call_args_list], [endpoint, f"{endpoint}&page=2"])
+
+    def test_matrix_jobs_stop_at_a_full_page_without_next_link(self):
+        rows = [{"id": n} for n in range(1, 101)]
+
+        def fetch(command, **options):
+            self.run.assert_called_once()
+            if "--include" not in command:
+                return subprocess.CompletedProcess([], 0, json.dumps([{"total_count": 100, "jobs": rows}]).encode(), b"")
+            return self.jobs_page(rows, 100)
+
+        self.run.side_effect = fetch
+        self.assertEqual(self.github.jobs(91), rows)
+        self.sleep.assert_not_called()
 
     def test_ordinary_get_honors_rate_reset_and_preserves_binary_body(self):
         archive = b"PK\x03\x04\r\n\r\ncache"
