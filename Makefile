@@ -855,8 +855,7 @@ research-deposit:
 # Re-emit a prose-only correction and amend the unpublished research deposit.
 .PHONY: research-amend
 research-amend:
-ifneq ($(wildcard Meta/research-amend/mise.toml),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-amend exec http:trureturing-research-amend -- /usr/bin/env -C "$(CURDIR)" trureturing-research-amend "$(CURDIR)"
-else
-	@bash tools/scripts/agent/openproblem/op-land-amend.sh "$(CURDIR)"
-endif
+	@test -s Meta/research-amend/mise.toml || { echo 'missing Meta/research-amend/mise.toml' >&2; exit 2; }
+	@set -e; amend="$$(MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+	  mise -q -C Meta/research-amend exec -- mise -q which trureturing-research-amend --tool http:trureturing-research-amend)"; \
+	  exec "$$amend" "$(CURDIR)"
