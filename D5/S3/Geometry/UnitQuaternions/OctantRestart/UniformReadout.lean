@@ -54,10 +54,12 @@ theorem cap_gap {n b : ℝ} (hb : 1 < b) (hc : b^3 = n + 1) :
   field_simp
   ring
 
-theorem density_ge_one_iff {n b s : ℝ} (hn : 0 < n) (hb : 1 < b)
+theorem density_ge_one_iff {n b s : ℝ} (hb : 1 < b)
     (hc : b^3 = n + 1) (hs : 0 ≤ s) :
     1 ≤ localDensity n s ↔ s ≤ capCut b := by
   obtain ⟨_, _, hcut⟩ := cutoff_spec hb hc
+  have hcub := pow_lt_pow_left₀ hb (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (3 : ℕ) ≠ 0)
+  have hn : 0 < n := by nlinarith only [hc, hcub]
   have hden : 0 < 1 + n*s := by positivity
   have hbpos : 0 < b^2 := by positivity
   unfold localDensity
@@ -185,7 +187,7 @@ private theorem signed_event_maximum {α : Type*} [MeasurableSpace α] {μ : Mea
   linarith [upper Eᶜ hE.compl]
 
 
-theorem corner_all_events_optimum {n : ℕ} {b : ℝ} (hn : 0 < n)
+theorem corner_all_events_optimum {n : ℕ} {b : ℝ}
     (hb : 1 < b) (hc : b^3 = (n : ℝ) + 1) :
     MeasurableSet (planarCap (capCut b)) ∧
     planarCap (capCut b) ⊆ planarCap 1 ∧
@@ -234,10 +236,10 @@ theorem corner_all_events_optimum {n : ℕ} {b : ℝ} (hn : 0 < n)
     · rintro ⟨hg', hz'⟩
       have hsum : 0 ≤ z.1 + z.2 := add_nonneg hz'.1 hz'.2.1
       have hge : 1 ≤ localDensity (n : ℝ) (z.1 + z.2) := sub_nonneg.mp hg'
-      exact ⟨hz'.1, hz'.2.1, (density_ge_one_iff (by exact_mod_cast hn) hb hc hsum).mp hge⟩
+      exact ⟨hz'.1, hz'.2.1, (density_ge_one_iff hb hc hsum).mp hge⟩
     · intro hz'
       have hs : 0 ≤ z.1 + z.2 := add_nonneg hz'.1 hz'.2.1
-      have hge := (density_ge_one_iff (by exact_mod_cast hn) hb hc hs).mpr hz'.2.2
+      have hge := (density_ge_one_iff hb hc hs).mpr hz'.2.2
       exact ⟨sub_nonneg.mpr hge, hCapSub hz'⟩
   rintro _ ⟨E, hE, hsub, rfl⟩
   have htest := (signed_event_maximum hg hgI hz).2 ⟨E, hE, rfl⟩
@@ -258,7 +260,7 @@ theorem seven_returns_variation :
     IsGreatest {r : ℝ | ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
       r = |eventGap 7 E|} (27/49) := by
   obtain ⟨_, _, cap, optimum⟩ := corner_all_events_optimum (n := 7) (b := 2)
-    (by decide) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
   exact ⟨by norm_num [capCut] at cap ⊢; exact cap, by norm_num at optimum ⊢; exact optimum⟩
 
 private noncomputable def uniformVariation (b : ℝ) : ℝ :=
@@ -303,7 +305,7 @@ private theorem nat_succ_tendsto_atTop : Tendsto (fun n : ℕ => n+1) atTop atTo
   intro n hn
   exact hn.trans (Nat.le_add_right n 1)
 
-theorem uniform_variation_asymptotic :
+private theorem uniform_scalar_asymptotic :
     Tendsto (fun n : ℕ => (1 - uniformVariation (((n : ℝ)+1) ^ (1/3 : ℝ))) *
       (n : ℝ) ^ (2/3 : ℝ)) atTop (𝓝 3) := by
   let b : ℕ → ℝ := fun n => ((n : ℝ)+1) ^ (1/3 : ℝ)
@@ -344,5 +346,22 @@ theorem uniform_variation_asymptotic :
     norm_num
   rw [hsquare, Real.div_rpow hn hd.le]
   field_simp [hpow]
+
+/-- The complement of the supremum over all Borel discrepancies has scaled limit three. -/
+theorem uniform_variation_asymptotic :
+    Tendsto (fun n : ℕ =>
+      (1 - sSup {r : ℝ | ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
+        r = |eventGap n E|}) * (n : ℝ) ^ (2/3 : ℝ)) atTop (𝓝 3) := by
+  apply uniform_scalar_asymptotic.congr'
+  filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+  let b : ℝ := ((n : ℝ) + 1) ^ (1/3 : ℝ)
+  have hn' : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+  have hb : 1 < b := Real.one_lt_rpow (by linarith) (by norm_num)
+  have hc : b^3 = (n : ℝ) + 1 := by
+    dsimp [b]
+    rw [← Real.rpow_mul_natCast (by positivity : 0 ≤ (n : ℝ) + 1)]
+    norm_num
+  have heq := (corner_all_events_optimum (n := n) hb hc).2.2.2.csSup_eq
+  simpa only [heq, uniformVariation, b]
 
 end D5.S3.Geometry.UnitQuaternions.OctantRestart

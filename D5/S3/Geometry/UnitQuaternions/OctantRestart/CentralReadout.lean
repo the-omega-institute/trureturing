@@ -34,7 +34,7 @@ theorem centeredScale_iterate (a : ℝ) (c z : ℝ × ℝ) (j : ℕ) :
 
 theorem central_restart_density_constant (r : ℕ) (hr : 0 < r)
     {S : Set (ℝ × ℝ)} {c : ℝ × ℝ} (hc : c ∈ S) (w : (ℝ × ℝ) → ℝ)
-    (hw : ContinuousOn w S) (hpositive : 0 < w c)
+    (hw : ContinuousWithinAt w S c) (hnonzero : w c ≠ 0)
     (hmaps : MapsTo (centeredScale ((-1/2 : ℝ)^r) c) S S)
     {k : ℝ} (h : ∀ z ∈ S, w (centeredScale ((-1/2 : ℝ)^r) c z) = k * w z) :
     ∀ z ∈ S, w z = w c := by
@@ -44,7 +44,7 @@ theorem central_restart_density_constant (r : ℕ) (hr : 0 < r)
     have hh := h c hc
     change w (centeredScale a c c) = k * w c at hh
     rw [hcFixed] at hh
-    exact mul_right_cancel₀ hpositive.ne' (hh.symm.trans (one_mul (w c)).symm)
+    exact mul_right_cancel₀ hnonzero (hh.symm.trans (one_mul (w c)).symm)
   intro z hz
   have hmem (j : ℕ) : (centeredScale a c)^[j] z ∈ S := by
     induction j with
@@ -66,7 +66,7 @@ theorem central_restart_density_constant (r : ℕ) (hr : 0 < r)
     simpa only [centeredScale_iterate, centeredScale, zero_smul, add_zero] using h'
   have hwithin : Tendsto (fun j : ℕ => (centeredScale a c)^[j] z) atTop (𝓝[S] c) :=
     tendsto_nhdsWithin_iff.mpr ⟨hiter, Eventually.of_forall hmem⟩
-  have hwc := (hw c hc).tendsto.comp hwithin
+  have hwc := hw.tendsto.comp hwithin
   have hwz : Tendsto (fun j : ℕ => w ((centeredScale a c)^[j] z)) atTop (𝓝 (w z)) := by
     simpa only [heq] using (tendsto_const_nhds :
       Tendsto (fun _ : ℕ => w z) atTop (𝓝 (w z)))
@@ -227,7 +227,8 @@ theorem central_restart_law_iff_constant (r : ℕ) (hr : 0 < r)
         _ = (a^2 * ∫ z in E, w (centeredScale a restartBarycenter z) ∂planarArea) * T := by ring
         _ = (∫ z in E, w z ∂planarArea) * M := hcross
         _ = _ := mul_comm _ _
-    exact central_restart_density_constant r hr barycenter_mem w hw hc hmaps he
+    exact central_restart_density_constant r hr barycenter_mem w
+      (hw _ barycenter_mem) hc.ne' hmaps he
   · intro h E hE hsub
     have hSame (G : Set (ℝ × ℝ)) (hG : MeasurableSet G) (hGS : G ⊆ S) :
         (∫ z in G, w (f z) ∂planarArea) = ∫ z in G, w z ∂planarArea :=

@@ -33,16 +33,19 @@ private theorem heldCap_sub (n : ℕ) : heldCap n ⊆ planarCap 1 := by
     (div_le_iff₀ hd).mpr ((one_mul (1 + (n : ℝ))).symm ▸ hn)
   exact ⟨hz.1, hz.2.1, hz.2.2.trans hsmall⟩
 
-theorem held_corner_mass_scaled (w : ℝ × ℝ → ℝ) (hw : ContinuousOn w (planarCap 1)) :
+private theorem corner_mem : (0 : ℝ × ℝ) ∈ planarCap 1 :=
+  ⟨le_rfl, le_rfl, by norm_num⟩
+
+theorem held_corner_mass_scaled (w : ℝ × ℝ → ℝ)
+    (hw : ContinuousWithinAt w (planarCap 1) 0) (hint : IntegrableOn w (planarCap 1) planarArea) :
     Tendsto (fun n : ℕ => ((n : ℝ)+1)^2 *
       ((∫ z in heldCap n, w z ∂planarArea) / (planarArea (planarCap 1)).toReal))
       atTop (𝓝 (w 0)) := by
-  have h0 : (0 : ℝ × ℝ) ∈ planarCap 1 := ⟨le_rfl, le_rfl, by norm_num⟩
   have hsmall : Tendsto (fun n : ℕ => 1 / (1 + (n : ℝ))) atTop (𝓝 0) := by
     simpa only [add_comm (1 : ℝ)] using
       (tendsto_one_div_add_atTop_nhds_zero_nat :
         Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0))
-  have hC := Metric.continuousWithinAt_iff.mp (hw 0 h0)
+  have hC := Metric.continuousWithinAt_iff.mp hw
   rw [Metric.tendsto_nhds]
   intro ε hε
   obtain ⟨δ, hδ, hclose⟩ := hC (ε/2) (by positivity)
@@ -61,7 +64,7 @@ theorem held_corner_mass_scaled (w : ℝ × ℝ → ℝ) (hw : ContinuousOn w (p
     simp only [div_eq_mul_inv, one_mul, inv_pow, add_comm (1 : ℝ) n]
     ring
   have hW : IntegrableOn w C planarArea :=
-    (hw.integrableOn_compact isCompact_planarCap_unit).mono_set hsub
+    hint.mono_set hsub
   have hconstant : IntegrableOn (fun _ : ℝ × ℝ => w 0) C planarArea :=
     integrableOn_const hfinite.ne
   have hbound : ∀ z ∈ C, ‖w z - w 0‖ ≤ ε/2 := by
@@ -164,10 +167,11 @@ private theorem scaled_ratio_tendsto (M : ℕ → ℝ) (l : ℝ) (m : ℕ)
   have h₂ : (((n+m : ℕ) : ℝ)+1)^2 ≠ 0 := by positivity
   exact scaled_mass_cancel h₁ h₂
 
-theorem held_corner_mass_ratio (w : ℝ × ℝ → ℝ) (hw : ContinuousOn w (planarCap 1))
-    (hpos : 0 < w 0) (m : ℕ) :
+theorem held_corner_mass_ratio (w : ℝ × ℝ → ℝ)
+    (hw : ContinuousWithinAt w (planarCap 1) 0) (hint : IntegrableOn w (planarCap 1) planarArea)
+    (hnonzero : w 0 ≠ 0) (m : ℕ) :
     Tendsto (fun n : ℕ => heldMass w (n+m) / heldMass w n) atTop (𝓝 1) :=
-  scaled_ratio_tendsto (heldMass w) (w 0) m hpos.ne' (held_corner_mass_scaled w hw)
+  scaled_ratio_tendsto (heldMass w) (w 0) m hnonzero (held_corner_mass_scaled w hw hint)
 
 private noncomputable def freshMass (w : ℝ × ℝ → ℝ) (E : Set (ℝ × ℝ)) : ℝ :=
   (∫ z in E, w z ∂planarArea) / (planarArea (planarCap 1)).toReal
@@ -180,7 +184,8 @@ private theorem held_mass_tendsto_zero (w : ℝ × ℝ → ℝ)
     (hw : ContinuousOn w (planarCap 1)) : Tendsto (heldMass w) atTop (𝓝 0) := by
   have h : Tendsto (fun n : ℕ => 1 / ((n : ℝ)+1)) atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
-  have h' := (held_corner_mass_scaled w hw).mul (h.pow 2)
+  have h' := (held_corner_mass_scaled w (hw 0 corner_mem)
+    (hw.integrableOn_compact isCompact_planarCap_unit)).mul (h.pow 2)
   simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero] at h'
   refine h'.congr' (Eventually.of_forall fun n => ?_)
   change (((n : ℝ)+1)^2 * heldMass w n) * (1 / ((n : ℝ)+1))^2 = heldMass w n
@@ -196,7 +201,9 @@ theorem continuous_corner_event_witness (w : ℝ × ℝ → ℝ)
   obtain ⟨m, hm⟩ := hsmall.exists
   refine ⟨heldCap m, (isClosed_planarCap _).measurableSet, heldCap_sub m, ?_⟩
   have hbound : 1 - ε/2 < 1 := by linarith
-  filter_upwards [(held_corner_mass_ratio w hw hpos m).eventually_const_lt hbound] with n hn
+  have hratio := held_corner_mass_ratio w (hw 0 corner_mem)
+    (hw.integrableOn_compact isCompact_planarCap_unit) hpos.ne' m
+  filter_upwards [hratio.eventually_const_lt hbound] with n hn
   change 1-ε < freshMass w (cornerCoordinates n '' heldCap m) / heldMass w n - heldMass w m
   rw [image_heldCap n m]
   change 1 - ε/2 < heldMass w (n+m) / heldMass w n at hn
