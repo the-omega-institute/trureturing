@@ -19,3 +19,4 @@ For rational retention 0 < c ≤ 1 and input cap M < 1, the hypotheses give posi
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.frameDephase_normalizedSquare_relativeMinusCap`
+- Dependency: [D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare](Klein64NineMatrixSquare.md)
