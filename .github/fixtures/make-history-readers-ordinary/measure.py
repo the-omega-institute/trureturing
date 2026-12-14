@@ -484,8 +484,8 @@ def prepare(out, row, save):
     assert workspace.is_absolute() and workspace.is_file()
     assert not os.path.lexists('Meta/tools-release.json') and not os.path.lexists('tools')
     provenance['workspace_sha256']=sha(workspace.read_bytes())
-    command = [binary, 'restore-lake-seed', '--report-workspace', workspace, '--repository', Path.cwd(), '--targets-file', targets,
-               '--utility-reader', reader, '--version', selection['tag']]
+    command = [binary, 'restore-lake-seed', '--repository', Path.cwd(), '--targets-file', targets,
+               '--utility-reader', reader, '--report-workspace', workspace, '--version', selection['tag']]
     child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     stats = None
