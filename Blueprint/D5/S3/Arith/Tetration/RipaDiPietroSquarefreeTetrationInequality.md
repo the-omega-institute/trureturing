@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The eventual tetration speed in a composite squarefree radix bounds the minimum of the prime-factor speeds.
+For every composite squarefree radix r > 1 and base a > 1 with r ∤ a, the eventual tetration speed of a is at least the minimum of its prime-factor speeds.
 
 **Definition 1.1 (Exact speed at a positive height).**
 
