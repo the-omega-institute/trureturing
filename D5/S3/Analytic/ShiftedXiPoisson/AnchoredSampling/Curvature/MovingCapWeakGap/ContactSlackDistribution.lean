@@ -27,7 +27,7 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- Two normalized finite measures with common lower and upper measures
 differ on a measurable event by at most the relative mass between the bounds. -/
-private theorem normalized_event_distance_of_measure_brackets
+theorem normalized_event_distance_of_measure_brackets
     (lower first second upper : Measure α)
     [IsFiniteMeasure lower] [IsFiniteMeasure first]
     [IsFiniteMeasure second] [IsFiniteMeasure upper]
