@@ -22,7 +22,7 @@ The domain is $a\geq1$. The graph $D(a,a)$ has two adjacent centers with
 $a$ leaves each. A color-omitting copy preserves its edges and uses at most
 two of the three host colors.
 [Problem 9.1](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1) ·
-[Library note](../Library/GraphInvariants/khamsehsafareh2026doublestars.md)
+[Library note](../Library/EdgeLabeling/khamsehsafareh2026doublestars.md)
 
 ## Motivation
 

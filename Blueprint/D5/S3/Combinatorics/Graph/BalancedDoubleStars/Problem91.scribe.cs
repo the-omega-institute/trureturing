@@ -8,7 +8,7 @@ internal sealed class Problem91Document : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/Problem91.";
     private const string Slug = "khamseh-safareh-balanced-double-star-minimum";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/khamsehsafareh2026doublestars");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/khamsehsafareh2026doublestars");
     private static readonly Formula LeafCounts = F.Id("avoidingLeafCounts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(

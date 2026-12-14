@@ -8,7 +8,7 @@ internal sealed class FourLeafExclusionDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/FourLeafExclusion.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/khamsehsafareh2026doublestars");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/khamsehsafareh2026doublestars");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The balanced double star with four leaves per center in a three-colored complete graph.",

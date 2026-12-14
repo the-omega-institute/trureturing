@@ -8,7 +8,7 @@ internal sealed class SmallLeafCasesDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/SmallLeafCases.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/khamsehsafareh2026doublestars");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/khamsehsafareh2026doublestars");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Spanning color-omitting balanced double stars on four and six vertices.",
