@@ -68,17 +68,20 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
                 + "For fixed m the remainder contributes a vanishing relative error to the lower "
                 + "bound on A(n)/n. The supremum bounds every term above, while any strict lower "
                 + "test value lies below some A(m)/m and hence eventually below A(n)/n. The shift "
-                + "and the two unit corrections preserve the limit for R(a)/a.")),
+                + "and the two unit corrections preserve the limit for R(a)/a.",
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("khamseh-safareh-2026-problem-9-2-limit-existence"),
+                    ResolutionKind.Proved))),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
                 "D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound"))
         ]));
 
     private static DocumentBlock Node(string declaration, string title, string prose,
-        DescribeRole role = DescribeRole.Theorem) =>
+        DescribeRole role = DescribeRole.Theorem, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("balanced-double-star-" + declaration.Replace('_', '-').ToLowerInvariant()), DeclarationHandle.Create(Module + "." + declaration),
             H(title), StatementSource.FromAuthor(Disp(Statement(declaration))), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Statement(string declaration)
     {
