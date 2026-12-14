@@ -23,12 +23,12 @@ universe u
 def density {β : Type*} [Fintype β] (p : β → ℕ) : ℚ :=
   ∑ i, 1 / (p i : ℚ)
 
-private theorem mul_ceilDiv_le_add_pred (n : ℕ) {a : ℕ} (ha : 0 < a) :
+theorem mul_ceilDiv_le_add_pred (n : ℕ) {a : ℕ} (ha : 0 < a) :
     a * (n ⌈/⌉ a) ≤ n + (a - 1) := by
   rw [Nat.ceilDiv_eq_add_pred_div, Nat.add_sub_assoc (by omega : 1 ≤ a), mul_comm]
   exact Nat.div_mul_le_self _ _
 
-private theorem foldPeriod_pos {a x n : ℕ} (hxa : x < a) (hn : 0 < n) :
+theorem foldPeriod_pos {a x n : ℕ} (hxa : x < a) (hn : 0 < n) :
     0 < (n * (a - x)) ⌈/⌉ a := by
   apply Nat.pos_of_ne_zero
   intro hzero
@@ -114,6 +114,22 @@ theorem cover_of_second_period_ge_fifteen {β : Type u} [Fintype β] {a x : ℕ}
     have hgap := mul_le_mul_of_nonneg_left hlt.le (show 0 ≤ τ + 1 / 15 by positivity)
     linarith only [hdensity, hfold, hgap, hτle]
 
+/-- Scaling two rounded folds by their denominators gives an affine upper bound. -/
+theorem mul_two_folds_le (r s : ℕ) {a c : ℕ} (ha : 0 < a) (hc : 0 < c) (n : ℕ) :
+    let q₁ := (n * r) ⌈/⌉ a
+    let q₂ := (q₁ * s) ⌈/⌉ c
+    a * c * q₂ ≤ n * r * s + (a - 1) * s + a * (c - 1) := by
+  intro q₁ q₂
+  have h₁ : a * q₁ ≤ n * r + (a - 1) := mul_ceilDiv_le_add_pred _ ha
+  have h₂ : c * q₂ ≤ q₁ * s + (c - 1) := mul_ceilDiv_le_add_pred _ hc
+  calc
+    a * c * q₂ = a * (c * q₂) := by ring
+    _ ≤ a * (q₁ * s + (c - 1)) := Nat.mul_le_mul_left a h₂
+    _ = a * q₁ * s + a * (c - 1) := by ring
+    _ ≤ (n * r + (a - 1)) * s + a * (c - 1) :=
+      Nat.add_le_add_right (Nat.mul_le_mul_right s h₁) _
+    _ = _ := by ring
+
 /-- Three successive ceiling folds of a tail period are bounded by one ceiling
 of an affine function. The numerator includes only the first two rounding errors,
 each at most its denominator minus one. -/
@@ -125,15 +141,7 @@ theorem ceilDiv_three_folds_le (r s t : ℕ) {a c f : ℕ}
       (n * r * s * t + (a - 1) * s * t + a * (c - 1) * t) ⌈/⌉ (a * c * f) := by
   intro q₁ q₂
   have hac := Nat.mul_pos ha hc
-  have h₁ : a * q₁ ≤ n * r + (a - 1) := mul_ceilDiv_le_add_pred _ ha
-  have h₂ : c * q₂ ≤ q₁ * s + (c - 1) := mul_ceilDiv_le_add_pred _ hc
-  have hscaled : a * c * q₂ ≤ n * r * s + (a - 1) * s + a * (c - 1) := calc
-    a * c * q₂ = a * (c * q₂) := by ring
-    _ ≤ a * (q₁ * s + (c - 1)) := Nat.mul_le_mul_left a h₂
-    _ = a * q₁ * s + a * (c - 1) := by ring
-    _ ≤ (n * r + (a - 1)) * s + a * (c - 1) :=
-      Nat.add_le_add_right (Nat.mul_le_mul_right s h₁) _
-    _ = _ := by ring
+  have hscaled := mul_two_folds_le r s ha hc n
   apply (ceilDiv_le_iff_le_mul hf).2
   apply Nat.le_of_mul_le_mul_left _ hac
   calc

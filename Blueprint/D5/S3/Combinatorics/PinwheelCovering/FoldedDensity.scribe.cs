@@ -60,5 +60,17 @@ internal sealed class FoldedDensityDocument : IScribeDocumentDefinition
                     + "(n r s t + (a − 1) s t + a (c − 1) t)/(a c f). The first two rounding errors "
                     + "are bounded by the corresponding denominator minus one after scaling. The third rounding "
                     + "is retained as a ceiling."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("ceil-rounding-error"), DeclarationHandle.Create(Prefix + "mul_ceilDiv_le_add_pred"),
+                H("Ceiling Rounding Error"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Scaling the ceiling quotient back by its positive denominator adds at most the denominator minus one."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("fold-period-pos"), DeclarationHandle.Create(Prefix + "foldPeriod_pos"),
+                H("Positive Folded Periods"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A positive original period stays positive after a balanced fold with positive remaining capacity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mul-two-folds-le"), DeclarationHandle.Create(Prefix + "mul_two_folds_le"),
+                H("Affine Bound for Two Rounded Folds"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("After multiplying the twice-folded period by the two denominators, its value is bounded by the unrounded product plus the two scaled rounding allowances."))),
                 DescribeRole.Theorem))));
 }

@@ -25,7 +25,7 @@ def IsSchedule {α : Type*} (period : α → ℕ) (assign : ℤ → α) : Prop :
 def Schedulable {α : Type*} (period : α → ℕ) : Prop :=
   ∃ assign : ℤ → α, IsSchedule period assign
 
-private theorem splice {α β : Type*} {p : α → ℕ} {q reduced : β → ℕ}
+theorem splice {α β : Type*} {p : α → ℕ} {q reduced : β → ℕ}
     {calendar : ℤ → Option α} {rank : ℤ → ℤ}
     (hcalendar : ∀ ⦃s t : ℤ⦄ ⦃agent : α⦄, s < t →
       calendar s = some agent → calendar t = some agent → (p agent : ℤ) ≤ t - s)
@@ -84,13 +84,13 @@ private theorem beatty_step {a x : ℕ} (hx : x ≤ a) (ha : 0 < a) (t : ℤ) :
   · apply h.2.trans
     exact (Int.ediv_le_iff_le_mul ha').2 (by omega)
 
-private def roundRobin {n : ℕ} (hn : 0 < n) (t : ℤ) : Fin n :=
+def roundRobin {n : ℕ} (hn : 0 < n) (t : ℤ) : Fin n :=
   ⟨(t % (n : ℤ)).toNat, by
     have hn' : (0 : ℤ) < n := by exact_mod_cast hn
     have hlt := Int.emod_lt_of_pos t hn'
     omega⟩
 
-private theorem roundRobin_gap {n : ℕ} {s t : ℤ} (hn : 0 < n) (hst : s < t)
+theorem roundRobin_gap {n : ℕ} {s t : ℤ} (hn : 0 < n) (hst : s < t)
     (heq : roundRobin hn s = roundRobin hn t) : (n : ℤ) ≤ t - s := by
   have hn' : (0 : ℤ) < n := by exact_mod_cast hn
   have hval := congrArg Fin.val heq

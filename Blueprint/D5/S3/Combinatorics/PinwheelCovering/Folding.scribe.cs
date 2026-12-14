@@ -52,5 +52,17 @@ internal sealed class FoldingDocument : IScribeDocumentDefinition
                     + "at least 139/120, the fourth team contributes at least 23/280. This gives 23p ≤ 280z, "
                     + "so p ≤ floor(280z/23) ≤ 13z. Thus ceil(p/13) ≤ z, and the z agents cycle through all residual slots. "
                     + "The conclusion concerns these fixed first three teams with an arbitrary fourth team."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("round-robin"), DeclarationHandle.Create(Prefix + "roundRobin"),
+                H("Integer Residue Cycling"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The assigned index is the Euclidean remainder of the slot number modulo the positive team size."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("round-robin-gap"), DeclarationHandle.Create(Prefix + "roundRobin_gap"),
+                H("Repeated Residues and Team Size"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Two increasing integer slots with equal residue indices differ by a positive multiple of the team size."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("splice"), DeclarationHandle.Create(Prefix + "splice"),
+                H("Filling a Calendar"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A partial calendar with valid gaps combines with a residual schedule when the residual ranking is strictly increasing and takes each required residual gap back to a valid original gap."))),
                 DescribeRole.Theorem))));
 }
