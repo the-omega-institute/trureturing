@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/Fourier/CauchyEndpointFlag
    mirror-E: none(waiver:symbolic-proof-no-numeric-artifact)
-   anchors: [D5/S3/Analytic/ShiftedJacobi, D5/S3/Analytic/PolynomialL2Derivative]
+   anchors: []
    utility: none
    digest: Shifted Jacobi polynomials give the normalized Cauchy endpoint flag and its signed top-mode overlap. -/
 
