@@ -114,7 +114,8 @@ private lemma heat_projection (Δ r : ℝ) (P : TwoQubits) :
     Matrix.add_apply, Matrix.smul_apply, add_re, mul_re]
   ring
 
-private lemma signed_bias_witness {r s y : ℝ} (hr : 0 ≤ r) (h : |s| + |y| ≤ r) :
+/-- Diagonal system and bath marginals with signed biases in the compatibility range. -/
+lemma signed_bias_witness {r s y : ℝ} (hr : 0 ≤ r) (h : |s| + |y| ≤ r) :
     ∃ P, IsRankTwoProjection P ∧
       partialTraceRight (thermalSpectrumState r P) = biasedQubit s ∧
       partialTraceLeft (thermalSpectrumState r P) = biasedQubit y := by

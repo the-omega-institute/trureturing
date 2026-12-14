@@ -16,6 +16,12 @@ internal sealed class QubitBathHeatOptimalityDocument : IScribeDocumentDefinitio
         "The unitary heat interval and its minimum for a maximally mixed qubit with a qubit bath.",
         H("Heat optimality for a qubit bath"),
         Blocks(
+            Describe.Lean(DescribeId.Create("qubit-bath-diagonal-bias-witness"),
+                DeclarationHandle.Create(Module + "signed_bias_witness"),
+                H("Joint output with two prescribed diagonal marginals"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Bravyi),
+                Blocks(Paragraph(Text("For scalar r ≥ 0 and signed biases s,y with |s|+|y| ≤ r, there is a rank-two orthogonal projection P for which (1−r)I₄/4+rP/2 has diagonal system and bath marginals of signed biases s and y, respectively. The even and odd projection blocks give both biases using the same joint state."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("qubit-bath-unitary-heat-interval"),
                 DeclarationHandle.Create(Module + "unitary_heat_iff"),
                 H("Exact attainable heat interval"),

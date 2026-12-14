@@ -225,7 +225,7 @@ class GitHubAPI:
     def __init__(self, repo):
         self.repo = repo
 
-    def api(self, endpoint, *, payload=None, pages=False, page_cache=None, decode_json=False):
+    def api(self, endpoint, *, payload=None, pages=False, page_cache=None, decode_json=False, headers_out=None):
         command = ["gh", "api", "--allow-escape-sequences"]
         saved = None
         if page_cache is not None:
@@ -270,13 +270,16 @@ class GitHubAPI:
                     raise RuntimeError(f"unexpected HTTP 304 for GitHub {endpoint}")
                 if etag and etag.removeprefix("W/") != saved[0].removeprefix("W/"):
                     page_cache.clear()
-                    return self.api(endpoint, page_cache=page_cache, decode_json=decode_json)
+                    return self.api(endpoint, page_cache=page_cache, decode_json=decode_json, headers_out=headers_out)
                 body = saved[1]
             if not result.returncode or status == "304":
                 if page_cache is not None and status != "304":
                     page_cache.clear()
                     if status == "200" and re.fullmatch(r'(?:W/)?"[!#-~]*"', etag) and len(body) <= RUN_PAGE_CACHE_LIMIT:
                         page_cache[endpoint] = (etag, body)
+                if headers_out is not None:
+                    headers_out.clear()
+                    headers_out.update(headers)
                 if not decode_json:
                     return body
                 if not body.strip() and (payload is None or status == "204"):
@@ -343,8 +346,16 @@ class GitHub(GitHubAPI):
         return [run for page in pages for run in page["workflow_runs"]]
 
     def jobs(self, identifier):
-        pages = self.json(f"actions/runs/{identifier}/attempts/1/jobs?per_page=100", pages=True)
-        return [job for page in pages for job in page["jobs"]]
+        endpoint = f"actions/runs/{identifier}/attempts/1/jobs?per_page=100"
+        jobs = []
+        page = 1
+        while True:
+            target = endpoint if page == 1 else f"{endpoint}&page={page}"
+            headers = {}
+            jobs.extend(self.json(target, headers_out=headers)["jobs"])
+            if 'rel="next"' not in headers.get("link", ""):
+                return jobs
+            page += 1
 
     def title(self, batch, phase):
         return f"Compiler release {self.parent}/{self.attempt}/{batch} {phase}"

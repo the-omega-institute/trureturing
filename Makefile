@@ -211,7 +211,9 @@ ifneq ($(wildcard Meta/scribe-content/mise.toml),)
 $(plan_targets): resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
 $(plan_targets): bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
 endif
-test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_program_workspace) $(resolve_topology_runtime) $(resolve_report_workspace) $(resolve_scribe_content) exec env $(bind_program_workspace) $(source_admission) $(bind_topology) $(bind_report_workspace) $(bind_scribe_content) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
+test gate: resolve_check_materials = test -s Meta/registered-check-materials/mise.toml; check_materials=$$(MISE_CEILING_PATHS="$$PWD/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/registered-check-materials exec -- mise -q which trureturing-ci-check --tool http:trureturing-ci-check);
+test gate: bind_check_materials = TRURETURING_CHECK_MATERIALS="$$check_materials"
+test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_program_workspace) $(resolve_topology_runtime) $(resolve_report_workspace) $(resolve_scribe_content) $(resolve_check_materials) exec env $(bind_check_materials) $(bind_program_workspace) $(source_admission) $(bind_topology) $(bind_report_workspace) $(bind_scribe_content) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
 endif
 .PHONY: selftest
 selftest:
@@ -548,8 +550,8 @@ worktree: export WORKTREE_FRESH_PROFILE := Meta/worktree-allocator/fresh$(WORKTR
 worktree: export WORKTREE_POOL_PROFILE := Meta/worktree-allocator/pool$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_FIRST_PROFILE := Meta/worktree-allocator/first$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_FALLBACK_PROFILE := Meta/worktree-allocator/initialization$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
-worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
 	@case "$$(uname -s)/$$(uname -m)" in \
@@ -564,10 +566,6 @@ worktree:
 	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
 	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
 
-.PHONY: worktree-legacy-allocate
-worktree-legacy-allocate: worktree-legacy-backend-tools
-	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
-
 .PHONY: worktree-resume-manifest
 worktree-resume-manifest:
 	@test ! -e tools && test ! -L tools
@@ -575,8 +573,6 @@ worktree-resume-manifest:
 	@jq -n --rawfile root_manifest lake-manifest.json --rawfile reg_manifest Reg/lake-manifest.json \
 	  --rawfile reg_lakefile Reg/lakefile.toml '$$ARGS.named' | "$$WORKTREE_REG_VERIFIER"
 
-.PHONY: worktree-legacy-backend-tools
-worktree-legacy-backend-tools: | install-tools
 endif
 
 .PHONY: deposit-evidence-table
