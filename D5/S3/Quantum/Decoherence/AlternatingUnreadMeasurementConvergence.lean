@@ -168,15 +168,17 @@ private theorem gram_indicator (B : Matrix ι ι ℝ) (hB : B ∈ doublyStochast
     simp only [Matrix.mulVec, dotProduct, mul_ite, mul_one, mul_zero]
     rw [← sum_filter, filter_mem_eq_of_subset (subset_univ _)]
     split_ifs with hj
-    · exact component_row_sum B hB a j hj
-    · exact sum_eq_zero fun i hi => within_component B hB a i j (by simp [hi, hj])
+    · exact component_row_sum B a j hj (sum_row_of_mem_doublyStochastic hB j)
+        (fun _ _ => nonneg_of_mem_doublyStochastic hB)
+    · exact sum_eq_zero fun i hi => within_component B a i j (nonneg_of_mem_doublyStochastic hB) (by simp [hi, hj])
   rw [← Matrix.mulVec_mulVec, hrow]
   funext i
   simp only [Matrix.mulVec, dotProduct, transpose_apply, mul_ite, mul_one, mul_zero]
   rw [← sum_filter, filter_mem_eq_of_subset (subset_univ _)]
   split_ifs with hi
-  · exact component_col_sum B hB a i hi
-  · exact sum_eq_zero fun j hj => within_component B hB a i j (by simp [hi, hj])
+  · exact component_col_sum B a i hi (sum_col_of_mem_doublyStochastic hB i)
+      (fun _ _ => nonneg_of_mem_doublyStochastic hB)
+  · exact sum_eq_zero fun j hj => within_component B a i j (nonneg_of_mem_doublyStochastic hB) (by simp [hi, hj])
 
 theorem zero_component_sums_of_centered (B : Matrix ι ι ℝ)
     (hB : B ∈ doublyStochastic ℝ ι) (x : EuclideanSpace ℝ ι) (hx : Centered B x)

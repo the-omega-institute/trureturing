@@ -303,24 +303,26 @@ omit [DecidableEq ι] in
 private theorem mem_rows {B : Matrix ι ι ℝ} {a : Sum ι ι} {j : ι} :
     j ∈ rows B a ↔ SameComponent B a (.inr j) := by simp [rows]
 
-theorem within_component (B : Matrix ι ι ℝ) (hB : B ∈ doublyStochastic ℝ ι)
-    (a : Sum ι ι) (i j : ι) (hne : ¬ (i ∈ columns B a ↔ j ∈ rows B a)) : B j i = 0 := by
-  apply le_antisymm _ (nonneg_of_mem_doublyStochastic hB)
+theorem within_component (B : Matrix ι ι ℝ) (a : Sum ι ι) (i j : ι)
+    (hnonneg : 0 ≤ B j i) (hne : ¬ (i ∈ columns B a ↔ j ∈ rows B a)) : B j i = 0 := by
+  apply le_antisymm _ hnonneg
   refine le_of_not_gt fun hij => hne ?_
   have he : SameComponent B (.inl i) (.inr j) := .rel _ _ hij
   exact mem_columns.trans ((component_indicator_eq he).trans mem_rows.symm)
 
-theorem component_row_sum (B : Matrix ι ι ℝ) (hB : B ∈ doublyStochastic ℝ ι)
-    (a : Sum ι ι) (j : ι) (hj : j ∈ rows B a) : ∑ i ∈ columns B a, B j i = 1 := by
-  rw [← sum_row_of_mem_doublyStochastic hB j]
+theorem component_row_sum (B : Matrix ι ι ℝ) (a : Sum ι ι) (j : ι) (hj : j ∈ rows B a)
+    (hnormal : ∑ i, B j i = 1) (hnonneg : ∀ i ∉ columns B a, 0 ≤ B j i) :
+    ∑ i ∈ columns B a, B j i = 1 := by
+  rw [← hnormal]
   refine sum_subset (subset_univ _) fun i _ hi => ?_
-  exact within_component B hB a i j (by simp [hi, hj])
+  exact within_component B a i j (hnonneg i hi) (by simp [hi, hj])
 
-theorem component_col_sum (B : Matrix ι ι ℝ) (hB : B ∈ doublyStochastic ℝ ι)
-    (a : Sum ι ι) (i : ι) (hi : i ∈ columns B a) : ∑ j ∈ rows B a, B j i = 1 := by
-  rw [← sum_col_of_mem_doublyStochastic hB i]
+theorem component_col_sum (B : Matrix ι ι ℝ) (a : Sum ι ι) (i : ι) (hi : i ∈ columns B a)
+    (hnormal : ∑ j, B j i = 1) (hnonneg : ∀ j ∉ rows B a, 0 ≤ B j i) :
+    ∑ j ∈ rows B a, B j i = 1 := by
+  rw [← hnormal]
   refine sum_subset (subset_univ _) fun j _ hj => ?_
-  exact within_component B hB a i j (by simp [hi, hj])
+  exact within_component B a i j (hnonneg j hj) (by simp [hi, hj])
 
 /-- Each bipartite component contains the same number of first- and second-basis labels. -/
 theorem component_balance (U : Matrix ι ι ℂ) (hU : U ∈ unitaryGroup ι ℂ) (a : Sum ι ι) :
@@ -331,10 +333,14 @@ theorem component_balance (U : Matrix ι ι ℂ) (hU : U ∈ unitaryGroup ι ℂ
   suffices h : ((columns B a).card : ℝ) = (rows B a).card by exact_mod_cast h
   calc
     _ = ∑ i ∈ columns B a, ∑ j ∈ rows B a, B j i := by
-      rw [sum_congr rfl (component_col_sum B hB a), sum_const, nsmul_eq_mul, mul_one]
+      have hcol i (hi : i ∈ columns B a) := component_col_sum B a i hi
+        (sum_col_of_mem_doublyStochastic hB i) (fun _ _ => nonneg_of_mem_doublyStochastic hB)
+      rw [sum_congr rfl hcol, sum_const, nsmul_eq_mul, mul_one]
     _ = ∑ j ∈ rows B a, ∑ i ∈ columns B a, B j i := sum_comm
     _ = _ := by
-      rw [sum_congr rfl (component_row_sum B hB a), sum_const, nsmul_eq_mul, mul_one]
+      have hrow j (hj : j ∈ rows B a) := component_row_sum B a j hj
+        (sum_row_of_mem_doublyStochastic hB j) (fun _ _ => nonneg_of_mem_doublyStochastic hB)
+      rw [sum_congr rfl hrow, sum_const, nsmul_eq_mul, mul_one]
 
 /-- Uniform averaging on the first-basis side of each component. -/
 def componentAverage (B : Matrix ι ι ℝ) (x : ι → ℂ) (i : ι) : ℂ :=
