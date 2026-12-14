@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2612.02508
 url: https://arxiv.org/html/2612.02508v2#S1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.TargetForces.ordinary
+  - D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey
   - D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus.six_edge_target_census_iff
 ---
 
