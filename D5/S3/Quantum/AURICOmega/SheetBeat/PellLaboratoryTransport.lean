@@ -12,6 +12,8 @@ import D5.S3.Quantum.AURICOmega.SheetBeat.PellRelativeMinusCap
 import Mathlib.Data.List.Induction
 import Mathlib.Data.List.Infix
 
+/-! Native gate products carry a laboratory Bell reader into its comoving coordinates. -/
+
 set_option autoImplicit false
 set_option warningAsError true
 

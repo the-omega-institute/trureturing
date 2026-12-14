@@ -9,7 +9,8 @@
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryTransport
 import D5.S3.Quantum.AURICOmega.SheetBeat.PellPrefixCap
-import Mathlib.Data.List.Basic
+
+/-! The normalized Pell fold bounds the finite laboratory Bell score at retention 9 / 10. -/
 
 set_option autoImplicit false
 set_option warningAsError true
@@ -558,7 +559,7 @@ open BlockAlgebra BlockPropagation TerminalRow
 noncomputable section
 
 private abbrev c : ℚ := 9 / 10
-private def seed : Coefficients := ⟨1/4, 1/5, 3/20, 3/20, 1/4⟩
+private def seed : Coefficients := ⟨1 / 4, 1 / 5, 3 / 20, 3 / 20, 1 / 4⟩
 
 private theorem chartPositive {p : Coefficients} (hw : 0 < p.w) (hz : 0 ≤ p.z)
     (hp : HasCap (137 / 10000) p.chart) : 0 < p.x ∧ 0 < p.a ∧ 0 < p.b := by
@@ -567,7 +568,7 @@ private theorem chartPositive {p : Coefficients} (hw : 0 < p.w) (hz : 0 ≤ p.z)
   have hab := positiveSideCoefficients (by norm_num) hP hp
   exact ⟨by linarith [hx], hab.1, hab.2⟩
 
-private theorem coefficientCaps {p : Coefficients} (hw : p.w = 1/4)
+private theorem coefficientCaps {p : Coefficients} (hw : p.w = 1 / 4)
     (hx : 0 ≤ p.x) (ha : 0 ≤ p.a) (hb : 0 ≤ p.b) (hz : 0 ≤ p.z)
     (hp : HasBlockPSD p) :
     4 * p.x ≤ 1 ∧ 4 * p.a ≤ 1 ∧ 4 * p.b ≤ 1 ∧ 4 * p.z ≤ 1 := by
@@ -587,7 +588,7 @@ private theorem coefficientCaps {p : Coefficients} (hw : p.w = 1/4)
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     linarith only [hw, hxP, hSP, hab.1, hab.2, abs_nonneg (p.a - p.b), hBand]
 
-/-- Every finite chronological comoving Pell history at retention 9/10
+/-- Every finite chronological comoving Pell history at retention 9 / 10
 obeys the bound against every unit-weight signed cross. -/
 private theorem native_cross_bound_coefficients (rows : List (Fin 3)) (r s : Fin 3)
     (k : Fin 3 → Fin 3 → ℚ)
@@ -629,7 +630,7 @@ private theorem native_cross_bound_coefficients (rows : List (Fin 3)) (r s : Fin
       (p.step c row).b (p.step c row).z hk hzero hxF.le haF.le hbF.le hzF hcX hcA hcB hcZ).trans ?_
     exact max_le (by linarith only [hread]) (by norm_num)
 
-/-- Every finite chronological Pell word at retention 9/10 bounds the trace
+/-- Every finite chronological Pell word at retention 9 / 10 bounds the trace
 against a cross with unit-bounded weights. The input is the fixed trace-one
 outer product of (2, 1, 1, −2) divided by ten. -/
 theorem native_cross_bound (rows : List (Fin 3)) (r s : Fin 3) (k : Fin 3 → Fin 3 → ℚ)
@@ -668,7 +669,7 @@ private theorem bell_signedCross : BellTrace.labBell = signedCross 2 2 laborator
 the fixed-seed Pell trace bound applies. -/
 theorem terminalGateProduct_bound (rows : List (Fin 3)) (gs : List (Fin 64)) :
     let Gamma := gateProduct gs
-    let Y := rows.foldl (fun Y row => normalizedSquare (frameDephase (9/10) row Y))
+    let Y := rows.foldl (fun Y row => normalizedSquare (frameDephase (9 / 10) row Y))
       (fun i j : Fin 4 => (![(2 : ℚ), 1, 1, -2] i) * (![(2 : ℚ), 1, 1, -2] j) / 10)
     |Matrix.trace (Y * (Gammaᵀ * BellTrace.labBell * Gamma))| ≤ 14121 / 5000 := by
   dsimp only
@@ -709,7 +710,7 @@ private theorem sameBell : laboratoryBell = BellTrace.labBell := by
   abel
 
 /-- The fixed four-setting laboratory Bell score is bounded for every finite
-native gate list at shared rational retention 9/10, including the empty list. -/
+native gate list at shared rational retention 9 / 10, including the empty list. -/
 theorem laboratory_bound (gs : List (Fin 64)) :
     |(laboratoryFold (9 / 10) gs laboratorySeed * laboratoryBell).trace| ≤ 14121 / 5000 := by
   rw [PellLaboratoryTransport.terminal_trace, sameBell]
