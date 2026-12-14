@@ -736,41 +736,6 @@ theorem step_lift_re (a b : Space) (h : ℝ) :
   simp [pure]
   ring
 
-/-- The first coefficient vanishes exactly for commuting axes and positive full turns. -/
-theorem first_coefficient_eq_zero_iff (a b : Space) :
-    ‖generator a b‖ * |Real.sinc (‖a + b‖ / 2)| / 2 = 0 ↔
-      generator a b = 0 ∨ ∃ m : ℕ, 0 < m ∧ ‖a + b‖ = 2 * Real.pi * m := by
-  simp only [div_eq_zero_iff, or_iff_left (by norm_num : (2 : ℝ) ≠ 0),
-    _root_.mul_eq_zero, norm_eq_zero, abs_eq_zero]
-  apply or_congr_right
-  let r := ‖a + b‖ / 2
-  have hr : 0 ≤ r := by positivity
-  change Real.sinc r = 0 ↔ _
-  constructor
-  · intro hz
-    have hr' : r ≠ 0 := by
-      intro h0
-      rw [h0, Real.sinc_zero] at hz
-      exact one_ne_zero hz
-    rw [Real.sinc_of_ne_zero hr', div_eq_zero_iff, or_iff_left hr', Real.sin_eq_zero_iff] at hz
-    obtain ⟨k, hk⟩ := hz
-    have hkpos : (0 : ℝ) < k := by
-      by_contra! hle
-      have := mul_nonpos_of_nonpos_of_nonneg hle Real.pi_pos.le
-      linarith [lt_of_le_of_ne hr (Ne.symm hr')]
-    have hkpos' : 0 < k := by exact_mod_cast hkpos
-    refine ⟨k.toNat, by omega, ?_⟩
-    have hcast : (k.toNat : ℝ) = (k : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hkpos'.le
-    rw [hcast]
-    dsimp [r] at hk
-    linarith [show (2 : ℝ) * Real.pi * k = 2 * (k * Real.pi) by ring]
-  · rintro ⟨m, hm, he⟩
-    have hre : r = (m : ℝ) * Real.pi := by
-      dsimp [r]
-      rw [he]
-      ring
-    rw [hre, Real.sinc_of_ne_zero (by positivity), Real.sin_nat_mul_pi, zero_div]
-
 end
 
 end D5.S3.Geometry.Rotations.QuaternionOperatorNorm

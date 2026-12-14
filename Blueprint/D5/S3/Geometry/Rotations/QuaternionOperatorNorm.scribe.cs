@@ -60,9 +60,11 @@ internal sealed class QuaternionOperatorNormDocument : IScribeDocumentDefinition
                 + "length times the absolute sinc of half the summed axis length. The symmetric "
                 + "step and the exact summed-axis step agree through second order. The bound "
                 + "on differences of powers makes their contribution vanish at the first-order scale."),
-            Result("zero-coefficient", "first_coefficient_eq_zero_iff", "Zeros of the first coefficient",
-                "The coefficient vanishes exactly when the cross product is zero or the summed "
-                + "axis length is a positive integral multiple of two pi."),
+            Paragraph(Text("It follows that the first-order coefficient vanishes exactly when "
+                + "the cross product is zero or the summed-axis length is a positive integral "
+                + "multiple of two pi. At zero, sinc equals one. At a positive argument, "
+                + "sinc is sine divided by that argument, so its zeros there are the positive "
+                + "integral multiples of pi. The argument is half the summed-axis length.")),
             Result("full-turn-error", "norm_trotter_error_full_turn", "Exact full-turn error",
                 "At a full turn, take arccos of the real part of the unit step lift. Multiply this "
                 + "half-angle by the step count and take twice the absolute sine to obtain the "

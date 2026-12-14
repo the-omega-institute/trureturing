@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/Rotations/TwoAxisTrotterResonance.scalar_fourth_
 
 *Commentary.*
 
-For two nonzero axis vectors, subtract the cosine of the summed-axis half-angle from the real part of the step lift. The leading term is the fourth power of the positive step size times the squared cross-product length divided by 96. The cosine expansions give this term using the Euclidean dot and cross products.
+For two nonzero axis vectors, subtract the cosine of the summed-axis half-angle from the real part of the step lift. As the positive step size h tends to zero, the defect is C h⁴ plus a remainder of order o(h⁴), where C is the squared cross-product length divided by 96. This coefficient is zero for parallel axes. The cosine expansions give C using the Euclidean dot and cross products.
 
 **Theorem 1.2 (Sharp full-turn limit).**
 

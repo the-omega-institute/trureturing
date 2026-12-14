@@ -130,21 +130,9 @@ Lean statement: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.tendsto_trotter
 
 For any two real rotation vectors, multiply the operator norm of the ordered product error by the number of steps. The limit is half the cross-product length times the absolute sinc of half the summed axis length. The symmetric step and the exact summed-axis step agree through second order. The bound on differences of powers makes their contribution vanish at the first-order scale.
 
-**Theorem 1.10 (Zeros of the first coefficient).**
+It follows that the first-order coefficient vanishes exactly when the cross product is zero or the summed-axis length is a positive integral multiple of two pi. At zero, sinc equals one. At a positive argument, sinc is sine divided by that argument, so its zeros there are the positive integral multiples of pi. The argument is half the summed-axis length.
 
-Lean statement: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.first_coefficient_eq_zero_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.first_coefficient_eq_zero_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* The Omega Institute (2026). *Quantum Geometry*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/b856b3028cecb370a4674bdeb23a6f0832712a67/books/quantum-geometry/en/ch09-axes-and-state-addressing.md>.
-
-*Commentary.*
-
-The coefficient vanishes exactly when the cross product is zero or the summed axis length is a positive integral multiple of two pi.
-
-**Theorem 1.11 (Exact full-turn error).**
+**Theorem 1.10 (Exact full-turn error).**
 
 Lean statement: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.norm_trotter_error_full_turn`
 
@@ -158,7 +146,7 @@ Lean statement: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.norm_trotter_er
 
 At a full turn, take arccos of the real part of the unit step lift. Multiply this half-angle by the step count and take twice the absolute sine to obtain the operator norm error.
 
-**Theorem 1.12 (The scalar part of the step lift).**
+**Theorem 1.11 (The scalar part of the step lift).**
 
 Lean statement: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.step_lift_re`
 
@@ -176,7 +164,6 @@ The scalar part is the product of the two half-angle cosines minus the axis dot 
 
 - Truth anchor: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.exp_generator`
 - Truth anchor: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.exp_generator_full_turn`
-- Truth anchor: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.first_coefficient_eq_zero_iff`
 - Truth anchor: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.norm_rotation_sub`
 - Truth anchor: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.norm_trotter_error`
 - Truth anchor: `D5/S3/Geometry/Rotations/QuaternionOperatorNorm.norm_trotter_error_full_turn`

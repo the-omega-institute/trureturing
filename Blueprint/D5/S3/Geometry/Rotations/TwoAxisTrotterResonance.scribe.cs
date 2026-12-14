@@ -18,9 +18,10 @@ internal sealed class TwoAxisTrotterResonanceDocument : IScribeDocumentDefinitio
         Blocks(
             Result("scalar-defect", "scalar_fourth_order", "Fourth-order scalar defect",
                 "For two nonzero axis vectors, subtract the cosine of the summed-axis half-angle "
-                + "from the real part of the step lift. The leading term is the fourth power "
-                + "of the positive step size times the squared cross-product length divided by 96. "
-                + "The cosine expansions give this term using the Euclidean dot and cross products."),
+                + "from the real part of the step lift. As the positive step size h tends to zero, "
+                + "the defect is C h⁴ plus a remainder of order o(h⁴), where C is the squared "
+                + "cross-product length divided by 96. This coefficient is zero for parallel axes. "
+                + "The cosine expansions give C using the Euclidean dot and cross products."),
             Result("second-limit", "tendsto_resonant_trotter_error", "Sharp full-turn limit",
                 "Suppose the cross product is nonzero and the summed-axis length r is a positive "
                 + "integral multiple of two pi. Multiply the Euclidean operator norm of the error "
