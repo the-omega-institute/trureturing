@@ -16,8 +16,7 @@ triage: anchor
 # On the (t−1)-chromatic Ramsey number of double stars
 
 Amir Khamseh and Mohammad Hassan Safareh, arXiv:2612.18292v1 [math.CO],
-11 December 2026. [DOI](https://doi.org/10.48550/arXiv.2612.18292) ·
-[Version 1](https://arxiv.org/html/2612.18292v1)
+11 December 2026. [Version 1](https://arxiv.org/html/2612.18292v1)
 
 The graph $D(a,b)$ has an edge joining its two centers, with $a$ pendant
 edges at one center and $b$ at the other. A copy preserves the edges of
@@ -26,6 +25,8 @@ A copy uses at most two of the three host colors exactly when it misses
 some color. [Definition and notation](https://arxiv.org/html/2612.18292v1#S1)
 
 ## Verified locator
+
+[DOI](https://doi.org/10.48550/arXiv.2612.18292)
 
 - Section 1, Definition 1.1, gives the color-omission Ramsey number. [Definition 1.1](https://arxiv.org/html/2612.18292v1#S1.Thmtheorem1)
 - Section 1, Theorem 1.3, gives strict excess for $a\in\{10,15\}$ and all $a\geq28$. [Theorem 1.3](https://arxiv.org/html/2612.18292v1#S1.Thmtheorem3)
