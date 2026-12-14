@@ -213,4 +213,236 @@ private theorem map_isPoint (h : ThreePoints I) (hK : 0 < K)
     · rintro ⟨y, hn, he⟩
       exact ⟨a y, fun e => hn (a.injective e), (map_sameClosedNeighborhood a x y).mpr he⟩
 
+/-- An automorphism of the two-sorted incidence relation. -/
+@[ext]
+structure IncidencePerm (I : P → B → Prop) where
+  point : Equiv.Perm P
+  block : Equiv.Perm B
+  preserves : ∀ p b, I (point p) (block b) ↔ I p b
+
+/-- Incidence automorphism and one coordinate permutation at each source point. -/
+@[ext]
+structure AutomorphismData (I : P → B → Prop) (K : ℕ) where
+  incidence : IncidencePerm I
+  coordinate : P → Equiv.Perm (Fin K)
+
+namespace AutomorphismData
+
+/-- Lift a design automorphism with identity coordinate permutations. -/
+def ofIncidence (s : IncidencePerm I) : AutomorphismData I K :=
+  ⟨s, fun _ => Equiv.refl _⟩
+
+/-- Compose the two actions, applying `second` first. -/
+def comp (first second : AutomorphismData I K) : AutomorphismData I K where
+  incidence :=
+    ⟨second.incidence.point.trans first.incidence.point,
+      second.incidence.block.trans first.incidence.block,
+      fun p b => (first.incidence.preserves _ _).trans (second.incidence.preserves p b)⟩
+  coordinate p := (second.coordinate p).trans (first.coordinate (second.incidence.point p))
+
+private def pointPerm (d : AutomorphismData I K) : Equiv.Perm (P × Fin K) :=
+  (Equiv.sigmaEquivProd P (Fin K)).symm.trans
+    ((Equiv.sigmaCongr d.incidence.point d.coordinate).trans (Equiv.sigmaEquivProd P (Fin K)))
+
+private def flagPerm (s : IncidencePerm I) : Equiv.Perm (Flag I) :=
+  (s.point.prodCongr s.block).subtypeEquiv preservesPair
+where
+  preservesPair (x : P × B) :
+      I x.1 x.2 ↔ I ((s.point.prodCongr s.block) x).1 ((s.point.prodCongr s.block) x).2 :=
+    (s.preserves x.1 x.2).symm
+
+/-- Act on both vertex sorts with the given incidence and coordinate permutations. -/
+def lift (d : AutomorphismData I K) : graph I K ≃g graph I K where
+  toEquiv := d.pointPerm.sumCongr (flagPerm d.incidence)
+  map_rel_iff' := by
+    rintro (x | f) (y | g)
+    · change (d.incidence.point x.1 = d.incidence.point y.1 ∧
+          d.pointPerm x ≠ d.pointPerm y) ↔ x.1 = y.1 ∧ x ≠ y
+      exact and_congr d.incidence.point.injective.eq_iff
+        (not_congr d.pointPerm.injective.eq_iff)
+    · exact d.incidence.point.injective.eq_iff
+    · exact d.incidence.point.injective.eq_iff
+    · change (d.incidence.block f.val.2 = d.incidence.block g.val.2 ∧
+          flagPerm d.incidence f ≠ flagPerm d.incidence g) ↔ f.val.2 = g.val.2 ∧ f ≠ g
+      exact and_congr d.incidence.block.injective.eq_iff
+        (not_congr (flagPerm d.incidence).injective.eq_iff)
+
+/-- The coordinate at `p` in a composite is the second map at `p`, followed by
+the first map at the image of `p` under the second point permutation. -/
+theorem lift_comp (first second : AutomorphismData I K) :
+    lift (comp first second) = (lift first).comp (lift second) := by
+  apply RelIso.ext
+  rintro (x | f)
+  · rfl
+  · rfl
+
+end AutomorphismData
+
+private def pointRestriction (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) (x : P × Fin K) : P × Fin K :=
+  match ha : a (.inl x) with
+  | .inl y => y
+  | .inr f => False.elim (show IsPoint (.inr f : Vertex I K) from
+      ha ▸ (map_isPoint h hK a (.inl x)).mpr trivial)
+
+private theorem pointRestriction_apply (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) (x : P × Fin K) :
+    a (.inl x) = .inl (pointRestriction h hK a x) := by
+  unfold pointRestriction
+  split
+  · assumption
+  · rename_i f hf
+    have hp := (map_isPoint h hK a (.inl x)).mpr trivial
+    rw [hf] at hp
+    exact hp.elim
+
+private def flagRestriction (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) (f : Flag I) : Flag I :=
+  match ha : a (.inr f) with
+  | .inl _ => False.elim ((map_isPoint h hK a (.inr f)).mp (ha ▸ trivial))
+  | .inr g => g
+
+private theorem flagRestriction_apply (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) (f : Flag I) :
+    a (.inr f) = .inr (flagRestriction h hK a f) := by
+  unfold flagRestriction
+  split
+  · rename_i x hx
+    exact ((map_isPoint h hK a (.inr f)).mp (hx ▸ trivial)).elim
+  · assumption
+
+private def pointRestrictionPerm (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) : Equiv.Perm (P × Fin K) where
+  toFun := pointRestriction h hK a
+  invFun := pointRestriction h hK a.symm
+  left_inv x := Sum.inl.inj (by
+    rw [← pointRestriction_apply, ← pointRestriction_apply, RelIso.symm_apply_apply])
+  right_inv x := Sum.inl.inj (by
+    rw [← pointRestriction_apply, ← pointRestriction_apply, RelIso.apply_symm_apply])
+
+private def flagRestrictionPerm (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) : Equiv.Perm (Flag I) where
+  toFun := flagRestriction h hK a
+  invFun := flagRestriction h hK a.symm
+  left_inv f := Sum.inr.inj (by
+    rw [← flagRestriction_apply, ← flagRestriction_apply, RelIso.symm_apply_apply])
+  right_inv f := Sum.inr.inj (by
+    rw [← flagRestriction_apply, ← flagRestriction_apply, RelIso.apply_symm_apply])
+
+private theorem pointRestriction_fiber (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) (x y : P × Fin K) :
+    (pointRestrictionPerm h hK a x).1 = (pointRestrictionPerm h hK a y).1 ↔ x.1 = y.1 := by
+  change (pointRestriction h hK a x).1 = (pointRestriction h hK a y).1 ↔ _
+  rw [← sameClosedNeighborhood_points, ← pointRestriction_apply, ← pointRestriction_apply,
+    map_sameClosedNeighborhood, sameClosedNeighborhood_points]
+
+private theorem flagRestriction_block (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) (f g : Flag I) :
+    (flagRestrictionPerm h hK a f).val.2 = (flagRestrictionPerm h hK a g).val.2 ↔
+      f.val.2 = g.val.2 := by
+  have mapClosed : ClosedAdj (a (.inr f)) (a (.inr g)) ↔ ClosedAdj (.inr f) (.inr g) :=
+    or_congr a.injective.eq_iff a.map_rel_iff
+  rw [flagRestriction_apply h hK a f, flagRestriction_apply h hK a g,
+    closedAdj_flags, closedAdj_flags] at mapClosed
+  exact mapClosed
+
+/-- Descend a permutation to the labels of the fibers of a surjection. -/
+private noncomputable def descend {X Y : Type*} (e : Equiv.Perm X) (label : X → Y)
+    (rep : Y → X) (hrep : ∀ y, label (rep y) = y)
+    (h : ∀ x y, label (e x) = label (e y) ↔ label x = label y) : Equiv.Perm Y :=
+  Equiv.ofBijective (fun y => label (e (rep y))) ⟨by
+    intro y z he
+    simpa only [hrep] using (h _ _).mp he, by
+    intro y
+    refine ⟨label (e.symm (rep y)), ?_⟩
+    rw [← hrep y, ← e.apply_symm_apply (rep y)]
+    apply (h _ _).mpr
+    simp only [hrep, Equiv.apply_symm_apply]⟩
+
+private theorem descend_apply_label {X Y : Type*} (e : Equiv.Perm X) (label : X → Y)
+    (rep : Y → X) (hrep : ∀ y, label (rep y) = y)
+    (h : ∀ x y, label (e x) = label (e y) ↔ label x = label y) (x : X) :
+    descend e label rep hrep h (label x) = label (e x) :=
+  (h _ _).mpr (hrep (label x))
+
+private noncomputable def fiberPerm {A X : Type*} (e : Equiv.Perm (A × X)) (s : Equiv.Perm A)
+    (hs : ∀ x, s x.1 = (e x).1) (p : A) : Equiv.Perm X :=
+  Equiv.ofBijective (fun i => (e (p, i)).2) ⟨by
+    intro i j hij
+    exact congrArg Prod.snd
+      (e.injective (Prod.ext ((hs (p, i)).symm.trans (hs (p, j))) hij)), by
+    intro j
+    obtain ⟨⟨q, i⟩, he⟩ := e.surjective (s p, j)
+    have hqp : q = p := s.injective ((hs (q, i)).trans (congrArg Prod.fst he))
+    subst q
+    exact ⟨i, congrArg Prod.snd he⟩⟩
+
+private noncomputable def recover (h : ThreePoints I) (hK : 0 < K)
+    (a : graph I K ≃g graph I K) : {d : AutomorphismData I K // d.lift = a} := by
+  let i : Fin K := ⟨0, hK⟩
+  let pointRep (p : P) : P × Fin K := (p, i)
+  have blockNonempty (b : B) : ∃ p, I p b := by
+    obtain ⟨p, _, _, hp, _⟩ := h b
+    exact ⟨p, hp⟩
+  let blockRep (b : B) : Flag I := ⟨((blockNonempty b).choose, b), (blockNonempty b).choose_spec⟩
+  let eP := pointRestrictionPerm h hK a
+  let eB := flagRestrictionPerm h hK a
+  let s := descend eP Prod.fst pointRep (fun _ => rfl) (pointRestriction_fiber h hK a)
+  let t := descend eB (fun f => f.val.2) blockRep (fun _ => rfl) (flagRestriction_block h hK a)
+  have hs (x : P × Fin K) : s x.1 = (eP x).1 :=
+    descend_apply_label eP Prod.fst pointRep (fun _ => rfl) _ x
+  have ht (f : Flag I) : t f.val.2 = (eB f).val.2 :=
+    descend_apply_label eB (fun f => f.val.2) blockRep (fun _ => rfl) _ f
+  have hp (f : Flag I) : s f.val.1 = (eB f).val.1 := by
+    rw [hs (f.val.1, i)]
+    have hadj := a.map_adj_iff.mpr (show (graph I K).Adj (.inl (f.val.1, i)) (.inr f) from rfl)
+    rwa [pointRestriction_apply h hK a, flagRestriction_apply h hK a] at hadj
+  have preserves (p : P) (b : B) : I (s p) (t b) ↔ I p b := by
+    constructor
+    · intro hpt
+      obtain ⟨f, hf⟩ := eB.surjective ⟨(s p, t b), hpt⟩
+      have hfp : (eB f).val.1 = s p := congrArg (fun g : Flag I => g.val.1) hf
+      have hfb : (eB f).val.2 = t b := by rw [hf]
+      have ep : f.val.1 = p := s.injective ((hp f).trans hfp)
+      have eb : f.val.2 = b := t.injective ((ht f).trans hfb)
+      simpa only [ep, eb] using f.property
+    · intro hpb
+      let f : Flag I := ⟨(p, b), hpb⟩
+      rw [hp f, ht f]
+      exact (eB f).property
+  refine ⟨⟨⟨s, t, preserves⟩, fiberPerm eP s hs⟩, ?_⟩
+  apply RelIso.ext
+  rintro (x | f)
+  · rw [pointRestriction_apply h hK a x]
+    exact congrArg Sum.inl (Prod.ext (hs x) rfl)
+  · rw [flagRestriction_apply h hK a f]
+    exact congrArg Sum.inr (Subtype.ext (Prod.ext (hp f) (ht f)))
+
+private theorem lift_injective (h : ThreePoints I) (hK : 0 < K) :
+    Function.Injective (AutomorphismData.lift (I := I) (K := K)) := by
+  intro d e he
+  have points (p : P) (i : Fin K) :
+      (d.incidence.point p, d.coordinate p i) = (e.incidence.point p, e.coordinate p i) :=
+    Sum.inl.inj (congrArg (fun a : graph I K ≃g graph I K => a (.inl (p, i))) he)
+  have pointEq : d.incidence.point = e.incidence.point :=
+    Equiv.ext fun p => congrArg Prod.fst (points p ⟨0, hK⟩)
+  have blockEq : d.incidence.block = e.incidence.block := by
+    apply Equiv.ext
+    intro b
+    obtain ⟨p, _, _, hp, _⟩ := h b
+    let f : Flag I := ⟨(p, b), hp⟩
+    exact congrArg (fun g : Flag I => g.val.2)
+      (Sum.inr.inj (congrArg (fun a : graph I K ≃g graph I K => a (.inr f)) he))
+  apply AutomorphismData.ext
+  · exact IncidencePerm.ext pointEq blockEq
+  · funext p
+    exact Equiv.ext fun i => congrArg Prod.snd (points p i)
+
+/-- Every automorphism has exactly one incidence automorphism and family of
+coordinate permutations that induce it. -/
+theorem classification (h : ThreePoints I) (hK : 0 < K) (a : graph I K ≃g graph I K) :
+    ∃! d : AutomorphismData I K, d.lift = a := by
+  obtain ⟨d, hd⟩ := recover h hK a
+  exact ⟨d, hd, fun _ he => lift_injective h hK (he.trans hd.symm)⟩
+
 end D5.S3.Geometry.FiniteGeometry.FrasserFlagAutomorphisms
