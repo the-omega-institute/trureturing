@@ -17,8 +17,6 @@ open scoped Matrix
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxRecDepth 8192
--- The exact rational witness checks finite matrix products.
-set_option maxHeartbeats 4000000
 
 noncomputable section
 
