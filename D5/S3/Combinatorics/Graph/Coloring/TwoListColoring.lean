@@ -368,30 +368,25 @@ def SantraTriangleClass (G : SimpleGraph V) : Prop :=
     ¬ ((⊤ : SimpleGraph (Fin 4)) \ SimpleGraph.edge 0 1).IsIndContained G ∧
     ¬ fiveTriangleChain.IsIndContained G
 
-open Classical in
-/-- Santra's two-list triangle question reduces to ordinary two-colorings of the equal-list
-layers and list-colorability of the selected triangle families with strict surplus. -/
-theorem santra_triangle_question_iff [Fintype V] :
-    (∀ (G : SimpleGraph V) (lists : V → Finset C), SantraTriangleClass G →
-      (∀ v, (lists v).card = 2) → ListColorable (G.cliqueFinset 3) lists) ↔
-    (∀ (G : SimpleGraph V) (lists : V → Finset C), SantraTriangleClass G →
-      (∀ v, (lists v).card = 2) →
-      (∀ P, ∃ b : V → Bool, Nonmonochromatic (listLayer (G.cliqueFinset 3) lists P) b) ∧
-        ∀ F ⊆ G.cliqueFinset 3, StrictSurplus F → ListColorable F lists) := by
-  classical
+/-- A fixed two-list assignment is colorable if and only if each equal-list layer is
+two-colorable and each strict-surplus subfamily is colorable from those same lists. -/
+theorem listColorable_iff_layers_and_strictSurplus [DecidableEq V]
+    (edges : Finset (Finset V)) (lists : V → Finset C) (hlists : ∀ v, (lists v).card = 2) :
+    ListColorable edges lists ↔
+      (∀ P, ∃ b : V → Bool, Nonmonochromatic (listLayer edges lists P) b) ∧
+        ∀ F ⊆ edges, StrictSurplus F → ListColorable F lists := by
   constructor
-  · intro h G lists hG hL
-    have hc := h G lists hG hL
-    refine ⟨?_, ?_⟩
-    · exact layers_of_listColorable _ lists hL hc
-    · intro F hF _
-      obtain ⟨color, hmem, hgood⟩ := hc
-      exact ⟨color, hmem, fun e he => hgood e (hF he)⟩
-  · intro h G lists hG hL
-    obtain ⟨hlayers, hsurplus⟩ := h G lists hG hL
-    exact listColorable_of_no_surplus_obstruction (G.cliqueFinset 3) lists hL hlayers hsurplus
+  · intro hc
+    refine ⟨layers_of_listColorable edges lists hlists hc, ?_⟩
+    intro F hF _
+    obtain ⟨color, hmem, hgood⟩ := hc
+    exact ⟨color, hmem, fun e he => hgood e (hF he)⟩
+  · rintro ⟨hlayers, hsurplus⟩
+    exact listColorable_of_no_surplus_obstruction edges lists hlists hlayers hsurplus
 
-private theorem unique_middle [Finite V] {G : SimpleGraph V} (hG : SantraTriangleClass G)
+private theorem unique_middle [Finite V] {G : SimpleGraph V}
+    (hclique : G.cliqueNum ≤ 3) (hsquare : ¬ (SimpleGraph.cycleGraph 4).IsIndContained G)
+    (hdiamond : ¬ ((⊤ : SimpleGraph (Fin 4)) \ SimpleGraph.edge 0 1).IsIndContained G)
     {a b x y : V} (hab : a ≠ b) (hax : G.Adj a x) (hbx : G.Adj b x)
     (hay : G.Adj a y) (hby : G.Adj b y) : x = y := by
   classical
@@ -405,7 +400,7 @@ private theorem unique_middle [Finite V] {G : SimpleGraph V} (hG : SantraTriangl
       (hpr : G.Adj p r) (hps : G.Adj p s) (hqr : G.Adj q r) (hqs : G.Adj q s)
       (hne : p ≠ q) : False := by
     let f : Fin 4 → V := ![p, q, r, s]
-    apply hG.2.2.1
+    apply hdiamond
     refine ⟨{ toFun := f
               inj' := injective_four hne hpr.ne hps.ne hqr.ne hqs.ne hrs.ne
               map_rel_iff' := ?_ }⟩
@@ -427,13 +422,13 @@ private theorem unique_middle [Finite V] {G : SimpleGraph V} (hG : SantraTriangl
         rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>
           first | assumption | exact (G.adj_symm (by assumption)) | exact (huv rfl).elim
       have h := hc.card_le_cliqueNum
-      rw [hG.1] at h
+      have h := h.trans hclique
       simp [hab, hax.ne, hay.ne, hbx.ne, hby.ne, hxy] at h
     · exact diamond hother hdiag hax.symm hbx.symm hay.symm hby.symm hxy
   · by_cases hother : G.Adj x y
     · exact diamond hdiag hother hax hay hbx hby hab
     · let f : Fin 4 → V := ![a, x, b, y]
-      apply hG.2.1
+      apply hsquare
       refine ⟨{ toFun := f
                 inj' := injective_four hax.ne hab hay.ne hbx.ne.symm hxy hby.ne
                 map_rel_iff' := ?_ }⟩
@@ -447,7 +442,10 @@ private theorem unique_middle [Finite V] {G : SimpleGraph V} (hG : SantraTriangl
           show ¬ G.Adj y x from fun h => hother h.symm]
 
 private theorem triangle_erase_disjoint [Finite V] [DecidableEq V]
-    {G : SimpleGraph V} (hG : SantraTriangleClass G) {F : Finset (Finset V)}
+    {G : SimpleGraph V}
+    (hclique : G.cliqueNum ≤ 3) (hsquare : ¬ (SimpleGraph.cycleGraph 4).IsIndContained G)
+    (hdiamond : ¬ ((⊤ : SimpleGraph (Fin 4)) \ SimpleGraph.edge 0 1).IsIndContained G)
+    {F : Finset (Finset V)}
     (adj_of_mem : ∀ {e}, e ∈ F → ∀ {v w}, v ∈ e → w ∈ e → v ≠ w → G.Adj v w)
     (card_three : ∀ {e}, e ∈ F → e.card = 3)
     {v : V} {e f : Finset V} (he : e ∈ F) (hf : f ∈ F)
@@ -473,117 +471,20 @@ private theorem triangle_erase_disjoint [Finite V] [DecidableEq V]
     · simp [card_three ht, hwv.symm, hz'.1.symm, hz'.2.symm]
   obtain ⟨x, hxe, hxv, hxw, heq⟩ := extend e he hve hwe
   obtain ⟨y, hyf, hyv, hyw, hfeq⟩ := extend f hf hvf hwf
-  have hxy := unique_middle hG hwv.symm (adj_of_mem he hve hxe hxv.symm)
+  have hxy := unique_middle hclique hsquare hdiamond hwv.symm (adj_of_mem he hve hxe hxv.symm)
     (adj_of_mem he hwe hxe hxw.symm) (adj_of_mem hf hvf hyf hyv.symm)
     (adj_of_mem hf hwf hyf hyw.symm)
   exact hfe (by rw [heq, hfeq, hxy])
 
 open Classical in
-/-- A nonempty strict-surplus family in the Santra triangle class uses at least 13 vertices. -/
-theorem strictSurplus_support_card_ge_thirteen [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} (hG : SantraTriangleClass G)
-    {F : Finset (Finset V)} (hF : F ⊆ G.cliqueFinset 3) (hne : F.Nonempty)
-    (hstrict : StrictSurplus F) : 13 ≤ (support F).card := by
-  classical
-  let S := support F
-  have adj_of_mem {e : Finset V} (he : e ∈ F) {v w : V} (hv : v ∈ e) (hw : w ∈ e)
-      (hd : v ≠ w) : G.Adj v w :=
-    (SimpleGraph.mem_cliqueFinset_iff.mp (hF he)).1 hv hw hd
-  have card_three {e : Finset V} (he : e ∈ F) : e.card = 3 :=
-    (SimpleGraph.mem_cliqueFinset_iff.mp (hF he)).2
-  let N (v : V) := S.filter (G.Adj v)
-  have N_spec {v w : V} : w ∈ N v ↔ w ∈ S ∧ G.Adj v w := mem_filter
-  have degree {v : V} (hv : v ∈ S) : 4 ≤ (N v).card := by
-    obtain ⟨e, he, hve⟩ := mem_biUnion.mp hv
-    change v ∈ e at hve
-    have other : ∃ f ∈ F, v ∈ f ∧ f ≠ e := by
-      by_contra! hn
-      have hsub : F.erase e ⊂ F := erase_ssubset he
-      have hout : v ∈ support F \ support (F.erase e) := by
-        refine mem_sdiff.mpr ⟨hv, ?_⟩
-        intro hm
-        obtain ⟨f, hf, hvf⟩ := mem_biUnion.mp hm
-        exact (mem_erase.mp hf).1 (hn f (mem_erase.mp hf).2 hvf)
-      have hc := hstrict _ hsub
-      have hcard : (F \ F.erase e).card = 1 := by
-        rw [card_sdiff_of_subset (erase_subset _ _), card_erase_of_mem he]
-        have := card_pos.mpr hne
-        omega
-      rw [hcard] at hc
-      have := card_pos.mpr ⟨v, hout⟩
-      omega
-    obtain ⟨f, hf, hvf, hfe⟩ := other
-    have hd := triangle_erase_disjoint hG adj_of_mem card_three he hf hve hvf hfe
-    have hsub : e.erase v ∪ f.erase v ⊆ N v := by
-      have aux {t : Finset V} (ht : t ∈ F) (hvt : v ∈ t) : t.erase v ⊆ N v := by
-        intro w hw
-        obtain ⟨hwv, hwt⟩ := mem_erase.mp hw
-        exact N_spec.mpr ⟨mem_biUnion.mpr ⟨t, ht, hwt⟩, adj_of_mem ht hvt hwt hwv.symm⟩
-      exact union_subset (aux he hve) (aux hf hvf)
-    have hbound := card_le_card hsub
-    rwa [card_union_of_disjoint hd, card_erase_of_mem hve, card_erase_of_mem hvf,
-      card_three he, card_three hf] at hbound
-  obtain ⟨e, he⟩ := hne
-  have hepos : 0 < e.card := by simp [card_three he]
-  obtain ⟨v, hv⟩ := card_pos.mp hepos
-  have hvS : v ∈ S := mem_biUnion.mpr ⟨e, he, hv⟩
-  let outside := S \ insert v (N v)
-  let B (w : V) := N w ∩ outside
-  have branch {w : V} (hw : w ∈ N v) : 2 ≤ (B w).card := by
-    obtain ⟨hwS, hvw⟩ := N_spec.mp hw
-    let M := N w ∩ N v
-    have hM : M.card ≤ 1 := by
-      apply card_le_one.mpr
-      intro x hx y hy
-      obtain ⟨hxw, hxv⟩ := mem_inter.mp hx
-      obtain ⟨hyw, hyv⟩ := mem_inter.mp hy
-      exact unique_middle hG hvw.ne (N_spec.mp hxv).2 (N_spec.mp hxw).2
-        (N_spec.mp hyv).2 (N_spec.mp hyw).2
-    have hcover : N w ⊆ insert v M ∪ B w := by
-      intro x hx
-      by_cases hxv : x = v ∨ x ∈ N v
-      · exact mem_union_left _ (hxv.elim
-          (fun h => h ▸ mem_insert_self _ _) (fun h => mem_insert_of_mem (mem_inter.mpr ⟨hx,h⟩)))
-      · exact mem_union_right _ (mem_inter.mpr ⟨hx, mem_sdiff.mpr ⟨(N_spec.mp hx).1,
-          fun h => hxv (mem_insert.mp h)⟩⟩)
-    have hbound := (card_le_card hcover).trans (card_union_le _ _)
-    have hins := card_insert_le v M
-    have hdeg := degree hwS
-    omega
-  have disj : ((N v : Finset V) : Set V).PairwiseDisjoint B := by
-    intro a ha b hb hab
-    apply disjoint_left.mpr
-    intro x hx hx'
-    have hvx : v ≠ x := by
-      intro h
-      exact (mem_sdiff.mp (mem_inter.mp hx).2).2 (h ▸ mem_insert_self _ _)
-    exact hab (unique_middle hG hvx (N_spec.mp ha).2 ((N_spec.mp (mem_inter.mp hx).1).2).symm
-      (N_spec.mp hb).2 ((N_spec.mp (mem_inter.mp hx').1).2).symm)
-  have hcount : (N v).card * 2 ≤ outside.card := by
-    have hsub : (N v).biUnion B ⊆ outside := fun _ hx =>
-      (mem_inter.mp ((mem_biUnion.mp hx).choose_spec.2)).2
-    have hbound := card_le_card hsub
-    rw [card_biUnion disj] at hbound
-    calc
-      (N v).card * 2 = ∑ _w ∈ N v, 2 := by simp
-      _ ≤ ∑ w ∈ N v, (B w).card := Finset.sum_le_sum (fun _ hw => branch hw)
-      _ ≤ outside.card := hbound
-  have hS : insert v (N v) ⊆ S :=
-    insert_subset hvS fun _ hw => (N_spec.mp hw).1
-  have htot := card_sdiff_add_card_eq_card hS
-  change outside.card + (insert v (N v)).card = S.card at htot
-  rw [card_insert_of_notMem (fun h => (N_spec.mp h).2.ne rfl)] at htot
-  have hdeg := degree hvS
-  change 13 ≤ S.card
-  omega
-
-open Classical in
-/-- Ordered two-step paths force a nonempty strict-surplus triangle family in the
-Santra triangle class to use at least 34 vertices. -/
-theorem strictSurplus_support_card_ge_thirtyFour [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} (hG : SantraTriangleClass G)
-    {F : Finset (Finset V)} (hF : F ⊆ G.cliqueFinset 3) (hne : F.Nonempty)
-    (hstrict : StrictSurplus F) : 34 ≤ (support F).card := by
+/-- In a graph of clique number at most three with no induced square or diamond,
+a triangle family with more edges than support vertices has at least 34 support vertices. -/
+theorem triangleSurplus_support_card_ge_thirtyFour [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V}
+    (hclique : G.cliqueNum ≤ 3) (hsquare : ¬ (SimpleGraph.cycleGraph 4).IsIndContained G)
+    (hdiamond : ¬ ((⊤ : SimpleGraph (Fin 4)) \ SimpleGraph.edge 0 1).IsIndContained G)
+    {F : Finset (Finset V)} (hF : F ⊆ G.cliqueFinset 3)
+    (surplus : (support F).card < F.card) : 34 ≤ (support F).card := by
   classical
   let S := support F
   let through (v : V) := F.filter (fun e => v ∈ e)
@@ -605,7 +506,7 @@ theorem strictSurplus_support_card_ge_thirtyFour [Fintype V] [DecidableEq V]
       intro e he f hf hef
       obtain ⟨he, hve⟩ := mem_filter.mp he
       obtain ⟨hf, hvf⟩ := mem_filter.mp hf
-      exact triangle_erase_disjoint hG adj_of_mem card_three he hf hve hvf hef.symm
+      exact triangle_erase_disjoint hclique hsquare hdiamond adj_of_mem card_three he hf hve hvf hef.symm
     change ((through v).biUnion _).card = 2 * (through v).card
     rw [card_biUnion hd, mul_comm]
     apply sum_const_nat
@@ -619,7 +520,7 @@ theorem strictSurplus_support_card_ge_thirtyFour [Fintype V] [DecidableEq V]
       intro p hv hw
       obtain ⟨ha, hb, hab⟩ := mem_offDiag.mp hv
       obtain ⟨ha', hb', _⟩ := mem_offDiag.mp hw
-      exact hvw (unique_middle hG hab (neighbor_spec ha).2 (neighbor_spec hb).2
+      exact hvw (unique_middle hclique hsquare hdiamond hab (neighbor_spec ha).2 (neighbor_spec hb).2
         (neighbor_spec ha').2 (neighbor_spec hb').2)
     rw [← card_biUnion hd]
     apply card_le_card
@@ -638,9 +539,7 @@ theorem strictSurplus_support_card_ge_thirtyFour [Fintype V] [DecidableEq V]
           ext v
           exact mem_filter.trans ⟨And.right, fun hv => ⟨mem_biUnion.mpr ⟨e, he, hv⟩, hv⟩⟩,
           card_three he]
-  have surplus : S.card < F.card := by
-    have h := hstrict ∅ (empty_ssubset.mpr hne)
-    simpa [S, show support (∅ : Finset (Finset V)) = ∅ by simp [support]] using h
+  change S.card < F.card at surplus
   have pointwise (v : V) (hv : v ∈ S) :
       (26 : ℤ) * δ v ≤ (neighbors v).offDiag.card + 48 := by
     obtain ⟨e, he, hve⟩ := mem_biUnion.mp hv

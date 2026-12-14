@@ -18,7 +18,8 @@ triage: anchor
 
 ## Verified locator
 
-[arXiv:2102.02746, §2, Theorem 5](https://arxiv.org/pdf/2102.02746)
+[arXiv:2102.02746, §2, Theorem 5](https://arxiv.org/abs/2102.02746)
+([DOI 10.48550/arXiv.2102.02746](https://doi.org/10.48550/arXiv.2102.02746))
 assumes a single ordinary two-coloring of the whole hypergraph and
 an orientation choosing one vertex from each edge. It proves
 choosability with list size `1 + dφ(v)` at vertex `v`,

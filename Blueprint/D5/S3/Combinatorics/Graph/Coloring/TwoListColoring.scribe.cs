@@ -41,27 +41,19 @@ internal sealed class TwoListColoringDocument : IScribeDocumentDefinition
                         + "arcs, flip both Boolean labels if the orbit stop requires it. Orbits "
                         + "without a stop use their original labels."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("santra-triangle-reduction"),
-                DeclarationHandle.Create(Prefix + "santra_triangle_question_iff"),
-                H("Reduction for Santra's clique-number-three case"),
+            Describe.Lean(DescribeId.Create("strict-surplus-reduction"),
+                DeclarationHandle.Create(Prefix + "listColorable_iff_layers_and_strictSurplus"),
+                H("Reduction for a fixed edge family and list assignment"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Santra),
                 Blocks(
                     Paragraph(Text(
-                        "Fix a finite vertex type and a color type with decidable equality. "
-                        + "Quantify over graphs on that vertex type with clique number three, "
-                        + "excluding an induced square, diamond, and chain of five triangles. "
-                        + "The chain has triangles on the consecutive triples starting at "
-                        + "0, 2, 4, 6, and 8 and exactly their edges. For every assignment of "
-                        + "two-element lists, the requirement that all triangles admit a list "
-                        + "coloring is equivalent to the following two requirements for each "
-                        + "graph and assignment.")),
-                    Paragraph(Text(
-                        "Every equal-list layer of the triangle family has an ordinary two-coloring. "
-                        + "Every selected triangle subfamily F with strict surplus admits a "
-                        + "coloring from the original lists. Strict surplus means that for each "
-                        + "proper subfamily D of F, the number of triangles in F outside D "
-                        + "exceeds the number of vertices in the support of F outside the support "
-                        + "of D. The support is the union of the family's triangles.")),
+                        "Fix a finite edge family on a vertex type with decidable equality and "
+                        + "an assignment of two-element lists. A list coloring exists exactly "
+                        + "when every equal-list layer has an ordinary two-coloring and every "
+                        + "strict-surplus subfamily admits a coloring from the same lists. "
+                        + "Strict surplus means that for each proper subfamily D of F, the number "
+                        + "of edges in F outside D exceeds the number of vertices in the support "
+                        + "of F outside the support of D. The support is the union of the edges.")),
                     Paragraph(Text(
                         "In a minimal uncolorable family, maximize the number of edges minus "
                         + "the number of support vertices over subfamilies D. Hall's theorem "
@@ -69,40 +61,28 @@ internal sealed class TwoListColoringDocument : IScribeDocumentDefinition
                         + "edges. A proper maximizer could be colored by minimality, then "
                         + "extended without recoloring its support using the layer colorings. "
                         + "Thus, when every layer is two-colorable, a minimal obstruction must "
-                        + "have strictly larger deficiency than each proper subfamily."))),
+                        + "have strictly larger deficiency than each proper subfamily.")),
+                    Paragraph(Text(
+                        "For Santra's clique-number-three case, take the edge family to be all "
+                        + "triangles of a finite graph with clique number three and no induced "
+                        + "square, diamond, or chain of five triangles. The chain has triangles "
+                        + "on the consecutive triples starting at 0, 2, 4, 6, and 8 and exactly "
+                        + "their edges. Applying the criterion to each graph and list assignment "
+                        + "gives the two requirements for the universal coloring question in this "
+                        + "case. Establishing them for the entire class remains open."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("strict-surplus-support"),
-                DeclarationHandle.Create(Prefix + "strictSurplus_support_card_ge_thirteen"),
-                H("Support bound for strict-surplus triangle families"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Santra),
-                Blocks(
-                    Paragraph(Text(
-                        "In a graph of the Santra triangle class on a finite vertex type "
-                        + "with decidable equality, every nonempty strict-surplus subfamily of "
-                        + "its triangles has at least thirteen vertices in its support.")),
-                    Paragraph(Text(
-                        "Two distinct vertices cannot have two distinct common neighbors. The "
-                        + "four vertices would induce a square, a diamond, or a four-clique, "
-                        + "according to which diagonals are present. Strict surplus gives each "
-                        + "support vertex at least two selected triangles, since removing its "
-                        + "only triangle would lose a vertex. These triangles share only that "
-                        + "vertex, so it has at least four neighbors in the support.")),
-                    Paragraph(Text(
-                        "Each neighbor of a fixed support vertex has at least two support "
-                        + "neighbors outside the fixed vertex and its neighborhood. Those "
-                        + "sets of length-two endpoints are pairwise disjoint by uniqueness "
-                        + "of the common neighbor. Counting the fixed vertex, its neighbors, "
-                        + "and these endpoints gives the bound."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("strict-surplus-support-thirty-four"),
-                DeclarationHandle.Create(Prefix + "strictSurplus_support_card_ge_thirtyFour"),
+            Describe.Lean(DescribeId.Create("triangle-surplus-support-thirty-four"),
+                DeclarationHandle.Create(Prefix + "triangleSurplus_support_card_ge_thirtyFour"),
                 H("Thirty-four support vertices from ordered two-step paths"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Santra),
                 Blocks(
                     Paragraph(Text(
-                        "Every nonempty strict-surplus triangle subfamily in the Santra "
-                        + "triangle class has at least 34 support vertices. The proof uses "
-                        + "clique number three and the induced square and diamond exclusions.")),
+                        "In a finite graph with clique number at most three and no induced "
+                        + "square or diamond, a triangle subfamily with more triangles than "
+                        + "support vertices has at least 34 support vertices. A nonempty "
+                        + "strict-surplus family has this excess by comparison with the empty "
+                        + "subfamily, so the bound applies to every minimal list-coloring "
+                        + "obstruction under the layer condition in Santra's triangle case.")),
                     Paragraph(Text(
                         "Let n be the number of support vertices, m the number of selected "
                         + "triangles, and d the number through a given vertex. Distinct "
@@ -113,8 +93,8 @@ internal sealed class TwoListColoringDocument : IScribeDocumentDefinition
                         + "in the ambient graph, so the sum is at most n(n − 1).")),
                     Paragraph(Text(
                         "For integer d, (d − 3)(d − 4) is nonnegative, giving "
-                        + "2d(2d − 1) ≥ 26d − 48. The incidences sum to 3m, and strict "
-                        + "surplus at the empty subfamily gives m ≥ n + 1. Together these "
+                        + "2d(2d − 1) ≥ 26d − 48. The incidences sum to 3m, and the "
+                        + "triangle excess gives m ≥ n + 1. Together these "
                         + "give n(n − 1) ≥ 30n + 78. If n ≤ 33, then n(n − 1) ≤ 32n, "
                         + "which would force 2n ≥ 78."))),
                 DescribeRole.Theorem))));
