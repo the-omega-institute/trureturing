@@ -26,13 +26,14 @@ internal sealed class YoshidaTwelveTarget55Document : IScribeDocumentDefinition
                 Paragraph(Text(
                     "The upper bound starts with the 6,178 catalog representatives on eight vertices " +
                     "up to vertex relabeling and color exchange. The checked prefix trees cover all four " +
-                    "successive incident masks. Each accepted chain has nested abstract edge sets of sizes " +
+                    "successive incident masks. The root blocks join along consecutive half-open index ranges. " +
+                    "Each accepted chain has nested abstract edge sets of sizes " +
                     "one through six, injective placements, one color per link and pairwise disjoint " +
                     "occupied host edges. The last link is a monochromatic copy of G. Restricting a larger host coloring to twelve " +
                     "vertices gives a chain that embeds into the larger host.")),
                 Paragraph(Text(
-                    "For the lower bound, the eleven-vertex coloring with red graph J~~~~{????? has " +
-                    "a red clique on eight vertices and a blue vertex cover of size three. Every vertex of G " +
+                    "The shared lower-bound argument uses the eleven-vertex coloring with red graph J~~~~{????? and " +
+                    "its red clique of size eight and blue vertex cover of size three. Every vertex of G " +
                     "is incident to an edge, so a red copy needs nine clique vertices. Four disjoint edges " +
                     "of G would require four distinct vertices in the blue cover. Restricting the coloring " +
                     "rules out ordinary forcing at every smaller positive order."))),

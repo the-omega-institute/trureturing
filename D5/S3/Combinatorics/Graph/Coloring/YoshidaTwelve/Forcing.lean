@@ -15,6 +15,14 @@ namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve
 open YoshidaCycleProbe YoshidaTen YoshidaEleven
 open YoshidaEdgeColoring YoshidaTargetRamsey YoshidaSeven.ChainWitness
 
+/-- Consecutive half-open ranges cover every index from the first start to the last stop. -/
+theorem split_cover {P : Nat → Prop} {start mid stop : Nat}
+    (left : ∀ i, start ≤ i → i < mid → P i)
+    (right : ∀ i, mid ≤ i → i < stop → P i)
+    (i : Nat) (hl : start ≤ i) (hh : i < stop) : P i :=
+  (Set.Ico_subset_Ico_union_Ico (b := mid) ⟨hl, hh⟩).elim
+    (fun h => left i h.1 h.2) (fun h => right i h.1 h.2)
+
 private theorem normalize_twelve (c : Coloring 12) :
     ∃ i < 6178, ∃ s9 < 256, ∃ s10 < 512, ∃ s11 < 1024, ∃ s12 < 2048,
       Relabels c (packedColoring 12
