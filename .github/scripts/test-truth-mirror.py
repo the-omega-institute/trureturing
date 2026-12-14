@@ -48,7 +48,8 @@ class PublicMirror(unittest.TestCase):
         self.old_record = json.dumps(dict(self.record, source_commit=self.old_source,
                                           release_digest=mirror.release_digest(self.latest["tag_name"]))).encode()
         self.latest["assets"] = [dict(name=mirror.RECORD, state="uploaded", digest=digest(self.old_record),
-                                      size=len(self.old_record))]
+                                      size=len(self.old_record)), dict(name=self.latest["tag_name"] + ".tar.gz",
+                                      state="uploaded", digest=digest(b"old"), size=3)]
         self.manifest = {"artifactType": mirror.MEDIA, "annotations": {
             "org.opencontainers.image.revision": self.source,
             "org.opencontainers.image.source": f"{mirror.URL}/commit/{self.source}",
@@ -56,6 +57,15 @@ class PublicMirror(unittest.TestCase):
         }, "layers": [{"mediaType": mirror.MEDIA + "+tar+gzip", "digest": digest(raw.getvalue()),
                        "size": len(raw.getvalue()), "annotations": {"org.opencontainers.image.title": self.archive}}]}
         self.candidate["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.manifest).encode())}."
+        self.old_manifest = json.loads(json.dumps(self.manifest))
+        self.old_manifest["annotations"].update({
+            "org.opencontainers.image.revision": self.old_source,
+            "org.opencontainers.image.source": f"{mirror.URL}/commit/{self.old_source}",
+            "org.theomega.truth-release.release-digest": mirror.release_digest(self.latest["tag_name"]),
+        })
+        self.old_manifest["layers"][0].update(digest=digest(b"old"), size=3,
+            annotations={"org.opencontainers.image.title": self.latest["tag_name"] + ".tar.gz"})
+        self.latest["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.old_manifest).encode())}."
         self.subject = mirror.REGISTRY
         self.relation = self.dev = "ahead"
         self.writes = []
@@ -76,10 +86,6 @@ class PublicMirror(unittest.TestCase):
             return self.candidate
         if endpoint == "releases/latest":
             return self.latest
-        if endpoint == "git/ref/tags/" + self.tag:
-            return {"object": {"type": "commit", "sha": self.source}}
-        if endpoint == "git/ref/tags/" + self.latest["tag_name"]:
-            return {"object": {"type": "commit", "sha": self.old_source}}
         if endpoint == f"git/commits/{self.source}":
             return {"tree": {"sha": self.tree}}
         if endpoint == f"contents/{mirror.WORKFLOW}?ref={self.signer}":
@@ -100,6 +106,9 @@ class PublicMirror(unittest.TestCase):
 
     def command(self, args):
         raw = json.dumps(self.manifest).encode()
+        old = json.dumps(self.old_manifest).encode()
+        if any(digest(old) in arg for arg in args):
+            raw = old
         if args[0] == "oras":
             self.assertEqual(args[-1], f"{mirror.REGISTRY}@{digest(raw)}")
             return raw
@@ -116,6 +125,43 @@ class PublicMirror(unittest.TestCase):
     def promote(self, values):
         mirror.promote(self.tag, values["source"], values["reference"], self.assets)
 
+    def publish(self, view):
+        with patch.object(subprocess, "run", return_value=view) as commands:
+            mirror.publish(self.assets, f"{mirror.REGISTRY}@sha256:" + "0"*64)
+        return [call.args[0] for call in commands.call_args_list]
+
+    def test_create_uses_default_branch_and_uploads_verified_files(self):
+        self.verify()
+        calls = self.publish(subprocess.CompletedProcess([], 1, "", "release not found\n"))
+        self.assertEqual([cmd[2] for cmd in calls], ["view", "create", "upload", "edit"])
+        self.assertNotIn("--target", calls[1])
+        self.assertEqual(calls[1][3], self.tag)
+        self.assertEqual(set(calls[2][4:7]), {self.assets / name for name in self.files})
+        self.assertIn("--latest=false", calls[3])
+
+    def test_resume_draft_checks_assets_independently_of_tag_target(self):
+        self.verify()
+        draft = dict(isDraft=True, targetCommitish=self.source, assets=self.candidate["assets"])
+        def resume():
+            return self.publish(subprocess.CompletedProcess([], 0, json.dumps(draft), ""))
+        calls = resume()
+        self.assertEqual([cmd[2] for cmd in calls], ["view", "edit"])
+        self.assertEqual(calls[1][calls[1].index("--target") + 1], "dev")
+        draft["assets"][0]["state"] = "starter"
+        calls = resume()
+        self.assertEqual([cmd[2] for cmd in calls], ["view", "delete-asset", "upload", "edit"])
+        self.assertEqual(calls[2][4:5], [self.assets / "DAG.md"])
+        draft["assets"][0].update(state="uploaded", digest=digest(b"wrong"))
+        with self.assertRaisesRegex(ValueError, "conflicting asset"):
+            resume()
+        draft["isDraft"] = False
+        self.assertEqual([cmd[2] for cmd in resume()], ["view"])
+
+    def test_failed_draft_lookup_cannot_create_a_release(self):
+        self.verify()
+        with self.assertRaisesRegex(RuntimeError, "403"):
+            self.publish(subprocess.CompletedProcess([], 1, "", "HTTP 403"))
+
     def test_recover_forward_then_repeat(self):
         verified = self.verify(self.old_source)
         self.assertEqual(verified["producer"], self.producer)
@@ -123,31 +169,21 @@ class PublicMirror(unittest.TestCase):
         self.promote(self.verify())
         self.assertEqual(len(self.writes), 1)
         self.assertEqual(self.writes[0]["make_latest"], "true")
+        self.assertEqual(self.writes[0]["target_commitish"], "dev")
         self.assertEqual(self.candidate["name"], "Truth and DAG · 2026-11-29 · aaaaaaaa")
         for path in ("DAG.md", mirror.RECORD, self.archive, f"lean-modules-{self.source}-report"):
             self.assertIn(path, self.candidate["body"])
 
     def test_recover_existing_mirror_from_other_products(self):
-        rows = [
-            dict(tagName=self.tag, tagCommit={"oid": self.source}, publishedAt="2", isDraft=False, isPrerelease=False),
-            dict(tagName="truth-release-" + "f"*64, tagCommit={"oid": self.old_source},
-                 publishedAt="1", isDraft=False, isPrerelease=False),
-        ]
-        pages = [{"releases": {"nodes": [row], "pageInfo": {"hasNextPage": i == 0, "endCursor": "page2"}}}
-                 for i, row in enumerate(rows)]
-        relation = {"data": {"repository": {"r0": {"tagCommit": {"oid": self.old_source},
-                                                    "tag": {"compare": {"status": "AHEAD"}}}}}}
+        rows = [dict(tagName=self.tag, source_commit=self.source),
+                dict(tagName=self.latest["tag_name"], source_commit=self.old_source)]
         values = self.verify()
-        def response(data):
-            return subprocess.CompletedProcess([], 0, json.dumps(data).encode(), b"")
-        def responses():
-            return [response({"data": {"repository": page}}) for page in pages] + [response(relation)]
-        reads = self.enterContext(patch.object(subprocess, "run"))
+        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo: rows,
+                                     compare_sources=lambda repo, base, head: mirror.compare(base, head)))
         for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
             with self.subTest(product=product):
                 self.latest = {"id": 30, "tag_name": product}
                 self.writes.clear()
-                reads.side_effect = responses()
                 self.promote(values)
                 self.promote(values)
                 self.assertEqual(len(self.writes), 1)
@@ -155,16 +191,14 @@ class PublicMirror(unittest.TestCase):
 
         self.latest = {"id": 30, "tag_name": "other"}
         self.writes.clear()
-        for status in ("BEHIND", "DIVERGED"):
+        for status in ("behind", "diverged"):
             with self.subTest(status=status):
-                relation["data"]["repository"]["r0"]["tag"]["compare"]["status"] = status
-                reads.side_effect = responses()
+                self.relation = status
                 with self.assertRaises(ValueError):
                     self.promote(values)
                 self.assertFalse(self.writes)
-        relation["data"]["repository"]["r0"]["tagCommit"]["oid"] = self.source
-        reads.side_effect = responses()
-        with self.assertRaisesRegex(ValueError, "tag changed"):
+        rows.clear()
+        with self.assertRaisesRegex(ValueError, "missing"):
             self.promote(values)
         self.assertFalse(self.writes)
 
@@ -176,10 +210,20 @@ class PublicMirror(unittest.TestCase):
 
     def test_same_source_different_release_leaves_latest(self):
         self.old_source = self.source
+        self.old_manifest["annotations"]["org.opencontainers.image.revision"] = self.source
+        self.old_manifest["annotations"]["org.opencontainers.image.source"] = f"{mirror.URL}/commit/{self.source}"
+        self.latest["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.old_manifest).encode())}."
         self.old_record = json.dumps(dict(self.record, release_digest=mirror.release_digest(self.latest["tag_name"]))).encode()
         self.latest["assets"][0].update(digest=digest(self.old_record), size=len(self.old_record))
         self.promote(self.verify())
         self.assertEqual(self.writes[0]["make_latest"], "false")
+
+    def test_changed_latest_source_with_new_asset_digest_cannot_advance_latest(self):
+        self.old_record = self.old_record.replace(self.old_source.encode(), b"2"*40)
+        self.latest["assets"][0].update(digest=digest(self.old_record))
+        with self.assertRaisesRegex(ValueError, "OCI manifest"):
+            self.promote(self.verify())
+        self.assertFalse(self.writes)
 
     def test_incomparable_or_off_dev(self):
         values = self.verify()
@@ -278,7 +322,8 @@ class PublicMirror(unittest.TestCase):
         self.assertFalse(self.writes)
 
     def test_wrong_record_commit_and_unpublished_mirror(self):
-        self.source = "0" * 40
+        self.files[mirror.RECORD] = json.dumps(dict(self.record, source_commit="dev")).encode()
+        self.candidate["assets"][1].update(digest=digest(self.files[mirror.RECORD]), size=len(self.files[mirror.RECORD]))
         with self.assertRaisesRegex(ValueError, "record disagrees"):
             self.verify()
         self.candidate["prerelease"] = True

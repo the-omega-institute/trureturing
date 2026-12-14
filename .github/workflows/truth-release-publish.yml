@@ -54,6 +54,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
             /.github/scripts/release-deployment.cjs
           persist-credentials: false
@@ -299,9 +300,9 @@ jobs:
         id: mirror
         if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
         env:
-          GH_TOKEN: ${{ secrets.TRUTH_RELEASE_WRITE_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           REFERENCE: ${{ steps.oci.outputs.reference }}
-        run: python3 truth-tools/.github/scripts/truth_release/publish.py mirror "$RUNNER_TEMP/truth-assets" "$REFERENCE"
+        run: python3 -I truth-workflow/.github/scripts/truth-mirror.py publish
 
       - name: Verify public mirror assets and OCI provenance
         id: public
@@ -330,7 +331,7 @@ jobs:
       - name: Present the verified snapshot and advance Latest on dev
         id: latest
         env:
-          GH_TOKEN: ${{ secrets.TRUTH_RELEASE_WRITE_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           MIRROR_TAG: ${{ steps.public.outputs.tag }}
           SOURCE: ${{ steps.public.outputs.source }}
           REFERENCE: ${{ steps.public.outputs.reference }}
