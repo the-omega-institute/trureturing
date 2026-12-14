@@ -17,7 +17,7 @@ internal sealed class EndpointObservationDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("real-quaternion-fixed-norm-projective-line"),
                 DeclarationHandle.Create(Owner + ".sign_readout_iff_sameLine"),
                 H("Fixed-norm sign classes are real projective lines"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Geometry/gallier2011geometric")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/QuantumGeometry/gallier2011geometric")),
                 Blocks(Paragraph(Text("Two nonzero quaternions of equal squared norm lie on one real line exactly when the two quaternions differ by a sign."))),
                 DescribeRole.Theorem))));
 }

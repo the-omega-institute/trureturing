@@ -11,13 +11,13 @@ internal sealed class UniformSideLawDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("uniform-native-depth-residue"),
                 DeclarationHandle.Create(Owner + ".zeroResidueMass_formula"),
                 H("The zero-residue recurrence"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Geometry/loning2026projectivedepth")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/QuantumGeometry/loning2026projectivedepth")),
                 Blocks(Paragraph(Text("In loning’s derivation, the zero-residue mass starts at one and is replaced by half of its complementary mass at each step. Its value at depth d is (1 + 2(-1/2)^d)/3."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("uniform-native-depth-side-law"),
                 DeclarationHandle.Create(Owner + ".sideLawAfterMore_formula"),
                 H("The probability of each endpoint class"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Geometry/loning2026projectivedepth")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/QuantumGeometry/loning2026projectivedepth")),
                 Blocks(Paragraph(Text("In the class law derived by loning, the four axial classes share the zero-residue mass equally. The eight trigram classes share the complementary mass equally."))),
                 DescribeRole.Theorem))));
 }
