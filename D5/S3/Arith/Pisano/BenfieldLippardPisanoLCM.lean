@@ -8,6 +8,7 @@
 import D5.S1.Recurrence.LucasCompanion
 import D5.S3.Arith.Pisano.BenfieldLippardPisanoInfiniteRangeRefutation
 import Mathlib.Data.Int.CardIntervalMod
+import Mathlib.Data.Nat.Factorization.Basic
 
 /-! Rank, least period and zero counts for the K-Fibonacci recurrence. -/
 
@@ -104,17 +105,74 @@ theorem rank_period_lcm (K : ℤ) (m n : ℕ) :
         tailPeriod_iff_period_dvd, ← Nat.lcm_dvd_iff]
     exact Nat.dvd_antisymm ((hdiv _).mpr (dvd_refl _)) ((hdiv _).mp (dvd_refl _))
 
+private theorem rank_dvd_period (K : ℤ) {m : ℕ} (hm : 0 < m) : rank K m ∣ period K m := by
+  apply (zero_iff_rank_dvd K m _).mp
+  simpa [fib] using (rank_period_spec K hm).2.1.2 0 (Nat.zero_le _)
+
 /-- The zero count is the period divided by the rank, since the zero indices
 are exactly the multiples of the rank. -/
 theorem omegaCount_eq_div (K : ℤ) {m : ℕ} (hm : 0 < m) :
     omegaCount K m = period K m / rank K m := by
-  have hspec := rank_period_spec K hm
-  have hd : rank K m ∣ period K m := by
-    apply (zero_iff_rank_dvd K m _).mp
-    simpa [fib] using hspec.2.1.2 0 (Nat.zero_le _)
   rw [omegaCount, zeroCount, Nat.zero_add, Nat.Ico_zero_eq_range]
   simp_rw [zero_iff_rank_dvd, ← Nat.modEq_zero_iff_dvd, ← Nat.count_eq_card_filter_range]
-  rw [Nat.count_modEq_card _ hspec.1.1.1, Nat.mod_eq_zero_of_dvd hd]
+  rw [Nat.count_modEq_card _ (rank_period_spec K hm).1.1.1,
+    Nat.mod_eq_zero_of_dvd (rank_dvd_period K hm)]
   simp
+
+/-- When the first modulus has one zero per period, the combined zero count is
+the lcm of the first rank and the second period, divided by the lcm of the ranks. -/
+theorem omegaCount_lcm_eq (K : ℤ) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (hOne : omegaCount K m = 1) :
+    omegaCount K (m.lcm n) =
+      (rank K m).lcm (omegaCount K n * rank K n) / (rank K m).lcm (rank K n) := by
+  have period_eq (j : ℕ) (hj : 0 < j) : period K j = omegaCount K j * rank K j := by
+    rw [omegaCount_eq_div K hj, Nat.div_mul_cancel (rank_dvd_period K hj)]
+  obtain ⟨hrank, hperiod⟩ := rank_period_lcm K m n
+  rw [omegaCount_eq_div K (Nat.lcm_pos hm hn), hrank, hperiod, period_eq m hm,
+    period_eq n hn, hOne, one_mul]
+
+/-- The answer to Benfield–Lippard Question 4.32. With one zero for the first
+modulus and two or four for the second, the combined count is one exactly when
+the first rank supplies the full power of two in the second period. -/
+theorem omegaCount_lcm_eq_one_iff (K : ℤ) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (hOne : omegaCount K m = 1) (hw : omegaCount K n = 2 ∨ omegaCount K n = 4) :
+    omegaCount K (m.lcm n) = 1 ↔
+      (rank K n).factorization 2 + (omegaCount K n).factorization 2 ≤
+        (rank K m).factorization 2 := by
+  have ha := (rank_period_spec K hm).1.1.1
+  have hb := (rank_period_spec K hn).1.1.1
+  let w := omegaCount K n
+  change w = 2 ∨ w = 4 at hw
+  have hw0 : w ≠ 0 := by rcases hw with h | h <;> simp [h]
+  have hab : (rank K m).lcm (rank K n) ∣ (rank K m).lcm (w * rank K n) :=
+    Nat.lcm_dvd (Nat.dvd_lcm_left _ _) ((dvd_mul_left _ _).trans (Nat.dvd_lcm_right _ _))
+  rw [omegaCount_lcm_eq K hm hn hOne, Nat.div_eq_iff_eq_mul_left (Nat.lcm_pos ha hb) hab,
+    one_mul]
+  have hLcm : (rank K m).lcm (w * rank K n) = (rank K m).lcm (rank K n) ↔
+      w * rank K n ∣ (rank K m).lcm (rank K n) :=
+    ⟨fun h => h ▸ Nat.dvd_lcm_right _ _,
+      fun h => Nat.dvd_antisymm (Nat.lcm_dvd (Nat.dvd_lcm_left _ _) h) hab⟩
+  rw [hLcm, ← Nat.factorization_le_iff_dvd (mul_ne_zero hw0 hb.ne')
+    (Nat.lcm_pos ha hb).ne', Nat.factorization_mul hw0 hb.ne', Nat.factorization_lcm ha.ne' hb.ne']
+  change (∀ p, w.factorization p + (rank K n).factorization p ≤
+    max ((rank K m).factorization p) ((rank K n).factorization p)) ↔
+      (rank K n).factorization 2 + w.factorization 2 ≤ (rank K m).factorization 2
+  obtain ⟨e, he, hwPow⟩ : ∃ e : ℕ, 0 < e ∧ w = 2 ^ e := by
+    rcases hw with h | h
+    · exact ⟨1, by decide, h⟩
+    · exact ⟨2, by decide, h⟩
+  rw [hwPow, Nat.prime_two.factorization_pow]
+  constructor
+  · intro h
+    have hTwo : e + (rank K n).factorization 2 ≤
+        max ((rank K m).factorization 2) ((rank K n).factorization 2) := by
+      simpa only [Finsupp.single_eq_same] using h 2
+    rw [Finsupp.single_eq_same]
+    omega
+  · intro h p
+    rcases eq_or_ne p 2 with rfl | hp
+    · exact le_trans (by simpa only [add_comm] using h) (le_max_left _ _)
+    · simpa only [Finsupp.single_eq_of_ne hp, zero_add] using
+        (le_max_right ((rank K m).factorization p) ((rank K n).factorization p))
 
 end D5.S3.Arith.Pisano.BenfieldLippardPisanoLCM
