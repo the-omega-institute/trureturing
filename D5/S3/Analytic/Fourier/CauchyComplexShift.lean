@@ -259,8 +259,8 @@ def shiftedCauchyBank (upper : Bool) (N t u x : ℝ) : ℂ :=
   else if t < u then (CauchyCompoundMoment.continuedCauchy N (N + t) u x : ℂ)
   else 0
 
-private theorem tendsto_shiftedCauchyBank {N t u x : ℝ} (hN : 0 < N)
-    (ht : 0 < t) (hx : 0 ≤ x) (hu : u ≠ t) (upper : Bool) :
+private theorem tendsto_shiftedCauchyBank {N t u x : ℝ} (hbpos : 0 < 2 * N + x + t)
+    (hu : u ≠ t) (upper : Bool) :
     Tendsto (shiftedCauchy (2 * N) u x)
       (𝓝[{z : ℂ | (if upper then 0 < z.im else z.im < 0)}] (-(t : ℂ)))
       (𝓝 (shiftedCauchyBank upper N t u x)) := by
@@ -273,7 +273,6 @@ private theorem tendsto_shiftedCauchyBank {N t u x : ℝ} (hN : 0 < N)
   have cb : Continuous b := continuous_const.sub continuous_id
   have ha₀ : a z₀ = ((u - t : ℝ) : ℂ) := by simp [a, z₀, sub_eq_add_neg]
   have hb₀ : b z₀ = ((2 * N + x + t : ℝ) : ℂ) := by push_cast; simp [b, z₀, sub_eq_add_neg]
-  have hbpos : 0 < 2 * N + x + t := by linarith
   have hbslit : b z₀ ∈ slitPlane := by rw [hb₀, ofReal_mem_slitPlane]; exact hbpos
   by_cases hut : u < t
   · have hagap : (a z₀).re < 0 := by rw [ha₀, ofReal_re]; linarith
@@ -338,7 +337,7 @@ private theorem tendsto_shiftedCauchyBank {N t u x : ℝ} (hN : 0 < N)
 
 /-- Almost everywhere on the open window, both one-sided limits exist and their
 upper-minus-lower difference is the signed Cauchy jump. -/
-theorem shiftedCauchy_banks_ae {N m t x : ℝ} (hN : 0 < N) (ht : 0 < t) (hx : 0 ≤ x) :
+theorem shiftedCauchy_banks_ae {N m t x : ℝ} (hbpos : 0 < 2 * N + x + t) :
     ∀ᵐ u ∂volume.restrict (Ioo (0 : ℝ) m),
       Tendsto (shiftedCauchy (2 * N) u x) (𝓝[{z : ℂ | 0 < z.im}] (-(t : ℂ)))
           (𝓝 (shiftedCauchyBank true N t u x)) ∧
@@ -352,7 +351,7 @@ theorem shiftedCauchy_banks_ae {N m t x : ℝ} (hN : 0 < N) (ht : 0 < t) (hx : 0
     rw [ae_iff]
     simp
   filter_upwards [ae_restrict_of_ae hne, ae_restrict_mem measurableSet_Ioo] with u hu hum
-  refine ⟨tendsto_shiftedCauchyBank hN ht hx hu true, tendsto_shiftedCauchyBank hN ht hx hu false, ?_⟩
+  refine ⟨tendsto_shiftedCauchyBank hbpos hu true, tendsto_shiftedCauchyBank hbpos hu false, ?_⟩
   by_cases hut : u < t
   · rw [indicator_of_mem (show u ∈ Ioo (0 : ℝ) t from ⟨hum.1, hut⟩)]
     simp only [shiftedCauchyBank, ite_eq_left hut, ite_true, Bool.false_eq_true, ite_false]
