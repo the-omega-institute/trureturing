@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/BoundedDegree/LadderJammed
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Prod]
@@ -9,8 +9,6 @@
 module
 
 public import D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConjecture52
-import all D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConjecture52
-import Batteries.Tactic.OpenPrivate
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Fintype.Pi
@@ -27,7 +25,6 @@ namespace Parking.Ladder
 
 open SimpleGraph
 open scoped BigOperators
-open private Parking.jammed_iff from D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConjecture52
 
 /-- Full columns between optional singleton columns, in left-to-right order. -/
 def columns (m : ℕ) (left right : Option Bool) : List (Finset Bool) :=
