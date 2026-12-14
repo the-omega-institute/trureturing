@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeafReplay
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Tactic.Sat.FromLRAT]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case119/Batch1.no119; instance=D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case119/Batch1.case119
    digest: Kernel replay of ordered resolution batches. -/
 
 import D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeafClauses

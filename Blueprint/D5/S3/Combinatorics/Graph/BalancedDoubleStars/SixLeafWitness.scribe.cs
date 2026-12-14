@@ -15,27 +15,31 @@ internal sealed class SixLeafWitnessDocument : IScribeDocumentDefinition
         H("A spanning double-star obstruction on fourteen vertices"),
         Blocks(
             Node("balanced-double-star-spanning-copy", "HasSpanningCopy", "Spanning copy",
-                Seq(Call("HasSpanningCopy", Chi), Iff,
-                    Bind(FormulaQuantifier.Exists, "c", Call("Fin", D(3)),
-                        Bind(FormulaQuantifier.Exists, "f", Call("Equiv", Call("V", A), Call("Fin", Order)),
-                            Seq(Call("map", Call("D", A, A), F.Id("f")), Le,
-                                Call("complement", Call("G", Chi, F.Id("c"))))))),
+                Bind(FormulaQuantifier.ForAll, "a", Naturals,
+                    Bind(FormulaQuantifier.ForAll, "chi", Call("Coloring", A),
+                        Seq(Call("HasSpanningCopy", Chi), Iff,
+                            Bind(FormulaQuantifier.Exists, "c", Call("Fin", D(3)),
+                                Bind(FormulaQuantifier.Exists, "f", Call("Equiv", Call("V", A), Call("Fin", Order)),
+                                    Seq(Call("map", Call("D", A, A), F.Id("f")), Le,
+                                        Call("complement", Call("G", Chi, F.Id("c"))))))))),
                 "The source vertex set V(a) consists of two centers and two disjoint sets of a leaves. "
                 + "The edge map must land in the complement of the graph of the omitted color. "
                 + "The bijection makes the copy spanning and additional host edges impose no condition.",
                 DescribeRole.Definition),
             Node("balanced-double-star-criterion-test", "hasSpanningCopyCheck", "Finite test",
-                Seq(Call("hasSpanningCopyCheck", Chi), Eq,
-                    Call("decide", Bind(FormulaQuantifier.Exists, "c", Call("Fin", D(3)),
-                        Bind(FormulaQuantifier.Exists, "x", Call("Fin", Order),
-                            Bind(FormulaQuantifier.Exists, "y", Call("Fin", Order),
-                                Call("CriterionAt", Chi, F.Id("c"), F.Id("x"), F.Id("y"))))))),
+                Bind(FormulaQuantifier.ForAll, "a", Naturals,
+                    Bind(FormulaQuantifier.ForAll, "chi", Call("Coloring", A),
+                        Seq(Call("hasSpanningCopyCheck", Chi), Eq,
+                            Call("decide", Bind(FormulaQuantifier.Exists, "c", Call("Fin", D(3)),
+                                Bind(FormulaQuantifier.Exists, "x", Call("Fin", Order),
+                                    Bind(FormulaQuantifier.Exists, "y", Call("Fin", Order),
+                                        Call("CriterionAt", Chi, F.Id("c"), F.Id("x"), F.Id("y"))))))))),
                 "The centers are distinct, their edge omits c, their degrees in color c are at most a, "
                 + "and their neighbor sets in color c are disjoint.",
                 DescribeRole.Definition),
             Node("balanced-double-star-criterion", "hasSpanningCopy_iff_criterion",
                 "The balanced zero-slack criterion",
-                Bind(FormulaQuantifier.ForAll, "a", Seq(Mathbb, Grp(F.Id("N"))),
+                Bind(FormulaQuantifier.ForAll, "a", Naturals,
                     Bind(FormulaQuantifier.ForAll, "chi", Call("Coloring", A),
                         Seq(Call("HasSpanningCopy", Chi), Iff,
                             Seq(Call("hasSpanningCopyCheck", Chi), Eq, Op("true"))))),
@@ -45,12 +49,13 @@ internal sealed class SixLeafWitnessDocument : IScribeDocumentDefinition
                 + "This proves the zero-slack balanced case of Lemma 2.2 and also allows zero leaves.",
                 DescribeRole.Theorem),
             Node("balanced-double-star-six-witness-predicate", "SixWitness", "Six-leaf witness condition",
-                Seq(Call("SixWitness", Chi), Iff,
-                    Seq(Open, Bind(FormulaQuantifier.ForAll, "c", Call("Fin", D(3)),
-                        Bind(FormulaQuantifier.ForAll, "x", Call("Fin", D(1, 4)),
-                            Bind(FormulaQuantifier.ForAll, "y", Call("Fin", D(1, 4)),
-                                Seq(Call("edist", Call("G", Chi, F.Id("c")), F.Id("x"), F.Id("y")),
-                                    Le, D(2))))), Close, Land, Neg, Call("HasSpanningCopy", Chi))),
+                Bind(FormulaQuantifier.ForAll, "chi", Call("Coloring", D(6)),
+                    Seq(Call("SixWitness", Chi), Iff,
+                        Seq(Open, Bind(FormulaQuantifier.ForAll, "c", Call("Fin", D(3)),
+                            Bind(FormulaQuantifier.ForAll, "x", Call("Fin", D(1, 4)),
+                                Bind(FormulaQuantifier.ForAll, "y", Call("Fin", D(1, 4)),
+                                    Seq(Call("edist", Call("G", Chi, F.Id("c")), F.Id("x"), F.Id("y")),
+                                        Le, D(2))))), Close, Land, Neg, Call("HasSpanningCopy", Chi)))),
                 "Here G(chi,c) is the graph of color c. The extended distance takes the value infinity "
                 + "on disconnected pairs, so the bound includes connectivity.",
                 DescribeRole.Definition),
@@ -73,6 +78,7 @@ internal sealed class SixLeafWitnessDocument : IScribeDocumentDefinition
 
     private static Formula A => F.Id("a");
     private static Formula Chi => F.Id("chi");
+    private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Order => Seq(D(2), A, Plus, D(2));
     private static Formula Op(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] args) => new Formula.Apply(Op(name), [.. args]);

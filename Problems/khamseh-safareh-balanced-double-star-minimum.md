@@ -69,8 +69,32 @@ ordinary embedding criterion for both exclusions and attainment.
 
 ## Triage
 
-The minimum in the first sentence of Problem 9.1 is six. The result addresses
-attainment and all positive counts below six.
+### What the settlement shows
+
+The minimum in the first sentence of Problem 9.1 is six. At the spanning
+order there are exactly $2a$ vertices besides the centers. For a fixed
+omitted color, a pair of centers works precisely when their edge avoids
+that color, each has degree at most $a$ in that color, and they have no
+common neighbor in that color. Every remaining vertex must become a leaf
+of one center. The vertices forbidden at one center must go to the other,
+and the degree bounds permit filling both sets to size $a$.
+
+Degree arguments give a copy for $a=1,2$, and checked certificates exclude
+avoiding colorings for $a=3,4,5$. For $a=5$, normalization gives a positive
+ordered triple of root color-degrees summing to $11$. The certificates
+cover exactly $(1,1,9)$, $(1,2,8)$, $(1,3,7)$, $(1,4,6)$, $(1,5,5)$,
+$(2,2,7)$, $(2,3,6)$, $(2,4,5)$, $(3,3,5)$, and $(3,4,4)$. The certificate
+for $(3,3,5)$ covers all three colors of edge $(1,4)$, splitting its
+color-zero case by the three colors of edge $(1,7)$. On fourteen vertices,
+each color in the six-leaf witness joins every pair by an edge or a
+two-edge path, so every candidate fails the center criterion.
+
+For the equality question in the second sentence, the minimum proof gives
+$R^3_2(D(a,a))=2a+2$ for $2\leq a\leq5$ and strict excess at $a=6$.
+For $a>6$, the separate theorem `BlowupLowerBound.exists_no_spanning_copy`
+supplies strict excess, completing the equality classification together
+with these lower cases.
+[Blow-up theorem](../Blueprint/D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound.md)
 
 ## ASSUMED-UNVERIFIED
 

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/BalancedDoubleStars/ColoringCertificates
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Tactic.Sat.FromLRAT]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/BalancedDoubleStars/ThreeLeafExclusion.result; instance=D5/S3/Combinatorics/Graph/BalancedDoubleStars/ThreeLeafExclusion.noAvoidingColoring
    digest: Relabeling and exact clause semantics for balanced double-star refutations. -/
 
 import D5.S3.Combinatorics.Graph.BalancedDoubleStars.SmallLeafCases
