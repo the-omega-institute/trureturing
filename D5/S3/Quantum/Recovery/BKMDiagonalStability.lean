@@ -11,6 +11,7 @@ import D5.S3.Quantum.Recovery.BKMSpectralVariance
 import D5.S3.Quantum.Entanglement.TavakoliMorelliIncompleteEAM
 import D5.S3.Quantum.Dynamics.EntropyProductionCoherenceDeletionIdentity
 import D5.S3.Quantum.Entanglement.PermutationCriteria.BellBlocks
+import D5.S3.Quantum.Foundation.FiniteHermitianTraceDuality
 import D5.S3.Quantum.Schatten.TraceNorm
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -284,8 +285,8 @@ end ColumnAggregation
 section DiagonalRecovery
 
 open scoped ComplexOrder MatrixOrder
-open D5.S3.Quantum.Foundation.FiniteTraceDistance
-  (traceNorm traceNorm_of_posSemidef)
+open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm traceNorm_of_posSemidef)
+open D5.S3.Quantum.Foundation.FiniteHermitianTraceDuality (traceNorm_hermitian_eq_sum_abs)
 open D5.S3.Quantum.Entanglement.ConicalDesignConcurrenceComparability (traceNorm_smul_nonneg)
 open D5.S3.Quantum.Dynamics.EntropyProductionCoherenceDeletionIdentity (cfc_diagonal)
 
@@ -446,16 +447,6 @@ private theorem coordinate_recovery_smul {a : Matrix n n ℂ} (ha : a.PosDef) (i
     omegaLinear ha (coordinateProjector i)
   rw [← map_smul]
   exact congrArg (omegaLinear ha) hinput
-
-private theorem traceNorm_hermitian_eq_sum_abs {M : Matrix n n ℂ} (hM : M.IsHermitian) :
-    traceNorm M = ∑ i, |hM.eigenvalues i| := by
-  change (CFC.abs M).trace.re = _
-  rw [CFC.abs_eq_cfc_norm M hM.isSelfAdjoint]
-  let U := Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) hM.eigenvectorUnitary
-  rw [← trace_conjStarAlgAut_symm hM.eigenvectorUnitary, hM.cfc_eq]
-  change (U.symm (U (diagonal fun i => (‖hM.eigenvalues i‖ : ℝ)))).trace.re = _
-  rw [U.symm_apply_apply, trace_diagonal, Complex.re_sum]
-  simp [Real.norm_eq_abs]
 
 /-- The sum of the magnitudes of the negative eigenvalues is the trace-norm defect. -/
 private theorem spectralNegativeTrace_eq {M : Matrix n n ℂ} (hM : M.IsHermitian) :

@@ -129,7 +129,7 @@ private theorem signed_bound {η r : ℝ} (hη : 0 ≤ η) (hr : r ∈ Icc 0 π)
   constructor <;> linarith [hr.1, hr.2, pi_pos]
 
 /-- The exact unsigned radius recurrence, including both fixed poles. -/
-private theorem radius_step {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+public theorem radius_step {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     {η : ℝ} (hη : 0 ≤ η) : radius p (step p η x) = radialStep η (radius p x) := by
   by_cases hn : x = p
   · subst x
@@ -158,7 +158,7 @@ theorem radialStep_lt_self {η r : ℝ} (hη : 0 < η) (h₂ : η ≤ 2) (hr : r
   rw [radialStep, abs_lt]
   constructor <;> linarith
 
-private theorem reversalRadius_bounds {η : ℝ} (hη : 1 < η) :
+public theorem reversalRadius_bounds {η : ℝ} (hη : 1 < η) :
     0 < reversalRadius η ∧ reversalRadius η < π / 2 := by
   have hpos : 0 < η := by linarith
   exact ⟨arccos_pos.mpr ((div_lt_one hpos).mpr hη), arccos_lt_pi_div_two.mpr (by positivity)⟩
@@ -197,7 +197,7 @@ private theorem turning_gt_radius_iff {η r : ℝ} (hη : 1 < η) (hr : r ∈ Io
     change turning η r < π / 2 at ha
     constructor <;> intro hh <;> linarith [hb.2]
 
-private theorem turning_at_reversal {η : ℝ} (hη : 1 < η) :
+public theorem turning_at_reversal {η : ℝ} (hη : 1 < η) :
     turning η (reversalRadius η) = reversalRadius η := by
   have hr := reversalRadius_bounds hη
   have he : 0 < η := by linarith
@@ -213,7 +213,7 @@ private theorem turning_at_reversal {η : ℝ} (hη : 1 < η) :
 
 
 /-- The reversing band is invariant and every step on it changes side. -/
-private theorem radialStep_inner {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ioo 0 (reversalRadius η)) :
+public theorem radialStep_inner {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ioo 0 (reversalRadius η)) :
     radialStep η r = turning η r - r ∧ radialStep η r ∈ Ioo 0 (reversalRadius η) := by
   have hb := reversalRadius_bounds hη
   have hrπ : r < π := by linarith [hr.2, hb.2, pi_pos]
@@ -233,7 +233,7 @@ private theorem height_bounds {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
     |⟪p, x⟫_ℝ| ≤ 1 := by
   simpa [hp, hx] using abs_real_inner_le_norm p x
 
-private theorem radius_eq_zero_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
+public theorem radius_eq_zero_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
     radius p x = 0 ↔ x = -p := by
   rw [radius, arccos_eq_zero]
   have hb := abs_le.mp (height_bounds hp hx)
@@ -245,7 +245,7 @@ private theorem radius_eq_zero_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 
   · rintro rfl
     simp [inner_neg_right, hp]
 
-private theorem radius_lt_pi_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
+public theorem radius_lt_pi_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
     radius p x < π ↔ x ≠ p := by
   rw [radius, arccos_lt_pi]
   exact (by
@@ -341,7 +341,7 @@ theorem tendsto_south {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (hn : x �
 /-- The increasing outer branch of the unsigned step. -/
 def outerStep (η r : ℝ) : ℝ := r - turning η r
 
-private theorem outerStep_eq_radial {η r : ℝ} (hη : 1 < η)
+public theorem outerStep_eq_radial {η r : ℝ} (hη : 1 < η)
     (hr : r ∈ Icc (reversalRadius η) π) : radialStep η r = outerStep η r := by
   have h := reversalRadius_bounds hη
   by_cases he : r = π
