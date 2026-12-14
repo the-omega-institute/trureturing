@@ -95,11 +95,14 @@ theorem crossingEdges_add_compl_eq {G : SimpleGraph V} {A B : Finset V}
     _ = ∑ _x ∈ A, B.card := by
       apply sum_congr rfl
       intro x hx
-      have hfilter : B.filter (Gᶜ.Adj x) = B.filter (fun y => ¬G.Adj x y) := by
-        apply filter_congr
-        intro y hy
-        have hxy : x ≠ y := fun he => disjoint_left.mp hdis hx (he.symm ▸ hy)
-        simp [compl_adj, hxy]
+      have hfilter :
+          @Finset.filter V (Gᶜ.Adj x) (fun _ => Classical.propDecidable _) B =
+            B.filter (fun y => ¬G.Adj x y) := by
+        ext y
+        by_cases hy : y ∈ B
+        · have hxy : x ≠ y := fun he => disjoint_left.mp hdis hx (he.symm ▸ hy)
+          simp [hy, compl_adj, hxy]
+        · simp [hy]
       rw [hfilter, card_filter_add_card_filter_not]
     _ = _ := by simp
 

@@ -55,4 +55,5 @@ For every odd k at least nine, the least positive forcing order of the octagon w
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/OddNineDegree.copy_of_high_degree_odd_octagon`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/OddNineDegree.ordinaryForces_octagonPendant`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/OddNineDegree.ramsey_octagonPendant`
+- Dependency: [D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/OctagonPendant](OctagonPendant.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/PathDegreeSum](PathDegreeSum.md)

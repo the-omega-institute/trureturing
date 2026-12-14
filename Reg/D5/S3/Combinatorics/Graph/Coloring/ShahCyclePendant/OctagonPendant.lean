@@ -55,7 +55,7 @@ private theorem no_copy : ¬ octagonPendant 1 ⊑ host.{u} := by
 private theorem rejected_cycle : ¬ cycleArena.{u}.Law rejected := by
   intro h
   apply no_copy
-  refine h (G := host) (k := 1) cycle (fun i => top_adj.mpr (cycle.injective.ne ?_)) 0 le_rfl
+  refine h (G := host) (k := 1) cycle (fun i => (top_adj _ _).mpr (cycle.injective.ne ?_)) 0 le_rfl
   exact (by decide : ∀ j : Fin 8, j ≠ j + 1) i
 
 private theorem rejected_path : ¬ pathArena.{u}.Law rejected := by
@@ -65,9 +65,10 @@ private theorem rejected_path : ¬ pathArena.{u}.Law rejected := by
     rintro ⟨i, hi⟩
     exact Fin.succ_ne_zero _ (cycle.injective hi)
   apply no_copy
-  refine h (G := host) (k := 1) p hv (fun i => top_adj.mpr (p.injective.ne ?_))
-    (top_adj.mpr (fun he => hv ⟨0, he.symm⟩)) (top_adj.mpr (fun he => hv ⟨6, he.symm⟩)) le_rfl
-  exact Fin.castSucc_ne_succ i
+  refine h (G := host) (k := 1) p hv (fun i => (top_adj _ _).mpr (p.injective.ne ?_))
+    ((top_adj _ _).mpr (fun he => hv ⟨0, he.symm⟩))
+    ((top_adj _ _).mpr (fun he => hv ⟨6, he.symm⟩)) le_rfl
+  exact ne_of_lt i.castSucc_lt_succ
 
 private theorem sensitive (law : Realization signature.{u} → Prop) (h : ¬ law rejected) :
     Sensitivity ⟨signature, law⟩ actual := by

@@ -39,8 +39,9 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
-  simpa [rejected, crossingEdges] using
-    (h (G := (⊥ : SimpleGraph (ULift.{u} (Fin 2)))) (A := ∅) (B := ∅) (by simp))
+  have he := h (G := (⊥ : SimpleGraph (ULift.{u} (Fin 2)))) (A := ∅) (B := ∅) (by simp)
+  change 1 + crossingEdges _ ∅ ∅ = 0 at he
+  simp [crossingEdges] at he
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
   classical
