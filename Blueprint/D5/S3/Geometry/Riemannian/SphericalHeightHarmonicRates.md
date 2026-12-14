@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicRates.exists_s
 
 *Commentary.*
 
-Fix 1/2 < c < N and orthogonal unit vectors p and u. For every ε > 0 there is a unit start whose norm error stays positive and whose limiting coefficient lies in (0, ε). A meridian start with positive radius r₀ below the first reversal latitude stays inside the reversing intervals. The radius contracts by a factor at most aₙ at step n. Since the chordal error is bounded by the radius, the limiting coefficient is at most r₀/√K. Choosing r₀ below ε√K gives the claim.
+Fix 1/2 < c < N and orthogonal unit vectors p and u. For every ε > 0 there is a unit start x ≠ p such that ‖xₙ + p‖ > 0 at every natural index n, and there is a real C with 0 < C < ε such that Tₙᶜ‖xₙ + p‖ → C as n → ∞. Here xₙ is the scheduled iterate and Tₙ = n + N. A meridian start with positive radius r₀ below the first reversal latitude stays inside the reversing intervals. The radius contracts by a factor at most aₙ at step n. Since the chordal error is bounded by the radius, the limiting coefficient is at most r₀/√K. Choosing r₀ below ε√K gives the claim.
 
 ## References
 
