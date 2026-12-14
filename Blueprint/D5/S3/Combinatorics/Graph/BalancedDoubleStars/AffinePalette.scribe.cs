@@ -69,7 +69,10 @@ internal sealed class AffinePaletteDocument : IScribeDocumentDefinition
                 + "infinitely many distinct leaf pairs for each such t. "
                 + "[Question 1.2](https://arxiv.org/html/2612.18292v1#S1.Thmtheorem2) · "
                 + "[Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2)",
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("khamseh-safareh-2026-problem-9-2-affine-palette"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula HasCopyDefinition()
     {
@@ -158,8 +161,8 @@ internal sealed class AffinePaletteDocument : IScribeDocumentDefinition
         new Formula.Logic(a, FormulaLogicOperator.Implies, b);
 
     private static DocumentBlock Node(string id, string declaration, string title,
-        Formula formula, string prose, DescribeRole role) =>
+        Formula formula, string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 }
