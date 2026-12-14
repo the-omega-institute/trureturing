@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.
 
 *Commentary.*
 
-Choose nine or ten red neighbors of the center. Apply the assumed bipartite alternative to an eight-by-six crossing with the remaining vertices. A red path closes at the center. A blue cycle gives a partition into two sets of eight after the center is removed.
+Choose nine or ten red neighbors of the center, taking ten whenever available. Apply the bipartite alternative between eight of these neighbors and six vertices outside the chosen set and the center. A red path closes at the center and leaves five red neighbors unused. A blue cycle gives a partition into two sets of eight after the center is removed.
 
 **Theorem 1.2 (The off-cycle side).**
 
@@ -74,7 +74,21 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.
 
 The balanced result covers degree eight throughout. Otherwise one color has a vertex of degree at least nine. The bipartite alternative and forcing in every marked cycle give the upper bound.
 
-**Theorem 1.6 (The avoiding matrix).**
+**Theorem 1.6 (Simultaneous lexicographic order).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.lex_relabel`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.lex_relabel` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Om Shah (2026). *The Ramsey number of a hexagon with k pendant edges at one vertex is 2k+5 for even k≥4*. DOI: [10.48550/arXiv.2612.03131](https://doi.org/10.48550/arXiv.2612.03131). URL: <https://arxiv.org/html/2612.03131v1#S6.Thmtheorem1>.
+
+*Commentary.*
+
+A lexicographically maximal rectangular Boolean matrix among the permutations of rows and columns within their respective marked and unmarked blocks has both axes in decreasing lexicographic order.
+
+**Theorem 1.7 (The avoiding matrix).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.exists_avoidingMatrix`
 
@@ -88,7 +102,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.
 
 Put the marks first within each side. A lexicographically maximal matrix over the remaining row and column permutations satisfies both order constraints. The row and path constraints follow from the two color avoidance hypotheses.
 
-**Theorem 1.7 (Exact order from finite obligations).**
+**Theorem 1.8 (Exact order from finite obligations).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.ramsey_seventeen_of_certificates`
 
@@ -100,13 +114,14 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.
 
 *Commentary.*
 
-The bipartite alternative and exclusion of the nine marked matrices suffice for order seventeen. The two-clique coloring excludes every smaller order.
+The bipartite alternative and exclusion of the nine marked matrices give forcing at order seventeen. The two-clique coloring gives avoidance at every smaller order. The companion bipartite and exact results discharge the finite hypotheses by kernel-checked replay.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.blue_edge_on_path`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.copy_or_marked_cycle`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.exists_avoidingMatrix`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.lex_relabel`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.off_cycle_card`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.ordinaryForces_seventeen_of_cases`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Unbalanced.ramsey_seventeen_of_certificates`

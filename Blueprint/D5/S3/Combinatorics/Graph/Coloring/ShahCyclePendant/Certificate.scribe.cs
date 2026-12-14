@@ -19,9 +19,10 @@ internal sealed class CertificateDocument : IScribeDocumentDefinition
                 "cycle, and order clauses forces a path or cycle in the ordered crossing. The permutations carry " +
                 "its injective witness back to the original coloring."),
             Entry("shah-matrix-refutation", "not_avoidingMatrix_of_refutation", "Exclusion of a marked matrix",
-                "Under avoidance, every row and path clause holds. A falsified mixed clause forces equality " +
-                "of the earlier entries and a first inversion, contradicting the row or column order. " +
-                "A refutation of such a formula therefore excludes the avoiding matrix."))));
+                "The positive clauses encode candidate sets of leaves in a row. The negative clauses " +
+                "encode seven-vertex paths with marked endpoints and five unused marks. A falsified order " +
+                "clause forces equality of the earlier entries and a first inversion within a block. " +
+                "An avoiding matrix satisfies every clause, so an LRAT refutation excludes the matrix."))));
 
     private static DocumentBlock Entry(string id, string declaration, string title, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),

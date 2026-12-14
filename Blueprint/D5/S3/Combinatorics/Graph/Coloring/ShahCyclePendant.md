@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant.target`
 
 *Commentary.*
 
-Vertices 0 through 7 form the cycle in order. Vertices 8 through 12 each have an edge to vertex 0.
+The thirteen-vertex graph is Shah's C₈⁵. Vertices 0 through 7 form the cycle in order. Vertices 8 through 12 each have an edge to vertex 0.
 
 **Theorem 1.2 (An ordinary copy).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant.not_ordinar
 
 *Commentary.*
 
-Use two red eight-cliques and blue cross edges. A red copy needs thirteen vertices in one clique. A blue copy needs four cycle vertices and five more vertices on the side opposite the root. Restricting the coloring gives avoidance at every smaller order.
+Color the edges within two disjoint sets of eight vertices red and all cross edges blue, as in Theorem 3.6 of Low and Kapbasov. A red copy of the connected target needs thirteen vertices in one clique. A blue copy needs four cycle vertices and five distinct leaves on the side opposite the root, which has only eight vertices. Restricting this coloring gives avoidance at every smaller order.
 
 **Theorem 1.4 (Forcing in the balanced colorings).**
 

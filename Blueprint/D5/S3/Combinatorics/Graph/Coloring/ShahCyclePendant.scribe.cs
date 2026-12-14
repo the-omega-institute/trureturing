@@ -14,16 +14,19 @@ internal sealed class ShahCyclePendantDocument : IScribeDocumentDefinition
         Blocks(
             Entry("shah-octagon-target", "target", "The target", DescribeRole.Definition,
                 AssessedProvenance.FromLiterature(Shah),
-                "Vertices 0 through 7 form the cycle in order. Vertices 8 through 12 each have an edge to vertex 0."),
+                "The thirteen-vertex graph is Shah's C₈⁵. Vertices 0 through 7 form the cycle in order. " +
+                "Vertices 8 through 12 each have an edge to vertex 0."),
             Entry("shah-octagon-copy", "copy_of_cycle", "An ordinary copy", DescribeRole.Theorem,
                 AssessedProvenance.FromRepo(Shah),
                 "An injective octagon and five distinct additional neighbors of its root embed the target. " +
                 "Additional host edges are permitted."),
             Entry("shah-octagon-lower", "not_ordinaryForces_of_le_sixteen", "Avoidance through order sixteen",
                 DescribeRole.Theorem, AssessedProvenance.FromLiterature(LowKapbasov),
-                "Use two red eight-cliques and blue cross edges. A red copy needs thirteen vertices in one clique. " +
-                "A blue copy needs four cycle vertices and five more vertices on the side opposite the root. " +
-                "Restricting the coloring gives avoidance at every smaller order."),
+                "Color the edges within two disjoint sets of eight vertices red and all cross edges blue, as in " +
+                "Theorem 3.6 of Low and Kapbasov. A red copy of the connected target needs thirteen vertices in " +
+                "one clique. A blue copy needs four cycle vertices and five distinct leaves on the side opposite " +
+                "the root, which has only eight vertices. Restricting this coloring gives avoidance at every " +
+                "smaller order."),
             Entry("shah-octagon-balanced", "balanced_forces", "Forcing in the balanced colorings",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Shah),
                 "Suppose every vertex has eight red neighbors in the complete host of order seventeen. " +

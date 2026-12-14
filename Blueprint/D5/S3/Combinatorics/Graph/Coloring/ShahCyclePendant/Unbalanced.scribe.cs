@@ -12,8 +12,9 @@ internal sealed class UnbalancedDocument : IScribeDocumentDefinition
         H("Crossing and marked matrix reductions"),
         Blocks(
             Entry("shah-copy-or-marked-cycle", "copy_or_marked_cycle", "The high-degree reduction",
-                "Choose nine or ten red neighbors of the center. Apply the assumed bipartite alternative to " +
-                "an eight-by-six crossing with the remaining vertices. A red path closes at the center. " +
+                "Choose nine or ten red neighbors of the center, taking ten whenever available. Apply the " +
+                "bipartite alternative between eight of these neighbors and six vertices outside the chosen " +
+                "set and the center. A red path closes at the center and leaves five red neighbors unused. " +
                 "A blue cycle gives a partition into two sets of eight after the center is removed."),
             Entry("shah-off-cycle-card", "off_cycle_card", "The off-cycle side",
                 "Removing the center and eight cycle vertices from the seventeen-vertex host leaves eight vertices."),
@@ -34,8 +35,9 @@ internal sealed class UnbalancedDocument : IScribeDocumentDefinition
                 "row and column permutations satisfies both order constraints. The row and path constraints " +
                 "follow from the two color avoidance hypotheses."),
             Entry("shah-ramsey-certificate-reduction", "ramsey_seventeen_of_certificates", "Exact order from finite obligations",
-                "The bipartite alternative and exclusion of the nine marked matrices suffice for order seventeen. " +
-                "The two-clique coloring excludes every smaller order."))));
+                "The bipartite alternative and exclusion of the nine marked matrices give forcing at order " +
+                "seventeen. The two-clique coloring gives avoidance at every smaller order. The companion " +
+                "bipartite and exact results discharge the finite hypotheses by kernel-checked replay."))));
 
     private static DocumentBlock Entry(string id, string declaration, string title, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),

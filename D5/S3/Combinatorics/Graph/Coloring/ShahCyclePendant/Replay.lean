@@ -265,18 +265,34 @@ private def replay (width : Nat) (p : Expr)
   let refute := mkApp2 (mkConst ``D5.S0.Certificates.LRATUnsatisfiable.Refutation.mk) context proof
   return result context (mkConst clausesName) refute
 
+declare_syntax_cat shahReplayText
+syntax str : shahReplayText
+syntax "[" ident,+ "]" : shahReplayText
+
+-- A partition names literal strings in order. Concatenation retains each byte.
+private def readReplayText : TSyntax `shahReplayText → TermElabM String
+  | `(shahReplayText| $literal:str) => pure literal.getString
+  | `(shahReplayText| [$parts:ident,*]) => do
+    let chunks ← parts.getElems.mapM fun part => do
+      let name ← resolveGlobalConstNoOverload part
+      let some (.defnInfo { value := .lit (.strVal bytes), .. }) := (← getEnv).find? name
+        | throwErrorAt part "expected a definition containing a literal certificate string"
+      return bytes
+    return String.join chunks.toList
+  | input => throwErrorAt input "expected literal certificate data"
+
 /-- Elaborate the bipartite alternative from its initial-clause witnesses and LRAT trace. -/
-elab "shah_bipartite_lrat" certificate:str trace:str : term =>
+elab "shah_bipartite_lrat" certificate:shahReplayText trace:shahReplayText : term => do
   replay 6 (mkConst ``OrderedBipartiteClause) bipartiteLeaf
     (mkApp3 (mkConst ``bipartiteAlternative_of_ordered_refutation))
-    certificate.getString trace.getString
+    (← readReplayText certificate) (← readReplayText trace)
 
 /-- Elaborate a marked matrix exclusion from its initial-clause witnesses and LRAT trace. -/
-elab "shah_marked_lrat" a:num b:num certificate:str trace:str : term => do
+elab "shah_marked_lrat" a:num b:num certificate:shahReplayText trace:shahReplayText : term => do
   let rows := toExpr a.getNat
   let columns := toExpr b.getNat
   replay 8 (mkApp2 (mkConst ``MarkedClause) rows columns) (markedLeaf rows columns)
     (mkApp5 (mkConst ``not_avoidingMatrix_of_refutation) rows columns)
-    certificate.getString trace.getString
+    (← readReplayText certificate) (← readReplayText trace)
 
 end D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
