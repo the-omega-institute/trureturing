@@ -83,3 +83,8 @@ counts are split. The stated split makes the comparison with the star
 threshold work and gives distinct counterexamples for unbounded $p$.
 The one-leaf equality in Theorem 3.1 concerns a disjoint range of
 parameters. [Theorem 3.1](https://arxiv.org/html/2612.18292v1#S3.Thmtheorem1)
+
+## ASSUMED-UNVERIFIED
+
+The literature screen in the preregistration has limited coverage.
+Priority among results outside that screen is unverified. [Issue #44357](https://github.com/the-omega-institute/trureturing/issues/44357)
