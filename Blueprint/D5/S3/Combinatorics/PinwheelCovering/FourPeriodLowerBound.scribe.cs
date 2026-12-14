@@ -55,6 +55,14 @@ internal sealed class FourPeriodLowerBoundDocument : IScribeDocumentDefinition
                     "For z > 0, the image of the period function is exactly the set {2, 3, 5, 8z + 1}. "
                     + "The long period is at least 9, so the instance has four distinct positive period values."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("four-period-density"),
+                DeclarationHandle.Create(Prefix + "fourPeriodDensity"),
+                H("Density of the Instance"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text(
+                    "For each natural z, the density is the rational sum of reciprocals over all labelled agents "
+                    + "in the instance."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("four-period-density-gap"),
                 DeclarationHandle.Create(Prefix + "four_period_density_gap"),
                 H("Exact Density Deficit"), StatementSource.WithoutFormula(),

@@ -110,38 +110,48 @@ end eightSlotWindow
 namespace schedulability
 
 abbrev signature := SingleDependentReadout.signature ℕ (fun z => Fin 3 ⊕ Fin z → ℕ)
-  (fun _ => Prop)
+  (fun _ => Bool)
 
-def actual : Realization signature := realize signature (fun _ _ periods => Schedulable periods)
+noncomputable def actual : Realization signature := realize signature
+  (fun _ _ periods => @decide (Schedulable periods) (Classical.propDecidable _))
   (fun e => nomatch e)
 
-def rejected : Realization signature := realize signature (fun _ _ _ => True) (fun e => nomatch e)
+def rejected : Realization signature := realize signature (fun _ _ _ => true) (fun e => nomatch e)
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ z : ℕ, ¬ R.readout () z (fourPeriod z)
+  Law R := ∀ z : ℕ, ¬ R.readout () z (fourPeriod z) = true
 
-private theorem rejected_law : ¬ arena.Law rejected := fun h => h 0 True.intro
+private theorem rejected_law : ¬ arena.Law rejected := fun h => h 0 rfl
 
 private theorem dependence : ObservationalDependence signature actual := by
+  classical
   intro i
   refine ⟨0, fourPeriod 0, fun _ => 1, ?_⟩
-  change Schedulable (fourPeriod 0) ≠ Schedulable (fun _ => 1)
+  change decide (Schedulable (fourPeriod 0)) ≠ decide (Schedulable (fun _ => 1))
   have hunit : Schedulable (fun _ : Fin 3 ⊕ Fin 0 => 1) := by
     refine ⟨fun _ => .inl 0, ?_⟩
     intro s t hst _
     change (1 : ℤ) ≤ t - s
     omega
-  exact fun heq => four_period_nonschedulable 0 (heq.mpr hunit)
+  simp [four_period_nonschedulable, hunit]
 
-def family : Registration arena (type_of% @four_period_nonschedulable) where
+noncomputable def family : Registration arena (type_of% @four_period_nonschedulable) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨four_period_nonschedulable, rejected, rejected_law⟩
+  bridge := by
+    classical
+    change (∀ z, ¬ Schedulable (fourPeriod z)) ↔
+      (∀ z, ¬ decide (Schedulable (fourPeriod z)) = true)
+    simp
+  variation := ⟨by
+    classical
+    intro z
+    change ¬ decide (Schedulable (fourPeriod z)) = true
+    simp [four_period_nonschedulable], rejected, rejected_law⟩
   sensitivity := SingleDependentReadout.sensitivity arena.Law _ _ rejected_law
   dependence := dependence
 
-def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@four_period_nonschedulable) (Realization signature) Unit Unit where
   unitName := `D5.S3.Combinatorics.PinwheelCovering.four_period_nonschedulable.__information_unit
   realizationName :=
@@ -169,7 +179,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
-      booleanPredicate := false }] }
+      booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -249,7 +259,7 @@ namespace densityGap
 abbrev signature := SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℚ)
 
 def actual : Realization signature := realize signature
-  (fun _ _ z => ∑ i : Fin 3 ⊕ Fin z, (1 : ℚ) / fourPeriod z i) (fun e => nomatch e)
+  (fun _ _ z => fourPeriodDensity z) (fun e => nomatch e)
 
 def rejected : Realization signature := realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
@@ -266,8 +276,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
   refine ⟨(), 1, 2, ?_⟩
-  change (∑ j : Fin 3 ⊕ Fin 1, (1 : ℚ) / fourPeriod 1 j) ≠
-    ∑ j : Fin 3 ⊕ Fin 2, (1 : ℚ) / fourPeriod 2 j
+  change fourPeriodDensity 1 ≠ fourPeriodDensity 2
   rw [four_period_density_gap 1, four_period_density_gap 2]
   norm_num
 

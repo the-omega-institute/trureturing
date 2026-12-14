@@ -137,11 +137,14 @@ theorem four_period_values {z : ℕ} (hz : 0 < z) :
     · exact ⟨.inl 2, rfl⟩
     · exact ⟨.inr ⟨0, hz⟩, rfl⟩
 
+/-- The density of the four-period instance, summing once per agent. -/
+def fourPeriodDensity (z : ℕ) : ℚ :=
+  ∑ i : Fin 3 ⊕ Fin z, (1 : ℚ) / fourPeriod z i
+
 /-- The exact positive deficit of the density from 139/120. -/
 theorem four_period_density_gap (z : ℕ) :
-    (∑ i : Fin 3 ⊕ Fin z, (1 : ℚ) / fourPeriod z i) =
-      139 / 120 - 1 / (8 * (8 * (z : ℚ) + 1)) := by
-  rw [Fintype.sum_sum_type, Fin.sum_univ_three]
+    fourPeriodDensity z = 139 / 120 - 1 / (8 * (8 * (z : ℚ) + 1)) := by
+  rw [fourPeriodDensity, Fintype.sum_sum_type, Fin.sum_univ_three]
   change (1 : ℚ) / 2 + 1 / 3 + 1 / 5 +
     (∑ _ : Fin z, (1 : ℚ) / ((8 * z + 1 : ℕ) : ℚ)) = _
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
@@ -152,14 +155,15 @@ theorem four_period_density_gap (z : ℕ) :
 
 /-- The densities stay strictly below 139/120 and converge to it. -/
 theorem four_period_density_from_below :
-    (∀ z : ℕ, (∑ i : Fin 3 ⊕ Fin z, (1 : ℚ) / fourPeriod z i) < 139 / 120) ∧
-      Tendsto (fun z : ℕ => ∑ i : Fin 3 ⊕ Fin z, (1 : ℚ) / fourPeriod z i) atTop
-        (𝓝 (139 / 120 : ℚ)) := by
+    (∀ z : ℕ, fourPeriodDensity z < 139 / 120) ∧
+      Tendsto (fun z => fourPeriodDensity z) atTop (𝓝 (139 / 120 : ℚ)) := by
   constructor
   · intro z
     rw [four_period_density_gap]
     exact sub_lt_self _ (by positivity)
-  · simp only [four_period_density_gap]
+  · have hdensity : fourPeriodDensity = fun z : ℕ => 139 / 120 - 1 / (8 * (8 * (z : ℚ) + 1)) :=
+      funext four_period_density_gap
+    simp only [hdensity]
     have hden : Tendsto (fun z : ℕ => 8 * (8 * (z : ℚ) + 1)) atTop atTop := by
       apply tendsto_atTop_mono _ tendsto_natCast_atTop_atTop
       intro z
