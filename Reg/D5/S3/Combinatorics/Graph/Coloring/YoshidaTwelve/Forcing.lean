@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Observe the upper index test of the joined ranges. -/
+/-! Observe the final stop used to bound the joined ranges. -/
 
 namespace Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing
 
@@ -13,27 +13,27 @@ open _root_.D5.S3.Combinatorics.Graph.Coloring
 open YoshidaTwelve
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Nat (fun _ => Nat) (fun _ => Bool)
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Nat) (fun _ => Nat)
 
-private noncomputable def actual : Realization signature :=
+private def actual : Realization signature :=
   realize signature
-    (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e)
+    (fun _ _ n => n) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature
-    (fun _ _ _ => true) (fun e => nomatch e)
+    (fun _ _ _ => (2 : Nat)) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ {P : Nat → Prop} {start mid stop : Nat},
     (∀ i, start ≤ i → i < mid → P i) →
     (∀ i, mid ≤ i → i < stop → P i) →
-    ∀ i, start ≤ i → R.readout () stop i = true → P i
+    ∀ i, start ≤ i → i < R.readout () () stop → P i
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have falseBound : 1 < 1 := @h (· < 1) 0 0 1
-    (fun i _ hi => (Nat.not_lt_zero i hi).elim) (fun _ _ hi => hi) 1 (by decide) rfl
+    (fun i _ hi => (Nat.not_lt_zero i hi).elim) (fun _ _ hi => hi) 1 (by decide) (by decide)
   exact (Nat.lt_irrefl 1) falseBound
 
 noncomputable def sourceRegistration : Registration arena (type_of% (@split_cover)) where
@@ -44,7 +44,7 @@ noncomputable def sourceRegistration : Registration arena (type_of% (@split_cove
     arena.Law actual rejected rejected_law
   dependence := by
     intro _
-    refine ⟨1, 0, 1, ?_⟩
+    refine ⟨(), 0, 1, ?_⟩
     simp [actual, realize]
 
 noncomputable def registration :
@@ -64,7 +64,7 @@ noncomputable def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e))
+    (fun _ _ n => n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -72,13 +72,13 @@ noncomputable def registration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing
     definition := none
-    coordinates := #[3]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "domain"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "domain", "arg"]
+      stateBinder := 3
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

@@ -3,7 +3,7 @@ import D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Targ
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! The ordinary forcing predicate changes between eleven and twelve vertices. -/
+/-! Observe the host order passed to the ordinary forcing predicate. -/
 
 namespace Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target55.Lower
 
@@ -14,28 +14,27 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open YoshidaTargetRamsey
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Nat) (fun _ => Bool)
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Nat) (fun _ => Nat)
 
-private noncomputable def actual : Realization signature :=
+private def actual : Realization signature :=
   realize signature
-    (fun _ _ n => @decide (OrdinaryForces target n) (Classical.propDecidable _)) (fun e => nomatch e)
+    (fun _ _ n => n) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature
-    (fun _ _ _ => true) (fun e => nomatch e)
+    (fun _ _ _ => (12 : Nat)) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {n : Nat}, n ≤ 11 → ¬ R.readout () () n = true
+  Law R := ∀ {n : Nat}, n ≤ 11 → ¬ OrdinaryForces target (R.readout () () n)
 
 private theorem rejectedLaw : ¬ arena.Law rejected :=
-  fun law => law (Nat.le_refl 11) rfl
+  fun law => law (Nat.le_refl 11) forces_twelve.ordinary
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨(), 11, 12, ?_⟩
-  have below : ¬ OrdinaryForces target 11 := lower_bound (Nat.le_refl 11)
-  simp [actual, realize, below, forces_twelve.ordinary]
+  simp [actual, realize]
 
 noncomputable def sourceRegistration : Registration arena (type_of% (@lower_bound)) where
   actual := actual
@@ -62,7 +61,7 @@ noncomputable def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ _ n => @decide (OrdinaryForces target n) (Classical.propDecidable _)) (fun e => nomatch e))
+    (fun _ _ n => n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -72,11 +71,11 @@ noncomputable def registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "arg"]
+      path := #["body", "body", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
