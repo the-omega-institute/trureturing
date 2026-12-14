@@ -6,7 +6,7 @@ internal sealed class FourPeriodLowerBoundDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/PinwheelCovering/FourPeriodLowerBound.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/jalan2026pinwheelcovering");
+        LibraryNoteRef.Create("D5/L/WordFactorizations/jalan2026pinwheelcovering");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Jalan's nonschedulable four-period family and its density limit of 139/120.",

@@ -6,7 +6,7 @@ internal sealed class FourPeriodUpperBoundDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/PinwheelCovering/FourPeriodUpperBound.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/jalan2026pinwheelcovering");
+        LibraryNoteRef.Create("D5/L/WordFactorizations/jalan2026pinwheelcovering");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact four-period density threshold for pinwheel covering.",
@@ -26,7 +26,7 @@ internal sealed class FourPeriodUpperBoundDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("For any finite set of labelled agents with positive integer periods taking at most four distinct values, a schedule assigns exactly one agent to each of the slots 1, 2, 3, and so on. If the same agent is assigned to slots s < t, its period is at most t−s. Density is the real sum of reciprocal periods over agents. The least real cutoff at or above which every such instance admits a schedule is 139/120, the k = 4 value in Jalan's Conjecture 8.1.")),
-                    Paragraph(Text("The schedule model is in §2 of arXiv:2612.00099v1. Theorem 4.2 gives the lower family and §8 states Conjecture 8.1. The scoped statement is recorded in issue #44057. <https://arxiv.org/html/2612.00099v1#S8.Thmconjecture1> <https://github.com/the-omega-institute/trureturing/issues/44057>")),
+                    Paragraph(Text("The schedule model is in §2 of arXiv:2612.00099v1. Theorem 4.2 gives the lower family and §8 states Conjecture 8.1. <https://arxiv.org/html/2612.00099v1#S8.Thmconjecture1>")),
                     Paragraph(Text("At 139/120, restricting four_period_threshold to positive slots gives the schedule after casting the finite rational density sum to the reals. For each smaller real cutoff, choose a rational q strictly between it and 139/120. The rational limit four_period_density_from_below supplies a positive z for which the density of fourPeriod z exceeds q. That instance has four period values and violates the guarantee by four_period_no_positive_assignment, which uses only slots at or after 1."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(

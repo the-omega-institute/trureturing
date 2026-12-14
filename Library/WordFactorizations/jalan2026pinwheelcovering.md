@@ -16,6 +16,12 @@ triage: anchor
 
 Section 2 defines a schedule on the positive integer slots by requiring each slot to receive one agent and distinct uses of the same agent to be at least its period apart. Lemma 4.1 adds a team of z agents of period Lz + 1 to agents that cannot fill L consecutive slots. Lemma 4.2, attributed to Kawamura and Soejima, gives the needed obstruction for the periods 2, 3, 5, 9, and so on. Theorem 4.2 uses these two lemmas to build nonschedulable families and take their density limits.
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2612.00099
+
+URL: https://arxiv.org/abs/2612.00099v1
+
 - [Section 2, p. 2](https://arxiv.org/pdf/2612.00099v1#page=2)
 - [Lemma 4.1, p. 3](https://arxiv.org/pdf/2612.00099v1#page=3)
 - [Lemma 4.2 and Theorem 4.2, p. 4](https://arxiv.org/pdf/2612.00099v1#page=4)
