@@ -2,6 +2,8 @@ import D5.S3.Geometry.AngularReadouts.AffineDetectorKnownGain
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Source registration for the fixed-table collision and matched rotation classification. -/
+
 namespace Reg.D5.S3.Geometry.AngularReadouts.AffineDetectorKnownGain
 
 noncomputable section
@@ -76,6 +78,7 @@ def collisionAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.AngularReadouts.AffineDetectorKnownGain
+    definition := none
     coordinates := #[2, 3, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "body",
@@ -87,7 +90,6 @@ def collisionAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   continuation := .unknown
   familyRecord := none
   options := #[]
-
 
 private abbrev matchedSignature :=
   Reg.Support.SingleDependentReadout.signature Unit (fun _ => Rotation) (fun _ => ℝ)
@@ -171,11 +173,12 @@ def matchedAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.AngularReadouts.AffineDetectorKnownGain
+    definition := none
     coordinates := #[]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body","body",
         "arg","fn","arg","body","arg","body","arg","arg","fn","arg","fn","arg"]
-      stateBinder := 5
+      stateBinder := 12
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
