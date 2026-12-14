@@ -27,7 +27,7 @@ requires $x\in B$, $y\in[0,1]\setminus B$, and $m\in\mathbb Z$ with
 $x+y=r+m$. The second summand may be either endpoint, a rational in the
 interval, or an irrational with unbounded digits.
 [Conjecture 2.8](https://arxiv.org/html/2506.12513v2#S2.Thmtheorem8) ·
-[Library note](../Library/Asymptotics/gravgaardlee2026decomposition.md)
+[Library note](../Library/Analysis/gravgaardlee2026decomposition.md)
 
 ## Motivation
 

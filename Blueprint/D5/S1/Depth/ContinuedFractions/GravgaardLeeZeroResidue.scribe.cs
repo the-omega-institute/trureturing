@@ -7,7 +7,7 @@ internal sealed class GravgaardLeeZeroResidueDocument : IScribeDocumentDefinitio
     private const string Owner =
         "D5/S1/Depth/ContinuedFractions/GravgaardLeeZeroResidue.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Asymptotics/gravgaardlee2026decomposition");
+        LibraryNoteRef.Create("D5/L/Analysis/gravgaardlee2026decomposition");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A bounded continued fraction and a point in the unit-interval complement of the "
