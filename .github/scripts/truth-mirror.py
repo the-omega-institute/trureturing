@@ -26,13 +26,38 @@ release_digest = reader["release_digest"]
 publication_source = reader["publication_source"]
 
 
-def api(path, *options):
-    return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/{path}", *options]))
+def api(path):
+    return json.loads(reader["gh_read"]("api", "--include", f"repos/{REPO}/{path}"))
 
 
 def asset_digest(path):
     with path.open("rb") as stream:
         return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def release_for_publish(tag):
+    query = """
+      query($owner: String!, $name: String!, $tag: String!) {
+        repository(owner: $owner, name: $name) {
+          nameWithOwner
+          release(tagName: $tag) { databaseId }
+        }
+      }"""
+    repository = reader["history_query"](REPO, query, tag=tag)
+    if repository is None or repository["nameWithOwner"] != REPO:
+        raise ValueError("cannot confirm the Truth release repository")
+    # The protected publish job grants contents: write, so this lookup can see drafts.
+    match = repository["release"]
+    if match is None:
+        return None
+    release_id = match["databaseId"]
+    if type(release_id) is not int or release_id < 1:
+        raise ValueError(f"invalid release ID for {tag}")
+    # REST exposes asset state, including starter assets left by failed uploads.
+    release = api(f"releases/{release_id}")
+    if release["id"] != release_id or release["tag_name"] != tag or type(release["draft"]) is not bool:
+        raise ValueError(f"unexpected release metadata for {tag}")
+    return release
 
 
 def publish(assets, reference):
@@ -41,32 +66,33 @@ def publish(assets, reference):
     source = publication_source(tag, record)
     if not re.fullmatch(re.escape(REGISTRY) + r"@sha256:[a-f0-9]{64}", reference):
         raise ValueError("invalid Truth OCI reference")
-    result = subprocess.run(["gh", "release", "view", tag, "--repo", REPO, "--json", "isDraft,assets"],
-                            capture_output=True, text=True)
-    if result.returncode:
-        if result.stderr.strip().lower() != "release not found":
-            raise RuntimeError(result.stderr.strip())
+    release = release_for_publish(tag)
+    if release is None:
         # GitHub creates the distribution tag on the default branch.
         subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--draft",
                         "--title", f"Truth release {tag.removeprefix('truth-release-')}",
                         "--notes", f"DAG and truth bundle for {source}. OCI: {reference}."], check=True)
         existing = {}
     else:
-        release = json.loads(result.stdout)
-        if not release["isDraft"]:
+        if not release["draft"]:
             return
         existing = {asset["name"]: asset for asset in release["assets"]}
+        if len(existing) != len(release["assets"]):
+            raise ValueError(f"duplicate asset names on draft {tag}")
 
     pending = []
+    starters = []
     for name in ("DAG.md", tag + ".tar.gz", RECORD):
         asset = existing.get(name)
         if asset and asset["state"] == "starter":
-            subprocess.run(["gh", "release", "delete-asset", tag, name, "--repo", REPO, "--yes"], check=True)
+            starters.append(name)
         elif asset:
             if asset["state"] != "uploaded" or asset["digest"] != asset_digest(assets / name):
                 raise ValueError(f"conflicting asset on draft {tag}: {name}")
             continue
         pending.append(assets / name)
+    for name in starters:
+        subprocess.run(["gh", "release", "delete-asset", tag, name, "--repo", REPO, "--yes"], check=True)
     if pending:
         subprocess.run(["gh", "release", "upload", tag, *pending, "--repo", REPO], check=True)
     # Resumed drafts may still have a historical target saved by an earlier publisher.
@@ -275,8 +301,13 @@ def promote(tag, source, reference, assets):
     elif latest["id"] != candidate["id"]:
         page["make_latest"] = "false"
     # Do not reuse a legacy target when updating release metadata. Existing tags stay put.
-    api(f"releases/{candidate['id']}", "--method", "PATCH", "-f", "target_commitish=dev",
-        *(arg for key, val in page.items() for arg in ("-f", f"{key}={val}")))
+    command = [
+        "gh", "api", f"repos/{REPO}/releases/{candidate['id']}", "--method", "PATCH", "-f", "target_commitish=dev",
+    ]
+    for key, value in page.items():
+        command.extend(["-f", f"{key}={value}"])
+    # Execute the PATCH once, independently of the retryable Latest readback.
+    json.loads(subprocess.check_output(command))
     expected = tag if relation == "ahead" else latest["tag_name"]
     if api("releases/latest")["tag_name"] != expected:
         raise ValueError("Latest differs from the expected release after updating the mirror")
