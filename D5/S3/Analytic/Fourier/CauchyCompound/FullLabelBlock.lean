@@ -85,10 +85,6 @@ local notation "P" => ScalarSplit.ofBiorthogonal v ℓ h
 local notation "𝓕" => LinearMap.range
   (ContinuousLinearMap.toLinearMap (ScalarSplit.projection (ScalarSplit.ofBiorthogonal v ℓ h) none))
 
-private theorem reference_idem (a : Fin k → Option κ) :
-    IsIdempotentElem (assignmentProjection P a) := by
-  simpa [IsIdempotentElem] using assignmentProjection_mul P a a
-
 omit [IsFiniteMeasure μ] in
 private theorem residual_idem : IsIdempotentElem ((P).projection none) := by
   simpa [IsIdempotentElem] using (P).mul_projection none none

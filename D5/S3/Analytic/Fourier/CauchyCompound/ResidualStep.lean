@@ -89,13 +89,12 @@ private theorem fullLabel_intertwines :
   exact ⟨e, fun x => by simpa only [Complex.ofReal_prod] using he x⟩
 
 set_option maxHeartbeats 1600000 in
--- The projected eigenvectors and resolvents use a separate range subtype for each signature.
-/-- The compound radius equals the full-label radius. All right and left Perron data
-are supported by the full-label projection. -/
+-- The projected eigenvectors use a separate range subtype for each signature.
+/-- The compound radius equals the full-label radius. Every right Perron eigenvector
+is fixed by the full-label projection. -/
 theorem continuedCauchyCompoundOp_perron_fullLabel (hgap : ∀ i, ρ < d i) :
     r = D * ρ ∧
-    (∀ f : H, A f = (r : ℂ) • f → B f = f) ∧
-    (∀ φ : H →L[ℂ] ℂ, (∀ f, φ (A f) = (r : ℂ) * φ f) → ∀ f, φ (B f) = φ f) := by
+    (∀ f : H, A f = (r : ℂ) • f → B f = f) := by
   classical
   let blocks := continuedCauchyCompoundOp_blocks (k := degree) hN hm hb P hP
   let L (s : Finset κ × ℕ) := restrictRange (blocks.2.2.1 s)
@@ -177,7 +176,7 @@ theorem continuedCauchyCompoundOp_perron_fullLabel (hgap : ∀ i, ρ < d i) :
       B f = ∑ s ∈ signatures degree κ, chamberBlock P s f :=
         (Finset.sum_eq_single_of_mem _ hmem fun s _ hs => hzero s hs).symm
       _ = f := hsum f
-  refine ⟨le_antisymm ?_ hlower, hright, ?_⟩
+  refine ⟨le_antisymm ?_ hlower, hright⟩
   · let : CompleteSpace (B).range := (blocks.2.2.2 (univ, 1)).completeSpace_coe
     obtain ⟨_, u, _, hu, _, huA, _, _, _⟩ :=
       continuedCauchyCompoundOp_positivePerronPair (k := degree) (by omega) hN hm hb
@@ -187,30 +186,6 @@ theorem continuedCauchyCompoundOp_perron_fullLabel (hgap : ∀ i, ρ < d i) :
     have hbound := norm_le_radius (mem_spectrum_of_eigen
       (fun hz => hu₀ (congrArg Subtype.val hz)) hy)
     rwa [hrnorm, hfull] at hbound
-  · intro φ hφ f
-    have hzero (s : Finset κ × ℕ) (hs : s ≠ (univ, 1)) : φ (chamberBlock P s f) = 0 := by
-      by_cases hsize : s.1.card + s.2 = degree
-      · let : CompleteSpace (chamberBlock (k := degree) P s).range :=
-          (blocks.2.2.2 s).completeSpace_coe
-        have hn : (r : ℂ) ∉ spectrum ℂ (L s) := by
-          intro hzmem
-          have hbound := norm_le_radius hzmem
-          rw [hrnorm] at hbound
-          exact (hproper s hsize hs).not_ge hbound
-        obtain ⟨U, hU⟩ := spectrum.notMem_iff.mp hn
-        let y := (chamberBlock (k := degree) P s).rangeRestrict f
-        let w := (↑U⁻¹ : End _) y
-        have hsol : (algebraMap ℂ _ (r : ℂ) - L s) w = y := by
-          rw [← hU]
-          change ((↑U : End _) * ↑U⁻¹) y = y
-          rw [U.mul_inv, one_apply_eq_self]
-        have hy := congrArg (fun z : (chamberBlock (k := degree) P s).range => φ z.val) hsol
-        change φ ((r : ℂ) • w.val - A w.val) = φ (chamberBlock P s f) at hy
-        rwa [map_sub, map_smul, smul_eq_mul, hφ, sub_self, eq_comm] at hy
-      · rw [hbad s hsize, map_zero]
-    have hf := congrArg φ (hsum f)
-    rw [map_sum] at hf
-    rwa [Finset.sum_eq_single_of_mem _ hmem fun s _ hs => hzero s hs] at hf
 
 set_option maxHeartbeats 4600000 in
 -- Comparing the two residual restrictions requires elaboration through nested range and kernel subtypes.
@@ -237,7 +212,7 @@ theorem continuedCauchyScalarOp_extendBiorthogonal (hgap : ∀ i, ρ < d i) :
   have hd (i : κ) : 0 < d i := hρ.trans (hgap i)
   have hD : (D : ℂ) ≠ 0 := Finset.prod_ne_zero_iff.mpr
     fun i _ => Complex.ofReal_ne_zero.mpr (hd i).ne'
-  obtain ⟨hrad, hright, _⟩ := continuedCauchyCompoundOp_perron_fullLabel hN hm hb v ℓ h d hv hℓ hgap
+  obtain ⟨hrad, hright⟩ := continuedCauchyCompoundOp_perron_fullLabel hN hm hb v ℓ h d hv hℓ hgap
   have hscale : (r : ℂ) = (D : ℂ) * (ρ : ℂ) := by
     simpa only [Complex.ofReal_mul, Complex.ofReal_prod] using congrArg Complex.ofReal hrad
   obtain ⟨e, he⟩ := fullLabel_intertwines hN hm hb v ℓ h d hv hℓ
@@ -285,14 +260,11 @@ theorem continuedCauchyScalarOp_extendBiorthogonal (hgap : ∀ i, ρ < d i) :
   have hline (y : (Q).range) (hy : R y = (ρ : ℂ) • y) : ∃ c : ℂ, y = c • x := by
     have hAy : A (e y).val = (r : ℂ) • (e y).val := by
       rw [he, hy, map_smul, Submodule.coe_smul, smul_smul, ← hscale]
-    obtain ⟨c, hc⟩ := (hker 0 (e y).val).mp (by
-      rw [Nat.zero_add, pow_one]
-      exact sub_eq_zero.mpr hAy)
+    obtain ⟨c, hc⟩ := (hker (e y).val).mp (sub_eq_zero.mpr hAy)
     refine ⟨c, e.injective (Subtype.ext ?_)⟩
     rw [map_smul, Submodule.coe_smul, hex]
     exact hc
-  obtain ⟨hF, _, _, hstrict, _⟩ :=
-    compact_split_of_simple_peripheral hRc hρ hψx hRx hψ hRper hline
+  obtain ⟨hF, hstrict⟩ := compact_split_of_simple_peripheral hRc hρ hψx hψ hRper hline
   let φ : E →L[ℂ] ℂ := ψ.comp (Q).rangeRestrict
   have hQfix (y : (Q).range) : (Q).rangeRestrict y.val = y := by
     apply Subtype.ext

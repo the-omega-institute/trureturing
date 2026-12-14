@@ -8,8 +8,8 @@
 
 import D5.S3.Analytic.Fourier.CauchyCompoundOperator
 
-/-! The continued compound splits into its simple peripheral eigenline and
-the invariant kernel of its left Perron functional, with a strict spectral gap. -/
+/-! The continued compound has a simple peripheral eigenline and a strict spectral
+gap on the invariant kernel of its left Perron functional. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -189,8 +189,8 @@ private theorem peripheral_pairing {N m b : ℝ} (hk : 0 < k) (hN : 0 < N)
   rw [← inner_smul_right, ← heig, pair_adjoint hleig]
 
 /-- The positive real radius is the unique peripheral spectral value.
-Its generalized eigenspace at each positive order is the complex span of the
-positive right Perron vector, which pairs nontrivially with the left one. -/
+Its eigenspace is the complex span of the positive right Perron vector,
+which pairs nontrivially with the left one. -/
 theorem continuedCauchyCompoundOp_perronSimple {N m b : ℝ} (hk : 0 < k)
     (hN : 0 < N) (hm : 0 < m) (hb : b ∈ Icc (-N) N) :
     let T := continuedCauchyCompoundOp k hN hm hb
@@ -201,8 +201,8 @@ theorem continuedCauchyCompoundOp_perronSimple {N m b : ℝ} (hk : 0 < k)
       (∀ᵐ X ∂compoundMeasure k m, (u X).im = 0 ∧ 0 < (u X).re) ∧
       (∀ᵐ X ∂compoundMeasure k m, (ℓ X).im = 0 ∧ 0 < (ℓ X).re) ∧
       ⟪ℓ, u⟫_ℂ ≠ 0 ∧
-      ∀ (n : ℕ) (f : Lp ℂ 2 (compoundMeasure k m)),
-        ((T - (r : ℂ) • 1) ^ (n + 1)) f = 0 ↔ ∃ c : ℂ, f = c • u := by
+      ∀ f : Lp ℂ 2 (compoundMeasure k m),
+        (T - (r : ℂ) • 1) f = 0 ↔ ∃ c : ℂ, f = c • u := by
   intro T r
   obtain ⟨hr, u, ℓ, hu, -, hueig, hℓeig, hupos, hℓpos⟩ :=
     continuedCauchyCompoundOp_positivePerronPair hk hN hm hb
@@ -234,7 +234,10 @@ theorem continuedCauchyCompoundOp_perronSimple {N m b : ℝ} (hk : 0 < k)
       change (T f - (r : ℂ) • f = 0) ↔ _
       exact sub_eq_zero
     have hDu := (hD u).mpr hueig
-    have hker (f : Lp ℂ 2 (compoundMeasure k m)) (hf : D f = 0) : ∃ c : ℂ, f = c • u := by
+    intro f
+    change D f = 0 ↔ _
+    constructor
+    · intro hf
       let c := ⟪ℓ, f⟫_ℂ / ⟪ℓ, u⟫_ℂ
       refine ⟨c, sub_eq_zero.mp ?_⟩
       by_contra hne
@@ -243,48 +246,21 @@ theorem continuedCauchyCompoundOp_perronSimple {N m b : ℝ} (hk : 0 < k)
         rw [inner_sub_right, inner_smul_right]
         exact sub_eq_zero.mpr (div_mul_cancel₀ _ hpair).symm
       exact (hper _ _ hrnorm hne ((hD _).mp hDf)).2 horth
-    have hpairD (f : Lp ℂ 2 (compoundMeasure k m)) : ⟪ℓ, D f⟫_ℂ = 0 := by
-      change ⟪ℓ, T f - (r : ℂ) • f⟫_ℂ = 0
-      rw [inner_sub_right, pair_adjoint hℓeig, inner_smul_right, sub_self]
-    have hpowers (n : ℕ) (f : Lp ℂ 2 (compoundMeasure k m))
-        (hf : (D ^ (n + 1)) f = 0) : D f = 0 := by
-      induction n with
-      | zero => simpa using hf
-      | succ n ih =>
-        have hn : D ((D ^ (n + 1)) f) = 0 := by
-          simpa only [pow_succ', mul_apply_eq_comp] using hf
-        obtain ⟨c, hc⟩ := hker _ hn
-        have horth : ⟪ℓ, (D ^ (n + 1)) f⟫_ℂ = 0 := by
-          rw [pow_succ', mul_apply_eq_comp]
-          exact hpairD _
-        rw [hc, inner_smul_right, mul_eq_zero] at horth
-        exact ih (hc.trans (by rw [horth.resolve_right hpair, zero_smul]))
-    intro n f
-    change (D ^ (n + 1)) f = 0 ↔ _
-    constructor
-    · exact fun hf => hker f (hpowers n f hf)
     · rintro ⟨c, rfl⟩
-      rw [pow_succ, mul_apply_eq_comp, map_smul, hDu, smul_zero, map_zero]
+      rw [map_smul, hDu, smul_zero]
 
-/-- A simple positive peripheral eigenline of a compact operator splits off continuously
-using a normalized left eigenfunctional. The restriction to its kernel has smaller radius. -/
+/-- A normalized left eigenfunctional for a simple positive peripheral eigenline
+of a compact operator has an invariant kernel with strictly smaller spectral radius. -/
 theorem compact_split_of_simple_peripheral {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [CompleteSpace E] {T : E →L[ℂ] E} (hT : IsCompactOperator T)
     {u : E} {φ : E →L[ℂ] ℂ}
     (hr : 0 < (spectralRadius ℂ T).toReal) (hφu : φ u = 1)
-    (hu : T u = ((spectralRadius ℂ T).toReal : ℂ) • u)
     (hφ : ∀ x, φ (T x) = ((spectralRadius ℂ T).toReal : ℂ) * φ x)
     (hper : ∀ z ∈ spectrum ℂ T, ‖z‖ = (spectralRadius ℂ T).toReal →
       z = ((spectralRadius ℂ T).toReal : ℂ))
     (hline : ∀ x, T x = ((spectralRadius ℂ T).toReal : ℂ) • x → ∃ c : ℂ, x = c • u) :
     ∃ hF : ∀ x ∈ φ.ker, T x ∈ φ.ker,
-      let S := T.restrict hF
-      IsClosed (φ.ker : Set E) ∧ IsCompactOperator S ∧
-      spectralRadius ℂ S < spectralRadius ℂ T ∧
-      ∃ e : (ℂ × φ.ker) ≃L[ℂ] E,
-        (∀ c y, e (c, y) = c • u + (y : E)) ∧
-        (∀ x, (e.symm x).1 = φ x) ∧
-        (∀ c y, T (e (c, y)) = e (((spectralRadius ℂ T).toReal : ℂ) * c, S y)) := by
+      spectralRadius ℂ (T.restrict hF) < spectralRadius ℂ T := by
   let hF : ∀ x ∈ φ.ker, T x ∈ φ.ker := fun x hx => by
     change φ x = 0 at hx
     change φ (T x) = 0
@@ -295,7 +271,7 @@ theorem compact_split_of_simple_peripheral {E : Type*} [NormedAddCommGroup E]
   have hrad : 0 < spectralRadius ℂ T := pos_of_ne_zero (by
     intro h
     simp [h] at hr)
-  refine ⟨hF, hclosed, hS, ?_, ?_⟩
+  refine ⟨hF, ?_⟩
   · change spectralRadius ℂ S < spectralRadius ℂ T
     rcases subsingleton_or_nontrivial φ.ker with htrivial | hnontrivial
     · have hzero : S = 0 := Subsingleton.elim _ _
@@ -324,31 +300,6 @@ theorem compact_split_of_simple_peripheral {E : Type*} [NormedAddCommGroup E]
     have hφy : φ y = 0 := y.property
     have hc₀ : c = 0 := by simpa [hc, hφu] using hφy
     exact hy₀ (by simp [hc, hc₀])
-  · let toSpace := (ContinuousLinearMap.toSpanSingleton ℂ u).coprod φ.ker.subtypeL
-    let residual := ((ContinuousLinearMap.id ℂ E) - φ.smulRight u).codRestrict φ.ker
-      (fun x => by
-        change φ (x - φ x • u) = 0
-        simp [hφu])
-    let toProd := φ.prod residual
-    have hleft : Function.LeftInverse toProd toSpace := by
-      rintro ⟨c, y⟩
-      have hy : φ y = 0 := y.property
-      have hcoord : φ (c • u + (y : E)) = c := by simp [hφu, hy]
-      apply Prod.ext
-      · exact hcoord
-      · apply Subtype.ext
-        change c • u + (y : E) - φ (c • u + (y : E)) • u = y
-        rw [hcoord, add_sub_cancel_left]
-    have hright : Function.RightInverse toProd toSpace := by
-      intro x
-      change φ x • u + (x - φ x • u) = x
-      rw [add_sub_cancel]
-    refine ⟨ContinuousLinearEquiv.equivOfInverse toSpace toProd hleft hright,
-      fun _ _ => rfl, fun _ => rfl, ?_⟩
-    intro c y
-    change T (c • u + (y : E)) = (((spectralRadius ℂ T).toReal : ℂ) * c) • u + T y
-    rw [map_add, map_smul, hu, smul_smul, mul_comm c]
-
 end
 
 end D5.S3.Analytic.Fourier.CauchyCompound.PerronSimplicity
