@@ -39,20 +39,26 @@ internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDe
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                          "Use the radial root, cap c=ρ/(1−tW), weights (1,0,t⁵) and "
-                        + "ordered-depth Lebesgue measure times full-circle arc length of the "
-                        + "signed joint law. Let Q be the minimum directional Hessian. On the "
-                        + "active side, d=W⋆(t)−W>0. Near (0,k) with t>0, attaining "
+                          "Let ρ solve 40−76ρ+53ρ²−24ρ³=0. Use cap c=ρ/(1−tW) and "
+                        + "weights (1,0,t⁵). Put k=(3L/(2α₀))^(1/5), where L is the "
+                        + "leading gap and α₀ is the anchor scale coefficient at (ρ,1). "
+                        + "Let Q be the infimum of the directional Hessian over ordered "
+                        + "depths 0<u<v≤1 and unit directions. There is one contact curve "
+                        + "W⋆ with W⋆(0)=k that is twice continuously differentiable at 0. "
+                        + "On the active side d=W⋆(t)−W>0. Near (0,k) with t>0, attaining "
                         + "minimizers have a common depth pair. Its upper depth equals 1 "
                         + "exactly when W≤W⋆(t). Put C=A+D and a=AD/C, with A and D "
                         + "the two depth coefficients of the centered reference. At an "
                         + "attaining minimizer the scaled depths satisfy r⋆=q⋆ and the "
                         + "multiplier satisfies μ≥ad.")),
                     Paragraph(Text(
-                          "Condition on H<Q+εt² and observe Z=μ(q−r)/ε, "
-                        + "X=√(C/ε)(r−r⋆+(D/C)(q−r)) and Y=√(G/ε)b, where b is "
-                        + "the signed direction coordinate and G is its reference coefficient. "
-                        + "The affine change is bijective, with absolute Jacobian J equal to "
+                          "Sample with ordered-depth Lebesgue measure times full-circle arc length "
+                        + "and condition on H<Q+εt². For depths u,v and unit direction e, "
+                        + "observe r=(v−u)/(2t), q=(1−(u+v)/2)/t and b=det(e⋆,e)/t "
+                        + "using the attaining direction e⋆. Map (r,q,b) to Z=μ(q−r)/ε, "
+                        + "X=√(C/ε)(r−r⋆+(D/C)(q−r)) and Y=√(G/ε)b. Here G is the "
+                        + "joint separation at (0,k,k) for radial parameter ρ. The affine "
+                        + "change is bijective, with absolute Jacobian J equal to "
                         + "(μ/ε)√(C/ε)√(G/ε). Pushing the moving reference measure forward "
                         + "gives J⁻¹ times Lebesgue measure on Kα with α=aε/μ². "
                         + "Normalizing cancels J⁻¹.")),
@@ -60,12 +66,13 @@ internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDe
                           "For every η>0 a positive threshold ceiling and a neighborhood of "
                         + "contact work for every t>0 on the active side. One attaining "
                         + "minimizer at each parameter point serves all positive thresholds "
-                        + "below the ceiling. Both normalization masses are finite and positive. "
+                        + "below the ceiling. The physical and both reference masses are finite and positive. "
                         + "For every Borel event, the absolute probability difference is at most "
                         + "η against the normalized law on Kα, and at most η+αs²(3−s)/3 "
                         + "against the law on K0. The latter error is also at most η+2α/3 and "
                         + "η+2ε/(3ad²). Here s=2/(1+√(1+4α)) and α=λ⁻² with λ=μ/√(aε). "
-                        + "The condition ε≤ad² gives λ≥1."))),
+                        + "The condition ε≤ad² gives λ≥1. On the shell K₀∖Kα, the absolute "
+                        + "difference from the fixed law is at least αs²(3−s)/3−η."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactMultiplier")),

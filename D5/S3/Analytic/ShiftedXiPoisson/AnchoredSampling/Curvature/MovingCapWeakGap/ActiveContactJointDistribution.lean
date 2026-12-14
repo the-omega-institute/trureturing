@@ -374,13 +374,21 @@ theorem active_joint_reference_distance :
     let region (α : ℝ) : Set (ℝ × ℝ × ℝ) :=
       {p | 0 ≤ p.1 ∧ p.1 + α*p.1^2 + p.2.1^2 + p.2.2^2 < 1}
     let ν (α : ℝ) := (volume : Measure (ℝ × ℝ × ℝ)).restrict (region α)
+    let mass (p : ℝ × Set (ℝ × ℝ × ℝ)) := (ν p.1).real p.2
     let discrepancy (α : ℝ) (E : Set (ℝ × ℝ × ℝ)) :=
-      |(ν α).real E / (ν α).real univ - (ν 0).real E / (ν 0).real univ|
-    (∀ α ≥ 0, 0 < (ν α).real univ ∧ 0 < (ν 0).real univ ∧
+      |mass (α,E) / mass (α,univ) - mass (0,E) / mass (0,univ)|
+    (∀ α ≥ 0, 0 < mass (α,univ) ∧ 0 < mass (0,univ) ∧
       (∀ E, MeasurableSet E → discrepancy α E ≤ error α) ∧
-      discrepancy α (region 0 \ region α) = error α ∧ error α ≤ 2*α/3) ∧
+      discrepancy α (region 0 \ region α) = error α ∧ error α ≤ 2*α/3 ∧
+      s α + α*(s α)^2 = 1 ∧ mass (α,univ) = (s α)*(4-s α)/6*Real.pi ∧
+      MeasurableSet (region 0 \ region α)) ∧
     Tendsto (fun α => error α/α) (𝓝[>] 0) (𝓝 (2/3 : ℝ)) := by
-  exact ⟨fun _ => activeJointMeasure_exact, activeJointRate_first_order⟩
+  refine ⟨?_,activeJointRate_first_order⟩
+  intro α hα
+  obtain ⟨hPos,hFixed,hEvents,hShell,hBound⟩ := activeJointMeasure_exact hα
+  obtain ⟨hCut,hRoot⟩ := activeJointCutoff_spec hα
+  exact ⟨hPos,hFixed,hEvents,hShell,hBound,hRoot,activeJointMeasure_real hα hCut hRoot,
+    (activeJointRegion_measurable 0).diff (activeJointRegion_measurable α)⟩
 
 /-- The physical joint law below contact in normalized slack and two transverse coordinates. -/
 theorem moving_cap_active_joint_distribution :
@@ -434,12 +442,16 @@ theorem moving_cap_active_joint_distribution :
           let ref (c : ℝ) := (volume : Measure (ℝ × ℝ × ℝ)).restrict (region c)
           let jac := (μ/ε)*Real.sqrt (C/ε)*Real.sqrt (G/ε)
           Function.Bijective chart ∧ moving.map chart = ENNReal.ofReal jac⁻¹ • ref α ∧
-          0 < actual.real univ ∧ 0 < (ref 0).real univ ∧
+          0 < actual.real univ ∧ 0 < (ref 0).real univ ∧ 0 < (ref α).real univ ∧
           α = lambda⁻¹ ^ 2 ∧ (ε ≤ a*d^2 → 1 ≤ lambda) ∧
-          ∀ E, MeasurableSet E →
-            let diff := |actual.real E / actual.real univ - (ref 0).real E / (ref 0).real univ|
-            |actual.real E / actual.real univ - (ref α).real E / (ref α).real univ| ≤ η ∧
-              diff ≤ η+error ∧ diff ≤ η+2*α/3 ∧ diff ≤ η+2*(ε/(a*d^2))/3 := by
+          let physical (E : Set (ℝ × ℝ × ℝ)) := actual.real E / actual.real univ
+          let reference (c : ℝ) (E : Set (ℝ × ℝ × ℝ)) := (ref c).real E / (ref c).real univ
+          let shell := region 0 \ region α
+          (∀ E, MeasurableSet E →
+            let diff := |physical E - reference 0 E|
+            |physical E - reference α E| ≤ η ∧ diff ≤ η+error ∧
+              diff ≤ η+2*α/3 ∧ diff ≤ η+2*(ε/(a*d^2))/3) ∧
+          error-η ≤ |physical shell - reference 0 shell| := by
   intro _ rho hRoot A D C a k G H Q
   obtain ⟨hρ,hBaseA,_,hD,hk,_⟩ := moving_stationary_branch hRoot (k := k) rfl
   have hA : 0 < A := by dsimp [A]; positivity
@@ -472,7 +484,6 @@ theorem moving_cap_active_joint_distribution :
     (sub_eq_zero.mp (Or.resolve_left (mul_eq_zero.mp hComp) hμ.ne')).symm
   refine ⟨y,hy,hMin,hMu,hx,?_⟩
   intro ε hε lambda α s error samples angles sampleMeasure actual chart moving region ref jac
-  let fixed := ref 0
   let raw (u : (ℝ × ℝ) × ℝ) :=
     let b := angleDirection y.2 u.2
     (scaledDepth p.1 u.1,(y.2.1*b.2-y.2.2*b.1)/p.1)
@@ -513,7 +524,8 @@ theorem moving_cap_active_joint_distribution :
     rw [hj]
     exact hPushRef
   obtain ⟨hPhysical,_,hLawEvent⟩ := hAt ε hε
-  obtain ⟨_,hFixed,hRefEvent,_,hModelRate⟩ := active_joint_reference_distance.1 α hα
+  obtain ⟨hClipped,hFixed,hRefEvent,hShellExact,hModelRate,_,_,hShellMeas⟩ :=
+    active_joint_reference_distance.1 α hα
   change 0 < physical.real univ at hPhysical
   have hMass : actual.real univ = physical.real univ := by
     rw [hPush, Measure.real, Measure.map_apply hChart MeasurableSet.univ, preimage_univ]
@@ -522,7 +534,7 @@ theorem moving_cap_active_joint_distribution :
   have hAlpha : α = lambda⁻¹ ^ 2 := by
     change a*ε/μ^2 = (μ/Real.sqrt (a*ε))⁻¹ ^ 2
     rw [inv_div, div_pow, Real.sq_sqrt (mul_nonneg ha.le hε.1.le)]
-  refine ⟨hBij,hJac,by rw [hMass]; exact hPhysical,hFixed,hAlpha,fun hSmall => ?_,?_⟩
+  refine ⟨hBij,hJac,by rw [hMass]; exact hPhysical,hFixed,hClipped,hAlpha,fun hSmall => ?_,?_⟩
   · have hSq : (Real.sqrt (a*ε))^2 ≤ (a*d)^2 := by
       rw [Real.sq_sqrt (mul_nonneg ha.le hε.1.le)]
       calc
@@ -532,30 +544,43 @@ theorem moving_cap_active_joint_distribution :
       (sq_le_sq₀ hSquareRoot.le (mul_pos ha hd).le).mp hSq
     change 1 ≤ μ/Real.sqrt (a*ε)
     exact (le_div_iff₀ hSquareRoot).2 (by simpa using hRootLe.trans hMu)
-  intro E hE diff
-  have hEvent : actual.real E = physical.real (chart ⁻¹' E) := by
-    rw [hPush, Measure.real, Measure.map_apply hChart hE]
-    rfl
-  have hComparison := hLawEvent (chart ⁻¹' E) (hChart hE)
-  change |physical.real (chart ⁻¹' E) / physical.real univ -
-    moving.real (chart ⁻¹' E) / moving.real univ| ≤ η at hComparison
-  have hMove : moving.real (chart ⁻¹' E) / moving.real univ =
-      (activeJointMeasure α).real E / (activeJointMeasure α).real univ := hModel E hE
-  rw [hMove] at hComparison
-  have hRef := hRefEvent E hE
-  change |(activeJointMeasure α).real E / (activeJointMeasure α).real univ -
-    (activeJointMeasure 0).real E / (activeJointMeasure 0).real univ| ≤ error at hRef
-  have hStrong : diff ≤ η+error := by
-    change |actual.real E / actual.real univ - fixed.real E / fixed.real univ| ≤ _
-    rw [hEvent, hMass]
-    exact (abs_sub_le _ ((activeJointMeasure α).real E / (activeJointMeasure α).real univ) _).trans
-      (add_le_add hComparison hRef)
-  have hWeak : diff ≤ η+2*α/3 :=
-    hStrong.trans (add_le_add le_rfl hModelRate)
-  have hCost : 2*α/3 ≤ 2*(ε/(a*d^2))/3 :=
-    div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hRatio (by norm_num)) (by norm_num)
-  exact ⟨by rw [hEvent,hMass]; exact hComparison,hStrong,hWeak,hWeak.trans (add_le_add le_rfl hCost)⟩
+  intro observed reference shell
+  have hTransfer (E : Set (ℝ × ℝ × ℝ)) (hE : MeasurableSet E) :
+      |observed E - reference α E| ≤ η := by
+    have hEvent : actual.real E = physical.real (chart ⁻¹' E) := by
+      rw [hPush, Measure.real, Measure.map_apply hChart hE]
+      rfl
+    have hComparison := hLawEvent (chart ⁻¹' E) (hChart hE)
+    change |physical.real (chart ⁻¹' E) / physical.real univ -
+      moving.real (chart ⁻¹' E) / moving.real univ| ≤ η at hComparison
+    have hMove : moving.real (chart ⁻¹' E) / moving.real univ =
+        (activeJointMeasure α).real E / (activeJointMeasure α).real univ := hModel E hE
+    rw [hMove] at hComparison
+    change |actual.real E / actual.real univ -
+      (activeJointMeasure α).real E / (activeJointMeasure α).real univ| ≤ η
+    rw [hEvent,hMass]
+    exact hComparison
+  refine ⟨?_,?_⟩
+  · intro E hE diff
+
+    have hCompare := hTransfer E hE
+    have hRef : |reference α E-reference 0 E| ≤ error := hRefEvent E hE
+    have hStrong : diff ≤ η+error :=
+      (abs_sub_le _ (reference α E) _).trans (add_le_add hCompare hRef)
+    have hWeak : diff ≤ η+2*α/3 :=
+      hStrong.trans (add_le_add le_rfl hModelRate)
+    have hCost : 2*α/3 ≤ 2*(ε/(a*d^2))/3 :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hRatio (by norm_num)) (by norm_num)
+    exact ⟨hCompare,hStrong,hWeak,hWeak.trans (add_le_add le_rfl hCost)⟩
+  · have hShell : MeasurableSet shell := hShellMeas
+    have hExact : |reference α shell - reference 0 shell| = error := hShellExact
+    have hCompare : |reference α shell - observed shell| ≤ η := by
+      rw [abs_sub_comm]
+      exact hTransfer shell hShell
+    have hTriangle := abs_sub_le (reference α shell) (observed shell) (reference 0 shell)
+    rw [hExact] at hTriangle
+    linarith only [hTriangle,hCompare]
 
 end
 
