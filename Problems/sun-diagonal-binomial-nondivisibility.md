@@ -20,7 +20,7 @@ $$
 $$
 
 This is the diagonal $l=k\ge3$ case of the contrapositive of the second
-implication in Sun’s Conjecture 1.10. [He–Yuan, printed p. 431](https://bulletin.ssmr.ro/pdf/67-4/articol_4.pdf#page=3) · [Source note](../Library/Combinatorics/heyuan2024binomialconjectures.md)
+implication in Sun’s Conjecture 1.10. [He–Yuan, printed p. 431](https://bulletin.ssmr.ro/pdf/67-4/articol_4.pdf#page=3) · [Source note](../Library/Digit/heyuan2024binomialconjectures.md)
 
 ## Motivation
 

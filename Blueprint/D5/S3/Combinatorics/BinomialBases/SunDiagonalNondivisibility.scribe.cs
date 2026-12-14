@@ -8,7 +8,7 @@ internal sealed class SunDiagonalNondivisibilityDocument : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Combinatorics/BinomialBases/SunDiagonalNondivisibility.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/heyuan2024binomialconjectures");
+        LibraryNoteRef.Create("D5/L/Digit/heyuan2024binomialconjectures");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every diagonal parameter k ≥ 3 has a positive binomial nondivisibility witness.",
