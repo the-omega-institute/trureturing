@@ -28,6 +28,16 @@ ADDRESS = re.compile(UNIT_PREFIX + r"([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)
 ENDPOINT = ("actions/caches?ref=refs%2Fheads%2Fdev&key=" + UNIT_PREFIX
             + "&sort=created_at&direction=desc&per_page=100&page=")
 
+REPORT_UNIT_PREFIX = "lean-report-unit-v1-"
+REPORT_FACET_PREFIX = "lean-report-facet-v1-"
+REPORT_INVENTORY_ENDPOINT = ("actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}"
+                             "&sort=created_at&direction=desc&per_page=100&page=")
+_RETRYABLE_METADATA_GETS = (
+    "releases/tags/",
+    REPORT_INVENTORY_ENDPOINT.format(prefix=REPORT_UNIT_PREFIX),
+    REPORT_INVENTORY_ENDPOINT.format(prefix=REPORT_FACET_PREFIX),
+)
+
 
 def inventory_page(remote, page, *, retries=0):
     for attempt in range(retries + 1):
@@ -103,7 +113,7 @@ class ReportRemote(Remote):
         return self.api("releases/tags/" + tag)
 
     def api(self, path, method="GET", **fields):
-        if method != "GET" or not path.startswith("releases/tags/"):
+        if method != "GET" or not path.startswith(_RETRYABLE_METADATA_GETS):
             return super().api(path, method, **fields)
         for attempt in range(4):
             try:

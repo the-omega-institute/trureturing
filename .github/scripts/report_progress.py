@@ -41,7 +41,10 @@ from lean_module_dag import checked_receipts
 from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
 import report_progress_units as report_units
 from report_progress_units import select_units as compiler_report_units
-from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
+from report_compiler_units import (
+    REPORT_FACET_PREFIX, REPORT_INVENTORY_ENDPOINT, REPORT_UNIT_PREFIX,
+    ReportCompilerInputs, ReportRemote as Remote,
+)
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
 
@@ -282,15 +285,15 @@ def cached_report_addresses(remote, keys, *, units=False):
     started = time.monotonic()
     if started >= refresh_at:
         since = None
-    prefix = "lean-report-unit-v1-" if units else "lean-report-facet-v1-"
+    prefix = REPORT_UNIT_PREFIX if units else REPORT_FACET_PREFIX
+    endpoint = REPORT_INVENTORY_ENDPOINT.format(prefix=prefix)
     format_name = "raw-unit-tar.gz" if units else "raw-singleton-tar.gz"
     version = hashlib.sha256((prefix[:-1] + "/" + format_name).encode()).hexdigest()
     address = re.compile(prefix + r"([0-9a-f]{64})-[0-9a-f]{64}-([1-9][0-9]*)-[0-9a-f]{40}")
     page, newest = 1, since
     updates = {}
     while True:
-        path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
-        rows = remote.api(path)["actions_caches"]
+        rows = remote.api(endpoint + str(page))["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
         for row in rows:
