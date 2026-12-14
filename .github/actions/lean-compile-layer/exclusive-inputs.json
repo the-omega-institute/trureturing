@@ -1,7 +1,7 @@
 {
   "head": "7d4b38821aaec1050060d6f10d8aa48e0600fa34",
   "issuer": "integration-ci-lean-stage-build-216-fixed-9778c7cf08ab-tests",
-  "consumer": "integration-ci-lean-stage-28-isolated-stage3-7d4b38821aae-tests",
+  "consumer": "integration-ci-lean-stage-28-quiet-stage3-7d4b38821aae-tests",
   "repository": "the-omega-institute/trureturing",
   "run": 48485892262,
   "workers": {

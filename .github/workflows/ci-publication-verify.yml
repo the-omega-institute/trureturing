@@ -575,7 +575,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-28-isolated-stage3-7d4b38821aae-tests' && inputs.mode == 'compile-only'
+    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-28-quiet-stage3-7d4b38821aae-tests' && inputs.mode == 'compile-only'
     strategy:
       fail-fast: false
       matrix:
@@ -612,6 +612,37 @@ jobs:
           working_directory: reg-interface-workflow/.config/mise/conf.d
           cache: false
       - run: python3 .github/scripts/install-tools.py
+      - name: Bound Lake output for the exclusive worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/bounded-lake"
+          mkdir -p "$bin"
+          printf 'ROW28_ORIGINAL_LAKE=%s\n' "$(command -v lake)" >> "$GITHUB_ENV"
+          cat > "$bin/lake" <<'EOS'
+          #!/bin/sh
+          if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+              case "${3:-}" in
+                  build) target=${4:-} ;;
+                  --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                  *) target='' ;;
+              esac
+              case "$target" in
+                  @*/+*:olean)
+                      printf 'ROW28_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                      "$ROW28_ORIGINAL_LAKE" --log-level=error "$@" || {
+                          code=$?
+                          printf 'ROW28_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                          exit "$code"
+                      }
+                      exit 0
+                      ;;
+              esac
+          fi
+          exec "$ROW28_ORIGINAL_LAKE" "$@"
+          EOS
+          chmod +x "$bin/lake"
+          echo "$bin" >> "$GITHUB_PATH"
       - uses: ./reg-interface-workflow/.github/actions/lean-compile-layer
         env:
           LEAN_NUM_THREADS: "1"
