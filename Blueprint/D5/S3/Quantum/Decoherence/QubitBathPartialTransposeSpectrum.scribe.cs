@@ -43,7 +43,8 @@ internal sealed class QubitBathPartialTransposeSpectrumDocument : IScribeDocumen
                 Blocks(
                     Paragraph(Text("For 0 ≤ s ≤ r and gap Δ > 0, let t = r−2Q/Δ be the signed bias measured along the bath energy axis. An output with heat Q and bath radius b is attainable exactly when |t| ≤ b ≤ r−s. The upper bound follows by aligning the bath marginal and using the heat interval in "),
                         Ref(Heat + "unitary_heat_iff"), Text(".")),
-                    Paragraph(Text("For the converse, first realize system bias s and diagonal bath bias b. A local bath rotation then puts the energy-axis component at t and preserves both the system marginal and bath radius. When b is zero, the prescribed component is zero and the diagonal witness suffices."))),
+                    Paragraph(Text("For the converse, use "), Ref(Heat + "signed_bias_witness"),
+                        Text(" to realize system bias s and diagonal bath bias b. A local bath rotation then puts the energy-axis component at t and preserves both the system marginal and bath radius. When b is zero, the prescribed component is zero and the diagonal witness suffices."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("qubit-bath-negativity-at-fixed-heat"),
                 DeclarationHandle.Create(Module + "negativity_heat_range"),

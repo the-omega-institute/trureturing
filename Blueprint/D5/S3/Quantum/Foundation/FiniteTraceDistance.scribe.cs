@@ -91,6 +91,13 @@ internal sealed class FiniteTraceDistanceDocument : IScribeDocumentDefinition
                 Item("traceNorm_neg", "Negation invariance", NormForAll(Eqn(
                     TN(Sub(Num(0), a)), TN(a)))),
                 Item("traceNorm_nonneg", "Nonnegative trace norm", NormForAll(Le(Num(0), TN(a)))),
+                Describe.Lean(
+                    DescribeId.Create("hermitian-trace-norm-spectral-sum"),
+                    DeclarationHandle.Create(Owner + "traceNorm_hermitian_eq_sum_abs"),
+                    H("Trace norm of a Hermitian matrix"),
+                    StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                    Blocks(Paragraph(Text("The trace norm of a finite complex Hermitian matrix equals the sum of the absolute values of its eigenvalues, counted with multiplicity. The spectral decomposition diagonalizes the positive absolute value of the matrix with these diagonal entries."))),
+                    DescribeRole.Theorem),
                 Item("traceNorm_eq_max_re_tr_U", "Unitary maximum formula", All(
                     [Bound("n", F.Id("FiniteType")), Bound("A", csquare)],
                     new Formula.Logic(
