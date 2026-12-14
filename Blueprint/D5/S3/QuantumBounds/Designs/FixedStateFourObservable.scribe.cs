@@ -34,7 +34,20 @@ internal sealed class FixedStateFourObservableDocument : IScribeDocumentDefiniti
                 + "on its image writes the matrix of each pulled-back form as SᵀXS for the same "
                 + "invertible coordinate change S. The factor det(S) squared therefore cancels in "
                 + "the ratio. Every orthonormal frame lifts to Hermitian observables by the "
-                + "coordinate surjection followed by inverse unitary conjugation."))));
+                + "coordinate surjection followed by inverse unitary conjugation."),
+            Result("fixed-state-sharp-range", "fixed_state_sharp_range",
+                "The exact attained range",
+                Disp(Seq(Call("ratios", Rho), Eq,
+                    Call("fixedStateRange", F.Id("D"), F.Id("c1"), F.Id("c2")))),
+                "The set is empty for dimension D below four and equals the singleton {1} "
+                + "in dimension four. Above dimension four every value from zero to "
+                + "the square of c1 times c2 is attained. Here c1 and c2 are the first two "
+                + "absolute pair weights in decreasing order. Each live pair contributes "
+                + "once, and empty slots contribute zero. Whenever D is at least four, "
+                + "there are at least two live pair labels. A live pair of weight zero "
+                + "supplies its own orthonormal zero plane. The block bounds feed the abstract "
+                + "compression range theorem, and the covariance dimension count forces "
+                + "both leading weights to be one in dimension four."))));
 
     private static DocumentBlock.Describe Result(string id, string name, string heading, Formula formula,
         string explanation) => Describe.Lean(

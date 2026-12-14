@@ -389,4 +389,270 @@ theorem fixed_state_range_bridge (ρ : DensityState d) :
     rw [e]
     exact hB i
 
+private theorem card_indices_le_pairs_add_one (p : d → ℝ) (hp : ∀ i, 0 ≤ p i)
+    (ht : ∑ i, p i = 1) : Fintype.card d ≤ Fintype.card (LivePair p) + 1 := by
+  classical
+  obtain ⟨i, hi⟩ : ∃ i, 0 < p i := by
+    by_contra hn
+    push Not at hn
+    have hzero : p = 0 := funext fun i => le_antisymm (hn i) (hp i)
+    simp [hzero] at ht
+  let f : {j : d // j ≠ i} → LivePair p := fun j =>
+    if h : i < j.1 then ⟨⟨(i, j.1), h⟩, add_pos_of_pos_of_nonneg hi (hp _)⟩
+    else ⟨⟨(j.1, i), lt_of_le_of_ne (le_of_not_gt h) j.2⟩, add_pos_of_nonneg_of_pos (hp _) hi⟩
+  have hf : Function.Injective f := by
+    intro j k h
+    have h' := congrArg (fun q : LivePair p => q.1.1) h
+    apply Subtype.ext
+    by_cases hj : i < j.1 <;> by_cases hk : i < k.1
+    · simpa [f, hj, hk] using h'
+    · exact False.elim (k.2 ((show i = k.1 ∧ j.1 = i by simpa [f, hj, hk] using h').1.symm))
+    · exact False.elim (j.2 ((show j.1 = i ∧ i = k.1 by simpa [f, hj, hk] using h').1))
+    · simpa [f, hj, hk] using h'
+  have hc := Fintype.card_le_of_injective f hf
+  have hsum := Fintype.card_subtype_compl (fun j : d => j = i)
+  rw [Fintype.card_subtype_eq] at hsum
+  change Fintype.card {j : d // j ≠ i} = Fintype.card d - 1 at hsum
+  omega
+
+private theorem two_pairs_of_dim (p : d → ℝ) (hp : ∀ i, 0 ≤ p i)
+    (ht : ∑ i, p i = 1) (hd : 4 ≤ Module.finrank ℝ (Space p)) :
+    2 ≤ Fintype.card (LivePair p) := by
+  have h := (spaceEquiv p).finrank_eq
+  rw [Module.finrank_prod, Module.finrank_prod, finrank_euclideanSpace] at h
+  have hs := FixedStateWeightedCoordinates.diagonal_finrank p hp ht
+  have hle : Fintype.card (FixedStateWeightedCoordinates.Support p) ≤ Fintype.card d :=
+    Fintype.card_le_of_injective _ Subtype.val_injective
+  have hpairs := card_indices_le_pairs_add_one p hp ht
+  omega
+
+private abbrev pairBasis (p : d → ℝ) := EuclideanSpace.basisFun (LivePair p) ℝ
+
+private def realDirection (p : d → ℝ) (i : LivePair p) : Space p :=
+  WithLp.toLp 2 (0, WithLp.toLp 2 (pairBasis p i, 0))
+
+private def imagDirection (p : d → ℝ) (i : LivePair p) : Space p :=
+  WithLp.toLp 2 (0, WithLp.toLp 2 (0, pairBasis p i))
+
+private theorem orientedWeight (w : ℝ) :
+    w * (if 0 ≤ w then -1 else 1) = -|w| ∧
+      -w = |w| * (if 0 ≤ w then -1 else 1) := by
+  split <;> rename_i h
+  · simp [abs_of_nonneg h]
+  · simp [abs_of_neg (lt_of_not_ge h)]
+
+private def orientedImag (p : d → ℝ) (i : LivePair p) : Space p :=
+  (if 0 ≤ signedWeight p i then (-1 : ℝ) else 1) • imagDirection p i
+
+private theorem skewMap_realDirection (p : d → ℝ) (i : LivePair p) :
+    skewMap p (realDirection p i) = |signedWeight p i| • orientedImag p i := by
+  classical
+  have h (j : LivePair p) : pairBasis p i j = if j = i then 1 else 0 := by
+    simp [pairBasis, EuclideanSpace.basisFun_apply, PiLp.single_apply]
+  apply (spaceEquiv p).injective
+  refine Prod.ext ?_ (Prod.ext ?_ ?_)
+  · change (0 : (diagonalMean p).ker) = |signedWeight p i| •
+      ((if 0 ≤ signedWeight p i then (-1 : ℝ) else 1) • 0)
+    simp only [smul_zero]
+  · ext j
+    change signedWeight p j * 0 = |signedWeight p i| * ((if _ then -1 else 1) * 0)
+    ring
+  · ext j
+    change -(signedWeight p j * pairBasis p i j) =
+      |signedWeight p i| * ((if 0 ≤ signedWeight p i then -1 else 1) * pairBasis p i j)
+    rw [← mul_assoc, ← (orientedWeight (signedWeight p i)).2, h]
+    split <;> rename_i hj
+    · subst j
+      ring
+    · simp
+
+private theorem skewMap_orientedImag (p : d → ℝ) (i : LivePair p) :
+    skewMap p (orientedImag p i) = (-|signedWeight p i|) • realDirection p i := by
+  classical
+  have h (j : LivePair p) : pairBasis p i j = if j = i then 1 else 0 := by
+    simp [pairBasis, EuclideanSpace.basisFun_apply, PiLp.single_apply]
+  apply (spaceEquiv p).injective
+  refine Prod.ext ?_ (Prod.ext ?_ ?_)
+  · change (0 : (diagonalMean p).ker) = (_ : ℝ) • 0
+    rw [smul_zero]
+  · ext j
+    change signedWeight p j * ((if 0 ≤ signedWeight p i then -1 else 1) * pairBasis p i j) =
+      -|signedWeight p i| * pairBasis p i j
+    by_cases hj : j = i
+    · subst j
+      simpa only [h, ite_true, mul_one] using (orientedWeight (signedWeight p i)).1
+    · rw [h, ite_eq_right hj, mul_zero, mul_zero, mul_zero]
+  · ext j
+    change -(signedWeight p j * ((if 0 ≤ signedWeight p i then -1 else 1) * 0)) =
+      -|signedWeight p i| * 0
+    ring
+
+private theorem pair_frame (p : d → ℝ) (f : Fin 2 → LivePair p) (hf : Function.Injective f) :
+    Orthonormal ℝ (Sum.elim (fun i => realDirection p (f i)) (fun i => orientedImag p (f i))) := by
+  let v : Four → Space p :=
+    Sum.elim (fun i => realDirection p (f i)) (fun i => imagDirection p (f i))
+  have hv : Orthonormal ℝ v := by
+    rw [orthonormal_iff_ite]
+    have hb := orthonormal_iff_ite.mp (pairBasis p).orthonormal
+    intro i j
+    rcases i with i | i <;> rcases j with j | j <;>
+      simp [v, realDirection, imagDirection, -EuclideanSpace.basisFun_apply, hb, hf.eq_iff]
+  apply hv.orthonormal_of_forall_eq_or_eq_neg
+  intro i
+  rcases i with i | i
+  · exact Or.inl rfl
+  · by_cases h : 0 ≤ signedWeight p (f i)
+    · exact Or.inr (by simp [v, orientedImag, h])
+    · exact Or.inl (by simp [v, orientedImag, h])
+
+private theorem orthogonal_realDirection (p : d → ℝ) (i : LivePair p) (x : Space p) :
+    ⟪realDirection p i, x⟫_ℝ = x.snd.fst i := by
+  classical
+  simp [realDirection, -EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_inner]
+
+private theorem orthogonal_imagDirection (p : d → ℝ) (i : LivePair p) (x : Space p) :
+    ⟪orientedImag p i, x⟫_ℝ = 0 → x.snd.snd i = 0 := by
+  classical
+  have h : ⟪imagDirection p i, x⟫_ℝ = x.snd.snd i := by
+    simp [imagDirection, -EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_inner]
+  by_cases hs : 0 ≤ signedWeight p i <;> simp [orientedImag, hs, h]
+
+private def leadingPlanes (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
+    (hd : 4 ≤ Module.finrank ℝ (Space p)) :
+    FourObservableCompression.LeadingPlanes (skewMap p) (firstSpeed p) (secondSpeed p) := by
+  classical
+  have hc := two_pairs_of_dim p hp ht hd
+  have h : Nonempty (LivePair p) := Fintype.card_pos_iff.mp (by omega)
+  let i := firstPair p h
+  have hi : firstSpeed p = pairSpeed p i := (exists_firstPair p h).choose_spec
+  have hrest : (rest p h).Nonempty := by
+    apply Finset.card_pos.mp
+    have hh := Finset.card_erase_of_mem (Finset.mem_univ i)
+    rw [Finset.card_univ] at hh
+    change 0 < (Finset.univ.erase i).card
+    omega
+  let j := (Finset.exists_mem_eq_sup (rest p h) hrest (pairSpeed p)).choose
+  have hj := (Finset.exists_mem_eq_sup (rest p h) hrest (pairSpeed p)).choose_spec
+  have hij : i ≠ j := Ne.symm ((Finset.mem_erase.mp hj.1).1)
+  have hjval : secondSpeed p = pairSpeed p j := by
+    unfold secondSpeed
+    rw [dite_eq_left h]
+    exact hj.2
+  let f : Fin 2 → LivePair p := ![i, j]
+  have hf : Function.Injective f := by
+    intro a b hab
+    fin_cases a <;> fin_cases b <;> simp_all [f, Ne.symm hij]
+  let frameExists := FourObservableCompression.extend_frame _ (pair_frame p f hf)
+  let Q := frameExists.choose
+  have hQ := frameExists.choose_spec
+  have hweight (k : Fin 2) :
+      (![(firstSpeed p : ℝ), (secondSpeed p : ℝ)] : Fin 2 → ℝ) k = |signedWeight p (f k)| := by
+    fin_cases k <;> simp [f, hi, hjval, pairSpeed] <;> rfl
+  refine { skew := skewMap_adjoint p
+           nonneg := (secondSpeed p).coe_nonneg
+           ordered := secondSpeed_le_first p
+           frame := Q
+           action := ?_
+           upper := fun x => skewMap_bound p x _ (fun k => Or.inr (pairSpeed_le_first p k))
+           upper_perp := ?_ }
+  · have heq : skewMap p ∘ₗ Q.toLinearMap =
+        Q.toLinearMap ∘ₗ (skewCanonical (firstSpeed p) (secondSpeed p)).toEuclideanLin := by
+      apply fourBasis.toBasis.ext
+      intro k
+      change skewMap p (Q (fourBasis k)) =
+        Q ((skewCanonical (firstSpeed p) (secondSpeed p)).toEuclideanLin (fourBasis k))
+      rcases k with k | k
+      · rw [FourObservableCompression.canonical_action_left, map_smul, hQ, hQ]
+        change skewMap p (realDirection p (f k)) = (![↑(firstSpeed p), ↑(secondSpeed p)] : Fin 2 → ℝ) k • orientedImag p (f k)
+        rw [hweight k]
+        exact skewMap_realDirection p _
+      · rw [FourObservableCompression.canonical_action_right, map_smul, hQ, hQ]
+        change skewMap p (orientedImag p (f k)) = (-(![↑(firstSpeed p), ↑(secondSpeed p)] : Fin 2 → ℝ) k) • realDirection p (f k)
+        rw [hweight k]
+        exact skewMap_orientedImag p _
+    intro x
+    exact LinearMap.congr_fun heq x
+  · intro x hx hy
+    rw [hQ] at hx hy
+    change ⟪realDirection p i, x⟫_ℝ = 0 at hx
+    change ⟪orientedImag p i, x⟫_ℝ = 0 at hy
+    apply skewMap_bound
+    intro k
+    by_cases hk : k = i
+    · subst k
+      exact Or.inl ⟨(orthogonal_realDirection p i x).symm.trans hx,
+        orthogonal_imagDirection p i x hy⟩
+    · right
+      unfold secondSpeed
+      rw [dite_eq_left h]
+      exact Finset.le_sup (Finset.mem_erase.mpr ⟨hk, Finset.mem_univ _⟩)
+
+
+private theorem speeds_eq_one_of_dim_four (p : d → ℝ) (hp : ∀ i, 0 ≤ p i)
+    (ht : ∑ i, p i = 1) (hd : Module.finrank ℝ (Space p) = 4) :
+    firstSpeed p = 1 ∧ secondSpeed p = 1 := by
+  classical
+  have hdim := (spaceEquiv p).finrank_eq
+  rw [Module.finrank_prod, Module.finrank_prod, finrank_euclideanSpace] at hdim
+  have hdiag := FixedStateWeightedCoordinates.diagonal_finrank p hp ht
+  have htwo := two_pairs_of_dim p hp ht hd.ge
+  have hc : Fintype.card (LivePair p) = 2 := by omega
+  have hs : Fintype.card (FixedStateWeightedCoordinates.Support p) = 1 := by omega
+  have : Subsingleton (FixedStateWeightedCoordinates.Support p) :=
+    Fintype.card_le_one_iff_subsingleton.mp hs.le
+  have hspeed (i : LivePair p) : pairSpeed p i = 1 := by
+    have hn : p i.1.1.1 = 0 ∨ p i.1.1.2 = 0 := by
+      by_contra hn
+      push Not at hn
+      have e : (⟨i.1.1.1, lt_of_le_of_ne (hp _) (Ne.symm hn.1)⟩ :
+          FixedStateWeightedCoordinates.Support p) =
+          ⟨i.1.1.2, lt_of_le_of_ne (hp _) (Ne.symm hn.2)⟩ := Subsingleton.elim _ _
+      exact (ne_of_lt i.1.2) (congrArg Subtype.val e)
+    have hs := i.2
+    apply NNReal.eq
+    change |signedWeight p i| = 1
+    rcases hn with hl | hr
+    · simp only [hl, zero_add] at hs
+      rw [signedWeight, hl, sub_zero, zero_add, div_self (ne_of_gt hs), abs_one]
+    · simp only [hr, add_zero] at hs
+      rw [signedWeight, hr, zero_sub, add_zero, neg_div, div_self (ne_of_gt hs), abs_neg, abs_one]
+  have h : Nonempty (LivePair p) := Fintype.card_pos_iff.mp (by omega)
+  let i := firstPair p h
+  have hi : firstSpeed p = pairSpeed p i := (exists_firstPair p h).choose_spec
+  have hrest : (rest p h).Nonempty := by
+    apply Finset.card_pos.mp
+    have he := Finset.card_erase_of_mem (Finset.mem_univ i)
+    rw [Finset.card_univ, hc] at he
+    change 0 < (Finset.univ.erase i).card
+    omega
+  obtain ⟨j, _, hj⟩ := Finset.exists_mem_eq_sup (rest p h) hrest (pairSpeed p)
+  refine ⟨hi.trans (hspeed i), ?_⟩
+  unfold secondSpeed
+  rw [dite_eq_left h, hj, hspeed]
+
+/-- The exact range of the four-observable determinant ratio at a fixed state.
+The two speeds count distinct eigenbasis pairs, including multiplicities. -/
+theorem fixed_state_sharp_range (ρ : DensityState d) :
+    ∃ (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
+      (U : Matrix.unitaryGroup d ℂ),
+      let φ := (Unitary.conjStarAlgAut ℂ (Matrix d d ℂ) U).symm
+      let rank := (FixedStateObservableGram.densityMatrix ρ).rank
+      let dim := rank * (2 * Fintype.card d - rank) - 1
+      let bound := (firstSpeed p : ℝ) ^ 2 * (secondSpeed p : ℝ) ^ 2
+      FixedStateObservableGram.densityMatrix (diagonalState p hp ht) =
+        φ (FixedStateObservableGram.densityMatrix ρ) ∧
+      {r : ℝ | ∃ A : Four → Matrix d d ℂ, (∀ i, (A i).IsHermitian) ∧
+        (covariance ρ A).PosDef ∧ (alternating ρ A).det / (covariance ρ A).det = r} =
+      if dim < 4 then ∅ else if dim = 4 then {1} else Set.Icc 0 bound := by
+  obtain ⟨p, hp, ht, U, hstate, hdim, hbridge⟩ := fixed_state_range_bridge ρ
+  refine ⟨p, hp, ht, U, hstate, ?_⟩
+  classical
+  rw [hbridge, FourObservableCompression.sharp_compression_range _ _ _ (leadingPlanes p hp ht)]
+  by_cases h : Module.finrank ℝ (Space p) = 4
+  · obtain ⟨ha, hb⟩ := speeds_eq_one_of_dim_four p hp ht h
+    rw [← hdim]
+    simp [h, ha, hb]
+  · rw [← hdim]
+    simp [h]
+
 end D5.S3.QuantumBounds.Designs.FixedStateFourObservable
