@@ -194,19 +194,10 @@ theorem scaled_unitary_from_uniform_purity
   obtain ⟨p, support, nonzeroMass⟩ :=
     kraus_support_from_readout A weight c scale readout (fun X pos trace => (success X pos trace).1)
   let col (i : I) (k : K) := A k (p i) i
-  have nonzero : col ref ≠ 0 := by
-    intro zero
-    apply nonzeroMass ref
-    simp only [columnMass]
-    apply Finset.sum_eq_zero
-    intro k _
-    have each := congrFun zero k
-    change A k (p ref) ref = 0 at each
-    rw [each, Complex.normSq_zero]
   have moduli := equal_gram_norm_squares A p support c (by
     intro X hermitian
     simpa only [measured, Fintype.sum_prod_type, one_mul, matrixPurity] using scale X hermitian)
-  obtain ⟨phase, units, factors⟩ := entry_phases_of_gram col ref nonzero c (fun i => moduli i i) (fun i => moduli i ref)
+  obtain ⟨phase, units, factors⟩ := entry_phases_of_gram col ref c (fun i => moduli i i) (fun i => moduli i ref)
   obtain ⟨U, unitary, mono, formula⟩ :=
     common_phase_conjugation A p support phase units (col ref) (fun k j => factors j k)
   let α : ℝ := columnMass A (p ref) ref

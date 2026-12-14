@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausPurity.entry_phase
 
 *Commentary.*
 
-The manuscript reaches the classification through a rank-one Choi matrix. This Lean proof uses a different intermediate statement. The common Gram diagonal fixes the norms, and the reference column saturates the Cauchy–Schwarz inequality. Mathlib’s norm_inner_eq_norm_iff gives proportionality to the nonzero reference vector. Equality of norms gives unit phases.
+The manuscript reaches the classification through a rank-one Choi matrix. This Lean proof uses a different intermediate statement. The common Gram diagonal fixes the norms. When the reference is zero, all columns vanish and every phase can be one. For a nonzero reference, the reference column saturates the Cauchy–Schwarz inequality. Mathlib’s norm_inner_eq_norm_iff gives proportionality to the nonzero reference vector. Equality of norms gives unit phases.
 
 ## References
 

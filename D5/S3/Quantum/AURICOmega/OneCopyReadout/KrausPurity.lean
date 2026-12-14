@@ -174,8 +174,8 @@ theorem common_column_up_to_phase
 open scoped BigOperators ComplexConjugate
 
 /-- If the diagonal and the reference column of the Gram matrix have a common modulus,
-every column is a phase multiple of a nonzero reference column. -/
-theorem entry_phases_of_gram (A : I → K → ℂ) (ref : I) (nonzero : A ref ≠ 0)
+every column is a phase multiple of the reference column. -/
+theorem entry_phases_of_gram (A : I → K → ℂ) (ref : I)
     (c : ℝ) (diagonal : ∀ i, Complex.normSq (∑ k, A i k * conj (A i k)) = c)
     (reference : ∀ i, Complex.normSq (∑ k, A i k * conj (A ref k)) = c) :
     ∃ phase : I → ℂ, (∀ i, ‖phase i‖ = 1) ∧ (∀ i k, A i k = A ref k * phase i) := by
@@ -192,15 +192,15 @@ theorem entry_phases_of_gram (A : I → K → ℂ) (ref : I) (nonzero : A ref �
     calc
       ‖V i‖^4 = ‖V i‖^2 * ‖V i‖^2 := by ring
       _ = c := g
-  have hRef : 0 < ‖V ref‖ := norm_pos_iff.mpr (by
-    intro zero
-    apply nonzero
-    funext k
-    have each := congrArg (fun V : EuclideanSpace ℂ K => V k) zero
-    simpa [V] using each)
   have same_norm (i : I) : ‖V i‖ = ‖V ref‖ :=
     (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) (by decide : (4 : ℕ) ≠ 0)).mp
       ((degree_four i).trans (degree_four ref).symm)
+  by_cases hz : V ref = 0
+  · have hzero (i : I) (k : K) : A i k = 0 := by
+      have hv : V i = 0 := norm_eq_zero.mp ((same_norm i).trans (by simp [hz]))
+      simpa [V] using congrArg (fun x : EuclideanSpace ℂ K => x k) hv
+    exact ⟨fun _ => 1, fun _ => norm_one, fun i k => by simp [hzero]⟩
+  have hRef : 0 < ‖V ref‖ := norm_pos_iff.mpr hz
   have cross (i : I) : ‖⟪V ref, V i⟫_ℂ‖ = ‖V ref‖^2 := by
     have square : ‖⟪V ref, V i⟫_ℂ‖^2 = c := by
       rw [Complex.sq_norm, PiLp.inner_apply]
