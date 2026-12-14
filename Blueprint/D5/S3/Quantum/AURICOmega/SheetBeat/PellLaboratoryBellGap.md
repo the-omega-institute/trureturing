@@ -40,8 +40,21 @@ Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.full_r
 
 At full retention, every native history stays in a finite orbit of trace-one rank-one projectors. Their Bell scores have absolute value at most 14/5. The empty history attains that value.
 
+**Theorem 1.4 (Weighted trace of the Bell endpoint compression).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.bellEndpoint_weighted_compression`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.bellEndpoint_weighted_compression` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let B be the fixed laboratory Bell matrix, K its kernel projector, and L = 2√2. For a real s with s² = 1, set E = (I − K + (s/L)B)/2, T = I − E, and D = T diag(E) T, where diag(E) keeps the diagonal in laboratory coordinates. Then tr((I − (s/L)B) D²) = 7/32.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.bellEndpoint_weighted_compression`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.full_retention_score_bound`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.score_gap`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellLaboratoryBellGap.score_lt_endpoint`
