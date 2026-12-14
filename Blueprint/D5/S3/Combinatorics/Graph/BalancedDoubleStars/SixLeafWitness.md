@@ -6,7 +6,7 @@ The balanced double star with six leaves at each center in a three-colored compl
 
 **Definition 1.1 (Spanning copy).**
 
-$$\operatorname{HasSpanningCopy}\left(chi\right)\iff\exists c \in \operatorname{Fin}\left(3\right),\; \exists f \in \operatorname{Equiv}\left(\operatorname{V}\left(a\right), \operatorname{Fin}\left(2a+2\right)\right),\; \operatorname{map}\left(\operatorname{D}\left(a, a\right), f\right)\le\operatorname{complement}\left(\operatorname{G}\left(chi, c\right)\right)$$
+$$\forall a \in \mathbb{N},\; \forall chi \in \operatorname{Coloring}\left(a\right),\; \operatorname{HasSpanningCopy}\left(chi\right)\iff\exists c \in \operatorname{Fin}\left(3\right),\; \exists f \in \operatorname{Equiv}\left(\operatorname{V}\left(a\right), \operatorname{Fin}\left(2a+2\right)\right),\; \operatorname{map}\left(\operatorname{D}\left(a, a\right), f\right)\le\operatorname{complement}\left(\operatorname{G}\left(chi, c\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness.HasSpanningCopy` (`✓ std3`).
 
@@ -20,7 +20,7 @@ The source vertex set V(a) consists of two centers and two disjoint sets of a le
 
 **Definition 1.2 (Finite test).**
 
-$$\operatorname{hasSpanningCopyCheck}\left(chi\right)=\operatorname{decide}\left(\exists c \in \operatorname{Fin}\left(3\right),\; \exists x \in \operatorname{Fin}\left(2a+2\right),\; \exists y \in \operatorname{Fin}\left(2a+2\right),\; \operatorname{CriterionAt}\left(chi, c, x, y\right)\right)$$
+$$\forall a \in \mathbb{N},\; \forall chi \in \operatorname{Coloring}\left(a\right),\; \operatorname{hasSpanningCopyCheck}\left(chi\right)=\operatorname{decide}\left(\exists c \in \operatorname{Fin}\left(3\right),\; \exists x \in \operatorname{Fin}\left(2a+2\right),\; \exists y \in \operatorname{Fin}\left(2a+2\right),\; \operatorname{CriterionAt}\left(chi, c, x, y\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness.hasSpanningCopyCheck` (`✓ std3`).
 
@@ -48,7 +48,7 @@ In the reverse direction, choose a leaves at the first center by extending the s
 
 **Definition 1.4 (Six-leaf witness condition).**
 
-$$\operatorname{SixWitness}\left(chi\right)\iff(\forall c \in \operatorname{Fin}\left(3\right),\; \forall x \in \operatorname{Fin}\left(14\right),\; \forall y \in \operatorname{Fin}\left(14\right),\; \operatorname{edist}\left(\operatorname{G}\left(chi, c\right), x, y\right)\le2)\land\neg\operatorname{HasSpanningCopy}\left(chi\right)$$
+$$\forall chi \in \operatorname{Coloring}\left(6\right),\; \operatorname{SixWitness}\left(chi\right)\iff(\forall c \in \operatorname{Fin}\left(3\right),\; \forall x \in \operatorname{Fin}\left(14\right),\; \forall y \in \operatorname{Fin}\left(14\right),\; \operatorname{edist}\left(\operatorname{G}\left(chi, c\right), x, y\right)\le2)\land\neg\operatorname{HasSpanningCopy}\left(chi\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness.SixWitness` (`✓ std3`).
 

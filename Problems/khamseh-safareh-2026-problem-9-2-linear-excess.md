@@ -45,7 +45,7 @@ compile. The native binding reports `IE-C050 ClosedTruthReadout`,
 `reason=unclassified_form`, `rule=source.unlinked_operand` at
 `Classical.choice`. The source-linked enrolled readouts and validated binding
 certificates remain outstanding.
-[Audit disclosure](https://github.com/the-omega-institute/trureturing/issues/44314#issuecomment-7708913927)
+[Audit disclosure](https://github.com/the-omega-institute/trureturing/issues/44314#issuecomment-7712135803)
 
 ## Route
 
@@ -68,9 +68,22 @@ inequality would refute the corresponding arithmetic clause.
 $a\geq13$ has $N>2a+2$, $28a<13(N+1)$, and a coloring of $K_N$ for which
 `HasCopy a` is false. The latter quantifies over all three omitted colors
 and all injective vertex maps preserving the tree edges into the
-complement of the corresponding color graph. Restriction to smaller
-complete hosts preserves avoidance. Thus $R^3_2(D(a,a))\geq N+1$, and
-$28a<13(N+1)$ gives the requested lower bound with $\delta=2/13$.
+complement of the corresponding color graph.
+
+### What the settlement shows
+
+The result is recorded under GID
+`D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound.exists_blowup_linear_excess`.
+For each eligible pair of centers and omitted color, the common-neighbor
+class excludes at least $t$ vertices from the copy. The host slack is
+$N-(2a+2)=t-1$, so the class exceeds the slack by at least one vertex.
+
+For every integer $a\geq13$, the avoiding host has order $N>2a+2$.
+Restriction to smaller complete hosts preserves avoidance, so
+$R^3_2(D(a,a))\geq N+1>28a/13$. This gives $\delta=2/13$ and
+$\liminf_{a\to\infty} R^3_2(D(a,a))/a\geq28/13$.
+Determining the exact limit remains open. A candidate proof of convergence
+is tracked separately. [Issue #44353](https://github.com/the-omega-institute/trureturing/issues/44353)
 
 ## Triage
 
