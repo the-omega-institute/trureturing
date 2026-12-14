@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Analytic/ShiftedJacobi.coeff_shiftedJacobi`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedJacobi.coeff_shiftedJacobi` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* NIST Digital Library of Mathematical Functions (2010). *DLMF Chapter 18, classical Jacobi polynomials*. URL: <https://dlmf.nist.gov/18>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Analytic/ShiftedJacobi.shiftedJacobi_rodrigues`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedJacobi.shiftedJacobi_rodrigues` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* NIST Digital Library of Mathematical Functions (2010). *DLMF Chapter 18, classical Jacobi polynomials*. URL: <https://dlmf.nist.gov/18>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Analytic/ShiftedJacobi.shiftedJacobi_eval_one`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedJacobi.shiftedJacobi_eval_one` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* NIST Digital Library of Mathematical Functions (2010). *DLMF Chapter 18, classical Jacobi polynomials*. URL: <https://dlmf.nist.gov/18>.
 
 *Commentary.*
 
