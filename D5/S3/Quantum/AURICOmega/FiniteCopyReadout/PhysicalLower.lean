@@ -101,8 +101,11 @@ theorem finite_copy_child_lower_bound {N : ℕ} (base : I) (labels : M ↪ I)
     simp only [Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum]
     exact congrArg (fun X : Matrix (I × H) (I × H) ℂ => c • X) (kraus_on_pure_probe K.1 base z)
   have factor_nonzero (z : ℂ) : (rawDensity (packet (N := N) base z)).trace⁻¹ ≠ 0 := by
-    have pos := Matrix.posSemidef_vecMulVec_self_star (packet (N := N) base z)
-    exact inv_ne_zero (fun zero => raw_packet_nonzero base z (pos.trace_eq_zero_iff.mp zero))
+    intro zero
+    have unit := (probe_density (N := N) base z).2
+    unfold probe normalize at unit
+    rw [zero, zero_smul, Matrix.trace_zero] at unit
+    exact zero_ne_one unit
   have readings (z : ℂ) (i j : I) :
       report (action Φ (probe base z)) i j =
         blockWeights (evaluate P z) i j / (∑ r, ∑ s, blockWeights (evaluate P z) r s) := by
