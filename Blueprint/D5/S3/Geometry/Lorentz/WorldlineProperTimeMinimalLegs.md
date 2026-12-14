@@ -40,9 +40,9 @@ For s < a the established lower endpoint is H. For a ≤ s, sort the speed magni
 
 For sufficiency choose e along m, or any unit e if m = 0. Vary b over [sqrt(s) - a, 1 - a]. The signed speeds along e are a + b and a - V/b, with weights V/(V + b²) and b²/(V + b²). Both speeds increase with b and their endpoints are (sqrt(s), -sqrt(s)) and (1, (a - s)/(1 - a)). The weights stay positive and the moments are fixed. The continuous clock joins U to H. At s = 1 the parameter interval collapses and the signed speeds are ±1 with weights (1 ± a)/2.
 
-**Theorem 1.3 (Collinear three-leg realization below the threshold).**
+**Theorem 1.3 (Exact minimum of three legs and an explicit realization).**
 
-$$\forall (E : Type)[\operatorname{NormedAddCommGroup}(E)][\operatorname{InnerProductSpace}(\mathbb{R} , E)][\operatorname{Nontrivial}(E)](m : E)(s,h : \mathbb{R}), \left\lVert m \right\rVert^{2} < s \land s \le 1 \land \operatorname{lower}(\left\lVert m \right\rVert , s) \le h \land h < \operatorname{twoLegLower}(\left\lVert m \right\rVert , s) \Rightarrow \left\lVert m \right\rVert < s \land s < 1 \land \exists e, \left\lVert e \right\rVert = 1 \land \left\lVert m \right\rVert \cdot e = m \land \exists t, 0 \le t \land t < \frac{s-\left\lVert m \right\rVert}{1-\left\lVert m \right\rVert} \land \mathrm{let}\,w = \frac{1-s}{1-t^{2}},\,\operatorname{Realizes}(m , s , h , [(w , -t \cdot e),(\frac{1-w+(\left\lVert m \right\rVert+wt)}{2} , e),(\frac{1-w-(\left\lVert m \right\rVert+wt)}{2} , -e)])$$
+$$\forall (E : Type)[\operatorname{NormedAddCommGroup}(E)][\operatorname{InnerProductSpace}(\mathbb{R} , E)][\operatorname{Nontrivial}(E)](m : E)(s,h : \mathbb{R}), \mathrm{let}\,G = s \le 1 \land \operatorname{lower}(\left\lVert m \right\rVert , s) \le h \land h < \operatorname{twoLegLower}(\left\lVert m \right\rVert , s),\,(G \Leftrightarrow \operatorname{MinimumThree}(m , s , h)) \land (G \Leftrightarrow \exists e, \left\lVert e \right\rVert = 1 \land \left\lVert m \right\rVert \cdot e = m \land \exists t, 0 \le t \land t < \frac{s-\left\lVert m \right\rVert}{1-\left\lVert m \right\rVert} \land \mathrm{let}\,w = \frac{1-s}{1-t^{2}},\,\operatorname{Realizes}(m , s , h , [(w , -t \cdot e),(\frac{1-w+(\left\lVert m \right\rVert+wt)}{2} , e),(\frac{1-w-(\left\lVert m \right\rVert+wt)}{2} , -e)])) \land (G \Rightarrow \left\lVert m \right\rVert < s \land s < 1)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/WorldlineProperTimeMinimalLegs.three_legs_below` (`✓ std3`). ∎
 
@@ -52,11 +52,15 @@ $$\forall (E : Type)[\operatorname{NormedAddCommGroup}(E)][\operatorname{InnerPr
 
 *Commentary.*
 
-For V > 0, s ≤ 1 and L ≤ h < H, necessarily a < s < 1. Take signed speeds -t, +1, -1 with 0 ≤ t < r = (s - a)/(1 - a) along a unit e with m = a e. The weights in that order are w = (1 - s)/(1 - t²), (1 - w + (a + wt))/2 and (1 - w - (a + wt))/2. The negative-null weight is strictly positive because w(1 + t) < 1 - a. The positive-null weight is at least as large, and w > 0.
+The clock gap s ≤ 1 and L ≤ h < H is equivalent to minimum length three. MinimumThree requires a three-leg realization and requires each realizing list to have length at least three. Normalized duration excludes the empty list. The gap forces a < s < 1 and a² < s. Any zero-variance realization gives a singleton with the same clock, so minimum three forces positive variance. For positive variance the two-leg theorem supplies a pair whenever h ≥ H.
 
-The normalized clock (1 - s)/sqrt(1 - t²) is continuous from 1 - s at t = 0 to H at t = r. The weight of the negative-null leg vanishes at t = r, where the two-leg theorem supplies a pair. For h < H the constructed path has three positive durations. The one- and two-leg criteria exclude shorter paths. Causal normalization excludes the empty path. For s ≤ a the lower endpoint equals H, including the rest-and-null boundary s = a.
+The clock gap is also equivalent to the existence of the displayed signed-speed realization. Take signed speeds -t, +1, -1 with 0 ≤ t < r = (s - a)/(1 - a) along a unit e with m = a e. The weights in that order are w = (1 - s)/(1 - t²), (1 - w + (a + wt))/2 and (1 - w - (a + wt))/2. The negative-null weight is strictly positive because w(1 + t) < 1 - a. The positive-null weight is at least as large, and w > 0.
 
-For admissible data the minimum is one when V = 0, two when V > 0 and h ≥ H, and three when V > 0 and h < H. Collinear paths suffice throughout.
+For these data the normalized clock (1 - s)/sqrt(1 - t²) increases from 1 - s at t = 0 to H at t = r. The weight of the negative-null leg vanishes at t = r, where the two-leg theorem supplies a pair. For s ≤ a in the feasible moment class the lower endpoint equals H, including the rest-and-null boundary s = a. At s = 1 the endpoints coincide at zero.
+
+The nonzero-space assumption is needed to construct an axis. At m = 0, s = 1/2 and h = 1/2 the scalar clock gap holds. In the zero space every velocity has squared norm zero.
+
+For admissible data the minimum is one when V = 0, two when V > 0 and h ≥ H, and three when V > 0 and h < H. Collinear paths suffice throughout. Three distinct velocities can also realize data with a smaller minimum. Equal durations at 0 and ±sqrt(3)/2 give a = 0, s = 1/2 and h = 2/3, above H = 1/sqrt(3).
 
 In Quantum Geometry §17.4 the velocities ±3/5 give a = 0 and s = 9/25. Here L = 16/25, H = sqrt((16/25)/(34/25)) = 4/sqrt(34), and U = 4/5. For T = 10 the two-leg proper times run from 40/sqrt(34) to 8. The lower proper time 32/5 requires three legs and is realized by rest and opposite null legs with durations 32/5, 9/5 and 9/5.
 
