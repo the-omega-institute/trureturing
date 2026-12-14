@@ -56,7 +56,7 @@ For a nonempty finite simple graph and every natural k, condition on the chosen 
 
 **Theorem 1.5 (Sequential comparison by the first-step recurrence).**
 
-$$\forall k \in Nat,\; \left(\operatorname{FirstChoiceRankMonotone}\left(G\right) \land \left(\forall j \in Nat,\; k = j + 1 \Rightarrow \left(\forall v \in V,\; \operatorname{seq}\left(\operatorname{residualGraph}\left(G, v\right), j, univ\right) \le \operatorname{static}\left(\operatorname{residualGraph}\left(G, v\right), j\right)\right)\right)\right) \Rightarrow \operatorname{seq}\left(G, k, univ\right) \le \operatorname{static}\left(G, k\right)$$
+$$\left(True \Rightarrow \operatorname{seq}\left(G, 0, univ\right) \le \operatorname{static}\left(G, 0\right)\right) \land \left(\left(\operatorname{FirstChoiceRankMonotone}\left(G\right) \Rightarrow \operatorname{seq}\left(G, 1, univ\right) \le \operatorname{static}\left(G, 1\right)\right) \land \left(\forall k \in Nat,\; \left(\operatorname{FirstChoiceRankMonotone}\left(G\right) \land \left(\forall v \in V,\; \operatorname{seq}\left(\operatorname{residualGraph}\left(G, v\right), k + 1, univ\right) \le \operatorname{static}\left(\operatorname{residualGraph}\left(G, v\right), k + 1\right)\right)\right) \Rightarrow \operatorname{seq}\left(G, k + 2, univ\right) \le \operatorname{static}\left(G, k + 2\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.seq_le_static_of_residual` (`✓ std3`). ∎
 
@@ -64,7 +64,7 @@ $$\forall k \in Nat,\; \left(\operatorname{FirstChoiceRankMonotone}\left(G\right
 
 *Commentary.*
 
-Fix a cutoff k on a finite simple graph with conditional rank-mean monotonicity. When k=j+1, require the sequential-to-static lower-tail inequality at j in each graph obtained by deleting the closed neighborhood of a vertex. Average those inequalities over the first vertex. At cutoff zero the residual premise is vacuous and the proof uses no rank-mean hypothesis. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one.
+At cutoff zero the comparison holds unconditionally. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one. At cutoff one, conditional rank-mean monotonicity suffices because the same unconditional cutoff-zero bound applies to every residual graph. For every natural k, cutoff k+2 requires conditional rank-mean monotonicity and the sequential-to-static comparison at k+1 in each residual graph. At positive cutoffs on a nonempty graph, average the residual bounds over the first vertex and apply the first-choice comparison.
 
 ## References
 
