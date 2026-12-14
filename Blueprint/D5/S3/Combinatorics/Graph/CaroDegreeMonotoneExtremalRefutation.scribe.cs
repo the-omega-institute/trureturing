@@ -54,7 +54,7 @@ internal sealed class CaroDegreeMonotoneExtremalRefutationDocument : IScribeDocu
                 AssessedProvenance.FromRepo()),
             Node("result", "Both universal equalities fail",
                 "At order 49 the thresholds are 36 for r=8 and 44 for k=9. The exact list recursion enumerates 89 strictly increasing positive eight-tuples of sum 49. Its induction uses the fact that the least remaining part size cannot exceed the average of the remaining entries. The minimum square sum is 359, attained by (2, 3, 4, 6, 7, 8, 9, 10). Both benchmark formulas have greatest value 1021. The connected witness has 1024 edges and is admissible for both graph maxima.",
-                AssessedProvenance.FromRepo(), new Formula.Not(Par(Claims())), DescribeRole.Theorem,
+                AssessedProvenance.FromRepo(CaroTuza, CaroLauriZarb), new Formula.Not(Par(Claims())), DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("caro-degree-monotone-extremal-equality"),
                     ResolutionKind.Refuted)))));
@@ -85,7 +85,7 @@ internal sealed class CaroDegreeMonotoneExtremalRefutationDocument : IScribeDocu
     {
         string parameter = connected ? "k" : "r";
         Formula p = F.Id(parameter), n = F.Id("n"), m = F.Id("m");
-        Formula parts = connected ? Sub(p, D(1)) : p;
+        Formula parts = connected ? Seq(p, Minus, D(1)) : p;
         Formula threshold = connected
             ? new Formula.Fraction(Seq(Par(parts), Par(Add(p, D(2)))), D(2))
             : Call("binom", Add(p, D(1)), D(2));
@@ -94,7 +94,7 @@ internal sealed class CaroDegreeMonotoneExtremalRefutationDocument : IScribeDocu
         Formula maxima = And(Call("IsGreatest", Call("graphEdgeCounts", n, parts, condition), m),
             Call("IsGreatest", Call("distinctPartEdgeCounts", n, parts, score), m));
         Formula common = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("m"), N, maxima);
-        return All(parameter, All("n", Imp(AtLeast(D(connected ? 3 : 2), p),
+        return All(parameter, All("n", Imp(AtLeast((connected ? D(3) : D(2)), p),
             Imp(AtLeast(threshold, n), common))));
     }
 }
