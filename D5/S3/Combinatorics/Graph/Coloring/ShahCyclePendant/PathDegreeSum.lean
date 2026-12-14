@@ -7,6 +7,7 @@
    digest: Degree-sum bounds in finite graphs without short paths. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
+import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.CrossingFive
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Data.Nat.Find
 import Mathlib.Tactic.IntervalCases
@@ -329,5 +330,391 @@ theorem sum_count_add_mod_six_le_of_no_pathSeven {G : SimpleGraph V} {S : Finset
     (h : ¬ pathGraph 7 ⊑ G.induce (↑S : Set V)) :
     (∑ x ∈ S, count G x S) + S.card % 6 ≤ 5 * S.card := by
   simpa using degree_sum_with_remainder (m := 7) (by decide) (by decide) h
+
+
+private theorem pathOn_of_steps {G : SimpleGraph V} {S : Finset V} {n : ℕ}
+    {p : Fin (n + 1) ↪ V} (hp : ∀ i, p i ∈ S)
+    (he : ∀ i : Fin n, G.Adj (p i.castSucc) (p i.succ)) : PathOn G S p := by
+  refine ⟨hp, ?_⟩
+  intro i j hij
+  let k : Fin n := ⟨i.val, by have := j.isLt; omega⟩
+  have hi : k.castSucc = i := rfl
+  have hj : k.succ = j := Fin.ext hij
+  simpa only [hi, hj] using he k
+
+private theorem pathOn_of_crossingPath {G : SimpleGraph V} {S A B : Finset V}
+    (hA : A ⊆ S) (hB : B ⊆ S) (hdis : Disjoint A B) (h : CrossingPath G A B) :
+    ∃ p : Fin 7 ↪ V, PathOn G S p ∧ p 0 ∈ B ∧ p 6 ∈ B := by
+  obtain ⟨a, b, ha, hb, he⟩ := h
+  have hne (i : Fin 3) (j : Fin 4) : a i ≠ b j := by
+    intro heq
+    exact disjoint_left.mp hdis (ha i) (heq ▸ hb j : a i ∈ B)
+  let xs := [b 0, a 0, b 1, a 1, b 2, a 2, b 3]
+  have hxs : xs.Nodup := by
+    simp only [xs, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+      List.nodup_nil, and_true]
+    repeat' apply And.intro
+    all_goals first | exact not_false | exact hne _ _ | exact (hne _ _).symm | apply a.injective.ne; decide |
+      apply b.injective.ne; decide
+  let p : Fin 7 ↪ V := ⟨xs.get, List.nodup_iff_injective_get.mp hxs⟩
+  refine ⟨p, pathOn_of_steps (fun i => ?_) (fun i => ?_), hb 0, hb 3⟩
+  · fin_cases i
+    exacts [hB (hb 0), hA (ha 0), hB (hb 1), hA (ha 1), hB (hb 2), hA (ha 2), hB (hb 3)]
+  · fin_cases i
+    exacts [(he 0).1, (he 0).2, (he 1).1, (he 1).2, (he 2).1, (he 2).2]
+
+private theorem rotate_six_of_chord {G : SimpleGraph V} {S : Finset V} {p : Fin 6 ↪ V}
+    (hp : PathOn G S p) (j : Fin 6) (hj : 2 ≤ j.val) (hchord : G.Adj (p 0) (p j)) :
+    ∃ q : Fin 6 ↪ V, PathOn G S q ∧ Set.range q = Set.range p ∧
+      q 0 = p ⟨j.val - 1, by have := j.isLt; omega⟩ := by
+  let f (i : Fin 6) : Fin 6 :=
+    if i.val < j.val then ⟨j.val - 1 - i.val, by have := j.isLt; omega⟩ else i
+  have hlt (i : Fin 6) (hi : i.val < j.val) :
+      (f i).val = j.val - 1 - i.val := by unfold f; rw [ite_eq_left hi]
+  have hge (i : Fin 6) (hi : j.val ≤ i.val) : f i = i := by unfold f; rw [ite_eq_right (Nat.not_lt.mpr hi)]
+  have hinv : Function.Involutive f := by
+    intro i
+    by_cases hi : i.val < j.val
+    · apply Fin.ext
+      rw [hlt (f i) (by rw [hlt i hi]; omega), hlt i hi]
+      omega
+    · rw [hge i (by omega), hge i (by omega)]
+  let q : Fin 6 ↪ V := (⟨f, hinv.injective⟩ : Fin 6 ↪ Fin 6).trans p
+  refine ⟨q, ⟨fun i => hp.1 (f i), ?_⟩, ?_, ?_⟩
+  · intro a b hab
+    change G.Adj (p (f a)) (p (f b))
+    by_cases hb : b.val < j.val
+    · exact (hp.2 (i := f b) (j := f a)
+        (by rw [hlt b hb, hlt a (by omega)]; omega)).symm
+    · by_cases ha : a.val < j.val
+      · have hfa : f a = 0 := Fin.ext (by rw [hlt a ha]; change j.val - 1 - a.val = 0; omega)
+        have hfb : f b = j := (hge b (by omega)).trans (Fin.ext (by omega))
+        rwa [hfa, hfb]
+      · rw [hge a (by omega), hge b (by omega)]
+        exact hp.2 hab
+  · ext x
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact ⟨f i, rfl⟩
+    · rintro ⟨i, rfl⟩
+      exact ⟨f i, congrArg p (hinv i)⟩
+  · apply congrArg p
+    apply Fin.ext
+    change (f 0).val = j.val - 1
+    have h0 : (0 : Fin 6).val < j.val := by simpa using (show 0 < j.val by omega)
+    rw [hlt 0 h0]
+    rfl
+
+private theorem internal_degree_compl (G : SimpleGraph V) (S : Finset V)
+    {x : V} (hx : x ∈ S) : count G x S + count Gᶜ x S + 1 = S.card := by
+  have hcount (H : SimpleGraph V) : count H x (S.erase x) = count H x S := by
+    unfold count
+    congr 1
+    ext y
+    simp only [mem_neighborsIn, mem_erase]
+    constructor
+    · exact fun ⟨hy, he⟩ => ⟨hy.2, he⟩
+    · exact fun ⟨hy, he⟩ => ⟨⟨he.ne.symm, hy⟩, he⟩
+  have h := count_compl G (notMem_erase x S)
+  rw [hcount G, hcount Gᶜ] at h
+  rw [h, card_erase_add_one hx]
+
+private theorem internal_degree_sum_compl (G : SimpleGraph V) (S : Finset V) :
+    (∑ x ∈ S, count G x S) + (∑ x ∈ S, count Gᶜ x S) + S.card =
+      S.card * S.card := by
+  rw [← sum_add_distrib]
+  have h := sum_congr rfl (fun _ hx => internal_degree_compl G S hx)
+  rw [sum_add_distrib] at h
+  simpa using h
+
+private theorem pathSeven_of_list {G : SimpleGraph V} {S : Finset V}
+    {a b c d e f g : V} (hxs : [a, b, c, d, e, f, g].Nodup)
+    (hm : ∀ x ∈ [a, b, c, d, e, f, g], x ∈ S) (hab : G.Adj a b)
+    (hbc : G.Adj b c) (hcd : G.Adj c d) (hde : G.Adj d e) (hef : G.Adj e f)
+    (hfg : G.Adj f g) : pathGraph 7 ⊑ G.induce (↑S : Set V) := by
+  let p : Fin 7 ↪ V := ⟨[a, b, c, d, e, f, g].get, List.nodup_iff_injective_get.mp hxs⟩
+  refine pathOn_iff_copy.mp ⟨p, pathOn_of_steps (fun i => hm _ (List.get_mem _ _)) ?_⟩
+  intro i
+  fin_cases i
+  exacts [hab, hbc, hcd, hde, hef, hfg]
+
+private theorem crossingEdges_of_all_adj {G : SimpleGraph V} {A B : Finset V}
+    (h : ∀ x ∈ A, ∀ y ∈ B, G.Adj x y) : crossingEdges G A B = A.card * B.card := by
+  change (∑ x ∈ A, count G x B) = _
+  have hdeg (x : V) (hx : x ∈ A) : count G x B = B.card := by
+    unfold count neighborsIn
+    rw [filter_true_of_mem (h x hx)]
+  rw [sum_congr rfl hdeg]
+  simp
+
+private theorem no_pathSix_chord_of_no_blue_pathSeven {G : SimpleGraph V} {S : Finset V}
+    (hred : ¬ pathGraph 7 ⊑ G.induce (↑S : Set V))
+    (hblue : ¬ pathGraph 7 ⊑ Gᶜ.induce (↑S : Set V)) (hS : 10 ≤ S.card)
+    {p : Fin 6 ↪ V} (hp : PathOn G S p) (j : Fin 6) (hj : 2 ≤ j.val) :
+    ¬ G.Adj (p 0) (p j) := by
+  intro hedge
+  classical
+  obtain ⟨q, hq, hqrange, hqzero⟩ := rotate_six_of_chord hp j hj hedge
+  let T := univ.map p
+  let U := S \ T
+  have hT (x : V) : x ∈ T ↔ x ∈ Set.range p := by simp [T, mem_map, Set.mem_range]
+  have hTS : T ⊆ S := fun x hx => by obtain ⟨i, rfl⟩ := (hT x).mp hx; exact hp.1 i
+  have hTcard : T.card = 6 := by simp [T]
+  have hUcard : 4 ≤ U.card := by
+    have hcard := card_sdiff_add_card_eq_card hTS
+    change U.card + T.card = S.card at hcard
+    omega
+  let i : Fin 6 := ⟨j.val - 1, by have := j.isLt; omega⟩
+  have hi₀ : i ≠ 0 := by intro h; have := congrArg Fin.val h; change j.val - 1 = 0 at this; omega
+  have hi₅ : i ≠ 5 := by
+    intro h
+    have := congrArg Fin.val h
+    change j.val - 1 = 5 at this
+    have := j.isLt
+    omega
+  let E : Finset V := {p 0, p 5, p i}
+  have hEcard : E.card = 3 := by
+    have h₀₅ : p 0 ≠ p 5 := p.injective.ne (by decide)
+    simp [E, h₀₅, p.injective.ne hi₀.symm, p.injective.ne hi₅.symm]
+  have hET : E ⊆ T := by
+    intro x hx
+    simp only [E, mem_insert, mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl <;> exact (hT _).mpr ⟨_, rfl⟩
+  have hmax : ¬ ∃ q : Fin 7 ↪ V, PathOn G S q := fun h => hred (pathOn_iff_copy.mp h)
+  have hUmem (x : V) (hx : x ∈ U) : x ∈ S ∧ x ∉ Set.range p :=
+    ⟨(mem_sdiff.mp hx).1, fun h => (mem_sdiff.mp hx).2 ((hT x).mpr h)⟩
+  have hEadj (e : V) (he : e ∈ E) (u : V) (hu : u ∈ U) : Gᶜ.Adj e u := by
+    obtain ⟨huS, huP⟩ := hUmem u hu
+    have hn : e ≠ u := fun h => huP ((hT u).mp (h ▸ hET he))
+    refine ⟨hn, fun heRed => ?_⟩
+    simp only [E, mem_insert, mem_singleton] at he
+    rcases he with rfl | rfl | rfl
+    · exact hmax (pathOn_cons hp huS huP heRed.symm)
+    · have heRev : G.Adj u ((Fin.revPerm.toEmbedding.trans p) 0) := heRed.symm
+      exact hmax (pathOn_cons (pathOn_reverse hp) huS (fun ⟨i, hi⟩ => huP ⟨i.rev, hi⟩) heRev)
+    · exact hmax (pathOn_cons hq huS (by rwa [hqrange]) (by rw [hqzero]; exact heRed.symm))
+  by_cases hcross : CrossingPath Gᶜ E U
+  · have hdis : Disjoint E U := disjoint_of_subset_left hET disjoint_sdiff
+    obtain ⟨f, hf, _⟩ := pathOn_of_crossingPath (hET.trans hTS) sdiff_subset hdis hcross
+    exact hblue (pathOn_iff_copy.mp ⟨f, hf⟩)
+  · have hcap := crossingEdges_add_six_le_of_no_path (G := Gᶜ) (A := E) (B := U)
+      (by omega) (by omega) hcross
+    rw [crossingEdges_of_all_adj hEadj, hEcard] at hcap
+    omega
+
+private theorem blue_adj_first_of_no_paths {G : SimpleGraph V} {S : Finset V}
+    (hred : ¬ pathGraph 7 ⊑ G.induce (↑S : Set V))
+    (hblue : ¬ pathGraph 7 ⊑ Gᶜ.induce (↑S : Set V)) (hS : 10 ≤ S.card)
+    {p : Fin 6 ↪ V} (hp : PathOn G S p) {u : V}
+    (hu : u ∈ S) (hn : u ≠ p 0) (hn' : u ≠ p 1) : Gᶜ.Adj (p 0) u := by
+  refine ⟨hn.symm, ?_⟩
+  intro he
+  by_cases hP : u ∈ Set.range p
+  · obtain ⟨i, rfl⟩ := hP
+    have hi : 2 ≤ i.val := by
+      by_contra! h
+      have hi0 : i.val ≠ 0 := fun h => hn (congrArg p (Fin.ext h))
+      have hi1 : i.val ≠ 1 := fun h => hn' (congrArg p (Fin.ext h))
+      omega
+    exact no_pathSix_chord_of_no_blue_pathSeven hred hblue hS hp i hi he
+  · exact hred (pathOn_iff_copy.mp (pathOn_cons hp hu hP he.symm))
+
+private theorem blue_pathSeven_of_ten {G : SimpleGraph V} {S : Finset V} (hS : S.card = 10)
+    (hred : ¬ pathGraph 7 ⊑ G.induce (↑S : Set V)) : pathGraph 7 ⊑ Gᶜ.induce (↑S : Set V) := by
+  classical
+  by_contra hblue
+  have h6 : pathGraph 6 ⊑ G.induce (↑S : Set V) := by
+    by_contra h6
+    have hsum := internal_degree_sum_compl G S
+    have hr := sum_count_le_of_no_short_path (m := 6) (by decide) (by decide) h6
+    have hb := sum_count_add_mod_six_le_of_no_pathSeven hblue
+    rw [hS] at hsum hr hb
+    omega
+  obtain ⟨p, hp⟩ := pathOn_iff_copy.mpr h6
+  have h₀ (u : V) (hu : u ∈ S) (hu₀ : u ≠ p 0) (hu₁ : u ≠ p 1) : Gᶜ.Adj (p 0) u :=
+    blue_adj_first_of_no_paths hred hblue (by omega) hp hu hu₀ hu₁
+  have h₅ (u : V) (hu : u ∈ S) (hu₅ : u ≠ p 5) (hu₄ : u ≠ p 4) : Gᶜ.Adj (p 5) u :=
+    blue_adj_first_of_no_paths hred hblue (by omega) (pathOn_reverse hp) hu hu₅ hu₄
+  let E : Finset V := {p 0, p 5}
+  let T := S \ E
+  have hES : E ⊆ S := by
+    intro x hx
+    simp only [E, mem_insert, mem_singleton] at hx
+    rcases hx with rfl | rfl <;> exact hp.1 _
+  have hEcard : E.card = 2 := by simp [E, p.injective.ne (by decide : (0 : Fin 6) ≠ 5)]
+  have hTcard : T.card = 8 := by
+    have hcard := card_sdiff_add_card_eq_card hES
+    change T.card + E.card = S.card at hcard
+    omega
+  have hTred : ¬ pathGraph 7 ⊑ G.induce (↑T : Set V) := by
+    intro h
+    obtain ⟨q, hq⟩ := pathOn_iff_copy.mpr h
+    exact hred (pathOn_iff_copy.mp ⟨q, pathOn_mono hq sdiff_subset⟩)
+  have htwo : ∃ c ∈ T, 1 < count Gᶜ c T := by
+    by_contra! h
+    have hr := sum_count_le_of_no_short_path (m := 7) (by decide) (by decide) hTred
+    have hb := sum_count_le Gᶜ h
+    have hs := internal_degree_sum_compl G T
+    rw [hTcard] at hr hb hs
+    omega
+  obtain ⟨c, hc, hd⟩ := htwo
+  obtain ⟨z', w', hz', hw', hn⟩ :=
+    one_lt_card_iff.mp (show 1 < (neighborsIn Gᶜ c T).card from hd)
+  have hne (u : V) (hu : u ∈ T) : u ∈ S ∧ u ≠ p 0 ∧ u ≠ p 5 := by
+    obtain ⟨hs, hn⟩ := mem_sdiff.mp hu
+    exact ⟨hs, fun h => hn (h ▸ mem_insert_self _ _),
+      fun h => hn (h ▸ mem_insert_of_mem (mem_singleton_self _))⟩
+  have hchoose : ∃ z ∈ T, ∃ w ∈ T, z ≠ w ∧ Gᶜ.Adj c z ∧ Gᶜ.Adj c w ∧ z ≠ p 4 := by
+    obtain ⟨hz, hez⟩ := mem_neighborsIn.mp hz'
+    obtain ⟨hw, hew⟩ := mem_neighborsIn.mp hw'
+    by_cases h : z' = p 4
+    · exact ⟨w', hw, z', hz, hn.symm, hew, hez, fun hh => hn (h.trans hh.symm)⟩
+    · exact ⟨z', hz, w', hw, hn, hez, hew, h⟩
+  obtain ⟨z, hz, w, hw, hzw, hcz, hcw, hz₄⟩ := hchoose
+  obtain ⟨hcS, hc₀, hc₅⟩ := hne c hc
+  obtain ⟨hzS, hz₀, hz₅⟩ := hne z hz
+  obtain ⟨hwS, hw₀, hw₅⟩ := hne w hw
+  obtain ⟨y, hyS, hyn⟩ := pick_outside_list (s := S) [p 0, p 1, p 4, p 5, z, c, w]
+    (by simp [hS])
+  obtain ⟨x, hxS, hxn⟩ := pick_outside_list (s := S) [p 0, p 1, p 5, z, c, w, y]
+    (by simp [hS])
+  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hyn hxn
+  refine hblue (pathSeven_of_list (a := x) (b := p 0) (c := y) (d := p 5) (e := z) (f := c)
+    (g := w) ?_ ?_ (h₀ x hxS hxn.1 hxn.2.1).symm (h₀ y hyS hyn.1 hyn.2.1)
+    (h₅ y hyS hyn.2.2.2.1 hyn.2.2.1).symm (h₅ z hzS hz₅ hz₄) hcz.symm hcw)
+  · have h₀₅ : p 0 ≠ p 5 := p.injective.ne (by decide)
+    have hzc := hcz.ne.symm
+    have hcw' := hcw.ne
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+      List.nodup_nil, and_true]
+    grind
+  · intro u hu
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+    rcases hu with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    exacts [hxS, hp.1 0, hyS, hp.1 5, hzS, hcS, hwS]
+
+/-- On at least ten vertices, excluding an ordinary seven-vertex path forces
+an ordinary seven-vertex path in the complement. -/
+theorem blue_pathSeven_of_no_red_pathSeven {G : SimpleGraph V} {S : Finset V}
+    (hS : 10 ≤ S.card) (h : ¬ pathGraph 7 ⊑ G.induce (↑S : Set V)) :
+    pathGraph 7 ⊑ Gᶜ.induce (↑S : Set V) := by
+  obtain ⟨T, hTS, hT⟩ := exists_subset_card_eq hS
+  have hred : ¬ pathGraph 7 ⊑ G.induce (↑T : Set V) := by
+    intro hc
+    obtain ⟨p, hp⟩ := pathOn_iff_copy.mpr hc
+    exact h (pathOn_iff_copy.mp ⟨p, pathOn_mono hp hTS⟩)
+  obtain ⟨p, hp⟩ := pathOn_iff_copy.mpr (blue_pathSeven_of_ten hT hred)
+  exact pathOn_iff_copy.mp ⟨p, pathOn_mono hp hTS⟩
+
+private theorem no_crossingFive_in_neighbors {G : SimpleGraph V} {S : Finset V} {x : V}
+    (hx : x ∈ S) (hz : 6 ≤ count G x S)
+    (hred : ¬ pathGraph 7 ⊑ G.induce (↑S : Set V)) :
+    ¬ CrossingFive G (neighborsIn Gᶜ x S) (neighborsIn G x S) := by
+  rintro ⟨a, b, ha, hb, he⟩
+  have hdis := neighbors_disjoint G x S
+  obtain ⟨u, hu, hun⟩ := pick_outside_list (s := neighborsIn G x S) [b 0, b 1, b 2]
+    ((by decide : 3 < 6).trans_le hz)
+  have hbne (i : Fin 3) : x ≠ b i := (mem_neighborsIn.mp (hb i)).2.ne
+  have hane (i : Fin 2) : x ≠ a i := (mem_neighborsIn.mp (ha i)).2.ne
+  have hab (i : Fin 2) (j : Fin 3) : a i ≠ b j := by
+    intro h
+    exact disjoint_left.mp hdis (hb j) (h ▸ ha i : b j ∈ neighborsIn Gᶜ x S)
+  have hau (i : Fin 2) : u ≠ a i := by
+    intro h
+    exact disjoint_left.mp hdis hu (h ▸ ha i : u ∈ neighborsIn Gᶜ x S)
+  have hux : u ≠ x := (mem_neighborsIn.mp hu).2.ne.symm
+  refine hred (pathSeven_of_list (a := u) (b := x) (c := b 0) (d := a 0)
+    (e := b 1) (f := a 1) (g := b 2) ?_ ?_ (mem_neighborsIn.mp hu).2.symm (mem_neighborsIn.mp (hb 0)).2
+    (he 0).1 (he 0).2 (he 1).1 (he 1).2)
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hun
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+      List.nodup_nil, and_true]
+    repeat' apply And.intro
+    all_goals first | exact not_false | exact hux | exact hun.1 | exact hun.2.1 |
+      exact hun.2.2 | exact hau _ | exact hbne _ | exact hane _ | exact hab _ _ |
+      exact (hab _ _).symm | apply a.injective.ne; decide | apply b.injective.ne; decide
+  · intro t ht
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    exacts [(mem_neighborsIn.mp hu).1, hx, (mem_neighborsIn.mp (hb 0)).1,
+      (mem_neighborsIn.mp (ha 0)).1, (mem_neighborsIn.mp (hb 1)).1,
+      (mem_neighborsIn.mp (ha 1)).1, (mem_neighborsIn.mp (hb 2)).1]
+
+private theorem crossingEdges_add_compl_eq {G : SimpleGraph V} {A B : Finset V}
+    (hdis : Disjoint A B) : crossingEdges G A B + crossingEdges Gᶜ B A = A.card * B.card := by
+  change (∑ x ∈ A, count G x B) + (∑ x ∈ B, count Gᶜ x A) = _
+  rw [count_comm Gᶜ B A, ← sum_add_distrib]
+  have h (x : V) (hx : x ∈ A) : count G x B + count Gᶜ x B = B.card :=
+    count_compl G (disjoint_left.mp hdis hx)
+  rw [sum_congr rfl h]
+  simp
+
+private theorem crossing_product_gap {z w : ℕ} (hz : 6 ≤ z) (hw : 8 ≤ w)
+    (hsum : 15 ≤ z + w) : 4 * z + 4 * w < z * w + 8 := by
+  by_cases he : z = 6
+  · subst z
+    omega
+  · obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le (show 7 ≤ z by omega)
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hw
+    nlinarith only [Nat.zero_le (u * t), Nat.zero_le u, Nat.zero_le t]
+
+/-- A vertex with at least eight complement neighbors lies on a complement
+octagon if the original graph has at least sixteen vertices and no seven-vertex path. -/
+theorem blue_octagon_through_of_no_red_pathSeven {G : SimpleGraph V} {S : Finset V} {x : V}
+    (hS : 16 ≤ S.card) (hx : x ∈ S) (hdeg : 8 ≤ count Gᶜ x S)
+    (hred : ¬ pathGraph 7 ⊑ G.induce (↑S : Set V)) :
+    ∃ c : Fin 8 ↪ V, c 0 = x ∧ (∀ i, c i ∈ S) ∧ ∀ i : Fin 8, Gᶜ.Adj (c i) (c (i + 1)) := by
+  classical
+  let Z := neighborsIn G x S
+  let W := neighborsIn Gᶜ x S
+  have hd := internal_degree_compl G S hx
+  change Z.card + W.card + 1 = S.card at hd
+  change 8 ≤ W.card at hdeg
+  have hZW := neighbors_disjoint G x S
+  have hZ (y : V) (hy : y ∈ Z) : y ∈ S.erase x := by
+    obtain ⟨hyS, he⟩ := mem_neighborsIn.mp hy
+    exact mem_erase.mpr ⟨he.ne.symm, hyS⟩
+  have hW (y : V) (hy : y ∈ W) : y ∈ S.erase x := by
+    obtain ⟨hyS, he⟩ := mem_neighborsIn.mp hy
+    exact mem_erase.mpr ⟨he.ne.symm, hyS⟩
+  have hp : ∃ p : Fin 7 ↪ V, PathOn Gᶜ (S.erase x) p ∧ p 0 ∈ W ∧ p 6 ∈ W := by
+    by_cases hz : Z.card ≤ 5
+    · have hredW : ¬ pathGraph 7 ⊑ G.induce (↑W : Set V) := by
+        intro h
+        obtain ⟨q, hq⟩ := pathOn_iff_copy.mpr h
+        exact hred (pathOn_iff_copy.mp ⟨q, pathOn_mono hq (fun y hy => mem_of_mem_erase (hW y hy))⟩)
+      obtain ⟨p, hp⟩ := pathOn_iff_copy.mpr (blue_pathSeven_of_no_red_pathSeven (by omega) hredW)
+      exact ⟨p, pathOn_mono hp hW, hp.1 0, hp.1 6⟩
+    · have hcapR := crossingEdges_add_two_le_of_no_crossingFive (G := G) (A := W) (B := Z)
+        (by omega) (by omega) (no_crossingFive_in_neighbors hx (by change 6 ≤ Z.card; omega) hred)
+      have hcross : CrossingPath Gᶜ Z W := by
+        by_contra hn
+        have hcapB := crossingEdges_add_six_le_of_no_path (G := Gᶜ) (A := Z) (B := W)
+          (by omega) (by omega) hn
+        have htotal := crossingEdges_add_compl_eq (G := G) hZW.symm
+        have hgap := crossing_product_gap (by omega : 6 ≤ Z.card) hdeg (by omega)
+        change crossingEdges G W Z + crossingEdges Gᶜ Z W = W.card * Z.card at htotal
+        rw [Nat.mul_comm W.card Z.card] at htotal
+        omega
+      exact pathOn_of_crossingPath hZ hW hZW hcross
+  obtain ⟨p, hp, h0, h6⟩ := hp
+  have hnot : x ∉ Set.range p := by
+    rintro ⟨i, hi⟩
+    exact (notMem_erase x S) (hi ▸ hp.1 i)
+  let c : Fin 8 ↪ V := ⟨Fin.cons x p, Fin.cons_injective_of_injective hnot p.injective⟩
+  refine ⟨c, rfl, ?_, ?_⟩
+  · intro i
+    refine Fin.cases hx (fun j => ?_) i
+    exact mem_of_mem_erase (hp.1 j)
+  · intro i
+    fin_cases i
+    exacts [(mem_neighborsIn.mp h0).2, hp.2 (by decide : (0 : Fin 7).val + 1 = (1 : Fin 7).val),
+      hp.2 (by decide : (1 : Fin 7).val + 1 = (2 : Fin 7).val),
+      hp.2 (by decide : (2 : Fin 7).val + 1 = (3 : Fin 7).val),
+      hp.2 (by decide : (3 : Fin 7).val + 1 = (4 : Fin 7).val),
+      hp.2 (by decide : (4 : Fin 7).val + 1 = (5 : Fin 7).val),
+      hp.2 (by decide : (5 : Fin 7).val + 1 = (6 : Fin 7).val),
+      (mem_neighborsIn.mp h6).2.symm]
+
 
 end D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
