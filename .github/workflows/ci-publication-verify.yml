@@ -575,11 +575,11 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-28-isolated-layers-7d4b38821aae-tests' && inputs.mode == 'compile-only'
+    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-28-isolated-stage3-7d4b38821aae-tests' && inputs.mode == 'compile-only'
     strategy:
       fail-fast: false
       matrix:
-        stage: [0, 1, 2, 3]
+        stage: [3]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     env:
