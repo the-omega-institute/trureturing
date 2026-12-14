@@ -101,8 +101,12 @@ the zero count is one.
 
 ## Evidence
 
-The Lean owner is `D5/S1/Recurrence/BenfieldLippardQuestion432.lean`.
-Its exact theorem is
+The declaration GID is
+`D5/S1/Recurrence/Pisano/BenfieldLippardQuestion432.question432_exact`.
+[Lean owner](../D5/S1/Recurrence/Pisano/BenfieldLippardQuestion432.lean) ·
+[Scribe source](../Blueprint/D5/S1/Recurrence/Pisano/BenfieldLippardQuestion432.scribe.cs)
+
+The exact theorem is
 
 ```lean
 theorem question432_exact (K : ℤ) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)

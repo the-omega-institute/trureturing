@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence;
+namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence.Pisano;
 
 internal sealed class BenfieldLippardQuestion432Document : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S1/Recurrence/BenfieldLippardQuestion432.";
+    private const string Owner = "D5/S1/Recurrence/Pisano/BenfieldLippardQuestion432.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/ArithUnits/benfieldlippard2025pisanozeros");
     private static readonly LibraryNoteRef Renault =

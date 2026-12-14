@@ -1,6 +1,6 @@
-/- GID: D5/S1/Recurrence/BenfieldLippardQuestion432
+/- GID: D5/S1/Recurrence/Pisano/BenfieldLippardQuestion432
    generality: G
-   mirror-B: D5/B/S1/Recurrence/BenfieldLippardQuestion432
+   mirror-B: D5/B/S1/Recurrence/Pisano/BenfieldLippardQuestion432
    mirror-E: none(waiver:formal-unit-only)
    anchors: []
    utility: none
@@ -12,7 +12,7 @@ import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 set_option autoImplicit false
 
-namespace D5.S1.Recurrence.BenfieldLippardQuestion432
+namespace D5.S1.Recurrence.Pisano.BenfieldLippardQuestion432
 
 open LucasEvenDescent
 
@@ -314,4 +314,4 @@ theorem question432_exact (K : ℤ) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   rw [order_lcm_eq_quotient K hm hn hmOrder]
   exact lcm_mul_div_eq_one_iff (rank_spec K m hm).1 (rank_spec K n hn).1 hnOrder
 
-end D5.S1.Recurrence.BenfieldLippardQuestion432
+end D5.S1.Recurrence.Pisano.BenfieldLippardQuestion432
