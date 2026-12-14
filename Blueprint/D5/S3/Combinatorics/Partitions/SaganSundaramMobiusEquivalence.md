@@ -20,7 +20,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramMobiusEquivalence.q
 
 *Commentary.*
 
-Question 2.5 in Sagan and Sundaram, arXiv:2506.23355v3, §2, p. 9, asks whether one of the two Möbius formulas implies the other. Issue #44122 tracks the question. Fix a positive integer d. For each m ≥ 1, the posets are the ordered and unordered partitions of [dm] with every block size divisible by d, each with a fresh bottom. Ordered coarsening merges adjacent blocks, and unordered coarsening merges arbitrary blocks.
+Question 2.5 in Sagan and Sundaram, arXiv:2506.23355v3, §2, p. 9, asks whether one of the two Möbius formulas implies the other. Fix a positive integer d. For each m ≥ 1, the posets are the ordered and unordered partitions of [dm] with every block size divisible by d, each with a fresh bottom. Ordered coarsening merges adjacent blocks, and unordered coarsening merges arbitrary blocks.
 
 Let Aₘ and Bₘ count permutations of [dm] and [dm−1], respectively, with exact descent set {d, 2d, …, (m−1)d}. The assertion that every ordered Möbius number equals (−1)ᵐAₘ is equivalent to the assertion that every unordered Möbius number equals (−1)ᵐBₘ. At index zero the ordered Möbius number and A₀ both equal one.
 
