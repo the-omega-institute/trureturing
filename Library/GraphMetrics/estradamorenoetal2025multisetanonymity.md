@@ -19,6 +19,7 @@ triage: anchor
 Alejandro Estrada-Moreno, Elena Fernández, Dorota Kuziak, Manuel
 Muñoz-Márquez, Rolando Trujillo-Rasua, and Ismael G. Yero,
 arXiv:2507.08433v1 [math.CO], 11 July 2025.
+DOI `10.48550/arXiv.2507.08433`.
 [Version 1](https://arxiv.org/html/2507.08433v1)
 
 ## Definitions
