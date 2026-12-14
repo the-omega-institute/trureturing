@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Analytic/Fourier/CauchyEqualCutEndpointAssignment
    mirror-E: none(waiver:symbolic-proof-no-numeric-artifact)
    anchors: []
+   utility: none
    digest: Exact finite endpoint assignment and closed aperture exponent at the equal Cauchy cut. -/
 
 import Mathlib.Algebra.Order.Rearrangement
