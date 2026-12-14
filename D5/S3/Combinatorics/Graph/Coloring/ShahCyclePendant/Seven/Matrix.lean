@@ -39,7 +39,7 @@ structure AvoidingMatrix (a b : ℕ) (red : Fin 8 → Fin 12 → Bool) : Prop wh
   rowOrder : RowsDecreasing a red
   columnOrder : ColumnsDecreasing b red
 
-local instance : Membership Literal Clause := inferInstanceAs (Membership Literal (List Literal))
+attribute [local instance] instMembershipLiteralClause_d5
 
 /-- The unordered crossing pair has one vertex on each side. -/
 def CrossingPair (x y : MatrixVertex) (i : Fin 8) (j : Fin 12) : Prop :=
@@ -84,42 +84,11 @@ theorem not_avoidingMatrix_of_refutation {a b : ℕ} {cnf : Fmla}
     exact not_false_of_rowOrder ⟨hij, hmark, hprefix, hfirst, hsecond⟩ avoid.rowOrder hf
   | columnOrder i j k hij hmark hprefix hfirst hsecond =>
     exact not_false_of_columnOrder ⟨hij, hmark, hprefix, hfirst, hsecond⟩ avoid.columnOrder hf
-local instance literalDecidableEq : DecidableEq Literal
-  | .pos i, .pos j =>
-      if h : i = j then isTrue (congrArg Literal.pos h)
-      else isFalse (fun he => h (Literal.pos.inj he))
-  | .neg i, .neg j =>
-      if h : i = j then isTrue (congrArg Literal.neg h)
-      else isFalse (fun he => h (Literal.neg.inj he))
-  | .pos _, .neg _ => isFalse (by intro h; cases h)
-  | .neg _, .pos _ => isFalse (by intro h; cases h)
-
-local instance : BEq Literal := ⟨fun x y => decide (x = y)⟩
-
-local instance : LawfulBEq Literal where
-  eq_of_beq h := of_decide_eq_true h
-  rfl := decide_eq_true rfl
+attribute [local instance] literalDecidableEq instBEqLiteral_d5 instLawfulBEqLiteral_d5
+  instDecidableContainsEqualPair instDecidableRowOrderClause instDecidableColumnOrderClause
 
 local instance clauseDecidableMem (l : Literal) (c : Clause) : Decidable (l ∈ c) :=
   decideListMem l c
-
-local instance {n : ℕ} (c : Clause) (i i' : Fin 8) (j j' : Fin n) :
-    Decidable (ContainsEqualPair c i j i' j') :=
-  inferInstanceAs (Decidable (
-    (positiveCrossLiteral i j ∈ c ∧ positiveCrossLiteral i' j' ∈ c) ∨
-    (negativeCrossLiteral i j ∈ c ∧ negativeCrossLiteral i' j' ∈ c)))
-
-local instance {n : ℕ} (a : ℕ) (c : Clause) (i j : Fin 8) (k : Fin n) :
-    Decidable (RowOrderClause a c i j k) :=
-  inferInstanceAs (Decidable (i < j ∧ (i.val < a ↔ j.val < a) ∧
-    (∀ l < k, ContainsEqualPair c i l j l) ∧
-    positiveCrossLiteral i k ∈ c ∧ negativeCrossLiteral j k ∈ c))
-
-local instance {n : ℕ} (b : ℕ) (c : Clause) (i j : Fin n) (k : Fin 8) :
-    Decidable (ColumnOrderClause b c i j k) :=
-  inferInstanceAs (Decidable (i < j ∧ (i.val < b ↔ j.val < b) ∧
-    (∀ l < k, ContainsEqualPair c l i l j) ∧
-    positiveCrossLiteral k i ∈ c ∧ negativeCrossLiteral k j ∈ c))
 
 private def vertex (i : ℕ) : MatrixVertex :=
   if i < 8 then .inl (Fin.ofNat 8 i) else .inr (Fin.ofNat 12 (i - 8))

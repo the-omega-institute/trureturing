@@ -6,20 +6,17 @@
    utility: none
    digest: A deletion bound for crossings without an alternating seven-vertex path. -/
 
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Push
+import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
 
 /-! An alternating path can be chosen greedily in a crossing when both sides
 have sufficient minimum degree. Deleting low-degree vertices gives an edge bound. -/
-
-public section
 
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
 
@@ -28,51 +25,9 @@ open scoped BigOperators
 
 variable {V : Type*}
 
-open Classical in
-private noncomputable def neighborsIn (G : SimpleGraph V) (x : V) (s : Finset V) :
-    Finset V := s.filter (G.Adj x)
-
-@[simp] private theorem mem_neighborsIn {G : SimpleGraph V} {x y : V} {s : Finset V} :
-    y ∈ neighborsIn G x s ↔ y ∈ s ∧ G.Adj x y := by
-  classical
-  exact Finset.mem_filter
-
-private noncomputable def count (G : SimpleGraph V) (x : V) (s : Finset V) : ℕ :=
-  (neighborsIn G x s).card
-
-private theorem count_le_card (G : SimpleGraph V) (x : V) (s : Finset V) :
-    count G x s ≤ s.card := by
-  classical
-  exact Finset.card_le_card (Finset.filter_subset _ _)
-
-private theorem count_comm (G : SimpleGraph V) (s t : Finset V) :
-    (∑ x ∈ s, count G x t) = ∑ y ∈ t, count G y s := by
-  classical
-  simp only [count, neighborsIn, Finset.card_filter]
-  rw [Finset.sum_comm]
-  congr 1
-  funext y
-  congr 1
-  funext x
-  rw [G.adj_comm (u := x) (v := y)]
-
-private theorem pick_outside {s t : Finset V} (h : t.card < s.card) :
-    ∃ x ∈ s, x ∉ t := by
-  by_contra! hn
-  exact h.not_ge (Finset.card_le_card hn)
-
-open Classical in
-private theorem card_le_of_list_mem (xs : List V) : xs.toFinset.card ≤ xs.length :=
-  List.toFinset_card_le xs
-
-open Classical in
-private theorem pick_outside_list {s : Finset V} (xs : List V) (h : xs.length < s.card) :
-    ∃ x ∈ s, x ∉ xs := by
-  simpa using pick_outside (lt_of_le_of_lt (card_le_of_list_mem xs) h)
-
 /-- An alternating seven-vertex path with four distinct vertices indexed in
 the second side and three in the first. On disjoint sides all seven are distinct. -/
-@[expose] def CrossingPath (G : SimpleGraph V) (A B : Finset V) : Prop :=
+def CrossingPath (G : SimpleGraph V) (A B : Finset V) : Prop :=
   ∃ (a : Fin 3 ↪ V) (b : Fin 4 ↪ V), (∀ i, a i ∈ A) ∧ (∀ i, b i ∈ B) ∧
     ∀ i : Fin 3, G.Adj (b i.castSucc) (a i) ∧ G.Adj (a i) (b i.succ)
 
@@ -120,7 +75,7 @@ private theorem crossingPath_of_minDegrees {G : SimpleGraph V} {A B : Finset V}
 
 open Classical in
 /-- The number of adjacent pairs from the first side to the second. -/
-@[expose] noncomputable def crossingEdges (G : SimpleGraph V) (A B : Finset V) : ℕ :=
+noncomputable def crossingEdges (G : SimpleGraph V) (A B : Finset V) : ℕ :=
   ∑ x ∈ A, (B.filter (G.Adj x)).card
 
 /-- If neither side is below the corresponding stopping size, an alternating

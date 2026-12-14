@@ -121,14 +121,6 @@ structure MarkedBlueCycle (R : SimpleGraph (Fin 21)) (v : Fin 21) (cycle : Fin 8
   offCycleMarks_subset : offCycleMarks ⊆ R.neighborSet v \ range cycle
   markCounts : MarkCounts (R.neighborSet v ∩ range cycle).ncard offCycleMarks.ncard
 
-private noncomputable def redPathOrder : Fin 7 ≃ Fin 4 ⊕ Fin 3 :=
-  (Equiv.ofBijective (![Sum.inl 0, Sum.inr 0, Sum.inl 1, Sum.inr 1,
-    Sum.inl 2, Sum.inr 2, Sum.inl 3] : Fin 7 → Fin 4 ⊕ Fin 3) (by decide))
-
-private noncomputable def blueCycleOrder : Fin 8 ≃ Fin 4 ⊕ Fin 4 :=
-  (Equiv.ofBijective (![Sum.inl 0, Sum.inr 0, Sum.inl 1, Sum.inr 1,
-    Sum.inl 2, Sum.inr 2, Sum.inl 3, Sum.inr 3] : Fin 8 → Fin 4 ⊕ Fin 4) (by decide))
-
 private theorem split_mark_counts {R : SimpleGraph (Fin 21)} {v : Fin 21}
     {C A : Set (Fin 21)} (hsize : C.ncard = 8) (hA : A ⊆ R.neighborSet v)
     (ha : A.ncard = 12) (hCA : (C ∩ A).ncard = 4)
@@ -165,26 +157,6 @@ private theorem split_mark_counts {R : SimpleGraph (Fin 21)} {v : Fin 21}
   · obtain ⟨M, hsub, hM⟩ := exists_subset_card_eq
       (show 14 - a ≤ (R.neighborSet v \ C).ncard by omega)
     exact ⟨M, hsub, Or.inr (Or.inr (Or.inr ⟨hage, hale, by omega⟩))⟩
-
-private def combine {X Y V : Type*} (f : X ↪ V) (g : Y ↪ V)
-    (h : Disjoint (range f) (range g)) : X ⊕ Y ↪ V where
-  toFun := Sum.elim f g
-  inj' := Sum.elim_injective.mpr ⟨f.injective, g.injective, fun x y he =>
-    Set.disjoint_left.mp h ⟨x, rfl⟩ ⟨y, he.symm⟩⟩
-
-private theorem range_combine {X Y V : Type*} {f : X ↪ V} {g : Y ↪ V}
-    (h : Disjoint (range f) (range g)) : range (combine f g h) = range f ∪ range g := by
-  ext v
-  constructor
-  · rintro ⟨x | y, rfl⟩
-    · exact Or.inl ⟨x, rfl⟩
-    · exact Or.inr ⟨y, rfl⟩
-  · rintro (⟨x, rfl⟩ | ⟨y, rfl⟩)
-    · exact ⟨Sum.inl x, rfl⟩
-    · exact ⟨Sum.inr y, rfl⟩
-
-private theorem range_reindex {U W V : Type*} (e : U ≃ W) (f : W ↪ V) :
-    range (e.toEmbedding.trans f) = range f := e.surjective.range_comp f
 
 /-- Assuming the bipartite forcing statement, every vertex with at least twelve red
 neighbors yields a red target or a blue octagon with one of the marked partitions. -/

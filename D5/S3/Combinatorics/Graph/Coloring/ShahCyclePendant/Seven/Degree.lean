@@ -22,93 +22,6 @@ open scoped Classical
 
 variable {V : Type*}
 
-private noncomputable def neighborsIn (G : SimpleGraph V) (x : V) (s : Finset V) :
-    Finset V := s.filter (G.Adj x)
-
-@[simp] private theorem mem_neighborsIn {G : SimpleGraph V} {x y : V} {s : Finset V} :
-    y ∈ neighborsIn G x s ↔ y ∈ s ∧ G.Adj x y := Finset.mem_filter
-
-private noncomputable def count (G : SimpleGraph V) (x : V) (s : Finset V) : ℕ :=
-  (neighborsIn G x s).card
-
-private theorem count_le_card (G : SimpleGraph V) (x : V) (s : Finset V) :
-    count G x s ≤ s.card := Finset.card_le_card (Finset.filter_subset _ _)
-
-private theorem count_add_one_le {G : SimpleGraph V} {x : V} {s : Finset V} (hx : x ∈ s) :
-    count G x s + 1 ≤ s.card := by
-  rw [← Finset.card_erase_add_one hx]
-  exact Nat.add_le_add_right (Finset.card_le_card (by
-    intro y hy
-    exact Finset.mem_erase.mpr ⟨(mem_neighborsIn.mp hy).2.ne.symm, (mem_neighborsIn.mp hy).1⟩)) 1
-
-private theorem count_union (G : SimpleGraph V) (x : V) {s t : Finset V}
-    (h : Disjoint s t) : count G x (s ∪ t) = count G x s + count G x t := by
-  unfold count neighborsIn
-  rw [Finset.filter_union, Finset.card_union_of_disjoint]
-  exact h.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)
-
-private theorem neighbors_partition [Fintype V] (G : SimpleGraph V) (x : V) :
-    neighborsIn G x Finset.univ ∪ neighborsIn Gᶜ x Finset.univ = Finset.univ.erase x := by
-  ext y
-  by_cases he : x = y
-  · subst y
-    simp
-  · simp [he, Ne.symm he, SimpleGraph.compl_adj, or_not]
-
-private theorem neighbors_disjoint (G : SimpleGraph V) (x : V) (s : Finset V) :
-    Disjoint (neighborsIn G x s) (neighborsIn Gᶜ x s) := by
-  rw [Finset.disjoint_left]
-  exact fun _ h h' => (mem_neighborsIn.mp h').2.2 (mem_neighborsIn.mp h).2
-
-private theorem degree_sum_compl [Fintype V] (G : SimpleGraph V) (v : V) :
-    count G v Finset.univ + count Gᶜ v Finset.univ + 1 = Fintype.card V := by
-  have h := Finset.card_union_of_disjoint (neighbors_disjoint G v Finset.univ)
-  rw [neighbors_partition G v] at h
-  calc
-    _ = (Finset.univ.erase v).card + 1 := congrArg (· + 1) h.symm
-    _ = _ := (Finset.card_erase_add_one (Finset.mem_univ v)).trans Finset.card_univ
-
-private theorem count_compl (G : SimpleGraph V) {x : V} {s : Finset V} (hx : x ∉ s) :
-    count G x s + count Gᶜ x s = s.card := by
-  unfold count
-  rw [← Finset.card_union_of_disjoint (neighbors_disjoint G x s)]
-  congr 1
-  ext y
-  by_cases hy : y ∈ s
-  · have hxy : x ≠ y := fun h => hx (h ▸ hy)
-    simp [hy, hxy, SimpleGraph.compl_adj, or_not]
-  · simp [hy]
-
-private theorem count_comm (G : SimpleGraph V) (s t : Finset V) :
-    (∑ x ∈ s, count G x t) = ∑ y ∈ t, count G y s := by
-  simp only [count, neighborsIn, Finset.card_filter]
-  rw [Finset.sum_comm]
-  congr 1
-  funext y
-  congr 1
-  funext x
-  rw [G.adj_comm (u := x) (v := y)]
-
-private theorem sum_count_le (G : SimpleGraph V) {s t : Finset V} {n : ℕ}
-    (h : ∀ x ∈ s, count G x t ≤ n) : (∑ x ∈ s, count G x t) ≤ s.card * n := by
-  simpa using Finset.sum_le_sum h
-
-private theorem pick_outside {s t : Finset V} (h : t.card < s.card) :
-    ∃ x ∈ s, x ∉ t := by
-  by_contra! hn
-  exact h.not_ge (Finset.card_le_card hn)
-
-private theorem card_le_of_list_mem (xs : List V) : xs.toFinset.card ≤ xs.length :=
-  List.toFinset_card_le xs
-
-private theorem pick_outside_list {s : Finset V} (xs : List V) (h : xs.length < s.card) :
-    ∃ x ∈ s, x ∉ xs := by
-  simpa using pick_outside (lt_of_le_of_lt (card_le_of_list_mem xs) h)
-
-private def HasPathFive (G : SimpleGraph V) (s ends : Finset V) : Prop :=
-  ∃ a ∈ ends, ∃ b ∈ s, ∃ c ∈ s, ∃ d ∈ s, ∃ e ∈ ends,
-    [a, b, c, d, e].Nodup ∧ G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧ G.Adj d e
-
 private theorem no_pathFive_sum_le {G : SimpleGraph V} {s : Finset V}
     (hpath : ¬ HasPathFive G s s) :
     (∑ x ∈ s, count G x s) ≤ s.card * 3 := by
@@ -245,9 +158,6 @@ private theorem no_pathFive_sum_le {G : SimpleGraph V} {s : Finset V}
 termination_by s.card
 decreasing_by simpa only using huSize
 
-private def IsFull (G : SimpleGraph V) (s : Finset V) (x : V) : Prop :=
-  ∀ y ∈ s, x ≠ y → G.Adj x y
-
 private theorem copy_of_path_between_neighbors {G : SimpleGraph V} [Finite V]
     {A B : Finset V} {v a b c d e x y : V}
     (hA : 9 ≤ A.card) (hAv : v ∉ A) (hBv : v ∉ B) (hAB : Disjoint A B)
@@ -299,30 +209,6 @@ private theorem copy_of_path_between_neighbors {G : SimpleGraph V} [Finite V]
     (by exact (by simpa using hs : 7 ≤ (↑leaves : Set V).ncard).trans (ncard_le_ncard hsub))
   · fin_cases i
     exacts [hva x hx, hxa, hab, hbc, hcd, hde, hey, (hva y hy).symm]
-private theorem count_univ [Fintype V] (G : SimpleGraph V) (v : V) :
-    count G v Finset.univ = (G.neighborSet v).ncard := by
-  have h : (↑(neighborsIn G v Finset.univ) : Set V) = G.neighborSet v := by
-    ext x
-    simp [SimpleGraph.mem_neighborSet]
-  rw [← h, Set.ncard_coe_finset]
-  rfl
-
-private theorem count_across_partition [Fintype V] {G : SimpleGraph V} {v b : V}
-    (hb : b ∈ neighborsIn Gᶜ v Finset.univ) :
-    count G b Finset.univ = count G b (neighborsIn G v Finset.univ) +
-      count G b (neighborsIn Gᶜ v Finset.univ) := by
-  rw [← count_union G b (neighbors_disjoint G v Finset.univ), neighbors_partition]
-  have hv : ¬ G.Adj b v := fun h => (mem_neighborsIn.mp hb).2.2 h.symm
-  have h : neighborsIn G b Finset.univ = neighborsIn G b (Finset.univ.erase v) := by
-    ext x
-    by_cases hx : x = v
-    · subst x
-      simp [hv]
-    · simp [hx]
-  unfold count
-  rw [h]
-
-
 private theorem attachments_force {G : SimpleGraph (Fin 21)} {v : Fin 21}
     (d : ℕ) (hd : d = 9 ∨ d = 10)
     (hcenter : count Gᶜ v Finset.univ = d)

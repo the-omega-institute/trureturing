@@ -21,3 +21,4 @@ If every vertex in A has at least four neighbors in B and every vertex in B has 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_six_le_of_no_path`
+- Dependency: [D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant](../ShahCyclePendant.md)
