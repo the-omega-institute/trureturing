@@ -1,5 +1,5 @@
 /- GID: D5/S1/Depth/ContinuedFractions/FreemanFibonacciDensity
-   generality: G
+   generality: I
    mirror-B: D5/B/S1/Depth/ContinuedFractions/FreemanFibonacciDensity
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Analysis.SpecificLimits.Fibonacci, mathlib/module/Mathlib.Data.List.OfFn, mathlib/module/Mathlib.Data.Nat.Nth]
