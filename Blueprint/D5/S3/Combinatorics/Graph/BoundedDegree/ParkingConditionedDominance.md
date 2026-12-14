@@ -56,7 +56,7 @@ For a nonempty finite simple graph and every natural k, condition on the chosen 
 
 **Theorem 1.5 (Sequential comparison by the first-step recurrence).**
 
-$$\left(\operatorname{FirstChoiceRankMonotone}\left(G\right) \land \left(\forall v \in V,\; \forall j \in Nat,\; \operatorname{seq}\left(\operatorname{residualGraph}\left(G, v\right), j, univ\right) \le \operatorname{static}\left(\operatorname{residualGraph}\left(G, v\right), j\right)\right)\right) \Rightarrow \left(\forall k \in Nat,\; \operatorname{seq}\left(G, k, univ\right) \le \operatorname{static}\left(G, k\right)\right)$$
+$$\forall k \in Nat,\; \left(\operatorname{FirstChoiceRankMonotone}\left(G\right) \land \left(\forall j \in Nat,\; k = j + 1 \Rightarrow \left(\forall v \in V,\; \operatorname{seq}\left(\operatorname{residualGraph}\left(G, v\right), j, univ\right) \le \operatorname{static}\left(\operatorname{residualGraph}\left(G, v\right), j\right)\right)\right)\right) \Rightarrow \operatorname{seq}\left(G, k, univ\right) \le \operatorname{static}\left(G, k\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance.seq_le_static_of_residual` (`✓ std3`). ∎
 
@@ -64,7 +64,7 @@ $$\left(\operatorname{FirstChoiceRankMonotone}\left(G\right) \land \left(\forall
 
 *Commentary.*
 
-For a finite simple graph, assume conditional rank-mean monotonicity and the sequential-to-static lower-tail inequality at every natural cutoff in every graph obtained by deleting the closed neighborhood of a vertex. At positive cutoffs, apply the residual inequalities to the first-step average. At cutoff zero a nonempty graph must choose a vertex. The empty graph has both CDFs equal to one.
+Fix a cutoff k on a finite simple graph with conditional rank-mean monotonicity. When k=j+1, require the sequential-to-static lower-tail inequality at j in each graph obtained by deleting the closed neighborhood of a vertex. Average those inequalities over the first vertex. At cutoff zero the residual premise is vacuous and the proof uses no rank-mean hypothesis. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one.
 
 ## References
 
