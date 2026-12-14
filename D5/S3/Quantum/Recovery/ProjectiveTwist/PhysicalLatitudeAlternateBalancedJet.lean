@@ -11,6 +11,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 
 open scoped ComplexConjugate
@@ -154,4 +155,51 @@ theorem noncirculant_second_jet_obstruction (u v : F → ℂ)
   linarith only [hu]
 
 #print axioms noncirculant_second_jet_obstruction
+noncomputable def PD (r : ℝ) (i : F) : ℂ := P i + (![1,-1,1,-1] : F → ℂ) i * (r:ℂ)/2
+noncomputable def WD (r : ℝ) (i : F) : ℂ := W i + (![-1,I,1,-I] : F → ℂ) i * (r:ℂ)/2
+noncomputable def JD (r : ℝ) (i j : F) : ℂ :=
+  (cc (A i)*PD r j+cc (PD r i)*A j+cc (D i)*WD r j+cc (WD r i)*D j)/2
+noncomputable def familyComp (r : ℝ) (u v : F → ℂ) (i j : F) : ℂ :=
+  (comp (PD r) (WD r) i j + cc (A i)*u j + cc (u i)*A j + cc (D i)*v j + cc (v i)*D j)/2
+
+noncomputable def familySlack (r : ℝ) (u v : F → ℂ) (i j : F) : ℂ :=
+  2*source (1/2) i j^2*familyComp r u v i j +
+    4*source (1/2) i j*tilt i j*JD r i j + 2*(tilt i j)^2*C i j
+
+set_option maxHeartbeats 16000000 in
+/-- The exact second coefficient remains negative on at least one balanced
+null probe, even allowing arbitrary noncirculant second factor increments.
+The four local second norm coefficients need only sum to zero. -/
+theorem split_family_second_jet_obstruction (r : ℝ) (u v : F → ℂ)
+    (hu : (familyComp r u v 0 0).re+(familyComp r u v 1 1).re+
+      (familyComp r u v 2 2).re+(familyComp r u v 3 3).re=0) :
+    (test (familySlack r u v) mode₂).re + (test (familySlack r u v) mode₃).re = -24 + 4*r^2 := by
+  norm_num [familyComp,PD,WD,comp,P,W,A,D,Complex.add_re,Complex.add_im,Complex.sub_re,
+    Complex.sub_im,Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
+    Complex.neg_re,Complex.neg_im,Complex.div_re,Complex.div_im] at hu
+  norm_num [test,Fin.sum_univ_succ,familySlack,familyComp,tilt,mode₂,mode₃,C,JD,PD,WD,comp,
+    P,W,A,D,source,phase,pow_two,Complex.add_re,Complex.add_im,Complex.sub_re,
+    Complex.sub_im,Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
+    Complex.neg_re,Complex.neg_im,Complex.div_re,Complex.div_im]
+  linear_combination 2 * hu
+
+#print axioms split_family_second_jet_obstruction
+theorem split_family_overlaps (r : ℝ) :
+    (JD r 0 2).re = 2+r ∧ (JD r 1 3).re = 2-r := by
+  constructor <;> norm_num [JD,PD,WD,A,D,P,W,Complex.add_re,Complex.add_im,
+    Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,Complex.neg_re,
+    Complex.neg_im,Complex.div_re,Complex.div_im] <;> ring
+
+theorem split_family_pressure_bound (r : ℝ) (u v : F → ℂ)
+    (hu : (familyComp r u v 0 0).re+(familyComp r u v 1 1).re+
+      (familyComp r u v 2 2).re+(familyComp r u v 3 3).re=0)
+    (hx : 0 ≤ (JD r 0 2).re) (hy : 0 ≤ (JD r 1 3).re) :
+    (test (familySlack r u v) mode₂).re + (test (familySlack r u v) mode₃).re ≤ -8 := by
+  obtain ⟨h0,h1⟩ := split_family_overlaps r
+  rw [h0] at hx
+  rw [h1] at hy
+  rw [split_family_second_jet_obstruction _ _ _ hu]
+  nlinarith only [mul_nonneg hx hy]
+
+#print axioms split_family_pressure_bound
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeAlternateBalancedJet

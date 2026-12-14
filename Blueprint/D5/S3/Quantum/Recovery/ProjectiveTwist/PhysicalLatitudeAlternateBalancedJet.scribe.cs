@@ -22,5 +22,8 @@ internal sealed class PhysicalLatitudeAlternateBalancedJetDocument : IScribeDocu
                 Blocks(Paragraph(Text("At every nonzero physical imbalance the two exact Fourier tests require opposite signs for the weight adjustment. This rules out the entire two-mode circulant correction, not general noncirculant companions."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rt-latitude-alternate-noncirculant-second-jet"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeAlternateBalancedJet.noncirculant_second_jet_obstruction"),
                 H("Every normalized second correction to the explicit alternate jet fails a Fourier test"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Arbitrary second spinor increments are permitted, including noncirculant ones. The sum of the two calibrated second coefficients is minus twenty-four."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Arbitrary second spinor increments are permitted, including noncirculant ones. The sum of the two calibrated second coefficients is minus twenty-four."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-latitude-alternate-split-family-pressure"), DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeAlternateBalancedJet.split_family_pressure_bound"),
+                H("The split family has a uniform negative second pressure"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For the explicit physical split family, opposite real slopes two plus or minus the splitting parameter constrain the second Fourier pressure to at most minus eight; arbitrary normalized second corrections are allowed."))), DescribeRole.Theorem))));
 }
