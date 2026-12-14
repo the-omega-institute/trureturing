@@ -8,6 +8,7 @@ url: https://arxiv.org/html/2611.14718v3#S5.SS5.p2
 claim: "Section 5.5 identifies two-row ladder graphs as an open family for questions about sequential versus static occupancy."
 strata_touched:
   - D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed
+  - D5/S3/Combinatorics/Graph/BoundedDegree/LadderRankCount
 license: citation-only
 triage: anchor
 ---

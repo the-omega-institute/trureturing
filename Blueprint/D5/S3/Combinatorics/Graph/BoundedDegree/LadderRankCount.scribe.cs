@@ -6,7 +6,7 @@ internal sealed class LadderRankCountDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/BoundedDegree/LadderRankCount.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/higuitadiazlopezroldancorrea2026parking");
+        LibraryNoteRef.Create("D5/L/Certificates/higuitadiazlopezroldancorrea2026ladderquestions");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A binomial formula gives each static rank count with the exact boundary parity.",
