@@ -16,7 +16,7 @@ open LeanInformationAudit
 
 private abbrev signature :=
   Reg.Support.SingleDependentReadout.signature
-    (List UnitPointer × List UnitPointer × Detector)
+    (Σ _ : List UnitPointer, Σ _ : List UnitPointer, Detector)
     (fun _ => Rotation) (fun _ => List ℝ × List ℝ)
 
 private def actual : Realization signature :=
@@ -30,7 +30,7 @@ private abbrev arena : Arena where
   Law R := ∀ (g : ℝ), 0 < g → ∀ (ref out : List UnitPointer), ref.length + out.length ≤ 4 →
     ∃ dMinus dPlus : Detector, ∃ qMinus qPlus : Rotation, detectorGainSq dMinus = g ^ 2 ∧
       detectorGainSq dPlus = g ^ 2 ∧ qMinus ≠ qPlus ∧
-      R.readout () (ref, out, dMinus) qMinus = fixedReadings ref out dPlus qPlus
+      R.readout () ⟨ref, out, dMinus⟩ qMinus = fixedReadings ref out dPlus qPlus
 
 private theorem extra_reading_fails : ¬ arena.Law extraReading := by
   intro h
@@ -42,7 +42,7 @@ private theorem extra_reading_fails : ¬ arena.Law extraReading := by
 private theorem actual_varies : ObservationalDependence signature actual := by
   intro _
   let u : UnitPointer := ⟨(1, 0), by norm_num⟩
-  refine ⟨([], [u], ⟨0, 1, 0⟩), identity, halfTurn, ?_⟩
+  refine ⟨⟨[], [u], ⟨0, 1, 0⟩⟩, identity, halfTurn, ?_⟩
   intro he
   have h := congrArg Prod.snd he
   change [(0 : ℝ) + ((1 * 1 + 0 * 0) * 1 + (0 * 1 - 1 * 0) * 0)] =
