@@ -163,4 +163,87 @@ def causalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 
 end
+namespace ConvolutionRate
+
+private abbrev signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ a => a) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  exact ⟨(), 0, 1, by change (0 : ℝ) ≠ 1; exact zero_ne_one⟩
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {r s : ℝ}, 0 < s → s < r → ∀ t : ℝ,
+    let ρ (q : ℝ) := (Ioi 0).indicator (density q)
+    (∫ v, ρ r v * ρ s (t - v)) =
+      (R.readout () () r * ρ s t - s * ρ r t) / (r - s)
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro hlaw
+  let ρ (q : ℝ) := (Ioi 0).indicator (density q)
+  have h := hlaw (r := 2) (s := 1) (by norm_num) (by norm_num) 1
+  have hexact := causalDensity_convolution (r := 2) (s := 1) (by norm_num) (by norm_num) 1
+  change (∫ v, ρ 2 v * ρ 1 (1 - v)) =
+    ((0 : ℝ) * ρ 1 1 - 1 * ρ 2 1) / (2 - 1) at h
+  change (∫ v, ρ 2 v * ρ 1 (1 - v)) =
+    ((2 : ℝ) * ρ 1 1 - 1 * ρ 2 1) / (2 - 1) at hexact
+  rw [hexact] at h
+  norm_num at h
+  have hpos : 0 < ρ 1 1 := by
+    change 0 < (Ioi (0 : ℝ)).indicator (density 1) 1
+    rw [indicator_of_mem (show (1 : ℝ) ∈ Ioi 0 by norm_num)]
+    simpa [density] using Real.exp_pos (-1)
+  linarith only [h, hpos]
+
+def source : Registration arena (type_of% (@causalDensity_convolution)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨causalDensity_convolution, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@causalDensity_convolution) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.Fourier.ExponentialWindowComparison.causalDensity_convolution.__information_unit
+  realizationName := `Reg.D5.S3.Analytic.Fourier.ExponentialWindowComparison.ConvolutionRate.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.Fourier.ExponentialWindowComparison
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "arg", "fn", "arg",
+        "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+end ConvolutionRate
+
 end Reg.D5.S3.Analytic.Fourier.ExponentialWindowComparison
