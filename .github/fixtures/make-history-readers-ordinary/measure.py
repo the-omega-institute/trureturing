@@ -311,7 +311,13 @@ def produce_current_reports(out, row, plan, save, sample=False):
                     subset=batch[start:start+256]
                     prepare_targets='LEAN_TARGETS='+' '.join(sorted(subset))
                     print('Starting report prepare',i,start,len(subset),'workers',threads,flush=True)
-                    subprocess.run(['make','lean-report-prepare',prepare_targets],env=env,stdout=stream,stderr=subprocess.STDOUT,check=True)
+                    progress_cmd=['make','lean-report-prepare',prepare_targets]
+                    with subprocess.Popen(progress_cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) as process:
+                        for n,line in enumerate(process.stdout):
+                            stream.write(line)
+                            if n%50==0 or 'error' in line.lower():
+                                print(line.rstrip()[:400],flush=True)
+                        if process.wait(): raise subprocess.CalledProcessError(process.returncode,progress_cmd)
                     stream.flush()
                     row['preparation']['completed']=start+len(subset)
                     save()
@@ -419,6 +425,35 @@ import subprocess
 import zipfile
 
 
+
+import contextlib
+@contextlib.contextmanager
+def inspector_inputs(out):
+    expected={'tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean': '2c93efb167651ec3e3087d87885733abbb1e97daf0c01a824109645840bca68e', 'tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean': 'ed42dc91a4ac6075fdbe3450bf8036f2f6edda52052bd9e4777471ebd4cb5210', 'tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean': 'ed49c3c95fb453b270ddb32d14bc3160f474d9db2b254d492ab78cda5f872efa', 'tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean': '06f2fd408fc12c3e3973de2893460aac2da48dc2c37b7be972eabb1c6b646a44', 'tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean': '70d1ce9bb15cb27c9d823c1cfe7801c159dcd44e2ede8396b298e08544220a45', 'tools/lean-inspector-interface/lake-manifest.json': '3400c0935784e08f9af982682e941201f43bf584eacdc86ad4876050c5d8abdb', 'tools/lean-inspector-interface/lakefile.toml': '7644a650886c46b723e2c5121bc02f90312aefa435e51d098e3a9c922f0f17d7', 'tools/lean-inspector-reg/lake-manifest.json': 'a416c5bf1d8635bf5b3b684f93d6ee04b7445078e5d642ebf05f7e5300163d76', 'tools/lean-inspector-reg/lakefile.toml': '8d20c3caa7fee6aabda4e38570fd6f99687a0d0e3316aab350531bb6fe845d45'}
+    assert not Path("tools").exists()
+    runtime=Path(subprocess.check_output(["mise","-C","Meta/inspector-manifests","exec","http:trureturing-compiled-judge-runtime","--","/usr/bin/which","trureturing-compiled-judge-runtime"],text=True,env=os.environ|{"MISE_ACTIVATE_AGGRESSIVE":"1"}).strip()).resolve().parent
+    source={key:(runtime/key).read_bytes() for key in expected}
+    assert {key:hashlib.sha256(raw).hexdigest() for key,raw in source.items()}==expected
+    (out/"report-inputs.json").write_text(json.dumps(expected,sort_keys=True))
+    folder=Path("tools")
+    folder.mkdir()
+    try:
+        for name,body in source.items():
+            p=Path(name)
+            p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_bytes(body)
+        print("Verified independent inspector inputs",len(source),flush=True)
+        yield
+    finally:
+        for name,digest in expected.items():
+            p=Path(name)
+            assert not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest()==digest
+            p.unlink()
+        for child in sorted(folder.rglob("*"),reverse=True):
+            child.rmdir()
+        folder.rmdir()
+        assert not folder.exists()
+
 def prepare(out, row, save):
     tmp = Path(os.environ['RUNNER_TEMP'])
     sha = lambda data: hashlib.sha256(data).hexdigest()
@@ -487,32 +522,34 @@ def prepare(out, row, save):
     save()
     command = [binary, 'restore-lake-seed', '--repository', Path.cwd(), '--targets-file', targets,
                '--utility-reader', reader, '--version', selection['tag']]
-    child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    stats = None
-    with (out / 'project-cache.log').open('w') as log:
-        for line in child.stdout:
-            log.write(line)
-            if line.startswith('LEAN_CACHE_OBSERVATION '):
-                continue
-            if line.startswith('LEAN_CACHE_TRANSFER '):
-                transfer = json.loads(line.split(' ', 1)[1])
-                if transfer['status'] == 'completed':
-                    provenance['transfers'] += 1
-                    provenance['bytes'] += transfer['archive_bytes']
-                save()
-            if line.startswith('{'):
-                result = json.loads(line)
-                if 'requested' in result and 'source' in result:
-                    stats = result
-            print(line.rstrip()[:1600], flush=True)
-    status = child.wait()
+    with inspector_inputs(out):
+        child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        stats = None
+        with (out / 'project-cache.log').open('w') as log:
+            for line in child.stdout:
+                log.write(line)
+                if line.startswith('LEAN_CACHE_OBSERVATION '):
+                    continue
+                if line.startswith('LEAN_CACHE_TRANSFER '):
+                    transfer = json.loads(line.split(' ', 1)[1])
+                    if transfer['status'] == 'completed':
+                        provenance['transfers'] += 1
+                        provenance['bytes'] += transfer['archive_bytes']
+                    save()
+                if line.startswith('{'):
+                    result = json.loads(line)
+                    if 'requested' in result and 'source' in result:
+                        stats = result
+                print(line.rstrip()[:1600], flush=True)
+        status = child.wait()
     provenance.update(exit=status, stats=stats, free_after=shutil.disk_usage('.').free,
                       project_oleans=sum(1 for _ in Path('.lake/build').rglob('*.olean')),
                       registry_oleans=sum(1 for _ in Path('Reg/.lake/build').rglob('*.olean')))
     save()
     assert status == 0 and stats and stats['source'] == selection['producer']
     assert provenance['transfers'] > 0 and provenance['project_oleans'] > 0, provenance
+    assert not stats.get('report_error'), stats
     provenance['report_candidates'] = stage_report_candidates(binary,plan,provenance)
     save()
     if 'HISTORY_PREPARE_PHASE' in os.environ:
