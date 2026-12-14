@@ -24,7 +24,9 @@ internal sealed class StrictReunionFrameGeometryDocument : IScribeDocumentDefini
                     "The two rotations have angles π/2 and 2π/3. Their relative rotation has angle π. "
                     + "The axes have squared inner product 1/3, and the generated group consists of "
                     + "the 24 proper signed axis permutations. The sum of the two squared chords is "
-                    + "at least one for every unit tangent, with a unit tangent attaining equality.")),
+                    + "at least one for every unit tangent, with a unit tangent attaining equality. "
+                    + "In the adapted frame equality holds exactly when −x = s y and z = 2x, "
+                    + "where s is the sign of the cycle.")),
                 Paragraph(Text(
                     "The frame comes from the relative imaginary quaternions along the two "
                     + "outgoing arcs. The quaternion basis carries the exact reunited gate into "

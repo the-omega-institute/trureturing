@@ -23,4 +23,8 @@ The Lean construction in the quaternion model uses the same two
 components on the unit three-sphere. It gives their sum at the end of a
 quarter arc and verifies the normal derivative for the whole field.
 
+## Verified locator
+
+Chapter 2 §4, Example 1, PDF page 69 (printed page 67).
+
 [University of Georgia notes, great-circle example](https://math.franklin.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=69)

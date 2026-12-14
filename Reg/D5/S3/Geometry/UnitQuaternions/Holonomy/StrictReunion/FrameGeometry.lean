@@ -13,6 +13,7 @@ open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Geometry.UnitQuaternions.Holonomy.StrictReunion
 open _root_.D5.S3.Geometry.UnitQuaternions.Holonomy.StrictReunion.Cube
+open _root_.D5.S3.Geometry.UnitQuaternions.Holonomy.StrictReunion.Coordinates (imaginary)
 open _root_.D5.S3.Geometry.UnitQuaternions.Holonomy.OctantTraceFrame (Reference rotation)
 
 private abbrev signature :=
@@ -44,7 +45,10 @@ private abbrev arena : Arena where
       Function.Injective rotation ∧ Fintype.card Reference = 24 ∧
       (((quarter.trace : ℤ) : ℝ)-1)/2 = Real.cos (Real.pi/2) ∧
       ((((cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos (2*Real.pi/3) ∧
-      ((((quarterᵀ * cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos Real.pi) ∧
+      ((((quarterᵀ * cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos Real.pi ∧
+      (∀ x y z : ℝ, x^2+y^2+z^2 = 1 →
+        (loss (q₀ * F (imaginary x y z)) = 1 ↔
+          -x = (if positive then 1 else -1) * y ∧ z = 2*x))) ∧
     (∃ h g, pairing q₀ h = 0 ∧ pairing q₀ g = 0 ∧
       Quaternion.normSq h = 1 ∧ Quaternion.normSq g = 1 ∧
       L h = h ∧ G g = g ∧ (pairing h g)^2 = 1/3) ∧

@@ -668,6 +668,7 @@ private theorem strict_reunion_rotation_matrices {left middle right q₀ : Q}
     (h12 : pairing (gate left middle q₀) (gate left right q₀) = 0) :
     let L := loopTransport q₀ (gate left middle q₀) (gate left right q₀)
     let G := gateReturn left middle
+    let loss := fun v => Quaternion.normSq (L v-v) + Quaternion.normSq (G v-v)
     ∃ (F : Q ≃ₐ[ℝ] Q) (positive : Bool),
       (∀ v, Quaternion.normSq (F v) = Quaternion.normSq v) ∧
       (∀ v, (F v).re = v.re) ∧ (∀ v, F (star v) = star (F v)) ∧
@@ -677,13 +678,17 @@ private theorem strict_reunion_rotation_matrices {left middle right q₀ : Q}
       Function.Injective rotation ∧ Fintype.card Reference = 24 ∧
       (((quarter.trace : ℤ) : ℝ)-1)/2 = Real.cos (Real.pi/2) ∧
       ((((cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos (2*Real.pi/3) ∧
-      ((((quarterᵀ * cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos Real.pi := by
+      ((((quarterᵀ * cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos Real.pi ∧
+      (∀ x y z : ℝ, x^2+y^2+z^2 = 1 →
+        (loss (q₀ * F (imaginary x y z)) = 1 ↔
+          -x = (if positive then 1 else -1) * y ∧ z = 2*x)) := by
   dsimp only
   obtain ⟨s,F,hs,hFnorm,hFre,hFstar,hI,hJ,hG,hL₁,hL₂,hL₃⟩ :=
     strict_frame_rotors hl hm hr h₀ hleft hmiddle hright hreunion h01 h02 h12
   let b := decide (s=1)
+  have hcos := cube_trace_cosines b
   refine ⟨F,b,hFnorm,hFre,hFstar,?_,?_,?_,cube_labels_unique.1,cube_labels_unique.2,
-    cube_trace_cosines b⟩
+    hcos.1,hcos.2.1,hcos.2.2,?_⟩
   · intro v
     rw [quarter_coordinates]
     exact loop_transport_is_quarter h₀ F hI hJ hL₁ hL₂ hL₃ (v 0) (v 1) (v 2)
@@ -694,6 +699,21 @@ private theorem strict_reunion_rotation_matrices {left middle right q₀ : Q}
     · simpa [tangentVector,b,h] using hG (v 0) (v 1) (v 2)
   · rw [quarter_cycle_generate_cube b]
     rfl
+  · intro x y z hunit
+    have hsign : (if b then (1 : ℝ) else -1) = s := by
+      have factor : (s - 1) * (s + 1) = 0 := by nlinarith only [hs]
+      rcases mul_eq_zero.mp factor with h | h
+      · have he : s = 1 := by linarith only [h]
+        simp [b,he]
+      · have he : s = -1 := by linarith only [h]
+        norm_num [b,he]
+    rw [hsign,loop_transport_is_quarter h₀ F hI hJ hL₁ hL₂ hL₃ x y z,hG]
+    rw [translated_chord h₀ F hFnorm,translated_chord h₀ F hFnorm]
+    change (Quaternion.normSq (readQuarter x y z - imaginary x y z) +
+      Quaternion.normSq (readCycle s x y z - imaginary x y z) = 1 ↔
+      -x = s * y ∧ z = 2 * x)
+    rw [coordinate_chord_formula hs]
+    exact (sharp_unit_chord hs hunit).2
 
 private theorem strict_reunion_unit_axes {left middle right q₀ : Q}
     (hl : Quaternion.normSq left = 1) (hm : Quaternion.normSq middle = 1)
@@ -755,7 +775,10 @@ theorem strict_reunion_frames {left middle right q₀ : Q}
       Function.Injective rotation ∧ Fintype.card Reference = 24 ∧
       (((quarter.trace : ℤ) : ℝ)-1)/2 = Real.cos (Real.pi/2) ∧
       ((((cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos (2*Real.pi/3) ∧
-      ((((quarterᵀ * cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos Real.pi) ∧
+      ((((quarterᵀ * cycle positive).trace : ℤ) : ℝ)-1)/2 = Real.cos Real.pi ∧
+      (∀ x y z : ℝ, x^2+y^2+z^2 = 1 →
+        (loss (q₀ * F (imaginary x y z)) = 1 ↔
+          -x = (if positive then 1 else -1) * y ∧ z = 2*x))) ∧
     (∃ h g, pairing q₀ h = 0 ∧ pairing q₀ g = 0 ∧
       Quaternion.normSq h = 1 ∧ Quaternion.normSq g = 1 ∧
       L h = h ∧ G g = g ∧ (pairing h g)^2 = 1/3) ∧
