@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Fourier;
 internal sealed class CauchyDifferentialKernelDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The differential expressions in the affine output and reciprocal input charts agree on the separated Cauchy kernel.",
+        "The normalized Cauchy chart differential expressions agree wherever the reciprocal kernel has a nonzero denominator.",
         H("Differential intertwining of the separated Cauchy kernel"),
         Blocks(
             Describe.Lean(
@@ -17,18 +17,17 @@ internal sealed class CauchyDifferentialKernelDocument : IScribeDocumentDefiniti
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "The endpoint quartic has roots 0, a, d + 2a and d + m + 2a. "
-                        + "Its potential is twice the square of the distance from the mean of the four endpoints. "
-                        + "The two differential expressions agree on the reciprocal of w − u, "
-                        + "as seen by differentiating and clearing the cube of the gap. "
-                        + "This is the classical finite Hilbert transform differential expression of "
-                        + "Katsevich. [Separated transform](https://doi.org/10.1088/0266-5611/26/11/115011) "
-                        + "and [the differential form in §4.1](https://ems.press/content/serial-article-files/38577#page=15).")),
+                        "For real a, d, m, p and y, assume 1 + apy ≠ 0. "
+                        + "Differentiate the kernel (1 + apy)⁻¹ in p and y separately and write "
+                        + "both differential expressions over (1 + apy)³. Expanding the chart "
+                        + "coefficients and their derivatives gives equal polynomial numerators. "
+                        + "This also applies at y = 0, where the denominator is 1.")),
                     Paragraph(Text(
-                        "For the Appendix H chart, substitute u = a(2 − p) and w = 2a + 1/y. "
-                        + "The difference of the two chart expressions on the kernel (1 + apy)⁻¹ "
-                        + "is the physical kernel difference divided by y. The expressions use the "
-                        + "common scalar subtraction and keep the common positive factor d(d + m). "
+                        "On the physical rectangle, a, d and m are positive, p lies in (1, 2), "
+                        + "and y lies in ((d + m)⁻¹, d⁻¹). These conditions make 1 + apy positive, "
+                        + "so the off-pole identity applies. The coordinates are u = a(2 − p) "
+                        + "and w = 2a + 1/y. The chart coefficients use the common scalar subtraction "
+                        + "and retain the positive factor d(d + m). "
                         + "This pointwise result leaves the zero-flux domain, Gram commutation, leading "
                         + "graph and recurrence, and physical transfer open. "
                         + "[Appendix H, Section 1](https://github.com/the-omega-institute/trureturing-books/"
