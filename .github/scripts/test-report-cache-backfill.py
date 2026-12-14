@@ -2,6 +2,8 @@
 
 from importlib import import_module
 import hashlib
+from http.client import RemoteDisconnected
+import io
 import json
 import os
 from pathlib import Path
@@ -9,6 +11,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
 
 import report_cache_backfill as job
 
@@ -133,6 +136,70 @@ class BackfillTests(unittest.TestCase):
 
 
 class UnitBackfillTests(unittest.TestCase):
+    def test_inventory_page_retry_budget_and_deadline(self):
+        source, key, identity = "a" * 40, "b" * 64, "c" * 64
+        plan = dict(mathlib="d" * 40, compiler_dag={"units": {}})
+        units = {key: dict(id=identity, members=["D5.A"])}
+        address = f"lean-report-unit-v1-{identity}-{'e' * 64}-123-{source}"
+        row = dict(key=address, version=hashlib.sha256(b"lean-report-unit-v1/raw-unit-tar.gz").hexdigest(),
+                   ref="refs/heads/dev", size_in_bytes=123, created_at="now")
+        url = (f"https://api.github.com/repos/{job.progress.host.REPO}/actions/caches?"
+               "ref=refs%2Fheads%2Fdev&key=lean-report-unit-v1-&sort=created_at&direction=desc&per_page=100&page=")
+        for outcome, sleeps in (("recovered", [1]), ("exhausted", [1, 2, 4]), ("expired", []), ("forbidden", [])):
+            with self.subTest(outcome=outcome):
+                now = 100
+                remote = job.progress.Remote(Path("/checkout"), kind="report", deadline=120)
+                remote.http.token = "test-token"
+                prior = (0, "previous", {"previous": "existing-address"})
+                remote._report_unit_listing = prior
+                disconnect = RemoteDisconnected("Remote end closed connection without response")
+                page_two_reads = 0
+
+                def open_page(request, *, timeout):
+                    nonlocal now, page_two_reads
+                    if request.full_url == url + "1":
+                        return io.BytesIO(json.dumps({"actions_caches": [row] * 100}).encode())
+                    self.assertEqual(request.full_url, url + "2")
+                    page_two_reads += 1
+                    if outcome == "recovered" and page_two_reads == 2:
+                        return io.BytesIO(b'{"actions_caches":[]}')
+                    if outcome == "forbidden":
+                        raise HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(b"denied"))
+                    if outcome == "expired":
+                        now += timeout
+                    raise disconnect
+
+                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="true"),
+                      patch.object(job.progress, "check_inputs"),
+                      patch.object(remote, "published", return_value={"source": source}),
+                      patch.object(job, "recovery_catalog", return_value={}),
+                      patch.object(job.progress.report_units, "producer_fact_graph", return_value=({}, {})),
+                      patch.object(job.progress, "compiler_report_units", return_value=units),
+                      patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish,
+                      patch.object(job.progress.report_units, "save_units") as save,
+                      patch.object(remote.http.opener, "open", side_effect=open_page) as request,
+                      patch.object(job.progress.time, "monotonic", side_effect=lambda: now),
+                      patch.object(job.progress.time, "sleep") as sleep):
+                    args = (remote.root, source, remote, MagicMock(), plan, {}, {}, None, None)
+                    if outcome == "recovered":
+                        self.assertEqual(job.backfill_units(*args), 0)
+                        self.assertEqual(remote._report_unit_listing[2], {identity: address})
+                        self.assertEqual(publish.call_args.kwargs["present"], {identity})
+                    else:
+                        with self.assertRaises(job.progress.host.GitHubCommandError) as raised:
+                            job.backfill_units(*args)
+                        if outcome == "forbidden":
+                            self.assertEqual(raised.exception.stderr, "HTTP 403: denied")
+                        else:
+                            self.assertIs(raised.exception.__cause__, disconnect)
+                        self.assertIs(remote._report_unit_listing, prior)
+                        self.assertEqual(prior[2], {"previous": "existing-address"})
+                        publish.assert_not_called()
+                    save.assert_not_called()
+                self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in request.call_args_list],
+                                 [("GET", url + "1")] + [("GET", url + "2")] * (len(sleeps) + 1))
+                self.assertEqual([c.args[0] for c in sleep.call_args_list], sleeps)
+
     def test_shared_official_shard_survives_batch_cleanup_and_respects_disk_reserve(self):
         row = dict(version="source", asset="physical", key="physical", sha256="a" * 64, bytes=3)
         remote = MagicMock()
@@ -518,7 +585,7 @@ class InheritedUnitTests(unittest.TestCase):
         catalogs = []
         writes = []
         fail_after = 3
-        def addresses(remote, identities, *, units):
+        def addresses(remote, identities, *, units, read_page):
             remote._report_unit_listing = (0, None, dict(live))
             return {k: live[v] for k, v in identities.items() if v in live}
         def raw(_, modules, targets, official, names, remote, destination, kind, *, restored):

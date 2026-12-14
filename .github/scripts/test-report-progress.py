@@ -109,13 +109,16 @@ class ProgressTest(unittest.TestCase):
                          [("GET", url)] * 4)
         self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2, 4])
 
-    def test_metadata_retries_are_bounded_and_preserve_errors(self):
+    def test_release_tag_metadata_retries_are_bounded_and_preserve_errors(self):
         tag = "releases/tags/lean-modules-" + "a"*40
         inventory = ("actions/caches?ref=refs%2Fheads%2Fdev&key=lean-report-unit-v1-"
                      "&sort=created_at&direction=desc&per_page=100&page=2")
         disconnect = RemoteDisconnected("Remote end closed connection without response")
         for path, method, status, cause, count in (
+            (tag, "GET", 500, None, 4),
+            (tag, "GET", 502, None, 4),
             (tag, "GET", 503, None, 4),
+            (tag, "GET", 504, None, 4),
             (tag, "GET", 404, None, 1),
             (tag, "GET", 403, None, 1),
             (tag, "GET", 429, None, 1),
@@ -126,12 +129,7 @@ class ProgressTest(unittest.TestCase):
             (tag, "POST", 502, None, 1),
             ("releases", "POST", 502, None, 1),
             ("actions/caches", "GET", 502, None, 1),
-            (inventory, "GET", 500, None, 4),
-            (inventory, "GET", 502, None, 4),
-            (inventory, "GET", 503, None, 4),
-            (inventory, "GET", 504, None, 4),
-            (inventory, "GET", 403, disconnect, 1),
-            (inventory, "GET", 429, None, 1),
+            (inventory, "GET", None, disconnect, 1),
             (inventory, "POST", 502, None, 1),
             (inventory.replace("unit-v1-", "unit-v1-extra"), "GET", None, disconnect, 1),
             (checkpoints.ENDPOINT + "2", "GET", None, disconnect, 1),
@@ -156,16 +154,9 @@ class ProgressTest(unittest.TestCase):
                 self.assertEqual(api.call_count, count)
                 self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2, 4][:count-1])
 
-    def test_metadata_retries_respect_the_deadline(self):
-        facet_inventory = ("actions/caches?ref=refs%2Fheads%2Fdev&key=lean-report-facet-v1-"
-                           "&sort=created_at&direction=desc&per_page=100&page=2")
-        for path, stderr, cause in (
-            ("releases/tags/" + self.compiler["version"], "HTTP 504: unavailable", None),
-            ("releases/tags/" + self.compiler["version"], "GitHub connection interrupted", RemoteDisconnected()),
-            (facet_inventory, "HTTP 504: unavailable", None),
-            (facet_inventory, "GitHub connection interrupted", RemoteDisconnected()),
-        ):
-            with self.subTest(path=path, stderr=stderr):
+    def test_release_tag_metadata_retries_respect_the_deadline(self):
+        for stderr, cause in (("HTTP 504: unavailable", None), ("GitHub connection interrupted", RemoteDisconnected())):
+            with self.subTest(stderr=stderr):
                 remote = checkpoints.ReportRemote(self.root, deadline=101)
                 failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr=stderr)
                 failure.__cause__ = cause
@@ -173,7 +164,7 @@ class ProgressTest(unittest.TestCase):
                       patch.object(checkpoints.time, "monotonic", return_value=100),
                       patch.object(checkpoints.time, "sleep") as sleep,
                       self.assertRaises(progress.host.GitHubCommandError) as raised):
-                    remote.api(path)
+                    remote.api("releases/tags/" + self.compiler["version"])
                 self.assertIs(raised.exception, failure)
                 api.assert_called_once()
                 sleep.assert_not_called()
@@ -794,16 +785,19 @@ class ProgressTest(unittest.TestCase):
                                 for _ in range(disconnects)]
                     first_response = io.BytesIO(json.dumps({"actions_caches": [first] * 100}).encode())
                     second_response = io.BytesIO(json.dumps({"actions_caches": [second]}).encode())
+                    def listing():
+                        return progress.cached_report_addresses(remote, keys, units=kind == "unit",
+                                                                read_page=remote.retry_metadata_get)
                     with (patch.object(remote.http.opener, "open",
                                        side_effect=[first_response, *failures, second_response]) as request,
                           patch.object(checkpoints.time, "monotonic", return_value=100),
                           patch.object(checkpoints.time, "sleep") as sleep):
                         if disconnects == 1:
-                            self.assertEqual(progress.cached_report_addresses(remote, keys, units=kind == "unit"),
+                            self.assertEqual(listing(),
                                              {"first": first["key"], "second": second["key"]})
                         else:
                             with self.assertRaises(progress.host.GitHubCommandError) as raised:
-                                progress.cached_report_addresses(remote, keys, units=kind == "unit")
+                                listing()
                             self.assertIs(raised.exception.__cause__, failures[-1])
                             self.assertIs(getattr(remote, state), prior_state)
                             self.assertEqual(prior_state[2], prior_entries)

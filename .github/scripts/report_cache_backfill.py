@@ -188,13 +188,16 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
     raw_on_disk = set()
     parent_units = {}
 
+    def cached_unit_addresses(keys):
+        return progress.cached_report_addresses(reports, keys, units=True, read_page=reports.retry_metadata_get)
+
     def recover_units(units, upgrades, raw, *, official_only=False, addresses=None):
         nonlocal checked_publication
         parent_units.update(units)
         if not units:
             return 0
         if addresses is None:
-            addresses = progress.cached_report_addresses(reports, {key: u["id"] for key, u in units.items()}, units=True)
+            addresses = cached_unit_addresses({key: u["id"] for key, u in units.items()})
         present = dict(reports._report_unit_listing[2])
         missing = {k: u for k, u in units.items() if k not in addresses}
 
@@ -279,7 +282,7 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
         selected = {k: known[k] for k in keys}
         if len(selected) <= 16:
             return recover_units(selected, inherited, raw)
-        addresses = progress.cached_report_addresses(reports, {k: u["id"] for k, u in selected.items()}, units=True)
+        addresses = cached_unit_addresses({k: u["id"] for k, u in selected.items()})
         count = recover_units({k: selected.pop(k) for k in addresses}, inherited, raw, addresses=addresses)
         for batch in batched(selected, 16):
             count += recover_units({k: selected[k] for k in batch}, inherited, raw)
@@ -295,7 +298,7 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
     if catalog:
         rows = {u["id"]: u for _, group in progress.report_units.catalog_groups(catalog) for u in group.values()
                 if demand.intersection(u.get("facts", {}))}
-        available = progress.cached_report_addresses(reports, {k: k for k in rows}, units=True)
+        available = cached_unit_addresses({k: k for k in rows})
         for address in available:
             demand.difference_update(n for n, key in rows[address]["facts"].items() if fact_graph[0].get(n) == key)
     priority = {k for k, u in known.items() if demand.intersection(u.get("facts", {}))}

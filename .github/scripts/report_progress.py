@@ -41,10 +41,7 @@ from lean_module_dag import checked_receipts
 from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
 import report_progress_units as report_units
 from report_progress_units import select_units as compiler_report_units
-from report_compiler_units import (
-    REPORT_FACET_PREFIX, REPORT_INVENTORY_ENDPOINT, REPORT_UNIT_PREFIX,
-    ReportCompilerInputs, ReportRemote as Remote,
-)
+from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
 
@@ -275,25 +272,27 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
     return layout
 
 
-def cached_report_addresses(remote, keys, *, units=False):
+def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
     if not keys:
         return {}
+    if read_page is None:
+        read_page = remote.api
     state = "_report_unit_listing" if units else "_report_cache_listing"
     refresh_at, since, present = getattr(remote, state, (0, None, {}))
     started = time.monotonic()
     if started >= refresh_at:
         since = None
-    prefix = REPORT_UNIT_PREFIX if units else REPORT_FACET_PREFIX
-    endpoint = REPORT_INVENTORY_ENDPOINT.format(prefix=prefix)
+    prefix = "lean-report-unit-v1-" if units else "lean-report-facet-v1-"
     format_name = "raw-unit-tar.gz" if units else "raw-singleton-tar.gz"
     version = hashlib.sha256((prefix[:-1] + "/" + format_name).encode()).hexdigest()
     address = re.compile(prefix + r"([0-9a-f]{64})-[0-9a-f]{64}-([1-9][0-9]*)-[0-9a-f]{40}")
     page, newest = 1, since
     updates = {}
     while True:
-        rows = remote.api(endpoint + str(page))["actions_caches"]
+        path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
+        rows = read_page(path)["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
         for row in rows:
