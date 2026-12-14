@@ -1,15 +1,15 @@
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.Classification
 import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.UniverseSingleReadout
+import Reg.Support.SingleDependentReadout
 
-/-! Observe ordinary forcing as the positive host order varies over each graph. -/
+/-! Observe the host order used for ordinary forcing. -/
 
 namespace Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus
 
 open _root_.D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus
 open _root_.D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.Reg.Support.UniverseSingleReadout (signature sensitivity)
+open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit
 
 universe u
@@ -17,13 +17,13 @@ universe u
 noncomputable section
 
 private abbrev forcingSignature :=
-  signature (Σ V : Type u, SimpleGraph V) (fun _ => Nat) (fun _ => Prop)
+  signature Unit (fun _ => Nat) (fun _ => Nat)
 
-private def actual : Realization forcingSignature.{u} :=
-  realize forcingSignature (fun _ p n => OrdinaryForces p.2 n) (fun e => nomatch e)
+private def actual : Realization forcingSignature :=
+  realize forcingSignature (fun _ _ n => n) (fun e => nomatch e)
 
-private def replaced : Realization forcingSignature.{u} :=
-  realize forcingSignature (fun _ _ _ => False) (fun e => nomatch e)
+private def replaced : Realization forcingSignature :=
+  realize forcingSignature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private abbrev witnessGraph : SimpleGraph (ULift.{u} (Fin (graph6Order "E?No"))) :=
   (graph6Graph "E?No").comap Equiv.ulift
@@ -34,31 +34,30 @@ private theorem witnessScope :
   (six_edge_target_census_iff witnessGraph).mpr
     ⟨"E?No", by decide, ⟨SimpleGraph.Iso.comap Equiv.ulift (graph6Graph "E?No")⟩⟩
 
-private theorem dependence : ObservationalDependence forcingSignature.{u} actual := by
-  intro _
-  obtain ⟨hnone, hedges, hvertices⟩ := witnessScope.{u}
-  obtain ⟨n, hordinary, _⟩ := ramsey_orders_agree witnessGraph hnone hedges hvertices
-  refine ⟨⟨_, witnessGraph⟩, 0, n, ?_⟩
-  intro h
-  change OrdinaryForces witnessGraph 0 = OrdinaryForces witnessGraph n at h
-  obtain ⟨_, ⟨copy⟩⟩ := (h.symm ▸ hordinary.1.2 : OrdinaryForces witnessGraph 0) ⊥
+private theorem does_not_force_zero : ¬ OrdinaryForces witnessGraph.{u} 0 := by
+  obtain ⟨_, _, hvertices⟩ := witnessScope.{u}
+  intro forcing
+  obtain ⟨_, ⟨copy⟩⟩ := forcing ⊥
   have hcard := Fintype.card_le_of_injective _ copy.injective
   rw [Fintype.card_fin] at hcard
   omega
 
-private abbrev agreementLaw (R : Realization forcingSignature.{u}) : Prop :=
+private theorem dependence : ObservationalDependence forcingSignature actual :=
+  fun _ => ⟨(), 0, 1, Nat.zero_ne_one⟩
+
+private abbrev agreementLaw (R : Realization forcingSignature) : Prop :=
   ∀ {V : Type u} [Fintype V] (G : SimpleGraph V),
     G.support = Set.univ → Nat.card G.edgeSet = 6 → 5 < Fintype.card V →
-    ∃ n, IsLeast {m | 0 < m ∧ R.readout () ⟨V, G⟩ m} n ∧
+    ∃ n, IsLeast {m | 0 < m ∧ OrdinaryForces G (R.readout () () m)} n ∧
       IsLeast {m | 0 < m ∧ TargetForces G m} n
 
-private abbrev agreementArena : Arena := ⟨forcingSignature, agreementLaw⟩
+private abbrev agreementArena : Arena := ⟨forcingSignature, agreementLaw.{u}⟩
 
-private theorem agreement_rejected : ¬ agreementLaw replaced.{u} := by
+private theorem agreement_rejected : ¬ agreementLaw.{u} replaced := by
   intro law
   obtain ⟨hnone, hedges, hvertices⟩ := witnessScope.{u}
   obtain ⟨_, ho, _⟩ := law witnessGraph hnone hedges hvertices
-  exact ho.1.2
+  exact does_not_force_zero ho.1.2
 
 def agreementEvidence :
     Registration agreementArena.{u} (type_of% (@ramsey_orders_agree.{u})) where
@@ -70,8 +69,9 @@ def agreementEvidence :
 
 def agreementRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@ramsey_orders_agree.{u}) (Realization forcingSignature.{u}) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.ramsey_orders_agree.informationUnit
+      (@ramsey_orders_agree.{u}) (Realization forcingSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.ramsey_orders_agree.informationUnit
   realizationName := ``agreementEvidence
   realizationSource := none
   generated := false
@@ -82,7 +82,7 @@ def agreementRegistration :
   realization := .source agreementArena ⟨agreementEvidence⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize forcingSignature (fun _ p n => OrdinaryForces p.2 n) (fun e => nomatch e))
+  readout := some (realize forcingSignature (fun _ _ n => n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -90,10 +90,10 @@ def agreementRegistration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.Classification
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg", "body",
-        "fn", "arg", "fn", "arg", "arg", "body", "arg"]
+        "fn", "arg", "fn", "arg", "arg", "body", "arg", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none
@@ -102,21 +102,21 @@ def agreementRegistration :
   familyRecord := none
   options := #[]
 
-private abbrev classificationLaw (R : Realization forcingSignature.{u}) : Prop :=
+private abbrev classificationLaw (R : Realization forcingSignature) : Prop :=
   ∀ {V : Type u} [Fintype V] (G : SimpleGraph V),
     G.support = Set.univ → Nat.card G.edgeSet = 6 → 5 < Fintype.card V →
     ∃! row : String × Nat, row ∈ thresholdTable ∧
       Nonempty (G ≃g graph6Graph row.1) ∧
-      IsLeast {m | 0 < m ∧ R.readout () ⟨V, G⟩ m} row.2 ∧
+      IsLeast {m | 0 < m ∧ OrdinaryForces G (R.readout () () m)} row.2 ∧
       IsLeast {m | 0 < m ∧ TargetForces G m} row.2
 
-private abbrev classificationArena : Arena := ⟨forcingSignature, classificationLaw⟩
+private abbrev classificationArena : Arena := ⟨forcingSignature, classificationLaw.{u}⟩
 
-private theorem classification_rejected : ¬ classificationLaw replaced.{u} := by
+private theorem classification_rejected : ¬ classificationLaw.{u} replaced := by
   intro law
   obtain ⟨hnone, hedges, hvertices⟩ := witnessScope.{u}
   obtain ⟨_, ⟨_, _, ho, _⟩, _⟩ := law witnessGraph hnone hedges hvertices
-  exact ho.1.2
+  exact does_not_force_zero ho.1.2
 
 def classificationEvidence :
     Registration classificationArena.{u} (type_of% (@classify.{u})) where
@@ -128,7 +128,7 @@ def classificationEvidence :
 
 def classificationRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@classify.{u}) (Realization forcingSignature.{u}) Unit Unit where
+      (@classify.{u}) (Realization forcingSignature) Unit Unit where
   unitName := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.classify.informationUnit
   realizationName := ``classificationEvidence
   realizationSource := none
@@ -140,7 +140,7 @@ def classificationRegistration :
   realization := .source classificationArena ⟨classificationEvidence⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize forcingSignature (fun _ p n => OrdinaryForces p.2 n) (fun e => nomatch e))
+  readout := some (realize forcingSignature (fun _ _ n => n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -148,10 +148,10 @@ def classificationRegistration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.Classification
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg", "body",
-        "arg", "arg", "fn", "arg", "fn", "arg", "arg", "body", "arg"]
+        "arg", "arg", "fn", "arg", "fn", "arg", "arg", "body", "arg", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none
