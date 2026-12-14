@@ -11,22 +11,22 @@ open _root_.D5.S3.Arith.Tetration.RipaDiPietroSquarefreeTetrationInequality
 set_option autoImplicit false
 
 abbrev signature : Signature where
-  Params := ℕ
+  Params := ℕ → ℕ
   State _ := ℕ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℕ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ v speed => speed ≤ v) (fun e => nomatch e)
+  realize signature (fun _ w p => w p) (fun e => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ w p => w p + 1) (fun e => nomatch e)
 
-/-- Reify the final comparison in the full source claim. -/
+/-- Observe the left operand of the final bound in the full source claim. -/
 abbrev arena : Arena where
   signature := signature
   Law R :=
@@ -36,7 +36,7 @@ abbrev arena : Arena where
         ∀ (v : ℕ) (w : ℕ → ℕ), IsSourceSpeeds r a v w →
           ∃ p : ℕ, p ∈ a.primeFactors ∧
             (∀ q : ℕ, q ∈ a.primeFactors → w p ≤ w q) ∧
-            R.readout () v (w p)
+            R.readout () w p ≤ v
 
 private theorem claim_iff_law : claim ↔ arena.Law actual := Iff.rfl
 
@@ -51,10 +51,17 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hc : ¬ Nat.Prime 6 := by decide
   have ha : 1 < (5 : ℕ) := by decide
   have hra : ¬ (6 : ℕ) ∣ 5 := by decide
-  obtain ⟨v, w, hSpeeds⟩ := (result 6 hr hs hc 5 ha hra).1
-  obtain ⟨p, _, _, hBound⟩ := (hLaw 6 hr hs hc 5 ha hra).2 v w hSpeeds
-  change False at hBound
-  exact hBound
+  obtain ⟨v, _, hSpeeds⟩ := (result 6 hr hs hc 5 ha hra).1
+  have hConstantSpeeds : IsSourceSpeeds 6 5 v (fun _ => v) := by
+    refine ⟨hSpeeds.1, ?_⟩
+    intro p hp
+    have hp5 : p = 5 := by
+      simpa only [Nat.prime_five.primeFactors, Finset.mem_singleton] using hp
+    subst p
+    exact hSpeeds.1
+  obtain ⟨p, _, _, hBound⟩ := (hLaw 6 hr hs hc 5 ha hra).2 v (fun _ => v) hConstantSpeeds
+  change v + 1 ≤ v at hBound
+  exact Nat.not_succ_le_self v hBound
 
 def sourceRegistration : Registration arena claim where
   actual := actual
@@ -71,12 +78,7 @@ def sourceRegistration : Registration arena claim where
   dependence := by
     intro i
     cases i
-    refine ⟨0, 0, 1, ?_⟩
-    change (0 ≤ (0 : ℕ)) ≠ (1 ≤ (0 : ℕ))
-    intro h
-    have hZero : 0 ≤ (0 : ℕ) := Nat.le_refl 0
-    have hOne : ¬ (1 ≤ (0 : ℕ)) := not_le_of_gt Nat.zero_lt_one
-    exact hOne (Eq.mp h hZero)
+    exact ⟨fun p => p, 0, 1, Nat.zero_ne_one⟩
 
 noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@result) (Realization signature) Unit Unit where
@@ -91,7 +93,7 @@ noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ v speed => speed ≤ v) (fun e => nomatch e))
+  readout := some (realize signature (fun _ w p => w p) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -102,14 +104,14 @@ noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
       owner := `D5.S3.Arith.Tetration.RipaDiPietroSquarefreeTetrationInequality
       name := ``claim
       path := #[] }
-    coordinates := #[7]
+    coordinates := #[8]
     readouts := #[{
-      -- Select `w p ≤ v` in the right conjunct, then abstract its left operand.
+      -- Select `w p` in the final bound, with `w` and `p` at binder ordinals 8 and 10.
       path := #["body", "body", "body", "body", "body", "body", "body", "arg",
-        "body", "body", "body", "arg", "body", "arg", "arg"]
-      stateBinder := 0
+        "body", "body", "body", "arg", "body", "arg", "arg", "fn", "arg"]
+      stateBinder := 10
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
