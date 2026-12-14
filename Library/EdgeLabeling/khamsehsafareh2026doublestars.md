@@ -9,6 +9,7 @@ claim: "Problem 9.1 asks for the least balanced leaf count with strict Ramsey ex
 strata_touched:
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit
 license: citation-only
 triage: anchor
 ---
@@ -71,5 +72,12 @@ $a\geq6$ by restriction from the blow-up order.
 For every $a\geq13$, `BlowupLowerBound.exists_blowup_linear_excess` gives an
 avoiding coloring on $N=2a+1+\lfloor(2a+1)/13\rfloor>2a+2$ vertices.
 The bound $R^3_2(D(a,a))\geq N+1>(2+2/13)a$ answers the linear-excess
-question. The limit and the other questions in Problem 9.2 remain open here.
+question.
 [Problem 9.2 dossier](../../Problems/khamseh-safareh-2026-problem-9-2-linear-excess.md)
+
+`RamseyLimit.ramsey_ratio_tendsto` proves that the balanced Ramsey ratio
+converges to $\sup_{m\in\mathbb N,\,m\geq 2}(R(m-1)-1)/m$, with natural
+subtraction before coercion and division in the reals. The exact numerical
+value and the Lean formalization of the sharper interval $[16/7,5/2]$
+remain open.
+[Problem 9.2 limit dossier](../../Problems/khamseh-safareh-2026-problem-9-2-limit-existence.md)
