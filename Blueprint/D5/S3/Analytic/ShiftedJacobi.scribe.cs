@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic;
 internal sealed class ShiftedJacobiDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Analytic/ShiftedJacobi.";
-    private static readonly LibraryNoteRef Dlmf = LibraryNoteRef.Create("D5/L/Analytic/nist2010dlmfjacobi");
+    private static readonly LibraryNoteRef Dlmf = LibraryNoteRef.Create("D5/L/Analysis/nist2010dlmfjacobi");
     private const string ReviewedProof = "https://github.com/the-omega-institute/"
         + "trureturing-books/issues/10415#issuecomment-7689263029";
 

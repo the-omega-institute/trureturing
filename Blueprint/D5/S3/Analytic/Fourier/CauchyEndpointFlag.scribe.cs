@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Fourier;
 internal sealed class CauchyEndpointFlagDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Dlmf =
-        LibraryNoteRef.Create("D5/L/Analytic/nist2010dlmfjacobi");
+        LibraryNoteRef.Create("D5/L/Analysis/nist2010dlmfjacobi");
     private const string ReviewedProof = "https://github.com/the-omega-institute/"
         + "trureturing-books/issues/10415#issuecomment-7689263029";
 
