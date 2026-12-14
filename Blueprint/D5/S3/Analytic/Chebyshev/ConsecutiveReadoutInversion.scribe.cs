@@ -55,7 +55,12 @@ internal sealed class ConsecutiveReadoutInversionDocument : IScribeDocumentDefin
                         + "maximum. For the first branch the recurrence a+c = 2xb leaves the "
                         + "numerator residual (A−a)+(C−c)−2x(B−b). Its absolute value is at most "
                         + "2(1+|x|)E. The recurrence b+d = 2xc gives the same bound in the "
-                        + "second branch. At x = cos α an error of δ in each central coordinate "
+                        + "second branch. Clipping to [−1,1] cannot increase the distance to x "
+                        + "because x is in that interval and clipping fixes x. The interval "
+                        + "hypothesis is needed for the clipped bound. At k = 1, x = 2 and E = 0, "
+                        + "the exact readings are (1, 2, 7, 26), so P_r = 7 and the measured "
+                        + "estimate (2+26)/(2·7) is 2. Clipping gives 1, with error 1 even "
+                        + "though the bound is zero. At x = cos α an error of δ in each central coordinate "
                         + "can zero both pivots. Optimal weighted error constants for the estimator "
                         + "and its clipping are outside this result."))),
                 DescribeRole.Theorem),
@@ -96,7 +101,9 @@ internal sealed class ConsecutiveReadoutInversionDocument : IScribeDocumentDefin
                         + "determines x by the recurrence. At a central zero, cosine addition "
                         + "gives C_(k+1)(x)² = 1−x², so equality of right readings forces y = ±x. "
                         + "The sharp central floor ensures the right reading is nonzero, and "
-                        + "Chebyshev parity permits a distinct reflection precisely when k is odd.")),
+                        + "Chebyshev parity permits a distinct reflection at a central zero exactly "
+                        + "when k is odd and x ≠ 0. At k = 1, T_1(x) = x, so the only central "
+                        + "zero is x = 0 and the first three readings determine x uniquely.")),
                     Paragraph(Text(
                         "The qualitative embedding criterion and polynomial inversion for "
                         + "pairwise coprime indices are in Freudenburg and Freudenburg, Curves "
