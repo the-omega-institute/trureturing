@@ -56,6 +56,17 @@ and topological conditions. The measure must realize the nontrivial scaling.
 
 ## Route
 
+Inoué’s §9 gives the affine group and a left Haar measure $\lambda$ with
+$(R_{(\alpha,\beta)})_*\lambda=\alpha\lambda$. The pushforward of $\lambda$
+by group inversion is a nonzero regular Borel measure. Inversion sends
+right translation by $g^{-1}$ to left translation by $g$, so the inverted
+measure has left scalar $\alpha^{-1}$ at $g=(\alpha,\beta)$ and right
+scalar one by left Haar invariance of $\lambda$. This gives a counterexample
+at $g=(2,0)$ with $j(g)=1/2$. [Inoué, §9](https://arxiv.org/html/2603.06174v2#S9)
+
+The Lean refutation uses a discrete abelian witness with equal left and
+right scalars.
+
 Take $Q=(\mathbb Z,+)$ with its discrete topology. Subtraction gives both
 divisions and associativity gives (N1). Set
 $\mu=\sum_{n\in\mathbb Z} 2^n\delta_n$. Its singleton masses are finite and
@@ -79,13 +90,12 @@ regularity or a mismatch in (N1) would invalidate the witness.
 
 ## Evidence
 
-`D5/S3/MeasureTheory/InoueModularCollapseRefutation.result` is the designated
+`D5/S3/Analysis/MeasureTheory/InoueModularCollapseRefutation.result` is the designated
 negation of `claim`. The integer witness gives the `certified-instance`
 utility with `refutes` as its basis. The proof uses pinned Mathlib for the
 weighted Dirac sum, singleton extensionality, and regularity. There are no
-direct frozen proof dependencies. The bounded GitHub issue and pull
-request searches for the arXiv identifier recorded in the preregistration
-returned no hits. [Preregistration #44225](https://github.com/the-omega-institute/trureturing/issues/44225) ·
+direct frozen proof dependencies.
+[Preregistration #44225](https://github.com/the-omega-institute/trureturing/issues/44225) ·
 [Reading note](../Library/Analysis/inoue2026haartype.md)
 
 ## Triage
@@ -104,8 +114,3 @@ scaling on the witness.
   mass. The displayed witness has infinite total mass, as its singleton
   masses are unbounded. This observation is a consequence of the defining
   equation and the witness masses.
-
-## ASSUMED-UNVERIFIED
-
-Literature priority outside the bounded preregistration searches remains
-unverified. [Preregistration #44225](https://github.com/the-omega-institute/trureturing/issues/44225)

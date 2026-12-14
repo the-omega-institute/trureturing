@@ -1,9 +1,9 @@
-/- GID: D5/S3/MeasureTheory/InoueModularCollapseRefutation
+/- GID: D5/S3/Analysis/MeasureTheory/InoueModularCollapseRefutation
    generality: I
-   mirror-B: D5/B/S3/MeasureTheory/InoueModularCollapseRefutation
+   mirror-B: D5/B/S3/Analysis/MeasureTheory/InoueModularCollapseRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: [mathlib/module/Mathlib.MeasureTheory.Measure.Dirac.Basic, mathlib/module/Mathlib.MeasureTheory.Measure.Regular, mathlib/module/Mathlib.Topology.Instances.Int]
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/MeasureTheory/InoueModularCollapseRefutation.claim; result=D5/S3/MeasureTheory/InoueModularCollapseRefutation.result; claim=D5/S3/MeasureTheory/InoueModularCollapseRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Analysis/MeasureTheory/InoueModularCollapseRefutation.claim; result=D5/S3/Analysis/MeasureTheory/InoueModularCollapseRefutation.result; claim=D5/S3/Analysis/MeasureTheory/InoueModularCollapseRefutation.claim
    digest: Exponentially weighted counting measure on the integers refutes modular collapse. -/
 
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 open MeasureTheory Set
 open scoped ENNReal Topology
 
-namespace D5.S3.MeasureTheory.InoueModularCollapseRefutation
+namespace D5.S3.Analysis.MeasureTheory.InoueModularCollapseRefutation
 
 noncomputable section
 
@@ -125,4 +125,4 @@ theorem result : ¬ claim := by
 
 end
 
-end D5.S3.MeasureTheory.InoueModularCollapseRefutation
+end D5.S3.Analysis.MeasureTheory.InoueModularCollapseRefutation

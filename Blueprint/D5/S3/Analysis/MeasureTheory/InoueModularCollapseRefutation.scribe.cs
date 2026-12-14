@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.MeasureTheory;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analysis.MeasureTheory;
 
 internal sealed class InoueModularCollapseRefutationDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/MeasureTheory/InoueModularCollapseRefutation";
+    private const string Module = "D5/S3/Analysis/MeasureTheory/InoueModularCollapseRefutation";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Analysis/inoue2026haartype");
 
@@ -29,6 +29,10 @@ internal sealed class InoueModularCollapseRefutationDocument : IScribeDocumentDe
                 StatementSource.FromAuthor(Disp(new Formula.Not(F.Id("claim")))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
+                    Paragraph(Text(
+                        "Inoué’s §9 computes the right translation of left Haar measure on the affine "
+                        + "group. Pushing that measure forward by inversion gives a counterexample with "
+                        + "left scalar 1/2 at (2, 0) and right scalar one everywhere.")),
                     Paragraph(Text(
                         "Addition on the discrete integers is associative, and subtraction gives both "
                         + "continuous divisions. Give each integer n mass 2ⁿ. Finite singleton masses "
