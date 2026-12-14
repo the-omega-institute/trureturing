@@ -68,7 +68,7 @@ internal sealed class CauchyCellScaleMixtureDocument : IScribeDocumentDefinition
                 H("The larger width obeys the convex bound from the phase average"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("For 0<a≤b, the profile at b is bounded by a/b times the profile at a plus 1−a/b times the phase average of the incoming trace norm. The pointwise triangle inequality applied to the signed field identity gives this bound."))),
+                Blocks(Paragraph(Text("For 0<a≤b, the profile at b is bounded by a/b times the profile at a plus 1−a/b times the phase average of the trace norm of the width-a field after averaging it under the width-b exponential law. The pointwise triangle inequality applied to the signed field identity gives this bound."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cauchy-scale-phase-mean-antitone"),

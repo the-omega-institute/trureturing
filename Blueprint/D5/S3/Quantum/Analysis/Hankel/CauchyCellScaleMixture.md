@@ -90,7 +90,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.profile_le
 
 *Commentary.*
 
-For 0<a≤b, the profile at b is bounded by a/b times the profile at a plus 1−a/b times the phase average of the incoming trace norm. The pointwise triangle inequality applied to the signed field identity gives this bound.
+For 0<a≤b, the profile at b is bounded by a/b times the profile at a plus 1−a/b times the phase average of the trace norm of the width-a field after averaging it under the width-b exponential law. The pointwise triangle inequality applied to the signed field identity gives this bound.
 
 **Theorem 1.8 (The equal-cell Cauchy mean is antitone for positive widths).**
 
