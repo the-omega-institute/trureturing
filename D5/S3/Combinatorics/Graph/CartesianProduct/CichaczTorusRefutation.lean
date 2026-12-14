@@ -49,8 +49,9 @@ def claim : Prop :=
 private abbrev Labels := ZMod 6 × ZMod 6 × ZMod 2
 
 private theorem labels_exponent : AddMonoid.exponent Labels = 6 := by
-  simp only [Labels, AddMonoid.exponent_prod, ← ringChar_eq_addMonoidExponent,
-    ZMod.ringChar_zmod_n] <;> decide
+  have zmod_exponent (n : ℕ) : AddMonoid.exponent (ZMod n) = n := by
+    rw [← ringChar_eq_addMonoidExponent (ZMod n), ZMod.ringChar_zmod_n]
+  simp only [Labels, AddMonoid.exponent_prod, zmod_exponent] <;> decide
 
 private theorem neighborSum_eq {A : Type} [AddCommGroup A]
     (label : Fin 3 × Fin 24 → A) (i : Fin 3) (j : Fin 24) :
@@ -133,8 +134,8 @@ theorem result : ¬ claim := by
     hcard hEven 6 labels_exponent
   obtain ⟨label, μ, hsum⟩ := hiff.mpr (by decide)
   have hann (x : Labels) : 6 • x = 0 := by
-    rw [← labels_exponent]
-    exact AddMonoid.exponent_nsmul_eq_zero x
+    exact (congrArg (fun k : ℕ => k • x) labels_exponent.symm).trans
+      (AddMonoid.exponent_nsmul_eq_zero x)
   have hEq : label (0, 12) = label (0, 0) := by
     refine diagonal_collision label hann μ (fun i j => ?_)
     rw [← neighborSum_eq label i j]
