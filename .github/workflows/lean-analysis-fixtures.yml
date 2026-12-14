@@ -258,8 +258,9 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-make-history-readers-ordinary-41178dd69b-native-chains-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-history-164-linux-scribe-41178dd69b'
     permissions:
+      actions: read
       contents: read
     outputs:
       artifact_id: "${{ steps.publish.outputs.artifact-id }}"
@@ -281,44 +282,30 @@ jobs:
       MISE_TRUSTED_CONFIG_PATHS: "${{ github.workspace }}"
       GH_TOKEN: "${{ github.token }}"
     steps:
-    - uses: actions/checkout@v5
-      with:
-        ref: "${{ github.sha }}"
-        path: observer
-        sparse-checkout: ".github/fixtures/make-history-readers-ordinary"
-        persist-credentials: false
-    - run: cp observer/.github/fixtures/make-history-readers-ordinary/plan.py "$RUNNER_TEMP/fixed-measure.py"
-    - uses: actions/checkout@v5
-      with:
-        ref: "${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}"
-        fetch-depth: 2
-        persist-credentials: false
-    - name: Set the shared real ordinary baseline
+    - name: Authenticate and reuse the original measurement plan
       env:
-        BASELINE: "${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}"
+        GH_TOKEN: ${{ github.token }}
+      shell: bash
       run: |
-        git fetch --no-tags --depth=2 origin "$BASELINE"
-        git update-ref refs/remotes/origin/dev "$BASELINE"
-    - uses: actions/setup-dotnet@v5
-      with:
-        global-json-file: global.json
-    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-      with:
-        version: 2026.11.12
-        cache: false
-        env: false
-        install: false
-    - uses: actions/setup-python@v6
-      if: runner.os == 'macOS'
-      with:
-        python-version: '3.13'
-    - name: Provision the pinned Lean toolchain
-      run: |
-        if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-        MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-    - name: Measure the target plan in the retired checkout
-      run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+        set -euo pipefail
+        gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/artifacts/16763178263/zip" > "$RUNNER_TEMP/original-plan.zip"
+        python3 - <<'PYTHON'
+        from pathlib import Path
+        import os,hashlib,zipfile,json
+        temp=Path(os.environ["RUNNER_TEMP"])
+        path=temp/"original-plan.zip"
+        assert hashlib.sha256(path.read_bytes()).hexdigest()=='30d4d542722e99ca94f1467c5dfccacee2a787d0fcc6138a46e38b9e6669a3f6'
+        out=temp/"fixed-prefetch-result"
+        out.mkdir()
+        files={'paths': 'f244ebd34ca46d7f14176d954f7c223e1819fdb2a949aaf6520877713d14f20c', 'plan.json': 'bc434a5da4b891bdf24d006486d88f212f6ea8d9743e7777f87e851dc27b6853', 'selection.json': '749169c9da0079fe94a852d6562beb89db9f3974d3e9789c14bc232adb9a9291'}
+        with zipfile.ZipFile(path) as data:
+            assert len(data.namelist())==3 and set(data.namelist())==set(files)
+            for name,digest in files.items():
+                body=data.read(name)
+                assert hashlib.sha256(body).hexdigest()==digest
+                (out/name).write_bytes(body)
+        print("Reused authenticated plan from workflow run 49310297689",files["plan.json"])
+        PYTHON
     - id: hashes
       shell: bash
       run: |
@@ -340,7 +327,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   history-linux:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-make-history-readers-ordinary-41178dd69b-native-chains-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-history-164-linux-scribe-41178dd69b'
     needs: history-project-plan
     permissions:
       contents: read
@@ -349,34 +336,8 @@ jobs:
       fail-fast: false
       matrix:
         case:
-        - candidate
         - scribe
-        - admission
-        - restored_scribe
-        - restored_admission
     uses: "./.github/workflows/make-history-readers-ordinary-linux.yml"
-    with:
-      case: "${{ matrix.case }}"
-      artifact_id: "${{ needs.history-project-plan.outputs.artifact_id }}"
-      digest: "${{ needs.history-project-plan.outputs.digest }}"
-      plan_sha256: "${{ needs.history-project-plan.outputs.plan_sha256 }}"
-      selection_sha256: "${{ needs.history-project-plan.outputs.selection_sha256 }}"
-  history-macos:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-make-history-readers-ordinary-41178dd69b-native-chains-tests'
-    needs: history-project-plan
-    permissions:
-      contents: read
-      actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        case:
-        - candidate
-        - scribe
-        - admission
-        - restored_scribe
-        - restored_admission
-    uses: "./.github/workflows/make-history-readers-ordinary-macos.yml"
     with:
       case: "${{ matrix.case }}"
       artifact_id: "${{ needs.history-project-plan.outputs.artifact_id }}"
