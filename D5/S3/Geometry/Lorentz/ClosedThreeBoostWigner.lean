@@ -74,18 +74,6 @@ private theorem circle_disk {C r φ : ℝ} (hr : 1 ≤ r) (hC : 1 ≤ C) :
       nlinarith only [h, sq_nonneg (r - 1), hr]
     exact ⟨hlow, hx.trans hrC, by nlinarith only [hs, h]⟩
 
-/-- The inverse positive left polar boost leaves the signed spin-plane rotation. -/
-theorem return_rotation (a b θ : ℝ) :
-    let Q := residual a b θ
-    Q.PosDef ∧ Q.det = 1 ∧ Q.trace = 2 * radius a b θ ∧
-      |halfAngle a b θ| < π / 2 ∧
-      Q⁻¹ * product a b θ = rotation (halfAngle a b θ) := by
-  obtain ⟨_, _, _, _, _, _, _, _, hφ, _, _, _, _, hM, hQ, hdet, htr, _⟩ := polar a b θ
-  refine ⟨hQ, hdet, htr, hφ, ?_⟩
-  have hunit : IsUnit (residual a b θ).det := hdet.symm ▸ isUnit_one
-  rw [hM]
-  exact Matrix.nonsing_inv_mul_cancel_left _ _ hunit
-
 /-- The exact fixed-budget, fixed-return image of the principal signed half-angle. -/
 theorem signed_slice (P c φ : ℝ) :
     let C := cosh ((P - c) / 2)
@@ -428,20 +416,88 @@ theorem total_interval (P Ω : ℝ) :
       ⟨by linarith, by linarith, hΩ⟩
     exact ⟨a, b, P / 3, θ, ha, hb, hc, hsum, hr, h⟩
 
+/-- The sharp endpoint also has the quarter-angle hyperbolic tangent form. -/
+private theorem endpoint_arctan {P : ℝ} (hP : 0 ≤ P) :
+    let R := cosh (P / 6)
+    2 * arccos ((3 * R ^ 2 - 1) / (2 * R ^ 3)) =
+      4 * arctan (√(tanh (P / 4) * tanh (P / 12) ^ 3)) := by
+  dsimp only
+  let x := P / 12
+  let R := cosh (P / 6)
+  let m := cosh x
+  let n := sinh x
+  let k := tanh (P / 4) * tanh x ^ 3
+  have hm : 0 < m := cosh_pos _
+  have hR : 1 ≤ R := one_le_cosh _
+  have hRpos : 0 < R := cosh_pos _
+  have hmn : m ^ 2 - n ^ 2 = 1 := cosh_sq_sub_sinh_sq x
+  have hR' : R = 2 * m ^ 2 - 1 := by
+    dsimp [R]
+    rw [show P / 6 = 2 * x by dsimp [x]; ring, cosh_two_mul]
+    dsimp [m, n] at *
+    linarith only [hmn]
+  have hR₁ : 0 < 2 * R - 1 := by linarith
+  have hR₂ : 0 < R + 1 := by linarith
+  have htriple :
+      sinh (P / 4) = n * (2 * R + 1) ∧ cosh (P / 4) = m * (2 * R - 1) := by
+    rw [show P / 4 = 2 * x + x by dsimp [x]; ring, sinh_add, cosh_add, sinh_two_mul,
+      cosh_two_mul]
+    change 2 * n * m * m + (m ^ 2 + n ^ 2) * n = n * (2 * R + 1) ∧
+      (m ^ 2 + n ^ 2) * m + 2 * n * m * n = m * (2 * R - 1)
+    rw [hR']
+    constructor
+    · linear_combination -n * hmn
+    · linear_combination -3 * m * hmn
+  have hk : k = ((R - 1) / (R + 1)) ^ 2 * ((2 * R + 1) / (2 * R - 1)) := by
+    have htan : (n / m) ^ 2 = (R - 1) / (R + 1) := by
+      rw [div_pow]
+      apply (div_eq_div_iff (pow_ne_zero _ hm.ne') hR₂.ne').mpr
+      rw [hR']
+      linear_combination -2 * m ^ 2 * hmn
+    dsimp only [k]
+    rw [tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh, htriple.1, htriple.2]
+    change n * (2 * R + 1) / (m * (2 * R - 1)) * (n / m) ^ 3 = _
+    rw [← htan]
+    field_simp [hm.ne', hR₁.ne']
+  have hk₀ : 0 ≤ k := by
+    have ht (t : ℝ) (ht : 0 ≤ t) : 0 ≤ tanh t := by
+      rw [tanh_eq_sinh_div_cosh]
+      exact div_nonneg (sinh_nonneg_iff.mpr ht) (cosh_pos t).le
+    exact mul_nonneg (ht _ (by positivity)) (pow_nonneg (ht _ (by dsimp [x]; positivity)) _)
+  have hcos : (3 * R ^ 2 - 1) / (2 * R ^ 3) = cos (2 * arctan (√k)) := by
+    rw [cos_two_mul, cos_arctan, div_pow, one_pow, sq_sqrt (by positivity),
+      sq_sqrt hk₀]
+    have hk₁ : 0 < 1 + k := by linarith
+    have hcross : (3 * R ^ 2 - 1) * (1 + k) = 2 * R ^ 3 * (1 - k) := by
+      have hden : (R + 1) ^ 2 * (2 * R - 1) ≠ 0 :=
+        mul_ne_zero (pow_ne_zero _ hR₂.ne') hR₁.ne'
+      have he : k * ((R + 1) ^ 2 * (2 * R - 1)) = (R - 1) ^ 2 * (2 * R + 1) := by
+        rw [hk, div_pow, div_mul_div_comm, div_mul_cancel₀ _ hden]
+      apply mul_right_cancel₀ hden
+      linear_combination (3 * R ^ 2 - 1 + 2 * R ^ 3) * he
+    apply (div_eq_iff (show (2 * R ^ 3) ≠ 0 by positivity)).mpr
+    apply (mul_left_cancel₀ hk₁.ne')
+    field_simp
+    nlinarith only [hcross]
+  have he := arccos_eq_of_eq_cos
+    (mul_nonneg (by norm_num) (arctan_nonneg.mpr (sqrt_nonneg k)))
+    (by linarith [arctan_lt_pi_div_two (√k)]) hcos
+  change 2 * arccos ((3 * R ^ 2 - 1) / (2 * R ^ 3)) = 4 * arctan (√k)
+  linarith
+
 /-- Among closed paths, either signed endpoint occurs exactly for an
 equilateral rapidity split, including the zero-budget case. -/
 theorem endpoint_equality {P a b c θ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hsum : a + b + c = P) (hrad : radius a b θ = cosh (c / 2)) :
-    let R := cosh (P / 6)
-    |2 * halfAngle a b θ| = 2 * arccos ((3 * R ^ 2 - 1) / (2 * R ^ 3)) ↔
+    |2 * halfAngle a b θ| = 4 * arctan (√(tanh (P / 4) * tanh (P / 12) ^ 3)) ↔
       a = P / 3 ∧ b = P / 3 ∧ c = P / 3 := by
-  dsimp only
+  have hP : 0 ≤ P := by linarith
+  rw [← endpoint_arctan hP]
   let φ := halfAngle a b θ
   let C := cosh ((P - c) / 2)
   let r := cosh (c / 2)
   let q := sliceCos C r
   let q₀ := (3 * cosh (P / 6) ^ 2 - 1) / (2 * cosh (P / 6) ^ 3)
-  have hP : 0 ≤ P := by linarith
   rcases hP.eq_or_lt with hP | hP
   · have ha' : a = 0 := by linarith
     have hb' : b = 0 := by linarith
@@ -519,75 +575,5 @@ theorem endpoint_equality {P a b c θ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc :
     exact ⟨by linarith, by linarith, hc'⟩
   · rintro ⟨ha', hb', hc'⟩
     exact ((hsplit hc').mpr (ha'.trans hb'.symm)).trans (hmin.2.mpr hc')
-
-
-/-- The sharp endpoint also has the quarter-angle hyperbolic tangent form. -/
-theorem endpoint_arctan {P : ℝ} (hP : 0 ≤ P) :
-    let R := cosh (P / 6)
-    2 * arccos ((3 * R ^ 2 - 1) / (2 * R ^ 3)) =
-      4 * arctan (√(tanh (P / 4) * tanh (P / 12) ^ 3)) := by
-  dsimp only
-  let x := P / 12
-  let R := cosh (P / 6)
-  let m := cosh x
-  let n := sinh x
-  let k := tanh (P / 4) * tanh x ^ 3
-  have hm : 0 < m := cosh_pos _
-  have hR : 1 ≤ R := one_le_cosh _
-  have hRpos : 0 < R := cosh_pos _
-  have hmn : m ^ 2 - n ^ 2 = 1 := cosh_sq_sub_sinh_sq x
-  have hR' : R = 2 * m ^ 2 - 1 := by
-    dsimp [R]
-    rw [show P / 6 = 2 * x by dsimp [x]; ring, cosh_two_mul]
-    dsimp [m, n] at *
-    linarith only [hmn]
-  have hR₁ : 0 < 2 * R - 1 := by linarith
-  have hR₂ : 0 < R + 1 := by linarith
-  have htriple :
-      sinh (P / 4) = n * (2 * R + 1) ∧ cosh (P / 4) = m * (2 * R - 1) := by
-    rw [show P / 4 = 2 * x + x by dsimp [x]; ring, sinh_add, cosh_add, sinh_two_mul,
-      cosh_two_mul]
-    change 2 * n * m * m + (m ^ 2 + n ^ 2) * n = n * (2 * R + 1) ∧
-      (m ^ 2 + n ^ 2) * m + 2 * n * m * n = m * (2 * R - 1)
-    rw [hR']
-    constructor
-    · linear_combination -n * hmn
-    · linear_combination -3 * m * hmn
-  have hk : k = ((R - 1) / (R + 1)) ^ 2 * ((2 * R + 1) / (2 * R - 1)) := by
-    have htan : (n / m) ^ 2 = (R - 1) / (R + 1) := by
-      rw [div_pow]
-      apply (div_eq_div_iff (pow_ne_zero _ hm.ne') hR₂.ne').mpr
-      rw [hR']
-      linear_combination -2 * m ^ 2 * hmn
-    dsimp only [k]
-    rw [tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh, htriple.1, htriple.2]
-    change n * (2 * R + 1) / (m * (2 * R - 1)) * (n / m) ^ 3 = _
-    rw [← htan]
-    field_simp [hm.ne', hR₁.ne']
-  have hk₀ : 0 ≤ k := by
-    have ht (t : ℝ) (ht : 0 ≤ t) : 0 ≤ tanh t := by
-      rw [tanh_eq_sinh_div_cosh]
-      exact div_nonneg (sinh_nonneg_iff.mpr ht) (cosh_pos t).le
-    exact mul_nonneg (ht _ (by positivity)) (pow_nonneg (ht _ (by dsimp [x]; positivity)) _)
-  have hcos : (3 * R ^ 2 - 1) / (2 * R ^ 3) = cos (2 * arctan (√k)) := by
-    rw [cos_two_mul, cos_arctan, div_pow, one_pow, sq_sqrt (by positivity),
-      sq_sqrt hk₀]
-    have hk₁ : 0 < 1 + k := by linarith
-    have hcross : (3 * R ^ 2 - 1) * (1 + k) = 2 * R ^ 3 * (1 - k) := by
-      have hden : (R + 1) ^ 2 * (2 * R - 1) ≠ 0 :=
-        mul_ne_zero (pow_ne_zero _ hR₂.ne') hR₁.ne'
-      have he : k * ((R + 1) ^ 2 * (2 * R - 1)) = (R - 1) ^ 2 * (2 * R + 1) := by
-        rw [hk, div_pow, div_mul_div_comm, div_mul_cancel₀ _ hden]
-      apply mul_right_cancel₀ hden
-      linear_combination (3 * R ^ 2 - 1 + 2 * R ^ 3) * he
-    apply (div_eq_iff (show (2 * R ^ 3) ≠ 0 by positivity)).mpr
-    apply (mul_left_cancel₀ hk₁.ne')
-    field_simp
-    nlinarith only [hcross]
-  have he := arccos_eq_of_eq_cos
-    (mul_nonneg (by norm_num) (arctan_nonneg.mpr (sqrt_nonneg k)))
-    (by linarith [arctan_lt_pi_div_two (√k)]) hcos
-  change 2 * arccos ((3 * R ^ 2 - 1) / (2 * R ^ 3)) = 4 * arctan (√k)
-  linarith
 
 end D5.S3.Geometry.Lorentz.ClosedThreeBoostWigner
