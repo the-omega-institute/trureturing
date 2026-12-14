@@ -17,15 +17,11 @@ export DOTNET_EnableDiagnostics ?= 0
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 # The scoped runtime prepares the four judge targets for its nested Lean build.
-compiled_judge_standalone := $(and $(wildcard Meta/compiled-judge-test/mise.toml),$(wildcard .config/mise/conf.d/compiled-judge.toml))
-compiled_judge_ancestor := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)))
-ifneq ($(or $(compiled_judge_standalone),$(compiled_judge_ancestor)),)
 compiled_judge_without_installer := compiled-judge-test
 ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
 ifneq ($(filter-out 0,$(MAKELEVEL)),)
 ifeq ($(MAKECMDGOALS),lean)
 compiled_judge_without_installer += lean
-endif
 endif
 endif
 endif
@@ -106,7 +102,7 @@ endif
 
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
 scoped_prepare_workspace := $(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml))
-# Scoped runtime preparation with a release pin needs the installed archive.
+# Scoped preparation with a release pin uses the installed archive outside source-paired checkouts.
 report_prepare_without_installer := $(or $(report_prepare_workspace),$(and $(scoped_prepare_workspace),$(tools_solution_source)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
 protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
@@ -134,7 +130,7 @@ override TRURETURING_REG_CONFIG_DIR := $(CURDIR)/$(TRURETURING_REG_CONFIG_DIR)
 endif
 export TRURETURING_REG_CONFIG_DIR
 REG_INTERFACE_MISE = MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$(TRURETURING_REG_CONFIG_DIR)/.." mise -C "$(TRURETURING_REG_CONFIG_DIR)"
-REG_TARGETS := research-ledger-add test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
+REG_TARGETS := research-ledger-add research-ledger-repin test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
 $(REG_TARGETS): | install-reg-interface
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell $(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell $(REG_INTERFACE_MISE) which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
@@ -185,13 +181,6 @@ ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
 endif
 endif
 
-# A recursive dry run can print the planned sub-make before tools are installed.
-ifeq ($(wildcard tools/Makefile),)
-ifneq ($(findstring n,$(filter-out -% %=%,$(firstword $(MAKEFLAGS)))),)
-show_tool_make := echo
-endif
-endif
-
 require-full-build:
 	@test "$(FULL_BUILD)" = 1 || { echo 'full build requires explicit FULL_BUILD=1; use scoped targets instead' >&2; exit 2; }
 
@@ -208,22 +197,23 @@ help:
 		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 ifneq ($(current_admission),)
-ifeq ($(wildcard Meta/tools-release.json),)
-test gate: resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-test gate: bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
-endif
+# Only the standalone gate uses the same workspaces as test.
+plan_targets := test $(if $(wildcard Meta/tools-release.json),,gate)
+$(plan_targets): resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+$(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
 ifeq ($(wildcard Meta/tools-release.json),)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission"
 gate: resolve_topology_runtime = topology_runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${topology_runtime%/*}/engineering-project-files.txt:$${topology_runtime%/*}/historical-engineering-project-files.txt"
+endif
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
-test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-test gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
+$(plan_targets): resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+$(plan_targets): bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
+test: bind_report_workspace += STRATALINT_LEAN_PRODUCER_DLL="$${report_workspace%/*}/managed/StrataLint.Lean.dll"
 endif
 ifneq ($(wildcard Meta/scribe-content/mise.toml),)
-test gate: resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
-test gate: bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
-endif
+$(plan_targets): resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
+$(plan_targets): bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
 endif
 test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_program_workspace) $(resolve_topology_runtime) $(resolve_report_workspace) $(resolve_scribe_content) exec env $(bind_program_workspace) $(source_admission) $(bind_topology) $(bind_report_workspace) $(bind_scribe_content) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
 endif
@@ -264,9 +254,6 @@ test: prefetch_test_history = \
 	TRURETURING_ADMISSION="$$history_admission" $(test_scribe) /bin/sh -ec 'cd "$$1"; scribe=$$(command -v trureturing-scribe); exec "$$2" prefetch-test-history "$$3" "$$scribe"' sh "$(CURDIR)" "$$history_runner" "$$base"
 endif
 test:
-ifeq ($(standalone_test),)
-	@$(show_tool_make) $(MAKE) -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
-endif
 	@set -e; work="$$(mktemp -d)"; trap 'rm -rf "$$work"' EXIT; paths="$$work/paths"; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		historical_pin="$$(git ls-tree --name-only "$$base" -- Meta/tools-release.json)"; if test -n "$$historical_pin"; then $(prefetch_test_history); fi; \
@@ -319,7 +306,7 @@ else ifeq ($(lean_publish_with_tools),)
 else
 	@if [[ "$$LEAN_CACHE_MODE" == verification && "$$LEAN_CACHE_PUBLISH_ONLY" == 1 && "$$LEAN_CACHE_INDEXED" == 1 && "$$LEAN_CACHE_PUBLISHER" != bundle ]]; then \
 	  MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
-	    exec mise -C Meta/verification-indexed-writer exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" \
+	    exec mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- $(env_in_directory) "$(CURDIR)" \
 	      trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; \
 	fi; \
 	exec /bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
@@ -401,6 +388,9 @@ ifneq ($(wildcard .git/trureturing-solution-source),)
 	  test "$$(git rev-parse --verify "$${revision}:tools")" = "$$(git write-tree --prefix=tools/)" && \
 	  git diff --quiet "$$revision" -- tools/lean-inspector/build_inputs.py && \
 	  $(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+else ifneq ($(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/tools-release.json),$(wildcard Meta/report-prepare/mise.toml)),)
+	@$(prepare_runner) /usr/bin/env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare exec http:trureturing-report-prepare -- \
+	  $(env_in_directory) "$(CURDIR)" trureturing-report-prepare --targets "$$SCOPED_PREPARE_ROOTS"
 else ifneq ($(or $(scoped_prepare_workspace),$(report_prepare_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
@@ -474,16 +464,29 @@ scribe-release-publish: export TARGET ?=
 scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
 
-.PHONY: research-ledger-add
+.PHONY: research-ledger-add research-ledger-repin
 research-ledger-add: export RESEARCH_MODULE := $(value RESEARCH_MODULE)
-research-ledger-add: export RESEARCH_REPORT := $(value RESEARCH_REPORT)
-research-ledger-add:
-	@set -e; version="$$(mise --quiet config get --file Meta/research-deposit-ledger/mise.toml 'tools."http:trureturing-lean-deposit".version')"; \
+research-ledger-repin: export RESEARCH_MODULES := $(value RESEARCH_MODULES)
+research-ledger-add research-ledger-repin: export RESEARCH_REPORT := $(value RESEARCH_REPORT)
+research-ledger-add research-ledger-repin:
+	@set -e; \
+	  if [ "$@" = research-ledger-add ]; then \
+	    set -- --add "$$RESEARCH_MODULE"; \
+	  else \
+	    set -f; \
+	    set --; \
+	    for owner in $$RESEARCH_MODULES; do set -- "$$@" --selector "$$owner"; done; \
+	    if [ "$$#" -eq 0 ] || [ ! -f "$$RESEARCH_REPORT" ]; then \
+	      printf '%s\n' 'Usage: make research-ledger-repin RESEARCH_MODULES="D5/Owner.lean [D5/Other.lean ...]" RESEARCH_REPORT=path/to/current-scoped-report.json' >&2; \
+	      exit 2; \
+	    fi; \
+	  fi; \
+	  version="$$(mise --quiet config get --file Meta/research-deposit-ledger/mise.toml 'tools."http:trureturing-lean-deposit".version')"; \
 	  measurer="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-membership exec http:trureturing-frozen-refresh -- /usr/bin/which trureturing-frozen-refresh)"; \
 	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$TRURETURING_INTERFACE_INVENTORY" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer"; \
 	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
-	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit-ledger exec "http:trureturing-lean-deposit@$$version" -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit ledger-align --add "$$RESEARCH_MODULE" --candidate-lean-report "$$RESEARCH_REPORT"
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit-ledger exec "http:trureturing-lean-deposit@$$version" -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit ledger-align "$$@" --candidate-lean-report "$$RESEARCH_REPORT"
 
 deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
 deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
@@ -496,7 +499,21 @@ ifneq ($(deposit_workspace),)
 	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
 	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 else
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+	@set -e; \
+	  measurement_script=tools/scripts/agent/frozen-dependencies.sh; \
+	  if [[ -f Meta/tools-release.json && -z "$${TRURETURING_AGENT_SCRIPTS_ROOT:-}" && ! -f "build/agent-scripts/$$measurement_script" ]]; then \
+	    if ! agent_scripts_root="$$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" \
+	        mise --quiet -C Meta/agent-scripts exec http:trureturing-agent-scripts -- mise where http:trureturing-agent-scripts)"; then \
+	      printf '%s\n' 'Cannot resolve pinned agent scripts from Meta/agent-scripts/mise.toml' >&2; \
+	      exit 2; \
+	    fi; \
+	    if [[ -z "$$agent_scripts_root" || ! -f "$$agent_scripts_root/$$measurement_script" || ! -x "$$agent_scripts_root/$$measurement_script" ]]; then \
+	      printf 'Pinned agent scripts executable missing or not executable: %s\n' "$${agent_scripts_root:-<empty package root>}/$$measurement_script" >&2; \
+	      exit 2; \
+	    fi; \
+	    export TRURETURING_AGENT_SCRIPTS_ROOT="$$agent_scripts_root"; \
+	  fi; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 endif
 
 frozen-refresh:
@@ -795,20 +812,14 @@ ci-unit:
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
-ifneq ($(compiled_judge_standalone),)
+	@test -s .config/mise/conf.d/compiled-judge.toml || { echo 'missing compiled-judge.toml' >&2; exit 2; }
+	@test -s Meta/compiled-judge-test/mise.toml || { echo 'missing Meta/compiled-judge-test/mise.toml' >&2; exit 2; }
 	@set -e; \
-	  MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge.toml MISE_CEILING_PATHS="$(CURDIR)/.config/mise" mise -C "$(CURDIR)/.config/mise/conf.d" install http:trureturing-compiled-judge; \
-	  driver="$$( MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge.toml MISE_CEILING_PATHS="$(CURDIR)/.config/mise" mise -C "$(CURDIR)/.config/mise/conf.d" which trureturing-compiled-judge --tool http:trureturing-compiled-judge)"; \
-	  MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" mise -C "$(CURDIR)/Meta/compiled-judge-test" install http:trureturing-compiled-judge-runtime; \
-	  runtime="$$( MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" mise -C "$(CURDIR)/Meta/compiled-judge-test" which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)"; \
+	  driver="$$(MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge.toml MISE_CEILING_PATHS="$(CURDIR)/.config/mise" \
+	    mise -q -C "$(CURDIR)/.config/mise/conf.d" exec -- mise -q which trureturing-compiled-judge --tool http:trureturing-compiled-judge)"; \
+	  runtime="$$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" \
+	    mise -q -C "$(CURDIR)/Meta/compiled-judge-test" exec -- mise -q which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)"; \
 	  PATH="$${driver%/*}:$$PATH" "$$runtime" --host-root "$(CURDIR)" --standalone
-else ifneq ($(filter compiled-judge-test,$(compiled_judge_without_installer)),)
-	@mise exec http:trureturing-compiled-judge http:trureturing-compiled-judge-runtime -- trureturing-compiled-judge-runtime --host-root "$(CURDIR)"
-else ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
-	@mise exec http:trureturing-compiled-judge -- trureturing-compiled-judge --host-root "$(CURDIR)"
-else
-	@$(show_tool_make) $(MAKE) -C tools compiled-judge-test
-endif
 
 .PHONY: clean-all
 clean-all: export HOST_CLEAN_REPOSITORY := $(if $(filter undefined,$(origin REPOSITORY)),$(CURDIR),$(value REPOSITORY))
@@ -855,8 +866,7 @@ research-deposit:
 # Re-emit a prose-only correction and amend the unpublished research deposit.
 .PHONY: research-amend
 research-amend:
-ifneq ($(wildcard Meta/research-amend/mise.toml),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-amend exec http:trureturing-research-amend -- /usr/bin/env -C "$(CURDIR)" trureturing-research-amend "$(CURDIR)"
-else
-	@bash tools/scripts/agent/openproblem/op-land-amend.sh "$(CURDIR)"
-endif
+	@test -s Meta/research-amend/mise.toml || { echo 'missing Meta/research-amend/mise.toml' >&2; exit 2; }
+	@set -e; amend="$$(MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+	  mise -q -C Meta/research-amend exec -- mise -q which trureturing-research-amend --tool http:trureturing-research-amend)"; \
+	  exec "$$amend" "$(CURDIR)"
