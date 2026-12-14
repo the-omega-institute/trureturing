@@ -15,4 +15,6 @@ triage: anchor
 
 # Open questions on ladder graphs
 
+## Verified locator
+
 Section 5.5 asks which graphs satisfy stochastic dominance of the sequential occupancy over the static occupancy and which satisfy the corresponding inequality of means. It singles out two-row ladder graphs. [arXiv:2611.14718v3, §5.5](https://arxiv.org/html/2611.14718v3#S5.SS5.p2)
