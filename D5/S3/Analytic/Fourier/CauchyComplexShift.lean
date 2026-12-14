@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Analytic/Fourier/CauchyComplexShift
    mirror-E: none(waiver:symbolic-proof-no-numeric-artifact)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: Principal-log formula and removable coincidence for the complex-shifted scalar Cauchy integral, with almost-everywhere one-sided limits and signed jump. -/
 
 import D5.S3.Analytic.Fourier.CauchyCompoundMoment
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
