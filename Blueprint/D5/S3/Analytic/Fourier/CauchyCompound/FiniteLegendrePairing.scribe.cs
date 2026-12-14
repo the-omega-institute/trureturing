@@ -24,13 +24,11 @@ internal sealed class FiniteLegendrePairingDocument : IScribeDocumentDefinition
                     + "boundary term. Comparing the adjacent polynomial coefficients gives its "
                     + "Wronskian representation. The derivative of this Wronskian is the paired "
                     + "integrand times x−y, and the Wronskian vanishes at zero. Continuity gives "
-                    + "the diagonal from the distinct-argument identity.")),
+                    + "the diagonal from the distinct-argument identity. The formula also includes "
+                    + "zero arguments and n = 1.")),
                 Paragraph(Text(
                     "The finite identity supplies the kernel representation for Appendix H in both "
                     + "English and Chinese, with the spatial normalization used in Books #10463 "
-                    + "and formalization request #2093.")),
-                Paragraph(Text(
-                    "对每个正整数 n 及任意实数 x、y，冻结的缩放勒让德核等于 phi n 在 tx 与 ty 的乘积"
-                    + "对 t 在单位区间上的积分。公式涵盖对角线、零参数以及 n=1，为中英文附录 H 提供有限核表示。"))),
+                    + "and formalization request #2093."))),
             DescribeRole.Theorem))));
 }
