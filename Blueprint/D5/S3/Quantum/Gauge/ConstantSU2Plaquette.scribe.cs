@@ -15,7 +15,7 @@ internal sealed class ConstantSU2PlaquetteDocument : IScribeDocumentDefinition
                 + "and quaternion angles a, b. With these edges the oriented rotor is B⁻¹A⁻¹BA. "
                 + "It is the inverse of the relative lift for pulse areas 2a, 2b because unit-quaternion "
                 + "inversion is conjugation. The pure unit axes have unit imaginary norm by "),
-                Ref(Pulse + ".IsUnitPure.normSq_im"), Text(". The two pulse norms and the scalar of the "
+                Ref(Pulse + ".normSq_im"), Text(". The two pulse norms and the scalar of the "
                 + "relative lift are given by "), Ref(Pulse + ".pulse_unit"), Text(" and "),
                 Ref(Pulse + ".order_geometry"), Text(".")),
             Paragraph(Text("Conjugation fixes the scalar part. Writing κ = 1 − (u · v)², "

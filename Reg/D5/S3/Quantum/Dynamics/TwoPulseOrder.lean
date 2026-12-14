@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.Dynamics.TwoPulseOrder
 import Reg.Support.SingleDependentReadout
 
+/-! # Imaginary-norm readout for pure unit quaternions -/
+
 namespace Reg.D5.S3.Quantum.Dynamics.TwoPulseOrder
 
 open _root_.D5.S3.Quantum.Dynamics.TwoPulseOrder
@@ -38,7 +40,7 @@ private theorem norm_depends : ObservationalDependence signature imaginaryNorm :
   cases i
   refine ⟨(), axis, 0, ?_⟩
   change Quaternion.normSq axis.im ≠ Quaternion.normSq (0 : Quaternion ℝ).im
-  rw [axis_unit.normSq_im]
+  rw [axis_unit.normSq_im, Quaternion.im_zero]
   simp
 
 def family : Registration arena (type_of% (@IsUnitPure.normSq_im)) where

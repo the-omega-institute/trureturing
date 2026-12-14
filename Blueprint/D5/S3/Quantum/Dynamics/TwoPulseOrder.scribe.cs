@@ -82,7 +82,7 @@ internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("two-pulse-unit-pure-imaginary-norm"),
-                DeclarationHandle.Create(Prefix + "IsUnitPure.normSq_im"),
+                DeclarationHandle.Create(Prefix + "normSq_im"),
                 H("Imaginary norm of a pure unit quaternion"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("A pure unit quaternion has zero scalar part, "
