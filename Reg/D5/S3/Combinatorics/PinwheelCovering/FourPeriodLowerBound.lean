@@ -107,6 +107,77 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end eightSlotWindow
 
+namespace positiveAssignment
+
+abbrev signature := SingleDependentReadout.signature
+  (Σ z : ℕ, ℤ → Fin 3 ⊕ Fin z) (fun _ => ℤ) (fun _ => ℕ)
+
+def actual : Realization signature :=
+  realize signature (fun _ p t => fourPeriod p.1 (p.2 t)) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ (z : ℕ) (assign : ℤ → Fin 3 ⊕ Fin z),
+    (∀ ⦃s t : ℤ⦄, 1 ≤ s → s < t → assign s = assign t →
+      (R.readout () ⟨z, assign⟩ s : ℤ) ≤ t - s) → False
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  apply h 0 (fun _ => .inl 0)
+  intro s t _ hst _
+  change (0 : ℤ) ≤ t - s
+  omega
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  let assign (t : ℤ) : Fin 3 ⊕ Fin 0 := if t = 1 then .inl 0 else .inl 1
+  exact ⟨⟨0, assign⟩, 1, 2, by decide⟩
+
+def family : Registration arena (type_of% @four_period_no_positive_assignment) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨four_period_no_positive_assignment, rejected, rejected_law⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law _ _ rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@four_period_no_positive_assignment) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.PinwheelCovering.four_period_no_positive_assignment.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.PinwheelCovering.FourPeriodLowerBound.positiveAssignment.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.PinwheelCovering.FourPeriodLowerBound
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "domain", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end positiveAssignment
+
 namespace schedulability
 
 abbrev signature := SingleDependentReadout.signature ℕ (fun z => Fin 3 ⊕ Fin z → ℕ)

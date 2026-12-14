@@ -80,7 +80,8 @@ theorem eight_slot_window {α : Type*} (assign : ℤ → Fin 3 ⊕ α) (start : 
     (marked := marked) (by decide) hfour
     (fun {_ _} => hgap 2 rfl le_rfl le_rfl)
 
-private theorem four_period_no_positive_assignment (z : ℕ) (assign : ℤ → Fin 3 ⊕ Fin z)
+/-- The four-period obstruction uses separation only between slots at or after 1. -/
+theorem four_period_no_positive_assignment (z : ℕ) (assign : ℤ → Fin 3 ⊕ Fin z)
     (separated : ∀ ⦃s t : ℤ⦄, 1 ≤ s → s < t → assign s = assign t →
       (fourPeriod z (assign s) : ℤ) ≤ t - s) : False := by
   have hlong (start : ℤ) (hstart : 1 ≤ start) :

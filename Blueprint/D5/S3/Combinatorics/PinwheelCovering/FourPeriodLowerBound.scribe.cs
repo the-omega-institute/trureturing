@@ -34,6 +34,16 @@ internal sealed class FourPeriodLowerBoundDocument : IScribeDocumentDefinition
                     + "occurrence contains a slot that the earlier agents cannot cover and that is too close "
                     + "for the next agent. Starting with w = 1 removes the periods 2, 3, and 5 in order."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("four-period-no-positive-assignment"),
+                DeclarationHandle.Create(Prefix + "four_period_no_positive_assignment"),
+                H("The Obstruction Uses Only Positive Slots"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text(
+                    "An assignment on the integers leads to a contradiction as soon as it satisfies the "
+                    + "required separations for pairs of slots at or after 1. An assignment on the positive "
+                    + "slots alone could be extended by assigning the first short agent everywhere else. "
+                    + "This makes the obstruction applicable to the paper's calendar."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("four-period-nonschedulable"),
                 DeclarationHandle.Create(Prefix + "four_period_nonschedulable"),
                 H("The Four-Period Instance Has No Schedule"), StatementSource.WithoutFormula(),

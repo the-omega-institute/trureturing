@@ -101,4 +101,97 @@ noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
 
 end threshold
 
+namespace exactCutoff
+
+abbrev signature : Signature.{1, 0, 0, 0, 0} where
+  Params := Σ α : Type, Fintype α
+  State p := p.1 → ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+noncomputable def actual : Realization signature :=
+  realize signature (fun _ p periods => @realDensity p.1 p.2 periods) (fun e => nomatch e)
+
+noncomputable def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 2) (fun e => nomatch e)
+
+noncomputable def arena : Arena.{1, 0, 0, 0, 0} where
+  signature := signature
+  Law R := IsLeast {cutoff : ℝ | ∀ {α : Type} [inst : Fintype α] (p : α → ℕ),
+    (∀ i, 0 < p i) → (Finset.univ.image p).card ≤ 4 →
+    cutoff ≤ R.readout () ⟨α, inst⟩ p → SchedulableOnPositiveSlots p} (139 / 120)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  let p : Fin 1 → ℕ := fun _ => 2
+  have hcard : (Finset.univ.image p).card ≤ 4 := Finset.card_image_le.trans (by simp)
+  have hvalid := h.1
+  change ∀ {α : Type} [inst : Fintype α] (p : α → ℕ),
+    (∀ i, 0 < p i) → (Finset.univ.image p).card ≤ 4 →
+    (139 / 120 : ℝ) ≤ rejected.readout () ⟨α, inst⟩ p → SchedulableOnPositiveSlots p at hvalid
+  obtain ⟨assign, separated⟩ := hvalid p (fun _ => by decide) hcard (by norm_num [rejected, realize])
+  have hgap := separated (s := ⟨1, by decide⟩) (t := ⟨2, by decide⟩)
+    (by decide) (Subsingleton.elim _ _)
+  change (2 : ℤ) ≤ 2 - 1 at hgap
+  omega
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨⟨Fin 1, inferInstance⟩, (fun _ => 1), (fun _ => 2), ?_⟩
+  norm_num [actual, realize, realDensity]
+
+noncomputable def family :
+    Registration arena (type_of% @jalan_conjecture_eight_one_four_periods) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨jalan_conjecture_eight_one_four_periods, rejected, rejected_law⟩
+  sensitivity := by
+    constructor
+    · intro role
+      refine ⟨rejected, ?_, rfl, rejected_law⟩
+      intro other h
+      exact (h (Subsingleton.elim (α := Unit) other role)).elim
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@jalan_conjecture_eight_one_four_periods) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.PinwheelCovering.jalan_conjecture_eight_one_four_periods.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.PinwheelCovering.FourPeriodUpperBound.exactCutoff.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.PinwheelCovering.FourPeriodUpperBound
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["fn", "arg", "arg", "body", "body", "body", "body", "body", "body", "domain", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end exactCutoff
+
 end Reg.D5.S3.Combinatorics.PinwheelCovering.FourPeriodUpperBound

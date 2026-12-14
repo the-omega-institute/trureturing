@@ -4,10 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.Order.Floor.Div]
    utility: none
-   digest: Jalan's exact density upper bound for at most four distinct positive periods. -/
+   digest: The positive-slot density threshold for the four-period case of Jalan's Conjecture 8.1. -/
 
+import D5.S3.Combinatorics.PinwheelCovering.FourPeriodLowerBound
 import D5.S3.Combinatorics.PinwheelCovering.FourPeriodUpperCutoff
 import D5.S3.Combinatorics.PinwheelCovering.ThreePeriodUpperBound
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Data.Rat.BigOperators
 
 /-! The density threshold for four distinct periods, with a bounded prefix check. -/
 
@@ -296,5 +299,65 @@ theorem four_period_threshold {α : Type*} [Fintype α] (p : α → ℕ)
   · exact Sum.map_injective.mpr ⟨Function.injective_id, Sum.map_injective.mpr
       ⟨Function.injective_id, g.injective.comp (Sum.map_injective.mpr
         ⟨Function.injective_id, v.injective⟩)⟩⟩
+
+/-- The slots in Jalan's model are the integers 1, 2, 3, and so on. -/
+abbrev PositiveSlot := {t : ℤ // 1 ≤ t}
+
+/-- Assign one agent to each positive slot with at least its period between repeated uses. -/
+def SchedulableOnPositiveSlots {α : Type*} (p : α → ℕ) : Prop :=
+  ∃ assign : PositiveSlot → α, ∀ ⦃s t : PositiveSlot⦄, (s : ℤ) < t →
+    assign s = assign t → (p (assign s) : ℤ) ≤ (t : ℤ) - s
+
+/-- The real sum of reciprocal periods, counting each labelled agent once. -/
+noncomputable def realDensity {α : Type*} [Fintype α] (p : α → ℕ) : ℝ :=
+  ∑ i, 1 / (p i : ℝ)
+
+open Filter Topology in
+/-- The case `k = 4` of Jalan's Conjecture 8.1 (arXiv:2612.00099v1). -/
+theorem jalan_conjecture_eight_one_four_periods :
+    IsLeast {cutoff : ℝ | ∀ {α : Type} [Fintype α] (p : α → ℕ),
+      (∀ i, 0 < p i) → (Finset.univ.image p).card ≤ 4 →
+      cutoff ≤ realDensity p → SchedulableOnPositiveSlots p} (139 / 120) := by
+  have cast_density {α : Type} [Fintype α] (p : α → ℕ) :
+      (density p : ℝ) = realDensity p := by
+    simp [density, realDensity, Rat.cast_sum]
+  have cast_cutoff : ((139 / 120 : ℚ) : ℝ) = 139 / 120 := by
+    rw [Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofNat]
+  constructor
+  · intro α inst p hp hk hd
+    change (139 / 120 : ℝ) ≤ realDensity p at hd
+    rw [← cast_density] at hd
+    have hrat : (139 / 120 : ℚ) ≤ density p := Rat.cast_le.mp (cast_cutoff ▸ hd)
+    obtain ⟨assign, separated⟩ := four_period_threshold p hp hk hrat
+    exact ⟨fun t => assign t, fun {_ _} hst heq => separated hst heq⟩
+  · intro cutoff valid
+    by_contra! hcutoff
+    obtain ⟨q, hq, hqLimit⟩ := exists_rat_btwn hcutoff
+    have hqRat : q < (139 / 120 : ℚ) := Rat.cast_lt.mp (cast_cutoff ▸ hqLimit)
+    have habove : ∀ᶠ z in atTop, q < fourPeriodDensity z :=
+      four_period_density_from_below.2.eventually (eventually_gt_nhds hqRat)
+    obtain ⟨z, hzdensity, hz⟩ := (habove.and (eventually_ge_atTop (1 : ℕ))).exists
+    have hp : ∀ i, 0 < fourPeriod z i := by
+      rintro (i | i)
+      · fin_cases i <;> norm_num [fourPeriod]
+      · change 0 < 8 * z + 1
+        omega
+    have hk : (Finset.univ.image (fourPeriod z)).card ≤ 4 := by
+      rw [four_period_values hz]
+      calc
+        _ ≤ ({3, 5, 8 * z + 1} : Finset ℕ).card + 1 := Finset.card_insert_le _ _
+        _ ≤ ({5, 8 * z + 1} : Finset ℕ).card + 1 + 1 := by gcongr; exact Finset.card_insert_le _ _
+        _ ≤ ({8 * z + 1} : Finset ℕ).card + 1 + 1 + 1 := by gcongr; exact Finset.card_insert_le _ _
+        _ = 4 := by simp
+    have hreal : (q : ℝ) < realDensity (fourPeriod z) := by
+      rw [← cast_density]
+      exact_mod_cast hzdensity
+    obtain ⟨assign, separated⟩ := valid (fourPeriod z) hp hk (hq.trans hreal).le
+    let extend (t : ℤ) : Fin 3 ⊕ Fin z := if ht : 1 ≤ t then assign ⟨t, ht⟩ else .inl 0
+    apply four_period_no_positive_assignment z extend
+    intro s t hs hst heq
+    have ht : 1 ≤ t := hs.trans hst.le
+    have hlabel : assign ⟨s, hs⟩ = assign ⟨t, ht⟩ := by simpa [extend, hs, ht] using heq
+    simpa [extend, hs] using separated (s := ⟨s, hs⟩) (t := ⟨t, ht⟩) hst hlabel
 
 end D5.S3.Combinatorics.PinwheelCovering
