@@ -16,7 +16,7 @@ universe u
 noncomputable section
 
 abbrev signature : Signature where
-  Params := Σ V : Type u, SimpleGraph V × Finset V
+  Params := Σ V : Type u, Σ _ : SimpleGraph V, Finset V
   State p := Finset p.1
   Role := Unit
   finiteRole := inferInstance
@@ -100,10 +100,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.CrossingFive
     definition := none
-    coordinates := #[0, 1, 2, 3]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 3
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
       booleanPredicate := false }] }
