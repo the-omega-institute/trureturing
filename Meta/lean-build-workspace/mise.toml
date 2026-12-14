@@ -1,20 +1,20 @@
-# Source f6b1d8d5f87e7edf1193fc3fd82b1f7a60d1ffc2
+# Source 63b4830120837a7182855e520a1880fc5c568ab6
 [tools."http:trureturing-compiled-judge-runtime"]
-version = "0.1.0-alpha.11.pr.300"
+version = "0.1.0-beta.4.pr.450"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.11.pr.300/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
-checksum = "sha256:5c1b6f229b45ffdfd17e1f85f94521b7ffa6a72d71bb2672e3d677ddc98e3a1f"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.4.pr.450/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+checksum = "sha256:67b47f717630982a93bbe2e2802f4cdad96b5f2f4b8dbc67e3bfaa911f3f93cc"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.11.pr.300/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
-checksum = "sha256:f519859baf7c6c5d2667cee2732eab5cbb8d8e062c981bac8cb24eee49f79731"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.4.pr.450/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+checksum = "sha256:4536096a70569c073fb70104cc98e2e4c57f3276f1de63a5b339d4bae5ef097f"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.11.pr.300/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
-checksum = "sha256:2224fd9b926611cd483228abb2b4c7537b79d68086b702a2b94c7cf21a62c22d"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.4.pr.450/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+checksum = "sha256:7eb089f41f35e529d1b9fced5ac92e641bc3ceb5e3afe320cbb7a608fbafc83d"
 
 # Source c03e2f63e8bafd2ca886a37946da85648ed5960a
 [tools."http:trureturing-lake-build-plan"]

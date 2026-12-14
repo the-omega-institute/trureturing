@@ -31,11 +31,7 @@ ifeq ($(filter lean,$(compiled_judge_without_installer)),)
 ifeq ($(tools_solution_source),)
 lean_build_archive := $(wildcard Meta/tools-release.json)
 endif
-ifeq ($(lean_build_archive),)
-ifneq ($(wildcard Meta/lean-build-workspace/mise.toml),)
 lean_build_workspace := lean build
-endif
-endif
 endif
 TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer) $(lean_build_workspace) $(if $(lean_build_archive),lean build),$(TOOLS_TARGETS))
 ifeq ($(wildcard Meta/tools-release.json),)
@@ -345,6 +341,7 @@ endif
 endif
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
+	@test -f Meta/lean-build-workspace/mise.toml
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
