@@ -206,28 +206,17 @@ private theorem angular_product_bounds (t δ : ℝ) (ht : 0 ≤ t) (hδ : δ < 1
       (volume : Measure (ℝ × ℝ)).prod weighted s ≤
         ENNReal.ofReal (t / Real.sqrt (1-δ^2)) * volume s := by
   intro weighted
-  rw [Measure.volume_eq_prod, Measure.prod_apply hs, Measure.prod_apply hs,
-    ← lintegral_const_mul' _ _ (by simp), ← lintegral_const_mul' _ _ (by simp)]
-  have hPoint (z : ℝ × ℝ) :
-      ENNReal.ofReal t * volume (Prod.mk z ⁻¹' s) ≤ weighted (Prod.mk z ⁻¹' s) ∧
-      weighted (Prod.mk z ⁻¹' s) ≤
-        ENNReal.ofReal (t/Real.sqrt (1-δ^2)) * volume (Prod.mk z ⁻¹' s) := by
-    let cut := Prod.mk z ⁻¹' s
-    have hS : MeasurableSet cut := measurable_prodMk_left hs
-    change ENNReal.ofReal t * volume cut ≤ weighted cut ∧
-      weighted cut ≤ ENNReal.ofReal (t/Real.sqrt (1-δ^2)) * volume cut
-    dsimp only [weighted]
-    rw [withDensity_apply _ hS, ← setLIntegral_const, ← setLIntegral_const]
-    constructor
-    · apply lintegral_mono_ae
-      filter_upwards [ae_restrict_mem hS] with b hb
-      have h := (angular_density_bounds t b δ (hSupport (z,b) hb) hδ).1
-      exact ENNReal.ofReal_le_ofReal (by simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_left h ht)
-    · apply lintegral_mono_ae
-      filter_upwards [ae_restrict_mem hS] with b hb
-      have h := (angular_density_bounds t b δ (hSupport (z,b) hb) hδ).2
-      exact ENNReal.ofReal_le_ofReal (by simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_left h ht)
-  exact ⟨lintegral_mono (fun z => (hPoint z).1), lintegral_mono (fun z => (hPoint z).2)⟩
+  have hDensity : Measurable (fun b : ℝ => ENNReal.ofReal (t / Real.sqrt (1-(t*b)^2))) := by
+    fun_prop
+  rw [show weighted = _ from rfl, prod_withDensity_right hDensity,
+    ← Measure.volume_eq_prod, withDensity_apply _ hs, ← setLIntegral_const, ← setLIntegral_const]
+  have hPoint (u : (ℝ × ℝ) × ℝ) (hu : u ∈ s) :=
+    angular_density_bounds t u.2 δ (hSupport u hu) hδ
+  constructor <;> apply lintegral_mono_ae <;> filter_upwards [ae_restrict_mem hs] with u hu
+  · exact ENNReal.ofReal_le_ofReal (by
+      simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_left (hPoint u hu).1 ht)
+  · exact ENNReal.ofReal_le_ofReal (by
+      simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_left (hPoint u hu).2 ht)
 
 private theorem depth_product_volume (t : ℝ) (ht : 0 < t) (ν : Measure ℝ) [SFinite ν]
     (s : Set ((ℝ × ℝ) × ℝ)) (hs : MeasurableSet s) :
@@ -242,15 +231,9 @@ private theorem depth_product_volume (t : ℝ) (ht : 0 < t) (ν : Measure ℝ) [
   have hRight : Function.RightInverse scale restore := by
     intro p
     ext <;> dsimp [scale, restore] <;> field_simp [ht.ne'] <;> ring
-  have hImage : Prod.map restore id '' s = Prod.map scale id ⁻¹' s := by
-    ext p
-    constructor
-    · rintro ⟨a,ha,rfl⟩
-      change (scale (restore a.1),a.2) ∈ s
-      simpa only [hLeft a.1] using ha
-    · intro hp
-      change (scale p.1,p.2) ∈ s at hp
-      exact ⟨(scale p.1,p.2), hp, Prod.ext (hRight p.1) rfl⟩
+  let e : ((ℝ × ℝ) × ℝ) ≃ ((ℝ × ℝ) × ℝ) :=
+    (Equiv.mk restore scale hLeft hRight).prodCongr (Equiv.refl ℝ)
+  have hImage : Prod.map restore id '' s = Prod.map scale id ⁻¹' s := e.image_eq_preimage_symm s
   have hImageMeas : MeasurableSet (Prod.map restore id '' s) := by
     rw [hImage]
     exact (by fun_prop : Measurable (Prod.map scale (id : ℝ → ℝ))) hs
@@ -415,31 +398,23 @@ private theorem physical_chart_volume (t δ : ℝ) (ht : 0 < t) (hδ : δ < 1) (
   have hPhysical : physical = ENNReal.ofReal (2*t^2) * (2 * (volume : Measure (ℝ × ℝ)).prod weighted s) := by
     dsimp only [physical]
     rw [h1, h2]
-  have hFactor :
-      ENNReal.ofReal (2*t^2) * (2 : ℝ≥0∞) = ENNReal.ofReal (4*t^2) := by
-    rw [← ENNReal.ofReal_ofNat (n := 2), ← ENNReal.ofReal_mul (by positivity)]
-    congr 1
-    ring
-  let factor := ENNReal.ofReal (4*t^2)
+  rw [hPhysical, ← mul_assoc, ← ENNReal.ofReal_ofNat (n := 2),
+    ← ENNReal.ofReal_mul (by positivity)]
   change ENNReal.ofReal t * volume s ≤ (volume : Measure (ℝ × ℝ)).prod weighted s ∧
     (volume : Measure (ℝ × ℝ)).prod weighted s ≤
       ENNReal.ofReal (t/Real.sqrt (1-δ^2)) * volume s at h3
-  have hLow : factor * (ENNReal.ofReal t * volume s) ≤
-      factor * (volume : Measure (ℝ × ℝ)).prod weighted s := by
-    gcongr
-    exact h3.1
-  have hHigh : factor * (volume : Measure (ℝ × ℝ)).prod weighted s ≤
-      factor * (ENNReal.ofReal (t/Real.sqrt (1-δ^2)) * volume s) := by
-    gcongr
-    exact h3.2
-  dsimp only [factor] at hLow hHigh
-  rw [hPhysical, ← mul_assoc, hFactor]
   constructor
-  · rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), show 4*t^2*t = 4*t^3 by ring] at hLow
-    exact hLow
-  · rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-      ← mul_div_assoc, show 4*t^2*t = 4*t^3 by ring] at hHigh
-    exact hHigh
+  · calc
+      _ = ENNReal.ofReal (2*t^2*2) * (ENNReal.ofReal t * volume s) := by
+        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+        congr 2 <;> ring
+      _ ≤ _ := by gcongr; exact h3.1
+  · calc
+      _ ≤ ENNReal.ofReal (2*t^2*2) * (ENNReal.ofReal (t/Real.sqrt (1-δ^2)) * volume s) := by
+        gcongr; exact h3.2
+      _ = _ := by
+        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← mul_div_assoc]
+        congr 3 <;> ring
 
 private theorem relativeError {m δ E M err : ℝ} (hM : m*err ≤ M)
     (hδ : 0 ≤ δ) (h : |E-M| ≤ (δ*m)*err) :
@@ -537,27 +512,38 @@ private theorem modelSublevel_support
     (hz : z.1 ≤ z.2) (hτ : τ ≤ m*(R/2)^2)
     (hModel : μ*(z.2-z.1)+A*(z.1-x.1)^2+D*(z.2-x.2)^2+G*b^2 < τ) :
     z ∈ Metric.ball k R ∧ |b| < R/2 := by
-  have hz1 : m*(z.1-x.1)^2 < τ := by
-    nlinarith only [hModel, mul_nonneg (sub_nonneg.mpr hmA) (sq_nonneg (z.1-x.1)),
-      mul_nonneg hμ (sub_nonneg.mpr hz), mul_nonneg (hm.le.trans hmD) (sq_nonneg (z.2-x.2)),
-      mul_nonneg (hm.le.trans hmG) (sq_nonneg b)]
-  have hz2 : m*(z.2-x.2)^2 < τ := by
-    nlinarith only [hModel, mul_nonneg (sub_nonneg.mpr hmD) (sq_nonneg (z.2-x.2)),
-      mul_nonneg hμ (sub_nonneg.mpr hz), mul_nonneg (hm.le.trans hmA) (sq_nonneg (z.1-x.1)),
-      mul_nonneg (hm.le.trans hmG) (sq_nonneg b)]
-  have hb : m*b^2 < τ := by
-    nlinarith only [hModel, mul_nonneg (sub_nonneg.mpr hmG) (sq_nonneg b),
-      mul_nonneg hμ (sub_nonneg.mpr hz), mul_nonneg (hm.le.trans hmA) (sq_nonneg (z.1-x.1)),
-      mul_nonneg (hm.le.trans hmD) (sq_nonneg (z.2-x.2))]
-  have hd (u : ℝ) (hu : m*u^2 < τ) : |u| < R/2 := by
-    apply (sq_lt_sq₀ (abs_nonneg _) (by positivity : 0 ≤ R/2)).1
-    rw [sq_abs]
-    exact (mul_lt_mul_iff_of_pos_left hm).mp (hu.trans_le hτ)
+  have hLower : m*((z.1-x.1)^2+(z.2-x.2)^2+b^2) < τ := by
+    exact (show _ ≤ _ from by
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hmA) (sq_nonneg (z.1-x.1)),
+        mul_nonneg (sub_nonneg.mpr hmD) (sq_nonneg (z.2-x.2)),
+        mul_nonneg (sub_nonneg.mpr hmG) (sq_nonneg b), mul_nonneg hμ (sub_nonneg.mpr hz)]).trans_lt hModel
+  have hSq : (z.1-x.1)^2+(z.2-x.2)^2+b^2 < τ/m := by
+    rw [lt_div_iff₀ hm, mul_comm]
+    exact hLower
+  have hd (u : ℝ) (hu : u^2 ≤ (z.1-x.1)^2+(z.2-x.2)^2+b^2) : |u| < R/2 := by
+    rw [← sq_lt_sq₀ (abs_nonneg _) (show 0 ≤ R/2 by positivity), sq_abs]
+    exact (hu.trans_lt hSq).trans_le ((div_le_iff₀ hm).2 (by simpa [mul_comm] using hτ))
   have hzBall : dist z x < R/2 := by
     rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
-    exact ⟨hd _ hz1, hd _ hz2⟩
-  have hkBall : dist x k < R/2 := Metric.mem_ball.mp hx
-  exact ⟨Metric.mem_ball.mpr ((dist_triangle z x k).trans_lt (by linarith)), hd _ hb⟩
+    exact ⟨hd _ (by linarith [sq_nonneg (z.2-x.2), sq_nonneg b]), hd _ (by linarith [sq_nonneg (z.1-x.1), sq_nonneg b])⟩
+  exact ⟨Metric.mem_ball.mpr ((dist_triangle z x k).trans_lt (by
+    linarith [Metric.mem_ball.mp hx])), hd _ (by linarith [sq_nonneg (z.1-x.1), sq_nonneg (z.2-x.2)])⟩
+
+private def contactHessian (rho : ℝ) (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) sample.1 sample.2
+
+private def contactInfimum (rho : ℝ) (p : ℝ × ℝ) : ℝ :=
+  sInf (contactHessian rho p '' cappedUnitDirections)
+
+private def contactSamples (H : (ℝ × ℝ) × (ℝ × ℝ) → ℝ) (d : ℝ × ℝ) (bound : ℝ) :
+    Set ((ℝ × ℝ) × ℝ) :=
+  {u | u.1 ∈ depthTriangle 1 ∧ H (u.1,angleDirection d u.2) < bound}
+
+private def physicalMeasure : Measure ((ℝ × ℝ) × ℝ) :=
+  (volume : Measure (ℝ × ℝ)).prod ((volume : Measure ℝ).restrict (Ioc (-(Real.pi/2)) (3*Real.pi/2)))
+
+private def centeredSublevel (A D G μ : ℝ) (x : ℝ × ℝ) (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) :=
+  {u | u.1.1 ≤ u.1.2 ∧ μ*(u.1.2-u.1.1)+A*(u.1.1-x.1)^2+D*(u.1.2-x.2)^2+G*u.2^2 < τ}
 
 private theorem capSublevel_angle_sets {rho : ℝ}
     (hRoot : anchorRadialNumerator rho = 0) (δ : ℝ) (hδ : 0 < δ) (hδOne : δ < 1) :
@@ -565,19 +551,15 @@ private theorem capSublevel_angle_sets {rho : ℝ}
     let D := radialCoefficient rho rho 1
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let G := jointSeparation rho (0,k,k)
-    let H (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) sample.1 sample.2
-    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    let H := contactHessian rho
+    let Q := contactInfimum rho
     ∃ R > 0, ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
       ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
         let x := scaledDepth p.1 y.1
         let μ := (movingGradient rho (p,x)).2
-        let model (z : ℝ × ℝ) (b : ℝ) :=
-          μ*(z.2-z.1)+A*(z.1-x.1)^2+D*(z.2-x.2)^2+G*b^2
-        let S (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) := {u | u.1.1 ≤ u.1.2 ∧ model u.1 u.2 < τ}
+        let S := centeredSublevel A D G μ x
         let unroll (u : (ℝ × ℝ) × ℝ) := (u.1,Real.sin u.2/p.1)
-        let samples (ε : ℝ) : Set ((ℝ × ℝ) × ℝ) :=
-          {u | u.1 ∈ depthTriangle 1 ∧ H p (u.1,angleDirection y.2 u.2) < Q p + ε*p.1^2}
+        let samples (ε : ℝ) := contactSamples (H p) y.2 (Q p + ε*p.1^2)
         let restore (u : (ℝ × ℝ) × ℝ) := (depths (p.1,u.1),u.2)
         0 ≤ μ ∧ μ*(x.1-x.2) = 0 ∧
         ∀ ε ∈ Ioo 0 β,
@@ -624,9 +606,12 @@ private theorem capSublevel_angle_sets {rho : ℝ}
     have hi := (lt_div_iff₀ hPlus).1 hModel
     have hlt := hhi.trans_lt (by simpa [mul_comm] using hi)
     have hEnergy := (div_lt_iff₀ hsq).1 hlt
+    change H p (depths (p.1,z),angleDirection y.2 θ) < Q p + ε*p.1^2
+    change H p (depths (p.1,z),angleDirection y.2 θ)-Q p < ε*p.1^2 at hEnergy
     linarith only [hEnergy]
   · constructor
     · rintro ⟨z,θ⟩ ⟨hFeas,hEnergy⟩
+      change H p (z,angleDirection y.2 θ) < Q p + ε*p.1^2 at hEnergy
       let w := scaledDepth p.1 z
       have hd := angleDirection_unit hy.2 θ
       have hFeas' : (z,angleDirection y.2 θ) ∈ cappedUnitDirections := ⟨hFeas,hd⟩
@@ -644,94 +629,12 @@ private theorem capSublevel_angle_sets {rho : ℝ}
     · rintro ⟨z,b⟩ ⟨hz,hModel⟩
       exact (modelSublevel_support hm hmA hmD hmG hμ hR hx hz hεR hModel).2
 
-private theorem capSublevel_volume_bounds {rho : ℝ}
-    (hRoot : anchorRadialNumerator rho = 0) (δ : ℝ) (hδ : 0 < δ) (hδOne : δ < 1) :
-    let A := 5*anchorScaleCoefficient rho 1
-    let D := radialCoefficient rho rho 1
-    let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
-    let G := jointSeparation rho (0,k,k)
-    let H (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) sample.1 sample.2
-    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
-    ∃ R > 0, ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
-      ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
-        let x := scaledDepth p.1 y.1
-        let μ := (movingGradient rho (p,x)).2
-        let model (z : ℝ × ℝ) (b : ℝ) :=
-          μ*(z.2-z.1)+A*(z.1-x.1)^2+D*(z.2-x.2)^2+G*b^2
-        let S (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) := {u | u.1.1 ≤ u.1.2 ∧ model u.1 u.2 < τ}
-        let samples (ε : ℝ) : Set ((ℝ × ℝ) × ℝ) :=
-          {u | u.1 ∈ depthTriangle 1 ∧ H p (u.1,angleDirection y.2 u.2) < Q p + ε*p.1^2}
-        let angles := Ioc (-(Real.pi/2)) (3*Real.pi/2)
-        let sampleMeasure := (volume : Measure (ℝ × ℝ)).prod ((volume : Measure ℝ).restrict angles)
-        0 ≤ μ ∧ μ*(x.1-x.2) = 0 ∧
-        ∀ ε ∈ Ioo 0 β,
-          ENNReal.ofReal (4*p.1^3) * volume (S (ε/(1+δ))) ≤ sampleMeasure (samples ε) ∧
-          sampleMeasure (samples ε) ≤
-            ENNReal.ofReal (4*p.1^3 / Real.sqrt (1-(p.1*(R/2))^2)) * volume (S (ε/(1-δ))) := by
-  intro A D k G H Q
-  obtain ⟨R,hR,β,hβ,hBracket⟩ := capSublevel_angle_sets hRoot δ hδ hδOne
-  have hδangle : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), p.1*(R/2) < 1 :=
-    (continuous_fst.mul continuous_const).continuousAt.eventually
-      (Iio_mem_nhds (show (0 : ℝ)*(R/2) < 1 by simp))
-  refine ⟨R,hR,β,hβ,?_⟩
-  filter_upwards [hBracket,hδangle] with p hAt hAngle
-  intro ht
-  obtain ⟨y,hy,hyQ,hμ,hComp,hSets⟩ := hAt ht
-  refine ⟨y,hy,hyQ,hμ,hComp,?_⟩
-  dsimp only
-  intro ε hε
-  let x := scaledDepth p.1 y.1
-  let μ := (movingGradient rho (p,x)).2
-  let model (v : (ℝ × ℝ) × ℝ) := μ*(v.1.2-v.1.1)+A*(v.1.1-x.1)^2+D*(v.1.2-x.2)^2+G*v.2^2
-  let S (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) := {u | u.1.1 ≤ u.1.2 ∧ model u < τ}
-  let unroll (u : (ℝ × ℝ) × ℝ) := (u.1,Real.sin u.2/p.1)
-  let restore (u : (ℝ × ℝ) × ℝ) := (depths (p.1,u.1),u.2)
-  let samples : Set ((ℝ × ℝ) × ℝ) :=
-    {u | u.1 ∈ depthTriangle 1 ∧ H p (u.1,angleDirection y.2 u.2) < Q p + ε*p.1^2}
-  let angles := Ioc (-(Real.pi/2)) (3*Real.pi/2)
-  let measure := (volume : Measure (ℝ × ℝ)).prod ((volume : Measure ℝ).restrict angles)
-  obtain ⟨hLow,hHigh,hSupport⟩ := hSets ε hε
-  have hSubset : S (ε/(1+δ)) ⊆ S (ε/(1-δ)) := by
-    intro u hu
-    exact ⟨hu.1,hu.2.trans_le (div_le_div_of_nonneg_left hε.1.le (by linarith) (by linarith))⟩
-  have hMeas (τ : ℝ) : MeasurableSet (S τ) := by
-    apply MeasurableSet.inter
-    · exact measurableSet_le
-        (f := fun u : (ℝ × ℝ) × ℝ => u.1.1)
-        (g := fun u : (ℝ × ℝ) × ℝ => u.1.2) (by fun_prop) (by fun_prop)
-    · exact measurableSet_lt (f := model) (g := fun _ => τ) (by dsimp only [model]; fun_prop)
-        measurable_const
-  have hSymm (τ : ℝ) (z : ℝ × ℝ) (b : ℝ) : (z,-b) ∈ S τ ↔ (z,b) ∈ S τ := by
-    simp [S, model]
-  have hSupportHigh : ∀ u ∈ S (ε/(1-δ)), |p.1*u.2| ≤ p.1*(R/2) := by
-    intro u hu
-    rw [abs_mul, abs_of_pos ht]
-    exact mul_le_mul_of_nonneg_left (hSupport u hu).le ht.le
-  have hRestore : restore =
-      (Prod.map (fun z : ℝ × ℝ => (1-p.1*(z.2+z.1),1-p.1*(z.2-z.1))) (id : ℝ → ℝ)) := by
-    funext u
-    unfold restore depths
-    ext <;> dsimp <;> ring
-  have hl := (physical_chart_volume p.1 (p.1*(R/2)) ht hAngle (S (ε/(1+δ)))
-    (hMeas _) (fun u hu => hSupportHigh u (hSubset hu)) (hSymm _)).1
-  have hh := (physical_chart_volume p.1 (p.1*(R/2)) ht hAngle (S (ε/(1-δ)))
-    (hMeas _) hSupportHigh (hSymm _)).2
-  change ENNReal.ofReal (4*p.1^3) * volume (S (ε/(1+δ))) ≤ measure samples ∧ _
-  refine ⟨?_,?_⟩
-  · exact hl.trans (measure_mono (μ := measure) (by rw [← hRestore]; exact hLow))
-  · exact (measure_mono (μ := measure) (show samples ⊆
-      (Prod.map (fun z : ℝ × ℝ => (1-p.1*(z.2+z.1),1-p.1*(z.2-z.1))) id) ''
-        (unroll ⁻¹' S (ε/(1-δ))) by rw [← hRestore]; exact hHigh)).trans hh
-
 private theorem centered_model_contraction {A D G μ : ℝ} {x : ℝ × ℝ}
     (hA : 0 ≤ A) (hD : 0 ≤ D) (hG : 0 ≤ G) (hx : x.1 ≤ x.2)
     (hComp : μ*(x.1-x.2) = 0) {s ε : ℝ} (hs : 0 < s) (hsOne : s ≤ 1) :
-    let model (u : (ℝ × ℝ) × ℝ) :=
-      μ*(u.1.2-u.1.1)+A*(u.1.1-x.1)^2+D*(u.1.2-x.2)^2+G*u.2^2
-    let S (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) := {u | u.1.1 ≤ u.1.2 ∧ model u < τ}
+    let S := centeredSublevel A D G μ x
     ENNReal.ofReal (s^3) * volume (S ε) ≤ volume (S (s*ε)) := by
-  intro model S
+  intro S
   have hSubset : AffineMap.homothety (x,0) s '' S ε ⊆ S (s*ε) := by
     rintro _ ⟨⟨z,b⟩,⟨hz,hVal⟩,rfl⟩
     have hOrdered : s*(z.1-x.1)+x.1 ≤ s*(z.2-x.2)+x.2 := by
@@ -765,23 +668,17 @@ private theorem capSublevel_relative_volume_bounds {rho : ℝ}
     let D := radialCoefficient rho rho 1
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let G := jointSeparation rho (0,k,k)
-    let H (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) sample.1 sample.2
-    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    let H := contactHessian rho
+    let Q := contactInfimum rho
     ∃ R > 0, ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
       ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
         let x := scaledDepth p.1 y.1
         let μ := (movingGradient rho (p,x)).2
-        let model (z : ℝ × ℝ) (b : ℝ) :=
-          μ*(z.2-z.1)+A*(z.1-x.1)^2+D*(z.2-x.2)^2+G*b^2
-        let S (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) := {u | u.1.1 ≤ u.1.2 ∧ model u.1 u.2 < τ}
-        let samples (ε : ℝ) : Set ((ℝ × ℝ) × ℝ) :=
-          {u | u.1 ∈ depthTriangle 1 ∧ H p (u.1,angleDirection y.2 u.2) < Q p + ε*p.1^2}
-        let angles := Ioc (-(Real.pi/2)) (3*Real.pi/2)
-        let sampleMeasure := (volume : Measure (ℝ × ℝ)).prod ((volume : Measure ℝ).restrict angles)
+        let S := centeredSublevel A D G μ x
+        let samples (ε : ℝ) := contactSamples (H p) y.2 (Q p + ε*p.1^2)
         0 ≤ μ ∧ μ*(x.1-x.2) = 0 ∧ ∀ ε ∈ Ioo 0 β,
-          ENNReal.ofReal (4*p.1^3/(1+δ)^3) * volume (S ε) ≤ sampleMeasure (samples ε) ∧
-          sampleMeasure (samples ε) ≤ ENNReal.ofReal
+          ENNReal.ofReal (4*p.1^3/(1+δ)^3) * volume (S ε) ≤ physicalMeasure (samples ε) ∧
+          physicalMeasure (samples ε) ≤ ENNReal.ofReal
             (4*p.1^3 / Real.sqrt (1-(p.1*(R/2))^2) / (1-δ)^3) * volume (S ε) := by
   intro A D k G H Q
   obtain ⟨hρ,hBaseA,_,hD,hk,_⟩ := moving_stationary_branch hRoot (k := k) rfl
@@ -791,18 +688,51 @@ private theorem capSublevel_relative_volume_bounds {rho : ℝ}
     simpa [G, movingCap] using hg
   have hp : 0 < 1+δ := by linarith
   have hm : 0 < 1-δ := by linarith
-  obtain ⟨R,hR,β,hβ,hVolumes⟩ := capSublevel_volume_bounds hRoot δ hδ hδOne
+  obtain ⟨R,hR,β,hβ,hBracket⟩ := capSublevel_angle_sets hRoot δ hδ hδOne
+  have hδangle : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), p.1*(R/2) < 1 :=
+    (continuous_fst.mul continuous_const).continuousAt.eventually (Iio_mem_nhds (by simp))
   refine ⟨R,hR,β,hβ,?_⟩
-  filter_upwards [hVolumes] with p hpVol
+  filter_upwards [hBracket,hδangle] with p hAt hAngle
   intro ht
-  obtain ⟨y,hy,hyQ,hμ,hComp,hAt⟩ := hpVol ht
+  obtain ⟨y,hy,hyQ,hμ,hComp,hSets⟩ := hAt ht
   refine ⟨y,hy,hyQ,hμ,hComp,?_⟩
-  dsimp only
   intro ε hε
   let x := scaledDepth p.1 y.1
   let μ := (movingGradient rho (p,x)).2
-  let S (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) := {u | u.1.1 ≤ u.1.2 ∧
-    μ*(u.1.2-u.1.1)+A*(u.1.1-x.1)^2+D*(u.1.2-x.2)^2+G*u.2^2 < τ}
+  let S := centeredSublevel A D G μ x
+  let unroll (u : (ℝ × ℝ) × ℝ) := (u.1,Real.sin u.2/p.1)
+  let restore (u : (ℝ × ℝ) × ℝ) := (depths (p.1,u.1),u.2)
+  let samples := contactSamples (H p) y.2 (Q p + ε*p.1^2)
+  obtain ⟨hLow,hHigh,hSupport⟩ := hSets ε hε
+  have hSubset : S (ε/(1+δ)) ⊆ S (ε/(1-δ)) := by
+    intro u hu
+    exact ⟨hu.1,hu.2.trans_le (div_le_div_of_nonneg_left hε.1.le (by linarith) (by linarith))⟩
+  have hMeas (τ : ℝ) : MeasurableSet (S τ) := by
+    apply MeasurableSet.inter
+    · exact measurableSet_le
+        (f := fun u : (ℝ × ℝ) × ℝ => u.1.1)
+        (g := fun u : (ℝ × ℝ) × ℝ => u.1.2) (by fun_prop) (by fun_prop)
+    · exact measurableSet_lt (g := fun _ => τ) (by fun_prop) measurable_const
+  have hSymm (τ : ℝ) (z : ℝ × ℝ) (b : ℝ) : (z,-b) ∈ S τ ↔ (z,b) ∈ S τ := by
+    simp [S, centeredSublevel]
+  have hSupportHigh : ∀ u ∈ S (ε/(1-δ)), |p.1*u.2| ≤ p.1*(R/2) := by
+    intro u hu
+    rw [abs_mul, abs_of_pos ht]
+    exact mul_le_mul_of_nonneg_left (hSupport u hu).le ht.le
+  have hRestore : restore =
+      (Prod.map (fun z : ℝ × ℝ => (1-p.1*(z.2+z.1),1-p.1*(z.2-z.1))) (id : ℝ → ℝ)) := by
+    funext u
+    unfold restore depths
+    ext <;> dsimp <;> ring
+  have hl := (physical_chart_volume p.1 (p.1*(R/2)) ht hAngle (S (ε/(1+δ)))
+    (hMeas _) (fun u hu => hSupportHigh u (hSubset hu)) (hSymm _)).1
+  have hh := (physical_chart_volume p.1 (p.1*(R/2)) ht hAngle (S (ε/(1-δ)))
+    (hMeas _) hSupportHigh (hSymm _)).2
+  have hLower : ENNReal.ofReal (4*p.1^3) * volume (S (ε/(1+δ))) ≤ physicalMeasure samples :=
+    hl.trans (measure_mono (μ := physicalMeasure) (hRestore ▸ hLow))
+  have hUpper : physicalMeasure samples ≤
+      ENNReal.ofReal (4*p.1^3 / Real.sqrt (1-(p.1*(R/2))^2)) * volume (S (ε/(1-δ))) :=
+    (measure_mono (μ := physicalMeasure) (hRestore ▸ hHigh)).trans hh
   have hx : x.1 ≤ x.2 := scaledDepth_feasible ht hy.1
   have hLow' := centered_model_contraction hA.le hD.le hG.le hx hComp
     (s := (1+δ)⁻¹) (ε := ε) (inv_pos.mpr hp)
@@ -814,7 +744,6 @@ private theorem capSublevel_relative_volume_bounds {rho : ℝ}
   have hHigh : ENNReal.ofReal ((1-δ)^3) * volume (S (ε/(1-δ))) ≤ volume (S ε) := by
     rw [show (1-δ)*(ε/(1-δ)) = ε by field_simp [hm.ne']] at hHigh'
     exact hHigh'
-  obtain ⟨hl,hh⟩ := hAt ε hε
   let F := 4*p.1^3
   let Gt := F / Real.sqrt (1-(p.1*(R/2))^2)
   constructor
@@ -822,9 +751,9 @@ private theorem capSublevel_relative_volume_bounds {rho : ℝ}
       _ = ENNReal.ofReal F * (ENNReal.ofReal ((1+δ)⁻¹^3) * volume (S ε)) := by
         rw [← mul_assoc, ← ENNReal.ofReal_mul (by dsimp [F]; positivity), inv_pow, ← div_eq_mul_inv]
       _ ≤ ENNReal.ofReal F * volume (S (ε/(1+δ))) := by gcongr
-      _ ≤ _ := hl
+      _ ≤ _ := hLower
   · calc
-      _ ≤ ENNReal.ofReal Gt * volume (S (ε/(1-δ))) := hh
+      _ ≤ ENNReal.ofReal Gt * volume (S (ε/(1-δ))) := hUpper
       _ = ENNReal.ofReal (Gt/(1-δ)^3) *
           (ENNReal.ofReal ((1-δ)^3) * volume (S (ε/(1-δ)))) := by
         rw [← mul_assoc, ← ENNReal.ofReal_mul (by dsimp [Gt,F]; positivity),
@@ -867,23 +796,17 @@ private theorem capSublevel_arbitrary_relative_error {rho : ℝ}
     let D := radialCoefficient rho rho 1
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let G := jointSeparation rho (0,k,k)
-    let H (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) sample.1 sample.2
-    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    let H := contactHessian rho
+    let Q := contactInfimum rho
     ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
       ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
         let x := scaledDepth p.1 y.1
         let μ := (movingGradient rho (p,x)).2
-        let model (z : ℝ × ℝ) (b : ℝ) :=
-          μ*(z.2-z.1)+A*(z.1-x.1)^2+D*(z.2-x.2)^2+G*b^2
-        let S (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) := {u | u.1.1 ≤ u.1.2 ∧ model u.1 u.2 < τ}
-        let samples (ε : ℝ) : Set ((ℝ × ℝ) × ℝ) :=
-          {u | u.1 ∈ depthTriangle 1 ∧ H p (u.1,angleDirection y.2 u.2) < Q p + ε*p.1^2}
-        let angles := Ioc (-(Real.pi/2)) (3*Real.pi/2)
-        let sampleMeasure := (volume : Measure (ℝ × ℝ)).prod ((volume : Measure ℝ).restrict angles)
+        let S := centeredSublevel A D G μ x
+        let samples (ε : ℝ) := contactSamples (H p) y.2 (Q p + ε*p.1^2)
         0 ≤ μ ∧ μ*(x.1-x.2) = 0 ∧ ∀ ε ∈ Ioo 0 β,
-          ENNReal.ofReal (4*p.1^3*(1-η)) * volume (S ε) ≤ sampleMeasure (samples ε) ∧
-          sampleMeasure (samples ε) ≤ ENNReal.ofReal
+          ENNReal.ofReal (4*p.1^3*(1-η)) * volume (S ε) ≤ physicalMeasure (samples ε) ∧
+          physicalMeasure (samples ε) ≤ ENNReal.ofReal
             (4*p.1^3*(1+η)) * volume (S ε) := by
   intro A D k G H Q
   obtain ⟨δ,hδ,hδOne,hLd,hUd⟩ := volumeTolerance_parameter η hη
@@ -999,6 +922,7 @@ private theorem centered_model_slice_measure {A D G μ : ℝ} (hA : 0 < A) (hD :
   rw [hSet, hF3.measure_preimage hBox.nullMeasurableSet]
   exact model_slice_volume a (A+D) G μ s ε (add_pos hA hD) hG
 
+set_option maxHeartbeats 800000 in
 /-- A two-sided relative volume law at the attained moving-cap Hessian minimum. -/
 theorem moving_cap_sublevel_volume {rho : ℝ}
     (hRoot : anchorRadialNumerator rho = 0) (η : ℝ) (hη : 0 < η) :
@@ -1055,17 +979,19 @@ theorem moving_cap_sublevel_volume {rho : ℝ}
   rw [normalized_model_slice w a (A+D) G μ s ε hw (add_pos hA hD) hG hε.1 hScale] at hSlice
   obtain ⟨hLo,hHi⟩ := hBound ε hε
   dsimp only at hLo hHi
+  unfold centeredSublevel at hLo hHi
   rw [hSlice] at hLo hHi
   have ht3 : 0 ≤ 4*p.1^3 := by positivity
   dsimp only [w,s,μ,x] at hLo hHi
-  dsimp only
+  unfold physicalMeasure contactSamples contactInfimum contactHessian at hLo hHi
+  dsimp only [H,Q]
   constructor
   · simp only [ENNReal.ofReal_mul ht3] at hLo ⊢
     convert hLo using 1
-    ac_rfl
+    first | rfl | ac_rfl
   · simp only [ENNReal.ofReal_mul ht3] at hHi ⊢
     convert hHi using 1
-    ac_rfl
+    first | rfl | ac_rfl
 
 end
 

@@ -21,21 +21,21 @@ internal sealed class ContactSublevelVolumeDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                           "Fix a root ρ of the anchor radial numerator. Let A, D and G₀ denote the "
                         + "positive anchor, radial and directional coefficients of the contact model. "
-                        + "Use cap ρ/(1−tW) and weights (1,0,t⁵) at positive scale t near contact. "
-                        + "Use ordinary Lebesgue measure on the original ordered depths and arc length "
-                        + "of total mass 2π for unit directions.")),
+                        + "Use cap ρ/(1−tW) and weights (1,0,t⁵). The contact point for (t,W) "
+                        + "is (0,k), where k=(3B/(2A))^(1/5) and B is the leading gap coefficient. "
+                        + "Measure the original depths 0<u<v≤1 by Lebesgue measure and unit directions "
+                        + "by arc length of total mass 2π.")),
                     Paragraph(Text(
-                          "Let Q be the attained Hessian infimum. At an attaining sample write "
-                        + "(r⋆,q⋆) for the scaled depths, s=q⋆−r⋆ for the slack and μ for the "
+                          "For every relative tolerance η>0 there is β>0. For all (t,W) sufficiently "
+                        + "close to (0,k) with t>0, choose one sample attaining the Hessian infimum Q. "
+                        + "Write (r⋆,q⋆) for its scaled depths, s=q⋆−r⋆ for the slack and μ for the "
                         + "q component of the reduced profile gradient. Here μ≥0, s≥0 and μs=0. "
                         + "Set a=5AD/(5A+D), w=√(ε/a), λ=μw/ε and σ=s/w. "
                         + "The reference volume is 4t³εwπ/√((5A+D)G₀) times the integral of "
                         + "the positive part of 1−v²−λv over v>−σ.")),
                     Paragraph(Text(
-                          "For every relative tolerance η>0 there is β>0. For all (t,W) sufficiently "
-                        + "close to contact with t>0, the volume of the actual samples with "
-                        + "H<Q+εt² lies between (1−η)₊ and (1+η) times the reference volume for "
-                        + "every 0<ε<β.")),
+                          "For every 0<ε<β, the volume of the actual samples with H<Q+εt² lies "
+                        + "between (1−η)₊ and (1+η) times the reference volume.")),
                     Paragraph(Text(
                           "In scaled depths, center the normal displacement at the optimum and "
                         + "complete the square in the tangential displacement. This change of "
