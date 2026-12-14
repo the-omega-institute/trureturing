@@ -336,6 +336,79 @@ private theorem last_input_psd_nonzero {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1
   obtain ⟨hpsd, htr⟩ := laboratoryFold_psd_trace hc hc₁ gs
   exact ⟨act_psd hpsd g, act_ne_zero htr g⟩
 
+/-- The unnormalized Pell recurrence starts at the norm-ten seed numerator and
+conjugates by twice each native beat before pinching and squaring. -/
+def projectiveFold (c : ℝ) (gs : List (Fin 64)) : Mat :=
+  gs.foldl (fun X g =>
+    let A := (2 : ℝ) • beatMatrix g
+    let Y := lastPinch c (A * X * Aᵀ)
+    Y * Y) (vecMulVec seedVector seedVector)
+
+private theorem lastPinch_smul (c a : ℝ) (Y : Mat) :
+    lastPinch c (a • Y) = a • lastPinch c Y := by
+  simp only [lastPinch, pinch, Matrix.diag_smul, Matrix.diagonal_smul, smul_add, smul_smul]
+  rw [mul_comm c a, mul_comm (1 - c) a]
+
+private theorem projectiveFold_normalizes {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
+    (gs : List (Fin 64)) :
+    (projectiveFold c gs).trace ≠ 0 ∧
+      laboratoryFold c gs seed = (projectiveFold c gs).trace⁻¹ • projectiveFold c gs := by
+  induction gs using List.reverseRecOn with
+  | nil =>
+      have htrace : (vecMulVec seedVector seedVector).trace = 10 := by
+        norm_num [Matrix.trace, Matrix.diag, Fin.sum_univ_four, seedVector, Matrix.vecMulVec]
+      change (vecMulVec seedVector seedVector).trace ≠ 0 ∧
+        seed = (vecMulVec seedVector seedVector).trace⁻¹ • vecMulVec seedVector seedVector
+      rw [seed_eq, htrace]
+      norm_num
+  | append_singleton gs g ih =>
+      let X := projectiveFold c gs
+      let Y := lastPinch c (act g (laboratoryFold c gs seed))
+      let a := 4 * X.trace
+      have hX : X = X.trace • laboratoryFold c gs seed := by
+        rw [ih.2, smul_smul, mul_inv_cancel₀ ih.1, one_smul]
+      have hnext : projectiveFold c (gs ++ [g]) = (a * a) • (Y * Y) := by
+        have hconj : ((2 : ℝ) • beatMatrix g) * X * ((2 : ℝ) • beatMatrix g)ᵀ =
+            a • act g (laboratoryFold c gs seed) := by
+          calc
+            _ = (4 : ℝ) • act g X := by
+                simp only [act, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
+                  smul_smul]
+                norm_num
+            _ = _ := by
+              conv_lhs => rw [hX]
+              simp only [a, act, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+        simp only [projectiveFold, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        let A := (2 : ℝ) • beatMatrix g
+        change lastPinch c (A * X * Aᵀ) * lastPinch c (A * X * Aᵀ) = _
+        rw [hconj, lastPinch_smul]
+        simp only [Y, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+      have ha : a ≠ 0 := mul_ne_zero (by norm_num) ih.1
+      have hY : (Y * Y).trace ≠ 0 := by
+        intro hz
+        have htrace := (laboratoryFold_psd_trace hc hc₁ (gs ++ [g])).2
+        rw [laboratoryFold_snoc] at htrace
+        change (normalizedSquare Y).trace = 1 at htrace
+        simp [normalizedSquare, hz] at htrace
+      rw [laboratoryFold_snoc, hnext, Matrix.trace_smul]
+      change (a * a) * (Y * Y).trace ≠ 0 ∧
+        normalizedSquare Y = (((a * a) * (Y * Y).trace)⁻¹) • ((a * a) • (Y * Y))
+      refine ⟨mul_ne_zero (mul_ne_zero ha ha) hY, ?_⟩
+      rw [normalizedSquare, smul_smul, _root_.mul_inv_rev, mul_assoc,
+        inv_mul_cancel₀ (mul_ne_zero ha ha), mul_one]
+
+/-- Clearing the nonzero trace in the native squared-score equality gives the
+threshold equation for the unnormalized Pell recurrence. -/
+theorem score_sq_eq_threshold_iff {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
+    (gs : List (Fin 64)) :
+    score c gs ^ 2 = 196 / 25 ↔
+      25 * ((projectiveFold c gs * laboratoryBell).trace) ^ 2 -
+        196 * (projectiveFold c gs).trace ^ 2 = 0 := by
+  obtain ⟨htrace, hfold⟩ := projectiveFold_normalizes hc hc₁ gs
+  rw [score, hfold, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, ← div_eq_inv_mul,
+    div_pow, div_eq_iff (pow_ne_zero _ htrace)]
+  constructor <;> intro h <;> linarith
+
 /-- The lower bound on kernel mass after the last beat. -/
 def kernelFloor (c : ℝ) : ℝ := (1 - c) ^ 2 / (2 * (1 + 3 * c ^ 2))
 
