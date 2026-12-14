@@ -71,12 +71,15 @@ namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus
 
 open SimpleGraph YoshidaTargetRamsey
 
+-- Orders are listed in census order, grouped by the number of target vertices.
 private def orders : List Nat := [
   7, 8, 8, 8, 8, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11,
   9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 11,
   9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11,
   11, 11, 11, 12, 12, 12, 13,
-  13, 13, 14, 15, 17
+  13, 13, 14,
+  15,
+  17
 ]
 
 /-- The census labels paired with their common least positive forcing orders. -/
@@ -94,246 +97,230 @@ private theorem exact_of_iso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph 
     Set.ext fun m => and_congr_right fun _ => (forces_congr e m).2
   exact ⟨ordinary ▸ h.1, target ▸ h.2⟩
 
-open YoshidaSeven.ChainWitness in
-local instance {n : Nat} (E : Edges n) (hne : ∀ i, (E i).1 ≠ (E i).2) :
-    DecidableRel (graph E hne).Adj :=
-  fun _ _ => inferInstanceAs (Decidable (∃ i ∈ Finset.univ, edge E i = _))
-
-local instance (label : String) : DecidableRel (graph6Graph label).Adj :=
-  fun _ _ => inferInstanceAs (Decidable (_ = true))
-
-local instance (n : Nat) : DecidableRel (matchingGraph n).Adj :=
-  fun _ _ => inferInstanceAs (Decidable (_ = _ ∧ _ ≠ _))
-
-local instance {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W)
-    [DecidableRel G.Adj] [DecidableRel H.Adj] : DecidableRel (G ⊕g H).Adj
-  | .inl a, .inl b => inferInstanceAs (Decidable (G.Adj a b))
-  | .inr a, .inr b => inferInstanceAs (Decidable (H.Adj a b))
-  | .inl _, .inr _ => isFalse id
-  | .inr _, .inl _ => isFalse id
-
+/- Relabel the two path unions and the matching on their native vertex types. -/
+set_option maxRecDepth 4096 in
 private noncomputable def pathFourIso : pathFourThreeEdges ≃g graph6Graph "I`?G??A?W" := by
   let p : Fin 4 ⊕ (Fin 3 × Bool) → Fin 10 :=
     Sum.elim ![6, 8, 9, 7] fun (i, b) => Fin.ofNat _ (2 * i.val + b.toNat)
-  refine ⟨Equiv.ofBijective p (by decide +zeta), ?_⟩
-  change ∀ {a b}, (graph6Graph "I`?G??A?W").Adj (p a) (p b) ↔
-    (pathGraph 4 ⊕g matchingGraph 3).Adj a b
-  intro a b
-  decide +revert +zeta
+  have injective : Function.Injective p := by
+    change ∀ a b, p a = p b → a = b
+    dsimp only [p]
+    decide
+  have bijective := (Fintype.bijective_iff_injective_and_card p).mpr ⟨injective, by decide⟩
+  refine ⟨Equiv.ofBijective p bijective, ?_⟩
+  have adjacency : ∀ a b, (graph6Graph "I`?G??A?W").Adj (p a) (p b) ↔
+      (pathGraph 4 ⊕g matchingGraph 3).Adj a b := by
+    intro a b
+    cases a <;> cases b
+    · change (_ = true) ↔ (pathGraph 4).Adj _ _
+      dsimp only [p]
+      decide +revert
+    · change (_ = true) ↔ false = true
+      dsimp only [p]
+      decide +revert
+    · change (_ = true) ↔ false = true
+      dsimp only [p]
+      decide +revert
+    · rename_i a b
+      change (_ = true) ↔ a.1 = b.1 ∧ a.2 ≠ b.2
+      dsimp only [p]
+      decide +revert
+  exact fun {a b} => adjacency a b
 
+set_option maxRecDepth 4096 in
 private noncomputable def pathThreeIso : pathThreeFourEdges ≃g graph6Graph "J@?G?C??M??" := by
   let p : Fin 3 ⊕ (Fin 4 × Bool) → Fin 11 :=
     Sum.elim ![0, 10, 1] fun (i, b) => Fin.ofNat _ (2 + 2 * i.val + b.toNat)
-  refine ⟨Equiv.ofBijective p (by decide +zeta), ?_⟩
-  change ∀ {a b}, (graph6Graph "J@?G?C??M??").Adj (p a) (p b) ↔
-    (pathGraph 3 ⊕g matchingGraph 4).Adj a b
-  intro a b
-  decide +revert +zeta
+  have injective : Function.Injective p := by
+    change ∀ a b, p a = p b → a = b
+    dsimp only [p]
+    decide
+  have bijective := (Fintype.bijective_iff_injective_and_card p).mpr ⟨injective, by decide⟩
+  refine ⟨Equiv.ofBijective p bijective, ?_⟩
+  have adjacency : ∀ a b, (graph6Graph "J@?G?C??M??").Adj (p a) (p b) ↔
+      (pathGraph 3 ⊕g matchingGraph 4).Adj a b := by
+    intro a b
+    cases a <;> cases b
+    · change (_ = true) ↔ (pathGraph 3).Adj _ _
+      dsimp only [p]
+      decide +revert
+    · change (_ = true) ↔ false = true
+      dsimp only [p]
+      decide +revert
+    · change (_ = true) ↔ false = true
+      dsimp only [p]
+      decide +revert
+    · rename_i a b
+      change (_ = true) ↔ a.1 = b.1 ∧ a.2 ≠ b.2
+      dsimp only [p]
+      decide +revert
+  exact fun {a b} => adjacency a b
 
+set_option maxRecDepth 4096 in
 private noncomputable def matchingIso : matchingGraph 6 ≃g graph6Graph "K`?G?C??G??@" := by
   let p : Fin 6 × Bool → Fin 12 := fun (i, b) => Fin.ofNat _ (2 * i.val + b.toNat)
-  refine ⟨Equiv.ofBijective p (by decide +zeta), ?_⟩
-  change ∀ {a b}, (graph6Graph "K`?G?C??G??@").Adj (p a) (p b) ↔
-    (matchingGraph 6).Adj a b
-  intro a b
-  decide +revert +zeta
+  have injective : Function.Injective p := by
+    change ∀ a b, p a = p b → a = b
+    dsimp only [p]
+    decide
+  have bijective := (Fintype.bijective_iff_injective_and_card p).mpr ⟨injective, by decide⟩
+  refine ⟨Equiv.ofBijective p bijective, ?_⟩
+  have adjacency : ∀ a b, (graph6Graph "K`?G?C??G??@").Adj (p a) (p b) ↔
+      (matchingGraph 6).Adj a b := by
+    change ∀ a b : Fin 6 × Bool, (_ = true) ↔ a.1 = b.1 ∧ a.2 ≠ b.2
+    dsimp only [p]
+    decide
+  exact fun {a b} => adjacency a b
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
+-- Elaborate all 62 case proofs in census order in a single declaration.
+/-- Pair the census labels with actual least-order proofs in the same order. -/
 private theorem rowProofs :
     List.Forall₂ (fun label n => Exact (graph6Graph label) n) targetLabels orders := by
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E?No") 7 from
-      exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels (p := id) (by decide))
-        YoshidaSeven.eno_exact)
+  · refine exact_of_iso (G := YoshidaSeven.eno) ?_ YoshidaSeven.eno_exact
+    refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
+    intro a b
+    change (_ = true) ↔ (_ = true)
+    decide +revert
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E?lo") 8 from
-      exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels (p := id) (by decide))
-        YoshidaEight.elo_exact)
+  · refine exact_of_iso (G := YoshidaEight.zCensus) ?_ YoshidaEight.elo_exact
+    refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
+    intro a b
+    change (_ = true) ↔ (_ = true)
+    decide +revert
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E@hW") 8 from
-      exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels (p := id) (by decide))
-        YoshidaEight.ehw_exact)
+  · refine exact_of_iso (G := YoshidaEight.rCensus) ?_ YoshidaEight.ehw_exact
+    refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
+    intro a b
+    change (_ = true) ↔ (_ = true)
+    decide +revert
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "ECXo") 8 from
-      exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels (p := id) (by decide))
-        YoshidaEight.ecxo_exact)
+  · refine exact_of_iso (G := YoshidaEight.cCensus) ?_ YoshidaEight.ecxo_exact
+    refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
+    intro a b
+    change (_ = true) ↔ (_ = true)
+    decide +revert
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "EoSo") 8 from
-      exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels
-          (p := ![0, 1, 4, 3, 5, 2]) (by decide)) YoshidaSixCycle.sixCycle_exact)
+  · exact exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels
+          (p := (![0, 1, 4, 3, 5, 2] : Fin 6 → Fin 6)) (by decide)) YoshidaSixCycle.sixCycle_exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E_Kw") 10 from
-      YoshidaTen.Census.SixVertices.Target06.exact)
+  · exact YoshidaTen.Census.SixVertices.Target06.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "EwCW") 10 from
-      YoshidaTen.Census.SixVertices.Target07.exact)
+  · exact YoshidaTen.Census.SixVertices.Target07.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E?Fw") 11 from
-      YoshidaEleven.Census.SixVertices.Target08.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target08.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E?NW") 11 from
-      YoshidaEleven.Census.SixVertices.Target09.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target09.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E@ow") 11 from
-      YoshidaEleven.Census.SixVertices.Target10.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target10.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "E@po") 11 from
-      YoshidaEleven.Census.SixVertices.Target11.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target11.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "EAN_") 11 from
-      YoshidaEleven.Census.SixVertices.Target12.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target12.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "ECSw") 11 from
-      YoshidaEleven.Census.SixVertices.Target13.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target13.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "EGEw") 11 from
-      YoshidaEleven.Census.SixVertices.Target14.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target14.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "EGcw") 11 from
-      YoshidaEleven.Census.SixVertices.Target15.exact)
+  · exact YoshidaEleven.Census.SixVertices.Target15.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F??^G") 9 from
-      exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels
-          (p := ![3, 4, 0, 1, 2, 5, 6]) (by decide)) YoshidaNine.fbw_exact)
+  · refine exact_of_iso ?_ YoshidaNine.fbw_exact
+    refine YoshidaNine.Replay.censusIso YoshidaNine.target_ne
+      (![3, 4, 0, 1, 2, 5, 6] : Fin 7 → Fin 7) ?_ rfl ?_
+    · change ∀ a b : Fin 7, _ = _ → a = b
+      decide
+    · intro a b
+      change (_ = true) ↔ (_ = true)
+      decide +revert
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F??^O") 9 from
-      YoshidaNine.Census.Target17.exact)
+  · exact YoshidaNine.Census.Target17.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F?AZO") 9 from
-      YoshidaNine.Census.Target18.exact)
+  · exact YoshidaNine.Census.Target18.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F?C^?") 9 from
-      YoshidaNine.Census.Target19.exact)
+  · exact YoshidaNine.Census.Target19.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F?Dco") 9 from
-      YoshidaNine.Census.Target20.exact)
+  · exact YoshidaNine.Census.Target20.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F?GUW") 9 from
-      YoshidaNine.Census.Target21.exact)
+  · exact YoshidaNine.Census.Target21.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F?G]_") 9 from
-      YoshidaNine.Census.Target22.exact)
+  · exact YoshidaNine.Census.Target22.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F?HSo") 9 from
-      YoshidaNine.Census.Target23.exact)
+  · exact YoshidaNine.Census.Target23.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F?_ZG") 9 from
-      YoshidaNine.Census.Target24.exact)
+  · exact YoshidaNine.Census.Target24.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F@?MW") 9 from
-      YoshidaNine.Census.Target25.exact)
+  · exact YoshidaNine.Census.Target25.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F@G]?") 9 from
-      YoshidaNine.Census.Target26.exact)
+  · exact YoshidaNine.Census.Target26.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F@IQO") 9 from
-      YoshidaNine.Census.Target27.exact)
+  · exact YoshidaNine.Census.Target27.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "FCO_w") 9 from
-      YoshidaNine.Census.Target28.exact)
+  · exact YoshidaNine.Census.Target28.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "FG?[o") 9 from
-      YoshidaNine.Census.Target29.exact)
+  · exact YoshidaNine.Census.Target29.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F_?gw") 9 from
-      YoshidaNine.Census.Target30.exact)
+  · exact YoshidaNine.Census.Target30.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F??Ng") 10 from
-      YoshidaTen.Census.SevenVertices.Target31.exact)
+  · exact YoshidaTen.Census.SevenVertices.Target31.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F@MAG") 10 from
-      YoshidaTen.Census.SevenVertices.Target32.exact)
+  · exact YoshidaTen.Census.SevenVertices.Target32.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F`?Gw") 10 from
-      YoshidaTen.Census.SevenVertices.Target33.exact)
+  · exact YoshidaTen.Census.SevenVertices.Target33.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F`GOW") 10 from
-      YoshidaTen.Census.SevenVertices.Target34.exact)
+  · exact YoshidaTen.Census.SevenVertices.Target34.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "F??Fw") 11 from
-      YoshidaEleven.Census.SevenVertices.Target35.exact)
+  · exact YoshidaEleven.Census.SevenVertices.Target35.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G???^_") 9 from
-      YoshidaNine.Census.Target36.exact)
+  · exact YoshidaNine.Census.Target36.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G??CZ_") 9 from
-      YoshidaNine.Census.Target37.exact)
+  · exact YoshidaNine.Census.Target37.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G??GfC") 10 from
-      YoshidaTen.Census.EightVertices.Target38.exact)
+  · exact YoshidaTen.Census.EightVertices.Target38.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G??HeG") 10 from
-      YoshidaTen.Census.EightVertices.Target39.exact)
+  · exact YoshidaTen.Census.EightVertices.Target39.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G??O^?") 10 from
-      YoshidaTen.Census.EightVertices.Target40.exact)
+  · exact YoshidaTen.Census.EightVertices.Target40.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G?C@MG") 10 from
-      YoshidaTen.Census.EightVertices.Target41.exact)
+  · exact YoshidaTen.Census.EightVertices.Target41.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G?o__K") 10 from
-      YoshidaTen.Census.EightVertices.Target42.exact)
+  · exact YoshidaTen.Census.EightVertices.Target42.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G_?@Gs") 10 from
-      YoshidaTen.Census.EightVertices.Target43.exact)
+  · exact YoshidaTen.Census.EightVertices.Target43.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G???No") 11 from
-      YoshidaEleven.Census.EightVertices.Target44.exact)
+  · exact YoshidaEleven.Census.EightVertices.Target44.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G?`H?c") 11 from
-      YoshidaEleven.Census.EightVertices.Target45.exact)
+  · exact YoshidaEleven.Census.EightVertices.Target45.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "GG?OSK") 11 from
-      YoshidaEleven.Census.EightVertices.Target46.exact)
+  · exact YoshidaEleven.Census.EightVertices.Target46.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "GGC?KK") 11 from
-      YoshidaEleven.Census.EightVertices.Target47.exact)
+  · exact YoshidaEleven.Census.EightVertices.Target47.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G_GOOK") 11 from
-      YoshidaEleven.Census.EightVertices.Target48.exact)
+  · exact YoshidaEleven.Census.EightVertices.Target48.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G_K?GK") 11 from
-      YoshidaEleven.Census.EightVertices.Target49.exact)
+  · exact YoshidaEleven.Census.EightVertices.Target49.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "G`?GOK") 11 from
-      YoshidaEleven.Census.EightVertices.Target50.exact)
+  · exact YoshidaEleven.Census.EightVertices.Target50.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "H???Gr_") 11 from
-      YoshidaEleven.Census.NineVertices.Target51.exact)
+  · exact YoshidaEleven.Census.NineVertices.Target51.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "H??E@GW") 11 from
-      YoshidaEleven.Census.NineVertices.Target52.exact)
+  · exact YoshidaEleven.Census.NineVertices.Target52.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "H??G?Fo") 11 from
-      YoshidaEleven.Census.NineVertices.Target53.exact)
+  · exact YoshidaEleven.Census.NineVertices.Target53.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "H?C?HB@") 12 from
-      YoshidaTwelve.Census.NineVertices.Target54.exact)
+  · exact YoshidaTwelve.Census.NineVertices.Target54.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "H_?@_OD") 12 from
-      YoshidaTwelve.Census.NineVertices.Target55.exact)
+  · exact YoshidaTwelve.Census.NineVertices.Target55.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "H`??OGB") 12 from
-      YoshidaTwelve.Census.NineVertices.Target56.exact)
+  · exact YoshidaTwelve.Census.NineVertices.Target56.exact
   refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "H`?G?CB") 13 from
-      YoshidaThirteen.TriangleThreeEdges.census_exact)
-  refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "I?C?G?@w?") 13 from
-      YoshidaThirteen.star_census_exact)
-  refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "I`????H@_") 13 from
-      YoshidaThirteen.paths_census_exact)
-  refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "I`?G??A?W") 14 from
-      exact_of_iso pathFourIso pathFourThreeEdges_exact)
-  refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "J@?G?C??M??") 15 from
-      exact_of_iso pathThreeIso pathThreeFourEdges_exact)
-  refine .cons ?_ ?_
-  · exact (show Exact (graph6Graph "K`?G?C??G??@") 17 from
-      exact_of_iso matchingIso sixMatching_exact)
+  · exact YoshidaThirteen.TriangleThreeEdges.census_exact
+  refine .cons YoshidaThirteen.star_census_exact ?_
+  refine .cons YoshidaThirteen.paths_census_exact ?_
+  refine .cons (exact_of_iso pathFourIso pathFourThreeEdges_exact) ?_
+  refine .cons (exact_of_iso pathThreeIso pathThreeFourEdges_exact) ?_
+  refine .cons (exact_of_iso matchingIso sixMatching_exact) ?_
   exact .nil
 
 private theorem table_labels : thresholdTable.map Prod.fst = targetLabels :=
