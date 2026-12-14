@@ -20,7 +20,8 @@ open SphericalHeightRetraction SphericalHeightBasin
 
 -- Use the original geometric lemmas without changing their frozen owner.
 open private radius_eq_zero_iff radius_lt_pi_iff radius_step radialStep_inner
-  reversalRadius_bounds turning_at_reversal outerStep_eq_radial from D5.S3.Geometry.Riemannian.SphericalHeightBasin
+  reversalRadius_bounds turning_at_reversal outerStep_eq_radial
+  from D5.S3.Geometry.Riemannian.SphericalHeightBasin
 
 noncomputable section
 
@@ -64,7 +65,8 @@ private theorem time_tendsto (N : ℝ) : Tendsto (time N) atTop atTop :=
 private theorem stepSize_tendsto (c N : ℝ) : Tendsto (stepSize c N) atTop (𝓝 2) := by
   have h := (tendsto_inv_atTop_zero.comp (time_tendsto N)).const_mul c
   unfold stepSize
-  simpa only [stepSize, div_eq_mul_inv, mul_zero, sub_zero, Function.comp_def] using tendsto_const_nhds.sub h
+  simpa only [div_eq_mul_inv, mul_zero, sub_zero, Function.comp_def] using
+    tendsto_const_nhds.sub h
 
 private theorem unit_orbit {p x : E} (hx : ‖x‖ = 1) (c N : ℝ) (n : ℕ) :
     ‖orbit p x c N n‖ = 1 := by

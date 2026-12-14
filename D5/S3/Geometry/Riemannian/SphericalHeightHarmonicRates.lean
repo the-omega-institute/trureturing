@@ -195,9 +195,9 @@ private theorem reciprocal_error_increment {p x : E} {c N : ℝ} (hp : ‖p‖ =
   have hd2 : D n ^ 2 = 1 + η n ^ 2 * (h n * (2 - h n)) := by
     have hb := abs_le.mp (show |⟪p, orbit p x c N n⟫_ℝ| ≤ 1 by
       simpa [hp, unit_orbit hx c N n] using abs_real_inner_le_norm p (orbit p x c N n))
-    exact sq_sqrt (by have : 0 ≤ h n * (2 - h n) := mul_nonneg
-                        (by dsimp [h, height]; linarith [hb.1]) (by dsimp [h, height]; linarith [hb.2])
-                      positivity)
+    have hw : 0 ≤ h n * (2 - h n) :=
+      mul_nonneg (by dsimp [h, height]; linarith [hb.1]) (by dsimp [h, height]; linarith [hb.2])
+    exact sq_sqrt (by positivity)
   have hA : A n = η n - 1 := rfl
   have hB' : B n = 1 - h n + η n * (h n * (2 - h n)) := rfl
   have hdiff : D n ^ 2 - B n ^ 2 = h n * V n := by
@@ -228,7 +228,8 @@ private theorem reciprocal_error_increment {p x : E} {c N : ℝ} (hp : ‖p‖ =
   have hpos : h n ≠ 0 := by
     have hp' : ‖orbit p x c N n + p‖ ≠ 0 :=
       norm_ne_zero_iff.mpr fun hz => hnever n (eq_neg_of_add_eq_zero_left hz)
-    have heq : ‖orbit p x c N n + p‖ ^ 2 = 2 * h n := norm_sq_eq_twice_height hp (unit_orbit hx c N n)
+    have heq : ‖orbit p x c N n + p‖ ^ 2 = 2 * h n :=
+      norm_sq_eq_twice_height hp (unit_orbit hx c N n)
     exact fun hz => (pow_ne_zero 2 hp') (by simp [heq, hz])
   have hAp : A n ≠ 0 := (a_pos hc hN n).ne'
   have hUp : U n ≠ 0 := (mul_pos (by linarith : 0 < D n) (by linarith : 0 < D n + B n)).ne'
@@ -362,7 +363,6 @@ private theorem normalized_reciprocal {c N : ℝ} (hc : 0 ≤ c) (hN : c < N)
     unfold v z β P
     rw [product]
     field_simp [ha, hp]
-    <;> ring
   have hP' : Tendsto (fun n => P (n + 1) / time N n ^ s) atTop (𝓝 K) := by
     have h := (hP.comp (tendsto_add_atTop_nat 1)).mul (time_pow_ratio (s := s) hN0)
     rw [mul_one] at h
@@ -479,7 +479,8 @@ theorem south_convergence_rates {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : �
   · obtain ⟨C, hC, hlim⟩ := hh h
     refine ⟨√C, sqrt_pos.mpr hC, (hlim.sqrt).congr fun n => ?_⟩
     rw [show 2 * c = c + c by ring, rpow_add (time_pos hc hN n), show y n = (e n ^ 2)⁻¹ from rfl,
-      div_inv_eq_mul, ← pow_two, ← mul_pow, sqrt_sq (mul_nonneg (rpow_nonneg (time_pos hc hN n).le _) (he n).le)]
+      div_inv_eq_mul, ← pow_two, ← mul_pow,
+      sqrt_sq (mul_nonneg (rpow_nonneg (time_pos hc hN n).le _) (he n).le)]
 
 private theorem error_le_radius {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
     ‖x + p‖ ≤ radius p x := by
@@ -524,7 +525,7 @@ theorem exists_small_coefficient {p u : E} {c N : ℝ} (hp : ‖p‖ = 1)
   have hn : x ≠ p := by
     intro he
     rw [he] at hrad
-    have hh : radius p p = π := by simp [radius, real_inner_self_eq_norm_sq, hp]
+    have hh : radius p p = π := by simp [radius, hp]
     exact hrπ.ne (hrad.symm.trans hh)
   have hi := inner_orbit hp hx hc0 hN (m := 0) (hrad ▸ (show r ∈ Ioo 0 b from ⟨hr0, hrb⟩))
   simp only [Nat.zero_add] at hi
@@ -533,7 +534,7 @@ theorem exists_small_coefficient {p u : E} {c N : ℝ} (hp : ‖p‖ = 1)
     apply norm_pos_iff.mpr
     intro hz
     have hs := eq_neg_of_add_eq_zero_left hz
-    have he : ρ n = 0 := by simp [ρ, hs, radius, real_inner_self_eq_norm_sq, hp]
+    have he : ρ n = 0 := by simp [ρ, hs, radius, hp]
     exact (hi n).1.ne' he
   obtain ⟨C, hC, hC_lim⟩ := ((south_convergence_rates hp hx hn hc0 hN) hpos).2.2 hc
   have hp_sqrt (n : ℕ) : √(product c N (n + 1)) = √(product c N n) / a c N n := by
@@ -564,8 +565,10 @@ theorem exists_small_coefficient {p u : E} {c N : ℝ} (hp : ‖p‖ = 1)
     filter_upwards with n
     change √(product c N n) / time N n ^ c * (time N n ^ c * ‖orbit p x c N n + p‖) ≤ r
     rw [← mul_assoc, div_mul_cancel₀ _ (rpow_pos_of_pos (time_pos hc0 hN n) c).ne']
-    exact (mul_le_mul_of_nonneg_left (error_le_radius hp (unit_orbit hx c N n)) (sqrt_nonneg _)).trans (hbound n)
-  exact ⟨x, hx, hn, hpos, C, hC, (lt_of_mul_lt_mul_left (hfinal.trans_lt (by rwa [mul_comm])) hK'.le), hC_lim⟩
+    have he := error_le_radius hp (unit_orbit (p := p) hx c N n)
+    exact (mul_le_mul_of_nonneg_left he (sqrt_nonneg _)).trans (hbound n)
+  have hlt : C < ε := lt_of_mul_lt_mul_left (hfinal.trans_lt (by rwa [mul_comm])) hK'.le
+  exact ⟨x, hx, hn, hpos, C, hC, hlt, hC_lim⟩
 
 end
 
