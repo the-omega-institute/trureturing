@@ -44,7 +44,7 @@ internal sealed class PositiveLogMellinDocument : IScribeDocumentDefinition
         Formula profile = Seq(Open, u, Sp, Mapsto, Sp,
             new Formula.Apply(Log, [Seq(D(1), Sp, Plus, Sp, new Formula.Fraction(a, u))]), Close);
         Formula transform = new Formula.Fraction(
-            Seq(Pi, new Formula.Power(a, s)), Seq(s, new Formula.Apply(Sin, [Seq(Pi, s)])));
+            Seq(Pi, Sp, new Formula.Power(a, s)), Seq(s, new Formula.Apply(Sin, [Seq(Pi, Sp, s)])));
         Formula hasMellin = new Formula.Apply(Seq(Operatorname, Grp(F.Id("HasMellin"))),
             [profile, s, transform]);
         return Disp(new Formula.Aligned([
