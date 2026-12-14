@@ -351,8 +351,6 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open WeightedCappedLimit QuarticDepthInfima
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactSublevelVolume
 open MovingCapWeakGap.ContactSignedDensity
-open private restoredDepth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSignedDensity
 
 private theorem prescribed_gate_positive_volume {rho t W L b₀ : ℝ} {d x : ℝ × ℝ}
     (ht : 0 < t) (hCap : capAt rho (t,W) ∈ Icc 0 1)

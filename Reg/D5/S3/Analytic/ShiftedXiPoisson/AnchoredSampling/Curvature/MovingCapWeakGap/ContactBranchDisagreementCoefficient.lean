@@ -47,7 +47,7 @@ private noncomputable def arena : Arena where
     ∃ β > 0, ∀ ε ∈ Ioo 0 β,
       let density (z : ℝ × ℝ) := if 0 < z.1 ∧ z.1 ≤ z.2 ∧ A z < ε then 4*|C z| /G else 0
       let coefficient := ∫ z, density z
-      0 < coefficient ∧
+      0 < coefficient ∧ Integrable density ∧
         (∀ᶠ t in F, ∃ y ∈ cappedUnitDirections, H t y = Q t) ∧
         ∀ y : ℝ → (ℝ × ℝ) × (ℝ × ℝ), (∀ᶠ t in F, y t ∈ cappedUnitDirections ∧ H t (y t) = Q t) →
           let event (t : ℝ) :=
@@ -56,6 +56,8 @@ private noncomputable def arena : Arena where
             let plus := branchGate t (fun b => Real.arcsin (t*b)) gate
             let minus := branchGate t (fun b => Real.pi-Real.arcsin (t*b)) gate
             (plus \ minus) ∪ (minus \ plus)
+          (∀ᶠ t in F, Integrable
+            (fun z => ((volume : Measure ℝ) (Prod.mk z ⁻¹' event t)).toReal/t)) ∧
           Tendsto (fun t => ((volume : Measure ((ℝ × ℝ) × ℝ)) (event t)).toReal/t)
             F (𝓝 coefficient) ∧
           Tendsto (fun t => ∫ z, |((volume : Measure ℝ) (Prod.mk z ⁻¹' event t)).toReal/t - density z|)
@@ -71,14 +73,14 @@ private theorem constant_rejected : ¬ arena.Law constantReadout := by
   let Q (t : ℝ) := contactInfimum rho (t,k)
   let F := 𝓝[>] (0:ℝ)
   obtain ⟨β,hβ,hSmall⟩ := law (rho := rho) hRoot
-  obtain ⟨hPositive,hExists,hLimit⟩ := hSmall (β/2) ⟨half_pos hβ,half_lt_self hβ⟩
+  obtain ⟨hPositive,_,hExists,hLimit⟩ := hSmall (β/2) ⟨half_pos hβ,half_lt_self hβ⟩
   let y (t : ℝ) := if h : ∃ y ∈ cappedUnitDirections, H t y = Q t then h.choose
     else ((0,0),(0,0))
   have hy : ∀ᶠ t in F, y t ∈ cappedUnitDirections ∧ H t (y t) = Q t := by
     filter_upwards [hExists] with t ht
     change ∃ y ∈ cappedUnitDirections, H t y = Q t at ht
     simpa only [y,dite_eq_left ht] using ht.choose_spec
-  have h := (hLimit y hy).1
+  have h := (hLimit y hy).2.1
   dsimp only [constantReadout,realize] at h
   simp only [branchGate, Set.mem_ofPred_eq, Set.sdiff_self, union_empty, measure_empty, ENNReal.toReal_zero, zero_div] at h
   exact hPositive.ne' (tendsto_nhds_unique h tendsto_const_nhds)

@@ -33,10 +33,10 @@ internal sealed class ContactBranchDisagreementCoefficientDocument : IScribeDocu
                     Paragraph(Text(
                           "Let f(r,q) equal 4|C(r,q)|/G on 0<r≤q and F(r,q)<ε, and equal zero elsewhere. "
                         + "The Lebesgue volume of Eₜ divided by t tends to the strictly positive integral ∫ f(r,q) dr dq. "
-                        + "Let fₜ(r,q) be the Lebesgue measure of {b : (r,q,b) ∈ Eₜ} divided by t. Then "
+                        + "Let fₜ(r,q) be the Lebesgue measure of {b : (r,q,b) ∈ Eₜ} divided by t. The density f is integrable, and fₜ is integrable for all sufficiently small t>0. Then "
                         + "∫ |fₜ(r,q)−f(r,q)| dr dq tends to zero. Both limits hold for every attaining choice.")),
                     Paragraph(Text(
-                          "At feasible depths with ε−F>0, squaring the reflected threshold equality gives a quadratic "
+                          "Fix a feasible depth with ε−F>0. For all sufficiently small positive t, squaring the reflected threshold gives a quadratic "
                         + "in b². The difference of the positive square roots of its endpoints gives half the slice length. "
                         + "For negative limiting margin the slice is eventually empty. The level F=ε has at most two "
                         + "q-values over each r and therefore zero depth measure. Localization and the linear slice bound "
