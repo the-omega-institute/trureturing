@@ -352,13 +352,17 @@ private theorem tendsto_scaled_volume_of_slices
       (volume : Measure ℝ) (Prod.mk z ⁻¹' E t) ≤
         V.indicator (fun _ => ENNReal.ofReal (C*t)) z)
     {limit : ℝ × ℝ → ℝ}
+    (hMeasLimit : Measurable limit)
     (hLimit : ∀ᵐ z : ℝ × ℝ ∂volume,
       Tendsto (fun t => ((volume : Measure ℝ) (Prod.mk z ⁻¹' E t)).toReal/t)
         (𝓝[>] (0 : ℝ)) (𝓝 (limit z))) :
     Tendsto (fun t => ((volume : Measure ((ℝ × ℝ) × ℝ)) (E t)).toReal/t)
-      (𝓝[>] (0 : ℝ)) (𝓝 (∫ z, limit z)) := by
+      (𝓝[>] (0 : ℝ)) (𝓝 (∫ z, limit z)) ∧
+    Tendsto (fun t => ∫ z, |((volume : Measure ℝ) (Prod.mk z ⁻¹' E t)).toReal/t - limit z|)
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
   let S (t : ℝ) (z : ℝ × ℝ) := (volume : Measure ℝ) (Prod.mk z ⁻¹' E t)
   let F (t : ℝ) (z : ℝ × ℝ) := (S t z).toReal/t
+  let majorant := V.indicator (fun _ => C)
   have hPos : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < t := self_mem_nhdsWithin
   have hM (t : ℝ) (ht : MeasurableSet (E t)) : Measurable (S t) :=
     measurable_measure_prodMk_left ht
@@ -377,22 +381,39 @@ private theorem tendsto_scaled_volume_of_slices
       exact (div_le_iff₀ ht).2 hReal
     · have hZero : S t z = 0 := by simpa [indicator_of_notMem hMem] using hB z
       simp [F,hZero,indicator_of_notMem hMem]
-  have hConv : Tendsto (fun t => ∫ z, F t z) (𝓝[>] (0:ℝ)) (𝓝 (∫ z, limit z)) := by
-    apply tendsto_integral_filter_of_dominated_convergence (V.indicator (fun _ => C))
-    · filter_upwards [hE] with t ht
-      exact ((hM t ht).ennreal_toReal.div_const t).aestronglyMeasurable
-    · filter_upwards [hPos,hBound] with t ht hB
-      exact Filter.Eventually.of_forall fun z => (hPoint t ht hB z).2
-    · have hInt : IntegrableOn (fun _ : ℝ × ℝ => C) V volume := integrableOn_const hVfinite.ne
-      exact hInt.integrable_indicator hV
-    · exact hLimit
-  apply hConv.congr'
-  filter_upwards [hE,hPos,hBound] with t htE ht hB
-  have hVolume : (volume : Measure ((ℝ × ℝ) × ℝ)) (E t) = ∫⁻ z, S t z := Measure.prod_apply htE
-  have hToReal := integral_toReal (μ := volume) (hM t htE).aemeasurable
-    (Filter.Eventually.of_forall fun z => (hPoint t ht hB z).1)
-  change (∫ z, (S t z).toReal/t) = _
-  rw [integral_div, hToReal, hVolume]
+  have hMeas : ∀ᶠ t in 𝓝[>] (0:ℝ), AEStronglyMeasurable (F t) volume := by
+    filter_upwards [hE] with t ht
+    exact ((hM t ht).ennreal_toReal.div_const t).aestronglyMeasurable
+  have hUniform : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ z, ‖F t z‖ ≤ majorant z := by
+    filter_upwards [hPos,hBound] with t ht hB z
+    exact (hPoint t ht hB z).2
+  have hIntOn : IntegrableOn (fun _ : ℝ × ℝ => C) V volume := integrableOn_const hVfinite.ne
+  have hInt : Integrable majorant volume := hIntOn.integrable_indicator hV
+  have hConv := tendsto_integral_filter_of_dominated_convergence
+    majorant hMeas (hUniform.mono fun _ h => Eventually.of_forall h) hInt hLimit
+  refine ⟨hConv.congr' ?_, ?_⟩
+  · filter_upwards [hE,hPos,hBound] with t htE ht hB
+    have hVolume : (volume : Measure ((ℝ × ℝ) × ℝ)) (E t) = ∫⁻ z, S t z :=
+      Measure.prod_apply htE
+    have hToReal := integral_toReal (μ := volume) (hM t htE).aemeasurable
+      (Filter.Eventually.of_forall fun z => (hPoint t ht hB z).1)
+    change (∫ z, (S t z).toReal/t) = _
+    rw [integral_div, hToReal, hVolume]
+  · have hLimitBound : ∀ᵐ z ∂volume, ‖limit z‖ ≤ majorant z := by
+      filter_upwards [hLimit] with z hz
+      exact le_of_tendsto hz.norm (hUniform.mono fun _ h => h z)
+    have hError : Tendsto (fun t => ∫ z, ‖F t z - limit z‖)
+        (𝓝[>] (0:ℝ)) (𝓝 (∫ _ : ℝ × ℝ, (0:ℝ))) := by
+      apply tendsto_integral_filter_of_dominated_convergence (fun z => majorant z + majorant z)
+      · exact hMeas.mono fun _ h => (h.sub hMeasLimit.aestronglyMeasurable).norm
+      · filter_upwards [hUniform] with t ht
+        filter_upwards [hLimitBound] with z hz
+        simpa only [Real.norm_of_nonneg (norm_nonneg _)] using
+          (norm_sub_le (F t z) (limit z)).trans (add_le_add (ht z) hz)
+      · exact hInt.add hInt
+      · filter_upwards [hLimit] with z hz
+        simpa only [sub_self, norm_zero] using (hz.sub (tendsto_const_nhds (x := limit z))).norm
+    simpa only [Real.norm_eq_abs, integral_zero, F] using hError
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
@@ -676,8 +697,10 @@ private theorem tendsto_contact_disagreement_volume
     ∃ β > 0, ∀ ε ∈ Ioo 0 β, let coefficient := ∫ z, limitingSection rho k ε z
       0 < coefficient ∧ (∀ᶠ t in F, ∃ y ∈ cappedUnitDirections, H t y = Q t) ∧
       ∀ y : ℝ → (ℝ × ℝ) × (ℝ × ℝ), (∀ᶠ t in F, y t ∈ cappedUnitDirections ∧ H t (y t) = Q t) →
-        Tendsto (fun t => (volume (branchDisagreementEvent rho k ε (y t).2 t)).toReal/t)
-          F (𝓝 coefficient) := by
+        let event (t : ℝ) := branchDisagreementEvent rho k ε (y t).2 t
+        Tendsto (fun t => (volume (event t)).toReal/t) F (𝓝 coefficient) ∧
+        Tendsto (fun t => ∫ z, |(volume (Prod.mk z ⁻¹' event t)).toReal/t - limitingSection rho k ε z|)
+          F (𝓝 0) := by
   intro k H Q F
   obtain ⟨hRho,_,_,hD,hk,_⟩ := moving_stationary_branch (k := k) hRoot rfl
   let G := jointSeparation rho (0,k,k)
@@ -696,11 +719,23 @@ private theorem tendsto_contact_disagreement_volume
   have hεα : ε ∈ Ioo 0 α := ⟨hε.1,hε.2.trans_le (min_le_left _ _)⟩
   have hεγ : ε ∈ Ioo 0 γ := ⟨hε.1,hε.2.trans_le (min_le_right _ _)⟩
   let E (t : ℝ) := branchDisagreementEvent rho k ε (d t) t
-  have hLimit : Tendsto (fun t => (volume (E t)).toReal/t) F (𝓝 L) := by
+  have hMeasSection : Measurable (limitingSection rho k ε) := by
+    have hDepthExcess : Measurable (contactDepthExcess rho k) := by
+      unfold contactDepthExcess
+      fun_prop
+    unfold limitingSection
+    exact Measurable.ite
+      ((measurableSet_lt measurable_const measurable_fst).inter
+        ((measurableSet_le measurable_fst measurable_snd).inter
+          (measurableSet_lt hDepthExcess measurable_const)))
+      (by unfold contactMixLimit; fun_prop) measurable_const
+  have hLimits : Tendsto (fun t => (volume (E t)).toReal/t) F (𝓝 L) ∧
+      Tendsto (fun t => ∫ z, |(volume (Prod.mk z ⁻¹' E t)).toReal/t - limitingSection rho k ε z|)
+        F (𝓝 0) := by
     have hB := hBound ε hεα
     apply tendsto_scaled_volume_of_slices (div_nonneg (by norm_num : (0:ℝ) ≤ 16) hG.le)
       Metric.isOpen_ball.measurableSet measure_ball_lt_top (hB.mono fun _ h => h.1)
-      (hB.mono fun _ h => h.2)
+      (hB.mono fun _ h => h.2) hMeasSection
     have hAE : ∀ᵐ z : ℝ × ℝ ∂volume, contactDepthExcess rho k z ≠ ε := by
       rw [ae_iff]
       simpa only [ne_eq, not_not] using contact_threshold_null rho k ε hD.ne'
@@ -735,25 +770,27 @@ private theorem tendsto_contact_disagreement_volume
     apply (le_div_iff₀ ht).2
     have hVal := ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hBound.2) hBound.1
     simpa only [ENNReal.toReal_ofReal (mul_nonneg hc.le ht.le)] using hVal
-  refine ⟨hc.trans_le (ge_of_tendsto hLimit hLo),hX.mono ?_,?_⟩
+  refine ⟨hc.trans_le (ge_of_tendsto hLimits.1 hLo),hX.mono ?_,?_⟩
   · intro t ht
     exact ⟨_,ht.1,ht.2⟩
   · intro y hy
-    apply hLimit.congr'
-    filter_upwards [hPos,hX,hy,hPath.eventually (moving_cap_contact_observation_independent hRoot)]
-      with t ht hx hy hAxes
-    obtain ⟨_,hAxis,_⟩ := hAxes ht (depths (t,x t),d t) hx.1 hx.2 (y t) hy.1 hy.2
-    rcases hAxis with h | h
-    · rw [h]
-    · rw [h]
-      have hGate := contactSamples_neg (normalizeCost 1 0 (t^5) (capAt rho (t,k)))
-        (d t) (Q t+ε*t^2)
-      change contactSamples (H t) (-d t) (Q t+ε*t^2) =
-        contactSamples (H t) (d t) (Q t+ε*t^2) at hGate
-      unfold E branchDisagreementEvent
-      dsimp only
-      change _ = _
-      rw [hGate]
+    have hEvents : E =ᶠ[F] fun t => branchDisagreementEvent rho k ε (y t).2 t := by
+      filter_upwards [hPos,hX,hy,hPath.eventually (moving_cap_contact_observation_independent hRoot)]
+        with t ht hx hy hAxes
+      obtain ⟨_,hAxis,_⟩ := hAxes ht (depths (t,x t),d t) hx.1 hx.2 (y t) hy.1 hy.2
+      rcases hAxis with h | h
+      · rw [h]
+      · rw [h]
+        have hGate := contactSamples_neg (normalizeCost 1 0 (t^5) (capAt rho (t,k)))
+          (d t) (Q t+ε*t^2)
+        change contactSamples (H t) (-d t) (Q t+ε*t^2) =
+          contactSamples (H t) (d t) (Q t+ε*t^2) at hGate
+        unfold E branchDisagreementEvent
+        dsimp only
+        change _ = _
+        rw [hGate]
+    exact ⟨hLimits.1.congr' (hEvents.mono fun _ h => by rw [h]),
+      hLimits.2.congr' (hEvents.mono fun _ h => by rw [h])⟩
 
 
 /-- At fixed positive scaled excess, the two-branch disagreement volume has an
@@ -772,7 +809,8 @@ theorem moving_cap_contact_branch_disagreement_coefficient :
     let C (z : ℝ × ℝ) :=
       -(z.1*(rho*(z.2-k))*(-76+106*rho-72*rho^2)/(2*(1-rho)^2))
     ∃ β > 0, ∀ ε ∈ Ioo 0 β,
-      let coefficient := ∫ z, if 0 < z.1 ∧ z.1 ≤ z.2 ∧ A z < ε then 4*|C z| /G else 0
+      let density (z : ℝ × ℝ) := if 0 < z.1 ∧ z.1 ≤ z.2 ∧ A z < ε then 4*|C z| /G else 0
+      let coefficient := ∫ z, density z
       0 < coefficient ∧
         (∀ᶠ t in F, ∃ y ∈ cappedUnitDirections, H t y = Q t) ∧
         ∀ y : ℝ → (ℝ × ℝ) × (ℝ × ℝ), (∀ᶠ t in F, y t ∈ cappedUnitDirections ∧ H t (y t) = Q t) →
@@ -783,7 +821,9 @@ theorem moving_cap_contact_branch_disagreement_coefficient :
             let minus := branchGate t (fun b => Real.pi-Real.arcsin (t*b)) gate
             (plus \ minus) ∪ (minus \ plus)
           Tendsto (fun t => ((volume : Measure ((ℝ × ℝ) × ℝ)) (event t)).toReal/t)
-            F (𝓝 coefficient) := by
+            F (𝓝 coefficient) ∧
+          Tendsto (fun t => ∫ z, |((volume : Measure ℝ) (Prod.mk z ⁻¹' event t)).toReal/t - density z|)
+            F (𝓝 0) := by
   intro read rho hRoot
   exact tendsto_contact_disagreement_volume hRoot
 

@@ -19,22 +19,28 @@ internal sealed class ContactBranchDisagreementCoefficientDocument : IScribeDocu
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                          "Fix the radial root, the nominal offset W=k and the moving-cap weights (1,0,t⁵). "
-                        + "For each sufficiently small fixed ε>0, divide the Lebesgue volume of the signed-chart "
-                        + "symmetric difference at Q+εt² by t. The result tends to an explicit positive depth integral "
-                        + "as t decreases to zero. Every eventually attaining choice of reference direction gives the same limit.")),
+                          "Fix a root ρ of anchorRadialNumerator and set A=anchorScaleCoefficient(ρ,1), "
+                        + "B=leadingGap(ρ,1), D=radialCoefficient(ρ,ρ,1) and k=(3B/(2A))^(1/5). "
+                        + "Use the nominal offset W=k, cap ρ/(1−tk) and weights (1,0,t⁵). "
+                        + "The capped infimum Q is attained for all sufficiently small positive t.")),
                     Paragraph(Text(
-                          "At a fixed depth pair (r,q), the limiting margin is ε minus the limiting reference excess. "
-                        + "When this margin is positive, squaring the reflected tests yields a quadratic in b². "
-                        + "The difference of the positive square roots of its endpoints gives half the signed slice length. "
-                        + "After division by t, the limit of the full slice length is four times the absolute limiting "
-                        + "mixed coefficient divided by the limiting directional separation. For negative margin "
-                        + "the slice is eventually empty.")),
+                          "For each sufficiently small fixed ε>0, choose any attaining reference direction at every "
+                        + "sufficiently small t>0. In the chart |tb|<1 let E be the set where precisely one of "
+                        + "arcsin(tb) and π−arcsin(tb) passes the feasible-depth and strict Hessian tests at Q+εt². "
+                        + "Write F(r,q)=A(r²−k²)+D(q−k)²+B/r³−B/k³, "
+                        + "C(r,q)=−rρ(q−k)(−76+106ρ−72ρ²)/(2(1−ρ)²), and G=jointSeparation(ρ,(0,k,k)).")),
                     Paragraph(Text(
-                          "The feasible limiting depths have 0<r≤q. The equality level has at most two q-values "
-                        + "over each r and thus has depth measure zero. Localization and the linear slice bound "
-                        + "give an integrable majorant, so dominated convergence integrates the pointwise limits. "
-                        + "The two-sided volume bound supplies strict positivity of the resulting integral."))),
+                          "Let f(r,q) equal 4|C(r,q)|/G on 0<r≤q and F(r,q)<ε, and equal zero elsewhere. "
+                        + "The Lebesgue volume of E divided by t tends to the strictly positive integral ∫ f(r,q) dr dq. "
+                        + "If fₜ(r,q) is the signed angular slice length of E divided by t, then "
+                        + "∫ |fₜ(r,q)−f(r,q)| dr dq tends to zero. Both limits hold for every attaining choice.")),
+                    Paragraph(Text(
+                          "At feasible depths with ε−F>0, squaring the reflected threshold equality gives a quadratic "
+                        + "in b². The difference of the positive square roots of its endpoints gives half the slice length. "
+                        + "For negative limiting margin the slice is eventually empty. The level F=ε has at most two "
+                        + "q-values over each r and therefore zero depth measure. Localization and the linear slice bound "
+                        + "dominate both the normalized slice lengths and their absolute errors by integrable functions. "
+                        + "The lower volume bound gives strict positivity of the limiting integral."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactBranchDisagreementVolume")),
          DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactOptimizerInvariantLaw"))]));

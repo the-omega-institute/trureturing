@@ -45,7 +45,8 @@ private noncomputable def arena : Arena where
     let C (z : ℝ × ℝ) :=
       -(z.1*(rho*(z.2-k))*(-76+106*rho-72*rho^2)/(2*(1-rho)^2))
     ∃ β > 0, ∀ ε ∈ Ioo 0 β,
-      let coefficient := ∫ z, if 0 < z.1 ∧ z.1 ≤ z.2 ∧ A z < ε then 4*|C z| /G else 0
+      let density (z : ℝ × ℝ) := if 0 < z.1 ∧ z.1 ≤ z.2 ∧ A z < ε then 4*|C z| /G else 0
+      let coefficient := ∫ z, density z
       0 < coefficient ∧
         (∀ᶠ t in F, ∃ y ∈ cappedUnitDirections, H t y = Q t) ∧
         ∀ y : ℝ → (ℝ × ℝ) × (ℝ × ℝ), (∀ᶠ t in F, y t ∈ cappedUnitDirections ∧ H t (y t) = Q t) →
@@ -56,7 +57,9 @@ private noncomputable def arena : Arena where
             let minus := branchGate t (fun b => Real.pi-Real.arcsin (t*b)) gate
             (plus \ minus) ∪ (minus \ plus)
           Tendsto (fun t => ((volume : Measure ((ℝ × ℝ) × ℝ)) (event t)).toReal/t)
-            F (𝓝 coefficient)
+            F (𝓝 coefficient) ∧
+          Tendsto (fun t => ∫ z, |((volume : Measure ℝ) (Prod.mk z ⁻¹' event t)).toReal/t - density z|)
+            F (𝓝 0)
 
 private theorem constant_rejected : ¬ arena.Law constantReadout := by
   intro law
@@ -75,7 +78,7 @@ private theorem constant_rejected : ¬ arena.Law constantReadout := by
     filter_upwards [hExists] with t ht
     change ∃ y ∈ cappedUnitDirections, H t y = Q t at ht
     simpa only [y,dite_eq_left ht] using ht.choose_spec
-  have h := hLimit y hy
+  have h := (hLimit y hy).1
   dsimp only [constantReadout,realize] at h
   simp only [branchGate, Set.mem_ofPred_eq, Set.sdiff_self, union_empty, measure_empty, ENNReal.toReal_zero, zero_div] at h
   exact hPositive.ne' (tendsto_nhds_unique h tendsto_const_nhds)
