@@ -1,0 +1,36 @@
+---
+bibkey: khamsehsafareh2026doublestars
+authors: Amir Khamseh and Mohammad Hassan Safareh
+year: 2026
+title: On (t-1)-chromatic Ramsey number of double stars
+doi: 10.48550/arXiv.2612.18292
+url: https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1
+claim: "Problem 9.1 asks for the least balanced leaf count a such that some three-edge-coloring of the complete graph on 2a+2 vertices has no spanning D(a,a) omitting a color."
+strata_touched:
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness
+license: citation-only
+triage: anchor
+---
+
+# On the (t−1)-chromatic Ramsey number of double stars
+
+Amir Khamseh and Mohammad Hassan Safareh, arXiv:2612.18292v1 [math.CO],
+11 December 2026. [DOI](https://doi.org/10.48550/arXiv.2612.18292) ·
+[Version 1](https://arxiv.org/html/2612.18292v1)
+
+The graph $D(a,b)$ has an edge joining its two centers, with $a$ pendant
+edges at one center and $b$ at the other. A copy preserves the edges of
+this graph. Additional edges among its image vertices are allowed.
+A copy uses at most two of the three host colors exactly when it misses
+some color. [Definition and notation](https://arxiv.org/html/2612.18292v1#S1)
+
+Lemma 2.2 gives the embedding criterion. At $a=b$ and host order $2a+2$,
+the slack is zero. Two distinct centers must be joined by an edge of a
+different color, each has degree at most $a$ in the omitted color, and
+the two omitted-color neighbor sets are disjoint.
+[Lemma 2.2](https://arxiv.org/html/2612.18292v1#S2.Thmtheorem2)
+
+The first sentence of Problem 9.1 asks for the least $a$ for which the
+three-color Ramsey number with one omitted color exceeds $2a+2$.
+At that host order every copy of $D(a,a)$ is spanning.
+[Problem 9.1](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1)
