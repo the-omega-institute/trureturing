@@ -33,7 +33,19 @@ The scope and literature screen are recorded in the tier-one preregistration.
 | The universal equalities | `caroTuzaClaim` and `caroLauriZarbClaim` each require a common greatest element of the corresponding edge-count sets at every eligible parameter pair. |
 | Negative answers | `result` negates the disjunction of the two universal equalities. |
 
-## Counterexample
+## Motivation
+
+The benchmark counts all cross-part edges when the distinct class sizes
+already force distinct degrees. Deleting a matching can separate degrees
+while allowing a closer balance of the original part sizes.
+
+## Gap
+
+Caro and Tuza's Corollary 10 gives an explicit threshold of order \(r^4\)
+for equality. Their question asks whether the same equality extends to the
+smaller triangular threshold.
+
+## Route
 
 Start with parts of sizes \((3,4,5,6,7,7,8,9)\). In the last three parts
 \(A,B,C\), remove \(A_i B_i\) for \(1\le i\le3\), \(A_{i+3}C_i\) for
@@ -50,3 +62,27 @@ remaining entry. Induction identifies its members with all admissible tuples.
 The 89 tuples have minimum square sum 359, attained by
 \((2,3,4,6,7,8,9,10)\), and both benchmark formulas attain 1021. Order 49
 exceeds both thresholds, 36 at \(r=8\) and 44 at \(k=9\).
+
+## Falsifier
+
+The certificate requires 49 vertices, connectedness, at most eight vertices
+on any simple path with weakly monotone ambient degrees, and more edges than
+every admissible distinct-part tuple yields. It must meet both source
+thresholds.
+
+## Evidence
+
+`graph_connected`, `degree_eq`, `graph_card_edges`, and `graph_path_bound`
+certify the graph. `mem_tuples` provides soundness and completeness for the
+recursion. `benchmark_values` evaluates the finite checks in the Lean kernel.
+`result` applies the two comparisons at the specified parameter pairs.
+
+## Triage
+
+The two universal equalities fail at order 49. The exact graph extrema and
+the largest or full range of exceptional orders remain outside this result.
+
+## ASSUMED-UNVERIFIED
+
+Completeness of the literature search remains unverified. The primary
+statements are pinned to the cited arXiv versions.
