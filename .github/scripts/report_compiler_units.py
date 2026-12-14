@@ -103,11 +103,14 @@ class ReportRemote(Remote):
         return self.api("releases/tags/" + tag)
 
     def api(self, path, method="GET", **fields):
-        if method != "GET" or not path.startswith("releases/tags/"):
-            return super().api(path, method, **fields)
+        if method == "GET" and path.startswith("releases/tags/"):
+            return self.retry_metadata_get(path, **fields)
+        return super().api(path, method, **fields)
+
+    def retry_metadata_get(self, path, **fields):
         for attempt in range(4):
             try:
-                return super().api(path, method, **fields)
+                return super().api(path, "GET", **fields)
             except host.GitHubCommandError as error:
                 status = re.match(r"HTTP ([0-9]{3}):", error.stderr or "")
                 if status:
@@ -115,8 +118,15 @@ class ReportRemote(Remote):
                         raise
                 elif not isinstance(error.__cause__, RemoteDisconnected):
                     raise
+                if attempt == 3:
+                    raise
                 delay = 2 ** attempt
-                if attempt == 3 or host.remaining(self.deadline) <= delay:
+                try:
+                    remaining = host.remaining(self.deadline)
+                except TimeoutError:
+                    # Keep the HTTP failure if the request consumed the remaining budget.
+                    remaining = 0
+                if remaining <= delay:
                     raise
                 reason = f"HTTP {status[1]}" if status else "RemoteDisconnected"
                 print(f"Retrying GET {path} in {delay}s after {reason}.", flush=True)
