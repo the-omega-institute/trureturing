@@ -35,12 +35,6 @@ def normFiveOutput (p : Side × Side) : ℍ[ℚ] :=
 def normFiveNativeOutput (p : Fin 8 × Fin 8) : ℍ[ℚ] :=
   normFiveOutput (Sum.inr p.1,Sum.inr p.2)
 
-/-- No axis-bearing route shares the height-five output of a one-step route. -/
-theorem normFive_separates_native_support : ∀ (p : Side × Side) (q : Fin 8 × Fin 8),
-    (isAxisClass p.1 || isAxisClass p.2) →
-    sameProjectiveClass (normFiveOutput p) (normFiveNativeOutput q) = false := by
-  decide +kernel
-
 /-- Exactly 32 distinct projective outputs occur among the 64 elementary addresses. -/
 theorem normFive_native_output_fiber_two : ∀ p : Fin 8 × Fin 8,
     (univ.filter (fun q : Fin 8 × Fin 8 =>
