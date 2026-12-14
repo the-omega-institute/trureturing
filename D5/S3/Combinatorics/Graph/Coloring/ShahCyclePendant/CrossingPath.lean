@@ -13,7 +13,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Push
-import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
+import D5.S3.Combinatorics.Graph.DirectSquareWeakFour.LowDegreeCount
 
 /-! An alternating path can be chosen greedily in a crossing when both sides
 have sufficient minimum degree. Deleting low-degree vertices gives an edge bound. -/
@@ -21,7 +21,8 @@ have sufficient minimum degree. Deleting low-degree vertices gives an edge bound
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
 
 open SimpleGraph Finset
-open scoped BigOperators
+open D5.S3.Combinatorics.Graph.DirectSquareWeakFour (neighborsIn sum_neighborsIn)
+open scoped BigOperators Classical
 
 variable {V : Type*}
 
@@ -32,27 +33,30 @@ def CrossingPath (G : SimpleGraph V) (A B : Finset V) : Prop :=
     ∀ i : Fin 3, G.Adj (b i.castSucc) (a i) ∧ G.Adj (a i) (b i.succ)
 
 private theorem crossingPath_of_minDegrees {G : SimpleGraph V} {A B : Finset V}
-    (hB : B.Nonempty) (ha : ∀ x ∈ A, 4 ≤ count G x B)
-    (hb : ∀ x ∈ B, 3 ≤ count G x A) : CrossingPath G A B := by
+    (hB : B.Nonempty) (ha : ∀ x ∈ A, 4 ≤ (neighborsIn G B x).card)
+    (hb : ∀ x ∈ B, 3 ≤ (neighborsIn G A x).card) : CrossingPath G A B := by
+  have pick {s : Finset V} (xs : List V) (h : xs.length < s.card) :
+      ∃ x ∈ s, x ∉ xs := by
+    simpa only [List.mem_toFinset] using
+      Finset.exists_mem_notMem_of_card_lt_card (xs.toFinset_card_le.trans_lt h)
   obtain ⟨b₀, hb₀⟩ := hB
-  obtain ⟨a₀, ha₀, _⟩ := pick_outside_list (s := neighborsIn G b₀ A) []
-    (by change 0 < count G b₀ A; exact Nat.lt_of_lt_of_le (by decide) (hb b₀ hb₀))
-  obtain ⟨ha₀A, hb₀a₀⟩ := mem_neighborsIn.mp ha₀
-  obtain ⟨b₁, hb₁, hn₁⟩ := pick_outside_list (s := neighborsIn G a₀ B) [b₀]
-    (by change 1 < count G a₀ B; have := ha a₀ ha₀A; omega)
-  obtain ⟨hb₁B, ha₀b₁⟩ := mem_neighborsIn.mp hb₁
-  obtain ⟨a₁, ha₁, hm₁⟩ := pick_outside_list (s := neighborsIn G b₁ A) [a₀]
-    (by change 1 < count G b₁ A; have := hb b₁ hb₁B; omega)
-  obtain ⟨ha₁A, hb₁a₁⟩ := mem_neighborsIn.mp ha₁
-  obtain ⟨b₂, hb₂, hn₂⟩ := pick_outside_list (s := neighborsIn G a₁ B) [b₀, b₁]
-    (by change 2 < count G a₁ B; have := ha a₁ ha₁A; omega)
-  obtain ⟨hb₂B, ha₁b₂⟩ := mem_neighborsIn.mp hb₂
-  obtain ⟨a₂, ha₂, hm₂⟩ := pick_outside_list (s := neighborsIn G b₂ A) [a₀, a₁]
-    (by change 2 < count G b₂ A; have := hb b₂ hb₂B; omega)
-  obtain ⟨ha₂A, hb₂a₂⟩ := mem_neighborsIn.mp ha₂
-  obtain ⟨b₃, hb₃, hn₃⟩ := pick_outside_list (s := neighborsIn G a₂ B) [b₀, b₁, b₂]
-    (by change 3 < count G a₂ B; have := ha a₂ ha₂A; omega)
-  obtain ⟨hb₃B, ha₂b₃⟩ := mem_neighborsIn.mp hb₃
+  obtain ⟨a₀, ha₀, _⟩ := pick (s := neighborsIn G A b₀) [] ((by decide : 0 < 3).trans_le (hb b₀ hb₀))
+  obtain ⟨ha₀A, hb₀a₀⟩ := Finset.mem_filter.mp ha₀
+  obtain ⟨b₁, hb₁, hn₁⟩ := pick (s := neighborsIn G B a₀) [b₀]
+    ((by decide : 1 < 4).trans_le (ha a₀ ha₀A))
+  obtain ⟨hb₁B, ha₀b₁⟩ := Finset.mem_filter.mp hb₁
+  obtain ⟨a₁, ha₁, hm₁⟩ := pick (s := neighborsIn G A b₁) [a₀]
+    ((by decide : 1 < 3).trans_le (hb b₁ hb₁B))
+  obtain ⟨ha₁A, hb₁a₁⟩ := Finset.mem_filter.mp ha₁
+  obtain ⟨b₂, hb₂, hn₂⟩ := pick (s := neighborsIn G B a₁) [b₀, b₁]
+    ((by decide : 2 < 4).trans_le (ha a₁ ha₁A))
+  obtain ⟨hb₂B, ha₁b₂⟩ := Finset.mem_filter.mp hb₂
+  obtain ⟨a₂, ha₂, hm₂⟩ := pick (s := neighborsIn G A b₂) [a₀, a₁]
+    ((by decide : 2 < 3).trans_le (hb b₂ hb₂B))
+  obtain ⟨ha₂A, hb₂a₂⟩ := Finset.mem_filter.mp ha₂
+  obtain ⟨b₃, hb₃, hn₃⟩ := pick (s := neighborsIn G B a₂) [b₀, b₁, b₂]
+    ((by decide : 3 < 4).trans_le (ha a₂ ha₂A))
+  obtain ⟨hb₃B, ha₂b₃⟩ := Finset.mem_filter.mp hb₃
   have hAinj : [a₀, a₁, a₂].Nodup := by
     simp at hm₁ hm₂
     simp [List.nodup_cons, Ne.symm hm₁, Ne.symm hm₂.1, Ne.symm hm₂.2]
@@ -85,19 +89,21 @@ theorem crossingEdges_add_six_le_of_no_path {G : SimpleGraph V} {A B : Finset V}
     (hA : 2 ≤ A.card) (hB : 3 ≤ B.card) (h : ¬ CrossingPath G A B) :
     crossingEdges G A B + 6 ≤ 3 * A.card + 2 * B.card := by
   classical
-  change (∑ x ∈ A, count G x B) + 6 ≤ _
+  change (∑ x ∈ A, (neighborsIn G B x).card) + 6 ≤ _
+  have count_le_card (x : V) : (neighborsIn G B x).card ≤ B.card :=
+    Finset.card_le_card (Finset.filter_subset _ _)
   by_cases hAeq : A.card = 2
-  · have hsum : (∑ x ∈ A, count G x B) ≤ A.card * B.card := by
-      simpa using (Finset.sum_le_sum (fun x (_ : x ∈ A) => count_le_card G x B))
+  · have hsum : (∑ x ∈ A, (neighborsIn G B x).card) ≤ A.card * B.card := by
+      simpa using (Finset.sum_le_sum (fun x (_ : x ∈ A) => count_le_card x))
     rw [hAeq] at hsum ⊢
     omega
   by_cases hBeq : B.card = 3
-  · have hsum : (∑ x ∈ A, count G x B) ≤ A.card * B.card := by
-      simpa using (Finset.sum_le_sum (fun x (_ : x ∈ A) => count_le_card G x B))
+  · have hsum : (∑ x ∈ A, (neighborsIn G B x).card) ≤ A.card * B.card := by
+      simpa using (Finset.sum_le_sum (fun x (_ : x ∈ A) => count_le_card x))
     rw [hBeq] at hsum ⊢
     omega
-  by_cases ha : ∀ x ∈ A, 4 ≤ count G x B
-  · have hb : ¬ ∀ x ∈ B, 3 ≤ count G x A := by
+  by_cases ha : ∀ x ∈ A, 4 ≤ (neighborsIn G B x).card
+  · have hb : ¬ ∀ x ∈ B, 3 ≤ (neighborsIn G A x).card := by
       intro hb
       exact h (crossingPath_of_minDegrees (Finset.card_pos.mp (by omega)) ha hb)
     push Not at hb
@@ -107,9 +113,12 @@ theorem crossingEdges_add_six_le_of_no_path {G : SimpleGraph V} {A B : Finset V}
       exact h ⟨a, b, ha', fun i => Finset.mem_of_mem_erase (hb' i), he⟩
     have hcard := Finset.card_erase_add_one hx
     have hrec := crossingEdges_add_six_le_of_no_path hA (by omega) hpath
-    change (∑ y ∈ A, count G y (B.erase x)) + 6 ≤ _ at hrec
-    rw [count_comm G A (B.erase x)] at hrec
-    rw [count_comm G A B, ← Finset.sum_erase_add B (fun y => count G y A) hx]
+    have count_comm (T : Finset V) :
+        (∑ y ∈ A, (neighborsIn G T y).card) = ∑ y ∈ T, (neighborsIn G A y).card := by
+      simpa only [Finset.sum_const, smul_eq_mul, mul_one] using sum_neighborsIn G A T (fun _ => 1)
+    change (∑ y ∈ A, (neighborsIn G (B.erase x) y).card) + 6 ≤ _ at hrec
+    rw [count_comm (B.erase x)] at hrec
+    rw [count_comm B, ← Finset.sum_erase_add B (fun y => (neighborsIn G A y).card) hx]
     omega
   · push Not at ha
     obtain ⟨x, hx, hdeg⟩ := ha
@@ -118,8 +127,8 @@ theorem crossingEdges_add_six_le_of_no_path {G : SimpleGraph V} {A B : Finset V}
       exact h ⟨a, b, fun i => Finset.mem_of_mem_erase (ha' i), hb', he⟩
     have hcard := Finset.card_erase_add_one hx
     have hrec := crossingEdges_add_six_le_of_no_path (by omega) hB hpath
-    change (∑ y ∈ A.erase x, count G y B) + 6 ≤ _ at hrec
-    rw [← Finset.sum_erase_add A (fun y => count G y B) hx]
+    change (∑ y ∈ A.erase x, (neighborsIn G B y).card) + 6 ≤ _ at hrec
+    rw [← Finset.sum_erase_add A (fun y => (neighborsIn G B y).card) hx]
     omega
 termination_by A.card + B.card
 decreasing_by
