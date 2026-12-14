@@ -27,17 +27,17 @@ theorem ramsey_twenty_one :
     IsLeast {n : ℕ | 0 < n ∧ OrdinaryForces (octagonPendant 7) n} 21 := by
   have exclude (a b : ℕ) (h : MarkCounts a b) : ∀ red, ¬ AvoidingMatrix a b red := by
     rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨ha,ha',ht⟩
-    · exact case4x8
-    · exact case4x9
-    · exact case5x8
+    · exact fun red avoid => case4x8 ⟨red, avoid⟩
+    · exact fun red avoid => case4x9 ⟨red, avoid⟩
+    · exact fun red avoid => case5x8 ⟨red, avoid⟩
     · have cases : (a = 4 ∧ b = 10) ∨ (a = 5 ∧ b = 9) ∨
           (a = 6 ∧ b = 8) ∨ (a = 7 ∧ b = 7) ∨ (a = 8 ∧ b = 6) := by omega
       rcases cases with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-      · exact case4x10
-      · exact case5x9
-      · exact case6x8
-      · exact case7x7
-      · exact case8x6
+      · exact fun red avoid => case4x10 ⟨red, avoid⟩
+      · exact fun red avoid => case5x9 ⟨red, avoid⟩
+      · exact fun red avoid => case6x8 ⟨red, avoid⟩
+      · exact fun red avoid => case7x7 ⟨red, avoid⟩
+      · exact fun red avoid => case8x6 ⟨red, avoid⟩
   refine ⟨⟨by decide, forces_twenty_one_of_high_degree
     (copy_of_degree_twelve_of_matrices exclude)⟩, ?_⟩
   intro n hn

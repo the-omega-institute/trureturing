@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-certificate-elaboration)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Seven/Marked4By8.case4x8; instance=D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/Seven/Marked4By8.case4x8
    digest: Witness interpretation and LRAT replay for width-twelve matrices. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Replay
@@ -41,63 +41,9 @@ structure AvoidingMatrix (a b : ℕ) (red : Fin 8 → Fin 12 → Bool) : Prop wh
 
 local instance : Membership Literal Clause := inferInstanceAs (Membership Literal (List Literal))
 
-private def valuation {n : ℕ} (red : Fin 8 → Fin n → Bool) : Valuation :=
-  fun k => ∃ i j, crossVariableIndex i j = k ∧ red i j = true
-
-private theorem valuation_at {n : ℕ} (red : Fin 8 → Fin n → Bool) (i : Fin 8) (j : Fin n) :
-    valuation red (crossVariableIndex i j) ↔ red i j = true := by
-  refine ⟨?_, fun h => ⟨i, j, rfl, h⟩⟩
-  rintro ⟨u, w, hu, h⟩
-  have he := finProdFinEquiv.injective (Fin.ext hu)
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-  exact h
-
-private theorem satisfies_of_no_falsification (v : Valuation) (c : List Literal) :
-    (¬ ∀ l ∈ c, v.neg l) → v.satisfies c := by
-  induction c with
-  | nil =>
-    intro h
-    exact h (by simp)
-  | cons l c ih =>
-    intro h hl
-    apply ih
-    intro hc
-    exact h (by
-      intro l' hl'
-      rcases List.mem_cons.mp hl' with rfl | hl'
-      · exact hl
-      · exact hc l' hl')
-
-private theorem red_of_false_negative {n : ℕ} {red : Fin 8 → Fin n → Bool}
-    {i : Fin 8} {j : Fin n} (h : (valuation red).neg (negativeCrossLiteral i j)) :
-    red i j = true := (valuation_at _ _ _).mp h
-
-private theorem blue_of_false_positive {n : ℕ} {red : Fin 8 → Fin n → Bool}
-    {i : Fin 8} {j : Fin n} (h : (valuation red).neg (positiveCrossLiteral i j)) :
-    red i j = false := Bool.eq_false_iff.mpr (fun he => h ((valuation_at _ _ _).mpr he))
-
 /-- The unordered crossing pair has one vertex on each side. -/
 def CrossingPair (x y : MatrixVertex) (i : Fin 8) (j : Fin 12) : Prop :=
   (x = .inl i ∧ y = .inr j) ∨ (x = .inr j ∧ y = .inl i)
-
-private theorem equal_of_false_pair {n : ℕ} {c : Clause} {red : Fin 8 → Fin n → Bool}
-    (hf : ∀ l ∈ c, (valuation red).neg l)
-    {i i' : Fin 8} {j j' : Fin n} (h : ContainsEqualPair c i j i' j') : red i j = red i' j' := by
-  rcases h with ⟨h, h'⟩ | ⟨h, h'⟩
-  · exact (blue_of_false_positive (hf _ h)).trans (blue_of_false_positive (hf _ h')).symm
-  · exact (red_of_false_negative (hf _ h)).trans (red_of_false_negative (hf _ h')).symm
-
-private theorem not_false_of_rowOrder {n a : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
-    {i j : Fin 8} {k : Fin n} (h : RowOrderClause a c i j k) (rows : RowsDecreasing a red)
-    (hf : ∀ l ∈ c, (valuation red).neg l) : False :=
-  rows i j h.1 h.2.1 k (fun l hl => equal_of_false_pair hf (h.2.2.1 l hl))
-    ⟨blue_of_false_positive (hf _ h.2.2.2.1), red_of_false_negative (hf _ h.2.2.2.2)⟩
-
-private theorem not_false_of_columnOrder {n b : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
-    {i j : Fin n} {k : Fin 8} (h : ColumnOrderClause b c i j k)
-    (columns : ColumnsDecreasing b red) (hf : ∀ l ∈ c, (valuation red).neg l) : False :=
-  columns i j h.1 h.2.1 k (fun l hl => equal_of_false_pair hf (h.2.2.1 l hl))
-    ⟨blue_of_false_positive (hf _ h.2.2.2.1), red_of_false_negative (hf _ h.2.2.2.2)⟩
 
 /-- The marked CNFs use row clauses, path clauses, and the two kinds of
 lexicographic clauses. A clause can contain more literals than its witness requires. -/
@@ -153,9 +99,6 @@ local instance : BEq Literal := ⟨fun x y => decide (x = y)⟩
 local instance : LawfulBEq Literal where
   eq_of_beq h := of_decide_eq_true h
   rfl := decide_eq_true rfl
-
-private def decideListMem (l : Literal) (c : List Literal) : Decidable (l ∈ c) :=
-  inferInstance
 
 local instance clauseDecidableMem (l : Literal) (c : Clause) : Decidable (l ∈ c) :=
   decideListMem l c
@@ -245,52 +188,8 @@ private theorem checkedMarkedColumnOrder (a b : ℕ) (c : Clause) (i j k : ℕ)
   obtain ⟨hlt, hm, hp, hi, hj⟩ := of_decide_eq_true ok
   exact .columnOrder _ _ _ hlt hm hp hi hj
 
-private theorem allClauses_one (P : Clause → Prop) (c : Clause) (h : P c) :
-    ∀ d ∈ Fmla.one c, P d := by
-  intro d hd
-  have he : d = c := List.mem_singleton.mp hd
-  exact he.symm ▸ h
-
-private theorem allClauses_and (P : Clause → Prop) (f g : Fmla)
-    (hf : ∀ c ∈ f, P c) (hg : ∀ c ∈ g, P c) : ∀ c ∈ f.and g, P c := by
-  intro c hc
-  exact (List.mem_append.mp hc).elim (hf c) (hg c)
-
 open Lean Elab Term
 open Mathlib.Tactic.Sat (buildClause)
-
-private def Clausewise (p : Sat.Clause → Prop) (f : Sat.Fmla) : Prop :=
-  ∀ c ∈ f, p c
-
--- Follow the balanced conjunction tree produced by Mathlib's DIMACS elaborator.
-private partial def buildClausewise (p : Expr) (proofs : Array Expr) (formula : Expr)
-    (start stop : Nat) : Expr :=
-  if stop - start = 1 then
-    mkApp3 (mkConst ``allClauses_one) p formula.appArg! proofs[start]!
-  else
-    let mid := start + (stop - start) / 2
-    let left := formula.appFn!.appArg!
-    let right := formula.appArg!
-    mkApp5 (mkConst ``allClauses_and) p left right
-      (buildClausewise p proofs left start mid) (buildClausewise p proofs right mid stop)
-
--- Each line records the witness tag and its indices before the DIMACS literals.
-private def readRow (line : String) : Except String (List Nat × Array Int) := do
-  let (witness, clause) ← match line.splitOn " | " with
-    | [witness, clause] => pure (witness, clause)
-    | _ => throw s!"expected a witness and a clause: {line}"
-  let witness ← (witness.splitOn " ").mapM fun token =>
-    match token.toNat? with
-    | some n => pure n
-    | none => throw s!"invalid witness index: {token}"
-  let clause ← (clause.splitOn " ").mapM fun token =>
-    match token.toInt? with
-    | some i => pure i
-    | none => throw s!"invalid DIMACS literal: {token}"
-  pure (witness, clause.toArray)
-
-private def exprTrue : Expr :=
-  mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (mkConst ``Bool.true)
 
 private def markedLeaf (a b c : Expr) (w : List Nat) : Except String Expr :=
   match w with

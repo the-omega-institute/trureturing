@@ -69,7 +69,8 @@ section Copies
 
 variable {V : Type*} [Finite V] {G : SimpleGraph V} {k : ℕ}
 
-private theorem copy_of_external_neighbors (f : Fin 8 ↪ V)
+/-- A cyclic embedding and enough external neighbors at one cycle vertex give a pendant copy. -/
+theorem copy_of_external_neighbors (f : Fin 8 ↪ V)
     (hf : ∀ i : Fin 8, G.Adj (f i) (f (i + 1))) (i : Fin 8)
     (h : k ≤ (G.neighborSet (f i) \ range f).ncard) : octagonPendant k ⊑ G := by
   obtain ⟨leaves, hleaves⟩ := vertices_in h
@@ -83,7 +84,8 @@ private theorem copy_of_external_neighbors (f : Fin 8 ↪ V)
   · intro j k he
     exact (hleaves k).2 ⟨i + j, he⟩
 
-private theorem copy_of_seven_path {v : V} (p : Fin 7 ↪ V) (hv : v ∉ range p)
+/-- A seven-vertex path closes at the root, with unused root neighbors as leaves. -/
+theorem copy_of_seven_path {v : V} (p : Fin 7 ↪ V) (hv : v ∉ range p)
     (hp : ∀ i : Fin 6, G.Adj (p i.castSucc) (p i.succ))
     (h₀ : G.Adj v (p 0)) (h₆ : G.Adj v (p 6))
     (hleaves : k ≤ (G.neighborSet v \ range p).ncard) : octagonPendant k ⊑ G := by

@@ -34,7 +34,7 @@ local instance : LawfulBEq Literal where
 
 local instance : Membership Literal Clause := inferInstanceAs (Membership Literal (List Literal))
 
-private def decideListMem (l : Literal) (c : List Literal) : Decidable (l ∈ c) :=
+def decideListMem (l : Literal) (c : List Literal) : Decidable (l ∈ c) :=
   inferInstance
 
 local instance clauseDecidableMem (l : Literal) (c : Clause) : Decidable (l ∈ c) :=
@@ -166,7 +166,7 @@ private theorem allClauses_one (P : Clause → Prop) (c : Clause) (h : P c) :
   have he : d = c := List.mem_singleton.mp hd
   exact he.symm ▸ h
 
-private theorem allClauses_and (P : Clause → Prop) (f g : Fmla)
+theorem allClauses_and (P : Clause → Prop) (f g : Fmla)
     (hf : ∀ c ∈ f, P c) (hg : ∀ c ∈ g, P c) : ∀ c ∈ f.and g, P c := by
   intro c hc
   exact (List.mem_append.mp hc).elim (hf c) (hg c)
@@ -174,11 +174,11 @@ private theorem allClauses_and (P : Clause → Prop) (f g : Fmla)
 open Lean Elab Term
 open Mathlib.Tactic.Sat (buildClause fromLRATAux)
 
-private def Clausewise (p : Sat.Clause → Prop) (f : Sat.Fmla) : Prop :=
+def Clausewise (p : Sat.Clause → Prop) (f : Sat.Fmla) : Prop :=
   ∀ c ∈ f, p c
 
 -- Follow the balanced conjunction tree produced by Mathlib's DIMACS elaborator.
-private partial def buildClausewise (p : Expr) (proofs : Array Expr) (formula : Expr)
+partial def buildClausewise (p : Expr) (proofs : Array Expr) (formula : Expr)
     (start stop : Nat) : Expr :=
   if stop - start = 1 then
     mkApp3 (mkConst ``allClauses_one) p formula.appArg! proofs[start]!
@@ -190,7 +190,7 @@ private partial def buildClausewise (p : Expr) (proofs : Array Expr) (formula : 
       (buildClausewise p proofs left start mid) (buildClausewise p proofs right mid stop)
 
 -- Each line records the witness tag and its indices before the DIMACS literals.
-private def readRow (line : String) : Except String (List Nat × Array Int) := do
+def readRow (line : String) : Except String (List Nat × Array Int) := do
   let (witness, clause) ← match line.splitOn " | " with
     | [witness, clause] => pure (witness, clause)
     | _ => throw s!"expected a witness and a clause: {line}"
@@ -204,7 +204,7 @@ private def readRow (line : String) : Except String (List Nat × Array Int) := d
     | none => throw s!"invalid DIMACS literal: {token}"
   pure (witness, clause.toArray)
 
-private def exprTrue : Expr :=
+def exprTrue : Expr :=
   mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (mkConst ``Bool.true)
 
 private def bipartiteLeaf (c : Expr) (w : List Nat) : Except String Expr :=
