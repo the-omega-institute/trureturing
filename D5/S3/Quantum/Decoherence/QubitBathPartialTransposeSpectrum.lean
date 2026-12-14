@@ -31,10 +31,11 @@ open ExactQubitBathErasure (Qubit TwoQubits IsRankTwoProjection biasedQubit ther
   supportedInput supported_unitary_orbit_iff bathHeat)
 open QubitBathHeatOptimality (signed_bias_witness unitary_heat_iff)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
-open D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance (partialTrace_isometries)
+open D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance
+  (partialTrace_isometries partialTraceLeft_isometries)
 open D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
 open D5.S3.Quantum.Entanglement.StructuredNegativityCoincidenceRefutation (eigenvalues)
-open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
+open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm traceNorm_hermitian_eq_sum_abs)
 open D5.S3.QuantumBounds.NegativityReductionInclusionRefutation (negativity)
 
 private abbrev M₂ := Matrix Qubit Qubit ℂ
@@ -492,11 +493,8 @@ theorem partialTranspose_spectrum {r s : ℝ} {P : TwoQubits}
 
 private lemma traceNorm_spectrum {T : TwoQubits} (hT : T.IsHermitian) :
     traceNorm T = ((eigenvalues T).map abs).sum := by
-  unfold traceNorm
-  rw [← Matrix.star_eq_conjTranspose, ← CFC.abs, CFC.abs_eq_cfc_norm T hT,
-    Matrix.IsHermitian.cfc_eq hT, Matrix.IsHermitian.cfc]
-  rw [Unitary.conjStarAlgAut_apply, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
-  simp [eigenvalues, hT, Multiset.map_map, Function.comp_def, Real.norm_eq_abs]
+  simp only [traceNorm_hermitian_eq_sum_abs hT, eigenvalues, dite_eq_left hT,
+    Multiset.map_map, Finset.sum_map_val, Function.comp_def]
 
 /-- On the physical orbit, the negativity is the negative part of the least eigenvalue. -/
 theorem negativity_eq {r s : ℝ} {P : TwoQubits} (hP : IsRankTwoProjection P)
@@ -545,17 +543,8 @@ private lemma bathUnitary_system (V : unitary M₂) (ρ : TwoQubits) :
 private lemma bathUnitary_bath (V : unitary M₂) (ρ : TwoQubits) :
     partialTraceLeft (conjStarAlgAut ℂ _ (bathUnitary V) ρ) =
       conjStarAlgAut ℂ _ V (partialTraceLeft ρ) := by
-  let e := Equiv.prodComm Qubit Qubit
-  let K : TwoQubits := (1 : M₂) ⊗ₖ V.val
-  have hK : K.submatrix e e = V.val ⊗ₖ (1 : M₂) := by
-    ext i j
-    change (1 : M₂) i.2 j.2 * V.val i.1 j.1 = V.val i.1 j.1 * (1 : M₂) i.2 j.2
-    exact mul_comm _ _
-  change partialTraceRight ((K * ρ * Kᴴ).submatrix e e) =
-    V.val * partialTraceRight (ρ.submatrix e e) * V.valᴴ
-  rw [← Matrix.submatrix_mul_equiv _ _ e e e, ← Matrix.submatrix_mul_equiv _ _ e e e,
-    ← Matrix.conjTranspose_submatrix, hK]
-  exact partialTrace_isometries V.val (1 : M₂) (by simp) _
+  simpa [conjStarAlgAut_apply, bathUnitary, star_eq_conjTranspose] using
+    partialTraceLeft_isometries (1 : unitary M₂) V.val ρ
 
 private lemma centeredBath_conjugate (V : unitary M₂) (ρ : TwoQubits) :
     centeredBath (conjStarAlgAut ℂ _ (bathUnitary V) ρ) =
