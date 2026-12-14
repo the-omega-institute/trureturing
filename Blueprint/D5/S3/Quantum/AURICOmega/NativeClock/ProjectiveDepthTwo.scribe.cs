@@ -11,7 +11,7 @@ internal sealed class ProjectiveDepthTwoSourceDocument : IScribeDocumentDefiniti
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Depth discrimination for bilateral gates", H("Depth discrimination for bilateral gates"), Blocks(
             Result("independent-depth-limit", "distinctClock_endpoint_success", "Independent-side depth discrimination", "The joint label weights tend to the uniform pair law. The two routes have equal prior probabilities, and successive steps draw independently from the label law. For an observer that recovers whether either side lies in an axial projective class, both optimal success and the success of this decision tend to seven eighths."),
-            Result("repeated-depth-limit", "repeatedClock_endpoint_success", "Repeated-side depth discrimination", "The repeated clock supplies one shared label per step. Successive steps draw independently. At equal depth priors, any observer that recovers the axial class predicate gives an optimum tending to three quarters. The fixed decision using that predicate has the same limit."))));
+            Result("repeated-depth-limit", "repeatedClock_endpoint_success", "Repeated-side depth discrimination", "The repeated clock supplies one shared label per step. The weight of each shared trigram label tends to one eighth. Successive steps draw independently. At equal depth priors, any observer that recovers the axial class predicate gives an optimum tending to three quarters. The fixed decision using that predicate has the same limit."))));
 
     private static DocumentBlock Result(string id, string declaration, string title, string explanation) =>
         Describe.Lean(

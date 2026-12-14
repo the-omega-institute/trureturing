@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ProjectiveDepthTwo.repeate
 
 *Commentary.*
 
-The repeated clock supplies one shared label per step. Successive steps draw independently. At equal depth priors, any observer that recovers the axial class predicate gives an optimum tending to three quarters. The fixed decision using that predicate has the same limit.
+The repeated clock supplies one shared label per step. The weight of each shared trigram label tends to one eighth. Successive steps draw independently. At equal depth priors, any observer that recovers the axial class predicate gives an optimum tending to three quarters. The fixed decision using that predicate has the same limit.
 
 ## References
 
