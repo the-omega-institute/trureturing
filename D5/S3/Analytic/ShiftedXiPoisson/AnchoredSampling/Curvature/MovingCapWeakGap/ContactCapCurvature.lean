@@ -101,23 +101,6 @@ private theorem active_branch {rho k : ℝ} (hRoot : anchorRadialNumerator rho =
   · exact ha.mono fun p hp => hp.trans hGzero
   · exact hU.mono fun q hq => by rwa [hGzero] at hq
 
-private theorem diagonal_stationary {f : (ℝ × ℝ) → ℝ} {s : Set (ℝ × ℝ)} {a : ℝ}
-    (hs : s ∈ 𝓝 (a,a))
-    (hMin : IsMinOn f (s ∩ {z | z.1 ≤ z.2}) (a,a))
-    (hF : DifferentiableAt ℝ f (a,a)) :
-    (depthGradient f (a,a)).1 + (depthGradient f (a,a)).2 = 0 := by
-  let j (x : ℝ) : ℝ × ℝ := (x,x)
-  have hj : HasDerivAt j (1,1) a := (hasDerivAt_id a).prodMk (hasDerivAt_id a)
-  have hMinDiag : IsLocalMin (f ∘ j) a := by
-    filter_upwards [hj.continuousAt.eventually hs] with q hq
-    exact hMin ⟨hq, (show q ≤ q from le_rfl)⟩
-  have hDF : HasFDerivAt f (fderiv ℝ f (j a)) (j a) := hF.hasFDerivAt
-  have hD := hDF.comp_hasDerivAt a hj
-  have hsum := hMinDiag.hasDerivAt_eq_zero hD
-  have hsplit : ((1,1) : ℝ × ℝ) = (1,0)+(0,1) := by norm_num [Prod.ext_iff]
-  rw [hsplit, map_add] at hsum
-  exact hsum
-
 open MovingCapWeakGap.ContactDeficit MovingCapWeakGap.ContactProfile
 
 
@@ -170,21 +153,20 @@ private theorem contact_branch_values {rho k : ℝ} (hRoot : anchorRadialNumerat
     simpa only [← hA] using hExact
   obtain ⟨T,hT,hReduce⟩ := moving_reduced_minimizer hRoot hkDef
   obtain ⟨R,hR,hBall⟩ := Metric.eventually_nhds_iff_ball.mp hActUnique
-  obtain ⟨C,hC,hConv⟩ := MovingCapWeakGap.ContactMultiplier.moving_profile_local_convexity hRoot hkDef
-  let S := min T (min R C)
-  have hS : S ∈ Ioc 0 T := ⟨lt_min hT (lt_min hR hC), min_le_left _ _⟩
-  have hSR : S ≤ R := (min_le_right _ _).trans (min_le_left _ _)
-  have hSC : S ≤ C := (min_le_right _ _).trans (min_le_right _ _)
+  obtain ⟨_,_,_,_,_,_,hMultiplier⟩ :=
+    MovingCapWeakGap.ContactMultiplier.moving_cap_contact_multiplier hRoot
+  rw [← hkDef] at hMultiplier
+  let S := min T R
+  have hS : S ∈ Ioc 0 T := ⟨lt_min hT hR, min_le_left _ _⟩
   have hInterior := interior_optimizer_depth hRoot hkDef hUnique
   filter_upwards [hOpt,hReduce S hS,Metric.ball_mem_nhds ((0,k) : ℝ × ℝ) hR,
-    Metric.ball_mem_nhds ((0,k) : ℝ × ℝ) hC,hInterior]
-    with p hOptP hRedP hp hpC hFree
+    hMultiplier 1 zero_lt_one,hInterior] with p hOptP hRedP hp hMult hFree
   intro ht
   obtain ⟨x,d,hy,hVal,hActive,hShared⟩ := hOptP ht
   refine ⟨(x,d),hy,hVal,?_⟩
   intro y hy' hY
   let Z := scaledDepth p.1 y.1
-  obtain ⟨hz,hValue,hMin⟩ := hRedP ht y hy' hY
+  obtain ⟨hz,hValue,_⟩ := hRedP ht y hy' hY
   have hCap : y.1.2 = 1 ↔ p.2 ≤ W p.1 := by
     have hDepth := ((hShared y hy').mp hY).1
     rw [hDepth]
@@ -197,22 +179,20 @@ private theorem contact_branch_values {rho k : ℝ} (hRoot : anchorRadialNumerat
       congr 1
       ring
     have hZ : Z = (Z.1,Z.1) := Prod.ext rfl hDiag.symm
-    have hNear : Metric.ball ((k,k) : ℝ × ℝ) S ∈ 𝓝 (Z.1,Z.1) := by
-      rw [← hZ]
-      exact Metric.isOpen_ball.mem_nhds hz.1
-    have hMin' : IsMinOn (fun v => movingJointProfile rho (p.1,p.2,v))
-        (Metric.ball (k,k) S ∩ {z | z.1 ≤ z.2}) (Z.1,Z.1) := by
-      rw [← hZ]
-      exact hMin
-    have hDiff : DifferentiableAt ℝ (fun v => movingJointProfile rho (p.1,p.2,v)) (Z.1,Z.1) := by
-      rw [← hZ]
-      exact ((hConv p hpC).2 Z (Metric.ball_subset_ball hSC hz.1)).differentiableAt (by norm_num)
-    have hStation := diagonal_stationary hNear hMin' hDiff
+    have hFirst := (hMult ht y hy' hY).2.2.1
+    change (movingGradient rho (p,Z)).1 = -(movingGradient rho (p,Z)).2 at hFirst
+    have hStation : (movingGradient rho (p,Z.1,Z.1)).1 +
+        (movingGradient rho (p,Z.1,Z.1)).2 = 0 := by
+      have hSum : (movingGradient rho (p,Z)).1 + (movingGradient rho (p,Z)).2 = 0 :=
+        by rw [hFirst, neg_add_cancel]
+      have hEq := congrArg (fun v => movingGradient rho (p,v)) hZ
+      rw [← hEq]
+      exact hSum
     have hArg : (p,Z.1) ∈ Metric.ball (((0,k),k) : (ℝ × ℝ) × ℝ) R := by
       rw [Metric.mem_ball,Prod.dist_eq]
       have hFirst := (Metric.mem_ball.mp hz.1)
       rw [Prod.dist_eq] at hFirst
-      exact max_lt (Metric.mem_ball.mp hp) ((max_lt_iff.mp hFirst).1.trans_le hSR)
+      exact max_lt (Metric.mem_ball.mp hp) ((max_lt_iff.mp hFirst).1.trans_le (min_le_right _ _))
     have hAe : a p = Z.1 := (hBall _ hArg).mp hStation
     simp only [ite_eq_left hw]
     have hDepth : Z = (a p,a p) := by simpa [hAe] using hZ
