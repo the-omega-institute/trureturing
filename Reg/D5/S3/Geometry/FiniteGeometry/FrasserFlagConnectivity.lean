@@ -202,8 +202,10 @@ private theorem fano_meet ⦃b c : ULift.{v} (Fin 7)⦄ (hbc : b ≠ c) :
     decide
   exact h b c hbc
 
+set_option linter.checkUnivs false in
 abbrev vertexSignature : Signature where
-  Params := ℕ
+  Params := Σ P : Type u, Σ B : Type v, Σ I : P → B → Prop, Σ K : ℕ, Σ _ : ℕ,
+    Σ _ : Fintype P, DecidableEq (Vertex I K)
   State _ := ℕ
   Role := Unit
   finiteRole := inferInstance
@@ -212,21 +214,21 @@ abbrev vertexSignature : Signature where
   Anchor := Empty
   finiteAnchor := inferInstance
 
-def vertexActual : Realization vertexSignature :=
-  realize _ (fun _ k n => decide (n = k)) (fun e => nomatch e)
+def vertexActual : Realization vertexSignature.{u,v} :=
+  realize _ (fun _ p n => decide (n = p.2.2.2.2.1)) (fun e => nomatch e)
 
-def vertexRejected : Realization vertexSignature :=
+def vertexRejected : Realization vertexSignature.{u,v} :=
   realize _ (fun _ _ _ => false) (fun e => nomatch e)
 
 set_option linter.checkUnivs false in
 open _root_.D5.S3.Combinatorics.Graph.MutualVisibility in
 abbrev vertexArena : Arena where
-  signature := vertexSignature
+  signature := vertexSignature.{u,v}
   Law R := ∀ {P : Type u} {B : Type v} {I : P → B → Prop} {K k : ℕ}
-    [Fintype P] [Finite B] [Nontrivial P] [DecidableEq (Vertex I K)],
+    [fp : Fintype P] [Finite B] [Nontrivial P] [de : DecidableEq (Vertex I K)],
     UniqueJoiningBlock I → (∀ ⦃b c⦄, b ≠ c → ∃ r, I r b ∧ I r c) →
     (∀ p, Nat.card {b // I p b} = k) → (∀ b, k ≤ Nat.card {p // I p b}) →
-    0 < K → R.readout () k (vertexConnectivity (graph I K)) = true
+    0 < K → R.readout () ⟨P, B, I, K, k, fp, de⟩ (vertexConnectivity (graph I K)) = true
 
 private theorem vertex_bridge :
     (type_of% @vertexConnectivity_eq.{u,v}) ↔ vertexArena.{u,v}.Law vertexActual := by
@@ -250,7 +252,10 @@ def vertexEvidence :
       fun e => nomatch e⟩
   dependence := by
     rintro ⟨⟩
-    exact ⟨0, 0, 1, by decide⟩
+    refine ⟨⟨ULift.{u} (Fin 1), ULift.{v} (Fin 1), fun _ _ => False, 0, 0,
+      inferInstance, Classical.decEq _⟩, 0, 1, ?_⟩
+    change decide (0 = 0) ≠ decide (1 = 0)
+    decide
 
 abbrev edgeSignature : Signature where
   Params := Σ _ : ℕ, ℕ
@@ -311,7 +316,7 @@ def edgeEvidence :
   dependence := edge_dependence
 def vertexRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@vertexConnectivity_eq.{u,v}) (Realization vertexSignature) Unit Unit := {
+    (@vertexConnectivity_eq.{u,v}) (Realization vertexSignature.{u,v}) Unit Unit := {
   unitName :=
     `D5.S3.Geometry.FiniteGeometry.FrasserFlagConnectivity.vertexConnectivity_eq.__information_unit
   realizationName := `Reg.D5.S3.Geometry.FiniteGeometry.FrasserFlagConnectivity.vertexEvidence
@@ -324,7 +329,8 @@ def vertexRegistration :
   realization := .source vertexArena ⟨vertexEvidence⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize vertexSignature (fun _ k n => decide (n = k)) (fun e => nomatch e))
+  readout := some (realize vertexSignature (fun _ p n => decide (n = p.2.2.2.2.1))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -332,7 +338,7 @@ def vertexRegistration :
   sourceSelection := some {
     owner := `D5.S3.Geometry.FiniteGeometry.FrasserFlagConnectivity
     definition := none
-    coordinates := #[4]
+    coordinates := #[0, 1, 2, 3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body"]
@@ -373,7 +379,7 @@ def edgeRegistration :
     coordinates := #[3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body"]
+        "body", "body", "body", "body", "body", "body", "body"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
