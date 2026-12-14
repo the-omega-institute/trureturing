@@ -9,20 +9,20 @@ internal sealed class YoshidaTwelveTarget56Document : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/EdgeLabeling/yoshida2026targetramsey");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The six-edge census graph H`??OGB has ordinary and target Ramsey numbers twelve.",
-        H("Ramsey numbers of the graph H`??OGB"),
+        "The six-edge census graph ``H`??OGB`` has ordinary and target Ramsey numbers twelve.",
+        H("Ramsey numbers of the graph ``H`??OGB``"),
         Blocks(Describe.Lean(
             DescribeId.Create("target56-exact"),
             DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Coloring/YoshidaTwelve/Census/NineVertices/Target56.exact"),
-            H("Exact forcing orders for H`??OGB"),
+            H("Exact forcing orders for ``H`??OGB``"),
             StatementSource.FromAuthor(Disp(ExactForcingOrders())),
             AssessedProvenance.FromRepo(Source),
             Blocks(
                 Paragraph(Text(
-                    "The graph G is the canonical graph6 decoding of H`??OGB. Its ordinary and target " +
+                    "The graph G is the canonical graph6 decoding of ``H`??OGB``. Its ordinary and target " +
                     "Ramsey numbers are the least positive host orders that force a monochromatic copy and " +
                     "a target chain, respectively. A checked vertex permutation identifies the certificate " +
-                    "graph H?`@?b? with G.")),
+                    "graph ``H?`@?b?`` with G.")),
                 Paragraph(Text(
                     "The upper bound starts with the 6,178 catalog representatives on eight vertices " +
                     "up to vertex relabeling and color exchange. The checked prefix trees cover all four " +
