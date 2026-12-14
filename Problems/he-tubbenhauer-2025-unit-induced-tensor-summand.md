@@ -27,8 +27,6 @@ Let $M$ be a finite monoid with unit group $G=M^\times$, and let $V$ be a finite
 
 For $V=0$, every action equals the identity endomorphism of the zero space, so the premise forces $M=\{1\}$. The degree-zero tensor power is $k$ and supplies the nonzero summand. Every positive tensor power is zero in that case. For $V\ne 0$, the construction gives positive degree.
 
-## Verified locator
-
 Conjecture 3A.2 and the definition of $\operatorname{Ind}(W)$ appear together in §3A, p. 11. [arXiv:2508.04054v1](https://arxiv.org/pdf/2508.04054v1#page=11) · [DOI 10.48550/arXiv.2508.04054](https://doi.org/10.48550/arXiv.2508.04054)
 
 ## Motivation
