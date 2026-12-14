@@ -16,7 +16,8 @@ The second sentence of Problem 9.2 asks the following.
 
 > Can colourings on more than $2a+2$ vertices give $R^{3}_{2}(D(a,a))\geq(2+\delta)a$ for some $\delta>0$?
 
-[Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2)
+[Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2) ·
+[Library note](../Library/EdgeLabeling/khamsehsafareh2026doublestars.md)
 
 Here $D(a,a)$ has adjacent centers and two disjoint sets of $a$ leaves.
 A three-coloring labels every edge of the complete host by one of three colors.
@@ -36,12 +37,14 @@ The construction needs more forbidden vertices than an embedding can leave unuse
 The Tier 1 source and library screen for the subquestion is recorded with the
 proof target. [Issue #44314](https://github.com/the-omega-institute/trureturing/issues/44314)
 
-The dependent-family audit for `exists_blowup_linear_excess` is unresolved.
-The exact avoidance readout and its equivalence, variation, sensitivity and
-dependence proofs compile. The native binding reports `IE-C050 ClosedTruthReadout`,
-`reason=unclassified_form`, `rule=source.unlinked_operand` at `Classical.choice`.
-A source-linked enrolled avoidance readout and its validated binding certificate
-remain outstanding under the same issue as the two blow-up audit candidates.
+Three dependent-family source bindings are unresolved under the linked-issue
+exception in §3.9. They cover `exists_blowup_avoiding`,
+`exists_no_spanning_copy`, and `exists_blowup_linear_excess`. The candidate
+Lean readout and its equivalence, variation, sensitivity and dependence proofs
+compile. The native binding reports `IE-C050 ClosedTruthReadout`,
+`reason=unclassified_form`, `rule=source.unlinked_operand` at
+`Classical.choice`. The source-linked enrolled readouts and validated binding
+certificates remain outstanding.
 [Audit disclosure](https://github.com/the-omega-institute/trureturing/issues/44314#issuecomment-7708913927)
 
 ## Route
@@ -73,5 +76,6 @@ $28a<13(N+1)$ gives the requested lower bound with $\delta=2/13$.
 
 The linear-excess subquestion is proved. The existence and value of the
 limit, and the questions about $t\geq4$ and the unbalanced cases of
-Question 1.2 in Problem 9.2, remain open here. The full equality census
-in Problem 9.1 requires the small cases in [#44255](https://github.com/the-omega-institute/trureturing/issues/44255).
+Question 1.2 in Problem 9.2, remain open here. The first sentence of
+Problem 9.1 and its full equality classification remain open pending the
+lower-leaf cases. [Issue #44255](https://github.com/the-omega-institute/trureturing/issues/44255)

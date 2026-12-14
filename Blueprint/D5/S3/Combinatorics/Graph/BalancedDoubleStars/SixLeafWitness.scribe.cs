@@ -8,7 +8,7 @@ internal sealed class SixLeafWitnessDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/khamsehsafareh2026doublestars");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/khamsehsafareh2026doublestars");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The balanced double star with six leaves at each center in a three-colored complete graph.",
