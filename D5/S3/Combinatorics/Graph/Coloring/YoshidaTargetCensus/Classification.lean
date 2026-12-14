@@ -353,7 +353,7 @@ theorem classify {V : Type*} [Fintype V] (G : SimpleGraph V)
   rintro other ⟨ho, ⟨eOther⟩, _⟩
   exact eq_row_of_iso ho hr (eOther.symm.trans e)
 
-/-- Yoshida's six-edge question has an affirmative answer in the stated scope. -/
+/-- Ordinary and target Ramsey numbers coincide throughout Yoshida's six-edge scope. -/
 theorem ramsey_orders_agree {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hs : G.support = Set.univ) (he : Nat.card G.edgeSet = 6) (hv : 5 < Fintype.card V) :
     ∃ n, IsLeast {m | 0 < m ∧ OrdinaryForces G m} n ∧
