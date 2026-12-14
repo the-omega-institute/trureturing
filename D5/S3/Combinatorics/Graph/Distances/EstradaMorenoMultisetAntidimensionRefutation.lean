@@ -6,7 +6,7 @@
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Graph/Distances/EstradaMorenoMultisetAntidimensionRefutation.claim; result=D5/S3/Combinatorics/Graph/Distances/EstradaMorenoMultisetAntidimensionRefutation.result; claim=D5/S3/Combinatorics/Graph/Distances/EstradaMorenoMultisetAntidimensionRefutation.claim
    digest: A ten-vertex graph refutes the multiset antidimension lower bound of two. -/
 
-import Mathlib.Combinatorics.SimpleGraph.Metric
+import D5.S3.Combinatorics.Graph.Distances.GraphDistance
 import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -70,59 +70,12 @@ private def distanceTable (u v : Vertex) : ℕ :=
      ![2, 3, 3, 3, 2, 1, 4, 3, 0, 1],
      ![3, 4, 4, 4, 3, 2, 5, 4, 1, 0]] : Vertex → Vertex → ℕ) u v
 
-private theorem distance_table_self : ∀ u, distanceTable u u = 0 := by decide
-
-private def isNextVertex (u target v : Vertex) : Bool :=
-  decide (graph.Adj u v ∧ distanceTable v target + 1 = distanceTable u target)
-
-/-- Choose the first neighbor whose entry for the target is one smaller. -/
-private def nextVertex (u target : Vertex) : Vertex :=
-  ((List.finRange 10).find? (isNextVertex u target)).getD u
-
-private theorem next_vertex_check :
-    ∀ u target, u ≠ target → isNextVertex u target (nextVertex u target) = true := by
-  decide
-
-/-- Construct a walk of the listed length by decreasing the entry at every step. -/
-private def shortestWalk (u target : Vertex) :
-    {p : graph.Walk u target // p.length = distanceTable u target} := by
-  if h : u = target then
-    subst target
-    exact ⟨.nil, (distance_table_self u).symm⟩
-  else
-    have step := of_decide_eq_true (next_vertex_check u target h)
-    have decreases : distanceTable (nextVertex u target) target < distanceTable u target := by
-      rw [← step.2]
-      exact Nat.lt_succ_self _
-    let tail := shortestWalk (nextVertex u target) target
-    exact ⟨.cons step.1 tail.val, (congrArg (· + 1) tail.property).trans step.2⟩
-termination_by distanceTable u target
-decreasing_by exact decreases
-
-private theorem graph_connected : graph.Connected where
-  preconnected u v := ⟨(shortestWalk u v).val⟩
-  nonempty := ⟨0⟩
-
-/-- The target column decreases by at most one along each oriented edge. -/
-private theorem distance_table_edge_le :
-    ∀ target u v, graph.Adj u v → distanceTable u target ≤ distanceTable v target + 1 := by
-  decide
-
-private theorem distance_table_le_walk_length {u target : Vertex} (p : graph.Walk u target) :
-    distanceTable u target ≤ p.length := by
-  induction p with
-  | nil => exact Nat.le_of_eq (distance_table_self _)
-  | @cons u v target edge tail ih =>
-      calc
-        distanceTable u target ≤ distanceTable v target + 1 :=
-          distance_table_edge_le target u v edge
-        _ ≤ tail.length + 1 := Nat.add_le_add_right ih 1
-
-private theorem dist_eq_distance_table (u v : Vertex) : graph.dist u v = distanceTable u v := by
-  refine le_antisymm ?_ ?_
-  · exact (SimpleGraph.dist_le (shortestWalk u v).val).trans_eq (shortestWalk u v).property
-  · obtain ⟨p, hp⟩ := graph_connected.exists_walk_length_eq_dist u v
-    exact (distance_table_le_walk_length p).trans_eq hp
+/-- Certify the zero entries, the bound on oriented edges, and the decreasing steps. -/
+private theorem graph_distances : graph.Connected ∧ ∀ u v, graph.dist u v = distanceTable u v := by
+  apply OmegaMath.Combinatorics.Graph.GraphDistance.distance_certificate graph distanceTable
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 /-- The multiplicity of distance k from v to S. -/
 private def histogram {V : Type*} (d : V → V → ℕ) (S : Finset V) (v : V) (k : ℕ) : ℕ :=
@@ -193,7 +146,7 @@ private theorem singleton_distance_class (S : Finset Vertex) (hNonempty : S.None
     (hProper : S ≠ Finset.univ) :
     ∃ v : Vertex, v ∉ S ∧ outsideClass graph S v = {v} := by
   have hDist : graph.dist = distanceTable :=
-    funext fun u => funext (dist_eq_distance_table u)
+    funext fun u => funext (graph_distances.2 u)
   obtain ⟨v, hv, hUnique⟩ := singleton_histogram S hNonempty hProper
   refine ⟨v, hv, ?_⟩
   ext w
@@ -214,7 +167,7 @@ private theorem singleton_distance_class (S : Finset Vertex) (hNonempty : S.None
 /-- The ten-vertex witness has a singleton outside class for every eligible set. -/
 theorem result : ¬ claim := by
   intro h
-  obtain ⟨S, hNonempty, hProper, hClasses⟩ := h 10 (by decide) graph graph_connected
+  obtain ⟨S, hNonempty, hProper, hClasses⟩ := h 10 (by decide) graph graph_distances.1
   obtain ⟨v, hv, hSingleton⟩ := singleton_distance_class S hNonempty hProper
   have hSize := hClasses v hv
   rw [hSingleton, Finset.card_singleton] at hSize
