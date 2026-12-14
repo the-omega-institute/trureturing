@@ -76,7 +76,6 @@
         {"pattern": "tools/scripts/worktree/lean-cache-input.sh", "optional": false},
         {"pattern": "tools/scripts/worktree/lean_cache.py", "optional": false},
         {"pattern": "tools/scripts/worktree/cache_material.py", "optional": false},
-        {"pattern": "tools/scripts/worktree/lean-cache-ensure.sh", "optional": false},
         {"pattern": "tools/scripts/worktree/lean-cache-run.sh", "optional": false},
         {"pattern": "tools/scripts/worktree/lean-git/git", "optional": false},
         {"pattern": "tools/scripts/worktree/lean-cache-publish.sh", "optional": false},
