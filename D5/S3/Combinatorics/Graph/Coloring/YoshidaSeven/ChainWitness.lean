@@ -82,22 +82,6 @@ def checkWitness {t n : Nat} (E : Edges t) (mask : Nat) (r : ChainRow t n) : Boo
   checkShape E r && (List.finRange 6).all fun j =>
     (used E r j).all fun i => mask.testBit i == r.color j
 
-/-- The terminal link of an accepted row uses each target edge label at a distinct host edge. -/
-theorem edge_injective_of_checkWitness {t n mask : Nat} {E : Edges t} {r : ChainRow t n}
-    (h : checkWitness E mask r = true) : Function.Injective (edge E) := by
-  obtain ⟨shape, nodup⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1
-  obtain ⟨card, _, _⟩ := of_decide_eq_true shape
-  have full : r.masks 5 = Finset.univ := Finset.eq_univ_of_card _ (by simpa using card 5)
-  have usedNodup : ((List.finRange 6).flatMap (used E r)).Nodup := of_decide_eq_true nodup
-  have terminalNodup : (used E r 5).Nodup :=
-    (List.pairwise_flatMap.mp usedNodup).1 5 (List.mem_finRange 5)
-  intro i j eq
-  have activeMem (k : Fin 6) : k ∈ active r 5 := (mem_active r 5 k).mpr (by simp [full])
-  have placedEq : placed E (r.place 5) i = placed E (r.place 5) j :=
-    congrArg (Sym2.map (r.place 5)) eq
-  exact List.inj_on_of_nodup_map terminalNodup (activeMem i) (activeMem j)
-    (congrArg edgeIndex placedEq)
-
 private theorem checked_disjoint {t n : Nat} {E : Edges t} {r : ChainRow t n}
     (h : ((List.finRange 6).flatMap (used E r)).Nodup)
     {j k : Fin 6} (hjk : j ≠ k) {i l : Fin 6}

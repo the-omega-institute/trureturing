@@ -33,6 +33,22 @@ private theorem normalize_twelve (c : Coloring 12) :
     YoshidaTen.normalize_extension (YoshidaEleven.edgePartition 11) h11bound h11
   exact ⟨i, hi, s9, hs9, s10, hs10, s11, hs11, s12, hs12, h12⟩
 
+/-- The terminal link of an accepted row uses each target edge label at a distinct host edge. -/
+private theorem edge_injective_of_checkWitness {t n mask : Nat} {E : Edges t} {r : ChainRow t n}
+    (h : checkWitness E mask r = true) : Function.Injective (edge E) := by
+  obtain ⟨shape, nodup⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1
+  obtain ⟨card, _, _⟩ := of_decide_eq_true shape
+  have full : r.masks 5 = Finset.univ := Finset.eq_univ_of_card _ (by simpa using card 5)
+  have usedNodup : ((List.finRange 6).flatMap (used E r)).Nodup := of_decide_eq_true nodup
+  have terminalNodup : (used E r 5).Nodup :=
+    (List.pairwise_flatMap.mp usedNodup).1 5 (List.mem_finRange 5)
+  intro i j eq
+  have activeMem (k : Fin 6) : k ∈ active r 5 := (mem_active r 5 k).mpr (by simp [full])
+  have placedEq : placed E (r.place 5) i = placed E (r.place 5) j :=
+    congrArg (Sym2.map (r.place 5)) eq
+  exact List.inj_on_of_nodup_map terminalNodup (activeMem i) (activeMem j)
+    (congrArg edgeIndex placedEq)
+
 /-- A depth-four cover over the order-eight catalog forces a chain in every order-twelve coloring. -/
 theorem forces_twelve_of_prefixes {t : Nat} {E : Edges t}
     (hne : ∀ i, (E i).1 ≠ (E i).2)
