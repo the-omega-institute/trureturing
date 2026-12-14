@@ -10,9 +10,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_apply_ae` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
@@ -24,9 +22,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_contraction` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
