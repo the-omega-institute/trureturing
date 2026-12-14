@@ -181,37 +181,26 @@ private theorem factor_memLp {m a e : ℝ} (hm : 0 < m) (ha : 0 ≤ a)
   · exact indicator_of_mem hw _
   · simp [mass, factor, hw]
 
-
 local notation "μ" => (volume : Measure ℝ)
 
-private theorem section_inner {f g : ℝ → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-    ⟪hf.toLp f, hg.toLp g⟫_ℂ = ∫ w, conj (f w) * g w := by
-  rw [L2.inner_def]
+private theorem conj_section_inner {f g : ℝ → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
+    ⟪hg.star.toLp (star g), hf.star.toLp (star f)⟫_ℂ = ∫ w, conj (f w) * g w := by
+  rw [KernelSections.section_inner μ hg]
   apply integral_congr_ae
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with w hw hw'
-  rw [RCLike.inner_apply', hw, hw']
-
-private theorem lp_sq (f : Lp ℂ 2 μ) : ‖f‖ ^ 2 = ∫ w, ‖f w‖ ^ 2 := by
-  rw [← Lp.toLp_coeFn f (Lp.memLp f), Lp.norm_toLp,
-    (Lp.memLp f).eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num)]
-  simp only [Lp.toLp_coeFn, ENNReal.toReal_ofNat, Real.rpow_two]
-  rw [ENNReal.toReal_ofReal (by positivity),
-    show (2 : ℝ)⁻¹ = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow,
-    Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
-
-private theorem memLp_swap {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 ((μ).prod μ)) :
-    MemLp (K ∘ Prod.swap) 2 ((μ).prod μ) :=
-  hK.comp_measurePreserving ((show MeasurePreserving Prod.swap ((μ).prod μ) ((μ).prod μ) from measurePreserving_swap))
+  filter_upwards [hf.star.coeFn_toLp] with w hw
+  rw [hw]
+  exact mul_comm _ _
 
 private theorem column_data {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 ((μ).prod μ)) :
     (∀ᵐ u ∂μ, MemLp (fun w => K (w,u)) 2 μ) ∧
       Integrable (fun u => ∫ w, ‖K (w,u)‖ ^ 2) μ := by
-  have hsq := (memLp_two_iff_integrable_sq_norm hK.aestronglyMeasurable).1 hK
-  refine ⟨?_, ?_⟩
-  · filter_upwards [hK.aestronglyMeasurable.prodMk_right, hsq.prod_left_ae] with u hu hi
-    exact (memLp_two_iff_integrable_sq_norm hu).2 hi
-  · simpa only [Real.norm_eq_abs, abs_pow, abs_norm] using
-      ((integrable_prod_iff' hsq.aestronglyMeasurable).1 hsq).2
+  have hswap : MemLp (K ∘ Prod.swap) 2 (Measure.prod μ μ) := by
+    have h : star (fun p : ℝ × ℝ => conj (K (p.2, p.1))) = K ∘ Prod.swap :=
+      funext fun p => star_star (K (p.2, p.1))
+    rw [← h]
+    exact (KernelSections.memLp_conj_swap μ hK).star
+  exact ⟨KernelSections.kernel_section_memLp μ hswap,
+    KernelSections.kernel_mass_integrable μ hswap⟩
 
 private theorem mixed_kernel_memLp {F G : ℝ × ℝ → ℂ}
     (hF : Measurable F) (hG : Measurable G) (hFL : MemLp F 2 ((μ).prod μ))
@@ -230,14 +219,11 @@ private theorem mixed_kernel_memLp {F G : ℝ × ℝ → ℂ}
   filter_upwards [quasiMeasurePreserving_fst.ae hFc, quasiMeasurePreserving_snd.ae hGc] with p hp hq
   change ‖‖K p‖ ^ 2‖ ≤ _
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-  rw [show K p = ⟪hp.toLp _, hq.toLp _⟫_ℂ from (section_inner hp hq).symm]
-  have hn := norm_inner_le_norm (𝕜 := ℂ) (hp.toLp _) (hq.toLp _)
+  rw [show K p = ⟪hq.star.toLp _, hp.star.toLp _⟫_ℂ from (conj_section_inner hp hq).symm]
+  have hn := norm_inner_le_norm (𝕜 := ℂ) (hq.star.toLp _) (hp.star.toLp _)
   have he := (sq_le_sq₀ (norm_nonneg _) (by positivity)).2 hn
-  rw [mul_pow, lp_sq, lp_sq] at he
-  have hs (f : ℝ → ℂ) (hf : MemLp f 2 μ) :
-      (∫ w, ‖hf.toLp f w‖ ^ 2) = ∫ w, ‖f w‖ ^ 2 :=
-    integral_congr_ae (by filter_upwards [hf.coeFn_toLp] with w hw; rw [hw])
-  simpa only [hs _ hp, hs _ hq] using he
+  rw [mul_pow, KernelSections.section_norm μ hq, KernelSections.section_norm μ hp] at he
+  simpa only [mul_comm] using he
 
 private theorem mixed_gram_trace {F G : ℝ × ℝ → ℂ}
     (hF : MemLp F 2 ((μ).prod μ)) (hG : MemLp G 2 ((μ).prod μ)) :
@@ -272,7 +258,8 @@ private theorem mixed_gram_trace {F G : ℝ × ℝ → ℂ}
         simp only [f, norm_mul, Complex.norm_conj]
         nlinarith [sq_nonneg (‖A (b i) w‖ - ‖B (b i) w‖),
           mul_nonneg (norm_nonneg (A (b i) w)) (norm_nonneg (B (b i) w))]
-      _ = _ := by rw [integral_add hA hB, lp_sq, lp_sq]
+      _ = _ := by
+        rw [integral_add hA hB, KernelSections.lp_norm_sq_integral, KernelSections.lp_norm_sq_integral]
   have hs := (summable_norm_sq_apply_of_hilbertBasis s b
     (integralKernelOp_hilbertSchmidt μ F hF)).add (summable_norm_sq_apply_of_hilbertBasis s b
       (integralKernelOp_hilbertSchmidt μ G hG))
@@ -280,33 +267,26 @@ private theorem mixed_gram_trace {F G : ℝ × ℝ → ℂ}
     Summable.of_nonneg_of_le (fun _ => integral_nonneg fun _ => norm_nonneg _) hbound hs
   have hparseval : (fun w => ∑' i, f i w) =ᵐ[μ]
       fun w => ∫ u, conj (F (w,u)) * G (w,u) := by
-    have hrow {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 ((μ).prod μ)) :
-        ∀ᵐ w ∂μ, MemLp (fun u => K (w,u)) 2 μ :=
-      (column_data (memLp_swap hK)).1
     have hAe : ∀ᵐ w ∂μ, ∀ i, (A (b i) : ℝ → ℂ) w =
         ∫ u, F (w,u) * b i u :=
       ae_all_iff.2 fun i => integralKernelOp_ae μ F hF (b i)
     have hBe : ∀ᵐ w ∂μ, ∀ i, (B (b i) : ℝ → ℂ) w =
         ∫ u, G (w,u) * b i u :=
       ae_all_iff.2 fun i => integralKernelOp_ae μ G hG (b i)
-    filter_upwards [hAe, hBe, hrow hF, hrow hG] with w hAw hBw hFw hGw
+    filter_upwards [hAe, hBe, KernelSections.kernel_section_memLp μ hF,
+      KernelSections.kernel_section_memLp μ hG] with w hAw hBw hFw hGw
     let x := hFw.star.toLp (star (fun u => F (w,u)))
     let y := hGw.star.toLp (star (fun u => G (w,u)))
-    have hx (i : s) : A (b i) w = ⟪x, b i⟫_ℂ := by
-      rw [hAw, ← Lp.toLp_coeFn (b i) (Lp.memLp (b i)), section_inner]
-      simp
-    have hy (i : s) : B (b i) w = ⟪y, b i⟫_ℂ := by
-      rw [hBw, ← Lp.toLp_coeFn (b i) (Lp.memLp (b i)), section_inner]
-      simp
+    have hx (i : s) : A (b i) w = ⟪x, b i⟫_ℂ :=
+      (hAw i).trans (KernelSections.section_inner μ hFw (b i)).symm
+    have hy (i : s) : B (b i) w = ⟪y, b i⟫_ℂ :=
+      (hBw i).trans (KernelSections.section_inner μ hGw (b i)).symm
     calc
       _ = ∑' i, ⟪y, b i⟫_ℂ * ⟪b i, x⟫_ℂ := by
         simp only [f, hx, hy, inner_conj_symm]
         exact tsum_congr fun _ => mul_comm _ _
       _ = ⟪y, x⟫_ℂ := b.tsum_inner_mul_inner y x
-      _ = _ := by
-        change ⟪hGw.star.toLp _, hFw.star.toLp _⟫_ℂ = _
-        rw [section_inner]
-        simp [mul_comm]
+      _ = _ := conj_section_inner hFw hGw
   change trace (star A * B) hT = _
   rw [trace_eq_of_hilbertBasis hT b]
   change (∑' i, ⟪b i, (star A * B) (b i)⟫_ℂ) = _
