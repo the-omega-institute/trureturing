@@ -187,6 +187,9 @@ private theorem signed_event_maximum {α : Type*} [MeasurableSpace α] {μ : Mea
 
 theorem corner_all_events_optimum {n : ℕ} {b : ℝ} (hn : 0 < n)
     (hb : 1 < b) (hc : b^3 = (n : ℝ) + 1) :
+    MeasurableSet (planarCap (capCut b)) ∧
+    planarCap (capCut b) ⊆ planarCap 1 ∧
+    eventGap n (planarCap (capCut b)) = (b-1)*(b+1)^3 / (b^2+b+1)^2 ∧
     IsGreatest {r : ℝ | ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
       r = |eventGap n E|} ((b-1)*(b+1)^3 / (b^2+b+1)^2) := by
   let g : ℝ × ℝ → ℝ := fun z => localDensity n (z.1 + z.2) - 1
@@ -208,7 +211,8 @@ theorem corner_all_events_optimum {n : ℕ} {b : ℝ} (hn : 0 < n)
     rw [eventGap, inherited_volume_fraction n hcap0.le, fresh_volume_fraction hcap0.le]
     exact cap_gap hb hc
   have hgn : 0 ≤ (b-1)*(b+1)^3 / (b^2+b+1)^2 := by positivity
-  refine ⟨⟨planarCap (capCut b), (isClosed_planarCap _).measurableSet, hCapSub, ?_⟩, ?_⟩
+  have hCapMeas := (isClosed_planarCap (capCut b)).measurableSet
+  refine ⟨hCapMeas, hCapSub, hcapGap, ⟨⟨planarCap (capCut b), hCapMeas, hCapSub, ?_⟩, ?_⟩⟩
   · simp [hcapGap, abs_of_nonneg hgn]
   have hg : Measurable g := by
     unfold g localDensity
@@ -250,10 +254,12 @@ theorem corner_all_events_optimum {n : ℕ} {b : ℝ} (hn : 0 < n)
 
 /-- Seven marked returns give the exact discrepancy over all local Borel events. -/
 theorem seven_returns_variation :
+    eventGap 7 (planarCap (3/7)) = 27/49 ∧
     IsGreatest {r : ℝ | ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
       r = |eventGap 7 E|} (27/49) := by
-  convert corner_all_events_optimum (n := 7) (b := 2) (by decide) (by norm_num)
-    (by norm_num) using 1 <;> norm_num
+  obtain ⟨_, _, cap, optimum⟩ := corner_all_events_optimum (n := 7) (b := 2)
+    (by decide) (by norm_num) (by norm_num)
+  exact ⟨by norm_num [capCut] at cap ⊢; exact cap, by norm_num at optimum ⊢; exact optimum⟩
 
 private noncomputable def uniformVariation (b : ℝ) : ℝ :=
   (b - 1) * (b + 1)^3 / (b^2 + b + 1)^2

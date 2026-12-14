@@ -13,6 +13,7 @@ internal sealed class OctantRestartUniformReadoutDocument : IScribeDocumentDefin
             Result("uniform-corner-density", "conditional_uniform_density", "The normalized conditional area density", "The Jacobian is a reciprocal cube. The total area of the retained cell supplies the quadratic normalization."),
             Result("uniform-corner-optimum", "corner_all_events_optimum", "The maximizing cap over all Borel events", "The normalized density crosses one at the cube-root cut. The positive region maximizes the signed integral and complements account for the absolute difference."),
             Result("seven-corner-returns", "seven_returns_variation", "The exact variation after seven returns", "The positive cube root is two, giving a maximizing discrepancy of twenty-seven forty-ninths."),
+            Result("uniform-corner-complement", "uniform_variation_complement", "The exact complement of uniform variation", "Subtract the exact uniform optimum from one to obtain the rational expression used in the rate."),
             Result("uniform-corner-rate", "uniform_variation_asymptotic", "The uniform complement rate", "Divide the exact complement formula by the leading powers of the positive cube root to compute the limit."))));
 
     private static DocumentBlock Result(string id, string declaration, string title, string content) =>
