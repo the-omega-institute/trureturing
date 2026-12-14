@@ -110,28 +110,6 @@ theorem primitiveCoefficient_spec_coords (p : ℕ) [Fact p.Prime] :
   have hp : upperEndpoint p = (⟨1/2,1/8⟩ : Endpoint p) := by ext <;> simp [upperEndpoint]
   simpa only [hp] using primitiveCoefficient_spec p
 
-/-- The six possible exceptional inert primes all have a nonzero explicit
-Chebyshev primitive coefficient. -/
-theorem exceptional_values :
-    @primitiveCoefficient 7 ⟨by norm_num⟩ = 6 ∧
-    @primitiveCoefficient 11 ⟨by norm_num⟩ = 8 ∧
-    @primitiveCoefficient 19 ⟨by norm_num⟩ = 10 ∧
-    @primitiveCoefficient 331 ⟨by norm_num⟩ = 50 ∧
-    @primitiveCoefficient 2351 ⟨by norm_num⟩ = 55 ∧
-    @primitiveCoefficient 16607 ⟨by norm_num⟩ = 15328 := by
-  constructor
-  · decide +kernel
-  constructor
-  · decide +kernel
-  constructor
-  · decide +kernel
-  constructor
-  · decide +kernel
-  constructor
-  · decide +kernel
-  · decide +kernel
-
-
 end NativeCircleExceptionalResidues
 
 namespace NativeCircleExceptionalPrimeList
@@ -553,7 +531,7 @@ private theorem small_nonzero (p : ℕ) [Fact p.Prime] (n : ℕ) (hn : 0 < n) (h
   intro hz
   exact (not_le_of_gt h) (Nat.le_of_dvd hn ((ZMod.natCast_eq_zero_iff n p).mp hz))
 
-theorem h16 (p : ℕ) [Fact p.Prime] (h7 : 7 < p) : (16 : ZMod p) ≠ 0 := by
+private theorem h16 (p : ℕ) [Fact p.Prime] (h7 : 7 < p) : (16 : ZMod p) ≠ 0 := by
   rw [show (16 : ZMod p) = 2^4 by norm_num]
   exact pow_ne_zero _ (small_nonzero p 2 (by decide) (by omega))
 

@@ -413,6 +413,24 @@ private theorem nat_cast_nonzero_below (q n : ℕ) (h₀ : 0 < n) (h : n < q) :
 private theorem six_nonzero
     (h : p=7 ∨ p=11 ∨ p=19 ∨ p=331 ∨ p=2351 ∨ p=16607) :
     primitiveCoefficient p ≠ 0 := by
+  have exceptional_values :
+      @primitiveCoefficient 7 ⟨by norm_num⟩ = 6 ∧
+      @primitiveCoefficient 11 ⟨by norm_num⟩ = 8 ∧
+      @primitiveCoefficient 19 ⟨by norm_num⟩ = 10 ∧
+      @primitiveCoefficient 331 ⟨by norm_num⟩ = 50 ∧
+      @primitiveCoefficient 2351 ⟨by norm_num⟩ = 55 ∧
+      @primitiveCoefficient 16607 ⟨by norm_num⟩ = 15328 := by
+    constructor
+    · decide +kernel
+    constructor
+    · decide +kernel
+    constructor
+    · decide +kernel
+    constructor
+    · decide +kernel
+    constructor
+    · decide +kernel
+    · decide +kernel
   obtain ⟨h7,h11,h19,h331,h2351,h16607⟩ := exceptional_values
   rcases h with h | h | h | h | h | h <;> subst p
   · rw [h7]; exact nat_cast_nonzero_below 7 6 (by decide) (by decide)
