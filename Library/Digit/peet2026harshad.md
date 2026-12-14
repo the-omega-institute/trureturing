@@ -18,7 +18,7 @@ triage: anchor
 
 ## Verified locator
 
-The arXiv v1 text defines the exact digit-sum quotient and distinctness rule in §2 on printed p. 2. Lemma 3.3 on p. 3 identifies the legal multipliers, Lemma 3.4 gives the digit-count bound, and Lemma 3.7 on p. 4 gives the digit-sum congruence. Conjecture 7.1 on p. 11 reads “For any base b, every Harshad sequence with a₀ = 1 terminates.” [arXiv v1](https://arxiv.org/abs/2612.12178v1) · [§2](https://arxiv.org/pdf/2612.12178v1#page=2) · [Lemmas 3.3–3.4](https://arxiv.org/pdf/2612.12178v1#page=3) · [Lemma 3.7](https://arxiv.org/pdf/2612.12178v1#page=4) · [Conjecture 7.1](https://arxiv.org/pdf/2612.12178v1#page=11)
+The arXiv v1 text defines the exact digit-sum quotient and distinctness rule in §2 on printed p. 2. Lemma 3.3 on p. 3 identifies the legal multipliers, Lemma 3.4 gives the digit-count bound, and Lemma 3.7 on p. 4 gives the digit-sum congruence. Conjecture 7.1 on p. 11 reads “For any base b, every Harshad sequence with a₀ = 1 terminates.” [arXiv v1](https://arxiv.org/abs/2612.12178v1) · [10.48550/arXiv.2612.12178](https://doi.org/10.48550/arXiv.2612.12178) · [§2](https://arxiv.org/pdf/2612.12178v1#page=2) · [Lemmas 3.3–3.4](https://arxiv.org/pdf/2612.12178v1#page=3) · [Lemma 3.7](https://arxiv.org/pdf/2612.12178v1#page=4) · [Conjecture 7.1](https://arxiv.org/pdf/2612.12178v1#page=11)
 
 ## Statement and scope
 
