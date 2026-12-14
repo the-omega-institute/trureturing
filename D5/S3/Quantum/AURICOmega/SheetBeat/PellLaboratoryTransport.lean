@@ -73,14 +73,22 @@ private def perm3 : Fin 6 → Equiv.Perm (Fin 3) :=
 
 -- Each entry stores the row permutation, column permutation, and nine sign bits.
 private def gateActionData : Fin 64 → Fin 6 × Fin 6 × Nat := ![
-  (1, 3, 373), (2, 0, 360), (2, 0, 54), (1, 3, 222), (2, 0, 195), (1, 3, 384), (1, 3, 43), (2, 0, 413),
-  (5, 0, 195), (1, 4, 5), (1, 4, 347), (5, 0, 360), (1, 4, 430), (5, 0, 54), (5, 0, 413), (1, 4, 240),
-  (5, 0, 45), (1, 4, 235), (1, 4, 437), (5, 0, 390), (1, 4, 320), (5, 0, 216), (5, 0, 371), (1, 4, 30),
-  (1, 3, 6), (2, 0, 27), (2, 0, 325), (1, 3, 429), (2, 0, 432), (1, 3, 243), (1, 3, 344), (2, 0, 238),
-  (5, 0, 432), (1, 4, 374), (1, 4, 40), (5, 0, 27), (1, 4, 221), (5, 0, 325), (5, 0, 238), (1, 4, 387),
-  (1, 3, 232), (2, 0, 245), (2, 0, 427), (1, 3, 323), (2, 0, 350), (1, 3, 29), (1, 3, 438), (2, 0, 0),
-  (1, 3, 411), (2, 0, 390), (2, 0, 216), (1, 3, 48), (2, 0, 45), (1, 3, 366), (1, 3, 197), (2, 0, 371),
-  (5, 0, 350), (1, 4, 408), (1, 4, 198), (5, 0, 245), (1, 4, 51), (5, 0, 427), (5, 0, 0), (1, 4, 365)]
+  (1, 3, 373), (2, 0, 360), (2, 0, 54), (1, 3, 222),
+  (2, 0, 195), (1, 3, 384), (1, 3, 43), (2, 0, 413),
+  (5, 0, 195), (1, 4, 5), (1, 4, 347), (5, 0, 360),
+  (1, 4, 430), (5, 0, 54), (5, 0, 413), (1, 4, 240),
+  (5, 0, 45), (1, 4, 235), (1, 4, 437), (5, 0, 390),
+  (1, 4, 320), (5, 0, 216), (5, 0, 371), (1, 4, 30),
+  (1, 3, 6), (2, 0, 27), (2, 0, 325), (1, 3, 429),
+  (2, 0, 432), (1, 3, 243), (1, 3, 344), (2, 0, 238),
+  (5, 0, 432), (1, 4, 374), (1, 4, 40), (5, 0, 27),
+  (1, 4, 221), (5, 0, 325), (5, 0, 238), (1, 4, 387),
+  (1, 3, 232), (2, 0, 245), (2, 0, 427), (1, 3, 323),
+  (2, 0, 350), (1, 3, 29), (1, 3, 438), (2, 0, 0),
+  (1, 3, 411), (2, 0, 390), (2, 0, 216), (1, 3, 48),
+  (2, 0, 45), (1, 3, 366), (1, 3, 197), (2, 0, 371),
+  (5, 0, 350), (1, 4, 408), (1, 4, 198), (5, 0, 245),
+  (1, 4, 51), (5, 0, 427), (5, 0, 0), (1, 4, 365)]
 
 def gateAction (g : Fin 64) : SignedSquareAction :=
   let (r, c, mask) := gateActionData g
@@ -91,6 +99,7 @@ private def gateIndex (block slot : Fin 8) : Fin 64 :=
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block0 :
     ∀ slot : Fin 8, (gateAction (gateIndex 0 slot)).ActsBy (gateTable (gateIndex 0 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -98,6 +107,7 @@ private theorem gateTable_block0 :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block1 :
     ∀ slot : Fin 8, (gateAction (gateIndex 1 slot)).ActsBy (gateTable (gateIndex 1 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -105,6 +115,7 @@ private theorem gateTable_block1 :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block2 :
     ∀ slot : Fin 8, (gateAction (gateIndex 2 slot)).ActsBy (gateTable (gateIndex 2 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -112,6 +123,7 @@ private theorem gateTable_block2 :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block3 :
     ∀ slot : Fin 8, (gateAction (gateIndex 3 slot)).ActsBy (gateTable (gateIndex 3 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -119,6 +131,7 @@ private theorem gateTable_block3 :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block4 :
     ∀ slot : Fin 8, (gateAction (gateIndex 4 slot)).ActsBy (gateTable (gateIndex 4 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -126,6 +139,7 @@ private theorem gateTable_block4 :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block5 :
     ∀ slot : Fin 8, (gateAction (gateIndex 5 slot)).ActsBy (gateTable (gateIndex 5 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -133,6 +147,7 @@ private theorem gateTable_block5 :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block6 :
     ∀ slot : Fin 8, (gateAction (gateIndex 6 slot)).ActsBy (gateTable (gateIndex 6 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -140,6 +155,7 @@ private theorem gateTable_block6 :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all 72 matrix conjugations in this block.
 private theorem gateTable_block7 :
     ∀ slot : Fin 8, (gateAction (gateIndex 7 slot)).ActsBy (gateTable (gateIndex 7 slot)) := by
   unfold SignedSquareAction.ActsBy
@@ -528,7 +544,8 @@ def terminalBell (gs : List (Fin 64)) : Mat :=
 /-- Direct rational Bell trace on the Pell coefficient fold. -/
 theorem laboratoryBell_pellTrace (c : ℚ) (gs : List (Fin 64)) (p : Coefficients) :
     (laboratoryFold c gs p.payload * laboratoryBell).trace =
-      (((chronologicalRows gs).foldl (fun q r => q.step c r) p).payload * (terminalBell gs)).trace := by
+      (((chronologicalRows gs).foldl (fun q r => q.step c r) p).payload *
+        terminalBell gs).trace := by
   rw [laboratoryTrace, comovingFold_payload, terminalBell]
 
 /-- The signed real laboratory score is the cast of the rational terminal score. -/

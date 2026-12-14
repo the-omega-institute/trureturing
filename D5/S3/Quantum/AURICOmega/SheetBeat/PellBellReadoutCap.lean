@@ -270,7 +270,8 @@ private theorem sideDisk (u v : ℚ) (hd : u ^ 2 + v ^ 2 ≤ 1) :
       + (bound + multiplier / side ^ 2) * (side * u - 2 / (bound + multiplier / side ^ 2)) ^ 2
       + (bound + multiplier) * (v - 2 / (bound + multiplier)) ^ 2
       + multiplier * (1 - u ^ 2 - v ^ 2) := by
-        have h4 := mul_nonneg (by norm_num [side, multiplier] : 0 ≤ bound + multiplier / side ^ 2) h1
+        have h4 := mul_nonneg
+          (by norm_num [side, multiplier] : 0 ≤ bound + multiplier / side ^ 2) h1
         have h5 := mul_nonneg (by norm_num [multiplier] : 0 ≤ bound + multiplier) h2
         exact (le_add_of_nonneg_right h4).trans
           ((le_add_of_nonneg_right h5).trans (le_add_of_nonneg_right h3))
@@ -381,6 +382,7 @@ open scoped BigOperators
 def labBell : Mat := square 0 2 + square 2 0 + square 2 1 - square 1 2
 
 set_option maxHeartbeats 2500000 in
+-- Expanding the nine axes and four matrix entries uses repeated ring normalization.
 /-- The conserved five-coefficient support gives the only possible contributions
 to the trace against a linear combination of the frozen nine axes. -/
 theorem trace_comb (p : Coefficients) (k : Fin 3 → Fin 3 → ℚ) :
@@ -393,6 +395,7 @@ theorem trace_comb (p : Coefficients) (k : Fin 3 → Fin 3 → ℚ) :
   ring
 
 set_option maxHeartbeats 1000000 in
+-- The direct laboratory trace expands four products before ring normalization.
 /-- The fixed laboratory Bell readout pairs with the four supported arms. -/
 theorem trace_labBell (p : Coefficients) :
     Matrix.trace (p.payload * labBell) = 4 * (2 * p.x + p.a + p.b) := by
@@ -451,9 +454,11 @@ theorem abs_weighted_cross_le (r c : Fin 3) (k : Fin 3 → Fin 3 → ℚ) (x a b
   have hl := le_max_left (4 * (2 * x + a + b)) (2 : ℚ)
   have hr := le_max_right (4 * (2 * x + a + b)) (2 : ℚ)
   rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℚ) ≤ 4)]
-  simp only [abs_mul, abs_of_nonneg hx, abs_of_nonneg ha, abs_of_nonneg hb, abs_of_nonneg hz] at htriangle
+  simp only [abs_mul, abs_of_nonneg hx, abs_of_nonneg ha, abs_of_nonneg hb,
+    abs_of_nonneg hz] at htriangle
   fin_cases r <;> fin_cases c <;>
-    norm_num [OnArm, Fin.isValue, abs_of_nonneg hx, abs_of_nonneg ha, abs_of_nonneg hb, abs_of_nonneg hz] at h20 h21 h02 h12 h22 <;>
+    norm_num [OnArm, Fin.isValue, abs_of_nonneg hx, abs_of_nonneg ha,
+      abs_of_nonneg hb, abs_of_nonneg hz] at h20 h21 h02 h12 h22 <;>
     linarith only [h20, h21, h02, h12, h22, htriangle, hx1, ha1, hb1, hz1, hl, hr]
 
 end CrossEnvelope
@@ -579,11 +584,13 @@ private theorem coefficientCaps {p : Coefficients} (hw : p.w = 1/4)
     by_contra! h
     have hprod := mul_pos (sub_pos.mpr h) (show 0 < p.a + p.b + (p.w + p.z) by positivity)
     nlinarith only [hDisk, sq_nonneg (2 * p.x), hprod]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith only [hw, hxP, hSP, hab.1, hab.2, abs_nonneg (p.a - p.b), hBand]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    linarith only [hw, hxP, hSP, hab.1, hab.2, abs_nonneg (p.a - p.b), hBand]
 
 /-- Every finite chronological comoving Pell history at retention 9/10
 obeys the bound against every unit-weight signed cross. -/
-private theorem native_cross_bound_coefficients (rows : List (Fin 3)) (r s : Fin 3) (k : Fin 3 → Fin 3 → ℚ)
+private theorem native_cross_bound_coefficients (rows : List (Fin 3)) (r s : Fin 3)
+    (k : Fin 3 → Fin 3 → ℚ)
     (hk : ∀ i j, |k i j| ≤ 1) (hzero : ∀ i j, ¬ OnArm r s i j → k i j = 0) :
     |Matrix.trace ((rows.foldl (fun Y row => normalizedSquare (frameDephase c row Y))
       seed.payload) * comb k)| ≤ 14121 / 5000 := by
@@ -605,7 +612,8 @@ private theorem native_cross_bound_coefficients (rows : List (Fin 3)) (r s : Fin
   · subst rows
     let p := earlier.foldl (fun q row => q.step c row) seed
     have hp := native_cap_block_foldl earlier hc hc1 he hw hz hcap hPSD
-    change _ = p.payload ∧ 0 < p.w ∧ 0 ≤ p.z ∧ HasCap (137 / 10000) p.chart ∧ HasBlockPSD p at hp
+    change _ = p.payload ∧ 0 < p.w ∧ 0 ≤ p.z ∧
+      HasCap (137 / 10000) p.chart ∧ HasBlockPSD p at hp
     obtain ⟨hmat, hwP, hzP, hcapP, hpsdP⟩ := hp
     obtain ⟨hxP, haP, hbP⟩ := chartPositive hwP hzP hcapP
     have hread := step_matching_bound row hwP hzP hxP.le (by positivity) hpsdP
