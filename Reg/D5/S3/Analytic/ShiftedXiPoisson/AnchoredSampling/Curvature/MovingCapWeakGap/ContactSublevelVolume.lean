@@ -30,7 +30,7 @@ private noncomputable def arena : Arena where
   signature := signature
   Law model :=
     let readH := model.readout () ()
-    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 → ∀ η > 0,
     let A := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
     let a := A*D/(A+D)
@@ -39,7 +39,7 @@ private noncomputable def arena : Arena where
     let H (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) :=
       readH (capAt rho p,p.1^5,sample.1,sample.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
-    ∀ η > 0, ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
+    ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
       ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
         let x := scaledDepth p.1 y.1
         let μ := (movingGradient rho (p,x)).2
