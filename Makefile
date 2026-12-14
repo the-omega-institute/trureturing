@@ -839,10 +839,11 @@ clean_lanes_worktree = mise --quiet -C Meta/clean-lanes exec cargo:chrono-harnes
 
 .PHONY: clean-lanes
 clean-lanes: export CLEAN_LANES_BASE := $(value BASE)
-clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter 1,$(value FORCE)),1,0)
+clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter command line,$(origin FORCE)),$(value FORCE),0)
 clean-lanes:
-	@args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
-	if [[ "$$CLEAN_LANES_FORCE" == 1 ]]; then args=(clean-lanes --legacy "$${args[@]:1}" --force); fi; \
+	@test -s Meta/clean-lanes/mise.toml || { echo 'missing Meta/clean-lanes/mise.toml' >&2; exit 2; }; \
+	args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
+	case "$$CLEAN_LANES_FORCE" in 0) ;; 1) args+=(--force);; *) echo 'FORCE must be 0 or 1' >&2; exit 2;; esac; \
 	status=0; $(clean_lanes_worktree) "$${args[@]}" || status=$$?; \
 	$(clean_lanes_worktree) agent-pending --host-root . --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
