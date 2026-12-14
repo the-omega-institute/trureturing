@@ -56,8 +56,21 @@ Lean statement: `D5/S3/Quantum/Dynamics/TwoPulseOrder.normSq_im`
 
 A pure unit quaternion has zero scalar part, so its imaginary part has squared norm one. This supplies the unit-axis hypothesis for the pulse lift.
 
+**Theorem 1.4 (Unit relative lift).**
+
+Lean statement: `D5/S3/Quantum/Dynamics/TwoPulseOrder.relative_unit`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/TwoPulseOrder.relative_unit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any real pulse areas and axes with unit imaginary parts, the relative lift C = P̄Q has squared norm one. Conjugation preserves the squared norm, and the squared norm is multiplicative.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.fixed_area_optimum`
 - Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.normSq_im`
 - Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.order_geometry`
+- Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.relative_unit`

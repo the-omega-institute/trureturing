@@ -86,7 +86,7 @@ theorem pulse_unit {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α : ℝ) :
   rw [pulse, normSq_add, normSq_coe, normSq_smul, hu]
   simp [Real.cos_sq_add_sin_sq]
 
-private theorem relative_unit {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
+theorem relative_unit {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
     (α β : ℝ) : normSq (relative u v α β) = 1 := by
   simp [relative, map_mul, pulse_unit hu, pulse_unit hv]
 

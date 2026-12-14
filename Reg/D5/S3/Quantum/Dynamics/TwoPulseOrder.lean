@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.Dynamics.TwoPulseOrder
 import Reg.Support.SingleDependentReadout
 
-/-! # Imaginary-norm readout for pure unit quaternions -/
+/-! # Norm readouts for quaternion axes and the relative pulse lift -/
 
 namespace Reg.D5.S3.Quantum.Dynamics.TwoPulseOrder
 
@@ -83,6 +83,70 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+namespace RelativeUnit
+
+private def liftNorm : Realization signature :=
+  realize signature (fun _ _ => Quaternion.normSq) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law m := ∀ {u v : Quaternion ℝ}, Quaternion.normSq u.im = 1 →
+    Quaternion.normSq v.im = 1 → ∀ α β : ℝ, m.readout () () (relative u v α β) = 1
+
+private theorem rejected_law : ¬ arena.Law zeroNorm := by
+  intro h
+  have hzero : (0 : ℝ) = 1 := h axis_unit.normSq_im axis_unit.normSq_im 0 0
+  norm_num at hzero
+
+private theorem norm_depends : ObservationalDependence signature liftNorm := by
+  intro i
+  cases i
+  refine ⟨(), 1, 0, ?_⟩
+  change Quaternion.normSq (1 : Quaternion ℝ) ≠ Quaternion.normSq (0 : Quaternion ℝ)
+  simp
+
+def family : Registration arena (type_of% (@relative_unit)) where
+  actual := liftNorm
+  bridge := Iff.rfl
+  variation := ⟨relative_unit, zeroNorm, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law liftNorm
+    zeroNorm rejected_law
+  dependence := norm_depends
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@relative_unit) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.TwoPulseOrder.relative_unit.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.TwoPulseOrder.RelativeUnit.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ => Quaternion.normSq) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Dynamics.TwoPulseOrder
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end RelativeUnit
 
 end
 

@@ -84,11 +84,8 @@ private theorem deficit {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
     1 - (rotor u v a b).re =
       2 * (1 - axisDot u v ^ 2) * Real.sin a ^ 2 * Real.sin b ^ 2 := by
   rw [rotor_eq_inverse hu hv]
-  have hA := pulse_unit hu.normSq_im (2 * a)
-  have hB := pulse_unit hv.normSq_im (2 * b)
-  have hC : normSq (relative u v (2 * a) (2 * b)) = 1 := by
-    simp [relative, map_mul, hA, hB]
-  rw [Quaternion.inv_def, hC, inv_one, one_smul, Quaternion.re_star]
+  rw [Quaternion.inv_def, relative_unit hu.normSq_im hv.normSq_im, inv_one, one_smul,
+    Quaternion.re_star]
   rw [(order_geometry hu.normSq_im hv.normSq_im (2 * a) (2 * b)).2.2.1]
   have angle (t : ℝ) : 2 * t / 2 = t := by ring
   simp only [orderParameter, areaFactor, angle]
@@ -100,9 +97,8 @@ private def scalarReadings (x y k : ℝ) : Readings :=
 private theorem measure_eq {e : Edges} (he : e.UnitAxes) :
     measure e = scalarReadings (Real.cos e.a) (Real.cos e.b) e.kappa := by
   have half (t : ℝ) : Real.sin (t / 2) ^ 2 = (1 - Real.cos t) / 2 := by
-    have h := Real.cos_two_mul (t / 2)
-    rw [show 2 * (t / 2) = t by ring] at h
-    linarith [Real.sin_sq_add_cos_sq (t / 2)]
+    rw [Real.sin_sq_eq_half_sub, show 2 * (t / 2) = t by ring]
+    ring
   simp only [measure, deficit he.1 he.2, scalarReadings, Edges.kappa, half, fullFactor,
     Real.sin_sq, Readings.mk.injEq]
   exact ⟨by ring, by ring, by ring⟩
@@ -248,10 +244,8 @@ theorem positive_image (r : Readings) :
 
 private theorem sin_eq_zero_short {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ Real.pi / 2) :
     Real.sin a = 0 ↔ a = 0 := by
-  refine ⟨fun h => ?_, fun h => by simp [h]⟩
-  by_contra hne
-  exact (Real.sin_pos_of_pos_of_lt_pi (lt_of_le_of_ne ha (Ne.symm hne))
-    (by linarith [Real.pi_pos])).ne' h
+  exact Real.sin_eq_zero_iff_of_lt_of_lt (by linarith [Real.pi_pos])
+    (by linarith [Real.pi_pos])
 
 /-- On the short branch blindness is equivalent to a zero edge angle or zero axis parameter. -/
 theorem blind_iff (e : Edges) (he : e.Short) :
