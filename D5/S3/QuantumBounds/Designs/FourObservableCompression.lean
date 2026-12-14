@@ -546,8 +546,9 @@ private theorem squared_product_eq {a b M m : ℝ} (hb : 0 < b) (hab : b ≤ a)
     linarith
   exact ⟨le_antisymm hMa hM', le_antisymm hmb hm'⟩
 
-/-- At a positive maximum both ambient rotation blocks lie in the frame's range.
-The converse follows by compressing the same two blocks. -/
+/-- For `0 < b`, the compression attains the maximum exactly when an orthogonal rebase of `Q`
+intertwines its two canonical rotation blocks of speeds `a` and `b` with `T`.
+At tied speeds, maximizing frames can use different ambient rotation planes. -/
 theorem compression_maximum_iff {T : E →ₗ[ℝ] E} {a b : ℝ}
     (L : LeadingPlanes T a b) (hb : 0 < b) (Q : Frame E) :
     (compression T Q).det = a ^ 2 * b ^ 2 ↔
