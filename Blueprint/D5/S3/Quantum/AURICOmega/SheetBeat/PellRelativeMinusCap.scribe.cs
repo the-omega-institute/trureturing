@@ -21,5 +21,32 @@ internal sealed class PellRelativeMinusCapDocument : IScribeDocumentDefinition
                 + "satisfy the positive-chart cap. For e = (1 − c)/(1 + c), the cap is ((e + M)/(1 + eM))² "
                 + "on Book rows 1 and 2 and M² on Book row 3. Lean indexes the rows from zero. "
                 + "Appendix J.5 uses the frozen transport theorem to identify the comoving row before applying this update."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ordered-side-pair-bound"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.Coefficients.ordered_side_pair_bound"),
+                H("Opposite side rows preserve the correlation of the pinched chart coordinates"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Use one rational retention 0 < c < 1 for Book rows 1 and 2 in that order. "
+                    + "Their Lean indices are 0 and 1. Write e = (1 − c)/(1 + c), "
+                    + "P = (e + M)/(1 + eM), and L = (e − M)/(1 − eM). "
+                    + "The first pinched minus coordinates are A and B. If L ≤ 0, set m = P. "
+                    + "If L > 0, set m = max(A, B). The theorem identifies the two actual "
+                    + "matrix steps and bounds the final relative-minus magnitude by "
+                    + "the product of the Möbius images of m² and −mL."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ordered-side-pair-threshold-is-lub"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.Coefficients.ordered_side_pair_threshold_isLUB"),
+                H("The native parameter interval has a sharp ordered side-pair cap"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "At the fixed-strength Pell threshold, take 46767/453233 ≤ e ≤ 3743/36257 "
+                    + "and M = 137/10000. The real least upper bound over admissible rational "
+                    + "coefficient tuples is the product of the Möbius images of P² and −PL. "
+                    + "The proof constructs actual rational coefficient tuples that approach it."))),
+                DescribeRole.Theorem))));
 }
