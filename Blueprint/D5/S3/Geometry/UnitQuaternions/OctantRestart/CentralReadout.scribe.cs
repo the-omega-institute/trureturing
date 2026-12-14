@@ -10,7 +10,7 @@ internal sealed class OctantRestartCentralReadoutDocument : IScribeDocumentDefin
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Uniqueness of central restart", H("Uniqueness of central restart"), Blocks(
-            Result("central-restart-constant", "central_restart_law_iff_constant", "Central restart equality characterizes constant illumination", "For the source's opposite-edge ordering, the central projective map is a centered contraction. Its constant affine Jacobian converts the equality of event probabilities into equality of normalized density integrals. Continuity on the closed triangle and convergence of the iterates to the barycenter force the density to be constant."))));
+            Result("central-restart-constant", "central_restart_law_iff_constant", "Central restart equality characterizes constant illumination", "For the source's opposite-edge ordering, the central projective map is a centered contraction. Its constant affine Jacobian converts the equality of event probabilities into equality of normalized density integrals. A positive density at the barycenter fixes the normalized multiplier at one. Continuity and convergence of the iterates then force constancy. The positive center value is essential. The nonconstant density w(x,y)=(x−1/3)² vanishes there and still gives the same normalized laws. For contraction factor a, the density and the area supply factors a² and a², which cancel in normalization."))));
 
     private static DocumentBlock Result(string id, string declaration, string title, string content) =>
         Describe.Lean(
