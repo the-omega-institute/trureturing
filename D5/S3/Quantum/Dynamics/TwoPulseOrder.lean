@@ -55,7 +55,8 @@ def orderParameter (u v : ℍ[ℝ]) (α β : ℝ) : ℝ :=
 private theorem im_normSq (q : ℍ[ℝ]) : normSq q = q.re ^ 2 + normSq q.im := by
   simp [normSq_def', add_assoc]
 
-private theorem IsUnitPure.normSq_im {q : ℍ[ℝ]} (hq : IsUnitPure q) : normSq q.im = 1 := by
+/-- A pure unit quaternion has squared imaginary norm one. -/
+theorem IsUnitPure.normSq_im {q : ℍ[ℝ]} (hq : IsUnitPure q) : normSq q.im = 1 := by
   simpa [im_normSq q, hq.1] using hq.2
 
 private theorem dot_self_of_pure {q : ℍ[ℝ]} (hq : q.re = 0) : axisDot q q = normSq q := by

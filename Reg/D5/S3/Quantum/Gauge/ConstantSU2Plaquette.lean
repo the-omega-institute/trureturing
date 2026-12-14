@@ -14,6 +14,11 @@ noncomputable section
 private def zeroReadings : Readings := ⟨0, 0, 0⟩
 private def perpendicularReadings : Readings := ⟨1, 1 / 2, 1 / 2⟩
 private def smallerReadings : Readings := ⟨1 / 2, 1 / 4, 1 / 4⟩
+private def interiorReadings : Readings := ⟨3 / 4, 1 / 4, 1 / 4⟩
+
+private theorem interior_feasible : InteriorShortImage interiorReadings := by
+  norm_num [interiorReadings, InteriorShortImage, Readings.cosFirst,
+    Readings.cosSecond, fullFactor]
 
 private theorem perpendicular_feasible : PositiveShortImage perpendicularReadings := by
   norm_num [perpendicularReadings, PositiveShortImage, PositiveImage, Readings.cosFirst,
@@ -51,7 +56,7 @@ def fixedMeasurement : Realization measurementSignature :=
 private theorem measurement_depends : ObservationalDependence measurementSignature measurement := by
   intro i
   cases i
-  obtain ⟨e, _, h⟩ := (positive_image perpendicularReadings).1 perpendicular_feasible.1
+  obtain ⟨e, _, h, _, _⟩ := (positive_image perpendicularReadings).1 perpendicular_feasible.1
   refine ⟨(), e, zeroEdges, ?_⟩
   change measure e ≠ measure zeroEdges
   rw [h, (blind_iff zeroEdges zero_short).2 (Or.inl rfl)]
@@ -66,7 +71,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law zeroMeasurement := by
   intro h
-  obtain ⟨e, he, hme⟩ := (positive_image perpendicularReadings).1 perpendicular_feasible.1
+  obtain ⟨e, he, hme, _, _⟩ := (positive_image perpendicularReadings).1 perpendicular_feasible.1
   have hzero : recover zeroReadings = (Real.cos e.a, Real.cos e.b, e.kappa) := h e he
   have hactual := inverse_readings e he
   rw [hme, ← hzero] at hactual
@@ -119,11 +124,12 @@ namespace PositiveRange
 
 abbrev arena : Arena where
   signature := measurementSignature
-  Law m := ∀ r : Readings, PositiveImage r ↔ ∃ e : Edges, e.Positive ∧ m.readout () () e = r
+  Law m := ∀ r : Readings, PositiveImage r ↔ ∃ e : Edges, e.Positive ∧
+    m.readout () () e = r ∧ e.a = Real.arccos r.cosFirst ∧ e.b = Real.arccos r.cosSecond
 
 private theorem rejected_law : ¬ arena.Law zeroMeasurement := by
   intro h
-  obtain ⟨e, _, he⟩ := (h perpendicularReadings).1 perpendicular_feasible.1
+  obtain ⟨e, _, he, _, _⟩ := (h perpendicularReadings).1 perpendicular_feasible.1
   exact readings_ne_zero he.symm
 
 def family : Registration arena (type_of% (@positive_image)) where
@@ -157,7 +163,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "arg", "arg", "body", "arg", "fn", "arg"]
+      path := #["body", "arg", "arg", "body", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -279,25 +285,27 @@ namespace Omission
 
 abbrev arena : Arena where
   signature := measurementSignature
-  Law m := ShortOmissionAmbiguity (m.readout () ())
+  Law m := ShortOmissionFibers (m.readout () ())
 
 private theorem rejected_law : ¬ arena.Law zeroMeasurement := by
-  rintro ⟨⟨r, _, ⟨_, _, hp, hr⟩, _⟩, _⟩
-  have he : zeroReadings = r := hr
-  rw [← he] at hp
-  exact (lt_irrefl 0) hp
+  intro h
+  obtain ⟨δ, hδ, hall⟩ := h interiorReadings interior_feasible
+  obtain ⟨⟨e, _, he⟩, _⟩ := (hall 0 (by simpa using hδ)).1
+  have hfull := congrArg Readings.full he
+  change 0 = interiorReadings.full + 0 at hfull
+  norm_num [interiorReadings] at hfull
 
-def family : Registration arena (type_of% (@omission_collisions)) where
+def family : Registration arena (type_of% (@omission_fibers)) where
   actual := measurement
   bridge := Iff.rfl
-  variation := ⟨omission_collisions, zeroMeasurement, rejected_law⟩
+  variation := ⟨omission_fibers, zeroMeasurement, rejected_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law measurement
     zeroMeasurement rejected_law
   dependence := measurement_depends
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@omission_collisions) (Realization measurementSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Gauge.ConstantSU2Plaquette.omission_collisions.__information_unit
+    (@omission_fibers) (Realization measurementSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Gauge.ConstantSU2Plaquette.omission_fibers.__information_unit
   realizationName := `Reg.D5.S3.Quantum.Gauge.ConstantSU2Plaquette.Omission.family
   realizationSource := none
   generated := false
@@ -357,8 +365,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law amplifiedFull := by
   intro h
   have hh := (h perpendicularReadings smallerReadings perpendicular_feasible smaller_feasible
-    (1 / 2) (by norm_num) (by norm_num [perpendicularReadings])
-    (by norm_num [smallerReadings])).1
+    1 (by norm_num) (by norm_num [perpendicularReadings, smallerReadings])).1
   change |100 * perpendicularReadings.full - 100 * smallerReadings.full| ≤ _ at hh
   norm_num [perpendicularReadings, smallerReadings, Readings.error] at hh
 

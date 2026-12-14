@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: Inverse, range, omission collisions and stability for constant SU(2) plaquettes. -/
+   digest: Inverse, range, interior omission fibers and stability for constant SU(2) plaquettes. -/
 
 import D5.S3.Quantum.Dynamics.TwoPulseOrder
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -74,25 +74,22 @@ def PositiveImage (r : Readings) : Prop :=
 def PositiveShortImage (r : Readings) : Prop :=
   PositiveImage r ∧ 0 ≤ r.cosFirst ∧ 0 ≤ r.cosSecond
 
-private theorem unit_im {q : ℍ[ℝ]} (hq : IsUnitPure q) : normSq q.im = 1 := by
-  simpa [normSq_def', hq.1] using hq.2
-
 private theorem rotor_eq_inverse {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
     (a b : ℝ) : rotor u v a b = (relative u v (2 * a) (2 * b))⁻¹ := by
-  have hA := pulse_unit (unit_im hu) (2 * a)
-  have hB := pulse_unit (unit_im hv) (2 * b)
+  have hA := pulse_unit hu.normSq_im (2 * a)
+  have hB := pulse_unit hv.normSq_im (2 * b)
   simp [rotor, Quaternion.inv_def, hA, hB, relative, mul_assoc]
 
 private theorem deficit {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v) (a b : ℝ) :
     1 - (rotor u v a b).re =
       2 * (1 - axisDot u v ^ 2) * Real.sin a ^ 2 * Real.sin b ^ 2 := by
   rw [rotor_eq_inverse hu hv]
-  have hA := pulse_unit (unit_im hu) (2 * a)
-  have hB := pulse_unit (unit_im hv) (2 * b)
+  have hA := pulse_unit hu.normSq_im (2 * a)
+  have hB := pulse_unit hv.normSq_im (2 * b)
   have hC : normSq (relative u v (2 * a) (2 * b)) = 1 := by
     simp [relative, map_mul, hA, hB]
   rw [Quaternion.inv_def, hC, inv_one, one_smul, Quaternion.re_star]
-  rw [(order_geometry (unit_im hu) (unit_im hv) (2 * a) (2 * b)).2.2.1]
+  rw [(order_geometry hu.normSq_im hv.normSq_im (2 * a) (2 * b)).2.2.1]
   have angle (t : ℝ) : 2 * t / 2 = t := by ring
   simp only [orderParameter, areaFactor, angle]
   ring
@@ -241,15 +238,13 @@ private theorem realize {r : Readings} (hr : PositiveImage r) :
   rw [measure_eq hunit, ha, hb, hκ]
   exact hround
 
-/-- The positive image is exact, with a realization by pure unit quaternion axes. -/
+/-- The positive image is exact, with both principal arccos angles attained. -/
 theorem positive_image (r : Readings) :
-    PositiveImage r ↔ ∃ e : Edges, e.Positive ∧ measure e = r := by
-  constructor
-  · intro hr
-    obtain ⟨e, he, hm, _, _⟩ := realize hr
-    exact ⟨e, he, hm⟩
-  · rintro ⟨e, he, rfl⟩
-    exact realized_positive he
+    PositiveImage r ↔ ∃ e : Edges, e.Positive ∧ measure e = r ∧
+      e.a = Real.arccos r.cosFirst ∧ e.b = Real.arccos r.cosSecond := by
+  refine ⟨realize, ?_⟩
+  rintro ⟨e, he, rfl, _, _⟩
+  exact realized_positive he
 
 private theorem sin_eq_zero_short {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ Real.pi / 2) :
     Real.sin a = 0 ↔ a = 0 := by
@@ -287,7 +282,7 @@ theorem short_image (r : Readings) :
       have he : e.Short := ⟨⟨hu, hu⟩, le_rfl, by dsimp [e]; positivity,
         le_rfl, by dsimp [e]; positivity⟩
       exact ⟨e, he, (blind_iff e he).2 (Or.inl rfl)⟩
-    · obtain ⟨e, he, hm, ha, hb⟩ := realize hr
+    · obtain ⟨e, he, hm, ha, hb⟩ := (positive_image r).1 hr
       exact ⟨e, ⟨he.1, he.2.1.le, ha ▸ Real.arccos_le_pi_div_two.mpr hx,
         he.2.2.2.1.le, hb ▸ Real.arccos_le_pi_div_two.mpr hy⟩, hm⟩
   · rintro ⟨e, hs, rfl⟩
@@ -301,7 +296,7 @@ theorem short_image (r : Readings) :
     have haπ : e.a < Real.pi := by linarith [Real.pi_pos]
     have hbπ : e.b < Real.pi := by linarith [Real.pi_pos]
     have hk : 0 < e.kappa := by
-      have h := (order_geometry (unit_im hu.1) (unit_im hu.2) (2 * e.a) (2 * e.b)).1
+      have h := (order_geometry hu.1.normSq_im hu.2.normSq_im (2 * e.a) (2 * e.b)).1
       have hsin : 0 < Real.sin e.a ^ 2 * Real.sin e.b ^ 2 :=
         mul_pos (sq_pos_of_pos (Real.sin_pos_of_pos_of_lt_pi ha₀ haπ))
           (sq_pos_of_pos (Real.sin_pos_of_pos_of_lt_pi hb₀ hbπ))
@@ -317,29 +312,85 @@ theorem short_image (r : Readings) :
     exact Or.inr ⟨realized_positive he, h₁.symm ▸ short_cos ha ha',
       h₂.symm ▸ short_cos hb hb'⟩
 
-/-- Each retained pair agrees at two feasible triples with distinct omitted coordinates. -/
-def OmissionAmbiguity (feasible : Readings → Prop) : Prop :=
-  (∃ r s, feasible r ∧ feasible s ∧ r.halfFirst = s.halfFirst ∧
-    r.halfSecond = s.halfSecond ∧ r.full ≠ s.full) ∧
-  (∃ r s, feasible r ∧ feasible s ∧ r.full = s.full ∧
-    r.halfSecond = s.halfSecond ∧ r.halfFirst ≠ s.halfFirst) ∧
-  (∃ r s, feasible r ∧ feasible s ∧ r.full = s.full ∧
-    r.halfFirst = s.halfFirst ∧ r.halfSecond ≠ s.halfSecond)
+/-- The strict image inequalities for an interior short-branch triple. -/
+def InteriorShortImage (r : Readings) : Prop :=
+  0 < r.full ∧ 0 < r.halfFirst ∧ 0 < r.halfSecond ∧
+    0 < r.cosFirst ∧ r.cosFirst < 1 ∧ 0 < r.cosSecond ∧ r.cosSecond < 1 ∧
+    r.full < fullFactor r.cosFirst r.cosSecond
 
-/-- Omission ambiguity among positive measured short-branch triples. -/
-def ShortOmissionAmbiguity (measurement : Edges → Readings) : Prop :=
-  OmissionAmbiguity (fun r => ∃ e : Edges, e.Short ∧ 0 < r.full ∧ measurement e = r)
+private theorem InteriorShortImage.toPositiveShortImage {r : Readings} (hr : InteriorShortImage r) :
+    PositiveShortImage r := by
+  obtain ⟨hR, hP, hQ, hx, hx', hy, hy', hD⟩ := hr
+  exact ⟨⟨hR, hP, hQ, by linarith, hx', by linarith, hy', hD.le⟩, hx.le, hy.le⟩
 
-theorem omission_collisions : ShortOmissionAmbiguity measure := by
-  have feasible (r : Readings) (hr : PositiveShortImage r) :
-      ∃ e : Edges, e.Short ∧ 0 < r.full ∧ measure e = r := by
-    obtain ⟨e, he, hm⟩ := (short_image r).1 (Or.inr hr)
-    exact ⟨e, he, hr.1.1, hm⟩
-  refine ⟨⟨⟨1 / 2, 1 / 4, 1 / 4⟩, ⟨3 / 4, 1 / 4, 1 / 4⟩, ?_⟩,
-    ⟨⟨1, 1 / 2, 1 / 2⟩, ⟨1, 1 / 3, 1 / 2⟩, ?_⟩,
-    ⟨⟨1, 1 / 2, 1 / 2⟩, ⟨1, 1 / 2, 1 / 3⟩, ?_⟩⟩ <;>
-    refine ⟨feasible _ ?_, feasible _ ?_, ?_⟩ <;>
-    norm_num [PositiveShortImage, PositiveImage, Readings.cosFirst, Readings.cosSecond, fullFactor]
+/-- A common open interval of displacements realizes each one-coordinate fiber at an interior
+triple. Every nonzero displacement changes the recovered parameters. -/
+def ShortOmissionFibers (measurement : Edges → Readings) : Prop :=
+  ∀ r : Readings, InteriorShortImage r →
+    ∃ δ > (0 : ℝ), ∀ t : ℝ, |t| < δ →
+      let attains := fun s => (∃ e : Edges, e.Short ∧ measurement e = s) ∧
+        (t ≠ 0 → recover s ≠ recover r)
+      attains ⟨r.full + t, r.halfFirst, r.halfSecond⟩ ∧
+        attains ⟨r.full, r.halfFirst + t, r.halfSecond⟩ ∧
+        attains ⟨r.full, r.halfFirst, r.halfSecond + t⟩
+
+open Filter Topology in
+private theorem eventually_interior {f : ℝ → Readings} (h : InteriorShortImage (f 0))
+    (hR : ContinuousAt (fun t => (f t).full) 0)
+    (hP : ContinuousAt (fun t => (f t).halfFirst) 0)
+    (hQ : ContinuousAt (fun t => (f t).halfSecond) 0) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), InteriorShortImage (f t) := by
+  obtain ⟨hR₀, hP₀, hQ₀, hx₀, hx₁, hy₀, hy₁, hD₀⟩ := h
+  have hx : ContinuousAt (fun t => (f t).cosFirst) 0 :=
+    (hR.div (continuousAt_const.mul hP) (mul_ne_zero two_ne_zero hP₀.ne')).sub continuousAt_const
+  have hy : ContinuousAt (fun t => (f t).cosSecond) 0 :=
+    (hR.div (continuousAt_const.mul hQ) (mul_ne_zero two_ne_zero hQ₀.ne')).sub continuousAt_const
+  have hD : ContinuousAt (fun t => fullFactor (f t).cosFirst (f t).cosSecond) 0 :=
+    (continuousAt_const.mul (continuousAt_const.sub (hx.pow 2))).mul
+      (continuousAt_const.sub (hy.pow 2))
+  filter_upwards [continuousAt_const.eventually_lt hR hR₀,
+    continuousAt_const.eventually_lt hP hP₀, continuousAt_const.eventually_lt hQ hQ₀,
+    continuousAt_const.eventually_lt hx hx₀, hx.eventually_lt continuousAt_const hx₁,
+    continuousAt_const.eventually_lt hy hy₀, hy.eventually_lt continuousAt_const hy₁,
+    hR.eventually_lt hD hD₀] with _ hR hP hQ hx hx' hy hy' hD
+  exact ⟨hR, hP, hQ, hx, hx', hy, hy', hD⟩
+
+/-- At every interior short-branch triple each omitted reading varies over an open interval. -/
+theorem omission_fibers : ShortOmissionFibers measure := by
+  intro r hr
+  let full (t : ℝ) : Readings := ⟨r.full + t, r.halfFirst, r.halfSecond⟩
+  let first (t : ℝ) : Readings := ⟨r.full, r.halfFirst + t, r.halfSecond⟩
+  let second (t : ℝ) : Readings := ⟨r.full, r.halfFirst, r.halfSecond + t⟩
+  have hadd (x : ℝ) : ContinuousAt (fun t : ℝ => x + t) 0 :=
+    continuousAt_const.add continuousAt_id
+  have hfull : InteriorShortImage (full 0) := by simpa [full] using hr
+  have hfirst : InteriorShortImage (first 0) := by simpa [first] using hr
+  have hsecond : InteriorShortImage (second 0) := by simpa [second] using hr
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
+    ((eventually_interior hfull (hadd _) continuousAt_const continuousAt_const).and
+      ((eventually_interior hfirst continuousAt_const (hadd _) continuousAt_const).and
+        (eventually_interior hsecond continuousAt_const continuousAt_const (hadd _))))
+  refine ⟨δ, hδ, fun t ht => ?_⟩
+  obtain ⟨hf, hp, hq⟩ := hball (show t ∈ Metric.ball 0 δ by simpa [Metric.mem_ball, Real.dist_eq])
+  have attains (s : Readings) (hs : InteriorShortImage s) (hne : t ≠ 0 → s ≠ r) :
+      (∃ e : Edges, e.Short ∧ measure e = s) ∧ (t ≠ 0 → recover s ≠ recover r) := by
+    have hs' := hs.toPositiveShortImage
+    refine ⟨(short_image s).1 (Or.inr hs'), fun ht heq => hne ht ?_⟩
+    calc
+      s = scalarReadings (recover s).1 (recover s).2.1 (recover s).2.2 :=
+        (scalar_roundtrip hs'.1).symm
+      _ = scalarReadings (recover r).1 (recover r).2.1 (recover r).2.2 := by rw [heq]
+      _ = r := scalar_roundtrip hr.toPositiveShortImage.1
+  refine ⟨attains (full t) hf ?_, attains (first t) hp ?_, attains (second t) hq ?_⟩
+  · intro ht heq
+    exact ht (add_left_cancel (by simpa [full] using congrArg Readings.full heq :
+      r.full + t = r.full + 0))
+  · intro ht heq
+    exact ht (add_left_cancel (by simpa [first] using congrArg Readings.halfFirst heq :
+      r.halfFirst + t = r.halfFirst + 0))
+  · intro ht heq
+    exact ht (add_left_cancel (by simpa [second] using congrArg Readings.halfSecond heq :
+      r.halfSecond + t = r.halfSecond + 0))
 
 /-- Maximum absolute reading error. -/
 def Readings.error (r s : Readings) : ℝ :=
@@ -348,7 +399,7 @@ def Readings.error (r s : Readings) : ℝ :=
 /-- Conditional inverse stability in the maximum reading error. -/
 def StableOnShort (inverse : Readings → ℝ × ℝ × ℝ) : Prop :=
   ∀ r s : Readings, PositiveShortImage r → PositiveShortImage s →
-    ∀ ρ : ℝ, 0 < ρ → ρ ≤ r.full → ρ ≤ s.full →
+    ∀ ρ : ℝ, 0 < ρ → ρ ≤ max r.full s.full →
       |(inverse r).1 - (inverse s).1| ≤ (10 / ρ) * r.error s ∧
       |(inverse r).2.1 - (inverse s).2.1| ≤ (10 / ρ) * r.error s ∧
       |(inverse r).2.2 - (inverse s).2.2| ≤ (1 / ρ + 40 / ρ ^ 2) * r.error s
@@ -438,9 +489,12 @@ private theorem fullFactor_error {x y X Y δ : ℝ}
     norm_image_sub_le_of_norm_deriv_le_segment_01'
       (fun t _ => (hd t).hasDerivWithinAt) hbound
 
-/-- The two cosine errors and the squared-sine error obey the conditional bounds. -/
-theorem inverse_stable : StableOnShort recover := by
-  intro r s hr hs ρ hρ hrρ hsρ
+private theorem inverse_stable_one_side (r s : Readings)
+    (hr : PositiveShortImage r) (hs : PositiveShortImage s)
+    (ρ : ℝ) (hρ : 0 < ρ) (hrρ : ρ ≤ r.full) :
+    |(recover r).1 - (recover s).1| ≤ (10 / ρ) * r.error s ∧
+    |(recover r).2.1 - (recover s).2.1| ≤ (10 / ρ) * r.error s ∧
+    |(recover r).2.2 - (recover s).2.2| ≤ (1 / ρ + 40 / ρ ^ 2) * r.error s := by
   let ε := r.error s
   have hR : |r.full - s.full| ≤ ε := le_max_left _ _
   have hP : |r.halfFirst - s.halfFirst| ≤ ε := (le_max_left _ _).trans (le_max_right _ _)
@@ -462,9 +516,8 @@ theorem inverse_stable : StableOnShort recover := by
   let D := fullFactor r.cosFirst r.cosSecond
   let E := fullFactor s.cosFirst s.cosSecond
   have hD := hrρ.trans hr.1.2.2.2.2.2.2.2
-  have hE := hsρ.trans hs.1.2.2.2.2.2.2.2
   have hD₀ : 0 < D := hρ.trans_le hD
-  have hE₀ : 0 < E := hρ.trans_le hE
+  have hE₀ : 0 < E := hs.1.1.trans_le hs.1.2.2.2.2.2.2.2
   have hδ : |D - E| ≤ 4 * ((10 / ρ) * ε) := fullFactor_error
     ⟨hs.2.1, hs.1.2.2.2.2.1.le⟩ ⟨hs.2.2, hs.1.2.2.2.2.2.2.1.le⟩
     ⟨hr.2.1, hr.1.2.2.2.2.1.le⟩ ⟨hr.2.2, hr.1.2.2.2.2.2.2.1.le⟩ hx hy
@@ -487,6 +540,20 @@ theorem inverse_stable : StableOnShort recover := by
       exact add_le_add hR ((mul_le_of_le_one_left (abs_nonneg _) hκ').trans hδ)
     _ ≤ (ε + 4 * ((10 / ρ) * ε)) / ρ := div_le_div_of_nonneg_left hsum hρ hD
     _ = (1 / ρ + 40 / ρ ^ 2) * ε := by ring
+
+/-- The inverse bounds hold with separation of the larger full reading. -/
+theorem inverse_stable : StableOnShort recover := by
+  intro r s hr hs ρ hρ hmax
+  rcases le_total s.full r.full with h | h
+  · exact inverse_stable_one_side r s hr hs ρ hρ ((max_eq_left h) ▸ hmax)
+  · have hsym : s.error r = r.error s := by
+      unfold Readings.error
+      rw [abs_sub_comm s.full, abs_sub_comm s.halfFirst, abs_sub_comm s.halfSecond]
+    obtain ⟨hx, hy, hk⟩ := inverse_stable_one_side s r hs hr ρ hρ ((max_eq_right h) ▸ hmax)
+    rw [hsym, abs_sub_comm (recover s).1] at hx
+    rw [hsym, abs_sub_comm (recover s).2.1] at hy
+    rw [hsym, abs_sub_comm (recover s).2.2] at hk
+    exact ⟨hx, hy, hk⟩
 
 end
 
