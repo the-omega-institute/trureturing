@@ -78,7 +78,7 @@ private noncomputable def activeArena : Arena where
           let jac := (μ/ε)*Real.sqrt (C/ε)*Real.sqrt (G/ε)
           Function.Bijective chart ∧ moving.map chart = ENNReal.ofReal jac⁻¹ • ref α ∧
           0 < actual.real univ ∧ 0 < (ref 0).real univ ∧ 0 < (ref α).real univ ∧
-          α = lambda⁻¹ ^ 2 ∧ (ε ≤ a*d^2 → 1 ≤ lambda) ∧
+          α = lambda⁻¹ ^ 2 ∧ (1 ≤ lambda ↔ ε ≤ μ^2/a) ∧ (ε ≤ a*d^2 → 1 ≤ lambda) ∧
           let physical (E : Set (ℝ × ℝ × ℝ)) := actual.real E / actual.real univ
           let reference (c : ℝ) (E : Set (ℝ × ℝ × ℝ)) := (ref c).real E / (ref c).real univ
           let shell := region 0 \ region α
@@ -86,7 +86,12 @@ private noncomputable def activeArena : Arena where
             let diff := |physical E - reference 0 E|
             |physical E - reference α E| ≤ η ∧ diff ≤ η+error ∧
               diff ≤ η+2*α/3 ∧ diff ≤ η+2*(ε/(a*d^2))/3) ∧
-          error-η ≤ |physical shell - reference 0 shell|
+          0 ≤ physical shell ∧ physical shell ≤ min 1 η ∧
+          reference α shell = 0 ∧ reference 0 shell = error ∧
+          error-min 1 η ≤ reference 0 shell-physical shell ∧
+          reference 0 shell-physical shell ≤ error ∧
+          max 0 (error-η) ≤ |physical shell-reference 0 shell| ∧
+          |physical shell-reference 0 shell| ≤ max error (min 1 η-error)
 
 private theorem active_zero_rejected : ¬ activeArena.Law zeroReadout := by
   intro law
@@ -150,7 +155,7 @@ private theorem active_zero_rejected : ¬ activeArena.Law zeroReadout := by
       have h2 : z.1 + 0*z.1^2 + z.2.1^2 + z.2.2^2 < 1 := hz.2.2
       nlinarith [sq_nonneg z.2.1, sq_nonneg z.2.2]
     rw [Measure.real, Measure.restrict_apply hE, hEmpty, measure_empty, ENNReal.toReal_zero]
-  obtain ⟨_,_,_,_,_,_,_,hEvents,_⟩ := hBound ε ⟨hε,hεβ⟩
+  obtain ⟨_,_,_,_,_,_,_,_,hEvents,_⟩ := hBound ε ⟨hε,hεβ⟩
   have hLawEvent : |actual.real E / actual.real univ - reference.real E / reference.real univ| ≤
       1/256 + 2 * (ε/(a*d^2))/3 := by
     have h := (hEvents E hE).2.2.2

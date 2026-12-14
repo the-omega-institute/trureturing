@@ -43,14 +43,14 @@ internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDe
                         + "weights (1,0,t⁵). Put k=(3L/(2α₀))^(1/5), where L is the "
                         + "leading gap and α₀ is the anchor scale coefficient at (ρ,1). "
                         + "Let Q be the infimum of the directional Hessian over ordered "
-                        + "depths 0<u<v≤1 and unit directions. There is one contact curve "
+                        + "depths 0<u<v≤1 and unit directions. There is a contact curve "
                         + "W⋆ with W⋆(0)=k that is twice continuously differentiable at 0. "
                         + "On the active side d=W⋆(t)−W>0. Near (0,k) with t>0, attaining "
                         + "minimizers have a common depth pair. Its upper depth equals 1 "
-                        + "exactly when W≤W⋆(t). Put C=A+D and a=AD/C, with A and D "
-                        + "the two depth coefficients of the centered reference. At an "
-                        + "attaining minimizer the scaled depths satisfy r⋆=q⋆ and the "
-                        + "multiplier satisfies μ≥ad.")),
+                        + "exactly when W≤W⋆(t). Set A=5α₀, D equal to the radial coefficient "
+                        + "at (ρ,ρ,1), C=A+D and a=AD/C. At the chosen optimizer the scaled "
+                        + "depths satisfy r⋆=q⋆. The q partial derivative μ of the moving reduced "
+                        + "profile at that optimizer satisfies μ≥ad.")),
                     Paragraph(Text(
                           "Sample with ordered-depth Lebesgue measure times full-circle arc length "
                         + "and condition on H<Q+εt². For depths u,v and unit direction e, "
@@ -59,8 +59,9 @@ internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDe
                         + "X=√(C/ε)(r−r⋆+(D/C)(q−r)) and Y=√(G/ε)b. Here G is the "
                         + "joint separation at (0,k,k) for radial parameter ρ. The affine "
                         + "change is bijective, with absolute Jacobian J equal to "
-                        + "(μ/ε)√(C/ε)√(G/ε). Pushing the moving reference measure forward "
-                        + "gives J⁻¹ times Lebesgue measure on Kα with α=aε/μ². "
+                        + "(μ/ε)√(C/ε)√(G/ε). The moving reference restricts Lebesgue measure "
+                        + "to r≤q and μ(q−r)+A(r−r⋆)²+D(q−q⋆)²+Gb²<ε. Its pushforward is "
+                        + "J⁻¹ times Lebesgue measure on Kα with α=aε/μ². "
                         + "Normalizing cancels J⁻¹.")),
                     Paragraph(Text(
                           "For every η>0 a positive threshold ceiling and a neighborhood of "
@@ -71,8 +72,12 @@ internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDe
                         + "η against the normalized law on Kα, and at most η+αs²(3−s)/3 "
                         + "against the law on K0. The latter error is also at most η+2α/3 and "
                         + "η+2ε/(3ad²). Here s=2/(1+√(1+4α)) and α=λ⁻² with λ=μ/√(aε). "
-                        + "The condition ε≤ad² gives λ≥1. On the shell K₀∖Kα, the absolute "
-                        + "difference from the fixed law is at least αs²(3−s)/3−η."))),
+                        + "The criterion λ≥1 is equivalent to ε≤μ²/a, so ε≤ad² suffices. "
+                        + "On the shell K₀∖Kα, the clipped probability "
+                        + "is zero, the fixed probability is Δ=αs²(3−s)/3, and the physical "
+                        + "probability lies in [0,min(1,η)]. The fixed probability minus the "
+                        + "physical probability lies in [Δ−min(1,η),Δ]. Its absolute value "
+                        + "is at least max(0,Δ−η) and at most max(Δ,min(1,η)−Δ)."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactMultiplier")),

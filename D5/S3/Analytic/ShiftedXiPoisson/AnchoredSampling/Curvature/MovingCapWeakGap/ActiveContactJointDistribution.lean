@@ -443,7 +443,7 @@ theorem moving_cap_active_joint_distribution :
           let jac := (μ/ε)*Real.sqrt (C/ε)*Real.sqrt (G/ε)
           Function.Bijective chart ∧ moving.map chart = ENNReal.ofReal jac⁻¹ • ref α ∧
           0 < actual.real univ ∧ 0 < (ref 0).real univ ∧ 0 < (ref α).real univ ∧
-          α = lambda⁻¹ ^ 2 ∧ (ε ≤ a*d^2 → 1 ≤ lambda) ∧
+          α = lambda⁻¹ ^ 2 ∧ (1 ≤ lambda ↔ ε ≤ μ^2/a) ∧ (ε ≤ a*d^2 → 1 ≤ lambda) ∧
           let physical (E : Set (ℝ × ℝ × ℝ)) := actual.real E / actual.real univ
           let reference (c : ℝ) (E : Set (ℝ × ℝ × ℝ)) := (ref c).real E / (ref c).real univ
           let shell := region 0 \ region α
@@ -451,7 +451,12 @@ theorem moving_cap_active_joint_distribution :
             let diff := |physical E - reference 0 E|
             |physical E - reference α E| ≤ η ∧ diff ≤ η+error ∧
               diff ≤ η+2*α/3 ∧ diff ≤ η+2*(ε/(a*d^2))/3) ∧
-          error-η ≤ |physical shell - reference 0 shell| := by
+          0 ≤ physical shell ∧ physical shell ≤ min 1 η ∧
+          reference α shell = 0 ∧ reference 0 shell = error ∧
+          error-min 1 η ≤ reference 0 shell-physical shell ∧
+          reference 0 shell-physical shell ≤ error ∧
+          max 0 (error-η) ≤ |physical shell-reference 0 shell| ∧
+          |physical shell-reference 0 shell| ≤ max error (min 1 η-error) := by
   intro _ rho hRoot A D C a k G H Q
   obtain ⟨hρ,hBaseA,_,hD,hk,_⟩ := moving_stationary_branch hRoot (k := k) rfl
   have hA : 0 < A := by dsimp [A]; positivity
@@ -534,7 +539,11 @@ theorem moving_cap_active_joint_distribution :
   have hAlpha : α = lambda⁻¹ ^ 2 := by
     change a*ε/μ^2 = (μ/Real.sqrt (a*ε))⁻¹ ^ 2
     rw [inv_div, div_pow, Real.sq_sqrt (mul_nonneg ha.le hε.1.le)]
-  refine ⟨hBij,hJac,by rw [hMass]; exact hPhysical,hFixed,hClipped,hAlpha,fun hSmall => ?_,?_⟩
+  have hLambda : 1 ≤ lambda ↔ ε ≤ μ^2/a := by
+    change 1 ≤ μ/Real.sqrt (a*ε) ↔ ε ≤ μ^2/a
+    rw [le_div_iff₀ hSquareRoot, one_mul, ← sq_le_sq₀ hSquareRoot.le hμ.le,
+      Real.sq_sqrt (mul_nonneg ha.le hε.1.le), le_div_iff₀ ha, mul_comm a ε]
+  refine ⟨hBij,hJac,by rw [hMass]; exact hPhysical,hFixed,hClipped,hAlpha,hLambda,fun hSmall => ?_,?_⟩
   · have hSq : (Real.sqrt (a*ε))^2 ≤ (a*d)^2 := by
       rw [Real.sq_sqrt (mul_nonneg ha.le hε.1.le)]
       calc
@@ -575,12 +584,48 @@ theorem moving_cap_active_joint_distribution :
     exact ⟨hCompare,hStrong,hWeak,hWeak.trans (add_le_add le_rfl hCost)⟩
   · have hShell : MeasurableSet shell := hShellMeas
     have hExact : |reference α shell - reference 0 shell| = error := hShellExact
-    have hCompare : |reference α shell - observed shell| ≤ η := by
-      rw [abs_sub_comm]
-      exact hTransfer shell hShell
-    have hTriangle := abs_sub_le (reference α shell) (observed shell) (reference 0 shell)
-    rw [hExact] at hTriangle
-    linarith only [hTriangle,hCompare]
+    have hEmpty : shell ∩ region α = ∅ := by
+      ext z
+      simp only [shell, mem_inter_iff, Set.mem_sdiff, mem_empty_iff_false]
+      tauto
+    have hClippedZero : reference α shell = 0 := by
+      change (ref α).real shell / (ref α).real univ = 0
+      rw [show (ref α).real shell = 0 from by
+        unfold ref
+        rw [Measure.real, Measure.restrict_apply hShell, hEmpty, measure_empty, ENNReal.toReal_zero],
+        zero_div]
+    have hFixedNonneg : 0 ≤ reference 0 shell :=
+      div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+    have hFixedExact : reference 0 shell = error := by
+      simpa only [hClippedZero, zero_sub, abs_neg, abs_of_nonneg hFixedNonneg] using hExact
+    have hObservedNonneg : 0 ≤ observed shell :=
+      div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+    have hObservedη : observed shell ≤ η := by
+      have h := hTransfer shell hShell
+      rwa [hClippedZero, sub_zero, abs_of_nonneg hObservedNonneg] at h
+    have hActualPos : 0 < actual.real univ := by rw [hMass]; exact hPhysical
+    have hFinite : actual univ ≠ ∞ := by
+      intro h
+      rw [Measure.real,h,ENNReal.toReal_top] at hActualPos
+      exact (lt_irrefl _ hActualPos)
+    have hObservedOne : observed shell ≤ 1 :=
+      (div_le_one hActualPos).2 (measureReal_mono (subset_univ shell) hFinite)
+    have hObservedBound : observed shell ≤ min 1 η := le_min hObservedOne hObservedη
+    refine ⟨hObservedNonneg,hObservedBound,hClippedZero,hFixedExact,?_,?_,?_,?_⟩
+    · rw [hFixedExact]
+      linarith only [hObservedBound]
+    · rw [hFixedExact]
+      linarith only [hObservedNonneg]
+    · apply max_le (abs_nonneg _)
+      rw [hFixedExact]
+      exact (by linarith only [hObservedη] : error-η ≤ -(observed shell-error)).trans
+        (neg_le_abs _)
+    · rw [hFixedExact]
+      apply abs_le.mpr
+      constructor
+      · have h := le_max_left error (min 1 η-error)
+        linarith only [h,hObservedNonneg]
+      · exact (sub_le_sub_right hObservedBound _).trans (le_max_right _ _)
 
 end
 
