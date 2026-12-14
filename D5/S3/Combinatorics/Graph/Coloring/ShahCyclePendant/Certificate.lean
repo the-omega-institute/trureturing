@@ -72,6 +72,17 @@ inductive BipartiteClause (c : Clause) : Prop
   | cycle (a : Fin 4 ↪ Fin 8) (b : Fin 4 ↪ Fin 6)
       (h : ∀ i : Fin 4, positiveCrossLiteral (a i) (b i) ∈ c ∧ positiveCrossLiteral (a (i + 1)) (b i) ∈ c)
 
+private theorem BipartiteClause.witness_of_false {c : Clause} {red : Fin 8 → Fin 6 → Bool}
+    (hc : BipartiteClause c) (hf : ∀ l ∈ c, (valuation red).neg l) :
+    RedPathSeven red ∨ BlueCycleEight red := by
+  cases hc with
+  | path a b h =>
+    exact Or.inl ⟨a, b, fun i => ⟨red_of_false_negative (hf _ (h i).1),
+      red_of_false_negative (hf _ (h i).2)⟩⟩
+  | cycle a b h =>
+    exact Or.inr ⟨a, b, fun i => ⟨blue_of_false_positive (hf _ (h i).1),
+      blue_of_false_positive (hf _ (h i).2)⟩⟩
+
 /-- Refuting a CNF whose clauses are justified by paths or cycles proves
 the bipartite alternative for every red assignment. -/
 theorem bipartiteAlternative_of_refutation {cnf : Fmla}
@@ -80,29 +91,73 @@ theorem bipartiteAlternative_of_refutation {cnf : Fmla}
   intro red
   by_contra havoids
   apply hrefute.sound (valuation red)
-  refine ⟨fun c hc => satisfies_of_no_falsification _ _ (fun hf => havoids ?_)⟩
-  cases hclauses c hc with
-  | path a b h =>
-    exact Or.inl ⟨a, b, fun i => ⟨red_of_false_negative (hf _ (h i).1),
-      red_of_false_negative (hf _ (h i).2)⟩⟩
-  | cycle a b h =>
-    exact Or.inr ⟨a, b, fun i => ⟨blue_of_false_positive (hf _ (h i).1),
-      blue_of_false_positive (hf _ (h i).2)⟩⟩
+  exact ⟨fun c hc => satisfies_of_no_falsification _ _
+    (fun hf => havoids ((hclauses c hc).witness_of_false hf))⟩
 
 /-- The unordered crossing pair has one vertex on each side. -/
 def CrossingPair (x y : MatrixVertex) (i j : Fin 8) : Prop :=
   (x = .inl i ∧ y = .inr j) ∨ (x = .inr j ∧ y = .inl i)
 
 /-- Falsifying one of these same-polarity pairs forces the corresponding entries equal. -/
-def ContainsEqualPair (c : Clause) (i j i' j' : Fin 8) : Prop :=
+def ContainsEqualPair {n : ℕ} (c : Clause) (i : Fin 8) (j : Fin n) (i' : Fin 8) (j' : Fin n) : Prop :=
   (positiveCrossLiteral i j ∈ c ∧ positiveCrossLiteral i' j' ∈ c) ∨ (negativeCrossLiteral i j ∈ c ∧ negativeCrossLiteral i' j' ∈ c)
 
-private theorem equal_of_false_pair {c : Clause} {red : Fin 8 → Fin 8 → Bool}
+private theorem equal_of_false_pair {n : ℕ} {c : Clause} {red : Fin 8 → Fin n → Bool}
     (hf : ∀ l ∈ c, (valuation red).neg l)
-    {i j i' j' : Fin 8} (h : ContainsEqualPair c i j i' j') : red i j = red i' j' := by
+    {i i' : Fin 8} {j j' : Fin n} (h : ContainsEqualPair c i j i' j') : red i j = red i' j' := by
   rcases h with ⟨h, h'⟩ | ⟨h, h'⟩
   · exact (blue_of_false_positive (hf _ h)).trans (blue_of_false_positive (hf _ h')).symm
   · exact (red_of_false_negative (hf _ h)).trans (red_of_false_negative (hf _ h')).symm
+
+/-- A clause forbids the first lexicographic inversion of two rows. -/
+def RowOrderClause {n : ℕ} (a : ℕ) (c : Clause) (i j : Fin 8) (k : Fin n) : Prop :=
+  i < j ∧ (i.val < a ↔ j.val < a) ∧
+    (∀ l < k, ContainsEqualPair c i l j l) ∧
+    positiveCrossLiteral i k ∈ c ∧ negativeCrossLiteral j k ∈ c
+
+/-- A clause forbids the first lexicographic inversion of two columns. -/
+def ColumnOrderClause {n : ℕ} (b : ℕ) (c : Clause) (i j : Fin n) (k : Fin 8) : Prop :=
+  i < j ∧ (i.val < b ↔ j.val < b) ∧
+    (∀ l < k, ContainsEqualPair c l i l j) ∧
+    positiveCrossLiteral k i ∈ c ∧ negativeCrossLiteral k j ∈ c
+
+private theorem not_false_of_rowOrder {n a : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
+    {i j : Fin 8} {k : Fin n} (h : RowOrderClause a c i j k) (rows : RowsDecreasing a red)
+    (hf : ∀ l ∈ c, (valuation red).neg l) : False :=
+  rows i j h.1 h.2.1 k (fun l hl => equal_of_false_pair hf (h.2.2.1 l hl))
+    ⟨blue_of_false_positive (hf _ h.2.2.2.1), red_of_false_negative (hf _ h.2.2.2.2)⟩
+
+private theorem not_false_of_columnOrder {n b : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
+    {i j : Fin n} {k : Fin 8} (h : ColumnOrderClause b c i j k)
+    (columns : ColumnsDecreasing b red) (hf : ∀ l ∈ c, (valuation red).neg l) : False :=
+  columns i j h.1 h.2.1 k (fun l hl => equal_of_false_pair hf (h.2.2.1 l hl))
+    ⟨blue_of_false_positive (hf _ h.2.2.2.1), red_of_false_negative (hf _ h.2.2.2.2)⟩
+
+/-- The paths and cycles are supplemented by order clauses with a single block on each axis. -/
+inductive OrderedBipartiteClause (c : Clause) : Prop
+  | graph (h : BipartiteClause c)
+  | row (i j : Fin 8) (k : Fin 6) (h : RowOrderClause 0 c i j k)
+  | column (i j : Fin 6) (k : Fin 8) (h : ColumnOrderClause 0 c i j k)
+
+/-- Every matrix has a simultaneously sorted relabeling. Its path and cycle
+witnesses transport back along the row and column permutations. -/
+theorem bipartiteAlternative_of_ordered_refutation {cnf : Fmla}
+    (hclauses : ∀ c ∈ cnf, OrderedBipartiteClause c)
+    (hrefute : D5.S0.Certificates.LRATUnsatisfiable.Refutation cnf) : BipartiteAlternative := by
+  intro red
+  obtain ⟨p, q, _, _, hrows, hcolumns⟩ := lex_relabel 0 0 red
+  let sorted : Fin 8 → Fin 6 → Bool := fun i j => red (p i) (q j)
+  suffices h : RedPathSeven sorted ∨ BlueCycleEight sorted by
+    rcases h with ⟨a, b, h⟩ | ⟨a, b, h⟩
+    · exact Or.inl ⟨a.trans p.toEmbedding, b.trans q.toEmbedding, h⟩
+    · exact Or.inr ⟨a.trans p.toEmbedding, b.trans q.toEmbedding, h⟩
+  by_contra havoids
+  apply hrefute.sound (valuation sorted)
+  refine ⟨fun c hc => satisfies_of_no_falsification _ _ (fun hf => ?_)⟩
+  cases hclauses c hc with
+  | graph h => exact havoids (h.witness_of_false hf)
+  | row i j k h => exact not_false_of_rowOrder h hrows hf
+  | column i j k h => exact not_false_of_columnOrder h hcolumns hf
 
 /-- The marked CNFs use row clauses, path clauses, and the two kinds of
 lexicographic clauses. A clause can contain more literals than its witness requires. -/
@@ -140,10 +195,8 @@ theorem not_avoidingMatrix_of_refutation {a b : ℕ} {cnf : Fmla}
     apply hk
     rcases hcross with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂] <;> exact hr
   | rowOrder i j k hij hmark hprefix hfirst hsecond =>
-    exact avoid.rowOrder i j hij hmark k (fun l hl => equal_of_false_pair hf (hprefix l hl))
-      ⟨blue_of_false_positive (hf _ hfirst), red_of_false_negative (hf _ hsecond)⟩
+    exact not_false_of_rowOrder ⟨hij, hmark, hprefix, hfirst, hsecond⟩ avoid.rowOrder hf
   | columnOrder i j k hij hmark hprefix hfirst hsecond =>
-    exact avoid.columnOrder i j hij hmark k (fun l hl => equal_of_false_pair hf (hprefix l hl))
-      ⟨blue_of_false_positive (hf _ hfirst), red_of_false_negative (hf _ hsecond)⟩
+    exact not_false_of_columnOrder ⟨hij, hmark, hprefix, hfirst, hsecond⟩ avoid.columnOrder hf
 
 end D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant

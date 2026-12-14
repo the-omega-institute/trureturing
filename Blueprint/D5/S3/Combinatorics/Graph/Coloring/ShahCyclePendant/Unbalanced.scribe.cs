@@ -26,6 +26,9 @@ internal sealed class UnbalancedDocument : IScribeDocumentDefinition
             Entry("shah-forces-from-cases", "ordinaryForces_seventeen_of_cases", "Forcing from the two cases",
                 "The balanced result covers degree eight throughout. Otherwise one color has a vertex of " +
                 "degree at least nine. The bipartite alternative and forcing in every marked cycle give the upper bound."),
+            Entry("shah-lex-relabel", "lex_relabel", "Simultaneous lexicographic order",
+                "A lexicographically maximal rectangular Boolean matrix among the permutations of rows and columns " +
+                "within their respective marked and unmarked blocks has both axes in decreasing lexicographic order."),
             Entry("shah-marked-matrix", "exists_avoidingMatrix", "The avoiding matrix",
                 "Put the marks first within each side. A lexicographically maximal matrix over the remaining " +
                 "row and column permutations satisfies both order constraints. The row and path constraints " +

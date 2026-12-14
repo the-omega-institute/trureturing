@@ -325,7 +325,7 @@ theorem ordinaryForces_seventeen_of_cases (bipartite : BipartiteAlternative)
 
 section Matrix
 
-variable {n : ℕ}
+variable {m n : ℕ}
 
 /-- Relabelings may permute indices within each of the marked and unmarked blocks. -/
 private def PreservesMarks (k : ℕ) (p : Equiv.Perm (Fin n)) : Prop :=
@@ -348,25 +348,28 @@ private theorem preservesMarks_swap {k : ℕ} {i j : Fin n}
 
 /-- Within each block, a row above another row cannot first differ by a zero
 above a one. -/
-def RowsDecreasing (a : ℕ) (red : Fin n → Fin n → Bool) : Prop :=
-  ∀ i j : Fin n, i < j → (i.val < a ↔ j.val < a) →
+def RowsDecreasing (a : ℕ) (red : Fin m → Fin n → Bool) : Prop :=
+  ∀ i j : Fin m, i < j → (i.val < a ↔ j.val < a) →
     ∀ k, (∀ l < k, red i l = red j l) → ¬(red i k = false ∧ red j k = true)
 
 /-- Within each block, a column to the left of another column cannot first
 differ by a zero to the left of a one. -/
-def ColumnsDecreasing (b : ℕ) (red : Fin n → Fin n → Bool) : Prop :=
+def ColumnsDecreasing (b : ℕ) (red : Fin m → Fin n → Bool) : Prop :=
   ∀ i j : Fin n, i < j → (i.val < b ↔ j.val < b) →
     ∀ k, (∀ l < k, red l i = red l j) → ¬(red k i = false ∧ red k j = true)
 
-private theorem lex_relabel (a b : ℕ) (red : Fin n → Fin n → Bool) :
-    ∃ p q : Equiv.Perm (Fin n), PreservesMarks a p ∧ PreservesMarks b q ∧
+/-- Permuting rows and columns within the marked and unmarked blocks gives a
+rectangular matrix in which both axes decrease lexicographically. -/
+theorem lex_relabel (a b : ℕ) (red : Fin m → Fin n → Bool) :
+    ∃ (p : Equiv.Perm (Fin m)) (q : Equiv.Perm (Fin n)),
+      (∀ i, (p i).val < a ↔ i.val < a) ∧ (∀ j, (q j).val < b ↔ j.val < b) ∧
       RowsDecreasing a (fun i j => red (p i) (q j)) ∧
       ColumnsDecreasing b (fun i j => red (p i) (q j)) := by
   classical
-  let admissible := (Finset.univ : Finset (Equiv.Perm (Fin n) × Equiv.Perm (Fin n))).filter
+  let admissible := (Finset.univ : Finset (Equiv.Perm (Fin m) × Equiv.Perm (Fin n))).filter
     (fun pq => PreservesMarks a pq.1 ∧ PreservesMarks b pq.2)
-  let matrix (pq : Equiv.Perm (Fin n) × Equiv.Perm (Fin n)) :
-      Lex (Fin n → Lex (Fin n → Bool)) :=
+  let matrix (pq : Equiv.Perm (Fin m) × Equiv.Perm (Fin n)) :
+      Lex (Fin m → Lex (Fin n → Bool)) :=
     toLex fun i => toLex fun j => red (pq.1 i) (pq.2 j)
   have hne : admissible.Nonempty :=
     ⟨(Equiv.refl _, Equiv.refl _), Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun _ => Iff.rfl,

@@ -13,6 +13,11 @@ internal sealed class CertificateDocument : IScribeDocumentDefinition
             Entry("shah-bipartite-refutation", "bipartiteAlternative_of_refutation", "The bipartite alternative",
                 "A falsified negative path clause gives the red path. A falsified positive cycle clause gives the " +
                 "blue cycle. Thus a crossing with neither witness satisfies any formula made of these clauses."),
+            Entry("shah-ordered-bipartite-refutation", "bipartiteAlternative_of_ordered_refutation",
+                "The bipartite alternative with order clauses",
+                "Order the rows and columns by simultaneously relabeling the crossing. A refutation of the path, " +
+                "cycle, and order clauses forces a path or cycle in the ordered crossing. The permutations carry " +
+                "its injective witness back to the original coloring."),
             Entry("shah-matrix-refutation", "not_avoidingMatrix_of_refutation", "Exclusion of a marked matrix",
                 "Under avoidance, every row and path clause holds. A falsified mixed clause forces equality " +
                 "of the earlier entries and a first inversion, contradicting the row or column order. " +
