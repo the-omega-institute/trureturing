@@ -38,6 +38,11 @@ def twoLegLower (a s : ℝ) : ℝ :=
 def Along (e : E) (p : List (ℝ × E)) : Prop :=
   ∀ z ∈ p, ∃ x : ℝ, z.2 = x • e
 
+/-- Three legs realize the data, and every realizing path has at least three legs. -/
+def MinimumThree (m : E) (s h : ℝ) : Prop :=
+  (∃ p, p.length = 3 ∧ Realizes m s h p) ∧
+    ∀ p, Realizes m s h p → 3 ≤ p.length
+
 private theorem centered_sum (p : List (ℝ × E)) (m : E) :
     weightedSum p (fun v => ‖v - m‖ ^ 2) =
       weightedSum p (fun v => ‖v‖ ^ 2) -
@@ -200,17 +205,6 @@ private theorem pair_clock_bound {x y : E} {w v s : ℝ}
     simp [clock, mul_nonneg hw (Real.sqrt_nonneg _), mul_nonneg hv (Real.sqrt_nonneg _),
       add_nonneg]
 
-private theorem mean_axis [Nontrivial E] (m : E) :
-    ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m := by
-  classical
-  obtain ⟨v, hv⟩ := exists_ne (0 : E)
-  let x := if m = 0 then v else m
-  have hx : x ≠ 0 := by dsimp [x]; split <;> assumption
-  refine ⟨NormedSpace.normalize x, NormedSpace.norm_normalize hx, ?_⟩
-  by_cases hm : m = 0
-  · simp [hm]
-  · simp [x, hm]
-
 private theorem two_signed_speeds {a s h : ℝ} (ha : 0 ≤ a) (hv : a ^ 2 < s) (hs : s ≤ 1)
     (hH : twoLegLower a s ≤ h) (hU : h ≤ Real.sqrt (1 - s)) :
     ∃ w x y : ℝ, 0 < w ∧ w < 1 ∧ |x| ≤ 1 ∧ |y| ≤ 1 ∧
@@ -332,7 +326,7 @@ theorem two_leg_range [Nontrivial E] (m : E) (s h : ℝ) (hv : ‖m‖ ^ 2 < s) 
   have construct (hb : s ≤ 1 ∧ twoLegLower ‖m‖ s ≤ h ∧ h ≤ Real.sqrt (1 - s)) :
       ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m ∧
         ∃ p, p.length = 2 ∧ Realizes m s h p ∧ Along e p := by
-    obtain ⟨e, he, hem⟩ := mean_axis m
+    obtain ⟨e, he, hem⟩ := direction m
     obtain ⟨w, x, y, hw, hw1, hx, hy, hmean, hsq, htime⟩ :=
       two_signed_speeds (norm_nonneg m) hv hb.1 hb.2.1 hb.2.2
     refine ⟨e, he, hem, [(w, x • e), (1 - w, y • e)], rfl, ?_, ?_⟩
@@ -352,12 +346,30 @@ theorem two_leg_range [Nontrivial E] (m : E) (s h : ℝ) (hv : ‖m‖ ^ 2 < s) 
   obtain ⟨_, _, _, p, hlen, hp, _⟩ := construct hb
   exact ⟨p, hlen, hp⟩
 
-/-- Below the two-leg endpoint, two opposite null legs and a slower leg on the
-mean axis suffice. The strict bound on the slower speed keeps all durations positive. -/
-theorem three_legs_below [Nontrivial E] (m : E) (s h : ℝ)
-    (hv : ‖m‖ ^ 2 < s) (hs : s ≤ 1) (hl : lower ‖m‖ s ≤ h)
-    (hh : h < twoLegLower ‖m‖ s) :
-    ‖m‖ < s ∧ s < 1 ∧ ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m ∧
+private theorem below_threshold_parameters {a s h : ℝ} (ha : 0 ≤ a) (hs : s ≤ 1)
+    (hl : lower a s ≤ h) (hh : h < twoLegLower a s) :
+    a < s ∧ s < 1 ∧ a ^ 2 < s := by
+  have hs1 : s < 1 := by
+    by_contra! hn
+    have heq : s = 1 := le_antisymm hs hn
+    simp [lower, twoLegLower, heq] at hl hh
+    linarith
+  have has : a < s := by
+    by_contra! hn
+    rcases eq_or_lt_of_le hn with heq | hlt
+    · subst a
+      have hp : 0 < 1 - s := sub_pos.mpr hs1
+      simp [lower, twoLegLower, show 1 - 2 * s + s = 1 - s by ring, hp.ne'] at hl hh
+      linarith
+    · rw [lower, ite_eq_right hlt.not_ge] at hl
+      exact (not_lt_of_ge hl) hh
+  have hsq : a ^ 2 ≤ a := by
+    nlinarith [mul_nonneg ha (sub_nonneg.mpr (has.trans hs1).le)]
+  exact ⟨has, hs1, hsq.trans_lt has⟩
+
+private theorem three_signed_path [Nontrivial E] (m : E) (s h : ℝ)
+    (hs : s ≤ 1) (hl : lower ‖m‖ s ≤ h) (hh : h < twoLegLower ‖m‖ s) :
+    ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m ∧
       ∃ t : ℝ, 0 ≤ t ∧ t < (s - ‖m‖) / (1 - ‖m‖) ∧
         let w := (1 - s) / (1 - t ^ 2)
         Realizes m s h
@@ -366,32 +378,13 @@ theorem three_legs_below [Nontrivial E] (m : E) (s h : ℝ)
   let a := ‖m‖
   let r := (s - a) / (1 - a)
   let q := (a - s) / (1 - a)
-  obtain ⟨ha1, _, _, hrel, hH, hprod⟩ := signed_endpoint (norm_nonneg m) hv hs
+  obtain ⟨ha, hs1, hv⟩ := below_threshold_parameters (norm_nonneg m) hs hl hh
+  obtain ⟨ha1, _, _, hrel, _, hprod⟩ := signed_endpoint (norm_nonneg m) hv hs
   change a < 1 at ha1
   change s = a - (1 - a) * q at hrel
-  change twoLegLower a s = (1 - a) / (1 - q) * clock q at hH
   change lower a s ≤ h at hl
   change h < twoLegLower a s at hh
   have hq : q = -r := by dsimp [q, r]; ring
-  have hs1 : s < 1 := by
-    by_contra! hn
-    have heq : s = 1 := le_antisymm hs hn
-    have hb : lower a s = 0 := by simp [lower, heq]
-    have hzero : twoLegLower a s = 0 := by simp [twoLegLower, heq]
-    linarith
-  have has : a ≤ s := by
-    by_contra! hn
-    have heq : lower a s = twoLegLower a s := by simp [lower, twoLegLower, not_le.mpr hn]
-    linarith
-  have ha : a < s := by
-    refine lt_of_le_of_ne has ?_
-    intro heq
-    have heq' : twoLegLower a s = 1 - s := by
-      have hqzero : q = 0 := by simp [q, heq]
-      rw [hH, hqzero, heq]
-      norm_num [clock]
-    have hl' : 1 - s ≤ h := by rwa [lower, ite_eq_left has] at hl
-    linarith
   have hr0 : 0 < r := div_pos (sub_pos.mpr ha) (sub_pos.mpr ha1)
   have hr1 : r < 1 := (div_lt_iff₀ (sub_pos.mpr ha1)).2 (by linarith)
   have hrrel : 1 - s = (1 - a) * (1 - r) := by rw [hrel, hq]; ring
@@ -411,7 +404,7 @@ theorem three_legs_below [Nontrivial E] (m : E) (s h : ℝ)
   obtain ⟨t, ht, hft⟩ := intermediate_value_Icc hr0.le hf
     (show h ∈ Set.Icc (f 0) (f r) by
       rw [hf0, hfr]
-      exact ⟨by rwa [lower, ite_eq_left has] at hl, hh.le⟩)
+      exact ⟨by rwa [lower, ite_eq_left ha.le] at hl, hh.le⟩)
   have htr : t < r := by
     refine lt_of_le_of_ne ht.2 (fun ht' => hh.ne ?_)
     rw [ht', hfr] at hft
@@ -419,7 +412,7 @@ theorem three_legs_below [Nontrivial E] (m : E) (s h : ℝ)
   have htd : 0 < 1 - t ^ 2 := by
     have hpos := mul_pos (show 0 < 1 + t by linarith [ht.1]) (sub_pos.mpr (htr.trans hr1))
     nlinarith
-  obtain ⟨e, he, hem⟩ := mean_axis m
+  obtain ⟨e, he, hem⟩ := direction m
   let w := (1 - s) / (1 - t ^ 2)
   have hw : 0 < w := div_pos (sub_pos.mpr hs1) htd
   have hwt : w * (1 - t ^ 2) = 1 - s := div_mul_cancel₀ _ htd.ne'
@@ -441,7 +434,7 @@ theorem three_legs_below [Nontrivial E] (m : E) (s h : ℝ)
     have hctsq := clock_sq_of_abs_le_one (abs_le.mpr ⟨by linarith [ht.1], (htr.trans hr1).le⟩)
     rw [← hctsq, pow_two, ← mul_assoc] at hwt
     exact ((eq_div_iff hct.ne').2 hwt).trans hft
-  refine ⟨ha, hs1, e, he, hem, t, ht.1, htr, ?_⟩
+  refine ⟨e, he, hem, t, ht.1, htr, ?_⟩
   change Realizes m s h [(w, (-t) • e), (u, e), (v, -e)]
   have hn : ‖t • e‖ = t := by simp [norm_smul, he, Real.norm_eq_abs, abs_of_nonneg ht.1]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -454,6 +447,94 @@ theorem three_legs_below [Nontrivial E] (m : E) (s h : ℝ)
     exact hem
   · simpa [weightedSum, hn, he, add_assoc] using hsecond
   · simpa [properTime, weightedSum, hn, he, show clock 1 = 0 by norm_num [clock]] using hclock
+
+/-- The strict clock gap characterizes minimum length three and exactly the data
+of the signed-speed family with two opposite null legs and a slower leg. -/
+theorem three_legs_below [Nontrivial E] (m : E) (s h : ℝ) :
+    let gap := s ≤ 1 ∧ lower ‖m‖ s ≤ h ∧ h < twoLegLower ‖m‖ s
+    (gap ↔ MinimumThree m s h) ∧
+    (gap ↔ ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m ∧
+      ∃ t : ℝ, 0 ≤ t ∧ t < (s - ‖m‖) / (1 - ‖m‖) ∧
+        let w := (1 - s) / (1 - t ^ 2)
+        Realizes m s h
+          [(w, (-t) • e), ((1 - w + (‖m‖ + w * t)) / 2, e),
+            ((1 - w - (‖m‖ + w * t)) / 2, -e)]) ∧
+    (gap → ‖m‖ < s ∧ s < 1) := by
+  dsimp only
+  refine ⟨⟨?_, ?_⟩, ⟨fun ⟨hs, hl, hh⟩ => three_signed_path m s h hs hl hh, ?_⟩, ?_⟩
+  · rintro ⟨hs, hl, hh⟩
+    obtain ⟨_, _, hv⟩ := below_threshold_parameters (norm_nonneg m) hs hl hh
+    obtain ⟨e, _, _, t, _, _, hp⟩ := three_signed_path m s h hs hl hh
+    refine ⟨⟨_, rfl, hp⟩, fun p hp => ?_⟩
+    by_contra! hlen
+    have hcases : p.length = 0 ∨ p.length = 1 ∨ p.length = 2 := by omega
+    rcases hcases with hnil | hone | htwo
+    · rw [List.length_eq_zero_iff.mp hnil] at hp
+      simpa using hp.1.2
+    · exact hv.ne' ((one_leg_iff m s h).1.mp ⟨p, hone, hp⟩).1
+    · exact hh.not_ge ((two_leg_range m s h hv).1.mp ⟨p, htwo, hp⟩).2.1
+  · rintro ⟨⟨p, _, hp⟩, hmin⟩
+    obtain ⟨hv, hs⟩ := (properTime_moments m s).2.1.mp ⟨p, hp.1, hp.2.2.1, hp.2.2.2.1⟩
+    obtain ⟨hl, hu, _, _⟩ := (properTime_moments m s).2.2.2 p hp.1 hp.2.2.1 hp.2.2.2.1
+    rw [hp.2.2.2.2] at hl hu
+    have hv' : ‖m‖ ^ 2 < s := by
+      refine lt_of_le_of_ne hv (fun heq => ?_)
+      have hrigid := (one_leg_iff m s h).2 heq.symm p hp
+      have hclock : properTime p = Real.sqrt (1 - s) := by
+        unfold properTime weightedSum
+        rw [List.map_congr_left (g := fun z : ℝ × E => z.1 * Real.sqrt (1 - s))
+          (fun z hz => by simp [hrigid z hz, clock, heq])]
+        rw [List.sum_map_mul_right, hp.1.2, one_mul]
+      obtain ⟨q, hq, hreal⟩ := (one_leg_iff m s h).1.mpr
+        ⟨heq.symm, hs, hp.2.2.2.2.symm.trans hclock⟩
+      have hqmin := hmin q hreal
+      omega
+    refine ⟨hs, hl, lt_of_not_ge (fun hh => ?_)⟩
+    obtain ⟨q, hq, hreal⟩ := (two_leg_range m s h hv').1.mpr ⟨hs, hh, hu⟩
+    have hqmin := hmin q hreal
+    omega
+  · rintro ⟨e, he, _, t, ht, htr, hp⟩
+    obtain ⟨hv, hs⟩ := (properTime_moments m s).2.1.mp ⟨_, hp.1, hp.2.2.1, hp.2.2.2.1⟩
+    have hl := ((properTime_moments m s).2.2.2 _ hp.1 hp.2.2.1 hp.2.2.2.1).1
+    rw [hp.2.2.2.2] at hl
+    let r := (s - ‖m‖) / (1 - ‖m‖)
+    have ha1 : ‖m‖ < 1 := by
+      refine lt_of_le_of_ne (by nlinarith [norm_nonneg m]) (fun heq => ?_)
+      simp [heq] at htr
+      linarith
+    have hb := sub_pos.mpr ha1
+    have htr' : t < r := htr
+    have hr0 : 0 < r := ht.trans_lt htr'
+    have hr1 : r ≤ 1 := (div_le_iff₀ hb).2 (by linarith)
+    have hw := hp.2.1 _ List.mem_cons_self
+    change 0 < (1 - s) / (1 - t ^ 2) at hw
+    have hd : 0 < 1 - t ^ 2 := by
+      nlinarith [mul_pos (show 0 < 1 + t by linarith) (sub_pos.mpr (htr'.trans_le hr1))]
+    have hs1 : s < 1 := by linarith [(div_pos_iff_of_pos_right hd).mp hw]
+    have hfv : ‖m‖ ^ 2 < s := by
+      have has := (div_pos_iff_of_pos_right hb).mp hr0
+      nlinarith [norm_nonneg m, mul_nonneg (norm_nonneg m) hb.le]
+    obtain ⟨_, _, _, _, _, hprod⟩ := signed_endpoint (norm_nonneg m) hfv hs
+    change twoLegLower ‖m‖ s * clock ((‖m‖ - s) / (1 - ‖m‖)) = 1 - s at hprod
+    rw [show (‖m‖ - s) / (1 - ‖m‖) = -r by dsimp [r]; ring,
+      show clock (-r) = clock r by simp [clock]] at hprod
+    have hclock : (1 - s) / (1 - t ^ 2) * clock t = h := by
+      simpa [properTime, weightedSum, norm_smul, he, Real.norm_eq_abs, abs_of_nonneg ht,
+        show clock 1 = 0 by norm_num [clock]] using hp.2.2.2.2
+    have hct : 0 < clock t := Real.sqrt_pos.2 hd
+    have hlt : clock r < clock t := Real.sqrt_lt_sqrt
+      (by nlinarith [mul_nonneg (show 0 ≤ 1 + r by linarith) (sub_nonneg.mpr hr1)])
+      (by nlinarith [mul_pos (sub_pos.mpr htr') (show 0 < r + t by linarith)])
+    have hhc : h * clock t = 1 - s := by
+      rw [← hclock, mul_assoc, ← pow_two, show clock t ^ 2 = _ from Real.sq_sqrt hd.le]
+      exact div_mul_cancel₀ _ hd.ne'
+    have hpos : 0 < h := hclock ▸ mul_pos hw hct
+    refine ⟨hs1.le, hl, lt_of_mul_lt_mul_right (a := clock r) ?_ (Real.sqrt_nonneg _)⟩
+    rw [hprod, ← hhc]
+    exact mul_lt_mul_of_pos_left hlt hpos
+  · rintro ⟨hs, hl, hh⟩
+    obtain ⟨ha, hs1, _⟩ := below_threshold_parameters (norm_nonneg m) hs hl hh
+    exact ⟨ha, hs1⟩
 
 end
 end D5.S3.Geometry.Lorentz.WorldlineProperTimeMinimalLegs

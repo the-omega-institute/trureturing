@@ -184,19 +184,19 @@ private abbrev arena : Arena where
   signature := signature
   Law R := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [Nontrivial E] (m : E) (s h : ℝ),
-    ‖m‖ ^ 2 < s → s ≤ 1 → lower ‖m‖ s ≤ h
-    → h < twoLegLower ‖m‖ s →
-      ‖m‖ < s ∧ s < 1 ∧ ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m ∧
-        ∃ t : ℝ, 0 ≤ t ∧ t < (s - ‖m‖) / (1 - ‖m‖) ∧
-          let w := (R.readout () () s) / (1 - t ^ 2)
-          Realizes m s h
-            [(w, (-t) • e), ((1 - w + (‖m‖ + w * t)) / 2, e),
-              ((1 - w - (‖m‖ + w * t)) / 2, -e)]
+    let gap := s ≤ 1 ∧ lower ‖m‖ s ≤ h ∧ h < twoLegLower ‖m‖ s
+    (gap ↔ MinimumThree m s h) ∧
+    (gap ↔ ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m ∧
+      ∃ t : ℝ, 0 ≤ t ∧ t < (s - ‖m‖) / (1 - ‖m‖) ∧
+        let w := (R.readout () () s) / (1 - t ^ 2)
+        Realizes m s h
+          [(w, (-t) • e), ((1 - w + (‖m‖ + w * t)) / 2, e),
+            ((1 - w - (‖m‖ + w * t)) / 2, -e)]) ∧
+    (gap → ‖m‖ < s ∧ s < 1)
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
   let m : ULift.{u} ℝ := 0
-  have hm : ‖m‖ ^ 2 < (1 / 2 : ℝ) := by norm_num [m]
   have hl : lower ‖m‖ (1 / 2) ≤ 1 / 2 := by norm_num [m, lower]
   have hh : (1 / 2 : ℝ) < twoLegLower ‖m‖ (1 / 2) := by
     have hval : twoLegLower ‖m‖ (1 / 2) = Real.sqrt (1 / 3) := by
@@ -205,7 +205,7 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
     have hr := Real.sq_sqrt (show (0 : ℝ) ≤ 1 / 3 by norm_num)
     have hn := Real.sqrt_nonneg (1 / 3)
     nlinarith
-  obtain ⟨_, _, e, _, _, t, ht, ht', hw⟩ := h m (1 / 2) (1 / 2) hm (by norm_num) hl hh
+  obtain ⟨e, _, _, t, ht, ht', hw⟩ := (h m (1 / 2) (1 / 2)).2.1.mp ⟨by norm_num, hl, hh⟩
   have ht1 : t < 1 / 2 := by simpa [m] using ht'
   have hd : 0 < 1 - t ^ 2 := by nlinarith
   have hb := hw.2.1 _ List.mem_cons_self
@@ -244,9 +244,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "arg", "arg", "body", "arg", "arg", "arg", "body", "arg", "arg",
-        "value", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn",
+        "arg", "arg", "arg", "body", "arg", "arg", "arg", "body", "arg", "arg", "value", "fn",
+        "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
