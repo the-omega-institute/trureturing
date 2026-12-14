@@ -547,8 +547,9 @@ private theorem uniform_contact_spectral_band {rho : ℝ}
 /-- At contact the inverse branches disagree on a set of positive volume for any
 threshold between two attainable directional values at one depth. A common
 small-scale neighborhood also works for every sufficiently small scaled excess. -/
-theorem moving_cap_contact_prescribed_branch_disagreement {rho : ℝ}
-    (hRoot : anchorRadialNumerator rho = 0) :
+theorem moving_cap_contact_prescribed_branch_disagreement :
+    let read (input : (ℝ × ℝ) × ℝ) := angleDirection input.1 input.2
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
     let k := (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹)
     let H (t : ℝ) := contactHessian rho (t,k)
     let Q (t : ℝ) := contactInfimum rho (t,k)
@@ -558,11 +559,12 @@ theorem moving_cap_contact_prescribed_branch_disagreement {rho : ℝ}
           euclideanSquare dLow = 1 ∧ euclideanSquare dHigh = 1 ∧
             H t (x,dLow) < L ∧ L < H t (x,dHigh)) ∨
           (∃ ε ∈ Ioo 0 β, L = Q t + ε * t^2)) →
-        let gate := contactSamples (H t) d L
+        let gate : Set ((ℝ × ℝ) × ℝ) :=
+          {z | z.1 ∈ depthTriangle 1 ∧ H t (z.1,read (d,z.2)) < L}
         let plus := branchGate t (fun b => Real.arcsin (t*b)) gate
         let minus := branchGate t (fun b => Real.pi - Real.arcsin (t*b)) gate
         0 < (volume : Measure ((ℝ × ℝ) × ℝ)) ((plus \ minus) ∪ (minus \ plus)) := by
-  intro k H Q
+  intro read rho hRoot k H Q
   obtain ⟨hRho,_,_,_,_,_⟩ := moving_stationary_branch hRoot (k := k) rfl
   obtain ⟨β,hβ,hBand⟩ := uniform_contact_spectral_band hRoot
   let F := 𝓝[>] (0 : ℝ)
