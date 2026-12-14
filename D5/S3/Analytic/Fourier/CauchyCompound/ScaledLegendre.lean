@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Analytic/PolynomialL2Derivative, mathlib/module/Mathlib.RingTheory.Polynomial.ShiftedLegendre]
+   anchors: [mathlib/module/Mathlib.RingTheory.Polynomial.ShiftedLegendre]
    utility: none
    digest: Centered degree products give the exact coefficients and kernel of the scaled shifted Legendre family. -/
 
