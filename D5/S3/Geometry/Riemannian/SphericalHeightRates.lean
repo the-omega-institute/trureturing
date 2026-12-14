@@ -26,13 +26,13 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private def height (p x : E) : ℝ := 1 + ⟪p, x⟫_ℝ
+public def height (p x : E) : ℝ := 1 + ⟪p, x⟫_ℝ
 
-private def stepDenom (η h : ℝ) : ℝ := √(1 + η ^ 2 * (h * (2 - h)))
+public def stepDenom (η h : ℝ) : ℝ := √(1 + η ^ 2 * (h * (2 - h)))
 
-private def stepNumer (η h : ℝ) : ℝ := 1 - h + η * (h * (2 - h))
+public def stepNumer (η h : ℝ) : ℝ := 1 - h + η * (h * (2 - h))
 
-private theorem height_step {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η : ℝ) :
+public theorem height_step {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η : ℝ) :
     1 ≤ stepDenom η (height p x) ∧
       height p (step p η x) = 1 - stepNumer η (height p x) / stepDenom η (height p x) := by
   have geom := step_geometry (p := p) hx η
@@ -51,7 +51,7 @@ private theorem height_step {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η 
   rw [geom.2.2.2.1, hb, neg_div, ← sub_eq_add_neg]
   rfl
 
-private theorem norm_sq_eq_twice_height {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
+public theorem norm_sq_eq_twice_height {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
     ‖x + p‖ ^ 2 = 2 * height p x := by
   unfold height
   rw [norm_add_sq_real, hp, hx, ← real_inner_comm p x]
