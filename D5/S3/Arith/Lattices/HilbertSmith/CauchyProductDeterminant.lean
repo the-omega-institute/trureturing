@@ -30,13 +30,8 @@ private theorem differences_scale {k : ℕ} (s : ℝ) (p : Fin k → ℝ) :
   induction k with
   | zero => simp [orderedDifferences]
   | succ k ih =>
-    have split (x : Fin (k + 1) → ℝ) :
-        orderedDifferences x =
-          (∏ j : Fin k, (x j.succ - x 0)) * orderedDifferences (fun j => x j.succ) := by
-      unfold orderedDifferences
-      rw [Fin.prod_univ_succ, Fin.prod_Ioi_zero]
-      simp only [Fin.prod_Ioi_succ]
-    rw [split, split p, ih, Nat.choose_succ_succ, Nat.choose_one_right, pow_add]
+    rw [orderedDifferences_succ, orderedDifferences_succ p, ih,
+      Nat.choose_succ_succ, Nat.choose_one_right, pow_add]
     simp only [← mul_sub, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin]
     change _ = (s ^ k * s ^ k.choose 2) * _
     ring

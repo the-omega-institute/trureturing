@@ -37,9 +37,9 @@ internal sealed class CauchyProductDeterminantDocument : IScribeDocumentDefiniti
                     + "ordered column pair contributes one factor −t, with k(k−1)/2 "
                     + "pairs. Canceling the row scales gives the signed formula.")),
                 Paragraph(Text(
-                    "The bounds a < p(j) < b with positive p(j) and 1 < y(i) < 2 give "
-                    + "the chamber specialization used in equation (3) of the bank-jump "
-                    + "calculation. "
+                    "In equation (3) of the bank-jump calculation, the source row coordinate "
+                    + "p_i in (1, 2) is Lean's y(i), and the source column coordinate "
+                    + "y_j in (a, b), with 0 < a < b, is Lean's p(j). "
                     + "https://github.com/the-omega-institute/trureturing-books/issues/10394#issuecomment-7684976110")),
                 Paragraph(Text(
                     "Additive Cauchy determinant. "
