@@ -16,7 +16,9 @@ triage: anchor
 
 Theorem 3.6 in *Australasian Journal of Combinatorics* 94(1), pp. 221–234,
 gives the lower bound using two red cliques of order
-$k+\lfloor (n-1)/2\rfloor$, with every cross edge blue. At (n=8,k=5)
-this is a coloring of (K_{16}).
+$k+\lfloor (n-1)/2\rfloor$, with every cross edge blue. At $(n,k)=(8,5)$
+this is a coloring of $K_{16}$.
 
-[Theorem 3.6, p. 228](https://ajc.maths.uq.edu.au/pdf/94/ajc_v94_p221.pdf#page=8)
+## Verified locator
+
+- [Theorem 3.6, p. 228](https://ajc.maths.uq.edu.au/pdf/94/ajc_v94_p221.pdf#page=8)

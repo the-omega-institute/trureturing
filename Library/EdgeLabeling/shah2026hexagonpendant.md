@@ -19,4 +19,7 @@ Question 6.1 uses ordinary diagonal Ramsey numbers for a cycle with distinct
 pendant edges at one vertex. The parity condition makes $n=8$, $k=5$ the
 smallest admissible pair, with proposed Ramsey order 17.
 
-[Question 6.1 in arXiv:2612.03131v1](https://arxiv.org/html/2612.03131v1#S6.Thmtheorem1)
+## Verified locator
+
+- [DOI](https://doi.org/10.48550/arXiv.2612.03131)
+- [Question 6.1 in arXiv:2612.03131v1](https://arxiv.org/html/2612.03131v1#S6.Thmtheorem1)
