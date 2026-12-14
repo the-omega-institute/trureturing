@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2506.23355
 url: https://arxiv.org/pdf/2506.23355v3#page=9
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Geometry/Permutohedra/OrderedPartitions.mergesAdjacent_iff
+  - D5/S3/Combinatorics/Geometry/Permutohedra/OrderedPartitions
 ---
 
 # Sagan and Sundaram’s Question 2.5
