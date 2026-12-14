@@ -24,3 +24,11 @@ Section 6, item 1, printed page 11, asks whether this equality holds for all
 \(n\ge\binom{r+1}{2}\) and asks for the largest or all exceptional orders.
 The 49-vertex construction answers the universal equality in the negative at
 \(r=8\). [Pinned PDF](https://arxiv.org/pdf/2612.16388v1#page=11)
+
+## Verified locator
+
+Section 6(1), page 11 of the cited arXiv version.
+
+DOI: 10.48550/arXiv.2612.16388
+
+Source: https://arxiv.org/abs/2612.16388v1

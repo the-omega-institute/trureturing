@@ -26,3 +26,11 @@ Section 5, printed page 16, conjectures that `f(n,k) = g(n,k)` for
 \(n\ge (k-1)(k+2)/2\). The threshold is 44 at (k=9), and the connected
 49-vertex construction exceeds the benchmark in this range.
 [Pinned PDF](https://arxiv.org/pdf/1405.1812v1#page=16)
+
+## Verified locator
+
+Section 5, page 16 of the cited arXiv version.
+
+DOI: 10.48550/arXiv.1405.1812
+
+Source: https://arxiv.org/abs/1405.1812v1
