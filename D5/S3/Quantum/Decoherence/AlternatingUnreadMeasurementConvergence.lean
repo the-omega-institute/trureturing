@@ -7,6 +7,7 @@
    digest: Sharp convergence, physical attainers and finite termination for alternating unread measurements. -/
 
 import D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurements
+import D5.S3.Quantum.Foundation.FiniteStateChannel
 
 /-! Sharp convergence, physical attainers and finite termination for alternating unread measurements. -/
 
@@ -15,9 +16,10 @@ noncomputable section
 open Matrix Finset
 open scoped BigOperators NNReal
 
-namespace D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurements
+namespace D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurementConvergence
 
 open ProjectedUnistochasticDynamics
+open AlternatingUnreadMeasurements
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -721,4 +723,4 @@ theorem sharp_induced_hilbert_schmidt (U : Matrix ι ι ℂ) (hU : U ∈ unitary
     rw [real_diagonal_error U hU x hx, diagonalState, hs_diagonal] at he
     simpa [energy] using he
 
-end D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurements
+end D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurementConvergence

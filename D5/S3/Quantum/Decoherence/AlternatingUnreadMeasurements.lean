@@ -7,10 +7,8 @@
    digest: Positive overlap components govern alternating rank-one unread measurements. -/
 
 import D5.S3.Quantum.Decoherence.ProjectedUnistochasticDynamics
-import D5.S3.Quantum.Foundation.FiniteStateChannel
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Alternating rank-one unread measurements

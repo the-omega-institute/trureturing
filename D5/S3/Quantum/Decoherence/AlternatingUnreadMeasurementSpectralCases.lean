@@ -7,6 +7,7 @@
    digest: Unit-mode counts, overlap rank and special cases of the alternating measurement return. -/
 
 import D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurementConvergence
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! Unit-mode counts, overlap rank and special cases of the alternating measurement return. -/
 
@@ -15,9 +16,10 @@ noncomputable section
 open Matrix Finset
 open scoped BigOperators NNReal
 
-namespace D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurements
+namespace D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurementSpectralCases
 
 open ProjectedUnistochasticDynamics
+open AlternatingUnreadMeasurements AlternatingUnreadMeasurementConvergence
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -473,4 +475,4 @@ theorem singleton_hadamard_one_pair :
     rw [componentAverage, hc]
     fin_cases i <;> norm_num [Matrix.diag_apply, Finset.sum_insert]
 
-end D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurements
+end D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurementSpectralCases
