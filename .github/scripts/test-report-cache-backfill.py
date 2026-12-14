@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
@@ -228,6 +229,157 @@ class UnitBackfillTests(unittest.TestCase):
             self.assertEqual(save.call_args.kwargs["prepared_facts"], set(deps))
 
 
+class HistoricalCatalogBridgeTests(unittest.TestCase):
+    def test_shared_walk_uses_normal_strict_bridge_and_leaves_publication_fresh(self):
+        units = job.progress.report_units
+        bridge = Path(__file__).resolve().parents[1] / "actions/lean-report-cache/run.mjs"
+        ref, repo = "refs/heads/dev", "the-omega-institute/trureturing"
+        early, late, modern, absent, mathlib = (c * 40 for c in "abcde")
+        sources = [early, late, modern, absent]
+        common = units.digest([units.CATALOG_SCHEMA, mathlib])
+        specific = units.digest([units.CATALOG_SCHEMA, mathlib, modern])
+        version = hashlib.sha256(b"lean-report-catalog-v1/raw-json").hexdigest()
+        blobs = {}
+
+        def catalog(identity, source, marker, *, payload_source=None):
+            data = json.dumps(dict(schema=units.CATALOG_SCHEMA, mathlib=mathlib, source=payload_source or source,
+                                   units={}, keys={}, marker=marker))
+            key = f"lean-report-catalog-v1-{identity}-{hashlib.sha256(data.encode()).hexdigest()}-{len(data)}-{source}"
+            blobs[key] = data
+            return dict(key=key, version=version, ref=ref, size_in_bytes=len(data))
+
+        newest = catalog(common, early, "early")
+        late_row = catalog(common, late, "late")
+        fresh = catalog(common, modern, "fresh base")
+        modern_row = catalog(specific, modern, "source-specific")
+        filler = catalog(common, "f" * 40, "unrequested")
+        legacy = [dict(late_row, ref="refs/pull/1/merge"), dict(late_row, version="untrusted"),
+                  dict(late_row, size_in_bytes=0), modern_row, newest, catalog(common, early, "older")]
+        legacy.extend([filler] * (1823 - len(legacy) - 1))
+        legacy.append(late_row)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            preload, fixture, trace = (root / name for name in ("fetch.mjs", "fixture.json", "trace.jsonl"))
+            preload.write_text("""
+import assert from 'node:assert/strict';
+import {appendFileSync, readFileSync} from 'node:fs';
+const {legacy, common, modern, specific, blobs, version, fault} = JSON.parse(readFileSync(process.env.REPORT_TEST_FIXTURE));
+const record = (...event) => appendFileSync(process.env.REPORT_TEST_TRACE, JSON.stringify(event) + '\\n');
+globalThis.fetch = async (url, options) => {
+  if (url.host === 'api.github.com') {
+    assert.equal(url.searchParams.get('ref'), 'refs/heads/dev');
+    assert.equal(url.searchParams.get('sort'), 'created_at');
+    assert.equal(url.searchParams.get('direction'), 'desc');
+    assert.equal(url.searchParams.get('per_page'), '100');
+    const prefix = url.searchParams.get('key');
+    const id = prefix.slice('lean-report-catalog-v1-'.length, -1);
+    const page = Number(url.searchParams.get('page'));
+    record('GET', id, page);
+    if (id === common && page === 2 && fault?.status) {
+      return new Response('private fixture body', {status: fault.status, headers: fault.headers});
+    }
+    if (id === common && page === 2 && fault?.malformed) return Response.json({actions_caches: ''});
+    const rows = id === common ? legacy : id === specific ? [modern] : [];
+    return Response.json({total_count: rows.length, actions_caches: rows.slice((page - 1) * 100, page * 100)});
+  }
+  if (url.host === 'results.test') {
+    assert.equal(url.pathname.split('/').at(-1), 'GetCacheEntryDownloadURL');
+    const {key, ...args} = JSON.parse(options.body);
+    assert.deepEqual(args, {version});
+    assert.ok(Object.hasOwn(blobs, key));
+    record('RPC', key);
+    if (key === fault?.evicted) return Response.json({ok: false});
+    return Response.json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/' + key});
+  }
+  assert.equal(url.host, 'blob.test');
+  const key = url.pathname.slice(1);
+  record('BLOB', key);
+  return new Response(key === fault?.corrupt ? 'corrupt' : blobs[key]);
+};
+""")
+            def snapshot(rows=legacy, **fault):
+                fixture.write_text(json.dumps(dict(legacy=rows, common=common, modern=modern_row, specific=specific,
+                                                   blobs=blobs, version=version, fault=fault)))
+                trace.write_text("")
+
+            def calls():
+                return [json.loads(line) for line in trace.read_text().splitlines()]
+
+            def common_pages():
+                return [row[2] for row in calls() if row[:2] == ["GET", common]]
+
+            def history():
+                return dict(units.read_historical_catalogs(root, str(bridge), mathlib, sources))
+
+            def read(source=None):
+                return units.read_catalog(root, str(bridge), mathlib, source=source, for_publication=True)
+
+            real_run = subprocess.run
+
+            def capture(command, **kwargs):
+                self.assertEqual(kwargs["timeout"], 120)
+                return real_run(command, capture_output=True, text=True, **kwargs)
+
+            with (patch.dict(os.environ, NODE_OPTIONS=f"--import={preload.as_uri()}",
+                             REPORT_TEST_FIXTURE=str(fixture), REPORT_TEST_TRACE=str(trace),
+                             GH_TOKEN="test-gh", ACTIONS_RUNTIME_TOKEN="test-runtime", ACTIONS_RESULTS_URL="https://results.test/",
+                             GITHUB_REPOSITORY=repo, GITHUB_REF=ref, GITHUB_REF_PROTECTED="true",
+                             GITHUB_WORKFLOW_REF=repo + "/.github/workflows/report-release-publish.yml@" + ref,
+                             STRATALINT_CACHE_WRITES="true", GITHUB_EVENT_NAME="workflow_dispatch"),
+                  patch.object(units.subprocess, "run", side_effect=capture)):
+                snapshot()
+                baseline = {source: data for source in sources if (data := read(source)) is not None}
+                self.assertEqual([row["marker"] for row in baseline.values()], ["early", "late", "source-specific"])
+                self.assertEqual(common_pages(), [1] + list(range(1, 20)) * 2)
+                self.assertEqual(len([row for row in calls() if row[0] == "GET"]), 43)
+                snapshot()
+                self.assertEqual(history(), baseline)
+                self.assertEqual(common_pages(), list(range(1, 20)))
+                self.assertEqual(len([row for row in calls() if row[0] == "GET"]), 23)
+                for operation in ("RPC", "BLOB"):
+                    self.assertCountEqual([key for op, key, *rest in calls() if op == operation],
+                                          [r["key"] for r in (newest, late_row, modern_row)])
+
+                snapshot([fresh, *legacy])
+                self.assertEqual(read()["marker"], "fresh base")
+                self.assertEqual(common_pages(), [1])
+
+                for status, headers, indicator in (
+                    (403, {}, "page 2)"),
+                    (403, {"x-ratelimit-remaining": "0"}, "x-ratelimit-remaining=0"),
+                    (429, {"retry-after": "60"}, "retry-after present"),
+                ):
+                    with self.subTest(status=status, indicator=indicator):
+                        snapshot(status=status, headers=headers)
+                        with self.assertRaises(subprocess.CalledProcessError) as failure:
+                            history()
+                        self.assertIn(f"HTTP {status}", failure.exception.stderr)
+                        self.assertIn(indicator, failure.exception.stderr)
+                        self.assertNotIn("private fixture body", failure.exception.stderr)
+                        self.assertEqual(common_pages(), [1, 2])
+                        self.assertEqual([key for op, key, *rest in calls() if op == "RPC"], [modern_row["key"]])
+
+                snapshot(malformed=True)
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    history()
+                self.assertIn("Invalid protected inventory page 2", failure.exception.stderr)
+
+                snapshot(evicted=newest["key"])
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    history()
+                self.assertIn("Listed protected catalog unavailable", failure.exception.stderr)
+                snapshot(corrupt=newest["key"])
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    history()
+                self.assertIn("differs from its protected digest or size", failure.exception.stderr)
+
+                invalid = catalog(common, early, "wrong source", payload_source=modern)
+                snapshot([invalid, *legacy])
+                with self.assertRaisesRegex(ValueError, "catalog differs from its protected source"):
+                    history()
+
+
 class InheritedUnitTests(unittest.TestCase):
     def setUp(self):
         self.source, self.origin, self.mathlib = ("a" * 40, "b" * 40, "c" * 40)
@@ -254,6 +406,8 @@ class InheritedUnitTests(unittest.TestCase):
         self.compiler.version.return_value = self.tag
         self.compiler.api.return_value = {"ref": "refs/tags/" + self.tag, "object": {"type": "commit", "sha": self.origin}}
         self.compiler.publication_layout.return_value = self.owner
+        self.historical = self.enterContext(patch.object(job.progress.report_units, "read_historical_catalogs",
+                                                       return_value=[(self.origin, self.catalog)]))
         self.read = self.enterContext(patch.object(job.progress.report_units, "read_catalog", return_value=self.catalog))
         self.origins = self.enterContext(patch.object(job.history, "seed_origins", return_value=dict.fromkeys(self.units, self.receipt)))
 
@@ -267,7 +421,7 @@ class InheritedUnitTests(unittest.TestCase):
         self.assertEqual(set(raw), {r["id"] for r in self.old.values()})
         self.assertEqual(self.origins.call_count, 2)
         self.compiler.publication_layout.assert_called_once()
-        self.read.assert_called_once_with(Path("/checkout"), "bridge", self.mathlib, source=self.origin, for_publication=True)
+        self.historical.assert_called_once_with(Path("/checkout"), "bridge", self.mathlib, [self.origin])
         self.assertEqual(rows[self.key]["members"], ["D.A"])
         self.assertEqual(rows[self.key]["compiler_receipt"], self.receipt)
         self.assertNotEqual(rows[self.key]["id"], self.old[self.key]["id"])
