@@ -7,6 +7,8 @@
    digest: Equal-list layers and Hall deficiency reduce fixed two-list coloring. -/
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Ring.Int
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -16,6 +18,7 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Logic.Function.Iterate
+import Mathlib.Tactic.Linarith
 
 /-!
 # Fixed two-list coloring of hypergraphs
@@ -443,6 +446,38 @@ private theorem unique_middle [Finite V] {G : SimpleGraph V} (hG : SantraTriangl
           hdiag, hother, show ¬ G.Adj b a from fun h => hdiag h.symm,
           show ¬ G.Adj y x from fun h => hother h.symm]
 
+private theorem triangle_erase_disjoint [Finite V] [DecidableEq V]
+    {G : SimpleGraph V} (hG : SantraTriangleClass G) {F : Finset (Finset V)}
+    (adj_of_mem : ∀ {e}, e ∈ F → ∀ {v w}, v ∈ e → w ∈ e → v ≠ w → G.Adj v w)
+    (card_three : ∀ {e}, e ∈ F → e.card = 3)
+    {v : V} {e f : Finset V} (he : e ∈ F) (hf : f ∈ F)
+    (hve : v ∈ e) (hvf : v ∈ f) (hfe : f ≠ e) :
+    Disjoint (e.erase v) (f.erase v) := by
+  apply disjoint_left.mpr
+  intro w hwe hwf
+  obtain ⟨hwv, hwe⟩ := mem_erase.mp hwe
+  have hwf := (mem_erase.mp hwf).2
+  have extend (t : Finset V) (ht : t ∈ F) (hvt : v ∈ t) (hwt : w ∈ t) :
+      ∃ z ∈ t, z ≠ v ∧ z ≠ w ∧ t = {v, w, z} := by
+    have htwo : ({v, w} : Finset V) ⊆ t := insert_subset hvt (singleton_subset_iff.mpr hwt)
+    have hproper : ({v, w} : Finset V) ⊂ t := by
+      apply ssubset_of_subset_of_ne htwo
+      intro heq
+      have := card_three ht
+      rw [← heq] at this
+      simp [hwv.symm] at this
+    obtain ⟨z, hzt, hz⟩ := exists_of_ssubset hproper
+    have hz' : z ≠ v ∧ z ≠ w := by simpa using hz
+    refine ⟨z, hzt, hz'.1, hz'.2, (eq_of_subset_of_card_le ?_ ?_).symm⟩
+    · exact insert_subset hvt (insert_subset hwt (singleton_subset_iff.mpr hzt))
+    · simp [card_three ht, hwv.symm, hz'.1.symm, hz'.2.symm]
+  obtain ⟨x, hxe, hxv, hxw, heq⟩ := extend e he hve hwe
+  obtain ⟨y, hyf, hyv, hyw, hfeq⟩ := extend f hf hvf hwf
+  have hxy := unique_middle hG hwv.symm (adj_of_mem he hve hxe hxv.symm)
+    (adj_of_mem he hwe hxe hxw.symm) (adj_of_mem hf hvf hyf hyv.symm)
+    (adj_of_mem hf hwf hyf hyw.symm)
+  exact hfe (by rw [heq, hfeq, hxy])
+
 open Classical in
 /-- A nonempty strict-surplus family in the Santra triangle class uses at least 13 vertices. -/
 theorem strictSurplus_support_card_ge_thirteen [Fintype V] [DecidableEq V]
@@ -478,31 +513,7 @@ theorem strictSurplus_support_card_ge_thirteen [Fintype V] [DecidableEq V]
       have := card_pos.mpr ⟨v, hout⟩
       omega
     obtain ⟨f, hf, hvf, hfe⟩ := other
-    have hd : Disjoint (e.erase v) (f.erase v) := by
-      apply disjoint_left.mpr
-      intro w hwe hwf
-      obtain ⟨hwv, hwe⟩ := mem_erase.mp hwe
-      have hwf := (mem_erase.mp hwf).2
-      have extend (t : Finset V) (ht : t ∈ F) (hvt : v ∈ t) (hwt : w ∈ t) :
-          ∃ z ∈ t, z ≠ v ∧ z ≠ w ∧ t = {v, w, z} := by
-        have htwo : ({v, w} : Finset V) ⊆ t := insert_subset hvt (singleton_subset_iff.mpr hwt)
-        have hproper : ({v, w} : Finset V) ⊂ t := by
-          apply ssubset_of_subset_of_ne htwo
-          intro heq
-          have := card_three ht
-          rw [← heq] at this
-          simp [hwv.symm] at this
-        obtain ⟨z, hzt, hz⟩ := exists_of_ssubset hproper
-        have hz' : z ≠ v ∧ z ≠ w := by simpa using hz
-        refine ⟨z, hzt, hz'.1, hz'.2, (eq_of_subset_of_card_le ?_ ?_).symm⟩
-        · exact insert_subset hvt (insert_subset hwt (singleton_subset_iff.mpr hzt))
-        · simp [card_three ht, hwv.symm, hz'.1.symm, hz'.2.symm]
-      obtain ⟨x, hxe, hxv, hxw, heq⟩ := extend e he hve hwe
-      obtain ⟨y, hyf, hyv, hyw, hfeq⟩ := extend f hf hvf hwf
-      have hxy := unique_middle hG hwv.symm (adj_of_mem he hve hxe hxv.symm)
-        (adj_of_mem he hwe hxe hxw.symm) (adj_of_mem hf hvf hyf hyv.symm)
-        (adj_of_mem hf hwf hyf hyw.symm)
-      exact hfe (by rw [heq, hfeq, hxy])
+    have hd := triangle_erase_disjoint hG adj_of_mem card_three he hf hve hvf hfe
     have hsub : e.erase v ∪ f.erase v ⊆ N v := by
       have aux {t : Finset V} (ht : t ∈ F) (hvt : v ∈ t) : t.erase v ⊆ N v := by
         intro w hw
@@ -564,6 +575,92 @@ theorem strictSurplus_support_card_ge_thirteen [Fintype V] [DecidableEq V]
   rw [card_insert_of_notMem (fun h => (N_spec.mp h).2.ne rfl)] at htot
   have hdeg := degree hvS
   change 13 ≤ S.card
+  omega
+
+open Classical in
+/-- Ordered two-step paths force a nonempty strict-surplus triangle family in the
+Santra triangle class to use at least 34 vertices. -/
+theorem strictSurplus_support_card_ge_thirtyFour [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} (hG : SantraTriangleClass G)
+    {F : Finset (Finset V)} (hF : F ⊆ G.cliqueFinset 3) (hne : F.Nonempty)
+    (hstrict : StrictSurplus F) : 34 ≤ (support F).card := by
+  classical
+  let S := support F
+  let through (v : V) := F.filter (fun e => v ∈ e)
+  let δ (v : V) := (through v).card
+  let neighbors (v : V) := (through v).biUnion (fun e => e.erase v)
+  have adj_of_mem {e : Finset V} (he : e ∈ F) {v w : V} (hv : v ∈ e) (hw : w ∈ e)
+      (hd : v ≠ w) : G.Adj v w :=
+    (SimpleGraph.mem_cliqueFinset_iff.mp (hF he)).1 hv hw hd
+  have card_three {e : Finset V} (he : e ∈ F) : e.card = 3 :=
+    (SimpleGraph.mem_cliqueFinset_iff.mp (hF he)).2
+  have neighbor_spec {v w : V} (hw : w ∈ neighbors v) : w ∈ S ∧ G.Adj w v := by
+    obtain ⟨e, he, hw⟩ := mem_biUnion.mp hw
+    obtain ⟨he, hv⟩ := mem_filter.mp he
+    obtain ⟨hne, hw⟩ := mem_erase.mp hw
+    exact ⟨mem_biUnion.mpr ⟨e, he, hw⟩, adj_of_mem he hw hv hne⟩
+  have neighbor_card (v : V) : (neighbors v).card = 2 * δ v := by
+    have hd : ((through v : Finset (Finset V)) : Set (Finset V)).PairwiseDisjoint
+        (fun e => e.erase v) := by
+      intro e he f hf hef
+      obtain ⟨he, hve⟩ := mem_filter.mp he
+      obtain ⟨hf, hvf⟩ := mem_filter.mp hf
+      exact triangle_erase_disjoint hG adj_of_mem card_three he hf hve hvf hef.symm
+    change ((through v).biUnion _).card = 2 * (through v).card
+    rw [card_biUnion hd, mul_comm]
+    apply sum_const_nat
+    intro e he
+    obtain ⟨he, hv⟩ := mem_filter.mp he
+    rw [card_erase_of_mem hv, card_three he]
+  have path_bound : (∑ v ∈ S, (neighbors v).offDiag.card) ≤ S.offDiag.card := by
+    have hd : (S : Set V).PairwiseDisjoint (fun v => (neighbors v).offDiag) := by
+      intro v _ w _ hvw
+      apply disjoint_left.mpr
+      intro p hv hw
+      obtain ⟨ha, hb, hab⟩ := mem_offDiag.mp hv
+      obtain ⟨ha', hb', _⟩ := mem_offDiag.mp hw
+      exact hvw (unique_middle hG hab (neighbor_spec ha).2 (neighbor_spec hb).2
+        (neighbor_spec ha').2 (neighbor_spec hb').2)
+    rw [← card_biUnion hd]
+    apply card_le_card
+    intro p hp
+    obtain ⟨v, _, hv⟩ := mem_biUnion.mp hp
+    obtain ⟨ha, hb, hab⟩ := mem_offDiag.mp hv
+    exact mem_offDiag.mpr ⟨(neighbor_spec ha).1, (neighbor_spec hb).1, hab⟩
+  have incidence_count : (∑ v ∈ S, δ v) = F.card * 3 := by
+    calc
+      (∑ v ∈ S, δ v) = ∑ e ∈ F, (S.filter fun v => v ∈ e).card :=
+        sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun v e => v ∈ e)
+      _ = F.card * 3 := by
+        apply sum_const_nat
+        intro e he
+        rw [show S.filter (fun v => v ∈ e) = e by
+          ext v
+          exact mem_filter.trans ⟨And.right, fun hv => ⟨mem_biUnion.mpr ⟨e, he, hv⟩, hv⟩⟩,
+          card_three he]
+  have surplus : S.card < F.card := by
+    have h := hstrict ∅ (empty_ssubset.mpr hne)
+    simpa [S, show support (∅ : Finset (Finset V)) = ∅ by simp [support]] using h
+  have pointwise (v : V) (hv : v ∈ S) :
+      (26 : ℤ) * δ v ≤ (neighbors v).offDiag.card + 48 := by
+    obtain ⟨e, he, hve⟩ := mem_biUnion.mp hv
+    have hpos : 0 < δ v := card_pos.mpr ⟨e, mem_filter.mpr ⟨he, hve⟩⟩
+    rw [offDiag_card, ← Nat.mul_sub_one, neighbor_card, Nat.cast_mul,
+      Nat.cast_sub (by omega : 1 ≤ 2 * δ v)]
+    push_cast
+    have hprod : 0 ≤ ((δ v : ℤ) - 3) * ((δ v : ℤ) - 4) := by
+      by_cases h : (δ v : ℤ) ≤ 3
+      · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+      · exact mul_nonneg (by omega) (by omega)
+    nlinarith only [hprod]
+  have lower := sum_le_sum pointwise
+  rw [← mul_sum, sum_add_distrib] at lower
+  simp only [← Nat.cast_sum, sum_const, nsmul_eq_mul, incidence_count] at lower
+  have hpath : (∑ v ∈ S, (neighbors v).offDiag.card) ≤ S.card * (S.card - 1) := by
+    simpa only [offDiag_card, Nat.mul_sub_one] using path_bound
+  change 34 ≤ S.card
+  by_contra! hsmall
+  have hupper := hpath.trans (Nat.mul_le_mul_left S.card (show S.card - 1 ≤ 32 by omega))
   omega
 
 end D5.S3.Combinatorics.Graph.Coloring.TwoListColoring

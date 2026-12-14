@@ -58,8 +58,27 @@ Two distinct vertices cannot have two distinct common neighbors. The four vertic
 
 Each neighbor of a fixed support vertex has at least two support neighbors outside the fixed vertex and its neighborhood. Those sets of length-two endpoints are pairwise disjoint by uniqueness of the common neighbor. Counting the fixed vertex, its neighbors, and these endpoints gives the bound.
 
+**Theorem 1.4 (Thirty-four support vertices from ordered two-step paths).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.strictSurplus_support_card_ge_thirtyFour`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.strictSurplus_support_card_ge_thirtyFour` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Kamal Santra (2026). *Clique-free partitions of square-free and diamond-free graphs*. URL: <https://arxiv.org/html/2612.04413v1>.
+
+*Commentary.*
+
+Every nonempty strict-surplus triangle subfamily in the Santra triangle class has at least 34 support vertices. The proof uses clique number three and the induced square and diamond exclusions.
+
+Let n be the number of support vertices, m the number of selected triangles, and d the number through a given vertex. Distinct triangles through that vertex are disjoint away from it, so the selected triangles give it exactly 2d neighbors. This gives 2d(2d − 1) ordered pairs of distinct endpoints with that vertex as the middle. Each ordered pair has at most one common neighbor in the ambient graph, so the sum is at most n(n − 1).
+
+For integer d, (d − 3)(d − 4) is nonnegative, giving 2d(2d − 1) ≥ 26d − 48. The incidences sum to 3m, and strict surplus at the empty subfamily gives m ≥ n + 1. Together these give n(n − 1) ≥ 30n + 78. If n ≤ 33, then n(n − 1) ≤ 32n, which would force 2n ≥ 78.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.listColorable_iff_layers`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.santra_triangle_question_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.strictSurplus_support_card_ge_thirteen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/TwoListColoring.strictSurplus_support_card_ge_thirtyFour`

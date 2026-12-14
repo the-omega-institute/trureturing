@@ -93,5 +93,29 @@ internal sealed class TwoListColoringDocument : IScribeDocumentDefinition
                         + "sets of length-two endpoints are pairwise disjoint by uniqueness "
                         + "of the common neighbor. Counting the fixed vertex, its neighbors, "
                         + "and these endpoints gives the bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("strict-surplus-support-thirty-four"),
+                DeclarationHandle.Create(Prefix + "strictSurplus_support_card_ge_thirtyFour"),
+                H("Thirty-four support vertices from ordered two-step paths"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Santra),
+                Blocks(
+                    Paragraph(Text(
+                        "Every nonempty strict-surplus triangle subfamily in the Santra "
+                        + "triangle class has at least 34 support vertices. The proof uses "
+                        + "clique number three and the induced square and diamond exclusions.")),
+                    Paragraph(Text(
+                        "Let n be the number of support vertices, m the number of selected "
+                        + "triangles, and d the number through a given vertex. Distinct "
+                        + "triangles through that vertex are disjoint away from it, so the "
+                        + "selected triangles give it exactly 2d neighbors. This gives "
+                        + "2d(2d − 1) ordered pairs of distinct endpoints with that vertex "
+                        + "as the middle. Each ordered pair has at most one common neighbor "
+                        + "in the ambient graph, so the sum is at most n(n − 1).")),
+                    Paragraph(Text(
+                        "For integer d, (d − 3)(d − 4) is nonnegative, giving "
+                        + "2d(2d − 1) ≥ 26d − 48. The incidences sum to 3m, and strict "
+                        + "surplus at the empty subfamily gives m ≥ n + 1. Together these "
+                        + "give n(n − 1) ≥ 30n + 78. If n ≤ 33, then n(n − 1) ≤ 32n, "
+                        + "which would force 2n ≥ 78."))),
                 DescribeRole.Theorem))));
 }
