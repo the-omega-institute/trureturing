@@ -6,7 +6,7 @@ internal sealed class FiniteCopyTensorProbeDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/AURICOmega/FiniteCopyReadout/TensorProbe.";
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/HilbertOperators/auriclexa2026finitecopyreadout");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/auriclexa2026finitecopyreadout");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "One polynomial for each Kraus matrix entry",

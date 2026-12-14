@@ -6,7 +6,7 @@ internal sealed class FiniteCopyCyclicProbeReadoutsDocument : IScribeDocumentDef
 {
     private const string Module = "D5/S3/Quantum/AURICOmega/FiniteCopyReadout/CyclicProbeReadouts.";
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/HilbertOperators/auriclexa2026finitecopyreadout");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/auriclexa2026finitecopyreadout");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The reference inputs for a shifted readout",

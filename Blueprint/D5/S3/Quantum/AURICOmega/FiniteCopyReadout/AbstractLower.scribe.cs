@@ -6,7 +6,7 @@ internal sealed class FiniteCopyAbstractLowerDocument : IScribeDocumentDefinitio
 {
     private const string Module = "D5/S3/Quantum/AURICOmega/FiniteCopyReadout/AbstractLower.";
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/HilbertOperators/auriclexa2026finitecopyreadout");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/auriclexa2026finitecopyreadout");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The child-dimension bound from a finite probe set",
