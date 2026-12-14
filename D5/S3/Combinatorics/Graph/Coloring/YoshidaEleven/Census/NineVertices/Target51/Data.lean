@@ -9,7 +9,6 @@
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target51.Packed.Packed9.Packed9
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target51.Packed.Packed10.Packed10
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target51.Packed.Packed11.Packed11
-import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target51.Packed.RootIds.RootIds
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.PrefixTree
 
 namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEleven.Census.NineVertices.Target51
@@ -42,8 +41,6 @@ def table : PatternTable where
       | _ => .page 0
     let width := edgeWidth n
     _root_.D5.S3.Combinatorics.Graph.Coloring.YoshidaNine.Replay.unpackPattern 258 width (packed.read (258 + 2 * width) i)
-
-def rootLeaf (i : Nat) : Tree 3 := leaf (Packed.rootIds.read 1 i)
 
 set_option linter.style.longLine.maxLineLength 123
 

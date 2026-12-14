@@ -116,7 +116,7 @@ def root (i : Nat) : Tree 3 :=
               rootFrom5888 i
             else
               rootFrom6144 i
-  else rootLeaf i
+  else leaf 0
 
 def checkRoot (i : Nat) : Bool :=
   checkTree table 3 8 (catalog8 i) (root i)
