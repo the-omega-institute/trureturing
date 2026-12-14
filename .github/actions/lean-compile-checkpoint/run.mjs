@@ -10,7 +10,8 @@ if (!['common', '0', '1', '2', '3'].includes(stage)) throw new Error('unknown co
 const targets = (env.LEAN_LAYER_TARGETS || '').trim().split(/\s+/).filter(Boolean);
 const tmp = mkdtempSync(join(env.RUNNER_TEMP, 'layer-progress-'));
 const archiveDir = join(env.RUNNER_TEMP, 'lean-compile');
-const api = 'tools/scripts/worktree/lean_compile_layers.py';
+const workspace = env.GITHUB_WORKSPACE || process.cwd();
+const buildSelector = join(workspace, 'Meta', 'compile-layer-build-selector');
 const helper = '.github/actions/lean-report-compile-checkpoint/progress.py';
 const options = ['--stage', stage, '--artifacts', archiveDir, ...(targets.length ? ['--target', ...targets] : [])];
 const checkout = execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
@@ -24,7 +25,10 @@ function progress(command, dir) {
 }
 function compiler(seconds, probe, out) {
   const command = ['tools/scripts/report/report-supervisor.sh',
-    '--role', 'lean-layer-' + stage, '--', 'python3', api, 'build', ...options];
+    '--role', 'lean-layer-' + stage, '--', 'env', 'MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml',
+    'MISE_CEILING_PATHS=' + join(workspace, 'Meta'), 'MISE_TRUSTED_CONFIG_PATHS=' + buildSelector,
+    'mise', '-C', buildSelector, 'exec', 'http:trureturing-compiled-judge-runtime', '--',
+    'trureturing-compiled-judge-runtime', '--host-root', workspace, 'checkpoint-stage-build', ...options];
   return new Promise((resolve, reject) => {
     // The supervisor owns the compiler's process group and reaps it before packing.
     const proc = spawn('bash', probe ? command : ['.github/actions/lean-compile-layer/measure.sh', 'bash', ...command], {
