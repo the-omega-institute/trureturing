@@ -10,6 +10,9 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakG
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ReflectedQuadraticSlice
 
 set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+/-! Linear scale dependence of angular branch disagreement at fixed scaled excess. -/
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreementVolume
 
@@ -508,12 +511,12 @@ private theorem raw_slice_matches_quadratic
       rw [hco]
       constructor <;> intro hh <;> linarith only [hh]
     change ((z,b) ∈ plus ∧ (z,b) ∉ minus) ∨ ((z,b) ∈ minus ∧ (z,b) ∉ plus) ↔ _
-    simp only [quadraticSliceDisagreement,mem_union,mem_sdiff,mem_ofPred_eq,hP,hM,
+    simp only [quadraticSliceDisagreement,mem_union,Set.mem_sdiff,mem_ofPred_eq,hP,hM,
       hb,true_and,norm,diag,mix,odd]
   · change ((z,b) ∈ plus ∧ (z,b) ∉ minus) ∨ ((z,b) ∈ minus ∧ (z,b) ∉ plus) ↔ _
     have hP : (z,b) ∉ plus := fun h => hb h.1
     have hM : (z,b) ∉ minus := fun h => hb h.1
-    simp only [quadraticSliceDisagreement,mem_union,mem_sdiff,mem_ofPred_eq,hP,hM,hb,
+    simp only [quadraticSliceDisagreement,mem_union,Set.mem_sdiff,mem_ofPred_eq,hP,hM,hb,
       false_and,or_self]
 
 private theorem interior_band_patch

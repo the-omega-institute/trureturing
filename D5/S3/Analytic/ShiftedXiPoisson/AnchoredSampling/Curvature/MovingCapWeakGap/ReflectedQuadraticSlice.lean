@@ -10,6 +10,9 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Tactic
 
 set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+/-! Width bounds for reflected quadratic sublevel sets in the signed angular chart. -/
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ReflectedQuadraticSlice
 
