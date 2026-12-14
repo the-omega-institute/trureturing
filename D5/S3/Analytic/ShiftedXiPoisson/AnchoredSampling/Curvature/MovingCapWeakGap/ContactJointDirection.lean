@@ -131,47 +131,6 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open MovingCapWeakGap.ContactProfile MovingCapWeakGap.ContactCurve JointDirectionReduction
 open QuarticDepthInfima FixedCapWeakGap WeightedCappedLimit FixedCapAnchorRadial
 
-open private outerScaledMixed outerScaledDiagonal from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
-
-open private movingScaledMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-
-private theorem moving_mixed_smooth {rho k : ℝ} (hρ : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
-    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ =>
-      movingJointMixed rho (movingCap rho p) p.2.1 (p.1,p.2.2)) (0,k,k,k) := by
-  let x₀ : ℝ × ℝ × ℝ × ℝ := (0,k,k,k)
-  let c := movingCap rho
-  let lift (p : ℝ × ℝ × ℝ × ℝ) := (p.1,p.2.2)
-  let x := depths ∘ lift
-  have hc : ContDiffAt ℝ 3 c x₀ := by
-    unfold c movingCap
-    fun_prop (disch := norm_num [x₀])
-  have hc₀ : c x₀ = rho := by simp [c,movingCap,x₀]
-  have hx : ContDiffAt ℝ 3 x x₀ := by unfold x lift depths; fun_prop
-  have hx₀ : x x₀ = (1,1) := by simp [x,lift,depths,x₀]
-  have hAnchor : ContDiffAt ℝ 3 (fun p => movingScaledMixed rho (c p)
-      p.1 p.2.1 p.2.2.1 p.2.2.2) x₀ := by
-    unfold movingScaledMixed
-    fun_prop (disch := norm_num [x₀,hc₀,(sub_pos.mpr hρ.2).ne'])
-  have hOuter (d : ℝ × ℝ) : ContDiffAt ℝ 3
-      (fun p => outerScaledDiagonal (c p) d (lift p)) x₀ := by
-    let R (p : ℝ × (ℝ × ℝ)) := regularizedHessian (outerResidue p.1) p.2 d
-    have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := (regularizedHessian_smooth_in_cap hρ d).1
-    have hR' : ContDiffAt ℝ 3 R (c x₀,x x₀) := by rwa [hc₀,hx₀]
-    have hComp := hR'.comp x₀ (hc.prodMk hx)
-    exact hComp.div (by fun_prop) (pow_ne_zero _ hk)
-  have hEq : (fun p => outerScaledMixed (c p) (lift p)) =
-      (fun p => (outerScaledDiagonal (c p) (0,1) (lift p) -
-        outerScaledDiagonal (c p) (1,0) (lift p))/2) := by
-    funext p
-    unfold outerScaledMixed outerScaledDiagonal
-    ring
-  have hOuterMixed : ContDiffAt ℝ 3 (fun p => outerScaledMixed (c p) (lift p)) x₀ := by
-    rw [hEq]
-    exact ((hOuter (0,1)).sub (hOuter (1,0))).div_const 2
-  exact hAnchor.add hOuterMixed
-
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open SignedDirectionGain
 open private direction_basis_image from
@@ -180,7 +139,7 @@ open private coordinateMixed from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 open private jointSeparation_exact scaledGain_factor from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
-open private moving_joint_mixed_exact moving_normalized_exact movingNormalized from
+open private moving_joint_mixed_exact moving_joint_mixed_smooth moving_normalized_exact movingNormalized from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 
 private def directionDet (a b : ℝ × ℝ) : ℝ := a.1 * b.2 - a.2 * b.1
@@ -281,7 +240,7 @@ private theorem moving_direction_drift {rho k : ℝ} (hρ : rho ∈ Ioo 0 1) (hk
   let corr (v : ℝ × ℝ × ℝ × ℝ) :=
     (-M v/s v, -(v.1^2*(M v)^2)/(s v*(s v+T v)))
   obtain ⟨_,hS,hSpos,hE⟩ := moving_joint_profile_smooth (w := k) (q := k) hρ hk
-  have hM : ContDiffAt ℝ 3 M o := moving_mixed_smooth hρ hk
+  have hM : ContDiffAt ℝ 3 M o := moving_joint_mixed_smooth hρ hk
   have hT : ContDiffAt ℝ 3 T o := hS.add ((contDiffAt_fst.pow 4).mul hE)
   have hTpos : 0 < T o := by simpa [T,o,S,lift] using hSpos
   have hTNear : ∀ᶠ v in 𝓝 o, 0 < T v := hT.continuousAt.eventually (Ioi_mem_nhds hTpos)
@@ -376,7 +335,7 @@ private theorem moving_direction_remainder {rho k : ℝ} (hρ : rho ∈ Ioo 0 1)
   have hS0 : S o = G0 := by simp [S,G0,o,movingCap]
   have hG0 : 0 < G0 := hS0 ▸ (show 0 < S o from hSpos)
   have hS' : ContinuousAt S o := hS.continuousAt
-  have hM : ContinuousAt M o := (moving_mixed_smooth hρ hk).continuousAt
+  have hM : ContinuousAt M o := (moving_joint_mixed_smooth hρ hk).continuousAt
   have hGc : ContinuousAt G o := by
     unfold G
     fun_prop

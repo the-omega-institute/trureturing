@@ -364,6 +364,57 @@ theorem moving_joint_profile_zero {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1) :
   have := moving_profile_zero (r := r) hrho w q
   simpa [movingJointProfile, reducedMovingProfile, movingProfile, movingCap] using this
 
+private theorem moving_cap_smooth_at_zero (rho w r q : ℝ) :
+    ContDiffAt ℝ 3 (movingCap rho) (0,w,r,q) := by
+  unfold movingCap
+  fun_prop (disch := norm_num)
+
+private theorem moving_outer_diagonal_smooth {rho r w q : ℝ}
+    (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) (d : ℝ × ℝ) :
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ =>
+      outerScaledDiagonal (movingCap rho p) d (p.1,p.2.2)) (0,w,r,q) := by
+  let p₀ : ℝ × ℝ × ℝ × ℝ := (0,w,r,q)
+  let c := movingCap rho
+  let lift (p : ℝ × ℝ × ℝ × ℝ) := (p.1,p.2.2)
+  have hc : ContDiffAt ℝ 3 c p₀ := moving_cap_smooth_at_zero rho w r q
+  let x := depths ∘ lift
+  have hx : ContDiffAt ℝ 3 x p₀ := by unfold x lift depths; fun_prop
+  have hc₀ : c p₀ = rho := by simp [c,movingCap,p₀]
+  have hx₀ : x p₀ = (1,1) := by simp [x,lift,depths,p₀]
+  have hr₀ : p₀.2.2.1 ≠ 0 := hr
+  let R (p : ℝ × (ℝ × ℝ)) := regularizedHessian (outerResidue p.1) p.2 d
+  have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := (regularizedHessian_smooth_in_cap hrho d).1
+  have hR' : ContDiffAt ℝ 3 R (c p₀,x p₀) := by rwa [hc₀,hx₀]
+  have hRC : ContDiffAt ℝ 3 (fun p => R (c p,x p)) p₀ :=
+    (show ContDiffAt ℝ 3 (R ∘ fun p => (c p,x p)) p₀ from hR'.comp p₀ (hc.prodMk hx))
+  exact hRC.div (by fun_prop) (pow_ne_zero _ hr₀)
+
+private theorem moving_joint_mixed_smooth {rho r w q : ℝ}
+    (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
+    ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ =>
+      movingJointMixed rho (movingCap rho p) p.2.1 (p.1,p.2.2)) (0,w,r,q) := by
+  let p₀ : ℝ × ℝ × ℝ × ℝ := (0,w,r,q)
+  let c := movingCap rho
+  let lift (p : ℝ × ℝ × ℝ × ℝ) := (p.1,p.2.2)
+  have hc : ContDiffAt ℝ 3 c p₀ := moving_cap_smooth_at_zero rho w r q
+  have hc₀ : c p₀ = rho := by simp [c,movingCap,p₀]
+  have hAnchorB : ContDiffAt ℝ 3 (fun p =>
+      movingScaledMixed rho (c p) p.1 p.2.1 p.2.2.1 p.2.2.2) p₀ := by
+    unfold movingScaledMixed
+    fun_prop (disch := norm_num [p₀,
+      hc₀, (sub_pos.mpr hrho.2).ne'])
+  have hOB : ContDiffAt ℝ 3 (fun p => outerScaledMixed (c p) (lift p)) p₀ := by
+    have hEq : (fun p => outerScaledMixed (c p) (lift p)) =
+        (fun p => (outerScaledDiagonal (c p) (0,1) (lift p) -
+          outerScaledDiagonal (c p) (1,0) (lift p))/2) := by
+      funext p
+      unfold outerScaledMixed outerScaledDiagonal
+      ring
+    rw [hEq]
+    exact ((moving_outer_diagonal_smooth hrho hr (w := w) (q := q) (0,1)).sub
+      (moving_outer_diagonal_smooth hrho hr (w := w) (q := q) (1,0))).div_const 2
+  exact hAnchorB.add hOB
+
 theorem moving_joint_profile_smooth {rho r w q : ℝ}
     (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     ContDiffAt ℝ 3 (movingJointProfile rho) (0,w,r,q) ∧
@@ -375,22 +426,11 @@ theorem moving_joint_profile_smooth {rho r w q : ℝ}
   let p₀ : ℝ × ℝ × ℝ × ℝ := (0,w,r,q)
   let c := movingCap rho
   let lift (p : ℝ × ℝ × ℝ × ℝ) := (p.1,p.2.2)
-  let x := depths ∘ lift
-  have hc : ContDiffAt ℝ 3 c p₀ := by
-    unfold c movingCap
-    fun_prop (disch := norm_num [p₀])
-  have hx : ContDiffAt ℝ 3 x p₀ := by unfold x lift depths; fun_prop
+  have hc : ContDiffAt ℝ 3 c p₀ := moving_cap_smooth_at_zero rho w r q
   have hc₀ : c p₀ = rho := by simp [c,movingCap,p₀]
-  have hx₀ : x p₀ = (1,1) := by simp [x,lift,depths,p₀]
-  have hr₀ : p₀.2.2.1 ≠ 0 := hr
   have hOuter (d : ℝ × ℝ) : ContDiffAt ℝ 3
-      (fun p => outerScaledDiagonal (c p) d (lift p)) p₀ := by
-    let R (p : ℝ × (ℝ × ℝ)) := regularizedHessian (outerResidue p.1) p.2 d
-    have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := (regularizedHessian_smooth_in_cap hrho d).1
-    have hR' : ContDiffAt ℝ 3 R (c p₀,x p₀) := by rwa [hc₀,hx₀]
-    have hRC : ContDiffAt ℝ 3 (fun p => R (c p,x p)) p₀ :=
-      (show ContDiffAt ℝ 3 (R ∘ fun p => (c p,x p)) p₀ from hR'.comp p₀ (hc.prodMk hx))
-    exact hRC.div (by fun_prop) (pow_ne_zero _ hr₀)
+      (fun p => outerScaledDiagonal (c p) d (lift p)) p₀ :=
+    moving_outer_diagonal_smooth hrho hr d
   have hC : c (0,w,r,q) = rho := hc₀
   let sep (p : ℝ × ℝ × ℝ × ℝ) := jointSeparation (c p) (lift p)
   have hAnchor : ContDiffAt ℝ 3 (fun p => anchorSeparation (c p) (lift p)) p₀ := by
@@ -404,22 +444,8 @@ theorem moving_joint_profile_smooth {rho r w q : ℝ}
     change 0 < jointSeparation (c p₀) (0,r,q)
     rw [hc₀]
     simpa [jointSeparation] using anchorSeparation_zero_pos (r := r) (q := q) hrho.2
-  have hAnchorB : ContDiffAt ℝ 3 (fun p =>
-      movingScaledMixed rho (c p) p.1 p.2.1 p.2.2.1 p.2.2.2) p₀ := by
-    unfold movingScaledMixed
-    fun_prop (disch := norm_num [p₀,
-      hC, (sub_pos.mpr hrho.2).ne'])
   let mix (p : ℝ × ℝ × ℝ × ℝ) := movingJointMixed rho (c p) p.2.1 (lift p)
-  have hOB : ContDiffAt ℝ 3 (fun p => outerScaledMixed (c p) (lift p)) p₀ := by
-    have hEq : (fun p => outerScaledMixed (c p) (lift p)) =
-        (fun p => (outerScaledDiagonal (c p) (0,1) (lift p) -
-          outerScaledDiagonal (c p) (1,0) (lift p))/2) := by
-      funext p
-      unfold outerScaledMixed outerScaledDiagonal
-      ring
-    rw [hEq]
-    exact ((hOuter (0,1)).sub (hOuter (1,0))).div_const 2
-  have hMix : ContDiffAt ℝ 3 mix p₀ := hAnchorB.add hOB
+  have hMix : ContDiffAt ℝ 3 mix p₀ := moving_joint_mixed_smooth hrho hr
   let gain (p : ℝ × ℝ × ℝ × ℝ) := scaledGain (movingJointMixed rho (c p) p.2.1)
     (jointSeparation (c p)) (lift p)
   have hGain : ContDiffAt ℝ 3 gain p₀ := by
