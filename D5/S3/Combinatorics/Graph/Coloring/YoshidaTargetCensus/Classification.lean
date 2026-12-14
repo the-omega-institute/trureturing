@@ -89,14 +89,6 @@ private def Exact {V : Type*} (G : SimpleGraph V) (n : Nat) : Prop :=
   IsLeast {m | 0 < m ∧ OrdinaryForces G m} n ∧
   IsLeast {m | 0 < m ∧ TargetForces G m} n
 
-private theorem exact_of_iso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-    {n : Nat} (e : G ≃g H) (h : Exact G n) : Exact H n := by
-  have ordinary : {m | 0 < m ∧ OrdinaryForces G m} = {m | 0 < m ∧ OrdinaryForces H m} :=
-    Set.ext fun m => and_congr_right fun _ => (forces_congr e m).1
-  have target : {m | 0 < m ∧ TargetForces G m} = {m | 0 < m ∧ TargetForces H m} :=
-    Set.ext fun m => and_congr_right fun _ => (forces_congr e m).2
-  exact ⟨ordinary ▸ h.1, target ▸ h.2⟩
-
 /- Relabel the two path unions and the matching on their native vertex types. -/
 set_option maxRecDepth 4096 in
 private noncomputable def pathFourIso : pathFourThreeEdges ≃g graph6Graph "I`?G??A?W" := by
@@ -179,31 +171,31 @@ set_option maxHeartbeats 4000000 in
 private theorem rowProofs :
     List.Forall₂ (fun label n => Exact (graph6Graph label) n) targetLabels orders := by
   refine .cons ?_ ?_
-  · refine exact_of_iso (G := YoshidaSeven.eno) ?_ YoshidaSeven.eno_exact
+  · refine YoshidaEight.exact_congr (G := YoshidaSeven.eno) ?_ YoshidaSeven.eno_exact
     refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
     intro a b
     change (_ = true) ↔ (_ = true)
     decide +revert
   refine .cons ?_ ?_
-  · refine exact_of_iso (G := YoshidaEight.zCensus) ?_ YoshidaEight.elo_exact
+  · refine YoshidaEight.exact_congr (G := YoshidaEight.zCensus) ?_ YoshidaEight.elo_exact
     refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
     intro a b
     change (_ = true) ↔ (_ = true)
     decide +revert
   refine .cons ?_ ?_
-  · refine exact_of_iso (G := YoshidaEight.rCensus) ?_ YoshidaEight.ehw_exact
+  · refine YoshidaEight.exact_congr (G := YoshidaEight.rCensus) ?_ YoshidaEight.ehw_exact
     refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
     intro a b
     change (_ = true) ↔ (_ = true)
     decide +revert
   refine .cons ?_ ?_
-  · refine exact_of_iso (G := YoshidaEight.cCensus) ?_ YoshidaEight.ecxo_exact
+  · refine YoshidaEight.exact_congr (G := YoshidaEight.cCensus) ?_ YoshidaEight.ecxo_exact
     refine YoshidaNine.Replay.censusIso _ id Function.injective_id rfl ?_
     intro a b
     change (_ = true) ↔ (_ = true)
     decide +revert
   refine .cons ?_ ?_
-  · exact exact_of_iso (YoshidaThirteen.graph6IsoOfRelabels
+  · exact YoshidaEight.exact_congr (YoshidaThirteen.graph6IsoOfRelabels
           (p := (![0, 1, 4, 3, 5, 2] : Fin 6 → Fin 6)) (by decide)) YoshidaSixCycle.sixCycle_exact
   refine .cons ?_ ?_
   · exact YoshidaTen.Census.SixVertices.Target06.exact
@@ -226,7 +218,7 @@ private theorem rowProofs :
   refine .cons ?_ ?_
   · exact YoshidaEleven.Census.SixVertices.Target15.exact
   refine .cons ?_ ?_
-  · refine exact_of_iso ?_ YoshidaNine.fbw_exact
+  · refine YoshidaEight.exact_congr ?_ YoshidaNine.fbw_exact
     refine YoshidaNine.Replay.censusIso YoshidaNine.target_ne
       (![3, 4, 0, 1, 2, 5, 6] : Fin 7 → Fin 7) ?_ rfl ?_
     · change ∀ a b : Fin 7, _ = _ → a = b
@@ -318,9 +310,9 @@ private theorem rowProofs :
   · exact YoshidaThirteen.TriangleThreeEdges.census_exact
   refine .cons YoshidaThirteen.star_census_exact ?_
   refine .cons YoshidaThirteen.paths_census_exact ?_
-  refine .cons (exact_of_iso pathFourIso pathFourThreeEdges_exact) ?_
-  refine .cons (exact_of_iso pathThreeIso pathThreeFourEdges_exact) ?_
-  refine .cons (exact_of_iso matchingIso sixMatching_exact) ?_
+  refine .cons (YoshidaEight.exact_congr pathFourIso pathFourThreeEdges_exact) ?_
+  refine .cons (YoshidaEight.exact_congr pathThreeIso pathThreeFourEdges_exact) ?_
+  refine .cons (YoshidaEight.exact_congr matchingIso sixMatching_exact) ?_
   exact .nil
 
 private theorem table_labels : thresholdTable.map Prod.fst = targetLabels :=
@@ -349,7 +341,7 @@ theorem classify {V : Type*} [Fintype V] (G : SimpleGraph V)
   rw [← table_labels] at hl
   obtain ⟨row, hr, rfl⟩ := List.mem_map.mp hl
   have exactRow : Exact (graph6Graph row.1) row.2 := List.forall₂_zip rowProofs hr
-  refine ⟨row, ⟨hr, ⟨e⟩, exact_of_iso e.symm exactRow⟩, ?_⟩
+  refine ⟨row, ⟨hr, ⟨e⟩, YoshidaEight.exact_congr e.symm exactRow⟩, ?_⟩
   rintro other ⟨ho, ⟨eOther⟩, _⟩
   exact eq_row_of_iso ho hr (eOther.symm.trans e)
 

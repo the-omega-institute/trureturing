@@ -39,13 +39,17 @@ internal sealed class ClassificationDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The question following Theorem 1.2 in Yoshida’s paper asks whether any isolate-free " +
                         "six-edge graph on more than five vertices has a larger target Ramsey number. " +
-                        "The unique census row supplies a common least positive order for every graph in this scope.")),
+                        "The common least positive order supplied by the unique census row rules out every " +
+                        "such counterexample.")),
                     Paragraph(Text(
                         "Under Definition 1.1, a red–blue coloring of the complete host forces the target " +
                         "when it contains six monochromatic links with one through six edges, respectively. " +
                         "The links have disjoint edge sets. They may share vertices and choose their colors " +
                         "independently. Each link embeds as an ordinary subgraph of the next abstract graph, " +
                         "and the last link is isomorphic to the target."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("yoshida-six-edge-target-ramsey"),
+                    ResolutionKind.Refuted))),
         []));
 }
