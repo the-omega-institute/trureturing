@@ -2,18 +2,21 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/Fourier/CauchyCompound/LeftJetVariation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.Determinant.Basic]
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.Vandermonde]
    utility: none
    digest: Boundary replacement and opposite-midpoint variation of the Cauchy left jets. -/
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Data.Nat.Factorial.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.RingTheory.Polynomial.ShiftedLegendre
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Left jet determinant and midpoint variation
@@ -78,15 +81,6 @@ private theorem endpoint_jet (d h : ℕ) :
 def evaluation {m : ℕ} (nodes : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   fun i j => jet j (nodes i)
 
-private theorem mul_jet (h : ℕ) (x : ℝ) :
-    x * jet h x = ((h : ℝ) + 1) * jet (h + 1) x + (h : ℝ) * (h + 1) * jet h x := by
-  have hf : (h.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero h
-  simp only [jet]
-  rw [prod_range_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
-  have hs : (h : ℝ) + 1 ≠ 0 := by positivity
-  field_simp
-  ring
-
 private theorem sum_quadratic (m : ℕ) :
     (∑ j : Fin m, (j.val : ℝ) * (j.val + 1)) = (m : ℝ) * ((m : ℝ) ^ 2 - 1) / 3 := by
   rw [Fin.sum_univ_eq_sum_range (fun j : ℕ => (j : ℝ) * (j + 1))]
@@ -95,30 +89,6 @@ private theorem sum_quadratic (m : ℕ) :
   | succ m ih =>
     rw [sum_range_succ, ih, Nat.cast_succ]
     ring
-
-private theorem prod_update_col {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
-    (σ : Equiv.Perm (Fin m)) (j : Fin m) (v : Fin m → ℝ) :
-    (∏ i, A.updateCol j v (σ i) i) =
-      v (σ j) * ∏ i ∈ Finset.univ.erase j, A (σ i) i := by
-  have hupdate : (fun i => A.updateCol j v (σ i) i) =
-      Function.update (fun i => A (σ i) i) j (v (σ j)) := by
-    funext i
-    by_cases h : i = j
-    · subst i
-      simp
-    · simp [h]
-  rw [hupdate, Finset.prod_update_of_mem (Finset.mem_univ j), Finset.sdiff_singleton_eq_erase]
-
--- In each Leibniz term, the row weights can be summed in permutation order.
-private theorem sum_nodes_mul_det {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (nodes : Fin m → ℝ) :
-    (∑ i, nodes i) * A.det = ∑ j, (A.updateCol j (fun i => nodes i * A i j)).det := by
-  simp only [Matrix.det_apply', Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [← Equiv.sum_comp σ nodes, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [prod_update_col, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j)]
-  ring
 
 private theorem raised_det {n : ℕ} (nodes : Fin (n + 1) → ℝ)
     (j : Fin (n + 1)) (hj : j ≠ Fin.last n) :
@@ -141,38 +111,91 @@ theorem det_replace_last (n : ℕ) (nodes : Fin (n + 1) → ℝ) :
     ((evaluation nodes).updateCol (Fin.last n) (fun i => jet (n + 1) (nodes i))).det =
       ((∑ i, nodes i) / ((n : ℝ) + 1) - (((n : ℝ) + 1) ^ 2 - 1) / 3) *
         (evaluation nodes).det := by
-  let A := evaluation nodes
-  have hsum := sum_nodes_mul_det A nodes
-  have hcol (j : Fin (n + 1)) :
-      (A.updateCol j (fun i => nodes i * A i j)).det =
-        ((j.val : ℝ) + 1) *
-          (A.updateCol j (fun i => jet (j.val + 1) (nodes i))).det +
-        ((j.val : ℝ) * (j.val + 1)) * A.det := by
-    have hfun : (fun i => nodes i * A i j) =
-        ((j.val : ℝ) + 1) • (fun i => jet (j.val + 1) (nodes i)) +
-        ((j.val : ℝ) * (j.val + 1)) • (fun i => A i j) :=
-      funext fun i => mul_jet j (nodes i)
-    rw [hfun, Matrix.det_updateCol_add, Matrix.det_updateCol_smul,
-      Matrix.det_updateCol_smul, Matrix.updateCol_eq_self]
-  simp only [hcol, sum_add_distrib, ← sum_mul] at hsum
-  have hboundary : (∑ j : Fin (n + 1), ((j.val : ℝ) + 1) *
-        (A.updateCol j (fun i => jet (j.val + 1) (nodes i))).det) =
-      ((n : ℝ) + 1) *
-        (A.updateCol (Fin.last n) (fun i => jet (n + 1) (nodes i))).det := by
-    rw [Finset.sum_eq_single (Fin.last n)]
-    · rfl
-    · intro j _ hj
-      rw [raised_det nodes j hj, mul_zero]
-    · simp
-  rw [hboundary, sum_quadratic, Nat.cast_succ] at hsum
-  change (A.updateCol _ _).det = _ * A.det
-  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-  calc
-    _ = ((∑ i, nodes i) * A.det -
-        (((n : ℝ) + 1) * (((n : ℝ) + 1) ^ 2 - 1) / 3) * A.det) / ((n : ℝ) + 1) := by
-      apply (eq_div_iff hn).2
-      linear_combination -hsum
-    _ = _ := by field_simp
+  classical
+  let root : ℕ → ℝ := fun v => (v : ℝ) * (v + 1)
+  let J (h : ℕ) : ℝ[X] := ∏ v ∈ range h, (Polynomial.X - Polynomial.C (root v))
+  let M : ℝ[X] := ∏ i, (Polynomial.X - Polynomial.C (nodes i))
+  have hJ (h : ℕ) : (J h).natDegree = h := by simp [J]
+  have hM : M.natDegree = n + 1 := by simp [M]
+  have hleadJ (h : ℕ) : (J h).coeff h = 1 := by
+    have hm : (J h).Monic := Polynomial.monic_prod_of_monic _ _ fun v _ =>
+      Polynomial.monic_X_sub_C (root v)
+    simpa only [hJ h] using (Polynomial.coeff_natDegree (p := J h)).trans hm.leadingCoeff
+  have hleadM : M.coeff (n + 1) = 1 := by
+    have hm : M.Monic := Polynomial.monic_prod_of_monic _ _ fun i _ =>
+      Polynomial.monic_X_sub_C (nodes i)
+    rw [← hM, Polynomial.coeff_natDegree, hm.leadingCoeff]
+  have hnextJ : (J (n + 1)).coeff n = -∑ v ∈ range (n + 1), root v := by
+    simpa [J] using Polynomial.prod_X_sub_C_coeff_card_pred (range (n + 1)) root (by simp)
+  have hnextM : M.coeff n = -∑ i, nodes i := by
+    simpa [M] using Polynomial.prod_X_sub_C_coeff_card_pred univ nodes (by simp)
+  have hvanish (i : Fin (n + 1)) : M.eval (nodes i) = 0 := by
+    simp only [M, Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
+    exact prod_eq_zero (mem_univ i) (sub_self _)
+  -- Subtract the node polynomial before forming the final column.
+  let R := J (n + 1) - M
+  have hR : R.natDegree ≤ n := by
+    apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
+    intro a ha
+    rw [show R.coeff a = (J (n + 1)).coeff a - M.coeff a from Polynomial.coeff_sub _ _ _]
+    by_cases he : a = n + 1
+    · simp [he, hleadJ, hleadM]
+    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hJ]; omega),
+        Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hM]; omega), sub_zero]
+  let p (j : Fin (n + 1)) := Polynomial.C ((j.val.factorial : ℝ)⁻¹) * J j
+  let r := Polynomial.C (((n + 1).factorial : ℝ)⁻¹) * R
+  let p' := Function.update p (Fin.last n) r
+  have hp (j : Fin (n + 1)) : (p j).natDegree ≤ j.val :=
+    (Polynomial.natDegree_C_mul_le _ _).trans (hJ j).le
+  have hp' (j : Fin (n + 1)) : (p' j).natDegree ≤ j.val := by
+    by_cases hj : j = Fin.last n
+    · subst j
+      simpa [p', r] using (Polynomial.natDegree_C_mul_le _ R).trans hR
+    · simpa [p', Function.update_of_ne hj] using hp j
+  have heval (h : ℕ) (x : ℝ) :
+      (Polynomial.C ((h.factorial : ℝ)⁻¹) * J h).eval x = jet h x := by
+    simp only [J, root, jet, div_eq_mul_inv, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X]
+    rw [mul_comm]
+  have hA : Matrix.of (fun i j => (p j).eval (nodes i)) = evaluation nodes := by
+    ext i j
+    exact heval j (nodes i)
+  have hA' : Matrix.of (fun i j => (p' j).eval (nodes i)) =
+      (evaluation nodes).updateCol (Fin.last n) (fun i => jet (n + 1) (nodes i)) := by
+    ext i j
+    by_cases hj : j = Fin.last n
+    · subst j
+      simpa [p', r, R, hvanish] using heval (n + 1) (nodes i)
+    · simpa [p', p, evaluation, hj, Matrix.updateCol_ne hj] using heval j (nodes i)
+  have hdiag (j : Fin (n + 1)) : (p j).coeff j = (j.val.factorial : ℝ)⁻¹ := by
+    simp [p, hleadJ]
+  let q : ℝ := (∑ i, nodes i) / ((n : ℝ) + 1) - (((n : ℝ) + 1) ^ 2 - 1) / 3
+  have hdiag' : r.coeff n = q * (n.factorial : ℝ)⁻¹ := by
+    have hsum : (∑ v ∈ range (n + 1), root v) =
+        ((n : ℝ) + 1) * (((n : ℝ) + 1) ^ 2 - 1) / 3 := by
+      rw [← Fin.sum_univ_eq_sum_range, sum_quadratic, Nat.cast_succ]
+    simp only [r, R, Polynomial.coeff_C_mul, Polynomial.coeff_sub, hnextJ, hnextM, hsum,
+      Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, q]
+    have hf : (n.factorial : ℝ) ≠ 0 := by positivity
+    have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+    field_simp
+    ring
+  have hcoeff (j : Fin (n + 1)) :
+      (p' j).coeff j = (if j = Fin.last n then q else 1) * (p j).coeff j := by
+    by_cases hj : j = Fin.last n
+    · subst j
+      change (Function.update p (Fin.last n) r (Fin.last n)).coeff (Fin.last n).val = _
+      rw [Function.update_self, ite_eq_left rfl, hdiag, Fin.val_last]
+      exact hdiag'
+    · simp [p', hj]
+  rw [← hA', ← hA, Matrix.eval_matrixOfPolynomials_eq_vandermonde_mul_matrixOfPolynomials _ _ hp',
+    Matrix.eval_matrixOfPolynomials_eq_vandermonde_mul_matrixOfPolynomials _ _ hp,
+    Matrix.det_mul, Matrix.det_mul,
+    Matrix.det_of_isUpperTriangular (Matrix.matrixOfPolynomials_isUpperTriangular p' hp'),
+    Matrix.det_of_isUpperTriangular (Matrix.matrixOfPolynomials_isUpperTriangular p hp)]
+  simp only [Matrix.of_apply, hcoeff, Finset.prod_mul_distrib, Fintype.prod_ite_eq']
+  change _ = q * _
+  ring
 
 /-- The actual left-block nodes at offset `j` on the row side. -/
 def rowNode (k j : ℝ) : ℝ := (k + j) * (k + j + 1)
@@ -231,17 +254,22 @@ private theorem derivative_det {m : ℕ} (A : ℝ → Matrix (Fin m) (Fin m) ℝ
     (h : ∀ i j, HasDerivAt (fun t => A t i j) (B i j) 0) :
     HasDerivAt (fun t => (A t).det)
       (∑ j, ((A 0).updateCol j (fun i => B i j)).det) 0 := by
-  classical
-  simp only [Matrix.det_apply']
-  rw [Finset.sum_comm]
-  apply HasDerivAt.fun_sum
-  intro σ _
-  have hp := HasDerivAt.fun_finsetProd (u := Finset.univ) fun j _ => h (σ j) j
-  convert hp.const_mul ((Equiv.Perm.sign σ : ℤ) : ℝ) using 1
-  simp only [Finset.mul_sum, smul_eq_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [prod_update_col]
-  ring
+  let detCols : ContinuousMultilinearMap ℝ (fun _ : Fin m => Fin m → ℝ) ℝ :=
+    { Matrix.detRowAlternating.toMultilinearMap with
+      cont := continuous_id.matrix_det }
+  have hcols (j : Fin m) : HasDerivAt (fun t i => A t i j) (fun i => B i j) 0 :=
+    hasDerivAt_pi.mpr fun i => h i j
+  have hd := (HasFDerivAt.multilinear_comp detCols
+    (fun j => (hcols j).hasFDerivAt)).hasDerivAt
+  convert hd using 1
+  · funext t
+    exact (Matrix.det_transpose (A t)).symm
+  · simp only [_root_.sum_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.toSpanSingleton_apply, one_smul,
+      ContinuousMultilinearMap.toContinuousLinearMap_apply]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← Matrix.det_transpose ((A 0).updateCol j _), ← Matrix.updateRow_transpose]
+    rfl
 
 private def movingJets {m : ℕ} (degrees : Fin m → ℕ) (center : ℝ → ℝ) (t : ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=

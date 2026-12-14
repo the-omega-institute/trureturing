@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/LeftJetVariation.det_repl
 
 *Commentary.*
 
-For a positive integer m and an arbitrary tuple of m real nodes, the evaluation matrix has column h equal to F_h at the nodes for h from zero through m−1. The polynomial F_h(x) is the product of x−v(v+1) over 0 ≤ v < h divided by h!. Replacing the last column by F_m in place multiplies the determinant by the node mean minus (m²−1)/3. The homogeneous identity includes repeated nodes. Multiplication by the node coordinate raises a jet by one with coefficient h+1 and preserves it with coefficient h(h+1). The determinant sum cancels all raised columns except the last.
+For a positive integer m and an arbitrary tuple of m real nodes, the evaluation matrix has column h equal to F_h at the nodes for h from zero through m−1. The polynomial F_h(x) is the product of x−v(v+1) over 0 ≤ v < h divided by h!. Replacing the last column by F_m in place multiplies the determinant by the node mean minus (m²−1)/3. The homogeneous identity includes repeated nodes. Subtract the monic polynomial of the nodes from m!F_m and divide by m!. This preserves the column at every node and cancels the degree-m term. Mathlib's product coefficient formula gives the coefficient of degree m−1 from the difference of the two root sums. Mathlib's Vandermonde factorization and upper-triangular determinant formula then read off the last diagonal entry. The factorials give the factor 1/m on the root-sum difference.
 
 **Theorem 1.2 (Opposite-midpoint cancellation).**
 
