@@ -10,8 +10,32 @@ runs:
     - uses: actions/setup-dotnet@v5
       with:
         global-json-file: global.json
-    - shell: bash
-      run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+    - name: Set up Mise for the compiler layer managed assembly
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/compile-layer-managed-lean
+        install: false
+        cache: false
+        env: false
+    - name: Select the published StrataLint.Lean assembly
+      shell: bash
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+        MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+        MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/compile-layer-managed-lean:${{ github.workspace }}/Meta/compile-layer-managed-lean-selector
+      run: |
+        profile="$GITHUB_WORKSPACE/Meta/compile-layer-managed-lean"
+        selector_profile="$GITHUB_WORKSPACE/Meta/compile-layer-managed-lean-selector"
+        tool=http:trureturing-compiled-judge-runtime
+        mise -C "$profile" install "$tool"
+        mise -C "$selector_profile" install "$tool"
+        runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+        selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+        managed="$("$selector" managed-lean-path --runtime "$runtime")"
+        echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
+        printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
     - name: Install the compiler layer's cache key reader
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       with:
