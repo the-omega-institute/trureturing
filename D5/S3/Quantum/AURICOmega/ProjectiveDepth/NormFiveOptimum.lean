@@ -63,10 +63,4 @@ theorem fourfold_norm_five_word_optimum (n : ℕ) :
     have hc : (4 : ℝ) ≠ 0 := by norm_num
     exact ⟨_,(word_probe_success_unscaled n (realify normFiveProbe) hc D).trans hD⟩
 
-theorem norm_five_one_versus_two :
-    ∃ D : ProjectiveReadout ℝ → Bool,
-      wordSuccess 0 (fun o => o ((4 : ℝ) • realify normFiveProbe)) D = 7/8 := by
-  obtain ⟨D,hD⟩ := (fourfold_norm_five_word_optimum 0).2
-  exact ⟨D,hD.trans (by norm_num [zeroResidueMass])⟩
-
 end D5.S3.Quantum.AURICOmega.ProjectiveDepth.NormFiveOptimum

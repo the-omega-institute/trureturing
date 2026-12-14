@@ -66,15 +66,17 @@ def probeFiberMass (q : ℍ[ℚ]) (w : Side → ℝ) (p : Side × Side) : ℝ :=
   ∑ y : Side × Side, if sameProjectiveClass (probeOutput q p) (probeOutput q y)
     then independentLaw w y else 0
 
-/-- For common group of order three, the complete likelihood depends only on whether the
-oriented residue difference vanishes. The choice of orientation is independent of the route. -/
-theorem orderThree_probe_fiber_mass {q : ℍ[ℚ]} (hq : q ≠ 0) (hs : (commonGroup q).card = 3) :
-    ∃ σ : ZMod 3, (σ = 1 ∨ σ = -1) ∧ ∀ p : Side × Side, ∀ s : ℝ,
-      let e := s^2+(1-s)^2/2
-      probeFiberMass q (residueWeight s ∘ rotationResidue) p =
-        if rotationResidue p.1-σ*rotationResidue p.2 = 0 then e/16 else (1-e)/32 := by
-  obtain ⟨σ,hσ,oriented,fiber⟩ := orderThree_probe_fiber_by_right_residue hq hs
-  refine ⟨σ,hσ,fun p s => ?_⟩
+private theorem orderThree_probe_fiber_mass {q : ℍ[ℚ]} {σ : ZMod 3}
+    (hσ : σ = 1 ∨ σ = -1)
+    (oriented : ∀ p p' : Side × Side, sameProjectiveClass (probeOutput q p) (probeOutput q p') →
+      rotationResidue p'.1 = rotationResidue p.1 + σ*(rotationResidue p'.2 - rotationResidue p.2))
+    (fiber : ∀ p : Side × Side, ∀ d : ZMod 3,
+      ∃! p' : Side × Side, sameProjectiveClass (probeOutput q p) (probeOutput q p') ∧
+        rotationResidue p'.2 = d)
+    (p : Side × Side) (s : ℝ) :
+    let e := s^2+(1-s)^2/2
+    probeFiberMass q (residueWeight s ∘ rotationResidue) p =
+      if rotationResidue p.1-σ*rotationResidue p.2 = 0 then e/16 else (1-e)/32 := by
   let gap := rotationResidue p.1-σ*rotationResidue p.2
   let candidates : Finset (Side × Side) := univ.filter
     (fun y => sameProjectiveClass (probeOutput q p) (probeOutput q y))
@@ -235,26 +237,8 @@ theorem common_order_three_single_optimal {q : ℍ[ℚ]} (hq : q ≠ 0) (hs : (c
   have longLaw : long = residueWeight p ∘ rotationResidue := asWeight n
   have mass (a : Side × Side) (s : ℝ) :
       probeFiberMass q (residueWeight s ∘ rotationResidue) a =
-        if orientedGap σ a = 0 then (s^2+(1-s)^2/2)/16 else (1-(s^2+(1-s)^2/2))/32 := by
-    let candidates := univ.filter (fun y : Side × Side => sameProjectiveClass (probeOutput q a) (probeOutput q y))
-    let rightRes (y : Side × Side) := rotationResidue y.2
-    let weight := independentLaw (residueWeight s ∘ rotationResidue)
-    change (∑ y : Side × Side, if sameProjectiveClass (probeOutput q a) (probeOutput q y) then weight y else 0) = _
-    rw [← Finset.sum_filter]
-    change (∑ y ∈ candidates, weight y) = _
-    rw [← Finset.sum_fiberwise candidates rightRes, ← orientedResidueSum s (orientedGap σ a) σ hσ]
-    apply Finset.sum_congr rfl
-    intro r _
-    obtain ⟨z,⟨hz,hr⟩,hu⟩ := fiber a r
-    have single : candidates.filter (fun y => rightRes y = r) = {z} := by
-      ext y
-      simp only [candidates,mem_filter,mem_univ,true_and,mem_singleton,rightRes]
-      exact ⟨hu y,fun same => same.symm ▸ ⟨hz,hr⟩⟩
-    rw [single,Finset.sum_singleton]
-    have hleft := oriented a z hz
-    rw [hr] at hleft
-    have hleft' : rotationResidue z.1 = orientedGap σ a+σ*r := hleft.trans (by unfold orientedGap; ring)
-    simp only [weight,independentLaw,Function.comp_apply,hleft',hr]
+        if orientedGap σ a = 0 then (s^2+(1-s)^2/2)/16 else (1-(s^2+(1-s)^2/2))/32 :=
+    orderThree_probe_fiber_mass hσ oriented fiber a s
   have hbound (D : (ProjectiveReadout ℚ) → Bool) :
       successProbability (independentLaw short) (independentLaw long) (observeProbe q) D ≤
       successProbability (independentLaw short) (independentLaw long) (observeProbe q) best := by
