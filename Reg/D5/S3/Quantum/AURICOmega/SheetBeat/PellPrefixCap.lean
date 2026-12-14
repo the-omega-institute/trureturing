@@ -2,6 +2,8 @@ import D5.S3.Quantum.AURICOmega.SheetBeat.PellPrefixCap
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Typed registrations for the generic and fixed-seed Pell prefix bounds. -/
+
 namespace Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellPrefixCap
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -112,6 +114,99 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "fn", "arg"]
       stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev seedSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (List (Fin 3)) (fun _ => ℚ) (fun _ => Mat)
+
+private def seedActual : Realization seedSignature :=
+  realize seedSignature
+    (fun _ rows c => rows.foldl (fun Y r => normalizedSquare (frameDephase c r Y))
+      (fun i j : Fin 4 => (![(2 : ℚ), 1, 1, -2] i) * (![(2 : ℚ), 1, 1, -2] j) / 10))
+    (fun e => nomatch e)
+
+private abbrev seedArena : Arena where
+  signature := seedSignature
+  Law R := ∀ (rows : List (Fin 3)) {c : ℚ},
+    0 < c → c ≤ 1 → retentionParameter c ≤ 3743 / 36257 →
+    ∃ q : Coefficients,
+      R.readout () rows c = q.payload ∧ 0 < q.w ∧ 0 ≤ q.z ∧ HasCap (137 / 10000) q.chart
+
+private def depolarized : Realization seedSignature :=
+  realize seedSignature (fun _ _ _ => (1 / 4 : ℚ) • (1 : Mat)) (fun e => nomatch e)
+
+private theorem depolarizedFails : ¬ seedArena.Law depolarized := by
+  intro h
+  obtain ⟨q, hq, _, _, hcap⟩ :=
+    h [2] (c := 9 / 10) (by norm_num) (by norm_num) (by norm_num [retentionParameter])
+  have hentry := congrArg (fun Y : Mat => Y 0 1) hq
+  have hzero : depolarized.readout () [2] (9 / 10) 0 1 = 0 := by decide +kernel
+  have hx : q.payload 0 1 = q.x := by
+    norm_num [Coefficients.payload, square, Matrix.one_apply]
+  change depolarized.readout () [2] (9 / 10) 0 1 = q.payload 0 1 at hentry
+  rw [hzero, hx] at hentry
+  have hu := hcap.1
+  change 0 < 2 * q.x / (q.w + q.z) at hu
+  rw [← hentry] at hu
+  norm_num at hu
+
+private theorem seedDepends : ObservationalDependence seedSignature seedActual := by
+  intro _
+  refine ⟨[2], 1, 9 / 10, ?_⟩
+  intro h
+  have first : seedActual.readout () [2] 1 0 1 = 1 / 5 := by decide +kernel
+  have second : seedActual.readout () [2] (9 / 10) 0 1 = 1000 / 4829 := by decide +kernel
+  have hentry := congrArg (fun Y : Mat => Y 0 1) h
+  change seedActual.readout () [2] 1 0 1 = seedActual.readout () [2] (9 / 10) 0 1 at hentry
+  rw [first, second] at hentry
+  norm_num at hentry
+
+/-- The terminal matrix of the fixed Pell seed as retention varies at a fixed row history. -/
+def seedSource : Registration seedArena (type_of% @native_seed_foldl) where
+  actual := seedActual
+  bridge := Iff.rfl
+  variation := ⟨@native_seed_foldl, depolarized, depolarizedFails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity seedArena.Law seedActual
+    depolarized depolarizedFails
+  dependence := seedDepends
+
+def seedRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@native_seed_foldl) (Realization seedSignature) Unit Unit where
+  unitName := .str
+    (.str `D5.S3.Quantum.AURICOmega.SheetBeat.PellPrefixCap "native_seed_foldl")
+    "__information_unit"
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellPrefixCap.seedSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨seedArena⟩
+  objectArena := .source ⟨seedArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source seedArena ⟨seedSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize seedSignature
+    (fun _ rows c => rows.foldl (fun Y r => normalizedSquare (frameDephase c r Y))
+      (fun i j : Fin 4 => (![(2 : ℚ), 1, 1, -2] i) * (![(2 : ℚ), 1, 1, -2] j) / 10))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.PellPrefixCap
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "body",
+        "fn", "arg", "fn", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

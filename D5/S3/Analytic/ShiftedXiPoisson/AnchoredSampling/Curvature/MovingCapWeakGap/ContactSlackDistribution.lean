@@ -258,7 +258,7 @@ private theorem slack_map_density {A D G multiplier : ℝ} {x : ℝ × ℝ}
 
 
 
-private theorem centered_model_volume_pos_finite {A D G multiplier : ℝ} {x : ℝ × ℝ}
+theorem centered_model_volume_pos_finite {A D G multiplier : ℝ} {x : ℝ × ℝ}
     (hA : 0 < A) (hD : 0 < D) (hG : 0 < G) (hMult : 0 ≤ multiplier)
     (hOrder : x.1 ≤ x.2) (hComp : multiplier*(x.1-x.2) = 0)
     {τ : ℝ} (hτ : 0 < τ) :
