@@ -74,8 +74,9 @@ theorem lowerTail_le_of_monotone_fiber_expect
     rw [sum_fiberwise_eq_sum_filter]
     congr 1
     ext x
-    simp [and_left_comm, and_comm]
-    exact fun _ hx => ⟨x, rfl, hx⟩
+    simp only [mem_filter]
+    exact ⟨fun ⟨hx, _, hk⟩ => ⟨hx, hk⟩,
+      fun ⟨hx, hk⟩ => ⟨hx, mem_image_of_mem rank hx, hk⟩⟩
   have hcard (keep : ι → Prop) [DecidablePred keep] :
       (∑ i ∈ (s.image rank).filter keep, ((fiber i).card : R)) =
         ((s.filter fun x => keep (rank x)).card : R) := by
@@ -138,12 +139,15 @@ private theorem exists_jammed_extending (G : SimpleGraph V) (s : Set V)
   exact ⟨t.toFinset, (mem_jammedSets G _).2 (by simpa [jammed] using ht),
     by simpa using hst⟩
 
+omit [DecidableEq V] in
 private theorem jammedSets_nonempty (G : SimpleGraph V) : (jammedSets G).Nonempty := by
   obtain ⟨I, hI, _⟩ := exists_jammed_extending G ∅ (Set.pairwise_empty _)
   exact ⟨I, hI⟩
 
+omit [DecidableEq V] in
 private theorem jammedSets_eq_singleton_empty [IsEmpty V] (G : SimpleGraph V) :
     jammedSets G = {∅} := by
+  classical
   obtain ⟨I, hI⟩ := jammedSets_nonempty G
   rw [Subsingleton.elim I (∅ : Finset V)] at hI
   ext J

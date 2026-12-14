@@ -60,7 +60,9 @@ private theorem singleton_jammed {I : Finset Single.{u}} :
     have hx : x ∈ (I : Set Single.{u}) := hu (Set.mem_univ x)
     exact iff_of_true hx (mem_singleton.mpr (Subsingleton.elim _ _))
   · rintro rfl
-    exact ⟨(by simpa only [coe_singleton] using Set.pairwise_singleton onlyVertex (fun x y => ¬singletonGraph.Adj x y)), fun _ _ _ x _ => mem_singleton.mpr (Subsingleton.elim _ _)⟩
+    refine ⟨?_, fun _ _ _ x _ => mem_singleton.mpr (Subsingleton.elim x onlyVertex)⟩
+    simpa only [coe_singleton] using
+      Set.pairwise_singleton onlyVertex (fun x y => ¬singletonGraph.Adj x y)
 
 private theorem singleton_jammedSets :
     jammedSets singletonGraph.{u} = {{onlyVertex}} := by
@@ -110,7 +112,9 @@ private theorem singleton_residual_empty (k : ℕ) :
       exact Finset.notMem_empty _ hx⟩
   have hempty : jammed (residualGraph singletonGraph.{u} onlyVertex) ∅ := by
     unfold jammed
-    exact ⟨(by simpa only [coe_empty] using Set.pairwise_empty (fun x y => ¬(residualGraph singletonGraph.{u} onlyVertex).Adj x y)), fun _ _ _ x _ => isEmptyElim x⟩
+    refine ⟨?_, fun _ _ _ x _ => isEmptyElim x⟩
+    simpa only [coe_empty] using
+      Set.pairwise_empty (fun x y => ¬(residualGraph singletonGraph.{u} onlyVertex).Adj x y)
   have hs : ((univ : Finset (after singletonGraph.{u} univ onlyVertex)).powerset.filter
       (jammed (residualGraph singletonGraph.{u} onlyVertex))) = {∅} := by
     ext I
@@ -164,7 +168,7 @@ def family : Registration arena.{u} (type_of% @Parking.firstChoiceCDF_le_static.
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Parking.firstChoiceCDF_le_static.{u}) (Realization arena.{u}.signature) Unit Unit where
   unitName := `Parking.firstChoiceCDF_le_static.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance.firstChoiceCDF_le_static.family
+  realizationName := ``family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -174,7 +178,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some observeCDF
+  readout := some (realize (GraphReadout.{u} ℚ)
+    (fun _ p k => @firstChoiceCDF p.1 p.2.1 p.2.2.1 p.2.2.2 k) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -225,7 +230,7 @@ def family : Registration arena.{u} (type_of% @Parking.firstChoiceCDF_succ.{u}) 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Parking.firstChoiceCDF_succ.{u}) (Realization arena.{u}.signature) Unit Unit where
   unitName := `Parking.firstChoiceCDF_succ.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance.firstChoiceCDF_succ.family
+  realizationName := ``family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -235,7 +240,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some observeCDF
+  readout := some (realize (GraphReadout.{u} ℚ)
+    (fun _ p k => @firstChoiceCDF p.1 p.2.1 p.2.2.1 p.2.2.2 k) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -310,7 +316,7 @@ def family : Registration arena.{u} (type_of% @Parking.seq_le_static_of_residual
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Parking.seq_le_static_of_residual.{u}) (Realization arena.{u}.signature) Unit Unit where
   unitName := `Parking.seq_le_static_of_residual.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance.seq_le_static_of_residual.family
+  realizationName := ``family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -320,7 +326,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature.{u}
+    (fun _ p k => @seq p.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 k (@univ p.1 p.2.1))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -345,7 +353,8 @@ end seq_le_static_of_residual
 namespace jammedThrough_card_pos
 
 private abbrev signature :=
-  oneReadout (Type u) (fun V => Finset (Finset V)) (fun _ => ℕ)
+  oneReadout (Σ V : Type u, Σ _ : Fintype V, DecidableEq V)
+    (fun p => Finset (Finset p.1)) (fun _ => ℕ)
 
 private def actual : Realization signature.{u} :=
   realize _ (fun _ _ F => F.card) (fun e => nomatch e)
@@ -356,7 +365,7 @@ private def rejected : Realization signature.{u} :=
 private abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V),
-    0 < R.readout () V (jammedThrough G v)
+    0 < R.readout () ⟨V, inferInstance, inferInstance⟩ (jammedThrough G v)
 
 private theorem bad : ¬ arena.{u}.Law rejected := by
   intro h
@@ -367,14 +376,14 @@ def family : Registration arena.{u} (type_of% @Parking.jammedThrough_card_pos.{u
   bridge := Iff.rfl
   variation := ⟨@Parking.jammedThrough_card_pos.{u}, rejected, bad⟩
   sensitivity := singleSensitivity arena.{u}.Law actual rejected bad
-  dependence := fun _ => ⟨Single.{u}, ∅, {∅}, by
+  dependence := fun _ => ⟨⟨Single.{u}, inferInstance, inferInstance⟩, ∅, {∅}, by
     change (∅ : Finset (Finset Single.{u})).card ≠ ({∅} : Finset (Finset Single.{u})).card
     simp⟩
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Parking.jammedThrough_card_pos.{u}) (Realization arena.{u}.signature) Unit Unit where
   unitName := `Parking.jammedThrough_card_pos.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance.jammedThrough_card_pos.family
+  realizationName := ``family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -384,7 +393,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature.{u} (fun _ _ F => F.card) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -455,7 +464,7 @@ def family : Registration arena.{u} (type_of% @Parking.firstChoice_density.{u}) 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Parking.firstChoice_density.{u}) (Realization arena.{u}.signature) Unit Unit where
   unitName := `Parking.firstChoice_density.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance.firstChoice_density.family
+  realizationName := ``family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -465,7 +474,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature.{u}
+    (fun _ p I => @firstChoiceMass p.1 p.2.1 p.2.2.1 p.2.2.2 I) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -540,7 +550,7 @@ def family : Registration arena.{u} (type_of% @Parking.jammedThrough_eq_map.{u})
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Parking.jammedThrough_eq_map.{u}) (Realization arena.{u}.signature) Unit Unit where
   unitName := `Parking.jammedThrough_eq_map.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance.jammedThrough_eq_map.family
+  realizationName := ``family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -550,7 +560,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature.{u}
+    (fun _ p v => @jammedThrough p.1 p.2.1 p.2.2.1 p.2.2.2 v) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -575,17 +586,20 @@ end jammedThrough_eq_map
 namespace lowerTail_le_of_monotone_fiber_expect
 
 set_option linter.checkUnivs false in
-private abbrev Params := Σ α : Type u, Σ R : Type r, Σ _ : Field R, α → R
+private abbrev Params := Σ α : Type u, Σ R : Type r, Σ _ : Field R, Finset α
 
 private abbrev signature :=
-  oneReadout Params.{u, r} (fun p => p.1) (fun p => p.2.1)
+  oneReadout Params.{u, r} (fun p => p.1 → p.2.1) (fun p => p.2.1)
 
 private def actual : Realization signature.{u, r} :=
-  realize _ (fun _ p x => p.2.2.2 x) (fun e => nomatch e)
+  realize _ (fun _ p weight =>
+    letI := p.2.2.1
+    ∑ x ∈ p.2.2.2, weight x) (fun e => nomatch e)
 
 private def rejected : Realization signature.{u, r} :=
-  realize _ (fun _ p _ => @OfNat.ofNat p.2.1 2 (letI := p.2.2.1; inferInstance))
-    (fun e => nomatch e)
+  realize _ (fun _ p _ =>
+    letI := p.2.2.1
+    (1 : p.2.1) / 2) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature.{u, r}
@@ -595,8 +609,8 @@ private abbrev arena : Arena where
     0 < ∑ x ∈ s, weight x →
     MonotoneOn (fun n => (s.filter fun x => rank x = n).expect weight)
       ((s.image rank : Finset ι) : Set ι) → ∀ k : ι,
-    (∑ x ∈ s.filter (fun x => rank x ≤ k), R.readout () ⟨α, K, inferInstance, weight⟩ x) /
-        (∑ x ∈ s, weight x) ≤
+    (∑ x ∈ s.filter (fun x => rank x ≤ k), weight x) /
+        R.readout () ⟨α, K, inferInstance, s⟩ weight ≤
       ((s.filter fun x => rank x ≤ k).card : K) / (s.card : K)
 
 private instance liftOrdered : IsStrictOrderedRing (ULift.{r} ℚ) :=
@@ -615,12 +629,15 @@ private theorem bad : ¬ arena.{u, i, r}.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature.{u, r} actual := by
   intro _
-  refine ⟨⟨ULift.{u} Bool, ULift.{r} ℚ, inferInstance, fun x => if x.down then 1 else 0⟩,
-    ULift.up false, ULift.up true, ?_⟩
-  change (0 : ULift.{r} ℚ) ≠ 1
-  exact zero_ne_one
+  refine ⟨⟨Single.{u}, ULift.{r} ℚ, inferInstance, {onlyVertex}⟩,
+    (fun _ => 0), (fun _ => 1), ?_⟩
+  change (∑ _x ∈ ({onlyVertex} : Finset Single.{u}), (0 : ULift.{r} ℚ)) ≠
+    (∑ _x ∈ ({onlyVertex} : Finset Single.{u}), (1 : ULift.{r} ℚ))
+  simpa only [sum_singleton] using (zero_ne_one : (0 : ULift.{r} ℚ) ≠ 1)
 
-def family : Registration arena.{u, i, r} (type_of% @Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r}) where
+def family :
+    Registration arena.{u, i, r} (type_of% @Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r})
+    where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r}, rejected, bad⟩
@@ -628,9 +645,10 @@ def family : Registration arena.{u, i, r} (type_of% @Finset.lowerTail_le_of_mono
   dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r}) (Realization arena.{u, i, r}.signature) Unit Unit where
+    (@Finset.lowerTail_le_of_monotone_fiber_expect.{u, i, r})
+    (Realization arena.{u, i, r}.signature) Unit Unit where
   unitName := `Finset.lowerTail_le_of_monotone_fiber_expect.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance.lowerTail_le_of_monotone_fiber_expect.family
+  realizationName := ``family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u, i, r}⟩
@@ -640,7 +658,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u, i, r} ⟨family.{u, i, r}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature.{u, r} (fun _ p weight =>
+    letI := p.2.2.1
+    ∑ x ∈ p.2.2.2, weight x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -648,9 +668,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.BoundedDegree.ParkingConditionedDominance
     definition := none
-    coordinates := #[0, 2, 9]
+    coordinates := #[0, 2, 7]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "fn", "arg", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
