@@ -362,9 +362,6 @@ private def square : Poly →ₗ[ℝ] ℝ := (basisMonomials ℝ).constr ℝ squ
   simpa [square, monomial_one_right_eq_X_pow] using
     (basisMonomials ℝ).constr_basis ℝ squareMoment n
 
-@[simp] private theorem square_one : square 1 = 1 := by
-  simpa [squareMoment, Hermite.moment] using square_X_pow 0
-
 private theorem moment_even_gamma (n : ℕ) :
     Hermite.moment (2 * n) = Real.Gamma ((n : ℝ) + 1 / 2) / Real.Gamma (1 / 2) := by
   induction n with
