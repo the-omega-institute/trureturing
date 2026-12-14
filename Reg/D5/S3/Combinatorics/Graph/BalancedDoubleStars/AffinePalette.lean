@@ -16,7 +16,7 @@ open SimpleGraph LeanInformationAudit
 attribute [local irreducible] commonNeighborCheck
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature (ℕ × ℕ)
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ)
     (fun pt => TopEdgeLabeling (Fin (pt.1 ^ 2)) (Fin pt.2)) (fun _ => Bool)
 
 private def actual : Realization signature :=
@@ -28,7 +28,7 @@ private def rejected : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := ∀ (p t : ℕ), p.Prime → 0 < t → 2 * t ≤ p →
-    ∃ χ, R.readout () (p, t) χ = true
+    ∃ χ, R.readout () ⟨p, t⟩ χ = true
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
@@ -52,7 +52,7 @@ private theorem mono_fails : commonNeighborCheck mono ≠ true := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
   obtain ⟨χ, hχ⟩ := exists_affine_labeling 11 4 (by decide) (by decide) (by decide)
-  refine ⟨(11, 4), χ, mono, ?_⟩
+  refine ⟨⟨11, 4⟩, χ, mono, ?_⟩
   change commonNeighborCheck χ ≠ commonNeighborCheck mono
   intro he
   exact mono_fails (he ▸ hχ)
@@ -88,8 +88,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["arg", "body", "fn", "arg"]
-      stateBinder := 0
+      -- The selected Boolean is the left side of the equality under the labeling binder.
+      path := #["body", "body", "body", "body", "body", "arg", "body", "fn", "arg"]
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

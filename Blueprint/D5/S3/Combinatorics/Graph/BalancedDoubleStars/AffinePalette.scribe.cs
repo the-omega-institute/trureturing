@@ -102,7 +102,7 @@ internal sealed class AffinePaletteDocument : IScribeDocumentDefinition
     private static Formula Order => new Formula.Power(P, D(2));
     private static Formula PaletteFits => LeOf(Seq(D(2), T), P);
     private static Formula ColorGraph => Call("colorGraph", Chi, I("c"));
-    private static Formula Check => EqOf(Call("commonNeighborCheck", Chi), Op("true"));
+    private static Formula Check => EqOf(Call("commonNeighborCheck", Chi), Seq(Operatorname, Grp(I("true"))));
     private static Formula Counterexample => Call("Counterexample", T, P);
     private static Formula Forces(Formula graph, Formula order) => Call("Forces", T, graph, order);
     private static Formula Colorings(Formula order) => Call("TopEdgeLabeling", Call("Fin", order), Call("Fin", T));
