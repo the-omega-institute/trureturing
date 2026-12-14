@@ -25,22 +25,24 @@ internal sealed class LewisWonConjecture24Document : IScribeDocumentDefinition
                     + "run in each row and column exactly once.")),
                 Paragraph(Text(
                     "Write B(n,k) = (n/2)⁴ᵏ (n−3k)! and let M(n,k) be the maximum placement count. "
-                    + "For 4096k ≤ n, the logarithm of the centered board’s ratio to B is at least "
-                    + "−4k²/n − 159k³/n². It is at most log(M/B), whose upper bound is "
-                    + "−4k²/n + 904k³/n². At k = 0 both ratios equal one and M(n,0) = n!.")),
+                    + "For n > 0 and 4096k ≤ n, the logarithm of the centered board’s ratio to B "
+                    + "is at least −4k²/n − 159k³/n². It is at most log(M/B), whose upper bound is "
+                    + "−4k²/n + 904k³/n². At k = 0 both ratios equal one and M(n,0) = n!, "
+                    + "including on the empty board at n = 0, where B(0,0) = 0! = 1.")),
                 Paragraph(Text(
                     "For every nonnegative integer sequence k = o(n), eventually every board "
                     + "with k black cells obeys the bound B(n,k). If k²/n converges to a finite q, "
-                    + "the maximal and centered ratios both converge to exp(−4q). The maximal "
-                    + "ratio converges to one exactly when k = o(√n), where the centered board "
-                    + "attains the same limit. At k = ⌊√n⌋ the limit is exp(−4).")),
+                    + "the maximal and centered ratios both converge to exp(−4q). Under k = o(n), "
+                    + "the maximal ratio converges to one exactly when k = o(√n), where the centered "
+                    + "board attains the same limit. At k = ⌊√n⌋ the limit is exp(−4).")),
                 Paragraph(Text(
                     "Taking k = ⌊√(⌊√n⌋)⌋ gives a sequence with growing black count and ratio "
                     + "tending to one. Its black cells are the k consecutive diagonal cells "
                     + "starting at index ⌊(n−k)/2⌋.")),
                 Paragraph(Text(
-                    "For the upper bound, decompose placements by the partial matching of "
-                    + "intersections between special rows and columns, meaning lines with black cells. "
+                    "For the upper bound, decompose placements by a partial matching of maximal white "
+                    + "runs on special rows and columns, meaning lines with black cells. Each run is a "
+                    + "vertex, and each rook at an intersection of two such runs gives an edge. "
                     + "Nested assignment capacities control single-interior-black lines. A weighted "
                     + "matching bound and the word deficit absorb the other line factors. "
                     + "For the lower bound, count the empty matching on the centered diagonal and "

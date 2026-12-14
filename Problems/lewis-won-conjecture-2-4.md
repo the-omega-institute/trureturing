@@ -35,7 +35,7 @@ of compatible special matchings to recover the quadratic coefficient.
 ## Route
 
 Let \(M(n,k)\) denote the maximal count and \(C(n,k)\) the centered-diagonal count.
-The proof gives, for \(4096k\le n\),
+For \(n>0\) and \(4096k\le n\), the proof gives
 
 $$
 -4k^2/n-159k^3/n^2
@@ -44,16 +44,20 @@ $$
 $$
 
 The finite maximizer exists throughout the window. The all-white case has count \(n!\).
-For the upper estimate, partition placements by their partial matching between the rows
-and columns containing black cells. Bound the nested choices for single-interior-black
-lines, sum over special matchings and absorb the remaining line factors using the word
-and line deficits. For the lower estimate, count the empty matching on the centered
-diagonal and bound the compatibility-weighted sum of the other matchings.
+At \(n=k=0\), the empty board has one complete placement, and both ratios equal one
+with \(B(0,0)=0!=1\).
+For the upper estimate, partition placements by a partial matching of maximal white runs
+on special rows and columns, meaning lines containing black cells. Each run is a vertex,
+and each rook at an intersection of two such runs gives an edge. Bound the nested choices
+for single-interior-black lines, sum over special matchings and absorb the remaining line
+factors using the word and line deficits. For the lower estimate, count the empty matching
+on the centered diagonal and bound the compatibility-weighted sum of the other matchings.
 
 When \(k=o(n)\), the upper error is eventually smaller than the quadratic loss for
 positive \(k\). If \(k^2/n\to q\) is finite, the cubic error vanishes and both ratios tend
-to \(e^{-4q}\). The upper logarithmic bound also forces \(k^2/n\to0\) whenever the maximal
-ratio tends to one. Thus the range for that limit is exactly \(k=o(\sqrt n)\).
+to \(e^{-4q}\). The upper logarithmic bound forces \(k^2/n\to0\) if the maximal ratio
+tends to one. Thus under \(k=o(n)\), the maximal ratio tends to one exactly when
+\(k=o(\sqrt n)\).
 At \(k=\lfloor\sqrt n\rfloor\) both ratios tend to \(e^{-4}\).
 The centered diagonal with \(k=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor\) attains ratio one
 with black-cell count tending to infinity.
