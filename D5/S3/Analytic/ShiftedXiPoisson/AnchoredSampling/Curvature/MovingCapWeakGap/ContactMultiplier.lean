@@ -148,7 +148,7 @@ private theorem halfspace_first_order_law {f : ℝ × ℝ → ℝ} {L : (ℝ × 
     change z.1 * (-L (0,1)) + z.2 * L (0,1) = (-L (0,1)) * (z.1-z.2)
     ring
 
-private theorem moving_profile_local_convexity {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem moving_profile_local_convexity {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
     ∃ R > 0, ∀ p ∈ Metric.ball ((0,k) : ℝ × ℝ) R,
       let F (z : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,z)

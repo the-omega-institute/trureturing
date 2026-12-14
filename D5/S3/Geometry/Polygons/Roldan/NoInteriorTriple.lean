@@ -93,7 +93,7 @@ private theorem center_strict_hex {n : ℤ} {s : Finset Cell} {c : Cell} (hc : c
   ((hex n).whole_iff_center c).mp (((hex n).whole_iff_subset c).mpr
     (fun _ hz => h (mem_real.mpr ⟨c, hc, hz⟩)))
 
-private theorem center_exclusive {s t : Finset Cell} {c : Cell} (hc : c ∈ s)
+theorem center_exclusive {s t : Finset Cell} {c : Cell} (hc : c ∈ s)
     (h : Disjoint s t) : c.center ∉ realization t := by
   intro hz
   obtain ⟨d, hd, hd'⟩ := mem_real.mp hz
