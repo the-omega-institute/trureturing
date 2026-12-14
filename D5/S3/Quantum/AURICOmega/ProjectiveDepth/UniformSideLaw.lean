@@ -79,11 +79,6 @@ theorem residue_add : ∀ (p : Side × Side) (j : Side),
   decide +kernel
 
 /-- Exactly four projective side classes have each residue. -/
-theorem residue_population : ∀ d : ZMod 3,
-    (univ.filter (fun s : Side => rotationResidue s = d)).card = 4 := by
-  decide +kernel
-
-/-- A uniform native step has four of each nonzero residue. -/
 theorem native_residue_population : ∀ d : ZMod 3,
     (univ.filter (fun s : Fin 8 => rotationResidue (.inr s) = d)).card = if d = 0 then 0 else 4 := by
   decide +kernel

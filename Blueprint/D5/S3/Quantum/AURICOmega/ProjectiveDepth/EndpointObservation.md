@@ -4,7 +4,7 @@
 
 Projective readings of a shared bilateral word.
 
-**Theorem 1.1 (The paired classes determine all real quaternion outputs).**
+**Theorem 1.1 (The paired classes determine every real quaternion sign class).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/ProjectiveDepth/EndpointObservation.wordEndpoint_eq_classified`
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/ProjectiveDepth/EndpointObservation.si
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/ProjectiveDepth/EndpointObservation.sign_readout_iff_sameLine` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Jean Gallier (2011). *Geometric Methods and Applications, second edition*. DOI: [10.1007/978-1-4419-9961-0_9](https://doi.org/10.1007/978-1-4419-9961-0_9). URL: <https://link.springer.com/chapter/10.1007/978-1-4419-9961-0_9>.
 
 *Commentary.*
 

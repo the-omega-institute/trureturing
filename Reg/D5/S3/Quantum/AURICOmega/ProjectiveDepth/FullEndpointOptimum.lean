@@ -11,6 +11,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.FullEndpointOptimum
 open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.EndpointObservation
 open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.BayesDecision
+open _root_.D5.S3.Quantum.AURICOmega.ProjectiveDepth.UniformSideLaw
 open scoped Quaternion
 
 universe u
@@ -27,7 +28,9 @@ private abbrev arena : Arena where
     let p := (1 + 2 * (-(1 / 2 : ℝ)) ^ (R.readout () () n + 2)) / 3
     let U := 1 - (1 - p) ^ 2 / 2
     wordSuccess n observe decideDepth ≤ U ∧
-      wordSuccess n observeResetPair decodeResetPair = U
+      wordSuccess n observeResetPair decodeResetPair = U ∧
+      (wordSuccess n observe decideDepth = U ↔ ∀ i : Side × Side,
+        decideDepth (observe (realEndpoint i)) = (isAxisClass i.1 || isAxisClass i.2))
 
 private def actual : Realization signature :=
   realize signature (fun _ _ p => p) (fun e => nomatch e)
@@ -39,8 +42,8 @@ private theorem erased_fails : ¬ arena.{u}.Law erased := by
   intro hlaw
   let observe := fun _ : ℍ[ℝ] → ProjectiveReadout ℝ => PUnit.unit.{u + 1}
   let decideDepth := fun _ : PUnit.{u + 1} => true
-  have h := (hlaw 1 observe decideDepth).2
-  have h' := (shared_word_full_endpoint_optimum 1 observe decideDepth).2
+  have h := (hlaw 1 observe decideDepth).2.1
+  have h' := (shared_word_full_endpoint_optimum 1 observe decideDepth).2.1
   change wordSuccess 1 observeResetPair decodeResetPair =
     1 - (1 - (1 + 2 * (-(1 / 2 : ℝ)) ^ ((0 : ℕ) + 2)) / 3) ^ 2 / 2 at h
   norm_num at h

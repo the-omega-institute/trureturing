@@ -97,7 +97,10 @@ theorem independent_general_depth_success {β : Type*} (n : ℕ)
     successProbability (independentLaw oneStepSideLaw) (independentLaw (sideLawAfterMore n))
       observe decision ≤ U ∧
     successProbability (independentLaw oneStepSideLaw) (independentLaw (sideLawAfterMore n))
-      realEndpoint decodeFullRealEndpoint = U := by
+      realEndpoint decodeFullRealEndpoint = U ∧
+    (0 < n → (successProbability (independentLaw oneStepSideLaw) (independentLaw (sideLawAfterMore n))
+      observe decision = U ↔ ∀ i : Side × Side,
+        decision (observe i) = (isAxisClass i.1 || isAxisClass i.2))) := by
   let p := zeroResidueMass (n+1)
   let a := (1-p)^2
   let short := independentLaw oneStepSideLaw
@@ -147,11 +150,40 @@ theorem independent_general_depth_success {β : Type*} (n : ℕ)
     unfold res
     ring
   change successProbability short long observe decision ≤ 1-a/2 ∧
-    successProbability short long realEndpoint decodeFullRealEndpoint = 1-a/2
+    successProbability short long realEndpoint decodeFullRealEndpoint = 1-a/2 ∧
+      (0 < n → (successProbability short long observe decision = 1-a/2 ↔ _))
   rw [hm]
   have hs0 (i : Side × Side) : 0 ≤ short i := mul_nonneg (hsp i.1) (hsp i.2)
-  exact ⟨successProbability_le_of_mixture ha hs0 hr0 hsm hrm
-    observe decision, successProbability_eq_of_separating_mixture hsm hrm _ _ hs hr⟩
+  have opt := successProbability_eq_iff_zero_cost ha hs0 hr0 hsm hrm observe decision
+  have resetOpt := successProbability_eq_iff_zero_cost ha hs0 hr0 hsm hrm
+    realEndpoint decodeFullRealEndpoint
+  refine ⟨successProbability_le_of_mixture ha hs0 hr0 hsm hrm observe decision,
+    resetOpt.2 ?_, ?_⟩
+  · intro i
+    cases h : decodeFullRealEndpoint (realEndpoint i)
+    · simp only [Bool.false_eq_true, ite_false, hr i h]
+    · simp only [ite_true, hs i h, mul_zero]
+  · intro hn
+    have ppos : 0 < p := by
+      obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+      dsimp only [p]
+      rw [zeroResidueMass]
+      linarith [zeroResidueMass_succ_bounds k]
+    have ple : p ≤ 1/2 := zeroResidueMass_succ_bounds n
+    have pne : zeroResidueMass (n+1) ≠ 0 := ppos.ne'
+    have hmissing : 1 - zeroResidueMass (n+1) ≠ 0 := (show 0 < 1-p by linarith).ne'
+    have hspos : 0 < 1-a := by
+      dsimp only [a]
+      nlinarith [mul_pos ppos (show 0 < 2-p by linarith)]
+    change (successProbability short (fun i => a * short i + res i) observe decision = 1-a/2 ↔ _)
+    rw [opt]
+    apply forall_congr'
+    intro i
+    rcases i with ⟨u,v⟩
+    cases u <;> cases v <;> cases h : decision (observe (_, _)) <;>
+      simp [res,long,short,independentLaw,oneStepSideLaw,sideLawAfterMore_by_axis,
+        isAxisClass, pne, hmissing, hspos.ne', a] <;>
+      (dsimp only [p]; ring)
 
 /-- Success for any observation of the actual words is at most U, and two
 projective preparations of the shared word attain U for every compared depth. -/
@@ -160,11 +192,14 @@ theorem shared_word_full_endpoint_optimum {β : Type*} (n : ℕ)
     let p := (1+2*(-(1/2 : ℝ))^(n+2))/3
     let U := 1 - (1-p)^2/2
     wordSuccess n observation decision ≤ U ∧
-    wordSuccess n observeResetPair decodeResetPair = U := by
+    wordSuccess n observeResetPair decodeResetPair = U ∧
+    (wordSuccess n observation decision = U ↔ ∀ i : Side × Side,
+      decision (observation (realEndpoint i)) = (isAxisClass i.1 || isAxisClass i.2)) := by
   dsimp only
   rw [← zeroResidueMass_formula]
-  change wordSuccess n observation decision ≤ _ ∧ wordSuccess n id decodeFullRealEndpoint = _
+  change wordSuccess n observation decision ≤ _ ∧ wordSuccess n id decodeFullRealEndpoint = _ ∧ _
   simp only [wordSuccess_eq_classified, Function.id_comp]
-  exact independent_general_depth_success (n+1) (observation ∘ realEndpoint) decision
+  have h := independent_general_depth_success (n+1) (observation ∘ realEndpoint) decision
+  exact ⟨h.1,h.2.1,h.2.2 (Nat.succ_pos n)⟩
 
 end D5.S3.Quantum.AURICOmega.ProjectiveDepth.FullEndpointOptimum

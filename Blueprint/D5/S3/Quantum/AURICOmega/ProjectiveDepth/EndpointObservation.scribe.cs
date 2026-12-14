@@ -10,14 +10,14 @@ internal sealed class EndpointObservationDocument : IScribeDocumentDefinition
         "Projective readings of a shared bilateral word.", H("Projective readings of a shared bilateral word"), Blocks(
             Describe.Lean(DescribeId.Create("hurwitz-shared-word-projective-action"),
                 DeclarationHandle.Create(Owner + ".wordEndpoint_eq_classified"),
-                H("The paired classes determine all real quaternion outputs"), StatementSource.WithoutFormula(),
+                H("The paired classes determine every real quaternion sign class"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Multiplying either rotor representative by minus one changes the output by at most a sign. One pair of sampled side words therefore supplies the same classified action for every preparation."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("real-quaternion-fixed-norm-projective-line"),
                 DeclarationHandle.Create(Owner + ".sign_readout_iff_sameLine"),
                 H("Fixed-norm sign classes are real projective lines"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Geometry/gallier2011geometric")),
                 Blocks(Paragraph(Text("Two nonzero quaternions of equal squared norm lie on one real line exactly when the two quaternions differ by a sign."))),
                 DescribeRole.Theorem))));
 }
