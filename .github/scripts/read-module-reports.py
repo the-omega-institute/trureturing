@@ -1,6 +1,7 @@
 """Select published report rows and fetch replacement ZIPs from the published report shards."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -80,7 +81,10 @@ def published_truth_releases(repository):
       query($owner: String!, $name: String!, $endCursor: String) {
         repository(owner: $owner, name: $name) {
           releases(first: 100, after: $endCursor) {
-            nodes { tagName description publishedAt isPrerelease isDraft }
+            nodes {
+              tagName publishedAt isPrerelease isDraft
+              releaseAssets(first: 4) { nodes { name size digest } }
+            }
             pageInfo { hasNextPage endCursor }
           }
         }
@@ -113,14 +117,32 @@ def publication_source(tag, record):
     return record["source_commit"]
 
 
+def checked_asset(path, release):
+    asset, = [row for row in release["releaseAssets"]["nodes"] if row["name"] == path.name]
+    with path.open("rb") as stream:
+        digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != asset["digest"] or path.stat().st_size != asset["size"]:
+        raise ValueError(f"asset differs from published digest or size: {path.name}")
+
+
 def release_source(repository, release):
-    if "source_commit" not in release:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / PUBLICATION
-            tag = release["tagName"]
-            download(f"https://github.com/{repository}/releases/download", tag, PUBLICATION, path)
-            release["source_commit"] = publication_source(tag, json.loads(path.read_bytes()))
-    return release["source_commit"]
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / PUBLICATION
+        tag = release["tagName"]
+        download(f"https://github.com/{repository}/releases/download", tag, PUBLICATION, path)
+        checked_asset(path, release)
+        return publication_source(tag, json.loads(path.read_bytes()))
+
+
+def source_history(repository):
+    # Preserve publication order while fetching only small records in bounded batches.
+    releases = published_truth_releases(repository)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for start in range(0, len(releases), 12):
+            batch = releases[start:start + 12]
+            sources = pool.map(lambda row: release_source(repository, row), batch)
+            for release, source in zip(batch, sources):
+                yield dict(release, source_commit=source)
 
 
 def compare_sources(repository, base, head):
@@ -133,14 +155,14 @@ def compare_sources(repository, base, head):
 def select_release(repository, source, *, retry=False):
     if not re.fullmatch(OID, source):
         raise ValueError("invalid pinned Truth source")
-    releases = published_truth_releases(repository)
-    # The links in release notes hint at exact matches. Only the record can confirm one.
-    for release in releases:
-        if source in (release.get("description") or "") and release_source(repository, release) == source:
+    releases = []
+    for release in source_history(repository):
+        if release["source_commit"] == source:
             return None, release
+        releases.append(release)
     predecessor = None
     for release in releases:
-        status = compare_sources(repository, release_source(repository, release), source)
+        status = compare_sources(repository, release["source_commit"], source)
         if status in ("identical", "behind"):
             return None, release
         if status == "ahead" and predecessor is None:
@@ -210,8 +232,9 @@ def compatible_report(path):
 
 def prepare_base(base, index, release, stage, destination):
     tag = release["tagName"]
-    asset = stage / "previous"
+    asset = stage / PUBLICATION
     download(base, tag, PUBLICATION, asset)
+    checked_asset(asset, release)
     coordinate = json.loads(asset.read_bytes())
     source = publication_source(tag, coordinate)
     if source != release["source_commit"]:
@@ -227,7 +250,9 @@ def prepare_base(base, index, release, stage, destination):
     reusable = {name for name, row in index["targets"].items()
                 if name in old and row["key"] == old[name]["key"]}
 
-    download(base, tag, tag + ".tar.gz", asset)
+    asset = stage / (tag + ".tar.gz")
+    download(base, tag, asset.name, asset)
+    checked_asset(asset, release)
     bundle = stage / "bundle"
     bundle.mkdir()
     if not copy_base_bundle(asset, bundle):

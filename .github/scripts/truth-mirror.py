@@ -113,11 +113,13 @@ def read_coordinate(release, assets):
 def can_restore_latest(tag, source):
     """Only a verified mirror covering every public Truth source may reclaim Latest."""
     found = False
-    for release in reader["published_truth_releases"](REPO):
+    for release in reader["source_history"](REPO):
         if release["tagName"] == tag:
+            if release["source_commit"] != source:
+                raise ValueError("verified source changed during Latest recovery")
             found = True
             continue
-        other = reader["release_source"](REPO, release)
+        other = release["source_commit"]
         if other == source:
             if not found:
                 return False
@@ -258,8 +260,11 @@ def promote(tag, source, reference, assets):
         relation = "ahead"
     else:
         with tempfile.TemporaryDirectory() as directory:
-            current = read_coordinate(latest, Path(directory))["source_commit"]
-        relation = compare(current, source)
+            current = read_coordinate(latest, Path(directory))
+        archive, = [asset for asset in latest["assets"] if asset["name"] == latest["tag_name"] + ".tar.gz"
+                    and asset["state"] == "uploaded"]
+        attest(latest["tag_name"], latest["body"], archive["digest"], archive["size"], current)
+        relation = compare(current["source_commit"], source)
     if relation not in ("ahead", "identical", "behind"):
         raise ValueError("Latest and candidate have incomparable histories")
     page = presentation(tag, candidate["published_at"], source, reference)

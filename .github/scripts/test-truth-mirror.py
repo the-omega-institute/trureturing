@@ -48,7 +48,8 @@ class PublicMirror(unittest.TestCase):
         self.old_record = json.dumps(dict(self.record, source_commit=self.old_source,
                                           release_digest=mirror.release_digest(self.latest["tag_name"]))).encode()
         self.latest["assets"] = [dict(name=mirror.RECORD, state="uploaded", digest=digest(self.old_record),
-                                      size=len(self.old_record))]
+                                      size=len(self.old_record)), dict(name=self.latest["tag_name"] + ".tar.gz",
+                                      state="uploaded", digest=digest(b"old"), size=3)]
         self.manifest = {"artifactType": mirror.MEDIA, "annotations": {
             "org.opencontainers.image.revision": self.source,
             "org.opencontainers.image.source": f"{mirror.URL}/commit/{self.source}",
@@ -56,6 +57,15 @@ class PublicMirror(unittest.TestCase):
         }, "layers": [{"mediaType": mirror.MEDIA + "+tar+gzip", "digest": digest(raw.getvalue()),
                        "size": len(raw.getvalue()), "annotations": {"org.opencontainers.image.title": self.archive}}]}
         self.candidate["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.manifest).encode())}."
+        self.old_manifest = json.loads(json.dumps(self.manifest))
+        self.old_manifest["annotations"].update({
+            "org.opencontainers.image.revision": self.old_source,
+            "org.opencontainers.image.source": f"{mirror.URL}/commit/{self.old_source}",
+            "org.theomega.truth-release.release-digest": mirror.release_digest(self.latest["tag_name"]),
+        })
+        self.old_manifest["layers"][0].update(digest=digest(b"old"), size=3,
+            annotations={"org.opencontainers.image.title": self.latest["tag_name"] + ".tar.gz"})
+        self.latest["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.old_manifest).encode())}."
         self.subject = mirror.REGISTRY
         self.relation = self.dev = "ahead"
         self.writes = []
@@ -96,6 +106,9 @@ class PublicMirror(unittest.TestCase):
 
     def command(self, args):
         raw = json.dumps(self.manifest).encode()
+        old = json.dumps(self.old_manifest).encode()
+        if any(digest(old) in arg for arg in args):
+            raw = old
         if args[0] == "oras":
             self.assertEqual(args[-1], f"{mirror.REGISTRY}@{digest(raw)}")
             return raw
@@ -162,10 +175,10 @@ class PublicMirror(unittest.TestCase):
             self.assertIn(path, self.candidate["body"])
 
     def test_recover_existing_mirror_from_other_products(self):
-        rows = [dict(tagName=self.tag), dict(tagName=self.latest["tag_name"])]
+        rows = [dict(tagName=self.tag, source_commit=self.source),
+                dict(tagName=self.latest["tag_name"], source_commit=self.old_source)]
         values = self.verify()
-        self.enterContext(patch.dict(mirror.reader, published_truth_releases=lambda repo: rows,
-                                     release_source=lambda repo, row: self.old_source,
+        self.enterContext(patch.dict(mirror.reader, source_history=lambda repo: rows,
                                      compare_sources=lambda repo, base, head: mirror.compare(base, head)))
         for product in ("lean-cache-verify-v3-56a0058", "lean-modules-a-report", "scribe-release-b", "other"):
             with self.subTest(product=product):
@@ -197,10 +210,20 @@ class PublicMirror(unittest.TestCase):
 
     def test_same_source_different_release_leaves_latest(self):
         self.old_source = self.source
+        self.old_manifest["annotations"]["org.opencontainers.image.revision"] = self.source
+        self.old_manifest["annotations"]["org.opencontainers.image.source"] = f"{mirror.URL}/commit/{self.source}"
+        self.latest["body"] = f"OCI: {mirror.REGISTRY}@{digest(json.dumps(self.old_manifest).encode())}."
         self.old_record = json.dumps(dict(self.record, release_digest=mirror.release_digest(self.latest["tag_name"]))).encode()
         self.latest["assets"][0].update(digest=digest(self.old_record), size=len(self.old_record))
         self.promote(self.verify())
         self.assertEqual(self.writes[0]["make_latest"], "false")
+
+    def test_changed_latest_source_with_new_asset_digest_cannot_advance_latest(self):
+        self.old_record = self.old_record.replace(self.old_source.encode(), b"2"*40)
+        self.latest["assets"][0].update(digest=digest(self.old_record))
+        with self.assertRaisesRegex(ValueError, "OCI manifest"):
+            self.promote(self.verify())
+        self.assertFalse(self.writes)
 
     def test_incomparable_or_off_dev(self):
         values = self.verify()

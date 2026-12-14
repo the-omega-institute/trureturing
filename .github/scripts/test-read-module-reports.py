@@ -63,7 +63,13 @@ class ReportReaderTest(unittest.TestCase):
         self.files = files
         files["raw-lean-report.json"] = self.canonical({"modules": [], "schema": self.schema})
         files[reader.PUBLICATION] = coordinate
+        self.publish(files)
+
+    def publish(self, files):
         archive(self.root / self.tag / (self.tag + ".tar.gz"), files)
+        self.release["releaseAssets"] = {"nodes": [
+            dict(name=p.name, size=p.stat().st_size, digest="sha256:" + hashlib.sha256(p.read_bytes()).hexdigest())
+            for p in (self.root / self.tag).iterdir()]}
 
     def make_index(self, groups):
         targets, shards = {}, {}
@@ -158,7 +164,7 @@ class ReportReaderTest(unittest.TestCase):
     def test_older_raw_format_uses_current_zips_even_with_equal_keys(self):
         self.write_index(self.old, self.index)
         self.files["raw-lean-report.json"] = self.canonical({"modules": [], "schema": "previous-format"})
-        archive(self.root / self.tag / (self.tag + ".tar.gz"), self.files)
+        self.publish(self.files)
         self.read(self.release)
         self.assertFalse(self.base.exists())
         self.assertEqual({p.name for p in self.destination.iterdir()}, {"Added.zip", "Same.zip", "Changed.zip", "Moved.zip"})
@@ -179,7 +185,7 @@ class ReportReaderTest(unittest.TestCase):
                 self.assertFalse(reader.compatible_report(fixture))
 
     def test_missing_required_bundle_member_uses_current_zip_files(self):
-        archive(self.root / self.tag / (self.tag + ".tar.gz"), {"SHA256SUMS": b"legacy"})
+        self.publish({"SHA256SUMS": b"legacy"})
         self.read(self.release)
         self.assertFalse(self.base.exists())
         self.assertEqual(len(list(self.destination.glob("*.zip"))), 4)
@@ -228,12 +234,9 @@ class ReportReaderTest(unittest.TestCase):
                           "pageInfo": {"hasNextPage": False, "endCursor": None}}},
         ]
 
-        def record(base, tag, name, path):
-            self.assertEqual(name, reader.PUBLICATION)
-            path.write_text(json.dumps(dict(schema="truth-release-publication.v1",
-                                            release_digest=reader.release_digest(tag), source_commit=tag[-40:])))
-
-        self.enterContext(patch.object(reader, "download", side_effect=record))
+        self.enterContext(patch.object(reader, "release_source", side_effect=lambda repo, row: row["tagName"][-40:]))
+        expected = dict(expected, source_commit="a"*40)
+        unrelated = dict(unrelated, source_commit="b"*40)
         compare = self.enterContext(patch.object(reader, "gh_read", side_effect=[
             b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"ahead"}', b'{"status":"behind"}',
         ]))
@@ -245,18 +248,24 @@ class ReportReaderTest(unittest.TestCase):
             self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (None, expected))
         with patch.object(reader, "history_query", side_effect=pages):
             self.assertEqual(reader.select_release("owner/repo", "b"*40, retry=True), (None, unrelated))
+        with patch.object(reader, "history_query", side_effect=pages):
+            self.assertEqual(reader.select_release("owner/repo", "a"*40), (None, expected))
 
     def test_record_overrides_description_and_tag_target(self):
-        release = dict(tagName=self.tag, description=self.source, tagCommit={"oid": self.source})
+        release = dict(tagName=self.tag, description=self.source, tagCommit={"oid": self.source},
+                       releaseAssets=self.release["releaseAssets"])
         def record(base, tag, name, path):
             path.write_bytes(self.files[reader.PUBLICATION])
-        with patch.object(reader, "published_truth_releases", return_value=[release, {"tagName": "unused"}]), \
+        with patch.object(reader, "published_truth_releases", return_value=[release]), \
                 patch.object(reader, "download", side_effect=record) as fetch, \
                 patch.object(reader, "gh_read", return_value=b'{"status":"ahead"}'):
             previous, covered = reader.select_release("owner/repo", self.source)
             self.assertIsNone(covered)
             self.assertEqual(previous["source_commit"], "a" * 40)
             fetch.assert_called_once()
+            self.files[reader.PUBLICATION] = self.files[reader.PUBLICATION].replace(b"a"*40, b"b"*40)
+            with self.assertRaisesRegex(ValueError, "published digest"):
+                reader.select_release("owner/repo", self.source)
 
     def test_rejects_mismatched_record_or_changed_baseline(self):
         record = json.loads(self.files[reader.PUBLICATION])
