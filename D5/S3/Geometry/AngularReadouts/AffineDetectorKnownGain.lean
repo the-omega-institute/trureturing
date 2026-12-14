@@ -4,9 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Exact matched rotation fibers and arbitrary fixed-table collisions at known positive gain. -/
+   digest: Matched rotation fibers and fixed-table collisions at known positive gain. -/
 import D5.S3.Geometry.AngularReadouts.SingleAxisPhaseInversion
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.LinearCombination
+
+/-! A two-coordinate affine detector with supplied positive gain. -/
 
 noncomputable section
 
@@ -43,7 +46,7 @@ private theorem transported_norm (d : Detector) (q : Rotation) :
     normSq (transported d q) = detectorGainSq d := by
   calc
     _ = detectorGainSq d * (q.c ^ 2 + q.s ^ 2) := by
-      unfold normSq transported detectorGainSq
+      unfold transported detectorGainSq normSq
       dsimp
       ring
     _ = _ := by rw [q.unit, mul_one]
@@ -64,12 +67,12 @@ private theorem transported_rotationOf (g z : ℝ) (d v : ℝ × ℝ) (hg : 0 < 
     transported ⟨z, d.1, d.2⟩ (rotationOf g d v hg hd hv) = v := by
   apply Prod.ext
   · change d.1 * (dot d v / g ^ 2) + d.2 * (det v d / g ^ 2) = v.1
-    rw [mul_div_assoc, mul_div_assoc, ← add_div, div_eq_iff (pow_ne_zero _ (ne_of_gt hg))]
+    rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, div_eq_iff (pow_ne_zero _ (ne_of_gt hg))]
     calc
       _ = v.1 * normSq d := by unfold dot det normSq; ring
       _ = _ := by rw [hd]
   · change d.2 * (dot d v / g ^ 2) - d.1 * (det v d / g ^ 2) = v.2
-    rw [mul_div_assoc, mul_div_assoc, ← sub_div, div_eq_iff (pow_ne_zero _ (ne_of_gt hg))]
+    rw [← mul_div_assoc, ← mul_div_assoc, ← sub_div, div_eq_iff (pow_ne_zero _ (ne_of_gt hg))]
     calc
       _ = v.2 * normSq d := by unfold dot det normSq; ring
       _ = _ := by rw [hd]
@@ -103,8 +106,7 @@ private theorem matched_bias (g : ℝ) (hg : 0 < g) (A B : ℝ × ℝ) (q : Rota
   have norms (z : ℝ) :
       (normSq (ref z) = g ^ 2 ∧ normSq (out z) = g ^ 2) ↔
       (dot (m.1 - z, m.2 - z) w = 0 ∧ normSq (m.1 - z, m.2 - z) = C) := by
-    unfold normSq dot ref out C m w
-    dsimp
+    dsimp [normSq, dot, ref, out, C, m, w]
     constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith only [h₁, h₂]
   have phase (z : ℝ) (hd : normSq (ref z) = g ^ 2) (hv : normSq (out z) = g ^ 2) :
       dot (ref z) (out z) / g ^ 2 = 1 - normSq w / (2 * g ^ 2) ∧
@@ -126,9 +128,8 @@ private theorem matched_bias (g : ℝ) (hg : 0 < g) (A B : ℝ × ℝ) (q : Rota
   · rintro ⟨d, hd, rfl, rfl⟩
     have hA : ref d.bias = (d.a, d.b) := by ext <;> simp [ref]
     have hB : out d.bias = transported d q := by ext <;> simp [out]
-    have hnorm := ⟨by simpa [hA, detectorGainSq] using hd,
-      by rw [hB, transported_norm, hd]⟩ :
-      normSq (ref d.bias) = g ^ 2 ∧ normSq (out d.bias) = g ^ 2
+    have hnorm : normSq (ref d.bias) = g ^ 2 ∧ normSq (out d.bias) = g ^ 2 :=
+      ⟨by rw [hA]; exact hd, by rw [hB, transported_norm, hd]⟩
     obtain ⟨horth, hn⟩ := (norms d.bias).mp hnorm
     obtain ⟨hc, hs⟩ := phase d.bias hnorm.1 hnorm.2
     obtain ⟨qc, qs⟩ := rotation_coordinates g hg d hd q
@@ -322,7 +323,8 @@ theorem matched_fit_iff (g : ℝ) (hg : 0 < g) (A B : ℝ × ℝ) :
           ring
         rcases hs with hs | hs
         · exact findBias t ht hs
-        · exact findBias (-t) (by simpa only [neg_sq] using ht) (by simpa [t] using hs)
+        · exact findBias (-t) (by simpa only [neg_sq] using ht)
+            (by simpa only [neg_mul, neg_div] using hs)
     have exists_pair (ho : dot m w = 0) (x : ℝ) (hx : x ^ 2 = C / 2) :
         ∃ q, MatchedFits g A B q ∧ q.c = c ∧ q.s = x * (w.2 - w.1) / g ^ 2 := by
       obtain ⟨horth, hn⟩ := center ho x hx
@@ -370,6 +372,7 @@ theorem matched_fit_iff (g : ℝ) (hg : 0 < g) (A B : ℝ × ℝ) :
         change 1 - (w.1 ^ 2 + w.2 ^ 2) / (2 * g ^ 2) = -1
         rw [hn]
         field_simp [ne_of_gt hg]
+        norm_num
 
 
 private def quarter (u : ℝ × ℝ) : ℝ × ℝ := (-u.2, u.1)
@@ -414,11 +417,11 @@ private theorem two_pointer_direction (g : ℝ) (u v : UnitPointer)
     have hx : v.val.1 = -u.val.1 := by
       have hs : (u.val.1 + v.val.1) ^ 2 = 0 := by
         nlinarith only [hsum, sq_nonneg (u.val.1 + v.val.1), sq_nonneg (u.val.2 + v.val.2)]
-      linarith only [pow_eq_zero hs]
+      linarith only [eq_zero_of_pow_eq_zero hs]
     have hy : v.val.2 = -u.val.2 := by
       have hs : (u.val.2 + v.val.2) ^ 2 = 0 := by
         nlinarith only [hsum, sq_nonneg (u.val.1 + v.val.1), sq_nonneg (u.val.2 + v.val.2)]
-      linarith only [pow_eq_zero hs]
+      linarith only [eq_zero_of_pow_eq_zero hs]
     obtain ⟨hn, ho⟩ := quarter_kernel g u
     refine h ⟨_, hn, ?_⟩
     have hov : dot (scale g (quarter u.val)) v.val = 0 := by
@@ -447,10 +450,10 @@ private theorem two_pointer_direction (g : ℝ) (u v : UnitPointer)
   unfold normSq at he
   have hx : w.1 = 0 := by
     have hh : w.1 ^ 2 = 0 := by nlinarith only [he, sq_nonneg w.1, sq_nonneg w.2]
-    exact pow_eq_zero hh
+    exact eq_zero_of_pow_eq_zero hh
   have hy : w.2 = 0 := by
     have hh : w.2 ^ 2 = 0 := by nlinarith only [he, sq_nonneg w.1, sq_nonneg w.2]
-    exact pow_eq_zero hh
+    exact eq_zero_of_pow_eq_zero hh
   simp [dot, hx, hy] at hwu
 
 private theorem two_directions_of_no_kernel (g : ℝ) (ref out : List UnitPointer)
@@ -522,36 +525,36 @@ private theorem transported_det (d e : Detector) (q : Rotation) :
 /-- Every fixed table of at most four unit-pointer shots has a collision at each positive gain. -/
 theorem four_shot_collision (g : ℝ) (hg : 0 < g) (ref out : List UnitPointer)
     (hcount : ref.length + out.length ≤ 4) :
-    ∃ d₋ d₊ : Detector, ∃ q₋ q₊ : Rotation, detectorGainSq d₋ = g ^ 2 ∧
-      detectorGainSq d₊ = g ^ 2 ∧ q₋ ≠ q₊ ∧
-      fixedReadings ref out d₋ q₋ = fixedReadings ref out d₊ q₊ := by
+    ∃ dMinus dPlus : Detector, ∃ qMinus qPlus : Rotation, detectorGainSq dMinus = g ^ 2 ∧
+      detectorGainSq dPlus = g ^ 2 ∧ qMinus ≠ qPlus ∧
+      fixedReadings ref out dMinus qMinus = fixedReadings ref out dPlus qPlus := by
   classical
-  have collide (z₋ z₊ : ℝ) (d₋ d₊ v₋ v₊ : ℝ × ℝ)
-      (hd₋ : normSq d₋ = g ^ 2) (hd₊ : normSq d₊ = g ^ 2)
-      (hv₋ : normSq v₋ = g ^ 2) (hv₊ : normSq v₊ = g ^ 2)
-      (hRef : ∀ u ∈ ref, z₋ + dot d₋ u.val = z₊ + dot d₊ u.val)
-      (hOut : ∀ u ∈ out, z₋ + dot v₋ u.val = z₊ + dot v₊ u.val)
-      (hrot : det d₋ d₊ ≠ det v₋ v₊ ∨ dot d₋ v₋ ≠ dot d₊ v₊) :
-      ∃ e₋ e₊ : Detector, ∃ q₋ q₊ : Rotation, detectorGainSq e₋ = g ^ 2 ∧
-        detectorGainSq e₊ = g ^ 2 ∧ q₋ ≠ q₊ ∧
-        fixedReadings ref out e₋ q₋ = fixedReadings ref out e₊ q₊ := by
-    let e₋ : Detector := ⟨z₋, d₋.1, d₋.2⟩
-    let e₊ : Detector := ⟨z₊, d₊.1, d₊.2⟩
-    let q₋ := rotationOf g d₋ v₋ hg hd₋ hv₋
-    let q₊ := rotationOf g d₊ v₊ hg hd₊ hv₊
-    have h₋ : transported e₋ q₋ = v₋ := transported_rotationOf g z₋ d₋ v₋ hg hd₋ hv₋
-    have h₊ : transported e₊ q₊ = v₊ := transported_rotationOf g z₊ d₊ v₊ hg hd₊ hv₊
-    refine ⟨e₋, e₊, q₋, q₊, hd₋, hd₊, ?_, ?_⟩
+  have collide (zMinus zPlus : ℝ) (dMinus dPlus vMinus vPlus : ℝ × ℝ)
+      (hdMinus : normSq dMinus = g ^ 2) (hdPlus : normSq dPlus = g ^ 2)
+      (hvMinus : normSq vMinus = g ^ 2) (hvPlus : normSq vPlus = g ^ 2)
+      (hRef : ∀ u ∈ ref, zMinus + dot dMinus u.val = zPlus + dot dPlus u.val)
+      (hOut : ∀ u ∈ out, zMinus + dot vMinus u.val = zPlus + dot vPlus u.val)
+      (hrot : det dMinus dPlus ≠ det vMinus vPlus ∨ dot dMinus vMinus ≠ dot dPlus vPlus) :
+      ∃ eMinus ePlus : Detector, ∃ qMinus qPlus : Rotation, detectorGainSq eMinus = g ^ 2 ∧
+        detectorGainSq ePlus = g ^ 2 ∧ qMinus ≠ qPlus ∧
+        fixedReadings ref out eMinus qMinus = fixedReadings ref out ePlus qPlus := by
+    let eMinus : Detector := ⟨zMinus, dMinus.1, dMinus.2⟩
+    let ePlus : Detector := ⟨zPlus, dPlus.1, dPlus.2⟩
+    let qMinus := rotationOf g dMinus vMinus hg hdMinus hvMinus
+    let qPlus := rotationOf g dPlus vPlus hg hdPlus hvPlus
+    have hMinus : transported eMinus qMinus = vMinus := transported_rotationOf g zMinus dMinus vMinus hg hdMinus hvMinus
+    have hPlus : transported ePlus qPlus = vPlus := transported_rotationOf g zPlus dPlus vPlus hg hdPlus hvPlus
+    refine ⟨eMinus, ePlus, qMinus, qPlus, hdMinus, hdPlus, ?_, ?_⟩
     · intro he
       rcases hrot with h | h
       · apply h
-        rw [← h₋, ← h₊, he, transported_det]
+        rw [← hMinus, ← hPlus, he, transported_det]
       · apply h
         have hc := congrArg Rotation.c he
-        change dot d₋ v₋ / g ^ 2 = dot d₊ v₊ / g ^ 2 at hc
+        change dot dMinus vMinus / g ^ 2 = dot dPlus vPlus / g ^ 2 at hc
         exact (div_left_inj' (pow_ne_zero _ (ne_of_gt hg))).mp hc
     · unfold fixedReadings
-      rw [h₋, h₊]
+      rw [hMinus, hPlus]
       exact Prod.ext (List.map_congr_left hRef) (List.map_congr_left hOut)
   have antipodal (x : ℝ × ℝ) (hx : normSq x = g ^ 2) :
       normSq (scale (-1) x) = g ^ 2 ∧ dot x (scale (-1) x) ≠ dot x x ∧
@@ -594,24 +597,23 @@ theorem four_shot_collision (g : ℝ) (hg : 0 < g) (ref out : List UnitPointer)
   have hsB : (-βB) ^ 2 = (g ^ 2 - t ^ 2 * normSq wB) / normSq wB := by
     rw [neg_sq]
     exact Real.sq_sqrt (div_nonneg (sub_nonneg.mpr htB.le) hBpos.le)
-  apply collide t (-t) (shifted βA (-t) wA) (shifted βA t wA)
-    (shifted (-βB) (-t) wB) (shifted (-βB) t wB)
+  refine collide t (-t) (shifted βA (-t) wA) (shifted βA t wA)
+    (shifted (-βB) (-t) wB) (shifted (-βB) t wB) ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · apply shifted_norm g βA (-t) wA _ hApos
     rw [neg_sq]
     exact hsA
   · exact shifted_norm g βA t wA hsA hApos
   · apply shifted_norm g (-βB) (-t) wB _ hBpos
-    rw [neg_sq]
-    exact hsB
+    simpa only [neg_sq] using hsB
   · exact shifted_norm g (-βB) t wB hsB hBpos
   · exact fun u hu => shifted_reading βA t wA u.val (hAdot u hu)
   · exact fun u hu => shifted_reading (-βB) t wB u.val (hBdot u hu)
   · left
     rw [shifted_det, shifted_det]
-    have hneg : -2 * βA * t * normSq wA < 0 := by positivity
-    have hpos : 0 < -2 * (-βB) * t * normSq wB := by
-      rw [mul_neg, neg_mul, neg_neg]
-      positivity
+    have ha : 0 < 2 * βA * t * normSq wA := by positivity
+    have hb : 0 < 2 * βB * t * normSq wB := by positivity
+    have hneg : -2 * βA * t * normSq wA < 0 := by linarith only [ha]
+    have hpos : 0 < -2 * (-βB) * t * normSq wB := by linarith only [hb]
     exact (hneg.trans hpos).ne
 
 end D5.S3.Geometry.AngularReadouts.AffineDetectorKnownGain
