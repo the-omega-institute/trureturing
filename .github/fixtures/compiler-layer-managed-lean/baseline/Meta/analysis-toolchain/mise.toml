@@ -1,0 +1,33 @@
+# Lean toolchain source 7dfbeefc1d3f9de9558bc6599540ed33ade1eccf
+[tools."http:trureturing-lean-toolchain"]
+version = "0.1.0-alpha.2"
+bin = "trureturing-lean-toolchain"
+
+[tools."http:trureturing-lean-toolchain".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-toolchain-v0.1.0-alpha.2/trureturing-lean-toolchain-linux-aarch64"
+checksum = "sha256:c93b6a68af3210295825ae709b58e1e888c0b2e7ef4a6267f48e4feae483a222"
+
+[tools."http:trureturing-lean-toolchain".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-toolchain-v0.1.0-alpha.2/trureturing-lean-toolchain-linux-x86_64"
+checksum = "sha256:ce5de93edbc30a68feec26b5952266015f8797442bbed67d2d351f22df08f333"
+
+[tools."http:trureturing-lean-toolchain".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-toolchain-v0.1.0-alpha.2/trureturing-lean-toolchain-macos-aarch64"
+checksum = "sha256:ad80ed5d940cd61db2ec4875336fc40a2d23d44edd70b2c819e8d0feea7ba805"
+
+# Elan source 36ddaff586712bd1b667caf5ee2a55137eb5a89a
+[tools."http:elan-init"]
+version = "4.5.0"
+bin = "elan-init"
+
+[tools."http:elan-init".platforms.linux-arm64]
+url = "https://github.com/leanprover/elan/releases/download/v4.5.0/elan-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695"
+
+[tools."http:elan-init".platforms.linux-x64]
+url = "https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4"
+
+[tools."http:elan-init".platforms.macos-arm64]
+url = "https://github.com/leanprover/elan/releases/download/v4.5.0/elan-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6"
