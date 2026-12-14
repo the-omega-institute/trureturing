@@ -29,10 +29,10 @@ def positiveCrossLiteral {n : ℕ} (i : Fin 8) (j : Fin n) : Literal :=
 def negativeCrossLiteral {n : ℕ} (i : Fin 8) (j : Fin n) : Literal :=
   .neg (crossVariableIndex i j)
 
-private def valuation {n : ℕ} (red : Fin 8 → Fin n → Bool) : Valuation :=
+def valuation {n : ℕ} (red : Fin 8 → Fin n → Bool) : Valuation :=
   fun k => ∃ i j, crossVariableIndex i j = k ∧ red i j = true
 
-private theorem valuation_at {n : ℕ} (red : Fin 8 → Fin n → Bool) (i : Fin 8) (j : Fin n) :
+theorem valuation_at {n : ℕ} (red : Fin 8 → Fin n → Bool) (i : Fin 8) (j : Fin n) :
     valuation red (crossVariableIndex i j) ↔ red i j = true := by
   refine ⟨?_, fun h => ⟨i, j, rfl, h⟩⟩
   rintro ⟨u, w, hu, h⟩
@@ -40,7 +40,7 @@ private theorem valuation_at {n : ℕ} (red : Fin 8 → Fin n → Bool) (i : Fin
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
   exact h
 
-private theorem satisfies_of_no_falsification (v : Valuation) (c : List Literal) :
+theorem satisfies_of_no_falsification (v : Valuation) (c : List Literal) :
     (¬ ∀ l ∈ c, v.neg l) → v.satisfies c := by
   induction c with
   | nil =>
@@ -56,11 +56,11 @@ private theorem satisfies_of_no_falsification (v : Valuation) (c : List Literal)
       · exact hl
       · exact hc l' hl')
 
-private theorem red_of_false_negative {n : ℕ} {red : Fin 8 → Fin n → Bool}
+theorem red_of_false_negative {n : ℕ} {red : Fin 8 → Fin n → Bool}
     {i : Fin 8} {j : Fin n} (h : (valuation red).neg (negativeCrossLiteral i j)) :
     red i j = true := (valuation_at _ _ _).mp h
 
-private theorem blue_of_false_positive {n : ℕ} {red : Fin 8 → Fin n → Bool}
+theorem blue_of_false_positive {n : ℕ} {red : Fin 8 → Fin n → Bool}
     {i : Fin 8} {j : Fin n} (h : (valuation red).neg (positiveCrossLiteral i j)) :
     red i j = false := Bool.eq_false_iff.mpr (fun he => h ((valuation_at _ _ _).mpr he))
 
@@ -121,13 +121,13 @@ def ColumnOrderClause {n : ℕ} (b : ℕ) (c : Clause) (i j : Fin n) (k : Fin 8)
     (∀ l < k, ContainsEqualPair c l i l j) ∧
     positiveCrossLiteral k i ∈ c ∧ negativeCrossLiteral k j ∈ c
 
-private theorem not_false_of_rowOrder {n a : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
+theorem not_false_of_rowOrder {n a : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
     {i j : Fin 8} {k : Fin n} (h : RowOrderClause a c i j k) (rows : RowsDecreasing a red)
     (hf : ∀ l ∈ c, (valuation red).neg l) : False :=
   rows i j h.1 h.2.1 k (fun l hl => equal_of_false_pair hf (h.2.2.1 l hl))
     ⟨blue_of_false_positive (hf _ h.2.2.2.1), red_of_false_negative (hf _ h.2.2.2.2)⟩
 
-private theorem not_false_of_columnOrder {n b : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
+theorem not_false_of_columnOrder {n b : ℕ} {red : Fin 8 → Fin n → Bool} {c : Clause}
     {i j : Fin n} {k : Fin 8} (h : ColumnOrderClause b c i j k)
     (columns : ColumnsDecreasing b red) (hf : ∀ l ∈ c, (valuation red).neg l) : False :=
   columns i j h.1 h.2.1 k (fun l hl => equal_of_false_pair hf (h.2.2.1 l hl))
