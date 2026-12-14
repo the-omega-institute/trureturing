@@ -596,7 +596,7 @@ private noncomputable def roots : Array (Tree 4) := #[
   branch [(0, leaf 1014), (1, leaf 1015), (3, leaf 1016), (7, leaf 1017), (15, leaf 1018), (31, leaf 990)]
 ]
 
-private def checkRoot (i : Nat) : Bool :=
+private noncomputable def checkRoot (i : Nat) : Bool :=
   checkTree table 4 8 (catalog8 i) (roots.getD (i - 0) (leaf 0))
 
 private theorem checked0_4 (i : Nat) (hl : 0 ≤ i) (hh : i < 4) :
