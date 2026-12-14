@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Fourier/Asymptotics/Torus/FrequencyConvergence.tendsto_if
 
 *Proof.* Machine-checked in Lean as `D5/S3/Fourier/Asymptotics/Torus/FrequencyConvergence.tendsto_iff_fourier` (`✓ std3`). ∎
 
-*Citation.* Markus Sobothnik (2020). *Schrödinger equation with generalized initial value*. URL: <https://utheses.univie.ac.at/thesis/54773>.
+*Citation.* Markus Sobotnik (2020). *Schrödinger equation with generalized initial value*. DOI: [10.25365/thesis.61959](https://doi.org/10.25365/thesis.61959). URL: <https://utheses.univie.ac.at/thesis/54773>.
 
 *Commentary.*
 

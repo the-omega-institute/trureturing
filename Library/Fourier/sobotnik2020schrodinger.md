@@ -1,9 +1,9 @@
 ---
-bibkey: sobothnik2020schrodinger
-authors: Markus Sobothnik
+bibkey: sobotnik2020schrodinger
+authors: Markus Sobotnik
 year: 2020
 title: Schrödinger equation with generalized initial value
-doi: null
+doi: 10.25365/thesis.61959
 url: https://utheses.univie.ac.at/thesis/54773
 claim: A sequence of probability measures on a compact abelian group converges weakly to Haar probability exactly when its Fourier coefficients converge to those of Haar.
 strata_touched:

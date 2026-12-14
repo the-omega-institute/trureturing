@@ -7,7 +7,7 @@ internal sealed class TorusFrequencyConvergenceDocument : IScribeDocumentDefinit
     private const string Owner = "D5/S3/Fourier/Asymptotics/Torus/FrequencyConvergence";
 
     private static readonly LibraryNoteRef LevyCriterion =
-        LibraryNoteRef.Create("D5/L/Fourier/sobothnik2020schrodinger");
+        LibraryNoteRef.Create("D5/L/Fourier/sobotnik2020schrodinger");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Weak convergence of torus sampling laws and phase bins.",
