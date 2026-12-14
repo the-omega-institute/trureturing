@@ -120,7 +120,7 @@ private theorem angular_gate_volume (t : ℝ) (ht : 0 < t) {gate event : Set ℝ
     withDensity_apply _ hPlus, withDensity_apply _ hMinus]
   rfl
 
-private def restoredDepth (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+def restoredDepth (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (1 - t*(z.2+z.1), 1 - t*(z.2-z.1))
 
 private def scaledDepthPair (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
