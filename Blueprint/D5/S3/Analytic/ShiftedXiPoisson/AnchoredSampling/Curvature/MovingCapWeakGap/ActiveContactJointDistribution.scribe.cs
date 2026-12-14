@@ -42,7 +42,9 @@ internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDe
                           "Use the radial root, cap c=ρ/(1−tW), weights (1,0,t⁵) and "
                         + "ordered-depth Lebesgue measure times full-circle arc length of the "
                         + "signed joint law. Let Q be the minimum directional Hessian. On the "
-                        + "active side, d=W⋆(t)−W>0. Put C=A+D and a=AD/C, with A and D "
+                        + "active side, d=W⋆(t)−W>0. Near (0,k) with t>0, attaining "
+                        + "minimizers have a common depth pair. Its upper depth equals 1 "
+                        + "exactly when W≤W⋆(t). Put C=A+D and a=AD/C, with A and D "
                         + "the two depth coefficients of the centered reference. At an "
                         + "attaining minimizer the scaled depths satisfy r⋆=q⋆ and the "
                         + "multiplier satisfies μ≥ad.")),
@@ -50,17 +52,20 @@ internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDe
                           "Condition on H<Q+εt² and observe Z=μ(q−r)/ε, "
                         + "X=√(C/ε)(r−r⋆+(D/C)(q−r)) and Y=√(G/ε)b, where b is "
                         + "the signed direction coordinate and G is its reference coefficient. "
-                        + "The affine change of variables takes the moving reference law to "
-                        + "the normalized law on Kα with α=aε/μ². Its constant Jacobian "
-                        + "cancels in normalization.")),
+                        + "The affine change is bijective, with absolute Jacobian J equal to "
+                        + "(μ/ε)√(C/ε)√(G/ε). Pushing the moving reference measure forward "
+                        + "gives J⁻¹ times Lebesgue measure on Kα with α=aε/μ². "
+                        + "Normalizing cancels J⁻¹.")),
                     Paragraph(Text(
                           "For every η>0 a positive threshold ceiling and a neighborhood of "
                         + "contact work for every t>0 on the active side. One attaining "
                         + "minimizer at each parameter point serves all positive thresholds "
                         + "below the ceiling. Both normalization masses are finite and positive. "
-                        + "For every Borel event, the absolute probability difference from the "
-                        + "law on K0 is at most η+αs²(3−s)/3. It is also at most η+2α/3 and "
-                        + "η+2ε/(3ad²). Here α=λ⁻² with λ=μ/√(aε), and ε≤ad² gives λ≥1."))),
+                        + "For every Borel event, the absolute probability difference is at most "
+                        + "η against the normalized law on Kα, and at most η+αs²(3−s)/3 "
+                        + "against the law on K0. The latter error is also at most η+2α/3 and "
+                        + "η+2ε/(3ad²). Here s=2/(1+√(1+4α)) and α=λ⁻² with λ=μ/√(aε). "
+                        + "The condition ε≤ad² gives λ≥1."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactMultiplier")),

@@ -205,6 +205,39 @@ private def activeChart (A D u v w : ℝ) (x : ℝ × ℝ) (p : (ℝ × ℝ) × 
     ℝ × ℝ × ℝ :=
   (u*(p.1.2-p.1.1), v*((A*(p.1.1-x.1)+D*(p.1.2-x.2))/(A+D)), w*p.2)
 
+private theorem activeChart_bijective {A D u v w : ℝ} (hAD : 0 < A+D)
+    (hu : 0 < u) (hv : 0 < v) (hw : 0 < w) (x : ℝ × ℝ) (hx : x.1 = x.2) :
+    Function.Bijective (activeChart A D u v w x) := by
+  let inverse (p : ℝ × ℝ × ℝ) : (ℝ × ℝ) × ℝ :=
+    let z := p.1/u
+    let m := p.2.1/v
+    ((x.1+m-D/(A+D)*z, x.2+m+A/(A+D)*z),p.2.2/w)
+  have hLeft : Function.LeftInverse inverse (activeChart A D u v w x) := by
+    intro p
+    unfold inverse activeChart
+    dsimp only
+    apply Prod.ext
+    · apply Prod.ext <;> dsimp only <;> rw [← hx] <;>
+        field_simp [hu.ne', hv.ne', hAD.ne'] <;> ring
+    · dsimp only
+      exact mul_div_cancel_left₀ _ hw.ne'
+  have hRight : Function.RightInverse inverse (activeChart A D u v w x) := by
+    intro p
+    unfold inverse activeChart
+    dsimp only
+    apply Prod.ext
+    · dsimp only
+      rw [← hx]
+      field_simp [hu.ne', hAD.ne']
+      ring
+    · apply Prod.ext
+      · dsimp only
+        field_simp [hu.ne', hv.ne', hAD.ne']
+        ring
+      · dsimp only
+        exact mul_div_cancel₀ _ hw.ne'
+  exact ⟨hLeft.injective,hRight.surjective⟩
+
 private theorem activeChart_volume {A D u v w : ℝ} (hAD : 0 < A+D)
     (hu : 0 < u) (hv : 0 < v) (hw : 0 < w) (x : ℝ × ℝ) (hx : x.1 = x.2) :
     (volume : Measure ((ℝ × ℝ) × ℝ)).map (activeChart A D u v w x) =
@@ -278,18 +311,19 @@ private theorem activeJointMeasure_chart {A D G μ ε : ℝ}
     let chart := activeChart A D (μ/ε) (Real.sqrt (C/ε)) (Real.sqrt (G/ε)) x
     let reference := (volume : Measure ((ℝ × ℝ) × ℝ)).restrict
       (centeredSublevel A D G μ x ε)
-    Measurable chart ∧
+    let scale := (μ/ε)⁻¹*((Real.sqrt (C/ε))⁻¹*(Real.sqrt (G/ε))⁻¹)
+    Measurable chart ∧ Function.Bijective chart ∧
+      reference.map chart = ENNReal.ofReal scale • activeJointMeasure α ∧
       ∀ E : Set (ℝ × ℝ × ℝ), MeasurableSet E →
         reference.real (chart ⁻¹' E) / reference.real univ =
           (activeJointMeasure α).real E / (activeJointMeasure α).real univ := by
-  intro C a α chart reference
+  intro C a α chart reference scale
   have hC : 0 < C := add_pos hA hD
   have hu : 0 < μ/ε := div_pos hμ hε
   have hv : 0 < Real.sqrt (C/ε) := Real.sqrt_pos.2 (div_pos hC hε)
   have hw : 0 < Real.sqrt (G/ε) := Real.sqrt_pos.2 (div_pos hG hε)
   have hChart : Measurable chart := by unfold chart activeChart; fun_prop
   have hRegion := activeJointRegion_measurable α
-  let scale := (μ/ε)⁻¹*((Real.sqrt (C/ε))⁻¹*(Real.sqrt (G/ε))⁻¹)
   have hScale : 0 < scale := mul_pos (inv_pos.mpr hu) (mul_pos (inv_pos.mpr hv) (inv_pos.mpr hw))
   have hMap : reference.map chart = ENNReal.ofReal scale • activeJointMeasure α := by
     change ((volume : Measure ((ℝ × ℝ) × ℝ)).restrict
@@ -299,7 +333,7 @@ private theorem activeJointMeasure_chart {A D G μ ε : ℝ}
     rw [← hPre, ← Measure.restrict_map hChart hRegion, activeChart_volume hC hu hv hw x hx,
       Measure.restrict_smul]
     rfl
-  refine ⟨hChart, fun E hE => ?_⟩
+  refine ⟨hChart,activeChart_bijective hC hu hv hw x hx,hMap,fun E hE => ?_⟩
   have hEvent : (reference.map chart).real E = reference.real (chart ⁻¹' E) := by
     simp only [Measure.real, Measure.map_apply hChart hE]
   have hTotal : (reference.map chart).real univ = reference.real univ := by
@@ -364,6 +398,10 @@ theorem moving_cap_active_joint_distribution :
       readH (capAt rho p,p.1^5,y.1,y.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ W : ℝ → ℝ, W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧
+      (∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
+        ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
+          ∀ z ∈ cappedUnitDirections, H p z = Q p →
+            z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
       ∀ η > 0, ∃ β > 0, ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
       let d := W p.1 - p.2
       0 < d →
@@ -386,13 +424,22 @@ theorem moving_cap_active_joint_distribution :
               let (r,q) := scaledDepth p.1 u.1
               (μ*(q-r)/ε, Real.sqrt (C/ε)*(r-x.1+(D/C)*(q-r)),
                 Real.sqrt (G/ε)*((y.2.1*b.2-y.2.2*b.1)/p.1)))
-          let fixed := (volume : Measure (ℝ × ℝ × ℝ)).restrict
-            {z | 0 ≤ z.1 ∧ z.1 + z.2.1^2 + z.2.2^2 < 1}
-          0 < actual.real univ ∧ 0 < fixed.real univ ∧
+          let chart (z : (ℝ × ℝ) × ℝ) :=
+            ((μ/ε)*(z.1.2-z.1.1),
+              Real.sqrt (C/ε)*((A*(z.1.1-x.1)+D*(z.1.2-x.2))/C), Real.sqrt (G/ε)*z.2)
+          let moving := (volume : Measure ((ℝ × ℝ) × ℝ)).restrict
+            (centeredSublevel A D G μ x ε)
+          let region (c : ℝ) : Set (ℝ × ℝ × ℝ) :=
+            {z | 0 ≤ z.1 ∧ z.1 + c*z.1^2 + z.2.1^2 + z.2.2^2 < 1}
+          let ref (c : ℝ) := (volume : Measure (ℝ × ℝ × ℝ)).restrict (region c)
+          let jac := (μ/ε)*Real.sqrt (C/ε)*Real.sqrt (G/ε)
+          Function.Bijective chart ∧ moving.map chart = ENNReal.ofReal jac⁻¹ • ref α ∧
+          0 < actual.real univ ∧ 0 < (ref 0).real univ ∧
           α = lambda⁻¹ ^ 2 ∧ (ε ≤ a*d^2 → 1 ≤ lambda) ∧
           ∀ E, MeasurableSet E →
-            let diff := |actual.real E / actual.real univ - fixed.real E / fixed.real univ|
-            diff ≤ η+error ∧ diff ≤ η+2*α/3 ∧ diff ≤ η+2*(ε/(a*d^2))/3 := by
+            let diff := |actual.real E / actual.real univ - (ref 0).real E / (ref 0).real univ|
+            |actual.real E / actual.real univ - (ref α).real E / (ref α).real univ| ≤ η ∧
+              diff ≤ η+error ∧ diff ≤ η+2*α/3 ∧ diff ≤ η+2*(ε/(a*d^2))/3 := by
   intro _ rho hRoot A D C a k G H Q
   obtain ⟨hρ,hBaseA,_,hD,hk,_⟩ := moving_stationary_branch hRoot (k := k) rfl
   have hA : 0 < A := by dsimp [A]; positivity
@@ -401,8 +448,8 @@ theorem moving_cap_active_joint_distribution :
   have hG : 0 < G := by
     obtain ⟨_,_,hg,_⟩ := moving_joint_profile_extension (w := k) (q := k) hρ hk.ne'
     simpa [G, movingCap] using hg
-  obtain ⟨W, _, _, hW, hWDiff, _, hMultiplier⟩ := moving_cap_contact_multiplier hRoot
-  refine ⟨W, hW, hWDiff, ?_⟩
+  obtain ⟨W, _, _, hW, hWDiff, hContact, hMultiplier⟩ := moving_cap_contact_multiplier hRoot
+  refine ⟨W, hW, hWDiff, hContact, ?_⟩
   intro η hη
   obtain ⟨β,hβ,hLaw⟩ := moving_cap_signed_joint_distribution hRoot η hη
   refine ⟨β,hβ,?_⟩
@@ -424,15 +471,15 @@ theorem moving_cap_active_joint_distribution :
   have hx : x.1 = x.2 :=
     (sub_eq_zero.mp (Or.resolve_left (mul_eq_zero.mp hComp) hμ.ne')).symm
   refine ⟨y,hy,hMin,hMu,hx,?_⟩
-  intro ε hε lambda α s error samples angles sampleMeasure actual fixed
+  intro ε hε lambda α s error samples angles sampleMeasure actual chart moving region ref jac
+  let fixed := ref 0
   let raw (u : (ℝ × ℝ) × ℝ) :=
     let b := angleDirection y.2 u.2
     (scaledDepth p.1 u.1,(y.2.1*b.2-y.2.2*b.1)/p.1)
   let physical := (sampleMeasure.restrict samples).map raw
-  let chart := activeChart A D (μ/ε) (Real.sqrt (C/ε)) (Real.sqrt (G/ε)) x
   have hRaw : Measurable raw := by unfold raw angleDirection scaledDepth; fun_prop
   have hPush : actual = physical.map chart := by
-    have hChart : Measurable chart := by unfold chart activeChart; fun_prop
+    have hChart : Measurable chart := by unfold chart; fun_prop
     rw [Measure.map_map hChart hRaw]
     dsimp only [actual]
     congr 1
@@ -456,15 +503,18 @@ theorem moving_cap_active_joint_distribution :
       _ ≤ a*ε/(a*d)^2 := div_le_div_of_nonneg_left (mul_nonneg ha.le hε.1.le)
         (sq_pos_of_pos (mul_pos ha hd)) hSquare
       _ = _ := by field_simp [ha.ne', hd.ne']
-  obtain ⟨hMeas,hModel⟩ := activeJointMeasure_chart hA hD hG hμ hε.1 x hx
+  obtain ⟨hMeas,hBij,hPushRef,hModel⟩ := activeJointMeasure_chart hA hD hG hμ hε.1 x hx
   have hChart : Measurable chart := hMeas
+  have hJac : moving.map chart = ENNReal.ofReal jac⁻¹ • ref α := by
+    have hj : jac⁻¹ = (μ/ε)⁻¹*((Real.sqrt (C/ε))⁻¹*(Real.sqrt (G/ε))⁻¹) := by
+      dsimp only [jac]
+      simp only [mul_inv_rev]
+      ring
+    rw [hj]
+    exact hPushRef
   obtain ⟨hPhysical,_,hLawEvent⟩ := hAt ε hε
   obtain ⟨_,hFixed,hRefEvent,_,hModelRate⟩ := active_joint_reference_distance.1 α hα
   change 0 < physical.real univ at hPhysical
-  have hFixedMeasure : fixed = activeJointMeasure 0 := by
-    simp [fixed, activeJointMeasure, activeJointRegion]
-  change 0 < (activeJointMeasure 0).real univ at hFixed
-  rw [← hFixedMeasure] at hFixed
   have hMass : actual.real univ = physical.real univ := by
     rw [hPush, Measure.real, Measure.map_apply hChart MeasurableSet.univ, preimage_univ]
     rfl
@@ -472,7 +522,7 @@ theorem moving_cap_active_joint_distribution :
   have hAlpha : α = lambda⁻¹ ^ 2 := by
     change a*ε/μ^2 = (μ/Real.sqrt (a*ε))⁻¹ ^ 2
     rw [inv_div, div_pow, Real.sq_sqrt (mul_nonneg ha.le hε.1.le)]
-  refine ⟨by rw [hMass]; exact hPhysical, hFixed, hAlpha, fun hSmall => ?_, ?_⟩
+  refine ⟨hBij,hJac,by rw [hMass]; exact hPhysical,hFixed,hAlpha,fun hSmall => ?_,?_⟩
   · have hSq : (Real.sqrt (a*ε))^2 ≤ (a*d)^2 := by
       rw [Real.sq_sqrt (mul_nonneg ha.le hε.1.le)]
       calc
@@ -487,8 +537,6 @@ theorem moving_cap_active_joint_distribution :
     rw [hPush, Measure.real, Measure.map_apply hChart hE]
     rfl
   have hComparison := hLawEvent (chart ⁻¹' E) (hChart hE)
-  let moving : Measure ((ℝ × ℝ) × ℝ) :=
-    volume.restrict (centeredSublevel A D G μ x ε)
   change |physical.real (chart ⁻¹' E) / physical.real univ -
     moving.real (chart ⁻¹' E) / moving.real univ| ≤ η at hComparison
   have hMove : moving.real (chart ⁻¹' E) / moving.real univ =
@@ -497,7 +545,6 @@ theorem moving_cap_active_joint_distribution :
   have hRef := hRefEvent E hE
   change |(activeJointMeasure α).real E / (activeJointMeasure α).real univ -
     (activeJointMeasure 0).real E / (activeJointMeasure 0).real univ| ≤ error at hRef
-  rw [← hFixedMeasure] at hRef
   have hStrong : diff ≤ η+error := by
     change |actual.real E / actual.real univ - fixed.real E / fixed.real univ| ≤ _
     rw [hEvent, hMass]
@@ -508,7 +555,7 @@ theorem moving_cap_active_joint_distribution :
   have hCost : 2*α/3 ≤ 2*(ε/(a*d^2))/3 :=
     div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_left hRatio (by norm_num)) (by norm_num)
-  exact ⟨hStrong,hWeak,hWeak.trans (add_le_add le_rfl hCost)⟩
+  exact ⟨by rw [hEvent,hMass]; exact hComparison,hStrong,hWeak,hWeak.trans (add_le_add le_rfl hCost)⟩
 
 end
 
