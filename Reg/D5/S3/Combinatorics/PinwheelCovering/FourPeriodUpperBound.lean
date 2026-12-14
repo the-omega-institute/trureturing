@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.PinwheelCovering.FourPeriodUpperBound
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.D5.S3.Combinatorics.PinwheelCovering.TeamDensity
 
-/-! Audit the schedulability of finite period families at density 139/120. -/
+/-! Audit the density measurement used by the four-period covering bound. -/
 
 set_option autoImplicit false
 
@@ -17,48 +17,53 @@ namespace threshold
 
 universe u
 
-abbrev signature : Signature.{u + 1, u, 0, 0, 0} :=
-  ScheduleReadout.signature (fun α : Type u => α → ℕ)
+abbrev signature : Signature.{u + 1, u, 0, 0, 0} where
+  Params := Σ α : Type u, Fintype α
+  State p := p.1 → ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℚ
+  Anchor := Empty
+  finiteAnchor := inferInstance
 
-noncomputable def actual : Realization signature.{u} :=
-  ScheduleReadout.actual (fun α : Type u => α → ℕ) (fun _ periods => periods)
+def actual : Realization signature.{u} :=
+  realize signature (fun _ p periods => @density p.1 p.2 periods) (fun e => nomatch e)
 
-def rejected : Realization signature.{u} := ScheduleReadout.rejected _
+def rejected : Realization signature.{u} :=
+  realize signature (fun _ _ _ => 2) (fun e => nomatch e)
 
 def arena : Arena.{u + 1, u, 0, 0, 0} where
   signature := signature
   Law R := ∀ {α : Type u} [inst : Fintype α] (p : α → ℕ),
-    (∀ i, 0 < p i) → (Finset.univ.image p).card ≤ 4 → (139 / 120 : ℚ) ≤ density p →
-    R.readout () α p = true
+    (∀ i, 0 < p i) → (Finset.univ.image p).card ≤ 4 →
+    (139 / 120 : ℚ) ≤ R.readout () ⟨α, inst⟩ p → Schedulable p
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
-  have hcard : (Finset.univ.image (fun _ : ULift.{u} (Fin 2) => 1)).card ≤ 4 := by
-    have hsubset : Finset.univ.image (fun _ : ULift.{u} (Fin 2) => 1) ⊆ ({1} : Finset ℕ) := by
-      rw [Finset.image_subset_iff]
-      simp
-    exact (Finset.card_le_card hsubset).trans (by simp)
-  have hden : (139 / 120 : ℚ) ≤ density (fun _ : ULift.{u} (Fin 2) => 1) := by
-    norm_num [density]
-  have hfalse := h (fun _ : ULift.{u} (Fin 2) => 1) (fun _ => by decide) hcard hden
-  exact Bool.noConfusion hfalse
+  let p : ULift.{u} (Fin 1) → ℕ := fun _ => 2
+  have hcard : (Finset.univ.image p).card ≤ 4 := Finset.card_image_le.trans (by simp)
+  have hbad : Schedulable p := h p (fun _ => by decide) hcard (by norm_num [rejected, realize])
+  exact ScheduleReadout.constant_large
+    (by simp : Fintype.card (ULift.{u} (Fin 1)) < 2) hbad
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro i
-  let p := fun _ : ULift.{u} (Fin 1) => 1
-  let q := fun _ : ULift.{u} (Fin 1) => 2
-  refine ⟨ULift.{u} (Fin 1), p, q, ?_⟩
-  exact ScheduleReadout.distinguish (ScheduleReadout.constant_one (⟨0⟩ : ULift.{u} (Fin 1))) (ScheduleReadout.constant_large
-    (by simp : Fintype.card (ULift.{u} (Fin 1)) < 2))
+  refine ⟨⟨ULift.{u} (Fin 1), inferInstance⟩, (fun _ => 1), (fun _ => 2), ?_⟩
+  norm_num [actual, realize, density]
 
-noncomputable def family : Registration arena.{u} (type_of% @four_period_threshold.{u}) where
+def family : Registration arena.{u} (type_of% @four_period_threshold.{u}) where
   actual := actual
-  bridge := by
-    simp [arena, actual, ScheduleReadout.actual, realize, ScheduleReadout.readout]
-  variation := ⟨by
-    intro α inst p hp hc hd
-    exact ScheduleReadout.readout_true (four_period_threshold p hp hc hd), rejected, rejected_law⟩
-  sensitivity := ScheduleReadout.sensitivity arena.Law _ _ rejected_law
+  bridge := Iff.rfl
+  variation := ⟨fun p hp hc hd => four_period_threshold p hp hc hd, rejected, rejected_law⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨rejected, ?_, rfl, rejected_law⟩
+      intro j h
+      exact (h (Subsingleton.elim (α := Unit) j i)).elim
+    · intro e
+      exact nomatch e
   dependence := dependence
 
 noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -85,11 +90,11 @@ noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "body", "domain", "arg"]
+      stateBinder := 2
       functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
