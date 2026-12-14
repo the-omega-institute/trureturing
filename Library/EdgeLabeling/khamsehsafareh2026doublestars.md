@@ -74,6 +74,8 @@ question.
 [Problem 9.2 dossier](../../Problems/khamseh-safareh-2026-problem-9-2-linear-excess.md)
 
 `RamseyLimit.ramsey_ratio_tendsto` proves that the balanced Ramsey ratio
-converges to $\sup_{m\geq 2}(R(m-1)-1)/m$. The numerical value remains open
-in this formalization.
+converges to $\sup_{m\in\mathbb N,\,m\geq 2}(R(m-1)-1)/m$, with natural
+subtraction before coercion and division in the reals. The exact numerical
+value and the Lean formalization of the sharper interval $[16/7,5/2]$
+remain open.
 [Problem 9.2 limit dossier](../../Problems/khamseh-safareh-2026-problem-9-2-limit-existence.md)

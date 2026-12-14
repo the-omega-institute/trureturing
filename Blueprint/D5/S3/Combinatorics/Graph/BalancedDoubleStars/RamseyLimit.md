@@ -6,7 +6,7 @@ The normalized three-color Ramsey numbers of balanced double stars omitting a co
 
 **Definition 1.1 (Available leaves).**
 
-$$\operatorname{availableLeaves}\left(G, x, y\right) = \operatorname{erase}\left(\operatorname{neighborFinset}\left(G, x\right), y\right)$$
+$$\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall G \in \operatorname{SimpleGraph}\left(V\right),\; [\operatorname{DecidableRel}\left(\operatorname{Adj}\left(G\right)\right)], \forall x \in V,\; \forall y \in V,\; (\operatorname{availableLeaves}\left(G, x, y\right) : \operatorname{Finset}\left(V\right)) = \operatorname{erase}\left(\operatorname{neighborFinset}\left(G, x\right), y\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit.availableLeaves` (`✓ std3`).
 
@@ -16,9 +16,9 @@ $$\operatorname{availableLeaves}\left(G, x, y\right) = \operatorname{erase}\left
 
 *Commentary.*
 
-In the graph of edges omitting a fixed color, take the neighbor set of the first center and erase the opposite center. Looplessness already excludes the first center.
+In a finite simple graph, take the neighbor set of the first center and erase the opposite center. Looplessness already excludes the first center. Fintype enumerates the vertices, decidable adjacency selects the neighbors, and decidable vertex equality lets us erase the opposite center.
 
-**Theorem 1.2 (The arbitrary-host leaf criterion).**
+**Theorem 1.2 (The leaf criterion for any host order).**
 
 $$\forall a \in \mathbb{N},\; \forall n \in \mathbb{N},\; \forall chi \in \operatorname{TopEdgeLabeling}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(3\right)\right),\; \operatorname{HasCopy}\left(a, chi\right) \Leftrightarrow \left(\exists c \in \operatorname{Fin}\left(3\right),\; \exists x \in \operatorname{Fin}\left(n\right),\; \exists y \in \operatorname{Fin}\left(n\right),\; \operatorname{Adj}\left(\operatorname{complement}\left(\operatorname{labelGraph}\left(chi, c\right)\right), x, y\right) \land \left(a \le \operatorname{card}\left(\operatorname{availableLeaves}\left(\operatorname{complement}\left(\operatorname{labelGraph}\left(chi, c\right)\right), x, y\right)\right) \land \left(a \le \operatorname{card}\left(\operatorname{availableLeaves}\left(\operatorname{complement}\left(\operatorname{labelGraph}\left(chi, c\right)\right), y, x\right)\right) \land 2 \cdot a \le \operatorname{card}\left(\operatorname{availableLeaves}\left(\operatorname{complement}\left(\operatorname{labelGraph}\left(chi, c\right)\right), x, y\right) \cup \operatorname{availableLeaves}\left(\operatorname{complement}\left(\operatorname{labelGraph}\left(chi, c\right)\right), y, x\right)\right)\right)\right)\right)$$
 
@@ -30,7 +30,7 @@ $$\forall a \in \mathbb{N},\; \forall n \in \mathbb{N},\; \forall chi \in \opera
 
 *Commentary.*
 
-For an eligible center edge the two available leaf sets must each have at least a vertices, and their union must have at least 2a. To choose the first a leaves, use as many vertices outside the second set as possible. The union bound then leaves at least a choices for the second set. Inject the centers and the two disjoint leaf sets into the host to obtain an ordinary copy.
+For an eligible center edge the two available leaf sets must each have at least a vertices, and their union must have at least 2a. To choose the first a leaves, use as many vertices outside the second set as possible. The union bound then leaves at least a choices for the second set. Inject the centers and the two disjoint leaf sets into the host to obtain an ordinary copy. In a three-colored complete host with a positive balanced leaf count a and n at least 2a+2, these are the conditions of Khamseh–Safareh, Lemma 2.2, expressed using available leaves. Here the host order and leaf count are arbitrary natural numbers.
 
 **Definition 1.3 (The Ramsey threshold).**
 
@@ -58,7 +58,7 @@ $$\forall a \in \mathbb{N},\; R\left(a\right) \le 3 \cdot a + 2$$
 
 *Commentary.*
 
-At order 3a+2 each host edge belongs to two of the three omitted-color graphs. One therefore has more than a times the host order in edges. Delete vertices of current degree at most a, retaining this strict inequality with the current order. The remaining graph has minimum degree at least a+1 and some vertex of degree at least 2a+1. That vertex and any neighbor pass the leaf criterion.
+At order 3a+2 each host edge belongs to two of the three omitted-color graphs. One therefore has more than a times the host order in edges. Delete vertices of current degree at most a, retaining this strict inequality with the current order. The remaining graph has minimum degree at least a+1 and some vertex of degree at least 2a+1. That vertex and any neighbor pass the leaf criterion. Khamseh–Safareh, Corollary 3.2, gives this bound for at least three colors and positive a. The three-color pruning proof also covers a = 0.
 
 **Theorem 1.5 (The forcing orders).**
 
@@ -118,13 +118,9 @@ Take a coloring avoiding the tree at order R(a)-1. In an omitted-color graph, al
 
 **Theorem 1.9 (Convergence to the shifted supremum).**
 
-$$\operatorname{Tendsto}\left((\lambda a: \mathbb{N} \mapsto \frac{R\left(a\right)}{a}), atTop, \operatorname{nhds}\left(\operatorname{sup}\left(\left\{\frac{R\left(m - 1\right) - 1}{m} \mid m \in \operatorname{Ici}\left(2\right)\right\}\right)\right)\right)$$
+$$\operatorname{Tendsto}\left((\lambda a: \mathbb{N} \mapsto \frac{(R\left(a\right) : \mathbb{R})}{(a : \mathbb{R})}), atTop, \operatorname{nhds}\left(\operatorname{sup}\left(\{\frac{((R\left((m - 1 : \mathbb{N})\right) - 1 : \mathbb{N}) : \mathbb{R})}{(m : \mathbb{R})} \mid m \in \mathbb{N}, 2 \le m\}\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit.ramsey_ratio_tendsto` (`✓ std3`). ∎
-
-*Resolves.* `Problems/khamseh-safareh-2026-problem-9-2-limit-existence` (proved) by `D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit.ramsey_ratio_tendsto`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"khamseh-safareh-2026-problem-9-2-limit-existence","declaration_gid":"D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit.ramsey_ratio_tendsto","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -132,7 +128,7 @@ $$\operatorname{Tendsto}\left((\lambda a: \mathbb{N} \mapsto \frac{R\left(a\righ
 
 *Commentary.*
 
-Set A(m) = R(m-1)-1 for m at least two. The clone inequality gives A(qm) at least q A(m), and monotonicity allows q to be the quotient of n by m. For fixed m the remainder contributes a vanishing relative error to the lower bound on A(n)/n. The supremum bounds every term above, while any strict lower test value lies below some A(m)/m and hence eventually below A(n)/n. The shift and the two unit corrections preserve the limit for R(a)/a.
+For natural m at least two, set A(m) = R(m-1)-1 using natural subtraction. The ratios are real, with subtraction performed before coercion. The clone inequality gives A(qm) at least q A(m), and monotonicity allows q to be the quotient of n by m. For fixed m the remainder contributes a vanishing relative error to the lower bound on A(n)/n. The supremum bounds every term above, while any strict lower test value lies below some A(m)/m and hence eventually below A(n)/n. The shift and the two unit corrections preserve the limit for R(a)/a.
 
 ## References
 

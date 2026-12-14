@@ -15,15 +15,20 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
         H("The balanced double-star Ramsey limit"),
         Blocks(
             Node("availableLeaves", "Available leaves",
-                "In the graph of edges omitting a fixed color, take the neighbor set of the first "
-                + "center and erase the opposite center. Looplessness already excludes the first center.",
+                "In a finite simple graph, take the neighbor set of the first center and erase the "
+                + "opposite center. Looplessness already excludes the first center. "
+                + "Fintype enumerates the vertices, decidable adjacency selects the neighbors, "
+                + "and decidable vertex equality lets us erase the opposite center.",
                 DescribeRole.Definition),
-            Node("hasCopy_iff_leaf_counts", "The arbitrary-host leaf criterion",
+            Node("hasCopy_iff_leaf_counts", "The leaf criterion for any host order",
                 "For an eligible center edge the two available leaf sets must each have at least a "
                 + "vertices, and their union must have at least 2a. To choose the first a leaves, use "
                 + "as many vertices outside the second set as possible. The union bound then leaves "
                 + "at least a choices for the second set. Inject the centers and the two disjoint "
-                + "leaf sets into the host to obtain an ordinary copy."),
+                + "leaf sets into the host to obtain an ordinary copy. In a three-colored complete host "
+                + "with a positive balanced leaf count a and n at least 2a+2, these are the conditions "
+                + "of Khamseh–Safareh, Lemma 2.2, expressed using available leaves. Here the host order "
+                + "and leaf count are arbitrary natural numbers."),
             Node("ramsey", "The Ramsey threshold",
                 "R(a) is the least complete host order at which every three-coloring contains an "
                 + "ordinary D(a,a) with a common omitted color on the center and pendant edges.",
@@ -33,7 +38,9 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
                 + "One therefore has more than a times the host order in edges. Delete vertices of "
                 + "current degree at most a, retaining this strict inequality with the current "
                 + "order. The remaining graph has minimum degree at least a+1 and some vertex of "
-                + "degree at least 2a+1. That vertex and any neighbor pass the leaf criterion."),
+                + "degree at least 2a+1. That vertex and any neighbor pass the leaf criterion. "
+                + "Khamseh–Safareh, Corollary 3.2, gives this bound for at least three colors and "
+                + "positive a. The three-color pruning proof also covers a = 0."),
             Node("ramsey_le_iff_forces", "The forcing orders",
                 "Restriction to the first R(a) vertices transports a copy back to every larger "
                 + "complete host. Leastness gives the converse."),
@@ -55,25 +62,23 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
                 + "classes, a failed base leaf count remains too small after multiplying by q "
                 + "and adding the available vertices in the two center classes."),
             Node("ramsey_ratio_tendsto", "Convergence to the shifted supremum",
-                "Set A(m) = R(m-1)-1 for m at least two. The clone inequality gives "
-                + "A(qm) at least q A(m), and monotonicity allows q to be the quotient of n by m. "
+                "For natural m at least two, set A(m) = R(m-1)-1 using natural subtraction. "
+                + "The ratios are real, with subtraction performed before coercion. "
+                + "The clone inequality gives A(qm) at least q A(m), and monotonicity allows q to be the quotient of n by m. "
                 + "For fixed m the remainder contributes a vanishing relative error to the lower "
                 + "bound on A(n)/n. The supremum bounds every term above, while any strict lower "
                 + "test value lies below some A(m)/m and hence eventually below A(n)/n. The shift "
-                + "and the two unit corrections preserve the limit for R(a)/a.",
-                resolution: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("khamseh-safareh-2026-problem-9-2-limit-existence"),
-                    ResolutionKind.Proved))),
+                + "and the two unit corrections preserve the limit for R(a)/a.")),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
                 "D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound"))
         ]));
 
     private static DocumentBlock Node(string declaration, string title, string prose,
-        DescribeRole role = DescribeRole.Theorem, OpenProblemResolutionClaim? resolution = null) =>
+        DescribeRole role = DescribeRole.Theorem) =>
         Describe.Lean(DescribeId.Create("balanced-double-star-" + declaration.Replace('_', '-').ToLowerInvariant()), DeclarationHandle.Create(Module + "." + declaration),
             H(title), StatementSource.FromAuthor(Disp(Statement(declaration))), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role, resolution);
+            Blocks(Paragraph(Text(prose))), role);
 
     private static Formula Statement(string declaration)
     {
@@ -86,6 +91,13 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
         var y = F.Id("y");
         var chi = F.Id("chi");
         var g = F.Id("G");
+        var v = F.Id("V");
+        var availableLeavesEquation = Equal(
+            Ascribed(Named("availableLeaves", g, x, y), Named("Finset", v)),
+            Named("erase", Named("neighborFinset", g, x), y));
+        var leavesForGraph = All("G", Named("SimpleGraph", v),
+            Instance(Named("DecidableRel", Named("Adj", g)),
+                All("x", v, All("y", v, availableLeavesEquation))));
         var left = Named("availableLeaves", OmissionGraph(chi, c), x, y);
         var right = Named("availableLeaves", OmissionGraph(chi, c), y, x);
         var requiredLeaves = And(AtMost(a, Named("card", left)), And(
@@ -93,13 +105,15 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
             AtMost(Times(Num(2), a), Named("card", Seq(left, Sp, Cup, Sp, right)))));
         var eligiblePair = Some("c", Named("Fin", Num(3)), Some("x", Named("Fin", n),
             Some("y", Named("Fin", n), And(Named("Adj", OmissionGraph(chi, c), x, y), requiredLeaves))));
-        var limit = Named("sup", new Formula.SetBuilder(
-            new Formula.Fraction(Sub(R(Sub(m, Num(1))), Num(1)), m), m, Named("Ici", Num(2))));
+        var shiftedNumerator = Ascribed(Sub(R(Ascribed(Sub(m, Num(1)), Naturals)), Num(1)), Naturals);
+        var shiftedRatio = RealRatio(shiftedNumerator, m);
+        var limit = Named("sup", Seq(OpenBrace, shiftedRatio, Sp, Mid, Sp,
+            m, Sp, InMacro, Sp, Naturals, Comma, Sp, AtMost(Num(2), m), CloseBrace));
 
         return declaration switch
         {
-            "availableLeaves" => Equal(Named("availableLeaves", g, x, y),
-                Named("erase", Named("neighborFinset", g, x), y)),
+            "availableLeaves" => All("V", F.Id("Type"), Instance(Named("Fintype", v),
+                Instance(Named("DecidableEq", v), leavesForGraph))),
             "hasCopy_iff_leaf_counts" => All("a", Naturals, All("n", Naturals,
                 All("chi", Colorings(n), IffFormula(Named("HasCopy", a, chi), eligiblePair)))),
             "ramsey" => All("a", Naturals,
@@ -117,12 +131,17 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
                         R(Sub(Times(q, Add(a, Num(1))), Num(1))))))),
             "ramsey_ratio_tendsto" => Named("Tendsto",
                 Seq(Open, LambdaLower, Sp, a, Colon, Sp, Naturals, Sp, Mapsto, Sp,
-                    new Formula.Fraction(R(a), a), Close), F.Id("atTop"), Named("nhds", limit)),
+                    RealRatio(R(a), a), Close), F.Id("atTop"), Named("nhds", limit)),
             _ => throw new System.ArgumentOutOfRangeException(nameof(declaration))
         };
     }
 
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
+    private static Formula Reals => Seq(Mathbb, Grp(F.Id("R")));
+    private static Formula Ascribed(Formula value, Formula type) =>
+        Seq(Open, value, Sp, Colon, Sp, type, Close);
+    private static Formula RealRatio(Formula numerator, Formula denominator) =>
+        new Formula.Fraction(Ascribed(numerator, Reals), Ascribed(denominator, Reals));
     private static Formula R(Formula a) => new Formula.Apply(F.Id("R"), [a]);
     private static Formula Named(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
@@ -134,6 +153,8 @@ internal sealed class RamseyLimitDocument : IScribeDocumentDefinition
         All("chi", Colorings(n), Named("HasCopy", a, F.Id("chi")));
     private static Formula All(string x, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(x), type, body);
+    private static Formula Instance(Formula type, Formula body) =>
+        Seq(OpenBracket, type, CloseBracket, Comma, Sp, body);
     private static Formula Some(string x, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(x), type, body);
     private static Formula AtMost(Formula a, Formula b) =>
