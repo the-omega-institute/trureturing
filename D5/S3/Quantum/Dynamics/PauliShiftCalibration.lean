@@ -51,14 +51,14 @@ theorem deriv_harmonic_zero (c a b : ℝ) : deriv (harmonic c a b) 0 = b := by
   exact h'.deriv
 
 /-- A common offset rotates the coefficients of the same first-harmonic model. -/
-theorem observed_eq_harmonic (c a b δ : ℝ) :
+private theorem observed_eq_harmonic (c a b δ : ℝ) :
     observed c a b δ = harmonic c (shiftedCos a b δ) (shiftedSin a b δ) := by
   funext x
   simp only [observed, harmonic, shiftedCos, shiftedSin, cos_add, sin_add]
   ring
 
 /-- The observed coefficients have the same squared radius as the original coefficients. -/
-theorem shifted_radius (a b δ : ℝ) :
+private theorem shifted_radius (a b δ : ℝ) :
     shiftedCos a b δ ^ 2 + shiftedSin a b δ ^ 2 = a ^ 2 + b ^ 2 := by
   unfold shiftedCos shiftedSin
   calc
@@ -163,10 +163,10 @@ private theorem cos_min_pi_le {ε δ : ℝ} (hδ : |δ| ≤ ε) : cos (min ε π
 noncomputable def multiplierError (R ε k : ℝ) : ℝ :=
   if k ≤ 0 then R * (1 - k) else R * √(1 + k ^ 2 - 2 * k * cos (min ε π))
 
-theorem multiplierError_of_nonpos (R ε : ℝ) {k : ℝ} (hk : k ≤ 0) :
+private theorem multiplierError_of_nonpos (R ε : ℝ) {k : ℝ} (hk : k ≤ 0) :
     multiplierError R ε k = R * (1 - k) := ite_eq_left hk
 
-theorem multiplierError_of_nonneg (R ε : ℝ) {k : ℝ} (hk : 0 ≤ k) :
+private theorem multiplierError_of_nonneg (R ε : ℝ) {k : ℝ} (hk : 0 ≤ k) :
     multiplierError R ε k = R * √(1 + k ^ 2 - 2 * k * cos (min ε π)) := by
   rcases eq_or_lt_of_le hk with rfl | hk'
   · simp [multiplierError]
@@ -233,7 +233,7 @@ theorem indistinguishable_slopes {R ε : ℝ} (hε : 0 ≤ ε) :
   · simpa [minimaxError, d] using witness (-d) (by rwa [abs_neg])
 
 /-- A uniform bound for any estimator of the entire observed curve is at least the minimax error. -/
-theorem minimaxError_le {R ε B : ℝ} (hε : 0 ≤ ε) (F : (ℝ → ℝ) → ℝ)
+private theorem minimaxError_le {R ε B : ℝ} (hε : 0 ≤ ε) (F : (ℝ → ℝ) → ℝ)
     (hB : B ∈ upperBounds (absoluteErrors R ε F)) : minimaxError R ε ≤ B := by
   have h (b : ℝ) (hb : b ∈ ({minimaxError R ε, -minimaxError R ε} : Set ℝ)) :
       |F (harmonic 0 R 0) - b| ≤ B := by
@@ -287,11 +287,6 @@ theorem multiplierError_eq_minimaxError_iff {R ε : ℝ} (hR : 0 < R) (hε : 0 �
   rw [sq_sqrt (by positivity)] at hsq
   nlinarith only [hsq, sq_nonneg (cos d - k)]
 
-/-- At zero radius every multiplier gives zero error. -/
-theorem multiplierError_zero_radius (ε k : ℝ) : multiplierError 0 ε k = 0 := by
-  unfold multiplierError
-  split <;> simp
-
 /-- The true slopes consistent with the observed quarter-turn readout `Y`. -/
 def compatibleSlopes (R ε Y : ℝ) : Set ℝ :=
   {b | ∃ c a δ : ℝ, a ^ 2 + b ^ 2 ≤ R ^ 2 ∧ |δ| ≤ ε ∧
@@ -326,7 +321,7 @@ private theorem cosCoeff_mem_Icc {R Y : ℝ} (hY : |Y| ≤ R) (A : ℝ) :
   exact le_sub_iff_add_le.symm
 
 /-- For a feasible readout the upper endpoint is a compatible slope and bounds all others. -/
-theorem isGreatest_compatibleSlopes {R ε Y : ℝ} (hε : 0 ≤ ε) (hY : |Y| ≤ R) :
+private theorem isGreatest_compatibleSlopes {R ε Y : ℝ} (hε : 0 ≤ ε) (hY : |Y| ≤ R) :
     IsGreatest (compatibleSlopes R ε Y) (slopeUpper R ε Y) := by
   have hR : 0 ≤ R := (abs_nonneg _).trans hY
   have hbound : R ∈ upperBounds (compatibleSlopes R ε Y) := by
@@ -411,7 +406,7 @@ private theorem neg_mem_compatibleSlopes {R ε Y b : ℝ} (hb : b ∈ compatible
   exact ⟨-A, δ, by simpa using hAY, hδ, by rw [he]; ring⟩
 
 /-- The lower endpoint is the negative of the upper endpoint for the negated readout. -/
-theorem isLeast_compatibleSlopes {R ε Y : ℝ} (hε : 0 ≤ ε) (hY : |Y| ≤ R) :
+private theorem isLeast_compatibleSlopes {R ε Y : ℝ} (hε : 0 ≤ ε) (hY : |Y| ≤ R) :
     IsLeast (compatibleSlopes R ε Y) (-slopeUpper R ε (-Y)) := by
   have hu := isGreatest_compatibleSlopes hε (show |-Y| ≤ R by rwa [abs_neg])
   refine ⟨?_, ?_⟩
@@ -443,5 +438,16 @@ theorem compatibleSlopes_eq_Icc {R ε Y : ℝ} (hε : 0 ≤ ε) (hY : |Y| ≤ R)
   have hl := isLeast_compatibleSlopes hε hY
   have hu := isGreatest_compatibleSlopes hε hY
   exact Subset.antisymm (fun _ hb => ⟨hl.2 hb, hu.2 hb⟩) (hConnected.out hl.1 hu.1)
+
+/-- The set of compatible slopes is nonempty exactly for a feasible readout. -/
+theorem compatibleSlopes_nonempty_iff {R ε Y : ℝ} (hR : 0 ≤ R) (hε : 0 ≤ ε) :
+    (compatibleSlopes R ε Y).Nonempty ↔ |Y| ≤ R := by
+  constructor
+  · rintro ⟨b, hb⟩
+    obtain ⟨A, δ, hAY, hδ, h⟩ := mem_compatibleSlopes_iff.mp hb
+    have hs : Y ^ 2 ≤ R ^ 2 := by linarith only [hAY, sq_nonneg A]
+    simpa only [abs_of_nonneg hR] using sq_le_sq.mp hs
+  · intro hY
+    exact ⟨slopeUpper R ε Y, (isGreatest_compatibleSlopes hε hY).1⟩
 
 end D5.S3.Quantum.Dynamics.PauliShiftCalibration
