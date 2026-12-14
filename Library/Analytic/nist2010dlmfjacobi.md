@@ -15,8 +15,8 @@ triage: anchor
 ## Verified locators
 
 Set the DLMF degree to ℓ, the parameters to α = a and β = 0, and
-q = (1 − x)/2. The second series in [equation 18.5.7](https://dlmf.nist.gov/18.5#E7)
-has coefficient (−1)^i choose(ℓ,i) choose(ℓ+a+i,ℓ) for 0 ≤ i ≤ ℓ.
+q = (1 − x)/2. Expanding the terminating hypergeometric representation in
+[equation 18.5.7](https://dlmf.nist.gov/18.5#E7) gives coefficient (−1)^i choose(ℓ,i) choose(ℓ+a+i,ℓ) for 0 ≤ i ≤ ℓ.
 The finite series gives zero coefficients above ℓ.
 [Table 18.5.1](https://dlmf.nist.gov/18.5#T1) gives Rodrigues. Under the
 substitution, the signs and powers of two cancel, leaving the ℓ-th
