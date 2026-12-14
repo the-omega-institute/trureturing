@@ -524,6 +524,9 @@ else
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- $(env_in_directory) "$(CURDIR)" trureturing-frozen-refresh
 endif
 
+# A missing profile would let mise select the checkout's other Chrono release.
+require_worktree_pin = test -f "$(1)" && test -s "$(1)" || { echo "missing or empty worktree pin: $(1)" >&2; exit 2; }
+
 ifneq ($(WORKTREE_ALLOCATOR),legacy)
 worktree: export ALLOCATE_KIND := $(value KIND)
 worktree: export ALLOCATE_NAME := $(value NAME)
@@ -532,7 +535,7 @@ worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- $(env_in_directory) "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
+	@$(call require_worktree_pin,Meta/worktree-allocator/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- $(env_in_directory) "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
 worktree: export ALLOCATE_KIND := $(value KIND)
@@ -558,11 +561,11 @@ worktree:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-allocator/admission/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree allocation-admission \
+	$(call require_worktree_pin,$$profile/mise.toml); mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree allocation-admission \
 	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
 	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
 	  --low-disk-remedy 'run make clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- $(env_in_directory) "$(CURDIR)" chrono-worktree allocate-contributor \
+	@$(call require_worktree_pin,Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- $(env_in_directory) "$(CURDIR)" chrono-worktree allocate-contributor \
 	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
 	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
 
@@ -590,57 +593,35 @@ deposit-proof-edges:
 
 .PHONY: worktree-maintenance-status
 worktree-maintenance-status:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
+	@$(call require_worktree_pin,Meta/worktree-status/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
 
 .PHONY: worktree-maintenance-run
-ifeq ($(WORKTREE_CLEANUP),legacy)
-worktree_explicit_platform := $(shell uname -s)-$(shell uname -m)
-worktree_explicit_profile := $(if $(filter Linux-aarch64,$(worktree_explicit_platform)),Meta/worktree-explicit-linux-arm64,Meta/worktree-explicit)
-ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
 worktree-maintenance-run:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
-else
-worktree-maintenance-run:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
-endif
-else
-worktree-maintenance-run:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
-endif
+	@$(call require_worktree_pin,Meta/worktree-run/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
 
 .PHONY: worktree-maintenance-install
-ifeq ($(WORKTREE_CLEANUP),legacy)
-ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
 worktree-maintenance-install:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
-else
-worktree-maintenance-install:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-source-pin Meta/worktree-explicit/source/mise.toml --legacy
-endif
-else
-worktree-maintenance-install:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
-endif
+	@$(call require_worktree_pin,Meta/worktree-install/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
 
 .PHONY: worktree-maintenance-notify
 ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(shell uname -s)-$(shell uname -m)),)
 worktree-maintenance-notify:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+	@$(call require_worktree_pin,Meta/worktree-notify/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
 else
 worktree-maintenance-notify:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+	@$(call require_worktree_pin,Meta/worktree-explicit/source/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
 endif
 
 .PHONY: worktree-maintenance-uninstall
 worktree-maintenance-uninstall:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-uninstall exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.trureturing.worktree-maintenance
+	@$(call require_worktree_pin,Meta/worktree-uninstall/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-uninstall exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.trureturing.worktree-maintenance
 
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
 worktree-historical: export HISTORICAL_DESTINATION := $(value DEST)
 worktree-historical:
 	@test -n "$$HISTORICAL_DESTINATION" || { echo 'Set DEST to an unused worktree path' >&2; exit 64; }
-	@mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
+	@$(call require_worktree_pin,.config/mise/conf.d/chrono-worktree.toml); mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
 
 ifeq ($(WORKTREE_PROTOCOL),legacy)
 worktree-pending:
@@ -648,7 +629,7 @@ worktree-pending:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-pending/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-pending/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree agent-pending --host-root . --stale-key worktreeStaleHead \
+	$(call require_worktree_pin,$$profile/mise.toml); mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree agent-pending --host-root . --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
 	  --tree-hint 'maintain: cd {path}; make worktree-checkpoint MESSAGE=FILE; release: make worktree-stale WORKTREE_PATH={path}; remove: make worktree-remove NAMES={name}' \
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.'
@@ -657,7 +638,7 @@ worktree-pending:
 	@case "$$(uname -s)/$$(uname -m)" in \
 	  Linux/aarch64) profile=Meta/worktree-pending/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	  *) profile=Meta/worktree-pending; tool=http:chrono-worktree ;; \
-	esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
+	esac; $(call require_worktree_pin,$$profile/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
 	  --hint 'Maintain a reported path with make worktree-checkpoint MESSAGE=FILE. Release with make worktree-stale WORKTREE_PATH=DIR or remove with make worktree-remove NAMES=DIR.'
 endif
@@ -668,9 +649,9 @@ worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HE
 worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value WRITERS_JOINED),0)
 worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
 
-worktree_protocol = mise exec http:chrono-worktree -- chrono-worktree
+worktree_protocol = $(call require_worktree_pin,.config/mise/conf.d/chrono-worktree.toml); mise exec http:chrono-worktree -- chrono-worktree
 ifneq ($(WORKTREE_PROTOCOL),legacy)
-worktree_protocol = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
+worktree_protocol = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; $(call require_worktree_pin,.config/mise/conf.d/chrono-worktree.toml); mise exec http:chrono-worktree -- chrono-worktree
 worktree-checkpoint:
 	@$(worktree_protocol) checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:
@@ -685,7 +666,7 @@ worktree-checkpoint:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-checkpoint/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-checkpoint/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE" --summary
+	$(call require_worktree_pin,$$profile/mise.toml); mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE" --summary
 publish_pending = $(MAKE) --no-print-directory worktree-pending
 worktree-publish:
 	@trap '$(publish_pending) >/dev/null || :' EXIT; \
@@ -693,7 +674,7 @@ worktree-publish:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-publish/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-publish/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT" --summary
+	$(call require_worktree_pin,$$profile/mise.toml); mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT" --summary
 finalize_pending = $(MAKE) --no-print-directory worktree-pending
 worktree-finalize:
 	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; \
@@ -702,12 +683,12 @@ worktree-finalize:
 	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-finalize/legacy; tool=http:chrono-worktree ;; \
 	  *) profile=Meta/worktree-finalize/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
 	esac; \
-	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED" --summary
+	$(call require_worktree_pin,$$profile/mise.toml); mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED" --summary
 endif
 
 ifeq ($(WORKTREE_PROTOCOL),legacy)
 ifeq ($(filter Darwin/arm64 Linux/x86_64,$(shell uname -s)/$(shell uname -m)),)
-worktree-return worktree-stale: worktree_protocol = mise -C Meta/worktree-stale/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree
+worktree-return worktree-stale: worktree_protocol = $(call require_worktree_pin,Meta/worktree-stale/source/mise.toml); mise -C Meta/worktree-stale/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree
 endif
 endif
 worktree-return worktree-stale:
@@ -721,24 +702,11 @@ export WORKTREE_CLEAN_BASE WORKTREE_REMOVE_NAMES
 worktree-clean: override WORKTREE_CLEAN_BASE := $(value BASE)
 worktree-remove: override WORKTREE_REMOVE_NAMES := $(value NAMES)
 
-ifeq ($(WORKTREE_CLEANUP),legacy)
-worktree_remove = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
-      trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
-      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove/legacy; tool=http:chrono-worktree ;; \
-      *) profile=Meta/worktree-remove/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree remove-named --legacy --host-root . --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),)) --summary
-worktree_sweep = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
-      trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
-      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-sweep/legacy; tool=http:chrono-worktree ;; \
-      *) profile=Meta/worktree-sweep/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree sweep-expired --legacy --host-root . --base refs/remotes/origin/dev --report-base "$$WORKTREE_CLEAN_BASE" --summary
-else
-worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
+worktree_sweep = $(call require_worktree_pin,.config/mise/conf.d/chrono-worktree.toml); mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
 worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
       Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove; tool=http:chrono-worktree ;; \
       *) profile=Meta/worktree-remove/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
-endif
+    esac; $(call require_worktree_pin,$$profile/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
 worktree-clean:
 	@$(worktree_sweep)
 worktree-remove:
@@ -836,10 +804,11 @@ clean_lanes_worktree = mise --quiet -C Meta/clean-lanes exec cargo:chrono-harnes
 
 .PHONY: clean-lanes
 clean-lanes: export CLEAN_LANES_BASE := $(value BASE)
-clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter 1,$(value FORCE)),1,0)
+clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter command line,$(origin FORCE)),$(value FORCE),0)
 clean-lanes:
-	@args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
-	if [[ "$$CLEAN_LANES_FORCE" == 1 ]]; then args=(clean-lanes --legacy "$${args[@]:1}" --force); fi; \
+	@test -s Meta/clean-lanes/mise.toml || { echo 'missing Meta/clean-lanes/mise.toml' >&2; exit 2; }; \
+	args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
+	case "$$CLEAN_LANES_FORCE" in 0) ;; 1) args+=(--force);; *) echo 'FORCE must be 0 or 1' >&2; exit 2;; esac; \
 	status=0; $(clean_lanes_worktree) "$${args[@]}" || status=$$?; \
 	$(clean_lanes_worktree) agent-pending --host-root . --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
