@@ -7,6 +7,7 @@
    digest: Bochner phase averaging contracts the full trace norm on integrable operator fields. -/
 
 import D5.S3.Quantum.Analysis.Hankel.CauchyCellPhaseAveraging
+import D5.S3.Quantum.Analysis.Hankel.CauchyCellScaleMixture
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 open Function MeasureTheory MeasureTheory.Measure Set
@@ -50,7 +51,7 @@ private theorem phaseFieldSample_integrable {S : PhaseCircle → S₁} (hS : Int
   exact hshift.norm
 
 /-- The phase average is integrable and its phase mean norm is bounded by the total mass. -/
-theorem phaseFieldAverage_integrable_norm_le {S : PhaseCircle → S₁}
+private theorem phaseFieldAverage_integrable_norm_le {S : PhaseCircle → S₁}
     (hS : Integrable S ν) (μ : Measure ℝ) [IsFiniteMeasure μ] :
     Integrable (fun θ => ∫ t, phaseFieldSample S (t, θ) ∂μ) ν ∧
       (∫ θ, ‖∫ t, phaseFieldSample S (t, θ) ∂μ‖ ∂ν) ≤
@@ -138,26 +139,42 @@ private theorem phaseAverageClass_norm_le (μ : Measure ℝ) [IsFiniteMeasure μ
     _ ≤ _ := (phaseFieldAverage_integrable_norm_le (L1.integrable_coeFn S) μ).2
 
 /-- Translate and modulate an arbitrary integrable trace-class field, then average in frequency. -/
-def phaseAverageL1 (μ : Measure ℝ) [IsFiniteMeasure μ] : PhaseL1 →L[ℝ] PhaseL1 :=
+private def phaseAverageFiniteL1 (μ : Measure ℝ) [IsFiniteMeasure μ] : PhaseL1 →L[ℝ] PhaseL1 :=
   (phaseAverageLinear μ).mkContinuous (μ.real univ) (phaseAverageClass_norm_le μ)
 
 /-- The operator uses the Bochner integral of any representative almost everywhere. -/
-theorem phaseAverageL1_apply_ae (μ : Measure ℝ) [IsFiniteMeasure μ]
+private theorem phaseAverageFiniteL1_apply_ae (μ : Measure ℝ) [IsFiniteMeasure μ]
     {S : PhaseCircle → S₁} (hS : Integrable S ν) :
-    phaseAverageL1 μ (hS.toL1 S) =ᵐ[ν] fun θ => ∫ t, phaseFieldSample S (t, θ) ∂μ := by
+    phaseAverageFiniteL1 μ (hS.toL1 S) =ᵐ[ν] fun θ => ∫ t, phaseFieldSample S (t, θ) ∂μ := by
   have ht := phaseFieldSample_congr hS.coeFn_toL1 μ
   filter_upwards [phaseAverageClass_ae μ (hS.toL1 S), ht] with θ h hθ
   change phaseAverageClass μ (hS.toL1 S) θ = _
   rw [h]
   exact integral_congr_ae hθ
 
-/-- A probability measure in frequency gives an operator of norm at most one. -/
-theorem phaseAverageL1_contraction (μ : Measure ℝ) [IsProbabilityMeasure μ] :
-    ‖phaseAverageL1 μ‖ ≤ 1 := by
+/-- Exponential Cauchy phase averaging on Bochner-integrable trace-class fields. -/
+def phaseAverageL1 {c : ℝ} (hc : 0 < c) : PhaseL1 →L[ℝ] PhaseL1 := by
+  letI := exponentialMeasure_probability hc
+  exact phaseAverageFiniteL1 (exponentialMeasure c)
+
+/-- Exponential phase averaging uses the displayed Bochner integral for every representative. -/
+theorem phaseAverageL1_apply_ae {c : ℝ} (hc : 0 < c)
+    {S : PhaseCircle → S₁} (hS : Integrable S ν) :
+    phaseAverageL1 hc (hS.toL1 S) =ᵐ[ν]
+      fun θ => ∫ t, density c t • phaseFieldSample S (t, θ) := by
+  letI := exponentialMeasure_probability hc
+  filter_upwards [phaseAverageFiniteL1_apply_ae (exponentialMeasure c) hS] with θ hθ
+  change phaseAverageFiniteL1 (exponentialMeasure c) (hS.toL1 S) θ = _
+  exact hθ.trans (integral_exponentialMeasure_eq hc _)
+
+/-- The exponential phase averaging operator has norm at most one. -/
+theorem phaseAverageL1_contraction {c : ℝ} (hc : 0 < c) :
+    ‖phaseAverageL1 hc‖ ≤ 1 := by
+  letI := exponentialMeasure_probability hc
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
   intro S
-  change ‖phaseAverageClass μ S‖ ≤ _
-  simpa using phaseAverageClass_norm_le μ S
+  change ‖phaseAverageClass (exponentialMeasure c) S‖ ≤ _
+  simpa using phaseAverageClass_norm_le (exponentialMeasure c) S
 
 end
 end D5.S3.Quantum.Analysis.Hankel.CauchyCell

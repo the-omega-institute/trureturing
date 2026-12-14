@@ -12,12 +12,12 @@ internal sealed class CauchyCellPhaseL1Document : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + ".phaseAverageL1_apply_ae"),
                 H("The Bochner formula on every representative"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/LinearAlgebra/loning2026cauchycellstrictdecrease")),
-                Blocks(Paragraph(Text("The proof extends loning’s exponential-law formula to every finite frequency measure. Circle translations preserve Haar measure. Bochner Fubini carries equality of input representatives to equality of the averaged classes."))),
+                Blocks(Paragraph(Text("Circle translations preserve Haar measure. Bochner Fubini carries equality of input representatives to equality of the averaged classes. The positive exponential law gives the density in the book’s integral."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("l1-phase-average-contraction"),
                 DeclarationHandle.Create(Owner + ".phaseAverageL1_contraction"),
-                H("Contraction for a probability frequency measure"), StatementSource.WithoutFormula(),
+                H("Contraction for an exponential frequency law"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/LinearAlgebra/loning2026cauchycellstrictdecrease")),
-                Blocks(Paragraph(Text("Loning proved contraction for the exponential-law averaging in the book. Here conjugation and the Haar measure argument give the bound for every probability frequency measure."))),
+                Blocks(Paragraph(Text("Loning’s exponential-law operator contracts the trace norm after integration over the phase. Unitary conjugation preserves the trace norm, circular translation preserves Haar measure, and the exponential density has total mass one."))),
                 DescribeRole.Theorem))));
 }

@@ -16,9 +16,9 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_
 
 *Commentary.*
 
-The proof extends loning’s exponential-law formula to every finite frequency measure. Circle translations preserve Haar measure. Bochner Fubini carries equality of input representatives to equality of the averaged classes.
+Circle translations preserve Haar measure. Bochner Fubini carries equality of input representatives to equality of the averaged classes. The positive exponential law gives the density in the book’s integral.
 
-**Theorem 1.2 (Contraction for a probability frequency measure).**
+**Theorem 1.2 (Contraction for an exponential frequency law).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_contraction`
 
@@ -30,10 +30,11 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_
 
 *Commentary.*
 
-Loning proved contraction for the exponential-law averaging in the book. Here conjugation and the Haar measure argument give the bound for every probability frequency measure.
+Loning’s exponential-law operator contracts the trace norm after integration over the phase. Unitary conjugation preserves the trace norm, circular translation preserves Haar measure, and the exponential density has total mass one.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_apply_ae`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseL1.phaseAverageL1_contraction`
 - Dependency: [D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging](CauchyCellPhaseAveraging.md)
+- Dependency: [D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture](CauchyCellScaleMixture.md)
