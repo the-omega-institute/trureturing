@@ -24,4 +24,10 @@ The phase labels are the application developed for the book. The half-open
 eighth arcs have Haar-null boundaries, and their first-coordinate and
 joint limits give the single-clock and paired frequencies.
 
+## Verified locator
+
+Theorem 7.2 and equation (7.1), thesis PDF page 46.
+
 [University of Vienna thesis, Theorem 7.2](https://utheses.univie.ac.at/thesis/54773#page=46)
+
+[University of Vienna catalogue](https://utheses.univie.ac.at/thesis/54773) · [DOI and publication metadata](https://doi.org/10.25365/thesis.61959)
