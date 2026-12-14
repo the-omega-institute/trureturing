@@ -193,12 +193,6 @@ def traceConjugate (U : K ≃ₗᵢ[ℂ] K) (A : TraceClass K) : TraceClass K :=
     rw [U.conjStarAlgEquiv_apply, ← mul_def, ← mul_def]
     exact isTraceClass_mul_mul A.2)
 
-@[simp] theorem traceConjugate_symm (U : K ≃ₗᵢ[ℂ] K) (A : TraceClass K) :
-    traceConjugate U.symm (traceConjugate U A) = A := by
-  apply Subtype.ext
-  change U.symm.conjStarAlgEquiv (U.conjStarAlgEquiv A.1) = A.1
-  exact U.conjStarAlgEquiv.symm_apply_apply _
-
 open D5.S3.Quantum.Analysis.TraceClass in
 theorem norm_traceConjugate (U : K ≃ₗᵢ[ℂ] K) (A : TraceClass K) :
     ‖traceConjugate U A‖ = ‖A‖ := by
