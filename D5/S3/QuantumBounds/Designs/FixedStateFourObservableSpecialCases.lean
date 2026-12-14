@@ -22,7 +22,7 @@ namespace D5.S3.QuantumBounds.Designs.FixedStateFourObservable
 
 open D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveSkewCanonical
 open SkewBlock (Four)
-open FixedStateWeightedCoordinates (LivePair Support diagonalState)
+open FixedStateWeightedCoordinates (LivePair Support diagonalState diagonal_support_rank)
 open FixedStateObservableGram (covariance alternating densityMatrix)
 open D5.S3.Quantum.Divergence.QuantumRelativeEntropyDefectComposition (DensityState)
 
@@ -60,17 +60,6 @@ theorem quotient_dimension_four_iff (ρ : DensityState d) :
     · omega
   · rintro ⟨hr, hn⟩
     norm_num [hr, hn]
-
-private theorem diagonal_support_rank (p : d → ℝ)
-    (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) :
-    (densityMatrix (diagonalState p hp ht)).rank = Fintype.card (Support p) := by
-  classical
-  change (Matrix.diagonal fun i => (p i : ℂ)).rank = _
-  rw [Matrix.rank_diagonal]
-  apply Fintype.card_congr
-  exact Equiv.subtypeEquivRight fun i => by
-    rw [Complex.ofReal_ne_zero]
-    exact ⟨fun h => lt_of_le_of_ne (hp i) h.symm, ne_of_gt⟩
 
 private theorem diagonal_rank_eq {ρ : DensityState d} {p : d → ℝ}
     {hp : ∀ i, 0 ≤ p i} {ht : ∑ i, p i = 1} {U : Matrix.unitaryGroup d ℂ}

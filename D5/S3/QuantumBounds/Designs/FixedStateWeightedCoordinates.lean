@@ -79,6 +79,17 @@ def diagonalState (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) 
   simpa only [D, trace_diagonal, Complex.ofReal_sum, Complex.ofReal_one] using
     congrArg Complex.ofReal ht
 
+/-- The diagonal density matrix has rank equal to the number of positive weights. -/
+theorem diagonal_support_rank (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) :
+    (densityMatrix (diagonalState p hp ht)).rank = Fintype.card (Support p) := by
+  classical
+  change (diagonal fun i => (p i : ℂ)).rank = _
+  rw [rank_diagonal]
+  apply Fintype.card_congr
+  exact Equiv.subtypeEquivRight fun i => by
+    rw [Complex.ofReal_ne_zero]
+    exact ne_comm.trans (lt_iff_le_and_ne.trans (and_iff_right (hp i))).symm
+
 private theorem expected_diagonal (p : d → ℝ) (hp : ∀ i, 0 ≤ p i)
     (ht : ∑ i, p i = 1) (A : Matrix d d ℂ) :
     (densityMatrix (diagonalState p hp ht) * A).trace = ∑ i, (p i : ℂ) * A i i := by
@@ -414,17 +425,10 @@ theorem coordinate_finrank (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, 
     let r := (densityMatrix (diagonalState p hp ht)).rank
     Module.finrank ℝ (Coordinates p) = r * (2 * Fintype.card d - r) - 1 := by
   classical
-  have hr : (densityMatrix (diagonalState p hp ht)).rank = Fintype.card (Support p) := by
-    change (diagonal fun i => (p i : ℂ)).rank = _
-    rw [rank_diagonal]
-    apply Fintype.card_congr
-    exact Equiv.subtypeEquivRight fun i => by
-      rw [Complex.ofReal_ne_zero]
-      exact ne_comm.trans (lt_iff_le_and_ne.trans (and_iff_right (hp i))).symm
   have hdiag := diagonal_finrank p hp ht
   have hpair := live_pair_count p hp
   dsimp only
-  rw [hr, Module.finrank_prod, Module.finrank_prod, finrank_euclideanSpace]
+  rw [diagonal_support_rank p hp ht, Module.finrank_prod, Module.finrank_prod, finrank_euclideanSpace]
   let n := Fintype.card d
   let r := Fintype.card (Support p)
   let k := n - r
