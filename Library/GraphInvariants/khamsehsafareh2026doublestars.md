@@ -18,6 +18,13 @@ Amir Khamseh and Mohammad Hassan Safareh, arXiv:2612.18292v1 [math.CO],
 11 December 2026. [DOI](https://doi.org/10.48550/arXiv.2612.18292) ·
 [Version 1](https://arxiv.org/html/2612.18292v1)
 
+## Verified locator
+
+DOI 10.48550/arXiv.2612.18292 identifies arXiv:2612.18292. The version 1
+rendering locates the minimum question at Problem 9.1, first sentence.
+Lemma 2.2 gives the fixed-center embedding criterion and Theorem 3.1
+gives the four-vertex boundary. <https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1>
+
 The graph $D(a,b)$ has an edge joining its two centers, with $a$ pendant
 edges at one center and $b$ at the other. A copy preserves the edges of
 this graph. Additional edges among its image vertices are allowed.
