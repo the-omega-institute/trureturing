@@ -8,6 +8,7 @@ url: https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1
 claim: "Problem 9.1 asks for the least balanced leaf count a such that some three-edge-coloring of the complete graph on 2a+2 vertices has no spanning D(a,a) omitting a color."
 strata_touched:
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound
 license: citation-only
 triage: anchor
 ---
@@ -34,3 +35,15 @@ The first sentence of Problem 9.1 asks for the least $a$ for which the
 three-color Ramsey number with one omitted color exceeds $2a+2$.
 At that host order every copy of $D(a,a)$ is spanning.
 [Problem 9.1](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1)
+
+The second sentence asks about equality at the spanning order in the
+remaining balanced cases. The blow-up obstruction gives strict excess
+for every $a\geq 6$.
+[Problem 9.1](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1)
+
+Problem 9.2 asks whether larger colorings give a lower bound of the form
+$(2+\delta)a$ for a positive constant $\delta$. The blow-up has
+$2a+1+\lfloor(2a+1)/13\rfloor$ vertices and gives such a lower bound
+with $\delta=2/13$ for every $a\geq 6$. The question about the existence
+and value of the limit is separate.
+[Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2)
