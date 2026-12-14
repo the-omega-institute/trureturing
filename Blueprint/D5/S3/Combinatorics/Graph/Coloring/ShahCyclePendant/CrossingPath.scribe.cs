@@ -5,9 +5,21 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Coloring.ShahCyc
 internal sealed class CrossingPathDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A degree bound for a crossing with no alternating path on seven vertices.",
+        "Complementary edge counts and a degree bound for a crossing with no alternating path on seven vertices.",
         H("The alternating path bound"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("shah-complementary-crossing-count"),
+                DeclarationHandle.Create(
+                    "D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_compl_eq"),
+                H("Complementary crossing edge counts"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Between disjoint finite vertex sets A and B, each pair contributes one edge " +
+                    "to the graph or its complement. Counting complement edges from B to A gives " +
+                    "the same count as from A to B, so the two counts sum to |A||B|."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
             DescribeId.Create("shah-crossing-path-bound"),
             DeclarationHandle.Create(
                 "D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_six_le_of_no_path"),
