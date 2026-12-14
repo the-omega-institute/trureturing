@@ -34,23 +34,6 @@ theorem packet_is_tensor {N : ℕ} (base : I) (z : ℂ) (t : Fin N → I) :
   rw [Finset.prod_filter]
   exact Finset.prod_congr rfl fun i _ => by by_cases hi : t i = base <;> simp [hi]
 
-/-- At zero phase only the repeated basis label survives. -/
-theorem packet_zero {N : ℕ} (base : I) (t : Fin N → I) :
-    packet base 0 t = if t = (fun _ => base) then 1 else 0 := by
-  by_cases eq : t = (fun _ => base)
-  · subst t
-    simp [packet, degreeOf]
-  · have nz : degreeOf base t ≠ 0 := by
-      intro empty
-      apply eq
-      ext i
-      by_contra h
-      have mem : i ∈ Finset.univ.filter (fun n => t n ≠ base) := Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩
-      have positive : 0 < degreeOf base t := Finset.card_pos.mpr ⟨i,mem⟩
-      rw [empty] at positive
-      exact (Nat.lt_irrefl 0) positive
-    simp [packet, eq, zero_pow nz]
-
 def pencil {N : ℕ} (A : K → Matrix O (Fin N → I) ℂ) (base : I) : Matrix O K ℂ[X] :=
   fun r k => ∑ t, C (A k r t) * X^(degreeOf base t)
 
@@ -66,11 +49,6 @@ theorem evaluate_pencil {N : ℕ} (A : K → Matrix O (Fin N → I) ℂ) (base :
     (pencil A base).map (Polynomial.eval z) = fun r k => ((A k).mulVec (packet base z)) r := by
   ext r k
   simp [pencil, Matrix.mulVec, dotProduct, packet, eval_finsetSum]
-
-private theorem packet_nonzero {N : ℕ} (base : I) (z : ℂ) : (packet (N := N) base z) ≠ 0 := by
-  intro zero
-  have h := congrFun zero (fun _ => base)
-  simp [packet, degreeOf] at h
 
 def rawDensity {J : Type*} (v : J → ℂ) : Matrix J J ℂ := Matrix.vecMulVec v (star v)
 
