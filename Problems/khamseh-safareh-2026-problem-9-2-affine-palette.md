@@ -45,7 +45,12 @@ through its two endpoints meet at a third point. That point is joined to
 both centers in color $c$ and is unavailable as a leaf.
 
 Set $a=(p^2-3)/2$ and $b=a+1$. At order $a+b+2=p^2$ every copy would
-span, so it cannot leave out the common neighbor. In an arbitrary coloring,
+span, so it cannot leave out the common neighbor. This is condition (C4)
+of the published embedding criterion at slack $e=p^2-a-b-2=0$, where
+the two centers must have no common neighbor in the omitted color.
+[Lemma 2.2(C4)](https://arxiv.org/html/2612.18292v1#S2.Thmtheorem2)
+
+In an arbitrary coloring,
 fix a center and choose a color of minimum degree there. Some color has
 degree at most $a$ since $p^2-1=2a+2\leq ta$. The other colors provide at
 least $b+1$ neighbors. This is the degree-averaging argument behind the
@@ -67,6 +72,11 @@ order strictly exceeds its maximum with $a+b+2$. The primes in the
 construction are unbounded by `Nat.exists_infinite_primes`.
 The common-neighbor construction is stated in
 `D5/S3/Combinatorics/Graph/BalancedDoubleStars/AffinePalette.exists_affine_labeling`.
+
+The §3.9 audit has one validated registration for `AffinePalette.exists_affine_labeling`
+and one unresolved registration for `AffinePalette.result`. The latter still needs
+a source binding that preserves the unboundedness quantifiers, the common prime,
+and both forcing legs. [Audit gap in issue #44357](https://github.com/the-omega-institute/trureturing/issues/44357#issuecomment-7716651419)
 
 ## Triage
 
