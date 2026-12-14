@@ -1,5 +1,5 @@
 /- GID: D5/S3/Zeros/AltizioStrongDiskBound
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Zeros/AltizioStrongDiskBound
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
@@ -8,7 +8,6 @@
 
 /- admission_basis: open-problem-resolution (#44313; candidate Proved) -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Zeros.AltizioGeometricSumDisk
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -32,8 +31,8 @@ open scoped BigOperators
 
 namespace D5.S3.Zeros.AltizioStrongDiskBound
 
-open private G G_ne_zero boundary_coordinates power_recurrence
-  from D5.S3.Zeros.AltizioGeometricSumDisk
+open D5.S3.Zeros.AltizioGeometricSumDisk
+  (G G_ne_zero boundary_coordinates power_recurrence)
 
 /-- Altizio's lower bound on the closed disk of radius one centered at `2`. -/
 def claim : Prop :=
