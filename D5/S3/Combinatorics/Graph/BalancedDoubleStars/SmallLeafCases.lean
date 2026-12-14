@@ -53,7 +53,7 @@ theorem self_not_mem_neighbors {a : Nat} (χ : Coloring a) (c : Fin 3) (x : Vert
     x ∉ neighbors χ c x := by
   simp [mem_neighbors]
 
-private theorem disjoint_neighbors {a : Nat} (χ : Coloring a) (x : Vertices a)
+theorem disjoint_neighbors {a : Nat} (χ : Coloring a) (x : Vertices a)
     {c d : Fin 3} (hne : c ≠ d) :
     Disjoint (neighbors χ c x) (neighbors χ d x) := by
   rw [Finset.disjoint_left]
@@ -125,7 +125,7 @@ private theorem card_within_two_lt {V : Type*} [DecidableEq V] (W : Finset V) (N
     _ ≤ D + D * (D - 1) := Nat.add_le_add (hbound x hx) (Nat.mul_le_mul_right _ (hbound x hx))
     _ = D * D := by cases D <;> simp [Nat.mul_succ, Nat.add_comm]
 
-private theorem Bad.positive_degrees {a : Nat} {χ : Coloring a} (h : Bad χ)
+theorem Bad.positive_degrees {a : Nat} {χ : Coloring a} (h : Bad χ)
     (hsmall : (a - 2) * (a - 2) < 2 * a) (x : Vertices a) (c : Fin 3) :
     0 < #(neighbors χ c x) := by
   by_contra! hd

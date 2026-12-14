@@ -35,17 +35,17 @@ open Mathlib.Tactic.Sat
 
 variable {a : Nat}
 
-private abbrev C := Fin 3
+abbrev C := Fin 3
 
-private def color (χ : Coloring a) (x y : Vertices a) : C :=
+def color (χ : Coloring a) (x y : Vertices a) : C :=
   if h : x ≠ y then χ.get x y ((top_adj _ _).mpr h) else 0
 
-private theorem color_comm (χ : Coloring a) (x y : Vertices a) : color χ x y = color χ y x := by
+theorem color_comm (χ : Coloring a) (x y : Vertices a) : color χ x y = color χ y x := by
   by_cases h : x = y
   · simp [h]
   · simpa [color, h, Ne.symm h] using (EdgeLabeling.get_comm (C := χ) y x ((top_adj _ _).mpr h))
 
-private theorem edge_iff (χ : Coloring a) (c : C) (x y : Vertices a) :
+theorem edge_iff (χ : Coloring a) (c : C) (x y : Vertices a) :
     y ∈ neighbors χ c x ↔ x ≠ y ∧ color χ x y = c := by
   rw [mem_neighbors, EdgeLabeling.labelGraph_adj]
   by_cases h : x = y
@@ -53,12 +53,12 @@ private theorem edge_iff (χ : Coloring a) (c : C) (x y : Vertices a) :
     simp
   · simp [h, color, EdgeLabeling.get]
 
-private def degree (χ : Coloring a) (x : Vertices a) (c : C) : Nat := #(neighbors χ c x)
+def degree (χ : Coloring a) (x : Vertices a) (c : C) : Nat := #(neighbors χ c x)
 
-private def rename (χ : Coloring a) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C) : Coloring a :=
+def rename (χ : Coloring a) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C) : Coloring a :=
   (χ.pullback σ.toEmbedding).compRight τ.symm
 
-private theorem rename_color (χ : Coloring a) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C)
+theorem rename_color (χ : Coloring a) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C)
     {x y : Vertices a} (hxy : x ≠ y) :
     color (rename χ σ τ) x y = τ.symm (color χ (σ x) (σ y)) := by
   simp [color, rename, hxy, σ.injective.ne hxy]
@@ -74,7 +74,7 @@ private theorem rename_neighbor (χ : Coloring a) (σ : Equiv.Perm (Vertices a))
     rw [rename_color χ σ τ hxy, Equiv.symm_apply_eq]
     simp [hxy, hs]
 
-private theorem rename_degree (χ : Coloring a) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C)
+theorem rename_degree (χ : Coloring a) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C)
     (x : Vertices a) (c : C) : degree (rename χ σ τ) x c = degree χ (σ x) (τ c) := by
   have h : (neighbors (rename χ σ τ) c x).map σ.toEmbedding =
       neighbors χ (τ c) (σ x) := by
@@ -83,7 +83,7 @@ private theorem rename_degree (χ : Coloring a) (σ : Equiv.Perm (Vertices a)) (
     simpa using rename_neighbor χ σ τ x y c
   simpa [degree] using congrArg Finset.card h
 
-private theorem bad_rename {χ : Coloring a} (h : Bad χ) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C) :
+theorem bad_rename {χ : Coloring a} (h : Bad χ) (σ : Equiv.Perm (Vertices a)) (τ : Equiv.Perm C) :
     Bad (rename χ σ τ) := by
   intro c x y he
   obtain ⟨hne, hxc, hx, hy, hd⟩ := he
@@ -101,10 +101,10 @@ private theorem bad_rename {χ : Coloring a} (h : Bad χ) (σ : Equiv.Perm (Vert
     exact fun h1 h2 => hd ((rename_neighbor ..).mpr h1) ((rename_neighbor ..).mpr h2)
 
 
-private abbrev EdgeSlot (a : Nat) := Lex (Vertices a × Vertices a)
-private abbrev EdgeString (a : Nat) := Lex (EdgeSlot a → C)
+abbrev EdgeSlot (a : Nat) := Lex (Vertices a × Vertices a)
+abbrev EdgeString (a : Nat) := Lex (EdgeSlot a → C)
 
-private def slot (x y : Vertices a) : EdgeSlot a := toLex (min x y, max x y)
+def slot (x y : Vertices a) : EdgeSlot a := toLex (min x y, max x y)
 
 private theorem slot_comm (x y : Vertices a) : slot x y = slot y x := by
   simp [slot, min_comm, max_comm]
@@ -119,10 +119,10 @@ private theorem slot_lt_right (x : Vertices a) : StrictMono (slot x) := by
     · exact Or.inl (by simp [min_eq_right hyx.le, min_eq_left hxz, hyx])
     · exact Or.inl (by simp [min_eq_right hyx.le, min_eq_right hzx.le, hyz])
 
-private def edgeString (χ : Coloring a) : EdgeString a :=
+def edgeString (χ : Coloring a) : EdgeString a :=
   toLex fun p => let (x, y) := ofLex p; if x < y then color χ x y else 0
 
-private theorem edgeString_slot (χ : Coloring a) {x y : Vertices a} (hne : x ≠ y) :
+theorem edgeString_slot (χ : Coloring a) {x y : Vertices a} (hne : x ≠ y) :
     edgeString χ (slot x y) = color χ x y := by
   rcases hne.lt_or_gt with h | h
   · simp [edgeString, slot, min_eq_left h.le, max_eq_right h.le, h]
@@ -142,14 +142,17 @@ private def SwapOrder (χ : Coloring a) : Prop :=
     (∀ z, z < w → z ≠ x → z ≠ y → color χ x z = color χ y z) →
     color χ x w ≤ color χ y w
 
-private theorem swapOrder_of_min {χ : Coloring a} (h : Bad χ)
-    (hm : ∀ z, Bad z → edgeString χ ≤ edgeString z) : SwapOrder χ := by
-  intro x y w hxy hwx hwy hprefix
+/-- A transposition that does not lower the edge string orders its first differing entries. -/
+theorem swap_color_le {χ : Coloring a} {x y w : Vertices a} (hxy : x < y)
+    (hwx : w ≠ x) (hwy : w ≠ y)
+    (hprefix : ∀ z, z < w → z ≠ x → z ≠ y → color χ x z = color χ y z)
+    (hmin : edgeString χ ≤ edgeString (rename χ (Equiv.swap x y) (.refl C))) :
+    color χ x w ≤ color χ y w := by
   let σ : Equiv.Perm (Vertices a) := Equiv.swap x y
   let χ' := rename χ σ (.refl C)
   have hsx : σ x = y := Equiv.swap_apply_left x y
   have hsy : σ y = x := Equiv.swap_apply_right x y
-  have he := hm χ' (bad_rename h σ (.refl C))
+  have he : edgeString χ ≤ edgeString χ' := hmin
   have eq_if_early (z : Vertices a) (hzx : z ≠ x) (hzy : z ≠ y) (hz : z < w) :
       color χ x z = color χ y z := by
     exact hprefix z hz hzx hzy
@@ -212,6 +215,11 @@ private theorem swapOrder_of_min {χ : Coloring a} (h : Bad χ)
   simpa only [rename_color χ σ (.refl C) hwx.symm, hsx, Equiv.refl_symm, Equiv.refl_apply,
     show σ w = w from Equiv.swap_apply_of_ne_of_ne hwx hwy] using hh
 
+private theorem swapOrder_of_min {χ : Coloring a} (h : Bad χ)
+    (hm : ∀ z, Bad z → edgeString χ ≤ edgeString z) : SwapOrder χ := by
+  intro x y w hxy hwx hwy hprefix
+  exact swap_color_le hxy hwx hwy hprefix (hm _ (bad_rename h _ _))
+
 private def ColorPrecedence (χ : Coloring a) : Prop :=
   ∀ (c d : C) (x y : Vertices a), c < d → x < y → color χ x y = d →
     ∃ p z : Vertices a, p < z ∧ toLex (p, z) < toLex (x, y) ∧ color χ p z = c
@@ -257,30 +265,30 @@ private theorem colorPrecedence_of_min {χ : Coloring a} (h : Bad χ)
   exact hcd.not_ge hh
 
 
-private def Edge (χ : Coloring a) (x y : Vertices a) (c : C) : Prop :=
+def Edge (χ : Coloring a) (x y : Vertices a) (c : C) : Prop :=
   max x y ∈ neighbors χ c (min x y)
 
 private instance (χ : Coloring a) (x y : Vertices a) (c : C) : Decidable (Edge χ x y c) :=
   inferInstanceAs (Decidable (max x y ∈ neighbors χ c (min x y)))
 
-private theorem edge_mem (χ : Coloring a) (x y : Vertices a) (c : C) :
+theorem edge_mem (χ : Coloring a) (x y : Vertices a) (c : C) :
     Edge χ x y c ↔ y ∈ neighbors χ c x := by
   rcases le_total x y with h | h
   · simp [Edge, min_eq_left h, max_eq_right h]
   · rw [Edge, min_eq_right h, max_eq_left h]
     exact mem_neighbors_comm
 
-private theorem edge_color (χ : Coloring a) (x y : Vertices a) (c : C) :
+theorem edge_color (χ : Coloring a) (x y : Vertices a) (c : C) :
     Edge χ x y c ↔ x ≠ y ∧ color χ x y = c :=
   (edge_mem χ x y c).trans (edge_iff χ c x y)
 
-private def incident {a : Nat} (x : Vertices a) : List (Vertices a) := (List.finRange (2 * a + 2)).filter (· != x)
+def incident {a : Nat} (x : Vertices a) : List (Vertices a) := (List.finRange (2 * a + 2)).filter (· != x)
 
 private def countTo (χ : Coloring a) (x : Vertices a) (c : C) (xs : List (Vertices a)) : Nat :=
   xs.countP (fun y => decide (Edge χ x y c))
 
 /-- The first counter cell is stored as an edge variable. -/
-private def Threshold (χ : Coloring a) (x : Vertices a) (c : C) (xs : List (Vertices a)) (j : Nat) : Prop :=
+def Threshold (χ : Coloring a) (x : Vertices a) (c : C) (xs : List (Vertices a)) (j : Nat) : Prop :=
   match xs, j with
   | [y], 1 => Edge χ x y c
   | _, _ => j ≤ countTo χ x c xs
@@ -316,7 +324,7 @@ private theorem count_incident (χ : Coloring a) (x : Vertices a) (c : C) :
   change S.length = #(neighbors χ c x)
   rw [← hs, List.toFinset_card_of_nodup hnodup]
 
-private theorem threshold_final (χ : Coloring a) (x : Vertices a) (c : C) (j : Nat) :
+theorem threshold_final (χ : Coloring a) (x : Vertices a) (c : C) (j : Nat) :
     Threshold χ x c (incident x) j ↔ j ≤ degree χ x c := by
   rw [threshold_iff, count_incident]
 
@@ -343,13 +351,13 @@ private theorem threshold_step_one (χ : Coloring a) (x y : Vertices a) (c : C) 
   rw [threshold_step χ x y c xs 1 (by decide), threshold_iff χ x c xs (1-1)]
   simp
 
-private def Middle (χ : Coloring a) (x y : Vertices a) (c : C) (w : Vertices a) : Prop :=
+def Middle (χ : Coloring a) (x y : Vertices a) (c : C) (w : Vertices a) : Prop :=
   Edge χ x w c ∧ Edge χ y w c
 
 private def Prior (χ : Coloring a) (x y w : Vertices a) : Prop :=
   ∀ z : Vertices a, z < w → z ≠ x → z ≠ y → color χ x z = color χ y z
 
-private def OrList : List Prop → Prop
+def OrList : List Prop → Prop
   | [] => False
   | h::hs => h ∨ OrList hs
 
@@ -362,7 +370,7 @@ private theorem OrList.of_mem {ps : List Prop} {p : Prop} (hm : p ∈ ps) (h : p
     · exact Or.inl h
     · exact Or.inr (ih hm)
 
-private theorem OrList.of_list {U : Type*} {P : U → Prop} {l : List U}
+theorem OrList.of_list {U : Type*} {P : U → Prop} {l : List U}
     (h : ∃ x ∈ l, P x) : OrList (l.map P) := by
   obtain ⟨x, hx, hp⟩ := h
   exact OrList.of_mem (List.mem_map.mpr ⟨x, hx, rfl⟩) hp
@@ -373,7 +381,7 @@ private def litProp (v : Sat.Valuation) : Sat.Literal → Prop
   | .pos n => v n
   | .neg n => ¬ v n
 
-private theorem satisfies_of_orList {v : Sat.Valuation} {cl : Sat.Clause}
+theorem satisfies_of_orList {v : Sat.Valuation} {cl : Sat.Clause}
     (h : OrList (cl.map (litProp v))) : v.satisfies cl := by
   induction cl with
   | nil => exact h
@@ -385,11 +393,11 @@ private theorem satisfies_of_orList {v : Sat.Valuation} {cl : Sat.Clause}
       · exact (hp hl).elim
     · exact ih hs
 
-private theorem satisfies_one {v : Sat.Valuation} {cl : Sat.Clause} (h : v.satisfies cl) :
+theorem satisfies_one {v : Sat.Valuation} {cl : Sat.Clause} (h : v.satisfies cl) :
     v.satisfies_fmla (Sat.Fmla.one cl) :=
   ⟨fun _ hm => (List.mem_singleton.mp hm) ▸ h⟩
 
-private theorem satisfies_and {v : Sat.Valuation} {left right : Sat.Fmla}
+theorem satisfies_and {v : Sat.Valuation} {left right : Sat.Fmla}
     (hl : v.satisfies_fmla left) (hr : v.satisfies_fmla right) :
     v.satisfies_fmla (Sat.Fmla.and left right) := by
   refine ⟨fun c hc => ?_⟩
@@ -431,7 +439,7 @@ private theorem step_one_right {P Q T : Prop} (h : T ↔ P ∨ Q) : OrList [¬Q,
   simp only [OrList, or_false]
   tauto
 
-private theorem allow_edge (χ : Coloring a) (x y : Vertices a) (hne : x ≠ y) :
+theorem allow_edge (χ : Coloring a) (x y : Vertices a) (hne : x ≠ y) :
     OrList [Edge χ x y 0, Edge χ x y 1, Edge χ x y 2] := by
   simp only [OrList, or_false, edge_color]
   have hall : ∀ c : C, c = 0 ∨ c = 1 ∨ c = 2 := by decide
@@ -440,13 +448,13 @@ private theorem allow_edge (χ : Coloring a) (x y : Vertices a) (hne : x ≠ y) 
   · exact Or.inr (Or.inl ⟨hne, h1⟩)
   · exact Or.inr (Or.inr ⟨hne, h2⟩)
 
-private theorem unique_edge (χ : Coloring a) (x y : Vertices a) (c d : C) (hne : c ≠ d) :
+theorem unique_edge (χ : Coloring a) (x y : Vertices a) (c d : C) (hne : c ≠ d) :
     OrList [¬ Edge χ x y c, ¬ Edge χ x y d] := by
   simp only [OrList, or_false, edge_color]
   by_contra! hh
   exact hne (hh.1.2.symm.trans hh.2.2)
 
-private theorem degree_unique_high (χ : Coloring a) (x : Vertices a) (c d : C) (hne : c ≠ d) :
+theorem degree_unique_high (χ : Coloring a) (x : Vertices a) (c d : C) (hne : c ≠ d) :
     OrList [¬Threshold χ x c (incident x) (a + 1), ¬Threshold χ x d (incident x) (a + 1)] := by
   simp only [OrList, or_false, threshold_final]
   have hex : ∃ e : C, c ≠ e ∧ d ≠ e := by
@@ -457,7 +465,7 @@ private theorem degree_unique_high (χ : Coloring a) (x : Vertices a) (c d : C) 
   change degree χ x c + degree χ x d + degree χ x e = 2 * a + 1 at hsum
   omega
 
-private theorem pair_covered (χ : Coloring a) (h : Bad χ) (x y : Vertices a) (c : C)
+theorem pair_covered (χ : Coloring a) (h : Bad χ) (x y : Vertices a) (c : C)
     (hne : x ≠ y) (ws : List (Vertices a)) (hws : ∀ w : Vertices a, w ≠ x → w ≠ y → w ∈ ws) :
     OrList (Threshold χ x c (incident x) (a + 1) ::
       Threshold χ y c (incident y) (a + 1) :: Edge χ x y c ::
@@ -503,7 +511,7 @@ private theorem prior_extend (χ : Coloring a) (x y w n : Vertices a) (c : C)
   · exact hh.1 z hz hx hy
   · exact ((edge_color ..).mp hh.2.1).2.trans ((edge_color ..).mp hh.2.2.1).2.symm
 
-private theorem discard_prior {P Q : Prop} {qs : List Prop} (h : P)
+theorem discard_prior {P Q : Prop} {qs : List Prop} (h : P)
     (hs : OrList ((¬P) :: Q :: qs)) : OrList (Q :: qs) := by
   rcases hs with hn | hs
   · exact (hn h).elim
@@ -524,34 +532,34 @@ private theorem color_precedence_clause (χ : Coloring a) (h : ColorPrecedence �
     exact ⟨⟨p, z, rfl⟩, hpz, hbefore⟩
   · exact Or.inl hd
 
-private def v (a n : Nat) : Expr := toExpr (Fin.ofNat (2 * a + 2) n)
-private def c (n : Nat) : Expr := toExpr (Fin.ofNat 3 n)
+def v (a n : Nat) : Expr := toExpr (Fin.ofNat (2 * a + 2) n)
+def c (n : Nat) : Expr := toExpr (Fin.ofNat 3 n)
 
-private def edge (a : Nat) (χ : Expr) (x y k : Nat) : Expr :=
+def edge (a : Nat) (χ : Expr) (x y k : Nat) : Expr :=
   mkApp5 (mkConst ``Edge) (toExpr a) χ (v a x) (v a y) (c k)
 
-private def prefixVertices (a x i : Nat) : Expr :=
+def prefixVertices (a x i : Nat) : Expr :=
   toExpr (((List.finRange (2 * a + 2)).filter (fun y => y.val != x)).take i)
 
-private def counter (a : Nat) (χ : Expr) (x k i j : Nat) : Expr :=
+def counter (a : Nat) (χ : Expr) (x k i j : Nat) : Expr :=
   mkApp6 (mkConst ``Threshold) (toExpr a) χ (v a x) (c k) (prefixVertices a x i) (toExpr j)
 
-private def middle (a : Nat) (χ : Expr) (x y k w : Nat) : Expr :=
+def middle (a : Nat) (χ : Expr) (x y k w : Nat) : Expr :=
   mkApp6 (mkConst ``Middle) (toExpr a) χ (v a x) (v a y) (c k) (v a w)
 
 private def prior (a : Nat) (χ : Expr) (x y w : Nat) : Expr :=
   mkApp5 (mkConst ``Prior) (toExpr a) χ (v a x) (v a y) (v a w)
 
-private def define (name : Name) (type value : Expr) : MetaM Expr := do
+def define (name : Name) (type value : Expr) : MetaM Expr := do
   Lean.addDecl (.defnDecl {
     name, type, value, levelParams := [], hints := .regular 0, safety := .safe })
   return mkConst name
 
-private def prove (name : Name) (type value : Expr) : MetaM Expr := do
+def prove (name : Name) (type value : Expr) : MetaM Expr := do
   Lean.addDecl (.thmDecl { name, type, value, levelParams := [] })
   return mkConst name
 
-private def decodedAtom (a : Nat) (χ : Expr) : String × List Nat → MetaM Expr
+def decodedAtom (a : Nat) (χ : Expr) : String × List Nat → MetaM Expr
   | ("e",[x, y, k]) => pure (edge a χ x y k)
   | ("t",[x, k, i, j]) => pure (counter a χ x k i j)
   | ("m",[x, y, k, w]) => pure (middle a χ x y k w)
@@ -561,33 +569,35 @@ private def decodedAtom (a : Nat) (χ : Expr) : String × List Nat → MetaM Exp
 private def decision (i pivot : Nat) (left right : Prop) : Prop :=
   if i < pivot then left else right
 
-private def coloringType (a : Nat) : Expr := mkApp (mkConst ``Coloring) (toExpr a)
+def coloringType (a : Nat) : Expr := mkApp (mkConst ``Coloring) (toExpr a)
 private def assignmentType (a : Nat) : Expr := mkForall `chi .default (coloringType a) (mkConst ``Sat.Valuation)
 
 private partial def assignmentCore (a : Nat) (name : Name) (atoms : Array (String × List Nat))
+    (decode : Expr → (String × List Nat) → MetaM Expr)
     (l r : Nat) (separate : Bool) : MetaM Expr := do
   let χ := mkBVar 1
   let i := mkBVar 0
-  if r-l == 1 then return ← decodedAtom a χ atoms[l]!
+  if r-l == 1 then return ← decode χ atoms[l]!
   let mid := l + (r-l)/2
   let branch (child : Name) (start stop : Nat) : MetaM Expr := do
-    let term ← assignmentCore a child atoms start stop (stop-start > 28)
+    let term ← assignmentCore a child atoms decode start stop (stop-start > 28)
     if stop-start <= 28 then return term
     let constant ← define child (assignmentType a)
       (mkLambda `χ .default (coloringType a) (mkLambda `i .default (mkConst ``Nat) term))
     return mkApp2 constant χ i
   let lhs ← if separate then branch (name ++ `l) l mid
-    else assignmentCore a (name ++ `l) atoms l mid false
+    else assignmentCore a (name ++ `l) atoms decode l mid false
   let rhs ← if separate then branch (name ++ `r) mid r
-    else assignmentCore a (name ++ `r) atoms mid r false
+    else assignmentCore a (name ++ `r) atoms decode mid r false
   return mkApp4 (mkConst ``decision) i (toExpr mid) lhs rhs
 
-private def assignment (a : Nat) (name : Name) (atoms : Array (String × List Nat)) : MetaM Expr := do
-  let term ← assignmentCore a name atoms 0 atoms.size true
+def assignment (a : Nat) (name : Name) (atoms : Array (String × List Nat))
+    (decode : Expr → (String × List Nat) → MetaM Expr := decodedAtom a) : MetaM Expr := do
+  let term ← assignmentCore a name atoms decode 0 atoms.size true
   define name (assignmentType a)
     (mkLambda `χ .default (coloringType a) (mkLambda `i .default (mkConst ``Nat) term))
 
-private def closedArguments (head : Expr) (num : Nat) : MetaM Expr := do
+def closedArguments (head : Expr) (num : Nat) : MetaM Expr := do
   let mut fn := head
   for _ in [:num] do
     let .forallE _ goal _ _ ← whnf (← inferType fn) | throwError "too many closed side conditions"
@@ -604,21 +614,14 @@ private structure Context where
 
 private def cs (name : Name) := mkConst name
 
-private def derive (g : Context) (tag : String × List Nat) : MetaM Expr := do
-  let a := g.a
-  let χ := g.chi
+/-- Certify the clauses shared by the lower cases and the degree-restricted encodings. -/
+def deriveColoringClause (a : Nat) (χ bad : Expr) (tag : String × List Nat)
+    (extra : (String × List Nat) → MetaM Expr) : MetaM Expr := do
   let vert := v a
   let base (name : Name) (args : Array Expr) :=
     mkAppN (cs name) (#[toExpr a, χ] ++ args)
   let clause (name : Name) (args : Array Expr) (conditions : Nat) :=
     closedArguments (base name args) conditions
-  let withoutInitialPrior (x y w : Nat) (q : Expr) (qs : List Expr)
-      (proof : Expr) (withPrior : Nat) : MetaM Expr := do
-    if withPrior != 0 then return proof
-    let h ← clause ``prior_first #[vert x, vert y, vert w] 1
-    let qs ← mkListLit (mkSort .zero) qs
-    return mkApp5 (cs ``discard_prior) (prior a χ x y w) q qs h proof
-  let neg (e : Expr) := mkApp (cs ``Not) e
   match tag with
   | ("allow",[x, y]) => clause ``allow_edge #[vert x, vert y] 1
   | ("unique",[x, y, k, m]) => clause ``unique_edge #[vert x, vert y, c k, c m] 1
@@ -648,9 +651,27 @@ private def derive (g : Context) (tag : String × List Nat) : MetaM Expr := do
       let eq := mkApp (cs ``Iff.rfl) t
       return mkApp4 (cs (#[``and_left,``and_right,``and_out][i]!)) p q t eq
   | ("pair",[x, y, k]) =>
-      let f ← clause ``pair_covered #[g.bad, vert x, vert y, c k] 1
+      let f ← clause ``pair_covered #[bad, vert x, vert y, c k] 1
       let ws := (List.finRange (2 * a + 2)).filter (fun w => w.val != x && w.val != y)
       closedArguments (mkApp f (toExpr ws)) 1
+  | row => extra row
+
+private def derive (g : Context) (tag : String × List Nat) : MetaM Expr := do
+  let a := g.a
+  let χ := g.chi
+  let vert := v a
+  let base (name : Name) (args : Array Expr) :=
+    mkAppN (cs name) (#[toExpr a, χ] ++ args)
+  let clause (name : Name) (args : Array Expr) (conditions : Nat) :=
+    closedArguments (base name args) conditions
+  let withoutInitialPrior (x y w : Nat) (q : Expr) (qs : List Expr)
+      (proof : Expr) (withPrior : Nat) : MetaM Expr := do
+    if withPrior != 0 then return proof
+    let h ← clause ``prior_first #[vert x, vert y, vert w] 1
+    let qs ← mkListLit (mkSort .zero) qs
+    return mkApp5 (cs ``discard_prior) (prior a χ x y w) q qs h proof
+  let neg (e : Expr) := mkApp (cs ``Not) e
+  match tag with
   | ("swap",[x, y, w, k, m, b]) =>
       let proof ← clause ``swap_constraint #[g.swapOrder, vert x, vert y, vert w, c k, c m] 4
       withoutInitialPrior x y w (neg (edge a χ x w m)) [neg (edge a χ y w k)] proof b
@@ -660,9 +681,10 @@ private def derive (g : Context) (tag : String × List Nat) : MetaM Expr := do
         [neg (edge a χ y w k), prior a χ x y n] proof b
   | ("precedence",[x, y, k, m]) =>
       clause ``color_precedence_clause #[g.precedence, vert x, vert y, c k, c m] 2
-  | row => throwError "unrecognized clause reason {row}"
+  | row => deriveColoringClause a χ g.bad row (fun reason =>
+      throwError "unrecognized clause reason {reason}")
 
-private def parseTags (contents : String) : IO (Array (String × List Nat) × Array (String × List Nat)) := do
+def parseTags (contents : String) : IO (Array (String × List Nat) × Array (String × List Nat)) := do
   let lines := contents.splitOn "\n" |>.filter (· != "")
   let some n := lines.head!.toNat? | throw (IO.userError "missing atom count")
   let some m := (lines.drop (n+1)).head!.toNat? | throw (IO.userError "missing clause count")
@@ -713,7 +735,7 @@ private theorem exclude_of_normalized {a : Nat}
   exact h χ' hbad (swapOrder_of_min hbad hmin) (colorPrecedence_of_min hbad hmin)
 
 -- Lake tracks the Lean source, so bind each literal Evidence input to a fingerprint here.
-private def fingerprint (contents : String) : UInt64 :=
+def fingerprint (contents : String) : UInt64 :=
   contents.toUTF8.foldl (fun acc byte => (acc ^^^ byte.toUInt64) * 1099511628211)
     14695981039346656037
 
