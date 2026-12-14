@@ -565,6 +565,8 @@ theorem result : ¬ claim := by
   rcases h with h | h
   all_goals
     have he := congrArg Complex.re h
-    simp [Complex.mul_re] at he
+    have hzero : (Real.sqrt 2)⁻¹ = 0 := by
+      simpa [c, Complex.mul_re] using he
+    exact (inv_ne_zero (ne_of_gt (Real.sqrt_pos.2 (by norm_num)))) hzero
 
 end D5.S3.Quantum.Walks.HadamardCycleEdgeReadouts
