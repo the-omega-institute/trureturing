@@ -77,7 +77,7 @@ private theorem mul_lin (U V : Matrix Four Four ℝ) :
 private theorem one_lin : (1 : Matrix Four Four ℝ).toEuclideanLin = LinearMap.id := by
   rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, Matrix.toLin_one]
 
-private def orthogonalFrame (U : Matrix Four Four ℝ) (hU : Uᵀ * U = 1) : Frame Coordinates :=
+def orthogonalFrame (U : Matrix Four Four ℝ) (hU : Uᵀ * U = 1) : Frame Coordinates :=
   U.toEuclideanLin.isometryOfInner fun x y => by
     rw [← U.toEuclideanLin.adjoint_inner_right, ← transpose_lin]
     change ⟪x, (Uᵀ.toEuclideanLin ∘ₗ U.toEuclideanLin) y⟫_ℝ = _
@@ -150,7 +150,7 @@ private theorem exists_unit_orthogonal (Q : Frame E) (u v : E) :
     change ⟪v, Q y⟫_ℝ = 0 at h
     simp [real_inner_smul_right, h]
 
-private theorem compression_in_canonical_frame
+theorem compression_in_canonical_frame
     (T : E →ₗ[ℝ] E) (Q : Frame E) {a b : ℝ} {U : Matrix Four Four ℝ}
     (hU : Uᵀ * U = 1) (hC : compression T Q = U * skewCanonical a b * Uᵀ) :
     ∀ x : Coordinates, Q.adjoint (T (Q (orthogonalFrame U hU x))) =
@@ -168,7 +168,7 @@ private theorem compression_in_canonical_frame
   rw [hu] at hx
   exact hx
 
-private theorem ordered_blocks
+theorem ordered_blocks
     (T : E →ₗ[ℝ] E) (hT : T.adjoint = -T) (Q : Frame E)
     (a b : ℝ) (u v : E)
     (hlarge : ∀ x, ‖T x‖ ≤ a * ‖x‖)

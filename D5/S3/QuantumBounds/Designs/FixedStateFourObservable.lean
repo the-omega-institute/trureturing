@@ -38,7 +38,7 @@ private abbrev PairSpace (p : d → ℝ) := EuclideanSpace ℝ (LivePair p)
 abbrev Space (p : d → ℝ) :=
   WithLp 2 ((diagonalMean p).ker × WithLp 2 (PairSpace p × PairSpace p))
 
-private def spaceEquiv (p : d → ℝ) :
+def spaceEquiv (p : d → ℝ) :
     Space p ≃ₗ[ℝ] FixedStateWeightedCoordinates.Coordinates p :=
   (WithLp.linearEquiv 2 ℝ _).trans
     ((LinearEquiv.refl ℝ _).prodCongr (WithLp.linearEquiv 2 ℝ _))
@@ -115,22 +115,22 @@ theorem pairing_orthogonal_coordinates (p : d → ℝ) (hp : ∀ i, 0 ≤ p i)
   · rw [inner_skewMap]
     exact hi
 
-private def pairSpeed (p : d → ℝ) (ij : LivePair p) : ℝ≥0 :=
+def pairSpeed (p : d → ℝ) (ij : LivePair p) : ℝ≥0 :=
   ⟨|signedWeight p ij|, abs_nonneg _⟩
 
 /-- Largest absolute speed, with value zero when there are no live pairs. -/
 def firstSpeed (p : d → ℝ) : ℝ≥0 := Finset.univ.sup (pairSpeed p)
 
-private theorem exists_firstPair (p : d → ℝ) (h : Nonempty (LivePair p)) :
+theorem exists_firstPair (p : d → ℝ) (h : Nonempty (LivePair p)) :
     ∃ i, firstSpeed p = pairSpeed p i := by
   let := h
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (pairSpeed p)
   exact ⟨i, hi⟩
 
-private def firstPair (p : d → ℝ) (h : Nonempty (LivePair p)) : LivePair p :=
+def firstPair (p : d → ℝ) (h : Nonempty (LivePair p)) : LivePair p :=
   (exists_firstPair p h).choose
 
-private def rest (p : d → ℝ) (h : Nonempty (LivePair p)) : Finset (LivePair p) :=
+def rest (p : d → ℝ) (h : Nonempty (LivePair p)) : Finset (LivePair p) :=
   by classical exact Finset.univ.erase (firstPair p h)
 
 /-- Largest absolute speed after deleting one maximizing pair. Equal speeds
@@ -149,7 +149,7 @@ private theorem secondSpeed_le_first (p : d → ℝ) : secondSpeed p ≤ firstSp
   · exact Finset.sup_le fun i _ => pairSpeed_le_first p i
   · exact zero_le
 
-private theorem skewMap_adjoint (p : d → ℝ) : (skewMap p).adjoint = -(skewMap p) := by
+theorem skewMap_adjoint (p : d → ℝ) : (skewMap p).adjoint = -(skewMap p) := by
   apply LinearMap.ext
   intro y
   apply ext_inner_left ℝ
@@ -202,10 +202,10 @@ section Whitening
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- The matrix of the pullback of a real bilinear form by four columns. -/
-private def pullbackMatrix (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) : Matrix Four Four ℝ :=
+def pullbackMatrix (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) : Matrix Four Four ℝ :=
   LinearMap.toMatrixOrthonormal fourBasis (M.adjoint ∘ₗ T ∘ₗ M)
 
-private theorem pullbackMatrix_apply (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) (i j : Four) :
+theorem pullbackMatrix_apply (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E) (i j : Four) :
     pullbackMatrix T M i j = ⟪M (fourBasis i), T (M (fourBasis j))⟫_ℝ := by
   rw [pullbackMatrix, LinearMap.toMatrixOrthonormal_apply_apply]
   exact M.adjoint_inner_right _ _
@@ -254,7 +254,7 @@ private theorem gram_posDef_iff (M : Coordinates →ₗ[ℝ] E) :
     exact hv (congrArg WithLp.ofLp hz)
 
 /-- Whitening in the image of the four-column map preserves the determinant ratio. -/
-private theorem whiten_pullback (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E)
+theorem whiten_pullback (T : E →ₗ[ℝ] E) (M : Coordinates →ₗ[ℝ] E)
     (hM : (pullbackMatrix LinearMap.id M).PosDef) :
     ∃ Q : Frame E, LinearMap.range Q.toLinearMap = LinearMap.range M ∧
       (pullbackMatrix T M).det / (pullbackMatrix LinearMap.id M).det = (compression T Q).det := by
@@ -428,10 +428,10 @@ private theorem two_pairs_of_dim (p : d → ℝ) (hp : ∀ i, 0 ≤ p i)
 
 private abbrev pairBasis (p : d → ℝ) := EuclideanSpace.basisFun (LivePair p) ℝ
 
-private def realDirection (p : d → ℝ) (i : LivePair p) : Space p :=
+def realDirection (p : d → ℝ) (i : LivePair p) : Space p :=
   WithLp.toLp 2 (0, WithLp.toLp 2 (pairBasis p i, 0))
 
-private def imagDirection (p : d → ℝ) (i : LivePair p) : Space p :=
+def imagDirection (p : d → ℝ) (i : LivePair p) : Space p :=
   WithLp.toLp 2 (0, WithLp.toLp 2 (0, pairBasis p i))
 
 private theorem orientedWeight (w : ℝ) :
@@ -517,7 +517,7 @@ private theorem orthogonal_imagDirection (p : d → ℝ) (i : LivePair p) (x : S
     simp [imagDirection, -EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_inner]
   by_cases hs : 0 ≤ signedWeight p i <;> simp [orientedImag, hs, h]
 
-private def leadingPlanes (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
+def leadingPlanes (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
     (hd : 4 ≤ Module.finrank ℝ (Space p)) :
     FourObservableCompression.LeadingPlanes (skewMap p) (firstSpeed p) (secondSpeed p) := by
   classical
