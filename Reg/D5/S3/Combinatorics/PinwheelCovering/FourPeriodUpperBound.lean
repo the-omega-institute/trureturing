@@ -129,10 +129,9 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   let p : Fin 1 → ℕ := fun _ => 2
   have hcard : (Finset.univ.image p).card ≤ 4 := Finset.card_image_le.trans (by simp)
-  have hvalid := h.1
-  change ∀ {α : Type} [inst : Fintype α] (p : α → ℕ),
+  have hvalid : ∀ {α : Type} [inst : Fintype α] (p : α → ℕ),
     (∀ i, 0 < p i) → (Finset.univ.image p).card ≤ 4 →
-    (139 / 120 : ℝ) ≤ rejected.readout () ⟨α, inst⟩ p → SchedulableOnPositiveSlots p at hvalid
+    (139 / 120 : ℝ) ≤ rejected.readout () ⟨α, inst⟩ p → SchedulableOnPositiveSlots p := h.1
   obtain ⟨assign, separated⟩ := hvalid p (fun _ => by decide) hcard (by norm_num [rejected, realize])
   have hgap := separated (s := ⟨1, by decide⟩) (t := ⟨2, by decide⟩)
     (by decide) (Subsingleton.elim _ _)
@@ -163,7 +162,8 @@ noncomputable def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
     (@jalan_conjecture_eight_one_four_periods) (Realization signature) Unit Unit where
   unitName :=
     `D5.S3.Combinatorics.PinwheelCovering.jalan_conjecture_eight_one_four_periods.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.PinwheelCovering.FourPeriodUpperBound.exactCutoff.family
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.PinwheelCovering.FourPeriodUpperBound.exactCutoff.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩

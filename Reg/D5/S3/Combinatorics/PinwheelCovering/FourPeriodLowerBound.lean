@@ -134,7 +134,9 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
   let assign (t : ℤ) : Fin 3 ⊕ Fin 0 := if t = 1 then .inl 0 else .inl 1
-  exact ⟨⟨0, assign⟩, 1, 2, by decide⟩
+  refine ⟨⟨0, assign⟩, 1, 2, ?_⟩
+  change (2 : ℕ) ≠ 3
+  decide
 
 def family : Registration arena (type_of% @four_period_no_positive_assignment) where
   actual := actual
@@ -145,7 +147,8 @@ def family : Registration arena (type_of% @four_period_no_positive_assignment) w
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@four_period_no_positive_assignment) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.PinwheelCovering.four_period_no_positive_assignment.__information_unit
+  unitName :=
+    `D5.S3.Combinatorics.PinwheelCovering.four_period_no_positive_assignment.__information_unit
   realizationName :=
     `Reg.D5.S3.Combinatorics.PinwheelCovering.FourPeriodLowerBound.positiveAssignment.family
   realizationSource := none
@@ -167,7 +170,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "domain", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "domain", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
