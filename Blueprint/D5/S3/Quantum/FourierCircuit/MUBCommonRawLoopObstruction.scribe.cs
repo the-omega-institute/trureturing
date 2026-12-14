@@ -16,5 +16,10 @@ internal sealed class MUBCommonRawLoopObstructionDocument : IScribeDocumentDefin
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBCommonRawLoopObstruction.flat_product_magnitude"),
                 H("A strict flat Born product bounds the imaginary magnitude"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Real part one quarter and squared modulus strictly below one eighth imply imaginary magnitude below one quarter."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Real part one quarter and squared modulus strictly below one eighth imply imaginary magnitude below one quarter."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("mub-stripe-two-real-cyclic-loops-rigidity"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/MUBCommonRawLoopObstruction.two_real_line_loops_force_trace_equality"),
+                H("Two real cyclic readouts force the three traces to agree"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The imaginary parts may have unequal magnitudes. A common positive real part and the strict sector suffice. Independent derivation of the real readouts from the full physical stripe is not claimed."))), DescribeRole.Theorem))));
 }

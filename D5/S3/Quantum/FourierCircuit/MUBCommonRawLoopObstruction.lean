@@ -1,4 +1,5 @@
 import D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination
+import Mathlib.Tactic.LinearCombination
 
 namespace D5.S3.Quantum.FourierCircuit.MUBCommonRawLoopObstruction
 open D5.S3.Quantum.FourierCircuit.BipartiteNegativeMatch.ActualBipartiteClosure
@@ -53,6 +54,38 @@ theorem actual_trace_orientation_controls_transport
   rw [eq]
   exact raw_bargmann_loop_real_iff x y hx hy hsmall _ _ _
 
+def rawLine (x a : ℝ) : ℂ := ⟨x,a⟩
+
+theorem line_loop_im (x a b c : ℝ) :
+    (crossD (rawLine x a) (rawLine x b) (rawLine x c)).im =
+    x*((a+c)*(x^2-b^2)-2*b*(x^2-a*c)) := by
+  simp [rawLine,crossD,crossC,Complex.star_def,Complex.mul_re,Complex.mul_im]
+  ring
+
+theorem two_real_line_loops_force_trace_equality (x a b c : ℝ)
+    (hx : 0 < x) (ha : |a| < x) (hb : |b| < x) (hc : |c| < x)
+    (h₁ : (crossD (rawLine x a) (rawLine x b) (rawLine x c)).im = 0)
+    (h₂ : (crossD (rawLine x b) (rawLine x a) (rawLine x c)).im = 0) :
+    a=b ∧ b=c := by
+  rw [line_loop_im, mul_eq_zero] at h₁ h₂
+  have h₁ := h₁.resolve_left hx.ne'
+  have h₂ := h₂.resolve_left hx.ne'
+  have hp (u v : ℝ) (hu : |u| < x) (hv : |v| < x) : 0 < x^2+u*v := by
+    have h := (mul_le_mul_of_nonneg_right hu.le (abs_nonneg v)).trans_lt (mul_lt_mul_of_pos_left hv hx)
+    rw [← abs_mul] at h
+    have h' := neg_abs_le (u*v)
+    nlinarith only [h,h']
+  have hsum : 0 < 3*x^2+a*b+c*(a+b) := by
+    linarith only [hp a b ha hb, hp c a hc ha, hp c b hc hb,
+      show 3*x^2+a*b+c*(a+b) = (x^2+a*b)+(x^2+c*a)+(x^2+c*b) by ring]
+  have hd : (a-b)*(3*x^2+a*b+c*(a+b)) = 0 := by
+    linear_combination h₁ - h₂
+  have hab : a=b := sub_eq_zero.mp ((mul_eq_zero.mp hd).resolve_right hsum.ne')
+  subst b
+  have he : (c-a)*(x^2+a^2) = 0 := by linear_combination h₁
+  exact ⟨rfl, (sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_right (by positivity))).symm⟩
+
+#print axioms two_real_line_loops_force_trace_equality
 #print axioms actual_trace_orientation_controls_transport
 #print axioms raw_bargmann_loop_real_iff
 #print axioms flat_product_magnitude
