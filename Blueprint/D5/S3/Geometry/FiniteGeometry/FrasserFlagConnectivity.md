@@ -64,6 +64,10 @@ $$\begin{aligned}&[\operatorname{Fintype}\left(P\right)] [\operatorname{Finite}\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity` (`✓ std3`). ∎
 
+*Resolves.* `Problems/frasser-2026-expanded-flag-graph-connectivity` (proved) by `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"frasser-2026-expanded-flag-graph-connectivity","declaration_gid":"D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Carlos E. Frasser (2026). *From Projective Planes to Symmetric Designs: Regular K-Geodetic Graphs via Clique-Expansion of Flag Graphs*. DOI: [10.48550/arXiv.2612.17499](https://doi.org/10.48550/arXiv.2612.17499). URL: <https://arxiv.org/abs/2612.17499v1>.
