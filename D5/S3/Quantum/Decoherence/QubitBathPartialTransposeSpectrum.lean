@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Decoherence.QubitBathHeatOptimality
 import D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite
+import D5.S3.Quantum.Foundation.FiniteHermitianTraceDuality
 import D5.S3.Quantum.Information.PartialTrace.Isometries
 import D5.S3.QuantumBounds.NegativityReductionInclusionRefutation
 import Mathlib.Topology.Order.IntermediateValue
@@ -35,7 +36,8 @@ open D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance
   (partialTrace_isometries partialTraceLeft_isometries)
 open D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
 open D5.S3.Quantum.Entanglement.StructuredNegativityCoincidenceRefutation (eigenvalues)
-open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm traceNorm_hermitian_eq_sum_abs)
+open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
+open D5.S3.Quantum.Foundation.FiniteHermitianTraceDuality (traceNorm_hermitian_eq_sum_abs)
 open D5.S3.QuantumBounds.NegativityReductionInclusionRefutation (negativity)
 
 private abbrev M₂ := Matrix Qubit Qubit ℂ

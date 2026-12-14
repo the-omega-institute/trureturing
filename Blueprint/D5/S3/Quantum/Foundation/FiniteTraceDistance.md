@@ -78,19 +78,7 @@ $$\forall m \in FiniteType, n \in FiniteType, R \in RCLike, A \in \operatorname{
 
 The positive square root is positive semidefinite and has nonnegative real trace.
 
-**Theorem 1.7 (Trace norm of a Hermitian matrix).**
-
-Lean statement: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_hermitian_eq_sum_abs`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_hermitian_eq_sum_abs` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The trace norm of a finite complex Hermitian matrix equals the sum of the absolute values of its eigenvalues, counted with multiplicity. The spectral decomposition diagonalizes the positive absolute value of the matrix with these diagonal entries.
-
-**Theorem 1.8 (Unitary maximum formula).**
+**Theorem 1.7 (Unitary maximum formula).**
 
 $$\forall n \in FiniteType, A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\right),\; \left(\exists U \in \operatorname{unitaryGroup}\left(n, \mathbb{C}\right),\; \operatorname{re}\left(\operatorname{trace}\left(\operatorname{val}\left(U\right) \cdot A\right)\right) = \operatorname{traceNorm}\left(A\right)\right) \land \left(\forall U \in \operatorname{unitaryGroup}\left(n, \mathbb{C}\right),\; \operatorname{re}\left(\operatorname{trace}\left(\operatorname{val}\left(U\right) \cdot A\right)\right) \le \operatorname{traceNorm}\left(A\right)\right)$$
 
@@ -102,7 +90,7 @@ $$\forall n \in FiniteType, A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\ri
 
 A unitary attains the trace norm as the real trace of its product with A, and every unitary gives a value at most the trace norm. Here val denotes the underlying matrix. The formula holds in every finite complex square dimension, including the empty type.
 
-**Theorem 1.9 (Trace norm triangle inequality).**
+**Theorem 1.8 (Trace norm triangle inequality).**
 
 $$\forall n \in FiniteType, A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\right), B \in \operatorname{Matrix}\left(n, n, \mathbb{C}\right),\; \operatorname{traceNorm}\left(A + B\right) \le \operatorname{traceNorm}\left(A\right) + \operatorname{traceNorm}\left(B\right)$$
 
@@ -114,7 +102,7 @@ $$\forall n \in FiniteType, A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\ri
 
 The retained SVD proof identifies the norm as the maximum real trace over unitaries; trace additivity gives the bound.
 
-**Theorem 1.10 (Positive trace norm).**
+**Theorem 1.9 (Positive trace norm).**
 
 $$\forall n \in FiniteType, R \in RCLike, A \in \operatorname{Matrix}\left(n, n, R\right),\; \operatorname{PosSemidef}\left(A\right) \Rightarrow \operatorname{embed}\left(R, \operatorname{traceNorm}\left(A\right)\right) = \operatorname{trace}\left(A\right)$$
 
@@ -126,7 +114,7 @@ $$\forall n \in FiniteType, R \in RCLike, A \in \operatorname{Matrix}\left(n, n,
 
 For a positive semidefinite matrix, the Gram matrix is its square and its positive square root is the original matrix.
 
-**Definition 1.11 (Canonical channel on matrix coordinates).**
+**Definition 1.10 (Canonical channel on matrix coordinates).**
 
 $$\forall n \in FiniteType, C \in \operatorname{QuantumChannel}\left(n, n\right), A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\right),\; \operatorname{act}\left(C, A\right) = \operatorname{raw}\left(\operatorname{applyCP}\left(C, \operatorname{toCstar}\left(A\right)\right)\right)$$
 
@@ -138,7 +126,7 @@ $$\forall n \in FiniteType, C \in \operatorname{QuantumChannel}\left(n, n\right)
 
 The matrix coordinate equivalence transports the actual completely positive map.
 
-**Definition 1.12 (Actual density distance).**
+**Definition 1.11 (Actual density distance).**
 
 $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), sigma \in \operatorname{DensityState}\left(n\right),\; \operatorname{traceDistance}\left(rho, sigma\right) = \frac{\operatorname{traceNorm}\left(\operatorname{raw}\left(rho\right) - \operatorname{raw}\left(sigma\right)\right)}{2}$$
 
@@ -150,7 +138,7 @@ $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), s
 
 The canonical density-state values are converted to matrices before taking half the trace norm of their difference.
 
-**Theorem 1.13 (Nonnegative density distance).**
+**Theorem 1.12 (Nonnegative density distance).**
 
 $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), sigma \in \operatorname{DensityState}\left(n\right),\; 0 \le \operatorname{traceDistance}\left(rho, sigma\right)$$
 
@@ -162,7 +150,7 @@ $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), s
 
 Trace-norm nonnegativity gives the lower endpoint of the density-distance interval.
 
-**Theorem 1.14 (Symmetry).**
+**Theorem 1.13 (Symmetry).**
 
 $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), sigma \in \operatorname{DensityState}\left(n\right),\; \operatorname{traceDistance}\left(rho, sigma\right) = \operatorname{traceDistance}\left(sigma, rho\right)$$
 
@@ -174,7 +162,7 @@ $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), s
 
 Reversing the state difference negates the matrix and preserves its trace norm.
 
-**Theorem 1.15 (Density distance triangle inequality).**
+**Theorem 1.14 (Density distance triangle inequality).**
 
 $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), sigma \in \operatorname{DensityState}\left(n\right), tau \in \operatorname{DensityState}\left(n\right),\; \operatorname{traceDistance}\left(rho, tau\right) \le \operatorname{traceDistance}\left(rho, sigma\right) + \operatorname{traceDistance}\left(sigma, tau\right)$$
 
@@ -186,7 +174,7 @@ $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), s
 
 Split the state difference through the intermediate state and apply the trace-norm triangle inequality.
 
-**Theorem 1.16 (All density distances are at most one).**
+**Theorem 1.15 (All density distances are at most one).**
 
 $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), sigma \in \operatorname{DensityState}\left(n\right),\; \operatorname{traceDistance}\left(rho, sigma\right) \le 1$$
 
@@ -198,7 +186,7 @@ $$\forall n \in FiniteType, rho \in \operatorname{DensityState}\left(n\right), s
 
 Each density matrix has trace norm one; the triangle inequality bounds their difference by two.
 
-**Theorem 1.17 (Orthogonal positive difference).**
+**Theorem 1.16 (Orthogonal positive difference).**
 
 $$\forall n \in Type,\; [\operatorname{Fintype}\left(n\right)] [\operatorname{DecidableEq}\left(n\right)] \forall A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\right), B \in \operatorname{Matrix}\left(n, n, \mathbb{C}\right),\; \operatorname{PosSemidef}\left(A\right) \Rightarrow \left(\operatorname{PosSemidef}\left(B\right) \Rightarrow \left(A \cdot B = 0 \Rightarrow \operatorname{traceNorm}\left(A - B\right) = \operatorname{re}\left(\operatorname{trace}\left(A\right)\right) + \operatorname{re}\left(\operatorname{trace}\left(B\right)\right)\right)\right)$$
 
@@ -210,7 +198,7 @@ $$\forall n \in Type,\; [\operatorname{Fintype}\left(n\right)] [\operatorname{De
 
 For positive semidefinite complex matrices A and B with A B zero, A plus B is the positive square root of the Gram matrix of A minus B. The trace norm is therefore the sum of their real traces.
 
-**Theorem 1.18 (Hermitian Jordan mass).**
+**Theorem 1.17 (Hermitian Jordan mass).**
 
 $$\forall n \in FiniteType, A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\right),\; \operatorname{Matrix.IsHermitian}(A) \Rightarrow \operatorname{traceNorm}\left(A\right) = \operatorname{re}\left(\operatorname{trace}\left(\operatorname{posPart}\left(A\right)\right)\right) + \operatorname{re}\left(\operatorname{trace}\left(\operatorname{negPart}\left(A\right)\right)\right)$$
 
@@ -222,7 +210,7 @@ $$\forall n \in FiniteType, A \in \operatorname{Matrix}\left(n, n, \mathbb{C}\ri
 
 For a Hermitian matrix A, its trace norm equals the sum of the real traces of its positive and negative Jordan parts.
 
-**Theorem 1.19 (Every CPTP channel contracts trace distance).**
+**Theorem 1.18 (Every CPTP channel contracts trace distance).**
 
 $$\forall n \in FiniteType, C \in \operatorname{QuantumChannel}\left(n, n\right), rho \in \operatorname{DensityState}\left(n\right), sigma \in \operatorname{DensityState}\left(n\right),\; \operatorname{traceDistance}\left(\operatorname{mapState}\left(C, rho\right), \operatorname{mapState}\left(C, sigma\right)\right) \le \operatorname{traceDistance}\left(rho, sigma\right)$$
 
@@ -261,7 +249,6 @@ The two Kronecker algebra embeddings preserve the exponential and their images c
 - Truth anchor: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm`
 - Truth anchor: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_add_le`
 - Truth anchor: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_eq_max_re_tr_U`
-- Truth anchor: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_hermitian_eq_sum_abs`
 - Truth anchor: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_neg`
 - Truth anchor: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_nonneg`
 - Truth anchor: `D5/S3/Quantum/Foundation/FiniteTraceDistance.traceNorm_of_posSemidef`

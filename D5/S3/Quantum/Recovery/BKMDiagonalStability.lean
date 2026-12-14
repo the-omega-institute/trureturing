@@ -11,6 +11,7 @@ import D5.S3.Quantum.Recovery.BKMSpectralVariance
 import D5.S3.Quantum.Entanglement.TavakoliMorelliIncompleteEAM
 import D5.S3.Quantum.Dynamics.EntropyProductionCoherenceDeletionIdentity
 import D5.S3.Quantum.Entanglement.PermutationCriteria.BellBlocks
+import D5.S3.Quantum.Foundation.FiniteHermitianTraceDuality
 import D5.S3.Quantum.Schatten.TraceNorm
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -284,8 +285,8 @@ end ColumnAggregation
 section DiagonalRecovery
 
 open scoped ComplexOrder MatrixOrder
-open D5.S3.Quantum.Foundation.FiniteTraceDistance
-  (traceNorm traceNorm_of_posSemidef traceNorm_hermitian_eq_sum_abs)
+open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm traceNorm_of_posSemidef)
+open D5.S3.Quantum.Foundation.FiniteHermitianTraceDuality (traceNorm_hermitian_eq_sum_abs)
 open D5.S3.Quantum.Entanglement.ConicalDesignConcurrenceComparability (traceNorm_smul_nonneg)
 open D5.S3.Quantum.Dynamics.EntropyProductionCoherenceDeletionIdentity (cfc_diagonal)
 

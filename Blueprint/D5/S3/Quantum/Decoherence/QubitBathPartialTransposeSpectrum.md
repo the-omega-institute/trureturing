@@ -89,5 +89,6 @@ For r = 1, s = 1/2 and Q = Δ/2, the same heat and target admit both zero negati
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathPartialTransposeSpectrum.partialTranspose_spectrum`
 - Dependency: [D5/S3/Quantum/Decoherence/QubitBathHeatOptimality](QubitBathHeatOptimality.md)
 - Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/Bipartite](../Entanglement/AbsolutePPT/Bipartite.md)
+- Dependency: [D5/S3/Quantum/Foundation/FiniteHermitianTraceDuality](../Foundation/FiniteHermitianTraceDuality.md)
 - Dependency: [D5/S3/Quantum/Information/PartialTrace/Isometries](../Information/PartialTrace/Isometries.md)
 - Dependency: [D5/S3/QuantumBounds/NegativityReductionInclusionRefutation](../../QuantumBounds/NegativityReductionInclusionRefutation.md)
