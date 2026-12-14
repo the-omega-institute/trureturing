@@ -42,31 +42,52 @@ private theorem cutoff_spec {n b : ℝ} (hb : 1 < b) (hc : b^3 = n + 1) :
     field_simp
     ring
 
-theorem cap_gap {n b : ℝ} (hb : 1 < b) (hc : b^3 = n + 1) :
+theorem cap_gap {n b : ℝ} (hc : b^3 = n + 1) :
     inheritedCapMass n (capCut b) - uniformCapMass (capCut b) =
       (b - 1)*(b + 1)^3 / (b^2 + b + 1)^2 := by
-  obtain ⟨_, _, hcut⟩ := cutoff_spec hb hc
-  have hbn : b ≠ 0 := by linarith
-  have hd : b^2 + b + 1 ≠ 0 := by positivity
+  have hden : 0 < b^2 + b + 1 := by nlinarith [sq_nonneg (b + 1/2)]
+  have hcut : 1 + n * capCut b = b ^ 2 := by
+    have hn : n = b^3 - 1 := by linarith
+    unfold capCut
+    rw [hn]
+    calc
+      1 + (b^3 - 1) * ((b+1) / (b^2+b+1)) =
+          ((b^2+b+1) + (b^3-1)*(b+1)) / (b^2+b+1) := by
+        rw [add_div (b^2+b+1) ((b^3-1)*(b+1)), div_self hden.ne', mul_div_assoc]
+      _ = b^2 := (div_eq_iff hden.ne').2 (by ring)
   unfold inheritedCapMass uniformCapMass
   rw [hcut, ← hc]
   unfold capCut
-  field_simp
-  ring
+  by_cases hb : b = 0
+  · simp [hb]
+  · field_simp [hb, hden.ne']
+    ring
 
-theorem density_ge_one_iff {n b s : ℝ} (hb : 1 < b)
-    (hc : b^3 = n + 1) (hs : 0 ≤ s) :
-    1 ≤ localDensity n s ↔ s ≤ capCut b := by
-  obtain ⟨_, _, hcut⟩ := cutoff_spec hb hc
+theorem density_ge_one_iff {n b s : ℝ} (hb : 1 < b) (hc : b^3 = n + 1) :
+    1 ≤ localDensity n s ↔ 0 < 1+n*s ∧ s ≤ capCut b := by
   have hcub := pow_lt_pow_left₀ hb (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (3 : ℕ) ≠ 0)
   have hn : 0 < n := by nlinarith only [hc, hcub]
-  have hden : 0 < 1 + n*s := by positivity
-  have hbpos : 0 < b^2 := by positivity
-  unfold localDensity
-  rw [le_div_iff₀ (pow_pos hden 3), one_mul, ← hc,
-    show (b^3)^2 = (b^2)^3 by ring,
-    pow_le_pow_iff_left₀ hden.le hbpos.le (by decide : (3 : ℕ) ≠ 0), ← hcut]
-  constructor <;> intro h <;> nlinarith only [h, hn]
+  have hcut : 1 + n * capCut b = b ^ 2 := by
+    have hden : 0 < b^2 + b + 1 := by positivity
+    have he : n = b^3 - 1 := by linarith
+    unfold capCut
+    rw [he]
+    field_simp
+    ring
+  by_cases hd : 0 < 1+n*s
+  · rw [and_iff_right hd]
+    have hbpos : 0 < b^2 := by positivity
+    unfold localDensity
+    rw [le_div_iff₀ (pow_pos hd 3), one_mul, ← hc,
+      show (b^3)^2 = (b^2)^3 by ring,
+      pow_le_pow_iff_left₀ hd.le hbpos.le (by decide : (3 : ℕ) ≠ 0), ← hcut]
+    constructor <;> intro h <;> nlinarith only [h, hn]
+  · simp only [hd, false_and, iff_false]
+    have hpow : (1+n*s)^3 ≤ 0 := by
+      have hh : 1+n*s ≤ 0 := le_of_not_gt hd
+      nlinarith only [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg (1+n*s)) hh]
+    have hnonpos : localDensity n s ≤ 0 := div_nonpos_of_nonneg_of_nonpos (sq_nonneg _) hpow
+    linarith
 
 theorem fresh_volume_fraction {a : ℝ} (ha : 0 ≤ a) :
     (planarArea (planarCap a)).toReal / (planarArea (planarCap 1)).toReal = a^2 := by
@@ -187,7 +208,7 @@ private theorem signed_event_maximum {α : Type*} [MeasurableSpace α] {μ : Mea
   linarith [upper Eᶜ hE.compl]
 
 
-theorem corner_all_events_optimum {n : ℕ} {b : ℝ}
+private theorem corner_all_events_optimum_of_one_lt {n : ℕ} {b : ℝ}
     (hb : 1 < b) (hc : b^3 = (n : ℝ) + 1) :
     MeasurableSet (planarCap (capCut b)) ∧
     planarCap (capCut b) ⊆ planarCap 1 ∧
@@ -211,7 +232,7 @@ theorem corner_all_events_optimum {n : ℕ} {b : ℝ}
   have hcapGap : eventGap n (planarCap (capCut b)) =
       (b-1)*(b+1)^3 / (b^2+b+1)^2 := by
     rw [eventGap, inherited_volume_fraction n hcap0.le, fresh_volume_fraction hcap0.le]
-    exact cap_gap hb hc
+    exact cap_gap hc
   have hgn : 0 ≤ (b-1)*(b+1)^3 / (b^2+b+1)^2 := by positivity
   have hCapMeas := (isClosed_planarCap (capCut b)).measurableSet
   refine ⟨hCapMeas, hCapSub, hcapGap, ⟨⟨planarCap (capCut b), hCapMeas, hCapSub, ?_⟩, ?_⟩⟩
@@ -234,12 +255,13 @@ theorem corner_all_events_optimum {n : ℕ} {b : ℝ}
     ext z
     constructor
     · rintro ⟨hg', hz'⟩
-      have hsum : 0 ≤ z.1 + z.2 := add_nonneg hz'.1 hz'.2.1
       have hge : 1 ≤ localDensity (n : ℝ) (z.1 + z.2) := sub_nonneg.mp hg'
-      exact ⟨hz'.1, hz'.2.1, (density_ge_one_iff hb hc hsum).mp hge⟩
+      exact ⟨hz'.1, hz'.2.1, ((density_ge_one_iff hb hc).mp hge).2⟩
     · intro hz'
       have hs : 0 ≤ z.1 + z.2 := add_nonneg hz'.1 hz'.2.1
-      have hge := (density_ge_one_iff hb hc hs).mpr hz'.2.2
+      have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+      have hden : 0 < 1 + (n : ℝ)*(z.1 + z.2) := by positivity
+      have hge := (density_ge_one_iff hb hc).mpr ⟨hden, hz'.2.2⟩
       exact ⟨sub_nonneg.mpr hge, hCapSub hz'⟩
   rintro _ ⟨E, hE, hsub, rfl⟩
   have htest := (signed_event_maximum hg hgI hz).2 ⟨E, hE, rfl⟩
@@ -254,13 +276,51 @@ theorem corner_all_events_optimum {n : ℕ} {b : ℝ}
     abs_div, abs_of_pos hV]
   exact div_le_div_of_nonneg_right htest hV.le
 
+theorem corner_all_events_optimum {n : ℕ} {b : ℝ} (hc : b^3 = (n : ℝ) + 1) :
+    MeasurableSet (planarCap (capCut b)) ∧
+    planarCap (capCut b) ⊆ planarCap 1 ∧
+    eventGap n (planarCap (capCut b)) = (b-1)*(b+1)^3 / (b^2+b+1)^2 ∧
+    IsGreatest {r : ℝ | ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
+      r = |eventGap n E|} ((b-1)*(b+1)^3 / (b^2+b+1)^2) := by
+  have hdiff : b^2 + b + 1 > 0 := by nlinarith [sq_nonneg (b + 1/2)]
+  have hbfactor : (b - 1) * (b^2 + b + 1) = (n : ℝ) := by
+    linear_combination hc
+  by_cases hn : n = 0
+  · subst n
+    simp only [Nat.cast_zero] at hbfactor
+    have hb : b = 1 := by
+      rcases mul_eq_zero.mp hbfactor with h | h
+      · linarith
+      · exact (hdiff.ne' h).elim
+    subst b
+    have hgap (E : Set (ℝ × ℝ)) : eventGap 0 E = 0 := by
+      have hf : cornerCoordinates 0 = id := by
+        funext z
+        simp [cornerCoordinates]
+      simp [eventGap, hf]
+    have hcap : capCut 1 = 2/3 := by norm_num [capCut]
+    have hsub : planarCap (capCut 1) ⊆ planarCap 1 := by
+      intro z hz
+      refine ⟨hz.1, hz.2.1, hz.2.2.trans ?_⟩
+      norm_num [hcap]
+    have hmeas := (isClosed_planarCap (capCut 1)).measurableSet
+    refine ⟨hmeas, hsub, by norm_num [hgap], ?_⟩
+    norm_num
+    refine ⟨⟨∅, MeasurableSet.empty, empty_subset _, by simp [hgap]⟩, ?_⟩
+    rintro _ ⟨E, _, _, rfl⟩
+    simp [hgap]
+  · have hn' : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+    have hp : 0 < (b - 1) * (b^2 + b + 1) := hbfactor.symm ▸ hn'
+    have hb : 1 < b := sub_pos.mp ((mul_pos_iff_of_pos_right hdiff).mp hp)
+    exact corner_all_events_optimum_of_one_lt hb hc
+
 /-- Seven marked returns give the exact discrepancy over all local Borel events. -/
 theorem seven_returns_variation :
     eventGap 7 (planarCap (3/7)) = 27/49 ∧
     IsGreatest {r : ℝ | ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
       r = |eventGap 7 E|} (27/49) := by
   obtain ⟨_, _, cap, optimum⟩ := corner_all_events_optimum (n := 7) (b := 2)
-    (by norm_num) (by norm_num)
+    (by norm_num)
   exact ⟨by norm_num [capCut] at cap ⊢; exact cap, by norm_num at optimum ⊢; exact optimum⟩
 
 private noncomputable def uniformVariation (b : ℝ) : ℝ :=
@@ -353,15 +413,13 @@ theorem uniform_variation_asymptotic :
       (1 - sSup {r : ℝ | ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
         r = |eventGap n E|}) * (n : ℝ) ^ (2/3 : ℝ)) atTop (𝓝 3) := by
   apply uniform_scalar_asymptotic.congr'
-  filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+  refine Eventually.of_forall fun n => ?_
   let b : ℝ := ((n : ℝ) + 1) ^ (1/3 : ℝ)
-  have hn' : 1 ≤ (n : ℝ) := by exact_mod_cast hn
-  have hb : 1 < b := Real.one_lt_rpow (by linarith) (by norm_num)
   have hc : b^3 = (n : ℝ) + 1 := by
     dsimp [b]
     rw [← Real.rpow_mul_natCast (by positivity : 0 ≤ (n : ℝ) + 1)]
     norm_num
-  have heq := (corner_all_events_optimum (n := n) hb hc).2.2.2.csSup_eq
+  have heq := (corner_all_events_optimum (n := n) hc).2.2.2.csSup_eq
   simpa only [heq, uniformVariation, b]
 
 end D5.S3.Geometry.UnitQuaternions.OctantRestart

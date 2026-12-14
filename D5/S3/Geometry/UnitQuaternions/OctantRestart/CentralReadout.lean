@@ -32,19 +32,19 @@ theorem centeredScale_iterate (a : ℝ) (c z : ℝ × ℝ) (j : ℕ) :
     rw [Function.iterate_succ_apply', ih]
     simp [centeredScale, smul_smul, pow_succ']
 
-theorem central_restart_density_constant (r : ℕ) (hr : 0 < r)
+theorem central_restart_density_constant (a : ℝ) (ha : |a| < 1)
     {S : Set (ℝ × ℝ)} {c : ℝ × ℝ} (hc : c ∈ S) (w : (ℝ × ℝ) → ℝ)
     (hw : ContinuousWithinAt w S c) (hnonzero : w c ≠ 0)
-    (hmaps : MapsTo (centeredScale ((-1/2 : ℝ)^r) c) S S)
-    {k : ℝ} (h : ∀ z ∈ S, w (centeredScale ((-1/2 : ℝ)^r) c z) = k * w z) :
-    ∀ z ∈ S, w z = w c := by
-  let a : ℝ := (-1/2)^r
+    (hmaps : MapsTo (centeredScale a c) S S)
+    {k : ℝ} (h : ∀ z ∈ S, w (centeredScale a c z) = k * w z) :
+    k = 1 ∧ ∀ z ∈ S, w z = w c := by
   have hcFixed : centeredScale a c c = c := by simp [centeredScale]
   have hk : k = 1 := by
     have hh := h c hc
     change w (centeredScale a c c) = k * w c at hh
     rw [hcFixed] at hh
     exact mul_right_cancel₀ hnonzero (hh.symm.trans (one_mul (w c)).symm)
+  refine ⟨hk, ?_⟩
   intro z hz
   have hmem (j : ℕ) : (centeredScale a c)^[j] z ∈ S := by
     induction j with
@@ -54,11 +54,6 @@ theorem central_restart_density_constant (r : ℕ) (hr : 0 < r)
     induction j with
     | zero => rfl
     | succ j ih => rw [Function.iterate_succ_apply', h _ (hmem j), hk, one_mul, ih]
-  have ha : |a| < 1 := by
-    rw [show a = (-1/2 : ℝ)^r by rfl, abs_pow]
-    apply pow_lt_one₀ _ _ hr.ne'
-    · positivity
-    · norm_num
   have hp := tendsto_pow_atTop_nhds_zero_of_abs_lt_one ha
   have hiter : Tendsto (fun j : ℕ => (centeredScale a c)^[j] z) atTop (𝓝 c) := by
     have hconst : Tendsto (fun _ : ℕ => c) atTop (𝓝 c) := tendsto_const_nhds
@@ -227,8 +222,13 @@ theorem central_restart_law_iff_constant (r : ℕ) (hr : 0 < r)
         _ = (a^2 * ∫ z in E, w (centeredScale a restartBarycenter z) ∂planarArea) * T := by ring
         _ = (∫ z in E, w z ∂planarArea) * M := hcross
         _ = _ := mul_comm _ _
-    exact central_restart_density_constant r hr barycenter_mem w
-      (hw _ barycenter_mem) hc.ne' hmaps he
+    have hac : |a| < 1 := by
+      rw [show a = (-1/2 : ℝ)^r by rfl, abs_pow]
+      apply pow_lt_one₀ _ _ hr.ne'
+      · positivity
+      · norm_num
+    exact (central_restart_density_constant a hac barycenter_mem w
+      (hw _ barycenter_mem) hc.ne' hmaps he).2
   · intro h E hE hsub
     have hSame (G : Set (ℝ × ℝ)) (hG : MeasurableSet G) (hGS : G ⊆ S) :
         (∫ z in G, w (f z) ∂planarArea) = ∫ z in G, w z ∂planarArea :=

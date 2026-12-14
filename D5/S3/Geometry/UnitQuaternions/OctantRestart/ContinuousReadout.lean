@@ -33,9 +33,6 @@ private theorem heldCap_sub (n : ℕ) : heldCap n ⊆ planarCap 1 := by
     (div_le_iff₀ hd).mpr ((one_mul (1 + (n : ℝ))).symm ▸ hn)
   exact ⟨hz.1, hz.2.1, hz.2.2.trans hsmall⟩
 
-private theorem corner_mem : (0 : ℝ × ℝ) ∈ planarCap 1 :=
-  ⟨le_rfl, le_rfl, by norm_num⟩
-
 theorem held_corner_mass_scaled (w : ℝ × ℝ → ℝ)
     (hw : ContinuousWithinAt w (planarCap 1) 0) (hint : IntegrableOn w (planarCap 1) planarArea) :
     Tendsto (fun n : ℕ => ((n : ℝ)+1)^2 *
@@ -181,11 +178,11 @@ private noncomputable def conditionalMass (w : ℝ × ℝ → ℝ) (n : ℕ)
   freshMass w (cornerCoordinates n '' E) / heldMass w n
 
 private theorem held_mass_tendsto_zero (w : ℝ × ℝ → ℝ)
-    (hw : ContinuousOn w (planarCap 1)) : Tendsto (heldMass w) atTop (𝓝 0) := by
+    (hw : ContinuousWithinAt w (planarCap 1) 0)
+    (hint : IntegrableOn w (planarCap 1) planarArea) : Tendsto (heldMass w) atTop (𝓝 0) := by
   have h : Tendsto (fun n : ℕ => 1 / ((n : ℝ)+1)) atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
-  have h' := (held_corner_mass_scaled w (hw 0 corner_mem)
-    (hw.integrableOn_compact isCompact_planarCap_unit)).mul (h.pow 2)
+  have h' := (held_corner_mass_scaled w hw hint).mul (h.pow 2)
   simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero] at h'
   refine h'.congr' (Eventually.of_forall fun n => ?_)
   change (((n : ℝ)+1)^2 * heldMass w n) * (1 / ((n : ℝ)+1))^2 = heldMass w n
@@ -194,15 +191,16 @@ private theorem held_mass_tendsto_zero (w : ℝ × ℝ → ℝ)
     mul_div_cancel_right₀ _ (pow_ne_zero _ hnonzero)]
 
 theorem continuous_corner_event_witness (w : ℝ × ℝ → ℝ)
-    (hw : ContinuousOn w (planarCap 1)) (hpos : 0 < w 0) {ε : ℝ} (he : 0 < ε) :
+    (hw : ContinuousWithinAt w (planarCap 1) 0)
+    (hint : IntegrableOn w (planarCap 1) planarArea)
+    (hnonzero : w 0 ≠ 0) {ε : ℝ} (he : 0 < ε) :
     ∃ E : Set (ℝ × ℝ), MeasurableSet E ∧ E ⊆ planarCap 1 ∧
       ∀ᶠ n : ℕ in atTop, 1-ε < conditionalMass w n E - freshMass w E := by
-  have hsmall := (held_mass_tendsto_zero w hw).eventually_lt_const (show 0 < ε/2 by positivity)
+  have hsmall := (held_mass_tendsto_zero w hw hint).eventually_lt_const (show 0 < ε/2 by positivity)
   obtain ⟨m, hm⟩ := hsmall.exists
   refine ⟨heldCap m, (isClosed_planarCap _).measurableSet, heldCap_sub m, ?_⟩
   have hbound : 1 - ε/2 < 1 := by linarith
-  have hratio := held_corner_mass_ratio w (hw 0 corner_mem)
-    (hw.integrableOn_compact isCompact_planarCap_unit) hpos.ne' m
+  have hratio := held_corner_mass_ratio w hw hint hnonzero m
   filter_upwards [hratio.eventually_const_lt hbound] with n hn
   change 1-ε < freshMass w (cornerCoordinates n '' heldCap m) / heldMass w n - heldMass w m
   rw [image_heldCap n m]
@@ -215,19 +213,16 @@ private noncomputable def weightedVariation (w : ℝ × ℝ → ℝ) (n : ℕ) :
     r = |conditionalMass w n E - freshMass w E|}
 
 theorem continuous_corner_variation_tendsto_one (w : ℝ × ℝ → ℝ)
-    (hw : ContinuousOn w (planarCap 1))
-    (hnonneg : ∀ z ∈ planarCap 1, 0 ≤ w z) (hpos : 0 < w 0)
+    (hw : ContinuousWithinAt w (planarCap 1) 0)
+    (hint : IntegrableOn w (planarCap 1) planarArea)
+    (hnonneg : 0 ≤ᵐ[planarArea.restrict (planarCap 1)] w) (hpos : 0 < w 0)
     (hnormalized : freshMass w (planarCap 1) = 1) :
     Tendsto (weightedVariation w) atTop (𝓝 1) := by
   have hV : 0 ≤ (planarArea (planarCap 1)).toReal := ENNReal.toReal_nonneg
-  have hint : IntegrableOn w (planarCap 1) planarArea :=
-    hw.integrableOn_compact isCompact_planarCap_unit
   have hmono (E F : Set (ℝ × ℝ)) (hEF : E ⊆ F) (hF : F ⊆ planarCap 1) :
       freshMass w E ≤ freshMass w F := by
-    have hc : ∀ᵐ z ∂planarArea.restrict (planarCap 1), z ∈ planarCap 1 :=
-      ae_restrict_mem (isClosed_planarCap _).measurableSet
     have hnonnegF : 0 ≤ᵐ[planarArea.restrict F] w :=
-      (ae_mono (Measure.restrict_mono hF le_rfl)) (hc.mono hnonneg)
+      (ae_mono (Measure.restrict_mono hF le_rfl)) hnonneg
     exact div_le_div_of_nonneg_right
       (setIntegral_mono_set (hint.mono_set hF) hnonnegF (Eventually.of_forall hEF)) hV
   have hzero (E : Set (ℝ × ℝ)) (hE : E ⊆ planarCap 1) : 0 ≤ freshMass w E := by
@@ -258,7 +253,7 @@ theorem continuous_corner_variation_tendsto_one (w : ℝ × ℝ → ℝ)
   refine tendsto_order.2 ⟨?_, ?_⟩
   · intro a ha
     obtain ⟨E, hm, hE, he⟩ :=
-      continuous_corner_event_witness w hw hpos (sub_pos.mpr ha)
+      continuous_corner_event_witness w hw hint hpos.ne' (sub_pos.mpr ha)
     filter_upwards [he] with n hn
     have hmem :
         |conditionalMass w n E - freshMass w E| ∈
