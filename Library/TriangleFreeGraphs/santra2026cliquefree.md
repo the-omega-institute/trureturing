@@ -32,9 +32,15 @@ also excluded.
 
 For `r = ω(G) = 3`, the target upper bound asks for a choice from
 every assignment of two-element lists that makes all triangles
-nonmonochromatic. Lean uses the family of all three-cliques of the same
-ambient graph and keeps the three exclusions as induced-subgraph
-conditions. There is no added exclusion of five-cycles. The
-equivalence reduces this upper bound to ordinary two-coloring on
-equal-list layers and list-coloring of selected triangle subfamilies
-with strict surplus. Both obligations remain part of the question.
+nonmonochromatic. In this exposition, we specialize the general two-list
+theorem to the full triangle family of each finite graph in Santra's class.
+The source problem excludes induced squares, diamonds, and chains of five
+triangles, and permits induced five-cycles. The equivalence reduces this
+upper bound to ordinary two-coloring on equal-list layers and list-coloring
+of selected triangle subfamilies with strict surplus. Both obligations
+remain part of the question.
+
+The frozen counting theorem applies to any triangle subfamily of a finite
+graph with clique number at most three and no induced square or diamond.
+If the subfamily has more triangles than vertices in their union, it has
+at least 34 vertices in that union.
