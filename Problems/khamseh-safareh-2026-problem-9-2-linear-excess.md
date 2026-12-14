@@ -2,7 +2,6 @@
 slug: khamseh-safareh-2026-problem-9-2-linear-excess
 bibkey: khamsehsafareh2026doublestars
 doi: 10.48550/arXiv.2612.18292
-url: https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound.exists_blowup_linear_excess
@@ -70,6 +69,14 @@ $a\geq13$ has $N>2a+2$, $28a<13(N+1)$, and a coloring of $K_N$ for which
 and all injective vertex maps preserving the tree edges into the
 complement of the corresponding color graph.
 
+## Triage
+
+The linear-excess subquestion is proved. The existence and value of the
+limit, and the questions about $t\geq4$ and the unbalanced cases of
+Question 1.2 in Problem 9.2, remain open here. The first sentence of
+Problem 9.1 and its full equality classification remain open pending the
+lower-leaf cases. [Issue #44255](https://github.com/the-omega-institute/trureturing/issues/44255)
+
 ### What the settlement shows
 
 The result is recorded under GID
@@ -83,14 +90,6 @@ Restriction to smaller complete hosts preserves avoidance, so
 $R^3_2(D(a,a))\geq N+1>28a/13$. This gives $\delta=2/13$ and
 $\liminf_{a\to\infty} R^3_2(D(a,a))/a\geq28/13$.
 Determining the exact limit remains open.
-
-## Triage
-
-The linear-excess subquestion is proved. The existence and value of the
-limit, and the questions about $t\geq4$ and the unbalanced cases of
-Question 1.2 in Problem 9.2, remain open here. The first sentence of
-Problem 9.1 and its full equality classification remain open pending the
-lower-leaf cases. [Issue #44255](https://github.com/the-omega-institute/trureturing/issues/44255)
 
 ## ASSUMED-UNVERIFIED
 
