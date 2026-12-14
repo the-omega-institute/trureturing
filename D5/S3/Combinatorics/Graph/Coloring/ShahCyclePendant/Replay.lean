@@ -174,7 +174,7 @@ theorem allClauses_and (P : Clause → Prop) (f g : Fmla)
 open Lean Elab Term
 open Mathlib.Tactic.Sat (buildClause fromLRATAux)
 
-def Clausewise (p : Sat.Clause → Prop) (f : Sat.Fmla) : Prop :=
+private def Clausewise (p : Sat.Clause → Prop) (f : Sat.Fmla) : Prop :=
   ∀ c ∈ f, p c
 
 -- Follow the balanced conjunction tree produced by Mathlib's DIMACS elaborator.

@@ -263,7 +263,6 @@ private partial def buildInitialProofs (clauses : Array (Array Int)) (context : 
 
 private partial def buildWitnessProofs (p : Expr) (proofs : Array Expr)
     (tree : FormulaTree) : TermElabM Expr := do
-  let type := mkApp2 (mkConst ``Clausewise) p tree.expr
   let value ← match tree with
     | .block formula start stop => pure (buildClausewise p proofs formula start stop)
     | .branch _ left right => do
@@ -271,7 +270,7 @@ private partial def buildWitnessProofs (p : Expr) (proofs : Array Expr)
       let rightProof ← buildWitnessProofs p proofs right
       pure (mkApp5 (mkConst ``allClauses_and) p left.expr right.expr
         leftProof rightProof)
-  addProof `clauseWitnesses type value
+  addProof `clauseWitnesses (← Meta.inferType value) value
 
 open Mathlib.Tactic.Sat in
 -- Each derived clause is checked against the same context before later steps can use it.
