@@ -18,7 +18,7 @@ $$\begin{aligned}\forall p\in \mathbb{R}^{I}, (\forall i\in I, 0\le \operatornam
 
 *Commentary.*
 
-Let Q be an orthonormal four-frame in the orthogonal covariance coordinates of a normalized list of nonnegative weights. Let c1 and c2 be the two leading absolute live-pair speeds, with c2 positive. The compression determinant equals the square of c1 times c2 exactly when the range V of Q is invariant under the skew map, contains every pair plane of speed strictly above c2, and lies in the sum of pair planes of speed at least c2. The square of the skew map acts on each pair plane by minus its squared speed. When c1 exceeds c2 there is one faster pair plane. The first block of a maximizing frame spans that plane, and the second lies at speed c2. When the speeds coincide there is no required faster pair. Both invariant blocks lie in the common speed space, which can admit mixtures of pair planes.
+Let Q be an orthonormal four-frame in the orthogonal covariance coordinates of a normalized list of nonnegative weights. Let c1 and c2 be the two leading absolute live-pair speeds, with c2 positive. The compression determinant equals the square of the product c1c2 exactly when the range V of Q is invariant under the skew map, contains every pair plane of speed strictly above c2, and lies in the sum of pair planes of speed at least c2. The square of the skew map acts on each pair plane by minus its squared speed. After an orthogonal rebase of a maximizing frame, its canonical blocks span the unique faster pair plane and a plane at speed c2, respectively, when c1 exceeds c2. At a tie both rebased blocks lie in the common speed space, which can admit mixtures of pair planes.
 
 **Theorem 1.2 (Equality for Hermitian observables at a fixed state).**
 
