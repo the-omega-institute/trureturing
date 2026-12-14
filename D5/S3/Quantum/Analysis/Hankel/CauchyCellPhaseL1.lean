@@ -32,11 +32,11 @@ private theorem phaseFieldSample_integrable {S : PhaseCircle → S₁} (hS : Int
     (μ : Measure ℝ) [IsFiniteMeasure μ] : Integrable (phaseFieldSample S) (μ.prod ν) := by
   let shifted (z : ℝ × PhaseCircle) := S (z.2 - (z.1 : PhaseCircle))
   have hshift : Integrable shifted (μ.prod ν) :=
-    (phaseTranslation_measurePreserving μ).integrable_comp_of_integrable (hS.comp_snd μ)
+    (phaseShear_measurePreserving μ).integrable_comp_of_integrable (hS.comp_snd μ)
   let sampleInput (z : ℝ × PhaseCircle) : ℝ × S₁ := (z.1, shifted z)
   let applyModulation (z : ℝ × S₁) : S₁ := modulation z.1 z.2
   have hmod : Continuous applyModulation :=
-    continuous_modulation_eval
+    modulation_continuous
   have ht : AEStronglyMeasurable (Prod.fst : ℝ × PhaseCircle → ℝ) (μ.prod ν) :=
     continuous_fst.aestronglyMeasurable
   have hinput : AEStronglyMeasurable sampleInput (μ.prod ν) :=
@@ -77,7 +77,7 @@ private theorem phaseFieldSample_congr {S T : PhaseCircle → S₁} (h : S =ᵐ[
     ∀ᵐ θ ∂ν, (fun t => phaseFieldSample S (t, θ)) =ᵐ[μ] fun t => phaseFieldSample T (t, θ) := by
   have hproject : QuasiMeasurePreserving (Prod.snd : ℝ × PhaseCircle → PhaseCircle)
       (μ.prod ν) ν := quasiMeasurePreserving_snd
-  have hshift := (phaseTranslation_measurePreserving μ).quasiMeasurePreserving.ae_eq_comp
+  have hshift := (phaseShear_measurePreserving μ).quasiMeasurePreserving.ae_eq_comp
     (hproject.ae_eq_comp h)
   have hsample : phaseFieldSample S =ᵐ[μ.prod ν] phaseFieldSample T := by
     filter_upwards [hshift] with z hz
