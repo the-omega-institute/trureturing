@@ -125,6 +125,8 @@ private theorem prefixes_covered (i : Nat) (hi : i < 6178) :
 
 /-- The replay supplies a chain for every two-coloring on thirteen vertices. -/
 theorem forces_thirteen : TargetForces target 13 :=
-  forces_of_prefixes edges_ne (by decide) 5 prefixes_covered
+  forces_of_prefixes edges_ne (by
+    change ∀ i j : Fin 6, edge edges i = edge edges j → i = j
+    decide +kernel) 5 prefixes_covered
 
 end D5.S3.Combinatorics.Graph.Coloring.YoshidaThirteen.TriangleThreeEdges

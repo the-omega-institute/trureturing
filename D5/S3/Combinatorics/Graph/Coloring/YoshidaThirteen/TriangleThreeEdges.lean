@@ -16,10 +16,11 @@ namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaThirteen.TriangleThreeEdges
 open YoshidaTargetCensus YoshidaTargetRamsey YoshidaRamseyBounds
 
 private noncomputable def witnessIso : target ≃g graph6Graph "H?`@?aG" :=
-  YoshidaNine.Replay.censusIso edges_ne id (by decide) rfl (by
-    letI : DecidableRel (graph6Graph "H?`@?aG").Adj :=
-      fun _ _ => inferInstanceAs (Decidable (_ = true))
-    decide)
+  YoshidaNine.Replay.censusIso edges_ne id (fun _ _ h => h) rfl (by
+    intro a b
+    change (_ = true) ↔ (_ = true)
+    revert a b
+    decide +kernel)
 
 private noncomputable def censusIso :
     graph6Graph "H?`@?aG" ≃g graph6Graph "H`?G?CB" := by

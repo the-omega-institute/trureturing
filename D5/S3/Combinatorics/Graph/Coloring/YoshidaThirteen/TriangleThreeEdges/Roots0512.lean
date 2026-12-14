@@ -20,7 +20,7 @@ set_option maxRecDepth 16384
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 3000000
 
-private def roots : Array (Tree 5) := #[
+private noncomputable def roots : Array (Tree 5) := #[
   branch [(0, leaf 4418), (1, leaf 4419), (2, leaf 4420), (3, leaf 4421), (7, leaf 4422), (15, leaf 4423), (31, leaf 4424), (63, leaf 4425), (127, leaf 4417), (255, branch [(0, leaf 7003), (1, leaf 6692), (3, leaf 7004)])],
   branch [(0, leaf 4426), (1, leaf 4427), (2, leaf 4420), (3, leaf 4428), (7, leaf 4429), (15, leaf 4430), (31, leaf 4431), (63, leaf 4432), (127, leaf 4417), (255, branch [(0, leaf 7003), (1, leaf 6699), (3, leaf 7004)])],
   branch [(0, leaf 3831), (1, leaf 3832), (2, leaf 3833), (3, leaf 4433), (5, leaf 4434), (6, leaf 4435), (7, leaf 4436), (11, leaf 4437), (15, leaf 4438), (31, leaf 4439), (63, leaf 4440), (127, leaf 4441), (255, branch [(0, leaf 7005), (1, leaf 6694), (3, leaf 7006)])],
@@ -151,7 +151,7 @@ private def roots : Array (Tree 5) := #[
   branch [(0, leaf 4213), (1, leaf 4129), (3, leaf 4124), (7, leaf 4172), (15, leaf 4173), (31, leaf 4126), (63, leaf 4127), (127, leaf 4101), (255, branch [(0, leaf 6803), (1, leaf 7812)])]
 ]
 
-private def checkRoot (i : Nat) : Bool :=
+private noncomputable def checkRoot (i : Nat) : Bool :=
   checkTree table 5 8 (catalog8 i) (roots.getD (i - 512) (leaf 0))
 
 private theorem checked512_516 (i : Nat) (hl : 512 ≤ i) (hh : i < 516) :
