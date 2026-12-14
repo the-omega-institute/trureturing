@@ -191,6 +191,59 @@ theorem box_pair_maximum (K B D E l h μ M : F) (hl : 0 ≤ l) (hlh : l < h)
   rw [endpoint_pair_quadratic _ _ _ _ _ _ _ hp.ne', endpoint_pair_quadratic _ _ _ _ _ _ _ hp.ne']
   exact pair_vertex_dominates _ _ _ _ _ _ hd hlo hhi
 
+/-- For the singleton-complement test the explicit quadratic term vanishes
+at fixed mean. It returns, strictly, on the endpoint chord. -/
+theorem block_box_critical_test (K B E l h : F) (hl : 0 ≤ l) (hlh : l < h)
+    (hB : 0 ≤ B) (hE : 0 < E) :
+    let A := chordA K B E l h
+    let D := chordD B 0 E l h
+    let R := chordR E l h
+    let Mstar := min (h^2) (max (l^2) (A/(2*D)))
+    pairN A D R Mstar ≤ 0 ↔
+      ∀ μ M : F, l^2 ≤ M → M ≤ h^2 → M ≤ (l+h)*μ-l*h →
+        pairScore K B 0 E μ M ≤ 0 := by
+  have hp : 0 < l+h := by linarith
+  have hsq : 0 < (l+h)^2 := sq_pos_of_pos hp
+  let A := chordA K B E l h
+  let D := chordD B 0 E l h
+  let R := chordR E l h
+  let S := min (h^2) (max (l^2) (A/(2*D)))
+  have hd : 0 < D := by
+    dsimp [D,chordD]
+    have hb := div_nonneg hB hp.le
+    have he := div_pos hE hsq
+    linarith
+  have hends : l^2 ≤ h^2 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hlh.le) hp.le]
+  change pairN A D R S ≤ 0 ↔ _
+  constructor
+  · intro hbound μ M hm hh hc
+    have hx : 0 ≤ M := (sq_nonneg l).trans hm
+    have ha := endpoint_mean_dominates K B 0 E l h μ M hl (by linarith) hx hB hE.le hc
+    rw [endpoint_pair_quadratic _ _ _ _ _ _ _ hp.ne'] at ha
+    exact ha.trans ((pair_vertex_dominates A D R _ _ _ hd hm hh).trans hbound)
+  · intro hbound
+    have hm : l^2 ≤ S := le_min hends (le_max_left _ _)
+    have hh : S ≤ h^2 := min_le_left _ _
+    have he : S ≤ (l+h)*endpointMean l h S-l*h := by
+      unfold endpointMean
+      have hh' : (l+h)*((S+l*h)/(l+h))=S+l*h := by field_simp [hp.ne']
+      linarith
+    have hm' := hbound (endpointMean l h S) S hm hh he
+    rwa [endpoint_pair_quadratic _ _ _ _ _ _ _ hp.ne'] at hm'
+
+theorem block_box_optimizer_attained (K B E l h : F) (hl : 0 ≤ l) (hlh : l < h) :
+    let S := min (h^2) (max (l^2)
+      (chordA K B E l h / (2*chordD B 0 E l h)))
+    ∃ a : F, 0 ≤ a ∧ a ≤ 1 ∧
+      (1-a)*l^2+a*h^2=S ∧
+      (1-a)*l+a*h=endpointMean l h S := by
+  dsimp only
+  have hp : 0 ≤ l+h := by linarith
+  have hh : l^2 ≤ h^2 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hlh.le) hp]
+  exact endpoint_attainment _ _ _ hl hlh (le_min hh (le_max_left _ _)) (min_le_left _ _)
+
 def pairZ (K C m μ M : F) := K+C*m*μ+m*(m-1)/2*M
 
 theorem normalized_covariance (K C m μ M : F) (hZ : pairZ K C m μ M ≠ 0) :
@@ -288,6 +341,8 @@ theorem cap_three_interior_rational_witness :
     pairN (F := ℚ) (1356-28*14) 1 (28^2*14^2) 1000 = -189664 := by
   norm_num [pairN]
 
+#print axioms block_box_critical_test
+#print axioms block_box_optimizer_attained
 #print axioms reverse_endpoint_tilt
 #print axioms normalized_covariance
 #print axioms finite_box_pair_dominated
