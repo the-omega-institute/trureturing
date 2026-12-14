@@ -397,38 +397,52 @@ theorem equalCellCircleField_scale_mixture {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
   exact equalCellOscillation_scale_mixture_of_density ha hb
     (density_scale_mixture ha hb) φ
 
-theorem profile_antitoneOn : AntitoneOn profile (Ioi (0 : ℝ)) := by
-  intro a ha b hb hab
-  have hpa : 0 < a := ha
-  have hpb : 0 < b := hb
-  have hα : 0 ≤ a / b := div_nonneg hpa.le hpb.le
+/-- The profile at the larger width is bounded by the convex combination
+of the original profile and the norm of its exponential average. -/
+theorem profile_le_scale_average {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    profile b ≤ (a / b) * profile a + (1 - a / b) *
+      (∫ θ, ‖∫ t, modulatedPhaseSample a (t, θ) ∂exponentialMeasure b‖ ∂ν) := by
+  have hb : 0 < b := ha.trans_le hab
+  have hα : 0 ≤ a / b := div_nonneg ha.le hb.le
   have hβ : 0 ≤ 1 - a / b :=
-    sub_nonneg.mpr ((div_le_iff₀ hpb).2 (by simpa using hab))
+    sub_nonneg.mpr ((div_le_iff₀ hb).2 (by simpa only [one_mul] using hab))
   let μ := exponentialMeasure b
-  let _ : IsProbabilityMeasure μ := exponentialMeasure_probability hpb
+  let _ : IsProbabilityMeasure μ := exponentialMeasure_probability hb
   let f (θ : PhaseCircle) : ℝ := ‖equalCellCircleField a θ‖
   let g (θ : PhaseCircle) : ℝ := ‖∫ t, modulatedPhaseSample a (t, θ) ∂μ‖
-  have hg : Integrable g ν := (modulatedPhaseSample_integrable hpa μ).integral_prod_right.norm
-  have hf : Integrable f ν := (equalCellCircleField_integrable hpa).norm
+  have hg : Integrable g ν := (modulatedPhaseSample_integrable ha μ).integral_prod_right.norm
+  have hf : Integrable f ν := (equalCellCircleField_integrable ha).norm
   have hnorm (θ : PhaseCircle) :
       ‖equalCellCircleField b θ‖ ≤ (a / b) * f θ + (1 - a / b) * g θ := by
-    rw [equalCellCircleField_scale_mixture hpa hpb θ]
+    rw [equalCellCircleField_scale_mixture ha hb θ]
     have h := norm_add_le
       ((a / b) • equalCellCircleField a θ)
       ((1 - a / b) • (∫ t, modulatedPhaseSample a (t, θ) ∂μ))
     simpa only [norm_smul, Real.norm_of_nonneg hα, Real.norm_of_nonneg hβ] using h
   calc
     profile b ≤ ∫ θ, (a / b) * f θ + (1 - a / b) * g θ ∂ν :=
-      integral_mono (equalCellCircleField_integrable hpb).norm
+      integral_mono (equalCellCircleField_integrable hb).norm
         ((hf.const_mul _).add (hg.const_mul _)) hnorm
     _ = (a / b) * profile a + (1 - a / b) * ∫ θ, g θ ∂ν := by
       rw [integral_add (hf.const_mul _) (hg.const_mul _), integral_const_mul, integral_const_mul]
       rfl
+
+theorem profile_antitoneOn : AntitoneOn profile (Ioi (0 : ℝ)) := by
+  intro a ha b hb hab
+  have hpb : 0 < b := hb
+  have hβ : 0 ≤ 1 - a / b :=
+    sub_nonneg.mpr ((div_le_iff₀ hpb).2 (by simpa only [one_mul] using hab))
+  let μ := exponentialMeasure b
+  let _ : IsProbabilityMeasure μ := exponentialMeasure_probability hpb
+  calc
+    profile b ≤ (a / b) * profile a + (1 - a / b) *
+        (∫ θ, ‖∫ t, modulatedPhaseSample a (t, θ) ∂μ‖ ∂ν) :=
+      profile_le_scale_average ha hab
     _ ≤ (a / b) * profile a + (1 - a / b) * profile a := by
       apply add_le_add le_rfl
       apply mul_le_mul_of_nonneg_left _ hβ
-      simpa only [Measure.real, measure_univ, ENNReal.toReal_one, one_mul] using
-        phaseAverage_norm_le_profile hpa μ
+      simpa only [μ, Measure.real, measure_univ, ENNReal.toReal_one, one_mul] using
+        phaseAverage_norm_le_profile ha μ
     _ = profile a := by ring
 
 end

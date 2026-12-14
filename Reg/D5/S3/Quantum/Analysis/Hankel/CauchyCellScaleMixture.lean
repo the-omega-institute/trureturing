@@ -89,6 +89,65 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end DensityWeight
 
+namespace ProfileWeight
+local notation "ν" => (@AddCircle.haarAddCircle phasePeriod positivePhasePeriod)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {a b : ℝ}, 0 < a → a ≤ b →
+    profile b ≤ (R.readout () () a / b) * profile a + (1 - a / b) *
+      (∫ θ, ‖∫ t, modulatedPhaseSample a (t, θ) ∂exponentialMeasure b‖ ∂ν)
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro hlaw
+  have h := hlaw (a := 1) (b := 1) one_pos le_rfl
+  change profile 1 ≤ ((0 : ℝ) / 1) * profile 1 + (1 - 1 / 1) *
+    (∫ θ, ‖∫ t, modulatedPhaseSample 1 (t, θ) ∂exponentialMeasure 1‖ ∂ν) at h
+  have hnonpos : profile 1 ≤ 0 := by simpa using h
+  exact (profile_pos one_pos).not_ge hnonpos
+
+def source : Registration arena (type_of% (@profile_le_scale_average)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨profile_le_scale_average, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@profile_le_scale_average) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.Analysis.Hankel.CauchyCell.profile_le_scale_average.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Analysis.Hankel.CauchyCellScaleMixture.ProfileWeight.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Analysis.Hankel.CauchyCellScaleMixture
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ProfileWeight
+
 namespace FieldWeight
 
 private abbrev arena : Arena where

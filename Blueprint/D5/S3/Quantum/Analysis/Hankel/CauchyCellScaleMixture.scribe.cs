@@ -27,7 +27,7 @@ internal sealed class CauchyCellScaleMixtureDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + ".exponentialMeasure_probability"),
                 H("Positive exponential widths define probability measures"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The mass is the integral of the normalized causal density."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -63,11 +63,19 @@ internal sealed class CauchyCellScaleMixtureDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("In the Appendix H argument, the causal density identity transfers to both the alias sum and the continuous compression. The atom and modulated delay integral give the exact field for either ordering. Increasing widths give the convex mixture used to compare the profiles."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("cauchy-scale-convex-profile"),
+                DeclarationHandle.Create(Owner + ".profile_le_scale_average"),
+                H("The larger width obeys the convex bound from the phase average"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("For 0<a≤b, the profile at b is bounded by a/b times the profile at a plus 1−a/b times the phase average of the incoming trace norm. The pointwise triangle inequality applied to the signed field identity gives this bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("cauchy-scale-phase-mean-antitone"),
                 DeclarationHandle.Create(Owner + ".profile_antitoneOn"),
                 H("The equal-cell Cauchy mean is antitone for positive widths"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The atom has unchanged trace norm and the finite-measure phase estimate bounds the delay component. Their weights sum to one."))),
                 DescribeRole.Theorem))));
 }

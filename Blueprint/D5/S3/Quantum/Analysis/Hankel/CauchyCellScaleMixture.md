@@ -22,9 +22,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.exponentia
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.exponentialMeasure_probability` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
@@ -82,15 +80,25 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.equalCellC
 
 In the Appendix H argument, the causal density identity transfers to both the alias sum and the continuous compression. The atom and modulated delay integral give the exact field for either ordering. Increasing widths give the convex mixture used to compare the profiles.
 
-**Theorem 1.7 (The equal-cell Cauchy mean is antitone for positive widths).**
+**Theorem 1.7 (The larger width obeys the convex bound from the phase average).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.profile_le_scale_average`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.profile_le_scale_average` (`✓ std3`). ∎
+
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+
+*Commentary.*
+
+For 0<a≤b, the profile at b is bounded by a/b times the profile at a plus 1−a/b times the phase average of the incoming trace norm. The pointwise triangle inequality applied to the signed field identity gives this bound.
+
+**Theorem 1.8 (The equal-cell Cauchy mean is antitone for positive widths).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.profile_antitoneOn`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.profile_antitoneOn` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 
@@ -105,5 +113,6 @@ The atom has unchanged trace norm and the finite-measure phase estimate bounds t
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.integral_exponentialMeasure_eq`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.modulatedPhaseSample_exponential_integrable`
 - Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.profile_antitoneOn`
+- Truth anchor: `D5/S3/Quantum/Analysis/Hankel/CauchyCellScaleMixture.profile_le_scale_average`
 - Dependency: [D5/S3/Analytic/Fourier/ExponentialWindowComparison](../../../Analytic/Fourier/ExponentialWindowComparison.md)
 - Dependency: [D5/S3/Quantum/Analysis/Hankel/CauchyCellPhaseAveraging](CauchyCellPhaseAveraging.md)
