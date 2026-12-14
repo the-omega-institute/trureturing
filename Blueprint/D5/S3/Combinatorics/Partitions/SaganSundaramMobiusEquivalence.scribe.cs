@@ -21,7 +21,7 @@ internal sealed class SaganSundaramMobiusEquivalenceDocument : IScribeDocumentDe
                 Blocks(
                     Paragraph(Text(
                         "Question 2.5 in Sagan and Sundaram, arXiv:2506.23355v3, §2, p. 9, asks whether "
-                        + "one of the two Möbius formulas implies the other. Issue #44122 tracks the question. "
+                        + "one of the two Möbius formulas implies the other. "
                         + "Fix a positive integer d. "
                         + "For each m ≥ 1, the posets are the ordered and unordered partitions of [dm] "
                         + "with every block size divisible by d, each with a fresh bottom. Ordered "
