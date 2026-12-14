@@ -52,7 +52,7 @@ private theorem hessian_relative {X E : Type*} [TopologicalSpace X] [NormedAddCo
   obtain ⟨hL,hR⟩ := abs_le.mp hErr
   constructor <;> nlinarith only [hL,hR]
 
-private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private theorem segment_taylor_remainder {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {x d : E} {lower upper : ℝ}
     (hSmooth : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 f (x+t • d))
     (hBounds : ∀ t ∈ Ioo (0 : ℝ) 1,
@@ -108,6 +108,16 @@ private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have h := hBounds z hz
   norm_num at hR
   constructor <;> linarith only [hR,h.1,h.2]
+
+private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : E → ℝ} {x d : E} {lower upper : ℝ}
+    (hSmooth : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 f (x+t • d))
+    (hStationary : fderiv ℝ f x = 0)
+    (hBounds : ∀ t ∈ Ioo (0 : ℝ) 1,
+      lower ≤ fderiv ℝ (fderiv ℝ f) (x+t • d) d d ∧
+        fderiv ℝ (fderiv ℝ f) (x+t • d) d d ≤ upper) :
+    lower/2 ≤ f (x+d)-f x ∧ f (x+d)-f x ≤ upper/2 := by
+  simpa only [hStationary, zero_apply, sub_zero] using segment_taylor_remainder hSmooth hBounds
 
 /-- Uniform quadratic remainder for the moving profile after its exact first variation. -/
 theorem moving_profile_taylor_uniform {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
@@ -176,7 +186,7 @@ theorem moving_profile_taylor_uniform {rho k : ℝ} (hRoot : anchorRadialNumerat
     change _ ≤ movingHessian rho (p,x+t • d) d d ∧
       movingHessian rho (p,x+t • d) d d ≤ _
     constructor <;> linarith only [hb'.1,hb'.2]
-  obtain ⟨hLower,hUpper⟩ := segment_taylor hSm hBounds
+  obtain ⟨hLower,hUpper⟩ := segment_taylor_remainder hSm hBounds
   have hBase := moving_hessian_base hρ hk hScale d
   have he : x+d = y := by dsimp [d]; abel
   rw [he,show o = ((0,k),(k,k)) by rfl,hBase] at hLower hUpper
@@ -322,8 +332,7 @@ theorem attained_stationary_profile_comparison {rho k : ℝ} (hRoot : anchorRadi
       exact (h.comp _ (by fun_prop : ContDiffAt ℝ 3 (fun x => (p,x)) (s p+t • d))).of_le (by norm_num)
     have hBound (t : ℝ) (ht : t ∈ Ioo 0 1) :=
       (hEval _ (hPath t (Ioo_subset_Icc_self ht))).2 d
-    have hTaylor := segment_taylor hSm hBound
-    simp only [hZero, zero_apply, sub_zero] at hTaylor
+    have hTaylor := segment_taylor hSm hZero (fun t ht => hBound t ht)
     rw [hKin] at hTaylor
     have he : s p+d = x := by dsimp [d]; abel
     rw [he] at hTaylor
