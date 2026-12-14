@@ -32,7 +32,7 @@ internal sealed class AdjacentExchangeDocument : IScribeDocumentDefinition
     private static DocumentBlock Node(string declaration, string title, Formula formula, string prose,
         DescribeRole role = DescribeRole.Theorem) =>
         Describe.Lean(
-            DescribeId.Create("openqc-exchange-" + declaration.Replace('_', '-')),
+            DescribeId.Create("openqc-exchange-" + declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
             AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
 
@@ -41,7 +41,7 @@ internal sealed class AdjacentExchangeDocument : IScribeDocumentDefinition
     private static Formula S => F.Id("S");
     private static Formula T => F.Id("T");
     private static Formula Depth => F.Id("d");
-    private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
+    private static Formula Naturals() => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Sets => F.Id("F");
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(F.Id(name), [.. arguments]);
@@ -81,12 +81,12 @@ internal sealed class AdjacentExchangeDocument : IScribeDocumentDefinition
             Ex("i", Naturals(), And(Le(D(1), i), And(Lt(i, N),
                 And(Iff(Member(i, S), new Formula.Not(P(Member(next, S)))),
                     And(Iff(Member(i, T), Member(next, S)),
-                        And(Iff(Member(next, T), Member(i, S)), P(rest))))))))));
+                        And(Iff(Member(next, T), Member(i, S)), P(rest)))))))))));
     }
 
     private static Formula VariationFormula() =>
         All("N", Naturals(), All("S", Sets, All("T", Sets, Imp(Exchange,
-            And(Le(Cost(T), Add(Cost(S), D(1))), Le(Cost(S), Add(Cost(T), D(1)))))));
+            And(Le(Cost(T), Add(Cost(S), D(1))), Le(Cost(S), Add(Cost(T), D(1))))))));
 
     private static Formula RangeFormula() =>
         All("N", Naturals(), All("kappa", Naturals(), All("d", Naturals(), Imp(Le(K, N), Iff(

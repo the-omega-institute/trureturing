@@ -4,14 +4,20 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Adjacent opposite-sign exchanges change the open-circuit depth by at most one. At every feasible cardinality the depths form an integer interval, with an exchange realizing each consecutive pair. -/
+   digest: Adjacent exchanges have unit depth variation and realize every consecutive depth pair. -/
 
 import D5.S3.Quantum.Dynamics.OpenIntegrableCircuitMinDepth
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
+The depth of the fixed open integrable circuit is controlled by constant-sign intervals.
+At fixed sign counts, adjacent exchanges realize every consecutive pair of feasible depths.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Quantum.Dynamics.OpenIntegrableCircuit.AdjacentExchange
+namespace D5.S3.Quantum.Dynamics.OpenIntegrableCircuit
 
 open D5.S3.Quantum.Dynamics.OpenIntegrableCircuitDepthRefutation
 open D5.S3.Quantum.Dynamics.OpenIntegrableCircuitMinDepth
@@ -92,14 +98,14 @@ private theorem depth_le_grouped (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.I
       exact hPlus j (by omega) hj₂
     have h := Finset.card_le_card hSub
     rw [hcard] at h
-    exact Nat.lt_succ_of_le (h.trans (le_max_left _ _))
+    simpa only [Nat.add_comm 1] using Nat.lt_succ_of_le (h.trans (le_max_left _ (N - S.card)))
   · have hSub : Finset.Icc (a + 1) b ⊆ Finset.Icc 1 N \ S := by
       intro j hj
       obtain ⟨hj₁, hj₂⟩ := Finset.mem_Icc.mp hj
       exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, hMinus j (by omega) hj₂⟩
     have h := Finset.card_le_card hSub
     rw [hcard, Finset.card_sdiff_of_subset hS, card_prefix] at h
-    exact Nat.lt_succ_of_le (h.trans (le_max_right _ _))
+    simpa only [Nat.add_comm 1] using Nat.lt_succ_of_le (h.trans (le_max_right S.card _))
 
 private theorem depth_grouped {N κ : ℕ} (hκ : κ ≤ N) :
     depth N (circuit N (Finset.Icc 1 κ)) = 1 + max κ (N - κ) := by
@@ -133,9 +139,8 @@ private theorem min_depth_attained {N κ : ℕ} (hκ : κ ≤ N) :
 private theorem exchange_erase_insert {N i : ℕ} {S : Finset ℕ}
     (hi : 1 ≤ i) (hiN : i < N) (hLeft : i ∉ S) (hRight : i + 1 ∈ S) :
     AdjacentExchange N S (insert i (S.erase (i + 1))) := by
-  have hne : i + 1 ≠ i := by omega
   refine ⟨i, hi, hiN, by simp [hLeft, hRight], by simp [hRight],
-    by simp [hne, hLeft], ?_⟩
+    by simp [hLeft], ?_⟩
   intro j hj hj'
   simp [hj, hj']
 
@@ -195,15 +200,20 @@ private theorem crossing_from {N κ d : ℕ} (hκ : κ ≤ N) (hHigh : d < 1 + m
     rw [Finset.card_insert_of_notMem hFresh, Finset.card_erase_add_one hiSucc, hCard]
   have hSwap : AdjacentExchange N S T := exchange_erase_insert hi hiN hiS hiSucc
   by_cases h : depth N (circuit N T) ≤ d
-  · have hMeasure : T.sum id < S.sum id := by
-      have hErase := Finset.sum_erase_add S id hiSucc
-      rw [Finset.sum_insert hFresh]
-      dsimp only [id] at *
-      omega
+  · have hMeasure : T.sum (fun j => j) + 1 = S.sum (fun j => j) := by
+      calc
+        _ = (S.erase (i + 1)).sum (fun j => j) + (i + 1) := by
+          rw [Finset.sum_insert hFresh]
+          change i + _ + 1 = _
+          rw [Nat.add_comm i, Nat.add_assoc]
+        _ = _ := Finset.sum_erase_add S (fun j => j) hiSucc
+    have hDecrease : T.sum (fun j => j) < S.sum (fun j => j) :=
+      Nat.lt_of_succ_le hMeasure.le
     exact crossing_from hκ hHigh T hT hCardT h
   · obtain ⟨hUp, _⟩ := depth_adjacentExchange N S T hSwap
     exact ⟨S, T, hS, hT, hCard, hCardT, hSwap, by omega, by omega⟩
-termination_by S.sum id
+termination_by S.sum (fun j => j)
+decreasing_by exact hDecrease
 
 /-- Every consecutive pair in the feasible depth interval is realized by a single exchange,
 oriented from the lower depth to the higher depth. -/
@@ -243,6 +253,7 @@ private theorem depth_exchanged_grouped {N κ : ℕ} (hκ : 0 < κ) (hκN : κ <
     simp [T]
   have hMiddle : κ ∉ T := by simp [hMem]; omega
   have hNext : κ + 1 ∈ T := (hMem _).mpr (.inl rfl)
+  change depth N (circuit N T) = _
   apply le_antisymm
   · apply (depth_le_iff_runCap N T _).mpr
     intro a b hab hb hSign
@@ -289,7 +300,8 @@ theorem grouped_boundary_exchange (N κ : ℕ) (hκ : 0 < κ) (hκN : κ < N) :
       depth N (circuit N T) = 1 + max 1 (max (κ - 1) (N - κ - 1)) := by
   dsimp only
   refine ⟨?_, ?_, ?_, card_prefix κ, ?_, depth_grouped hκN.le, depth_exchanged_grouped hκ hκN⟩
-  · refine ⟨κ, hκ, hκN, by simp [hκ], by simp, by simp [hκ], ?_⟩
+  · refine ⟨κ, hκ, hκN, by simp [Finset.mem_Icc]; omega,
+      by simp [Finset.mem_Icc]; omega, by simp [Finset.mem_Icc]; omega, ?_⟩
     intro j hj hj'
     simp only [Finset.mem_insert, Finset.mem_Icc, hj', false_or]
     omega
@@ -301,7 +313,7 @@ theorem grouped_boundary_exchange (N κ : ℕ) (hκ : 0 < κ) (hκN : κ < N) :
     · exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
     · obtain ⟨hj₁, hj₂⟩ := Finset.mem_Icc.mp hj
       exact Finset.mem_Icc.mpr ⟨hj₁, by omega⟩
-  · rw [Finset.card_insert_of_notMem (by simp), card_prefix]
+  · rw [Finset.card_insert_of_notMem (by simp; omega), card_prefix]
     omega
 
 /-- A feasible fixed-cardinality class admits an exchange exactly when it has both signs. -/
@@ -342,8 +354,8 @@ theorem exists_adjacentExchange_depth_ne_iff (N κ : ℕ) :
     by_contra! hN
     have hN2 : N = 2 := by omega
     have hk1 : κ = 1 := by omega
-    subst N
-    subst κ
+    subst hN2
+    subst hk1
     obtain ⟨hSlo, hShi⟩ := (exists_depth_iff 2 1 _ (by decide)).mp ⟨S, hS, hcS, rfl⟩
     obtain ⟨hTlo, hThi⟩ := (exists_depth_iff 2 1 _ (by decide)).mp ⟨T, hT, hcT, rfl⟩
     exact hne (le_antisymm (hShi.trans hTlo) (hThi.trans hSlo))
@@ -351,4 +363,4 @@ theorem exists_adjacentExchange_depth_ne_iff (N κ : ℕ) :
     obtain ⟨he, hS, hT, hcS, hcT, hdS, hdT⟩ := grouped_boundary_exchange N κ hκ hκN
     exact ⟨_, _, hS, hT, hcS, hcT, he, by omega⟩
 
-end D5.S3.Quantum.Dynamics.OpenIntegrableCircuit.AdjacentExchange
+end D5.S3.Quantum.Dynamics.OpenIntegrableCircuit
