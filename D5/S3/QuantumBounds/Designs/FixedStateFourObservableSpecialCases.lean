@@ -1,5 +1,5 @@
 /- GID: D5/S3/QuantumBounds/Designs/FixedStateFourObservableSpecialCases
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/QuantumBounds/Designs/FixedStateFourObservableSpecialCases
    mirror-E: none(waiver:kernel-checked-matrix-proof)
    anchors: []

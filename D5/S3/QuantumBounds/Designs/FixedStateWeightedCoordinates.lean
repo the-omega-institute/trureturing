@@ -6,7 +6,7 @@
    utility: none
    digest: Weighted real coordinates and Hermitian lifts for a fixed density state. -/
 
-import D5.S3.QuantumBounds.Designs.FixedStateObservableGram
+import D5.S3.Quantum.Divergence.QuantumRelativeEntropyDefectComposition
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Fintype.Prod
 
@@ -20,6 +20,34 @@ open scoped ComplexOrder MatrixOrder RealInnerProductSpace InnerProductSpace
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+
+namespace D5.S3.QuantumBounds.Designs.FixedStateObservableGram
+
+open D5.S3.Quantum.Divergence.QuantumRelativeEntropyDefectComposition (DensityState)
+
+variable {d : Type*} [Fintype d] [DecidableEq d]
+
+/-- Ordinary matrix underlying the density state. -/
+def densityMatrix (ρ : DensityState d) : Matrix d d ℂ :=
+  CStarMatrix.ofMatrixStarAlgEquiv.symm ρ.1
+
+/-- Trace centering at one fixed density state. -/
+def centered (ρ : DensityState d) (A : Matrix d d ℂ) : Matrix d d ℂ :=
+  A - (densityMatrix ρ * A).trace • (1 : Matrix d d ℂ)
+
+/-- The complex trace pairing whose real and imaginary parts define the Gram forms. -/
+def pairing (ρ : DensityState d) (A B : Matrix d d ℂ) : ℂ :=
+  (densityMatrix ρ * (centered ρ A * centered ρ B)).trace
+
+/-- The covariance matrix of a family at the fixed state. -/
+def covariance {ι : Type*} (ρ : DensityState d) (A : ι → Matrix d d ℂ) : Matrix ι ι ℝ :=
+  fun i j => (pairing ρ (A i) (A j)).re
+
+/-- The alternating matrix of a family at the fixed state. -/
+def alternating {ι : Type*} (ρ : DensityState d) (A : ι → Matrix d d ℂ) : Matrix ι ι ℝ :=
+  fun i j => (pairing ρ (A i) (A j)).im
+
+end D5.S3.QuantumBounds.Designs.FixedStateObservableGram
 
 namespace D5.S3.QuantumBounds.Designs.FixedStateWeightedCoordinates
 
