@@ -20,7 +20,7 @@ The midpoint of the two values lies strictly above the capped infimum. At that t
 
 At the two depths the Hessian diagonal differences converge to the same positive value. The leading mixed entries differ after rescaling by t². Consequently the two Hessian matrices have a nonzero commutator. If reflection about a given reference direction preserved both sampled values, that direction would be an eigenvector of both matrices.
 
-The selected threshold depends on scale and reference direction. Disagreement at a prescribed threshold and a uniform volume lower bound remain open.
+The selected threshold depends on scale, reference direction and the chosen depth.
 
 ## References
 
