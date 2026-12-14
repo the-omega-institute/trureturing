@@ -138,3 +138,105 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
 
 end
 end Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellBellReadoutCap
+
+/-! Typed registration of the real score of the same Pell laboratory. -/
+
+namespace Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellBellReadoutCap.Real
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.Quantum.AURICOmega
+open SheetBeat.PellBellReadoutCap
+open SheetBeat.RationalLabTransfer
+
+set_option autoImplicit false
+set_option warningAsError true
+set_option maxRecDepth 8192
+
+noncomputable section
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => List (Fin 64)) (fun _ => ℝ)
+
+private def score (gs : List (Fin 64)) : ℝ :=
+  (LabelledQubit.Laboratory.laboratoryFold (9 / 10) gs (castMat laboratorySeed) *
+    LabelledQubit.Laboratory.laboratoryBell).trace
+
+private theorem signedRecast (gs : List (Fin 64)) :
+    score gs = (((laboratoryFold (9 / 10) gs laboratorySeed * laboratoryBell).trace : ℚ) : ℝ) := by
+  unfold score
+  rw [← show castMat (laboratoryFold (9 / 10) gs laboratorySeed) =
+    LabelledQubit.Laboratory.laboratoryFold (9 / 10) gs (castMat laboratorySeed) by
+      simpa using cast_laboratoryFold (9 / 10) gs laboratorySeed,
+    ← cast_laboratoryBell, ← map_mul]
+  simp [Matrix.trace, Matrix.diag, castMat]
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ => score) (fun e => nomatch e)
+
+private def doubled : Realization signature :=
+  realize signature (fun _ _ gs => 2 * score gs) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ gs : List (Fin 64), |R.readout () () gs| ≤ (14121 / 5000 : ℝ)
+
+private theorem doubledFails : ¬ arena.Law doubled := by
+  intro h
+  have hnil := h []
+  change |2 * score []| ≤ (14121 / 5000 : ℝ) at hnil
+  rw [signedRecast, emptyScore] at hnil
+  norm_num at hnil
+
+private theorem actualDepends : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(), [], [0], ?_⟩
+  change score [] ≠ score [0]
+  rw [signedRecast, signedRecast, emptyScore, oneGateScore]
+  norm_num
+
+/-- The signed real laboratory Bell score at the landed seed and retention. -/
+def source : Registration arena (type_of% @realLaboratory_bound) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@realLaboratory_bound, doubled, doubledFails⟩
+  sensitivity :=
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law actual doubled doubledFails
+  dependence := actualDepends
+
+def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@realLaboratory_bound) (Realization signature) Unit Unit where
+  unitName := .str
+    (.str `D5.S3.Quantum.AURICOmega.SheetBeat.PellBellReadoutCap "realLaboratory_bound")
+    "__information_unit"
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellBellReadoutCap.Real.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ => score) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.PellBellReadoutCap
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg", "fn", "arg", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
+end Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellBellReadoutCap.Real
