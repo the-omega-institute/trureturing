@@ -596,34 +596,12 @@ worktree-maintenance-status:
 	@$(call require_worktree_pin,Meta/worktree-status/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
 
 .PHONY: worktree-maintenance-run
-ifeq ($(WORKTREE_CLEANUP),legacy)
-worktree_explicit_platform := $(shell uname -s)-$(shell uname -m)
-worktree_explicit_profile := $(if $(filter Linux-aarch64,$(worktree_explicit_platform)),Meta/worktree-explicit-linux-arm64,Meta/worktree-explicit)
-ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
-worktree-maintenance-run:
-	@$(call require_worktree_pin,$(worktree_explicit_profile)/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
-else
-worktree-maintenance-run:
-	@$(call require_worktree_pin,Meta/worktree-explicit/source/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
-endif
-else
 worktree-maintenance-run:
 	@$(call require_worktree_pin,Meta/worktree-run/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
-endif
 
 .PHONY: worktree-maintenance-install
-ifeq ($(WORKTREE_CLEANUP),legacy)
-ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
-worktree-maintenance-install:
-	@$(call require_worktree_pin,$(worktree_explicit_profile)/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
-else
-worktree-maintenance-install:
-	@$(call require_worktree_pin,Meta/worktree-explicit/source/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit/source exec cargo:chrono-harness/chrono-harness-worktree -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-source-pin Meta/worktree-explicit/source/mise.toml --legacy
-endif
-else
 worktree-maintenance-install:
 	@$(call require_worktree_pin,Meta/worktree-install/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- $(env_in_directory) "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
-endif
 
 .PHONY: worktree-maintenance-notify
 ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(shell uname -s)-$(shell uname -m)),)
@@ -724,24 +702,11 @@ export WORKTREE_CLEAN_BASE WORKTREE_REMOVE_NAMES
 worktree-clean: override WORKTREE_CLEAN_BASE := $(value BASE)
 worktree-remove: override WORKTREE_REMOVE_NAMES := $(value NAMES)
 
-ifeq ($(WORKTREE_CLEANUP),legacy)
-worktree_remove = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
-      trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
-      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove/legacy; tool=http:chrono-worktree ;; \
-      *) profile=Meta/worktree-remove/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; $(call require_worktree_pin,$$profile/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree remove-named --legacy --host-root . --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),)) --summary
-worktree_sweep = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
-      trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
-      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-sweep/legacy; tool=http:chrono-worktree ;; \
-      *) profile=Meta/worktree-sweep/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; $(call require_worktree_pin,$$profile/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree sweep-expired --legacy --host-root . --base refs/remotes/origin/dev --report-base "$$WORKTREE_CLEAN_BASE" --summary
-else
 worktree_sweep = $(call require_worktree_pin,.config/mise/conf.d/chrono-worktree.toml); mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
 worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
       Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove; tool=http:chrono-worktree ;; \
       *) profile=Meta/worktree-remove/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
     esac; $(call require_worktree_pin,$$profile/mise.toml); MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
-endif
 worktree-clean:
 	@$(worktree_sweep)
 worktree-remove:
@@ -839,10 +804,11 @@ clean_lanes_worktree = mise --quiet -C Meta/clean-lanes exec cargo:chrono-harnes
 
 .PHONY: clean-lanes
 clean-lanes: export CLEAN_LANES_BASE := $(value BASE)
-clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter 1,$(value FORCE)),1,0)
+clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter command line,$(origin FORCE)),$(value FORCE),0)
 clean-lanes:
-	@args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
-	if [[ "$$CLEAN_LANES_FORCE" == 1 ]]; then args=(clean-lanes --legacy "$${args[@]:1}" --force); fi; \
+	@test -s Meta/clean-lanes/mise.toml || { echo 'missing Meta/clean-lanes/mise.toml' >&2; exit 2; }; \
+	args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
+	case "$$CLEAN_LANES_FORCE" in 0) ;; 1) args+=(--force);; *) echo 'FORCE must be 0 or 1' >&2; exit 2;; esac; \
 	status=0; $(clean_lanes_worktree) "$${args[@]}" || status=$$?; \
 	$(clean_lanes_worktree) agent-pending --host-root . --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
