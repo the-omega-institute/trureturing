@@ -5,7 +5,7 @@ year: 2026
 title: On (t-1)-chromatic Ramsey number of double stars
 doi: 10.48550/arXiv.2612.18292
 url: https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1
-claim: "Problem 9.1 asks for the least balanced leaf count a such that some three-edge-coloring of the complete graph on 2a+2 vertices has no spanning D(a,a) omitting a color."
+claim: "Problem 9.1 asks for the least balanced leaf count with strict Ramsey excess and for equality in the remaining balanced cases. Problem 9.2 asks, separately from the limit, whether larger hosts give a linear Ramsey excess."
 strata_touched:
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound
@@ -25,6 +25,19 @@ this graph. Additional edges among its image vertices are allowed.
 A copy uses at most two of the three host colors exactly when it misses
 some color. [Definition and notation](https://arxiv.org/html/2612.18292v1#S1)
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2612.18292
+
+URL: https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1
+
+- Section 1, Definition 1.1, gives the color-omission Ramsey number.
+- Section 2, Lemma 2.2, is the embedding criterion.
+- Section 9, Problem 9.1, asks for the first strict excess and the remaining balanced equality cases.
+- Section 9, Problem 9.2, second sentence, asks about linear excess from larger hosts. [Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2)
+
+## Source and repository results
+
 Lemma 2.2 gives the embedding criterion. At $a=b$ and host order $2a+2$,
 the slack is zero. Two distinct centers must be joined by an edge of a
 different color, each has degree at most $a$ in the omitted color, and
@@ -37,13 +50,17 @@ At that host order every copy of $D(a,a)$ is spanning.
 [Problem 9.1](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1)
 
 The second sentence asks about equality at the spanning order in the
-remaining balanced cases. The blow-up obstruction gives strict excess
-for every $a\geq 6$.
+remaining balanced cases.
 [Problem 9.1](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1)
 
 Problem 9.2 asks whether larger colorings give a lower bound of the form
-$(2+\delta)a$ for a positive constant $\delta$. The blow-up has
-$2a+1+\lfloor(2a+1)/13\rfloor$ vertices and gives such a lower bound
-with $\delta=2/13$ for every $a\geq 6$. The question about the existence
-and value of the limit is separate.
+$(2+\delta)a$ for a positive constant $\delta$. It also asks about the
+limit and the scope of Question 1.2.
 [Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2)
+
+The repository's `SixLeafWitness.exists_six_witness` supplies the
+14-vertex coloring used in the blow-up. Restriction gives strict excess
+for every $a\geq 6$. For every $a\geq 13$, the blow-up avoids a
+color-omitting copy on $N=2a+1+\lfloor(2a+1)/13\rfloor>2a+2$ vertices.
+The bound $R^3_2(D(a,a))\geq N+1>(2+2/13)a$ answers the linear-excess
+question. The limit and the other questions in Problem 9.2 remain open here.

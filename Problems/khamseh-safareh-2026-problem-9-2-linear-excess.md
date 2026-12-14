@@ -1,0 +1,77 @@
+---
+slug: khamseh-safareh-2026-problem-9-2-linear-excess
+bibkey: khamsehsafareh2026doublestars
+doi: 10.48550/arXiv.2612.18292
+url: https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2
+triage: theorem
+motivation_gids:
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound.exists_blowup_linear_excess
+---
+
+# Khamseh–Safareh Problem 9.2, linear excess
+
+## Problem
+
+The second sentence of Problem 9.2 asks the following.
+
+> Can colourings on more than $2a+2$ vertices give $R^{3}_{2}(D(a,a))\geq(2+\delta)a$ for some $\delta>0$?
+
+[Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2)
+
+Here $D(a,a)$ has adjacent centers and two disjoint sets of $a$ leaves.
+A three-coloring labels every edge of the complete host by one of three colors.
+The Ramsey number is the least host order at which every coloring contains
+a copy of $D(a,a)$ missing a color. The copy preserves the tree edges and
+may have extra host edges among its vertices. [Definition 1.1](https://arxiv.org/html/2612.18292v1#S1)
+
+## Motivation
+
+The question asks for a fixed positive coefficient of excess above $2a$.
+The paper gives a lower bound of $2a+3$ for $a\in\{10,15\}$ and all $a\geq28$.
+[Theorem 1.3](https://arxiv.org/html/2612.18292v1#S1.Thmtheorem3)
+
+## Gap
+
+The construction needs more forbidden vertices than an embedding can leave unused.
+The Tier 1 source and library screen for the subquestion is recorded with the
+proof target. [Issue #44314](https://github.com/the-omega-institute/trureturing/issues/44314)
+
+The dependent-family audit for `exists_blowup_linear_excess` is unresolved.
+The exact avoidance readout and its equivalence, variation, sensitivity and
+dependence proofs compile. The native binding reports `IE-C050 ClosedTruthReadout`,
+`reason=unclassified_form`, `rule=source.unlinked_operand` at `Classical.choice`.
+A source-linked enrolled avoidance readout and its validated binding certificate
+remain outstanding under the same issue as the two blow-up audit candidates.
+[Audit disclosure](https://github.com/the-omega-institute/trureturing/issues/44314#issuecomment-7708913927)
+
+## Route
+
+Set $t=\lfloor(2a+1)/13\rfloor$ and $N=2a+1+t$. Color different residue
+classes modulo 14 using the repository's six-leaf coloring and use color
+zero within each class. For an eligible pair of centers and an omitted
+color, at least $t$ vertices in a common neighbor class are joined to both
+centers by that color. Each such vertex is excluded from the image of the
+tree. The host has room for only $t-1$ unused vertices when $a\geq13$.
+
+## Falsifier
+
+A copy omitting any one of the three colors in a constructed host with
+$a\geq13$ would refute its avoidance clause. A host failing either size
+inequality would refute the corresponding arithmetic clause.
+
+## Evidence
+
+`BlowupLowerBound.exists_blowup_linear_excess` proves that every
+$a\geq13$ has $N>2a+2$, $28a<13(N+1)$, and a coloring of $K_N$ for which
+`HasCopy a` is false. The latter quantifies over all three omitted colors
+and all injective vertex maps preserving the tree edges into the
+complement of the corresponding color graph. Restriction to smaller
+complete hosts preserves avoidance. Thus $R^3_2(D(a,a))\geq N+1$, and
+$28a<13(N+1)$ gives the requested lower bound with $\delta=2/13$.
+
+## Triage
+
+The linear-excess subquestion is proved. The existence and value of the
+limit, and the questions about $t\geq4$ and the unbalanced cases of
+Question 1.2 in Problem 9.2, remain open here. The full equality census
+in Problem 9.1 requires the small cases in [#44255](https://github.com/the-omega-institute/trureturing/issues/44255).

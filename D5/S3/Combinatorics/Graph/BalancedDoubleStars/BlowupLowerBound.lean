@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling]
-   utility: none; digest: Blowing up a fourteen-vertex coloring gives a linear lower bound. -/
+   utility: none
+   digest: Blowing up a fourteen-vertex coloring gives a linear lower bound. -/
 
 module
 
@@ -118,7 +119,7 @@ private theorem blowup_avoids {a n t : Nat} {χ : Coloring 6}
 
 /-- At the blow-up order there is a three-coloring with no ordinary copy
 of the balanced double star omitting a color. -/
-theorem exists_blowup_avoiding (a : Nat) (_ha : 6 ≤ a) :
+theorem exists_blowup_avoiding (a : Nat) :
     ∃ χ : TopEdgeLabeling (Fin (2 * a + 1 + (2 * a + 1) / 13)) (Fin 3), ¬ HasCopy a χ := by
   obtain ⟨χ, hcheck, _⟩ := exists_six_witness
   exact ⟨blowup χ, blowup_avoids (t := (2 * a + 1) / 13) hcheck (by omega) (by omega)⟩
@@ -127,7 +128,7 @@ theorem exists_blowup_avoiding (a : Nat) (_ha : 6 ≤ a) :
 admits a coloring avoiding every copy that uses at most two colors. -/
 theorem exists_no_spanning_copy (a : Nat) (ha : 6 ≤ a) :
     ∃ χ : Coloring a, ¬ HasSpanningCopy χ := by
-  obtain ⟨χ, hχ⟩ := exists_blowup_avoiding a ha
+  obtain ⟨χ, hχ⟩ := exists_blowup_avoiding a
   have hmn : 2 * a + 2 ≤ 2 * a + 1 + (2 * a + 1) / 13 := by omega
   let restricted := χ.pullback (Fin.castLEEmb hmn)
   refine ⟨restricted, ?_⟩
@@ -141,5 +142,15 @@ theorem exists_no_spanning_copy (a : Nat) (ha : 6 ≤ a) :
   intro hadj
   exact hc ((TopEdgeLabeling.labelGraph_adj _ _).mpr
     ⟨hne, ((TopEdgeLabeling.labelGraph_adj _ _).mp hadj).2⟩)
+
+/-- The linear-excess subquestion of Problem 9.2. For every `a ≥ 13`, the
+construction avoids a color-omitting copy on more than the spanning order.
+The integer inequality gives the lower-bound coefficient `2 + 2/13`. -/
+theorem exists_blowup_linear_excess (a : Nat) (ha : 13 ≤ a) :
+    let n := 2 * a + 1 + (2 * a + 1) / 13
+    2 * a + 2 < n ∧ 28 * a < 13 * (n + 1) ∧
+      ∃ χ : TopEdgeLabeling (Fin n) (Fin 3), ¬ HasCopy a χ := by
+  dsimp
+  exact ⟨by omega, by omega, exists_blowup_avoiding a⟩
 
 end D5.S3.Combinatorics.Graph.BalancedDoubleStars
