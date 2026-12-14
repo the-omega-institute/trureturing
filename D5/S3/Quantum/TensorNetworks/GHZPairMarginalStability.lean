@@ -794,47 +794,6 @@ theorem exact_joint_region (w : Weights n) {m M : ℝ} (h : CutExtrema w m M) (e
           · simp [hy, hpop y hy]
         _ = q := by rw [← Finset.mul_sum, hvmass, mul_one]
 
-/-- Sharp leakage and distance bounds under a nonnegative disagreement budget.
-Both upper bounds are attained by one input. -/
-theorem sharp_budget (w : Weights n) {m M : ℝ} (h : CutExtrema w m M)
-    (ε : ℝ) (hε : 0 ≤ ε) :
-    let p := if m = 0 then 1 else min 1 (ε / m)
-    (∀ ρ : DensityState (Word n), disagreement w ρ ≤ ε →
-      leakage ρ ≤ p ∧
-      ∃ σ : DensityState (Word n), supported constant σ ∧
-        traceDistance ρ σ ≤ Real.sqrt p) ∧
-    ∃ ρ : DensityState (Word n), disagreement w ρ ≤ ε ∧ leakage ρ = p ∧
-      nearestDistance ρ (Real.sqrt p) := by
-  dsimp only
-  let p := if m = 0 then 1 else min 1 (ε / m)
-  obtain ⟨x, hx, hcut⟩ := h.minimum
-  have hm : 0 ≤ m := hcut ▸ cut_nonneg w x
-  have hmM : m ≤ M := hcut ▸ (h.bounds x hx).2
-  have hp : 0 ≤ p ∧ p ≤ 1 ∧ m * p ≤ ε := by
-    by_cases hzero : m = 0
-    · simp [p, hzero, hε]
-    · have hm' := lt_of_le_of_ne hm (Ne.symm hzero)
-      simp only [p, ite_eq_right hzero]
-      exact ⟨le_min (by norm_num) (div_nonneg hε hm), min_le_left _ _,
-        (mul_le_mul_of_nonneg_left (min_le_right 1 (ε / m)) hm).trans_eq
-          (by rw [mul_comm, div_mul_cancel₀ _ hm'.ne'])⟩
-  constructor
-  · intro ρ hE
-    have hL : leakage ρ ≤ p := by
-      by_cases hzero : m = 0
-      · simpa [p, hzero] using (leakage_bounds ρ).2
-      · have hpos := lt_of_le_of_ne hm (Ne.symm hzero)
-        simp only [p, ite_eq_right hzero, le_min_iff]
-        exact ⟨(leakage_bounds ρ).2, (le_div_iff₀ hpos).mpr
-          (by simpa only [mul_comm] using (disagreement_bounds w h ρ).1.trans hE)⟩
-    obtain ⟨σ, hσ, hd⟩ := exists_supported_traceDistance_le ρ
-    exact ⟨hL, σ, hσ, hd.trans (Real.sqrt_le_sqrt hL)⟩
-  · obtain ⟨ρ, he, hL, hd⟩ := (exact_joint_region w h (m * p) p (Real.sqrt p)).mpr
-      ⟨hp.1, hp.2.1, le_rfl, mul_le_mul_of_nonneg_right hmM hp.1,
-        by nlinarith [Real.sq_sqrt hp.1, Real.sqrt_nonneg p], le_rfl⟩
-    exact ⟨ρ, he ▸ hp.2.2, hL, hd⟩
-
-
 /-- The probability of unequal outcomes in the literal partial trace to a pair. -/
 def pairDisagreement (ρ : DensityState (Word n)) (p : Pair n) : ℝ :=
   let s : Finset (Fin n) := {p.val.1, p.val.2}
@@ -877,6 +836,47 @@ theorem disagreement_eq_pairMarginals (w : Weights n) (ρ : DensityState (Word n
   apply Finset.sum_congr rfl
   intro x _
   split_ifs <;> simp
+
+/-- Sharp leakage and distance bounds under a nonnegative budget on the weighted pair readouts.
+Both upper bounds are attained by one input. -/
+theorem sharp_budget (w : Weights n) {m M : ℝ} (h : CutExtrema w m M)
+    (ε : ℝ) (hε : 0 ≤ ε) :
+    let p := if m = 0 then 1 else min 1 (ε / m)
+    (∀ ρ : DensityState (Word n), (∑ p, (w p : ℝ) * pairDisagreement ρ p) ≤ ε →
+      leakage ρ ≤ p ∧
+      ∃ σ : DensityState (Word n), supported constant σ ∧
+        traceDistance ρ σ ≤ Real.sqrt p) ∧
+    ∃ ρ : DensityState (Word n), (∑ p, (w p : ℝ) * pairDisagreement ρ p) ≤ ε ∧ leakage ρ = p ∧
+      nearestDistance ρ (Real.sqrt p) := by
+  dsimp only
+  let p := if m = 0 then 1 else min 1 (ε / m)
+  obtain ⟨x, hx, hcut⟩ := h.minimum
+  have hm : 0 ≤ m := hcut ▸ cut_nonneg w x
+  have hmM : m ≤ M := hcut ▸ (h.bounds x hx).2
+  have hp : 0 ≤ p ∧ p ≤ 1 ∧ m * p ≤ ε := by
+    by_cases hzero : m = 0
+    · simp [p, hzero, hε]
+    · have hm' := lt_of_le_of_ne hm (Ne.symm hzero)
+      simp only [p, ite_eq_right hzero]
+      exact ⟨le_min (by norm_num) (div_nonneg hε hm), min_le_left _ _,
+        (mul_le_mul_of_nonneg_left (min_le_right 1 (ε / m)) hm).trans_eq
+          (by rw [mul_comm, div_mul_cancel₀ _ hm'.ne'])⟩
+  constructor
+  · intro ρ hE
+    rw [← disagreement_eq_pairMarginals w ρ] at hE
+    have hL : leakage ρ ≤ p := by
+      by_cases hzero : m = 0
+      · simpa [p, hzero] using (leakage_bounds ρ).2
+      · have hpos := lt_of_le_of_ne hm (Ne.symm hzero)
+        simp only [p, ite_eq_right hzero, le_min_iff]
+        exact ⟨(leakage_bounds ρ).2, (le_div_iff₀ hpos).mpr
+          (by simpa only [mul_comm] using (disagreement_bounds w h ρ).1.trans hE)⟩
+    obtain ⟨σ, hσ, hd⟩ := exists_supported_traceDistance_le ρ
+    exact ⟨hL, σ, hσ, hd.trans (Real.sqrt_le_sqrt hL)⟩
+  · obtain ⟨ρ, he, hL, hd⟩ := (exact_joint_region w h (m * p) p (Real.sqrt p)).mpr
+      ⟨hp.1, hp.2.1, le_rfl, mul_le_mul_of_nonneg_right hmM hp.1,
+        by nlinarith [Real.sq_sqrt hp.1, Real.sqrt_nonneg p], le_rfl⟩
+    exact ⟨ρ, by rw [← disagreement_eq_pairMarginals w ρ, he]; exact hp.2.2, hL, hd⟩
 
 open scoped Matrix.Norms.L2Operator in
 /-- The constant-word face is nonempty and every density has a nearest point on it. -/

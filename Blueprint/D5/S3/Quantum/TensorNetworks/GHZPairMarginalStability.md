@@ -4,9 +4,13 @@
 
 The least and greatest cut costs determine the full region of energy, leakage, and distance.
 
+For a chain of n qubits, Words denotes the computational words. Densities denotes the positive matrices of trace one on those words. Weights assigns a nonnegative real number to each unordered pair of distinct sites. The predicate CutExtrema says that m and M bound the cut costs of all nonconstant words from below and above, and that nonconstant words attain both costs.
+
+Write E for the mean cut cost, q for the population outside the constant words, and D for half the trace norm of the difference. InFace denotes support on the constant words. ComponentSupport denotes support on words that are constant along every positive-weight edge and hence throughout each positive-weight component.
+
 **Theorem 1.1 (Weighted disagreement is a cut expectation).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreement_eq_pairMarginals`
+$$\forall n \in Nat,\; \forall w \in Weights\left(n\right),\; \forall rho \in Densities\left(n\right),\; E\left(w, rho\right) = PairSum\left(w, rho\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreement_eq_pairMarginals` (`✓ std3`). ∎
 
@@ -14,11 +18,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreem
 
 *Commentary.*
 
-Use the computational-basis measurement of a canonical density on a finite qubit chain. Each increasing pair contributes its nonnegative weight when the retained letters differ. Summing over the discarded letters in the literal partial trace gives the pair probability. Summing over the pairs gives the expected cut cost of the measured word.
+PairSum is the sum over distinct pairs of their weights times the probability of unequal bits in their two-site reductions. At n equal to two this uses the whole system. The complement coordinates in each partial trace sum to the population of all words with those retained bits. Exchanging the order of sums gives the mean cut cost. The budget theorem uses this identity for both its hypothesis and witness.
 
 **Theorem 1.2 (Nontrivial cut extrema exist).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_cutExtrema`
+$$\forall n \in Nat,\; \forall w \in Weights\left(n\right),\; (2 \le n) \Rightarrow (\exists m \in Real,\; \exists M \in Real,\; CutExtrema\left(w, m, M\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_cutExtrema` (`✓ std3`). ∎
 
@@ -26,11 +30,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_cu
 
 *Commentary.*
 
-Two sites suffice for a nonconstant word. The nonconstant words form a nonempty finite set, so the two extremal cut costs are attained.
+The word with a zero at site zero and a one elsewhere is nonconstant when at least two sites are present. The two extrema are attained on this nonempty finite set. Their costs may coincide.
 
 **Theorem 1.3 (Zero disagreement gives componentwise constant support).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreement_eq_zero_iff`
+$$\forall n \in Nat,\; \forall w \in Weights\left(n\right),\; \forall rho \in Densities\left(n\right),\; (E\left(w, rho\right) = 0) \Leftrightarrow (ComponentSupport\left(w, rho\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreement_eq_zero_iff` (`✓ std3`). ∎
 
@@ -38,11 +42,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreem
 
 *Commentary.*
 
-A word has zero cut cost exactly when it is constant on each connected component of the graph of positive weights. Nonnegative summands force every other population to vanish. Positivity forces its whole row and column to vanish as well.
+A word has zero cut cost exactly when it is constant on each connected component of the positive-weight graph. Nonnegative summands force every other population to vanish. Positivity forces its entire row and column to vanish.
 
 **Theorem 1.4 (Energy bounds at fixed leakage).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreement_bounds`
+$$\forall n \in Nat,\; \forall w \in Weights\left(n\right),\; \forall m \in Real,\; \forall M \in Real,\; (CutExtrema\left(w, m, M\right)) \Rightarrow (\forall rho \in Densities\left(n\right),\; m \cdot leakage\left(rho\right) \le E\left(w, rho\right) \le M \cdot leakage\left(rho\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreement_bounds` (`✓ std3`). ∎
 
@@ -50,11 +54,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.disagreem
 
 *Commentary.*
 
-Constant words have zero cut cost. Each other word has cut cost between the minimum and maximum nontrivial cut costs. Weighting these inequalities by the word populations gives the two energy bounds.
+Constant words have zero cut cost. Each other word has cut cost between the minimum and maximum nontrivial cut costs. Multiply these bounds by the word populations and sum.
 
 **Theorem 1.5 (Leakage is a lower bound on distance).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.leakage_le_traceDistance`
+$$\forall n \in Nat,\; \forall rho \in Densities\left(n\right),\; \forall sigma \in Densities\left(n\right),\; (InFace\left(sigma\right)) \Rightarrow (leakage\left(rho\right) \le D\left(rho, sigma\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.leakage_le_traceDistance` (`✓ std3`). ∎
 
@@ -62,11 +66,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.leakage_l
 
 *Commentary.*
 
-The supported comparison contributes no population outside the constant words. On these labels the diagonal difference is bounded by the diagonal of its positive part. The difference has trace zero, so that positive part has trace equal to the trace distance.
+The supported comparison contributes zero population on the excluded words. The diagonal difference there is bounded by the diagonal of its positive part. Its trace equals the trace distance because the full difference has trace zero.
 
 **Theorem 1.6 (Square root of leakage bounds the distance).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_supported_traceDistance_le`
+$$\forall n \in Nat,\; \forall rho \in Densities\left(n\right),\; \exists sigma \in Densities\left(n\right),\; (InFace\left(sigma\right)) \land (D\left(rho, sigma\right) \le \sqrt{leakage\left(rho\right)})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_supported_traceDistance_le` (`✓ std3`). ∎
 
@@ -74,11 +78,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_su
 
 *Commentary.*
 
-Project the purified state onto the constant-word support on the system factor and normalize. In the span of the two orthogonal components, the pure-state difference has trace norm twice the square root of the escaping mass. Partial trace contracts this distance. At zero leakage the input is supported and at unit leakage the bound is one.
+For strictly interior leakage, project the purified state on the system support and normalize by the square root of the retained mass. The two orthogonal components give a pure-state difference of trace norm twice the square root of leakage. Partial trace contracts this distance. At zero leakage the input is supported. At unit leakage use any supported density and the general upper bound of one.
 
 **Theorem 1.7 (The support face admits a nearest density).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_nearestDistance`
+$$\forall n \in Nat,\; \forall rho \in Densities\left(n\right),\; \exists d \in Real,\; \exists sigma \in Densities\left(n\right),\; ((InFace\left(sigma\right)) \land (D\left(rho, sigma\right) = d)) \land (\forall tau \in Densities\left(n\right),\; (InFace\left(tau\right)) \Rightarrow (d \le D\left(rho, tau\right)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_nearestDistance` (`✓ std3`). ∎
 
@@ -86,11 +90,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exists_ne
 
 *Commentary.*
 
-The supported face is the compact physical fiber obtained by setting the excluded rows to zero. The continuous trace distance takes its minimum on this nonempty face.
+The supported face is the compact physical fiber obtained by setting all excluded rows to zero. It contains a constant-word basis density. The continuous trace distance attains its minimum on this face.
 
 **Theorem 1.8 (Exact joint region of disagreement, leakage, and distance).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exact_joint_region`
+$$\forall n \in Nat,\; \forall w \in Weights\left(n\right),\; \forall m \in Real,\; \forall M \in Real,\; (CutExtrema\left(w, m, M\right)) \Rightarrow (\forall e \in Real,\; \forall q \in Real,\; \forall d \in Real,\; (\exists rho \in Densities\left(n\right),\; ((E\left(w, rho\right) = e) \land (leakage\left(rho\right) = q)) \land (\exists sigma \in Densities\left(n\right),\; ((InFace\left(sigma\right)) \land (D\left(rho, sigma\right) = d)) \land (\forall tau \in Densities\left(n\right),\; (InFace\left(tau\right)) \Rightarrow (d \le D\left(rho, tau\right))))) \Leftrightarrow (((0 \le q \le 1) \land (m \cdot q \le e \le M \cdot q)) \land (q \le d \le \sqrt{q})))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exact_joint_region` (`✓ std3`). ∎
 
@@ -98,11 +102,11 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.exact_joi
 
 *Commentary.*
 
-Write m and M for the least and greatest nontrivial cut costs. The attainable coordinates have leakage q between zero and one, energy e between mq and Mq, and distance d between q and the square root of q. For positive q, choose an escaping vector with cut expectation e/q using the two cut extrema. Give its plane with a constant word populations 1 minus q and q, and coherence equal to the square root of d squared minus q squared. The block is positive because its determinant is q minus d squared. A positive trace-preserving compression to the plane maps each supported comparison to its constant basis state, which is at distance d from the block. At q equal to zero, a constant word realizes the origin.
+For positive leakage q, choose a unit vector outside the constant words with cut expectation e/q by mixing the two cut extrema. When they coincide, take one extremal word. Pair this vector with a constant word and form the density block with diagonal entries 1 − q and q and coherence equal to the square root of d squared minus q squared. Its determinant q − d squared is nonnegative. Unit leakage forces d to equal one and the coherence to vanish. A positive trace-preserving compression to the plane sends every supported comparison to its constant basis state. At q equal to zero the only feasible triple is the origin, attained by a constant word.
 
 **Theorem 1.9 (Sharp leakage and trace-distance budgets).**
 
-Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.sharp_budget`
+$$\forall n \in Nat,\; \forall w \in Weights\left(n\right),\; \forall m \in Real,\; \forall M \in Real,\; (CutExtrema\left(w, m, M\right)) \Rightarrow (\forall epsilon \in Real,\; (0 \le epsilon) \Rightarrow ((\forall rho \in Densities\left(n\right),\; (PairSum\left(w, rho\right) \le epsilon) \Rightarrow ((leakage\left(rho\right) \le p\left(m, epsilon\right)) \land (\exists sigma \in Densities\left(n\right),\; (InFace\left(sigma\right)) \land (D\left(rho, sigma\right) \le \sqrt{p\left(m, epsilon\right)})))) \land (\exists rho \in Densities\left(n\right),\; ((PairSum\left(w, rho\right) \le epsilon) \land (leakage\left(rho\right) = p\left(m, epsilon\right))) \land (\exists sigma \in Densities\left(n\right),\; ((InFace\left(sigma\right)) \land (D\left(rho, sigma\right) = \sqrt{p\left(m, epsilon\right)})) \land (\forall tau \in Densities\left(n\right),\; (InFace\left(tau\right)) \Rightarrow (\sqrt{p\left(m, epsilon\right)} \le D\left(rho, tau\right)))))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.sharp_budget` (`✓ std3`). ∎
 
@@ -110,7 +114,7 @@ Lean statement: `D5/S3/Quantum/TensorNetworks/GHZPairMarginalStability.sharp_bud
 
 *Commentary.*
 
-For nonnegative budget ε, the maximum leakage p is one when the least nontrivial cut cost m is zero. For positive m it is the minimum of one and ε/m. The same input attains the largest nearest trace distance, which is the square root of p.
+Let p equal one when m is zero, and the minimum of one and epsilon divided by m when m is positive. Every input within the observed budget has leakage at most p and admits a supported comparison at trace distance at most the square root of p. At energy m times p the upper edge of the joint region gives one density attaining both bounds. This includes zero budget with positive m, which forces zero leakage, and zero minimum, which allows unit leakage.
 
 ## References
 
