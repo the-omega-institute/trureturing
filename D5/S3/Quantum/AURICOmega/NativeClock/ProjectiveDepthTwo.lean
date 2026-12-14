@@ -14,6 +14,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Tactic.NormNum
+import Mathlib.Order.Filter.Finite
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -195,15 +196,54 @@ private theorem successProbability_tendsto {κ : Type*} {l : Filter κ}
     dsimp only [a, e]
     linarith only [h]
 
+private theorem exactOptimal_of_weakSigns {short long : ι → ℝ} (observe : ι → β)
+    (decision : β → Bool)
+    (h : ∀ i, if decision (observe i) then short i ≤ long i else long i ≤ short i) :
+    optimalSuccess short long observe = successProbability short long observe decision := by
+  have hub (d : β → Bool) :
+      successProbability short long observe d ≤ successProbability short long observe decision := by
+    unfold successProbability
+    apply div_le_div_of_nonneg_right _ (by norm_num)
+    apply Finset.sum_le_sum
+    intro i _
+    have hi := h i
+    cases hc : decision (observe i) <;> cases hd : d (observe i) <;> simp_all
+  unfold optimalSuccess
+  exact csSup_eq_of_forall_le_of_forall_lt_exists_gt
+    (Set.range_nonempty _) (fun x ⟨d,hd⟩ => hd ▸ hub d)
+    (fun x hx => ⟨_,⟨decision,rfl⟩,hx⟩)
+
+private theorem eventually_optimal_of_strict_limit_signs {l : Filter κ}
+    {short long : κ → ι → ℝ} {short' long' : ι → ℝ}
+    (hs : ∀ i, Tendsto (fun n => short n i) l (𝓝 (short' i)))
+    (hl : ∀ i, Tendsto (fun n => long n i) l (𝓝 (long' i)))
+    (observe : ι → β) (decision : β → Bool)
+    (h : ∀ i, if decision (observe i) then short' i < long' i else long' i < short' i) :
+    ∀ᶠ n in l, optimalSuccess (short n) (long n) observe =
+      successProbability (short n) (long n) observe decision := by
+  have signs (i : ι) :
+      ∀ᶠ n in l, if decision (observe i) then short n i ≤ long n i else long n i ≤ short n i := by
+    have hi := h i
+    cases hd : decision (observe i)
+    · simp only [hd, Bool.false_eq_true, ite_false] at hi ⊢
+      exact ((hl i).eventually_lt (hs i) hi).mono fun _ h => h.le
+    · simp only [hd, ite_true] at hi ⊢
+      exact ((hs i).eventually_lt (hl i) hi).mono fun _ h => h.le
+  exact (eventually_all.mpr signs).mono fun n hn =>
+    exactOptimal_of_weakSigns observe decision hn
+
 private theorem endpoint_success_limits {κ : Type*} {l : Filter κ}
     {short long : κ → ι → ℝ} {short' long' : ι → ℝ} {a : ℝ}
     (hs : ∀ i, Tendsto (fun n => short n i) l (𝓝 (short' i)))
     (hl : ∀ i, Tendsto (fun n => long n i) l (𝓝 (long' i)))
     (observe : ι → β) (decision : β → Bool)
     (hmax : ∀ d : β → Bool, successProbability short' long' observe d ≤ a)
-    (hattain : successProbability short' long' observe decision = a) :
+    (hattain : successProbability short' long' observe decision = a)
+    (hsign : ∀ i, if decision (observe i) then short' i < long' i else long' i < short' i) :
     Tendsto (fun n => optimalSuccess (short n) (long n) observe) l (𝓝 a) ∧
-    Tendsto (fun n => successProbability (short n) (long n) observe decision) l (𝓝 a) := by
+    Tendsto (fun n => successProbability (short n) (long n) observe decision) l (𝓝 a) ∧
+    (∀ᶠ n in l, optimalSuccess (short n) (long n) observe =
+      successProbability (short n) (long n) observe decision) := by
   have hopt : optimalSuccess short' long' observe = a := by
     apply le_antisymm
     · apply csSup_le (range_nonempty _)
@@ -212,7 +252,8 @@ private theorem endpoint_success_limits {κ : Type*} {l : Filter κ}
     · rw [← hattain]
       exact le_csSup (successes_bdd _ _ _) ⟨decision, rfl⟩
   exact ⟨hopt ▸ optimalSuccess_tendsto hs hl observe,
-    hattain ▸ successProbability_tendsto hs hl observe decision⟩
+    hattain ▸ successProbability_tendsto hs hl observe decision,
+    eventually_optimal_of_strict_limit_signs hs hl observe decision hsign⟩
 
 end Continuity
 
@@ -278,6 +319,18 @@ private theorem pairOnce_uniform (j : Side × Side) :
   rcases j with ⟨l,r⟩
   cases l <;> cases r <;> norm_num [pairOnce, independentLaw, oneStepSideLaw]
 
+private theorem idealSide_strict_sign (j : Side) :
+    if isAxisClass j then oneStepSideLaw j < twoStepSideLaw j
+    else twoStepSideLaw j < oneStepSideLaw j := by
+  cases j <;> norm_num [isAxisClass, oneStepSideLaw, twoStepSideLaw_eq]
+
+private theorem idealPair_strict_sign (j : Side × Side) :
+    if isAxisClass j.1 || isAxisClass j.2 then
+      independentLaw oneStepSideLaw j < independentLaw twoStepSideLaw j
+    else independentLaw twoStepSideLaw j < independentLaw oneStepSideLaw j := by
+  rcases j with ⟨l,r⟩
+  cases l <;> cases r <;> norm_num [isAxisClass, independentLaw, oneStepSideLaw, twoStepSideLaw_eq]
+
 /-- For the two clocks on the same sampled occurrence, independent draws between steps
 make the exact optimal endpoint success converge to seven eighths. -/
 theorem distinctClock_endpoint_success {κ β : Type*} {l : Filter κ}
@@ -287,21 +340,19 @@ theorem distinctClock_endpoint_success {κ β : Type*} {l : Filter κ}
     (hdecision : ∀ p, decision (observe p) = (isAxisClass p.1 || isAxisClass p.2)) :
     Tendsto (fun n => optimalSuccess (pairOnce (w n)) (pairTwice (w n)) observe) l (𝓝 (7/8)) ∧
     Tendsto (fun n => successProbability (pairOnce (w n)) (pairTwice (w n)) observe decision)
-      l (𝓝 (7/8)) := by
+      l (𝓝 (7/8)) ∧
+    (∀ᶠ n in l, optimalSuccess (pairOnce (w n)) (pairTwice (w n)) observe =
+      successProbability (pairOnce (w n)) (pairTwice (w n)) observe decision) := by
   have hattain : successProbability (independentLaw oneStepSideLaw) (independentLaw twoStepSideLaw)
       observe decision = 7/8 := by
-    calc
-      _ = successProbability (independentLaw oneStepSideLaw) (independentLaw twoStepSideLaw)
-          realEndpoint decodeFullRealEndpoint := by
-        unfold successProbability
-        congr 1
-        apply Finset.sum_congr rfl
-        intro p _
-        rw [hdecision p, decodeFullRealEndpoint_eq p]
-      _ = _ := (independent_depth_success realEndpoint decodeFullRealEndpoint).2
+    have h := (independent_general_depth_success 1 observe decision).2.2 (by decide)
+    have h' := h.mpr hdecision
+    norm_num [zeroResidueMass] at h'
+    exact h'
   refine endpoint_success_limits (short' := independentLaw oneStepSideLaw)
     (long' := independentLaw twoStepSideLaw) ?_ ?_ observe decision
     (fun d => (independent_depth_success observe d).1) hattain
+    (fun i => by simpa only [hdecision] using idealPair_strict_sign i)
   · intro j
     rw [← pairOnce_uniform]
     rcases j with ⟨a,b⟩
@@ -324,7 +375,9 @@ theorem repeatedClock_endpoint_success {κ β : Type*} {l : Filter κ} {w : κ �
     (hdecision : ∀ p, decision (observe p) = isAxisClass p) :
     Tendsto (fun n => optimalSuccess (sideOnce (w n)) (sideTwice (w n)) observe) l (𝓝 (3/4)) ∧
     Tendsto (fun n => successProbability (sideOnce (w n)) (sideTwice (w n)) observe decision)
-      l (𝓝 (3/4)) := by
+      l (𝓝 (3/4)) ∧
+    (∀ᶠ n in l, optimalSuccess (sideOnce (w n)) (sideTwice (w n)) observe =
+      successProbability (sideOnce (w n)) (sideTwice (w n)) observe decision) := by
   have hattain : successProbability oneStepSideLaw twoStepSideLaw observe decision = 3/4 := by
     have hcanonical (i : Side) : decodeFullRealEndpoint (realEndpoint (i,i)) = isAxisClass i := by
       rw [decodeFullRealEndpoint_eq, Bool.or_self]
@@ -332,6 +385,7 @@ theorem repeatedClock_endpoint_success {κ β : Type*} {l : Filter κ} {w : κ �
       (repeated_depth_success (fun j => realEndpoint (j,j)) decodeFullRealEndpoint).2
   refine endpoint_success_limits (short' := oneStepSideLaw) (long' := twoStepSideLaw)
     ?_ ?_ observe decision (fun d => (repeated_depth_success observe d).1) hattain
+    (fun i => by simpa only [hdecision] using idealSide_strict_sign i)
   · intro j
     cases j
     · exact tendsto_const_nhds

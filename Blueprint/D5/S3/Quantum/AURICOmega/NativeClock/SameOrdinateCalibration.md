@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SameOrdinateCalibration.sa
 
 *Commentary.*
 
-The normalized nonconstant character integrals tend to zero by the fixed-frequency estimate for the base 2^m 3^n or its reciprocal, whichever exceeds one. Apply the frozen joint and repeated-first floor-label law to the multiplicity-weighted real phases.
+At each nonzero mixed mode, the cutoff sum divided by height is eventually bounded. The multiplicity count is eventually positive, and the ratio of height to count tends to zero. This gives vanishing nonconstant character integrals for the frozen joint and repeated-first floor-label law.
 
 **Theorem 1.2 (Full projective and reset endpoint limits).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SameOrdinateCalibration.sa
 
 *Commentary.*
 
-The endpoint optima vary continuously with the finite pair weights, so the two limiting label laws give the stated success probabilities.
+Convergence of the finite pair weights gives the endpoint optima and the success of the fixed reset rule in the limit. The strict gaps at the limiting laws give the same optimal decision for the two observers at all sufficiently large heights.
 
 ## References
 

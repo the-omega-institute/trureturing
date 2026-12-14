@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ZetaPrimePairEndpoint.zeta
 
 *Commentary.*
 
-The frozen D5.S3.Zeros.GRH.riemannHypothesis supplies the critical-line reduction. The fixed-base phase and zero-count limits make the normalized nonconstant character integrals tend to zero for the multiplicity-weighted sample.
+The frozen D5.S3.Zeros.GRH.riemannHypothesis supplies the critical-line reduction. The fixed-base phase estimate at each nonzero mixed mode gives bounded height-normalized sums. Conjugation covers bases below one. The zero-count limit supplies eventual positivity and the vanishing ratio of height to count.
 
 **Theorem 1.2 (The full and reset observations attain both limits).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ZetaPrimePairEndpoint.zeta
 
 *Commentary.*
 
-The routes have equal prior probabilities and draw independently with replacement between steps. The two reset inputs read the same sampled word. The full operator optimum, two-reset optimum, and fixed reset decision tend to seven eighths for distinct clocks and three quarters for a repeated clock.
+The routes have equal prior probabilities and draw independently with replacement between steps. The two reset inputs read the same sampled word. The full operator optimum, two-reset optimum, and fixed reset decision tend to seven eighths for distinct clocks and three quarters for a repeated clock. At all sufficiently large heights the fixed reset rule achieves the exact optimum for each observer in both cases.
 
 ## References
 

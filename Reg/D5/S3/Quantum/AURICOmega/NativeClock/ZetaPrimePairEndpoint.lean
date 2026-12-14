@@ -153,7 +153,21 @@ private abbrev arena : Arena.{0,0,0,0,0} where
     Tendsto (fun H => successProbability (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H))
       (observeResetPair ∘ realEndpoint) decodeResetPair) atTop (𝓝 (7/8)) ∧
     Tendsto (fun H => successProbability (sideOnce (w₂ H)) (sideTwice (w₂ H))
-      (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair) atTop (𝓝 (3/4))
+      (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair) atTop (𝓝 (3/4)) ∧
+    (∀ᶠ H in atTop,
+      optimalSuccess (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H)) realEndpoint =
+        successProbability (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H))
+          (observeResetPair ∘ realEndpoint) decodeResetPair ∧
+      optimalSuccess (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H)) (observeResetPair ∘ realEndpoint) =
+        successProbability (pairOnce (w₂₃ H)) (pairTwice (w₂₃ H))
+          (observeResetPair ∘ realEndpoint) decodeResetPair ∧
+      optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H)) (fun i => realEndpoint (i,i)) =
+        successProbability (sideOnce (w₂ H)) (sideTwice (w₂ H))
+          (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair ∧
+      optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
+          (fun i => observeResetPair (realEndpoint (i,i))) =
+        successProbability (sideOnce (w₂ H)) (sideTwice (w₂ H))
+          (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair)
 
 private theorem erased_rejected : ¬ arena.Law erased := by
   intro h
