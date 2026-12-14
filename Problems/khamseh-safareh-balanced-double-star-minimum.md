@@ -91,7 +91,7 @@ two-edge path, so every candidate fails the center criterion.
 
 For the equality question in the second sentence, the minimum proof gives
 $R^3_2(D(a,a))=2a+2$ for $2\leq a\leq5$ and strict excess at $a=6$.
-For $a>6$, the separate theorem `BlowupLowerBound.exists_no_spanning_copy`
+For $a>6$, the theorem `exists_no_spanning_copy` in `BlowupLowerBound`
 supplies strict excess, completing the equality classification together
 with these lower cases.
 [Blow-up theorem](../Blueprint/D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound.md)
