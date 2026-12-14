@@ -82,6 +82,27 @@ open Classical in
 noncomputable def crossingEdges (G : SimpleGraph V) (A B : Finset V) : ℕ :=
   ∑ x ∈ A, (B.filter (G.Adj x)).card
 
+/-- Every pair across disjoint sides is counted by the graph or by its complement. -/
+theorem crossingEdges_add_compl_eq {G : SimpleGraph V} {A B : Finset V}
+    (hdis : Disjoint A B) : crossingEdges G A B + crossingEdges Gᶜ B A = A.card * B.card := by
+  classical
+  have hrev : crossingEdges Gᶜ B A = crossingEdges Gᶜ A B := by
+    simpa [crossingEdges, neighborsIn] using sum_neighborsIn Gᶜ B A (fun _ => 1)
+  rw [hrev]
+  unfold crossingEdges
+  rw [← sum_add_distrib]
+  calc
+    _ = ∑ _x ∈ A, B.card := by
+      apply sum_congr rfl
+      intro x hx
+      have hfilter : B.filter (Gᶜ.Adj x) = B.filter (fun y => ¬G.Adj x y) := by
+        apply filter_congr
+        intro y hy
+        have hxy : x ≠ y := fun he => disjoint_left.mp hdis hx (he.symm ▸ hy)
+        simp [compl_adj, hxy]
+      rw [hfilter, card_filter_add_card_filter_not]
+    _ = _ := by simp
+
 /-- If neither side is below the corresponding stopping size, an alternating
 path exclusion bounds the crossing by the degree cost of deleting down to
 two vertices on the first side or three on the second. -/

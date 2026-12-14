@@ -640,15 +640,6 @@ private theorem no_crossingFive_in_neighbors {G : SimpleGraph V} {S : Finset V} 
       (mem_neighborsIn.mp (ha 0)).1, (mem_neighborsIn.mp (hb 1)).1,
       (mem_neighborsIn.mp (ha 1)).1, (mem_neighborsIn.mp (hb 2)).1]
 
-private theorem crossingEdges_add_compl_eq {G : SimpleGraph V} {A B : Finset V}
-    (hdis : Disjoint A B) : crossingEdges G A B + crossingEdges Gᶜ B A = A.card * B.card := by
-  change (∑ x ∈ A, count G x B) + (∑ x ∈ B, count Gᶜ x A) = _
-  rw [count_comm Gᶜ B A, ← sum_add_distrib]
-  have h (x : V) (hx : x ∈ A) : count G x B + count Gᶜ x B = B.card :=
-    count_compl G (disjoint_left.mp hdis hx)
-  rw [sum_congr rfl h]
-  simp
-
 private theorem crossing_product_gap {z w : ℕ} (hz : 6 ≤ z) (hw : 8 ≤ w)
     (hsum : 15 ≤ z + w) : 4 * z + 4 * w < z * w + 8 := by
   by_cases he : z = 6

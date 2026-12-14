@@ -7,7 +7,7 @@
    digest: High-degree forcing for an octagon with at least nine odd pendant leaves. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.PathDegreeSum
-import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Graph
+import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.OctagonPendant
 
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
 
@@ -432,16 +432,6 @@ private theorem degree_sum_opposite_neighbors {G : SimpleGraph V} {v : V} :
   rw [sum_add_distrib, Nat.add_comm] at h
   exact h
 
-omit [Fintype V] in
-private theorem opposite_crossing_count {G : SimpleGraph V} {A B : Finset V}
-    (hdis : Disjoint A B) : crossingEdges G A B + crossingEdges Gᶜ B A = A.card * B.card := by
-  change (∑ x ∈ A, count G x B) + (∑ x ∈ B, count Gᶜ x A) = _
-  rw [count_comm Gᶜ B A, ← sum_add_distrib]
-  have h (x : V) (hx : x ∈ A) : count G x B + count Gᶜ x B = B.card :=
-    count_compl G (disjoint_left.mp hdis hx)
-  rw [sum_congr rfl h]
-  simp
-
 private theorem copy_of_maximum_degree_odd_octagon {G : SimpleGraph V} {v : V} {k : ℕ}
     (hk : 9 ≤ k) (ho : Odd k) (horder : Fintype.card V = 2 * k + 7)
     (hmaxR : ∀ x, count G x univ ≤ count G v univ)
@@ -502,7 +492,7 @@ private theorem copy_of_maximum_degree_odd_octagon {G : SimpleGraph V} {v : V} {
     rw [compl_compl] at hSumEq
     rw [hSumEq] at hSumB
     change B.card * B.card ≤ (∑ x ∈ B, count Gᶜ x B) + crossingEdges Gᶜ B A at hSumB
-    have hcross := opposite_crossing_count (G := G) (A := A) (B := B) (neighbors_disjoint G v univ).symm
+    have hcross := crossingEdges_add_compl_eq (G := G) (A := A) (B := B) (neighbors_disjoint G v univ).symm
     have hmul : 9 * A.card ≤ A.card * A.card := Nat.mul_le_mul_right _ (by omega)
     rw [heq] at hIntB hSumB hcross
     omega
