@@ -49,7 +49,7 @@ checksum = "sha256:20d82ed206b83240a0b0af0b16b70f0b836304c0e3629fe1414e7c115f955
 url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.8/chrono-cache-macos-aarch64"
 checksum = "sha256:c15a12219f79e7603feeb33bc5baf50b7340f7224c4d8099de4d804a13da5962"
 
-# Source 32c5f7b75dcdbb8ac16df1ba5255b33c38c09beb
+# Source a8ede0a2e74f8f6601443ca3f5648e8b0a942516
 [tools."http:chrono-harness"]
 version = "0.1.51"
 bin = "chrono-harness"
