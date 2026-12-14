@@ -143,6 +143,8 @@ jobs:
             Meta/publication-job-checkout/mise.toml
             Meta/analysis-toolchain/mise.toml
             Meta/analysis-cache-keys/mise.toml
+            Meta/publication-managed-lean/mise.toml
+            Meta/publication-managed-lean-selector/mise.toml
             .config/mise/conf.d/chrono-cache.toml
             .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
@@ -235,8 +237,24 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - if: steps.entry.outputs.hit == 'true'
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - name: Select the published StrataLint.Lean assembly
+        if: steps.entry.outputs.hit == 'true'
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/publication-managed-lean:${{ github.workspace }}/Meta/publication-managed-lean-selector
+        run: |
+          profile="$GITHUB_WORKSPACE/Meta/publication-managed-lean"
+          selector_profile="$GITHUB_WORKSPACE/Meta/publication-managed-lean-selector"
+          tool=http:trureturing-compiled-judge-runtime
+          mise -C "$profile" install "$tool"
+          mise -C "$selector_profile" install "$tool"
+          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+          selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+          managed="$("$selector" managed-lean-path --runtime "$runtime")"
+          echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
+          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
       - if: steps.entry.outputs.hit == 'true'
         id: keys
         env:
