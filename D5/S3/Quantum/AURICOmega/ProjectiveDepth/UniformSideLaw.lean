@@ -78,7 +78,7 @@ theorem residue_add : ∀ (p : Side × Side) (j : Side),
       rotationResidue j = rotationResidue p.2 + rotationResidue p.1 := by
   decide +kernel
 
-/-- Exactly four projective side classes have each residue. -/
+/-- The eight native side classes split equally between the two nonzero residues. -/
 theorem native_residue_population : ∀ d : ZMod 3,
     (univ.filter (fun s : Fin 8 => rotationResidue (.inr s) = d)).card = if d = 0 then 0 else 4 := by
   decide +kernel
