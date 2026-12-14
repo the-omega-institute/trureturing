@@ -7,7 +7,7 @@ internal sealed class NativeMomentQuadratureDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentQuadrature";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Arith/loning2026nativecircle");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/loning2026nativecircle");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Rational quadrature for the native circle.",

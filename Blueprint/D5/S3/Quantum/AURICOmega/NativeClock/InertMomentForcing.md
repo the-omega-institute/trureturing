@@ -21,6 +21,4 @@ For each prime p at least seven with p congruent to three modulo four, matching 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/InertMomentForcing.inert_dvd_of_address_count`
-- Dependency: [D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations](NativeMomentPopulations.md)
-- Dependency: [D5/S3/Quantum/AURICOmega/NativeClock/PrimeLocalCircle](PrimeLocalCircle.md)
-- Dependency: [D5/S3/Quantum/AURICOmega/OctarconNativeClockPopulation](../OctarconNativeClockPopulation.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/NativeClock/InertMomentEndpointAlgebra](InertMomentEndpointAlgebra.md)

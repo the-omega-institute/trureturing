@@ -7,7 +7,7 @@ internal sealed class NativeMomentPopulationsDocument : IScribeDocumentDefinitio
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/NativeMomentPopulations";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Arith/loning2026nativecircle");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/loning2026nativecircle");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact native circle populations at small primes and by address base.",
