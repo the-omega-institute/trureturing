@@ -4,10 +4,9 @@
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: [mathlib/module/Mathlib.FieldTheory.Finite.Extension]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/FiniteFields/DuttaStanicaMandalDOShiftRefutation.claim; result=D5/S3/Arith/FiniteFields/DuttaStanicaMandalDOShiftRefutation.result; claim=D5/S3/Arith/FiniteFields/DuttaStanicaMandalDOShiftRefutation.claim
-   digest: One characteristic-two Dembowski–Ostrom permutation has both a good and a bad nonzero shift at the same scalar. -/
+   digest: A binary Dembowski–Ostrom permutation has good and bad nonzero shifts at one scalar. -/
 
 import D5.S3.Geometry.FiniteGeometry.HegerNagy.BinaryCertificates
-import Mathlib.Data.List.FinRange
 
 /-! # The Dembowski–Ostrom shift dichotomy
 
@@ -37,8 +36,10 @@ def claim : Prop :=
   ∀ (K : Type) [Field K] [CharP K 2], ∀ n : ℕ, 0 < n → Nat.card K = 2 ^ n →
     ∀ (coeff : Fin n × Fin n → K), Function.Bijective (doEval coeff) →
     ∀ c : K, c ≠ 0 → c ≠ 1 →
-      (∀ a : K, a ≠ 0 → Function.Bijective (fun x : K => doEval coeff (x + a) - c * doEval coeff x)) ∨
-      (∀ a : K, a ≠ 0 → ¬ Function.Bijective (fun x : K => doEval coeff (x + a) - c * doEval coeff x))
+      (∀ a : K, a ≠ 0 →
+        Function.Bijective (fun x : K => doEval coeff (x + a) - c * doEval coeff x)) ∨
+      (∀ a : K, a ≠ 0 →
+        ¬ Function.Bijective (fun x : K => doEval coeff (x + a) - c * doEval coeff x))
 
 private noncomputable abbrev modulus : (ZMod 2)[X] := binaryPolynomial 6 67
 
@@ -127,8 +128,10 @@ private theorem elem_bijective : Function.Bijective elem := by
       rw [decode_xor]
       change elem a + elem b = 0
       rw [hab, CharTwo.add_self_eq_zero]
-    exact ArcArithmetic.decode_ne_zero modulus_lo modulus_hi (Nat.xor_lt_two_pow a.isLt b.isLt) hxor hzero
+    exact ArcArithmetic.decode_ne_zero modulus_lo modulus_hi
+      (Nat.xor_lt_two_pow a.isLt b.isLt) hxor hzero
   · rw [Nat.card_fin, card_K]
+    decide
 
 private def addCode (a b : Code) : Code :=
   ⟨a.val.xor b.val, Nat.xor_lt_two_pow (n := 6) a.isLt b.isLt⟩
@@ -139,7 +142,8 @@ private def mulCode (a b : Code) : Code :=
 
 private def powCode (a e : Code) : Code :=
   ⟨ArcArithmetic.power 64 67 6 6 a.val e.val,
-    (ArcArithmetic.decode_power θ modulus_lo modulus_hi root_mask_zero (by decide) 6 a.isLt e.isLt).1⟩
+    (ArcArithmetic.decode_power θ modulus_lo modulus_hi root_mask_zero
+      (by decide) 6 a.isLt e.isLt).1⟩
 
 private theorem elem_add (a b : Code) : elem (addCode a b) = elem a + elem b :=
   decode_xor θ 6 a.val b.val
@@ -160,7 +164,8 @@ private noncomputable def witness (x : K) : K :=
   x ^ 3 + (θ + 1) * x ^ 10 + θ ^ 3 * x ^ 17
 
 private theorem eval_sound (x : Code) : elem (evalCode x) = witness (elem x) := by
-  simp only [evalCode, witness, elem_add, elem_mul, elem_pow, elem_three, elem_eight] <;> rfl
+  simp only [evalCode, witness, elem_add, elem_mul, elem_pow, elem_three, elem_eight]
+  rfl
 
 private theorem shift_sound (a x : Code) :
     elem (shiftCode a x) = witness (elem x + elem a) - θ * witness (elem x) := by
@@ -168,11 +173,13 @@ private theorem shift_sound (a x : Code) :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- The kernel checks all 64 evaluations for distinctness.
 private theorem eval_injective : Function.Injective evalCode :=
   List.nodup_ofFn.mp (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+-- The kernel checks all 64 shifted evaluations for distinctness.
 private theorem good_shift_injective : Function.Injective (shiftCode 10) :=
   List.nodup_ofFn.mp (by decide +kernel)
 
@@ -191,7 +198,7 @@ private theorem lift_bijective {g : Code → Code} {f : K → K} (hg : Function.
     exact congrArg elem (hg (elem_bijective.injective hxy))
   · intro y
     obtain ⟨a, rfl⟩ := elem_bijective.surjective y
-    obtain ⟨b, hb⟩ := hg.surjective_of_finite a
+    obtain ⟨b, hb⟩ := (Finite.injective_iff_surjective.mp hg) a
     exact ⟨elem b, (h b).symm.trans (congrArg elem hb)⟩
 
 private noncomputable def coefficients (e : Fin 6 × Fin 6) : K :=
@@ -213,15 +220,15 @@ private theorem witness_shape : doEval coefficients = witness := by
         have h01 : e ≠ (0, 1) := fun h => he (by simp [support, h])
         have h13 : e ≠ (1, 3) := fun h => he (by simp [support, h])
         have h04 : e ≠ (0, 4) := fun h => he (by simp [support, h])
-        simp only [coefficients, if_neg h01, if_neg h13, if_neg h04, zero_mul]
+        simp only [coefficients, ite_eq_right h01, ite_eq_right h13, ite_eq_right h04, zero_mul]
     _ = witness x := by
       have h01 : coefficients (0, 1) = 1 := by simp [coefficients]
       have h13 : coefficients (1, 3) = θ + 1 := by
-        simp only [coefficients, if_neg (by decide : ((1, 3) : Fin 6 × Fin 6) ≠ (0, 1)),
-          if_pos rfl]
+        simp only [coefficients, ite_eq_right (by decide : ((1, 3) : Fin 6 × Fin 6) ≠ (0, 1)),
+          ite_true]
       have h04 : coefficients (0, 4) = θ ^ 3 := by
-        simp only [coefficients, if_neg (by decide : ((0, 4) : Fin 6 × Fin 6) ≠ (0, 1)),
-          if_neg (by decide : ((0, 4) : Fin 6 × Fin 6) ≠ (1, 3)), if_pos rfl]
+        simp only [coefficients, ite_eq_right (by decide : ((0, 4) : Fin 6 × Fin 6) ≠ (0, 1)),
+          ite_eq_right (by decide : ((0, 4) : Fin 6 × Fin 6) ≠ (1, 3)), ite_true]
       dsimp only [support]
       rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
       change coefficients (0, 1) * x ^ 3 +
