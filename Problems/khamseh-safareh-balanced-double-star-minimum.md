@@ -67,6 +67,11 @@ of avoidingLeafCounts. The set requires $a\geq1$ and an actual
 three-coloring with no color-omitting spanning copy. The project uses the
 ordinary embedding criterion for both exclusions and attainment.
 
+The §3.9 audit has six validated registrations and 52 unfinished
+registrations. The disclosure lists the affected declarations, source binding
+gaps, and available diagnostics.
+[Registration disclosure](https://github.com/the-omega-institute/trureturing/issues/44255#issuecomment-7716134593)
+
 ## Triage
 
 ### What the settlement shows

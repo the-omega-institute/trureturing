@@ -73,9 +73,12 @@ complement of the corresponding color graph.
 
 The linear-excess subquestion is proved. The existence and value of the
 limit, and the questions about $t\geq4$ and the unbalanced cases of
-Question 1.2 in Problem 9.2, remain open here. The first sentence of
-Problem 9.1 and its full equality classification remain open pending the
-lower-leaf cases. [Issue #44255](https://github.com/the-omega-institute/trureturing/issues/44255)
+Question 1.2 in Problem 9.2, remain open here.
+
+In Problem 9.1, `Problem91.result` gives six as the least count with strict
+excess. The lower cases give equality for $2\leq a\leq5$, and
+`BlowupLowerBound.exists_no_spanning_copy` gives strict excess for $a\geq6$.
+[Problem 9.1 dossier](khamseh-safareh-balanced-double-star-minimum.md)
 
 ### What the settlement shows
 
