@@ -496,7 +496,21 @@ ifneq ($(deposit_workspace),)
 	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
 	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 else
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+	@set -e; \
+	  measurement_script=tools/scripts/agent/frozen-dependencies.sh; \
+	  if [[ -f Meta/tools-release.json && -z "$${TRURETURING_AGENT_SCRIPTS_ROOT:-}" && ! -f "build/agent-scripts/$$measurement_script" ]]; then \
+	    if ! agent_scripts_root="$$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" \
+	        mise --quiet -C Meta/agent-scripts exec http:trureturing-agent-scripts -- mise where http:trureturing-agent-scripts)"; then \
+	      printf '%s\n' 'Cannot resolve pinned agent scripts from Meta/agent-scripts/mise.toml' >&2; \
+	      exit 2; \
+	    fi; \
+	    if [[ -z "$$agent_scripts_root" || ! -f "$$agent_scripts_root/$$measurement_script" || ! -x "$$agent_scripts_root/$$measurement_script" ]]; then \
+	      printf 'Pinned agent scripts executable missing or not executable: %s\n' "$${agent_scripts_root:-<empty package root>}/$$measurement_script" >&2; \
+	      exit 2; \
+	    fi; \
+	    export TRURETURING_AGENT_SCRIPTS_ROOT="$$agent_scripts_root"; \
+	  fi; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 endif
 
 frozen-refresh:
