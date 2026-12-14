@@ -20,7 +20,7 @@ Whenever every denominator is nonzero, the matrix with row i, column j entry 1/(
 
 Use the additive Cauchy formula with row coordinates −1/y(i) and column coordinates −t p(j). The additive matrix is the product Cauchy matrix with row i scaled by −y(i). The projective Vandermonde formula accounts for the row denominators. Each ordered column pair contributes one factor −t, with k(k−1)/2 pairs. Canceling the row scales gives the signed formula.
 
-The bounds a < p(j) < b with positive p(j) and 1 < y(i) < 2 give the chamber specialization used in equation (3) of the bank-jump calculation. https://github.com/the-omega-institute/trureturing-books/issues/10394#issuecomment-7684976110
+In equation (3) of the bank-jump calculation, the source row coordinate p_i in (1, 2) is Lean's y(i), and the source column coordinate y_j in (a, b), with 0 < a < b, is Lean's p(j). https://github.com/the-omega-institute/trureturing-books/issues/10394#issuecomment-7684976110
 
 Additive Cauchy determinant. https://github.com/the-omega-institute/trureturing/blob/ad68f17dff9d0958a157d8488d4235ccbf98eaae/D5/S3/Arith/Lattices/HilbertSmith/CauchyDeterminant.lean#L85
 
