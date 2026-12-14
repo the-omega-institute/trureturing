@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Graph
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.CrossingPath
 
+/-! Forcing the octagon with seven leaves at degree ten or eleven. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven
 open D5.S3.Combinatorics.Graph.Coloring
 open SimpleGraph Set YoshidaTargetRamsey

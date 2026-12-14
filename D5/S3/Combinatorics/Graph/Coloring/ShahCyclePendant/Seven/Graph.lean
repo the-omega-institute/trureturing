@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Matrix
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Bipartite
 
+/-! Reduction from high degree to a marked crossing. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven
 open D5.S3.Combinatorics.Graph.Coloring
 open D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant

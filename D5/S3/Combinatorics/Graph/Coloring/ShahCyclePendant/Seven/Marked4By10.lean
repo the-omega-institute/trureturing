@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Matrix
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.TraceData.Marked4By10
 
+/-! Marked matrix exclusion for counts (4, 10). -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven
 
 open TraceData

@@ -17,6 +17,8 @@ import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Marked6By8
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Marked7By7
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Marked8By6
 
+/-! The ordinary Ramsey number of an octagon with seven leaves is 21. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven
 open D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
 

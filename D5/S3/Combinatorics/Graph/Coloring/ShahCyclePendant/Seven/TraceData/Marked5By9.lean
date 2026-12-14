@@ -6,6 +6,8 @@
    utility: none
    digest: Witnesses and LRAT data for mark counts (5, 9). -/
 
+/-! Witnesses and LRAT data for mark counts (5, 9). -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.TraceData
 
 /-- Original certificate bytes, fragment 1. -/

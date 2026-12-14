@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven.Graph
 
+/-! The two ten-clique lower coloring for an octagon with seven leaves. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven
 open D5.S3.Combinatorics.Graph.Coloring
 open SimpleGraph YoshidaTargetRamsey

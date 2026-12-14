@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Replay
 
+/-! Witness interpretation and LRAT replay for width-twelve matrices. -/
+
 namespace D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant.Seven
 open D5.S3.Combinatorics.Graph.Coloring.ShahCyclePendant
 open Sat Set
@@ -432,13 +434,13 @@ private def dataValue (stx : Syntax) : TermElabM String := do
         | throwErrorAt name "expected a certificate string definition"
       unless info.value.isAppOfArity ``String.join 1 do
         throwErrorAt name "expected a list of literal certificate fragments"
-      let mut fragments := info.value.appArg!
+      let mut fragments ← Meta.whnf info.value.appArg!
       let mut reversed := []
       while fragments.isAppOfArity ``List.cons 3 do
         let .lit (.strVal fragment) := fragments.appFn!.appArg!
           | throwErrorAt name "expected a literal certificate fragment"
         reversed := fragment :: reversed
-        fragments := fragments.appArg!
+        fragments ← Meta.whnf fragments.appArg!
       unless fragments.isAppOfArity ``List.nil 1 do
         throwErrorAt name "invalid certificate fragment list"
       let value := String.join reversed.reverse
