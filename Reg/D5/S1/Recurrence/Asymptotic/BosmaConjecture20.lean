@@ -1,12 +1,12 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
-import D5.S1.Recurrence.BosmaConjecture20
+import D5.S1.Recurrence.Asymptotic.BosmaConjecture20
 
 /-! The ordinary finite truncation sequence in the limit clause of Conjecture 20. -/
 
-namespace Reg.D5.S1.Recurrence.BosmaConjecture20
+namespace Reg.D5.S1.Recurrence.Asymptotic.BosmaConjecture20
 
-open _root_.D5.S1.Recurrence.BosmaConjecture20
+open _root_.D5.S1.Recurrence.Asymptotic.BosmaConjecture20
 open _root_.D5.S1.Recurrence.ContinuedFractionTailBeattyRefutation (IsTail)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Filter
@@ -77,8 +77,8 @@ def sourceRegistration : Registration arena (type_of% @conjecture20) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@conjecture20) (Realization signature) Unit Unit where
-  unitName := `D5.S1.Recurrence.BosmaConjecture20.conjecture20.__information_unit
-  realizationName := `Reg.D5.S1.Recurrence.BosmaConjecture20.sourceRegistration
+  unitName := `D5.S1.Recurrence.Asymptotic.BosmaConjecture20.conjecture20.__information_unit
+  realizationName := `Reg.D5.S1.Recurrence.Asymptotic.BosmaConjecture20.sourceRegistration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -94,7 +94,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S1.Recurrence.BosmaConjecture20
+    owner := `D5.S1.Recurrence.Asymptotic.BosmaConjecture20
     definition := none
     coordinates := #[0, 4]
     readouts := #[{
@@ -110,4 +110,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end
-end Reg.D5.S1.Recurrence.BosmaConjecture20
+end Reg.D5.S1.Recurrence.Asymptotic.BosmaConjecture20

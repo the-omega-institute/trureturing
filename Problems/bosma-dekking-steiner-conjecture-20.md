@@ -55,7 +55,7 @@ Two distinct positive initial values for one $u\ge1$, a positive orbit whose val
 
 ## Evidence
 
-The settling declaration is `D5.S1.Recurrence.BosmaConjecture20.conjecture20`. The Scribe source points its uniqueness, floor and convergence claims to this declaration. [Lean source](../D5/S1/Recurrence/BosmaConjecture20.lean) · [Scribe](../Blueprint/D5/S1/Recurrence/BosmaConjecture20.scribe.cs)
+The settling declaration is `D5.S1.Recurrence.Asymptotic.BosmaConjecture20.conjecture20`. The Scribe source points its uniqueness, floor and convergence claims to this declaration. [Lean source](../D5/S1/Recurrence/Asymptotic/BosmaConjecture20.lean) · [Scribe](../Blueprint/D5/S1/Recurrence/Asymptotic/BosmaConjecture20.scribe.cs)
 
 ## Triage
 

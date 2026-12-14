@@ -7,7 +7,7 @@ doi: 10.1007/s11139-025-01305-1
 url: https://arxiv.org/abs/2507.16956v4
 claim: Section 4 states the Bosma–Dekking–Steiner conjecture for metallic-mean continued-fraction tails, then proposes a two-parameter generalization. Theorem 24 proves one case of that generalization.
 strata_touched:
-  - D5/S1/Recurrence/BosmaConjecture20
+  - D5/S1/Recurrence/Asymptotic/BosmaConjecture20
   - D5/S1/Recurrence/ContinuedFractionTailBeattyRefutation
 license: citation-only
 triage: anchor
@@ -57,7 +57,7 @@ assumes a uniform error bound by one real constant divided by the index.
 Floors are integer-valued.
 
 For the one-parameter conjecture, the public theorem
-`D5.S1.Recurrence.BosmaConjecture20.conjecture20` concerns the unique
+`D5.S1.Recurrence.Asymptotic.BosmaConjecture20.conjecture20` concerns the unique
 positive initial value, ordinary finite-truncation limits at all positive
 indices, and the Beatty identity for the tails. It also gives eventual
 finite-truncation floor equality at each fixed positive index. The ordinary

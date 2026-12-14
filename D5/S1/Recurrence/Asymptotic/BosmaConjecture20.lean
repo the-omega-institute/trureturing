@@ -1,6 +1,6 @@
-/- GID: D5/S1/Recurrence/BosmaConjecture20
+/- GID: D5/S1/Recurrence/Asymptotic/BosmaConjecture20
    generality: I
-   mirror-B: D5/B/S1/Recurrence/BosmaConjecture20
+   mirror-B: D5/B/S1/Recurrence/Asymptotic/BosmaConjecture20
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
@@ -23,7 +23,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace D5.S1.Recurrence.BosmaConjecture20
+namespace D5.S1.Recurrence.Asymptotic.BosmaConjecture20
 
 open Filter
 open scoped Topology
@@ -544,7 +544,7 @@ private theorem upper_endpoint_lt_next_integer (u n : ℕ) (hu : 1 ≤ u) (hn : 
   let a := metallicValue u
   let b := a - (u : ℝ)
   let D := discriminantRoot u
-  let c := D5.S1.Recurrence.BosmaConjecture20.c u
+  let c := D5.S1.Recurrence.Asymptotic.BosmaConjecture20.c u
   let x := beattyLine u n
   have ha : 1 < a := one_lt_a hu
   have ha0 : 0 < a := a_pos u
@@ -706,4 +706,4 @@ theorem conjecture20 (u : ℕ) (hu : 1 ≤ u) :
   filter_upwards [hlim.eventually_const_lt hlower, hlim.eventually_lt_const hupper] with k hklo hkhi
   exact Int.floor_eq_iff.mpr ⟨hklo.le, hkhi⟩
 
-end D5.S1.Recurrence.BosmaConjecture20
+end D5.S1.Recurrence.Asymptotic.BosmaConjecture20

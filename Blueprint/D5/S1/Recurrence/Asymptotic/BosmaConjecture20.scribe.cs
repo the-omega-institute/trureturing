@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence;
+namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence.Asymptotic;
 
 internal sealed class BosmaConjecture20Document : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S1/Recurrence/BosmaConjecture20.";
+    private const string Prefix = "D5/S1/Recurrence/Asymptotic/BosmaConjecture20.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Asymptotics/fokkinkjoshi2025hiccup");
 
