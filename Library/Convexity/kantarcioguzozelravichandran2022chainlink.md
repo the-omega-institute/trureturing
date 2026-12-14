@@ -12,7 +12,9 @@ license: citation-only
 triage: anchor
 ---
 
-## Source scope
+## Verified locator
+
+The arXiv DOI identifies the preprint. The versioned abstract record selects v1, submitted 15 November 2022, for the page references below. [DOI 10.48550/arXiv.2211.08382](https://doi.org/10.48550/arXiv.2211.08382) · [arXiv v1](https://arxiv.org/abs/2211.08382v1)
 
 Definition 3.1 on printed p. 6 defines $\mathrm{CL}(a,\ell)$ for a composition $a=(a_1,\ldots,a_s)$ of $n$ and $\ell\ge0$. It imposes $0\le x_i\le a_i$ and $x_i-x_{i+1}\le a_i-\ell$ with cyclic indices. The paragraph after Lemma 6.1 on printed p. 16 asks when this polytope is nonempty and gives the necessary bound $s\ell\le\sum_i a_i$. The question concerns the full polytope. Definition 3.1 also defines its total-sum slices. [Definition 3.1](https://arxiv.org/pdf/2211.08382v1#page=6) · [Nonemptiness question](https://arxiv.org/pdf/2211.08382v1#page=16)
 
