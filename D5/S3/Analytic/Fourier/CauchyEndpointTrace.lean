@@ -7,6 +7,11 @@
    digest: Weighted factors and the trace of the signed Cauchy window kernel. -/
 
 import D5.S3.Analytic.Fourier.CauchyEndpointDiagonal
+import D5.S3.Quantum.Analysis.NullConeGravity.IntegralKernel.Composition
+import D5.S3.Quantum.Analysis.TraceClass.GeneralProduct
+import D5.S3.Quantum.Analysis.TraceClass.Pairing
+import D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
+import Mathlib.MeasureTheory.Measure.SeparableMeasure
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.L2Space
@@ -14,9 +19,10 @@ import Mathlib.MeasureTheory.Function.L2Space
 set_option autoImplicit false
 
 noncomputable section
-open MeasureTheory Set Filter Real
+open MeasureTheory MeasureTheory.Measure Set Filter Real
+open NullConeGravity HilbertSchmidt
 open D5.S3.Analytic.Fourier.CauchyCompoundMoment (continuedCauchy)
-open scoped ENNReal ComplexConjugate
+open scoped ENNReal InnerProductSpace ComplexConjugate
 
 namespace D5.S3.Analytic.Fourier.CauchyEndpointTrace
 
@@ -176,6 +182,143 @@ private theorem factor_memLp {m a e : ℝ} (hm : 0 < m) (ha : 0 ≤ a)
   · simp [mass, factor, hw]
 
 
+local notation "μ" => (volume : Measure ℝ)
+
+private theorem section_inner {f g : ℝ → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
+    ⟪hf.toLp f, hg.toLp g⟫_ℂ = ∫ w, conj (f w) * g w := by
+  rw [L2.inner_def]
+  apply integral_congr_ae
+  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with w hw hw'
+  rw [RCLike.inner_apply', hw, hw']
+
+private theorem lp_sq (f : Lp ℂ 2 μ) : ‖f‖ ^ 2 = ∫ w, ‖f w‖ ^ 2 := by
+  rw [← Lp.toLp_coeFn f (Lp.memLp f), Lp.norm_toLp,
+    (Lp.memLp f).eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num)]
+  simp only [Lp.toLp_coeFn, ENNReal.toReal_ofNat, Real.rpow_two]
+  rw [ENNReal.toReal_ofReal (by positivity),
+    show (2 : ℝ)⁻¹ = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow,
+    Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
+
+private theorem memLp_swap {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 ((μ).prod μ)) :
+    MemLp (K ∘ Prod.swap) 2 ((μ).prod μ) :=
+  hK.comp_measurePreserving ((show MeasurePreserving Prod.swap ((μ).prod μ) ((μ).prod μ) from measurePreserving_swap))
+
+private theorem column_data {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 ((μ).prod μ)) :
+    (∀ᵐ u ∂μ, MemLp (fun w => K (w,u)) 2 μ) ∧
+      Integrable (fun u => ∫ w, ‖K (w,u)‖ ^ 2) μ := by
+  have hsq := (memLp_two_iff_integrable_sq_norm hK.aestronglyMeasurable).1 hK
+  refine ⟨?_, ?_⟩
+  · filter_upwards [hK.aestronglyMeasurable.prodMk_right, hsq.prod_left_ae] with u hu hi
+    exact (memLp_two_iff_integrable_sq_norm hu).2 hi
+  · simpa only [Real.norm_eq_abs, abs_pow, abs_norm] using
+      ((integrable_prod_iff' hsq.aestronglyMeasurable).1 hsq).2
+
+private theorem mixed_kernel_memLp {F G : ℝ × ℝ → ℂ}
+    (hF : Measurable F) (hG : Measurable G) (hFL : MemLp F 2 ((μ).prod μ))
+    (hGL : MemLp G 2 ((μ).prod μ)) :
+    MemLp (fun p : ℝ × ℝ => ∫ w, conj (F (w,p.1)) * G (w,p.2)) 2 ((μ).prod μ) := by
+  let K := fun p : ℝ × ℝ => ∫ w, conj (F (w,p.1)) * G (w,p.2)
+  have hmeas : Measurable K := by
+    have h : Measurable (fun q : (ℝ × ℝ) × ℝ =>
+        conj (F (q.2, q.1.1)) * G (q.2, q.1.2)) := by fun_prop
+    exact (h.stronglyMeasurable.integral_prod_right' (ν := volume)).measurable
+  change MemLp K 2 ((μ).prod μ)
+  rw [memLp_two_iff_integrable_sq_norm hmeas.aestronglyMeasurable]
+  obtain ⟨hFc, hFm⟩ := column_data hFL
+  obtain ⟨hGc, hGm⟩ := column_data hGL
+  apply (hFm.mul_prod hGm).mono' (hmeas.aestronglyMeasurable.norm.pow 2)
+  filter_upwards [quasiMeasurePreserving_fst.ae hFc, quasiMeasurePreserving_snd.ae hGc] with p hp hq
+  change ‖‖K p‖ ^ 2‖ ≤ _
+  rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+  rw [show K p = ⟪hp.toLp _, hq.toLp _⟫_ℂ from (section_inner hp hq).symm]
+  have hn := norm_inner_le_norm (𝕜 := ℂ) (hp.toLp _) (hq.toLp _)
+  have he := (sq_le_sq₀ (norm_nonneg _) (by positivity)).2 hn
+  rw [mul_pow, lp_sq, lp_sq] at he
+  have hs (f : ℝ → ℂ) (hf : MemLp f 2 μ) :
+      (∫ w, ‖hf.toLp f w‖ ^ 2) = ∫ w, ‖f w‖ ^ 2 :=
+    integral_congr_ae (by filter_upwards [hf.coeFn_toLp] with w hw; rw [hw])
+  simpa only [hs _ hp, hs _ hq] using he
+
+private theorem mixed_gram_trace {F G : ℝ × ℝ → ℂ}
+    (hF : MemLp F 2 ((μ).prod μ)) (hG : MemLp G 2 ((μ).prod μ)) :
+    let A := integralKernelOp μ F hF
+    let B := integralKernelOp μ G hG
+    ∀ hT : IsTraceClass (star A * B),
+      trace (star A * B) hT = ∫ p, conj (F p) * G p ∂((μ).prod μ) := by
+  classical
+  let A := integralKernelOp μ F hF
+  let B := integralKernelOp μ G hG
+  dsimp only
+  intro hT
+  obtain ⟨s, b, hb⟩ := exists_hilbertBasis ℂ (Lp ℂ 2 μ)
+  let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by simp⟩
+  have : Countable s :=
+    (D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem.CountableBasisPort.countable_of_orthonormal
+      (hb ▸ b.orthonormal)).to_subtype
+  let f (i : s) (w : ℝ) := conj (A (b i) w) * B (b i) w
+  have hfi (i : s) : Integrable (f i) μ :=
+    (Lp.memLp (A (b i))).star.integrable_mul (Lp.memLp (B (b i)))
+  have hbound (i : s) :
+      (∫ w, ‖f i w‖) ≤ ‖A (b i)‖ ^ 2 + ‖B (b i)‖ ^ 2 := by
+    have hA := (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable (A (b i)))).1
+      (Lp.memLp (A (b i)))
+    have hB := (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable (B (b i)))).1
+      (Lp.memLp (B (b i)))
+    calc
+      _ ≤ ∫ w, ‖A (b i) w‖ ^ 2 + ‖B (b i) w‖ ^ 2 := by
+        apply integral_mono (hfi i).norm (hA.add hB)
+        intro w
+        change ‖f i w‖ ≤ ‖A (b i) w‖ ^ 2 + ‖B (b i) w‖ ^ 2
+        simp only [f, norm_mul, Complex.norm_conj]
+        nlinarith [sq_nonneg (‖A (b i) w‖ - ‖B (b i) w‖),
+          mul_nonneg (norm_nonneg (A (b i) w)) (norm_nonneg (B (b i) w))]
+      _ = _ := by rw [integral_add hA hB, lp_sq, lp_sq]
+  have hs := (summable_norm_sq_apply_of_hilbertBasis s b
+    (integralKernelOp_hilbertSchmidt μ F hF)).add (summable_norm_sq_apply_of_hilbertBasis s b
+      (integralKernelOp_hilbertSchmidt μ G hG))
+  have hs' : Summable (fun i => ∫ w, ‖f i w‖) :=
+    Summable.of_nonneg_of_le (fun _ => integral_nonneg fun _ => norm_nonneg _) hbound hs
+  have hparseval : (fun w => ∑' i, f i w) =ᵐ[μ]
+      fun w => ∫ u, conj (F (w,u)) * G (w,u) := by
+    have hrow {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 ((μ).prod μ)) :
+        ∀ᵐ w ∂μ, MemLp (fun u => K (w,u)) 2 μ :=
+      (column_data (memLp_swap hK)).1
+    have hAe : ∀ᵐ w ∂μ, ∀ i, (A (b i) : ℝ → ℂ) w =
+        ∫ u, F (w,u) * b i u :=
+      ae_all_iff.2 fun i => integralKernelOp_ae μ F hF (b i)
+    have hBe : ∀ᵐ w ∂μ, ∀ i, (B (b i) : ℝ → ℂ) w =
+        ∫ u, G (w,u) * b i u :=
+      ae_all_iff.2 fun i => integralKernelOp_ae μ G hG (b i)
+    filter_upwards [hAe, hBe, hrow hF, hrow hG] with w hAw hBw hFw hGw
+    let x := hFw.star.toLp (star (fun u => F (w,u)))
+    let y := hGw.star.toLp (star (fun u => G (w,u)))
+    have hx (i : s) : A (b i) w = ⟪x, b i⟫_ℂ := by
+      rw [hAw, ← Lp.toLp_coeFn (b i) (Lp.memLp (b i)), section_inner]
+      simp
+    have hy (i : s) : B (b i) w = ⟪y, b i⟫_ℂ := by
+      rw [hBw, ← Lp.toLp_coeFn (b i) (Lp.memLp (b i)), section_inner]
+      simp
+    calc
+      _ = ∑' i, ⟪y, b i⟫_ℂ * ⟪b i, x⟫_ℂ := by
+        simp only [f, hx, hy, inner_conj_symm]
+        exact tsum_congr fun _ => mul_comm _ _
+      _ = ⟪y, x⟫_ℂ := b.tsum_inner_mul_inner y x
+      _ = _ := by
+        change ⟪hGw.star.toLp _, hFw.star.toLp _⟫_ℂ = _
+        rw [section_inner]
+        simp [mul_comm]
+  change trace (star A * B) hT = _
+  rw [trace_eq_of_hilbertBasis hT b]
+  change (∑' i, ⟪b i, (star A * B) (b i)⟫_ℂ) = _
+  have hdiag (i : s) : ⟪b i, (star A * B) (b i)⟫_ℂ = ∫ w, f i w := by
+    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def,
+      ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right, L2.inner_def]
+    simp [f, mul_comm]
+  simp_rw [hdiag]
+  rw [(hasSum_integral_of_summable_integral_norm hfi hs').tsum_eq,
+    integral_congr_ae hparseval]
+  exact (integral_prod (fun p => conj (F p) * G p) (hF.star.integrable_mul hG)).symm
+
 /-- The signed continued Cauchy kernel, extended by zero off the open window square. -/
 def windowKernel (N m b : ℝ) (p : ℝ × ℝ) : ℂ :=
   (Ioo 0 m ×ˢ Ioo 0 m).indicator (fun p : ℝ × ℝ =>
@@ -204,7 +347,6 @@ private theorem windowKernel_exact (N m b e : ℝ) (p : ℝ × ℝ) :
     · simp [factor, hw]
   all_goals simp [windowKernel, factor, hu, hx]
 
-
 /-- The signed Cauchy window kernel has two square-integrable weighted factors and
 their integral represents the kernel pointwise, including on the diagonal. -/
 theorem window_kernel_factorization {N m b : ℝ} (hN : 0 < N) (hm : 0 < m)
@@ -216,16 +358,15 @@ theorem window_kernel_factorization {N m b : ℝ} (hN : 0 < N) (hm : 0 < m)
     ∀ p : ℝ × ℝ, windowKernel N m b p =
       ∫ w, conj (factor m (N - b) (leftExponent b) (w,p.1)) *
         factor m (N + b) (-leftExponent b) (w,p.2) := by
-  let μ : Measure ℝ := volume
   let e := leftExponent b
   let F := factor m (N - b) e
   let G := factor m (N + b) (-e)
-  have hA : MemLp F 2 (μ.prod μ) := by
+  have hA : MemLp F 2 ((μ).prod μ) := by
     apply factor_memLp hm (sub_nonneg.mpr hb.2)
     by_cases h : 0 ≤ b
     · exact Or.inl (ite_eq_left h)
     · exact Or.inr ⟨ite_eq_right h, by linarith⟩
-  have hB : MemLp G 2 (μ.prod μ) := by
+  have hB : MemLp G 2 ((μ).prod μ) := by
     apply factor_memLp hm (by linarith [hb.1])
     by_cases h : 0 ≤ b
     · exact Or.inr ⟨by simp [e, leftExponent, h], by linarith⟩
@@ -233,5 +374,41 @@ theorem window_kernel_factorization {N m b : ℝ} (hN : 0 < N) (hm : 0 < m)
   have heq (p : ℝ × ℝ) : windowKernel N m b p = ∫ w, conj (F (w,p.1)) * G (w,p.2) :=
     windowKernel_exact N m b e p
   exact ⟨hA, hB, heq⟩
+
+/-- For every closed signed shift, the literal zero-extended kernel gives a trace-class
+mixed Hilbert–Schmidt Gram operator on complex Lebesgue L². Its trace is the integral of
+the literal scalar diagonal over the open window. -/
+theorem window_operator_trace {N m b : ℝ} (hN : 0 < N) (hm : 0 < m)
+    (hb : b ∈ Icc (-N) N) :
+    ∃ (hA : MemLp (factor m (N - b) (leftExponent b)) 2 ((μ).prod μ))
+      (hB : MemLp (factor m (N + b) (-leftExponent b)) 2 ((μ).prod μ))
+      (hK : MemLp (windowKernel N m b) 2 ((μ).prod μ)),
+      integralKernelOp μ (windowKernel N m b) hK =
+        star (integralKernelOp μ _ hA) * integralKernelOp μ _ hB ∧
+      ∃ hT : IsTraceClass (integralKernelOp μ (windowKernel N m b) hK),
+        trace _ hT = ((∫ u in Ioo 0 m, continuedCauchy N b u u) : ℂ) := by
+  let e := leftExponent b
+  let F := factor m (N - b) e
+  let G := factor m (N + b) (-e)
+  obtain ⟨hA, hB, heq⟩ := window_kernel_factorization hN hm hb
+  have hK : MemLp (windowKernel N m b) 2 ((μ).prod μ) :=
+    MemLp.ae_eq (Eventually.of_forall fun p => (heq p).symm)
+      (mixed_kernel_memLp (measurable_factor ..) (measurable_factor ..) hA hB)
+  have hOp : integralKernelOp μ (windowKernel N m b) hK =
+      star (integralKernelOp μ F hA) * integralKernelOp μ G hB := by
+    rw [ContinuousLinearMap.star_eq_adjoint, integralKernelOp_adjoint]
+    exact integralKernelOp_comp μ _ _ G hK _ hB (Eventually.of_forall heq)
+  have hGram := isTraceClass_mul_of_isHilbertSchmidt
+    (isHilbertSchmidt_star (integralKernelOp_hilbertSchmidt μ F hA))
+    (integralKernelOp_hilbertSchmidt μ G hB)
+  refine ⟨hA, hB, hK, hOp, hOp.symm ▸ hGram, ?_⟩
+  rw [(TraceClass.trace_transport hOp.symm hGram).symm,
+    mixed_gram_trace hA hB hGram, integral_prod_symm (fun p => conj (F p) * G p) (hA.star.integrable_mul hB),
+    ← integral_indicator measurableSet_Ioo]
+  apply integral_congr_ae
+  exact Eventually.of_forall fun u => by
+    change (∫ w, conj (F (w,u)) * G (w,u)) = _
+    rw [← heq (u,u)]
+    by_cases hu : u ∈ Ioo 0 m <;> simp [windowKernel, hu]
 
 end D5.S3.Analytic.Fourier.CauchyEndpointTrace
