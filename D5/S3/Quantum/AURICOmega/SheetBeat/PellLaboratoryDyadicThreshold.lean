@@ -145,8 +145,7 @@ open D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial
   (signedThresholdPolynomial)
 open PellLaboratoryBellGap (score projectiveFold)
 open LabelledQubit.Laboratory (laboratoryBell)
-open private scoreNumerator scoreDenominator eval_scoreNumerator eval_scoreDenominator
-  dvd_of_real_eval_zero from
+open private scoreNumerator scoreDenominator eval_scoreNumerator eval_scoreDenominator from
   D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial
 
 abbrev evaluate (c : ℝ) := eval₂RingHom (Int.castRingHom ℝ) c
@@ -179,20 +178,6 @@ private theorem signed_zero_matching {N T L : ℝ} {s σ : ℤ}
   rcases hs with hs | hs <;> rcases hσ with hσ | hσ <;>
     simp only [hs, hσ] at hfactor hterminal ⊢ <;> norm_num at hfactor hterminal ⊢ <;>
     rcases hterminal with hsmall | hmatch <;> linarith
-
-/-- Either dyadic residue root excludes a real zero of the same comparison
-polynomial on a side row. -/
-private theorem no_real_comparison_zero_at_mod8_residue {t : ℝ} {Q : Polynomial ℤ}
-    {r : ZMod 8} (hr : r = 2 ∨ r = 6)
-    (hprim : Q.IsPrimitive) (hirr : Irreducible (Q.map (Int.castRingHom ℚ)))
-    (hroot : evaluate t Q = 0) (hmod : eval₂RingHom (Int.castRingHom (ZMod 8)) r Q = 0)
-    (rows : List (Fin 3)) (side : Fin 3) (hside : side = 0 ∨ side = 1) :
-    evaluate t (Mod8Residue2.comparisonPolynomial rows side) ≠ 0 := by
-  intro hzero
-  obtain ⟨G, hG⟩ := dvd_of_real_eval_zero hprim hirr hroot hzero
-  have h := Mod8Residue2.eval_comparisonPolynomial_eq_four_at_mod8_residue hr rows side hside
-  rw [hG, map_mul, hmod, zero_mul] at h
-  exact (by decide +kernel : (0 : ZMod 8) ≠ 4) h
 
 end D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryDyadicThreshold.NativeTerminalSign
 
@@ -629,29 +614,6 @@ open scoped Matrix
 open LabelledQubit.Laboratory (beatProduct laboratoryBell)
 open RationalLabTransfer (chronologicalRows)
 
-private theorem matching_signed_ne_zero_at_mod8_residue
-    {c : ℝ} {Q : Polynomial ℤ} {r : ZMod 8} (hr : r = 2 ∨ r = 6)
-    (hprim : Q.IsPrimitive) (hirr : Irreducible (Q.map (Int.castRingHom ℚ)))
-    (hroot : evaluate ((1 - c) / 2) Q = 0)
-    (hmod : eval₂RingHom (Int.castRingHom (ZMod 8)) r Q = 0)
-    (gs : List (Fin 64)) {σ : ℤ} (hσ : σ ≠ 0)
-    (hmatch : (beatProduct gs)ᵀ * laboratoryBell * beatProduct gs =
-      (σ : ℝ) • laboratoryBell) (rows : List (Fin 3)) (side : Fin 3)
-    (hrows : chronologicalRows gs = rows ++ [side]) (hside : side = 0 ∨ side = 1) :
-    evaluate c (signedThresholdPolynomial gs σ) ≠ 0 := by
-  intro hsigned
-  have hform := matching_polynomial gs σ hmatch rows side hrows
-  have heval := congrArg (eval₂ (Int.castRingHom ℝ) ((1 - c) / 2)) hform
-  have ha : eval₂ (Int.castRingHom ℝ) ((1 - c) / 2) affineRetention = c := by
-    simp [affineRetention]
-    ring
-  change eval₂ (Int.castRingHom ℝ) c (signedThresholdPolynomial gs σ) = 0 at hsigned
-  rw [eval₂_comp, ha, hsigned, eval₂_mul, eval₂_C] at heval
-  have hk : σ * (2 * scale gs.length) ≠ 0 :=
-    mul_ne_zero hσ (mul_ne_zero (by decide) (scale_pos gs.length).ne')
-  exact no_real_comparison_zero_at_mod8_residue hr hprim hirr hroot hmod rows side hside
-    ((zero_eq_mul.mp heval).resolve_left (Int.cast_ne_zero.mpr hk))
-
 private theorem realBlock_readerCube {a : BlockCoordinates ℝ} (ha : RealBlockInvariant a) :
     ReaderCube a := by
   have ⟨hx, hA, hB, hQ⟩ := RealBlockInvariant.cube ha
@@ -667,20 +629,31 @@ private theorem realBlock_readerCube {a : BlockCoordinates ℝ} (ha : RealBlockI
   · exact bounds _ hB
   · exact bounds _ hQ
 
-/-- An exact squared-score hit from a nonempty Pell word at a retention
-whose primitive relation has residue root 2 or 6 modulo 8. -/
-def has_hit_at_mod8_root : Prop :=
-  ∃ (c : ℝ) (gs : List (Fin 64)) (Q : Polynomial ℤ) (r : ZMod 8),
-    0 ≤ c ∧ c ≤ 1 ∧ gs ≠ [] ∧ (r = 2 ∨ r = 6) ∧
-      Q.IsPrimitive ∧ Irreducible (Q.map (Int.castRingHom ℚ)) ∧
-      Q.eval₂ (Int.castRingHom ℝ) ((1 - c) / 2) = 0 ∧
-      Q.eval₂ (Int.castRingHom (ZMod 8)) r = 0 ∧
-      score c gs ^ 2 = 196 / 25
+open private dvd_of_real_eval_zero from
+  D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial
 
-/-- The exact Pell threshold is excluded for every nonempty native word in
-the specified algebraic residue classes. -/
-theorem no_hit_at_mod8_root : ¬ has_hit_at_mod8_root := by
-  rintro ⟨c, gs, Q, r, hc, hc₁, hne, hr, hprim, hirr, hroot, hmod, hit⟩
+private theorem eval_comparisonPolynomial_at {R : Type} [CommRing R] (r : R)
+    (rows : List (Fin 3)) (side : Fin 3) :
+    eval₂RingHom (Int.castRingHom R) r (Mod8Residue2.comparisonPolynomial rows side) =
+      BlockCoordinates.read (BlockCoordinates.step r
+        (rows.foldl (BlockCoordinates.step r) BlockCoordinates.seed) side) := by
+  unfold Mod8Residue2.comparisonPolynomial
+  rw [BlockCoordinates.map_read, BlockCoordinates.map_step,
+    BlockCoordinates.map_foldl, BlockCoordinates.map_seed]
+  simp
+
+/-- A nonvanishing certificate for the native side read at a residue point
+excludes an exact threshold hit at a real root of the same primitive relation. -/
+private theorem no_hit_of_side_certificate {R : Type} [CommRing R] (r : R)
+    (cert : ∀ (rows : List (Fin 3)) (side : Fin 3), (side = 0 ∨ side = 1) →
+      BlockCoordinates.read (BlockCoordinates.step r
+        (rows.foldl (BlockCoordinates.step r) BlockCoordinates.seed) side) ≠ 0)
+    {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (gs : List (Fin 64)) (hne : gs ≠ [])
+    {Q : Polynomial ℤ} (hprim : Q.IsPrimitive) (hirr : Irreducible (Q.map (Int.castRingHom ℚ)))
+    (hroot : Q.eval₂ (Int.castRingHom ℝ) ((1 - c) / 2) = 0)
+    (hmod : Q.eval₂ (Int.castRingHom R) r = 0) :
+    score c gs ^ 2 ≠ 196 / 25 := by
+  intro hit
   let t : ℝ := (1 - c) / 2
   have ht : 1 - 2 * t = c := by dsimp [t]; ring
   have hinvariant := native_block_invariant hc hc₁ gs
@@ -714,8 +687,37 @@ theorem no_hit_at_mod8_root : ¬ has_hit_at_mod8_root := by
     have hvanishes : evaluate c (signedThresholdPolynomial gs σ) = 0 := by
       rw [eval_signed, ← hsign]
       exact hzero
-    exact matching_signed_ne_zero_at_mod8_residue hr hprim hirr hroot hmod
-      gs hσ_ne hmatch rows side hrows hside hvanishes
+    have heval := congrArg (eval₂ (Int.castRingHom ℝ) t) (matching_polynomial gs σ hmatch rows side hrows)
+    have ha : eval₂ (Int.castRingHom ℝ) t affineRetention = c := by
+      simpa [affineRetention] using ht
+    change eval₂ (Int.castRingHom ℝ) c (signedThresholdPolynomial gs σ) = 0 at hvanishes
+    rw [eval₂_comp, ha, hvanishes, eval₂_mul, eval₂_C] at heval
+    have hk : σ * (2 * scale gs.length) ≠ 0 :=
+      mul_ne_zero hσ_ne (mul_ne_zero (by decide) (scale_pos gs.length).ne')
+    have hcomparison := (zero_eq_mul.mp heval).resolve_left (Int.cast_ne_zero.mpr hk)
+    obtain ⟨G, hG⟩ := dvd_of_real_eval_zero hprim hirr hroot hcomparison
+    apply cert rows side hside
+    rw [← eval_comparisonPolynomial_at, hG, map_mul,
+      show eval₂RingHom (Int.castRingHom R) r Q = 0 from hmod, zero_mul]
 
+/-- An exact squared-score hit from a nonempty Pell word at a retention
+whose primitive relation has residue root 2 or 6 modulo 8. -/
+def has_hit_at_mod8_root : Prop :=
+  ∃ (c : ℝ) (gs : List (Fin 64)) (Q : Polynomial ℤ) (r : ZMod 8),
+    0 ≤ c ∧ c ≤ 1 ∧ gs ≠ [] ∧ (r = 2 ∨ r = 6) ∧
+      Q.IsPrimitive ∧ Irreducible (Q.map (Int.castRingHom ℚ)) ∧
+      Q.eval₂ (Int.castRingHom ℝ) ((1 - c) / 2) = 0 ∧
+      Q.eval₂ (Int.castRingHom (ZMod 8)) r = 0 ∧
+      score c gs ^ 2 = 196 / 25
+
+/-- The exact Pell threshold is excluded for every nonempty native word in
+the specified algebraic residue classes. -/
+theorem no_hit_at_mod8_root : ¬ has_hit_at_mod8_root := by
+  rintro ⟨c, gs, Q, r, hc, hc₁, hne, hr, hprim, hirr, hroot, hmod, hit⟩
+  refine no_hit_of_side_certificate r ?_ hc hc₁ gs hne hprim hirr hroot hmod hit
+  intro rows side hside
+  rw [← eval_comparisonPolynomial_at,
+    Mod8Residue2.eval_comparisonPolynomial_eq_four_at_mod8_residue hr rows side hside]
+  decide +kernel
 
 end D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryDyadicThreshold
