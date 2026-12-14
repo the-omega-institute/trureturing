@@ -96,29 +96,34 @@ end SharpFloor
 
 namespace Noise
 
+private def constantAtOne : Realization signature :=
+  realize signature (fun _ n _ => block n 1) (fun e => nomatch e)
+
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ (n : ℕ) (x E : ℝ) (r : Fin 4 → ℝ)
     (_ : |x| ≤ 1) (_ : E < pivotFloor n) (_ : ∀ i, |r i - R.readout () n x i| ≤ E),
     pivotFloor n - E ≤ pivotMagnitude r ∧
-      |estimate r - x| ≤ 2 * E / (pivotFloor n - E) ∧
-      |min 1 (max (-1) (estimate r)) - x| ≤ 2 * E / (pivotFloor n - E)
+      (|estimate r - x| ≤ (1 + |x|) * E / (pivotFloor n - E) ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotFloor n - E)) ∧
+      |estimate r - x| ≤ (1 + |x|) * E / pivotMagnitude r ∧
+      |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / pivotMagnitude r
 
-private theorem erased_fails : ¬ arena.Law erased := by
+private theorem intervention_fails : ¬ arena.Law constantAtOne := by
   intro h
-  have hb := (h 0 0 0 (fun _ => 0) (by norm_num) floor_pos (by
+  have hb := (h 0 0 0 (block 0 1) (by norm_num) floor_pos (by
     intro i
-    change |(0 : ℝ) - 0| ≤ 0
-    norm_num)).1
-  change pivotFloor 0 - 0 ≤ max |(0 : ℝ)| |(0 : ℝ)| at hb
-  simp at hb
-  exact floor_pos.not_ge hb
+    change |block 0 1 i - block 0 1 i| ≤ 0
+    simp)).2.1.1
+  rw [(reconstruct 0 1 (by norm_num)).1] at hb
+  norm_num at hb
 
 def source : Registration arena (type_of% @measured_pivot_stability) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@measured_pivot_stability, erased, erased_fails⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  variation := ⟨@measured_pivot_stability, constantAtOne, intervention_fails⟩
+  sensitivity :=
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law actual constantAtOne intervention_fails
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -218,24 +223,27 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ (n : ℕ) (x y E : ℝ) (_ : |x| ≤ 1) (_ : |y| ≤ 1)
     (_ : ∀ i, |R.readout () n x i - block n y i| ≤ E),
-    |x - y| ≤ 2 * E / pivotFloor n
+    |x - y| ≤ (1 + min |x| |y|) * E / pivotFloor n ∧
+      |x - y| ≤ min ((1 + |y|) * E / pivotMagnitude (R.readout () n x))
+        ((1 + |x|) * E / pivotMagnitude (block n y))
 
 private def constantAtOne : Realization signature :=
   realize signature (fun _ n _ => block n 1) (fun e => nomatch e)
 
-private theorem erased_fails : ¬ arena.Law constantAtOne := by
+private theorem intervention_fails : ¬ arena.Law constantAtOne := by
   intro h
-  have hb := h 0 0 1 0 (by norm_num) (by norm_num) (by
+  have hb := (h 0 0 1 0 (by norm_num) (by norm_num) (by
     intro i
     change |block 0 1 i - block 0 1 i| ≤ 0
-    simp)
+    simp)).1
   norm_num at hb
 
 def source : Registration arena (type_of% @exact_pair_stability) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@exact_pair_stability, constantAtOne, erased_fails⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual constantAtOne erased_fails
+  variation := ⟨@exact_pair_stability, constantAtOne, intervention_fails⟩
+  sensitivity :=
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law actual constantAtOne intervention_fails
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}

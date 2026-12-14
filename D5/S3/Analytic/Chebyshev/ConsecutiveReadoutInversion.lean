@@ -226,28 +226,28 @@ theorem sharp_pivot_floor (n : ℕ) (x : ℝ) (hx : |x| ≤ 1) :
         rw [pivotMagnitude, (minimizer_readings n).1, (minimizer_readings n).2, max_self]
 
 private theorem ratio_error {a b c A B C x E D : ℝ}
-    (hx : |x| ≤ 1) (hE : 0 ≤ E) (hD : 0 < D) (hB : D ≤ |B|)
+    (hE : 0 ≤ E) (hD : 0 < D) (hB : D ≤ |B|)
     (ha : |A - a| ≤ E) (hb : |B - b| ≤ E) (hc : |C - c| ≤ E)
     (h : a + c = 2 * x * b) :
-    |(A + C) / (2 * B) - x| ≤ 2 * E / D := by
+    |(A + C) / (2 * B) - x| ≤ (1 + |x|) * E / D := by
   have hBpos := hD.trans_le hB
   have hBn : B ≠ 0 := abs_pos.mp hBpos
-  have hnum : |A + C - x * (2 * B)| ≤ 4 * E := by
+  have hnum : |A + C - x * (2 * B)| ≤ 2 * ((1 + |x|) * E) := by
     have hrewrite : A + C - x * (2 * B) = ((A - a) + (C - c)) + -(2 * x * (B - b)) := by
       linear_combination h
     rw [hrewrite]
     calc
       _ ≤ |(A - a) + (C - c)| + |-(2 * x * (B - b))| := abs_add_le _ _
-      _ ≤ (E + E) + 2 * E := by
+      _ ≤ (E + E) + 2 * |x| * E := by
         apply add_le_add ((abs_add_le _ _).trans (add_le_add ha hc))
         rw [abs_neg, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-        exact mul_le_mul (by linarith) hb (abs_nonneg _) (by positivity)
+        exact mul_le_mul_of_nonneg_left hb (by positivity)
       _ = _ := by ring
   rw [div_sub' (mul_ne_zero (by norm_num) hBn), abs_div, abs_mul,
     abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   rw [mul_comm (2 * B) x]
   apply (div_le_iff₀ (by positivity)).mpr
-  have hED : 0 ≤ 2 * E / D := by positivity
+  have hED : 0 ≤ (1 + |x|) * E / D := by positivity
   have hm := mul_le_mul_of_nonneg_left hB hED
   rw [div_mul_cancel₀ _ hD.ne'] at hm
   nlinarith only [hnum, hm]
@@ -265,16 +265,16 @@ private theorem pivot_bound {r s : Fin 4 → ℝ} {E : ℝ}
     linarith [step 2, le_max_right |r 1| |r 2|])
 
 private theorem estimate_error {n : ℕ} {x E D : ℝ} {r : Fin 4 → ℝ}
-    (hx : |x| ≤ 1) (h : ∀ i, |r i - block n x i| ≤ E)
+    (h : ∀ i, |r i - block n x i| ≤ E)
     (hD : 0 < D) (hp : D ≤ pivotMagnitude r) :
-    |estimate r - x| ≤ 2 * E / D := by
+    |estimate r - x| ≤ (1 + |x|) * E / D := by
   have hE := (abs_nonneg _).trans (h 0)
   obtain ⟨h₁, h₂⟩ := block_recurrences n x
   unfold estimate
   split_ifs with hc
-  · exact ratio_error hx hE hD (by simpa [pivotMagnitude, max_eq_left hc] using hp)
+  · exact ratio_error hE hD (by simpa [pivotMagnitude, max_eq_left hc] using hp)
       (h 0) (h 1) (h 2) h₁
-  · exact ratio_error hx hE hD (by simpa [pivotMagnitude, max_eq_right (le_of_not_ge hc)] using hp)
+  · exact ratio_error hE hD (by simpa [pivotMagnitude, max_eq_right (le_of_not_ge hc)] using hp)
       (h 1) (h 2) (h 3) h₂
 
 private theorem clip_error_le {x t D : ℝ} (hx : |x| ≤ 1) (h : |t - x| ≤ D) :
@@ -291,17 +291,21 @@ private theorem clip_error_le {x t D : ℝ} (hx : |x| ≤ 1) (h : |t - x| ≤ D)
       (min_le_right _ _).trans (max_le (by linarith) (by linarith))
     linarith
 
-/-- Coordinatewise noise below the sharp floor leaves a nonzero measured pivot
-and bounds the error of the corresponding rational estimate. -/
+/-- Coordinatewise noise below the sharp floor leaves a nonzero measured pivot.
+The estimate and its clipping satisfy bounds with both the floor and the measured pivot. -/
 theorem measured_pivot_stability (n : ℕ) (x E : ℝ) (r : Fin 4 → ℝ)
     (hx : |x| ≤ 1) (hE : E < pivotFloor n) (h : ∀ i, |r i - block n x i| ≤ E) :
     pivotFloor n - E ≤ pivotMagnitude r ∧
-      |estimate r - x| ≤ 2 * E / (pivotFloor n - E) ∧
-      |min 1 (max (-1) (estimate r)) - x| ≤ 2 * E / (pivotFloor n - E) := by
+      (|estimate r - x| ≤ (1 + |x|) * E / (pivotFloor n - E) ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotFloor n - E)) ∧
+      |estimate r - x| ≤ (1 + |x|) * E / pivotMagnitude r ∧
+      |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / pivotMagnitude r := by
   have hp := (sharp_pivot_floor n x hx).1.trans (pivot_bound h)
   have hD : pivotFloor n - E ≤ pivotMagnitude r := by linarith
-  have herr := estimate_error hx h (sub_pos.mpr hE) hD
-  exact ⟨hD, herr, clip_error_le hx herr⟩
+  have hpos := sub_pos.mpr hE
+  have herr := estimate_error h hpos hD
+  have hlocal := estimate_error h (hpos.trans_le hD) le_rfl
+  exact ⟨hD, ⟨herr, clip_error_le hx herr⟩, hlocal, clip_error_le hx hlocal⟩
 
 /-- Both rational formulas recover the exact parameter from the four signed readings,
 using the larger pivot or using the sum of both squared central readings. -/
@@ -311,7 +315,7 @@ theorem reconstruct (n : ℕ) (x : ℝ) (hx : |x| ≤ 1) :
       (r 1 * (r 0 + r 2) + r 2 * (r 1 + r 3)) / (2 * (r 1 ^ 2 + r 2 ^ 2)) = x := by
   let r := block n x
   have hδ := pivotFloor_pos n
-  have h := (measured_pivot_stability n x 0 r hx hδ (by simp [r])).2.1
+  have h := (measured_pivot_stability n x 0 r hx hδ (by simp [r])).2.1.1
   have hexact : estimate r = x := sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm
     (by simpa using h) (abs_nonneg _)))
   have hmax := hδ.trans_le (sharp_pivot_floor n x hx).1
@@ -327,12 +331,34 @@ theorem reconstruct (n : ℕ) (x : ℝ) (hx : |x| ≤ 1) :
   rw [h₁, h₂]
   ring
 
-/-- A coordinatewise tolerance between two exact blocks controls their parameter separation. -/
+/-- A coordinatewise tolerance between two exact blocks controls their parameter separation.
+Either block supplies a pivot, with the weight taken from the other block. -/
 theorem exact_pair_stability (n : ℕ) (x y E : ℝ)
     (hx : |x| ≤ 1) (hy : |y| ≤ 1) (h : ∀ i, |block n x i - block n y i| ≤ E) :
-    |x - y| ≤ 2 * E / pivotFloor n := by
-  simpa only [(reconstruct n x hx).1] using
-    estimate_error hy h (pivotFloor_pos n) (sharp_pivot_floor n x hx).1
+    |x - y| ≤ (1 + min |x| |y|) * E / pivotFloor n ∧
+      |x - y| ≤ min ((1 + |y|) * E / pivotMagnitude (block n x))
+        ((1 + |x|) * E / pivotMagnitude (block n y)) := by
+  have bound {a b D : ℝ} (ha : |a| ≤ 1)
+      (hab : ∀ i, |block n a i - block n b i| ≤ E)
+      (hD : 0 < D) (hp : D ≤ pivotMagnitude (block n a)) :
+      |a - b| ≤ (1 + |b|) * E / D := by
+    simpa only [(reconstruct n a ha).1] using estimate_error hab hD hp
+  have hswap : ∀ i, |block n y i - block n x i| ≤ E := by
+    intro i
+    rw [abs_sub_comm]
+    exact h i
+  have hδ := pivotFloor_pos n
+  have hpx := (sharp_pivot_floor n x hx).1
+  have hpy := (sharp_pivot_floor n y hy).1
+  constructor
+  · rcases le_total |x| |y| with hxy | hyx
+    · rw [min_eq_left hxy, abs_sub_comm]
+      exact bound hy hswap hδ hpy
+    · rw [min_eq_right hyx]
+      exact bound hx h hδ hpx
+  · apply le_min (bound hx h (hδ.trans_le hpx) le_rfl)
+    rw [abs_sub_comm]
+    exact bound hy hswap (hδ.trans_le hpy) le_rfl
 
 private theorem neighbor_square {n : ℕ} {x : ℝ} (hx : |x| ≤ 1)
     (hb : block n x 1 = 0) : block n x 2 ^ 2 = 1 - x ^ 2 := by

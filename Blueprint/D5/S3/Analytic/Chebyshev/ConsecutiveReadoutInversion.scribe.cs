@@ -44,16 +44,18 @@ internal sealed class ConsecutiveReadoutInversionDocument : IScribeDocumentDefin
                     Paragraph(Text(
                         "Let (A,B,C,D) differ from (a,b,c,d) by at most ε in each coordinate "
                         + "with ε < δ. Use (A+C)/(2B) when |B| ≥ |C| and (B+D)/(2C) otherwise. "
-                        + "The selected pivot before the factor of two has magnitude at least "
-                        + "δ−ε. The estimate differs from x by at most 2ε/(δ−ε). Clipping the estimate " +
-                        "to [−1,1] preserves this bound.")),
+                        + "The selected pivot has magnitude P = max(|B|,|C|) ≥ δ−ε. "
+                        + "The estimate and its clipping to [−1,1] both differ from x by at most "
+                        + "(1+|x|)ε/P and hence by at most (1+|x|)ε/(δ−ε). "
+                        + "Since |x| ≤ 1, the uniform bound 2ε/(δ−ε) follows.")),
                     Paragraph(Text(
                         "The triangle inequality transfers the exact floor to the measured "
                         + "maximum. For the first branch the recurrence a+c = 2xb leaves the "
                         + "numerator residual (A−a)+(C−c)−2x(B−b). Its absolute value is at most "
-                        + "4ε since |x| ≤ 1. The recurrence b+d = 2xc gives the same bound in the "
+                        + "2(1+|x|)ε. The recurrence b+d = 2xc gives the same bound in the "
                         + "second branch. At x = cos α an error of δ in each central coordinate "
-                        + "can zero both pivots."))),
+                        + "can zero both pivots. Optimal weighted error constants for the estimator "
+                        + "and its clipping are outside this result."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("chebyshev-block-reconstruction"),
                 DeclarationHandle.Create(Module + "reconstruct"),
@@ -73,10 +75,12 @@ internal sealed class ConsecutiveReadoutInversionDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "When each reading at x differs from its counterpart at y by at most E, "
-                    + "|x−y| ≤ 2E/δ. Apply the numerator residual estimate with the block at x "
-                    + "as the measured block, whose pivot has the exact floor δ. This uses no "
-                    + "upper restriction on E. The optimal inverse Lipschitz constant is a "
-                    + "separate extremum from the sharp pivot floor."))),
+                    + "the recurrence at y and the pivot at x give |x−y| ≤ (1+|y|)E/P_x, "
+                    + "where P_x is the larger central magnitude at x. Exchanging x and y gives "
+                    + "(1+|x|)E/P_y, so the smaller of the two bounds applies. Both pivots "
+                    + "are at least δ, giving |x−y| ≤ (1+min(|x|,|y|))E/δ ≤ 2E/δ. "
+                    + "This uses no upper restriction on E. The optimal weighted constant and "
+                    + "the optimal uniform inverse Lipschitz constant are outside this result."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("chebyshev-triple-collision"),
                 DeclarationHandle.Create(Module + "triple_collision_iff"),
