@@ -1,0 +1,69 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap;
+
+internal sealed class ActiveContactJointDistributionDocument : IScribeDocumentDefinition
+{
+    private const string Moving =
+        "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Full joint conditional law below moving-cap contact",
+        H("Conditional sampling on the active side"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("active-joint-reference-distance"),
+                DeclarationHandle.Create(Moving + "ActiveContactJointDistribution.active_joint_reference_distance"),
+                H("Exact distance between the reference laws"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                          "For α≥0 let Kα consist of (Z,X,Y) with Z≥0 and X²+Y²+Z+αZ²<1. "
+                        + "Write s=2/(1+√(1+4α)), so s+αs²=1. The law on Kα and the law "
+                        + "on K0 use normalized Lebesgue measure. Their maximum absolute "
+                        + "probability difference over Borel events is αs²(3−s)/3, attained "
+                        + "at K0∖Kα. The error is at most 2α/3, and its ratio to α tends "
+                        + "to 2/3 as α decreases to zero.")),
+                    Paragraph(Text(
+                          "At slack Z=z the circular slice has area π(1−z−αz²) for "
+                        + "0≤z≤s and zero area above s. Integrating gives total mass "
+                        + "πs(4−s)/6. Restriction to the smaller region bounds all normalized "
+                        + "event differences by the outer shell probability."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("moving-cap-active-joint-distribution"),
+                DeclarationHandle.Create(Moving + "ActiveContactJointDistribution.moving_cap_active_joint_distribution"),
+                H("The normalized law of the physical samples"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                          "Use the radial root, cap c=ρ/(1−tW), weights (1,0,t⁵) and "
+                        + "ordered-depth Lebesgue measure times full-circle arc length of the "
+                        + "signed joint law. Let Q be the minimum directional Hessian. On the "
+                        + "active side, d=W⋆(t)−W>0. Put C=A+D and a=AD/C, with A and D "
+                        + "the two depth coefficients of the centered reference. At an "
+                        + "attaining minimizer the scaled depths satisfy r⋆=q⋆ and the "
+                        + "multiplier satisfies μ≥ad.")),
+                    Paragraph(Text(
+                          "Condition on H<Q+εt² and observe Z=μ(q−r)/ε, "
+                        + "X=√(C/ε)(r−r⋆+(D/C)(q−r)) and Y=√(G/ε)b, where b is "
+                        + "the signed direction coordinate and G is its reference coefficient. "
+                        + "The affine change of variables takes the moving reference law to "
+                        + "the normalized law on Kα with α=aε/μ². Its constant Jacobian "
+                        + "cancels in normalization.")),
+                    Paragraph(Text(
+                          "For every η>0 a positive threshold ceiling and a neighborhood of "
+                        + "contact work for every t>0 on the active side. One attaining "
+                        + "minimizer at each parameter point serves all positive thresholds "
+                        + "below the ceiling. Both normalization masses are finite and positive. "
+                        + "For every Borel event, the absolute probability difference from the "
+                        + "law on K0 is at most η+αs²(3−s)/3. It is also at most η+2α/3 and "
+                        + "η+2ε/(3ad²). Here α=λ⁻² with λ=μ/√(aε), and ε≤ad² gives λ≥1."))),
+                DescribeRole.Theorem)),
+        [
+            DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactMultiplier")),
+            DocumentEdge.Dependency.Create(GidRef.Create(Moving + "SignedJointDistribution"))
+        ]));
+}
