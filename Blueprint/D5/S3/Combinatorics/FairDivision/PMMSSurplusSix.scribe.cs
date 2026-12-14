@@ -6,7 +6,7 @@ internal sealed class PMMSSurplusSixDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/FairDivision/PMMSSurplusSix";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/wuhoudong2026pmms");
+        LibraryNoteRef.Create("D5/L/Resource/wuhoudong2026pmms");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For every n ≥ 3, a positive integer additive profile on n+6 goods has distinct strict rankings, real row rank n, and optimal PMMS score 78/79.",
@@ -19,9 +19,11 @@ internal sealed class PMMSSurplusSixDocument : IScribeDocumentDefinition
             Paragraph(Text("All old weights are scaled by k+1. A and B retain the two corresponding rows of Gölz’s §3 example, whose exact 78/79 score Wu, Hou and Dong record. "
                 + "The C and D rows are (2,3,5,6,9,16,18,20,26) and (3,9,8,13,18,34,36,44,55). "
                 + "For special j, A and B have weight j+1. D and the C players have baseline 224(k+1)+j, with an extra k+1 for player C_j.")),
-            Paragraph(Text("At least one C or D player has no special. Her comparison cuts exclude a bundle with two specials or with a special and an old good. "
-                + "A and B cannot hold a special singleton either. "
-                + "The three remaining bundles are old-good allocations of (C,A,B) or (D,A,B), where checked cut certificates supply the upper bound.")),
+            Paragraph(Text("Every complete allocation has an obstructing cut of some pair’s pooled bundles with positive side values ℓ and r and 79u ≤ 78 min(ℓ,r), where u is the observer’s own value. "
+                + "A C or D player with no special supplies such a cut against a bundle with two specials or with a special and an old good. "
+                + "If all specials are singletons, A or B holding one supplies such a cut against a bundle with two old goods. "
+                + "Under the assumption that no obstructing cut exists, the nine old goods are allocated among (C,A,B) or (D,A,B). "
+                + "The checked certificate for that core supplies the cut, contradicting the assumption.")),
             Paragraph(Text("For attainment give D, A and B the old-good masks 266, 192 and 53 and each C player her indexed special. "
                 + "The six ordered comparisons between old players are checked on the D core. "
                 + "Against a special singleton, an old player can bound each cut minimum by the side without that special. "

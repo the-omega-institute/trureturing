@@ -8,7 +8,7 @@ Write n = k+3. The goods are nine old goods and k specials. The players are D, A
 
 All old weights are scaled by k+1. A and B retain the two corresponding rows of Gölz’s §3 example, whose exact 78/79 score Wu, Hou and Dong record. The C and D rows are (2,3,5,6,9,16,18,20,26) and (3,9,8,13,18,34,36,44,55). For special j, A and B have weight j+1. D and the C players have baseline 224(k+1)+j, with an extra k+1 for player C_j.
 
-At least one C or D player has no special. Her comparison cuts exclude a bundle with two specials or with a special and an old good. A and B cannot hold a special singleton either. The three remaining bundles are old-good allocations of (C,A,B) or (D,A,B), where checked cut certificates supply the upper bound.
+Every complete allocation has an obstructing cut of some pair’s pooled bundles with positive side values ℓ and r and 79u ≤ 78 min(ℓ,r), where u is the observer’s own value. A C or D player with no special supplies such a cut against a bundle with two specials or with a special and an old good. If all specials are singletons, A or B holding one supplies such a cut against a bundle with two old goods. Under the assumption that no obstructing cut exists, the nine old goods are allocated among (C,A,B) or (D,A,B). The checked certificate for that core supplies the cut, contradicting the assumption.
 
 For attainment give D, A and B the old-good masks 266, 192 and 53 and each C player her indexed special. The six ordered comparisons between old players are checked on the D core. Against a special singleton, an old player can bound each cut minimum by the side without that special. A C player against an old bundle uses her special’s domination of all old goods. Between two C players the observer’s own special is heavier.
 
