@@ -128,29 +128,12 @@ theorem profile_strictAntiOn : StrictAntiOn profile (Ioi (0 : ℝ)) := by
   intro a ha b hb hab
   have hpa : 0 < a := ha
   have hpb : 0 < b := hb
-  have hα : 0 ≤ a / b := div_nonneg hpa.le hpb.le
   have hβ : 0 < 1 - a / b :=
     sub_pos.mpr ((div_lt_iff₀ hpb).2 (by simpa using hab))
-  let μ := exponentialMeasure b
-  let _ : IsProbabilityMeasure μ := exponentialMeasure_probability hpb
-  let f (θ : PhaseCircle) : ℝ := ‖equalCellCircleField a θ‖
-  let g (θ : PhaseCircle) : ℝ := ‖∫ t, modulatedPhaseSample a (t, θ) ∂μ‖
-  have hg : Integrable g ν := (modulatedPhaseSample_integrable hpa μ).integral_prod_right.norm
-  have hf : Integrable f ν := (equalCellCircleField_integrable hpa).norm
-  have hnorm (θ : PhaseCircle) :
-      ‖equalCellCircleField b θ‖ ≤ (a / b) * f θ + (1 - a / b) * g θ := by
-    rw [equalCellCircleField_scale_mixture hpa hpb θ]
-    have h := norm_add_le
-      ((a / b) • equalCellCircleField a θ)
-      ((1 - a / b) • (∫ t, modulatedPhaseSample a (t, θ) ∂μ))
-    simpa only [norm_smul, Real.norm_of_nonneg hα, Real.norm_of_nonneg hβ.le] using h
   calc
-    profile b ≤ ∫ θ, (a / b) * f θ + (1 - a / b) * g θ ∂ν :=
-      integral_mono (equalCellCircleField_integrable hpb).norm
-        ((hf.const_mul _).add (hg.const_mul _)) hnorm
-    _ = (a / b) * profile a + (1 - a / b) * ∫ θ, g θ ∂ν := by
-      rw [integral_add (hf.const_mul _) (hg.const_mul _), integral_const_mul, integral_const_mul]
-      rfl
+    profile b ≤ (a / b) * profile a + (1 - a / b) *
+        (∫ θ, ‖∫ t, modulatedPhaseSample a (t, θ) ∂exponentialMeasure b‖ ∂ν) :=
+      profile_le_scale_average hpa hab.le
     _ < (a / b) * profile a + (1 - a / b) * profile a := by
       apply add_lt_add_of_le_of_lt le_rfl
       apply mul_lt_mul_of_pos_left _ hβ

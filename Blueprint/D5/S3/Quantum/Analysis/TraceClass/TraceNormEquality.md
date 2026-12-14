@@ -32,6 +32,5 @@ Saturation of the real trace pairing makes every weighted deficit vanish on the 
 
 - Truth anchor: `D5/S3/Quantum/Analysis/TraceClass/TraceNormEquality.polarPairing_ae_of_norm_integral_eq`
 - Truth anchor: `D5/S3/Quantum/Analysis/TraceClass/TraceNormEquality.tracePairing_norming_acts_on_eigenbasis`
-- Dependency: [D5/S3/Quantum/Analysis/TraceClass/IdealNorm](IdealNorm.md)
 - Dependency: [D5/S3/Quantum/Analysis/TraceClass/LogRegularization](LogRegularization.md)
 - Dependency: [D5/S3/Quantum/Analysis/TraceClass/Pairing](Pairing.md)

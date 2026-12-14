@@ -6,7 +6,7 @@
    utility: none
    digest: Exact-equality witnesses for the trace norm and their behavior under unitary conjugation. -/
 
-import D5.S3.Quantum.Analysis.TraceClass.IdealNorm
+import D5.S3.Quantum.Analysis.TraceClass.IsometricTransport
 import D5.S3.Quantum.Analysis.TraceClass.Pairing
 import D5.S3.Quantum.Analysis.TraceClass.LogRegularization
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -199,34 +199,22 @@ def traceConjugate (U : K ≃ₗᵢ[ℂ] K) (A : TraceClass K) : TraceClass K :=
   change U.symm.conjStarAlgEquiv (U.conjStarAlgEquiv A.1) = A.1
   exact U.conjStarAlgEquiv.symm_apply_apply _
 
-private theorem norm_traceConjugate_le (U : K ≃ₗᵢ[ℂ] K) (A : TraceClass K) :
-    ‖traceConjugate U A‖ ≤ ‖A‖ := by
-  rw [TraceClass.norm_eq_traceNorm, TraceClass.norm_eq_traceNorm]
-  let left := U.toLinearIsometry.toContinuousLinearMap
-  let right := U.symm.toLinearIsometry.toContinuousLinearMap
-  have hc : (traceConjugate U A).1 = left * A.1 * right := by
-    ext x
-    simp [traceConjugate, left, right, mul_apply_eq_comp]
-  have htc : IsTraceClass (left * A.1 * right) := hc ▸ (traceConjugate U A).2
-  have hleft : ‖left‖ ≤ 1 := U.toLinearIsometry.norm_toContinuousLinearMap_le
-  have hright : ‖right‖ ≤ 1 := U.symm.toLinearIsometry.norm_toContinuousLinearMap_le
-  have hnorm : 0 ≤ traceNorm A.1 A.2 := by
-    rw [← TraceClass.norm_eq_traceNorm]
-    exact norm_nonneg A
-  have hmul := traceNorm_mul_mul_le A.2 htc
-  have hbound : ‖left‖ * traceNorm A.1 A.2 * ‖right‖ ≤ traceNorm A.1 A.2 := by
-    calc
-      _ ≤ 1 * traceNorm A.1 A.2 * 1 := by
-        gcongr
-      _ = _ := by rw [one_mul, mul_one]
-  have hnorm_eq : traceNorm (traceConjugate U A).1 (traceConjugate U A).2 =
-      traceNorm (left * A.1 * right) htc := by congr 1
-  exact hnorm_eq.le.trans (hmul.trans hbound)
-
+open D5.S3.Quantum.Analysis.TraceClass in
 theorem norm_traceConjugate (U : K ≃ₗᵢ[ℂ] K) (A : TraceClass K) :
     ‖traceConjugate U A‖ = ‖A‖ := by
-  apply le_antisymm (norm_traceConjugate_le U A)
-  simpa only [traceConjugate_symm] using norm_traceConjugate_le U.symm (traceConjugate U A)
+  obtain ⟨h, hnorm⟩ := isometricSandwich_traceNorm U.toLinearIsometry A.1 A.2
+  have heq : traceConjugate U A = ⟨_, h⟩ := by
+    apply Subtype.ext
+    change U.conjStarAlgEquiv A.1 = isometricSandwich U.toLinearIsometry A.1
+    rw [U.conjStarAlgEquiv_apply]
+    change (U : K →L[ℂ] K).comp (A.1.comp (U.symm : K →L[ℂ] K)) =
+      (U : K →L[ℂ] K).comp (A.1.comp (U : K →L[ℂ] K).adjoint)
+    rw [U.adjoint_eq_symm]
+  calc
+    ‖traceConjugate U A‖ = traceNorm (isometricSandwich U.toLinearIsometry A.1) h :=
+      (congrArg (fun T : TraceClass K => ‖T‖) heq).trans
+        (TraceClass.norm_eq_traceNorm ⟨_, h⟩)
+    _ = ‖A‖ := hnorm.trans (TraceClass.norm_eq_traceNorm A).symm
 
 theorem traceConjugate_apply (U : K ≃ₗᵢ[ℂ] K) (A : TraceClass K) (x : K) :
     (traceConjugate U A).1 (U x) = U (A.1 x) := by

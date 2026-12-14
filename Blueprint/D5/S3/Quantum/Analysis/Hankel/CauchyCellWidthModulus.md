@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Hankel/CauchyCellWidthModulus.profile_qu
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Hankel/CauchyCellWidthModulus.profile_quantitative` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* loning (2026). *Strict decrease of the exact equal-cell Cauchy profile*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/10047#issuecomment-7640515412>.
 
 *Commentary.*
 

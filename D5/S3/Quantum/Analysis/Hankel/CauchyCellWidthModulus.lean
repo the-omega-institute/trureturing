@@ -208,30 +208,12 @@ theorem profile_drop_bounds {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     (b - a) / b * phaseTriangleGap a b ≤ profile a - profile b ∧
     profile a - profile b ≤ 4 * exp (-1) * log (b / a) := by
   have hb := ha.trans hab
-  let μ := exponentialMeasure b
-  let _ : IsProbabilityMeasure μ := exponentialMeasure_probability hb
-  let α := a/b
+  let α := a / b
   let β := 1 - α
-  have hα : 0 ≤ α := div_nonneg ha.le hb.le
   have hβ : 0 < β := sub_pos.mpr ((div_lt_iff₀ hb).mpr (by simpa using hab))
   have hbWeight : β = (b-a)/b := by dsimp [β,α]; rw [sub_div, div_self hb.ne']
-  let F (θ : PhaseCircle) := equalCellCircleField a θ
-  let G (θ : PhaseCircle) := ∫ t, modulatedPhaseSample a (t, θ) ∂μ
-  have hF : Integrable F ν := equalCellCircleField_integrable ha
-  have hG : Integrable G ν := (modulatedPhaseSample_integrable ha μ).integral_prod_right
-  have hnorm (θ : PhaseCircle) : ‖equalCellCircleField b θ‖ ≤ α * ‖F θ‖ + β * ‖G θ‖ := by
-    rw [equalCellCircleField_scale_mixture ha (ha.trans hab) θ]
-    have h := norm_add_le (α • F θ) (β • G θ)
-    simpa only [norm_smul, Real.norm_of_nonneg hα, Real.norm_of_nonneg hβ.le] using h
-  have hq : profile b ≤ α * profile a + β * averagedPhaseProfile a b := by
-    unfold profile averagedPhaseProfile
-    calc
-      _ ≤ ∫ θ, α * ‖F θ‖ + β * ‖G θ‖ ∂ν :=
-        integral_mono (equalCellCircleField_integrable hb).norm
-          ((hF.norm.const_mul α).add (hG.norm.const_mul β)) hnorm
-      _ = _ := by
-        rw [integral_add (hF.norm.const_mul α) (hG.norm.const_mul β),
-          integral_const_mul, integral_const_mul]
+  have hq : profile b ≤ α * profile a + β * averagedPhaseProfile a b :=
+    profile_le_scale_average ha hab.le
   rw [← hbWeight]
   refine ⟨mul_pos hβ (phaseTriangleGap_pos ha hb), ?_, ?_⟩
   · unfold phaseTriangleGap
