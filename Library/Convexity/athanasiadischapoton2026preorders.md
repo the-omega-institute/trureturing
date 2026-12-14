@@ -25,7 +25,11 @@ the dual preorder. Section 4.2 on printed page 11 defines the entry
 at row k and column l as the number of weak k-multichains of lattice
 points in the lth dilation, ordered coordinatewise. Conjecture 4.2
 asserts that dualizing the preorder transposes the matrix.
-Proposition 4.3 proves the case of chain preorders.
+Proposition 4.3 proves the case of chain preorders. The proof of Theorem 1.5
+on printed page 11 identifies maximal chains of $P_{\tau^*}$ with words of
+length $|E|$ in which the letters from each ideal of $\tau^*$ occur at most
+as many times as the size of that ideal. Taking the opposite preorder as
+input gives the correspondence for $P_\tau$.
 [Versioned source](https://arxiv.org/pdf/2605.26916v1#page=11)
 
 Question 4.6 on printed page 13 asks whether the coordinatewise lattice-point

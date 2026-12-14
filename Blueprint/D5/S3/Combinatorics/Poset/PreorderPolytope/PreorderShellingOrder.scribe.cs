@@ -19,18 +19,26 @@ internal sealed class PreorderShellingOrderDocument : IScribeDocumentDefinition
                 H("Exchange at the first differing coordinate"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "Take two feasible points of full weight. At the first coordinate where "
-                    + "the earlier point is larger, intersect the tight ideals of the later "
-                    + "point that contain that coordinate. The intersection contains a "
-                    + "coordinate where the later point has a surplus. Transferring one unit "
-                    + "from the surplus to the first coordinate preserves every ideal bound "
-                    + "and gives a point earlier in decreasing lexicographic order."))),
+                    "Take two feasible points in decreasing lexicographic order. Only the "
+                    + "later point needs full weight. At the first coordinate where the "
+                    + "earlier point is larger, intersect the tight ideals of the later point "
+                    + "that contain that coordinate. The intersection contains a later "
+                    + "coordinate where the later point has a surplus over the earlier point. "
+                    + "Transferring one unit from that coordinate to the first differing "
+                    + "coordinate preserves every ideal bound and gives an earlier point."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("preorder-word-facet-equivalence"),
                 DeclarationHandle.Create(Module + ".wordFacetEquiv"),
                 H("Feasible words parametrize all facets"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
                 Blocks(
+                    Paragraph(Text(
+                        "For a nonempty ground set, Athanasiadis and Chapoton give the "
+                        + "correspondence for the lattice-point poset of the opposite preorder "
+                        + "in the proof of Theorem 1.5 on p. 11. Taking the opposite preorder "
+                        + "as input gives the correspondence for the original preorder. "
+                        + "Lean implements it as an equivalence between feasible words and "
+                        + "facets of the order complex.")),
                     Paragraph(Text(
                         "A face is a nonempty chain of feasible natural vectors in the "
                         + "coordinatewise order. Below full weight, increment a coordinate "
