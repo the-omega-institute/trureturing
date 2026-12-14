@@ -161,7 +161,15 @@ runs:
       name: Check all recovered compile targets without rebuilding
       if: inputs.mode == 'parallel'
       shell: bash
-      run: python3 tools/scripts/worktree/lean_compile_layers.py verify --artifacts "$RUNNER_TEMP/lean-compile"
+      run: |
+        set -euo pipefail
+        export ROW20_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW20_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/row20-publication-bin"
+        mkdir -p "$bin"
+        install -m 755 .github/actions/lean-compile-layer/row20-lake "$bin/lake"
+        export PATH="$bin:$PATH"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --artifacts "$RUNNER_TEMP/lean-compile"
     - id: cold_build
       name: Build and validate a slice of the cold Release
       if: inputs.checkpoint-seconds != '0'
