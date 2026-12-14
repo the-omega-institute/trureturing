@@ -6,7 +6,7 @@ internal sealed class OrderedSlotsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/AURICOmega/OneCopyReadout/OrderedSlots.";
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/HilbertOperators/auriclexa2026onecopyreadout");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/auriclexa2026onecopyreadout");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Pure-state probes determine stochastic columns",

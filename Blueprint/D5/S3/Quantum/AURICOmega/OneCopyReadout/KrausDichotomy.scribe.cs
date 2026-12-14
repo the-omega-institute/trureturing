@@ -6,7 +6,7 @@ internal sealed class KrausDichotomyDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausDichotomy.";
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/HilbertOperators/auriclexa2026onecopyreadout");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/auriclexa2026onecopyreadout");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite Kraus branches for squared-entry readings",
