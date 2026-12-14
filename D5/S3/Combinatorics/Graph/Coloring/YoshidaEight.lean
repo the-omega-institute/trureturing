@@ -17,7 +17,7 @@ namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaEight
 
 open SimpleGraph Set YoshidaRamseyBounds YoshidaTargetRamsey
 
-private theorem exact_congr {V W : Type*} {order : Nat} {G : SimpleGraph V} {H : SimpleGraph W}
+theorem exact_congr {V W : Type*} {order : Nat} {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H)
     (h : IsLeast {n | 0 < n ∧ OrdinaryForces G n} order ∧
       IsLeast {n | 0 < n ∧ TargetForces G n} order) :
