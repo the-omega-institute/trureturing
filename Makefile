@@ -31,11 +31,7 @@ ifeq ($(filter lean,$(compiled_judge_without_installer)),)
 ifeq ($(tools_solution_source),)
 lean_build_archive := $(wildcard Meta/tools-release.json)
 endif
-ifeq ($(lean_build_archive),)
-ifneq ($(wildcard Meta/lean-build-workspace/mise.toml),)
 lean_build_workspace := lean build
-endif
-endif
 endif
 TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer) $(lean_build_workspace) $(if $(lean_build_archive),lean build),$(TOOLS_TARGETS))
 ifeq ($(wildcard Meta/tools-release.json),)
@@ -102,7 +98,7 @@ endif
 
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
 scoped_prepare_workspace := $(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml))
-# Scoped runtime preparation with a release pin needs the installed archive.
+# Scoped preparation with a release pin uses the installed archive outside source-paired checkouts.
 report_prepare_without_installer := $(or $(report_prepare_workspace),$(and $(scoped_prepare_workspace),$(tools_solution_source)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
 protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
@@ -345,6 +341,7 @@ endif
 endif
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
+	@test -f Meta/lean-build-workspace/mise.toml
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
@@ -388,6 +385,9 @@ ifneq ($(wildcard .git/trureturing-solution-source),)
 	  test "$$(git rev-parse --verify "$${revision}:tools")" = "$$(git write-tree --prefix=tools/)" && \
 	  git diff --quiet "$$revision" -- tools/lean-inspector/build_inputs.py && \
 	  $(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+else ifneq ($(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/tools-release.json),$(wildcard Meta/report-prepare/mise.toml)),)
+	@$(prepare_runner) /usr/bin/env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare exec http:trureturing-report-prepare -- \
+	  $(env_in_directory) "$(CURDIR)" trureturing-report-prepare --targets "$$SCOPED_PREPARE_ROOTS"
 else ifneq ($(or $(scoped_prepare_workspace),$(report_prepare_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)

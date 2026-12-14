@@ -62,7 +62,7 @@ private theorem angular_density_bounds (t b δ : ℝ) (hBound : |t*b| ≤ δ) (h
   exact ⟨(le_div_iff₀ (Real.sqrt_pos.mpr htPos)).2 (by simpa using hUpper),
     one_div_le_one_div_of_le (Real.sqrt_pos.mpr hPos) (Real.sqrt_le_sqrt (by linarith))⟩
 
-private theorem first_arc_image (t : ℝ) (ht : 0 < t) (s : Set ℝ)
+theorem first_arc_image (t : ℝ) (ht : 0 < t) (s : Set ℝ)
     (hArc : ∀ b ∈ s, |t*b| < 1) :
     (fun b => Real.arcsin (t*b)) '' s =
       Ioc (-(Real.pi/2)) (Real.pi/2) ∩ (fun θ => Real.sin θ/t) ⁻¹' s := by
@@ -116,7 +116,7 @@ private theorem two_arc_measure (t : ℝ) (ht : 0 < t) (s : Set ℝ) (hs : Measu
   change (fun b => Real.arcsin (t*b)) '' s = small (-(Real.pi/2)) (Real.pi/2) at hImage
   rw [hImage, two_mul]
 
-private theorem arc_image_density (t : ℝ) (ht : 0 < t) (s : Set ℝ) (hs : MeasurableSet s)
+theorem arc_image_density (t : ℝ) (ht : 0 < t) (s : Set ℝ) (hs : MeasurableSet s)
     (hArc : ∀ x ∈ s, |t*x| < 1) :
     volume ((fun b => Real.arcsin (t*b)) '' s) =
       ∫⁻ b in s, ENNReal.ofReal (t / Real.sqrt (1 - (t*b)^2)) := by
@@ -198,7 +198,7 @@ private theorem angular_product_volume (t : ℝ) (ht : 0 < t) (s : Set ((ℝ × 
     arc_image_density t ht sectionSet hMeas hSupport]
   simp [sectionSet, weighted, withDensity_apply _ hMeas]
 
-private theorem angular_product_bounds (t δ : ℝ) (ht : 0 ≤ t) (hδ : δ < 1) (s : Set ((ℝ × ℝ) × ℝ))
+theorem angular_product_bounds (t δ : ℝ) (ht : 0 ≤ t) (hδ : δ < 1) (s : Set ((ℝ × ℝ) × ℝ))
     (hs : MeasurableSet s) (hSupport : ∀ p ∈ s, |t*p.2| ≤ δ) :
     let weighted := (volume : Measure ℝ).withDensity
       (fun b => ENNReal.ofReal (t / Real.sqrt (1-(t*b)^2)))
@@ -218,7 +218,7 @@ private theorem angular_product_bounds (t δ : ℝ) (ht : 0 ≤ t) (hδ : δ < 1
   · exact ENNReal.ofReal_le_ofReal (by
       simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_left (hPoint u hu).2 ht)
 
-private theorem depth_product_volume (t : ℝ) (ht : 0 < t) (ν : Measure ℝ) [SFinite ν]
+theorem depth_product_volume (t : ℝ) (ht : 0 < t) (ν : Measure ℝ) [SFinite ν]
     (s : Set ((ℝ × ℝ) × ℝ)) (hs : MeasurableSet s) :
     let restore (p : ℝ × ℝ) := (1-t*(p.2+p.1), 1-t*(p.2-p.1))
     (volume : Measure (ℝ × ℝ)).prod ν ((Prod.map restore id) '' s) =
@@ -499,7 +499,7 @@ private theorem angleDirection_unit {d : ℝ × ℝ} (hd : euclideanSquare d = 1
   unfold angleDirection euclideanSquare
   linear_combination (Real.sin θ ^ 2 + Real.cos θ ^ 2) * hd + Real.sin_sq_add_cos_sq θ
 
-private theorem angleDirection_det {d : ℝ × ℝ} (hd : euclideanSquare d = 1) (θ : ℝ) :
+theorem angleDirection_det {d : ℝ × ℝ} (hd : euclideanSquare d = 1) (θ : ℝ) :
     directionDet d (angleDirection d θ) = Real.sin θ := by
   change d.1^2+d.2^2 = 1 at hd
   unfold angleDirection directionDet
