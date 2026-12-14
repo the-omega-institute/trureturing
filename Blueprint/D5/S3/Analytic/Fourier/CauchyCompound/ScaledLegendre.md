@@ -1,48 +1,36 @@
-# Scaled shifted Legendre family
+# Finite Gram of the scaled Legendre tail
 
 ## Abstract
 
-The midpoint coefficients and the finite weighted kernel of the scaled shifted Legendre family.
+The exact scaled tail Gram and the spatial kernel built from the same Legendre columns.
 
-**Theorem 1.1 (Centered coefficient product).**
+**Theorem 1.1 (Scaled tail Gram and positive windows).**
 
-Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.coeff_scaled_legendre`
+Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_readout`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.coeff_scaled_legendre` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-At degree n the scaling contributes the factor k to the power −2n. The difference of the squares of j + 1/2 and l + 1/2 factors as (j − l)(j + l + 1). For n at most j the two products give the falling and rising factorials and recover the frozen binomial coefficients. For n greater than j the factor at l = j vanishes.
-
-**Theorem 1.2 (Finite evaluation at the hard edge).**
-
-Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.eval_scaled_legendre`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.eval_scaled_legendre` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_readout` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Summing the coefficients through degree j yields the finite series of equation (5) in Books #10399, at every complex evaluation point.
+In Books #10399, equations (3) and (4), the cut ratio a gives the length k²(1 − a). Reflection contributes the diagonal Legendre signs, and the Jacobian gives the factor 1/k in each scaled column. The scaled Gram vanishes at coincident cuts. On a positive window it is positive definite. On a proper window its quadratic form is strictly below the full coefficient energy. The proof uses the frozen Legendre Parseval identity and polynomial uniqueness on both positive intervals.
 
-**Theorem 1.3 (Finite kernel with midpoint weights).**
+**Theorem 1.2 (Spatial compression by the scaled kernel).**
 
-Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.scaled_kernel_eq_midpoint`
+Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.spatial_compression_factorization`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.scaled_kernel_eq_midpoint` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.spatial_compression_factorization` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-The two evaluations in each term of equation (4) use the same shifted polynomial. The weight (2j + 1)/k² equals 2qⱼ/k for 0 ≤ j < k.
+On the open window, integrating the finite column kernel gives the sum of rank-one operators from those columns. Their spatial inner products recover the entries of the real scaled Gram. At zero length the spatial operator is zero.
 
 ## References
 
-- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.coeff_scaled_legendre`
-- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.eval_scaled_legendre`
-- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.scaled_kernel_eq_midpoint`
+- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.spatial_compression_factorization`
+- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_readout`
 - Dependency: [D5/S3/Analytic/PolynomialL2Derivative](../../PolynomialL2Derivative.md)
+- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/NullDiamondKernelHS](../../../Quantum/Analysis/NullConeGravity/NullDiamondKernelHS.md)

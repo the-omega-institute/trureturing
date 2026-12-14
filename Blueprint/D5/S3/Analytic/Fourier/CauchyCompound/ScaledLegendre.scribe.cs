@@ -5,43 +5,35 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Fourier.CauchyCompound;
 internal sealed class ScaledLegendreDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The midpoint coefficients and the finite weighted kernel of the scaled shifted Legendre family.",
-        H("Scaled shifted Legendre family"),
+        "The exact scaled tail Gram and the spatial kernel built from the same Legendre columns.",
+        H("Finite Gram of the scaled Legendre tail"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("scaled-legendre-coefficients"),
+                DescribeId.Create("scaled-legendre-tail-gram"),
                 DeclarationHandle.Create(
-                    "D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.coeff_scaled_legendre"),
-                H("Centered coefficient product"),
+                    "D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_readout"),
+                H("Scaled tail Gram and positive windows"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "At degree n the scaling contributes the factor k to the power −2n. "
-                    + "The difference of the squares of j + 1/2 and l + 1/2 factors as "
-                    + "(j − l)(j + l + 1). For n at most j the two products give the falling "
-                    + "and rising factorials and recover the frozen binomial coefficients. "
-                    + "For n greater than j the factor at l = j vanishes."))),
+                    "In Books #10399, equations (3) and (4), the cut ratio a gives the length "
+                    + "k²(1 − a). Reflection contributes the diagonal Legendre signs, and the "
+                    + "Jacobian gives the factor 1/k in each scaled column. The scaled Gram "
+                    + "vanishes at coincident cuts. On a positive window it is positive definite. "
+                    + "On a proper window its quadratic form is strictly below the full coefficient "
+                    + "energy. The proof uses the frozen Legendre Parseval identity and polynomial "
+                    + "uniqueness on both positive intervals."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("scaled-legendre-evaluation"),
+                DescribeId.Create("scaled-legendre-spatial-compression"),
                 DeclarationHandle.Create(
-                    "D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.eval_scaled_legendre"),
-                H("Finite evaluation at the hard edge"),
+                    "D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.spatial_compression_factorization"),
+                H("Spatial compression by the scaled kernel"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Summing the coefficients through degree j yields the finite series "
-                    + "of equation (5) in Books #10399, at every complex evaluation point."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("scaled-legendre-kernel"),
-                DeclarationHandle.Create(
-                    "D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.scaled_kernel_eq_midpoint"),
-                H("Finite kernel with midpoint weights"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The two evaluations in each term of equation (4) use the same shifted "
-                    + "polynomial. The weight (2j + 1)/k² equals 2qⱼ/k for 0 ≤ j < k."))),
+                    "On the open window, integrating the finite column kernel gives the sum of "
+                    + "rank-one operators from those columns. Their spatial inner products recover "
+                    + "the entries of the real scaled Gram. At zero length the spatial operator is zero."))),
                 DescribeRole.Theorem))));
 }
