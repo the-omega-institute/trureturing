@@ -1,9 +1,9 @@
 /- GID: D5/S3/Quantum/Walks/HadamardCycleEdgeReadouts
    generality: I
    mirror-B: D5/B/S3/Quantum/Walks/HadamardCycleEdgeReadouts
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
-   utility: none
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/Walks/HadamardCycleEdgeReadouts.claim; result=D5/S3/Quantum/Walks/HadamardCycleEdgeReadouts.result; claim=D5/S3/Quantum/Walks/HadamardCycleEdgeReadouts.claim
    digest: Two mirror readouts invert the Hadamard cycle response through the first collision. -/
 
 import D5.S3.Quantum.Walks.SymmetricCoinWalkEntanglementEquality
@@ -294,24 +294,8 @@ theorem amplitude_rows_at_collision (p : ℕ) [NeZero p] (hd : 2 ≤ collisionPe
 
 private lemma mirror_difference_eq (p n : ℕ) (c : Fin 2 → ℂ) (x : ZMod p) :
     mirrorDifference p n c x =
-      (responseRow p n x).1 * (coinZX c).1 + (responseRow p n x).2 * (coinZX c).2 := by
-  obtain ⟨hreal, hreflect⟩ := walk_reflection p n
-  let a := (amplitudeRow p n x).1
-  let b := (amplitudeRow p n x).2
-  have ha : walkState p n ![1, 0] (0, x) = (a : ℂ) := Complex.ext rfl (hreal (0, x)).1
-  have hb : walkState p n ![0, 1] (0, x) = (b : ℂ) := Complex.ext rfl (hreal (0, x)).2
-  have hsign : Complex.normSq ((-1 : ℂ) ^ n) = 1 := by rw [map_pow]; norm_num
-  unfold mirrorDifference
-  rw [walk_linearity p n c (0, x), walk_linearity p n c (1, -x),
-    (hreflect x).1, (hreflect x).2, ha, hb]
-  rw [show c 0 * (-(-1 : ℂ) ^ n * (b : ℂ)) + c 1 * ((-1 : ℂ) ^ n * (a : ℂ)) =
-    (-1 : ℂ) ^ n * (c 1 * (a : ℂ) - c 0 * (b : ℂ)) by ring]
-  rw [Complex.normSq_mul, hsign, one_mul]
-  change _ = (a ^ 2 - b ^ 2) * _ + (2 * a * b) * _
-  simp only [coinZX, Complex.normSq_apply, Complex.mul_re, Complex.mul_im, Complex.add_re,
-    Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.conj_re, Complex.conj_im]
-  ring
+      (responseRow p n x).1 * (coinZX c).1 + (responseRow p n x).2 * (coinZX c).2 :=
+  SymmetricCoinWalkEntanglementEquality.response_difference p n c x
 
 private lemma scale_sq (n : ℕ) : ((Real.sqrt 2)⁻¹ ^ n) ^ 2 = ((2 : ℝ) ^ n)⁻¹ := by
   rw [← pow_mul, mul_comm n 2, pow_mul, inv_pow, Real.sq_sqrt (by norm_num), inv_pow]
@@ -561,21 +545,23 @@ theorem four_cycle_three_step_failure (c : Fin 2 → ℂ) (hc : UnitSpinor c) :
       rw [four_cycle_rows]
       simp [hz]
 
-/-- The real equal-weight coin is a noncircular maximizer at step three on four sites. -/
-theorem four_cycle_real_coin_maximizes :
-    let c : Fin 2 → ℂ := ![↑((Real.sqrt 2)⁻¹), ↑((Real.sqrt 2)⁻¹)]
-    UnitSpinor c ∧
-    geometricEntanglement (walkState 4 3 c) = geometricEntanglement (walkState 4 3 cStar) ∧
-    ¬ (c 1 = Complex.I * c 0 ∨ c 1 = -Complex.I * c 0) := by
-  dsimp only
+/-- The circular-only extension to the first collision on four sites. -/
+def claim : Prop :=
+  ∀ c : Fin 2 → ℂ, UnitSpinor c →
+    geometricEntanglement (walkState 4 3 c) = geometricEntanglement (walkState 4 3 cStar) →
+    c 1 = Complex.I * c 0 ∨ c 1 = -Complex.I * c 0
+
+/-- The real equal-weight coin refutes the circular-only extension at step three on four sites. -/
+theorem result : ¬ claim := by
+  intro hclaim
   let c : Fin 2 → ℂ := ![↑((Real.sqrt 2)⁻¹), ↑((Real.sqrt 2)⁻¹)]
   have hc : UnitSpinor c := by
     unfold UnitSpinor
     rw [Fin.sum_univ_two]
     simp [c, Complex.normSq_ofReal]
     norm_num
-  refine ⟨hc, (four_cycle_three_step_failure c hc).2.2.mpr (by simp [coinZX, c]), ?_⟩
-  intro h
+  have heq := (four_cycle_three_step_failure c hc).2.2.mpr (by simp [coinZX, c])
+  have h := hclaim c hc heq
   rcases h with h | h
   all_goals
     have he := congrArg Complex.re h

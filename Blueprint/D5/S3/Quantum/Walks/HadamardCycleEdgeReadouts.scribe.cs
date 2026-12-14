@@ -12,6 +12,11 @@ internal sealed class HadamardCycleEdgeReadoutsDocument : IScribeDocumentDefinit
         "Exact inversion of two mirror probability differences on a finite Hadamard cycle.",
         H("Hadamard cycle edge readouts through the first collision"),
         Blocks(
+            Paragraph(Text(
+                "Donkersloot, Sondenheimer and Sperling supply the localized circle model. "
+                + "The mirror-balance criterion and scalar response identity are proved in "
+                + "SymmetricCoinWalkEntanglementEquality. The edge rows, inverse and four-site refutation "
+                + "are derived here by tracking signed paths and summing their amplitudes at equal endpoints.")),
             Item("collisionPeriod", "Period of the right count",
                 "On a cycle of positive size p, the additive order of 2 is d = p/gcd(p,2).",
                 DescribeRole.Definition),
@@ -21,6 +26,10 @@ internal sealed class HadamardCycleEdgeReadoutsDocument : IScribeDocumentDefinit
                 DescribeRole.Definition),
             Item("mirrorDifference", "Mirror probability difference",
                 "At each sampled site x, subtract the probability in mode (1,−x) from the probability in mode (0,x). "
+                + "For a coin (c₀,c₁), the two real Bloch coordinates are Z = |c₀|²−|c₁|² and "
+                + "X = 2 Re(conj(c₀)c₁). If the real basis amplitudes at (0,x) are (a,b), the amplitude there "
+                + "is a c₀ + b c₁ and the reflected amplitude at (1,−x) is (−1)ⁿ(−b c₀ + a c₁). "
+                + "The difference of their squared moduli is (a²−b²)Z + 2abX. "
                 + "Write Δ₀ and Δ₁ for these differences at x₀ and x₁.",
                 DescribeRole.Definition),
             Item("amplitude_rows_before_collision", "Amplitude rows before collision",
@@ -36,8 +45,7 @@ internal sealed class HadamardCycleEdgeReadoutsDocument : IScribeDocumentDefinit
                 + "The count-d contribution comes from d right shifts followed by one left shift and adds coherently."),
             Item("mirror_equations_before_collision", "Mirror response before collision",
                 "For 2 ≤ n ≤ d, put q = 2ⁿ. The equations are qΔ₀ = 2X and "
-                + "qΔ₁ = 4(n−2)Z + 2(n−1)(n−3)X. Reflection and linearity give the response "
-                + "(a²−b², 2ab) for an amplitude row (a,b)."),
+                + "qΔ₁ = 4(n−2)Z + 2(n−1)(n−3)X."),
             Item("mirror_equations_at_collision", "Mirror response at the first collision",
                 "For d ≥ 2 and n = d+1 the equations are qΔ₀ = 4sZ and "
                 + "qΔ₁ = 4(d−1)Z + 2d(d−2)X."),
@@ -57,8 +65,13 @@ internal sealed class HadamardCycleEdgeReadoutsDocument : IScribeDocumentDefinit
                 "The responses at x₀ and x₁ are (−1/2,0) and (1/2,0). The other responses vanish. "
                 + "Every response determinant is zero and the full response has rank one. A unit coin "
                 + "attains the bound exactly when Z = 0."),
-            Item("four_cycle_real_coin_maximizes", "A real maximizing coin on four sites",
-                "At step three the real equal-weight unit coin (1,1)/√2 attains the bound and lies on neither circular ray.")
+            Item("claim", "Circular-only extension at the four-site collision",
+                "The claim says that at step three on the four-site cycle, every unit coin attaining "
+                + "the entanglement of the reference circular coin cStar satisfies c₁ = i c₀ or c₁ = −i c₀.",
+                DescribeRole.Definition),
+            Item("result", "Refutation of the four-site extension",
+                "The real equal-weight unit coin (1,1)/√2 has Z = 0 and attains the bound by the rank-one "
+                + "characterization. It lies on neither circular ray, so the scoped claim is false.")
         )));
 
     private static DocumentBlock Item(string name, string title, string explanation,
