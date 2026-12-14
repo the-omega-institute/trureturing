@@ -6,7 +6,7 @@
    utility: none
    digest: Exact unit-circle reduction and its smooth extension at a moving cap. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
 
 /-! The scaled moving-cap Hessian after minimization over unit directions. -/
 
@@ -25,6 +25,12 @@ open private coordinateMixed anchor_mixed from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 open private mixedCoefficient from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+
+open scoped D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+
+open private regularized_hessian_smooth_in_cap
+  moving_cap_smooth_at_zero moving_outer_diagonal_smooth moving_joint_mixed_smooth from
+  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
 
 noncomputable section
 
@@ -94,53 +100,7 @@ theorem regularizedHessian_smooth_in_cap {rho : ℝ} (hrho : rho ∈ Ioo 0 1)
     ContDiffAt ℝ 5 (fun p : ℝ × (ℝ × ℝ) => outerResidue p.1 p.2) (rho, (1,1)) ∧
     ContDiffAt ℝ 4 (fun p : ℝ × (ℝ × ℝ) => fderiv ℝ (outerResidue p.1) p.2 d) (rho, (1,1)) ∧
     ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) =>
-      iteratedFDeriv ℝ 2 (outerResidue p.1) p.2 (fun _ => d)) (rho, (1,1)) := by
-  let p₀ : ℝ × (ℝ × ℝ) := (rho, (1,1))
-  let pull (p : (ℝ × (ℝ × ℝ)) × (ℝ × ℝ)) : ℝ × (ℝ × ℝ) := (p.1.1,p.2)
-  let R (p : ℝ × (ℝ × ℝ)) := outerResidue p.1 p.2
-  have h₂ : 2-rho ≠ 0 := by linarith [hrho.2]
-  have h₃ : 2-rho-rho ≠ 0 := by linarith [hrho.2]
-  have hR : ContDiffAt ℝ 5 R p₀ := by
-    unfold R outerResidue
-    fun_prop (disch := norm_num [p₀,h₂,h₃])
-  let P (p : ℝ × (ℝ × ℝ)) := fderiv ℝ (outerResidue p.1) p.2 d
-  have hPull : ContDiffAt ℝ 5 pull (p₀,p₀.2) := by unfold pull; fun_prop
-  have hSlice : ContDiffAt ℝ 5
-      (Function.uncurry (fun p : ℝ × (ℝ × ℝ) => outerResidue p.1)) (p₀,p₀.2) :=
-    (show ContDiffAt ℝ 5 (R ∘ pull) (p₀,p₀.2) from hR.comp (p₀,p₀.2) hPull)
-  have hP : ContDiffAt ℝ 4 P p₀ :=
-    (hSlice.fderiv contDiffAt_snd (by norm_num)).clm_apply contDiffAt_const
-  have hP' : ContDiffAt ℝ 4
-      (Function.uncurry (fun (p : ℝ × (ℝ × ℝ)) z => P (p.1,z))) (p₀,p₀.2) :=
-    hP.comp (p₀,p₀.2) (hPull.of_le (by norm_num))
-  have hD2 : ContDiffAt ℝ 3
-      (fun p : ℝ × (ℝ × ℝ) => fderiv ℝ (fun z => P (p.1,z)) p.2 d) p₀ :=
-    (hP'.fderiv contDiffAt_snd (by norm_num)).clm_apply contDiffAt_const
-  have hEq : (fun p : ℝ × (ℝ × ℝ) => fderiv ℝ (fun z => P (p.1,z)) p.2 d) =ᶠ[𝓝 p₀]
-      (fun p => iteratedFDeriv ℝ 2 (outerResidue p.1) p.2 (fun _ => d)) := by
-    filter_upwards [hR.eventually (by norm_num)] with p hp
-    have hL : ContDiffAt ℝ 5 (fun z : ℝ × ℝ => (p.1,z)) p.2 := by fun_prop
-    have hLocal : ContDiffAt ℝ 5 (outerResidue p.1) p.2 :=
-      (show ContDiffAt ℝ 5 (R ∘ fun z : ℝ × ℝ => (p.1,z)) p.2 from
-        (show ContDiffAt ℝ 5 R (p.1,p.2) from hp).comp p.2 hL)
-    have hDiff := hLocal.fderiv_right (m := 4) (by norm_num)
-    have hD := hDiff.differentiableAt (by norm_num)
-    have hd := hD.hasFDerivAt.clm_apply (hasFDerivAt_const d p.2)
-    rw [iteratedFDeriv_two_apply]
-    change fderiv ℝ (fun z => fderiv ℝ (outerResidue p.1) z d) p.2 d = _
-    rw [hd.fderiv]
-    simp
-  have h2 := hD2.congr_of_eventuallyEq hEq.symm
-  have h1 := hP.of_le (m := 3) (by norm_num)
-  have h0 := hR.of_le (m := 3) (by norm_num)
-  refine ⟨?_,hR,hP,h2⟩
-  change ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) => regularizedHessian (outerResidue p.1) p.2 d) p₀
-  unfold regularizedHessian
-  have hg : ContDiffAt ℝ 3 (fun p : ℝ × (ℝ × ℝ) => halfGap p.2) p₀ := by
-    unfold halfGap
-    fun_prop
-  exact ((((hg.pow 2).div_const 2).mul h2).sub ((hg.mul contDiffAt_const).mul h1)).add
-    (contDiffAt_const.mul h0)
+      iteratedFDeriv ℝ 2 (outerResidue p.1) p.2 (fun _ => d)) (rho, (1,1)) := regularized_hessian_smooth_in_cap hrho d
 
 open private normalized_zero_time from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.BoundaryDepthOptimization
@@ -195,14 +155,7 @@ private theorem moving_profile_smooth {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1)
 
 
 private def movingScaledMixed (rho c t w r q : ℝ) : ℝ :=
-  let u := c * (q - w)
-  let m := 1 - t * q
-  let x := c * m
-  let j := t * r / m
-  let a := -76 + 106 * rho - 72 * rho ^ 2 - (53 - 72 * rho) * t * u - 24 * (t * u) ^ 2
-  let k := 24 * x ^ 3 - 42 * x ^ 2 + 20 * x - 8
-  r * (u * a + t * r ^ 2 * k / m ^ 2 - t ^ 3 * r ^ 4 * x ^ 2 / m ^ 4) /
-    (2 * m ^ 6 * (1 - x) ^ 2 * (1 - j ^ 2) ^ 4)
+  moving_anchor_mixed% rho c t w r q
 
 private theorem moving_scaled_mixed_exact {rho c t w r q : ℝ}
     (hroot : anchorRadialNumerator rho = 0) (hContact : c * (1 - t * w) = rho)
@@ -375,22 +328,11 @@ theorem moving_joint_profile_smooth {rho r w q : ℝ}
   let p₀ : ℝ × ℝ × ℝ × ℝ := (0,w,r,q)
   let c := movingCap rho
   let lift (p : ℝ × ℝ × ℝ × ℝ) := (p.1,p.2.2)
-  let x := depths ∘ lift
-  have hc : ContDiffAt ℝ 3 c p₀ := by
-    unfold c movingCap
-    fun_prop (disch := norm_num [p₀])
-  have hx : ContDiffAt ℝ 3 x p₀ := by unfold x lift depths; fun_prop
+  have hc : ContDiffAt ℝ 3 c p₀ := moving_cap_smooth_at_zero rho w r q
   have hc₀ : c p₀ = rho := by simp [c,movingCap,p₀]
-  have hx₀ : x p₀ = (1,1) := by simp [x,lift,depths,p₀]
-  have hr₀ : p₀.2.2.1 ≠ 0 := hr
   have hOuter (d : ℝ × ℝ) : ContDiffAt ℝ 3
-      (fun p => outerScaledDiagonal (c p) d (lift p)) p₀ := by
-    let R (p : ℝ × (ℝ × ℝ)) := regularizedHessian (outerResidue p.1) p.2 d
-    have hR : ContDiffAt ℝ 3 R (rho,(1,1)) := (regularizedHessian_smooth_in_cap hrho d).1
-    have hR' : ContDiffAt ℝ 3 R (c p₀,x p₀) := by rwa [hc₀,hx₀]
-    have hRC : ContDiffAt ℝ 3 (fun p => R (c p,x p)) p₀ :=
-      (show ContDiffAt ℝ 3 (R ∘ fun p => (c p,x p)) p₀ from hR'.comp p₀ (hc.prodMk hx))
-    exact hRC.div (by fun_prop) (pow_ne_zero _ hr₀)
+      (fun p => outerScaledDiagonal (c p) d (lift p)) p₀ :=
+    moving_outer_diagonal_smooth hrho hr d
   have hC : c (0,w,r,q) = rho := hc₀
   let sep (p : ℝ × ℝ × ℝ × ℝ) := jointSeparation (c p) (lift p)
   have hAnchor : ContDiffAt ℝ 3 (fun p => anchorSeparation (c p) (lift p)) p₀ := by
@@ -404,22 +346,8 @@ theorem moving_joint_profile_smooth {rho r w q : ℝ}
     change 0 < jointSeparation (c p₀) (0,r,q)
     rw [hc₀]
     simpa [jointSeparation] using anchorSeparation_zero_pos (r := r) (q := q) hrho.2
-  have hAnchorB : ContDiffAt ℝ 3 (fun p =>
-      movingScaledMixed rho (c p) p.1 p.2.1 p.2.2.1 p.2.2.2) p₀ := by
-    unfold movingScaledMixed
-    fun_prop (disch := norm_num [p₀,
-      hC, (sub_pos.mpr hrho.2).ne'])
   let mix (p : ℝ × ℝ × ℝ × ℝ) := movingJointMixed rho (c p) p.2.1 (lift p)
-  have hOB : ContDiffAt ℝ 3 (fun p => outerScaledMixed (c p) (lift p)) p₀ := by
-    have hEq : (fun p => outerScaledMixed (c p) (lift p)) =
-        (fun p => (outerScaledDiagonal (c p) (0,1) (lift p) -
-          outerScaledDiagonal (c p) (1,0) (lift p))/2) := by
-      funext p
-      unfold outerScaledMixed outerScaledDiagonal
-      ring
-    rw [hEq]
-    exact ((hOuter (0,1)).sub (hOuter (1,0))).div_const 2
-  have hMix : ContDiffAt ℝ 3 mix p₀ := hAnchorB.add hOB
+  have hMix : ContDiffAt ℝ 3 mix p₀ := moving_joint_mixed_smooth hrho hr
   let gain (p : ℝ × ℝ × ℝ × ℝ) := scaledGain (movingJointMixed rho (c p) p.2.1)
     (jointSeparation (c p)) (lift p)
   have hGain : ContDiffAt ℝ 3 gain p₀ := by

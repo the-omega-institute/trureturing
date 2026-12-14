@@ -52,14 +52,14 @@ private theorem hessian_relative {X E : Type*} [TopologicalSpace X] [NormedAddCo
   obtain ⟨hL,hR⟩ := abs_le.mp hErr
   constructor <;> nlinarith only [hL,hR]
 
-private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private theorem segment_taylor_remainder {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {x d : E} {lower upper : ℝ}
     (hSmooth : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 f (x+t • d))
-    (hStationary : fderiv ℝ f x = 0)
     (hBounds : ∀ t ∈ Ioo (0 : ℝ) 1,
       lower ≤ fderiv ℝ (fderiv ℝ f) (x+t • d) d d ∧
         fderiv ℝ (fderiv ℝ f) (x+t • d) d d ≤ upper) :
-    lower/2 ≤ f (x+d)-f x ∧ f (x+d)-f x ≤ upper/2 := by
+    lower/2 ≤ f (x+d)-f x - fderiv ℝ f x d ∧
+      f (x+d)-f x - fderiv ℝ f x d ≤ upper/2 := by
   let p (t : ℝ) := x+t • d
   let g : ℝ → ℝ := f ∘ p
   have hpDiff (t : ℝ) : ContDiffAt ℝ 2 p t := by unfold p; fun_prop
@@ -68,12 +68,12 @@ private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have hpLine (t : ℝ) : HasDerivAt p d t := by
     unfold p
     simpa using (((hasDerivAt_id t).smul_const d).const_add x)
-  have hZero : HasDerivAt g 0 0 := by
+  have hZero : HasDerivAt g (fderiv ℝ f x d) 0 := by
     have hd := ((hSmooth 0 ⟨le_rfl,zero_le_one⟩).differentiableAt (by norm_num)).hasFDerivAt
     have h := hd.comp_hasDerivAt_of_eq 0 (hpLine 0) rfl
     have he : p 0 = x := by simp [p]
     change HasDerivAt g (fderiv ℝ f (p 0) d) 0 at h
-    simpa only [he,hStationary,zero_apply] using h
+    simpa only [he] using h
   have hIterated (t : ℝ) (ht : t ∈ Ioo 0 1) :
       iteratedDeriv 2 g t = fderiv ℝ (fderiv ℝ f) (p t) d d := by
     have hC := hSmooth t (Ioo_subset_Icc_self ht)
@@ -94,11 +94,11 @@ private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   obtain ⟨z,hz,hR⟩ :=
     taylor_mean_remainder_lagrange_iteratedDeriv (f := g) (n := 1)
       (show (0 : ℝ) ≠ 1 by norm_num) (hInterval.symm ▸ hg)
-  have hD0 : derivWithin g (Icc 0 1) 0 = 0 :=
+  have hD0 : derivWithin g (Icc 0 1) 0 = fderiv ℝ f x d :=
     hZero.hasDerivWithinAt.derivWithin ((uniqueDiffOn_Icc zero_lt_one) 0 ⟨le_rfl,zero_le_one⟩)
-  have hP : taylorWithinEval g 1 (uIcc 0 1) 0 1 = g 0 := by
+  have hP : taylorWithinEval g 1 (uIcc 0 1) 0 1 = g 0 + fderiv ℝ f x d := by
     rw [hInterval, show (1 : ℕ) = 0 + 1 by rfl, taylorWithinEval_succ]
-    simp [iteratedDerivWithin_one,hD0]
+    simp [iteratedDerivWithin_one,hD0,add_comm]
   rw [hP] at hR
   rw [hOpenInterval] at hz
   rw [hIterated z hz] at hR
@@ -108,6 +108,91 @@ private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have h := hBounds z hz
   norm_num at hR
   constructor <;> linarith only [hR,h.1,h.2]
+
+private theorem segment_taylor {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : E → ℝ} {x d : E} {lower upper : ℝ}
+    (hSmooth : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 f (x+t • d))
+    (hStationary : fderiv ℝ f x = 0)
+    (hBounds : ∀ t ∈ Ioo (0 : ℝ) 1,
+      lower ≤ fderiv ℝ (fderiv ℝ f) (x+t • d) d d ∧
+        fderiv ℝ (fderiv ℝ f) (x+t • d) d d ≤ upper) :
+    lower/2 ≤ f (x+d)-f x ∧ f (x+d)-f x ≤ upper/2 := by
+  simpa only [hStationary, zero_apply, sub_zero] using segment_taylor_remainder hSmooth hBounds
+
+/-- Uniform quadratic remainder for the moving profile after its exact first variation. -/
+theorem moving_profile_taylor_uniform {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
+    {η : ℝ} (hη : 0 < η) :
+    let F (p z : ℝ × ℝ) := movingJointProfile rho (p.1,p.2,z)
+    ∃ R > 0, ∀ p ∈ Metric.ball (0,k) R, ∀ x ∈ Metric.ball (k,k) R,
+      ∀ y ∈ Metric.ball (k,k) R,
+        let d := y - x
+        |F p y - F p x - fderiv ℝ (F p) x d -
+          (5*anchorScaleCoefficient rho 1*d.1^2+radialCoefficient rho rho 1*d.2^2)| ≤
+            η*(d.1^2+d.2^2) := by
+  intro F
+  obtain ⟨hρ,_,_,_,hk,hScale,_,_,_⟩ := moving_stationary_branch hRoot hkDef
+  let o : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
+  let lift (v : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ × ℝ × ℝ × ℝ := (v.1.1,v.1.2,v.2)
+  have hLift : ContDiffAt ℝ 3 lift o := by unfold lift; fun_prop
+  have hSmooth : ContDiffAt ℝ 3 (fun v => F v.1 v.2) o :=
+    (show ContDiffAt ℝ 3 (movingJointProfile rho ∘ lift) o from
+      (moving_joint_profile_smooth (w := k) (q := k) hρ hk.ne').1.comp o hLift)
+  have hHess := (moving_hessian_continuous (w := k) (q := k) hρ hk.ne').eventually
+    (Metric.ball_mem_nhds (movingHessian rho o) (show 0 < 2*η by positivity))
+  obtain ⟨R,hR,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
+    ((hSmooth.eventually (by norm_num)).and hHess)
+  refine ⟨R,hR,?_⟩
+  intro p hp x hx y hy d
+  have hPath (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : x+t • d ∈ Metric.ball (k,k) R := by
+    have h := (convex_ball _ _) hx hy (sub_nonneg.mpr ht.2) ht.1 (sub_add_cancel 1 t)
+    convert h using 1
+    dsimp [d]
+    rw [smul_sub,sub_smul,one_smul]
+    abel
+  have hAt (z : ℝ × ℝ) (hz : z ∈ Metric.ball (k,k) R) := hBox (p,z) (by
+    rw [Metric.mem_ball,Prod.dist_eq]
+    exact max_lt (Metric.mem_ball.mp hp) (Metric.mem_ball.mp hz))
+  have hSm (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : ContDiffAt ℝ 2 (F p) (x+t • d) :=
+    ((hAt _ (hPath t ht)).1.comp _
+      (by fun_prop : ContDiffAt ℝ 3 (fun z => (p,z)) (x+t • d))).of_le (by norm_num)
+  let S := d.1^2+d.2^2
+  have hNorm : ‖d‖^2 ≤ S := by
+    rw [Prod.norm_def]
+    rcases le_total ‖d.1‖ ‖d.2‖ with h | h
+    · rw [max_eq_right h,Real.norm_eq_abs,sq_abs]
+      dsimp [S]
+      nlinarith [sq_nonneg d.1]
+    · rw [max_eq_left h,Real.norm_eq_abs,sq_abs]
+      dsimp [S]
+      nlinarith [sq_nonneg d.2]
+  have hBounds (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
+      movingHessian rho o d d - 2*η*S ≤ fderiv ℝ (fderiv ℝ (F p)) (x+t • d) d d ∧
+      fderiv ℝ (fderiv ℝ (F p)) (x+t • d) d d ≤ movingHessian rho o d d + 2*η*S := by
+    let B := movingHessian rho (p,x+t • d) - movingHessian rho o
+    have hOp : ‖B‖ ≤ 2*η := by
+      exact (dist_eq_norm (movingHessian rho (p,x+t • d)) (movingHessian rho o)) ▸
+        ((hAt _ (hPath t (Ioo_subset_Icc_self ht))).2).le
+    have hb : ‖B d d‖ ≤ 2*η*S := calc
+      ‖B d d‖ ≤ ‖B d‖ * ‖d‖ := ContinuousLinearMap.le_opNorm _ _
+      _ ≤ (‖B‖*‖d‖)*‖d‖ :=
+        mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+      _ = ‖B‖*‖d‖^2 := by ring
+      _ ≤ 2*η*S := mul_le_mul hOp hNorm (sq_nonneg _) (by positivity)
+    change |B d d| ≤ _ at hb
+    have hb' := abs_le.mp hb
+    change -(2*η*S) ≤ movingHessian rho (p,x+t • d) d d - movingHessian rho o d d ∧
+      movingHessian rho (p,x+t • d) d d - movingHessian rho o d d ≤ 2*η*S at hb'
+    change _ ≤ movingHessian rho (p,x+t • d) d d ∧
+      movingHessian rho (p,x+t • d) d d ≤ _
+    constructor <;> linarith only [hb'.1,hb'.2]
+  obtain ⟨hLower,hUpper⟩ := segment_taylor_remainder hSm hBounds
+  have hBase := moving_hessian_base hρ hk hScale d
+  have he : x+d = y := by dsimp [d]; abel
+  rw [he,show o = ((0,k),(k,k)) by rfl,hBase] at hLower hUpper
+  apply abs_le.mpr
+  change -(η*S) ≤ _ ∧ _
+  constructor <;> linarith only [hLower,hUpper]
 
 /-- The quadratic cost of the explicit weighted correction. For geometric projection take nonnegative weights with positive sum. -/
 theorem weighted_projection_cost (a b : ℝ) (s : ℝ × ℝ) :

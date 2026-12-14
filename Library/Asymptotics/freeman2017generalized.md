@@ -5,9 +5,10 @@ year: 2017
 title: Generalized Palindromic Continued Fractions
 doi: 10.1216/RMJ-2018-48-1-219
 url: https://arxiv.org/abs/1604.06755v2
-claim: Conjecture 7.1 asserts an upper bound of one divided by the golden ratio for the upper-limsup density of non-eventually-periodic m-palindromic sequences.
+claim: Conjecture 7.1 asserts an upper bound of one divided by the golden ratio for the upper-limsup density of non-eventually-periodic m-palindromic sequences and asserts equality for the block-coded Fibonacci family with distinct positive labels.
 strata_touched:
   - D5/S1/Depth/ContinuedFractions/FreemanPalindromicDensityRefutation
+  - D5/S1/Depth/ContinuedFractions/FreemanFibonacciDensity
 license: citation-only
 triage: anchor
 ---
@@ -39,7 +40,7 @@ Section 6 (page 8): “Given any irrational $m$-palindromic continued fraction $
 
 $$d_m(\alpha)=\limsup_{k\to+\infty}\frac{|P_k(A)|}{|P_{k+1}(A)|}.$$
 
-The first sentence of Conjecture 7.1 is the target. Digits and lengths are
+The refutation targets the first sentence of Conjecture 7.1. Digits and lengths are
 strictly positive; indices start at zero and a prefix ending at index i has
 length i+1. Nat.nth lists all qualifying positive prefix lengths. Finite
 continued fractions use Mathlib's rational GenContFract.convs' evaluator.
@@ -51,10 +52,17 @@ substitution a ↦ (mr,r), b ↦ (ms,s).
 The fixed construction uses m=2, r=2, s=3. Its nested stages begin with (4,2)
 and concatenate k+2 copies of the preceding stage, k+1 copies of (6,3), and
 k+2 further copies of the preceding stage. Qualifying powers force upper
-limsup one; separator mismatches exclude eventual periodicity. The separate
-Fibonacci equality, a liminf replacement, and a uniform formal family remain
-open. The literature screen recorded in issue #22972 is not exhaustive;
-priority and journal-version agreement remain ASSUMED-UNVERIFIED.
+limsup one, and separator mismatches exclude eventual periodicity. A liminf
+replacement and a uniform formal family for this construction remain open.
+
+The second sentence is the target of the Fibonacci density theorem for every
+positive $m,r,s$ with $r\ne s$. The complete list of qualifying lengths consists
+of $2(F_{j+4}-2)$ for $j\ge0$, preceded by the single additional length $1$
+when $m=1$. Its consecutive ratios converge to $1/\varphi$.
+[Fibonacci equality dossier](../../Problems/freeman-fibonacci-palindromic-density.md)
+
+The literature screen recorded in issue #22972 leaves priority and
+journal-version agreement ASSUMED-UNVERIFIED.
 
 ## Supporting finite computation
 
