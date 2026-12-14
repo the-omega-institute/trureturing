@@ -20,14 +20,7 @@ open scoped InnerProductSpace Topology
 
 namespace D5.S3.Geometry.Riemannian.SphericalHeightHarmonicRates
 
-open SphericalHeightHarmonicBasin SphericalHeightBasin
-
-open private time_pos time_tendsto stepSize_mem stepSize_tendsto unit_orbit
-  radius_orbit_succ inner_step_bound inner_orbit error_sq
-  from D5.S3.Geometry.Riemannian.SphericalHeightHarmonicBasin
-open private height stepDenom stepNumer height_step norm_sq_eq_twice_height
-  from D5.S3.Geometry.Riemannian.SphericalHeightRates
-open private reversalRadius_bounds from D5.S3.Geometry.Riemannian.SphericalHeightBasin
+open SphericalHeightHarmonicBasin SphericalHeightBasin SphericalHeightRates
 
 noncomputable section
 

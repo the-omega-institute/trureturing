@@ -40,7 +40,91 @@ Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.orbit`
 
 Start at x and apply the normalized spherical height step at ηₙ to obtain the iterate at index n + 1.
 
-**Theorem 1.4 (Convergence and persistence at the south pole).**
+**Theorem 1.4 (Positive offset time).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.time_pos`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.time_pos` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For 0 ≤ c < N, every offset time Tₙ is positive.
+
+**Theorem 1.5 (Divergence of the offset time).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.time_tendsto`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.time_tendsto` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every real offset N, Tₙ tends to positive infinity.
+
+**Theorem 1.6 (Step size bounds).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.stepSize_mem`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.stepSize_mem` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For 0 ≤ c < N, each step size belongs to (1,2].
+
+**Theorem 1.7 (Limit of the step schedule).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.stepSize_tendsto`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.stepSize_tendsto` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all real c and N, the step size tends to two.
+
+**Theorem 1.8 (Unit norm along the scheduled orbit).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.unit_orbit`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.unit_orbit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A unit initial point has unit norm at every iterate for any height axis and real schedule parameters.
+
+**Theorem 1.9 (Angular recurrence along the scheduled orbit).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.radius_orbit_succ`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.radius_orbit_succ` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For unit p and x and 0 ≤ c < N, the next radius is the fixed-step radial update at the current ηₙ.
+
+**Theorem 1.10 (Squared chordal error in terms of radius).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.error_sq`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.error_sq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For unit p and x at angular radius r, the squared norm of x + p is 2 − 2 cos r.
+
+**Theorem 1.11 (Convergence and persistence at the south pole).**
 
 Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.south_basin`
 
@@ -52,7 +136,31 @@ Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.south_ba
 
 For unit p and x with x distinct from p and 0 ≤ c < N, the orbit converges in norm to −p. Its angular radius decreases at every positive radius less than π. Joint continuity of the radial update in step size and radius forces the limiting radius to be fixed at step size two. Strict descent at every interior radius therefore gives limit zero. Every arrival at −p persists under the remaining steps.
 
-**Theorem 1.5 (One-step landing latitude).**
+**Theorem 1.12 (Contraction in the reversing interval).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.inner_step_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.inner_step_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For 0 ≤ c < N and positive r below the reversal radius at index n, the next radius is positive and strictly less than (ηₙ − 1)r.
+
+**Theorem 1.13 (Forward invariance of the scheduled reversing intervals).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.inner_orbit`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.inner_orbit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For unit p and x and 0 ≤ c < N, an orbit inside the open reversing interval at index m stays inside each corresponding open interval at every index m + n.
+
+**Theorem 1.14 (One-step landing latitude).**
 
 Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.landing_iff_reversal`
 
@@ -64,7 +172,7 @@ Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.landing_
 
 A unit orbit at positive angular radius reaches −p on the next step precisely when its current radius equals arccos(1/ηₙ). The inner interval maps to positive radii, and the increasing outer branch has a unique zero.
 
-**Definition 1.6 (Backward outer composition).**
+**Definition 1.15 (Backward outer composition).**
 
 Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.landingRadius`
 
@@ -76,7 +184,7 @@ Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.landingR
 
 A landing with zero steps remaining has radius zero. With k + 1 steps remaining, take the outer inverse at the current step size of the landing radius for k steps remaining at the next time.
 
-**Theorem 1.7 (Exact first arrival).**
+**Theorem 1.16 (Exact first arrival).**
 
 Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.first_south_iff`
 
@@ -90,12 +198,21 @@ For unit p and x, first arrival at index k is equivalent to the initial radius b
 
 ## References
 
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.error_sq`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.first_south_iff`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.inner_orbit`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.inner_step_bound`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.landingRadius`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.landing_iff_reversal`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.orbit`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.radius_orbit_succ`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.south_basin`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.stepSize`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.stepSize_mem`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.stepSize_tendsto`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.time`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.time_pos`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.time_tendsto`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightHarmonicBasin.unit_orbit`
 - Dependency: [D5/S3/Geometry/Riemannian/SphericalHeightBasin](SphericalHeightBasin.md)
 - Dependency: [D5/S3/Geometry/Riemannian/SphericalHeightRetraction](SphericalHeightRetraction.md)

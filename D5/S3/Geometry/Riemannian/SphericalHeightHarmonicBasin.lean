@@ -7,7 +7,6 @@
    digest: South-pole convergence and landing for harmonic spherical height steps. -/
 
 import D5.S3.Geometry.Riemannian.SphericalHeightBasin
-import Batteries.Tactic.OpenPrivate
 
 /-! The basin and exceptional latitudes of the nonautonomous normalized step. -/
 
@@ -17,11 +16,6 @@ open scoped InnerProductSpace Topology
 namespace D5.S3.Geometry.Riemannian.SphericalHeightHarmonicBasin
 
 open SphericalHeightRetraction SphericalHeightBasin
-
--- Use the original geometric lemmas without changing their frozen owner.
-open private radius_eq_zero_iff radius_lt_pi_iff radius_step radialStep_inner
-  reversalRadius_bounds turning_at_reversal outerStep_eq_radial
-  from D5.S3.Geometry.Riemannian.SphericalHeightBasin
 
 noncomputable section
 
@@ -38,13 +32,13 @@ def orbit (p x : E) (c N : ℝ) : ℕ → E
   | 0 => x
   | n + 1 => step p (stepSize c N n) (orbit p x c N n)
 
-private theorem time_pos {c N : ℝ} (hc : 0 ≤ c) (hN : c < N) (n : ℕ) :
+public theorem time_pos {c N : ℝ} (hc : 0 ≤ c) (hN : c < N) (n : ℕ) :
     0 < time N n := by
   have hN0 := hc.trans_lt hN
   unfold time
   positivity
 
-private theorem stepSize_mem {c N : ℝ} (hc : 0 ≤ c) (hN : c < N) (n : ℕ) :
+public theorem stepSize_mem {c N : ℝ} (hc : 0 ≤ c) (hN : c < N) (n : ℕ) :
     stepSize c N n ∈ Ioc 1 2 := by
   have ht := time_pos hc hN n
   have hlt : c < time N n := hN.trans_le (le_add_of_nonneg_left (Nat.cast_nonneg n))
@@ -59,27 +53,27 @@ private theorem stepSize_mono {c N : ℝ} (hc : 0 ≤ c) (hN : c < N) :
   exact div_le_div_of_nonneg_left hc (time_pos hc hN n)
     (add_le_add_left (Nat.cast_le.mpr hnm) N)
 
-private theorem time_tendsto (N : ℝ) : Tendsto (time N) atTop atTop :=
+public theorem time_tendsto (N : ℝ) : Tendsto (time N) atTop atTop :=
   tendsto_atTop_add_const_right atTop N tendsto_natCast_atTop_atTop
 
-private theorem stepSize_tendsto (c N : ℝ) : Tendsto (stepSize c N) atTop (𝓝 2) := by
+public theorem stepSize_tendsto (c N : ℝ) : Tendsto (stepSize c N) atTop (𝓝 2) := by
   have h := (tendsto_inv_atTop_zero.comp (time_tendsto N)).const_mul c
   unfold stepSize
   simpa only [div_eq_mul_inv, mul_zero, sub_zero, Function.comp_def] using
     tendsto_const_nhds.sub h
 
-private theorem unit_orbit {p x : E} (hx : ‖x‖ = 1) (c N : ℝ) (n : ℕ) :
+public theorem unit_orbit {p x : E} (hx : ‖x‖ = 1) (c N : ℝ) (n : ℕ) :
     ‖orbit p x c N n‖ = 1 := by
   induction n with
   | zero => exact hx
   | succ n ih => exact (step_geometry (p := p) ih _).2.2.1
 
-private theorem radius_orbit_succ {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+public theorem radius_orbit_succ {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     (hc : 0 ≤ c) (hN : c < N) (n : ℕ) :
     radius p (orbit p x c N (n + 1)) = radialStep (stepSize c N n) (radius p (orbit p x c N n)) :=
   radius_step hp (unit_orbit hx c N n) (zero_le_one.trans (stepSize_mem hc hN n).1.le)
 
-private theorem error_sq {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
+public theorem error_sq {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) :
     ‖x + p‖ ^ 2 = 2 - 2 * cos (radius p x) := by
   have h := abs_le.mp (show |⟪p, x⟫_ℝ| ≤ 1 by simpa [hp, hx] using abs_real_inner_le_norm p x)
   rw [radius, cos_arccos (by linarith [h.2]) (by linarith [h.1]),
@@ -142,7 +136,7 @@ theorem south_basin {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
       rw [Nat.add_succ, orbit, ih]
       exact (step_fixed_iff hp (by simpa only [norm_neg] using hp) _).2 (Or.inr (Or.inr rfl))
 
-private theorem inner_step_bound {c N r : ℝ} (hc : 0 ≤ c) (hN : c < N) (n : ℕ)
+public theorem inner_step_bound {c N r : ℝ} (hc : 0 ≤ c) (hN : c < N) (n : ℕ)
     (hr : r ∈ Ioo 0 (reversalRadius (stepSize c N n))) :
     0 < radialStep (stepSize c N n) r ∧
       radialStep (stepSize c N n) r < (stepSize c N n - 1) * r := by
@@ -168,7 +162,7 @@ private theorem inner_next_mem {c N r : ℝ} (hc : 0 ≤ c) (hN : c < N) (n : �
     exact stepSize_mono hc hN (Nat.le_succ n)
   exact ⟨hi.1, hi.2.trans_le hmono⟩
 
-private theorem inner_orbit {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+public theorem inner_orbit {p x : E} {c N : ℝ} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     (hc : 0 ≤ c) (hN : c < N) {m : ℕ}
     (hr : radius p (orbit p x c N m) ∈ Ioo 0 (reversalRadius (stepSize c N m))) (n : ℕ) :
     radius p (orbit p x c N (m + n)) ∈ Ioo 0 (reversalRadius (stepSize c N (m + n))) := by
