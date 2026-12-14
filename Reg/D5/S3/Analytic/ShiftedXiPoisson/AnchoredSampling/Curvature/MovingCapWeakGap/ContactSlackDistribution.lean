@@ -76,7 +76,7 @@ private theorem normalized_slack_outside_zero (multiplier σ : ℝ) (hm : 0 ≤ 
     · nlinarith only [mul_nonneg (show 0 ≤ v-1 by linarith) (show 0 ≤ v+1 by linarith)]
   exact ENNReal.ofReal_eq_zero.mpr (by linarith only [hSq,hLin])
 
-private theorem rectangle_mass
+theorem rectangle_mass
     (l : ℝ) (angles : Set ℝ) (hAngles : angles = Ioc (-(Real.pi/2)) (3*Real.pi/2)) :
     let rect := Ioo (0 : ℝ) (1/8) ×ˢ Ioo l (l+1/8)
     let ν := (volume : Measure (ℝ × ℝ)).prod ((volume : Measure ℝ).restrict angles)

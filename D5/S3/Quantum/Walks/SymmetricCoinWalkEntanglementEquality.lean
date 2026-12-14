@@ -285,7 +285,7 @@ def responseRow (p n : ℕ) (x : ZMod p) : ℝ × ℝ :=
 def coinZX (c : Fin 2 → ℂ) : ℝ × ℝ :=
   (Complex.normSq (c 0) - Complex.normSq (c 1), 2 * (conj (c 0) * c 1).re)
 
-private lemma response_difference (p n : ℕ) (c : Fin 2 → ℂ) (x : ZMod p) :
+lemma response_difference (p n : ℕ) (c : Fin 2 → ℂ) (x : ZMod p) :
     Complex.normSq (walkState p n c (0, x)) - Complex.normSq (walkState p n c (1, -x)) =
       (responseRow p n x).1 * (coinZX c).1 + (responseRow p n x).2 * (coinZX c).2 := by
   obtain ⟨hr, hs⟩ := walk_reflection p n
