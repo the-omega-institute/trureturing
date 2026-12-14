@@ -95,6 +95,148 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 #print axioms source
 #print axioms audit
 
+
+section CanonicalAction
+
+open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveSkewCanonical.SkewBlock
+open Matrix
+
+private abbrev Speeds := Σ _ : ℝ, ℝ
+
+private abbrev canonicalSignature :=
+  Reg.Support.SingleDependentReadout.signature Speeds (fun _ => Coordinates)
+    (fun _ => Coordinates)
+
+private def canonicalReadout (_ : Unit) (p : Speeds) (x : Coordinates) : Coordinates :=
+  (skewCanonical p.1 p.2).toEuclideanLin x
+
+private def canonicalActual : Realization canonicalSignature :=
+  realize canonicalSignature canonicalReadout (fun e => nomatch e)
+
+private def canonicalRejected : Realization canonicalSignature :=
+  realize canonicalSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem canonical_dependence : ObservationalDependence canonicalSignature canonicalActual := by
+  intro i
+  let basis := EuclideanSpace.basisFun Four ℝ
+  refine ⟨⟨1, 0⟩, basis (Sum.inl 0), 0, ?_⟩
+  change (skewCanonical 1 0).toEuclideanLin (basis (Sum.inl 0)) ≠
+    (skewCanonical 1 0).toEuclideanLin 0
+  rw [canonical_action_left 1 0 0, map_zero]
+  simp
+
+private abbrev leftActionArena : Arena where
+  signature := canonicalSignature
+  Law R := ∀ (a b : ℝ) (j : Fin 2),
+    R.readout () ⟨a, b⟩ (EuclideanSpace.basisFun Four ℝ (Sum.inl j)) =
+      ((![a, b] j)) • EuclideanSpace.basisFun Four ℝ (Sum.inr j)
+
+private theorem left_action_rejected : ¬ leftActionArena.Law canonicalRejected := by
+  intro law
+  let basis := EuclideanSpace.basisFun Four ℝ
+  have h := law 1 0 0
+  change (0 : Coordinates) = ((![(1 : ℝ), 0] 0)) • basis (Sum.inr 0) at h
+  have hentry := congrArg (fun x : Coordinates => x (Sum.inr 0)) h
+  simp [basis, EuclideanSpace.basisFun_apply] at hentry
+
+def leftActionSource : Registration leftActionArena (type_of% @canonical_action_left) where
+  actual := canonicalActual
+  bridge := Iff.rfl
+  variation := ⟨@canonical_action_left, canonicalRejected, left_action_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity leftActionArena.Law
+    canonicalActual canonicalRejected left_action_rejected
+  dependence := canonical_dependence
+
+def leftActionAudit : Contract.Registration.{
+    _, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@canonical_action_left) (Realization canonicalSignature) Unit Unit where
+  unitName := `Reg.D5.S3.QuantumBounds.Designs.FourObservableCompression.leftActionUnit
+  realizationName := `Reg.D5.S3.QuantumBounds.Designs.FourObservableCompression.leftActionSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨leftActionArena⟩
+  objectArena := .source ⟨leftActionArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source leftActionArena ⟨leftActionSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize canonicalSignature canonicalReadout (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.QuantumBounds.Designs.FourObservableCompression
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev rightActionArena : Arena where
+  signature := canonicalSignature
+  Law R := ∀ (a b : ℝ) (j : Fin 2),
+    R.readout () ⟨a, b⟩ (EuclideanSpace.basisFun Four ℝ (Sum.inr j)) =
+      (-(![a, b] j)) • EuclideanSpace.basisFun Four ℝ (Sum.inl j)
+
+private theorem right_action_rejected : ¬ rightActionArena.Law canonicalRejected := by
+  intro law
+  let basis := EuclideanSpace.basisFun Four ℝ
+  have h := law 1 0 0
+  change (0 : Coordinates) = (-(![(1 : ℝ), 0] 0)) • basis (Sum.inl 0) at h
+  have hentry := congrArg (fun x : Coordinates => x (Sum.inl 0)) h
+  simp [basis, EuclideanSpace.basisFun_apply] at hentry
+
+def rightActionSource : Registration rightActionArena (type_of% @canonical_action_right) where
+  actual := canonicalActual
+  bridge := Iff.rfl
+  variation := ⟨@canonical_action_right, canonicalRejected, right_action_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity rightActionArena.Law
+    canonicalActual canonicalRejected right_action_rejected
+  dependence := canonical_dependence
+
+def rightActionAudit : Contract.Registration.{
+    _, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@canonical_action_right) (Realization canonicalSignature) Unit Unit where
+  unitName := `Reg.D5.S3.QuantumBounds.Designs.FourObservableCompression.rightActionUnit
+  realizationName := `Reg.D5.S3.QuantumBounds.Designs.FourObservableCompression.rightActionSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨rightActionArena⟩
+  objectArena := .source ⟨rightActionArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source rightActionArena ⟨rightActionSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize canonicalSignature canonicalReadout (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.QuantumBounds.Designs.FourObservableCompression
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CanonicalAction
+
 end
 
 end Reg.D5.S3.QuantumBounds.Designs.FourObservableCompression
