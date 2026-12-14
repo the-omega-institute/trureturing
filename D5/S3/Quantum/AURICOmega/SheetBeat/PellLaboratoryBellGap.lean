@@ -441,6 +441,207 @@ theorem score_gap {c : ℝ} (hc : 0 ≤ c) (hc₁ : c < 1) :
   | cons g gs =>
       exact (min_le_right _ _).trans (nonempty_score_gap hc hc₁ _ (List.cons_ne_nil g gs)).2
 
+-- First-nonzero-positive representatives of integer rays of squared norm ten.
+private def retentionRay : Fin 72 → Fin 4 → ℚ := ![
+    ![0, 0, 1, -3], ![0, 0, 1, 3], ![0, 0, 3, -1], ![0, 0, 3, 1],
+    ![0, 1, -3, 0], ![0, 1, 0, -3], ![0, 1, 0, 3], ![0, 1, 3, 0],
+    ![0, 3, -1, 0], ![0, 3, 0, -1], ![0, 3, 0, 1], ![0, 3, 1, 0],
+    ![1, -3, 0, 0], ![1, -2, -2, -1], ![1, -2, -2, 1], ![1, -2, -1, -2],
+    ![1, -2, -1, 2], ![1, -2, 1, -2], ![1, -2, 1, 2], ![1, -2, 2, -1],
+    ![1, -2, 2, 1], ![1, -1, -2, -2], ![1, -1, -2, 2], ![1, -1, 2, -2],
+    ![1, -1, 2, 2], ![1, 0, -3, 0], ![1, 0, 0, -3], ![1, 0, 0, 3],
+    ![1, 0, 3, 0], ![1, 1, -2, -2], ![1, 1, -2, 2], ![1, 1, 2, -2],
+    ![1, 1, 2, 2], ![1, 2, -2, -1], ![1, 2, -2, 1], ![1, 2, -1, -2],
+    ![1, 2, -1, 2], ![1, 2, 1, -2], ![1, 2, 1, 2], ![1, 2, 2, -1],
+    ![1, 2, 2, 1], ![1, 3, 0, 0], ![2, -2, -1, -1], ![2, -2, -1, 1],
+    ![2, -2, 1, -1], ![2, -2, 1, 1], ![2, -1, -2, -1], ![2, -1, -2, 1],
+    ![2, -1, -1, -2], ![2, -1, -1, 2], ![2, -1, 1, -2], ![2, -1, 1, 2],
+    ![2, -1, 2, -1], ![2, -1, 2, 1], ![2, 1, -2, -1], ![2, 1, -2, 1],
+    ![2, 1, -1, -2], ![2, 1, -1, 2], ![2, 1, 1, -2], ![2, 1, 1, 2],
+    ![2, 1, 2, -1], ![2, 1, 2, 1], ![2, 2, -1, -1], ![2, 2, -1, 1],
+    ![2, 2, 1, -1], ![2, 2, 1, 1], ![3, -1, 0, 0], ![3, 0, -1, 0],
+    ![3, 0, 0, -1], ![3, 0, 0, 1], ![3, 0, 1, 0], ![3, 1, 0, 0]]
+
+-- Destination ray and sign for each generator acting on its representative.
+private def retentionTransition : Fin 2 → Fin 72 → Fin 72 × Bool := ![
+    ![
+    (43, true), (22, false), (44, true), (23, true), (19, false),
+    (47, true), (16, false), (50, true), (33, true), (54, true),
+    (35, true), (56, true), (62, false), (58, false), (68, false),
+    (37, false), (67, false), (9, false), (55, false), (8, false),
+    (34, false), (31, false), (66, false), (12, true), (30, false),
+    (52, false), (14, true), (49, false), (17, true), (2, false),
+    (45, false), (42, true), (0, true), (4, true), (20, false),
+    (25, true), (18, false), (46, true), (5, true), (48, true),
+    (26, true), (29, true), (64, false), (71, false), (41, false),
+    (63, false), (60, false), (70, false), (39, false), (69, false),
+    (11, false), (57, false), (10, false), (36, false), (28, false),
+    (53, false), (7, false), (51, false), (13, true), (27, false),
+    (15, true), (6, false), (3, false), (24, false), (21, true),
+    (1, false), (65, false), (61, false), (40, false), (59, false),
+    (38, false), (32, false)],
+    ![
+    (27, false), (26, false), (69, false), (68, false), (67, true),
+    (1, false), (0, false), (70, false), (25, true), (3, false),
+    (2, false), (28, false), (4, false), (52, true), (53, true),
+    (23, true), (24, true), (30, false), (29, false), (55, false),
+    (54, false), (50, true), (51, true), (57, false), (56, false),
+    (66, true), (6, false), (5, false), (71, false), (48, true),
+    (49, true), (59, false), (58, false), (46, true), (47, true),
+    (21, true), (22, true), (32, false), (31, false), (61, false),
+    (60, false), (7, false), (19, true), (20, true), (34, false),
+    (33, false), (44, true), (45, true), (17, true), (18, true),
+    (36, false), (35, false), (63, false), (62, false), (42, true),
+    (43, true), (15, true), (16, true), (38, false), (37, false),
+    (65, false), (64, false), (13, true), (14, true), (40, false),
+    (39, false), (8, false), (12, true), (10, false), (9, false),
+    (41, false), (11, false)]]
+
+-- Gate expressions use the matrix product order, which reverses chronological execution.
+private def retentionFactor : Fin 64 → List (Fin 2) × Bool := ![
+    ([0, 1, 0, 1, 0], false), ([1, 1, 0, 1, 1, 1, 1, 0, 0], true),
+    ([1, 1, 1, 0, 1, 1, 0, 1, 0], true), ([1, 0, 1, 1, 1, 1, 0, 0, 0], false),
+    ([0], false), ([1, 0, 0, 1, 1, 1, 1], true),
+    ([1, 1, 0, 0, 1, 1, 1], false), ([1, 0, 1, 0, 1, 0, 0], true),
+    ([0, 0, 0, 1, 1, 1, 0], true), ([1], false),
+    ([1, 0, 1, 0, 1, 0, 1], true), ([1, 1, 0, 1, 0], false),
+    ([0, 1, 1, 1, 0, 1, 0, 0, 0], true), ([1, 0, 0, 1, 0, 1, 0, 0, 0], false),
+    ([0, 1, 0, 1, 1], true), ([0, 1, 0, 1, 0, 1, 1, 0, 0], false),
+    ([0, 1, 0, 0, 0, 1, 1], true), ([0, 1, 0, 1, 1, 1, 0, 0, 0], true),
+    ([0, 1, 0, 1, 1, 0, 0, 1, 0], true), ([0, 0, 0, 1, 0, 1, 1], false),
+    ([1, 1, 0, 1, 0, 0, 0, 1, 0], true), ([0, 1, 1, 1, 0], true),
+    ([0, 0, 1, 1, 0, 1, 0], false), ([0, 0, 1], false),
+    ([1, 1, 1, 1, 1], false), ([1, 0, 0, 0, 1, 0, 1, 0, 0], false),
+    ([1, 0, 0, 1, 1, 1, 1, 1, 0], true), ([1, 0, 1, 1, 0, 1, 1], false),
+    ([0, 1, 0, 1, 0, 1, 0], true), ([1, 1, 1, 0, 1, 1, 0], false),
+    ([0, 1, 1, 1, 1, 0, 1], false), ([1, 0, 1, 0, 0, 0, 1], false),
+    ([1, 1, 0, 1, 0, 0, 0], false), ([0, 1, 0, 1, 0, 1, 1], false),
+    ([0, 1, 1, 1, 0, 1, 0], false), ([1, 1, 1, 0, 1, 1, 1], true),
+    ([1, 0, 1, 0, 1, 0, 1, 0, 0], true), ([0, 1, 0, 1, 1, 0, 0], true),
+    ([1, 0, 0, 1, 0, 1, 0], true), ([1, 0, 0], true),
+    ([1, 1, 0, 1, 1, 0, 1], false), ([1, 0, 1, 0, 0, 0, 1, 0, 0], false),
+    ([1, 1, 1, 1, 0, 1, 1], false), ([1, 1, 1, 1, 1, 0, 0], true),
+    ([1, 0, 1, 1, 1, 1, 0, 1, 0], false), ([0, 0, 1, 1, 1, 1, 1], true),
+    ([1, 1, 1, 0, 1, 1, 0, 0, 0], true), ([1, 0, 0, 0, 1, 0, 1], true),
+    ([1, 0, 1, 1, 1, 1, 0], false), ([1, 0, 1, 0, 1], true),
+    ([0, 0, 0], true), ([0, 1, 0, 1, 0, 0, 0], true),
+    ([1, 1, 0, 1, 1, 0, 1, 1, 0], true), ([0, 0, 0, 1, 0, 1, 0], false),
+    ([0, 1, 0, 0, 0, 1, 0], true), ([1, 1, 0, 1, 1, 1, 1], false),
+    ([0, 0, 0, 1, 0, 1, 1, 0, 0], false), ([0, 0, 1, 0, 0], false),
+    ([0, 1, 0, 0, 0, 1, 0, 1, 1], true), ([0, 1, 1, 0, 0, 1, 0], true),
+    ([0, 0, 0, 1, 1, 1, 0, 1, 0], false), ([1, 1, 1, 1, 1, 0, 1], false),
+    ([0, 1, 1, 1, 0, 0, 0], false), ([0, 1, 0, 1, 1, 1, 0], false)]
+
+
+open private gateTable gate_eq_table from
+  D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
+
+private def retentionGenerator (k : Fin 2) : Fin 64 := ![4, 9] k
+
+private def retentionSigned {α : Type*} [Neg α] (b : Bool) (x : α) : α :=
+  if b then -x else x
+
+private def retentionProjector (s : Fin 72) : RationalLabTransfer.Mat :=
+  (1 / 10 : ℚ) • vecMulVec (retentionRay s) (retentionRay s)
+
+set_option maxRecDepth 8192 in
+private theorem retentionTransition_table : ∀ (k : Fin 2) (s : Fin 72),
+    gateTable (retentionGenerator k) *ᵥ retentionRay s =
+      retentionSigned (retentionTransition k s).2 (retentionRay (retentionTransition k s).1) := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem retentionFactor_table : ∀ g : Fin 64,
+    gateTable g = retentionSigned (retentionFactor g).2
+      (((retentionFactor g).1.map (fun k => gateTable (retentionGenerator k))).prod) := by
+  decide +kernel
+
+private theorem retentionGenerator_closed (k : Fin 2) (s : Fin 72) :
+    ∃ t : Fin 72, Klein64NineMatrixSquare.gate (retentionGenerator k) * retentionProjector s *
+      (Klein64NineMatrixSquare.gate (retentionGenerator k))ᵀ = retentionProjector t := by
+  refine ⟨(retentionTransition k s).1, ?_⟩
+  unfold retentionProjector
+  rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
+    Matrix.vecMul_transpose, gate_eq_table, retentionTransition_table]
+  cases (retentionTransition k s).2 <;> simp [retentionSigned, Matrix.vecMulVec]
+
+private theorem retentionGeneratorWord_closed (word : List (Fin 2)) (s : Fin 72) :
+    let U := (word.map (fun k => Klein64NineMatrixSquare.gate (retentionGenerator k))).prod
+    ∃ t : Fin 72, U * retentionProjector s * Uᵀ = retentionProjector t := by
+  induction word with
+  | nil => exact ⟨s, by simp⟩
+  | cons k word ih =>
+      obtain ⟨t, ht⟩ := ih
+      obtain ⟨u, hu⟩ := retentionGenerator_closed k t
+      refine ⟨u, ?_⟩
+      simp only [List.map_cons, List.prod_cons]
+      rw [Matrix.transpose_mul]
+      simpa only [Matrix.mul_assoc] using
+        (congrArg (fun X => Klein64NineMatrixSquare.gate (retentionGenerator k) * X *
+          (Klein64NineMatrixSquare.gate (retentionGenerator k))ᵀ) ht).trans hu
+
+private theorem retentionGate_closed (g : Fin 64) (s : Fin 72) :
+    ∃ t : Fin 72, Klein64NineMatrixSquare.gate g * retentionProjector s *
+      (Klein64NineMatrixSquare.gate g)ᵀ = retentionProjector t := by
+  obtain ⟨t, ht⟩ := retentionGeneratorWord_closed (retentionFactor g).1 s
+  refine ⟨t, ?_⟩
+  have hg := retentionFactor_table g
+  simp only [← gate_eq_table] at hg
+  rw [hg]
+  cases (retentionFactor g).2 <;> simpa [retentionSigned] using ht
+
+private theorem retentionRay_norm : ∀ s : Fin 72,
+    retentionRay s ⬝ᵥ retentionRay s = 10 := by
+  decide +kernel
+
+private theorem retentionProjector_square (s : Fin 72) :
+    retentionProjector s * retentionProjector s = retentionProjector s := by
+  unfold retentionProjector
+  norm_num [Matrix.smul_mul, Matrix.mul_smul, Matrix.vecMulVec_mul_vecMulVec,
+    retentionRay_norm, smul_smul]
+
+private theorem retentionProjector_trace (s : Fin 72) : (retentionProjector s).trace = 1 := by
+  norm_num [retentionProjector, Matrix.trace_smul, Matrix.trace_vecMulVec, retentionRay_norm]
+
+private theorem retentionFrameDephase (Y : RationalLabTransfer.Mat) :
+    Klein64NineMatrixSquare.frameDephase 1 0 Y = Y := by
+  have hf : Klein64NineMatrixSquare.frame 0 = (1 : RationalLabTransfer.Mat) := by
+    decide +kernel
+  simp only [Klein64NineMatrixSquare.frameDephase, hf, Matrix.transpose_one, mul_one, one_mul]
+  ext i j
+  simp [Klein64NineMatrixSquare.dephase]
+
+private theorem retentionFold_mem (gs : List (Fin 64)) :
+    ∃ s : Fin 72, RationalLabTransfer.laboratoryFold 1 gs PellBellReadoutCap.laboratorySeed =
+      retentionProjector s := by
+  induction gs using List.reverseRecOn with
+  | nil =>
+      refine ⟨58, ?_⟩
+      decide +kernel
+  | append_singleton gs g ih =>
+      obtain ⟨s, hs⟩ := ih
+      obtain ⟨t, ht⟩ := retentionGate_closed g s
+      refine ⟨t, ?_⟩
+      simp only [RationalLabTransfer.laboratoryFold, List.foldl_append, List.foldl_cons,
+        List.foldl_nil] at hs ⊢
+      rw [retentionFrameDephase, hs, ht, PellRelativeMinusCap.normalizedSquare,
+        retentionProjector_square, retentionProjector_trace, inv_one, one_smul]
+
+set_option maxRecDepth 8192 in
+private theorem retentionProjector_bound : ∀ s : Fin 72,
+    |(retentionProjector s * RationalLabTransfer.laboratoryBell).trace| ≤ (14 / 5 : ℚ) := by
+  decide +kernel
+
+/-- At full retention the fixed Pell seed has absolute Bell score at most (14/5)
+along every finite native history. The empty history attains the bound. -/
+theorem full_retention_score_bound (gs : List (Fin 64)) : |score 1 gs| ≤ 14 / 5 := by
+  obtain ⟨s, hs⟩ := retentionFold_mem gs
+  have hscore := score_cast_laboratory 1 gs
+  rw [Rat.cast_one, hs] at hscore
+  rw [hscore]
+  have h := (Rat.cast_le (K := ℝ)).mpr (retentionProjector_bound s)
+  simpa only [Rat.cast_abs, Rat.cast_div, Rat.cast_ofNat] using h
+
 private theorem endpoint_irrational : Irrational bellEndpoint := by
   simpa [bellEndpoint] using irrational_sqrt_two.ratCast_mul (q := 2) (by norm_num)
 
