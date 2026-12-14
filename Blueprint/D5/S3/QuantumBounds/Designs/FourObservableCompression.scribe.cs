@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.QuantumBounds.Designs;
 
@@ -15,7 +16,7 @@ internal sealed class FourObservableCompressionDocument : IScribeDocumentDefinit
             DescribeId.Create("sharp-four-dimensional-skew-compression-range"),
             DeclarationHandle.Create(Owner + "sharp_compression_range"),
             H("The exact attained range"),
-            StatementSource.FromLean(),
+            StatementSource.FromAuthor(RangeFormula()),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text("The leading orthogonal planes have nonnegative speeds a and b "
@@ -36,7 +37,7 @@ internal sealed class FourObservableCompressionDocument : IScribeDocumentDefinit
                 DescribeId.Create("four-dimensional-skew-compression-positive-maximum"),
                 DeclarationHandle.Create(Owner + "compression_maximum_iff"),
                 H("Equality at a positive maximum"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(EqualityFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At a positive maximum the compressed speeds equal the "
                     + "two leading speeds. On each of the four block vectors the projected "
@@ -44,4 +45,25 @@ internal sealed class FourObservableCompressionDocument : IScribeDocumentDefinit
                     + "in the four-plane. Conversely, an orthogonal frame carrying the two "
                     + "ambient blocks gives the maximal determinant."))),
                 DescribeRole.Theorem))));
+
+    private static Formula Endpoint() => Seq(F.Id("a"), Caret, Grp(D(2)),
+        F.Id("b"), Caret, Grp(D(2)));
+
+    private static Formula RangeFormula() => Disp(new Formula.Aligned([
+        Seq(Call("range", F.Id("Q"), Call("det", Call("compression", F.Id("T"), F.Id("Q"))))),
+        Seq(Eq, Sp, Call("empty"), Sp, Call("if", Seq(Call("dim", F.Id("E")), Lt, D(4)))),
+        Seq(Eq, Sp, Call("singleton", Endpoint()), Sp,
+            Call("if", Seq(Call("dim", F.Id("E")), Eq, D(4)))),
+        Seq(Eq, Sp, Call("Icc", D(0), Endpoint()), Sp,
+            Call("if", Seq(Call("dim", F.Id("E")), Gt, D(4)))),
+    ]));
+
+    private static Formula EqualityFormula() => Disp(new Formula.Aligned([
+        Seq(Call("det", Call("compression", F.Id("T"), F.Id("Q"))), Eq, Endpoint()),
+        Seq(Leftrightarrow, Sp, Exists, Sp, F.Id("U"), Comma, Sp,
+            Call("transpose", F.Id("U")), F.Id("U"), Eq, D(1), Sp, Land),
+        Seq(Forall, Sp, F.Id("x"), Comma, Sp,
+            Call("T", Call("Q", Call("U", F.Id("x")))), Eq,
+            Call("Q", Call("U", Call("skewCanonical", F.Id("a"), F.Id("b"), F.Id("x"))))),
+    ]));
 }
