@@ -98,40 +98,4 @@ theorem sharp_primitive_height (n : ℕ) :
     have hs := low_height_strictly_below_full hprim (by omega) n
     exact (not_lt_of_ge (hD ▸ hs.1 D)) hs.2.2
 
-/-- The height-five preparation yields 32 different projective readings on the
-64 elementary addresses, with exactly two addresses in each output fiber. -/
-theorem height_five_output_count :
-    (Set.range fun p : Fin 8 × Fin 8 => realReadoutInclusion
-      (signQuotient (normFiveNativeOutput p))).ncard = 32 := by
-  classical
-  let address : Finset (Fin 8 × Fin 8) := Finset.univ
-  let output := fun p : Fin 8 × Fin 8 =>
-    realReadoutInclusion (signQuotient (normFiveNativeOutput p))
-  have hset : Set.range output = ↑(address.image output) := by
-    simp [address, Finset.coe_image]
-  rw [show (fun p : Fin 8 × Fin 8 => realReadoutInclusion
-    (signQuotient (normFiveNativeOutput p))) = output from rfl, hset, Set.ncard_coe_finset]
-  have hcard (z) (hz : z ∈ address.image output) :
-      (address.filter fun p => output p = z).card = 2 := by
-    obtain ⟨q, _, rfl⟩ := Finset.mem_image.mp hz
-    have hval (p : Fin 8 × Fin 8) :
-        output p = output q ↔ sameProjectiveClass (normFiveNativeOutput q) (normFiveNativeOutput p) := by
-      rw [eq_comm]
-      change (realReadoutInclusion _ = realReadoutInclusion _) ↔ _
-      rw [realReadoutInclusion.injective.eq_iff]
-      change Quotient.mk (signSetoid ℚ) (normFiveNativeOutput q) =
-        Quotient.mk (signSetoid ℚ) (normFiveNativeOutput p) ↔ _
-      rw [Quotient.eq]
-      simp only [sameProjectiveClass, decide_eq_true_eq]
-      rfl
-    simpa only [address,hval] using normFive_native_output_fiber_two q
-  have h : 64 = (address.image output).card * 2 := by
-    calc
-      64 = address.card := by simp [address]
-      _ = ∑ b ∈ address.image output, (address.filter fun p => output p = b).card :=
-        Finset.card_eq_sum_card_image output address
-      _ = ∑ _b ∈ address.image output, 2 := Finset.sum_congr rfl hcard
-      _ = (address.image output).card * 2 := by simp
-  omega
-
 end D5.S3.Quantum.AURICOmega.ProjectiveDepth.SharpPrimitiveHeight

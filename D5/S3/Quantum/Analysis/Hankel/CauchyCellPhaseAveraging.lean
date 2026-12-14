@@ -215,7 +215,8 @@ theorem modulation_joint_sub_norm_le (s t : ℝ) (A B : TraceClass (Cell 1)) :
     rw [min_eq_right h]
     linarith [hwidth B]
 
-private theorem modulation_continuous : Continuous fun p : ℝ × TraceClass (Cell 1) =>
+/-- Joint continuity of modulation in the frequency and trace-class value. -/
+theorem modulation_continuous : Continuous fun p : ℝ × TraceClass (Cell 1) =>
     modulation p.1 p.2 :=
   (modulation_lipschitz.continuous.comp continuous_fst).clm_apply continuous_snd
 
@@ -223,8 +224,9 @@ local notation "ν" => (@AddCircle.haarAddCircle phasePeriod positivePhasePeriod
 
 private def phaseSubtract (z : ℝ × PhaseCircle) : PhaseCircle := z.2 - (z.1 : PhaseCircle)
 
-private theorem phaseShear_measurePreserving (μ : Measure ℝ) [IsFiniteMeasure μ] :
-    MeasurePreserving (fun z : ℝ × PhaseCircle => (z.1, phaseSubtract z))
+/-- Subtracting the frequency from the phase preserves the product measure. -/
+theorem phaseShear_measurePreserving (μ : Measure ℝ) [IsFiniteMeasure μ] :
+    MeasurePreserving (fun z : ℝ × PhaseCircle => (z.1, z.2 - (z.1 : PhaseCircle)))
       (μ.prod ν) (μ.prod ν) := by
   have hm : Measurable (Function.uncurry fun (t : ℝ) (θ : PhaseCircle) =>
       θ - (t : PhaseCircle)) := by fun_prop
