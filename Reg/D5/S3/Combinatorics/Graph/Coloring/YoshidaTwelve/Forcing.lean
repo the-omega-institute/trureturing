@@ -15,8 +15,8 @@ open YoshidaTwelve
 private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Nat (fun _ => Nat) (fun _ => Bool)
 
-private def actual : Realization signature :=
-  realize signature (fun _ stop i => decide (i < stop)) (fun e => nomatch e)
+private noncomputable def actual : Realization signature :=
+  realize signature (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => true) (fun e => nomatch e)
@@ -36,12 +36,13 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 noncomputable def sourceRegistration : Registration arena (type_of% (@split_cover)) where
   actual := actual
-  bridge := ⟨fun h _ _ _ _ left right i hl hh => h left right i hl (of_decide_eq_true hh),
-    fun h _ _ _ _ left right i hl hh => h left right i hl (decide_eq_true hh)⟩
-  variation := ⟨fun left right i hl hh => split_cover left right i hl (of_decide_eq_true hh),
-    rejected, rejected_law⟩
+  bridge := by simp [arena, actual, realize]
+  variation := ⟨by simpa [arena, actual, realize] using @split_cover, rejected, rejected_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
-  dependence := fun _ => ⟨1, 0, 1, by decide⟩
+  dependence := by
+    intro _
+    refine ⟨1, 0, 1, ?_⟩
+    simp [actual, realize]
 
 noncomputable def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -57,7 +58,7 @@ noncomputable def registration :
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ stop i => decide (i < stop)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

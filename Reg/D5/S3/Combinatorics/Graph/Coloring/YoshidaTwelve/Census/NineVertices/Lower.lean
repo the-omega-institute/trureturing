@@ -16,8 +16,8 @@ open YoshidaSeven.ChainWitness YoshidaTargetRamsey YoshidaTwelve.Census.NineVert
 private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Unit (fun _ => Nat) (fun _ => Bool)
 
-private def actual : Realization signature :=
-  realize signature (fun _ _ m => decide (m ≤ 11)) (fun e => nomatch e)
+private noncomputable def actual : Realization signature :=
+  realize signature (fun _ _ m => @decide (m ≤ 11) (Classical.propDecidable _)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => true) (fun e => nomatch e)
@@ -42,15 +42,14 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 noncomputable def sourceRegistration : Registration arena (type_of% (@lower_of_clique_and_matching)) where
   actual := actual
-  bridge := ⟨fun h _ hne incident matching disjoint _ hm =>
-      h hne incident matching disjoint (of_decide_eq_true hm),
-    fun h _ hne incident matching disjoint _ hm =>
-      h hne incident matching disjoint (decide_eq_true hm)⟩
-  variation := ⟨fun hne incident matching disjoint hm =>
-      lower_of_clique_and_matching hne incident matching disjoint (of_decide_eq_true hm),
+  bridge := by simp [arena, actual, realize]
+  variation := ⟨by simpa [arena, actual, realize] using @lower_of_clique_and_matching,
     rejected, rejected_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
-  dependence := fun _ => ⟨(), 11, 12, by decide⟩
+  dependence := by
+    intro _
+    refine ⟨(), 11, 12, ?_⟩
+    simp [actual, realize]
 
 noncomputable def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -66,7 +65,7 @@ noncomputable def registration :
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ m => decide (m ≤ 11)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ m => @decide (m ≤ 11) (Classical.propDecidable _)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
