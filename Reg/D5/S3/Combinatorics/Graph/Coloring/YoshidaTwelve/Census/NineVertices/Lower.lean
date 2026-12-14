@@ -82,7 +82,7 @@ noncomputable def registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
