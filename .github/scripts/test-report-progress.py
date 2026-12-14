@@ -4,13 +4,16 @@ from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 import gzip
 import hashlib
+from http.client import BadStatusLine, RemoteDisconnected
 import io
 import json
 from pathlib import Path
+from ssl import SSLCertVerificationError
 import sys
 import tempfile
 import unittest
 from unittest.mock import ANY, MagicMock, Mock, patch
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
 import report_progress as progress
@@ -67,44 +70,95 @@ class ProgressTest(unittest.TestCase):
         self.remote = self.make_remote(kind="report")
 
     def test_inherited_compiler_receipt_retries_only_the_release_tag_get(self):
-        remote = checkpoints.ReportCompilerInputs(self.root)
-        tag = remote.version("a"*40)
+        tag = self.compiler["version"]
         path = "releases/tags/" + tag
+        url = f"https://api.github.com/repos/{progress.host.REPO}/{path}"
         row = {"version": tag, "asset": "compiled.tar.gz", "bytes": 35, "sha256": "b"*64}
         release = dict(id=91, tag_name=tag, draft=False, assets=[
             dict(name=row["asset"], size=35, digest="sha256:" + row["sha256"], state="uploaded")])
-        failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr='HTTP 502: {"message":"Server Error"}')
-        with (patch.object(remote.http, "api", side_effect=[failure, release]) as api,
-              patch.object(checkpoints.time, "sleep") as sleep):
-            self.assertEqual(remote.confirmed({"group": row}), {"group": row})
-            self.assertEqual(remote.confirmed({"group": row}), {"group": row})
-        self.assertEqual([call.args for call in api.call_args_list], [(path,), (path,)])
-        self.assertTrue(all(call.kwargs["method"] == "GET" for call in api.call_args_list))
-        sleep.assert_called_once_with(1)
+        for failure in (HTTPError(url, 502, "Bad Gateway", {}, io.BytesIO(b'{"message":"Server Error"}')),
+                        RemoteDisconnected("Remote end closed connection without response")):
+            with self.subTest(failure=failure):
+                remote = checkpoints.ReportCompilerInputs(self.root)
+                remote.http.token = "test-token"
+                response = io.BytesIO(json.dumps(release).encode())
+                with (patch.object(remote.http.opener, "open", side_effect=[failure, response]) as open_request,
+                      patch.object(checkpoints.time, "sleep") as sleep):
+                    self.assertEqual(remote.confirmed({"group": row}), {"group": row})
+                    self.assertEqual(remote.confirmed({"group": row}), {"group": row})
+                self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in open_request.call_args_list],
+                                 [("GET", url), ("GET", url)])
+                sleep.assert_called_once_with(1)
+
+    def test_inherited_compiler_receipt_shares_one_release_tag_retry_budget(self):
+        tag = self.compiler["version"]
+        url = f"https://api.github.com/repos/{progress.host.REPO}/releases/tags/{tag}"
+        row = {"version": tag, "asset": "compiled.tar.gz", "bytes": 35, "sha256": "b"*64}
+        remote = checkpoints.ReportCompilerInputs(self.root)
+        remote.http.token = "test-token"
+        # Supply enough failures to exercise a second retry loop if one is present.
+        failures = []
+        for _ in range(4):
+            failures.extend(RemoteDisconnected() for _ in range(3))
+            failures.append(HTTPError(url, 503, "Service Unavailable", {}, io.BytesIO(b"unavailable")))
+        with (patch.object(remote.http.opener, "open", side_effect=failures) as open_request,
+              patch.object(checkpoints.time, "sleep") as sleep,
+              self.assertRaisesRegex(progress.host.GitHubCommandError, "HTTP 503: unavailable")):
+            remote.confirmed({"group": row})
+        self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in open_request.call_args_list],
+                         [("GET", url)] * 4)
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2, 4])
 
     def test_release_tag_metadata_retries_are_bounded_and_preserve_errors(self):
         tag = "releases/tags/lean-modules-" + "a"*40
-        for path, method, status, count in ((tag, "GET", 503, 4), (tag, "GET", 404, 1),
-                                            (tag, "GET", 403, 1), (tag, "GET", 429, 1),
-                                            (tag, "POST", 502, 1), ("releases", "POST", 502, 1),
-                                            ("actions/caches", "GET", 502, 1)):
-            with self.subTest(path=path, method=method, status=status):
+        disconnect = RemoteDisconnected("Remote end closed connection without response")
+        for path, method, status, cause, count in (
+            (tag, "GET", 503, None, 4),
+            (tag, "GET", 404, None, 1),
+            (tag, "GET", 403, None, 1),
+            (tag, "GET", 429, None, 1),
+            (tag, "GET", 401, disconnect, 1),
+            (tag, "GET", 403, disconnect, 1),
+            (tag, "GET", 404, disconnect, 1),
+            (tag, "GET", 429, disconnect, 1),
+            (tag, "POST", 502, None, 1),
+            ("releases", "POST", 502, None, 1),
+            ("actions/caches", "GET", 502, None, 1),
+            (tag, "GET", None, disconnect, 4),
+            (tag, "POST", None, disconnect, 1),
+            ("releases/assets/91", "GET", None, disconnect, 1),
+            (tag, "GET", None, URLError(SSLCertVerificationError("certificate verify failed")), 1),
+            (tag, "GET", None, BadStatusLine("invalid status"), 1),
+            (tag, "GET", None, None, 1),
+        ):
+            with self.subTest(path=path, method=method, status=status, cause=cause):
                 remote = checkpoints.ReportCompilerInputs(self.root)
-                failure = progress.host.GitHubCommandError(1, ["GitHub", method], stderr=f"HTTP {status}: unavailable")
-                with (patch.object(remote.http, "api", side_effect=failure) as api,
+                stderr = f"HTTP {status}: unavailable" if status else "GitHub connection interrupted"
+                failures = [progress.host.GitHubCommandError(1, ["GitHub", method], stderr=stderr) for _ in range(count)]
+                for failure in failures:
+                    failure.__cause__ = cause
+                with (patch.object(remote.http, "api", side_effect=failures) as api,
                       patch.object(checkpoints.time, "sleep") as sleep,
                       self.assertRaises(progress.host.GitHubCommandError) as raised):
                     remote.api(path, method)
-                self.assertIs(raised.exception, failure)
+                self.assertIs(raised.exception, failures[-1])
                 self.assertEqual(api.call_count, count)
                 self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2, 4][:count-1])
-        remote = checkpoints.ReportRemote(self.root, deadline=checkpoints.time.monotonic()+0.3)
-        failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr="HTTP 504: unavailable")
-        with (patch.object(remote.http, "api", side_effect=failure) as api, patch.object(checkpoints.time, "sleep") as sleep,
-              self.assertRaises(progress.host.GitHubCommandError)):
-            remote.api(tag)
-        api.assert_called_once()
-        sleep.assert_not_called()
+
+    def test_release_tag_metadata_retries_respect_the_deadline(self):
+        for stderr, cause in (("HTTP 504: unavailable", None), ("GitHub connection interrupted", RemoteDisconnected())):
+            with self.subTest(stderr=stderr):
+                remote = checkpoints.ReportRemote(self.root, deadline=101)
+                failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr=stderr)
+                failure.__cause__ = cause
+                with (patch.object(remote.http, "api", side_effect=failure) as api,
+                      patch.object(checkpoints.time, "monotonic", return_value=100),
+                      patch.object(checkpoints.time, "sleep") as sleep,
+                      self.assertRaises(progress.host.GitHubCommandError) as raised):
+                    remote.api("releases/tags/" + self.compiler["version"])
+                self.assertIs(raised.exception, failure)
+                api.assert_called_once()
+                sleep.assert_not_called()
 
     def make_remote(self, *, kind, lane=None, lanes=1):
         remote = progress.Remote(self.root, kind=kind, lane=lane, lanes=lanes)
