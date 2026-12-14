@@ -14,7 +14,7 @@ set_option Elab.async false
 
 namespace D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeaf
 
-five_leaf_inputs case335Color02 case335 [40, 51] 2906324206929340368
+five_leaf_inputs case335Color02 case335 [40, 51] 5735510586540159720
   (include_str "../../../../../../../../Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case335/Formula.result.json")
 
 end D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeaf

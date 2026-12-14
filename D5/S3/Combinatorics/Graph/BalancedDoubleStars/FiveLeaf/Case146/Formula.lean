@@ -14,10 +14,10 @@ set_option Elab.async false
 
 namespace D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeaf
 
-five_leaf_formula case146 1 4 15198589966821373271
+five_leaf_formula case146 1 4 17454439000921255451
   (include_str "../../../../../../../Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case146/Formula.result.json")
 
-five_leaf_inputs case146 case146 [] 15198589966821373271
+five_leaf_inputs case146 case146 [] 17454439000921255451
   (include_str "../../../../../../../Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case146/Formula.result.json")
 
 end D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeaf

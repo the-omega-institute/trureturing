@@ -15,9 +15,9 @@ set_option Elab.async false
 namespace D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeaf
 
 five_leaf_batch case155 [] 0 18575
-  5664222182117526191
+  5186692297590705659
   (include_str "../../../../../../../Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case155/Formula.result.json")
-  trace 5631746171785870485
+  trace 14846260028036240407
   (include_str "../../../../../../../Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case155/Trace.result.json")
 
 /-- Exclusion of the normalized degree partition (1, 5, 5). -/

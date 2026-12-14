@@ -15,9 +15,9 @@ set_option Elab.async false
 namespace D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeaf
 
 five_leaf_batch case335Color00 [40, 49] 100000 120000
-  2906324206929340368
+  5735510586540159720
   (include_str "../../../../../../../../Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case335/Formula.result.json")
-  trace 4999720268946098173
+  trace 5439022965471901663
   (include_str "../../../../../../../../Evidence/D5/S3/Combinatorics/Graph/BalancedDoubleStars/FiveLeaf/Case335/Color00/Trace.result.json")
 
 end D5.S3.Combinatorics.Graph.BalancedDoubleStars.FiveLeaf
