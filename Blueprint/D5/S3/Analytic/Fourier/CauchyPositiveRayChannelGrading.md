@@ -32,6 +32,8 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyPositiveRayChannelGrading.exterior
 
 For n = 6, 7, 8, 9, 10 the minimum of B(n,p,s) over p + s ≤ n is respectively 42, 60, 82, 106, 134. The complete minimizing pairs are (0,2) and (1,1) at size six, (1,2) at sizes seven, eight and nine, and (1,3) and (2,2) at size ten. Every assignment with distinct labels and strictly increasing offsets has cost at least this minimum plus its offset excess.
 
+Write r = p + s. The sum of floor(i/2) over the slope-one block is floor((n − r − 1)²/4), including when the block is empty. At fixed r the quadratic in p is minimized over the integers at floor((r − 1)/2) and floor(r/2). The latter is always feasible. After minimizing in p, the forward difference in r is 4r − 2 floor(r/2) − 4 floor((n − r − 1)/2). This difference increases strictly. Its signs on either side of the candidate totals 2, 3, 3, 3, 4 give the unique minimizing total at each size. The integer midpoints give all tied pairs.
+
 Each listed pair admits an attaining assignment with initial offsets on both sides. Take the first p labels from L and U at level one and degree zero, then take s left sliver labels at level zero in increasing degree, then take the first d level-zero right labels in increasing degree with L preceding U. The resulting slopes decrease weakly. These minima give the finite aperture grading of equations (12)–(13). The signed coefficient depends on the determinants of the corresponding channel factors. https://github.com/the-omega-institute/trureturing-requests/issues/2090
 
 ## References

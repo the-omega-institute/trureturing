@@ -7,12 +7,16 @@
    digest: Sharp weighted slot bounds for the three positive-ray Cauchy channel families. -/
 
 import Mathlib.Algebra.Order.Rearrangement
+import Mathlib.Algebra.Order.SuccPred
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fin.Rev
+import Mathlib.Order.SuccPred.Int
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-! # Finite positive-ray Cauchy channel grading
@@ -384,22 +388,301 @@ private def attainingChannels (p s : ℕ) {n : ℕ} (i : Fin n) : Channel :=
     let h := i.val - (p + s)
     if h % 2 = 0 then .lower 0 (h / 2) else .upper 0 (h / 2)
 
-private theorem count_table :
-    ∀ (k : Fin 5) (p s : Fin 11), p.val + s.val ≤ k.val + 6 →
-      exteriorMinimum k ≤ countBound (k.val + 6) p.val s.val ∧
-      (countBound (k.val + 6) p.val s.val = exteriorMinimum k ↔
-        minimizingCounts k p.val s.val) := by
-  decide
+-- The two consecutive half-floors give the quarter-square floor, including x = -1.
+private def quarterSquare (x : ℤ) : ℤ := x ^ 2 / 4
 
-private theorem witness_table :
-    ∀ (k : Fin 5) (p s : Fin 4), minimizingCounts k p.val s.val →
-      let n := k.val + 6
-      let a := @attainingChannels p.val s.val n
-      (∀ i j : Fin n, a i = a j → i = j) ∧
-      (∀ i j : Fin n, i ≤ j → slope (a j) ≤ slope (a i)) ∧
-      highCount a = p.val ∧ twoCount a = s.val ∧
-      assignmentCost a Fin.val Fin.val (Equiv.refl _) (Equiv.refl _) = exteriorMinimum k := by
-  decide
+private theorem quarterSquare_eq_mul (x : ℤ) :
+    quarterSquare x = (x / 2) * ((x + 1) / 2) := by
+  have hsplit : x = 2 * (x / 2) + x % 2 := by omega
+  have he : x ^ 2 = 4 * ((x / 2) * ((x + 1) / 2)) + x % 2 := by
+    rcases (show x % 2 = 0 ∨ x % 2 = 1 by omega) with he | he
+    · have h : (x + 1) / 2 = x / 2 := by omega
+      rw [h, he]
+      conv_lhs => rw [show x = 2 * (x / 2) by omega]
+      ring
+    · have h : (x + 1) / 2 = x / 2 + 1 := by omega
+      rw [h, he]
+      conv_lhs => rw [show x = 2 * (x / 2) + 1 by omega]
+      ring
+  unfold quarterSquare
+  omega
+
+private theorem quarterSquare_step (x : ℤ) :
+    quarterSquare (x + 1) - quarterSquare x = (x + 1) / 2 := by
+  rw [quarterSquare_eq_mul (x + 1), quarterSquare_eq_mul x,
+    show (x + 1 + 1) / 2 = x / 2 + 1 by omega]
+  ring
+
+private theorem sum_half_floors (d : ℕ) :
+    (↑(∑ h ∈ range d, h / 2) : ℤ) = quarterSquare ((d : ℤ) - 1) := by
+  induction d with
+  | zero => norm_num [quarterSquare]
+  | succ d ih =>
+    rw [sum_range_succ, Nat.cast_add, ih, Nat.cast_succ,
+      show ((d : ℤ) + 1 - 1) = d by omega, Int.natCast_ediv]
+    have h := quarterSquare_step ((d : ℤ) - 1)
+    rw [sub_add_cancel, sub_eq_iff_eq_add, add_comm] at h
+    exact h.symm
+
+private theorem cast_mul_pred (a b : ℕ) (h : b = 0 → a = 0) :
+    (a : ℤ) * (↑(b - 1) : ℤ) = (a : ℤ) * ((b : ℤ) - 1) := by
+  by_cases hb : b = 0
+  · simp [h hb]
+  · rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hb), Nat.cast_one]
+
+private theorem countBound_integer {n p s : ℕ} (h : p + s ≤ n) :
+    let r : ℤ := (p : ℤ) + s
+    (countBound n p s : ℤ) =
+      n * ((n : ℤ) - 1) + 2 * r * (r - 1) + 2 * p * ((p : ℤ) + 1 - r) +
+        4 * quarterSquare ((n : ℤ) - r - 1) := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
+  dsimp only
+  rw [countBound_split, Fin.sum_univ_eq_sum_range (fun i : ℕ => i / 2),
+    Nat.mul_assoc 3 p, Nat.mul_assoc 2 s]
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+  rw [cast_mul_pred p p id, cast_mul_pred s s id,
+    cast_mul_pred s (2 * p + s) (by omega), cast_mul_pred d (2 * (p + s) + d) (by omega),
+    sum_half_floors]
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+  rw [show (p : ℤ) + s + d - ((p : ℤ) + s) - 1 = d - 1 by ring]
+  ring
+
+-- The gap factors around the two integer midpoints, which are equal or consecutive.
+private theorem count_quadratic (r p : ℤ) :
+    0 ≤ p * (p + 1 - r) + quarterSquare (r - 1) ∧
+    (p * (p + 1 - r) + quarterSquare (r - 1) = 0 ↔
+      p = (r - 1) / 2 ∨ p = r / 2) := by
+  have hsum : (r - 1) / 2 + r / 2 = r - 1 := by omega
+  rw [quarterSquare_eq_mul, sub_add_cancel,
+    show p * (p + 1 - r) + (r - 1) / 2 * (r / 2) =
+        (p - (r - 1) / 2) * (p - r / 2) by
+      calc
+        _ = p * (p - ((r - 1) / 2 + r / 2)) + (r - 1) / 2 * (r / 2) := by
+          rw [hsum]
+          ring
+        _ = _ := by ring]
+  refine ⟨?_, by rw [mul_eq_zero, sub_eq_zero, sub_eq_zero]⟩
+  by_cases h : p ≤ (r - 1) / 2
+  · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+  · exact mul_nonneg (by omega) (by omega)
+
+private def optimizedCount (n r : ℤ) : ℤ :=
+  n * (n - 1) + 2 * r * (r - 1) - 2 * quarterSquare (r - 1) +
+    4 * quarterSquare (n - r - 1)
+
+private def countDifference (n r : ℤ) : ℤ :=
+  4 * r - 2 * (r / 2) - 4 * ((n - r - 1) / 2)
+
+private theorem optimizedCount_step (n r : ℤ) :
+    optimizedCount n (r + 1) - optimizedCount n r = countDifference n r := by
+  have hleft := quarterSquare_step (r - 1)
+  rw [sub_add_cancel] at hleft
+  have hright := quarterSquare_step (n - (r + 1) - 1)
+  rw [show n - (r + 1) - 1 + 1 = n - r - 1 by ring] at hright
+  unfold optimizedCount countDifference
+  rw [show r + 1 - 1 = r by ring]
+  linear_combination -2 * hleft - 4 * hright
+
+private theorem countDifference_strictMono (n : ℤ) : StrictMono (countDifference n) := by
+  apply strictMono_int_of_lt_succ
+  intro r
+  unfold countDifference
+  omega
+
+private theorem optimizedCount_minimum {n t : ℤ}
+    (hleft : countDifference n (t - 1) < 0) (hright : 0 < countDifference n t) (r : ℤ) :
+    optimizedCount n t ≤ optimizedCount n r ∧ (optimizedCount n r = optimizedCount n t ↔ r = t) := by
+  have hmono := countDifference_strictMono n
+  have hdown : StrictAntiOn (optimizedCount n) (Set.Iic t) := by
+    apply strictAntiOn_of_add_one_lt Set.ordConnected_Iic
+    intro a _ _ ha
+    have h := (hmono.monotone (show a ≤ t - 1 by have : a + 1 ≤ t := ha; omega)).trans_lt hleft
+    have hs := optimizedCount_step n a
+    omega
+  have hup : StrictMonoOn (optimizedCount n) (Set.Ici t) := by
+    apply strictMonoOn_of_lt_add_one Set.ordConnected_Ici
+    intro a _ ha _
+    have h := hright.trans_le (hmono.monotone (show t ≤ a from ha))
+    have hs := optimizedCount_step n a
+    omega
+  have hstrict (hne : r ≠ t) : optimizedCount n t < optimizedCount n r :=
+    (lt_or_gt_of_ne hne).elim
+      (fun h => hdown (Set.mem_Iic.mpr h.le) (Set.mem_Iic.mpr le_rfl) h)
+      (fun h => hup (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr h.le) h)
+  refine ⟨?_, ⟨fun h => by by_contra hn; exact (hstrict hn).ne h.symm, by rintro rfl; rfl⟩⟩
+  rcases eq_or_ne r t with rfl | hne
+  · exact le_rfl
+  · exact (hstrict hne).le
+
+private theorem count_minimum (k : Fin 5) (p s : ℕ) (h : p + s ≤ k.val + 6) :
+    exteriorMinimum k ≤ countBound (k.val + 6) p s ∧
+    (countBound (k.val + 6) p s = exteriorMinimum k ↔ minimizingCounts k p s) := by
+  let n : ℤ := (k.val : ℤ) + 6
+  let t : ℤ := if k.val = 0 then 2 else if k.val = 4 then 4 else 3
+  have hleft : countDifference n (t - 1) < 0 := by
+    fin_cases k <;> norm_num [n, t, countDifference]
+  have hright : 0 < countDifference n t := by
+    fin_cases k <;> norm_num [n, t, countDifference]
+  have hvalue : optimizedCount n t = exteriorMinimum k := by
+    fin_cases k <;> norm_num [n, t, optimizedCount, quarterSquare, exteriorMinimum]
+  let r : ℤ := (p : ℤ) + s
+  have hbound := countBound_integer h
+  change (countBound (k.val + 6) p s : ℤ) =
+    n * (n - 1) + 2 * r * (r - 1) + 2 * p * ((p : ℤ) + 1 - r) +
+      4 * quarterSquare (n - r - 1) at hbound
+  let gap := (p : ℤ) * ((p : ℤ) + 1 - r) + quarterSquare (r - 1)
+  have hgap : (countBound (k.val + 6) p s : ℤ) = optimizedCount n r + 2 * gap := by
+    rw [hbound]
+    unfold optimizedCount gap
+    ring
+  have hquad := count_quadratic r p
+  change 0 ≤ gap ∧ (gap = 0 ↔ _) at hquad
+  have hmin := optimizedCount_minimum hleft hright r
+  have heq : (countBound (k.val + 6) p s = exteriorMinimum k) ↔
+      r = t ∧ (p = (t - 1) / 2 ∨ p = t / 2) := by
+    rw [← Nat.cast_inj (R := ℤ), hgap, ← hvalue]
+    constructor
+    · intro he
+      have hr := hmin.2.mp (by have := hquad.1; have := hmin.1; omega)
+      exact ⟨hr, hr ▸ hquad.2.mp (by have := hquad.1; have := hmin.1; omega)⟩
+    · rintro ⟨hr, hp⟩
+      rw [hquad.2.mpr (hr.symm ▸ hp), hmin.2.mpr hr]
+      ring
+  refine ⟨?_, heq.trans ?_⟩
+  · rw [← Nat.cast_le (α := ℤ), hgap, ← hvalue]
+    have := hquad.1
+    have := hmin.1
+    omega
+  · fin_cases k <;> norm_num [n, t, r, minimizingCounts] <;> omega
+
+private theorem attaining_assignment (p s d : ℕ) (hp : p ≤ 2) :
+    let a := @attainingChannels p s (p + s + d)
+    Function.Injective a ∧ Antitone (slope ∘ a) ∧ highCount a = p ∧ twoCount a = s ∧
+      assignmentCost a Fin.val Fin.val (Equiv.refl _) (Equiv.refl _) =
+        countBound (p + s + d) p s := by
+  let a := @attainingChannels p s (p + s + d)
+  change Function.Injective a ∧ Antitone (slope ∘ a) ∧ highCount a = p ∧ twoCount a = s ∧ _
+  have first (i : Fin (p + s + d)) (hi : i.val < p) :
+      slope (a i) = 3 ∧ base (a i) = 2 := by
+    simp only [a, attainingChannels, ite_eq_left hi]
+    split <;> exact ⟨rfl, rfl⟩
+  have middle (i : Fin (p + s + d)) (hi : p ≤ i.val) (hj : i.val < p + s) :
+      a i = .outer 0 (i.val - p) := by
+    simp [a, attainingChannels, Nat.not_lt.mpr hi, hj]
+  have last (i : Fin (p + s + d)) (hi : p + s ≤ i.val) :
+      slope (a i) = 1 ∧ degreeCode (a i) = i.val - (p + s) := by
+    have hpi : ¬ i.val < p := by omega
+    by_cases parity : (i.val - (p + s)) % 2 = 0 <;>
+      simp only [a, attainingChannels, ite_eq_right hpi, ite_eq_right (Nat.not_lt.mpr hi),
+        parity, ↓reduceIte, slope, degreeCode, Nat.mul_zero, Nat.zero_add, true_and] <;> omega
+  have slopes (i : Fin (p + s + d)) :
+      slope (a i) = if i.val < p then 3 else if i.val < p + s then 2 else 1 := by
+    split_ifs with hi hj
+    · exact (first i hi).1
+    · rw [middle i (by omega) hj]
+      rfl
+    · exact (last i (by omega)).1
+  have high_iff (i : Fin (p + s + d)) : 3 ≤ slope (a i) ↔ i.val < p := by
+    rw [slopes]
+    split_ifs <;> omega
+  have two_iff (i : Fin (p + s + d)) : slope (a i) = 2 ↔ p ≤ i.val ∧ i.val < p + s := by
+    rw [slopes]
+    split_ifs <;> omega
+  have hfirst (i : Fin p) : ((i.castAdd s).castAdd d).val < p := i.isLt
+  have hmiddle (i : Fin s) : p ≤ ((i.natAdd p).castAdd d).val ∧
+      ((i.natAdd p).castAdd d).val < p + s := by
+    change p ≤ p + i.val ∧ p + i.val < p + s
+    omega
+  have hlast (i : Fin d) : p + s ≤ (i.natAdd (p + s)).val := by
+    change p + s ≤ p + s + i.val
+    omega
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro i j hij
+    apply Fin.ext
+    have hs := congrArg slope hij
+    have hc := congrArg degreeCode hij
+    by_cases hi : i.val < p
+    · have hj := (high_iff j).mp (hs ▸ (high_iff i).mpr hi)
+      change a i = a j at hij
+      simp only [a, attainingChannels, ite_eq_left hi, ite_eq_left hj] at hij
+      split at hij <;> split at hij <;> simp_all
+      omega
+    · by_cases hm : i.val < p + s
+      · have hmi := (two_iff i).mpr ⟨by omega, hm⟩
+        have hmj := (two_iff j).mp (hs ▸ hmi)
+        rw [middle i (by omega) hm, middle j hmj.1 hmj.2] at hc
+        simp only [degreeCode] at hc
+        omega
+      · have hli := last i (by omega)
+        have hlj : p + s ≤ j.val := by
+          have hj : slope (a j) = 1 := hs ▸ hli.1
+          rw [slopes] at hj
+          split_ifs at hj <;> omega
+        rw [hli.2, (last j hlj).2] at hc
+        omega
+  · intro i j hij
+    change slope (a j) ≤ slope (a i)
+    have hij' : i.val ≤ j.val := hij
+    rw [slopes, slopes]
+    split_ifs <;> omega
+  · rw [highCount, show #{i | 3 ≤ slope (a i)} = ∑ i, if 3 ≤ slope (a i) then 1 else 0 by
+      simpa only [Nat.cast_id, id_eq] using
+        (sum_boole (R := ℕ) (fun i => 3 ≤ slope (a i)) univ).symm,
+      Fin.sum_univ_add, Fin.sum_univ_add]
+    simp [high_iff]
+    intro i
+    omega
+  · rw [twoCount, show #{i | slope (a i) = 2} = ∑ i, if slope (a i) = 2 then 1 else 0 by
+      simpa only [Nat.cast_id, id_eq] using
+        (sum_boole (R := ℕ) (fun i => slope (a i) = 2) univ).symm,
+      Fin.sum_univ_add, Fin.sum_univ_add]
+    simp [two_iff]
+  · change assignmentCost a _ _ _ _ = _
+    have hcost : assignmentCost a Fin.val Fin.val (Equiv.refl _) (Equiv.refl _) =
+        ∑ i, (base (a i) + 2 * i.val * slope (a i)) := by
+      simp only [assignmentCost, Equiv.refl_apply, ← sum_add_distrib]
+      exact sum_congr rfl fun i _ => by ring
+    rw [hcost, countBound_split, Fin.sum_univ_add, Fin.sum_univ_add]
+    refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) ?_
+    · calc
+        _ = ∑ i : Fin p, (2 + 3 * (2 * i.val)) := by
+          apply sum_congr rfl
+          intro i _
+          obtain ⟨hq, hb⟩ := first _ (hfirst i)
+          rw [hq, hb]
+          change 2 + 2 * i.val * 3 = _
+          ring
+        _ = _ := by
+          rw [sum_add_distrib, ← mul_sum]
+          have h := sum_twice_offset p 0
+          simp only [Nat.zero_add, Nat.mul_zero] at h
+          rw [h]
+          simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_id]
+          ring
+    · calc
+        _ = ∑ i : Fin s, (2 * i.val + 2 * (2 * (p + i.val))) := by
+          apply sum_congr rfl
+          intro i _
+          rw [middle _ (hmiddle i).1 (hmiddle i).2, base_two _ (by rfl)]
+          change 2 * (p + i.val - p) + 2 * (p + i.val) * 2 = _
+          rw [Nat.add_sub_cancel_left]
+          ring
+        _ = _ := by
+          have h := sum_twice_offset s 0
+          simp only [Nat.zero_add, Nat.mul_zero] at h
+          calc
+            _ = (∑ i : Fin s, 2 * i.val) + 2 * (∑ i : Fin s, 2 * (p + i.val)) := by
+              rw [sum_add_distrib, mul_sum]
+            _ = _ := by rw [h, sum_twice_offset, Nat.mul_assoc]
+    · calc
+        _ = ∑ i : Fin d, (4 * (i.val / 2) + 2 * (p + s + i.val)) := by
+          apply sum_congr rfl
+          intro i _
+          obtain ⟨hq, hc⟩ := last _ (hlast i)
+          rw [base_one _ hq, hq, hc]
+          change 4 * ((p + s + i.val - (p + s)) / 2) + 2 * (p + s + i.val) * 1 = _
+          rw [Nat.add_sub_cancel_left, Nat.mul_one]
+        _ = _ := by rw [sum_add_distrib, ← mul_sum, sum_twice_offset]
 
 /-- At the five exterior sizes every assignment obeys the stated minimum plus its offset
 excess. The count bound has precisely the listed minimizing pairs and every listed pair
@@ -421,21 +704,24 @@ theorem exterior_assignment_minima (k : Fin 5) :
         assignmentCost channels Fin.val Fin.val (Equiv.refl _) (Equiv.refl _) =
           exteriorMinimum k) := by
   dsimp only
-  have table (p s : ℕ) (h : p + s ≤ k.val + 6) :=
-    count_table k ⟨p, by omega⟩ ⟨s, by omega⟩ h
-  refine ⟨table, ?_, ?_⟩
+  refine ⟨count_minimum k, ?_, ?_⟩
   · intro channels rows cols hi hr hc rowPerm colPerm
     obtain ⟨σ, hs⟩ := sorted_assignment channels
     obtain ⟨h₁, h₂, h₃, _⟩ :=
       weighted_assignment_bound channels rows cols hi hr hc σ rowPerm colPerm hs
-    have h₀ := (table _ _ (two_cuts_le channels)).1
+    have h₀ := (count_minimum k _ _ (two_cuts_le channels)).1
     exact (Nat.add_le_add_right (h₀.trans h₁) _).trans (h₂.trans h₃)
   · intro p s h
-    have bounds : p < 4 ∧ s < 4 := by
+    have hk := k.isLt
+    have bounds : p ≤ 2 ∧ p + s ≤ k.val + 6 := by
       unfold minimizingCounts at h
       split at h <;> (try split at h) <;> omega
-    obtain ⟨hi, ha, hp, hs, he⟩ :=
-      witness_table k ⟨p, bounds.1⟩ ⟨s, bounds.2⟩ h
-    exact ⟨attainingChannels p s, fun _ _ => hi _ _, fun _ _ => ha _ _, hp, hs, he⟩
+    have hcost := (count_minimum k p s bounds.2).2.mpr h
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le bounds.2
+    have hw := attaining_assignment p s d bounds.1
+    simp only at hw
+    rw [← hd] at hw
+    obtain ⟨hi, ha, hp, hs, he⟩ := hw
+    exact ⟨attainingChannels p s, hi, ha, hp, hs, he.trans hcost⟩
 
 end D5.S3.Analytic.Fourier.CauchyPositiveRayChannelGrading
