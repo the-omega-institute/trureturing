@@ -114,5 +114,81 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+namespace Direction
+
+private abbrev signature : Signature where
+  Params := Σ E : Type u, NormedAddCommGroup E
+  State p := p.1
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def actual : Realization signature.{u} :=
+  realize signature (fun _ p m => @norm p.1 p.2.toNorm m) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u} :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law R := ∀ {E : Type u} [inst : NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [Nontrivial E] (m : E), ∃ e : E, ‖e‖ = 1 ∧ R.readout () ⟨E, inst⟩ m • e = m
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro law
+  obtain ⟨e, _, he⟩ := law (ULift.up (1 : ℝ) : ULift.{u} ℝ)
+  change (0 : ℝ) • e = ULift.up (1 : ℝ) at he
+  have h := congrArg ULift.down he
+  simpa using h
+
+def source : Registration arena.{u} (type_of% @direction.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@direction.{u}, rejected, rejected_law⟩
+  sensitivity := ⟨fun i => ⟨rejected,
+    fun j h => (h (Subsingleton.elim j i)).elim, rfl, rejected_law⟩, fun e => nomatch e⟩
+  dependence := by
+    intro _
+    refine ⟨⟨ULift.{u} ℝ, inferInstance⟩, ULift.up 0, ULift.up 1, ?_⟩
+    change ‖(0 : ℝ)‖ ≠ ‖(1 : ℝ)‖
+    norm_num
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@direction.{u}) (Realization signature.{u}) (Type u) Unit where
+  unitName := `D5.S3.Geometry.Lorentz.WorldlineProperTimeMoments.direction.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Lorentz.WorldlineProperTimeMoments.Direction.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p m => @norm p.1 p.2.toNorm m) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Lorentz.WorldlineProperTimeMoments
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Direction
+
 end
 end Reg.D5.S3.Geometry.Lorentz.WorldlineProperTimeMoments
