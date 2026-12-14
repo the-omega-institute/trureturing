@@ -40,7 +40,7 @@ internal sealed class BlowupLowerBoundDocument : IScribeDocumentDefinition
                 + "against any different base vertex to obtain a c-neighbor. Every index in that class "
                 + "is joined to both centers in color c and is excluded from the copy. A copy together "
                 + "with these t indices would use 2a+2+t vertices, one more than the host has. "
-                + "This construction answers the linear lower-bound question in Problem 9.2. "
+                + "For a ≥ 13 the host exceeds 2a+2 vertices. This answers the linear lower-bound question in Problem 9.2. "
                 + "The Ramsey number is at least 2a+2+t, which is greater than (2+2/13)a. "
                 + "The existence and value of the limit remain open here.", DescribeRole.Theorem),
             Node("balanced-double-stars-spanning-excess", "exists_no_spanning_copy", "Strict spanning excess",
@@ -57,13 +57,13 @@ internal sealed class BlowupLowerBoundDocument : IScribeDocumentDefinition
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula TwoAPlusOne => Seq(D(2), A, Plus, D(1));
     private static Formula BlowupOrder =>
-        Seq(TwoAPlusOne, Plus, new Formula.Floor(new Formula.Fraction(TwoAPlusOne, D(13))));
+        Seq(TwoAPlusOne, Plus, new Formula.Floor(new Formula.Fraction(TwoAPlusOne, D(1, 3))));
 
     private static Formula Colorings(Formula order) => Call("TopEdgeLabeling", Call("Fin", order), Call("Fin", D(3)));
 
     private static Formula ForLargeLeafCounts(Formula body) =>
         Bind(FormulaQuantifier.ForAll, "a", Naturals,
-            new Formula.Logic(Seq(D(6), Le, A), FormulaLogicOperator.Implies, body));
+            new Formula.Logic(Seq(D(6), Sp, Le, Sp, A), FormulaLogicOperator.Implies, body));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
