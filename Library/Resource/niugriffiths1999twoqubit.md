@@ -18,4 +18,4 @@ Section II A gives a basis of the subspace with one vector supported on 00 and 1
 
 ## Verified locator
 
-Section II A, equations (2.5)–(2.8), and Appendix A. [Journal](https://doi.org/10.1103/PhysRevA.60.2764) · [Preprint](https://arxiv.org/pdf/quant-ph/9810008#page=3)
+Section II A, equations (2.5)–(2.8), and Appendix A. [Journal](https://doi.org/10.1103/PhysRevA.60.2764) · [Versioned preprint](https://arxiv.org/abs/quant-ph/9810008v2) · [Section II A](https://arxiv.org/pdf/quant-ph/9810008v2#page=3)
