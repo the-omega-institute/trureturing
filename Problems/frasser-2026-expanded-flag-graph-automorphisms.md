@@ -22,7 +22,7 @@ $K$ clones for each point, a clique of flags for each block, and edges from
 each flag $(p,B)$ to all clones of $p$. At $K=1$ this is the graph of
 Definition 2.2. [Versioned paper](https://arxiv.org/pdf/2612.17499v1#page=21) ·
 [DOI](https://doi.org/10.48550/arXiv.2612.17499) ·
-[Library note](../Library/FiniteGeometry/frasser2026flagexpansion.md)
+[Library note](../Library/GraphMetrics/frasser2026flagexpansion.md)
 
 ## Motivation
 

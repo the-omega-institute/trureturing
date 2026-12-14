@@ -8,7 +8,7 @@ internal sealed class FrasserFlagAutomorphismsDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/frasser2026flagexpansion");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/frasser2026flagexpansion");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Expanded flag graph automorphisms are exactly incidence automorphisms with independent point-fiber permutations.",
