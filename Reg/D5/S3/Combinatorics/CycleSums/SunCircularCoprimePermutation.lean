@@ -1,12 +1,12 @@
-import D5.S3.Arith.SunCircularCoprimePermutation
+import D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
 /-! Source-bound readout of the adjacent sum in the first gcd condition. -/
 
-namespace Reg.D5.S3.Arith.SunCircularCoprimePermutation
+namespace Reg.D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation
 
-open _root_.D5.S3.Arith.SunCircularCoprimePermutation (result)
+open _root_.D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation (result)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -57,8 +57,8 @@ def sourceRegistration : Registration arena (type_of% @result) where
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@result) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Arith.SunCircularCoprimePermutation.result.__information_unit
-  realizationName := `Reg.D5.S3.Arith.SunCircularCoprimePermutation.sourceRegistration
+  unitName := `D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation.result.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation.sourceRegistration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -76,7 +76,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Arith.SunCircularCoprimePermutation
+    owner := `D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation
     definition := none
     coordinates := #[0, 4]
     readouts := #[{
@@ -90,4 +90,4 @@ def registration :
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Arith.SunCircularCoprimePermutation
+end Reg.D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation

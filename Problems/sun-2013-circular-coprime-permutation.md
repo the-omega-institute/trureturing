@@ -85,7 +85,7 @@ permutation and fixes the images of zero and `Fin.last n`. The two gcd
 equalities range over every `finRotate` edge. Appending the initial zero
 to each list supplies the closing edge, and a shared conversion uses
 list membership and distinctness to produce the equivalence.
-[Lean source](../D5/S3/Arith/SunCircularCoprimePermutation.lean)
+[Lean source](../D5/S3/Combinatorics/CycleSums/SunCircularCoprimePermutation.lean)
 
 ## Triage
 

@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.CycleSums;
 
 internal sealed class SunCircularCoprimePermutationDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Arith/SunCircularCoprimePermutation";
+    private const string Module = "D5/S3/Combinatorics/CycleSums/SunCircularCoprimePermutation";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/PermutationPatterns/sun2013additive");
 
@@ -44,7 +44,7 @@ internal sealed class SunCircularCoprimePermutationDocument : IScribeDocumentDef
                         "The claim uses the moduli n ± 1 from Conjecture 3.9. Remark 3.9(i) "
                         + "separately asks about 2n ± 1. "
                         + "[Conjecture and Remark 3.9](https://arxiv.org/pdf/1309.1679v9#page=12) · "
-                        + "[Problem dossier](../../../../Problems/sun-2013-circular-coprime-permutation.md)"))),
+                        + "[Problem dossier](../../../../../Problems/sun-2013-circular-coprime-permutation.md)"))),
                 DescribeRole.Theorem, openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("sun-2013-circular-coprime-permutation"),
                     ResolutionKind.Proved)))));

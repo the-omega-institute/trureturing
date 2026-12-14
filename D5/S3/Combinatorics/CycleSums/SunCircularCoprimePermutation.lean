@@ -1,6 +1,6 @@
-/- GID: D5/S3/Arith/SunCircularCoprimePermutation
+/- GID: D5/S3/Combinatorics/CycleSums/SunCircularCoprimePermutation
    generality: G
-   mirror-B: D5/B/S3/Arith/SunCircularCoprimePermutation
+   mirror-B: D5/B/S3/Combinatorics/CycleSums/SunCircularCoprimePermutation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -28,7 +28,7 @@ constructions. The even paths use a twelve-label splice and a choice of
 orientation based on the size modulo three.
 -/
 
-namespace D5.S3.Arith.SunCircularCoprimePermutation
+namespace D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation
 
 /-- Offsets −3, −2, 0, and 3, with offset 2 also allowed when 3 divides n.
 Negative offsets are expressed by adding to the sum. -/
@@ -534,4 +534,4 @@ theorem result (n : ℕ) (hpos : 0 < n) (hne₂ : n ≠ 2) (hne₄ : n ≠ 4) :
     · exact conjecture3_9_odd_list n hodd
   exact finRotate_of_list hperm hfirst hlast hcycle
 
-end D5.S3.Arith.SunCircularCoprimePermutation
+end D5.S3.Combinatorics.CycleSums.SunCircularCoprimePermutation
