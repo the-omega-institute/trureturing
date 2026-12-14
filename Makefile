@@ -181,13 +181,6 @@ ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
 endif
 endif
 
-# A recursive dry run can print the planned sub-make before tools are installed.
-ifeq ($(wildcard tools/Makefile),)
-ifneq ($(findstring n,$(filter-out -% %=%,$(firstword $(MAKEFLAGS)))),)
-show_tool_make := echo
-endif
-endif
-
 require-full-build:
 	@test "$(FULL_BUILD)" = 1 || { echo 'full build requires explicit FULL_BUILD=1; use scoped targets instead' >&2; exit 2; }
 
@@ -204,22 +197,23 @@ help:
 		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 ifneq ($(current_admission),)
-ifeq ($(wildcard Meta/tools-release.json),)
-test gate: resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-test gate: bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
-endif
+# Only the standalone gate uses the same workspaces as test.
+plan_targets := test $(if $(wildcard Meta/tools-release.json),,gate)
+$(plan_targets): resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+$(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
 ifeq ($(wildcard Meta/tools-release.json),)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission"
 gate: resolve_topology_runtime = topology_runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${topology_runtime%/*}/engineering-project-files.txt:$${topology_runtime%/*}/historical-engineering-project-files.txt"
+endif
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
-test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-test gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
+$(plan_targets): resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+$(plan_targets): bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
+test: bind_report_workspace += STRATALINT_LEAN_PRODUCER_DLL="$${report_workspace%/*}/managed/StrataLint.Lean.dll"
 endif
 ifneq ($(wildcard Meta/scribe-content/mise.toml),)
-test gate: resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
-test gate: bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
-endif
+$(plan_targets): resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
+$(plan_targets): bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
 endif
 test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_program_workspace) $(resolve_topology_runtime) $(resolve_report_workspace) $(resolve_scribe_content) exec env $(bind_program_workspace) $(source_admission) $(bind_topology) $(bind_report_workspace) $(bind_scribe_content) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
 endif
@@ -260,9 +254,6 @@ test: prefetch_test_history = \
 	TRURETURING_ADMISSION="$$history_admission" $(test_scribe) /bin/sh -ec 'cd "$$1"; scribe=$$(command -v trureturing-scribe); exec "$$2" prefetch-test-history "$$3" "$$scribe"' sh "$(CURDIR)" "$$history_runner" "$$base"
 endif
 test:
-ifeq ($(standalone_test),)
-	@$(show_tool_make) $(MAKE) -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
-endif
 	@set -e; work="$$(mktemp -d)"; trap 'rm -rf "$$work"' EXIT; paths="$$work/paths"; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		historical_pin="$$(git ls-tree --name-only "$$base" -- Meta/tools-release.json)"; if test -n "$$historical_pin"; then $(prefetch_test_history); fi; \
@@ -505,7 +496,21 @@ ifneq ($(deposit_workspace),)
 	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
 	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 else
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+	@set -e; \
+	  measurement_script=tools/scripts/agent/frozen-dependencies.sh; \
+	  if [[ -f Meta/tools-release.json && -z "$${TRURETURING_AGENT_SCRIPTS_ROOT:-}" && ! -f "build/agent-scripts/$$measurement_script" ]]; then \
+	    if ! agent_scripts_root="$$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" \
+	        mise --quiet -C Meta/agent-scripts exec http:trureturing-agent-scripts -- mise where http:trureturing-agent-scripts)"; then \
+	      printf '%s\n' 'Cannot resolve pinned agent scripts from Meta/agent-scripts/mise.toml' >&2; \
+	      exit 2; \
+	    fi; \
+	    if [[ -z "$$agent_scripts_root" || ! -f "$$agent_scripts_root/$$measurement_script" || ! -x "$$agent_scripts_root/$$measurement_script" ]]; then \
+	      printf 'Pinned agent scripts executable missing or not executable: %s\n' "$${agent_scripts_root:-<empty package root>}/$$measurement_script" >&2; \
+	      exit 2; \
+	    fi; \
+	    export TRURETURING_AGENT_SCRIPTS_ROOT="$$agent_scripts_root"; \
+	  fi; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 endif
 
 frozen-refresh:
