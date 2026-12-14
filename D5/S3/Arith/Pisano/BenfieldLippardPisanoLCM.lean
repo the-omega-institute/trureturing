@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Arith/Pisano/BenfieldLippardPisanoLCM
    mirror-E: none(waiver:algebraically-proved)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: K-Fibonacci ranks and periods under lcm, with a 2-adic criterion for a single zero per combined period -/
 
 import D5.S1.Recurrence.LucasCompanion
 import D5.S3.Arith.Pisano.BenfieldLippardPisanoInfiniteRangeRefutation
