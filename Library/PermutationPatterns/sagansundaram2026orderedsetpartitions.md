@@ -32,42 +32,70 @@ $A_m,B_m$ count permutations of $[dm]$ and $[dm-1]$, respectively,
 with exact descent set $D_m$.
 
 - **Ordered.** Sagan–Sundaram Theorem 2.4(b) gives $o_m=E_{dm}^{(d)}$.
-  Sagan’s *Generalized Euler numbers and ordered set partitions*,
-  Theorem 3.1(e), gives $E_{dm}^{(d)}=(-1)^m A_m$ in this indexing.
-  Sagan–Sundaram Theorem 2.2(b) prints $(-1)^n$. At $d=2,m=1$,
-  equation (6) gives $E_2^{(2)}=-1$ and $A_1=1$.
+  For $d\ge2$, Sagan’s *Generalized Euler numbers and ordered set
+  partitions*, Theorem 3.1(e), gives $E_{dm}^{(d)}=(-1)^m A_m$ after
+  renaming Sagan’s index $n$ to $m$. The exponent $n$ in
+  Sagan–Sundaram Theorem 2.2(b) is a typographical error. At $d=2,m=1$,
+  the reciprocal of $1+x^2/2!+\cdots$ in equation (6) has coefficient
+  $-1/2!$ at $x^2$, so $E_2^{(2)}=-1$. Here $D_1=\varnothing$ and
+  $A_1=1$, while the printed sign with $n=dm=2$ gives $+1$.
   [Sagan–Sundaram, eq. (6)](https://arxiv.org/pdf/2506.23355v3#page=7) ·
   [Sagan–Sundaram, Theorem 2.2(b)](https://arxiv.org/pdf/2506.23355v3#page=8) ·
   [Sagan–Sundaram, Theorem 2.4(b)](https://arxiv.org/pdf/2506.23355v3#page=8) ·
   [Sagan, Theorem 3.1(e)](https://arxiv.org/pdf/2501.07692v1#page=8)
+- **Ordered at $d=1$.** Equation (6) is
+  $\sum_{m\ge0}E_m^{(1)}x^m/m!=1/\exp(x)=\exp(-x)$, hence
+  $E_m^{(1)}=(-1)^m$. The decreasing permutation of $[m]$ is the
+  unique permutation with exact descent set $\{1,\ldots,m-1\}$, so
+  $A_m=1$ and $o_m=(-1)^mA_m$ for each $m\ge1$.
+  [Sagan–Sundaram, eq. (6)](https://arxiv.org/pdf/2506.23355v3#page=7) ·
+  [Sagan–Sundaram, Theorem 2.4(b)](https://arxiv.org/pdf/2506.23355v3#page=8)
 - **Unordered.** Stanley’s *Exponential Structures* treats the divisible
-  partition posets in Example 2.4. Ehrenborg and Jung’s *The topology of
+  partition posets by specializing Example 2.4 to the family of ordinary
+  partition lattices. For $d\ge2$, Ehrenborg and Jung’s *The topology of
   restricted partition posets*, Example 3.2 and Corollary 5.4, give the
-  explicit descent interpretation $u_m=(-1)^mB_m$. Their Theorem 4.2
-  supplies the ordered face-complex description cited in Theorem 2.4(b).
-  [Stanley, 1978, pp. 75–81](https://math.mit.edu/~rstan/pubs/pubfiles/37.pdf) ·
+  explicit descent interpretation $u_m=(-1)^mB_m$. For the ordered side,
+  Sagan–Sundaram’s proof of Theorem 2.4(b) identifies the dual face lattice of
+  the complex for the composition $(d,\ldots,d)$. Ehrenborg–Jung’s Theorem 4.2
+  describes the spanning facets of that complex.
+  [Stanley, *Studies in Applied Mathematics* 59 (1978), pp. 73–82, Example 2.4 at pp. 75–76](https://doi.org/10.1002/sapm197859173) ·
   [Ehrenborg–Jung, arXiv:1312.2036v1](https://arxiv.org/pdf/1312.2036v1)
 
 The ordered poset at size zero is a singleton and $o_0=A_0=1$.
-The finite proof includes $d=1$ with a fresh bottom. In particular
-$u_m=B_m=0$ for $m>1$ in that case, since the old bottom forces the
-Möbius vanishing and the last required descent is out of range.
+For $d=1$ the unordered poset has a fresh bottom below its original
+bottom. Thus $u_m=B_m=0$ for $m>1$. The original bottom forces the
+Möbius vanishing, and $m-1$ is out of range as a descent position in a
+permutation of length $m-1$. At $m=1$, the unordered poset is a
+two-element chain and the permutation is empty, so $u_1=-1$ and $B_1=1$.
 [Author v3, p. 3](https://arxiv.org/pdf/2506.23355v3#page=3) ·
-[Stanley, p. 81](https://math.mit.edu/~rstan/pubs/pubfiles/37.pdf#page=9)
+[Stanley, p. 81](https://doi.org/10.1002/sapm197859173)
 
 ## Generating functions and finite proof
 
 For $F(x)=\sum_{j\ge0}x^{dj}/(dj)!$, equation (6) and Theorem 2.4(b)
 give $O(x)=1/F(x)$, where $O(x)=\sum_{m\ge0}o_m x^{dm}/(dm)!$.
-Stanley’s Example 2.4 and equation (8) give $U(x)=-\log F(x)$, where
-$U(x)=\sum_{m\ge1}u_m x^{dm}/(dm)!$. Thus $O'=U'O$. The
-coefficient of $x^{dm-1}/(dm-1)!$ gives the Möbius recurrence from
-the classical formulas. [Sagan–Sundaram, eq. (6)](https://arxiv.org/pdf/2506.23355v3#page=7) ·
-[Stanley, eq. (8) and Example 2.4](https://math.mit.edu/~rstan/pubs/pubfiles/37.pdf)
+For the divisible partition family, Stanley’s Example 2.4 gives the
+denominator sequence $M(m)=(dm)!/(m!(d!)^m)$. Substituting $x^d/d!$
+for Stanley’s series variable in equation (8) gives $U(x)=-\log F(x)$,
+where $U(x)=\sum_{m\ge1}u_m x^{dm}/(dm)!$. Thus $O'=U'O$. The coefficient
+of $x^{dm-1}/(dm-1)!$ gives the Möbius recurrence from the classical
+formulas. [Sagan–Sundaram, eq. (6)](https://arxiv.org/pdf/2506.23355v3#page=7) ·
+[Stanley, Example 2.4 at pp. 75–76 and eq. (8) at p. 80](https://doi.org/10.1002/sapm197859173)
 
 The Lean proof derives that recurrence by cutting an ordered partition
 after the block containing its maximum. A cut at the maximum of an
 exact-descent permutation gives the signed permutation recurrence.
-The two triangular recurrences give both implications. Publication
-priority for the finite proof remains unverified beyond the sources
-checked for the question. [Question #44122](https://github.com/the-omega-institute/trureturing/issues/44122)
+The two triangular recurrences give both implications.
+
+## Literature and issue status
+
+Question 2.5 is posed in the cited v3. The cached citation screen
+found no explicit answer to Question 2.5 in the five full texts it
+checked. Rossi’s §8 addresses Question 2.8 on EL-labeling. Publication
+priority for the finite proof and the status of any later revision or
+erratum remain unverified. The local preregistration names issue
+#44122. The live issue body, status, and timing relative to the first
+probe remain unverified. [Question 2.5](https://arxiv.org/pdf/2506.23355v3#page=9) ·
+[OpenAlex citation query](https://api.openalex.org/works?filter=cites:W4416513680) ·
+[Rossi, §8](https://arxiv.org/abs/2611.25741) ·
+[Preregistration #44122](https://github.com/the-omega-institute/trureturing/issues/44122)

@@ -21,7 +21,8 @@ internal sealed class SaganSundaramMobiusEquivalenceDocument : IScribeDocumentDe
                 Blocks(
                     Paragraph(Text(
                         "Question 2.5 in Sagan and Sundaram, arXiv:2506.23355v3, §2, p. 9, asks whether "
-                        + "one of the two Möbius formulas implies the other. Fix a positive integer d. "
+                        + "one of the two Möbius formulas implies the other. Issue #44122 tracks the question. "
+                        + "Fix a positive integer d. "
                         + "For each m ≥ 1, the posets are the ordered and unordered partitions of [dm] "
                         + "with every block size divisible by d, each with a fresh bottom. Ordered "
                         + "coarsening merges adjacent blocks, and unordered coarsening merges arbitrary blocks.")),
@@ -34,16 +35,27 @@ internal sealed class SaganSundaramMobiusEquivalenceDocument : IScribeDocumentDe
                         "Cut an ordered partition after the block containing dm. If the prefix has dj labels, "
                         + "its remaining labels can be chosen in binomial(dm−1,dj−1) ways. Order its blocks "
                         + "with the distinguished block last. The order count supplies the factorial in the "
-                        + "unordered upper Möbius weight. Cutting a permutation at its maximum and "
-                        + "standardizing both sides gives the same coefficients for the signed counts. "
+                        + "unordered upper Möbius weight. Deleting a permutation's maximum and "
+                        + "standardizing the prefix and suffix gives the same coefficients for the signed counts. "
                         + "The terminal term j = m has coefficient one and an empty suffix. Strong induction "
                         + "then proves both implications.")),
                     Paragraph(Text(
-                        "The ordered formula combines Theorem 2.4(b) with Sagan’s Theorem 3.1(e), "
-                        + "which gives the sign (−1)ᵐ. The exponent n printed in Theorem 2.2(b) is a "
-                        + "typographical error. Stanley’s Exponential Structures supplies the classical "
-                        + "unordered series, and Ehrenborg–Jung explicitly identify the unordered descent count. "
+                        "Sagan–Sundaram Theorem 2.4(b) identifies the ordered Möbius number with the "
+                        + "generalized Euler number. For d ≥ 2, Sagan’s Theorem 3.1(e) gives the sign (−1)ᵐ. "
+                        + "The exponent n in Sagan–Sundaram Theorem 2.2(b) is a typographical error. "
+                        + "At d = 2 and m = 1, equation (6) gives the Euler number −1 and A₁ = 1.")),
+                    Paragraph(Text(
+                        "For d = 1, the reciprocal series in equation (6) is exp(−x), so its mth "
+                        + "exponential generating function coefficient is (−1)ᵐ. The decreasing permutation "
+                        + "is the unique permutation of [m] with descent set {1, …, m−1}, so Aₘ = 1.")),
+                    Paragraph(Text(
+                        "Stanley’s Exponential Structures, Example 2.4 (pp. 75–76) and equation (8) "
+                        + "(p. 80), give the classical unordered series with a fresh bottom. Ehrenborg–Jung "
+                        + "explicitly identify the unordered descent count for d ≥ 2. "
                         + "The classical reciprocal and negative-logarithm series already imply the Möbius "
                         + "recurrence by differentiation. The proof here obtains both recurrences by finite cuts."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sagan-sundaram-2026-question-2-5"),
+                    ResolutionKind.Proved)))));
 }

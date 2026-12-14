@@ -5,6 +5,7 @@ import Reg.Support.SingleDependentReadout
 namespace Reg.D5.S3.Combinatorics.Partitions.SaganSundaramMobiusEquivalence
 
 open SaganSundaram
+open SaganMobius.CutChain (orderedNumber unorderedNumber)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open _root_.Reg.Support.SingleDependentReadout (sensitivity)
@@ -40,14 +41,14 @@ private theorem A_two : A 1 2 = 1 := by
 abbrev orderedArena : Arena where
   signature := signature
   Law R := ∀ {d : ℕ} (_hd : 0 < d),
-    (∀ m : ℕ, 0 < m → orderedMobius d m = R.readout () d m) ↔
-    (∀ m : ℕ, 0 < m → unorderedMobius d m = signedB d m)
+    (∀ m : ℕ, 0 < m → orderedNumber d m = R.readout () d m) ↔
+    (∀ m : ℕ, 0 < m → unorderedNumber d m = signedB d m)
 
 abbrev unorderedArena : Arena where
   signature := signature
   Law R := ∀ {d : ℕ} (_hd : 0 < d),
-    (∀ m : ℕ, 0 < m → orderedMobius d m = signedA d m) ↔
-    (∀ m : ℕ, 0 < m → unorderedMobius d m = R.readout () d m)
+    (∀ m : ℕ, 0 < m → orderedNumber d m = signedA d m) ↔
+    (∀ m : ℕ, 0 < m → unorderedNumber d m = R.readout () d m)
 
 /-- Matching a Möbius family everywhere and shifting it everywhere give opposite
 truth values at the fixed block size one. -/
@@ -65,13 +66,13 @@ private theorem hasRejectedReadout (number : ℕ → ℕ → ℤ) (other : Prop)
     exact holds (h.mp (fun _ _ => rfl))
 
 private theorem orderedRejected : ∃ bad, ¬ orderedArena.Law bad := by
-  obtain ⟨bad, rejects⟩ := hasRejectedReadout orderedMobius
-    (∀ m : ℕ, 0 < m → unorderedMobius 1 m = signedB 1 m)
+  obtain ⟨bad, rejects⟩ := hasRejectedReadout orderedNumber
+    (∀ m : ℕ, 0 < m → unorderedNumber 1 m = signedB 1 m)
   exact ⟨bad, fun h => rejects (h (d := 1) (by decide))⟩
 
 private theorem unorderedRejected : ∃ bad, ¬ unorderedArena.Law bad := by
-  obtain ⟨bad, rejects⟩ := hasRejectedReadout unorderedMobius
-    (∀ m : ℕ, 0 < m → orderedMobius 1 m = signedA 1 m)
+  obtain ⟨bad, rejects⟩ := hasRejectedReadout unorderedNumber
+    (∀ m : ℕ, 0 < m → orderedNumber 1 m = signedA 1 m)
   exact ⟨bad, fun h => rejects (h (d := 1) (by decide)).symm⟩
 
 def orderedFamily : Registration orderedArena (type_of% @question_2_5_exact) where
