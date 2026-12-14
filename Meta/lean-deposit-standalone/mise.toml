@@ -1,20 +1,20 @@
-# Lean deposit source 714089675387d946deaccf9ee77afe482270682a
+# Lean deposit source c307b97e5816a596d3bfc79ec59dabed7bc5e9f2
 [tools."http:trureturing-lean-deposit"]
-version = "0.1.0-alpha.4.pr.195"
+version = "0.1.0-alpha.8.pr.453"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-lean-deposit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.4.pr.195/trureturing-lean-deposit-linux-aarch64.tar.gz"
-checksum = "sha256:d69a450d4d37b5c397dad1f213dc468df7b4b3be672512b2733dadc4ffe37df7"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.8.pr.453/trureturing-lean-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:cd9ed89772f6edd6bb8927cd18c87b84c84ecc41cd1cc974a726bd3917b87693"
 
 [tools."http:trureturing-lean-deposit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.4.pr.195/trureturing-lean-deposit-linux-x86_64.tar.gz"
-checksum = "sha256:cbb6ad9a889a3651963c7d6fd679e8380b0cb69affec3179d04a07d5363c8c8c"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.8.pr.453/trureturing-lean-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:e006c0e4217274db15ba3d9d72cf23faf08b856a9031f468dc2b98aa26d08c85"
 
 [tools."http:trureturing-lean-deposit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.4.pr.195/trureturing-lean-deposit-macos-aarch64.tar.gz"
-checksum = "sha256:00cfbd11eecbfdd4f928c55f50214383e1fe117a88f4499c0616fc49def64759"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.8.pr.453/trureturing-lean-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:b6f70d2b3846f01e10d9c19161e98a188ed981cfc0fe93cef463d95b524e966d"
 
 [vars]
 filemap_dag_ledger_align_writer_sha256 = "92816019ff81d1d7193eb3224be3bd6a823e9fc3b34bccbe9877e55fc57efb9a"
