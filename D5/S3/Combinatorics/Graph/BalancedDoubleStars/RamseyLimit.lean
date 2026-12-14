@@ -578,4 +578,84 @@ theorem ramsey_clone (a q : Nat) (hq : 0 < q) :
     fun h => hχ' (copy_pullback h)
   simpa [n, Nat.mul_comm] using le_ramsey_of_avoiding hav
 
+open Filter Topology
+
+private noncomputable def shiftedRatio (m : Nat) : ℝ := (↑(ramsey (m - 1) - 1) : ℝ) / m
+
+private theorem shiftedRatio_le_three (m : Nat) : shiftedRatio m ≤ 3 := by
+  by_cases hm : m = 0
+  · simp [shiftedRatio, hm]
+  have hm' : 0 < (m : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hm
+  have hb := ramsey_le_linear (m - 1)
+  have h : ramsey (m - 1) - 1 ≤ 3 * m := by omega
+  exact (div_le_iff₀ hm').mpr (by exact_mod_cast h)
+
+private theorem shiftedRatio_lower (m n : Nat) (hm : 0 < m) (hn : m ≤ n) :
+    shiftedRatio m * (1 - (↑(n % m) : ℝ) / n) ≤ shiftedRatio n := by
+  have hq : 0 < n / m := Nat.div_pos hn hm
+  have hfac : n / m * m ≤ n := Nat.div_mul_le_self _ _
+  have hm₀ : 0 < (m : ℝ) := by exact_mod_cast hm
+  have hn₀ : 0 < (n : ℝ) := by exact_mod_cast hm.trans_le hn
+  have hc := ramsey_clone (m - 1) (n / m) hq
+  have hsucc : m - 1 + 1 = m := by omega
+  rw [hsucc] at hc
+  have hmono := ramsey_mono (Nat.sub_le_sub_right hfac 1)
+  have hnum : n / m * (ramsey (m - 1) - 1) ≤ ramsey (n - 1) - 1 := by omega
+  have hcast : (↑(n / m) : ℝ) * ↑(ramsey (m - 1) - 1) ≤ ↑(ramsey (n - 1) - 1) := by
+    exact_mod_cast hnum
+  have hdiv : (↑(n % m) : ℝ) + ↑(n / m) * m = n := by
+    exact_mod_cast (show n % m + n / m * m = n by
+      rw [Nat.mul_comm (n / m), Nat.mod_add_div])
+  unfold shiftedRatio
+  rw [← div_self hn₀.ne' , ← sub_div, ← mul_div_assoc, div_le_div_iff_of_pos_right hn₀,
+    ← eq_sub_iff_add_eq'.mpr hdiv]
+  calc
+    _ = (↑(n / m) : ℝ) * ↑(ramsey (m - 1) - 1) := by field_simp
+    _ ≤ _ := hcast
+
+private theorem shiftedRatio_tendsto :
+    Tendsto shiftedRatio atTop (𝓝 (sSup (shiftedRatio '' Set.Ici 2))) := by
+  let S := shiftedRatio '' Set.Ici 2
+  have hne : S.Nonempty := ⟨shiftedRatio 2, 2, by simp, rfl⟩
+  have hbdd : BddAbove S := ⟨3, by rintro _ ⟨m, _, rfl⟩; exact shiftedRatio_le_three m⟩
+  apply tendsto_order.mpr
+  constructor
+  · intro r hr
+    obtain ⟨_, ⟨m, hm, rfl⟩, hrm⟩ := exists_lt_of_lt_csSup hne hr
+    have hm' : 0 < m := lt_of_lt_of_le (by decide : 0 < 2) (Set.mem_Ici.mp hm)
+    have hlim : Tendsto (fun n : Nat => shiftedRatio m * (1 - (↑(n % m) : ℝ) / n))
+        atTop (𝓝 (shiftedRatio m)) := by
+      simpa only [sub_zero, mul_one] using
+        (tendsto_const_nhds (x := shiftedRatio m)).mul
+          ((tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_mod_div_atTop_nhds_zero_nat hm'))
+    filter_upwards [(tendsto_order.mp hlim).1 r hrm, eventually_ge_atTop m] with n hn hmn
+    exact hn.trans_le (shiftedRatio_lower m n hm' hmn)
+  · intro r hr
+    filter_upwards [eventually_ge_atTop (2 : Nat)] with n hn
+    exact (le_csSup hbdd ⟨n, hn, rfl⟩).trans_lt hr
+
+/-- Existence in Khamseh–Safareh Problem 9.2, with the limit characterized
+as the supremum of all shifted positive-leaf Ramsey ratios. -/
+theorem ramsey_ratio_tendsto :
+    Tendsto (fun a : Nat => (ramsey a : ℝ) / a) atTop
+      (𝓝 (sSup ((fun m : Nat => (↑(ramsey (m - 1) - 1) : ℝ) / m) '' Set.Ici 2))) := by
+  have hshift : Tendsto (fun a : Nat => shiftedRatio (a + 1))
+      atTop (𝓝 (sSup (shiftedRatio '' Set.Ici 2))) :=
+    (tendsto_add_atTop_iff_nat 1).mpr shiftedRatio_tendsto
+  have hscale : Tendsto (fun a : Nat => (1 + (a : ℝ)) / a) atTop (𝓝 1) := by
+    simpa using tendsto_add_mul_div_add_mul_atTop_nhds
+      (𝕜 := ℝ) 1 0 1 (d := 1) one_ne_zero
+  have hadd : Tendsto (fun a : Nat => (1 : ℝ) / a) atTop (𝓝 0) :=
+    tendsto_const_div_atTop_nhds_zero_nat 1
+  have hlim := (hshift.mul hscale).add hadd
+  simp only [mul_one, add_zero] at hlim
+  apply hlim.congr'
+  filter_upwards [eventually_ge_atTop (1 : Nat)] with a ha
+  have hR : 1 ≤ ramsey a := by have := spanning_order_le_ramsey a; omega
+  have ha₀ : (a : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (zero_lt_one.trans_le ha)
+  have ha₁ : (a : ℝ) + 1 ≠ 0 := by positivity
+  simp only [shiftedRatio, Nat.add_sub_cancel, Nat.cast_sub hR, Nat.cast_one, Nat.cast_add]
+  field_simp
+  ring
+
 end D5.S3.Combinatorics.Graph.BalancedDoubleStars
