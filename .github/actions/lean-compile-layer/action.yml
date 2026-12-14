@@ -103,6 +103,191 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Read the signed stage common from the prior fixed build
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16518308084
+        run-id: 48485892262
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original common compiler layer on the new caller
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16518308084" | jq -e '.id == 16518308084 and .digest == "sha256:2a2e0c040d4ef8b5530b9fdac9f7532f27e3d523781b1bea34d36f4c54bdb017" and .name == "lean-compile-48485892262-common" and .size_in_bytes == 3773237266 and .expired == false and .workflow_run == {"id":48485892262,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-build-216-fixed-9778c7cf08ab-tests","head_sha":"7d4b38821aaec1050060d6f10d8aa48e0600fa34"}'
+        issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/profile.toml Meta/compile-layer-build/mise.toml)"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/config.json")" = "20c8f01a4434ef77cf5c12c4311f37adb262f695"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/profile.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-build/mise.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage common --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/common.tar.gz"
+        bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=common issuer=$issuer controller=$candidate artifact=16518308084 digest=sha256:2a2e0c040d4ef8b5530b9fdac9f7532f27e3d523781b1bea34d36f4c54bdb017"
+    - name: Read the signed stage 0 from the prior fixed build
+      if: inputs.stage == '0' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16720486602
+        run-id: 48848795707
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 0 compiler layer on the new caller
+      if: inputs.stage == '0' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16720486602" | jq -e '.id == 16720486602 and .digest == "sha256:fe3f3b11596641f0a2e1b00491156ceeaec4fb69090b219016e99b8153b65d4b" and .name == "lean-compile-48848795707-0" and .size_in_bytes == 7538403559 and .expired == false and .workflow_run == {"id":48848795707,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests","head_sha":"b9fcaa72dcde8eaa37181454f3f2634081c33031"}'
+        issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/profile.toml Meta/compile-layer-build/mise.toml)"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/config.json")" = "20c8f01a4434ef77cf5c12c4311f37adb262f695"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/profile.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-build/mise.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 0 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/0.tar.gz"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 0 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=0 issuer=$issuer controller=$candidate artifact=16720486602 digest=sha256:fe3f3b11596641f0a2e1b00491156ceeaec4fb69090b219016e99b8153b65d4b"
+    - name: Read the signed stage 1 from the prior fixed build
+      if: inputs.stage == '1' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16683780023
+        run-id: 48848795707
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 1 compiler layer on the new caller
+      if: inputs.stage == '1' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16683780023" | jq -e '.id == 16683780023 and .digest == "sha256:83f3ec11390105e9cac536b5261aa6352f71ce45782dde91a68008bb0bc2cb21" and .name == "lean-compile-48848795707-1" and .size_in_bytes == 4972422663 and .expired == false and .workflow_run == {"id":48848795707,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests","head_sha":"b9fcaa72dcde8eaa37181454f3f2634081c33031"}'
+        issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/profile.toml Meta/compile-layer-build/mise.toml)"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/config.json")" = "20c8f01a4434ef77cf5c12c4311f37adb262f695"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/profile.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-build/mise.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 1 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/1.tar.gz"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 1 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=1 issuer=$issuer controller=$candidate artifact=16683780023 digest=sha256:83f3ec11390105e9cac536b5261aa6352f71ce45782dde91a68008bb0bc2cb21"
+    - name: Read the signed stage 2 from the prior fixed build
+      if: inputs.stage == '2' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16662385319
+        run-id: 48848795707
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 2 compiler layer on the new caller
+      if: inputs.stage == '2' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16662385319" | jq -e '.id == 16662385319 and .digest == "sha256:9dc91cc20366b306e811d8fe081a59318939dda9457d07158d73c5499f4474f2" and .name == "lean-compile-48848795707-2" and .size_in_bytes == 2436462295 and .expired == false and .workflow_run == {"id":48848795707,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-worker-recovery-7d4b38821aae-tests","head_sha":"b9fcaa72dcde8eaa37181454f3f2634081c33031"}'
+        issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/profile.toml Meta/compile-layer-build/mise.toml)"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/config.json")" = "20c8f01a4434ef77cf5c12c4311f37adb262f695"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/profile.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-build/mise.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 2 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/2.tar.gz"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 2 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=2 issuer=$issuer controller=$candidate artifact=16662385319 digest=sha256:9dc91cc20366b306e811d8fe081a59318939dda9457d07158d73c5499f4474f2"
+    - name: Read the signed stage 3 from the prior fixed build
+      if: inputs.stage == '3' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16797777615
+        run-id: 49364977149
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 3 compiler layer on the new caller
+      if: inputs.stage == '3' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16797777615" | jq -e '.id == 16797777615 and .digest == "sha256:d50fe319bd5046b29d66847fe374b37bc42a86bfd20b816554a70c09d4e99570" and .name == "lean-compile-49364977149-3" and .size_in_bytes == 3397724863 and .expired == false and .workflow_run == {"id":49364977149,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-stage-28-installed-stage3-7d4b38821aae-tests","head_sha":"de83aabccc6f9076db0939a188a78c0e03ade3dd"}'
+        issuer=7d4b38821aaec1050060d6f10d8aa48e0600fa34
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/profile.toml Meta/compile-layer-build/mise.toml)"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/config.json")" = "20c8f01a4434ef77cf5c12c4311f37adb262f695"
+        test "$(git rev-parse "$candidate:.github/fixtures/compiler-stage-build/profile.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-build/mise.toml")" = "e45824c41142795f49d3f809a786a1bf34c4d4c6"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 3 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/3.tar.gz"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 3 --artifacts "$directory"
+        echo "ROW28_SIGNED_LAYER stage=3 issuer=$issuer controller=$candidate artifact=16797777615 digest=sha256:d50fe319bd5046b29d66847fe374b37bc42a86bfd20b816554a70c09d4e99570"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
