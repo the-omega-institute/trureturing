@@ -2,15 +2,15 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.DegreeMonotone;
 
 internal sealed class CaroDegreeMonotoneExtremalRefutationDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.";
     private static readonly LibraryNoteRef CaroTuza =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/carotuza2026degreemonotone");
+        LibraryNoteRef.Create("D5/L/DirectedGraphs/carotuza2026degreemonotone");
     private static readonly LibraryNoteRef CaroLauriZarb =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/carolaurizarb2014degreemonotone");
+        LibraryNoteRef.Create("D5/L/DirectedGraphs/carolaurizarb2014degreemonotone");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A 49-vertex connected graph with 1024 edges exceeds the distinct-part benchmark of 1021.",

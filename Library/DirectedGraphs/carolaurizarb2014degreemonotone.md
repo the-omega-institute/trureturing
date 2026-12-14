@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.1405.1812
 url: https://arxiv.org/abs/1405.1812v1
 claim: "Section 5 conjectures equality between the degree-monotone-path extremum and the distinct-part complete multipartite benchmark."
 strata_touched:
-  - D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation
+  - D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation
 license: citation-only
 triage: anchor
 ---

@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.2612.16388
 url: https://arxiv.org/abs/2612.16388v1
 claim: "Section 6(1) asks whether the degree-monotone-path extremum equals the distinct-part benchmark for all n at or above the triangular threshold."
 strata_touched:
-  - D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation
+  - D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation
 license: citation-only
 triage: anchor
 ---

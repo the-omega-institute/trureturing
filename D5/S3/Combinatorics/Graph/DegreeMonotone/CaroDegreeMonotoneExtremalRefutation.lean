@@ -1,9 +1,9 @@
-/- GID: D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation
+/- GID: D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation
+   mirror-B: D5/B/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation.claim; result=D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation.result; claim=D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.claim; result=D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.result; claim=D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.claim
    digest: A connected graph of order 49 exceeds the distinct-part benchmark by three edges. -/
 
 /-

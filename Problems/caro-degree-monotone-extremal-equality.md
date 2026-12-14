@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2612.16388
 url: https://arxiv.org/abs/2612.16388v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/CaroDegreeMonotoneExtremalRefutation.result
+  - D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.result
 ---
 
 # The distinct-part benchmark for degree-monotone paths
