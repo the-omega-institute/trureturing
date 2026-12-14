@@ -94,7 +94,7 @@ theorem moving_reduced_minimizer {rho k : ℝ} (hRoot : anchorRadialNumerator rh
   exact le_of_mul_le_mul_left (le_of_add_le_add_left (hZle.trans (hQle x hx))) (pow_pos ht 2)
 
 set_option maxHeartbeats 1000000 in
-private theorem interior_optimizer_depth {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem interior_optimizer_depth {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     {s : ℝ × ℝ → ℝ × ℝ}
     (hUnique : ∀ᶠ v in 𝓝 ((0,k),(k,k)), movingGradient rho v = 0 ↔ s v.1 = v.2) :

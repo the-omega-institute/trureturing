@@ -197,4 +197,100 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Convergence
 
+namespace UnitCentered
+
+open Real TraceClass
+
+private abbrev signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {r : ℝ}, 0 ≤ r → ∀ {J : Set ℝ}, MeasurableSet J →
+    Ioo 0 r ⊆ J → J ⊆ Ioi 0 →
+    ∀ (hC : MemLp (tailKernel 1 r J) 2 volPair)
+      (hCT : IsTraceClass (integralKernelOp vol (tailKernel 1 r J) hC)),
+      let n := traceNorm (integralKernelOp vol (tailKernel 1 r J) hC) hCT
+      0 ≤ n - 1 / 2 * log (1 + 2 * R.readout () () r) ∧
+        (0 < r → 0 < n - 1 / 2 * log (1 + 2 * r)) ∧
+        n - 1 / 2 * log (1 + 2 * r) ≤
+          sqrt 2 * (1 - exp (-2) / 2) + sqrt π * sqrt (r / (1 + r))
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ r => r) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro hlaw
+  obtain ⟨hK, hT, _⟩ := cauchy_corner_tail_trace 1 0 0 (Ioi 0) one_pos le_rfl le_rfl
+    measurableSet_Ioi Subset.rfl
+  have hzeroK : tailKernel 1 0 (Ioi 0) = 0 := by
+    funext q
+    simp [tailKernel]
+  have hzeroOp : integralKernelOp vol _ hK = 0 := by
+    ext1 f
+    apply Lp.ext
+    filter_upwards [integralKernelOp_ae vol _ hK f, Lp.coeFn_zero ℂ 2 vol] with x hx hz
+    change (integralKernelOp vol _ hK f : ℝ → ℂ) x = (0 : Lp ℂ 2 vol) x
+    rw [hx, hz]
+    simp [hzeroK]
+  have hnorm : traceNorm (integralKernelOp vol _ hK) hT = 0 :=
+    (traceNorm_transport hzeroOp hT).trans (by rw [traceNorm_zero])
+  have hbad := (hlaw (r := 0) le_rfl (J := Ioi 0) measurableSet_Ioi
+    (fun _ hx => hx.1) Subset.rfl hK hT).1
+  change 0 ≤ traceNorm _ hT - 1 / 2 * log (1 + 2 * (1 : ℝ)) at hbad
+  rw [hnorm] at hbad
+  have hpos := log_pos (show 1 < 1 + 2 * (1 : ℝ) by norm_num)
+  exact (not_le_of_gt (mul_pos (by norm_num : (0 : ℝ) < 1 / 2) hpos)) (sub_nonneg.mp hbad)
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  exact ⟨(), 0, 1, by change (0 : ℝ) ≠ 1; exact zero_ne_one⟩
+
+def source : Registration arena (type_of% (@cauchy_corner_unit_rectangle_centered_bounds)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨cauchy_corner_unit_rectangle_centered_bounds, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@cauchy_corner_unit_rectangle_centered_bounds) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.Fourier.CauchyCornerRectangle.cauchy_corner_unit_rectangle_centered_bounds.__information_unit
+  realizationName := `Reg.D5.S3.Analytic.Fourier.CauchyCornerRectangle.UnitCentered.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.Fourier.CauchyCornerRectangle
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg", "arg", "arg", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+end UnitCentered
+
 end Reg.D5.S3.Analytic.Fourier.CauchyCornerRectangle

@@ -53,6 +53,21 @@ internal sealed class CauchyCornerThinCorrectionDocument : IScribeDocumentDefini
                     + "and square-root linearization give the first-order coefficient. "
                     + "The trace-ideal remainder controls the difference between the "
                     + "truncation and the zero-extended Cauchy operator."))),
+            DescribeRole.Theorem),
+        Describe.Lean(
+            DescribeId.Create("cauchy-corner-thin-book-moments"),
+            DeclarationHandle.Create(
+                "D5/S3/Analytic/Fourier/CauchyCornerThinCorrection.cauchy_thin_book_moments"),
+            H("Moments of the constant and linear kernel terms"),
+            StatementSource.WithoutFormula(),
+            AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(
+                "For J = (0,s) or the positive half-line, use q(y) = (1 − iy)⁻¹ and "
+                + "p(y) = iq(y)². Integrating |q|² gives the angle θ. Integrating |p|² gives "
+                + "D = (θ + sin θ cos θ)/2. The integral of the conjugate of q times p "
+                + "has real part −sin² θ/2 and imaginary part D. Both functions are square "
+                + "integrable on J, their conjugated product is integrable, and the Gram "
+                + "determinant is (θ² − sin² θ)/4."))),
             DescribeRole.Theorem))));
 
     private static Formula Statement()
