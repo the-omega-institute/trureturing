@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/batal2026generatingmagic -->
+<!-- GID: D5/L/EdgeLabeling/batal2026generatingmagic -->
 
 # Batal's generating distance magic conjecture
 

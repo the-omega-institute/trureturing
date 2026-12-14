@@ -7,7 +7,7 @@ internal sealed class BatalGeneratingMagicRefutationDocument : IScribeDocumentDe
     private const string Module =
         "D5/S3/Combinatorics/Graph/DistanceMagic/BatalGeneratingMagicRefutation";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/batal2026generatingmagic");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/batal2026generatingmagic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A twelve-vertex distance magic graph refutes Batal's Conjecture 4.4.",
