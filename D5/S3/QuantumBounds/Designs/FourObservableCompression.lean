@@ -332,7 +332,7 @@ private theorem rotate_pairing {T : E →ₗ[ℝ] E} {a b : ℝ}
       hcross', hdiag, hentry] <;> ring
 
 omit [FiniteDimensional ℝ E] in
-private theorem extend_frame (v : Four → E) (hv : Orthonormal ℝ v) :
+theorem extend_frame (v : Four → E) (hv : Orthonormal ℝ v) :
     ∃ Q : Frame E, ∀ i : Four, Q (basis i) = v i := by
   let A : Coordinates →ₗ[ℝ] E := basis.toBasis.constr ℝ v
   have hA (i : Four) : A (basis i) = v i := basis.toBasis.constr_basis ℝ v i
@@ -432,7 +432,7 @@ theorem sharp_compression_range (T : E →ₗ[ℝ] E) (a b : ℝ)
 
 private abbrev weight (a b : ℝ) : Fin 2 → ℝ := ![a, b]
 
-private theorem canonical_action_left (a b : ℝ) (j : Fin 2) :
+theorem canonical_action_left (a b : ℝ) (j : Fin 2) :
     (skewCanonical a b).toEuclideanLin (basis (left j)) =
       weight a b j • basis (right j) := by
   ext i
@@ -440,7 +440,7 @@ private theorem canonical_action_left (a b : ℝ) (j : Fin 2) :
   rcases i with i | i <;> fin_cases j <;> fin_cases i <;>
     simp [basis, EuclideanSpace.basisFun_apply, skewCanonical, Matrix.toLpLin_apply]
 
-private theorem canonical_action_right (a b : ℝ) (j : Fin 2) :
+theorem canonical_action_right (a b : ℝ) (j : Fin 2) :
     (skewCanonical a b).toEuclideanLin (basis (right j)) =
       (-weight a b j) • basis (left j) := by
   ext i

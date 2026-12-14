@@ -365,7 +365,7 @@ theorem coordinates_covariance_kernel (p : d → ℝ) (hp : ∀ i, 0 ≤ p i)
 
 
 omit [LinearOrder d] in
-private theorem diagonal_finrank (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) :
+theorem diagonal_finrank (p : d → ℝ) (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) :
     Module.finrank ℝ (diagonalMean p).ker + 1 = Fintype.card (Support p) := by
   have h : diagonalMean p (WithLp.toLp 2 (fun i : Support p => Real.sqrt (p i.1))) = 1 := by
     change (∑ i : Support p, Real.sqrt (p i.1) * Real.sqrt (p i.1)) = 1
