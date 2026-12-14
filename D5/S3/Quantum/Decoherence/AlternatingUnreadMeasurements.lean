@@ -117,15 +117,6 @@ theorem component_eq_of_edges (B : Matrix ι ι ℝ) {f : Sum ι ι → ℂ}
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
-/-- The norm deficit and equality conditions of the overlap on real amplitudes. -/
-theorem overlap_energy (U : Matrix ι ι ℂ) (hU : U ∈ unitaryGroup ι ℂ) (x : ι → ℝ) :
-    let B := transitionMatrix U
-    energy x - energy (B *ᵥ x) = (∑ j, ∑ i, B j i * (x i - (B *ᵥ x) j) ^ 2) ∧
-      (energy (B *ᵥ x) = energy x ↔
-        ∀ i j, 0 < B j i → x i = (B *ᵥ x) j) := by
-  have hB := (projected_dynamics_is_unistochastic U x hU).2.2.1
-  exact ⟨variance _ hB x, energy_eq_iff_edges _ hB x⟩
-
 /-- Diagonal entries in second-basis coordinates, followed by transport back to the first basis. -/
 def secondReadout (U X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   unitaryEvolution (star U) (projectiveReadout (unitaryEvolution U X))
@@ -501,23 +492,6 @@ theorem return_eigenvalue_le_one (B : Matrix ι ι ℝ) (hB : B ∈ doublyStocha
 def subunitSingularValue (B : Matrix ι ι ℝ) : ℝ :=
   Real.sqrt ((univ.filter fun i => returnEigenvalue B i < 1).sup fun i =>
     (⟨returnEigenvalue B i, (gram_pos B).eigenvalues_nonneg i⟩ : ℝ≥0) : ℝ≥0)
-
-/-- Squared energies in both coordinate conventions.
-The sum coefficients are the squared coordinates in a real orthonormal return eigenbasis. -/
-theorem return_spectral_energy (U : Matrix ι ι ℂ) (hU : U ∈ unitaryGroup ι ℂ)
-    (x : EuclideanSpace ℝ ι) (n : ℕ) :
-    let B := transitionMatrix U
-    (∀ i, 0 ≤ returnEigenvalue B i ∧ returnEigenvalue B i ≤ 1) ∧
-      energy (B *ᵥ ((Bᵀ * B) ^ n *ᵥ (x : ι → ℝ))) =
-        ∑ i, (returnBasis B).repr x i ^ 2 * returnEigenvalue B i ^ (2 * n + 1) ∧
-      energy ((Bᵀ * B) ^ n *ᵥ (x : ι → ℝ)) =
-        ∑ i, (returnBasis B).repr x i ^ 2 * returnEigenvalue B i ^ (2 * n) := by
-  dsimp only
-  let B := transitionMatrix U
-  have hB := (projected_dynamics_is_unistochastic U (0 : ι → ℝ) hU).2.2.1
-  refine ⟨fun i => ⟨(gram_pos B).eigenvalues_nonneg i, return_eigenvalue_le_one B hB i⟩, ?_, ?_⟩
-  · rw [half_return_form, gram_power_form]
-  · rw [full_return_form, gram_power_form]
 
 /-- A real coordinate direction has no component along any unit singular mode. -/
 def Centered (B : Matrix ι ι ℝ) (x : EuclideanSpace ℝ ι) : Prop :=

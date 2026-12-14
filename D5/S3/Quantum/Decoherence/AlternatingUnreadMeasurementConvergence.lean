@@ -520,7 +520,7 @@ private theorem eigenpair_error (B : Matrix ι ι ℝ) (i : ι) (n : ℕ) :
 open scoped ComplexOrder MatrixOrder in
 /-- A positive definite trace-one state attains the sharp ratio whenever the
 subunit singular value is positive. The initial residual has positive norm. -/
-theorem positive_density_attains [Nonempty ι] (U : Matrix ι ι ℂ)
+theorem positive_density_attains (U : Matrix ι ι ℂ)
     (hU : U ∈ unitaryGroup ι ℂ) (hs : 0 < subunitSingularValue (transitionMatrix U)) :
     ∃ ρ : D5.S3.Quantum.Foundation.FiniteStateChannel.DensityState ι,
       let X : Matrix ι ι ℂ := CStarMatrix.ofMatrix.symm ρ.1
@@ -536,6 +536,7 @@ theorem positive_density_attains [Nonempty ι] (U : Matrix ι ι ℂ)
     have h : 0 < s ^ 2 := pow_pos hs _
     exact_mod_cast hsq ▸ h
   obtain ⟨i, hi, heigen⟩ := subunitSquare_attained B hpos
+  letI : Nonempty ι := ⟨i⟩
   let x := returnBasis B i
   have hx : Centered B x := centered_basis B i hi
   let d : ℝ := Fintype.card ι
@@ -641,7 +642,7 @@ theorem positive_density_attains [Nonempty ι] (U : Matrix ι ι ℂ)
 open scoped ComplexOrder MatrixOrder in
 /-- The same flatness criterion applies when the convergence time is allowed to
 depend on the initial density state. -/
-theorem finite_density_pairs_iff_flat [Nonempty ι] (U : Matrix ι ι ℂ)
+theorem finite_density_pairs_iff_flat (U : Matrix ι ι ℂ)
     (hU : U ∈ unitaryGroup ι ℂ) :
     (∀ ρ : D5.S3.Quantum.Foundation.FiniteStateChannel.DensityState ι,
       ∃ n : ℕ, (pairReadout U)^[n + 1] (CStarMatrix.ofMatrix.symm ρ.1) =

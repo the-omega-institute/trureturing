@@ -216,16 +216,6 @@ theorem sharp_first_basis_return (U : Matrix ι ι ℂ) (hU : U ∈ unitaryGroup
     exact h
 
 omit [DecidableEq ι] in
-/-- Independent permutations of the two bases act on the return only through
-the first-basis permutation. -/
-theorem return_reindex (B : Matrix ι ι ℝ) (rows columns : Equiv.Perm ι) :
-    (Matrix.reindex rows columns B)ᵀ * Matrix.reindex rows columns B =
-      Matrix.reindex columns columns (Bᵀ * B) := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-  exact Equiv.sum_comp rows.symm (fun k => B k (columns.symm i) * B k (columns.symm j))
-
-omit [DecidableEq ι] in
 private theorem full_support_component (B : Matrix ι ι ℝ) [Nonempty ι]
     (h : ∀ i j, 0 < B j i) (a : Sum ι ι) : columns B a = univ := by
   let j0 : ι := Classical.choice ‹Nonempty ι›
@@ -240,26 +230,6 @@ private theorem full_support_component (B : Matrix ι ι ℝ) [Nonempty ι]
   | inr j =>
     have hj : SameComponent B (.inl i) (.inr j) := .rel _ _ (h i j)
     exact .symm _ _ hj
-
-/-- Every all-flat overlap, including the Fourier overlap, reaches the globally
-uniform diagonal with the input trace after one pair. -/
-theorem uniform_overlap_one_pair [Nonempty ι] (U : Matrix ι ι ℂ)
-    (hU : U ∈ unitaryGroup ι ℂ)
-    (hflat : ∀ i j, transitionMatrix U j i = (Fintype.card ι : ℝ)⁻¹)
-    (X : Matrix ι ι ℂ) :
-    pairReadout U X = diagonal (fun _ => Matrix.trace X / (Fintype.card ι : ℂ)) := by
-  have hp : ∀ i j, 0 < transitionMatrix U j i := by
-    intro i j
-    rw [hflat]
-    exact inv_pos.mpr (by exact_mod_cast Fintype.card_pos (α := ι))
-  have hf : FlatComponents (transitionMatrix U) := by
-    intro i j
-    rw [hflat, full_support_component _ hp, card_univ]
-    simp
-  rw [(finite_pairs_iff_flat U hU).2.mpr hf, componentReadout]
-  apply congrArg diagonal
-  funext i
-  simp [componentAverage, full_support_component _ hp, Matrix.trace]
 
 /-- A real plane rotation written as a complex unitary candidate. -/
 def planeRotation (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -380,99 +350,5 @@ theorem no_uniform_two_label_rate (r : ℝ) (hr : r < 1) :
     have ha := hnear θ hdist
     rw [Real.dist_eq, abs_lt] at ha
     exact (show r < Real.cos (2 * θ) by linarith [ha.1]).trans_le (le_abs_self _)
-
-/-- The direct sum of a singleton and a two-dimensional Hadamard basis. -/
-def singletonHadamard : Matrix (Fin 3) (Fin 3) ℂ :=
-  let a : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
-  !![1, 0, 0; 0, a, a; 0, a, -a]
-
-private theorem singleton_hadamard_unitary : singletonHadamard ∈ unitaryGroup (Fin 3) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff]
-  have ha : (Real.sqrt 2 / 2) ^ 2 = (1 / 2 : ℝ) := by
-    rw [div_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
-  have hc : (((Real.sqrt 2 / 2 : ℝ) : ℂ)) ^ 2 = (1 / 2 : ℂ) := by
-    rw [← Complex.ofReal_pow, ha]
-    norm_num
-  ext j i
-  fin_cases j <;> fin_cases i <;>
-    simp [singletonHadamard, Matrix.mul_apply, Matrix.star_apply, Fin.sum_univ_succ,
-      -Complex.ofReal_div, -Complex.ofReal_ofNat]
-  all_goals linear_combination 2 * hc
-
-private theorem singleton_hadamard_overlap :
-    transitionMatrix singletonHadamard =
-      !![1, 0, 0; 0, 1 / 2, 1 / 2; 0, 1 / 2, 1 / 2] := by
-  have ha : (Real.sqrt 2 / 2) ^ 2 = (1 / 2 : ℝ) := by
-    rw [div_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
-  ext j i
-  fin_cases j <;> fin_cases i <;>
-    norm_num [transitionMatrix, RHLinalg.normSqMatrix, singletonHadamard, Complex.norm_real, sq_abs, ha, abs_of_nonneg (Real.sqrt_nonneg 2)]
-
-private def singletonSide : Sum (Fin 3) (Fin 3) → Bool :=
-  Sum.elim (fun i => decide (i = 0)) (fun j => decide (j = 0))
-
-private theorem singleton_component (a b : Sum (Fin 3) (Fin 3)) :
-    SameComponent (transitionMatrix singletonHadamard) a b ↔ singletonSide a = singletonSide b := by
-  let B := transitionMatrix singletonHadamard
-  have he (i j : Fin 3) : 0 < B j i ↔ singletonSide (.inl i) = singletonSide (.inr j) := by
-    change 0 < transitionMatrix singletonHadamard j i ↔ _
-    rw [singleton_hadamard_overlap]
-    fin_cases i <;> fin_cases j <;> norm_num [singletonSide]
-  constructor
-  · intro hab
-    have hf := component_eq_of_edges B (f := fun c => if singletonSide c then 1 else 0)
-      (fun i j hij => by rw [(he i j).mp hij]) hab
-    cases ha : singletonSide a <;> cases hb : singletonSide b <;> simp [ha, hb] at hf ⊢
-  · intro hab
-    cases a with
-    | inl i =>
-      cases b with
-      | inl k =>
-        have hf : SameComponent B (.inl k) (.inr i) := .rel _ _ ((he k i).mpr hab.symm)
-        have hg : SameComponent B (.inl i) (.inr i) := .rel _ _ ((he i i).mpr rfl)
-        exact .trans _ _ _ hg (.symm _ _ hf)
-      | inr j => exact .rel _ _ ((he i j).mpr hab)
-    | inr j =>
-      cases b with
-      | inl i => exact .symm _ _ (.rel _ _ ((he i j).mpr hab.symm))
-      | inr k =>
-        have hf : SameComponent B (.inl j) (.inr j) := .rel _ _ ((he j j).mpr rfl)
-        have hg : SameComponent B (.inl j) (.inr k) := .rel _ _ ((he j k).mpr hab)
-        exact .trans _ _ _ (.symm _ _ hf) hg
-
-/-- The singleton–Hadamard example has two surviving masses and still converges in one pair. -/
-theorem singleton_hadamard_one_pair :
-    let U := singletonHadamard
-    let B := transitionMatrix U
-    U ∈ unitaryGroup (Fin 3) ℂ ∧ (columnComponents B).card = 2 ∧
-      ∀ X : Matrix (Fin 3) (Fin 3) ℂ, pairReadout U X =
-        Matrix.diagonal ![X 0 0, (X 1 1 + X 2 2) / 2, (X 1 1 + X 2 2) / 2] := by
-  dsimp only
-  let B := transitionMatrix singletonHadamard
-  have hc (i : Fin 3) : columns B (.inl i) = if i = 0 then {0} else {1, 2} := by
-    ext j
-    rw [mem_columns, singleton_component]
-    fin_cases i <;> fin_cases j <;> decide
-  have hr (i : Fin 3) : columns B (.inr i) = columns B (.inl i) :=
-    columns_eq ((singleton_component (.inr i) (.inl i)).mpr rfl)
-  have hflat : FlatComponents B := by
-    intro i j
-    rw [hr, hc]
-    change transitionMatrix singletonHadamard j i = _
-    rw [singleton_hadamard_overlap]
-    fin_cases i <;> fin_cases j <;> norm_num
-  refine ⟨singleton_hadamard_unitary, ?_, fun X => ?_⟩
-  · have hall : (univ : Finset (Fin 3)) = {0, 1, 2} := by decide
-    change (columnComponents B).card = 2
-    simp [columnComponents, hall, hc]
-    decide
-  · rw [(finite_pairs_iff_flat singletonHadamard singleton_hadamard_unitary).2.mpr hflat]
-    apply congrArg Matrix.diagonal
-    funext i
-    change componentAverage B (Matrix.diag X) i = _
-    rw [componentAverage, hc]
-    fin_cases i <;> norm_num [Matrix.diag_apply, Finset.sum_insert]
 
 end D5.S3.Quantum.Decoherence.AlternatingUnreadMeasurementSpectralCases
