@@ -364,17 +364,17 @@ theorem sameOrdinate_endpoint_limits {cut : ℝ → Finset α} {w : α → ℕ} 
     Tendsto (fun H => optimalSuccess (sideOnce (w₂ H)) (sideTwice (w₂ H))
       (fun i => observeResetPair (realEndpoint (i,i)))) atTop (𝓝 (3/4)) := by
   refine ⟨distinctClock_endpoint_success (empiricalPairLaw_distinct hC hcount hfixed)
-      realEndpoint decodeFullRealEndpoint (fun i => by simpa only [detectAxisSide_resetReadouts] using decodeFullRealEndpoint_eq i),
+      realEndpoint decodeFullRealEndpoint (decodeFullRealEndpoint_eq),
     distinctClock_endpoint_success (empiricalPairLaw_distinct hC hcount hfixed)
       (observeResetPair ∘ realEndpoint) decodeResetPair (fun i => by
         change decodeFullRealEndpoint (realEndpoint i) = _
-        simpa only [detectAxisSide_resetReadouts] using decodeFullRealEndpoint_eq i),
+        exact decodeFullRealEndpoint_eq i),
     repeatedClock_endpoint_success (empiricalPairLaw_repeated hC hcount hfixed)
-      (fun i => realEndpoint (i,i)) decodeFullRealEndpoint (fun i => by simpa only [detectAxisSide_resetReadouts] using decodeFullRealEndpoint_eq (i,i)),
+      (fun i => realEndpoint (i,i)) decodeFullRealEndpoint (fun i => by simpa only [Bool.or_self] using decodeFullRealEndpoint_eq (i,i)),
     repeatedClock_endpoint_success (empiricalPairLaw_repeated hC hcount hfixed)
       (fun i => observeResetPair (realEndpoint (i,i))) decodeResetPair (fun i => by
         change decodeFullRealEndpoint (realEndpoint (i,i)) = _
-        simpa only [detectAxisSide_resetReadouts] using decodeFullRealEndpoint_eq (i,i))⟩
+        simpa only [Bool.or_self] using decodeFullRealEndpoint_eq (i,i))⟩
 
 end RouteLimits
 

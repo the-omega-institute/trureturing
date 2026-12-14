@@ -10,10 +10,8 @@ internal sealed class ProjectiveDepthTwoSourceDocument : IScribeDocumentDefiniti
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Depth discrimination for bilateral gates", H("Depth discrimination for bilateral gates"), Blocks(
-            Result("two-step-classes", "productCount_eq", "The two-step class counts", "Count ordered products of trigrams in the quaternion classes."),
-            Result("reset-axis-detector", "detectAxisSide_resetReadouts", "Two reset readouts detect an axis class", "The identity and the unit quaternion i give the two reset readings used in the source."),
-            Result("independent-depth", "independent_depth_success", "Independent-side depth discrimination", "The two side laws give limiting optimal success seven eighths."),
-            Result("repeated-depth", "repeated_depth_success", "Repeated-side depth discrimination", "The diagonal law gives limiting optimal success three quarters."))));
+            Result("independent-depth-limit", "distinctClock_endpoint_success", "Independent-side depth discrimination", "When the joint label weights approach the uniform pair law, the optimal success tends to seven eighths. The uniform two-step law and the endpoint decoder come from the frozen projective-depth results."),
+            Result("repeated-depth-limit", "repeatedClock_endpoint_success", "Repeated-side depth discrimination", "When a shared label approaches the uniform side law, the optimal success tends to three quarters. The two preparations read the projective lines of the identity and the unit quaternion i."))));
 
     private static DocumentBlock Result(string id, string declaration, string title, string explanation) =>
         Describe.Lean(
