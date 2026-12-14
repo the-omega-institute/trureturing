@@ -36,8 +36,7 @@ internal sealed class ContactBranchDisagreementVolumeDocument : IScribeDocumentD
                         + "constant times t. Integration in the depth coordinates gives the volume bounds.")),
                     Paragraph(Text(
                           "The volume is Lebesgue measure in the scaled depth and signed-angle coordinates. "
-                        + "The constants and small-scale range may depend on ε. "
-                        + "The leading coefficient of the volume as t tends to zero remains open."))),
+                        + "The constants and small-scale range may depend on ε."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ReflectedQuadraticSlice")),
          DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactBranchDisagreement")),
