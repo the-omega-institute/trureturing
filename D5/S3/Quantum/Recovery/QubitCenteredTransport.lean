@@ -421,27 +421,6 @@ theorem traceDistance_conjugateState (U : Matrix.unitaryGroup A ℂ)
   rw [D5.S3.Quantum.Entanglement.ConicalDesignConcurrenceComparability.traceNorm_isometry
     U.val (Unitary.coe_star_mul_self U)]
 
-private theorem partialTraceLeft_isometries
-    (U : Matrix.unitaryGroup A ℂ) (V : Matrix B B ℂ)
-    (D : Matrix (A × B) (A × B) ℂ) :
-    partialTraceLeft ((U.val ⊗ₖ V) * D * (U.val ⊗ₖ V)ᴴ) =
-      V * partialTraceLeft D * Vᴴ := by
-  let e := Equiv.prodComm B A
-  have hs (M : Matrix (A × B) (A × B) ℂ) :
-      partialTraceLeft M = partialTraceRight (M.submatrix e e) := rfl
-  rw [hs]
-  have ht : ((U.val ⊗ₖ V) * D * (U.val ⊗ₖ V)ᴴ).submatrix e e =
-      (V ⊗ₖ U.val) * D.submatrix e e * (V ⊗ₖ U.val)ᴴ := by
-    rw [← Matrix.submatrix_mul_equiv _ _ e e e,
-      ← Matrix.submatrix_mul_equiv _ _ e e e]
-    have hk : (U.val ⊗ₖ V).submatrix e e = V ⊗ₖ U.val := by
-      ext i j
-      simp [e, mul_comm]
-    rw [hk, ← Matrix.conjTranspose_submatrix, hk]
-  rw [ht]
-  exact D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance.partialTrace_isometries
-    V U.val (Unitary.coe_star_mul_self U) (D.submatrix e e)
-
 private theorem marginalRight_conjugate (U : Matrix.unitaryGroup A ℂ)
     (V : Matrix.unitaryGroup B ℂ) (P : DensityState (A × B)) :
     marginalRight (conjugateState (tensorUnitary U V) P) =
@@ -463,7 +442,8 @@ private theorem marginalLeft_conjugate (U : Matrix.unitaryGroup A ℂ)
   change partialTraceLeft (CStarMatrix.ofMatrix.symm
     (conjugateState (tensorUnitary U V) P).1) = _
   rw [conjugateState_value, conjugateState_value]
-  exact partialTraceLeft_isometries U V.val (CStarMatrix.ofMatrix.symm P.1)
+  exact D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance.partialTraceLeft_isometries
+    U V.val (CStarMatrix.ofMatrix.symm P.1)
 
 private theorem productState_conjugate (U : Matrix.unitaryGroup A ℂ)
     (V : Matrix.unitaryGroup B ℂ) (a : DensityState A) (b : DensityState B) :
