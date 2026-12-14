@@ -97,7 +97,7 @@ internal sealed class InteriorEndpointTiltDocument : IScribeDocumentDefinition
     private static Formula Factorization() => Seq(
         BindAll(Bind(L, Reals), Bind(U, Reals), Bind(K, Naturals), Bind(M, Naturals),
             Bind(N, Naturals), Bind(A, MatrixOf(M, N))),
-        Imply(Seq(L, Lt, U, Sp, Land, Sp, N, Le, K, Sp, Land, Sp, System())),
+        Imply(Seq(L, Lt, U, Sp, Land, Sp, N, Le, Sp, K, Sp, Land, Sp, System())),
         A, Eq, Multiply(Call("outputMoments", L, U, K, M), Call("inputMoments", L, U, K, N)));
 
     private static Formula ThirdMinor()
@@ -116,7 +116,7 @@ internal sealed class InteriorEndpointTiltDocument : IScribeDocumentDefinition
             Begin, Grp(F.Id("gathered")),
             BindAll(Bind(L, Reals), Bind(U, Reals), Bind(K, Naturals), Bind(A, MatrixOf(D(3), D(3)))),
             RowBreak, Grp(),
-            Imply(Seq(Physical(), Sp, Land, Sp, D(3), Le, K, Sp, Land, Sp, System())),
+            Imply(Seq(Physical(), Sp, Land, Sp, D(3), Le, Sp, K, Sp, Land, Sp, System())),
             BindAll(Bind(a, Reals), Bind(b, Reals), Bind(c, Reals),
                 Bind(d, Reals), Bind(e, Reals), Bind(f, Reals)),
             RowBreak, Grp(),
@@ -130,8 +130,8 @@ internal sealed class InteriorEndpointTiltDocument : IScribeDocumentDefinition
         BindAll(Bind(L, Reals), Bind(U, Reals), Bind(K, Naturals), Bind(M, Naturals),
             Bind(N, Naturals), Bind(A, MatrixOf(M, N)), Bind(R, MatrixOf(M, M)), Bind(C, MatrixOf(N, N))),
         RowBreak, Grp(),
-        Imply(Seq(Physical(), Sp, Land, Sp, D(3), Le, M, Sp, Land, Sp, D(3), Le, N,
-            Sp, Land, Sp, N, Le, K, Sp, Land, Sp, System())),
+        Imply(Seq(Physical(), Sp, Land, Sp, D(3), Le, Sp, M, Sp, Land, Sp, D(3), Le, Sp, N,
+            Sp, Land, Sp, N, Le, Sp, K, Sp, Land, Sp, System())),
         RowBreak, Grp(),
         Imply(Seq(Call("det", R), Neq, D(0), Sp, Land, Sp, Call("det", C), Neq, D(0))),
         Call("rank", Call("signedHooks", K, R, A, C)), Eq, D(3),
