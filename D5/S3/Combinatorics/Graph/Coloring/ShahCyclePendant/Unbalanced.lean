@@ -87,11 +87,11 @@ structure MarkedBlueCycle (R : SimpleGraph (Fin 17)) (v : Fin 17) (cycle : Fin 8
   offCycleMarks_subset : offCycleMarks ⊆ R.neighborSet v \ range cycle
   markCounts : MarkCounts (R.neighborSet v ∩ range cycle).ncard offCycleMarks.ncard
 
-private noncomputable def redPathOrder : Fin 7 ≃ Fin 4 ⊕ Fin 3 :=
+noncomputable def redPathOrder : Fin 7 ≃ Fin 4 ⊕ Fin 3 :=
   (Equiv.ofBijective (![Sum.inl 0, Sum.inr 0, Sum.inl 1, Sum.inr 1,
     Sum.inl 2, Sum.inr 2, Sum.inl 3] : Fin 7 → Fin 4 ⊕ Fin 3) (by decide))
 
-private noncomputable def blueCycleOrder : Fin 8 ≃ Fin 4 ⊕ Fin 4 :=
+noncomputable def blueCycleOrder : Fin 8 ≃ Fin 4 ⊕ Fin 4 :=
   (Equiv.ofBijective (![Sum.inl 0, Sum.inr 0, Sum.inl 1, Sum.inr 1,
     Sum.inl 2, Sum.inr 2, Sum.inl 3, Sum.inr 3] : Fin 8 → Fin 4 ⊕ Fin 4) (by decide))
 
@@ -132,13 +132,13 @@ private theorem split_mark_counts {R : SimpleGraph (Fin 17)} {v : Fin 17}
       (show 12 - a ≤ (R.neighborSet v \ C).ncard by omega)
     exact ⟨M, hsub, Or.inr (Or.inr (Or.inr (Or.inr ⟨hage, hale, by omega⟩)))⟩
 
-private def combine {X Y V : Type*} (f : X ↪ V) (g : Y ↪ V)
+def combine {X Y V : Type*} (f : X ↪ V) (g : Y ↪ V)
     (h : Disjoint (range f) (range g)) : X ⊕ Y ↪ V where
   toFun := Sum.elim f g
   inj' := Sum.elim_injective.mpr ⟨f.injective, g.injective, fun x y he =>
     Set.disjoint_left.mp h ⟨x, rfl⟩ ⟨y, he.symm⟩⟩
 
-private theorem range_combine {X Y V : Type*} {f : X ↪ V} {g : Y ↪ V}
+theorem range_combine {X Y V : Type*} {f : X ↪ V} {g : Y ↪ V}
     (h : Disjoint (range f) (range g)) : range (combine f g h) = range f ∪ range g := by
   ext v
   constructor
@@ -149,7 +149,7 @@ private theorem range_combine {X Y V : Type*} {f : X ↪ V} {g : Y ↪ V}
     · exact ⟨Sum.inl x, rfl⟩
     · exact ⟨Sum.inr y, rfl⟩
 
-private theorem range_reindex {U W V : Type*} (e : U ≃ W) (f : W ↪ V) :
+theorem range_reindex {U W V : Type*} (e : U ≃ W) (f : W ↪ V) :
     range (e.toEmbedding.trans f) = range f := e.surjective.range_comp f
 
 /-- Assuming the bipartite forcing statement, every vertex with at least nine red

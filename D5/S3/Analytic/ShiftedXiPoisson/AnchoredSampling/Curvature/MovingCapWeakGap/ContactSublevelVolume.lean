@@ -300,7 +300,7 @@ private theorem ellipse_slice_volume (c g h : ℝ) (hc : 0 < c) (hg : 0 < g) :
     ← ENNReal.ofReal_mul (inv_nonneg.mpr (mul_nonneg hsc.le hsg.le))]
   simp [sc, sg, div_eq_mul_inv, mul_comm]
 
-private theorem model_slice_volume (a c g multiplier slack ε : ℝ) (hc : 0 < c) (hg : 0 < g) :
+theorem model_slice_volume (a c g multiplier slack ε : ℝ) (hc : 0 < c) (hg : 0 < g) :
     volume {p : ℝ × ℝ × ℝ | -slack ≤ p.1 ∧
       multiplier*p.1 + a*p.1^2 + c*p.2.1^2 + g*p.2.2^2 < ε} =
       ∫⁻ u in Ioi (-slack),
@@ -334,7 +334,7 @@ private theorem model_slice_volume (a c g multiplier slack ε : ℝ) (hc : 0 < c
       simp [box, show ¬ -slack ≤ u from hu]
     rw [hSub, measure_empty]
 
-private theorem normalized_model_slice (width a c g multiplier slack ε : ℝ) (hw : 0 < width)
+theorem normalized_model_slice (width a c g multiplier slack ε : ℝ) (hw : 0 < width)
     (hc : 0 < c) (hg : 0 < g) (hε : 0 < ε) (hScale : a*width^2 = ε) :
     let normalizedMultiplier := multiplier*width/ε
     (∫⁻ u in Ioi (-slack),
@@ -376,7 +376,7 @@ private theorem normalized_model_slice (width a c g multiplier slack ε : ℝ) (
     ENNReal.ofReal_mul hw.le]
   ac_rfl
 
-private theorem physical_chart_volume (t δ : ℝ) (ht : 0 < t) (hδ : δ < 1) (s : Set ((ℝ × ℝ) × ℝ))
+theorem physical_chart_volume (t δ : ℝ) (ht : 0 < t) (hδ : δ < 1) (s : Set ((ℝ × ℝ) × ℝ))
     (hs : MeasurableSet s) (hSupport : ∀ p ∈ s, |t*p.2| ≤ δ)
     (hsymmetric : ∀ z b, (z,-b) ∈ s ↔ (z,b) ∈ s) :
     let angles := Ioc (-(Real.pi/2)) (3*Real.pi/2)
@@ -490,7 +490,7 @@ private theorem actualRelative {rho : ℝ} (hRoot : anchorRadialNumerator rho = 
     exact ⟨hBall,(relativeError
       (hControl (scaledDepth p.1 sample.1) sample.2 hOrdered) hδ.le hErr).1⟩
 
-private noncomputable def angleDirection (d : ℝ × ℝ) (θ : ℝ) : ℝ × ℝ :=
+noncomputable def angleDirection (d : ℝ × ℝ) (θ : ℝ) : ℝ × ℝ :=
   (d.1*Real.cos θ-d.2*Real.sin θ, d.1*Real.sin θ+d.2*Real.cos θ)
 
 private theorem angleDirection_unit {d : ℝ × ℝ} (hd : euclideanSquare d = 1) (θ : ℝ) :
@@ -505,7 +505,7 @@ private theorem angleDirection_det {d : ℝ × ℝ} (hd : euclideanSquare d = 1)
   unfold angleDirection directionDet
   linear_combination Real.sin θ * hd
 
-private theorem modelSublevel_support
+theorem modelSublevel_support
     {A D G μ m τ R : ℝ} {x k z : ℝ × ℝ} {b : ℝ}
     (hm : 0 < m) (hmA : m ≤ A) (hmD : m ≤ D) (hmG : m ≤ G)
     (hμ : 0 ≤ μ) (hR : 0 < R) (hx : x ∈ Metric.ball k (R/2))
@@ -529,23 +529,23 @@ private theorem modelSublevel_support
   exact ⟨Metric.mem_ball.mpr ((dist_triangle z x k).trans_lt (by
     linarith [Metric.mem_ball.mp hx])), hd _ (by linarith [sq_nonneg (z.1-x.1), sq_nonneg (z.2-x.2)])⟩
 
-private def contactHessian (rho : ℝ) (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+def contactHessian (rho : ℝ) (p : ℝ × ℝ) (sample : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) sample.1 sample.2
 
-private def contactInfimum (rho : ℝ) (p : ℝ × ℝ) : ℝ :=
+def contactInfimum (rho : ℝ) (p : ℝ × ℝ) : ℝ :=
   sInf (contactHessian rho p '' cappedUnitDirections)
 
-private def contactSamples (H : (ℝ × ℝ) × (ℝ × ℝ) → ℝ) (d : ℝ × ℝ) (bound : ℝ) :
+def contactSamples (H : (ℝ × ℝ) × (ℝ × ℝ) → ℝ) (d : ℝ × ℝ) (bound : ℝ) :
     Set ((ℝ × ℝ) × ℝ) :=
   {u | u.1 ∈ depthTriangle 1 ∧ H (u.1,angleDirection d u.2) < bound}
 
 private def physicalMeasure : Measure ((ℝ × ℝ) × ℝ) :=
   (volume : Measure (ℝ × ℝ)).prod ((volume : Measure ℝ).restrict (Ioc (-(Real.pi/2)) (3*Real.pi/2)))
 
-private def centeredSublevel (A D G μ : ℝ) (x : ℝ × ℝ) (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) :=
+def centeredSublevel (A D G μ : ℝ) (x : ℝ × ℝ) (τ : ℝ) : Set ((ℝ × ℝ) × ℝ) :=
   {u | u.1.1 ≤ u.1.2 ∧ μ*(u.1.2-u.1.1)+A*(u.1.1-x.1)^2+D*(u.1.2-x.2)^2+G*u.2^2 < τ}
 
-private theorem capSublevel_angle_sets {rho : ℝ}
+theorem capSublevel_angle_sets {rho : ℝ}
     (hRoot : anchorRadialNumerator rho = 0) (δ : ℝ) (hδ : 0 < δ) (hδOne : δ < 1) :
     let A := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
@@ -629,7 +629,7 @@ private theorem capSublevel_angle_sets {rho : ℝ}
     · rintro ⟨z,b⟩ ⟨hz,hModel⟩
       exact (modelSublevel_support hm hmA hmD hmG hμ hR hx hz hεR hModel).2
 
-private theorem centered_model_contraction {A D G μ : ℝ} {x : ℝ × ℝ}
+theorem centered_model_contraction {A D G μ : ℝ} {x : ℝ × ℝ}
     (hA : 0 ≤ A) (hD : 0 ≤ D) (hG : 0 ≤ G) (hx : x.1 ≤ x.2)
     (hComp : μ*(x.1-x.2) = 0) {s ε : ℝ} (hs : 0 < s) (hsOne : s ≤ 1) :
     let S := centeredSublevel A D G μ x
@@ -835,7 +835,7 @@ private theorem capSublevel_arbitrary_relative_error {rho : ℝ}
         simp [div_eq_mul_inv, mul_assoc]
       _ ≤ (4*p.1^3) * (1+η) := mul_le_mul_of_nonneg_left hpAngle.le (by positivity)
 
-private theorem centered_coordinates_preserving (A D : ℝ) (hSum : 0 < A+D) (x : ℝ × ℝ) :
+theorem centered_coordinates_preserving (A D : ℝ) (hSum : 0 < A+D) (x : ℝ × ℝ) :
     MeasurePreserving (fun z : ℝ × ℝ =>
       ((z.2-x.2)-(z.1-x.1), (A*(z.1-x.1)+D*(z.2-x.2))/(A+D))) := by
   let b := Module.Basis.finTwoProd ℝ
@@ -872,7 +872,7 @@ private theorem centered_coordinates_preserving (A D : ℝ) (hSum : 0 < A+D) (x 
   rw [Function.comp_apply, hF]
   rfl
 
-private theorem centered_model_slice_measure {A D G μ : ℝ} (hA : 0 < A) (hD : 0 < D)
+theorem centered_model_slice_measure {A D G μ : ℝ} (hA : 0 < A) (hD : 0 < D)
     (hG : 0 < G) {x : ℝ × ℝ} (hComp : μ*(x.1-x.2)=0) (ε : ℝ) :
     let a := A*D/(A+D)
     let s := x.2-x.1
