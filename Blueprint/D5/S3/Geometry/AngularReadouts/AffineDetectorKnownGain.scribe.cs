@@ -22,7 +22,7 @@ internal sealed class AffineDetectorKnownGainDocument : IScribeDocumentDefinitio
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("four-shot-collision"),
                 DeclarationHandle.Create("D5/S3/Geometry/AngularReadouts/AffineDetectorKnownGain.four_shot_collision"),
-                H("Four or fewer fixed shots always have a collision"),
+                H("Four or fewer fixed shots always have an antipodal collision"),
                 StatementSource.FromAuthor(Disp(Seq(
                     Begin, Grp(F.Id("aligned")),
                     Amp, Forall, Sp, Member(F.Id("g"), PositiveReals), Comma, Quad, Forall, Sp,
@@ -36,8 +36,11 @@ internal sealed class AffineDetectorKnownGainDocument : IScribeDocumentDefinitio
                     F.Id("G"), Open, F.Id("d"), Underscore, Plus, Close, Eq,
                     F.Id("G"), Open, F.Id("d"), Underscore, Minus, Close, Eq,
                     F.Id("g"), Caret, D(2), Comma, RowBreak,
-                    Amp, F.Id("q"), Underscore, Plus, Neq, Sp, F.Id("q"), Underscore, Minus,
-                    Sp, Land, Sp, F.Id("Y"), Underscore, Grp(F.Id("L"), Comma, F.Id("M")),
+                    Amp, Cosine(Parenthesized(Seq(F.Id("q"), Underscore, Minus))), Eq, Minus,
+                    Cosine(Parenthesized(Seq(F.Id("q"), Underscore, Plus))), Sp, Land, Sp,
+                    Sine(Parenthesized(Seq(F.Id("q"), Underscore, Minus))), Eq, Minus,
+                    Sine(Parenthesized(Seq(F.Id("q"), Underscore, Plus))), Sp, Land, RowBreak,
+                    Amp, F.Id("Y"), Underscore, Grp(F.Id("L"), Comma, F.Id("M")),
                     Open, F.Id("d"), Underscore, Plus, Comma,
                     F.Id("q"), Underscore, Plus, Close, Eq,
                     F.Id("Y"), Underscore, Grp(F.Id("L"), Comma, F.Id("M")),
@@ -45,9 +48,10 @@ internal sealed class AffineDetectorKnownGainDocument : IScribeDocumentDefinitio
                     F.Id("q"), Underscore, Minus, Close,
                     End, Grp(F.Id("aligned"))))), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("A fixed table consists of ordered reference and transported lists L and M of UnitPointer elements, the real pairs (x,y) with x²+y²=1. Here G is the detector’s squared gain and Y is the grouped readout for the indexed table. Grouping a table by its two known routes preserves reading equality, including repeated pointers and empty lists. At every supplied gain g>0, there are two detectors of squared gain g² and distinct rotations with identical readings in any table of total length at most four.")),
-                    Paragraph(Text("If a route has a common perpendicular, use opposite vectors of length g on that route and keep the other route fixed. Both biases are zero. Otherwise each route has two independent pointers. For each route there is a vector pairing to one with both pointers. Opposite small displacements along these vectors are canceled by the bias. The two coefficient pairs have determinants of strictly opposite sign across the two worlds, which excludes a common proper rotation.")),
-                    Paragraph(Text("Five shots suffice. The design uses the first coordinate pointer, its negative, and the second coordinate pointer on the reference route, then both coordinate pointers on the transported route. The antipodal reference pair fixes the bias. On data from a detector of gain g>0 the calibrated squared gain is g², so the five-shot inverse gives a unique rotation. Together with the fixed-table collision, this makes five the exact minimum. "),
+                    Paragraph(Text("A fixed table consists of ordered reference and transported lists L and M of UnitPointer elements, the real pairs (x,y) with x²+y²=1. Here G is the detector’s squared gain and Y is the grouped readout for the indexed table. Grouping a table by its two known routes preserves reading equality, including repeated pointers and empty lists. At every supplied gain g>0, any table of total length at most four has two detector–rotation pairs with identical readings and antipodal rotations. Each detector has squared gain g².")),
+                    Paragraph(Text("If a route has a common perpendicular, use opposite vectors of length g on that route and keep the other route fixed. Both biases are zero. Negating one coefficient vector negates both rotation coordinates, which are the dot product and the oriented determinant divided by g².")),
+                    Paragraph(Text("Otherwise each route has two independent pointers. Let the vectors pairing to one with both pointers be a·e and b·f, where e and f are unit vectors and a,b>0. Write J for the positive quarter turn. Set t=g/√(a²+b²). Use bias ∓t, reference vector t(±a·e+b·J e), and transported vector t(±b·f−a·J f). All four vectors have length g. On either route the displacement pairs to ±t with each pointer, canceling the bias. The swapped transverse lengths and opposite orientations make the two dot products negatives of one another, and likewise the two oriented determinants.")),
+                    Paragraph(Text("Five shots suffice. The design uses the first coordinate pointer, its negative, and the second coordinate pointer on the reference route, then both coordinate pointers on the transported route. The antipodal reference pair fixes the bias. On data from a detector of gain g>0 the calibrated squared gain is g², so the five-shot inverse gives a unique rotation. The antipodal rotations are distinct by the unit-circle equation, so the collision makes five the exact minimum. "),
                         Ref("D5/S3/Geometry/AngularReadouts/SingleAxisPhaseInversion.five_exposure_inverse"))),
                 DescribeRole.Theorem))));
 

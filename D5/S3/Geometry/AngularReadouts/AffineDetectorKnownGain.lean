@@ -475,31 +475,16 @@ private theorem two_directions_of_no_kernel (g : ℝ) (ref out : List UnitPointe
   obtain ⟨wB, hb⟩ := getDirection out (by omega) hB
   exact ⟨wA, wB, ha, hb⟩
 
-private theorem small_shift (g a b : ℝ) (hg : 0 < g) (ha : 0 < a) (hb : 0 < b) :
-    ∃ t : ℝ, 0 < t ∧ t ^ 2 * a < g ^ 2 ∧ t ^ 2 * b < g ^ 2 := by
-  let t := min (g / (2 * Real.sqrt a)) (g / (2 * Real.sqrt b))
-  have ha' := Real.sqrt_pos.2 ha
-  have hb' := Real.sqrt_pos.2 hb
-  have ht : 0 < t := lt_min (by positivity) (by positivity)
-  have bound (x : ℝ) (hx : 0 < x) (hle : t ≤ g / (2 * Real.sqrt x)) : t ^ 2 * x < g ^ 2 := by
-    have hpos := Real.sqrt_pos.2 hx
-    have hmul := (le_div_iff₀ (by positivity : 0 < 2 * Real.sqrt x)).mp hle
-    have hlt : t * Real.sqrt x < g := by linarith only [hmul, hg]
-    have hnonneg : 0 ≤ t * Real.sqrt x := by positivity
-    have hs : (t * Real.sqrt x) ^ 2 < g ^ 2 :=
-      (sq_lt_sq' (by linarith only [hnonneg, hg]) hlt)
-    rwa [mul_pow, Real.sq_sqrt hx.le] at hs
-  exact ⟨t, ht, bound a ha (min_le_left _ _), bound b hb (min_le_right _ _)⟩
-
 private def shifted (β t : ℝ) (w : ℝ × ℝ) : ℝ × ℝ :=
   (-β * w.2 + t * w.1, β * w.1 + t * w.2)
 
 private theorem shifted_norm (g β t : ℝ) (w : ℝ × ℝ)
-    (hβ : β ^ 2 = (g ^ 2 - t ^ 2 * normSq w) / normSq w) (hw : 0 < normSq w) :
+    (h : β ^ 2 * normSq w + t ^ 2 * normSq w = g ^ 2) :
     normSq (shifted β t w) = g ^ 2 := by
-  calc
-    _ = β ^ 2 * normSq w + t ^ 2 * normSq w := by unfold normSq shifted; dsimp; ring
-    _ = _ := by rw [hβ, div_mul_cancel₀ _ hw.ne']; ring
+  rw [← h]
+  unfold normSq shifted
+  dsimp
+  ring
 
 private theorem shifted_reading (β t : ℝ) (w u : ℝ × ℝ) (h : dot w u = 1) :
     t + dot (shifted β (-t) w) u = -t + dot (shifted β t w) u := by
@@ -507,26 +492,12 @@ private theorem shifted_reading (β t : ℝ) (w u : ℝ × ℝ) (h : dot w u = 1
   dsimp at *
   linear_combination -2 * t * h
 
-private theorem shifted_det (β t : ℝ) (w : ℝ × ℝ) :
-    det (shifted β (-t) w) (shifted β t w) = -2 * β * t * normSq w := by
-  unfold det shifted normSq
-  dsimp
-  ring
-
-private theorem transported_det (d e : Detector) (q : Rotation) :
-    det (transported d q) (transported e q) = det (d.a, d.b) (e.a, e.b) := by
-  calc
-    _ = (q.c ^ 2 + q.s ^ 2) * det (d.a, d.b) (e.a, e.b) := by
-      unfold det transported
-      dsimp
-      ring
-    _ = _ := by rw [q.unit, one_mul]
-
-/-- Every fixed table of at most four unit-pointer shots has a collision at each positive gain. -/
+/-- Every fixed table of at most four unit-pointer shots has identical readings
+for a pair of antipodal rotations at each positive gain. -/
 theorem four_shot_collision (g : ℝ) (hg : 0 < g) (ref out : List UnitPointer)
     (hcount : ref.length + out.length ≤ 4) :
     ∃ dMinus dPlus : Detector, ∃ qMinus qPlus : Rotation, detectorGainSq dMinus = g ^ 2 ∧
-      detectorGainSq dPlus = g ^ 2 ∧ qMinus ≠ qPlus ∧
+      detectorGainSq dPlus = g ^ 2 ∧ qMinus.c = -qPlus.c ∧ qMinus.s = -qPlus.s ∧
       fixedReadings ref out dMinus qMinus = fixedReadings ref out dPlus qPlus := by
   classical
   have collide (zMinus zPlus : ℝ) (dMinus dPlus vMinus vPlus : ℝ × ℝ)
@@ -534,39 +505,33 @@ theorem four_shot_collision (g : ℝ) (hg : 0 < g) (ref out : List UnitPointer)
       (hvMinus : normSq vMinus = g ^ 2) (hvPlus : normSq vPlus = g ^ 2)
       (hRef : ∀ u ∈ ref, zMinus + dot dMinus u.val = zPlus + dot dPlus u.val)
       (hOut : ∀ u ∈ out, zMinus + dot vMinus u.val = zPlus + dot vPlus u.val)
-      (hrot : det dMinus dPlus ≠ det vMinus vPlus ∨ dot dMinus vMinus ≠ dot dPlus vPlus) :
+      (hc : dot dMinus vMinus = -dot dPlus vPlus)
+      (hs : det vMinus dMinus = -det vPlus dPlus) :
       ∃ eMinus ePlus : Detector, ∃ qMinus qPlus : Rotation, detectorGainSq eMinus = g ^ 2 ∧
-        detectorGainSq ePlus = g ^ 2 ∧ qMinus ≠ qPlus ∧
+        detectorGainSq ePlus = g ^ 2 ∧ qMinus.c = -qPlus.c ∧ qMinus.s = -qPlus.s ∧
         fixedReadings ref out eMinus qMinus = fixedReadings ref out ePlus qPlus := by
     let eMinus : Detector := ⟨zMinus, dMinus.1, dMinus.2⟩
     let ePlus : Detector := ⟨zPlus, dPlus.1, dPlus.2⟩
     let qMinus := rotationOf g dMinus vMinus hg hdMinus hvMinus
     let qPlus := rotationOf g dPlus vPlus hg hdPlus hvPlus
-    have hMinus : transported eMinus qMinus = vMinus := transported_rotationOf g zMinus dMinus vMinus hg hdMinus hvMinus
-    have hPlus : transported ePlus qPlus = vPlus := transported_rotationOf g zPlus dPlus vPlus hg hdPlus hvPlus
-    refine ⟨eMinus, ePlus, qMinus, qPlus, hdMinus, hdPlus, ?_, ?_⟩
-    · intro he
-      rcases hrot with h | h
-      · apply h
-        rw [← hMinus, ← hPlus, he, transported_det]
-      · apply h
-        have hc := congrArg Rotation.c he
-        change dot dMinus vMinus / g ^ 2 = dot dPlus vPlus / g ^ 2 at hc
-        exact (div_left_inj' (pow_ne_zero _ (ne_of_gt hg))).mp hc
+    have hMinus : transported eMinus qMinus = vMinus :=
+      transported_rotationOf g zMinus dMinus vMinus hg hdMinus hvMinus
+    have hPlus : transported ePlus qPlus = vPlus :=
+      transported_rotationOf g zPlus dPlus vPlus hg hdPlus hvPlus
+    refine ⟨eMinus, ePlus, qMinus, qPlus, hdMinus, hdPlus, ?_, ?_, ?_⟩
+    · change dot dMinus vMinus / g ^ 2 = -(dot dPlus vPlus / g ^ 2)
+      rw [hc, neg_div]
+    · change det vMinus dMinus / g ^ 2 = -(det vPlus dPlus / g ^ 2)
+      rw [hs, neg_div]
     · unfold fixedReadings
       rw [hMinus, hPlus]
       exact Prod.ext (List.map_congr_left hRef) (List.map_congr_left hOut)
-  have antipodal (x : ℝ × ℝ) (hx : normSq x = g ^ 2) :
-      normSq (scale (-1) x) = g ^ 2 ∧ dot x (scale (-1) x) ≠ dot x x ∧
-        dot (scale (-1) x) x ≠ dot x x := by
-    unfold normSq dot scale at *
-    dsimp at *
-    refine ⟨?_, ?_, ?_⟩
-    · linarith only [hx]
-    · intro h
-      nlinarith only [h, hx, sq_pos_of_pos hg]
-    · intro h
-      nlinarith only [h, hx, sq_pos_of_pos hg]
+  have neg_norm (x : ℝ × ℝ) (hx : normSq x = g ^ 2) :
+      normSq (scale (-1) x) = g ^ 2 := by
+    rw [← hx]
+    unfold normSq scale
+    dsimp
+    ring
   have kernel_reading (route : List UnitPointer) (x : ℝ × ℝ)
       (hk : ∀ u ∈ route, dot x u.val = 0) :
       ∀ u ∈ route, 0 + dot (scale (-1) x) u.val = 0 + dot x u.val := by
@@ -577,43 +542,56 @@ theorem four_shot_collision (g : ℝ) (hg : 0 < g) (ref out : List UnitPointer)
     linarith only [h]
   by_cases hA : KernelAtGain g ref
   · obtain ⟨x, hx, hk⟩ := hA
-    obtain ⟨hn, _, hcos⟩ := antipodal x hx
-    exact collide 0 0 (scale (-1) x) x x x hn hx hx hx
-      (kernel_reading ref x hk) (fun _ _ => rfl) (Or.inr hcos)
+    exact collide 0 0 (scale (-1) x) x x x (neg_norm x hx) hx hx hx
+      (kernel_reading ref x hk) (fun _ _ => rfl)
+      (by unfold dot scale; dsimp; ring) (by unfold det scale; dsimp; ring)
   by_cases hB : KernelAtGain g out
   · obtain ⟨x, hx, hk⟩ := hB
-    obtain ⟨hn, hcos, _⟩ := antipodal x hx
-    exact collide 0 0 x x (scale (-1) x) x hx hx hn hx
-      (fun _ _ => rfl) (kernel_reading out x hk) (Or.inr hcos)
+    exact collide 0 0 x x (scale (-1) x) x hx hx (neg_norm x hx) hx
+      (fun _ _ => rfl) (kernel_reading out x hk)
+      (by unfold dot scale; dsimp; ring) (by unfold det scale; dsimp; ring)
   obtain ⟨wA, wB, ⟨hApos, hAdot⟩, ⟨hBpos, hBdot⟩⟩ :=
     two_directions_of_no_kernel g ref out hcount hA hB
-  obtain ⟨t, ht, htA, htB⟩ := small_shift g (normSq wA) (normSq wB) hg hApos hBpos
-  let βA := Real.sqrt ((g ^ 2 - t ^ 2 * normSq wA) / normSq wA)
-  let βB := Real.sqrt ((g ^ 2 - t ^ 2 * normSq wB) / normSq wB)
-  have hβA : 0 < βA := Real.sqrt_pos.2 (div_pos (sub_pos.mpr htA) hApos)
-  have hβB : 0 < βB := Real.sqrt_pos.2 (div_pos (sub_pos.mpr htB) hBpos)
-  have hsA : βA ^ 2 = (g ^ 2 - t ^ 2 * normSq wA) / normSq wA :=
-    Real.sq_sqrt (div_nonneg (sub_nonneg.mpr htA.le) hApos.le)
-  have hsB : (-βB) ^ 2 = (g ^ 2 - t ^ 2 * normSq wB) / normSq wB := by
-    rw [neg_sq]
-    exact Real.sq_sqrt (div_nonneg (sub_nonneg.mpr htB.le) hBpos.le)
+  let a := Real.sqrt (normSq wA)
+  let b := Real.sqrt (normSq wB)
+  have ha : 0 < a := Real.sqrt_pos.2 hApos
+  have hb : 0 < b := Real.sqrt_pos.2 hBpos
+  have ha_sq : a ^ 2 = normSq wA := Real.sq_sqrt hApos.le
+  have hb_sq : b ^ 2 = normSq wB := Real.sq_sqrt hBpos.le
+  let t := g / Real.sqrt (a ^ 2 + b ^ 2)
+  have hsum : 0 < a ^ 2 + b ^ 2 := by positivity
+  have ht : t ^ 2 * (a ^ 2 + b ^ 2) = g ^ 2 := by
+    rw [← Real.sq_sqrt hsum.le, ← mul_pow]
+    change (g / Real.sqrt (a ^ 2 + b ^ 2) * Real.sqrt (a ^ 2 + b ^ 2)) ^ 2 = g ^ 2
+    rw [div_mul_cancel₀ _ (Real.sqrt_pos.2 hsum).ne']
+  -- The transverse lengths are t * b and t * a, with opposite orientations.
+  let βA := t * b / a
+  let βB := t * a / b
+  have hβ : βA * βB = t ^ 2 := by
+    dsimp only [βA, βB]
+    field_simp [ha.ne', hb.ne']
+  have hnA : βA ^ 2 * normSq wA + t ^ 2 * normSq wA = g ^ 2 := by
+    rw [← ha_sq, ← ht]
+    dsimp only [βA]
+    field_simp [ha.ne']
+    ring
+  have hnB : βB ^ 2 * normSq wB + t ^ 2 * normSq wB = g ^ 2 := by
+    rw [← hb_sq, ← ht]
+    dsimp only [βB]
+    field_simp [hb.ne']
   refine collide t (-t) (shifted βA (-t) wA) (shifted βA t wA)
-    (shifted (-βB) (-t) wB) (shifted (-βB) t wB) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · apply shifted_norm g βA (-t) wA _ hApos
-    rw [neg_sq]
-    exact hsA
-  · exact shifted_norm g βA t wA hsA hApos
-  · apply shifted_norm g (-βB) (-t) wB _ hBpos
-    simpa only [neg_sq] using hsB
-  · exact shifted_norm g (-βB) t wB hsB hBpos
-  · exact fun u hu => shifted_reading βA t wA u.val (hAdot u hu)
-  · exact fun u hu => shifted_reading (-βB) t wB u.val (hBdot u hu)
-  · left
-    rw [shifted_det, shifted_det]
-    have ha : 0 < 2 * βA * t * normSq wA := by positivity
-    have hb : 0 < 2 * βB * t * normSq wB := by positivity
-    have hneg : -2 * βA * t * normSq wA < 0 := by linarith only [ha]
-    have hpos : 0 < -2 * (-βB) * t * normSq wB := by linarith only [hb]
-    exact (hneg.trans hpos).ne
+    (shifted (-βB) (-t) wB) (shifted (-βB) t wB)
+    (shifted_norm g βA (-t) wA (by simpa only [neg_sq] using hnA))
+    (shifted_norm g βA t wA hnA)
+    (shifted_norm g (-βB) (-t) wB (by simpa only [neg_sq] using hnB))
+    (shifted_norm g (-βB) t wB (by simpa only [neg_sq] using hnB))
+    (fun u hu => shifted_reading βA t wA u.val (hAdot u hu))
+    (fun u hu => shifted_reading (-βB) t wB u.val (hBdot u hu)) ?_ ?_
+  · unfold dot shifted
+    dsimp
+    linear_combination -2 * (wA.1 * wB.1 + wA.2 * wB.2) * hβ
+  · unfold det shifted
+    dsimp
+    linear_combination -2 * (wB.1 * wA.2 - wB.2 * wA.1) * hβ
 
 end D5.S3.Geometry.AngularReadouts.AffineDetectorKnownGain

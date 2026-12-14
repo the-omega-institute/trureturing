@@ -22,9 +22,9 @@ For coincident pairs the fiber is empty if (A₁−A₂)²>2g² and consists of 
 
 The formulas use Lean’s real division and square root, with division by zero and the square root of a negative real both giving zero. The z₀ and s₀ values are used only when w₁+w₂≠0. For nonzero w with w₁+w₂=0, the fiber is empty unless m·w=0 and C≥0. In the feasible case the centered midpoint is n=tj with t=±√(C/2). At C=0 the fiber consists of the half-turn. For C>0 the two sines are nonzero and opposite, giving exactly two distinct inverse rotations.
 
-**Theorem 1.2 (Four or fewer fixed shots always have a collision).**
+**Theorem 1.2 (Four or fewer fixed shots always have an antipodal collision).**
 
-$$\begin{aligned}&\forall g \in \mathbb{R}_{>0},\quad\forall L,M \in \mathrm{List}(\mathrm{UnitPointer}),\\&|L|+|M|\le4\Rightarrow\\&\exists d_+,d_-,q_+,q_-, G(d_+)=G(d_-)=g^2,\\&q_+\neq q_- \land Y_{L,M}(d_+,q_+)=Y_{L,M}(d_-,q_-)\end{aligned}$$
+$$\begin{aligned}&\forall g \in \mathbb{R}_{>0},\quad\forall L,M \in \mathrm{List}(\mathrm{UnitPointer}),\\&|L|+|M|\le4\Rightarrow\\&\exists d_+,d_-,q_+,q_-, G(d_+)=G(d_-)=g^2,\\&(q_-)_c=-(q_+)_c \land (q_-)_s=-(q_+)_s \land\\&Y_{L,M}(d_+,q_+)=Y_{L,M}(d_-,q_-)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/AngularReadouts/AffineDetectorKnownGain.four_shot_collision` (`✓ std3`). ∎
 
@@ -32,11 +32,13 @@ $$\begin{aligned}&\forall g \in \mathbb{R}_{>0},\quad\forall L,M \in \mathrm{Lis
 
 *Commentary.*
 
-A fixed table consists of ordered reference and transported lists L and M of UnitPointer elements, the real pairs (x,y) with x²+y²=1. Here G is the detector’s squared gain and Y is the grouped readout for the indexed table. Grouping a table by its two known routes preserves reading equality, including repeated pointers and empty lists. At every supplied gain g>0, there are two detectors of squared gain g² and distinct rotations with identical readings in any table of total length at most four.
+A fixed table consists of ordered reference and transported lists L and M of UnitPointer elements, the real pairs (x,y) with x²+y²=1. Here G is the detector’s squared gain and Y is the grouped readout for the indexed table. Grouping a table by its two known routes preserves reading equality, including repeated pointers and empty lists. At every supplied gain g>0, any table of total length at most four has two detector–rotation pairs with identical readings and antipodal rotations. Each detector has squared gain g².
 
-If a route has a common perpendicular, use opposite vectors of length g on that route and keep the other route fixed. Both biases are zero. Otherwise each route has two independent pointers. For each route there is a vector pairing to one with both pointers. Opposite small displacements along these vectors are canceled by the bias. The two coefficient pairs have determinants of strictly opposite sign across the two worlds, which excludes a common proper rotation.
+If a route has a common perpendicular, use opposite vectors of length g on that route and keep the other route fixed. Both biases are zero. Negating one coefficient vector negates both rotation coordinates, which are the dot product and the oriented determinant divided by g².
 
-Five shots suffice. The design uses the first coordinate pointer, its negative, and the second coordinate pointer on the reference route, then both coordinate pointers on the transported route. The antipodal reference pair fixes the bias. On data from a detector of gain g>0 the calibrated squared gain is g², so the five-shot inverse gives a unique rotation. Together with the fixed-table collision, this makes five the exact minimum. `D5/S3/Geometry/AngularReadouts/SingleAxisPhaseInversion.five_exposure_inverse`
+Otherwise each route has two independent pointers. Let the vectors pairing to one with both pointers be a·e and b·f, where e and f are unit vectors and a,b>0. Write J for the positive quarter turn. Set t=g/√(a²+b²). Use bias ∓t, reference vector t(±a·e+b·J e), and transported vector t(±b·f−a·J f). All four vectors have length g. On either route the displacement pairs to ±t with each pointer, canceling the bias. The swapped transverse lengths and opposite orientations make the two dot products negatives of one another, and likewise the two oriented determinants.
+
+Five shots suffice. The design uses the first coordinate pointer, its negative, and the second coordinate pointer on the reference route, then both coordinate pointers on the transported route. The antipodal reference pair fixes the bias. On data from a detector of gain g>0 the calibrated squared gain is g², so the five-shot inverse gives a unique rotation. The antipodal rotations are distinct by the unit-circle equation, so the collision makes five the exact minimum. `D5/S3/Geometry/AngularReadouts/SingleAxisPhaseInversion.five_exposure_inverse`
 
 ## References
 

@@ -29,12 +29,12 @@ private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (g : ℝ), 0 < g → ∀ (ref out : List UnitPointer), ref.length + out.length ≤ 4 →
     ∃ dMinus dPlus : Detector, ∃ qMinus qPlus : Rotation, detectorGainSq dMinus = g ^ 2 ∧
-      detectorGainSq dPlus = g ^ 2 ∧ qMinus ≠ qPlus ∧
+      detectorGainSq dPlus = g ^ 2 ∧ qMinus.c = -qPlus.c ∧ qMinus.s = -qPlus.s ∧
       R.readout () ⟨ref, out, dMinus⟩ qMinus = fixedReadings ref out dPlus qPlus
 
 private theorem extra_reading_fails : ¬ arena.Law extraReading := by
   intro h
-  obtain ⟨_, _, _, _, _, _, _, he⟩ := h 1 one_pos [] [] (by decide)
+  obtain ⟨_, _, _, _, _, _, _, _, he⟩ := h 1 one_pos [] [] (by decide)
   have hlen := congrArg (fun p : List ℝ × List ℝ => p.1.length) he
   change (1 : ℕ) = 0 at hlen
   exact Nat.one_ne_zero hlen
@@ -82,7 +82,7 @@ def collisionAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[2, 3, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "body",
-        "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg"]
+        "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none
