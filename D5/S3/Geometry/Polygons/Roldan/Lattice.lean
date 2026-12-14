@@ -406,7 +406,7 @@ private theorem sum_difference (f : ℤ → ℤ) (a : ℤ) (k : ℕ) :
     rw [he, Finset.sum_singleton]
     ring
 
-private theorem sum_difference_of_le (f : ℤ → ℤ) {a b : ℤ} (h : a ≤ b) :
+theorem sum_difference_of_le (f : ℤ → ℤ) {a b : ℤ} (h : a ≤ b) :
     (∑ i ∈ Finset.Ico a b, (f (i+1)-f i)) = f b-f a := by
   have he : a + ((b-a).toNat : ℤ) = b := by omega
   simpa only [he] using sum_difference f a (b-a).toNat
