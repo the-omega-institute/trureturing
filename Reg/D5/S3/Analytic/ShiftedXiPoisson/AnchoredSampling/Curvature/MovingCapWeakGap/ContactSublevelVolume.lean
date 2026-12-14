@@ -23,9 +23,6 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingC
 open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
   (signature actual zeroReadout dependence)
 
-open private angleDirection from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
-
 private noncomputable def arena : Arena where
   signature := signature
   Law model :=
