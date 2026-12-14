@@ -12,7 +12,8 @@ internal sealed class BenfieldLippardPisanoLCMDocument : IScribeDocumentDefiniti
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The least positive rank and period of the K-Fibonacci recurrence obey least common "
-            + "multiple laws for arbitrary positive moduli. Their quotient counts the zero residues.",
+            + "multiple laws for arbitrary positive moduli. Their quotient counts the zero residues "
+            + "and gives a criterion for one zero in the combined period.",
         H("Rank, Period and Zero Counts of the K-Fibonacci Recurrence"),
         Blocks(
             Paragraph(Text("Write F(K, j) for the integer recurrence with initial values "
@@ -49,7 +50,30 @@ internal sealed class BenfieldLippardPisanoLCMDocument : IScribeDocumentDefiniti
                 "The period is a zero index and therefore a multiple of the rank. Exactly "
                     + "one index in each consecutive block of rank-many indices is a multiple "
                     + "of the rank. This gives the quotient in Theorem 4.2.",
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem),
+            Node("combined-zero-count", "The combined zero count", "omegaCount_lcm_eq",
+                CombinedCount(),
+                "Let a and b be the ranks modulo m and n, and let w be the zero count modulo n. "
+                    + "If the zero count modulo m is one, the periods are a and w times b. "
+                    + "The least common multiple laws for the periods and ranks give the quotient.",
+                DescribeRole.Theorem),
+            Node("single-zero-criterion", "When the combined period has one zero",
+                "omegaCount_lcm_eq_one_iff", SingleZeroCriterion(),
+                "Write v2 for the exponent of two in a positive integer. The denominator divides "
+                    + "the numerator because b divides w times b. The quotient is one exactly "
+                    + "when w times b divides the least common multiple of a and b. For w equal "
+                    + "to two or four, all odd-prime exponents already fit. At two, the required "
+                    + "exponent v2(b) + v2(w) exceeds v2(b), so the first rank must supply it. "
+                    + "This answers Question 4.32 by taking even K and at least one even modulus. "
+                    + "The criterion holds for all integer K and positive moduli, including "
+                    + "overlapping moduli and modulus one.",
+                DescribeRole.Theorem),
+            Paragraph(Text("For K = 2 and moduli 4 and 10, the ranks are 4 and 6, the periods "
+                + "are 4 and 12, and the zero indices in those periods are {0} and {0, 6}. "
+                + "Modulo 20 the period is 12 with zero index {0}. For moduli 2 and 10, "
+                + "the first rank and period are both 2, and the first period has zero index {0}. "
+                + "The exponent of two in the first rank is then 1, below the required 2. "
+                + "The combined modulus is 10 and its period has two zeros."))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
@@ -110,6 +134,42 @@ internal sealed class BenfieldLippardPisanoLCMDocument : IScribeDocumentDefiniti
             Equal(Call("omegaCount", k, m), new Formula.Fraction(Call("period", k, m),
                 Call("rank", k, m)))));
     }
+
+    private static Formula CombinedCount()
+    {
+        var k = F.Id("K");
+        var m = F.Id("m");
+        var n = F.Id("n");
+        var a = Call("rank", k, m);
+        var b = Call("rank", k, n);
+        var w = Call("omegaCount", k, n);
+        var wb = new Formula.Binary(w, FormulaBinaryOperator.Multiply, b);
+        return All([IntVar("K"), NatVar("m"), NatVar("n")],
+            Implies(CountPremises(k, m, n),
+                Equal(Call("omegaCount", k, Call("lcm", m, n)),
+                    new Formula.Fraction(Call("lcm", a, wb), Call("lcm", a, b)))));
+    }
+
+    private static Formula SingleZeroCriterion()
+    {
+        var k = F.Id("K");
+        var m = F.Id("m");
+        var n = F.Id("n");
+        var w = Call("omegaCount", k, n);
+        var powersOfTwo = Par(new Formula.Logic(Equal(w, D(2)), FormulaLogicOperator.Or,
+            Equal(w, D(4))));
+        var needed = new Formula.Binary(Call("v2", Call("rank", k, n)),
+            FormulaBinaryOperator.Add, Call("v2", w));
+        var sufficient = new Formula.Relation(needed, FormulaRelationOperator.LessThanOrEqual,
+            Call("v2", Call("rank", k, m)));
+        return All([IntVar("K"), NatVar("m"), NatVar("n")],
+            Implies(And(CountPremises(k, m, n), powersOfTwo),
+                Par(new Formula.Logic(Equal(Call("omegaCount", k, Call("lcm", m, n)), D(1)),
+                    FormulaLogicOperator.Iff, sufficient))));
+    }
+
+    private static Formula CountPremises(Formula k, Formula m, Formula n) =>
+        And(And(Less(D(0), m), Less(D(0), n)), Equal(Call("omegaCount", k, m), D(1)));
 
     private static Formula SetOf(Formula v, Formula domain, Formula condition) =>
         Seq(OpenBrace, v, Sp, InMacro, Sp, domain, Sp, Mid, Sp, condition, CloseBrace);

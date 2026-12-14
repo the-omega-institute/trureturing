@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The least positive rank and period of the K-Fibonacci recurrence obey least common multiple laws for arbitrary positive moduli. Their quotient counts the zero residues.
+The least positive rank and period of the K-Fibonacci recurrence obey least common multiple laws for arbitrary positive moduli. Their quotient counts the zero residues and gives a criterion for one zero in the combined period.
 
 Write F(K, j) for the integer recurrence with initial values zero and one and next term K times the preceding term plus the term before it. The Lucas parameter pair modulo m is p = K and q = minus one. EntryPoint is its least positive zero index and MatrixPeriod is the order of its invertible companion matrix. Congruences are taken in the indicated residue ring.
 
@@ -90,10 +90,42 @@ $$\forall K \in \mathbb{Z}, m \in \mathbb{N},\; 0 < m \Rightarrow \operatorname{
 
 The period is a zero index and therefore a multiple of the rank. Exactly one index in each consecutive block of rank-many indices is a multiple of the rank. This gives the quotient in Theorem 4.2.
 
+**Theorem 1.7 (The combined zero count).**
+
+$$\forall K \in \mathbb{Z}, m \in \mathbb{N}, n \in \mathbb{N},\; 0 < m \land 0 < n \land \operatorname{omegaCount}\left(K, m\right) = 1 \Rightarrow \operatorname{omegaCount}\left(K, \operatorname{lcm}\left(m, n\right)\right) = \frac{\operatorname{lcm}\left(\operatorname{rank}\left(K, m\right), \operatorname{omegaCount}\left(K, n\right) \cdot \operatorname{rank}\left(K, n\right)\right)}{\operatorname{lcm}\left(\operatorname{rank}\left(K, m\right), \operatorname{rank}\left(K, n\right)\right)}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.omegaCount_lcm_eq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Brennan Benfield, Oliver Lippard (2025). *Connecting Zeros in Pisano Periods to Prime Factors of K-Fibonacci Numbers*. URL: <https://arxiv.org/abs/2407.20048v2>.
+
+*Commentary.*
+
+Let a and b be the ranks modulo m and n, and let w be the zero count modulo n. If the zero count modulo m is one, the periods are a and w times b. The least common multiple laws for the periods and ranks give the quotient.
+
+**Theorem 1.8 (When the combined period has one zero).**
+
+$$\forall K \in \mathbb{Z}, m \in \mathbb{N}, n \in \mathbb{N},\; 0 < m \land 0 < n \land \operatorname{omegaCount}\left(K, m\right) = 1 \land (\operatorname{omegaCount}\left(K, n\right) = 2 \lor \operatorname{omegaCount}\left(K, n\right) = 4) \Rightarrow (\operatorname{omegaCount}\left(K, \operatorname{lcm}\left(m, n\right)\right) = 1 \Leftrightarrow \operatorname{v2}\left(\operatorname{rank}\left(K, n\right)\right) + \operatorname{v2}\left(\operatorname{omegaCount}\left(K, n\right)\right) \le \operatorname{v2}\left(\operatorname{rank}\left(K, m\right)\right))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.omegaCount_lcm_eq_one_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Brennan Benfield, Oliver Lippard (2025). *Connecting Zeros in Pisano Periods to Prime Factors of K-Fibonacci Numbers*. URL: <https://arxiv.org/abs/2407.20048v2>.
+
+*Commentary.*
+
+Write v2 for the exponent of two in a positive integer. The denominator divides the numerator because b divides w times b. The quotient is one exactly when w times b divides the least common multiple of a and b. For w equal to two or four, all odd-prime exponents already fit. At two, the required exponent v2(b) + v2(w) exceeds v2(b), so the first rank must supply it. This answers Question 4.32 by taking even K and at least one even modulus. The criterion holds for all integer K and positive moduli, including overlapping moduli and modulus one.
+
+For K = 2 and moduli 4 and 10, the ranks are 4 and 6, the periods are 4 and 12, and the zero indices in those periods are {0} and {0, 6}. Modulo 20 the period is 12 with zero index {0}. For moduli 2 and 10, the first rank and period are both 2, and the first period has zero index {0}. The exponent of two in the first rank is then 1, below the required 2. The combined modulus is 10 and its period has two zeros.
+
 ## References
 
 - Truth anchor: `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.omegaCount`
 - Truth anchor: `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.omegaCount_eq_div`
+- Truth anchor: `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.omegaCount_lcm_eq`
+- Truth anchor: `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.omegaCount_lcm_eq_one_iff`
 - Truth anchor: `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.period`
 - Truth anchor: `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.rank`
 - Truth anchor: `D5/S3/Arith/Pisano/BenfieldLippardPisanoLCM.rank_period_lcm`
