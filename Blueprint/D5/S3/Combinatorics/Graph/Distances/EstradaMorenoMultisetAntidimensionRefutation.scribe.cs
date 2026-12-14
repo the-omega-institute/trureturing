@@ -33,7 +33,7 @@ internal sealed class EstradaMorenoMultisetAntidimensionRefutationDocument : ISc
                 DescribeId.Create("estrada-moreno-multiset-antidimension-refutation"),
                 DeclarationHandle.Create(Owner + "result"),
                 H("A ten-vertex counterexample"),
-                StatementSource.FromAuthor(Disp(new Formula.Not(Id("claim")))),
+                StatementSource.FromAuthor(Disp(new Formula.Not(FormulaDsl.Id("claim")))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
