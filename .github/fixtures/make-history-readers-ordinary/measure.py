@@ -79,7 +79,17 @@ def apply_delta(source, names):
 
 def restore_checkpoint(folder, identity, stage, out, row):
     record = json.loads((folder / 'checkpoint.json').read_bytes())
-    assert record['identity'] == identity and record['stage'] == stage
+    assert record['stage']==stage
+    if stage==2:
+        selected=identity|{'case': 'scribe', 'run': '49215784555', 'controller': '391de2af5e1c5c80c174625cbcd327ab49d43596', 'plan_artifact': 16718711869, 'issuer': '77ed0d76a119060abc9543ba7a54bf6ea87f32d0849d7c772cf2bd570f8184cc'}
+        assert record['identity']==selected,(selected,record['identity'])
+        assert 'prepare_portions' not in record
+        record['prepare_portions']=[[{'batch': 0, 'start': 0, 'end': 1059, 'roots': 'e5c39a7e4413471942ca9b8a6eee1a5b3954d134aa85d02b154a3c2d3382a808'}], [{'batch': 1, 'start': 0, 'end': 1009, 'roots': '177bdc7b4bddcacfd04971fd2fab1364a1a2ecb964065be18e397380ff63f326'}], [{'batch': 2, 'start': 0, 'end': 948, 'roots': '7fc8e957c9ade77f2e7fb87c629b9e152867a4d4eac2e5202f91047c1e2bdd9a'}]]
+        assert [b['roots'] for b in record['batches']]==[b[0]['end'] for b in record['prepare_portions']]
+        row['original_checkpoint']={'case': 'scribe', 'run': '49215784555', 'controller': '391de2af5e1c5c80c174625cbcd327ab49d43596', 'asset': 16738090202, 'checksum': 'ef8091da53cc2de49387ab8963afdc13f2224e9bfd61b6c5ad7484e4ebe43e82', 'plan_artifact': 16718711869, 'issuer': '77ed0d76a119060abc9543ba7a54bf6ea87f32d0849d7c772cf2bd570f8184cc'}
+        print("Recovered original report batches from",16738090202,flush=True)
+    else:
+        assert record['identity']==identity
     archive = folder / 'delta.tar.zst'
     assert disk_digest(archive) == record['sha256']
     for name in record['removed']:
@@ -97,6 +107,8 @@ def restore_checkpoint(folder, identity, stage, out, row):
     listing = 'generated-report-tools-after-prewarm.json'
     assert disk_digest(folder/listing) == parked['sha256']
     shutil.copyfile(folder/listing,out/listing)
+    row['prepare_portions'] = record['prepare_portions']
+    assert len(row['prepare_portions']) == stage+1
     row['direct_prewarm'] = archived
     row['parked_report_workspaces'] = [parked]
     return set(record['files']), set(record['removed'])
@@ -104,7 +116,7 @@ def restore_checkpoint(folder, identity, stage, out, row):
 
 def prepare_mac_reports(out,row,plan,save,producer):
     phase = int(os.environ['HISTORY_PREPARE_PHASE'])
-    assert os.uname().sysname in ('Darwin','Linux') and phase in range(9)
+    assert os.uname().sysname == 'Linux' and phase in range(21)
     assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == row['revision']
     project = row['project_cache']
     identity = dict(case=row['case'],revision=row['revision'],base=row['base'],pin=row['pin'],
@@ -113,14 +125,15 @@ def prepare_mac_reports(out,row,plan,save,producer):
                     controller=os.environ['GITHUB_SHA'],report_index=project['report_candidates']['index'],
                     issuer=project['component_sha256'],os=row['platform'],arch=row['arch'])
     tmp = Path(os.environ['RUNNER_TEMP'])
-    before = inventory() if phase < 8 else {}
+    before = inventory() if phase < 20 else {}
     inherited, removed = set(), set()
     if phase:
         inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
         save()
-    if phase == 8:
+    if phase == 20:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
         assert sum(b['roots'] for b in row['direct_prewarm']) == len(plan['targets'])
+        assert len(row['prepare_portions']) == 20 and sum(part['end']-part['start'] for group in row['prepare_portions'] for part in group) == len(plan['targets'])
         assert not any(os.path.lexists(path) for path in ['tools','Meta/tools-release.json','build/tools-releases'])
         return
     producer(out,row,plan,save)
@@ -135,9 +148,9 @@ def prepare_mac_reports(out,row,plan,save,producer):
     for path in [*out.glob('prewarm-*-direct.log'),out/'generated-report-tools-after-prewarm.json']:
         shutil.copyfile(path, dest/path.name)
     record = dict(identity=identity,stage=phase,files=sorted(paths),removed=sorted(removed),
-                  sha256=disk_digest(packed),batches=row['direct_prewarm'],parked=row['parked_report_workspaces'])
+                  sha256=disk_digest(packed),prepare_portions=row['prepare_portions'],batches=row['direct_prewarm'],parked=row['parked_report_workspaces'])
     (dest/'checkpoint.json').write_text(json.dumps(record,separators=(',',':'))+'\n')
-    print('Prepared macOS phase',phase,'batches',len(record['batches']),'delta bytes',packed.stat().st_size,flush=True)
+    print('Prepared Linux phase',phase,'batches',len(record['batches']),'delta bytes',packed.stat().st_size,flush=True)
     raise SystemExit(0)
 
 """Stage verified public report ZIPs for the scoped producer's independent input check."""
@@ -284,32 +297,50 @@ def produce_current_reports(out, row, plan, save, sample=False):
     collected = row.get('direct_prewarm', [])
     row['direct_prewarm'] = collected
     row['parked_report_workspaces'] = []
-    phase = os.environ.get('HISTORY_PREPARE_PHASE')
-    begin, end = 0, len(batches)
-    if phase is not None:
-        assert os.uname().sysname in ('Darwin','Linux')
-        begin, end = int(phase)*len(batches)//8, (int(phase)+1)*len(batches)//8
-        assert len(collected) == begin
-    for i in range(begin,end):
-        batch = batches[i]
+    phase = int(os.environ['HISTORY_PREPARE_PHASE'])
+    assert not sample
+    roots=len(plan['targets'])
+    schedule=[]
+    boundaries=[0, 1059, 2068, 3016, 3182, 3348, 3514, 3680, 3846, 4013, 4349, 4685, 5021, 5357, 5693, 6029, 6365, 6701, 7037, 7373, 7709]
+    assert roots==boundaries[-1]
+    assert row["project_cache"]["plan_sha256"]=='2edc3d47f12f02a854bb525ca01dabea0e24ca5fdc499b0aea1b9013e88c2321'
+    for first,last in zip(boundaries,boundaries[1:]):
+        parts=[]
+        offset=0
+        for idx,values in enumerate(batches):
+            lo,hi=max(first-offset,0),min(last-offset,len(values))
+            if lo<hi:
+                selected_roots=values[lo:hi]
+                digest=hashlib.sha256(('\n'.join(selected_roots)+'\n').encode()).hexdigest()
+                parts.append(dict(batch=idx,start=lo,end=hi,roots=digest))
+            offset+=len(values)
+        schedule.append(parts)
+    done=row.setdefault('prepare_portions',[])
+    assert done==schedule[:phase]
+    current=[]
+    done.append(current)
+    for selected in schedule[phase]:
+        i=selected['batch']
+        batch=batches[i]
+        assert len(collected)==i
         with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as folder:
             cwd = Path(folder)
             targets = 'LEAN_TARGETS=' + ' '.join(sorted(set(batch)))
             threads = min(4, os.cpu_count() or 1)
             env = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS=str(threads))
             assert 'STRATALINT_SCOPED_REPORT_DRIVER' not in env
-            prepare_log = out / f'prepare-{i}.log'
-            row['preparation'] = dict(phase=phase,batch=i,total=len(batch),threads=threads,completed=0)
+            subset = batch[selected['start']:selected['end']]
+            row['preparation'] = dict(selected,phase=phase,threads=threads)
             save()
-            with prepare_log.open('w') as stream:
-                for start in range(0,len(batch),256):
-                    subset=batch[start:start+256]
-                    prepare_targets='LEAN_TARGETS='+' '.join(sorted(subset))
-                    print('Starting report prepare',i,start,len(subset),'workers',threads,flush=True)
-                    subprocess.run(['make','lean-report-prepare',prepare_targets],env=env,stdout=stream,stderr=subprocess.STDOUT,check=True)
-                    stream.flush()
-                    row['preparation']['completed']=start+len(subset)
-                    save()
+            print('Preparing report roots',i,selected['start'],selected['end'],'of',len(batch),flush=True)
+            for cursor in range(0,len(subset),128):
+                portion=subset[cursor:cursor+128]
+                print("Preparing",selected["start"]+cursor,len(portion),portion[0],flush=True)
+                subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+' '.join(sorted(portion))],env=env,check=True)
+            current.append(selected)
+            save()
+            if selected['end'] < len(batch):
+                continue
             modes = ['direct', 'installed'] if sample else ['direct']
             tables = {}
             for driver in modes:
@@ -484,8 +515,12 @@ def prepare(out, row, save):
     assert workspace.is_absolute() and workspace.is_file()
     assert not os.path.lexists('Meta/tools-release.json') and not os.path.lexists('tools')
     provenance['workspace_sha256']=sha(workspace.read_bytes())
-    command = [binary, 'restore-lake-seed', '--report-workspace', workspace, '--repository', Path.cwd(), '--targets-file', targets,
-               '--utility-reader', reader, '--version', selection['tag']]
+    command = [binary, 'restore-lake-seed', '--repository', Path.cwd(), '--targets-file', targets,
+               '--utility-reader', reader, '--report-workspace', workspace, '--version', selection['tag']]
+    quota=json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']
+    if quota['remaining']<60:
+        print('Waiting for GitHub core quota reset',quota['reset'],flush=True)
+        time.sleep(max(0,quota['reset']+3-time.time()))
     child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     stats = None
