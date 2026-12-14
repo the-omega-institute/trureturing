@@ -22,8 +22,6 @@ On thirteen vertices, the first eight vertices reduce to 6,178 catalog represent
 
 On twelve vertices the red graph `K~~~~{??????` is an eight-vertex clique with four isolated vertices. The two-class capacity check excludes an ordinary monochromatic copy of G in either color. Restriction gives ordinary avoidance at every smaller order.
 
-The checked certificate and census scope are recorded in issue #43919. https://github.com/the-omega-institute/trureturing/issues/43919#issuecomment-7676619585
-
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/YoshidaThirteen/TriangleThreeEdges.census_exact`

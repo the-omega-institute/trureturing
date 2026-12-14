@@ -33,10 +33,7 @@ internal sealed class YoshidaThirteenTriangleThreeEdgesDocument : IScribeDocumen
                 Paragraph(Text(
                     "On twelve vertices the red graph `K~~~~{??????` is an eight-vertex clique with four " +
                     "isolated vertices. The two-class capacity check excludes an ordinary monochromatic " +
-                    "copy of G in either color. Restriction gives ordinary avoidance at every smaller order.")),
-                Paragraph(Text(
-                    "The checked certificate and census scope are recorded in issue #43919. " +
-                    "https://github.com/the-omega-institute/trureturing/issues/43919#issuecomment-7676619585"))),
+                    "copy of G in either color. Restriction gives ordinary avoidance at every smaller order."))),
             DescribeRole.Theorem))));
 
     private static Formula RamseyNumber(string name) =>
