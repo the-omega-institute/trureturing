@@ -69,7 +69,7 @@ internal sealed class CauchyEqualCutEndpointAssignmentDocument : IScribeDocument
         var rows = F.Id("R");
         var cols = F.Id("C");
         var reverse = Rho;
-        var rowPerm = Sigma;
+        var rowPerm = SigmaLower;
         var colPerm = Tau;
         var initial = F.Id("I");
         var minimum = Call("A", channels, rows, cols, reverse, reverse);

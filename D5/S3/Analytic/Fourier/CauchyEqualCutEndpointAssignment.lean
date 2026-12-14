@@ -212,7 +212,8 @@ theorem endpoint_assignment_minimum (n : ℕ) :
         ∀ rowPerm colPerm : Equiv.Perm (Fin n),
           assignmentCost channels rows cols Fin.revPerm Fin.revPerm ≤
             assignmentCost channels rows cols rowPerm colPerm) ∧
-    assignmentCost (n := n) Fin.val Fin.val Fin.val Fin.revPerm Fin.revPerm = apertureExponent n := by
+    assignmentCost (n := n) Fin.val Fin.val Fin.val Fin.revPerm Fin.revPerm =
+      apertureExponent n := by
   have hm : Monotone level := fun _ _ h => Nat.div_le_div_right h
   have hg : Monotone reducedSlope := fun _ _ h =>
     Nat.div_le_div_right (Nat.mul_le_mul_left 2 h)
