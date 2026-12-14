@@ -6,7 +6,7 @@ internal sealed class LadderJammedDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/BoundedDegree/LadderJammed.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/higuitadiazlopezroldancorrea2026ladderquestions");
+        LibraryNoteRef.Create("D5/L/AdjacencyProduct/higuitadiazlopezroldancorrea2026ladderquestions");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Local column transitions count maximal independent sets of a two-row strip at every occupancy.",
