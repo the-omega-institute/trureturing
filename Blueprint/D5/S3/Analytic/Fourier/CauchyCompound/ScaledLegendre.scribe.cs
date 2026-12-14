@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Fourier.CauchyCompound;
 internal sealed class ScaledLegendreDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The midpoint coefficients and the finite Gram kernel of the scaled shifted Legendre family.",
+        "The midpoint coefficients and the finite weighted kernel of the scaled shifted Legendre family.",
         H("Scaled shifted Legendre family"),
         Blocks(
             Describe.Lean(
@@ -43,19 +43,5 @@ internal sealed class ScaledLegendreDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "The two evaluations in each term of equation (4) use the same shifted "
                     + "polynomial. The weight (2j + 1)/k² equals 2qⱼ/k for 0 ≤ j < k."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("scaled-legendre-tail-gram"),
-                DeclarationHandle.Create(
-                    "D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_eq_scaled"),
-                H("Change of variables in the cut Gram matrix"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The coordinate x = k²(1 − r) takes the tail with cut ratio "
-                    + "1 − h/k² to the interval from 0 to h. The Jacobian contributes "
-                    + "1/k², and the reflected Legendre values give a sign on each matrix "
-                    + "index. At h = 0 both interval integrals vanish, so the scaled "
-                    + "and unscaled matrices are zero."))),
                 DescribeRole.Theorem))));
 }

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The midpoint coefficients and the finite Gram kernel of the scaled shifted Legendre family.
+The midpoint coefficients and the finite weighted kernel of the scaled shifted Legendre family.
 
 **Theorem 1.1 (Centered coefficient product).**
 
@@ -40,22 +40,9 @@ Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.scaled_ker
 
 The two evaluations in each term of equation (4) use the same shifted polynomial. The weight (2j + 1)/k² equals 2qⱼ/k for 0 ≤ j < k.
 
-**Theorem 1.4 (Change of variables in the cut Gram matrix).**
-
-Lean statement: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_eq_scaled`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_eq_scaled` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The coordinate x = k²(1 − r) takes the tail with cut ratio 1 − h/k² to the interval from 0 to h. The Jacobian contributes 1/k², and the reflected Legendre values give a sign on each matrix index. At h = 0 both interval integrals vanish, so the scaled and unscaled matrices are zero.
-
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.coeff_scaled_legendre`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.eval_scaled_legendre`
 - Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.scaled_kernel_eq_midpoint`
-- Truth anchor: `D5/S3/Analytic/Fourier/CauchyCompound/ScaledLegendre.tail_gram_eq_scaled`
 - Dependency: [D5/S3/Analytic/PolynomialL2Derivative](../../PolynomialL2Derivative.md)

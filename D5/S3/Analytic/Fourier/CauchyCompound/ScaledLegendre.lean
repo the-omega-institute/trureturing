@@ -14,13 +14,12 @@ import Mathlib.Data.Nat.Factorial.BigOperators
 
 The coefficient formula uses the midpoints `(j + 1/2) / k` and terminates in
 degree `j`. The same shifted polynomial family gives the finite weighted
-Gram kernel in the hard-edge coordinates of Books #10399, equations (4)–(5).
+kernel in the hard-edge coordinates of Books #10399, equations (4)–(5).
 -/
 
 noncomputable section
 
 open Polynomial Finset
-open scoped Interval
 open D5.S3.Analytic.PolynomialL2Derivative (legendreC coeff_legendreC)
 
 namespace D5.S3.Analytic.Fourier.CauchyCompound.ScaledLegendre
@@ -111,7 +110,7 @@ def scaledKernel (k : ℕ) (x y : ℂ) : ℂ :=
   ∑ j ∈ range k, ((2 * (j : ℂ) + 1) / (k : ℂ) ^ 2) *
     (legendreC j).eval (x / (k : ℂ) ^ 2) * (legendreC j).eval (y / (k : ℂ) ^ 2)
 
-/-- The finite Gram kernel in centered degree coordinates, with midpoint weight
+/-- The finite kernel in centered degree coordinates, with midpoint weight
 `2 q_j / k` for each occupied index. For real arguments the polynomial values are real. -/
 theorem scaled_kernel_eq_midpoint (k : ℕ) (hk : 0 < k) (x y : ℂ) :
     scaledKernel k x y =
@@ -125,44 +124,5 @@ theorem scaled_kernel_eq_midpoint (k : ℕ) (hk : 0 < k) (x y : ℂ) :
   have hk' : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hk.ne'
   unfold degreeMidpoint
   field_simp
-
-private theorem legendre_reflect (j : ℕ) (z : ℂ) :
-    (legendreC j).eval (1 - z) = (-1 : ℂ) ^ j * (legendreC j).eval z := by
-  have h := Polynomial.shiftedLegendre_eval_symm j (1 - z)
-  simpa [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, legendreC] using h
-
-/-- The Gram matrix of the scaled modes on the interval of length `h`.
-The endpoint convention is the interval integral `0..h`, which is zero at `h = 0`. -/
-def scaledGram (k : ℕ) (h : ℝ) : Matrix (Fin k) (Fin k) ℂ :=
-  fun i j =>
-    (↑(Real.sqrt (2 * (i : ℝ) + 1) * Real.sqrt (2 * (j : ℝ) + 1)) / (k : ℂ) ^ 2) *
-      ∫ x in 0..h,
-        (legendreC i).eval ((x / (k : ℝ) ^ 2 : ℝ) : ℂ) *
-          (legendreC j).eval ((x / (k : ℝ) ^ 2 : ℝ) : ℂ)
-
-/-- The cut matrix in the unscaled coordinate equals the scaled Gram matrix after
-conjugating by the diagonal signs `(-1)^j`. Here the cut ratio is `1 - h/k²`.
-The identity also holds for the oriented interval integral at arbitrary real `h`. -/
-theorem tail_gram_eq_scaled (k : ℕ) (h : ℝ) (i j : Fin k) :
-    (↑(Real.sqrt (2 * (i : ℝ) + 1) * Real.sqrt (2 * (j : ℝ) + 1)) : ℂ) *
-        (∫ r in 1 - h / (k : ℝ) ^ 2..1,
-          (legendreC i).eval (r : ℂ) * (legendreC j).eval (r : ℂ)) =
-      (-1 : ℂ) ^ (i.val + j.val) * scaledGram k h i j := by
-  let f : ℝ → ℂ := fun r => (legendreC i).eval (r : ℂ) * (legendreC j).eval (r : ℂ)
-  have reflect := intervalIntegral.integral_comp_sub_left
-    (a := 0) (b := h / (k : ℝ) ^ 2) f 1
-  rw [sub_zero] at reflect
-  have scale := intervalIntegral.inv_smul_integral_comp_div
-    (a := 0) (b := h) f ((k : ℝ) ^ 2)
-  rw [zero_div] at scale
-  have hs (x : ℝ) : f (1 - x) = (-1 : ℂ) ^ (i.val + j.val) * f x := by
-    simp only [f, Complex.ofReal_sub, Complex.ofReal_one, legendre_reflect, pow_add]
-    ring
-  change _ * (∫ r in 1 - h / (k : ℝ) ^ 2..1, f r) = _
-  rw [← reflect]
-  simp_rw [hs]
-  rw [intervalIntegral.integral_const_mul, ← scale]
-  simp [scaledGram, f, Algebra.smul_def, div_eq_mul_inv]
-  ring
 
 end D5.S3.Analytic.Fourier.CauchyCompound.ScaledLegendre
