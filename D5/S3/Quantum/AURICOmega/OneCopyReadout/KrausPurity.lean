@@ -173,11 +173,11 @@ theorem common_column_up_to_phase
 
 open scoped BigOperators ComplexConjugate
 
-/-- If every Gram entry of a column family has a common modulus and one column is nonzero,
-every column is a phase multiple of the reference column. -/
+/-- If the diagonal and the reference column of the Gram matrix have a common modulus,
+every column is a phase multiple of a nonzero reference column. -/
 theorem entry_phases_of_gram (A : I → K → ℂ) (ref : I) (nonzero : A ref ≠ 0)
-    (c : ℝ) (gram : ∀ i j,
-      Complex.normSq (∑ k, A i k * conj (A j k)) = c) :
+    (c : ℝ) (diagonal : ∀ i, Complex.normSq (∑ k, A i k * conj (A i k)) = c)
+    (reference : ∀ i, Complex.normSq (∑ k, A i k * conj (A ref k)) = c) :
     ∃ phase : I → ℂ, (∀ i, ‖phase i‖ = 1) ∧ (∀ i k, A i k = A ref k * phase i) := by
   let V (i : I) : EuclideanSpace ℂ K := WithLp.toLp 2 (A i)
   have diag (i : I) :
@@ -187,7 +187,7 @@ theorem entry_phases_of_gram (A : I → K → ℂ) (ref : I) (nonzero : A ref �
     intro k _
     rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
   have degree_four (i : I) : ‖V i‖^4 = c := by
-    have g := gram i i
+    have g := diagonal i
     rw [diag, Complex.normSq_ofReal] at g
     calc
       ‖V i‖^4 = ‖V i‖^2 * ‖V i‖^2 := by ring
@@ -201,13 +201,13 @@ theorem entry_phases_of_gram (A : I → K → ℂ) (ref : I) (nonzero : A ref �
   have same_norm (i : I) : ‖V i‖ = ‖V ref‖ :=
     (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) (by decide : (4 : ℕ) ≠ 0)).mp
       ((degree_four i).trans (degree_four ref).symm)
-  have cross (i j : I) : ‖⟪V i, V j⟫_ℂ‖ = ‖V ref‖^2 := by
-    have square : ‖⟪V i, V j⟫_ℂ‖^2 = c := by
+  have cross (i : I) : ‖⟪V ref, V i⟫_ℂ‖ = ‖V ref‖^2 := by
+    have square : ‖⟪V ref, V i⟫_ℂ‖^2 = c := by
       rw [Complex.sq_norm, PiLp.inner_apply]
-      simpa [V, RCLike.inner_apply] using gram j i
+      simpa [V, RCLike.inner_apply] using reference i
     refine (pow_left_inj₀ (norm_nonneg _) (sq_nonneg _) (by decide : (2 : ℕ) ≠ 0)).mp ?_
     rw [square, show (‖V ref‖^2)^2 = ‖V ref‖^4 by ring, degree_four ref]
-  obtain ⟨phase, unit, factored⟩ := common_column_up_to_phase V ref ‖V ref‖ hRef same_norm (cross ref)
+  obtain ⟨phase, unit, factored⟩ := common_column_up_to_phase V ref ‖V ref‖ hRef same_norm cross
   refine ⟨phase, unit, fun i k => ?_⟩
   have component := congrArg (fun V : EuclideanSpace ℂ K => V k) (factored i)
   simpa [V, smul_eq_mul, mul_comm] using component

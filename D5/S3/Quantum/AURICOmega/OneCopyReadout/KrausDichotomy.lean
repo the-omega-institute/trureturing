@@ -206,7 +206,7 @@ theorem scaled_unitary_from_uniform_purity
   have moduli := equal_gram_norm_squares A p support c (by
     intro X hermitian
     simpa only [measured, Fintype.sum_prod_type, one_mul, matrixPurity] using scale X hermitian)
-  obtain ⟨phase, units, factors⟩ := entry_phases_of_gram col ref nonzero c moduli
+  obtain ⟨phase, units, factors⟩ := entry_phases_of_gram col ref nonzero c (fun i => moduli i i) (fun i => moduli i ref)
   obtain ⟨U, unitary, mono, formula⟩ :=
     common_phase_conjugation A p support phase units (col ref) (fun k j => factors j k)
   let α : ℝ := columnMass A (p ref) ref
@@ -317,6 +317,7 @@ theorem normalized_convex_mixture
     (p q t : ℝ) (hp : 0 < p) (hq : 0 < q) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1)
     (successA : (F A).trace = p) (successB : (F B).trace = q) :
     ∃ C : Matrix I I ℂ, C.PosSemidef ∧ C.trace = 1 ∧
+      (F C).trace = ((p*q/(t*q + (1-t)*p) : ℝ) : ℂ) ∧
       normalized (F C) = (t : ℂ) • normalized (F A) + ((1-t : ℝ) : ℂ) • normalized (F B) := by
   let w : ℝ := t*q + (1-t)*p
   let a : ℝ := t*q/w
@@ -350,6 +351,8 @@ theorem normalized_convex_mixture
       rw [ha,hb]
       field_simp [wC]
       ring
+    refine ⟨?_, ?_⟩
+    · simpa only [w, Complex.ofReal_div, Complex.ofReal_mul] using successC
     simp only [normalized, successC, successA, successB]
     conv_lhs => rw [image]
     ext i j
@@ -401,7 +404,7 @@ theorem fixed_state_on_density_inputs
     rintro X ⟨A, posA, trA, rfl⟩ Y ⟨B, posB, trB, rfl⟩
     obtain ⟨p, hp, hp'⟩ := success A posA trA
     obtain ⟨q, hq, hq'⟩ := success B posB trB
-    obtain ⟨C, hc, ht, he⟩ := normalized_convex_mixture F A B posA posB trA trB p q
+    obtain ⟨C, hc, ht, _, he⟩ := normalized_convex_mixture F A B posA posB trA trB p q
       (1/2) hp hq (by norm_num) (by norm_num) hp' hq'
     refine ⟨C,hc,ht,?_⟩
     rw [he, smul_add]
