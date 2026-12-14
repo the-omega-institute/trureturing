@@ -32,8 +32,9 @@ theorem centeredScale_iterate (a : ℝ) (c z : ℝ × ℝ) (j : ℕ) :
     rw [Function.iterate_succ_apply', ih]
     simp [centeredScale, smul_smul, pow_succ']
 
-theorem central_restart_density_constant (a : ℝ)
-    {S : Set (ℝ × ℝ)} {c : ℝ × ℝ} (hc : c ∈ S) (w : (ℝ × ℝ) → ℝ) {k : ℝ}
+private theorem central_restart_density_constant (a : ℝ)
+    {S : Set (ℝ × ℝ)} {c : ℝ × ℝ} (w : (ℝ × ℝ) → ℝ) {k : ℝ}
+    (hc : k ≠ 1 → c ∈ S)
     (ha : k = 1 → |a| < 1)
     (hw : k = 1 → a ≠ 0 → ContinuousWithinAt w S c)
     (hnonzero : k ≠ 1 → w c ≠ 0)
@@ -42,18 +43,14 @@ theorem central_restart_density_constant (a : ℝ)
       k = 1 ∧ ∀ z ∈ S, w z = w c := by
   have hfixed : centeredScale a c c = c := by simp [centeredScale]
   by_cases hk : k = 1
-  · have hmap : MapsTo (centeredScale a c) S S := by
-      by_cases hz : a = 0
-      · intro z _
-        simpa [hz, centeredScale] using hc
-      · exact hmaps hk hz
-    refine ⟨?_, ?_⟩
+  · refine ⟨?_, ?_⟩
     · intro h
       refine ⟨hk, ?_⟩
       intro z hz
       by_cases ha0 : a = 0
       · simpa [ha0, centeredScale, hk] using (h z hz).symm
-      · have hmem (j : ℕ) : (centeredScale a c)^[j] z ∈ S := by
+      · have hmap := hmaps hk ha0
+        have hmem (j : ℕ) : (centeredScale a c)^[j] z ∈ S := by
           induction j with
           | zero => exact hz
           | succ j ih => rw [Function.iterate_succ_apply']; exact hmap ih
@@ -74,10 +71,12 @@ theorem central_restart_density_constant (a : ℝ)
             Tendsto (fun _ : ℕ => w z) atTop (𝓝 (w z)))
         exact tendsto_nhds_unique hwz hwc
     · rintro ⟨rfl, h⟩ z hz
-      rw [h _ (hmap hz), h z hz, one_mul]
+      by_cases ha0 : a = 0
+      · simpa [ha0, centeredScale, one_mul] using (h z hz).symm
+      · rw [h _ (hmaps rfl ha0 hz), h z hz, one_mul]
   · constructor
     · intro h
-      have hh := h c hc
+      have hh := h c (hc hk)
       rw [hfixed] at hh
       exact (hk (mul_right_cancel₀ (hnonzero hk) (hh.symm.trans (one_mul (w c)).symm))).elim
     · exact fun h => (hk h.1).elim
@@ -242,7 +241,7 @@ theorem central_restart_law_iff_constant (r : ℕ) (hr : 0 < r)
       apply pow_lt_one₀ _ _ hr.ne'
       · positivity
       · norm_num
-    exact ((central_restart_density_constant a barycenter_mem w
+    exact ((central_restart_density_constant a w (fun _ => barycenter_mem)
       (fun _ => hac) (fun _ _ => hw _ barycenter_mem) (fun _ => hc.ne')
       (fun _ _ => hmaps)).mp he).2
   · intro h E hE hsub
