@@ -5,6 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic;
 internal sealed class ShiftedJacobiDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Analytic/ShiftedJacobi.";
+    private static readonly LibraryNoteRef Dlmf = LibraryNoteRef.Create("D5/L/Analytic/nist2010dlmfjacobi");
     private const string ReviewedProof = "https://github.com/the-omega-institute/"
         + "trureturing-books/issues/10415#issuecomment-7689263029";
 
@@ -17,7 +18,7 @@ internal sealed class ShiftedJacobiDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "coeff_shiftedJacobi"),
                 H("The coefficient of every monomial"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Dlmf),
                 Blocks(Paragraph(Text(
                     "For natural degree ell, weight exponent a and index i, the coefficient of q^i "
                     + "in Q is (-1)^i times choose(ell,i) times choose(ell+a+i,ell). In "
@@ -30,7 +31,7 @@ internal sealed class ShiftedJacobiDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "shiftedJacobi_rodrigues"),
                 H("Polynomial Rodrigues identity"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Dlmf),
                 Blocks(Paragraph(Text(
                     "The ell-th polynomial derivative of q^(ell+a)(1-q)^ell equals "
                     + "ell! times q^a Q. The equality holds over the integers for every natural "
@@ -43,7 +44,7 @@ internal sealed class ShiftedJacobiDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "shiftedJacobi_eval_one"),
                 H("Endpoint value at one"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Dlmf),
                 Blocks(Paragraph(Text(
                     "For every natural ell and a, Q(1)=(-1)^ell. Reflect the Rodrigues "
                     + "primitive at one and read its coefficient of degree ell at zero."))),
