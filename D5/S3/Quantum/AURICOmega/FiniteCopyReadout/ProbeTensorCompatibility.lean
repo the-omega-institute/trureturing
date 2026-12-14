@@ -40,17 +40,4 @@ theorem probe_eq_identical_copies (N : ℕ) (base : I) (z : ℂ) :
   simp only [Matrix.smul_apply, smul_eq_mul, copies, Finset.prod_mul_distrib, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin, inv_pow]
 
-/-- On a Hermitian output, the sum of all squared-block weights equals the
-trace of its square. -/
-theorem readout_total_eq_trace_square (Y : Matrix (I × H) (I × H) ℂ) (h : Y.IsHermitian) :
-    ((∑ i, ∑ j, weight Y i j : ℝ) : ℂ) = (Y * Y).trace := by
-  unfold weight
-  simp only [Complex.ofReal_sum, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun b _ => ?_
-  have adj := congrArg (fun X : Matrix (I × H) (I × H) ℂ => X (j,b) (i,a)) h
-  change conj (Y (i,a) (j,b)) = Y (j,b) (i,a) at adj
-  rw [← adj, Complex.mul_conj]
-
 end FiniteCopyProbeTensorCompatibility

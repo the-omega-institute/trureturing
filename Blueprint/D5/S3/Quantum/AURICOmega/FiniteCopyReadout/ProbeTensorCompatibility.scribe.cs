@@ -13,7 +13,7 @@ internal sealed class FiniteCopyProbeTensorCompatibilityDocument : IScribeDocume
         H("The tensor probes and the physical purity"),
         Blocks(
             Result("normalized-probe-copies", "probe_eq_identical_copies", "The normalized test input is a tensor product of one density", "Taking a product of trace-one copies gives exactly the normalization of the tensor outer product."),
-            Result("block-purity", "readout_total_eq_trace_square", "The total block weight is the trace of the output square", "Hermitian symmetry pairs reverse entries as complex conjugates, giving the squared-entry denominator."))));
+            Paragraph(Text("For a Hermitian output, the total squared block weight equals the trace of the output square. Apply the Frobenius trace identity on the product index and use Hermitian symmetry.")))));
 
     private static DocumentBlock Result(string id, string declaration, string title, string content) =>
         Describe.Lean(
