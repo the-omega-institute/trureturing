@@ -20,17 +20,23 @@ internal sealed class YoshidaElevenTarget52Document : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(Source),
             Blocks(
                 Paragraph(Text(
-                    "The certificate uses the label `H??E@_K`. A checked vertex permutation identifies that " +
-                    "graph with the census graph `H??E@GW`.")),
+                    "The graph is the disjoint union of three two-edge paths. A checked vertex permutation " +
+                    "identifies the certificate graph `H??E@_K` with the census graph `H??E@GW`.")),
+                Paragraph(Text(
+                    "In Yoshida’s Definition 1.1, each link is monochromatic and has one more edge than the " +
+                    "previous link. Each link embeds into the next, and the last is isomorphic to the target. " +
+                    "The links are pairwise edge-disjoint and can use different colors.")),
                 Paragraph(Text(
                     "Normalize the first eight vertices up to vertex relabeling and color exchange using the " +
                     "6,178 catalog representatives. Each branch extends its host by one vertex. A checked chain " +
                     "covers the incident masks that agree with its occupied edges, and the checker certifies " +
-                    "that every incident mask is covered. A chain on a smaller host lifts through the remaining " +
-                    "vertex inclusions.")),
+                    "that every incident mask is covered. The certificate checks 3,560 chain patterns on nine " +
+                    "vertices, 1,006 on ten, and 63 on eleven. A chain on a smaller host lifts through the " +
+                    "remaining vertex inclusions.")),
                 Paragraph(Text(
                     "The ten-vertex coloring with red graph `I~~~~{??G` has vertex classes of sizes eight " +
-                    "and two. Checking the capacities and edge colors of every assignment to these classes " +
+                    "and two. Red edges lie within classes and blue edges run between classes. Checking the " +
+                    "capacities and edge colors of every assignment to these classes " +
                     "excludes an ordinary monochromatic copy in either color. Restricting the coloring gives " +
                     "the lower bound at every smaller positive order.")),
                 Paragraph(Text(
