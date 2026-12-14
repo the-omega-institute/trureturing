@@ -143,4 +143,80 @@ def twoAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+/-! The neighbor-set readout for looplessness. -/
+
+open ColoringConstraints Finset
+
+private abbrev NeighborParams := Σ a : ℕ, Σ _ : Coloring a, Fin 3
+private abbrev neighborSignature :=
+  signature NeighborParams (fun p => Vertices p.1) (fun p => Finset (Vertices p.1))
+
+private def neighborActual : Realization neighborSignature :=
+  realize neighborSignature (fun _ p x => neighbors p.2.1 p.2.2 x) (fun e => nomatch e)
+
+private def neighborRejected : Realization neighborSignature :=
+  realize neighborSignature (fun _ _ _ => univ) (fun e => nomatch e)
+
+private def neighborArena : Arena where
+  signature := neighborSignature
+  Law R := ∀ {a : ℕ} (χ : Coloring a) (c : Fin 3) (x : Vertices a),
+    x ∉ R.readout () ⟨a, χ, c⟩ x
+
+private theorem neighborRejected_fails : ¬ neighborArena.Law neighborRejected := by
+  intro h
+  exact h (a := 0) (fun _ => 0) 0 0 (mem_univ _)
+
+private theorem neighborActual_depends :
+    ObservationalDependence neighborSignature neighborActual := by
+  intro _
+  let mono : Coloring 0 := fun _ => 0
+  refine ⟨⟨0, mono, 0⟩, 0, 1, ?_⟩
+  change neighbors mono 0 0 ≠ neighbors mono 0 1
+  intro he
+  have h : (0 : Vertices 0) ∈ neighbors mono 0 1 :=
+    (ColoringConstraints.mem_neighbors mono 0 1 0).mpr (by
+      rw [EdgeLabeling.labelGraph_adj]
+      exact ⟨by decide, rfl⟩)
+  exact self_not_mem_neighbors mono 0 0 (he ▸ h)
+
+def neighborFamily : Registration neighborArena (type_of% @self_not_mem_neighbors) where
+  actual := neighborActual
+  bridge := Iff.rfl
+  variation := ⟨self_not_mem_neighbors, neighborRejected, neighborRejected_fails⟩
+  sensitivity := sensitivity _ _ _ neighborRejected_fails
+  dependence := neighborActual_depends
+
+def neighborAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@self_not_mem_neighbors) (Realization neighborSignature) Unit Unit where
+  unitName := Lean.Name.str ``self_not_mem_neighbors "__information_unit"
+  realizationName := ``neighborFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨neighborArena⟩
+  objectArena := .source ⟨neighborArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source neighborArena ⟨neighborFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize neighborSignature (fun _ p x => neighbors p.2.1 p.2.2 x)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.BalancedDoubleStars.SmallLeafCases
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Combinatorics.Graph.BalancedDoubleStars.SmallLeafCases
