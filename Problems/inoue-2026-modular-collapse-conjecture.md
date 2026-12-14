@@ -114,3 +114,8 @@ scaling on the witness.
   mass. The displayed witness has infinite total mass, as its singleton
   masses are unbounded. This observation is a consequence of the defining
   equation and the witness masses.
+
+## ASSUMED-UNVERIFIED
+
+The limited external priority search leaves publication priority for the
+discrete abelian witness unverified.
