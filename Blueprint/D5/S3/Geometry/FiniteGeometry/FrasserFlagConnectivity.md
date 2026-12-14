@@ -6,7 +6,7 @@ For a finite symmetric 2-(v,k,1) design with k ≥ 3 and clone count K ≥ 1, th
 
 **Theorem 1.1 (Girth from a block triangle).**
 
-$$\operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3$$
+$$\begin{aligned}&\forall (P : \operatorname{Type} u) (B : \operatorname{Type} v) (I : P \to \left(B \to \operatorname{Prop}\right)) (K : \mathbb{N})\\&(b : B) (p q r : P),\\&\left(\operatorname{I}\left(p, b\right)\right) \Rightarrow\\&\left(\operatorname{I}\left(q, b\right)\right) \Rightarrow\\&\left(\operatorname{I}\left(r, b\right)\right) \Rightarrow\\&\left(p \neq q\right) \Rightarrow\\&\left(p \neq r\right) \Rightarrow\\&\left(q \neq r\right) \Rightarrow\\&\operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.girth_eq_three_of_block` (`✓ std3`). ∎
 
@@ -16,11 +16,11 @@ $$\operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3$$
 
 *Commentary.*
 
-Three distinct points in a block supply three distinct flags with the same block coordinate. They form a cycle of length three. Every cycle in a simple graph has length at least three. This result needs one such block and allows every clone count K.
+Three distinct points in a block supply three distinct flags with the same block coordinate. They form a cycle of length three. Every cycle in a simple graph has length at least three. This argument applies for every clone count K, including zero.
 
 **Theorem 1.2 (The point pencil gives a minimum vertex cut).**
 
-$$\begin{aligned}&[\operatorname{Fintype}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nontrivial}\left(P\right)] [\operatorname{DecidableEq}\left(\operatorname{Vertex}\left(I, K\right)\right)] \\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b, c : B, b \neq c \Rightarrow \exists r : P, \operatorname{I}\left(r, b\right) \land \operatorname{I}\left(r, c\right)\right) \Rightarrow\\&\left(\forall p : P, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Pencil}\left(I, p\right)\right) = k\right) \Rightarrow\\&\left(\forall b : B, k \le \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right)\right) \Rightarrow\\&\left(0 < K\right) \Rightarrow\\&\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k\end{aligned}$$
+$$\begin{aligned}&\forall (P : \operatorname{Type} u) (B : \operatorname{Type} v) (I : P \to \left(B \to \operatorname{Prop}\right)) (K k : \mathbb{N})\\&[\operatorname{Fintype}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nontrivial}\left(P\right)] [\operatorname{DecidableEq}\left(\operatorname{Vertex}\left(I, K\right)\right)],\\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b, c : B, b \neq c \Rightarrow \exists r : P, \operatorname{I}\left(r, b\right) \land \operatorname{I}\left(r, c\right)\right) \Rightarrow\\&\left(\forall p : P, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Pencil}\left(I, p\right)\right) = k\right) \Rightarrow\\&\left(\forall b : B, k \le \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right)\right) \Rightarrow\\&\left(0 < K\right) \Rightarrow\\&\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.vertexConnectivity_eq` (`✓ std3`). ∎
 
@@ -34,11 +34,11 @@ The relation I records incidence between points of P and blocks of B. A point's 
 
 Deleting the k flags of one point isolates its clone clique. For two distinct points, pair their pencils by matching their common block to itself. The common block gives the direct two-flag route. Each other pair of blocks gives a route through a clone at their intersection. An internal clone determines the block through its point and the starting point. An internal flag determines the matched pair by its block. Thus fewer than k deletions cannot hit every route.
 
-Within each block, the options consisting of a flag and a designated clone at its point are pairwise disjoint. Each surviving flag can reach a surviving clone using an intact option.
+Within each block, the options consisting of a flag and a designated clone at its point are pairwise disjoint. Each surviving flag can reach a surviving clone using an intact option. Thus the k pencil flags form a minimum vertex cut.
 
 **Theorem 1.3 (The minimum of two edge cuts).**
 
-$$\begin{aligned}&[\operatorname{Finite}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nontrivial}\left(P\right)] \\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b, c : B, b \neq c \Rightarrow \exists r : P, \operatorname{I}\left(r, b\right) \land \operatorname{I}\left(r, c\right)\right) \Rightarrow\\&\left(\forall p : P, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Pencil}\left(I, p\right)\right) = k\right) \Rightarrow\\&\left(\forall b : B, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right) = k\right) \Rightarrow\\&\left(2 \le k \land 0 < K\right) \Rightarrow\\&\operatorname{IsGreatest}\left(\{n : \mathbb{N} \mid \operatorname{IsEdgeConnected}\left(\operatorname{graph}\left(I, K\right), n\right)\}, \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)\right)\end{aligned}$$
+$$\begin{aligned}&\forall (P : \operatorname{Type} u) (B : \operatorname{Type} v) (I : P \to \left(B \to \operatorname{Prop}\right)) (K k : \mathbb{N})\\&[\operatorname{Finite}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nontrivial}\left(P\right)],\\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b, c : B, b \neq c \Rightarrow \exists r : P, \operatorname{I}\left(r, b\right) \land \operatorname{I}\left(r, c\right)\right) \Rightarrow\\&\left(\forall p : P, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Pencil}\left(I, p\right)\right) = k\right) \Rightarrow\\&\left(\forall b : B, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right) = k\right) \Rightarrow\\&\left(2 \le k\right) \Rightarrow\\&\left(0 < K\right) \Rightarrow\\&\operatorname{IsGreatest}\left(\{n : \mathbb{N} \mid \operatorname{IsEdgeConnected}\left(\operatorname{graph}\left(I, K\right), n\right)\}, \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.edgeConnectivity_eq` (`✓ std3`). ∎
 
@@ -48,7 +48,7 @@ $$\begin{aligned}&[\operatorname{Finite}\left(P\right)] [\operatorname{Finite}\l
 
 *Commentary.*
 
-At threshold n, IsEdgeConnected means that deleting fewer than n edges leaves every pair of vertices reachable.
+At threshold n, IsEdgeConnected means that deleting fewer than n edges leaves every pair of vertices reachable. For c = min(k+K−1,k(k−1)), the graph stays connected after any deletion of at most c−1 edges, and a cut of size c disconnects it.
 
 The cut at one clone has k+K−1 edges. The cut at one point clique together with its flags has one edge for every other point, via the unique joining block. The other points partition into k sets of k−1 according to their joining blocks.
 
@@ -60,7 +60,7 @@ When split blocks agree with their points, give each cross-side point pair m = m
 
 **Theorem 1.4 (The three invariants of a symmetric design).**
 
-$$\begin{aligned}&[\operatorname{Fintype}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nonempty}\left(P\right)] [\operatorname{DecidableEq}\left(\operatorname{Vertex}\left(I, K\right)\right)] \\&\left(\operatorname{Nat}.\operatorname{card}\left(P\right) = \operatorname{Nat}.\operatorname{card}\left(B\right)\right) \Rightarrow\\&\left(3 \le k\right) \Rightarrow\\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b : B, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right) = k\right) \Rightarrow\\&\left(0 < K\right) \Rightarrow\\&\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k \land \left(\operatorname{IsGreatest}\left(\{n : \mathbb{N} \mid \operatorname{IsEdgeConnected}\left(\operatorname{graph}\left(I, K\right), n\right)\}, \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)\right) \land \operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3\right)\end{aligned}$$
+$$\begin{aligned}&\forall (P : \operatorname{Type} u) (B : \operatorname{Type} v) (I : P \to \left(B \to \operatorname{Prop}\right)) (K k : \mathbb{N})\\&[\operatorname{Fintype}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nonempty}\left(P\right)] [\operatorname{DecidableEq}\left(\operatorname{Vertex}\left(I, K\right)\right)],\\&\left(\operatorname{Nat}.\operatorname{card}\left(P\right) = \operatorname{Nat}.\operatorname{card}\left(B\right)\right) \Rightarrow\\&\left(3 \le k\right) \Rightarrow\\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b : B, \operatorname{Nat}.\operatorname{card}\left(\{p : P \mid \operatorname{I}\left(p, b\right)\}\right) = k\right) \Rightarrow\\&\left(0 < K\right) \Rightarrow\\&\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k \land \left(\operatorname{IsGreatest}\left(\{n : \mathbb{N} \mid \operatorname{IsEdgeConnected}\left(\operatorname{graph}\left(I, K\right), n\right)\}, \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)\right) \land \operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity` (`✓ std3`). ∎
 

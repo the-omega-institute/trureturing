@@ -83,20 +83,24 @@ Deleting the $k$ flags of a point's pencil isolates its clone clique.
 Between clones of distinct points, the common block and a matching of the
 remaining blocks in their pencils give $k$ internally disjoint paths. Fewer
 than $k$ vertex deletions leave an intact route between surviving clones and
-leave each surviving flag a route to a clone. This proves the pencil cut is
-minimum in `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.vertexConnectivity_eq`.
+leave each surviving flag a route to a clone. The pencil flags thus form a
+minimum vertex cut in `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.vertexConnectivity_eq`.
 
 The edge cut isolating one clone has size $k+K-1$. The cut separating the
 whole clone clique of one point together with its pencil flags has size
 $k(k-1)$. Each other point contributes one crossing in its unique joining
 block. The lower bound in
 `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.edgeConnectivity_eq`
-makes the smaller cut minimum. At $K=1$ both connectivities equal $k$. The
+makes the smaller cut minimum. For $c=min(k+K-1,k(k-1))$, deleting at most
+$c-1$ edges preserves connectivity, and deleting the edges of a minimum cut
+of size $c$ disconnects the graph. At $K=1$ both connectivities equal $k$. The
 two edge cuts tie at $K=(k-1)^2$, and edge connectivity stays at $k(k-1)$
 for every larger $K$.
 
-Three flags in one block give a triangle, so the girth stays at three for
-every $K\geq 1$. The frozen theorem
+If a block $b$ contains three pairwise distinct points $p,q,r$ with
+$I(p,b)$, $I(q,b)$, and $I(r,b)$, their flags give a triangle. The theorem
+`D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.girth_eq_three_of_block`
+gives girth three for every $K\in\mathbb{N}$, including zero. The frozen theorem
 `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity`
 proves all three formulas for the stated symmetric designs. The additional
 structural properties invited by Problem 4 remain open in this dossier.
