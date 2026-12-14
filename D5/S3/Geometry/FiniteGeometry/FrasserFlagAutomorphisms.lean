@@ -12,8 +12,9 @@ import Mathlib.Data.Fintype.Card
 /-!
 # Automorphisms of expanded flag graphs
 
-Frasser, *Regular K-Geodetic Graphs from Symmetric Balanced Incomplete Block
-Designs*, arXiv:2612.17499v1, Definition 2.2, Theorem 4.1 and §6.5, Problem 3.
+Carlos E. Frasser, *From Projective Planes to Symmetric Designs: Regular K-Geodetic Graphs via Clique-Expansion of Flag Graphs*,
+arXiv:2612.17499v1, Definition 3.1 (Definition 2.2 for `K = 1`), Theorem 4.1,
+and §6.5, Problem 3. DOI: https://doi.org/10.48550/arXiv.2612.17499.
 -/
 
 set_option autoImplicit false

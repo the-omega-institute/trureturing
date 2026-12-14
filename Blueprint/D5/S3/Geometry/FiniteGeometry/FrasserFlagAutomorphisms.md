@@ -10,11 +10,11 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.graph`
 
 *Formalization.* `D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.graph` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Carlos E. Frasser (2026). *From Projective Planes to Symmetric Designs: Regular K-Geodetic Graphs via Clique-Expansion of Flag Graphs*. DOI: [10.48550/arXiv.2612.17499](https://doi.org/10.48550/arXiv.2612.17499). URL: <https://arxiv.org/abs/2612.17499v1>.
 
 *Commentary.*
 
-Frasser, arXiv:2612.17499v1, Definition 2.2 and Theorem 4.1, starts with a symmetric 2-(v,k,1) design and expands each point to a clique of size K. The vertex set is the disjoint union of the point-coordinate pairs and the incident point-block pairs.
+Definition 3.1 specifies the expansion, with Definition 2.2 giving the flag graph at K = 1. In Theorem 4.1 Frasser starts with a symmetric 2-(v,k,1) design and expands each point to a clique of size K. The vertex set is the disjoint union of the point-coordinate pairs and the incident point-block pairs.
 
 Distinct point clones are adjacent exactly when they have the same point. Distinct flags are adjacent exactly when they have the same block. A point clone and a flag are adjacent exactly when they have the same point.
 
@@ -24,7 +24,15 @@ $$\left(\operatorname{ThreePoints}\left(I\right) \land 0 < K\right) \Rightarrow 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.classification` (`✓ std3`). ∎
 
+*Resolves.* `Problems/frasser-2026-expanded-flag-graph-automorphisms` (proved) by `D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.classification` and `D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.lift_comp`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"frasser-2026-expanded-flag-graph-automorphisms","declaration_gid":"D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.classification","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"frasser-2026-expanded-flag-graph-automorphisms","declaration_gid":"D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.lift_comp","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
+
+*Acknowledgement.* Carlos E. Frasser (2026). *From Projective Planes to Symmetric Designs: Regular K-Geodetic Graphs via Clique-Expansion of Flag Graphs*. DOI: [10.48550/arXiv.2612.17499](https://doi.org/10.48550/arXiv.2612.17499). URL: <https://arxiv.org/abs/2612.17499v1>.
 
 *Commentary.*
 

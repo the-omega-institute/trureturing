@@ -7,6 +7,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.FiniteGeometry;
 internal sealed class FrasserFlagAutomorphismsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/FrasserFlagAutomorphisms.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/FiniteGeometry/frasser2026flagexpansion");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Expanded flag graph automorphisms are exactly incidence automorphisms with independent point-fiber permutations.",
@@ -14,22 +16,26 @@ internal sealed class FrasserFlagAutomorphismsDocument : IScribeDocumentDefiniti
         Blocks(
             Describe.Lean(
                 DescribeId.Create("frasser-expanded-flag-graph"), DeclarationHandle.Create(Prefix + "graph"),
-                H("The expanded graph"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                H("The expanded graph"), StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
                 Blocks(
-                    Paragraph(Text("Frasser, arXiv:2612.17499v1, Definition 2.2 and Theorem 4.1, starts with a symmetric 2-(v,k,1) design and expands each point to a clique of size K. The vertex set is the disjoint union of the point-coordinate pairs and the incident point-block pairs.")),
+                    Paragraph(Text("Definition 3.1 specifies the expansion, with Definition 2.2 giving the flag graph at K = 1. In Theorem 4.1 Frasser starts with a symmetric 2-(v,k,1) design and expands each point to a clique of size K. The vertex set is the disjoint union of the point-coordinate pairs and the incident point-block pairs.")),
                     Paragraph(Text("Distinct point clones are adjacent exactly when they have the same point. Distinct flags are adjacent exactly when they have the same block. A point clone and a flag are adjacent exactly when they have the same point."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("frasser-flag-automorphism-classification"),
                 DeclarationHandle.Create(Prefix + "classification"),
                 H("Unique incidence and coordinate permutations"), StatementSource.FromAuthor(Disp(Classification())),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("Problem 3 in §6.5, p. 21 of arXiv:2612.17499v1 asks for the automorphism group and how design automorphisms extend. The classification applies to any point-block incidence relation with at least three incident points per block and K positive. In Frasser's setting the common block size k is at least three.")),
                     Paragraph(Text("For K at least two, the nonsingleton classes of equal closed neighborhoods are exactly the point fibers. Flags in different blocks are nonadjacent. Two distinct flags in the same block see different points, and the neighborhood of an incident flag also contains a flag at another point of that block. For K equal to one, every flag lies in a block triangle. Distinct neighbors of a point are flags belonging to that point in different blocks, so they do not form a triangle with it.")),
                     Paragraph(Text("Among flags, equality or adjacency recovers the block classes. An edge between a recovered point class and a block class exists exactly for an incident point-block pair. Each flag then has its image forced by the images of its point and block. Within a point fiber the image coordinates give a permutation of Fin K.")),
                     Paragraph(Text("Conversely, applying the incidence permutations to the point and block coordinates of flags and the chosen coordinate permutations to clones preserves and reflects all three types of adjacency. Each incidence automorphism lifts by taking identity coordinate permutations."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("frasser-2026-expanded-flag-graph-automorphisms"),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Prefix + "lift_comp")])),
             Describe.Lean(
                 DescribeId.Create("frasser-flag-automorphism-composition"),
                 DeclarationHandle.Create(Prefix + "lift_comp"),
