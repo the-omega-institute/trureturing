@@ -17,7 +17,7 @@ internal sealed class ExpansionDocument : IScribeDocumentDefinition
                 DescribeId.Create("zeitlin-expansion-racah-polynomial-recurrence"),
                 DeclarationHandle.Create(Prefix + "racah_polynomial_recurrence"),
                 H("Rational Racah recurrence"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(RecurrenceFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For each rank below N, the rational Racah sequence satisfies the three-term equation at every natural index. The edge coefficient vanishes at zero and at N, so both endpoint equations hold on the grid. The Newton basis turns the difference operator into a two-term action, and the ratio of consecutive coefficients telescopes the resulting sum."))),
                 DescribeRole.Theorem),
@@ -76,6 +76,40 @@ internal sealed class ExpansionDocument : IScribeDocumentDefinition
     private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
     private static Formula All(string name, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
+
+    private static Formula RecurrenceFormula()
+    {
+        var size = N("N");
+        var rank = N("j");
+        var index = N("i");
+        var x = Call("rat", index);
+        var j = Call("rat", rank);
+        var q = Call("rat", size);
+        var forward = Binary(x, FormulaBinaryOperator.Add, D(1));
+        var atCenter = Call("racahPolynomial", size, rank, index);
+        var atNext = Call("racahPolynomial", size, rank, Binary(index, FormulaBinaryOperator.Add, D(1)));
+        var atPrevious = Call("racahPolynomial", size, rank, Binary(index, FormulaBinaryOperator.Subtract, D(1)));
+        var upper = Mul(Mul(forward, EdgeFactor(q, forward)),
+            Binary(atCenter, FormulaBinaryOperator.Subtract, atNext));
+        var lower = Mul(Mul(x, EdgeFactor(q, x)),
+            Binary(atCenter, FormulaBinaryOperator.Subtract, atPrevious));
+        var weight = Binary(Mul(D(2), x), FormulaBinaryOperator.Add, D(1));
+        var eigenvalue = Mul(j, Binary(j, FormulaBinaryOperator.Add, D(1)));
+        var equation = new Formula.Relation(Binary(upper, FormulaBinaryOperator.Add, lower),
+            FormulaRelationOperator.Equal, Mul(Mul(Mul(D(2), weight), eigenvalue), atCenter));
+        return Disp(All("N", N("Nat"), All("j", N("Nat"), All("i", N("Nat"),
+            new Formula.Logic(new Formula.Relation(rank, FormulaRelationOperator.LessThan, size),
+                FormulaLogicOperator.Implies, equation)))));
+    }
+
+    private static Formula Binary(Formula left, FormulaBinaryOperator op, Formula right) =>
+        new Formula.Binary(Parenthesized(left), op, Parenthesized(right));
+
+    private static Formula Mul(Formula left, Formula right) => Binary(left, FormulaBinaryOperator.Multiply, right);
+
+    private static Formula EdgeFactor(Formula size, Formula index) =>
+        Binary(new Formula.Power(Parenthesized(size), D(2)), FormulaBinaryOperator.Subtract,
+            new Formula.Power(Parenthesized(index), D(2)));
 
     private static Formula F0() =>
         Disp(All("N", N("Nat"), All("i", N("Nat"), All("j", N("Nat"), new Formula.Logic(Parenthesized(new

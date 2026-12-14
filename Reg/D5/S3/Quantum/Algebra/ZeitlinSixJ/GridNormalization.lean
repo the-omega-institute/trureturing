@@ -20,7 +20,7 @@ abbrev arena : Arena where
 private theorem zero_fails : ¬ arena.Law zeroReadout := by
   intro h
   have h0 := h 1 0 0 (by decide) (by decide)
-  norm_num [zeroReadout, realize, racahPolynomial] at h0
+  norm_num [zeroReadout, realize, racahPolynomial, sum_range_succ] at h0
 
 def family : Registration arena (type_of% (@racah_grid_orthogonality)) where
   actual := actual

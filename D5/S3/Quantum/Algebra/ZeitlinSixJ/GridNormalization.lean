@@ -14,6 +14,9 @@ admission_basis: escape-witness
 -/
 
 import D5.S3.Quantum.Algebra.ZeitlinSixJ.Expansion
+import Mathlib.Data.Matrix.Mul
+
+/-! Weighted orthogonality and squared norms of the terminating Racah polynomials. -/
 
 namespace D5.S3.Quantum.Algebra.ZeitlinSixJ.GridNormalization
 
@@ -25,7 +28,7 @@ private theorem monomial_choose (r i : ℕ) :
     racahMonomial r i =
       (r.factorial : ℚ)^2 * (i.choose r : ℚ) * (Nat.choose (i+r) r : ℚ) := by
   by_cases h : r ≤ i
-  · rw [racahMonomial, if_pos h]
+  · rw [racahMonomial, ite_eq_left h]
     have h₁ := congrArg (fun a : ℕ => (a : ℚ)) (Nat.choose_mul_factorial_mul_factorial h)
     have h₂ := congrArg (fun a : ℕ => (a : ℚ))
       (Nat.choose_mul_factorial_mul_factorial (show r ≤ i+r by omega))
@@ -33,9 +36,8 @@ private theorem monomial_choose (r i : ℕ) :
     have hf : (i.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero i
     apply (div_eq_iff (by exact_mod_cast Nat.factorial_ne_zero (i-r))).mpr
     apply mul_left_cancel₀ hf
-    calc
-      _ = (Nat.choose (i+r) r : ℚ) * r.factorial * i.factorial := by rw [h₂]
-      _ = _ := by rw [← h₁]; ring
+    linear_combination -(i.factorial : ℚ) * h₂ -
+      (i.factorial : ℚ) * (Nat.choose (i+r) r : ℚ) * r.factorial * h₁
   · simp [racahMonomial, h, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge h)]
 
 private theorem polynomial_dual (k n i : ℕ) : racahPolynomial k n i = racahPolynomial k i n := by
@@ -62,32 +64,32 @@ private theorem cross_orthogonal (k n m : ℕ) (hn : n < k) (hm : m < k) (hne : 
   let g := racahPolynomial k m
   let edge (i : ℕ) : ℚ := i * ((k : ℚ)^2 - i^2)
   let flux (i : ℕ) := edge i * (f i * g (i-1) - g i * f (i-1))
-  let λ (r : ℕ) : ℚ := r * (r+1)
+  let eigenvalue (r : ℕ) : ℚ := r * (r+1)
   have hflux (i : ℕ) :
-      (2*(λ n-λ m))*((2*(i : ℚ)+1)*f i*g i) = flux i - flux (i+1) := by
+      (2*(eigenvalue n-eigenvalue m))*((2*(i : ℚ)+1)*f i*g i) = flux i - flux (i+1) := by
     have hf := racah_polynomial_recurrence k n i hn
     have hg := racah_polynomial_recurrence k m i hm
     change _ = edge i * (f i * g (i-1) - g i * f (i-1)) -
       edge (i+1) * (f (i+1) * g (i+1-1) - g (i+1) * f (i+1-1))
-    simp only [edge, λ, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+    simp only [edge, eigenvalue, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
     dsimp only [f, g]
     linear_combination -racahPolynomial k m i * hf + racahPolynomial k n i * hg
   have hsum :
-      (2*(λ n-λ m))*(∑ i ∈ range k, (2*(i : ℚ)+1)*f i*g i) = 0 := by
+      (2*(eigenvalue n-eigenvalue m))*(∑ i ∈ range k, (2*(i : ℚ)+1)*f i*g i) = 0 := by
     rw [mul_sum, sum_congr rfl (fun i _ => hflux i)]
     calc
       _ = -(∑ i ∈ range k, (flux (i+1) - flux i)) := by
         rw [← sum_neg_distrib]
         exact sum_congr rfl (fun i _ => (neg_sub _ _).symm)
       _ = 0 := by rw [sum_range_sub]; simp [flux, edge]
-  have hλ : λ n ≠ λ m := by
+  have heigenvalue : eigenvalue n ≠ eigenvalue m := by
     have hs : (n : ℚ) + m + 1 ≠ 0 := by positivity
     have hd : (n : ℚ) - m ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hne)
     intro he
     apply (mul_ne_zero hd hs)
-    dsimp [λ] at he
+    dsimp [eigenvalue] at he
     linear_combination he
-  exact (mul_eq_zero.mp hsum).resolve_left (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hλ))
+  exact (mul_eq_zero.mp hsum).resolve_left (mul_ne_zero (by norm_num) (sub_ne_zero.mpr heigenvalue))
 
 /-- The Racah values on the entire Casimir grid have diagonal weighted Gram matrix. -/
 theorem racah_grid_orthogonality (k n m : ℕ) (hn : n < k) (hm : m < k) :
@@ -95,7 +97,7 @@ theorem racah_grid_orthogonality (k n m : ℕ) (hn : n < k) (hm : m < k) :
       if n = m then (k : ℚ)^2 / (2*(n : ℚ)+1) else 0 := by
   by_cases hnm : n = m
   · subst m
-    simp only [if_pos rfl]
+    rw [ite_eq_left rfl]
     let weight (i : ℕ) : ℚ := 2*(i : ℚ)+1
     let gram (a b : ℕ) := ∑ i ∈ range k,
       weight i * racahPolynomial k a i * racahPolynomial k b i
@@ -140,6 +142,6 @@ theorem racah_grid_orthogonality (k n m : ℕ) (hn : n < k) (hm : m < k) :
         using hweights k
     apply (eq_div_iff hw).mpr
     exact hconst.symm.trans hzero
-  · simpa only [if_neg hnm] using cross_orthogonal k n m hn hm hnm
+  · simpa only [ite_eq_right hnm] using cross_orthogonal k n m hn hm hnm
 
 end D5.S3.Quantum.Algebra.ZeitlinSixJ.GridNormalization

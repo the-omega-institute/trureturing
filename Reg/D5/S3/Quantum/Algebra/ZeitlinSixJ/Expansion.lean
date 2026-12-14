@@ -29,7 +29,8 @@ theorem actual_dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨⟨2, 1⟩, 0, 1, ?_⟩
   change racahPolynomial 2 1 0 ≠ racahPolynomial 2 1 1
-  decide
+  norm_num [racahPolynomial, Finset.sum_range_succ, racahCoefficient, racahMonomial,
+    Nat.choose, Nat.factorial_succ]
 
 /-- The central value on the eigenvalue side of the recurrence is the observed scalar. -/
 abbrev arena : Arena where
@@ -41,10 +42,9 @@ abbrev arena : Arena where
 
 private theorem zero_fails : ¬ arena.Law zeroReadout := by
   intro h
-  exact (by decide : ¬ ((0 : ℚ)+1)*((2 : ℚ)^2-(0+1)^2)*
-    (racahPolynomial 2 1 0-racahPolynomial 2 1 1) +
-    (0 : ℚ)*((2 : ℚ)^2-0^2)*(racahPolynomial 2 1 0-racahPolynomial 2 1 0) =
-    2*(2*(0 : ℚ)+1)*(1 : ℚ)*(1+1)*0) (h 2 1 0 (by decide))
+  have h0 := h 2 1 0 (by decide)
+  norm_num [zeroReadout, realize, racahPolynomial, Finset.sum_range_succ,
+    racahCoefficient, racahMonomial, Nat.choose, Nat.factorial_succ] at h0
 
 def family : Registration arena (type_of% (@racah_polynomial_recurrence)) where
   actual := actual
