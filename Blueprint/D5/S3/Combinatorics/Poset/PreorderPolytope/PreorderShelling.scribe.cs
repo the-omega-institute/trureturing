@@ -5,7 +5,6 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Poset.PreorderPolytope
 internal sealed class PreorderShellingDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Poset/PreorderPolytope/PreorderShelling";
-    private const string Problem = "athanasiadis-chapoton-2026-question-4-6-shellability";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Convexity/athanasiadischapoton2026preorders");
 
@@ -38,6 +37,9 @@ internal sealed class PreorderShellingDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
+                        "This theorem proves the shellability clause of Question 4.6 in "
+                        + "Athanasiadis and Chapoton (printed p. 13).")),
+                    Paragraph(Text(
                         "Fix a coordinate enumeration and order endpoints in decreasing "
                         + "lexicographic order. Within each endpoint block, compare the "
                         + "words of unit steps lexicographically, placing coordinates that "
@@ -51,7 +53,5 @@ internal sealed class PreorderShellingDocument : IScribeDocumentDefinition
                         + "changes one vertex outside the prescribed earlier facet.")),
                     Paragraph(Text(
                         "For an empty ground set the zero vector gives the sole facet."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create(Problem), ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 }

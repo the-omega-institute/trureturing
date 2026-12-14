@@ -24,15 +24,13 @@ Lean statement: `D5/S3/Combinatorics/Poset/PreorderPolytope/PreorderShelling.res
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/PreorderPolytope/PreorderShelling.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/athanasiadis-chapoton-2026-question-4-6-shellability` (proved) by `D5/S3/Combinatorics/Poset/PreorderPolytope/PreorderShelling.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"athanasiadis-chapoton-2026-question-4-6-shellability","declaration_gid":"D5/S3/Combinatorics/Poset/PreorderPolytope/PreorderShelling.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Christos A. Athanasiadis and Frédéric Chapoton (2026). *Polytopes and posets associated to preorders*. DOI: [10.48550/arXiv.2605.26916](https://doi.org/10.48550/arXiv.2605.26916). URL: <https://arxiv.org/abs/2605.26916v1>.
 
 *Commentary.*
+
+This theorem proves the shellability clause of Question 4.6 in Athanasiadis and Chapoton (printed p. 13).
 
 Fix a coordinate enumeration and order endpoints in decreasing lexicographic order. Within each endpoint block, compare the words of unit steps lexicographically, placing coordinates that can donate a unit to reach an earlier endpoint after the other coordinates.
 
