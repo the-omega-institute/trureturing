@@ -386,30 +386,39 @@ private theorem seq_zero_le_static : seq G 0 univ ≤ static G 0 := by
       Finset.univ_eq_empty]
     simp [seq]
 
-/-- Cutoff zero is unconditional. At cutoff one, rank-mean monotonicity suffices
-because each residual comparison is at zero. At cutoff `k + 2`, also require
-the residual lower-tail bounds at `k + 1`. -/
+/-- Cutoff zero is unconditional. At cutoff one, either rank-mean monotonicity
+or the absence of a universal vertex suffices. At cutoff `k + 2`, require
+rank-mean monotonicity and the summed residual lower-tail bound at `k + 1`. -/
 theorem seq_le_static_of_residual (k : ℕ)
     (h : match k with
       | 0 => True
-      | 1 => FirstChoiceRankMonotone G
+      | 1 => FirstChoiceRankMonotone G ∨ ∀ v : V, (after G univ v).Nonempty
       | j + 2 => FirstChoiceRankMonotone G ∧
-          ∀ v : V, seq (residualGraph G v) (j + 1) univ ≤ static (residualGraph G v) (j + 1)) :
+          (∑ v : V, seq (residualGraph G v) (j + 1) univ) ≤
+            ∑ v : V, static (residualGraph G v) (j + 1)) :
     seq G k univ ≤ static G k := by
   cases k with
   | zero => exact seq_zero_le_static G
   | succ k =>
     by_cases hv : Nonempty V
     · let : Nonempty V := hv
-      obtain ⟨hmono, hres⟩ : FirstChoiceRankMonotone G ∧
-          (∀ v : V, seq (residualGraph G v) k univ ≤ static (residualGraph G v) k) := by
-        cases k with
-        | zero => exact ⟨h, fun v => seq_zero_le_static (residualGraph G v)⟩
-        | succ k => exact h
-      refine le_trans ?_ (firstChoiceCDF_le_static G hmono (k + 1))
-      rw [seq, ite_eq_right Finset.univ_nonempty.ne_empty, firstChoiceCDF_succ G Finset.univ_nonempty]
-      apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-      exact sum_le_sum fun v _ => (seq_after_eq_residual G v k).trans_le (hres v)
+      have compare (hmono : FirstChoiceRankMonotone G)
+          (hres : (∑ v : V, seq (residualGraph G v) k univ) ≤
+            ∑ v : V, static (residualGraph G v) k) : seq G (k + 1) univ ≤ static G (k + 1) := by
+        refine le_trans ?_ (firstChoiceCDF_le_static G hmono (k + 1))
+        rw [seq, ite_eq_right Finset.univ_nonempty.ne_empty,
+          firstChoiceCDF_succ G Finset.univ_nonempty]
+        apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+        simpa only [seq_after_eq_residual] using hres
+      cases k with
+      | zero =>
+        rcases h with hmono | hnonempty
+        · exact compare hmono (sum_le_sum fun v _ => seq_zero_le_static (residualGraph G v))
+        · rw [seq, ite_eq_right Finset.univ_nonempty.ne_empty]
+          simp only [seq, fun v => (hnonempty v).ne_empty, ite_false, sum_const_zero, zero_div]
+          rw [static_eq_jammedSets]
+          positivity
+      | succ k => exact compare h.1 h.2
     · let : IsEmpty V := not_nonempty_iff.mp hv
       rw [static_eq_jammedSets, jammedSets_eq_singleton_empty, filter_singleton_empty,
         Finset.univ_eq_empty]

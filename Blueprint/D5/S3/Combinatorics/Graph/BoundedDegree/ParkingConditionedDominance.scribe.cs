@@ -42,16 +42,20 @@ internal sealed class ParkingConditionedDominanceDocument : IScribeDocumentDefin
             Theorem("firstChoiceCDF_succ", "First-choice CDF as an average over residual graphs",
                 Implies(Lt(D(0), Card(V)), All("k", Nat,
                     Eqn(Call("firstChoiceCDF", G, Next), Frac(
-                        Seq(Sub(Sum, Seq(Vertex, Sp, InMacro, Sp, V)), Sp,
-                            Call("static", Call("residualGraph", G, Vertex), K)), Card(V))))),
+                        SumOverVertices(Call("static", Call("residualGraph", G, Vertex), K)), Card(V))))),
                 "For a nonempty finite simple graph and every natural k, condition on the chosen first vertex. Uniform static completion given v is carried by the insertion bijection from the residual static law. The shift in set size moves the residual cutoff from k+1 to k."),
             Theorem("seq_le_static_of_residual", "Sequential comparison by the first-step recurrence",
-                And(Implies(F.Id("True"), Compare(G, D(0))),
-                    And(Implies(RankMonotone, Compare(G, D(1))),
+                And(Compare(G, D(0)),
+                    And(Implies(new Formula.Logic(RankMonotone, FormulaLogicOperator.Or,
+                            All("v", V, Call("Nonempty", Call("after", G, F.Id("univ"), Vertex)))),
+                            Compare(G, D(1))),
                         All("k", Nat, Implies(And(RankMonotone,
-                                All("v", V, Compare(Call("residualGraph", G, Vertex), Next))),
+                                Le(SumOverVertices(Call("seq", Call("residualGraph", G, Vertex), Next, F.Id("univ"))),
+                                    SumOverVertices(Call("static", Call("residualGraph", G, Vertex), Next)))),
                             Compare(G, Seq(K, Sp, Plus, Sp, D(2))))))),
-                "At cutoff zero the comparison holds unconditionally. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one. At cutoff one, conditional rank-mean monotonicity suffices because the same unconditional cutoff-zero bound applies to every residual graph. For every natural k, cutoff k+2 requires conditional rank-mean monotonicity and the sequential-to-static comparison at k+1 in each residual graph. At positive cutoffs on a nonempty graph, average the residual bounds over the first vertex and apply the first-choice comparison.")),
+                "At cutoff zero the comparison holds unconditionally. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one at every cutoff. "
+                + "At cutoff one, conditional rank-mean monotonicity suffices because the cutoff-zero bound applies to every residual graph. The absence of a universal vertex also suffices. Every first move then leaves a nonempty residual, so on a nonempty graph the sequential CDF at cutoff one is zero. "
+                + "At cutoff k+2, transport the sequential recurrence to the induced residual graphs and divide the summed residual inequality at k+1 by the number of first choices. Rank-mean monotonicity bounds the resulting first-choice CDF by the static CDF. The vertexwise residual inequalities imply the summed bound by Finset.sum_le_sum, so they still suffice in the conditional application to ladders of every width.")),
         [DocumentEdge.Dependency.Create(GidRef.Create(Parking))]));
 
     private static DocumentBlock Theorem(string name, string title, Formula formula, string prose) =>
@@ -63,6 +67,8 @@ internal sealed class ParkingConditionedDominanceDocument : IScribeDocumentDefin
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula Sub(Formula value, Formula subscript) => new Formula.Subscript(value, subscript);
     private static Formula Card(Formula value) => Call("card", value);
+    private static Formula SumOverVertices(Formula term) =>
+        Seq(Sub(Sum, Seq(Vertex, Sp, InMacro, Sp, V)), Sp, term);
     private static Formula Compare(Formula graph, Formula cutoff) =>
         Le(Call("seq", graph, cutoff, F.Id("univ")), Call("static", graph, cutoff));
     private static Formula All(string variable, Formula type, Formula body) =>

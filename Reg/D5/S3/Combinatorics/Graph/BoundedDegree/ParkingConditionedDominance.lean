@@ -260,14 +260,15 @@ private abbrev arena : Arena where
     [DecidableRel G.Adj] (k : ℕ),
       (match k with
       | 0 => True
-      | 1 => FirstChoiceRankMonotone G
+      | 1 => FirstChoiceRankMonotone G ∨ ∀ v : V, (after G univ v).Nonempty
       | j + 2 => FirstChoiceRankMonotone G ∧
-          ∀ v : V, seq (residualGraph G v) (j + 1) univ ≤ static (residualGraph G v) (j + 1)) →
+          (∑ v : V, seq (residualGraph G v) (j + 1) univ) ≤
+            ∑ v : V, static (residualGraph G v) (j + 1)) →
       R.readout () ⟨V, inferInstance, inferInstance, G, inferInstance⟩ k ≤ static G k
 
 private theorem bad : ¬ arena.{u}.Law rejected := by
   intro h
-  have he := h singletonGraph.{u} 1 singleton_rankMono
+  have he := h singletonGraph.{u} 1 (Or.inl singleton_rankMono)
   change (2 : ℚ) ≤ static singletonGraph.{u} 1 at he
   rw [singleton_static_one] at he
   norm_num at he
