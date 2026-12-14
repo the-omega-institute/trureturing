@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.PulseControl;
 
 internal sealed class PauliShiftCalibrationDocument : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Quantum/Dynamics/PauliShiftCalibration.";
+    private const string Owner = "D5/S3/Quantum/Dynamics/PulseControl/PauliShiftCalibration.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Sharp recovery of a first-harmonic slope from exact readings with a shared unknown angle offset.",
@@ -19,7 +19,7 @@ internal sealed class PauliShiftCalibrationDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("pauli-shift-observed-derivative"),
-                DeclarationHandle.Create(Owner + "quarterTurn_observed"),
+                DeclarationHandle.Create(Owner + "quarter_turn_observed"),
                 H("The readout at the executed center"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Let g(x) = f(x+δ) for a shared offset δ. The half-difference between g(π/2) and g(−π/2) is y = −a sin δ + b cos δ. This is the derivative of f at δ. The companion cosine coefficient is A = a cos δ + b sin δ, and the coefficient rotation preserves A²+y²."))),
@@ -33,7 +33,7 @@ internal sealed class PauliShiftCalibrationDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("pauli-shift-minimax-recovery"),
-                DeclarationHandle.Create(Owner + "isLeast_uniformError"),
+                DeclarationHandle.Create(Owner + "uniform_error_is_least"),
                 H("Least uniform error from the complete response"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
@@ -43,35 +43,35 @@ internal sealed class PauliShiftCalibrationDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("pauli-shift-attained-calibrated-error"),
-                DeclarationHandle.Create(Owner + "isGreatest_calibratedError"),
+                DeclarationHandle.Create(Owner + "calibrated_error_is_greatest"),
                 H("Attainment by two quarter-turn readings"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("With nonnegative R and ε, the estimate y cos d has an attained maximum absolute error R sin d over admissible true curves and offsets."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("pauli-shift-linear-error"),
-                DeclarationHandle.Create(Owner + "isGreatest_multiplierError"),
+                DeclarationHandle.Create(Owner + "multiplier_error_is_greatest"),
                 H("Exact worst error of each scalar multiplier"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For R,ε ≥ 0 the greatest absolute error of ky is R(1−k) when k ≤ 0 and R√(1+k²−2k cos(min(ε,π))) when k ≥ 0. The coefficient vector attains the support bound on the disk. The offset can be chosen as zero for k ≤ 0 or min(ε,π) for k ≥ 0."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("pauli-shift-unique-multiplier"),
-                DeclarationHandle.Create(Owner + "multiplierError_eq_minimaxError_iff"),
+                DeclarationHandle.Create(Owner + "multiplier_error_eq_minimax_error_iff"),
                 H("Unique optimal scalar multiplier"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For R > 0 and ε ≥ 0, the exact error of ky equals the minimax value if and only if k = cos(min(ε,π/2)). At the offset d, the squared length equals sin²d + (cos d−k)², so equality forces the correction term to vanish."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("pauli-shift-compatible-readout"),
-                DeclarationHandle.Create(Owner + "compatibleSlopes_nonempty_iff"),
+                DeclarationHandle.Create(Owner + "compatible_slopes_nonempty_iff"),
                 H("Feasible quarter-turn readings"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For nonnegative R and ε, some true slope is compatible with a given y if and only if |y| ≤ R."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("pauli-shift-compatible-interval"),
-                DeclarationHandle.Create(Owner + "compatibleSlopes_eq_Icc"),
+                DeclarationHandle.Create(Owner + "compatible_slopes_eq_Icc"),
                 H("Every compatible slope and both saturation thresholds"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(

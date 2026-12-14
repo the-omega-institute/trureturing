@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
-import D5.S3.Quantum.Dynamics.PauliShiftCalibration
+import D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
 
 /-! Source-bound observations for the Pauli common-offset calibration results. -/
 
@@ -9,9 +9,9 @@ noncomputable section
 
 open LeanInformationAudit Real Set
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Dynamics.PauliShiftCalibration
+open _root_.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
 
-namespace Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration
+namespace Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
 
 private abbrev quarterTurnSignature : Signature :=
   Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ → ℝ) (fun _ => ℝ)
@@ -31,10 +31,10 @@ private theorem quarterTurn_rejected : ¬ quarterTurnArena.Law quarterTurnReject
   have hw : (0 : ℝ) = shiftedSin 0 1 0 := h 0 0 1 0
   simp [shiftedSin] at hw
 
-def quarterTurnSource : Registration quarterTurnArena (type_of% @quarterTurn_observed) where
+def quarterTurnSource : Registration quarterTurnArena (type_of% @quarter_turn_observed) where
   actual := quarterTurnActual
   bridge := Iff.rfl
-  variation := ⟨quarterTurn_observed, quarterTurnRejected, quarterTurn_rejected⟩
+  variation := ⟨quarter_turn_observed, quarterTurnRejected, quarterTurn_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     quarterTurnArena.Law quarterTurnActual quarterTurnRejected quarterTurn_rejected
   dependence := by
@@ -84,10 +84,10 @@ private theorem uniform_rejected : ¬ uniformArena.Law errorsRejected := by
     ⟨fun _ => 0, by simp [errorsRejected, realize, upperBounds]⟩)
   norm_num [minimaxError] at hBelow
 
-def uniformSource : Registration uniformArena (type_of% @isLeast_uniformError) where
+def uniformSource : Registration uniformArena (type_of% @uniform_error_is_least) where
   actual := errorsActual
   bridge := Iff.rfl
-  variation := ⟨@isLeast_uniformError, errorsRejected, uniform_rejected⟩
+  variation := ⟨@uniform_error_is_least, errorsRejected, uniform_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     uniformArena.Law errorsActual errorsRejected uniform_rejected
   dependence := errors_dependence
@@ -101,10 +101,10 @@ private theorem multiplier_rejected : ¬ multiplierArena.Law errorsRejected := b
   intro h
   exact (h (R := 0) (ε := 0) le_rfl le_rfl 0).1
 
-def multiplierSource : Registration multiplierArena (type_of% @isGreatest_multiplierError) where
+def multiplierSource : Registration multiplierArena (type_of% @multiplier_error_is_greatest) where
   actual := errorsActual
   bridge := Iff.rfl
-  variation := ⟨@isGreatest_multiplierError, errorsRejected, multiplier_rejected⟩
+  variation := ⟨@multiplier_error_is_greatest, errorsRejected, multiplier_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     multiplierArena.Law errorsActual errorsRejected multiplier_rejected
   dependence := errors_dependence
@@ -118,18 +118,18 @@ private theorem calibrated_rejected : ¬ calibratedArena.Law errorsRejected := b
   intro h
   exact (h (R := 0) (ε := 0) le_rfl le_rfl).1
 
-def calibratedSource : Registration calibratedArena (type_of% @isGreatest_calibratedError) where
+def calibratedSource : Registration calibratedArena (type_of% @calibrated_error_is_greatest) where
   actual := errorsActual
   bridge := Iff.rfl
-  variation := ⟨@isGreatest_calibratedError, errorsRejected, calibrated_rejected⟩
+  variation := ⟨@calibrated_error_is_greatest, errorsRejected, calibrated_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     calibratedArena.Law errorsActual errorsRejected calibrated_rejected
   dependence := errors_dependence
 
 def quarterTurnAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @quarterTurn_observed (Realization quarterTurnSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.quarterTurn_observed.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.quarterTurnSource
+    @quarter_turn_observed (Realization quarterTurnSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.quarter_turn_observed.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.quarterTurnSource
   realizationSource := none
   generated := false
   arena := .source ⟨quarterTurnArena⟩
@@ -145,7 +145,7 @@ def quarterTurnAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -159,9 +159,9 @@ def quarterTurnAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   options := #[]
 
 def uniformAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @isLeast_uniformError (Realization errorsSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.isLeast_uniformError.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.uniformSource
+    @uniform_error_is_least (Realization errorsSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.uniform_error_is_least.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.uniformSource
   realizationSource := none
   generated := false
   arena := .source ⟨uniformArena⟩
@@ -177,7 +177,7 @@ def uniformAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -191,9 +191,9 @@ def uniformAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 def multiplierAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @isGreatest_multiplierError (Realization errorsSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.isGreatest_multiplierError.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.multiplierSource
+    @multiplier_error_is_greatest (Realization errorsSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.multiplier_error_is_greatest.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.multiplierSource
   realizationSource := none
   generated := false
   arena := .source ⟨multiplierArena⟩
@@ -209,7 +209,7 @@ def multiplierAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -223,9 +223,9 @@ def multiplierAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 def calibratedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @isGreatest_calibratedError (Realization errorsSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.isGreatest_calibratedError.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.calibratedSource
+    @calibrated_error_is_greatest (Realization errorsSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.calibrated_error_is_greatest.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.calibratedSource
   realizationSource := none
   generated := false
   arena := .source ⟨calibratedArena⟩
@@ -241,7 +241,7 @@ def calibratedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -336,10 +336,10 @@ private theorem multiplierValue_rejected : ¬ multiplierValueArena.Law multiplie
   simp [hmin] at he
 
 def multiplierValueSource :
-    Registration multiplierValueArena (type_of% @multiplierError_eq_minimaxError_iff) where
+    Registration multiplierValueArena (type_of% @multiplier_error_eq_minimax_error_iff) where
   actual := multiplierValueActual
   bridge := Iff.rfl
-  variation := ⟨@multiplierError_eq_minimaxError_iff, multiplierValueRejected,
+  variation := ⟨@multiplier_error_eq_minimax_error_iff, multiplierValueRejected,
     multiplierValue_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     multiplierValueArena.Law multiplierValueActual multiplierValueRejected multiplierValue_rejected
@@ -359,7 +359,7 @@ private def slopesRejected : Realization slopesSignature :=
   realize slopesSignature (fun _ _ _ => ∅) (fun e => nomatch e)
 
 private theorem one_mem_compatibleSlopes : (1 : ℝ) ∈ compatibleSlopes 1 0 1 :=
-  ⟨0, 0, 0, by norm_num, by norm_num, by simp [quarterTurn_observed, shiftedSin]⟩
+  ⟨0, 0, 0, by norm_num, by norm_num, by simp [quarter_turn_observed, shiftedSin]⟩
 
 private theorem slopes_dependence : ObservationalDependence slopesSignature slopesActual := by
   intro i
@@ -370,7 +370,7 @@ private theorem slopes_dependence : ObservationalDependence slopesSignature slop
   rw [h] at hOne
   obtain ⟨c, a, δ, _, hδ, he⟩ := hOne
   have hzero : δ = 0 := abs_eq_zero.mp (le_antisymm hδ (abs_nonneg δ))
-  simp [quarterTurn_observed, shiftedSin, hzero] at he
+  simp [quarter_turn_observed, shiftedSin, hzero] at he
 
 private abbrev slopesIntervalArena : Arena where
   signature := slopesSignature
@@ -381,15 +381,15 @@ private theorem slopesInterval_rejected : ¬ slopesIntervalArena.Law slopesRejec
   intro h
   have hY : |(1 : ℝ)| ≤ 1 := by norm_num
   have he : (∅ : Set ℝ) = compatibleSlopes 1 0 1 :=
-    (h le_rfl hY).trans (compatibleSlopes_eq_Icc le_rfl hY).symm
+    (h le_rfl hY).trans (compatible_slopes_eq_Icc le_rfl hY).symm
   have hw := one_mem_compatibleSlopes
   rw [← he] at hw
   exact hw
 
-def slopesIntervalSource : Registration slopesIntervalArena (type_of% @compatibleSlopes_eq_Icc) where
+def slopesIntervalSource : Registration slopesIntervalArena (type_of% @compatible_slopes_eq_Icc) where
   actual := slopesActual
   bridge := Iff.rfl
-  variation := ⟨@compatibleSlopes_eq_Icc, slopesRejected, slopesInterval_rejected⟩
+  variation := ⟨@compatible_slopes_eq_Icc, slopesRejected, slopesInterval_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     slopesIntervalArena.Law slopesActual slopesRejected slopesInterval_rejected
   dependence := slopes_dependence
@@ -406,18 +406,18 @@ private theorem slopesFeasible_rejected : ¬ slopesFeasibleArena.Law slopesRejec
   exact hw.ne_empty rfl
 
 def slopesFeasibleSource :
-    Registration slopesFeasibleArena (type_of% @compatibleSlopes_nonempty_iff) where
+    Registration slopesFeasibleArena (type_of% @compatible_slopes_nonempty_iff) where
   actual := slopesActual
   bridge := Iff.rfl
-  variation := ⟨@compatibleSlopes_nonempty_iff, slopesRejected, slopesFeasible_rejected⟩
+  variation := ⟨@compatible_slopes_nonempty_iff, slopesRejected, slopesFeasible_rejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     slopesFeasibleArena.Law slopesActual slopesRejected slopesFeasible_rejected
   dependence := slopes_dependence
 
 def derivativeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     @deriv_harmonic_zero (Realization quarterTurnSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.deriv_harmonic_zero.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.derivativeSource
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.deriv_harmonic_zero.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.derivativeSource
   realizationSource := none
   generated := false
   arena := .source ⟨derivativeArena⟩
@@ -433,7 +433,7 @@ def derivativeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -448,8 +448,8 @@ def derivativeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 def observedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     @indistinguishable_slopes (Realization observedSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.indistinguishable_slopes.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.observedSource
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.indistinguishable_slopes.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.observedSource
   realizationSource := none
   generated := false
   arena := .source ⟨observedArena⟩
@@ -465,7 +465,7 @@ def observedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[3, 5]
     readouts := #[{
@@ -479,9 +479,9 @@ def observedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 def multiplierValueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @multiplierError_eq_minimaxError_iff (Realization multiplierValueSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.multiplierError_eq_minimaxError_iff.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.multiplierValueSource
+    @multiplier_error_eq_minimax_error_iff (Realization multiplierValueSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.multiplier_error_eq_minimax_error_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.multiplierValueSource
   realizationSource := none
   generated := false
   arena := .source ⟨multiplierValueArena⟩
@@ -497,7 +497,7 @@ def multiplierValueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -511,9 +511,9 @@ def multiplierValueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   options := #[]
 
 def slopesIntervalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @compatibleSlopes_eq_Icc (Realization slopesSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.compatibleSlopes_eq_Icc.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.slopesIntervalSource
+    @compatible_slopes_eq_Icc (Realization slopesSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.compatible_slopes_eq_Icc.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.slopesIntervalSource
   realizationSource := none
   generated := false
   arena := .source ⟨slopesIntervalArena⟩
@@ -529,7 +529,7 @@ def slopesIntervalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -543,9 +543,9 @@ def slopesIntervalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   options := #[]
 
 def slopesFeasibleAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @compatibleSlopes_nonempty_iff (Realization slopesSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.PauliShiftCalibration.compatibleSlopes_nonempty_iff.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration.slopesFeasibleSource
+    @compatible_slopes_nonempty_iff (Realization slopesSignature) Unit Unit where
+  unitName := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.compatible_slopes_nonempty_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration.slopesFeasibleSource
   realizationSource := none
   generated := false
   arena := .source ⟨slopesFeasibleArena⟩
@@ -561,7 +561,7 @@ def slopesFeasibleAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.PauliShiftCalibration
+    owner := `D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -574,4 +574,4 @@ def slopesFeasibleAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Quantum.Dynamics.PauliShiftCalibration
+end Reg.D5.S3.Quantum.Dynamics.PulseControl.PauliShiftCalibration
