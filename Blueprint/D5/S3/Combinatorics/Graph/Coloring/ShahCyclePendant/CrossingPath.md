@@ -2,9 +2,21 @@
 
 ## Abstract
 
-A degree bound for a crossing with no alternating path on seven vertices.
+Complementary edge counts and a degree bound for a crossing with no alternating path on seven vertices.
 
-**Theorem 1.1 (Bound for a crossing without a seven-vertex path).**
+**Theorem 1.1 (Complementary crossing edge counts).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_compl_eq`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_compl_eq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Between disjoint finite vertex sets A and B, each pair contributes one edge to the graph or its complement. Counting complement edges from B to A gives the same count as from A to B, so the two counts sum to |A||B|.
+
+**Theorem 1.2 (Bound for a crossing without a seven-vertex path).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_six_le_of_no_path`
 
@@ -20,5 +32,6 @@ If every vertex in A has at least four neighbors in B and every vertex in B has 
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_compl_eq`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ShahCyclePendant/CrossingPath.crossingEdges_add_six_le_of_no_path`
 - Dependency: [D5/S3/Combinatorics/Graph/DirectSquareWeakFour/LowDegreeCount](../../DirectSquareWeakFour/LowDegreeCount.md)
