@@ -102,19 +102,28 @@ private def constantAtOne : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ (n : ℕ) (x E : ℝ) (r : Fin 4 → ℝ)
-    (_ : |x| ≤ 1) (_ : E < pivotFloor n) (_ : ∀ i, |r i - R.readout () n x i| ≤ E),
-    pivotFloor n - E ≤ pivotMagnitude r ∧
-      (|estimate r - x| ≤ (1 + |x|) * E / (pivotFloor n - E) ∧
-        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotFloor n - E)) ∧
-      |estimate r - x| ≤ (1 + |x|) * E / pivotMagnitude r ∧
-      |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / pivotMagnitude r
+    (_ : |x| ≤ 1),
+    let s := R.readout () n x
+    (∀ i, |r i - s i| ≤ E) →
+      pivotMagnitude s - E ≤ pivotMagnitude r ∧
+      (0 < pivotMagnitude r →
+        |estimate r - x| ≤ (1 + |x|) * E / pivotMagnitude r ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / pivotMagnitude r) ∧
+      (E < pivotMagnitude s →
+        |estimate r - x| ≤ (1 + |x|) * E / (pivotMagnitude s - E) ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotMagnitude s - E)) ∧
+      (E < pivotFloor n →
+        pivotFloor n - E ≤ pivotMagnitude r ∧
+        |estimate r - x| ≤ (1 + |x|) * E / (pivotFloor n - E) ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotFloor n - E))
 
 private theorem intervention_fails : ¬ arena.Law constantAtOne := by
   intro h
-  have hb := (h 0 0 0 (block 0 1) (by norm_num) floor_pos (by
+  have hp := floor_pos.trans_le (sharp_pivot_floor 0 1 (by norm_num)).1
+  have hb := ((h 0 0 0 (block 0 1) (by norm_num) (by
     intro i
     change |block 0 1 i - block 0 1 i| ≤ 0
-    simp)).2.1.1
+    simp)).2.1 hp).1
   rw [(reconstruct 0 1 (by norm_num)).1] at hb
   norm_num at hb
 
@@ -149,8 +158,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body",
-        "domain", "body", "fn", "arg", "arg", "arg", "fn"]
+      path := #["body", "body", "body", "body", "body", "value"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

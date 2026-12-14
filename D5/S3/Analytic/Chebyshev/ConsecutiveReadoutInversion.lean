@@ -291,21 +291,36 @@ private theorem clip_error_le {x t D : ℝ} (hx : |x| ≤ 1) (h : |t - x| ≤ D)
       (min_le_right _ _).trans (max_le (by linarith) (by linarith))
     linarith
 
-/-- Coordinatewise noise below the sharp floor leaves a nonzero measured pivot.
-The estimate and its clipping satisfy bounds with both the floor and the measured pivot. -/
+/-- The true central magnitude minus the coordinatewise error bounds the measured pivot
+from below. A positive measured pivot controls both the estimate and its clipping.
+The true pivot and the sharp uniform floor give sufficient conditions and error bounds. -/
 theorem measured_pivot_stability (n : ℕ) (x E : ℝ) (r : Fin 4 → ℝ)
-    (hx : |x| ≤ 1) (hE : E < pivotFloor n) (h : ∀ i, |r i - block n x i| ≤ E) :
-    pivotFloor n - E ≤ pivotMagnitude r ∧
-      (|estimate r - x| ≤ (1 + |x|) * E / (pivotFloor n - E) ∧
-        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotFloor n - E)) ∧
-      |estimate r - x| ≤ (1 + |x|) * E / pivotMagnitude r ∧
-      |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / pivotMagnitude r := by
-  have hp := (sharp_pivot_floor n x hx).1.trans (pivot_bound h)
-  have hD : pivotFloor n - E ≤ pivotMagnitude r := by linarith
-  have hpos := sub_pos.mpr hE
-  have herr := estimate_error h hpos hD
-  have hlocal := estimate_error h (hpos.trans_le hD) le_rfl
-  exact ⟨hD, ⟨herr, clip_error_le hx herr⟩, hlocal, clip_error_le hx hlocal⟩
+    (hx : |x| ≤ 1) :
+    let s := block n x
+    (∀ i, |r i - s i| ≤ E) →
+      pivotMagnitude s - E ≤ pivotMagnitude r ∧
+      (0 < pivotMagnitude r →
+        |estimate r - x| ≤ (1 + |x|) * E / pivotMagnitude r ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / pivotMagnitude r) ∧
+      (E < pivotMagnitude s →
+        |estimate r - x| ≤ (1 + |x|) * E / (pivotMagnitude s - E) ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotMagnitude s - E)) ∧
+      (E < pivotFloor n →
+        pivotFloor n - E ≤ pivotMagnitude r ∧
+        |estimate r - x| ≤ (1 + |x|) * E / (pivotFloor n - E) ∧
+        |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / (pivotFloor n - E)) := by
+  dsimp only
+  intro h
+  have hp := sub_le_iff_le_add.mpr (pivot_bound h)
+  have bound {D : ℝ} (hD : 0 < D) (hle : D ≤ pivotMagnitude r) :
+      |estimate r - x| ≤ (1 + |x|) * E / D ∧
+      |min 1 (max (-1) (estimate r)) - x| ≤ (1 + |x|) * E / D := by
+    have herr := estimate_error h hD hle
+    exact ⟨herr, clip_error_le hx herr⟩
+  refine ⟨hp, fun hpos => bound hpos le_rfl, fun hE => bound (sub_pos.mpr hE) hp, ?_⟩
+  intro hE
+  have hfloor := (sub_le_sub_right (sharp_pivot_floor n x hx).1 E).trans hp
+  exact ⟨hfloor, bound (sub_pos.mpr hE) hfloor⟩
 
 /-- Both rational formulas recover the exact parameter from the four signed readings,
 using the larger pivot or using the sum of both squared central readings. -/
@@ -315,10 +330,10 @@ theorem reconstruct (n : ℕ) (x : ℝ) (hx : |x| ≤ 1) :
       (r 1 * (r 0 + r 2) + r 2 * (r 1 + r 3)) / (2 * (r 1 ^ 2 + r 2 ^ 2)) = x := by
   let r := block n x
   have hδ := pivotFloor_pos n
-  have h := (measured_pivot_stability n x 0 r hx hδ (by simp [r])).2.1.1
+  have hmax := hδ.trans_le (sharp_pivot_floor n x hx).1
+  have h := ((measured_pivot_stability n x 0 r hx (by simp [r])).2.1 hmax).1
   have hexact : estimate r = x := sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm
     (by simpa using h) (abs_nonneg _)))
-  have hmax := hδ.trans_le (sharp_pivot_floor n x hx).1
   have hsq : 0 < r 1 ^ 2 + r 2 ^ 2 := by
     by_contra! hbad
     have h₁ : r 1 = 0 := by nlinarith [sq_nonneg (r 1), sq_nonneg (r 2)]

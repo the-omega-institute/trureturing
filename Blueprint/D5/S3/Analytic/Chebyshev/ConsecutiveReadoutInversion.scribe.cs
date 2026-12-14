@@ -42,17 +42,19 @@ internal sealed class ConsecutiveReadoutInversionDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let (A,B,C,D) differ from (a,b,c,d) by at most ε in each coordinate "
-                        + "with ε < δ. Use (A+C)/(2B) when |B| ≥ |C| and (B+D)/(2C) otherwise. "
-                        + "The selected pivot has magnitude P = max(|B|,|C|) ≥ δ−ε. "
-                        + "The estimate and its clipping to [−1,1] both differ from x by at most "
-                        + "(1+|x|)ε/P and hence by at most (1+|x|)ε/(δ−ε). "
-                        + "Since |x| ≤ 1, the uniform bound 2ε/(δ−ε) follows.")),
+                        "Let (A,B,C,D) differ from (a,b,c,d) by at most E in each coordinate. "
+                        + "Write P_x = max(|b|,|c|) and P_r = max(|B|,|C|). "
+                        + "The measured magnitude satisfies P_r ≥ P_x−E. "
+                        + "Use (A+C)/(2B) when |B| ≥ |C| and (B+D)/(2C) otherwise. "
+                        + "When P_r > 0, the estimate and its clipping to [−1,1] both differ "
+                        + "from x by at most (1+|x|)E/P_r. If E < P_x, both errors are at most "
+                        + "(1+|x|)E/(P_x−E). Since P_x ≥ δ, the condition E < δ gives the "
+                        + "uniform bound (1+|x|)E/(δ−E), which is at most 2E/(δ−E).")),
                     Paragraph(Text(
-                        "The triangle inequality transfers the exact floor to the measured "
+                        "The triangle inequality transfers the exact pivot magnitude to the measured "
                         + "maximum. For the first branch the recurrence a+c = 2xb leaves the "
                         + "numerator residual (A−a)+(C−c)−2x(B−b). Its absolute value is at most "
-                        + "2(1+|x|)ε. The recurrence b+d = 2xc gives the same bound in the "
+                        + "2(1+|x|)E. The recurrence b+d = 2xc gives the same bound in the "
                         + "second branch. At x = cos α an error of δ in each central coordinate "
                         + "can zero both pivots. Optimal weighted error constants for the estimator "
                         + "and its clipping are outside this result."))),
