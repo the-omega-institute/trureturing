@@ -21,8 +21,8 @@ internal sealed class ContactBranchDisagreementVolumeDocument : IScribeDocumentD
                     Paragraph(Text(
                           "Use the radial root, nominal offset W=k, moving cap and weights (1,0,t⁵). "
                         + "For each sufficiently small fixed ε>0, there are positive constants "
-                        + "such that the volume of the symmetric difference of the two angular gates "
-                        + "at Q+εt² lies between those constants times t. "
+                        + "such that the volume of the symmetric difference of the two strict angular gates "
+                        + "in |tb|<1 at Q+εt² lies between those constants times t, with Q the attained capped infimum. "
                         + "Every attaining reference direction works for all sufficiently small positive t.")),
                     Paragraph(Text(
                           "In the signed chart the common even term is quadratic in b. "
@@ -37,7 +37,7 @@ internal sealed class ContactBranchDisagreementVolumeDocument : IScribeDocumentD
                     Paragraph(Text(
                           "The volume is Lebesgue measure in the scaled depth and signed-angle coordinates. "
                         + "The constants and small-scale range may depend on ε. "
-                        + "An asymptotic coefficient and bounds uniform as ε tends to zero remain open."))),
+                        + "The leading coefficient of the volume as t tends to zero remains open."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ReflectedQuadraticSlice")),
          DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactBranchDisagreement")),
