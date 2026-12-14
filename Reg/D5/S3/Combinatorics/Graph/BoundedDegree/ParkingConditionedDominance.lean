@@ -101,27 +101,6 @@ private theorem singleton_static_one : static singletonGraph.{u} 1 = 1 := by
     simp only [mem_filter, mem_powerset, subset_univ, true_and, singleton_jammed, mem_singleton]
   simp [h, filter_singleton]
 
-private theorem singleton_residual_empty (k : ℕ) :
-    seq (residualGraph singletonGraph.{u} onlyVertex) k univ =
-      static (residualGraph singletonGraph.{u} onlyVertex) k := by
-  have h : after singletonGraph.{u} univ onlyVertex = ∅ := by decide
-  let : IsEmpty (after singletonGraph.{u} univ onlyVertex) :=
-    ⟨fun x => by
-      have hx : x.val ∈ (∅ : Finset Single.{u}) :=
-        (congrArg (fun s : Finset Single.{u} => x.val ∈ s) h).mp x.property
-      exact Finset.notMem_empty _ hx⟩
-  have hempty : jammed (residualGraph singletonGraph.{u} onlyVertex) ∅ := by
-    unfold jammed
-    refine ⟨?_, fun _ _ _ x _ => isEmptyElim x⟩
-    simpa only [coe_empty] using
-      Set.pairwise_empty (fun x y => ¬(residualGraph singletonGraph.{u} onlyVertex).Adj x y)
-  have hs : ((univ : Finset (after singletonGraph.{u} univ onlyVertex)).powerset.filter
-      (jammed (residualGraph singletonGraph.{u} onlyVertex))) = {∅} := by
-    ext I
-    rw [Subsingleton.elim I ∅]
-    simp [Finset.univ_eq_empty, filter_singleton, hempty]
-  cases k <;> simp [seq, static, hs, Finset.univ_eq_empty, filter_singleton]
-
 private abbrev GraphParams := Σ V : Type u, Σ _ : Fintype V, Σ _ : DecidableEq V, SimpleGraph V
 
 private abbrev SeqParams := Σ V : Type u, Σ _ : Fintype V, Σ _ : DecidableEq V,
@@ -278,16 +257,17 @@ private def rejected : Realization signature.{u} :=
 private abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (k : ℕ), FirstChoiceRankMonotone G →
+    [DecidableRel G.Adj] (k : ℕ),
       (match k with
       | 0 => True
-      | j + 1 => ∀ v : V, seq (residualGraph G v) j univ ≤ static (residualGraph G v) j) →
+      | 1 => FirstChoiceRankMonotone G
+      | j + 2 => FirstChoiceRankMonotone G ∧
+          ∀ v : V, seq (residualGraph G v) (j + 1) univ ≤ static (residualGraph G v) (j + 1)) →
       R.readout () ⟨V, inferInstance, inferInstance, G, inferInstance⟩ k ≤ static G k
 
 private theorem bad : ¬ arena.{u}.Law rejected := by
   intro h
   have he := h singletonGraph.{u} 1 singleton_rankMono
-    (fun v => Subsingleton.elim onlyVertex v ▸ (singleton_residual_empty 0).le)
   change (2 : ℚ) ≤ static singletonGraph.{u} 1 at he
   rw [singleton_static_one] at he
   norm_num at he
@@ -340,7 +320,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none

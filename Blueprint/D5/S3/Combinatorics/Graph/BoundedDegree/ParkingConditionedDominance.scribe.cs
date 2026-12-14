@@ -14,7 +14,6 @@ internal sealed class ParkingConditionedDominanceDocument : IScribeDocumentDefin
     private static readonly Formula V = F.Id("V");
     private static readonly Formula Vertex = F.Id("v");
     private static readonly Formula C = Sub(F.Id("C"), Vertex);
-    private static readonly Formula J = F.Id("j");
     private static readonly Formula Nat = F.Id("Nat");
     private static readonly Formula RankMonotone = Call("FirstChoiceRankMonotone", G);
     private static readonly Formula Next = Seq(K, Sp, Plus, Sp, D(1));
@@ -47,11 +46,12 @@ internal sealed class ParkingConditionedDominanceDocument : IScribeDocumentDefin
                             Call("static", Call("residualGraph", G, Vertex), K)), Card(V))))),
                 "For a nonempty finite simple graph and every natural k, condition on the chosen first vertex. Uniform static completion given v is carried by the insertion bijection from the residual static law. The shift in set size moves the residual cutoff from k+1 to k."),
             Theorem("seq_le_static_of_residual", "Sequential comparison by the first-step recurrence",
-                All("k", Nat, Implies(And(RankMonotone, All("j", Nat,
-                        Implies(Eqn(K, Seq(J, Sp, Plus, Sp, D(1))),
-                            All("v", V, Compare(Call("residualGraph", G, Vertex), J))))),
-                    Compare(G, K))),
-                "Fix a cutoff k on a finite simple graph with conditional rank-mean monotonicity. When k=j+1, require the sequential-to-static lower-tail inequality at j in each graph obtained by deleting the closed neighborhood of a vertex. Average those inequalities over the first vertex. At cutoff zero the residual premise is vacuous and the proof uses no rank-mean hypothesis. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one.")),
+                And(Implies(F.Id("True"), Compare(G, D(0))),
+                    And(Implies(RankMonotone, Compare(G, D(1))),
+                        All("k", Nat, Implies(And(RankMonotone,
+                                All("v", V, Compare(Call("residualGraph", G, Vertex), Next))),
+                            Compare(G, Seq(K, Sp, Plus, Sp, D(2))))))),
+                "At cutoff zero the comparison holds unconditionally. A nonempty graph must choose a vertex, and the empty graph has both CDFs equal to one. At cutoff one, conditional rank-mean monotonicity suffices because the same unconditional cutoff-zero bound applies to every residual graph. For every natural k, cutoff k+2 requires conditional rank-mean monotonicity and the sequential-to-static comparison at k+1 in each residual graph. At positive cutoffs on a nonempty graph, average the residual bounds over the first vertex and apply the first-choice comparison.")),
         [DocumentEdge.Dependency.Create(GidRef.Create(Parking))]));
 
     private static DocumentBlock Theorem(string name, string title, Formula formula, string prose) =>
