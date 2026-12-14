@@ -17,10 +17,12 @@ private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Unit (fun _ => Nat) (fun _ => Bool)
 
 private noncomputable def actual : Realization signature :=
-  realize signature (fun _ _ m => @decide (m ≤ 11) (Classical.propDecidable _)) (fun e => nomatch e)
+  realize signature
+    (fun _ _ m => @decide (m ≤ 11) (Classical.propDecidable _)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => true) (fun e => nomatch e)
+  realize signature
+    (fun _ _ _ => true) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -40,12 +42,14 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   exact @h Target55.edges Target55.edges_ne (by decide) matching disjoint
     12 rfl Target55.forces_twelve.ordinary
 
-noncomputable def sourceRegistration : Registration arena (type_of% (@lower_of_clique_and_matching)) where
+noncomputable def sourceRegistration :
+    Registration arena (type_of% (@lower_of_clique_and_matching)) where
   actual := actual
   bridge := by simp [arena, actual, realize]
   variation := ⟨by simpa [arena, actual, realize] using @lower_of_clique_and_matching,
     rejected, rejected_law⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
   dependence := by
     intro _
     refine ⟨(), 11, 12, ?_⟩
@@ -54,8 +58,10 @@ noncomputable def sourceRegistration : Registration arena (type_of% (@lower_of_c
 noncomputable def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@lower_of_clique_and_matching) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Lower.lower_of_clique_and_matching.informationUnit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Lower.sourceRegistration
+  unitName :=
+    `D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Lower.lower_of_clique_and_matching.informationUnit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Lower.sourceRegistration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -65,7 +71,8 @@ noncomputable def registration :
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ m => @decide (m ≤ 11) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize signature
+    (fun _ _ m => @decide (m ≤ 11) (Classical.propDecidable _)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

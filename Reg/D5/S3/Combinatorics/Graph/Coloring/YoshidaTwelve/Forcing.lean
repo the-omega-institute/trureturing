@@ -16,10 +16,12 @@ private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Nat (fun _ => Nat) (fun _ => Bool)
 
 private noncomputable def actual : Realization signature :=
-  realize signature (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e)
+  realize signature
+    (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => true) (fun e => nomatch e)
+  realize signature
+    (fun _ _ _ => true) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -38,7 +40,8 @@ noncomputable def sourceRegistration : Registration arena (type_of% (@split_cove
   actual := actual
   bridge := by simp [arena, actual, realize]
   variation := ⟨by simpa [arena, actual, realize] using @split_cover, rejected, rejected_law⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
   dependence := by
     intro _
     refine ⟨1, 0, 1, ?_⟩
@@ -47,8 +50,10 @@ noncomputable def sourceRegistration : Registration arena (type_of% (@split_cove
 noncomputable def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@split_cover) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing.split_cover.informationUnit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing.sourceRegistration
+  unitName :=
+    `D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing.split_cover.informationUnit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Forcing.sourceRegistration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -58,7 +63,8 @@ noncomputable def registration :
   realization := .source arena ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize signature
+    (fun _ stop i => @decide (i < stop) (Classical.propDecidable _)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

@@ -17,10 +17,12 @@ private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Unit (fun _ => Nat) (fun _ => Bool)
 
 private noncomputable def actual : Realization signature :=
-  realize signature (fun _ _ n => @decide (OrdinaryForces target n) (Classical.propDecidable _)) (fun e => nomatch e)
+  realize signature
+    (fun _ _ n => @decide (OrdinaryForces target n) (Classical.propDecidable _)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => true) (fun e => nomatch e)
+  realize signature
+    (fun _ _ _ => true) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -39,13 +41,15 @@ noncomputable def sourceRegistration : Registration arena (type_of% (@lower_boun
   actual := actual
   bridge := by simp [arena, actual, realize]
   variation := ⟨by simpa [arena, actual, realize] using @lower_bound, rejected, rejectedLaw⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejectedLaw
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejectedLaw
   dependence := dependence
 
 noncomputable def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@lower_bound) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target55.lower_bound.informationUnit
+  unitName :=
+    `D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target55.lower_bound.informationUnit
   realizationName :=
     `Reg.D5.S3.Combinatorics.Graph.Coloring.YoshidaTwelve.Census.NineVertices.Target55.Lower.sourceRegistration
   realizationSource := none
