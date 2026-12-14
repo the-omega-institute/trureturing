@@ -349,49 +349,6 @@ theorem compact_split_of_simple_peripheral {E : Type*} [NormedAddCommGroup E]
     change T (c • u + (y : E)) = (((spectralRadius ℂ T).toReal : ℂ) * c) • u + T y
     rw [map_add, map_smul, hu, smul_smul, mul_comm c]
 
-/-- On the exact signed parameter interval the continued Cauchy compound has a continuous
-Perron splitting, and its compact restriction to the left pairing kernel has a strict gap. -/
-theorem continuedCauchyCompoundOp_perronGap {N m b : ℝ} (hk : 0 < k)
-    (hN : 0 < N) (hm : 0 < m) (hb : b ∈ Icc (-N) N) :
-    let E := Lp ℂ 2 (compoundMeasure k m)
-    let T := continuedCauchyCompoundOp k hN hm hb
-    let r := (spectralRadius ℂ T).toReal
-    0 < r ∧ ∃ u ℓ : E,
-      (∀ᵐ X ∂compoundMeasure k m, (u X).im = 0 ∧ 0 < (u X).re) ∧
-      (∀ᵐ X ∂compoundMeasure k m, (ℓ X).im = 0 ∧ 0 < (ℓ X).re) ∧
-      ⟪ℓ, u⟫_ℂ ≠ 0 ∧
-      let φ := (⟪ℓ, u⟫_ℂ)⁻¹ • innerSL ℂ ℓ
-      φ u = 1 ∧ (∀ x, φ (T x) = (r : ℂ) * φ x) ∧ φ.ker = (innerSL ℂ ℓ).ker ∧
-      ∃ hF : ∀ x ∈ φ.ker, T x ∈ φ.ker,
-        let S := T.restrict hF
-        IsClosed (φ.ker : Set E) ∧ IsCompactOperator S ∧
-        spectralRadius ℂ S < spectralRadius ℂ T ∧
-        ∃ e : (ℂ × φ.ker) ≃L[ℂ] E,
-          (∀ c y, e (c, y) = c • u + (y : E)) ∧
-          (∀ x, (e.symm x).1 = φ x) ∧
-          (∀ c y, T (e (c, y)) = e ((r : ℂ) * c, S y)) := by
-  intro E T r
-  obtain ⟨hr, hper, u, ℓ, hu, hℓ, hupos, hℓpos, hpair, hker⟩ :=
-    continuedCauchyCompoundOp_perronSimple hk hN hm hb
-  let φ := (⟪ℓ, u⟫_ℂ)⁻¹ • innerSL ℂ ℓ
-  have hφu : φ u = 1 := inv_mul_cancel₀ hpair
-  have hφ (x : E) : φ (T x) = (r : ℂ) * φ x := by
-    change (⟪ℓ, u⟫_ℂ)⁻¹ * ⟪ℓ, T x⟫_ℂ = (r : ℂ) * ((⟪ℓ, u⟫_ℂ)⁻¹ * ⟪ℓ, x⟫_ℂ)
-    rw [pair_adjoint hℓ, mul_left_comm]
-  have hsame : φ.ker = (innerSL ℂ ℓ).ker := by
-    ext x
-    change (⟪ℓ, u⟫_ℂ)⁻¹ * ⟪ℓ, x⟫_ℂ = 0 ↔ ⟪ℓ, x⟫_ℂ = 0
-    simp [mul_eq_zero, hpair]
-  refine ⟨hr, u, ℓ, hupos, hℓpos, hpair, hφu, hφ, hsame, ?_⟩
-  apply compact_split_of_simple_peripheral
-    (continuedCauchyCompoundOp_isCompact hN hm hb) hr hφu hu hφ
-    (fun z hz hnorm => (hper z).mp ⟨hz, hnorm⟩)
-  intro x hx
-  apply (hker 0 x).mp
-  rw [Nat.zero_add, pow_one]
-  change T x - (r : ℂ) • x = 0
-  exact sub_eq_zero.mpr hx
-
 end
 
 end D5.S3.Analytic.Fourier.CauchyCompound.PerronSimplicity

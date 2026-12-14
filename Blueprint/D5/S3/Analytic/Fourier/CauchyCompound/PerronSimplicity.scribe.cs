@@ -64,24 +64,5 @@ internal sealed class PerronSimplicityDocument : IScribeDocumentDefinition
                         + "theory gives a corresponding eigenvector, which lifts to an eigenvector of T. "
                         + "Its eigenvalue has modulus at most r. Equality forces the lifted vector onto "
                         + "the line of u, where only zero belongs to the kernel of φ."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("continued-cauchy-compound-op-perron-gap"),
-                DeclarationHandle.Create(
-                    "D5/S3/Analytic/Fourier/CauchyCompound/PerronSimplicity.continuedCauchyCompoundOp_perronGap"),
-                H("The continued Cauchy compound has a strict gap on the left pairing kernel"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "For each positive degree and positive N and m, take the actual continued "
-                        + "Cauchy compound on complex L² of the ordered chamber at any signed "
-                        + "parameter in [−N, N]. Its right and left Perron functions u and ℓ are "
-                        + "strictly positive almost everywhere and have nonzero inner product. "
-                        + "The normalized functional φ(x) = ⟨ℓ, x⟩ / ⟨ℓ, u⟩ has the same kernel "
-                        + "as the unnormalized pairing. The adjoint equation makes φ a left "
-                        + "eigenfunctional at r. Peripheral uniqueness and the first-power eigenspace "
-                        + "classification give the continuous block splitting and a compact kernel "
-                        + "restriction with radius strictly below r. Both endpoints are included."))),
                 DescribeRole.Theorem))));
 }

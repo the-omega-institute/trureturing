@@ -23,7 +23,7 @@ internal sealed class BlockRadiusDocument : IScribeDocumentDefinition
                     + "inclusion norms. The coordinate actions compose on pure products and then "
                     + "on the whole product space by density. Assignments with repeated line labels "
                     + "vanish in the signed sector. Summing the remaining terms and applying "
-                    + "Gelfand's formula gives the product of the selected moduli times the "
+                    + "Gelfand's formula bounds the block radius above by the product of the selected moduli times the "
                     + "residual radius raised to the number of residual slots."))),
                 DescribeRole.Theorem),
             Describe.Lean(

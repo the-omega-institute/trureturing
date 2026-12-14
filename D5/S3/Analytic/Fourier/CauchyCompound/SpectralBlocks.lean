@@ -159,13 +159,6 @@ def antisymmetric (k : ℕ) (μ : Measure α) [IsFiniteMeasure μ] : Submodule �
   add_mem' hf hg σ := by simp only [map_add, smul_add, hf σ, hg σ]
   smul_mem' c f hf σ := by rw [map_smul, hf σ, smul_comm]
 
-/-- Antisymmetry is a closed condition in the product L² norm. -/
-theorem isClosed_antisymmetric : IsClosed (antisymmetric k μ : Set (Cube k μ)) := by
-  change IsClosed {f : Cube k μ | ∀ σ : Equiv.Perm (Fin k), permuteLp σ f = permSign σ • f}
-  rw [Set.ofPred_forall]
-  exact isClosed_iInter fun σ : Equiv.Perm (Fin k) =>
-    isClosed_eq (permuteLp (μ := μ) σ).continuous ((continuous_id : Continuous (id : Cube k μ → Cube k μ)).const_smul (permSign σ))
-
 /-- Grouped projections preserve the signed eigenspace. -/
 theorem blockProjection_mem (P : ScalarSplit κ μ) (s : Finset κ × ℕ) {f : Cube k μ}
     (hf : f ∈ antisymmetric k μ) : blockProjection P s f ∈ antisymmetric k μ := by

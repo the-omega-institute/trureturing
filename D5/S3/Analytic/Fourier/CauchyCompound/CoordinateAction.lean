@@ -294,14 +294,6 @@ theorem eq_of_pure {F G : H ι μ →L[ℂ] H ι μ}
   | add u v _ _ hu hv => simp [hu, hv]
   | smul a u _ hu => simp [hu]
 
-/-- Composition in one slot is scalar composition in that slot. -/
-theorem act_mul (j : ι) (B C : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) :
-    act j (B * C) = act j B * act j C := by
-  apply eq_of_pure
-  intro f
-  simp only [mul_apply_eq_comp, act_pure, Function.update_self,
-    Function.update_idem]
-
 /-- Actions in distinct slots commute for arbitrary scalar operators. -/
 theorem act_commute {i j : ι} (hij : i ≠ j) (B C : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) :
     Commute (act i B) (act j C) := by
@@ -359,22 +351,6 @@ theorem permuteLp_pure (σ : Equiv.Perm ι) (f : ι → Lp ℂ 2 μ) :
     _ = _ := Finset.prod_congr rfl fun i _ => by
       rw [MeasurableEquiv.piCongrLeft_apply_apply]
       simp
-
-/-- Permuting the factors carries a slot action to the action in its image slot. -/
-theorem permuteLp_act (σ : Equiv.Perm ι) (j : ι) (B : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) :
-    (permuteLp σ).toContinuousLinearMap * act j B =
-      act (σ j) B * (permuteLp σ).toContinuousLinearMap := by
-  apply eq_of_pure
-  intro f
-  change permuteLp σ (act j B (pure f)) = act (σ j) B (permuteLp σ (pure f))
-  rw [act_pure, permuteLp_pure, permuteLp_pure, act_pure]
-  congr 1
-  funext i
-  by_cases h : i = σ j
-  · subst i
-    simp
-  · have h' : σ.symm i ≠ j := fun he => h (σ.symm_apply_eq.mp he)
-    simp [Function.comp_apply, Function.update_of_ne h, Function.update_of_ne h']
 
 end
 end D5.S3.Analytic.Fourier.CauchyCompound.CoordinateAction

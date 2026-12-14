@@ -56,16 +56,6 @@ internal sealed class CoordinateActionDocument : IScribeDocumentDefinition
                     + "factor."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("cauchy-coordinate-action-composition"),
-                DeclarationHandle.Create(Prefix + "act_mul"),
-                H("Same-coordinate actions compose"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The two compositions agree on every simple product by successive replacement in the "
-                    + "same slot. Their boundedness extends the equality to the entire product space."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("cauchy-coordinate-action-commutation"),
                 DeclarationHandle.Create(Prefix + "act_commute"),
                 H("Distinct-coordinate actions commute"),
@@ -84,16 +74,5 @@ internal sealed class CoordinateActionDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "The commuting product over a finite set of slots acts on a simple product by applying "
                     + "the assigned operator at each selected slot."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("cauchy-coordinate-action-permutation"),
-                DeclarationHandle.Create(Prefix + "permuteLp_act"),
-                H("Permutations transport coordinate actions"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Pullback along the inverse coordinate permutation sends a simple product to the product "
-                    + "with the factors permuted. An action in slot j is carried to the action in the image of "
-                    + "j, with equality as bounded operators."))),
                 DescribeRole.Theorem))));
 }
