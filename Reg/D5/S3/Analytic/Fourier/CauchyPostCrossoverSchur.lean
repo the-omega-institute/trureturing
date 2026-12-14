@@ -83,7 +83,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
         "arg", "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 4 }] }
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -164,7 +167,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "arg", "body", "arg", "fn", "arg", "body", "body",
         "fn", "arg", "fn", "arg", "fn", "arg"]
-      stateBinder := 3 }] }
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
