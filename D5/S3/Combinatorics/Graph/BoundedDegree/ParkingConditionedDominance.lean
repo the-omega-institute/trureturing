@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/BoundedDegree/ParkingConditionedDominance
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Expect, mathlib/module/Mathlib.Algebra.Order.Chebyshev]
+   anchors: [mathlib/module/Mathlib.Algebra.Order.BigOperators.Expect, mathlib/module/Mathlib.Algebra.Order.Chebyshev]
    utility: none
    digest: Conditional rank means control the first-choice lower tail in discrete parking. -/
 
