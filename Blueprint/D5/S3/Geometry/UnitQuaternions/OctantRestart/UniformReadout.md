@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/OctantRestart/UniformReadout.cor
 
 *Commentary.*
 
-The normalized density crosses one at the cube-root cut. The positive region maximizes the signed integral and complements account for the absolute difference.
+At positive depth the normalized density crosses one at the cube-root cut. The positive region maximizes the signed integral, and complements account for the absolute difference. At depth zero the density is one everywhere and every event has discrepancy zero.
 
 **Theorem 1.3 (The exact variation after seven returns).**
 

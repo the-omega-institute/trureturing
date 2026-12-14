@@ -214,10 +214,15 @@ private noncomputable def weightedVariation (w : ℝ × ℝ → ℝ) (n : ℕ) :
 
 theorem continuous_corner_variation_tendsto_one (w : ℝ × ℝ → ℝ)
     (hw : ContinuousWithinAt w (planarCap 1) 0)
-    (hint : IntegrableOn w (planarCap 1) planarArea)
     (hnonneg : 0 ≤ᵐ[planarArea.restrict (planarCap 1)] w) (hpos : 0 < w 0)
     (hnormalized : freshMass w (planarCap 1) = 1) :
     Tendsto (weightedVariation w) atTop (𝓝 1) := by
+  have hint : IntegrableOn w (planarCap 1) planarArea := by
+    by_contra h
+    have hzero : freshMass w (planarCap 1) = 0 := by
+      unfold freshMass
+      rw [integral_undef h, zero_div]
+    linarith only [hzero, hnormalized]
   have hV : 0 ≤ (planarArea (planarCap 1)).toReal := ENNReal.toReal_nonneg
   have hmono (E F : Set (ℝ × ℝ)) (hEF : E ⊆ F) (hF : F ⊆ planarCap 1) :
       freshMass w E ≤ freshMass w F := by

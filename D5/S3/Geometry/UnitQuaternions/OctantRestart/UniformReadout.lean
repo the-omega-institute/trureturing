@@ -31,63 +31,57 @@ noncomputable def uniformCapMass (s : ℝ) : ℝ := s^2
 
 noncomputable def inheritedCapMass (n s : ℝ) : ℝ := ((n + 1)*s / (1 + n*s))^2
 
+private theorem denominator_at_cut {n b : ℝ} (hc : b^3 = n + 1) :
+    1 + n * capCut b = b^2 := by
+  have hden : 0 < b^2 + b + 1 := by nlinarith [sq_nonneg (b + 1/2)]
+  have hn : n = b^3 - 1 := by linarith
+  unfold capCut
+  rw [hn]
+  calc
+    1 + (b^3 - 1) * ((b+1) / (b^2+b+1)) =
+        ((b^2+b+1) + (b^3-1)*(b+1)) / (b^2+b+1) := by
+      rw [add_div (b^2+b+1) ((b^3-1)*(b+1)), div_self hden.ne', mul_div_assoc]
+    _ = b^2 := (div_eq_iff hden.ne').2 (by ring)
+
 private theorem cutoff_spec {n b : ℝ} (hb : 1 < b) (hc : b^3 = n + 1) :
     0 < capCut b ∧ capCut b < 1 ∧ 1 + n*capCut b = b^2 := by
   have hd : 0 < b^2 + b + 1 := by positivity
-  refine ⟨div_pos (by linarith) hd, (div_lt_one hd).mpr ?_, ?_⟩
-  · nlinarith [sq_nonneg b, mul_pos (show 0 < b by linarith) (show 0 < b by linarith)]
-  · have hn : n = b^3 - 1 := by linarith
-    unfold capCut
-    rw [hn]
-    field_simp
-    ring
+  refine ⟨div_pos (by linarith) hd, (div_lt_one hd).mpr ?_, denominator_at_cut hc⟩
+  nlinarith [sq_nonneg b, mul_pos (show 0 < b by linarith) (show 0 < b by linarith)]
 
 theorem cap_gap {n b : ℝ} (hc : b^3 = n + 1) :
     inheritedCapMass n (capCut b) - uniformCapMass (capCut b) =
       (b - 1)*(b + 1)^3 / (b^2 + b + 1)^2 := by
   have hden : 0 < b^2 + b + 1 := by nlinarith [sq_nonneg (b + 1/2)]
-  have hcut : 1 + n * capCut b = b ^ 2 := by
-    have hn : n = b^3 - 1 := by linarith
-    unfold capCut
-    rw [hn]
-    calc
-      1 + (b^3 - 1) * ((b+1) / (b^2+b+1)) =
-          ((b^2+b+1) + (b^3-1)*(b+1)) / (b^2+b+1) := by
-        rw [add_div (b^2+b+1) ((b^3-1)*(b+1)), div_self hden.ne', mul_div_assoc]
-      _ = b^2 := (div_eq_iff hden.ne').2 (by ring)
   unfold inheritedCapMass uniformCapMass
-  rw [hcut, ← hc]
+  rw [denominator_at_cut hc, ← hc]
   unfold capCut
   by_cases hb : b = 0
   · simp [hb]
   · field_simp [hb, hden.ne']
     ring
 
-theorem density_ge_one_iff {n b s : ℝ} (hb : 1 < b) (hc : b^3 = n + 1) :
-    1 ≤ localDensity n s ↔ 0 < 1+n*s ∧ s ≤ capCut b := by
-  have hcub := pow_lt_pow_left₀ hb (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (3 : ℕ) ≠ 0)
-  have hn : 0 < n := by nlinarith only [hc, hcub]
-  have hcut : 1 + n * capCut b = b ^ 2 := by
-    have hden : 0 < b^2 + b + 1 := by positivity
-    have he : n = b^3 - 1 := by linarith
-    unfold capCut
-    rw [he]
-    field_simp
-    ring
+theorem density_ge_one_iff {n b s : ℝ} (hc : b^3 = n + 1) :
+    1 ≤ localDensity n s ↔ 0 < 1+n*s ∧ 1+n*s ≤ b^2 := by
   by_cases hd : 0 < 1+n*s
   · rw [and_iff_right hd]
-    have hbpos : 0 < b^2 := by positivity
     unfold localDensity
     rw [le_div_iff₀ (pow_pos hd 3), one_mul, ← hc,
       show (b^3)^2 = (b^2)^3 by ring,
-      pow_le_pow_iff_left₀ hd.le hbpos.le (by decide : (3 : ℕ) ≠ 0), ← hcut]
-    constructor <;> intro h <;> nlinarith only [h, hn]
+      pow_le_pow_iff_left₀ hd.le (sq_nonneg b) (by decide : (3 : ℕ) ≠ 0)]
   · simp only [hd, false_and, iff_false]
     have hpow : (1+n*s)^3 ≤ 0 := by
       have hh : 1+n*s ≤ 0 := le_of_not_gt hd
       nlinarith only [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg (1+n*s)) hh]
     have hnonpos : localDensity n s ≤ 0 := div_nonpos_of_nonneg_of_nonpos (sq_nonneg _) hpow
     linarith
+
+private theorem density_ge_one_iff_cap {n b s : ℝ} (hb : 1 < b) (hc : b^3 = n + 1) :
+    1 ≤ localDensity n s ↔ 0 < 1+n*s ∧ s ≤ capCut b := by
+  have hcub := pow_lt_pow_left₀ hb (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (3 : ℕ) ≠ 0)
+  have hn : 0 < n := by nlinarith only [hc, hcub]
+  rw [density_ge_one_iff hc, ← denominator_at_cut hc]
+  exact and_congr_right' ((add_le_add_iff_left 1).trans (mul_le_mul_iff_right₀ hn))
 
 theorem fresh_volume_fraction {a : ℝ} (ha : 0 ≤ a) :
     (planarArea (planarCap a)).toReal / (planarArea (planarCap 1)).toReal = a^2 := by
@@ -256,12 +250,12 @@ private theorem corner_all_events_optimum_of_one_lt {n : ℕ} {b : ℝ}
     constructor
     · rintro ⟨hg', hz'⟩
       have hge : 1 ≤ localDensity (n : ℝ) (z.1 + z.2) := sub_nonneg.mp hg'
-      exact ⟨hz'.1, hz'.2.1, ((density_ge_one_iff hb hc).mp hge).2⟩
+      exact ⟨hz'.1, hz'.2.1, ((density_ge_one_iff_cap hb hc).mp hge).2⟩
     · intro hz'
       have hs : 0 ≤ z.1 + z.2 := add_nonneg hz'.1 hz'.2.1
       have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
       have hden : 0 < 1 + (n : ℝ)*(z.1 + z.2) := by positivity
-      have hge := (density_ge_one_iff hb hc).mpr ⟨hden, hz'.2.2⟩
+      have hge := (density_ge_one_iff_cap hb hc).mpr ⟨hden, hz'.2.2⟩
       exact ⟨sub_nonneg.mpr hge, hCapSub hz'⟩
   rintro _ ⟨E, hE, hsub, rfl⟩
   have htest := (signed_event_maximum hg hgI hz).2 ⟨E, hE, rfl⟩

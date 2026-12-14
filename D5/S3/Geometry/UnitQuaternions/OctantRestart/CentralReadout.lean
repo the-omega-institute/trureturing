@@ -34,38 +34,49 @@ theorem centeredScale_iterate (a : ℝ) (c z : ℝ × ℝ) (j : ℕ) :
 
 theorem central_restart_density_constant (a : ℝ) (ha : |a| < 1)
     {S : Set (ℝ × ℝ)} {c : ℝ × ℝ} (hc : c ∈ S) (w : (ℝ × ℝ) → ℝ)
-    (hw : ContinuousWithinAt w S c) (hnonzero : w c ≠ 0)
-    (hmaps : MapsTo (centeredScale a c) S S)
-    {k : ℝ} (h : ∀ z ∈ S, w (centeredScale a c z) = k * w z) :
-    k = 1 ∧ ∀ z ∈ S, w z = w c := by
-  have hcFixed : centeredScale a c c = c := by simp [centeredScale]
-  have hk : k = 1 := by
-    have hh := h c hc
-    change w (centeredScale a c c) = k * w c at hh
-    rw [hcFixed] at hh
-    exact mul_right_cancel₀ hnonzero (hh.symm.trans (one_mul (w c)).symm)
-  refine ⟨hk, ?_⟩
-  intro z hz
-  have hmem (j : ℕ) : (centeredScale a c)^[j] z ∈ S := by
-    induction j with
-    | zero => exact hz
-    | succ j ih => rw [Function.iterate_succ_apply']; exact hmaps ih
-  have heq (j : ℕ) : w ((centeredScale a c)^[j] z) = w z := by
-    induction j with
-    | zero => rfl
-    | succ j ih => rw [Function.iterate_succ_apply', h _ (hmem j), hk, one_mul, ih]
-  have hp := tendsto_pow_atTop_nhds_zero_of_abs_lt_one ha
-  have hiter : Tendsto (fun j : ℕ => (centeredScale a c)^[j] z) atTop (𝓝 c) := by
-    have hconst : Tendsto (fun _ : ℕ => c) atTop (𝓝 c) := tendsto_const_nhds
-    have h' := hconst.add (hp.smul_const (z-c))
-    simpa only [centeredScale_iterate, centeredScale, zero_smul, add_zero] using h'
-  have hwithin : Tendsto (fun j : ℕ => (centeredScale a c)^[j] z) atTop (𝓝[S] c) :=
-    tendsto_nhdsWithin_iff.mpr ⟨hiter, Eventually.of_forall hmem⟩
-  have hwc := hw.tendsto.comp hwithin
-  have hwz : Tendsto (fun j : ℕ => w ((centeredScale a c)^[j] z)) atTop (𝓝 (w z)) := by
-    simpa only [heq] using (tendsto_const_nhds :
-      Tendsto (fun _ : ℕ => w z) atTop (𝓝 (w z)))
-  exact tendsto_nhds_unique hwz hwc
+    (hw : a ≠ 0 → ContinuousWithinAt w S c) (hnonzero : w c ≠ 0)
+    (hmaps : a ≠ 0 → MapsTo (centeredScale a c) S S) {k : ℝ} :
+    (∀ z ∈ S, w (centeredScale a c z) = k * w z) ↔
+      k = 1 ∧ ∀ z ∈ S, w z = w c := by
+  have hmap : MapsTo (centeredScale a c) S S := by
+    by_cases hz : a = 0
+    · intro z _
+      simpa [hz, centeredScale] using hc
+    · exact hmaps hz
+  refine ⟨?_, ?_⟩
+  · intro h
+    have hcFixed : centeredScale a c c = c := by simp [centeredScale]
+    have hk : k = 1 := by
+      have hh := h c hc
+      change w (centeredScale a c c) = k * w c at hh
+      rw [hcFixed] at hh
+      exact mul_right_cancel₀ hnonzero (hh.symm.trans (one_mul (w c)).symm)
+    refine ⟨hk, ?_⟩
+    intro z hz
+    by_cases ha0 : a = 0
+    · simpa [ha0, centeredScale, hk] using (h z hz).symm
+    · have hmem (j : ℕ) : (centeredScale a c)^[j] z ∈ S := by
+        induction j with
+        | zero => exact hz
+        | succ j ih => rw [Function.iterate_succ_apply']; exact hmap ih
+      have heq (j : ℕ) : w ((centeredScale a c)^[j] z) = w z := by
+        induction j with
+        | zero => rfl
+        | succ j ih => rw [Function.iterate_succ_apply', h _ (hmem j), hk, one_mul, ih]
+      have hp := tendsto_pow_atTop_nhds_zero_of_abs_lt_one ha
+      have hiter : Tendsto (fun j : ℕ => (centeredScale a c)^[j] z) atTop (𝓝 c) := by
+        have hconst : Tendsto (fun _ : ℕ => c) atTop (𝓝 c) := tendsto_const_nhds
+        have h' := hconst.add (hp.smul_const (z-c))
+        simpa only [centeredScale_iterate, centeredScale, zero_smul, add_zero] using h'
+      have hwithin : Tendsto (fun j : ℕ => (centeredScale a c)^[j] z) atTop (𝓝[S] c) :=
+        tendsto_nhdsWithin_iff.mpr ⟨hiter, Eventually.of_forall hmem⟩
+      have hwc := (hw ha0).tendsto.comp hwithin
+      have hwz : Tendsto (fun j : ℕ => w ((centeredScale a c)^[j] z)) atTop (𝓝 (w z)) := by
+        simpa only [heq] using (tendsto_const_nhds :
+          Tendsto (fun _ : ℕ => w z) atTop (𝓝 (w z)))
+      exact tendsto_nhds_unique hwz hwc
+  · rintro ⟨rfl, h⟩ z hz
+    rw [h _ (hmap hz), h z hz, one_mul]
 
 private theorem planarCap_denseInterior : planarCap 1 ⊆ closure (interior (planarCap 1)) := by
   have hv : Convex ℝ (planarCap 1) := by
@@ -227,8 +238,8 @@ theorem central_restart_law_iff_constant (r : ℕ) (hr : 0 < r)
       apply pow_lt_one₀ _ _ hr.ne'
       · positivity
       · norm_num
-    exact (central_restart_density_constant a hac barycenter_mem w
-      (hw _ barycenter_mem) hc.ne' hmaps he).2
+    exact ((central_restart_density_constant a hac barycenter_mem w
+      (fun _ => hw _ barycenter_mem) hc.ne' (fun _ => hmaps)).mp he).2
   · intro h E hE hsub
     have hSame (G : Set (ℝ × ℝ)) (hG : MeasurableSet G) (hGS : G ⊆ S) :
         (∫ z in G, w (f z) ∂planarArea) = ∫ z in G, w z ∂planarArea :=
