@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The expanded flag graph of a finite symmetric 2-(v,k,1) design has vertex connectivity k, edge connectivity min(k+K−1,k(k−1)), and girth three.
+For a finite symmetric 2-(v,k,1) design with k ≥ 3 and clone count K ≥ 1, the expanded flag graph has vertex connectivity k, edge connectivity min(k+K−1,k(k−1)), and girth three.
 
 **Theorem 1.1 (Girth from a block triangle).**
 
@@ -20,7 +20,7 @@ Three distinct points in a block supply three distinct flags with the same block
 
 **Theorem 1.2 (The point pencil gives a minimum vertex cut).**
 
-$$\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k$$
+$$\begin{aligned}&[\operatorname{Fintype}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nontrivial}\left(P\right)] [\operatorname{DecidableEq}\left(\operatorname{Vertex}\left(I, K\right)\right)] \\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b, c : B, b \neq c \Rightarrow \exists r : P, \operatorname{I}\left(r, b\right) \land \operatorname{I}\left(r, c\right)\right) \Rightarrow\\&\left(\forall p : P, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Pencil}\left(I, p\right)\right) = k\right) \Rightarrow\\&\left(\forall b : B, k \le \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right)\right) \Rightarrow\\&\left(0 < K\right) \Rightarrow\\&\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.vertexConnectivity_eq` (`✓ std3`). ∎
 
@@ -30,7 +30,7 @@ $$\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\r
 
 *Commentary.*
 
-Assume finite point and block types, at least two points, positive K, k blocks through each point, and at least k points per block. Distinct points have a unique joining block. Distinct blocks meet.
+The relation I records incidence between points of P and blocks of B. A point's pencil is the subtype of blocks incident to it, and each block is represented by the subtype of points incident to that block.
 
 Deleting the k flags of one point isolates its clone clique. For two distinct points, pair their pencils by matching their common block to itself. The common block gives the direct two-flag route. Each other pair of blocks gives a route through a clone at their intersection. An internal clone determines the block through its point and the starting point. An internal flag determines the matched pair by its block. Thus fewer than k deletions cannot hit every route.
 
@@ -38,7 +38,7 @@ Within each block, the options consisting of a flag and a designated clone at it
 
 **Theorem 1.3 (The minimum of two edge cuts).**
 
-$$\operatorname{edgeConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)$$
+$$\begin{aligned}&[\operatorname{Finite}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nontrivial}\left(P\right)] \\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b, c : B, b \neq c \Rightarrow \exists r : P, \operatorname{I}\left(r, b\right) \land \operatorname{I}\left(r, c\right)\right) \Rightarrow\\&\left(\forall p : P, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Pencil}\left(I, p\right)\right) = k\right) \Rightarrow\\&\left(\forall b : B, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right) = k\right) \Rightarrow\\&\left(2 \le k \land 0 < K\right) \Rightarrow\\&\operatorname{IsGreatest}\left(\{n : \mathbb{N} \mid \operatorname{IsEdgeConnected}\left(\operatorname{graph}\left(I, K\right), n\right)\}, \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.edgeConnectivity_eq` (`✓ std3`). ∎
 
@@ -48,7 +48,7 @@ $$\operatorname{edgeConnectivity}\left(\operatorname{graph}\left(I, K\right)\rig
 
 *Commentary.*
 
-Use the vertex-connectivity hypotheses with exactly k points per block and k at least two. The theorem states that the displayed value is the greatest natural number n for which deleting fewer than n edges always preserves connectivity.
+At threshold n, IsEdgeConnected means that deleting fewer than n edges leaves every pair of vertices reachable.
 
 The cut at one clone has k+K−1 edges. The cut at one point clique together with its flags has one edge for every other point, via the unique joining block. The other points partition into k sets of k−1 according to their joining blocks.
 
@@ -56,11 +56,11 @@ If a point clique splits into parts of sizes a and K−a, its a(K−a) internal 
 
 When every block is whole, a disagreeing incidence contributes K edges. Opposite-side points force distinct disagreements along the matched routes. If all points share a side, any opposite block supplies k disagreements.
 
-When split blocks agree with their points, assign min(K,k−1) copies to each cross-side point pair. Its unique block supplies a flag edge if split, or an incidence edge at the opposing flag if whole. Each crossing edge receives at most k−1 copies, since a flagged point in a block has k−1 possible partners. The point sides supply at least v−1 pairs. This gives at least k times min(K,k−1) crossings and suffices for the stated minimum.
+When split blocks agree with their points, give each cross-side point pair m = min(K,k−1) slots. If the joining block is split, its two flags form a crossing edge that determines the point pair and receives its m ≤ k−1 slots. If the joining block is whole, use the incidence edge from the flag on the opposite side from its point clique to the clone indexed by the slot. The edge determines that opposing flag and the clone slot, leaving at most k−1 choices for the partner point in the block. The point sides supply at least v−1 pairs. This gives at least k times min(K,k−1) crossings and suffices for the stated minimum.
 
 **Theorem 1.4 (The three invariants of a symmetric design).**
 
-$$\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k \land \left(\operatorname{edgeConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right) \land \operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3\right)$$
+$$\begin{aligned}&[\operatorname{Fintype}\left(P\right)] [\operatorname{Finite}\left(B\right)] [\operatorname{Nonempty}\left(P\right)] [\operatorname{DecidableEq}\left(\operatorname{Vertex}\left(I, K\right)\right)] \\&\left(\operatorname{Nat}.\operatorname{card}\left(P\right) = \operatorname{Nat}.\operatorname{card}\left(B\right)\right) \Rightarrow\\&\left(3 \le k\right) \Rightarrow\\&\left(\operatorname{UniqueJoiningBlock}\left(I\right)\right) \Rightarrow\\&\left(\forall b : B, \operatorname{Nat}.\operatorname{card}\left(\operatorname{Block}\left(I, b\right)\right) = k\right) \Rightarrow\\&\left(0 < K\right) \Rightarrow\\&\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\right) = k \land \left(\operatorname{IsGreatest}\left(\{n : \mathbb{N} \mid \operatorname{IsEdgeConnected}\left(\operatorname{graph}\left(I, K\right), n\right)\}, \operatorname{min}\left(k + K - 1, k \left(k - 1\right)\right)\right) \land \operatorname{girth}\left(\operatorname{graph}\left(I, K\right)\right) = 3\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.symmetricDesign_connectivity` (`✓ std3`). ∎
 
@@ -70,7 +70,7 @@ $$\operatorname{vertexConnectivity}\left(\operatorname{graph}\left(I, K\right)\r
 
 *Commentary.*
 
-Problem 4 in §6.5 asks for vertex connectivity, edge connectivity, girth, and other structural properties. These formulas give the three named invariants for Definition 3.1, with the graph constructed directly from its finite symmetric design. The hypotheses express nonempty points, equally many points and blocks, k points per block, a unique joining block for each distinct pair, k at least three, and K positive.
+Problem 4 in §6.5 asks for vertex connectivity, edge connectivity, girth, and other structural properties. These formulas give the three named invariants for Definition 3.1, with the graph constructed directly from its finite symmetric design. Here edge connectivity is the greatest natural threshold n for which IsEdgeConnected holds for the graph.
 
 The blocks through a point partition the other points into sets of size k−1. Hence every pencil has the same size. Counting flags by points and by blocks and using symmetry gives k blocks through each point. For a point outside a block, joining it to the k points of that block gives k distinct blocks through it, exhausting the pencil. Applying this to a point on a second block gives the needed intersection. Three distinct points of any block give the triangle.
 

@@ -9,15 +9,29 @@ internal sealed class FrasserFlagConnectivityDocument : IScribeDocumentDefinitio
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/FrasserFlagConnectivity.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/GraphMetrics/frasser2026flagexpansion");
-    private static readonly Formula Graph = Call("graph", F.Id("I"), F.Id("K"));
-    private static readonly Formula Kappa = Equal(Call("vertexConnectivity", Graph), F.Id("k"));
+    private static readonly Formula Points = F.Id("P");
+    private static readonly Formula BlocksType = F.Id("B");
+    private static readonly Formula Incidence = F.Id("I");
+    private static readonly Formula BlockSize = F.Id("k");
+    private static readonly Formula CloneCount = F.Id("K");
+    private static readonly Formula Graph = Call("graph", Incidence, CloneCount);
+    private static readonly Formula Kappa = Equal(Call("vertexConnectivity", Graph), BlockSize);
     private static readonly Formula Girth = Equal(Call("girth", Graph), D(3));
-    private static readonly Formula Lambda = Equal(Call("edgeConnectivity", Graph), Call("min",
-        Seq(F.Id("k"), Sp, Plus, Sp, F.Id("K"), Sp, Minus, Sp, D(1)),
-        Seq(F.Id("k"), Sp, Left, Open, F.Id("k"), Sp, Minus, Sp, D(1), Right, Close)));
+    private static readonly Formula PositiveK = new Formula.Relation(D(0), FormulaRelationOperator.LessThan, CloneCount);
+    private static readonly Formula UniqueJoin = Call("UniqueJoiningBlock", Incidence);
+    private static readonly Formula PencilSize = ForEach(F.Id("p"), Points,
+        Equal(Card(Call("Pencil", Incidence, F.Id("p"))), BlockSize));
+    private static readonly Formula BlockCard = Card(Call("Block", Incidence, F.Id("b")));
+    private static readonly Formula ExactBlockSize = ForEach(F.Id("b"), BlocksType, Equal(BlockCard, BlockSize));
+    private static readonly Formula EdgeThresholds = Seq(
+        OpenBrace, F.Id("n"), Sp, Colon, Sp, Mathbb, Grp(F.Id("N")), Sp, Mid, Sp,
+        Call("IsEdgeConnected", Graph, F.Id("n")), CloseBrace);
+    private static readonly Formula Lambda = Call("IsGreatest", EdgeThresholds, Call("min",
+        Seq(BlockSize, Sp, Plus, Sp, CloneCount, Sp, Minus, Sp, D(1)),
+        Seq(BlockSize, Sp, Left, Open, BlockSize, Sp, Minus, Sp, D(1), Right, Close)));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The expanded flag graph of a finite symmetric 2-(v,k,1) design has vertex connectivity k, edge connectivity min(k+K−1,k(k−1)), and girth three.",
+        "For a finite symmetric 2-(v,k,1) design with k ≥ 3 and clone count K ≥ 1, the expanded flag graph has vertex connectivity k, edge connectivity min(k+K−1,k(k−1)), and girth three.",
         H("Connectivity and girth of expanded flag graphs"),
         Blocks(
             Describe.Lean(
@@ -28,30 +42,43 @@ internal sealed class FrasserFlagConnectivityDocument : IScribeDocumentDefinitio
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("frasser-flag-vertex-connectivity"), DeclarationHandle.Create(Prefix + "vertexConnectivity_eq"),
-                H("The point pencil gives a minimum vertex cut"), StatementSource.FromAuthor(Disp(Kappa)),
+                H("The point pencil gives a minimum vertex cut"),
+                StatementSource.FromAuthor(Statement(
+                    Seq(Instance("Fintype", Points), Instance("Finite", BlocksType), Instance("Nontrivial", Points),
+                        Instance("DecidableEq", Call("Vertex", Incidence, CloneCount))),
+                    Kappa, UniqueJoin, BlocksMeet(), PencilSize,
+                    ForEach(F.Id("b"), BlocksType, AtMost(BlockSize, BlockCard)), PositiveK)),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Assume finite point and block types, at least two points, positive K, k blocks through each point, and at least k points per block. Distinct points have a unique joining block. Distinct blocks meet.")),
+                    Paragraph(Text("The relation I records incidence between points of P and blocks of B. A point's pencil is the subtype of blocks incident to it, and each block is represented by the subtype of points incident to that block.")),
                     Paragraph(Text("Deleting the k flags of one point isolates its clone clique. For two distinct points, pair their pencils by matching their common block to itself. The common block gives the direct two-flag route. Each other pair of blocks gives a route through a clone at their intersection. An internal clone determines the block through its point and the starting point. An internal flag determines the matched pair by its block. Thus fewer than k deletions cannot hit every route.")),
                     Paragraph(Text("Within each block, the options consisting of a flag and a designated clone at its point are pairwise disjoint. Each surviving flag can reach a surviving clone using an intact option."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("frasser-flag-edge-connectivity"), DeclarationHandle.Create(Prefix + "edgeConnectivity_eq"),
-                H("The minimum of two edge cuts"), StatementSource.FromAuthor(Disp(Lambda)),
+                H("The minimum of two edge cuts"),
+                StatementSource.FromAuthor(Statement(
+                    Seq(Instance("Finite", Points), Instance("Finite", BlocksType), Instance("Nontrivial", Points)),
+                    Lambda, UniqueJoin, BlocksMeet(), PencilSize, ExactBlockSize, And(AtMost(D(2), BlockSize), PositiveK))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Use the vertex-connectivity hypotheses with exactly k points per block and k at least two. The theorem states that the displayed value is the greatest natural number n for which deleting fewer than n edges always preserves connectivity.")),
+                    Paragraph(Text("At threshold n, IsEdgeConnected means that deleting fewer than n edges leaves every pair of vertices reachable.")),
                     Paragraph(Text("The cut at one clone has k+K−1 edges. The cut at one point clique together with its flags has one edge for every other point, via the unique joining block. The other points partition into k sets of k−1 according to their joining blocks.")),
                     Paragraph(Text("If a point clique splits into parts of sizes a and K−a, its a(K−a) internal crossings contribute at least K−1. Each of its k flags contributes a further incidence crossing. With point cliques intact, a split block with an opposing flag gives at least k−1 block crossings and all K incidence edges of that flag.")),
                     Paragraph(Text("When every block is whole, a disagreeing incidence contributes K edges. Opposite-side points force distinct disagreements along the matched routes. If all points share a side, any opposite block supplies k disagreements.")),
-                    Paragraph(Text("When split blocks agree with their points, assign min(K,k−1) copies to each cross-side point pair. Its unique block supplies a flag edge if split, or an incidence edge at the opposing flag if whole. Each crossing edge receives at most k−1 copies, since a flagged point in a block has k−1 possible partners. The point sides supply at least v−1 pairs. This gives at least k times min(K,k−1) crossings and suffices for the stated minimum."))),
+                    Paragraph(Text("When split blocks agree with their points, give each cross-side point pair m = min(K,k−1) slots. If the joining block is split, its two flags form a crossing edge that determines the point pair and receives its m ≤ k−1 slots. If the joining block is whole, use the incidence edge from the flag on the opposite side from its point clique to the clone indexed by the slot. The edge determines that opposing flag and the clone slot, leaving at most k−1 choices for the partner point in the block. The point sides supply at least v−1 pairs. This gives at least k times min(K,k−1) crossings and suffices for the stated minimum."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("frasser-symmetric-design-connectivity"), DeclarationHandle.Create(Prefix + "symmetricDesign_connectivity"),
-                H("The three invariants of a symmetric design"), StatementSource.FromAuthor(Disp(And(Kappa, And(Lambda, Girth)))),
+                H("The three invariants of a symmetric design"),
+                StatementSource.FromAuthor(Statement(
+                    Seq(Instance("Fintype", Points), Instance("Finite", BlocksType), Instance("Nonempty", Points),
+                        Instance("DecidableEq", Call("Vertex", Incidence, CloneCount))),
+                    And(Kappa, And(Lambda, Girth)), Equal(Card(Points), Card(BlocksType)), AtMost(D(3), BlockSize),
+                    UniqueJoin, ExactBlockSize, PositiveK)),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Problem 4 in §6.5 asks for vertex connectivity, edge connectivity, girth, and other structural properties. These formulas give the three named invariants for Definition 3.1, with the graph constructed directly from its finite symmetric design. The hypotheses express nonempty points, equally many points and blocks, k points per block, a unique joining block for each distinct pair, k at least three, and K positive.")),
+                    Paragraph(Text("Problem 4 in §6.5 asks for vertex connectivity, edge connectivity, girth, and other structural properties. These formulas give the three named invariants for Definition 3.1, with the graph constructed directly from its finite symmetric design. Here edge connectivity is the greatest natural threshold n for which IsEdgeConnected holds for the graph.")),
                     Paragraph(Text("The blocks through a point partition the other points into sets of size k−1. Hence every pencil has the same size. Counting flags by points and by blocks and using symmetry gives k blocks through each point. For a point outside a block, joining it to the k points of that block gives k distinct blocks through it, exhausting the pencil. Applying this to a point on a second block gives the needed intersection. Three distinct points of any block give the triangle.")),
                     Paragraph(Text("For K equal to one the edge connectivity is k. The two edge-cut sizes first coincide at K equal to (k−1)², and the edge connectivity stays at k(k−1) from that value onward."))),
                 DescribeRole.Theorem))));
@@ -62,6 +89,33 @@ internal sealed class FrasserFlagConnectivityDocument : IScribeDocumentDefinitio
     private static Formula Equal(Formula left, Formula right) =>
         new Formula.Relation(left, FormulaRelationOperator.Equal, right);
 
+    private static Formula AtMost(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
+
     private static Formula And(Formula left, Formula right) =>
         new Formula.Logic(left, FormulaLogicOperator.And, right);
+
+    private static Formula Card(Formula type) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id("Nat")), Dot, Operatorname, Grp(F.Id("card"))), [type]);
+
+    private static Formula Instance(string name, Formula type) =>
+        Seq(OpenBracket, Call(name, type), CloseBracket, Sp);
+
+    private static Formula ForEach(Formula binder, Formula type, Formula body) =>
+        Seq(Forall, Sp, binder, Sp, Colon, Sp, type, Comma, Sp, body);
+
+    private static Formula BlocksMeet()
+    {
+        Formula b = F.Id("b"), c = F.Id("c"), r = F.Id("r");
+        return ForEach(Seq(b, Comma, Sp, c), BlocksType,
+            Seq(b, Sp, Neq, Sp, c, Sp, Rightarrow, Sp, Exists, Sp, r, Sp, Colon, Sp, Points, Comma, Sp,
+                And(Call("I", r, b), Call("I", r, c))));
+    }
+
+    private static Formula Statement(Formula instances, Formula conclusion, params Formula[] premises) =>
+        Disp(new Formula.Aligned([
+            Seq(Amp, instances),
+            .. premises.Select(premise => Seq(Amp, Left, Open, premise, Right, Close, Sp, Rightarrow)),
+            Seq(Amp, conclusion)
+        ]));
 }
