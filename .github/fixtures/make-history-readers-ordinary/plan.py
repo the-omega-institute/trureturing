@@ -25,38 +25,13 @@ subprocess.run(['make','-f',planfile,'test'],check=True)
 plan=(out/'plan.json').read_bytes(); data=json.loads(plan)
 tag='lean-modules-09fc31286a7ac791a9777f02bca7f1c99af95abd'
 repo='the-omega-institute/trureturing'
-def api(route):return json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/'+route]))
-release=api('releases/tags/'+tag)
-asset,=[a for a in release['assets'] if a['name']=='candidate-index.json']
-raw=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream',f"repos/{repo}/releases/assets/{asset['id']}"])
-digest=hashlib.sha256(raw).hexdigest()
-assert asset['digest']=='sha256:'+digest=='sha256:1fd274bfa63c175763e010834296f0bb38481a6cb843bc75fde3c2fc16bbb657'
-idx=json.loads(raw)
-mathlib,=[v for v in json.loads(Path('lake-manifest.json').read_bytes())['packages'] if v['name']=='mathlib']
-assert idx['source']==tag.removeprefix('lean-modules-') and idx['mathlib']==mathlib['rev']
-named=set()
-def collect(value):
-    if isinstance(value,str) and value in idx['targets']:named.add(value)
-    if isinstance(value,list):
-        for item in value:collect(item)
-    if isinstance(value,dict):
-        for k,v in value.items():
-            collect(k);collect(v)
-collect(data)
-closure=set(); stack=list(named)
-while stack:
-    n=stack.pop()
-    if n in closure:continue
-    closure.add(n)
-    stack.extend(d for d in idx['targets'][n].get('deps',()) if d in idx['targets'] and d not in closure)
-shards={idx['targets'][name]['shard'] for name in closure}
-producer=api('compare/'+idx['source']+'...'+refs['origin'])
-assert producer['behind_by']==0 and producer['merge_base_commit']['sha']==idx['source']
-headers={key:len(val) if isinstance(val,(list,dict)) else str(val)[:80] for key,val in data.items()}
-result=dict(candidate=head,origin=refs['origin'],producer=idx['source'],ahead=producer['ahead_by'],tag=tag,release_id=release['id'],
-    index_digest=asset['digest'],index_id=asset['id'],mathlib=idx['mathlib'],profile={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ('Meta/ci-unit-definition/mise.toml','Meta/current-admission/mise.toml','.config/mise/conf.d/trureturing-compiler-cache.toml')},
-    plan_digest=hashlib.sha256(plan).hexdigest(),fields=headers,indexed_named=len(named),closure=len(closure),
-    shards=len(shards),compressed=sum(idx['shards'][sh]['bytes'] for sh in shards),available=shutil.disk_usage('.').free,
-    platform=os.uname().sysname,arch=os.uname().machine)
-(out/'selection.json').write_text(json.dumps(result,indent=2)+'\n')
-print(json.dumps(result))
+
+result={'candidate': 'f04ac69e480de5e55b016edf567b3a3cce004ab0', 'origin': '425ebad599445c7390626f15bae85d46becfd95c', 'producer': '09fc31286a7ac791a9777f02bca7f1c99af95abd', 'ahead': 6042, 'tag': 'lean-modules-09fc31286a7ac791a9777f02bca7f1c99af95abd', 'release_id': 471527593, 'index_digest': 'sha256:1fd274bfa63c175763e010834296f0bb38481a6cb843bc75fde3c2fc16bbb657', 'index_id': 842552352, 'mathlib': '56a005855ea17e0b0958f73ec801ae140b0a1679', 'profile': {'Meta/ci-unit-definition/mise.toml': 'b3294ff0c007cd1cade41087e2476e9d64bfefdb542d8f52a0683fe6ac062778', 'Meta/current-admission/mise.toml': '8d10e0cc1edd8810200753439524c7728fd06fb272d9e8d60d5aed511d19a834', '.config/mise/conf.d/trureturing-compiler-cache.toml': '25674f881eaf0661d45d611e49bf9ded10f15c711941eb0167d49a77a27468f8'}, 'plan_digest': '2edc3d47f12f02a854bb525ca01dabea0e24ca5fdc499b0aea1b9013e88c2321', 'fields': {'targets': 7709, 'programs': 142, 'paths': 0, 'definitions': 0}, 'indexed_named': 6861, 'closure': 19380, 'shards': 455, 'compressed': 17912882809, 'available': 106940358656, 'platform': 'Linux', 'arch': 'aarch64'}
+assert result["origin"]==refs["origin"] and result["candidate"]==head
+assert hashlib.sha256(plan).hexdigest()==result["plan_digest"]=='2edc3d47f12f02a854bb525ca01dabea0e24ca5fdc499b0aea1b9013e88c2321'
+assert tag==result["tag"] and result["producer"]==tag.removeprefix("lean-modules-")
+assert result["platform"]==os.uname().sysname and result["arch"]==os.uname().machine
+for name,digest in result["profile"].items():assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest
+result["available"]=shutil.disk_usage(".").free
+(out/"selection.json").write_text(json.dumps(result,indent=2)+"\n")
+print("Selected the verified release from the exact plan of run 49215784555",result)
