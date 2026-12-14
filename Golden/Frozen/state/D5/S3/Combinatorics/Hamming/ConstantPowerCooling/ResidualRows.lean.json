@@ -1,0 +1,1 @@
+{"statement_id":"sha256:c9c26d7e97e2d7f19e85e3c0650831f31c8582b3804be10eca612229a96cf6a7","declarations":[{"declaration_name_key":"ns(ns(n0,11:CPECCBridge),18:residual_rows_meet)","kind":"theorem","libraries":["Aesop","Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
