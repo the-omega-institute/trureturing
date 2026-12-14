@@ -117,8 +117,8 @@ theorem cover_of_second_period_ge_fifteen {β : Type u} [Fintype β] {a x : ℕ}
 /-- Three successive ceiling folds of a tail period are bounded by one ceiling
 of an affine function. The numerator includes only the first two rounding errors,
 each at most its denominator minus one. -/
-theorem ceilDiv_three_folds_le (n r s t : ℕ) {a c f : ℕ}
-    (ha : 0 < a) (hc : 0 < c) (hf : 0 < f) :
+theorem ceilDiv_three_folds_le (r s t : ℕ) {a c f : ℕ}
+    (ha : 0 < a) (hc : 0 < c) (hf : 0 < f) (n : ℕ) :
     let q₁ := (n * r) ⌈/⌉ a
     let q₂ := (q₁ * s) ⌈/⌉ c
     (q₂ * t) ⌈/⌉ f ≤
