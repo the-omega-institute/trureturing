@@ -147,10 +147,18 @@ private def affineLabeling {p t N : ℕ} [Fact p.Prime] (ht : 0 < t) (e : Fin N 
   EdgeLabeling.mk (fun x y _ => affineColor ht (e x) (e y))
     (fun x y _ => affineColor_comm ht (e y) (e x))
 
+/-- Every center edge avoiding a color has a common neighbor in that color. -/
+def EligibleCommonNeighbors {t N : ℕ} (χ : TopEdgeLabeling (Fin N) (Fin t)) : Prop :=
+  ∀ (c : Fin t) (x y : Fin N), (χ.labelGraph c)ᶜ.Adj x y →
+    ∃ w, (χ.labelGraph c).Adj x w ∧ (χ.labelGraph c).Adj y w
+
+/-- The finite test of the common-neighbor property on the complete host. -/
+def commonNeighborCheck {t N : ℕ} (χ : TopEdgeLabeling (Fin N) (Fin t)) : Bool :=
+  @decide (EligibleCommonNeighbors χ) (by unfold EligibleCommonNeighbors; infer_instance)
+
 private theorem spanning_doubleStar_obstruction {t a b N : ℕ}
     (χ : TopEdgeLabeling (Fin N) (Fin t)) (hN : a + b + 2 = N)
-    (hcommon : ∀ (c : Fin t) (x y : Fin N), (χ.labelGraph c)ᶜ.Adj x y →
-      ∃ w, (χ.labelGraph c).Adj x w ∧ (χ.labelGraph c).Adj y w) :
+    (hcommon : EligibleCommonNeighbors χ) :
     ¬ HasCopy (doubleStar a b) χ := by
   rintro ⟨c, f, hf⟩
   have preserves := map_le_iff_le_comap.mp hf
@@ -171,14 +179,15 @@ private theorem spanning_doubleStar_obstruction {t a b N : ℕ}
   · have hleaf : (doubleStar a b).Adj (.inl true) (.inr (.inr right)) := rfl
     exact ((χ.labelGraph c).compl_adj _ _).mp (preserves hleaf) |>.2 hy
 
-private theorem affine_avoids {p t a b : ℕ} (hp : p.Prime) (ht : 0 < t)
-    (hpt : 2 * t ≤ p) (hN : a + b + 2 = p ^ 2) :
-    ∃ χ : TopEdgeLabeling (Fin (p ^ 2)) (Fin t), ¬ HasCopy (doubleStar a b) χ := by
+/-- Two designated affine slopes in each color give the common-neighbor property. -/
+theorem exists_affine_labeling (p t : ℕ) (hp : p.Prime) (ht : 0 < t) (hpt : 2 * t ≤ p) :
+    ∃ χ : TopEdgeLabeling (Fin (p ^ 2)) (Fin t), commonNeighborCheck χ = true := by
   let : Fact p.Prime := ⟨hp⟩
   let : NeZero p := ⟨hp.ne_zero⟩
   let e : Fin (p ^ 2) ≃ Plane p :=
     (Fintype.equivFinOfCardEq (by simp [Plane, pow_two, ZMod.card])).symm
-  refine ⟨affineLabeling ht e, spanning_doubleStar_obstruction _ hN ?_⟩
+  refine ⟨affineLabeling ht e, ?_⟩
+  simp only [commonNeighborCheck, decide_eq_true_eq]
   intro c x y hxy
   obtain ⟨hne, hc⟩ := ((affineLabeling ht e).labelGraph c).compl_adj x y |>.mp hxy
   have hcolor : affineColor ht (e x) (e y) ≠ c :=
@@ -278,7 +287,10 @@ private theorem counterexample_of_prime {t p : ℕ} (ht : 4 ≤ t)
     omega
   have ha : 1 ≤ a := by dsimp [a]; omega
   have hN : a + b + 2 = p ^ 2 := by dsimp [a, b]; omega
-  obtain ⟨χ, hχ⟩ := affine_avoids hp (by omega : 0 < t) hpt hN
+  obtain ⟨χ, hcheck⟩ := exists_affine_labeling p t hp (by omega) hpt
+  have hcommon : EligibleCommonNeighbors χ := by
+    simpa only [commonNeighborCheck, decide_eq_true_eq] using hcheck
+  have hχ := spanning_doubleStar_obstruction χ hN hcommon
   have hstar : Forces t (star (b + 1)) (p ^ 2) := by
     apply forces_star (d := a) (by omega) (by omega)
     · have hmul : 4 * a ≤ t * a := Nat.mul_le_mul_right a ht
