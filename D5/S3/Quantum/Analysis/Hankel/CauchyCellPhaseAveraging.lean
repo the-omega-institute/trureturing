@@ -291,5 +291,16 @@ theorem phaseAverage_norm_le_profile {b : ℝ} (hb : 0 < b) (μ : Measure ℝ)
         (ae_of_all _ fun θ => norm_integral_le_integral_norm _)
     _ = μ.real univ * profile b := phaseAverage_integral_norm hb μ
 
+/-- Joint continuity of the modulation action on a frequency and a trace-class value. -/
+theorem continuous_modulation_eval :
+    Continuous (fun z : ℝ × TraceClass (Cell 1) => modulation z.1 z.2) :=
+  modulation_continuous
+
+/-- Translation of the phase by the frequency preserves the product measure. -/
+theorem phaseTranslation_measurePreserving (μ : Measure ℝ) [IsFiniteMeasure μ] :
+    MeasurePreserving (fun z : ℝ × PhaseCircle => (z.1, z.2 - (z.1 : PhaseCircle)))
+      (μ.prod ν) (μ.prod ν) := by
+  simpa only [phaseSubtract] using phaseShear_measurePreserving μ
+
 end
 end D5.S3.Quantum.Analysis.Hankel.CauchyCell

@@ -27,16 +27,6 @@ private theorem phaseShift_measurePreserving (t : ℝ) :
 def phaseFieldSample (S : PhaseCircle → S₁) (z : ℝ × PhaseCircle) : S₁ :=
   modulation z.1 (S (z.2 - (z.1 : PhaseCircle)))
 
-private theorem phaseTranslation_measurePreserving (μ : Measure ℝ) [IsFiniteMeasure μ] :
-    MeasurePreserving (fun z : ℝ × PhaseCircle => (z.1, z.2 - (z.1 : PhaseCircle)))
-      (μ.prod ν) (μ.prod ν) := by
-  have hsub : Measurable (uncurry fun (t : ℝ) (θ : PhaseCircle) => θ - (t : PhaseCircle)) := by
-    fun_prop
-  refine (MeasurePreserving.id μ).skew_product hsub (ae_of_all _ fun t => ?_)
-  have ht : MeasurePreserving (fun θ : PhaseCircle => θ - (t : PhaseCircle)) ν ν := by
-    simpa only [sub_eq_add_neg] using measurePreserving_add_right ν (-(t : PhaseCircle))
-  exact ht.map_eq
-
 private theorem phaseFieldSample_integrable {S : PhaseCircle → S₁} (hS : Integrable S ν)
     (μ : Measure ℝ) [IsFiniteMeasure μ] : Integrable (phaseFieldSample S) (μ.prod ν) := by
   let shifted (z : ℝ × PhaseCircle) := S (z.2 - (z.1 : PhaseCircle))
@@ -45,7 +35,7 @@ private theorem phaseFieldSample_integrable {S : PhaseCircle → S₁} (hS : Int
   let sampleInput (z : ℝ × PhaseCircle) : ℝ × S₁ := (z.1, shifted z)
   let applyModulation (z : ℝ × S₁) : S₁ := modulation z.1 z.2
   have hmod : Continuous applyModulation :=
-    (modulation_lipschitz.continuous.comp continuous_fst).clm_apply continuous_snd
+    continuous_modulation_eval
   have ht : AEStronglyMeasurable (Prod.fst : ℝ × PhaseCircle → ℝ) (μ.prod ν) :=
     continuous_fst.aestronglyMeasurable
   have hinput : AEStronglyMeasurable sampleInput (μ.prod ν) :=
