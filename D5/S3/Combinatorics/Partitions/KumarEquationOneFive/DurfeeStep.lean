@@ -14,7 +14,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Partitions.KumarEquationOneFive
 
-open D5.S3.Combinatorics.Partitions.FerrersRowCoordinates (Rows)
+open D5.S3.Combinatorics.Partitions.FerrersRowCoordinates (Rows rowList rowList_sorted)
 open scoped BigOperators
 
 /-! ## Bottom-up Durfee cut -/
@@ -409,17 +409,8 @@ private theorem writeRows_rowLengths (w : List Bool) :
         exact congrArg (List.cons false) ih
     · simpa [rowLengths, writeRows] using congrArg (List.cons true) ih
 
-private def rowsList {a b : ℕ} (R : Rows a b) : List ℕ :=
-  List.ofFn (fun i => (R.val i).val)
-
-private theorem rowsList_sorted {a b : ℕ} (R : Rows a b) :
-    (rowsList R).Pairwise (· ≥ ·) := by
-  rw [rowsList, List.pairwise_ofFn]
-  intro i j hij
-  exact R.property (le_of_lt hij)
-
-private theorem rowsList_bound {a b : ℕ} (R : Rows a b) :
-    ∀ x ∈ rowsList R, x ≤ b := by
+private theorem rowList_bound {a b : ℕ} (R : Rows a b) :
+    ∀ x ∈ rowList R, x ≤ b := by
   intro x hx
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
   exact Nat.le_of_lt_succ (R.val i).isLt
@@ -436,16 +427,16 @@ private def readRows {a b : ℕ} (w : Binary a b) : Rows a b :=
       · exact (List.pairwise_iff_getElem.mp (rowLengths_sorted w.val)) _ _ _ _ h
       · exact le_rfl⟩
 
-private theorem rowsList_readRows {a b : ℕ} (w : Binary a b) :
-    rowsList (readRows w) = rowLengths w.val := by
+private theorem rowList_readRows {a b : ℕ} (w : Binary a b) :
+    rowList (readRows w) = rowLengths w.val := by
   apply List.ext_getElem
-  · simp [rowsList, rowLengths_length, w.property.1]
+  · simp [rowList, rowLengths_length, w.property.1]
   · intro n hn _
-    simp only [rowsList, List.getElem_ofFn]
+    simp only [rowList, List.getElem_ofFn]
     rfl
 
-private theorem rowsList_injective {a b : ℕ} :
-    Function.Injective (rowsList (a := a) (b := b)) := by
+private theorem rowList_injective {a b : ℕ} :
+    Function.Injective (rowList (H := a) (U := b)) := by
   intro R S h
   have he := List.ofFn_inj.mp h
   apply Subtype.ext
@@ -453,21 +444,23 @@ private theorem rowsList_injective {a b : ℕ} :
   exact Fin.ext (congrFun he i)
 
 private def writeBinary {a b : ℕ} (R : Rows a b) : Binary a b :=
-  let h := writeRows_spec (rowsList R) b (rowsList_sorted R) (rowsList_bound R)
-  ⟨writeRows b (rowsList R), ⟨by simpa [rowsList] using h.1, h.2.1⟩⟩
+  let h := writeRows_spec (rowList R) b
+    (List.sortedGE_iff_pairwise.mp (rowList_sorted R)) (rowList_bound R)
+  ⟨writeRows b (rowList R), ⟨by simpa [rowList] using h.1, h.2.1⟩⟩
 
 /-- The row lengths count the zeros after the corresponding ones. -/
 private def rowsBinary (a b : ℕ) : Rows a b ≃ Binary a b where
   toFun := writeBinary
   invFun := readRows
   left_inv R := by
-    apply rowsList_injective
-    exact (rowsList_readRows (writeBinary R)).trans
-      (writeRows_spec (rowsList R) b (rowsList_sorted R) (rowsList_bound R)).2.2
+    apply rowList_injective
+    exact (rowList_readRows (writeBinary R)).trans
+      (writeRows_spec (rowList R) b
+        (List.sortedGE_iff_pairwise.mp (rowList_sorted R)) (rowList_bound R)).2.2
   right_inv w := by
     apply Subtype.ext
-    change writeRows b (rowsList (readRows w)) = w.val
-    rw [rowsList_readRows]
+    change writeRows b (rowList (readRows w)) = w.val
+    rw [rowList_readRows]
     exact (congrArg (fun n => writeRows n (rowLengths w.val)) w.property.2.symm).trans
       (writeRows_rowLengths w.val)
 
@@ -486,9 +479,10 @@ private theorem rowLengths_sum (w : List Bool) : (rowLengths w).sum = binaryInv 
 private theorem inv_rowsBinary {a b : ℕ} (R : Rows a b) :
     binaryInv (rowsBinary a b R).val = area R := by
   rw [← rowLengths_sum]
-  change (rowLengths (writeRows b (rowsList R))).sum = area R
-  rw [(writeRows_spec (rowsList R) b (rowsList_sorted R) (rowsList_bound R)).2.2]
-  simp [rowsList, area, List.sum_ofFn]
+  change (rowLengths (writeRows b (rowList R))).sum = area R
+  rw [(writeRows_spec (rowList R) b
+    (List.sortedGE_iff_pairwise.mp (rowList_sorted R)) (rowList_bound R)).2.2]
+  simp [rowList, area, List.sum_ofFn]
 
 /-- The letters in a three-letter word, ordered zero, one, two. -/
 private inductive Letter
@@ -760,17 +754,21 @@ private theorem area_threeLetter {s c d : ℕ} (hd : d ≤ c) (hc : c ≤ s)
 
 /-! ## Local weighted step -/
 
+namespace DurfeeStep
+
 /-- The current state consists of its upper rectangle and the diagram yet to cut. -/
-private abbrev State (s c r : ℕ) := Rows c (s - c) × Rows r (c - 1)
+abbrev State (s c r : ℕ) := Rows c (s - c) × Rows r (c - 1)
 
 /-- A chosen cut, the child state, and the decoration for the transition. -/
-private abbrev Step (s c r : ℕ) :=
+abbrev Step (s c r : ℕ) :=
   Σ d : CutIndex c r, State s d.val (r - d.val) × Rows (c - d.val) (s - c)
 
-private def weight {s c r : ℕ} (X : State s c r) : ℕ :=
+/-- State area with the offset for the remaining sum. -/
+def weight {s c r : ℕ} (X : State s c r) : ℕ :=
   area X.1 + area X.2 + (s - c) * r
 
-private def stepWeight {s c r : ℕ} (Y : Step s c r) : ℕ :=
+/-- Child weight plus the area and offset of this transition. -/
+def stepWeight {s c r : ℕ} (Y : Step s c r) : ℕ :=
   weight Y.2.1 + (s - c) * Y.1.val + area Y.2.2
 
 private def stepFiber {s c r : ℕ} (hc : c ≤ s) (d : CutIndex c r) :
@@ -793,16 +791,16 @@ private def stepFiber {s c r : ℕ} (hc : c ≤ s) (d : CutIndex c r) :
 
 /-- One positive step of the recursion. Its inverse first undoes the three-letter
 reading and then glues the two Durfee pieces. -/
-private noncomputable def localStep {s c r : ℕ} (hc : c ≤ s) (hc0 : 0 < c) (hr : 0 < r) :
+private noncomputable def localStepEquiv {s c r : ℕ} (hc : c ≤ s) (hc0 : 0 < c) (hr : 0 < r) :
     State s c r ≃ Step s c r :=
   ((Equiv.prodComm _ _).trans ((durfeeCut hc0 hr).prodCongr (Equiv.refl _))).trans
     ((Equiv.sigmaProdDistrib Pieces _).trans (Equiv.sigmaCongrRight (stepFiber hc)))
 
-private theorem localStep_apply {s c r : ℕ} (hc : c ≤ s) (hc0 : 0 < c) (hr : 0 < r)
+private theorem localStepEquiv_apply {s c r : ℕ} (hc : c ≤ s) (hc0 : 0 < c) (hr : 0 < r)
     (X : State s c r) :
     let cut := durfeeCut hc0 hr X.2
     let regroup := threeLetter (le_min_iff.mp cut.1.property.2).1 hc (X.1, cut.2.2)
-    localStep hc hc0 hr X = ⟨cut.1, ((regroup.1, cut.2.1), regroup.2)⟩ :=
+    localStepEquiv hc hc0 hr X = ⟨cut.1, ((regroup.1, cut.2.1), regroup.2)⟩ :=
   rfl
 
 private theorem shift_eq {s c r d : ℕ} (hdc : d ≤ c) (hdr : d ≤ r) (hcs : c ≤ s) :
@@ -817,7 +815,7 @@ private theorem shift_eq {s c r d : ℕ} (hdc : d ≤ c) (hdr : d ≤ r) (hcs : 
 /-- The child weight plus the shifted decoration area equals the original weight. -/
 private theorem weight_localStep {s c r : ℕ} (hc : c ≤ s) (hc0 : 0 < c) (hr : 0 < r)
     (X : State s c r) :
-    weight X = stepWeight (localStep hc hc0 hr X) := by
+    weight X = stepWeight (localStepEquiv hc hc0 hr X) := by
   let cut := durfeeCut hc0 hr X.2
   let d := cut.1
   have hdc : d.val ≤ c := (le_min_iff.mp d.property.2).1
@@ -827,7 +825,7 @@ private theorem weight_localStep {s c r : ℕ} (hc : c ≤ s) (hc0 : 0 < c) (hr 
       (r - d.val) * (c - d.val) := area_durfeeCut hc0 hr X.2
   have hread : area X.1 + area cut.2.2 = area z.1 + area z.2 :=
     area_threeLetter hdc hc (X.1, cut.2.2)
-  rw [localStep_apply]
+  rw [localStepEquiv_apply]
   change area X.1 + area X.2 + (s - c) * r =
     area z.1 + area cut.2.1 + (s - d.val) * (r - d.val) + (s - c) * d.val + area z.2
   rw [hcut]
@@ -838,7 +836,7 @@ private theorem area_zero_height {w : ℕ} (R : Rows 0 w) : area R = 0 := by
   simp [area]
 
 /-- At zero remaining size, keep the entire upper rectangle as the last decoration. -/
-private def terminal (s c : ℕ) : State s c 0 ≃ Rows c (s - c) where
+private def terminalEquiv (s c : ℕ) : State s c 0 ≃ Rows c (s - c) where
   toFun := Prod.fst
   invFun A := (A, ⟨fun i => i.elim0, fun i _ _ => i.elim0⟩)
   left_inv X := by
@@ -848,13 +846,19 @@ private def terminal (s c : ℕ) : State s c 0 ≃ Rows c (s - c) where
   right_inv _ := rfl
 
 private theorem weight_terminal {s c : ℕ} (X : State s c 0) :
-    weight X = area (terminal s c X) := by
-  simp [weight, terminal, area_zero_height]
+    weight X = area (terminalEquiv s c X) := by
+  simp [weight, terminalEquiv, area_zero_height]
 
-/-- Each positive step strictly decreases the remaining size. -/
-private theorem childSize_lt {c r : ℕ} (d : CutIndex c r) : r - d.val < r := by
-  have hpos := d.property.1
-  have hle := (le_min_iff.mp d.property.2).2
-  omega
+/-- One Durfee transition with its pointwise weight law. -/
+noncomputable def localStep {s c r : ℕ} (hc : c ≤ s) (hc0 : 0 < c) (hr : 0 < r) :
+    {e : State s c r ≃ Step s c r // ∀ X, weight X = stepWeight (e X)} :=
+  ⟨localStepEquiv hc hc0 hr, weight_localStep hc hc0 hr⟩
+
+/-- The final decoration with its pointwise weight law. -/
+def terminal (s c : ℕ) :
+    {e : State s c 0 ≃ Rows c (s - c) // ∀ X, weight X = area (e X)} :=
+  ⟨terminalEquiv s c, weight_terminal⟩
+
+end DurfeeStep
 
 end D5.S3.Combinatorics.Partitions.KumarEquationOneFive

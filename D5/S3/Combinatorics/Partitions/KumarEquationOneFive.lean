@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Partitions.KumarEquationOneFive.DurfeeStep
 import D5.S3.Combinatorics.CylindricPartition.LiUncuRectangle
-import Batteries.Tactic.OpenPrivate
 
 /-! The combinatorial proof-method question after Kumar's Theorem 1.10,
 arXiv:1912.10725v2, pp. 5–6. -/
@@ -25,10 +24,15 @@ open D5.S3.Combinatorics.CylindricPartition.LiUncu
   (gauss_rectangle gauss_symmetry gauss_hook gauss_zero_of_lt)
 open scoped BigOperators
 
-open private State weight stepWeight localStep weight_localStep terminal weight_terminal childSize_lt from
-  D5.S3.Combinatorics.Partitions.KumarEquationOneFive.DurfeeStep
+open DurfeeStep (State weight stepWeight localStep terminal)
 
 /-! ## Composition on the remaining sum -/
+
+/-- Each positive step strictly decreases the remaining size. -/
+private theorem childSize_lt {c r : ℕ} (d : CutIndex c r) : r - d.val < r := by
+  have hpos := d.property.1
+  have hle := (le_min_iff.mp d.property.2).2
+  omega
 
 /-- A positive weakly decreasing chain with current part `c` and tail sum `r`.
 The public equivalences require the first part to be positive. -/
@@ -91,9 +95,11 @@ private noncomputable def stateChain (s c r : ℕ) (hcs : c ≤ s) (hc : 0 < c) 
       ∀ X, weight X = decoratedWeight (e X)} := by
   by_cases hz : r = 0
   · subst r
-    exact ⟨(terminal s c).trans (lastLayer s c), weight_terminal⟩
+    let finish := terminal s c
+    exact ⟨finish.val.trans (lastLayer s c), finish.property⟩
   · have hr : 0 < r := Nat.pos_of_ne_zero hz
-    let localEquiv := localStep hcs hc hr
+    let step := localStep hcs hc hr
+    let localEquiv := step.val
     let child (d : CutIndex c r) :=
       stateChain s d.val (r - d.val) (le_trans (le_min_iff.mp d.property.2).1 hcs)
         d.property.1
@@ -101,7 +107,7 @@ private noncomputable def stateChain (s c r : ℕ) (hcs : c ≤ s) (hc : 0 < c) 
       (child d).val.prodCongr (Equiv.refl (Rows (c - d.val) (s - c)))
     refine ⟨localEquiv.trans (children.trans (nextLayer hr)), ?_⟩
     intro X
-    have hstep := weight_localStep hcs hc hr X
+    have hstep := step.property X
     cases he : localEquiv X with
     | mk d pieces =>
       rcases pieces with ⟨childState, T⟩
