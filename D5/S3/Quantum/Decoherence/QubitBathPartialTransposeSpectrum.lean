@@ -288,9 +288,12 @@ private lemma trace_conjugate_pow {U A : TwoQubits} (hU : U * U = 1) (n : ℕ) :
   rw [hp, trace_mul_comm, ← mul_assoc, hU, one_mul]
 
 private lemma pauliZ_mul_self : pauliZ * pauliZ = 1 := by
-  rw [pauliZ, diagonal_mul_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num
+  have hz : pauliZ = D5.S3.Quantum.FiniteDimensional.qubitZ := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [pauliZ, D5.S3.Quantum.FiniteDimensional.qubitZ]
+  simpa only [hz, pow_two] using
+    D5.S3.Quantum.FiniteDimensional.qubit_weyl_star.2.2.2.2
 
 private lemma trace_reduction_mul_tensor {X : TwoQubits} {s : ℂ} {Y : M₂}
     (hs : partialTraceRight X = (2 * s) • pauliZ)
