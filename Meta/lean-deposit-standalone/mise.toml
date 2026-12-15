@@ -1,20 +1,20 @@
-# Lean deposit source 3b4754c10373f6841c584ea2ad251dc4d7c3b097
+# Lean deposit source d22a9abf05d3d0339f0fba4636bb3bdd33124012
 [tools."http:trureturing-lean-deposit"]
-version = "0.1.0-alpha.31.pr.494"
+version = "0.1.0-alpha.32.pr.495"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-lean-deposit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.31.pr.494/trureturing-lean-deposit-linux-aarch64.tar.gz"
-checksum = "sha256:7b6d405ea6dc5b362db449d43a050e6abff5b4d4156fde05280e18a251d79c2f"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.32.pr.495/trureturing-lean-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:b58318c756e1f292e0c8328e82aacf214277bef48200315d1efac973128e1ed5"
 
 [tools."http:trureturing-lean-deposit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.31.pr.494/trureturing-lean-deposit-linux-x86_64.tar.gz"
-checksum = "sha256:f80125828f30e4ded9241725e0c7b2b8849ec54ed93ca21fa3332724fb927ada"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.32.pr.495/trureturing-lean-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:39af12ebfeab5079f74a582008db4a6d9f0b8e38ea485961cee02b23b10fe237"
 
 [tools."http:trureturing-lean-deposit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.31.pr.494/trureturing-lean-deposit-macos-aarch64.tar.gz"
-checksum = "sha256:87c1243ef0997a694b169f911a8d8b33303006231fc67cf4014fc5d0e008ac1a"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.32.pr.495/trureturing-lean-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:1d8c764dfcf204dd84978bdb8c9f31f011b2f7cd86e80c0eea93ea4499c37d25"
 
 [vars]
 filemap_dag_ledger_align_writer_sha256 = "22123aa0d092b8717172d033e68a8b2ad0a109bf48f6ee814d81dc4fe98440eb"
