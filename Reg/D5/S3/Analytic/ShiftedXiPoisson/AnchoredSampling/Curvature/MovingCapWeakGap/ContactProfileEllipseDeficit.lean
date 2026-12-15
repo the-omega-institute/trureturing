@@ -1,5 +1,5 @@
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfileEllipseDeficit
-import Reg.Support.SingleDependentReadout
+import Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchRelativeProfile
 import LeanInformationAuditInterface.Contract.Registration
 
 /-! Registration of the weighted contact profile as a real-valued readout. -/
@@ -16,16 +16,7 @@ open ContactBranchUniformProfile ContactProfileEllipseDeficit
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 namespace ContactProfileEllipseDeficit
 
-private abbrev Input := ℝ × ℝ × ℝ × ℝ × ℝ
-
-private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Input) (fun _ => ℝ)
-
-private noncomputable def actual : Realization signature :=
-  realize signature (fun _ _ (H,D,k,G,L) => contactProfileMass H D k G L) (fun e => nomatch e)
-
-private noncomputable def zeroReadout : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+open ContactBranchRelativeProfile.SaturationReadout (signature actual zeroReadout saturationFamily)
 
 private noncomputable def capArena : Arena where
   signature := signature
@@ -72,11 +63,6 @@ private theorem limit_zero_rejected : ¬ limitArena.Law zeroReadout := by
     simpa only [sub_self,zero_div] using h
   exact hc.ne' (tendsto_nhds_unique hz tendsto_const_nhds)
 
-private theorem dependent : ObservationalDependence signature actual := by
-  intro i
-  cases i
-  exact ⟨(),(1,1,1,1,√(1/1+1/1)),(1,1,1,1,1),unit_cap_readout_ne (@contact_profile_ellipse_deficit)⟩
-
 noncomputable def capFamily : Registration capArena
     (type_of% @contact_profile_ellipse_deficit) where
   actual := actual
@@ -84,7 +70,7 @@ noncomputable def capFamily : Registration capArena
   variation := ⟨@contact_profile_ellipse_deficit,zeroReadout,cap_zero_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity capArena.Law
     actual zeroReadout cap_zero_rejected
-  dependence := dependent
+  dependence := saturationFamily.dependence
 
 noncomputable def limitFamily : Registration limitArena
     (type_of% @contact_profile_ellipse_deficit_limit) where
@@ -93,7 +79,7 @@ noncomputable def limitFamily : Registration limitArena
   variation := ⟨@contact_profile_ellipse_deficit_limit,zeroReadout,limit_zero_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity limitArena.Law
     actual zeroReadout limit_zero_rejected
-  dependence := dependent
+  dependence := saturationFamily.dependence
 
 set_option linter.style.longLine false in
 noncomputable def capAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}

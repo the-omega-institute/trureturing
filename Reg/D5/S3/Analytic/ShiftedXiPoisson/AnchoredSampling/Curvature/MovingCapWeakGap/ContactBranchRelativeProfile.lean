@@ -162,13 +162,13 @@ namespace SaturationReadout
 
 private abbrev Input := ℝ × ℝ × ℝ × ℝ × ℝ
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Input) (fun _ => ℝ)
 
-private noncomputable def actual : Realization signature :=
+noncomputable def actual : Realization signature :=
   realize signature (fun _ _ (H,D,k,G,L) => contactProfileMass H D k G L) (fun e => nomatch e)
 
-private noncomputable def zeroReadout : Realization signature :=
+noncomputable def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private noncomputable def arena : Arena where
