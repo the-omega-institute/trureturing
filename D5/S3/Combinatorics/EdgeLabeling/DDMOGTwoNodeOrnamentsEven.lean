@@ -519,7 +519,6 @@ open Interleave DoubleRows
 private theorem twoNodeLengths_double {m : ℕ} (hm : 3 ≤ m) :
     2 * m ∈ twoNodeLengths 2 := by
   have hL : 3 ≤ 2 * m := by omega
-  have : NeZero (2 * m) := ⟨by omega⟩
   have hmag := magnitudes_doubleOffset hm
   have hfit (v : WeightedSum.Positions 2 (2 * m)) :
       0 < (rowWeight (doubleOffset m) v).natAbs ∧
@@ -533,16 +532,8 @@ private theorem twoNodeLengths_double {m : ℕ} (hm : 3 ≤ m) :
   have hcard : (magnitudes (rowWeight (doubleOffset m))).card = 2 := by
     rw [hmag]
     decide
-  let G : Digraph (Fin 2) := ⊥
-  let g (i : Fin 2) : ℤ := i.val + 1
-  have hG : Std.Asymm G.Adj := asymm_def.mpr (by simp [G])
-  have hg : IsDDMLabeling G g := edgeless_ddm 2
-  have hl : WeightedSum.CycleLabelAt 2 (Fintype.card (Fin 2)) (oneBased (doubleOffset m)) := by
-    rw [Fintype.card_fin]
-    exact (cycleLabelAt_iff hL 2 (doubleOffset m)).mpr
-      ⟨hfit, balanced_doubleOffset 2 m, hcard⟩
-  obtain ⟨h, hh⟩ := (WeightedSum.exists_cycleLabelAt_iff_attachment hL hG hg).mp ⟨_, hl⟩
-  exact ⟨hL, Fin 2, inferInstance, G, g, h, hG, hg, hh⟩
+  exact mem_twoNodeLengths_iff.mpr
+    ⟨hL, 2, doubleOffset m, hfit, balanced_doubleOffset 2 m, hcard⟩
 
 /-- The minimum cycle count is two when the half-length is odd and at least three. -/
 theorem twoNode_even_minimum_count {m : ℕ} (hm : 3 ≤ m) (hodd : Odd m) :
@@ -551,11 +542,7 @@ theorem twoNode_even_minimum_count {m : ℕ} (hm : 3 ≤ m) (hodd : Odd m) :
   intro p hp
   by_contra! hsmall
   change 2 * m ∈ twoNodeLengths p at hp
-  obtain ⟨hL, V, _, G, g, h, hG, hg, ha⟩ := hp
-  have : NeZero (2 * m) := ⟨by omega⟩
-  obtain ⟨o, ho⟩ := (WeightedSum.exists_cycleLabelAt_iff_attachment hL hG hg).mpr ⟨h, ha⟩
-  obtain ⟨e, rfl⟩ := exists_oneBased ho.1
-  obtain ⟨hfit, hbal, hcard⟩ := (cycleLabelAt_iff hL _ e).mp ho
+  obtain ⟨_, n, e, hfit⟩ := mem_twoNodeLengths_iff.mp hp
   have hp01 : p = 0 ∨ p = 1 := by omega
   rcases hp01 with rfl | rfl
   · have hempty : magnitudes (rowWeight e) = ∅ := by
@@ -563,17 +550,18 @@ theorem twoNode_even_minimum_count {m : ℕ} (hm : 3 ≤ m) (hodd : Odd m) :
       intro k hk
       obtain ⟨v, _, _⟩ := Finset.mem_image.mp hk
       exact v.1.elim0
+    have hcard := hfit.2.2
     simp [hempty] at hcard
-  · have hEven := even_label_sum_of_balanced e (rowWeight e) (fun v => (hfit v).1) hbal
+  · have hEven := even_label_sum_of_balanced e (rowWeight e) (fun v => (hfit.1 v).1) hfit.2.1
     have htri : (2 * m) * (2 * m + 1) / 2 = m * (2 * m + 1) := by
       rw [Nat.mul_assoc, Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
     simp only [one_mul, htri] at hEven
     obtain ⟨t, ht⟩ := hEven
     obtain ⟨k, hk⟩ := hodd
-    have hsum : (2 * m) * Fintype.card V + m * (2 * m + 1) =
-        2 * (m * Fintype.card V + m * m + k) + 1 := by
+    have hsum : (2 * m) * n + m * (2 * m + 1) =
+        2 * (m * n + m * m + k) + 1 := by
       calc
-        _ = 2 * (m * Fintype.card V + m * m) + m := by ring
+        _ = 2 * (m * n + m * m) + m := by ring
         _ = _ := by omega
     rw [hsum] at ht
     omega
