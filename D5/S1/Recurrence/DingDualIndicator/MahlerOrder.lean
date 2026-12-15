@@ -869,30 +869,20 @@ private def elimination : Matrix (Fin 20) (Fin 20) ℤ :=
 private def triangularTest : Matrix (Fin 20) (Fin 20) ℤ :=
   elimination * coefficientTest.submatrix pivotOrder id
 
-private def checkTriangle (A : Matrix (Fin 20) (Fin 20) ℤ) (upper : Bool) : Bool :=
-  (List.finRange 20).all fun i => (List.finRange 20).all fun j =>
-    if (if upper then j < i else i < j) then A i j == 0 else true
-
-private theorem checkTriangle_spec (A : Matrix (Fin 20) (Fin 20) ℤ) (upper : Bool)
-    (h : checkTriangle A upper = true) (i j : Fin 20)
-    (hij : if upper then j < i else i < j) : A i j = 0 := by
-  have hi := List.all_eq_true.mp h i (by simp)
-  have hj := List.all_eq_true.mp hi j (by simp)
-  simpa [hij] using hj
-
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
 private theorem lower_elimination : elimination.IsLowerTriangular := by
-  have h : checkTriangle elimination false = true := by decide +kernel
-  intro i j hij
-  exact checkTriangle_spec _ false h i j hij
+  decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
 private theorem upper_test : triangularTest.IsUpperTriangular := by
-  have h : checkTriangle triangularTest true = true := by decide +kernel
+  have h : ((List.finRange 20).all fun i => (List.finRange 20).all fun j =>
+      decide (j < i → triangularTest i j = 0)) = true := by
+    decide +kernel
   intro i j hij
-  exact checkTriangle_spec _ true h i j hij
+  have hrow := List.all_eq_true.mp h i (by simp)
+  exact (of_decide_eq_true (List.all_eq_true.mp hrow j (by simp))) hij
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
