@@ -291,7 +291,7 @@ private theorem twins_symm {G : SimpleGraph V} {x y : V} (h : Twins G x y) :
     Twins G y x := fun v hvy hvx => (h v hvx hvy).symm
 
 omit [Fintype V] [DecidableEq V] in
-private theorem twins_trans {G : SimpleGraph V} {x y z : V}
+theorem twins_trans {G : SimpleGraph V} {x y z : V}
     (hxy : Twins G x y) (hyz : Twins G y z) : Twins G x z := by
   intro v hvx hvz
   by_cases hvy : v = y

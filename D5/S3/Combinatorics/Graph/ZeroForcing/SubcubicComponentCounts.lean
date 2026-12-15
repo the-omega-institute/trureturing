@@ -25,7 +25,7 @@ noncomputable def vertices (H : SimpleGraph V) (C : H.ConnectedComponent) : Fins
   inComponent H C univ
 
 omit [DecidableEq V] in
-private theorem mem_vertices (H : SimpleGraph V) (C : H.ConnectedComponent) (v : V) :
+theorem mem_vertices (H : SimpleGraph V) (C : H.ConnectedComponent) (v : V) :
     v ∈ vertices H C ↔ H.connectedComponentMk v = C := by
   classical
   simp [vertices, inComponent]
@@ -364,7 +364,7 @@ noncomputable def productivePairs (H : SimpleGraph V) [DecidableRel H.Adj]
   classical
   exact (extendible H C 3).biUnion (·.powersetCard 2)
 
-private theorem productive_pair_viable {H : SimpleGraph V} [DecidableRel H.Adj]
+theorem productive_pair_viable {H : SimpleGraph V} [DecidableRel H.Adj]
     {C : H.ConnectedComponent} {P : Finset V} (hP : P ∈ productivePairs H C) :
     P ∈ extendible H C 2 := by
   classical
@@ -394,7 +394,7 @@ theorem productive_le_order (H : SimpleGraph V) [DecidableRel H.Adj]
 
 #print axioms productive_le_order
 
-private theorem card_productive_supersets_le_two {H : SimpleGraph V} [DecidableRel H.Adj]
+theorem card_productive_supersets_le_two {H : SimpleGraph V} [DecidableRel H.Adj]
     (hH : ∀ u, (H.neighborFinset u).card ≤ 3)
     {C : H.ConnectedComponent} {P : Finset V} (hP : P ∈ whiteSets Hᶜ 2) :
     ((extendible H C 3).filter (P ⊆ ·)).card ≤ 2 := by
@@ -445,7 +445,7 @@ theorem productive_pair_bounds (H : SimpleGraph V) [DecidableRel H.Adj]
     _ = 2 * P.card := by simp [Nat.mul_comm]
 
 #print axioms productive_pair_bounds
-private theorem contributes_of_residue {H : SimpleGraph V} [DecidableRel H.Adj]
+theorem contributes_of_residue {H : SimpleGraph V} [DecidableRel H.Adj]
     {C : H.ConnectedComponent} {P : Finset V} {u w : V}
     (hP : P ∈ internal H C 2) (hu : P ⊆ H.neighborFinset u) (hw : Hᶜ.Adj u w) :
     insert w P ∈ componentFamily H 3 C := by
@@ -475,7 +475,7 @@ private theorem productive_extension {H : SimpleGraph V} [DecidableRel H.Adj]
   · refine contributes_of_residue hP (hu ▸ hPS) ((SimpleGraph.compl_adj H u w).mpr
       ⟨hwu.symm, fun ha => hwS (hu ▸ (SimpleGraph.mem_neighborFinset _ _ _).mpr ha)⟩)
 
-private theorem count_productive_extensions (H : SimpleGraph V) [DecidableRel H.Adj]
+theorem count_productive_extensions (H : SimpleGraph V) [DecidableRel H.Adj]
     (hH : ∀ u, (H.neighborFinset u).card ≤ 3) (hn : 5 ≤ Fintype.card V)
     (C : H.ConnectedComponent) (P : Finset V) (hp : P ∈ productivePairs H C) :
     Fintype.card V - 4 + ((extendible H C 3).filter (P ⊆ ·)).card ≤

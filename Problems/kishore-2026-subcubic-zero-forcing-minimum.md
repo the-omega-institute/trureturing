@@ -40,42 +40,30 @@ residues with a common complement neighbor. The residue is an eligible
 pair for a triple and a productive triple for a quadruple.
 [Rank and component reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.lean) · [Component formulas](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.lean)
 
-A certificate for connected catalog coverage can be checked by deleting
-a vertex while preserving connectivity, restoring every allowable
-neighborhood and validating the relabelings.
+Let $m$ be the component order and $n$ the ambient order. Let $q$
+count eligible pairs, $s$ count pairs in productive triples, $t$ count
+productive triples, and $x,y$ be the rank-three and rank-four component
+contributions. The incidence bounds give
+$(n-12)s+13t\le x+(12-n)s$ and $(n-9)q+4t\le x$, using natural
+subtraction, for $n\ge 5$ and $n\ge 9$ respectively.
+[Incidence bounds](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicIncidenceBounds.lean)
+
+The eligible graph on a complement component has at most two connected
+components when it has an edge. In the presence of a productive triple,
+connectivity-preserving triangle deletions give
+$m+t\le q+2+\lfloor t/4floor$. Together these bounds imply that any
+component with $x^2<\binom n2 y$ has at most nine vertices at ambient
+order 11 and at most eight at ambient orders 12 through 34. At ambient
+orders five through ten the ambient order itself bounds the component.
+[Eligible graph](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicEligibleGraph.lean) ·
+[Size reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicSizeReduction.lean)
+
+The exact standalone computation gives 35 as the minimum. The Lean
+minimum is conditional on the component score inequality for components
+of order at most ten at ambient orders five through 34. To discharge
+that premise, extend augmentation coverage from connected order six
+through order ten, transport the internal recursion and outside
+extensions to the representatives, and check
+$\binom n2 y\le x^2$ for each representative of order $m$ and each
+$\max(5,m)\le n<35$.
 [Augmentation proof](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.lean)
-
-The finite arithmetic bounds a violating core by nine vertices for
-ambient order 11 and by eight for ambient orders 12 through 34,
-provided the stated incidence and edge-deletion inequalities hold.
-[Arithmetic reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCoreBound.lean)
-
-For ambient order at least five, the internal counts start from every
-component singleton and use sources in the component at each further
-step. A productive triple has a unique center. Lean checks the
-quadruple upper bound and the multiplicity and incidence bounds for
-productive pairs. [Internal recursion and incidence bounds](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.lean)
-
-The exact standalone computation gives 35 as the minimum. In Lean, the
-minimum follows conditionally from the component score inequality for
-every subcubic complement at each ambient order from five through 34.
-
-For a component of order $m$ at ambient order $n$, let $q$ count eligible
-pairs, $s$ count pairs in productive triples, $t$ count productive
-triples, and $x,y$ be the component contributions at ranks three and
-four. The remaining hypotheses of the arithmetic reduction are
-
-- $(n-12)s+13t\le x+(12-n)s$ and $(n-9)q+4t\le x$, with subtraction
-  in the natural numbers.
-- $m+t\le q+2+\lfloor t/4\rfloor$ when the component has a strict
-  score violation. The proof uses the bound of two connected components
-  for the eligible-pair graph, followed by deletions preserving that
-  connectivity.
-
-For every connected subcubic core of order at most ten and each ambient
-order $\max(5,m)\le n<35$, the catalog route must prove
-$\binom n2 y\le x^2$ for its ambient component counts. This requires
-transporting the internal recursion and outside-extension formulas to
-the catalog representatives and checking the scores in Lean. The
-augmentation certificates currently cover connected orders one through
-six.
