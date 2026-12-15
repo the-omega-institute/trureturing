@@ -15,7 +15,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/daillylehtila2025subgraphcompositions -->
+<!-- GID: D5/L/EdgeLabeling/daillylehtila2025subgraphcompositions -->
 
 # Reconstructing graphs with subgraph compositions
 

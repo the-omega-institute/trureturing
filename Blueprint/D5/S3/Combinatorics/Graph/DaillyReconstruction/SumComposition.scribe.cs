@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.DaillyReconstruc
 internal sealed class SumCompositionDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/DaillyReconstruction/SumComposition.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/daillylehtila2025subgraphcompositions");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/daillylehtila2025subgraphcompositions");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The vertex labels of the spider with arm lengths 1, 4, and 20m+7 are uniquely determined by "

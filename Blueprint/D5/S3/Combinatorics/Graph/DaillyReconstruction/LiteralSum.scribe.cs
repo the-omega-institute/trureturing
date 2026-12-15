@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.DaillyReconstruc
 internal sealed class LiteralSumDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/DaillyReconstruction/LiteralSum.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/daillylehtila2025subgraphcompositions");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/daillylehtila2025subgraphcompositions");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "On the Dailly family the full multiset determines all labels, while the printed single "

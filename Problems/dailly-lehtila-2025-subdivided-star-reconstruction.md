@@ -12,7 +12,7 @@ url: https://arxiv.org/pdf/2504.00169v1
 
 ## Problem
 
-Antoine Dailly and Tuomo Lehtilä ask in §6, p. 28, “is any other subdivided star $S_{1,k,\ell}$ with $k>1$ (sum)-reconstructable when $\ell$ can be large?” The resolution recorded here concerns ordinary reconstruction. Fix $k=4$. For every natural $m$ and every finite alphabet, the full composition multiset determines each label on the fixed spider with $\ell=20m+7$. These lengths are unbounded. Pointwise equality gives the label-preserving identity isomorphism in Definition 2. [Preregistration #44587](https://github.com/the-omega-institute/trureturing/issues/44587) · [Literature note](../Library/Combinatorics/daillylehtila2025subgraphcompositions.md)
+Antoine Dailly and Tuomo Lehtilä ask in §6, p. 28, “is any other subdivided star $S_{1,k,\ell}$ with $k>1$ (sum)-reconstructable when $\ell$ can be large?” The resolution recorded here concerns ordinary reconstruction. Fix $k=4$. For every natural $m$ and every finite alphabet, the full composition multiset determines each label on the fixed spider with $\ell=20m+7$. These lengths are unbounded. Pointwise equality gives the label-preserving identity isomorphism in Definition 2. [Preregistration #44587](https://github.com/the-omega-institute/trureturing/issues/44587) · [Literature note](../Library/EdgeLabeling/daillylehtila2025subgraphcompositions.md)
 
 ## Motivation
 
