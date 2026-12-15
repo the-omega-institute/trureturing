@@ -44,7 +44,7 @@ $$\forall V \in Type,\; (\operatorname{Fintype}\left(V\right) \land \operatornam
 
 *Commentary.*
 
-The separator convention allows at most one surviving vertex. A deletion of that kind uses at least the common degree in vertices. Below the degree, take the component of one of two surviving unreachable vertices and minimize the size of a fragment.
+The separator convention allows at most one surviving vertex. A deletion of that kind uses at least the common degree in vertices. Below the degree, use minimum cut attainment and take the component of one of two surviving unreachable vertices using CutReach. The component gives a fragment, and minimizing fragment size gives an atom.
 
 **Lemma 1.4 (The opposite side has the same boundary).**
 
@@ -117,4 +117,4 @@ A graph automorphism carries external boundaries and opposite sides to their ima
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/Fragments.subset_boundary_of_mem`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/Fragments.subset_of_inter_nonempty`
 - Dependency: [D5/S3/Combinatorics/Graph/Brooks/Cuts](../Brooks/Cuts.md)
-- Dependency: [D5/S3/Combinatorics/Graph/MutualVisibility/Model](../MutualVisibility/Model.md)
+- Dependency: [D5/S3/Combinatorics/Graph/MutualVisibility/Connectivity](../MutualVisibility/Connectivity.md)
