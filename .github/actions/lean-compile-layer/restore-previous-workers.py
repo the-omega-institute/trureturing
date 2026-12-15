@@ -63,3 +63,36 @@ with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as session:
                                                env=os.environ | seeds | source_identity, text=True)
             assert re.search(r"LEAN_REPORT_PROGRESS restored=" + str(manifest["files"]) + r" bytes=[1-9][0-9]*", restored), restored
             print("LEAN_EXCLUSIVE_RECOVERY", json.dumps({"stage":stage,"id":item["id"],"files":manifest["files"],"digest":item["digest"]}), flush=True)
+
+assert stage=='0'
+supplement=catalog['supplement']
+source_identity.update(GITHUB_REF='refs/heads/'+supplement['issuer'],GITHUB_RUN_ID=str(supplement['run']),GITHUB_SHA=supplement['head'])
+with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as session:
+    for item in supplement["items"]:
+        info = api(f"actions/artifacts/{item['id']}")
+        owner = info["workflow_run"]
+        assert not info["expired"] and all(info[k] == item[k] for k in ("id", "name", "size_in_bytes", "digest"))
+        assert (owner["id"], owner["head_sha"], owner["head_branch"]) == (supplement["run"], supplement["head"], supplement["issuer"])
+        assert owner["repository_id"] == owner["head_repository_id"] == int(os.environ["GITHUB_REPOSITORY_ID"])
+        assert re.fullmatch(f"lean-compile-progress-{supplement['run']}-{stage}-[1-9][0-9]*-[1-9][0-9]*", item["name"])
+        with tempfile.TemporaryDirectory(dir=session) as scratch:
+            p = Path(scratch)
+            archive = p / "github.zip"
+            with archive.open("xb") as dest:
+                subprocess.run(["gh", "api", "--allow-escape-sequences", f"repos/{repo}/actions/artifacts/{item['id']}/zip"], stdout=dest, check=True)
+            with archive.open("rb") as src:
+                assert "sha256:" + hashlib.file_digest(src, "sha256").hexdigest() == item["digest"]
+            assert archive.stat().st_size == item["size_in_bytes"]
+            with zipfile.ZipFile(archive) as package:
+                assert sorted(package.namelist()) == ["manifest.json", "outputs.tar.gz"] and package.getinfo("manifest.json").file_size <= 65536
+                meta = package.read("manifest.json")
+                manifest = json.loads(meta)
+                assert manifest["identity"] == source_identity and manifest["seeds"] == seeds and manifest["files"] > 0
+                (p / "manifest.json").write_bytes(meta)
+                with package.open("outputs.tar.gz") as src, (p / "outputs.tar.gz").open("xb") as target:
+                    shutil.copyfileobj(src, target)
+            archive.unlink()
+            restored = subprocess.check_output(["python3", "-B", ".github/actions/lean-report-compile-checkpoint/progress.py", "restore", p],
+                                               env=os.environ | seeds | source_identity, text=True)
+            assert re.search(r"LEAN_REPORT_PROGRESS restored=" + str(manifest["files"]) + r" bytes=[1-9][0-9]*", restored), restored
+            print("ROW28_STAGE0_RESUMED", json.dumps({"stage":stage,"id":item["id"],"files":manifest["files"],"digest":item["digest"]}), flush=True)

@@ -575,11 +575,11 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-28-worker-recovery-bbfb1854923c-tests' && inputs.mode == 'compile-only'
+    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-28-long-stage0-bbfb1854923c-tests' && inputs.mode == 'compile-only'
     strategy:
       fail-fast: false
       matrix:
-        stage: [0, 1, 2, 3]
+        stage: [0]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     env:
