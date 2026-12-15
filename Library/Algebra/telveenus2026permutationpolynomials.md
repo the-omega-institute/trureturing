@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2608.09136v2
 claim: "Conjecture 19 proposes p^(2e−2) scaling for the full linear complete permutation polynomial count at prime-power moduli."
 strata_touched:
   - D5/S3/Algebra/FiniteRings/TelveenusAffineCountRefutation
+  - D5/S3/Algebra/FiniteRings/Telveenus/Counts
 license: citation-only
 triage: anchor
 ---
@@ -77,3 +78,12 @@ Theorem 16 gives the full count at positive exponents and hence the
 discrepancy with the printed scaling.
 [Hu and Sha, Corollary 1.4](https://arxiv.org/pdf/1612.04539v4)
 [Telveenus, Theorem 16](https://arxiv.org/pdf/2608.09136v2#page=5)
+
+## Cubic extension in §4
+
+Section 4 asks for the counts of cubic permutation and complete permutation
+polynomials over the same ring for $n>2$. The dossier gives both formulas
+for formal polynomials of exact degree three, including every admissible
+constant.
+[Paper, §4, p. 8](https://arxiv.org/pdf/2608.09136v2#page=8)
+[Cubic count dossier](../../Problems/telveenus-2026-cubic-permutation-count.md)
