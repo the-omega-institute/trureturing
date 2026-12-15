@@ -644,7 +644,7 @@ private theorem eval_comparisonPolynomial_at {R : Type} [CommRing R] (r : R)
 
 /-- A nonvanishing certificate for the native side read at a residue point
 excludes an exact threshold hit at a real root of the same primitive relation. -/
-private theorem no_hit_of_side_certificate {R : Type} [CommRing R] (r : R)
+theorem no_hit_of_side_certificate {R : Type} [CommRing R] (r : R)
     (cert : ∀ (rows : List (Fin 3)) (side : Fin 3), (side = 0 ∨ side = 1) →
       BlockCoordinates.read (BlockCoordinates.step r
         (rows.foldl (BlockCoordinates.step r) BlockCoordinates.seed) side) ≠ 0)
