@@ -36,11 +36,14 @@ internal sealed class ContactBranchJointLimitDocument : IScribeDocumentDefinitio
                         + "(−M)L≥√(1/(5A)+1/D), including the infinite-rate case, the value is "
                         + "32k/(3G₀√(5A)).")),
                     Paragraph(Text(
-                          "Center the depths at an actual optimizer and rescale by s. Its nominal "
-                        + "depth deficit divided by t tends to −M, which puts the depth boundary "
-                        + "at the stated cutoff. The centered even excess divided by s² tends to "
-                        + "5Au²+Dv². The mixed entry vanishes at the reference and has a uniform "
-                        + "two-point first-order estimate. Its value divided by t²s tends to 2Dkv.")),
+                          "Write (r*,q*) for the optimizer in scaled depth coordinates and "
+                        + "x₂*=1−t(q*−r*) for its restored upper depth. Then (q*−r*)/t = "
+                        + "(1−x₂*)/t² tends to −M. At (r,q)=(r*,q*)+s(u,v), the depth "
+                        + "constraint is u−v≤(q*−r*)/s. At feasible centered depths, evaluate "
+                        + "the Hessian in the reference direction and subtract Q. Dividing that "
+                        + "difference by t²s² gives the limit 5Au²+Dv². The mixed entry vanishes "
+                        + "at the reference depth. Its uniform two-point estimate gives 2Dkv "
+                        + "after division by t²s.")),
                     Paragraph(Text(
                           "Away from the ellipse and cut boundaries, the exact reflected slice "
                         + "width divided by ts tends to 8Dk|v|/G₀ inside the cut ellipse and to zero "

@@ -18,7 +18,7 @@ At a root ρ of anchorRadialNumerator, set A=anchorScaleCoefficient(ρ,1), B=lea
 
 Write M=W*′(0)<0 for the contact slope. If s tends to zero through positive values and t/s tends to a finite L as t tends to zero from above, vol(E(t,s²))/(ts³) tends to 8Dk/G₀ times the integral of |v| over 5Au²+Dv²<1 and u−v≤(−M)L. If t/s tends to infinity, the integral covers the full ellipse. The value at L=0 is 16k/(3G₀√(5A)). At (−M)L≥√(1/(5A)+1/D), including the infinite-rate case, the value is 32k/(3G₀√(5A)).
 
-Center the depths at an actual optimizer and rescale by s. Its nominal depth deficit divided by t tends to −M, which puts the depth boundary at the stated cutoff. The centered even excess divided by s² tends to 5Au²+Dv². The mixed entry vanishes at the reference and has a uniform two-point first-order estimate. Its value divided by t²s tends to 2Dkv.
+Write (r*,q*) for the optimizer in scaled depth coordinates and x₂*=1−t(q*−r*) for its restored upper depth. Then (q*−r*)/t = (1−x₂*)/t² tends to −M. At (r,q)=(r*,q*)+s(u,v), the depth constraint is u−v≤(q*−r*)/s. At feasible centered depths, evaluate the Hessian in the reference direction and subtract Q. Dividing that difference by t²s² gives the limit 5Au²+Dv². The mixed entry vanishes at the reference depth. Its uniform two-point estimate gives 2Dkv after division by t²s.
 
 Away from the ellipse and cut boundaries, the exact reflected slice width divided by ts tends to 8Dk|v|/G₀ inside the cut ellipse and to zero outside it. The boundaries have zero area. A fixed ball contains the rescaled depth support, with a uniform bound on the normalized slices. Dominated convergence and the depth area factor s² give the volume limit. The gates agree under reversal of the attaining reference.
 
