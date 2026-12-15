@@ -94,7 +94,8 @@ private theorem atom_internal_degree (hreg : ∀ v, G.degree v = 8) (hsub : A �
     ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = 8 - r :=
   atom_internal_degree_of_crossing hreg hsub hboundary hr
 
-private theorem atom_mem_iff_of_maps_vertex (hA : IsAtom G A) (f : G ≃g G)
+/-- An automorphism that maps a vertex of an atom into that atom preserves membership. -/
+theorem atom_mem_iff_of_maps_vertex (hA : IsAtom G A) (f : G ≃g G)
     {x : V} (hx : x ∈ A) (hfx : f x ∈ A) (v : V) : f v ∈ A ↔ v ∈ A := by
   have hmap := (hA.map f).eq_of_inter_nonempty hA
     ⟨f x, mem_inter.mpr ⟨mem_map.mpr ⟨x, hx, rfl⟩, hfx⟩⟩

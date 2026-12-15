@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLDegreeEight
-import Reg.Support.DependentFamily
+import Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 import Mathlib.Data.Fintype.Perm
 import Batteries.Tactic.OpenPrivate
 
@@ -10,7 +10,7 @@ namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLDegreeEight
 
 open _root_.D5.S3.Combinatorics.Graph.VertexConnectivity
 open _root_.D5.S3.Combinatorics.Graph.MutualVisibility
-  (connectivity_le_cut connectivity_le_minDegree vertexConnectivity)
+  (connectivity_le_cut vertexConnectivity)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open SimpleGraph LeanInformationAudit
 
@@ -20,17 +20,6 @@ universe u
 noncomputable section
 
 private abbrev WitnessVertex := (ULift.{u} (Fin 2) × Fin 4) ⊕ Fin 5
-
-private theorem emptyGraphConnectivity :
-    vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u}) = 0 := by
-  apply Nat.eq_zero_of_le_zero
-  simpa only [SimpleGraph.minDegree_bot_eq_zero] using
-    connectivity_le_minDegree (⊥ : SimpleGraph WitnessVertex.{u})
-
-private theorem unitSensitivity {A : Arena} (actual erased : Realization A.signature)
-    (h : ¬ A.Law erased) [Subsingleton A.signature.Role] [IsEmpty A.signature.Anchor]
-    (ha : actual.anchor = erased.anchor) : Sensitivity A actual :=
-  ⟨fun i => ⟨erased, fun j hj => (hj (Subsingleton.elim j i)).elim, ha, h⟩, isEmptyElim⟩
 
 private abbrev boundSignature : Signature where
   Params := Σ V : Type u, Σ _ : Fintype V, DecidableEq V
@@ -66,13 +55,13 @@ def boundFamily : Registration boundArena.{u}
   actual := boundActual
   bridge := Iff.rfl
   variation := ⟨@five_le_vertexConnectivity_of_degree_eight.{u}, boundErased, boundErasedFails⟩
-  sensitivity := unitSensitivity _ _ boundErasedFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ boundErasedFails
   dependence := by
     intro _
     obtain ⟨G, _, _, _, _, _, h⟩ := exists_degree_eight_shapeL.{u}
     refine ⟨⟨WitnessVertex.{u}, inferInstance, inferInstance⟩, G, ⊥, ?_⟩
     change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u})
-    rw [h, emptyGraphConnectivity]
+    rw [h, ShapeL.emptyGraphConnectivity]
     decide
 
 def degreeEightBoundAudit :
@@ -142,13 +131,13 @@ def witnessFamily : Registration witnessArena.{u}
   actual := witnessActual
   bridge := Iff.rfl
   variation := ⟨exists_degree_eight_shapeL.{u}, witnessErased, witnessErasedFails⟩
-  sensitivity := unitSensitivity _ _ witnessErasedFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ witnessErasedFails
   dependence := by
     intro _
     obtain ⟨G, _, _, _, _, _, h⟩ := exists_degree_eight_shapeL.{u}
     refine ⟨(), G, ⊥, ?_⟩
     change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u})
-    rw [h, emptyGraphConnectivity]
+    rw [h, ShapeL.emptyGraphConnectivity]
     decide
 
 def degreeEightWitnessAudit :
@@ -235,7 +224,7 @@ def atomInternalDegreeFamily : Registration internalDegreeArena.{u}
   bridge := Iff.rfl
   variation := ⟨@atom_internal_degree_of_crossing.{u}, internalDegreeErased,
     internalDegreeErasedFails⟩
-  sensitivity := unitSensitivity _ _ internalDegreeErasedFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ internalDegreeErasedFails
   dependence := by
     intro _
     refine ⟨1, 0, 1, ?_⟩
@@ -346,7 +335,7 @@ def atomArcFamily : Registration arcArena.{u} (type_of% @atom_internal_arc_trans
   actual := arcActual
   bridge := Iff.rfl
   variation := ⟨@atom_internal_arc_trans_of_odd.{u}, arcErased, arcErasureFails⟩
-  sensitivity := unitSensitivity _ _ arcErasureFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ arcErasureFails
   dependence := by
     intro _
     let V := ULift.{u} (Fin 2)
@@ -559,7 +548,7 @@ def atomLabelCountFamily : Registration labelCountArena.{u}
   bridge := Iff.rfl
   variation := ⟨@atom_two_label_obstruction_of_counts.{u}, labelCountErased,
     labelCountErasedFails⟩
-  sensitivity := unitSensitivity _ _ labelCountErasedFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ labelCountErasedFails
   dependence := by
     intro _
     refine ⟨ULift.{u} (Fin 2), ∅, {⟨0⟩}, ?_⟩

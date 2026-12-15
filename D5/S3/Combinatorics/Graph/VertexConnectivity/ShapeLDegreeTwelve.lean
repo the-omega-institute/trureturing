@@ -58,15 +58,6 @@ private theorem degreeTwelve_atom_cases {κ a r t k : ℕ}
     interval_cases t <;> interval_cases κ <;>
       simp only [Nat.mul_comm a, Nat.mul_comm k] at hcount hd <;> omega
 
-private theorem atom_mem_iff_of_maps_vertex (hA : IsAtom G A) (f : G ≃g G)
-    {x : V} (hx : x ∈ A) (hfx : f x ∈ A) (v : V) : f v ∈ A ↔ v ∈ A := by
-  have hmap := (hA.map f).eq_of_inter_nonempty hA
-    ⟨f x, mem_inter.mpr ⟨mem_map.mpr ⟨x, hx, rfl⟩, hfx⟩⟩
-  conv_lhs => rw [← hmap]
-  exact ⟨fun h => by
-    obtain ⟨w, hw, he⟩ := mem_map.mp h
-    exact f.injective he ▸ hw, fun h => mem_map.mpr ⟨v, h, rfl⟩⟩
-
 private theorem atom_single_label_obstruction (hL : ShapeL G U) (hA : IsAtom G A)
     (hsub : A ⊆ U) (hsmall : (boundary G A).card ≤ 5)
     {t : ℕ} (ht₆ : t ≤ 6)
@@ -397,25 +388,20 @@ private def degreeTwelveIso (s : Equiv.Perm (ULift.{u} (Fin 2))) (p : Equiv.Perm
     intro x y
     cases x <;> cases y <;> simp [degreeTwelveGraph, degreeTwelveAdj]
 
-private theorem perm_maps_pair {X : Type*} {x y a b : X} (hxy : x ≠ y)
-    (hab : a ≠ b) : ∃ f : Equiv.Perm X, f x = a ∧ f y = b := by
-  classical
-  let g := Equiv.swap x a
-  have hg : g x = a := Equiv.swap_apply_left _ _
-  have hgy : g y ≠ a := fun h => hxy (g.injective (hg.trans h.symm))
-  refine ⟨g.trans (Equiv.swap (g y) b), ?_, ?_⟩
-  · change Equiv.swap (g y) b (g x) = a
-    rw [hg, Equiv.swap_apply_of_ne_of_ne hgy.symm hab]
-  · exact Equiv.swap_apply_left _ _
-
 private theorem degreeTwelve_internal_trans (u v x y : ProductVertex.{u})
     (huv : degreeTwelveAdj (.inl u) (.inl v)) (hxy : degreeTwelveAdj (.inl x) (.inl y)) :
     ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u},
       f (.inl u) = .inl x ∧ f (.inl v) = .inl y := by
   obtain ⟨huv₀, huv₁, huv₂⟩ := huv
   obtain ⟨hxy₀, hxy₁, hxy₂⟩ := hxy
-  obtain ⟨p, hp₁, hp₂⟩ := perm_maps_pair huv₁ hxy₁
-  obtain ⟨q, hq₁, hq₂⟩ := perm_maps_pair huv₂ hxy₂
+  obtain ⟨p, hp⟩ := Equiv.Perm.exists_extending_pair ![u.2.1, v.2.1] ![x.2.1, y.2.1]
+    (Matrix.injective_pair_iff_ne.mpr huv₁) (Matrix.injective_pair_iff_ne.mpr hxy₁)
+  obtain ⟨q, hq⟩ := Equiv.Perm.exists_extending_pair ![u.2.2, v.2.2] ![x.2.2, y.2.2]
+    (Matrix.injective_pair_iff_ne.mpr huv₂) (Matrix.injective_pair_iff_ne.mpr hxy₂)
+  have hp₁ : p u.2.1 = x.2.1 := hp 0
+  have hp₂ : p v.2.1 = y.2.1 := hp 1
+  have hq₁ : q u.2.2 = x.2.2 := hq 0
+  have hq₂ : q v.2.2 = y.2.2 := hq 1
   refine ⟨degreeTwelveIso (Equiv.swap u.1 x.1) p q (Equiv.refl _), ?_, ?_⟩
   · change Sum.inl (Equiv.swap u.1 x.1 u.1, p u.2.1, q u.2.2) = Sum.inl x
     simp [hp₁, hq₁]
