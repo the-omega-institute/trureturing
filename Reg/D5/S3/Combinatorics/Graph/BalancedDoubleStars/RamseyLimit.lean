@@ -472,6 +472,165 @@ def copyRegistration :
   familyRecord := none
   options := #[]
 
+private abbrev LeafCardParameters :=
+  Σ V : Type, Σ _ : Fintype V, Σ _ : DecidableEq V, Σ G : SimpleGraph V,
+    Σ _ : DecidableRel G.Adj, V
+
+private abbrev leafCardSignature : Signature where
+  Params := LeafCardParameters
+  State p := p.1
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ p := Finset p.1
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def leafCardArena : Arena where
+  signature := leafCardSignature
+  Law R := ∀ {V : Type} [f : Fintype V] [e : DecidableEq V]
+    {G : SimpleGraph V} [d : DecidableRel G.Adj] {x y : V}, G.Adj x y →
+      (R.readout () ⟨V, f, e, G, d, x⟩ y).card = G.degree x - 1
+
+private def leafCardRejected : Realization leafCardSignature :=
+  realize leafCardSignature (fun _ _ _ => ∅) (fun e => nomatch e)
+
+private theorem leafCardRejected_fails : ¬ leafCardArena.Law leafCardRejected := by
+  intro h
+  let G : SimpleGraph (Fin 3) := ⊤
+  have h01 : G.Adj (0 : Fin 3) 1 := by decide
+  have hdegree : G.degree (0 : Fin 3) = 2 := by decide
+  have hbad := h (G := G) h01
+  change 0 = G.degree (0 : Fin 3) - 1 at hbad
+  omega
+
+private def leafCardFamily : Registration leafCardArena (type_of% @availableLeaves_card) where
+  actual := realize leafCardSignature
+    (fun _ p y => @availableLeaves p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2 y)
+    (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@availableLeaves_card, leafCardRejected, leafCardRejected_fails⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨leafCardRejected, fun j h => (h (@Subsingleton.elim Unit _ j i)).elim,
+        funext (fun e => nomatch e), leafCardRejected_fails⟩
+    · intro e
+      exact nomatch e
+  dependence := by
+    intro _
+    refine ⟨⟨Fin 3, inferInstance, inferInstance, ⊤, inferInstance, 0⟩,
+      (1 : Fin 3), (2 : Fin 3), ?_⟩
+    change availableLeaves (⊤ : SimpleGraph (Fin 3)) 0 1 ≠ availableLeaves ⊤ 0 2
+    decide
+
+private def auditColoring (n : Nat) : TopEdgeLabeling (Fin n) (Fin 3) := fun _ => 0
+
+private abbrev DegreeParameters := Σ n : Nat, Σ _ : TopEdgeLabeling (Fin n) (Fin 3), Fin n
+
+private abbrev degreeSignature :=
+  _root_.Reg.Support.SingleDependentReadout.signature DegreeParameters
+    (fun _ => Fin 3) (fun _ => Nat)
+
+private def degreeArena : Arena where
+  signature := degreeSignature
+  Law R := ∀ {n : Nat} (χ : TopEdgeLabeling (Fin n) (Fin 3)) (x : Fin n),
+    (∑ c : Fin 3, R.readout () ⟨n, χ, x⟩ c) = 2 * (n - 1)
+
+private def degreeRejected : Realization degreeSignature :=
+  realize degreeSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem degreeRejected_fails : ¬ degreeArena.Law degreeRejected := by
+  intro h
+  have hbad := h (auditColoring 2) 0
+  change (∑ _ : Fin 3, (0 : Nat)) = 2 at hbad
+  simp at hbad
+
+private def degreeFamily : Registration degreeArena (type_of% @sum_omitted_degrees) where
+  actual := realize degreeSignature
+    (fun _ p c => ((p.2.1.labelGraph c)ᶜ).degree p.2.2) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@sum_omitted_degrees, degreeRejected, degreeRejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    degreeArena.Law _ degreeRejected degreeRejected_fails
+  dependence := by
+    intro _
+    refine ⟨⟨2, auditColoring 2, 0⟩, (0 : Fin 3), (1 : Fin 3), ?_⟩
+    change (((auditColoring 2).labelGraph 0)ᶜ).degree (0 : Fin 2) ≠
+      (((auditColoring 2).labelGraph 1)ᶜ).degree (0 : Fin 2)
+    decide
+
+def leafCardRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 1, 0, 0, 0, 0, 0}
+    (@availableLeaves_card) (Realization leafCardSignature) Unit Unit where
+  unitName := Lean.Name.str ``availableLeaves_card "__information_unit"
+  realizationName := ``leafCardFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨leafCardArena⟩
+  objectArena := .source ⟨leafCardArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source leafCardArena ⟨leafCardFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize leafCardSignature
+    (fun _ p y => @availableLeaves p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2 y)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.BalancedDoubleStars.RamseyLimit
+    definition := none
+    coordinates := #[0, 3, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg"]
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def degreeRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@sum_omitted_degrees) (Realization degreeSignature) Unit Unit where
+  unitName := Lean.Name.str ``sum_omitted_degrees "__information_unit"
+  realizationName := ``degreeFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨degreeArena⟩
+  objectArena := .source ⟨degreeArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source degreeArena ⟨degreeFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize degreeSignature
+    (fun _ p c => ((p.2.1.labelGraph c)ᶜ).degree p.2.2)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.BalancedDoubleStars.RamseyLimit
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg", "body"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 
 end Reg.D5.S3.Combinatorics.Graph.BalancedDoubleStars.RamseyLimit
