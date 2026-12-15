@@ -211,10 +211,14 @@ private theorem residue_length {p : ℕ} [Fact p.Prime] {ds : List ℕ} {a : ℕ
   exact ⟨ha, (ZMod.natCast_eq_zero_iff ds.length p).mp ((mul_eq_zero.mp hsum).resolve_left ha)⟩
 
 private theorem order_ten_mod_seven : orderOf (10 : ZMod 7) = 6 := by
-  apply (orderOf_eq_iff (by decide : 0 < 6)).mpr
-  refine ⟨by decide, ?_⟩
-  intro m hm hpos
-  interval_cases m <;> decide
+  apply orderOf_eq_of_pow_and_pow_div_prime (by decide : 0 < 6) (by decide)
+  intro p hp hdiv
+  change p ∣ 2 * 3 at hdiv
+  rcases hp.dvd_mul.mp hdiv with h₂ | h₃
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h₂
+    decide
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h₃
+    decide
 
 open scoped BigOperators in
 private theorem six_dvd_length {ds : List ℕ} {a : ℕ}
@@ -310,13 +314,50 @@ private theorem coprime_sum_ten {ds : List ℕ}
       (by decide : (5 : ℕ) ≠ 1) (hcommon (by decide) h))).symm
   exact h₂.mul_right h₅
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 500000 in
-private theorem candidate_sums_finite :
-    ∀ (delta : Fin 9) (s : Fin 73),
-      0 < delta.val → 10 ≤ s.val → Nat.Coprime s.val 10 → s.val ∣ 9 * delta.val →
-      s.val = 21 ∨ s.val = 27 ∨ s.val = 63 := by
-  decide
+private theorem classify_swap_divisor {s delta : ℕ}
+    (hpos : 0 < delta) (hlt : delta < 9) (hs : 10 ≤ s)
+    (hcop : Nat.Coprime s 10) (hdvd : s ∣ 9 * delta) :
+    s = 21 ∨ s = 27 ∨ s = 63 := by
+  have h₂ : Nat.Coprime s 2 := hcop.of_dvd_right (by decide)
+  have h₅ : Nat.Coprime s 5 := hcop.of_dvd_right (by decide)
+  -- The factors of 2 and 5 in the digit gap can be cancelled.
+  have hgap : delta ∣ 40 ∨ delta ∣ 6 ∨ delta = 7 := by
+    interval_cases delta
+    · exact Or.inl ⟨40, rfl⟩
+    · exact Or.inl ⟨20, rfl⟩
+    · exact Or.inr (Or.inl ⟨2, rfl⟩)
+    · exact Or.inl ⟨10, rfl⟩
+    · exact Or.inl ⟨8, rfl⟩
+    · exact Or.inr (Or.inl dvd_rfl)
+    · exact Or.inr (Or.inr rfl)
+    · exact Or.inl ⟨5, rfl⟩
+  rcases hgap with h₄₀ | h₆ | rfl
+  · have hcop40 : Nat.Coprime s 40 := (h₂.pow_right 3).mul_right h₅
+    have hs9 : s ∣ 9 :=
+      hcop40.dvd_of_dvd_mul_right (hdvd.trans (Nat.mul_dvd_mul_left 9 h₄₀))
+    have := Nat.le_of_dvd (by decide : 0 < 9) hs9
+    omega
+  · have hs27 : s ∣ 27 :=
+      h₂.dvd_of_dvd_mul_right (hdvd.trans (Nat.mul_dvd_mul_left 9 h₆))
+    obtain ⟨q, hq⟩ := hs27
+    have hq_le : q ≤ 2 := by
+      have := Nat.mul_le_mul_right q hs
+      omega
+    have hq_odd := Nat.odd_iff.mp (Nat.Odd.of_mul_right (hq ▸ (by decide : Odd 27)))
+    have hq_one : q = 1 := by omega
+    exact Or.inr (Or.inl (by simpa [hq_one] using hq.symm))
+  · obtain ⟨q, hq⟩ := hdvd
+    change 63 = s * q at hq
+    have hq_le : q ≤ 6 := by
+      have := Nat.mul_le_mul_right q hs
+      omega
+    have hq_odd := Nat.odd_iff.mp (Nat.Odd.of_mul_right (hq ▸ (by decide : Odd 63)))
+    have hq_dvd : q ∣ 63 := hq.symm ▸ Nat.dvd_mul_left q s
+    have hq_not_five : ¬ 5 ∣ q := fun h => (by decide : ¬ 5 ∣ 63) (h.trans hq_dvd)
+    have hq_cases : q = 1 ∨ q = 3 := by omega
+    rcases hq_cases with rfl | rfl
+    · exact Or.inr (Or.inr (by simpa using hq.symm))
+    · exact Or.inl (by omega)
 
 private theorem candidate_sums {ds : List ℕ}
     (hlen : 10 ≤ ds.length) (hdigit : ∀ d ∈ ds, 0 < d ∧ d < 10)
@@ -331,12 +372,7 @@ private theorem candidate_sums {ds : List ℕ}
       have := (hdigit a ha).1
       have := (hdigit b hb).2
       omega
-    have hdvd := hswap a ha b hb
-    have hsum_lt : ds.sum < 73 := by
-      have := Nat.le_of_dvd (by omega : 0 < 9 * (b - a)) hdvd
-      omega
-    exact candidate_sums_finite ⟨b - a, hdelta_lt⟩ ⟨ds.sum, hsum_lt⟩
-      hdelta_pos hsum_min hcop hdvd
+    exact classify_swap_divisor hdelta_pos hdelta_lt hsum_min hcop (hswap a ha b hb)
   obtain ⟨a, ha, b, hb, hab⟩ := hmixed
   rcases lt_or_gt_of_ne hab with hab' | hba'
   · exact ordered ha hb hab'
