@@ -33,7 +33,7 @@ namespace ContactBranchUniformProfile
 noncomputable section
 
 
-private def contactProfileIntegral (H D a L : ℝ) : ℝ :=
+def contactProfileIntegral (H D a L : ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, if p.1-p.2 ≤ max 0 L ∧
     H*p.1^2+D*p.2^2+2*a*max 0 (-L)*(p.2-p.1)<1 then |p.2| else 0
 
@@ -121,7 +121,7 @@ private theorem continuous_contact_profile {H D a : ℝ}
     (box.indicator (fun _ => S)) hMeas hBound hMajorant hPoint
 
 
-private theorem weighted_profile_change_of_variables {H D a l : ℝ} (hl : 0 < l) :
+theorem weighted_profile_change_of_variables {H D a l : ℝ} (hl : 0 < l) :
     l * (∫ p : ℝ × ℝ, if p.1 ≤ p.2 ∧ H*p.1^2+D*p.2^2+2*a*l*(p.2-p.1)<1
       then |p.2| else 0) =
     ∫ q : ℝ × ℝ, if 0 ≤ q.2 ∧ H*q.1^2+D*(q.1+q.2/l)^2+2*a*q.2<1
