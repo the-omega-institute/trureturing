@@ -48,4 +48,4 @@ This graph occurs in Nino Bašić's census of graphs with at most four edge orbi
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.exists_degree_twelve_shapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`
-- Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL](ShapeL.md)
+- Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight](ShapeLDegreeEight.md)

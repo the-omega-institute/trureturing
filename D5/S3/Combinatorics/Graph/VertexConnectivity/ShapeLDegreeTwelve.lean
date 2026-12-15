@@ -6,7 +6,7 @@
    utility: none
    digest: The minimum vertex connectivity at degree twelve in shape L equals six. -/
 
-import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
+import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLDegreeEight
 
 /-!
 # Vertex connectivity at degree twelve in shape (L)
@@ -58,33 +58,6 @@ private theorem degreeTwelve_atom_cases {κ a r t k : ℕ}
     interval_cases t <;> interval_cases κ <;>
       simp only [Nat.mul_comm a, Nat.mul_comm k] at hcount hd <;> omega
 
-private theorem atom_internal_degree {d : ℕ} (hreg : ∀ v, G.degree v = d) (hsub : A ⊆ U)
-    (hboundary : ∀ z ∈ boundary G A, z ∉ U) {r : ℕ}
-    (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = r) :
-    ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = d - r := by
-  intro v hv
-  let inside := A.bipartiteAbove G.Adj v
-  let outside := (univ \ U).bipartiteAbove G.Adj v
-  have hunion : G.neighborFinset v = inside ∪ outside := by
-    ext w
-    simp only [inside, outside, mem_union, mem_bipartiteAbove, mem_neighborFinset,
-      mem_sdiff, mem_univ, true_and]
-    constructor
-    · intro hadj
-      by_cases hw : w ∈ A
-      · exact Or.inl ⟨hw, hadj⟩
-      · exact Or.inr ⟨hboundary w (mem_boundary.mpr ⟨hw, v, hv, hadj⟩), hadj⟩
-    · rintro (⟨_, hadj⟩ | ⟨_, hadj⟩) <;> exact hadj
-  have hdisj : Disjoint inside outside := by
-    refine disjoint_left.mpr fun w hi ho => ?_
-    exact (mem_sdiff.mp ((mem_bipartiteAbove G.Adj).mp ho).1).2
-      (hsub ((mem_bipartiteAbove G.Adj).mp hi).1)
-  have hcard := congrArg Finset.card hunion
-  rw [card_neighborFinset_eq_degree, hreg, card_union_of_disjoint hdisj] at hcard
-  have hout : outside.card = r := hr v hv
-  change inside.card = d - r
-  omega
-
 private theorem atom_mem_iff_of_maps_vertex (hA : IsAtom G A) (f : G ≃g G)
     {x : V} (hx : x ∈ A) (hfx : f x ∈ A) (v : V) : f v ∈ A ↔ v ∈ A := by
   have hmap := (hA.map f).eq_of_inter_nonempty hA
@@ -93,68 +66,6 @@ private theorem atom_mem_iff_of_maps_vertex (hA : IsAtom G A) (f : G ≃g G)
   exact ⟨fun h => by
     obtain ⟨w, hw, he⟩ := mem_map.mp h
     exact f.injective he ▸ hw, fun h => mem_map.mpr ⟨v, h, rfl⟩⟩
-
-/-- If the arc of an edge cannot be reversed, its orbit orients the internal edges.
-Vertex transitivity makes both directed degrees constant, and double counting makes them equal. -/
-private theorem atom_degree_eleven_arc_trans (hL : ShapeL G U) (hA : IsAtom G A) (hsub : A ⊆ U)
-    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = 11)
-    {x y v w : V} (hx : x ∈ A) (hy : y ∈ A) (hv : v ∈ A) (hw : w ∈ A)
-    (hxy : G.Adj x y) (hvw : G.Adj v w) : ∃ f : G ≃g G, f x = v ∧ f y = w := by
-  let R (a b : V) := ∃ f : G ≃g G, f x = a ∧ f y = b
-  change R v w
-  have hmap (g : G ≃g G) (a b : V) : R (g a) (g b) ↔ R a b := by
-    constructor
-    · rintro ⟨f, hfa, hfb⟩
-      exact ⟨f.trans g.symm, by change g.symm (f x) = a; simp [hfa],
-        by change g.symm (f y) = b; simp [hfb]⟩
-    · rintro ⟨f, hfa, hfb⟩
-      exact ⟨f.trans g, congrArg g hfa, congrArg g hfb⟩
-  have hedge {a b : V} (h : R a b) : G.Adj a b := by
-    obtain ⟨f, rfl, rfl⟩ := h
-    exact f.map_adj_iff.mpr hxy
-  have horient {a b : V} (ha : a ∈ A) (hb : b ∈ A) (hab : G.Adj a b) : R a b ∨ R b a := by
-    obtain ⟨f, h | h⟩ := hL.internal_trans (hsub hx) (hsub hy) (hsub ha) (hsub hb) hxy hab
-    · exact Or.inl ⟨f, h⟩
-    · exact Or.inr ⟨f, h⟩
-  have hrev : R y x := by
-    classical
-    by_contra hrev
-    have hexcl {a b : V} (hab : R a b) (hba : R b a) : False := by
-      obtain ⟨f, hfa, hfb⟩ := hab
-      exact hrev ((hmap f y x).mp (by simpa only [hfa, hfb] using hba))
-    have hsplit (a : V) (ha : a ∈ A) :
-        (A.bipartiteAbove R a).card + (A.bipartiteBelow R a).card = 11 := by
-      let N := A.bipartiteAbove G.Adj a
-      have hout : N.filter (R a) = A.bipartiteAbove R a := by
-        ext b
-        simp only [N, mem_filter, mem_bipartiteAbove]
-        exact ⟨fun ⟨hb, hr⟩ => ⟨hb.1, hr⟩, fun ⟨hb, hr⟩ => ⟨⟨hb, hedge hr⟩, hr⟩⟩
-      have hin : N.filter (fun b => ¬ R a b) = A.bipartiteBelow R a := by
-        ext b
-        simp only [N, mem_filter, mem_bipartiteAbove, mem_bipartiteBelow]
-        exact ⟨fun ⟨⟨hb, hab⟩, hn⟩ => ⟨hb, (horient ha hb hab).resolve_left hn⟩,
-          fun ⟨hb, hr⟩ => ⟨⟨hb, (hedge hr).symm⟩, fun hab => hexcl hab hr⟩⟩
-      simpa only [hout, hin, N, hdegree a ha] using card_filter_add_card_filter_not (s := N) (R a)
-    have hconst (a : V) (ha : a ∈ A) :
-        (A.bipartiteAbove R a).card = (A.bipartiteAbove R x).card ∧
-        (A.bipartiteBelow R a).card = (A.bipartiteBelow R x).card := by
-      obtain ⟨g, hg⟩ := hL.vertex_trans (u := a) (v := x) (by simp [hsub ha, hsub hx])
-      have hmem := atom_mem_iff_of_maps_vertex hA g ha (hg.symm ▸ hx)
-      constructor <;> apply card_equiv g.toEquiv <;> intro b
-      · simp only [mem_bipartiteAbove]
-        change (_ ∧ _) ↔ g b ∈ A ∧ R x (g b)
-        rw [hmem, ← hg, hmap]
-      · simp only [mem_bipartiteBelow]
-        change (_ ∧ _) ↔ g b ∈ A ∧ R (g b) x
-        rw [hmem, ← hg, hmap]
-    have heq := card_mul_eq_card_mul R (fun a ha => (hconst a ha).1)
-      (fun a ha => (hconst a ha).2)
-    have hcancel := mul_right_injective₀ (card_pos.mpr hA.1.1).ne' heq
-    have heleven := hsplit x hx
-    omega
-  rcases horient hv hw hvw with h | ⟨f, hfw, hfv⟩
-  · exact h
-  · simpa only [hfv, hfw] using (hmap f y x).mpr hrev
 
 private theorem atom_single_label_obstruction (hL : ShapeL G U) (hA : IsAtom G A)
     (hsub : A ⊆ U) (hsmall : (boundary G A).card ≤ 5)
@@ -200,7 +111,7 @@ private theorem atom_single_label_obstruction (hL : ShapeL G U) (hA : IsAtom G A
   have hmap_neighbor {z : V} (hz : z ∈ N) :
       ∃ f : G ≃g G, f x = x ∧ f y = z := by
     obtain ⟨hzA, hxz⟩ := (mem_bipartiteAbove G.Adj).mp hz
-    exact atom_degree_eleven_arc_trans hL hA hsub hdegree hx hyA hx hzA hxy hxz
+    exact atom_internal_arc_trans_of_odd (n := 11) (by decide) hL hA hsub hdegree hx hyA hx hzA hxy hxz
   let L := N.image label
   have hLsub : L ⊆ (boundary G A).erase (label x) := by
     intro z hz
@@ -404,7 +315,7 @@ theorem six_le_vertexConnectivity_of_degree_twelve
       (card_union_le _ _)
     rwa [card_neighborFinset_eq_degree, hreg, card_erase_of_mem ha, hr_const a ha] at h
   have hcases := degreeTwelve_atom_cases hthree (by omega) (by omega) hr hk hd hcount hdegree_size
-  have hdegree := atom_internal_degree hreg hsub hboundary hr_const
+  have hdegree := atom_internal_degree_of_crossing hreg hsub hboundary hr_const
   have hpair (hr₂ : r = 2) (ht₆ : t = 6) (hle : A.card ≤ 15)
       (hlabels : Nat.choose (boundary G A).card 2 < A.card) : False :=
     atom_pair_label_obstruction hL hsub hA.1.1 hle hlabels
