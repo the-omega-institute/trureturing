@@ -1,4 +1,5 @@
 import D5.S3.Combinatorics.Graph.SpecialPartition.BonatoReduction
+import D5.S3.Combinatorics.Graph.TriangleFactors.Basic
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 

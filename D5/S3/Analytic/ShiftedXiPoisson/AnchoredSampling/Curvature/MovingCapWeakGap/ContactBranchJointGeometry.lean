@@ -43,7 +43,7 @@ private theorem two_point_error_of_contDiffAt
     exact ⟨Metric.mem_ball.mp hy,Metric.mem_ball.mp hx⟩
   exact hBall _ hMem
 
-private theorem two_point_error_scaled
+theorem two_point_error_scaled
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {x₀ : E} (hf : ContDiffAt ℝ 1 f x₀) :
     ∀ η > 0, ∃ R > 0, ∀ x ∈ Metric.ball x₀ R, ∀ y ∈ Metric.ball x₀ R,
@@ -99,7 +99,7 @@ private theorem scaled_rotation_smooth_at_contact {rho k : ℝ}
       (hSampleM.mul ((((ht.pow 2).mul hRefU).pow 2).sub (hRefV.pow 2)))
   exact hRot.of_le (by norm_num)
 
-private theorem scaled_rotation_sample_derivative {rho k : ℝ}
+theorem scaled_rotation_sample_derivative {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
     let c := -(rho*(-76+106*rho-72*rho^2)/(2*(1-rho)^2))
     HasFDerivAt (fun z : ℝ × ℝ => scaledRotatedMixed rho k (0,(k,k),z))
@@ -177,7 +177,7 @@ private theorem scaled_rotation_sample_difference {rho k : ℝ}
   rw [hDeriv] at h
   exact h
 
-private theorem scaled_rotated_mixed_at_ref {rho k t : ℝ} {x : ℝ × ℝ}
+theorem scaled_rotated_mixed_at_ref {rho k t : ℝ} {x : ℝ × ℝ}
     (hSep : 0 < capSep rho (t,k,x)) :
     scaledRotatedMixed rho k (t,x,x) = 0 := by
   let G := capSep rho (t,k,x)
@@ -267,7 +267,7 @@ theorem centered_mix_error {rho k R : ℝ}
   rw [hZero,sub_zero,hC,mul_comm k] at h
   exact h
 
-private theorem scaled_depth_of_depths {t : ℝ} (ht : t ≠ 0) (x : ℝ × ℝ) :
+theorem scaled_depth_of_depths {t : ℝ} (ht : t ≠ 0) (x : ℝ × ℝ) :
     scaledDepth t (depths (t,x)) = x := by
   apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [ht] <;> ring
 

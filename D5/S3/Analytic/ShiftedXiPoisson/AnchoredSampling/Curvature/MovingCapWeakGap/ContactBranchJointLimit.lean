@@ -81,7 +81,7 @@ private theorem nominal_rescaled_deficit
   rw [mul_comm m L]
   exact (hL.mul hRate).congr' hEq
 
-private theorem tendsto_shrinking_disagreement_slice
+theorem tendsto_shrinking_disagreement_slice
     {a d c s : ℝ → ℝ} {A G C : ℝ}
     (ha : Tendsto (fun t => a t/(s t)^2) (𝓝[>] (0:ℝ)) (𝓝 A))
     (hd : Tendsto d (𝓝[>] (0:ℝ)) (𝓝 G))
@@ -171,7 +171,7 @@ private theorem tendsto_shrinking_disagreement_slice
       exact hb.elim (fun h => hBoth.1.not_gt h.1.2) (fun h => hBoth.2.not_gt h.1.2)
     simp [hEmpty]
 
-private theorem normalized_slice_uniform_bound {a d c t s G C : ℝ}
+theorem normalized_slice_uniform_bound {a d c t s G C : ℝ}
     (ht : 0 < t) (hs : 0 < s) (hG : 0 < G) (hD : G/2 ≤ d) (hC : |c| ≤ C*s) :
     let slice := (volume : Measure ℝ) (quadraticSliceDisagreement a d c t)
     slice < ⊤ ∧ slice.toReal/(t*s) ≤ 16*C/G := by
