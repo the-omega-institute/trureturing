@@ -321,7 +321,7 @@ private theorem tendsto_disagreement_slice {a d c : ℝ → ℝ} {a₀ d₀ c₀
       exact hb.elim (fun h => hBoth.1.not_gt h.1.2) (fun h => hBoth.2.not_gt h.1.2)
     simp [hEmpty]
 
-private theorem affine_quadratic_level_null
+theorem affine_quadratic_level_null
     {g : ℝ → ℝ} (hg : Measurable g) {D k ε : ℝ} (hD : D ≠ 0) :
     (volume : Measure (ℝ × ℝ)) {z | g z.1 + D*(z.2-k)^2 = ε} = 0 := by
   let S : Set (ℝ × ℝ) := {z | g z.1 + D*(z.2-k)^2 = ε}
