@@ -7,6 +7,9 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.VertexConnectivi
 internal sealed class ShapeLDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.";
+    private const string DegreeEightPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.";
+    private const string DegreeTenPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.";
+    private const string DegreeTwelvePrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.";
     private static readonly LibraryNoteRef Paper =
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
@@ -56,7 +59,13 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("basic-potocnik-2026-shape-l-nonattainment"),
-                    ResolutionKind.Proved)),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(DegreeEightPrefix + "five_le_vertexConnectivity_of_degree_eight"),
+                     DeclarationHandle.Create(DegreeEightPrefix + "exists_degree_eight_shapeL"),
+                     DeclarationHandle.Create(DegreeTenPrefix + "six_le_vertexConnectivity_of_degree_ten"),
+                     DeclarationHandle.Create(DegreeTenPrefix + "exists_degree_ten_shapeL"),
+                     DeclarationHandle.Create(DegreeTwelvePrefix + "six_le_vertexConnectivity_of_degree_twelve"),
+                     DeclarationHandle.Create(DegreeTwelvePrefix + "exists_degree_twelve_shapeL")])),
             Describe.Lean(DescribeId.Create("degree-four-sharpness"),
                 DeclarationHandle.Create(Prefix + "exists_degree_four_shapeL"),
                 H("Sharpness at degree four"), StatementSource.WithoutFormula(),
@@ -76,7 +85,22 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 + "Deleting the independent set leaves the two matching edges disconnected. "
                 + "The composite-degree lower bound gives connectivity three."))),
                 DescribeRole.Theorem),
-            Paragraph(Text("The exact minima at composite degrees greater than four remain open here.")))));
+            Paragraph(Text("At degree six the exact minimum is four, as shown in the companion chapter.")),
+            Paragraph(
+                Text("For finite connected regular graphs of shape (L), the sharp lower bounds on vertex "
+                    + "connectivity at degrees eight, ten and twelve are five, six and six, respectively ("),
+                Ref(DegreeEightPrefix + "five_le_vertexConnectivity_of_degree_eight"), Text(", "),
+                Ref(DegreeTenPrefix + "six_le_vertexConnectivity_of_degree_ten"), Text(", "),
+                Ref(DegreeTwelvePrefix + "six_le_vertexConnectivity_of_degree_twelve"),
+                Text("). At degree eight, join two disjoint four-vertex cliques to five independent vertices ("),
+                Ref(DegreeEightPrefix + "exists_degree_eight_shapeL"),
+                Text("). At degree ten, join two disjoint five-vertex cliques to six independent vertices ("),
+                Ref(DegreeTenPrefix + "exists_degree_ten_shapeL"),
+                Text("). At degree twelve, take two copies of the categorical product of a triangle and a "
+                    + "six-vertex clique. Add two independent vertices per triangle coordinate, each adjacent "
+                    + "to the six vertices of that coordinate in each copy ("),
+                Ref(DegreeTwelvePrefix + "exists_degree_twelve_shapeL"),
+                Text("). In each construction, deleting the independent set separates the two copies.")))));
 
     private static Formula ShapePredicate() => All("V", F.Id("Type"),
         All("G", Call("SimpleGraph", F.Id("V")),

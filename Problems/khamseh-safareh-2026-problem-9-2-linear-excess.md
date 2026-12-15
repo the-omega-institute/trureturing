@@ -71,11 +71,16 @@ complement of the corresponding color graph.
 
 ## Triage
 
-The linear-excess subquestion is proved. The existence and value of the
-limit, and the questions about $t\geq4$ and the unbalanced cases of
-Question 1.2 in Problem 9.2, remain open here. The first sentence of
-Problem 9.1 and its full equality classification remain open pending the
-lower-leaf cases. [Issue #44255](https://github.com/the-omega-institute/trureturing/issues/44255)
+The linear-excess subquestion is proved. The frozen theorem
+`RamseyLimit.ramsey_ratio_tendsto` establishes existence of the balanced
+three-color limit. The questions about $t\geq4$ and the unbalanced cases
+of Question 1.2 in Problem 9.2 remain open here.
+[Problem 9.2 limit dossier](khamseh-safareh-2026-problem-9-2-limit-existence.md)
+
+In Problem 9.1, `Problem91.result` gives six as the least count with strict
+excess. The lower cases give equality for $2\leq a\leq5$, and
+`BlowupLowerBound.exists_no_spanning_copy` gives strict excess for $a\geq6$.
+[Problem 9.1 dossier](khamseh-safareh-balanced-double-star-minimum.md)
 
 ### What the settlement shows
 
@@ -89,9 +94,6 @@ For every integer $a\geq13$, the avoiding host has order $N>2a+2$.
 Restriction to smaller complete hosts preserves avoidance, so
 $R^3_2(D(a,a))\geq N+1>28a/13$. This gives $\delta=2/13$ and
 $\liminf_{a\to\infty} R^3_2(D(a,a))/a\geq28/13$.
-Determining the exact limit remains open.
-
 ## ASSUMED-UNVERIFIED
 
-The proposed scaling inequality for convergence awaits independent
-verification. [Issue #44353](https://github.com/the-omega-institute/trureturing/issues/44353)
+The exact numerical value of the balanced three-color limit remains open.

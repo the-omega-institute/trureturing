@@ -196,7 +196,8 @@ $(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$progr
 ifeq ($(wildcard Meta/tools-release.json),)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission"
 gate: resolve_topology_runtime = topology_runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${topology_runtime%/*}/engineering-project-files.txt:$${topology_runtime%/*}/historical-engineering-project-files.txt"
+gate: resolve_topology_runtime += topology_dir=$${topology_runtime%/*}; topology_files="$$topology_dir/engineering-project-files.txt:$$topology_dir/historical-engineering-project-files.txt"; if test -f "$$topology_dir/pre-worktree-retirement-engineering-project-files.txt"; then topology_files="$$topology_files:$$topology_dir/pre-worktree-retirement-engineering-project-files.txt:$$topology_dir/original-engineering-project-files.txt"; fi;
+gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$$topology_files"
 endif
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
 $(plan_targets): resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);

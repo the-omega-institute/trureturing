@@ -21,8 +21,7 @@ namespace D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryMod5Threshold
 open Polynomial
 open D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryDyadicBlockTransport
 open D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryBellGap (score)
-open private no_hit_of_side_certificate from
-  D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryDyadicThreshold
+open PellLaboratoryDyadicThreshold (no_hit_of_side_certificate)
 open BlockCoordinates
 
 private def states : Vector (BlockCoordinates (ZMod 5)) 5 :=

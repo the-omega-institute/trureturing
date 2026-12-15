@@ -7,7 +7,7 @@
    digest: Row padding and a bridged fresh clique transport triangle factors to clique factors in a connected graph. -/
 
 import D5.S3.Combinatorics.Graph.SpecialPartition.Partition
-import D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors
+import D5.S3.Combinatorics.Graph.TriangleFactors.Basic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Finset.Sum
 import Mathlib.Data.Fintype.EquivFin
