@@ -7,8 +7,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.EdgeLabeling;
 internal sealed class DDMOGTwoNodeOrnamentsDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The least common cycle length with two attachment nodes for every positive cycle count.",
-        H("Minimum lengths for two-node cycle ornaments"),
+        "The least common cycle length for every positive cycle count and the least pentagon count with two attachment nodes.",
+        H("Minimum lengths and the pentagon count for two-node cycle ornaments"),
         Blocks(Describe.Lean(
             DescribeId.Create("ddmog-two-node-minimum-lengths"),
             DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGTwoNodeOrnaments.twoNode_minimum_lengths"),
@@ -65,6 +65,33 @@ internal sealed class DDMOGTwoNodeOrnamentsDocument : IScribeDocumentDefinition
             DescribeRole.Theorem,
             openProblemResolutionClaim: new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-two-node-ornaments"),
+                ResolutionKind.Proved)),
+        Describe.Lean(
+            DescribeId.Create("ddmog-two-node-pentagon-minimum-count"),
+            DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGTwoNodeOrnaments.twoNode_pentagon_minimum_count"),
+            H("Question 1.9 at L = 5 and s = 2"),
+            StatementSource.FromAuthor(Disp(PentagonStatement())),
+            AssessedProvenance.FromRepo(
+                LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
+            Blocks(
+                Paragraph(Text("Fix the cycle length at five and the number of attachment nodes at two. "
+                    + "A count p is feasible, meaning 5 ∈ TwoNodeLengths(p), if some finite "
+                    + "oriented DDM base with its specified consecutive DDM labeling admits the "
+                    + "ornament. The p disjoint directed pentagons use the labels n+1 through n+5p, "
+                    + "where n is the base order. "
+                    + "The join is the unshifted weighted sum of Definitions 1.4 and 1.5. "
+                    + "<https://arxiv.org/html/2611.10196v1#S1.Thmtheorem9>")),
+                Paragraph(Text("Each of the two internal-weight magnitudes needs at least three "
+                    + "vertices to balance distinct positive labels on the two sign sides. This excludes "
+                    + "zero and one pentagon. Two pentagons have total label sum 10n+55, which is odd. "
+                    + "Balance at both magnitudes makes that total even.")),
+                Paragraph(Text("The minimum is attained on the edgeless base labeled 1 and 2. "
+                    + "In directed order the cycle labels are (3,7,4,5,6), (8,12,9,10,11), "
+                    + "and (16,15,14,17,13). The positive and negative label sums agree at each "
+                    + "magnitude, with sum 30 at magnitude 1 and 45 at magnitude 2."))),
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-two-node-pentagon-count"),
                 ResolutionKind.Proved)))));
 
     private static Formula Statement()
@@ -81,6 +108,16 @@ internal sealed class DDMOGTwoNodeOrnamentsDocument : IScribeDocumentDefinition
         return new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("p"), F.Id("Nat"),
             new Formula.Logic(new Formula.Relation(D(0), FormulaRelationOperator.LessThan, p),
                 FormulaLogicOperator.Implies, least));
+    }
+
+    private static Formula PentagonStatement()
+    {
+        var p = F.Id("p");
+        var feasible = new Formula.Relation(D(5), FormulaRelationOperator.MemberOf,
+            Call("TwoNodeLengths", p));
+        var naturals = Seq(Mathbb, Grp(F.Id("N")));
+        var counts = Seq(OpenBrace, p, Sp, InMacro, Sp, naturals, Sp, Mid, Sp, feasible, CloseBrace);
+        return Call("IsLeast", counts, D(3));
     }
 
     private static Formula Call(string name, params Formula[] args) =>
