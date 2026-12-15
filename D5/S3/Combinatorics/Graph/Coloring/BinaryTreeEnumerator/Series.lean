@@ -322,7 +322,7 @@ noncomputable def weight (f : V → ℕ) : ℕ →₀ ℕ :=
   ∑ v : V, Finsupp.single (f v) 1
 
 omit [PartialOrder V] in
-private theorem weight_degree (f : V → ℕ) : (weight f).degree = Fintype.card V := by
+theorem weight_degree (f : V → ℕ) : (weight f).degree = Fintype.card V := by
   simp [weight, map_sum, degree_single]
 
 omit [PartialOrder V] in

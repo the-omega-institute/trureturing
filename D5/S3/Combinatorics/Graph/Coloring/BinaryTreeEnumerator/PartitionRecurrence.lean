@@ -402,7 +402,7 @@ private theorem cover_root_or_branch {r : V} (hr : ∀ v, r ≤ v) (x : V) :
   exact (hr x).eq_or_lt.imp_right exists_covBy_le_of_lt
 
 omit [Fintype V] in
-private theorem covBy_iff_target {a b : V} :
+theorem covBy_iff_target {a b : V} :
     a ⋖ b ↔ a < b ∧ ¬ ∃ c : V, a < c ∧ c < b := by
   constructor
   · intro h
