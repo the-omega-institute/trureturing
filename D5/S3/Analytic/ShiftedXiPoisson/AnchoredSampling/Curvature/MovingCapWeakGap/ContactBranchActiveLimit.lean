@@ -186,14 +186,14 @@ private theorem active_depth_chart_tends_to {x : ℝ → ℝ × ℝ} {s d : ℝ 
   congr 1
   ring
 
-private theorem active_chart_order {x : ℝ × ℝ} {s d : ℝ} (hx : x.1 = x.2)
+theorem active_chart_order {x : ℝ × ℝ} {s d : ℝ} (hx : x.1 = x.2)
     (hs : 0 < s) (hd : 0 < d) (p : ℝ × ℝ) :
     (activeDepthChart x s d p).1 ≤ (activeDepthChart x s d p).2 ↔ 0 ≤ p.2 := by
   have hc : 0 < s^2/d := div_pos (sq_pos_of_pos hs) hd
   change x.1+s*p.1 ≤ x.2+s*p.1+s^2/d*p.2 ↔ 0 ≤ p.2
   rw [hx, le_add_iff_nonneg_right, mul_nonneg_iff_of_pos_left hc]
 
-private theorem active_depth_eq_shift (x : ℝ × ℝ) (s d : ℝ) (p : ℝ × ℝ) :
+theorem active_depth_eq_shift (x : ℝ × ℝ) (s d : ℝ) (p : ℝ × ℝ) :
     activeDepthChart x s d p = s • (p.1,p.1+s/d*p.2)+x := by
   apply Prod.ext
   · change x.1+s*p.1 = s*p.1+x.1
@@ -486,7 +486,7 @@ theorem active_chart_map {s d : ℝ} (hs : 0 < s) (hd : 0 < d) (x : ℝ × ℝ) 
   rw [Measure.map_smul _ hShear.measurable.aemeasurable,hShear.map_eq,
     Measure.map_smul _ hTranslate.measurable.aemeasurable,hTranslate.map_eq]
 
-private theorem active_volume_eq_integral
+theorem active_volume_eq_integral
     {E : Set ((ℝ × ℝ) × ℝ)} (hE : MeasurableSet E)
     (hFinite : ∀ᵐ z : ℝ × ℝ ∂volume, (volume : Measure ℝ) (Prod.mk z ⁻¹' E) < ⊤)
     {t s d : ℝ} (ht : 0 < t) (hs : 0 < s) (hd : 0 < d) (x : ℝ × ℝ) :
