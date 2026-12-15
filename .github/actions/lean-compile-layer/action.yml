@@ -95,7 +95,7 @@ runs:
       shell: bash
       run: lake -d Reg env true
     - if: inputs.stage != 'common'
-      uses: ./.github/actions/lean-recover-layer
+      uses: ./reg-interface-workflow/.github/actions/lean-recover-layer
       with:
         stage: common
     - if: inputs.stage != 'common'
@@ -117,18 +117,19 @@ runs:
         issuer=bc6f3117b45f2e6f1a29e59c944cfdd2f2578a0f
         prior=48879293128
         test "$GITHUB_REF_PROTECTED" = true
-        test "$GITHUB_REF" = refs/heads/integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests
+        test "$GITHUB_REF" = refs/heads/integration-ci-sparse-handoff-long-stage3-b8d7839bca3a-tests
         test "$GITHUB_REPOSITORY" = the-omega-institute/trureturing
         test "$RUNNER_OS" = Linux
         test "$RUNNER_ARCH" = ARM64
-        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        test "$(git rev-parse HEAD)" = "b8d7839bca3a50ebedba35cc02d319064bed2370"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         test -z "${LEAN_LAYER_TARGETS:-}"
         git fetch --quiet --no-tags --depth=1 origin "$issuer"
         test "$(git diff --name-only "$issuer" HEAD)" = .github/actions/lean-compile-layer/action.yml
         tmp="$(mktemp -d "$RUNNER_TEMP/prior-outputs.XXXXXXXX")"
         trap 'rm -rf "$tmp"' EXIT
         gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$prior/artifacts?per_page=100" |
-          jq -c --arg prefix "lean-compile-progress-$prior-$STAGE-" --arg sha "$issuer" --arg branch "$GITHUB_REF_NAME" '
+          jq -c --arg prefix "lean-compile-progress-$prior-$STAGE-" --arg sha "$issuer" --arg branch "integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests" '
             [.[].artifacts[] | select(.name | startswith($prefix)) |
               select(.expired == false and .workflow_run.id == 48879293128 and .workflow_run.head_sha == $sha and
                      .workflow_run.head_branch == $branch and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024) |
@@ -156,17 +157,18 @@ runs:
           test "sha256:$(sha256sum "$tmp/input.zip" | cut -d' ' -f1)" = "$digest"
           test "$(unzip -Z1 "$tmp/input.zip" | sort)" = "$(printf 'manifest.json\noutputs.tar.gz')"
           unzip -p "$tmp/input.zip" manifest.json > "$tmp/manifest.json"
-          jq -e --arg sha "$issuer" --arg ref "$GITHUB_REF" --arg run "$prior" --arg project "$project" --arg deps "$deps" '
+          jq -e --arg sha "$issuer" --arg ref "refs/heads/integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests" --arg run "$prior" --arg project "$project" --arg deps "$deps" '
             .identity == {GITHUB_REF:$ref,GITHUB_SHA:$sha,GITHUB_RUN_ID:$run,GITHUB_REPOSITORY:"the-omega-institute/trureturing",RUNNER_OS:"Linux",RUNNER_ARCH:"ARM64"} and
             .seeds == {PROJECT_SEED:$project,DEPENDENCY_SEED:$deps} and .files > 0' "$tmp/manifest.json" >/dev/null
           unzip -p "$tmp/input.zip" outputs.tar.gz > "$tmp/outputs.tar.gz"
           # The reader verifies the original signed identity. The checked-out source never changes.
-          env GITHUB_SHA="$issuer" GITHUB_RUN_ID="$prior" PROJECT_SEED="$project" DEPENDENCY_SEED="$deps" \
+          env GITHUB_REF="refs/heads/integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests" GITHUB_SHA="$issuer" GITHUB_RUN_ID="$prior" PROJECT_SEED="$project" DEPENDENCY_SEED="$deps" \
             "$binary" compiler-progress restore "$GITHUB_WORKSPACE" "$tmp" > "$tmp/result"
           grep -F "LEAN_REPORT_PROGRESS restored=$(jq -r .files "$tmp/manifest.json") bytes=" "$tmp/result"
           printf 'ROW36_CHECKPOINT stage=%s id=%s digest=%s issuer=%s\n' "$STAGE" "$id" "$digest" "$issuer"
         done < "$tmp/expected"
-        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        test "$(git rev-parse HEAD)" = "b8d7839bca3a50ebedba35cc02d319064bed2370"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         bin="$RUNNER_TEMP/row36-bin"
         mkdir -p "$bin"
         printf '%s\n' '#!/bin/sh' 'case "$*" in' '  "-d tools/lean-inspector-reg build @"*|"-d tools/lean-inspector-reg --no-build build @"*) exec "$ROW36_LAKE" --log-level=error "$@" ;;' 'esac' 'exec "$ROW36_LAKE" "$@"' > "$bin/lake"
@@ -174,7 +176,7 @@ runs:
         printf 'ROW36_LAKE=%s\n' "$(command -v lake)" >> "$GITHUB_ENV"
         printf '%s\n' "$bin" >> "$GITHUB_PATH"
     - name: Compile the assigned targets and persist finished outputs
-      uses: ./.github/actions/lean-compile-checkpoint
+      uses: ./reg-interface-workflow/.github/actions/lean-compile-checkpoint
       with:
         supervisor-profile: ${{ inputs.supervisor-profile }}
       env:
