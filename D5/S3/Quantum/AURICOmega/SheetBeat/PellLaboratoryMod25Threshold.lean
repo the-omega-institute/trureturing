@@ -20,8 +20,7 @@ namespace D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryMod25Threshold
 
 open Polynomial
 open PellLaboratoryBellGap (score)
-open private no_hit_of_side_certificate from
-  D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryDyadicThreshold
+open PellLaboratoryDyadicThreshold (no_hit_of_side_certificate)
 
 open PellLaboratoryDyadicBlockTransport
 open BlockCoordinates

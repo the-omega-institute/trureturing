@@ -96,15 +96,15 @@ end Four
 
 namespace Five
 /-- Matrix of monomial coefficients before Dicke normalization. -/
-private def a : Matrix (Fin 2) (Fin 6) ℤ :=
+def a : Matrix (Fin 2) (Fin 6) ℤ :=
   !![1,0,0,0,1,0; 0,-4,0,0,0,0]
-private def b : Matrix (Fin 2) (Fin 6) ℤ :=
+def b : Matrix (Fin 2) (Fin 6) ℤ :=
   !![0,0,0,-4,0,0; 1,0,0,0,1,0]
-private def za : Matrix (Fin 2) (Fin 6) ℤ :=
+def za : Matrix (Fin 2) (Fin 6) ℤ :=
   !![0,1,0,0,0,1; 0,0,-4,0,0,0]
-private def zb : Matrix (Fin 2) (Fin 6) ℤ :=
+def zb : Matrix (Fin 2) (Fin 6) ℤ :=
   !![0,0,0,0,-4,0; 0,1,0,0,0,1]
-private def rows : Fin 7 → Matrix (Fin 2) (Fin 6) ℤ :=
+def rows : Fin 7 → Matrix (Fin 2) (Fin 6) ℤ :=
   ![2 • (a + zb), a + zb, a - zb, 3 • b, b, 3 • za, za]
 
 set_option maxRecDepth 3000 in
@@ -112,10 +112,10 @@ private theorem gram :
     ∀ i j : Fin 6, (∑ r : Fin 7, ∑ x : Fin 2, rows r x i * rows r x j) =
     if i = j then 16 * (Nat.choose 5 i : ℤ) else 0 := by decide +kernel
 
-private def weight (i : Fin 6) : ℂ := Real.sqrt (Nat.choose 5 i)
+def weight (i : Fin 6) : ℂ := Real.sqrt (Nat.choose 5 i)
 private theorem wpos (i : Fin 6) : 0 < (Nat.choose 5 i : ℝ) := by
   exact_mod_cast Nat.choose_pos (by omega : i.val ≤ 5)
-private theorem wne (i : Fin 6) : weight i ≠ 0 := by
+theorem wne (i : Fin 6) : weight i ≠ 0 := by
   unfold weight
   exact_mod_cast (Real.sqrt_pos.2 (wpos i)).ne'
 private theorem wsquare (i : Fin 6) : weight i ^ 2 = Nat.choose 5 i := by
@@ -131,7 +131,7 @@ private theorem gramC (i j : Fin 6) :
       if i = j then 16 * (Nat.choose 5 i : ℂ) else 0 := by
   exact_mod_cast gram i j
 
-private theorem complete : (∑ r, (kraus r).conjTranspose * kraus r) = 1 := by
+theorem complete : (∑ r, (kraus r).conjTranspose * kraus r) = 1 := by
   ext i j
   simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, kraus]
   simp only [star_div₀, star_mul', star_ofNat, weight, Complex.star_def,

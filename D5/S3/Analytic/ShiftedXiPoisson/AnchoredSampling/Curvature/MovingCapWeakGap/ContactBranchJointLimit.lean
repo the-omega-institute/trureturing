@@ -633,7 +633,7 @@ theorem centered_order_finite
     rw [centered_depth_order ht]
     exact iff_of_false hNear.not_ge h.not_ge
 
-private theorem centered_order_unbounded
+theorem centered_order_unbounded
     {x : ℝ → ℝ × ℝ} {s : ℝ → ℝ}
     (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t)
     (hCut : Tendsto (fun t => ((x t).2-(x t).1)/s t) (𝓝[>] (0:ℝ)) atTop) :

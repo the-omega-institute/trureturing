@@ -18,14 +18,14 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four and six. For every
+at degrees four, six, and eight. For every
 composite integer $d$, every finite connected simple $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
-four and four at degree six. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430)
+four, four at degree six, and five at degree eight. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468)
 
 ## Motivation
 
@@ -73,6 +73,22 @@ six-vertex clique and the same edge-orbit obstruction. The second
 gives a five-regular induced graph on nine vertices. Handshaking
 requires an even number of odd-degree vertices. [Fragment and counting sources](../Library/GraphMetrics/basicpotocnik2026twoedgeorbits.md)
 
+At degree eight, the composite bound leaves connectivity three and four
+to exclude. The counts $ar=\kappa t$ and $8=kt$ with $k\ge2$, together
+with $a\ge9-\kappa$ and $a\ge9-r$, give $(\kappa,a,r,t)$ equal to
+$(3,12,1,4)$, $(4,8,1,2)$, $(4,16,1,4)$, or $(4,8,2,4)$. With $a=8$
+and $r=1$, the clique obstruction applies. With $r=1$ and $t=4$, the
+internal degree seven forces some edge to join vertices with different
+crossing neighbors. Edge transitivity forces this for every internal edge.
+Odd degree gives directed-edge transitivity by counting the two directed
+degrees of an orientation defined by an orbit. The seven internal neighbors
+would then split into at most three equal nonempty fibers of size at most
+four over the crossing-neighbor labels, which is impossible. For $r=2$,
+the labels are pairs of boundary vertices. Counting their intersections
+with a fixed label gives $6=6c+m$, with common edge intersection size $c$
+and intersection size $m\le2$ at the unique nonneighbor. Thus $c=1$
+and $m=0$, forcing eight distinct pairs from a set of four.
+
 ## Falsifier
 
 A finite connected simple composite-degree regular graph of shape (L)
@@ -83,6 +99,9 @@ would invalidate the degree-four construction. A connected simple 6-regular
 graph of shape (L) with connectivity at most three would refute the
 degree-six bound. The degree-six construction requires degree six,
 two vertex orbits, two unordered edge orbits, and a separating set of four.
+A connected simple 8-regular graph of shape (L) with connectivity at most
+four would refute the degree-eight bound. The degree-eight construction
+requires the stated degree, vertex and edge orbits, and a five-vertex cut.
 
 ## Evidence
 
@@ -104,15 +123,24 @@ parts. Permutations of the triangles and of the independent vertices
 give transitivity on the claimed orbits. Deleting the independent
 vertices separates the triangles. [Degree-six Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeSix.lean)
 
+The degree-eight module proves `five_le_vertexConnectivity_of_degree_eight`
+and `exists_degree_eight_shapeL`. The witness joins two disjoint
+four-vertex cliques to a five-vertex independent set. Clique edges have
+seven common neighbors and crossing edges have three. This distinguishes
+the clique vertices under the full automorphism group. Permuting the
+cliques, their vertices, and the independent set gives the required
+transitivity. Deleting the independent set separates the cliques.
+[Degree-eight Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.lean)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
-module certifies sharpness at degree four. The companion module gives the
-exact minimum at degree six by a universal bound and a connected example.
+module certifies sharpness at degree four. The companion modules give the
+exact minima at degrees six and eight by universal bounds and connected examples.
 
 ## ASSUMED-UNVERIFIED
 
-The exact minima at composite degrees above six are outside this dossier's
+The exact minima at composite degrees above eight are outside this dossier's
 proved scope. Literature priority beyond the versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)
