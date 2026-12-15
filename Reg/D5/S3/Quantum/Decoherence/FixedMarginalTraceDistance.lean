@@ -125,13 +125,13 @@ private theorem endpoints_rejected.{u, v} : ¬ endpointsArena.{u, v}.Law leakage
   norm_num at hbad
 
 private abbrev cutoffSignature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => Bool)
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
 
 private def cutoffActual : Realization cutoffSignature :=
-  realize cutoffSignature (fun _ _ e => decide (e ≤ 1)) (fun x => nomatch x)
+  realize cutoffSignature (fun _ _ e => e) (fun x => nomatch x)
 
 private def cutoffRejected : Realization cutoffSignature :=
-  realize cutoffSignature (fun _ _ _ => false) (fun x => nomatch x)
+  realize cutoffSignature (fun _ _ _ => 2) (fun x => nomatch x)
 
 private abbrev cutoffArena.{u, v} : Arena where
   signature := cutoffSignature
@@ -139,24 +139,24 @@ private abbrev cutoffArena.{u, v} : Arena where
     [DecidableEq S] [DecidableEq E] [Nonempty S] [Nontrivial E]
     (a : E → ℂ) (ha : star a ⬝ᵥ a = 1) (e : ℝ),
     (∃ X : DensityState (S × E), leakage a X = e ∧ distance a ha X = e) ↔
-      0 ≤ e ∧ R.readout () () e = true
+      0 ≤ e ∧ R.readout () () e ≤ 1
 
 private theorem cutoff_bridge.{u, v} : (type_of% @lower_endpoint_attainable.{u, v}) ↔
-    cutoffArena.{u, v}.Law cutoffActual := by
-  simp only [cutoffActual, realize, decide_eq_true_eq]
+    cutoffArena.{u, v}.Law cutoffActual :=
+  Iff.rfl
 
 private theorem cutoff_rejected.{u, v} : ¬ cutoffArena.{u, v}.Law cutoffRejected := by
   intro h
   have hzero := (lower_endpoint_attainable (S := ULift.{u} Unit)
     firstBasis.{v} firstBasis_unit 0).mpr (by simp)
   have hbad := ((h (S := ULift.{u} Unit) firstBasis.{v} firstBasis_unit 0).mp hzero).2
-  change false = true at hbad
-  contradiction
+  change (2 : ℝ) ≤ 1 at hbad
+  norm_num at hbad
 
 private theorem cutoff_dependence : ObservationalDependence cutoffSignature cutoffActual := by
   intro _
   refine ⟨(), 0, 2, ?_⟩
-  change decide ((0 : ℝ) ≤ 1) ≠ decide ((2 : ℝ) ≤ 1)
+  change (0 : ℝ) ≠ 2
   norm_num
 
 def lowerFamily.{u, v} :
@@ -267,7 +267,7 @@ def cutoffRegistration.{u, v} :
   realization := .source cutoffArena.{u, v} ⟨cutoffFamily.{u, v}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize cutoffSignature (fun _ _ e => decide (e ≤ 1)) (fun x => nomatch x))
+  readout := some (realize cutoffSignature (fun _ _ e => e) (fun x => nomatch x))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -278,17 +278,14 @@ def cutoffRegistration.{u, v} :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "arg", "arg"]
-      stateBinder := 0
+        "body", "body", "body", "arg", "arg", "fn", "arg"]
+      stateBinder := 10
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
-
-private def originActual : Realization cutoffSignature :=
-  realize cutoffSignature (fun _ _ e => decide (e = 0)) (fun x => nomatch x)
 
 private abbrev originArena.{u, v} : Arena where
   signature := cutoffSignature
@@ -296,11 +293,11 @@ private abbrev originArena.{u, v} : Arena where
     [DecidableEq S] [DecidableEq E] [Nonempty S] [Subsingleton E]
     (a : E → ℂ) (ha : star a ⬝ᵥ a = 1) (e d : ℝ),
     (∃ X : DensityState (S × E), leakage a X = e ∧ distance a ha X = d) ↔
-      R.readout () () e = true ∧ d = 0
+      R.readout () () e = 0 ∧ d = 0
 
 private theorem origin_bridge.{u, v} : (type_of% @singleton_environment_region.{u, v}) ↔
-    originArena.{u, v}.Law originActual := by
-  simp only [originActual, realize, decide_eq_true_eq]
+    originArena.{u, v}.Law cutoffActual :=
+  Iff.rfl
 
 private theorem origin_rejected.{u, v} : ¬ originArena.{u, v}.Law cutoffRejected := by
   intro h
@@ -308,24 +305,18 @@ private theorem origin_rejected.{u, v} : ¬ originArena.{u, v}.Law cutoffRejecte
   have ha : star a ⬝ᵥ a = 1 := by simp [dotProduct, a]
   have hzero := (singleton_environment_region (S := ULift.{u} Unit) a ha 0 0).mpr ⟨rfl, rfl⟩
   have hbad := ((h (S := ULift.{u} Unit) a ha 0 0).mp hzero).1
-  change false = true at hbad
-  contradiction
-
-private theorem origin_dependence : ObservationalDependence cutoffSignature originActual := by
-  intro _
-  refine ⟨(), 0, 1, ?_⟩
-  change decide ((0 : ℝ) = 0) ≠ decide ((1 : ℝ) = 0)
-  norm_num
+  change (2 : ℝ) = 0 at hbad
+  norm_num at hbad
 
 def originFamily.{u, v} :
     Registration originArena.{u, v} (type_of% @singleton_environment_region.{u, v}) where
-  actual := originActual
+  actual := cutoffActual
   bridge := origin_bridge
   variation := ⟨origin_bridge.mp (@singleton_environment_region.{u, v}),
     cutoffRejected, origin_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    originArena.Law originActual cutoffRejected origin_rejected
-  dependence := origin_dependence
+    originArena.Law cutoffActual cutoffRejected origin_rejected
+  dependence := cutoff_dependence
 
 def originRegistration.{u, v} :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -341,7 +332,7 @@ def originRegistration.{u, v} :
   realization := .source originArena.{u, v} ⟨originFamily.{u, v}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize cutoffSignature (fun _ _ e => decide (e = 0)) (fun x => nomatch x))
+  readout := some (realize cutoffSignature (fun _ _ e => e) (fun x => nomatch x))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -352,11 +343,11 @@ def originRegistration.{u, v} :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
-      stateBinder := 0
+        "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 10
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

@@ -260,7 +260,7 @@ theorem distance_at_leakage_endpoints (a : E → ℂ) (ha : star a ⬝ᵥ a = 1)
   · exact le_antisymm (by rw [ho]; exact traceDistance_le_one _ _) hlo
 
 /-- A one-dimensional environment gives the origin for every joint density. -/
-theorem singleton_environment [Subsingleton E] (a : E → ℂ) (ha : star a ⬝ᵥ a = 1)
+private theorem singleton_environment [Subsingleton E] (a : E → ℂ) (ha : star a ⬝ᵥ a = 1)
     (X : DensityState (S × E)) : leakage a X = 0 ∧ distance a ha X = 0 := by
   have hp : LabelResetBandwidth.pure a = 1 := by
     ext i j

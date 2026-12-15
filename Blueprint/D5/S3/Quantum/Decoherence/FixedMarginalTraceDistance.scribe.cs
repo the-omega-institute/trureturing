@@ -22,12 +22,11 @@ internal sealed class FixedMarginalTraceDistanceDocument : IScribeDocumentDefini
             Item("distance_at_leakage_endpoints", "Zero and complete leakage", LeakageEndpoints(),
                 "At zero leakage the complementary projection annihilates the density. At complete leakage "
                 + "the lower bound meets the unit upper bound for distances between densities."),
-            Item("singleton_environment", "One-dimensional environment", SingletonEnvironment(),
-                "The prescribed vector spans the environment. Every joint density has zero leakage and "
-                + "zero distance to its reset."),
             Item("singleton_environment_region", "Attainment in a one-dimensional environment",
                 SingletonRegion(),
-                "A retained product direction gives a joint density in every nonempty system. Its leakage "
+                "The prescribed vector spans the environment, so every joint density has zero leakage "
+                + "and zero distance to its reset. A retained product direction gives a joint density in "
+                + "every nonempty system. Its leakage "
                 + "and distance are both zero, the only coordinates in this dimension regime."),
             Item("lower_endpoint_attainable", "Attainment of the lower distance endpoint",
                 LowerAttainment(),
@@ -59,14 +58,6 @@ internal sealed class FixedMarginalTraceDistanceDocument : IScribeDocumentDefini
         return AllStates(s, b, a, x, Implies(
             new Formula.Logic(EqTo(e, D(0)), FormulaLogicOperator.Or, EqTo(e, D(1))),
             EqTo(Call("distance", a, x), e)));
-    }
-
-    private static Formula SingletonEnvironment()
-    {
-        Formula s = F.Id("S"), b = F.Id("E"), a = F.Id("a"), x = F.Id("X");
-        return AllStates(s, b, a, x,
-            Implies(Call("Subsingleton", b),
-                And(EqTo(Call("leakage", a, x), D(0)), EqTo(Call("distance", a, x), D(0)))));
     }
 
     private static Formula SingletonRegion()
