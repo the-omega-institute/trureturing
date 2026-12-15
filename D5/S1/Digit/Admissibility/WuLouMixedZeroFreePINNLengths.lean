@@ -210,16 +210,6 @@ private theorem residue_length {p : ℕ} [Fact p.Prime] {ds : List ℕ} {a : ℕ
   rw [cast_sum_eq ds (a : ZMod p) hresidue] at hsum
   exact ⟨ha, (ZMod.natCast_eq_zero_iff ds.length p).mp ((mul_eq_zero.mp hsum).resolve_left ha)⟩
 
-private theorem order_ten_mod_seven : orderOf (10 : ZMod 7) = 6 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by decide : 0 < 6) (by decide)
-  intro p hp hdiv
-  change p ∣ 2 * 3 at hdiv
-  rcases hp.dvd_mul.mp hdiv with h₂ | h₃
-  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h₂
-    decide
-  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h₃
-    decide
-
 open scoped BigOperators in
 private theorem six_dvd_length {ds : List ℕ} {a : ℕ}
     (hvalue : 7 ∣ (Nat.ofDigits 10 ds : ℕ)) (ha : (a : ZMod 7) ≠ 0)
@@ -229,7 +219,16 @@ private theorem six_dvd_length {ds : List ℕ} {a : ℕ}
   have hrep := (mul_eq_zero.mp hz).resolve_left ha
   have hpow := geom_sum_mul (10 : ZMod 7) ds.length
   rw [hrep, zero_mul] at hpow
-  rw [← order_ten_mod_seven, orderOf_dvd_iff_pow_eq_one]
+  have horder : orderOf (10 : ZMod 7) = 6 := by
+    apply orderOf_eq_of_pow_and_pow_div_prime (by decide : 0 < 6) (by decide)
+    intro p hp hdiv
+    change p ∣ 2 * 3 at hdiv
+    rcases hp.dvd_mul.mp hdiv with h₂ | h₃
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h₂
+      decide
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h₃
+      decide
+  rw [← horder, orderOf_dvd_iff_pow_eq_one]
   exact sub_eq_zero.mp hpow.symm
 
 /-- Necessary lengths for a mixed primitive positive decimal digit list after the swap reduction. -/
