@@ -333,11 +333,11 @@ open Equiv MulAction
 
 /-- The identical-neighborhood classes of a left-transitive relation have equal size.
 That size divides the left part size and every positive right degree. -/
-private theorem left_neighborhood_injective {A B : Type*} [Fintype A] [Fintype B]
-    (R : A → B → Prop) [DecidableRel R] {p : ℕ} (hp : Nat.Prime p)
-    (hndvd : ¬p ∣ Fintype.card A)
-    (hleft : ∀ a, (univ.filter (R a)).card = p)
-    (hright : ∀ b, (univ.filter fun a => R a b).card = p)
+theorem left_neighborhood_injective {A B : Type*} [Fintype A] [Fintype B]
+    (R : A → B → Prop) [DecidableRel R] {q : ℕ} (hq : 0 < q)
+    (hcop : (Fintype.card A).Coprime q)
+    (hleft : ∀ a, (univ.filter (R a)).card = q)
+    (hright : ∀ b, (univ.filter fun a => R a b).card = q)
     (H : Subgroup (Perm A × Perm B))
     (hpres : ∀ (g : H) a b, R (g.val.1 a) (g.val.2 b) ↔ R a b)
     (htrans : ∀ a a', ∃ g : H, g.val.1 a = a') :
@@ -375,10 +375,10 @@ private theorem left_neighborhood_injective {A B : Type*} [Fintype A] [Fintype B
     exact dvd_mul_right m (S.image N).card
   have ht : m ∣ Fintype.card A := hdvd univ (by simp)
   have hNpos : 0 < (N a).card := by
-    rw [show (N a).card = p from hleft a]
-    exact hp.pos
+    rw [show (N a).card = q from hleft a]
+    exact hq
   obtain ⟨b, hb⟩ := card_pos.mp hNpos
-  have hdeg : m ∣ p := by
+  have hdeg : m ∣ q := by
     rw [← hright b]
     apply hdvd
     intro x hx y hy
@@ -387,7 +387,7 @@ private theorem left_neighborhood_injective {A B : Type*} [Fintype A] [Fintype B
     rw [hy]
     exact (hmem x b).mpr hx
   have hm : (C a).card = 1 :=
-    ((Nat.dvd_prime hp).mp hdeg).resolve_right (fun h => hndvd (h ▸ ht))
+    Nat.eq_one_of_dvd_coprimes hcop ht hdeg
   have ha : a ∈ C a := by simp [C]
   have ha' : a' ∈ C a := by simp [C, haa']
   obtain ⟨x, hx⟩ := card_eq_one.mp hm
@@ -423,7 +423,8 @@ private theorem prime_two_fiber_obstruction {A B : Type*} [Fintype A] [Fintype B
     rw [hA]
     exact Nat.not_dvd_of_lt_of_lt_mul_succ (k := 1) (by simpa using hpt)
       (by simpa [Nat.mul_comm] using ht2)
-  have hinj := left_neighborhood_injective R hp hndvd hleft hright H hpres htrans
+  have hinj := left_neighborhood_injective R hp.pos (hp.coprime_iff_not_dvd.mpr hndvd).symm
+    hleft hright H hpres htrans
   have hApos : 0 < Fintype.card A := by omega
   let a : A := Classical.choice (Fintype.card_pos_iff.mp hApos)
   let N : Finset B := univ.filter (R a)
@@ -523,14 +524,20 @@ private theorem prime_two_fiber_obstruction {A B : Type*} [Fintype A] [Fintype B
 
 omit [Fintype V] [DecidableEq V] in
 /-- Restrict atom automorphisms preserving two label fibers to permutation pairs. -/
-private theorem prime_fibers_of_arc_trans {p t : ℕ}
-    (hp : Nat.Prime p) (hp5 : 5 ≤ p) (ht : 2 * t = 3 * p + 1)
-    (S T : Finset V) (hS : S.card = t) (hT : T.card = t)
-    (hleft : ∀ x ∈ S, (T.bipartiteAbove G.Adj x).card = p)
-    (hright : ∀ y ∈ T, (S.bipartiteBelow G.Adj y).card = p)
+theorem relation_of_fiber_arc_trans {q : ℕ} (hq : 0 < q)
+    (S T : Finset V)
+    (hleft : ∀ x ∈ S, (T.bipartiteAbove G.Adj x).card = q)
+    (hright : ∀ y ∈ T, (S.bipartiteBelow G.Adj y).card = q)
     (harc : ∀ x ∈ S, ∀ y ∈ T, ∀ x' ∈ S, ∀ y' ∈ T, G.Adj x y → G.Adj x' y' →
       ∃ f : G ≃g G, f x = x' ∧ f y = y' ∧
-        (∀ v, f v ∈ S ↔ v ∈ S) ∧ (∀ v, f v ∈ T ↔ v ∈ T)) : False := by
+        (∀ v, f v ∈ S ↔ v ∈ S) ∧ (∀ v, f v ∈ T ↔ v ∈ T)) :
+    let R (x : S) (y : T) := G.Adj x.val y.val
+    (∀ x : S, (univ.filter (R x)).card = q) ∧
+      (∀ y : T, (univ.filter fun x => R x y).card = q) ∧
+      ∃ H : Subgroup (Perm S × Perm T),
+        (∀ (g : H) x y, R (g.val.1 x) (g.val.2 y) ↔ R x y) ∧
+        (∀ x x' : S, ∃ g : H, g.val.1 x = x') ∧
+        ∀ x y y', R x y → R x y' → ∃ g : H, g.val.1 x = x ∧ g.val.2 y = y' := by
   classical
   let R (x : S) (y : T) := G.Adj x.val y.val
   let H : Subgroup (Perm S × Perm T) := {
@@ -542,7 +549,7 @@ private theorem prime_fibers_of_arc_trans {p t : ℕ}
       change R (g.1.symm x) (g.2.symm y) ↔ R x y
       simpa only [Equiv.apply_symm_apply] using (hg (g.1.symm x) (g.2.symm y)).symm
   }
-  have hleft' (x : S) : (univ.filter (R x)).card = p := by
+  have hleft' (x : S) : (univ.filter (R x)).card = q := by
     rw [← hleft x x.property, ← card_map (Function.Embedding.subtype (· ∈ T))]
     congr 1
     ext y
@@ -552,7 +559,7 @@ private theorem prime_fibers_of_arc_trans {p t : ℕ}
       exact ⟨z.property, hz⟩
     · rintro ⟨hy, hadj⟩
       exact ⟨⟨y, hy⟩, hadj, rfl⟩
-  have hright' (y : T) : (univ.filter fun x => R x y).card = p := by
+  have hright' (y : T) : (univ.filter fun x => R x y).card = q := by
     rw [← hright y y.property, ← card_map (Function.Embedding.subtype (· ∈ S))]
     congr 1
     ext x
@@ -570,15 +577,14 @@ private theorem prime_fibers_of_arc_trans {p t : ℕ}
     let τ := Perm.subtypePerm f.toEquiv hfT
     exact ⟨⟨(σ, τ), fun _ _ => f.map_adj_iff⟩, Subtype.ext hfx, Subtype.ext hfy⟩
   have hneighbor (x : S) : ∃ y : T, R x y := by
-    obtain ⟨y, hy⟩ := card_pos.mp ((hleft' x).symm ▸ hp.pos)
+    obtain ⟨y, hy⟩ := card_pos.mp ((hleft' x).symm ▸ hq)
     exact ⟨y, (mem_filter.mp hy).2⟩
-  exact prime_two_fiber_obstruction hp hp5 ht (by simpa using hS) (by simpa using hT)
-    R hleft' hright' H (fun g => g.property) (fun x x' => by
-      obtain ⟨y, hy⟩ := hneighbor x
-      obtain ⟨y', hy'⟩ := hneighbor x'
-      obtain ⟨g, hg, _⟩ := htrans x x' y y' hy hy'
-      exact ⟨g, hg⟩)
-    (fun x y y' => htrans x x y y')
+  refine ⟨hleft', hright', H, (fun g => g.property), ?_, fun x y y' => htrans x x y y'⟩
+  intro x x'
+  obtain ⟨y, hy⟩ := hneighbor x
+  obtain ⟨y', hy'⟩ := hneighbor x'
+  obtain ⟨g, hg, _⟩ := htrans x x' y y' hy hy'
+  exact ⟨g, hg⟩
 
 /-- A singly labeled atom of internal degree `3 * p` cannot have boundary size at most five. -/
 private theorem prime_atom_small_boundary_obstruction (hL : ShapeL G U) (hA : IsAtom G A)
@@ -840,8 +846,12 @@ private theorem prime_atom_small_boundary_obstruction (hL : ShapeL G U) (hA : Is
   let b := label x
   have hbB := hlabelB hx
   obtain ⟨hcb, hcB⟩ := mem_erase.mp (hLsubset x hx hc)
-  apply prime_fibers_of_arc_trans (G := G) hp hp5 htEq (F b) (F c)
-    (hF b hbB) (hF c hcB) (hdeg b c hcB hcb)
+  refine (fun hdata => ?_) (relation_of_fiber_arc_trans (G := G) hp.pos
+    (F b) (F c) (hdeg b c hcB hcb) ?_ ?_)
+  · obtain ⟨hl, hr, H, hpres, htrans, hlocal⟩ := hdata
+    exact prime_two_fiber_obstruction hp hp5 htEq (by simpa using hF b hbB)
+      (by simpa using hF c hcB) (fun (v : F b) (w : F c) => G.Adj v.val w.val)
+      hl hr H hpres htrans hlocal
   · intro y hy
     rw [show (F b).bipartiteBelow G.Adj y = (F b).bipartiteAbove G.Adj y by
       ext v
