@@ -124,78 +124,6 @@ private theorem atom_single_label_divisor {n t : ℕ} (hn : Odd n) (htn : t < n)
   · have hpos : 0 < (boundary G A).card := card_pos.mpr ⟨label x, hlabel_boundary hx⟩
     omega
 
-private abbrev crossingLabel (G : SimpleGraph V) [DecidableRel G.Adj]
-    (U : Finset V) (v : V) : Finset V :=
-  (univ \ U).bipartiteAbove G.Adj v
-
-private theorem crossingLabel_subset_boundary (hsub : A ⊆ U) {v : V} (hv : v ∈ A) :
-    crossingLabel G U v ⊆ boundary G A := by
-  intro z hz
-  simp only [crossingLabel, mem_bipartiteAbove, mem_sdiff, mem_univ, true_and] at hz
-  exact mem_boundary.mpr ⟨fun h => hz.1 (hsub h), v, hv, hz.2⟩
-
-/-- The sum of intersections with a fixed label splits into a constant contribution
-from each internal edge and a residual sum over the other atom vertices. -/
-private theorem atom_label_intersection_split {r t n : ℕ} (hL : ShapeL G U)
-    (hsub : A ⊆ U) (hA : A.Nonempty) (hn : 0 < n)
-    (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t)
-    (hr : ∀ v ∈ A, (crossingLabel G U v).card = r)
-    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = n) :
-    ∃ c : ℕ, (∀ v ∈ A, ∀ w ∈ A, G.Adj v w →
-        (crossingLabel G U v ∩ crossingLabel G U w).card = c) ∧
-      ∀ v ∈ A, n * c +
-        ∑ w ∈ (A.erase v \ A.bipartiteAbove G.Adj v),
-          (crossingLabel G U v ∩ crossingLabel G U w).card = r * (t - 1) := by
-  classical
-  let label := crossingLabel G U
-  obtain ⟨a, ha⟩ := hA
-  obtain ⟨b, hb⟩ : (A.bipartiteAbove G.Adj a).Nonempty :=
-    card_pos.mp ((hdegree a ha).symm ▸ hn)
-  obtain ⟨hbA, hab⟩ := (mem_bipartiteAbove G.Adj).mp hb
-  let c := (label a ∩ label b).card
-  have hmap (f : G ≃g G) (v w : V) :
-      (label v ∩ label w).card = (label (f v) ∩ label (f w)).card := by
-    apply card_equiv f.toEquiv
-    intro z
-    change z ∈ label v ∩ label w ↔ f z ∈ label (f v) ∩ label (f w)
-    simp only [label, crossingLabel, mem_inter, mem_bipartiteAbove, mem_sdiff, mem_univ,
-      true_and, hL.preserves, f.map_adj_iff]
-  have hedge (v : V) (hv : v ∈ A) (w : V) (hw : w ∈ A) (hvw : G.Adj v w) :
-      (label v ∩ label w).card = c := by
-    obtain ⟨f, ⟨hf₁, hf₂⟩ | ⟨hf₁, hf₂⟩⟩ :=
-      hL.internal_trans (hsub ha) (hsub hbA) (hsub hv) (hsub hw) hab hvw
-    · simpa only [hf₁, hf₂] using (hmap f a b).symm
-    · simpa only [hf₁, hf₂, inter_comm (label w) (label v)] using (hmap f a b).symm
-  refine ⟨c, hedge, fun v hv => ?_⟩
-  let N := A.bipartiteAbove G.Adj v
-  have hNsub : N ⊆ A.erase v := by
-    intro w hw
-    obtain ⟨hwA, hvw⟩ := (mem_bipartiteAbove G.Adj).mp hw
-    exact mem_erase.mpr ⟨hvw.ne.symm, hwA⟩
-  have hNsum : ∑ w ∈ N, (label v ∩ label w).card = n * c := by
-    rw [sum_const_nat (fun w hw => by
-      obtain ⟨hwA, hvw⟩ := (mem_bipartiteAbove G.Adj).mp hw
-      exact hedge v hv w hwA hvw), hdegree v hv]
-  rw [← hNsum, add_comm, sum_sdiff hNsub]
-  calc
-    _ = ∑ w ∈ A.erase v, ((label v).bipartiteAbove G.Adj w).card := by
-      refine sum_congr rfl fun w _ => congrArg Finset.card ?_
-      ext z
-      simp only [label, crossingLabel, mem_inter, mem_bipartiteAbove, mem_sdiff, mem_univ, true_and]
-      tauto
-    _ = ∑ z ∈ label v, ((A.erase v).bipartiteBelow G.Adj z).card :=
-      sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow G.Adj
-    _ = (label v).card * (t - 1) := by
-      apply sum_const_nat
-      intro z hz
-      have hvz : G.Adj v z := ((mem_bipartiteAbove G.Adj).mp hz).2
-      have hmem : v ∈ A.bipartiteBelow G.Adj z := (mem_bipartiteBelow G.Adj).mpr ⟨hv, hvz⟩
-      change ((A.erase v).filter (fun w => G.Adj w z)).card = t - 1
-      rw [filter_erase]
-      change ((A.bipartiteBelow G.Adj z).erase v).card = t - 1
-      rw [card_erase_of_mem hmem, ht z (crossingLabel_subset_boundary hsub hv hz)]
-    _ = r * (t - 1) := congrArg (fun a => a * (t - 1)) (hr v hv)
-
 private theorem atom_pair_label_obstruction {n t : ℕ} (hL : ShapeL G U) (hsub : A ⊆ U)
     (hA : A.Nonempty) (hn : 0 < n) (hsize : A.card < n + t)
     (hlabels : Nat.choose (boundary G A).card 2 < A.card) (hsum_degree : 2 * (t - 1) = n)
@@ -380,20 +308,20 @@ private def productIso (copies : Equiv.Perm (ULift.{u} (Fin 2))) (p : Equiv.Perm
     intro x y
     cases x <;> cases y <;> simp [productGraph, productAdj]
 
-private theorem perm_maps_pair {X : Type*} {x y a b : X} (hxy : x ≠ y)
-    (hab : a ≠ b) : ∃ f : Equiv.Perm X, f x = a ∧ f y = b := by
-  obtain ⟨f, hf⟩ := Equiv.Perm.exists_extending_pair ![x, y] ![a, b]
-    (Matrix.injective_pair_iff_ne.mpr hxy) (Matrix.injective_pair_iff_ne.mpr hab)
-  exact ⟨f, hf 0, hf 1⟩
-
 private theorem product_internal_trans (u v x y : ProductVertex.{u} s)
     (huv : productAdj (.inl u) (.inl v)) (hxy : productAdj (.inl x) (.inl y)) :
     ∃ f : productGraph.{u} (s := s) ≃g productGraph.{u} (s := s),
       f (.inl u) = .inl x ∧ f (.inl v) = .inl y := by
   obtain ⟨huv₀, huv₁, huv₂⟩ := huv
   obtain ⟨hxy₀, hxy₁, hxy₂⟩ := hxy
-  obtain ⟨p, hp₁, hp₂⟩ := perm_maps_pair huv₁ hxy₁
-  obtain ⟨q, hq₁, hq₂⟩ := perm_maps_pair huv₂ hxy₂
+  obtain ⟨p, hp⟩ := Equiv.Perm.exists_extending_pair ![u.2.1, v.2.1] ![x.2.1, y.2.1]
+    (Matrix.injective_pair_iff_ne.mpr huv₁) (Matrix.injective_pair_iff_ne.mpr hxy₁)
+  obtain ⟨q, hq⟩ := Equiv.Perm.exists_extending_pair ![u.2.2, v.2.2] ![x.2.2, y.2.2]
+    (Matrix.injective_pair_iff_ne.mpr huv₂) (Matrix.injective_pair_iff_ne.mpr hxy₂)
+  have hp₁ : p u.2.1 = x.2.1 := hp 0
+  have hp₂ : p v.2.1 = y.2.1 := hp 1
+  have hq₁ : q u.2.2 = x.2.2 := hq 0
+  have hq₂ : q v.2.2 = y.2.2 := hq 1
   refine ⟨productIso (Equiv.swap u.1 x.1) p q (Equiv.refl _), ?_, ?_⟩
   · change Sum.inl (Equiv.swap u.1 x.1 u.1, p u.2.1, q u.2.2) = Sum.inl x
     simp [hp₁, hq₁]

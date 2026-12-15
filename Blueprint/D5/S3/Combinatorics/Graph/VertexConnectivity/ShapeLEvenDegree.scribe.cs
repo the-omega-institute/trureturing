@@ -6,6 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.VertexConnectivi
 internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.";
+    private const string DegreeTwelvePrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.";
     private static readonly LibraryNoteRef Paper =
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
@@ -23,8 +24,9 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                         "Let d ≥ 12 be even and congruent to zero or two modulo six. "
                         + "Every finite connected simple d-regular graph of shape (L) under "
                         + "the full automorphism group has vertex connectivity at least six.")),
-                    Paragraph(Text(
-                        "The degree-twelve theorem supplies the base case. For d = 2s with s ≥ 7, "
+                    Paragraph(
+                        Ref(DegreeTwelvePrefix + "six_le_vertexConnectivity_of_degree_twelve"),
+                        Text(" supplies the base case. For d = 2s with s ≥ 7, "
                         + "suppose the connectivity κ is at most five and take a minimum-cut atom of size a. "
                         + "Let r be the crossing degree of an atom vertex and let t be the number of "
                         + "atom neighbors of a boundary vertex. Then ar = κt, 2s = kt with k ≥ 2, "
