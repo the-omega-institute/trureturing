@@ -27,3 +27,9 @@ The introduction on printed page 1 states the RH-to-density implication.
 Section 3.1 presents that implication as the proposed necessary condition.
 Corollary 3 gives a zero-free half-plane from the density premise.
 [Introduction](https://arxiv.org/pdf/2309.09171v1#page=1) · [Corollary 3 and §3.1](https://arxiv.org/pdf/2309.09171v1#page=4)
+
+## Verified locator
+
+[DOI 10.48550/arXiv.2309.09171](https://doi.org/10.48550/arXiv.2309.09171) · [arXiv version 1](https://arxiv.org/abs/2309.09171v1)
+
+[§2.1, printed p. 2](https://arxiv.org/pdf/2309.09171v1#page=2) · [§3.1, printed p. 4](https://arxiv.org/pdf/2309.09171v1#page=4)
