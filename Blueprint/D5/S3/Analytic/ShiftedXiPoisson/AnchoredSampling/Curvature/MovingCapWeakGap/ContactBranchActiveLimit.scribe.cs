@@ -14,7 +14,7 @@ internal sealed class ContactBranchActiveLimitDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("strongly-active-branch-limit"),
                 DeclarationHandle.Create(Moving + "ContactBranchActiveLimit.strongly_active_branch_limit"),
-                H("Disagreement volume when the setback dominates the square root of the excess"),
+                H("Disagreement volume when the setback dominates s"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
@@ -39,7 +39,7 @@ internal sealed class ContactBranchActiveLimitDocument : IScribeDocumentDefiniti
                           "The optimizer lies at r*=q*. With a=HD/(H+D), the contact multiplier "
                         + "satisfies μ/d→2a. The coordinates r=r*+su and q=q*+su+(s²/d)z "
                         + "have area factor s³/d and feasible normal coordinate z≥0. "
-                        + "The scaled even excess tends to (H+D)u²+2az. The rotated mixed "
+                        + "The even Hessian excess divided by t²s² tends to (H+D)u²+2az. The rotated mixed "
                         + "entry vanishes at the reference and its two-point estimate, divided "
                         + "by t²s, tends to 2Dku.")),
                     Paragraph(Text(

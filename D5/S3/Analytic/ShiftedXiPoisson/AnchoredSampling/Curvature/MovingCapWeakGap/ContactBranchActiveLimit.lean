@@ -304,7 +304,7 @@ private theorem active_scaled_support
   obtain ⟨hyDepth,_,_⟩ := hInv htt (depths (t,x t),dir) hXt.1 hXt.2 y hy hyQ
   have hxEq : scaledDepth t y.1 = x t := by
     rw [show y.1 = depths (t,x t) from hyDepth]
-    apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [htt.ne'] <;> ring
+    exact scaled_depth_of_depths htt.ne' (x t)
   have hClose (θ : ℝ) (hGate : (restoredDepth t z,θ) ∈
       contactSamples (H t) dir (Q t+(s t)^2*t^2)) : ‖p‖ < R := by
     let sample := (restoredDepth t z,angleDirection dir θ)
@@ -824,8 +824,8 @@ private theorem active_weighted_area {c a : ℝ} (hc : 0 < c) (ha : 0 < a) :
   <;> ring
 
 set_option maxHeartbeats 1000000 in
-/-- Below contact, a setback large relative to the square root of the excess produces
-a thinner normal scale and a limit independent of the attaining reference. -/
+/-- Below contact, a setback large relative to the square root of the excess normalized by t²
+produces a thinner normal scale and a limit independent of the attaining reference. -/
 theorem strongly_active_branch_limit
     {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
     let H := 5*anchorScaleCoefficient rho 1
@@ -882,7 +882,7 @@ theorem strongly_active_branch_limit
     have hη : 0 < δ/2 := half_pos hδ
     filter_upwards [hX,hPos,hDpos,hPath.eventually (hMul (δ/2) hη)] with t hX ht hd hMul
     have hx' : scaledDepth t (depths (t,x t)) = x t := by
-      apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [ht.ne'] <;> ring
+      exact scaled_depth_of_depths ht.ne' (x t)
     have h := (hMul ht (depths (t,x t),dir t) hX.1 hX.2).2.2.2.1
     change |(movingGradient rho ((t,w t),scaledDepth t (depths (t,x t)))).2 -
       (2*H*D/(H+D))*max 0 (d t)| ≤ (δ/2)*max 0 (d t) at h

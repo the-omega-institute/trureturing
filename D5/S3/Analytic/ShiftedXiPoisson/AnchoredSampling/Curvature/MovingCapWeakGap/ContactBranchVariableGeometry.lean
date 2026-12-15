@@ -194,7 +194,7 @@ theorem variable_even_excess_estimate
   obtain ⟨hyDepth,hyAxis,_⟩ := hInv htt (depths (t,x t),dir t) hxOpt.1 hxOpt.2 y hy hyQ
   have hxEq : scaledDepth t y.1 = x t := by
     rw [show y.1 = depths (t,x t) from hyDepth]
-    apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [htt.ne'] <;> ring
+    exact scaled_depth_of_depths htt.ne' (x t)
   obtain ⟨hzFeas,hEst⟩ := hLoc z hzR hOrd (dir t) hxOpt.1.2
   have hDet : directionDet y.2 (dir t) = 0 := by
     rcases hyAxis with hyAxis | hyAxis <;> rw [hyAxis] <;> unfold directionDet <;> simp <;> ring

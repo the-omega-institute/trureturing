@@ -267,7 +267,7 @@ theorem centered_mix_error {rho k R : ℝ}
   rw [hZero,sub_zero,hC,mul_comm k] at h
   exact h
 
-private theorem scaled_depth_of_depths {t : ℝ} (ht : t ≠ 0) (x : ℝ × ℝ) :
+theorem scaled_depth_of_depths {t : ℝ} (ht : t ≠ 0) (x : ℝ × ℝ) :
     scaledDepth t (depths (t,x)) = x := by
   apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [ht] <;> ring
 
