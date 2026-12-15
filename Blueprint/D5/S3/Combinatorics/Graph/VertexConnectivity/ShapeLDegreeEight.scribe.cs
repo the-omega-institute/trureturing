@@ -56,6 +56,45 @@ internal sealed class ShapeLDegreeEightDocument : IScribeDocumentDefinition
                         + "Thus c = 1 and m = 0. All eight labels are distinct, but a four-element "
                         + "boundary has only six two-element subsets."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("internal-degree-by-crossing-count"),
+                DeclarationHandle.Create(Prefix + "atom_internal_degree_of_crossing"),
+                H("Internal degree from the crossing degree"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Paper),
+                Blocks(Paragraph(Text(
+                    "When the atom is contained in the internal vertex orbit and its boundary "
+                    + "lies outside that orbit, the neighbors of an atom vertex split into "
+                    + "internal and crossing neighbors. With regular degree d and crossing "
+                    + "degree r, the internal degree is d − r."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("odd-internal-degree-arc-transitivity"),
+                DeclarationHandle.Create(Prefix + "atom_internal_arc_trans_of_odd"),
+                H("Odd internal degree forces arc transitivity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Paper),
+                Blocks(Paragraph(Text(
+                    "Suppose the atom lies in the internal vertex orbit and has constant odd "
+                    + "internal degree. If no graph automorphism reverses an internal edge, "
+                    + "the orbit of a directed edge orients every internal edge. Vertex "
+                    + "transitivity on the atom then gives constant in-degree and out-degree. "
+                    + "Counting the arcs at each endpoint makes these degrees equal, which "
+                    + "contradicts odd internal degree."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("two-label-obstruction-by-counts"),
+                DeclarationHandle.Create(Prefix + "atom_two_label_obstruction_of_counts"),
+                H("An obstruction from pairs of boundary labels"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Paper),
+                Blocks(Paragraph(Text(
+                    "Suppose a vertex set within the internal orbit has n + 2 vertices, "
+                    + "internal degree n > 2, two crossing labels per vertex, and t neighbors "
+                    + "in the set at every boundary vertex. If 2(t − 1) = n, counting the "
+                    + "label intersections at any vertex gives n = nc + m, where c is the "
+                    + "internal edge intersection size and m ≤ 2 is the intersection size "
+                    + "at the unique distinct nonneighbor. The resulting c = 1 and m = 0 "
+                    + "make the labels distinct. This is impossible when there are fewer "
+                    + "boundary pairs than vertices in the set."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("degree-eight-sharpness"),
                 DeclarationHandle.Create(Prefix + "exists_degree_eight_shapeL"),
                 H("A graph attaining five"),
