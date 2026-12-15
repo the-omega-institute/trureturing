@@ -10,7 +10,7 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Vertex connectivity is at least six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six.",
+        "The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six.",
         H("Vertex connectivity in shape (L) at even degree"),
         Blocks(
             Describe.Lean(DescribeId.Create("even-degree-bound"),
@@ -44,5 +44,29 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                         + "although a ≤ 5s/2. The common size is therefore one and every distinct "
                         + "nonneighbor contributes zero. All atom vertices would have distinct label pairs, "
                         + "while the boundary supplies at most ten pairs and a ≥ 2s − 1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("even-degree-sharpness"),
+                DeclarationHandle.Create(Prefix + "exists_even_degree_shapeL"),
+                H("A graph attaining six at each degree"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Paper),
+                Blocks(
+                    Paragraph(Text(
+                        "For every even d ≥ 12 congruent to zero or two modulo six, "
+                        + "a finite connected simple d-regular graph of shape (L) attains vertex connectivity six.")),
+                    Paragraph(Text(
+                        "Put s = d/2. Take two copies of the categorical product of a triangle "
+                        + "and an s-vertex clique. Within each copy, join two vertices when both coordinates differ. "
+                        + "Add six independent vertices indexed by a triangle coordinate and a bit. "
+                        + "Each is adjacent to the entire fiber of its triangle coordinate in both copies. "
+                        + "The degree at a product vertex is 2(s − 1) + 2, while each independent vertex "
+                        + "has degree 2s.")),
+                    Paragraph(Text(
+                        "An internal edge has s − 2 common neighbors, and a crossing edge has zero. "
+                        + "The product vertices are exactly the vertices incident to edges with s − 2 common "
+                        + "neighbors, so the full automorphism group preserves them. Permutations of the copies, "
+                        + "triangle coordinates, clique coordinates and bit labels act transitively within "
+                        + "each vertex part and each edge type. Deleting the six independent vertices "
+                        + "separates the copies, and the universal lower bound gives equality."))),
                 DescribeRole.Theorem))));
 }

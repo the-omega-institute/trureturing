@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
 import Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 
-/-! Source-bound audit of vertex connectivity in the even-degree lower bound. -/
+/-! Source-bound audits of the even-degree lower bound and sharpness. -/
 
 namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
 
@@ -16,7 +16,7 @@ universe u
 
 noncomputable section
 
-private abbrev WitnessVertex := (ULift.{u} (Fin 2) × Fin 3 × Fin 6) ⊕ (Fin 3 × Fin 2)
+private abbrev WitnessVertex (d : ℕ) := (ULift.{u} (Fin 2) × Fin 3 × Fin (d / 2)) ⊕ (Fin 3 × Fin 2)
 
 private abbrev boundSignature : Signature where
   Params := Σ V : Type u, Σ _ : Fintype V, DecidableEq V
@@ -57,8 +57,8 @@ def boundFamily : Registration boundArena.{u}
   dependence := by
     intro _
     obtain ⟨G, _, _, _, _, _, h⟩ := exists_degree_twelve_shapeL.{u}
-    refine ⟨⟨WitnessVertex.{u}, inferInstance, inferInstance⟩, G, ⊥, ?_⟩
-    change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u})
+    refine ⟨⟨WitnessVertex.{u} 12, inferInstance, inferInstance⟩, G, ⊥, ?_⟩
+    change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph (WitnessVertex.{u} 12))
     rw [h, ShapeL.emptyGraphConnectivity]
     decide
 
@@ -90,6 +90,83 @@ def evenDegreeBoundAudit :
       path := #["body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev witnessSignature : Signature where
+  Params := ℕ
+  State d := SimpleGraph (WitnessVertex.{u} d)
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def witnessActual : Realization witnessSignature.{u} :=
+  realize witnessSignature (fun _ _ G => vertexConnectivity G) (fun e => nomatch e)
+
+private def witnessErased : Realization witnessSignature.{u} :=
+  realize witnessSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev witnessArena : Arena where
+  signature := witnessSignature.{u}
+  Law R := ∀ {d : ℕ}, 12 ≤ d → Even d → (d % 6 = 0 ∨ d % 6 = 2) →
+    ∃ (G : SimpleGraph (WitnessVertex.{u} d)) (U : Finset (WitnessVertex.{u} d))
+      (adj : DecidableRel G.Adj),
+      letI := adj
+      ShapeL G U ∧ G.Connected ∧ (∀ v, G.degree v = d) ∧ R.readout () d G = 6
+
+private theorem witnessErasedFails : ¬ witnessArena.{u}.Law witnessErased := by
+  intro h
+  obtain ⟨_, _, _, _, _, _, h⟩ := h (d := 12) (by decide) ⟨6, rfl⟩ (Or.inl rfl)
+  exact (by decide : (0 : ℕ) ≠ 6) h
+
+def witnessFamily : Registration witnessArena.{u}
+    (type_of% @exists_even_degree_shapeL.{u}) where
+  actual := witnessActual
+  bridge := Iff.rfl
+  variation := ⟨@exists_even_degree_shapeL.{u}, witnessErased, witnessErasedFails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ witnessErasedFails
+  dependence := by
+    intro _
+    obtain ⟨G, _, _, _, _, _, h⟩ := exists_degree_twelve_shapeL.{u}
+    refine ⟨12, G, ⊥, ?_⟩
+    change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph (WitnessVertex.{u} 12))
+    rw [h, ShapeL.emptyGraphConnectivity]
+    decide
+
+def evenDegreeWitnessAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@exists_even_degree_shapeL.{u}) (Realization witnessSignature.{u}) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.witnessUnit
+  realizationName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.witnessFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨witnessArena.{u}⟩
+  objectArena := .source ⟨witnessArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source witnessArena.{u} ⟨witnessFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize witnessSignature (fun _ _ G => vertexConnectivity G) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
+        "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
