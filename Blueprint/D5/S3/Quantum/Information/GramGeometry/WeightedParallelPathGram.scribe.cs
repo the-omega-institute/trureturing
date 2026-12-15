@@ -38,9 +38,9 @@ internal sealed class WeightedParallelPathGramDocument : IScribeDocumentDefiniti
                 "Under the fixed-phase feasibility conditions, the rank after elimination is the least ambient complex dimension. The Gram factor realizes this rank and the unit diagonal gives unit vectors."),
             Node("rank_cases", "The three residual ranks",
                 ForPaths(ForUnitPhase(Imp(Call("PSD", Gram(Z)),
-                    And(Iff(RankIs(Add(Count, D(2))), Lt(Radius(Z), Cap)),
-                        Iff(RankIs(Add(Count, D(1))), And(Equal(Radius(Z), Cap), Lt(D(0), Add(S, T)))),
-                        Iff(RankIs(Count), ZeroGaps()))))),
+                    And(Par(Iff(RankIs(Add(Count, D(2))), Lt(Radius(Z), Cap))),
+                        Par(Iff(RankIs(Add(Count, D(1))), And(Equal(Radius(Z), Cap), Lt(D(0), Add(S, T))))),
+                        Par(Iff(RankIs(Count), ZeroGaps())))))),
                 "On the feasible region, the two-by-two rank theorem gives the three possibilities for the residual. A strict determinant inequality gives two, equality with positive diagonal sum gives one, and two zero diagonals give zero."),
             Node("attainable_radius_iff", "The attained radius interval",
                 ForPaths(Imp(InteriorPositive(), All(R, Real, Iff(
