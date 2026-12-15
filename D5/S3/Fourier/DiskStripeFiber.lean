@@ -3,17 +3,16 @@
    mirror-B: D5/B/S3/Fourier/DiskStripeFiber
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   digest: Exact open disk stripe fibers and their finite lag matrices. -/
+   utility: none
+   digest: Exact integer fibers of open disk slices. -/
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.Int.Interval
 import Mathlib.Order.Interval.Finset.Floor
-import Mathlib.Data.Finset.Sort
 
 /-! # Finite fibers of the open disk modulo horizontal frequency four
 
-The finite geometry and matrices in the stripe section of
+The finite slice geometry in the stripe section of
 https://github.com/the-omega-institute/trureturing-books/issues/10521#issuecomment-7721848807.
 -/
 
@@ -49,19 +48,8 @@ private theorem mem_fiber_iff_horizontal (b u v : ℝ) (j : ℤ) :
 /-- The interval enumerates exactly the integers whose translated frequencies lie in the disk. -/
 theorem mem_fiber_iff (b u v : ℝ) (j : ℤ) :
     j ∈ fiber b u v ↔ (u + 4 * (j : ℝ)) ^ 2 + v ^ 2 < b ^ 2 := by
-  rw [mem_fiber_iff_horizontal, ← abs_lt]
-  by_cases h : 0 ≤ b ^ 2 - v ^ 2
-  · have hs := Real.sq_sqrt h
-    change (|u + 4 * (j : ℝ)| < Real.sqrt (b ^ 2 - v ^ 2)) ↔ _
-    rw [← sq_lt_sq₀ (abs_nonneg _) (Real.sqrt_nonneg _), sq_abs, hs]
-    constructor <;> intro hx <;> linarith
-  · have hz : halfWidth b v = 0 := Real.sqrt_eq_zero_of_nonpos (le_of_not_ge h)
-    rw [hz]
-    constructor
-    · intro hx
-      exact (not_lt_of_ge (abs_nonneg _) hx).elim
-    · intro hx
-      nlinarith [sq_nonneg (u + 4 * (j : ℝ))]
+  rw [mem_fiber_iff_horizontal, ← abs_lt, halfWidth, Real.lt_sqrt (abs_nonneg _), sq_abs]
+  constructor <;> intro h <;> linarith
 
 /-- At and beyond the vertical boundary, the strict interval is empty. -/
 theorem fiber_eq_empty_of_height (b u v : ℝ) (h : b ^ 2 - v ^ 2 ≤ 0) :
@@ -69,7 +57,7 @@ theorem fiber_eq_empty_of_height (b u v : ℝ) (h : b ^ 2 - v ^ 2 ≤ 0) :
   apply Finset.eq_empty_iff_forall_notMem.mpr
   intro j hj
   have hd := (mem_fiber_iff b u v j).mp hj
-  nlinarith [sq_nonneg (u + 4 * (j : ℝ))]
+  linarith [sq_nonneg (u + 4 * (j : ℝ))]
 
 /-- All integer indices between two members of a disk fiber also belong to it. -/
 theorem mem_fiber_of_between {b u v : ℝ} {i j k : ℤ}
@@ -81,11 +69,12 @@ theorem mem_fiber_of_between {b u v : ℝ} {i j k : ℤ}
 /-- The extreme frequencies in a nonempty open fiber are strictly less than one diameter apart. -/
 theorem card_fiber_le (b u v : ℝ) (hb : 0 < b) :
     (fiber b u v).card ≤ ⌈b / 2⌉₊ := by
+  by_cases hExterior : b ^ 2 - v ^ 2 ≤ 0
+  · simp [fiber_eq_empty_of_height b u v hExterior]
   rw [fiber, Int.card_Ico]
   let n := (upper b u v - lower b u v).toNat
   change n ≤ ⌈b / 2⌉₊
-  by_cases hn : n = 0
-  · simp [hn]
+  by_contra! hcard
   have hn₁ : 1 ≤ n := by omega
   let a := lower b u v
   let z := upper b u v - 1
@@ -191,7 +180,7 @@ theorem exists_rectangle_fiber_eq (b : ℝ) (hb : 0 < b) (m : ℕ)
     exact lt_min (by linarith) (lt_min (by linarith)
       (lt_min (by linarith) (lt_min (by linarith) (by linarith))))
   have hδbounds : δ ≤ ε / 2 ∧ δ ≤ u₀ / 2 ∧ δ ≤ (4 - u₀) / 2 ∧
-      δ ≤ (v₀ + b) / 2 ∧ δ ≤ (b - v₀) / 2 := by simp [δ, le_min_iff]
+      δ ≤ (v₀ + b) / 2 ∧ δ ≤ (b - v₀) / 2 := by simp [δ]
   obtain ⟨hδε, hδu, hδ₄, hδv, hδb⟩ := hδbounds
   refine ⟨a, u₀ - δ, u₀ + δ, v₀ - δ, v₀ + δ,
     by linarith, by linarith, by linarith, by linarith, by linarith, by linarith, ?_⟩
@@ -203,10 +192,17 @@ theorem exists_rectangle_fiber_eq (b : ℝ) (hb : 0 < b) (m : ℕ)
     obtain ⟨hvL, hvR⟩ := hv
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
   obtain ⟨_, _, _, _, hleftOut, hleftIn, hrightIn, hrightOut⟩ := hball hp
+  have hEnds : a ≤ last := by dsimp [last]; omega
+  have hEnds' : (a : ℝ) ≤ (last : ℝ) := by exact_mod_cast hEnds
+  have haMem : a ∈ fiber b u v :=
+    (mem_fiber_iff_horizontal b u v a).mpr ⟨hleftIn, by linarith⟩
+  have hLastMem : last ∈ fiber b u v :=
+    (mem_fiber_iff_horizontal b u v last).mpr ⟨by linarith, hrightIn⟩
   ext j
-  rw [mem_fiber_iff_horizontal, Finset.mem_Ico]
+  rw [Finset.mem_Ico]
   constructor
-  · rintro ⟨hjL, hjR⟩
+  · intro hj
+    obtain ⟨hjL, hjR⟩ := (mem_fiber_iff_horizontal b u v j).mp hj
     constructor
     · by_contra! hj
       have hj' : (j : ℝ) ≤ ((a - 1 : ℤ) : ℝ) := by exact_mod_cast (show j ≤ a - 1 by omega)
@@ -216,69 +212,6 @@ theorem exists_rectangle_fiber_eq (b : ℝ) (hb : 0 < b) (m : ℕ)
         exact_mod_cast (show last + 1 ≤ j by dsimp [last]; omega)
       linarith
   · rintro ⟨hjL, hjR⟩
-    have hjL' : (a : ℝ) ≤ j := by exact_mod_cast hjL
-    have hjR' : (j : ℝ) ≤ (last : ℝ) := by
-      exact_mod_cast (show j ≤ last by dsimp [last]; omega)
-    exact ⟨by linarith, by linarith⟩
-
-/-- Increasing enumeration of the disk fiber by its cardinality. -/
-def enumeration (b u v : ℝ) : Fin (fiber b u v).card ≃o ↥(fiber b u v) :=
-  (fiber b u v).orderIsoOfFin rfl
-
-private theorem enumeration_apply (b u v : ℝ) (i : Fin (fiber b u v).card) :
-    (enumeration b u v i : ℤ) = lower b u v + (i.val : ℤ) := by
-  have hcard : (fiber b u v).card = (upper b u v - lower b u v).toNat :=
-    Int.card_Ico _ _
-  have hmem (k : Fin (fiber b u v).card) : lower b u v + (k.val : ℤ) ∈ fiber b u v := by
-    change _ ∈ Finset.Ico (lower b u v) (upper b u v)
-    rw [Finset.mem_Ico]
-    have hk := k.isLt
-    omega
-  let e : Fin (fiber b u v).card ≃o ↥(fiber b u v) :=
-    StrictMono.orderIsoOfSurjective
-      (f := fun k => ⟨lower b u v + (k.val : ℤ), hmem k⟩)
-      (fun k l hkl => by
-        change lower b u v + (k.val : ℤ) < lower b u v + (l.val : ℤ)
-        have hc : (k.val : ℤ) < (l.val : ℤ) := by exact_mod_cast hkl
-        omega)
-      (fun j => by
-        have hj := j.property
-        change (j : ℤ) ∈ Finset.Ico (lower b u v) (upper b u v) at hj
-        rw [Finset.mem_Ico] at hj
-        refine ⟨⟨((j : ℤ) - lower b u v).toNat, ?_⟩, ?_⟩
-        · omega
-        · apply Subtype.ext
-          change lower b u v + (((j : ℤ) - lower b u v).toNat : ℤ) = (j : ℤ)
-          omega)
-  rw [Subsingleton.elim (enumeration b u v) e]
-  rfl
-
-/-- The compressed shift matrix indexed by its actual disk frequencies. -/
-def fiberMatrix {α : Type*} (c : ℤ → α) (b u v : ℝ) :
-    Matrix ↥(fiber b u v) ↥(fiber b u v) α :=
-  fun j k => c ((j : ℤ) - (k : ℤ))
-
-/-- The ordered fiber matrix has Toeplitz entries with the original lag convention. -/
-theorem reindex_fiberMatrix {α : Type*} (c : ℤ → α) (b u v : ℝ) :
-    Matrix.reindex (enumeration b u v).symm.toEquiv (enumeration b u v).symm.toEquiv
-        (fiberMatrix c b u v) =
-      (fun i k => c ((i.val : ℤ) - (k.val : ℤ))) := by
-  ext i k
-  change c ((enumeration b u v i : ℤ) - (enumeration b u v k : ℤ)) = _
-  rw [enumeration_apply, enumeration_apply, add_sub_add_left_eq_sub]
-
-/-- The algebraic coefficient sequence of the centered stripe. -/
-def stripeCoeff (τ : ℝ) (j : ℤ) : ℝ :=
-  if j = 0 then 0 else Real.sin (Real.pi * (j : ℝ) * τ) / (Real.pi * (j : ℝ))
-
-/-- The size-one and size-two stripe matrices, in increasing frequency order. -/
-theorem stripe_rows (τ : ℝ) :
-    (fun (i k : Fin 1) => stripeCoeff τ ((i.val : ℤ) - (k.val : ℤ))) =
-        (!![0] : Matrix (Fin 1) (Fin 1) ℝ) ∧
-    (fun (i k : Fin 2) => stripeCoeff τ ((i.val : ℤ) - (k.val : ℤ))) =
-        (!![0, Real.sin (Real.pi * τ) / Real.pi;
-          Real.sin (Real.pi * τ) / Real.pi, 0] : Matrix (Fin 2) (Fin 2) ℝ) := by
-  constructor <;> ext i k <;> fin_cases i <;> fin_cases k <;>
-    norm_num [stripeCoeff, Real.sin_neg, Matrix.cons_val_zero, Matrix.cons_val_one]
+    exact mem_fiber_of_between haMem hLastMem hjL (by dsimp [last]; omega)
 
 end D5.S3.Fourier.DiskStripeFiber
