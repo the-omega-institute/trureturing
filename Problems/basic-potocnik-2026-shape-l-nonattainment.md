@@ -18,16 +18,17 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four, six, eight, nine, and ten, and at every even degree at least
-twelve congruent to zero or two modulo six. For every
-composite integer $d$, every finite connected simple $d$-regular graph $G$
+at degrees four, six, eight, nine, and ten, at even degrees at least twelve
+congruent to zero or two modulo six, and at degrees $d=3p+1$ for primes
+$p\ge3$. For every composite integer $d$, every finite connected simple
+$d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
 four, four at degree six, five at degrees eight and nine, and six at degree ten
-and throughout the stated even-degree family.
+and throughout both stated degree families.
 [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 [Degree-nine question #44560](https://github.com/the-omega-institute/trureturing/issues/44560)
 
@@ -152,6 +153,36 @@ nonneighbor contributes zero. All labels are distinct, exceeding the
 number of pairs. For triples the atom is a ten-vertex clique and its
 common intersection size $c$ would satisfy $9c=15$.
 
+For $d=3p+1$ with $p$ prime and at least three, primality implies that
+$p$ is odd. At $p=3$, the degree-ten theorem gives the lower bound. For
+$p\ge5$, a cut of size at most five again forces $r\le 2$. For $r=1$,
+the same argument for odd internal degree gives equal nonempty neighbor
+fibers over other labels. At internal degree $3p$, each vertex has $p$
+neighbors in each of three other label fibers. Then $t\ge p$ and
+$3p+1=kt$ with $k\ge2$ force $k=2$, so each label fiber has size
+$t=(3p+1)/2$. With five boundary labels, every vertex omits one other
+label. For any vertex $y$ in a label fiber, choose an internal neighbor
+$x$ of $y$. The stabilizer of $x$ preserving the fiber of $y$ acts
+transitively on the $p$ neighbors of $x$ in that fiber and permutes their
+omitted labels. These omissions exclude the label of $y$ by definition
+and the label of $x$ by adjacency. The number of omission classes is
+therefore at most three and divides $p$, so all $p$ neighbors omit the
+same label as $y$. Every omission realized in a fiber thus occurs on at
+least $p$ vertices. Since $t<2p$, the omission is constant on each fiber,
+and the simple cubic quotient on five labels contradicts handshaking.
+With four labels, a pair of fibers forms a $p$-regular bipartite relation.
+Left transitivity makes the size of an equal-neighborhood class divide
+both $t$ and $p$, so it equals one. A left vertex stabilizer acts
+transitively on its $p$ neighbors and contains an element of order $p$.
+If its right projection were trivial, each left vertex and its image
+would have the same neighborhood, forcing the whole element to be the
+identity. The right projection is a single $p$-cycle and at least two
+left vertices are fixed. Each fixed vertex has $p$ neighbors, more than
+the $t-p$ right vertices outside the cycle, so its neighborhood is the
+cycle's support. This contradicts the singleton classes. For $r=2$,
+the pair-label argument again applies with $t=d/2$
+and more atom vertices than the at most ten boundary pairs.
+
 ## Falsifier
 
 A finite connected simple composite-degree regular graph of shape (L)
@@ -177,6 +208,10 @@ A finite connected simple 12-regular graph of shape (L) with connectivity
 at most five would refute the degree-twelve bound. The degree-twelve
 witness requires degree twelve, the stated vertex and unordered edge orbits
 under the full automorphism group, and a six-vertex separating set.
+A finite connected simple $(3p+1)$-regular graph of shape (L) with
+connectivity at most five for a prime $p\ge3$ would refute the
+prime-parameter lower bound. Its attaining construction requires the
+stated degree, full-group orbits and a six-vertex separating set.
 
 ## Evidence
 
@@ -265,6 +300,14 @@ there are more atom vertices than available pairs. The witness replaces
 $K_6$ in each product copy by $K_{d/2}$ and has the same six-vertex cut.
 [Even-degree Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549)
 
+The same module proves `six_le_vertexConnectivity_of_three_mul_prime_add_one`
+and `exists_three_mul_prime_add_one_shapeL` for primes $p\ge3$.
+The attaining graph uses two copies of $K_3\times K_{(3p+1)/2}$ and the
+same six independent vertices. At $p=3$ the product uses $s=5$ and the
+frozen degree-ten bound applies to this graph. Deleting the six independent
+vertices separates the copies, and the lower bound gives equality.
+[Prime-parameter Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
@@ -275,13 +318,15 @@ and connected examples. The typed Scribe resolution includes the frozen
 lower-bound and sharpness theorems for degrees eight, nine, ten, and twelve.
 [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
-The degree-nine lower bound and sharpness theorems are included in the
-degree-nine chapter. [Issue #44560](https://github.com/the-omega-institute/trureturing/issues/44560)
+The even-degree companion gives exact minima both for the residue classes
+zero and two modulo six starting at twelve and for $d=3p+1$ with $p$
+prime and at least three.
+[Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
 
 ## ASSUMED-UNVERIFIED
 
 This dossier leaves the exact minima at even degrees $d \ge 12$ with
-$d \equiv 4 \pmod 6$ and at odd composite degrees other than nine unresolved.
-Literature priority
-beyond the versioned paper and the screens
+$d \equiv 4 \pmod 6$ and $(d-1)/3$ composite, and at odd composite
+degrees other than nine unresolved. Literature priority beyond the
+versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)
