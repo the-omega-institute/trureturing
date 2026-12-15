@@ -53,7 +53,7 @@ The degree sum $5\cdot13$ contradicts this parity.
 
 For attainment, join four copies of two disjoint edges, adding all
 edges between distinct parts. This is the four-part specialization
-`MatchingJoin.graph 4`, with the vertices relabeled on `Fin 16`.
+`MatchingJoin.matchingJoin 4`, with the vertices relabeled on `Fin 16`.
 Each vertex has one neighbor in its part and twelve across the other
 parts. Part permutations and the matching symmetries give the two edge
 representatives. Deleting three whole parts leaves the two disjoint
