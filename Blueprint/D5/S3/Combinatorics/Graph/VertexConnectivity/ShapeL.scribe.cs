@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.VertexConnectivi
 internal sealed class ShapeLDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.";
+    private const string DegreeEightPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.";
     private static readonly LibraryNoteRef Paper =
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
@@ -56,7 +57,9 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("basic-potocnik-2026-shape-l-nonattainment"),
-                    ResolutionKind.Proved)),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(DegreeEightPrefix + "five_le_vertexConnectivity_of_degree_eight"),
+                     DeclarationHandle.Create(DegreeEightPrefix + "exists_degree_eight_shapeL")])),
             Describe.Lean(DescribeId.Create("degree-four-sharpness"),
                 DeclarationHandle.Create(Prefix + "exists_degree_four_shapeL"),
                 H("Sharpness at degree four"), StatementSource.WithoutFormula(),
