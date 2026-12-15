@@ -141,10 +141,10 @@ open private jointSeparation_exact scaledGain_factor from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
 open private moving_joint_mixed_exact moving_normalized_exact movingNormalized from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
-open private moving_joint_mixed_smooth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+  (moving_joint_mixed_smooth)
 
-private def directionDet (a b : ℝ × ℝ) : ℝ := a.1 * b.2 - a.2 * b.1
+def directionDet (a b : ℝ × ℝ) : ℝ := a.1 * b.2 - a.2 * b.1
 
 private theorem directionDet_basis (a b u v : ℝ) :
     directionDet (a • meanDirection + b • gapDirection) (u • meanDirection + v • gapDirection) =

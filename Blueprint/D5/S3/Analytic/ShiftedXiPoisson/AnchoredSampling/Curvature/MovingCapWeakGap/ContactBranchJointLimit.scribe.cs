@@ -1,0 +1,53 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap;
+
+internal sealed class ContactBranchJointLimitDocument : IScribeDocumentDefinition
+{
+    private const string Moving =
+        "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Joint small-scale and small-excess asymptotics of angular disagreement",
+        H("The weighted ellipse with a moving depth boundary"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("nominal-joint-branch-limit"),
+                DeclarationHandle.Create(Moving + "ContactBranchJointLimit.nominal_joint_branch_limit"),
+                H("Joint limit of the signed-chart disagreement volume"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                          "At a root ρ of anchorRadialNumerator, set A=anchorScaleCoefficient(ρ,1), "
+                        + "B=leadingGap(ρ,1), D=radialCoefficient(ρ,ρ,1), k=(3B/(2A))^(1/5) and "
+                        + "G₀=jointSeparation(ρ,(0,k,k)). Use the nominal cap ρ/(1−tk) and weights "
+                        + "(1,0,t⁵). Let E(t,s²) be the signed-chart set where exactly one inverse angle "
+                        + "passes the depth and strict Hessian test at Q+s²t². The reference is any "
+                        + "eventually attaining direction.")),
+                    Paragraph(Text(
+                          "Write M=W*′(0)<0 for the contact slope. If s tends to zero through "
+                        + "positive values and t/s tends to a finite L as t tends to zero from above, "
+                        + "vol(E(t,s²))/(ts³) tends to 8Dk/G₀ times the integral of |v| over "
+                        + "5Au²+Dv²<1 and u−v≤(−M)L. If t/s tends to infinity, the integral "
+                        + "covers the full ellipse. The value at L=0 is 16k/(3G₀√(5A)). At "
+                        + "(−M)L≥√(1/(5A)+1/D), including the infinite-rate case, the value is "
+                        + "32k/(3G₀√(5A)).")),
+                    Paragraph(Text(
+                          "Center the depths at an actual optimizer and rescale by s. Its nominal "
+                        + "depth deficit divided by t tends to −M, which puts the depth boundary "
+                        + "at the stated cutoff. The centered even excess divided by s² tends to "
+                        + "5Au²+Dv². The mixed entry vanishes at the reference and has a uniform "
+                        + "two-point first-order estimate. Its value divided by t²s tends to 2Dkv.")),
+                    Paragraph(Text(
+                          "The exact reflected slice width, divided by ts, tends to 8Dk|v|/G₀ "
+                        + "inside the cut ellipse and to zero outside it. The ellipse and cut "
+                        + "boundaries have zero area. A fixed ball contains the rescaled depth "
+                        + "support, with a uniform bound on the normalized slices. Dominated "
+                        + "convergence and the depth area factor s² give the volume limit. "
+                        + "The gates agree under reversal of the attaining reference."))),
+                DescribeRole.Theorem)),
+        [DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactBranchDisagreementCoefficient")),
+         DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactBranchSmallExcess")),
+         DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactDeficit"))]));
+}
