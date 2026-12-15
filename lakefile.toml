@@ -22,7 +22,7 @@ rev = "v4.35.0"
 [[require]]
 name = "omegamath"
 git = "https://github.com/the-omega-institute/omegamath"
-rev = "43eec02105437e0d377f66c797ee7c0c7efe28b4"
+rev = "ebf81d6e9344bc6c4f9db28812d201dbd613a536"
 
 [[lean_lib]]
 name = "Trureturing"
