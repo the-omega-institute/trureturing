@@ -18,14 +18,14 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four, six, and eight. For every
+at degrees four, six, eight, and twelve. For every
 composite integer $d$, every finite connected simple $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
-four, four at degree six, and five at degree eight. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468)
+four, four at degree six, five at degree eight, and six at degree twelve. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
 ## Motivation
 
@@ -89,6 +89,19 @@ with a fixed label gives $6=6c+m$, with common edge intersection size $c$
 and intersection size $m\le2$ at the unique nonneighbor. Thus $c=1$
 and $m=0$, forcing eight distinct pairs from a set of four.
 
+At degree twelve, the atom counts under $3 \le \kappa \le 5$ give
+$r=1$ or $(\kappa,a,r,t)$ in $\{(4,12,2,6),(5,15,2,6),(5,10,3,6)\}$.
+For $r=1$, the eleven internal neighbors of each vertex split into at most
+four equal nonempty label fibers by odd-degree arc transitivity. Each fiber
+has size at most six, contradicting primality of eleven. For $r>1$, the sum
+of label intersection sizes against all other atom vertices is $r(t-1)$.
+For pairs it is ten. The ten internal neighbors have a common intersection
+size, and at most four distinct nonneighbors each contribute at most two.
+The common size is therefore one and each nonneighbor contributes zero. All
+labels are distinct, exceeding the number of pairs. For triples the atom is
+a ten-vertex clique and its common intersection size $c$ would satisfy
+$9c=15$.
+
 ## Falsifier
 
 A finite connected simple composite-degree regular graph of shape (L)
@@ -102,6 +115,9 @@ two vertex orbits, two unordered edge orbits, and a separating set of four.
 A connected simple 8-regular graph of shape (L) with connectivity at most
 four would refute the degree-eight bound. The degree-eight construction
 requires the stated degree, vertex and edge orbits, and a five-vertex cut.
+A connected simple 12-regular graph of shape (L) with connectivity at most
+five would refute the degree-twelve bound. The degree-twelve construction
+requires the stated degree, vertex and edge orbits, and a six-vertex cut.
 
 ## Evidence
 
@@ -132,15 +148,29 @@ cliques, their vertices, and the independent set gives the required
 transitivity. Deleting the independent set separates the cliques.
 [Degree-eight Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.lean)
 
+The degree-twelve module proves `six_le_vertexConnectivity_of_degree_twelve`
+and `exists_degree_twelve_shapeL`. The construction uses two copies of
+$K_3 \times K_6$ and six independent vertices indexed by a triangle
+coordinate and a bit. Each independent vertex attaches to the six vertices
+of its coordinate in each copy. The two edge types have respectively four
+and zero common neighbors. This forces every automorphism to preserve the
+two vertex parts. Permutations of the copies, the product coordinates and
+the bits realize all the required transitivity. Removing the six independent
+vertices separates the product copies. [Degree-twelve Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.lean)
+
+The 42-vertex graph is isomorphic to row 5772 of `two_n42.g6` in Nino Bašić's
+census. It has 180 product edges and 72 crossing edges.
+[Census](https://graphsym.net/) · [Two-edge-orbit archive](https://atlas.graphsym.net/SmallNumberOfEdgeOrbits/two-edge-orbits.tar.bz2)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
 module certifies sharpness at degree four. The companion modules give the
-exact minima at degrees six and eight by universal bounds and connected examples.
+exact minima at degrees six, eight, and twelve by universal bounds and connected examples.
 
 ## ASSUMED-UNVERIFIED
 
-The exact minima at composite degrees above eight are outside this dossier's
-proved scope. Literature priority beyond the versioned paper and the screens
+The exact minima at composite degrees other than four, six, eight, and twelve
+are outside this dossier's proved scope. Literature priority beyond the versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)

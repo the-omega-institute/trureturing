@@ -437,26 +437,29 @@ private def degreeTwelveAdj : DegreeTwelveVertex.{u} → DegreeTwelveVertex.{u} 
 
 private def degreeTwelveGraph : SimpleGraph DegreeTwelveVertex.{u} where
   Adj := degreeTwelveAdj
-  symm := by
+  symm.symm := by
     intro x y h
     cases x <;> cases y
     · exact ⟨h.1.symm, h.2.1.symm, h.2.2.symm⟩
     · exact h
     · exact h
     · exact h
-  loopless := by
+  loopless.irrefl := by
     intro x
     cases x with
     | inl x => exact fun h => h.2.1 rfl
     | inr _ => exact id
 
-private instance degreeTwelveDecidableAdj : DecidableRel degreeTwelveGraph.{u}.Adj :=
+private instance degreeTwelveDecidableRel : DecidableRel degreeTwelveAdj.{u} :=
   fun x y => match x, y with
   | .inl x, .inl y =>
     inferInstanceAs (Decidable (x.1 = y.1 ∧ x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2))
   | .inl x, .inr z => inferInstanceAs (Decidable (x.2.1 = z.1))
   | .inr z, .inl x => inferInstanceAs (Decidable (x.2.1 = z.1))
   | .inr _, .inr _ => inferInstanceAs (Decidable False)
+
+private instance degreeTwelveDecidableAdj : DecidableRel degreeTwelveGraph.{u}.Adj :=
+  degreeTwelveDecidableRel
 
 private def degreeTwelveU : Finset DegreeTwelveVertex.{u} :=
   univ.filter fun v => v.isLeft = true
@@ -476,14 +479,16 @@ private theorem not_mem_U_iff (v : DegreeTwelveVertex.{u}) :
   cases v <;> simp
 
 private def degreeTwelveIso (s : Equiv.Perm (ULift.{u} (Fin 2))) (p : Equiv.Perm (Fin 3))
-    (q : Equiv.Perm (Fin 6)) (b : Equiv.Perm (Fin 2)) : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u} where
+    (q : Equiv.Perm (Fin 6)) (b : Equiv.Perm (Fin 2)) :
+    degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u} where
   toEquiv := Equiv.sumCongr (Equiv.prodCongr s (Equiv.prodCongr p q)) (Equiv.prodCongr p b)
   map_rel_iff' := by
     intro x y
     cases x <;> cases y <;> simp [degreeTwelveGraph, degreeTwelveAdj]
 
-private theorem perm_maps_pair {X : Type*} [DecidableEq X] {x y a b : X} (hxy : x ≠ y)
+private theorem perm_maps_pair {X : Type*} {x y a b : X} (hxy : x ≠ y)
     (hab : a ≠ b) : ∃ f : Equiv.Perm X, f x = a ∧ f y = b := by
+  classical
   let g := Equiv.swap x a
   have hg : g x = a := Equiv.swap_apply_left _ _
   have hgy : g y ≠ a := fun h => hxy (g.injective (hg.trans h.symm))
@@ -494,7 +499,8 @@ private theorem perm_maps_pair {X : Type*} [DecidableEq X] {x y a b : X} (hxy : 
 
 private theorem degreeTwelve_internal_trans (u v x y : ProductVertex.{u})
     (huv : degreeTwelveAdj (.inl u) (.inl v)) (hxy : degreeTwelveAdj (.inl x) (.inl y)) :
-    ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u}, f (.inl u) = .inl x ∧ f (.inl v) = .inl y := by
+    ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u},
+      f (.inl u) = .inl x ∧ f (.inl v) = .inl y := by
   obtain ⟨huv₀, huv₁, huv₂⟩ := huv
   obtain ⟨hxy₀, hxy₁, hxy₂⟩ := hxy
   obtain ⟨p, hp₁, hp₂⟩ := perm_maps_pair huv₁ hxy₁
@@ -507,7 +513,8 @@ private theorem degreeTwelve_internal_trans (u v x y : ProductVertex.{u})
 
 private theorem degreeTwelve_cross_trans (u x : ProductVertex.{u}) (w z : BoundaryVertex)
     (huw : degreeTwelveAdj (.inl u) (.inr w)) (hxz : degreeTwelveAdj (.inl x) (.inr z)) :
-    ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u}, f (.inl u) = .inl x ∧ f (.inr w) = .inr z := by
+    ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u},
+      f (.inl u) = .inl x ∧ f (.inr w) = .inr z := by
   change u.2.1 = w.1 at huw
   change x.2.1 = z.1 at hxz
   let p := Equiv.swap u.2.1 x.2.1
@@ -573,7 +580,9 @@ private theorem degreeTwelve_shape : ShapeL degreeTwelveGraph.{u} degreeTwelveU 
     constructor
     · rintro ⟨y, hxy, hcount⟩
       refine ⟨f.symm y, f.map_adj_iff.mp (by simpa using hxy), ?_⟩
-      simpa using (commonNeighborCount_map f x (f.symm y)).trans hcount
+      have hmap := commonNeighborCount_map f x (f.symm y)
+      simpa only [RelIso.apply_symm_apply] using hmap.trans
+        (show commonNeighborCount (f x) (f (f.symm y)) = 4 by simpa using hcount)
     · rintro ⟨y, hxy, hcount⟩
       exact ⟨f y, f.map_adj_iff.mpr hxy, (commonNeighborCount_map f x y).symm.trans hcount⟩
   · intro x y h
@@ -615,12 +624,12 @@ private theorem degreeTwelve_connected : degreeTwelveGraph.{u}.Connected := by
   refine (connected_iff_exists_forall_reachable (G := degreeTwelveGraph)).mpr ⟨.inr boundaryZero, ?_⟩
   have hproduct (x : ProductVertex.{u}) : degreeTwelveGraph.Reachable (.inr boundaryZero) (.inl x) := by
     by_cases hlabel : x.2.1 = 0
-    · exact (show degreeTwelveAdj (.inr boundaryZero) (.inl x) from hlabel
-      : degreeTwelveGraph.Adj (.inr boundaryZero) (.inl x)).reachable
+    · have hadj : degreeTwelveGraph.Adj (.inr boundaryZero) (.inl x) := hlabel
+      exact hadj.reachable
     · obtain ⟨j, hj⟩ : ∃ j : Fin 6, j ≠ x.2.2 := (by decide : ∀ k : Fin 6, ∃ j : Fin 6, j ≠ k) _
       let y : ProductVertex.{u} := (x.1, 0, j)
       exact (show degreeTwelveGraph.Adj (.inr boundaryZero) (.inl y) from rfl).reachable.trans
-        (show degreeTwelveGraph.Adj (.inl y) (.inl x) from ⟨rfl, hlabel.symm, hj⟩).reachable
+        (show degreeTwelveGraph.Adj (.inl y) (.inl x) from ⟨rfl, Ne.symm hlabel, hj⟩).reachable
   rintro (x | z)
   · exact hproduct x
   · let x : ProductVertex.{u} := (⟨0⟩, z.1, 0)
@@ -630,19 +639,23 @@ private theorem degreeTwelve_connected : degreeTwelveGraph.{u}.Connected := by
 private theorem degreeTwelve_regular : ∀ v, degreeTwelveGraph.{u}.degree v = 12 := by
   decide
 
+private def inFirstCopy : DegreeTwelveVertex.{u} → Bool
+  | .inl x => decide (x.1 = ⟨0⟩)
+  | .inr _ => false
+
 private theorem degree_twelve_sharp :
     ShapeL degreeTwelveGraph.{u} degreeTwelveU ∧ degreeTwelveGraph.{u}.Connected ∧
       (∀ v, degreeTwelveGraph.{u}.degree v = 12) ∧ vertexConnectivity degreeTwelveGraph.{u} = 6 := by
   refine ⟨degreeTwelve_shape, degreeTwelve_connected, degreeTwelve_regular, le_antisymm ?_ ?_⟩
-  · let A : Finset DegreeTwelveVertex.{u} := univ.filter fun v => match v with
-      | .inl x => x.1 = ⟨0⟩
-      | .inr _ => False
+  · let A : Finset DegreeTwelveVertex.{u} := univ.filter fun v => inFirstCopy v = true
     let W : Finset DegreeTwelveVertex.{u} := univ \ degreeTwelveU
     have hA : A.Nonempty := ⟨.inl productZero, by decide⟩
     have hfar : (opposite degreeTwelveGraph A).Nonempty := ⟨.inl (⟨1⟩, 0, 0), by decide⟩
     have hb : boundary degreeTwelveGraph A = W := by decide
     have hcard : W.card = 6 := by decide
-    exact hcard ▸ connectivity_le_cut degreeTwelveGraph (hb ▸ boundary_separates hA hfar)
+    have hle : vertexConnectivity degreeTwelveGraph ≤ W.card :=
+      connectivity_le_cut degreeTwelveGraph (hb ▸ boundary_separates hA hfar)
+    simpa only [hcard] using hle
   · exact six_le_vertexConnectivity_of_degree_twelve degreeTwelve_connected degreeTwelve_regular
       degreeTwelve_shape
 
