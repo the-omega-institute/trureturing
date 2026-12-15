@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/VertexConnectivity/ShapeLPrimePower
    mirror-E: none(waiver:no-computational-evidence)
-   anchors: [mathlib/module/Mathlib.GroupTheory.Sylow]
+   anchors: [mathlib/module/Mathlib.GroupTheory.Sylow, mathlib/module/Mathlib.Combinatorics.SimpleGraph.DegreeSum]
    utility: none
    digest: Sharp connectivity six in shape (L) at degree three times an odd prime power plus one. -/
 
@@ -203,44 +203,17 @@ private theorem prime_power_atom_small_boundary_obstruction (hL : ShapeL G U) (h
       rw [hlabelMap f hx ((hf x).mpr hx), f.injective.eq_iff]
   have hn := (by decide : Odd (3 : ℕ)).mul hqOdd
   have hArc := @atom_internal_arc_trans_preserving_atom _ _ _ _ _ _ _ _ hn hL hA hsub hdegree
-  have htLe : 2 * t ≤ 3 * q + 1 := hkt ▸ Nat.mul_le_mul_right t hk
   have hFibers (x : V) (hx : x ∈ A) :
-      (L x).Nonempty ∧ L x ⊆ B.erase (label x) ∧
-        ∀ z ∈ L x, 3 * q = (L x).card * ((N x).filter fun v => label v = z).card ∧
-          ((N x).filter fun v => label v = z).card ≤ t :=
-    atom_single_label_neighbor_fibers hn (by omega) hL hA hsub ht hr hdegree hx
-  have hLsubset (x : V) (hx : x ∈ A) : L x ⊆ B.erase (label x) := (hFibers x hx).2.1
+      2 * t = 3 * q + 1 ∧ (L x).card = 3 ∧ L x ⊆ B.erase (label x) ∧
+        ∀ z ∈ L x, ((N x).filter fun v => label v = z).card = q :=
+    atom_three_neighbor_labels (by omega) hqOdd hL hA hsub hk hkt hsmall ht hr hdegree hx
+  have hLcard (x : V) (hx : x ∈ A) : (L x).card = 3 := (hFibers x hx).2.1
+  have hLsubset (x : V) (hx : x ∈ A) : L x ⊆ B.erase (label x) := (hFibers x hx).2.2.1
   have hParts (x : V) (hx : x ∈ A) (z : V) (hz : z ∈ L x) :
-      (L x).card = 3 ∧ ((N x).filter fun v => label v = z).card = q := by
-    obtain ⟨hLnonempty, hsub, hfibers⟩ := hFibers x hx
-    obtain ⟨hsum, hbound⟩ := hfibers z hz
-    have hpos := card_pos.mpr hLnonempty
-    have hle := card_le_card hsub
-    rw [card_erase_of_mem (hlabelB hx)] at hle
-    generalize (L x).card = m at hpos hle hsum ⊢
-    have hm : m ≤ 4 := by
-      change B.card ≤ 5 at hsmall
-      omega
-    obtain ⟨j, hj⟩ := hqOdd
-    interval_cases m <;> omega
-  have hLcard (x : V) (hx : x ∈ A) : (L x).card = 3 := by
-    obtain ⟨z, hz⟩ := (hFibers x hx).1
-    exact (hParts x hx z hz).1
+      ((N x).filter fun v => label v = z).card = q :=
+    (hFibers x hx).2.2.2 z hz
   obtain ⟨x, hx⟩ := hA.1.1
-  have htLow : q ≤ t := by
-    obtain ⟨z, hz⟩ := (hFibers x hx).1
-    have hle := ((hFibers x hx).2.2 z hz).2
-    rwa [(hParts x hx z hz).2] at hle
-  have hkTwo : k = 2 := by
-    by_contra hne
-    have hk3 := Nat.mul_le_mul_right t (show 3 ≤ k by omega)
-    have htEq : t = q := by omega
-    rw [htEq] at hkt
-    have hdiv : q ∣ 3 * q + 1 := ⟨k, hkt.trans (Nat.mul_comm k q)⟩
-    have hone : q ∣ 1 := (Nat.dvd_add_iff_right (dvd_mul_left q 3)).mpr hdiv
-    have := Nat.dvd_one.mp hone
-    omega
-  have htEq : 2 * t = 3 * q + 1 := by rw [hkTwo] at hkt; exact hkt.symm
+  have htEq := (hFibers x hx).1
   have hFive : B.card = 5 → False := by
     intro hBcard
     have hLmap (f : G ≃g G) (hf : ∀ v, f v ∈ A ↔ v ∈ A) (v c : V) :
@@ -396,26 +369,23 @@ private theorem prime_power_atom_small_boundary_obstruction (hL : ShapeL G U) (h
         · rw [hMissingMap f hf (mem_filter.mp hv).1, hfc]
     have hClass (b : V) (hb : b ∈ B) (c : V) (hc : c ∈ B.erase b) :
         ((F b).filter fun w => missing w = c).card = t / 4 := by
-      have hcImg : c ∈ (F b).image missing := by rwa [hImage b hb]
-      obtain ⟨v, hv, hvc⟩ := mem_image.mp hcImg
-      have hcount := card_eq_card_image_mul_of_trans (F b) missing hv (by
-        intro w hw
-        obtain ⟨hvA, hvb⟩ := mem_filter.mp hv
-        obtain ⟨hwA, hwb⟩ := mem_filter.mp hw
-        obtain ⟨v', hv'⟩ := card_pos.mp ((hdegree v hvA).symm ▸ (show 0 < 3 * q by omega))
-        obtain ⟨w', hw'⟩ := card_pos.mp ((hdegree w hwA).symm ▸ (show 0 < 3 * q by omega))
-        obtain ⟨hv'A, hvv'⟩ := (mem_bipartiteAbove G.Adj).mp hv'
-        obtain ⟨hw'A, hww'⟩ := (mem_bipartiteAbove G.Adj).mp hw'
-        obtain ⟨f, hfv, _, hf⟩ := hArc hvA hv'A hwA hw'A hvv' hww'
-        have hfb := hlabelMap f hvA ((hf v).mpr hvA)
-        rw [hfv, hwb, hvb] at hfb
-        refine ⟨f.toEquiv, hfv, ?_, fun z hz => hMissingMap f hf (mem_filter.mp hz).1⟩
-        intro z
-        change f z ∈ F b ↔ z ∈ F b
-        simpa only [← hfb] using hFmap f hf b z)
-      rw [hF b hb, hImage b hb, card_erase_of_mem hb, hBcard, hvc] at hcount
+      have hterm (d : V) (hd : d ∈ B.erase b) :
+          ((F b).filter fun w => missing w = d).card =
+            ((F b).filter fun w => missing w = c).card := by
+        obtain ⟨f, hfb, hfd, hf⟩ := hLabelStab b hb d c hd hc
+        apply card_equiv f.toEquiv
+        intro v
+        change v ∈ (F b).filter (fun w => missing w = d) ↔
+          f v ∈ (F b).filter (fun w => missing w = c)
+        have hmem := hFmap f hf b v
+        rw [hfb] at hmem
+        simp only [mem_filter, hmem]
+        exact and_congr_right fun hv => by
+          rw [hMissingMap f hf (mem_filter.mp hv).1, ← hfd, f.injective.eq_iff]
+      have hcount := card_eq_sum_card_image missing (F b)
+      rw [hF b hb, hImage b hb, sum_const_nat hterm, card_erase_of_mem hb, hBcard] at hcount
       omega
-    obtain ⟨b, hbL⟩ := (hFibers x hx).1
+    obtain ⟨b, hbL⟩ := card_pos.mp ((hLcard x hx).symm ▸ (by decide : 0 < 3))
     let a := label x
     let c := missing x
     obtain ⟨hba, hbB⟩ := mem_erase.mp (hLsubset x hx hbL)
@@ -426,7 +396,7 @@ private theorem prime_power_atom_small_boundary_obstruction (hL : ShapeL G U) (h
       intro he
       exact (hmissing x hx).2 (show c ∈ L x by rwa [he])
     let S := (N x).filter fun y => label y = b
-    have hS : S.card = q := (hParts x hx b hbL).2
+    have hS : S.card = q := (hParts x hx b hbL)
     have hProps {y : V} (hy : y ∈ S) :
         y ∈ F b ∧ G.Adj x y ∧ missing y ∈ (B.erase b).erase a := by
       obtain ⟨hyN, hyb⟩ := mem_filter.mp hy
@@ -488,7 +458,7 @@ private theorem prime_power_atom_small_boundary_obstruction (hL : ShapeL G U) (h
       ext z
       simp only [F, N, mem_bipartiteAbove, mem_filter]
       exact ⟨fun ⟨⟨ha, hl⟩, hz⟩ => ⟨⟨ha, hz⟩, hl⟩, fun ⟨⟨ha, hz⟩, hl⟩ => ⟨⟨ha, hl⟩, hz⟩⟩
-    rw [he, (hParts v hvA c hcL).2]
+    rw [he, (hParts v hvA c hcL)]
   obtain ⟨c, hc⟩ := card_pos.mp ((hLcard x hx).symm ▸ (by decide : 0 < 3))
   let b := label x
   have hbB := hlabelB hx
