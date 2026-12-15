@@ -334,14 +334,18 @@ private theorem collision_of_binary_certificate [Fintype K] {e modulus a b : ℕ
   let F := AdjoinRoot p
   let t : F := AdjoinRoot.root p
   let : CharP F 2 := charP_of_injective_ringHom (AdjoinRoot.of p).injective 2
-  let : Fintype F :=
-    Fintype.ofEquiv _ (AdjoinRoot.powerBasis hirr.ne_zero).basis.equivFun.symm.toEquiv
-  have hfin : Module.finrank (ZMod 2) F = 2 * e :=
+  have hEven : Fintype.card K % 2 = 0 := by
+    rw [hcard, Nat.pow_mod]
+    simp [he.ne']
+  let : CharP K 2 := ringChar.of_eq (FiniteField.even_card_iff_char_two.mpr hEven)
+  let : Algebra (ZMod 2) K := ZMod.algebra K 2
+  have hfinF : Module.finrank (ZMod 2) F = 2 * e :=
     (AdjoinRoot.powerBasis hirr.ne_zero).finrank.trans hdegree
-  have hfieldCard : Fintype.card F = 4 ^ e := by
-    rw [← Nat.card_eq_fintype_card, Module.natCard_eq_pow_finrank (K := ZMod 2),
-      hfin, Nat.card_zmod, pow_mul]
-    rfl
+  have hfinK : Module.finrank (ZMod 2) K = 2 * e := by
+    apply Nat.pow_right_injective (a := 2) le_rfl
+    exact (FiniteField.pow_finrank_eq_card 2 K).trans (hcard.trans (pow_mul 2 2 e).symm)
+  obtain ⟨emb⟩ := FiniteField.nonempty_algHom_of_finrank_dvd
+    (show Module.finrank (ZMod 2) F ∣ Module.finrank (ZMod 2) K by rw [hfinF, hfinK])
   have hroot : decode t (2 * e + 1) modulus = 0 := by
     calc
       _ = AdjoinRoot.mk p (decode Polynomial.X (2 * e + 1) modulus) := by
@@ -356,13 +360,12 @@ private theorem collision_of_binary_certificate [Fintype K] {e modulus a b : ℕ
     rw [decode_xor, hab, CharTwo.add_self_eq_zero]
   have hc := congrArg (decode t (2 * e)) hcollision
   rw [decode_reducedMask t hm hlo hhi hroot ha, decode_reducedMask t hm hlo hhi hroot hb] at hc
-  let equiv : F ≃+* K := FiniteField.ringEquivOfCardEq (hfieldCard.trans hcard.symm)
-  have map_reduced (z : F) : equiv (reduced e z) = reduced e (equiv z) := by
+  have map_reduced (z : F) : emb (reduced e z) = reduced e (emb z) := by
     simp only [reduced, quarticTrace, map_add, map_mul, map_pow, map_sum]
-  refine ⟨equiv (decode t (2 * e) a), equiv (decode t (2 * e) b),
-    fun h => hneq (equiv.injective h), ?_⟩
+  refine ⟨emb (decode t (2 * e) a), emb (decode t (2 * e) b),
+    fun h => hneq (emb.injective h), ?_⟩
   rw [← map_reduced, ← map_reduced]
-  exact congrArg equiv hc
+  exact congrArg emb hc
 
 /-- The masks `0x42` and `0x68` both give `0x251` modulo `X^10 + X^3 + 1`. -/
 private theorem reduced_collision_five [Fintype K] (hcard : Fintype.card K = 4 ^ 5) :
