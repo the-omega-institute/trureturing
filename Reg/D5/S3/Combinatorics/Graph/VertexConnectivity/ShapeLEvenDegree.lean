@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
 import Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 
-/-! Source-bound audits of the even-degree lower bound and sharpness. -/
+/-! Source-bound audits of the connectivity bounds and sharpness in both degree families. -/
 
 namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
 
@@ -155,6 +155,145 @@ def evenDegreeWitnessAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize witnessSignature (fun _ _ G => vertexConnectivity G) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
+        "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev primeBoundArena : Arena where
+  signature := boundSignature.{u}
+  Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    {U : Finset V} [DecidableRel G.Adj] {p : ℕ}, Nat.Prime p → Odd p → 5 ≤ p →
+    G.Connected → (∀ v, G.degree v = 3 * p + 1) → ShapeL G U →
+    6 ≤ R.readout () ⟨V, inferInstance, inferInstance⟩ G
+
+private theorem primeBoundErasedFails : ¬ primeBoundArena.{u}.Law boundErased := by
+  intro h
+  obtain ⟨G, U, adj, hL, hconn, hreg, _⟩ :=
+    exists_three_mul_prime_add_one_shapeL.{u} (p := 5) (by decide) ⟨2, rfl⟩ le_rfl
+  letI := adj
+  exact (by decide : ¬ (6 : ℕ) ≤ 0)
+    (h (G := G) (U := U) (p := 5) (by decide) ⟨2, rfl⟩ le_rfl hconn hreg hL)
+
+def primeBoundFamily : Registration primeBoundArena.{u}
+    (type_of% @six_le_vertexConnectivity_of_three_mul_prime_add_one.{u}) where
+  actual := boundActual
+  bridge := Iff.rfl
+  variation :=
+    ⟨@six_le_vertexConnectivity_of_three_mul_prime_add_one.{u}, boundErased, primeBoundErasedFails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ primeBoundErasedFails
+  dependence := boundFamily.{u}.dependence
+
+def primeDegreeBoundAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@six_le_vertexConnectivity_of_three_mul_prime_add_one.{u}) (Realization boundSignature.{u}) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.primeBoundUnit
+  realizationName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.primeBoundFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨primeBoundArena.{u}⟩
+  objectArena := .source ⟨primeBoundArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source primeBoundArena.{u} ⟨primeBoundFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize boundSignature
+    (fun _ p G => @vertexConnectivity p.1 p.2.1 p.2.2 G) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev PrimeWitnessVertex (p : ℕ) := WitnessVertex.{u} (3 * p + 1)
+
+private abbrev primeWitnessSignature : Signature where
+  Params := ℕ
+  State p := SimpleGraph (PrimeWitnessVertex.{u} p)
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def primeWitnessActual : Realization primeWitnessSignature.{u} :=
+  realize primeWitnessSignature (fun _ _ G => vertexConnectivity G) (fun e => nomatch e)
+
+private def primeWitnessErased : Realization primeWitnessSignature.{u} :=
+  realize primeWitnessSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev primeWitnessArena : Arena where
+  signature := primeWitnessSignature.{u}
+  Law R := ∀ {p : ℕ}, Nat.Prime p → Odd p → 5 ≤ p →
+    ∃ (G : SimpleGraph (PrimeWitnessVertex.{u} p)) (U : Finset (PrimeWitnessVertex.{u} p))
+      (adj : DecidableRel G.Adj),
+      letI := adj
+      ShapeL G U ∧ G.Connected ∧ (∀ v, G.degree v = 3 * p + 1) ∧ R.readout () p G = 6
+
+private theorem primeWitnessErasedFails : ¬ primeWitnessArena.{u}.Law primeWitnessErased := by
+  intro h
+  obtain ⟨_, _, _, _, _, _, h⟩ := h (p := 5) (by decide) ⟨2, rfl⟩ le_rfl
+  exact (by decide : (0 : ℕ) ≠ 6) h
+
+def primeWitnessFamily : Registration primeWitnessArena.{u}
+    (type_of% @exists_three_mul_prime_add_one_shapeL.{u}) where
+  actual := primeWitnessActual
+  bridge := Iff.rfl
+  variation := ⟨@exists_three_mul_prime_add_one_shapeL.{u}, primeWitnessErased, primeWitnessErasedFails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ primeWitnessErasedFails
+  dependence := by
+    intro _
+    obtain ⟨G, _, _, _, _, _, h⟩ :=
+      exists_three_mul_prime_add_one_shapeL.{u} (p := 5) (by decide) ⟨2, rfl⟩ le_rfl
+    refine ⟨5, G, ⊥, ?_⟩
+    change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph (PrimeWitnessVertex.{u} 5))
+    rw [h, ShapeL.emptyGraphConnectivity]
+    decide
+
+def primeDegreeWitnessAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@exists_three_mul_prime_add_one_shapeL.{u}) (Realization primeWitnessSignature.{u}) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.primeWitnessUnit
+  realizationName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.primeWitnessFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨primeWitnessArena.{u}⟩
+  objectArena := .source ⟨primeWitnessArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source primeWitnessArena.{u} ⟨primeWitnessFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize primeWitnessSignature (fun _ _ G => vertexConnectivity G) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

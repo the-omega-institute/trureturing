@@ -18,8 +18,9 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four, six, eight, and ten, and at every even degree at least twelve
-congruent to zero or two modulo six. For every
+at degrees four, six, eight, and ten, at even degrees at least twelve
+congruent to zero or two modulo six, and at degrees $d=3p+1$ for odd
+primes $p\ge 5$. For every
 composite integer $d$, every finite connected simple $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
@@ -27,7 +28,7 @@ two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
 four, four at degree six, five at degree eight, and six at degree ten
-and throughout the stated even-degree family.
+and throughout both stated degree families.
 [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
 ## Motivation
@@ -151,6 +152,27 @@ nonneighbor contributes zero. All labels are distinct, exceeding the
 number of pairs. For triples the atom is a ten-vertex clique and its
 common intersection size $c$ would satisfy $9c=15$.
 
+For $d=3p+1$ with $p$ an odd prime at least five, a cut of size at most
+five again forces $r\le 2$. For $r=1$, the odd internal degree $3p$
+gives directed internal-edge transitivity. Each vertex has $p$ neighbors
+in each of three other label fibers, and the common fiber size is
+$t=(3p+1)/2$. With five boundary labels, every vertex omits one other
+label. The omission classes among the $p$ neighbors in a specified fiber
+are equicardinal. There are at most three classes, so primality forces one
+class. Each omission realized in a fiber therefore occurs on at least
+$p$ vertices. Since $t<2p$, the omission is constant on each fiber and
+the resulting cubic quotient on five labels contradicts handshaking.
+With four labels, a pair of fibers forms a $p$-regular bipartite relation.
+Left transitivity makes the size of an equal-neighborhood class divide
+both $t$ and $p$, so it equals one. A left vertex stabilizer acts
+transitively on its $p$ neighbors. It has an order-$p$ element, whose
+right projection cannot be trivial because that would induce equal
+neighborhoods on the left. The right projection is a single $p$-cycle,
+and at least two left vertices are fixed. Each has exactly the $p$
+vertices on the cycle as neighbors, which contradicts the singleton
+classes. For $r=2$, the pair-label argument again applies with $t=d/2$
+and more atom vertices than the at most ten boundary pairs.
+
 ## Falsifier
 
 A finite connected simple composite-degree regular graph of shape (L)
@@ -172,6 +194,10 @@ A finite connected simple 12-regular graph of shape (L) with connectivity
 at most five would refute the degree-twelve bound. The degree-twelve
 witness requires degree twelve, the stated vertex and unordered edge orbits
 under the full automorphism group, and a six-vertex separating set.
+A finite connected simple $(3p+1)$-regular graph of shape (L) with
+connectivity at most five for an odd prime $p\ge5$ would refute the
+prime-parameter lower bound. Its attaining construction requires the
+stated degree, full-group orbits and a six-vertex separating set.
 
 ## Evidence
 
@@ -246,6 +272,13 @@ there are more atom vertices than available pairs. The witness replaces
 $K_6$ in each product copy by $K_{d/2}$ and has the same six-vertex cut.
 [Even-degree Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549)
 
+The same module proves `six_le_vertexConnectivity_of_three_mul_prime_add_one`
+and `exists_three_mul_prime_add_one_shapeL` for odd primes $p\ge5$.
+The attaining graph uses two copies of $K_3\times K_{(3p+1)/2}$ and the
+same six independent vertices. Deleting those six vertices separates the
+copies, and the prime-parameter lower bound gives equality.
+[Prime-parameter Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
@@ -256,9 +289,15 @@ and connected examples. The typed Scribe resolution includes the frozen
 lower-bound and sharpness theorems for degrees eight, ten, and twelve.
 [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
+The even-degree companion gives exact minima both for the residue classes
+zero and two modulo six starting at twelve and for $d=3p+1$ with $p$
+an odd prime at least five.
+[Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
+
 ## ASSUMED-UNVERIFIED
 
 This dossier leaves the exact minima at even degrees $d \ge 12$ with
-$d \equiv 4 \pmod 6$ and at odd composite degrees unresolved. Literature priority
+$d \equiv 4 \pmod 6$ and $(d-1)/3$ composite, and at odd composite
+degrees unresolved. Literature priority
 beyond the versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)

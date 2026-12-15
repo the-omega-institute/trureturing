@@ -2,9 +2,9 @@
 
 ## Abstract
 
-The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six.
+The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six, and at degrees d = 3p + 1 for odd primes p ≥ 5.
 
-**Theorem 1.1 (The uniform lower bound of six).**
+**Theorem 1.1 (The lower bound in residue classes zero and two).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_even_degree`
 
@@ -24,7 +24,7 @@ For r = 1, each atom vertex has a unique boundary label. Its odd internal degree
 
 For r = 2, the bounds force k = 2 and t = s. Summing intersections with a fixed vertex's pair of labels over all other atom vertices gives 2s − 2. The common intersection size on internal edges cannot be zero. Otherwise the 2s − 2 internal neighbors avoid the s vertices with one fixed label, although a ≤ 5s/2. The common size is therefore one and every distinct nonneighbor contributes zero. All atom vertices would have distinct label pairs, while the boundary supplies at most ten pairs and a ≥ 2s − 1.
 
-**Theorem 1.2 (A graph attaining six at each degree).**
+**Theorem 1.2 (Attainment in residue classes zero and two).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_even_degree_shapeL`
 
@@ -42,9 +42,47 @@ Put s = d/2. Take two copies of the categorical product of a triangle and an s-v
 
 An internal edge has s − 2 common neighbors, and a crossing edge has zero. The product vertices are exactly the vertices incident to edges with s − 2 common neighbors, so the full automorphism group preserves them. Permutations of the copies, triangle coordinates, clique coordinates and bit labels act transitively within each vertex part and each edge type. Deleting the six independent vertices separates the copies, and the universal lower bound gives equality.
 
+**Theorem 1.3 (The lower bound at degree three times an odd prime plus one).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_three_mul_prime_add_one`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_three_mul_prime_add_one` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Nino Bašić; Primož Potočnik (2026). *Connectivity of graphs with two edge orbits*. DOI: [10.48550/arXiv.2612.18646](https://doi.org/10.48550/arXiv.2612.18646). URL: <https://arxiv.org/abs/2612.18646v1>.
+
+*Commentary.*
+
+For each odd prime p ≥ 5, every finite connected simple (3p + 1)-regular graph of shape (L) under its full automorphism group has vertex connectivity at least six.
+
+If a minimum cut has at most five vertices, the atom counts force the crossing degree to be one or two. With one crossing neighbor, each atom vertex has a unique boundary label. The odd internal degree 3p makes the internal arcs transitive. Each vertex then has p neighbors in each of three distinct fibers of other labels. The common fiber size is t = (3p + 1)/2, so p < t < 2p.
+
+With five boundary labels, each vertex omits one other label. Among the p neighbors of a fixed vertex in a specified fiber, the omitted labels occur equally often. There are at most three candidates, so primality forces a single omission on that neighbor set. Every omission realized in a fiber therefore occurs at least p times. Since t < 2p, the omission is constant in each fiber. The resulting simple quotient would be cubic on five vertices, contrary to the degree sum formula.
+
+With four labels, any two fibers form a p-regular bipartite graph with a side-preserving group transitive on vertices in the left fiber and on the neighbors of a fixed left vertex. Equal-neighborhood classes in the left fiber have a common size dividing both t and p, so each is a singleton. The left vertex stabilizer contains an element of order p whose right projection is nontrivial. On the right it has a single p-cycle. On the left it fixes at least t − p ≥ 2 vertices. Each fixed vertex has p neighbors and fewer than p right vertices lie off the cycle, so its neighborhood is exactly the cycle. This contradicts the singleton equal-neighborhood classes.
+
+With two crossing neighbors the counts again give t = (3p + 1)/2. The pair-label obstruction forces all atom vertices to have distinct pairs of boundary labels. The degree forces more than ten atom vertices, while five boundary vertices supply at most ten pairs.
+
+**Theorem 1.4 (Attainment at degree three times an odd prime plus one).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_three_mul_prime_add_one_shapeL`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_three_mul_prime_add_one_shapeL` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Nino Bašić; Primož Potočnik (2026). *Connectivity of graphs with two edge orbits*. DOI: [10.48550/arXiv.2612.18646](https://doi.org/10.48550/arXiv.2612.18646). URL: <https://arxiv.org/abs/2612.18646v1>.
+
+*Commentary.*
+
+For each odd prime p ≥ 5, the same triangle and clique construction with s = (3p + 1)/2 gives a finite connected simple (3p + 1)-regular graph of shape (L) under its full automorphism group. Deleting the six independent vertices separates the copies, and the lower bound at this degree gives vertex connectivity exactly six.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_even_degree_shapeL`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_three_mul_prime_add_one_shapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_even_degree`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_three_mul_prime_add_one`
 - Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve](ShapeLDegreeTwelve.md)
