@@ -10,7 +10,7 @@ internal sealed class ThreeQubitMarginalTriangleDocument : IScribeDocumentDefini
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/QuantumGeometry/higuchisudberyszulc2003onequbitmarginals");
 
-    private static Formula Lam(byte i) => Seq(Lambda, Underscore, D(i));
+    private static Formula Lam(byte i) => Seq(LambdaLower, Underscore, D(i));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The smaller eigenvalues of the three one-qubit reduced density matrices of a three-qubit pure state satisfy the triangle inequalities.",
