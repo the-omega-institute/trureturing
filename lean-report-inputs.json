@@ -52,6 +52,7 @@
         {"pattern": "tools/Architecture/BannedSymbols.Guid.txt", "optional": false},
         {"pattern": "src/D5Checks/portable.py", "optional": false},
         {"pattern": "src/D5Checks/host_lake.py", "optional": false},
+        {"pattern": "src/D5Checks/omega_package.py", "optional": false},
         {"pattern": "tools/lean-inspector/Inspector.lean", "optional": false},
         {"pattern": "tools/lean-inspector/build_inputs.py", "optional": false},
         {"pattern": "tools/lean-inspector/build_work.py", "optional": false},

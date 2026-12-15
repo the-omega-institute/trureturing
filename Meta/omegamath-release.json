@@ -1,11 +1,11 @@
 {
   "assets": {
-    "omegamath-aarch64-unknown-linux-gnu.tar.gz": "sha256:b86c99f6abe9d01f9d70b295f89602c840d23e96645c173e957e66643bb0ca21"
+    "omegamath-aarch64-unknown-linux-gnu.tar.gz": "sha256:0a297b8c691382f0670b1898a68dfa8e50d003898ccd53a53aa2fc0604289cfb"
   },
   "ci_attempt": 1,
-  "ci_run": 46257442276,
+  "ci_run": 49552740896,
   "repository": "the-omega-institute/omegamath",
-  "source": "c64650600c048fead65474535c97ea3586d63c28",
-  "tag": "v0.2.2",
+  "source": "43eec02105437e0d377f66c797ee7c0c7efe28b4",
+  "tag": "v0.3.0-rc.1",
   "toolchain": "leanprover/lean4:v4.35.0"
 }

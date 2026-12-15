@@ -59,7 +59,7 @@ class WorkerTests(unittest.TestCase):
         for name in ("Core.olean", "Core.olean.private", "Unrelated.olean"):
             (source / "OmegaInit" / name).write_text(name)
         target = self.directory / "staging"
-        with patch("host_lake.hosted_foundation") as helper:
+        with patch("host_lake.upstream_portable") as helper:
             helper.return_value.PARTS = (".olean", ".olean.private")
             worker.stage_foundations(source, target, ["OmegaInit.Core"])
             with self.assertRaisesRegex(FileNotFoundError, "OmegaInit.Missing"):
