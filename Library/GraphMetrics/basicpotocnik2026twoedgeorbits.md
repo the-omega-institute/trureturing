@@ -9,6 +9,9 @@ claim: For a connected regular graph with at most two edge orbits and connectivi
 strata_touched:
   - D5/S3/Combinatorics/Graph/VertexConnectivity/Fragments
   - D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL
+  - D5/S3/Combinatorics/Graph/VertexConnectivity/PrimeDegreeAtoms
+  - D5/S3/Combinatorics/Graph/VertexConnectivity/DegreeThirteenWitness
+  - D5/S3/Combinatorics/Graph/VertexConnectivity/DegreeThirteen
 license: citation-only
 triage: anchor
 ---
@@ -59,3 +62,20 @@ Section 6, printed page 15, asks:
 
 The shared-neighbor obstruction to equality and the sharp degree-four
 construction are repository results. [Preregistration #44420](https://github.com/the-omega-institute/trureturing/issues/44420)
+
+## Minimum vertex connectivity at degree thirteen
+
+The first question in §6, printed page 15, concerns prime degrees
+$d\geq13$ with $d\equiv1\pmod 6$. The authors ask for the minimum vertex
+connectivity of a connected $d$-regular graph with at most two unordered
+edge orbits under the full automorphism group. At $d=13$, their
+Corollary 6 gives $\kappa\geq11$, and the 24-vertex lexicographic product
+$K_{6,6}[K_2]$ from §5.3 has $\kappa=12$. The census result reported in §6
+gives the minimum $12$ for graphs on at most 48 vertices with exactly
+two edge orbits. [arXiv:2612.18646v1, §6](https://arxiv.org/pdf/2612.18646v1#page=15)
+
+The repository proves the exact minimum $12$ at degree $13$ for all
+finite connected simple graphs satisfying the regularity and at-most-two
+orbit hypotheses. Atom boundary factorization excludes $11$, and a
+parity argument excludes $10$ in the same lower-bound proof. Attainment
+uses the 16-vertex join of four copies of two disjoint edges. [Degree-13 dossier](../../Problems/basic-potocnik-2026-degree-thirteen-connectivity.md) · [Issue #44475](https://github.com/the-omega-institute/trureturing/issues/44475)
