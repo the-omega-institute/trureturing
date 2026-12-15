@@ -96,7 +96,7 @@ private theorem weighted_slice_integral {D s : ℝ} (hD : 0 < D) :
     simp [hNo, max_eq_right (div_nonpos_of_nonpos_of_nonneg (le_of_not_gt hs) hD.le)]
 
 set_option maxHeartbeats 500000 in
-private theorem weighted_ellipse_integral {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
+theorem weighted_ellipse_integral {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
     Integrable (fun z : ℝ × ℝ => if H*z.1^2+D*z.2^2 < 1 then |z.2| else 0) volume ∧
     (∫ z : ℝ × ℝ, if H*z.1^2+D*z.2^2 < 1 then |z.2| else 0) =
       4/(3*D*Real.sqrt H) := by
@@ -211,7 +211,7 @@ private theorem even_weighted_integral_half {f : (ℝ × ℝ) → ℝ} (hf : Int
   change (∫ z in S, f z) = _
   linarith only [hAdd, hNeg, hSwap]
 
-private theorem weighted_half_ellipse_integral {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
+theorem weighted_half_ellipse_integral {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
     (∫ z : ℝ × ℝ, if z.1 ≤ z.2 ∧ H*z.1^2+D*z.2^2 < 1 then |z.2| else 0) =
       2/(3*D*Real.sqrt H) := by
   let f := fun z : ℝ × ℝ => if H*z.1^2+D*z.2^2 < 1 then |z.2| else 0
@@ -229,7 +229,7 @@ private theorem weighted_half_ellipse_integral {H D : ℝ} (hH : 0 < H) (hD : 0 
   rw [hHalf]
   ring
 
-private theorem affine_depth_integral (f : (ℝ × ℝ) → ℝ) {s : ℝ} (hs : 0 < s) (k : ℝ) :
+theorem affine_depth_integral (f : (ℝ × ℝ) → ℝ) {s : ℝ} (hs : 0 < s) (k : ℝ) :
     (∫ z, f z) = s^2 * ∫ z : ℝ × ℝ, f (s • z + (k,k)) := by
   let : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]
@@ -358,7 +358,7 @@ private theorem weightedDepth_rescale {A B D k s : ℝ} (hk : 0 < k) (hs : 0 < s
   rw [integral_const_mul]
   field_simp
 
-private theorem ellipse_boundary_null {H D : ℝ} (hD : 0 < D) :
+theorem ellipse_boundary_null {H D : ℝ} (hD : 0 < D) :
     (volume : Measure (ℝ × ℝ)) {z | H*z.1^2+D*z.2^2 = 1} = 0 := by
   change (volume.prod volume) {z | H*z.1^2+D*z.2^2 = 1} = 0
   apply Measure.measure_prod_null_of_ae_null (measurableSet_eq_fun (by fun_prop) measurable_const)
@@ -466,7 +466,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
 open MovingCapWeakGap ContactProfile ContactCurve
 
-private theorem radial_mixed_identity {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem radial_mixed_identity {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hRho : rho ∈ Ioo 0 1) :
     -rho*(-76+106*rho-72*rho^2)/(2*(1-rho)^2) =
       2 * radialCoefficient rho rho 1 := by

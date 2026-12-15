@@ -87,4 +87,80 @@ def comparisonRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
   familyRecord := none
   options := #[]
 
+private abbrev countSignature : Signature :=
+  signature Unit (fun _ => Nat) (fun _ => Nat)
+
+private def countArena : Arena where
+  signature := countSignature
+  Law R := ∀ (n q : Nat), 16 * q ≤ n →
+    ∃ χ : TopEdgeLabeling (Fin n) (Fin 3), ∀ (c : Fin 3) (x y : Fin n),
+      (χ.labelGraph c)ᶜ.Adj x y →
+      ∃ W : Finset (Fin n), W.card = R.readout () () q ∧
+        ∀ z ∈ W, (χ.labelGraph c).Adj x z ∧ (χ.labelGraph c).Adj y z
+
+private def excessiveCount : Realization countSignature :=
+  realize countSignature (fun _ _ _ => 17) (fun e => nomatch e)
+
+private theorem excessiveCount_fails : ¬ countArena.Law excessiveCount := by
+  intro h
+  obtain ⟨χ, hχ⟩ := h 16 1 (by decide)
+  have hne : (0 : Fin 16) ≠ 1 := by decide
+  have eligible : ∃ c : Fin 3, (χ.labelGraph c)ᶜ.Adj (0 : Fin 16) 1 := by
+    by_cases hzero : (χ.labelGraph (0 : Fin 3)).Adj 0 1
+    · refine ⟨1, hne, ?_⟩
+      intro hone
+      obtain ⟨_, e₀⟩ := (TopEdgeLabeling.labelGraph_adj 0 1).mp hzero
+      obtain ⟨_, e₁⟩ := (TopEdgeLabeling.labelGraph_adj 0 1).mp hone
+      exact (show (0 : Fin 3) ≠ 1 by decide) (e₀.symm.trans e₁)
+    · exact ⟨0, hne, hzero⟩
+  obtain ⟨c, hc⟩ := eligible
+  obtain ⟨W, hcard, _⟩ := hχ c 0 1 hc
+  have hle := Finset.card_le_univ (s := W)
+  change W.card = 17 at hcard
+  simp [hcard] at hle
+
+private def commonNeighborsFamily :
+    Registration countArena (type_of% exists_coloring_common_neighbors) where
+  actual := realize countSignature (fun _ _ q => 2 * q) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨exists_coloring_common_neighbors, excessiveCount, excessiveCount_fails⟩
+  sensitivity := sensitivity countArena.Law _ excessiveCount excessiveCount_fails
+  dependence := fun _ => ⟨(), (0 : Nat), (1 : Nat), by
+    change 2 * (0 : Nat) ≠ 2 * 1
+    decide⟩
+
+def commonNeighborsRegistration :
+    Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    exists_coloring_common_neighbors (Realization countSignature) Unit Unit where
+  unitName := Lean.Name.str ``exists_coloring_common_neighbors "__information_unit"
+  realizationName := ``commonNeighborsFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨countArena⟩
+  objectArena := .source ⟨countArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source countArena ⟨commonNeighborsFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize countSignature (fun _ _ q => 2 * q) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.DoubleStars.StarDominantThreeColor
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "body", "body", "body", "body",
+        "body", "arg", "body", "fn", "arg", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Combinatorics.Graph.DoubleStars.StarDominantThreeColor
