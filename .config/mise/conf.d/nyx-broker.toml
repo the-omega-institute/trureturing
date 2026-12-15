@@ -1,16 +1,16 @@
-# Source e4382649c5ed86d46299a9e5aeb5c885c3757ea1
+# Source d1821bc82098b0e29e01fdebc998294feb2f4381
 [tools."http:trureturing-nyx-broker"]
-version = "0.1.0-alpha.1.pr.264"
+version = "0.1.0-alpha.1.pr.494"
 bin = "trureturing-nyx-broker"
 
 [tools."http:trureturing-nyx-broker".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-aarch64.tar.gz"
-checksum = "sha256:85148745259562f6c06779f0be0f8a21661a7c14e39a2c317ebe9b8c4e41959e"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.494/trureturing-nyx-broker-linux-aarch64.tar.gz"
+checksum = "sha256:094704a4b3e000940357e6488d3afc7b75f734f01be3e7a86916ea86088e0424"
 
 [tools."http:trureturing-nyx-broker".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-x86_64.tar.gz"
-checksum = "sha256:64335b6e56ce462e7c57e16c9b95bb80e8512bb7d23cb142330c3f98a2b8cdb5"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.494/trureturing-nyx-broker-linux-x86_64.tar.gz"
+checksum = "sha256:51279e5ab247af070e40d62eccfe30161336e02022c38d87e3b17197c768ea17"
 
 [tools."http:trureturing-nyx-broker".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-macos-aarch64.tar.gz"
-checksum = "sha256:5ce570670defeeef0937745f2e124b20b107d8def83220318996b5ba51b86ef6"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.494/trureturing-nyx-broker-macos-aarch64.tar.gz"
+checksum = "sha256:445d9fbbd47b832360c201d7b6785d1881b0fad7240b21735ce20925b0ee2d77"
