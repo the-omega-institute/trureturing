@@ -82,6 +82,21 @@ theorem tendsto_mul_activeSupportEdge {a : ℝ} (ha : 0 < a) :
     field_simp [ha.ne',hl.ne',hfactor.ne']
   exact hleft.symm
 
+/-- The core polynomial after subtracting the leading term at the support root. -/
+theorem active_core_sub_leading {a B l m Q : ℝ} (ha : 0 < a) (hB : 0 < B)
+    (hl : 0 < l) (hroot : a*Q^2+2*a*l*Q = 1) :
+    Q/B-a*l*Q^2/B+(m^2-a/B)*Q^3/3-1/(4*a*B*l) =
+      (m^2/3+a/(6*B))*Q^3-Q^2/(4*B*l) := by
+  have harea : Q/B-a*l*Q^2/B+(m^2-a/B)*Q^3/3 =
+      Q/(2*B)+(m^2/3+a/(6*B))*Q^3 := by
+    field_simp [hB.ne']
+    linear_combination -18 * Q * hroot
+  have hfirst : Q/(2*B)-1/(4*a*B*l) = -Q^2/(4*B*l) := by
+    field_simp [ha.ne', hB.ne', hl.ne']
+    nlinarith only [hroot]
+  rw [harea, add_sub_right_comm, hfirst]
+  ring
+
 private theorem active_polynomial_cubic {a B m : ℝ} (ha : 0 < a) (hB : 0 < B) :
     Tendsto (fun l : ℝ =>
       let Q := activeSupportEdge a l
@@ -102,16 +117,30 @@ private theorem active_polynomial_cubic {a B m : ℝ} (ha : 0 < a) (hB : 0 < B) 
   have hroot : a*Q^2 + 2*a*l*Q = 1 := activeSupportEdge_equation ha hl
   change (m^2/3+a/(6*B))*(l*Q)^3 - (1/(4*B))*(l*Q)^2 =
     l^3*(Q/B-a*l*Q^2/B+(m^2-a/B)*Q^3/3-1/(4*a*B*l))
-  have harea : Q/B-a*l*Q^2/B+(m^2-a/B)*Q^3/3 =
-      Q/(2*B)+(m^2/3+a/(6*B))*Q^3 := by
-    field_simp [hB.ne']
-    linear_combination -18 * Q * hroot
-  have hfirst : Q/(2*B)-1/(4*a*B*l) = -Q^2/(4*B*l) := by
-    field_simp [ha.ne', hB.ne', hl.ne']
-    nlinarith only [hroot]
-  rw [harea, add_sub_right_comm, hfirst]
+  rw [active_core_sub_leading ha hB hl hroot]
   field_simp [hB.ne', hl.ne']
-  ring
+
+/-- On sections separated from the upper support endpoint, the clipping loss vanishes. -/
+theorem active_clip_eq_zero_of_le {a B l m Q q : ℝ}
+    (ha : 0 < a) (hB : 0 < B) (hl : 0 < l) (hm : 0 ≤ m)
+    (hq : 0 ≤ q) (hroot : a*Q^2+2*a*l*Q = 1)
+    (hgap : B*(m*Q)^2/(2*a*l) ≤ Q-q) :
+    (max 0 (m*q-√((1-a*q^2-2*a*l*q)/B)))^2 = 0 := by
+  have hwidth : 0 ≤ B*(m*Q)^2/(2*a*l) := by positivity
+  have hqQ : q ≤ Q := sub_nonneg.mp (hwidth.trans hgap)
+  have hq2 : q^2 ≤ Q^2 := pow_le_pow_left₀ hq hqQ 2
+  have hmult := mul_le_mul_of_nonneg_left hgap (by positivity : 0 ≤ 2*a*l)
+  rw [show (2*a*l)*(B*(m*Q)^2/(2*a*l)) = B*(m*Q)^2 by
+    field_simp [ha.ne',hl.ne']
+  ] at hmult
+  have hquad := mul_le_mul_of_nonneg_left hq2 ha.le
+  have hnorm : (m*Q)^2 ≤ (1-a*q^2-2*a*l*q)/B := by
+    apply (le_div_iff₀ hB).2
+    linarith only [hmult,hquad,hroot]
+  have hrQ : m*Q ≤ √((1-a*q^2-2*a*l*q)/B) :=
+    (Real.le_sqrt (mul_nonneg hm (hq.trans hqQ)) ((sq_nonneg _).trans hnorm)).2 hnorm
+  have hqr := (mul_le_mul_of_nonneg_left hqQ hm).trans hrQ
+  simp [max_eq_left (sub_nonpos.mpr hqr)]
 
 /-- The clipping loss is confined to a terminal interval of width proportional to Q²/l. -/
 private theorem active_thin_tail_bound {a B l m Q : ℝ}
@@ -142,7 +171,6 @@ private theorem active_thin_tail_bound {a B l m Q : ℝ}
     apply intervalIntegral.integral_congr
     intro q hq
     rw [uIcc_of_le hT] at hq
-    have hqQ := hq.2.trans hTQ
     by_cases hTzero : Q ≤ width
     · have hTdef : T = 0 := max_eq_left (sub_nonpos.mpr hTzero)
       have hq0 : q = 0 := le_antisymm (hTdef ▸ hq.2) hq.1
@@ -150,22 +178,7 @@ private theorem active_thin_tail_bound {a B l m Q : ℝ}
     · have hTdef : T = Q - width := max_eq_right (sub_nonneg.mpr (le_of_not_ge hTzero))
       have hgap : width ≤ Q-q := by
         linarith only [hTdef ▸ hq.2]
-      have hq2 : q^2 ≤ Q^2 := pow_le_pow_left₀ hq.1 hqQ 2
-      have hpoly : B*(m*Q)^2 ≤ 1-a*q^2-2*a*l*q := by
-        have hmult := mul_le_mul_of_nonneg_left hgap (by positivity : 0 ≤ 2*a*l)
-        have hw : (2*a*l)*width = B*(m*Q)^2 := by
-          dsimp [width]
-          field_simp [ha.ne', hl.ne']
-        rw [hw] at hmult
-        have hquad := mul_le_mul_of_nonneg_left hq2 ha.le
-        linarith only [hmult, hquad, hQroot]
-      have hnorm : (m*Q)^2 ≤ (1-a*q^2-2*a*l*q)/B :=
-        (le_div_iff₀ hB).2 (by simpa [mul_comm] using hpoly)
-      have hrQ : m*Q ≤ r q := by
-        apply (Real.le_sqrt (mul_nonneg hm hQ) (le_trans (sq_nonneg _) hnorm)).2
-        exact hnorm
-      have hqr : m*q ≤ r q := (mul_le_mul_of_nonneg_left hqQ hm).trans hrQ
-      simp [loss, max_eq_left (sub_nonpos.mpr hqr)]
+      exact active_clip_eq_zero_of_le ha hB hl hm hq.1 hQroot hgap
   rw [← intervalIntegral.integral_add_adjacent_intervals
     (hcont.intervalIntegrable 0 T) (hcont.intervalIntegrable T Q), hzero, zero_add]
   calc

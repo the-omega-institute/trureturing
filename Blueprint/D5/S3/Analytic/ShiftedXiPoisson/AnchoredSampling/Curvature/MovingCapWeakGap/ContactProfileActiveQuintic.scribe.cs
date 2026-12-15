@@ -24,10 +24,13 @@ internal sealed class ContactProfileActiveQuinticDocument : IScribeDocumentDefin
                     + "k(H+D)²(3D²−6HD−H²)/(24G₀H³D⁴). "
                     + "On H=D the coefficient is −2k/(3G₀H³).")),
                 Paragraph(Text(
+                      "Positive H and D make the quadratic form coercive and give a bounded "
+                    + "elliptic section with a positive support root.")),
+                Paragraph(Text(
                       "The support equation gives the polynomial term. The coordinate z=ℓ³(Q−q) "
                     + "rescales the clipping loss onto a fixed compact interval. Its limiting "
-                    + "integral contributes at fifth order. A coefficient for the original normalized "
-                    + "volume requires an error of order o(ℓ⁻⁵)."))),
+                    + "integral contributes at fifth order. Transferring this coefficient along a scale path "
+                    + "requires an o(ℓ⁻⁵) difference between the normalized volume and the profile."))),
             DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactProfileActiveCubic")),
          DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactBranchUniformProfile"))]));

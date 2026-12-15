@@ -49,28 +49,20 @@ private theorem active_polynomial_quintic {a B m : ℝ} (ha : 0 < a) (hB : 0 < B
     change l^2*(l*Q-1/(2*a)) = -(l*Q)^2/2
     field_simp [ha.ne']
     linear_combination hroot
-  have harea : Q/B-a*l*Q^2/B+(m^2-a/B)*Q^3/3 = Q/(2*B)+c*Q^3 := by
-    dsimp [c]
-    field_simp [hB.ne']
-    linear_combination -18 * Q * hroot
   have hcubic : c*u^3-u^2/(4*B) = (m^2-a/B)/(24*a^3) := by
     dsimp [c,u]
     field_simp [ha.ne',hB.ne']
     ring
   have hscaled :
-      l^5*(Q/(2*B)+c*Q^3-1/(4*a*B*l) - (m^2-a/B)/(24*a^3*l^3)) =
+      l^5*(c*Q^3-Q^2/(4*B*l)-(m^2-a/B)/(24*a^3*l^3)) =
       l^2*(c*((x l)^3-u^3)-((x l)^2-u^2)/(4*B)) := by
-    have hfirst : Q/(2*B)-1/(4*a*B*l) = -Q^2/(4*B*l) := by
-      field_simp [ha.ne',hB.ne',hl.ne']
-      nlinarith only [hroot]
-    rw [add_sub_right_comm, hfirst]
     rw [show (m^2-a/B)/(24*a^3*l^3) = ((m^2-a/B)/(24*a^3))/l^3 by ring, ← hcubic]
     dsimp [x]
     field_simp [hB.ne',hl.ne']
     ring
   change 1/(8*B)*((x l)^2*(x l+u)) - c/2*((x l)^2*((x l)^2+x l*u+u^2)) =
     l^5*(Q/B-a*l*Q^2/B+(m^2-a/B)*Q^3/3-1/(4*a*B*l)-(m^2-a/B)/(24*a^3*l^3))
-  rw [harea,hscaled]
+  rw [active_core_sub_leading ha hB hl hroot, hscaled]
   calc
     _ = -(c*((x l)^2+x l*u+u^2)-(x l+u)/(4*B))*((x l)^2/2) := by ring
     _ = (c*((x l)^2+x l*u+u^2)-(x l+u)/(4*B))*(l^2*(x l-u)) := by rw [hxalg]; ring
@@ -273,21 +265,15 @@ private theorem tendsto_active_thin_tail_quintic {a B m : ℝ}
     apply intervalIntegral.integral_congr
     intro q hq
     rw [uIcc_of_le hA] at hq
-    have hqQ : q ≤ Q := hq.2.trans hAQ
     have hdiff : T/l^3 ≤ Q-q := by
       have h := hq.2
       change q ≤ Q-T/l^3 at h
       linarith only [h]
-    have hsq : (m*Q)^2 ≤ (1-a*q^2-2*a*l*q)/B := by
-      rw [henergy]
-      apply hwidth.trans
-      gcongr
-      exact le_add_of_nonneg_left (mul_nonneg ha.le (add_nonneg hQ.le hq.1))
-    have hradius : m*Q ≤ √((1-a*q^2-2*a*l*q)/B) :=
-      (Real.le_sqrt (by positivity) ((sq_nonneg _).trans hsq)).2 hsq
-    have hqrad : m*q ≤ √((1-a*q^2-2*a*l*q)/B) :=
-      (mul_le_mul_of_nonneg_left hqQ hm.le).trans hradius
-    simp [loss, max_eq_left (sub_nonpos.mpr hqrad)]
+    have hgap : B*(m*Q)^2/(2*a*l) ≤ Q-q := by
+      apply ((div_le_iff₀ (show 0 < 2*a*l by positivity)).2 ?_).trans hdiff
+      have h := (le_div_iff₀ hB).1 hwidth
+      nlinarith only [h]
+    exact active_clip_eq_zero_of_le ha hB hl hm.le hq.1 hroot hgap
   have hcont : Continuous loss := by unfold loss; fun_prop
   have htrunc : (∫ q in 0..Q, loss q) = ∫ q in A..Q, loss q := by
     rw [← intervalIntegral.integral_add_adjacent_intervals
@@ -334,8 +320,7 @@ theorem contact_profile_active_quintic {H D k G : ℝ}
   intro c3
   by_cases hG : G = 0
   · subst G
-    simpa [c3, contactProfileMass] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0 : ℝ)) atTop (𝓝 0))
+    simp [c3, contactProfileMass]
   let B := H+D
   let a := H*D/B
   let m := H/B
