@@ -18,8 +18,8 @@ open Matrix
 
 namespace D5.S1.Recurrence.DingDualIndicator.ATwo
 
-open D5.S1.Recurrence.DingDualIndicator (sectionPoly section_relation eq_zero_of_sections
-  vecMul_eq_zero_of_det_ne_zero section_degree dilate dilate_succ dilate_X)
+open D5.S1.Recurrence.DingDualIndicator (emb expand twice sectionPoly section_relation
+  eq_zero_of_sections vecMul_eq_zero_of_det_ne_zero section_degree dilate dilate_succ dilate_X)
 
 /-- Ding's original indicator sequence at modulus two. -/
 def aTwo : ℕ → ℕ
@@ -151,9 +151,6 @@ private theorem det_transition {R : Type*} [CommRing R] (x : R) :
 
 private abbrev Series := PowerSeries ℚ
 private abbrev Poly := Polynomial ℚ
-private abbrev emb : Poly →+* Series := Polynomial.coeToPowerSeries.ringHom
-private noncomputable abbrev expand (d : ℕ) (hd : d ≠ 0) := PowerSeries.expand (R := ℚ) d hd
-private noncomputable abbrev twice := expand 2 (by decide)
 
 private noncomputable def W (i : Fin 6) : Series :=
   PowerSeries.mk fun n => digitVector n i
