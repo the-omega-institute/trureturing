@@ -127,6 +127,401 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Read the signed stage common from the prior fixed build
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16856852799
+        run-id: 49493275751
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original common compiler layer on the new caller
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16856852799" | jq -e '.id == 16856852799 and .digest == "sha256:74ce955f036ce3ca72c7a14e31ce5cea6cd20d0700abaaa61c1c30148d790858" and .name == "lean-compile-49493275751-common" and .size_in_bytes == 3773237269 and .expired == false and .workflow_run == {"id":49493275751,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-fixed-469-3483dee9d4f8-tests","head_sha":"3483dee9d4f8620345622fcb13396e7164676a0b"}'
+        issuer=3483dee9d4f8620345622fcb13396e7164676a0b
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml .github/fixtures/compiler-stage-build/candidate.mjs .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/fixture.py .github/fixtures/compiler-stage-build/measure.sh .github/fixtures/compiler-stage-build/original.mjs .github/fixtures/compiler-stage-build/profile.toml .github/fixtures/compiler-stage-build/progress.py .github/fixtures/compiler-stage-build/replay.py .github/workflows/ci-lean-release-compile.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml Meta/compile-layer-managed-lean-selector/mise.toml Meta/compile-layer-managed-lean/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/candidate.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/config.json)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/fixture.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/measure.sh)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/original.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/profile.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/progress.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/replay.py)"
+        test "$(git rev-parse "$candidate:.github/workflows/ci-lean-release-compile.yml")" = "68ca0c35b75f394bebadce95325945e7dc0559ba"
+        test "$(git rev-parse "$candidate:.github/workflows/lean-analysis-fixtures.yml")" = "1d1f15826c2349df312d531dda69768fc108a69c"
+        test "$(git rev-parse "$candidate:Meta/FILEMAP.toml")" = "51ff9fe198fa9247016b11fe448eec4ca984936c"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean-selector/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage common --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/common.tar.gz"
+        export ROW30_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW30_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/bounded-lake"
+        mkdir -p "$bin"
+        cat > "$bin/lake" <<'EOS'
+        #!/bin/sh
+        if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+            case "${3:-}" in
+                build) target=${4:-} ;;
+                --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    printf 'ROW30_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                    "$ROW30_ORIGINAL_LAKE" --log-level=error "$@" || {
+                        code=$?
+                        printf 'ROW30_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                        exit "$code"
+                    }
+                    exit 0
+                    ;;
+            esac
+        fi
+        exec "$ROW30_ORIGINAL_LAKE" "$@"
+        EOS
+        chmod +x "$bin/lake"
+        export PATH="$bin:$PATH"
+        test "$(command -v lake)" = "$bin/lake"
+        printf 'ROW30_ORIGINAL_LAKE=%s\n' "$ROW30_ORIGINAL_LAKE" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
+        bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$directory"
+        echo "ROW30_SIGNED_LAYER stage=common issuer=$issuer controller=$candidate artifact=16856852799 digest=sha256:74ce955f036ce3ca72c7a14e31ce5cea6cd20d0700abaaa61c1c30148d790858"
+    - name: Read the signed stage 0 from the prior fixed build
+      if: inputs.stage == '0' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16861540546
+        run-id: 49499384230
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 0 compiler layer on the new caller
+      if: inputs.stage == '0' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16861540546" | jq -e '.id == 16861540546 and .digest == "sha256:2c6818e8f11d2b3ab29f98a35abfae00fcd014145138aaaedadc45f997d943da" and .name == "lean-compile-49499384230-0" and .size_in_bytes == 7538403559 and .expired == false and .workflow_run == {"id":49499384230,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-payload469-shards-03-tests","head_sha":"29714efd57179e21f21c630979cf32e786a8831e"}'
+        issuer=3483dee9d4f8620345622fcb13396e7164676a0b
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml .github/fixtures/compiler-stage-build/candidate.mjs .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/fixture.py .github/fixtures/compiler-stage-build/measure.sh .github/fixtures/compiler-stage-build/original.mjs .github/fixtures/compiler-stage-build/profile.toml .github/fixtures/compiler-stage-build/progress.py .github/fixtures/compiler-stage-build/replay.py .github/workflows/ci-lean-release-compile.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml Meta/compile-layer-managed-lean-selector/mise.toml Meta/compile-layer-managed-lean/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/candidate.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/config.json)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/fixture.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/measure.sh)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/original.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/profile.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/progress.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/replay.py)"
+        test "$(git rev-parse "$candidate:.github/workflows/ci-lean-release-compile.yml")" = "68ca0c35b75f394bebadce95325945e7dc0559ba"
+        test "$(git rev-parse "$candidate:.github/workflows/lean-analysis-fixtures.yml")" = "1d1f15826c2349df312d531dda69768fc108a69c"
+        test "$(git rev-parse "$candidate:Meta/FILEMAP.toml")" = "51ff9fe198fa9247016b11fe448eec4ca984936c"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean-selector/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 0 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/0.tar.gz"
+        export ROW30_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW30_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/bounded-lake"
+        mkdir -p "$bin"
+        cat > "$bin/lake" <<'EOS'
+        #!/bin/sh
+        if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+            case "${3:-}" in
+                build) target=${4:-} ;;
+                --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    printf 'ROW30_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                    "$ROW30_ORIGINAL_LAKE" --log-level=error "$@" || {
+                        code=$?
+                        printf 'ROW30_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                        exit "$code"
+                    }
+                    exit 0
+                    ;;
+            esac
+        fi
+        exec "$ROW30_ORIGINAL_LAKE" "$@"
+        EOS
+        chmod +x "$bin/lake"
+        export PATH="$bin:$PATH"
+        test "$(command -v lake)" = "$bin/lake"
+        printf 'ROW30_ORIGINAL_LAKE=%s\n' "$ROW30_ORIGINAL_LAKE" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 0 --artifacts "$directory"
+        echo "ROW30_SIGNED_LAYER stage=0 issuer=$issuer controller=$candidate artifact=16861540546 digest=sha256:2c6818e8f11d2b3ab29f98a35abfae00fcd014145138aaaedadc45f997d943da"
+    - name: Read the signed stage 1 from the prior fixed build
+      if: inputs.stage == '1' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16859551512
+        run-id: 49493275751
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 1 compiler layer on the new caller
+      if: inputs.stage == '1' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16859551512" | jq -e '.id == 16859551512 and .digest == "sha256:25bde12420e58298a61ebeb313ef6f23a3ddf7bf19a87c247213f08115fa8f5a" and .name == "lean-compile-49493275751-1" and .size_in_bytes == 4972422664 and .expired == false and .workflow_run == {"id":49493275751,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-fixed-469-3483dee9d4f8-tests","head_sha":"3483dee9d4f8620345622fcb13396e7164676a0b"}'
+        issuer=3483dee9d4f8620345622fcb13396e7164676a0b
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml .github/fixtures/compiler-stage-build/candidate.mjs .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/fixture.py .github/fixtures/compiler-stage-build/measure.sh .github/fixtures/compiler-stage-build/original.mjs .github/fixtures/compiler-stage-build/profile.toml .github/fixtures/compiler-stage-build/progress.py .github/fixtures/compiler-stage-build/replay.py .github/workflows/ci-lean-release-compile.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml Meta/compile-layer-managed-lean-selector/mise.toml Meta/compile-layer-managed-lean/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/candidate.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/config.json)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/fixture.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/measure.sh)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/original.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/profile.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/progress.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/replay.py)"
+        test "$(git rev-parse "$candidate:.github/workflows/ci-lean-release-compile.yml")" = "68ca0c35b75f394bebadce95325945e7dc0559ba"
+        test "$(git rev-parse "$candidate:.github/workflows/lean-analysis-fixtures.yml")" = "1d1f15826c2349df312d531dda69768fc108a69c"
+        test "$(git rev-parse "$candidate:Meta/FILEMAP.toml")" = "51ff9fe198fa9247016b11fe448eec4ca984936c"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean-selector/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 1 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/1.tar.gz"
+        export ROW30_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW30_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/bounded-lake"
+        mkdir -p "$bin"
+        cat > "$bin/lake" <<'EOS'
+        #!/bin/sh
+        if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+            case "${3:-}" in
+                build) target=${4:-} ;;
+                --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    printf 'ROW30_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                    "$ROW30_ORIGINAL_LAKE" --log-level=error "$@" || {
+                        code=$?
+                        printf 'ROW30_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                        exit "$code"
+                    }
+                    exit 0
+                    ;;
+            esac
+        fi
+        exec "$ROW30_ORIGINAL_LAKE" "$@"
+        EOS
+        chmod +x "$bin/lake"
+        export PATH="$bin:$PATH"
+        test "$(command -v lake)" = "$bin/lake"
+        printf 'ROW30_ORIGINAL_LAKE=%s\n' "$ROW30_ORIGINAL_LAKE" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 1 --artifacts "$directory"
+        echo "ROW30_SIGNED_LAYER stage=1 issuer=$issuer controller=$candidate artifact=16859551512 digest=sha256:25bde12420e58298a61ebeb313ef6f23a3ddf7bf19a87c247213f08115fa8f5a"
+    - name: Read the signed stage 2 from the prior fixed build
+      if: inputs.stage == '2' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16858946043
+        run-id: 49493275751
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 2 compiler layer on the new caller
+      if: inputs.stage == '2' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858946043" | jq -e '.id == 16858946043 and .digest == "sha256:906b13b4d663ef0da33193e3a32d8799f62a9ba312f18278a1bc48b460be31a3" and .name == "lean-compile-49493275751-2" and .size_in_bytes == 2436462297 and .expired == false and .workflow_run == {"id":49493275751,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-fixed-469-3483dee9d4f8-tests","head_sha":"3483dee9d4f8620345622fcb13396e7164676a0b"}'
+        issuer=3483dee9d4f8620345622fcb13396e7164676a0b
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml .github/fixtures/compiler-stage-build/candidate.mjs .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/fixture.py .github/fixtures/compiler-stage-build/measure.sh .github/fixtures/compiler-stage-build/original.mjs .github/fixtures/compiler-stage-build/profile.toml .github/fixtures/compiler-stage-build/progress.py .github/fixtures/compiler-stage-build/replay.py .github/workflows/ci-lean-release-compile.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml Meta/compile-layer-managed-lean-selector/mise.toml Meta/compile-layer-managed-lean/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/candidate.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/config.json)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/fixture.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/measure.sh)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/original.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/profile.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/progress.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/replay.py)"
+        test "$(git rev-parse "$candidate:.github/workflows/ci-lean-release-compile.yml")" = "68ca0c35b75f394bebadce95325945e7dc0559ba"
+        test "$(git rev-parse "$candidate:.github/workflows/lean-analysis-fixtures.yml")" = "1d1f15826c2349df312d531dda69768fc108a69c"
+        test "$(git rev-parse "$candidate:Meta/FILEMAP.toml")" = "51ff9fe198fa9247016b11fe448eec4ca984936c"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean-selector/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 2 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/2.tar.gz"
+        export ROW30_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW30_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/bounded-lake"
+        mkdir -p "$bin"
+        cat > "$bin/lake" <<'EOS'
+        #!/bin/sh
+        if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+            case "${3:-}" in
+                build) target=${4:-} ;;
+                --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    printf 'ROW30_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                    "$ROW30_ORIGINAL_LAKE" --log-level=error "$@" || {
+                        code=$?
+                        printf 'ROW30_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                        exit "$code"
+                    }
+                    exit 0
+                    ;;
+            esac
+        fi
+        exec "$ROW30_ORIGINAL_LAKE" "$@"
+        EOS
+        chmod +x "$bin/lake"
+        export PATH="$bin:$PATH"
+        test "$(command -v lake)" = "$bin/lake"
+        printf 'ROW30_ORIGINAL_LAKE=%s\n' "$ROW30_ORIGINAL_LAKE" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 2 --artifacts "$directory"
+        echo "ROW30_SIGNED_LAYER stage=2 issuer=$issuer controller=$candidate artifact=16858946043 digest=sha256:906b13b4d663ef0da33193e3a32d8799f62a9ba312f18278a1bc48b460be31a3"
+    - name: Read the signed stage 3 from the prior fixed build
+      if: inputs.stage == '3' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        github-token: ${{ github.token }}
+        artifact-ids: 16860802008
+        run-id: 49499384230
+        path: ${{ runner.temp }}/prior-verified
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Authenticate and verify the original 3 compiler layer on the new caller
+      if: inputs.stage == '3' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16860802008" | jq -e '.id == 16860802008 and .digest == "sha256:a55ca5fe2f08e806032079a2bca00ba8cff95d6b1d2a8cb803de5677ca67edb1" and .name == "lean-compile-49499384230-3" and .size_in_bytes == 3397724863 and .expired == false and .workflow_run == {"id":49499384230,"repository_id":1296799024,"head_repository_id":1296799024,"head_branch":"integration-ci-lean-payload469-shards-03-tests","head_sha":"29714efd57179e21f21c630979cf32e786a8831e"}'
+        issuer=3483dee9d4f8620345622fcb13396e7164676a0b
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '%s\n' .github/actions/lean-compile-layer/action.yml .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml .github/fixtures/compiler-stage-build/candidate.mjs .github/fixtures/compiler-stage-build/config.json .github/fixtures/compiler-stage-build/fixture.py .github/fixtures/compiler-stage-build/measure.sh .github/fixtures/compiler-stage-build/original.mjs .github/fixtures/compiler-stage-build/profile.toml .github/fixtures/compiler-stage-build/progress.py .github/fixtures/compiler-stage-build/replay.py .github/workflows/ci-lean-release-compile.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml Meta/compile-layer-managed-lean-selector/mise.toml Meta/compile-layer-managed-lean/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/Meta/compile-layer-build-selector/mise.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/candidate.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/config.json)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/fixture.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/measure.sh)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/original.mjs)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/profile.toml)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/progress.py)"
+        test -z "$(git ls-tree "$candidate" -- .github/fixtures/compiler-stage-build/replay.py)"
+        test "$(git rev-parse "$candidate:.github/workflows/ci-lean-release-compile.yml")" = "68ca0c35b75f394bebadce95325945e7dc0559ba"
+        test "$(git rev-parse "$candidate:.github/workflows/lean-analysis-fixtures.yml")" = "1d1f15826c2349df312d531dda69768fc108a69c"
+        test "$(git rev-parse "$candidate:Meta/FILEMAP.toml")" = "51ff9fe198fa9247016b11fe448eec4ca984936c"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean-selector/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        test "$(git rev-parse "$candidate:Meta/compile-layer-managed-lean/mise.toml")" = "01d8c2e50b8704f754b159bd532ba573cf39514e"
+        directory="$RUNNER_TEMP/prior-verified"
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 3 --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/3.tar.gz"
+        export ROW30_ORIGINAL_LAKE="$(command -v lake)"
+        test -x "$ROW30_ORIGINAL_LAKE"
+        bin="$RUNNER_TEMP/bounded-lake"
+        mkdir -p "$bin"
+        cat > "$bin/lake" <<'EOS'
+        #!/bin/sh
+        if [ "${1:-}" = "-d" ] && [ "${2:-}" = "tools/lean-inspector-reg" ]; then
+            case "${3:-}" in
+                build) target=${4:-} ;;
+                --no-build) [ "${4:-}" = build ] && target=${5:-} || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    printf 'ROW30_LAKE threads=%s log=error\n' "${LEAN_NUM_THREADS:-unset}" >&2
+                    "$ROW30_ORIGINAL_LAKE" --log-level=error "$@" || {
+                        code=$?
+                        printf 'ROW30_FAILED_BATCH code=%s args=%s\n' "$code" "$*" >&2
+                        exit "$code"
+                    }
+                    exit 0
+                    ;;
+            esac
+        fi
+        exec "$ROW30_ORIGINAL_LAKE" "$@"
+        EOS
+        chmod +x "$bin/lake"
+        export PATH="$bin:$PATH"
+        test "$(command -v lake)" = "$bin/lake"
+        printf 'ROW30_ORIGINAL_LAKE=%s\n' "$ROW30_ORIGINAL_LAKE" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
+        bash .github/actions/lean-compile-layer/verify.sh --stage 3 --artifacts "$directory"
+        echo "ROW30_SIGNED_LAYER stage=3 issuer=$issuer controller=$candidate artifact=16860802008 digest=sha256:a55ca5fe2f08e806032079a2bca00ba8cff95d6b1d2a8cb803de5677ca67edb1"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
