@@ -16,7 +16,7 @@ $$\forall n \in Nat,\; \forall F \in Family\left(n\right),\; (covering\left(F\ri
 
 *Commentary.*
 
-Take the three links indexed by the hole points and regard them as families on the complement of the hole. Their transversal unions miss at least two points. Otherwise, a singleton at a missing point would complete a union of four members covering the ground set.
+Take the three links indexed by the hole points and regard them as families on the complement of the hole. Their transversal unions miss at least two points. A single missing point gives a singleton that completes a union of four members covering the ground set. If no point is missing, repeat one of the three members to obtain such a union.
 
 The cross two-union product bound gives a link of size at most 2^(n-5). At equality all three links are the same powerset of the complement of two further points. The four-wise union condition and the degree threshold force the links through those two points to be the same powerset.
 

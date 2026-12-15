@@ -24,8 +24,9 @@ internal sealed class FourWiseHoleDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Take the three links indexed by the hole points and regard them as families "
                         + "on the complement of the hole. Their transversal unions miss at least two "
-                        + "points. Otherwise, a singleton at a missing point would complete a union "
-                        + "of four members covering the ground set.")),
+                        + "points. A single missing point gives a singleton that completes a union "
+                        + "of four members covering the ground set. If no point is missing, "
+                        + "repeat one of the three members to obtain such a union.")),
                     Paragraph(Text(
                         "The cross two-union product bound gives a link of size at most 2^(n-5). "
                         + "At equality all three links are the same powerset of the complement of "

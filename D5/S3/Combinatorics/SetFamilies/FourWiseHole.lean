@@ -342,7 +342,7 @@ private theorem groundEmbedding_surj {x : Fin n} (hx : x∈X) : ∃ i, groundEmb
 private noncomputable def pack (A : Finset (Fin n)) : Finset (Fin X.card) :=
   univ.filter fun i => groundEmbedding X i ∈ A
 
-@[simp] theorem mem_pack {A : Finset (Fin n)} {i : Fin X.card} :
+@[simp] private theorem mem_pack {A : Finset (Fin n)} {i : Fin X.card} :
     i ∈ pack X A ↔ groundEmbedding X i∈A := by
   simp [pack]
 
