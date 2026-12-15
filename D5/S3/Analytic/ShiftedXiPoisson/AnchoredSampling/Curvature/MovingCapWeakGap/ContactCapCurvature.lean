@@ -750,10 +750,14 @@ private theorem local_division_bound {M : ℝ × ℝ → ℝ}
 
 /-- The strongly active contact multiplier divided by the setback differs from its
 limiting coefficient by at most a constant times the scale plus the setback. -/
-theorem moving_cap_active_multiplier_rate {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
-    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
+theorem moving_cap_active_multiplier_rate :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
+    ∀ {rho k : ℝ}, anchorRadialNumerator rho = 0 →
+      k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹) →
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
+      readH (capAt rho p,p.1^5,y.1,y.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ (W : ℝ → ℝ) (C δ : ℝ),
       W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧ 0 < δ ∧
@@ -765,7 +769,7 @@ theorem moving_cap_active_multiplier_rate {rho k : ℝ} (hRoot : anchorRadialNum
           |(movingGradient rho ((t,w),scaledDepth t y.1)).2/d -
             10*anchorScaleCoefficient rho 1*radialCoefficient rho rho 1 /
               (5*anchorScaleCoefficient rho 1+radialCoefficient rho rho 1)| ≤ C*(t+d) := by
-  intro H Q
+  intro readH rho k hRoot hkDef H Q
   obtain ⟨s,a,W,hs0,hs,ha0,ha,hW0,hW,hStat,hAct,hZero,hCommon,hOpt⟩ :=
     contact_branch_values hRoot hkDef
   obtain ⟨hrho,hA,_,hD,hk,_,hDiag,hAt,_⟩ := moving_stationary_branch hRoot hkDef
