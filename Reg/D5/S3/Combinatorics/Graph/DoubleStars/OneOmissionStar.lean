@@ -10,15 +10,16 @@ set_option relaxedAutoImplicit false
 namespace Reg.D5.S3.Combinatorics.Graph.DoubleStars.OneOmissionStar
 
 open _root_.D5.S3.Combinatorics.Graph.DoubleStars
+open _root_.D5.S3.Combinatorics.Graph.BalancedDoubleStars (AffinePalette)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
-open LeanInformationAudit
+open LeanInformationAudit SimpleGraph
 
 private abbrev forcingSignature : Signature :=
   signature Unit (fun _ => Nat) (fun _ => Set Nat)
 
 private def actual : Realization forcingSignature :=
-  realize forcingSignature (fun _ _ m => {n | StarForces (2 * m + 1) n}) (fun e => nomatch e)
+  realize forcingSignature (fun _ _ m => {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * m + 1))) n}) (fun e => nomatch e)
 
 private def rejected : Realization forcingSignature :=
   realize forcingSignature (fun _ _ _ => ∅) (fun e => nomatch e)
@@ -34,9 +35,10 @@ private theorem rejected_fails : ¬ thresholdArena.Law rejected := by
 private theorem dependence : ObservationalDependence forcingSignature actual := by
   intro _
   refine ⟨(), 0, 1, fun h => ?_⟩
-  have he : StarForces 1 2 = StarForces 3 2 := congrFun h 2
-  have positive : StarForces 1 2 := (star_threshold 0).1
-  have hmem : (2 : Nat) ∈ {n | StarForces (2 * 1 + 1) n} := Eq.mp he positive
+  have he : AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin 1)) 2 =
+      AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin 3)) 2 := congrFun h 2
+  have positive : AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin 1)) 2 := (star_threshold 0).1
+  have hmem : (2 : Nat) ∈ {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * 1 + 1))) n} := Eq.mp he positive
   have hmin := (star_threshold 1).2 hmem
   omega
 
@@ -61,7 +63,7 @@ def thresholdRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize forcingSignature
-    (fun _ _ m => {n | StarForces (2 * m + 1) n}) (fun e => nomatch e))
+    (fun _ _ m => {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * m + 1))) n}) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

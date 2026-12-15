@@ -10,6 +10,7 @@ set_option relaxedAutoImplicit false
 namespace Reg.D5.S3.Combinatorics.Graph.DoubleStars.StarDominantThreeColor
 
 open _root_.D5.S3.Combinatorics.Graph.DoubleStars
+open _root_.D5.S3.Combinatorics.Graph.BalancedDoubleStars (AffinePalette)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit SimpleGraph
@@ -18,7 +19,7 @@ private abbrev comparisonSignature : Signature :=
   signature Unit (fun _ => Nat) (fun _ => Set Nat)
 
 private def actual : Realization comparisonSignature :=
-  realize comparisonSignature (fun _ _ a => {n | StarForces (2 * a + 2 + 1) n})
+  realize comparisonSignature (fun _ _ a => {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * a + 2 + 1))) n})
     (fun e => nomatch e)
 
 private def rejected : Realization comparisonSignature :=
@@ -30,8 +31,7 @@ private def familyArena : Arena where
     IsLeast (R.readout () () a) (3 * a + 5) ∧
     a + (2 * a + 2) + 2 < 3 * a + 5 ∧
     ∃ χ : TopEdgeLabeling (Fin (3 * a + 5)) (Fin 3),
-      ∀ (c : Fin 3) (f : (Bool ⊕ (Fin a ⊕ Fin (2 * a + 2))) ↪ Fin (3 * a + 5)),
-        ¬ (starDominantDoubleStar a).map f ≤ (χ.labelGraph c)ᶜ
+      ¬ AffinePalette.HasCopy (AffinePalette.doubleStar a (2 * a + 2)) χ
 
 private theorem rejected_fails : ¬ familyArena.Law rejected := by
   intro h
@@ -40,9 +40,10 @@ private theorem rejected_fails : ¬ familyArena.Law rejected := by
 private theorem dependence : ObservationalDependence comparisonSignature actual := by
   intro _
   refine ⟨(), 4, 5, fun h => ?_⟩
-  have he : StarForces 11 17 = StarForces 13 17 := congrFun h 17
-  have positive : StarForces 11 17 := (star_dominant_counterexamples 4 le_rfl).1.1
-  have hmem : (17 : Nat) ∈ {n | StarForces (2 * 5 + 2 + 1) n} := Eq.mp he positive
+  have he : AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin 11)) 17 =
+      AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin 13)) 17 := congrFun h 17
+  have positive : AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin 11)) 17 := (star_dominant_counterexamples 4 le_rfl).1.1
+  have hmem : (17 : Nat) ∈ {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * 5 + 2 + 1))) n} := Eq.mp he positive
   have hmin := (star_dominant_counterexamples 5 (by decide)).1.2 hmem
   omega
 
@@ -67,7 +68,7 @@ def comparisonRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize comparisonSignature
-    (fun _ _ a => {n | StarForces (2 * a + 2 + 1) n}) (fun e => nomatch e))
+    (fun _ _ a => {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * a + 2 + 1))) n}) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

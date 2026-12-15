@@ -8,7 +8,7 @@
 
 module
 
-public import D5.S3.Combinatorics.Graph.BalancedDoubleStars.SixLeafWitness
+public import D5.S3.Combinatorics.Graph.BalancedDoubleStars.AffinePalette
 public import D5.S3.Combinatorics.Graph.DoubleStars.OneOmissionStar
 
 /-!
@@ -33,13 +33,7 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.Graph.DoubleStars
 
 open Finset SimpleGraph
-open D5.S3.Combinatorics.Graph.BalancedDoubleStars (doubleStar)
-
-/-- The ordinary double star with `a` leaves at the first center and
-`2*a+2` at the second, as a restriction of the balanced double star. -/
-def starDominantDoubleStar (a : Nat) : SimpleGraph (Bool ⊕ (Fin a ⊕ Fin (2 * a + 2))) :=
-  (doubleStar (2 * a + 2)).comap
-    (Sum.map id (Sum.map (Fin.castLE (by omega : a ≤ 2 * a + 2)) id))
+open D5.S3.Combinatorics.Graph.BalancedDoubleStars (AffinePalette)
 
 /-- For distinct points, the color is the cubic coset of their difference.
 Points use the polynomial basis of GF(16) modulo `X^4+X+1`, so difference
@@ -107,35 +101,34 @@ private theorem two_unavailable {n : Nat} (hn : 16 ≤ n) (c : Fin 3) {x y : Fin
   obtain ⟨hxv, hyv⟩ := (mem_filter.mp hv).2
   exact ⟨lift u, lift v, lift.injective.ne huv, adj hxu, adj hyu, adj hxv, adj hyv⟩
 
-private theorem blowup_avoids (a : Nat) (ha : 4 ≤ a) (c : Fin 3)
-    (f : (Bool ⊕ (Fin a ⊕ Fin (2 * a + 2))) ↪ Fin (3 * a + 5)) :
-    ¬ (starDominantDoubleStar a).map f ≤ ((blowup (3 * a + 5)).labelGraph c)ᶜ := by
+private theorem blowup_avoids (a : Nat) (ha : 4 ≤ a) :
+    ¬ AffinePalette.HasCopy (AffinePalette.doubleStar a (2 * a + 2)) (blowup (3 * a + 5)) := by
+  rintro ⟨c, f, hf⟩
   let G := (blowup (3 * a + 5)).labelGraph c
   let x := f (.inl false)
   let y := f (.inl true)
-  intro hf
-  have omits {u v : Bool ⊕ (Fin a ⊕ Fin (2 * a + 2))}
-      (h : (starDominantDoubleStar a).Adj u v) : ¬ G.Adj (f u) (f v) :=
+  have omits {u v : AffinePalette.DoubleStarVertices a (2 * a + 2)}
+      (h : (AffinePalette.doubleStar a (2 * a + 2)).Adj u v) : ¬ G.Adj (f u) (f v) :=
     (G.compl_adj _ _ |>.mp ((map_le_iff_le_comap.mp hf) h)).2
   have hxy : x ≠ y := f.injective.ne (fun h => Bool.false_ne_true (Sum.inl.inj h))
-  have hc : (starDominantDoubleStar a).Adj (.inl false) (.inl true) := Bool.false_ne_true
+  have hc : (AffinePalette.doubleStar a (2 * a + 2)).Adj (.inl false) (.inl true) := Bool.false_ne_true
   obtain ⟨p, q, hpq, hxp, hyp, hxq, hyq⟩ := two_unavailable (by omega) c hxy (omits hc)
   have unused {w : Fin (3 * a + 5)} (hxw : G.Adj x w) (hyw : G.Adj y w)
-      (u : Bool ⊕ (Fin a ⊕ Fin (2 * a + 2))) : f u ≠ w := by
+      (u : AffinePalette.DoubleStarVertices a (2 * a + 2)) : f u ≠ w := by
     intro h
     rcases u with (b | (i | j))
     · cases b
       · exact hxw.ne h
       · exact hyw.ne h
-    · exact omits (show (starDominantDoubleStar a).Adj (.inl false) (.inr (.inl i)) from rfl)
+    · exact omits (show (AffinePalette.doubleStar a (2 * a + 2)).Adj (.inl false) (.inr (.inl i)) from rfl)
         (h ▸ hxw)
-    · exact omits (show (starDominantDoubleStar a).Adj (.inl true) (.inr (.inr j)) from rfl)
+    · exact omits (show (AffinePalette.doubleStar a (2 * a + 2)).Adj (.inl true) (.inr (.inr j)) from rfl)
         (h ▸ hyw)
   let g : Bool → Fin (3 * a + 5) := fun i => if i then q else p
   have hg : Function.Injective g := by
     intro i j h
     cases i <;> cases j <;> simp_all [g, Ne.symm hpq]
-  have hdisjoint (u : Bool ⊕ (Fin a ⊕ Fin (2 * a + 2))) (i : Bool) : f u ≠ g i := by
+  have hdisjoint (u : AffinePalette.DoubleStarVertices a (2 * a + 2)) (i : Bool) : f u ≠ g i := by
     cases i
     · exact unused hxp hyp u
     · exact unused hxq hyq u
@@ -148,11 +141,10 @@ private theorem blowup_avoids (a : Nat) (ha : 4 ≤ a) (c : Fin 3)
 and strictly exceeds `a+b+2`. At that threshold there is a three-coloring
 excluding every ordinary copy of the double star with an omitted color. -/
 theorem star_dominant_counterexamples (a : Nat) (ha : 4 ≤ a) :
-    IsLeast {n | StarForces (2 * a + 2 + 1) n} (3 * a + 5) ∧
+    IsLeast {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * a + 2 + 1))) n} (3 * a + 5) ∧
     a + (2 * a + 2) + 2 < 3 * a + 5 ∧
     ∃ χ : TopEdgeLabeling (Fin (3 * a + 5)) (Fin 3),
-      ∀ (c : Fin 3) (f : (Bool ⊕ (Fin a ⊕ Fin (2 * a + 2))) ↪ Fin (3 * a + 5)),
-        ¬ (starDominantDoubleStar a).map f ≤ (χ.labelGraph c)ᶜ := by
+      ¬ AffinePalette.HasCopy (AffinePalette.doubleStar a (2 * a + 2)) χ := by
   refine ⟨?_, by omega, blowup _, blowup_avoids a ha⟩
   have hk : 2 * (a + 1) + 1 = 2 * a + 2 + 1 := by omega
   have hn : 3 * (a + 1) + 2 = 3 * a + 5 := by omega

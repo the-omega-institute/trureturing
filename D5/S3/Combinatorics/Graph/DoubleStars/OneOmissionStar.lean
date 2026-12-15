@@ -8,8 +8,7 @@
 
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
-public import Mathlib.Combinatorics.SimpleGraph.Star
+public import D5.S3.Combinatorics.Graph.BalancedDoubleStars.AffinePalette
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Sum
@@ -31,11 +30,7 @@ namespace D5.S3.Combinatorics.Graph.DoubleStars
 
 open Finset SimpleGraph
 
-/-- Every labeling of the complete host admits an ordinary copy of the
-star with `k` leaves whose edges all avoid a common color. -/
-def StarForces (k n : Nat) : Prop :=
-  ∀ χ : TopEdgeLabeling (Fin n) (Fin 3), ∃ (c : Fin 3) (f : (Unit ⊕ Fin k) ↪ Fin n),
-    (starGraph (.inl ())).map f ≤ (χ.labelGraph c)ᶜ
+open D5.S3.Combinatorics.Graph.BalancedDoubleStars (AffinePalette)
 
 private theorem star_map_iff {k : Nat} {V : Type} (G : SimpleGraph V)
     (f : (Unit ⊕ Fin k) ↪ V) :
@@ -87,7 +82,8 @@ private theorem sum_color_degrees {n : Nat} (χ : TopEdgeLabeling (Fin n) (Fin 3
   rw [sum_card_fiberwise_eq_card_filter]
   simp
 
-private theorem force_star (m : Nat) : StarForces (2 * m + 1) (3 * m + 2) := by
+private theorem force_star (m : Nat) :
+    AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * m + 1))) (3 * m + 2) := by
   intro χ
   let x : Fin (3 * m + 2) := ⟨0, by omega⟩
   have hsum := sum_color_degrees χ x
@@ -192,7 +188,7 @@ private theorem regular_degree (m : Nat) (x : Parts m) (c : Fin 3) :
       simp [he]
 
 private theorem avoids_at_most (m n : Nat) (hn : n ≤ 3 * m + 1) :
-    ¬ StarForces (2 * m + 1) n := by
+    ¬ AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * m + 1))) n := by
   have hcard : n ≤ Fintype.card (Parts m) := by simpa [Nat.add_comm] using hn
   let e := (Fin.castLEEmb hcard).trans (Fintype.equivFin (Parts m)).symm.toEmbedding
   let χ := regularLabeling m
@@ -215,7 +211,8 @@ private theorem avoids_at_most (m n : Nat) (hn : n ≤ 3 * m + 1) :
 
 /-- The three-color Ramsey threshold with one omitted color for a star
 with `2*m+1` leaves is `3*m+2`. -/
-theorem star_threshold (m : Nat) : IsLeast {n | StarForces (2 * m + 1) n} (3 * m + 2) := by
+theorem star_threshold (m : Nat) :
+    IsLeast {n | AffinePalette.Forces 3 (starGraph (.inl () : Unit ⊕ Fin (2 * m + 1))) n} (3 * m + 2) := by
   refine ⟨force_star m, ?_⟩
   intro n hn
   by_contra! h

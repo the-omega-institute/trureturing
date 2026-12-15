@@ -14,21 +14,15 @@ internal sealed class StarDominantThreeColorDocument : IScribeDocumentDefinition
         "Three-color counterexamples to the double-star formula in the star-dominant regime.",
         H("Star-dominant double stars with three colors"),
         Blocks(
-            Node("star-dominant-double-star", "starDominantDoubleStar", "The target double star",
-                Bind(FormulaQuantifier.ForAll, "a", Naturals,
-                    new Formula.Relation(Call("D", A),
-                        FormulaRelationOperator.Equal,
-                        Call("comap", Call("leafInclusion", A), Call("balancedDoubleStar", LargeLeafCount)))),
-                "The target has two centers and disjoint sets of a and 2a+2 leaves. Its vertex set "
-                + "V(a) is the disjoint sum of Bool and the two leaf sets. In the balanced double star "
-                + "with 2a+2 leaves at each center, keep the first a leaves on the false side and "
-                + "all leaves on the true side. The restricted graph keeps the center edge and precisely "
-                + "the corresponding pendant edges.", DescribeRole.Definition),
             Node("star-dominant-three-color-counterexamples", "star_dominant_counterexamples",
                 "An infinite family above the spanning order", Family(),
                 "For the three-color clause of the last sentence of Problem 9.2, take b = 2a+2. "
-                + "The exact forcing order for the star with b+1 leaves is 3a+5. The double star has "
-                + "one fewer vertex. Color the host using its residue classes modulo sixteen. Use "
+                + "Forces and HasCopy are the shared AffinePalette predicates. StarGraph(k) is "
+                + "Mathlib's starGraph centered at the Unit vertex of Unit ⊕ Fin k. DoubleStar(a,b) "
+                + "is AffinePalette.doubleStar, with adjacent centers and a and b pendant leaves. "
+                + "The exact forcing order for the star with b+1 leaves is 3a+5, by OneOmissionStar.star_threshold "
+                + "at m = a+1. The double star has one fewer vertex. Color the host using its residue "
+                + "classes modulo sixteen. Use "
                 + "the cubic cosets of the differences in the Greenwood–Gleason coloring between classes "
                 + "and color zero within a class. Distinct classes with an eligible center edge have "
                 + "two common neighbor classes of the omitted color. Centers in the same class have "
@@ -37,7 +31,11 @@ internal sealed class StarDominantThreeColorDocument : IScribeDocumentDefinition
                 + "Neither vertex can be in the image of the double star. Since the host permits only "
                 + "one unused vertex, this contradicts the prediction of Question 1.2 for every "
                 + "a in the family. The map preserves the tree edges and permits additional host edges "
-                + "on its image. Colorings may use any subset of the palette.", DescribeRole.Theorem,
+                + "on its image. Colorings may use any subset of the palette. "
+                + "[Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2) · "
+                + "[Question 1.2](https://arxiv.org/html/2612.18292v1#S1.Thmtheorem2) · "
+                + "[Greenwood–Gleason, Section 4, Theorem 4](https://doi.org/10.4153/CJM-1955-001-4)",
+                DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("khamseh-safareh-2026-problem-9-2-three-color-star-dominant"),
                     ResolutionKind.Refuted)))));
@@ -56,16 +54,13 @@ internal sealed class StarDominantThreeColorDocument : IScribeDocumentDefinition
     private static Formula ExactStarThreshold() =>
         Call("IsLeast",
             Seq(OpenBrace, F.Id("n"), Sp, InMacro, Sp, Naturals, Sp, Mid, Sp,
-                Call("StarForces", Seq(LargeLeafCount, Plus, D(1)), F.Id("n")), CloseBrace),
+                Call("Forces", D(3), Call("StarGraph", Seq(LargeLeafCount, Plus, D(1))), F.Id("n")),
+                CloseBrace),
             Order);
 
     private static Formula AvoidingColoring() =>
         Bind(FormulaQuantifier.Exists, "chi", Call("TopEdgeLabeling", Call("Fin", Order), Call("Fin", D(3))),
-            Bind(FormulaQuantifier.ForAll, "c", Call("Fin", D(3)),
-                Bind(FormulaQuantifier.ForAll, "f", Call("Embedding", Call("V", A), Call("Fin", Order)),
-                    Seq(Neg, Sp, Open, new Formula.Relation(
-                        Call("map", Call("D", A), F.Id("f")), FormulaRelationOperator.LessThanOrEqual,
-                        Call("complement", Call("G", F.Id("chi"), F.Id("c")))), Close))));
+            new Formula.Not(Call("HasCopy", Call("DoubleStar", A, LargeLeafCount), F.Id("chi"))));
 
     private static Formula A => F.Id("a");
     private static Formula LargeLeafCount => Seq(D(2), A, Plus, D(2));

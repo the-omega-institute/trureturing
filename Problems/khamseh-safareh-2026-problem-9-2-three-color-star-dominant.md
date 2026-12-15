@@ -75,10 +75,14 @@ would contradict the corresponding clause of the family.
 ## Evidence
 
 `OneOmissionStar.star_threshold` identifies the least forcing order for
-$K_{1,2m+1}$ as $3m+2$. `StarDominantThreeColor.star_dominant_counterexamples`
+$K_{1,2m+1}$ as $3m+2$, using `AffinePalette.Forces 3` on Mathlib's
+`starGraph` centered at the `Unit` vertex of `Unit ⊕ Fin (2 * m + 1)`.
+For every $a\ge4$, `StarDominantThreeColor.star_dominant_counterexamples`
 sets $m=a+1$, proves $3a+5>a+b+2$, and constructs a labeling of
-$K_{3a+5}$ excluding every ordinary embedding of $D(a,b)$ whose edges all
-omit a common color. The residue-class argument is uniform in $a$.
+$K_{3a+5}$ with no `AffinePalette.HasCopy` of
+`AffinePalette.doubleStar a (2 * a + 2)`. Restricting that labeling to
+smaller complete hosts preserves avoidance, so every forcing order for
+the double star is at least $3a+6$.
 
 ## Triage
 
