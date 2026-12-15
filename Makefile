@@ -106,6 +106,12 @@ frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard M
 deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
 $(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
+# Release transport and playbook tests run Make in repositories with their own Reg configuration.
+ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
+ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.Tests/StrataLint.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj,$(value TEST_PROJECT)),)
+test-project: project_test_env := -u TRURETURING_REG_CONFIG_DIR
+endif
+endif
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
 reg_empty :=
@@ -117,7 +123,7 @@ override TRURETURING_REG_CONFIG_DIR := $(CURDIR)/$(TRURETURING_REG_CONFIG_DIR)
 endif
 export TRURETURING_REG_CONFIG_DIR
 REG_INTERFACE_MISE = MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$(TRURETURING_REG_CONFIG_DIR)/.." mise -C "$(TRURETURING_REG_CONFIG_DIR)"
-REG_TARGETS := test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
+REG_TARGETS := research-ledger-add test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
 $(REG_TARGETS): | install-reg-interface
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell $(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell $(REG_INTERFACE_MISE) which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
@@ -230,7 +236,7 @@ test-project: export TRURETURING_PROJECT_TEST_FILTER := $(value TEST_FILTER)
 test-project:
 	@version=$$(mise --quiet config get --file Meta/admission-test-project/mise.toml 'tools."http:trureturing-admission".version') && \
 	 mise --quiet -C Meta/admission-test-project exec "http:trureturing-admission@$$version" -- \
-	 /usr/bin/env -C "$$PWD" trureturing-admission project-test "$$TRURETURING_PROJECT_TEST_PROJECT" $(if $(value TEST_FILTER),--filter "$$TRURETURING_PROJECT_TEST_FILTER")
+	 /usr/bin/env $(project_test_env) -C "$$PWD" trureturing-admission project-test "$$TRURETURING_PROJECT_TEST_PROJECT" $(if $(value TEST_FILTER),--filter "$$TRURETURING_PROJECT_TEST_FILTER")
 
 test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
 ifeq ($(and $(standalone_test),$(wildcard Meta/local-test-history/mise.toml)),)
@@ -419,6 +425,17 @@ scribe-release-publish scribe-release-verify-publish scribe-release-fetch: expor
 scribe-release-publish: export TARGET ?=
 scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
+
+.PHONY: research-ledger-add
+research-ledger-add: export RESEARCH_MODULE := $(value RESEARCH_MODULE)
+research-ledger-add: export RESEARCH_REPORT := $(value RESEARCH_REPORT)
+research-ledger-add:
+	@set -e; version="$$(mise --quiet config get --file Meta/research-deposit-ledger/mise.toml 'tools."http:trureturing-lean-deposit".version')"; \
+	  measurer="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-membership exec http:trureturing-frozen-refresh -- /usr/bin/which trureturing-frozen-refresh)"; \
+	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$TRURETURING_INTERFACE_INVENTORY" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer"; \
+	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit-ledger exec "http:trureturing-lean-deposit@$$version" -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit ledger-align --add "$$RESEARCH_MODULE" --candidate-lean-report "$$RESEARCH_REPORT"
 
 deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
 deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
@@ -749,16 +766,42 @@ clean_lanes_worktree = mise --quiet -C Meta/clean-lanes exec cargo:chrono-harnes
 
 .PHONY: clean-lanes
 clean-lanes: export CLEAN_LANES_BASE := $(value BASE)
-ifneq ($(filter 1,$(value FORCE)),)
-clean-lanes:
-	@$(MAKE) --no-print-directory -C tools clean-lanes
-else
+clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter 1,$(value FORCE)),1,0)
 clean-lanes:
 	@args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
+	if [[ "$$CLEAN_LANES_FORCE" == 1 ]]; then args=(clean-lanes --legacy "$${args[@]:1}" --force); fi; \
 	status=0; $(clean_lanes_worktree) "$${args[@]}" || status=$$?; \
 	$(clean_lanes_worktree) agent-pending --host-root . --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
 	  --tree-hint 'maintain: cd {path}; make worktree-checkpoint MESSAGE=FILE; release: make worktree-stale WORKTREE_PATH={path}; remove: make worktree-remove NAMES={name}' \
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.' >/dev/null || :; \
 	exit "$$status"
-endif
+
+.PHONY: deposit-evidence-table
+deposit-evidence-table: export DEPOSIT_EVIDENCE_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
+deposit-evidence-table: export DEPOSIT_EVIDENCE_MODULE := $(value MODULE)
+deposit-evidence-table:
+	@table=$$(mise -C Meta/deposit-evidence-table exec http:trureturing-deposit-table -- /usr/bin/which trureturing-deposit-table) && mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" "$$table" "$$DEPOSIT_EVIDENCE_TREE" "$$DEPOSIT_EVIDENCE_MODULE"
+
+.PHONY: deposit-proof-edges
+deposit-proof-edges: export PROOF_TREE := $(if $(filter undefined,$(origin WORKTREE)),$(CURDIR),$(value WORKTREE))
+deposit-proof-edges: export PROOF_MODULE := $(value MODULE)
+deposit-proof-edges: export PROOF_JSON := $(value OUT_JSON)
+deposit-proof-edges:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/deposit-proof-edges exec http:trureturing-proof-edges -- /usr/bin/env -C "$(CURDIR)" trureturing-proof-edges "$$PROOF_TREE" "$$PROOF_MODULE" "$$PROOF_JSON"
+
+# Re-emit a prose-only correction and amend the unpublished research deposit.
+.PHONY: research-amend
+research-amend: Meta/research-amend/mise.toml
+	@set -e; version="$$(mise --quiet config get --file $< 'tools."http:trureturing-research-amend".version')"; \
+	  test -n "$$version"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-amend exec "http:trureturing-research-amend@$$version" -- /usr/bin/env -C "$(CURDIR)" trureturing-research-amend "$(CURDIR)"
+
+# Freeze a research module and publish its deposit to the selected branch.
+.PHONY: research-deposit
+research-deposit: export RESEARCH_MODULE := $(value RESEARCH_MODULE)
+research-deposit: export RESEARCH_BRANCH := $(value RESEARCH_BRANCH)
+research-deposit: export RESEARCH_TITLE := $(value RESEARCH_TITLE)
+research-deposit: export RESEARCH_TRAILER := $(value RESEARCH_TRAILER)
+research-deposit:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-deposit exec http:trureturing-research-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-research-deposit "$(CURDIR)" "$$RESEARCH_MODULE" "$$RESEARCH_BRANCH" "$$RESEARCH_TITLE" "$$RESEARCH_TRAILER"
