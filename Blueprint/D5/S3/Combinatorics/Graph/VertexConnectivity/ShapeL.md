@@ -52,7 +52,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.exists_degr
 
 On a seven-vertex carrier there exist a simple graph with decidable adjacency and a subset giving shape (L). The graph is connected, has degree four at every vertex and has vertex connectivity three. Join a matching of two edges to an independent set of three vertices with all twelve crossing edges. Each matching vertex has degree one plus three and each independent-set vertex has degree four. The matching vertices are exactly the vertices incident to an edge with at least two common neighbors. Indeed, a matching edge has three common neighbors and a crossing edge has one. This characterization makes the two parts invariant under the full group. Matching symmetries and arbitrary permutations of the three vertices act transitively on both parts, on the two matching edges and on the crossing edges. Deleting the independent set leaves the two matching edges disconnected. The composite-degree lower bound gives connectivity three.
 
-The exact minima at composite degrees greater than four remain open here.
+At degree six the exact minimum is four, as shown in the companion chapter.
 
 ## References
 

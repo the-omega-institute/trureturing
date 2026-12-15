@@ -30,7 +30,7 @@ private theorem unitSensitivity {A : Arena} (actual erased : Realization A.signa
   ⟨fun i => ⟨erased, fun j hj => (hj (Subsingleton.elim j i)).elim, ha, h⟩, isEmptyElim⟩
 
 private abbrev boundSignature : Signature where
-  Params := Σ V : Type u, Σ _ : DecidableEq V, Fintype V
+  Params := Σ V : Type u, Σ _ : Fintype V, DecidableEq V
   State p := SimpleGraph p.1
   Role := Unit
   finiteRole := inferInstance
@@ -40,7 +40,7 @@ private abbrev boundSignature : Signature where
   finiteAnchor := inferInstance
 
 private def boundActual : Realization boundSignature.{u} :=
-  realize boundSignature (fun _ p G => @vertexConnectivity p.1 p.2.2 p.2.1 G)
+  realize boundSignature (fun _ p G => @vertexConnectivity p.1 p.2.1 p.2.2 G)
     (fun e => nomatch e)
 
 private def boundErased : Realization boundSignature.{u} :=
@@ -87,7 +87,7 @@ def degreeSixBoundAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize boundSignature
-    (fun _ p G => @vertexConnectivity p.1 p.2.2 p.2.1 G) (fun e => nomatch e))
+    (fun _ p G => @vertexConnectivity p.1 p.2.1 p.2.2 G) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
