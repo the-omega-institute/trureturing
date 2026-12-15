@@ -17,13 +17,15 @@ motivation_gids:
 > of a d-valent graph of shape (L).
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
-This dossier addresses the composite-degree attainment question. For every
+This dossier addresses composite-degree nonattainment and the exact minima
+at degrees four and six. For every
 composite integer $d$, every finite connected simple $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
-of Lemma 7. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)
+of Lemma 7. The minimum connectivity among these graphs is three at degree
+four and four at degree six. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430)
 
 ## Motivation
 
@@ -61,7 +63,15 @@ Since $2a>d$, we have $r=1$. The internal degree $d-1$ and $a\le d$
 force a clique of size $d$. Cancelling $t$ gives $\kappa=k=p(d)$
 and $t\ge2$. Some clique edges share the same unique neighbor in $W$
 and some have different unique neighbors. This invariant contradicts
-the single unordered orbit on internal edges. [Fragment and counting sources](../Library/GraphMetrics/basicpotocnik2026twoedgeorbits.md)
+the single unordered orbit on internal edges.
+
+At degree six the composite bound leaves connectivity three to exclude.
+With a separator of size three the same counts give $ar=3t$ and $6=kt$
+with $k\ge2$. Thus $t\le3$. The bounds $a\ge4$ and $a\ge7-r$
+force $r=1$, and then $t$ is two or three. The first case gives the
+six-vertex clique and the same edge-orbit obstruction. The second
+gives a five-regular induced graph on nine vertices. Handshaking
+requires an even number of odd-degree vertices. [Fragment and counting sources](../Library/GraphMetrics/basicpotocnik2026twoedgeorbits.md)
 
 ## Falsifier
 
@@ -69,7 +79,10 @@ A finite connected simple composite-degree regular graph of shape (L)
 with connectivity at most $p(d)$ would refute the scoped proposition.
 An automorphism moving a degree-four matching vertex to an independent
 vertex, or any failure of the stated degrees, orbits or size-three cut,
-would invalidate the degree-four construction.
+would invalidate the degree-four construction. A connected simple 6-regular
+graph of shape (L) with connectivity at most three would refute the
+degree-six bound. The degree-six construction requires degree six,
+two vertex orbits, two unordered edge orbits, and a separating set of four.
 
 ## Evidence
 
@@ -83,14 +96,23 @@ permutations give the required orbit transitivity. Deleting the three
 independent vertices gives the upper bound of three, and the universal
 inequality gives the lower bound. [Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.lean)
 
+The companion module proves `four_le_vertexConnectivity_of_degree_six`
+and `exists_degree_six_shapeL`. The latter joins two triangles to four
+independent vertices. Triangle edges have five common neighbors and
+crossing edges have two. The full group therefore preserves the two
+parts. Permutations of the triangles and of the independent vertices
+give transitivity on the claimed orbits. Deleting the independent
+vertices separates the triangles. [Degree-six Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeSix.lean)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
-module certifies sharpness at degree four.
+module certifies sharpness at degree four. The companion module gives the
+exact minimum at degree six by a universal bound and a connected example.
 
 ## ASSUMED-UNVERIFIED
 
-The exact minima at composite degrees greater than four remain open
-here. Literature priority beyond the versioned paper and the screens
+The exact minima at composite degrees above six are outside this dossier's
+proved scope. Literature priority beyond the versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)

@@ -76,7 +76,7 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 + "Deleting the independent set leaves the two matching edges disconnected. "
                 + "The composite-degree lower bound gives connectivity three."))),
                 DescribeRole.Theorem),
-            Paragraph(Text("The exact minima at composite degrees greater than four remain open here.")))));
+            Paragraph(Text("At degree six the exact minimum is four, as shown in the companion chapter.")))));
 
     private static Formula ShapePredicate() => All("V", F.Id("Type"),
         All("G", Call("SimpleGraph", F.Id("V")),

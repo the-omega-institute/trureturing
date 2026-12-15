@@ -30,12 +30,12 @@ def twoNodeLengths (p : ℕ) : Set ℕ :=
       Std.Asymm G.Adj ∧ IsDDMLabeling G g ∧
         WeightedSum.UnshiftedAttachment 2 G g (WeightedSum.cycles p L) h }
 
-private def FitsTwo {m : ℕ} {α : Type*} [Fintype α] (n : ℕ)
+def FitsTwo {m : ℕ} {α : Type*} [Fintype α] (n : ℕ)
     (e : α ≃ Fin m) (w : α → ℤ) : Prop :=
   (∀ v, 0 < (w v).natAbs ∧ (w v).natAbs ≤ n) ∧
     Balanced n e w ∧ (magnitudes w).card = 2
 
-private theorem mem_twoNodeLengths_iff {p L : ℕ} :
+theorem mem_twoNodeLengths_iff {p L : ℕ} :
     L ∈ twoNodeLengths p ↔
       3 ≤ L ∧ ∃ (n : ℕ) (e : Fin p × Fin L ≃ Fin (p * L)), FitsTwo n e (rowWeight e) := by
   constructor
