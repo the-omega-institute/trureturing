@@ -116,11 +116,19 @@ private theorem residue_affine {p q : Fin 6 → ℂ} {u : ℂ}
 /-- At both distinct cube radii, the residue conditions force the two rows
 to lie in the four-dimensional coefficient span with coordinates p₀, q₅, q₀, p₁. -/
 theorem cubeResidue_coefficient_span {p q : Fin 6 → ℂ} {u v : ℂ}
-    (hne : u ≠ v) (hun : u ≠ 0) (hvn : v ≠ 0)
+    (hne : u ≠ v)
     (huq : u^2 - 4*u + 1 = 0) (hvq : v^2 - 4*v + 1 = 0)
     (hu : residueConstraints p q u) (hv : residueConstraints p q v) :
     p = ![p 0,p 1,0,-4*q 0,p 0-4*q 5,p 1] ∧
     q = ![q 0,-4*p 0+q 5,-4*p 1,0,q 0,q 5] := by
+  have hun : u ≠ 0 := by
+    intro hz
+    subst u
+    norm_num at huq
+  have hvn : v ≠ 0 := by
+    intro hz
+    subst v
+    norm_num at hvq
   obtain ⟨u₀,u₁,u₂,u₃⟩ := residue_affine hun huq hu
   obtain ⟨v₀,v₁,v₂,v₃⟩ := residue_affine hvn hvq hv
   obtain ⟨z₀,w₀⟩ := affine_two_roots hne u₀ v₀
@@ -192,8 +200,7 @@ theorem cubeKraus_coefficient_span {p q : Fin 6 → ℂ}
   have hqH : 1+high^2=4*high := by dsimp [high]; nlinarith only [hs]
   have hqL' : low^2 - 4*low + 1 = 0 := by linarith only [hqL]
   have hqH' : high^2 - 4*high + 1 = 0 := by linarith only [hqH]
-  exact cubeResidue_coefficient_span hne (Complex.ofReal_ne_zero.mpr hl.ne')
-    (Complex.ofReal_ne_zero.mpr hh.ne') (by exact_mod_cast hqL') (by exact_mod_cast hqH')
+  exact cubeResidue_coefficient_span hne (by exact_mod_cast hqL') (by exact_mod_cast hqH')
     (residue_constraints_of_cube p q law low hl hqL)
     (residue_constraints_of_cube p q law high hh hqH)
 

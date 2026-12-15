@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Quantum/PureState/CubeAntipodeFidelitySphere.infidelity_v
 
 *Commentary.*
 
-The loss differs from thirteen twelfths times the squared angle by at most four hundred times the cubed angle for angles between zero and one radian. This bound holds for every unit tangent direction.
+The loss differs from thirteen twelfths times the squared angle by at most 5319/16 times the cubed angle for angles between zero and one radian. This bound holds for every unit tangent direction.
 
 ## References
 

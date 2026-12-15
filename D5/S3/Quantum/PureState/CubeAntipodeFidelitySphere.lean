@@ -146,11 +146,11 @@ theorem infidelity_vertex_angular_error
     (ht : ∑ i, t i ^ 2 = 1) (hvt : ∑ i, v i * t i = 0)
     {θ : ℝ} (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1) :
     let point (i : Fin 3) := v i * cos θ + t i * sin θ
-    |infidelity (point 0 ^ 2) (point 1 ^ 2) (point 2 ^ 2) - (13/12)*θ^2| ≤ 400*θ^3 := by
+    |infidelity (point 0 ^ 2) (point 1 ^ 2) (point 2 ^ 2) - (13/12)*θ^2| ≤ (5319/16)*θ^3 := by
   let point (i : Fin 3) := v i * cos θ + t i * sin θ
   let d (i : Fin 3) := point i ^ 2 - 1/3
   let l (i : Fin 3) := 2 * v i * t i * θ
-  change |infidelity (point 0 ^ 2) (point 1 ^ 2) (point 2 ^ 2) - (13/12)*θ^2| ≤ 400*θ^3
+  change |infidelity (point 0 ^ 2) (point 1 ^ 2) (point 2 ^ 2) - (13/12)*θ^2| ≤ (5319/16)*θ^3
   have hn : ∑ i, v i ^ 2 = 1 := by simp only [Fin.sum_univ_three,hv]; norm_num
   have hsum : d 0 + d 1 + d 2 = 0 := by
     simp only [Fin.sum_univ_three] at hn ht hvt
@@ -195,6 +195,6 @@ theorem infidelity_vertex_angular_error
         abs_of_nonneg (by norm_num : (0:ℝ) ≤ 9/4)]
       exact add_le_add (mul_le_mul_of_nonneg_left hthree (by norm_num))
         (mul_le_mul_of_nonneg_left htriple (by norm_num))
-    _ ≤ _ := by nlinarith only [show 0 ≤ θ^3 by positivity]
+    _ = _ := by ring
 
 end D5.S3.Quantum.PureState.CubeAntipodeFidelity
