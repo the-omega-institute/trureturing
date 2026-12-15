@@ -11,6 +11,7 @@ strata_touched:
   - D5/S1/Recurrence/DingDualIndicator/SuffixOutput
   - D5/S1/Recurrence/DingDualIndicator/KernelRank
   - D5/S1/Recurrence/DingDualIndicator/MahlerOrder
+  - D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder
 license: citation-only
 triage: anchor
 ---
@@ -53,8 +54,14 @@ their algebraic independence relative to the Stern generating function.
 The proof of the all-exponent rank law uses the lifted direct sum of
 rational residue blocks and the common kernel of all suffix observations.
 The $b_2$ generating series has least homogeneous 2-Mahler order five,
-with an operator given by signed maximal minors. The minimal equations
-for $a_m$ and $s_{\mathrm{TM}}$ and the transcendence and independence
+with an operator given by signed maximal minors. For the original indicator
+at modulus two, the recurrence (10.1) and the six digit coordinates in
+the proof of Theorem 7 give the homogeneous system used to prove least
+order six. The polynomial independence of the first six dilations
+supplies the lower bound. The other original-indicator moduli, the
+$s_{\mathrm{TM}}$ equation, and the transcendence and independence
 clauses are outside the scope of these formalizations. Completeness of
 the literature screen and global priority are unverified.
 [Question 4 dossier](../../Problems/ding-2026-dual-indicator-kernel-rank.md) · [Question 5 dossier](../../Problems/ding-2026-dual-indicator-mahler-order-modulus-two.md)
+
+[Original modulus-two dossier](../../Problems/ding-2026-original-indicator-mahler-order-modulus-two.md) · [Recurrence (10.1)](https://arxiv.org/html/2612.17056v2#S10.E1) · [Theorem 7](https://arxiv.org/html/2612.17056v2#S10.E6)

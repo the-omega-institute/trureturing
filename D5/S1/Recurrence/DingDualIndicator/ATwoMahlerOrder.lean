@@ -2,13 +2,12 @@
    generality: I
    mirror-B: D5/B/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.RingTheory.PowerSeries.Expand, mathlib/module/Mathlib.LinearAlgebra.Matrix.Adjugate]
+   anchors: [mathlib/module/Mathlib.RingTheory.PowerSeries.Expand]
    utility: none
    digest: Ding’s original modulus-two indicator series has least homogeneous 2-Mahler order six. -/
 
 import D5.S1.Recurrence.DingDualIndicator.MahlerOrder
 import Batteries.Tactic.OpenPrivate
-import Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Correctness
 
 /-!
 The original modulus-two indicator recurrence of Ding, arXiv:2612.17056v2,
@@ -39,12 +38,12 @@ private theorem aTwo_even (n : ℕ) : aTwo (2*n) = aTwo n := by
   | zero => rfl
   | succ n =>
     rw [show 2*(n+1) = 2*n+2 by omega, aTwo.eq_3]
-    rw [if_pos (by omega), show (2*n+2)/2 = n+1 by omega]
+    rw [ite_eq_left (by omega), show (2*n+2)/2 = n+1 by omega]
 
 private theorem aTwo_odd (n : ℕ) (hn : 0 < n) :
     aTwo (2*n+1) = aTwo n + aTwo (n + aTwo n % 2) := by
   rw [show 2*n+1 = (2*n-1)+2 by omega, aTwo.eq_3]
-  rw [if_neg (by omega), show (2*n-1+2)/2 = n by omega]
+  rw [ite_eq_right (by omega), show (2*n-1+2)/2 = n by omega]
 
 private def evenDigit : Matrix (Fin 6) (Fin 6) ℤ :=
   !![1,0,0,0,0,0; 0,1,0,0,0,0; 0,0,0,0,1,0;
@@ -75,13 +74,13 @@ private theorem pairState_even (a b : ℕ) :
     pairState a (if a % 2 = 0 then a+a else a+b) =
       rationalDigit evenDigit *ᵥ pairState a b := by
   by_cases ha : a % 2 = 0
-  · simp only [ha, if_true, pairState]
+  · simp only [ha, ite_true, pairState]
     funext i
     fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_succ, rationalDigit, evenDigit]
   · by_cases hb : b % 2 = 0
     all_goals
       have hab : (a+b) % 2 = 0 ↔ ¬ b % 2 = 0 := by omega
-      simp only [ha, hb, hab, if_true, if_false, not_true_eq_false, not_false_eq_true, pairState]
+      simp only [ha, hb, hab, ite_true, ite_false, not_true_eq_false, not_false_eq_true, pairState]
       funext i
       fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_succ, rationalDigit, evenDigit]
 
@@ -90,13 +89,13 @@ private theorem pairState_odd (a b : ℕ) :
       rationalDigit oddDigit *ᵥ pairState a b := by
   by_cases ha : a % 2 = 0
   · have haa : (a+a) % 2 = 0 := by omega
-    simp only [ha, haa, if_true, pairState]
+    simp only [ha, haa, ite_true, pairState]
     funext i
     fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_succ, rationalDigit, oddDigit, two_mul]
   · by_cases hb : b % 2 = 0
     all_goals
       have hab : (a+b) % 2 = 0 ↔ ¬ b % 2 = 0 := by omega
-      simp only [ha, hb, hab, if_true, if_false, not_true_eq_false, not_false_eq_true, pairState]
+      simp only [ha, hb, hab, ite_true, ite_false, not_true_eq_false, not_false_eq_true, pairState]
       funext i
       fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_succ, rationalDigit, oddDigit]
 
@@ -115,9 +114,10 @@ private theorem digitVector_even (n : ℕ) :
   by_cases hn : n = 0
   · subst n
     funext i
-    fin_cases i <;> decide
-  · rw [digitVector, if_neg (by omega), aTwo_even, aTwo_odd_branch n (by omega),
-      digitVector, if_neg hn]
+    fin_cases i <;> norm_num [digitVector, rationalDigit, initial, evenDigit, mulVec,
+      dotProduct, Fin.sum_univ_succ]
+  · rw [digitVector, ite_eq_right (by omega), aTwo_even, aTwo_odd_branch n (by omega),
+      digitVector, ite_eq_right hn]
     exact pairState_even _ _
 
 private theorem digitVector_odd (n : ℕ) :
@@ -127,8 +127,8 @@ private theorem digitVector_odd (n : ℕ) :
     funext i
     fin_cases i <;> norm_num [digitVector, aTwo.eq_2, aTwo_even 1, pairState, rationalDigit,
       initial, oddDigit, mulVec, dotProduct, Fin.sum_univ_succ]
-  · rw [digitVector, if_neg (by omega), show 2*n+1+1 = 2*(n+1) by omega,
-      aTwo_even, aTwo_odd_branch n (by omega), digitVector, if_neg hn]
+  · rw [digitVector, ite_eq_right (by omega), show 2*n+1+1 = 2*(n+1) by omega,
+      aTwo_even, aTwo_odd_branch n (by omega), digitVector, ite_eq_right hn]
     exact pairState_odd _ _
 
 private def transition {R : Type*} [CommRing R] (x : R) : Matrix (Fin 6) (Fin 6) R :=
@@ -144,6 +144,7 @@ private theorem transition_eq {R : Type*} [CommRing R] (x : R) :
   fin_cases i <;> fin_cases j <;> simp [transition, evenDigit, oddDigit, mul_comm]
 
 set_option maxHeartbeats 1000000 in
+-- Laplace expansion simplifies the zero entries in the six-by-six matrix.
 private theorem det_transition {R : Type*} [CommRing R] (x : R) :
     (transition x).det = 1+2*x := by
   rw [transition_eq]
@@ -184,7 +185,8 @@ private theorem W_recurrence :
   · generalize n / 2 = m at he
     subst n
     have hvanish (j : Fin 6) :
-        PowerSeries.coeff (2*m) (PowerSeries.X * twice (PowerSeries.mk fun n => digitVector n j)) = 0 := by
+        PowerSeries.coeff (2*m)
+            (PowerSeries.X * twice (PowerSeries.mk fun n => digitVector n j)) = 0 := by
       cases m with
       | zero => simp
       | succ m =>
@@ -204,13 +206,13 @@ private theorem W_recurrence :
 
 private theorem series_output : aTwoSeries = output ⬝ᵥ W := by
   ext n
-  simp only [aTwoSeries, W, PowerSeries.coeff_mk, dotProduct, map_sum, output, Fin.sum_univ_succ]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_succ, Matrix.head_cons, zero_mul, one_mul,
-    Fin.sum_univ_zero, add_zero, zero_add]
+  simp only [aTwoSeries, W, PowerSeries.coeff_mk, dotProduct, output, Fin.sum_univ_succ]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_succ, zero_mul, one_mul,
+    Fin.sum_univ_zero, add_zero, zero_add, map_add, PowerSeries.coeff_mk]
   by_cases hn : n = 0
   · subst n
     norm_num [aTwo.eq_1, digitVector, initial]
-  · simp only [digitVector, hn, if_false, pairState]
+  · simp only [digitVector, hn, ite_false, pairState]
     split
     · simp
     · split <;> simp
@@ -231,7 +233,9 @@ private theorem transition_degree (i j : Fin 6) :
   change ((evenDigit i j : Poly) + Polynomial.X * (oddDigit i j : Poly)).natDegree ≤ 1
   apply Polynomial.natDegree_add_le_of_degree_le
   · simp
-  · exact Polynomial.natDegree_mul_le_of_le (by simp) (by simp)
+  · exact Polynomial.natDegree_mul_le_of_le
+      (show Polynomial.X.natDegree ≤ 1 by simp)
+      (show (oddDigit i j : Poly).natDegree ≤ 0 by simp)
 
 private theorem transition_det_ne_zero (s : ℕ) :
     (transition ((Polynomial.X : Poly)^(2^s))).det ≠ 0 := by
@@ -253,13 +257,13 @@ private theorem relation_after_transition (p : Fin 6 → Poly) (h : (emb ∘ p) 
     change emb ((p ᵥ* _) i) = _
     rw [RingHom.map_vecMul, map_transition]
     simp [emb]
-  rw [hp, ← dotProduct_mulVec, ← U_recurrence]
+  rw [hp, ← dotProduct_mulVec, ← W_recurrence]
   exact h
 
 /-! ## Observations at a common level of substitution -/
 
 private def observation {R : Type*} [CommRing R] (x : R) :
-    (s : ℕ) → Matrix (Fin (s+1)) (Fin 6) R
+    (s : ℕ) → Matrix (Fin (s + 1)) (Fin 6) R
   | 0 => of fun _ => output
   | s+1 => of <| Fin.snoc (fun i => observation x s i ᵥ* transition (x^(2^s)))
       (output)
@@ -283,10 +287,10 @@ private theorem map_observation {R S : Type*} [CommRing R] [CommRing S]
       exact congrFun (map_output f) j
     · simp only [Matrix.map_apply, observation, Matrix.of_apply, Fin.snoc_castSucc]
       rw [RingHom.map_vecMul, map_transition, map_pow]
-      exact congrArg (fun A : Matrix (Fin (s+1)) (Fin 6) S => (A k ᵥ* _) j) ih
+      exact congrArg (fun A : Matrix (Fin (s + 1)) (Fin 6) S => (A k ᵥ* _) j) ih
 
 private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
-    (observation x (s+1)).submatrix Fin.castSucc id =
+    (observation x (s + 1)).submatrix Fin.castSucc id =
       observation x s * transition (x^(2^s)) := by
   funext i j
   simp [Matrix.submatrix_apply, observation, vecMul, Matrix.mul_apply, dotProduct]
@@ -305,7 +309,7 @@ private theorem dilate_W (s : ℕ) : dilate s ∘ W =
     transition ((PowerSeries.X : Series)^(2^s)) *ᵥ (dilate (s+1) ∘ W) := by
   funext i
   change (dilate s).toRingHom (W i) = _
-  conv_lhs => rw [U_recurrence]
+  conv_lhs => rw [W_recurrence]
   rw [RingHom.map_mulVec, map_transition]
   change (transition (dilate s PowerSeries.X) *ᵥ _) i = _
   rw [dilate_X]
@@ -320,7 +324,7 @@ private theorem dilate_output (s : ℕ) : dilate s aTwoSeries =
   rw [RingHom.map_dotProduct, map_output]
   rfl
 
-private theorem observation_series (s : ℕ) (i : Fin (s+1)) :
+private theorem observation_series (s : ℕ) (i : Fin (s + 1)) :
     dilate i.val aTwoSeries =
       observation (PowerSeries.X : Series) s i ⬝ᵥ (dilate s ∘ W) := by
   induction s with
@@ -331,7 +335,7 @@ private theorem observation_series (s : ℕ) (i : Fin (s+1)) :
     exact dilate_output 0
   | succ s ih =>
     refine Fin.lastCases ?_ (fun k => ?_) i
-    · have hrow : observation (PowerSeries.X : Series) (s+1) (Fin.last (s+1)) =
+    · have hrow : observation (PowerSeries.X : Series) (s+1) (Fin.last (s + 1)) =
           output := by
         funext j
         simp only [observation, Matrix.of_apply, Fin.snoc_last]
@@ -350,7 +354,7 @@ private theorem map_observation_series (s : ℕ) :
       observation (PowerSeries.X : Series) s := by
   rw [map_observation, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_X]
 
-private theorem scalar_relation (s : ℕ) (p : Fin (s+1) → Poly) :
+private theorem scalar_relation (s : ℕ) (p : Fin (s + 1) → Poly) :
     (emb ∘ p) ⬝ᵥ (fun i => dilate i.val aTwoSeries) =
       (emb ∘ (p ᵥ* observation (Polynomial.X : Poly) s)) ⬝ᵥ (dilate s ∘ W) := by
   have hp : emb ∘ (p ᵥ* observation (Polynomial.X : Poly) s) =
@@ -386,7 +390,7 @@ private theorem operator_last_formula :
         (transition ((Polynomial.X : Poly)^(2^5))).det := by
   rw [aTwoOperator, Matrix.adjugate_fin_succ_eq_det_submatrix]
   have hsub : paddedObservation.submatrix (Fin.last 6).succAbove (0 : Fin 7).succAbove =
-      observation (Polynomial.X : Poly) 4 * transition ((Polynomial.X : Poly)^(2^5)) := by
+      observation (Polynomial.X : Poly) 5 * transition ((Polynomial.X : Poly)^(2^5)) := by
     rw [← observation_prefix]
     funext i j
     simp only [Matrix.submatrix_apply, Fin.succAbove_last, Fin.succAbove_zero,
@@ -412,7 +416,7 @@ private theorem digitSample_succ (t n : ℕ) :
   simp [digitSample, digitSampleArray, Array.getD]
   rfl
 
-private theorem digitSample_eq (t n : ℕ) (hn : n < 2^t) :
+private theorem digitSample_eq (t n : ℕ) (hn : n < 2 ^ t) :
     (fun i => (digitSample t n i : ℚ)) = digitVector n := by
   induction t generalizing n with
   | zero =>
@@ -518,9 +522,9 @@ private theorem independent_W (hdet : coefficientTest.det = 512) (p : Fin 6 → 
   intro D
   induction D using Nat.strong_induction_on with
   | h D ih =>
-    intro r hr hrU
+    intro r hr hrW
     by_cases hD : D ≤ 1
-    · exact bounded_relation_zero hdet r (fun i => (hr i).trans hD) hrU
+    · exact bounded_relation_zero hdet r (fun i => (hr i).trans hD) hrW
     let q := r ᵥ* transition (Polynomial.X : Poly)
     have hq (i : Fin 6) : (q i).natDegree ≤ D+1 := by
       change (∑ j : Fin 6, r j * transition (Polynomial.X : Poly) j i).natDegree ≤ D+1
@@ -531,7 +535,7 @@ private theorem independent_W (hdet : coefficientTest.det = 512) (p : Fin 6 → 
       apply ih ((D+1)/2) (by omega)
       · intro i
         exact section_degree k _ _ (hq i)
-      · exact section_relation (by decide) k q W (relation_after_transition r hrU)
+      · exact section_relation (by decide) k q W (relation_after_transition r hrW)
     apply vecMul_eq_zero_of_det_ne_zero (by simpa using transition_det_ne_zero 0)
     change q = 0
     funext i
@@ -582,10 +586,56 @@ private theorem operator_relation :
 
 open private det_small from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
 
-set_option cbv.maxSteps 2000000 in
+/-- Row permutation for integer triangularization of the degree-one test. -/
+private def pivotOrder : Equiv.Perm (Fin 12) :=
+  Equiv.swap (1 : Fin 12) 3 * Equiv.swap (3 : Fin 12) 5 * Equiv.swap (6 : Fin 12) 9
+
+private def elimination : Matrix (Fin 12) (Fin 12) ℤ :=
+  !![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 0, -3, 1, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, -1, 1, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, -1, -2, 1, 0, 0, 0, 0, 0;
+    0, 0, -5, 1, 0, 0, 0, 2, 0, 0, 0, 0;
+    0, -2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0;
+    0, 8, 5, -1, 0, 0, 0, -2, -8, 4, 0, 0;
+    0, 0, 1, -2, 0, 0, 0, 0, 0, 0, 1, 0;
+    0, 0, 3, 3, 0, 0, 0, -2, 0, -4, -2, 4]
+
+private def triangularTest : Matrix (Fin 12) (Fin 12) ℤ :=
+  elimination * coefficientTest.submatrix pivotOrder id
+
+private theorem lower_elimination : elimination.IsLowerTriangular := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+-- The kernel checks the entries below the diagonal of the transformed test.
+private theorem upper_test : triangularTest.IsUpperTriangular := by
+  have h : ((List.finRange 12).all fun i => (List.finRange 12).all fun j =>
+      decide (j < i → triangularTest i j = 0)) = true := by
+    decide +kernel
+  intro i j hij
+  have hrow := List.all_eq_true.mp h i (by simp)
+  exact (of_decide_eq_true (List.all_eq_true.mp hrow j (by simp))) hij
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+-- The diagonal entries are computed from the digit samples and row multipliers.
+private theorem triangularTest_diagonal : (∏ i : Fin 12, triangularTest i i) = -16384 := by
+  decide +kernel
+
 private theorem coefficientTest_det : coefficientTest.det = 512 := by
-  rw [det_small]
-  cbv
+  have hElimination : (∏ i : Fin 12, elimination i i) = 32 := by cbv
+  have hsign : Equiv.Perm.sign pivotOrder = -1 := by
+    simp [pivotOrder, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap']
+  have h := det_of_isUpperTriangular upper_test
+  rw [triangularTest_diagonal, triangularTest, det_mul, det_permute, hsign,
+    det_of_isLowerTriangular elimination lower_elimination, hElimination] at h
+  norm_num at h
+  linarith
 
 set_option cbv.maxSteps 200000 in
 private theorem observation_integer_det : (observation (1 : ℤ) 5).det = 2 := by
