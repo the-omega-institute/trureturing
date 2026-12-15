@@ -24,7 +24,9 @@ $$\forall n \in Nat,\; \forall F \in Family\left(n\right),\; (1 \le n \land unio
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SetFamilies/FourWiseMinimumDegree.four_wise_equality` (`✓ std3`). ∎
 
-*Citation.* Peter Frankl and Jian Wang (2026). *The Minimum Degree of Four-wise Union Families*. URL: <https://arxiv.org/pdf/2612.09658v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Peter Frankl and Jian Wang (2026). *The Minimum Degree of Four-wise Union Families*. URL: <https://arxiv.org/pdf/2612.09658v1>.
 
 *Commentary.*
 

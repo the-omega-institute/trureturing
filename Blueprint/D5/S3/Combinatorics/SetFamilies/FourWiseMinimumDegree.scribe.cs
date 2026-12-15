@@ -27,7 +27,7 @@ internal sealed class FourWiseMinimumDegreeDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("four-wise-union-equality-families"),
                 DeclarationHandle.Create(Gid + ".four_wise_equality"),
                 H("All equality families"), StatementSource.FromAuthor(F.Disp(Statement(equality: true))),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create(Bibliography)),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create(Bibliography)),
                 Blocks(
                     Paragraph(Text(
                         "In the hole case the downward closure is the Brace–Daykin family on five fixed points. "
