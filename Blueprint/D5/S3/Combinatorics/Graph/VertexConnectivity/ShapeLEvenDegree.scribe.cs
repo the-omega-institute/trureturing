@@ -6,13 +6,14 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.VertexConnectivi
 internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.";
+    private const string DegreeTenPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.";
     private const string DegreeTwelvePrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.";
     private static readonly LibraryNoteRef Paper =
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six, "
-        + "and at degrees d = 3p + 1 for odd primes p ≥ 5.",
+        + "and at degrees d = 3p + 1 for primes p ≥ 3.",
         H("Vertex connectivity in shape (L) at even degree"),
         Blocks(
             Describe.Lean(DescribeId.Create("even-degree-bound"),
@@ -79,13 +80,18 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text(
-                        "For each odd prime p ≥ 5, every finite connected simple (3p + 1)-regular "
+                        "For each prime p ≥ 3, every finite connected simple (3p + 1)-regular "
                         + "graph of shape (L) under its full automorphism group has vertex connectivity at least six.")),
+                    Paragraph(
+                        Ref(DegreeTenPrefix + "six_le_vertexConnectivity_of_degree_ten"),
+                        Text(" gives the bound at p = 3. Every prime p ≥ 3 is odd, so the remaining cases "
+                        + "have p ≥ 5.")),
                     Paragraph(Text(
-                        "If a minimum cut has at most five vertices, the atom counts force the crossing degree "
+                        "For p ≥ 5, a cut of size at most five forces the atom crossing degree "
                         + "to be one or two. With one crossing neighbor, each atom vertex has a unique boundary "
-                        + "label. The odd internal degree 3p makes the internal arcs transitive. Each vertex "
-                        + "then has p neighbors in each of three distinct fibers of other labels. The common "
+                        + "label. The shared argument for odd internal degree gives equal nonempty neighbor "
+                        + "fibers over other labels. At internal degree 3p there are three such fibers, "
+                        + "with p neighbors in each. The common "
                         + "fiber size is t = (3p + 1)/2, so p < t < 2p.")),
                     Paragraph(Text(
                         "With five boundary labels, each vertex omits one other label. Among the p neighbors "
@@ -117,10 +123,10 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text(
-                        "For each odd prime p ≥ 5, the same triangle and clique construction with "
+                        "For each prime p ≥ 3, the same triangle and clique construction with "
                         + "s = (3p + 1)/2 gives a finite connected simple (3p + 1)-regular graph of "
-                        + "shape (L) under its full automorphism group. Deleting the six independent "
-                        + "vertices separates the copies, and the lower bound at this degree gives "
+                        + "shape (L) under its full automorphism group. At p = 3 this uses s = 5. Deleting the six "
+                        + "independent vertices separates the copies, and the lower bound at this degree gives "
                         + "vertex connectivity exactly six."))),
                 DescribeRole.Theorem))));
 }

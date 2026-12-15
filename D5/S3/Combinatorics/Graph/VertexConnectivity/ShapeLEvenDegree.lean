@@ -6,6 +6,7 @@
    utility: none
    digest: Sharp connectivity six for two even residue classes and for degrees three times an odd prime plus one. -/
 
+import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLDegreeTen
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLDegreeTwelve
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
@@ -17,7 +18,7 @@ import Mathlib.GroupTheory.Perm.Cycle.Type
 # Even-degree vertex connectivity in shape (L)
 
 The bound of six holds for even degrees at least twelve congruent to zero or
-two modulo six, and for degrees `3 * p + 1` with `p` an odd prime at least five.
+two modulo six, and for degrees `3 * p + 1` with `p` prime and at least three.
 The atom arguments use uniform counting of crossing labels and the odd
 internal degree of a singly labeled atom.
 See [Bašić and Potočnik, §6](https://arxiv.org/html/2612.18646v1#S6.p2.1)
@@ -37,31 +38,81 @@ open D5.S3.Combinatorics.Graph.MutualVisibility (connectivity_le_cut vertexConne
 variable {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 variable {U A : Finset V} [DecidableRel G.Adj]
 
-private theorem atom_single_label_divisor {n t : ℕ} (hn : Odd n) (htn : t < n)
-    (hL : ShapeL G U) (hA : IsAtom G A)
-    (hsub : A ⊆ U)
+private theorem card_eq_card_image_mul_of_trans {V : Type*} [DecidableEq V]
+    (S : Finset V) (label : V → V) {x : V} (hx : x ∈ S)
+    (htrans : ∀ y ∈ S, ∃ f : Equiv.Perm V, f x = y ∧
+      (∀ v, f v ∈ S ↔ v ∈ S) ∧ ∀ v ∈ S, label (f v) = f (label v)) :
+    S.card = (S.image label).card * (S.filter (fun v => label v = label x)).card := by
+  rw [card_eq_sum_card_image label S]
+  apply sum_const_nat
+  intro z hz
+  obtain ⟨y, hy, rfl⟩ := mem_image.mp hz
+  obtain ⟨f, hfx, hS, hlabel⟩ := htrans y hy
+  symm
+  apply card_equiv f
+  intro v
+  simp only [mem_filter, hS]
+  exact and_congr_right fun hv => by rw [← hfx, hlabel v hv, hlabel x hx, f.injective.eq_iff]
+
+private noncomputable def atomSingleLabel
+    (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1) (v : V) : V := by
+  classical
+  exact if hv : v ∈ A then (card_eq_one.mp (hr v hv)).choose else v
+
+private theorem atomSingleLabel_spec
+    (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
+    {v : V} (hv : v ∈ A) (z : V) :
+    z = atomSingleLabel hr v ↔ z ∉ U ∧ G.Adj v z := by
+  classical
+  have he : (univ \ U).bipartiteAbove G.Adj v = {atomSingleLabel hr v} := by
+    simpa only [atomSingleLabel, dite_eq_left hv] using (card_eq_one.mp (hr v hv)).choose_spec
+  simpa only [he, mem_singleton, mem_sdiff, mem_univ, true_and] using
+    (mem_bipartiteAbove G.Adj (b := z) (t := univ \ U) (a := v))
+
+private theorem atomSingleLabel_mem_boundary
+    (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
+    (hsub : A ⊆ U) {v : V} (hv : v ∈ A) : atomSingleLabel hr v ∈ boundary G A := by
+  obtain ⟨hU, hadj⟩ := (atomSingleLabel_spec hr hv _).mp rfl
+  exact mem_boundary.mpr ⟨fun h => hU (hsub h), v, hv, hadj⟩
+
+private theorem atomSingleLabel_map (hL : ShapeL G U)
+    (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
+    (f : G ≃g G) {v : V} (hv : v ∈ A) (hfv : f v ∈ A) :
+    atomSingleLabel hr (f v) = f (atomSingleLabel hr v) := by
+  obtain ⟨hU, hadj⟩ := (atomSingleLabel_spec hr hv _).mp rfl
+  exact ((atomSingleLabel_spec hr hfv _).mpr
+    ⟨fun h => hU ((hL.preserves f _).mp h), f.map_adj_iff.mpr hadj⟩).symm
+
+private theorem atom_internal_arc_trans_preserving_atom {n : ℕ} (hn : Odd n)
+    (hL : ShapeL G U) (hA : IsAtom G A) (hsub : A ⊆ U)
+    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = n)
+    {x y x' y' : V} (hx : x ∈ A) (hy : y ∈ A) (hx' : x' ∈ A) (hy' : y' ∈ A)
+    (hxy : G.Adj x y) (hxy' : G.Adj x' y') :
+    ∃ f : G ≃g G, f x = x' ∧ f y = y' ∧ ∀ v, f v ∈ A ↔ v ∈ A := by
+  obtain ⟨f, hfx, hfy⟩ := atom_internal_arc_trans_of_odd hn hL hA hsub hdegree
+    hx hy hx' hy' hxy hxy'
+  exact ⟨f, hfx, hfy, atom_mem_iff_of_maps_vertex hA f hx (hfx.symm ▸ hx')⟩
+
+/-- Internal neighbors have other boundary labels, with equal positive fiber sizes bounded by
+the number of atom neighbors of each boundary vertex. -/
+private theorem atom_single_label_neighbor_fibers {n t : ℕ} (hn : Odd n) (htn : t < n)
+    (hL : ShapeL G U) (hA : IsAtom G A) (hsub : A ⊆ U)
     (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t)
     (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
-    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = n) :
-    ∃ m : ℕ, 2 ≤ m ∧ m < (boundary G A).card ∧ m ∣ n := by
-  classical
-  let label (v : V) := if hv : v ∈ A then (card_eq_one.mp (hr v hv)).choose else v
-  have hlabel {v : V} (hv : v ∈ A) (z : V) :
-      z = label v ↔ z ∉ U ∧ G.Adj v z := by
-    have he : (univ \ U).bipartiteAbove G.Adj v = {label v} := by
-      simpa only [label, dite_eq_left hv] using (card_eq_one.mp (hr v hv)).choose_spec
-    have h := (mem_bipartiteAbove G.Adj (b := z) (t := univ \ U) (a := v))
-    simpa only [he, mem_singleton, mem_sdiff, mem_univ, true_and] using h
-  have hlabel_boundary {v : V} (hv : v ∈ A) : label v ∈ boundary G A := by
-    obtain ⟨hU, hadj⟩ := (hlabel hv _).mp rfl
-    exact mem_boundary.mpr ⟨fun h => hU (hsub h), v, hv, hadj⟩
-  have hlabel_map (f : G ≃g G) {v : V} (hv : v ∈ A) (hfv : f v ∈ A) :
-      label (f v) = f (label v) := by
-    obtain ⟨hU, hadj⟩ := (hlabel hv _).mp rfl
-    exact ((hlabel hfv _).mpr
-      ⟨fun h => hU ((hL.preserves f _).mp h), f.map_adj_iff.mpr hadj⟩).symm
-  obtain ⟨x, hx⟩ := hA.1.1
+    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = n)
+    {x : V} (hx : x ∈ A) :
+    let label := atomSingleLabel hr
+    let N := A.bipartiteAbove G.Adj x
+    let L := N.image label
+    L.Nonempty ∧ L ⊆ (boundary G A).erase (label x) ∧
+      ∀ z ∈ L, n = L.card * (N.filter (fun v => label v = z)).card ∧
+        (N.filter (fun v => label v = z)).card ≤ t := by
+  let label := atomSingleLabel hr
   let N := A.bipartiteAbove G.Adj x
+  let L := N.image label
+  change L.Nonempty ∧ L ⊆ (boundary G A).erase (label x) ∧
+    ∀ z ∈ L, n = L.card * (N.filter (fun v => label v = z)).card ∧
+      (N.filter (fun v => label v = z)).card ≤ t
   have hN : N.card = n := hdegree x hx
   have hfiber (z : V) (hz : z ∈ boundary G A) :
       (N.filter (fun v => label v = z)).card ≤ t := by
@@ -70,66 +121,74 @@ private theorem atom_single_label_divisor {n t : ℕ} (hn : Odd n) (htn : t < n)
     intro v hv
     obtain ⟨hvN, he⟩ := mem_filter.mp hv
     have hvA := ((mem_bipartiteAbove G.Adj).mp hvN).1
-    exact (mem_bipartiteBelow G.Adj).mpr ⟨hvA, ((hlabel hvA z).mp he.symm).2⟩
+    exact (mem_bipartiteBelow G.Adj).mpr ⟨hvA, ((atomSingleLabel_spec hr hvA z).mp he.symm).2⟩
   obtain ⟨y, hy, hne⟩ : ∃ y ∈ N, label y ≠ label x := by
     by_contra! h
-    have he : N.filter (fun v => label v = label x) = N :=
-      filter_eq_self.mpr h
-    have hle := hfiber (label x) (hlabel_boundary hx)
+    have he : N.filter (fun v => label v = label x) = N := filter_eq_self.mpr h
+    have hle := hfiber (label x) (atomSingleLabel_mem_boundary hr hsub hx)
     rw [he, hN] at hle
     omega
-  obtain ⟨hyA, hxy⟩ := (mem_bipartiteAbove G.Adj).mp hy
-  have hmap_neighbor {z : V} (hz : z ∈ N) :
-      ∃ f : G ≃g G, f x = x ∧ f y = z := by
-    obtain ⟨hzA, hxz⟩ := (mem_bipartiteAbove G.Adj).mp hz
-    exact atom_internal_arc_trans_of_odd hn hL hA hsub hdegree hx hyA hx hzA hxy hxz
-  let L := N.image label
+  have hmap {v w : V} (hv : v ∈ N) (hw : w ∈ N) :
+      ∃ f : G ≃g G, f x = x ∧ f v = w ∧ ∀ z, f z ∈ A ↔ z ∈ A := by
+    obtain ⟨hvA, hxv⟩ := (mem_bipartiteAbove G.Adj).mp hv
+    obtain ⟨hwA, hxw⟩ := (mem_bipartiteAbove G.Adj).mp hw
+    exact atom_internal_arc_trans_preserving_atom hn hL hA hsub hdegree hx hvA hx hwA hxv hxw
   have hLsub : L ⊆ (boundary G A).erase (label x) := by
     intro z hz
     obtain ⟨w, hw, rfl⟩ := mem_image.mp hz
+    have hyA := ((mem_bipartiteAbove G.Adj).mp hy).1
     have hwA := ((mem_bipartiteAbove G.Adj).mp hw).1
-    obtain ⟨f, hfx, hfy⟩ := hmap_neighbor hw
-    have hxLabel := hlabel_map f hx (hfx.symm ▸ hx)
-    have hyLabel := hlabel_map f hyA (hfy.symm ▸ hwA)
+    obtain ⟨f, hfx, hfy, hf⟩ := hmap hy hw
+    have hxLabel := atomSingleLabel_map hL hr f hx ((hf x).mpr hx)
+    have hyLabel := atomSingleLabel_map hL hr f hyA ((hf y).mpr hyA)
     rw [hfx] at hxLabel
     rw [hfy] at hyLabel
-    refine mem_erase.mpr ⟨?_, hlabel_boundary hwA⟩
+    refine mem_erase.mpr ⟨?_, atomSingleLabel_mem_boundary hr hsub hwA⟩
     intro he
     exact hne (f.injective (hyLabel.symm.trans (he.trans hxLabel)))
-  have hfiber_const (z : V) (hz : z ∈ L) :
-      (N.filter (fun v => label v = label y)).card =
-        (N.filter (fun v => label v = z)).card := by
-    obtain ⟨w, hw, rfl⟩ := mem_image.mp hz
-    have hwA := ((mem_bipartiteAbove G.Adj).mp hw).1
-    obtain ⟨f, hfx, hfy⟩ := hmap_neighbor hw
-    have hmem := atom_mem_iff_of_maps_vertex hA f hx (hfx.symm ▸ hx)
-    have hNmem (v : V) : f v ∈ N ↔ v ∈ N := by
-      simp only [N, mem_bipartiteAbove]
-      rw [hmem, ← hfx, f.map_adj_iff, hfx]
-    apply card_equiv f.toEquiv
-    intro v
-    simp only [mem_filter]
-    change (_ ∧ _) ↔ f v ∈ N ∧ label (f v) = label w
-    rw [hNmem]
-    refine and_congr_right fun hv => ?_
-    have hvA := ((mem_bipartiteAbove G.Adj).mp hv).1
-    rw [hlabel_map f hvA ((hmem v).mpr hvA), ← hfy,
-      hlabel_map f hyA (hfy.symm ▸ hwA), f.injective.eq_iff]
-  let fiberSize := (N.filter (fun v => label v = label y)).card
-  have hsum := card_eq_sum_card_image label N
-  change N.card = ∑ z ∈ L, (N.filter (fun v => label v = z)).card at hsum
-  rw [sum_const_nat (fun z hz => (hfiber_const z hz).symm), hN] at hsum
-  have hLpos : 0 < L.card := card_pos.mpr ⟨label y, mem_image_of_mem label hy⟩
-  have hLcard := card_le_card hLsub
-  rw [card_erase_of_mem (hlabel_boundary hx)] at hLcard
-  have hfiber_le : fiberSize ≤ t := hfiber (label y) (hlabel_boundary hyA)
-  refine ⟨L.card, ?_, ?_, fiberSize, hsum⟩
-  · by_contra! h
-    have hone : L.card = 1 := by omega
-    rw [hone, one_mul] at hsum
-    omega
-  · have hpos : 0 < (boundary G A).card := card_pos.mpr ⟨label x, hlabel_boundary hx⟩
-    omega
+  refine ⟨⟨label y, mem_image_of_mem label hy⟩, hLsub, ?_⟩
+  intro z hz
+  refine ⟨?_, hfiber z (mem_erase.mp (hLsub hz)).2⟩
+  obtain ⟨v, hv, rfl⟩ := mem_image.mp hz
+  rw [← hN]
+  apply card_eq_card_image_mul_of_trans N label hv
+  intro w hw
+  obtain ⟨f, hfx, hfv, hf⟩ := hmap hv hw
+  refine ⟨f.toEquiv, hfv, ?_, ?_⟩
+  · intro a
+    change f a ∈ N ↔ a ∈ N
+    simp only [N, mem_bipartiteAbove, hf]
+    rw [← hfx, f.map_adj_iff, hfx]
+  · intro a ha
+    have haA := ((mem_bipartiteAbove G.Adj).mp ha).1
+    exact atomSingleLabel_map hL hr f haA ((hf a).mpr haA)
+
+private theorem atom_single_label_divisor {n t : ℕ} (hn : Odd n) (htn : t < n)
+    (hL : ShapeL G U) (hA : IsAtom G A) (hsub : A ⊆ U)
+    (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t)
+    (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
+    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = n) :
+    ∃ m : ℕ, 2 ≤ m ∧ m < (boundary G A).card ∧ m ∣ n := by
+  obtain ⟨x, hx⟩ := hA.1.1
+  let label := atomSingleLabel hr
+  let N := A.bipartiteAbove G.Adj x
+  let L := N.image label
+  obtain ⟨hLnonempty, hLsub, hfibers⟩ :=
+    atom_single_label_neighbor_fibers hn htn hL hA hsub ht hr hdegree hx
+  have hpos : 0 < L.card := card_pos.mpr hLnonempty
+  obtain ⟨z, hz⟩ := hLnonempty
+  obtain ⟨hsum, hbound⟩ := hfibers z hz
+  change n = L.card * _ at hsum
+  have hle := card_le_card hLsub
+  have hlabel := atomSingleLabel_mem_boundary hr hsub hx
+  rw [card_erase_of_mem hlabel] at hle
+  change L.card ≤ (boundary G A).card - 1 at hle
+  have hBpos := card_pos.mpr ⟨_, hlabel⟩
+  refine ⟨L.card, ?_, by omega, _, hsum⟩
+  by_contra! h
+  have hone : L.card = 1 := by omega
+  rw [hone, one_mul] at hsum
+  omega
 
 private theorem atom_pair_label_obstruction {n t : ℕ} (hL : ShapeL G U) (hsub : A ⊆ U)
     (hA : A.Nonempty) (hn : 0 < n) (hsize : A.card < n + t)
@@ -794,22 +853,6 @@ private theorem prime_two_fiber_obstruction {A B : Type*} [Fintype A] [Fintype B
     exact (mem_sdiff.mp hx).2 (Perm.mem_support.mpr h)
   exact hne (hinj ((hfixed x hxf).trans hNsupport.symm))
 
-private theorem card_eq_card_image_mul_of_trans {V : Type*} [DecidableEq V]
-    (S : Finset V) (label : V → V) {x : V} (hx : x ∈ S)
-    (htrans : ∀ y ∈ S, ∃ f : Perm V, f x = y ∧
-      (∀ v, f v ∈ S ↔ v ∈ S) ∧ ∀ v ∈ S, label (f v) = f (label v)) :
-    S.card = (S.image label).card * (S.filter (fun v => label v = label x)).card := by
-  rw [card_eq_sum_card_image label S]
-  apply sum_const_nat
-  intro z hz
-  obtain ⟨y, hy, rfl⟩ := mem_image.mp hz
-  obtain ⟨f, hfx, hS, hlabel⟩ := htrans y hy
-  symm
-  apply card_equiv f
-  intro v
-  simp only [mem_filter, hS]
-  exact and_congr_right fun hv => by rw [← hfx, hlabel v hv, hlabel x hx, f.injective.eq_iff]
-
 omit [Fintype V] [DecidableEq V] in
 /-- Restrict atom automorphisms preserving two label fibers to permutation pairs. -/
 private theorem prime_fibers_of_arc_trans {p t : ℕ}
@@ -880,20 +923,11 @@ private theorem prime_atom_small_boundary_obstruction (hL : ShapeL G U) (hA : Is
   classical
   have hpOdd := hp.odd_of_ne_two (by omega)
   let B := boundary G A
-  let label (x : V) := if hx : x ∈ A then (card_eq_one.mp (hr x hx)).choose else x
-  have hlabel {x : V} (hx : x ∈ A) (z : V) : z = label x ↔ z ∉ U ∧ G.Adj x z := by
-    have he : (univ \ U).bipartiteAbove G.Adj x = {label x} := by
-      simpa only [label, dite_eq_left hx] using (card_eq_one.mp (hr x hx)).choose_spec
-    simpa only [he, mem_singleton, mem_sdiff, mem_univ, true_and] using
-      (mem_bipartiteAbove G.Adj (b := z) (t := univ \ U) (a := x))
-  have hlabelB {x : V} (hx : x ∈ A) : label x ∈ B := by
-    obtain ⟨hU, hadj⟩ := (hlabel hx _).mp rfl
-    exact mem_boundary.mpr ⟨fun h => hU (hsub h), x, hx, hadj⟩
+  let label := atomSingleLabel hr
+  have hlabelB {x : V} (hx : x ∈ A) : label x ∈ B :=
+    atomSingleLabel_mem_boundary hr hsub hx
   have hlabelMap (f : G ≃g G) {x : V} (hx : x ∈ A) (hfx : f x ∈ A) :
-      label (f x) = f (label x) := by
-    obtain ⟨hU, hadj⟩ := (hlabel hx _).mp rfl
-    exact ((hlabel hfx _).mpr
-      ⟨fun h => hU ((hL.preserves f _).mp h), f.map_adj_iff.mpr hadj⟩).symm
+      label (f x) = f (label x) := atomSingleLabel_map hL hr f hx hfx
   let F := fun z => A.filter (fun x => label x = z)
   let N := A.bipartiteAbove G.Adj
   let L := fun x => (N x).image label
@@ -902,7 +936,8 @@ private theorem prime_atom_small_boundary_obstruction (hL : ShapeL G U) (hA : Is
     congr 1
     ext x
     simp only [F, mem_filter, mem_bipartiteBelow]
-    exact and_congr_right fun hx => by rw [eq_comm, hlabel hx, and_iff_right (hboundary z hz)]
+    exact and_congr_right fun hx => by rw [show (label x = z) ↔ _ from eq_comm.trans (atomSingleLabel_spec hr hx z),
+        and_iff_right (hboundary z hz)]
   have hNmap (f : G ≃g G) (hf : ∀ v, f v ∈ A ↔ v ∈ A) (x y : V) :
       f y ∈ N (f x) ↔ y ∈ N x := by
     simp only [N, mem_bipartiteAbove, hf, f.map_adj_iff]
@@ -911,53 +946,22 @@ private theorem prime_atom_small_boundary_obstruction (hL : ShapeL G U) (hA : Is
     simp only [F, mem_filter, hf]
     exact and_congr_right fun hx => by
       rw [hlabelMap f hx ((hf x).mpr hx), f.injective.eq_iff]
-  have hArc {x y x' y' : V} (hx : x ∈ A) (hy : y ∈ A) (hx' : x' ∈ A) (hy' : y' ∈ A)
-      (hxy : G.Adj x y) (hxy' : G.Adj x' y') :
-      ∃ f : G ≃g G, f x = x' ∧ f y = y' ∧ ∀ v, f v ∈ A ↔ v ∈ A := by
-    obtain ⟨f, hfx, hfy⟩ := atom_internal_arc_trans_of_odd ((by decide : Odd (3 : ℕ)).mul hpOdd)
-      hL hA hsub hdegree hx hy hx' hy' hxy hxy'
-    exact ⟨f, hfx, hfy, atom_mem_iff_of_maps_vertex hA f hx (hfx.symm ▸ hx')⟩
+  have hn := (by decide : Odd (3 : ℕ)).mul hpOdd
+  have hArc := @atom_internal_arc_trans_preserving_atom _ _ _ _ _ _ _ _ hn hL hA hsub hdegree
   have htLe : 2 * t ≤ 3 * p + 1 := hkt ▸ Nat.mul_le_mul_right t hk
-  have hLsubset (x : V) (hx : x ∈ A) : L x ⊆ B.erase (label x) := by
-    have hlarge : (F (label x)).card < (N x).card := by
-      rw [hF _ (hlabelB hx), hdegree x hx]
-      omega
-    obtain ⟨y, hy, hyF⟩ := not_subset.mp (fun h => (not_le_of_gt hlarge) (card_le_card h))
-    obtain ⟨hyA, hxy⟩ := (mem_bipartiteAbove G.Adj).mp hy
-    have hne : label y ≠ label x := fun he => hyF (mem_filter.mpr ⟨hyA, he⟩)
-    intro c hc
-    obtain ⟨z, hz, rfl⟩ := mem_image.mp hc
-    obtain ⟨hzA, hxz⟩ := (mem_bipartiteAbove G.Adj).mp hz
-    obtain ⟨f, hfx, hfz, hf⟩ := hArc hx hyA hx hzA hxy hxz
-    have hfx' := hlabelMap f hx ((hf x).mpr hx)
-    have hfz' := hlabelMap f hyA ((hf y).mpr hyA)
-    rw [hfx] at hfx'
-    rw [hfz] at hfz'
-    exact mem_erase.mpr ⟨fun he => hne (f.injective (hfz'.symm.trans (he.trans hfx'))),
-      hlabelB hzA⟩
+  have hFibers (x : V) (hx : x ∈ A) :
+      (L x).Nonempty ∧ L x ⊆ B.erase (label x) ∧
+        ∀ z ∈ L x, 3 * p = (L x).card * ((N x).filter fun v => label v = z).card ∧
+          ((N x).filter fun v => label v = z).card ≤ t :=
+    atom_single_label_neighbor_fibers hn (by omega) hL hA hsub ht hr hdegree hx
+  have hLsubset (x : V) (hx : x ∈ A) : L x ⊆ B.erase (label x) := (hFibers x hx).2.1
   have hParts (x : V) (hx : x ∈ A) (z : V) (hz : z ∈ L x) :
       (L x).card = 3 ∧ ((N x).filter fun v => label v = z).card = p := by
-    obtain ⟨y, hy, rfl⟩ := mem_image.mp hz
-    have hsum := card_eq_card_image_mul_of_trans (N x) label hy (by
-      intro y' hy'
-      obtain ⟨hyA, hxy⟩ := (mem_bipartiteAbove G.Adj).mp hy
-      obtain ⟨hy'A, hxy'⟩ := (mem_bipartiteAbove G.Adj).mp hy'
-      obtain ⟨f, hfx, hfy, hf⟩ := hArc hx hyA hx hy'A hxy hxy'
-      refine ⟨f.toEquiv, hfy, fun v => ?_, fun v hv => ?_⟩
-      · change f v ∈ N x ↔ v ∈ N x
-        simpa only [hfx] using hNmap f hf x v
-      · have hvA := ((mem_bipartiteAbove G.Adj).mp hv).1
-        exact hlabelMap f hvA ((hf v).mpr hvA))
-    change (N x).card = (L x).card * _ at hsum
-    rw [hdegree x hx] at hsum
-    have hpos := card_pos.mpr ⟨label y, mem_image_of_mem label hy⟩
-    change 0 < (L x).card at hpos
-    have hle := card_le_card (hLsubset x hx)
+    obtain ⟨hLnonempty, hsub, hfibers⟩ := hFibers x hx
+    obtain ⟨hsum, hbound⟩ := hfibers z hz
+    have hpos := card_pos.mpr hLnonempty
+    have hle := card_le_card hsub
     rw [card_erase_of_mem (hlabelB hx)] at hle
-    have hbound : ((N x).filter fun v => label v = label y).card ≤ t := by
-      rw [← hF _ (hlabelB ((mem_bipartiteAbove G.Adj).mp hy).1)]
-      exact card_le_card fun v hv => mem_filter.mpr
-        ⟨((mem_bipartiteAbove G.Adj).mp (mem_filter.mp hv).1).1, (mem_filter.mp hv).2⟩
     generalize (L x).card = m at hpos hle hsum ⊢
     have hm : m ≤ 4 := by
       change B.card ≤ 5 at hsmall
@@ -965,15 +969,13 @@ private theorem prime_atom_small_boundary_obstruction (hL : ShapeL G U) (hA : Is
     obtain ⟨q, hq⟩ := hpOdd
     interval_cases m <;> omega
   have hLcard (x : V) (hx : x ∈ A) : (L x).card = 3 := by
-    obtain ⟨y, hy⟩ := card_pos.mp ((hdegree x hx).symm ▸ (show 0 < 3 * p by omega))
-    exact (hParts x hx (label y) (mem_image_of_mem label hy)).1
+    obtain ⟨z, hz⟩ := (hFibers x hx).1
+    exact (hParts x hx z hz).1
   obtain ⟨x, hx⟩ := hA.1.1
   have htLow : p ≤ t := by
-    obtain ⟨z, hz⟩ := card_pos.mp ((hLcard x hx).symm ▸ (by decide : 0 < 3))
-    have hle : ((N x).filter fun v => label v = z).card ≤ (F z).card :=
-      card_le_card fun v hv => mem_filter.mpr
-        ⟨((mem_bipartiteAbove G.Adj).mp (mem_filter.mp hv).1).1, (mem_filter.mp hv).2⟩
-    rwa [(hParts x hx z hz).2, hF z (mem_erase.mp (hLsubset x hx hz)).2] at hle
+    obtain ⟨z, hz⟩ := (hFibers x hx).1
+    have hle := ((hFibers x hx).2.2 z hz).2
+    rwa [(hParts x hx z hz).2] at hle
   have hkTwo : k = 2 := by
     by_contra hne
     have hkle := Nat.mul_le_mul_left k htLow
@@ -1248,12 +1250,19 @@ private theorem prime_small_cut_has_pair_labeled_atom {p : ℕ} (hp : Nat.Prime 
   · rwa [hkTwo, eq_comm] at hkt
   · rwa [← hrEq, hA.1.2.2]
 
-/-- At degree `3 * p + 1` for an odd prime `p` at least five, every finite
+/-- At degree `3 * p + 1` for a prime `p` at least three, every finite
 connected graph of shape (L) has vertex connectivity at least six. -/
 theorem six_le_vertexConnectivity_of_three_mul_prime_add_one {p : ℕ}
-    (hp : Nat.Prime p) (hodd : Odd p) (hp5 : 5 ≤ p)
+    (hp : Nat.Prime p) (hp3 : 3 ≤ p)
     (hconn : G.Connected) (hreg : ∀ v, G.degree v = 3 * p + 1) (hL : ShapeL G U) :
     6 ≤ vertexConnectivity G := by
+  by_cases hthree : p = 3
+  · subst p
+    exact six_le_vertexConnectivity_of_degree_ten hconn hreg hL
+  have hodd := hp.odd_of_ne_two (by omega)
+  have hp5 : 5 ≤ p := by
+    obtain ⟨k, hk⟩ := hodd
+    omega
   by_contra! hfail
   obtain ⟨A, hA, hsub, _, hr, hint, t, ht, hcount, hboundary⟩ :=
     prime_small_cut_has_pair_labeled_atom hp hp5 hL hconn hreg (by omega)
@@ -1270,15 +1279,16 @@ theorem six_le_vertexConnectivity_of_three_mul_prime_add_one {p : ℕ}
   exact atom_pair_label_obstruction (n := 3 * p - 1) (t := t) hL hsub hA.1.1
     (by omega) (by omega) hlabels (by omega) hboundary hr hint
 
-/-- For each odd prime `p` at least five, a finite connected graph of shape (L)
+/-- For each prime `p` at least three, a finite connected graph of shape (L)
 of degree `3 * p + 1` attains vertex connectivity six. -/
 theorem exists_three_mul_prime_add_one_shapeL {p : ℕ}
-    (hp : Nat.Prime p) (hodd : Odd p) (hp5 : 5 ≤ p) :
+    (hp : Nat.Prime p) (hp3 : 3 ≤ p) :
     ∃ (G : SimpleGraph ((ULift.{u} (Fin 2) × Fin 3 × Fin ((3 * p + 1) / 2)) ⊕ (Fin 3 × Fin 2)))
       (U : Finset ((ULift.{u} (Fin 2) × Fin 3 × Fin ((3 * p + 1) / 2)) ⊕ (Fin 3 × Fin 2)))
       (adj : DecidableRel G.Adj),
       letI := adj
       ShapeL G U ∧ G.Connected ∧ (∀ v, G.degree v = 3 * p + 1) ∧ vertexConnectivity G = 6 := by
+  have hodd := hp.odd_of_ne_two (by omega)
   have hs : 3 ≤ (3 * p + 1) / 2 := by omega
   have hshape := product_shape.{u} hs
   have hconn := product_connected.{u} (by omega : 2 ≤ (3 * p + 1) / 2)
@@ -1289,7 +1299,7 @@ theorem exists_three_mul_prime_add_one_shapeL {p : ℕ}
     omega
   exact ⟨productGraph, productSide, productDecidableAdj, hshape, hconn, hreg,
     le_antisymm (product_cut (by omega))
-      (six_le_vertexConnectivity_of_three_mul_prime_add_one hp hodd hp5 hconn hreg hshape)⟩
+      (six_le_vertexConnectivity_of_three_mul_prime_add_one hp hp3 hconn hreg hshape)⟩
 
 end PrimeDegree
 

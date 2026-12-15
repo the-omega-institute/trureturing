@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six, and at degrees d = 3p + 1 for odd primes p ≥ 5.
+The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six, and at degrees d = 3p + 1 for primes p ≥ 3.
 
 **Theorem 1.1 (The lower bound in residue classes zero and two).**
 
@@ -54,9 +54,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.s
 
 *Commentary.*
 
-For each odd prime p ≥ 5, every finite connected simple (3p + 1)-regular graph of shape (L) under its full automorphism group has vertex connectivity at least six.
+For each prime p ≥ 3, every finite connected simple (3p + 1)-regular graph of shape (L) under its full automorphism group has vertex connectivity at least six.
 
-If a minimum cut has at most five vertices, the atom counts force the crossing degree to be one or two. With one crossing neighbor, each atom vertex has a unique boundary label. The odd internal degree 3p makes the internal arcs transitive. Each vertex then has p neighbors in each of three distinct fibers of other labels. The common fiber size is t = (3p + 1)/2, so p < t < 2p.
+`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten` gives the bound at p = 3. Every prime p ≥ 3 is odd, so the remaining cases have p ≥ 5.
+
+For p ≥ 5, a cut of size at most five forces the atom crossing degree to be one or two. With one crossing neighbor, each atom vertex has a unique boundary label. The shared argument for odd internal degree gives equal nonempty neighbor fibers over other labels. At internal degree 3p there are three such fibers, with p neighbors in each. The common fiber size is t = (3p + 1)/2, so p < t < 2p.
 
 With five boundary labels, each vertex omits one other label. Among the p neighbors of a fixed vertex in a specified fiber, the omitted labels occur equally often. There are at most three candidates, so primality forces a single omission on that neighbor set. Every omission realized in a fiber therefore occurs at least p times. Since t < 2p, the omission is constant in each fiber. The resulting simple quotient would be cubic on five vertices, contrary to the degree sum formula.
 
@@ -76,13 +78,15 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.e
 
 *Commentary.*
 
-For each odd prime p ≥ 5, the same triangle and clique construction with s = (3p + 1)/2 gives a finite connected simple (3p + 1)-regular graph of shape (L) under its full automorphism group. Deleting the six independent vertices separates the copies, and the lower bound at this degree gives vertex connectivity exactly six.
+For each prime p ≥ 3, the same triangle and clique construction with s = (3p + 1)/2 gives a finite connected simple (3p + 1)-regular graph of shape (L) under its full automorphism group. At p = 3 this uses s = 5. Deleting the six independent vertices separates the copies, and the lower bound at this degree gives vertex connectivity exactly six.
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_even_degree_shapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_three_mul_prime_add_one_shapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_even_degree`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_three_mul_prime_add_one`
+- Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen](ShapeLDegreeTen.md)
 - Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve](ShapeLDegreeTwelve.md)

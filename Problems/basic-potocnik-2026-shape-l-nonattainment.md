@@ -19,9 +19,9 @@ motivation_gids:
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
 at degrees four, six, eight, and ten, at even degrees at least twelve
-congruent to zero or two modulo six, and at degrees $d=3p+1$ for odd
-primes $p\ge 5$. For every
-composite integer $d$, every finite connected simple $d$-regular graph $G$
+congruent to zero or two modulo six, and at degrees $d=3p+1$ for primes
+$p\ge3$. For every composite integer $d$, every finite connected simple
+$d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
@@ -152,9 +152,11 @@ nonneighbor contributes zero. All labels are distinct, exceeding the
 number of pairs. For triples the atom is a ten-vertex clique and its
 common intersection size $c$ would satisfy $9c=15$.
 
-For $d=3p+1$ with $p$ an odd prime at least five, a cut of size at most
-five again forces $r\le 2$. For $r=1$, the odd internal degree $3p$
-gives directed internal-edge transitivity. Each vertex has $p$ neighbors
+For $d=3p+1$ with $p$ prime and at least three, primality implies that
+$p$ is odd. At $p=3$, the degree-ten theorem gives the lower bound. For
+$p\ge5$, a cut of size at most five again forces $r\le 2$. For $r=1$,
+the same argument for odd internal degree gives equal nonempty neighbor
+fibers over other labels. At degree $3p$, each vertex has $p$ neighbors
 in each of three other label fibers, and the common fiber size is
 $t=(3p+1)/2$. With five boundary labels, every vertex omits one other
 label. The omission classes among the $p$ neighbors in a specified fiber
@@ -195,7 +197,7 @@ at most five would refute the degree-twelve bound. The degree-twelve
 witness requires degree twelve, the stated vertex and unordered edge orbits
 under the full automorphism group, and a six-vertex separating set.
 A finite connected simple $(3p+1)$-regular graph of shape (L) with
-connectivity at most five for an odd prime $p\ge5$ would refute the
+connectivity at most five for a prime $p\ge3$ would refute the
 prime-parameter lower bound. Its attaining construction requires the
 stated degree, full-group orbits and a six-vertex separating set.
 
@@ -273,10 +275,11 @@ $K_6$ in each product copy by $K_{d/2}$ and has the same six-vertex cut.
 [Even-degree Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549)
 
 The same module proves `six_le_vertexConnectivity_of_three_mul_prime_add_one`
-and `exists_three_mul_prime_add_one_shapeL` for odd primes $p\ge5$.
+and `exists_three_mul_prime_add_one_shapeL` for primes $p\ge3$.
 The attaining graph uses two copies of $K_3\times K_{(3p+1)/2}$ and the
-same six independent vertices. Deleting those six vertices separates the
-copies, and the prime-parameter lower bound gives equality.
+same six independent vertices. At $p=3$ the product uses $s=5$ and the
+frozen degree-ten bound applies to this graph. Deleting the six independent
+vertices separates the copies, and the lower bound gives equality.
 [Prime-parameter Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
 
 ## Triage
@@ -291,7 +294,7 @@ lower-bound and sharpness theorems for degrees eight, ten, and twelve.
 
 The even-degree companion gives exact minima both for the residue classes
 zero and two modulo six starting at twelve and for $d=3p+1$ with $p$
-an odd prime at least five.
+prime and at least three.
 [Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
 
 ## ASSUMED-UNVERIFIED

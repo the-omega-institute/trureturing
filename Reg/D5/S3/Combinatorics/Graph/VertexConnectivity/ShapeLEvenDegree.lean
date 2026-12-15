@@ -177,17 +177,17 @@ def evenDegreeWitnessAudit :
 private abbrev primeBoundArena : Arena where
   signature := boundSignature.{u}
   Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-    {U : Finset V} [DecidableRel G.Adj] {p : ℕ}, Nat.Prime p → Odd p → 5 ≤ p →
+    {U : Finset V} [DecidableRel G.Adj] {p : ℕ}, Nat.Prime p → 3 ≤ p →
     G.Connected → (∀ v, G.degree v = 3 * p + 1) → ShapeL G U →
     6 ≤ R.readout () ⟨V, inferInstance, inferInstance⟩ G
 
 private theorem primeBoundErasedFails : ¬ primeBoundArena.{u}.Law boundErased := by
   intro h
   obtain ⟨G, U, adj, hL, hconn, hreg, _⟩ :=
-    exists_three_mul_prime_add_one_shapeL.{u} (p := 5) (by decide) ⟨2, rfl⟩ le_rfl
+    exists_three_mul_prime_add_one_shapeL.{u} (p := 3) (by decide) le_rfl
   letI := adj
   exact (by decide : ¬ (6 : ℕ) ≤ 0)
-    (h (G := G) (U := U) (p := 5) (by decide) ⟨2, rfl⟩ le_rfl hconn hreg hL)
+    (h (G := G) (U := U) (p := 3) (by decide) le_rfl hconn hreg hL)
 
 def primeBoundFamily : Registration primeBoundArena.{u}
     (type_of% @six_le_vertexConnectivity_of_three_mul_prime_add_one.{u}) where
@@ -224,7 +224,7 @@ def primeDegreeBoundAudit :
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "arg"]
+        "body", "body", "body", "body", "body", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
@@ -253,7 +253,7 @@ private def primeWitnessErased : Realization primeWitnessSignature.{u} :=
 
 private abbrev primeWitnessArena : Arena where
   signature := primeWitnessSignature.{u}
-  Law R := ∀ {p : ℕ}, Nat.Prime p → Odd p → 5 ≤ p →
+  Law R := ∀ {p : ℕ}, Nat.Prime p → 3 ≤ p →
     ∃ (G : SimpleGraph (PrimeWitnessVertex.{u} p)) (U : Finset (PrimeWitnessVertex.{u} p))
       (adj : DecidableRel G.Adj),
       letI := adj
@@ -261,7 +261,7 @@ private abbrev primeWitnessArena : Arena where
 
 private theorem primeWitnessErasedFails : ¬ primeWitnessArena.{u}.Law primeWitnessErased := by
   intro h
-  obtain ⟨_, _, _, _, _, _, h⟩ := h (p := 5) (by decide) ⟨2, rfl⟩ le_rfl
+  obtain ⟨_, _, _, _, _, _, h⟩ := h (p := 3) (by decide) le_rfl
   exact (by decide : (0 : ℕ) ≠ 6) h
 
 def primeWitnessFamily : Registration primeWitnessArena.{u}
@@ -273,9 +273,9 @@ def primeWitnessFamily : Registration primeWitnessArena.{u}
   dependence := by
     intro _
     obtain ⟨G, _, _, _, _, _, h⟩ :=
-      exists_three_mul_prime_add_one_shapeL.{u} (p := 5) (by decide) ⟨2, rfl⟩ le_rfl
-    refine ⟨5, G, ⊥, ?_⟩
-    change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph (PrimeWitnessVertex.{u} 5))
+      exists_three_mul_prime_add_one_shapeL.{u} (p := 3) (by decide) le_rfl
+    refine ⟨3, G, ⊥, ?_⟩
+    change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph (PrimeWitnessVertex.{u} 3))
     rw [h, ShapeL.emptyGraphConnectivity]
     decide
 
@@ -303,9 +303,9 @@ def primeDegreeWitnessAudit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
+      path := #["body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
         "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 4
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
