@@ -36,10 +36,10 @@ private theorem admissible :
     have h := card_bound A hA
     omega
 
-def signature : DependentFamily.Signature where
+@[reducible] def signature : DependentFamily.Signature where
   Params := Σ n : ℕ, Family n
   State p := Fin p.1
-  Role := Unit
+  Role := Bool
   finiteRole := inferInstance
   nonemptyRole := inferInstance
   Output _ _ := ℕ
@@ -49,36 +49,49 @@ def signature : DependentFamily.Signature where
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature (fun _ p x => degree p.2 x) (fun e => nomatch e)
 
-private def rejected : DependentFamily.Realization signature :=
-  DependentFamily.realize signature (fun _ p _ => (2:ℕ)^p.1) (fun e => nomatch e)
+private def rejectedAt (i : Bool) : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun j p x => if j = i then (2 : ℕ)^p.1 else degree p.2 x)
+    (fun e => nomatch e)
 
 def arena : DependentFamily.Arena where
   signature := signature
   Law R := ∀ {n : ℕ}, 1 ≤ n → ∀ F : Family n, covering F →
     unionDeficitAtLeast F 4 1 → unionDeficitAtLeast F 3 3 →
-    ∃ x : Fin n, ((show ℕ from R.readout () ⟨n,F⟩ x) : ℝ) ≤
+    ∃ x : Fin n, ((show ℕ from R.readout false ⟨n,F⟩ x) : ℝ) ≤
         (7/4) * (1 - Real.sqrt (7/32)) * ((2 : ℝ)^n / 32) ∧
-      ((show ℕ from R.readout () ⟨n,F⟩ x) : ℝ) < (932/1000) * ((2 : ℝ)^n / 32)
+      ((show ℕ from R.readout true ⟨n,F⟩ x) : ℝ) < (932/1000) * ((2 : ℝ)^n / 32)
 
-private theorem rejected_law : ¬ arena.Law rejected := by
+private theorem rejected_law (i : Bool) : ¬ arena.Law (rejectedAt i) := by
   intro h
   obtain ⟨hc,h4,h3⟩ := admissible
-  obtain ⟨x,_,hbad⟩ := h (by decide : 1 ≤ 6) singletonFamily hc h4 h3
-  change (Nat.cast ((2:ℕ)^6) : ℝ) < (932/1000) * ((2:ℝ)^6/32) at hbad
-  norm_num at hbad
+  obtain ⟨x,hFirst,hSecond⟩ := h (by decide : 1 ≤ 6) singletonFamily hc h4 h3
+  cases i
+  · change (Nat.cast ((2 : ℕ)^6) : ℝ) ≤
+      (7/4) * (1 - Real.sqrt (7/32)) * ((2 : ℝ)^6/32) at hFirst
+    norm_num at hFirst
+    have hRoot : 0 ≤ Real.sqrt (7 : ℝ) / Real.sqrt (32 : ℝ) :=
+      div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    linarith only [hFirst,hRoot]
+  · change (Nat.cast ((2 : ℕ)^6) : ℝ) < (932/1000) * ((2 : ℝ)^6/32) at hSecond
+    norm_num at hSecond
 
 abbrev sourceScope := type_of% (@minimum_degree_of_large_triple_deficit)
 
 def familyRegistration : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@minimum_degree_of_large_triple_deficit,rejected,rejected_law⟩
+  variation := ⟨@minimum_degree_of_large_triple_deficit, rejectedAt false, rejected_law false⟩
   sensitivity := by
     constructor
     · intro i
-      refine ⟨rejected,?_,rfl,rejected_law⟩
+      refine ⟨rejectedAt i, ?_, rfl, rejected_law i⟩
       intro j hji
-      exact (hji (@Subsingleton.elim Unit _ j i)).elim
+      funext p x
+      simp only [rejectedAt, actual, DependentFamily.realize]
+      split
+      · contradiction
+      · rfl
     · intro e
       exact nomatch e
   dependence := by
