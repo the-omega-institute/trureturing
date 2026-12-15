@@ -1,5 +1,5 @@
 ---
-bibkey: baril2020twoRestrictedStacks
+bibkey: baril2020tworestrictedstacks
 authors: Jean-Luc Baril, Giulio Cerbai, Carine Khalil, Vincent Vajnovszki
 year: 2020
 title: Catalan and Schröder permutations sortable by two restricted stacks

@@ -10,11 +10,13 @@ Lean statement: `D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.peak_sort
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.peak_sortable_iff_avoid` (`✓ std3`). ∎
 
-*Citation.* William Zhao (2024). *Stack-sorting with Stacks Avoiding Vincular Patterns*. DOI: [10.1016/j.disc.2025.114834](https://doi.org/10.1016/j.disc.2025.114834). URL: <https://arxiv.org/abs/2410.17057v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Jean-Luc Baril, Giulio Cerbai, Carine Khalil, Vincent Vajnovszki (2020). *Catalan and Schröder permutations sortable by two restricted stacks*. DOI: [10.1016/j.ipl.2021.106138](https://doi.org/10.1016/j.ipl.2021.106138). URL: <https://arxiv.org/abs/2004.01812v2>.
 
 *Commentary.*
 
-For each word with distinct natural-number entries, the stack output avoids 231 if and only if the input avoids 1324 and 2314. The adjacent stack guard agrees with its classical counterpart. At each new left-to-right minimum the stack emits the entries above the previous minimum. The resulting blocks must each avoid 213 and their output concatenation must decrease.
+For each word with distinct natural-number entries, the stack output avoids 231 if and only if the input avoids 1324 and 2314. The guard comparison uses distinct stack entries and an incoming value absent from the stack. At each new left-to-right minimum the stack emits the entries above the previous minimum. Each resulting block must avoid 213, and their output concatenation must decrease. Baril and coauthors give the classical avoidance characterization in Section 3. The transfer to the adjacent rule is derived here.
 
 **Theorem 1.2 (Pattern containment in a subword).**
 
@@ -22,11 +24,13 @@ Lean statement: `D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.has1324Or
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.has1324Or2314_mono` (`✓ std3`). ∎
 
-*Citation.* William Zhao (2024). *Stack-sorting with Stacks Avoiding Vincular Patterns*. DOI: [10.1016/j.disc.2025.114834](https://doi.org/10.1016/j.disc.2025.114834). URL: <https://arxiv.org/abs/2410.17057v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Jean-Luc Baril, Giulio Cerbai, Carine Khalil, Vincent Vajnovszki (2020). *Catalan and Schröder permutations sortable by two restricted stacks*. DOI: [10.1016/j.ipl.2021.106138](https://doi.org/10.1016/j.ipl.2021.106138). URL: <https://arxiv.org/abs/2004.01812v2>.
 
 *Commentary.*
 
-A witness for either forbidden pattern in a subword remains a witness in the whole word.
+On any list, a four-entry subword satisfying a less than b, c less than b, and b less than d keeps those inequalities in the whole list. Under distinctness the two possible orders of a and c give classical 1324 and 2314.
 
 ## References
 

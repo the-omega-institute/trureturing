@@ -6,7 +6,7 @@ internal sealed class AdjacentPeakMachineDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.";
     private static readonly LibraryNoteRef Classical = LibraryNoteRef.Create(
-        "D5/L/Words/baril2020twoRestrictedStacks");
+        "D5/L/Words/baril2020tworestrictedstacks");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The adjacent peak stack gives a pattern-avoidance characterization of its sortable inputs.",

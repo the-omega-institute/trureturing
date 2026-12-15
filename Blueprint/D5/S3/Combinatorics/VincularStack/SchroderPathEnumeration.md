@@ -10,11 +10,13 @@ Lean statement: `D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration.paths
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration.paths_level` (`✓ std3`). ∎
 
-*Citation.* William Zhao (2024). *Stack-sorting with Stacks Avoiding Vincular Patterns*. DOI: [10.1016/j.disc.2025.114834](https://doi.org/10.1016/j.disc.2025.114834). URL: <https://arxiv.org/abs/2410.17057v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Jason Bandlow, Eric S. Egge, Kendra Killpatrick (2002). *A Weight-Preserving Bijection Between Schröder Paths and Schröder Permutations*. DOI: [10.1007/s000260200000](https://doi.org/10.1007/s000260200000). URL: <https://ericegge.net/papers/schroderperm.pdf>.
 
 *Commentary.*
 
-Paths of size n correspond to level n of the labelled tree. Each path has label two plus the number of steps before its first down step. Prepend a diagonal step, or prepend an up step and insert a down step before the first old down step. Removing the first step and, for an up step, the first down step recovers the parent.
+There is a label-preserving bijection from paths of size n to level n of the tree. The label is two plus the length of the initial run of steps other than down. One child prepends a diagonal. Each other child prepends an up step and inserts a down step after a chosen prefix of that run, including the empty prefix and the full run. If there is no old down step, the full run is the whole path. The empty path has a diagonal child and an up-down child. Removing the first step and, for an up step, the first down recovers the parent.
 
 **Theorem 1.2 (Count by diagonal positions).**
 
@@ -22,11 +24,11 @@ Lean statement: `D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration.path_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration.path_count_binomial` (`✓ std3`). ∎
 
-*Citation.* William Zhao (2024). *Stack-sorting with Stacks Avoiding Vincular Patterns*. DOI: [10.1016/j.disc.2025.114834](https://doi.org/10.1016/j.disc.2025.114834). URL: <https://arxiv.org/abs/2410.17057v1>.
+*Citation.* Jason Bandlow, Eric S. Egge, Kendra Killpatrick (2002). *A Weight-Preserving Bijection Between Schröder Paths and Schröder Permutations*. DOI: [10.1007/s000260200000](https://doi.org/10.1007/s000260200000). URL: <https://ericegge.net/papers/schroderperm.pdf>.
 
 *Commentary.*
 
-A path of size n with k up steps is determined by a Dyck word of semilength k and a choice of 2k positions among n plus k total steps. The other positions are diagonal. Summing the product of the binomial coefficient and Catalan number gives the cardinality.
+A path of size n with k up steps is determined by a Dyck word of semilength k and a choice of 2k positions among n plus k total steps. The other positions are diagonal. Summing the product of the binomial coefficient and Catalan number gives the cardinality. Bandlow, Egge and Killpatrick use this count in Section 2.
 
 ## References
 
