@@ -28,9 +28,10 @@ open private mixedCoefficient from
 
 open scoped D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
 
-open private regularized_hessian_smooth_in_cap
-  moving_cap_smooth_at_zero moving_outer_diagonal_smooth moving_joint_mixed_smooth from
+open private regularized_hessian_smooth_in_cap moving_cap_smooth_at_zero moving_outer_diagonal_smooth from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+  (moving_joint_mixed_smooth)
 
 noncomputable section
 
