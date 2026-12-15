@@ -15,6 +15,12 @@ triage: anchor
 
 # Connectivity of graphs with two edge orbits
 
+## Verified locator
+
+The versioned paper identifies shape (L) in Lemma 7 and asks the
+attainment question in §6, printed page 15. [DOI 10.48550/arXiv.2612.18646](https://doi.org/10.48550/arXiv.2612.18646) ·
+[arXiv v1](https://arxiv.org/abs/2612.18646v1)
+
 Lemma 7 defines shape (L) for the full automorphism group. The two vertex orbits
 are U and W. One nonempty orbit of unordered edges lies inside U and the other
 joins U to W. Both versions of shape (L), distinguished by whether an
