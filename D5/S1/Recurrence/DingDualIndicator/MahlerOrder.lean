@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S1/Recurrence/DingDualIndicator/MahlerOrder
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: []
+   anchors: [mathlib/module/Mathlib.RingTheory.PowerSeries.Expand, mathlib/module/Mathlib.LinearAlgebra.Matrix.Adjugate]
    utility: none
    digest: The modulus-two dual indicator series has least homogeneous 2-Mahler order five. -/
 
