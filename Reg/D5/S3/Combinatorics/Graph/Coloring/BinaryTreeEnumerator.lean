@@ -213,14 +213,14 @@ def registration :
     coordinates := #[0,1,6,7]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body",
-        "domain","body","fn","arg","fn"]
+        "domain","body","arg","fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
       booleanPredicate := false
     }, {
       path := #["body","body","body","body","body","body","body","body","body","body",
-        "domain","body","arg","fn"]
+        "domain","body","fn","arg","fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
