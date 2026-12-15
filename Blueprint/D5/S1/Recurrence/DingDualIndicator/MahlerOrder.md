@@ -16,7 +16,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.modulusTwoSeries
 
 *Commentary.*
 
-The coefficient of x to the power n in F is b(1,n), the nth term of Ding’s dual indicator recurrence at modulus 2, cast into the rationals. The residue-block digit transitions describe all its coefficients.
+The coefficient of x to the power n in F is b₂(n), the nth term of Ding’s dual indicator recurrence at modulus 2, cast into the rationals. In Lean this sequence is b 1, indexed by the exponent in 2¹.
 
 **Definition 1.2 (Homogeneous order with polynomial coefficients).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.HasHomogeneousMa
 
 *Commentary.*
 
-A relation of order k is a zero sum of the terms pᵢ(x) F(x^(2^i)) for i from 0 through k, with pₖ nonzero. The pᵢ are rational polynomials. Multiplying by a common denominator preserves the last nonzero coefficient and gives the equivalent order problem over the rational function field.
+A relation of order k is a zero sum of the terms pᵢ(x) F(x^(2^i)) for i from 0 through k in the rational formal power series ring. The pᵢ are rational polynomials and only pₖ is required to be nonzero. Embed rational functions in the formal Laurent series field at x = 0. Multiplication by a common nonzero polynomial denominator preserves the order and gives a polynomial relation. Every polynomial relation also holds in the Laurent series field.
 
 **Definition 1.3 (The operator from maximal minors).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.modulusTwoOperat
 
 *Commentary.*
 
-At a common substitution level, six rows express the six dilations of F in terms of the five reduced coordinates. Deleting row i and taking its five-by-five determinant with sign (−1)^i gives pᵢ. The last coefficient evaluates to −36 at x = 1.
+At a common substitution level, six rows express the six dilations of F in terms of the five coordinates at x^32. Deleting row i and taking its five-by-five determinant with sign (−1)^i gives pᵢ. The last coefficient evaluates to −36 at x = 1.
 
 **Definition 1.4 (The set of homogeneous orders).**
 
@@ -76,11 +76,11 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.ding_q5_modulus_
 
 *Commentary.*
 
-The set of homogeneous orders contains five. Every member of that set is at least five. This settles the modulus-two case of Section 13, Question 5 in arXiv:2612.17056v2.
+The set of homogeneous orders contains five. Every member of that set is at least five. This settles the minimal-equation clause for b₂ in Section 13, Question 5 of Ding’s arXiv:2612.17056v2. The other minimal equations and the transcendence and algebraic independence clauses are open in this formalization. https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1
 
 Two constraints propagate under x ↦ x² and their constant terms vanish. They reduce the seven digit coordinates to a vector U satisfying U(x) = N(x) U(x²). The entries of N have degree at most three and its determinant is 2x⁴(1 + x + x²).
 
-A nonzero polynomial row annihilating U stays nonzero after multiplication by N. Its even and odd coefficient sections each annihilate U and lower every degree bound above three. The twenty coefficient tests through degree three have determinant −98304, which excludes the remaining relations.
+A nonzero polynomial row annihilating U stays nonzero after multiplication by N. Each even or odd coefficient section of the product annihilates U and has degree bound floor((D + 3)/2) when the original row has bound D. This lowers every bound above three. The twenty coefficient tests for rows of degree at most three have determinant −98304, which excludes the remaining relations. For the residue-class section operation, see Chyzak, Dreyfus, Dumas and Mezzarobba, arXiv:1612.05518v2, §4, Lemma 4.1. https://arxiv.org/pdf/1612.05518v2
 
 The same coefficient splitting modulo sixteen transfers independence to U(x^16). The first five observation rows have determinant 6 at x = 1, so the first five dilations of F are independent. The six rows used for the cofactor operator give the relation of order five.
 

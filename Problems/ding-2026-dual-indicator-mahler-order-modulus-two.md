@@ -32,8 +32,10 @@ minimal-equation clause for $b_2$. [arXiv:2612.17056v2, §13 Question 5](https:/
 ## Motivation
 
 Question 4 gives a seven-dimensional rational span of binary decimations
-at modulus two. These decimations give a digit representation from which
-to derive an equation among the dilations $F(x^{2^i})$.
+at modulus two. The residue-block model gives a seven-coordinate digit
+representation from which to derive an equation among the dilations
+$F(x^{2^i})$. Minimality requires a separate independence argument for
+the dilated power series.
 [Question 4 dossier](ding-2026-dual-indicator-kernel-rank.md)
 
 ## Gap
