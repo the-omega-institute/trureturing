@@ -10,6 +10,7 @@ import D5.S3.Combinatorics.Graph.SpecialPartition.CliquePadding
 import D5.S3.Combinatorics.Graph.SpecialPartition.ForcingTree
 import D5.S3.Combinatorics.Graph.SpecialPartition.RootedAttachment
 import D5.S3.Combinatorics.Graph.SpecialPartition.UniformSubdivision
+import D5.S3.Combinatorics.Graph.TriangleFactors.Basic
 
 set_option autoImplicit false
 
