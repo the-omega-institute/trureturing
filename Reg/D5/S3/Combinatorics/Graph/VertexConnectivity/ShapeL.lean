@@ -7,7 +7,7 @@ import Reg.Support.DependentFamily
 namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 
 open _root_.D5.S3.Combinatorics.Graph.VertexConnectivity
-open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (vertexConnectivity)
+open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (Separates vertexConnectivity)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Finset SimpleGraph LeanInformationAudit
 
@@ -164,6 +164,21 @@ private theorem degreeFour_connected : degreeFourGraph.Connected := by
 
 private theorem degreeFour_regular : ∀ v, degreeFourGraph.degree v = 4 := by decide
 
+/-- The matching joined to three independent vertices supplies a sharp intervention. -/
+private theorem degree_four_sharp :
+    ShapeL degreeFourGraph.{u} degreeFourU ∧ degreeFourGraph.{u}.Connected ∧
+      (∀ v, degreeFourGraph.{u}.degree v = 4) ∧ vertexConnectivity degreeFourGraph.{u} = 3 := by
+  refine ⟨degreeFour_shape, degreeFour_connected, degreeFour_regular, le_antisymm ?_ ?_⟩
+  · let A : Finset (WitnessVertex.{u}) := {.inl (⟨0⟩, 0), .inl (⟨0⟩, 1)}
+    let W : Finset (WitnessVertex.{u}) := univ \ degreeFourU
+    have hA : A.Nonempty := ⟨.inl (⟨0⟩, 0), by decide⟩
+    have hfar : (opposite degreeFourGraph A).Nonempty := ⟨.inl (⟨1⟩, 0), by decide⟩
+    have hb : boundary degreeFourGraph A = W := by decide
+    have hcard : W.card = 3 := by decide
+    exact Nat.sInf_le ⟨W, hcard, hb ▸ boundary_separates hA hfar⟩
+  · exact minFac_add_one_le_vertexConnectivity (d := 4)
+      (by decide) (by decide) degreeFour_connected degreeFour_regular degreeFour_shape
+
 private abbrev signature : Signature where
   Params := Unit
   State _ := ℕ
@@ -178,7 +193,7 @@ private def actual : Realization signature :=
   realize signature (fun _ _ d => d.minFac + 1) (fun e => nomatch e)
 
 private def intervention : Realization signature :=
-  realize signature (fun _ _ _ => 8) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 4) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -189,11 +204,10 @@ private abbrev arena : Arena where
 
 private theorem intervention_fails : ¬ arena.{u}.Law intervention := by
   intro h
-  have he := h (d := 4) (by decide) (by decide) degreeFour_connected
-    degreeFour_regular degreeFour_shape
-  have upper : vertexConnectivity degreeFourGraph.{u} ≤ Fintype.card (WitnessVertex.{u}) :=
-    Nat.sInf_le ⟨Finset.univ, card_univ, Or.inl (by simp)⟩
-  exact (by decide : ¬ 8 ≤ Fintype.card (WitnessVertex.{u})) (he.trans upper)
+  obtain ⟨hshape, hconn, hreg, hκ⟩ := degree_four_sharp.{u}
+  have hbad : 4 ≤ vertexConnectivity degreeFourGraph.{u} :=
+    h (d := 4) (by decide) (by decide) hconn hreg hshape
+  omega
 
 def sourceRegistration : Registration arena.{u}
     (type_of% @minFac_add_one_le_vertexConnectivity.{u}) where
