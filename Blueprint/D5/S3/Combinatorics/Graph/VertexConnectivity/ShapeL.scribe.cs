@@ -53,11 +53,10 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                         + "the same neighbor there and some have endpoints with different "
                         + "neighbors there. The full graph automorphism group preserves this "
                         + "property, contradicting transitivity on the internal edges."))),
-                // Attach this argument once this declaration is a canonical frozen member.
-                // openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                //     ProblemSlugRef.Create("basic-potocnik-2026-shape-l-nonattainment"),
-                //     ResolutionKind.Proved)
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("basic-potocnik-2026-shape-l-nonattainment"),
+                    ResolutionKind.Proved)),
             Describe.Lean(DescribeId.Create("degree-four-sharpness"),
                 DeclarationHandle.Create(Prefix + "exists_degree_four_shapeL"),
                 H("Sharpness at degree four"), StatementSource.WithoutFormula(),

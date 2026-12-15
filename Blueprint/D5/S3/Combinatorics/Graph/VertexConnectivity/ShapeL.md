@@ -22,6 +22,10 @@ $$\forall V \in Type,\; (\operatorname{Fintype}\left(V\right) \land \operatornam
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity` (`✓ std3`). ∎
 
+*Resolves.* `Problems/basic-potocnik-2026-shape-l-nonattainment` (proved) by `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Nino Bašić; Primož Potočnik (2026). *Connectivity of graphs with two edge orbits*. DOI: [10.48550/arXiv.2612.18646](https://doi.org/10.48550/arXiv.2612.18646). URL: <https://arxiv.org/abs/2612.18646v1>.

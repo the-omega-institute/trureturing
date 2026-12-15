@@ -85,9 +85,9 @@ inequality gives the lower bound. [Lean statements and proofs](../D5/S3/Combinat
 
 ## Triage
 
-Theorem for the composite-degree nonattainment clause, with a sharp
-degree-four instance. The typed Scribe outcome is deferred pending
-canonical frozen membership.
+The typed Scribe resolution records the composite-degree nonattainment
+clause as proved and binds it to the frozen lower-bound theorem. The same
+module certifies sharpness at degree four.
 
 ## ASSUMED-UNVERIFIED
 
