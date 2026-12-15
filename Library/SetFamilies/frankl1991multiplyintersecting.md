@@ -14,11 +14,17 @@ triage: anchor
 
 # Multiply-Intersecting Families
 
-Peter Frankl, *Journal of Combinatorial Theory, Series B*, volume 53,
-issue 2, pages 195–234. Corollary 7.14 on page 224 establishes the sharp
-product bound and the common-star equality case. Specializing to three
-families and two required points and complementing each member gives
-the cross-union result. Proposition 7.1 justifies the change of deficit
-under slicing. The formal proof derives the shifted prefix condition by
-matching and uses finite random-walk counts with rational bounds for the
-remaining slice induction. [Article, page 224](https://www.renyi.hu/~pfrankl/1991-1.pdf#page=30)
+## Verified locator
+
+The publisher identifies Peter Frankl’s article in the *Journal of Combinatorial
+Theory, Series B*, volume 53, issue 2, pages 195–234, with DOI
+[10.1016/0095-8956(91)90075-U](https://www.sciencedirect.com/science/article/pii/009589569190075U).
+The abstract states the product bound for cross-intersecting families, including
+the three-family case with two required points.
+
+The author’s copy is [Corollary 7.14, printed page 224](https://www.renyi.hu/~pfrankl/1991-1.pdf#page=30).
+Frankl and Tokushige’s survey restates the product bound and common-star equality
+case in [Theorem 4.2(i)](https://www.renyi.hu/~pfrankl/F_T_Invitation.pdf#page=16).
+Complementing each member preserves cardinality and gives the cross-union
+formulation. The formal proof derives a shifted prefix condition by matching,
+then uses finite walk counts and coordinate slicing.
