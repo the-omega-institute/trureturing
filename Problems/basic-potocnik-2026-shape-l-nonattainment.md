@@ -19,8 +19,9 @@ motivation_gids:
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
 at degrees four, six, eight, nine, and ten, at even degrees at least twelve
-congruent to zero or two modulo six, and at degrees $d=3p+1$ for primes
-$p\ge3$. For every composite integer $d$, every finite connected simple
+congruent to zero or two modulo six, and at degrees $d=3q+1$ where
+$q=p^e$, $p\ge3$ is prime, and $e\ge1$ is an integer. For every composite
+integer $d$, every finite connected simple
 $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
@@ -28,9 +29,11 @@ two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
 four, four at degree six, five at degrees eight and nine, and six at degree ten
-and throughout both stated degree families.
+and throughout the stated degree families. For $e\ge2$, the first
+prime-power parameter is $q=3^2=9$, giving degree $28$.
 [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 [Degree-nine question #44560](https://github.com/the-omega-institute/trureturing/issues/44560)
+[Prime-power question #44591](https://github.com/the-omega-institute/trureturing/issues/44591)
 
 ## Motivation
 
@@ -212,6 +215,10 @@ A finite connected simple $(3p+1)$-regular graph of shape (L) with
 connectivity at most five for a prime $p\ge3$ would refute the
 prime-parameter lower bound. Its attaining construction requires the
 stated degree, full-group orbits and a six-vertex separating set.
+A finite connected simple $(3p^e+1)$-regular graph of shape (L) with
+connectivity at most five for a prime $p\ge3$ and integer $e\ge2$ would
+refute the prime-power lower bound. Its witness must have the stated
+degree, full-group orbits and a six-vertex separating set.
 
 ## Evidence
 
@@ -308,6 +315,26 @@ frozen degree-ten bound applies to this graph. Deleting the six independent
 vertices separates the copies, and the lower bound gives equality.
 [Prime-parameter Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
 
+For $q=p^e$ with prime $p\ge3$ and integer $e\ge2$,
+`six_le_vertexConnectivity_of_three_mul_prime_power_add_one` gives the
+universal lower bound $\kappa(G)\ge6$ at degree $3q+1$ under the same
+shape (L) hypotheses. In the single-crossing case the label fibers
+have size $t=(3q+1)/2$. With four labels, a Sylow $p$-subgroup of a
+left vertex stabilizer is transitive on its $q$ neighbors in a second
+fiber. The number of fixed left vertices is congruent to $(p+1)/2$
+modulo $p$, so at least two are fixed. Since $t-q<q$, both of their
+invariant neighborhoods must be that same orbit, contrary to
+neighborhood injectivity. With five labels, the label quotient is
+complete by regularity and handshaking. The four omission classes
+in each fiber are equally large. The $q$ neighbors in any adjacent
+fiber include vertices with the same omission as the source and
+vertices with a different omission, contradicting arc transitivity.
+
+`exists_three_mul_prime_power_add_one_shapeL` attains the bound using
+two copies of $K_3\times K_t$ and the six independent vertices as a
+cut. In the first instance $p=3$, $e=2$, so $t=14$ and the
+degree is $28$. [Prime-power Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLPrimePower.lean) · [Original question, §6](https://arxiv.org/html/2612.18646v1#S6.p2.1)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
@@ -323,10 +350,15 @@ zero and two modulo six starting at twelve and for $d=3p+1$ with $p$
 prime and at least three.
 [Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549) · [Issue #44557](https://github.com/the-omega-institute/trureturing/issues/44557)
 
+The prime-power companion binds both the lower bound and the attaining
+witness for $d=3p^e+1$ with $p\ge3$ prime and $e\ge2$.
+[Prime-power Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLPrimePower.md) · [Issue #44591](https://github.com/the-omega-institute/trureturing/issues/44591)
+
 ## ASSUMED-UNVERIFIED
 
 This dossier leaves the exact minima at even degrees $d \ge 12$ with
-$d \equiv 4 \pmod 6$ and $(d-1)/3$ composite, and at odd composite
-degrees other than nine unresolved. Literature priority beyond the
+$d \equiv 4 \pmod 6$ for which $(d-1)/3$ has at least two distinct
+prime divisors, and at odd composite degrees other than nine
+unresolved. Literature priority beyond the
 versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)

@@ -234,6 +234,75 @@ def primeDegreeBoundAudit :
   familyRecord := none
   options := #[]
 
+private abbrev singleLabelBoundArena : Arena where
+  signature := boundSignature.{u}
+  Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    {U : Finset V} [DecidableRel G.Adj] {q : ℕ}, 5 ≤ q →
+    G.Connected → (∀ v, G.degree v = 3 * q + 1) → ShapeL G U →
+    (∀ (A : Finset V), IsAtom G A → A ⊆ U → (∀ z ∈ boundary G A, z ∉ U) →
+      ∀ {t k : ℕ}, 2 ≤ k → 3 * q + 1 = k * t → (boundary G A).card ≤ 5 →
+        (∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t) →
+        (∀ x ∈ A, ((Finset.univ \ U).bipartiteAbove G.Adj x).card = 1) →
+        (∀ x ∈ A, (A.bipartiteAbove G.Adj x).card = 3 * q) → False) →
+    6 ≤ R.readout () ⟨V, inferInstance, inferInstance⟩ G
+
+private theorem singleLabelBoundErasedFails : ¬ singleLabelBoundArena.{u}.Law boundErased := by
+  intro h
+  obtain ⟨G, U, adj, hL, hconn, hreg, hκ⟩ :=
+    exists_three_mul_prime_add_one_shapeL.{u} (p := 5) (by decide) (by decide)
+  let _ := adj
+  have hbad := h (G := G) (U := U) (q := 5) le_rfl hconn hreg hL (by
+    intro A hA _ _ t k _ _ hsmall
+    rw [hA.1.2.2, hκ] at hsmall
+    omega)
+  exact (by decide : ¬ (6 : ℕ) ≤ 0) hbad
+
+def singleLabelBoundFamily : Registration singleLabelBoundArena.{u}
+    (type_of% @six_le_vertexConnectivity_of_single_label_obstruction.{u}) where
+  actual := boundActual
+  bridge := Iff.rfl
+  variation := ⟨@six_le_vertexConnectivity_of_single_label_obstruction.{u},
+    boundErased, singleLabelBoundErasedFails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ singleLabelBoundErasedFails
+  dependence := boundFamily.{u}.dependence
+
+def singleLabelBoundAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@six_le_vertexConnectivity_of_single_label_obstruction.{u})
+      (Realization boundSignature.{u}) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.singleLabelBoundUnit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree.singleLabelBoundFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨singleLabelBoundArena.{u}⟩
+  objectArena := .source ⟨singleLabelBoundArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source singleLabelBoundArena.{u} ⟨singleLabelBoundFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize boundSignature
+    (fun _ p G => @vertexConnectivity p.1 p.2.1 p.2.2 G) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 private abbrev PrimeWitnessVertex (p : ℕ) := WitnessVertex.{u} (3 * p + 1)
 
 private abbrev primeWitnessSignature : Signature where
