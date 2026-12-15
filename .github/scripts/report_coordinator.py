@@ -24,6 +24,13 @@ def title(args):
     return "Report worker {owner_run}/{owner_attempt} {phase}/{batch}/{lane}".format(**args)
 
 
+def dispatched_run(rows, worker):
+    matches = [row["id"] for row in rows if row["display_title"] == worker]
+    if len(matches) > 1:
+        raise ValueError("duplicate report dispatch " + worker)
+    return matches[0] if matches else None
+
+
 def verify_worker(api, env):
     if (env.get("GITHUB_REPOSITORY") != REPOSITORY or env.get("GITHUB_REF") != "refs/heads/dev"
             or env.get("GITHUB_REF_PROTECTED") != "true" or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
@@ -117,10 +124,11 @@ class Dispatch(common.GitHubAPI):
         return [r for page in pages for r in page["workflow_runs"] if WORKER.fullmatch(r["display_title"])
                 and r["actor"]["login"] == "github-actions[bot]" and r["head_repository"]["full_name"] == REPOSITORY]
 
-    def dispatch(self, batch, lane, artifact, plan, parent):
+    def dispatch(self, batch, lane, artifact, plan, parent) -> int | str:
         args = dict(owner_run=self.parent, owner_attempt=self.attempt, phase=self.phase, batch=str(batch),
                     lane=str(lane), artifact=str(artifact), source=plan["source"], compiler_run=str(parent[0]),
                     compiler_attempt=str(parent[1]))
+        worker = title(args)
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 120))
         try:
             result = self.json(self.path + "/dispatches", payload=dict(ref="dev", inputs=args, return_run_details=True))
@@ -129,15 +137,13 @@ class Dispatch(common.GitHubAPI):
         except common.DispatchRejected:
             raise
         except (RuntimeError, subprocess.SubprocessError, ValueError) as error:
-            print(f"Checking whether GitHub accepted {title(args)}: {error}", flush=True)
+            print(f"Checking whether GitHub accepted {worker}: {error}", flush=True)
         for delay in (1, 4, 10, 20, 40):
             time.sleep(delay)
-            matches = [row["id"] for row in self.children(since=since) if row["display_title"] == title(args)]
-            if len(matches) == 1:
-                return matches[0]
-            if matches:
-                raise ValueError("duplicate report dispatch " + title(args))
-        raise RuntimeError("GitHub did not confirm " + title(args))
+            if identifier := dispatched_run(self.children(since=since), worker):
+                return identifier
+        print(f"GitHub did not confirm {worker}. Reserving the assignment for reconciliation.", flush=True)
+        return worker
 
 
 def upload(directory, name):
@@ -182,13 +188,21 @@ def supervise(dispatch, source, maximum, discover, stage, published):
         print(f"Waiting for {len(old)} previously dispatched report workers to finish.", flush=True)
         time.sleep(POLL)
     active = {}
+    unconfirmed = {}
     cooldown = {}
     batch = 0
     compiler_published = False
     while True:
-        if active:
-            since = min(v[1] for v in active.values())
-            recent = {r["id"]: r for r in dispatch.children(since=since)}
+        if active or unconfirmed:
+            since = min(start for _, start in (*active.values(), *unconfirmed.values()))
+            rows = dispatch.children(since=since)
+            recent = {row["id"]: row for row in rows}
+            for worker in list(unconfirmed):
+                if identifier := dispatched_run(rows, worker):
+                    if identifier in active:
+                        raise ValueError(f"Report run {identifier} has multiple assignments")
+                    active[identifier] = unconfirmed.pop(worker)
+                    print(f"Confirmed {worker} as run {identifier}.", flush=True)
             for identifier, (names, _) in list(active.items()):
                 row = recent.get(identifier) or retry_observation(dispatch.json, f"actions/runs/{identifier}")
                 if row["status"] == "completed":
@@ -199,16 +213,20 @@ def supervise(dispatch, source, maximum, discover, stage, published):
         compiler_published = compiler_published or retry_observation(published)
         if compiler_published:
             if not active:
+                # The final publisher can generate any missing reports from the complete compiler index.
+                # A worker arriving after this coordinator exits cannot verify its active owner.
+                if unconfirmed:
+                    print(f"Leaving {len(unconfirmed)} unconfirmed assignments to the final publisher.", flush=True)
                 print("Pinned compiler index published. Ready to complete and publish the report index.", flush=True)
                 return
-        elif len(active) < maximum:
+        elif (free := maximum - len(active) - len(unconfirmed)) > 0:
             cooldown = {n: until for n, until in cooldown.items() if until > time.monotonic()}
             occupied = set(cooldown)
-            for names, _ in active.values():
+            for names, _ in (*active.values(), *unconfirmed.values()):
                 occupied.update(names)
-            execution = retry_observation(discover, maximum - len(active), occupied)
+            execution = retry_observation(discover, free, occupied)
             lanes = execution["lanes"] if execution else []
-            if len(lanes) > maximum - len(active):
+            if len(lanes) > free:
                 raise ValueError("report planner exceeded available worker slots")
             for lane in lanes:
                 names = set(lane["modules"])
@@ -221,10 +239,16 @@ def supervise(dispatch, source, maximum, discover, stage, published):
                 for i, lane in enumerate(lanes):
                     owner = execution["parent"]
                     identifier = dispatch.dispatch(batch, i, artifact, {"source": source}, (owner["run"], owner["attempt"]))
-                    active[identifier] = set(lane["modules"]), start
-                    sample = lane["modules"][0]
-                    print(f"Dispatched {len(lane['modules'])} report modules including {sample}: "
-                          f"https://github.com/{REPOSITORY}/actions/runs/{identifier}", flush=True)
+                    assignment = set(lane["modules"]), start
+                    if isinstance(identifier, str):
+                        unconfirmed[identifier] = assignment
+                    else:
+                        if identifier in active:
+                            raise ValueError(f"Report run {identifier} has multiple assignments")
+                        active[identifier] = assignment
+                        sample = lane["modules"][0]
+                        print(f"Dispatched {len(lane['modules'])} report modules including {sample}: "
+                              f"https://github.com/{REPOSITORY}/actions/runs/{identifier}", flush=True)
                     if i + 1 < len(lanes):
                         time.sleep(1)
             else:

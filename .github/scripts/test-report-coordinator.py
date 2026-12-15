@@ -119,6 +119,51 @@ class CoordinatorTests(unittest.TestCase):
                         self.assertIn("Retry-After: 12", log.getvalue())
                         self.assertIn("A:B", log.getvalue())
 
+    def test_unconfirmed_dispatch_keeps_the_worker_identity_without_reposting(self):
+        env = dict(GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="current")
+        response = subprocess.CompletedProcess(
+            [], 1, b"HTTP/2.0 500\r\n\r\n", b"unexpected end of JSON input")
+        with patch.dict(os.environ, env):
+            dispatch = coordinator.Dispatch()
+        with (patch.object(coordinator.subprocess, "run", return_value=response) as run,
+              patch.object(coordinator.time, "sleep"),
+              patch.object(dispatch, "children", return_value=[]) as observe):
+            self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)),
+                             "Report worker 700/1 current/3/1")
+        run.assert_called_once()
+        self.assertEqual(observe.call_count, 5)
+
+    def test_supervisor_reserves_unconfirmed_lane_and_drains_visible_workers(self):
+        worker = "Report worker 700/1 current/1/0"
+        running = dict(id=51, status="in_progress", display_title=worker)
+        done = dict(running, status="completed", conclusion="success")
+        sibling = dict(id=52, status="completed", conclusion="success", display_title="sibling")
+        execution = dict(parent=dict(run=42, attempt=1),
+                         lanes=[dict(modules=["D5.A"]), dict(modules=["D5.B"])])
+        for late in (False, True):
+            with self.subTest(late=late):
+                dispatch = Mock(phase="current", attempt="1")
+                dispatch.dispatch.side_effect = [worker, 52]
+                listings = [[sibling], [running] if late else []]
+                if late:
+                    listings.append([done])
+                dispatch.children.side_effect = lambda **args: [] if "status" in args else listings.pop(0)
+                discovery = []
+
+                def discover(slots, occupied):
+                    discovery.append((slots, set(occupied)))
+                    return execution if len(discovery) == 1 else None
+
+                published = Mock(side_effect=[False, False, True])
+
+                with patch.object(coordinator.time, "sleep"):
+                    coordinator.supervise(dispatch, "a"*40, 2, discover, Mock(return_value=25), published)
+
+                self.assertEqual(discovery, [(2, set()), (1, {"D5.A", "D5.B"})])
+                self.assertEqual(dispatch.dispatch.call_count, 2)
+                self.assertEqual(listings, [])
+                dispatch.json.assert_not_called()
+
     def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
         session = dict(run=77, attempt=1)
         with patch("report_schedule.compiler_run", return_value=dict(run_attempt=2)), patch(
