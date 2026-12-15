@@ -20,7 +20,7 @@ internal sealed class FubiniStudyRecordFeasibilityDocument : IScribeDocumentDefi
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Take unit vectors a and v(i) in a complex inner product space, indexed by a finite type. "
-                    + "The nonnegative thresholds c(i) are at most the corresponding anchor-overlap moduli. "
+                    + "The nonnegative thresholds c(i) are at most the corresponding anchor-overlap moduli. The weights w(i) are nonnegative. "
                     + "Every pair of distinct records has overlap modulus at most γ. "
                     + "Rephase the records independently to make their anchor overlaps nonnegative real. "
                     + "Cauchy–Schwarz bounds the weighted overlap by the norm of the weighted sum. "
@@ -51,7 +51,7 @@ internal sealed class FubiniStudyRecordFeasibilityDocument : IScribeDocumentDefi
     private static Formula WeightedBound()
     {
         var gamma = GammaLower;
-        var index = F.Id("iota");
+        var index = Iota;
         var i = F.Id("i");
         var ci = App("c", i);
         var wi = App("w", i);
@@ -59,7 +59,19 @@ internal sealed class FubiniStudyRecordFeasibilityDocument : IScribeDocumentDefi
         var right = Add(
             Mul(Par(Sub(D(1), gamma)), Total(index, Square(wi))),
             Mul(gamma, Square(Total(index, wi))));
-        return Relation(left, Le, right);
+        var j = F.Id("j");
+        var a = F.Id("a");
+        var vi = App("v", i);
+        var vj = App("v", j);
+        var premises = And(Relation(Norm(a), Eq, D(1)),
+            And(All("i", index, Relation(Norm(vi), Eq, D(1))),
+                And(All("i", index,
+                        And(Relation(D(0), Le, ci), Relation(ci, Le, Norm(Inner(a, vi))))),
+                    And(All("i", index, Relation(D(0), Le, wi)),
+                        All("i", index, All("j", index,
+                            Logic(Relation(i, Neq, j), FormulaLogicOperator.Implies,
+                                Relation(Norm(Inner(vi, vj)), Le, gamma))))))));
+        return Logic(premises, FormulaLogicOperator.Implies, Relation(left, Le, right));
     }
 
     private static Formula Feasibility()
@@ -80,8 +92,8 @@ internal sealed class FubiniStudyRecordFeasibilityDocument : IScribeDocumentDefi
         var ambient = App("EuclideanSpace", complex, App("Fin", App("max", D(1), n)));
         var excess = App("max", Sub(ci, t), D(0));
         var d = Sub(D(1), gamma);
-        var anchorOverlap = Norm(App("inner", complex, a, vi));
-        var mutualOverlap = Norm(App("inner", complex, vi, vj));
+        var anchorOverlap = Norm(Inner(a, vi));
+        var mutualOverlap = Norm(Inner(vi, vj));
         var separated = All("i", index, All("j", index,
             Logic(Relation(i, Neq, j), FormulaLogicOperator.Implies, Relation(mutualOverlap, Le, gamma))));
         var realization = Bind(FormulaQuantifier.Exists, "a", ambient,
@@ -89,11 +101,14 @@ internal sealed class FubiniStudyRecordFeasibilityDocument : IScribeDocumentDefi
                 And(Relation(Norm(a), Eq, D(1)),
                     And(All("i", index, Relation(Norm(vi), Eq, D(1))),
                         And(All("i", index, Relation(ci, Le, anchorOverlap)), separated)))));
-        return Seq(Exists, Bang, Sp, t, Colon, real, Comma, Sp,
+        var cut = Seq(Exists, Bang, Sp, t, Colon, real, Comma, Sp,
             And(Relation(t, InMacro, unitInterval),
                 And(Relation(Mul(Par(d), t), Eq, Mul(gamma, Total(index, excess))),
                     Logic(Relation(Total(index, Mul(ci, new Formula.Fraction(excess, d))), Le, D(1)),
                         FormulaLogicOperator.Iff, realization))));
+        var premises = And(Seq(D(0), Sp, Le, Sp, gamma, Sp, Lt, Sp, D(1)),
+            All("i", index, Relation(ci, InMacro, unitInterval)));
+        return Logic(premises, FormulaLogicOperator.Implies, cut);
     }
 
     private static Formula Total(Formula index, Formula body) =>
@@ -108,6 +123,7 @@ internal sealed class FubiniStudyRecordFeasibilityDocument : IScribeDocumentDefi
         new Formula.Logic(Par(left), op, Par(right));
     private static Formula And(Formula left, Formula right) => Logic(left, FormulaLogicOperator.And, right);
     private static Formula Square(Formula body) => new Formula.Power(Par(body), D(2));
+    private static Formula Inner(Formula a, Formula b) => Seq(Langle, Sp, a, Comma, Sp, b, Sp, Rangle);
     private static Formula Norm(Formula body) => Seq(Vert, Sp, body, Sp, Vert);
     private static Formula Par(Formula body) => Seq(Open, body, Close);
     private static Formula Add(Formula a, Formula b) => Seq(a, Plus, b);
