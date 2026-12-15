@@ -197,7 +197,34 @@ jobs:
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
-        run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
+        run: |
+          python3 -u - <<'PY' &
+          from datetime import UTC, datetime
+          from pathlib import Path
+          import subprocess
+          import time
+
+          groups = Path("/proc/self/cgroup").read_text().splitlines()
+          group = next((row[3:] for row in groups if row.startswith("0::")), "")
+          cgroup = Path("/sys/fs/cgroup") / group.lstrip("/")
+          while True:
+              print(f"Truth build memory at {datetime.now(UTC).isoformat()} (cgroup {cgroup})")
+              for line in Path("/proc/meminfo").read_text().splitlines():
+                  if line.startswith(("MemTotal:", "MemAvailable:")):
+                      print(line)
+              for name in ("memory.current", "memory.peak", "memory.max", "memory.events"):
+                  metric = cgroup / name
+                  if metric.is_file():
+                      print(f"{name}: {' '.join(metric.read_text().split())}")
+              processes = subprocess.check_output(
+                  ["ps", "-eo", "pid,ppid,rss,comm", "--sort=-rss"], text=True
+              )
+              print("\n".join(processes.splitlines()[:9]))
+              time.sleep(15)
+          PY
+          memory_sampler=$!
+          trap 'kill "$memory_sampler" 2>/dev/null || true; wait "$memory_sampler" 2>/dev/null || true' EXIT
+          bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
       - name: Verify the assembled Truth archive before upload
         id: verify
         if: steps.reports.outputs.existing == ''

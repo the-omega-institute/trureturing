@@ -10,6 +10,7 @@ strata_touched:
   - D5/S1/Words/Patterns/ZhaoVincularPreimageRefutations
   - D5/S3/Combinatorics/VincularStack/VincularStackSort
   - D5/S3/Combinatorics/VincularStack/VincularStackThree
+  - D5/S3/Combinatorics/VincularStack/VincularStackCatalan
 license: citation-only
 triage: anchor
 ---
@@ -71,6 +72,25 @@ The journal version is *Discrete Mathematics* 349(3), 114834 (2026).
 Its body text was not retrieved; whether it retains the quoted conjectures
 is ASSUMED-UNVERIFIED. The named statements here are fixed to arXiv v1.
 
+## First Catalan entry in Table 4
+
+For each positive size, Zhao asks whether the sorting class for the stack
+simultaneously avoiding $1\underline{23}$ and $2\underline{13}$ has cardinality
+$C_n$. The sorting class consists of inputs whose first-stack output avoids
+classical 231. The final two entries of each forbidden stack pattern are
+adjacent.
+
+Baril, Cerbai, Khalil and Vajnovszki prove the reversal bijection and the
+Catalan count for the classical pair $\{123,213\}$ in Lemma 2 and Theorem 2.
+Berlow's Theorem 1.5 and Corollary 1.7 give the classical reversal criterion and
+its enumeration consequence. A classical occurrence of either pattern can be
+made adjacent in its last two positions by taking the first entry strictly
+larger than both initial values after the second initial value. Its predecessor
+gives the middle position. The first-stack rules therefore agree on permutation
+words. The Lean proof uses the adjacent guard directly and includes size zero.
+[Baril et al., arXiv:2004.01812v2](https://arxiv.org/pdf/2004.01812v2#page=5) ·
+[Berlow, arXiv:2008.01164v2](https://arxiv.org/pdf/2008.01164v2#page=3)
+
 ## Verified locator
 
 - URL: https://arxiv.org/abs/2410.17057v1
@@ -81,3 +101,4 @@ is ASSUMED-UNVERIFIED. The named statements here are fixed to arXiv v1.
 - Conjecture 5.1: Section 5, printed page 20.
 - Conjecture 5.2: Section 5, printed page 20.
 - Vincular containment: Introduction, printed page 1.
+- First Catalan entry: Section 5, Table 4, printed page 21.
