@@ -39,39 +39,39 @@ open D5.S3.Combinatorics.Graph.BalancedDoubleStars
 Points use the polynomial basis of GF(16) modulo `X^4+X+1`, so difference
 is bitwise XOR. The cosets have coefficients {1,8,12,10,15}, {2,3,11,7,13},
 and {4,6,5,14,9}. The value at zero is used within each residue class. -/
-private def differenceColor (d : Nat) : Fin 3 :=
+def differenceColor (d : Nat) : Fin 3 :=
   if d ∈ ({1, 8, 12, 10, 15} : Finset Nat) then 0
   else if d ∈ ({2, 3, 11, 7, 13} : Finset Nat) then 1
   else if d = 0 then 0
   else 2
 
-private def baseColor (u v : Fin 16) : Fin 3 :=
+def baseColor (u v : Fin 16) : Fin 3 :=
   differenceColor (u.val ^^^ v.val)
 
-private def baseAdj (c : Fin 3) (u v : Fin 16) : Prop :=
+def baseAdj (c : Fin 3) (u v : Fin 16) : Prop :=
   u ≠ v ∧ baseColor u v = c
 
-private instance (c : Fin 3) : DecidableRel (baseAdj c) := fun u v =>
+instance (c : Fin 3) : DecidableRel (baseAdj c) := fun u v =>
   inferInstanceAs (Decidable (u ≠ v ∧ baseColor u v = c))
 
-private def commonClasses (c : Fin 3) (u v : Fin 16) : Finset (Fin 16) :=
+def commonClasses (c : Fin 3) (u v : Fin 16) : Finset (Fin 16) :=
   univ.filter fun w => baseAdj c u w ∧ baseAdj c v w
 
-private theorem same_class_count : ∀ c u, (commonClasses c u u).card = 5 := by decide
+theorem same_class_count : ∀ c u, (commonClasses c u u).card = 5 := by decide
 
 set_option maxHeartbeats 2000000 in
 -- The kernel checks the exact common-neighbor count for each eligible base pair.
-private theorem distinct_class_count : ∀ c u v, u ≠ v → baseColor u v ≠ c →
+theorem distinct_class_count : ∀ c u v, u ≠ v → baseColor u v ≠ c →
     (commonClasses c u v).card = 2 := by decide
 
-private def residue {n : Nat} (x : Fin n) : Fin 16 :=
+def residue {n : Nat} (x : Fin n) : Fin 16 :=
   ⟨x.val % 16, Nat.mod_lt _ (by decide)⟩
 
-private def blowup (n : Nat) : TopEdgeLabeling (Fin n) (Fin 3) :=
+def blowup (n : Nat) : TopEdgeLabeling (Fin n) (Fin 3) :=
   EdgeLabeling.mk (fun x y _ => baseColor (residue x) (residue y))
     (fun x y _ => by simp [baseColor, Nat.xor_comm])
 
-private theorem blowup_adj {n : Nat} {c : Fin 3} {x y : Fin n} :
+theorem blowup_adj {n : Nat} {c : Fin 3} {x y : Fin n} :
     ((blowup n).labelGraph c).Adj x y ↔ x ≠ y ∧ baseColor (residue x) (residue y) = c := by
   rw [TopEdgeLabeling.labelGraph_adj]
   exact ⟨fun ⟨hne, h⟩ => ⟨hne, h⟩, fun ⟨hne, h⟩ => ⟨hne, h⟩⟩
