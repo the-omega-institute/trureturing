@@ -13,7 +13,7 @@ internal sealed class CubeAntipodeFidelityTraceDocument : IScribeDocumentDefinit
         H("Trace equations for the cube promises"),
         Blocks(
             Result("cube-kraus-trace-action", "cubeKraus_actions_eq", "The trace effect fixes the Kraus action",
-                "The two sets of four roots force each promised Kraus row into the four-dimensional monomial span. The exact integer left-inverse identity then fixes the whole coefficient Gram matrix from its trace effect."))));
+                "The two sets of four roots force each promised Kraus row into the four-dimensional monomial span. The scaled integer left-inverse identity then fixes the whole coefficient Gram matrix from its trace effect."))));
 
     private static DocumentBlock Result(string id, string declaration, string title, string explanation) =>
         Describe.Lean(

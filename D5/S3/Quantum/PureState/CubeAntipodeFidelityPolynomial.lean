@@ -118,12 +118,17 @@ theorem fiveKraus_loss_numerator (z : ℂ) :
   linear_combination h / 2
 
 /-- The loss vanishes exactly at the directions with three equal squared coordinates. -/
-theorem infidelity_eq_zero_iff {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
+theorem infidelity_eq_zero_iff {x y z : ℝ} (hy : 0 ≤ y) (hz : 0 ≤ z)
     (hs : x+y+z=1) :
     infidelity x y z = 0 ↔ x = 1/3 ∧ y = 1/3 ∧ z = 1/3 := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hpair := symmetric_pair_bound hs
-    have hprod := symmetric_product_bound hx hy hz hs
+    have hprod : x*y*z ≤ 1/27 := by
+      by_cases hx : 0 ≤ x
+      · exact symmetric_product_bound hx hy hz hs
+      · have hneg := mul_nonpos_of_nonpos_of_nonneg
+          (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hx) hy) hz
+        exact hneg.trans (by norm_num)
     unfold infidelity at h
     have he : x*y+y*z+z*x = 1/3 := by linarith only [hpair,hprod,h]
     have hd : (x-y)^2 + (y-z)^2 + (z-x)^2 = 0 := by

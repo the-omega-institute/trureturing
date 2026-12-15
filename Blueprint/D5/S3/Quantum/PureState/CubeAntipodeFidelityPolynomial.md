@@ -10,11 +10,13 @@ Lean statement: `D5/S3/Quantum/PureState/CubeAntipodeFidelityPolynomial.infideli
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/PureState/CubeAntipodeFidelityPolynomial.infidelity_eq_zero_iff` (`✓ std3`). ∎
 
-*Citation.* loning (2026). *Preparation error for the five-copy cube antipode*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7428705188>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* loning (2026). *Preparation error for the five-copy cube antipode*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7428705188>.
 
 *Commentary.*
 
-The loss is zero exactly when the three squared face-normal coordinates are all one third.
+On triples summing to one with the second and third coordinates nonnegative, loss is zero exactly when all three coordinates are one third.
 
 **Theorem 1.2 (Fidelity five eighths at the face normals).**
 

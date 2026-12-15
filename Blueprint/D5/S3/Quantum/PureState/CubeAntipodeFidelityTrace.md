@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/PureState/CubeAntipodeFidelityTrace.cubeKraus_act
 
 *Commentary.*
 
-The two sets of four roots force each promised Kraus row into the four-dimensional monomial span. The exact integer left-inverse identity then fixes the whole coefficient Gram matrix from its trace effect.
+The two sets of four roots force each promised Kraus row into the four-dimensional monomial span. The scaled integer left-inverse identity then fixes the whole coefficient Gram matrix from its trace effect.
 
 ## References
 

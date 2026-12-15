@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/PureState/CubeAntipodeFidelityReadout.fiveKraus_b
 
 *Commentary.*
 
-The signed inverse chart represents every unit Bloch vector, including its separate pole. Trace preservation and a unit-trace Dicke preparation turn the incoming-ray probability into the antipode fidelity. The fidelity is bounded between five eighths and one.
+The signed inverse chart represents every unit Bloch vector, including its separate pole. Trace preservation and a unit-trace Dicke preparation turn the incoming-ray probability into the antipode fidelity. The fidelity is between five eighths and one. It reaches one exactly at the eight vertices and five eighths exactly at the six face normals.
 
 ## References
 

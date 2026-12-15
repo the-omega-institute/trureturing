@@ -216,28 +216,47 @@ private theorem action_trace (X : Matrix (Fin 6) (Fin 6) ℂ) : (action X).trace
     exact Matrix.trace_mul_cycle (kraus r) X (kraus r).conjTranspose
   rw [hsum, complete, Matrix.one_mul]
 
-/-- Every signed unit Bloch input has a pure preparation. On that preparation
-the physical antipode readout is the stated fidelity polynomial. -/
+/-- Every signed unit Bloch input has a pure preparation. Its antipode fidelity
+equals the Bloch polynomial, and the two equality cases identify the vertices
+and the face normals. -/
 theorem fiveKraus_bloch_fidelity (X Y Z : ℝ) (h : X^2+Y^2+Z^2=1) :
+    let fidelity (p : Option ℂ) :=
+      (((1 - pureInputRay p) * action (pureDickeState p)).trace).re
     ∃ p : Option ℂ, pureInputBloch p = ![X,Y,Z] ∧
-      (((1 - pureInputRay p) * action (pureDickeState p)).trace).re =
-        1 - infidelity (X^2) (Y^2) (Z^2) ∧
-      (((1 - pureInputRay p) * action (pureDickeState p)).trace).re ∈ Set.Icc (5/8) 1 := by
+      fidelity p = 1 - infidelity (X^2) (Y^2) (Z^2) ∧
+      fidelity p ∈ Set.Icc (5/8) 1 ∧
+      (fidelity p = 1 ↔ X^2=1/3 ∧ Y^2=1/3 ∧ Z^2=1/3) ∧
+      (fidelity p = 5/8 ↔
+        (X^2=1 ∧ Y^2=0 ∧ Z^2=0) ∨ (X^2=0 ∧ Y^2=1 ∧ Z^2=0) ∨
+          (X^2=0 ∧ Y^2=0 ∧ Z^2=1)) := by
+  let fidelity (p : Option ℂ) :=
+    (((1 - pureInputRay p) * action (pureDickeState p)).trace).re
+  let target (p : Option ℂ) :=
+    pureInputBloch p = ![X,Y,Z] ∧
+      fidelity p = 1 - infidelity (X^2) (Y^2) (Z^2) ∧
+      fidelity p ∈ Set.Icc (5/8) 1 ∧
+      (fidelity p = 1 ↔ X^2=1/3 ∧ Y^2=1/3 ∧ Z^2=1/3) ∧
+      (fidelity p = 5/8 ↔
+        (X^2=1 ∧ Y^2=0 ∧ Z^2=0) ∨ (X^2=0 ∧ Y^2=1 ∧ Z^2=0) ∨
+          (X^2=0 ∧ Y^2=0 ∧ Z^2=1))
+  change ∃ p, target p
   have makeAnswer (p : Option ℂ) (hcoord : pureInputBloch p = ![X,Y,Z])
       (hloss : ((pureInputRay p * action (pureDickeState p)).trace).re =
-        infidelity (X^2) (Y^2) (Z^2)) :
-      ∃ q : Option ℂ, pureInputBloch q = ![X,Y,Z] ∧
-        (((1 - pureInputRay q) * action (pureDickeState q)).trace).re =
-          1 - infidelity (X^2) (Y^2) (Z^2) ∧
-        (((1 - pureInputRay q) * action (pureDickeState q)).trace).re ∈ Set.Icc (5/8) 1 := by
-    have hf : (((1 - pureInputRay p) * action (pureDickeState p)).trace).re =
-        1 - infidelity (X^2) (Y^2) (Z^2) := by
+        infidelity (X^2) (Y^2) (Z^2)) : ∃ q, target q := by
+    have hf : fidelity p = 1 - infidelity (X^2) (Y^2) (Z^2) := by
+      unfold fidelity
       rw [Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub, Complex.sub_re, action_trace,
         pureDickeState_trace, Complex.one_re, hloss]
-    refine ⟨p, hcoord,hf,?_⟩
-    rw [hf]
-    have hbound := infidelity_mem_Icc (sq_nonneg X) (sq_nonneg Y) (sq_nonneg Z) h
-    exact ⟨by linarith only [hbound.2], by linarith only [hbound.1]⟩
+    refine ⟨p, hcoord, hf, ?_, ?_, ?_⟩
+    · rw [hf]
+      have hbound := infidelity_mem_Icc (sq_nonneg X) (sq_nonneg Y) (sq_nonneg Z) h
+      exact ⟨by linarith only [hbound.2], by linarith only [hbound.1]⟩
+    · rw [hf, show 1 - infidelity (X^2) (Y^2) (Z^2) = 1 ↔
+          infidelity (X^2) (Y^2) (Z^2) = 0 by constructor <;> intro H <;> linarith]
+      exact infidelity_eq_zero_iff (sq_nonneg Y) (sq_nonneg Z) h
+    · rw [hf, show 1 - infidelity (X^2) (Y^2) (Z^2) = 5/8 ↔
+          infidelity (X^2) (Y^2) (Z^2) = 3/8 by constructor <;> intro H <;> linarith]
+      exact infidelity_eq_three_eighths_iff (sq_nonneg X) (sq_nonneg Y) (sq_nonneg Z) h
   rcases bloch_coordinates_covered X Y Z h with ⟨rfl,rfl,rfl⟩ | ⟨z,hx,hy,hz⟩
   · apply makeAnswer none rfl
     simpa [pureInputRay, pureDickeState] using fiveKraus_pole_loss

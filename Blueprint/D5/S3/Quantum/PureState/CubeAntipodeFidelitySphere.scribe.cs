@@ -15,7 +15,7 @@ internal sealed class CubeAntipodeFidelitySphereDocument : IScribeDocumentDefini
             Result("cube-spherical-mean", "uniform_bloch_fidelity_mean", AssessedProvenance.FromLiterature(Source), "Uniform spherical mean twenty-three twenty-eighths",
                 "Use height and azimuth with normalized area measure. The azimuthal integral gives a polynomial in the height, whose integral gives the exact fidelity mean."),
             Result("cube-angular-error", "infidelity_vertex_angular_error", AssessedProvenance.FromRepo(Source), "A uniform angular estimate near every vertex",
-                "The loss differs from thirteen twelfths times the squared angle by at most 5319/16 times the cubed angle for angles between zero and one radian. This bound holds for every unit tangent direction."))));
+                "For any nonnegative angle, the loss differs from thirteen twelfths times the squared angle by at most the cubed angle times an explicit polynomial in the angle. Through one radian its coefficient is at most 529/48. The estimate holds for every unit tangent direction."))));
 
     private static DocumentBlock Result(string id, string declaration, AssessedProvenance provenance, string title, string explanation) =>
         Describe.Lean(

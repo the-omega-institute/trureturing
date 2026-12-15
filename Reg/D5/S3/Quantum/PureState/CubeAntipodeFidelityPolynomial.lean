@@ -26,13 +26,12 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law r := ∀ {x y z : ℝ}, 0 ≤ x → 0 ≤ y → 0 ≤ z → x + y + z = 1 →
+  Law r := ∀ {x y z : ℝ}, 0 ≤ y → 0 ≤ z → x + y + z = 1 →
     (r.readout () ⟨x,y⟩ z = 0 ↔ x = 1/3 ∧ y = 1/3 ∧ z = 1/3)
 
 private theorem rejected : ¬ arena.Law erased := by
   intro h
-  have hface := (h (x := 0) (y := 0) (z := 1) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).mp rfl
+  have hface := (h (x := 0) (y := 0) (z := 1) (by norm_num) (by norm_num) (by norm_num)).mp rfl
   norm_num at hface
 
 private theorem dependence : ObservationalDependence signature actual := by
@@ -72,7 +71,7 @@ noncomputable def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","fn","arg","fn","arg"]
+      path := #["body","body","body","body","body","body","fn","arg","fn","arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
