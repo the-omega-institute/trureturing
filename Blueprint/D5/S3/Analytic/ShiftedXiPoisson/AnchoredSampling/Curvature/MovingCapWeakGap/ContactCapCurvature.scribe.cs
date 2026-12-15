@@ -47,8 +47,11 @@ internal sealed class ContactCapCurvatureDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                           "At a radial root, put H=5A and let D be the radial coefficient. "
-                        + "These positive coefficients give a nondegenerate stationary depth "
-                        + "pair. At scale t with offset W⋆(t)−d, for sufficiently small "
+                        + "The root cancels the first radial variation in the reduced profile. "
+                        + "The positive center k=(3b/(2A))^(1/5), with b the leading gap "
+                        + "coefficient, solves the zero-scale stationarity balance 2Ak⁵=3b. "
+                        + "The twice continuously differentiable threshold satisfies W⋆(0)=k. "
+                        + "At scale t with offset W⋆(t)−d, for sufficiently small "
                         + "positive t and d, the infimum is attained and every minimizing "
                         + "sample has upper depth 1. Its contact multiplier μ satisfies "
                         + "|μ/d−2HD/(H+D)|≤C(t+d) for a common constant C.")),
