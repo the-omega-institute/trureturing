@@ -703,9 +703,7 @@ end D5.S3.Algebra.FiniteRings.Telveenus.Split
 
 namespace D5.S3.Algebra.FiniteRings.Telveenus.Split
 
-open D5.S3.Algebra.FiniteRings.Telveenus.Reduction
-
-variable {p e : ℕ}
+variable {p : ℕ}
 
 /-- The two signs of a residue root of minus three give primitive cube roots. -/
 theorem split_residue_roots [Fact p.Prime] (hp : 3 < p) {s₀ : ZMod p} (hs₀ : s₀ ^ 2 = -3) :
@@ -720,32 +718,6 @@ theorem split_residue_roots [Fact p.Prime] (hp : 3 < p) {s₀ : ZMod p} (hs₀ :
   exact ⟨h₂, OddField.primitive_cube_root_of_sq_eq_neg_three h₂ h₃ hs₀,
     OddField.primitive_cube_root_of_sq_eq_neg_three h₂ h₃ hneg⟩
 
-/-- The lifted split equivalence reduces to evaluation at the specified roots
-modulo the prime, in the same order. -/
-theorem exists_splitEquiv [Fact p.Prime] (hp : 3 < p) (he : 0 < e)
-    {s₀ : ZMod p} (hs₀ : s₀ ^ 2 = -3) :
-    ∃ s : ZMod (p ^ e), coefficientReduction p e he s = s₀ ∧ s ^ 2 = -3 ∧
-      ∃ E : Quadratic.S (p ^ e) ≃+* ZMod (p ^ e) × ZMod (p ^ e),
-        (∀ z : Quadratic.S (p ^ e), E z = (z.re + z.im * s, z.re - z.im * s)) ∧
-        ∀ z : Quadratic.S (p ^ e),
-          let ρ := coefficientReduction p e he
-          let z₀ := quadReduction p e he z
-          (ρ.prodMap ρ) (E z) = (z₀.re + z₀.im * s₀, z₀.re - z₀.im * s₀) := by
-  obtain ⟨s, hred, hs⟩ := exists_lift_neg_three_sq p e hp he s₀ hs₀
-  let E := quadSplitEquiv p e hp he s hs
-  have hEval (z : Quadratic.S (p ^ e)) : E z = (z.re + z.im * s, z.re - z.im * s) := by
-    change (z.re * 1 + z.im * s, z.re * 1 + z.im * (-s)) = _
-    simp only [mul_one, sub_eq_add_neg, mul_neg]
-  refine ⟨s, hred, hs, E, hEval, ?_⟩
-  intro z
-  let ρ := coefficientReduction p e he
-  let z₀ := quadReduction p e he z
-  change (ρ.prodMap ρ) (E z) = _
-  rw [hEval]
-  change (ρ (z.re + z.im * s), ρ (z.re - z.im * s)) =
-    (z₀.re + z₀.im * s₀, z₀.re - z₀.im * s₀)
-  simp only [ρ, map_add, map_mul, map_sub, z₀, quadReduction_re, quadReduction_im, hred]
-
 end D5.S3.Algebra.FiniteRings.Telveenus.Split
 
 namespace D5.S3.Algebra.FiniteRings.Telveenus.Unramified
@@ -753,7 +725,7 @@ namespace D5.S3.Algebra.FiniteRings.Telveenus.Unramified
 open D5.S3.Algebra.FiniteRings.Telveenus.LocalCubic (f)
 open D5.S3.Algebra.FiniteRings.Telveenus.Reduction
 open D5.S3.Algebra.FiniteRings.Telveenus.Inert (inert_residue_root quadReduction_ker_card)
-open D5.S3.Algebra.FiniteRings.Telveenus.Split (split_residue_roots exists_splitEquiv)
+open D5.S3.Algebra.FiniteRings.Telveenus.Split (split_residue_roots exists_lift_neg_three_sq quadSplitEquiv)
 
 variable {p e : ℕ}
 
@@ -957,7 +929,8 @@ private theorem split_cards [Fact p.Prime] (hp : 3 < p) (he : 0 < e)
         ((p ^ (e - 1)) ^ 2 * p ^ e * (p - 2)) ^ 2 := by
   obtain ⟨s₀, hs₀⟩ := hsquare
   have hs : s₀ ^ 2 = -3 := by simpa only [pow_two] using hs₀.symm
-  obtain ⟨_, _, _, E, _, _⟩ := exists_splitEquiv hp he hs
+  obtain ⟨s, _, hsLift⟩ := exists_lift_neg_three_sq p e hp he s₀ hs
+  let E := quadSplitEquiv p e hp he s hsLift
   obtain ⟨h₂, hζleft, hζright⟩ := split_residue_roots hp hs
   obtain ⟨hpl, hpzl, hcl, hczl⟩ := scalar_cards he h₂ hζleft
   obtain ⟨hpr, hpzr, hcr, hczr⟩ := scalar_cards he h₂ hζright
