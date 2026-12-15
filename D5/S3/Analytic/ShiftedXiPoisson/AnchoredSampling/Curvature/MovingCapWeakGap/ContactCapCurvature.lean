@@ -106,7 +106,7 @@ open MovingCapWeakGap.ContactDeficit MovingCapWeakGap.ContactProfile
 
 
 set_option maxHeartbeats 1500000 in
-private theorem contact_branch_values {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem contact_branch_values {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
@@ -959,8 +959,6 @@ theorem moving_cap_active_multiplier_rate :
   intro t d ht htd hd hdd
   obtain ⟨hExists, hRef⟩ := hSetup t d ht htd hd hdd
   exact ⟨hExists, fun y hy hyQ => ⟨(hRef y hy hyQ).1, (hRef y hy hyQ).2.2.2⟩⟩
-
-
 
 end
 

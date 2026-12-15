@@ -425,6 +425,62 @@ private theorem uniform_far_slice_error {a d c t s E m η M B A G : ℝ}
     _ ≤ (4*B)*(A*η/(G/2)^2+2*B^2*η/(G/2)^3)+(8/G+8*M/G^2)*η :=
       add_le_add_left (mul_le_mul hNorm (add_le_add hLeft hRight) (by positivity) (by positivity)) _
     _ = _ := by ring
+open Classical in
+theorem compare_slices_with_two_cuts {t s η B A G M : ℝ}
+    (hG : 0 < G) (ht : 0 < t) (hs : 0 < s) (ht₁ : t ≤ 1) (hs₁ : s ≤ 1)
+    (htη : t^2 ≤ η) (hSmall : 8*A*η ≤ G) (hA : 0 ≤ A) (hB : 0 ≤ B) (hM : 0 ≤ M)
+    {box band actual model : Set (ℝ × ℝ)}
+    (hBox : MeasurableSet box) (hBand : MeasurableSet band)
+    (hBoxFin : volume box < ⊤) (hBandFin : volume band < ⊤)
+    {f E m margin sep mix : ℝ × ℝ → ℝ} (hf : Integrable f volume) :
+    let g (p : ℝ × ℝ) := if p ∈ model ∧ E p < 1 then 4*|m p|/G else 0
+    Integrable g volume →
+    (∀ p ∉ box, f p = g p) →
+    (∀ p ∈ box, p ∉ actual → f p = 0) →
+    (∀ p ∈ box, p ∈ model → |m p| ≤ M) →
+    (∀ p ∈ box, p ∈ actual →
+      f p = (volume (quadraticSliceDisagreement (margin p) (sep p) (mix p) t)).toReal/(t*s) ∧
+      G/2 ≤ sep p ∧ |margin p/s^2-(1-E p)| ≤ η ∧ |mix p/s-m p| ≤ η ∧ |sep p-G| ≤ η ∧
+      |m p| ≤ M ∧ |mix p| ≤ B*s ∧ margin p ≤ A*s^2) →
+    (∀ p ∈ box, p ∉ band → (p ∈ actual ↔ p ∈ model) ∧
+      (p ∈ actual → (1+2*B^2/G)*η < |E p-1|)) →
+    let C := 4*B*(A/(G/2)^2+2*B^2/(G/2)^3)+8/G+8*M/G^2
+    |(∫ p, f p)-(∫ p, g p)| ≤ C*η*(volume box).toReal+(16*B/G+4*M/G)*(volume band).toReal := by
+  intro g hg hz hNeg hModel hData hAgree C
+  have hη : 0 ≤ η := (sq_nonneg t).trans htη
+  have hFar (p : ℝ × ℝ) (hp : p ∈ box) (hout : p ∉ band) : |f p-g p| ≤ C*η := by
+    obtain ⟨hc,hEnergy⟩ := hAgree p hp hout
+    by_cases hp' : p ∈ actual
+    · obtain ⟨hF,hd,hMargin,hMix,hSep,hm,hc',ha⟩ := hData p hp hp'
+      have h := uniform_far_slice_error ht hs ht₁ hs₁ hG hd hA htη hMargin hMix hSep
+        hm hc' ha hSmall (hEnergy hp')
+      simpa [hF,g,hc.mp hp',C] using h
+    · rw [hNeg p hp hp']
+      have hm : p ∉ model := fun hm => hp' (hc.mpr hm)
+      simp [g, hm]
+      positivity
+  have hNear (p : ℝ × ℝ) (hp : p ∈ box) (_ : p ∈ band) : |f p-g p| ≤ 16*B/G+4*M/G := by
+    have hFB : |f p| ≤ 16*B/G := by
+      by_cases hp' : p ∈ actual
+      · obtain ⟨hF,hd,_,_,_,_,hc,_⟩ := hData p hp hp'
+        rw [hF, abs_of_nonneg (by positivity)]
+        exact (normalized_slice_uniform_bound (a := margin p) ht hs hG hd hc).2
+      · rw [hNeg p hp hp',abs_zero]
+        positivity
+    have hGB : |g p| ≤ 4*M/G := by
+      unfold g
+      split
+      · rename_i h
+        rw [abs_of_nonneg (by positivity)]
+        exact div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (hModel p hp h.1) (by norm_num)) hG.le
+      · simp only [abs_zero]
+        positivity
+    exact (abs_sub _ _).trans (add_le_add hFB hGB)
+  exact strip_comparison hBox hBand hBoxFin hBandFin
+    (show 0 ≤ C*η by unfold C; positivity)
+    (show 0 ≤ 16*B/G+4*M/G by positivity) hf hg hz hFar hNear
+
 private theorem compare_angular_integrals {H D ell t s η B A G M : ℝ}
     (hH : 0 < H) (hD : 0 < D) (hG : 0 < G)
     (ht : 0 < t) (hs : 0 < s) (ht₁ : t ≤ 1) (hs₁ : s ≤ 1)
@@ -466,33 +522,12 @@ private theorem compare_angular_integrals {H D ell t s η B A G M : ℝ}
     have h := ENNReal.toReal_mono (ne_of_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)) hS
     simpa only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (div_nonneg hWidth ha.le),
       ENNReal.toReal_ofReal (show 0 ≤ 2*√(2/(H+D)) by positivity)] using h
-  have hFar (p : ℝ × ℝ) (hp : p ∈ box) (hout : p ∉ strip) : |f p-g p| ≤ C*η := by
-    by_cases hz' : 0 ≤ p.2
-    · obtain ⟨hF,hd,hMargin,hMix,hSep,hm,hc,ha'⟩ := hDat p hp hz'
-      have hb : width < |E p-1| := by
-        apply lt_of_not_ge
-        exact fun h => hout ⟨hz',h⟩
-      have h := uniform_far_slice_error ht hs ht₁ hs₁ hG hd hA htη hMargin hMix hSep
-        hm hc ha' hSmall hb
-      simpa [hF,g,hz',C] using h
-    · rw [hNeg p hp (lt_of_not_ge hz')]
-      simp [g,hz']
-      positivity
-  have hNear (p : ℝ × ℝ) (hp : p ∈ box) (hin : p ∈ strip) : |f p-g p| ≤ 16*B/G+4*M/G := by
-    obtain ⟨hF,hd,_,_,_,hm,hc,_⟩ := hDat p hp hin.1
-    have hNorm := (normalized_slice_uniform_bound (a := margin p) ht hs hG hd hc).2
-    have hFn : 0 ≤ f p := by rw [hF]; positivity
-    have hFB : |f p| ≤ 16*B/G := by rw [abs_of_nonneg hFn,hF]; exact hNorm
-    have hGB : |g p| ≤ 4*M/G := by
-      unfold g
-      split
-      · rw [abs_of_nonneg (by positivity)]
-        gcongr
-      · simp only [abs_zero]
-        positivity
-    exact (abs_sub _ _).trans (add_le_add hFB hGB)
-  have h := strip_comparison hBox hsₘ hBoxFin hSFin (show 0 ≤ C*η by unfold C; positivity)
-    (show 0 ≤ 16*B/G+4*M/G by positivity) hf hg hz hFar hNear
+  let cut : Set (ℝ × ℝ) := {p | 0 ≤ p.2}
+  have h := compare_slices_with_two_cuts (actual := cut) (model := cut) (E := E)
+    hG ht hs ht₁ hs₁ htη hSmall hA hB hM hBox hsₘ hBoxFin hSFin hf hg hz
+    (fun p hp h => hNeg p hp (lt_of_not_ge h))
+    (fun p hp h => (hDat p hp h).2.2.2.2.2.1) hDat
+    (fun _ _ h => ⟨Iff.rfl,fun hp => lt_of_not_ge (fun he => h ⟨hp,he⟩)⟩)
   refine h.trans ?_
   calc
     _ ≤ (C*η)*(volume box).toReal+(16*B/G+4*M/G)*((width/a)*(2*√(2/(H+D)))) :=
@@ -584,21 +619,21 @@ private theorem active_model_integrable {H D a ell K G : ℝ} (hH : 0 < H) (hD :
     have hR : 0 ≤ R := (Real.sqrt_nonneg _).trans (le_max_left _ _)
     positivity
 
-private theorem active_integral_on_support {t s d R B : ℝ}
-    (ht : 0 < t) (hs : 0 < s) (hd : 0 < d) (x : ℝ × ℝ)
+theorem slices_on_bounded_support {t s R B : ℝ}
+    (ht : 0 < t) (hs : 0 < s) {Z : (ℝ × ℝ) → ℝ × ℝ} (hChart : Measurable Z)
     {E : Set ((ℝ × ℝ) × ℝ)} (hE : MeasurableSet E)
-    (hSupp : ∀ p b, (activeDepthChart x s d p,b) ∈ E → ‖p‖ ≤ R) :
+    (hSupp : ∀ p b, (Z p,b) ∈ E → ‖p‖ ≤ R) :
     let box := Metric.closedBall (0 : ℝ × ℝ) R
-    let S (p : ℝ × ℝ) := (volume : Measure ℝ) (Prod.mk (activeDepthChart x s d p) ⁻¹' E)
+    let S (p : ℝ × ℝ) := (volume : Measure ℝ) (Prod.mk (Z p) ⁻¹' E)
     let f (p : ℝ × ℝ) := (S p).toReal/(t*s)
     (∀ p, ‖p‖ ≤ R → S p < ⊤ ∧ f p ≤ B) →
     Integrable f volume ∧
     (∀ p ∉ box, f p = 0) ∧
-    d*(volume E).toReal/(t*s^4) = ∫ p, f p := by
+    (∀ p, S p < ⊤) := by
   intro box S f hBnd
   have hbiff (p : ℝ × ℝ) : p ∈ box ↔ ‖p‖ ≤ R := by simp [box,Metric.mem_closedBall]
   have hEmpty (p : ℝ × ℝ) (hp : p ∉ box) :
-      Prod.mk (activeDepthChart x s d p) ⁻¹' E = ∅ := by
+      Prod.mk (Z p) ⁻¹' E = ∅ := by
     apply eq_empty_iff_forall_notMem.mpr
     intro b hb
     exact hp ((hbiff p).2 (hSupp p b hb))
@@ -611,27 +646,42 @@ private theorem active_integral_on_support {t s d R B : ℝ}
   have hMeas : Measurable f := by
     have hSection : Measurable (fun z : ℝ × ℝ => (volume : Measure ℝ) (Prod.mk z ⁻¹' E)) :=
       measurable_measure_prodMk_left hE
-    have hChart : Measurable (activeDepthChart x s d) := by unfold activeDepthChart; fun_prop
     exact (hSection.comp hChart).ennreal_toReal.div_const _
   have hBox : MeasurableSet box := (Metric.isClosed_closedBall : IsClosed box).measurableSet
   have hBoxFin : volume box ≠ ⊤ := (isCompact_closedBall (0 : ℝ × ℝ) R).measure_lt_top.ne
   have hId : Integrable (box.indicator (fun _ => B)) volume :=
     (integrableOn_const hBoxFin).integrable_indicator hBox
-  refine ⟨hId.mono' hMeas.aestronglyMeasurable ?_, hZero, ?_⟩
-  · refine Eventually.of_forall fun p => ?_
-    by_cases hp : p ∈ box
-    · rw [indicator_of_mem hp,Real.norm_eq_abs,abs_of_nonneg (by unfold f; positivity)]
-      exact (hBnd p ((hbiff p).1 hp)).2
-    · simp [hZero p hp, indicator_of_notMem hp]
-  · apply active_volume_eq_integral hE _ ht hs hd
-    refine Eventually.of_forall fun z => ?_
-    let p : ℝ × ℝ := ((z.1-x.1)/s,(z.2-x.2-(z.1-x.1))*d/s^2)
-    have hEq : activeDepthChart x s d p = z := by
-      apply Prod.ext <;> dsimp [activeDepthChart,p] <;>
-        field_simp [hs.ne',hd.ne'] <;> ring
-    have h := hAll p
-    change (volume : Measure ℝ) (Prod.mk (activeDepthChart x s d p) ⁻¹' E) < ⊤ at h
-    rwa [hEq] at h
+  refine ⟨hId.mono' hMeas.aestronglyMeasurable ?_, hZero, hAll⟩
+  refine Eventually.of_forall fun p => ?_
+  by_cases hp : p ∈ box
+  · rw [indicator_of_mem hp,Real.norm_eq_abs,abs_of_nonneg (by unfold f; positivity)]
+    exact (hBnd p ((hbiff p).1 hp)).2
+  · simp [hZero p hp, indicator_of_notMem hp]
+
+private theorem active_integral_on_support {t s d R B : ℝ}
+    (ht : 0 < t) (hs : 0 < s) (hd : 0 < d) (x : ℝ × ℝ)
+    {E : Set ((ℝ × ℝ) × ℝ)} (hE : MeasurableSet E)
+    (hSupp : ∀ p b, (activeDepthChart x s d p,b) ∈ E → ‖p‖ ≤ R) :
+    let box := Metric.closedBall (0 : ℝ × ℝ) R
+    let S (p : ℝ × ℝ) := (volume : Measure ℝ) (Prod.mk (activeDepthChart x s d p) ⁻¹' E)
+    let f (p : ℝ × ℝ) := (S p).toReal/(t*s)
+    (∀ p, ‖p‖ ≤ R → S p < ⊤ ∧ f p ≤ B) →
+    Integrable f volume ∧
+    (∀ p ∉ box, f p = 0) ∧
+    d*(volume E).toReal/(t*s^4) = ∫ p, f p := by
+  intro box S f hBnd
+  have hChart : Measurable (activeDepthChart x s d) := by unfold activeDepthChart; fun_prop
+  obtain ⟨hInt,hZero,hAll⟩ := slices_on_bounded_support ht hs hChart hE hSupp hBnd
+  refine ⟨hInt,hZero,?_⟩
+  apply active_volume_eq_integral hE _ ht hs hd
+  refine Eventually.of_forall fun z => ?_
+  let p : ℝ × ℝ := ((z.1-x.1)/s,(z.2-x.2-(z.1-x.1))*d/s^2)
+  have hEq : activeDepthChart x s d p = z := by
+    apply Prod.ext <;> dsimp [activeDepthChart,p] <;>
+      field_simp [hs.ne',hd.ne'] <;> ring
+  have h := hAll p
+  change (volume : Measure ℝ) (Prod.mk (activeDepthChart x s d p) ⁻¹' E) < ⊤ at h
+  rwa [hEq] at h
 
 /-- The actual angular volume and its profile integral differ by a uniform linear error after active-side rescaling. -/
 theorem actual_reference_angular_volume {rho k R K : ℝ} (hRoot : anchorRadialNumerator rho = 0)
