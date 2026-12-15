@@ -85,8 +85,8 @@ internal sealed class FragmentsDocument : IScribeDocumentDefinition
                 And(Nonempty(a), Nonempty(Opposite(a))), Call("Separates", g, Boundary(a)))),
             "exists_atom_of_vertexConnectivity_lt_degree" => All("d", F.Id("Nat"), Implies(
                 And(All("v", F.Id("V"), Eq(Call("degree", g, v), d)),
-                    And(Nonempty(F.Id("V")), Rel(k, FormulaRelationOperator.Less, d))),
-                new Formula.Bind(FormulaQuantifier.Exists, "A", sets, Atom(a)))),
+                    And(Nonempty(F.Id("V")), Rel(k, FormulaRelationOperator.LessThan, d))),
+                new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("A"), sets, Atom(a)))),
             "opposite_fragment" => All("A", sets, Implies(Fragment(a),
                 And(Fragment(Opposite(a)), Eq(Boundary(Opposite(a)), Boundary(a))))),
             "subset_of_inter_nonempty" => All("A", sets, All("F", sets, Implies(
@@ -107,16 +107,18 @@ internal sealed class FragmentsDocument : IScribeDocumentDefinition
                 Implies(Call("DecidableAdjacency", g), body))));
     }
 
-    private static Formula Call(string name, params Formula[] args) => F.Call(name, args);
+    
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula All(string name, Formula type, Formula body) =>
-        new Formula.Bind(FormulaQuantifier.ForAll, name, type, body);
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
     private static Formula Rel(Formula l, FormulaRelationOperator op, Formula r) =>
         new Formula.Relation(l, op, r);
     private static Formula Eq(Formula l, Formula r) => Rel(l, FormulaRelationOperator.Equal, r);
-    private static Formula Le(Formula l, Formula r) => Rel(l, FormulaRelationOperator.LessOrEqual, r);
+    private static Formula Le(Formula l, Formula r) => Rel(l, FormulaRelationOperator.LessThanOrEqual, r);
     private static Formula Add(Formula l, Formula r) => Seq(l, Sp, Plus, Sp, r);
     private static Formula And(Formula l, Formula r) =>
         new Formula.Logic(l, FormulaLogicOperator.And, r);
     private static Formula Implies(Formula l, Formula r) =>
-        new Formula.Logic(Parenthesized(l), FormulaLogicOperator.Implies, Parenthesized(r));
+        new Formula.Logic(Seq(Open, l, Close), FormulaLogicOperator.Implies, Seq(Open, r, Close));
 }

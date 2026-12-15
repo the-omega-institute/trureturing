@@ -68,8 +68,8 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 + "other than four remain open here.")))));
 
     private static Formula ShapePredicate() => All("V", F.Id("Type"),
-        All("G", F.Call("SimpleGraph", F.Id("V")),
-            All("U", F.Call("Finset", F.Id("V")), F.Id("Prop"))));
+        All("G", Call("SimpleGraph", F.Id("V")),
+            All("U", Call("Finset", F.Id("V")), F.Id("Prop"))));
 
     private static Formula Bound()
     {
@@ -77,24 +77,26 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
         var g = F.Id("G");
         var u = F.Id("U");
         var d = F.Id("d");
-        var degrees = All("v", v, new Formula.Relation(F.Call("degree", g, F.Id("v")),
+        var degrees = All("v", v, new Formula.Relation(Call("degree", g, F.Id("v")),
             FormulaRelationOperator.Equal, d));
-        var composite = And(Le(Num(2), d), Seq(Neg, Sp, F.Call("Prime", d)));
-        var bound = Le(Seq(F.Call("minFac", d), Sp, Plus, Sp, Num(1)),
-            F.Call("vertexConnectivity", g));
-        var hypothesis = And(F.Call("DecidableAdjacency", g),
-            And(composite, And(F.Call("Connected", g), And(degrees, F.Call("ShapeL", g, u)))));
-        return All("V", F.Id("Type"), Implies(And(F.Call("Fintype", v), F.Call("DecidableEq", v)),
-            All("G", F.Call("SimpleGraph", v), All("U", F.Call("Finset", v), All("d", F.Id("Nat"),
+        var composite = And(Le(Num(2), d), Seq(Neg, Sp, Call("Prime", d)));
+        var bound = Le(Seq(Call("minFac", d), Sp, Plus, Sp, Num(1)),
+            Call("vertexConnectivity", g));
+        var hypothesis = And(Call("DecidableAdjacency", g),
+            And(composite, And(Call("Connected", g), And(degrees, Call("ShapeL", g, u)))));
+        return All("V", F.Id("Type"), Implies(And(Call("Fintype", v), Call("DecidableEq", v)),
+            All("G", Call("SimpleGraph", v), All("U", Call("Finset", v), All("d", F.Id("Nat"),
                 Implies(hypothesis, bound))))));
     }
 
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula All(string name, Formula type, Formula body) =>
-        new Formula.Bind(FormulaQuantifier.ForAll, name, type, body);
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
     private static Formula Le(Formula l, Formula r) =>
-        new Formula.Relation(l, FormulaRelationOperator.LessOrEqual, r);
+        new Formula.Relation(l, FormulaRelationOperator.LessThanOrEqual, r);
     private static Formula And(Formula l, Formula r) =>
         new Formula.Logic(l, FormulaLogicOperator.And, r);
     private static Formula Implies(Formula l, Formula r) =>
-        new Formula.Logic(Parenthesized(l), FormulaLogicOperator.Implies, Parenthesized(r));
+        new Formula.Logic(Seq(Open, l, Close), FormulaLogicOperator.Implies, Seq(Open, r, Close));
 }
