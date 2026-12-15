@@ -38,7 +38,15 @@ internal sealed class StarDominantThreeColorDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("khamseh-safareh-2026-problem-9-2-three-color-star-dominant"),
-                    ResolutionKind.Refuted)))));
+                    ResolutionKind.Refuted)),
+            Node("sixteen-class-common-neighbors", "exists_coloring_common_neighbors",
+                "Common neighbors in the omitted color", CommonNeighbors(),
+                "If 16q ≤ n, the residue-class coloring has at least q vertices in every class. "
+                + "Every center pair adjacent in the complement of a color graph has two distinct "
+                + "common neighbor classes in that color. Taking q vertices from each class gives "
+                + "a set of exactly 2q common neighbors. The same coloring works for all eligible "
+                + "pairs and colors at a fixed host order.",
+                DescribeRole.Theorem))));
 
     private static Formula Family() =>
         Bind(FormulaQuantifier.ForAll, "a", Naturals,
@@ -61,6 +69,37 @@ internal sealed class StarDominantThreeColorDocument : IScribeDocumentDefinition
     private static Formula AvoidingColoring() =>
         Bind(FormulaQuantifier.Exists, "chi", Call("TopEdgeLabeling", Call("Fin", Order), Call("Fin", D(3))),
             new Formula.Not(Call("HasCopy", Call("DoubleStar", A, LargeLeafCount), F.Id("chi"))));
+
+    private static Formula CommonNeighbors()
+    {
+        var n = F.Id("n");
+        var q = F.Id("q");
+        var x = F.Id("x");
+        var y = F.Id("y");
+        var z = F.Id("z");
+        var w = F.Id("W");
+        var vertices = Call("Fin", n);
+        var colors = Call("Fin", D(3));
+        var g = Call("labelGraph", F.Id("chi"), F.Id("c"));
+        var adj = Call("Adj", Call("compl", g), x, y);
+        var common = new Formula.Logic(Call("Adj", g, x, z), FormulaLogicOperator.And,
+            Call("Adj", g, y, z));
+        var membership = Seq(z, Sp, InMacro, Sp, w);
+        var count = new Formula.Relation(Call("card", w), FormulaRelationOperator.Equal, Seq(D(2), q));
+        var witnesses = Bind(FormulaQuantifier.Exists, "W", Call("Finset", vertices),
+            new Formula.Logic(count, FormulaLogicOperator.And,
+                Bind(FormulaQuantifier.ForAll, "z", vertices,
+                    new Formula.Logic(membership, FormulaLogicOperator.Implies, common))));
+        var coloring = Bind(FormulaQuantifier.Exists, "chi", Call("TopEdgeLabeling", vertices, colors),
+            Bind(FormulaQuantifier.ForAll, "c", colors,
+                Bind(FormulaQuantifier.ForAll, "x", vertices,
+                    Bind(FormulaQuantifier.ForAll, "y", vertices,
+                        new Formula.Logic(adj, FormulaLogicOperator.Implies, witnesses)))));
+        var capacity = new Formula.Relation(Seq(Num(16), q), FormulaRelationOperator.LessThanOrEqual, n);
+        return Bind(FormulaQuantifier.ForAll, "n", Naturals,
+            Bind(FormulaQuantifier.ForAll, "q", Naturals,
+                new Formula.Logic(capacity, FormulaLogicOperator.Implies, coloring)));
+    }
 
     private static Formula A => F.Id("a");
     private static Formula LargeLeafCount => Seq(D(2), A, Plus, D(2));
