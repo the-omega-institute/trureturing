@@ -48,9 +48,11 @@ private theorem singleReadout_sensitivity {P : Type p} {X : P → Type s} {O : P
     Sensitivity ⟨singleReadout P X O, law⟩ actual := by
   constructor
   · rintro ⟨⟩
-    refine ⟨rejected, ?_, rfl, hbad⟩
-    rintro ⟨⟩ h
-    exact (h rfl).elim
+    refine ⟨rejected, ?_, ?_, hbad⟩
+    · rintro ⟨⟩ h
+      exact (h rfl).elim
+    · funext e
+      exact nomatch e
   · intro e
     exact nomatch e
 
@@ -217,13 +219,19 @@ private theorem distinguish_rejects : ¬ existenceArena.{u,v}.Law distinguish.{v
     cycle_connected deletion_connected reg_at_two (deletion_max_any _ _)
   obtain ⟨t, ht, _⟩ := hexists.mp
     ⟨C4.{u}, inferInstance, inferInstance, generators, gens_zero, gens_neg, hc, cycle_witness⟩
-  let a : C4.{v} := Classical.choice (show Nonempty C4.{v} from inferInstance)
-  obtain ⟨b, hb⟩ := exists_ne a
+  have hn : Nonempty C4.{v} := inferInstance
+  let a : C4.{v} := Classical.choice hn
+  obtain ⟨b, hb⟩ : ∃ b : C4.{v}, b ≠ a := by
+    by_cases h0 : 0 = a
+    · exact ⟨1, h0 ▸ (by decide : (1 : C4.{v}) ≠ 0)⟩
+    · exact ⟨0, h0⟩
   have ha : 1 = t := by
-    simpa [distinguish, realize, a] using ht a
+    simpa only [distinguish, realize, dif_pos hn, if_pos (show a = Classical.choice hn from rfl)]
+      using ht a
   have hbt : 0 = t := by
-    simpa [distinguish, realize, a, hb] using ht b
-  omega
+    simpa only [distinguish, realize, dif_pos hn, if_neg (show b ≠ Classical.choice hn from hb)]
+      using ht b
+  exact Nat.one_ne_zero (ha.trans hbt.symm)
 
 def existenceSource : Registration existenceArena.{u,v} (type_of% (@exists_host_iff.{u,v})) where
   actual := actual
@@ -309,7 +317,7 @@ def completionSource :
   sensitivity := singleReadout_sensitivity completionArena.Law
     completionActual completionRejected completion_rejects
   dependence := by
-    intro r
+    rintro ⟨⟩
     exact ⟨⟨C4.{u}, 0, 1⟩, cycleOne, cycleTwo, by decide⟩
 
 def completionRegistration :
