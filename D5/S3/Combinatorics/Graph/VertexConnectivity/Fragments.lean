@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/VertexConnectivity/Fragments
    mirror-E: none(waiver:no-computational-evidence)
-   anchors: [D5/S3/Combinatorics/Graph/MutualVisibility/Model, D5/S3/Combinatorics/Graph/Brooks/Cuts]
+   anchors: []
    utility: none
    digest: Minimum vertex separators and the intersection properties of their smallest sides. -/
 
