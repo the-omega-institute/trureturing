@@ -8,6 +8,7 @@ url: https://arxiv.org/pdf/2612.09658v1
 claim: A strict minimum-degree bound when a four-wise union downset has triple deficit two and pair deficit at least four.
 strata_touched:
   - D5/S3/Combinatorics/SetFamilies/FourWiseDeficit
+  - D5/S3/Combinatorics/SetFamilies/FourWiseHole
 license: arXiv perpetual non-exclusive license
 triage: anchor
 ---
@@ -24,3 +25,8 @@ in the proof. The formal statement retains the covering and downward
 closure assumptions and expresses each union deficit by a cardinality
 inequality. The conclusion scales the strict degree inequality by 32.
 [Fixed edition](https://arxiv.org/pdf/2612.09658v1#page=3)
+
+Proposition 2.3 in the same section gives the degree bound and the
+Brace–Daykin equality case when a four-wise union downset has a three-point
+hole. Its proof uses the cross two-union bound on the three hole links.
+[Proposition 2.3](https://arxiv.org/pdf/2612.09658v1#page=2)
