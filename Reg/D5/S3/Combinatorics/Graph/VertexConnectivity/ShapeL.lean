@@ -190,7 +190,7 @@ noncomputable def degreeFourWitnessAudit :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "body", "arg", "body", "arg", "body", "body",
+      path := #["arg", "body", "arg", "body", "arg", "body",
         "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false

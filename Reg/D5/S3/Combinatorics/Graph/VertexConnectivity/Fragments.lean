@@ -63,7 +63,10 @@ private def actualClosure : Realization setSignature.{u} :=
 
 private theorem closureDepends : ObservationalDependence setSignature.{u} actualClosure := by
   rintro ⟨⟩
-  exact ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
+  refine ⟨edgeParameters, ∅, {⟨false⟩}, ?_⟩
+  change closure (⊤ : SimpleGraph TwoVertices.{u}) ∅ ≠
+    closure (⊤ : SimpleGraph TwoVertices.{u}) {⟨false⟩}
+  decide
 
 private def actualBoundary : Realization setSignature.{u} :=
   realize setSignature (fun _ p A => @boundary p.V p.finite p.decEq p.graph p.decAdj A)
@@ -71,7 +74,10 @@ private def actualBoundary : Realization setSignature.{u} :=
 
 private theorem boundaryDepends : ObservationalDependence setSignature.{u} actualBoundary := by
   rintro ⟨⟩
-  exact ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
+  refine ⟨edgeParameters, ∅, {⟨false⟩}, ?_⟩
+  change boundary (⊤ : SimpleGraph TwoVertices.{u}) ∅ ≠
+    boundary (⊤ : SimpleGraph TwoVertices.{u}) {⟨false⟩}
+  decide
 
 private def actualOpposite : Realization setSignature.{u} :=
   realize setSignature (fun _ p A => @opposite p.V p.finite p.decEq p.graph p.decAdj A)
@@ -79,7 +85,10 @@ private def actualOpposite : Realization setSignature.{u} :=
 
 private theorem oppositeDepends : ObservationalDependence setSignature.{u} actualOpposite := by
   rintro ⟨⟩
-  exact ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
+  refine ⟨edgeParameters, ∅, {⟨false⟩}, ?_⟩
+  change opposite (⊤ : SimpleGraph TwoVertices.{u}) ∅ ≠
+    opposite (⊤ : SimpleGraph TwoVertices.{u}) {⟨false⟩}
+  decide
 
 private abbrev closureMembershipArena : Arena where
   signature := setSignature.{u}
@@ -93,7 +102,7 @@ private theorem closureMembershipRejects : ¬ closureMembershipArena.{u}.Law emp
   let v : TwoVertices.{u} := ⟨false⟩
   have hv : v ∈ (∅ : Finset TwoVertices.{u}) := by
     apply (@h TwoVertices inferInstance inferInstance ⊤ inferInstance {⟨false⟩} v).mpr
-    exact Or.inl (by simp)
+    exact Or.inl (mem_singleton_self v)
   exact Finset.notMem_empty v hv
 
 def closureMembershipFamily :
@@ -130,7 +139,7 @@ def closureMembershipAudit :
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
@@ -188,7 +197,7 @@ def boundaryMembershipAudit :
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
@@ -246,7 +255,7 @@ def oppositeMembershipAudit :
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
