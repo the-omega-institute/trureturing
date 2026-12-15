@@ -861,8 +861,7 @@ theorem compress_to_rightClosed {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : C
     exact ⟨T,hT,hTB.trans hBA⟩
 
 
-/-- The exact random-walk estimate for three cross-union families. -/
-theorem family_walk_product {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
+private theorem walk_product_unrestricted {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
     (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := by
   classical
   by_cases ht : t=0
@@ -886,5 +885,20 @@ theorem family_walk_product {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : Cross
     exact hzero (hcard.symm.trans hZeroC)
   rw [← hcard]
   exact rightClosed_walk_product (by omega) hR hC hN
+
+/-- The random-walk estimate for three cross-union families, with zero product
+when the required deficit exceeds the ground-set size. -/
+theorem family_walk_product {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
+    (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) ∧
+      (n < t → productCard G = 0) := by
+  refine ⟨walk_product_unrestricted hG,fun ht => ?_⟩
+  classical
+  have hEmpty : ∃ j, G j = ∅ := by
+    by_contra! hAll
+    choose T hT using hAll
+    have h := hG T hT
+    omega
+  obtain ⟨j,hj⟩ := hEmpty
+  exact prod_eq_zero (mem_univ j) (by simp [hj])
 
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct

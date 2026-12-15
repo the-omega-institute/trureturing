@@ -27,9 +27,9 @@ def arena : Arena where
   signature := signature
   Law R := ∀ {n : ℕ}, ∀ F G H : CubeFamily n,
     (∀ A ∈ F, ∀ B ∈ G, ∀ C ∈ H, (A ∪ B ∪ C).card+2 ≤ n) →
-    ((show ℕ from R.readout () n F)*G.card*H.card ≤ (2^(n-2))^3) ∧
-      (F.card*G.card*H.card = (2^(n-2))^3 ↔
-        ∃ Z : Finset (Fin n), Z.card=n-2 ∧
+    ((show ℕ from R.readout () n F)*G.card*H.card ≤ sharpProductLimit n) ∧
+      (F.card*G.card*H.card = sharpProductLimit n ↔
+        n < 2 ∨ ∃ Z : Finset (Fin n), Z.card=n-2 ∧
           F=Z.powerset ∧ G=Z.powerset ∧ H=Z.powerset)
 
 private theorem witness :
@@ -40,8 +40,8 @@ private theorem witness :
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hh := (h (n := 2) {∅} {∅} {∅} witness).1
-  change 2*1*1 ≤ (2^(2-2))^3 at hh
-  norm_num at hh
+  change 2*1*1 ≤ sharpProductLimit 2 at hh
+  norm_num [sharpProductLimit] at hh
 
 def familyRegistration : Registration arena (type_of% (@exact_product_bound)) where
   actual := actual

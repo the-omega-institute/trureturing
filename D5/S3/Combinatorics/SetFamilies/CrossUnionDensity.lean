@@ -405,10 +405,10 @@ private theorem productDensity_nondeficient {n t : ℕ} {G : Fin 3 → CubeFamil
 private theorem walk_density {n t : ℕ} {G : Fin 3 → CubeFamily n}
     (hG : CrossOmit t G) : productDensity G ≤ (5/8)^(3*t) := by
   rw [productDensity_eq, div_le_iff₀ (by positivity), mul_comm]
-  have hp := family_walk_product hG
-  rw [productCard,Nat.cast_prod] at hp
   have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
     (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+  have hp := (family_walk_product hG).1
+  rw [productCard,Nat.cast_prod] at hp
   have hs₁ : Real.sqrt 5 ≤ (9/4 : ℝ) :=
     Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
   calc
@@ -868,29 +868,25 @@ private theorem right_closed_product_bound {n : ℕ} (hn : 2 ≤ n)
   have hDef := hF S hS
   exact ⟨B,hB,by omega⟩
 
-/-- A cross two-union triple has bounded product. Equality supplies a member
-of size `n - 2` in each original family. -/
+/-- The largest possible product for three cross two-union families on `Fin n`. -/
+def sharpProductLimit (n : ℕ) : ℕ := if 2 ≤ n then (2^(n-2))^3 else 0
+
+/-- Equality at the positive product bound supplies a member of size
+`n - 2` in each original family. -/
 theorem cross_two_bound_and_maximal {n : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit 2 G) :
-    productCard G ≤ (2^(n-2))^3 ∧
-      (productCard G = (2^(n-2))^3 → ∀ j, ∃ A ∈ G j, A.card = n-2) := by
+    productCard G ≤ sharpProductLimit n ∧
+      (2 ≤ n → productCard G = sharpProductLimit n →
+        ∀ j, ∃ A ∈ G j, A.card = n-2) := by
   classical
   by_cases hn : 2 ≤ n
-  · obtain ⟨C,hC,hR,hcard,_,hpre⟩ := compress_to_rightClosed hG
+  · simp only [sharpProductLimit,ite_eq_left hn]
+    obtain ⟨C,hC,hR,hcard,_,hpre⟩ := compress_to_rightClosed hG
     obtain ⟨hb,he⟩ := right_closed_product_bound hn hC hR
-    refine ⟨hcard ▸ hb,fun h j => ?_⟩
+    refine ⟨hcard ▸ hb,fun _ h j => ?_⟩
     obtain ⟨A,hA,hSize⟩ := he (hcard.trans h) j
     obtain ⟨B,hB,hBA⟩ := hpre j A hA
     exact ⟨B,hB,hBA.trans hSize⟩
-  · have hEmpty : ∃ j, G j = ∅ := by
-      by_contra! hAll
-      choose T hT using hAll
-      have h := hG T hT
-      omega
-    obtain ⟨j,hj⟩ := hEmpty
-    have hzero : productCard G = 0 := prod_eq_zero (mem_univ j) (by simp [hj])
-    rw [hzero]
-    refine ⟨Nat.zero_le _,fun he => ?_⟩
-    have hp : (0:ℕ) < (2^(n-2))^3 := by positivity
-    omega
+  · have h := (family_walk_product hG).2 (by omega)
+    simp [sharpProductLimit,hn,h]
 
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct

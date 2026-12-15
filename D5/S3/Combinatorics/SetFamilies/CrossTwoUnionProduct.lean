@@ -66,19 +66,20 @@ private theorem common_powerset_of_maximal {n : ℕ} (hn : 2 ≤ n) {G : Fin 3 �
 
 
 private theorem cross_two_product {n : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit 2 G) :
-    productCard G ≤ (2^(n-2))^3 ∧
-      (productCard G = (2^(n-2))^3 ↔
-        ∃ Z : Finset (Fin n), Z.card = n-2 ∧ ∀ j, G j = Z.powerset) := by
+    productCard G ≤ sharpProductLimit n ∧
+      (productCard G = sharpProductLimit n ↔
+        n < 2 ∨ ∃ Z : Finset (Fin n), Z.card = n-2 ∧ ∀ j, G j = Z.powerset) := by
   obtain ⟨hb,he⟩ := cross_two_bound_and_maximal hG
-  refine ⟨hb,fun h => ?_,?_⟩
-  · have hmax := he h
-    have hn : 2 ≤ n := by
-      choose T hT _ using hmax
-      have hSize := hG T hT
-      omega
-    exact common_powerset_of_maximal hn hG hmax h
-  · rintro ⟨Z,hZ,hPower⟩
+  refine ⟨hb,?_⟩
+  by_cases hn : 2 ≤ n
+  · simp only [sharpProductLimit,ite_eq_left hn,not_lt.mpr hn,false_or] at *
+    refine ⟨fun h => common_powerset_of_maximal hn hG (he hn h) h,?_⟩
+    rintro ⟨Z,hZ,hPower⟩
     simp [productCard,hPower,hZ]
+  · have hlt : n < 2 := by omega
+    have hzero : sharpProductLimit n = 0 := by simp [sharpProductLimit,hn]
+    have hprod : productCard G = 0 := Nat.eq_zero_of_le_zero (hzero ▸ hb)
+    simp [hzero,hprod,hlt]
 
 private theorem three_union_eq {n : ℕ} (A B C : Finset (Fin n)) :
     univ.biUnion (![A,B,C] : Fin 3 → Finset (Fin n)) = A ∪ B ∪ C := by
@@ -101,9 +102,9 @@ private theorem union_eq_biUnion {n : ℕ} (A : Fin 3 → Finset (Fin n)) :
 
 theorem exact_product_bound {n : ℕ} (F G H : CubeFamily n)
     (h : ∀ A ∈ F, ∀ B ∈ G, ∀ C ∈ H, (A ∪ B ∪ C).card+2 ≤ n) :
-    (F.card*G.card*H.card ≤ (2^(n-2))^3) ∧
-      (F.card*G.card*H.card = (2^(n-2))^3 ↔
-        ∃ Z : Finset (Fin n), Z.card=n-2 ∧
+    (F.card*G.card*H.card ≤ sharpProductLimit n) ∧
+      (F.card*G.card*H.card = sharpProductLimit n ↔
+        n < 2 ∨ ∃ Z : Finset (Fin n), Z.card=n-2 ∧
           F=Z.powerset ∧ G=Z.powerset ∧ H=Z.powerset) := by
   let Fs : Fin 3 → CubeFamily n := ![F,G,H]
   have hCross : CrossOmit 2 Fs := by
@@ -119,10 +120,12 @@ theorem exact_product_bound {n : ℕ} (F G H : CubeFamily n)
   refine ⟨hb,?_⟩
   rw [he]
   constructor
-  · rintro ⟨Z,hZ,hs⟩
-    exact ⟨Z,hZ,hs 0,hs 1,hs 2⟩
-  · rintro ⟨Z,hZ,hF,hG,hH⟩
-    refine ⟨Z,hZ,fun j => ?_⟩
-    fin_cases j <;> assumption
+  · rintro (hlt|⟨Z,hZ,hs⟩)
+    · exact Or.inl hlt
+    · exact Or.inr ⟨Z,hZ,hs 0,hs 1,hs 2⟩
+  · rintro (hlt|⟨Z,hZ,hF,hG,hH⟩)
+    · exact Or.inl hlt
+    · refine Or.inr ⟨Z,hZ,fun j => ?_⟩
+      fin_cases j <;> assumption
 
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct

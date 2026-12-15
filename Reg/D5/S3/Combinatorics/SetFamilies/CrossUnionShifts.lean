@@ -31,11 +31,6 @@ theorem emptyOnly_cross {n t : ℕ} (ht : t ≤ n) : CrossOmit t (emptyOnly n) :
     simp [hb]
   simpa [he] using ht
 
-theorem emptyOnly_rightClosed {n : ℕ} (j : Fin 3) : RightClosed (emptyOnly n j) := by
-  intro A hA x hx
-  have he : A = ∅ := mem_singleton.mp hA
-  simp [he] at hx
-
 theorem actual_dependence : ObservationalDependence signature actual := by
   intro i
   refine ⟨0,(fun _ => (∅ : CubeFamily 0)),emptyOnly 0,?_⟩
@@ -73,11 +68,12 @@ def compressedFamilyRegistration :
 def walkArena : Arena where
   signature := signature
   Law R := ∀ {n t : ℕ} {G : Fin 3 → CubeFamily n}, CrossOmit t G →
-    ((show ℕ from R.readout () n G) : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t)
+    ((show ℕ from R.readout () n G) : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) ∧
+      (n < t → productCard G = 0)
 
 private theorem walk_rejected : ¬ walkArena.Law rejected := by
   intro h
-  have hbad := h (n := 1) (t := 1) (G := emptyOnly 1) (emptyOnly_cross (by decide))
+  have hbad := (h (n := 1) (t := 1) (G := emptyOnly 1) (emptyOnly_cross (by decide))).1
   change (2 : ℝ) ≤ (2:ℝ)^(3*1)*((Real.sqrt 5-1)/2)^(3*1) at hbad
   have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
     (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
@@ -157,7 +153,7 @@ noncomputable def walkRegistration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","fn","arg","arg"]
+      path := #["body","body","body","body","fn","arg","fn","arg","arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none

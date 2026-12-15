@@ -16,15 +16,15 @@ open _root_.Reg.D5.S3.Combinatorics.SetFamilies.CrossUnionShifts
 def arena : Arena where
   signature := signature
   Law R := ∀ {n : ℕ} {F : Fin 3 → CubeFamily n}, CrossOmit 2 F →
-    (show ℕ from R.readout () n F) ≤ (2^(n-2))^3 ∧
-      (productCard F = (2^(n-2))^3 → ∀ j, ∃ A ∈ F j, A.card = n-2)
+    (show ℕ from R.readout () n F) ≤ sharpProductLimit n ∧
+      (2 ≤ n → productCard F = sharpProductLimit n → ∀ j, ∃ A ∈ F j, A.card = n-2)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hh := (h (n := 2) (F := emptyOnly 2)
     (emptyOnly_cross (by decide))).1
-  change 2 ≤ (2^(2-2))^3 at hh
-  norm_num at hh
+  change 2 ≤ sharpProductLimit 2 at hh
+  norm_num [sharpProductLimit] at hh
 
 def familyRegistration : Registration arena (type_of% (@cross_two_bound_and_maximal)) where
   actual := actual
