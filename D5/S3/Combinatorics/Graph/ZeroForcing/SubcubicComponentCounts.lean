@@ -589,4 +589,136 @@ theorem order35_minimum_of_component_bound
 
 #print axioms order35_minimum_of_component_bound
 
+
+section LocalFamily
+
+open SimpleGraph
+
+variable {U : Type*} [Fintype U] [DecidableEq U]
+variable (K : SimpleGraph U) [DecidableRel K.Adj]
+
+/-- Internal white sets of rank `k + 1`, with the singleton step supplied by the ambient
+degree bound. Each later step uses a source inside this graph. -/
+def localFamily : ℕ → Finset (Finset U)
+  | 0 => univ.image fun u => {u}
+  | k + 1 => univ.biUnion fun u =>
+      ((localFamily k).filter (· ⊆ K.neighborFinset u)).biUnion fun S =>
+        (Kᶜ.neighborFinset u).image fun w => insert w S
+
+/-- Local successful sets with a common neighbor, allowing an outside extension. -/
+def localResidues (k : ℕ) : Finset (Finset U) :=
+  (localFamily K k).filter fun S => ∃ u, S ⊆ K.neighborFinset u
+
+private def componentEmbedding {H : SimpleGraph V} {C : H.ConnectedComponent}
+    (e : K ≃g C.toSimpleGraph) : U ↪ V :=
+  e.toEquiv.toEmbedding.trans (Function.Embedding.subtype C.supp)
+
+omit [DecidableEq V] [Fintype U] [DecidableEq U] [DecidableRel K.Adj] in
+private theorem mem_range_componentEmbedding {H : SimpleGraph V} {C : H.ConnectedComponent}
+    (e : K ≃g C.toSimpleGraph) (v : V) :
+    v ∈ vertices H C ↔ ∃ u, componentEmbedding K e u = v := by
+  rw [mem_vertices]
+  constructor
+  · intro hv
+    let w : C := ⟨v, hv⟩
+    exact ⟨e.symm w, congrArg Subtype.val (e.apply_symm_apply w)⟩
+  · rintro ⟨u, rfl⟩
+    exact (e u).property
+
+omit [DecidableEq V] [DecidableEq U] in
+private theorem map_subset_neighbors {H : SimpleGraph V} [DecidableRel H.Adj]
+    {C : H.ConnectedComponent} (e : K ≃g C.toSimpleGraph) (u : U) (S : Finset U) :
+    S.map (componentEmbedding K e) ⊆ H.neighborFinset (componentEmbedding K e u) ↔
+      S ⊆ K.neighborFinset u := by
+  simp only [Finset.subset_iff, Finset.forall_mem_map, mem_neighborFinset]
+  exact forall_congr' fun v => imp_congr_right fun _ => e.map_rel_iff
+
+omit [Fintype V] [DecidableEq V] [Fintype U] [DecidableEq U] [DecidableRel K.Adj] in
+private theorem map_compl_adj {H : SimpleGraph V} {C : H.ConnectedComponent}
+    (e : K ≃g C.toSimpleGraph) (u v : U) :
+    Hᶜ.Adj (componentEmbedding K e u) (componentEmbedding K e v) ↔ Kᶜ.Adj u v := by
+  rw [compl_adj, compl_adj]
+  exact and_congr (not_congr (componentEmbedding K e).injective.eq_iff)
+    (not_congr e.map_rel_iff)
+
+private theorem localFamily_image {H : SimpleGraph V} [DecidableRel H.Adj]
+    {C : H.ConnectedComponent} (e : K ≃g C.toSimpleGraph)
+    (hH : ∀ u, (H.neighborFinset u).card ≤ 3) (hn : 5 ≤ Fintype.card V) (k : ℕ) :
+    (localFamily K k).image (Finset.map (componentEmbedding K e)) =
+      internal H C (k + 1) := by
+  classical
+  let f := componentEmbedding K e
+  have hf (v : V) : v ∈ vertices H C ↔ ∃ u, f u = v :=
+    mem_range_componentEmbedding K e v
+  induction k with
+  | zero =>
+    ext W
+    rw [mem_internal_one H hH hn]
+    simp only [localFamily, mem_image, mem_univ, true_and, exists_exists_eq_and, map_singleton]
+    constructor
+    · rintro ⟨u, rfl⟩
+      exact ⟨f u, (hf _).2 ⟨u, rfl⟩, rfl⟩
+    · rintro ⟨v, hv, rfl⟩
+      obtain ⟨u, rfl⟩ := (hf v).1 hv
+      exact ⟨u, rfl⟩
+  | succ k ih =>
+    ext W
+    rw [mem_internal_succ H C (by omega), ← ih]
+    simp only [localFamily, mem_image, mem_biUnion, mem_filter, mem_univ, true_and,
+      mem_neighborFinset]
+    constructor
+    · rintro ⟨_, ⟨u, S, ⟨hS, hSu⟩, w, hw, rfl⟩, rfl⟩
+      exact ⟨S.map f, ⟨S, hS, rfl⟩, f u, (hf _).2 ⟨u, rfl⟩, f w, (hf _).2 ⟨w, rfl⟩,
+        (map_subset_neighbors K e u S).2 hSu, (map_compl_adj K e u w).2 hw, map_insert _ _ _⟩
+    · rintro ⟨_, ⟨S, hS, rfl⟩, u, hu, w, hw, hSu, hadj, rfl⟩
+      obtain ⟨a, rfl⟩ := (hf u).1 hu
+      obtain ⟨b, rfl⟩ := (hf w).1 hw
+      exact ⟨insert b S, ⟨a, S, ⟨hS, (map_subset_neighbors K e a S).1 hSu⟩, b,
+        (map_compl_adj K e a b).1 hadj, rfl⟩, map_insert _ _ _⟩
+
+private theorem localResidues_image {H : SimpleGraph V} [DecidableRel H.Adj]
+    {C : H.ConnectedComponent} (e : K ≃g C.toSimpleGraph)
+    (hH : ∀ u, (H.neighborFinset u).card ≤ 3) (hn : 5 ≤ Fintype.card V) (k : ℕ) :
+    (localResidues K k).image (Finset.map (componentEmbedding K e)) =
+      extendible H C (k + 1) := by
+  classical
+  ext W
+  have hlocal := localFamily_image K e hH hn k
+  constructor
+  · intro h
+    obtain ⟨S, hS, rfl⟩ := mem_image.mp h
+    obtain ⟨hm, u, hu⟩ := mem_filter.mp hS
+    exact mem_filter.mpr ⟨hlocal ▸ mem_image.mpr ⟨S, hm, rfl⟩,
+      componentEmbedding K e u, (map_subset_neighbors K e u S).2 hu⟩
+  · intro h
+    obtain ⟨hi, u, hu⟩ := mem_filter.mp h
+    obtain ⟨S, hS, rfl⟩ := mem_image.mp (hlocal.symm ▸ hi)
+    have hWmem := mem_filter.mp hi
+    have hne := card_pos.mp (by rw [(mem_whiteSets.mp hWmem.1).1]; omega)
+    have hcenter := center_in_vertices hne hWmem.2 hu
+    obtain ⟨a, rfl⟩ := (mem_range_componentEmbedding K e u).1 hcenter
+    exact mem_image.mpr ⟨S, mem_filter.mpr ⟨hS, a, (map_subset_neighbors K e a S).1 hu⟩, rfl⟩
+
+/-- A graph isomorphism to a complement component gives its rank counts from the
+local families and the ambient number of outside vertices. -/
+theorem component_count_of_iso {H : SimpleGraph V} [DecidableRel H.Adj]
+    {C : H.ConnectedComponent} (e : K ≃g C.toSimpleGraph)
+    (hH : ∀ u, (H.neighborFinset u).card ≤ 3) (hn : 5 ≤ Fintype.card V)
+    (k : ℕ) (hk : 1 ≤ k) :
+    componentCount H (k + 1 + 1) C = (localFamily K (k + 1)).card +
+      (Fintype.card V - Fintype.card U) * (localResidues K k).card := by
+  classical
+  have hcard : (vertices H C).card = Fintype.card U := by
+    have he : univ.map (componentEmbedding K e) = vertices H C := by
+      ext v
+      simp [mem_range_componentEmbedding K e v]
+    rw [← he, card_map, card_univ]
+  rw [component_count_succ H C (by omega), hcard,
+    ← localFamily_image K e hH hn, ← localResidues_image K e hH hn,
+    card_image_of_injective _ (Finset.map_injective _), card_image_of_injective _ (Finset.map_injective _)]
+
+#print axioms component_count_of_iso
+
+end LocalFamily
+
 end D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicComponentCounts

@@ -36,6 +36,12 @@ internal sealed class SubcubicComponentCountsDocument : IScribeDocumentDefinitio
                 "Each productive triple contains three pairs, and an eligible pair belongs to at most two productive triples. Every productive pair is eligible."),
             Entry("productive_incidence", "Lower bound from productive-pair incidences", DescribeRole.Theorem,
                 "Each productive pair extends to a successful triple by every vertex outside the pair and an associated productive center. A pair in two productive triples admits every extension outside the pair. Double-counting the incidences with successful triples gives the lower bound."),
+            Entry("localFamily", "Successful sets on the component graph", DescribeRole.Definition,
+                "Start from all singletons and apply the internal first-force rule on the component graph. The parameter k indexes sets of size k plus one."),
+            Entry("localResidues", "Local sets with an outside extension", DescribeRole.Definition,
+                "Filter the local successful sets by the existence of a common neighbor in the component graph."),
+            Entry("component_count_of_iso", "Exact component counts from an isomorphic graph", DescribeRole.Theorem,
+                "At ambient order at least five and complement maximum degree at most three, the component contribution at rank k plus two equals its isomorphic graph's local count plus its local residue count at rank k plus one times the number of outside vertices. Here k is at least one. The isomorphism preserves the internal first-force rule and common-neighbor condition. A nonempty internal set has all its common neighbors inside the same component."),
             Entry("order35_minimum_of_component_bound", "Conditional minimum at order 35", DescribeRole.Theorem,
                 "If every complement component passes the rank-three score test at ambient orders five through 34, then 35 is the least order with a strict failure. The conclusion uses the order-35 witness and the separate low-order and rank exclusions."))));
 
