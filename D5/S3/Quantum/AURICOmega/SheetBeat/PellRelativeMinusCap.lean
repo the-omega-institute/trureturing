@@ -24,9 +24,7 @@ set_option warningAsError true
 set_option autoImplicit false
 
 namespace D5.S3.Quantum.AURICOmega.SheetBeat.PellRelativeMinusCap
-
 open D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
-
 noncomputable section
 
 def mobius (e x : ℚ) : ℚ := (e + x) / (1 + e * x)
@@ -288,7 +286,6 @@ private theorem abs_mobius_neg_sq_le_mobius_mul (e M m : ℚ)
           (e + -(m ^ 2)) * (1 + e * (m * K)) =
         m * (K + m) * (1 - e ^ 2) by ring]
 
-
 private theorem mobius_den_pos {e x : ℚ} (he : 0 ≤ e) (he1 : e < 1) (hx : -1 < x) :
     0 < 1 + e * x := by
   nlinarith only [mul_nonneg he (show 0 ≤ x + 1 by linarith only [hx]), he1]
@@ -340,7 +337,6 @@ private theorem ordered_pair_le {e M m T X : ℚ}
   apply mul_le_mul hPhiT hAbs (abs_nonneg _)
   unfold mobius
   positivity
-
 
 /-- A negative lower endpoint selects the uniform radius. A positive lower
 endpoint retains the actual larger side coordinate. -/
@@ -610,7 +606,6 @@ structure Coefficients where
   z : ℚ
 
 namespace Coefficients
-
 /-- The Pell payload in the frozen matrix square, with arbitrary common scale. -/
 def payload (p : Coefficients) : Matrix (Fin 4) (Fin 4) ℚ :=
   p.w • 1 + p.x • (square 2 0 + square 2 1) + p.a • square 0 2 -
@@ -619,16 +614,13 @@ def payload (p : Coefficients) : Matrix (Fin 4) (Fin 4) ℚ :=
 def chart (p : Coefficients) : Chart :=
   ⟨2 * p.x / (p.w + p.z), (p.a + p.b) / (p.w + p.z),
     (p.w - p.z) / (p.w + p.z), (p.a - p.b) / (p.a + p.b)⟩
-
 private def pinch (c : ℚ) (r : Fin 3) (p : Coefficients) : Coefficients :=
   ⟨p.w, if r = 2 then p.x else c * p.x, if r = 0 then p.a else c * p.a,
     if r = 1 then p.b else c * p.b, if r = 2 then p.z else c * p.z⟩
-
 private def squared (p : Coefficients) : Coefficients :=
   ⟨p.w ^ 2 + 2 * p.x ^ 2 + p.a ^ 2 + p.b ^ 2 + p.z ^ 2, 2 * (p.w + p.z) * p.x,
     2 * (p.w * p.a + p.z * p.b), 2 * (p.w * p.b + p.z * p.a),
     2 * (p.w * p.z + p.x ^ 2 + p.a * p.b)⟩
-
 private def scale (s : ℚ) (p : Coefficients) : Coefficients :=
   ⟨s * p.w, s * p.x, s * p.a, s * p.b, s * p.z⟩
 
@@ -657,11 +649,9 @@ private theorem payload_sq (p : Coefficients) : p.payload * p.payload = p.square
 private theorem smul_payload (s : ℚ) (p : Coefficients) :
     s • p.payload = (p.scale s).payload := by
   simp only [payload, scale, smul_add, smul_sub, smul_smul]
-
 private theorem trace_payload (p : Coefficients) : p.payload.trace = 4 * p.w := by
   simp [payload, Matrix.trace, square, Fin.sum_univ_four]
   ring
-
 private theorem normalizedSquare_frameDephase_payload (c : ℚ) (r : Fin 3) (p : Coefficients) :
     normalizedSquare (frameDephase c r p.payload) = (p.step c r).payload := by
   rw [frameDephase_payload, normalizedSquare, payload_sq, trace_payload, smul_payload]
@@ -750,9 +740,7 @@ theorem step_positive (r : Fin 3) {c : ℚ} {p : Coefficients}
     0 < (p.step c r).w ∧ 0 ≤ (p.step c r).z ∧ 0 < (p.step c r).a ∧ 0 < (p.step c r).b := by
   fin_cases r <;> norm_num [step, pinch, squared, scale] <;>
     exact ⟨by positivity, by positivity, by positivity, by positivity⟩
-
 end Coefficients
-
 open Coefficients
 
 /-- The positive chart cap below one forces both side coefficients to be positive. -/
@@ -824,7 +812,6 @@ theorem ordered_side_pair_bound {c M : ℚ} {p : Coefficients}
     split
     · exact ⟨hAlo.trans hAhi, le_rfl⟩
     · exact ⟨hAlo.trans (le_max_left _ _), max_le hAhi hBhi⟩
-
 
 private def endpointInlet (e M r : ℚ) : Coefficients :=
   let u := (1 + e * M) * r / (1 - e)
@@ -913,7 +900,6 @@ theorem ordered_side_pair_endpoint_witness {c M r : ℚ}
       sidePinch, sideSign, e, P, L, T]
   rw [hMap, abs_neg, abs_mul, abs_of_nonneg hNonneg]
 
-
 /-- The set of scores from actual admissible rational coefficients. -/
 def orderedSidePairScores (c M : ℚ) : Set ℚ :=
   {s | ∃ p : Coefficients, 0 < p.w ∧ 0 ≤ p.z ∧ HasCap M p.chart ∧
@@ -977,7 +963,6 @@ theorem ordered_side_pair_threshold_isLUB {c : ℚ}
       hb ⟨_, ⟨p,hw,hz,hcap,rfl⟩,rfl⟩
     exact (hbq.trans hc').not_ge hb'
 
-
 /-- The row-dependent cap holds on the coefficients representing the actual
 normalized matrix step. The input cap supplies positivity of both side coefficients. -/
 theorem frameDephase_normalizedSquare_relativeMinusCap (r : Fin 3) {c M : ℚ}
@@ -991,7 +976,25 @@ theorem frameDephase_normalizedSquare_relativeMinusCap (r : Fin 3) {c M : ℚ}
   rw [Coefficients.step_chart r hc hw hz ha hb]
   exact PellRelativeMinusCap.step_relativeMinusCap r hc hc₁ hM hp
 
+/-- Advance the projective chart in chronological row order at one fixed retention. -/
+def chartFold (c : ℚ) (rows : List (Fin 3)) (p : Chart) : Chart :=
+  rows.foldl (fun q r => step c r q) p
 
+/-- Taking the positive chart commutes with the entire coefficient fold. -/
+theorem Coefficients.chart_foldl (rows : List (Fin 3)) {c : ℚ} {p : Coefficients}
+    (hc : 0 < c) (hw : 0 < p.w) (hx : 0 < p.x) (hz : 0 ≤ p.z)
+    (ha : 0 < p.a) (hb : 0 < p.b) :
+    (rows.foldl (fun q r => q.step c r) p).chart = chartFold c rows p.chart := by
+  induction rows generalizing p with
+  | nil => rfl
+  | cons r rows ih =>
+    obtain ⟨hw', hz', ha', hb'⟩ := Coefficients.step_positive r hc hw hx ha hb hz
+    have hx' : 0 < (p.step c r).x := by
+      fin_cases r <;>
+        norm_num [Coefficients.step, Coefficients.pinch, Coefficients.squared,
+          Coefficients.scale] <;> positivity
+    change (rows.foldl (fun q r => q.step c r) (p.step c r)).chart =
+      chartFold c rows (PellRelativeMinusCap.step c r p.chart)
+    rw [ih hw' hx' hz' ha' hb', Coefficients.step_chart r hc hw hz ha hb]
 end
-
 end D5.S3.Quantum.AURICOmega.SheetBeat.PellRelativeMinusCap
