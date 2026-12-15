@@ -212,21 +212,105 @@ theorem positive_part_bounds {k ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
       exact nonpos_of_neg_nonneg hp₀
     simp [max_eq_left (sub_nonpos.mpr h.le),max_eq_left hg₀]
 
+private theorem contact_gap_rate {k : ℝ} {g : ℝ × ℝ → ℝ}
+    (hg : ContDiffAt ℝ 2 g (0,k)) (hTransverse : fderiv ℝ g (0,k) (0,1) = 1)
+    {W : ℝ → ℝ} (hW : ContDiffAt ℝ 1 W 0) (hW₀ : W 0 = k)
+    (hRoot : ∀ᶠ t in 𝓝 0, g (t,W t) = 0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), W p.1 < p.2 →
+      |g p - (p.2-W p.1)| ≤ C*(|p.1|+|p.2-k|)*(p.2-W p.1) := by
+  let D (p : ℝ × ℝ) := fderiv ℝ g p (0,1)
+  have hD : ContDiffAt ℝ 1 D (0,k) :=
+    (hg.fderiv_right (m := 1) (by norm_num)).clm_apply contDiffAt_const
+  obtain ⟨K,V,hV,hLip⟩ := hD.exists_lipschitzOnWith
+  obtain ⟨J,U,hU,hWLip⟩ := hW.exists_lipschitzOnWith
+  have hVEvent : ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), p ∈ V := hV
+  obtain ⟨δ,hδ,hBox⟩ := Metric.eventually_nhds_iff_ball.mp
+    (hVEvent.and ((hg.eventually (by norm_num)).mono fun _ h => h.differentiableAt (by norm_num)))
+  have hBase : (0,k) ∈ V := mem_of_mem_nhds hV
+  have hWBase : 0 ∈ U := mem_of_mem_nhds hU
+  have hT : Tendsto Prod.fst (𝓝 ((0,k) : ℝ × ℝ)) (𝓝 0) :=
+    continuous_fst.continuousAt.tendsto
+  have hWT : Tendsto W (𝓝 0) (𝓝 k) := hW₀ ▸ hW.continuousAt.tendsto
+  refine ⟨K*(1+J), by positivity, ?_⟩
+  filter_upwards [Metric.ball_mem_nhds ((0,k) : ℝ × ℝ) hδ,
+    (hWT.comp hT).eventually (Metric.ball_mem_nhds k hδ), hT.eventually hU,
+    hT.eventually hRoot] with p hp hWp hpU h0
+  intro hlt
+  have hp' := Metric.mem_ball.mp hp
+  rw [Prod.dist_eq] at hp'
+  have hp₂ : p.2 ∈ Metric.ball k δ :=
+    Metric.mem_ball.mpr ((le_max_right _ _).trans_lt hp')
+  have hSeg : Icc (W p.1) p.2 ⊆ Metric.ball k δ :=
+    (convex_ball k δ).ordConnected.out hWp hp₂
+  let f (x : ℝ) := g (p.1,x)
+  have hPair (x : ℝ) (hx : x ∈ Metric.ball k δ) :
+      (p.1,x) ∈ Metric.ball ((0,k) : ℝ × ℝ) δ := by
+    rw [Metric.mem_ball,Prod.dist_eq]
+    exact max_lt ((le_max_left _ _).trans_lt hp') (Metric.mem_ball.mp hx)
+  have hSlice (x : ℝ) (hx : x ∈ Metric.ball k δ) : HasDerivAt f (D (p.1,x)) x := by
+    have hLine : HasDerivAt (fun x : ℝ => (p.1,x)) (0,1) x :=
+      (hasDerivAt_const x p.1).prodMk (hasDerivAt_id x)
+    exact (hBox _ (hPair x hx)).2.hasFDerivAt.comp_hasDerivAt_of_eq x hLine rfl
+  obtain ⟨x,hx,hSlope⟩ := exists_hasDerivAt_eq_slope f (fun x => D (p.1,x)) hlt
+    (fun x hx => (hSlice x (hSeg hx)).continuousAt.continuousWithinAt)
+    (fun x hx => hSlice x (hSeg (Ioo_subset_Icc_self hx)))
+  have hEq : g p = (p.2-W p.1)*D (p.1,x) := by
+    change D (p.1,x) = (g p-g (p.1,W p.1))/(p.2-W p.1) at hSlope
+    rw [h0,sub_zero] at hSlope
+    exact ((eq_div_iff (sub_ne_zero.mpr hlt.ne')).mp hSlope).symm.trans (mul_comm _ _)
+  have hShift := hWLip.dist_le_mul p.1 hpU 0 hWBase
+  rw [hW₀,Real.dist_eq,Real.dist_eq,sub_zero] at hShift
+  have hCoord : |x-k| ≤ (J : ℝ)*|p.1|+|p.2-k| := by
+    apply abs_le.mpr
+    constructor
+    · linarith only [hx.1, (abs_le.mp hShift).1, abs_nonneg (p.2-k)]
+    · exact (sub_le_sub_right hx.2.le k).trans
+        ((le_abs_self _).trans (le_add_of_nonneg_left (by positivity)))
+  have hDist : dist (p.1,x) ((0,k) : ℝ × ℝ) ≤ (1+(J : ℝ))*(|p.1|+|p.2-k|) := by
+    rw [Prod.dist_eq,Real.dist_eq,Real.dist_eq,sub_zero]
+    calc
+      _ ≤ |p.1|+((J : ℝ)*|p.1|+|p.2-k|) :=
+        max_le (le_add_of_nonneg_right (by positivity))
+          (hCoord.trans (le_add_of_nonneg_left (abs_nonneg _)))
+      _ ≤ _ := by
+        rw [add_mul, one_mul, mul_add]
+        linarith only [show 0 ≤ (J : ℝ)*|p.2-k| by positivity]
+  have hRate := hLip.dist_le_mul (p.1,x)
+    (hBox _ (hPair x (hSeg (Ioo_subset_Icc_self hx)))).1 (0,k) hBase
+  change D (0,k) = 1 at hTransverse
+  rw [Real.dist_eq,hTransverse] at hRate
+  calc
+    |g p-(p.2-W p.1)| = |D (p.1,x)-1| * (p.2-W p.1) := by
+      rw [hEq, show (p.2-W p.1)*D (p.1,x)-(p.2-W p.1) =
+        (D (p.1,x)-1)*(p.2-W p.1) by ring, abs_mul, abs_of_pos (sub_pos.mpr hlt)]
+    _ ≤ _ := by
+      rw [mul_assoc (K : ℝ)]
+      exact mul_le_mul_of_nonneg_right
+        (hRate.trans (mul_le_mul_of_nonneg_left hDist K.2)) (sub_nonneg.mpr hlt.le)
+
+private theorem scaledDepth_gap (t : ℝ) (y : ℝ × ℝ) :
+    (scaledDepth t y).2-(scaledDepth t y).1 = (1-y.2)/t := by
+  dsimp [scaledDepth]
+  rw [← sub_div]
+  congr 1
+  ring
 
 set_option maxHeartbeats 1000000 in
-private theorem moving_cap_deficit_bound {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+private theorem moving_cap_contact_face_rate {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let M := -k^2 - (k^2*deriv (anchorScaleCoefficient rho) 1 +
       deriv (leadingGap rho) 1/k^3)/(2*radialCoefficient rho rho 1)
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
       lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
-    ∃ W : ℝ → ℝ, W 0 = k ∧ HasDerivAt W M 0 ∧
-      (∀ᶠ p in 𝓝 (0,k), 0 < p.1 → ∃ y ∈ cappedUnitDirections, H p y = Q p) ∧
-      ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+    ∃ (W : ℝ → ℝ) (C : ℝ), W 0 = k ∧ HasDerivAt W M 0 ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧
+      (∀ᶠ p in 𝓝 (0,k), 0 < p.1 → ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
+        ∀ z ∈ cappedUnitDirections, H p z = Q p →
+          z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
+      ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
         ∀ y ∈ cappedUnitDirections, H p y = Q p →
-          (1-ε)*p.1*max 0 (p.2-W p.1) ≤ 1-y.1.2 ∧
-          1-y.1.2 ≤ (1+ε)*p.1*max 0 (p.2-W p.1) := by
+          let x := scaledDepth p.1 y.1
+          |(x.2-x.1)-max 0 (p.2-W p.1)| ≤ C*(p.1+|p.2-k|)*max 0 (p.2-W p.1) := by
   intro k M H Q
   obtain ⟨_,hA,_,_,hk,hBalance,_,_,s,hs0,hs,hStat,hUnique,hZero⟩ :=
     moving_stationary_branch hRoot (k := k) rfl
@@ -249,7 +333,7 @@ private theorem moving_cap_deficit_bound {rho : ℝ} (hRoot : anchorRadialNumera
   have hUeqOn : ∀ᶠ t : ℝ in 𝓝 0, 0 < t → U t = W t :=
     eventually_nhdsWithin_iff.mp hUeq
   let g (p : ℝ × ℝ) := (s p).2 - (s p).1
-  have hg : ContDiffAt ℝ 1 g (0,k) := (hs.snd.sub hs.fst).of_le (by norm_num)
+  have hg : ContDiffAt ℝ 2 g (0,k) := hs.snd.sub hs.fst
   have hT : fderiv ℝ g (0,k) (0,1) = 1 := by
     let j (w : ℝ) : ℝ × ℝ := (0,w)
     have hLine : HasDerivAt j (0,1) k :=
@@ -261,17 +345,23 @@ private theorem moving_cap_deficit_bound {rho : ℝ} (hRoot : anchorRadialNumera
   have hUZero : ∀ᶠ t in 𝓝 0, g (t,U t) = 0 :=
     hRootU.mono fun _ hh => sub_eq_zero.mpr hh
   have hInterior := interior_optimizer_depth hRoot rfl hUnique
-  have hExist : ∀ᶠ p in 𝓝 (0,k), 0 < p.1 → ∃ y ∈ cappedUnitDirections, H p y = Q p :=
-    hUOpt.mono fun p hp ht => by
-      obtain ⟨x,d,hxd,hValue,_⟩ := hp ht
-      exact ⟨(x,d),hxd,hValue⟩
-  refine ⟨W,hW0,hWM,hExist,?_⟩
-  intro ε hε
-  have hBound := positive_part_bounds hε.1 hε.2 hg hT hU.continuousAt hU0 hUZero
+  have hExist : ∀ᶠ p in 𝓝 (0,k), 0 < p.1 → ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
+      ∀ z ∈ cappedUnitDirections, H p z = Q p →
+        z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1) :=
+    hWOpt.mono fun p hp ht => by
+      obtain ⟨x,d,hxd,hValue,hActive,hClass⟩ := hp ht
+      refine ⟨(x,d),hxd,hValue,?_⟩
+      intro z hz hVal
+      have he := ((hClass z hz).mp hVal).1
+      exact ⟨he,he ▸ hActive⟩
+  obtain ⟨C,hC,hBound⟩ := contact_gap_rate hg hT (hU.of_le (by norm_num)) hU0 hUZero
+  refine ⟨W,C,hW0,hWM,hW,hC,hExist,?_⟩
   filter_upwards [hBound,hUOpt,hInterior,
     (continuous_fst.continuousAt.tendsto (x := (0,k))).eventually hUeqOn] with
     p hBounds hOpt hInner hEq
   intro ht y hy hValue
+  dsimp only
+  rw [scaledDepth_gap]
   obtain ⟨x,d,_,_,hActive,hClass⟩ := hOpt ht
   have hDepth := ((hClass y hy).mp hValue).1
   rw [← hDepth, hEq ht] at hActive
@@ -284,16 +374,48 @@ private theorem moving_cap_deficit_bound {rho : ℝ} (hRoot : anchorRadialNumera
       rw [hActual]
       dsimp [depths,g]
       ring
-    have hG : 0 ≤ g p := by
-      by_contra! hn
-      have hp : 0 < p.2 - W p.1 := sub_pos.mpr (lt_of_not_ge hContact)
-      rw [max_eq_left hn.le, max_eq_right hp.le] at hBounds
-      exact (not_le_of_gt (mul_pos (sub_pos.mpr hε.2) hp)) hBounds.1
-    rw [max_eq_right hG] at hBounds
-    rw [hDeficit]
-    constructor
-    · simpa only [mul_left_comm, mul_assoc] using mul_le_mul_of_nonneg_left hBounds.1 ht.le
-    · simpa only [mul_left_comm, mul_assoc] using mul_le_mul_of_nonneg_left hBounds.2 ht.le
+    have hlt := lt_of_not_ge hContact
+    rw [hDeficit, mul_comm p.1 (g p), mul_div_cancel_right₀ _ ht.ne',
+      max_eq_right (sub_nonneg.mpr hlt.le)]
+    simpa only [abs_of_pos ht] using hBounds hlt
+
+set_option maxHeartbeats 1000000 in
+private theorem moving_cap_deficit_bound {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+    let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
+    let M := -k^2 - (k^2*deriv (anchorScaleCoefficient rho) 1 +
+      deriv (leadingGap rho) 1/k^3)/(2*radialCoefficient rho rho 1)
+    let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    ∃ W : ℝ → ℝ, W 0 = k ∧ HasDerivAt W M 0 ∧
+      (∀ᶠ p in 𝓝 (0,k), 0 < p.1 → ∃ y ∈ cappedUnitDirections, H p y = Q p) ∧
+      ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+        ∀ y ∈ cappedUnitDirections, H p y = Q p →
+          (1-ε)*p.1*max 0 (p.2-W p.1) ≤ 1-y.1.2 ∧
+          1-y.1.2 ≤ (1+ε)*p.1*max 0 (p.2-W p.1) := by
+  intro k M H Q
+  obtain ⟨W,C,hW₀,hWM,_,_,hExist,hRate⟩ := moving_cap_contact_face_rate hRoot
+  refine ⟨W,hW₀,hWM,hExist.mono (fun _ h ht => ?_),?_⟩
+  · obtain ⟨y,hy,hValue,_⟩ := h ht
+    exact ⟨y,hy,hValue⟩
+  intro ε hε
+  have hNear : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), C*(p.1+|p.2-k|) < ε := by
+    have hc : ContinuousAt (fun p : ℝ × ℝ => C*(p.1+|p.2-k|)) (0,k) := by fun_prop
+    exact hc.eventually (Iio_mem_nhds (by simpa using hε.1))
+  filter_upwards [hNear,hRate] with p hp hRate
+  intro ht y hy hValue
+  let b := max 0 (p.2-W p.1)
+  have hb : 0 ≤ b := le_max_left _ _
+  have h := hRate ht y hy hValue
+  change |(scaledDepth p.1 y.1).2-(scaledDepth p.1 y.1).1-b| ≤ C*(p.1+|p.2-k|)*b at h
+  rw [scaledDepth_gap] at h
+  obtain ⟨hL,hU⟩ := abs_le.mp (h.trans (mul_le_mul_of_nonneg_right hp.le hb))
+  change (1-ε)*p.1*b ≤ 1-y.1.2 ∧ 1-y.1.2 ≤ (1+ε)*p.1*b
+  constructor
+  · have hlo : (1-ε)*b ≤ (1-y.1.2)/p.1 := by linarith only [hL]
+    simpa only [mul_right_comm] using (le_div_iff₀ ht).mp hlo
+  · have hup : (1-y.1.2)/p.1 ≤ (1+ε)*b := by linarith only [hU]
+    simpa only [mul_right_comm] using (div_le_iff₀ ht).mp hup
 
 theorem tendsto_of_relative_error {f g : ℝ → ℝ} {L : Filter ℝ} {a : ℝ} (hg : Tendsto g L (𝓝 a))
     (hBounds : ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ᶠ t in L,
