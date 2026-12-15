@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/VertexConnectivity/ShapeLProduct
    mirror-E: none(waiver:no-computational-evidence)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Basic]
+   anchors: [lake/module/D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL]
    utility: none
    digest: A regular shape (L) product graph with a six-vertex separating set. -/
 
