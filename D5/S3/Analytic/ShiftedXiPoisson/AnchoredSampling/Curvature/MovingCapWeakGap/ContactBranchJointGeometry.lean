@@ -395,25 +395,26 @@ private theorem normalized_depth_radius {η s : ℝ} {w : ℝ × ℝ}
     (Real.lt_sqrt (abs_nonneg _)).2 (by rw [sq_abs]; nlinarith only [hSq,sq_nonneg w.1])⟩
 
 /-- The rescaled depth projection of the branch disagreement stays in a fixed ball. -/
-theorem nominal_scaled_depth_support
+theorem variable_scaled_depth_support
     {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹))
+    {w : ℝ → ℝ} (hw : Tendsto w (𝓝[>] (0:ℝ)) (𝓝 k))
     {x : ℝ → ℝ × ℝ}
     (hX : ∀ᶠ t in 𝓝[>] (0:ℝ),
-      let d := movingJointDirection rho (capAt rho (t,k)) k (t,x t)
+      let d := movingJointDirection rho (capAt rho (t,w t)) (w t) (t,x t)
       (depths (t,x t),d) ∈ cappedUnitDirections ∧
-        contactHessian rho (t,k) (depths (t,x t),d) = contactInfimum rho (t,k))
+        contactHessian rho (t,w t) (depths (t,x t),d) = contactInfimum rho (t,w t))
     {s : ℝ → ℝ} (hs : Tendsto s (𝓝[>] (0:ℝ)) (𝓝 0))
     (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t) :
     ∃ R > 0, ∀ᶠ t in 𝓝[>] (0:ℝ),
-      let d := movingJointDirection rho (capAt rho (t,k)) k (t,x t)
-      ∀ (w : ℝ × ℝ) (b : ℝ),
-        (s t • w+x t,b) ∈ branchDisagreementEvent rho k ((s t)^2) d t → ‖w‖ < R := by
+      let d := movingJointDirection rho (capAt rho (t,w t)) (w t) (t,x t)
+      ∀ (v : ℝ × ℝ) (b : ℝ),
+        (s t • v+x t,b) ∈ branchDisagreementEvent rho (w t) ((s t)^2) d t → ‖v‖ < R := by
   subst k
   let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹)
   let F := 𝓝[>] (0:ℝ)
-  let H (t : ℝ) := contactHessian rho (t,k)
-  let Q (t : ℝ) := contactInfimum rho (t,k)
+  let H (t : ℝ) := contactHessian rho (t,w t)
+  let Q (t : ℝ) := contactInfimum rho (t,w t)
   let A := anchorScaleCoefficient rho 1
   let D := radialCoefficient rho rho 1
   let G := jointSeparation rho (0,k,k)
@@ -435,7 +436,7 @@ theorem nominal_scaled_depth_support
   obtain ⟨_,_,α,hα,hModel⟩ := moving_cap_joint_depth_direction_error hRoot η hη
   refine ⟨Real.sqrt (1/η),by positivity,?_⟩
   have ht : Tendsto (fun t : ℝ => t) F (𝓝 0) := nhdsWithin_le_nhds
-  have hPath := ht.prodMk_nhds (tendsto_const_nhds (x := k))
+  have hPath := ht.prodMk_nhds hw
   have hPos : ∀ᶠ t in F, 0 < t := self_mem_nhdsWithin
   have hSmall : ∀ᶠ t in F, (s t)^2 < α := by
     have h := (hs.pow 2).eventually (Iio_mem_nhds (show (0:ℝ)^2<α by simpa using hα))
@@ -443,17 +444,17 @@ theorem nominal_scaled_depth_support
   filter_upwards [hX,hS,hPos,hSmall,hPath.eventually hModel,
     hPath.eventually (moving_cap_contact_observation_independent hRoot)]
     with t hXt hSt htt hSmall hModel hInv
-  intro d w b hb
-  let z := s t • w+x t
+  intro d v b hb
+  let z := s t • v+x t
   change (depths (t,x t),d) ∈ cappedUnitDirections ∧
     H t (depths (t,x t),d) = Q t at hXt
   obtain ⟨y,hy,hyQ,hμ,_,_,hNear⟩ := hModel htt
   obtain ⟨hyDepth,_,_⟩ := hInv htt (depths (t,x t),d) hXt.1 hXt.2 y hy hyQ
   have hxEq : scaledDepth t y.1 = x t := by
     rw [show y.1 = depths (t,x t) from hyDepth]
-    apply Prod.ext <;> dsimp [depths,scaledDepth] <;> field_simp [htt.ne'] <;> ring
+    exact scaled_depth_of_depths htt.ne' (x t)
   have hClose (θ : ℝ) (hGate : (restoredDepth t z,θ) ∈
-      contactSamples (H t) d (Q t+(s t)^2*t^2)) : ‖w‖ < Real.sqrt (1/η) := by
+      contactSamples (H t) d (Q t+(s t)^2*t^2)) : ‖v‖ < Real.sqrt (1/η) := by
     let dir := angleDirection d θ
     let y' := (restoredDepth t z,dir)
     have hy' : y' ∈ cappedUnitDirections := ⟨hGate.1,angleDirection_unit hXt.1.2 θ⟩
@@ -465,22 +466,39 @@ theorem nominal_scaled_depth_support
     have hz' : scaledDepth t y'.1 = z := scaledDepth_of_restored htt.ne' z
     have hzOrd : z.1 ≤ z.2 := by rw [← hz']; exact scaledDepth_feasible htt hy'.1
     have ha : (H t y'-Q t)/t^2 < (s t)^2 := (div_lt_iff₀ (sq_pos_of_pos htt)).2 (by linarith only [hPass])
-    have hμ' : 0 ≤ (movingGradient rho ((t,k),x t)).2 := by simpa only [hxEq] using hμ
+    have hμ' : 0 ≤ (movingGradient rho ((t,w t),x t)).2 := by simpa only [hxEq] using hμ
     have hEst := hClose.2
     change |(H t y'-Q t)/t^2 -
-        ((movingGradient rho ((t,k),scaledDepth t y.1)).2*((scaledDepth t y'.1).2-(scaledDepth t y'.1).1)+
+        ((movingGradient rho ((t,w t),scaledDepth t y.1)).2*((scaledDepth t y'.1).2-(scaledDepth t y'.1).1)+
           5*A*((scaledDepth t y'.1).1-(scaledDepth t y.1).1)^2+
           D*((scaledDepth t y'.1).2-(scaledDepth t y.1).2)^2+G*(directionDet y.2 y'.2/t)^2)| ≤
       η*(((scaledDepth t y'.1).1-(scaledDepth t y.1).1)^2+
          ((scaledDepth t y'.1).2-(scaledDepth t y.1).2)^2+(directionDet y.2 y'.2/t)^2) at hEst
-    have hX : z.1-(x t).1 = s t*w.1 := by change s t*w.1+(x t).1-(x t).1 = _; ring
-    have hY : z.2-(x t).2 = s t*w.2 := by change s t*w.2+(x t).2-(x t).2 = _; ring
+    have hX : z.1-(x t).1 = s t*v.1 := by change s t*v.1+(x t).1-(x t).1 = _; ring
+    have hY : z.2-(x t).2 = s t*v.2 := by change s t*v.2+(x t).2-(x t).2 = _; ring
     rw [hz',hxEq,hX,hY] at hEst
     exact normalized_depth_radius hη hSt
       (local_depth_budget hη₁ hη₂ hη₃ hμ' (sub_nonneg.mpr hzOrd) hEst ha)
   rcases hb with ⟨h,_⟩ | ⟨h,_⟩
   · exact hClose _ h.2
   · exact hClose _ h.2
+
+/-- The nominal cap has the same rescaled depth support bound. -/
+theorem nominal_scaled_depth_support
+    {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+    (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹))
+    {x : ℝ → ℝ × ℝ}
+    (hX : ∀ᶠ t in 𝓝[>] (0:ℝ),
+      let d := movingJointDirection rho (capAt rho (t,k)) k (t,x t)
+      (depths (t,x t),d) ∈ cappedUnitDirections ∧
+        contactHessian rho (t,k) (depths (t,x t),d) = contactInfimum rho (t,k))
+    {s : ℝ → ℝ} (hs : Tendsto s (𝓝[>] (0:ℝ)) (𝓝 0))
+    (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t) :
+    ∃ R > 0, ∀ᶠ t in 𝓝[>] (0:ℝ),
+      let d := movingJointDirection rho (capAt rho (t,k)) k (t,x t)
+      ∀ (w : ℝ × ℝ) (b : ℝ),
+        (s t • w+x t,b) ∈ branchDisagreementEvent rho k ((s t)^2) d t → ‖w‖ < R :=
+  variable_scaled_depth_support hRoot hk tendsto_const_nhds hX hs hS
 
 end
 

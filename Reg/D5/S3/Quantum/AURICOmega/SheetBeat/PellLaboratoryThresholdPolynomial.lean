@@ -120,3 +120,109 @@ def thresholdRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial
 end
+
+namespace Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial
+
+private abbrev rootSignature : Signature where
+  Params := ℝ
+  State _ := Polynomial ℤ
+  Role := Bool
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private noncomputable def rootActual : Realization rootSignature :=
+  realize rootSignature (fun _ x p => p.eval₂ (Int.castRingHom ℝ) x) (fun e => nomatch e)
+
+private noncomputable def rootRejected (role : Bool) : Realization rootSignature :=
+  realize rootSignature
+    (fun j x p => if j = role then 0 else p.eval₂ (Int.castRingHom ℝ) x)
+    (fun e => nomatch e)
+
+noncomputable def rootArena : Arena where
+  signature := rootSignature
+  Law R := ∀ {p q : Polynomial ℤ} {x : ℝ}, p.IsPrimitive →
+    Irreducible (p.map (Int.castRingHom ℚ)) →
+    R.readout false x p = 0 → R.readout true x q = 0 → p ∣ q
+
+private theorem rejectsRoot (role : Bool) : ¬ rootArena.Law (rootRejected role) := by
+  intro h
+  have hp := (monic_X (R := ℤ)).isPrimitive
+  have hirr : Irreducible ((X : Polynomial ℤ).map (Int.castRingHom ℚ)) := by
+    rw [map_X]
+    exact irreducible_X
+  cases role
+  · have hdvd := h (p := X) (q := X - 1) (x := 1) hp hirr
+      (by simp [rootRejected, realize]) (by simp [rootRejected, realize])
+    have hz := X_dvd_iff.mp hdvd
+    simp at hz
+  · have hdvd := h (p := X) (q := 1) (x := 0) hp hirr
+      (by simp [rootRejected, realize]) (by simp [rootRejected, realize])
+    exact not_isUnit_X (isUnit_of_dvd_one hdvd)
+
+noncomputable def rootFamily : Registration rootArena (type_of% @dvd_of_real_eval_zero) where
+  actual := rootActual
+  bridge := Iff.rfl
+  variation := ⟨@dvd_of_real_eval_zero, rootRejected false, rejectsRoot false⟩
+  sensitivity := by
+    constructor
+    · intro role
+      refine ⟨rootRejected role, ?_, rfl, rejectsRoot role⟩
+      intro other unequal
+      funext x p
+      simp only [rootActual, rootRejected, realize]
+      exact (ite_eq_right (show (other : Bool) ≠ role from unequal)).symm
+    · intro e
+      exact nomatch e
+  dependence := by
+    intro role
+    refine ⟨(0 : ℝ), (0 : Polynomial ℤ), (1 : Polynomial ℤ), ?_⟩
+    change eval₂ (Int.castRingHom ℝ) 0 (0 : Polynomial ℤ) ≠
+      eval₂ (Int.castRingHom ℝ) 0 (1 : Polynomial ℤ)
+    rw [eval₂_zero, eval₂_one]
+    exact zero_ne_one
+
+set_option linter.style.longLine false in
+noncomputable def realRootRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@dvd_of_real_eval_zero)
+    (type_of% (realize rootSignature (fun _ x p => p.eval₂ (Int.castRingHom ℝ) x)
+      (fun e => nomatch e))) Type Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial.dvd_of_real_eval_zero.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial.rootFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨rootArena⟩
+  objectArena := .source ⟨rootArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source rootArena ⟨rootFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize rootSignature (fun _ x p => p.eval₂ (Int.castRingHom ℝ) x)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial
+    definition := none
+    coordinates := #[2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "domain", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }, {
+      path := #["body", "body", "body", "body", "body", "body", "domain", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reg.D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial

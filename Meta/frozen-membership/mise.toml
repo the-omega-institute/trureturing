@@ -1,17 +1,35 @@
-# Source 5441d3851cd1244d3197de4a4668fc54b578f454
+# Source da5b3353b581b51a2d496d5618c846588633b3c0
 [tools."http:trureturing-frozen-refresh"]
-version = "0.1.0-alpha.10.pr.203"
+version = "0.1.0-alpha.11.pr.466"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-frozen-refresh".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.10.pr.203/trureturing-frozen-refresh-linux-aarch64.tar.gz"
-checksum = "sha256:410b897c577cab7c5e38aea4b4d8861397a06f820b956d7a1ecee67d735369bb"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.11.pr.466/trureturing-frozen-refresh-linux-aarch64.tar.gz"
+checksum = "sha256:fc87474be1649a34cb89b50f2b84267a53063492b42d092e5f1909bee89d480c"
 
 [tools."http:trureturing-frozen-refresh".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.10.pr.203/trureturing-frozen-refresh-linux-x86_64.tar.gz"
-checksum = "sha256:feacda1cf53e50e131a341deb038318ea2bab01fcac5ec2ce4a35c9fb5c70735"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.11.pr.466/trureturing-frozen-refresh-linux-x86_64.tar.gz"
+checksum = "sha256:e894e179c9c3e7a6796bc9c4d5be9abc6d313e5a2b5af400afdad49402357adc"
 
 [tools."http:trureturing-frozen-refresh".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.10.pr.203/trureturing-frozen-refresh-macos-aarch64.tar.gz"
-checksum = "sha256:177f80c588ea37468f54a48f50ba8faaa8982038e49812630394d8b4962c9db1"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.11.pr.466/trureturing-frozen-refresh-macos-aarch64.tar.gz"
+checksum = "sha256:9c598ea90228f35b736d50d93fc6bccab3d2885a75bfba21c152bd5f18dd7b2d"
+
+# Source 412a163f7b8f7b73feb9fd95fb6e89309d0f2ea8
+[tools."http:trureturing-compiled-judge-runtime"]
+version = "0.1.0-beta.6.pr.465"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.6.pr.465/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+checksum = "sha256:d39d16773b2c36e4d5cb9d1c4d7bce7eb207df07e092a21abd6215c415768c85"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.6.pr.465/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+checksum = "sha256:2bbbc1b700355b38123710e04d2e813c4fb5a3c71075c1ae2b92702a795a894e"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.6.pr.465/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+checksum = "sha256:3166667321ccb7405c471bf7010a83dfde399e95d4ed3771d05eb4ed41c9fee9"

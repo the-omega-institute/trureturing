@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2608.09136v2
 claim: "Conjecture 19 proposes p^(2e−2) scaling for the full linear complete permutation polynomial count at prime-power moduli."
 strata_touched:
   - D5/S3/Algebra/FiniteRings/TelveenusAffineCountRefutation
+  - D5/S3/Algebra/FiniteRings/Telveenus/Counts
 license: citation-only
 triage: anchor
 ---
@@ -77,3 +78,47 @@ Theorem 16 gives the full count at positive exponents and hence the
 discrepancy with the printed scaling.
 [Hu and Sha, Corollary 1.4](https://arxiv.org/pdf/1612.04539v4)
 [Telveenus, Theorem 16](https://arxiv.org/pdf/2608.09136v2#page=5)
+
+## Cubic extension in §4
+
+Section 4 asks for the counts of cubic permutation and complete permutation
+polynomials over the T-quaternion ring for $n>2$. Telveenus's Theorems
+13 and 15 give counts over the scalar ring $\mathbb Z/p^e\mathbb Z$ for
+$p>3$ and $e>1$. Proposition 22 treats the T-quaternion ring at $n=2$.
+[Telveenus, Theorems 13 and 15, pp. 4–5](https://arxiv.org/pdf/2608.09136v2#page=4) ·
+[Proposition 22, pp. 6–7](https://arxiv.org/pdf/2608.09136v2#page=6) ·
+[Question, §4, p. 8](https://arxiv.org/pdf/2608.09136v2#page=8)
+
+Dickson's finite-field classification covers normalized permutation
+polynomials through degree five, as identified in Fan's §1. The
+degree-three consequence used here is that no exact cubic permutes
+$\mathbb F_q$ when the characteristic is greater than three and
+$q\equiv1\pmod3$. Indeed, the $(q-1)/3$-rd power of an exact cubic
+has degree $q-1$. Its sum over the field is the negative of its
+nonzero leading coefficient, whereas a permutation would give the
+zero sum of the $(q-1)/3$-rd powers of the field elements. For
+T-quaternion residue fields above $p>3$, both $q=p$ in the split case
+and $q=p^2$ in the inert case satisfy this congruence.
+[Dickson, Annals of Mathematics 11, pp. 65–120](https://doi.org/10.2307/1967217) ·
+[Fan, §1 and Lemma 12](https://arxiv.org/pdf/1812.02080)
+
+Díaz-Vargas and Sozaya-Chan's Theorem 2.5 gives the lifting criterion
+for a finite commutative local ring with nonzero maximal ideal.
+A polynomial permutes the ring exactly when its reduction permutes
+the residue field and the reduced formal derivative has no zero there.
+For completeness, apply both tests to each of $f$ and $f+X$. Field
+components use bijectivity directly.
+[Díaz-Vargas and Sozaya-Chan, Theorem 2.5, p. 288](https://www.m-hikari.com/ija/ija-2018/ija-5-8-2018/p/diazIJA5-8-2018.pdf#page=4)
+
+Google DeepMind's Formal Papers entry gives both cubic counts at
+$n=2$, divisibility by $n^2$ for both counts, and a complete
+cubic at $n=3$. The README lists the $n>2$ formula question outside
+the formalization's scope. Its quadratic results also address
+Proposition 21.
+[Formal Papers, § Scope](https://github.com/google-deepmind/formal-papers-2026/tree/main/arxiv/2608.09136#scope) ·
+[TQuaternionLowDegPerm.lean](https://github.com/google-deepmind/formal-papers-2026/blob/main/arxiv/2608.09136/Papers/arxiv_2608_09136/TQuaternionLowDegPerm.lean)
+
+The cubic dossier records the bounded search for the two all-moduli
+counts, the frozen criterion for the prime split, and a proof of the
+modulus-three counterexample to Proposition 21.
+[Cubic count dossier](../../Problems/telveenus-2026-cubic-permutation-count.md)

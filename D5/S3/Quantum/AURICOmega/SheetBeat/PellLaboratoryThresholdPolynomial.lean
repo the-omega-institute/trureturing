@@ -152,7 +152,7 @@ private theorem eval_scoreDenominator (c : ℝ) (gs : List (Fin 64)) :
   change ((evaluate c).mapMatrix _).trace = _
   rw [eval_projectivePolynomialFold]
 
-private theorem dvd_of_real_eval_zero
+theorem dvd_of_real_eval_zero
     {p q : Polynomial ℤ} {x : ℝ} (hp : p.IsPrimitive)
     (hirr : Irreducible (p.map (Int.castRingHom ℚ)))
     (hx : p.eval₂ (Int.castRingHom ℝ) x = 0)

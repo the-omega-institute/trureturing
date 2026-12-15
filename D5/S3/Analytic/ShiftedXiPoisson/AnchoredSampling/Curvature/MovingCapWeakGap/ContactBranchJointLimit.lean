@@ -195,7 +195,7 @@ theorem normalized_slice_uniform_bound {a d c t s G C : ℝ}
     _ ≤ 8*(2*C*s/G)*t := by gcongr
     _ = (16*C/G)*(t*s) := by ring
 
-private theorem cut_boundary_null (cutoff : ℝ) :
+theorem cut_boundary_null (cutoff : ℝ) :
     (volume : Measure (ℝ × ℝ)) {z | z.1-z.2 = cutoff} = 0 := by
   let boundary : Set (ℝ × ℝ) := {z | z.1-z.2 = cutoff}
   have measurableBoundary : MeasurableSet boundary :=
@@ -228,7 +228,7 @@ private theorem ellipse_cut_height {H D : ℝ} (hH : 0 < H) (hD : 0 < D)
   · exact (Real.lt_sqrt hSign).2 hStrict
   · exact (lt_of_not_ge hSign).trans_le (Real.sqrt_nonneg _)
 
-private theorem weighted_integral_cut_endpoints {H D cutoff : ℝ} (hH : 0 < H) (hD : 0 < D) :
+theorem weighted_integral_cut_endpoints {H D cutoff : ℝ} (hH : 0 < H) (hD : 0 < D) :
     let integral (w : ℝ) := ∫ z : ℝ × ℝ,
       if H*z.1^2+D*z.2^2 < 1 ∧ z.1-z.2 ≤ w then |z.2| else 0
     integral 0 = 2/(3*D*Real.sqrt H) ∧
@@ -271,7 +271,7 @@ private theorem normalized_volume_eq_integral
   rw [hChange]
   field_simp [ht.ne', hs.ne']
 
-private theorem normalized_volume_converges
+theorem normalized_volume_converges
     {E : ℝ → Set ((ℝ × ℝ) × ℝ)} {x : ℝ → ℝ × ℝ} {s : ℝ → ℝ}
     {V : Set (ℝ × ℝ)} {C : ℝ} (hV : MeasurableSet V)
     (hFiniteV : (volume : Measure (ℝ × ℝ)) V ≠ ⊤)
@@ -615,7 +615,7 @@ private theorem centered_depth_order {x w : ℝ × ℝ} {s : ℝ} (hs : 0 < s) :
   rw [le_div_iff₀ hs]
   constructor <;> intro h <;> nlinarith only [h]
 
-private theorem centered_order_finite
+theorem centered_order_finite
     {x : ℝ → ℝ × ℝ} {s : ℝ → ℝ} {cut : ℝ}
     (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t)
     (hCut : Tendsto (fun t => ((x t).2-(x t).1)/s t) (𝓝[>] (0:ℝ)) (𝓝 cut)) :
@@ -633,7 +633,7 @@ private theorem centered_order_finite
     rw [centered_depth_order ht]
     exact iff_of_false hNear.not_ge h.not_ge
 
-private theorem centered_order_unbounded
+theorem centered_order_unbounded
     {x : ℝ → ℝ × ℝ} {s : ℝ → ℝ}
     (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t)
     (hCut : Tendsto (fun t => ((x t).2-(x t).1)/s t) (𝓝[>] (0:ℝ)) atTop) :
