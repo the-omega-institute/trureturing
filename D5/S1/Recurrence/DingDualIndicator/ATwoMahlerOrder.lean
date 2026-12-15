@@ -7,7 +7,6 @@
    digest: Ding’s original modulus-two indicator series has least homogeneous 2-Mahler order six. -/
 
 import D5.S1.Recurrence.DingDualIndicator.MahlerOrder
-import Batteries.Tactic.OpenPrivate
 
 /-!
 The original modulus-two indicator recurrence of Ding, arXiv:2612.17056v2,
@@ -19,9 +18,8 @@ open Matrix
 
 namespace D5.S1.Recurrence.DingDualIndicator.ATwo
 
-open private sectionPoly coeff_sectionPoly section_relation eq_zero_of_sections
-  vecMul_eq_zero_of_det_ne_zero section_degree dilate dilate_succ dilate_X
-  from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
+open D5.S1.Recurrence.DingDualIndicator (sectionPoly section_relation eq_zero_of_sections
+  vecMul_eq_zero_of_det_ne_zero section_degree dilate dilate_succ dilate_X)
 
 /-- Ding's original indicator sequence at modulus two. -/
 def aTwo : ℕ → ℕ
@@ -568,8 +566,6 @@ private theorem operator_relation :
 
 /-! ## Finite determinant checks -/
 
-open private det_small from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
-
 /-- Row permutation for integer triangularization of the degree-one test. -/
 private def pivotOrder : Equiv.Perm (Fin 12) :=
   Equiv.swap (1 : Fin 12) 3 * Equiv.swap (3 : Fin 12) 5 * Equiv.swap (6 : Fin 12) 9
@@ -623,7 +619,7 @@ private theorem coefficientTest_det : coefficientTest.det = 512 := by
 
 set_option cbv.maxSteps 200000 in
 private theorem observation_integer_det : (observation (1 : ℤ) 5).det = 2 := by
-  rw [det_small]
+  rw [D5.S1.Recurrence.DingDualIndicator.det_small]
   cbv
 
 
