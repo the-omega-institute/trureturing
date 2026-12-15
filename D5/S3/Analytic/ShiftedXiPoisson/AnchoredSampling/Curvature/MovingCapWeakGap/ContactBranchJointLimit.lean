@@ -271,7 +271,7 @@ private theorem normalized_volume_eq_integral
   rw [hChange]
   field_simp [ht.ne', hs.ne']
 
-private theorem normalized_volume_converges
+theorem normalized_volume_converges
     {E : ℝ → Set ((ℝ × ℝ) × ℝ)} {x : ℝ → ℝ × ℝ} {s : ℝ → ℝ}
     {V : Set (ℝ × ℝ)} {C : ℝ} (hV : MeasurableSet V)
     (hFiniteV : (volume : Measure (ℝ × ℝ)) V ≠ ⊤)
@@ -615,7 +615,7 @@ private theorem centered_depth_order {x w : ℝ × ℝ} {s : ℝ} (hs : 0 < s) :
   rw [le_div_iff₀ hs]
   constructor <;> intro h <;> nlinarith only [h]
 
-private theorem centered_order_finite
+theorem centered_order_finite
     {x : ℝ → ℝ × ℝ} {s : ℝ → ℝ} {cut : ℝ}
     (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t)
     (hCut : Tendsto (fun t => ((x t).2-(x t).1)/s t) (𝓝[>] (0:ℝ)) (𝓝 cut)) :

@@ -42,8 +42,8 @@ internal sealed class ContactBranchFiniteLimitDocument : IScribeDocumentDefiniti
                         + "in the linear term. The remaining term is 2a max(0,−L)(v−u).")),
                     Paragraph(Text(
                           "The centered mixed entry divided by t²s tends to 2Dkv. The exact reflected "
-                        + "slice gives a width of 8Dk|v|/G₀ in the limit after division by ts inside "
-                        + "the stated region. The line and the quadratic level have zero planar measure. "
+                        + "slice width divided by ts tends to 8Dk|v|/G₀ inside the limiting region and to "
+                        + "zero outside, away from the null line and quadratic level. "
                         + "The depth support and normalized widths have uniform bounds, so dominated "
                         + "convergence applies with depth area factor s². Reversing the reference axis "
                         + "preserves the disagreement event."))),

@@ -27,99 +27,9 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open MovingCapWeakGap.ContactMultiplier
 open ContactBranchJointLimit ContactBranchVariableGeometry
 
-open private local_depth_budget normalized_depth_radius from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchJointGeometry
-
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchFiniteLimit
 
 noncomputable section
-
-private theorem variable_scaled_depth_support
-    {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
-    (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹))
-    {w : ℝ → ℝ} (hw : Tendsto w (𝓝[>] (0:ℝ)) (𝓝 k))
-    {x : ℝ → ℝ × ℝ}
-    (hX : ∀ᶠ t in 𝓝[>] (0:ℝ),
-      let d := movingJointDirection rho (capAt rho (t,w t)) (w t) (t,x t)
-      (depths (t,x t),d) ∈ cappedUnitDirections ∧
-        contactHessian rho (t,w t) (depths (t,x t),d) = contactInfimum rho (t,w t))
-    {s : ℝ → ℝ} (hs : Tendsto s (𝓝[>] (0:ℝ)) (𝓝 0))
-    (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t) :
-    ∃ R > 0, ∀ᶠ t in 𝓝[>] (0:ℝ),
-      let d := movingJointDirection rho (capAt rho (t,w t)) (w t) (t,x t)
-      ∀ (v : ℝ × ℝ) (b : ℝ),
-        (s t • v+x t,b) ∈ branchDisagreementEvent rho (w t) ((s t)^2) d t → ‖v‖ < R := by
-  subst k
-  let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹)
-  let F := 𝓝[>] (0:ℝ)
-  let H (t : ℝ) := contactHessian rho (t,w t)
-  let Q (t : ℝ) := contactInfimum rho (t,w t)
-  let A := anchorScaleCoefficient rho 1
-  let D := radialCoefficient rho rho 1
-  let G := jointSeparation rho (0,k,k)
-  let η := min (5*A) (min D G)/2
-  obtain ⟨hRho,hA,_,hD,hk,_,_⟩ := moving_stationary_branch (k := k) hRoot rfl
-  have hG : 0 < G := by
-    obtain ⟨_,_,hpos,_⟩ := moving_joint_profile_extension (w := k) (q := k) hRho hk.ne'
-    simpa [G,movingCap] using hpos
-  change 0 < A at hA
-  change 0 < D at hD
-  have hη : 0 < η := half_pos (lt_min (by positivity) (lt_min hD hG))
-  have hη₁ : 2*η ≤ 5*A := by dsimp [η]; linarith only [min_le_left (5*A) (min D G)]
-  have hη₂ : 2*η ≤ D := by
-    dsimp [η]
-    linarith only [(min_le_right (5*A) (min D G)).trans (min_le_left D G)]
-  have hη₃ : η ≤ G := by
-    dsimp [η]
-    linarith only [(min_le_right (5*A) (min D G)).trans (min_le_right D G),hG]
-  obtain ⟨_,_,α,hα,hModel⟩ := moving_cap_joint_depth_direction_error hRoot η hη
-  refine ⟨Real.sqrt (1/η),by positivity,?_⟩
-  have ht : Tendsto (fun t : ℝ => t) F (𝓝 0) := nhdsWithin_le_nhds
-  have hPath := ht.prodMk_nhds hw
-  have hPos : ∀ᶠ t in F, 0 < t := self_mem_nhdsWithin
-  have hSmall : ∀ᶠ t in F, (s t)^2 < α := by
-    have h := (hs.pow 2).eventually (Iio_mem_nhds (show (0:ℝ)^2<α by simpa using hα))
-    exact h
-  filter_upwards [hX,hS,hPos,hSmall,hPath.eventually hModel,
-    hPath.eventually (moving_cap_contact_observation_independent hRoot)]
-    with t hXt hSt htt hSmall hModel hInv
-  intro d v b hb
-  let z := s t • v+x t
-  change (depths (t,x t),d) ∈ cappedUnitDirections ∧
-    H t (depths (t,x t),d) = Q t at hXt
-  obtain ⟨y,hy,hyQ,hμ,_,_,hNear⟩ := hModel htt
-  obtain ⟨hyDepth,_,_⟩ := hInv htt (depths (t,x t),d) hXt.1 hXt.2 y hy hyQ
-  have hxEq : scaledDepth t y.1 = x t := by
-    rw [show y.1 = depths (t,x t) from hyDepth]
-    exact scaled_depth_of_depths htt.ne' (x t)
-  have hClose (θ : ℝ) (hGate : (restoredDepth t z,θ) ∈
-      contactSamples (H t) d (Q t+(s t)^2*t^2)) : ‖v‖ < Real.sqrt (1/η) := by
-    let dir := angleDirection d θ
-    let y' := (restoredDepth t z,dir)
-    have hy' : y' ∈ cappedUnitDirections := ⟨hGate.1,angleDirection_unit hXt.1.2 θ⟩
-    have hPass : H t y' < Q t+(s t)^2*t^2 := hGate.2
-    have hThreshold : Q t+(s t)^2*t^2 < Q t+α*t^2 := by
-      have h := mul_lt_mul_of_pos_right hSmall (sq_pos_of_pos htt)
-      linarith only [h]
-    have hClose := hNear y' hy' (hPass.trans hThreshold)
-    have hz' : scaledDepth t y'.1 = z := scaledDepth_of_restored htt.ne' z
-    have hzOrd : z.1 ≤ z.2 := by rw [← hz']; exact scaledDepth_feasible htt hy'.1
-    have ha : (H t y'-Q t)/t^2 < (s t)^2 := (div_lt_iff₀ (sq_pos_of_pos htt)).2 (by linarith only [hPass])
-    have hμ' : 0 ≤ (movingGradient rho ((t,w t),x t)).2 := by simpa only [hxEq] using hμ
-    have hEst := hClose.2
-    change |(H t y'-Q t)/t^2 -
-        ((movingGradient rho ((t,w t),scaledDepth t y.1)).2*((scaledDepth t y'.1).2-(scaledDepth t y'.1).1)+
-          5*A*((scaledDepth t y'.1).1-(scaledDepth t y.1).1)^2+
-          D*((scaledDepth t y'.1).2-(scaledDepth t y.1).2)^2+G*(directionDet y.2 y'.2/t)^2)| ≤
-      η*(((scaledDepth t y'.1).1-(scaledDepth t y.1).1)^2+
-         ((scaledDepth t y'.1).2-(scaledDepth t y.1).2)^2+(directionDet y.2 y'.2/t)^2) at hEst
-    have hX : z.1-(x t).1 = s t*v.1 := by change s t*v.1+(x t).1-(x t).1 = _; ring
-    have hY : z.2-(x t).2 = s t*v.2 := by change s t*v.2+(x t).2-(x t).2 = _; ring
-    rw [hz',hxEq,hX,hY] at hEst
-    exact normalized_depth_radius hη hSt
-      (local_depth_budget hη₁ hη₂ hη₃ hμ' (sub_nonneg.mpr hzOrd) hEst ha)
-  rcases hb with ⟨h,_⟩ | ⟨h,_⟩
-  · exact hClose _ h.2
-  · exact hClose _ h.2
 
 private theorem variable_slices_bounded
     {rho k R : ℝ} (hRoot : anchorRadialNumerator rho = 0)
@@ -328,31 +238,19 @@ private theorem finite_contact_geometry {rho : ℝ} (hRoot : anchorRadialNumerat
   · filter_upwards [hPos,hy,hPath.eventually (hMul 1 zero_lt_one)] with t ht hy hMul
     exact (hMul ht (y t) hy.1 hy.2).2.1
 
-open private centered_order_finite normalized_volume_converges from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchJointLimit
-
 private theorem tilted_energy_level_null {H D m : ℝ} (hD : D ≠ 0) :
     (volume : Measure (ℝ × ℝ)) {p | H*p.1^2+D*p.2^2+m*(p.2-p.1) = 1} = 0 := by
-  let level : Set (ℝ × ℝ) := {p | H*p.1^2+D*p.2^2+m*(p.2-p.1) = 1}
-  have hLevel : MeasurableSet level := measurableSet_eq_fun (by fun_prop) measurable_const
-  change (volume.prod volume) level = 0
-  apply Measure.measure_prod_null_of_ae_null hLevel
-  exact Eventually.of_forall fun u => by
-    let c := m/(2*D)
-    let R := (1-H*u^2+m*u)/D+c^2
-    have hSub : Prod.mk u ⁻¹' level ⊆ {√R-c, -√R-c} := by
-      intro v hv
-      change H*u^2+D*v^2+m*(v-u) = 1 at hv
-      have hSquare : (v+c)^2 = R := by
-        dsimp [R,c]
-        field_simp [hD]
-        linear_combination 4*D*hv
-      have hRoots : (v+c)^2 = (√R)^2 := by
-        rw [Real.sq_sqrt (hSquare ▸ sq_nonneg (v+c)),hSquare]
-      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hRoots with h | h
-      · exact Or.inl (by linarith only [h])
-      · exact Or.inr (Set.mem_singleton_iff.mpr (by linarith only [h]))
-    exact measure_mono_null hSub ((Set.finite_singleton _).insert _ |>.measure_zero volume)
+  let c := m/(2*D)
+  let g (u : ℝ) := H*u^2-m*u-D*c^2
+  have hg : Measurable g := by unfold g; fun_prop
+  convert affine_quadratic_level_null (k := -c) (ε := 1) hg hD using 2
+  ext p
+  simp only [mem_setOf_eq]
+  have hEq : H*p.1^2+D*p.2^2+m*(p.2-p.1) = g p.1+D*(p.2-(-c))^2 := by
+    dsimp [g,c]
+    field_simp [hD]
+    ring
+  rw [hEq]
 
 private theorem finite_even_margin_limit {s μ energy : ℝ → ℝ} {H D m u v : ℝ}
     (hS : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < s t)

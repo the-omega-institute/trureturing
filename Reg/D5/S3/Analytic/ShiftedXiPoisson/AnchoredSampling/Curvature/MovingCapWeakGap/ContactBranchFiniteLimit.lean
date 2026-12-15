@@ -1,5 +1,4 @@
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchFiniteLimit
-import Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveLimit
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
@@ -12,15 +11,16 @@ open Set Filter Topology MeasureTheory LeanInformationAudit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction QuarticDepthInfima WeightedCappedLimit
+open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
+open QuarticDepthInfima WeightedCappedLimit
 open MovingCapWeakGap ContactProfile ContactCurve ContactJointDirection ContactSlope
-open ContactSublevelVolume ContactSignedDensity ContactBranchDisagreementCoefficient ContactBranchFiniteLimit
+open ContactSublevelVolume ContactSignedDensity ContactBranchDisagreementCoefficient
+open ContactBranchSmallExcess
+open ContactBranchFiniteLimit
 
-namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchFiniteLimit
+namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
+namespace ContactBranchFiniteLimit
 
-
-open private positive_volume_readout from Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveLimit
-open private weighted_integral_cut_endpoints from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchJointLimit
 
 private abbrev Input := ℝ × ℝ × ℝ × (ℝ × ℝ) × ℝ
 
@@ -63,7 +63,6 @@ private noncomputable def arena : Arena where
 
 private theorem threshold_path {rho : ℝ}
     {W : ℝ → ℝ}
-    (hW0 : W 0 = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹))
     (hWD : ContDiffAt ℝ 2 W 0)
     (hAttain : ∀ᶠ p in 𝓝 (0, W 0), 0 < p.1 →
       ∃ y ∈ cappedUnitDirections, contactHessian rho p y = contactInfimum rho p) :
@@ -93,8 +92,12 @@ private theorem threshold_path {rho : ℝ}
   filter_upwards [hExists] with t hex
   simpa only [y,dite_eq_left hex] using hex.choose_spec
 
-private theorem constant_rejected : ¬ arena.Law constantReadout := by
-  intro law
+private theorem threshold_limit (model : Realization signature) (law : arena.Law model) :
+    ∃ (w s : ℝ → ℝ) (y : ℝ → (ℝ × ℝ) × (ℝ × ℝ)) (rho c : ℝ), 0 < c ∧
+      (∀ᶠ t : ℝ in 𝓝[>] 0, 0 < s t) ∧
+      Tendsto (fun t =>
+        (volume (model.readout () () (rho,w t,(s t)^2,(y t).2,t))).toReal/(t*(s t)^3))
+        (𝓝[>] (0:ℝ)) (𝓝 c) := by
   obtain ⟨rho,_,hRoot,_,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1
   let H := 5*anchorScaleCoefficient rho 1
   let D := radialCoefficient rho rho 1
@@ -108,7 +111,7 @@ private theorem constant_rejected : ¬ arena.Law constantReadout := by
     simpa [G,movingCap] using hG
   have hMass : (∫ z : ℝ × ℝ, if z.1-z.2 ≤ 0 ∧ H*z.1^2+D*z.2^2 < 1 then |z.2| else 0) =
       2/(3*D*Real.sqrt H) := by
-    simpa only [and_comm] using (weighted_integral_cut_endpoints (cutoff := 0) hH hD).1
+    simpa only [sub_nonpos] using weighted_half_ellipse_integral hH hD
   obtain ⟨W,hW0,hWD,hContact,hLimit⟩ := law (rho := rho) hRoot
   have hAttain : ∀ᶠ p in 𝓝 (0, W 0), 0 < p.1 →
       ∃ y ∈ cappedUnitDirections, contactHessian rho p y = contactInfimum rho p := by
@@ -116,26 +119,42 @@ private theorem constant_rejected : ¬ arena.Law constantReadout := by
     filter_upwards [hContact] with p hp ht
     obtain ⟨y,hy,hQ,_⟩ := hp ht
     exact ⟨y,hy,hQ⟩
-  obtain ⟨hw,hs,hS,hRate,y,hy⟩ := threshold_path hW0 hWD hAttain
+  obtain ⟨hw,hs,hS,hRate,y,hy⟩ := threshold_path hWD hAttain
   have hVolume := hLimit (hW0 ▸ hw) hs hS hRate hy
-  change Tendsto (fun t => (volume (∅ : Event)).toReal/(t*t^3)) (𝓝[>] (0:ℝ))
+  change Tendsto (fun t => (volume (model.readout () () (rho,W t,t^2,(y t).2,t))).toReal/(t*t^3)) (𝓝[>] (0:ℝ))
     (𝓝 ((8*D*k/G)*∫ z : ℝ × ℝ, if z.1-z.2 ≤ max 0 (0:ℝ) ∧
       H*z.1^2+D*z.2^2+(2*H*D/(H+D))*max 0 (-(0:ℝ))*(z.2-z.1) < 1 then |z.2| else 0)) at hVolume
-  simp only [max_self,neg_zero,mul_zero,zero_mul,add_zero,measure_empty,ENNReal.toReal_zero,zero_div] at hVolume
+  simp only [max_self,neg_zero,mul_zero,zero_mul,add_zero] at hVolume
   rw [hMass] at hVolume
   have hPositive : 0 < (8*D*k/G)*(2/(3*D*Real.sqrt H)) := by positivity
-  exact hPositive.ne' (tendsto_nhds_unique hVolume tendsto_const_nhds)
+  exact ⟨W,id,y,rho,_,hPositive,hS,hVolume⟩
+
+private theorem constant_rejected : ¬ arena.Law constantReadout := by
+  intro law
+  obtain ⟨w,s,y,rho,c,hc,_,hLimit⟩ := threshold_limit constantReadout law
+  change Tendsto (fun t => (volume (∅ : Event)).toReal/(t*(s t)^3)) (𝓝[>] (0:ℝ)) (𝓝 c) at hLimit
+  simp only [measure_empty,ENNReal.toReal_zero,zero_div] at hLimit
+  exact hc.ne' (tendsto_nhds_unique hLimit tendsto_const_nhds)
+
+private theorem positive_volume_readout :
+    ∃ input : Input, 0 < (volume (actual.readout () () input)).toReal := by
+  obtain ⟨w,s,y,rho,c,hc,hS,hLimit⟩ := threshold_limit actual (@finite_relative_branch_limit)
+  have hPos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
+  obtain ⟨t,⟨ht,hs⟩,hVol⟩ := ((hPos.and hS).and
+    (hLimit.eventually (Ioi_mem_nhds hc))).exists
+  exact ⟨(rho,w t,(s t)^2,(y t).2,t),
+    (div_pos_iff_of_pos_right (mul_pos ht (pow_pos hs 3))).mp hVol⟩
 
 private theorem dependent : ObservationalDependence signature actual := by
   intro i
   cases i
   obtain ⟨input,hInput⟩ := positive_volume_readout
-  change 0 < (volume (actual.readout () () input)).toReal at hInput
   refine ⟨(), input, (0,0,0,(0,0),0), ?_⟩
   intro h
   have hEmpty : actual.readout () () (0,0,0,(0,0),0) = ∅ := by
     ext z
-    simp [actual, realize, branchDisagreementEvent, branchGate, restoredDepth, contactSamples, depthTriangle]
+    simp [actual, realize, branchDisagreementEvent, branchGate, restoredDepth,
+      contactSamples, depthTriangle]
   rw [h, hEmpty, measure_empty, ENNReal.toReal_zero] at hInput
   exact (lt_irrefl 0) hInput
 
@@ -181,4 +200,5 @@ noncomputable def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchFiniteLimit
+end ContactBranchFiniteLimit
+end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap

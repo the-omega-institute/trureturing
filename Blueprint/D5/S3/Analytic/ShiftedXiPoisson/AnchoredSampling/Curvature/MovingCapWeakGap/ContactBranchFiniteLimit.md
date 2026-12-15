@@ -20,7 +20,7 @@ For cap ρ/(1−tw) and weights (1,0,t⁵), the signed coordinates are (r,q,b). 
 
 The upper-depth deficit and the contact multiplier use the same threshold, as both characterize activity at the actual optimizer. In centered coordinates r=r*+su and q=q*+sv, the rescaled depth gap tends to max(0,L), and μ/s tends to 2a max(0,−L). Complementarity cancels the depth gap at the optimizer in the linear term. The remaining term is 2a max(0,−L)(v−u).
 
-The centered mixed entry divided by t²s tends to 2Dkv. The exact reflected slice gives a width of 8Dk|v|/G₀ in the limit after division by ts inside the stated region. The line and the quadratic level have zero planar measure. The depth support and normalized widths have uniform bounds, so dominated convergence applies with depth area factor s². Reversing the reference axis preserves the disagreement event.
+The centered mixed entry divided by t²s tends to 2Dkv. The exact reflected slice width divided by ts tends to 8Dk|v|/G₀ inside the limiting region and to zero outside, away from the null line and quadratic level. The depth support and normalized widths have uniform bounds, so dominated convergence applies with depth area factor s². Reversing the reference axis preserves the disagreement event.
 
 ## References
 
